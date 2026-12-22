@@ -1,4 +1,5 @@
-/* RECON: partial 33:565 */ #include "../../IO/Input/Input.h"
+#line 1 "Game/Common/VoteEvent.cpp"
+#include "../../IO/Input/Input.h"
 #include <iostream>
 #include "VoteEvent.h"
 
@@ -18,21 +19,21 @@ static PlayerInputMap playerInputAxes[] = {
 const int GEVote = 39;
 
 void VoteEvent::setVoteCaster(int playerId)
-/* recon:slot_33_26358 */ {
+{
     if (playerId == -1)
         playerId = 255;
     m_voteCaster = (unsigned char)playerId;
-} /* end:slot_33_26358 */
+} 
 
 void VoteEvent::setVoteItem(int item)
-/* recon:slot_33_27957 */ {
+{
     if (item == -1)
         item = 0xff;
     m_voteItem = (unsigned char)item;
-} /* end:slot_33_27957 */
+} 
 
 bool VoteEvent::deSerialize(io::BitStream* stream)
-/* recon:slot_33_23434 */ {
+{
     int v1 = 0;
     stream->readBits(&v1, 8);
     int t1 = v1;
@@ -76,10 +77,10 @@ bool VoteEvent::deSerialize(io::BitStream* stream)
         return false;
     }
     return true;
-} /* end:slot_33_23434 */
+} 
 
 bool VoteEvent::serialize(io::BitStream* stream)
-/* RECON: different 33:14178 */ /* recon:slot_33_14178 */ {
+{
     int type = getType();
     stream->writeBits(&type, gameEventTypeIdBitCount());
     int v;
@@ -97,18 +98,18 @@ bool VoteEvent::serialize(io::BitStream* stream)
         return true;
     stream->clearError();
     return false;
-} /* end:slot_33_14178 */
+} 
 
 void VoteEvent::executeClient()
-/* RECON: different 33:55771 */ /* recon:slot_33_55771 */ {
+{
     if (!game->isPlayingDemo())
         ClientVoteManager::getInstance()->receiveVote(*this);
-} /* end:slot_33_55771 */
+} 
 
 bool VoteEvent::executeServer(int playerId)
-/* recon:slot_33_39739 */ {
+{
     ServerVoteManager::getInstance()->receiveVote(playerId, *this);
     return true;
-} /* end:slot_33_39739 */
+} 
 }
 }

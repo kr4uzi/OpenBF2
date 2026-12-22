@@ -1,0 +1,33 @@
+{
+  "edits": [
+    {
+      "new": "            relative = Vec3(vehiclePosition.x - areaPosition.x,\n                vehiclePosition.y - areaPosition.y, vehiclePosition.z - areaPosition.z);\n",
+      "old": "            relative = Vec3{vehiclePosition.x - areaPosition.x,\n                vehiclePosition.y - areaPosition.y, vehiclePosition.z - areaPosition.z};\n"
+    },
+    {
+      "new": "        relative = Vec3(position.x - areaPosition.x,\n            position.y - areaPosition.y, position.z - areaPosition.z);\n",
+      "old": "        relative = Vec3{position.x - areaPosition.x,\n            position.y - areaPosition.y, position.z - areaPosition.z};\n"
+    },
+    {
+      "new": "AmbientEffectAreaManager* AmbientEffectAreaManager::m_instance = 0;\n\nAmbientEffectAreaManager::AmbientEffectAreaManager()\n{\n    if (!m_instance)\n        m_instance = this;\n}\n",
+      "old": "AmbientEffectAreaManager::AmbientEffectAreaManager()\n{\n    if (!ambientEffectAreaManager)\n        ambientEffectAreaManager = this;\n}\n"
+    },
+    {
+      "new": "    if (m_instance == this)\n        m_instance = 0;\n",
+      "old": "    if (ambientEffectAreaManager == this)\n        ambientEffectAreaManager = 0;\n"
+    },
+    {
+      "new": "    const std::string text = out.str();\n    const bool ok = stream->write(text.c_str(), static_cast<unsigned int>(text.size())) == text.size();\n    return ok;\n",
+      "old": "    const std::string text = out.str();\n    return stream->write(text.c_str(), static_cast<unsigned int>(text.size())) == text.size();\n"
+    },
+    {
+      "new": "int  AmbientEffectArea::release()\n{\n    int r = m_refCount; --r; m_refCount = r;\n",
+      "old": "int  AmbientEffectArea::release()\n{\n    const int r = --m_refCount;\n"
+    },
+    {
+      "new": "int  AmbientEffectAreaTemplate::release()\n{\n    int r = m_refCount; --r; m_refCount = r;\n",
+      "old": "int  AmbientEffectAreaTemplate::release()\n{\n    const int r = --m_refCount;\n"
+    }
+  ],
+  "version": 1
+}

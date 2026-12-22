@@ -1,0 +1,13 @@
+{
+  "edits": [
+    {
+      "new": "#ifndef GAME_GAMEEVENTS_VOIPONOFFEVENT_H\n#define GAME_GAMEEVENTS_VOIPONOFFEVENT_H\n\n#include \"../Common/GameEvent.h\"\n\nnamespace dice {\nnamespace hfe {\n\nextern const int GEVoipOnOff;\n\nclass VoipOnOffEvent : public GameEvent\n{\npublic:\n\n    VoipOnOffEvent(int playerId, bool voipEnabled)\n        : GameEvent()\n        , m_playerId(static_cast<unsigned char>(playerId))\n        , m_voipEnabled(voipEnabled)\n    {\n    }\n    VoipOnOffEvent() : m_playerId(0), m_voipEnabled(false) {}\n    virtual ~VoipOnOffEvent() {}\n\n    virtual int getType() const { return GEVoipOnOff; }\n    virtual void logInfo(bool, int);\n    virtual void executeClient();\n    virtual bool executeServer(int connectionId);\n    virtual bool deSerialize(io::BitStream* stream);\n    virtual bool serialize(io::BitStream* stream);\n\nprotected:\n      unsigned char m_playerId;\n      bool          m_voipEnabled;\n};\n\n}\n}\n\n#endif\n",
+      "old": null
+    },
+    {
+      "new": "#ifndef GAME_GAMEEVENTS_VOIPONOFFEVENT_H\n#define GAME_GAMEEVENTS_VOIPONOFFEVENT_H\n\n#include \"../Common/GameEvent.h\"\n\nnamespace dice {\nnamespace hfe {\n\nextern const int GEVoipOnOff;\n\nclass VoipOnOffEvent : public GameEvent\n{\npublic:\n\n    VoipOnOffEvent(int playerId, bool voipEnabled)\n        : GameEvent()\n        , m_playerId(static_cast<unsigned char>(playerId))\n        , m_voipEnabled(voipEnabled)\n    {\n    }\n    VoipOnOffEvent() : m_playerId(0), m_voipEnabled(false) {}\n    virtual ~VoipOnOffEvent() {}\n\n    virtual int getType() const { return GEVoipOnOff; }\n    virtual void logInfo(bool, int);\n    virtual void executeClient();\n    virtual bool executeServer(int connectionId);\n    virtual bool deSerialize(io::BitStream* stream);\n    virtual bool serialize(io::BitStream* stream);\n\nprotected:\n      unsigned char m_playerId;\n      bool          m_voipEnabled;\n};\n\n}\n}\n\n#endif\n",
+      "old": null
+    }
+  ],
+  "version": 1
+}

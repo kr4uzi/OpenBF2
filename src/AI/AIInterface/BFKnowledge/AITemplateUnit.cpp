@@ -1,0 +1,189 @@
+#line 1 "AI/AIInterface/BFKnowledge/AITemplateUnit.cpp"
+
+#include "AITemplateUnit.h"
+
+#include <vector>
+
+#include "AIObjectUnit.h"
+#include "BFGame.h"                                           
+#include "IAIObject.h"
+#include "IWeapon.h"
+
+#include "../../AIDLL/AI/AIUtils/checkPointer.h"
+#include "../../AIDLL/AI/Main/AISettingsInterfaces.h"    
+#include "../../AIDLL/AI/Main/CommonSingletonServer.h"
+
+#include "../../../Core/Debug.h"
+#include "../../../Core/Ids.h"
+#include "../../../Game/Objects/IObject.h"
+#include "../../../Scene/Object/ObjectTypes/Game/IPlayerControlObject.h"
+
+namespace dice {
+namespace hfe {
+namespace ai {
+
+namespace {
+ 
+ 
+ 
+IAISettings* settings()
+{
+    return static_cast<IAISettings*>(CommonSingletonServer::m_iaiSettings);
+}
+
+ 
+ 
+io::PlayerInputMap pcoIdToPositionSelect(int pcoId)
+{
+    switch (pcoId)
+    {
+    case 0: return io::PIPositionSelect1;
+    case 1: return io::PIPositionSelect2;
+    case 2: return io::PIPositionSelect3;
+    case 3: return io::PIPositionSelect4;
+    case 4: return io::PIPositionSelect5;
+    case 5: return io::PIPositionSelect6;
+    case 6: return io::PIPositionSelect7;
+    case 7: return io::PIPositionSelect8;
+    default:
+        Debug(DebugTypeError, "AI/AIInterface/BFKnowledge/AITemplateUnit.cpp", 66, "")
+            << "No valid PcoId found at position:" << pcoId;
+        return io::PINone;
+    }
+}
+}  
+
+ 
+AITemplateUnit::AITemplateUnit(int maxAmmo, int* battleStrengths, int* strategicStrengths,
+                               int equipmentType)
+    : m_maxAmmo(maxAmmo), m_battleStrengths(battleStrengths), m_strategicStrengths(strategicStrengths),
+      m_equipmentType(equipmentType), m_initialized(false), m_useNoPathfindingToGetToObject(false),
+      m_hasExposedSoldier(false), m_alwaysTargetSoldier(false), m_cullDistance(1000.0f),
+      m_cullDistanceSquared(1000000.0f), m_selectKey(io::PIPositionSelect1)
+{
+}
+
+ 
+ 
+AITemplateUnit::AITemplateUnit()
+    : m_maxAmmo(-1),
+      m_battleStrengths(checkPointer(new int[settings()->getNBattleStrengths()])),
+      m_strategicStrengths(checkPointer(new int[settings()->getNStrategicStrengths()])),
+      m_equipmentType(777), m_initialized(false), m_useNoPathfindingToGetToObject(false),
+      m_hasExposedSoldier(false), m_alwaysTargetSoldier(false), m_cullDistance(1000.0f),
+      m_cullDistanceSquared(1000000.0f), m_selectKey(io::PIPositionSelect1)
+{
+    for (int i = 0; i < settings()->getNStrategicStrengths(); ++i)
+        m_strategicStrengths[i] = 0;
+    for (int i = 0; i < settings()->getNBattleStrengths(); ++i)
+        m_battleStrengths[i] = 0;
+}
+
+ 
+ 
+AITemplateUnit::~AITemplateUnit()
+{
+    delete[] m_battleStrengths;
+    delete[] m_strategicStrengths;
+}
+
+ 
+IAIObjectPlugIn* AITemplateUnit::createPlugIn(IAIObject* object, AITemplate*  )
+{
+    return checkPointer(new AIObjectUnit(object, this));
+}
+
+ 
+void AITemplateUnit::initFromObject(world::IObject* object)
+{
+    if (m_initialized)
+        return;
+
+    m_maxAmmo = 0;
+    const int battleCount = settings()->getNBattleStrengths();                       
+    for (int i = 0; i < battleCount; ++i)
+        m_battleStrengths[i] = 0;
+    traverseObjects(object);
+
+    IAIObject* const aiObject = static_cast<IAIObject*>(object->getAIComponent());    
+    if (aiObject->isPrimary())                                                       
+    {
+        world::IPlayerControlObject* const pco = static_cast<world::IPlayerControlObject*>(
+            object->queryInterface(world::IID_IPlayerControlObject));
+        m_selectKey = pcoIdToPositionSelect(pco->getPcoId());                        
+        int iterator;
+        for (IAIObject* secondary = aiObject->getFirstSecondaryObject(iterator); secondary;    
+             secondary = aiObject->getSecondaryObject(iterator))                     
+        {
+            world::IPlayerControlObject* const seat = static_cast<world::IPlayerControlObject*>(
+                secondary->getObject()->queryInterface(world::IID_IPlayerControlObject));
+            const io::PlayerInputMap key = pcoIdToPositionSelect(seat->getPcoId());
+            static_cast<AIObjectUnit*>(secondary->getUnit())->m_template->m_selectKey = key;    
+        }
+    }
+}
+
+ 
+ 
+ 
+void AITemplateUnit::traverseObjects(world::IObject* object)
+{
+    if (m_initialized ||
+        static_cast<IAIGame*>(CommonSingletonServer::m_iaiGame)->getIsPrecaching())      
+        return;
+    if (!object->queryInterface(world::IID_IObject))
+        return;
+    world::IPlayerControlObject* const pco = static_cast<world::IPlayerControlObject*>(
+        object->queryInterface(world::IID_IPlayerControlObject));
+    if (!pco)
+        return;
+
+    m_initialized = true;
+    const std::vector<world::IObject*>* const weapons =
+        static_cast<const std::vector<world::IObject*>*>(pco->getWeapons());        
+    const int battleCount = settings()->getNBattleStrengths();
+    for (std::vector<world::IObject*>::const_iterator it = weapons->begin(); it != weapons->end(); ++it)
+    {
+        IWeapon* const weapon =
+            static_cast<IWeapon*>((*it)->queryComponent(IID_IWeapon, IID_IWeapon));   
+        if (!weapon)
+            continue;
+        const int ammo = weapon->getAmmo();                                          
+        if (ammo)
+        {
+            if (ammo >= 0)
+                m_maxAmmo += ammo;
+            for (int j = 0; j < battleCount; ++j)
+            {
+                const int mine = m_battleStrengths[j];
+                const int theirs = weapon->getStrength(j);                           
+                m_battleStrengths[j] = (mine >= theirs) ? mine : theirs;
+            }
+        }
+    }
+}
+
+ 
+int AITemplateUnit::getId()
+{
+    return 5;
+}
+
+ 
+ 
+ 
+ 
+const std::string& AITemplateUnit::getEquipmentTypeName()
+{
+    return settings()->getVehicle(m_equipmentType);
+}
+
+ 
+void AITemplateUnit::setEquipmentTypeName(const std::string& name)
+{
+    m_equipmentType = settings()->getVehicle(name);
+}
+
+}  
+}  
+}  

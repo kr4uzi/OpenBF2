@@ -1,3 +1,4 @@
+#line 1 "Game/Objects/Game/DynamicBundle.cpp"
 #include "../../../IO/Input/Input.h"
 #include <iostream>
 #include "DynamicBundle.h"
@@ -16,5 +17,5 @@ DynamicBundle::DynamicBundle(const DynamicBundleTemplate* objectTemplate)
 {
     updateFlags(8, 0);
 }
-DynamicBundle::~DynamicBundle() /* recon:slot_33_54562 */ {} /* end:slot_33_54562 */
+DynamicBundle::~DynamicBundle() {} 
 } } }

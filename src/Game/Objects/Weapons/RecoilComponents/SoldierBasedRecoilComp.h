@@ -1,3 +1,7 @@
+#line 1 "Game/Objects/Weapons/RecoilComponents/SoldierBasedRecoilComp.h"
+ 
+ 
+
 #ifndef GAME_OBJECTS_WEAPONS_RECOILCOMPONENTS_SOLDIERBASEDRECOILCOMP_H
 #define GAME_OBJECTS_WEAPONS_RECOILCOMPONENTS_SOLDIERBASEDRECOILCOMP_H
 
@@ -28,8 +32,10 @@ public:
     virtual void setZoom(int zoom);
     virtual float getPitchRecoil();
     virtual float getYawRecoil();
-
-    bf2x87::Real getRecoilExtended(bool pitch);
+#if DEDICATED && !defined(_MSC_VER)
+     
+    float getRecoilExtended(bool pitch);
+#endif
     virtual bool getGoBackOnRecoil() const;
     virtual const RandomDistribution& getRandomRecoilForceUp() const;
     virtual const RandomDistribution& getRandomRecoilForceLeftRight() const;
@@ -43,11 +49,13 @@ public:
 private:
     void calcRecoil();
     float getRecoil(float recoil);
-    bf2x87::Real getRecoilValueExtended(float recoil);
+#if DEDICATED && !defined(_MSC_VER)
+    float getRecoilValueExtended(float recoil);
+#endif
     unsigned int tickAtRetailIndex(int index) const;
 
-      int m_soldierRefCount;
-
+      volatile int m_soldierRefCount;
+     
       unsigned int m_recoilTicks[10];
       int m_currentRecoilIndex;
       bool m_zoomed;
@@ -73,6 +81,8 @@ public:
     virtual void* queryImplementation(unsigned int classId);
     virtual bool makeScript(io::IStream* stream);
 
+     
+     
     void setHasRecoilForce(bool value) { m_hasRecoilForce = value; }
     bool getHasRecoilForce() const { return m_hasRecoilForce; }
     void setGoBackOnRecoil(bool value);
@@ -101,7 +111,7 @@ public:
 private:
     void calcRecoilVectors();
 
-      int m_soldierRefCount;
+      volatile int m_soldierRefCount;
       RandomDistribution m_recoilForceUp;
       RandomDistribution m_recoilForceLeftRight;
       bool m_hasRecoilForce;
@@ -111,17 +121,22 @@ private:
       int m_recoilGraphFrameCount;
       float m_recoilGraphExponent;
       float m_recoilGraphTotalMovement;
-
+     
       std::vector<float> m_recoilGraph;
       std::vector<float> m_recoilGraphGoBack;
 };
 
-typedef char check_sizeof_SoldierBasedRecoilComp_____0x9C[(sizeof(SoldierBasedRecoilComp) == 0x9C) ? 1 : -1];
+#if defined(_M_IX86) || defined(__i386__)
 
-typedef char check_sizeof_SoldierBasedRecoilCompTemplate_____0x60[(sizeof(SoldierBasedRecoilCompTemplate) == 0x60) ? 1 : -1];
-
-}
-}
-}
 
 #endif
+#if defined(__i386__) && !defined(_MSC_VER)
+
+
+#endif
+
+}  
+}  
+}  
+
+#endif  

@@ -1,4 +1,5 @@
-/* RECON: partial 33:237 */ #include "../../IO/Input/Input.h"
+#line 1 "Game/GameEvents/DataBlockEvent.cpp"
+#include "../../IO/Input/Input.h"
 #include <iostream>
 #include "DataBlockEvent.h"
 
@@ -76,7 +77,7 @@ DataBlockEvent::DataBlockEvent()
 }
 
 void DataBlockEvent::executeClient()
-/* RECON: different 33:42946 */ /* recon:slot_33_42946 */ {
+{
     IGameClient* gameClient = static_cast<IGameClient*>(game->queryInterface(IID_IGameClient));
     if (!gameClient)
         return;
@@ -87,10 +88,10 @@ void DataBlockEvent::executeClient()
 
     dispatchToDataBlockManager(connection, m_isNewBlock,
                                m_blockEventId, m_blockLength, m_data, m_size);
-} /* end:slot_33_42946 */
+} 
 
 bool DataBlockEvent::executeServer(int connectionId)
-/* RECON: different 33:48371 */ /* recon:slot_33_48371 */ {
+{
     IGameServer* server = static_cast<IGameServer*>(game->queryInterface(IID_IGameServer));
     if (!server)
         return false;
@@ -102,10 +103,10 @@ bool DataBlockEvent::executeServer(int connectionId)
     dispatchToDataBlockManager(connection, m_isNewBlock,
                                m_blockEventId, m_blockLength, m_data, m_size);
     return true;
-} /* end:slot_33_48371 */
+} 
 /* RECON_SIMILAR 33:60446 -> 33:37296 dice::hfe::StringBlockEvent::deSerialize(dice::hfe::io::BitStream*) src/Game/GameEvents/StringBlockEvent.cpp [41/66] */
 bool DataBlockEvent::deSerialize(io::BitStream* stream)
-/* recon:slot_33_60446 */ {
+{
     struct Reader
     {
         static bool readBool(io::BitStream* s)
@@ -141,10 +142,10 @@ bool DataBlockEvent::deSerialize(io::BitStream* stream)
         return false;
     }
     return true;
-} /* end:slot_33_60446 */
+} 
 /* RECON_SIMILAR 33:64014 -> 33:33376 dice::hfe::StringBlockEvent::serialize(dice::hfe::io::BitStream*) src/Game/GameEvents/StringBlockEvent.cpp [59/99] */
 bool DataBlockEvent::serialize(io::BitStream* stream)
-/* RECON: different 33:64014 */ /* recon:slot_33_64014 */ {
+{
     int type = getType();
     stream->writeBits(&type, gameEventTypeIdBitCount());
 
@@ -170,6 +171,6 @@ bool DataBlockEvent::serialize(io::BitStream* stream)
         return true;
     stream->clearError();
     return false;
-} /* end:slot_33_64014 */
+} 
 }
 }

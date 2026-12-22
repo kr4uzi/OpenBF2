@@ -1,3 +1,5 @@
+#line 1 "Game/Objects/Game/KitPart.h"
+ 
 #ifndef GAME_OBJECTS_GAME_KITPART_H
 #define GAME_OBJECTS_GAME_KITPART_H
 #include "../Base/Bundle.h"
@@ -15,19 +17,21 @@ public:
     virtual unsigned int getClassID() const;
     virtual void* queryImplementation(unsigned int);
     virtual IObject* createObject() const;
-    virtual void setBoneName(std::string);
+    virtual void setBoneName(std::string);  
     virtual const std::string& getBoneName();
-    virtual short getBoneNameIndex();
+    virtual short getBoneNameIndex();       
     virtual void setCopyLinksCount(int);
     virtual int getCopyLinksCount();
-
+     
     void setTeamGeometry(int team, std::string geometry);
 
-    short m_boneNameIndex;
-    int m_copyLinksCount;
-    std::map<int, std::string> m_teamGeometry;
-    int m_kitPartIndex;
-    int m_rank;
+     
+     
+    short m_boneNameIndex;                 
+    int m_copyLinksCount;                 
+    std::map<int, std::string> m_teamGeometry;  
+    int m_kitPartIndex;                    
+    int m_rank;                            
 };
 
 class KitPart : public Bundle, public IKitPart
@@ -43,10 +47,11 @@ public:
     virtual int getKitPartIndex();
     void setTeam(int);
 private:
-    int m_refCount;
-
-    const KitPartTemplate* m_kitPartTemplate;
-    int m_team;
+    volatile int m_refCount;                      
+     
+     
+    const KitPartTemplate* m_kitPartTemplate;  
+    int m_team;                          
 };
 
 } } }

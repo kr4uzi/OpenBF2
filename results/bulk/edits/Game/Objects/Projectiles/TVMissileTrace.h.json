@@ -1,0 +1,21 @@
+{
+  "edits": [
+    {
+      "new": "#include <sys/time.h>\n#include <cstdarg>\n",
+      "old": "#include <chrono>\n#include <cstdarg>\n"
+    },
+    {
+      "new": "inline bool armedFromEnvironment()\n{\n    const char* value = std::getenv(\"BF2_TRACE_TV_MISSILES\");\n    return value && value[0] == '1' && value[1] == '\\0';\n}\n\ninline bool armed()\n{\n    static const bool enabled = armedFromEnvironment();\n    return enabled;\n}\n",
+      "old": "inline bool armed()\n{\n    static const bool enabled = []() {\n        const char* value = std::getenv(\"BF2_TRACE_TV_MISSILES\");\n        return value && value[0] == '1' && value[1] == '\\0';\n    }();\n    return enabled;\n}\n"
+    },
+    {
+      "new": "    long long start;\n",
+      "old": "    std::chrono::steady_clock::time_point start;\n"
+    },
+    {
+      "new": "    struct timeval now;\n    gettimeofday(&now, 0);\n    const long long micros = (long long)now.tv_sec * 1000000LL + (long long)now.tv_usec - state.start;\n",
+      "old": "    const long long micros = std::chrono::duration_cast<std::chrono::microseconds>(\n        std::chrono::steady_clock::now() - state.start).count();\n"
+    }
+  ],
+  "version": 1
+}

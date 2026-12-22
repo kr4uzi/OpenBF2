@@ -1,3 +1,4 @@
+#line 1 "Game/Main/StatsMonitor.cpp"
 #include <iostream>
 #include "StatsMonitor.h"
 #include "../../Core/StringUtil.h"
@@ -16,7 +17,7 @@ void convertToValidFilename(std::string* filename)
 }
 
 std::string makeFilename(const char* prefix)
-/* recon:slot_33_42802 */ {
+{
     std::string filename(prefix);
     filename += formatString("%d", 3153) + "_";
     filename += systemInfo()->getComputerName() + "_";
@@ -24,15 +25,15 @@ std::string makeFilename(const char* prefix)
     filename += ".bin";
     convertToValidFilename(&filename);
     return filename;
-} /* end:slot_33_42802 */
+} 
 
 std::string makePerfFilename(const char* prefix)
-/* recon:slot_33_33099 */ {
+{
     std::string filename(prefix);
     filename += formatString("%d", 3153) + "_";
     filename += systemInfo()->getComputerName() + "_";
     filename += systemInfo()->getDateTimeString();
     convertToValidFilename(&filename);
     return filename;
-} /* end:slot_33_33099 */
+} 
 } }

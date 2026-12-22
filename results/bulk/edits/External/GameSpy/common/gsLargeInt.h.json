@@ -1,0 +1,9 @@
+{
+  "edits": [
+    {
+      "new": "#define GS_LARGEINT_BINARY_SIZE\t\t (8192)   // *BIT* size (divide by 8 for byte size)\n",
+      "old": "#define GS_LARGEINT_BINARY_SIZE\t\t (2048)   // *BIT* size (divide by 8 for byte size)\n"
+    }
+  ],
+  "version": 1
+}

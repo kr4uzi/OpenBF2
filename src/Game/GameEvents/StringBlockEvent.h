@@ -1,3 +1,4 @@
+#line 1 "Game/GameEvents/StringBlockEvent.h"
 #ifndef GAME_GAMEEVENTS_STRINGBLOCKEVENT_H
 #define GAME_GAMEEVENTS_STRINGBLOCKEVENT_H
 

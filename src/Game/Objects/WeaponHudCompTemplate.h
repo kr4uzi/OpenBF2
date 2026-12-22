@@ -1,3 +1,8 @@
+#line 1 "Game/Objects/WeaponHudCompTemplate.h"
+ 
+ 
+ 
+ 
 #ifndef GAME_OBJECTS_WEAPONHUDCOMPTEMPLATE_H
 #define GAME_OBJECTS_WEAPONHUDCOMPTEMPLATE_H
 
@@ -14,6 +19,7 @@ namespace world {
 class IObjectComponent;
 class WeaponHudComp;
 
+ 
 struct WeaponHudInfo
 {
     std::string hudName;
@@ -38,7 +44,7 @@ struct WeaponHudInfo
     bool showClips;
     bool disableOnSprint;
     bool displaySelectOnActivation;
-    bool unknownBool0;
+    bool unknownBool0;  
     bool unknownBool1;
     int enablePostProcessingOnGuiIndex;
 };
@@ -57,6 +63,7 @@ struct WeaponHudIcons
     std::string ammoIcon;
 };
 
+ 
 class WeaponHudCompTemplate : public IWeaponHudCompTemplate, public io::IConsoleSaveable
 {
 public:
@@ -117,16 +124,16 @@ public:
 protected:
     friend class WeaponHudComp;
 
-    int m_refCount;
+    volatile int m_refCount;
     bool m_needsBuild;
-    std::string m_unknownString10;
-    std::string m_unknownString14;
+    std::string m_unknownString10;  
+    std::string m_unknownString14;  
     WeaponHudInfo m_hudInfo;
     WeaponHudIcons m_hudIcons;
 };
 
-}
-}
-}
+}  
+}  
+}  
 
-#endif
+#endif  

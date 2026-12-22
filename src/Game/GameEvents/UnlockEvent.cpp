@@ -1,0 +1,141 @@
+#line 1 "Game/GameEvents/UnlockEvent.cpp"
+#include "UnlockEvent.h"
+
+#include "../Objects/IPlayer.h"                   
+#include "../../Core/EventManager.h"              
+#include "../../IO/BitStream.h"                   
+#include "../../Scene/Object/PlayerManager.h"     
+
+namespace dice {
+namespace hfe {
+
+namespace {
+ 
+const int GEUnlock = 42;
+
+ 
+const unsigned int NOTIFY_UNLOCK = 0x1Fu;
+
+ 
+const int UNLOCK_SLOTS = 2;
+const int UNLOCK_KITS  = 7;
+
+ 
+ 
+unsigned int bitsToHold(unsigned int highest)
+{
+    unsigned int bits = 0;
+    do
+        ++bits;
+    while (((1u << bits) - 1u) < highest);
+    return bits;
+}
+}  
+
+ 
+ 
+UnlockEvent::UnlockEvent()
+    : GameEvent()
+    , m_unlockType(0)
+    , m_playerId(0)
+{
+    for (int slot = 0; slot < UNLOCK_SLOTS; ++slot)
+        for (int kit = 0; kit < UNLOCK_KITS; ++kit)
+            m_unlocks[slot][kit] = 0;
+}
+
+ 
+ 
+UnlockEvent::UnlockEvent(UnlockEventTypes type, int playerId, std::map<int, int>* unlocks)
+    : GameEvent()
+    , m_unlockType(static_cast<int>(type))                    
+    , m_playerId(playerId)                                    
+{
+    for (int slot = 0; slot < UNLOCK_SLOTS; ++slot)
+        for (int kit = 0; kit < UNLOCK_KITS; ++kit)
+            m_unlocks[slot][kit] = unlocks[slot][kit];         
+}
+
+int UnlockEvent::getType() const
+{
+    return GEUnlock;
+}
+
+ 
+ 
+void UnlockEvent::executeClient()
+{
+    world::IPlayer* player = world::playerManager->getPlayerFromId(m_playerId);    
+
+    std::map<int, int> unlocks[UNLOCK_SLOTS];
+    for (int slot = 0; slot < UNLOCK_SLOTS; ++slot)
+        for (int kit = 0; kit < UNLOCK_KITS; ++kit)
+            unlocks[slot][kit] = m_unlocks[slot][kit];
+
+    player->setUnlocks(unlocks);                                                   
+
+    eventManager->postEvent(ECHud, NOTIFY_UNLOCK, 0, 0.0f);                        
+}
+
+ 
+bool UnlockEvent::executeServer(int  )
+{
+    return true;
+}
+
+ 
+bool UnlockEvent::deSerialize(io::BitStream* stream)
+{
+    int unlockType = 0;
+    stream->readBits(&unlockType, bitsToHold(2));
+    m_unlockType = unlockType;
+
+    int playerId = 0;
+    stream->readBits(&playerId, 8);
+    m_playerId = playerId;
+
+    for (int slot = 0; slot < UNLOCK_SLOTS; ++slot)
+    {
+        for (int kit = 0; kit < UNLOCK_KITS; ++kit)
+        {
+            int level = 0;
+            stream->readBits(&level, 4);
+            m_unlocks[slot][kit] = level;
+        }
+    }
+
+    if (!stream->hasError())
+        return true;
+    stream->clearError();
+    return false;
+}
+
+ 
+bool UnlockEvent::serialize(io::BitStream* stream)
+{
+    int type = getType();
+    stream->writeBits(&type, gameEventTypeIdBitCount());
+
+    int unlockType = m_unlockType;
+    stream->writeBits(&unlockType, bitsToHold(2));
+
+    int playerId = m_playerId;
+    stream->writeBits(&playerId, 8);
+
+    for (int slot = 0; slot < UNLOCK_SLOTS; ++slot)
+    {
+        for (int kit = 0; kit < UNLOCK_KITS; ++kit)
+        {
+            int level = m_unlocks[slot][kit];
+            stream->writeBits(&level, 4);
+        }
+    }
+
+    if (!stream->hasError())
+        return true;
+    stream->clearError();
+    return false;
+}
+
+}  
+}  

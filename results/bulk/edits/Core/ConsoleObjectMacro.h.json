@@ -1,0 +1,9 @@
+{
+  "edits": [
+    {
+      "new": "            ::dice::hfe::consoleBindingList(listTag).push_back(this);                               \\\n",
+      "old": "            struct BindingListOwner                                                               \\\n            { static ::dice::hfe::ConsoleObjectList& list()                                         \\\n                { return ::dice::hfe::consoleBindingList(listTag); } };                             \\\n            ::dice::hfe::appendConsoleBinding<BindingListOwner>(this);                              \\\n"
+    }
+  ],
+  "version": 1
+}

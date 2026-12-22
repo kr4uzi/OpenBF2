@@ -1,0 +1,73 @@
+{
+  "edits": [
+    {
+      "new": "#line 212\nTiXmlNode* TiXmlNode::InsertBeforeChild( TiXmlNode* beforeThis, const TiXmlNode& addThis )\n",
+      "old": "TiXmlNode* TiXmlNode::InsertBeforeChild( TiXmlNode* beforeThis, const TiXmlNode& addThis )\n"
+    },
+    {
+      "new": "#line 362\nconst TiXmlNode* TiXmlNode::IterateChildren( const TiXmlNode* previous ) const\n",
+      "old": "const TiXmlNode* TiXmlNode::IterateChildren( const TiXmlNode* previous ) const\n"
+    },
+    {
+      "new": "#line 1225\nTiXmlAttributeSet::~TiXmlAttributeSet()\n",
+      "old": "TiXmlAttributeSet::~TiXmlAttributeSet()\n"
+    },
+    {
+      "new": "#line 1386\nvoid TiXmlAttributeSet::Add( TiXmlAttribute* addMe )\n",
+      "old": "void TiXmlAttributeSet::Add( TiXmlAttribute* addMe )\n"
+    },
+    {
+      "new": "#line 1243\nvoid TiXmlAttributeSet::Remove( TiXmlAttribute* removeMe )\n",
+      "old": "void TiXmlAttributeSet::Remove( TiXmlAttribute* removeMe )\n"
+    },
+    {
+      "new": "void TiXmlElement::SetAttribute( const char * name, const char * _value )\n{\n\tconst TiXmlAttributeSet& constSet = attributeSet;\n\tTiXmlAttribute* node = const_cast<TiXmlAttribute*>( constSet.Find( name ) );\n",
+      "old": "void TiXmlElement::SetAttribute( const char * name, const char * _value )\n{\n\tTiXmlAttribute* node = attributeSet.Find( name );\n"
+    },
+    {
+      "new": "void TiXmlAttributeSet::Add( TiXmlAttribute* addMe )\n",
+      "old": "#line 1386\nvoid TiXmlAttributeSet::Add( TiXmlAttribute* addMe )\n"
+    },
+    {
+      "new": "\t\tint i;\n\t\tconst TiXmlNode* constNode = node;\n\t\tconst TiXmlNode* child = constNode->FirstChild( value );\n\t\tfor (\ti=0;\n\t\t\t\tchild && i<count;\n\t\t\t\tchild = child->NextSibling( value ), ++i )\n\t\t{\n\t\t\t \n\t\t}\n\t\tif ( child )\n\t\t\treturn TiXmlHandle( const_cast<TiXmlNode*>( child ) );\n",
+      "old": "\t\tint i;\n\t\tTiXmlNode* child = node->FirstChild( value );\n\t\tfor (\ti=0;\n\t\t\t\tchild && i<count;\n\t\t\t\tchild = child->NextSibling( value ), ++i )\n\t\t{\n\t\t\t \n\t\t}\n\t\tif ( child )\n\t\t\treturn TiXmlHandle( child );\n"
+    },
+    {
+      "new": "\t\tint i;\n\t\tconst TiXmlNode* constNode = node;\n\t\tconst TiXmlElement* child = constNode->FirstChildElement( value );\n\t\tfor (\ti=0;\n\t\t\t\tchild && i<count;\n\t\t\t\tchild = child->NextSiblingElement( value ), ++i )\n\t\t{\n\t\t\t \n\t\t}\n\t\tif ( child )\n\t\t\treturn TiXmlHandle( const_cast<TiXmlElement*>( child ) );\n",
+      "old": "\t\tint i;\n\t\tTiXmlElement* child = node->FirstChildElement( value );\n\t\tfor (\ti=0;\n\t\t\t\tchild && i<count;\n\t\t\t\tchild = child->NextSiblingElement( value ), ++i )\n\t\t{\n\t\t\t \n\t\t}\n\t\tif ( child )\n\t\t\treturn TiXmlHandle( child );\n"
+    },
+    {
+      "new": "\tchar buf[128];\n\tsprintf( buf, \"%f\", val );\n\tSetAttribute( name, buf );\n",
+      "old": "\tchar buf[256];\n\tsprintf( buf, \"%f\", val );\n\tSetAttribute( name, buf );\n"
+    },
+    {
+      "new": "\tTiXmlAttribute* node = const_cast<TiXmlAttribute*>( ((const TiXmlAttributeSet&)attributeSet).Find( name ) );\n\tif ( node )\n",
+      "old": "\tconst TiXmlAttributeSet& constSet = attributeSet;\n\tTiXmlAttribute* node = const_cast<TiXmlAttribute*>( constSet.Find( name ) );\n\tif ( node )\n"
+    },
+    {
+      "new": "\tconst TiXmlAttributeSet* constThis = this;\n\tassert( !constThis->Find( addMe->Name() ) );\t \n",
+      "old": "\tassert( !Find( addMe->Name() ) );\t \n"
+    },
+    {
+      "new": "\t\tint i;\n\t\tconst TiXmlNode* constNode = node;\n\t\tconst TiXmlElement* child = constNode->FirstChildElement();\n\t\tfor (\ti=0;\n\t\t\t\tchild && i<count;\n\t\t\t\tchild = child->NextSiblingElement(), ++i )\n\t\t{\n\t\t\t \n\t\t}\n\t\tif ( child )\n\t\t\treturn TiXmlHandle( const_cast<TiXmlElement*>( child ) );\n",
+      "old": "\t\tint i;\n\t\tTiXmlElement* child = node->FirstChildElement();\n\t\tfor (\ti=0;\n\t\t\t\tchild && i<count;\n\t\t\t\tchild = child->NextSiblingElement(), ++i )\n\t\t{\n\t\t\t \n\t\t}\n\t\tif ( child )\n\t\t\treturn TiXmlHandle( child );\n"
+    },
+    {
+      "new": "\tassert( !Find( addMe->Name() ) );\t \n",
+      "old": "\tconst TiXmlAttributeSet* constThis = this;\n\tassert( !constThis->Find( addMe->Name() ) );\t \n"
+    },
+    {
+      "new": "TiXmlAttribute* TiXmlAttributeSet::Find( const char * name ) const\n{\n\tTiXmlAttribute* node;\n",
+      "old": "const TiXmlAttribute* TiXmlAttributeSet::Find( const char * name ) const\n{\n\tconst TiXmlAttribute* node;\n\n\tfor( node = sentinel.next; node != &sentinel; node = node->next )\n\t{\n\t\tif ( node->name == name )\n\t\t\treturn node;\n\t}\n\treturn 0;\n}\n\nTiXmlAttribute*\tTiXmlAttributeSet::Find( const char * name )\n{\n\tTiXmlAttribute* node;\n"
+    },
+    {
+      "new": "\tif ( node )\n\t{\n\t\tconst TiXmlNode* constNode = node;\n\t\tconst TiXmlNode* child = constNode->FirstChild( value );\n\t\tif ( child )\n\t\t\treturn TiXmlHandle( const_cast<TiXmlNode*>( child ) );\n\t}\n",
+      "old": "\tif ( node )\n\t{\n\t\tTiXmlNode* child = node->FirstChild( value );\n\t\tif ( child )\n\t\t\treturn TiXmlHandle( child );\n\t}\n"
+    },
+    {
+      "new": "\tif ( node )\n\t{\n\t\tconst TiXmlNode* constNode = node;\n\t\tconst TiXmlElement* child = constNode->FirstChildElement( value );\n\t\tif ( child )\n\t\t\treturn TiXmlHandle( const_cast<TiXmlElement*>( child ) );\n\t}\n",
+      "old": "\tif ( node )\n\t{\n\t\tTiXmlElement* child = node->FirstChildElement( value );\n\t\tif ( child )\n\t\t\treturn TiXmlHandle( child );\n\t}\n"
+    }
+  ],
+  "version": 1
+}

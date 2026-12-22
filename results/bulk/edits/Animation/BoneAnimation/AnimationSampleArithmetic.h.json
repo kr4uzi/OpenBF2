@@ -1,0 +1,13 @@
+{
+  "edits": [
+    {
+      "new": "    if (input==previous) return;\n",
+      "old": "    if (ordered(input,previous) && input==previous) return;\n"
+    },
+    {
+      "new": "    const float product=y?(sample*amplitude):(amplitude*sample);\n    const float offset=y?(0x1p-8f*product):(product*0x1p-8f);\n",
+      "old": "    const float product=y?(((sample))*((amplitude))):mul((amplitude),(sample));\n    const float offset=y?(((0x1p-8f))*(product)):mul(product,(0x1p-8f));\n"
+    }
+  ],
+  "version": 1
+}

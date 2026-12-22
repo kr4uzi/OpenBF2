@@ -1,0 +1,21 @@
+{
+  "edits": [
+    {
+      "new": "namespace dice {\nnamespace hfe {\nnamespace io {\n\n// SmartItf needs an IID object with external linkage as template argument.\nextern const unsigned int IID_IMemStreamExtern = IID_IMemStream;\n\n \nZipArchive::ZipArchive(ZipArchiveHandler& handler)\n",
+      "old": "namespace dice {\nnamespace hfe {\nnamespace io {\n\n \nZipArchive::ZipArchive(ZipArchiveHandler& handler)\n"
+    },
+    {
+      "new": "        SmartItf<IMemStream, &IID_IMemStreamExtern> memStream;\n",
+      "old": "        SmartItf<IMemStream, &IID_IMemStream> memStream;\n"
+    },
+    {
+      "new": "int ZipArchive::release()\n{\n    int remaining = m_refCount; --remaining; m_refCount = remaining;\n",
+      "old": "int ZipArchive::release()\n{\n    const int remaining = --m_refCount;\n"
+    },
+    {
+      "new": "int ZipReadStream::release()\n{\n    int remaining = m_refCount; --remaining; m_refCount = remaining;\n",
+      "old": "int ZipReadStream::release()\n{\n    const int remaining = --m_refCount;\n"
+    }
+  ],
+  "version": 1
+}

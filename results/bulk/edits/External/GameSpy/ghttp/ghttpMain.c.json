@@ -1,0 +1,25 @@
+{
+  "edits": [
+    {
+      "new": "#line 286\nGHTTPRequest ghttpGetExA\n",
+      "old": "GHTTPRequest ghttpGetExA\n"
+    },
+    {
+      "new": "#line 395\nGHTTPRequest ghttpGetExW\n",
+      "old": "GHTTPRequest ghttpGetExW\n"
+    },
+    {
+      "new": "#line 597\nGHTTPRequest ghttpStreamExA\n",
+      "old": "GHTTPRequest ghttpStreamExA\n"
+    },
+    {
+      "new": "#line 1287\nvoid ghttpPostSetAutoFree\n",
+      "old": "void ghttpPostSetAutoFree\n"
+    },
+    {
+      "new": "#endif\nstatic GHTTPRequest _ghttpSaveEx\n",
+      "old": "#endif\n\nstatic GHTTPRequest _ghttpSaveEx\n"
+    }
+  ],
+  "version": 1
+}

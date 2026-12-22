@@ -1,0 +1,29 @@
+{
+  "edits": [
+    {
+      "new": "void BundlePlayer::resetTime()\n{\n    m_time = 0.0f;\n    m_timeOffset = 0.0f;\n    m_fade = 0.0f;\n    m_hasParameter = false;\n    m_isPlaying = false;\n    m_isPostTrigger = false;\n    m_isMovement = false;\n    m_blendIndexA = -1;\n    m_blendFactor = 1.0f;\n    m_weight = 1.0f;\n    m_parameterWeight = 1.0f;\n    m_fadeWeight = (m_bundle->fadeInTime > 0.0f) ? 0.0f : 1.0f;\n    m_blendTransition = 1.0f;\n    m_speed = 1.0f;\n    m_animIt = m_bundle->m_animations.begin();\n    m_eventIt = m_bundle->m_events.begin();\n} ",
+      "old": "void BundlePlayer::resetTime()\n{\n    m_time = 0.0f;\n    Bundle* const bundle = m_bundle;\n    m_timeOffset = 0.0f;\n    m_fade = 0.0f;\n    m_hasParameter = false;\n    m_isPlaying = false;\n    m_isPostTrigger = false;\n    m_isMovement = false;\n    m_blendIndexA = -1;\n    m_blendFactor = 1.0f;\n    m_weight = 1.0f;\n    m_parameterWeight = 1.0f;\n    m_blendTransition = 1.0f;\n    m_speed = 1.0f;\n    m_fadeWeight = (bundle->fadeInTime > 0.0f) ? 0.0f : 1.0f;\n    m_animIt = bundle->m_animations.begin();\n    m_eventIt = m_bundle->m_events.begin();\n}"
+    },
+    {
+      "new": "void BundlePlayer::setBlendAnimations(float blend, int indexA, int indexB)\n{\n    Bundle* const bundle = m_bundle;\n    if (static_cast<int>(bundle->m_animations.size()) <= 1)\n        return;\n\n    m_blendFactor = blend;\n    if (m_blendIndexA != -1\n        && ((blend > 0.7f && m_blendIndexB != indexB)\n            || (blend < 0.3f && m_blendIndexA != indexA))\n        && bundle->fadeInTime > 0.0f)\n        m_blendTransition = 0.0f;\n\n    m_blendIndexA = indexA;\n    m_blendIndexB = indexB;\n} ",
+      "old": "void BundlePlayer::setBlendAnimations(float blend, int indexA, int indexB)\n{\n    Bundle* const bundle = m_bundle;\n    int count = 0;\n    for (Bundle::AnimationList::const_iterator it = bundle->m_animations.begin();\n         it != bundle->m_animations.end(); ++it)\n        ++count;\n    if (count <= 1)\n        return;\n\n    m_blendFactor = blend;\n    const int previous = m_blendIndexA;\n    if (previous != -1\n        && ((blend > 0.7f && m_blendIndexB != indexB) || (blend < 0.3f && previous != indexA))\n        && bundle->fadeInTime > 0.0f)\n        m_blendTransition = 0.0f;\n    m_blendIndexB = indexB;\n    m_blendIndexA = indexA;\n}"
+    },
+    {
+      "new": "void BundlePlayer::setParameters(float parameter, float speed)\n{\n    if (parameter >= 0.0f && m_bundle->isLooping)\n    {\n        m_hasParameter = true;\n        m_parameterWeight = parameter;\n    }\n\n    Bundle* const bundle = m_bundle;\n    if (bundle->jumpToLastAnimationAtStop)\n        m_speed = 1.0f;\n    else\n        m_speed = speed;\n\n    if (!bundle->isLooping && speed < 0.0f && !m_isPlaying)\n        m_time = bundle->length;\n} ",
+      "old": "void BundlePlayer::setParameters(float parameter, float speed)\n{\n    Bundle* const bundle = m_bundle;\n    if (!(parameter < 0.0f) && bundle->isLooping)\n    {\n        m_hasParameter = true;\n        m_parameterWeight = parameter;\n    }\n\n    if (bundle->jumpToLastAnimationAtStop)\n        m_speed = 1.0f;\n    else\n        m_speed = speed;\n\n    if (!bundle->isLooping && speed < 0.0f && !m_isPlaying)\n        m_time = bundle->length;\n}"
+    },
+    {
+      "new": "float BundlePlayer::getSlerpFactor() const\n{\n    return (m_weight * m_parameterWeight) * m_fadeWeight;\n} ",
+      "old": "float BundlePlayer::getSlerpFactor() const\n{\n    return m_parameterWeight * m_weight * m_fadeWeight;\n}"
+    },
+    {
+      "new": "bool BundlePlayer::isFadingOut() const\n{\n    if (!m_isPlaying ||\n        (!m_bundle->useSpeedAsTime && !m_bundle->isLooping &&\n         m_bundle->length - m_bundle->fadeOutTime < m_time))\n        return true;\n    return false;\n} ",
+      "old": "bool BundlePlayer::isFadingOut() const\n{\n    if (!m_isPlaying)\n        return true;\n    const Bundle* const bundle = m_bundle;\n    if (bundle->useSpeedAsTime || bundle->isLooping\n        || m_time <= bundle->length - bundle->fadeOutTime)\n        return false;\n    return true;\n}"
+    },
+    {
+      "new": "bool BundlePlayer::applyAnimationsOnSkeleton(Skeleton* skeleton, BoneAnimation* animationA,\n                                             BoneAnimation* animationB, float blend, float offset)\n{\n    const float factor = getSlerpFactor();\n    if (factor <= 0.001f)\n        return true;\n\n    float time = m_time;\n    const Bundle* const bundle = m_bundle;\n    if (bundle->playBackward)\n        time = bundle->length - time;\n\n    skeleton->applyAnimations(animationA, animationB, time, offset + time, blend, factor,\n                              m_blendTransition);\n    return true;\n} ",
+      "old": "bool BundlePlayer::applyAnimationsOnSkeleton(Skeleton* skeleton, BoneAnimation* animationA,\n                                             BoneAnimation* animationB, float blend, float offset)\n{\n    const float factor = getSlerpFactor();\n    if (factor > 0.001f)\n    {\n        float time = m_time;\n        const Bundle* const bundle = m_bundle;\n        if (bundle->playBackward)\n            time = bundle->length - time;\n        skeleton->applyAnimations(animationA, animationB, time, offset + time, blend, factor,\n                                  m_blendTransition);\n    }\n    return true;\n}"
+    }
+  ],
+  "version": 1
+}

@@ -1,3 +1,12 @@
+#line 1 "Game/Objects/Weapons/FireComponents/FireComp.h"
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+
 #ifndef GAME_OBJECTS_WEAPONS_FIRECOMPONENTS_FIRECOMP_H
 #define GAME_OBJECTS_WEAPONS_FIRECOMPONENTS_FIRECOMP_H
 
@@ -12,9 +21,6 @@
 #include "../../../../Core/WeakPtr.h"
 #include "../../../../Math/Mat4.h"
 
-#include "../../../Enums/FireState.h"
-#include "../../../Enums/ReloadState.h"
-
 namespace dice {
 namespace hfe {
 namespace world {
@@ -26,19 +32,44 @@ class IObjectTemplate;
 class IPlayerControlObject;
 class IProjectileObject;
 
-enum WeaponTrigger
-{
+ 
+ 
+
+#ifndef ENUMFWD_FireState
+#define ENUMFWD_FireState
+enum FireState {};
+#endif
+
+
+#ifndef ENUMFWD_ReloadState
+#define ENUMFWD_ReloadState
+enum ReloadState {};
+#endif
+
+
+ 
+ 
+
+#ifndef ENUMDEF_WeaponTrigger
+#define ENUMDEF_WeaponTrigger
+enum WeaponTrigger {
     WTPostFire = 0,
     WTFireComplete = 1,
     WTReload = 2
 };
+#endif
 
-enum WeaponAction
-{
+
+
+#ifndef ENUMDEF_WeaponAction
+#define ENUMDEF_WeaponAction
+enum WeaponAction {
     WAShow = 0,
     WAHide = 1,
     WADrop = 2
 };
+#endif
+
 
 struct WeaponInitEvent
 {
@@ -46,6 +77,9 @@ struct WeaponInitEvent
     int roundsPerMinute;
 };
 
+ 
+ 
+ 
 struct WeaponFireEvent
 {
       int fireCount;
@@ -64,10 +98,13 @@ struct WeaponFireEvent
       float fireStrength;
 };
 
-typedef char check_sizeof_WeaponFireEvent_____0x3C[(sizeof(WeaponFireEvent) == 0x3C) ? 1 : -1];
-typedef char check_offsetof_WeaponFireEvent__maxProjectilesToFire_____0x14[(offsetof(WeaponFireEvent, maxProjectilesToFire) == 0x14) ? 1 : -1];
+#if defined(_M_IX86) || defined(__i386__)
 
-typedef char check_offsetof_WeaponFireEvent__start_____0x20[(offsetof(WeaponFireEvent, start) == 0x20) ? 1 : -1];
+
+
+
+
+#endif
 
 struct WEventStruct
 {
@@ -77,105 +114,114 @@ struct WEventStruct
     int ticks;
 };
 
+ 
+ 
 class IWeaponComp : public IBase
 {
 public:
-    virtual void initComponent(WeaponInitEvent&) = 0;
-    virtual bool preUpdate() = 0;
-    virtual void updateComponent(float, unsigned int) = 0;
-    virtual bool isSelectable() const = 0;
+    virtual void initComponent(WeaponInitEvent&) = 0;                   
+    virtual bool preUpdate() = 0;                                      
+    virtual void updateComponent(float, unsigned int) = 0;             
+    virtual bool isSelectable() const = 0;                             
 
-    virtual void* getAbilityObjectList() { return 0; }
-    virtual bool getAbilityWorking() { return false; }
-    virtual float getAbility() const { return 0.0f; }
-    virtual float getAcceptDelay(bool) const { return 0.0f; }
+    virtual void* getAbilityObjectList() { return 0; }                 
+    virtual bool getAbilityWorking() { return false; }                 
+    virtual float getAbility() const { return 0.0f; }                   
+    virtual float getAcceptDelay(bool) const { return 0.0f; }          
 
-    virtual void fireStop(bool) = 0;
-    virtual bool requestFire(bool, bool) = 0;
-    virtual void postFire(WeaponFireEvent&) = 0;
-    virtual void fireComplete(unsigned int) = 0;
-    virtual void postSwitchFireRate(FireRate) = 0;
-    virtual bool requestReload(bool) = 0;
-    virtual void reload(ReloadState) = 0;
-    virtual void postReload() = 0;
-    virtual void outOfAmmo(bool) = 0;
-    virtual void stoppedTracking() = 0;
-    virtual void postChangeTarget(IObject*) = 0;
-    virtual void projectileWasReset(IObject*) = 0;
-    virtual void enable() = 0;
-    virtual void disable() = 0;
-    virtual void stop() = 0;
-    virtual bool busy() = 0;
-    virtual void exit() = 0;
-    virtual void destroy() = 0;
-    virtual void pickup() = 0;
-    virtual void reset() = 0;
-    virtual bool preEnable() { return true; }
+    virtual void fireStop(bool) = 0;                                   
+    virtual bool requestFire(bool, bool) = 0;                          
+    virtual void postFire(WeaponFireEvent&) = 0;                       
+    virtual void fireComplete(unsigned int) = 0;                       
+    virtual void postSwitchFireRate(FireRate) = 0;                     
+    virtual bool requestReload(bool) = 0;                              
+    virtual void reload(ReloadState) = 0;                              
+    virtual void postReload() = 0;                                    
+    virtual void outOfAmmo(bool) = 0;                                 
+    virtual void stoppedTracking() = 0;                               
+    virtual void postChangeTarget(IObject*) = 0;                       
+    virtual void projectileWasReset(IObject*) = 0;                     
+    virtual void enable() = 0;                                        
+    virtual void disable() = 0;                                       
+    virtual void stop() = 0;                                          
+    virtual bool busy() = 0;                                          
+    virtual void exit() = 0;                                          
+    virtual void destroy() = 0;                                       
+    virtual void pickup() = 0;                                        
+    virtual void reset() = 0;                                         
+    virtual bool preEnable() { return true; }                          
 };
 
+ 
+ 
+ 
+ 
 class IWeaponSoundComp : public IWeaponComp
 {
 public:
-    virtual ~IWeaponSoundComp();
-    virtual void toggleCamera() = 0;
-    virtual void setAlternateParent(GenericFireArm*) = 0;
-    virtual bool getNoisy() const = 0;
-    virtual int getMaxSoundsPerBurst() const = 0;
+    virtual ~IWeaponSoundComp();                                       
+    virtual void toggleCamera() = 0;                                   
+    virtual void setAlternateParent(GenericFireArm*) = 0;              
+    virtual bool getNoisy() const = 0;                                 
+    virtual int getMaxSoundsPerBurst() const = 0;                      
 };
 
 class IWeaponTargetComp : public IWeaponComp
 {
 public:
-
+     
     virtual void stoppedTracking();
     virtual void postChangeTarget(IObject*);
 
-    virtual ~IWeaponTargetComp();
-    virtual void setWeaponState(unsigned int) = 0;
-    virtual unsigned int getWeaponState() const = 0;
-    virtual void setZoom(int) = 0;
-    virtual void setAllowTargetSeek(bool) = 0;
-    virtual IObject* getTargetObject() const = 0;
-    virtual bool hasTargetLock() const = 0;
-    virtual void setTargetObject(IObject*, bool, IObject*) = 0;
-    virtual void setTargetDirection(Vec3, Vec3) = 0;
-    virtual bool getSignalChangeTarget() = 0;
-    virtual void setCurrentProjectile(IObject*) = 0;
-    virtual int getTargetSystem() const = 0;
-    virtual float getMaxTargetDistance() const = 0;
-    virtual IObject* getProjectile() const = 0;
-    virtual float getDynamicVelocity() const = 0;
-    virtual bool hasMissileConnection() const = 0;
-    virtual io::PlayerInputMap getTargetInput() const = 0;
+    virtual ~IWeaponTargetComp();                                      
+    virtual void setWeaponState(unsigned int) = 0;                     
+    virtual unsigned int getWeaponState() const = 0;                   
+    virtual void setZoom(int) = 0;                                     
+    virtual void setAllowTargetSeek(bool) = 0;                         
+    virtual IObject* getTargetObject() const = 0;                      
+    virtual bool hasTargetLock() const = 0;                            
+    virtual void setTargetObject(IObject*, bool, IObject*) = 0;        
+    virtual void setTargetDirection(Vec3, Vec3) = 0;                   
+    virtual bool getSignalChangeTarget() = 0;                          
+    virtual void setCurrentProjectile(IObject*) = 0;                   
+    virtual int getTargetSystem() const = 0;                           
+    virtual float getMaxTargetDistance() const = 0;                    
+    virtual IObject* getProjectile() const = 0;                        
+    virtual float getDynamicVelocity() const = 0;                      
+    virtual bool hasMissileConnection() const = 0;                     
+    virtual io::PlayerInputMap getTargetInput() const = 0;             
 };
 
 class IWeaponDeviationComp : public IWeaponComp
 {
 public:
-    virtual ~IWeaponDeviationComp();
-    virtual void updateDeviation(io::PlayerInput, bool, bool) = 0;
-    virtual void setZoom(int) = 0;
-
-    virtual Vec3 deviatePosition(Vec3&, int) = 0;
-    virtual void setProjectileDeviationFixed(Vec3&, int) = 0;
-    virtual float getMinDeviation() const = 0;
-    virtual float getMaxDeviation() const = 0;
-    virtual float getDeviation() const = 0;
-    virtual void setAIDeviation(float) = 0;
+    virtual ~IWeaponDeviationComp();                                   
+    virtual void updateDeviation(io::PlayerInput, bool, bool) = 0;     
+    virtual void setZoom(int) = 0;                                     
+     
+     
+    virtual Vec3 deviatePosition(Vec3&, int) = 0;                      
+    virtual void setProjectileDeviationFixed(Vec3&, int) = 0;         
+    virtual float getMinDeviation() const = 0;                         
+    virtual float getMaxDeviation() const = 0;                         
+    virtual float getDeviation() const = 0;                            
+    virtual void setAIDeviation(float) = 0;                            
 };
 
 class IWeaponFireComp : public IWeaponComp
 {
 public:
-
+     
+     
     virtual void postFire(WeaponFireEvent&);
     virtual void fireComplete(unsigned int);
     virtual void postSwitchFireRate(FireRate);
 
+     
     virtual ~IWeaponFireComp();
 
     virtual IObject* getAlternateObject() const = 0;
-
+     
     virtual int fire(bool, int) = 0;
     virtual void switchFireRate() = 0;
     virtual bool isFireRateValid(FireRate) = 0;
@@ -304,8 +350,9 @@ protected:
     unsigned int m_sequenceNumber;
     int m_maxShots;
 
-      int m_cachedMagazineCount;
-
+     
+      int m_cachedMagazineCount;  
+     
       unsigned char m_fireData[40];
 
     unsigned int m_fireCompletionState;
@@ -327,18 +374,21 @@ protected:
     unsigned int m_fireButtonLastHeldAtTick;
     unsigned int m_altFireButtonLastHeldAtTick;
     bool m_allowEffects;
-
+     
+     
     unsigned int m_currentProjectile;
     FireState m_fireState;
 
+     
+     
     GenericFireArm* firearm() const
     {
         return reinterpret_cast<GenericFireArm*>(m_initObject);
     }
 };
 
-}
-}
-}
+}  
+}  
+}  
 
-#endif
+#endif  

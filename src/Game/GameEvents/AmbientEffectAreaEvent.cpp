@@ -1,4 +1,5 @@
-/* RECON: partial 33:145 */ #include "../../IO/Input/Input.h"
+#line 1 "Game/GameEvents/AmbientEffectAreaEvent.cpp"
+#include "../../IO/Input/Input.h"
 #include <iostream>
 #include "AmbientEffectAreaEvent.h"
 
@@ -38,7 +39,7 @@ AmbientEffectAreaEvent::AmbientEffectAreaEvent(world::IObject* area, int team, V
 }
 
 bool AmbientEffectAreaEvent::deSerialize(io::BitStream* stream)
-/* RECON: different 33:27020 */ /* recon:slot_33_27020 */ {
+{
     int areaId = 0;
     stream->readBits(&areaId, 16);
     m_areaId = static_cast<unsigned int>(areaId);
@@ -69,10 +70,10 @@ bool AmbientEffectAreaEvent::deSerialize(io::BitStream* stream)
         return true;
     stream->clearError();
     return false;
-} /* end:slot_33_27020 */
+} 
 /* RECON_SIMILAR 33:54228 -> 33:62209 dice::hfe::HandleDropEvent::serialize(dice::hfe::io::BitStream*) src/Game/GameEvents/HandleDropEvent.cpp [56/97] */
 bool AmbientEffectAreaEvent::serialize(io::BitStream* stream)
-/* RECON: different 33:54228 */ /* recon:slot_33_54228 */ {
+{
     int type = getType();
     stream->writeBits(&type, gameEventTypeIdBitCount());
 
@@ -93,10 +94,10 @@ bool AmbientEffectAreaEvent::serialize(io::BitStream* stream)
         return true;
     stream->clearError();
     return false;
-} /* end:slot_33_54228 */
+} 
 
 void AmbientEffectAreaEvent::executeClient()
-/* RECON: different 33:49899 */ /* recon:slot_33_49899 */ {
+{
     if (!m_area)
         return;
 
@@ -105,11 +106,11 @@ void AmbientEffectAreaEvent::executeClient()
         eventObject = io::networkManager->getObject(m_objectNetId);
 
     m_area->playEffect(m_position, m_team, eventObject);
-} /* end:slot_33_49899 */
+} 
 
 bool AmbientEffectAreaEvent::executeServer(int  )
-/* recon:slot_33_51245 */ {
+{
     return true;
-} /* end:slot_33_51245 */
+} 
 }
 }

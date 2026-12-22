@@ -1,0 +1,392 @@
+#line 1 "IO/File/FileChangeManager.cpp"
+ 
+
+#include "FileChangeManager.h"
+
+#include "../../Core/Ids.h"           
+#include "../../Core/StringUtil.h"    
+                                      
+#include "../../Core/System.h"        
+#include "FileManager.h"              
+
+namespace dice {
+namespace hfe {
+namespace io {
+
+ 
+ 
+FileChangeManager::FileChangeManager()
+    : m_refCount(1)
+    , m_initialised(false)
+    , m_dirty(false)
+    , m_delayTime(0.1f)          
+    , m_enable(false)
+{
+}
+
+ 
+ 
+FileChangeManager::~FileChangeManager()
+{
+    removeAll();
+}
+
+ 
+
+ 
+ 
+void FileChangeManager::addRef()
+{
+    ++m_refCount;
+}
+
+
+int FileChangeManager::getRef()
+{
+    return m_refCount;
+}
+
+ 
+ 
+int FileChangeManager::release()
+{
+    int count = m_refCount - 1;
+    bool last  = (m_refCount == 1);
+    m_refCount = count;
+
+    if (last && this)
+        delete this;
+
+    return count;
+}
+
+ 
+void* FileChangeManager::queryInterface(unsigned int iid) const
+{
+    FileChangeManager* self = const_cast<FileChangeManager*>(this);
+
+    if (iid == dice::hfe::IID_IBase || iid == IID_IFileChangeManager)
+        return static_cast<IFileChangeManager*>(self);
+
+    if (iid == IID_IDirectoryChangeListener)
+        return static_cast<IDirectoryChangeListener*>(self);
+
+    return 0;
+}
+
+ 
+
+ 
+void FileChangeManager::setEnable(bool enable)
+{
+    m_enable = enable;
+}
+
+
+bool FileChangeManager::getEnable()
+{
+    return m_enable;
+}
+
+
+void FileChangeManager::setDelayTime(float seconds)
+{
+    m_delayTime = seconds;
+}
+
+
+float FileChangeManager::getDelayTime()
+{
+    return m_delayTime;
+}
+
+ 
+void FileChangeManager::update()
+{
+    if (!m_enable)
+        return;
+
+    float now = static_cast<float>(g_system->getExactTime());
+
+    for (std::vector<DirChange>::iterator it = m_dirChanges.begin(); it != m_dirChanges.end(); ++it)
+    {
+         
+        if (now <= it->time + m_delayTime)
+            continue;
+
+        processChange(it->dir);
+        m_dirChanges.erase(it);
+        return;
+    }
+}
+
+ 
+ 
+void FileChangeManager::onDirectoryChange(const std::string& dir, bool  , unsigned int  )
+{
+    if (m_dirChanges.size() > 10)                
+        return;
+
+    float now = static_cast<float>(g_system->getExactTime());
+
+    for (std::vector<DirChange>::iterator it = m_dirChanges.begin(); it != m_dirChanges.end(); ++it)
+    {
+        if (equalsIgnoreCase(it->dir, dir))
+        {
+            it->time = now;                      
+            return;
+        }
+    }
+
+    DirChange change;
+    change.dir  = dir;
+    change.time = now;
+    m_dirChanges.push_back(change);
+}
+
+ 
+bool FileChangeManager::allowFileChange(const std::string&  )
+{
+    return true;
+}
+
+ 
+
+ 
+ 
+ 
+ 
+void FileChangeManager::init()
+{
+    m_initialised = true;
+}
+
+ 
+std::string FileChangeManager::addListener(IFileChangeListener* listener,
+                                           const std::string&   fileName,
+                                           unsigned int         userData)
+{
+    if (!m_initialised)
+        init();
+
+    if (fileName.empty())
+        return "";
+
+     
+    std::string full = fileManager->fileExistsEx(fileName, false);
+    if (full == "")                      
+        return "";
+
+    fixPathDelimiters(full, '/');
+
+    std::string dir = getFixPath(extractFilePath(full, '/'), '/');
+    if (!dir.empty())
+        dir = std::string(dir, 0, dir.size() - 1);       
+
+    if (!addPath(dir))
+        return "";
+
+     
+     
+    std::vector<File>& files = m_files[dir];
+    files.resize(files.size() + 1);
+
+    File& f    = files.back();
+    f.name     = extractFileName(full);    
+    f.userData = userData;
+    f.time     = getFileTime(full);
+    f.listener = listener;
+
+    listener->addRef();
+    m_dirty = true;
+
+    return full;
+}
+
+ 
+ 
+bool FileChangeManager::removeListener(IFileChangeListener* listener, const std::string& fileName)
+{
+    if (fileName.empty())
+    {
+        for (Files::iterator d = m_files.begin(); d != m_files.end(); ++d)
+        {
+             
+            bool rescan = true;
+            while (rescan)
+            {
+                rescan = false;
+                std::vector<File>& files = d->second;
+
+                for (std::vector<File>::iterator f = files.begin(); f != files.end(); ++f)
+                {
+                    if (f->listener != listener)
+                        continue;
+
+                    IFileSystem* base = fileManager->getBaseSystem();
+                    IDirectoryChangeNotifier* notifier = static_cast<IDirectoryChangeNotifier*>(
+                        base->queryInterface(IID_IDirectoryChangeNotifier));
+                    if (notifier)
+                        notifier->removeListener(this);
+
+                    f->listener->release();
+                    files.erase(f);
+                    rescan = true;
+                    break;
+                }
+            }
+        }
+        return true;             
+    }
+
+     
+    std::string dir = extractFilePath(fileName, '/');
+    if (!dir.empty())
+        dir = std::string(dir, 0, dir.size() - 1);
+
+    Files::iterator d = m_files.find(dir);
+    if (d == m_files.end())
+        return false;
+
+    bool removed = false;
+    std::vector<File>& files = d->second;
+
+    for (std::vector<File>::iterator f = files.begin(); f != files.end(); ++f)
+    {
+        if (f->listener != listener)
+            continue;
+
+         
+        if (!fileName.empty() && !equalsIgnoreCase(extractFileName(fileName), f->name))
+            continue;
+
+        f->listener->release();
+        files.erase(f);
+        m_dirty = true;
+        removed = true;
+        break;                   
+    }
+
+    return removed;
+}
+
+ 
+bool FileChangeManager::removeListener(IFileChangeListener* listener)
+{
+    return removeListener(listener, std::string());
+}
+
+ 
+ 
+void FileChangeManager::removeAll()
+{
+    for (Files::iterator d = m_files.begin(); d != m_files.end(); ++d)
+    {
+        std::vector<File>& files = d->second;
+        for (std::vector<File>::iterator f = files.begin(); f != files.end(); ++f)
+            f->listener->release();
+    }
+
+    m_files.clear();
+    m_dirty = true;
+}
+
+ 
+bool FileChangeManager::addPath(const std::string& path)
+{
+    for (std::vector<std::string>::iterator it = m_paths.begin(); it != m_paths.end(); ++it)
+    {
+        if (equalsIgnoreCase(*it, path))
+            return true;
+    }
+
+    IFileSystem* base = fileManager->getBaseSystem();
+    IDirectoryChangeNotifier* notifier = static_cast<IDirectoryChangeNotifier*>(
+        base->queryInterface(IID_IDirectoryChangeNotifier));
+    if (!notifier)
+        return false;
+
+     
+    if (!notifier->addListener(this, path, false, 16))
+        return false;
+
+    m_paths.push_back(path);
+    return true;
+}
+
+ 
+long long FileChangeManager::getFileTime(const std::string& name)
+{
+    FileInfo info;
+
+    if (!fileManager->getFileInfo(name, info))
+        return 0;
+
+    return (long long)info.lastWriteTimeLow | ((long long)info.lastWriteTimeHigh << 32);
+}
+
+ 
+ 
+void FileChangeManager::processChange(const std::string& dir)
+{
+    std::string path = getFixPath(dir, '/');
+    if (!path.empty() && path[path.size() - 1] == '/')
+        path = std::string(path, 0, path.size() - 1);
+
+    m_dirty = false;
+
+    bool rescan = true;
+    while (rescan)
+    {
+        rescan = false;
+
+        Files::iterator d = m_files.find(path);
+        if (d == m_files.end())
+            return;
+
+        std::vector<File>& files = d->second;
+
+        for (std::vector<File>::iterator f = files.begin(); f != files.end(); ++f)
+        {
+             
+             
+            std::string full = path + "/" + f->name;
+
+            long long now = getFileTime(full);
+            if (now == f->time)
+                continue;
+
+            f->time = now;
+
+            if (allowFileChange(full))                           
+                f->listener->onFileChange(full, f->userData);    
+
+            if (m_dirty)
+            {
+                m_dirty = false;
+                rescan  = true;       
+                break;
+            }
+        }
+    }
+}
+
+ 
+ 
+IBase* FileChangeManager::create(unsigned int iid, IBase* outer)
+{
+    if (outer)                                   
+        return 0;
+
+    FileChangeManager* p = new FileChangeManager;     
+
+    IBase* result = (IBase*)p->queryInterface(iid);
+    if (!result)
+        p->release();
+
+    return result;
+}
+
+}  
+}  
+}  

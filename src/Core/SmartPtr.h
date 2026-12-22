@@ -1,4 +1,9 @@
-#ifndef CORE_SMARTPTR_H
+#line 1 "Core/SmartPtr.h"
+ 
+ 
+ 
+
+#ifndef CORE_SMARTPTR_H      
 #define CORE_SMARTPTR_H
 
 namespace dice {
@@ -29,13 +34,17 @@ public:
     {
         if (this != &o)
         {
-            if (m_ptr) m_ptr->release();
+            if (m_ptr) m_ptr->release();      
             m_ptr = o.m_ptr;
             if (m_ptr) m_ptr->addRef();
         }
         return *this;
     }
 
+     
+     
+     
+     
     template <typename Owner>
     void assignQueriedInterface(T* storedInterface, Owner* originalOwner)
     {
@@ -49,10 +58,10 @@ public:
     operator T*() const   { return m_ptr; }
 
 private:
-    T* m_ptr;
+    T* m_ptr;       
 };
 
-}
-}
+}  
+}  
 
-#endif
+#endif  

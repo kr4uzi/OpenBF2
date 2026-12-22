@@ -1,0 +1,467 @@
+#line 1 "IO/Input/ControlMapManager.cpp"
+ 
+
+#include "ControlMapManager.h"
+#include "../../Core/ClassManager.h"        
+#include "../../Core/Ids.h"                 
+
+#include "../../Core/System.h"              
+#if (defined(__APPLE__) || defined(BF2_LINUX_CLIENT)) && !DEDICATED
+#include "../../Platform/Host/ClientHost.h"  
+#endif
+
+#include <utility>                          
+
+namespace dice {
+namespace hfe {
+
+extern ClassManager* classManager;          
+
+namespace io {
+
+ 
+extern IBase* controlMapManager;         
+extern IBase* inputDeviceManager;        
+
+ 
+
+ 
+ControlMapManager::ControlMapManager()
+    : m_refCount(1)
+    , m_byId()                   
+    , m_nextId(0)
+    , m_byName(3011)             
+    , m_active(0)
+{
+}
+
+ 
+ 
+ControlMapManager::~ControlMapManager()
+{
+     
+}
+
+ 
+
+ 
+void ControlMapManager::addRef()
+{
+    ++m_refCount;
+}
+
+
+int ControlMapManager::getRef()
+{
+    return m_refCount;
+}
+
+ 
+ 
+int ControlMapManager::release()
+{
+    const int count = m_refCount - 1;
+    const bool dead = (m_refCount == 1);
+    m_refCount = count;
+
+    if (dead)
+        delete this;                     
+
+    return count;
+}
+
+ 
+void* ControlMapManager::queryInterface(unsigned int iid) const
+{
+    if (iid == IID_IBase)
+        return const_cast<ControlMapManager*>(this);
+    if (iid == IID_IControlMapManager)
+        return const_cast<ControlMapManager*>(this);
+    return 0;
+}
+
+ 
+
+ 
+void ControlMapManager::update(float deltaTime)
+{
+    for (std::map<int, IControlMap*>::iterator it = m_byId.begin(); it != m_byId.end(); ++it)
+        it->second->update(deltaTime);           
+}
+
+ 
+ 
+IControlMap* ControlMapManager::create(const std::string& name)
+{
+    if (m_byName.exists(name, m_byName.bucketOf(name)))          
+    {
+        const IControlMap* existing = 0;
+        m_byName.get(name, existing);                            
+        setActive(existing);                                     
+        return const_cast<IControlMap*>(existing);
+    }
+
+    IControlMap* map = static_cast<IControlMap*>(
+        classManager->createInstance(CID_ControlMap, IID_IControlMap, 0));    
+    if (!map)
+    {
+        setActive(static_cast<const IControlMap*>(0));            
+        return 0;
+    }
+
+    map->setName(name);                                           
+
+    const unsigned int bucket = m_byName.bucketOf(name);          
+    if (!m_byName.exists(name, bucket))                           
+        m_byName.insert(name, map, bucket);
+
+    map->setID(m_nextId++);                                       
+    m_byId.insert(std::make_pair(map->getID(), map));             
+    setActive(map);                                               
+    return map;
+}
+
+ 
+IControlMap* ControlMapManager::getControlMap(const std::string& name) const
+{
+    const IControlMap* map = 0;                  
+    if (name.empty())
+        return 0;
+    m_byName.get(name, map);                     
+    return const_cast<IControlMap*>(map);
+}
+
+ 
+IControlMap* ControlMapManager::getControlMap(int id) const
+{
+    std::map<int, IControlMap*>::const_iterator it = m_byId.find(id);
+    if (it == m_byId.end())
+        return 0;
+    return it->second;
+}
+
+ 
+void ControlMapManager::deleteControlMap(const std::string& name)
+{
+    IControlMap* map = this->getControlMap(name);
+    this->deleteControlMap(map);
+}
+
+ 
+void ControlMapManager::deleteControlMap(int id)
+{
+    IControlMap* map = this->getControlMap(id);          
+    this->deleteControlMap(map);                         
+}
+
+ 
+void ControlMapManager::deleteControlMap(const IControlMap* map)
+{
+    if (!map)
+        return;
+    m_byName.remove(map->getName());
+    m_byId.erase(map->getID());
+}
+
+ 
+ 
+ 
+ 
+void ControlMapManager::setActive(const std::string& name)
+{
+    IControlMap* map = this->getControlMap(name);        
+    this->setActive(map);                                
+}
+
+ 
+void ControlMapManager::setActive(const IControlMap* map)
+{
+    m_active = const_cast<IControlMap*>(map);            
+    this->applyActive();                                 
+}
+
+
+IControlMap* ControlMapManager::getActive() const
+{
+    return m_active;
+}
+
+namespace {
+ 
+ 
+const int playerInputAllowDuplicate[] = {
+    PICameraX, PICameraY, PIMouseLookX, PIMouseLookY, PINextItem, PIPrevItem, PINone
+};
+const int gameInputAllowDuplicate[] = {
+    GIRightShift, GILeftShift, GIRightCtrl, GILeftCtrl, GIRightAlt, GIOk, GIAltOk, GIMouseLookX,
+    GIMouseLookY, GIMouseWheelUp, GIMouseWheelDown, GISelectAll, GIDeselectAll, GIUp, GIDown,
+    GILeft, GIRight, GIBack, GIPageUp, GIPageDown, GIMenuSelect0, GIMenuSelect1, GIMenuSelect2,
+    GIMenuSelect3, GIMenuSelect4, GIMenuSelect5, GIMenuSelect6, GIMenuSelect7, GIMenuSelect8,
+    GIMenuSelect9, GIToggleFreeCamera, GIDelete, GINone
+};
+}
+
+ 
+bool ControlMapManager::allowDuplicate(int id, bool playerMap)
+{
+    if (playerMap)
+    {
+        for (int i = 0; playerInputAllowDuplicate[i] != PINone; ++i)
+            if (id == playerInputAllowDuplicate[i])
+                return true;
+    }
+    else
+    {
+        for (int i = 0; gameInputAllowDuplicate[i] != GINone; ++i)
+            if (id == gameInputAllowDuplicate[i])
+                return true;
+    }
+    return false;
+}
+
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+int ControlMapManager::mapNextInput(IControlMap* map, int id, bool alternate, bool isAxis,
+                                    bool negative, bool playerMap, std::string& out)
+{
+    if (map == 0)
+        return 2;
+
+    IInputDeviceManager* devices = static_cast<IInputDeviceManager*>(static_cast<void*>(inputDeviceManager));
+    const float start = static_cast<float>(g_system->getWallClockTime());            
+    for (;;)
+    {
+        const float now = static_cast<float>(g_system->getWallClockTime());
+        if (start + 10.0f <= now)
+            return 2;
+#if (defined(__APPLE__) || defined(BF2_LINUX_CLIENT)) && !DEDICATED
+         
+         
+         
+        (void) host::ClientHost::instance().pumpEvents();
+#endif
+        devices->update(0.1f);                                                        
+        devices->update(-1.0f);
+        std::map<InputDeviceFlags, IInputDevice*>& all =
+            *static_cast<std::map<InputDeviceFlags, IInputDevice*>*>(devices->getAllDevices());  
+        for (std::map<InputDeviceFlags, IInputDevice*>::iterator it = all.begin(); it != all.end(); ++it)
+        {
+            InputDeviceAxes axis;
+            InputDeviceButtons button;
+            InputDeviceKeys key;
+            bool inverted;
+            if (!it->second->getNextInput(axis, button, key, inverted))              
+                continue;
+
+            DuplicateKeyVector dups;
+            if (!isAxis && axis != 15)           
+                continue;
+
+            if (key == 1)                        
+            {
+                map->reset(id, !negative, negative, alternate);                      
+                if (playerMap && id == PIThrottle && !negative && !alternate)
+                    map->reset(PIAltSprint, true, true, false);
+                return 0;
+            }
+
+            IControlMap* playerDefault = this->getControlMap(std::string("_defaultPlayerInputControlMap"));
+            IControlMap* gameDefault = this->getControlMap(std::string("_defaultGameControlMap"));
+            InputDeviceFlags device = it->first;
+
+            if (map->findDuplicate(device, axis, button, key, dups))                  
+            {
+                for (unsigned int i = 0; i < dups.ids.size(); ++i)
+                {
+                    if (dups.ids[i] == id && dups.negative[i] == negative && dups.alternate[i] == alternate)
+                        continue;                
+                    if (!allowDuplicate(dups.ids[i], playerMap))
+                    {
+                        out = map->getName();                                         
+                        return 1;
+                    }
+                }
+                dups.ids.resize(0);
+                dups.negative.resize(0);
+                dups.alternate.resize(0);
+            }
+
+            if (map == gameDefault || map == playerDefault)
+            {
+                 
+                for (std::map<int, IControlMap*>::iterator m = m_byId.begin(); m != m_byId.end(); ++m)
+                {
+                    IControlMap* other = m->second;
+                    if (other == map || other->getName()[0] != '_')
+                        continue;
+                    if (!other->findDuplicate(device, axis, button, key, dups))
+                        continue;
+                    for (unsigned int i = 0; i < dups.ids.size(); ++i)
+                    {
+                        if (!allowDuplicate(dups.ids[i], other != gameDefault))
+                        {
+                            out = other->getName();
+                            return 1;
+                        }
+                    }
+                    dups.ids.resize(0);
+                    dups.negative.resize(0);
+                    dups.alternate.resize(0);
+                }
+            }
+            else
+            {
+                if (gameDefault && gameDefault->findDuplicate(device, axis, button, key, dups))
+                {
+                    for (unsigned int i = 0; i < dups.ids.size(); ++i)
+                    {
+                        if (!allowDuplicate(dups.ids[i], !playerMap))
+                        {
+                            out = gameDefault->getName();
+                            return 1;
+                        }
+                    }
+                    dups.ids.resize(0);
+                    dups.negative.resize(0);
+                    dups.alternate.resize(0);
+                }
+                if (playerDefault && playerDefault->findDuplicate(device, axis, button, key, dups))
+                {
+                    for (unsigned int i = 0; i < dups.ids.size(); ++i)
+                    {
+                        if (!allowDuplicate(dups.ids[i], playerMap))
+                        {
+                             
+                             
+                            out = gameDefault->getName();
+                            return 1;
+                        }
+                    }
+                    dups.ids.resize(0);
+                    dups.negative.resize(0);
+                    dups.alternate.resize(0);
+                }
+            }
+
+            if (key == 0)
+            {
+                if (button == 0)
+                {
+                    if (isAxis && axis != 15)
+                        map->addAxisMapping(id, device, axis, inverted != negative, alternate);        
+                }
+                else if (isAxis)
+                {
+                    map->addAxisMapping(id, device,
+                                        negative ? static_cast<InputDeviceButtons>(0) : button,
+                                        negative ? button : static_cast<InputDeviceButtons>(0),
+                                        alternate);                                                    
+                }
+                else
+                {
+                    map->addTriggerMapping(id, device, button, this->getRepeatRate(id, playerMap),
+                                           alternate);                                                 
+                }
+            }
+            else if (isAxis)
+            {
+                map->addAxisMapping(id, device,
+                                    negative ? static_cast<InputDeviceKeys>(0) : key,
+                                    negative ? key : static_cast<InputDeviceKeys>(0),
+                                    alternate);                                                        
+            }
+            else
+            {
+                map->addTriggerMapping(id, device, key, this->getRepeatRate(id, playerMap), alternate);  
+            }
+             
+            if (playerMap && id == PIThrottle && !negative && !alternate && key != 0)
+                map->addTriggerMapping(PIAltSprint, device, key, 1000.0f, false);                     
+            return 0;
+        }
+    }
+}
+
+ 
+namespace {
+const int playerInputPushAndHold[] = {
+    PIFire, PIUse, PIMouseLook, PIAltSprint, PISprint, PIAltFire, PILie, PICrouch,
+    PIFlareFire, PIShowScoreBoard, PINone
+};
+const int gameInputPushAndHold[] = {
+    GIVoipPushToTalk, GIVoipUseLeaderChannel, GIOk, GIAltOk, GIShowScoreboard,
+    GIRightShift, GILeftShift, GILeftCtrl, GIRightAlt, GITacticalComm, GIRadioComm, GINone
+};
+}
+
+ 
+ 
+float ControlMapManager::getRepeatRate(int id, bool playerMap)
+{
+    float rate = 10000.0f;                                   
+
+    if (playerMap)
+    {
+        for (int i = 0; playerInputPushAndHold[i] != PINone; ++i)
+            if (id == playerInputPushAndHold[i])
+                rate = 0.0f;
+    }
+    else
+    {
+        for (int i = 0; gameInputPushAndHold[i] != GINone; ++i)
+            if (id == gameInputPushAndHold[i])
+                rate = 0.0f;
+    }
+    return rate;
+}
+
+ 
+ 
+void ControlMapManager::applyActive()
+{
+    IControlMap* active = m_active;
+
+    IControlMapManager* self =
+        static_cast<IControlMapManager*>(static_cast<void*>(controlMapManager));   
+    IControlMap* target = self ? self->getControlMap("defaultPlayerInputControlMap")    
+                               : 0;
+
+    if (active != 0 && target != 0)
+    {
+        target->setInvertMouse(active->getInvertMouse());                        
+        target->setMouseSensitivity(active->getMouseSensitivity());              
+        target->setKeyboardSensitivity(active->getKeyboardSensitivity());        
+        target->setYawFactor(active->getYawFactor());                            
+        target->setPitchFactor(active->getPitchFactor());                        
+
+        for (int i = 0; i < IDA_COUNT; ++i)                              
+            target->setAxisScale(static_cast<InputDeviceAxes>(i),
+                                 active->getAxisScale(static_cast<InputDeviceAxes>(i)));   
+    }
+}
+
+ 
+IBase* ControlMapManager::create(unsigned int iid, IBase* outer)
+{
+    if (outer != 0)
+        return 0;
+
+    ControlMapManager* self = new ControlMapManager();       
+    void* itf = self->queryInterface(iid);                   
+    if (itf == 0)
+        self->release();                                     
+    return static_cast<IBase*>(itf);
+}
+
+ 
+
+}  
+}  
+}  

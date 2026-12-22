@@ -1,3 +1,4 @@
+#line 1 "Platform/X87Compat.h"
 #ifndef BF2_PLATFORM_X87COMPAT_H
 #define BF2_PLATFORM_X87COMPAT_H
 #include <fenv.h>

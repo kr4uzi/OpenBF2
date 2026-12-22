@@ -1,0 +1,21 @@
+{
+  "edits": [
+    {
+      "new": "namespace dice { namespace hfe { namespace world {\n\nstatic inline bool ge(float a, float b)\n{\n    return ordered(a, b) && !(a < b);\n}\n\nAreaObject::AreaObject(const AreaObjectTemplate* objectTemplate)\n",
+      "old": "namespace dice { namespace hfe { namespace world {\nAreaObject::AreaObject(const AreaObjectTemplate* objectTemplate)\n"
+    },
+    {
+      "new": "",
+      "old": "    const auto ge = [](float a, float b) { return ordered(a,b) && !((a)<(b)); };\n"
+    },
+    {
+      "new": "            point = Vec2(((float)(px)),((float)(pz)));\n",
+      "old": "            point = {((float)(px)),((float)(pz))};\n"
+    },
+    {
+      "new": "    return a >= b;\n",
+      "old": "    return ordered(a, b) && !(a < b);\n"
+    }
+  ],
+  "version": 1
+}

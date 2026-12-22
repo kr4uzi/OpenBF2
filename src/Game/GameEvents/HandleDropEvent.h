@@ -1,3 +1,4 @@
+#line 1 "Game/GameEvents/HandleDropEvent.h"
 #ifndef GAME_GAMEEVENTS_HANDLEDROPEVENT_H
 #define GAME_GAMEEVENTS_HANDLEDROPEVENT_H
 

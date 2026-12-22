@@ -1,0 +1,13 @@
+{
+  "edits": [
+    {
+      "new": "#ifndef GAME_GAMEEVENTS_DESTROYOBJECTEVENT_H\n#define GAME_GAMEEVENTS_DESTROYOBJECTEVENT_H\n\n#include \"../Common/GameEvent.h\"\n\nnamespace dice {\nnamespace hfe {\n\nextern const int GEDestroyObject;\n\nclass DestroyObjectEvent : public GameEvent\n{\npublic:\n    explicit DestroyObjectEvent(unsigned short netId)\n        : GameEvent()\n        , m_netId(netId)\n    {\n    }\n    DestroyObjectEvent() : m_netId(0) {}\n    virtual ~DestroyObjectEvent() {}\n\n    virtual int getType() const { return GEDestroyObject; }\n    virtual void logInfo(bool, int);\n    virtual void executeClient();\n    virtual bool deSerialize(io::BitStream* stream);\n    virtual bool serialize(io::BitStream* stream);\n\nprotected:\n      unsigned short m_netId;\n};\n\n}\n}\n\n#endif\n",
+      "old": null
+    },
+    {
+      "new": "#ifndef GAME_GAMEEVENTS_DESTROYOBJECTEVENT_H\n#define GAME_GAMEEVENTS_DESTROYOBJECTEVENT_H\n\n#include \"../Common/GameEvent.h\"\n\nnamespace dice {\nnamespace hfe {\n\nextern const int GEDestroyObject;\n\nclass DestroyObjectEvent : public GameEvent\n{\npublic:\n    explicit DestroyObjectEvent(unsigned short netId)\n        : GameEvent()\n        , m_netId(netId)\n    {\n    }\n    DestroyObjectEvent() : m_netId(0) {}\n    virtual ~DestroyObjectEvent() {}\n\n    virtual int getType() const { return GEDestroyObject; }\n    virtual void logInfo(bool, int);\n    virtual void executeClient();\n    virtual bool deSerialize(io::BitStream* stream);\n    virtual bool serialize(io::BitStream* stream);\n\nprotected:\n      unsigned short m_netId;\n};\n\n}\n}\n\n#endif\n",
+      "old": null
+    }
+  ],
+  "version": 1
+}

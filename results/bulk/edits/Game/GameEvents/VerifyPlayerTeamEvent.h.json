@@ -1,0 +1,13 @@
+{
+  "edits": [
+    {
+      "new": "#ifndef GAME_GAMEEVENTS_VERIFYPLAYERTEAMEVENT_H\n#define GAME_GAMEEVENTS_VERIFYPLAYERTEAMEVENT_H\n\n#include \"../Common/GameEvent.h\"\n\nnamespace dice {\nnamespace hfe {\nnamespace world { class IPlayer; }\n\nextern const int GEVerifyPlayerTeam;\n\nclass VerifyPlayerTeamEvent : public GameEvent\n{\npublic:\n\n    VerifyPlayerTeamEvent(world::IPlayer* localPlayer, world::IPlayer* player);\n    VerifyPlayerTeamEvent()\n        : m_playerTeamId(0), m_localPlayerTeamId(0), m_playerId(0), m_localPlayerId(0) {}\n    virtual ~VerifyPlayerTeamEvent() {}\n\n    virtual int getType() const { return GEVerifyPlayerTeam; }\n    virtual void logInfo(bool, int);\n    virtual void executeClient();\n    virtual bool executeServer(int connectionId);\n    virtual bool deSerialize(io::BitStream* stream);\n    virtual bool serialize(io::BitStream* stream);\n\nprotected:\n      unsigned char m_playerTeamId;\n      unsigned char m_localPlayerTeamId;\n      unsigned char m_playerId;\n      unsigned char m_localPlayerId;\n};\n\n}\n}\n\n#endif\n",
+      "old": null
+    },
+    {
+      "new": "#ifndef GAME_GAMEEVENTS_VERIFYPLAYERTEAMEVENT_H\n#define GAME_GAMEEVENTS_VERIFYPLAYERTEAMEVENT_H\n\n#include \"../Common/GameEvent.h\"\n\nnamespace dice {\nnamespace hfe {\nnamespace world { class IPlayer; }\n\nextern const int GEVerifyPlayerTeam;\n\nclass VerifyPlayerTeamEvent : public GameEvent\n{\npublic:\n\n    VerifyPlayerTeamEvent(world::IPlayer* localPlayer, world::IPlayer* player);\n    VerifyPlayerTeamEvent()\n        : m_playerTeamId(0), m_localPlayerTeamId(0), m_playerId(0), m_localPlayerId(0) {}\n    virtual ~VerifyPlayerTeamEvent() {}\n\n    virtual int getType() const { return GEVerifyPlayerTeam; }\n    virtual void logInfo(bool, int);\n    virtual void executeClient();\n    virtual bool executeServer(int connectionId);\n    virtual bool deSerialize(io::BitStream* stream);\n    virtual bool serialize(io::BitStream* stream);\n\nprotected:\n      unsigned char m_playerTeamId;\n      unsigned char m_localPlayerTeamId;\n      unsigned char m_playerId;\n      unsigned char m_localPlayerId;\n};\n\n}\n}\n\n#endif\n",
+      "old": null
+    }
+  ],
+  "version": 1
+}

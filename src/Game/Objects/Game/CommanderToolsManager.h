@@ -1,3 +1,7 @@
+#line 1 "Game/Objects/Game/CommanderToolsManager.h"
+ 
+ 
+
 #ifndef GAME_OBJECTS_GAME_COMMANDERTOOLSMANAGER_H
 #define GAME_OBJECTS_GAME_COMMANDERTOOLSMANAGER_H
 
@@ -8,6 +12,8 @@ namespace dice {
 namespace hfe {
 namespace world {
 
+ 
+ 
 struct CommanderToolNotification
 {
     Vec3 position;
@@ -18,7 +24,7 @@ class CommanderToolState
 {
 public:
     CommanderToolState();
-    ~CommanderToolState();
+    ~CommanderToolState();                                      
 
     void reset();
     void resetToysStats();
@@ -29,7 +35,7 @@ public:
     Vec3 CalculateRandomDropVehicleDeviation(int maximum, int minimum);
     bool CheckForCollisionWithStrategicObjects(const Vec3& position);
     int  dropVehicle(const Vec3& position, int team);
-    bool IsVehiclePermittedtoLand(Vec3& position);
+    bool IsVehiclePermittedtoLand(Vec3& position);              
     bool CheckVehicleDropGrid(const Vec3& position, float& height);
     void findValidLandingPositionForDropVehicle(Vec3& position);
     bool isXZIntersectionForVehicleVsDecalCloserThan(
@@ -40,6 +46,8 @@ public:
     bool getUAVActive(Vec3* position) const;
     bool getScanActive() const;
 
+     
+     
     float getArtilleryArmor() const { return m_artilleryArmor; }
     float getUAVArmor() const { return m_uavArmor; }
     float getSatelliteArmor() const { return m_satelliteArmor; }
@@ -51,6 +59,7 @@ public:
 private:
     friend class CommanderToolsManager;
 
+     
       float m_uavActiveTime;
       float m_uavReloadTime;
       float m_scanActiveTime;
@@ -65,13 +74,16 @@ private:
       int   m_dropVehicleCount;
 };
 
-typedef char check_sizeof_CommanderToolState_____0x38[(sizeof(CommanderToolState) == 0x38) ? 1 : -1];
+
+
 
 class CommanderToolsManager : public IEventListener
 {
 public:
     CommanderToolsManager();
 
+     
+     
     virtual void handleEvent(EventCategory category, unsigned int id,
                              EventNode* node, void* userData);
     virtual ~CommanderToolsManager();
@@ -88,6 +100,9 @@ public:
     void addDropVehicleToTeam(int team);
     void updateCommanderToys();
 
+     
+     
+     
     CommanderToolState* getToolStateForTeam(int team)
     {
         return static_cast<unsigned int>(team - 1) <= 1u ? &m_teamStates[team - 1] : 0;
@@ -99,16 +114,23 @@ public:
 
 private:
       CommanderToolState m_teamStates[2];
-
-    double m_lastDropVehicleTimes[3];
+     
+     
+    double m_lastDropVehicleTimes[3];                            
 };
 
-typedef char check_sizeof_CommanderToolsManager_____0x8C[(sizeof(CommanderToolsManager) == 0x8C) ? 1 : -1];
+#if defined(_M_IX86)
 
-extern CommanderToolsManager* commanderToolsManager;
 
-}
-}
-}
+#elif defined(__i386__)
+
 
 #endif
+
+extern CommanderToolsManager* commanderToolsManager;            
+
+}  
+}  
+}  
+
+#endif  

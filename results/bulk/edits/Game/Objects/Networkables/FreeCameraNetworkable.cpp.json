@@ -1,0 +1,37 @@
+{
+  "edits": [
+    {
+      "new": "    Vec3 c; c.x = 10.0f; c.y = 180.0f; c.z = 180.0f;\n    return c;\n}\n\ninline void applyCameraTransform(world::IObject* object, const Quat& rotation, const Vec3& position)\n{\n    Mat4 transform = Mat4::getIdentity();\n    rotation.toMat(transform);\n    transform.m[12] = position.x;\n    transform.m[13] = position.y;\n    transform.m[14] = position.z;\n    if (object->getParent())\n        object->setRelativeTransformation(transform);\n    else\n        object->setAbsoluteTransformation(transform);\n}\n}  \n",
+      "old": "    Vec3 c; c.x = 10.0f; c.y = 180.0f; c.z = 180.0f;\n    return c;\n}\n}  \n"
+    },
+    {
+      "new": "    if (((predictedTime)>((newest.time)))) {\n",
+      "old": "    const auto apply=[this](const Quat& rotation,const Vec3& position) {\n        world::IObject* const object=m_object;\n        Mat4 transform=Mat4::getIdentity();\n        rotation.toMat(transform);\n        transform.m[12]=position.x; transform.m[13]=position.y; transform.m[14]=position.z;\n        if (object->getParent()) object->setRelativeTransformation(transform);\n        else object->setAbsoluteTransformation(transform);\n    };\n    if (((predictedTime)>((newest.time)))) {\n"
+    },
+    {
+      "new": "            applyCameraTransform(m_object,newest.rotation,Vec3(newest.position[0],newest.position[1],newest.position[2])); return;\n        }\n        if (timeDelta==(0)) timeDelta=limit;\n",
+      "old": "            apply(newest.rotation,Vec3(newest.position[0],newest.position[1],newest.position[2])); return;\n        }\n        if (timeDelta==(0)) timeDelta=limit;\n"
+    },
+    {
+      "new": "        applyCameraTransform(m_object,newest.rotation,position); return;\n",
+      "old": "        apply(newest.rotation,position); return;\n"
+    },
+    {
+      "new": "            applyCameraTransform(m_object,rotation,position); return;\n",
+      "old": "            apply(rotation,position); return;\n"
+    },
+    {
+      "new": "    applyCameraTransform(m_object,newest.rotation,Vec3(newest.position[0],newest.position[1],newest.position[2]));\n#else\n",
+      "old": "    apply(newest.rotation,Vec3(newest.position[0],newest.position[1],newest.position[2]));\n#else\n"
+    },
+    {
+      "new": "        if (!(limit >= predictedTime - newest.time)) {\n",
+      "old": "        if (((limit)<(((predictedTime)-((newest.time)))))||unordered(limit,((predictedTime)-((newest.time))))) {\n"
+    },
+    {
+      "new": "            const float fraction = (1.0f >= span) ? 1.0f : (storedTime - first.time) / span;\n",
+      "old": "            const float fraction=((float)((((1))>=(span))?(1):div((((storedTime))-((first.time))),span)));\n"
+    }
+  ],
+  "version": 1
+}

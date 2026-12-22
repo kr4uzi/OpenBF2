@@ -1,0 +1,25 @@
+{
+  "edits": [
+    {
+      "new": "    volatile int m_refCount;\n",
+      "old": "    int m_refCount;\n"
+    },
+    {
+      "new": "        int remaining = m_refCount; --remaining; m_refCount = remaining;\n",
+      "old": "        const int remaining = --m_refCount;\n"
+    },
+    {
+      "new": "{\n    int remaining = m_refCount; --remaining; m_refCount = remaining;\n",
+      "old": "{\n    const int remaining = --m_refCount;\n"
+    },
+    {
+      "new": "/* RECON_SIMILAR 33:16980 -> 33:52919 dice::hfe::world::VehicleHudCompTemplate::setShowOnCamMode(int) [53/53] */ void WeaponHudCompTemplate::setShowOnCamMode(int mode)\n{\n    m_hudInfo.showOnCamModes.clear();\n    m_hudInfo.showOnCamModes.push_back(mode);\n} ",
+      "old": "void WeaponHudCompTemplate::setShowOnCamMode(int mode)\n{\n    m_hudInfo.showOnCamModes.clear();\n    m_hudInfo.showOnCamModes.push_back(mode);\n}"
+    },
+    {
+      "new": "/* RECON_SIMILAR 33:43249 -> 33:42721 dice::hfe::world::VehicleHudCompTemplate::getShowOnCamMode(int) [24/24] */ bool WeaponHudCompTemplate::getShowOnCamMode(int mode)\n{\n    for (int i = 0; i < static_cast<int>(m_hudInfo.showOnCamModes.size()); ++i)\n    {\n        if (m_hudInfo.showOnCamModes[i] == mode)\n            return true;\n    }\n    return false;\n} ",
+      "old": "bool WeaponHudCompTemplate::getShowOnCamMode(int mode)\n{\n    for (std::vector<int>::const_iterator it = m_hudInfo.showOnCamModes.begin();\n         it != m_hudInfo.showOnCamModes.end(); ++it)\n    {\n        if (*it == mode)\n            return true;\n    }\n    return false;\n}"
+    }
+  ],
+  "version": 1
+}

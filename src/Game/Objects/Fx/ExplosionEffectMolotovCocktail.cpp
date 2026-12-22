@@ -1,24 +1,28 @@
-/* RECON: partial 33:1006 */ #include "ExplosionEffectMolotovCocktail.h"
+#line 1 "Game/Objects/Fx/ExplosionEffectMolotovCocktail.cpp"
+ 
+#include "ExplosionEffectMolotovCocktail.h"
 #include "CObjectTickManager.h"
+namespace dice { namespace hfe { namespace world {
+ 
+ 
+ 
+void CObjectTickManager::add(IPlayer* player)
+{
+    const SObjectTick tick = {player, 0.0f};
+    ticks.push_back(tick);
+}
+ 
+CExplosionEffectMolotovCocktail::CExplosionEffectMolotovCocktail(const CExplosionEffectMolotovCocktail&) {}
+ 
+ 
+CExplosionEffectMolotovCocktail::CExplosionEffectMolotovCocktail(const Vec3&, const IProjectileObject*) {}
+ 
+CExplosionEffectMolotovCocktail::~CExplosionEffectMolotovCocktail() {}
+ 
+void CExplosionEffectMolotovCocktail::handleImmediateEffect(IPlayer*, const IProjectileObject*) {}
+ 
+void CExplosionEffectMolotovCocktail::handlePersistentEffect(IPlayer*) {}
+ 
+bool CExplosionEffectMolotovCocktail::updateAndCull(float) { return false; }
+} } }
 
-namespace dice {
-namespace hfe {
-namespace world {
-void CExplosionEffectMolotovCocktail::handleImmediateEffect(IPlayer*, const IProjectileObject*) /* recon:slot_33_21266 */ {} /* end:slot_33_21266 */
-}
-}
-}
-namespace dice {
-namespace hfe {
-namespace world {
-void CExplosionEffectMolotovCocktail::handlePersistentEffect(IPlayer*) /* recon:slot_33_48076 */ {} /* end:slot_33_48076 */
-}
-}
-}
-namespace dice {
-namespace hfe {
-namespace world {
-bool CExplosionEffectMolotovCocktail::updateAndCull(float) /* recon:slot_33_55129 */ { return false; } /* end:slot_33_55129 */
-}
-}
-}

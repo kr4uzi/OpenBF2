@@ -1,0 +1,69 @@
+{
+  "edits": [
+    {
+      "new": "#line 109\nvoid ciHandleDisconnect(CHAT chat, const char * reason)\n",
+      "old": "void ciHandleDisconnect(CHAT chat, const char * reason)\n"
+    },
+    {
+      "new": "#line 200\nvoid ciSendNick(CHAT chat)\n",
+      "old": "void ciSendNick(CHAT chat)\n"
+    },
+    {
+      "new": "#line 1237\nconst unsigned short * chatTranslateNickW(unsigned short * nick,\n",
+      "old": "const unsigned short * chatTranslateNickW(unsigned short * nick,\n"
+    },
+    {
+      "new": "#line 1265\nint chatGetUserID(CHAT chat)\n",
+      "old": "int chatGetUserID(CHAT chat)\n"
+    },
+    {
+      "new": "#line 1521\nvoid chatSendChannelMessageA(CHAT chat,\n",
+      "old": "void chatSendChannelMessageA(CHAT chat,\n"
+    },
+    {
+      "new": "#line 1578\nvoid chatSetChannelTopicA(CHAT chat,\n",
+      "old": "void chatSetChannelTopicA(CHAT chat,\n"
+    },
+    {
+      "new": "#line 2175\nvoid chatSendUserMessageA(CHAT chat,\n",
+      "old": "void chatSendUserMessageA(CHAT chat,\n"
+    },
+    {
+      "new": "#line 2371\nvoid chatInviteUserA(CHAT chat,\n",
+      "old": "void chatInviteUserA(CHAT chat,\n"
+    },
+    {
+      "new": "#line 2393\nvoid chatKickUserA(CHAT chat,\n",
+      "old": "void chatKickUserA(CHAT chat,\n"
+    },
+    {
+      "new": "#line 2581\nvoid chatSetGlobalKeysA(CHAT chat,\n",
+      "old": "void chatSetGlobalKeysA(CHAT chat,\n"
+    },
+    {
+      "new": "#line 2672\nstatic void ciSendGetKey(CHAT chat,\n",
+      "old": "static void ciSendGetKey(CHAT chat,\n"
+    },
+    {
+      "new": "#line 2763\nvoid chatSetChannelKeysA(CHAT chat,\n",
+      "old": "void chatSetChannelKeysA(CHAT chat,\n"
+    },
+    {
+      "new": "#line 2856\nstatic CHATBool ciSendGetChannelKey(CHAT chat,\n",
+      "old": "static CHATBool ciSendGetChannelKey(CHAT chat,\n"
+    },
+    {
+      "new": "#line 3013\nvoid ciNickError(CHAT chat, int type, const char * nick, int numSuggestedNicks, char ** suggestedNicks)\n",
+      "old": "void ciNickError(CHAT chat, int type, const char * nick, int numSuggestedNicks, char ** suggestedNicks)\n"
+    },
+    {
+      "new": "\treturn getBrocastKeys;\n}\n\n#line 2913\nvoid chatGetChannelKeysA(CHAT chat,\n",
+      "old": "\treturn getBrocastKeys;\n}\n\nvoid chatGetChannelKeysA(CHAT chat,\n"
+    },
+    {
+      "new": "#line 2841\n\tassert(channel && channel[0]);\n\tassert(cookie && cookie[0]);\n#line 2874\n",
+      "old": "\tassert(channel && channel[0]);\n\tassert(cookie && cookie[0]);\n"
+    }
+  ],
+  "version": 1
+}

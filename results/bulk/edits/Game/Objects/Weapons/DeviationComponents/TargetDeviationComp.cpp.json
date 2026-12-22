@@ -1,0 +1,21 @@
+{
+  "edits": [
+    {
+      "new": "    const float first=rawUnit(random);\n",
+      "old": "    const auto draw=[&]() {\n        const unsigned int raw=((random.getRaw() >> 7) | 1u) + 1u;\n        return (((static_cast<float>(static_cast<int>(raw))))*((0.000000059604645f)));\n    };\n    const float first=draw();\n"
+    },
+    {
+      "new": "    const float chord=((((((halfChord)-(lower)))*(rawUnit(random))))+(lower));\n",
+      "old": "    const float chord=((((((halfChord)-(lower)))*(draw())))+(lower));\n"
+    },
+    {
+      "new": "int TargetDeviationComp::release()\n{\n    int remaining = m_targetRefCount; --remaining; m_targetRefCount = remaining;\n",
+      "old": "int TargetDeviationComp::release()\n{\n    const int remaining = --m_targetRefCount;\n"
+    },
+    {
+      "new": "int TargetDeviationCompTemplate::release()\n{\n    int remaining = m_targetRefCount; --remaining; m_targetRefCount = remaining;\n",
+      "old": "int TargetDeviationCompTemplate::release()\n{\n    const int remaining = --m_targetRefCount;\n"
+    }
+  ],
+  "version": 1
+}

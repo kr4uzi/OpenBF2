@@ -1,0 +1,13 @@
+{
+  "edits": [
+    {
+      "new": "    Vec3 m_directionStart;\n    Vec3 m_boxMinimum;\n    Vec3 m_directionEnd;\n    Vec3 m_boxMaximum;\n",
+      "old": "    union\n    {\n        Vec3 m_directionStart;\n        Vec3 m_boxMinimum;\n    };\n    union\n    {\n        Vec3 m_directionEnd;\n        Vec3 m_boxMaximum;\n    };\n"
+    },
+    {
+      "new": "    volatile int m_refCount;                            \n",
+      "old": "    int m_refCount;                            \n"
+    }
+  ],
+  "version": 1
+}

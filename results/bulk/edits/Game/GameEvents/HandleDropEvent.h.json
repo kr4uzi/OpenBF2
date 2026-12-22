@@ -1,0 +1,13 @@
+{
+  "edits": [
+    {
+      "new": "#ifndef GAME_GAMEEVENTS_HANDLEDROPEVENT_H\n#define GAME_GAMEEVENTS_HANDLEDROPEVENT_H\n\n#include \"../Common/GameEvent.h\"\n#include \"../../Math/Vec3.h\"\n\nnamespace dice {\nnamespace hfe {\n\nextern const int GEHandleDrop;\n\nclass HandleDropEvent : public GameEvent\n{\npublic:\n\n    HandleDropEvent(unsigned char playerId, unsigned short kitNetId,\n                    unsigned short vehicleNetId, const Vec3& position);\n    HandleDropEvent() : m_playerId(0), m_kitNetId(0), m_vehicleNetId(0)\n        { m_position.x = 0.0f; m_position.y = 0.0f; m_position.z = 0.0f; }\n    virtual ~HandleDropEvent() {}\n\n    virtual int getType() const { return GEHandleDrop; }\n    virtual void logInfo(bool, int);\n    virtual void executeClient();\n    virtual bool deSerialize(io::BitStream* stream);\n    virtual bool serialize(io::BitStream* stream);\n\nprotected:\n      unsigned char  m_playerId;\n\n      unsigned short m_kitNetId;\n      unsigned short m_vehicleNetId;\n\n      Vec3           m_position;\n};\n\n}\n}\n\n#endif\n",
+      "old": null
+    },
+    {
+      "new": "#ifndef GAME_GAMEEVENTS_HANDLEDROPEVENT_H\n#define GAME_GAMEEVENTS_HANDLEDROPEVENT_H\n\n#include \"../Common/GameEvent.h\"\n#include \"../../Math/Vec3.h\"\n\nnamespace dice {\nnamespace hfe {\n\nextern const int GEHandleDrop;\n\nclass HandleDropEvent : public GameEvent\n{\npublic:\n\n    HandleDropEvent(unsigned char playerId, unsigned short kitNetId,\n                    unsigned short vehicleNetId, const Vec3& position);\n    HandleDropEvent() : m_playerId(0), m_kitNetId(0), m_vehicleNetId(0)\n        { m_position.x = 0.0f; m_position.y = 0.0f; m_position.z = 0.0f; }\n    virtual ~HandleDropEvent() {}\n\n    virtual int getType() const { return GEHandleDrop; }\n    virtual void logInfo(bool, int);\n    virtual void executeClient();\n    virtual bool deSerialize(io::BitStream* stream);\n    virtual bool serialize(io::BitStream* stream);\n\nprotected:\n      unsigned char  m_playerId;\n\n      unsigned short m_kitNetId;\n      unsigned short m_vehicleNetId;\n\n      Vec3           m_position;\n};\n\n}\n}\n\n#endif\n",
+      "old": null
+    }
+  ],
+  "version": 1
+}

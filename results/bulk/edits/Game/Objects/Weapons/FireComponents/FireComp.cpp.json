@@ -1,0 +1,17 @@
+{
+  "edits": [
+    {
+      "new": "                if ((((FLT_EPSILON))>(fabsf(length))))\n                {\n                    lanes.x = 0.0f;\n                    lanes.y = 0.0f;\n                    lanes.z = 0.0f;\n                }\n",
+      "old": "                if ((((FLT_EPSILON))>(fabsf(length))))\n                    lanes=Vec3((0),(0),(0));\n"
+    },
+    {
+      "new": "                    lanes.x = lanes.x * inverse;\n                    lanes.y = lanes.y * inverse;\n                    lanes.z = lanes.z * inverse;\n",
+      "old": "                    lanes=Vec3(((lanes.x)*(inverse)),((lanes.y)*(inverse)),((lanes.z)*(inverse)));\n"
+    },
+    {
+      "new": "            projectile_frame::Registers scaled;\n            scaled.x = lanes.x * underwaterSpeed;\n            scaled.y = lanes.y * underwaterSpeed;\n            scaled.z = lanes.z * underwaterSpeed;\n            velocity = projectile_frame::stored(scaled);\n",
+      "old": "            velocity=projectile_frame::stored({((lanes.x)*((underwaterSpeed))),\n                ((lanes.y)*((underwaterSpeed))),((lanes.z)*((underwaterSpeed)))});\n"
+    }
+  ],
+  "version": 1
+}

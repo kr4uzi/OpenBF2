@@ -1,0 +1,9 @@
+{
+  "edits": [
+    {
+      "new": "    AmbientEffectArea* getAreaFromId(int id);\n\n    static AmbientEffectAreaManager* m_instance;\n\nprivate:\n",
+      "old": "    AmbientEffectArea* getAreaFromId(int id);\n\nprivate:\n"
+    }
+  ],
+  "version": 1
+}

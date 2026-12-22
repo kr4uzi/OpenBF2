@@ -1,0 +1,17 @@
+{
+  "edits": [
+    {
+      "new": "#line 225\nvoid gcd_authenticate_user(int gameid, int localid, unsigned int userip, const char *challenge, \n",
+      "old": "void gcd_authenticate_user(int gameid, int localid, unsigned int userip, const char *challenge, \n"
+    },
+    {
+      "new": "#line 418\nvoid gcd_think(void)\n",
+      "old": "void gcd_think(void)\n"
+    },
+    {
+      "new": "/*******\nprocess_ison\n\nThe keymaster asks if a client is still on the server.\nIf the client is connected (cs_done), we store the reauth\nrequest and reply with a uon; the developer then supplies\nthe proof via gcd_process_reauth.\nOtherwise we reply with a uoff.\n*******/\nstatic void process_ison(char *buf, struct sockaddr_in *fromaddr)\n{\n",
+      "old": "static void process_ison(char *buf, struct sockaddr_in *fromaddr)\n{\n"
+    }
+  ],
+  "version": 1
+}

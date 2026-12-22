@@ -1,0 +1,102 @@
+#line 1 "Game/Common/GhostObject.h"
+ 
+ 
+ 
+ 
+
+#ifndef GAME_COMMON_GHOSTOBJECT_H              
+#define GAME_COMMON_GHOSTOBJECT_H
+
+#include <cstddef>                             
+
+namespace dice {
+namespace hfe {
+
+namespace io { struct NetworkableDescriptor; }    
+
+class GhostObject
+{
+public:
+     
+      unsigned short m_ghostId;           
+      unsigned short m_word02;            
+      int            m_ghostableState;    
+      unsigned short m_networkableId;     
+      unsigned short m_word0A;            
+
+     
+     
+     
+      int            m_stateMask[12];
+
+     
+     
+      io::NetworkableDescriptor* m_descriptor;
+
+     
+     
+      bool           m_isStaticGhost;
+      unsigned char  m_pad41[3];
+
+      float          m_priority;          
+                                                    
+                                                    
+                                                    
+      float          m_accumulatedPriority;
+      int            m_dword4C;           
+     
+     
+     
+      bool           m_ghostablePending;
+     
+     
+      unsigned char  m_byte51;
+      unsigned char  m_pad52[2];
+};
+
+ 
+ 
+#if defined(_WIN64) || defined(__LP64__)
+ 
+ 
+
+
+
+
+
+
+
+
+
+
+#else
+    typedef char GhostObjectLayoutCheck[
+        (sizeof(GhostObject) == 0x54                            &&
+         offsetof(GhostObject, m_ghostId)         == 0x00       &&
+         offsetof(GhostObject, m_ghostableState)  == 0x04       &&
+         offsetof(GhostObject, m_networkableId)   == 0x08       &&
+         offsetof(GhostObject, m_stateMask)       == 0x0C       &&
+         offsetof(GhostObject, m_descriptor)      == 0x3C       &&
+         offsetof(GhostObject, m_isStaticGhost)   == 0x40       &&
+         offsetof(GhostObject, m_ghostablePending) == 0x50      &&
+         offsetof(GhostObject, m_priority)        == 0x44       &&
+         offsetof(GhostObject, m_accumulatedPriority) == 0x48) ? 1 : -1];
+#endif
+
+
+
+
+ 
+ 
+struct GhostLessComp
+{
+    bool operator()(const GhostObject* a, const GhostObject* b) const
+    {
+        return a->m_accumulatedPriority < b->m_accumulatedPriority;
+    }
+};
+
+}  
+}  
+
+#endif  

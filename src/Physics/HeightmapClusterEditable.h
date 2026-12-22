@@ -1,3 +1,10 @@
+#line 1 "Physics/HeightmapClusterEditable.h"
+ 
+ 
+ 
+ 
+ 
+
 #ifndef PHYSICS_HEIGHTMAPCLUSTEREDITABLE_H
 #define PHYSICS_HEIGHTMAPCLUSTEREDITABLE_H
 
@@ -13,6 +20,10 @@ namespace world {
 
 class IHeightmap;
 
+ 
+ 
+ 
+ 
 class IHeightmapClusterEditable : public IBase
 {
 public:
@@ -40,6 +51,9 @@ public:
     virtual void  stitchEdges()                                                    = 0;
 };
 
+ 
+ 
+ 
 class HeightmapClusterEditable : public IHeightmapClusterEditable, public HeightmapCluster
 {
 public:
@@ -48,11 +62,13 @@ public:
 
     static IBase* create(unsigned int iid, IBase* outer);
 
+     
     virtual void  addRef();
     virtual int   getRef();
     virtual int   release();
     virtual void* queryInterface(unsigned int iid) const;
 
+     
     virtual bool  save(const std::string& path);
     virtual void  disable(bool disabled);
     virtual bool  isDisabled();
@@ -78,22 +94,25 @@ public:
     virtual void  smoothEdges(int width, float amplitude, float falloff);
     virtual void  stitchEdges();
 
+     
     virtual IHeightmap* getHeightmapInSector(int sectorX, int sectorZ) const;
     virtual IHeightmap* getHeightmapInWorldCoords(float x, float z) const;
     virtual TerrainContactHeight getHeightAndNormalInWorldCoords(float x, float z, Vec3& normal,
                                                   unsigned char& material) const;
-
+     
     virtual bool  intersectRayInWorldCoords(const Vec3& from, const Vec3& to, Vec3& hitPoint,
                                             float& hitFraction, Vec3& hitNormal,
                                             unsigned char& material) const;
     virtual float getWaterLevelInWorldCoords(float x, float z) const;
     virtual bool  isInsideHeightmapCluster(float x, float z) const;
 
+     
     using HeightmapCluster::intersectRayInWorldCoords;
     using HeightmapCluster::getHeightInWorldCoords;
     using HeightmapCluster::getWorldScaledHeightInWorldCoords;
     using HeightmapCluster::getWaterLevelInWorldCoords;
 
+     
     int  getUsedGridSize() const;
     void _setHeight(float x, float z, float height);
 
@@ -105,11 +124,14 @@ private:
 
 class IHeightmapEditable;
 
+ 
+ 
+ 
 IHeightmapClusterEditable* getHeightmapClusterEditable();
 IHeightmapEditable*        getActiveHeightmapEditable();
 
-}
-}
-}
+}  
+}  
+}  
 
-#endif
+#endif  

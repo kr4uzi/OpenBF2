@@ -1,4 +1,5 @@
-/* RECON: partial 33:4284 */ #include "../../../IO/Input/Input.h"
+#line 1 "AI/AIInterface/BFKnowledge/AITemplateCover.cpp"
+#include "../../../IO/Input/Input.h"
 #include <iostream>
 #include "../../../Core/Debug.h"
 
@@ -63,12 +64,12 @@ AITemplateCover::~AITemplateCover()
 }
 /* RECON_SIMILAR 33:55621 -> 33:47379 dice::hfe::ai::AITemplateControlInfo::createPlugIn(dice::hfe::ai::IAIObject*, dice::hfe::ai::AITemplate*) [67/75] */
 IAIObjectPlugIn* AITemplateCover::createPlugIn(IAIObject* object, AITemplate*  )
-/* RECON: different 33:55621 */ /* recon:slot_33_55621 */ {
+{
     return checkPointer(new AIObjectCover(object, this));
-} /* end:slot_33_55621 */
+} 
 
 void AITemplateCover::initFromObject(IAIObject* object)
-/* RECON: different 33:42631 */ /* recon:slot_33_42631 */ {
+{
     if (m_initialized ||
         static_cast<IAIGame*>(CommonSingletonServer::m_iaiGame)->getIsPrecaching())
         return;
@@ -82,36 +83,36 @@ void AITemplateCover::initFromObject(IAIObject* object)
     m_polygon = checkPointer(new PlanePolygon(corners));
     object->getObject();
     m_initialized = true;
-} /* end:slot_33_42631 */
+} 
 
 const Vec3& AITemplateCover::getPortalCenter(unsigned int portal) const
-/* recon:slot_33_49291 */ {
+{
     BF_ASSERT(m_portals); // BF2_r.exe line 365
     return m_portals->m_centers[portal];
-} /* end:slot_33_49291 */
+} 
 
 const Vec3& AITemplateCover::getPortalNormal(unsigned int portal) const
-/* recon:slot_33_53136 */ {
+{
     BF_ASSERT(m_portals); // BF2_r.exe line 372
     return m_portals->m_normals[portal];
-} /* end:slot_33_53136 */
+} 
 
 float AITemplateCover::getPortalXZExtentR(unsigned int portal) const
-/* recon:slot_33_64687 */ {
+{
     BF_ASSERT(m_portals); // BF2_r.exe line 379
     return m_portals->m_xzExtentR[portal];
-} /* end:slot_33_64687 */
+} 
 
 float AITemplateCover::getPortalXZExtentL(unsigned int portal) const
-/* recon:slot_33_51561 */ {
+{
     BF_ASSERT(m_portals); // BF2_r.exe line 386
     return m_portals->m_xzExtentL[portal];
-} /* end:slot_33_51561 */
+} 
 
 const Vec3& AITemplateCover::getPathfindingPlaneCorner(int plane, int corner) const
-/* recon:slot_33_42179 */ {
+{
     return *(m_pathfindingPlaneCorners + plane * 3 + corner);
-} /* end:slot_33_42179 */
+} 
 }
 }
 }

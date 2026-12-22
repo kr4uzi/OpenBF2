@@ -1,4 +1,10 @@
-#ifndef IO_CONSOLE_ICONSOLESAVEABLE_H
+#line 1 "IO/Console/IConsoleSaveable.h"
+ 
+ 
+ 
+ 
+
+#ifndef IO_CONSOLE_ICONSOLESAVEABLE_H      
 #define IO_CONSOLE_ICONSOLESAVEABLE_H
 
 #include "../../Core/IBase.h"
@@ -12,12 +18,14 @@ class IStream;
 class IConsoleSaveable : public IBase
 {
 public:
-
+     
+     
+     
     virtual bool makeScript(IStream*) = 0;
 };
 
-}
-}
-}
+}  
+}  
+}  
 
-#endif
+#endif  

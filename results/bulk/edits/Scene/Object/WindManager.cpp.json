@@ -1,0 +1,9 @@
+{
+  "edits": [
+    {
+      "new": "    int remaining = m_refCount; --remaining; m_refCount = remaining;  \n",
+      "old": "    const int remaining = --m_refCount;  \n"
+    }
+  ],
+  "version": 1
+}

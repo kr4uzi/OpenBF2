@@ -1,3 +1,7 @@
+#line 1 "Core/Random.h"
+ 
+ 
+
 #ifndef CORE_RANDOM_H
 #define CORE_RANDOM_H
 
@@ -6,13 +10,19 @@
 namespace dice {
 namespace hfe {
 
-enum ContRandDist
-{
+ 
+ 
+
+#ifndef ENUMDEF_ContRandDist
+#define ENUMDEF_ContRandDist
+enum ContRandDist {
     CRD_NONE        = 0,
     CRD_UNIFORM     = 1,
     CRD_EXPONENTIAL = 2,
     CRD_NORMAL      = 3
 };
+#endif
+
 
 class Random
 {
@@ -36,25 +46,30 @@ struct RandomDistribution
     {
     }
 
-    ContRandDist distribution;
-    float value;
-    float variation;
-    bool relative;
-    Random random;
+    ContRandDist distribution;                  
+    float value;                                
+    float variation;                            
+    bool relative;                              
+    Random random;                              
 };
 
+ 
+ 
 std::ostream& operator<<(std::ostream& stream, ContRandDist distribution);
 std::ostream& operator<<(std::ostream& stream, const RandomDistribution& distribution);
 std::ostream& operator<<(std::ostream& stream, RandomDistribution& distribution);
 std::istream& operator>>(std::istream& stream, ContRandDist& distribution);
 std::istream& operator>>(std::istream& stream, RandomDistribution& distribution);
 
-typedef char check_sizeof_Random_____4[(sizeof(Random) == 4) ? 1 : -1];
-typedef char check_sizeof_RandomDistribution_____0x14[(sizeof(RandomDistribution) == 0x14) ? 1 : -1];
 
+
+
+
+ 
+ 
 extern Random Rand;
 
-}
-}
+}  
+}  
 
-#endif
+#endif  

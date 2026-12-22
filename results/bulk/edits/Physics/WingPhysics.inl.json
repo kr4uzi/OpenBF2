@@ -1,0 +1,9 @@
+{
+  "edits": [
+    {
+      "new": "    const Vec3 acceleration(\n        ((float)((((((((m_matrix.m[4]))*(along)))+((((m_matrix.m[0]))*(zero)))))+((((m_matrix.m[8]))*(zero)))))),\n        ((float)((((((((m_matrix.m[5]))*(along)))+((((m_matrix.m[1]))*(zero)))))+((((m_matrix.m[9]))*(zero)))))),\n",
+      "old": "    const auto forceLane=[&](int i) { return ((float)((((((((m_matrix.m[4+i]))*(along)))+((((m_matrix.m[i]))*(zero)))))+((((m_matrix.m[8+i]))*(zero)))))); };\n    const Vec3 acceleration(forceLane(0),forceLane(1),\n"
+    }
+  ],
+  "version": 1
+}

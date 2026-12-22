@@ -1,0 +1,9 @@
+{
+  "edits": [
+    {
+      "new": "#include <iostream>\n#include \"StatsMonitor.h\"\n#include \"../../Core/StringUtil.h\"\n#include \"../../Core/SystemInfo.h\"\n#include <cctype>\n\nnamespace dice { namespace hfe {\nvoid convertToValidFilename(std::string* filename)\n{\n    for (std::string::size_type i = 0; i < filename->size(); ++i)\n    {\n        const char c = (*filename)[i];\n        if (!std::isalnum(c) && c != '_' && c != '.' && c != '/' && c != '\\\\')\n            (*filename)[i] = '_';\n    }\n}\n\nstd::string makeFilename(const char* prefix)\n{\n    std::string filename(prefix);\n    filename += formatString(\"%d\", 3153) + \"_\";\n    filename += systemInfo()->getComputerName() + \"_\";\n    filename += systemInfo()->getDateTimeString();\n    filename += \".bin\";\n    convertToValidFilename(&filename);\n    return filename;\n} \n\nstd::string makePerfFilename(const char* prefix)\n{\n    std::string filename(prefix);\n    filename += formatString(\"%d\", 3153) + \"_\";\n    filename += systemInfo()->getComputerName() + \"_\";\n    filename += systemInfo()->getDateTimeString();\n    convertToValidFilename(&filename);\n    return filename;\n} \n} }\n",
+      "old": null
+    }
+  ],
+  "version": 1
+}

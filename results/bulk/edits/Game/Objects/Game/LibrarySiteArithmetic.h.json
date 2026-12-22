@@ -1,0 +1,9 @@
+{
+  "edits": [
+    {
+      "new": "#if DEDICATED && !defined(_MSC_VER)\nnamespace dice { namespace hfe { namespace world {\n\ninline float wide(float x)\n{ return x; }\ninline float add(float a,float b)\n{ return a+b; }\n\nnamespace library_site_arithmetic {\n",
+      "old": "#if DEDICATED && !defined(_MSC_VER)\nnamespace dice { namespace hfe { namespace world { namespace library_site_arithmetic {\n"
+    }
+  ],
+  "version": 1
+}

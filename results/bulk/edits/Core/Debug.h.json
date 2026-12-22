@@ -1,0 +1,13 @@
+{
+  "edits": [
+    {
+      "new": "    std::ostream& operator<<(const T& v) { return m_stream << v; }\n",
+      "old": "    Debug& operator<<(const T& v) { m_stream << v; return *this; }\n"
+    },
+    {
+      "new": "                                           \n\n}  \n}  \n\n\nnamespace dice {\nnamespace hfe {\n// Release assertions are type checked but never evaluated.\nstatic const bool assertionsEnabled = false;\n}\n}\n\n#define BF_ASSERT(condition) \\\n    do { \\\n        if (::dice::hfe::assertionsEnabled && !(condition)) \\\n            ::dice::hfe::Debug(::dice::hfe::DebugTypeAssert, __FILE__, __LINE__, #condition); \\\n    } while (false)\n\n#endif",
+      "old": "                                           \n\n}  \n}  \n\n#endif"
+    }
+  ],
+  "version": 1
+}

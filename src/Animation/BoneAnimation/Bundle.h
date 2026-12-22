@@ -1,4 +1,10 @@
-#ifndef ANIMATION_BONEANIMATION_BUNDLE_H
+#line 1 "Animation/BoneAnimation/Bundle.h"
+ 
+
+ 
+
+
+#ifndef ANIMATION_BONEANIMATION_BUNDLE_H      
 #define ANIMATION_BONEANIMATION_BUNDLE_H
 
 #include <list>
@@ -7,7 +13,7 @@
 #include <utility>
 #include <vector>
 
-#include "../../IO/File/IFileSystem.h"
+#include "../../IO/File/IFileSystem.h"      
 
 namespace dice {
 
@@ -23,14 +29,16 @@ class Bundle
 {
 public:
 
+     
+
     class BundleEvent
     {
     public:
         explicit BundleEvent(const std::string& name);
 
-          std::string m_name;
-          int m_id;
-          int m_type;
+          std::string m_name;     
+          int m_id;               
+          int m_type;             
     };
 
     typedef std::list<std::pair<float, BoneAnimation*> > AnimationList;
@@ -39,6 +47,8 @@ public:
     explicit Bundle(BundleManager* manager);
     ~Bundle();
 
+     
+     
     void init();
     void adjustLength();
 
@@ -64,27 +74,37 @@ public:
     void getAnimations(std::map<std::string, BoneAnimation*,
                                 hfe::NoCaseStringCompare>& out) const;
 
+     
     void  removeEvent(const std::string& name);
     void  setEventStartTime(const std::string& name, float t);
     float getEventStartTime(const std::string& name);
-
+     
     EventList::iterator findEvent(const std::string& name);
 
-      AnimationList m_animations;
+     
+     
+      AnimationList m_animations;    
       EventList     m_events;
       BundleManager* m_manager;
-      float length;
-      float fadeInTime;
-      float fadeOutTime;
-      bool jumpToLastAnimationAtStop;
-      bool useSpeedAsTime;
-      bool abruptPlayback;
-      bool isLooping;
-      bool playBackward;
-      bool playForever;
-
-      bool m_hasLoopingAnimation;
+      float length;                  
+      float fadeInTime;              
+      float fadeOutTime;             
+      bool jumpToLastAnimationAtStop;    
+      bool useSpeedAsTime;               
+      bool abruptPlayback;               
+      bool isLooping;                    
+      bool playBackward;                 
+      bool playForever;                  
+     
+     
+     
+      bool m_hasLoopingAnimation;        
 };
+
+
+ 
+ 
+ 
 
 class BundleManager
 {
@@ -105,17 +125,17 @@ public:
 
     void makeScript(hfe::io::IStream* stream);
     std::string listBundles() const;
-
+     
     void getBundles(std::vector<std::string> names) const;
 
 private:
-
+     
       std::map<std::string, Bundle*, hfe::NoCaseStringCompare> m_bundles;
-      Bundle* m_activeBundle;
-      AnimationSystemTemplate* m_owner;
+      Bundle* m_activeBundle;                            
+      AnimationSystemTemplate* m_owner;                  
 };
 
-}
-}
+}  
+}  
 
-#endif
+#endif  

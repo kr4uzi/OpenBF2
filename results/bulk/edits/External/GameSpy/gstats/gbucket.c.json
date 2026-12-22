@@ -1,0 +1,9 @@
+{
+  "edits": [
+    {
+      "new": "#line 77\nbucketset_t NewBucketSet(void)\n",
+      "old": "bucketset_t NewBucketSet(void)\n"
+    }
+  ],
+  "version": 1
+}

@@ -1,3 +1,6 @@
+#line 1 "Game/Objects/Weapons/FireComponents/SpawnObjectFireComp.h"
+ 
+
 #ifndef GAME_OBJECTS_WEAPONS_FIRECOMPONENTS_SPAWNOBJECTFIRECOMP_H
 #define GAME_OBJECTS_WEAPONS_FIRECOMPONENTS_SPAWNOBJECTFIRECOMP_H
 
@@ -16,6 +19,8 @@ public:
     explicit SpawnObjectFireComp(SpawnObjectFireCompTemplate* objectTemplate);
     virtual ~SpawnObjectFireComp();
 
+     
+     
     virtual void  addRef();
     virtual int   getRef();
     virtual int   release();
@@ -31,14 +36,17 @@ private:
     bool checkHeight();
     bool canSpawn();
 
-      int                          m_refCount;
+     
+     
+     
+      volatile int                          m_refCount;
       SpawnObjectFireCompTemplate* m_spawnObjectTemplate;
       ICollisionMesh*              m_collisionMesh;
       bool                         m_tryCollisionMesh;
 };
 
-}
-}
-}
+}  
+}  
+}  
 
-#endif
+#endif  

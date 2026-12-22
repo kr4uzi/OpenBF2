@@ -1,0 +1,13 @@
+{
+  "edits": [
+    {
+      "new": "    Jump ret_;\n    ret_.velocity=Vec3(((float)(x)),((float)(y)),((float)(z)));\n    ret_.length=((float)(drag_arithmetic::root(square)));\n    return ret_;\n",
+      "old": "    { Jump ret_={{((float)(x)),((float)(y)),((float)(z))},((float)(drag_arithmetic::root(square)))}; return ret_; }\n"
+    },
+    {
+      "new": "        value.velocity=Vec3(((float)((((value.velocity.x))*(scale)))),((float)((((value.velocity.y))*(scale)))),\n                            ((float)((((value.velocity.z))*(scale)))));\n",
+      "old": "        value.velocity={((float)((((value.velocity.x))*(scale)))),((float)((((value.velocity.y))*(scale)))),\n                        ((float)((((value.velocity.z))*(scale))))};\n"
+    }
+  ],
+  "version": 1
+}

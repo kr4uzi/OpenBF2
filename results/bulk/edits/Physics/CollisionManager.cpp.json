@@ -1,0 +1,69 @@
+{
+  "edits": [
+    {
+      "new": "#include <cstdio>                     \n#include <cstdlib>                    \n#include <stdint.h>\n",
+      "old": "#include <cstdio>                     \n#include <cstdlib>                    \n"
+    },
+    {
+      "new": " \nnamespace {\ninline int heightmapIndex(float value)\n{\n    return ((int)((((float)(value)))));\n}\ninline int heightmapCell(float position, float step)\n{\n    return heightmapIndex((((static_cast<float>(heightmapIndex((((((position))/((step))))+((0.5f)))))))*((step))));\n}\n}\n\nvoid CollisionManager::debugHeightmap(std::vector<Vec3>& out, int mode) const\n{\n",
+      "old": " \nvoid CollisionManager::debugHeightmap(std::vector<Vec3>& out, int mode) const\n{\n"
+    },
+    {
+      "new": "    mode=heightmapIndex((((static_cast<float>(mode)))*((step))));\n    const int centerX=heightmapCell(cameraTransform.m[12], step),centerZ=heightmapCell(cameraTransform.m[14], step);\n",
+      "old": "    const auto index=[](float value) { return ((int)((((float)(value))))); };\n    const auto cell=[&](float position) {\n        return index((((static_cast<float>(index((((((position))/((step))))+((0.5f)))))))*((step))));\n    };\n    mode=index((((static_cast<float>(mode)))*((step))));\n    const int centerX=cell(cameraTransform.m[12]),centerZ=cell(cameraTransform.m[14]);\n"
+    },
+    {
+      "new": "    const int increment=heightmapIndex((step));\n",
+      "old": "    const int increment=index((step));\n"
+    },
+    {
+      "new": "                out.push_back(Vec3(a.x + normal.x, a.y + normal.y, a.z + normal.z));\n",
+      "old": "                out.push_back({a.x + normal.x, a.y + normal.y, a.z + normal.z});\n"
+    },
+    {
+      "new": "                out.push_back(Vec3(b.x + normal.x, b.y + normal.y, b.z + normal.z));\n",
+      "old": "                out.push_back({b.x + normal.x, b.y + normal.y, b.z + normal.z});\n"
+    },
+    {
+      "new": "                    Vec3(cellX, 0.0f, cellZ), Vec3(cellX + step, 0.0f, cellZ),\n                    Vec3(cellX, 0.0f, cellZ + step), Vec3(cellX, 0.0f, cellZ),\n                    Vec3(cellX + step, 0.0f, cellZ), Vec3(cellX, 0.0f, cellZ + step),\n                    Vec3(cellX + step, 0.0f, cellZ + step), Vec3(cellX + step, 0.0f, cellZ)\n",
+      "old": "                    {cellX, 0.0f, cellZ}, {cellX + step, 0.0f, cellZ},\n                    {cellX, 0.0f, cellZ + step}, {cellX, 0.0f, cellZ},\n                    {cellX + step, 0.0f, cellZ}, {cellX, 0.0f, cellZ + step},\n                    {cellX + step, 0.0f, cellZ + step}, {cellX + step, 0.0f, cellZ}\n"
+    },
+    {
+      "new": "                        out.push_back(Vec3(hit.x + normal.x, hit.y + normal.y, hit.z + normal.z));\n",
+      "old": "                        out.push_back({hit.x + normal.x, hit.y + normal.y, hit.z + normal.z});\n"
+    },
+    {
+      "new": "#include \"../Scene/Object/PlayerManager.h\"       \n\nnamespace {\n\nint   hc_normals_value           = 0;\nint*  hc_normals                 = &hc_normals_value;\nint   hc_water_value             = 0;\nint*  hc_water                   = &hc_water_value;\nfloat g_coll_draw_line_with_value = 0.01f;\nfloat* g_coll_draw_line_with     = &g_coll_draw_line_with_value;\n\n}\n\nnamespace dice {\n",
+      "old": "#include \"../Scene/Object/PlayerManager.h\"       \n\nnamespace dice {\n"
+    },
+    {
+      "new": "extern std::vector<Vec3> testedFaces;\nextern std::vector<Vec3> intersectFaces;\n",
+      "old": "extern std::vector<Vec3> collisionTestedFaces;\nextern std::vector<Vec3> collisionIntersectFaces;\n\nnamespace {\n\n \n \nint   s_debugHeightmapValue = 0;\nint*  s_debugHeightmapPtr   = &s_debugHeightmapValue;\nint   s_debugWaterValue     = 0;\nint*  s_debugWaterPtr       = &s_debugWaterValue;\nfloat s_debugLineWidthValue = 0.01f;\nfloat* s_debugLineWidthPtr  = &s_debugLineWidthValue;\n\n}  \n"
+    },
+    {
+      "new": "        drawer->drawTriangles(testedFaces, colors, true);\n",
+      "old": "        drawer->drawTriangles(collisionTestedFaces, colors, true);\n"
+    },
+    {
+      "new": "        drawer->drawTriangles(intersectFaces, colors, true);\n",
+      "old": "        drawer->drawTriangles(collisionIntersectFaces, colors, true);\n"
+    },
+    {
+      "new": "        drawer->drawLineList(m_lineVertices, m_lineColors, *g_coll_draw_line_with, false);\n",
+      "old": "        drawer->drawLineList(m_lineVertices, m_lineColors, *s_debugLineWidthPtr, false);\n"
+    },
+    {
+      "new": "    if (*hc_normals > 0)\n    {\n        colors.resize(0);\n        heightmapVertices.resize(0);\n        colors.push_back(0xFFFF00FFu);\n        debugHeightmap(heightmapVertices, *hc_normals);\n",
+      "old": "    if (*s_debugHeightmapPtr > 0)\n    {\n        colors.resize(0);\n        heightmapVertices.resize(0);\n        colors.push_back(0xFFFF00FFu);\n        debugHeightmap(heightmapVertices, *s_debugHeightmapPtr);\n"
+    },
+    {
+      "new": "    if (*hc_water > 0)\n    {\n        colors.resize(0);\n        waterVertices.resize(0);\n        colors.push_back(0xFF0000FFu);\n        debugWater(waterVertices, *hc_water);\n",
+      "old": "    if (*s_debugWaterPtr > 0)\n    {\n        colors.resize(0);\n        waterVertices.resize(0);\n        colors.push_back(0xFF0000FFu);\n        debugWater(waterVertices, *s_debugWaterPtr);\n"
+    },
+    {
+      "new": "    int refs = m_refCount; --refs; m_refCount = refs;\n",
+      "old": "    const int refs = --m_refCount;\n"
+    }
+  ],
+  "version": 1
+}

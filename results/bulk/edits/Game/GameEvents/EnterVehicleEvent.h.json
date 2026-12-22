@@ -1,0 +1,13 @@
+{
+  "edits": [
+    {
+      "new": "#ifndef GAME_GAMEEVENTS_ENTERVEHICLEEVENT_H\n#define GAME_GAMEEVENTS_ENTERVEHICLEEVENT_H\n\n#include \"../Common/GameEvent.h\"\n\nnamespace dice {\nnamespace hfe {\n\nextern const int GEEnterVehicle;\n\nclass EnterVehicleEvent : public GameEvent\n{\npublic:\n\n    EnterVehicleEvent(int playerId, unsigned short netId, bool setAsDefaultVehicle)\n        : GameEvent()\n        , m_playerId(static_cast<unsigned char>(playerId))\n        , m_netId(netId)\n        , m_setAsDefaultVehicle(setAsDefaultVehicle)\n    {\n    }\n    EnterVehicleEvent() : m_playerId(0), m_netId(0), m_setAsDefaultVehicle(false) {}\n    virtual ~EnterVehicleEvent() {}\n\n    virtual int getType() const { return GEEnterVehicle; }\n    virtual void logInfo(bool, int);\n    virtual void executeClient();\n    virtual bool deSerialize(io::BitStream* stream);\n    virtual bool serialize(io::BitStream* stream);\n\nprotected:\n      unsigned char  m_playerId;\n\n      unsigned short m_netId;\n      bool           m_setAsDefaultVehicle;\n};\n\n}\n}\n\n#endif\n",
+      "old": null
+    },
+    {
+      "new": "#ifndef GAME_GAMEEVENTS_ENTERVEHICLEEVENT_H\n#define GAME_GAMEEVENTS_ENTERVEHICLEEVENT_H\n\n#include \"../Common/GameEvent.h\"\n\nnamespace dice {\nnamespace hfe {\n\nextern const int GEEnterVehicle;\n\nclass EnterVehicleEvent : public GameEvent\n{\npublic:\n\n    EnterVehicleEvent(int playerId, unsigned short netId, bool setAsDefaultVehicle)\n        : GameEvent()\n        , m_playerId(static_cast<unsigned char>(playerId))\n        , m_netId(netId)\n        , m_setAsDefaultVehicle(setAsDefaultVehicle)\n    {\n    }\n    EnterVehicleEvent() : m_playerId(0), m_netId(0), m_setAsDefaultVehicle(false) {}\n    virtual ~EnterVehicleEvent() {}\n\n    virtual int getType() const { return GEEnterVehicle; }\n    virtual void logInfo(bool, int);\n    virtual void executeClient();\n    virtual bool deSerialize(io::BitStream* stream);\n    virtual bool serialize(io::BitStream* stream);\n\nprotected:\n      unsigned char  m_playerId;\n\n      unsigned short m_netId;\n      bool           m_setAsDefaultVehicle;\n};\n\n}\n}\n\n#endif\n",
+      "old": null
+    }
+  ],
+  "version": 1
+}

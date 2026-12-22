@@ -1,3 +1,4 @@
+#line 1 "Game/GameEvents/KickBanEvent.h"
 #ifndef GAME_GAMEEVENTS_KICKBANEVENT_H
 #define GAME_GAMEEVENTS_KICKBANEVENT_H
 

@@ -1,0 +1,13 @@
+{
+  "edits": [
+    {
+      "new": "#line 252\nGHIConnection * ghiRequestToConnection\n",
+      "old": "GHIConnection * ghiRequestToConnection\n"
+    },
+    {
+      "new": "#line 315\nvoid ghiRedirectConnection\n",
+      "old": "void ghiRedirectConnection\n"
+    }
+  ],
+  "version": 1
+}

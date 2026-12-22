@@ -1,4 +1,5 @@
-/* RECON: partial 33:323 */ #include "../../IO/Input/Input.h"
+#line 1 "Game/GameEvents/HandleDropEvent.cpp"
+#include "../../IO/Input/Input.h"
 #include <iostream>
 #include "HandleDropEvent.h"
 
@@ -30,10 +31,10 @@ HandleDropEvent::HandleDropEvent(unsigned char playerId, unsigned short kitNetId
 {
 }
 
-void HandleDropEvent::logInfo(bool, int) /* recon:slot_33_63251 */ {} /* end:slot_33_63251 */
+void HandleDropEvent::logInfo(bool, int) {} 
 /* RECON_SIMILAR 33:40523 -> 33:28070 dice::hfe::GrapplingHookContainerDetachEvent::deSerialize(dice::hfe::io::BitStream*) [50/75] */
 bool HandleDropEvent::deSerialize(io::BitStream* stream)
-/* RECON: different 33:40523 */ /* recon:slot_33_40523 */ {
+{
     int playerId = 0;
     stream->readBits(&playerId, 8);
     m_playerId = static_cast<unsigned char>(playerId);
@@ -61,10 +62,10 @@ bool HandleDropEvent::deSerialize(io::BitStream* stream)
         return true;
     stream->clearError();
     return false;
-} /* end:slot_33_40523 */
+} 
 /* RECON_SIMILAR 33:62209 -> 33:26149 dice::hfe::TargetDirectionEvent::serialize(dice::hfe::io::BitStream*) [69/86] */
 bool HandleDropEvent::serialize(io::BitStream* stream)
-/* RECON: different 33:62209 */ /* recon:slot_33_62209 */ {
+{
     int type = getType();
     stream->writeBits(&type, gameEventTypeIdBitCount());
 
@@ -85,10 +86,10 @@ bool HandleDropEvent::serialize(io::BitStream* stream)
         return true;
     stream->clearError();
     return false;
-} /* end:slot_33_62209 */
+} 
 
 void HandleDropEvent::executeClient()
-/* RECON: different 33:42628 */ /* recon:slot_33_42628 */ {
+{
     world::IObject* kit     = io::networkManager->getObject(m_kitNetId);
     world::IObject* vehicle = io::networkManager->getObject(m_vehicleNetId);
     world::IPlayer* player  = world::playerManager->getPlayerFromId(m_playerId);
@@ -98,6 +99,6 @@ void HandleDropEvent::executeClient()
 
     gameLogic->handleDrop(kit, player, vehicle, true);
     kit->setAbsolutePosition(m_position);
-} /* end:slot_33_42628 */
+} 
 }
 }

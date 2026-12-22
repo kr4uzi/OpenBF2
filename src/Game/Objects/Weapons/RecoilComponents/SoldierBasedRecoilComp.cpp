@@ -1,16 +1,537 @@
-/* RECON: partial 33:2466 */ #include <iostream>
+#line 1 "Game/Objects/Weapons/RecoilComponents/SoldierBasedRecoilComp.cpp"
+ 
+ 
+ 
+
 #include "SoldierBasedRecoilComp.h"
+#include "../../../../Platform/X87Compat.h"
+
+#include <cmath>
 #include <sstream>
 #include <string>
+
+#include "../GenericFireArm.h"
+#include "../../IObject.h"
+#include "../../../../Core/Ids.h"
+#include "../../../../Core/RandomSample.h"
+#include "../../../../Core/System.h"
+#include "../../../IGame.h"
 #include "../../../../IO/Stream/IStream.h"
 
-namespace dice { namespace hfe { namespace world { IObjectComponent* SoldierBasedRecoilCompTemplate::createComponent()
-/* recon:slot_33_18260 */ {
-    return new SoldierBasedRecoilComp(this);
-} /* end:slot_33_18260 */ } } }
+namespace dice {
+namespace hfe {
+namespace world {
 
-namespace dice { namespace hfe { namespace world { bool SoldierBasedRecoilCompTemplate::makeScript(io::IStream* stream)
-/* RECON: different 33:55544 */ /* recon:slot_33_55544 */ {
+namespace {
+
+float randomUnit(Random& random)
+{
+    const unsigned int raw = ((random.getRaw() >> 7) | 1u) + 1u;
+    return static_cast<float>(static_cast<int>(raw)) * 0.000000059604645f;
+}
+
+float sampleDistribution(const RandomDistribution& distribution, Random& random)
+{
+#if !DEDICATED || defined(_MSC_VER)
+     
+     
+    const float sign = distribution.relative && randomUnit(random) <= 0.5f ? -1.0f : 1.0f;
+#endif
+    float result;
+    switch (distribution.distribution)
+    {
+    case CRD_NONE:
+        result = distribution.value;
+        break;
+    case CRD_UNIFORM:
+         
+#if DEDICATED
+         
+        result = ((float)((((((((distribution.variation))-((distribution.value))))*((randomUnit(random)))))+((distribution.value)))));
+#else
+        result = distribution.value
+               + (distribution.variation - distribution.value) * randomUnit(random);
+#endif
+        break;
+    case CRD_EXPONENTIAL:
+#if DEDICATED && !defined(_MSC_VER)
+         
+        result = ((float)((((-distribution.value))*((((float)(log(static_cast<double>(randomUnit(random))))))))));  
+#elif DEDICATED
+        result = static_cast<float>(-distribution.value * std::log(static_cast<double>(randomUnit(random))));
+#else
+         
+         
+         
+        result = static_cast<float>(-static_cast<double>(distribution.value)
+            * std::log(static_cast<double>(randomUnit(random))));
+#endif
+        break;
+    case CRD_NORMAL:
+         
+#if DEDICATED && !defined(_MSC_VER)
+        result = ((float)(normalSample(random, distribution.value, distribution.variation)));
+#else
+        result = static_cast<float>(normalSample(random, distribution.value, distribution.variation));
+#endif
+        break;
+    default:
+        result = 0.0f;
+        break;
+    }
+
+#if !DEDICATED || defined(_MSC_VER)
+    result *= sign;
+#else
+    if (distribution.relative && randomUnit(random) <= 0.5f)
+        result = -result;
+#endif
+    return result;
+}
+
+}  
+
+SoldierBasedRecoilComp::SoldierBasedRecoilComp(
+    SoldierBasedRecoilCompTemplate* objectTemplate)
+    : RecoilComp(objectTemplate)
+    , m_soldierRefCount(1)
+     
+    , m_recoilTicks()
+    , m_currentRecoilIndex(-1)
+    , m_zoomed(false)
+    , m_pitchRecoil(0.0f)
+    , m_yawRecoil(0.0f)
+    , m_soldierTemplate(objectTemplate)
+{
+     
+}
+
+ 
+SoldierBasedRecoilComp::~SoldierBasedRecoilComp()
+{
+}
+
+void SoldierBasedRecoilComp::addRef() { ++m_soldierRefCount; }
+int SoldierBasedRecoilComp::getRef() { return m_soldierRefCount; }
+
+int SoldierBasedRecoilComp::release()
+{
+    int remaining = m_soldierRefCount; --remaining; m_soldierRefCount = remaining;
+    if (remaining == 0)
+        delete this;
+    return remaining;
+}
+
+void* SoldierBasedRecoilComp::queryInterface(unsigned int iid) const
+{
+    SoldierBasedRecoilComp* const self = const_cast<SoldierBasedRecoilComp*>(this);
+    if (iid == IID_IBase || iid == IID_IObjectComponent)
+        return static_cast<IObjectComponent*>(self);
+    if (iid == IID_IWeaponComp || iid == IID_IWeaponRecoilComp)
+        return static_cast<IWeaponRecoilComp*>(self);
+    return 0;
+}
+
+ 
+ 
+void SoldierBasedRecoilComp::updateComponent(float, unsigned int flags)
+{
+    if ((flags & 4u) == 0 || !getHasRandomRecoilForce())
+        return;
+
+    for (int i = 0; i != 10; ++i)
+    {
+        if (m_recoilTicks[i] == static_cast<unsigned int>(WorldPref::getTickCount()))
+        {
+            IObject* const parent = m_initObject->getParent();
+            if (parent && parent->getTemplate()
+                && parent->getTemplate()->getClassID() == CID_SoldierTemplate)
+                calcRecoil();
+        }
+    }
+}
+
+ 
+ 
+ 
+void SoldierBasedRecoilComp::calcRecoil()
+{
+    if (!getHasRandomRecoilForce())
+        return;
+
+    Random random;
+     
+     
+     
+    random.m_seed = static_cast<unsigned int>(game->getCurrentInputIndex()) & 0x7FFFFFFFu;
+    (void)random.getRaw();
+    random.m_seed &= 0x7FFFFFFFu;
+
+    m_pitchRecoil = sampleDistribution(getRandomRecoilForceUp(), random)
+                  * getRecoilForceModifier();
+    m_yawRecoil = sampleDistribution(getRandomRecoilForceLeftRight(), random)
+                * getRecoilForceModifier();
+}
+
+ 
+ 
+float SoldierBasedRecoilComp::getPitchRecoil()
+{
+    return getRecoil(m_pitchRecoil);
+}
+
+float SoldierBasedRecoilComp::getYawRecoil()
+{
+    return getRecoil(m_yawRecoil);
+}
+
+unsigned int SoldierBasedRecoilComp::tickAtRetailIndex(int index) const
+{
+     
+     
+     
+    if (index == -1)
+        return static_cast<unsigned int>(m_soldierRefCount);
+    if (index == 10)
+        return static_cast<unsigned int>(m_currentRecoilIndex);
+    return m_recoilTicks[index];
+}
+
+ 
+ 
+float SoldierBasedRecoilComp::getRecoil(float recoil)
+{
+#if DEDICATED && !defined(_MSC_VER)
+    return ((float)(getRecoilValueExtended(recoil)));
+}
+
+float SoldierBasedRecoilComp::getRecoilExtended(bool pitch)
+{
+    return getRecoilValueExtended(pitch ? m_pitchRecoil : m_yawRecoil);
+}
+
+float SoldierBasedRecoilComp::getRecoilValueExtended(float recoil)
+{
+#endif
+    if (!getHasRandomRecoilForce())
+        return 0.0f;
+
+    unsigned int startTick = 0;
+    int index = m_currentRecoilIndex;
+    const int sentinel = (m_currentRecoilIndex + 1) % 10;
+    if (index != sentinel)
+    {
+        while (tickAtRetailIndex(index) > static_cast<unsigned int>(WorldPref::getTickCount()))
+        {
+            --index;
+            if (index < 0)
+                index = 10;  
+            if (index == sentinel)
+                break;
+        }
+        if (index != sentinel)
+            startTick = tickAtRetailIndex(index);
+    }
+
+    if (static_cast<unsigned int>(WorldPref::getTickCount())
+        >= startTick + static_cast<unsigned int>(getRecoilVector().size()))
+        return 0.0f;
+
+#if DEDICATED && !defined(_MSC_VER)
+     
+    const int elapsed=((int)(static_cast<unsigned int>(WorldPref::getTickCount())-startTick));
+#else
+    const int elapsed = WorldPref::getTickCount() - static_cast<int>(startTick);
+#endif
+    if (elapsed >= static_cast<int>(getRecoilVector().size()) - 1)
+        return 0.0f;
+
+    const std::size_t vectorIndex = getRecoilVector().size()
+                                  - static_cast<std::size_t>(elapsed) - 1u;
+    const float graphedRecoil = recoil * getRecoilVector()[vectorIndex];
+     
+#if DEDICATED && !defined(_MSC_VER)
+     
+     
+    return (((static_cast<GenericFireArm*>(m_initObject)->getDevMod()))*((graphedRecoil)));
+#else
+    return static_cast<GenericFireArm*>(m_initObject)->getDevMod() * graphedRecoil;
+#endif
+}
+
+ 
+ 
+ 
+void SoldierBasedRecoilComp::postFire(WeaponFireEvent& event)
+{
+    IObject* soldierObject = 0;
+    for (IObject* object = m_initObject->getParent(); object && !soldierObject;
+         object = object->getParent())
+    {
+        if (object->queryInterface(IID_ISoldier))
+            soldierObject = object;
+    }
+
+    if (getHasRandomRecoilForce() && soldierObject)
+    {
+        calcRecoil();
+        ++m_currentRecoilIndex;
+        if (m_currentRecoilIndex > 9)
+            m_currentRecoilIndex = 0;
+        m_recoilTicks[m_currentRecoilIndex] =
+            static_cast<unsigned int>(WorldPref::getTickCount());
+    }
+     
+     
+}
+
+void SoldierBasedRecoilComp::setZoom(int zoom)
+{
+    m_zoomed = zoom > 0;
+}
+
+ 
+void SoldierBasedRecoilComp::reset()
+{
+    m_zoomed = false;
+}
+
+ 
+void SoldierBasedRecoilComp::disable()
+{
+    m_zoomed = false;
+}
+
+const std::vector<float>& SoldierBasedRecoilComp::getRecoilVector() const
+{
+    return m_soldierTemplate->getGoBackOnRecoil()
+        ? m_soldierTemplate->getRecoilGraphGoBack()
+        : m_soldierTemplate->getRecoilGraph();
+}
+
+bool SoldierBasedRecoilComp::getGoBackOnRecoil() const
+{
+    return m_soldierTemplate->getGoBackOnRecoil();
+}
+
+const RandomDistribution& SoldierBasedRecoilComp::getRandomRecoilForceUp() const
+{
+    return m_soldierTemplate->getRecoilForceUp();
+}
+
+const RandomDistribution& SoldierBasedRecoilComp::getRandomRecoilForceLeftRight() const
+{
+    return m_soldierTemplate->getRecoilForceLeftRight();
+}
+
+bool SoldierBasedRecoilComp::getHasRandomRecoilForce() const
+{
+    return m_soldierTemplate->getHasRecoilForce();
+}
+
+float SoldierBasedRecoilComp::getRecoilForceModifier() const
+{
+    return m_zoomed ? m_soldierTemplate->getZoomModifier() : 1.0f;
+}
+
+SoldierBasedRecoilCompTemplate::SoldierBasedRecoilCompTemplate()
+    : RecoilCompTemplate()
+    , m_soldierRefCount(1)
+    , m_recoilForceUp()
+    , m_recoilForceLeftRight()
+    , m_hasRecoilForce(false)
+    , m_goBackOnRecoil(true)
+    , m_zoomModifier(1.0f)
+    , m_recoilGraphFrameCount(8)
+    , m_recoilGraphExponent(2.0f)
+    , m_recoilGraphTotalMovement(2.0f)
+    , m_recoilGraph()
+    , m_recoilGraphGoBack()
+{
+    m_recoilForceLeftRight.value = 0.0f;
+     
+}
+
+ 
+SoldierBasedRecoilCompTemplate::~SoldierBasedRecoilCompTemplate()
+{
+}
+
+void SoldierBasedRecoilCompTemplate::addRef() { ++m_soldierRefCount; }
+int SoldierBasedRecoilCompTemplate::getRef() { return m_soldierRefCount; }
+
+int SoldierBasedRecoilCompTemplate::release()
+{
+    int remaining = m_soldierRefCount; --remaining; m_soldierRefCount = remaining;
+    if (remaining == 0)
+        delete this;
+    return remaining;
+}
+
+void* SoldierBasedRecoilCompTemplate::queryInterface(unsigned int iid) const
+{
+    SoldierBasedRecoilCompTemplate* const self =
+        const_cast<SoldierBasedRecoilCompTemplate*>(this);
+    if (iid == IID_IBase || iid == IID_IObjectTemplateComponent
+        || iid == IID_IWeaponCompTemplate)
+        return static_cast<IWeaponCompTemplate*>(self);
+    if (iid == io::IID_IConsoleSaveable)
+        return static_cast<io::IConsoleSaveable*>(self);
+    return 0;
+}
+
+unsigned int SoldierBasedRecoilCompTemplate::getClassID() const
+{
+    return CID_SoldierBasedRecoilCompTemplate;
+}
+
+IObjectComponent* SoldierBasedRecoilCompTemplate::createComponent()
+{
+    return new SoldierBasedRecoilComp(this);
+}
+
+void* SoldierBasedRecoilCompTemplate::queryImplementation(unsigned int classId)
+{
+    if (classId == CID_SoldierBasedRecoilCompTemplate || classId == CID_RecoilCompTemplate)
+        return this;
+    return 0;
+}
+
+void SoldierBasedRecoilCompTemplate::setRecoilGraphNumFrames(int value)
+{
+    m_recoilGraphFrameCount = value;
+}
+
+void SoldierBasedRecoilCompTemplate::setRecoilGraphExponent(float value)
+{
+    m_recoilGraphExponent = value;
+}
+
+void SoldierBasedRecoilCompTemplate::setRecoilGraphTotalMove(float value)
+{
+    m_recoilGraphTotalMovement = value;
+}
+
+void SoldierBasedRecoilCompTemplate::setGoBackOnRecoil(bool value)
+{
+    m_goBackOnRecoil = value;
+}
+
+void SoldierBasedRecoilCompTemplate::setTemplate(IObjectTemplate*)
+{
+    calcRecoilVectors();
+}
+
+ 
+ 
+void SoldierBasedRecoilCompTemplate::calcRecoilVectors()
+{
+#if DEDICATED && !defined(_MSC_VER)
+     
+     
+    
+    m_recoilGraph.resize(static_cast<std::size_t>(m_recoilGraphFrameCount), 0.0f);
+    float total = 0.0f;
+    for (int i = 0; i < m_recoilGraphFrameCount; ++i)
+    {
+        const float argument = ((float)((((static_cast<float>(i)))+((1)))));
+        total = ((float)((((powf(argument,m_recoilGraphExponent)))+((total)))));  
+    }
+    const float divisor = ((float)((((total))/((m_recoilGraphTotalMovement)))));
+    for (int i = 0; i < m_recoilGraphFrameCount; ++i)
+    {
+        const float argument = ((float)((((static_cast<float>(i)))+((1)))));
+        m_recoilGraph[static_cast<std::size_t>(i)] = ((float)(((-(powf(argument,m_recoilGraphExponent)))/((divisor)))));  
+    }
+     
+     
+    if (m_goBackOnRecoil)
+    {
+        const float halfLast = ((float)((((-0.5f))*((m_recoilGraph[static_cast<std::size_t>(m_recoilGraphFrameCount - 1)])))));
+        const int extraFrames = ((int)((((float)((((static_cast<float>(m_recoilGraphFrameCount)))*((0.25f))))))));
+        const int graphSize = ((int)(static_cast<unsigned int>(m_recoilGraphFrameCount)
+                                   + static_cast<unsigned int>(extraFrames)));
+        m_recoilGraphGoBack.resize(static_cast<std::size_t>(graphSize), 0.0f);
+        float positiveTotal = (0), nonPositiveTotal = (0);
+        for (int i = 0; i < graphSize; ++i)
+        {
+            const float scaled = (((((0.5f))+((1))))*((m_recoilGraph[
+                static_cast<std::size_t>(i >= extraFrames ? i - extraFrames : extraFrames - i)])));
+            const float value = ((float)(i >= extraFrames
+                ? ((scaled)+((halfLast))) : (((halfLast))-(scaled))));
+            m_recoilGraphGoBack[static_cast<std::size_t>(i)] = value;
+            if ((((value))>((0))))
+                positiveTotal = (((value))+(positiveTotal));
+            else
+                nonPositiveTotal = (((value))+(nonPositiveTotal));
+        }
+        const float positiveScale = ((positiveTotal)/(-nonPositiveTotal));
+        for (int i = 0; i < graphSize; ++i)
+        {
+            float& value = m_recoilGraphGoBack[static_cast<std::size_t>(i)];
+            if ((((value))>((0))))
+                value = ((float)((((value))/(positiveScale))));
+        }
+    }
+#else
+    m_recoilGraph.resize(static_cast<std::size_t>(m_recoilGraphFrameCount), 0.0f);
+
+    float total = 0.0f;
+    for (int i = 0; i < m_recoilGraphFrameCount; ++i)
+        total += std::pow(static_cast<float>(i) + 1.0f, m_recoilGraphExponent);
+
+    const float divisor = total / m_recoilGraphTotalMovement;
+    for (int i = 0; i < m_recoilGraphFrameCount; ++i)
+    {
+        m_recoilGraph[static_cast<std::size_t>(i)] =
+            -std::pow(static_cast<float>(i) + 1.0f, m_recoilGraphExponent) / divisor;
+    }
+
+    if (m_goBackOnRecoil)
+    {
+        const float halfLast = -0.5f
+            * m_recoilGraph[static_cast<std::size_t>(m_recoilGraphFrameCount - 1)];
+        const int extraFrames = static_cast<int>(
+            static_cast<float>(m_recoilGraphFrameCount) * 0.25f);
+        const int graphSize = m_recoilGraphFrameCount + extraFrames;
+        m_recoilGraphGoBack.resize(static_cast<std::size_t>(graphSize), 0.0f);
+
+        float positiveTotal = 0.0f;
+        float nonPositiveTotal = 0.0f;
+        for (int i = 0; i < graphSize; ++i)
+        {
+            float value;
+            if (i >= extraFrames)
+            {
+                value = 1.5f * m_recoilGraph[static_cast<std::size_t>(i - extraFrames)]
+                      + halfLast;
+            }
+            else
+            {
+                value = halfLast
+                      - 1.5f * m_recoilGraph[static_cast<std::size_t>(extraFrames - i)];
+            }
+            m_recoilGraphGoBack[static_cast<std::size_t>(i)] = value;
+            if (value <= 0.0f)
+                nonPositiveTotal += value;
+            else
+                positiveTotal += value;
+        }
+
+        const float positiveScale = positiveTotal / -nonPositiveTotal;
+        for (int i = 0; i < graphSize; ++i)
+        {
+            float& value = m_recoilGraphGoBack[static_cast<std::size_t>(i)];
+            if (value > 0.0f)
+                value /= positiveScale;
+        }
+    }
+     
+#endif
+}
+
+bool SoldierBasedRecoilCompTemplate::makeScript(io::IStream* stream)
+{
     std::ostringstream script;
     if (m_hasRecoilForce)
     {
@@ -46,4 +567,8 @@ namespace dice { namespace hfe { namespace world { bool SoldierBasedRecoilCompTe
 
     const std::string text = script.str();
     return stream->write(text.c_str(), static_cast<unsigned int>(text.length())) == text.length();
-} /* end:slot_33_55544 */ } } }
+}
+
+}  
+}  
+}  

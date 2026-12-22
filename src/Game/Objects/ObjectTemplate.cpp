@@ -1,0 +1,380 @@
+#line 1 "Game/Objects/ObjectTemplate.cpp"
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+
+#include "ObjectTemplate.h"
+#include "ObjectLayoutAccess.h"
+ 
+ 
+ 
+#include "../../Core/Ids.h"
+#include "IObjectTemplateComponent.h"
+#include "../../Core/StringUtil.h"    
+#include "../../Physics/PhysicsNodeManager.h"
+#include "../../Physics/ResponsePhysicsManager.h"
+#include "../../Core/ClassManager.h"
+#include "../../IO/Console/IConsoleSaveable.h"
+#include "../../IO/Stream/IStream.h"
+#include "../../Scene/Object/ObjectTypes/Base/ObjectTemplateManager.h"
+
+#include <cstring>
+#include <sstream>
+
+namespace dice {
+namespace hfe {
+
+extern ClassManager* classManager;       
+
+namespace world {
+
+extern const unsigned int CID_ObjectTemplate;
+
+ 
+extern PhysicsNodeManager*     physicsNodeManager;           
+                                                             
+extern ResponsePhysicsManager* responsePhysicsManager;       
+                                                             
+
+extern const unsigned int IID_IPhysicsNode;
+extern const unsigned int IID_IResponsePhysics;
+
+ 
+ObjectTemplate::ObjectTemplate()
+    : m_templateId(0)
+    , m_flags(0)
+    , m_cullRadiusScale(1.0f)
+    , m_specialMaterials(0)
+{
+     
+     
+}
+
+ 
+ 
+ 
+void ObjectTemplate::setComponent(unsigned int classId, IBase* component)
+{
+    if (!component)
+    {
+        m_componentMap.erase(classId);                  
+        return;
+    }
+
+    IObjectTemplateComponent* comp = static_cast<IObjectTemplateComponent*>(
+        component->queryInterface(IID_IObjectTemplateComponent));
+
+    comp->setTemplate(this);                             
+
+    ComponentMap::iterator slot = m_componentMap.lower_bound(classId);
+    if (slot == m_componentMap.end() || classId < slot->first)
+        slot = m_componentMap.insert(slot,
+                   std::make_pair(classId, SmartPtr<IObjectTemplateComponent>()));
+
+    slot->second.assignQueriedInterface(comp, component);
+                                                         
+}
+
+ 
+IObjectTemplateComponent* ObjectTemplate::queryComponent(unsigned int classId)
+{
+    ComponentMap::iterator it = m_componentMap.find(classId);
+    return (it == m_componentMap.end()) ? 0 : it->second.get();
+}
+
+ 
+ 
+void ObjectTemplate::objectCreated(IObject* obj)
+{
+    for (ComponentMap::iterator it = m_componentMap.begin(); it != m_componentMap.end(); ++it)
+    {
+        IObjectTemplateComponent* c = static_cast<IObjectTemplateComponent*>(
+            it->second->queryInterface(IID_IObjectTemplateComponent));
+        if (!c)
+            continue;
+
+        c->objectCreated(obj);                           
+
+        IObjectComponent* inst = c->createComponent();   
+        if (inst)
+        {
+            obj->setComponent(inst->getInterfaceID(), inst);
+            inst->release();                             
+        }
+    }
+}
+
+ 
+ 
+void ObjectTemplate::objectDestroyed(IObject* obj)
+{
+    for (ComponentMap::iterator it = m_componentMap.begin(); it != m_componentMap.end(); ++it)
+    {
+        IBase* held = it->second.get();
+
+        IObjectTemplateComponent* c = static_cast<IObjectTemplateComponent*>(
+            held->queryInterface(IID_IObjectTemplateComponent));
+        if (!c)
+            continue;
+
+        c->objectDestroyed(obj);                         
+
+        IObjectComponent* oc = static_cast<IObjectComponent*>(
+            held->queryInterface(IID_IObjectComponent));
+        if (oc)
+            obj->setComponent(oc->getInterfaceID(), 0);  
+    }
+}
+
+ 
+unsigned int ObjectTemplate::updateFlags(unsigned int set, unsigned int clear)
+{
+    m_flags = ~clear & (set | m_flags);
+    return m_flags;
+}
+
+ 
+bool ObjectTemplate::readBinary(io::IStream* stream)
+{
+    io::read(stream, m_networkableInfo);
+    stream->read(&m_flags, 4);                           
+    return true;
+}
+
+ 
+void* ObjectTemplate::queryImplementation(unsigned int classId)
+{
+    return (classId == CID_ObjectTemplate) ? this : 0;
+}
+
+ 
+ 
+IObjectTemplateComponent* ObjectTemplate::getComponentFromClassID(unsigned int classId) const
+{
+    for (ComponentMap::const_iterator it = m_componentMap.begin(); it != m_componentMap.end(); ++it)
+    {
+        IObjectTemplateComponent* comp = static_cast<IObjectTemplateComponent*>(
+            it->second->queryInterface(IID_IObjectTemplateComponent));    
+        if (comp && comp->getClassID() == classId)                        
+            return comp;
+    }
+    return 0;
+}
+
+ 
+bool ObjectTemplate::writeBinary(io::IStream* stream) const
+{
+    const std::string& info = getNetworkableInfo();      
+    unsigned int length = (unsigned int)info.size();     
+
+    stream->write(&length, 4);                           
+    stream->write(info.data(), length);
+
+    unsigned int flags = getFlags();                     
+    stream->write(&flags, 4);
+    return true;
+}
+
+ 
+ 
+ 
+
+void ObjectTemplate::removePhysicsNodeComponent(IObject* obj) const
+{
+    IPhysicsNode* node = static_cast<IPhysicsNode*>(object_detail::LayoutAccess::physicsNode(obj));
+    if (!node)
+        return;
+
+    if (physicsNodeManager)                                               
+        physicsNodeManager->removePhysicsNode(node);                      
+
+    obj->setComponent(IID_IPhysicsNode, 0);                               
+}
+
+void ObjectTemplate::removeResponsePhysicsComponent(IObject* obj) const
+{
+    if (!object_detail::LayoutAccess::responsePhysics(obj))
+        return;
+
+     
+     
+    if (responsePhysicsManager)                                           
+        responsePhysicsManager->removeObject(obj);                        
+
+    obj->setComponent(IID_IResponsePhysics, 0);                           
+}
+
+ 
+namespace {
+bool g_isPreCaching = false;                             
+}
+
+void ObjectTemplate::setIsPreCaching(bool on) { g_isPreCaching = on; }
+bool ObjectTemplate::getIsPreCaching()        { return g_isPreCaching; }
+
+ 
+unsigned int ObjectTemplate::getClassID() const   { return CID_ObjectTemplate; }
+
+void ObjectTemplate::setName(const std::string& v) { m_templateName.assign(v); }    
+const std::string& ObjectTemplate::getName() const { return m_templateName; }
+
+void ObjectTemplate::setNetworkableInfo(const std::string& v) { m_networkableInfo.assign(v); }   
+const std::string& ObjectTemplate::getNetworkableInfo() const { return m_networkableInfo; }
+
+void ObjectTemplate::setId(unsigned int v)   { m_templateId = v; }                  
+unsigned int ObjectTemplate::getId() const   { return m_templateId; }
+ 
+ 
+ 
+ 
+unsigned int ObjectTemplate::getFlags() const { return m_flags; }                   
+
+ObjectTemplate::ComponentMap* ObjectTemplate::getComponentMap() { return &m_componentMap; }   
+
+void  ObjectTemplate::setCullRadiusScale(float v) { m_cullRadiusScale = v; }        
+float ObjectTemplate::getCullRadiusScale() const  { return m_cullRadiusScale; }
+
+void ObjectTemplate::setSpecialMaterials(unsigned int v) { m_specialMaterials = v; }   
+unsigned int ObjectTemplate::getSpecialMaterials() const { return m_specialMaterials; }
+
+ 
+ 
+void ObjectTemplate::templateInitialize()                     {}
+void ObjectTemplate::setCreator(const std::string&)           {}
+void ObjectTemplate::setModifiedByUser(const std::string&)    {}
+ 
+void ObjectTemplate::setAnchor(const Vec3&)                   {}
+void ObjectTemplate::setAnchorOffset(const Vec3&)             {}
+void ObjectTemplate::setIsOvergrowth(bool)                    {}
+void ObjectTemplate::setMaterial(int)                         {}
+
+void ObjectTemplate::setPhysicsComponent(IObject*) const         {}
+void ObjectTemplate::removePhysicsComponent(IObject*) const      {}
+void ObjectTemplate::setPhysicsNodeComponent(IObject*) const     {}
+void ObjectTemplate::setResponsePhysicsComponent(IObject*) const {}
+void ObjectTemplate::setGameLogicComponents(IObject*)            {}
+void ObjectTemplate::removeGameLogicComponents(IObject*) const   {}
+void ObjectTemplate::setHudComponents(IObject*)                  {}
+void ObjectTemplate::removeHudComponents(IObject*) const         {}
+
+const std::string& ObjectTemplate::getCreator() const         { return getEmptyString(); }
+const std::string& ObjectTemplate::getModifiedByUser() const  { return getEmptyString(); }
+
+const Vec3& ObjectTemplate::getAnchor() const        { return Vec3::getZero(); }
+const Vec3& ObjectTemplate::getAnchorOffset() const  { return Vec3::getZero(); }
+ 
+ 
+Vec3 ObjectTemplate::getAnchorPos() const            { return Vec3::getZero(); }
+
+bool ObjectTemplate::getIsOvergrowth() const         { return false; }
+int  ObjectTemplate::getMaterial() const             { return 0; }
+std::vector<std::pair<std::string, unsigned int> >* ObjectTemplate::getMaterialVector()
+{
+    return 0;
+}
+
+ 
+ObjectTemplate::~ObjectTemplate()
+{
+}
+
+ 
+ 
+void ObjectTemplate::preCache() const
+{
+    if (getFlags() & 0x20)                   
+        return;
+
+    IObject* obj = createObject();           
+    if (!obj)
+        return;
+
+     
+     
+     
+    obj->init();
+    obj->forceDestroy();
+}
+
+
+ 
+ 
+ 
+bool ObjectTemplate::makeScript(io::IStream* stream)
+{
+    std::ostringstream script;
+
+     
+    const bool activeSafe = (getFlags() & 0x80) == 0 ||
+                            (getFlags() & 1) != 0 ||
+                            (getFlags() & 0x400) != 0;
+
+    const std::string& templateName = getName();
+    const std::string& className =
+        objectTemplateManager->getClassNameFromTemplateClassID(getClassID());
+
+    script << (activeSafe ? "ObjectTemplate.activeSafe " : "ObjectTemplate.create ")
+           << className << " " << templateName << std::endl;
+
+    if (!m_networkableInfo.empty())
+        script << "ObjectTemplate.setNetworkableInfo " << getNetworkableInfo() << std::endl;
+
+    if (getFlags() & 0x0001) script << "ObjectTemplate.saveInSeparateFile 1" << std::endl;
+    if (getFlags() & 0x0002) script << "ObjectTemplate.createNotInGrid 1" << std::endl;
+    if (getFlags() & 0x0004) script << "ObjectTemplate.createInvisible 1" << std::endl;
+    if (getFlags() & 0x0008) script << "ObjectTemplate.createVisibleInEditor 1" << std::endl;
+    if (getFlags() & 0x0010) script << "ObjectTemplate.isNotSaveable 1" << std::endl;
+    if ((getFlags() & 0x80) != 0)           
+        script << "ObjectTemplate.createdInEditor 1" << std::endl;
+    if (getFlags() & 0x0200) script << "ObjectTemplate.isDestructable 1" << std::endl;
+    if (getFlags() & 0x0800) script << "ObjectTemplate.castsDynamicShadow 1" << std::endl;
+    if (getFlags() & 0x1000) script << "ObjectTemplate.hasRelativeOffset 1" << std::endl;
+
+    const std::string text = script.str();
+    if (stream->write(text.c_str(), static_cast<unsigned int>(text.length())) != text.length())
+        return false;
+
+    for (ComponentMap::iterator it = m_componentMap.begin(); it != m_componentMap.end(); ++it)
+    {
+        IBase* component = reinterpret_cast<IBase*>(it->second.get());
+
+        void* templateComponent = component->queryInterface(IID_IObjectTemplateComponent);
+        if (!templateComponent)
+            continue;
+
+        void* saveable = component->queryInterface(io::IID_IConsoleSaveable);
+        if (!saveable)
+            continue;
+
+        std::string qualifiedName;
+        if (!classManager->getClassName(
+                static_cast<IObjectTemplateComponent*>(templateComponent)->getClassID(),
+                qualifiedName))
+            continue;
+
+        const std::string name = qualifiedName.substr(qualifiedName.rfind(".") + 1);
+
+        std::ostringstream header;
+        header << "rem ---BeginComp:" << name << " ---" << std::endl;
+        header << "ObjectTemplate.createComponent " << name << std::endl;
+
+        const std::string headerText = header.str();
+        stream->write(headerText.c_str(), static_cast<unsigned int>(headerText.length()));
+
+        if (!static_cast<io::IConsoleSaveable*>(saveable)->makeScript(stream))
+            return false;
+
+        static const char endMarker[] = "rem ---EndComp ---\n";
+        stream->write(endMarker, static_cast<unsigned int>(std::strlen(endMarker)));
+    }
+
+    return true;
+}
+
+}  
+}  
+}  

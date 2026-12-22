@@ -1,0 +1,41 @@
+{
+  "edits": [
+    {
+      "new": "    along = v.y * n.y + n.x * v.x + v.z * n.z;\n#else\n",
+      "old": "    along = F::add(F::add(F::mul(v.y,n.y),F::mul(n.x,v.x)),F::mul(v.z,n.z));\n#else\n"
+    },
+    {
+      "new": "    F::Real px = (n.x + n.x) * along;\n",
+      "old": "    F::Real px = F::mul(F::add(n.x,n.x),along);\n"
+    },
+    {
+      "new": "    direction.x = static_cast<float>(v.x - px);\n    direction.y = static_cast<float>(v.y - (n.y + n.y) * along);\n    F::Real doubledZ = n.z + n.z;\n",
+      "old": "    direction.x = F::store(F::sub(v.x,px));\n    direction.y = F::store(F::sub(v.y,F::mul(F::add(n.y,n.y),along)));\n    F::Real doubledZ = F::add(n.z,n.z);\n"
+    },
+    {
+      "new": "    direction.z = static_cast<float>(v.z - doubledZ * along);\n\n    const Vec3& nodeSpeed = node->getPositionalSpeed();\n    direction.x = static_cast<float>((F::Real(nodeSpeed.x) - v.x) + F::Real(direction.x));\n    direction.y = static_cast<float>((F::Real(nodeSpeed.y) - v.y) + F::Real(direction.y));\n     \n    F::Real dz = F::Real(nodeSpeed.z) - v.z;\n",
+      "old": "    direction.z = F::store(F::sub(v.z,F::mul(doubledZ,along)));\n\n    const Vec3& nodeSpeed = node->getPositionalSpeed();\n    direction.x = F::store(F::add(F::sub(F::Real(nodeSpeed.x),v.x),F::Real(direction.x)));\n    direction.y = F::store(F::add(F::sub(F::Real(nodeSpeed.y),v.y),F::Real(direction.y)));\n     \n    F::Real dz = F::sub(F::Real(nodeSpeed.z),v.z);\n"
+    },
+    {
+      "new": "    direction.z = static_cast<float>(dz + F::Real(direction.z));\n",
+      "old": "    direction.z = F::store(F::add(dz,F::Real(direction.z)));\n"
+    },
+    {
+      "new": "        F::Real(row1.x) * deviationB + F::Real(partialX),\n        F::Real(row0.y) * deviationA + F::Real(row2.y) + F::Real(row1.y) * deviationB,\n        F::Real(row0.z) * deviationA + F::Real(row2.z) + F::Real(row1.z) * deviationB};\n",
+      "old": "        F::add(F::mul(F::Real(row1.x),deviationB),F::Real(partialX)),\n        F::add(F::add(F::mul(F::Real(row0.y),deviationA),F::Real(row2.y)),F::mul(F::Real(row1.y),deviationB)),\n        F::add(F::add(F::mul(F::Real(row0.z),deviationA),F::Real(row2.z)),F::mul(F::Real(row1.z),deviationB))};\n"
+    },
+    {
+      "new": "    newSpeed.x = static_cast<float>(F::Real(row2.x) * F::Real(speed));\n    newSpeed.y = static_cast<float>(F::Real(row2.y) * F::Real(speed));\n    newSpeed.z = static_cast<float>(F::Real(row2.z) * F::Real(speed));\n",
+      "old": "    newSpeed.x = F::store(F::mul(F::Real(row2.x),F::Real(speed)));\n    newSpeed.y = F::store(F::mul(F::Real(row2.y),F::Real(speed)));\n    newSpeed.z = F::store(F::mul(F::Real(row2.z),F::Real(speed)));\n"
+    },
+    {
+      "new": "    const float total = static_cast<float>(\n        F::Real(sampledLifetime) * F::Real(retainedFraction)\n        + F::Real(static_cast<GenericProjectile*>(projectile)->getWorldLaunchTime()));\n",
+      "old": "    const float total = projectile_frame::store(projectile_frame::add(\n        projectile_frame::mul(projectile_frame::Real(sampledLifetime),\n                              projectile_frame::Real(retainedFraction)),\n        projectile_frame::Real(static_cast<GenericProjectile*>(projectile)->getWorldLaunchTime())));\n"
+    },
+    {
+      "new": "    int remaining = m_refCount; --remaining; m_refCount = remaining;\n",
+      "old": "    const int remaining = --m_refCount;\n"
+    }
+  ],
+  "version": 1
+}

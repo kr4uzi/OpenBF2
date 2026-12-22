@@ -1,0 +1,57 @@
+{
+  "edits": [
+    {
+      "new": "float decayedValue(float value, float decrement)\n{\n    const float result = value - decrement;\n    return (0.0f > result) ? 0.0f : result;\n}\n\nfloat updatedValue(float value, float addition, float decrement, float maximum)\n{\n    if (addition == 0.0f)\n        return decayedValue(value, decrement);\n    if (!(maximum > value))\n    {\n        const float result = value - decrement;\n        return (maximum > result) ? maximum : result;\n    }\n    const float result = value + (addition - decrement);\n    if (result > maximum)\n        return maximum;\n    return (0.0f > result) ? 0.0f : result;\n}\n\nvoid decayToZero(float& value, float decrement)\n{\n",
+      "old": "void decayToZero(float& value, float decrement)\n{\n"
+    },
+    {
+      "new": "        float speedAddition = (0);\n",
+      "old": "        const auto decay = [](float value, float decrement) {\n            const float result = (((value))-((decrement)));\n            return ((float)((((0))>(result)) ? (0) : result));\n        };\n        const auto update = [&decay](float value, float addition, float decrement, float maximum) {\n            if (addition == (0)) return decay(value,decrement);\n            if (!(((maximum))>((value)))) {\n                const float result = (((value))-((decrement)));\n                return ((float)((((maximum))>(result)) ? (maximum) : result));\n            }\n            const float result = (((value))+(((addition)-((decrement)))));\n            if (((result)>((maximum)))) return maximum;\n            return ((float)((((0))>(result)) ? (0) : result));\n        };\n        float speedAddition = (0);\n"
+    },
+    {
+      "new": "            m_speedDeviation = decayedValue(m_speedDeviation,m_soldierTemplate->getSpeedDevSub());\n",
+      "old": "            m_speedDeviation = decay(m_speedDeviation,m_soldierTemplate->getSpeedDevSub());\n"
+    },
+    {
+      "new": "        m_turnDeviation = updatedValue(m_turnDeviation,turnAddition,\n",
+      "old": "        m_turnDeviation = update(m_turnDeviation,turnAddition,\n"
+    },
+    {
+      "new": "        m_miscDeviation = updatedValue(m_miscDeviation,miscAddition,\n",
+      "old": "        m_miscDeviation = update(m_miscDeviation,miscAddition,\n"
+    },
+    {
+      "new": "        const float value = m_fireDeviation - m_soldierTemplate->getFireDevSub();\n",
+      "old": "        const __typeof__((((m_fireDeviation))-((m_soldierTemplate->getFireDevSub())))) value = (((m_fireDeviation))-((m_soldierTemplate->getFireDevSub())));\n"
+    },
+    {
+      "new": "           << m_turnDevMax << \" \" << m_turnDevAddPitch << \" \"\n           << m_turnDevAddYaw << \" \" << m_turnDevSub << std::endl;\n",
+      "old": "           << m_turnDevMax << ' ' << m_turnDevAddPitch << ' '\n           << m_turnDevAddYaw << ' ' << m_turnDevSub << std::endl;\n"
+    },
+    {
+      "new": "           << m_speedDevMax << \" \" << m_speedDevAddForward << \" \"\n           << m_speedDevAddStrafe << \" \" << m_speedDevSub << std::endl;\n",
+      "old": "           << m_speedDevMax << ' ' << m_speedDevAddForward << ' '\n           << m_speedDevAddStrafe << ' ' << m_speedDevSub << std::endl;\n"
+    },
+    {
+      "new": "           << m_miscDevMax << \" \" << m_miscDevAddJump << \" \"\n           << m_miscDevSub << std::endl;\n",
+      "old": "           << m_miscDevMax << ' ' << m_miscDevAddJump << ' '\n           << m_miscDevSub << std::endl;\n"
+    },
+    {
+      "new": "unsigned int SoldierDeviationComp::getInterfaceID() const\n{\n    extern const unsigned int IID_IWeaponDeviationComp;\n    return IID_IWeaponDeviationComp;\n}\n",
+      "old": "unsigned int SoldierDeviationComp::getInterfaceID() const\n{\n    return IID_IWeaponDeviationComp;\n}\n"
+    },
+    {
+      "new": "unsigned int SoldierDeviationCompTemplate::getClassID() const\n{\n    extern const unsigned int CID_SoldierDeviationCompTemplate;\n    return CID_SoldierDeviationCompTemplate;\n}\n\nunsigned int SoldierDeviationCompTemplate::getInterfaceID()\n{\n    extern const unsigned int IID_IWeaponDeviationCompTemplate;\n    return IID_IWeaponDeviationCompTemplate;\n}\n",
+      "old": "unsigned int SoldierDeviationCompTemplate::getClassID() const\n{\n    return CID_SoldierDeviationCompTemplate;\n}\n\nunsigned int SoldierDeviationCompTemplate::getInterfaceID()\n{\n    return IID_IWeaponDeviationCompTemplate;\n}\n"
+    },
+    {
+      "new": "int SoldierDeviationComp::release()\n{\n    int remaining = m_soldierRefCount; --remaining; m_soldierRefCount = remaining;\n",
+      "old": "int SoldierDeviationComp::release()\n{\n    const int remaining = --m_soldierRefCount;\n"
+    },
+    {
+      "new": "int SoldierDeviationCompTemplate::release()\n{\n    int remaining = m_soldierRefCount; --remaining; m_soldierRefCount = remaining;\n",
+      "old": "int SoldierDeviationCompTemplate::release()\n{\n    const int remaining = --m_soldierRefCount;\n"
+    }
+  ],
+  "version": 1
+}

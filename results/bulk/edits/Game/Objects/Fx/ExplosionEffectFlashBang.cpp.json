@@ -1,0 +1,9 @@
+{
+  "edits": [
+    {
+      "new": "    Vec3 hitPoint(0,0,0), hitNormal(0,0,0);\n",
+      "old": "    Vec3 hitPoint(0,0,0), hitNormal = {0,0,0};\n"
+    }
+  ],
+  "version": 1
+}

@@ -1,0 +1,37 @@
+{
+  "edits": [
+    {
+      "new": "#line 148\nstatic int ciHashString(const char * str, int numBuckets)\n",
+      "old": "static int ciHashString(const char * str, int numBuckets)\n"
+    },
+    {
+      "new": "#line 422\nchatChannelCallbacks * ciGetChannelCallbacks(CHAT chat, const char * channel)\n",
+      "old": "chatChannelCallbacks * ciGetChannelCallbacks(CHAT chat, const char * channel)\n"
+    },
+    {
+      "new": "#line 899\nvoid ciUserChangedNick(CHAT chat, const char * oldNick, const char * newNick)\n",
+      "old": "void ciUserChangedNick(CHAT chat, const char * oldNick, const char * newNick)\n"
+    },
+    {
+      "new": "#line 1097\nstatic void ciGetUserBasicInfoMap(void * elem, void * clientData)\n",
+      "old": "static void ciGetUserBasicInfoMap(void * elem, void * clientData)\n"
+    },
+    {
+      "new": "#line 1143\nCHATBool ciGetUserBasicInfoA(CHAT chat, const char * nick, const char ** user, const char ** address)\n",
+      "old": "CHATBool ciGetUserBasicInfoA(CHAT chat, const char * nick, const char ** user, const char ** address)\n"
+    },
+    {
+      "new": "#line 1171\nCHATBool ciGetUserBasicInfoW(CHAT chat, const char * nick, const unsigned short ** user, const unsigned short ** address)\n",
+      "old": "CHATBool ciGetUserBasicInfoW(CHAT chat, const char * nick, const unsigned short ** user, const unsigned short ** address)\n"
+    },
+    {
+      "new": "#line 1200\nstatic void ciClearAllUsersUsersMap(void * elem, void * clientData)\n",
+      "old": "static void ciClearAllUsersUsersMap(void * elem, void * clientData)\n"
+    },
+    {
+      "new": "#line 1099\nstatic void ciGetUserBasicInfoMap(void * elem, void * clientData)\n",
+      "old": "#line 1097\nstatic void ciGetUserBasicInfoMap(void * elem, void * clientData)\n"
+    }
+  ],
+  "version": 1
+}

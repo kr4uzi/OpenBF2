@@ -1,9 +1,15 @@
-#ifndef CORE_MUTEX_H
+#line 1 "Core/Mutex.h"
+ 
+ 
+ 
+
+#ifndef CORE_MUTEX_H                 
 #define CORE_MUTEX_H
 
 namespace dice {
 namespace hfe {
 
+ 
 class Mutex
 {
 public:
@@ -14,13 +20,15 @@ public:
     void unlock();
 
 private:
-    void* m_mutex;
+    void* m_mutex;       
 
+     
+     
     Mutex(const Mutex&);
     Mutex& operator=(const Mutex&);
 };
 
-}
-}
+}  
+}  
 
 #endif

@@ -1,3 +1,7 @@
+#line 1 "Game/Objects/Weapons/TargetComponents/MultiFireArmTargetComp.h"
+ 
+ 
+
 #ifndef GAME_OBJECTS_WEAPONS_TARGETCOMPONENTS_MULTIFIREARMTARGETCOMP_H
 #define GAME_OBJECTS_WEAPONS_TARGETCOMPONENTS_MULTIFIREARMTARGETCOMP_H
 
@@ -31,7 +35,7 @@ public:
     float getLockAngle() const { return m_lockAngle; }
 
 private:
-      int m_leafRefCount;
+      volatile int m_leafRefCount;
       float m_lockAngle;
       float m_lockDelay;
       int m_lockDelayTicks;
@@ -59,17 +63,22 @@ public:
     virtual void disable();
 
 private:
-      int m_leafRefCount;
+      volatile int m_leafRefCount;
       bool m_acquiredFeedbackPending;
       bool m_losingLock;
-
+                  
       unsigned int m_transitionTick;
       int m_targetChangeTick;
       MultiFireArmTargetCompTemplate* m_multiTemplate;
 };
 
-}
-}
-}
+#if defined(_MSC_VER) && defined(_M_IX86)
+
 
 #endif
+
+}  
+}  
+}  
+
+#endif  

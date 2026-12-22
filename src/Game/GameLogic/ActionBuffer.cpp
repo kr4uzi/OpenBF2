@@ -1,3 +1,4 @@
+#line 1 "Game/GameLogic/ActionBuffer.cpp"
 #include <iostream>
 #include "ActionBuffer.h"
 #include "../../IO/Input/PlayerInput.h"
@@ -40,7 +41,7 @@ ActionBuffer::~ActionBuffer()
 }
 
 ActionBufferEntry* ActionBuffer::add(const PlayerAction& action)
-/* recon:slot_33_49812 */ {
+{
     ActionBufferEntry entry;
     entry.m_action = action;
     entry.m_action.m_inputIndex = m_lastInputIndex;
@@ -49,10 +50,10 @@ ActionBufferEntry* ActionBuffer::add(const PlayerAction& action)
     m_entries.push_back(entry);
 
     return &m_entries.back();
-} /* end:slot_33_49812 */
+} 
 
 void ActionBuffer::removeOlderThanIndex(int index)
-/* recon:slot_33_34358 */ {
+{
     if (!m_entries.empty() && index < m_entries.front().m_action.m_inputIndex)
         return;
     while (!m_entries.empty())
@@ -61,10 +62,10 @@ void ActionBuffer::removeOlderThanIndex(int index)
             break;
         m_entries.pop_front();
     }
-} /* end:slot_33_34358 */
+} 
 
 void ActionBuffer::clear(int index)
-/* recon:slot_33_24738 */ {
+{
     m_entries.clear();
 
     m_lastInputIndex       = index;
@@ -74,15 +75,15 @@ void ActionBuffer::clear(int index)
     io::PlayerInput input;
     resetPlayerInput(input);
     m_current.set(input);
-} /* end:slot_33_24738 */
+} 
 
 int ActionBuffer::size() const
-/* recon:slot_33_45664 */ {
+{
     return static_cast<int>(m_entries.size());
-} /* end:slot_33_45664 */
+} 
 
 bool ActionBuffer::pushBack(PlayerAction& action)
-/* recon:slot_33_46565 */ {
+{
     ActionBufferEntry entry;
     entry.m_action = action;
 
@@ -90,6 +91,6 @@ bool ActionBuffer::pushBack(PlayerAction& action)
 
     m_lastInputIndex = action.m_inputIndex;
     return true;
-} /* end:slot_33_46565 */
+} 
 }
 }

@@ -1,3 +1,7 @@
+#line 1 "Game/Objects/Base/SimpleObject.h"
+ 
+ 
+
 #ifndef GAME_OBJECTS_BASE_SIMPLEOBJECT_H
 #define GAME_OBJECTS_BASE_SIMPLEOBJECT_H
 
@@ -11,7 +15,13 @@ namespace world {
 
 class SimpleObjectTemplate;
 
+ 
 bool setGeometry(IObject* object, const std::string& geometry);
+#if !DEDICATED
+ 
+ 
+bool setGeometry(IObject* object, geom::IGeometryTemplate* geometryTemplate);
+#endif
 
 class SimpleObject : public Object
 {
@@ -22,7 +32,8 @@ public:
     virtual void init();
     virtual void disableCachedObject();
     virtual void enableCachedObject();
-
+     
+     
     void purgePortalPassingObject();
     virtual void destroy(bool force);
     virtual void handleVisualUpdate(float, float);
@@ -36,43 +47,52 @@ public:
     virtual std::string getArmorInfo();
     virtual void initNetworkableComp();
 
+     
+     
+     
     unsigned char getReplicationState() const { return m_replicationState; }
 
 protected:
-
+     
     void aiObjectCreate();
 
 private:
-
+     
     void aiObjectCreateWithInstance();
 
+     
+     
     void initAiObjectAndPortal();
 
+     
     void enableAiObjectAndPortal();
 
 protected:
-
+     
+     
+     
     struct AnimatedUV
     {
         AnimatedUV();
-        float    m_translation[2];
-        float    m_rotation;
-        Vec3     m_lastPosition;
-        IObject* m_rotateSource;
-        bool     m_firstSample;
+        float    m_translation[2];    
+        float    m_rotation;          
+        Vec3     m_lastPosition;      
+        IObject* m_rotateSource;      
+        bool     m_firstSample;       
     };
 
-    AnimatedUV* m_animatedUV;
-    void* m_decalObject;
-    unsigned char m_replicationState;
-
+    AnimatedUV* m_animatedUV;        
+    void* m_decalObject;             
+    unsigned char m_replicationState;  
+                                       
     friend class ObjectSpawner;
-
+     
+     
     friend class ::dice::hfe::SimpleObjectNetworkable;
 };
 
-}
-}
-}
+}  
+}  
+}  
 
-#endif
+#endif  

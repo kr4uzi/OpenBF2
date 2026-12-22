@@ -1,0 +1,9 @@
+{
+  "edits": [
+    {
+      "new": "        err = deflateInit2_(&zi->ci.stream, level,\n               Z_DEFLATED, windowBits, memLevel, strategy,\n               \"1.2.3.3\", (int)sizeof(z_stream));\n",
+      "old": "        err = deflateInit2(&zi->ci.stream, level,\n               Z_DEFLATED, windowBits, memLevel, strategy);\n"
+    }
+  ],
+  "version": 1
+}

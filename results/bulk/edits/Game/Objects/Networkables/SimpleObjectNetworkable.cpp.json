@@ -1,0 +1,13 @@
+{
+  "edits": [
+    {
+      "new": "    rec0.position.x = positionTransform.m[12];\n    rec0.position.y = positionTransform.m[13];\n    rec0.position.z = positionTransform.m[14];\n",
+      "old": "    rec0.position={positionTransform.m[12],positionTransform.m[13],positionTransform.m[14]};\n"
+    },
+    {
+      "new": "    int r = m_refCount; --r; m_refCount = r;\n",
+      "old": "    const int  r    = --m_refCount;\n"
+    }
+  ],
+  "version": 1
+}

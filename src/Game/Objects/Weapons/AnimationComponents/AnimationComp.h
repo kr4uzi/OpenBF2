@@ -1,3 +1,11 @@
+#line 1 "Game/Objects/Weapons/AnimationComponents/AnimationComp.h"
+ 
+ 
+ 
+ 
+ 
+ 
+
 #ifndef GAME_OBJECTS_WEAPONS_ANIMATIONCOMPONENTS_ANIMATIONCOMP_H
 #define GAME_OBJECTS_WEAPONS_ANIMATIONCOMPONENTS_ANIMATIONCOMP_H
 
@@ -38,14 +46,16 @@ private:
 class IWeaponAnimationComp : public IWeaponComp
 {
 public:
-    virtual ~IWeaponAnimationComp();
-    virtual void setActiveAnimationSystem(anim::IAnimationSystem*) = 0;
-    virtual void updateOnZooming(int zoom) = 0;
-    virtual void updateOnFiring(FireState state) = 0;
-    virtual void setAmmoLeft(int rounds) = 0;
-    virtual bool getSignalDelayShiftStarted() const = 0;
+    virtual ~IWeaponAnimationComp();                                   
+    virtual void setActiveAnimationSystem(anim::IAnimationSystem*) = 0; 
+    virtual void updateOnZooming(int zoom) = 0;                         
+    virtual void updateOnFiring(FireState state) = 0;                   
+    virtual void setAmmoLeft(int rounds) = 0;                           
+    virtual bool getSignalDelayShiftStarted() const = 0;                
 };
 
+ 
+ 
 class AnimationComp : public WeaponComp, public IWeaponAnimationComp
 {
 public:
@@ -92,8 +102,14 @@ protected:
     }
 };
 
-}
-}
-}
+#if defined(_MSC_VER) && defined(_M_IX86)
+
+
 
 #endif
+
+}  
+}  
+}  
+
+#endif  

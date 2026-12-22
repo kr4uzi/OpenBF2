@@ -1,0 +1,9 @@
+{
+  "edits": [
+    {
+      "new": "    bool byte10;                                   \n    bool byte11;\n",
+      "old": "    bool byte10;                                   \n"
+    }
+  ],
+  "version": 1
+}

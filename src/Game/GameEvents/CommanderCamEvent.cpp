@@ -1,4 +1,5 @@
-/* RECON: partial 33:185 */ #include <string>
+#line 1 "Game/GameEvents/CommanderCamEvent.cpp"
+#include <string>
 #include "../../IO/Input/Input.h"
 #include <iostream>
 #include "CommanderCamEvent.h"
@@ -41,11 +42,11 @@ inline ISquadManager* squadManagerIface()
 }
 
 void CommanderCamEvent::executeClient()
-/* RECON: different 33:24177 */ /* recon:slot_33_24177 */ {
-} /* end:slot_33_24177 */
+{
+} 
 
 bool CommanderCamEvent::executeServer(int connectionId)
-/* RECON: different 33:43488 */ /* recon:slot_33_43488 */ {
+{
     if (!game->queryInterface(IID_IGameServer))
         return false;
 
@@ -71,10 +72,10 @@ bool CommanderCamEvent::executeServer(int connectionId)
     world::playerManager->getPlayerFromId(commanderId);
 
     return false;
-} /* end:slot_33_43488 */
+} 
 
 bool CommanderCamEvent::deSerialize(io::BitStream* stream)
-/* recon:slot_33_18692 */ {
+{
     struct Reader
     {
         static void read(io::BitStream* s, float* value, unsigned int bits)
@@ -103,10 +104,10 @@ bool CommanderCamEvent::deSerialize(io::BitStream* stream)
         return false;
     }
     return true;
-} /* end:slot_33_18692 */
+} 
 /* RECON_SIMILAR 33:59868 -> 33:46205 dice::hfe::GrapplingHookContainerDetachEvent::serialize(dice::hfe::io::BitStream*) [56/68] */
 bool CommanderCamEvent::serialize(io::BitStream* stream)
-/* RECON: different 33:59868 */ /* recon:slot_33_59868 */ {
+{
     int type = getType();
     stream->writeBits(&type, gameEventTypeIdBitCount());
 
@@ -118,6 +119,6 @@ bool CommanderCamEvent::serialize(io::BitStream* stream)
         return true;
     stream->clearError();
     return false;
-} /* end:slot_33_59868 */
+} 
 }
 }

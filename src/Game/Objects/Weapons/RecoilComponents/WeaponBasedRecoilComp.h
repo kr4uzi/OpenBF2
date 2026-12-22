@@ -1,3 +1,11 @@
+#line 1 "Game/Objects/Weapons/RecoilComponents/WeaponBasedRecoilComp.h"
+ 
+ 
+ 
+ 
+ 
+ 
+
 #ifndef GAME_OBJECTS_WEAPONS_RECOILCOMPONENTS_WEAPONBASEDRECOILCOMP_H
 #define GAME_OBJECTS_WEAPONS_RECOILCOMPONENTS_WEAPONBASEDRECOILCOMP_H
 
@@ -22,18 +30,18 @@ class IObjectTemplate;
 class IWeaponRecoilComp : public IWeaponComp
 {
 public:
-    virtual ~IWeaponRecoilComp();
-    virtual void setZoom(int zoom) = 0;
-    virtual float getRecoilForceModifier() const = 0;
-    virtual float getPitchRecoil() = 0;
-    virtual float getYawRecoil() = 0;
+    virtual ~IWeaponRecoilComp();                                       
+    virtual void setZoom(int zoom) = 0;                                 
+    virtual float getRecoilForceModifier() const = 0;                   
+    virtual float getPitchRecoil() = 0;                                 
+    virtual float getYawRecoil() = 0;                                   
     virtual const RandomDistribution& getRandomRecoilForceLeftRight() const = 0;
-
+                                                                         
     virtual const RandomDistribution& getRandomRecoilForceUp() const = 0;
-
-    virtual bool getGoBackOnRecoil() const = 0;
-    virtual bool getHasRandomRecoilForce() const = 0;
-    virtual const std::vector<float>& getRecoilVector() const = 0;
+                                                                         
+    virtual bool getGoBackOnRecoil() const = 0;                          
+    virtual bool getHasRandomRecoilForce() const = 0;                    
+    virtual const std::vector<float>& getRecoilVector() const = 0;       
 };
 
 class RecoilComp : public WeaponComp, public IWeaponRecoilComp
@@ -73,6 +81,8 @@ public:
     virtual void pickup();
     virtual void reset();
 
+     
+     
     virtual void setZoom(int);
     virtual float getPitchRecoil();
     virtual float getYawRecoil();
@@ -84,9 +94,10 @@ public:
     virtual const std::vector<float>& getRecoilVector() const;
 
 protected:
-      int m_recoilRefCount;
+      volatile int m_recoilRefCount;
       RandomDistribution m_defaultDistribution;
-
+     
+     
       unsigned char m_unresolved2C[0x2C];
       RecoilCompTemplate* m_recoilTemplate;
 };
@@ -109,7 +120,7 @@ public:
     virtual void postFire(WeaponFireEvent& event);
 
 private:
-      int m_weaponRefCount;
+      volatile int m_weaponRefCount;
       Vec3 m_savedRelativePosition;
       unsigned int m_recoilEndTick;
       unsigned int m_returnEndTick;
@@ -131,6 +142,8 @@ public:
     virtual void* queryImplementation(unsigned int classId);
     virtual bool makeScript(io::IStream* stream);
 
+     
+     
     void setRecoilForce(float value) { m_recoilForce = value; }
     float getRecoilForce() const { return m_recoilForce; }
     void setRecoilSpeed(float value);
@@ -148,7 +161,7 @@ public:
     float getRecoilSpeedGBPeriod() const { return m_recoilSpeedGBPeriod; }
 
 private:
-      int m_refCount;
+      volatile int m_refCount;
       float m_recoilForce;
       float m_recoilSpeed;
       float m_recoilSpeedGB;
@@ -159,14 +172,17 @@ private:
       float m_cameraRecoilSize;
 };
 
-typedef char check_sizeof_RecoilComp_____0x5C[(sizeof(RecoilComp) == 0x5C) ? 1 : -1];
+#if defined(_M_IX86) || defined(__i386__)
 
-typedef char check_sizeof_WeaponBasedRecoilComp_____0x78[(sizeof(WeaponBasedRecoilComp) == 0x78) ? 1 : -1];
 
-typedef char check_sizeof_WeaponBasedRecoilCompTemplate_____0x2C[(sizeof(WeaponBasedRecoilCompTemplate) == 0x2C) ? 1 : -1];
 
-}
-}
-}
+
+
 
 #endif
+
+}  
+}  
+}  
+
+#endif  

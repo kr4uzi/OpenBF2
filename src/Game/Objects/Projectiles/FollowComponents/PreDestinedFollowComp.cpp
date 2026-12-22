@@ -1,0 +1,288 @@
+#line 1 "Game/Objects/Projectiles/FollowComponents/PreDestinedFollowComp.cpp"
+ 
+
+#include "PreDestinedFollowComp.h"
+#include "../../../../Platform/X87Compat.h"
+
+#include <new>
+#include <sstream>
+#include <string>
+
+#include "../GenericProjectileTemplate.h"
+#include "../ProjectileCompTemplates.h"
+#include "../../IObject.h"
+#include "../../ObjectLayoutAccess.h"
+#include "../../../IGameLogic.h"
+#include "../../../../Core/Ids.h"
+#include "../../../../Core/System.h"
+#include "../../../../IO/Stream/IStream.h"
+#include "../../../../Physics/BasicPhysicsSystem.h"
+#include "../../../../Physics/IPhysicsNode.h"
+#if !DEDICATED
+#include "../../../Main/Game.h"
+#include "../../../../Core/SmartItf.h"
+#include "../../../../GeomMisc/DebugRenderer.h"
+#endif
+
+namespace dice {
+namespace hfe {
+namespace world {
+
+ 
+ 
+ 
+PreDestinedFollowComp::PreDestinedFollowComp(PreDestinedFollowCompTemplate* objectTemplate)
+    : m_refCount(1)
+    , m_template(objectTemplate)
+    , m_targetObject()
+    , m_delayTick(0)
+    , m_firstFollow(true)
+    , m_launchSpeed()
+    , m_launchWorldTime(0.0f)
+    , m_debugPoints()
+    , m_debugPointCounter(0)
+{
+    ProjectileComp::m_refCount = 1;
+    m_object = 0;
+    m_initObject = 0;
+}
+
+ 
+ 
+ 
+PreDestinedFollowComp::~PreDestinedFollowComp() {}
+
+void PreDestinedFollowComp::addRef() { ++m_refCount; }
+int PreDestinedFollowComp::getRef() { return m_refCount; }
+
+int PreDestinedFollowComp::release()
+{
+    const int remaining = m_refCount - 1;
+    const bool last = (m_refCount == 1);
+    m_refCount = remaining;
+    if (last && this)
+        delete this;
+    return remaining;
+}
+
+void* PreDestinedFollowComp::queryInterface(unsigned int iid) const
+{
+    PreDestinedFollowComp* const self = const_cast<PreDestinedFollowComp*>(this);
+    if (iid == IID_IBase || iid == IID_IObjectComponent)
+        return static_cast<IObjectComponent*>(self);
+    if (iid == IID_IProjectileComp || iid == IID_IProjectileFollowComp)
+        return static_cast<IProjectileFollowComp*>(self);
+    return 0;
+}
+
+unsigned int PreDestinedFollowComp::getInterfaceID() const
+{
+    return IID_IProjectileFollowComp;
+}
+
+ 
+ 
+bool PreDestinedFollowComp::hasUpdate() const
+{
+    return false;
+}
+
+ 
+ 
+void PreDestinedFollowComp::updateComponent(float seconds, unsigned int)
+{
+    IObject* const target = m_targetObject.get();
+    if (target && m_delayTick <= static_cast<unsigned int>(WorldPref::getTickCount()))
+        (void)followTarget(target, seconds);
+}
+
+ 
+ 
+void PreDestinedFollowComp::activate()
+{
+    m_targetObject = WeakPtr<IObject>();
+    m_firstFollow = true;
+}
+
+void PreDestinedFollowComp::setTargetObject(IObject* target)
+{
+    m_targetObject = target ? target->getWeakPtr() : WeakPtr<IObject>();
+}
+
+void PreDestinedFollowComp::setDelayTick(unsigned int tick)
+{
+    m_delayTick = tick;
+}
+
+ 
+ 
+ 
+ 
+bool PreDestinedFollowComp::followTarget(IObject* target, float)
+{
+    if (!target)
+        return false;
+
+    const float gravity =
+        static_cast<IPhysicsSystem*>(basicPhysicsSystem)->getGravity()
+        * static_cast<const GenericProjectileTemplate*>(m_initObject->getTemplate())
+              ->m_gravityModifier;
+    GenericProjectile* const projectile = static_cast<GenericProjectile*>(m_initObject);
+
+    if (m_firstFollow)
+    {
+        m_firstFollow = false;
+        m_launchWorldTime = static_cast<float>(WorldPref::getWorldTime());
+
+         
+         
+        (void)projectile->getLauncherWeapon();
+
+        IPhysicsNode* const node = static_cast<IPhysicsNode*>(
+            object_detail::LayoutAccess::physicsNode(m_initObject));
+        m_launchSpeed = node->getPositionalSpeed();
+
+         
+         
+        if (!gameLogic->getDebugMissiles())
+            return true;
+        m_debugPoints.clear();
+    }
+    else
+    {
+        if (!gameLogic->getDebugMissiles())
+            return true;
+
+        if (++m_debugPointCounter > 5)
+        {
+            m_debugPointCounter = 0;
+             
+             
+            m_debugPoints.push_back(m_initObject->getAbsolutePosition());
+        }
+#if !DEDICATED
+         
+         
+        if (!isDedicated())
+        {
+            geom::IDebugRenderer* renderer = static_cast<geom::IDebugRenderer*>(
+                classManager->getSingleton("DebugRenderer"));
+            for (std::list<Vec3>::const_iterator it = m_debugPoints.begin();
+                 it != m_debugPoints.end(); ++it)
+            {
+                Mat4 transform = {};
+                transform.m[0] = transform.m[5] = transform.m[10] = transform.m[15] = 1.0f;
+                transform.m[12] = it->x;
+                transform.m[13] = it->y;
+                transform.m[14] = it->z;
+                renderer->queueGeometry(geom::CID_DebugSphereMeshTemplate, transform, "");
+            }
+        }
+#endif
+    }
+
+    if (gameLogic->getDebugMissiles())
+    {
+        IPhysicsNode* const node = static_cast<IPhysicsNode*>(
+            object_detail::LayoutAccess::physicsNode(m_initObject));
+#if DEDICATED && !defined(_MSC_VER)
+        const Vec3 currentSpeed = node->getPositionalSpeed();
+        const Vec3& currentPosition = m_initObject->getAbsolutePosition();
+        const Vec3 startPosition = projectile->getStartPos();
+        const Vec3 travelled( currentPosition.x - startPosition.x,
+                                 currentPosition.y - startPosition.y,
+                                 currentPosition.z - startPosition.z );
+
+         
+         
+        const __typeof__((((static_cast<float>(WorldPref::getWorldTime())))-((m_launchWorldTime)))) elapsed = (((static_cast<float>(WorldPref::getWorldTime())))-((m_launchWorldTime)));
+        const Vec3 predictedSpeed(m_launchSpeed.x,
+            ((float)((((((gravity))*(elapsed)))+((m_launchSpeed.y))))),m_launchSpeed.z);
+        const Vec3 predictedTravel(
+            ((float)((((m_launchSpeed.x))*(elapsed)))),
+            ((float)((((((m_launchSpeed.y))*(elapsed)))+(((((((elapsed)*(elapsed)))*((gravity))))*((0.5f))))))),
+            ((float)((((m_launchSpeed.z))*(elapsed)))));
+        (void)currentSpeed;
+        (void)travelled;
+        (void)predictedSpeed;
+        (void)predictedTravel;
+#else
+         
+         
+        (void)node->getPositionalSpeed();
+        (void)projectile->getStartPos();
+        (void)m_initObject->getAbsolutePosition();
+        (void)WorldPref::getWorldTime();
+#endif
+    }
+
+    return true;
+}
+
+ 
+ 
+PreDestinedFollowCompTemplate::PreDestinedFollowCompTemplate()
+    : m_refCount(1)
+{
+}
+
+void PreDestinedFollowCompTemplate::addRef() { ++m_refCount; }
+int PreDestinedFollowCompTemplate::getRef() { return m_refCount; }
+
+int PreDestinedFollowCompTemplate::release()
+{
+    int remaining = m_refCount; --remaining; m_refCount = remaining;
+    if (remaining == 0)
+        ::operator delete(this);
+    return remaining;
+}
+
+void* PreDestinedFollowCompTemplate::queryInterface(unsigned int iid) const
+{
+    PreDestinedFollowCompTemplate* const self =
+        const_cast<PreDestinedFollowCompTemplate*>(this);
+    if (iid == IID_IBase
+        || iid == IID_IObjectTemplateComponent
+        || iid == IID_IProjectileCompTemplate)
+    {
+        return static_cast<IObjectTemplateComponent*>(self);
+    }
+    if (iid == io::IID_IConsoleSaveable)
+        return static_cast<io::IConsoleSaveable*>(self);
+    return 0;
+}
+
+unsigned int PreDestinedFollowCompTemplate::getClassID() const
+{
+    return CID_PreDestinedFollowCompTemplate;
+}
+
+unsigned int PreDestinedFollowCompTemplate::getInterfaceID()
+{
+    return IID_IProjectileFollowCompTemplate;
+}
+
+IObjectComponent* PreDestinedFollowCompTemplate::createComponent()
+{
+    return new PreDestinedFollowComp(this);
+}
+
+void PreDestinedFollowCompTemplate::objectCreated(IObject*) {}
+void PreDestinedFollowCompTemplate::objectDestroyed(IObject*) {}
+void PreDestinedFollowCompTemplate::setTemplate(IObjectTemplate*) {}
+
+void* PreDestinedFollowCompTemplate::queryImplementation(unsigned int classId)
+{
+    return classId == getClassID() ? this : 0;
+}
+
+bool PreDestinedFollowCompTemplate::makeScript(io::IStream* stream)
+{
+    std::ostringstream script;
+    const std::string text = script.str();
+    return stream->write(text.c_str(), static_cast<unsigned int>(text.length())) == text.length();
+}
+
+}  
+}  
+}  

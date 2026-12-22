@@ -1,0 +1,17 @@
+{
+  "edits": [
+    {
+      "new": "            uInt uReadThis = 65536;\n",
+      "old": "            uInt uReadThis = UNZ_BUFSIZE;\n"
+    },
+    {
+      "new": "    s=(unz_s*)ALLOC(sizeof(unz_s));\n    memcpy(s,&us,sizeof(unz_s));\n",
+      "old": "    s=(unz_s*)ALLOC(sizeof(unz_s));\n    *s=us;\n"
+    },
+    {
+      "new": "    return unzOpenCurrentFile3(file, method, level, raw, (const char*)0);\n",
+      "old": "    return unzOpenCurrentFile3(file, method, level, raw, NULL);\n"
+    }
+  ],
+  "version": 1
+}

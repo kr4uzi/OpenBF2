@@ -1,0 +1,37 @@
+{
+  "edits": [
+    {
+      "new": "          void setReplenishingType(ReplenishingType value) { m_replenishingType = value; }\n\n  protected:\n            volatile int m_refCount;\n",
+      "old": "          void setReplenishingType(ReplenishingType value) { m_replenishingType = value; }\n\n  protected:\n            int m_refCount;\n"
+    },
+    {
+      "new": "          void setRestoreHP(float value) { m_restoreHP = value; }\n\n  protected:\n            volatile int m_refCount;\n",
+      "old": "          void setRestoreHP(float value) { m_restoreHP = value; }\n\n  protected:\n            int m_refCount;\n"
+    },
+    {
+      "new": "            volatile int   m_refCount;\n",
+      "old": "            int   m_refCount;\n"
+    },
+    {
+      "new": "      volatile int        m_refCount;           \n",
+      "old": "      int        m_refCount;           \n"
+    },
+    {
+      "new": "    void setDirectionBonus(float value) { m_directionBonus = value; }\n\nprivate:\n      volatile int m_refCount;\n",
+      "old": "    void setDirectionBonus(float value) { m_directionBonus = value; }\n\nprivate:\n      int m_refCount;\n"
+    },
+    {
+      "new": "    float getMinDist() const { return m_minDist; }\n\nprivate:\n      volatile int m_refCount;\n",
+      "old": "    float getMinDist() const { return m_minDist; }\n\nprivate:\n      int m_refCount;\n"
+    },
+    {
+      "new": "    PreDestinedFollowCompTemplate();\n\nprivate:\n      volatile int m_refCount;\n",
+      "old": "    PreDestinedFollowCompTemplate();\n\nprivate:\n      int m_refCount;\n"
+    },
+    {
+      "new": "           \n  protected:\n            volatile int m_refCount;\n",
+      "old": "           \n  protected:\n            int m_refCount;\n"
+    }
+  ],
+  "version": 1
+}

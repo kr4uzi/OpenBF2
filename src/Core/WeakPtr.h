@@ -1,4 +1,8 @@
-#ifndef CORE_WEAKPTR_H
+#line 1 "Core/WeakPtr.h"
+ 
+ 
+
+#ifndef CORE_WEAKPTR_H      
 #define CORE_WEAKPTR_H
 
 #include <new>
@@ -29,9 +33,11 @@ public:
         releaseControl(m_ctrl);
     }
 
+     
     WeakPtr& operator=(const WeakPtr& other)
     {
-
+         
+         
         Ctrl* incoming = other.m_ctrl;
         if (incoming)
             ++incoming->refCount;
@@ -40,16 +46,22 @@ public:
         return *this;
     }
 
+     
+     
     T* get() const
     {
         return m_ctrl ? m_ctrl->target : 0;
     }
 
+     
+     
     bool operator<(const WeakPtr& other) const
     {
         return m_ctrl < other.m_ctrl;
     }
 
+     
+     
     Ctrl* m_ctrl;
 
 private:
@@ -60,7 +72,7 @@ private:
     }
 };
 
-}
-}
+}  
+}  
 
-#endif
+#endif  

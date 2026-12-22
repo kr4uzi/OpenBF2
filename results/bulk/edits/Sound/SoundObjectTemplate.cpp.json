@@ -1,0 +1,33 @@
+{
+  "edits": [
+    {
+      "new": "    stream << value.attack;\n    stream << '/';\n    stream << value.sustain;\n    stream << '/';\n    stream << value.release;\n    stream << '/';\n    stream << value.scale;\n    stream << '/';\n    stream << value.loop;\n    stream << '/';\n    stream << value.pointCount;\n    stream << '/';\n    return stream;\n",
+      "old": "    stream << value.attack << '/'\n           << value.sustain << '/'\n           << value.release << '/'\n           << value.scale << '/'\n           << value.loop << '/'\n           << value.pointCount << '/';\n    return stream;\n"
+    },
+    {
+      "new": "    static const std::string suffixes[2] = { \"_Reload3P\", \"_Deploy3P\" };\n    const std::string& name = getName();\n    for (int i = 0; i < 2; ++i)\n    {\n        if (endsWithIgnoreCase(name, suffixes[i]))\n",
+      "old": "    static const std::string s_animSuffixes[2] = { \"_Reload3P\", \"_Deploy3P\" };\n    const std::string& name = getName();\n    for (int i = 0; i < 2; ++i)\n    {\n        if (endsWithIgnoreCase(name, s_animSuffixes[i]))\n"
+    },
+    {
+      "new": "    static const std::string fire1pSuffix = \"_Fire1P_Outdoor\";\n    if (endsWithIgnoreCase(name, fire1pSuffix))\n",
+      "old": "    static const std::string s_fire1pOutdoor = \"_Fire1P_Outdoor\";\n    if (endsWithIgnoreCase(name, s_fire1pOutdoor))\n"
+    },
+    {
+      "new": "    const SoundEnvelopePoint* const points = m_impl->getVolumeEnvelope(\n        &header.attack, &header.sustain, &header.release, &header.scale,\n        &header.loop, &header.pointCount);\n\n    if (points)\n    {\n        std::ostringstream text;\n        text << header;\n        for (unsigned int index = 0; index < header.pointCount; ++index)\n            text << points[index];\n        return text.str();\n    }\n    return \"0/1/0/1/0/0/\";\n",
+      "old": "    const SoundEnvelopePoint* const points = m_impl->getVolumeEnvelope(\n        &header.attack, &header.sustain, &header.release, &header.scale,\n        &header.loop, &header.pointCount);\n\n    if (!points)\n        return \"0/1/0/1/0/0/\";\n\n    std::ostringstream text;\n    text << header;\n    for (unsigned int index = 0; index < header.pointCount; ++index)\n        text << points[index];\n    return text.str();\n"
+    },
+    {
+      "new": "    if (points)\n    {\n        std::ostringstream text;\n        text << header;\n        for (unsigned int index = 0; index < header.pointCount; ++index)\n            text << points[index];\n        return text.str();\n    }\n    return \"0/1/0.1/3.0/0/0/\";\n",
+      "old": "    if (!points)\n        return \"0/1/0.1/3.0/0/0/\";\n\n    std::ostringstream text;\n    text << header;\n    for (unsigned int index = 0; index < header.pointCount; ++index)\n        text << points[index];\n    return text.str();\n"
+    },
+    {
+      "new": "    m_volumeMultiplier             = volume;\n    m_pitchMultiplier              = pitch;\n    m_minDistanceMultiplier        = minDistance;\n    m_halfVolumeDistanceMultiplier = halfVolumeDistance;\n    m_reverbLevelMultiplier        = reverbLevel;\n    m_soundRadiusMultiplier        = soundRadius;\n",
+      "old": "    m_pitchMultiplier              = pitch;\n    m_volumeMultiplier             = volume;\n    m_reverbLevelMultiplier        = reverbLevel;\n    m_minDistanceMultiplier        = minDistance;\n    m_halfVolumeDistanceMultiplier = halfVolumeDistance;\n    m_soundRadiusMultiplier        = soundRadius;\n"
+    },
+    {
+      "new": "    int r = m_refCount; --r; m_refCount = r;\n",
+      "old": "    const int r = --m_refCount;\n"
+    }
+  ],
+  "version": 1
+}

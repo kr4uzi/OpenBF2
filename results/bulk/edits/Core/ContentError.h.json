@@ -1,0 +1,13 @@
+{
+  "edits": [
+    {
+      "new": "#include <cstdio>\n#include <set>\n#include <sstream>\n#include <string>\n#include <utility>\n",
+      "old": "#include <cstdio>\n#include <mutex>\n#include <set>\n#include <sstream>\n#include <string>\n#include <tuple>\n"
+    },
+    {
+      "new": "    typedef std::pair<std::string, std::pair<std::string, std::string> > Key;\n    static std::set<Key> reported;\n    if (!reported.insert(Key(file, std::make_pair(text, content))).second)\n        return;\n",
+      "old": "    typedef std::tuple<std::string, std::string, std::string> Key;\n    static std::mutex mutex;\n    static std::set<Key> reported;\n    {\n        std::lock_guard<std::mutex> lock(mutex);\n        if (!reported.insert(Key(file, text, content)).second)\n            return;\n    }\n"
+    }
+  ],
+  "version": 1
+}

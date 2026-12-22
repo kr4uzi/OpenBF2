@@ -1,0 +1,9 @@
+{
+  "edits": [
+    {
+      "new": "int BfSoundNull::release()\n{\n    int r = m_refCount; --r; m_refCount = r;\n",
+      "old": "int BfSoundNull::release()\n{\n    const int r = --m_refCount;\n"
+    }
+  ],
+  "version": 1
+}

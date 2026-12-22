@@ -1,0 +1,9 @@
+{
+  "edits": [
+    {
+      "new": "    return on?stored:((float)((((0))*((stored)))));\n",
+      "old": "    return on?stored:store((((0))*((stored))));\n"
+    }
+  ],
+  "version": 1
+}

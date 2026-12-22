@@ -1,5 +1,6 @@
-/* RECON: partial 33:2051 */ #include "../../../IO/Input/Input.h"
-#include <iostream>
+#line 1 "Game/Objects/GameLogicComp/RadioGLCompTemplate.cpp"
+ 
+
 #include "../RadioGLCompTemplate.h"
 
 #include "RadioGLComp.h"
@@ -9,13 +10,14 @@
 
 namespace dice {
 namespace hfe {
-namespace io {
-static PlayerInputMap playerInputAxes[] = {
-    PIYaw, PIPitch, PIRoll, PIThrottle,
-    PIMouseLookX, PIMouseLookY, PICameraX, PICameraY, PINone
-};
-}
 namespace world {
+
+ 
+ 
+ 
+ 
+ 
+ 
 RadioGLCompTemplate::RadioGLCompTemplate()
     : m_refCount(1)
     , m_needsBuild(true)
@@ -27,19 +29,83 @@ RadioGLCompTemplate::RadioGLCompTemplate()
     m_spottedMessage.assign("");
 }
 
+ 
+ 
 RadioGLCompTemplate::~RadioGLCompTemplate()
 {
 }
-/* RECON_SIMILAR 33:56094 -> 33:48525 dice::hfe::world::WeaponHudCompTemplate::createComponent() [14/22] */
+
+ 
+ 
+void RadioGLCompTemplate::addRef()  { ++m_refCount; }
+int  RadioGLCompTemplate::getRef()  { return m_refCount; }
+
+int RadioGLCompTemplate::release()
+{
+    const int remaining = m_refCount - 1;
+    const bool last = (m_refCount == 1);
+    m_refCount = remaining;
+    if (last && this)
+        delete this;
+    return remaining;
+}
+
+ 
+ 
+void* RadioGLCompTemplate::queryInterface(unsigned int iid) const
+{
+    if (iid == IID_IBase || iid == IID_IObjectTemplateComponent || iid == IID_IRadioGLCompTemplate)
+        return const_cast<RadioGLCompTemplate*>(this);
+    if (iid == io::IID_IConsoleSaveable)
+        return static_cast<io::IConsoleSaveable*>(const_cast<RadioGLCompTemplate*>(this));
+    return 0;
+}
+
+unsigned int RadioGLCompTemplate::getClassID() const  { return CID_RadioGLCompTemplate; }    
+unsigned int RadioGLCompTemplate::getInterfaceID()    { return IID_IRadioGLCompTemplate; }   
+
+ 
+ 
+void* RadioGLCompTemplate::queryImplementation(unsigned int classId)
+{
+    if (classId == getClassID())
+        return this;
+    return 0;
+}
+
+ 
+ 
+ 
 IObjectComponent* RadioGLCompTemplate::createComponent()
-/* recon:slot_33_56094 */ {
+{
     if (m_needsBuild)
         m_needsBuild = false;
     return new RadioGLComp(this);
-} /* end:slot_33_56094 */
-/* RECON_SIMILAR 33:66798 -> 33:26915 dice::hfe::world::AbilityHudCompTemplate::makeScript(dice::hfe::io::IStream*) [181/264] */
+}
+
+ 
+void RadioGLCompTemplate::objectCreated(IObject*)          {}
+void RadioGLCompTemplate::objectDestroyed(IObject*)        {}
+void RadioGLCompTemplate::setTemplate(IObjectTemplate*)    {}
+
+ 
+ 
+ 
+ 
+void        RadioGLCompTemplate::setFailMessage(std::string v)       { m_failMessage = v; }
+std::string RadioGLCompTemplate::getFailMessage()                    { return m_failMessage; }
+void        RadioGLCompTemplate::setUseMessage(std::string v)        { m_useMessage = v; }
+std::string RadioGLCompTemplate::getUseMessage()                     { return m_useMessage; }
+void        RadioGLCompTemplate::setDestroyedMessage(std::string v)  { m_destroyedMessage = v; }
+std::string RadioGLCompTemplate::getDestroyedMessage()               { return m_destroyedMessage; }
+void        RadioGLCompTemplate::setRepairedMessage(std::string v)   { m_repairedMessage = v; }
+std::string RadioGLCompTemplate::getRepairedMessage()                { return m_repairedMessage; }
+void        RadioGLCompTemplate::setSpottedMessage(std::string v)    { m_spottedMessage = v; }
+std::string RadioGLCompTemplate::getSpottedMessage()                 { return m_spottedMessage; }
+
+ 
 bool RadioGLCompTemplate::makeScript(io::IStream* stream)
-/* recon:slot_33_66798 */ {
+{
     std::ostringstream out;
     if (!m_failMessage.empty()) out << "ObjectTemplate.Radio.failMessage " << m_failMessage << std::endl;
     if (!m_useMessage.empty()) out << "ObjectTemplate.Radio.useMessage " << m_useMessage << std::endl;
@@ -48,7 +114,8 @@ bool RadioGLCompTemplate::makeScript(io::IStream* stream)
     if (!m_spottedMessage.empty()) out << "ObjectTemplate.Radio.spottedMessage " << m_spottedMessage << std::endl;
     const std::string text = out.str();
     return stream->write(text.c_str(), static_cast<unsigned int>(text.size())) == text.size();
-} /* end:slot_33_66798 */
 }
-}
-}
+
+}  
+}  
+}  

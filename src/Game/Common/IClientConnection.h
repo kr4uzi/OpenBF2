@@ -1,3 +1,9 @@
+#line 1 "Game/Common/IClientConnection.h"
+ 
+ 
+ 
+ 
+
 #ifndef GAME_COMMON_ICLIENTCONNECTION_H
 #define GAME_COMMON_ICLIENTCONNECTION_H
 
@@ -26,7 +32,7 @@ public:
     virtual bool getContentValid() const = 0;
 };
 
-}
-}
+}  
+}  
 
-#endif
+#endif  

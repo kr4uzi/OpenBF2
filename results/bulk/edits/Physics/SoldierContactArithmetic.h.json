@@ -1,0 +1,9 @@
+{
+  "edits": [
+    {
+      "new": "{ return translated(rotated(m,load(p)),Vec3(m[12],m[13],m[14])); }\n",
+      "old": "{ return translated(rotated(m,load(p)),{m[12],m[13],m[14]}); }\n"
+    }
+  ],
+  "version": 1
+}

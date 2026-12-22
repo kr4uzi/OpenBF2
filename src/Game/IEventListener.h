@@ -1,26 +1,40 @@
-#ifndef GAME_IEVENTLISTENER_H
+#line 1 "Game/IEventListener.h"
+ 
+ 
+ 
+ 
+
+#ifndef GAME_IEVENTLISTENER_H        
 #define GAME_IEVENTLISTENER_H
 
 namespace dice {
 namespace hfe {
 
-enum EventCategory
-{
+ 
+ 
+ 
+
+#ifndef ENUMDEF_EventCategory
+#define ENUMDEF_EventCategory
+enum EventCategory {                                
     ECGameLogic = 0,
     ECGame      = 1,
-    ECHud       = 2,
+    ECHud       = 2,     
     ECAI        = 3,
-
+     
     ECSound     = 4,
     ECCore      = 5,
     ECNetwork   = 6,
-
+     
     ECEditor    = 8,
     ECPhysics   = 9
 };
+#endif
 
-class EventNode;
 
+class EventNode;     
+
+ 
 class IEventListener
 {
 public:
@@ -29,11 +43,12 @@ public:
                              EventNode*    node,
                              void*         userData) = 0;
 
+     
 protected:
     ~IEventListener() {}
 };
 
-}
-}
+}  
+}  
 
 #endif

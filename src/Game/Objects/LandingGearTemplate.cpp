@@ -1,4 +1,5 @@
-/* RECON: partial 33:2717 */ #include "../../IO/Input/Input.h"
+#line 1 "Game/Objects/LandingGearTemplate.cpp"
+#include "../../IO/Input/Input.h"
 #include <iostream>
 #include "LandingGearTemplate.h"
 #include "../../IO/Stream/IStream.h"
@@ -46,12 +47,12 @@ inline void* LandingGearTemplate::queryImplementation(unsigned int classId)
 }
 
 IObject* LandingGearTemplate::createObject() const
-/* recon:slot_33_63654 */ {
+{
     return new LandingGear(this);
-} /* end:slot_33_63654 */
+} 
 /* RECON_SIMILAR 33:21451 -> 33:30431 dice::hfe::world::MultiFireArmTargetCompTemplate::makeScript(dice::hfe::io::IStream*) src/Game/Objects/Weapons/TargetComponents/MultiFireArmTargetComp.cpp [233/339] */
 bool LandingGearTemplate::makeScript(io::IStream* stream)
-/* recon:slot_33_21451 */ {
+{
     std::ostringstream out;
     if (!RotationalBundleTemplate::makeScript(stream)) return false;
     if (m_gearDownHeight != 30.0f) out << "ObjectTemplate.setGearDownHeight " << m_gearDownHeight << std::endl;
@@ -63,7 +64,7 @@ bool LandingGearTemplate::makeScript(io::IStream* stream)
     if (m_invertGear) out << "ObjectTemplate.invertGear " << m_invertGear << std::endl;
     const std::string text = out.str();
     return stream->write(text.c_str(), static_cast<unsigned int>(text.size())) == text.size();
-} /* end:slot_33_21451 */
+} 
 }
 }
 }

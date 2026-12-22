@@ -1,4 +1,6 @@
-#ifndef AI_AIDLL_AI_AIUTILS_CHECKPOINTER_H
+#line 1 "AI/AIDLL/AI/AIUtils/checkPointer.h"
+ 
+#ifndef AI_AIDLL_AI_AIUTILS_CHECKPOINTER_H       
 #define AI_AIDLL_AI_AIUTILS_CHECKPOINTER_H
 
 #include "../../../../Core/Debug.h"
@@ -7,7 +9,7 @@ namespace dice {
 namespace hfe {
 namespace ai {
 
-template <typename T>
+template <class T>
 inline T* checkPointer(T* p)
 {
     if (!p)
@@ -16,8 +18,8 @@ inline T* checkPointer(T* p)
     return p;
 }
 
-}
-}
-}
+}  
+}  
+}  
 
-#endif
+#endif  

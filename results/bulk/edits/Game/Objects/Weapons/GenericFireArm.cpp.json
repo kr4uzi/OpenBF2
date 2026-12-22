@@ -1,0 +1,9 @@
+{
+  "edits": [
+    {
+      "new": "        || (m_fireComp->getFireInput() != input && m_fireComp->getAltFireInput() != input))\n        return;\n\n    const bool alternate = m_fireComp->getAltFireInput() == input;\n",
+      "old": "        || (input != m_fireComp->getFireInput() && input != m_fireComp->getAltFireInput()))\n        return;\n\n    const bool alternate = input == m_fireComp->getAltFireInput();\n"
+    }
+  ],
+  "version": 1
+}

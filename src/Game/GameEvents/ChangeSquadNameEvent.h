@@ -1,3 +1,4 @@
+#line 1 "Game/GameEvents/ChangeSquadNameEvent.h"
 #ifndef GAME_GAMEEVENTS_CHANGESQUADNAMEEVENT_H
 #define GAME_GAMEEVENTS_CHANGESQUADNAMEEVENT_H
 

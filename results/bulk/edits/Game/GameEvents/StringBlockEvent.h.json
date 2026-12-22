@@ -1,0 +1,13 @@
+{
+  "edits": [
+    {
+      "new": "#ifndef GAME_GAMEEVENTS_STRINGBLOCKEVENT_H\n#define GAME_GAMEEVENTS_STRINGBLOCKEVENT_H\n\n#include \"../Common/GameEvent.h\"\n\nnamespace dice {\nnamespace hfe {\n\nextern const int GEStringBlock;\n\nclass StringBlockEvent : public GameEvent\n{\npublic:\n    enum { MAX_CHUNK_SIZE = 63 };\n\n    StringBlockEvent(void* data, unsigned char size);\n    StringBlockEvent();\n\n    explicit StringBlockEvent(unsigned char stringSize);\n    virtual ~StringBlockEvent() {}\n\n    virtual int getType() const { return GEStringBlock; }\n    virtual void executeClient();\n    virtual bool executeServer(int connectionId);\n    virtual bool deSerialize(io::BitStream* stream);\n    virtual bool serialize(io::BitStream* stream);\n\nprotected:\n      bool          m_newString;\n      unsigned char m_stringSize;\n      unsigned char m_dataSize;\n      unsigned char m_dataBuffer[MAX_CHUNK_SIZE];\n};\n\n}\n}\n\n#endif\n",
+      "old": null
+    },
+    {
+      "new": "#ifndef GAME_GAMEEVENTS_STRINGBLOCKEVENT_H\n#define GAME_GAMEEVENTS_STRINGBLOCKEVENT_H\n\n#include \"../Common/GameEvent.h\"\n\nnamespace dice {\nnamespace hfe {\n\nextern const int GEStringBlock;\n\nclass StringBlockEvent : public GameEvent\n{\npublic:\n    enum { MAX_CHUNK_SIZE = 63 };\n\n    StringBlockEvent(void* data, unsigned char size);\n    StringBlockEvent();\n\n    explicit StringBlockEvent(unsigned char stringSize);\n    virtual ~StringBlockEvent() {}\n\n    virtual int getType() const { return GEStringBlock; }\n    virtual void executeClient();\n    virtual bool executeServer(int connectionId);\n    virtual bool deSerialize(io::BitStream* stream);\n    virtual bool serialize(io::BitStream* stream);\n\nprotected:\n      bool          m_newString;\n      unsigned char m_stringSize;\n      unsigned char m_dataSize;\n      unsigned char m_dataBuffer[MAX_CHUNK_SIZE];\n};\n\n}\n}\n\n#endif\n",
+      "old": null
+    }
+  ],
+  "version": 1
+}

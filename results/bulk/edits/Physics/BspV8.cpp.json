@@ -1,0 +1,25 @@
+{
+  "edits": [
+    {
+      "new": "            if (((fabsf(square))<((FLT_EPSILON)))) f.normal.x = f.normal.y = f.normal.z = 0.0f;\n",
+      "old": "            if (((fabsf(square))<((FLT_EPSILON)))) f.normal={0,0,0};\n"
+    },
+    {
+      "new": "    const float root = sqrtf(value);\n",
+      "old": "    const __typeof__(sqrtf(value)) root = sqrtf(value);\n"
+    },
+    {
+      "new": "    stream->write(&m_nodes[0], static_cast<unsigned int>(m_nodes.size()) * 16);\n",
+      "old": "    stream->write(m_nodes.data(), static_cast<unsigned int>(m_nodes.size()) * 16);\n"
+    },
+    {
+      "new": "    stream->write(&m_faceIndices[0], static_cast<unsigned int>(m_faceIndices.size()) * 2);\n",
+      "old": "    stream->write(m_faceIndices.data(), static_cast<unsigned int>(m_faceIndices.size()) * 2);\n"
+    },
+    {
+      "new": "        const float h = (&hit.x)[axis];\n        const float split = node.split;\n        const double epsilon = 0.0001;\n",
+      "old": "        const __typeof__(((&hit.x)[axis])) h = ((&hit.x)[axis]);\n        const __typeof__((node.split),epsilon=(0.0001)) split = (node.split),epsilon=(0.0001);\n"
+    }
+  ],
+  "version": 1
+}

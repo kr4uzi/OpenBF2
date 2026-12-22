@@ -1,0 +1,549 @@
+#line 1 "Game/MapList.cpp"
+ 
+
+#include "MapList.h"
+
+#include "IGame.h"                      
+#include "IModInfo.h"                   
+#include "../Core/Ids.h"                
+#include "../Core/ClassManager.h"       
+#include "../Core/StringUtil.h"         
+#include "../Core/Debug.h"
+#include "../IO/Console/Console.h"       
+#include "../IO/File/FileManager.h"       
+#include "../IO/Stream/IStream.h"
+#include <sstream>
+
+#include <string.h>                     
+
+namespace dice {
+namespace hfe {
+
+extern ClassManager* classManager;      
+                                        
+MapList::MapList()
+{
+    m_currentMap = -1;           
+    m_dirty = false;             
+    m_dataBlockValid = false;    
+    m_dataBlockSize = 0;         
+    m_dataBlock = 0;             
+    m_modifiableOverride = false;    
+     
+     
+}
+
+ 
+ 
+MapList* MapList::instance()
+{
+    static MapList s;
+    return &s;
+}
+
+ 
+MapList* mapList = MapList::instance();
+
+ 
+ 
+ 
+bool MapList::save() const
+{
+    if (m_configFile.empty())
+        return false;
+    io::IStream* stream = io::fileManager->open(m_configFile, (io::FileMode)0, (io::FileAccess)2, 0);
+    if (!stream)
+        return false;
+    std::stringstream script(std::ios::in | std::ios::out);
+    for (std::deque<Entry>::const_iterator it = m_entries.begin(); it != m_entries.end(); ++it)
+        script << "maplist.append \"" << it->name << "\" \"" << it->gameMode << "\" " << it->mapSize
+               << std::endl;
+    std::string text = script.str();
+    const unsigned int written = stream->write(text.data(), (unsigned int)text.size());
+    stream->release();
+    return written == text.size();
+}
+
+ 
+int  MapList::getMapCount() const  { return (int)m_entries.size(); }       
+int  MapList::getCurrentMap() const { return m_currentMap; }
+bool MapList::isDirty() const      { return m_dirty; }
+void MapList::setDirty(bool v)     { m_dirty = v; }
+void MapList::internalSetDirty()   { m_dirty = true; m_dataBlockValid = false; }
+
+ 
+int MapList::getIndexFromName(const std::string& name) const
+{
+    int index = 0;
+    for (std::deque<Entry>::const_iterator it = m_entries.begin(); it != m_entries.end();
+         ++it, ++index)
+        if (name == it->name)
+            return index;
+    return -1;
+}
+
+ 
+ 
+ 
+}  
+}  
+namespace {
+ 
+void write_raw(unsigned char*& p, unsigned short v)
+{
+    *reinterpret_cast<unsigned short*>(p) = v;
+    p += 2;
+}
+ 
+void write_raw(unsigned char*& p, const void* src, unsigned int n)
+{
+    memcpy(p, src, n);
+    p += n;
+}
+ 
+void write_raw(unsigned char*& p, const std::string& s)
+{
+    const unsigned short length = static_cast<unsigned short>(s.length());
+    write_raw(p, length);
+    write_raw(p, s.c_str(), length);
+}
+
+ 
+ 
+void read_raw(unsigned char const*& p, unsigned short* v)
+{
+    *v = *reinterpret_cast<const unsigned short*>(p);
+    p += 2;
+}
+ 
+ 
+inline void write_raw(unsigned char*& p, short v)
+{
+    *reinterpret_cast<short*>(p) = v;
+    p += 2;
+}
+
+ 
+inline void read_raw(unsigned char const*& p, short* v)
+{
+    *v = *reinterpret_cast<const short*>(p);
+    p += 2;
+}
+ 
+void read_raw(unsigned char const*& p, std::string* s)
+{
+    unsigned short length = 0;
+    read_raw(p, &length);
+    *s = std::string(reinterpret_cast<const char*>(p), length);
+    p += length;
+}
+}  
+
+namespace dice {
+namespace hfe {
+
+unsigned char* MapList::generateDataBlock() const
+{
+    unsigned int size = 4;                                                 
+    for (std::deque<Entry>::const_iterator it = m_entries.begin(); it != m_entries.end(); ++it)
+        size += static_cast<unsigned int>(it->name.length() + it->gameMode.length()) + 4 + 2;
+    m_dataBlockSize = static_cast<int>(size);
+
+    unsigned char* block = new unsigned char[size];
+    unsigned char* p = block;
+    write_raw(p, static_cast<unsigned short>(m_entries.size()));
+    write_raw(p, static_cast<unsigned short>(m_currentMap));
+    for (std::deque<Entry>::const_iterator it = m_entries.begin(); it != m_entries.end(); ++it)
+    {
+        write_raw(p, it->name);
+        write_raw(p, it->gameMode);
+        write_raw(p, it->mapSize);
+    }
+    return block;
+}
+
+ 
+ 
+ 
+void MapList::updateFromDataBlock(const unsigned char* data, unsigned int  )
+{
+    m_entries.clear();
+
+    const unsigned char* p = data;
+    unsigned short count      = 0;
+    unsigned short currentMap = 0;
+    read_raw(p, &count);
+    read_raw(p, &currentMap);
+
+    for (unsigned short i = 0; i < count; ++i)
+    {
+        Entry entry;
+        read_raw(p, &entry.name);
+        read_raw(p, &entry.gameMode);
+        read_raw(p, &entry.mapSize);
+        m_entries.push_back(entry);
+    }
+
+    m_currentMap = currentMap;
+}
+
+ 
+void MapList::assertDataBlockValid() const
+{
+    if (!m_dataBlockValid)
+    {
+        if (m_dataBlock)
+            delete[] m_dataBlock;
+        m_dataBlock = generateDataBlock();
+        m_dataBlockValid = true;
+    }
+}
+
+int MapList::getDataBlockSize() const
+{
+    assertDataBlockValid();
+    return m_dataBlockSize;
+}
+
+const unsigned char* MapList::getDataBlock() const
+{
+    assertDataBlockValid();
+    return m_dataBlock;
+}
+
+ 
+ 
+bool MapList::validateIndex(int idx) const
+{
+    return idx >= 0 && idx < (int)m_entries.size();
+}
+
+ 
+ 
+bool MapList::isModifiable() const
+{
+    if (game && game->queryInterface(IID_IGameServer))
+        return true;
+    return m_modifiableOverride;
+}
+
+ 
+ 
+void MapList::setCurrentMap(int idx, bool modifiableOverride)
+{
+    bool saved = m_modifiableOverride;
+    if (modifiableOverride)
+        m_modifiableOverride = modifiableOverride;
+    if (!isModifiable())
+    {
+        m_modifiableOverride = saved;
+        return;
+    }
+    m_currentMap = idx;              
+    internalSetDirty();
+    m_modifiableOverride = saved;
+}
+
+ 
+const MapList::Entry* MapList::getEntry(int idx) const
+{
+    if (!validateIndex(idx))
+        return 0;
+    return &m_entries[idx];
+}
+
+ 
+ 
+bool MapList::moveDown(int index)
+{
+    if (!validateIndex(index))
+        return false;
+    const std::size_t count = m_entries.size();
+    if (static_cast<std::size_t>(index) > count - 2 || count <= 1)
+        return false;
+    const Entry* entry = getEntry(index);
+    m_entries.insert(m_entries.begin() + index + 2, *entry);
+    removeEntry(index, false);
+    return true;
+}
+
+ 
+bool MapList::moveUp(int index)
+{
+    if (!validateIndex(index) || index <= 0)
+        return false;
+    const Entry* entry = getEntry(index);
+    m_entries.insert(m_entries.begin() + index - 1, *entry);
+    removeEntry(index + 1, false);
+    return true;
+}
+
+ 
+ 
+bool MapList::isCurrentEntryPlasma() const
+{
+    if (!getEntry(m_currentMap))
+        return false;
+    IModInfo* modInfo = static_cast<IModInfo*>(classManager->getSingleton("ModInfo"));
+    if (!modInfo)
+        return false;
+    const IModInfo::Map* map = modInfo->findMapFromCurrentMod(
+        mapList->getEntry(mapList->getCurrentMap())->name);
+    return map ? map->plasma : false;
+}
+
+ 
+ 
+ 
+std::string MapList::formatListForConsole(bool bare) const
+{
+    std::ostringstream out;
+    int index = 0;
+    for (std::deque<Entry>::const_iterator it = m_entries.begin(); it != m_entries.end(); ++it)
+    {
+        if (bare)
+        {
+            out << it->name << " " << it->gameMode << " " << it->mapSize << "\n";
+        }
+        else
+        {
+            out << index << ": \"" << it->name << "\" " << it->gameMode;
+            if (it->mapSize)
+                out << " " << it->mapSize;
+            out << "\n";
+        }
+        ++index;
+    }
+    return out.str();
+}
+
+ 
+ 
+ 
+bool MapList::checkIfValidEntry(const std::string& mapName, const std::string& gameMode)
+{
+    IModInfo* modInfo = (IModInfo*)classManager->getSingleton("ModInfo");     
+    if (!modInfo)
+        return false;
+
+    const IModInfo::Map* map = modInfo->findMapFromCurrentMod(mapName);       
+    if (!map)
+    {
+        Debug(DEBUGTYPE_1, "Game/MapList.cpp", 277, "")
+            << "could not add to maplist. map not found:" << mapName << " gameMode:" << gameMode;
+        return false;
+    }
+
+    bool foundGameMode = false;
+    if (compareIgnoreCase(gameMode, "sp1") != 0)
+    {
+         
+         
+        for (std::vector<IModInfo::GameMode>::const_iterator it = map->gameModes.begin();
+             it != map->gameModes.end(); ++it)
+        {
+            if (compareIgnoreCase(it->name, gameMode) == 0)
+            {
+                foundGameMode = true;
+                break;
+            }
+        }
+
+         
+        std::string modPath = modInfo->getCurrentModPath();                   
+        bool stockMod = (compareIgnoreCase(modPath, "mods/bf2") == 0)
+                     || (compareIgnoreCase(modPath, "mods/xpack") == 0);
+        if (stockMod && !m_entries.empty())
+        {
+            if (compareIgnoreCase(m_entries.front().gameMode, gameMode) != 0)
+            {
+                Debug(DEBUGTYPE_1, "Game/MapList.cpp", 306, "")
+                    << "could not add to maplist. game mode must be the same:" << mapName
+                    << " gameMode:" << gameMode;
+                return false;
+            }
+        }
+    }
+    else
+    {
+        foundGameMode = true;
+    }
+
+    if (!foundGameMode)
+    {
+        Debug(DEBUGTYPE_1, "Game/MapList.cpp", 317, "")
+            << "could not add to maplist. gameMode not found:" << mapName
+            << " gameMode:" << gameMode;
+        return false;
+    }
+    return true;
+}
+
+ 
+bool MapList::appendEntry(const std::string& name, const std::string& gameMode,
+                          int mapSize, bool modifiableOverride)
+{
+    unsigned short clamped = 0;
+    if (mapSize >= 0)
+    {
+        clamped = static_cast<unsigned short>(mapSize);
+        if (mapSize >= 65)
+            clamped = 64;
+    }
+
+    if (!checkIfValidEntry(name, gameMode))
+        return false;
+
+    bool saved = m_modifiableOverride;
+    if (modifiableOverride)
+        m_modifiableOverride = modifiableOverride;
+    if (!isModifiable())
+    {
+        m_modifiableOverride = saved;
+        return false;
+    }
+
+    Entry e;
+    e.name = name;
+    e.gameMode = gameMode;
+    e.mapSize = clamped;
+    m_entries.push_back(e);
+
+    internalSetDirty();
+    m_modifiableOverride = saved;
+    return true;
+}
+
+ 
+ 
+bool MapList::insertEntry(int idx, const std::string& name, const std::string& gameMode,
+                          int mapSize, bool modifiableOverride)
+{
+    unsigned short clamped = 0;
+    if (mapSize >= 0)
+    {
+        clamped = static_cast<unsigned short>(mapSize);
+        if (mapSize >= 65)
+            clamped = 64;
+    }
+
+    if (!checkIfValidEntry(name, gameMode))
+        return false;
+
+    bool saved = m_modifiableOverride;
+    if (modifiableOverride)
+        m_modifiableOverride = modifiableOverride;
+
+    if (!validateIndex(idx))
+    {
+        m_modifiableOverride = saved;
+        return false;
+    }
+    if (!isModifiable())
+    {
+        m_modifiableOverride = saved;
+        return false;
+    }
+
+    Entry e;
+    e.name = name;
+    e.gameMode = gameMode;
+    e.mapSize = clamped;
+    m_entries.insert(m_entries.begin() + idx, e);
+
+    if (idx <= m_currentMap)
+        ++m_currentMap;              
+
+    internalSetDirty();
+    m_modifiableOverride = saved;
+    return true;
+}
+
+ 
+ 
+ 
+bool MapList::removeEntry(int idx, bool modifiableOverride)
+{
+    const bool saved = m_modifiableOverride;
+    if (modifiableOverride)
+        m_modifiableOverride = modifiableOverride;
+
+    if (!validateIndex(idx) || !isModifiable())
+    {
+        m_modifiableOverride = saved;
+        return false;
+    }
+
+    internalSetDirty();
+    m_entries.erase(m_entries.begin() + idx);
+    if (idx <= m_currentMap)
+        --m_currentMap;
+
+    m_modifiableOverride = saved;
+    return true;
+}
+
+ 
+ 
+MapList* MapList::consoleReadAccess()
+{
+    return mapList;                                        
+}
+
+MapList* MapList::consoleWriteAccess()
+{
+    if (!mapList->isModifiable())
+        return 0;
+    return mapList;
+}
+
+ 
+bool MapList::clear(bool modifiableOverride)
+{
+    const bool saved = m_modifiableOverride;               
+    if (modifiableOverride)
+        m_modifiableOverride = modifiableOverride;         
+
+    if (!isModifiable())
+    {
+        m_modifiableOverride = saved;
+        return false;                                      
+    }
+
+    m_currentMap = -1;                                     
+    m_entries.clear();
+    internalSetDirty();
+
+    m_modifiableOverride = saved;
+    return true;                                           
+}
+
+ 
+ 
+ 
+bool MapList::load(bool modifiableOverride)
+{
+    if (m_configFile.empty())                              
+        return false;
+
+    internalSetDirty();                                    
+
+    const bool saved = m_modifiableOverride;               
+    if (modifiableOverride)
+        m_modifiableOverride = modifiableOverride;
+    if (isModifiable())
+        clear(false);                                      
+
+    const bool useRelative = io::mainConsole->getUseRelativePaths();
+    io::mainConsole->setUseRelativePaths(false);
+
+    const bool ok = io::mainConsole->run(m_configFile, "", "", "", "", "", "", "", "",
+                                         io::Console::ignoredString_);    
+
+    io::mainConsole->setUseRelativePaths(useRelative);
+    m_modifiableOverride = saved;
+    return ok;
+}
+
+}  
+}  

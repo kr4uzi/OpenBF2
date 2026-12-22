@@ -1,0 +1,25 @@
+{
+  "edits": [
+    {
+      "new": "",
+      "old": "#include <initializer_list>\n"
+    },
+    {
+      "new": "        bottom=(((-1))>(first))?first:(-1);\n",
+      "old": "        bottom=(((-1))>(first))?first:wide(-1);\n"
+    },
+    {
+      "new": "    if (!((stepLength)>=(remaining))) { current=offset(step,current); return false; }\n",
+      "old": "    if (!ordered(stepLength,remaining) || ((stepLength)<(remaining))) { current=offset(step,current); return false; }\n"
+    },
+    {
+      "new": "    value=((value)*((factors[0])));\n    value=((value)*((factors[3])));\n    value=((value)*((factors[4])));\n    value=((value)*((factors[2])));\n    value=((value)*((factors[1])));\n    value=((value)*((factors[5])));\n",
+      "old": "    for (int i : {0,3,4,2,1,5}) value=((value)*((factors[i])));\n"
+    },
+    {
+      "new": "    const double ceiling = ceil(argument);\n",
+      "old": "    const __typeof__(libCeil(argument)) ceiling = libCeil(argument);  \n"
+    }
+  ],
+  "version": 1
+}

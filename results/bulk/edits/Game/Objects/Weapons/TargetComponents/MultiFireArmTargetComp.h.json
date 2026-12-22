@@ -1,0 +1,13 @@
+{
+  "edits": [
+    {
+      "new": "    virtual void disable();\n\nprivate:\n      volatile int m_leafRefCount;\n",
+      "old": "    virtual void disable();\n\nprivate:\n      int m_leafRefCount;\n"
+    },
+    {
+      "new": "    float getLockAngle() const { return m_lockAngle; }\n\nprivate:\n      volatile int m_leafRefCount;\n",
+      "old": "    float getLockAngle() const { return m_lockAngle; }\n\nprivate:\n      int m_leafRefCount;\n"
+    }
+  ],
+  "version": 1
+}

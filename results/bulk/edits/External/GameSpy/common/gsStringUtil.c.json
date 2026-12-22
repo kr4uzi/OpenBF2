@@ -1,0 +1,13 @@
+{
+  "edits": [
+    {
+      "new": "#line 105\nint _UCS2CharToUTF8String(UCS2Char theUCS2Char, UTF8String theUTF8String)\n",
+      "old": "int _UCS2CharToUTF8String(UCS2Char theUCS2Char, UTF8String theUTF8String)\n"
+    },
+    {
+      "new": "#line 331\nint _UTF8ToUCS2ConversionLengthOnly(const UTF8String theUTF8String)\n",
+      "old": "int _UTF8ToUCS2ConversionLengthOnly(const UTF8String theUTF8String)\n"
+    }
+  ],
+  "version": 1
+}

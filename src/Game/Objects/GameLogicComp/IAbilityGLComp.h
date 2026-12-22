@@ -1,33 +1,40 @@
-#ifndef GAME_OBJECTS_GAMELOGICCOMP_IABILITYGLCOMP_H
+#line 1 "Game/Objects/GameLogicComp/IAbilityGLComp.h"
+ 
+ 
+ 
+
+#ifndef GAME_OBJECTS_GAMELOGICCOMP_IABILITYGLCOMP_H      
 #define GAME_OBJECTS_GAMELOGICCOMP_IABILITYGLCOMP_H
 
 #include "../IObjectComponent.h"
-#include <stdint.h>
+#include <cstdint>
 
 namespace dice {
 namespace hfe {
 namespace world {
 
+ 
+ 
 struct AbilityGLInfo
 {
     bool hasHealingAbility;
     bool hasRepairingAbility;
     bool hasAmmoAbility;
-    ::uint8_t padding;
+    uint8_t padding;
     int radarRadius;
 };
-typedef char check_sizeof_AbilityGLInfo_____8[(sizeof(AbilityGLInfo) == 8) ? 1 : -1];
+
 
 class IAbilityGLComp : public IObjectComponent
 {
 public:
-    virtual AbilityGLInfo* getGLInfo() = 0;
+    virtual AbilityGLInfo* getGLInfo() = 0;              
 
-    virtual ~IAbilityGLComp() {}
+    virtual ~IAbilityGLComp() {}                         
 };
 
-}
-}
-}
+}  
+}  
+}  
 
-#endif
+#endif  

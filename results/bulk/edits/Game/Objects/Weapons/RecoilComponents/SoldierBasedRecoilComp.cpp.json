@@ -1,0 +1,13 @@
+{
+  "edits": [
+    {
+      "new": "int SoldierBasedRecoilComp::release()\n{\n    int remaining = m_soldierRefCount; --remaining; m_soldierRefCount = remaining;\n",
+      "old": "int SoldierBasedRecoilComp::release()\n{\n    const int remaining = --m_soldierRefCount;\n"
+    },
+    {
+      "new": "int SoldierBasedRecoilCompTemplate::release()\n{\n    int remaining = m_soldierRefCount; --remaining; m_soldierRefCount = remaining;\n",
+      "old": "int SoldierBasedRecoilCompTemplate::release()\n{\n    const int remaining = --m_soldierRefCount;\n"
+    }
+  ],
+  "version": 1
+}

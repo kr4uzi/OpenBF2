@@ -1,10 +1,14 @@
-#ifndef GAME_OBJECTS_SINGLEFIRECOMPTEMPLATE_H
+#line 1 "Game/Objects/SingleFireCompTemplate.h"
+ 
+ 
+
+#ifndef GAME_OBJECTS_SINGLEFIRECOMPTEMPLATE_H      
 #define GAME_OBJECTS_SINGLEFIRECOMPTEMPLATE_H
 
 #include <vector>
 
 #include "FireCompTemplate.h"
-#include "Weapons/FireComponents/FireComp.h"
+#include "Weapons/FireComponents/FireComp.h"      
 
 namespace dice {
 namespace hfe {
@@ -15,6 +19,8 @@ class SingleFireCompTemplate : public FireCompTemplate
 public:
     SingleFireCompTemplate();
 
+     
+     
     virtual void  addRef();
     virtual int   getRef();
     virtual int   release();
@@ -26,6 +32,8 @@ public:
     virtual ~SingleFireCompTemplate();
     virtual bool  makeScript(io::IStream* stream);
 
+     
+     
     void addWeaponTimeEvent(WeaponTrigger trigger, WeaponAction action, float value);
     float getWeaponTimeEventValue(WeaponAction action, WeaponTrigger trigger);
 
@@ -41,6 +49,7 @@ public:
     float getHideWeaponAfterReloadDelay();
     float getDropWeaponAfterReloadDelay();
 
+     
     void setBusyUntilButtonRelease(bool value) { m_busyUntilButtonRelease = value; }
     bool getBusyUntilButtonRelease() const { return m_busyUntilButtonRelease; }
     void setOnlyFireWhenProne(bool value) { m_onlyFireWhenProne = value; }
@@ -53,18 +62,20 @@ public:
     const std::vector<WEventStruct>& getWeaponTimeEvents() const { return m_weaponTimeEvents; }
 
 protected:
-
-      int                       m_refCount;
+     
+     
+     
+      volatile int                       m_refCount;
       std::vector<WEventStruct> m_weaponTimeEvents;
       bool                      m_busyUntilButtonRelease;
       bool                      m_onlyFireWhenProne;
-
+                               
       int                       m_hideLod;
       int                       m_dropLod;
 };
 
-}
-}
-}
+}  
+}  
+}  
 
-#endif
+#endif  

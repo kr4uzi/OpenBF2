@@ -1,0 +1,44 @@
+{
+  "by_source": {
+    "console": {
+      "bytes": 288571,
+      "functions": 4007
+    },
+    "landed": {
+      "bytes": 2622,
+      "functions": 20
+    },
+    "reference": {
+      "bytes": 497040,
+      "functions": 9340
+    }
+  },
+  "code_bytes_emitted": 4055958,
+  "code_bytes_equal_unverified": 191883,
+  "code_bytes_exact": 788233,
+  "code_bytes_near": 521505,
+  "code_bytes_total": 8293347,
+  "functions_emitted": 22260,
+  "functions_equal_unverified": 727,
+  "functions_exact": 13367,
+  "functions_near": 2182,
+  "functions_total": 48749,
+  "judge_sha256": "152f7198a0b04e3fa8c21202746586c648f3146e7c3ac9d0c4ec408c84ffb59d",
+  "profile_sha256": "b1ce54b3ba0bc5057df67f8998f3a4cd8a227b3e00dadea2a8ab0746704f962d",
+  "program": "bf2-linux-ia32",
+  "program_sha256": "375142257fd35ccef948701755ec133015251664eb8bdf8b5c1ef0b95379d675",
+  "stale_edits": {},
+  "units": {
+    "console": {
+      "ok": 4
+    },
+    "landed": {
+      "ok": 2
+    },
+    "reference": {
+      "failed": 49,
+      "ok": 530
+    }
+  },
+  "version": 1
+}

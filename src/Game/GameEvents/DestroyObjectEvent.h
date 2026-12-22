@@ -1,3 +1,4 @@
+#line 1 "Game/GameEvents/DestroyObjectEvent.h"
 #ifndef GAME_GAMEEVENTS_DESTROYOBJECTEVENT_H
 #define GAME_GAMEEVENTS_DESTROYOBJECTEVENT_H
 

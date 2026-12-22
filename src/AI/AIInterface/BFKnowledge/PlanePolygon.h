@@ -1,3 +1,7 @@
+#line 1 "AI/AIInterface/BFKnowledge/PlanePolygon.h"
+ 
+ 
+
 #ifndef AI_AIINTERFACE_BFKNOWLEDGE_PLANEPOLYGON_H
 #define AI_AIINTERFACE_BFKNOWLEDGE_PLANEPOLYGON_H
 
@@ -14,15 +18,16 @@ class BoundingBox;
 class IPlanePolygon
 {
 public:
+     
+    virtual ~IPlanePolygon() {}                                                  
 
-    virtual ~IPlanePolygon() {}
-
-    virtual IPlanePolygon* fromTransform(const Mat4& transformation) const = 0;
-    virtual void setVertices(std::list<Vec2>& vertices) = 0;
-    virtual const std::list<Vec2>& getVertices() const = 0;
-    virtual void getScaledVertices(std::list<Vec2>& out, const Vec2& scale) const = 0;
-    virtual bool intersects(const Vec2& a, const Vec2& b) const = 0;
-    virtual bool isInside(const Vec2& a, const Vec2& b) const = 0;
+     
+    virtual IPlanePolygon* fromTransform(const Mat4& transformation) const = 0;  
+    virtual void setVertices(std::list<Vec2>& vertices) = 0;                     
+    virtual const std::list<Vec2>& getVertices() const = 0;                      
+    virtual void getScaledVertices(std::list<Vec2>& out, const Vec2& scale) const = 0;    
+    virtual bool intersects(const Vec2& a, const Vec2& b) const = 0;             
+    virtual bool isInside(const Vec2& a, const Vec2& b) const = 0;               
 };
 
 class PlanePolygon : public IPlanePolygon
@@ -45,7 +50,7 @@ private:
       std::list<Vec2> m_vertices;
 };
 
-}
-}
+}  
+}  
 
-#endif
+#endif  

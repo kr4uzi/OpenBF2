@@ -1,4 +1,5 @@
-/* RECON: partial 33:177 */ #include <string>
+#line 1 "Game/GameEvents/ChangeSquadNameEvent.cpp"
+#include <string>
 #include "../../IO/Input/Input.h"
 #include <iostream>
 #include "ChangeSquadNameEvent.h"
@@ -48,10 +49,10 @@ ChangeSquadNameEvent::ChangeSquadNameEvent(int team, int squadId, int playerId,
     m_playerId = static_cast<unsigned char>(playerId);
 }
 
-void ChangeSquadNameEvent::logInfo(bool, int) /* recon:slot_33_36974 */ {} /* end:slot_33_36974 */
+void ChangeSquadNameEvent::logInfo(bool, int) {} 
 
 bool ChangeSquadNameEvent::deSerialize(io::BitStream* stream)
-/* RECON: different 33:45725 */ /* recon:slot_33_45725 */ {
+{
     int squadId = 0;
     stream->readBits(&squadId, 8);
     m_squadId = static_cast<unsigned char>(squadId);
@@ -82,10 +83,10 @@ bool ChangeSquadNameEvent::deSerialize(io::BitStream* stream)
         return true;
     stream->clearError();
     return false;
-} /* end:slot_33_45725 */
+} 
 /* RECON_SIMILAR 33:13869 -> 33:45667 dice::hfe::SetAcceptOrderEvent::serialize(dice::hfe::io::BitStream*) [60/81] */
 bool ChangeSquadNameEvent::serialize(io::BitStream* stream)
-/* RECON: different 33:13869 */ /* recon:slot_33_13869 */ {
+{
     int type = getType();
     stream->writeBits(&type, gameEventTypeIdBitCount());
 
@@ -107,19 +108,19 @@ bool ChangeSquadNameEvent::serialize(io::BitStream* stream)
         return true;
     stream->clearError();
     return false;
-} /* end:slot_33_13869 */
+} 
 
 void ChangeSquadNameEvent::executeClient()
-/* RECON: different 33:63832 */ /* recon:slot_33_63832 */ {
+{
     if (!squadManager)
         return;
 
     static_cast<ISquadManager*>(squadManager)->setSquadName(
         m_team, m_squadId, m_playerId, std::string(m_name), true);
-} /* end:slot_33_63832 */
+} 
 
 bool ChangeSquadNameEvent::executeServer(int connectionId)
-/* RECON: unverified 33:18739 */ /* recon:slot_33_18739 */ {
+{
     if (!squadManager)
         return true;
 
@@ -133,6 +134,6 @@ bool ChangeSquadNameEvent::executeServer(int connectionId)
     }
 
     return true;
-} /* end:slot_33_18739 */
+} 
 }
 }

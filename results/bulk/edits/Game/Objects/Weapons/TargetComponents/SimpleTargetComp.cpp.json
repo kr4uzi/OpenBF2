@@ -1,0 +1,13 @@
+{
+  "edits": [
+    {
+      "new": "int SimpleTargetComp::release()\n{\n    int remaining = m_leafRefCount; --remaining; m_leafRefCount = remaining;\n",
+      "old": "int SimpleTargetComp::release()\n{\n    const int remaining = --m_leafRefCount;\n"
+    },
+    {
+      "new": "int SimpleTargetCompTemplate::release()\n{\n    int remaining = m_leafRefCount; --remaining; m_leafRefCount = remaining;\n",
+      "old": "int SimpleTargetCompTemplate::release()\n{\n    const int remaining = --m_leafRefCount;\n"
+    }
+  ],
+  "version": 1
+}

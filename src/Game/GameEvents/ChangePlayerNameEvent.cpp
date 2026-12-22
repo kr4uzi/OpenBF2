@@ -1,4 +1,5 @@
-/* RECON: partial 33:171 */ #include "../../IO/Input/Input.h"
+#line 1 "Game/GameEvents/ChangePlayerNameEvent.cpp"
+#include "../../IO/Input/Input.h"
 #include <iostream>
 #include "ChangePlayerNameEvent.h"
 
@@ -49,10 +50,10 @@ ChangePlayerNameEvent::ChangePlayerNameEvent(int playerId, const std::string& na
     m_playerId = static_cast<unsigned char>(playerId);
 }
 
-void ChangePlayerNameEvent::logInfo(bool, int) /* recon:slot_33_23274 */ {} /* end:slot_33_23274 */
+void ChangePlayerNameEvent::logInfo(bool, int) {} 
 
 bool ChangePlayerNameEvent::deSerialize(io::BitStream* stream)
-/* RECON: different 33:54963 */ /* recon:slot_33_54963 */ {
+{
     int playerId = 0;
     stream->readBits(&playerId, 8);
     m_playerId = static_cast<unsigned char>(playerId);
@@ -64,10 +65,10 @@ bool ChangePlayerNameEvent::deSerialize(io::BitStream* stream)
         return true;
     stream->clearError();
     return false;
-} /* end:slot_33_54963 */
+} 
 /* RECON_SIMILAR 33:32407 -> 33:14850 dice::hfe::JoinSquadEvent::serialize(dice::hfe::io::BitStream*) [46/65] */
 bool ChangePlayerNameEvent::serialize(io::BitStream* stream)
-/* RECON: different 33:32407 */ /* recon:slot_33_32407 */ {
+{
     int type = getType();
     stream->writeBits(&type, gameEventTypeIdBitCount());
 
@@ -80,19 +81,19 @@ bool ChangePlayerNameEvent::serialize(io::BitStream* stream)
         return true;
     stream->clearError();
     return false;
-} /* end:slot_33_32407 */
+} 
 
 void ChangePlayerNameEvent::executeClient()
-/* RECON: different 33:47680 */ /* recon:slot_33_47680 */ {
+{
     world::IPlayer* player = world::playerManager->getPlayerFromId(m_playerId);
     if (!player)
         return;
 
     player->setName(std::string(m_name));
-} /* end:slot_33_47680 */
+} 
 
 bool ChangePlayerNameEvent::executeServer(int connectionId)
-/* RECON: different 33:49421 */ /* recon:slot_33_49421 */ {
+{
     IGameServer* server = static_cast<IGameServer*>(game->queryInterface(IID_IGameServer));
     if (!server)
         return false;
@@ -102,6 +103,6 @@ bool ChangePlayerNameEvent::executeServer(int connectionId)
 
     server->changePlayerName(m_playerId, std::string(m_name));
     return true;
-} /* end:slot_33_49421 */
+} 
 }
 }

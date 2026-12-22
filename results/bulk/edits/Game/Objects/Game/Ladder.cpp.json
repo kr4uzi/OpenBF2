@@ -1,0 +1,17 @@
+{
+  "edits": [
+    {
+      "new": "    const float scale = *ladderSoldierDist;\n    const float offsetX = transform.m[8] * scale;\n    const float offsetZ = scale * transform.m[10];\n    Vec3 from( transform.m[12] - offsetX, m_absoluteTop, transform.m[14] - offsetZ );\n    Vec3 to( transform.m[12] - offsetX, m_absoluteBottom, transform.m[14] - offsetZ );\n",
+      "old": "    const auto endpoint=[&](float height) {\n        const float scale=(*ladderSoldierDist);\n        const float x=(((transform.m[8]))*(scale)),z=((scale)*((transform.m[10])));\n        ((float)(x)); ((float)((((transform.m[9]))*(scale)))); ((float)(z));\n        return Vec3(((float)((((transform.m[12]))-(x)))),height,((float)((((transform.m[14]))-(z)))));\n    };\n    Vec3 from=endpoint(m_absoluteTop),to=endpoint(m_absoluteBottom);\n"
+    },
+    {
+      "new": "    IHeightmapCluster* cluster = static_cast<IHeightmapCluster*>(heightmapCluster);\n    const float terrain=((float)((cluster->getHeightInWorldCoords(transform.m[12],transform.m[14]))));\n    float surface=(((cluster->getWaterLevelInWorldCoords(transform.m[12],transform.m[14])))-((*ladderWaterLimit)));\n",
+      "old": "    const auto cluster=[]() { return static_cast<IHeightmapCluster*>(heightmapCluster); };\n    const float terrain=((float)((cluster()->getHeightInWorldCoords(transform.m[12],transform.m[14]))));\n    float surface=(((cluster()->getWaterLevelInWorldCoords(transform.m[12],transform.m[14])))-((*ladderWaterLimit)));\n"
+    },
+    {
+      "new": "    int r = m_refCount; --r; m_refCount = r;\n",
+      "old": "    const int r = --m_refCount;\n"
+    }
+  ],
+  "version": 1
+}

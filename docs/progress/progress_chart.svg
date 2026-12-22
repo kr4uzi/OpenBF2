@@ -1,46 +1,46 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 300" width="1080" height="300" role="img" aria-labelledby="heading description">
 <title id="heading">OpenBF2 project progress over time</title>
-<desc id="description">10 dates with recorded results. Latest exact source 45,077 bytes.</desc>
+<desc id="description">10 dates with recorded results. Latest exact source 449,652 bytes.</desc>
 <rect width="1080" height="300" rx="18" fill="#101c29"/>
 <rect x="38" y="40" width="4" height="9" rx="1" fill="#53dfb6"/>
 <rect x="45" y="34" width="4" height="15" rx="1" fill="#53dfb6"/>
 <rect x="52" y="28" width="4" height="21" rx="1" fill="#53dfb6"/>
 <text x="69" y="47" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="16" font-weight="700" fill="#53dfb6" text-anchor="start" letter-spacing="1.7">OPENBF2   /   PROGRESS OVER TIME</text>
 <text x="1040" y="47" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="16" font-weight="500" fill="#abc0cf" text-anchor="end" letter-spacing="0">Share of all executable bytes</text>
-<text x="99" y="99" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="15" font-weight="500" fill="#abc0cf" text-anchor="end" letter-spacing="0">1%</text>
+<text x="99" y="99" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="15" font-weight="500" fill="#abc0cf" text-anchor="end" letter-spacing="0">4%</text>
 <rect x="118" y="94" width="580" height="1" rx="0" fill="#2b4052"/>
-<text x="99" y="165" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="15" font-weight="500" fill="#abc0cf" text-anchor="end" letter-spacing="0">0.5%</text>
+<text x="99" y="165" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="15" font-weight="500" fill="#abc0cf" text-anchor="end" letter-spacing="0">2%</text>
 <rect x="118" y="160" width="580" height="1" rx="0" fill="#2b4052"/>
 <text x="99" y="231" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="15" font-weight="500" fill="#abc0cf" text-anchor="end" letter-spacing="0">0%</text>
 <rect x="118" y="226" width="580" height="1" rx="0" fill="#2b4052"/>
 <rect x="756" y="87" width="15" height="15" rx="3" fill="#ffbf69"/>
 <text x="781" y="101" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="18" font-weight="500" fill="#abc0cf" text-anchor="start" letter-spacing="0">Source compared</text>
-<text x="756" y="142" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="32" font-weight="650" fill="#f1f6fa" text-anchor="start" letter-spacing="0">0.14%</text>
+<text x="756" y="142" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="32" font-weight="650" fill="#f1f6fa" text-anchor="start" letter-spacing="0">2.94%</text>
 <circle cx="118.000" cy="226.000" r="6" fill="#ffbf69"><title>13 Dec 2026 · 0 bytes</title></circle>
-<circle cx="182.444" cy="223.417" r="6" fill="#ffbf69"><title>14 Dec 2026 · 14,388 bytes</title></circle>
-<circle cx="246.889" cy="222.495" r="6" fill="#ffbf69"><title>15 Dec 2026 · 19,521 bytes</title></circle>
-<circle cx="311.333" cy="219.217" r="6" fill="#ffbf69"><title>16 Dec 2026 · 37,783 bytes</title></circle>
-<circle cx="375.778" cy="218.826" r="6" fill="#ffbf69"><title>17 Dec 2026 · 39,960 bytes</title></circle>
-<circle cx="440.222" cy="211.565" r="6" fill="#ffbf69"><title>18 Dec 2026 · 80,401 bytes</title></circle>
-<circle cx="504.667" cy="211.203" r="6" fill="#ffbf69"><title>19 Dec 2026 · 82,417 bytes</title></circle>
-<circle cx="569.111" cy="210.100" r="6" fill="#ffbf69"><title>20 Dec 2026 · 88,562 bytes</title></circle>
-<circle cx="633.556" cy="207.740" r="6" fill="#ffbf69"><title>21 Dec 2026 · 101,709 bytes</title></circle>
-<circle cx="698.000" cy="207.309" r="6" fill="#ffbf69"><title>22 Dec 2026 · 104,108 bytes</title></circle>
-<polyline points="118.000,226.000 182.444,223.417 246.889,222.495 311.333,219.217 375.778,218.826 440.222,211.565 504.667,211.203 569.111,210.100 633.556,207.740 698.000,207.309" fill="none" stroke="#ffbf69" stroke-width="4"/>
+<circle cx="182.444" cy="225.354" r="6" fill="#ffbf69"><title>14 Dec 2026 · 14,388 bytes</title></circle>
+<circle cx="246.889" cy="225.124" r="6" fill="#ffbf69"><title>15 Dec 2026 · 19,521 bytes</title></circle>
+<circle cx="311.333" cy="224.304" r="6" fill="#ffbf69"><title>16 Dec 2026 · 37,783 bytes</title></circle>
+<circle cx="375.778" cy="224.206" r="6" fill="#ffbf69"><title>17 Dec 2026 · 39,960 bytes</title></circle>
+<circle cx="440.222" cy="222.391" r="6" fill="#ffbf69"><title>18 Dec 2026 · 80,401 bytes</title></circle>
+<circle cx="504.667" cy="222.301" r="6" fill="#ffbf69"><title>19 Dec 2026 · 82,417 bytes</title></circle>
+<circle cx="569.111" cy="222.025" r="6" fill="#ffbf69"><title>20 Dec 2026 · 88,562 bytes</title></circle>
+<circle cx="633.556" cy="221.435" r="6" fill="#ffbf69"><title>21 Dec 2026 · 101,709 bytes</title></circle>
+<circle cx="698.000" cy="128.827" r="6" fill="#ffbf69"><title>22 Dec 2026 · 2,165,023 bytes</title></circle>
+<polyline points="118.000,226.000 182.444,225.354 246.889,225.124 311.333,224.304 375.778,224.206 440.222,222.391 504.667,222.301 569.111,222.025 633.556,221.435 698.000,128.827" fill="none" stroke="#ffbf69" stroke-width="4"/>
 <rect x="756" y="179" width="15" height="15" rx="3" fill="#53dfb6"/>
 <text x="781" y="193" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="18" font-weight="500" fill="#abc0cf" text-anchor="start" letter-spacing="0">Exact source</text>
-<text x="756" y="234" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="32" font-weight="650" fill="#f1f6fa" text-anchor="start" letter-spacing="0">0.06%</text>
+<text x="756" y="234" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="32" font-weight="650" fill="#f1f6fa" text-anchor="start" letter-spacing="0">0.61%</text>
 <circle cx="118.000" cy="226.000" r="4" fill="#53dfb6"><title>13 Dec 2026 · 0 bytes</title></circle>
-<circle cx="182.444" cy="223.417" r="4" fill="#53dfb6"><title>14 Dec 2026 · 14,388 bytes</title></circle>
-<circle cx="246.889" cy="223.171" r="4" fill="#53dfb6"><title>15 Dec 2026 · 15,759 bytes</title></circle>
-<circle cx="311.333" cy="222.007" r="4" fill="#53dfb6"><title>16 Dec 2026 · 22,241 bytes</title></circle>
-<circle cx="375.778" cy="221.827" r="4" fill="#53dfb6"><title>17 Dec 2026 · 23,244 bytes</title></circle>
-<circle cx="440.222" cy="220.199" r="4" fill="#53dfb6"><title>18 Dec 2026 · 32,310 bytes</title></circle>
-<circle cx="504.667" cy="220.059" r="4" fill="#53dfb6"><title>19 Dec 2026 · 33,093 bytes</title></circle>
-<circle cx="569.111" cy="219.124" r="4" fill="#53dfb6"><title>20 Dec 2026 · 38,298 bytes</title></circle>
-<circle cx="633.556" cy="218.152" r="4" fill="#53dfb6"><title>21 Dec 2026 · 43,715 bytes</title></circle>
-<circle cx="698.000" cy="217.907" r="4" fill="#53dfb6"><title>22 Dec 2026 · 45,077 bytes</title></circle>
-<polyline points="118.000,226.000 182.444,223.417 246.889,223.171 311.333,222.007 375.778,221.827 440.222,220.199 504.667,220.059 569.111,219.124 633.556,218.152 698.000,217.907" fill="none" stroke="#53dfb6" stroke-width="2"/>
+<circle cx="182.444" cy="225.354" r="4" fill="#53dfb6"><title>14 Dec 2026 · 14,388 bytes</title></circle>
+<circle cx="246.889" cy="225.293" r="4" fill="#53dfb6"><title>15 Dec 2026 · 15,759 bytes</title></circle>
+<circle cx="311.333" cy="225.002" r="4" fill="#53dfb6"><title>16 Dec 2026 · 22,241 bytes</title></circle>
+<circle cx="375.778" cy="224.957" r="4" fill="#53dfb6"><title>17 Dec 2026 · 23,244 bytes</title></circle>
+<circle cx="440.222" cy="224.550" r="4" fill="#53dfb6"><title>18 Dec 2026 · 32,310 bytes</title></circle>
+<circle cx="504.667" cy="224.515" r="4" fill="#53dfb6"><title>19 Dec 2026 · 33,093 bytes</title></circle>
+<circle cx="569.111" cy="224.281" r="4" fill="#53dfb6"><title>20 Dec 2026 · 38,298 bytes</title></circle>
+<circle cx="633.556" cy="224.038" r="4" fill="#53dfb6"><title>21 Dec 2026 · 43,715 bytes</title></circle>
+<circle cx="698.000" cy="205.818" r="4" fill="#53dfb6"><title>22 Dec 2026 · 449,652 bytes</title></circle>
+<polyline points="118.000,226.000 182.444,225.354 246.889,225.293 311.333,225.002 375.778,224.957 440.222,224.550 504.667,224.515 569.111,224.281 633.556,224.038 698.000,205.818" fill="none" stroke="#53dfb6" stroke-width="2"/>
 <text x="118" y="265" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="16" font-weight="500" fill="#abc0cf" text-anchor="start" letter-spacing="0">13 Dec 2026</text>
 <text x="698" y="265" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="16" font-weight="500" fill="#abc0cf" text-anchor="end" letter-spacing="0">22 Dec 2026</text>
 </svg>

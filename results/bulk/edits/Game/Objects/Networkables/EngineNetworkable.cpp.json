@@ -1,0 +1,17 @@
+{
+  "edits": [
+    {
+      "new": "    return static_cast<float>(f);\n}\n\n#if DEDICATED && !defined(_MSC_VER)\ninline float readScaled(io::BitStream& stream, unsigned bits, float scale, bool storedMagnitude)\n{\n    unsigned q = 0;\n    stream.readBits(&q, bits);\n    return engine_network_arithmetic::unpack(q, (1u << bits) - 1u, scale, storedMagnitude);\n}\n#endif\n}  \n\n \n \n \nvoid EngineNetworkable::setNetUpdate(io::BitStream& stream, float updateTime, bool ghostActive,\n",
+      "old": "    return static_cast<float>(f);\n}\n}  \n\n \n \n \nvoid EngineNetworkable::setNetUpdate(io::BitStream& stream, float updateTime, bool ghostActive,\n"
+    },
+    {
+      "new": "    const float fwdScale=a::range(templ->m_minRotation.z,templ->m_maxRotation.z);\n    if (mask&4) rec.forwardSpeed=readScaled(stream,16,((float)((((fwdScale))*((1.25f))))),false);\n    const float latScale=a::range(templ->m_minRotation.x,templ->m_maxRotation.x);\n    if (mask&8) rec.lateralSpeed=readScaled(stream,16,((float)((((latScale))*((1.25f))))),false);\n     \n    const float angularScale=a::range(templ->m_minRotation.z,templ->m_maxRotation.z);\n    if (mask&16) rec.angularRate=readScaled(stream,16,((float)((((angularScale))*((1.25f))))),true);\n    if (mask&32) rec.field1C4=readScaled(stream,12,1.25f,true);\n    if (mask&64) rec.field1D4=readScaled(stream,12,1.25f,true);\n    if (mask&128) rec.throttle=readScaled(stream,12,1.25f,true);\n    if ((static_cast<unsigned>(engineState(m_engine))&32u)&&(mask&256)) {\n        const float scale=((float)(((fabsf((templ->getMaxAngleOfAttack())))*((1.25f)))));\n        rec.field1D8=readScaled(stream,16,scale,true);\n    }\n",
+      "old": "    const auto read=[&stream](unsigned bits,float scale,bool storedMagnitude) {\n        unsigned q=0;\n        stream.readBits(&q,bits);\n        return a::unpack(q,(1u<<bits)-1u,scale,storedMagnitude);\n    };\n    const float fwdScale=a::range(templ->m_minRotation.z,templ->m_maxRotation.z);\n    if (mask&4) rec.forwardSpeed=read(16,((float)((((fwdScale))*((1.25f))))),false);\n    const float latScale=a::range(templ->m_minRotation.x,templ->m_maxRotation.x);\n    if (mask&8) rec.lateralSpeed=read(16,((float)((((latScale))*((1.25f))))),false);\n     \n    const float angularScale=a::range(templ->m_minRotation.z,templ->m_maxRotation.z);\n    if (mask&16) rec.angularRate=read(16,((float)((((angularScale))*((1.25f))))),true);\n    if (mask&32) rec.field1C4=read(12,1.25f,true);\n    if (mask&64) rec.field1D4=read(12,1.25f,true);\n    if (mask&128) rec.throttle=read(12,1.25f,true);\n    if ((static_cast<unsigned>(engineState(m_engine))&32u)&&(mask&256)) {\n        const float scale=((float)(((fabsf((templ->getMaxAngleOfAttack())))*((1.25f)))));\n        rec.field1D8=read(16,scale,true);\n    }\n"
+    },
+    {
+      "new": "    int r = m_refCount; --r; m_refCount = r;\n",
+      "old": "    const int  r    = --m_refCount;\n"
+    }
+  ],
+  "version": 1
+}

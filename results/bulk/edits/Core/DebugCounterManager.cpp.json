@@ -1,0 +1,21 @@
+{
+  "edits": [
+    {
+      "new": "typedef void        (BF2_VCALL* VFn_text)(void*, int, int, std::vector<std::string>*, int, int, int);\n\nclass IDebugGraphRenderer\n{\npublic:\n    virtual void slot0() = 0;\n    virtual void slot1() = 0;\n    virtual void slot2() = 0;\n    virtual void slot3() = 0;\n    virtual void addGraph(void* graph) = 0;\n    virtual void removeGraph(void* graph) = 0;\n};\n\n}  \n",
+      "old": "typedef void        (BF2_VCALL* VFn_text)(void*, int, int, std::vector<std::string>*, int, int, int);\n\n}  \n"
+    },
+    {
+      "new": "        Debug(DEBUGTYPE_6, \"Core/DebugCounterManager.cpp\", 45)\n",
+      "old": "        Debug(DEBUGTYPE_6, \"Core/DebugCounterManager.cpp\", 45, \"\")\n"
+    },
+    {
+      "new": "    if (m_graph)\n        static_cast<IDebugGraphRenderer*>(m_graphRenderer)->removeGraph(m_graph);\n\n     \n    delete m_textBuffer;\n",
+      "old": "    if (m_graph)\n        vslot<VFn_ptr>(m_graphRenderer, 0x14)(m_graphRenderer, m_graph);    \n\n     \n    delete m_textBuffer;\n"
+    },
+    {
+      "new": "    int count = m_refCount; --count; m_refCount = count;\n",
+      "old": "    const int count = --m_refCount;\n"
+    }
+  ],
+  "version": 1
+}

@@ -1,3 +1,4 @@
+#line 1 "Game/GameEvents/CommanderCamEvent.h"
 #ifndef GAME_GAMEEVENTS_COMMANDERCAMEVENT_H
 #define GAME_GAMEEVENTS_COMMANDERCAMEVENT_H
 

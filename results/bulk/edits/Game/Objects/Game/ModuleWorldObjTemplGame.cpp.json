@@ -1,0 +1,29 @@
+{
+  "edits": [
+    {
+      "new": "    for (int i = 0; i < 5; ++i)\n    {\n        std::ostringstream number;\n        number << (i - 1);\n        if (equalsIgnoreCase(token, names[i]) || token == number.str())\n        { type = static_cast<CameraShakeTriggers>(i - 1); break; }\n    }\n    return stream;\n",
+      "old": "    for (int i = 0; i < 5; ++i)\n        if (equalsIgnoreCase(token, names[i]) || token == std::to_string(i - 1))\n        { type = static_cast<CameraShakeTriggers>(i - 1); break; }\n    return stream;\n"
+    },
+    {
+      "new": "    activeAreaObject() != 0, kObjTemplGameConsoleTag)\nnamespace {\nvoid setSoldierDrawSkeleton(bool value) { SoldierTemplate::m_drawSkeleton = value; }\nvoid setSoldierDrawCollision(bool value) { SoldierTemplate::m_drawCollision = value; }\nvoid setSoldierDebugCharacterMode(int value) { SoldierTemplate::m_debugCharacterMode = value; }\n}\nBF2_CONSOLE_OBJECT(\"Renderer\", 2, 0)\n",
+      "old": "    activeAreaObject() != 0, kObjTemplGameConsoleTag)\nBF2_CONSOLE_OBJECT(\"Renderer\", 2, 0)\n"
+    },
+    {
+      "new": "    setSoldierDrawSkeleton, kObjTemplGameConsoleTag)\n",
+      "old": "    [](bool value) { SoldierTemplate::m_drawSkeleton = value; }, kObjTemplGameConsoleTag)\n"
+    },
+    {
+      "new": "    setSoldierDrawCollision, kObjTemplGameConsoleTag)\n",
+      "old": "    [](bool value) { SoldierTemplate::m_drawCollision = value; }, kObjTemplGameConsoleTag)\n"
+    },
+    {
+      "new": "    setSoldierDebugCharacterMode, kObjTemplGameConsoleTag)\n",
+      "old": "    [](int value) { SoldierTemplate::m_debugCharacterMode = value; }, kObjTemplGameConsoleTag)\n"
+    },
+    {
+      "new": "namespace {\nvoid setProjectileTrailEffectTemplateName(const std::string& value) { activeGenericProjectile()->m_string208 = value; }\n}\nBF2_CONSOLE_PROPERTY_FN_VALUE(trailEffectTemplate, std::string, activeGenericProjectile() != 0,\n    activeGenericProjectile()->m_string208,\n    setProjectileTrailEffectTemplateName, kProjectileCompConsoleTag)\n",
+      "old": "BF2_CONSOLE_PROPERTY_FN_VALUE(trailEffectTemplate, std::string, activeGenericProjectile() != 0,\n    activeGenericProjectile()->m_string208,\n    ([](const std::string& value) { activeGenericProjectile()->m_string208 = value; }), kProjectileCompConsoleTag)\n"
+    }
+  ],
+  "version": 1
+}

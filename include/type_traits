@@ -1,0 +1,23 @@
+#ifndef STUB_TT
+#define STUB_TT
+namespace std {
+template<bool B> struct bc_ { static const bool value=B; };
+typedef bc_<true> true_type; typedef bc_<false> false_type;
+template<class A,class B> struct is_same : bc_<false> {}; template<class A> struct is_same<A,A> : bc_<true> {};
+template<class T> struct is_pointer : bc_<false> {}; template<class T> struct is_pointer<T*> : bc_<true> {};
+template<class T> struct is_enum : bc_<false> {};
+template<class T> struct is_integral : bc_<false> {}; template<class T> struct is_floating_point : bc_<false> {};
+#define I_(T) template<> struct is_integral<T> : bc_<true> {};
+I_(bool) I_(char) I_(signed char) I_(unsigned char) I_(short) I_(unsigned short) I_(int) I_(unsigned) I_(long) I_(unsigned long) I_(long long) I_(unsigned long long)
+#undef I_
+template<> struct is_floating_point<float> : bc_<true> {}; template<> struct is_floating_point<double> : bc_<true> {};
+template<class T> struct is_arithmetic : bc_<is_integral<T>::value||is_floating_point<T>::value> {};
+template<class T> struct is_scalar : bc_<is_arithmetic<T>::value||is_pointer<T>::value> {};
+template<bool B,class T=void> struct enable_if {}; template<class T> struct enable_if<true,T> { typedef T type; };
+template<bool B,class T,class F> struct conditional { typedef T type; }; template<class T,class F> struct conditional<false,T,F> { typedef F type; };
+template<class T> struct remove_reference { typedef T type; }; template<class T> struct remove_reference<T&> { typedef T type; };
+template<class T> struct remove_const { typedef T type; }; template<class T> struct remove_const<const T> { typedef T type; };
+template<class T> struct remove_cv { typedef typename remove_const<T>::type type; };
+template<class T> struct decay { typedef typename remove_cv<typename remove_reference<T>::type>::type type; };
+}
+#endif

@@ -1,0 +1,9 @@
+{
+  "edits": [
+    {
+      "new": "      MgrTemplate* m_active;\n      void* m_unknown14;\n",
+      "old": "      MgrTemplate* m_active;\n"
+    }
+  ],
+  "version": 1
+}

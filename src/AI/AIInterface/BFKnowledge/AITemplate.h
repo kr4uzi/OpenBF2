@@ -1,3 +1,8 @@
+#line 1 "AI/AIInterface/BFKnowledge/AITemplate.h"
+ 
+ 
+ 
+
 #ifndef AI_AIINTERFACE_BFKNOWLEDGE_AITEMPLATE_H
 #define AI_AIINTERFACE_BFKNOWLEDGE_AITEMPLATE_H
 
@@ -14,22 +19,23 @@ class AITemplatePlugIn;
 class AITemplate
 {
 public:
-
+     
     explicit AITemplate(const std::string& name);
-
+     
     AITemplate(int types, float degeneration, float allowedTimeDiff, float basicTemp,
                bool commonKnowledge, const std::string& name);
     ~AITemplate();
 
     void initFromObject(world::IObject* object);
-
+     
+     
     IAIObject* createObject(int side, world::IObject* object);
     void addPlugIn(AITemplatePlugIn* plugIn);
-    bool isArmament() const;
-    bool isCover() const;
-    bool isPhysical() const;
-    bool isMobile() const;
-    bool isUnit() const;
+    bool isArmament() const;                               
+    bool isCover() const;                                  
+    bool isPhysical() const;                               
+    bool isMobile() const;                                 
+    bool isUnit() const;                                   
     bool createWreckTemplate();
 
       AITemplatePlugIn** m_plugIns;
@@ -45,8 +51,8 @@ public:
       AITemplate* m_wreckTemplate;
 };
 
-}
-}
-}
+}  
+}  
+}  
 
-#endif
+#endif  

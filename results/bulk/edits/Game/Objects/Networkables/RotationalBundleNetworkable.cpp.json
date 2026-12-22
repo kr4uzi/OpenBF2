@@ -1,0 +1,33 @@
+{
+  "edits": [
+    {
+      "new": "    return static_cast<float>(f);\n}\n\n#if DEDICATED && !defined(_MSC_VER)\nvoid writePacked(io::BitStream& stream, float value, float range, unsigned bits)\n{\n    const unsigned q = rotation_network_arithmetic::pack(value, range, bits);\n    stream.writeBits(&q, bits);\n}\n\nfloat readPacked(io::BitStream& stream, unsigned bits, float range, bool fixed = false)\n{\n    unsigned q = 0;\n    stream.readBits(&q, bits);\n    return rotation_network_arithmetic::unpack(q, bits, range, fixed);\n}\n#endif\n\n}  \n",
+      "old": "    return static_cast<float>(f);\n}\n\n}  \n"
+    },
+    {
+      "new": "    if (mask&1) writePacked(stream,rec.rotation[0],180.0f,width);\n    if (mask&2) writePacked(stream,rec.rotation[1],180.0f,width);\n    if (mask&4) writePacked(stream,rec.rotation[2],180.0f,width);\n    if (mask&8) writePacked(stream,rec.speed[0],fabsf(templ->m_maxSpeed.x)*16,width);\n    if (mask&16) writePacked(stream,rec.speed[1],fabsf(templ->m_maxSpeed.y)*16,width);\n    if (mask&32) writePacked(stream,rec.speed[2],fabsf(templ->m_maxSpeed.z)*16,width);\n    if (mask&64) writePacked(stream,rec.excessInput,41.0f,16);\n",
+      "old": "    namespace a=rotation_network_arithmetic;\n    const auto write=[&stream](float value,float range,unsigned bits) {\n        const unsigned q=a::pack(value,range,bits);\n        stream.writeBits(&q,bits);\n    };\n    if (mask&1) write(rec.rotation[0],(180),width);\n    if (mask&2) write(rec.rotation[1],(180),width);\n    if (mask&4) write(rec.rotation[2],(180),width);\n    if (mask&8) write(rec.speed[0],((fabsf((templ->m_maxSpeed.x)))*((16))),width);\n    if (mask&16) write(rec.speed[1],((fabsf((templ->m_maxSpeed.y)))*((16))),width);\n    if (mask&32) write(rec.speed[2],((fabsf((templ->m_maxSpeed.z)))*((16))),width);\n    if (mask&64) write(rec.excessInput,(41),16);\n"
+    },
+    {
+      "new": "    if (mask&1) rec.rotation[0]=readPacked(stream,width,180.0f);\n    if (mask&2) rec.rotation[1]=readPacked(stream,width,180.0f);\n    if (mask&4) rec.rotation[2]=readPacked(stream,width,180.0f);\n    if (mask&8) rec.speed[0]=readPacked(stream,width,(float)(fabsf(templ->m_maxSpeed.x)*16));\n    if (mask&16) rec.speed[1]=readPacked(stream,width,(float)(fabsf(templ->m_maxSpeed.y)*16));\n    if (mask&32) rec.speed[2]=readPacked(stream,width,(float)(fabsf(templ->m_maxSpeed.z)*16));\n    if (mask&64) rec.excessInput=readPacked(stream,16,41.0f,true);\n",
+      "old": "    namespace a=rotation_network_arithmetic;\n    \n    const auto read=[&stream](unsigned bits,float range,bool fixed=false) {\n        unsigned q=0;\n        stream.readBits(&q,bits);\n        return a::unpack(q,bits,range,fixed);\n    };\n    if (mask&1) rec.rotation[0]=read(width,180);\n    if (mask&2) rec.rotation[1]=read(width,180);\n    if (mask&4) rec.rotation[2]=read(width,180);\n    if (mask&8) rec.speed[0]=read(width,((float)(((fabsf((templ->m_maxSpeed.x)))*((16))))));\n    if (mask&16) rec.speed[1]=read(width,((float)(((fabsf((templ->m_maxSpeed.y)))*((16))))));\n    if (mask&32) rec.speed[2]=read(width,((float)(((fabsf((templ->m_maxSpeed.z)))*((16))))));\n    if (mask&64) rec.excessInput=read(16,41,true);\n"
+    },
+    {
+      "new": "    if (mode!=1)\n    {\n        if (!mode)\n        {\n            const Record& rec=m_records[m_next];\n            world::RotationalBundle* const bundle=static_cast<world::RotationalBundle*>(m_object);\n            bundle->m_currentRotationalSpeed.x=rec.speed[0];\n            bundle->m_currentRotationalSpeed.y=rec.speed[1];\n            bundle->m_currentRotationalSpeed.z=rec.speed[2];\n            bundle->m_currentRotation.x=rec.rotation[0];\n            bundle->m_currentRotation.y=rec.rotation[1];\n            bundle->m_currentRotation.z=rec.rotation[2];\n            bundle->setState();\n        }\n        return;\n    }\n",
+      "old": "    const auto snap=[this]() {\n        const Record& rec=m_records[m_next];\n        world::RotationalBundle* const bundle=static_cast<world::RotationalBundle*>(m_object);\n        bundle->m_currentRotationalSpeed={rec.speed[0],rec.speed[1],rec.speed[2]};\n        bundle->m_currentRotation={rec.rotation[0],rec.rotation[1],rec.rotation[2]};\n        bundle->setState();\n    };\n    if (mode!=1) { if (!mode) snap(); return; }\n"
+    },
+    {
+      "new": "        if (!((limit)>=(elapsed)))\n        {\n            const Record& rec=m_records[m_next];\n            world::RotationalBundle* const bundle=static_cast<world::RotationalBundle*>(m_object);\n            bundle->m_currentRotationalSpeed.x=rec.speed[0];\n            bundle->m_currentRotationalSpeed.y=rec.speed[1];\n            bundle->m_currentRotationalSpeed.z=rec.speed[2];\n            bundle->m_currentRotation.x=rec.rotation[0];\n            bundle->m_currentRotation.y=rec.rotation[1];\n            bundle->m_currentRotation.z=rec.rotation[2];\n            bundle->setState();\n            return;\n        }\n",
+      "old": "        if (!((limit)>=(elapsed))) { snap(); return; }\n"
+    },
+    {
+      "new": "            bundle->setState();\n            return;\n        }\n    }\n    {\n        const Record& rec=m_records[m_next];\n        world::RotationalBundle* const bundle=static_cast<world::RotationalBundle*>(m_object);\n        bundle->m_currentRotationalSpeed.x=rec.speed[0];\n        bundle->m_currentRotationalSpeed.y=rec.speed[1];\n        bundle->m_currentRotationalSpeed.z=rec.speed[2];\n        bundle->m_currentRotation.x=rec.rotation[0];\n        bundle->m_currentRotation.y=rec.rotation[1];\n        bundle->m_currentRotation.z=rec.rotation[2];\n        bundle->setState();\n    }\n#else\n",
+      "old": "            bundle->setState();\n            return;\n        }\n    }\n    snap();\n#else\n"
+    },
+    {
+      "new": "    int r = m_refCount; --r; m_refCount = r;\n",
+      "old": "    const int  r    = --m_refCount;\n"
+    }
+  ],
+  "version": 1
+}

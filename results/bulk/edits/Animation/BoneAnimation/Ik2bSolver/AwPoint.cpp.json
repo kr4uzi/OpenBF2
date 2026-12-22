@@ -1,0 +1,9 @@
+{
+  "edits": [
+    {
+      "new": "#line 89\nAwPoint& AwPoint::cartesianize()\n",
+      "old": "AwPoint& AwPoint::cartesianize()\n"
+    }
+  ],
+  "version": 1
+}

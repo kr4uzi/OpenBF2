@@ -1,0 +1,13 @@
+{
+  "edits": [
+    {
+      "new": "    virtual void setAIDeviation(float deviation);\n\nprivate:\n      volatile int m_simpleRefCount;\n",
+      "old": "    virtual void setAIDeviation(float deviation);\n\nprivate:\n      int m_simpleRefCount;\n"
+    },
+    {
+      "new": "    virtual bool makeScript(io::IStream* stream);\n\nprivate:\n      volatile int m_simpleRefCount;\n",
+      "old": "    virtual bool makeScript(io::IStream* stream);\n\nprivate:\n      int m_simpleRefCount;\n"
+    }
+  ],
+  "version": 1
+}

@@ -1,0 +1,9 @@
+{
+  "edits": [
+    {
+      "new": "    ObjectsInfo init = { metadata0, metadata4, objects };\n    ObjectsInfo* info = new ObjectsInfo(init);\n",
+      "old": "    ObjectsInfo* info = new ObjectsInfo{metadata0, metadata4, objects};\n"
+    }
+  ],
+  "version": 1
+}

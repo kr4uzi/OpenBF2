@@ -1,0 +1,21 @@
+{
+  "edits": [
+    {
+      "new": "#line 863\nstatic void ghiAppendToChunkHeaderBuffer\n",
+      "old": "static void ghiAppendToChunkHeaderBuffer\n"
+    },
+    {
+      "new": "#line 1182\nstatic GHTTPBool ghiProcessIncomingFileData\n",
+      "old": "static GHTTPBool ghiProcessIncomingFileData\n"
+    },
+    {
+      "new": "#line 905\nstatic GHTTPBool ghiProcessIncomingFileData\n",
+      "old": "#line 1182\nstatic GHTTPBool ghiProcessIncomingFileData\n"
+    },
+    {
+      "new": "\t\tconnection->state = (GHTTPState)6;\n\t\tghiCallProgressCallback(connection, NULL, 0);\n\t}\n}\n",
+      "old": "\t\tconnection->state = GHTTPReceivingStatus;\n\t\tghiCallProgressCallback(connection, NULL, 0);\n\t}\n}\n"
+    }
+  ],
+  "version": 1
+}

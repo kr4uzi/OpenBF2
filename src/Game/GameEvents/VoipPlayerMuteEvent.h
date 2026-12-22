@@ -1,3 +1,4 @@
+#line 1 "Game/GameEvents/VoipPlayerMuteEvent.h"
 #ifndef GAME_GAMEEVENTS_VOIPPLAYERMUTEEVENT_H
 #define GAME_GAMEEVENTS_VOIPPLAYERMUTEEVENT_H
 

@@ -1,0 +1,13 @@
+{
+  "edits": [
+    {
+      "new": "    m_maxStickAngle = cosf(clamped * 0.017453292f);\n",
+      "old": "    m_maxStickAngle =\n#if DEDICATED && !defined(_MSC_VER)\nbf2x87::libCosfStored  \n#else\ncosf\n#endif\n(clamped * 0.017453292f);\n"
+    },
+    {
+      "new": "    int remaining = m_refCount; --remaining; m_refCount = remaining;\n",
+      "old": "    const int remaining = --m_refCount;\n"
+    }
+  ],
+  "version": 1
+}

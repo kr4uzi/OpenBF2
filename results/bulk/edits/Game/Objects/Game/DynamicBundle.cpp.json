@@ -1,0 +1,9 @@
+{
+  "edits": [
+    {
+      "new": "#include \"../../../IO/Input/Input.h\"\n#include <iostream>\n#include \"DynamicBundle.h\"\n#include \"../TemplateLeaves.h\"\n\nnamespace dice { namespace hfe {\nnamespace io {\nstatic PlayerInputMap playerInputAxes[] = {\n    PIYaw, PIPitch, PIRoll, PIThrottle,\n    PIMouseLookX, PIMouseLookY, PICameraX, PICameraY, PINone\n};\n}\nnamespace world {\nDynamicBundle::DynamicBundle(const DynamicBundleTemplate* objectTemplate)\n    : Bundle(objectTemplate)\n{\n    updateFlags(8, 0);\n}\nDynamicBundle::~DynamicBundle() {} \n} } }\n",
+      "old": null
+    }
+  ],
+  "version": 1
+}

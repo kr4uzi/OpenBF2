@@ -1,0 +1,17 @@
+{
+  "edits": [
+    {
+      "new": "",
+      "old": "    const auto clampUnit=[](float value) {\n        if (((value)<((0)))) return (0);\n        return ((value)>((1))) ? (1) : value;\n    };\n"
+    },
+    {
+      "new": "                            float up=physicsNode->getAbsoluteTransformation().m[5];\n                            if (up<0) up=0;\n                            else if (up>1) up=1;\n",
+      "old": "                            const float up=((float)(clampUnit((physicsNode->getAbsoluteTransformation().m[5]))));\n"
+    },
+    {
+      "new": "        if (m_gear==m_template->m_numberOfGears) {\n            float input=m_input;\n            if (input<0) input=0;\n            else if (input>1) input=1;\n            force=stored(times(load(force),1-input));\n        }\n",
+      "old": "        if (m_gear==m_template->m_numberOfGears) force=stored(times(load(force),(((1))-(clampUnit((m_input))))));\n"
+    }
+  ],
+  "version": 1
+}

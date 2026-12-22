@@ -1,0 +1,29 @@
+{
+  "edits": [
+    {
+      "new": "    const bool first =\n        _vec260[0] * _vec260[0] + _vec260[1] * _vec260[1] + _vec260[2] * _vec260[2]\n        <= 0.0f;\n",
+      "old": "#if DEDICATED && !defined(_MSC_VER)\n    const bool first=death_camera_arithmetic::first({_vec260[0],_vec260[1],_vec260[2]});\n#else\n    const bool first =\n        _vec260[0] * _vec260[0] + _vec260[1] * _vec260[1] + _vec260[2] * _vec260[2]\n        <= 0.0f;\n#endif\n"
+    },
+    {
+      "new": "    wanted.x = -_dword250;\n    wanted.y = -_dword254 + 0.3f;\n    wanted.z = -_float258;\n    wanted.w = 1.0f;\n    normaliseIfNeeded(wanted.x, wanted.y, wanted.z);\n\n    IObject* traceObject = getTraceObject();\n    if (traceObject && _dword25C > _float27C * 0.8f)\n    {\n        const Vec3& position = traceObject->getAbsolutePosition();\n        _dword250 = position.x - _vec270[0];\n        _dword254 = position.y - _vec270[1];\n        _dword254 = 0.0f;\n        _float258 = position.z - _vec270[2];\n        normaliseIfNeeded(_dword250, _dword254, _float258);\n    }\n\n    float turn = deltaTime * *g_camStiffness;\n    if (turn > 1.0f)\n        turn = 1.0f;\n    if (turn < 0.0f)\n        turn = 0.0f;\n\n    if (first)\n    {\n        _vec260[0] = -_dword250 * 0.1f;\n        _vec260[1] = -_dword254 * 0.1f;\n        _vec260[2] = -_float258 * 0.1f;\n",
+      "old": "#if DEDICATED && !defined(_MSC_VER)\n    const Vec3 wantedDirection=death_camera_arithmetic::wanted({_dword250,_dword254,_float258});\n    wanted.x=wantedDirection.x;wanted.y=wantedDirection.y;wanted.z=wantedDirection.z;wanted.w=1;\n#else\n    wanted.x = -_dword250;\n    wanted.y = -_dword254 + 0.3f;\n    wanted.z = -_float258;\n    wanted.w = 1.0f;\n    normaliseIfNeeded(wanted.x, wanted.y, wanted.z);                       \n#endif\n\n    IObject* traceObject = getTraceObject();\n    if (traceObject &&\n#if DEDICATED && !defined(_MSC_VER)\n        death_camera_arithmetic::follows(_dword25C,_float27C))\n#else\n        _dword25C > _float27C * 0.8f)\n#endif\n    {\n        const Vec3& position = traceObject->getAbsolutePosition();\n#if DEDICATED && !defined(_MSC_VER)\n        const Vec3 direction=death_camera_arithmetic::traced(position,{_vec270[0],_vec270[1],_vec270[2]});\n        _dword250=direction.x;_dword254=direction.y;_float258=direction.z;\n#else\n        _dword250 = position.x - _vec270[0];\n        _dword254 = position.y - _vec270[1];\n        _dword254 = 0.0f;\n        _float258 = position.z - _vec270[2];\n        normaliseIfNeeded(_dword250, _dword254, _float258);\n#endif\n    }\n\n#if DEDICATED && !defined(_MSC_VER)\n    const float turn=death_camera_arithmetic::turn(deltaTime,*g_camStiffness);\n#else\n    float turn = deltaTime * *g_camStiffness;\n    if (turn > 1.0f)\n        turn = 1.0f;\n    if (turn < 0.0f)\n        turn = 0.0f;\n#endif\n\n    if (first)\n    {\n#if DEDICATED && !defined(_MSC_VER)\n        _vec260[0]=((float)(((-(_dword250))*((.1f)))));\n        _vec260[1]=((float)(((-(_dword254))*((.1f)))));\n        _vec260[2]=((float)(((-(_float258))*((.1f)))));\n#else\n        _vec260[0] = -_dword250 * 0.1f;\n        _vec260[1] = -_dword254 * 0.1f;\n        _vec260[2] = -_float258 * 0.1f;\n#endif\n"
+    },
+    {
+      "new": "        blended.slerp(current, wanted, turn);\n        normaliseIfNeeded(blended.x, blended.y, blended.z);\n",
+      "old": "        blended.slerp(current, wanted, turn);\n#if DEDICATED && !defined(_MSC_VER)\n        const Vec3 direction=death_camera_arithmetic::blended({blended.x,blended.y,blended.z});\n        blended.x=direction.x;blended.y=direction.y;blended.z=direction.z;\n#else\n        normaliseIfNeeded(blended.x, blended.y, blended.z);                \n#endif\n"
+    },
+    {
+      "new": "    float attach = deltaTime * *g_camInterpolateAttachObject;\n",
+      "old": "#if DEDICATED && !defined(_MSC_VER)\n    const Vec3 anchor=death_camera_arithmetic::anchor({_vec280[0],_vec280[1],_vec280[2]},\n        {_vec270[0],_vec270[1],_vec270[2]},deltaTime,*g_camInterpolateAttachObject);\n    _vec280[0]=anchor.x;_vec280[1]=anchor.y;_vec280[2]=anchor.z;\n    const auto update=death_camera_arithmetic::eye(anchor,{_vec260[0],_vec260[1],_vec260[2]},_float27C,_dword25C,turn);\n    _dword25C=update.radius;\n    Vec3 eye=update.position;\n#else\n    float attach = deltaTime * *g_camInterpolateAttachObject;\n"
+    },
+    {
+      "new": "    eye.z = _vec280[2] + _vec260[2] * _dword25C;\n\n    const float ground = static_cast<float>(\n        reinterpret_cast<IHeightmapCluster*>(heightmapCluster)\n            ->getHeightInWorldCoords(eye.x, eye.z) + *g_deathCamTerrainOffset);\n    if (ground > eye.y)\n        eye.y = ground;\n",
+      "old": "    eye.z = _vec280[2] + _vec260[2] * _dword25C;\n#endif\n\n#if DEDICATED && !defined(_MSC_VER)\n    const float terrainHeight=reinterpret_cast<IHeightmapCluster*>(heightmapCluster)\n        ->getHeightInWorldCoords(eye.x,eye.z);\n    eye.y=death_camera_arithmetic::ground(\n        terrainHeight,*g_deathCamTerrainOffset,eye.y);\n#else\n    const float ground = static_cast<float>(\n        reinterpret_cast<IHeightmapCluster*>(heightmapCluster)\n            ->getHeightInWorldCoords(eye.x, eye.z) + *g_deathCamTerrainOffset);\n    if (ground > eye.y)\n        eye.y = ground;\n#endif\n"
+    },
+    {
+      "new": "    const float smoothing = (((1))-(expf(-0.06666667f)));  \n",
+      "old": "    const float smoothing = (((1))-(libExpf(-0.06666667f)));  \n"
+    }
+  ],
+  "version": 1
+}

@@ -1,3 +1,4 @@
+#line 1 "Game/GameEvents/ConnectionTypeEvent.h"
 #ifndef GAME_GAMEEVENTS_CONNECTIONTYPEEVENT_H
 #define GAME_GAMEEVENTS_CONNECTIONTYPEEVENT_H
 

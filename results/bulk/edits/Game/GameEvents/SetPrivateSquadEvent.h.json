@@ -1,0 +1,13 @@
+{
+  "edits": [
+    {
+      "new": "#ifndef GAME_GAMEEVENTS_SETPRIVATESQUADEVENT_H\n#define GAME_GAMEEVENTS_SETPRIVATESQUADEVENT_H\n\n#include \"../Common/GameEvent.h\"\n\nnamespace dice {\nnamespace hfe {\n\nextern const int GESetPrivateSquad;\n\nclass SetPrivateSquadEvent : public GameEvent\n{\npublic:\n    SetPrivateSquadEvent(int team, int squadId, bool isPrivate);\n    SetPrivateSquadEvent() : m_team(0), m_squadId(0), m_isPrivate(false) {}\n    virtual ~SetPrivateSquadEvent() {}\n\n    virtual int getType() const { return GESetPrivateSquad; }\n    virtual void logInfo(bool, int);\n    virtual void executeClient();\n    virtual bool executeServer(int connectionId);\n    virtual bool deSerialize(io::BitStream* stream);\n    virtual bool serialize(io::BitStream* stream);\n\nprotected:\n      unsigned char m_team;\n      unsigned char m_squadId;\n      bool          m_isPrivate;\n};\n\n}\n}\n\n#endif\n",
+      "old": null
+    },
+    {
+      "new": "#ifndef GAME_GAMEEVENTS_SETPRIVATESQUADEVENT_H\n#define GAME_GAMEEVENTS_SETPRIVATESQUADEVENT_H\n\n#include \"../Common/GameEvent.h\"\n\nnamespace dice {\nnamespace hfe {\n\nextern const int GESetPrivateSquad;\n\nclass SetPrivateSquadEvent : public GameEvent\n{\npublic:\n    SetPrivateSquadEvent(int team, int squadId, bool isPrivate);\n    SetPrivateSquadEvent() : m_team(0), m_squadId(0), m_isPrivate(false) {}\n    virtual ~SetPrivateSquadEvent() {}\n\n    virtual int getType() const { return GESetPrivateSquad; }\n    virtual void logInfo(bool, int);\n    virtual void executeClient();\n    virtual bool executeServer(int connectionId);\n    virtual bool deSerialize(io::BitStream* stream);\n    virtual bool serialize(io::BitStream* stream);\n\nprotected:\n      unsigned char m_team;\n      unsigned char m_squadId;\n      bool          m_isPrivate;\n};\n\n}\n}\n\n#endif\n",
+      "old": null
+    }
+  ],
+  "version": 1
+}

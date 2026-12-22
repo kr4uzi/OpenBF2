@@ -1,0 +1,17 @@
+{
+  "edits": [
+    {
+      "new": "    return ((weight)>((0)))?weight:0.0f;\n}\n#endif\n\nstruct BoundaryClamp\n{\n    BoundaryClamp(float lowLimit, float highLimit) : low(lowLimit), high(highLimit) {}\n    float operator()(float value) const\n    {\n        const float clamped = (value > low) ? value : low;\n        return (clamped < high) ? clamped : high;\n    }\n    float low;\n    float high;\n};\n",
+      "old": "    return ((weight)>((0)))?weight:wide(0);\n}\n#endif\n"
+    },
+    {
+      "new": "    const BoundaryClamp clampBoundary(innerLow, innerHigh);\n",
+      "old": "    const auto clampBoundary=[&](float value) {\n#if DEDICATED && !defined(_MSC_VER)\n         \n        \n        const float low=(((value))>((innerLow)))?(value):wide(innerLow);\n        return ((float)(((low)<((innerHigh)))?low:wide(innerHigh)));\n#else\n        return std::min(std::max(value,innerLow),innerHigh);\n#endif\n    };\n"
+    },
+    {
+      "new": "                offset=((ratio)<((1)))?ratio:1.0f;\n",
+      "old": "                offset=((ratio)<((1)))?ratio:wide(1);\n"
+    }
+  ],
+  "version": 1
+}

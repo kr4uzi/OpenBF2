@@ -1,0 +1,9 @@
+{
+  "edits": [
+    {
+      "new": "    const int range = (int)powf(256.0f, 2.0f);\n",
+      "old": "    const int range = (int)\n#if DEDICATED && !defined(_MSC_VER)\nbf2x87::libPowfStored  \n#else\npowf\n#endif\n(256.0f, 2.0f);           \n"
+    }
+  ],
+  "version": 1
+}

@@ -1,0 +1,17 @@
+{
+  "edits": [
+    {
+      "new": "    virtual const std::string& getCloseToHelpSoundKey(int referenceTeam, int otherTeam) = 0;\n};\n",
+      "old": "    virtual const std::string& getCloseToHelpSoundKey(int referenceTeam, int otherTeam) = 0;\n\nprotected:\n    ~IHelpHudComp() {}\n};\n"
+    },
+    {
+      "new": "private:\n    volatile int m_refCount;\n",
+      "old": "private:\n    int m_refCount;\n"
+    },
+    {
+      "new": "    friend struct ::dice::hfe::PlayerVOHelp;\n\n    volatile int m_refCount;\n",
+      "old": "    friend struct ::dice::hfe::PlayerVOHelp;\n\n    int m_refCount;\n"
+    }
+  ],
+  "version": 1
+}

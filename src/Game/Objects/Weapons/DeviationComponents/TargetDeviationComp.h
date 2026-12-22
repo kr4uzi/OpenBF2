@@ -1,3 +1,8 @@
+#line 1 "Game/Objects/Weapons/DeviationComponents/TargetDeviationComp.h"
+ 
+ 
+ 
+
 #ifndef GAME_OBJECTS_WEAPONS_DEVIATIONCOMPONENTS_TARGETDEVIATIONCOMP_H
 #define GAME_OBJECTS_WEAPONS_DEVIATIONCOMPONENTS_TARGETDEVIATIONCOMP_H
 
@@ -32,12 +37,13 @@ public:
     virtual void setAIDeviation(float);
 
 private:
-      int m_targetRefCount;
+      volatile int m_targetRefCount;
       Random m_targetRandom;
       float m_aiDeviation;
-
-      std::map<int, Vec3> m_fixedDeviations;
-      TargetDeviationCompTemplate* m_targetTemplate;
+     
+     
+      std::map<int, Vec3> m_fixedDeviations;  
+      TargetDeviationCompTemplate* m_targetTemplate;  
 };
 
 class TargetDeviationCompTemplate : public DeviationCompTemplate
@@ -63,12 +69,17 @@ public:
     float getRadius() const { return m_radius; }
 
 private:
-      int m_targetRefCount;
+      volatile int m_targetRefCount;
       float m_radius;
 };
 
-}
-}
-}
+#if defined(_MSC_VER) && defined(_M_IX86)
+
 
 #endif
+
+}  
+}  
+}  
+
+#endif  

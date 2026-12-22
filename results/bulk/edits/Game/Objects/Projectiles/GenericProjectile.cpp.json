@@ -1,0 +1,17 @@
+{
+  "edits": [
+    {
+      "new": "    __typeof__(projectile_frame::load(forward)) scaled = f;\n    scaled.x = ((f.x)*((force)));\n    scaled.y = ((f.y)*((force)));\n    scaled.z = ((f.z)*((force)));\n    acceleration = projectile_frame::stored(scaled);\n    return true;\n",
+      "old": "    acceleration = projectile_frame::stored({((f.x)*((force))),\n        ((f.y)*((force))),((f.z)*((force)))});\n    return true;\n"
+    },
+    {
+      "new": "    const float squared = forward.y * forward.y\n                        + forward.x * forward.x\n                        + forward.z * forward.z;\n    projectile_frame::normalise(row2, squared, true);\n",
+      "old": "    const __typeof__(projectile_frame::add(projectile_frame::add(\n        projectile_frame::mul(forward.y, forward.y),\n        projectile_frame::mul(forward.x, forward.x)),\n        projectile_frame::mul(forward.z, forward.z))) squared = projectile_frame::add(projectile_frame::add(\n        projectile_frame::mul(forward.y, forward.y),\n        projectile_frame::mul(forward.x, forward.x)),\n        projectile_frame::mul(forward.z, forward.z));\n    projectile_frame::normalise(row2, squared, true);\n"
+    },
+    {
+      "new": "    int r = m_refCount; --r; m_refCount = r;\n",
+      "old": "    const int  r    = --m_refCount;\n"
+    }
+  ],
+  "version": 1
+}

@@ -1,3 +1,4 @@
+#line 1 "Game/Common/VoteEvent.h"
 #ifndef GAME_COMMON_VOTEEVENT_H
 #define GAME_COMMON_VOTEEVENT_H
 

@@ -1,0 +1,9 @@
+{
+  "edits": [
+    {
+      "new": "#line 18\nvoid ghiCallCompletedCallback\n",
+      "old": "void ghiCallCompletedCallback\n"
+    }
+  ],
+  "version": 1
+}

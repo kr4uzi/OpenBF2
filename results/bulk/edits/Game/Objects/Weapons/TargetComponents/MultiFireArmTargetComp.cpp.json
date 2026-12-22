@@ -1,0 +1,13 @@
+{
+  "edits": [
+    {
+      "new": "int MultiFireArmTargetComp::release()\n{\n    int remaining = m_leafRefCount; --remaining; m_leafRefCount = remaining;\n",
+      "old": "int MultiFireArmTargetComp::release()\n{\n    const int remaining = --m_leafRefCount;\n"
+    },
+    {
+      "new": "int MultiFireArmTargetCompTemplate::release()\n{\n    int remaining = m_leafRefCount; --remaining; m_leafRefCount = remaining;\n",
+      "old": "int MultiFireArmTargetCompTemplate::release()\n{\n    const int remaining = --m_leafRefCount;\n"
+    }
+  ],
+  "version": 1
+}

@@ -1,3 +1,8 @@
+#line 1 "Game/Objects/Weapons/TargetComponents/TargetComp.h"
+ 
+ 
+ 
+
 #ifndef GAME_OBJECTS_WEAPONS_TARGETCOMPONENTS_TARGETCOMP_H
 #define GAME_OBJECTS_WEAPONS_TARGETCOMPONENTS_TARGETCOMP_H
 
@@ -65,8 +70,12 @@ public:
     virtual IObject* getProjectile() const;
     virtual int getTargetObjectNetworkId() const;
 
+     
+     
     virtual bool getLaunched();
 
+     
+     
     int getTargetType() const;
 
 protected:
@@ -77,27 +86,31 @@ protected:
 
     void lockVehicle(IObject* vehicle);
 
-      int m_targetRefCount;
+      volatile int m_targetRefCount;
       Vec3 m_targetPoint;
       IWeaponObject* m_onLockWeapon;
       unsigned int m_onLockWeaponLastTick;
       WeakPtr<IObject> m_targetObject;
       bool m_targetLock;
-
+                  
       WeakPtr<IObject> m_lockVehicle;
       bool m_reloadLatch;
       bool m_signalChangeTarget;
-
+                  
       int m_dword3C;
       IObject* m_connectionEffect;
       bool m_zoomed;
       bool m_allowTargetSeek;
-
+                  
       TargetCompTemplate* m_targetTemplate;
 };
 
-}
-}
-}
+#if defined(_MSC_VER) && defined(_M_IX86)
 
 #endif
+
+}  
+}  
+}  
+
+#endif  

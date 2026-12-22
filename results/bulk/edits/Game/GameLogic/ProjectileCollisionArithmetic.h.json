@@ -1,0 +1,9 @@
+{
+  "edits": [
+    {
+      "new": "    float value=(((angle))>((incidence)))?(angle):(incidence);\n",
+      "old": "    float value=(((angle))>((incidence)))?(angle):wide(incidence);\n"
+    }
+  ],
+  "version": 1
+}

@@ -1,0 +1,9 @@
+{
+  "edits": [
+    {
+      "new": "\tTiXmlAttribute*\tFind( const char * name ) const;\n",
+      "old": "\tconst TiXmlAttribute*\tFind( const char * name ) const;\n\tTiXmlAttribute*\tFind( const char * name );\n"
+    }
+  ],
+  "version": 1
+}

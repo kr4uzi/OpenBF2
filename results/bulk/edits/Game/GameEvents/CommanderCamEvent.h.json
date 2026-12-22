@@ -1,0 +1,13 @@
+{
+  "edits": [
+    {
+      "new": "#ifndef GAME_GAMEEVENTS_COMMANDERCAMEVENT_H\n#define GAME_GAMEEVENTS_COMMANDERCAMEVENT_H\n\n#include \"../Common/GameEvent.h\"\n#include \"../../Math/Vec3.h\"\n\nnamespace dice {\nnamespace hfe {\nextern const int GECommanderCam;\nclass CommanderCamEvent : public GameEvent\n{\npublic:\n    explicit CommanderCamEvent(Vec3 position)\n        : GameEvent()\n        , m_position(position)\n    {\n    }\n    CommanderCamEvent() { m_position.x = 0.0f; m_position.y = 0.0f; m_position.z = 0.0f; }\n    virtual ~CommanderCamEvent() {}\n\n    virtual int  getType() const { return GECommanderCam; }\n    virtual void executeClient();\n    virtual bool executeServer(int connectionId);\n    virtual bool deSerialize(io::BitStream* stream);\n    virtual bool serialize(io::BitStream* stream);\n\nprotected:\n      Vec3 m_position;\n};\n\n}\n}\n\n#endif\n",
+      "old": null
+    },
+    {
+      "new": "#ifndef GAME_GAMEEVENTS_COMMANDERCAMEVENT_H\n#define GAME_GAMEEVENTS_COMMANDERCAMEVENT_H\n\n#include \"../Common/GameEvent.h\"\n#include \"../../Math/Vec3.h\"\n\nnamespace dice {\nnamespace hfe {\nextern const int GECommanderCam;\nclass CommanderCamEvent : public GameEvent\n{\npublic:\n    explicit CommanderCamEvent(Vec3 position)\n        : GameEvent()\n        , m_position(position)\n    {\n    }\n    CommanderCamEvent() { m_position.x = 0.0f; m_position.y = 0.0f; m_position.z = 0.0f; }\n    virtual ~CommanderCamEvent() {}\n\n    virtual int  getType() const { return GECommanderCam; }\n    virtual void executeClient();\n    virtual bool executeServer(int connectionId);\n    virtual bool deSerialize(io::BitStream* stream);\n    virtual bool serialize(io::BitStream* stream);\n\nprotected:\n      Vec3 m_position;\n};\n\n}\n}\n\n#endif\n",
+      "old": null
+    }
+  ],
+  "version": 1
+}

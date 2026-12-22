@@ -1,0 +1,17 @@
+{
+  "edits": [
+    {
+      "new": "    stream->read(&bytes[0], static_cast<unsigned int>(bytes.size()));\n",
+      "old": "    stream->read(bytes.data(), static_cast<unsigned int>(bytes.size()));\n"
+    },
+    {
+      "new": "    std::istringstream in(&bytes[0]);\n",
+      "old": "    std::istringstream in(bytes.data());\n"
+    },
+    {
+      "new": "    int r = m_refCount; --r; m_refCount = r;\n",
+      "old": "    const int r = --m_refCount;\n"
+    }
+  ],
+  "version": 1
+}

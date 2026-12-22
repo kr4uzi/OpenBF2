@@ -1,3 +1,4 @@
+#line 1 "Game/GameEvents/EndOfRoundEvent.h"
 #ifndef GAME_GAMEEVENTS_ENDOFROUNDEVENT_H
 #define GAME_GAMEEVENTS_ENDOFROUNDEVENT_H
 

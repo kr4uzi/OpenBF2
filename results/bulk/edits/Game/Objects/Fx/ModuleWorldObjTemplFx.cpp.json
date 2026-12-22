@@ -1,0 +1,17 @@
+{
+  "edits": [
+    {
+      "new": "namespace dice { namespace hfe { namespace world {\nnamespace {\nstruct BindingListOwner {};\n\nvoid setEmitterTemplate(const std::string& value)\n{\n    activeEmitter()->m_template = value;\n}\n\nvoid setParticleCollisionEffectName(const std::string& value)\n{\n    activeParticle()->m_collisionEffectName = value;\n}\n}\n} } }  \n",
+      "old": "namespace dice { namespace hfe { namespace world {\n\n\n} } }  \n"
+    },
+    {
+      "new": "    setEmitterTemplate, kObjTemplFxConsoleTag)\n",
+      "old": "    ([](const std::string& value) { activeEmitter()->m_template = value; }), kObjTemplFxConsoleTag)\n"
+    },
+    {
+      "new": "    setParticleCollisionEffectName, kObjTemplFxConsoleTag)\n",
+      "old": "    ([](const std::string& value) { activeParticle()->m_collisionEffectName = value; }), kObjTemplFxConsoleTag)\n"
+    }
+  ],
+  "version": 1
+}

@@ -1,0 +1,174 @@
+#line 1 "AI/AIInterface/BFKnowledge/BFTimer.cpp"
+ 
+
+#include "BFTimer.h"
+
+#include "../../AIDLL/AI/Main/CommonSingletonServer.h"
+#include "../../../Core/ClassManager.h"
+#include "../../../Core/System.h"    
+#if defined(_WIN32)
+#include <windows.h>                 
+#else
+#include <sys/time.h>                
+#endif
+
+namespace dice {
+namespace hfe {
+
+extern ClassManager* classManager;
+
+namespace ai {
+
+ 
+ 
+IBFTimer::IBFTimer()
+{
+    if (!CommonSingletonServer::m_iBFTimer)
+        classManager->registerSimpleSingleton(std::string("IBFTimer"), this);
+}
+
+ 
+ 
+IBFTimer::~IBFTimer()
+{
+    if (CommonSingletonServer::m_iBFTimer == this)
+        classManager->unregisterSimpleSingleton(std::string("IBFTimer"));
+}
+
+ 
+BFTimer::BFTimer()
+{
+    BFTimerWallClock* const clock = new BFTimerWallClock;
+    bfTimerNow(clock);
+    m_wallClock = clock;
+    reset();
+}
+
+ 
+ 
+ 
+ 
+BFTimer::~BFTimer()
+{
+    delete m_wallClock;
+}
+
+
+ 
+
+ 
+ 
+ 
+double BFTimer::getGameTime() const
+{
+    return WorldPref::getWorldTime();
+}
+
+ 
+ 
+double BFTimer::getTimeIncrease() const
+{
+    return WorldPref::getTickTime();
+}
+
+ 
+ 
+UpdateTimeScalar BFTimer::getUpdateTime() const
+{
+    BFTimerWallClock now;
+    bfTimerNow(&now);
+#if DEDICATED && !defined(_MSC_VER)
+     
+    const float seconds = (now.tv_sec)
+        + (now.tv_usec) * (1e-6);
+    const float origin = (m_wallClock->tv_sec)
+        + (m_wallClock->tv_usec) * (1e-6);
+    return static_cast<UpdateTimeScalar>(seconds - origin);
+#else
+    return (now.tv_sec + now.tv_usec * 1e-6)
+         - (m_wallClock->tv_sec + m_wallClock->tv_usec * 1e-6);
+#endif
+}
+
+ 
+ 
+double BFTimer::getWallClockTime() const
+{
+    return g_system->getWallClockTime();
+}
+
+ 
+ 
+void BFTimer::setPause(bool paused)
+{
+    if (paused)
+        pause();
+    else
+        unpause();
+}
+
+ 
+ 
+bool BFTimer::getPause()
+{
+    return m_paused;
+}
+
+ 
+void BFTimer::reset()
+{
+    m_paused = false;
+    m_resetMark = 0.0;
+    bfTimerNow(m_wallClock);
+}
+
+ 
+ 
+ 
+void BFTimer::pause()
+{
+    m_paused = true;
+}
+
+ 
+void BFTimer::unpause()
+{
+    m_paused = false;
+}
+}  
+}  
+}  
+
+ 
+ 
+ 
+namespace dice {
+namespace hfe {
+namespace ai {
+
+void bfTimerNow(BFTimerWallClock* out)
+{
+#if defined(_WIN32)
+    FILETIME ft;
+    ::GetSystemTimeAsFileTime(&ft);
+
+    unsigned long long ticks = (static_cast<unsigned long long>(ft.dwHighDateTime) << 32)
+                             | ft.dwLowDateTime;              
+    ticks -= 116444736000000000ULL;                           
+
+    out->tv_sec  = static_cast<long>(ticks / 10000000ULL);
+    out->tv_usec = static_cast<long>((ticks % 10000000ULL) / 10ULL);
+#else
+     
+     
+     
+    struct timeval now;
+    ::gettimeofday(&now, 0);
+    out->tv_sec  = static_cast<long>(now.tv_sec);
+    out->tv_usec = static_cast<long>(now.tv_usec);
+#endif
+}
+
+}  
+}  
+}  

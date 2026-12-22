@@ -1,0 +1,25 @@
+{
+  "edits": [
+    {
+      "new": "    const Vec3 axes[]={Vec3(1.0f,0.0f,0.0f),Vec3(0.0f,1.0f,0.0f),Vec3(0.0f,0.0f,1.0f)};\n",
+      "old": "    const Vec3 axes[]={{1,0,0},{0,1,0},{0,0,1}};\n"
+    },
+    {
+      "new": "    const Vec3 axes[3] = {Vec3(1.0f, 0.0f, 0.0f), Vec3(0.0f, 1.0f, 0.0f), Vec3(0.0f, 0.0f, 1.0f)};\n",
+      "old": "    const Vec3 axes[3] = {{1.0f, 0.0f, 0.0f}, {0.0f, 1.0f, 0.0f}, {0.0f, 0.0f, 1.0f}};\n"
+    },
+    {
+      "new": "            float cost=fabsf(static_cast<float>(leftCount)/static_cast<unsigned int>(faceCount)-.5f);\n            if (cost<bestCost) { best.point=point; best.normal=candidateNormal; bestCost=cost; }\n            cost=fabsf(static_cast<float>(rightCount)/static_cast<unsigned int>(faceCount)-.5f);\n            if (cost<bestCost) { best.point=point; best.normal=candidateNormal; bestCost=cost; }\n",
+      "old": "            const auto costFor=[&](int n) {\n                return fabsf((((((static_cast<float>(n)))/((static_cast<unsigned int>(faceCount)))))-((.5f))));\n            };\n            float cost=costFor(leftCount);\n            if (((cost)<((bestCost)))) { best=SplitPlane{point,candidateNormal}; bestCost=((float)(cost)); }\n            cost=costFor(rightCount);\n            if (((cost)<((bestCost)))) { best=SplitPlane{point,candidateNormal}; bestCost=((float)(cost)); }\n"
+    },
+    {
+      "new": "            if (cost < bestCost) { best.point = point; best.normal = candidateNormal; bestCost = cost; }\n            cost = std::fabs(static_cast<float>(rightCount) / static_cast<float>(faceCount) - 0.5f);\n            if (cost < bestCost) { best.point = point; best.normal = candidateNormal; bestCost = cost; }\n",
+      "old": "            if (cost < bestCost) { best = SplitPlane{point, candidateNormal}; bestCost = cost; }\n            cost = std::fabs(static_cast<float>(rightCount) / static_cast<float>(faceCount) - 0.5f);\n            if (cost < bestCost) { best = SplitPlane{point, candidateNormal}; bestCost = cost; }\n"
+    },
+    {
+      "new": "    const float x0=s_legacyP0->x-planePoint.x,y0=s_legacyP0->y-planePoint.y,z0=s_legacyP0->z-planePoint.z;\n    const float x1=s_legacyP1->x-planePoint.x,y1=s_legacyP1->y-planePoint.y,z1=s_legacyP1->z-planePoint.z;\n    const int first=!(0>y0*planeNormal.y+x0*planeNormal.x+z0*planeNormal.z)+1;\n    const int second=!(0>y1*planeNormal.y+x1*planeNormal.x+z1*planeNormal.z)+1;\n",
+      "old": "    const auto side=[&](const Vec3& p) {\n        const float x=(((p.x))-((planePoint.x))),y=(((p.y))-((planePoint.y))),z=(((p.z))-((planePoint.z)));\n        ((float)(x)); ((float)(y)); ((float)(z));\n        return !(((0))>(((((((y)*((planeNormal.y))))+(((x)*((planeNormal.x))))))+(((z)*((planeNormal.z)))))));\n    };\n    const int first=side(*s_legacyP0)+1,second=side(*s_legacyP1)+1;\n"
+    }
+  ],
+  "version": 1
+}

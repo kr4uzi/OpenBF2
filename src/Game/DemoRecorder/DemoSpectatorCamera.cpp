@@ -1,4 +1,5 @@
-/* RECON: partial 33:1137 */ #include "DemoSpectatorCamera.h"
+#line 1 "Game/DemoRecorder/DemoSpectatorCamera.cpp"
+#include "DemoSpectatorCamera.h"
 #include "../../Platform/X87Compat.h"
 #include "../../Core/Debug.h"
 #include "DemoRecorder.h"
@@ -116,53 +117,53 @@ DemoSpectatorCamera::~DemoSpectatorCamera()
 }
 
 void DemoSpectatorCamera::setPlaybackMode(bool playback)
-/* recon:slot_33_60521 */ {
+{
     m_playbackMode = playback;
-} /* end:slot_33_60521 */
+} 
 
 void DemoSpectatorCamera::setPlaybackStream(io::IStream* stream)
-/* recon:slot_33_67843 */ {
+{
     m_playbackStream = stream;
     m_eof            = false;
-} /* end:slot_33_67843 */
+} 
 
 bool DemoSpectatorCamera::getEOF() const
-/* recon:slot_33_26453 */ {
+{
     return m_playbackMode && m_eof;
-} /* end:slot_33_26453 */
+} 
 
 void DemoSpectatorCamera::setRecordStream(io::IStream* stream)
-/* recon:slot_33_62374 */ {
+{
     m_recordStream = stream;
-} /* end:slot_33_62374 */
+} 
 
 world::IPlayer* DemoSpectatorCamera::getCurrentPlayer()
-/* RECON: unverified 33:21958 */ /* recon:slot_33_21958 */ {
+{
     if (m_currentPlayerId < 0)
         return 0;
     world::IPlayer* player = world::playerManager->getPlayerFromId(m_currentPlayerId);
     if (!player)
         m_currentPlayerId = -1;
     return player;
-} /* end:slot_33_21958 */
+} 
 
 int DemoSpectatorCamera::getCurrentDemoPlayerId()
-/* recon:slot_33_45210 */ {
+{
     return m_currentPlayerId;
-} /* end:slot_33_45210 */
+} 
 
 world::FreeCamera* DemoSpectatorCamera::getFreeCamera()
-/* recon:slot_33_16719 */ {
+{
     return static_cast<world::FreeCamera*>(m_freeCamera.get());
-} /* end:slot_33_16719 */
+} 
 
 bool DemoSpectatorCamera::getIsFreeFlying()
-/* recon:slot_33_52579 */ {
+{
     return m_mode == Mode_FreeFlying;
-} /* end:slot_33_52579 */
+} 
 
 DemoSpectatorCamera::Mode DemoSpectatorCamera::intToMode(int value)
-/* recon:slot_33_49840 */ {
+{
     switch (value)
     {
     case 0:  return Mode_FreeFlying;
@@ -174,11 +175,11 @@ DemoSpectatorCamera::Mode DemoSpectatorCamera::intToMode(int value)
                 << ") in camera stream";
         return Mode_FreeFlying;
     }
-} /* end:slot_33_49840 */
+} 
 
 bool DemoSpectatorCamera::checkSingleKey(const io::PlayerInput& input, io::PlayerInputMap key,
                                          bool& latch)
-/* RECON: different 33:56946 */ /* recon:slot_33_56946 */ {
+{
     bool pressed = false;
     if (static_cast<int>(key) <= 63
         && ((input.mappingFlags >> (static_cast<unsigned int>(key) & 0x3Fu)) & 1ULL))
@@ -195,10 +196,10 @@ bool DemoSpectatorCamera::checkSingleKey(const io::PlayerInput& input, io::Playe
     }
     latch = false;
     return false;
-} /* end:slot_33_56946 */
+} 
 
 void DemoSpectatorCamera::handlePlayerInput(const io::PlayerInput& input, float deltaTime)
-/* RECON: different 33:51066 */ /* recon:slot_33_51066 */ {
+{
     if (!ensureCamerasCreated())
         return;
 
@@ -240,30 +241,30 @@ void DemoSpectatorCamera::handlePlayerInput(const io::PlayerInput& input, float 
         getFreeCamera()->handlePlayerInput(0, input, deltaTime, 0);
     else
         handleFollowInput(input, deltaTime);
-} /* end:slot_33_51066 */
+} 
 
 bool DemoSpectatorCamera::nextCamera()
-/* recon:slot_33_45924 */ {
+{
     nextMode();
     return true;
-} /* end:slot_33_45924 */
+} 
 
 bool DemoSpectatorCamera::nextPlayer()
-/* recon:slot_33_24258 */ {
+{
     setMode(Mode_FollowPlayer);
     updateSpectateTarget(1);
     return true;
-} /* end:slot_33_24258 */
+} 
 
 bool DemoSpectatorCamera::previousPlayer()
-/* recon:slot_33_36061 */ {
+{
     setMode(Mode_FollowPlayer);
     updateSpectateTarget(-1);
     return true;
-} /* end:slot_33_36061 */
+} 
 
 void DemoSpectatorCamera::updateSpectateTarget(int direction)
-/* RECON: different 33:61726 */ /* recon:slot_33_61726 */ {
+{
     struct candidate_t
     {
         int step;
@@ -302,10 +303,10 @@ void DemoSpectatorCamera::updateSpectateTarget(int direction)
 
     if (!getCurrentPlayer())
         setMode(Mode_FreeFlying);
-} /* end:slot_33_61726 */
+} 
 
 void DemoSpectatorCamera::handleFollowInput(const io::PlayerInput& input, float deltaTime)
-/* RECON: different 33:17990 */ /* recon:slot_33_17990 */ {
+{
     if (*g_360capture)
     {
         if (*g_360captureAngle != 0.0f)
@@ -348,10 +349,10 @@ void DemoSpectatorCamera::handleFollowInput(const io::PlayerInput& input, float 
         m_followDistance = minDistance;
     else if (m_followDistance > 1000.0f)
         m_followDistance = 1000.0f;
-} /* end:slot_33_17990 */
+} 
 
 bool DemoSpectatorCamera::ensureCamerasCreated()
-/* RECON: different 33:50764 */ /* recon:slot_33_50764 */ {
+{
     if (!getFreeCamera())
     {
         world::IObjectTemplate* objectTemplate = world::objectTemplateManager->getTemplate(
@@ -370,20 +371,20 @@ bool DemoSpectatorCamera::ensureCamerasCreated()
         }
     }
     return getFreeCamera() != 0;
-} /* end:slot_33_50764 */
+} 
 
 void DemoSpectatorCamera::setMode(Mode mode)
-/* RECON: different 33:15168 */ /* recon:slot_33_15168 */ {
+{
     m_mode = mode;
     if (mode == Mode_FreeFlying)
     {
         if (world::FreeCamera* freeCamera = getFreeCamera())
             freeCamera->setAbsoluteTransformation(m_matrix);
     }
-} /* end:slot_33_15168 */
+} 
 
 void DemoSpectatorCamera::nextMode()
-/* recon:slot_33_15942 */ {
+{
     if (m_mode == Mode_FreeFlying)
     {
         setMode(Mode_FollowPlayer);
@@ -395,10 +396,10 @@ void DemoSpectatorCamera::nextMode()
     {
         setMode(Mode_FreeFlying);
     }
-} /* end:slot_33_15942 */
+} 
 
 void DemoSpectatorCamera::demoVisualUpdate(float time)
-/* RECON: different 33:16975 */ /* recon:slot_33_16975 */ {
+{
     m_visualTime = time;
     if (m_playbackMode)
         return;
@@ -414,10 +415,10 @@ void DemoSpectatorCamera::demoVisualUpdate(float time)
     INametagManager* nametags = SingletonServer::m_iNametagManager;
     if (nametags)
         nametags->setSpectatedPlayer(getCurrentPlayer());
-} /* end:slot_33_16975 */
+} 
 
 void DemoSpectatorCamera::getPlaybackMatrixAndFOV(Mat4* matrix, float* fov, float time)
-/* RECON: different 33:39467 */ /* recon:slot_33_39467 */ {
+{
     if (fov)
         *fov = 1.0f;
     if (!matrix)
@@ -431,10 +432,10 @@ void DemoSpectatorCamera::getPlaybackMatrixAndFOV(Mat4* matrix, float* fov, floa
         m_matrix = getFreeCamera()->getTransformation(m_visualTime);
 
     *matrix = m_matrix;
-} /* end:slot_33_39467 */
+} 
 
 void DemoSpectatorCamera::updateLookAtMatrix()
-/* RECON: different 33:50520 */ /* recon:slot_33_50520 */ {
+{
     world::IPlayer* player = getCurrentPlayer();
     if (!player)
         return;
@@ -467,10 +468,10 @@ void DemoSpectatorCamera::updateLookAtMatrix()
     );
     const Vec3 up( 0.0f, 1.0f, 0.0f );
     calcLookAtMatrix(m_matrix, eye, target, up);
-} /* end:slot_33_50520 */
+} 
 
 void DemoSpectatorCamera::updateTicks(int ticks)
-/* RECON: different 33:22888 */ /* recon:slot_33_22888 */ {
+{
     if (m_owner->isOpenForPlayback() && !m_owner->tickResynced)
         return;
 
@@ -551,10 +552,10 @@ void DemoSpectatorCamera::updateTicks(int ticks)
         update.writeToStream(m_recordStream);
         ++update.tick;
     }
-} /* end:slot_33_22888 */
+} 
 
 bool DemoSpectatorCamera::readCameraUpdates()
-/* RECON: different 33:22969 */ /* recon:slot_33_22969 */ {
+{
     if (!m_playbackStream || !m_playbackStream->getAvailableBytes())
     {
         m_eof = true;
@@ -594,10 +595,10 @@ bool DemoSpectatorCamera::readCameraUpdates()
             ++m_numUpdates;
     }
     return m_numUpdates == m_maxUpdates;
-} /* end:slot_33_22969 */
+} 
 
 void DemoSpectatorCamera::calcCameraFromUpdates(float time)
-/* RECON: different 33:15929 */ /* recon:slot_33_15929 */ {
+{
     if (!readCameraUpdates())
         return;
 
@@ -623,7 +624,7 @@ void DemoSpectatorCamera::calcCameraFromUpdates(float time)
         m_currentPlayerId = from->playerId;
         updateLookAtMatrix();
     }
-} /* end:slot_33_15929 */
+} 
 
 CameraUpdate::CameraUpdate()
 {
@@ -640,7 +641,7 @@ CameraUpdate::CameraUpdate()
 }
 
 void CameraUpdate::writeToStream(io::IStream* stream) const
-/* RECON: different 33:54506 */ /* recon:slot_33_54506 */ {
+{
     stream->write(&tick, 4);
     stream->write(&mode, 4);
     if (mode == DemoSpectatorCamera::Mode_FreeFlying)
@@ -661,10 +662,10 @@ void CameraUpdate::writeToStream(io::IStream* stream) const
         stream->write(&followDistance, 4);
         stream->write(&heightOffset, 4);
     }
-} /* end:slot_33_54506 */
+} 
 
 void CameraUpdate::readFromStream(io::IStream* stream)
-/* RECON: different 33:40311 */ /* recon:slot_33_40311 */ {
+{
     stream->read(&tick, 4);
     int rawMode;
     stream->read(&rawMode, 4);
@@ -693,6 +694,6 @@ void CameraUpdate::readFromStream(io::IStream* stream)
         stream->read(&followDistance, 4);
         stream->read(&heightOffset, 4);
     }
-} /* end:slot_33_40311 */
+} 
 }
 }

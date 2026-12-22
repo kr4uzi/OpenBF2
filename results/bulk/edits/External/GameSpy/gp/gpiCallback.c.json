@@ -1,0 +1,13 @@
+{
+  "edits": [
+    {
+      "new": "#line 25\nvoid\ngpiCallErrorCallback(\n",
+      "old": "void\ngpiCallErrorCallback(\n"
+    },
+    {
+      "new": "#line 98\nstatic void\n",
+      "old": "static void\n"
+    }
+  ],
+  "version": 1
+}

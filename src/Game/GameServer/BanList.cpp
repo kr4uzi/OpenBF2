@@ -1,0 +1,528 @@
+#line 1 "Game/GameServer/BanList.cpp"
+ 
+#include "BanList.h"
+#include "../IGameServer.h"                        
+#include "../GameEvents/KickBanEvent.h"            
+#include "../MatchMaking/Server/MatchMakingServer.h"  
+#include "../Python/PythonHost.h"                  
+#include "../Python/PyRef.h"                       
+#include "../../IO/Network/NetworkLayer/Socket/UDPSocket.h"    
+#include "../../IO/File/FileManager.h"             
+#include "../../Scene/Object/PlayerManager.h"       
+#include "../Objects/IPlayer.h"                     
+#include <cctype>                                   
+#include <cstdio>                                   
+#include <cstdlib>                                  
+#include <cstring>                                  
+#include <sstream>                                  
+
+#include <ctime>                                    
+
+#include "../IGame.h"                               
+#include "../../Core/Ids.h"                         
+#include "../../IO/Console/Console.h"               
+
+namespace dice {
+namespace hfe {
+
+ 
+ 
+namespace {
+std::string banListFile("settings/banlist.con");
+
+ 
+ 
+void runBanListFile()
+{
+    io::mainConsole->run(banListFile, "", "", "", "", "", "", "", "", io::Console::ignoredString_);
+}
+
+ 
+ 
+extern "C" char* gcd_getkeyhash(int gameid, int localid);
+}  
+
+BanList* BanList::_instance = 0;                    
+
+ 
+BanList* BanList::getInstance()
+{
+    void* server = 0;
+    if (game)
+        server = game->queryInterface(IID_IGameServer);
+    if (!server)
+        return 0;
+    if (!_instance)
+    {
+        _instance = new BanList();
+        runBanListFile();
+    }
+    return _instance;
+}
+
+ 
+ 
+BanList::BanList()
+    : m_field20(0)                                  
+    , m_field24(0)                                  
+{
+    m_addressCursor = m_bannedAddresses.end();      
+    m_keyCursor     = m_bannedKeys.end();           
+}
+
+ 
+BanList::~BanList()
+{
+}
+
+ 
+ 
+bool BanList::update(float)
+{
+    const int now = (int)time(0);
+    if (!m_bannedAddresses.empty())
+    {
+        if (m_addressCursor == m_bannedAddresses.end())
+            m_addressCursor = m_bannedAddresses.begin();
+        for (int visited = 0; ; )
+        {
+            if (m_addressCursor == m_bannedAddresses.end())
+                m_addressCursor = m_bannedAddresses.begin();
+            const BanInfo& ban = m_addressCursor->second;
+            if (ban.banType == 0 && ban.expireTime != 0 && ban.expireTime <= now)
+            {
+                BanMap::iterator next = m_addressCursor;
+                ++next;
+                m_bannedAddresses.erase(m_addressCursor);
+                m_addressCursor = next;
+            }
+            else
+                ++m_addressCursor;
+            if (++visited > 9 || m_bannedAddresses.empty())
+                break;
+        }
+    }
+    if (!m_bannedKeys.empty())
+    {
+        if (m_keyCursor == m_bannedKeys.end())
+            m_keyCursor = m_bannedKeys.begin();
+        for (int visited = 0; ; )
+        {
+            if (m_keyCursor == m_bannedKeys.end())
+                m_keyCursor = m_bannedKeys.begin();
+            const BanInfo& ban = m_keyCursor->second;
+            if (ban.banType == 0 && ban.expireTime != 0 && ban.expireTime <= now)
+            {
+                BanMap::iterator next = m_keyCursor;
+                ++next;
+                m_bannedKeys.erase(m_keyCursor);
+                m_keyCursor = next;
+            }
+            else
+                ++m_keyCursor;
+            if (++visited > 9 || m_bannedKeys.empty())
+                break;
+        }
+    }
+    return true;
+}
+
+ 
+void BanList::endOfRound()
+{
+    clearBanList();
+    runBanListFile();
+}
+
+ 
+ 
+bool BanList::addAddressToBanList(const std::string& address, const std::string& timeText)
+{
+    io::ISocket::Address resolved;
+    std::memset(resolved.sockaddr, 0, sizeof(resolved.sockaddr));
+    resolved.length = 16;
+
+    BanInfo parsed;
+    if (io::UDPSocket::nameToAddress(address, &resolved, 0) || !parseBanTime(timeText, parsed))
+        return false;
+
+    m_bannedAddresses[address] = parsed;
+    m_addressCursor = m_bannedAddresses.begin();
+    return true;
+}
+
+bool BanList::addKeyToBanList(const std::string& key, const std::string& timeText)
+{
+    BanInfo parsed;
+    if (!parseBanTime(timeText, parsed))
+        return false;
+
+    m_bannedKeys[key] = parsed;
+    m_keyCursor = m_bannedKeys.begin();
+    return true;
+}
+
+ 
+void BanList::clearBanList()
+{
+    m_bannedAddresses.clear();
+    m_bannedKeys.clear();
+    m_addressCursor = m_bannedAddresses.end();
+    m_keyCursor     = m_bannedKeys.end();
+}
+
+ 
+ 
+ 
+bool BanList::removeKeyFromBanList(const std::string& key)
+{
+    for (BanMap::iterator it = m_bannedKeys.begin(); it != m_bannedKeys.end(); ++it)
+    {
+        if (it->first == key)
+        {
+            m_bannedKeys.erase(it);
+            m_keyCursor = m_bannedKeys.begin();
+            return true;
+        }
+    }
+    return false;
+}
+
+ 
+ 
+bool BanList::removeAddressFromBanList(const std::string& address)
+{
+    for (BanMap::iterator it = m_bannedAddresses.begin(); it != m_bannedAddresses.end(); ++it)
+    {
+        if (it->first == address)
+        {
+            m_bannedAddresses.erase(it);
+            m_addressCursor = m_bannedAddresses.begin();
+            return true;
+        }
+    }
+    return false;
+}
+
+ 
+ 
+ 
+bool BanList::parseBanTime(const std::string& text, BanInfo& out)
+{
+    const int now = static_cast<int>(std::time(0));
+    std::string lowered(text);
+    for (std::string::iterator it = lowered.begin(); it != lowered.end(); ++it)
+        *it = static_cast<char>(std::tolower(*it));
+
+    if (lowered.empty() || lowered == "perm")
+    {
+        out.expireTime = 0;
+        out.banType = 1;
+        return true;
+    }
+
+    if (lowered == "round")
+    {
+        out.expireTime = std::atoi(text.c_str());
+        out.banType = 2;
+        return true;
+    }
+
+    if (!isNumeric(text))
+        return false;
+
+    if (!text.empty() && text[0] == ':')
+        out.expireTime = std::atoi(text.substr(1).c_str());
+    else
+        out.expireTime = now + std::atoi(text.c_str());
+    out.banType = 0;
+    return true;
+}
+
+bool BanList::isNumeric(const std::string& text)
+{
+    return text.find('-') == std::string::npos;
+}
+
+ 
+ 
+ 
+ 
+bool BanList::getSimplifiedBanList(std::list<std::string>& out, bool verbose)
+{
+    out.clear();
+    const int now = static_cast<int>(std::time(0));
+    const std::string addressPrefix = verbose ? "IP: " : "";
+    const std::string keyPrefix = verbose ? "Key: " : "key:";
+    const std::string timeSeparator = verbose ? " Time Left: " : " :";
+    char buffer[64];
+
+    for (BanMap::const_iterator it = m_bannedAddresses.begin();
+         it != m_bannedAddresses.end(); ++it)
+    {
+        const BanInfo& ban = it->second;
+        if (ban.banType == 1)
+            out.push_back(addressPrefix + it->first + " Perm");
+        else if (ban.banType == 0)
+        {
+            std::sprintf(buffer, "%d", verbose ? ban.expireTime - now : ban.expireTime);
+            out.push_back(addressPrefix + it->first + timeSeparator + buffer);
+        }
+        else if (ban.banType == 2 && verbose)
+            out.push_back(addressPrefix + it->first + " Round");
+    }
+
+    for (BanMap::const_iterator it = m_bannedKeys.begin(); it != m_bannedKeys.end(); ++it)
+    {
+        const BanInfo& ban = it->second;
+        if (ban.banType == 1)
+            out.push_back(keyPrefix + it->first + " Perm");
+        else if (ban.banType == 0)
+        {
+            std::sprintf(buffer, "%d", verbose ? ban.expireTime - now : ban.expireTime);
+            out.push_back(keyPrefix + it->first + timeSeparator + buffer);
+        }
+        else if (ban.banType == 2 && verbose)
+            out.push_back(keyPrefix + it->first + " Round");
+    }
+
+    return true;
+}
+
+bool BanList::isKeyBanned(const std::string& key) const
+{
+    return m_bannedKeys.find(key) != m_bannedKeys.end();
+}
+
+ 
+ 
+ 
+ 
+void BanList::banPlayer(int playerId)
+{
+    banPlayer(playerId, std::string());
+}
+
+void BanList::banPlayer(int playerId, const std::string& time)
+{
+    IGameServer* const server = static_cast<IGameServer*>(game->queryInterface(IID_IGameServer));
+    world::IPlayer* const player = world::playerManager->getPlayerFromId(playerId);
+    if (player && player->getIsConnected() && player->getId() != 255)
+    {
+        std::string address;
+        if (server->getPlayerConnectionIp(player, address))
+            addAddressToBanList(address, time);
+
+        alertOnBanned(playerId, time);
+        server->kickPlayer(playerId, static_cast<io::PResult>(21), std::string());
+    }
+}
+
+void BanList::banPlayerKey(int playerId)
+{
+    banPlayerKey(playerId, std::string());
+}
+
+void BanList::banPlayerKey(int playerId, const std::string& time)
+{
+    if (playerId == 255)
+        return;
+
+    IGameServer* server = 0;
+    if (game)
+        server = static_cast<IGameServer*>(game->queryInterface(IID_IGameServer));
+
+    world::IPlayer* const player = world::playerManager->getPlayerFromId(playerId);
+    if (player && player->getIsConnected())
+    {
+        const std::string key(gcd_getkeyhash(gamespy::g_gameID, playerId));
+        addKeyToBanList(key, time);
+        alertOnBanned(playerId, time);
+        server->kickPlayer(playerId, static_cast<io::PResult>(21), std::string());
+    }
+}
+
+std::string BanList::consoleBanPlayer(const std::string& name)
+{
+    return consoleBanPlayer(name, std::string());
+}
+
+std::string BanList::consoleBanPlayer(const std::string& name, const std::string& time)
+{
+    world::IPlayer* const player = world::playerManager->getPlayerFromIdString(name);
+    if (!player)
+        return std::string("Player not found.");
+
+    banPlayer(player->getId(), time);
+    storeBanList();
+    return std::string();
+}
+
+std::string BanList::consoleBanPlayerKey(const std::string& name)
+{
+    return consoleBanPlayerKey(name, std::string());
+}
+
+std::string BanList::consoleBanPlayerKey(const std::string& name, const std::string& time)
+{
+    world::IPlayer* const player = world::playerManager->getPlayerFromIdString(name);
+    if (!player)
+        return std::string("Player not found.");
+
+    banPlayerKey(player->getId(), time);
+    storeBanList();
+    return std::string();
+}
+
+ 
+void BanList::consoleAddAddressToBanList(const std::string& address)
+{
+    consoleAddAddressToBanList(address, std::string(""));
+}
+
+bool BanList::consoleAddAddressToBanList(const std::string& address, const std::string& time)
+{
+    addAddressToBanList(address, time);
+    return storeBanList();
+}
+
+void BanList::consoleAddKeyToBanList(const std::string& key)
+{
+    consoleAddKeyToBanList(key, std::string(""));
+}
+
+bool BanList::consoleAddKeyToBanList(const std::string& key, const std::string& time)
+{
+    addKeyToBanList(key, time);
+    return storeBanList();
+}
+
+bool BanList::consoleRemoveAddressFromBanList(const std::string& address)
+{
+    removeAddressFromBanList(address);
+    return storeBanList();
+}
+
+bool BanList::consoleRemoveKeyFromBanList(const std::string& key)
+{
+    removeKeyFromBanList(key);
+    return storeBanList();
+}
+
+ 
+ 
+bool BanList::isAddressBanned(io::ISocket::Address* address)
+{
+    for (BanMap::const_iterator it = m_bannedAddresses.begin();
+         it != m_bannedAddresses.end(); ++it)
+    {
+        io::ISocket::Address resolved;
+        std::memset(resolved.sockaddr, 0, sizeof(resolved.sockaddr));
+        resolved.length = 16;
+
+        if (!io::UDPSocket::nameToAddress(it->first, &resolved, 0))       
+        {
+            if (io::UDPSocket::equalAddress(address, &resolved))
+                return true;
+        }
+    }
+    return false;
+}
+
+ 
+ 
+ 
+ 
+bool BanList::storeBanList()
+{
+    io::IStream* file = io::fileManager->open(
+        banListFile, static_cast<io::FileMode>(0), io::FILEACCESS_2, 0);
+    if (!file)
+        return false;
+
+    std::stringstream text;
+    std::list<std::string> bans;
+    getSimplifiedBanList(bans, false);
+    for (std::list<std::string>::const_iterator it = bans.begin(); it != bans.end(); ++it)
+    {
+        if (it->find("key:") != 0)
+            text << "admin.addAddressToBanList " << *it << std::endl;
+        else
+            text << "admin.addKeyToBanList " << it->substr(4) << std::endl;
+    }
+
+    const std::string contents = text.str();
+    const unsigned int written = file->write(contents.c_str(), static_cast<unsigned int>(contents.size()));
+    file->flushWrite();
+    file->release();
+    return written == contents.size();
+}
+
+bool BanList::consoleClearBanList()
+{
+    clearBanList();
+    return storeBanList();
+}
+
+ 
+ 
+std::string BanList::consoleListBannedAddresses()
+{
+    std::string result;
+    std::list<std::string> bans;
+    getSimplifiedBanList(bans, true);
+    for (std::list<std::string>::const_iterator it = bans.begin(); it != bans.end(); ++it)
+    {
+        if (it->find("Key:") != 0)
+            result += *it + "\n";
+    }
+    return result;
+}
+
+std::string BanList::consoleListBannedKeys()
+{
+    std::string result;
+    std::list<std::string> bans;
+    getSimplifiedBanList(bans, true);
+    for (std::list<std::string>::const_iterator it = bans.begin(); it != bans.end(); ++it)
+    {
+        if (it->find("Key: ") == 0)
+            result += *it + "\n";
+    }
+    return result;
+}
+
+ 
+ 
+void BanList::alertOnBanned(int playerId, const std::string& time)
+{
+    world::IPlayer* const player = world::playerManager->getPlayerFromId(playerId);
+    if (!player)
+        return;
+
+    BanInfo info;
+    if (!parseBanTime(time, info))
+        return;
+
+    game->sendGameEventToAllConnected(new KickBanEvent(playerId, true, 0));
+    python::PyRef args = python::buildArgs(player, info.expireTime, info.banType);
+    python::pythonHost()->handleEvent(static_cast<ScriptEvent>(16), args.get());
+}
+
+ 
+ 
+ 
+ 
+void BanList::alertOnKicked(int playerId)
+{
+    world::IPlayer* const player = world::playerManager->getPlayerFromId(playerId);
+    if (!player)
+        return;
+
+    game->sendGameEventToAllConnected(new KickBanEvent(playerId, false, 0));
+    python::PyRef args = python::buildArgs(player);
+    python::pythonHost()->handleEvent(static_cast<ScriptEvent>(17), args.get());
+}
+
+}  
+}  

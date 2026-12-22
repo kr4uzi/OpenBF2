@@ -1,0 +1,17 @@
+{
+  "edits": [
+    {
+      "new": "  int profileid;\n  GPICallback callbacks[GPI_NUM_CALLBACKS];\n",
+      "old": "  int profileid;\n  int partnerID;\n  GPICallback callbacks[GPI_NUM_CALLBACKS];\n"
+    },
+    {
+      "new": "  SOCKET peerSocket;\n  unsigned short peerPort;\n  int nextOperationID;\n  int numSearches;\n  GPEnum lastStatusState;\n\n  // Deprecated\n",
+      "old": "  // Replaced by UDP Layer\n  //SOCKET peerSocket;\n  char mHeader[GS_UDP_MSG_HEADER_LEN];\n  unsigned short peerPort;\n  int nextOperationID;\n  int numSearches;\n  \n\t// new style status info \n\tGPEnum lastStatusState;\n\tunsigned int hostIp;\n\tunsigned int hostPrivateIp;\n\tunsigned short queryPort;\n\tunsigned short hostPort;\n\tunsigned int sessionFlags;\n\n\tchar richStatus[GP_RICH_STATUS_LEN];\n\tchar gameType[GP_STATUS_BASIC_STR_LEN];\n\tchar gameVariant[GP_STATUS_BASIC_STR_LEN];\n\tchar gameMapName[GP_STATUS_BASIC_STR_LEN];\n\n\t// New Status Info extended info Keys\n\tDArray extendedInfoKeys;\n\n  // Deprecated\n"
+    },
+    {
+      "new": "  gsi_time connectStartTime; // [CHOSEN, not recovered] OpenBF2 local change, see GPI_CONNECT_TIMEOUT\n\n  int partnerID;\n  char mHeader[GS_UDP_MSG_HEADER_LEN];\n\n\t// new style status info \n\tunsigned int hostIp;\n\tunsigned int hostPrivateIp;\n\tunsigned short queryPort;\n\tunsigned short hostPort;\n\tunsigned int sessionFlags;\n\n\tchar richStatus[GP_RICH_STATUS_LEN];\n\tchar gameType[GP_STATUS_BASIC_STR_LEN];\n\tchar gameVariant[GP_STATUS_BASIC_STR_LEN];\n\tchar gameMapName[GP_STATUS_BASIC_STR_LEN];\n\n\t// New Status Info extended info Keys\n\tDArray extendedInfoKeys;\n",
+      "old": "  gsi_time connectStartTime; // [CHOSEN, not recovered] OpenBF2 local change, see GPI_CONNECT_TIMEOUT\n"
+    }
+  ],
+  "version": 1
+}

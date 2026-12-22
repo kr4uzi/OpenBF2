@@ -1,3 +1,8 @@
+#line 1 "Game/Objects/MaskObjectTemplate.h"
+ 
+ 
+ 
+ 
 #ifndef GAME_OBJECTS_MASKOBJECTTEMPLATE_H
 #define GAME_OBJECTS_MASKOBJECTTEMPLATE_H
 
@@ -7,12 +12,18 @@
 namespace dice {
 namespace hfe {
 
+ 
+
+#ifndef ENUMDEF_MaskObjectType
+#define ENUMDEF_MaskObjectType
 enum MaskObjectType
 {
     MOTNightVisionGoggles = 0,
     MOTGasMask = 1,
     MOTNoMask = 2
 };
+#endif
+
 
 namespace world {
 
@@ -31,17 +42,22 @@ public:
     virtual IObject* createObject() const;
     virtual bool makeScript(io::IStream*);
 
+     
     void setMaskType(MaskObjectType);
     MaskObjectType getMaskType() const;
+#if !DEDICATED
+    void setMaskOffset(Vec3 value);
+    Vec3 getMaskOffset() const;
+#endif
 
 protected:
     friend struct GameTemplateConsoleAccess;
-    MaskObjectType m_maskType;
-    Vec3 m_maskOffset;
+    MaskObjectType m_maskType;  
+    Vec3 m_maskOffset;          
 };
 
-}
-}
-}
+}  
+}  
+}  
 
 #endif

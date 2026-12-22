@@ -1,0 +1,553 @@
+#line 1 "Game/Objects/Visual/LightSource.cpp"
+ 
+
+#include "LightSource.h"
+#include "LightDirectionArithmetic.h"
+#include "../ObjectTickArithmetic.h"
+
+#include <cmath>
+#include <cstdlib>
+#include <string>
+
+#include "LightSourceTemplate.h"
+#include "../GameLogicComp/ArmorGLComp.h"
+#include "../ObjectLayoutAccess.h"
+#include "../../../Core/Ids.h"
+#include "../../../Core/Debug.h"
+#include "../../../Core/ClassManager.h"
+#include "../../../Geom/XpLightManager.h"
+#include "../../../Platform/MsvcRand.h"   
+#include "../../../Platform/X87Compat.h"
+
+namespace dice {
+namespace hfe {
+
+extern ClassManager* classManager;               
+
+namespace world {
+
+ 
+ 
+Frustum* LightSource::getSpotlightFrustum()
+{
+    if (m_lightDirty)
+    {
+        if (m_template->getLightTypeEnum() == 3)
+        {
+#if !DEDICATED || defined(_WIN32)
+             
+            const LightSourceTemplate* objectTemplate = m_template;
+#endif
+            const bool transformed = m_transformDirty;
+            const Mat4& transformation = transformed ? getAbsoluteTransformation() : Mat4::getIdentity();
+#if !DEDICATED || defined(_WIN32)
+            const float farDistance = objectTemplate->getProjectorFar();
+            const float nearDistance = objectTemplate->getProjectorNear();
+            const float aspect = objectTemplate->getProjectorAspect();
+            const float fov = objectTemplate->getProjectorFov();
+#else
+            const float farDistance = m_template->getProjectorFar();
+            const float nearDistance = m_template->getProjectorNear();
+            const float aspect = m_template->getProjectorAspect();
+            const float fov = m_template->getProjectorFov();
+#endif
+            m_frustum.setPerspective(fov, aspect, nearDistance, farDistance, transformation);
+            if (transformed)
+                m_transformDirty = false;
+        }
+        else
+        {
+            m_frustum.setFarDist(m_attenuationRange2);
+            m_frustum.setFov(m_coneAngle2);
+        }
+        m_lightDirty = false;
+    }
+    if (m_transformDirty || (m_flags & 0x280000u))
+    {
+        m_frustum.transform(getAbsoluteTransformation());
+        m_transformDirty = false;
+    }
+    return &m_frustum;
+}
+
+ 
+ 
+Vec4 LightSource::getProjectorMask()
+{
+    Vec4 result(1.0f, 1.0f, 1.0f, 1.0f);
+    ArmorGLComp* armor = static_cast<ArmorGLComp*>(
+        object_detail::LayoutAccess::armorComponent(getRootParent(this)));
+    if (armor && m_template->getProjectorApplyMask())
+    {
+        result.y = armor->m_dword22C < 10.0f ? 1.0f : 0.0f;
+        result.z = armor->m_dword230 < 10.0f ? 1.0f : 0.0f;
+    }
+    else
+    {
+        result.x = m_template->getProjectorExplicitMask().x;
+        result.y = m_template->getProjectorExplicitMask().y;
+        result.z = m_template->getProjectorExplicitMask().z;
+    }
+    return result;
+}
+
+namespace {
+inline geom::LightManager* lightManagerSingleton()
+{
+    return geom::asLightManager(
+        classManager->getSingleton(std::string("LightManager")));     
+}
+
+ 
+ 
+ 
+void reportLightCap(const LightSource& light, int line, const char* text)
+{
+#if !DEDICATED || defined(_WIN32)
+     
+    Debug message(DEBUGTYPE_6, "Game/Objects/Visual/LightSource.cpp", line);
+    const std::string& name = light.getName();
+#else
+    const std::string& name = light.getName();
+    Debug message(DEBUGTYPE_6, "Game/Objects/Visual/LightSource.cpp", line);
+#endif
+    message << "Light source '" << name << "'" << text;
+}
+}  
+
+ 
+LightSource::LightSource(const LightSourceTemplate* objectTemplate)
+    : Object(objectTemplate)
+{
+    m_template = objectTemplate;                                  
+    m_direction.x = m_direction.y = m_direction.z = 0.0f;         
+    m_absoluteDirection.x = m_absoluteDirection.y = m_absoluteDirection.z = 0.0f;    
+    m_color.x = m_color.y = m_color.z = 0.0f;                     
+    m_specColor.x = m_specColor.y = m_specColor.z = 0.0f;         
+    m_frameCounter = 0;                                           
+    m_scale.x = m_scale.y = m_scale.z = 0.0f;                     
+    m_enabled = false;                                            
+    m_attenuationIntensity = 1.0f;                                
+     
+    m_lightDirty = true;                                          
+    m_lightManager = 0;                                           
+    m_transformDirty = true;                                      
+    m_absoluteDirectionDirty = true;                              
+     
+    m_attenuationRange1 = m_attenuationRange2 = 0.0f;
+    m_hdrIntensity = m_coneAngle1 = m_coneAngleRads1 = m_coneAngle2 = m_coneAngleRads2 = m_fov = 0.0f;
+
+    updateFlags(0x8000000u, 0);
+    setDirection(objectTemplate->getDirection());                 
+    setAttenuationRange1(objectTemplate->getAttenuationRange1());  
+    setAttenuationRange2(objectTemplate->getAttenuationRange2());  
+    setColor(objectTemplate->getColor());                         
+    setSpecColor(objectTemplate->getSpecColor());                 
+    setHDRIntensity(objectTemplate->getHDRIntensity());           
+    setConeAngle1(objectTemplate->getConeAngle1());               
+    setConeAngle2(objectTemplate->getConeAngle2());               
+    setFov(objectTemplate->getFov());                             
+    setScale(objectTemplate->getScale());                         
+    m_frustum.setPerspective(1.0f, 1.0f, 0.000099999997f, 1.0f, Mat4::getIdentity());
+}
+
+ 
+ 
+LightSource::~LightSource()
+{
+}
+
+unsigned int LightSource::getClassID() const { return CID_LightSource; }
+
+ 
+ 
+ 
+ 
+ 
+void LightSource::init()
+{
+    Object::init();
+    m_lightManager = lightManagerSingleton();                     
+    if (m_lightManager)
+    {
+        m_lightManager->addLight(this);
+        const bool enabled = m_template->getEnabled();            
+        m_enabled = !enabled;                                     
+        setEnabled(enabled);                                      
+    }
+}
+
+ 
+ 
+void LightSource::destroy(bool force)
+{
+    if (!isObjectDestroyed())
+    {
+        if (m_lightManager)
+        {
+            if (m_enabled)
+                m_lightManager->disableLight(this);
+            m_lightManager->removeLight(this);
+        }
+    }
+    Object::destroy(force);
+}
+
+bool LightSource::makeScript(io::IStream* stream) { return Object::makeScript(stream); }
+
+ 
+ 
+ 
+ 
+void LightSource::handleMessage(TemplateMessage message, IPlayer*, bool)
+{
+    const int affectingType = m_template->getAffectingType();
+    const int m = static_cast<int>(message);
+    if (affectingType == 1)
+    {
+        if (m == 0)
+        {
+            setEnabled(true);                                     
+            m_frameCounter = 0;                                   
+        }
+        else if (m == 1)
+            setEnabled(false);
+        return;
+    }
+    if (affectingType == 2 || affectingType == 4)
+    {
+        if (m == 4)
+            setEnabled(true);
+        else if (m == 5)
+            setEnabled(false);
+        return;
+    }
+    if (m == 18)
+        setEnabled(!getEnabled());                                
+}
+
+ 
+ 
+ 
+ 
+ 
+void LightSource::handleFrameUpdate(float)
+{
+    const float flicker = m_template->getFlicker();               
+    if (flicker > 0.0f)
+    {
+         
+        const float r = static_cast<float>(bf2crt::rand()) * (1.0f / bf2crt::kRandMax);
+#if DEDICATED && !defined(_MSC_VER)
+         
+        const float first=m_template->getAttenuationRange1();
+        const float second=m_template->getAttenuationRange2();
+        const __typeof__(object_tick_arithmetic::flickerFactor(r,flicker)) factor = object_tick_arithmetic::flickerFactor(r,flicker);
+        const __typeof__((((first))*(factor))) firstRange = (((first))*(factor));
+        const __typeof__((((second))*(factor))) secondRange = (((second))*(factor));
+        m_attenuationRange1=((float)(firstRange));
+        m_attenuationRange2=((float)(secondRange));
+#else
+        m_attenuationRange1 = m_template->getAttenuationRange1() * ((r - 1.0f) * flicker + 1.0f);    
+        m_attenuationRange2 = m_template->getAttenuationRange2() * ((r - 1.0f) * flicker + 1.0f);    
+#endif
+    }
+#if DEDICATED && !defined(_MSC_VER)
+    object_tick_arithmetic::scaleRanges(m_attenuationRange1,m_attenuationRange2,m_attenuationIntensity);
+#else
+    const float scaledRange2 = m_attenuationIntensity * m_attenuationRange2;
+    m_attenuationRange1 = m_attenuationRange1 * m_attenuationIntensity;
+    m_attenuationRange2 = scaledRange2;
+#endif
+    if (m_template->getAffectingType() == 1 && m_enabled)
+    {
+        if (++m_frameCounter > 1)                                 
+            setEnabled(false);                                    
+    }
+}
+
+ 
+float LightSource::getVisualBoundingRadius() const
+{
+    if ((m_flags & 1u) != 0)
+        return 0.0f;
+    return getAttenuationRange2();
+}
+
+ 
+ 
+const Mat4& LightSource::getAbsoluteTransformation() const
+{
+    if ((m_flags & 0x280000u) != 0)
+        const_cast<LightSource*>(this)->m_transformDirty = true;    
+    return Object::getAbsoluteTransformation();
+}
+
+void LightSource::setAbsoluteTransformation(const Mat4& m)
+{
+    Object::setAbsoluteTransformation(m);
+    m_transformDirty = true;                                      
+    m_absoluteDirectionDirty = true;                              
+}
+
+void LightSource::setRelativeTransformation(const Mat4& m)
+{
+    Object::setRelativeTransformation(m);
+    m_transformDirty = true;
+    m_absoluteDirectionDirty = true;
+}
+
+ 
+ 
+void LightSource::setDirection(const Vec3& direction)
+{
+#if DEDICATED && !defined(_MSC_VER)
+     
+     
+    light_direction_arithmetic::set(m_direction,direction);
+#else
+    m_direction = direction;                                      
+    const __typeof__((m_direction.x)) x = (m_direction.x);
+    const __typeof__((m_direction.y)) y = (m_direction.y);
+    const __typeof__((m_direction.z)) z = (m_direction.z);
+    __typeof__(((((((x)*(x)))+(((y)*(y)))))+(((z)*(z))))) lengthSq = ((((((x)*(x)))+(((y)*(y)))))+(((z)*(z))));
+     
+     
+#if !DEDICATED || defined(_WIN32)
+    lengthSq = (((float)(lengthSq)));
+    const __typeof__(fabsf(((lengthSq)-((1.0f))))) unitDistance = fabsf(((lengthSq)-((1.0f))));
+#else
+    const float unitDistance = std::fabs(((float)((((1.0f))-(lengthSq)))));
+#endif
+     
+     
+    if (!(unitDistance < (1.1920929e-07f)))
+    {
+        if (!(fabsf(lengthSq) < (1.1920929e-07f)))
+        {
+            const __typeof__((((1.0f))/(sqrtf(lengthSq)))) inv = (((1.0f))/(sqrtf(lengthSq)));
+            m_direction.x = ((float)((((m_direction.x))*(inv))));
+            m_direction.y = ((float)((((m_direction.y))*(inv))));
+            m_direction.z = ((float)((((m_direction.z))*(inv))));
+        }
+        else
+        {
+            m_direction.x = m_direction.y = m_direction.z = 0.0f;
+        }
+    }
+#endif
+    m_lightDirty = true;                                          
+    m_absoluteDirectionDirty = true;                              
+}
+
+const Vec3& LightSource::getDirection() const { return m_direction; }
+
+ 
+ 
+ 
+const Vec3& LightSource::getAbsoluteDirection() const
+{
+    if (!m_absoluteDirectionDirty && (m_flags & 0x280000u) == 0)
+        return m_absoluteDirection;
+    LightSource* self = const_cast<LightSource*>(this);
+    self->m_absoluteDirection = m_direction;
+    const Mat4& m = getAbsoluteTransformation();                  
+    const float x = m_absoluteDirection.x, y = m_absoluteDirection.y, z = m_absoluteDirection.z;
+    const float rx = m.m[4] * y + m.m[0] * x + m.m[8] * z;
+    const float ry = m.m[9] * z + (m.m[5] * y + m.m[1] * x);
+    const float rz = z * m.m[10] + (y * m.m[6] + x * m.m[2]);
+    self->m_absoluteDirection.x = rx;
+    self->m_absoluteDirection.y = ry;
+    self->m_absoluteDirection.z = rz;
+    const float lengthSq = ry * ry + rx * rx + rz * rz;
+    if (std::fabs(lengthSq - 1.0f) >= 1.1920929e-07f)
+    {
+        if (std::fabs(lengthSq) >= 1.1920929e-07f)
+        {
+            const float inv = 1.0f / std::sqrt(lengthSq);
+            self->m_absoluteDirection.x *= inv;
+            self->m_absoluteDirection.y *= inv;
+            self->m_absoluteDirection.z *= inv;
+        }
+        else
+        {
+            self->m_absoluteDirection.x = self->m_absoluteDirection.y = self->m_absoluteDirection.z = 0.0f;
+        }
+    }
+    self->m_absoluteDirectionDirty = false;                      
+    return m_absoluteDirection;
+}
+
+ 
+ 
+void LightSource::setAttenuationRange1(float range)
+{
+    if (range > 100.0f)
+    {
+        reportLightCap(*this, 271, " attenuation range 1 exceeds its limit of 100.");
+        range = 100.0f;
+    }
+    m_attenuationRange1 = range;                                  
+}
+
+void LightSource::setAttenuationRange2(float range)
+{
+    if (range > 100.0f)
+    {
+        reportLightCap(*this, 288, " attenuation range 2 exceeds its limit of 100.");
+        range = 100.0f;
+    }
+    m_attenuationRange2 = range;                                  
+     
+    m_lightDirty = true;
+}
+
+float LightSource::getAttenuationRange1() const { return m_attenuationRange1; }
+float LightSource::getAttenuationRange2() const { return m_attenuationRange2; }
+
+void LightSource::setColor(const Vec3& color)         { m_color = color; }
+const Vec3& LightSource::getColor() const             { return m_color; }
+void LightSource::setSpecColor(const Vec3& color)     { m_specColor = color; }
+const Vec3& LightSource::getSpecColor() const         { return m_specColor; }
+void LightSource::setHDRIntensity(float intensity)    { m_hdrIntensity = intensity; }
+float LightSource::getHDRIntensity() const            { return m_hdrIntensity; }
+
+ 
+void LightSource::setConeAngle1(float degrees)
+{
+    if (degrees > 180.0f)
+    {
+#if !DEDICATED || defined(_WIN32)
+         
+        Debug message(DEBUGTYPE_6, "Game/Objects/Visual/LightSource.cpp", 335);
+        const std::string& name = getName();
+        message << "Light " << name << " coneAngle1>180, capped to 180.";
+#else
+        reportLightCap(*this, 335, " inner cone angle exceeds its limit of 180 degrees.");
+#endif
+        degrees = 180.0f;
+    }
+    m_coneAngle1 = degrees;                                       
+#if !DEDICATED
+     
+    m_coneAngleRads1 = degrees * 0.01745329238474369f;
+#endif
+}
+float LightSource::getConeAngle1() const     { return m_coneAngle1; }
+float LightSource::getConeAngleRads1() const { return m_coneAngleRads1; }     
+
+ 
+void LightSource::setConeAngle2(float degrees)
+{
+    if (degrees > 180.0f)
+    {
+#if !DEDICATED || defined(_WIN32)
+         
+        Debug message(DEBUGTYPE_6, "Game/Objects/Visual/LightSource.cpp", 360);
+        const std::string& name = getName();
+        message << "Light " << name << " coneAngle2 >180, capped to 180.";
+#else
+        reportLightCap(*this, 360, " outer cone angle exceeds its limit of 180 degrees.");
+#endif
+        degrees = 180.0f;
+    }
+    m_coneAngle2 = degrees;                                       
+     
+    m_lightDirty = true;
+#if !DEDICATED
+     
+    m_coneAngleRads2 = degrees * 0.01745329238474369f;
+#endif
+}
+float LightSource::getConeAngle2() const     { return m_coneAngle2; }
+float LightSource::getConeAngleRads2() const { return m_coneAngleRads2; }     
+
+ 
+ 
+ 
+ 
+void LightSource::setEnabled(bool enabled)
+{
+    if (m_enabled == enabled)
+        return;
+    if (enabled)
+    {
+        if (m_template->getAffectingType() != 0 || m_template->getFlicker() > 0.0f)
+            updateFlags(0x2000u, 1u);                             
+        else
+            updateFlags(0u, 1u);
+        if (m_lightManager)
+            m_lightManager->enableLight(this);
+    }
+    else
+    {
+        updateFlags(1u, 0x2000u);
+        if (m_lightManager)
+            m_lightManager->disableLight(this);
+    }
+    m_enabled = enabled;                                          
+}
+
+bool LightSource::getEnabled() const { return m_enabled; }
+
+void LightSource::setFov(float degrees)
+{
+    if (degrees > 180.0f)
+    {
+        reportLightCap(*this, 387, " field of view exceeds its limit of 180 degrees.");
+        degrees = 180.0f;
+    }
+    m_fov = degrees;                                              
+}
+float LightSource::getFov() const { return m_fov; }
+
+const Vec3& LightSource::getScale() const { return m_scale; }
+void LightSource::setScale(const Vec3& scale)
+{
+    m_scale = scale;                                              
+    m_lightDirty = true;                                          
+}
+
+ 
+void LightSource::setAsSkyLight()
+{
+    geom::LightManager* manager = lightManagerSingleton();
+    if (manager)
+        manager->setSkyLight(this);
+}
+
+
+void LightSource::setAttenuationIntensity(float intensity)
+{
+    if (intensity < 0.0f)      intensity = 0.0f;
+    else if (intensity > 1.0f) intensity = 1.0f;
+    m_attenuationIntensity = intensity;                           
+    m_lightDirty = true;                                          
+}
+float LightSource::getAttenuationIntensity() const { return m_attenuationIntensity; }
+
+ 
+void LightSource::copySettings(const LightSource& other)
+{
+    m_direction            = other.m_direction;               
+    m_absoluteDirection    = other.m_absoluteDirection;       
+    m_attenuationRange1    = other.m_attenuationRange1;       
+    m_attenuationRange2    = other.m_attenuationRange2;       
+    m_color                = other.m_color;                   
+    m_specColor            = other.m_specColor;               
+    m_hdrIntensity         = other.m_hdrIntensity;            
+    m_coneAngle1           = other.m_coneAngle1;              
+    m_coneAngleRads1       = other.m_coneAngleRads1;          
+    m_coneAngle2           = other.m_coneAngle2;              
+    m_coneAngleRads2       = other.m_coneAngleRads2;          
+    m_enabled              = other.m_enabled;                 
+    m_frameCounter         = other.m_frameCounter;            
+    m_fov                  = other.m_fov;                     
+    m_scale                = other.m_scale;                   
+    m_attenuationIntensity = other.m_attenuationIntensity;    
+    m_frustum              = other.m_frustum;                 
+}
+
+}  
+}  
+}  

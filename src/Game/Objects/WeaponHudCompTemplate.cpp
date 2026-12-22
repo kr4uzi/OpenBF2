@@ -1,46 +1,428 @@
-/* RECON: partial 33:2144 */ #include <iostream>
+#line 1 "Game/Objects/WeaponHudCompTemplate.cpp"
+ 
+ 
+ 
 #include "WeaponHudCompTemplate.h"
+
+#include "ICameraObject.h"
+#include "IObject.h"
+#include "IWeaponHudComp.h"
+#include "IWeaponObject.h"
+#include "ObjectLayoutAccess.h"
+#include "Projectiles/IProjectileObject.h"
+#include "../../Core/Ids.h"
+#include "../../Sound/BfSound.h"      
 #include "../../IO/Stream/IStream.h"
+#include "../../Scene/Object/ObjectTypes/Game/IPlayerControlObject.h"
+
+#include <cstddef>
 #include <sstream>
 
 namespace dice {
 namespace hfe {
 namespace world {
+
+namespace {
+
+ 
+ 
+ 
+IPlayerControlObject* findParentPlayerControlObject(IObject* object)
+{
+    object = object->getParent();  
+    while (object)
+    {
+        IPlayerControlObject* pco = static_cast<IPlayerControlObject*>(
+            object->queryInterface(IID_IPlayerControlObject));
+        if (pco)
+            return pco;
+        object = object->getParent();
+    }
+    return 0;
+}
+
+}  
+
+class WeaponHudComp : public IWeaponHudComp
+{
+ 
+public:
+    explicit WeaponHudComp(WeaponHudCompTemplate* componentTemplate)
+        : m_refCount(1), m_template(componentTemplate),
+          m_lockState(static_cast<WarningState>(0))
+    {
+         
+    }
+
+    virtual void addRef() { ++m_refCount; }
+    virtual int getRef() { return m_refCount; }
+    virtual int release()
+    {
+        int remaining = m_refCount; --remaining; m_refCount = remaining;
+        if (!remaining)
+            delete this;
+        return remaining;
+    }
+    virtual void* queryInterface(unsigned int iid) const
+    {
+        if (iid == IID_IBase || iid == IID_IObjectComponent || iid == IID_IWeaponHudComp)
+            return const_cast<WeaponHudComp*>(this);
+        return 0;
+    }
+    virtual unsigned int getInterfaceID() const { return IID_IWeaponHudComp; }
+    virtual void init(IObject* object) { m_object = object; }
+    virtual void setObject(IObject* object) { m_object = object; }
+    virtual IObject* getObject() const { return m_object; }
+    virtual bool hasUpdate() const { return false; }
+    virtual void handleUpdate(float) {}
+
+    virtual int getGuiIndex(bool sprinting)
+    {
+         
+        if (sprinting && m_template->getDisableOnSprint())
+            return 0;
+        if (m_template->getAltGuiIndex() == -1)
+            return m_template->getGuiIndex();
+
+        IWeaponObject* weapon = m_object
+            ? static_cast<IWeaponObject*>(m_object->queryInterface(IID_IWeaponObject)) : 0;
+        if (m_template->getSwitchGuiOnCamera())
+        {
+            IPlayerControlObject* pco = findParentPlayerControlObject(m_object);
+            if (!pco || !weapon)
+                return m_template->getGuiIndex();
+
+            ICameraObject* camera = pco->getActiveCamera();
+            if (weapon->getChangeCameraId() == camera->getCameraId())
+                return m_template->getAltGuiIndex();
+
+            IObject* ownObject = static_cast<IObject*>(m_object->queryInterface(IID_IObject));
+            if (!getRootParent(ownObject))
+                return m_template->getGuiIndex();
+
+            camera = pco->getActiveCamera();
+            if (!camera)
+                return m_template->getGuiIndex();
+            IObject* cameraObject = static_cast<IObject*>(camera->queryInterface(IID_IObject));
+            IObject* cameraRoot = getRootParent(cameraObject);
+            if (cameraRoot->queryInterface(IID_IProjectileObject))
+                return m_template->getAltGuiIndex();
+            return m_template->getGuiIndex();
+        }
+
+        if (weapon && weapon->getZoom())
+            return m_template->getAltGuiIndex();
+        return m_template->getGuiIndex();
+    }
+
+    virtual std::string getCrossHairIcon()
+    {
+        IWeaponObject* weapon = m_object
+            ? static_cast<IWeaponObject*>(m_object->queryInterface(IID_IWeaponObject)) : 0;
+        if (weapon && weapon->isFiring())
+        {
+             
+             
+            bool hasAlternate;
+            {
+                const std::string alternate = m_template->getAltCrosshairIcon();
+                hasAlternate = !alternate.empty();
+            }
+            if (hasAlternate)
+                return m_template->getAltCrosshairIcon();
+        }
+        return m_template->getCrosshairIcon();
+    }
+
+    virtual void setLockState(WarningState state)
+    {
+        if (state == m_lockState)
+            return;
+
+        const int next = static_cast<int>(state);
+        const int previous = static_cast<int>(m_lockState);
+         
+        if (next == 0 && previous != 0)
+        {
+            g_bfSound->stopSound(m_template->m_hudInfo.firstLockSound);
+            g_bfSound->stopSound(m_template->m_hudInfo.secondLockSound);
+        }
+        else if (next == 2 && previous != 2)
+        {
+            g_bfSound->stopSound(m_template->m_hudInfo.firstLockSound);
+            g_bfSound->playSound(m_template->m_hudInfo.secondLockSound);
+        }
+        else if (next == 1 && previous != 1)
+        {
+            g_bfSound->stopSound(m_template->m_hudInfo.secondLockSound);
+            g_bfSound->playSound(m_template->m_hudInfo.firstLockSound);
+        }
+        m_lockState = state;
+    }
+
+    virtual void playOverheatSound()
+    {
+        g_bfSound->playSound(m_template->m_hudInfo.overheatSound);          
+    }
+
+    virtual bool getShowOnCamMode(int mode)
+    {
+        if (m_template->getShowOnCamMode(mode))
+            return true;
+
+        IPlayerControlObject* pco = findParentPlayerControlObject(m_object);
+        if (!pco)
+            return false;
+        ICameraObject* camera = pco->getActiveCamera();
+        if (!camera)
+            return false;
+        IObject* cameraObject = static_cast<IObject*>(camera->queryInterface(IID_IObject));
+        IObject* cameraRoot = getRootParent(cameraObject);
+        return cameraRoot->queryInterface(IID_IProjectileObject) != 0;
+    }
+
+ 
+    virtual WeaponHudIcons* getHudIcons() { return &m_template->m_hudIcons; }
+ 
+    virtual WeaponHudInfo* getHudInfo() { return &m_template->m_hudInfo; }
+    virtual ~WeaponHudComp() {}
+    virtual WarningState getLockState() { return m_lockState; }
+
+private:
+    volatile int m_refCount;
+    WeaponHudCompTemplate* m_template;
+    IObject* m_object;
+    WarningState m_lockState;
+};
+
+ 
+WeaponHudCompTemplate::WeaponHudCompTemplate()
+    : m_refCount(1), m_needsBuild(true), m_unknownString10(), m_unknownString14(),
+      m_hudIcons()
+{
+     
+     
+    m_hudIcons.weaponIcon = "";
+    m_hudIcons.altWeaponIcon = "";
+    m_hudIcons.selectIcon = "";
+    m_hudIcons.specialAbilityIcon = "";
+    m_hudIcons.crosshairIcon = "";
+    m_hudIcons.altCrosshairIcon = "";
+
+    m_hudInfo.showOnCamModes.push_back(1);
+    m_hudInfo.crosshairIconSize = 32;
+    m_hudInfo.hudName = " ";
+    m_hudInfo.guiIndex = 5;
+    m_hudInfo.altGuiIndex = -1;
+    m_hudInfo.deviationFactor = 10;
+    m_hudInfo.maxVisualDeviation = 1000;
+    m_hudInfo.minVisualDeviation = 0;
+    m_hudInfo.enablePostProcessingOnGuiIndex = -1;
+    m_hudInfo.hasMag = true;
+    m_hudInfo.hasFireRate = true;
+    m_hudInfo.hasRangeFinder = false;
+    m_hudInfo.switchGuiOnCamera = false;
+    m_hudInfo.enableMouse = false;
+    m_hudInfo.showClips = true;
+    m_hudInfo.showAmmo = true;
+    m_hudInfo.showInfo = true;
+    m_hudInfo.disableOnSprint = false;
+    m_hudInfo.displaySelectOnActivation = false;
+    m_hudInfo.firstLockSound = "";
+    m_hudInfo.secondLockSound = "";
+    m_hudInfo.overheatSound = "";
+}
+
+WeaponHudCompTemplate::~WeaponHudCompTemplate() {}
+void WeaponHudCompTemplate::addRef() { ++m_refCount; }
+int WeaponHudCompTemplate::getRef() { return m_refCount; }
+int WeaponHudCompTemplate::release()
+{
+    int remaining = m_refCount; --remaining; m_refCount = remaining;
+    if (!remaining)
+        delete this;
+    return remaining;
+}
+void* WeaponHudCompTemplate::queryInterface(unsigned int iid) const
+{
+    if (iid == IID_IBase || iid == IID_IObjectTemplateComponent || iid == IID_IWeaponHudCompTemplate)
+        return const_cast<WeaponHudCompTemplate*>(this);
+    if (iid == io::IID_IConsoleSaveable)
+        return static_cast<io::IConsoleSaveable*>(const_cast<WeaponHudCompTemplate*>(this));
+    return 0;
+}
+ 
+unsigned int WeaponHudCompTemplate::getClassID() const { return CID_WeaponHudCompTemplate; }
+ 
+unsigned int WeaponHudCompTemplate::getInterfaceID() { return IID_IWeaponHudCompTemplate; }
+ 
+IObjectComponent* WeaponHudCompTemplate::createComponent()
+{
+    if (m_needsBuild)
+        m_needsBuild = false;
+    return new WeaponHudComp(this);
+}
+void WeaponHudCompTemplate::objectCreated(IObject*) {}
+void WeaponHudCompTemplate::objectDestroyed(IObject*) {}
+void WeaponHudCompTemplate::setTemplate(IObjectTemplate*) {}
+void* WeaponHudCompTemplate::queryImplementation(unsigned int cid)
+{
+    return cid == getClassID() ? this : 0;
+}
+
+void WeaponHudCompTemplate::setGuiIndex(int value) { m_hudInfo.guiIndex = value; }
+int WeaponHudCompTemplate::getGuiIndex() { return m_hudInfo.guiIndex; }
+void WeaponHudCompTemplate::setAltGuiIndex(int value) { m_hudInfo.altGuiIndex = value; }
+int WeaponHudCompTemplate::getAltGuiIndex() { return m_hudInfo.altGuiIndex; }
+ 
+void WeaponHudCompTemplate::setHudName(std::string value)
+{
+    m_hudInfo.hudName = value;
+    m_hudInfo.hudSid = value;
+}
+ 
+void WeaponHudCompTemplate::setHudSid(std::string value) { setHudName(value); }
+std::string WeaponHudCompTemplate::getHudName() { return m_hudInfo.hudName; }
+std::string WeaponHudCompTemplate::getHudSid() { return m_hudInfo.hudSid; }
+ 
+void WeaponHudCompTemplate::setEnableMouse(bool value) { m_hudInfo.enableMouse = value; }
+ 
+bool WeaponHudCompTemplate::getEnableMouse() { return m_hudInfo.enableMouse; }
+
+ 
+void WeaponHudCompTemplate::setWeaponIcon(std::string value) { m_hudIcons.weaponIcon = value; }
+ 
+std::string WeaponHudCompTemplate::getWeaponIcon() { return m_hudIcons.weaponIcon; }
+ 
+void WeaponHudCompTemplate::setAltWeaponIcon(std::string value) { m_hudIcons.altWeaponIcon = value; }
+ 
+std::string WeaponHudCompTemplate::getAltWeaponIcon() { return m_hudIcons.altWeaponIcon; }
+ 
+void WeaponHudCompTemplate::setSpecialAbilityIcon(std::string value)
+{
+    m_hudIcons.specialAbilityIcon = value;
+}
+ 
+std::string WeaponHudCompTemplate::getSpecialAbilityIcon() { return m_hudIcons.specialAbilityIcon; }
+ 
+void WeaponHudCompTemplate::setSelectIcon(std::string value) { m_hudIcons.selectIcon = value; }
+ 
+std::string WeaponHudCompTemplate::getSelectIcon() { return m_hudIcons.selectIcon; }
+ 
+void WeaponHudCompTemplate::setCrosshairIcon(std::string value) { m_hudIcons.crosshairIcon = value; }
+ 
+std::string WeaponHudCompTemplate::getCrosshairIcon() { return m_hudIcons.crosshairIcon; }
+void WeaponHudCompTemplate::setCrosshairIconSize(int value) { m_hudInfo.crosshairIconSize = value; }
+int WeaponHudCompTemplate::getCrosshairIconSize() { return m_hudInfo.crosshairIconSize; }
+ 
+void WeaponHudCompTemplate::setAltCrosshairIcon(std::string value)
+{
+    m_hudIcons.altCrosshairIcon = value;
+}
+ 
+std::string WeaponHudCompTemplate::getAltCrosshairIcon() { return m_hudIcons.altCrosshairIcon; }
+ 
+void WeaponHudCompTemplate::setAmmoBarFrontIcon(std::string value)
+{
+    m_hudIcons.ammoBarFrontIcon = value;
+}
+ 
+std::string WeaponHudCompTemplate::getAmmoBarFrontIcon() { return m_hudIcons.ammoBarFrontIcon; }
+ 
+void WeaponHudCompTemplate::setAmmoBarBackIcon(std::string value)
+{
+    m_hudIcons.ammoBarBackIcon = value;
+}
+ 
+std::string WeaponHudCompTemplate::getAmmoBarBackIcon() { return m_hudIcons.ammoBarBackIcon; }
+ 
+void WeaponHudCompTemplate::setClipIcon(std::string value) { m_hudIcons.clipIcon = value; }
+ 
+std::string WeaponHudCompTemplate::getClipIcon() { return m_hudIcons.clipIcon; }
+ 
+void WeaponHudCompTemplate::setAmmoIcon(std::string value) { m_hudIcons.ammoIcon = value; }
+ 
+std::string WeaponHudCompTemplate::getAmmoIcon() { return m_hudIcons.ammoIcon; }
+
+ 
+void WeaponHudCompTemplate::setHasFireRate(bool value) { m_hudInfo.hasFireRate = value; }
+ 
+bool WeaponHudCompTemplate::getHasFireRate() { return m_hudInfo.hasFireRate; }
+ 
+void WeaponHudCompTemplate::setHasMag(bool value) { m_hudInfo.hasMag = value; }
+ 
+bool WeaponHudCompTemplate::getHasMag() { return m_hudInfo.hasMag; }
+void WeaponHudCompTemplate::setHasRangeFinder(bool value) { m_hudInfo.hasRangeFinder = value; }
+bool WeaponHudCompTemplate::getHasRangeFinder() { return m_hudInfo.hasRangeFinder; }
+void WeaponHudCompTemplate::setSwitchGuiOnCamera(bool value) { m_hudInfo.switchGuiOnCamera = value; }
+bool WeaponHudCompTemplate::getSwitchGuiOnCamera() { return m_hudInfo.switchGuiOnCamera; }
+ 
 /* RECON_SIMILAR 33:16980 -> 33:52919 dice::hfe::world::VehicleHudCompTemplate::setShowOnCamMode(int) [53/53] */ void WeaponHudCompTemplate::setShowOnCamMode(int mode)
-/* RECON: different 33:16980 */ /* recon:slot_33_16980 */ {
+{
     m_hudInfo.showOnCamModes.clear();
     m_hudInfo.showOnCamModes.push_back(mode);
-} /* end:slot_33_16980 */
-}
-}
-}
-namespace dice {
-namespace hfe {
-namespace world {
-void WeaponHudCompTemplate::addShowOnCamMode(int mode) /* recon:slot_33_47136 */ { m_hudInfo.showOnCamModes.push_back(mode); } /* end:slot_33_47136 */
-}
-}
-}
-namespace dice {
-namespace hfe {
-namespace world {
+} 
+ 
+void WeaponHudCompTemplate::addShowOnCamMode(int mode) { m_hudInfo.showOnCamModes.push_back(mode); }
+ 
 /* RECON_SIMILAR 33:43249 -> 33:42721 dice::hfe::world::VehicleHudCompTemplate::getShowOnCamMode(int) [24/24] */ bool WeaponHudCompTemplate::getShowOnCamMode(int mode)
-/* recon:slot_33_43249 */ {
+{
     for (int i = 0; i < static_cast<int>(m_hudInfo.showOnCamModes.size()); ++i)
     {
         if (m_hudInfo.showOnCamModes[i] == mode)
             return true;
     }
     return false;
-} /* end:slot_33_43249 */
+} 
+ 
+void WeaponHudCompTemplate::setShowAmmo(bool value) { m_hudInfo.showAmmo = value; }
+ 
+bool WeaponHudCompTemplate::getShowAmmo() { return m_hudInfo.showAmmo; }
+ 
+void WeaponHudCompTemplate::setShowClips(bool value) { m_hudInfo.showClips = value; }
+ 
+bool WeaponHudCompTemplate::getShowClips() { return m_hudInfo.showClips; }
+void WeaponHudCompTemplate::setDeviationFactor(int value) { m_hudInfo.deviationFactor = value; }
+int WeaponHudCompTemplate::getDeviationFactor() { return m_hudInfo.deviationFactor; }
+void WeaponHudCompTemplate::setMaxVisualDeviation(int value) { m_hudInfo.maxVisualDeviation = value; }
+int WeaponHudCompTemplate::getMaxVisualDeviation() { return m_hudInfo.maxVisualDeviation; }
+void WeaponHudCompTemplate::setMinVisualDeviation(int value) { m_hudInfo.minVisualDeviation = value; }
+int WeaponHudCompTemplate::getMinVisualDeviation() { return m_hudInfo.minVisualDeviation; }
+void WeaponHudCompTemplate::setEnablePostProcessingOnGuiIndex(int value)
+{
+    m_hudInfo.enablePostProcessingOnGuiIndex = value;
 }
+int WeaponHudCompTemplate::getEnablePostProcessingOnGuiIndex()
+{
+    return m_hudInfo.enablePostProcessingOnGuiIndex;
 }
+void WeaponHudCompTemplate::setFirstLockSound(std::string value) { m_hudInfo.firstLockSound = value; }
+std::string WeaponHudCompTemplate::getFirstLockSound() { return m_hudInfo.firstLockSound; }
+ 
+void WeaponHudCompTemplate::setSecondLockSound(std::string value) { m_hudInfo.secondLockSound = value; }
+ 
+std::string WeaponHudCompTemplate::getSecondLockSound() { return m_hudInfo.secondLockSound; }
+ 
+void WeaponHudCompTemplate::setOverheatSound(std::string value) { m_hudInfo.overheatSound = value; }
+ 
+std::string WeaponHudCompTemplate::getOverheatSound() { return m_hudInfo.overheatSound; }
+void WeaponHudCompTemplate::setShowInfo(bool value) { m_hudInfo.showInfo = value; }
+ 
+bool WeaponHudCompTemplate::getShowInfo() { return m_hudInfo.showInfo; }
+void WeaponHudCompTemplate::setDisableOnSprint(bool value) { m_hudInfo.disableOnSprint = value; }
+bool WeaponHudCompTemplate::getDisableOnSprint() { return m_hudInfo.disableOnSprint; }
+void WeaponHudCompTemplate::setDisplaySelectOnActivation(bool value)
+{
+    m_hudInfo.displaySelectOnActivation = value;
 }
-namespace dice {
-namespace hfe {
-namespace world {
+ 
+bool WeaponHudCompTemplate::getDisplaySelectOnActivation()
+{
+    return m_hudInfo.displaySelectOnActivation;
+}
+
 bool WeaponHudCompTemplate::makeScript(io::IStream* stream)
-/* RECON: different 33:28296 */ /* recon:slot_33_28296 */ {
+{
     std::ostringstream out;
     if (!m_hudIcons.weaponIcon.empty())
         out << "ObjectTemplate.weaponHud.weaponIcon " << m_hudIcons.weaponIcon << std::endl;
@@ -108,7 +490,12 @@ bool WeaponHudCompTemplate::makeScript(io::IStream* stream)
 
     const std::string text = out.str();
     return stream->write(text.c_str(), static_cast<unsigned int>(text.size())) == text.size();
-} /* end:slot_33_28296 */
 }
-}
-}
+
+#if defined(_M_IX86)
+
+#endif
+
+}  
+}  
+}  

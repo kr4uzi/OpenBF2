@@ -1,4 +1,5 @@
-/* RECON: partial 33:952 */ #include "../../IO/Input/Input.h"
+#line 1 "Game/GameLogic/CombatArea.cpp"
+#include "../../IO/Input/Input.h"
 #include <iostream>
 #include "CombatArea.h"
 #include "../Objects/IPlayer.h"
@@ -16,7 +17,7 @@ static PlayerInputMap playerInputAxes[] = {
 };
 }
 bool CombatArea::checkIfActiveToPlayer(world::IPlayer* player)
-/* RECON: different 33:25328 */ /* recon:slot_33_25328 */ {
+{
     if (!player)
         return false;
 
@@ -47,10 +48,10 @@ bool CombatArea::checkIfActiveToPlayer(world::IPlayer* player)
     if (m_vehicleCategory == 5 && static_cast<unsigned int>(vehicleCategory - 2) <= 1u)
         return true;
     return false;
-} /* end:slot_33_25328 */
+} 
 
 bool CombatArea::checkPositionPolygon(const Vec3& position) const
-/* RECON: different 33:16638 */ /* recon:slot_33_16638 */ {
+{
     bool inside = false;
     const int count = static_cast<int>(m_points.size());
     if (count <= 0)
@@ -73,18 +74,18 @@ bool CombatArea::checkPositionPolygon(const Vec3& position) const
             inside = !inside;
     }
     return inside;
-} /* end:slot_33_16638 */
+} 
 
 bool CombatArea::checkPositionRect(const Vec3& position) const
-/* recon:slot_33_21924 */ {
+{
     if (position.x < m_minX || m_maxX < position.x ||
         position.z < m_minZ || m_maxZ < position.z)
         return false;
     return true;
-} /* end:slot_33_21924 */
+} 
 
 bool CombatArea::isClockwise() const
-/* RECON: different 33:14560 */ /* recon:slot_33_14560 */ {
+{
     const float dx = m_points[1].x - m_points[0].x;
     const float dz = m_points[1].y - m_points[0].y;
     Vec3 position;
@@ -92,6 +93,6 @@ bool CombatArea::isClockwise() const
     position.y = 0.0f;
     position.z = dx + (m_points[1].y + m_points[0].y) * 0.5f;
     return !checkPositionPolygon(position);
-} /* end:slot_33_14560 */
+} 
 }
 }

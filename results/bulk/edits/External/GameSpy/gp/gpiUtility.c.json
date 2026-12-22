@@ -1,0 +1,21 @@
+{
+  "edits": [
+    {
+      "new": "#line 40\nvoid\nstrzcpy(\n",
+      "old": "void\nstrzcpy(\n"
+    },
+    {
+      "new": "#line 90\nGPIBool\ngpiValueForKeyWithIndex(\n",
+      "old": "GPIBool\ngpiValueForKeyWithIndex(\n"
+    },
+    {
+      "new": "#line 275\nGPResult\ngpiReadKeyAndValue(\n",
+      "old": "GPResult\ngpiReadKeyAndValue(\n"
+    },
+    {
+      "new": "    return GPITrue;\n}\n\n#line 130\nGPIBool\ngpiValueForKey(\n",
+      "old": "    return GPITrue;\n}\n\nGPIBool\ngpiValueForKey(\n"
+    }
+  ],
+  "version": 1
+}

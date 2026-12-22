@@ -1,0 +1,13 @@
+{
+  "edits": [
+    {
+      "new": "private:\n      volatile int m_leafRefCount;\n",
+      "old": "private:\n      int m_leafRefCount;\n"
+    },
+    {
+      "new": "     \n      volatile int m_leafRefCount;\n",
+      "old": "     \n      int m_leafRefCount;\n"
+    }
+  ],
+  "version": 1
+}

@@ -1,0 +1,25 @@
+{
+  "edits": [
+    {
+      "new": "    Debug(DEBUGTYPE_6, \"IO/File/FileManager.cpp\", 70)\n",
+      "old": "    Debug(DEBUGTYPE_6, \"IO/File/FileManager.cpp\", 70, __FUNCTION__)\n"
+    },
+    {
+      "new": "    Debug(DEBUGTYPE_6, \"IO/File/FileManager.cpp\", 873) << \"Not used\";\n",
+      "old": "    Debug(DEBUGTYPE_6, \"IO/File/FileManager.cpp\", 873, __FUNCTION__) << \"Not used\";\n"
+    },
+    {
+      "new": "    Debug(DEBUGTYPE_7, \"IO/File/FileManager.cpp\", 723)\n",
+      "old": "    Debug(DEBUGTYPE_7, \"IO/File/FileManager.cpp\", 723, __FUNCTION__)\n"
+    },
+    {
+      "new": "    const unsigned long long ta =\n        ((unsigned long long)ia.lastWriteTimeHigh << 32) | (unsigned int)ia.lastWriteTimeLow;\n    const unsigned long long tb =\n        ((unsigned long long)ib.lastWriteTimeHigh << 32) | (unsigned int)ib.lastWriteTimeLow;\n    return ta >= tb;\n",
+      "old": "    if (ia.lastWriteTimeHigh != ib.lastWriteTimeHigh)\n        return ia.lastWriteTimeHigh > ib.lastWriteTimeHigh;\n    return ia.lastWriteTimeLow >= ib.lastWriteTimeLow;\n"
+    },
+    {
+      "new": "    int remaining = m_refCount; --remaining; m_refCount = remaining;\n",
+      "old": "    int remaining = --m_refCount;\n"
+    }
+  ],
+  "version": 1
+}

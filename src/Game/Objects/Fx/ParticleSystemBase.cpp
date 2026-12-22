@@ -1,0 +1,96 @@
+#line 1 "Game/Objects/Fx/ParticleSystemBase.cpp"
+ 
+#include "ParticleSystemBase.h"
+#include "ParticleSystemTemplates.h"
+#include "EffectBundle.h"
+#include "../../../Core/ClassManager.h"
+#include "../../../Core/Ids.h"
+#include "../../../Geom/ParticleSystem/ParticleSystemManager.h"
+
+namespace dice { namespace hfe {
+extern ClassManager* classManager;
+namespace world {
+
+ 
+ParticleSystemBase::ParticleSystemBase(const ParticleSystemTemplateBase* objectTemplate)
+    : Object(objectTemplate), m_instance(0)
+{
+    Object::updateFlags(0x1802, 0);
+}
+
+ 
+ParticleSystemBase::~ParticleSystemBase() {}
+
+ 
+void ParticleSystemBase::init() { Object::init(); }
+
+ 
+void ParticleSystemBase::destroy(bool force)
+{
+    if (m_instance)
+    {
+        if (m_parent && m_parent->getTemplate()->getClassID() == CID_EffectBundleTemplate)
+        {
+             
+             
+            static_cast<EffectBundle*>(m_parent)->removeParticleSystemInstance(m_instance);
+        }
+        geom::IParticleSystemManager* manager = static_cast<geom::IParticleSystemManager*>(
+            classManager->getSingleton(std::string("ParticleSystemManager")));
+        if (manager) manager->removeInstance(m_instance);
+    }
+    Object::destroy(force);
+}
+
+ 
+bool ParticleSystemBase::makeScript(io::IStream* stream) { return Object::makeScript(stream); }
+
+ 
+void ParticleSystemBase::handleUpdate(float, unsigned int)
+{
+    if (m_instance)
+    {
+        const Mat4& transform = getRelativeTransformation();
+        m_instance->reserved14(&transform);
+    }
+}
+
+ 
+void ParticleSystemBase::handleMessage(TemplateMessage message, IPlayer*, bool)
+{
+    if (m_instance && !m_parent)
+    {
+        if (message == static_cast<TemplateMessage>(64))
+        {
+            updateFlags(0, 1);
+            m_instance->reserved03(false);
+        }
+        if (message == static_cast<TemplateMessage>(65))
+        {
+            updateFlags(1, 0);
+            m_instance->reserved04();
+        }
+    }
+}
+
+ 
+void ParticleSystemBase::handleVisualUpdate(float, float)
+{
+    if (m_instance)
+    {
+        const Mat4& transform = getRelativeTransformation();
+        m_instance->reserved14(&transform);
+    }
+}
+
+ 
+float ParticleSystemBase::getVisualBoundingRadius() const
+{
+    if (!(m_flags & 1) && m_instance && m_instance->reserved05())
+        return m_instance->reserved38();
+    return 0.0f;
+}
+
+ 
+geom::IParticleSystemInstance* ParticleSystemBase::getParticleSystemInstance() { return m_instance; }
+} } }

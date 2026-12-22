@@ -1,0 +1,9 @@
+{
+  "edits": [
+    {
+      "new": "    const Real inverse = ((Real(1))/(root));\n    Registers n;\n    n.x = ((Real(v.x))*(inverse));\n    n.y = ((Real(v.y))*(inverse));\n    n.z = ((Real(v.z))*(inverse));\n    v = stored(n);\n",
+      "old": "    const Real inverse = ((Real(1))/(root));\n    v = stored({((Real(v.x))*(inverse)),((Real(v.y))*(inverse)),((Real(v.z))*(inverse))});\n"
+    }
+  ],
+  "version": 1
+}

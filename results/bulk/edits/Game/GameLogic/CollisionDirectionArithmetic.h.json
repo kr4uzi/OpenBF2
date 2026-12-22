@@ -1,0 +1,9 @@
+{
+  "edits": [
+    {
+      "new": "    const float squared=forwardSum?((((xx)+(yy)))+(zz)):((zz)+(((yy)+(xx))));\n",
+      "old": "    const float squared=forwardSum?((((xx)+(yy)))+(zz)):add(zz,((yy)+(xx)));\n"
+    }
+  ],
+  "version": 1
+}

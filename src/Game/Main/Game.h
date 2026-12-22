@@ -1,4 +1,9 @@
-#ifndef GAME_MAIN_GAME_H
+#line 1 "Game/Main/Game.h"
+ 
+ 
+ 
+
+#ifndef GAME_MAIN_GAME_H      
 #define GAME_MAIN_GAME_H
 
 #include "../IGame.h"
@@ -12,6 +17,7 @@
 namespace dice {
 namespace hfe {
 
+ 
 std::istream& operator>>(std::istream& stream, TargetChannel& channel);
 std::ostream& operator<<(std::ostream& stream, TargetChannel channel);
 
@@ -63,8 +69,12 @@ public:
     virtual void failedExitVehicle(int);
     virtual bool getAbortLoadLevel() const;
 
-    virtual void destroyPlayer(world::IPlayer*) = 0;
+     
+    virtual void destroyPlayer(world::IPlayer*) = 0;                 
 
+     
+     
+     
     void playbackRadioMessage(TargetChannel, ChannelMessageType, int, int, int);
     void outputChatString(TargetChannel, ChannelMessageType, int, int,
                           const std::string&);
@@ -78,6 +88,8 @@ public:
     void internal_exitPco(world::IObject*);
     void internal_exitPlayerPco(world::IObject*);
 
+     
+     
     bool registerGameEvents();
 
     void registerStaticNetworkables();
@@ -90,7 +102,7 @@ public:
 
 protected:
     MapInfo m_mapInfo;
-
+     
     unsigned int m_currentMapSize;
     std::list<io::PlayerInput> m_playerInputs;
     double m_lastDeltaTimeMark;
@@ -98,16 +110,28 @@ protected:
     ChannelMessageType m_currentType;
     int m_currentFlags;
     bool m_abortLoadingLevel;
-
+     
     int m_failedExitVehicleSoundId;
 };
 
+ 
 std::string getBF2Version();
 
+ 
+ 
+#if DEDICATED
 inline bool isDedicated() { return true; }
 inline bool isLightmapRenderingNode() { return false; }
-
-}
-}
-
+#else
+bool isDedicated();                          
+void setDedicated(bool dedicated);           
+ 
+ 
+bool isLightmapRenderingNode();              
+void setLightmapRenderingNode(bool node);    
 #endif
+
+}  
+}  
+
+#endif  

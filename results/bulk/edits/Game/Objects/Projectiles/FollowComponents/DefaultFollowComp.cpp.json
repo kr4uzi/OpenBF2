@@ -1,0 +1,33 @@
+{
+  "edits": [
+    {
+      "new": "    const FollowVector prediction={\n        (((((((arrival))*((velocity.x))))*((factor))))+((target.x))),\n        (((((((arrival))*((velocity.y))))*((factor))))+((target.y))),\n        (((((((arrival))*((velocity.z))))*((factor))))+((target.z)))};\n    const FollowVector offset={((prediction.x)-((origin.x))),\n        ((prediction.y)-((origin.y))),((prediction.z)-((origin.z)))};\n    { FollowPrediction ret_={followStore(prediction),followStore(offset)}; return ret_; }\n",
+      "old": "    const auto lane=[&](float speed,float at) {\n        return (((((((arrival))*((speed))))*((factor))))+((at)));\n    };\n    const FollowVector prediction={lane(velocity.x,target.x),lane(velocity.y,target.y),\n                                   lane(velocity.z,target.z)};\n    { FollowPrediction ret_={followStore(prediction),followStore({((prediction.x)-((origin.x))),\n        ((prediction.y)-((origin.y))),((prediction.z)-((origin.z)))})}; return ret_; }\n"
+    },
+    {
+      "new": "    const FollowVector forward = {transformation.m[8], transformation.m[9],\n                                  transformation.m[10]};\n",
+      "old": "    const auto forward = followLoad({transformation.m[8], transformation.m[9],\n                                     transformation.m[10]});\n"
+    },
+    {
+      "new": "            const FollowVector scaled = {((stored.x)*(inverse)),\n                                         ((stored.y)*(inverse)),\n                                         ((stored.z)*(inverse))};\n            storedRight = followStore(scaled);\n",
+      "old": "            storedRight = followStore({((stored.x)*(inverse)),\n                                      ((stored.y)*(inverse)),\n                                      ((stored.z)*(inverse))});\n"
+    },
+    {
+      "new": "            const FollowVector scaled = {((stored.x)*(inverse)),\n                                         ((stored.y)*(inverse)),\n                                         ((stored.z)*(inverse))};\n            storedUp = followStore(scaled);\n",
+      "old": "            storedUp = followStore({((stored.x)*(inverse)),\n                                   ((stored.y)*(inverse)),\n                                   ((stored.z)*(inverse))});\n"
+    },
+    {
+      "new": "    const FollowVector initialOffset = {\n        (((firstTargetPosition.x))-((projectilePosition.x))),\n        (((firstTargetPosition.y))-((projectilePosition.y))),\n        (((firstTargetPosition.z))-((projectilePosition.z)))};\n    Vec3 direction = followStore(initialOffset);\n",
+      "old": "    Vec3 direction = followStore({\n        (((firstTargetPosition.x))-((projectilePosition.x))),\n        (((firstTargetPosition.y))-((projectilePosition.y))),\n        (((firstTargetPosition.z))-((projectilePosition.z)))});\n"
+    },
+    {
+      "new": "    const FollowVector dirVec = followLoad(direction);\n    const FollowVector row0 = {(transformation.m[0]),(transformation.m[1]),(transformation.m[2])};\n    const FollowVector row1 = {(transformation.m[4]),(transformation.m[5]),(transformation.m[6])};\n    const FollowVector row2 = {(transformation.m[8]),(transformation.m[9]),(transformation.m[10])};\n    FollowVector local={followDot(row0,dirVec),followDot(row1,dirVec),followDot(row2,dirVec)};\n    Vec3 localDirection=followStore(local);\n    if (distance != 0.0f) {\n        const __typeof__((((1))/((distance)))) inverse = (((1))/((distance)));\n        const FollowVector scaledLocal = {((local.x)*(inverse)),((local.y)*(inverse)),\n                                          ((local.z)*(inverse))};\n        localDirection=followStore(scaledLocal);\n    }\n",
+      "old": "    const auto row=[&](unsigned int i) {\n        return followDot({(transformation.m[i]),(transformation.m[i+1]),\n                          (transformation.m[i+2])},followLoad(direction));\n    };\n    FollowVector local={row(0),row(4),row(8)};\n    Vec3 localDirection=followStore(local);\n    if (distance != 0.0f) {\n        const __typeof__((((1))/((distance)))) inverse = (((1))/((distance)));\n        localDirection=followStore({((local.x)*(inverse)),((local.y)*(inverse)),\n                                    ((local.z)*(inverse))});\n    }\n"
+    },
+    {
+      "new": "    int remaining = m_refCount; --remaining; m_refCount = remaining;\n",
+      "old": "    const int remaining = --m_refCount;\n"
+    }
+  ],
+  "version": 1
+}

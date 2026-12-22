@@ -1,19 +1,36 @@
-#ifndef CORE_HASH_H
+#line 1 "Core/Hash.h"
+ 
+ 
+ 
+ 
+ 
+ 
+
+#ifndef CORE_HASH_H      
 #define CORE_HASH_H
 
 #include <string>
-#include <string.h>
+#include <string.h>      
 
 namespace dice {
 namespace hfe {
 
+ 
+ 
 unsigned int calcStringHashValueNoCase(const std::string&);
 
+ 
 inline int hashKeyStrCaseCmp(const char* a, const char* b)
 {
+#ifdef _MSC_VER
+    return _stricmp(a, b);
+#else
     return strcasecmp(a, b);
+#endif
 }
 
+ 
+ 
 struct StringHashNoCaseHashFunc
 {
     unsigned int operator()(const std::string& s) const { return calcStringHashValueNoCase(s); }
@@ -24,13 +41,18 @@ struct StringHashNoCaseHashFunc
     }
 };
 
+ 
+ 
 struct StringHashFunc
 {
     unsigned int operator()(const std::string& s) const { return calcStringHashValueNoCase(s); }
 
+     
     static bool equals(const std::string& stored, const std::string& key) { return stored == key; }
 };
 
+ 
+ 
 struct UIntHashFunc
 {
     unsigned int operator()(unsigned int key) const { return key; }
@@ -44,15 +66,24 @@ class Hash
 public:
     struct Node
     {
-        Node*        next;
-        K            key;
-        V            value;
+        Node*        next;      
+        K            key;       
+        V            value;     
     };
 
+     
+     
+     
+     
+ 
+ 
+ 
+ 
     explicit Hash(unsigned int maxSize = 3011)
     {
         m_maxSize = maxSize;
 
+         
         m_hashFunc = 0;
 
         m_buckets = new Node*[m_maxSize];
@@ -60,12 +91,21 @@ public:
             m_buckets[i] = 0;
     }
 
+     
+ 
+ 
     ~Hash()
     {
         clear();
         delete[] m_buckets;
     }
 
+     
+     
+ 
+ 
+ 
+ 
     bool exists(const K& key, unsigned int bucket) const
     {
         for (Node* n = m_buckets[bucket]; n != 0; n = n->next)
@@ -76,6 +116,8 @@ public:
         return false;
     }
 
+     
+     
     void insert(const K& key, const V& value, unsigned int bucket)
     {
         Node* n  = new Node;
@@ -85,6 +127,12 @@ public:
         m_buckets[bucket] = n;
     }
 
+     
+     
+ 
+ 
+ 
+ 
     bool get(const K& key, V& value) const
     {
         for (Node* n = m_buckets[bucketOf(key)]; n != 0; n = n->next)
@@ -98,6 +146,13 @@ public:
         return false;
     }
 
+     
+     
+ 
+ 
+ 
+ 
+ 
     void clear()
     {
         for (unsigned int i = 0; i < m_maxSize; ++i)
@@ -107,12 +162,14 @@ public:
             {
                 Node* dead = n;
                 n = n->next;
-                delete dead;
+                delete dead;           
             }
             m_buckets[i] = 0;
         }
     }
 
+     
+     
     bool remove(const K& key)
     {
         const unsigned int bucket = bucketOf(key);
@@ -137,6 +194,16 @@ public:
 
     unsigned int bucketOf(const K& key) const { return HashFunc()(key) % m_maxSize; }
 
+     
+     
+     
+     
+     
+     
+     
+     
+ 
+ 
     bool insertUnique(const K& key, const V& value)
     {
         const unsigned int bucket = bucketOf(key);
@@ -145,24 +212,26 @@ public:
         insert(key, value, bucket);
         return true;
     }
-
+     
     bool exists(const K& key) const          { return exists(key, bucketOf(key)); }
     void insert(const K& key, const V& value) { insert(key, value, bucketOf(key)); }
 
 private:
-
+     
     Hash(const Hash&);
     Hash& operator=(const Hash&);
 
 public:
-
-    Node**       m_buckets;
-    unsigned int m_maxSize;
-    const void*  m_hashFunc;
-
+     
+     
+     
+    Node**       m_buckets;     
+    unsigned int m_maxSize;     
+    const void*  m_hashFunc;    
+                                
 };
 
-}
-}
+}  
+}  
 
-#endif
+#endif  

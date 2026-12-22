@@ -1,0 +1,9 @@
+{
+  "edits": [
+    {
+      "new": "    for (int k=0; k<6; ++k)\n        result=result*factors[order[k]];\n",
+      "old": "    for (__typeof__((order).begin()) ir0_1218=(order).begin(), er0_1218=(order).end(); ir0_1218!=er0_1218; ++ir0_1218) if (bool fr0_1218=false) {} else for (int i=*ir0_1218; !fr0_1218; fr0_1218=true)result=((result)*((factors[i])));\n"
+    }
+  ],
+  "version": 1
+}

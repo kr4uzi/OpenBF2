@@ -1,0 +1,9 @@
+{
+  "edits": [
+    {
+      "new": "typedef float (*AsinAnswer)(float);\n",
+      "old": "using AsinAnswer=float (*)(float);\n"
+    }
+  ],
+  "version": 1
+}

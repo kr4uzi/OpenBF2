@@ -1,3 +1,4 @@
+#line 1 "Game/GameEvents/HandlePickupEvent.h"
 #ifndef GAME_GAMEEVENTS_HANDLEPICKUPEVENT_H
 #define GAME_GAMEEVENTS_HANDLEPICKUPEVENT_H
 

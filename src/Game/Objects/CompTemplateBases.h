@@ -1,4 +1,9 @@
-#ifndef GAME_OBJECTS_COMPTEMPLATEBASES_H
+#line 1 "Game/Objects/CompTemplateBases.h"
+ 
+ 
+ 
+
+#ifndef GAME_OBJECTS_COMPTEMPLATEBASES_H      
 #define GAME_OBJECTS_COMPTEMPLATEBASES_H
 
 #include <iosfwd>
@@ -26,17 +31,31 @@ class ObjectTemplate;
 class IObjectTemplate;
 class IObjectComponent;
 
+ 
+ 
+#define BF2_COMP_TEMPLATE_CONTRACT                                          \
+    virtual unsigned int getClassID() const;                                \
+    virtual unsigned int getInterfaceID();                                  \
+    virtual void  objectCreated(IObject*);                                  \
+    virtual void  objectDestroyed(IObject*);                                \
+    virtual void  setTemplate(IObjectTemplate*);                            \
+    virtual void* queryImplementation(unsigned int)
+
+ 
 class RecoilCompTemplate : public IWeaponCompTemplate, public io::IConsoleSaveable
 { public:
           RecoilCompTemplate();
-          virtual unsigned int getClassID() const; virtual unsigned int getInterfaceID(); virtual void objectCreated(IObject*); virtual void objectDestroyed(IObject*); virtual void setTemplate(IObjectTemplate*); virtual void* queryImplementation(unsigned int);
+          BF2_COMP_TEMPLATE_CONTRACT;
           virtual IObjectComponent* createComponent() = 0;
-          virtual ~RecoilCompTemplate();
-          virtual bool makeScript(io::IStream*);
+          virtual ~RecoilCompTemplate();                   
+          virtual bool makeScript(io::IStream*);           
 };
 
-enum TargetSystem
-{
+ 
+
+#ifndef ENUMDEF_TargetSystem
+#define ENUMDEF_TargetSystem
+enum TargetSystem {
     TSNone        = 0,
     TSHeatSeeking = 1,
     TSLaserGuided = 2,
@@ -44,6 +63,8 @@ enum TargetSystem
     TSTVGuided    = 4,
     TSParabellic  = 5
 };
+#endif
+
 
 std::ostream& operator<<(std::ostream&, TargetSystem);
 std::istream& operator>>(std::istream&, TargetSystem&);
@@ -64,6 +85,7 @@ class TargetCompTemplate : public IWeaponCompTemplate, public io::IConsoleSaveab
     virtual void  setTemplate(IObjectTemplate*);
     virtual void* queryImplementation(unsigned int);
     virtual bool  makeScript(io::IStream*);
+     
 
     void setTargetInput(io::PlayerInputMap value) { m_targetInput = value; }
     io::PlayerInputMap getTargetInput() const { return m_targetInput; }
@@ -87,27 +109,31 @@ class TargetCompTemplate : public IWeaponCompTemplate, public io::IConsoleSaveab
     TargetSystem getTargetSystem() const { return m_targetSystem; }
 
 protected:
-      int m_refCount;
+      volatile int m_refCount;
       io::PlayerInputMap m_targetInput;
       std::string m_unresolvedString;
-
+     
+     
+     
+     
       unsigned char m_unresolved14[12];
       std::string m_onLockChangeToWeaponName;
       bool m_onLockChangeToWeapon;
       bool m_sendVehicleLockWarning;
-
+                  
       std::string m_connectionEffect;
       bool m_connectionEffectOnlyWhenZoomed;
-
+                  
       float m_maxDistance;
       bool m_setTargetAtMaxDistance;
       bool m_useCameraDirectionToTarget;
-
+                  
       TargetSystem m_targetSystem;
 };
 
-}
-}
-}
 
-#endif
+}  
+}  
+}  
+
+#endif  

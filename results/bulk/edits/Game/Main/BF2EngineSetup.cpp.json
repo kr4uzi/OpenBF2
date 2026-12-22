@@ -1,0 +1,13 @@
+{
+  "edits": [
+    {
+      "new": "extern const unsigned int CID_UnixFileSystem;        \nextern const unsigned int CID_ZipArchiveHandler;     \n\nclass IFileSystem;\nclass IArchiveHandler;\n\n// external-linkage copies so they can be used as SmartItf template arguments\nextern const unsigned int IID_IFileSystemArg = IID_IFileSystem;\nextern const unsigned int IID_IArchiveHandlerArg = IID_IArchiveHandler;\n",
+      "old": "extern const unsigned int IID_IFileSystem;           \nextern const unsigned int IID_IArchiveHandler;       \nextern const unsigned int CID_UnixFileSystem;        \nextern const unsigned int CID_ZipArchiveHandler;     \n\nclass IFileSystem;\nclass IArchiveHandler;\n"
+    },
+    {
+      "new": "    SmartItf<io::IFileSystem,     &io::IID_IFileSystemArg>     fileSystem;\n    SmartItf<io::IArchiveHandler, &io::IID_IArchiveHandlerArg> archiveHandler;\n",
+      "old": "    SmartItf<io::IFileSystem,     &io::IID_IFileSystem>     fileSystem;\n    SmartItf<io::IArchiveHandler, &io::IID_IArchiveHandler> archiveHandler;\n"
+    }
+  ],
+  "version": 1
+}

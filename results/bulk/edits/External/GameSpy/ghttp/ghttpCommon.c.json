@@ -1,0 +1,9 @@
+{
+  "edits": [
+    {
+      "new": "#line 447\nstatic GHTTPBool ghiParseProxyServer\n",
+      "old": "static GHTTPBool ghiParseProxyServer\n"
+    }
+  ],
+  "version": 1
+}

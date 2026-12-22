@@ -1,4 +1,11 @@
-#ifndef PHYSICS_BSP_H
+#line 1 "Physics/Bsp.h"
+ 
+ 
+ 
+ 
+ 
+
+#ifndef PHYSICS_BSP_H      
 #define PHYSICS_BSP_H
 
 #include <vector>
@@ -13,62 +20,67 @@ namespace io { class IStream; }
 
 namespace world {
 
-struct CollisionFace;
+struct CollisionFace;                             
 class  BspV8;
 struct Bsp;
 
+ 
 bool rayIntersectsBoundingBox(const Vec3& origin, const Vec3& inverseDirection,
                                const LocalBoundingBox& bounds);
 
+ 
+ 
 struct BspNode
 {
-    struct Face
+    struct Face                                   
     {
-        int            lastQueryStamp;
-        Vec3           normal;
-        unsigned short material;
-        unsigned short v0, v1, v2;
+        int            lastQueryStamp;            
+        Vec3           normal;                    
+        unsigned short material;                  
+        unsigned short v0, v1, v2;                
     };
 
     struct SplitPlane
     {
-        Vec3 point;
-        Vec3 normal;
+        Vec3 point;                               
+        Vec3 normal;                              
     };
 
     struct Context
     {
-        const std::vector<Vec3>* vertices;
-        Vec3 origin;
-        Vec3 end;
-        Vec3 inverseDirection;
-        unsigned char unused28[4];
-        bool backFaces;
-        bool noFacingFilter;
-        bool firstHit;
-        Vec3 closestPoint;
-        float closestAlong;
-        float closestPlaneDistance;
+        const std::vector<Vec3>* vertices;         
+        Vec3 origin;                              
+        Vec3 end;                                 
+        Vec3 inverseDirection;                    
+        unsigned char unused28[4];                 
+        bool backFaces;                           
+        bool noFacingFilter;                      
+        bool firstHit;                            
+        Vec3 closestPoint;                        
+        float closestAlong;                       
+        float closestPlaneDistance;               
     };
 
-    int      faceCount;
-    Face**   faces;
-    Vec3     planePoint;
-    Vec3     planeNormal;
-    BspNode* childNode1;
-    BspNode* childNode2;
+    int      faceCount;                           
+    Face**   faces;                               
+    Vec3     planePoint;                          
+    Vec3     planeNormal;                         
+    BspNode* childNode1;                          
+    BspNode* childNode2;                          
 
-    BspNode();
-    void destroy();
-    void addFace(Face* face);
+    BspNode();                                    
+    void destroy();                               
+    void addFace(Face* face);                     
 
-    bool getCollidingFaces(bool frontFaces) const;
-
+     
+    bool getCollidingFaces(bool frontFaces) const;    
+                                                      
     bool getCollidingFacesInsideCapsule() const;
     bool getCollidingFacesInsideSphere() const;
     bool getAllFaces(bool frontFaces) const;
-    void printInfo(int depth);
-
+    void printInfo(int depth);                        
+     
+     
     bool load(io::IStream* stream, Face**& faceLists, Face*& faceRecords, BspNode*& nodes);
     bool save(io::IStream* stream, const Bsp& bsp) const;
     void autoSplit(const LocalBoundingBox& bounds, Bsp& bsp);
@@ -81,103 +93,146 @@ struct BspNode
     const Face* getClosestFace(Context& context, const LocalBoundingBox& bounds) const;
 };
 
+ 
+ 
 struct Bsp
 {
-    unsigned char m_flag0;
-
-    BspNode  bspNode;
-    int      m_numFaces;
-
-    int      m_numNodes;
-    void*    m_pool34;
-    void*    m_pool38;
-    int      m_faceListSlots;
-    float    m_minSplitSize;
-    int      m_minSplitFaces;
-    const std::vector<Vec3>* m_buildVertices;
-    int      m_totalFaceRefs;
-    BspV8*   bspV8;
+    unsigned char m_flag0;                        
+                                                  
+    BspNode  bspNode;                             
+    int      m_numFaces;                          
+                                                  
+    int      m_numNodes;                          
+    void*    m_pool34;                            
+    void*    m_pool38;                            
+    int      m_faceListSlots;                     
+    float    m_minSplitSize;                      
+    int      m_minSplitFaces;                     
+    const std::vector<Vec3>* m_buildVertices;     
+    int      m_totalFaceRefs;                     
+    BspV8*   bspV8;                               
 
     Bsp();
     ~Bsp();
-    void destroy();
+    void destroy();                               
 
+     
+     
     bool load(io::IStream* stream, const std::vector<Vec3>* vertices,
               const std::vector<CollisionFace>* faces);
-
+     
+     
     bool build(const std::vector<Vec3>* vertices, const std::vector<CollisionFace>* faces, int a4);
-    bool save(io::IStream* stream) const;
+    bool save(io::IStream* stream) const;         
 
+     
+     
+     
+     
+     
     bool getCollidingFaces(std::vector<const BspNode::Face*>& out, const Vec3& p0, const Vec3& p1,
                            bool frontFaces) const;
-
+     
+     
     bool getCollidingFacesInsideCapsule(std::vector<const BspNode::Face*>& out, const Vec3& p0,
                                         const Vec3& p1, float radius) const;
-
+     
+     
+     
     const BspNode::Face* getClosestFace(Vec3* outPoint, float* outT, float* outPlaneDist,
                                         const Vec3& p0, const Vec3& dir,
                                         const LocalBoundingBox& box, const std::vector<Vec3>& verts,
                                         bool noFacingFilter, bool backFaces, bool firstHit) const;
 
+     
     int getFaceIndex(const BspNode::Face* face) const;
-
+     
+     
     unsigned int findFaceIndex(const BspNode::Face* face) const;
-    int  getApproxBspSize() const;
-    void printInfo();
+    int  getApproxBspSize() const;                
+    void printInfo();                             
 
+     
     BspNode* allocateNewBspNode(std::vector<BspNode::Face*>& faces);
     BspNode::Face** allocateNewFaceList(int count);
 
-    static int m_totalCheckedFaces;
-
+    static int m_totalCheckedFaces;               
+                                                  
+                                                  
 };
 
+ 
+ 
+ 
 class BspV8
 {
 public:
-    struct Node
+    struct Node                                   
     {
         float        split;
         unsigned int flags;
         unsigned int child[2];
     };
 
+     
+     
     struct SearchContext
     {
-        int   collectAll;
-
-        bool  done;
-        Vec3  origin;
-        Vec3  dir;
-        float epsilon;
-        float radius;
-        bool  backFaces;
-
-        bool  noFacingFilter;
-
-        bool  firstHit;
-
-        std::vector<const BspNode::Face*>* result;
-        const BspNode::Face* closestFace;
-        Vec3  closestPoint;
-        float closestT;
-        float closestPlaneDist;
+        int   collectAll;                         
+                                                  
+        bool  done;                               
+        Vec3  origin;                             
+        Vec3  dir;                                
+        float epsilon;                            
+        float radius;                             
+        bool  backFaces;                          
+                                                  
+                                                  
+        bool  noFacingFilter;                     
+                                                  
+                                                  
+        bool  firstHit;                           
+                                                  
+        std::vector<const BspNode::Face*>* result;    
+        const BspNode::Face* closestFace;         
+        Vec3  closestPoint;                       
+        float closestT;                           
+        float closestPlaneDist;                   
     };
 
     BspV8();
     ~BspV8();
 
+     
+     
+     
+     
+     
+     
+     
     bool load(io::IStream* stream, const std::vector<Vec3>* vertices,
               const std::vector<CollisionFace>* faces);
-
+     
+     
+     
     bool build(const std::vector<Vec3>* vertices, const std::vector<CollisionFace>* faces, int a4);
-    bool save(io::IStream* stream) const;
+    bool save(io::IStream* stream) const;         
 
+     
+     
+     
     void copyFaces(const std::vector<CollisionFace>* faces);
 
+     
+     
+     
+     
+     
     bool getCollidingFaces(std::vector<const BspNode::Face*>& out, const Vec3& p0, const Vec3& p1,
                            float radius, bool backFaces) const;
-
+     
+     
+     
     const BspNode::Face* getClosestFace(Vec3* outPoint, float* outT, float* outPlaneDist,
                                         const Vec3& p0, const Vec3& dir,
                                         bool noFacingFilter, bool backFaces, bool firstHit) const;
@@ -185,24 +240,24 @@ public:
     const std::vector<BspNode::Face>& getFaceVector() const { return m_faces; }
 
 private:
-
+     
     bool getCollidingFaces(const Node& node, float tMin, float tMax, SearchContext* ctx) const;
     bool getSphereCollidingFaces(const Node& node, SearchContext* ctx) const;
     bool copyCollidingFaces(SearchContext* ctx, unsigned int start, unsigned int count) const;
     bool findClosestFace(const Node& node, unsigned int side, SearchContext* ctx,
                          unsigned int start, unsigned int count) const;
 
-    mutable std::vector<BspNode::Face> m_faces;
-    Vec3                         m_min;
-    Vec3                         m_max;
-    std::vector<Node>            m_nodes;
-    std::vector<unsigned short>  m_faceIndices;
-    const std::vector<Vec3>*     m_vertices;
-    mutable int                  m_queryCounter;
+    mutable std::vector<BspNode::Face> m_faces;   
+    Vec3                         m_min;           
+    Vec3                         m_max;           
+    std::vector<Node>            m_nodes;         
+    std::vector<unsigned short>  m_faceIndices;   
+    const std::vector<Vec3>*     m_vertices;      
+    mutable int                  m_queryCounter;  
 };
 
-}
-}
-}
+}  
+}  
+}  
 
-#endif
+#endif  

@@ -1,0 +1,13 @@
+{
+  "edits": [
+    {
+      "new": "Vec3 hitPoint(0,0,0),hitNormal(0,0,0);\n",
+      "old": "Vec3 hitPoint{0,0,0},hitNormal{0,0,0};\n"
+    },
+    {
+      "new": "                for(std::vector<IObject*>::iterator it=objects.begin();it!=objects.end();++it)\n",
+      "old": "                for(__typeof__(objects.begin()) it = objects.begin();it!=objects.end();++it)\n"
+    }
+  ],
+  "version": 1
+}

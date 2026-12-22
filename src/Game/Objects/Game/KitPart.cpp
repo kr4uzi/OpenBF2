@@ -1,21 +1,73 @@
-/* RECON: partial 33:1340 */ #include "../../../IO/Input/Input.h"
+#line 1 "Game/Objects/Game/KitPart.cpp"
+ 
+ 
 #include "KitPart.h"
 #include "../../../Animation/BoneAnimation/BoneManager.h"
 #include "../../../Core/Ids.h"
 #include <utility>
-namespace dice {
-namespace hfe {
-namespace io {
-static PlayerInputMap playerInputAxes[] = {
-    PIYaw, PIPitch, PIRoll, PIThrottle,
-    PIMouseLookX, PIMouseLookY, PICameraX, PICameraY, PINone
-};
+
+namespace dice { namespace hfe { namespace world {
+
+KitPartTemplate::KitPartTemplate() : m_kitPartIndex(-1), m_rank(1) {}
+KitPartTemplate::~KitPartTemplate() {}
+unsigned int KitPartTemplate::getClassID() const { return CID_KitPartTemplate; }
+void* KitPartTemplate::queryImplementation(unsigned int cid)
+{
+    if (cid == CID_KitPartTemplate) return this;
+    return BundleTemplate::queryImplementation(cid);
 }
-namespace world {
+IObject* KitPartTemplate::createObject() const { return new KitPart(this); }
+void KitPartTemplate::setBoneName(std::string name)
+{
+    m_boneNameIndex = static_cast<short>(anim::BoneManager::getInstance().addBoneName(name));
+}
 const std::string& KitPartTemplate::getBoneName()
-/* recon:slot_33_46415 */ {
+{
     return anim::BoneManager::getInstance().getBoneName(m_boneNameIndex);
-} /* end:slot_33_46415 */
 }
+short KitPartTemplate::getBoneNameIndex() { return m_boneNameIndex; }
+ 
+void KitPartTemplate::setCopyLinksCount(int count) { m_copyLinksCount = count; }
+int KitPartTemplate::getCopyLinksCount() { return m_copyLinksCount; }
+
+ 
+ 
+ 
+void KitPartTemplate::setTeamGeometry(int team, std::string geometry)
+{
+    m_teamGeometry.insert(std::make_pair(team, geometry));
 }
+
+KitPart::KitPart(const KitPartTemplate* objectTemplate) : Bundle(objectTemplate), m_refCount(1) {}
+KitPart::~KitPart() {}
+void KitPart::addRef() { ++m_refCount; }
+int KitPart::getRef() { return m_refCount; }
+int KitPart::release()
+{
+    int count = m_refCount; --count; m_refCount = count;
+    if (!count) delete this;
+    return count;
 }
+void* KitPart::queryInterface(unsigned int iid) const
+{
+    KitPart* self = const_cast<KitPart*>(this);
+    if (iid == IID_IBase || iid == IID_IObject) return static_cast<IObject*>(self);
+    if (iid == IID_IKitPart) return static_cast<IKitPart*>(self);
+    if (iid == io::IID_IConsoleSaveable) return static_cast<io::IConsoleSaveable*>(self);
+    return 0;
+}
+int KitPart::getRank() const { return m_kitPartTemplate->m_rank; }
+int KitPart::getKitPartIndex() { return m_kitPartTemplate->m_kitPartIndex; }
+void KitPart::setTeam(int team)
+{
+    m_team = team;
+    const KitPartTemplate* objectTemplate = static_cast<const KitPartTemplate*>(m_template);
+    const __typeof__(objectTemplate->m_teamGeometry.find(team)) geometry = objectTemplate->m_teamGeometry.find(team);
+     
+    if (geometry == objectTemplate->m_teamGeometry.end())
+        (void)objectTemplate->m_teamGeometry.find(0);
+    if (geometry != objectTemplate->m_teamGeometry.end())
+        setGeometry(this, geometry->second);
+}
+
+} } }

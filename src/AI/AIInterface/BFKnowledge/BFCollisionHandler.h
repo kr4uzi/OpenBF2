@@ -1,3 +1,8 @@
+#line 1 "AI/AIInterface/BFKnowledge/BFCollisionHandler.h"
+ 
+ 
+ 
+
 #ifndef AI_AIINTERFACE_BFKNOWLEDGE_BFCOLLISIONHANDLER_H
 #define AI_AIINTERFACE_BFKNOWLEDGE_BFCOLLISIONHANDLER_H
 
@@ -35,7 +40,9 @@ public:
     virtual int handleProjectileMiss(int a, world::IObject* object, int b, const Vec3& at) = 0;
     virtual void reset() = 0;
     virtual void updateBotProjectiles() = 0;
-
+     
+     
+     
     virtual void addBotProjectile(int id, world::IObject* object, const Vec3& at) = 0;
     virtual void removeBotProjectile(int id) = 0;
     virtual bool botProjectilePassedPoint(int id) const = 0;
@@ -49,20 +56,20 @@ public:
 class BFCollisionHandler : public IBFCollisionHandler
 {
 public:
-
+     
     struct BotProjectile
     {
-        BotProjectile();
+        BotProjectile();      
 
-          world::IObject* m_object;
-          bool m_active;
-          bool m_passed;
-          Vec3 m_prePoint;
-          Vec3 m_postPoint;
-          Vec3 m_startPoint;
-          Vec3 m_targetPoint;
-          float m_passDistanceSq;
-          float m_maxHeight;
+          world::IObject* m_object;   
+          bool m_active;              
+          bool m_passed;              
+          Vec3 m_prePoint;            
+          Vec3 m_postPoint;           
+          Vec3 m_startPoint;          
+          Vec3 m_targetPoint;         
+          float m_passDistanceSq;     
+          float m_maxHeight;          
     };
 
     BFCollisionHandler();
@@ -91,13 +98,16 @@ public:
     virtual float botProjectileMaxHeight(int id);
 
 private:
-
+     
+       
+     
+     
       int m_count;
       BotProjectile** m_projectiles;
 };
 
-}
-}
-}
+}  
+}  
+}  
 
-#endif
+#endif  

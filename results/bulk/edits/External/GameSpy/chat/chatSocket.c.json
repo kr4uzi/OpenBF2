@@ -1,0 +1,37 @@
+{
+  "edits": [
+    {
+      "new": "#line 93\nstatic CHATBool ciBufferInit(ciBuffer * buffer)\n",
+      "old": "static CHATBool ciBufferInit(ciBuffer * buffer)\n"
+    },
+    {
+      "new": "#line 331\nstatic void ciSocketThinkSend(ciSocket * sock)\n",
+      "old": "static void ciSocketThinkSend(ciSocket * sock)\n"
+    },
+    {
+      "new": "#line 463\nCHATBool ciSocketSend(ciSocket * sock,\n",
+      "old": "CHATBool ciSocketSend(ciSocket * sock,\n"
+    },
+    {
+      "new": "#line 519\nCHATBool ciSocketSendf(ciSocket * sock,\n",
+      "old": "CHATBool ciSocketSendf(ciSocket * sock,\n"
+    },
+    {
+      "new": "#line 667\nCHATBool ciParseParam(const char *pText, ciServerMessage * message)\n",
+      "old": "CHATBool ciParseParam(const char *pText, ciServerMessage * message)\n"
+    },
+    {
+      "new": "#line 727\nstatic CHATBool ciParseMessage(ciSocket * sock, const char *sText)\n",
+      "old": "static CHATBool ciParseMessage(ciSocket * sock, const char *sText)\n"
+    },
+    {
+      "new": "#line 554\nstatic CHATBool ciParseUser(const char *pText, ciServerMessage * message)\n",
+      "old": "static CHATBool ciParseUser(const char *pText, ciServerMessage * message)\n"
+    },
+    {
+      "new": "#line 731\n",
+      "old": "#line 727\n"
+    }
+  ],
+  "version": 1
+}

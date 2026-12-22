@@ -1,0 +1,21 @@
+{
+  "edits": [
+    {
+      "new": "        , m_unresolved204()\n",
+      "old": "        , m_unresolved1F4(0x41A00000u, 0x40A00000u, 0x3F000000u, 0x3E4CCCCDu)\n        , m_unresolved204()\n"
+    },
+    {
+      "new": "        , m_skeleton1P(0)\n",
+      "old": "        , m_unresolved20C(0x3CA3D70Au, 0x3F733333u, 0x3E4CCCCDu)\n        , m_skeleton1P(0)\n"
+    },
+    {
+      "new": "        , m_ragdollLandedDelay(4.0f)\n    {\n        m_unresolved1F4[0] = 0x41A00000u;\n        m_unresolved1F4[1] = 0x40A00000u;\n        m_unresolved1F4[2] = 0x3F000000u;\n        m_unresolved1F4[3] = 0x3E4CCCCDu;\n        m_unresolved20C[0] = 0x3CA3D70Au;\n        m_unresolved20C[1] = 0x3F733333u;\n        m_unresolved20C[2] = 0x3E4CCCCDu;\n",
+      "old": "        , m_ragdollLandedDelay(4.0f)\n    {\n"
+    },
+    {
+      "new": "      volatile int   m_refCount3;\n",
+      "old": "      int   m_refCount3;\n"
+    }
+  ],
+  "version": 1
+}

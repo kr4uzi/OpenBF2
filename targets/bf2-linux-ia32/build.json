@@ -1,6 +1,46 @@
 {
   "defaults": {},
   "option_sets": {
+    "c": {
+      "compiler": "gcc-4.2",
+      "includes": [
+        "src",
+        "src/External/GameSpy",
+        "include",
+        "include/zlib"
+      ],
+      "kit": "gcc424-i386",
+      "options": [
+        "-O2",
+        "-march=pentium3",
+        "-D_LINUX",
+        "-DDEDICATED=1",
+        "-w"
+      ]
+    },
+    "cpp": {
+      "compiler": "g++-3.3",
+      "includes": [
+        "src",
+        "include",
+        "include/python",
+        "include/zlib"
+      ],
+      "kit": "gcc336-i386",
+      "options": [
+        "-fno-pic",
+        "-fno-omit-frame-pointer",
+        "-fno-strict-aliasing",
+        "-march=i686",
+        "-fno-exceptions",
+        "-O2",
+        "-DDEDICATED=1",
+        "-msse",
+        "-mfpmath=387",
+        "-D_LINUX",
+        "-w"
+      ]
+    },
     "streams": {
       "compiler": "g++-3.3",
       "includes": [
@@ -21,173 +61,280 @@
   },
   "units": {
     "33:1006": {
-      "bodies": {
-        "33:21266": "slot_33_21266",
-        "33:48076": "slot_33_48076",
-        "33:55129": "slot_33_55129"
-      },
       "kind": "source",
       "name": "ExplosionEffectMolotovCocktail.cpp",
-      "option_set": "streams",
-      "partial": {},
+      "option_set": "cpp",
       "source": "src/Game/Objects/Fx/ExplosionEffectMolotovCocktail.cpp"
     },
     "33:1012": {
-      "bodies": {
-        "33:12963": "slot_33_12963",
-        "33:51729": "slot_33_51729",
-        "33:61626": "slot_33_61626"
-      },
       "kind": "source",
       "name": "ExplosionEffectTearGas.cpp",
-      "option_set": "streams",
-      "runtime": "33:34",
+      "option_set": "cpp",
       "source": "src/Game/Objects/Fx/ExplosionEffectTearGas.cpp"
     },
     "33:1017": {
-      "bodies": {
-        "33:18514": "slot_33_18514"
-      },
       "kind": "source",
       "name": "PersistentExplosionEffectManager.cpp",
-      "option_set": "streams",
-      "partial": {},
+      "option_set": "cpp",
       "source": "src/Game/Objects/Fx/PersistentExplosionEffectManager.cpp"
     },
+    "33:1024": {
+      "kind": "source",
+      "name": "BF2Console.cpp",
+      "option_set": "cpp",
+      "source": "src/Game/Main/BF2Console.cpp"
+    },
+    "33:1041": {
+      "kind": "source",
+      "name": "BF2EngineSetup.cpp",
+      "option_set": "cpp",
+      "source": "src/Game/Main/BF2EngineSetup.cpp"
+    },
+    "33:1052": {
+      "kind": "source",
+      "name": "BF2FrameInterpolator.cpp",
+      "option_set": "cpp",
+      "source": "src/Game/Main/BF2FrameInterpolator.cpp"
+    },
+    "33:1060": {
+      "kind": "source",
+      "name": "BF2Log.cpp",
+      "option_set": "cpp",
+      "source": "src/Game/Main/BF2Log.cpp"
+    },
+    "33:1069": {
+      "kind": "source",
+      "name": "demo.cpp",
+      "option_set": "cpp",
+      "source": "src/Game/Main/demo.cpp"
+    },
+    "33:1076": {
+      "kind": "source",
+      "name": "HealthMonitor.cpp",
+      "option_set": "cpp",
+      "source": "src/Game/Main/HealthMonitor.cpp"
+    },
+    "33:1083": {
+      "kind": "source",
+      "name": "StatusMonitor.cpp",
+      "option_set": "cpp",
+      "source": "src/Game/Main/StatusMonitor.cpp"
+    },
+    "33:1094": {
+      "kind": "source",
+      "name": "BuildNrUtil.cpp",
+      "option_set": "cpp",
+      "source": "src/Game/Utility/BuildNrUtil.cpp"
+    },
+    "33:1096": {
+      "kind": "source",
+      "name": "Misc.cpp",
+      "option_set": "cpp",
+      "source": "src/Game/Utility/Misc.cpp"
+    },
+    "33:1105": {
+      "kind": "source",
+      "name": "SimpleParser.cpp",
+      "option_set": "cpp",
+      "source": "src/Game/Utility/SimpleParser.cpp"
+    },
+    "33:1111": {
+      "kind": "source",
+      "name": "Vars.cpp",
+      "option_set": "cpp",
+      "source": "src/Game/Utility/Vars.cpp"
+    },
     "33:1120": {
-      "bodies": {
-        "33:22493": "slot_33_22493",
-        "33:24531": "slot_33_24531",
-        "33:57423": "slot_33_57423"
-      },
       "kind": "source",
       "name": "DemoConfig.cpp",
-      "option_set": "streams",
-      "partial": {
-        "33:22493": "different",
-        "33:57423": "different"
-      },
-      "runtime": "33:34",
+      "option_set": "cpp",
       "source": "src/Game/DemoRecorder/DemoConfig.cpp"
     },
+    "33:1125": {
+      "kind": "source",
+      "name": "DemoHeader.cpp",
+      "option_set": "cpp",
+      "source": "src/Game/DemoRecorder/DemoHeader.cpp"
+    },
+    "33:1130": {
+      "kind": "source",
+      "name": "DemoRecorder.cpp",
+      "option_set": "cpp",
+      "source": "src/Game/DemoRecorder/DemoRecorder.cpp"
+    },
     "33:1137": {
-      "bodies": {
-        "33:15168": "slot_33_15168",
-        "33:15929": "slot_33_15929",
-        "33:15942": "slot_33_15942",
-        "33:16719": "slot_33_16719",
-        "33:16975": "slot_33_16975",
-        "33:17990": "slot_33_17990",
-        "33:21958": "slot_33_21958",
-        "33:22888": "slot_33_22888",
-        "33:22969": "slot_33_22969",
-        "33:24258": "slot_33_24258",
-        "33:26453": "slot_33_26453",
-        "33:36061": "slot_33_36061",
-        "33:39467": "slot_33_39467",
-        "33:40311": "slot_33_40311",
-        "33:45210": "slot_33_45210",
-        "33:45924": "slot_33_45924",
-        "33:49840": "slot_33_49840",
-        "33:50520": "slot_33_50520",
-        "33:50764": "slot_33_50764",
-        "33:51066": "slot_33_51066",
-        "33:52579": "slot_33_52579",
-        "33:54506": "slot_33_54506",
-        "33:56946": "slot_33_56946",
-        "33:60521": "slot_33_60521",
-        "33:61726": "slot_33_61726",
-        "33:62374": "slot_33_62374",
-        "33:67843": "slot_33_67843"
-      },
       "kind": "source",
       "name": "DemoSpectatorCamera.cpp",
-      "option_set": "streams",
-      "partial": {
-        "33:15168": "different",
-        "33:15929": "different",
-        "33:16975": "different",
-        "33:17990": "different",
-        "33:21958": "unverified",
-        "33:22888": "different",
-        "33:22969": "different",
-        "33:39467": "different",
-        "33:40311": "different",
-        "33:50520": "different",
-        "33:50764": "different",
-        "33:51066": "different",
-        "33:54506": "different",
-        "33:56946": "different",
-        "33:61726": "different"
-      },
+      "option_set": "cpp",
       "source": "src/Game/DemoRecorder/DemoSpectatorCamera.cpp"
     },
+    "33:1186": {
+      "kind": "source",
+      "name": "PythonHost.cpp",
+      "option_set": "cpp",
+      "source": "src/Game/Python/PythonHost.cpp"
+    },
     "33:119": {
-      "bodies": {
-        "33:16361": "slot_33_16361",
-        "33:20920": "slot_33_20920",
-        "33:21537": "slot_33_21537",
-        "33:23578": "slot_33_23578",
-        "33:26823": "slot_33_26823",
-        "33:28857": "slot_33_28857",
-        "33:28887": "slot_33_28887",
-        "33:30792": "slot_33_30792",
-        "33:30844": "slot_33_30844",
-        "33:39785": "slot_33_39785",
-        "33:44482": "slot_33_44482",
-        "33:44757": "slot_33_44757",
-        "33:49916": "slot_33_49916",
-        "33:50498": "slot_33_50498",
-        "33:61642": "slot_33_61642",
-        "33:65410": "slot_33_65410",
-        "33:65475": "slot_33_65475"
-      },
       "kind": "source",
       "name": "MapInfo.cpp",
-      "option_set": "streams",
-      "runtime": "33:34",
+      "option_set": "cpp",
       "source": "src/Game/MapInfo.cpp"
     },
+    "33:1194": {
+      "kind": "source",
+      "name": "AmbientEffectArea.cpp",
+      "option_set": "cpp",
+      "source": "src/Game/Objects/Game/AmbientEffectArea.cpp"
+    },
+    "33:1202": {
+      "kind": "source",
+      "name": "AnimatedBundle.cpp",
+      "option_set": "cpp",
+      "source": "src/Game/Objects/Game/AnimatedBundle.cpp"
+    },
+    "33:1209": {
+      "kind": "source",
+      "name": "AntennaObject.cpp",
+      "option_set": "cpp",
+      "source": "src/Game/Objects/Game/AntennaObject.cpp"
+    },
+    "33:1216": {
+      "kind": "source",
+      "name": "AreaObject.cpp",
+      "option_set": "cpp",
+      "source": "src/Game/Objects/Game/AreaObject.cpp"
+    },
+    "33:1223": {
+      "kind": "source",
+      "name": "ArtilleryHandler.cpp",
+      "option_set": "cpp",
+      "source": "src/Game/Objects/Game/ArtilleryHandler.cpp"
+    },
+    "33:1232": {
+      "kind": "source",
+      "name": "ControlPoint.cpp",
+      "option_set": "cpp",
+      "source": "src/Game/Objects/Game/ControlPoint.cpp"
+    },
+    "33:1241": {
+      "kind": "source",
+      "name": "DestroyableObject.cpp",
+      "option_set": "cpp",
+      "source": "src/Game/Objects/Game/DestroyableObject.cpp"
+    },
+    "33:1247": {
+      "kind": "source",
+      "name": "DestroyableWindow.cpp",
+      "option_set": "cpp",
+      "source": "src/Game/Objects/Game/DestroyableWindow.cpp"
+    },
+    "33:125": {
+      "kind": "source",
+      "name": "MapList.cpp",
+      "option_set": "cpp",
+      "source": "src/Game/MapList.cpp"
+    },
+    "33:1253": {
+      "kind": "source",
+      "name": "DestroyableWindowsBundle.cpp",
+      "option_set": "cpp",
+      "source": "src/Game/Objects/Game/DestroyableWindowsBundle.cpp"
+    },
+    "33:1260": {
+      "kind": "source",
+      "name": "DropVehicle.cpp",
+      "option_set": "cpp",
+      "source": "src/Game/Objects/Game/DropVehicle.cpp"
+    },
+    "33:1319": {
+      "kind": "source",
+      "name": "Item.cpp",
+      "option_set": "cpp",
+      "source": "src/Game/Objects/Item.cpp"
+    },
     "33:1340": {
-      "bodies": {
-        "33:46415": "slot_33_46415"
-      },
       "kind": "source",
       "name": "KitPart.cpp",
-      "option_set": "streams",
-      "partial": {},
+      "option_set": "cpp",
       "source": "src/Game/Objects/Game/KitPart.cpp"
     },
+    "33:1347": {
+      "kind": "source",
+      "name": "Ladder.cpp",
+      "option_set": "cpp",
+      "source": "src/Game/Objects/Game/Ladder.cpp"
+    },
+    "33:135": {
+      "kind": "source",
+      "name": "ServerInfo.cpp",
+      "option_set": "cpp",
+      "source": "src/Game/GameServer/ServerInfo.cpp"
+    },
     "33:1384": {
-      "bodies": {
-        "33:10770": "slot_33_10770",
-        "33:10930": "slot_33_10930",
-        "33:14160": "slot_33_14160",
-        "33:39256": "slot_33_39256"
-      },
       "kind": "source",
       "name": "MaskObject.cpp",
-      "option_set": "streams",
-      "partial": {},
+      "option_set": "cpp",
       "source": "src/Game/Objects/Game/MaskObject.cpp"
     },
+    "33:1391": {
+      "kind": "source",
+      "name": "ObjectSpawner.cpp",
+      "option_set": "cpp",
+      "source": "src/Game/Objects/Game/ObjectSpawner.cpp"
+    },
+    "33:1418": {
+      "kind": "source",
+      "name": "Parachute.cpp",
+      "option_set": "cpp",
+      "source": "src/Game/Objects/Game/Parachute.cpp"
+    },
+    "33:1435": {
+      "kind": "source",
+      "name": "PlayerControlObject.cpp",
+      "option_set": "cpp",
+      "source": "src/Game/Objects/Game/PlayerControlObject.cpp"
+    },
     "33:145": {
-      "bodies": {
-        "33:27020": "slot_33_27020",
-        "33:49899": "slot_33_49899",
-        "33:51245": "slot_33_51245",
-        "33:54228": "slot_33_54228"
-      },
       "kind": "source",
       "name": "AmbientEffectAreaEvent.cpp",
-      "option_set": "streams",
-      "partial": {
-        "33:27020": "different",
-        "33:49899": "different",
-        "33:54228": "different"
-      },
-      "runtime": "33:34",
+      "option_set": "cpp",
       "source": "src/Game/GameEvents/AmbientEffectAreaEvent.cpp"
+    },
+    "33:1462": {
+      "kind": "source",
+      "name": "RemoteControlledObject.cpp",
+      "option_set": "cpp",
+      "source": "src/Game/Objects/Game/RemoteControlledObject.cpp"
+    },
+    "33:1471": {
+      "kind": "source",
+      "name": "RopeLink.cpp",
+      "option_set": "cpp",
+      "source": "src/Game/Objects/Game/RopeLink.cpp"
+    },
+    "33:1484": {
+      "kind": "source",
+      "name": "Soldier.cpp",
+      "option_set": "cpp",
+      "source": "src/Game/Objects/Game/Soldier.cpp"
+    },
+    "33:1584": {
+      "kind": "source",
+      "name": "SoldierAnimation.cpp",
+      "option_set": "cpp",
+      "source": "src/Game/Objects/Game/SoldierAnimation.cpp"
+    },
+    "33:159": {
+      "kind": "source",
+      "name": "BeginRoundEvent.cpp",
+      "option_set": "cpp",
+      "source": "src/Game/GameEvents/BeginRoundEvent.cpp"
+    },
+    "33:1623": {
+      "kind": "source",
+      "name": "SoldierTemplate.cpp",
+      "option_set": "cpp",
+      "source": "src/Game/Objects/Game/SoldierTemplate.cpp"
     },
     "33:1630": {
       "bodies": {
@@ -205,523 +352,1067 @@
       "runtime": "33:34",
       "source": "src/Game/Objects/Game/supplydepot.cpp"
     },
+    "33:1637": {
+      "kind": "source",
+      "name": "SupplyDropManager.cpp",
+      "option_set": "cpp",
+      "source": "src/Game/Objects/Game/SupplyDropManager.cpp"
+    },
+    "33:1644": {
+      "kind": "source",
+      "name": "SupplyObject.cpp",
+      "option_set": "cpp",
+      "source": "src/Game/Objects/Game/SupplyObject.cpp"
+    },
+    "33:1652": {
+      "kind": "source",
+      "name": "TargetObject.cpp",
+      "option_set": "cpp",
+      "source": "src/Game/Objects/Game/TargetObject.cpp"
+    },
+    "33:1661": {
+      "kind": "source",
+      "name": "Trigger.cpp",
+      "option_set": "cpp",
+      "source": "src/Game/Objects/Game/Trigger.cpp"
+    },
+    "33:1670": {
+      "kind": "source",
+      "name": "Triggerable.cpp",
+      "option_set": "cpp",
+      "source": "src/Game/Objects/Game/Triggerable.cpp"
+    },
     "33:1678": {
-      "bodies": {
-        "33:20241": "slot_33_20241",
-        "33:26881": "slot_33_26881",
-        "33:34901": "slot_33_34901",
-        "33:39966": "slot_33_39966",
-        "33:53722": "slot_33_53722"
-      },
       "kind": "source",
       "name": "TriggerManager.cpp",
-      "option_set": "streams",
-      "partial": {
-        "33:34901": "different"
-      },
-      "runtime": "33:34",
+      "option_set": "cpp",
       "source": "src/Game/Objects/Game/TriggerManager.cpp"
     },
+    "33:1685": {
+      "kind": "source",
+      "name": "TurnableRemoteControlledObject.cpp",
+      "option_set": "cpp",
+      "source": "src/Game/Objects/Game/TurnableRemoteControlledObject.cpp"
+    },
+    "33:1693": {
+      "kind": "source",
+      "name": "UAVVehicle.cpp",
+      "option_set": "cpp",
+      "source": "src/Game/Objects/Game/UAVVehicle.cpp"
+    },
+    "33:1701": {
+      "kind": "source",
+      "name": "Zipline.cpp",
+      "option_set": "cpp",
+      "source": "src/Game/Objects/Game/Zipline.cpp"
+    },
     "33:171": {
-      "bodies": {
-        "33:23274": "slot_33_23274",
-        "33:32407": "slot_33_32407",
-        "33:47680": "slot_33_47680",
-        "33:49421": "slot_33_49421",
-        "33:54963": "slot_33_54963"
-      },
       "kind": "source",
       "name": "ChangePlayerNameEvent.cpp",
-      "option_set": "streams",
-      "partial": {
-        "33:32407": "different",
-        "33:47680": "different",
-        "33:49421": "different",
-        "33:54963": "different"
-      },
-      "runtime": "33:34",
+      "option_set": "cpp",
       "source": "src/Game/GameEvents/ChangePlayerNameEvent.cpp"
     },
+    "33:1723": {
+      "kind": "source",
+      "name": "Bundle.cpp",
+      "option_set": "cpp",
+      "source": "src/Game/Objects/Base/Bundle.cpp"
+    },
+    "33:1730": {
+      "kind": "source",
+      "name": "BundleTemplate.cpp",
+      "option_set": "cpp",
+      "source": "src/Game/Objects/Base/BundleTemplate.cpp"
+    },
+    "33:1738": {
+      "kind": "source",
+      "name": "Camera.cpp",
+      "option_set": "cpp",
+      "source": "src/Game/Objects/Base/Camera.cpp"
+    },
     "33:177": {
-      "bodies": {
-        "33:13869": "slot_33_13869",
-        "33:18739": "slot_33_18739",
-        "33:36974": "slot_33_36974",
-        "33:45725": "slot_33_45725",
-        "33:63832": "slot_33_63832"
-      },
       "kind": "source",
       "name": "ChangeSquadNameEvent.cpp",
-      "option_set": "streams",
-      "partial": {
-        "33:13869": "different",
-        "33:18739": "unverified",
-        "33:45725": "different",
-        "33:63832": "different"
-      },
-      "runtime": "33:34",
+      "option_set": "cpp",
       "source": "src/Game/GameEvents/ChangeSquadNameEvent.cpp"
     },
     "33:1777": {
-      "bodies": {
-        "33:54562": "slot_33_54562"
-      },
       "kind": "source",
       "name": "DynamicBundle.cpp",
-      "option_set": "streams",
-      "runtime": "33:34",
+      "option_set": "cpp",
       "source": "src/Game/Objects/Game/DynamicBundle.cpp"
     },
+    "33:1789": {
+      "kind": "source",
+      "name": "EntryPoint.cpp",
+      "option_set": "cpp",
+      "source": "src/Game/Objects/Game/EntryPoint.cpp"
+    },
+    "33:1796": {
+      "kind": "source",
+      "name": "FreeCamera.cpp",
+      "option_set": "cpp",
+      "source": "src/Game/Objects/Base/FreeCamera.cpp"
+    },
+    "33:1808": {
+      "kind": "source",
+      "name": "OverheadCamera.cpp",
+      "option_set": "cpp",
+      "source": "src/Game/Objects/Game/OverheadCamera.cpp"
+    },
     "33:1815": {
-      "bodies": {
-        "33:63131": "slot_33_63131"
-      },
       "kind": "source",
       "name": "RotationalBundle.cpp",
-      "option_set": "streams",
-      "partial": {},
+      "option_set": "cpp",
       "source": "src/Game/Objects/Game/RotationalBundle.cpp"
     },
     "33:1826": {
-      "bodies": {
-        "33:38018": "slot_33_38018"
-      },
       "kind": "source",
       "name": "RotationalBundleTemplate.cpp",
-      "option_set": "streams",
-      "partial": {},
+      "option_set": "cpp",
       "source": "src/Game/Objects/RotationalBundleTemplate.cpp"
     },
+    "33:1832": {
+      "kind": "source",
+      "name": "SimpleObject.cpp",
+      "option_set": "cpp",
+      "source": "src/Game/Objects/Base/SimpleObject.cpp"
+    },
     "33:185": {
-      "bodies": {
-        "33:18692": "slot_33_18692",
-        "33:24177": "slot_33_24177",
-        "33:43488": "slot_33_43488",
-        "33:59868": "slot_33_59868"
-      },
       "kind": "source",
       "name": "CommanderCamEvent.cpp",
-      "option_set": "streams",
-      "partial": {
-        "33:24177": "different",
-        "33:43488": "different",
-        "33:59868": "different"
-      },
-      "runtime": "33:34",
+      "option_set": "cpp",
       "source": "src/Game/GameEvents/CommanderCamEvent.cpp"
     },
+    "33:1854": {
+      "kind": "source",
+      "name": "SimpleSoundTemplate.cpp",
+      "option_set": "cpp",
+      "source": "src/Game/Objects/Base/SimpleSoundTemplate.cpp"
+    },
+    "33:1877": {
+      "kind": "source",
+      "name": "EffectBundle.cpp",
+      "option_set": "cpp",
+      "source": "src/Game/Objects/Fx/EffectBundle.cpp"
+    },
+    "33:1884": {
+      "kind": "source",
+      "name": "EffectProperties.cpp",
+      "option_set": "cpp",
+      "source": "src/Game/Objects/Fx/EffectProperties.cpp"
+    },
+    "33:1896": {
+      "kind": "source",
+      "name": "EnvMapObject.cpp",
+      "option_set": "cpp",
+      "source": "src/RendMisc/EnvMapSystem/EnvMapObject.cpp"
+    },
+    "33:1904": {
+      "kind": "source",
+      "name": "GroundEffectBundle.cpp",
+      "option_set": "cpp",
+      "source": "src/Game/Objects/Fx/GroundEffectBundle.cpp"
+    },
+    "33:1911": {
+      "kind": "source",
+      "name": "MeshParticleSystem.cpp",
+      "option_set": "cpp",
+      "source": "src/Game/Objects/Fx/MeshParticleSystem.cpp"
+    },
+    "33:1923": {
+      "kind": "source",
+      "name": "NonScreenAlignedParticleSystem.cpp",
+      "option_set": "cpp",
+      "source": "src/Game/Objects/Fx/NonScreenAlignedParticleSystem.cpp"
+    },
+    "33:1935": {
+      "kind": "source",
+      "name": "Particle.cpp",
+      "option_set": "cpp",
+      "source": "src/Game/Objects/Fx/Particle.cpp"
+    },
+    "33:1945": {
+      "kind": "source",
+      "name": "ParticleSystemBase.cpp",
+      "option_set": "cpp",
+      "source": "src/Game/Objects/Fx/ParticleSystemBase.cpp"
+    },
+    "33:1951": {
+      "kind": "source",
+      "name": "ParticleSystemEmitter.cpp",
+      "option_set": "cpp",
+      "source": "src/Game/Objects/Fx/ParticleSystemEmitter.cpp"
+    },
     "33:1969": {
-      "bodies": {
-        "33:30012": "slot_33_30012",
-        "33:30041": "slot_33_30041",
-        "33:32537": "slot_33_32537",
-        "33:39113": "slot_33_39113"
-      },
       "kind": "source",
       "name": "SpriteParticle.cpp",
-      "option_set": "streams",
-      "partial": {},
-      "runtime": "33:34",
+      "option_set": "cpp",
       "source": "src/Game/Objects/Fx/SpriteParticle.cpp"
     },
+    "33:1975": {
+      "kind": "source",
+      "name": "SpriteParticleSystem.cpp",
+      "option_set": "cpp",
+      "source": "src/Game/Objects/Fx/SpriteParticleSystem.cpp"
+    },
+    "33:1987": {
+      "kind": "source",
+      "name": "TrailSystem.cpp",
+      "option_set": "cpp",
+      "source": "src/Game/Objects/Fx/TrailSystem.cpp"
+    },
     "33:1999": {
-      "bodies": {
-        "33:47293": "slot_33_47293",
-        "33:52335": "slot_33_52335"
-      },
       "kind": "source",
       "name": "WheelEffectBundle.cpp",
-      "option_set": "streams",
-      "partial": {
-        "33:52335": "different"
-      },
-      "runtime": "33:34",
+      "option_set": "cpp",
       "source": "src/Game/Objects/Fx/WheelEffectBundle.cpp"
     },
+    "33:2007": {
+      "kind": "source",
+      "name": "AbilityGLComp.cpp",
+      "option_set": "cpp",
+      "source": "src/Game/Objects/GameLogicComp/AbilityGLComp.cpp"
+    },
     "33:201": {
-      "bodies": {
-        "33:11644": "slot_33_11644",
-        "33:26810": "slot_33_26810",
-        "33:55454": "slot_33_55454",
-        "33:55874": "slot_33_55874"
-      },
       "kind": "source",
       "name": "ConnectionTypeEvent.cpp",
-      "option_set": "streams",
-      "partial": {
-        "33:26810": "different",
-        "33:55874": "different"
-      },
-      "runtime": "33:34",
+      "option_set": "cpp",
       "source": "src/Game/GameEvents/ConnectionTypeEvent.cpp"
     },
     "33:2013": {
-      "bodies": {
-        "33:14951": "slot_33_14951",
-        "33:65388": "slot_33_65388"
-      },
       "kind": "source",
       "name": "AbilityGLCompTemplate.cpp",
-      "option_set": "streams",
-      "partial": {},
-      "runtime": "33:34",
+      "option_set": "cpp",
       "source": "src/Game/Objects/GameLogicComp/AbilityGLCompTemplate.cpp"
     },
+    "33:2019": {
+      "kind": "source",
+      "name": "ArmorGLComp.cpp",
+      "option_set": "cpp",
+      "source": "src/Game/Objects/GameLogicComp/ArmorGLComp.cpp"
+    },
+    "33:2032": {
+      "kind": "source",
+      "name": "ArmorGLCompTemplate.cpp",
+      "option_set": "cpp",
+      "source": "src/Game/Objects/GameLogicComp/ArmorGLCompTemplate.cpp"
+    },
+    "33:2045": {
+      "kind": "source",
+      "name": "RadioGLComp.cpp",
+      "option_set": "cpp",
+      "source": "src/Game/Objects/GameLogicComp/RadioGLComp.cpp"
+    },
     "33:2051": {
-      "bodies": {
-        "33:56094": "slot_33_56094",
-        "33:66798": "slot_33_66798"
-      },
       "kind": "source",
       "name": "RadioGLCompTemplate.cpp",
-      "option_set": "streams",
-      "partial": {},
-      "runtime": "33:34",
+      "option_set": "cpp",
       "source": "src/Game/Objects/GameLogicComp/RadioGLCompTemplate.cpp"
     },
+    "33:2063": {
+      "kind": "source",
+      "name": "AbilityHudCompTemplate.cpp",
+      "option_set": "cpp",
+      "source": "src/Game/Objects/AbilityHudCompTemplate.cpp"
+    },
+    "33:207": {
+      "kind": "source",
+      "name": "ContentCheckEvent.cpp",
+      "option_set": "cpp",
+      "source": "src/Game/GameEvents/ContentCheckEvent.cpp"
+    },
+    "33:2075": {
+      "kind": "source",
+      "name": "HelpHudCompTemplate.cpp",
+      "option_set": "cpp",
+      "source": "src/Game/Objects/HelpHudCompTemplate.cpp"
+    },
+    "33:2092": {
+      "kind": "source",
+      "name": "PostProcessCompTemplate.cpp",
+      "option_set": "cpp",
+      "source": "src/Game/Objects/PostProcessCompTemplate.cpp"
+    },
+    "33:2098": {
+      "kind": "source",
+      "name": "StrategicObjectComp.cpp",
+      "option_set": "cpp",
+      "source": "src/Game/Objects/StrategicObjectComp.cpp"
+    },
+    "33:2107": {
+      "kind": "source",
+      "name": "StrategicObjectCompTemplate.cpp",
+      "option_set": "cpp",
+      "source": "src/Game/Objects/StrategicObjectCompTemplate.cpp"
+    },
+    "33:2119": {
+      "kind": "source",
+      "name": "VehicleHudCompTemplate.cpp",
+      "option_set": "cpp",
+      "source": "src/Game/Objects/VehicleHudCompTemplate.cpp"
+    },
+    "33:2132": {
+      "kind": "source",
+      "name": "WarningHudCompTemplate.cpp",
+      "option_set": "cpp",
+      "source": "src/Game/Objects/WarningHudCompTemplate.cpp"
+    },
     "33:2144": {
-      "bodies": {
-        "33:16980": "slot_33_16980",
-        "33:28296": "slot_33_28296",
-        "33:43249": "slot_33_43249",
-        "33:47136": "slot_33_47136"
-      },
       "kind": "source",
       "name": "WeaponHudCompTemplate.cpp",
-      "option_set": "streams",
-      "partial": {
-        "33:16980": "different",
-        "33:28296": "different"
-      },
-      "runtime": "33:34",
+      "option_set": "cpp",
       "source": "src/Game/Objects/WeaponHudCompTemplate.cpp"
     },
+    "33:2151": {
+      "kind": "source",
+      "name": "ControlPointNetworkable.cpp",
+      "option_set": "cpp",
+      "source": "src/Game/Objects/Networkables/ControlPointNetworkable.cpp"
+    },
     "33:2158": {
-      "bodies": {
-        "33:28725": "slot_33_28725"
-      },
       "kind": "source",
       "name": "DestroyableObjectNetworkable.cpp",
-      "option_set": "streams",
-      "partial": {},
+      "option_set": "cpp",
       "source": "src/Game/Objects/Networkables/DestroyableObjectNetworkable.cpp"
     },
+    "33:2165": {
+      "kind": "source",
+      "name": "DestroyableWindowsBundleNetworkable.cpp",
+      "option_set": "cpp",
+      "source": "src/Game/Objects/Networkables/DestroyableWindowsBundleNetworkable.cpp"
+    },
+    "33:2172": {
+      "kind": "source",
+      "name": "EngineNetworkable.cpp",
+      "option_set": "cpp",
+      "source": "src/Game/Objects/Networkables/EngineNetworkable.cpp"
+    },
+    "33:2179": {
+      "kind": "source",
+      "name": "FreeCameraNetworkable.cpp",
+      "option_set": "cpp",
+      "source": "src/Game/Objects/Networkables/FreeCameraNetworkable.cpp"
+    },
+    "33:2186": {
+      "kind": "source",
+      "name": "GenericProjectileNetworkable.cpp",
+      "option_set": "cpp",
+      "source": "src/Game/Objects/Networkables/GenericProjectileNetworkable.cpp"
+    },
+    "33:219": {
+      "kind": "source",
+      "name": "CreateObjectEvent.cpp",
+      "option_set": "cpp",
+      "source": "src/Game/Common/CreateObjectEvent.cpp"
+    },
+    "33:2196": {
+      "kind": "source",
+      "name": "ItemNetworkable.cpp",
+      "option_set": "cpp",
+      "source": "src/Game/Objects/Networkables/ItemNetworkable.cpp"
+    },
     "33:2203": {
-      "bodies": {
-        "33:14845": "slot_33_14845",
-        "33:25355": "slot_33_25355",
-        "33:28017": "slot_33_28017",
-        "33:32479": "slot_33_32479",
-        "33:38297": "slot_33_38297",
-        "33:46356": "slot_33_46356",
-        "33:59482": "slot_33_59482"
-      },
       "kind": "source",
       "name": "KitNetworkable.cpp",
-      "option_set": "streams",
-      "partial": {},
-      "runtime": "33:34",
+      "option_set": "cpp",
       "source": "src/Game/Objects/Networkables/KitNetworkable.cpp"
     },
+    "33:2210": {
+      "kind": "source",
+      "name": "OverheadCameraNetworkable.cpp",
+      "option_set": "cpp",
+      "source": "src/Game/Objects/Networkables/OverheadCameraNetworkable.cpp"
+    },
+    "33:2217": {
+      "kind": "source",
+      "name": "PlayerControlObjectNetworkable.cpp",
+      "option_set": "cpp",
+      "source": "src/Game/Objects/Networkables/PlayerControlObjectNetworkable.cpp"
+    },
+    "33:2224": {
+      "kind": "source",
+      "name": "RotationalBundleNetworkable.cpp",
+      "option_set": "cpp",
+      "source": "src/Game/Objects/Networkables/RotationalBundleNetworkable.cpp"
+    },
+    "33:2231": {
+      "kind": "source",
+      "name": "SimpleObjectNetworkable.cpp",
+      "option_set": "cpp",
+      "source": "src/Game/Objects/Networkables/SimpleObjectNetworkable.cpp"
+    },
+    "33:2241": {
+      "kind": "source",
+      "name": "SoldierNetworkable.cpp",
+      "option_set": "cpp",
+      "source": "src/Game/Objects/Networkables/SoldierNetworkable.cpp"
+    },
     "33:2251": {
-      "bodies": {
-        "33:11021": "slot_33_11021"
-      },
       "kind": "source",
       "name": "SpringNetworkable.cpp",
-      "option_set": "streams",
-      "partial": {},
+      "option_set": "cpp",
       "source": "src/Game/Objects/Networkables/SpringNetworkable.cpp"
     },
+    "33:2258": {
+      "kind": "source",
+      "name": "TargetObjectNetworkable.cpp",
+      "option_set": "cpp",
+      "source": "src/Game/Objects/Networkables/TargetObjectNetworkable.cpp"
+    },
+    "33:2265": {
+      "kind": "source",
+      "name": "TriggerableTargetNetworkable.cpp",
+      "option_set": "cpp",
+      "source": "src/Game/Objects/Networkables/TriggerableTargetNetworkable.cpp"
+    },
+    "33:2273": {
+      "kind": "source",
+      "name": "GenericFireArm.cpp",
+      "option_set": "cpp",
+      "source": "src/Game/Objects/Weapons/GenericFireArm.cpp"
+    },
+    "33:2286": {
+      "kind": "source",
+      "name": "AmmoComp.cpp",
+      "option_set": "cpp",
+      "source": "src/Game/Objects/Weapons/AmmoComponents/AmmoComp.cpp"
+    },
+    "33:2294": {
+      "kind": "source",
+      "name": "DefaultAmmoComp.cpp",
+      "option_set": "cpp",
+      "source": "src/Game/Objects/Weapons/AmmoComponents/DefaultAmmoComp.cpp"
+    },
+    "33:2300": {
+      "kind": "source",
+      "name": "ReplenishingAmmoComp.cpp",
+      "option_set": "cpp",
+      "source": "src/Game/Objects/Weapons/AmmoComponents/ReplenishingAmmoComp.cpp"
+    },
     "33:2316": {
-      "bodies": {
-        "33:12801": "slot_33_12801",
-        "33:38248": "slot_33_38248"
-      },
       "kind": "source",
       "name": "DeviationComp.cpp",
-      "option_set": "streams",
-      "partial": {
-        "33:38248": "different"
-      },
-      "runtime": "33:34",
+      "option_set": "cpp",
       "source": "src/Game/Objects/Weapons/DeviationComponents/DeviationComp.cpp"
     },
+    "33:2325": {
+      "kind": "source",
+      "name": "SimpleDeviationComp.cpp",
+      "option_set": "cpp",
+      "source": "src/Game/Objects/Weapons/DeviationComponents/SimpleDeviationComp.cpp"
+    },
+    "33:2332": {
+      "kind": "source",
+      "name": "SoldierDeviationComp.cpp",
+      "option_set": "cpp",
+      "source": "src/Game/Objects/Weapons/DeviationComponents/SoldierDeviationComp.cpp"
+    },
     "33:2339": {
-      "bodies": {
-        "33:28522": "slot_33_28522",
-        "33:52316": "slot_33_52316"
-      },
       "kind": "source",
       "name": "TargetDeviationComp.cpp",
-      "option_set": "streams",
-      "partial": {
-        "33:28522": "different"
-      },
-      "runtime": "33:34",
+      "option_set": "cpp",
       "source": "src/Game/Objects/Weapons/DeviationComponents/TargetDeviationComp.cpp"
     },
+    "33:2347": {
+      "kind": "source",
+      "name": "ExplosivesFireComp.cpp",
+      "option_set": "cpp",
+      "source": "src/Game/Objects/Weapons/FireComponents/ExplosivesFireComp.cpp"
+    },
+    "33:2355": {
+      "kind": "source",
+      "name": "FireComp.cpp",
+      "option_set": "cpp",
+      "source": "src/Game/Objects/Weapons/FireComponents/FireComp.cpp"
+    },
+    "33:2365": {
+      "kind": "source",
+      "name": "LPFireComp.cpp",
+      "option_set": "cpp",
+      "source": "src/Game/Objects/Weapons/FireComponents/LPFireComp.cpp"
+    },
     "33:237": {
-      "bodies": {
-        "33:42946": "slot_33_42946",
-        "33:48371": "slot_33_48371",
-        "33:60446": "slot_33_60446",
-        "33:64014": "slot_33_64014"
-      },
       "kind": "source",
       "name": "DataBlockEvent.cpp",
-      "option_set": "streams",
-      "partial": {
-        "33:42946": "different",
-        "33:48371": "different",
-        "33:64014": "different"
-      },
-      "runtime": "33:34",
+      "option_set": "cpp",
       "source": "src/Game/GameEvents/DataBlockEvent.cpp"
     },
+    "33:2372": {
+      "kind": "source",
+      "name": "MultiFireComp.cpp",
+      "option_set": "cpp",
+      "source": "src/Game/Objects/Weapons/FireComponents/MultiFireComp.cpp"
+    },
+    "33:2379": {
+      "kind": "source",
+      "name": "SingleFireComp.cpp",
+      "option_set": "cpp",
+      "source": "src/Game/Objects/Weapons/FireComponents/SingleFireComp.cpp"
+    },
     "33:2387": {
-      "bodies": {
-        "33:38162": "slot_33_38162",
-        "33:41694": "slot_33_41694"
-      },
       "kind": "source",
       "name": "SpawnObjectFireComp.cpp",
-      "option_set": "streams",
-      "partial": {
-        "33:41694": "different"
-      },
-      "runtime": "33:34",
+      "option_set": "cpp",
       "source": "src/Game/Objects/Weapons/FireComponents/SpawnObjectFireComp.cpp"
     },
+    "33:2397": {
+      "kind": "source",
+      "name": "ThrownFireComp.cpp",
+      "option_set": "cpp",
+      "source": "src/Game/Objects/Weapons/FireComponents/ThrownFireComp.cpp"
+    },
+    "33:2403": {
+      "kind": "source",
+      "name": "DefaultSoundComp.cpp",
+      "option_set": "cpp",
+      "source": "src/Game/Objects/Weapons/SoundComponents/DefaultSoundComp.cpp"
+    },
+    "33:2409": {
+      "kind": "source",
+      "name": "LPTargetComp.cpp",
+      "option_set": "cpp",
+      "source": "src/Game/Objects/Weapons/TargetComponents/LPTargetComp.cpp"
+    },
     "33:2415": {
-      "bodies": {
-        "33:28784": "slot_33_28784",
-        "33:30431": "slot_33_30431"
-      },
       "kind": "source",
       "name": "MultiFireArmTargetComp.cpp",
-      "option_set": "streams",
-      "partial": {
-        "33:30431": "different"
-      },
-      "runtime": "33:34",
+      "option_set": "cpp",
       "source": "src/Game/Objects/Weapons/TargetComponents/MultiFireArmTargetComp.cpp"
     },
+    "33:2423": {
+      "kind": "source",
+      "name": "SimpleTargetComp.cpp",
+      "option_set": "cpp",
+      "source": "src/Game/Objects/Weapons/TargetComponents/SimpleTargetComp.cpp"
+    },
     "33:243": {
-      "bodies": {
-        "33:33497": "slot_33_33497",
-        "33:53582": "slot_33_53582",
-        "33:54232": "slot_33_54232",
-        "33:68367": "slot_33_68367"
-      },
       "kind": "source",
       "name": "DestroyObjectEvent.cpp",
-      "option_set": "streams",
-      "partial": {
-        "33:54232": "different",
-        "33:68367": "different"
-      },
-      "runtime": "33:34",
+      "option_set": "cpp",
       "source": "src/Game/GameEvents/DestroyObjectEvent.cpp"
     },
+    "33:2431": {
+      "kind": "source",
+      "name": "TargetComp.cpp",
+      "option_set": "cpp",
+      "source": "src/Game/Objects/Weapons/TargetComponents/TargetComp.cpp"
+    },
+    "33:2439": {
+      "kind": "source",
+      "name": "AnimationComp.cpp",
+      "option_set": "cpp",
+      "source": "src/Game/Objects/Weapons/AnimationComponents/AnimationComp.cpp"
+    },
+    "33:2445": {
+      "kind": "source",
+      "name": "DefaultAnimationComp.cpp",
+      "option_set": "cpp",
+      "source": "src/Game/Objects/Weapons/AnimationComponents/DefaultAnimationComp.cpp"
+    },
     "33:2451": {
-      "bodies": {
-        "33:13416": "slot_33_13416",
-        "33:15593": "slot_33_15593",
-        "33:30267": "slot_33_30267",
-        "33:32366": "slot_33_32366",
-        "33:50380": "slot_33_50380",
-        "33:53015": "slot_33_53015",
-        "33:59812": "slot_33_59812",
-        "33:62152": "slot_33_62152"
-      },
       "kind": "source",
       "name": "ThrownAnimationComp.cpp",
-      "option_set": "streams",
-      "partial": {
-        "33:32366": "different"
-      },
-      "runtime": "33:34",
+      "option_set": "cpp",
       "source": "src/Game/Objects/Weapons/AnimationComponents/ThrownAnimationComp.cpp"
     },
     "33:2466": {
-      "bodies": {
-        "33:18260": "slot_33_18260",
-        "33:55544": "slot_33_55544"
-      },
       "kind": "source",
       "name": "SoldierBasedRecoilComp.cpp",
-      "option_set": "streams",
-      "partial": {
-        "33:55544": "different"
-      },
-      "runtime": "33:34",
+      "option_set": "cpp",
       "source": "src/Game/Objects/Weapons/RecoilComponents/SoldierBasedRecoilComp.cpp"
     },
     "33:2476": {
-      "bodies": {
-        "33:14186": "slot_33_14186",
-        "33:15382": "slot_33_15382",
-        "33:36039": "slot_33_36039",
-        "33:50493": "slot_33_50493"
-      },
       "kind": "source",
       "name": "WeaponBasedRecoilComp.cpp",
-      "option_set": "streams",
-      "partial": {
-        "33:14186": "different",
-        "33:15382": "different"
-      },
-      "runtime": "33:34",
+      "option_set": "cpp",
       "source": "src/Game/Objects/Weapons/RecoilComponents/WeaponBasedRecoilComp.cpp"
     },
+    "33:2485": {
+      "kind": "source",
+      "name": "GenericProjectile.cpp",
+      "option_set": "cpp",
+      "source": "src/Game/Objects/Projectiles/GenericProjectile.cpp"
+    },
+    "33:2495": {
+      "kind": "source",
+      "name": "StickyProjectileManager.cpp",
+      "option_set": "cpp",
+      "source": "src/Game/Objects/Game/StickyProjectileManager.cpp"
+    },
+    "33:2506": {
+      "kind": "source",
+      "name": "ReplenishCollisionComp.cpp",
+      "option_set": "cpp",
+      "source": "src/Game/Objects/Projectiles/CollisionComponents/ReplenishCollisionComp.cpp"
+    },
+    "33:2514": {
+      "kind": "source",
+      "name": "ResurrectCollisionComp.cpp",
+      "option_set": "cpp",
+      "source": "src/Game/Objects/Projectiles/CollisionComponents/ResurrectCollisionComp.cpp"
+    },
+    "33:2522": {
+      "kind": "source",
+      "name": "StickyCollisionComp.cpp",
+      "option_set": "cpp",
+      "source": "src/Game/Objects/Projectiles/CollisionComponents/StickyCollisionComp.cpp"
+    },
+    "33:2545": {
+      "kind": "source",
+      "name": "ReplenishDetonationComp.cpp",
+      "option_set": "cpp",
+      "source": "src/Game/Objects/Projectiles/DetonationComponents/ReplenishDetonationComp.cpp"
+    },
+    "33:2562": {
+      "kind": "source",
+      "name": "FixedTargetComp.cpp",
+      "option_set": "cpp",
+      "source": "src/Game/Objects/Projectiles/SeekComponents/FixedTargetComp.cpp"
+    },
+    "33:2570": {
+      "kind": "source",
+      "name": "SeekClosestTargetComp.cpp",
+      "option_set": "cpp",
+      "source": "src/Game/Objects/Projectiles/SeekComponents/SeekClosestTargetComp.cpp"
+    },
+    "33:2579": {
+      "kind": "source",
+      "name": "DefaultFollowComp.cpp",
+      "option_set": "cpp",
+      "source": "src/Game/Objects/Projectiles/FollowComponents/DefaultFollowComp.cpp"
+    },
+    "33:2591": {
+      "kind": "source",
+      "name": "PreDestinedFollowComp.cpp",
+      "option_set": "cpp",
+      "source": "src/Game/Objects/Projectiles/FollowComponents/PreDestinedFollowComp.cpp"
+    },
+    "33:2600": {
+      "kind": "source",
+      "name": "DefaultRicochetComp.cpp",
+      "option_set": "cpp",
+      "source": "src/Game/Objects/Projectiles/RicochetComponents/DefaultRicochetComp.cpp"
+    },
+    "33:2616": {
+      "kind": "source",
+      "name": "DefaultZoomComp.cpp",
+      "option_set": "cpp",
+      "source": "src/Game/Objects/Weapons/ZoomComponents/DefaultZoomComp.cpp"
+    },
+    "33:2623": {
+      "kind": "source",
+      "name": "ToggleCameraComp.cpp",
+      "option_set": "cpp",
+      "source": "src/Game/Objects/Weapons/ZoomComponents/ToggleCameraComp.cpp"
+    },
+    "33:2629": {
+      "kind": "source",
+      "name": "ZoomComp.cpp",
+      "option_set": "cpp",
+      "source": "src/Game/Objects/Weapons/ZoomComponents/ZoomComp.cpp"
+    },
+    "33:2636": {
+      "kind": "source",
+      "name": "CarEngine.cpp",
+      "option_set": "cpp",
+      "source": "src/Game/Objects/Game/CarEngine.cpp"
+    },
     "33:264": {
-      "bodies": {
-        "33:23366": "slot_33_23366",
-        "33:26598": "slot_33_26598",
-        "33:28816": "slot_33_28816",
-        "33:62273": "slot_33_62273"
-      },
       "kind": "source",
       "name": "EndOfRoundEvent.cpp",
-      "option_set": "streams",
-      "partial": {
-        "33:23366": "different",
-        "33:28816": "different",
-        "33:62273": "different"
-      },
-      "runtime": "33:34",
+      "option_set": "cpp",
       "source": "src/Game/GameEvents/EndOfRoundEvent.cpp"
     },
+    "33:2648": {
+      "kind": "source",
+      "name": "Engine.cpp",
+      "option_set": "cpp",
+      "source": "src/Game/Objects/Game/Engine.cpp"
+    },
+    "33:2670": {
+      "kind": "source",
+      "name": "EngineBase.cpp",
+      "option_set": "cpp",
+      "source": "src/Game/Objects/Game/EngineBase.cpp"
+    },
+    "33:2685": {
+      "kind": "source",
+      "name": "EngineTemplate.cpp",
+      "option_set": "cpp",
+      "source": "src/Game/Objects/EngineTemplate.cpp"
+    },
     "33:270": {
-      "bodies": {
-        "33:37533": "slot_33_37533",
-        "33:39182": "slot_33_39182",
-        "33:51904": "slot_33_51904",
-        "33:66110": "slot_33_66110"
-      },
       "kind": "source",
       "name": "EnterVehicleEvent.cpp",
-      "option_set": "streams",
-      "partial": {
-        "33:37533": "different",
-        "33:39182": "different"
-      },
-      "runtime": "33:34",
+      "option_set": "cpp",
       "source": "src/Game/GameEvents/EnterVehicleEvent.cpp"
     },
+    "33:2704": {
+      "kind": "source",
+      "name": "ForceObject.cpp",
+      "option_set": "cpp",
+      "source": "src/Game/Objects/Game/ForceObject.cpp"
+    },
     "33:2710": {
-      "bodies": {
-        "33:50153": "slot_33_50153"
-      },
       "kind": "source",
       "name": "LandingGear.cpp",
-      "option_set": "streams",
-      "partial": {},
-      "runtime": "33:34",
+      "option_set": "cpp",
       "source": "src/Game/Objects/Game/LandingGear.cpp"
     },
     "33:2717": {
-      "bodies": {
-        "33:21451": "slot_33_21451",
-        "33:63654": "slot_33_63654"
-      },
       "kind": "source",
       "name": "LandingGearTemplate.cpp",
-      "option_set": "streams",
-      "partial": {},
-      "runtime": "33:34",
+      "option_set": "cpp",
       "source": "src/Game/Objects/LandingGearTemplate.cpp"
     },
+    "33:2723": {
+      "kind": "source",
+      "name": "PhysicsFloatingBundle.cpp",
+      "option_set": "cpp",
+      "source": "src/Physics/PhysicsFloatingBundle.cpp"
+    },
+    "33:2730": {
+      "kind": "source",
+      "name": "PhysicsSpring.cpp",
+      "option_set": "cpp",
+      "source": "src/Physics/PhysicsSpring.cpp"
+    },
+    "33:2746": {
+      "kind": "source",
+      "name": "PhysicsWing.cpp",
+      "option_set": "cpp",
+      "source": "src/Physics/PhysicsWing.cpp"
+    },
+    "33:2755": {
+      "kind": "source",
+      "name": "Rotor.cpp",
+      "option_set": "cpp",
+      "source": "src/Game/Objects/Game/Rotor.cpp"
+    },
     "33:276": {
-      "bodies": {
-        "33:12526": "slot_33_12526",
-        "33:41616": "slot_33_41616",
-        "33:54617": "slot_33_54617",
-        "33:65229": "slot_33_65229"
-      },
       "kind": "source",
       "name": "ExitVehicleEvent.cpp",
-      "option_set": "streams",
-      "partial": {
-        "33:12526": "different",
-        "33:65229": "different"
-      },
-      "runtime": "33:34",
+      "option_set": "cpp",
       "source": "src/Game/GameEvents/ExitVehicleEvent.cpp"
     },
+    "33:2767": {
+      "kind": "source",
+      "name": "Spring.cpp",
+      "option_set": "cpp",
+      "source": "src/Game/Objects/Game/Spring.cpp"
+    },
+    "33:2780": {
+      "kind": "source",
+      "name": "Wing.cpp",
+      "option_set": "cpp",
+      "source": "src/Game/Objects/Game/Wing.cpp"
+    },
+    "33:2793": {
+      "kind": "source",
+      "name": "LightSource.cpp",
+      "option_set": "cpp",
+      "source": "src/Game/Objects/Visual/LightSource.cpp"
+    },
+    "33:2799": {
+      "kind": "source",
+      "name": "LightSourceTemplate.cpp",
+      "option_set": "cpp",
+      "source": "src/Game/Objects/Visual/LightSourceTemplate.cpp"
+    },
+    "33:2805": {
+      "kind": "source",
+      "name": "WindAffector.cpp",
+      "option_set": "cpp",
+      "source": "src/Game/Objects/WindAffector.cpp"
+    },
+    "33:282": {
+      "kind": "source",
+      "name": "FixPlayerTeamEvent.cpp",
+      "option_set": "cpp",
+      "source": "src/Game/GameEvents/FixPlayerTeamEvent.cpp"
+    },
+    "33:2830": {
+      "kind": "source",
+      "name": "tinystr.cpp",
+      "option_set": "cpp",
+      "source": "src/External/TinyXML/tinystr.cpp"
+    },
+    "33:2834": {
+      "kind": "source",
+      "name": "tinyxml.cpp",
+      "option_set": "cpp",
+      "source": "src/External/TinyXML/tinyxml.cpp"
+    },
+    "33:2845": {
+      "kind": "source",
+      "name": "tinyxmlparser.cpp",
+      "option_set": "cpp",
+      "source": "src/External/TinyXML/tinyxmlparser.cpp"
+    },
+    "33:2855": {
+      "kind": "source",
+      "name": "AntiHacks.cpp",
+      "option_set": "cpp",
+      "source": "src/Game/Persistence/AntiHacks.cpp"
+    },
+    "33:2862": {
+      "kind": "source",
+      "name": "GSServerSideNameValidation.cpp",
+      "option_set": "cpp",
+      "source": "src/Game/Persistence/GSServerSideNameValidation.cpp"
+    },
+    "33:2874": {
+      "kind": "source",
+      "name": "KeyParser.cpp",
+      "option_set": "cpp",
+      "source": "src/Game/Persistence/KeyParser.cpp"
+    },
+    "33:2876": {
+      "kind": "source",
+      "name": "LeaderBoard.cpp",
+      "option_set": "cpp",
+      "source": "src/Game/Persistence/LeaderBoard.cpp"
+    },
+    "33:288": {
+      "kind": "source",
+      "name": "GrapplingHookContainerCreateEvent.cpp",
+      "option_set": "cpp",
+      "source": "src/Game/GameEvents/GrapplingHookContainerCreateEvent.cpp"
+    },
+    "33:2880": {
+      "kind": "source",
+      "name": "PlayerAwards.cpp",
+      "option_set": "cpp",
+      "source": "src/Game/Persistence/PlayerAwards.cpp"
+    },
+    "33:2888": {
+      "kind": "source",
+      "name": "PlayerRankInfo.cpp",
+      "option_set": "cpp",
+      "source": "src/Game/Persistence/PlayerRankInfo.cpp"
+    },
+    "33:2889": {
+      "kind": "source",
+      "name": "PlayerStats.cpp",
+      "option_set": "cpp",
+      "source": "src/Game/Persistence/PlayerStats.cpp"
+    },
+    "33:2902": {
+      "kind": "source",
+      "name": "PlayerUnlockInfo.cpp",
+      "option_set": "cpp",
+      "source": "src/Game/Persistence/PlayerUnlockInfo.cpp"
+    },
+    "33:2904": {
+      "kind": "source",
+      "name": "PlayerUnlocks.cpp",
+      "option_set": "cpp",
+      "source": "src/Game/Persistence/PlayerUnlocks.cpp"
+    },
+    "33:2916": {
+      "kind": "source",
+      "name": "SearchForPlayer.cpp",
+      "option_set": "cpp",
+      "source": "src/Game/Persistence/SearchForPlayer.cpp"
+    },
+    "33:2922": {
+      "kind": "source",
+      "name": "StatsManager.cpp",
+      "option_set": "cpp",
+      "source": "src/Game/Persistence/StatsManager.cpp"
+    },
+    "33:2938": {
+      "kind": "source",
+      "name": "ModInfo.cpp",
+      "option_set": "cpp",
+      "source": "src/Game/ModInfo.cpp"
+    },
+    "33:2945": {
+      "kind": "source",
+      "name": "PlayerManager.cpp",
+      "option_set": "cpp",
+      "source": "src/Scene/Object/PlayerManager.cpp"
+    },
+    "33:2957": {
+      "kind": "source",
+      "name": "SingletonServer.cpp",
+      "option_set": "cpp",
+      "source": "src/Game/SingletonServer.cpp"
+    },
+    "33:2983": {
+      "kind": "source",
+      "name": "FrequencyManager.cpp",
+      "option_set": "cpp",
+      "source": "src/Scene/Object/FrequencyManager.cpp"
+    },
+    "33:2985": {
+      "kind": "source",
+      "name": "IObject.cpp",
+      "option_set": "cpp",
+      "source": "src/Game/Objects/IObject.cpp"
+    },
+    "33:2990": {
+      "kind": "source",
+      "name": "IObjectTemplate.cpp",
+      "option_set": "cpp",
+      "source": "src/Game/Objects/IObjectTemplate.cpp"
+    },
+    "33:2996": {
+      "kind": "source",
+      "name": "IPlayer.cpp",
+      "option_set": "cpp",
+      "source": "src/Game/Objects/IPlayer.cpp"
+    },
+    "33:3002": {
+      "kind": "source",
+      "name": "Object.cpp",
+      "option_set": "cpp",
+      "source": "src/Scene/Object/Object.cpp"
+    },
+    "33:302": {
+      "kind": "source",
+      "name": "GrapplingHookContainerUpdateEvent.cpp",
+      "option_set": "cpp",
+      "source": "src/Game/GameEvents/GrapplingHookContainerUpdateEvent.cpp"
+    },
+    "33:3044": {
+      "kind": "source",
+      "name": "QuadTreeCuller.cpp",
+      "option_set": "cpp",
+      "source": "src/Scene/Object/QuadTreeCuller.cpp"
+    },
+    "33:3058": {
+      "kind": "source",
+      "name": "WindManager.cpp",
+      "option_set": "cpp",
+      "source": "src/Scene/Object/WindManager.cpp"
+    },
+    "33:3064": {
+      "kind": "source",
+      "name": "ObjectTemplate.cpp",
+      "option_set": "cpp",
+      "source": "src/Game/Objects/ObjectTemplate.cpp"
+    },
+    "33:3073": {
+      "kind": "source",
+      "name": "ObjectTemplateManager.cpp",
+      "option_set": "cpp",
+      "source": "src/Scene/Object/ObjectTypes/Base/ObjectTemplateManager.cpp"
+    },
+    "33:3098": {
+      "kind": "source",
+      "name": "PortalEvent.cpp",
+      "option_set": "cpp",
+      "source": "src/Scene/Object/WorldObjTemplPortal/PortalEvent.cpp"
+    },
+    "33:3112": {
+      "kind": "source",
+      "name": "PortalPassing.cpp",
+      "option_set": "cpp",
+      "source": "src/Scene/Object/WorldObjTemplPortal/PortalPassing.cpp"
+    },
+    "33:3118": {
+      "kind": "source",
+      "name": "Sector.cpp",
+      "option_set": "cpp",
+      "source": "src/Scene/Object/WorldObjTemplPortal/Sector.cpp"
+    },
+    "33:3120": {
+      "kind": "source",
+      "name": "IProjectileObject.cpp",
+      "option_set": "cpp",
+      "source": "src/Game/Objects/Projectiles/IProjectileObject.cpp"
+    },
+    "33:3142": {
+      "kind": "source",
+      "name": "AnimationManager.cpp",
+      "option_set": "cpp",
+      "source": "src/Animation/BoneAnimation/AnimationManager.cpp"
+    },
+    "33:3154": {
+      "kind": "source",
+      "name": "AnimationSystem.cpp",
+      "option_set": "cpp",
+      "source": "src/Animation/BoneAnimation/AnimationSystem.cpp"
+    },
+    "33:3169": {
+      "kind": "source",
+      "name": "BoneAnimation.cpp",
+      "option_set": "cpp",
+      "source": "src/Animation/BoneAnimation/BoneAnimation.cpp"
+    },
+    "33:3176": {
+      "kind": "source",
+      "name": "BoneManager.cpp",
+      "option_set": "cpp",
+      "source": "src/Animation/BoneAnimation/BoneManager.cpp"
+    },
     "33:3190": {
-      "bodies": {
-        "33:10507": "slot_33_10507",
-        "33:12990": "slot_33_12990",
-        "33:16956": "slot_33_16956",
-        "33:17709": "slot_33_17709",
-        "33:19861": "slot_33_19861",
-        "33:33934": "slot_33_33934",
-        "33:37677": "slot_33_37677",
-        "33:47065": "slot_33_47065",
-        "33:49604": "slot_33_49604",
-        "33:63661": "slot_33_63661"
-      },
       "kind": "source",
       "name": "BundlePlayer.cpp",
-      "option_set": "streams",
-      "partial": {
-        "33:19861": "different",
-        "33:33934": "different",
-        "33:37677": "different"
-      },
+      "option_set": "cpp",
       "source": "src/Animation/BoneAnimation/BundlePlayer.cpp"
     },
+    "33:3196": {
+      "kind": "source",
+      "name": "CameraSpring.cpp",
+      "option_set": "cpp",
+      "source": "src/Animation/BoneAnimation/CameraSpring.cpp"
+    },
     "33:323": {
-      "bodies": {
-        "33:40523": "slot_33_40523",
-        "33:42628": "slot_33_42628",
-        "33:62209": "slot_33_62209",
-        "33:63251": "slot_33_63251"
-      },
       "kind": "source",
       "name": "HandleDropEvent.cpp",
-      "option_set": "streams",
-      "partial": {
-        "33:40523": "different",
-        "33:42628": "different",
-        "33:62209": "different"
-      },
-      "runtime": "33:34",
+      "option_set": "cpp",
       "source": "src/Game/GameEvents/HandleDropEvent.cpp"
     },
     "33:3264": {
-      "bodies": {
-        "33:21874": "slot_33_21874",
-        "33:30896": "slot_33_30896",
-        "33:46253": "slot_33_46253"
-      },
       "kind": "source",
       "name": "Trigger.cpp",
-      "option_set": "streams",
-      "partial": {
-        "33:21874": "different"
-      },
-      "runtime": "33:34",
+      "option_set": "cpp",
       "source": "src/Animation/BoneAnimation/Trigger.cpp"
     },
+    "33:3273": {
+      "kind": "source",
+      "name": "TriggerManager.cpp",
+      "option_set": "cpp",
+      "source": "src/Animation/BoneAnimation/TriggerManager.cpp"
+    },
+    "33:3282": {
+      "kind": "source",
+      "name": "ValueHolder.cpp",
+      "option_set": "cpp",
+      "source": "src/Animation/BoneAnimation/ValueHolder.cpp"
+    },
     "33:329": {
-      "bodies": {
-        "33:16906": "slot_33_16906",
-        "33:29963": "slot_33_29963",
-        "33:32013": "slot_33_32013",
-        "33:51250": "slot_33_51250"
-      },
       "kind": "source",
       "name": "HandlePickupEvent.cpp",
-      "option_set": "streams",
-      "partial": {
-        "33:16906": "different",
-        "33:32013": "different"
-      },
-      "runtime": "33:34",
+      "option_set": "cpp",
       "source": "src/Game/GameEvents/HandlePickupEvent.cpp"
+    },
+    "33:3300": {
+      "kind": "source",
+      "name": "AwPoint.cpp",
+      "option_set": "cpp",
+      "source": "src/Animation/BoneAnimation/Ik2bSolver/AwPoint.cpp"
+    },
+    "33:3314": {
+      "kind": "source",
+      "name": "AwVector.cpp",
+      "option_set": "cpp",
+      "source": "src/Animation/BoneAnimation/Ik2bSolver/AwVector.cpp"
+    },
+    "33:3346": {
+      "kind": "source",
+      "name": "IResponsePhysics.cpp",
+      "option_set": "cpp",
+      "source": "src/Physics/IResponsePhysics.cpp"
+    },
+    "33:3350": {
+      "kind": "source",
+      "name": "BasicPhysicsSystem.cpp",
+      "option_set": "cpp",
+      "source": "src/Physics/BasicPhysicsSystem.cpp"
     },
     "33:34": {
       "input": "/usr/lib/gcc-lib/i486-linux-gnu/3.3.6/crtbegin.o",
@@ -731,411 +1422,1095 @@
       "source": ""
     },
     "33:3406": {
-      "bodies": {
-        "33:12731": "slot_33_12731",
-        "33:16549": "slot_33_16549",
-        "33:21781": "slot_33_21781",
-        "33:52760": "slot_33_52760",
-        "33:56529": "slot_33_56529"
-      },
       "kind": "source",
       "name": "PhysicsNodeManager.cpp",
-      "option_set": "streams",
-      "partial": {
-        "33:12731": "different",
-        "33:21781": "unverified",
-        "33:52760": "different"
-      },
-      "runtime": "33:34",
+      "option_set": "cpp",
       "source": "src/Physics/PhysicsNodeManager.cpp"
     },
+    "33:3427": {
+      "kind": "source",
+      "name": "PointPhysicsNode.cpp",
+      "option_set": "cpp",
+      "source": "src/Physics/PointPhysicsNode.cpp"
+    },
+    "33:343": {
+      "kind": "source",
+      "name": "IssueSquadOrderEvent.cpp",
+      "option_set": "cpp",
+      "source": "src/Game/GameEvents/IssueSquadOrderEvent.cpp"
+    },
+    "33:3573": {
+      "kind": "source",
+      "name": "RotationalPointPhysicsNode.cpp",
+      "option_set": "cpp",
+      "source": "src/Physics/RotationalPointPhysicsNode.cpp"
+    },
     "33:359": {
-      "bodies": {
-        "33:17269": "slot_33_17269",
-        "33:46749": "slot_33_46749",
-        "33:54740": "slot_33_54740",
-        "33:61218": "slot_33_61218"
-      },
       "kind": "source",
       "name": "KickBanEvent.cpp",
-      "option_set": "streams",
-      "partial": {
-        "33:46749": "different",
-        "33:54740": "different",
-        "33:61218": "different"
-      },
-      "runtime": "33:34",
+      "option_set": "cpp",
       "source": "src/Game/GameEvents/KickBanEvent.cpp"
     },
+    "33:3591": {
+      "kind": "source",
+      "name": "SoldierPhysicsNode.cpp",
+      "option_set": "cpp",
+      "source": "src/Physics/SoldierPhysicsNode.cpp"
+    },
+    "33:3605": {
+      "kind": "source",
+      "name": "SoldierResponse.cpp",
+      "option_set": "cpp",
+      "source": "src/Physics/SoldierResponse.cpp"
+    },
+    "33:3647": {
+      "kind": "source",
+      "name": "StaticPhysicsNode.cpp",
+      "option_set": "cpp",
+      "source": "src/Physics/StaticPhysicsNode.cpp"
+    },
     "33:3673": {
-      "bodies": {
-        "33:13401": "slot_33_13401",
-        "33:30361": "slot_33_30361",
-        "33:49689": "slot_33_49689"
-      },
       "kind": "source",
       "name": "HeightmapCluster.cpp",
-      "option_set": "streams",
-      "partial": {
-        "33:30361": "different"
-      },
-      "runtime": "33:34",
+      "option_set": "cpp",
       "source": "src/Physics/HeightmapCluster.cpp"
     },
     "33:3683": {
-      "bodies": {
-        "33:66993": "slot_33_66993"
-      },
       "kind": "source",
       "name": "HeightmapClusterEditable.cpp",
-      "option_set": "streams",
-      "partial": {},
+      "option_set": "cpp",
       "source": "src/Physics/HeightmapClusterEditable.cpp"
     },
+    "33:3689": {
+      "kind": "source",
+      "name": "HeightmapEditable.cpp",
+      "option_set": "cpp",
+      "source": "src/Physics/HeightmapEditable.cpp"
+    },
+    "33:3694": {
+      "kind": "source",
+      "name": "Bsp.cpp",
+      "option_set": "cpp",
+      "source": "src/Physics/Bsp.cpp"
+    },
+    "33:3702": {
+      "kind": "source",
+      "name": "BspBuilder.cpp",
+      "option_set": "cpp",
+      "source": "src/Physics/BspBuilder.cpp"
+    },
+    "33:3708": {
+      "kind": "source",
+      "name": "BspV8.cpp",
+      "option_set": "cpp",
+      "source": "src/Physics/BspV8.cpp"
+    },
+    "33:3714": {
+      "kind": "source",
+      "name": "CollisionManager.cpp",
+      "option_set": "cpp",
+      "source": "src/Physics/CollisionManager.cpp"
+    },
+    "33:3732": {
+      "kind": "source",
+      "name": "CollisionMesh.cpp",
+      "option_set": "cpp",
+      "source": "src/Physics/CollisionMesh.cpp"
+    },
+    "33:3739": {
+      "kind": "source",
+      "name": "CollisionMeshTemplate.cpp",
+      "option_set": "cpp",
+      "source": "src/Physics/CollisionMeshTemplate.cpp"
+    },
+    "33:3781": {
+      "kind": "source",
+      "name": "TrueRandom.cpp",
+      "option_set": "cpp",
+      "source": "src/Core/TrueRandom.cpp"
+    },
+    "33:3799": {
+      "kind": "source",
+      "name": "Intersect.cpp",
+      "option_set": "cpp",
+      "source": "src/Math/Intersect.cpp"
+    },
+    "33:3825": {
+      "kind": "source",
+      "name": "Math.cpp",
+      "option_set": "cpp",
+      "source": "src/Math/Math.cpp"
+    },
+    "33:3830": {
+      "kind": "source",
+      "name": "Plane3.cpp",
+      "option_set": "cpp",
+      "source": "src/Math/Plane3.cpp"
+    },
+    "33:385": {
+      "kind": "source",
+      "name": "MissileInitEvent.cpp",
+      "option_set": "cpp",
+      "source": "src/Game/GameEvents/MissileInitEvent.cpp"
+    },
+    "33:3860": {
+      "kind": "source",
+      "name": "ClassManager.cpp",
+      "option_set": "cpp",
+      "source": "src/Core/ClassManager.cpp"
+    },
+    "33:3867": {
+      "kind": "source",
+      "name": "ConsoleObjects.cpp",
+      "option_set": "cpp",
+      "source": "src/Core/ConsoleObjects.cpp"
+    },
+    "33:3874": {
+      "kind": "source",
+      "name": "DebugCounterManager.cpp",
+      "option_set": "cpp",
+      "source": "src/Core/DebugCounterManager.cpp"
+    },
+    "33:3888": {
+      "kind": "source",
+      "name": "DllStlAllocator.cpp",
+      "option_set": "cpp",
+      "source": "src/Core/DllStlAllocator.cpp"
+    },
     "33:3889": {
-      "bodies": {
-        "33:19568": "slot_33_19568",
-        "33:27499": "slot_33_27499",
-        "33:31623": "slot_33_31623",
-        "33:38984": "slot_33_38984",
-        "33:41897": "slot_33_41897",
-        "33:42836": "slot_33_42836",
-        "33:50193": "slot_33_50193",
-        "33:63909": "slot_33_63909"
-      },
       "kind": "source",
       "name": "EventManager.cpp",
-      "option_set": "streams",
-      "partial": {
-        "33:19568": "different",
-        "33:27499": "different",
-        "33:31623": "different",
-        "33:38984": "different",
-        "33:42836": "different",
-        "33:50193": "different",
-        "33:63909": "different"
-      },
-      "runtime": "33:34",
+      "option_set": "cpp",
       "source": "src/Core/EventManager.cpp"
     },
+    "33:3900": {
+      "kind": "source",
+      "name": "LoadStat.cpp",
+      "option_set": "cpp",
+      "source": "src/Core/LoadStat.cpp"
+    },
+    "33:3907": {
+      "kind": "source",
+      "name": "MD5String.cpp",
+      "option_set": "cpp",
+      "source": "src/Core/MD5String.cpp"
+    },
+    "33:3909": {
+      "kind": "source",
+      "name": "MemoryPool.cpp",
+      "option_set": "cpp",
+      "source": "src/Core/MemoryPool.cpp"
+    },
+    "33:3910": {
+      "kind": "source",
+      "name": "Profiler.cpp",
+      "option_set": "cpp",
+      "source": "src/Core/Profiler.cpp"
+    },
+    "33:3912": {
+      "kind": "source",
+      "name": "Random.cpp",
+      "option_set": "cpp",
+      "source": "src/Core/Random.cpp"
+    },
+    "33:3917": {
+      "kind": "source",
+      "name": "Registry.cpp",
+      "option_set": "cpp",
+      "source": "src/Core/Registry.cpp"
+    },
+    "33:3921": {
+      "kind": "source",
+      "name": "SettingsRepostitory.cpp",
+      "option_set": "cpp",
+      "source": "src/Core/SettingsRepostitory.cpp"
+    },
     "33:3927": {
-      "bodies": {
-        "33:33099": "slot_33_33099",
-        "33:42802": "slot_33_42802"
-      },
       "kind": "source",
       "name": "StatsMonitor.cpp",
-      "option_set": "streams",
-      "runtime": "33:34",
+      "option_set": "cpp",
       "source": "src/Game/Main/StatsMonitor.cpp"
     },
+    "33:3946": {
+      "kind": "source",
+      "name": "System.cpp",
+      "option_set": "cpp",
+      "source": "src/Core/System.cpp"
+    },
+    "33:3955": {
+      "kind": "source",
+      "name": "Timer.cpp",
+      "option_set": "cpp",
+      "source": "src/Core/Timer.cpp"
+    },
+    "33:3961": {
+      "kind": "source",
+      "name": "zip.c",
+      "option_set": "c",
+      "source": "src/External/zlib-1.2.3/contrib/minizip/zip.c"
+    },
+    "33:397": {
+      "kind": "source",
+      "name": "PlayerTearGassedEvent.cpp",
+      "option_set": "cpp",
+      "source": "src/Game/GameEvents/PlayerTearGassedEvent.cpp"
+    },
+    "33:3974": {
+      "kind": "source",
+      "name": "unzip.c",
+      "option_set": "c",
+      "source": "src/External/zlib-1.2.3/contrib/minizip/unzip.c"
+    },
+    "33:3981": {
+      "kind": "source",
+      "name": "ioapi.c",
+      "option_set": "c",
+      "source": "src/External/zlib-1.2.3/contrib/minizip/ioapi.c"
+    },
+    "33:3982": {
+      "kind": "source",
+      "name": "BfSound.cpp",
+      "option_set": "cpp",
+      "source": "src/Sound/BfSound.cpp"
+    },
+    "33:409": {
+      "kind": "source",
+      "name": "PythonCommandEvent.cpp",
+      "option_set": "cpp",
+      "source": "src/Game/GameEvents/PythonCommandEvent.cpp"
+    },
+    "33:4104": {
+      "kind": "source",
+      "name": "EngineSound.cpp",
+      "option_set": "cpp",
+      "source": "src/Sound/EngineSound.cpp"
+    },
+    "33:4117": {
+      "kind": "source",
+      "name": "SoldierSound.cpp",
+      "option_set": "cpp",
+      "source": "src/Sound/SoldierSound.cpp"
+    },
+    "33:4124": {
+      "kind": "source",
+      "name": "SoundObjectTemplate.cpp",
+      "option_set": "cpp",
+      "source": "src/Sound/SoundObjectTemplate.cpp"
+    },
+    "33:4137": {
+      "kind": "source",
+      "name": "WheelSound.cpp",
+      "option_set": "cpp",
+      "source": "src/Sound/WheelSound.cpp"
+    },
+    "33:4143": {
+      "kind": "source",
+      "name": "AIConnection.cpp",
+      "option_set": "cpp",
+      "source": "src/AI/AIInterface/Main/AIConnection.cpp"
+    },
+    "33:4151": {
+      "kind": "source",
+      "name": "PlanePolygon.cpp",
+      "option_set": "cpp",
+      "source": "src/AI/AIInterface/BFKnowledge/PlanePolygon.cpp"
+    },
+    "33:416": {
+      "kind": "source",
+      "name": "RadioMessageEvent.cpp",
+      "option_set": "cpp",
+      "source": "src/Game/GameEvents/RadioMessageEvent.cpp"
+    },
     "33:4170": {
-      "bodies": {
-        "33:21382": "slot_33_21382",
-        "33:26008": "slot_33_26008",
-        "33:26635": "slot_33_26635",
-        "33:28707": "slot_33_28707",
-        "33:36902": "slot_33_36902",
-        "33:37733": "slot_33_37733",
-        "33:39226": "slot_33_39226",
-        "33:46643": "slot_33_46643"
-      },
       "kind": "source",
       "name": "BFCollisionHandler.cpp",
-      "option_set": "streams",
-      "partial": {},
-      "runtime": "33:34",
+      "option_set": "cpp",
       "source": "src/AI/AIInterface/BFKnowledge/BFCollisionHandler.cpp"
     },
+    "33:4176": {
+      "kind": "source",
+      "name": "BFGame.cpp",
+      "option_set": "cpp",
+      "source": "src/AI/AIInterface/BFKnowledge/BFGame.cpp"
+    },
+    "33:4184": {
+      "kind": "source",
+      "name": "BFGameEffector.cpp",
+      "option_set": "cpp",
+      "source": "src/AI/AIInterface/BFKnowledge/BFGameEffector.cpp"
+    },
+    "33:4200": {
+      "kind": "source",
+      "name": "BFPhysics.cpp",
+      "option_set": "cpp",
+      "source": "src/AI/AIInterface/BFKnowledge/BFPhysics.cpp"
+    },
+    "33:4201": {
+      "kind": "source",
+      "name": "BFRadioComm.cpp",
+      "option_set": "cpp",
+      "source": "src/AI/AIInterface/BFKnowledge/BFRadioComm.cpp"
+    },
+    "33:4230": {
+      "kind": "source",
+      "name": "BFCommander.cpp",
+      "option_set": "cpp",
+      "source": "src/AI/AIInterface/BFKnowledge/BFCommander.cpp"
+    },
+    "33:4238": {
+      "kind": "source",
+      "name": "BFSquad.cpp",
+      "option_set": "cpp",
+      "source": "src/AI/AIInterface/BFKnowledge/BFSquad.cpp"
+    },
     "33:4248": {
-      "bodies": {
-        "33:36102": "slot_33_36102",
-        "33:37099": "slot_33_37099",
-        "33:42945": "slot_33_42945"
-      },
       "kind": "source",
       "name": "AIObjectArmament.cpp",
-      "option_set": "streams",
-      "partial": {
-        "33:37099": "different",
-        "33:42945": "different"
-      },
-      "runtime": "33:34",
+      "option_set": "cpp",
       "source": "src/AI/AIInterface/BFKnowledge/AIObjectArmament.cpp"
     },
+    "33:4256": {
+      "kind": "source",
+      "name": "AITemplateArmament.cpp",
+      "option_set": "cpp",
+      "source": "src/AI/AIInterface/BFKnowledge/AITemplateArmament.cpp"
+    },
+    "33:4269": {
+      "kind": "source",
+      "name": "AITemplateControlInfo.cpp",
+      "option_set": "cpp",
+      "source": "src/AI/AIInterface/BFKnowledge/AITemplateControlInfo.cpp"
+    },
+    "33:4278": {
+      "kind": "source",
+      "name": "AIObjectCover.cpp",
+      "option_set": "cpp",
+      "source": "src/AI/AIInterface/BFKnowledge/AIObjectCover.cpp"
+    },
     "33:4284": {
-      "bodies": {
-        "33:42179": "slot_33_42179",
-        "33:42631": "slot_33_42631",
-        "33:49291": "slot_33_49291",
-        "33:51561": "slot_33_51561",
-        "33:53136": "slot_33_53136",
-        "33:55621": "slot_33_55621",
-        "33:64687": "slot_33_64687"
-      },
       "kind": "source",
       "name": "AITemplateCover.cpp",
-      "option_set": "streams",
-      "partial": {
-        "33:42631": "different",
-        "33:55621": "different"
-      },
-      "runtime": "33:34",
+      "option_set": "cpp",
       "source": "src/AI/AIInterface/BFKnowledge/AITemplateCover.cpp"
     },
+    "33:4292": {
+      "kind": "source",
+      "name": "AIObjectMobile.cpp",
+      "option_set": "cpp",
+      "source": "src/AI/AIInterface/BFKnowledge/AIObjectMobile.cpp"
+    },
+    "33:4299": {
+      "kind": "source",
+      "name": "AITemplateMobile.cpp",
+      "option_set": "cpp",
+      "source": "src/AI/AIInterface/BFKnowledge/AITemplateMobile.cpp"
+    },
+    "33:4306": {
+      "kind": "source",
+      "name": "AIObjectUnit.cpp",
+      "option_set": "cpp",
+      "source": "src/AI/AIInterface/BFKnowledge/AIObjectUnit.cpp"
+    },
+    "33:4313": {
+      "kind": "source",
+      "name": "AITemplateUnit.cpp",
+      "option_set": "cpp",
+      "source": "src/AI/AIInterface/BFKnowledge/AITemplateUnit.cpp"
+    },
+    "33:4329": {
+      "kind": "source",
+      "name": "AITemplatePhysical.cpp",
+      "option_set": "cpp",
+      "source": "src/AI/AIInterface/BFKnowledge/AITemplatePhysical.cpp"
+    },
+    "33:4338": {
+      "kind": "source",
+      "name": "CommonSingletonServer.cpp",
+      "option_set": "cpp",
+      "source": "src/AI/AIDLL/AI/Main/CommonSingletonServer.cpp"
+    },
+    "33:434": {
+      "kind": "source",
+      "name": "RequestEvent.cpp",
+      "option_set": "cpp",
+      "source": "src/Game/GameEvents/RequestEvent.cpp"
+    },
+    "33:4340": {
+      "kind": "source",
+      "name": "BFTimer.cpp",
+      "option_set": "cpp",
+      "source": "src/AI/AIInterface/BFKnowledge/BFTimer.cpp"
+    },
     "33:4342": {
-      "bodies": {
-        "33:54454": "slot_33_54454"
-      },
       "kind": "source",
       "name": "AIObject.cpp",
-      "option_set": "streams",
-      "partial": {},
+      "option_set": "cpp",
       "source": "src/AI/AIInterface/BFKnowledge/AIObject.cpp"
     },
+    "33:4349": {
+      "kind": "source",
+      "name": "AIObjectPrimaryReal.cpp",
+      "option_set": "cpp",
+      "source": "src/AI/AIInterface/BFKnowledge/AIObjectPrimaryReal.cpp"
+    },
+    "33:4356": {
+      "kind": "source",
+      "name": "AIObjectPrimaryShared.cpp",
+      "option_set": "cpp",
+      "source": "src/AI/AIInterface/BFKnowledge/AIObjectPrimaryShared.cpp"
+    },
     "33:4363": {
-      "bodies": {
-        "33:18328": "slot_33_18328",
-        "33:34821": "slot_33_34821"
-      },
       "kind": "source",
       "name": "AIObjectReal.cpp",
-      "option_set": "streams",
-      "partial": {
-        "33:18328": "different"
-      },
-      "runtime": "33:34",
+      "option_set": "cpp",
       "source": "src/AI/AIInterface/BFKnowledge/AIObjectReal.cpp"
     },
+    "33:4369": {
+      "kind": "source",
+      "name": "AIObjectSecondaryReal.cpp",
+      "option_set": "cpp",
+      "source": "src/AI/AIInterface/BFKnowledge/AIObjectSecondaryReal.cpp"
+    },
+    "33:4375": {
+      "kind": "source",
+      "name": "AIObjectSecondaryShared.cpp",
+      "option_set": "cpp",
+      "source": "src/AI/AIInterface/BFKnowledge/AIObjectSecondaryShared.cpp"
+    },
+    "33:4381": {
+      "kind": "source",
+      "name": "AIObjectShared.cpp",
+      "option_set": "cpp",
+      "source": "src/AI/AIInterface/BFKnowledge/AIObjectShared.cpp"
+    },
     "33:4387": {
-      "bodies": {
-        "33:13152": "slot_33_13152",
-        "33:15580": "slot_33_15580",
-        "33:16156": "slot_33_16156",
-        "33:17898": "slot_33_17898",
-        "33:20217": "slot_33_20217",
-        "33:27922": "slot_33_27922",
-        "33:41096": "slot_33_41096",
-        "33:50803": "slot_33_50803",
-        "33:56311": "slot_33_56311"
-      },
       "kind": "source",
       "name": "AITemplate.cpp",
-      "option_set": "streams",
-      "partial": {
-        "33:13152": "different",
-        "33:15580": "different",
-        "33:16156": "different",
-        "33:17898": "different",
-        "33:27922": "different",
-        "33:50803": "different"
-      },
-      "runtime": "33:34",
+      "option_set": "cpp",
       "source": "src/AI/AIInterface/BFKnowledge/AITemplate.cpp"
     },
+    "33:4395": {
+      "kind": "source",
+      "name": "WeaponObject.cpp",
+      "option_set": "cpp",
+      "source": "src/AI/AIInterface/BFKnowledge/WeaponObject.cpp"
+    },
     "33:4402": {
-      "bodies": {
-        "33:67424": "slot_33_67424"
-      },
       "kind": "source",
       "name": "WeaponTemplate.cpp",
-      "option_set": "streams",
-      "partial": {},
+      "option_set": "cpp",
       "source": "src/AI/AIInterface/BFKnowledge/WeaponTemplate.cpp"
     },
+    "33:4408": {
+      "kind": "source",
+      "name": "WeaponTemplateManager.cpp",
+      "option_set": "cpp",
+      "source": "src/AI/AIInterface/BFKnowledge/WeaponTemplateManager.cpp"
+    },
+    "33:442": {
+      "kind": "source",
+      "name": "SetAcceptOrderEvent.cpp",
+      "option_set": "cpp",
+      "source": "src/Game/GameEvents/SetAcceptOrderEvent.cpp"
+    },
+    "33:4422": {
+      "kind": "source",
+      "name": "AITemplateManager.cpp",
+      "option_set": "cpp",
+      "source": "src/AI/AIInterface/BFKnowledge/AITemplateManager.cpp"
+    },
+    "33:4428": {
+      "kind": "source",
+      "name": "AITemplatePlugInManager.cpp",
+      "option_set": "cpp",
+      "source": "src/AI/AIInterface/BFKnowledge/AITemplatePlugInManager.cpp"
+    },
+    "33:4436": {
+      "kind": "source",
+      "name": "KitTemplateManager.cpp",
+      "option_set": "cpp",
+      "source": "src/AI/AIInterface/BFKnowledge/KitTemplateManager.cpp"
+    },
+    "33:4444": {
+      "kind": "source",
+      "name": "AIPlayerFactory.cpp",
+      "option_set": "cpp",
+      "source": "src/AI/AIInterface/BFKnowledge/AIPlayerFactory.cpp"
+    },
+    "33:4486": {
+      "kind": "source",
+      "name": "ChecksumContext.cpp",
+      "option_set": "cpp",
+      "source": "src/IO/ChecksumContext.cpp"
+    },
+    "33:4499": {
+      "kind": "source",
+      "name": "NullCacheManager.cpp",
+      "option_set": "cpp",
+      "source": "src/IO/Resource/NullCacheManager.cpp"
+    },
+    "33:450": {
+      "kind": "source",
+      "name": "SetNightVisionEvent.cpp",
+      "option_set": "cpp",
+      "source": "src/Game/GameEvents/SetNightVisionEvent.cpp"
+    },
+    "33:4500": {
+      "kind": "source",
+      "name": "NullResourceManager.cpp",
+      "option_set": "cpp",
+      "source": "src/IO/Resource/NullResourceManager.cpp"
+    },
+    "33:4502": {
+      "kind": "source",
+      "name": "SafeStreamUtil.cpp",
+      "option_set": "cpp",
+      "source": "src/IO/Stream/SafeStreamUtil.cpp"
+    },
+    "33:4503": {
+      "kind": "source",
+      "name": "SettingsManager.cpp",
+      "option_set": "cpp",
+      "source": "src/IO/SettingsManager.cpp"
+    },
     "33:4509": {
-      "bodies": {
-        "33:28427": "slot_33_28427"
-      },
       "kind": "source",
       "name": "StreamUtil.cpp",
-      "option_set": "streams",
+      "option_set": "cpp",
       "source": "src/IO/Stream/StreamUtil.cpp"
     },
+    "33:4514": {
+      "kind": "source",
+      "name": "TickCalculator.cpp",
+      "option_set": "cpp",
+      "source": "src/IO/TickCalculator.cpp"
+    },
+    "33:4515": {
+      "kind": "source",
+      "name": "Tokenizer.cpp",
+      "option_set": "cpp",
+      "source": "src/IO/Tokenizer.cpp"
+    },
+    "33:4517": {
+      "kind": "source",
+      "name": "ZUtil.cpp",
+      "option_set": "cpp",
+      "source": "src/IO/ZUtil.cpp"
+    },
+    "33:4528": {
+      "kind": "source",
+      "name": "ConsoleCompiler.cpp",
+      "option_set": "cpp",
+      "source": "src/IO/Console/ConsoleCompiler.cpp"
+    },
+    "33:4538": {
+      "kind": "source",
+      "name": "InteractiveConsole.cpp",
+      "option_set": "cpp",
+      "source": "src/IO/Console/InteractiveConsole.cpp"
+    },
+    "33:4544": {
+      "kind": "source",
+      "name": "LocalConsole.cpp",
+      "option_set": "cpp",
+      "source": "src/IO/Console/LocalConsole.cpp"
+    },
+    "33:4550": {
+      "kind": "source",
+      "name": "Manager.cpp",
+      "option_set": "cpp",
+      "source": "src/IO/Console/Manager.cpp"
+    },
     "33:4557": {
-      "bodies": {
-        "33:22105": "slot_33_22105",
-        "33:34114": "slot_33_34114",
-        "33:43619": "slot_33_43619",
-        "33:62579": "slot_33_62579"
-      },
       "kind": "source",
       "name": "ObjectWrapper.cpp",
-      "option_set": "streams",
-      "partial": {
-        "33:34114": "different"
-      },
-      "runtime": "33:34",
+      "option_set": "cpp",
       "source": "src/IO/Console/ObjectWrapper.cpp"
     },
     "33:456": {
-      "bodies": {
-        "33:13089": "slot_33_13089",
-        "33:30939": "slot_33_30939",
-        "33:35948": "slot_33_35948",
-        "33:56885": "slot_33_56885",
-        "33:67120": "slot_33_67120"
-      },
       "kind": "source",
       "name": "SetPrivateSquadEvent.cpp",
-      "option_set": "streams",
-      "partial": {
-        "33:13089": "different",
-        "33:35948": "unverified",
-        "33:67120": "different"
-      },
-      "runtime": "33:34",
+      "option_set": "cpp",
       "source": "src/Game/GameEvents/SetPrivateSquadEvent.cpp"
     },
+    "33:4574": {
+      "kind": "source",
+      "name": "ExcelLexicon.cpp",
+      "option_set": "cpp",
+      "source": "src/IO/Localization/ExcelLexicon.cpp"
+    },
+    "33:4579": {
+      "kind": "source",
+      "name": "INetworkable.cpp",
+      "option_set": "cpp",
+      "source": "src/IO/Network/INetworkable.cpp"
+    },
+    "33:4585": {
+      "kind": "source",
+      "name": "NetworkableBase.cpp",
+      "option_set": "cpp",
+      "source": "src/IO/Network/NetworkableBase.cpp"
+    },
+    "33:4595": {
+      "kind": "source",
+      "name": "NetworkableInfo.cpp",
+      "option_set": "cpp",
+      "source": "src/IO/Network/NetworkableInfo.cpp"
+    },
     "33:4608": {
-      "bodies": {
-        "33:25765": "slot_33_25765",
-        "33:55391": "slot_33_55391"
-      },
       "kind": "source",
       "name": "NetworkManager.cpp",
-      "option_set": "streams",
-      "partial": {},
+      "option_set": "cpp",
       "source": "src/IO/Network/NetworkManager.cpp"
     },
     "33:4615": {
-      "bodies": {
-        "33:68350": "slot_33_68350"
-      },
       "kind": "source",
       "name": "NetworkStats.cpp",
-      "option_set": "streams",
-      "partial": {},
+      "option_set": "cpp",
       "source": "src/IO/Network/NetworkStats.cpp"
     },
+    "33:4622": {
+      "kind": "source",
+      "name": "NetServer.cpp",
+      "option_set": "cpp",
+      "source": "src/IO/Network/ProtocolLayer/NetServer.cpp"
+    },
+    "33:4631": {
+      "kind": "source",
+      "name": "NetServerThread.cpp",
+      "option_set": "cpp",
+      "source": "src/IO/Network/ProtocolLayer/NetServerThread.cpp"
+    },
+    "33:4637": {
+      "kind": "source",
+      "name": "PacketBuffer.cpp",
+      "option_set": "cpp",
+      "source": "src/IO/Network/ProtocolLayer/PacketBuffer.cpp"
+    },
+    "33:4638": {
+      "kind": "source",
+      "name": "PacketFilter.cpp",
+      "option_set": "cpp",
+      "source": "src/IO/Network/PacketFilter.cpp"
+    },
+    "33:4640": {
+      "kind": "source",
+      "name": "PacketQueue.cpp",
+      "option_set": "cpp",
+      "source": "src/IO/Network/ProtocolLayer/PacketQueue.cpp"
+    },
+    "33:4654": {
+      "kind": "source",
+      "name": "SocketManager.cpp",
+      "option_set": "cpp",
+      "source": "src/IO/Network/SocketManager.cpp"
+    },
+    "33:4655": {
+      "kind": "source",
+      "name": "UDPSocket.cpp",
+      "option_set": "cpp",
+      "source": "src/IO/Network/NetworkLayer/Socket/UDPSocket.cpp"
+    },
+    "33:4657": {
+      "kind": "source",
+      "name": "AsyncMultiStreamer.cpp",
+      "option_set": "cpp",
+      "source": "src/IO/Stream/AsyncMultiStreamer.cpp"
+    },
+    "33:4659": {
+      "kind": "source",
+      "name": "BufferedStream.cpp",
+      "option_set": "cpp",
+      "source": "src/IO/File/BufferedStream.cpp"
+    },
+    "33:4664": {
+      "kind": "source",
+      "name": "FileChangeManager.cpp",
+      "option_set": "cpp",
+      "source": "src/IO/File/FileChangeManager.cpp"
+    },
+    "33:4666": {
+      "kind": "source",
+      "name": "FileManager.cpp",
+      "option_set": "cpp",
+      "source": "src/IO/File/FileManager.cpp"
+    },
     "33:4677": {
-      "bodies": {
-        "33:13234": "slot_33_13234",
-        "33:14743": "slot_33_14743",
-        "33:15562": "slot_33_15562",
-        "33:15635": "slot_33_15635",
-        "33:19085": "slot_33_19085",
-        "33:21355": "slot_33_21355",
-        "33:23428": "slot_33_23428",
-        "33:32759": "slot_33_32759",
-        "33:35232": "slot_33_35232",
-        "33:35612": "slot_33_35612",
-        "33:37348": "slot_33_37348",
-        "33:40022": "slot_33_40022",
-        "33:46362": "slot_33_46362",
-        "33:49311": "slot_33_49311",
-        "33:51570": "slot_33_51570",
-        "33:54491": "slot_33_54491",
-        "33:54898": "slot_33_54898",
-        "33:55296": "slot_33_55296",
-        "33:56098": "slot_33_56098",
-        "33:56334": "slot_33_56334",
-        "33:59636": "slot_33_59636"
-      },
       "kind": "source",
       "name": "MemStream.cpp",
-      "option_set": "streams",
+      "option_set": "cpp",
       "source": "src/IO/Stream/MemStream.cpp"
     },
+    "33:4682": {
+      "kind": "source",
+      "name": "ZipArchive.cpp",
+      "option_set": "cpp",
+      "source": "src/IO/File/ZipArchive.cpp"
+    },
+    "33:4694": {
+      "kind": "source",
+      "name": "ZStream.cpp",
+      "option_set": "cpp",
+      "source": "src/IO/Stream/ZStream.cpp"
+    },
+    "33:4697": {
+      "kind": "source",
+      "name": "ControlMap.cpp",
+      "option_set": "cpp",
+      "source": "src/IO/Input/ControlMap.cpp"
+    },
+    "33:4704": {
+      "kind": "source",
+      "name": "ControlMapManager.cpp",
+      "option_set": "cpp",
+      "source": "src/IO/Input/ControlMapManager.cpp"
+    },
+    "33:4719": {
+      "kind": "source",
+      "name": "InputHandler.cpp",
+      "option_set": "cpp",
+      "source": "src/IO/Input/InputHandler.cpp"
+    },
+    "33:4721": {
+      "kind": "source",
+      "name": "InputManager.cpp",
+      "option_set": "cpp",
+      "source": "src/IO/Input/InputManager.cpp"
+    },
+    "33:4729": {
+      "kind": "source",
+      "name": "NullInputDeviceManager.cpp",
+      "option_set": "cpp",
+      "source": "src/IO/Input/NullInputDeviceManager.cpp"
+    },
+    "33:4732": {
+      "kind": "source",
+      "name": "UnixFileSystem.cpp",
+      "option_set": "cpp",
+      "source": "src/IO/File/UnixFileSystem.cpp"
+    },
+    "33:4745": {
+      "kind": "source",
+      "name": "chatCallbacks.c",
+      "option_set": "c",
+      "source": "src/External/GameSpy/chat/chatCallbacks.c"
+    },
+    "33:4754": {
+      "kind": "source",
+      "name": "chatChannel.c",
+      "option_set": "c",
+      "source": "src/External/GameSpy/chat/chatChannel.c"
+    },
     "33:479": {
-      "bodies": {
-        "33:43999": "slot_33_43999"
-      },
       "kind": "source",
       "name": "StickyProjectileEvent.cpp",
-      "option_set": "streams",
-      "partial": {},
+      "option_set": "cpp",
       "source": "src/Game/GameEvents/StickyProjectileEvent.cpp"
     },
+    "33:4814": {
+      "kind": "source",
+      "name": "chatCrypt.c",
+      "option_set": "c",
+      "source": "src/External/GameSpy/chat/chatCrypt.c"
+    },
+    "33:4815": {
+      "kind": "source",
+      "name": "chatHandlers.c",
+      "option_set": "c",
+      "source": "src/External/GameSpy/chat/chatHandlers.c"
+    },
     "33:487": {
-      "bodies": {
-        "33:33376": "slot_33_33376",
-        "33:37296": "slot_33_37296",
-        "33:40869": "slot_33_40869",
-        "33:46657": "slot_33_46657"
-      },
       "kind": "source",
       "name": "StringBlockEvent.cpp",
-      "option_set": "streams",
-      "partial": {
-        "33:33376": "different",
-        "33:40869": "different",
-        "33:46657": "different"
-      },
-      "runtime": "33:34",
+      "option_set": "cpp",
       "source": "src/Game/GameEvents/StringBlockEvent.cpp"
     },
+    "33:4894": {
+      "kind": "source",
+      "name": "chatMain.c",
+      "option_set": "c",
+      "source": "src/External/GameSpy/chat/chatMain.c"
+    },
+    "33:493": {
+      "kind": "source",
+      "name": "StringManagerEvent.cpp",
+      "option_set": "cpp",
+      "source": "src/Game/GameEvents/StringManagerEvent.cpp"
+    },
+    "33:4958": {
+      "kind": "source",
+      "name": "chatSocket.c",
+      "option_set": "c",
+      "source": "src/External/GameSpy/chat/chatSocket.c"
+    },
+    "33:4980": {
+      "kind": "source",
+      "name": "gcdkeys.c",
+      "option_set": "c",
+      "source": "src/External/GameSpy/gcdkey/gcdkeys.c"
+    },
     "33:499": {
-      "bodies": {
-        "33:29056": "slot_33_29056",
-        "33:47738": "slot_33_47738",
-        "33:50017": "slot_33_50017"
-      },
       "kind": "source",
       "name": "SupplyDropEvent.cpp",
-      "option_set": "streams",
-      "partial": {
-        "33:29056": "different",
-        "33:50017": "different"
-      },
-      "runtime": "33:34",
+      "option_set": "cpp",
       "source": "src/Game/GameEvents/SupplyDropEvent.cpp"
     },
+    "33:5026": {
+      "kind": "source",
+      "name": "ghttpBuffer.c",
+      "option_set": "c",
+      "source": "src/External/GameSpy/ghttp/ghttpBuffer.c"
+    },
+    "33:5042": {
+      "kind": "source",
+      "name": "ghttpCommon.c",
+      "option_set": "c",
+      "source": "src/External/GameSpy/ghttp/ghttpCommon.c"
+    },
+    "33:5054": {
+      "kind": "source",
+      "name": "ghttpMain.c",
+      "option_set": "c",
+      "source": "src/External/GameSpy/ghttp/ghttpMain.c"
+    },
+    "33:5069": {
+      "kind": "source",
+      "name": "ghttpPost.c",
+      "option_set": "c",
+      "source": "src/External/GameSpy/ghttp/ghttpPost.c"
+    },
+    "33:5089": {
+      "kind": "source",
+      "name": "ghttpProcess.c",
+      "option_set": "c",
+      "source": "src/External/GameSpy/ghttp/ghttpProcess.c"
+    },
+    "33:5100": {
+      "kind": "source",
+      "name": "pingerMain.c",
+      "option_set": "c",
+      "source": "src/External/GameSpy/pinger/pingerMain.c"
+    },
+    "33:5132": {
+      "kind": "source",
+      "name": "ptMain.c",
+      "option_set": "c",
+      "source": "src/External/GameSpy/pt/ptMain.c"
+    },
+    "33:5148": {
+      "kind": "source",
+      "name": "natneg.c",
+      "option_set": "c",
+      "source": "src/External/GameSpy/natneg/natneg.c"
+    },
+    "33:5158": {
+      "kind": "source",
+      "name": "gbucket.c",
+      "option_set": "c",
+      "source": "src/External/GameSpy/gstats/gbucket.c"
+    },
+    "33:5174": {
+      "kind": "source",
+      "name": "gstats.c",
+      "option_set": "c",
+      "source": "src/External/GameSpy/gstats/gstats.c"
+    },
+    "33:5224": {
+      "kind": "source",
+      "name": "qr2.c",
+      "option_set": "c",
+      "source": "src/External/GameSpy/qr2/qr2.c"
+    },
+    "33:5235": {
+      "kind": "source",
+      "name": "qr2regkeys.c",
+      "option_set": "c",
+      "source": "src/External/GameSpy/qr2/qr2regkeys.c"
+    },
+    "33:5238": {
+      "kind": "source",
+      "name": "sb_crypt.c",
+      "option_set": "c",
+      "source": "src/External/GameSpy/serverbrowsing/sb_crypt.c"
+    },
+    "33:5239": {
+      "kind": "source",
+      "name": "sb_queryengine.c",
+      "option_set": "c",
+      "source": "src/External/GameSpy/serverbrowsing/sb_queryengine.c"
+    },
+    "33:5245": {
+      "kind": "source",
+      "name": "sb_server.c",
+      "option_set": "c",
+      "source": "src/External/GameSpy/serverbrowsing/sb_server.c"
+    },
+    "33:5257": {
+      "kind": "source",
+      "name": "sb_serverbrowsing.c",
+      "option_set": "c",
+      "source": "src/External/GameSpy/serverbrowsing/sb_serverbrowsing.c"
+    },
+    "33:5261": {
+      "kind": "source",
+      "name": "sb_serverlist.c",
+      "option_set": "c",
+      "source": "src/External/GameSpy/serverbrowsing/sb_serverlist.c"
+    },
+    "33:528": {
+      "kind": "source",
+      "name": "UnlockEvent.cpp",
+      "option_set": "cpp",
+      "source": "src/Game/GameEvents/UnlockEvent.cpp"
+    },
+    "33:5285": {
+      "kind": "source",
+      "name": "gp.c",
+      "option_set": "c",
+      "source": "src/External/GameSpy/gp/gp.c"
+    },
+    "33:5287": {
+      "kind": "source",
+      "name": "gpi.c",
+      "option_set": "c",
+      "source": "src/External/GameSpy/gp/gpi.c"
+    },
+    "33:5291": {
+      "kind": "source",
+      "name": "gpiBuddy.c",
+      "option_set": "c",
+      "source": "src/External/GameSpy/gp/gpiBuddy.c"
+    },
+    "33:5294": {
+      "kind": "source",
+      "name": "gpiBuffer.c",
+      "option_set": "c",
+      "source": "src/External/GameSpy/gp/gpiBuffer.c"
+    },
+    "33:5311": {
+      "kind": "source",
+      "name": "gpiInfo.c",
+      "option_set": "c",
+      "source": "src/External/GameSpy/gp/gpiInfo.c"
+    },
+    "33:5318": {
+      "kind": "source",
+      "name": "gpiOperation.c",
+      "option_set": "c",
+      "source": "src/External/GameSpy/gp/gpiOperation.c"
+    },
+    "33:5322": {
+      "kind": "source",
+      "name": "gpiPeer.c",
+      "option_set": "c",
+      "source": "src/External/GameSpy/gp/gpiPeer.c"
+    },
+    "33:5331": {
+      "kind": "source",
+      "name": "gpiProfile.c",
+      "option_set": "c",
+      "source": "src/External/GameSpy/gp/gpiProfile.c"
+    },
+    "33:5343": {
+      "kind": "source",
+      "name": "gpiSearch.c",
+      "option_set": "c",
+      "source": "src/External/GameSpy/gp/gpiSearch.c"
+    },
+    "33:5349": {
+      "kind": "source",
+      "name": "gpiTransfer.c",
+      "option_set": "c",
+      "source": "src/External/GameSpy/gp/gpiTransfer.c"
+    },
+    "33:535": {
+      "kind": "source",
+      "name": "UpdateTriggerEvent.cpp",
+      "option_set": "cpp",
+      "source": "src/Game/GameEvents/UpdateTriggerEvent.cpp"
+    },
+    "33:5364": {
+      "kind": "source",
+      "name": "gpiUnique.c",
+      "option_set": "c",
+      "source": "src/External/GameSpy/gp/gpiUnique.c"
+    },
+    "33:5365": {
+      "kind": "source",
+      "name": "gpiUtility.c",
+      "option_set": "c",
+      "source": "src/External/GameSpy/gp/gpiUtility.c"
+    },
+    "33:5371": {
+      "kind": "source",
+      "name": "darray.c",
+      "option_set": "c",
+      "source": "src/External/GameSpy/darray.c"
+    },
+    "33:5375": {
+      "kind": "source",
+      "name": "hashtable.c",
+      "option_set": "c",
+      "source": "src/External/GameSpy/hashtable.c"
+    },
+    "33:5386": {
+      "kind": "source",
+      "name": "md5c.c",
+      "option_set": "c",
+      "source": "src/External/GameSpy/md5c.c"
+    },
+    "33:5392": {
+      "kind": "source",
+      "name": "gsAssert.c",
+      "option_set": "c",
+      "source": "src/External/GameSpy/common/gsAssert.c"
+    },
+    "33:5401": {
+      "kind": "source",
+      "name": "gsLargeInt.c",
+      "option_set": "c",
+      "source": "src/External/GameSpy/common/gsLargeInt.c"
+    },
     "33:541": {
-      "bodies": {
-        "33:13990": "slot_33_13990",
-        "33:22564": "slot_33_22564",
-        "33:39180": "slot_33_39180",
-        "33:49284": "slot_33_49284",
-        "33:58844": "slot_33_58844"
-      },
       "kind": "source",
       "name": "VerifyPlayerTeamEvent.cpp",
-      "option_set": "streams",
-      "partial": {
-        "33:13990": "different",
-        "33:49284": "different",
-        "33:58844": "different"
-      },
-      "runtime": "33:34",
+      "option_set": "cpp",
       "source": "src/Game/GameEvents/VerifyPlayerTeamEvent.cpp"
     },
+    "33:5417": {
+      "kind": "source",
+      "name": "gsPlatformSocket.c",
+      "option_set": "c",
+      "source": "src/External/GameSpy/common/gsPlatformSocket.c"
+    },
+    "33:5424": {
+      "kind": "source",
+      "name": "gsRC4.c",
+      "option_set": "c",
+      "source": "src/External/GameSpy/common/gsRC4.c"
+    },
+    "33:5427": {
+      "kind": "source",
+      "name": "gsSHA1.c",
+      "option_set": "c",
+      "source": "src/External/GameSpy/common/gsSHA1.c"
+    },
+    "33:5429": {
+      "kind": "source",
+      "name": "gsStringUtil.c",
+      "option_set": "c",
+      "source": "src/External/GameSpy/common/gsStringUtil.c"
+    },
     "33:547": {
-      "bodies": {
-        "33:12323": "slot_33_12323",
-        "33:20258": "slot_33_20258",
-        "33:54035": "slot_33_54035",
-        "33:57219": "slot_33_57219",
-        "33:64446": "slot_33_64446"
-      },
       "kind": "source",
       "name": "VoipOnOffEvent.cpp",
-      "option_set": "streams",
-      "partial": {
-        "33:12323": "different",
-        "33:54035": "different",
-        "33:64446": "different"
-      },
-      "runtime": "33:34",
+      "option_set": "cpp",
       "source": "src/Game/GameEvents/VoipOnOffEvent.cpp"
     },
     "33:553": {
-      "bodies": {
-        "33:10375": "slot_33_10375",
-        "33:28325": "slot_33_28325",
-        "33:33926": "slot_33_33926",
-        "33:42953": "slot_33_42953",
-        "33:50273": "slot_33_50273"
-      },
       "kind": "source",
       "name": "VoipPlayerMuteEvent.cpp",
-      "option_set": "streams",
-      "partial": {
-        "33:28325": "different",
-        "33:33926": "different",
-        "33:50273": "different"
-      },
-      "runtime": "33:34",
+      "option_set": "cpp",
       "source": "src/Game/GameEvents/VoipPlayerMuteEvent.cpp"
     },
     "33:559": {
@@ -1157,150 +2532,346 @@
       "source": "src/Game/GameEvents/VoipSessionEvent.cpp"
     },
     "33:565": {
-      "bodies": {
-        "33:14178": "slot_33_14178",
-        "33:23434": "slot_33_23434",
-        "33:26358": "slot_33_26358",
-        "33:27957": "slot_33_27957",
-        "33:39739": "slot_33_39739",
-        "33:55771": "slot_33_55771"
-      },
       "kind": "source",
       "name": "VoteEvent.cpp",
-      "option_set": "streams",
-      "partial": {
-        "33:14178": "different",
-        "33:55771": "different"
-      },
-      "runtime": "33:34",
+      "option_set": "cpp",
       "source": "src/Game/Common/VoteEvent.cpp"
     },
+    "33:57": {
+      "kind": "source",
+      "name": "Memory.cpp",
+      "option_set": "cpp",
+      "source": "src/Memory/Memory.cpp"
+    },
     "33:571": {
-      "bodies": {
-        "33:24738": "slot_33_24738",
-        "33:34358": "slot_33_34358",
-        "33:45664": "slot_33_45664",
-        "33:46565": "slot_33_46565",
-        "33:49812": "slot_33_49812"
-      },
       "kind": "source",
       "name": "ActionBuffer.cpp",
-      "option_set": "streams",
-      "runtime": "33:34",
+      "option_set": "cpp",
       "source": "src/Game/GameLogic/ActionBuffer.cpp"
     },
+    "33:5718": {
+      "kind": "source",
+      "name": "ModuleGameLogic.cpp",
+      "option_set": "cpp",
+      "source": "src/Game/GameLogic/ModuleGameLogic.cpp"
+    },
+    "33:578": {
+      "kind": "source",
+      "name": "ClientConnection.cpp",
+      "option_set": "cpp",
+      "source": "src/Game/Common/ClientConnection.cpp"
+    },
     "33:586": {
-      "bodies": {
-        "33:52103": "slot_33_52103"
-      },
       "kind": "source",
       "name": "GameEvent.cpp",
-      "option_set": "streams",
-      "partial": {},
+      "option_set": "cpp",
       "source": "src/Game/Common/GameEvent.cpp"
     },
+    "33:6000": {
+      "kind": "source",
+      "name": "ModuleScoreSystem.cpp",
+      "option_set": "cpp",
+      "source": "src/Game/GameLogic/ScoreSystem/ModuleScoreSystem.cpp"
+    },
+    "33:6053": {
+      "kind": "source",
+      "name": "ModuleMaterialSystem.cpp",
+      "option_set": "cpp",
+      "source": "src/Game/GameLogic/MaterialSystem/ModuleMaterialSystem.cpp"
+    },
+    "33:608": {
+      "kind": "source",
+      "name": "ServerConnection.cpp",
+      "option_set": "cpp",
+      "source": "src/Game/Common/ServerConnection.cpp"
+    },
+    "33:6152": {
+      "kind": "source",
+      "name": "ModuleBF2.cpp",
+      "option_set": "cpp",
+      "source": "src/Game/Main/ModuleBF2.cpp"
+    },
+    "33:637": {
+      "kind": "source",
+      "name": "DataBlockManager.cpp",
+      "option_set": "cpp",
+      "source": "src/Game/Common/DataBlockManager.cpp"
+    },
+    "33:644": {
+      "kind": "source",
+      "name": "GameEventManager.cpp",
+      "option_set": "cpp",
+      "source": "src/Game/Common/GameEventManager.cpp"
+    },
+    "33:651": {
+      "kind": "source",
+      "name": "GhostManager.cpp",
+      "option_set": "cpp",
+      "source": "src/Game/Common/GhostManager.cpp"
+    },
+    "33:659": {
+      "kind": "source",
+      "name": "PlayerActionManager.cpp",
+      "option_set": "cpp",
+      "source": "src/Game/Common/PlayerActionManager.cpp"
+    },
+    "33:665": {
+      "kind": "source",
+      "name": "StringManager.cpp",
+      "option_set": "cpp",
+      "source": "src/Game/Common/StringManager.cpp"
+    },
+    "33:673": {
+      "kind": "source",
+      "name": "AutoRecorder.cpp",
+      "option_set": "cpp",
+      "source": "src/Game/GameServer/AutoRecorder.cpp"
+    },
+    "33:679": {
+      "kind": "source",
+      "name": "BanList.cpp",
+      "option_set": "cpp",
+      "source": "src/Game/GameServer/BanList.cpp"
+    },
+    "33:688": {
+      "kind": "source",
+      "name": "GameServer.cpp",
+      "option_set": "cpp",
+      "source": "src/Game/GameServer/GameServer.cpp"
+    },
+    "33:701": {
+      "kind": "source",
+      "name": "ReservedSlots.cpp",
+      "option_set": "cpp",
+      "source": "src/Game/GameServer/ReservedSlots.cpp"
+    },
+    "33:711": {
+      "kind": "source",
+      "name": "ServerSettings.cpp",
+      "option_set": "cpp",
+      "source": "src/Game/GameServer/ServerSettings.cpp"
+    },
     "33:721": {
-      "bodies": {
-        "33:20271": "slot_33_20271"
-      },
       "kind": "source",
       "name": "GameSpyBackend.cpp",
-      "option_set": "streams",
-      "partial": {},
+      "option_set": "cpp",
       "source": "src/Game/MatchMaking/Server/GameSpyBackend.cpp"
     },
     "33:732": {
-      "bodies": {
-        "33:56148": "slot_33_56148"
-      },
       "kind": "source",
       "name": "MatchMakingServer.cpp",
-      "option_set": "streams",
-      "partial": {},
+      "option_set": "cpp",
       "source": "src/Game/MatchMaking/Server/MatchMakingServer.cpp"
     },
+    "33:740": {
+      "kind": "source",
+      "name": "ServerQueryCache.cpp",
+      "option_set": "cpp",
+      "source": "src/Game/MatchMaking/Server/ServerQueryCache.cpp"
+    },
+    "33:755": {
+      "kind": "source",
+      "name": "ClientGameLogic.cpp",
+      "option_set": "cpp",
+      "source": "src/Game/GameLogic/ClientGameLogic.cpp"
+    },
     "33:769": {
-      "bodies": {
-        "33:15368": "slot_33_15368",
-        "33:23830": "slot_33_23830",
-        "33:40058": "slot_33_40058",
-        "33:57086": "slot_33_57086"
-      },
       "kind": "source",
       "name": "CommanderToolsManager.cpp",
-      "option_set": "streams",
-      "partial": {},
-      "runtime": "33:34",
+      "option_set": "cpp",
       "source": "src/Game/Objects/Game/CommanderToolsManager.cpp"
     },
+    "33:79": {
+      "kind": "source",
+      "name": "BF2.cpp",
+      "option_set": "cpp",
+      "source": "src/Game/Main/BF2.cpp"
+    },
+    "33:797": {
+      "kind": "source",
+      "name": "GameLogicCollision.cpp",
+      "option_set": "cpp",
+      "source": "src/Game/GameLogic/GameLogicCollision.cpp"
+    },
+    "33:813": {
+      "kind": "source",
+      "name": "GameLogicDamage.cpp",
+      "option_set": "cpp",
+      "source": "src/Game/GameLogic/GameLogicDamage.cpp"
+    },
+    "33:822": {
+      "kind": "source",
+      "name": "GameLogicExplosion.cpp",
+      "option_set": "cpp",
+      "source": "src/Game/GameLogic/GameLogicExplosion.cpp"
+    },
+    "33:843": {
+      "kind": "source",
+      "name": "Player.cpp",
+      "option_set": "cpp",
+      "source": "src/Game/GameLogic/Player.cpp"
+    },
     "33:85": {
-      "bodies": {
-        "33:25724": "slot_33_25724",
-        "33:30676": "slot_33_30676",
-        "33:40142": "slot_33_40142",
-        "33:51921": "slot_33_51921"
-      },
       "kind": "source",
       "name": "ClientInfo.cpp",
-      "option_set": "streams",
-      "runtime": "33:34",
+      "option_set": "cpp",
       "source": "src/Game/GameServer/ClientInfo.cpp"
     },
+    "33:8510": {
+      "kind": "source",
+      "name": "ModuleGameLogicComp.cpp",
+      "option_set": "cpp",
+      "source": "src/Game/Objects/GameLogicComp/ModuleGameLogicComp.cpp"
+    },
+    "33:857": {
+      "kind": "source",
+      "name": "PlayerScoreData.cpp",
+      "option_set": "cpp",
+      "source": "src/Scene/Object/PlayerScoreData.cpp"
+    },
+    "33:8628": {
+      "kind": "source",
+      "name": "ModuleHudComp.cpp",
+      "option_set": "cpp",
+      "source": "src/Game/Objects/HudComp/ModuleHudComp.cpp"
+    },
+    "33:866": {
+      "kind": "source",
+      "name": "ServerGameLogic.cpp",
+      "option_set": "cpp",
+      "source": "src/Game/GameLogic/ServerGameLogic.cpp"
+    },
+    "33:8889": {
+      "kind": "source",
+      "name": "ModuleWorldObjTemplVehicle.cpp",
+      "option_set": "cpp",
+      "source": "src/Game/Objects/Vehicle/ModuleWorldObjTemplVehicle.cpp"
+    },
     "33:890": {
-      "bodies": {
-        "33:37581": "slot_33_37581"
-      },
       "kind": "source",
       "name": "MaterialManager.cpp",
-      "option_set": "streams",
-      "partial": {},
+      "option_set": "cpp",
       "source": "src/Physics/MaterialManager.cpp"
     },
+    "33:897": {
+      "kind": "source",
+      "name": "SpawnManager.cpp",
+      "option_set": "cpp",
+      "source": "src/Game/GameLogic/SpawnSystem/SpawnManager.cpp"
+    },
+    "33:905": {
+      "kind": "source",
+      "name": "SpawnPoint.cpp",
+      "option_set": "cpp",
+      "source": "src/Game/Objects/SpawnPoint.cpp"
+    },
     "33:91": {
-      "bodies": {
-        "33:14480": "slot_33_14480",
-        "33:20773": "slot_33_20773",
-        "33:42536": "slot_33_42536",
-        "33:42716": "slot_33_42716",
-        "33:47493": "slot_33_47493",
-        "33:50990": "slot_33_50990",
-        "33:52821": "slot_33_52821",
-        "33:57665": "slot_33_57665",
-        "33:59547": "slot_33_59547"
-      },
       "kind": "source",
       "name": "DemoAvailableInfo.cpp",
-      "option_set": "streams",
-      "runtime": "33:34",
+      "option_set": "cpp",
       "source": "src/Game/DemoAvailableInfo.cpp"
     },
+    "33:920": {
+      "kind": "source",
+      "name": "SpawnPointTemplate.cpp",
+      "option_set": "cpp",
+      "source": "src/Game/Objects/SpawnPointTemplate.cpp"
+    },
+    "33:926": {
+      "kind": "source",
+      "name": "ClientSquadManager.cpp",
+      "option_set": "cpp",
+      "source": "src/Game/GameLogic/SquadManager/ClientSquadManager.cpp"
+    },
+    "33:934": {
+      "kind": "source",
+      "name": "SquadManager.cpp",
+      "option_set": "cpp",
+      "source": "src/Game/GameLogic/SquadManager/SquadManager.cpp"
+    },
+    "33:944": {
+      "kind": "source",
+      "name": "VoiceMessages.cpp",
+      "option_set": "cpp",
+      "source": "src/Game/GameLogic/VoiceMessages.cpp"
+    },
     "33:952": {
-      "bodies": {
-        "33:14560": "slot_33_14560",
-        "33:16638": "slot_33_16638",
-        "33:21924": "slot_33_21924",
-        "33:25328": "slot_33_25328"
-      },
       "kind": "source",
       "name": "CombatArea.cpp",
-      "option_set": "streams",
-      "partial": {
-        "33:14560": "different",
-        "33:16638": "different",
-        "33:25328": "different"
-      },
-      "runtime": "33:34",
+      "option_set": "cpp",
       "source": "src/Game/GameLogic/CombatArea.cpp"
     },
+    "33:9522": {
+      "kind": "source",
+      "name": "ModuleWorldObject.cpp",
+      "option_set": "cpp",
+      "source": "src/Scene/Object/ModuleWorldObject.cpp"
+    },
+    "33:9545": {
+      "kind": "source",
+      "name": "ModuleWorldObjTemplPortal.cpp",
+      "option_set": "cpp",
+      "source": "src/Scene/Object/WorldObjTemplPortal/ModuleWorldObjTemplPortal.cpp"
+    },
+    "33:9558": {
+      "kind": "source",
+      "name": "ModuleToolObject.cpp",
+      "option_set": "cpp",
+      "source": "src/Scene/Object/ToolObject/ModuleToolObject.cpp"
+    },
+    "33:958": {
+      "kind": "source",
+      "name": "CombatAreaManager.cpp",
+      "option_set": "cpp",
+      "source": "src/Game/GameLogic/CombatAreaManager.cpp"
+    },
+    "33:965": {
+      "kind": "source",
+      "name": "VoipServerConnection.cpp",
+      "option_set": "cpp",
+      "source": "src/Game/GameServer/VoipServerConnection.cpp"
+    },
+    "33:974": {
+      "kind": "source",
+      "name": "VoipServerInternal.cpp",
+      "option_set": "cpp",
+      "source": "src/Game/GameServer/VoipServerInternal.cpp"
+    },
+    "33:9745": {
+      "kind": "source",
+      "name": "ModuleBoneAnimation.cpp",
+      "option_set": "cpp",
+      "source": "src/Animation/BoneAnimation/ModuleBoneAnimation.cpp"
+    },
+    "33:975": {
+      "kind": "source",
+      "name": "ClientVoteManager.cpp",
+      "option_set": "cpp",
+      "source": "src/Game/Common/ClientVoteManager.cpp"
+    },
+    "33:983": {
+      "kind": "source",
+      "name": "ServerVoteManager.cpp",
+      "option_set": "cpp",
+      "source": "src/Game/GameServer/ServerVoteManager.cpp"
+    },
+    "33:992": {
+      "kind": "source",
+      "name": "Vote.cpp",
+      "option_set": "cpp",
+      "source": "src/Game/GameServer/Vote.cpp"
+    },
     "33:999": {
-      "bodies": {
-        "33:66348": "slot_33_66348"
-      },
       "kind": "source",
       "name": "ExplosionEffectFlashBang.cpp",
-      "option_set": "streams",
-      "partial": {},
+      "option_set": "cpp",
       "source": "src/Game/Objects/Fx/ExplosionEffectFlashBang.cpp"
+    },
+    "33:9995": {
+      "kind": "source",
+      "name": "ModulePhysics.cpp",
+      "option_set": "cpp",
+      "source": "src/Physics/ModulePhysics.cpp"
     }
   },
   "version": 1

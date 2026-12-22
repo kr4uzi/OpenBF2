@@ -1,11 +1,19 @@
-#ifndef GAME_DEMORECORDER_DEMOSPECTATORCAMERA_H
+#line 1 "Game/DemoRecorder/DemoSpectatorCamera.h"
+ 
+ 
+ 
+ 
+ 
+ 
+
+#ifndef GAME_DEMORECORDER_DEMOSPECTATORCAMERA_H      
 #define GAME_DEMORECORDER_DEMOSPECTATORCAMERA_H
 
 #include "../../Core/WeakPtr.h"
 #include "../../Math/Mat4.h"
 #include "../../Math/Quat.h"
 #include "../../Math/Vec3.h"
-#include "../../IO/Input/PlayerInput.h"
+#include "../../IO/Input/PlayerInput.h"      
 
 namespace dice {
 namespace hfe {
@@ -19,102 +27,119 @@ struct CameraUpdate;
 class DemoSpectatorCamera
 {
 public:
-
-    enum Mode
+     
+     
+     
+    
+#ifndef ENUMDEF_Mode
+#define ENUMDEF_Mode
+enum Mode
     {
         Mode_FreeFlying   = 0,
         Mode_FollowPlayer = 1
     };
+#endif
 
-    explicit DemoSpectatorCamera(DemoRecorder* owner);
-    ~DemoSpectatorCamera();
 
-    void setPlaybackMode(bool playback);
-    void setPlaybackStream(io::IStream* stream);
-    bool getEOF() const;
-    void setRecordStream(io::IStream* stream);
-    void updateTicks(int ticks);
-    void handlePlayerInput(const io::PlayerInput& input, float deltaTime);
-    void demoVisualUpdate(float time);
-    void getPlaybackMatrixAndFOV(Mat4* matrix, float* fov, float time);
-    bool nextCamera();
-    bool nextPlayer();
-    bool previousPlayer();
-    int  getCurrentDemoPlayerId();
-    bool getIsFreeFlying();
-    world::IPlayer* getCurrentPlayer();
+    explicit DemoSpectatorCamera(DemoRecorder* owner);    
+    ~DemoSpectatorCamera();                               
 
-    world::FreeCamera* getFreeCamera();
-    void setMode(Mode mode);
-    void nextMode();
+     
+    void setPlaybackMode(bool playback);                  
+    void setPlaybackStream(io::IStream* stream);          
+    bool getEOF() const;                                  
+    void setRecordStream(io::IStream* stream);            
+    void updateTicks(int ticks);                          
+    void handlePlayerInput(const io::PlayerInput& input, float deltaTime);    
+    void demoVisualUpdate(float time);                    
+    void getPlaybackMatrixAndFOV(Mat4* matrix, float* fov, float time);       
+    bool nextCamera();                                    
+    bool nextPlayer();                                    
+    bool previousPlayer();                                
+    int  getCurrentDemoPlayerId();                        
+    bool getIsFreeFlying();                               
+    world::IPlayer* getCurrentPlayer();                   
+     
+     
+     
+    world::FreeCamera* getFreeCamera();                   
+    void setMode(Mode mode);                              
+    void nextMode();                                      
 
-    static Mode intToMode(int value);
+    static Mode intToMode(int value);                     
 
+     
 private:
-
+     
     static bool checkSingleKey(const io::PlayerInput& input, io::PlayerInputMap key, bool& latch);
-    void updateSpectateTarget(int direction);
-    bool ensureCamerasCreated();
-    void handleFollowInput(const io::PlayerInput& input, float deltaTime);
-    void updateLookAtMatrix();
-    void calcCameraFromUpdates(float time);
-    bool readCameraUpdates();
+    void updateSpectateTarget(int direction);             
+    bool ensureCamerasCreated();                          
+    void handleFollowInput(const io::PlayerInput& input, float deltaTime);    
+    void updateLookAtMatrix();                            
+    void calcCameraFromUpdates(float time);               
+    bool readCameraUpdates();                             
 
+     
+     
+     
     struct KeyLatches
     {
         bool latched[12];
     };
 
+     
       DemoRecorder*            m_owner;
       KeyLatches*              m_keyLatches;
-      int                      m_currentPlayerId;
-      WeakPtr<world::IObject>  m_freeCamera;
+      int                      m_currentPlayerId;    
+      WeakPtr<world::IObject>  m_freeCamera;         
       Mode                     m_mode;
-      bool                     m_playbackMode;
-      bool                     m_eof;
-      Mat4                     m_matrix;
-      float                    m_yaw;
-      float                    m_pitch;
-      int                      m_numUpdates;
-      int                      m_maxUpdates;
-      CameraUpdate*            m_updates;
-      io::IStream*             m_playbackStream;
-      io::IStream*             m_recordStream;
-      double                   m_double74;
-      CameraUpdate*            m_spareUpdate;
-      int                      m_ticks;
-      float                    m_float84;
-      float                    m_float88;
-      int                      m_unused8C;
-      float                    m_followDistance;
-      float                    m_heightOffset;
-      bool                     m_inputPrimed;
+      bool                     m_playbackMode;       
+      bool                     m_eof;                
+      Mat4                     m_matrix;             
+      float                    m_yaw;                
+      float                    m_pitch;              
+      int                      m_numUpdates;         
+      int                      m_maxUpdates;         
+      CameraUpdate*            m_updates;            
+      io::IStream*             m_playbackStream;     
+      io::IStream*             m_recordStream;       
+      double                   m_double74;           
+      CameraUpdate*            m_spareUpdate;        
+      int                      m_ticks;              
+      float                    m_float84;            
+      float                    m_float88;            
+      int                      m_unused8C;           
+      float                    m_followDistance;     
+      float                    m_heightOffset;       
+      bool                     m_inputPrimed;        
       bool                     m_tickOffsetSet;
-      int                      m_tickOffset;
-      float                    m_visualTime;
+      int                      m_tickOffset;         
+      float                    m_visualTime;         
 
-    DemoSpectatorCamera(const DemoSpectatorCamera&);
+    DemoSpectatorCamera(const DemoSpectatorCamera&);             
     DemoSpectatorCamera& operator=(const DemoSpectatorCamera&);
 };
 
+ 
+ 
 struct CameraUpdate
 {
-    CameraUpdate();
-    void writeToStream(io::IStream* stream) const;
-    void readFromStream(io::IStream* stream);
+    CameraUpdate();                                       
+    void writeToStream(io::IStream* stream) const;        
+    void readFromStream(io::IStream* stream);             
 
       DemoSpectatorCamera::Mode mode;
-      unsigned int tick;
-      int          playerId;
-      float        yaw;
+      unsigned int tick;            
+      int          playerId;        
+      float        yaw;             
       float        pitch;
       float        followDistance;
       float        heightOffset;
-      Quat         rotation;
-      Vec3         position;
+      Quat         rotation;        
+      Vec3         position;        
 };
 
-}
-}
+}  
+}  
 
-#endif
+#endif  

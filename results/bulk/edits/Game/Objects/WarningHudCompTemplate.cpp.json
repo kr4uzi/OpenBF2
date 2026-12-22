@@ -1,0 +1,13 @@
+{
+  "edits": [
+    {
+      "new": "int WarningHudComp::release()\n{\n    int remaining = m_refCount; --remaining; m_refCount = remaining;\n",
+      "old": "int WarningHudComp::release()\n{\n    const int remaining = --m_refCount;\n"
+    },
+    {
+      "new": "int WarningHudCompTemplate::release()\n{\n    int remaining = m_refCount; --remaining; m_refCount = remaining;\n",
+      "old": "int WarningHudCompTemplate::release()\n{\n    const int remaining = --m_refCount;\n"
+    }
+  ],
+  "version": 1
+}

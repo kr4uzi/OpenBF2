@@ -1,44 +1,507 @@
-/* RECON: partial 33:4170 */ #include <iostream>
+#line 1 "AI/AIInterface/BFKnowledge/BFCollisionHandler.cpp"
+ 
+
 #include "BFCollisionHandler.h"
 
-namespace dice {
-namespace hfe {
-namespace ai {
-void BFCollisionHandler::reset()
-/* recon:slot_33_28707 */ {
-    for (int id = 0; id < m_count; ++id)
-        removeBotProjectile(id);
-} /* end:slot_33_28707 */
-}
-}
-}
+#include "../../../Game/Objects/IObject.h"        
+
+#include "../../AIDLL/AI/Main/CommonSingletonServer.h"
+#include "../../../Core/ClassManager.h"
+#include "../SingletonServer.h"    
+#include "../../AIDLL/AI/AIUtils/checkPointer.h"
+#include "../../AIDLL/AI/Main/AISettingsInterfaces.h"    
+#include "../../AIDLL/AI/Main/AICollisionHandler.h"      
+#include "IAIObject.h"
+#include "IAIObjectPlugIn.h"                             
+#include "WeaponTemplateManager.h"
+#include "WeaponTemplate.h"
+#include "../../../Game/Objects/IObjectTemplate.h"
+#include "../../../Game/Objects/IPlayer.h"
+#include "../../../Game/Objects/Base/SimpleObjectTemplate.h"    
+#include "../../../Game/Objects/ObjectLayoutAccess.h"           
+#include "../../../Scene/Object/ObjectTypes/Base/ObjectTemplateManager.h"
+#include "../../../Scene/Object/PlayerManager.h"
+#include "../../../Core/Ids.h"                                  
+#include "../../../Game/Objects/IObjectTemplateComponent.h"     
+#include "../../../Game/Objects/Projectiles/GenericProjectile.h"    
+#include "../../../Scene/Object/ObjectTypes/Game/IPlayerControlObject.h"
+#include "../../AIDLL/AI/AIKnowledge/AIMineManager.h"                  
+#include <string>
 
 namespace dice {
 namespace hfe {
+
+extern ClassManager* classManager;
+
 namespace ai {
+
+ 
+IBFCollisionHandler::IBFCollisionHandler()
+{
+    if (!CommonSingletonServer::m_iBFCollisionHandler)
+    {
+         
+        classManager->registerSimpleSingleton(std::string("IBFCollisionHandler"), this);
+        BFSingletonServer::updateStaticMethods();
+    }
+}
+
+IBFCollisionHandler::~IBFCollisionHandler()
+{
+    if (CommonSingletonServer::m_iBFCollisionHandler == this)
+    {
+         
+        classManager->unregisterSimpleSingleton(std::string("IBFCollisionHandler"));
+        BFSingletonServer::updateStaticMethods();
+    }
+}
+
+ 
+BFCollisionHandler::BFCollisionHandler()
+{
+     
+    IAISettings* const settings =
+        checkPointer(static_cast<IAISettings*>(CommonSingletonServer::m_iaiSettings));
+
+     
+    m_count = settings->getMaxNBots();
+
+    if (m_count == -1)
+    {
+        m_projectiles = 0;
+    }
+    else
+    {
+        m_projectiles = checkPointer(new BotProjectile*[m_count]);
+
+        for (int i = 0; i < m_count; ++i)
+            m_projectiles[i] = checkPointer(new BotProjectile());
+    }
+}
+
+ 
+ 
+BFCollisionHandler::BotProjectile::BotProjectile()
+{
+    m_active = false;
+    m_passed = false;
+    m_prePoint.x = m_prePoint.y = m_prePoint.z = 0.0f;
+    m_postPoint.x = m_postPoint.y = m_postPoint.z = 0.0f;
+    m_startPoint.x = m_startPoint.y = m_startPoint.z = 0.0f;
+    m_targetPoint.x = m_targetPoint.y = m_targetPoint.z = 0.0f;
+}
+
+ 
+ 
+ 
+ 
+ 
+#if !(DEDICATED && !defined(_MSC_VER))
+static bool botProjectileShortOfTarget(const Vec3& start, const Vec3& position, float passDistanceSq)
+{
+    const double dx = static_cast<double>(start.x) - position.x;
+    const double dz = static_cast<double>(start.z) - position.z;
+    return dx * dx + dz * dz < passDistanceSq;
+}
+#endif
+
+ 
+ 
+ 
+ 
+BFCollisionHandler::~BFCollisionHandler()
+{
+    for (int i = 0; i < m_count; ++i)
+        delete m_projectiles[i];
+    delete m_projectiles;
+}
+
+ 
+ 
+ 
+ 
+void BFCollisionHandler::removeAllProjectiles()
+{
+    for (int i = 0; i < m_count; ++i)
+    {
+        delete m_projectiles[i];
+        m_projectiles[i] = checkPointer(new BotProjectile());
+    }
+}
+
+namespace {
+
+ 
+ 
+ 
+ 
+void reportPlacedMine(world::IObject* object, unsigned int objectId)
+{
+    world::IProjectileDetonationComp* detonation = static_cast<world::IProjectileDetonationComp*>(
+        object->queryComponent(world::IID_IProjectileDetonationComp,
+                               world::IID_IProjectileDetonationComp));                     
+    if (!detonation || !detonation->getShowMineIndicationIcon())                            
+        return;
+    detonation = static_cast<world::IProjectileDetonationComp*>(
+        object->queryComponent(world::IID_IProjectileDetonationComp,
+                               world::IID_IProjectileDetonationComp));                     
+    IAIMineManager* const mines = static_cast<IAIMineManager*>(CommonSingletonServer::m_iAIMineManager);
+    if (detonation->getRadiusTriggerType() == 2)                                            
+    {
+        mines->minePlaced(static_cast<IAIMineManager::MineType>(1), objectId,
+                          object->getAbsoluteTransformation(), 9.0f);                       
+        return;
+    }
+     
+    world::IObjectTemplate* const objectTemplate =
+        const_cast<world::IObjectTemplate*>(object->getTemplate());                        
+    if (objectTemplate->queryComponent(world::IID_IProjectileDetonationCompTemplate)->getClassID()
+        != world::CID_DefaultDetonationCompTemplate)
+        return;
+    mines->minePlaced(static_cast<IAIMineManager::MineType>(0), objectId,
+                      object->getAbsoluteTransformation(), 7.5f);
+}
+
+ 
+ 
+inline world::GenericProjectile* asGenericProjectile(world::IProjectileObject* projectile)
+{
+    return static_cast<world::GenericProjectile*>(projectile);
+}
+
+inline IAIObject* aiObjectOf(world::IObject* object)
+{
+    return static_cast<IAIObject*>(world::object_detail::LayoutAccess::aiObject(object));    
+}
+
+}  
+
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+void BFCollisionHandler::handleCollision(world::IObject* projectile, world::IObject* hitObject, const Vec3& at)
+{
+    if (!hitObject)
+    {
+        world::IProjectileObject* const proj = projectile
+            ? static_cast<world::IProjectileObject*>(projectile->queryInterface(world::IID_IProjectileObject))
+            : 0;
+        if (!proj)
+            return;
+        world::IPlayer* const player = asGenericProjectile(proj)->getPlayer();                  
+        if (!player)
+            return;
+        world::IObject* const vehicle = player->getVehicle();                                   
+        if (!vehicle || !aiObjectOf(vehicle))
+            return;
+        handleIndirectProjectileHit(0, 0, static_cast<world::IProjectileObject*>(0), projectile, -1);    
+        return;
+    }
+    if (!projectile)
+        return;
+
+    world::IProjectileObject* const proj =
+        static_cast<world::IProjectileObject*>(projectile->queryInterface(world::IID_IProjectileObject));
+    world::IPlayer* const player = proj ? asGenericProjectile(proj)->getPlayer() : 0;
+    world::IObject* const vehicle = player ? player->getVehicle() : 0;
+    IAIObject* const shooter = vehicle ? aiObjectOf(vehicle) : 0;
+    if (shooter)
+    {
+        int victimPlayerId = -1;
+        IAIObject* const victim = aiObjectOf(world::getRootParent(hitObject));
+        if (victim)
+        {
+            world::IPlayerControlObject* pco = 0;
+            for (world::IObject* o = hitObject; o; o = o->getParent())
+            {
+                pco = static_cast<world::IPlayerControlObject*>(
+                    o->queryInterface(world::IID_IPlayerControlObject));
+                if (pco)
+                    break;
+            }
+            world::IPlayer* const victimPlayer = pco ? pco->getOccupingPlayer() : 0;            
+            if (victimPlayer)
+            {
+                victimPlayerId = victimPlayer->getId();                                         
+                const Vec3& position = projectile->getAbsolutePosition();                       
+                IAICollisionHandler* const ai =
+                    checkPointer(static_cast<IAICollisionHandler*>(CommonSingletonServer::m_iAICollisionHandler));
+                if (ai->victimUpdate(victimPlayerId, projectile->getObjectId(), position, victim, shooter))
+                    static_cast<IAICollisionHandler*>(CommonSingletonServer::m_iAICollisionHandler)
+                        ->shooterUpdate(asGenericProjectile(proj)->getPlayer()->getId(),
+                                        projectile->getObjectId(), hitObject, victim, at);
+            }
+        }
+        handleIndirectProjectileHit(player, shooter, proj, projectile, victimPlayerId);          
+    }
+    reportPlacedMine(projectile, projectile->getObjectId());
+}
+
+ 
+ 
+ 
+ 
+ 
+int BFCollisionHandler::handleProjectileTimeout(world::IProjectileObject* projectile, world::IObject* owner)
+{
+    world::IPlayer* const player = asGenericProjectile(projectile)->getPlayer();                
+    if (player)
+    {
+        const int playerId = player->getId();
+        const unsigned int objectId = owner->getObjectId();
+        bool sticky = false;
+        const world::IObjectTemplate* const objectTemplate = owner->getTemplate();
+        if (objectTemplate && objectTemplate->getComponentFromClassID(world::CID_StickyCollisionCompTemplate))    
+            sticky = true;
+        const Vec3& position = owner->getAbsolutePosition();
+        checkPointer(static_cast<IAICollisionHandler*>(CommonSingletonServer::m_iAICollisionHandler))
+            ->handleProjectileTimeout(static_cast<int>(objectId), playerId, position, sticky);   
+    }
+    world::IProjectileDetonationComp* const detonation = static_cast<world::IProjectileDetonationComp*>(
+        owner->queryComponent(world::IID_IProjectileDetonationComp, world::IID_IProjectileDetonationComp));
+    if (detonation && detonation->getShowMineIndicationIcon())
+        static_cast<IAIMineManager*>(CommonSingletonServer::m_iAIMineManager)->mineRemoved(owner->getObjectId());
+    return 0;
+}
+
+ 
+ 
+ 
+ 
+ 
+ 
+int BFCollisionHandler::handleProjectileFire(const Vec3& from, world::IProjectileObject*  ,
+                                             world::IObject* object, world::IPlayer* player)
+{
+    world::IObject* const vehicle = player->getVehicle();                                       
+    IAIObject* const shooter = vehicle ? aiObjectOf(vehicle) : 0;
+    if (!shooter)
+        return 0;
+    world::IObject* const shooterObject = shooter->getObject();                                 
+    const int team = player->getTeam();                                                         
+    const int playerId = player->getId();                                                       
+    IAIObject* const root = aiObjectOf(world::getRootParent(shooterObject));
+    const unsigned int objectId = object->getObjectId();
+    const Mat4& transformation = object->getAbsoluteTransformation();                           
+    checkPointer(static_cast<IAICollisionHandler*>(CommonSingletonServer::m_iAICollisionHandler))
+        ->handleProjectileFire(from, object, transformation, static_cast<int>(objectId), root,
+                               playerId, team);                                                 
+    if (IAIObjectArmament* const armament = shooter->getArmament())                             
+        armament->setLastFiredWeapon();                                                         
+    return 0;
+}
+
+ 
+ 
+void BFCollisionHandler::handleProjectileFire(world::IProjectileObject* projectile, world::IObject* object)
+{
+    if (!projectile)
+        return;
+    world::IPlayer* const player = asGenericProjectile(projectile)->getPlayer();                
+    if (!player)
+        return;
+    const Vec3 from = asGenericProjectile(projectile)->getStartPos();                           
+    handleProjectileFire(from, projectile, object, player);                                     
+}
+
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+void BFCollisionHandler::handleProjectileDamage(world::IObject* target, float  , int type,
+                                                unsigned int id, Vec3  )
+{
+    if (id == static_cast<unsigned int>(-1))
+        return;
+    world::IObjectTemplate* const objectTemplate = world::objectTemplateManager->getTemplate(id);    
+    if (!objectTemplate)
+        return;
+    world::SimpleObjectTemplate* const simple = static_cast<world::SimpleObjectTemplate*>(
+        objectTemplate->queryImplementation(world::CID_SimpleObjectTemplate));                   
+    if (!simple)
+        return;
+    WeaponTemplate* weapon;
+    {
+        const std::string aiTemplate(simple->m_aiTemplate);                                      
+        weapon = WeaponTemplateManager::m_instance->getTemplate(aiTemplate);
+    }
+    if (!weapon)
+        return;
+
+    world::IPlayer* const player = world::playerManager->getPlayerFromId(type);                  
+    if (!player)
+        return;
+    world::IObject* const vehicle = player->getVehicle();                                        
+    if (!vehicle)
+        return;
+    IAIObject* const shooter = static_cast<IAIObject*>(
+        world::object_detail::LayoutAccess::aiObject(vehicle));                                  
+    if (!shooter)
+        return;
+    IAIObjectArmament* const armament = shooter->getArmament();                                  
+    if (!armament)
+        return;
+    IAIObject* const victim = static_cast<IAIObject*>(
+        world::object_detail::LayoutAccess::aiObject(target));                                   
+    if (!victim)
+        return;
+    IAIObjectPhysical* const physical = victim->getPhysical();                                   
+    if (!physical)
+        return;
+    const int weaponIndex = armament->getWeaponIdFromActivationId(weapon->m_weaponActivate,     
+                                                                  weapon->m_weaponFire);
+    if (weaponIndex == -1)
+        return;
+    const int strength = weapon->m_strengths[physical->getStrType()];                           
+    checkPointer(static_cast<IAICollisionHandler*>(CommonSingletonServer::m_iAICollisionHandler))
+        ->handleProjectileDamage(shooter, victim, strength, weaponIndex);                        
+}
+
+
+ 
+ 
+ 
+void BFCollisionHandler::handleExplosionDamage(world::IObject* target, float amount, int type,
+                                               unsigned int id, Vec3 at)
+{
+    BFCollisionHandler::handleProjectileDamage(target, amount, type, id, at);
+}
+
+ 
+ 
+int BFCollisionHandler::handleIndirectProjectileHit(world::IPlayer* player, IAIObject* object, const Vec3& at, int a)
+{
+    const int team = player->getTeam();                                                         
+    return checkPointer(static_cast<IAICollisionHandler*>(CommonSingletonServer::m_iAICollisionHandler))
+        ->handleIndirectProjectileHit(team, object, at, a);                                     
+}
+
+ 
+int BFCollisionHandler::handleIndirectProjectileHit(world::IPlayer* player, IAIObject* object, int a, const Vec3& at, int b)
+{
+    const int team = player->getTeam();                                                         
+    return checkPointer(static_cast<IAICollisionHandler*>(CommonSingletonServer::m_iAICollisionHandler))
+        ->handleIndirectProjectileHit(team, object, a, at, b);                                  
+}
+
+ 
+ 
+int BFCollisionHandler::handleIndirectProjectileHit(world::IPlayer* player, IAIObject* object,
+                                                    world::IProjectileObject*  ,
+                                                    world::IObject* weapon, int a)
+{
+    const Vec3& position = weapon->getAbsolutePosition();                                       
+    return handleIndirectProjectileHit(player, object, static_cast<int>(weapon->getObjectId()),
+                                       position, a);                                            
+}
+
+ 
+ 
+ 
+ 
+int BFCollisionHandler::handleProjectileMiss(int playerId, world::IObject* object, int objectId, const Vec3& at)
+{
+    if (world::IPlayer* const player = world::playerManager->getPlayerFromId(playerId))        
+    {
+        world::IObject* const vehicle = player->getVehicle();                                   
+        IAIObject* const shooter = vehicle ? aiObjectOf(vehicle) : 0;
+        if (shooter)
+            checkPointer(static_cast<IAICollisionHandler*>(CommonSingletonServer::m_iAICollisionHandler))
+                ->handleProjectileMiss(shooter, playerId, objectId, at);                        
+    }
+    reportPlacedMine(object, static_cast<unsigned int>(objectId));
+    return 0;
+}
+
+ 
+ 
+void BFCollisionHandler::reset()
+{
+    for (int id = 0; id < m_count; ++id)
+        removeBotProjectile(id);
+}
+
+ 
+ 
+ 
+ 
+ 
+void BFCollisionHandler::updateBotProjectiles()
+{
+    int count=m_count;
+    for (int id = 0; id < count; ++id)
+    {
+        BotProjectile* const record = m_projectiles[id];
+        if (!record->m_active || record->m_passed)
+            continue;
+
+        const Vec3& position = record->m_object->getAbsolutePosition();
+#if DEDICATED && !defined(_MSC_VER)
+         
+        const float distance=distXZSqr(record->m_startPoint,position);
+        record->m_maxHeight=record->m_maxHeight < position.y ? position.y : record->m_maxHeight;
+        const bool shortOfTarget=(((record->m_passDistanceSq))>(distance));
+#else
+        const bool shortOfTarget =
+            botProjectileShortOfTarget(record->m_startPoint, position, record->m_passDistanceSq);
+        record->m_maxHeight = record->m_maxHeight < position.y ? position.y : record->m_maxHeight;
+#endif
+        if (shortOfTarget)
+            record->m_prePoint = position;
+        else
+        {
+            record->m_passed = true;
+            record->m_postPoint = position;
+        }
+        count=m_count;
+    }
+}
+
+ 
+ 
+ 
+ 
+void BFCollisionHandler::addBotProjectile(int id, world::IObject* object, const Vec3& at)
+{
+    BotProjectile* const record = m_projectiles[id];
+    record->m_active = true;
+    record->m_passed = false;
+    record->m_object = object;
+    record->m_targetPoint = at;
+    record->m_startPoint = object->getAbsolutePosition();
+    record->m_prePoint = object->getAbsolutePosition();
+    record->m_passDistanceSq = distXZSqr(record->m_startPoint, record->m_targetPoint);
+    record->m_maxHeight = record->m_prePoint.y;
+}
+
+ 
+ 
 void BFCollisionHandler::removeBotProjectile(int id)
-/* recon:slot_33_21382 */ {
+{
     m_projectiles[id]->m_active = false;
     m_projectiles[id]->m_passed = false;
-} /* end:slot_33_21382 */
 }
-}
-}
-namespace dice {
-namespace hfe {
-namespace ai {
+
+ 
 bool BFCollisionHandler::botProjectilePassedPoint(int id) const
-/* recon:slot_33_36902 */ {
+{
     return m_projectiles[id]->m_passed;
-} /* end:slot_33_36902 */
 }
-}
-}
-namespace dice {
-namespace hfe {
-namespace ai {
+
+ 
+ 
 void BFCollisionHandler::botProjectilePrePostPoints(int id, Vec3& pre, Vec3& post)
-/* recon:slot_33_46643 */ {
+{
     const float preX = m_projectiles[id]->m_prePoint.x;
     const float preY = m_projectiles[id]->m_prePoint.y;
     const float preZ = m_projectiles[id]->m_prePoint.z;
@@ -52,47 +515,32 @@ void BFCollisionHandler::botProjectilePrePostPoints(int id, Vec3& pre, Vec3& pos
     post.x = postX;
     post.y = postY;
     post.z = postZ;
-} /* end:slot_33_46643 */
-}
-}
-}
-namespace dice {
-namespace hfe {
-namespace ai {
+} 
+
+ 
 const Vec3& BFCollisionHandler::botProjectilePrePoint(int id)
-/* recon:slot_33_37733 */ {
+{
     return m_projectiles[id]->m_prePoint;
-} /* end:slot_33_37733 */
 }
-}
-}
-namespace dice {
-namespace hfe {
-namespace ai {
+
+ 
 const Vec3& BFCollisionHandler::botProjectilePostPoint(int id)
-/* recon:slot_33_26008 */ {
+{
     return m_projectiles[id]->m_postPoint;
-} /* end:slot_33_26008 */
 }
-}
-}
-namespace dice {
-namespace hfe {
-namespace ai {
+
+ 
 const Vec3& BFCollisionHandler::botProjectileTargetPoint(int id)
-/* recon:slot_33_26635 */ {
+{
     return m_projectiles[id]->m_targetPoint;
-} /* end:slot_33_26635 */
 }
-}
-}
-namespace dice {
-namespace hfe {
-namespace ai {
+
+ 
 float BFCollisionHandler::botProjectileMaxHeight(int id)
-/* recon:slot_33_39226 */ {
+{
     return m_projectiles[id]->m_maxHeight;
-} /* end:slot_33_39226 */
 }
-}
-}
+
+}  
+}  
+}  

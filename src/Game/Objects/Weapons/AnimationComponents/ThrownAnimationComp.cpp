@@ -1,5 +1,8 @@
-/* RECON: partial 33:2451 */ #include "../../../../IO/Input/Input.h"
-#include <iostream>
+#line 1 "Game/Objects/Weapons/AnimationComponents/ThrownAnimationComp.cpp"
+ 
+ 
+ 
+
 #include "ThrownAnimationComp.h"
 
 #include <sstream>
@@ -11,13 +14,8 @@
 
 namespace dice {
 namespace hfe {
-namespace io {
-static PlayerInputMap playerInputAxes[] = {
-    PIYaw, PIPitch, PIRoll, PIThrottle,
-    PIMouseLookX, PIMouseLookY, PICameraX, PICameraY, PINone
-};
-}
 namespace world {
+
 ThrownAnimationComp::ThrownAnimationComp(ThrownAnimationCompTemplate* objectTemplate)
     : AnimationComp(objectTemplate)
     , m_thrownRefCount(1)
@@ -26,12 +24,39 @@ ThrownAnimationComp::ThrownAnimationComp(ThrownAnimationCompTemplate* objectTemp
 {
 }
 
+ 
 ThrownAnimationComp::~ThrownAnimationComp()
 {
 }
 
+void ThrownAnimationComp::addRef() { ++m_thrownRefCount; }
+int ThrownAnimationComp::getRef() { return m_thrownRefCount; }
+
+int ThrownAnimationComp::release()
+{
+    const int remaining = --m_thrownRefCount;
+    if (remaining == 0 && this)
+        delete this;
+    return remaining;
+}
+
+void* ThrownAnimationComp::queryInterface(unsigned int iid) const
+{
+    ThrownAnimationComp* const self = const_cast<ThrownAnimationComp*>(this);
+    if (iid == IID_IBase || iid == IID_IObjectComponent)
+        return static_cast<IObjectComponent*>(self);
+    if (iid == IID_IWeaponComp || iid == IID_IWeaponAnimationComp)
+        return static_cast<IWeaponAnimationComp*>(self);
+    return 0;
+}
+
+unsigned int ThrownAnimationComp::getInterfaceID() const
+{
+    return IID_IWeaponAnimationComp;
+}
+
 void ThrownAnimationComp::updateOnFiring(FireState state)
-/* recon:slot_33_62152 */ {
+{
     if (!m_activeAnimationSystem)
         return;
 
@@ -46,66 +71,109 @@ void ThrownAnimationComp::updateOnFiring(FireState state)
         m_activeAnimationSystem->clearTriggerMessage(8);
     else
         m_activeAnimationSystem->setTriggerMessage(8);
-} /* end:slot_33_62152 */
+}
 
 void ThrownAnimationComp::postFire(WeaponFireEvent& event)
-/* recon:slot_33_59812 */ {
+{
     if (!m_activeAnimationSystem)
         return;
 
-    if (event.fireStrength < 0.05f)
-        m_activeAnimationSystem->setTriggerOnceMessage(4u);
-    else
-        m_activeAnimationSystem->setTriggerOnceMessage(1u);
-} /* end:slot_33_59812 */
+     
+     
+    m_activeAnimationSystem->setTriggerOnceMessage(
+        event.fireStrength < 0.050000001f ? 4u : 1u);
+}
 
 void ThrownAnimationComp::reload(ReloadState state)
-/* recon:slot_33_50380 */ {
+{
     if (m_activeAnimationSystem && static_cast<int>(state) != 0)
     {
         m_activeAnimationSystem->disable(false);
         m_activeAnimationSystem->setTriggerOnceMessage(2);
         m_throwStarted = false;
     }
-} /* end:slot_33_50380 */
+}
 
 void ThrownAnimationComp::enable()
-/* recon:slot_33_15593 */ {
+{
     m_throwStarted = false;
-} /* end:slot_33_15593 */
+}
 
 void ThrownAnimationComp::disable()
-/* recon:slot_33_13416 */ {
+{
     if (m_activeAnimationSystem)
         m_activeAnimationSystem->disable(false);
     m_activeAnimationSystem = 0;
-} /* end:slot_33_13416 */
+}
 
 bool ThrownAnimationComp::getSignalDelayShiftStarted() const
-/* recon:slot_33_30267 */ {
+{
     return false;
-} /* end:slot_33_30267 */
+}
+
+void ThrownAnimationComp::updateOnZooming(int)
+{
+}
+
+void ThrownAnimationComp::setAmmoLeft(int)
+{
+}
 
 ThrownAnimationCompTemplate::ThrownAnimationCompTemplate()
     : AnimationCompTemplate()
     , m_refCount(1)
 {
 }
-/* RECON_SIMILAR 33:53015 -> 33:29278 dice::hfe::world::ToggleCameraCompTemplate::createComponent() [9/17] */
+
+void ThrownAnimationCompTemplate::addRef() { ++m_refCount; }
+int ThrownAnimationCompTemplate::getRef() { return m_refCount; }
+
+int ThrownAnimationCompTemplate::release()
+{
+    const int remaining = --m_refCount;
+    if (remaining == 0)
+        operator delete(this);
+    return remaining;
+}
+
+void* ThrownAnimationCompTemplate::queryInterface(unsigned int iid) const
+{
+    ThrownAnimationCompTemplate* const self =
+        const_cast<ThrownAnimationCompTemplate*>(this);
+    if (iid == IID_IBase || iid == IID_IObjectTemplateComponent || iid == IID_IWeaponCompTemplate)
+        return static_cast<IWeaponCompTemplate*>(self);
+    if (iid == io::IID_IConsoleSaveable)
+        return static_cast<io::IConsoleSaveable*>(self);
+    return 0;
+}
+
+unsigned int ThrownAnimationCompTemplate::getClassID() const
+{
+    return CID_ThrownAnimationCompTemplate;
+}
+
 IObjectComponent* ThrownAnimationCompTemplate::createComponent()
-/* recon:slot_33_53015 */ {
+{
     return new ThrownAnimationComp(this);
-} /* end:slot_33_53015 */
-/* RECON_SIMILAR 33:32366 -> 33:42803 dice::hfe::world::SimpleDeviationCompTemplate::makeScript(dice::hfe::io::IStream*) [208/233] */
+}
+
+void* ThrownAnimationCompTemplate::queryImplementation(unsigned int classId)
+{
+    if (classId == CID_ThrownAnimationCompTemplate || classId == CID_AnimationCompTemplate)
+        return this;
+    return 0;
+}
+
 bool ThrownAnimationCompTemplate::makeScript(io::IStream* stream)
-/* RECON: different 33:32366 */ /* recon:slot_33_32366 */ {
+{
     if (!AnimationCompTemplate::makeScript(stream))
         return false;
 
     std::ostringstream script;
     const std::string text = script.str();
     return stream->write(text.c_str(), static_cast<unsigned int>(text.length())) == text.length();
-} /* end:slot_33_32366 */
 }
-}
-}
+
+}  
+}  
+}  

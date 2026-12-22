@@ -1,0 +1,29 @@
+{
+  "edits": [
+    {
+      "new": "inline float contactSquared(float x,float y,float z)\n{\n    return ((((((y)*(y)))+(((x)*(x)))))+(((z)*(z))));\n}\n\ninline Vec3 contactProjection(const Vec3& velocity,float length,bool first,float x,float y,float z)\n{\n    const float numerator=(((((((velocity.x))*(x)))+((((velocity.y))*(y)))))+((((velocity.z))*(z))));\n    const float scale=((numerator)/(length));\n    return Vec3(((float)(((x)*(scale)))),((float)(((y)*(scale)))),((float)(first?((scale)*(z)):mul(z,scale))));\n}\n\ninline float vectorNormSquared(const Vec3& v)\n{\n    return (((((((v.x))*((v.x))))+((((v.y))*((v.y))))))+((((v.z))*((v.z)))));\n}\n\ninline bool selfProjectionFaster(const Vec3& self,const Vec3& other,const Vec3& contact)\n{\n    const float x=(contact.x),y=(contact.y),z=(contact.z);\n    const float firstLength=contactSquared(x,y,z);\n",
+      "old": "inline bool selfProjectionFaster(const Vec3& self,const Vec3& other,const Vec3& contact)\n{\n    const float x=(contact.x),y=(contact.y),z=(contact.z);\n    const auto squared=[&](){return ((((((y)*(y)))+(((x)*(x)))))+(((z)*(z))));};\n    const auto projection=[&](const Vec3& velocity,float length,bool first){\n        const float numerator=(((((((velocity.x))*(x)))+((((velocity.y))*(y)))))+((((velocity.z))*(z))));\n        const float scale=((numerator)/(length));\n        return Vec3(((float)(((x)*(scale)))),((float)(((y)*(scale)))),((float)(first?((scale)*(z)):mul(z,scale))));\n    };\n    const float firstLength=squared();\n"
+    },
+    {
+      "new": "        first=contactProjection(self,firstLength,true,x,y,z);\n    const float secondLength=contactSquared(x,y,z),magnitude=fabsf(secondLength);\n",
+      "old": "        first=projection(self,firstLength,true);\n    const float secondLength=squared(),magnitude=fabsf(secondLength);\n"
+    },
+    {
+      "new": "        second=contactProjection(other,secondLength,false,x,y,z);\n    float a=sqrtf(vectorNormSquared(first));  \n    const float secondSquared=vectorNormSquared(second);float b=sqrtf(secondSquared);\n",
+      "old": "        second=projection(other,secondLength,false);\n    const auto norm=[](const Vec3& v){return (((((((v.x))*((v.x))))+((((v.y))*((v.y))))))+((((v.z))*((v.z)))));};\n    float a=sqrtf(norm(first));  \n    const float secondSquared=norm(second);float b=sqrtf(secondSquared);\n"
+    },
+    {
+      "new": "    return Vec3(((float)(((x)*(scale)))),((float)(((y)*(scale)))),((float)(first?((scale)*(z)):((z)*(scale)))));\n",
+      "old": "    return Vec3(((float)(((x)*(scale)))),((float)(((y)*(scale)))),((float)(first?((scale)*(z)):mul(z,scale))));\n"
+    },
+    {
+      "new": "    if(!(copiedMagnitude<=(0x1p-23f)))\n        first=contactProjection(self,firstLength,true,x,y,z);\n",
+      "old": "    if(!ordered((0x1p-23f),copiedMagnitude) || (0x1p-23f)<copiedMagnitude)\n        first=contactProjection(self,firstLength,true,x,y,z);\n"
+    },
+    {
+      "new": "    if(!(magnitude<=(0x1p-23f)))\n        second=contactProjection(other,secondLength,false,x,y,z);\n",
+      "old": "    if(!ordered((0x1p-23f),magnitude) || (0x1p-23f)<magnitude)\n        second=contactProjection(other,secondLength,false,x,y,z);\n"
+    }
+  ],
+  "version": 1
+}

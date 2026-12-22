@@ -1,4 +1,11 @@
-#ifndef PHYSICS_PHYSICSSPRING_H
+#line 1 "Physics/PhysicsSpring.h"
+ 
+ 
+ 
+ 
+ 
+
+#ifndef PHYSICS_PHYSICSSPRING_H      
 #define PHYSICS_PHYSICSSPRING_H
 
 #include "PhysicsNode.h"
@@ -13,13 +20,14 @@ class SpringTemplate;
 class PhysicsSpring : public PhysicsNode
 {
 public:
-    PhysicsSpring(const SpringTemplate* springTemplate, const IObject* object);
+    PhysicsSpring(const SpringTemplate* springTemplate, const IObject* object);    
     virtual ~PhysicsSpring();
 
+     
     virtual void  addRef();
     virtual int   getRef();
     virtual int   release();
-    virtual void* queryInterface(unsigned int iid) const;
+    virtual void* queryInterface(unsigned int iid) const;                         
 
     virtual void  updatePhysics(float dt);
     virtual void  setIsSleeping();
@@ -27,19 +35,23 @@ public:
     virtual void  setIsSleepier();
     virtual void  setIsAwake();
 
+     
     using PhysicsNode::reset;
-    virtual void  reset();
+    virtual void  reset();                                                        
 
     void  setRelationToParentPosition(const Vec3& position);
-    void  rotateWheel(float angularStep, float dt);
+    void  rotateWheel(float angularStep, float dt);                               
     float getWheelRadius() const;
-    const Vec3& calcDefaultPosition(const SpringTemplate* springTemplate, const IObject* object);
+    const Vec3& calcDefaultPosition(const SpringTemplate* springTemplate, const IObject* object);    
 
+     
+     
     friend class ::dice::hfe::SpringNetworkable;
-    friend class ResponsePhysics;
+    friend class ResponsePhysics;                
+                                                 
 
 protected:
-      int   m_refCount;
+      volatile int   m_refCount;
       const SpringTemplate* m_template;
       Vec3  m_relationToParentPosition;
       Vec3  m_deflection;
@@ -48,8 +60,8 @@ protected:
       float m_wheelAngle;
 };
 
-}
-}
-}
+}  
+}  
+}  
 
-#endif
+#endif  

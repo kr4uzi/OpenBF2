@@ -1,0 +1,17 @@
+{
+  "edits": [
+    {
+      "new": "               << m_onLockChangeToWeapon << \" \" << m_onLockChangeToWeaponName << std::endl;\n",
+      "old": "               << m_onLockChangeToWeapon << ' ' << m_onLockChangeToWeaponName << std::endl;\n"
+    },
+    {
+      "new": "    int remaining = m_targetRefCount; --remaining; m_targetRefCount = remaining;\n",
+      "old": "    const int remaining = --m_targetRefCount;\n"
+    },
+    {
+      "new": "    int remaining = m_refCount; --remaining; m_refCount = remaining;\n",
+      "old": "    const int remaining = --m_refCount;\n"
+    }
+  ],
+  "version": 1
+}

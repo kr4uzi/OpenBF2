@@ -1,0 +1,33 @@
+{
+  "edits": [
+    {
+      "new": "    if (!outer)\n    {\n        UnixFileSystem* p = new UnixFileSystem;\n\n        IBase* result = (IBase*)p->queryInterface(iid);\n        if (result)\n            return result;\n        p->release();\n    }\n    return 0;\n",
+      "old": "    if (outer)                                   \n        return 0;\n\n    UnixFileSystem* p = new UnixFileSystem;       \n\n    IBase* result = (IBase*)p->queryInterface(iid);\n    if (!result)\n        p->release();\n\n    return result;\n"
+    },
+    {
+      "new": "        else if (!keepCase)\n            path[i] = (char)tolower(path[i]);\n",
+      "old": "        else if (!keepCase)\n            path[i] = (char)tolower((unsigned char)path[i]);\n"
+    },
+    {
+      "new": "    if (r)\n        logError(\"fileExists\", path);\n",
+      "old": "    if (r)\n        logError(\"stat\", path);\n"
+    },
+    {
+      "new": "        logError(\"deleteFile\", path);\n",
+      "old": "        logError(\"unlink\", path);\n"
+    },
+    {
+      "new": "        logError(\"moveFile\", f + \" -> \" + t);\n",
+      "old": "        logError(\"rename\", f + \" -> \" + t);\n"
+    },
+    {
+      "new": "        logError(\"copyFile\", f + \" -> \" + t);\n",
+      "old": "        logError(\"link\", f + \" -> \" + t);\n"
+    },
+    {
+      "new": "    int remaining = m_refCount; --remaining; m_refCount = remaining;\n",
+      "old": "    int remaining = --m_refCount;\n"
+    }
+  ],
+  "version": 1
+}

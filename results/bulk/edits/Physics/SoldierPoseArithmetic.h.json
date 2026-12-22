@@ -1,0 +1,13 @@
+{
+  "edits": [
+    {
+      "new": "inline float lengthSquaredXYZ(const Vec3& v)\n{\n    return (((((((v.x))*((v.x))))+((((v.y))*((v.y))))))+((((v.z))*((v.z)))));\n}\n \ninline float lengthSquaredYXZ(const Vec3& v)\n{\n    return (((((((v.y))*((v.y))))+((((v.x))*((v.x))))))+((((v.z))*((v.z)))));\n}\n \ninline bool preferLocal(const Vec3& local,const Vec3& absolute)\n{\n    float a=drag_arithmetic::root(lengthSquaredXYZ(local));\n    const float sq=lengthSquaredXYZ(absolute);\n",
+      "old": "inline bool preferLocal(const Vec3& local,const Vec3& absolute)\n{\n    const auto square=[](const Vec3& v) {\n        return (((((((v.x))*((v.x))))+((((v.y))*((v.y))))))+((((v.z))*((v.z)))));\n    };\n    float a=drag_arithmetic::root(square(local));\n    const float sq=square(absolute);\n"
+    },
+    {
+      "new": "    value=normalized(value,lengthSquaredYXZ(value),false);\n",
+      "old": "    const auto square=[](const Vec3& v) {\n        return (((((((v.y))*((v.y))))+((((v.x))*((v.x))))))+((((v.z))*((v.z)))));\n    };\n    value=normalized(value,square(value),false);\n"
+    }
+  ],
+  "version": 1
+}

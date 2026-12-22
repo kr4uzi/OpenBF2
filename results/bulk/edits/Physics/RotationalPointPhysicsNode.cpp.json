@@ -1,0 +1,21 @@
+{
+  "edits": [
+    {
+      "new": "    const float ax = (scaled.x - wind.x) * 3.1415927f * radius * radius * m_drag * inv;\n    const float ay = (scaled.y - wind.y) * 3.1415927f * radius * radius * m_drag * inv;\n    const float az = (scaled.z - wind.z) * 3.1415927f * radius * radius * m_drag * inv;\n    m_positionalAcceleration.x = m_positionalAcceleration.x - ax;\n    m_positionalAcceleration.y = m_positionalAcceleration.y - ay;\n    m_positionalAcceleration.z = m_positionalAcceleration.z - az;\n",
+      "old": "    const auto drag=[&](float v,float w) {\n        return (((((((((((((v))-((w))))*((3.1415927f))))*((radius))))*((radius))))*((m_drag))))*(inv));\n    };\n    m_positionalAcceleration.x=((float)((((m_positionalAcceleration.x))-(drag(scaled.x,wind.x)))));\n    m_positionalAcceleration.y=((float)((((m_positionalAcceleration.y))-(drag(scaled.y,wind.y)))));\n    m_positionalAcceleration.z=((float)((((m_positionalAcceleration.z))-(drag(scaled.z,wind.z)))));\n"
+    },
+    {
+      "new": "    m_angularIntegrationVelocity = Vec3(\n        ((float)((((((m_rotationalSpeed.x))+((previous.x))))*((0.5f))))),\n        ((float)((((((m_rotationalSpeed.y))+((previous.y))))*((0.5f))))),\n        ((float)((((0.5f))*((((m_rotationalSpeed.z))+((previous.z))))))));\n",
+      "old": "    m_angularIntegrationVelocity = Vec3{\n        ((float)((((((m_rotationalSpeed.x))+((previous.x))))*((0.5f))))),\n        ((float)((((((m_rotationalSpeed.y))+((previous.y))))*((0.5f))))),\n        ((float)((((0.5f))*((((m_rotationalSpeed.z))+((previous.z)))))))};\n"
+    },
+    {
+      "new": "        if (fabsf(degrees) > 1.19209290e-7f)\n",
+      "old": "        if ((((std::fabs(degrees)))>((1.19209290e-7f))))\n"
+    },
+    {
+      "new": "    int r = m_refCount; --r; m_refCount = r;\n",
+      "old": "    const int r = --m_refCount;\n"
+    }
+  ],
+  "version": 1
+}

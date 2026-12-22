@@ -1,0 +1,300 @@
+#line 1 "Game/Objects/Game/TargetObject.cpp"
+ 
+
+#include "TargetObject.h"
+#include "../ObjectTickArithmetic.h"
+
+#include "../../../Core/Ids.h"
+#include "../../../Core/Debug.h"
+#include "../../../Core/StringUtil.h"             
+#include "../../../Core/System.h"                 
+#include "../../../IO/Network/INetworkable.h"      
+#include "../../IGameLogic.h"                     
+#include "../../GameLogic/GameLogic.h"            
+#include "../../../Scene/Object/ObjectManager.h"  
+#include "../../../Scene/Object/ObjectUtil.h"     
+#include "../../../Game/IGame.h"                   
+#include "../../../Scene/Object/PlayerManager.h"    
+#include "../../../Scene/Object/ObjectTypes/Game/IPlayerControlObject.h"    
+#include "../IPlayer.h"                              
+#include "../IObjectComponent.h"                     
+#include "../GameLogicComp/IArmorGLComp.h"           
+#include "../ObjectLayoutAccess.h"                  
+#include "../TargetObjectTemplate.h"
+#include "../PlayerControlObjectTemplate.h"
+#include <map>
+
+namespace dice {
+namespace hfe {
+namespace world {
+
+ 
+TargetObject::TargetObject(const TargetObjectTemplate* objectTemplate)
+    : Bundle(objectTemplate)
+{
+    m_template = objectTemplate;                  
+    m_targetObjectId = -1;                        
+    m_registeredWithGameLogic = false;            
+    m_targetActive = false;                       
+    m_notifyOnDeactivate = false;                 
+    m_activatedTick = 0;                          
+    m_targetPlayerId = -1;                        
+     
+    m_emptySinceTick = 0;                         
+    m_occupantTeam = -1;                          
+}
+
+ 
+ 
+TargetObject::~TargetObject() {}
+
+ 
+ 
+void TargetObject::init()
+{
+    Bundle::init();
+    objectManager->postMessage(this, static_cast<TemplateMessage>(29), 0.0f);
+}
+
+ 
+void TargetObject::destroy(bool force)
+{
+    if (m_registeredWithGameLogic)
+    {
+        m_registeredWithGameLogic = false;
+        gameLogic->removeTargetObject(this);      
+    }
+    SimpleObject::destroy(force);
+}
+
+ 
+ 
+ 
+ 
+ 
+ 
+void TargetObject::handleUpdate(float, unsigned int)
+{
+    if (m_template->timeToLive != -1.0f && m_targetActive && m_template->timeToLive > 0.0f)
+    {
+        if (m_activatedTick + m_template->timeToLiveTicks <
+            static_cast<unsigned int>(WorldPref::getTickCount()))
+        {
+            setTargetActive(false, true);
+        }
+    }
+}
+
+ 
+void TargetObject::handleMessage(TemplateMessage message, IPlayer* player, bool)
+{
+    if (message == static_cast<TemplateMessage>(29))
+        initTargetId();
+    updateActiveStatus(message, player);
+}
+
+ 
+ 
+ 
+ 
+ 
+void TargetObject::initNetworkableComp()
+{
+    if (m_template && m_template->getNetworkableInfo().compare("") != 0
+        && !setNetworkableComp(this, CID_TargetObjectNetworkable))
+    {
+        Debug(DEBUGTYPE_6, "Game/Objects/Game/TargetObject.cpp", 80, __FUNCTION__)
+            << formatString("Failed to create TargetObjectNetworkable");
+    }
+}
+
+ 
+ 
+bool TargetObject::initTargetId()
+{
+    if (m_targetObjectId != -1)
+        return true;
+
+    if (getNetworkable())
+    {
+        m_targetObjectId = getNetworkable()->m_networkableId;
+    }
+    else
+    {
+        io::INetworkable* rootNetworkable = getRootParent(this)->getNetworkable();
+        if (rootNetworkable)
+            m_targetObjectId = rootNetworkable->m_networkableId;
+    }
+
+    if (m_targetObjectId != -1)
+        return true;
+
+    const int c = static_cast<GameLogic*>(gameLogic)->m_targetObjectIdCounter++;
+    m_targetObjectId = c - 10000;
+    return c != 9999;
+}
+
+ 
+ 
+bool TargetObject::getTargetActive()
+{
+    if (!m_targetActive)
+        return false;
+    return ((getRootParent(this)->getFlags() ^ 1u) & 1u) != 0;
+}
+
+int TargetObject::getTargetType() const { return m_template->targetType; }
+int TargetObject::getTargetObjectId()   { return m_targetObjectId; }
+int TargetObject::getTargetPlayerId() const { return m_targetPlayerId; }
+void TargetObject::setTargetPlayerId(int playerId) { m_targetPlayerId = playerId; }
+
+ 
+void findPlayerControlObjects(IObject* root, std::map<int, IPlayerControlObject*>& out);
+
+void TargetObject::updateActiveStatus(TemplateMessage message, IPlayer* player)
+{
+    if (!gameLogic->isServer())
+    {
+        if (!m_template->getNetworkableInfo().empty())                                 
+            return;
+    }
+    const int m = static_cast<int>(message);
+    if (m == 30)
+        setTargetActive(false, true);
+    bool active = true;
+    IObject* root = getRootParent(this);
+    bool decided = false;
+    if (m_template->disableWhenWreck)                                                 
+    {
+        IObjectComponent* armor = 0;
+        for (IObject* walk = this; walk; walk = walk->getParent())
+        {
+            armor = object_detail::LayoutAccess::armorComponent(walk);                 
+            if (armor)
+                break;
+        }
+        if (armor && static_cast<IArmorGLComp*>(armor)->getStatus() == 1)
+        {
+            active = false;
+            decided = true;
+        }
+    }
+    if (!decided && m_template->disableWhenEmptyVehicle)                              
+    {
+        std::map<int, IPlayerControlObject*> pcos;
+        findPlayerControlObjects(root, pcos);
+        bool occupied = false;
+        std::map<int, IPlayerControlObject*>::iterator first = pcos.begin();
+        if (first != pcos.end() && first->second->getOccupingPlayer()                 
+            && (m != 3 || first->second->getOccupingPlayer() != player))
+        {
+            occupied = true;
+            if (player)
+                m_occupantTeam = player->getTeam();                                   
+        }
+        if (pcos.empty() || occupied)
+        {
+            m_emptySinceTick = 0;                                                     
+        }
+        else if (!m_targetActive)
+        {
+            active = false;
+        }
+        else
+        {
+            if (!m_emptySinceTick)
+                m_emptySinceTick = WorldPref::getTickCount();
+            float delay = m_template->disableWhenEmptyVehicleDelay;                   
+            if (IPlayer* local = playerManager->getLocalHumanPlayer())               
+                if (local->getTeam() == m_occupantTeam)
+                    delay = -1.0f;
+#if DEDICATED && !defined(_MSC_VER)
+            const float deadline = object_tick_arithmetic::targetDeadline(delay,
+                static_cast<unsigned int>(m_emptySinceTick));
+            if (!object_tick_arithmetic::targetExpired(
+                    static_cast<unsigned int>(WorldPref::getTickCount()),deadline))
+#else
+            const float deadline = delay * 30.0f + static_cast<float>(m_emptySinceTick);
+            if (static_cast<float>(WorldPref::getTickCount()) <= deadline)
+#endif
+            {
+                active = m_targetActive;
+                objectManager->postMessage(this, static_cast<TemplateMessage>(31), 2.0f);    
+            }
+            else
+                active = false;
+        }
+    }
+    if (m_targetActive != active && (m_targetActive || !m_notifyOnDeactivate))
+        setTargetActive(active, false);
+}
+
+void TargetObject::setTargetActive(bool active, bool notify)
+{
+    if (m_targetObjectId == -1)
+        initTargetId();
+    m_notifyOnDeactivate = notify;                                                    
+    if (active)
+    {
+        if (!m_registeredWithGameLogic)
+        {
+            m_registeredWithGameLogic = true;
+            gameLogic->addTargetObject(this);                                         
+        }
+        if (game->queryInterface(IID_IGameServer))
+        {
+            m_activatedTick = WorldPref::getTickCount();                             
+            if (m_template->timeToLive != -1.0f)                                     
+                updateFlags(0x800u, 0u);
+        }
+    }
+    else
+    {
+        if (m_registeredWithGameLogic)
+        {
+            m_registeredWithGameLogic = false;
+            gameLogic->removeTargetObject(this);                                      
+        }
+        if (m_template->disableWhenEmptyVehicle || m_template->disableWhenWreck)
+            updateFlags(0u, 0x800u);
+    }
+    m_emptySinceTick = 0;
+    m_targetActive = active;
+}
+
+#if DEDICATED
+ 
+ 
+void TargetObject::addToNametagManager()
+{
+    IPlayer* player = playerManager->getLocalHumanPlayer();
+    if (player)
+    {
+        IObject* vehicle = player->getVehicle();
+        if (vehicle)
+        {
+            const IObjectTemplate* objectTemplate = object_detail::LayoutAccess::objectTemplate(vehicle);
+            if (objectTemplate->getClassID() == CID_PlayerControlObjectTemplate)
+            {
+                if (static_cast<const PlayerControlObjectTemplate*>(objectTemplate)
+                        ->watchesTargetObjectType(m_template->targetType))
+                {
+                    Debug(DebugTypeError, "Game/Objects/Game/TargetObject.cpp", 320, "")
+                        << "SingletonServer::getINametagManager()->addTouchItem(this);";
+                }
+            }
+        }
+    }
+}
+
+ 
+void TargetObject::removeFromNametagManager()
+{
+    Debug(DebugTypeError, "Game/Objects/Game/TargetObject.cpp", 331, "")
+        << "SingletonServer::getINametagManager()->removeItem(geom::TTTarget, this);";
+}
+#endif
+
+}  
+}  
+}  

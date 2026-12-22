@@ -1,0 +1,29 @@
+{
+  "edits": [
+    {
+      "new": "#line 381\nconst char* TiXmlBase::ReadName( const char* p, TIXML_STRING * name, TiXmlEncoding encoding )\n",
+      "old": "const char* TiXmlBase::ReadName( const char* p, TIXML_STRING * name, TiXmlEncoding encoding )\n"
+    },
+    {
+      "new": "#line 419\nconst char* TiXmlBase::GetEntity( const char* p, char* value, int* length, TiXmlEncoding encoding )\n",
+      "old": "const char* TiXmlBase::GetEntity( const char* p, char* value, int* length, TiXmlEncoding encoding )\n"
+    },
+    {
+      "new": "#line 505\nbool TiXmlBase::StringEqual( const char* p,\n",
+      "old": "bool TiXmlBase::StringEqual( const char* p,\n"
+    },
+    {
+      "new": "#line 681\nconst char* TiXmlDocument::Parse( const char* p, TiXmlParsingData* prevData, TiXmlEncoding encoding )\n",
+      "old": "const char* TiXmlDocument::Parse( const char* p, TiXmlParsingData* prevData, TiXmlEncoding encoding )\n"
+    },
+    {
+      "new": "#line 411\nconst char* TiXmlBase::GetEntity( const char* p, char* value, int* length, TiXmlEncoding encoding )\n",
+      "old": "#line 419\nconst char* TiXmlBase::GetEntity( const char* p, char* value, int* length, TiXmlEncoding encoding )\n"
+    },
+    {
+      "new": "\tconst TiXmlNode* constThis = this;\n\tTiXmlDocument* document = (TiXmlDocument*)constThis->GetDocument();\n\tif ( !p || !*p || !StringEqual( p, \"<?xml\", true, _encoding ) )\n",
+      "old": "\tTiXmlDocument* document = GetDocument();\n\tif ( !p || !*p || !StringEqual( p, \"<?xml\", true, _encoding ) )\n"
+    }
+  ],
+  "version": 1
+}

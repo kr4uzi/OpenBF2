@@ -1,17 +1,13 @@
-/* RECON: partial 33:1678 */ #include "../../../IO/Input/Input.h"
-#include <iostream>
+#line 1 "Game/Objects/Game/TriggerManager.cpp"
+ 
 #include "TriggerManager.h"
 #include "../ObjectLayoutAccess.h"
 #include "../../../Core/EventManager.h"
 
-namespace dice { namespace hfe {
-namespace io {
-static PlayerInputMap playerInputAxes[] = {
-    PIYaw, PIPitch, PIRoll, PIThrottle,
-    PIMouseLookX, PIMouseLookY, PICameraX, PICameraY, PINone
-};
-}
-namespace world {
+namespace dice { namespace hfe { namespace world {
+
+ 
+ 
 TriggerManager::TriggerManager()
 {
     if (!triggerManager)
@@ -19,6 +15,9 @@ TriggerManager::TriggerManager()
     m_nextTrigger = m_triggers.begin();
 }
 
+ 
+ 
+ 
 TriggerManager::~TriggerManager()
 {
     if (triggerManager == this)
@@ -26,15 +25,18 @@ TriggerManager::~TriggerManager()
     eventManager->unregisterEventHandler(ECCore, this);
 }
 
+ 
 void TriggerManager::removeAll()
-/* recon:slot_33_20241 */ {
+{
     m_triggers.clear();
     m_activeTriggers.clear();
     m_nextTrigger = m_triggers.begin();
-} /* end:slot_33_20241 */
+}
 
+ 
+ 
 void TriggerManager::setupTriggerLinks()
-/* recon:slot_33_53722 */ {
+{
     std::list<std::list<Trigger*>::iterator> invalid;
     for (std::list<Trigger*>::iterator it = m_triggers.begin(); it != m_triggers.end(); it++)
     {
@@ -46,15 +48,18 @@ void TriggerManager::setupTriggerLinks()
     for (std::list<std::list<Trigger*>::iterator>::iterator it = invalid.begin(); it != invalid.end(); it++)
         m_triggers.erase(*it);
     m_nextTrigger = m_triggers.begin();
-} /* end:slot_33_53722 */
+} 
 
+ 
 void TriggerManager::addTrigger(Trigger* trigger)
-/* recon:slot_33_26881 */ {
+{
     m_triggers.push_back(trigger);
-} /* end:slot_33_26881 */
+}
 
+ 
+ 
 void TriggerManager::removeTrigger(Trigger* trigger)
-/* recon:slot_33_39966 */ {
+{
     std::list<std::list<Trigger*>::iterator> removed;
     std::list<std::set<Trigger*>::iterator> inactive;
     for (std::list<Trigger*>::iterator it = m_triggers.begin(); it != m_triggers.end(); it++)
@@ -72,8 +77,10 @@ void TriggerManager::removeTrigger(Trigger* trigger)
     for (std::list<std::set<Trigger*>::iterator>::iterator it = inactive.begin(); it != inactive.end(); it++)
         m_activeTriggers.erase(*it);
     m_nextTrigger = m_triggers.begin();
-} /* end:slot_33_39966 */
+} 
 
+ 
+ 
 void TriggerManager::handleEvent(TriggerType type, IObject* source, int triggerId)
 {
     if (!source)
@@ -108,8 +115,10 @@ void TriggerManager::handleEvent(TriggerType type, IObject* source, int triggerI
     }
 }
 
+ 
+ 
 void TriggerManager::handleUpdate(float, unsigned int)
-/* RECON: different 33:34901 */ /* recon:slot_33_34901 */ {
+{
     if (m_nextTrigger == m_triggers.end())
         m_nextTrigger = m_triggers.begin();
     std::list<Trigger*> activated;
@@ -145,7 +154,10 @@ void TriggerManager::handleUpdate(float, unsigned int)
         m_activeTriggers.insert(*it);
     for (std::list<Trigger*>::iterator it = deactivated.begin(); it != deactivated.end(); ++it)
         m_activeTriggers.erase(*it);
-} /* end:slot_33_34901 */
+} 
 
+ 
+ 
 void TriggerManager::handleEvent(EventCategory, unsigned int, EventNode*, void*) {}
+
 } } }

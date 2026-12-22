@@ -1,0 +1,13 @@
+{
+  "edits": [
+    {
+      "new": "int SimpleDeviationComp::release()\n{\n    int remaining = m_simpleRefCount; --remaining; m_simpleRefCount = remaining;\n",
+      "old": "int SimpleDeviationComp::release()\n{\n    const int remaining = --m_simpleRefCount;\n"
+    },
+    {
+      "new": "int SimpleDeviationCompTemplate::release()\n{\n    int remaining = m_simpleRefCount; --remaining; m_simpleRefCount = remaining;\n",
+      "old": "int SimpleDeviationCompTemplate::release()\n{\n    const int remaining = --m_simpleRefCount;\n"
+    }
+  ],
+  "version": 1
+}

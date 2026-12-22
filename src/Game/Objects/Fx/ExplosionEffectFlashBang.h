@@ -1,3 +1,6 @@
+#line 1 "Game/Objects/Fx/ExplosionEffectFlashBang.h"
+ 
+ 
 #ifndef GAME_OBJECTS_FX_EXPLOSIONEFFECTFLASHBANG_H
 #define GAME_OBJECTS_FX_EXPLOSIONEFFECTFLASHBANG_H
 #include "IExplosionEffect.h"
@@ -12,7 +15,10 @@ public:
     virtual bool updateAndCull(float);
     virtual ~CExplosionEffectFlashBang();
 private:
-    Vec3 m_position;
+    Vec3 m_position;  
 };
+#if defined(_M_IX86)
+
+#endif
 } } }
 #endif

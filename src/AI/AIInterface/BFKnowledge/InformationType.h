@@ -1,3 +1,8 @@
+#line 1 "AI/AIInterface/BFKnowledge/InformationType.h"
+ 
+ 
+ 
+
 #ifndef AI_AIINTERFACE_BFKNOWLEDGE_INFORMATIONTYPE_H
 #define AI_AIINTERFACE_BFKNOWLEDGE_INFORMATIONTYPE_H
 
@@ -7,8 +12,12 @@ namespace dice {
 namespace hfe {
 namespace ai {
 
-enum InformationType
-{
+ 
+ 
+
+#ifndef ENUMDEF_InformationType
+#define ENUMDEF_InformationType
+enum InformationType {
     ITProduction     = 0,
     ITAmmunition     = 1,
     ITRepair         = 2,
@@ -30,19 +39,21 @@ enum InformationType
     ITStructure      = 18,
     ITBiological     = 19,
     ITVegetation     = 20,
-    ITSoldier        = 21,
+    ITSoldier        = 21,    
     ITObstructedView = 22,
     ITNoTemperature  = 23,
-    ITHasWreck       = 24,
-    ITObstacle       = 25,
+    ITHasWreck       = 24,    
+    ITObstacle       = 25,    
     ITHasCarHorn     = 26
 };
+#endif
+
 
 std::ostream& operator<<(std::ostream& stream, InformationType type);
 std::istream& operator>>(std::istream& stream, InformationType& type);
 
-}
-}
-}
+}  
+}  
+}  
 
-#endif
+#endif  

@@ -1,0 +1,9 @@
+{
+  "edits": [
+    {
+      "new": "#ifndef AI_AIINTERFACE_BFKNOWLEDGE_AITEMPLATECOVER_H\n#define AI_AIINTERFACE_BFKNOWLEDGE_AITEMPLATECOVER_H\n\n#include \"AITemplatePlugIn.h\"\n\nnamespace dice {\nnamespace hfe {\n\nclass IPlanePolygon;\nclass BoundingBox;\nstruct Mat4;\n\nnamespace ai {\n\nclass AITemplateCover : public AITemplatePlugIn\n{\npublic:\n\n    struct CoverPortals\n    {\n          float* m_xzExtentR;\n          float* m_xzExtentL;\n          Vec3*  m_centers;\n          Vec3*  m_normals;\n    };\n\n    AITemplateCover();\n    explicit AITemplateCover(float coverValue);\n\n    AITemplateCover(float coverValue, IPlanePolygon* polygon);\n    AITemplateCover(float coverValue, BoundingBox* box, Mat4& transformation);\n    virtual ~AITemplateCover();\n\n    virtual IAIObjectPlugIn* createPlugIn(IAIObject* object, AITemplate* aiTemplate);\n    virtual int getId() { return 2; }\n\n    void initFromObject(IAIObject* object);\n    const Vec3& getPortalCenter(unsigned int portal) const;\n    const Vec3& getPortalNormal(unsigned int portal) const;\n    float getPortalXZExtentR(unsigned int portal) const;\n    float getPortalXZExtentL(unsigned int portal) const;\n    const Vec3& getPathfindingPlaneCorner(int plane, int corner) const;\n\n      IPlanePolygon* m_polygon;\n      float m_coverValue;\n      float m_height;\n      bool  m_initialized;\n      float m_transparency;\n      CoverPortals* m_portals;\n      int   m_pathfindingPlaneCount;\n      Vec3* m_pathfindingPlaneCorners;\n};\n\ntypedef char check_sizeof_AITemplateCover_____0x24[(sizeof(AITemplateCover) == 0x24) ? 1 : -1];\n\n}\n}\n}\n\n#endif\n",
+      "old": null
+    }
+  ],
+  "version": 1
+}

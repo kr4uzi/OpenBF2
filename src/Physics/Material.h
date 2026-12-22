@@ -1,4 +1,9 @@
-#ifndef PHYSICS_MATERIAL_H
+#line 1 "Physics/Material.h"
+ 
+ 
+ 
+
+#ifndef PHYSICS_MATERIAL_H      
 #define PHYSICS_MATERIAL_H
 
 #include <string>
@@ -10,37 +15,37 @@ namespace world {
 class IMaterial
 {
 public:
-    virtual ~IMaterial() {}
-    virtual int   getType() const = 0;
-    virtual void  setType(int type) = 0;
-    virtual void  setName(const std::string& name) = 0;
-    virtual std::string getName() = 0;
-    virtual void  setFriction(float v) = 0;
-    virtual float getFriction() const = 0;
-    virtual void  setElasticity(float v) = 0;
-    virtual float getElasticity() const = 0;
-    virtual void  setResistance(float v) = 0;
-    virtual float getResistance() const = 0;
-    virtual void  setProjectileCollisionHardness(float v) = 0;
-    virtual float getProjectileCollisionHardness() const = 0;
-    virtual void  setDamageLoss(float v) = 0;
-    virtual float getDamageLoss() const = 0;
-    virtual void  setMinDamageLoss(float v) = 0;
-    virtual float getMinDamageLoss() const = 0;
-    virtual void  setMaxDamageLoss(float v) = 0;
-    virtual float getMaxDamageLoss() const = 0;
-    virtual void  setPenetrationDeviation(float v) = 0;
-    virtual float getPenetrationDeviation() const = 0;
-    virtual void  setOverrideNeverPenetrate(bool b) = 0;
-    virtual bool  getOverrideNeverPenetrate() const = 0;
-    virtual void  setHasWaterPhysics(bool b) = 0;
-    virtual bool  getHasWaterPhysics() const = 0;
-    virtual void  setIsBarbwire(bool b) = 0;
-    virtual bool  getIsBarbwire() const = 0;
-    virtual void  setIsOneSided(bool b) = 0;
-    virtual bool  getIsOneSided() const = 0;
-    virtual void  setIsSeeThrough(bool b) = 0;
-    virtual bool  getIsSeeThrough() const = 0;
+    virtual ~IMaterial() {}                                             
+    virtual int   getType() const = 0;                                  
+    virtual void  setType(int type) = 0;                                
+    virtual void  setName(const std::string& name) = 0;                 
+    virtual std::string getName() = 0;                                  
+    virtual void  setFriction(float v) = 0;                             
+    virtual float getFriction() const = 0;                              
+    virtual void  setElasticity(float v) = 0;                           
+    virtual float getElasticity() const = 0;                            
+    virtual void  setResistance(float v) = 0;                           
+    virtual float getResistance() const = 0;                            
+    virtual void  setProjectileCollisionHardness(float v) = 0;          
+    virtual float getProjectileCollisionHardness() const = 0;           
+    virtual void  setDamageLoss(float v) = 0;                           
+    virtual float getDamageLoss() const = 0;                            
+    virtual void  setMinDamageLoss(float v) = 0;                        
+    virtual float getMinDamageLoss() const = 0;                         
+    virtual void  setMaxDamageLoss(float v) = 0;                        
+    virtual float getMaxDamageLoss() const = 0;                         
+    virtual void  setPenetrationDeviation(float v) = 0;                 
+    virtual float getPenetrationDeviation() const = 0;                  
+    virtual void  setOverrideNeverPenetrate(bool b) = 0;                
+    virtual bool  getOverrideNeverPenetrate() const = 0;                
+    virtual void  setHasWaterPhysics(bool b) = 0;                       
+    virtual bool  getHasWaterPhysics() const = 0;                       
+    virtual void  setIsBarbwire(bool b) = 0;                            
+    virtual bool  getIsBarbwire() const = 0;                            
+    virtual void  setIsOneSided(bool b) = 0;                            
+    virtual bool  getIsOneSided() const = 0;                            
+    virtual void  setIsSeeThrough(bool b) = 0;                          
+    virtual bool  getIsSeeThrough() const = 0;                          
 };
 
 class Material : public IMaterial
@@ -53,7 +58,7 @@ public:
           m_overrideNeverPenetrate(false), m_hasWaterPhysics(false), m_isBarbwire(false),
           m_isOneSided(false), m_isSeeThrough(false)
     {}
-
+     
     virtual ~Material() {}
 
     virtual int   getType() const                       { return m_type; }
@@ -88,25 +93,25 @@ public:
     virtual bool  getIsSeeThrough() const               { return m_isSeeThrough; }
 
 private:
-    std::string m_name;
-    int   m_type;
-    float m_friction;
-    float m_elasticity;
-    float m_resistance;
-    float m_projectileCollisionHardness;
-    float m_damageLoss;
-    float m_minDamageLoss;
-    float m_maxDamageLoss;
-    float m_penetrationDeviation;
-    bool  m_overrideNeverPenetrate;
-    bool  m_hasWaterPhysics;
-    bool  m_isBarbwire;
-    bool  m_isOneSided;
-    bool  m_isSeeThrough;
+    std::string m_name;                           
+    int   m_type;                                 
+    float m_friction;                             
+    float m_elasticity;                           
+    float m_resistance;                           
+    float m_projectileCollisionHardness;          
+    float m_damageLoss;                           
+    float m_minDamageLoss;                        
+    float m_maxDamageLoss;                        
+    float m_penetrationDeviation;                 
+    bool  m_overrideNeverPenetrate;               
+    bool  m_hasWaterPhysics;                      
+    bool  m_isBarbwire;                           
+    bool  m_isOneSided;                           
+    bool  m_isSeeThrough;                         
 };
 
-}
-}
-}
+}  
+}  
+}  
 
-#endif
+#endif  

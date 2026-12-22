@@ -1,0 +1,17 @@
+{
+  "edits": [
+    {
+      "new": "    AABB() : mins(0.0f, 0.0f, 0.0f), maxs(0.0f, 0.0f, 0.0f) {}\n",
+      "old": "    AABB() : mins{0.0f, 0.0f, 0.0f}, maxs{0.0f, 0.0f, 0.0f} {}\n"
+    },
+    {
+      "new": "    BspBuilderFace() : normal(0.0f, 0.0f, 0.0f) {}\n",
+      "old": "    BspBuilderFace() : normal{0.0f, 0.0f, 0.0f} {}\n"
+    },
+    {
+      "new": "    BspBuilderNode()\n    {\n        children[0] = 0;\n        children[1] = 0;\n        axis = -1;\n        split = 0.0f;\n    }\n",
+      "old": "    BspBuilderNode() : children{0, 0}, axis(-1), split(0.0f) {}\n"
+    }
+  ],
+  "version": 1
+}

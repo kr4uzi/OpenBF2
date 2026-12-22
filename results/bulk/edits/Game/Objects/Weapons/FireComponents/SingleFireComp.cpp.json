@@ -1,0 +1,13 @@
+{
+  "edits": [
+    {
+      "new": "    , m_waitingForFireLaunchDelay(false)\n    , m_requestingFire(false)\n",
+      "old": "    , m_waitingForFireLaunchDelay(false)\n    , m_enabledTimeEventActions(false, false, false)\n    , m_requestingFire(false)\n"
+    },
+    {
+      "new": "    , m_singleFireTemplate(objectTemplate)\n{\n    m_enabledTimeEventActions[0] = false;\n    m_enabledTimeEventActions[1] = false;\n    m_enabledTimeEventActions[2] = false;\n}\n",
+      "old": "    , m_singleFireTemplate(objectTemplate)\n{\n}\n"
+    }
+  ],
+  "version": 1
+}

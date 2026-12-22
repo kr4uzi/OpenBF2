@@ -1,0 +1,9 @@
+{
+  "edits": [
+    {
+      "new": "#include \"IStream.h\"\n#include <iostream>\n\nnamespace dice { namespace hfe { namespace io {\n\nbool calcSeek(SeekOrigin origin, int offset, unsigned int size, unsigned int& pos)\n{\n    if (origin == SEEKORIGIN_BEGIN)\n    {\n        if (offset < 0 || static_cast<unsigned int>(offset) > size)\n            return false;\n        pos = static_cast<unsigned int>(offset);\n        return true;\n    }\n\n    if (origin == SEEKORIGIN_END)\n    {\n        if (offset > 0 || static_cast<unsigned int>(-offset) > size)\n            return false;\n        // Preserve the end-relative subtraction even for negative offsets.\n        pos = size - static_cast<unsigned int>(offset);\n        return true;\n    }\n\n    if (origin == SEEKORIGIN_CURRENT)\n    {\n        const int target = static_cast<int>(pos) + offset;\n        if (target < 0 || static_cast<unsigned int>(target) > size)\n            return false;\n        pos = static_cast<unsigned int>(target);\n        return true;\n    }\n\n    return false;\n} \n\n} // namespace io\n} // namespace hfe\n} // namespace dice\n",
+      "old": ""
+    }
+  ],
+  "version": 1
+}

@@ -1,17 +1,211 @@
-/* RECON: partial 33:732 */ #include "../../../IO/Input/Input.h"
+#line 1 "Game/MatchMaking/Server/MatchMakingServer.cpp"
+ 
+
 #include "MatchMakingServer.h"
+
+#include <cstdio>
+#include <cstdlib>
+
+#include "../../../Core/StringUtil.h"         
+
+extern "C" {
+#include "../../../External/GameSpy/gcdkey/gcdkeys.h"    
+}
+
+#include "MMBackend.h"
+#include "GameSpyBackend.h"
+#include "ServerQueryCache.h"       
+#include "../../../Platform/MsvcRand.h"   
 
 namespace dice {
 namespace hfe {
-namespace io {
-static PlayerInputMap playerInputAxes[] = {
-    PIYaw, PIPitch, PIRoll, PIThrottle,
-    PIMouseLookX, PIMouseLookY, PICameraX, PICameraY, PINone
-};
+
+namespace gamespy {
+const char* const g_gameName = "battlefield2";    
+int g_gameID      = 1059;    
+int g_XPackGameID = 1256;    
+                             
+}  
+
+ 
+ 
+ 
+ 
+static AuthResult mapGcdResult(int authenticated, char* errmsg)
+{
+    if (authenticated)
+        return AR_AUTHORIZED;
+    if (errmsg && *errmsg)
+        return (compareIgnoreCase(errmsg,
+                    "Your CD Key is disabled. Contact customer service.") == 0)
+               ? AR_KEY_DISABLED : AR_KEY_REJECTED;
+    return AR_NO_AUTH;
 }
+
+ 
+void auth_cb_(int  , int localId, int authenticated, char* errmsg, void* instance)
+{
+    GameSpyCDKeyAuthenticator* a = static_cast<GameSpyCDKeyAuthenticator*>(instance);
+    a->m_statusCallback(localId, mapGcdResult(authenticated, errmsg), a->m_gameServer);
+}
+
+ 
+void refresh_cb_(int  , int localId, int authenticated, char* errmsg, void* instance)
+{
+    GameSpyCDKeyAuthenticator* a = static_cast<GameSpyCDKeyAuthenticator*>(instance);
+    a->m_statusCallback(localId, mapGcdResult(authenticated, errmsg), a->m_gameServer);
+}
+
+ 
+ 
+ 
+ 
+ 
+ 
+Authenticator::~Authenticator() {}
+
+ 
+GameSpyCDKeyAuthenticator::GameSpyCDKeyAuthenticator(bool internetServer)
+    : m_statusCallback(0)
+    , m_gameServer(0)
+    , m_internetServer(internetServer)
+{
+}
+
+ 
+ 
+GameSpyCDKeyAuthenticator::~GameSpyCDKeyAuthenticator()
+{
+}
+
+void GameSpyCDKeyAuthenticator::setStatusCallback(AuthStatusCallback callback, void* context)
+{
+    m_statusCallback = callback;
+    m_gameServer = context;
+}
+
+ 
+ 
+const char* GameSpyCDKeyAuthenticator::getChallengeString()
+{
+    static const char alphabet[] =
+        "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789.:,;!#$%&/()=+-^";
+    static char challenge[9] = {};
+    if (!challenge[0])
+    {
+        for (unsigned int i = 0; i < 8; ++i)
+            challenge[i] = alphabet[bf2crt::rand() % (sizeof(alphabet) - 1)];
+        challenge[8] = 0;
+    }
+    return challenge;
+}
+
+ 
+ 
+unsigned int GameSpyCDKeyAuthenticator::connectPlayer(int gameId, int localId, unsigned int userIp,
+                                                      const char* challenge, const char* response)
+{
+    if (m_internetServer)
+        gcd_authenticate_user(gameId, localId, userIp, challenge, response,
+                              &auth_cb_, &refresh_cb_, this);
+    else
+        m_statusCallback(localId, AR_AUTHORIZED, m_gameServer);    
+    return 0;    
+}
+
+void GameSpyCDKeyAuthenticator::disconnectPlayer(int gameId, int localId)
+{
+    if (m_internetServer)
+        gcd_disconnect_user(gameId, localId);    
+}
+
+void GameSpyCDKeyAuthenticator::update()
+{
+    if (m_internetServer)
+        gcd_think();    
+}
+
+ 
+MatchMakingServer::MatchMakingServer(GameServer* gameServer)
+{
+    m_server = new Server;
+    m_server->gameServer            = gameServer;
+    m_server->authenticator         = 0;
+     
+    m_server->internetServer        = false;
+    m_server->queryCacheUpdateCount = 30;      
+    m_server->updateCount           = 0;
+}
+
+ 
+ 
+ 
+ 
+bool MatchMakingServer::initializeServices(bool internetServer)
+{
+     
+    if (!m_server->backends.empty())
+        return false;
+    m_server->internetServer = internetServer;
+    if (!serverQueryCache)
+        serverQueryCache = new ServerQueryCache();    
+    GameSpyBackend* backend = new GameSpyBackend(m_server);
+    addBackend(backend, m_server);
+    return !m_server->backends.empty();
+}
+
+ 
+ 
+void MatchMakingServer::update()
+{
+    if (++m_server->updateCount == m_server->queryCacheUpdateCount)
+    {
+        m_server->updateCount = 0;
+        serverQueryCache->update();
+    }
+    for (std::list<MMBackend*>::iterator it = m_server->backends.begin();
+         it != m_server->backends.end(); ++it)
+        (*it)->update();
+}
+
+ 
+bool MatchMakingServer::shutdownServices()
+{
+    for (std::list<MMBackend*>::iterator it = m_server->backends.begin();
+         it != m_server->backends.end(); ++it)
+        delete *it;
+    m_server->backends.clear();
+    return true;
+}
+
 GameSpyCDKeyAuthenticator* MatchMakingServer::getAuthenticator() const
-/* recon:slot_33_56148 */ {
+{
     return m_server->authenticator;
-} /* end:slot_33_56148 */
 }
+
+MatchMakingServer::~MatchMakingServer()
+{
+    if (m_server)
+    {
+        shutdownServices();    
+        delete m_server;
+    }
 }
+
+ 
+ 
+void addBackend(MMBackend* backend, MatchMakingServer::Server* mmSv)
+{
+    if (backend && backend->isInitialized())
+    {
+        mmSv->backends.push_back(backend);
+        mmSv->authenticator = backend->getAuthenticator();
+    }
+    else
+    {
+        delete backend;
+    }
+}
+
+}  
+}  

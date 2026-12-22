@@ -1,4 +1,8 @@
-#ifndef GAME_OBJECTS_ZOOMCOMPTEMPLATE_H
+#line 1 "Game/Objects/ZoomCompTemplate.h"
+ 
+ 
+
+#ifndef GAME_OBJECTS_ZOOMCOMPTEMPLATE_H      
 #define GAME_OBJECTS_ZOOMCOMPTEMPLATE_H
 
 #include "CompTemplateInterfaces.h"
@@ -11,6 +15,8 @@ namespace world {
 
 class IObjectComponent;
 
+ 
+ 
 class ZoomCompTemplate : public IWeaponCompTemplate, public io::IConsoleSaveable
 {
 public:
@@ -18,12 +24,12 @@ public:
 
     virtual unsigned int getClassID() const;
     virtual unsigned int getInterfaceID();
-    virtual IObjectComponent* createComponent() = 0;
+    virtual IObjectComponent* createComponent() = 0;   
     virtual void  objectCreated(IObject*);
     virtual void  objectDestroyed(IObject*);
     virtual void  setTemplate(IObjectTemplate*);
     virtual void* queryImplementation(unsigned int);
-    virtual bool  makeScript(io::IStream*);
+    virtual bool  makeScript(io::IStream*);            
 
     void setCameraInput(io::PlayerInputMap input) { m_cameraInput = input; }
     io::PlayerInputMap getCameraInput() const { return m_cameraInput; }
@@ -33,13 +39,17 @@ public:
 protected:
       io::PlayerInputMap m_cameraInput;
       bool  m_onlyZoomWhenProne;
-      bool  _byteD;
-      bool  _byteE;
-      bool  _byteF;
+      bool  _byteD;                             
+      bool  _byteE;                             
+      bool  _byteF;                             
 };
 
-}
-}
-}
+#if defined(_MSC_VER) && defined(_M_IX86)
 
 #endif
+
+}  
+}  
+}  
+
+#endif  

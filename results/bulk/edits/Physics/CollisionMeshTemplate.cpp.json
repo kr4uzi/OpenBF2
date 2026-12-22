@@ -1,0 +1,89 @@
+{
+  "edits": [
+    {
+      "new": "    Vec3(.66f, .66f, .185f), Vec3(.185f, .66f, .185f), Vec3(.185f, .185f, .66f),\n    Vec3(.185f, .66f, .66f), Vec3(.66f, .185f, .185f), Vec3(.66f, .66f, .66f),\n    Vec3(.66f, .185f, .66f), Vec3(.185f, .185f, .185f), Vec3(1.f, 1.f, 1.f), Vec3(0.f, 0.f, 0.f)\n",
+      "old": "    { .66f, .66f, .185f }, { .185f, .66f, .185f }, { .185f, .185f, .66f },\n    { .185f, .66f, .66f }, { .66f, .185f, .185f }, { .66f, .66f, .66f },\n    { .66f, .185f, .66f }, { .185f, .185f, .185f }, { 1.f, 1.f, 1.f }, { 0.f, 0.f, 0.f }\n"
+    },
+    {
+      "new": "    typedef IBase* (*CreateTemplate)(IBase*, unsigned int, const std::string&);\n    geom::IGeometryTemplate* meshTemplate = static_cast<geom::IGeometryTemplate*>(\n",
+      "old": "    typedef IBase* (__thiscall* CreateTemplate)(IBase*, unsigned int, const std::string&);\n    geom::IGeometryTemplate* meshTemplate = static_cast<geom::IGeometryTemplate*>(\n"
+    },
+    {
+      "new": "    typedef void (*SetName)(geom::IGeometry*, const std::string&);\n",
+      "old": "    typedef void (__thiscall* SetName)(geom::IGeometry*, const std::string&);\n"
+    },
+    {
+      "new": "    typedef bool (*Build)(IBase*, int, int, int, unsigned char*, unsigned short*,\n                                    bool, void*);\n    if (collisionDebugSlot<Build>(meshTemplate, 54)(meshTemplate, vertexCount, 3 * faceCount,\n                                                   24, vertices, indices, false, 0))\n    {\n        typedef void (*SetColors)(IBase*, const DebugFaceColor*, int);\n        collisionDebugSlot<SetColors>(meshTemplate, 55)(meshTemplate, &colors[0],\n",
+      "old": "    typedef bool (__thiscall* Build)(IBase*, int, int, int, unsigned char*, unsigned short*,\n                                    bool, void*);\n    if (collisionDebugSlot<Build>(meshTemplate, 54)(meshTemplate, vertexCount, 3 * faceCount,\n                                                   24, vertices, indices, false, 0))\n    {\n        typedef void (__thiscall* SetColors)(IBase*, const DebugFaceColor*, int);\n        collisionDebugSlot<SetColors>(meshTemplate, 55)(meshTemplate, colors.data(),\n"
+    },
+    {
+      "new": "    typedef IBase* (*CreateTemplate)(IBase*, unsigned int, const std::string&);\n    IBase* meshTemplate = collisionDebugSlot<CreateTemplate>(manager, 5)(\n",
+      "old": "    typedef IBase* (__thiscall* CreateTemplate)(IBase*, unsigned int, const std::string&);\n    IBase* meshTemplate = collisionDebugSlot<CreateTemplate>(manager, 5)(\n"
+    },
+    {
+      "new": "    typedef bool (*Build)(IBase*, int, int, int, unsigned char*, unsigned short*,\n                                    bool, void*);\n    if (collisionDebugSlot<Build>(meshTemplate, 54)(meshTemplate, vertexCount, 3 * faceCount,\n                                                   24, vertices, indices, false, 0))\n    {\n        if (output)\n",
+      "old": "    typedef bool (__thiscall* Build)(IBase*, int, int, int, unsigned char*, unsigned short*,\n                                    bool, void*);\n    if (collisionDebugSlot<Build>(meshTemplate, 54)(meshTemplate, vertexCount, 3 * faceCount,\n                                                   24, vertices, indices, false, 0))\n    {\n        if (output)\n"
+    },
+    {
+      "new": "            typedef unsigned int (*FaceCount)(IBase*);\n",
+      "old": "            typedef unsigned int (__thiscall* FaceCount)(IBase*);\n"
+    },
+    {
+      "new": "                typedef bool (*Adjacency)(IBase*, float, unsigned short*, unsigned int);\n",
+      "old": "                typedef bool (__thiscall* Adjacency)(IBase*, float, unsigned short*, unsigned int);\n"
+    },
+    {
+      "new": "    typedef void (*RemoveTemplate)(IBase*, const std::string&);\n",
+      "old": "    typedef void (__thiscall* RemoveTemplate)(IBase*, const std::string&);\n"
+    },
+    {
+      "new": "    DebugFaceColor color;\n    color.firstIndex = 0;\n    color.indexCount = 36;\n    color.color = Vec3(boxColor.x * .5f, boxColor.y * .5f, boxColor.z * .5f);\n    colors.push_back(color);\n    createDebugMesh(&data->dwordB0, \"_debugBoundingBox_\",\n        static_cast<int>(debugVertices.size() / 2), static_cast<int>(debugIndices.size() / 3),\n        reinterpret_cast<unsigned char*>(&debugVertices[0]), &debugIndices[0], colors);\n",
+      "old": "    DebugFaceColor color = { 0, 36, { boxColor.x * .5f, boxColor.y * .5f, boxColor.z * .5f } };\n    colors.push_back(color);\n    createDebugMesh(&data->dwordB0, \"_debugBoundingBox_\",\n        static_cast<int>(debugVertices.size() / 2), static_cast<int>(debugIndices.size() / 3),\n        reinterpret_cast<unsigned char*>(debugVertices.data()), debugIndices.data(), colors);\n"
+    },
+    {
+      "new": "    colors[0].color = Vec3(firstAxisColor.x * .5f, firstAxisColor.y * .5f, firstAxisColor.z * .5f);\n    for (int axis = 1; axis <= 2; ++axis)\n    {\n        const Vec3& axisColor = collisionDebugColors[axis + 1];\n        DebugFaceColor axisInfo;\n        axisInfo.firstIndex = 36 * axis;\n        axisInfo.indexCount = 36;\n        axisInfo.color = Vec3(axisColor.x * .5f, axisColor.y * .5f, axisColor.z * .5f);\n        colors.push_back(axisInfo);\n    }\n",
+      "old": "    colors[0].color = { firstAxisColor.x * .5f, firstAxisColor.y * .5f, firstAxisColor.z * .5f };\n    for (int axis = 1; axis <= 2; ++axis)\n    {\n        const Vec3& axisColor = collisionDebugColors[axis + 1];\n        DebugFaceColor axisInfo = { 36 * axis, 36,\n            { axisColor.x * .5f, axisColor.y * .5f, axisColor.z * .5f } };\n        colors.push_back(axisInfo);\n    }\n"
+    },
+    {
+      "new": "    createDebugMesh(&data->dwordB4, \"_debugPivot_\", vertexVecSize, indexVecSize,\n        reinterpret_cast<unsigned char*>(&debugVertices[0]), &debugIndices[0], colors);\n",
+      "old": "    createDebugMesh(&data->dwordB4, \"_debugPivot_\", vertexVecSize, indexVecSize,\n        reinterpret_cast<unsigned char*>(debugVertices.data()), debugIndices.data(), colors);\n"
+    },
+    {
+      "new": "    typedef void (*Transform)(geom::IGeometry*, const Mat4*);\n    typedef void (*Draw)(geom::IGeometry*, void*, void*, int);\n",
+      "old": "    typedef void (__thiscall* Transform)(geom::IGeometry*, const Mat4*);\n    typedef void (__thiscall* Draw)(geom::IGeometry*, void*, void*, int);\n"
+    },
+    {
+      "new": "            stream->write(&data->faces[0], faceCount * 8);\n",
+      "old": "            stream->write(data->faces.data(), faceCount * 8);\n"
+    },
+    {
+      "new": "            stream->write(&data->vertices[0], vertexCount * 12);\n            stream->write(&data->materials[0], vertexCount * 2);\n",
+      "old": "            stream->write(data->vertices.data(), vertexCount * 12);\n            stream->write(data->materials.data(), vertexCount * 2);\n"
+    },
+    {
+      "new": "#if DEDICATED && !defined(_MSC_VER)\nstatic inline Vec3 rotateCapsuleVector(const float* o2w, const Vec3& value)\n{\n    const float x = o2w[4] * value.y + o2w[0] * value.x + o2w[8] * value.z;\n    const float y = o2w[9] * value.z + (o2w[5] * value.y + o2w[1] * value.x);\n    const float z = value.z * o2w[10] + (value.y * o2w[6] + value.x * o2w[2]);\n    return Vec3(x, y, z);\n}\n#endif\n\nbool CollisionMeshTemplate::getDistanceToCapsules(int geom, int lod,\n",
+      "old": "bool CollisionMeshTemplate::getDistanceToCapsules(int geom, int lod,\n"
+    },
+    {
+      "new": "        n = rotateCapsuleVector(o2w, nl);\n        Vec3& p = outPositions[i];\n        p = rotateCapsuleVector(o2w, p);\n",
+      "old": "        const auto rotate=[&](const Vec3& value) {\n            const float x=(((((((o2w[4]))*((value.y))))+((((o2w[0]))*((value.x))))))+((((o2w[8]))*((value.z)))));\n            const float y=(((((o2w[9]))*((value.z))))+((((((o2w[5]))*((value.y))))+((((o2w[1]))*((value.x)))))));\n            const float z=(((((value.z))*((o2w[10]))))+((((((value.y))*((o2w[6]))))+((((value.x))*((o2w[2])))))));\n            return Vec3(((float)(x)),((float)(y)),((float)(z)));\n        };\n        n=rotate(nl);\n        Vec3& p=outPositions[i];\n        p=rotate(p);\n"
+    },
+    {
+      "new": "#if DEDICATED && !defined(_MSC_VER)\nstatic inline response_arithmetic::Vector rotateSphere(const float* m,\n                                                       const response_arithmetic::Vector& v)\n{\n    return Vec3(m[4] * v.y + m[0] * v.x + m[8] * v.z,\n                m[9] * v.z + (m[5] * v.y + m[1] * v.x),\n                v.z * m[10] + (v.y * m[6] + v.x * m[2]));\n}\n#endif\n\nbool CollisionMeshTemplate::getDistanceToSphere(int geom, int lod, bool  ,\n",
+      "old": "bool CollisionMeshTemplate::getDistanceToSphere(int geom, int lod, bool  ,\n"
+    },
+    {
+      "new": "",
+      "old": "    const auto rotateSphere=[](const float* m,const Vector& v) -> Vector {\n        return Vec3((((((((m[4]))*(v.y)))+((((m[0]))*(v.x)))))+((((m[8]))*(v.z)))),\n                (((((m[9]))*(v.z)))+((((((m[5]))*(v.y)))+((((m[1]))*(v.x)))))),\n                ((((v.z)*((m[10]))))+(((((v.y)*((m[6]))))+(((v.x)*((m[2]))))))));\n    };\n"
+    },
+    {
+      "new": "    const Vec3 localEnd=stored(plus(localVelocity,response_arithmetic::load(localCenter)));\n",
+      "old": "    const Vec3 localEnd=stored(plus(localVelocity,{(cx),(cy),cz}));\n"
+    },
+    {
+      "new": "    return response_arithmetic::load(Vec3(m[4] * v.y + m[0] * v.x + m[8] * v.z,\n                                          m[9] * v.z + (m[5] * v.y + m[1] * v.x),\n                                          v.z * m[10] + (v.y * m[6] + v.x * m[2])));\n",
+      "old": "    return Vec3(m[4] * v.y + m[0] * v.x + m[8] * v.z,\n                m[9] * v.z + (m[5] * v.y + m[1] * v.x),\n                v.z * m[10] + (v.y * m[6] + v.x * m[2]));\n"
+    }
+  ],
+  "version": 1
+}

@@ -1,0 +1,17 @@
+{
+  "edits": [
+    {
+      "new": "    volatile int m_refCount;\n",
+      "old": "    int m_refCount;\n"
+    },
+    {
+      "new": "        int remaining = m_refCount; --remaining; m_refCount = remaining;\n",
+      "old": "        const int remaining = --m_refCount;\n"
+    },
+    {
+      "new": "{\n    int remaining = m_refCount; --remaining; m_refCount = remaining;\n",
+      "old": "{\n    const int remaining = --m_refCount;\n"
+    }
+  ],
+  "version": 1
+}

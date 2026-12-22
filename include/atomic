@@ -1,0 +1,4 @@
+#ifndef STUB_ATOMIC
+#define STUB_ATOMIC
+namespace std { template<class T> struct atomic { T v; atomic():v(){} atomic(T x):v(x){} operator T() const{return v;} T operator=(T x){v=x;return x;} T load()const{return v;} void store(T x){v=x;} T operator++(){return ++v;} T operator--(){return --v;} T operator++(int){return v++;} T operator--(int){return v--;} }; }
+#endif

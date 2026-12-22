@@ -1,4 +1,10 @@
-#ifndef PHYSICS_HEIGHTMAPCLUSTER_H
+#line 1 "Physics/HeightmapCluster.h"
+ 
+ 
+ 
+ 
+
+#ifndef PHYSICS_HEIGHTMAPCLUSTER_H      
 #define PHYSICS_HEIGHTMAPCLUSTER_H
 
 #include <string>
@@ -6,29 +12,35 @@
 #include "../Core/IBase.h"
 #include "../Game/IEventListener.h"
 #include "../Math/Vec3.h"
-#include "Heightmap.h"
+#include "Heightmap.h"                  
 
 namespace dice {
 namespace hfe {
 namespace world {
 
+ 
 class IHeightmapCluster : public IBase
 {
 public:
-
+     
+     
     virtual ~IHeightmapCluster() {}
 
+     
     virtual void  init()                                            = 0;
     virtual void  cleanup()                                         = 0;
     virtual void  reset()                                           = 0;
 
+     
     virtual void  setClusterSize(int size)                          = 0;
     virtual int   getClusterSize() const                            = 0;
-
+     
+     
     virtual void  setHeightmapSize(int size)                        = 0;
     virtual int   getHeightmapSize() const                          = 0;
     virtual int   getWorldSize() const                              = 0;
 
+     
     virtual void        addHeightmap(const std::string& name, int sectorX, int sectorZ) = 0;
     virtual void        setActiveHeightmap(IHeightmap* heightmap)   = 0;
     virtual IHeightmap* getActiveHeightmap() const                  = 0;
@@ -40,13 +52,16 @@ public:
     virtual void        getSectorOfWorldCoords(float x, float z,
                                                int* sectorX, int* sectorZ) const = 0;
 
+     
     virtual const Vec3& getPrimaryScale() const                     = 0;
     virtual const Vec3& getSecondaryScale() const                   = 0;
 
+     
     virtual void  setSeaWaterLevel(float level)                     = 0;
-    virtual float getSeaWaterLevel()                                = 0;
+    virtual float getSeaWaterLevel()                                = 0;    
 
-    virtual int   getHeightFromGrid(int x, int z) const             = 0;
+     
+    virtual int   getHeightFromGrid(int x, int z) const             = 0;    
     virtual TerrainContactHeight getHeightInWorldCoords(float x, float z) const = 0;
     virtual TerrainContactHeight getHeightInWorldCoords(const Vec3& p) const = 0;
     virtual TerrainContactHeight getWorldScaledHeightInWorldCoords(float x, float z) const = 0;
@@ -68,23 +83,29 @@ public:
     virtual float getWaterLevelInWorldCoords(const Vec3& p) const    = 0;
     virtual bool  isInsideHeightmapCluster(float x, float z) const   = 0;
 
+     
     virtual void  intersectCameraRay()                               = 0;
     virtual void  compileWaterMeshesIntoHeightmap()                  = 0;
     virtual void  setUsePhongNormalInterpolation(bool on)            = 0;
     virtual bool  getUsePhongNormalInterpolation() const             = 0;
 };
 
+ 
+ 
+ 
 class HeightmapCluster : public IHeightmapCluster, public IEventListener
 {
 public:
     HeightmapCluster();
     virtual ~HeightmapCluster();
 
+     
     virtual void  addRef();
     virtual int   getRef();
     virtual int   release();
-    virtual void* queryInterface(unsigned int iid) const;
+    virtual void* queryInterface(unsigned int iid) const;             
 
+     
     virtual void  init();
     virtual void  cleanup();
     virtual void  reset();
@@ -131,29 +152,36 @@ public:
     virtual void  setUsePhongNormalInterpolation(bool on);
     virtual bool  getUsePhongNormalInterpolation() const;
 
+     
     virtual void  handleEvent(EventCategory category, unsigned int id,
                               EventNode* node, void* userData);
 
+     
     int  getGridIndex(int sectorX, int sectorZ) const;
     bool isSectorValid(int sectorX, int sectorZ) const;
-
+     
+     
     float* clipRay(const Vec3& from, Vec3& to, float plane, int axis) const;
 
+     
+     
     static IBase* create(unsigned int iid, IBase* outer);
 
 protected:
-
-      int          m_refCount;
+     
+     
+     
+      volatile int          m_refCount;
       IHeightmap*  m_activeHeightmap;
       IHeightmap*  m_primaryHeightmap;
       int          m_clusterSize;
       IHeightmap** m_heightmaps;
       float        m_heightmapSize;
-      bool         m_usePhongNormalInterpolation;
+      bool         m_usePhongNormalInterpolation;    
 };
 
-}
-}
-}
+}  
+}  
+}  
 
-#endif
+#endif  

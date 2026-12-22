@@ -1,0 +1,61 @@
+{
+  "edits": [
+    {
+      "new": "          Vec3  lastHitDirection;              \n    };\n      volatile int       m_refCount;\n",
+      "old": "          Vec3  lastHitDirection;              \n    };\n      int       m_refCount;\n"
+    },
+    {
+      "new": "          unsigned int paneState;              \n    };\n      volatile int             m_refCount;\n",
+      "old": "          unsigned int paneState;              \n    };\n      int             m_refCount;\n"
+    },
+    {
+      "new": "          float         field1E4;          \n    };\n      volatile int             m_refCount;\n",
+      "old": "          float         field1E4;          \n    };\n      int             m_refCount;\n"
+    },
+    {
+      "new": "          int           targetNetworkableId;    \n    };\n      volatile int     m_refCount;\n",
+      "old": "          int           targetNetworkableId;    \n    };\n      int     m_refCount;\n"
+    },
+    {
+      "new": "          int   team;                      \n    };\n      volatile int     m_refCount;\n",
+      "old": "          int   team;                      \n    };\n      int     m_refCount;\n"
+    },
+    {
+      "new": "      volatile int       m_refCount;                    \n",
+      "old": "      int       m_refCount;                    \n"
+    },
+    {
+      "new": "          bool  enabled;                    \n    };\n      volatile int     m_refCount;\n",
+      "old": "          bool  enabled;                    \n    };\n      int     m_refCount;\n"
+    },
+    {
+      "new": "          char  _pad21[3];\n    };\n      volatile int     m_refCount;\n",
+      "old": "          char  _pad21[3];\n    };\n      int     m_refCount;\n"
+    },
+    {
+      "new": "          float tail24[3];                 \n    };\n      volatile int     m_refCount;\n",
+      "old": "          float tail24[3];                 \n    };\n      int     m_refCount;\n"
+    },
+    {
+      "new": "          int   isDucking;                 \n    };\n\n      volatile int     m_refCount;\n",
+      "old": "          int   isDucking;                 \n    };\n\n      int     m_refCount;\n"
+    },
+    {
+      "new": "          int   ammoStatus;                \n    };\n\n      volatile int     m_refCount;\n",
+      "old": "          int   ammoStatus;                \n    };\n\n      int     m_refCount;\n"
+    },
+    {
+      "new": "          float trailing;                  \n    };\n      volatile int       m_refCount;\n",
+      "old": "          float trailing;                  \n    };\n      int       m_refCount;\n"
+    },
+    {
+      "new": "          unsigned char targetPlayerId;    \n    };\n      volatile int             m_refCount;\n",
+      "old": "          unsigned char targetPlayerId;    \n    };\n      int             m_refCount;\n"
+    },
+    {
+      "new": "    Record* getUpdateAndMarkUsed(unsigned int slot);\n      volatile int     m_refCount;\n",
+      "old": "    Record* getUpdateAndMarkUsed(unsigned int slot);\n      int     m_refCount;\n"
+    }
+  ],
+  "version": 1
+}

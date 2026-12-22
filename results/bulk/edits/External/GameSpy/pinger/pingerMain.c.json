@@ -1,0 +1,53 @@
+{
+  "edits": [
+    {
+      "new": "#line 207\nstatic PINGERBool piSendPing(SOCKADDR_IN * to, uint16 trip, uint16 ID_A, uint16 ID_B, const char * data)\n",
+      "old": "static PINGERBool piSendPing(SOCKADDR_IN * to, uint16 trip, uint16 ID_A, uint16 ID_B, const char * data)\n"
+    },
+    {
+      "new": "#line 237\nstatic PINGERBool piSocketInit(const char * localAddress,\n",
+      "old": "static PINGERBool piSocketInit(const char * localAddress,\n"
+    },
+    {
+      "new": "#line 334\nstatic void piQueueCallback\n",
+      "old": "static void piQueueCallback\n"
+    },
+    {
+      "new": "#line 408\nPINGERBool pingerInit(const char * localAddress,\n",
+      "old": "PINGERBool pingerInit(const char * localAddress,\n"
+    },
+    {
+      "new": "#line 536\nstatic int GS_STATIC_CALLBACK piFindActivePingCompareFn(const void *elem1, const void *elem2)\n",
+      "old": "static int GS_STATIC_CALLBACK piFindActivePingCompareFn(const void *elem1, const void *elem2)\n"
+    },
+    {
+      "new": "#line 589\nstatic void piProcessTrip1(piUDPPing * udpPing, const char * data, SOCKADDR_IN * from, gsi_time recvTime)\n",
+      "old": "static void piProcessTrip1(piUDPPing * udpPing, const char * data, SOCKADDR_IN * from, gsi_time recvTime)\n"
+    },
+    {
+      "new": "#line 923\nvoid pingerPing(unsigned int IP,\n",
+      "old": "void pingerPing(unsigned int IP,\n"
+    },
+    {
+      "new": "\t// 2001.Apr.02.JED - 24.159.107.0 again\n\t// 2001.Apr.10.JED - 213.65.117.53 again\n\t// 2001.Apr.15.JED - 24.156.198.26 again\n\t// 2001.Apr.18.JED - 205.251.192.203 again\n\t// PANTS|04.20.00 - commented out per JED's request.\n",
+      "old": "\t// PANTS|04.20.00 - commented out per JED's request.\n"
+    },
+    {
+      "new": "\t// from 213.105.94.117 sometime during 7/3-7/02\n\t// The ID_B check is still enforced, since a\n\t// non-zero ID_B on trip 1 is a malformed ping.\n\t// Both cases just drop the dgram.\n",
+      "old": "\t// from 213.105.94.117 sometime during 7/3-7/02\n"
+    },
+    {
+      "new": "\tchar data[PI_DATA_MAX_LEN];\n\t// Check for incoming dgrams.\n",
+      "old": "\tchar data[PI_DATA_MAX_LEN];\n\t\n\t// Check for incoming dgrams.\n"
+    },
+    {
+      "new": "#line 241\nstatic PINGERBool piSocketInit(const char * localAddress,\n",
+      "old": "#line 237\nstatic PINGERBool piSocketInit(const char * localAddress,\n"
+    },
+    {
+      "new": "#line 412\nPINGERBool pingerInit(const char * localAddress,\n",
+      "old": "#line 408\nPINGERBool pingerInit(const char * localAddress,\n"
+    }
+  ],
+  "version": 1
+}

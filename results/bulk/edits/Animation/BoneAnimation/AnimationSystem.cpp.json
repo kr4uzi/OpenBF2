@@ -1,0 +1,17 @@
+{
+  "edits": [
+    {
+      "new": "    if (category != hfe::ECCore || id != 3)       \n",
+      "old": "    if (category != hfe::EventCategory::ECCore || id != 3)       \n"
+    },
+    {
+      "new": "        hfe::eventManager->postEvent(hfe::ECCore, 4, &part, 0.0f);\n        hfe::eventManager->postEvent(hfe::ECHud, 7,\n                                const_cast<char*>(\"Loading AnimationSystems..\"), 0.0f);\n",
+      "old": "        hfe::eventManager->postEvent(hfe::EventCategory::ECCore, 4, &part, 0.0f);\n        hfe::eventManager->postEvent(hfe::EventCategory::ECHud, 7,\n                                const_cast<char*>(\"Loading AnimationSystems..\"), 0.0f);\n"
+    },
+    {
+      "new": "        hfe::eventManager->postEvent(hfe::ECCore, 4, &part, 0.0f);\n        hfe::eventManager->postEvent(hfe::ECHud, 7,\n                                const_cast<char*>(\"Loading Animations..\"), 0.0f);\n",
+      "old": "        hfe::eventManager->postEvent(hfe::EventCategory::ECCore, 4, &part, 0.0f);\n        hfe::eventManager->postEvent(hfe::EventCategory::ECHud, 7,\n                                const_cast<char*>(\"Loading Animations..\"), 0.0f);\n"
+    }
+  ],
+  "version": 1
+}

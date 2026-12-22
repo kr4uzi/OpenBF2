@@ -1,4 +1,10 @@
-#ifndef GAME_GAMESERVER_SERVERVOTEMANAGER_H
+#line 1 "Game/GameServer/ServerVoteManager.h"
+ 
+ 
+ 
+ 
+
+#ifndef GAME_GAMESERVER_SERVERVOTEMANAGER_H      
 #define GAME_GAMESERVER_SERVERVOTEMANAGER_H
 
 #include <list>
@@ -17,6 +23,8 @@ public:
     static void release();
 
     ServerVoteManager();
+     
+     
 
     void  reset();
     int   getNumberOfPotentialVoters(Vote::VoteType type, int team, int item);
@@ -33,8 +41,8 @@ public:
     int   getMinPlayersForIssue() const;
     bool  getTeamVoteOnly() const;
     void  updateKickPlayers();
-    void  kickPlayer(int playerId, bool);
-
+    void  kickPlayer(int playerId, bool);                                      
+                                                                               
     void  changeMap(int mapIndex);
     bool  voteInProgressConflictsWithNewIssue(Vote::VoteType type, int team);
     bool  castVote(Vote::VoteType type, Vote::VoteStatus status, int playerId, int item,
@@ -51,19 +59,19 @@ public:
     void  updateClientState(int playerId);
     void  receiveVote(int playerId, const VoteEvent& event);
 
-    Vote            m_mapVote;
-    bool            m_mapChangePending;
-    int             m_nextMapIndex;
-    double          m_mapChangeRequestTime;
-    Vote            m_kickVotes[3];
-    Vote            m_mutinyVotes[3];
-    std::list<int>  m_playersToKick;
+    Vote            m_mapVote;                      
+    bool            m_mapChangePending;             
+    int             m_nextMapIndex;                 
+    double          m_mapChangeRequestTime;         
+    Vote            m_kickVotes[3];                 
+    Vote            m_mutinyVotes[3];               
+    std::list<int>  m_playersToKick;                
 
 private:
-    static ServerVoteManager* _instance;
+    static ServerVoteManager* _instance;            
 };
 
-}
-}
+}  
+}  
 
-#endif
+#endif  

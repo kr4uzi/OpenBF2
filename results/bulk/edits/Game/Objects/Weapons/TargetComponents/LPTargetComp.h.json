@@ -1,0 +1,13 @@
+{
+  "edits": [
+    {
+      "new": "    void updateTargetObject(Vec3 start, Vec3 end);\n\n      volatile int m_leafRefCount;\n",
+      "old": "    void updateTargetObject(Vec3 start, Vec3 end);\n\n      int m_leafRefCount;\n"
+    },
+    {
+      "new": "private:\n      volatile int m_leafRefCount;\n",
+      "old": "private:\n      int m_leafRefCount;\n"
+    }
+  ],
+  "version": 1
+}

@@ -1,0 +1,17 @@
+{
+  "edits": [
+    {
+      "new": "    const float angle = std::fmod(std::atan2(horizontal.x, horizontal.z), 6.2831855f);\n",
+      "old": "    const float angle = std::fmod(\n#if DEDICATED && !defined(_MSC_VER)\nbf2x87::libAtan2fStored  \n#else\nstd::atan2\n#endif\n(horizontal.x, horizontal.z), 6.2831855f);\n"
+    },
+    {
+      "new": "static inline float getInputValue(const io::PlayerInput& input, io::PlayerInputMap button)\n{\n    return (input.mappingFlags & (1ULL << button)) ? input.inputs[button] : 0.0f;\n}\n\nvoid Player::getAutoInput(io::PlayerInput& input, bool remote)\n{\n",
+      "old": "void Player::getAutoInput(io::PlayerInput& input, bool remote)\n{\n"
+    },
+    {
+      "new": "    if (getVehicle() && (getInputValue(input, io::PIFire) != 0.0f ||\n                         getInputValue(input, io::PIAltFire) != 0.0f ||\n                         getInputValue(input, io::PIFlareFire) != 0.0f))\n",
+      "old": "    const auto value = [&input](io::PlayerInputMap button) {\n        return (input.mappingFlags & (1ULL << button)) ? input.inputs[button] : 0.0f;\n    };\n    if (getVehicle() && (value(io::PIFire) != 0.0f || value(io::PIAltFire) != 0.0f ||\n                         value(io::PIFlareFire) != 0.0f))\n"
+    }
+  ],
+  "version": 1
+}

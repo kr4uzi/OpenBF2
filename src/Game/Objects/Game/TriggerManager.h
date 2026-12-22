@@ -1,3 +1,7 @@
+#line 1 "Game/Objects/Game/TriggerManager.h"
+ 
+ 
+ 
 #ifndef GAME_OBJECTS_GAME_TRIGGERMANAGER_H
 #define GAME_OBJECTS_GAME_TRIGGERMANAGER_H
 
@@ -21,9 +25,9 @@ public:
     virtual void handleEvent(EventCategory, unsigned int, EventNode*, void*);
 
 private:
-    std::list<Trigger*> m_triggers;
-    std::set<Trigger*> m_activeTriggers;
-    std::list<Trigger*>::iterator m_nextTrigger;
+    std::list<Trigger*> m_triggers;               
+    std::set<Trigger*> m_activeTriggers;          
+    std::list<Trigger*>::iterator m_nextTrigger;  
 };
 extern TriggerManager* triggerManager;
 } } }

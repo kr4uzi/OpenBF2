@@ -1,0 +1,13 @@
+{
+  "edits": [
+    {
+      "new": "    const bool keepFrom = firstFraction < 0.0f;\n    const bool keepTo = lastFraction > 1.0f;\n    if (keepFrom)\n        segmentFrom = from;\n    else\n        segmentFrom = Vec3((float)(direction.x * firstFraction + from.x),\n                           (float)(direction.y * firstFraction + from.y),\n                           (float)(direction.z * firstFraction + from.z));\n    Vec3 segmentTo;\n    if (keepTo)\n        segmentTo = to;\n    else\n        segmentTo = Vec3((float)(direction.x * lastFraction + from.x),\n                         (float)(direction.y * lastFraction + from.y),\n                         (float)(direction.z * lastFraction + from.z));\n",
+      "old": "    const auto clipped=[&](float fraction) {\n        return Vec3{((float)((((((direction.x))*((fraction))))+((from.x))))),\n            ((float)((((((direction.y))*((fraction))))+((from.y))))),\n            ((float)((((((direction.z))*((fraction))))+((from.z)))))};\n    };\n    const bool keepFrom=(((firstFraction))<((0))),keepTo=(((lastFraction))>((1)));\n    segmentFrom=keepFrom?from:clipped(firstFraction);\n    Vec3 segmentTo=keepTo?to:clipped(lastFraction);\n"
+    },
+    {
+      "new": "    int count = m_refCount; --count; m_refCount = count;\n",
+      "old": "    int count = --m_refCount;\n"
+    }
+  ],
+  "version": 1
+}

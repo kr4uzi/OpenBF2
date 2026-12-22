@@ -1,0 +1,13 @@
+{
+  "edits": [
+    {
+      "new": "    unsigned int tickAtRetailIndex(int index) const;\n\n      volatile int m_soldierRefCount;\n",
+      "old": "    unsigned int tickAtRetailIndex(int index) const;\n\n      int m_soldierRefCount;\n"
+    },
+    {
+      "new": "    void calcRecoilVectors();\n\n      volatile int m_soldierRefCount;\n",
+      "old": "    void calcRecoilVectors();\n\n      int m_soldierRefCount;\n"
+    }
+  ],
+  "version": 1
+}

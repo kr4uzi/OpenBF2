@@ -1,0 +1,13 @@
+{
+  "edits": [
+    {
+      "new": "#line 177\nvoid\ngpiDestroyOperation(\n",
+      "old": "void\ngpiDestroyOperation(\n"
+    },
+    {
+      "new": "#line 314\nGPResult\ngpiProcessOperation(\n",
+      "old": "GPResult\ngpiProcessOperation(\n"
+    }
+  ],
+  "version": 1
+}

@@ -1,0 +1,45 @@
+{
+  "edits": [
+    {
+      "new": "\t\t\tdata->callback(data->fileID, found, NULL, NULL, 0, NULL, NULL, data->param);\n",
+      "old": "\t\t\tdata->callback(data->fileID, PTFalse, NULL, NULL, 0, NULL, NULL, data->param);\n"
+    },
+    {
+      "new": "\tint fileID;\n\tchar versionName[256];\n\tchar downloadURL[256];\n",
+      "old": "\tint fileID;\n\tchar versionName[PTA_MAX_STRING_SIZE];\n\tchar downloadURL[PTA_MAX_STRING_SIZE];\n"
+    },
+    {
+      "new": "\t*request = ghttpGetFileA(aURL, (GHTTPBool)blocking, ptaPatchCompletedCallback, data);\n\tif (*request == -1)\n\t\treturn PTFalse;\n\treturn PTTrue;\n}\n#ifdef GSI_UNICODE\n",
+      "old": "\t// Send the request.\n\t////////////////////\n\t*request = ghttpGetFileA(aURL, (GHTTPBool)blocking, ptaPatchCompletedCallback, data);\n\tif (*request == -1)\n\t\treturn PTFalse;\n\treturn PTTrue;\n}\n\n#ifdef GSI_UNICODE\n"
+    },
+    {
+      "new": "\tGHTTPRequest aRequest;\n\treturn ptCreateCheckPatchTrackUsageReqA(userID, productID, versionUniqueID, distributionID, callback, blocking, &aRequest, param);\n}\n",
+      "old": "\tGHTTPRequest aRequest;\n\t\n\t// create the request and send it.\n\t///////////////////////////////////\n\treturn ptCreateCheckPatchTrackUsageReqA(userID, productID, versionUniqueID, distributionID, callback, blocking, &aRequest, param);\n\t\n}\n"
+    },
+    {
+      "new": "\tif(__GSIACResult != GSIACAvailable)\n\t\treturn GHTTPFalse;\n\n\tGSI_UNUSED(request);\n\tGSI_UNUSED(bufferLen);\n\n\tif(result != GHTTPSuccess)\n\t\treturn ptaFilePlanetInfoFailed(data);\n\n\tlen = ptaFillLine(buffer);\n\tif(len == EOF)\n\t\treturn ptaFilePlanetInfoFailed(data);\n\tbuffer += len;\n\tstrncpy(description, Line, sizeof(description));\n\tdescription[sizeof(description) - 1] = '\\0';\n\n\tlen = ptaFillLine(buffer);\n\tif(len == EOF)\n\t\treturn ptaFilePlanetInfoFailed(data);\n\tbuffer += len;\n\tstrncpy(size, Line, sizeof(size));\n\tsize[sizeof(size) - 1] = '\\0';\n\n\tfor(i = 0 ; (i < MAX_MIRRORS) && ((len = ptaFillLine(buffer)) != EOF) ; )\n\t{\n\t\tbuffer += len;\n\t\tstr = strchr(Line, '\\t');\n\t\tif(!str)\n\t\t\tcontinue;\n\t\tlen = (str - Line);\n\t\tmirrorNames[i] = (char *)gsimalloc((unsigned int)len + 1);\n\t\tif(!mirrorNames[i])\n\t\t\tbreak;\n\t\tmemcpy(mirrorNames[i], Line, (unsigned int)len);\n\t\tmirrorNames[i][len] = '\\0';\n\t\tstr++;\n\t\tlen = (int)strlen(str);\n\t\tmirrorURLs[i] = (char *)gsimalloc((unsigned int)len + 1);\n\t\tif(!mirrorURLs[i])\n\t\t{\n\t\t\tgsifree(mirrorNames[i]);\n\t\t\tbreak;\n\t\t}\n\t\tstrcpy(mirrorURLs[i], str);\n\t\ti++;\n\t}\n\n\tptaCallFilePlanetInfoCallback(data, PTTrue, description, size, i, mirrorNames, mirrorURLs);\n",
+      "old": "\t// check if the backend is available\n\tif(__GSIACResult != GSIACAvailable)\n\t\treturn GHTTPFalse;\n\n\tGSI_UNUSED(request);\n\tGSI_UNUSED(bufferLen);\n\n\t// Check for success.\n\t/////////////////////\n\tif(result != GHTTPSuccess)\n\t\treturn ptaFilePlanetInfoFailed(data);\n\n\t// Get the description.\n\t///////////////////////\n\tlen = ptaFillLine(buffer);\n\tif(len == EOF)\n\t\treturn ptaFilePlanetInfoFailed(data);\n\tbuffer += len;\n\tstrncpy(description, Line, sizeof(description));\n\tdescription[sizeof(description) - 1] = '\\0';\n\n\t// Get the size.\n\t////////////////\n\tlen = ptaFillLine(buffer);\n\tif(len == EOF)\n\t\treturn ptaFilePlanetInfoFailed(data);\n\tbuffer += len;\n\tstrncpy(size, Line, sizeof(size));\n\tsize[sizeof(size) - 1] = '\\0';\n\n\t// Get the mirrors.\n\t///////////////////\n\tfor(i = 0 ; (i < MAX_MIRRORS) && ((len = ptaFillLine(buffer)) != EOF) ; )\n\t{\n\t\t// Adjust the buffer.\n\t\t/////////////////////\n\t\tbuffer += len;\n\n\t\t// Find the tab.\n\t\t////////////////\n\t\tstr = strchr(Line, '\\t');\n\t\tif(!str)\n\t\t\tcontinue;\n\n\t\t// Copy off the name.\n\t\t/////////////////////\n\t\tlen = (str - Line);\n\t\tmirrorNames[i] = (char *)gsimalloc((unsigned int)len + 1);\n\t\tif(!mirrorNames[i])\n\t\t\tbreak;\n\t\tmemcpy(mirrorNames[i], Line, (unsigned int)len);\n\t\tmirrorNames[i][len] = '\\0';\n\n\t\t// Copy off the URL.\n\t\t////////////////////\n\t\tstr++;\n\t\tlen = (int)strlen(str);\n\t\tmirrorURLs[i] = (char *)gsimalloc((unsigned int)len + 1);\n\t\tif(!mirrorURLs[i])\n\t\t{\n\t\t\tgsifree(mirrorNames[i]);\n\t\t\tbreak;\n\t\t}\n\t\tstrcpy(mirrorURLs[i], str);\n\n\t\t// One more mirror.\n\t\t///////////////////\n\t\ti++;\n\t}\n\n\t// Call the callback.\n\t/////////////////////\n\tptaCallFilePlanetInfoCallback(data, PTTrue, description, size, i, mirrorNames, mirrorURLs);\n"
+    },
+    {
+      "new": "PTBool ptLookupFilePlanetInfo\n",
+      "old": "// 9/7/2004 (xgd) ptLookupFilePlanetInfo() deprecated; per case 2724.\n//\nPTBool ptLookupFilePlanetInfo\n"
+    },
+    {
+      "new": "\tchar aURL[256];\n\tptaFilePlanetInfoData * data;\n\n\tassert(callback);\n",
+      "old": "\tchar aURL[PTA_MAX_STRING_SIZE];\n\tptaFilePlanetInfoData * data;\n\n\t// Check the arguments.\n\t///////////////////////\n\tassert(callback);\n"
+    },
+    {
+      "new": "\tsnprintf(aURL, sizeof(aURL), \n\t\t\"%s?file=%d&gamename=%s\", gPTAFilePlanetURL, fileID, __GSIACGamename);\n",
+      "old": "\tsnprintf(aURL, PTA_MAX_STRING_SIZE, \n\t\t\"%s?file=%d&gamename=%s\", gPTAFilePlanetURL, fileID, __GSIACGamename);\n"
+    },
+    {
+      "new": "#define PTA_MAX_STRING_SIZE 256\n\n// Hostname overrides.\n// These can be set by the application before\n// any requests are made.\n",
+      "old": "#define PTA_MAX_STRING_SIZE 2048\n"
+    },
+    {
+      "new": "\t\t\tdata->callback(data->fileID, PTFalse, NULL, NULL, 0, NULL, NULL, data->param);\n",
+      "old": "\t\t\tdata->callback(data->fileID, found, NULL, NULL, 0, NULL, NULL, data->param);\n"
+    }
+  ],
+  "version": 1
+}

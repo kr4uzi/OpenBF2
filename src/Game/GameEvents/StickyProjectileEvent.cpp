@@ -1,15 +1,356 @@
-/* RECON: partial 33:479 */ #include "../../IO/Input/Input.h"
+#line 1 "Game/GameEvents/StickyProjectileEvent.cpp"
 #include "StickyProjectileEvent.h"
+
+#include "../IGame.h"                             
+#include "../Objects/IObject.h"                   
+#include "../Objects/IPlayer.h"                   
+#include "../Objects/Projectiles/GenericProjectile.h"  
+#include "../Objects/IWeaponObject.h"             
+#include "../Objects/ObjectLayoutAccess.h"        
+#include "../../Core/Ids.h"
+#include "../../IO/BitStream.h"                   
+#include "../../IO/Network/INetworkable.h"        
+#include "../../IO/Network/NetworkManager.h"      
+#include "../../Scene/Object/ObjectUtil.h"         
+#include "../../Scene/Object/PlayerManager.h"     
+#include "../../Scene/Object/ObjectTypes/Game/IPlayerControlObject.h"    
+
 namespace dice {
 namespace hfe {
-namespace io {
-static PlayerInputMap playerInputAxes[] = {
-    PIYaw, PIPitch, PIRoll, PIThrottle,
-    PIMouseLookX, PIMouseLookY, PICameraX, PICameraY, PINone
-};
+namespace io { extern NetworkManager* networkManager; }       
+
+namespace {
+ 
+const int GEStickyProjectile = 32;
+
+ 
+ 
+void  genericProjectileStick(world::IObject* projectile, world::IObject* target,
+                             const Mat4& transform)
+{
+    static_cast<world::GenericProjectile*>(projectile)->stick(target, transform);
 }
+void genericProjectileStickAbsolute(world::IObject* projectile, const Mat4& transform)
+{
+    static_cast<world::GenericProjectile*>(projectile)->stickAbsolute(transform);
+}
+void genericFireArmAddProjectileReference(void* weaponObject, world::IObject* projectile)
+{
+    static_cast<world::IWeaponObject*>(weaponObject)->addProjectileReference(projectile);
+}
+
+ 
+ 
+world::IObject* internalGetObjectFromNetIdCount(world::IObject* node, int wanted, int& counter)
+{
+    if (!node)
+        return 0;
+
+    if (node->getNetworkable())                   
+    {
+        if (wanted == counter)
+            return node;
+        ++counter;
+    }
+
+    world::IObject* found = internalGetObjectFromNetIdCount(node->getChild(), wanted, counter);
+    if (!found)
+    {
+        found = internalGetObjectFromNetIdCount(
+            world::object_detail::LayoutAccess::sibling(node), wanted, counter);    
+    }
+    return found;
+}
+
+world::IObject* getObjectFromNetIdCount(unsigned short netId, int wanted)
+{
+    world::IObject* root = io::networkManager->getObject(netId);
+    if (!root)
+        return 0;
+
+    int counter = 0;
+    return internalGetObjectFromNetIdCount(root, wanted, counter);
+}
+
+ 
+ 
+ 
+ 
+world::IObject* findFirstRealNetworkable(world::IObject* object)
+{
+    while (object)
+    {
+         
+        if (object->getNetworkable() && object->getNetworkable()->m_networkableId != 0)
+            return object;
+        object = object->getParent();
+    }
+    return 0;
+}
+
+bool internalGetNetIdCount(world::IObject* node, world::IObject* wanted, int& count)
+{
+    if (!node)
+        return false;
+    if (node == wanted)
+        return true;
+
+    if (node->getNetworkable())
+        ++count;
+
+    if (internalGetNetIdCount(node->getChild(), wanted, count))
+        return true;
+    return internalGetNetIdCount(
+        world::object_detail::LayoutAccess::sibling(node), wanted, count);
+}
+
+void getNetIdCount(world::IObject* object, unsigned short& netId, int& count)
+{
+    netId = 0;
+    count = 0;
+
+    world::IObject* const realNetworkable = findFirstRealNetworkable(object);
+    if (realNetworkable)
+    {
+        netId = realNetworkable->getNetworkable()->m_networkableId;
+        internalGetNetIdCount(realNetworkable, object, count);
+    }
+}
+}  
+
+ 
+StickyProjectileEvent::StickyProjectileEvent()
+    : GameEvent()
+{
+    for (int i = 0; i < 16; ++i)
+        m_transform.m[i] = 0.0f;
+    m_transform.m[0]  = 1.0f;                     
+    m_transform.m[5]  = 1.0f;                     
+    m_transform.m[10] = 1.0f;                     
+    m_transform.m[15] = 1.0f;                     
+}
+
+ 
+ 
+ 
+StickyProjectileEvent::StickyProjectileEvent(world::GenericProjectile* projectile,
+                                             world::IObject* target, const Mat4& transform)
+    : GameEvent()
+{
+    for (int i = 0; i < 16; ++i)
+        m_transform.m[i] = 0.0f;
+    m_transform.m[0]  = 1.0f;
+    m_transform.m[5]  = 1.0f;
+    m_transform.m[10] = 1.0f;
+    m_transform.m[15] = 1.0f;
+
+    m_projectileNetId  = 0;                       
+    m_targetNetId      = 0;                       
+    m_targetNetIdCount = 0;                       
+    m_playerId         = static_cast<unsigned char>(-1);    
+    m_childIndex       = 0;                       
+
+    world::IObject* anchor = world::findClosestParentHavingNetworkable(target);
+
+    if (projectile)
+    {
+        m_projectileNetId = projectile->getNetworkable()->m_networkableId;
+
+        world::IPlayer* owner = projectile->getPlayer();
+        if (owner)
+            m_playerId = static_cast<unsigned char>(owner->getId());           
+    }
+
+    if (anchor)
+    {
+        m_transform = transform;                  
+
+        int count = 0;
+        getNetIdCount(anchor, m_targetNetId, count);
+        m_targetNetIdCount = static_cast<unsigned char>(count);
+
+        int childIndex = 0;
+        world::getChildIndexOfType(
+            anchor, target, world::CID_RotationalBundleTemplate, childIndex);
+        m_childIndex = static_cast<unsigned char>(childIndex);
+    }
+    else
+    {
+         
+        m_transform = reinterpret_cast<world::IObject*>(projectile)->getAbsoluteTransformation();
+    }
+}
+
+int StickyProjectileEvent::getType() const
+{
+    return GEStickyProjectile;
+}
+
+ 
 void StickyProjectileEvent::logInfo(bool, int)
-/* recon:slot_33_43999 */ {
-} /* end:slot_33_43999 */
+{
 }
+
+ 
+ 
+ 
+void StickyProjectileEvent::executeClient()
+{
+    if (!m_projectileNetId)
+        return;
+
+    world::IObject* projectile = io::networkManager->getObject(m_projectileNetId);
+    if (!projectile)
+        return;
+
+    static_cast<world::GenericProjectile*>(projectile)->activate();
+
+    world::IObject* stickTo = 0;
+    if (m_targetNetId != 0)
+    {
+        world::IObject* anchor = getObjectFromNetIdCount(m_targetNetId, m_targetNetIdCount);
+        if (anchor)
+        {
+            int out = 0;
+            stickTo = world::findChildTypeIndex(anchor, m_childIndex,
+                                         world::CID_RotationalBundleTemplate, out);
+        }
+    }
+
+    if (stickTo)
+        genericProjectileStick(projectile, stickTo, m_transform);
+    else
+        genericProjectileStickAbsolute(projectile, m_transform);
+
+    world::IPlayer* local = world::playerManager->getLocalHumanPlayer();       
+    if (!local || local->getId() != m_playerId)                                
+        return;
+
+    world::IObject* vehicle = local->getVehicle();                             
+    if (!vehicle)
+        return;
+
+    world::IPlayerControlObject* pco = 0;
+    for (world::IObject* o = vehicle; o != 0; o = o->getParent())
+    {
+        pco = static_cast<world::IPlayerControlObject*>(
+            o->queryInterface(world::IID_IPlayerControlObject));
+        if (pco)
+            break;
+    }
+    if (!pco)
+        return;
+
+    world::IObject* weapon = pco->getActiveWeapon(0);                          
+    if (!weapon)
+        return;
+
+    void* asWeaponObject = weapon->queryInterface(world::IID_IWeaponObject);
+    if (asWeaponObject)
+        genericFireArmAddProjectileReference(asWeaponObject, projectile);
+
+     
+     
+    void* weaponAsObject = static_cast<world::IWeaponObject*>(asWeaponObject)
+        ->queryInterface(world::IID_IObject);
+    static_cast<world::GenericProjectile*>(projectile)->setLauncherWeapon(
+        static_cast<world::IObject*>(weaponAsObject));
 }
+
+ 
+bool StickyProjectileEvent::executeServer(int  )
+{
+    return game->queryInterface(IID_IGameServer) != 0;
+}
+
+ 
+ 
+bool StickyProjectileEvent::deSerialize(io::BitStream* stream)
+{
+    int projectileNetId = 0;
+    stream->readBits(&projectileNetId, 16);
+    m_projectileNetId = static_cast<unsigned short>(projectileNetId);
+
+    int targetNetId = 0;
+    stream->readBits(&targetNetId, 16);
+    m_targetNetId = static_cast<unsigned short>(targetNetId);
+
+    if (m_targetNetId != 0)
+    {
+        int count = 0;
+        stream->readBits(&count, 8);
+        m_targetNetIdCount = static_cast<unsigned char>(count);
+
+        int childIndex = 0;
+        stream->readBits(&childIndex, 8);
+        m_childIndex = static_cast<unsigned char>(childIndex);
+    }
+
+    int playerId = 0;
+    stream->readBits(&playerId, 8);
+    m_playerId = static_cast<unsigned char>(playerId);
+
+    m_transform.m[15] = 1.0f;
+    m_transform.m[12] = 0.0f;
+    m_transform.m[13] = 0.0f;
+    m_transform.m[14] = 0.0f;
+
+    static const int rows[4] = { 8, 0, 4, 12 };   
+    for (int r = 0; r < 4; ++r)
+    {
+        float x = 0.0f, y = 0.0f, z = 0.0f;
+        stream->readBits(&x, 32);
+        stream->readBits(&y, 32);
+        stream->readBits(&z, 32);
+        m_transform.m[rows[r] + 0] = x;
+        m_transform.m[rows[r] + 1] = y;
+        m_transform.m[rows[r] + 2] = z;
+    }
+
+    if (!stream->hasError())
+        return true;
+    stream->clearError();
+    return false;
+}
+
+ 
+ 
+bool StickyProjectileEvent::serialize(io::BitStream* stream)
+{
+    int type = getType();
+    stream->writeBits(&type, gameEventTypeIdBitCount());
+
+    int projectileNetId = m_projectileNetId;
+    stream->writeBits(&projectileNetId, 16);
+
+    int targetNetId = m_targetNetId;
+    stream->writeBits(&targetNetId, 16);
+
+    if (m_targetNetId != 0)
+    {
+        int count = m_targetNetIdCount;
+        stream->writeBits(&count, 8);
+
+        int childIndex = m_childIndex;
+        stream->writeBits(&childIndex, 8);
+    }
+
+    int playerId = m_playerId;
+    stream->writeBits(&playerId, 8);
+
+    static const int rows[4] = { 8, 0, 4, 12 };
+    for (int r = 0; r < 4; ++r)
+    {
+        stream->writeBits(&m_transform.m[rows[r] + 0], 32);
+        stream->writeBits(&m_transform.m[rows[r] + 1], 32);
+        stream->writeBits(&m_transform.m[rows[r] + 2], 32);
+    }
+
+    if (!stream->hasError())
+        return true;
+    stream->clearError();
+    return false;
+}
+
+}  
+}  

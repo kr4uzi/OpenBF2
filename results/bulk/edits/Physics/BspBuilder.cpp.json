@@ -1,0 +1,29 @@
+{
+  "edits": [
+    {
+      "new": "                const float px = (current->x - previous->x) * fraction + previous->x;\n                const float py = (current->y - previous->y) * fraction + previous->y;\n                const float pz = (current->z - previous->z) * fraction + previous->z;\n                output[size].x = px;\n                output[size].y = py;\n                output[size].z = pz;\n",
+      "old": "                const auto lane=[&](float c,float p) { return (((((((c))-((p))))*(fraction)))+((p))); };\n                const float px=lane(current->x,previous->x),py=lane(current->y,previous->y),pz=lane(current->z,previous->z);\n                ((float)(px)); ((float)(py)); ((float)(pz));\n                output[size]={((float)(px)),((float)(py)),((float)(pz))};\n"
+    },
+    {
+      "new": "            if ((((FLT_EPSILON))>(fabsf(nn)))) face.normal.x = face.normal.y = face.normal.z = 0.0f;\n",
+      "old": "            if ((((FLT_EPSILON))>(fabsf(nn)))) face.normal={0,0,0};\n"
+    },
+    {
+      "new": "                face.normal.x = nx * inverse;\n                face.normal.y = ny * inverse;\n                face.normal.z = nz * inverse;\n",
+      "old": "                face.normal={((float)(((nx)*(inverse)))),((float)(((ny)*(inverse)))),((float)(((nz)*(inverse))))};\n"
+    },
+    {
+      "new": "    m_root->bounds.fitPointSet(vertices.empty() ? 0 : &vertices[0], static_cast<unsigned int>(vertices.size()));\n",
+      "old": "    m_root->bounds.fitPointSet(vertices.data(), static_cast<unsigned int>(vertices.size()));\n"
+    },
+    {
+      "new": "                result.faceIndices[side] = &m_faceReferences[0] + m_faceReferences.size();\n",
+      "old": "                result.faceIndices[side] = m_faceReferences.data() + m_faceReferences.size();\n"
+    },
+    {
+      "new": "        AxisSort sorter;\n        sorter.axis = axis;\n        std::sort(node.faces.begin(), node.faces.end(), sorter);\n",
+      "old": "        std::sort(node.faces.begin(), node.faces.end(), AxisSort{axis});\n"
+    }
+  ],
+  "version": 1
+}

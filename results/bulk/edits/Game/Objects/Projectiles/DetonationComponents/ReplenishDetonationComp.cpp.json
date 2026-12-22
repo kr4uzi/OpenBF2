@@ -1,0 +1,29 @@
+{
+  "edits": [
+    {
+      "new": "unsigned int ReplenishDetonationComp::getInterfaceID() const\n{\n    extern const unsigned int IID_IProjectileDetonationComp;\n    return IID_IProjectileDetonationComp;\n}\n",
+      "old": "unsigned int ReplenishDetonationComp::getInterfaceID() const\n{\n    return IID_IProjectileDetonationComp;\n}\n"
+    },
+    {
+      "new": "unsigned int ReplenishDetonationCompTemplate::getClassID() const\n{\n    extern const unsigned int CID_ReplenishDetonationCompTemplate;\n    return CID_ReplenishDetonationCompTemplate;\n}\n",
+      "old": "unsigned int ReplenishDetonationCompTemplate::getClassID() const\n{\n    return CID_ReplenishDetonationCompTemplate;\n}\n"
+    },
+    {
+      "new": "    WeakPtr<IObject> target = candidate->getWeakPtr();\n    m_replenishTarget = target;\n    m_replenishTick = static_cast<unsigned int>(WorldPref::getTickCount());\n",
+      "old": "    m_replenishTarget = candidate->getWeakPtr();\n    m_replenishTick = static_cast<unsigned int>(WorldPref::getTickCount());\n"
+    },
+    {
+      "new": "void ReplenishDetonationCompTemplate::addRef()\n{\n    int count = m_refCount;\n    m_refCount = count + 1;\n}\n",
+      "old": "void ReplenishDetonationCompTemplate::addRef() { ++m_refCount; }\n"
+    },
+    {
+      "new": "    m_replenishTarget = candidate->getWeakPtr();\n    m_replenishTick = static_cast<unsigned int>(WorldPref::getTickCount());\n",
+      "old": "    WeakPtr<IObject> target = candidate->getWeakPtr();\n    m_replenishTarget = target;\n    m_replenishTick = static_cast<unsigned int>(WorldPref::getTickCount());\n"
+    },
+    {
+      "new": "    if (classId == CID_ReplenishDetonationCompTemplate)\n        return this;\n    return classId == CID_DefaultDetonationCompTemplate ? this : 0;\n",
+      "old": "    if (classId == CID_ReplenishDetonationCompTemplate\n        || classId == CID_DefaultDetonationCompTemplate)\n    {\n        return this;\n    }\n    return 0;\n"
+    }
+  ],
+  "version": 1
+}

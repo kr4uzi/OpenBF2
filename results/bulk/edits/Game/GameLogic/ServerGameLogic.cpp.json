@@ -1,0 +1,17 @@
+{
+  "edits": [
+    {
+      "new": "    world::IScoreManager* const scores = static_cast<world::IScoreManager*>(world::scoreManager);\n    if ((scores->getTeamScore(1)->m_tickets > 0\n         || scores->getTeamScore(2)->m_tickets > 0)\n        && scores->getTeamScore(1)->m_tickets > 0)\n    {\n        scores->getTeamScore(2);\n    }\n    const int first = scores->getTeamScore(1)->m_tickets;\n    const int second = scores->getTeamScore(2)->m_tickets;\n",
+      "old": "    const auto scores = []() { return static_cast<world::IScoreManager*>(world::scoreManager); };\n    if ((scores()->getTeamScore(1)->m_tickets > 0\n         || scores()->getTeamScore(2)->m_tickets > 0)\n        && scores()->getTeamScore(1)->m_tickets > 0)\n    {\n        scores()->getTeamScore(2);\n    }\n    const int first = scores()->getTeamScore(1)->m_tickets;\n    const int second = scores()->getTeamScore(2)->m_tickets;\n"
+    },
+    {
+      "new": "    scores->setWinner(winner);\n    setGameStatus(static_cast<GameStatus>(2), false, 0.0f);\n    if (static_cast<unsigned char>(scores->getWinner()))\n        scores->setVictoryType(3);\n    else\n        scores->setVictoryType(0);\n",
+      "old": "    scores()->setWinner(winner);\n    setGameStatus(static_cast<GameStatus>(2), false, 0.0f);\n    if (static_cast<unsigned char>(scores()->getWinner()))\n        scores()->setVictoryType(3);\n    else\n        scores()->setVictoryType(0);\n"
+    },
+    {
+      "new": "    int r = m_refCount; --r; m_refCount = r;                        \n",
+      "old": "    const int r = --m_refCount;                        \n"
+    }
+  ],
+  "version": 1
+}

@@ -1,17 +1,94 @@
-/* RECON: partial 33:4402 */ #include "../../../IO/Input/Input.h"
+#line 1 "AI/AIInterface/BFKnowledge/WeaponTemplate.cpp"
+ 
+
 #include "WeaponTemplate.h"
+
+#include "BFGame.h"                                           
+#include "WeaponObject.h"
+
+#include "../../AIDLL/AI/AIUtils/checkPointer.h"
+#include "../../AIDLL/AI/Main/CommonSingletonServer.h"
 
 namespace dice {
 namespace hfe {
-namespace io {
-static PlayerInputMap playerInputAxes[] = {
-    PIYaw, PIPitch, PIRoll, PIThrottle,
-    PIMouseLookX, PIMouseLookY, PICameraX, PICameraY, PINone
-};
-}
 namespace ai {
+
+ 
+ 
+WeaponTemplate::WeaponTemplate(int strengthCount)
+    : m_indirect(false), m_initialized(false), m_isThrown(false), m_useAimerOnly(false),
+      m_projectileMaterial(-1), m_maxAmmo(0), m_maxAmmoInMag(0), m_fireRate(-1), m_drag(0.0f),
+      m_minRange(0.0f), m_maxRange(0.0f), m_explosionRadius(0.0f), m_soundSphereRadius(50.0f),
+      m_exitVelocity(0.0f), m_gravityModifier(0.0f), m_deviation(14.0f),
+      m_deviationCorrectionTime(15.0f), m_deviationCorrectionRate(0.06666667f),
+      m_strengths(checkPointer(new int[strengthCount])), m_firingPose(SPStanding),
+      m_allowedDeviation(0.5f), m_optimalRangePercentage(0.35f), m_firesThroughTransparent(true),
+      m_weaponGuidingSystem(WGSNone)
+{
+    for (int i = 0; i < strengthCount; ++i)
+        m_strengths[i] = 0;
+}
+
+ 
+WeaponTemplate::~WeaponTemplate()
+{
+    delete[] m_strengths;
+}
+
+ 
+ 
+ 
+IWeapon* WeaponTemplate::createWeapon(world::IObject*  )
+{
+    return checkPointer(new WeaponObject(this));
+}
+
+ 
+bool WeaponTemplate::getIsThrown() const
+{
+    return m_isThrown;
+}
+
+void WeaponTemplate::setIsThrown(bool thrown)
+{
+    m_isThrown = thrown;
+}
+
+ 
+ 
+ 
+bool WeaponTemplate::init(float drag, float gravityModifier, float exitVelocity, int projectileMaterial,
+                          int maxAmmoInMag, int maxAmmo, io::PlayerInputMap weaponFire,
+                          io::PlayerInputMap weaponZoom, io::PlayerInputMap altFire, int itemIndex,
+                          WeaponType weaponType, float replenishRadius,
+                          WeaponGuidingSystem guidingSystem)
+{
+    if (m_initialized ||
+        static_cast<IAIGame*>(CommonSingletonServer::m_iaiGame)->getIsPrecaching())     
+        return false;
+
+    m_drag = drag;
+    m_gravityModifier = gravityModifier;
+    if (m_exitVelocity == 0.0f)
+        m_exitVelocity = exitVelocity;
+    m_initialized = true;
+    m_projectileMaterial = projectileMaterial;
+    m_maxAmmo = maxAmmo;
+    m_maxAmmoInMag = maxAmmoInMag;
+    m_weaponFire = weaponFire;
+    m_weaponZoom = weaponZoom;
+    m_altFire = altFire;
+    initActivate(itemIndex);
+    m_weaponType = weaponType;
+    m_replenishRadius = replenishRadius;
+    m_weaponGuidingSystem = guidingSystem;
+    return true;
+}
+
+ 
+ 
 void WeaponTemplate::initActivate(int itemIndex)
-/* recon:slot_33_67424 */ {
+{
     switch (itemIndex)
     {
     case 1:  m_weaponActivate = io::PIWeaponSelect1; break;
@@ -25,7 +102,8 @@ void WeaponTemplate::initActivate(int itemIndex)
     case 9:  m_weaponActivate = io::PIWeaponSelect9; break;
     default: m_weaponActivate = io::PINone; break;
     }
-} /* end:slot_33_67424 */
 }
-}
-}
+
+}  
+}  
+}  

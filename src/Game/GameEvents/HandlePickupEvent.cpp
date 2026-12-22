@@ -1,4 +1,5 @@
-/* RECON: partial 33:329 */ #include "../../IO/Input/Input.h"
+#line 1 "Game/GameEvents/HandlePickupEvent.cpp"
+#include "../../IO/Input/Input.h"
 #include <iostream>
 #include "HandlePickupEvent.h"
 
@@ -29,10 +30,10 @@ HandlePickupEvent::HandlePickupEvent(unsigned char playerId, unsigned short kitN
 {
 }
 
-void HandlePickupEvent::logInfo(bool, int) /* recon:slot_33_29963 */ {} /* end:slot_33_29963 */
+void HandlePickupEvent::logInfo(bool, int) {} 
 /* RECON_SIMILAR 33:51250 -> 33:51904 dice::hfe::EnterVehicleEvent::deSerialize(dice::hfe::io::BitStream*) src/Game/GameEvents/EnterVehicleEvent.cpp [32/48] */
 bool HandlePickupEvent::deSerialize(io::BitStream* stream)
-/* recon:slot_33_51250 */ {
+{
     unsigned int playerIdBits = 0;
     stream->readBits(&playerIdBits, 8);
     unsigned int playerId = playerIdBits;
@@ -54,10 +55,10 @@ bool HandlePickupEvent::deSerialize(io::BitStream* stream)
         return false;
     }
     return true;
-} /* end:slot_33_51250 */
+} 
 /* RECON_SIMILAR 33:16906 -> 33:14850 dice::hfe::JoinSquadEvent::serialize(dice::hfe::io::BitStream*) [48/71] */
 bool HandlePickupEvent::serialize(io::BitStream* stream)
-/* RECON: different 33:16906 */ /* recon:slot_33_16906 */ {
+{
     int type = getType();
     stream->writeBits(&type, gameEventTypeIdBitCount());
 
@@ -74,10 +75,10 @@ bool HandlePickupEvent::serialize(io::BitStream* stream)
         return true;
     stream->clearError();
     return false;
-} /* end:slot_33_16906 */
+} 
 
 void HandlePickupEvent::executeClient()
-/* RECON: different 33:32013 */ /* recon:slot_33_32013 */ {
+{
     world::IObject* kit     = io::networkManager->getObject(m_kitNetId);
     world::IObject* vehicle = io::networkManager->getObject(m_vehicleNetId);
     world::IPlayer* player  = world::playerManager->getPlayerFromId(m_playerId);
@@ -89,6 +90,6 @@ void HandlePickupEvent::executeClient()
         return;
 
     gameLogic->handlePickup(kit, player, vehicle, true);
-} /* end:slot_33_32013 */
+} 
 }
 }

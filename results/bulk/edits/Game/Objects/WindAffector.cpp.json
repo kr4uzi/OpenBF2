@@ -1,0 +1,13 @@
+{
+  "edits": [
+    {
+      "new": "int WindAffector::release()\n{\n    int remaining = m_refCount; --remaining; m_refCount = remaining;\n",
+      "old": "int WindAffector::release()\n{\n    const int remaining = --m_refCount;\n"
+    },
+    {
+      "new": "int WindAffectorTemplate::release()\n{\n    int remaining = m_refCount; --remaining; m_refCount = remaining;\n",
+      "old": "int WindAffectorTemplate::release()\n{\n    const int remaining = --m_refCount;\n"
+    }
+  ],
+  "version": 1
+}

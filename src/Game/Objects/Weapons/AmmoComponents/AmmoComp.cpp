@@ -1,0 +1,1025 @@
+#line 1 "Game/Objects/Weapons/AmmoComponents/AmmoComp.cpp"
+ 
+
+#include "AmmoComp.h"
+#include "../../TickConversion.h"
+#include "../../../../Platform/X87Compat.h"
+
+#include <sstream>
+#include <string>
+
+#include "../GenericFireArm.h"
+#include "../../IObject.h"
+#include "../../IObjectTemplate.h"
+#include "../../IPlayer.h"
+#include "../../IWeaponObject.h"
+#include "../../Game/Soldier.h"
+#include "../../../IGameLogic.h"
+#include "../../../../Core/Debug.h"
+#include "../../../../Core/Ids.h"
+#include "../../../../Core/StringUtil.h"
+#include "../../../../Core/System.h"
+#include "../../../../IO/Stream/IStream.h"
+#include "../../../../Scene/Object/ObjectUtil.h"
+#include "../../../../Platform/X87Compat.h"
+
+namespace dice {
+namespace hfe {
+namespace world {
+
+namespace {
+
+ 
+ 
+int weaponFireEventRounds(const WeaponFireEvent& event)
+{
+    return event.fireCount;
+}
+
+ 
+ 
+ 
+const ReloadState kReloadIdle       = static_cast<ReloadState>(0);
+const ReloadState kReloadCooldown   = static_cast<ReloadState>(1);
+const ReloadState kReloadRequested  = static_cast<ReloadState>(2);
+const ReloadState kReloadMagazine   = static_cast<ReloadState>(3);
+const ReloadState kReloadFirstShell = static_cast<ReloadState>(4);
+const ReloadState kReloadShell      = static_cast<ReloadState>(5);
+const ReloadState kReloadLastShell  = static_cast<ReloadState>(6);
+
+ 
+ 
+const unsigned int kRefillCarryTicks = 30;
+
+}  
+
+IWeaponAmmoComp::~IWeaponAmmoComp() {}
+
+void IWeaponAmmoComp::reload(ReloadState) {}
+void IWeaponAmmoComp::postReload() {}
+void IWeaponAmmoComp::outOfAmmo(bool) {}
+bool IWeaponAmmoComp::canBeRefilled() { return true; }
+
+ 
+ 
+ 
+ 
+ 
+ 
+AmmoComp::AmmoComp(AmmoCompTemplate* objectTemplate)
+    : m_byte20(false)
+    , m_acceptFireAtTick(0)
+    , m_changeMagAtTick(0)
+    , m_reloadDoneAtTick(0)
+    , m_lastFireTick(0)
+    , m_autoReloadStartTick(0)
+    , m_lastRefillTick(0)
+    , m_refillCarry(0.0f)
+    , m_reloadStepsLeft(0)
+    , m_reloadStepsTotal(0)
+    , m_reloadState(kReloadIdle)
+    , m_magSwapped(false)
+    , m_outOfAmmoNotified(false)
+    , m_signalReloadComplete(false)
+    , m_signalReload(false)
+    , m_autoReloadPending(false)
+    , m_linkedWeapon(0)
+    , m_template(objectTemplate)
+{
+    m_refCount = 1;
+
+    const int nrOfMags = m_template->getNrOfMags();
+    if (nrOfMags == -1)
+    {
+        if (m_template->getMagSize() != -1)
+            m_magazines.push_back(m_template->getMagSize());
+    }
+    else
+    {
+        for (int i = 0; i < m_template->getNrOfMags(); ++i)
+            m_magazines.push_back(m_template->getMagSize());
+    }
+
+     
+    if (m_magazines.empty())
+        m_magazines.push_back(-1);
+}
+
+ 
+ 
+AmmoComp::~AmmoComp() {}
+
+unsigned int AmmoComp::getInterfaceID() const { return IID_IWeaponAmmoComp; }
+
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+void AmmoComp::initComponent(WeaponInitEvent&)
+{
+    if (m_template->getMagLinkWeapon().empty())
+        return;
+
+    IObject* const soldier = firearm()->getParent();
+    if (!soldier)
+        return;
+
+    for (IObject* child = soldier->getChild(); child; child = child->getSibling())
+    {
+        if (compareIgnoreCase(child->getTemplate()->getName(),
+                              m_template->getMagLinkWeapon()) == 0)
+        {
+            m_linkedWeapon = static_cast<IWeaponObject*>(
+                child->queryInterface(IID_IWeaponObject));
+        }
+    }
+}
+
+bool AmmoComp::preUpdate() { return false; }
+
+ 
+ 
+ 
+void AmmoComp::updateComponent(float, unsigned int)
+{
+    if (m_reloadState > kReloadRequested)
+    {
+        if (!m_magSwapped &&
+            m_changeMagAtTick <= static_cast<unsigned int>(WorldPref::getTickCount()))
+        {
+            m_byte20 = false;
+            reloadMag();
+        }
+
+        if (m_reloadDoneAtTick <= static_cast<unsigned int>(WorldPref::getTickCount()))
+            reloadComplete();
+    }
+
+    if (m_reloadState == kReloadRequested &&
+        !firearm()->busyExcept(this, false))
+    {
+        m_signalReload = true;
+    }
+
+    if (m_template->getAutoReload() &&
+        m_acceptFireAtTick < static_cast<unsigned int>(WorldPref::getTickCount()) &&
+        m_reloadState <= kReloadCooldown &&
+        !firearm()->busy(false) &&
+        needsReload() &&
+        canReload())
+    {
+        m_autoReloadStartTick = static_cast<unsigned int>(WorldPref::getTickCount());
+        m_signalReload = true;
+    }
+
+    if (m_acceptFireAtTick < static_cast<unsigned int>(WorldPref::getTickCount()) &&
+        m_reloadState == kReloadCooldown)
+    {
+        m_reloadState = kReloadIdle;
+    }
+}
+
+ 
+ 
+ 
+ 
+bool AmmoComp::isSelectable() const
+{
+    if (!m_template->getToggleWhenNoAmmo())
+        return true;
+    if (!needsReload())
+        return true;
+    return canReload();
+}
+
+ 
+ 
+float AmmoComp::getAcceptDelay(bool) const
+{
+    return m_template->getMinimumTimeUntilReload() + m_template->getReloadTime();
+}
+
+void AmmoComp::fireStop(bool) {}
+void AmmoComp::postSwitchFireRate(FireRate) {}
+void AmmoComp::stoppedTracking() {}
+void AmmoComp::postChangeTarget(IObject*) {}
+void AmmoComp::projectileWasReset(IObject*) {}
+void AmmoComp::stop() {}
+void AmmoComp::exit() {}
+void AmmoComp::destroy() {}
+void AmmoComp::pickup() {}
+void AmmoComp::reset() {}
+
+ 
+ 
+ 
+ 
+ 
+bool AmmoComp::requestFire(bool, bool)
+{
+    if (needsReload())
+        return false;
+    return m_reloadState != kReloadRequested;
+}
+
+ 
+ 
+ 
+void AmmoComp::postFire(WeaponFireEvent& event)
+{
+    if (m_magazines[0] != -1)
+    {
+        const int rounds = weaponFireEventRounds(event);
+
+        if (m_magazines[0] == 0 && rounds > 0)
+        {
+            Debug(DEBUGTYPE_6,
+                  "Game/Objects/Weapons/AmmoComponents/AmmoComp.cpp", 314, "")
+                << "Trying to subtract ammo when already 0! obj="
+                << firearm()->getTemplate()->getName();
+            return;
+        }
+
+        m_magazines[0] -= rounds;           
+    }
+
+    if (!m_template->getMagLinkWeapon().empty() && !m_linkedWeapon)
+    {
+        WeaponInitEvent lazyEvent;
+        lazyEvent.firearmTemplate = 0;
+        initComponent(lazyEvent);
+    }
+
+    if (m_linkedWeapon)
+        m_linkedWeapon->setAmmoInMag(0, m_magazines[0]);
+
+    if (m_template->getMinimumTimeToReloadTimes30())
+        m_lastFireTick = static_cast<unsigned int>(WorldPref::getTickCount());
+
+    if (!m_magazines[0])
+        m_outOfAmmoNotified = true;
+
+     
+    m_autoReloadPending = m_template->getAutoReload() && m_magazines[0] == 0;
+}
+
+ 
+ 
+ 
+void AmmoComp::fireComplete(unsigned int tick)
+{
+    if (m_template->getToggleWhenNoAmmo() &&
+        needsReload() &&
+        !canReload() &&
+        !firearm()->isSelectable() &&
+        firearm()->getPlayer())
+    {
+        IObject* const holder = findClosestParentHavingNetworkable(firearm());
+        if (holder && holder->getTemplate()->getClassID() == CID_SoldierTemplate)
+        {
+            Soldier* const soldier = static_cast<Soldier*>(holder);
+            soldier->queryInterface(IID_IPlayerControlObject);    
+             
+             
+            firearm()->m_pendingActiveWeapon = soldier->getPreviousWeapon();
+        }
+    }
+
+    m_reloadState = kReloadCooldown;
+    m_acceptFireAtTick = m_template->getMinimumTimeToReloadTimes30() + tick;
+
+    if (m_outOfAmmoNotified && needsReload() && canReload())
+        m_autoReloadStartTick = m_acceptFireAtTick;
+
+    if (m_autoReloadPending && needsReload() && canReload())
+    {
+        if (m_acceptFireAtTick < static_cast<unsigned int>(WorldPref::getTickCount()))
+        {
+            m_reloadState = kReloadRequested;
+            doReload(m_acceptFireAtTick);
+        }
+        else
+        {
+            m_signalReload = true;
+        }
+    }
+}
+
+ 
+ 
+ 
+ 
+ 
+ 
+bool AmmoComp::requestReload(bool automatic)
+{
+    if (automatic && m_template->getAutoReload())
+        return false;
+
+    if (getIsReloading())
+        return false;
+
+    if (m_template->getReloadAmount())
+    {
+        if (!m_reloadStepsLeft)
+        {
+            const int steps = m_template->getMagSize() - m_magazines[0];
+            m_reloadStepsLeft = steps;
+            m_reloadStepsTotal = steps;
+        }
+    }
+    else
+    {
+        m_reloadStepsLeft = 1;
+        m_reloadStepsTotal = 1;
+    }
+
+    return canReload();
+}
+
+ 
+ 
+ 
+void AmmoComp::reload()
+{
+    if (m_reloadState == kReloadRequested)
+        doReload(static_cast<unsigned int>(WorldPref::getTickCount()));
+    else
+        m_reloadState = kReloadRequested;
+}
+
+ 
+void AmmoComp::queueReload() { ++m_reloadStepsLeft; }
+
+ 
+ 
+ 
+void AmmoComp::doReload(unsigned int startTick)
+{
+    const int reloadTicks = m_template->getReloadTimeTimes30();
+#if DEDICATED && !defined(_MSC_VER)
+     
+     
+    const int swapOffset = ((int)(((long long)((((static_cast<unsigned int>(reloadTicks)))*((m_template->getChangeMagAt())))))));
+#else
+    const int swapOffset =
+        static_cast<int>(static_cast<float>(reloadTicks) * m_template->getChangeMagAt());
+#endif
+
+    if (m_template->getReloadAmount())
+    {
+        int doneOffset;
+        if (m_reloadStepsLeft == m_reloadStepsTotal)
+        {
+            m_reloadState = kReloadFirstShell;
+            m_magSwapped = false;
+            m_changeMagAtTick =
+                startTick + m_template->getExtraReloadTimeFirstTimes30() + swapOffset;
+            startTick += reloadTicks;
+            doneOffset = m_template->getExtraReloadTimeFirstTimes30();
+        }
+        else if (m_reloadStepsLeft)
+        {
+            m_reloadState = kReloadShell;
+            m_magSwapped = false;
+            m_changeMagAtTick = swapOffset + startTick;
+            doneOffset = reloadTicks;
+        }
+        else
+        {
+            m_reloadState = kReloadLastShell;
+            m_magSwapped = true;                  
+            doneOffset = m_template->getExtraReloadTimeLastTimes30();
+        }
+        m_reloadDoneAtTick = doneOffset + startTick;
+    }
+    else
+    {
+        m_reloadState = kReloadMagazine;
+        m_magSwapped = false;
+        m_changeMagAtTick = swapOffset + startTick;
+        m_reloadDoneAtTick = reloadTicks + startTick;
+    }
+
+    --m_reloadStepsLeft;
+    if (m_reloadStepsLeft <= 0)
+        m_reloadStepsLeft = 0;
+
+    m_autoReloadPending = false;
+}
+
+ 
+ 
+void AmmoComp::reloadMag()
+{
+    if (m_template->getNrOfMags() != -1)
+    {
+        if (getAmmo()->size() <= 1)
+        {
+            m_magSwapped = true;
+            return;
+        }
+        m_magazines.erase(m_magazines.end() - 1);
+    }
+
+    if (m_template->getReloadAmount())
+        ++m_magazines[0];
+    else
+        m_magazines[0] = m_template->getMagSize();
+
+    m_magSwapped = true;
+
+    if (m_linkedWeapon)
+    {
+        m_linkedWeapon->setCurrentNrOfMags(static_cast<int>(m_magazines.size()));
+        m_linkedWeapon->setAmmoInMag(0, m_magazines[0]);
+    }
+
+     
+     
+    if (m_magazines[0] == m_template->getMagSize())
+        m_outOfAmmoNotified = false;
+}
+
+ 
+ 
+ 
+void AmmoComp::reloadComplete()
+{
+    m_signalReloadComplete = true;
+
+    if (m_reloadStepsLeft > 0 ||
+        m_reloadState == kReloadFirstShell ||
+        m_reloadState == kReloadShell)
+    {
+        m_signalReload = true;
+    }
+
+    m_reloadState = kReloadIdle;
+}
+
+ 
+ 
+ 
+bool AmmoComp::getSignalReload()
+{
+    const bool signalled = m_signalReload;
+    m_signalReload = false;
+
+    if (signalled && m_acceptFireAtTick)
+    {
+        if (static_cast<unsigned int>(WorldPref::getTickCount()) < m_acceptFireAtTick)
+        {
+            m_signalReload = true;
+            return false;
+        }
+        m_acceptFireAtTick = 0;
+    }
+
+    return signalled;
+}
+
+ 
+bool AmmoComp::getSignalReloadComplete()
+{
+    const bool signalled = m_signalReloadComplete;
+    m_signalReloadComplete = false;
+    return signalled;
+}
+
+ 
+ 
+bool AmmoComp::shouldReload() const
+{
+    return m_reloadState == kReloadIdle &&
+           needsReload() &&
+           canReload() &&
+           !m_template->getAutoReload();
+}
+
+ 
+ 
+bool AmmoComp::needsReload() const { return getMag0Size() == 0; }
+
+ 
+ 
+ 
+bool AmmoComp::canReload() const
+{
+    return m_magazines[0] != m_template->getMagSize() &&
+           (m_magazines.size() > 1 || m_template->getNrOfMags() == -1);
+}
+
+ 
+ 
+unsigned int AmmoComp::refillAbsolute(unsigned int amount, bool testOnly)
+{
+    if (needsRefill())
+        return refillInternal(amount, testOnly);
+    return amount;
+}
+
+unsigned int AmmoComp::refillInternal(unsigned int amount, bool testOnly)
+{
+    unsigned int left = amount;
+
+    if (shouldRefillBullets())
+    {
+        const unsigned int room =
+            static_cast<unsigned int>(m_template->getMagSize() - m_magazines[0]);
+        if (amount < room)
+        {
+            left = 0;
+            m_magazines[0] += static_cast<int>(amount);    
+        }
+        else
+        {
+            left = amount - room;
+            if (!testOnly)
+            {
+                m_magazines[0] = m_template->getMagSize();
+                m_outOfAmmoNotified = false;
+            }
+        }
+    }
+    else
+    {
+         
+         
+        int held = static_cast<int>(m_magazines.size());
+        if (held && !m_magazines[0] && m_template->getMagSize() > 0)
+            --held;
+
+        int room = m_template->getNrOfMags() - held;
+        while (room > 0 && left)
+        {
+            if (!testOnly)
+                m_magazines.push_back(m_template->getMagSize());
+            --room;
+            --left;
+        }
+    }
+
+    if (m_linkedWeapon && !testOnly)
+    {
+        m_linkedWeapon->setCurrentNrOfMags(static_cast<int>(m_magazines.size()));
+        m_linkedWeapon->setAmmoInMag(0, m_magazines[0]);
+    }
+
+    return left;
+}
+
+ 
+ 
+bool AmmoComp::shouldRefillBullets()
+{
+    const int nrOfMags = m_template->getNrOfMags();
+    return nrOfMags == 1 || nrOfMags == -1;
+}
+
+ 
+ 
+int AmmoComp::getMaxRefillAmount()
+{
+    if (shouldRefillBullets())
+        return m_template->getMagSize();
+    return m_template->getNrOfMags();
+}
+
+ 
+ 
+ 
+ 
+ 
+bool AmmoComp::needsRefill()
+{
+    const bool bullets = shouldRefillBullets();
+
+    if (m_template->getMagSize() == -1)
+        return false;
+
+    if (!bullets)
+    {
+        if (m_template->getNrOfMags() == -1)
+            return false;
+
+        int held = static_cast<int>(m_magazines.size());
+        if (held && !m_magazines[0])
+            --held;
+        return held < m_template->getNrOfMags();
+    }
+
+    return m_magazines[0] < m_template->getMagSize();
+}
+
+ 
+ 
+ 
+float AmmoComp::refillPercent(float percent, bool testOnly)
+{
+    float carry = m_refillCarry;
+
+    if (!needsRefill())
+        return percent;
+
+    if (m_lastRefillTick + kRefillCarryTicks <
+        static_cast<unsigned int>(WorldPref::getTickCount()))
+    {
+        carry = 0.0f;
+    }
+
+#if DEDICATED && !defined(_MSC_VER)
+     
+     
+    const float fraction = ((float)((((percent))*((0.01f)))));
+    const float amount = ((float)((((static_cast<unsigned int>(getMaxRefillAmount())))*((fraction)))));
+    float total = ((float)((((((amount))-((0))))+((carry)))));
+#else
+    const float amount = static_cast<float>(getMaxRefillAmount()) * (percent * 0.01f);
+    float total = amount + carry;
+#endif
+
+    float result = percent;
+    int whole = 0;
+    if (total > 1.0f)
+    {
+#if DEDICATED && !defined(_MSC_VER)
+         
+        whole = ((int)((total)));
+#else
+        whole = static_cast<int>(total);
+#endif
+        total -= static_cast<float>(whole);
+        if (whole)
+            result = static_cast<float>(refillInternal(static_cast<unsigned int>(whole), testOnly));
+    }
+
+#if DEDICATED && !defined(_MSC_VER)
+     
+    if (total > m_refillCarry || (((static_cast<unsigned int>(whole)))>((result))))
+#else
+    if (total > m_refillCarry || static_cast<float>(whole) > result)
+#endif
+        result = 0.0f;
+
+    if (testOnly)
+    {
+        if (amount > 0.0f)
+            return 0.0f;
+        return result;
+    }
+
+     
+     
+    if (whole)
+    {
+        IPlayer* const player = firearm()->getPlayer();
+        if (player && gameLogic->isServer())
+        {
+            player->setGaveAmmoAtTick(
+                static_cast<unsigned int>(WorldPref::getTickCount()), false);
+        }
+    }
+
+    m_refillCarry = total;
+    if (amount > 0.0f)
+        m_lastRefillTick = static_cast<unsigned int>(WorldPref::getTickCount());
+
+    return result;
+}
+
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+void AmmoComp::enable()
+{
+    bool keepState = false;
+    if (m_template->getReloadWithoutPlayer())
+    {
+        IObject* const holder = firearm()->getParent();
+        if (holder && holder->getTemplate()->getClassID() != CID_SoldierTemplate)
+            keepState = true;
+    }
+
+    if (keepState)
+    {
+        if (m_signalReload)
+        {
+            if (m_acceptFireAtTick < static_cast<unsigned int>(WorldPref::getTickCount()) &&
+                m_reloadState == kReloadCooldown)
+            {
+                m_reloadState = kReloadRequested;
+                doReload(m_acceptFireAtTick);
+            }
+        }
+    }
+    else
+    {
+        m_acceptFireAtTick = 0;
+        m_autoReloadStartTick = 0;
+        m_reloadState = kReloadIdle;
+        m_changeMagAtTick = 0;
+        m_reloadDoneAtTick = 0;
+        m_signalReload = false;
+    }
+
+    firearm()->updateFlags(2, 0);
+
+     
+    if (m_reloadState == kReloadIdle &&
+        m_template->getAutoReload() &&
+        needsReload() &&
+        canReload() &&
+        m_template->getInstantReloadOnEnable())
+    {
+        reloadMag();
+    }
+
+    if (getBulletInChamber())
+    {
+        m_outOfAmmoNotified = false;
+        firearm()->updateFlags(2, 0);
+    }
+}
+
+void AmmoComp::disable()
+{
+    if (m_template->getReloadWithoutPlayer())
+    {
+        IObject* const holder = firearm()->getParent();
+        if (holder && holder->getTemplate()->getClassID() != CID_SoldierTemplate)
+            return;
+    }
+
+    m_reloadState = kReloadIdle;
+    m_reloadStepsLeft = 0;
+}
+
+ 
+ 
+bool AmmoComp::busy()
+{
+    return m_reloadState > kReloadRequested || m_signalReload;
+}
+
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+float AmmoComp::getReloadTimeLeftInPercent() const
+{
+    if (!getIsReloading())
+        return 0.0f;
+
+#if DEDICATED && !defined(_MSC_VER)
+     
+     
+    return ((float)((((m_reloadDoneAtTick -
+        static_cast<unsigned int>(WorldPref::getTickCount())))/((static_cast<unsigned int>(m_template->getReloadTimeTimes30()))))));
+#elif DEDICATED
+     
+     
+    const unsigned int remaining=m_reloadDoneAtTick-
+        static_cast<unsigned int>(WorldPref::getTickCount());
+    return ((float)((((remaining))/((static_cast<unsigned int>(m_template->getReloadTimeTimes30()))))));
+#else
+    return static_cast<float>(
+               static_cast<int>(m_reloadDoneAtTick) - WorldPref::getTickCount()) /
+           static_cast<float>(m_template->getReloadTimeTimes30());
+#endif
+}
+
+float AmmoComp::getTotalReloadTimeLeftInPercent() const
+{
+#if DEDICATED && !defined(_MSC_VER)
+     
+    const unsigned int endTick = m_autoReloadStartTick
+        + static_cast<unsigned int>(m_template->getReloadTimeTimes30());
+    const unsigned int tick = static_cast<unsigned int>(WorldPref::getTickCount());
+    const float left = ((float)((endTick - tick)));
+    const float denominator = (((static_cast<unsigned int>(m_template->getReloadTimeTimes30())))+((static_cast<unsigned int>(m_template->getMinimumTimeToReloadTimes30()))));
+    const float percent = ((float)((((left))/(denominator))));
+    if (!m_template->getAutoReload())
+        return getReloadTimeLeftInPercent();
+
+    const unsigned int currentEndTick = m_autoReloadStartTick
+        + static_cast<unsigned int>(m_template->getReloadTimeTimes30());
+    const unsigned int currentTick = static_cast<unsigned int>(WorldPref::getTickCount());
+    return currentEndTick >= currentTick ? percent : 0.0f;
+#else
+     
+    const AmmoCompTemplate* const times = m_template;
+    const unsigned int tick = static_cast<unsigned int>(WorldPref::getTickCount());
+    const unsigned int left = static_cast<unsigned int>(m_template->getReloadTimeTimes30())
+        - tick + m_autoReloadStartTick;
+    const auto unsignedLoad = [](unsigned int value) -> float {
+        const int signedValue = ((int)(value));
+        const float loaded = (signedValue);
+        return signedValue < 0 ? ((loaded)+((4294967296.0f))) : loaded;
+    };
+    const float numerator = unsignedLoad(left);
+    const float minimum = unsignedLoad(
+        static_cast<unsigned int>(times->getMinimumTimeToReloadTimes30()));
+    const float reload = unsignedLoad(
+        static_cast<unsigned int>(times->getReloadTimeTimes30()));
+    const bool automatic = times->getAutoReload();
+    const float denominator = ((minimum)+(reload));
+    const volatile float percent = ((float)(((numerator)/(denominator))));
+    if (!automatic)
+        return getReloadTimeLeftInPercent();
+
+    const unsigned int currentTick = static_cast<unsigned int>(WorldPref::getTickCount());
+    const unsigned int endTick = static_cast<unsigned int>(m_template->getReloadTimeTimes30())
+        + m_autoReloadStartTick;
+    return endTick >= currentTick ? percent : 0.0f;
+#endif
+}
+
+ 
+bool  AmmoComp::getBulletInChamber() const { return m_magazines[0] != 0; }
+bool  AmmoComp::getIsReloading() const { return m_reloadState > kReloadCooldown; }
+ReloadState AmmoComp::getReloadState() const { return m_reloadState; }
+int   AmmoComp::getMagSize() const { return m_template->getMagSize(); }
+int   AmmoComp::getMaxNrOfMags() const { return m_template->getNrOfMags(); }
+bool  AmmoComp::getAutoReload() const { return m_template->getAutoReload(); }
+int   AmmoComp::getMag0Size() const { return m_magazines[0]; }
+std::vector<int>* AmmoComp::getAmmo() { return &m_magazines; }
+
+ 
+int AmmoComp::getMagVectorSize() const { return static_cast<int>(m_magazines.size()); }
+
+ 
+ 
+float AmmoComp::getReloadTime() const
+{
+    const float minimum = m_template->getMinimumTimeUntilReload();
+    const float reload = m_template->getReloadTime();
+    return minimum > reload ? minimum : reload;
+}
+
+
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+AmmoCompTemplate::AmmoCompTemplate()
+    : m_ammoType(0)
+    , m_firstShotExtraTime(0.0f)
+    , m_lastShotExtraTime(0.0f)
+    , m_changeMagAt(0.7f)                  
+    , m_autoReload(false)
+    , m_instantReloadOnEnable(false)
+    , m_nrOfMags(5)
+    , m_magSize(30)
+    , m_reloadAmount(0)
+    , m_toggleWhenNoAmmo(false)
+    , m_reloadWithoutPlayer(true)          
+{
+     
+    m_reloadTime = 2.0f;
+    m_reloadTimeTimes30 = tick_conversion::stored(m_reloadTime);
+    setMinimumTimeToReload(0.0f);
+    setExtraReloadTimeFirst(0.0f);
+    setExtraReloadTimeLast(0.0f);
+}
+
+unsigned int AmmoCompTemplate::getClassID() const { return CID_AmmoCompTemplate; }
+unsigned int AmmoCompTemplate::getInterfaceID() { return IID_IWeaponAmmoCompTemplate; }
+
+void AmmoCompTemplate::objectCreated(IObject*) {}
+void AmmoCompTemplate::objectDestroyed(IObject*) {}
+void AmmoCompTemplate::setTemplate(IObjectTemplate*) {}
+
+void* AmmoCompTemplate::queryImplementation(unsigned int classId)
+{
+    if (classId == CID_AmmoCompTemplate)
+        return this;
+    return 0;
+}
+
+ 
+ 
+ 
+IObjectComponent* AmmoCompTemplate::createComponent()
+{
+    Debug(DEBUGTYPE_6, "Game/Objects/Weapons/AmmoComponents/AmmoComp.h", 154, "") << "Virtual type";
+    return 0;
+}
+
+ 
+ 
+
+ 
+ 
+void AmmoCompTemplate::setChangeMagAt(float value)
+{
+#if DEDICATED && !defined(_MSC_VER)
+     
+    m_changeMagAt = value > 1.0f ? 1.0f : (value < 0.0f ? 0.0f : value);
+#else
+    float clamped = 1.0f;
+    if (value <= 1.0f)
+    {
+        clamped = 0.0f;
+        if (value >= 0.0f)
+            clamped = value;
+    }
+    m_changeMagAt = clamped;
+#endif
+}
+
+void AmmoCompTemplate::setReloadTime(float seconds)
+{
+     
+    m_reloadTime = seconds;
+    m_reloadTimeTimes30 = tick_conversion::stored(seconds);
+}
+
+void AmmoCompTemplate::setExtraReloadTimeFirst(float seconds)
+{
+     
+    m_firstShotExtraTime = seconds;
+    m_extraReloadTimeFirstTimes30 = tick_conversion::stored(seconds);
+}
+
+void AmmoCompTemplate::setExtraReloadTimeLast(float seconds)
+{
+     
+    m_lastShotExtraTime = seconds;
+    m_lastShotExtraTimeTimes30 = tick_conversion::stored(seconds);
+}
+
+void AmmoCompTemplate::setMinimumTimeToReload(float seconds)
+{
+     
+    m_minimumTimeUntilReload = seconds;
+    m_minimumTimeToReloadTimes30 = tick_conversion::stored(seconds);
+}
+
+ 
+ 
+ 
+ 
+bool AmmoCompTemplate::makeScript(io::IStream* stream)
+{
+    std::ostringstream script;
+
+    if (m_ammoType != 0)
+        script << "ObjectTemplate.ammo.ammoType " << m_ammoType << std::endl;
+    if (m_nrOfMags != 5)
+        script << "ObjectTemplate.ammo.nrOfMags " << m_nrOfMags << std::endl;
+    if (m_magSize != 30)
+        script << "ObjectTemplate.ammo.magSize " << m_magSize << std::endl;
+    if (m_reloadAmount != 0)
+        script << "ObjectTemplate.ammo.reloadAmount " << m_reloadAmount << std::endl;
+    if (m_changeMagAt != 0.7f)
+        script << "ObjectTemplate.ammo.changeMagAt " << m_changeMagAt << std::endl;
+    if (m_reloadTime != 2.0f)
+        script << "ObjectTemplate.ammo.reloadTime " << m_reloadTime << std::endl;
+    if (m_firstShotExtraTime != 0.0f)
+        script << "ObjectTemplate.ammo.firstShotExtraTime " << m_firstShotExtraTime << std::endl;
+    if (m_lastShotExtraTime != 0.0f)
+        script << "ObjectTemplate.ammo.lastShotExtraTime " << m_lastShotExtraTime << std::endl;
+    if (m_minimumTimeUntilReload != 0.0f)
+    {
+        script << "ObjectTemplate.ammo.minimumTimeUntilReload "
+               << m_minimumTimeUntilReload << std::endl;
+    }
+    if (m_autoReload)
+        script << "ObjectTemplate.ammo.autoReload " << m_autoReload << std::endl;
+    if (m_instantReloadOnEnable)
+    {
+        script << "ObjectTemplate.ammo.instantReloadOnEnable "
+               << m_instantReloadOnEnable << std::endl;
+    }
+    if (!m_magLinkWeapon.empty())
+        script << "ObjectTemplate.ammo.magLinkWeapon " << m_magLinkWeapon << std::endl;
+    if (m_toggleWhenNoAmmo)
+        script << "ObjectTemplate.ammo.toggleWhenNoAmmo " << m_toggleWhenNoAmmo << std::endl;
+    if (m_reloadWithoutPlayer)
+    {
+        script << "ObjectTemplate.ammo.reloadWithoutPlayer "
+               << m_reloadWithoutPlayer << std::endl;
+    }
+
+    const std::string text = script.str();
+    return stream->write(text.c_str(), static_cast<unsigned int>(text.length())) == text.length();
+}
+
+}  
+}  
+}  

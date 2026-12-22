@@ -1,3 +1,8 @@
+#line 1 "AI/AIInterface/SingletonServer.h"
+ 
+ 
+ 
+
 #ifndef AI_AIINTERFACE_SINGLETONSERVER_H
 #define AI_AIINTERFACE_SINGLETONSERVER_H
 
@@ -30,16 +35,18 @@ public:
     static void*              m_iaiPlayerCourier;
 };
 
+ 
+ 
 class RenderSingletonServer
 {
 public:
     static void updateStaticMethods();
 
-    static void* m_debugLineDrawer;
-    static void* m_debugCircleDrawer;
-    static void* m_debugTextWriter;
-    static void* m_debugRenderer;
-    static void* m_iDebugRenderer;
+    static void* m_debugLineDrawer;              
+    static void* m_debugCircleDrawer;            
+    static void* m_debugTextWriter;              
+    static void* m_debugRenderer;                
+    static void* m_iDebugRenderer;               
 };
 
 class BFSingletonServerUpdater : public ISingletonServerUpdater
@@ -50,8 +57,8 @@ public:
     virtual void update();
 };
 
-}
-}
-}
+}  
+}  
+}  
 
-#endif
+#endif  

@@ -1,0 +1,13 @@
+{
+  "edits": [
+    {
+      "new": "#ifndef GAME_GAMEEVENTS_CHANGEPLAYERNAMEEVENT_H\n#define GAME_GAMEEVENTS_CHANGEPLAYERNAMEEVENT_H\n\n#include <string>\n\n#include \"../Common/GameEvent.h\"\n\nnamespace dice {\nnamespace hfe {\nnamespace world { class IPlayer; }\n\nextern const int GEChangePlayerName;\n\nclass ChangePlayerNameEvent : public GameEvent\n{\npublic:\n    enum { NAME_BUFFER_SIZE = 32, MAX_NAME_LENGTH = NAME_BUFFER_SIZE - 1 };\n\n    explicit ChangePlayerNameEvent(world::IPlayer* player);\n    ChangePlayerNameEvent(int playerId, const std::string& name);\n    ChangePlayerNameEvent() : m_playerId(0) { m_name[0] = '\\0'; }\n    virtual ~ChangePlayerNameEvent() {}\n\n    virtual int getType() const { return GEChangePlayerName; }\n    virtual void logInfo(bool, int);\n    virtual void executeClient();\n    virtual bool executeServer(int connectionId);\n    virtual bool deSerialize(io::BitStream* stream);\n    virtual bool serialize(io::BitStream* stream);\n\nprotected:\n      char          m_name[NAME_BUFFER_SIZE];\n      unsigned char m_playerId;\n};\n\n}\n}\n\n#endif\n",
+      "old": null
+    },
+    {
+      "new": "#ifndef GAME_GAMEEVENTS_CHANGEPLAYERNAMEEVENT_H\n#define GAME_GAMEEVENTS_CHANGEPLAYERNAMEEVENT_H\n\n#include <string>\n\n#include \"../Common/GameEvent.h\"\n\nnamespace dice {\nnamespace hfe {\nnamespace world { class IPlayer; }\n\nextern const int GEChangePlayerName;\n\nclass ChangePlayerNameEvent : public GameEvent\n{\npublic:\n    enum { NAME_BUFFER_SIZE = 32, MAX_NAME_LENGTH = NAME_BUFFER_SIZE - 1 };\n\n    explicit ChangePlayerNameEvent(world::IPlayer* player);\n    ChangePlayerNameEvent(int playerId, const std::string& name);\n    ChangePlayerNameEvent() : m_playerId(0) { m_name[0] = '\\0'; }\n    virtual ~ChangePlayerNameEvent() {}\n\n    virtual int getType() const { return GEChangePlayerName; }\n    virtual void logInfo(bool, int);\n    virtual void executeClient();\n    virtual bool executeServer(int connectionId);\n    virtual bool deSerialize(io::BitStream* stream);\n    virtual bool serialize(io::BitStream* stream);\n\nprotected:\n      char          m_name[NAME_BUFFER_SIZE];\n      unsigned char m_playerId;\n};\n\n}\n}\n\n#endif\n",
+      "old": null
+    }
+  ],
+  "version": 1
+}

@@ -1,3 +1,8 @@
+#line 1 "Game/Objects/Weapons/DeviationComponents/DeviationComp.h"
+ 
+ 
+ 
+
 #ifndef GAME_OBJECTS_WEAPONS_DEVIATIONCOMPONENTS_DEVIATIONCOMP_H
 #define GAME_OBJECTS_WEAPONS_DEVIATIONCOMPONENTS_DEVIATIONCOMP_H
 
@@ -13,6 +18,8 @@ namespace world {
 
 class GenericFireArm;
 
+ 
+ 
 class DeviationComp : public WeaponComp, public IWeaponDeviationComp
 {
 public:
@@ -69,8 +76,12 @@ protected:
       DeviationCompTemplate* m_template;
 };
 
-}
-}
-}
+#if defined(_MSC_VER) && defined(_M_IX86)
 
 #endif
+
+}  
+}  
+}  
+
+#endif  

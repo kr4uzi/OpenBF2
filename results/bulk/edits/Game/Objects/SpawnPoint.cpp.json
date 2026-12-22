@@ -1,0 +1,13 @@
+{
+  "edits": [
+    {
+      "new": "    Vec3 hitPoint, hitNormal;\n",
+      "old": "    Vec3 hitPoint, hitNormal = {};\n"
+    },
+    {
+      "new": "    int r = m_refCount; --r; m_refCount = r;\n",
+      "old": "    const int r = --m_refCount;\n"
+    }
+  ],
+  "version": 1
+}

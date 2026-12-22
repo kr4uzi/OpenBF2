@@ -1,0 +1,13 @@
+{
+  "edits": [
+    {
+      "new": "#ifndef GAME_GAMEEVENTS_CHANGESQUADNAMEEVENT_H\n#define GAME_GAMEEVENTS_CHANGESQUADNAMEEVENT_H\n\n#include <string>\n\n#include \"../Common/GameEvent.h\"\n\nnamespace dice {\nnamespace hfe {\n\nextern const int GEChangeSquadName;\n\nclass ChangeSquadNameEvent : public GameEvent\n{\npublic:\n\n    enum { MAX_NAME_LENGTH = 31 };\n\n    ChangeSquadNameEvent(int team, int squadId, int playerId, const std::string& name);\n    ChangeSquadNameEvent() : m_nameLength(0), m_team(0), m_squadId(0), m_playerId(0)\n        { m_name[0] = '\\0'; }\n    virtual ~ChangeSquadNameEvent() {}\n\n    virtual int getType() const { return GEChangeSquadName; }\n    virtual void logInfo(bool, int);\n    virtual void executeClient();\n    virtual bool executeServer(int connectionId);\n    virtual bool deSerialize(io::BitStream* stream);\n    virtual bool serialize(io::BitStream* stream);\n\nprotected:\n      char          m_name[MAX_NAME_LENGTH + 1];\n      unsigned char m_nameLength;\n      unsigned char m_team;\n      unsigned char m_squadId;\n      unsigned char m_playerId;\n};\n\n}\n}\n\n#endif\n",
+      "old": null
+    },
+    {
+      "new": "#ifndef GAME_GAMEEVENTS_CHANGESQUADNAMEEVENT_H\n#define GAME_GAMEEVENTS_CHANGESQUADNAMEEVENT_H\n\n#include <string>\n\n#include \"../Common/GameEvent.h\"\n\nnamespace dice {\nnamespace hfe {\n\nextern const int GEChangeSquadName;\n\nclass ChangeSquadNameEvent : public GameEvent\n{\npublic:\n\n    enum { MAX_NAME_LENGTH = 31 };\n\n    ChangeSquadNameEvent(int team, int squadId, int playerId, const std::string& name);\n    ChangeSquadNameEvent() : m_nameLength(0), m_team(0), m_squadId(0), m_playerId(0)\n        { m_name[0] = '\\0'; }\n    virtual ~ChangeSquadNameEvent() {}\n\n    virtual int getType() const { return GEChangeSquadName; }\n    virtual void logInfo(bool, int);\n    virtual void executeClient();\n    virtual bool executeServer(int connectionId);\n    virtual bool deSerialize(io::BitStream* stream);\n    virtual bool serialize(io::BitStream* stream);\n\nprotected:\n      char          m_name[MAX_NAME_LENGTH + 1];\n      unsigned char m_nameLength;\n      unsigned char m_team;\n      unsigned char m_squadId;\n      unsigned char m_playerId;\n};\n\n}\n}\n\n#endif\n",
+      "old": null
+    }
+  ],
+  "version": 1
+}

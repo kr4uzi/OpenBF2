@@ -1,18 +1,26 @@
-/* RECON: partial 33:1120 */ #include <iostream>
+#line 1 "Game/DemoRecorder/DemoConfig.cpp"
+ 
+ 
+ 
+
 #include "DemoConfig.h"
 
 #include <fstream>
 #include <istream>
 #include <ostream>
-#include <cctype>
+#include <cctype>        
 
-#include "../../Core/Debug.h"
-#include "../../Core/StringUtil.h"
-#include "../../IO/File/FileManager.h"
+#include "../../Core/Debug.h"             
+#include "../../Core/StringUtil.h"        
+#include "../../IO/File/FileManager.h"    
 
 namespace dice {
 namespace hfe {
-static std::ostream& operator<<(std::ostream& os, DemoConfig::DemoMode m)
+
+namespace {
+
+ 
+std::ostream& operator<<(std::ostream& os, DemoConfig::DemoMode m)
 {
     switch (m) {
     case DemoConfig::PLAYBACK:    os << "playback";    break;
@@ -20,46 +28,47 @@ static std::ostream& operator<<(std::ostream& os, DemoConfig::DemoMode m)
     case DemoConfig::RENDER:      os << "render";      break;
     case DemoConfig::RENDERSOUND: os << "rendersound"; break;
     default:
-        Debug(DEBUGTYPE_6, "Game/DemoRecorder/DemoConfig.cpp", 83)
+        Debug(DEBUGTYPE_6, "Game/DemoRecorder/DemoConfig.cpp", 83)       
             << "Invalid demoMode " << (int)m;
     }
     return os;
 }
 
-static std::ostream& operator<<(std::ostream& os, DemoConfig::CameraMode m)
+std::ostream& operator<<(std::ostream& os, DemoConfig::CameraMode m)
 {
     switch (m) {
     case DemoConfig::USER:            os << "user";     break;
     case DemoConfig::CAMERA_RECORD:   os << "record";   break;
     case DemoConfig::CAMERA_PLAYBACK: os << "playback"; break;
     default:
-        Debug(DEBUGTYPE_6, "Game/DemoRecorder/DemoConfig.cpp", 120)
+        Debug(DEBUGTYPE_6, "Game/DemoRecorder/DemoConfig.cpp", 120)      
             << "Invalid cameraMode " << (int)m;
     }
     return os;
 }
 
-static std::string demoGetString(std::istream& is)
+ 
+std::string demoGetString(std::istream& is)
 {
     is >> std::ws;
     std::string s;
     std::getline(is, s, is.widen('\n'));
     std::string::size_type n = s.size();
-    while (n > 0 && (s[n-1] == ' ' || s[n-1] == '\t')) --n;
+    while (n > 0 && (s[n-1] == ' ' || s[n-1] == '\t')) --n;   
     s.erase(n);
     return s;
 }
 
-static std::string demoGetPath(std::istream& is)
+std::string demoGetPath(std::istream& is)
 {
     return getFixPathDelimiters(demoGetString(is), '/');
 }
 
-static int   demoGetInt(std::istream& is)   { int v = 0;      is >> std::ws >> v; return v; }
-static bool  demoGetBool(std::istream& is)  { bool v = false; is >> std::ws >> v; return v; }
-static float demoGetFloat(std::istream& is) { float v = 0.0f; is >> std::ws >> v; return v; }
+int   demoGetInt(std::istream& is)   { int v = 0;      is >> std::ws >> v; return v; }
+bool  demoGetBool(std::istream& is)  { bool v = false; is >> std::ws >> v; return v; }
+float demoGetFloat(std::istream& is) { float v = 0.0f; is >> std::ws >> v; return v; }
 
-static DemoConfig::DemoMode demoGetDemoMode(std::istream& is)
+DemoConfig::DemoMode demoGetDemoMode(std::istream& is)
 {
     std::string s = demoGetString(is);
     for (std::string::size_type i = 0; i < s.size(); ++i) s[i] = (char)tolower((unsigned char)s[i]);
@@ -67,23 +76,27 @@ static DemoConfig::DemoMode demoGetDemoMode(std::istream& is)
     if (s == "record")      return DemoConfig::RECORD;
     if (s == "render")      return DemoConfig::RENDER;
     if (s == "rendersound") return DemoConfig::RENDERSOUND;
-    Debug(DEBUGTYPE_6, "Game/DemoRecorder/DemoConfig.cpp", 104)
+    Debug(DEBUGTYPE_6, "Game/DemoRecorder/DemoConfig.cpp", 104)         
         << "Invalid demoMode: " << s;
     return DemoConfig::PLAYBACK;
 }
 
-static DemoConfig::CameraMode demoGetCameraMode(std::istream& is)
+DemoConfig::CameraMode demoGetCameraMode(std::istream& is)
 {
     std::string s = demoGetString(is);
     for (std::string::size_type i = 0; i < s.size(); ++i) s[i] = (char)tolower((unsigned char)s[i]);
     if (s == "playback") return DemoConfig::CAMERA_PLAYBACK;
     if (s == "record")   return DemoConfig::CAMERA_RECORD;
     if (s == "user")     return DemoConfig::USER;
-    Debug(DEBUGTYPE_6, "Game/DemoRecorder/DemoConfig.cpp", 140)
+    Debug(DEBUGTYPE_6, "Game/DemoRecorder/DemoConfig.cpp", 140)         
         << "Invalid cameraMode: " << s;
-    return DemoConfig::CAMERA_PLAYBACK;
+    return DemoConfig::CAMERA_PLAYBACK;    
 }
 
+}  
+
+ 
+ 
 DemoConfig::DemoConfig()
     : demoMode(PLAYBACK)
     , cameraMode(USER)
@@ -106,30 +119,35 @@ DemoConfig::DemoConfig()
 {
 }
 
+ 
 DemoConfig::~DemoConfig()
 {
 }
 
+ 
 float DemoConfig::getAspect() const
-/* RECON: different 33:57423 */ /* recon:slot_33_57423 */ {
+{
     return (float)renderHeight / (float)renderWidth;
-} /* end:slot_33_57423 */
+}
 
+ 
 float DemoConfig::getFOV() const
-/* recon:slot_33_24531 */ {
+{
     float rad = 0.017453292f * renderFieldOfView;
     return getAspect() * rad;
-} /* end:slot_33_24531 */
+}
 
+ 
 bool DemoConfig::fail(const std::string& msg) const
 {
-    Debug(DEBUGTYPE_6, "Game/DemoRecorder/DemoConfig.cpp", 231)
+    Debug(DEBUGTYPE_6, "Game/DemoRecorder/DemoConfig.cpp", 231)         
         << "DemoConfig sanity check failure: " << msg;
     return false;
 }
 
+ 
 bool DemoConfig::sanityCheck() const
-/* RECON: different 33:22493 */ /* recon:slot_33_22493 */ {
+{
     if (demoMode == RENDER || demoMode == RENDERSOUND)
     {
         if (!io::fileManager->fileExists(demoFile))
@@ -144,12 +162,14 @@ bool DemoConfig::sanityCheck() const
     if (cameraMode == CAMERA_PLAYBACK && !io::fileManager->fileExists(cameraFile))
         return fail(cameraFile + " does not exist");
     return true;
-} /* end:slot_33_22493 */
+}
 
+ 
+ 
 std::ostream& operator<<(std::ostream& os, const DemoConfig& c)
 {
-    os << "demo.demomode"           << (int)c.demoMode     << std::endl;
-    os << "demo.cameramode"         << (int)c.cameraMode   << std::endl;
+    os << "demo.demomode"           << (int)c.demoMode     << std::endl;    
+    os << "demo.cameramode"         << (int)c.cameraMode   << std::endl;    
     os << "demo.demofile"           << c.demoFile          << std::endl;
     os << "demo.camerafile"         << c.cameraFile        << std::endl;
     os << "demo.renderfile"         << c.renderFile        << std::endl;
@@ -163,12 +183,14 @@ std::ostream& operator<<(std::ostream& os, const DemoConfig& c)
     os << "demo.timedemo "          << c.timeDemo          << std::endl;
     os << "demo.renderstats "       << c.renderStats       << std::endl;
     os << "demo.vtuneframe "        << c.vtuneFrame        << std::endl;
-    os << "demo.vtunerendering "    << c.vtuneRendering    << std::endl;
+    os << "demo.vtunerendering "    << c.vtuneRendering    << std::endl;    
     os << "demo.vtunerepeatcount "  << c.vtuneRepeatCount  << std::endl;
-    os << "demo.synccameraanddemo"  << c.syncCameraAndDemo << std::endl;
+    os << "demo.synccameraanddemo"  << c.syncCameraAndDemo << std::endl;    
     return os;
 }
 
+ 
+ 
 std::istream& operator>>(std::istream& is, DemoConfig& c)
 {
     while (is.good())
@@ -194,9 +216,9 @@ std::istream& operator>>(std::istream& is, DemoConfig& c)
         else if (t == "demo.vtuneframe")        c.vtuneFrame        = demoGetInt(is);
         else if (t == "demo.vtunerendering")    c.vtuneRendering    = demoGetBool(is);
         else if (t == "demo.vtunerepeatcount")  c.vtuneRepeatCount  = demoGetInt(is);
-        else if (t.empty() || t == "rem")       demoGetString(is);
+        else if (t.empty() || t == "rem")       demoGetString(is);    
         else
-            Debug(DEBUGTYPE_6, "Game/DemoRecorder/DemoConfig.cpp", 308)
+            Debug(DEBUGTYPE_6, "Game/DemoRecorder/DemoConfig.cpp", 308)    
                 << "Syntax error in demo config: " << t;
     }
     if (c.demoMode == DemoConfig::RENDER && !c.renderCompressed)
@@ -204,16 +226,18 @@ std::istream& operator>>(std::istream& is, DemoConfig& c)
     return is;
 }
 
+ 
 bool loadDemoConfig(DemoConfig* config, const std::string& filename)
 {
     std::string path = getFixPathDelimiters(filename, '\\');
     if (path.empty())
         return false;
-    std::ifstream file(path.c_str());
+    std::ifstream file(path.c_str());    
     if (!file)
         return false;
     file >> *config;
     return true;
 }
-}
-}
+
+}  
+}  

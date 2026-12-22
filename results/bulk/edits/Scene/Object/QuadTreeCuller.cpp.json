@@ -1,0 +1,13 @@
+{
+  "edits": [
+    {
+      "new": "    const Vec3 childCentres[4] = {\n        Vec3(centre.x - childOffset, 0.0f, centre.z - childOffset),\n        Vec3(centre.x + childOffset, 0.0f, centre.z - childOffset),\n        Vec3(centre.x + childOffset, 0.0f, centre.z + childOffset),\n        Vec3(centre.x - childOffset, 0.0f, centre.z + childOffset)\n    };\n",
+      "old": "    const Vec3 childCentres[4] = {\n        { centre.x - childOffset, 0.0f, centre.z - childOffset },\n        { centre.x + childOffset, 0.0f, centre.z - childOffset },\n        { centre.x + childOffset, 0.0f, centre.z + childOffset },\n        { centre.x - childOffset, 0.0f, centre.z + childOffset }\n    };\n"
+    },
+    {
+      "new": "    int result = m_refCount; --result; m_refCount = result;\n",
+      "old": "    const int result = --m_refCount;\n"
+    }
+  ],
+  "version": 1
+}

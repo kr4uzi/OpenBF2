@@ -1,0 +1,13 @@
+{
+  "edits": [
+    {
+      "new": "#ifndef GAME_GAMEEVENTS_EXITVEHICLEEVENT_H\n#define GAME_GAMEEVENTS_EXITVEHICLEEVENT_H\n\n#include \"../Common/GameEvent.h\"\n\nnamespace dice {\nnamespace hfe {\n\nextern const int GEExitVehicle;\n\nclass ExitVehicleEvent : public GameEvent\n{\npublic:\n\n    ExitVehicleEvent(int playerId, bool field0D)\n        : GameEvent()\n        , m_playerId(static_cast<unsigned char>(playerId))\n        , m_field0D(field0D)\n    {\n    }\n    ExitVehicleEvent() : m_playerId(0), m_field0D(false) {}\n    virtual ~ExitVehicleEvent() {}\n\n    virtual int getType() const { return GEExitVehicle; }\n    virtual void logInfo(bool, int);\n    virtual void executeClient();\n    virtual bool deSerialize(io::BitStream* stream);\n    virtual bool serialize(io::BitStream* stream);\n\nprotected:\n      unsigned char m_playerId;\n      bool          m_field0D;\n};\n\n}\n}\n\n#endif\n",
+      "old": null
+    },
+    {
+      "new": "#ifndef GAME_GAMEEVENTS_EXITVEHICLEEVENT_H\n#define GAME_GAMEEVENTS_EXITVEHICLEEVENT_H\n\n#include \"../Common/GameEvent.h\"\n\nnamespace dice {\nnamespace hfe {\n\nextern const int GEExitVehicle;\n\nclass ExitVehicleEvent : public GameEvent\n{\npublic:\n\n    ExitVehicleEvent(int playerId, bool field0D)\n        : GameEvent()\n        , m_playerId(static_cast<unsigned char>(playerId))\n        , m_field0D(field0D)\n    {\n    }\n    ExitVehicleEvent() : m_playerId(0), m_field0D(false) {}\n    virtual ~ExitVehicleEvent() {}\n\n    virtual int getType() const { return GEExitVehicle; }\n    virtual void logInfo(bool, int);\n    virtual void executeClient();\n    virtual bool deSerialize(io::BitStream* stream);\n    virtual bool serialize(io::BitStream* stream);\n\nprotected:\n      unsigned char m_playerId;\n      bool          m_field0D;\n};\n\n}\n}\n\n#endif\n",
+      "old": null
+    }
+  ],
+  "version": 1
+}

@@ -1,4 +1,5 @@
-/* RECON: partial 33:201 */ #include "../../IO/Input/Input.h"
+#line 1 "Game/GameEvents/ConnectionTypeEvent.cpp"
+#include "../../IO/Input/Input.h"
 #include <iostream>
 #include "ConnectionTypeEvent.h"
 
@@ -45,10 +46,10 @@ void writeRangedBits(io::BitStream* stream, unsigned int value,
 }
 }
 
-void ConnectionTypeEvent::logInfo(bool, int) /* recon:slot_33_55454 */ {} /* end:slot_33_55454 */
+void ConnectionTypeEvent::logInfo(bool, int) {} 
 
 bool ConnectionTypeEvent::deSerialize(io::BitStream* stream)
-/* recon:slot_33_11644 */ {
+{
     unsigned int maxValue = CONNECTION_TYPE_COUNT;
     unsigned int bits = 0;
     do {
@@ -65,10 +66,10 @@ bool ConnectionTypeEvent::deSerialize(io::BitStream* stream)
         return false;
     }
     return true;
-} /* end:slot_33_11644 */
+} 
 
 bool ConnectionTypeEvent::serialize(io::BitStream* stream)
-/* RECON: different 33:26810 */ /* recon:slot_33_26810 */ {
+{
     int type = getType();
     stream->writeBits(&type, gameEventTypeIdBitCount());
 
@@ -78,10 +79,10 @@ bool ConnectionTypeEvent::serialize(io::BitStream* stream)
         return true;
     stream->clearError();
     return false;
-} /* end:slot_33_26810 */
+} 
 
 bool ConnectionTypeEvent::executeServer(int connectionId)
-/* RECON: different 33:55874 */ /* recon:slot_33_55874 */ {
+{
     IGameServer* server = static_cast<IGameServer*>(game->queryInterface(IID_IGameServer));
     if (!server)
         return false;
@@ -90,6 +91,6 @@ bool ConnectionTypeEvent::executeServer(int connectionId)
                               static_cast<ConnectionType>(m_connectionType));
     server->chokeBandwidth();
     return true;
-} /* end:slot_33_55874 */
+} 
 }
 }

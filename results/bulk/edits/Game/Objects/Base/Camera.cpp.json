@@ -1,0 +1,13 @@
+{
+  "edits": [
+    {
+      "new": "    , m_float1BC(8.0f)\n    , m_chaseDistance(0.0f)\n",
+      "old": "    , m_float1BC(8.0f)\n    , m_chaseRotation(0.0f, 0.0f, 0.0f, 1.0f)\n    , m_chaseDistance(0.0f)\n"
+    },
+    {
+      "new": "    , m_explosionShakeRoll(0.0f)\n{\n    m_chaseRotation.x = 0.0f;\n    m_chaseRotation.y = 0.0f;\n    m_chaseRotation.z = 0.0f;\n    m_chaseRotation.w = 1.0f;\n}\n",
+      "old": "    , m_explosionShakeRoll(0.0f)\n{\n     \n     \n}\n"
+    }
+  ],
+  "version": 1
+}

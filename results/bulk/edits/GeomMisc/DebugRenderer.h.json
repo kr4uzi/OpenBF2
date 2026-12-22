@@ -1,0 +1,9 @@
+{
+  "edits": [
+    {
+      "new": "IBase* createDebugRenderer(unsigned int iid, IBase* outer);\nIBase* createDebugTextDrawer(unsigned int iid, IBase* outer);\n",
+      "old": "IBase* __fastcall createDebugRenderer(unsigned int iid, IBase* outer);\nIBase* __fastcall createDebugTextDrawer(unsigned int iid, IBase* outer);\n"
+    }
+  ],
+  "version": 1
+}

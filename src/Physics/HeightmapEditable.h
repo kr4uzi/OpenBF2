@@ -1,3 +1,9 @@
+#line 1 "Physics/HeightmapEditable.h"
+ 
+ 
+ 
+ 
+
 #ifndef PHYSICS_HEIGHTMAPEDITABLE_H
 #define PHYSICS_HEIGHTMAPEDITABLE_H
 
@@ -14,6 +20,7 @@ class IStream;
 }
 namespace world {
 
+ 
 class IHeightmapEditable : public IBase
 {
 public:
@@ -31,6 +38,9 @@ public:
     virtual void  setModified(bool modified)                              = 0;
 };
 
+ 
+ 
+ 
 class HeightmapEditable : public Heightmap, public IHeightmapEditable, public io::IConsoleSaveable
 {
 public:
@@ -39,11 +49,13 @@ public:
 
     static IBase* create(unsigned int iid, IBase* outer);
 
+     
     virtual void  addRef();
     virtual int   getRef();
     virtual int   release();
     virtual void* queryInterface(unsigned int iid) const;
 
+     
     virtual bool  loadHeightData(const std::string& name);
     virtual bool  saveHeightData(const std::string& name) const;
     virtual bool  getModified() const;
@@ -51,6 +63,7 @@ public:
     virtual bool  saveMaterialData(const std::string& name) const;
     virtual int   getHeightFromGrid(int x, int z) const;
 
+     
     virtual bool  createHeightData(int height);
     virtual bool  createMaterialData(int material);
     virtual void  setHeightRaw(int x, int z, unsigned short height);
@@ -61,8 +74,11 @@ public:
 
     virtual void  setHeightInLocalCoords(float x, float z, float height, int flags);
 
+
+     
     virtual bool  makeScript(io::IStream* stream);
 
+     
     void addHeight(int x, int z, int delta, int flags);
     void setHeight(int x, int z, unsigned short height, int flags);
     void updateQuadtreeAt(int x, int z, unsigned short height);
@@ -72,8 +88,8 @@ private:
       bool           m_modified;
 };
 
-}
-}
-}
+}  
+}  
+}  
 
-#endif
+#endif  

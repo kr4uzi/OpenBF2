@@ -1,0 +1,13 @@
+{
+  "edits": [
+    {
+      "new": "inline float rotateLane(const Mat4& t,const Vec3& v,int i)\n{\n    return (((((((t.m[4+i]))*((v.y))))+((((t.m[i]))*((v.x))))))+((((t.m[8+i]))*((v.z)))));\n}\ninline Vector rotate(const Mat4& t,const Vec3& v)\n{\n    { Vector ret_={rotateLane(t,v,0),rotateLane(t,v,1),rotateLane(t,v,2)}; return ret_; }\n}\n",
+      "old": "inline Vector rotate(const Mat4& t,const Vec3& v)\n{\n    const auto lane=[&](int i) { return (((((((t.m[4+i]))*((v.y))))+((((t.m[i]))*((v.x))))))+((((t.m[8+i]))*((v.z))))); };\n    { Vector ret_={lane(0),lane(1),lane(2)}; return ret_; }\n}\n"
+    },
+    {
+      "new": "inline float snapLane(float x)\n{\n    return ((fabsf(x))<((0.001f))) ? 0.0f : ((float)(x));\n}\ninline Vec3 snappedDifference(const Vec3& a,const Vec3& b)\n{\n    Vector d=difference(a,b);\n    return Vec3(snapLane(d.x),snapLane(d.y),snapLane(d.z));\n}\n",
+      "old": "inline Vec3 snappedDifference(const Vec3& a,const Vec3& b)\n{\n    Vector d=difference(a,b);\n    const auto lane=[](float x) { return ((fabsf(x))<((0.001f))) ? 0.0f : ((float)(x)); };\n    return Vec3(lane(d.x),lane(d.y),lane(d.z));\n}\n"
+    }
+  ],
+  "version": 1
+}

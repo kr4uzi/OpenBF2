@@ -1,0 +1,33 @@
+{
+  "edits": [
+    {
+      "new": "const Vec3 kZiplineSearchDirections[24] = {\n    Vec3(  1.0f,  0.0f,  0.0f ), Vec3( -1.0f,  0.0f,  0.0f ),\n    Vec3(  0.0f,  0.0f,  1.0f ), Vec3(  0.0f,  0.0f, -1.0f ),\n    Vec3(  1.0f,  0.0f,  1.0f ), Vec3(  1.0f,  0.0f, -1.0f ),\n    Vec3( -1.0f,  0.0f,  1.0f ), Vec3( -1.0f,  0.0f, -1.0f ),\n    Vec3(  1.0f,  1.0f,  0.0f ), Vec3( -1.0f,  1.0f,  0.0f ),\n    Vec3(  0.0f,  1.0f,  1.0f ), Vec3(  0.0f,  1.0f, -1.0f ),\n    Vec3(  1.0f,  1.0f,  1.0f ), Vec3(  1.0f,  1.0f, -1.0f ),\n    Vec3( -1.0f,  1.0f,  1.0f ), Vec3( -1.0f,  1.0f, -1.0f ),\n    Vec3(  1.0f, -1.0f,  0.0f ), Vec3( -1.0f, -1.0f,  0.0f ),\n    Vec3(  0.0f, -1.0f,  1.0f ), Vec3(  0.0f, -1.0f, -1.0f ),\n    Vec3(  1.0f, -1.0f,  1.0f ), Vec3(  1.0f, -1.0f, -1.0f ),\n    Vec3( -1.0f, -1.0f,  1.0f ), Vec3( -1.0f, -1.0f, -1.0f )\n};\n",
+      "old": "const Vec3 kZiplineSearchDirections[24] = {\n    {  1.0f,  0.0f,  0.0f }, { -1.0f,  0.0f,  0.0f },\n    {  0.0f,  0.0f,  1.0f }, {  0.0f,  0.0f, -1.0f },\n    {  1.0f,  0.0f,  1.0f }, {  1.0f,  0.0f, -1.0f },\n    { -1.0f,  0.0f,  1.0f }, { -1.0f,  0.0f, -1.0f },\n    {  1.0f,  1.0f,  0.0f }, { -1.0f,  1.0f,  0.0f },\n    {  0.0f,  1.0f,  1.0f }, {  0.0f,  1.0f, -1.0f },\n    {  1.0f,  1.0f,  1.0f }, {  1.0f,  1.0f, -1.0f },\n    { -1.0f,  1.0f,  1.0f }, { -1.0f,  1.0f, -1.0f },\n    {  1.0f, -1.0f,  0.0f }, { -1.0f, -1.0f,  0.0f },\n    {  0.0f, -1.0f,  1.0f }, {  0.0f, -1.0f, -1.0f },\n    {  1.0f, -1.0f,  1.0f }, {  1.0f, -1.0f, -1.0f },\n    { -1.0f, -1.0f,  1.0f }, { -1.0f, -1.0f, -1.0f }\n};\n"
+    },
+    {
+      "new": "    const Vec3 direction=zipline_init_arithmetic::direction(endpoint,\n        Vec3(transformation.m[12],transformation.m[13],transformation.m[14]));\n",
+      "old": "    const Vec3 direction=zipline_init_arithmetic::direction(endpoint,\n        {transformation.m[12],transformation.m[13],transformation.m[14]});\n"
+    },
+    {
+      "new": "        const Vec3 ropeDirection=zipline_init_arithmetic::direction(m_endPoint,\n            Vec3(ropeTransformation.m[12],ropeTransformation.m[13],ropeTransformation.m[14]));\n",
+      "old": "        const Vec3 ropeDirection=zipline_init_arithmetic::direction(m_endPoint,\n            {ropeTransformation.m[12],ropeTransformation.m[13],ropeTransformation.m[14]});\n"
+    },
+    {
+      "new": "        const Vec3 liveStart=zipline_init_arithmetic::start(\n            Vec3(ropeTransformation.m[12],ropeTransformation.m[13],ropeTransformation.m[14]));\n",
+      "old": "        const auto liveStart=zipline_init_arithmetic::start(\n            {ropeTransformation.m[12],ropeTransformation.m[13],ropeTransformation.m[14]});\n"
+    },
+    {
+      "new": "        const zipline_init_arithmetic::Vector liveStart=zipline_init_arithmetic::start(\n",
+      "old": "        const Vec3 liveStart=zipline_init_arithmetic::start(\n"
+    },
+    {
+      "new": "        static_cast< ::dice::hfe::Player*>(occupyingPlayer)->m_worldTime =\n",
+      "old": "        static_cast<::dice::hfe::Player*>(occupyingPlayer)->m_worldTime =\n"
+    },
+    {
+      "new": "    int left = m_refCount; --left; m_refCount = left;\n",
+      "old": "    const int left = --m_refCount;\n"
+    }
+  ],
+  "version": 1
+}

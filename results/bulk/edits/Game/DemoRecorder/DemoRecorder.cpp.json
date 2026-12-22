@@ -1,0 +1,13 @@
+{
+  "edits": [
+    {
+      "new": "        Debug(DEBUGTYPE_6, \"Game/DemoRecorder/DemoRecorder.cpp\", 133, \"\")\n",
+      "old": "        Debug(DEBUGTYPE_6, \"Game/DemoRecorder/DemoRecorder.cpp\", 133, __FUNCTION__)\n"
+    },
+    {
+      "new": "        Debug(DEBUGTYPE_6, \"Game/DemoRecorder/DemoRecorder.cpp\", 123, \"\")\n",
+      "old": "        Debug(DEBUGTYPE_6, \"Game/DemoRecorder/DemoRecorder.cpp\", 123, __FUNCTION__)\n"
+    }
+  ],
+  "version": 1
+}

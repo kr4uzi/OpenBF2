@@ -1,37 +1,146 @@
-/* RECON: partial 33:2203 */ #include <iostream>
-#include "Game/Objects/Networkables/Networkables.h"
-#include "Core/Ids.h"
+#line 1 "Game/Objects/Networkables/KitNetworkable.cpp"
+ 
 
-namespace dice { namespace hfe { void KitNetworkable::addedToManager()
-/* recon:slot_33_28017 */ {
-} /* end:slot_33_28017 */ } }
+#include "Networkables.h"
+#include "../../../Physics/StateHistoryArithmetic.h"
 
-namespace dice { namespace hfe { void KitNetworkable::removedFromManager()
-/* recon:slot_33_46356 */ {
-    io::INetworkable::removedFromManager();
-} /* end:slot_33_46356 */ } }
+#include "../../../Core/Ids.h"        
 
-namespace dice { namespace hfe { bool KitNetworkable::init(void* object)
-/* recon:slot_33_59482 */ {
-    m_object = static_cast<world::IObject*>(object);
-    const unsigned int& iid = io::IID_INetworkableObject;
-    m_networkableObject = static_cast<io::INetworkableObject*>(queryInterface(iid));
+namespace dice {
+namespace hfe {
+
+ 
+namespace {
+Vec3 kitStatsColour()
+{
+    Vec3 c; c.x = 120.0f; c.y = 10.0f; c.z = 120.0f;
+    return c;
+}
+}  
+io::RegistredNetworkStats KitNetworkable::m_stats("KitObjectNetworkable", kitStatsColour());
+
+ 
+ 
+ 
+ 
+IBase* KitNetworkable::create(unsigned int iid, IBase* outer)
+{
+    if (outer)
+        return 0;
+    KitNetworkable* self = new KitNetworkable();
+    IBase* result = static_cast<IBase*>(self->queryInterface(iid));
+    if (!result)
+        self->release();
+    return result;
+}
+
+ 
+KitNetworkable::KitNetworkable()
+{
+    m_refCount  = 1;                                  
+    m_baselines = 0;                                  
+}
+
+ 
+ 
+ 
+KitNetworkable::~KitNetworkable()
+{
+}
+
+ 
+void  KitNetworkable::addRef() { ++m_refCount; }
+int   KitNetworkable::getRef() { return m_refCount; }
+int   KitNetworkable::release()
+{
+    const bool last = (m_refCount == 1);
+    int r = m_refCount; --r; m_refCount = r;
+    if (last)
+        delete this;                                  
+    return r;
+}
+
+ 
+void* KitNetworkable::queryInterface(unsigned int iid) const
+{
+    KitNetworkable* self = const_cast<KitNetworkable*>(this);
+    if (iid == IID_IBase || iid == io::IID_INetworkable)
+        return static_cast<io::INetworkable*>(self);
+    if (iid == io::IID_INetworkableObject)
+        return static_cast<io::INetworkableObject*>(self);
+    return 0;
+}
+
+ 
+ 
+ 
+ 
+bool KitNetworkable::init(void* object)
+{
+    m_object = static_cast<world::IObject*>(object);                              
+    m_networkableObject =
+        static_cast<io::INetworkableObject*>(queryInterface(io::IID_INetworkableObject));    
     return true;
-} /* end:slot_33_59482 */ } }
+}
 
-namespace dice { namespace hfe { void KitNetworkable::updateStateMask(unsigned int*)
-/* recon:slot_33_14845 */ {
-} /* end:slot_33_14845 */ } }
+ 
+void KitNetworkable::updateStateMask(unsigned int*)
+{
+}
 
-namespace dice { namespace hfe { bool KitNetworkable::getNetUpdate(io::BitStream&, io::BaseLineData*, unsigned int, int)
-/* recon:slot_33_32479 */ {
+ 
+void KitNetworkable::addedToManager()
+{
+}
+
+void KitNetworkable::removedFromManager()
+{
+    io::INetworkable::removedFromManager();           
+}
+
+ 
+ 
+bool KitNetworkable::getNetUpdate(io::BitStream&, io::BaseLineData*, unsigned int, int)
+{
     return true;
-} /* end:slot_33_32479 */ } }
+}
 
-namespace dice { namespace hfe { void KitNetworkable::setNetUpdate(io::BitStream&, float, bool, io::BaseLineData*, int)
-/* recon:slot_33_25355 */ {
-} /* end:slot_33_25355 */ } }
+ 
+void KitNetworkable::setNetUpdate(io::BitStream&, float, bool, io::BaseLineData*, int)
+{
+}
 
-namespace dice { namespace hfe { void KitNetworkable::predict(float)
-/* recon:slot_33_38297 */ {
-} /* end:slot_33_38297 */ } }
+void KitNetworkable::predict(float)
+{
+}
+
+ 
+ 
+ 
+ 
+ 
+unsigned int KitNetworkable::getMinimumBitSize() const
+{
+    return 38;
+}
+
+ 
+ 
+ 
+ 
+ 
+io::UpdateInterval KitNetworkable::getAverageUpdateDeltaTime() const
+{
+#if DEDICATED && !defined(_MSC_VER)
+    if (!m_count) return (0);
+    return state_history_arithmetic::interval(m_baselines[m_head].time,m_baselines[m_tail].time,static_cast<unsigned>(m_count));
+#else
+    if (!m_count)                                     
+        return 0.0f;
+    return (m_baselines[m_head].time - m_baselines[m_tail].time)      
+           / static_cast<float>(m_count);
+#endif
+}
+
+}  
+}  

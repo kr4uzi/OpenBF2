@@ -1,0 +1,17 @@
+{
+  "edits": [
+    {
+      "new": "#line 25\nGHTTPBool ghiResizeBuffer\n",
+      "old": "GHTTPBool ghiResizeBuffer\n"
+    },
+    {
+      "new": "#line 279\nGHTTPBool ghiEncryptDataToBuffer\n",
+      "old": "GHTTPBool ghiEncryptDataToBuffer\n"
+    },
+    {
+      "new": "#line 372\nGHTTPBool ghiAppendCharToBuffer\n",
+      "old": "GHTTPBool ghiAppendCharToBuffer\n"
+    }
+  ],
+  "version": 1
+}

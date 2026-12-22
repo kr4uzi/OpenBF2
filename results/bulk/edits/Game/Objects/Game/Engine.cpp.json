@@ -1,0 +1,13 @@
+{
+  "edits": [
+    {
+      "new": "    struct TrackTurnResult { float threshold, turn; bool applied; };\n    struct TrackTurnFields { float acceleration, sum; int count; };\n    struct TrackTurnReload\n    {\n        const float* acceleration;\n        const float* sum;\n        const int* count;\n        TrackTurnFields operator()() const\n        {\n            TrackTurnFields fields = { *acceleration, *sum, *count };\n            return fields;\n        }\n    };\n",
+      "old": "    struct TrackTurnResult { float threshold, turn; bool applied; };\n    struct TrackTurnFields { float acceleration, sum; int count; };\n"
+    },
+    {
+      "new": "        TrackTurnReload reload = { &m_template->m_trackTurnAcceleration, &m_dword210, &m_dword214 };\n        applyTrackTurn(xRotationRatio,m_dword210,m_dword214,m_template->m_trackTurnSpeed,\n            ((float)(nextInput)),*physicsNode,reload);\n",
+      "old": "        applyTrackTurn(xRotationRatio,m_dword210,m_dword214,m_template->m_trackTurnSpeed,\n            ((float)(nextInput)),*physicsNode,[this] {\n                return TrackTurnFields{m_template->m_trackTurnAcceleration,m_dword210,m_dword214};\n            });\n"
+    }
+  ],
+  "version": 1
+}

@@ -1,0 +1,9 @@
+{
+  "edits": [
+    {
+      "new": "    friend class ai::BBPTriggerable;\n    volatile int m_refCount;                                  \n",
+      "old": "    friend class ai::BBPTriggerable;\n    int m_refCount;                                  \n"
+    }
+  ],
+  "version": 1
+}

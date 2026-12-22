@@ -1,4 +1,5 @@
-/* RECON: partial 33:359 */ #include "../../IO/Input/Input.h"
+#line 1 "Game/GameEvents/KickBanEvent.cpp"
+#include "../../IO/Input/Input.h"
 #include <iostream>
 #include "KickBanEvent.h"
 
@@ -33,22 +34,22 @@ KickBanEvent::KickBanEvent(int playerId, bool field10, int field14)
 }
 
 void KickBanEvent::executeClient()
-/* RECON: different 33:46749 */ /* recon:slot_33_46749 */ {
+{
     if (!world::playerManager->getPlayerFromId(m_playerId))
         return;
 
     eventManager->postEvent(ECHud, NOTIFY_KICK_BAN, &m_playerId, 0.0f);
-} /* end:slot_33_46749 */
+} 
 /* RECON_SIMILAR 33:54740 -> 33:45452 dice::hfe::RankEvent::executeServer(int) [44/68] */
 bool KickBanEvent::executeServer(int)
-/* RECON: different 33:54740 */ /* recon:slot_33_54740 */ {
+{
     Debug(DEBUGTYPE_6, "Game/GameEvents/KickBanEvent.cpp", 97, "")
         << "Server shouldnt get KickBanEvents from outside.";
     return true;
-} /* end:slot_33_54740 */
+} 
 
 bool KickBanEvent::deSerialize(io::BitStream* stream)
-/* recon:slot_33_17269 */ {
+{
     struct Reader
     {
         static void readInt(io::BitStream* stream, int& result, unsigned int bits)
@@ -75,10 +76,10 @@ bool KickBanEvent::deSerialize(io::BitStream* stream)
     }
 
     return true;
-} /* end:slot_33_17269 */
+} 
 /* RECON_SIMILAR 33:61218 -> 33:61851 dice::hfe::MedalEvent::serialize(dice::hfe::io::BitStream*) [51/72] */
 bool KickBanEvent::serialize(io::BitStream* stream)
-/* RECON: different 33:61218 */ /* recon:slot_33_61218 */ {
+{
     int type = getType();
     stream->writeBits(&type, gameEventTypeIdBitCount());
 
@@ -94,6 +95,6 @@ bool KickBanEvent::serialize(io::BitStream* stream)
         return true;
     stream->clearError();
     return false;
-} /* end:slot_33_61218 */
+} 
 }
 }

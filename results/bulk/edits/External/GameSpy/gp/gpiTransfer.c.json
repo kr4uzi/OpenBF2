@@ -1,0 +1,13 @@
+{
+  "edits": [
+    {
+      "new": "#line 266\nGPIFile * gpiAddFileToTransfer\n",
+      "old": "GPIFile * gpiAddFileToTransfer\n"
+    },
+    {
+      "new": "#line 414\nint gpiGetTransferLocalIDByIndex\n",
+      "old": "int gpiGetTransferLocalIDByIndex\n"
+    }
+  ],
+  "version": 1
+}

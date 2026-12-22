@@ -1,0 +1,9 @@
+{
+  "edits": [
+    {
+      "new": "    for (int i = 0; i < 5; ++i)\n    {\n        const char* name = names[i];\n        world::ObjectTemplate* const child = objectTemplate->addSoundTemplate(std::string(name));\n",
+      "old": "    for (__typeof__((names).begin()) ir4_672=(names).begin(), er4_672=(names).end(); ir4_672!=er4_672; ++ir4_672) if (bool fr4_672=false) {} else for (const char* name=*ir4_672; !fr4_672; fr4_672=true)\n    {\n        world::ObjectTemplate* const child = objectTemplate->addSoundTemplate(std::string(name));\n"
+    }
+  ],
+  "version": 1
+}

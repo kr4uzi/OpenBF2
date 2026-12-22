@@ -1,0 +1,33 @@
+{
+  "edits": [
+    {
+      "new": "    const float sx = speed.x, sz = speed.z;\n",
+      "old": "    const __typeof__((speed.x),sz=(speed.z)) sx = (speed.x),sz=(speed.z);\n"
+    },
+    {
+      "new": "    (m_characterMode == 0 ? m_animationSystem1P : m_animationSystem3P)\n        ->setTriggerMovement(movementDt, movement, horizontalSpeed, rotation);\n    (m_characterMode == 0 ? m_animationSystem1P : m_animationSystem3P)\n        ->setTriggerPose(static_cast<unsigned int>(m_pose));\n",
+      "old": "    const auto activeSystem = [this]() -> anim::IAnimationSystem*\n    {\n        return m_characterMode == 0 ? m_animationSystem1P : m_animationSystem3P;\n    };\n    activeSystem()->setTriggerMovement(movementDt, movement, horizontalSpeed, rotation);    \n    activeSystem()->setTriggerPose(static_cast<unsigned int>(m_pose));                      \n"
+    },
+    {
+      "new": "                (m_characterMode == 0 ? m_animationSystem1P : m_animationSystem3P)\n                    ->copyStateToSystem(itemSystem, true);\n                if (syncItemMovement)\n                    itemSystem->syncMovementAnimations(\n                        m_characterMode == 0 ? m_animationSystem1P : m_animationSystem3P);\n",
+      "old": "                activeSystem()->copyStateToSystem(itemSystem, true);          \n                if (syncItemMovement)\n                    itemSystem->syncMovementAnimations(activeSystem());       \n"
+    },
+    {
+      "new": "                    (m_characterMode == 0 ? m_animationSystem1P : m_animationSystem3P)\n                        ->copyStateToSystem(vehicleSystem, false);\n",
+      "old": "                    activeSystem()->copyStateToSystem(vehicleSystem, false);\n"
+    },
+    {
+      "new": "                    (m_characterMode == 0 ? m_animationSystem1P : m_animationSystem3P)\n                        ->setTriggerMessage(4);\n                else\n                    (m_characterMode == 0 ? m_animationSystem1P : m_animationSystem3P)\n                        ->clearTriggerMessage(4);\n                if (weapon->isFiring())\n                    (m_characterMode == 0 ? m_animationSystem1P : m_animationSystem3P)\n                        ->setTriggerMessage(1);\n                else\n                    (m_characterMode == 0 ? m_animationSystem1P : m_animationSystem3P)\n                        ->clearTriggerMessage(1);\n",
+      "old": "                    activeSystem()->setTriggerMessage(4);                     \n                else\n                    activeSystem()->clearTriggerMessage(4);                   \n                if (weapon->isFiring())                                       \n                    activeSystem()->setTriggerMessage(1);\n                else\n                    activeSystem()->clearTriggerMessage(1);\n"
+    },
+    {
+      "new": "    (m_characterMode == 0 ? m_animationSystem1P : m_animationSystem3P)->update(this, dt);\n",
+      "old": "    activeSystem()->update(this, dt);                                         \n"
+    },
+    {
+      "new": "        const float nx = yaw.m[4] * y + yaw.m[0] * x + yaw.m[8] * z;\n        const float ny = yaw.m[5] * y + yaw.m[1] * x + yaw.m[9] * z;\n        const float nz = y * yaw.m[6] + x * yaw.m[2] + z * yaw.m[10];\n        m_float330 = nx;\n        m_float334[0] = ny;\n        m_float334[1] = nz;\n",
+      "old": "#if DEDICATED && !defined(_MSC_VER)\n        const auto rotated=soldier_contact_arithmetic::rotated(yaw.m,{(x),(y),(z)});\n        m_float330=((float)(rotated.x));\n        m_float334[0]=((float)(rotated.y));\n        m_float334[1]=((float)(rotated.z));\n#else\n        const float nx = yaw.m[4] * y + yaw.m[0] * x + yaw.m[8] * z;\n        const float ny = yaw.m[5] * y + yaw.m[1] * x + yaw.m[9] * z;\n        const float nz = y * yaw.m[6] + x * yaw.m[2] + z * yaw.m[10];\n        m_float330 = nx;\n        m_float334[0] = ny;\n        m_float334[1] = nz;\n#endif\n"
+    }
+  ],
+  "version": 1
+}

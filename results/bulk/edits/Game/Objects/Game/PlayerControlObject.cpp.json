@@ -1,0 +1,41 @@
+{
+  "edits": [
+    {
+      "new": "            soldier_contact_arithmetic::load(Vec3(x,y,z))))))\n",
+      "old": "            soldier_contact_arithmetic::load({x,y,z})))))\n"
+    },
+    {
+      "new": "        soldier_contact_arithmetic::load(Vec3(x,y,z)))));\n",
+      "old": "        soldier_contact_arithmetic::load({x,y,z}))));\n"
+    },
+    {
+      "new": "        ray.origin=Vec3(((float)(((localExit.x)*((-1))))),\n            ((float)(((localExit.y)*((-1))))),\n            ((float)(((localExit.z)*((-1))))));\n        ray.direction=Vec3(((float)(((localExit.x)+(localExit.x)))),\n            ((float)(((localExit.y)+(localExit.y)))),\n            ((float)(((localExit.z)+(localExit.z)))));\n",
+      "old": "        ray.origin={((float)(((localExit.x)*((-1))))),\n            ((float)(((localExit.y)*((-1))))),\n            ((float)(((localExit.z)*((-1)))))};\n        ray.direction={((float)(((localExit.x)+(localExit.x)))),\n            ((float)(((localExit.y)+(localExit.y)))),\n            ((float)(((localExit.z)+(localExit.z))))};\n"
+    },
+    {
+      "new": "        const Vec3 position=exit_arithmetic::transformed(transformation.m,Vec3(localX,localY,localZ));\n",
+      "old": "        const Vec3 position=exit_arithmetic::transformed(transformation.m,{localX,localY,localZ});\n"
+    },
+    {
+      "new": "    Vec3 hitPoint, hitNormal;\n",
+      "old": "    Vec3 hitPoint, hitNormal = {};\n"
+    },
+    {
+      "new": " \n \n \n \n \nstatic inline float randomInteger()\n{\n    return static_cast<float>((static_cast<int>(Rand.getRaw()) >> 7 | 1) + 1);\n}\n\nvoid PlayerControlObject::getUnmannedInput(io::PlayerInput& input)\n{\n",
+      "old": " \n \n \n \n \nvoid PlayerControlObject::getUnmannedInput(io::PlayerInput& input)\n{\n"
+    },
+    {
+      "new": "    const float inverseRange = 0.000000059604645f;\n",
+      "old": "    const auto randomInteger = []() -> float {\n        return static_cast<float>((static_cast<int>(Rand.getRaw()) >> 7 | 1) + 1);\n    };\n    const float inverseRange = 0.000000059604645f;\n"
+    },
+    {
+      "new": "        const io::PlayerInputMap axis = static_cast<io::PlayerInputMap>(i);\n",
+      "old": "        const __typeof__(static_cast<io::PlayerInputMap>(i)) axis = static_cast<io::PlayerInputMap>(i);\n"
+    },
+    {
+      "new": "    int r = m_refCount; --r; m_refCount = r;\n",
+      "old": "    const int r = --m_refCount;\n"
+    }
+  ],
+  "version": 1
+}

@@ -1,0 +1,13 @@
+{
+  "edits": [
+    {
+      "new": "    virtual void setAIDeviation(float);\n\nprivate:\n      volatile int m_targetRefCount;\n",
+      "old": "    virtual void setAIDeviation(float);\n\nprivate:\n      int m_targetRefCount;\n"
+    },
+    {
+      "new": "    float getRadius() const { return m_radius; }\n\nprivate:\n      volatile int m_targetRefCount;\n",
+      "old": "    float getRadius() const { return m_radius; }\n\nprivate:\n      int m_targetRefCount;\n"
+    }
+  ],
+  "version": 1
+}

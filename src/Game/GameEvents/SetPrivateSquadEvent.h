@@ -1,3 +1,4 @@
+#line 1 "Game/GameEvents/SetPrivateSquadEvent.h"
 #ifndef GAME_GAMEEVENTS_SETPRIVATESQUADEVENT_H
 #define GAME_GAMEEVENTS_SETPRIVATESQUADEVENT_H
 

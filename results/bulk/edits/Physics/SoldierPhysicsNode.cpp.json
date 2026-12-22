@@ -1,0 +1,21 @@
+{
+  "edits": [
+    {
+      "new": "    const float dragX = (scaled.x - wind.x) * 3.1415927f * radius * radius * m_drag * inv;\n    const float dragY = (scaled.y - wind.y) * 3.1415927f * radius * radius * m_drag * inv;\n    const float dragZ = (scaled.z - wind.z) * 3.1415927f * radius * radius * m_drag * inv;\n    m_positionalAcceleration.x = m_positionalAcceleration.x - dragX;\n    m_positionalAcceleration.y = m_positionalAcceleration.y - dragY;\n    m_positionalAcceleration.z = m_positionalAcceleration.z - dragZ;\n",
+      "old": "    const auto drag=[&](float v,float w) {\n        return (((((((((((((v))-((w))))*((3.1415927f))))*((radius))))*((radius))))*((m_drag))))*(inv));\n    };\n    m_positionalAcceleration.x=((float)((((m_positionalAcceleration.x))-(drag(scaled.x,wind.x)))));\n    m_positionalAcceleration.y=((float)((((m_positionalAcceleration.y))-(drag(scaled.y,wind.y)))));\n    m_positionalAcceleration.z=((float)((((m_positionalAcceleration.z))-(drag(scaled.z,wind.z)))));\n"
+    },
+    {
+      "new": "    const Vector accel={m_positionalAcceleration.x,m_positionalAcceleration.y,\n        m_positionalAcceleration.z};\n    const float sq=squared(accel);\n",
+      "old": "    const float sq=squared({(m_positionalAcceleration.x),(m_positionalAcceleration.y),\n        (m_positionalAcceleration.z)});\n"
+    },
+    {
+      "new": "    const Vector friction={m_positionalFriction.x,m_positionalFriction.y,m_positionalFriction.z};\n    if (squared(friction) > 62500) zero(m_positionalFriction);\n",
+      "old": "    if (((squared({(m_positionalFriction.x),(m_positionalFriction.y),(m_positionalFriction.z)}))>((62500)))) zero(m_positionalFriction);\n"
+    },
+    {
+      "new": "    int r = m_refCount; --r; m_refCount = r;\n",
+      "old": "    const int r = --m_refCount;\n"
+    }
+  ],
+  "version": 1
+}

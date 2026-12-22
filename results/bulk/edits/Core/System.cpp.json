@@ -1,0 +1,9 @@
+{
+  "edits": [
+    {
+      "new": "    int refs = m_refCount; --refs; m_refCount = refs;\n",
+      "old": "    int refs = --m_refCount;\n"
+    }
+  ],
+  "version": 1
+}

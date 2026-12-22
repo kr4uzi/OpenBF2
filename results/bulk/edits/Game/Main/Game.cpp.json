@@ -1,0 +1,81 @@
+{
+  "edits": [
+    {
+      "new": "\n",
+      "old": "const unsigned int GEConnectionType                   = 3;\n"
+    },
+    {
+      "new": "\n",
+      "old": "const unsigned int GEDataBlock                        = 4;\n"
+    },
+    {
+      "new": "\n",
+      "old": "const unsigned int GEDestroyObject                    = 7;\n"
+    },
+    {
+      "new": "\n",
+      "old": "const unsigned int GEEnterVehicle                     = 9;\n"
+    },
+    {
+      "new": "\n",
+      "old": "const unsigned int GEExitVehicle                      = 10;\n"
+    },
+    {
+      "new": "\n",
+      "old": "const unsigned int GEChangePlayerName                 = 12;\n"
+    },
+    {
+      "new": "\n",
+      "old": "const unsigned int GEHandlePickup                     = 14;\n"
+    },
+    {
+      "new": "\n",
+      "old": "const unsigned int GEHandleDrop                       = 13;\n"
+    },
+    {
+      "new": "\n",
+      "old": "const unsigned int GEStringBlock                      = 15;\n"
+    },
+    {
+      "new": "\n",
+      "old": "const unsigned int GEChangeSquadName                  = 22;\n"
+    },
+    {
+      "new": "\n",
+      "old": "const unsigned int GESetPrivateSquad                  = 23;\n"
+    },
+    {
+      "new": "\n",
+      "old": "const unsigned int GEKickBan                          = 55;\n"
+    },
+    {
+      "new": "\n",
+      "old": "const unsigned int GEAmbientEffectArea                = 34;\n"
+    },
+    {
+      "new": "\n",
+      "old": "const unsigned int GEVoipOnOff                        = 35;\n"
+    },
+    {
+      "new": "\n",
+      "old": "const unsigned int GECommanderCam                     = 36;\n"
+    },
+    {
+      "new": "\n",
+      "old": "const unsigned int GEVoipPlayerMuteEvent              = 38;\n"
+    },
+    {
+      "new": "\n",
+      "old": "const unsigned int GEVote                             = 39;\n"
+    },
+    {
+      "new": "\n",
+      "old": "const unsigned int GEEndOfRound                       = 48;\n"
+    },
+    {
+      "new": "\n",
+      "old": "const unsigned int GEVerifyPlayerTeam                 = 68;\n"
+    }
+  ],
+  "version": 1
+}

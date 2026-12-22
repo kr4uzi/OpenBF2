@@ -1,3 +1,8 @@
+#line 1 "AI/AIDLL/AI/Main/AISettingsInterfaces.h"
+ 
+ 
+ 
+
 #ifndef AI_AIDLL_AI_MAIN_AISETTINGSINTERFACES_H
 #define AI_AIDLL_AI_MAIN_AISETTINGSINTERFACES_H
 
@@ -17,9 +22,16 @@ class ISensingAgentPattern;
 class PlanGenerator;
 class PlanInterpreter;
 
-enum BotLodLevel {};
-enum BAPStatementType {};
+ 
 
+#include "enumfwd/BotLodLevel.h"
+
+
+#include "enumfwd/BAPStatementType.h"
+
+
+ 
+ 
 class IAISettings
 {
 public:
@@ -44,7 +56,9 @@ public:
     virtual float getBotSkill() const = 0;
     virtual float getSAIUpdateFrequency() const = 0;
     virtual bool isRespawnAllowed() const = 0;
-
+     
+     
+     
     virtual const std::string& getVehicle(int) const = 0;
     virtual int getVehicle(const std::string&) const = 0;
     virtual const std::string& getVehicleClusterMapping(const std::string&) const = 0;
@@ -70,13 +84,15 @@ public:
     virtual float getVehicleMaterialCost(const std::string&, unsigned char) const = 0;
     virtual float getVehicleMaterialCost(int, unsigned char) const = 0;
     virtual MaterialManager* getVehicleMaterialManager(int) const = 0;
-
+     
     virtual const std::string& getBotName() const = 0;
     virtual bool overrideMenuSettings() const = 0;
     virtual bool getOverrideMenuSettings() const = 0;
-    virtual ~IAISettings();
+    virtual ~IAISettings();                    
 };
 
+ 
+ 
 class IAISettingsModifier
 {
 public:
@@ -120,11 +136,11 @@ public:
     virtual void addBotName(const std::string&, const std::string&) = 0;
     virtual void setBotNameUnused(const std::string&) = 0;
     virtual void setOverrideMenuSettings(bool) = 0;
-    virtual ~IAISettingsModifier();
+    virtual ~IAISettingsModifier();            
 };
 
-}
-}
-}
+}  
+}  
+}  
 
-#endif
+#endif  

@@ -1,0 +1,13 @@
+{
+  "edits": [
+    {
+      "new": "\tGPIBuddyStatus * buddyStatus;\n\tGPIInfoCache * cache;\n",
+      "old": "\tGPIBuddyStatus * buddyStatus;\n\tGPIBuddyStatusInfo *buddyStatusInfo;\n\tGPIInfoCache * cache;\n"
+    },
+    {
+      "new": "    gsi_bool buddyOrBlockCache;\n\tGPIBuddyStatusInfo *buddyStatusInfo;\n} GPIProfile;\n",
+      "old": "    gsi_bool buddyOrBlockCache;\n} GPIProfile;\n"
+    }
+  ],
+  "version": 1
+}

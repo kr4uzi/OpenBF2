@@ -1,4 +1,8 @@
-#ifndef GAME_OBJECTS_SPAWNOBJECTFIRECOMPTEMPLATE_H
+#line 1 "Game/Objects/SpawnObjectFireCompTemplate.h"
+ 
+ 
+
+#ifndef GAME_OBJECTS_SPAWNOBJECTFIRECOMPTEMPLATE_H      
 #define GAME_OBJECTS_SPAWNOBJECTFIRECOMPTEMPLATE_H
 
 #include "SingleFireCompTemplate.h"
@@ -12,6 +16,7 @@ class SpawnObjectFireCompTemplate : public SingleFireCompTemplate
 public:
     SpawnObjectFireCompTemplate();
 
+     
     virtual void  addRef();
     virtual int   getRef();
     virtual int   release();
@@ -23,12 +28,12 @@ public:
     virtual bool  makeScript(io::IStream*);
 
 protected:
-
-      int m_refCount;
+     
+      volatile int m_refCount;
 };
 
-}
-}
-}
+}  
+}  
+}  
 
-#endif
+#endif  

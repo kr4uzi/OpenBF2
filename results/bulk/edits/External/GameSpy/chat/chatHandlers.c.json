@@ -1,0 +1,73 @@
+{
+  "edits": [
+    {
+      "new": "#line 810\nint ciGetNextID(CHAT chat)\n",
+      "old": "int ciGetNextID(CHAT chat)\n"
+    },
+    {
+      "new": "#line 1182\nstatic ciModeChange * ciParseMode(char * mode, char ** params, int numParams)\n",
+      "old": "static ciModeChange * ciParseMode(char * mode, char ** params, int numParams)\n"
+    },
+    {
+      "new": "#line 1396\nvoid ciPrivmsgHandler(CHAT chat, const ciServerMessage * message)\n",
+      "old": "void ciPrivmsgHandler(CHAT chat, const ciServerMessage * message)\n"
+    },
+    {
+      "new": "#line 1701\nvoid ciNickHandler(CHAT chat, const ciServerMessage * message)\n",
+      "old": "void ciNickHandler(CHAT chat, const ciServerMessage * message)\n"
+    },
+    {
+      "new": "#line 2304\nvoid ciInviteHandler(CHAT chat, const ciServerMessage * message)\n",
+      "old": "void ciInviteHandler(CHAT chat, const ciServerMessage * message)\n"
+    },
+    {
+      "new": "#line 2355\nvoid ciNameReplyHandler(CHAT chat, const ciServerMessage * message)\n",
+      "old": "void ciNameReplyHandler(CHAT chat, const ciServerMessage * message)\n"
+    },
+    {
+      "new": "#line 2554\nvoid ciRplTopicHandler(CHAT chat, const ciServerMessage * message)\n",
+      "old": "void ciRplTopicHandler(CHAT chat, const ciServerMessage * message)\n"
+    },
+    {
+      "new": "#line 3597\nvoid ciRplListHandler(CHAT chat, const ciServerMessage * message)\n",
+      "old": "void ciRplListHandler(CHAT chat, const ciServerMessage * message)\n"
+    },
+    {
+      "new": "#line 3717\nvoid ciRplChannelModeIsHandler(CHAT chat, const ciServerMessage * message)\n",
+      "old": "void ciRplChannelModeIsHandler(CHAT chat, const ciServerMessage * message)\n"
+    },
+    {
+      "new": "#line 4131\nvoid ciRplSecureKeyHandler(CHAT chat, const ciServerMessage * message)\n",
+      "old": "void ciRplSecureKeyHandler(CHAT chat, const ciServerMessage * message)\n"
+    },
+    {
+      "new": "#line 4163\nvoid ciRplCDKeyHandler(CHAT chat, const ciServerMessage * message)\n",
+      "old": "void ciRplCDKeyHandler(CHAT chat, const ciServerMessage * message)\n"
+    },
+    {
+      "new": "#line 4220\nvoid ciRplLoginHandler(CHAT chat, const ciServerMessage * message)\n",
+      "old": "void ciRplLoginHandler(CHAT chat, const ciServerMessage * message)\n"
+    },
+    {
+      "new": "#line 4230\nvoid ciErrNoSuchChannelHandler(CHAT chat, const ciServerMessage * message)\n",
+      "old": "void ciErrNoSuchChannelHandler(CHAT chat, const ciServerMessage * message)\n"
+    },
+    {
+      "new": "#line 1324\nstatic void ciApplyChangesToMode(CHATChannelMode * mode, ciModeChange * changes)\n",
+      "old": "static void ciApplyChangesToMode(CHATChannelMode * mode, ciModeChange * changes)\n"
+    },
+    {
+      "new": "\t\tdefault:\n\t\t\tassert(0);\n\t\t}\n\t}\n}\n#line 1413\n\n/*************\n",
+      "old": "\t\tdefault:\n\t\t\tassert(0);\n\t\t}\n\t}\n}\n\n/*************\n"
+    },
+    {
+      "new": "#line 3576\nvoid ciRplListHandler(CHAT chat, const ciServerMessage * message)\n",
+      "old": "#line 3597\nvoid ciRplListHandler(CHAT chat, const ciServerMessage * message)\n"
+    },
+    {
+      "new": "\t\t\tdata->numChannels++;\n\t\t}\n\t}\n}\n#line 3709\n\nvoid ciRplListEndHandler(CHAT chat, const ciServerMessage * message)\n",
+      "old": "\t\t\tdata->numChannels++;\n\t\t}\n\t}\n}\n\nvoid ciRplListEndHandler(CHAT chat, const ciServerMessage * message)\n"
+    }
+  ],
+  "version": 1
+}

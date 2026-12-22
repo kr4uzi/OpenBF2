@@ -1,0 +1,13 @@
+{
+  "edits": [
+    {
+      "new": "#ifndef GAME_GAMEEVENTS_VOIPPLAYERMUTEEVENT_H\n#define GAME_GAMEEVENTS_VOIPPLAYERMUTEEVENT_H\n\n#include \"../Common/GameEvent.h\"\n\nnamespace dice {\nnamespace hfe {\n\nextern const int GEVoipPlayerMuteEvent;\n\nclass VoipPlayerMuteEvent : public GameEvent\n{\npublic:\n\n    VoipPlayerMuteEvent(bool muted, int mutedPlayerId, int targetPlayerId)\n        : GameEvent()\n        , m_muted(muted)\n        , m_mutedPlayerId(static_cast<unsigned char>(mutedPlayerId))\n        , m_targetPlayerId(static_cast<unsigned char>(targetPlayerId))\n    {\n    }\n    VoipPlayerMuteEvent() : m_muted(false), m_mutedPlayerId(0), m_targetPlayerId(0) {}\n    virtual ~VoipPlayerMuteEvent() {}\n\n    virtual int getType() const { return GEVoipPlayerMuteEvent; }\n    virtual void logInfo(bool, int);\n    virtual void executeClient();\n    virtual bool executeServer(int connectionId);\n    virtual bool deSerialize(io::BitStream* stream);\n    virtual bool serialize(io::BitStream* stream);\n\nprotected:\n      bool          m_muted;\n      unsigned char m_mutedPlayerId;\n      unsigned char m_targetPlayerId;\n};\n\n}\n}\n\n#endif\n",
+      "old": null
+    },
+    {
+      "new": "#ifndef GAME_GAMEEVENTS_VOIPPLAYERMUTEEVENT_H\n#define GAME_GAMEEVENTS_VOIPPLAYERMUTEEVENT_H\n\n#include \"../Common/GameEvent.h\"\n\nnamespace dice {\nnamespace hfe {\n\nextern const int GEVoipPlayerMuteEvent;\n\nclass VoipPlayerMuteEvent : public GameEvent\n{\npublic:\n\n    VoipPlayerMuteEvent(bool muted, int mutedPlayerId, int targetPlayerId)\n        : GameEvent()\n        , m_muted(muted)\n        , m_mutedPlayerId(static_cast<unsigned char>(mutedPlayerId))\n        , m_targetPlayerId(static_cast<unsigned char>(targetPlayerId))\n    {\n    }\n    VoipPlayerMuteEvent() : m_muted(false), m_mutedPlayerId(0), m_targetPlayerId(0) {}\n    virtual ~VoipPlayerMuteEvent() {}\n\n    virtual int getType() const { return GEVoipPlayerMuteEvent; }\n    virtual void logInfo(bool, int);\n    virtual void executeClient();\n    virtual bool executeServer(int connectionId);\n    virtual bool deSerialize(io::BitStream* stream);\n    virtual bool serialize(io::BitStream* stream);\n\nprotected:\n      bool          m_muted;\n      unsigned char m_mutedPlayerId;\n      unsigned char m_targetPlayerId;\n};\n\n}\n}\n\n#endif\n",
+      "old": null
+    }
+  ],
+  "version": 1
+}

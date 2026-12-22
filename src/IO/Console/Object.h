@@ -1,8 +1,12 @@
+#line 1 "IO/Console/Object.h"
+ 
 #ifndef IO_CONSOLE_OBJECT_H
 #define IO_CONSOLE_OBJECT_H
 #include <string>
 namespace dice { namespace hfe { namespace console {
 
+ 
+ 
 class Object
 {
 public:
@@ -18,9 +22,10 @@ public:
     virtual void* getReturnObjectPtr(void*) const;
     virtual const char* getReturnObjectName() const;
 
-    const char* m_name;
-    const char* m_type;
-    unsigned int m_id;
+     
+    const char* m_name;  
+    const char* m_type;  
+    unsigned int m_id;  
 };
 } } }
 #endif

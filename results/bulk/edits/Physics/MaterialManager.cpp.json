@@ -1,0 +1,13 @@
+{
+  "edits": [
+    {
+      "new": "    int remaining = m_refCount; --remaining; m_refCount = remaining;\n",
+      "old": "    const int remaining = --m_refCount;\n"
+    },
+    {
+      "new": "Material* MaterialManager::getMaterialById(unsigned int id)\n{\n    std::map<unsigned int, Material*>::iterator it;\n    for (it = m_materials.begin(); it != m_materials.end(); it++)\n    {\n        if (id == (*it).first)\n            return (*it).second;\n    }\n    return 0;\n} ",
+      "old": "Material* MaterialManager::getMaterialById(unsigned int id)\n{\n    for (std::map<unsigned int, Material*>::iterator it = m_materials.begin();\n         it != m_materials.end(); ++it)\n    {\n        if (it->first == id)\n            return it->second;\n    }\n    return 0;\n}"
+    }
+  ],
+  "version": 1
+}

@@ -1,0 +1,13 @@
+{
+  "edits": [
+    {
+      "new": "    ai::IBFCollisionHandler* const collision=static_cast<ai::IBFCollisionHandler*>(ai::CommonSingletonServer::m_iBFCollisionHandler);\n    if(collision)\n        collision->handleCollision(projectile,hitObject,contact);\n",
+      "old": "    if(__typeof__(static_cast<ai::IBFCollisionHandler*>(ai::CommonSingletonServer::m_iBFCollisionHandler))\n        collision->handleCollision(projectile,hitObject,contact)) collision = static_cast<ai::IBFCollisionHandler*>(ai::CommonSingletonServer::m_iBFCollisionHandler))\n        collision->handleCollision(projectile,hitObject,contact);\n"
+    },
+    {
+      "new": "    ai::IBFCollisionHandler* const collision=static_cast<ai::IBFCollisionHandler*>(ai::CommonSingletonServer::m_iBFCollisionHandler);\n    if(collision)\n    {\n",
+      "old": "    if(auto* collision=static_cast<ai::IBFCollisionHandler*>(ai::CommonSingletonServer::m_iBFCollisionHandler))\n    {\n"
+    }
+  ],
+  "version": 1
+}

@@ -1,0 +1,13 @@
+{
+  "edits": [
+    {
+      "new": "{\n    const Vector offset={0,up,0};\n    return stored(plus(offset,load(start)));\n}\n",
+      "old": "{return stored(plus(Vector{(0),(up),(0)},load(start)));}\n"
+    },
+    {
+      "new": "    return ((float)(((candidate)>((minimum)))?candidate:minimum));\n",
+      "old": "    return ((float)(((candidate)>((minimum)))?candidate:wide(minimum)));\n"
+    }
+  ],
+  "version": 1
+}

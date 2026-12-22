@@ -1,0 +1,13 @@
+{
+  "edits": [
+    {
+      "new": "#ifndef GAME_GAMEEVENTS_ENDOFROUNDEVENT_H\n#define GAME_GAMEEVENTS_ENDOFROUNDEVENT_H\n\n#include \"../Common/GameEvent.h\"\n\nnamespace dice {\nnamespace hfe {\n\nstruct TicketHistory;\n\nextern const int GEEndOfRound;\n\nclass EndOfRoundEvent : public GameEvent\n{\npublic:\n\n    EndOfRoundEvent(int roundId, const TicketHistory& ticketHistory,\n                    int winnerTeamId, int victoryType);\n    EndOfRoundEvent() : m_roundId(0), m_winnerTeamId(0), m_victoryType(0) {}\n    virtual ~EndOfRoundEvent() {}\n\n    virtual int getType() const { return GEEndOfRound; }\n    virtual void executeClient();\n    virtual bool executeServer(int connectionId);\n    virtual bool deSerialize(io::BitStream* stream);\n    virtual bool serialize(io::BitStream* stream);\n\nprotected:\n      int m_roundId;\n      int m_winnerTeamId;\n      int m_victoryType;\n};\n\n}\n}\n\n#endif\n",
+      "old": null
+    },
+    {
+      "new": "#ifndef GAME_GAMEEVENTS_ENDOFROUNDEVENT_H\n#define GAME_GAMEEVENTS_ENDOFROUNDEVENT_H\n\n#include \"../Common/GameEvent.h\"\n\nnamespace dice {\nnamespace hfe {\n\nstruct TicketHistory;\n\nextern const int GEEndOfRound;\n\nclass EndOfRoundEvent : public GameEvent\n{\npublic:\n\n    EndOfRoundEvent(int roundId, const TicketHistory& ticketHistory,\n                    int winnerTeamId, int victoryType);\n    EndOfRoundEvent() : m_roundId(0), m_winnerTeamId(0), m_victoryType(0) {}\n    virtual ~EndOfRoundEvent() {}\n\n    virtual int getType() const { return GEEndOfRound; }\n    virtual void executeClient();\n    virtual bool executeServer(int connectionId);\n    virtual bool deSerialize(io::BitStream* stream);\n    virtual bool serialize(io::BitStream* stream);\n\nprotected:\n      int m_roundId;\n      int m_winnerTeamId;\n      int m_victoryType;\n};\n\n}\n}\n\n#endif\n",
+      "old": null
+    }
+  ],
+  "version": 1
+}

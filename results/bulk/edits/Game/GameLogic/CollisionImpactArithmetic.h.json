@@ -1,0 +1,13 @@
+{
+  "edits": [
+    {
+      "new": "{return ((float)((((value))>((incidence)))?(value):(incidence)));}\n",
+      "old": "{return ((float)((((value))>((incidence)))?(value):wide(incidence)));}\n"
+    },
+    {
+      "new": "    return ((float)(soldier?(((((speed))-((limit))))*((speed))):(((speed))*((speed)))));\n",
+      "old": "    return ((float)(soldier?(((((speed))-((limit))))*((speed))):mul((speed),(speed))));\n"
+    }
+  ],
+  "version": 1
+}

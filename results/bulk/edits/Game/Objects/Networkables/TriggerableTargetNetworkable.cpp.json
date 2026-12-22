@@ -1,0 +1,13 @@
+{
+  "edits": [
+    {
+      "new": "TriggerableTargetNetworkable::UPDATE::UPDATE()\n    : time(0),used(0),field14C(0),field154(0)\n{\n    position[0]=0; position[1]=0; position[2]=0;\n    rotation[0]=0; rotation[1]=0; rotation[2]=0;\n}\n",
+      "old": "TriggerableTargetNetworkable::UPDATE::UPDATE()\n    : time(0),used(0),position{0,0,0},rotation{0,0,0},field14C(0),field154(0) {}\n"
+    },
+    {
+      "new": "    int result = m_refCount; --result; m_refCount = result;\n",
+      "old": "    const int result=--m_refCount;\n"
+    }
+  ],
+  "version": 1
+}

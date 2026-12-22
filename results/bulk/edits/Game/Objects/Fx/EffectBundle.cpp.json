@@ -1,0 +1,17 @@
+{
+  "edits": [
+    {
+      "new": "#if !defined(_MSC_VER)\n        result = ((-(distribution.value))*((bf2x87::libLogf(unitRandom()))));\n#else\n        result = ((-(distribution.value))*((std::log(unitRandom()))));\n#endif\n",
+      "old": "        result = ((-(distribution.value))*((#if DEDICATED && !defined(_MSC_VER)\nbf2x87::libLogf  \n#else\nstd::log\n#endif\n(unitRandom()))));\n"
+    },
+    {
+      "new": "            rotational=Vec3(((float)((((speed.x))-((positional.x))))),\n                            ((float)((((speed.y))-((positional.y))))),\n                            ((float)((((speed.z))-((positional.z))))));\n",
+      "old": "            rotational=Vec3{((float)((((speed.x))-((positional.x))))),\n                            ((float)((((speed.y))-((positional.y))))),\n                            ((float)((((speed.z))-((positional.z)))))};  \n"
+    },
+    {
+      "new": "        result = -distribution.value * logf(unitRandom());\n",
+      "old": "        result = ((-(distribution.value))*((bf2x87::libLogf(unitRandom()))));\n"
+    }
+  ],
+  "version": 1
+}

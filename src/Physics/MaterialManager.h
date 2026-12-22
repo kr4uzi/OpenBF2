@@ -1,4 +1,9 @@
-#ifndef PHYSICS_MATERIALMANAGER_H
+#line 1 "Physics/MaterialManager.h"
+ 
+ 
+ 
+
+#ifndef PHYSICS_MATERIALMANAGER_H      
 #define PHYSICS_MATERIALMANAGER_H
 
 #include <map>
@@ -6,7 +11,7 @@
 
 #include "../Core/IBase.h"
 #include "../Core/Ids.h"
-#include "../Core/Hash.h"
+#include "../Core/Hash.h"      
 
 namespace dice {
 namespace hfe {
@@ -19,6 +24,8 @@ class IMMCell;
 class Material;
 class IObjectTemplate;
 
+ 
+ 
 class IMaterialManager : public IBase
 {
 protected:
@@ -28,7 +35,7 @@ protected:
 class MaterialManager : public IMaterialManager
 {
 public:
-
+     
     virtual void  addRef();
     virtual int   getRef();
     virtual int   release();
@@ -36,27 +43,37 @@ public:
 
     MaterialManager();
 
-    virtual void  setAttMaterial(unsigned int id);
-
+     
+    virtual void  setAttMaterial(unsigned int id);               
+     
+     
     virtual Material* createMaterial(const std::string& n);
-    virtual unsigned int getAttMaterial() const;
+    virtual unsigned int getAttMaterial() const;                 
     virtual void  removeMaterial(unsigned int id);
     virtual unsigned int getMaterialId(const std::string& n);
-
+     
+     
     virtual Material* getMaterialPtr(unsigned int id);
 
-    virtual Material* getMaterialPtr();
+     
+     
+    virtual Material* getMaterialPtr();                          
 
-    virtual const std::map<unsigned int, Material*>& getMaterialMap();
+     
+    virtual const std::map<unsigned int, Material*>& getMaterialMap();   
 
-    virtual void  setSpeedDamage(float v);
-    virtual float getSpeedDamage() const;
-    virtual void  setDefaultDamage(float v);
-    virtual float getDefaultDamage() const;
+    virtual void  setSpeedDamage(float v);                       
+    virtual float getSpeedDamage() const;                        
+    virtual void  setDefaultDamage(float v);                     
+    virtual float getDefaultDamage() const;                      
     virtual void  setDefMaterial(unsigned int id);
-    virtual unsigned int getDefMaterial() const;
+    virtual unsigned int getDefMaterial() const;                 
 
-    virtual IMMCell* getCreateCell(unsigned int a, unsigned int b);
+     
+     
+     
+     
+    virtual IMMCell* getCreateCell(unsigned int a, unsigned int b);   
     virtual IMMCell* getCreateCell();
     virtual IMMCell* getCell(unsigned int a, unsigned int b);
     virtual IMMCell* getCell();
@@ -71,34 +88,46 @@ public:
     virtual float getElasticityForMaterial(unsigned int id);
     virtual float getResistanceForMaterial(unsigned int id);
 
-    virtual void  removeAll();
+     
+     
+    virtual void  removeAll();                                        
     virtual bool  saveMaterials(io::IStream* out);
     virtual bool  saveCells(io::IStream* out);
     virtual Material* getMaterialByName(const std::string& n);
     virtual Material* getMaterialById(unsigned int id);
 
+     
     virtual ~MaterialManager();
 
     static IBase* create(unsigned int iid, IBase* outer);
 
 private:
+     
+     
+     
+     
+     
+      volatile int m_refCount;                        
 
-      int m_refCount;
+     
+     
+      std::map<unsigned int, Material*> m_materials;    
+                                                                  
 
-      std::map<unsigned int, Material*> m_materials;
+      int m_unknown10;     
 
-      int m_unknown10;
+      unsigned int m_attMaterial;     
+      unsigned int m_defMaterial;     
+      float m_speedDamage;            
+      float m_defaultDamage;          
 
-      unsigned int m_attMaterial;
-      unsigned int m_defMaterial;
-      float m_speedDamage;
-      float m_defaultDamage;
-
+     
+     
     Hash<unsigned int, IMMCell*, UIntHashFunc> m_cells;
 };
 
-}
-}
-}
+}  
+}  
+}  
 
-#endif
+#endif  

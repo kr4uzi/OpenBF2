@@ -1,154 +1,795 @@
-#ifndef CORE_IDS_H
+#line 1 "Core/Ids.h"
+ 
+ 
+ 
+ 
+ 
+
+#ifndef CORE_IDS_H      
 #define CORE_IDS_H
 
 namespace dice {
 namespace hfe {
 
+ 
 extern const unsigned int IID_IBase;
+extern const unsigned int IID_IPersistant;
+extern const unsigned int CID_SpawnPointTemplate;
+extern const unsigned int CID_SimpleObjectNetworkable;
+extern const unsigned int CID_RotationalBundleNetworkable;
+extern const unsigned int CID_FreeCameraNetworkable;
+extern const unsigned int CID_SoldierNetworkable;
+extern const unsigned int CID_SpringNetworkable;
+extern const unsigned int CID_ItemNetworkable;
+extern const unsigned int CID_KitNetworkable;
+extern const unsigned int CID_PlayerControlObjectNetworkable;
+extern const unsigned int CID_ControlPointNetworkable;
+extern const unsigned int CID_EngineNetworkable;
+extern const unsigned int CID_ObjectiveNetworkable;
+extern const unsigned int CID_TargetObjectNetworkable;
+extern const unsigned int CID_TriggerableTargetNetworkable;
+extern const unsigned int CID_GenericProjectileNetworkable;
+extern const unsigned int CID_OverheadCameraNetworkable;
+extern const unsigned int CID_DestroyableObjectNetworkable;
+extern const unsigned int CID_DestroyableWindowsBundleNetworkable;
+extern const unsigned int IID_IModule;    
+extern const unsigned int IID_IClassServer;
+extern const unsigned int IID_IClassManager;
+extern const unsigned int IID_IMemoryPool;
+extern const unsigned int IID_ITime;
+extern const unsigned int IID_ITimer;
+extern const unsigned int IID_IStringInit;
+extern const unsigned int IID_IEventManager;
+extern const unsigned int IID_ISettingsRepostitory;    
+extern const unsigned int CID_MemoryPool;
+extern const unsigned int CID_EventManager;
+extern const unsigned int CID_SettingsRepostitory;    
+extern const unsigned int CID_Profiler;
+extern const unsigned int CID_System;
+extern const unsigned int IID_ISpawnPoint;
+extern const unsigned int IID_ISpawnPointTemplate;
+extern const unsigned int IID_ISpawnManager;
+extern const unsigned int CID_SpawnManager;
+extern const unsigned int IID_ISpawnGroup;
+extern const unsigned int CID_SpawnGroup;
+extern const unsigned int IID_ISquadManager;
+extern const unsigned int CID_SquadManager;
+extern const unsigned int CID_ClientSquadManager;
+extern const unsigned int IID_IPythonComp;    
+extern const unsigned int CID_PythonComp;    
+extern const unsigned int IID_IGame;
+extern const unsigned int IID_IGameServer;
+extern const unsigned int IID_IGameClient;
+extern const unsigned int IID_IGameNetworked;
+extern const unsigned int IID_IStreamManager;
+extern const unsigned int IID_IGameLogic;
+extern const unsigned int IID_IHudInformationLayer;
+extern const unsigned int IID_IDistributedLightRenderer;
+extern const unsigned int CID_Game;
+extern const unsigned int CID_GameServer;
+extern const unsigned int CID_GameClient;
+extern const unsigned int CID_GameClientServer;
+extern const unsigned int CID_ClientGameLogic;
+extern const unsigned int CID_ServerGameLogic;
+extern const unsigned int CID_HudInformationLayer;
+extern const unsigned int CID_DistributedLightRenderer;
+extern const unsigned int CID_CombatAreaManager;
+extern const unsigned int IID_ISwiffHost;
+extern const unsigned int CID_SwiffHost;    
+extern const unsigned int IID_IMenuLogic;
+extern const unsigned int CID_MainMenuLogic;
+extern const unsigned int CID_BetweenRoundsLogic;
+extern const unsigned int CID_EndOfRoundLogic;
+extern const unsigned int IID_IProfileManager;
+extern const unsigned int CID_ProfileManager;
+extern const unsigned int IID_IStatsManager;
+extern const unsigned int CID_StatsManager;
+extern const unsigned int IID_IRankManager;
+extern const unsigned int CID_RankManager;
+extern const unsigned int IID_IClanManager;
+extern const unsigned int CID_ClanManager;
+extern const unsigned int IID_INewsManager;
+extern const unsigned int CID_NewsManager;
+extern const unsigned int IID_IAutoPatch;
+extern const unsigned int CID_AutoPatch;
+extern const unsigned int IID_IPersistence;
+extern const unsigned int CID_Persistence;
+extern const unsigned int IID_IPlayerStatsManager;
+extern const unsigned int CID_PlayerStatsManager;
+extern const unsigned int IID_ILocalProfileManager;
+extern const unsigned int CID_LocalProfileManager;
+extern const unsigned int IID_IServerBrowser;
+extern const unsigned int CID_ServerBrowser;
+extern const unsigned int IID_IMenuTeamManager;
+extern const unsigned int CID_MenuTeamManager;
+extern const unsigned int CID_LoadGameLogic;
+extern const unsigned int IID_IAudioSettings;
+extern const unsigned int CID_AudioSettings;
+extern const unsigned int IID_IVideoSettings;
+extern const unsigned int CID_VideoSettings;
+extern const unsigned int IID_IControlSettings;
+extern const unsigned int CID_ControlSettings;
+extern const unsigned int IID_IGlobalSettings;
+extern const unsigned int CID_GlobalSettings;
+extern const unsigned int IID_IGameServerSettings;
+extern const unsigned int CID_GameServerSettings;
+extern const unsigned int IID_IGeneralSettings;
+extern const unsigned int CID_GeneralSettings;
+extern const unsigned int IID_ISearchForPlayer;
+extern const unsigned int CID_SearchForPlayer;
+extern const unsigned int IID_IPlayerStats;
+extern const unsigned int CID_PlayerStats;
+extern const unsigned int IID_IPlayerAwards;
+extern const unsigned int CID_PlayerAwards;
+extern const unsigned int IID_ILeaderBoard;
+extern const unsigned int CID_LeaderBoard;
+extern const unsigned int IID_IPlayerUnlocks;
+extern const unsigned int CID_PlayerUnlocks;
+extern const unsigned int IID_IModInfo;
+extern const unsigned int CID_ModInfo;
+extern const unsigned int IID_IServerBrowserManager;
+extern const unsigned int CID_ServerBrowserManager;
+extern const unsigned int IID_IDemoLibrary;
+extern const unsigned int CID_DemoLibrary;
+extern const unsigned int IID_IServerLogoManager;
+extern const unsigned int CID_ServerLogoManager;
+extern const unsigned int IID_IPlayerUnlockInfo;
+extern const unsigned int CID_PlayerUnlockInfo;
+extern const unsigned int IID_IPlayerRankInfo;
+extern const unsigned int CID_PlayerRankInfo;
+extern const unsigned int IID_IPlasmaServer;
+extern const unsigned int CID_PlasmaServer;
+ 
+extern const unsigned int IID_IGSServerSideNameValidation;
+extern const unsigned int IID_IHapticSettings;
+ 
+extern const unsigned int CID_GSServerSideNameValidation;
+extern const unsigned int CID_HapticSettings;
+extern const unsigned int IID_IDebugCounterManager;
+extern const unsigned int CID_DebugCounterManager;
+extern const unsigned int IID_IProfilerClient;
 
-namespace io {
-
-extern const unsigned int IID_IStream;
-extern const unsigned int IID_INonlinearStream;
-extern const unsigned int IID_IMemMapStream;
-extern const unsigned int IID_IMemStream;
-extern const unsigned int IID_IAsyncStream;
-extern const unsigned int IID_IAsyncResult;
-
-} // namespace io
-} // namespace hfe
-} // namespace dice
-
-
-namespace dice {
-namespace hfe {
-namespace world {
-const unsigned int IID_ISoldier = 50391;
-} // namespace world
-} // namespace hfe
-} // namespace dice
-
-
-namespace dice {
-namespace hfe {
-const unsigned int IID_IGameClient = 120002;
-} // namespace hfe
-} // namespace dice
-
-
-namespace dice {
-namespace hfe {
-const unsigned int IID_IGameServer = 120001;
-} // namespace hfe
-} // namespace dice
-
-
-namespace dice {
-namespace hfe {
-namespace world {
-const unsigned int IID_IPlayerControlObject = 50373;
-const unsigned int IID_IPlayerControlObjectTemplate = 50372;
-} // namespace world
-} // namespace hfe
-} // namespace dice
-
-
-namespace dice {
-namespace hfe {
-namespace world {
-const unsigned int CID_FreeCameraTemplate = 38027;
-} // namespace world
-} // namespace hfe
-} // namespace dice
-
-
-namespace dice {
-namespace hfe {
-namespace io {
-extern const unsigned int IID_IConsoleSaveable;
-} // namespace io
-} // namespace hfe
-} // namespace dice
-
-namespace dice {
-namespace hfe {
-namespace world {
-extern const unsigned int CID_RadioGLCompTemplate;
-extern const unsigned int IID_IObjectComponent;
-extern const unsigned int IID_IObjectTemplateComponent;
-extern const unsigned int IID_IRadioGLCompTemplate;
-} // namespace world
-} // namespace hfe
-} // namespace dice
-
-
-namespace dice {
-namespace hfe {
-namespace world {
-extern const unsigned int CID_AbilityGLCompTemplate;
-extern const unsigned int IID_IAbilityGLCompTemplate;
-} // namespace world
-} // namespace hfe
-} // namespace dice
-
-
-namespace dice {
-namespace hfe {
-namespace world {
-const unsigned int CID_OverheadCameraTemplate = 38028;
-} // namespace world
-} // namespace hfe
-} // namespace dice
-
-
-namespace dice {
-namespace hfe {
-namespace world {
-extern const unsigned int CID_LandingGearTemplate;
-} // namespace world
-} // namespace hfe
-} // namespace dice
-
-
-namespace dice {
-namespace hfe {
-namespace world {
+namespace world {    
 extern const unsigned int CID_ObjectTemplate;
+extern const unsigned int CID_AIInformationTemplate;
+extern const unsigned int CID_BundleTemplate;
+extern const unsigned int CID_CameraTemplate;
+extern const unsigned int CID_CharacterTemplate;
+extern const unsigned int CID_EffectBundleTemplate;
+extern const unsigned int CID_EmitterTemplate;
+extern const unsigned int CID_EngineTemplate;
+extern const unsigned int CID_EntryPointTemplate;
+extern const unsigned int CID_FloatingBundleTemplate;
+extern const unsigned int CID_LightTemplate;
+extern const unsigned int CID_ParticleTemplate;
+extern const unsigned int CID_RotationalBundleTemplate;
+extern const unsigned int CID_SimpleObjectTemplate;
 extern const unsigned int CID_SpriteParticleTemplate;
-extern const unsigned int IID_IObjectTemplate;
-} // namespace world
-} // namespace hfe
-} // namespace dice
-
-
-namespace dice {
-namespace hfe {
-namespace world {
-extern const unsigned int IID_IPhysicsNodeManager;
-} // namespace world
-} // namespace hfe
-} // namespace dice
-
-
-namespace dice {
-namespace hfe {
-namespace io {
-const unsigned int IID_INetworkableObject = 1475851474u;
-} // namespace io
-} // namespace hfe
-} // namespace dice
-
-
-namespace dice {
-namespace hfe {
-namespace world {
+extern const unsigned int CID_SpringTemplate;
+extern const unsigned int CID_WingTemplate;
+extern const unsigned int CID_WheelEffectBundleTemplate;
+extern const unsigned int CID_AirDraftEffectBundleTemplate;
+extern const unsigned int CID_GroundEffectBundleTemplate;
+extern const unsigned int CID_DecalTemplate;
+extern const unsigned int CID_EnvMapTemplate;
+extern const unsigned int CID_ForceObjectTemplate;
+extern const unsigned int CID_FreeCameraTemplate;
+extern const unsigned int CID_OverheadCameraTemplate;
+extern const unsigned int CID_PhyObjectTemplate;
+extern const unsigned int CID_ListenerTemplate;
+extern const unsigned int CID_ItemTemplate;
+extern const unsigned int CID_SoldierTemplate;
+extern const unsigned int CID_KitTemplate;
+extern const unsigned int CID_MaskObjectTemplate;
+extern const unsigned int CID_ItemContainerTemplate;
+extern const unsigned int CID_FlagTemplate;
+extern const unsigned int CID_AnimatedBundleTemplate;
+extern const unsigned int CID_AntennaObjectTemplate;
+extern const unsigned int CID_SpriteParticleNewTemplate;
+extern const unsigned int CID_ObjectSpawnerTemplate;
+extern const unsigned int CID_FlagBaseTemplate;
+extern const unsigned int CID_KitPartTemplate;
+extern const unsigned int CID_SupplyDepotTemplate;
+extern const unsigned int CID_ControlPointTemplate;
+extern const unsigned int CID_LodObject;
+extern const unsigned int CID_LodObjectTemplate;
+extern const unsigned int CID_LodSelectorTemplateManager;
+extern const unsigned int CID_DistLodSelector;
+extern const unsigned int CID_DistLodSelectorTemplate;
+extern const unsigned int CID_CompareLodSelector;
+extern const unsigned int CID_CompareLodSelectorTemplate;
+extern const unsigned int CID_DistCompareLodSelectorTemplate;
+extern const unsigned int CID_LandingGearTemplate;
+extern const unsigned int CID_ObstacleTemplate;
+extern const unsigned int CID_DistCompareLodSelectorTemplate2;
+extern const unsigned int CID_DistCompareLodSelector;
+extern const unsigned int CID_DistCompareLodSelector2;
+extern const unsigned int CID_AreaObjectTemplate;
+extern const unsigned int CID_Objective;
+extern const unsigned int CID_ObjectiveTemplate;
+extern const unsigned int CID_DestroyTargetObjectiveTemplate;
+extern const unsigned int CID_DestroyTargetObjective;
+extern const unsigned int CID_ANDCompositeObjectiveTemplate;
+extern const unsigned int CID_ANDCompositeObjective;
+extern const unsigned int CID_TimerObjective;
+extern const unsigned int CID_TimerObjectiveTemplate;
+extern const unsigned int CID_ActiveKitPartTemplate;
+extern const unsigned int CID_CompositeObjectiveTemplate;
+extern const unsigned int CID_TargetObjectTemplate;
+extern const unsigned int IID_IWeaponObject;
+extern const unsigned int IID_IProjectileObject;
+extern const unsigned int IID_IProjectileObjectTemplate;
+extern const unsigned int CID_LightSourceTemplate;
+extern const unsigned int CID_RotorTemplate;
+extern const unsigned int CID_SpriteParticleSystemTemplate;
+extern const unsigned int CID_MeshParticleSystemTemplate;
+extern const unsigned int CID_TrailSystemTemplate;
+extern const unsigned int CID_ParticleSystemEmitterTemplate;    
+extern const unsigned int IID_IGenericFireArmObject;
+extern const unsigned int CID_GenericFireArmTemplate;
+extern const unsigned int CID_FireCompTemplate;
+extern const unsigned int CID_AmmoCompTemplate;
+extern const unsigned int CID_DeviationCompTemplate;
+extern const unsigned int CID_RecoilCompTemplate;
+extern const unsigned int CID_ZoomCompTemplate;
 extern const unsigned int CID_AnimationCompTemplate;
+extern const unsigned int CID_TargetCompTemplate;
+extern const unsigned int CID_SingleFireCompTemplate;
+extern const unsigned int CID_MultiFireCompTemplate;
+extern const unsigned int CID_LPFireCompTemplate;
+extern const unsigned int CID_ThrownFireCompTemplate;
+extern const unsigned int CID_ExplosivesFireCompTemplate;
+extern const unsigned int CID_DefaultAmmoCompTemplate;
+extern const unsigned int CID_SoldierDeviationCompTemplate;
+extern const unsigned int CID_SimpleDeviationCompTemplate;
+extern const unsigned int CID_SoldierBasedRecoilCompTemplate;
+extern const unsigned int CID_WeaponBasedRecoilCompTemplate;
+extern const unsigned int CID_DefaultZoomCompTemplate;
+extern const unsigned int CID_ToggleCameraCompTemplate;
+extern const unsigned int CID_DefaultSoundCompTemplate;
+extern const unsigned int CID_DefaultAnimationCompTemplate;
 extern const unsigned int CID_ThrownAnimationCompTemplate;
-extern const unsigned int IID_IWeaponAnimationComp;
+extern const unsigned int CID_MultiFireArmTargetCompTemplate;
+extern const unsigned int CID_LPTargetCompTemplate;
+extern const unsigned int CID_SimpleTargetCompTemplate;
+extern const unsigned int CID_ReplenishingAmmoCompTemplate;
+extern const unsigned int CID_TargetDeviationCompTemplate;
+extern const unsigned int CID_SpawnObjectFireCompTemplate;
+extern const unsigned int CID_NonScreenAlignedParticleSystemTemplate;
+extern const unsigned int IID_IGenericProjectileObject;
+extern const unsigned int CID_GenericProjectileTemplate;
+extern const unsigned int CID_DefaultCollisionCompTemplate;
+extern const unsigned int CID_DefaultDetonationCompTemplate;
+extern const unsigned int CID_DefaultProjectileSoundCompTemplate;
+extern const unsigned int CID_DefaultRicochetCompTemplate;
+extern const unsigned int CID_DefaultPenetrateCompTemplate;
+extern const unsigned int CID_SeekClosestTargetCompTemplate;
+extern const unsigned int CID_FixedTargetCompTemplate;
+extern const unsigned int CID_DefaultFollowCompTemplate;
+extern const unsigned int CID_PreDestinedFollowCompTemplate;
+extern const unsigned int CID_ReplenishCollisionCompTemplate;
+extern const unsigned int CID_ResurrectCollisionCompTemplate;
+extern const unsigned int CID_StickyCollisionCompTemplate;
+extern const unsigned int CID_ReplenishDetonationCompTemplate;
+ 
+extern const unsigned int CID_LadderTemplate;
+extern const unsigned int CID_DynamicBundleTemplate;
+extern const unsigned int CID_RemoteControlledObjectTemplate;
+extern const unsigned int CID_TurnableRemoteControlledObjectTemplate;
+extern const unsigned int CID_AmbientEffectAreaTemplate;
+extern const unsigned int CID_TriggerTemplate;
+extern const unsigned int CID_LadderContainerTemplate;
+extern const unsigned int CID_SupplyObjectTemplate;
+extern const unsigned int CID_ZiplineContainerTemplate;
+extern const unsigned int CID_ZiplineTemplate;
+extern const unsigned int CID_TriggerableTemplate;
+extern const unsigned int CID_MoveableTemplate;
+extern const unsigned int CID_ZiplineRopeTemplate;
+extern const unsigned int CID_GrapplingHookRopeTemplate;
+extern const unsigned int CID_RopeLinkTemplate;
+extern const unsigned int CID_GrapplingHookRopeContainerTemplate;
+extern const unsigned int CID_TriggerableTargetTemplate;
+extern const unsigned int CID_HookLinkTemplate;
+extern const unsigned int CID_UAVVehicleTemplate;
+extern const unsigned int CID_DropVehicleTemplate;
+extern const unsigned int CID_GridCullerWrapper;
+extern const unsigned int CID_QuadTreeCullerWrapper;
+extern const unsigned int IID_ICuller;
+extern const unsigned int CID_QuadTreeCuller;
+extern const unsigned int CID_BinTreeCuller;
+extern const unsigned int IID_IObjectManager;
+extern const unsigned int CID_ObjectManager;
+extern const unsigned int CID_WindManager;
+extern const unsigned int IID_IObjectTemplate;
+extern const unsigned int IID_IBundleTemplate;
+extern const unsigned int IID_IEntryPointObject;
+extern const unsigned int IID_ICameraObject;
+extern const unsigned int IID_ISimpleObjectTemplate;
+extern const unsigned int IID_IObjectTemplateManager;
+extern const unsigned int CID_ObjectTemplateManager;
+extern const unsigned int IID_IPlayerManager;
+extern const unsigned int CID_PlayerManager;
+extern const unsigned int IID_IObject;
+extern const unsigned int CID_Object;
+extern const unsigned int CID_PhyObject;
+extern const unsigned int IID_IObjectComponent;
+extern const unsigned int IID_IObjectPriorityCalculator;
+extern const unsigned int CID_ObjectPriorityCalculator;
+extern const unsigned int IID_IPhysicsSystem;
+extern const unsigned int CID_BasicPhysicsSystem;
+extern const unsigned int IID_IPlayer;
+extern const unsigned int CID_Player;
+extern const unsigned int IID_IPhysicsNode;
+extern const unsigned int CID_PhysicsNode;
+extern const unsigned int CID_PointPhysicsNode;
+extern const unsigned int CID_RotationalPointPhysicsNode;
+extern const unsigned int CID_StaticPhysicsNode;
+extern const unsigned int CID_SoldierPhysicsNode;
+extern const unsigned int IID_IResponsePhysics;
+extern const unsigned int CID_ResponsePhysics;
+extern const unsigned int CID_PointResponsePhysics;
+extern const unsigned int CID_RotationalPointResponsePhysics;
+extern const unsigned int CID_StaticResponsePhysics;
+extern const unsigned int CID_SoldierResponsePhysics;
+extern const unsigned int IID_IPhysicsNodeManager;
+extern const unsigned int CID_PhysicsNodeManager;
+extern const unsigned int IID_IResponsePhysicsManager;
+extern const unsigned int CID_ResponsePhysicsManager;
+extern const unsigned int IID_IItemTemplate;
+extern const unsigned int IID_IItemContainerTemplate;
+extern const unsigned int IID_IItemObject;
+extern const unsigned int IID_IItemContainerObject;
+extern const unsigned int IID_IAnimatedBundle;
+extern const unsigned int IID_IGameLogicCompTemplateManager;
+extern const unsigned int CID_GameLogicCompTemplateManager;
+extern const unsigned int IID_IGameLogicCompTemplate;
+extern const unsigned int IID_IGameLogicComp;
+extern const unsigned int CID_ArmorGLComp;
+extern const unsigned int IID_IArmorGLComp;
+extern const unsigned int CID_ArmorGLCompTemplate;
+extern const unsigned int IID_IArmorGLCompTemplate;
+extern const unsigned int CID_WeaponComp;
 extern const unsigned int IID_IWeaponComp;
+extern const unsigned int CID_WeaponCompTemplate;
 extern const unsigned int IID_IWeaponCompTemplate;
-} // namespace world
-} // namespace hfe
-} // namespace dice
+extern const unsigned int CID_AbilityGLComp;
+extern const unsigned int IID_IAbilityGLComp;
+extern const unsigned int CID_AbilityGLCompTemplate;
+ 
+extern const unsigned int IID_IAbilityGLCompTemplate;
+extern const unsigned int IID_IKitPart;
+extern const unsigned int CID_RadioGLComp;    
+extern const unsigned int IID_ITeamObject;
+extern const unsigned int IID_IRadioGLComp;
+extern const unsigned int CID_RadioGLCompTemplate;
+extern const unsigned int IID_IRadioGLCompTemplate;
+extern const unsigned int CID_PlayerControlObjectTemplate;
+extern const unsigned int CID_AnimatedPlayerControlObjectTemplate;
+extern const unsigned int IID_IPlayerControlObjectTemplate;
+extern const unsigned int IID_IPlayerControlObject;
+extern const unsigned int CID_LightSource;
+extern const unsigned int IID_IObjectTemplateComponent;
+extern const unsigned int CID_IkTemplateComponent;
+extern const unsigned int IID_IIkTemplateComponent;
+extern const unsigned int CID_SpriteParticleSystem;
+extern const unsigned int CID_MeshParticleSystem;
+extern const unsigned int CID_DestroyableObjectTemplate;
+extern const unsigned int IID_IControlPoint;
+extern const unsigned int IID_IObjectSpawner;
+extern const unsigned int IID_IControlPointTemplate;
+extern const unsigned int IID_IObjectSpawnerTemplate;
+extern const unsigned int IID_IParticle;
+extern const unsigned int IID_IParticleTemplate;
+extern const unsigned int IID_ISoldier;
+extern const unsigned int IID_ISoldierTemplate;
+extern const unsigned int IID_IGameSpyId;
+ 
+extern const unsigned int CID_GameSpyId;
+extern const unsigned int CID_TrailSystem;
+extern const unsigned int CID_ParticleSystemEmitter;
+extern const unsigned int CID_DestroyableWindowsBundleTemplate;
+extern const unsigned int CID_DestroyableWindowTemplate;
+extern const unsigned int CID_NonScreenAlignedParticleSystem;
+extern const unsigned int IID_ILodObject;
+extern const unsigned int IID_ILodObjectTemplate;
+extern const unsigned int IID_ILodSelector;
 
-#endif
+ 
+ 
+extern const unsigned int IID_IHudCompTemplate;    
+extern const unsigned int IID_ILodSelectorTemplate;
+extern const unsigned int IID_IHudComp;    
+extern const unsigned int IID_ILodSelectorTemplateManager;
+extern const unsigned int IID_IDistLodSelectorTemplate;
+extern const unsigned int IID_IPathLodSelector;
+extern const unsigned int IID_IPathLodSelectorTemplate;
+extern const unsigned int IID_ICompareLodSelectorTemplate;    
+extern const unsigned int IID_IVehicleHudComp;
+extern const unsigned int CID_VehicleHudComp;    
+extern const unsigned int IID_IDistCompareLodSelectorTemplate;
+extern const unsigned int IID_IDistCompareLodSelectorTemplate2;    
+extern const unsigned int IID_IVehicleHudCompTemplate;
+extern const unsigned int CID_VehicleHudCompTemplate;    
+extern const unsigned int IID_IWindManager;
+extern const unsigned int IID_IWeaponHudComp;
+extern const unsigned int CID_WeaponHudComp;
+extern const unsigned int CID_WeaponFireComp;    
+extern const unsigned int IID_IWeaponHudCompTemplate;
+extern const unsigned int CID_WeaponHudCompTemplate;    
+extern const unsigned int IID_IWeaponFireComp;
+extern const unsigned int CID_WeaponFireCompTemplate;    
+extern const unsigned int IID_IAbilityHudComp;
+extern const unsigned int CID_AbilityHudComp;    
+extern const unsigned int CID_WeaponAmmoComp;
+extern const unsigned int IID_IWeaponFireCompTemplate;
+extern const unsigned int IID_IAbilityHudCompTemplate;    
+extern const unsigned int IID_IWeaponAmmoComp;
+extern const unsigned int CID_AbilityHudCompTemplate;    
+extern const unsigned int CID_WeaponAmmoCompTemplate;
+extern const unsigned int IID_IWarningHudComp;    
+extern const unsigned int IID_IWeaponAmmoCompTemplate;
+extern const unsigned int CID_WarningHudComp;    
+extern const unsigned int CID_WeaponRecoilComp;
+extern const unsigned int IID_IWarningHudCompTemplate;    
+extern const unsigned int IID_IWeaponRecoilComp;
+extern const unsigned int CID_WarningHudCompTemplate;    
+extern const unsigned int CID_WeaponRecoilCompTemplate;
+extern const unsigned int IID_IHelpHudComp;    
+extern const unsigned int IID_IWeaponRecoilCompTemplate;
+extern const unsigned int CID_HelpHudComp;    
+extern const unsigned int CID_WeaponDeviationComp;
+extern const unsigned int IID_IHelpHudCompTemplate;    
+extern const unsigned int IID_IWeaponDeviationComp;
+extern const unsigned int CID_HelpHudCompTemplate;    
+extern const unsigned int CID_WeaponDeviationCompTemplate;
+extern const unsigned int IID_IStrategicObjectComp;    
+extern const unsigned int IID_IWeaponDeviationCompTemplate;
+extern const unsigned int CID_StrategicObjectComp;    
+extern const unsigned int CID_WeaponSoundComp;
+extern const unsigned int IID_IStrategicObjectCompTemplate;    
+extern const unsigned int IID_IWeaponSoundComp;
+extern const unsigned int CID_StrategicObjectCompTemplate;    
+extern const unsigned int CID_WeaponSoundCompTemplate;
+extern const unsigned int IID_IPostProcessComp;    
+extern const unsigned int IID_IWeaponSoundCompTemplate;
+extern const unsigned int CID_PostProcessComp;    
+extern const unsigned int CID_WeaponAnimationComp;
+extern const unsigned int IID_IPostProcessCompTemplate;    
+extern const unsigned int IID_IWeaponAnimationComp;
+extern const unsigned int CID_PostProcessCompTemplate;    
+extern const unsigned int CID_WeaponAnimationCompTemplate;
+
+extern const unsigned int IID_IWeaponAnimationCompTemplate;
+extern const unsigned int CID_WeaponZoomComp;
+extern const unsigned int IID_IWeaponZoomComp;
+extern const unsigned int CID_WeaponZoomCompTemplate;
+extern const unsigned int IID_IWeaponZoomCompTemplate;
+extern const unsigned int CID_WeaponTargetComp;
+extern const unsigned int IID_IWeaponTargetComp;
+extern const unsigned int CID_WeaponTargetCompTemplate;
+extern const unsigned int IID_IWeaponTargetCompTemplate;
+extern const unsigned int CID_ProjectileComp;    
+extern const unsigned int IID_IProjectileComp;    
+extern const unsigned int CID_ProjectileCompTemplate;
+extern const unsigned int IID_IProjectileCompTemplate;
+extern const unsigned int CID_ProjectileCollisionComp;
+extern const unsigned int IID_IProjectileCollisionComp;
+extern const unsigned int CID_ProjectileCollisionCompTemplate;
+extern const unsigned int IID_IProjectileCollisionCompTemplate;
+extern const unsigned int CID_ProjectileDetonationComp;
+extern const unsigned int IID_IProjectileDetonationComp;
+extern const unsigned int CID_ProjectileDetonationCompTemplate;
+extern const unsigned int IID_IProjectileDetonationCompTemplate;
+extern const unsigned int CID_ProjectileSoundComp;
+extern const unsigned int IID_IProjectileSoundComp;
+extern const unsigned int CID_ProjectileSoundCompTemplate;
+extern const unsigned int IID_IProjectileSoundCompTemplate;
+extern const unsigned int CID_ProjectileSeekComp;
+extern const unsigned int IID_IProjectileSeekComp;
+extern const unsigned int CID_ProjectileSeekCompTemplate;
+extern const unsigned int IID_IProjectileSeekCompTemplate;
+extern const unsigned int CID_ProjectileFollowComp;
+extern const unsigned int IID_IProjectileFollowComp;
+extern const unsigned int CID_ProjectileFollowCompTemplate;
+extern const unsigned int IID_IProjectileFollowCompTemplate;
+extern const unsigned int CID_ProjectileRicochetComp;
+extern const unsigned int IID_IProjectileRicochetComp;
+extern const unsigned int CID_ProjectileRicochetCompTemplate;
+extern const unsigned int IID_IProjectileRicochetCompTemplate;
+extern const unsigned int CID_ProjectilePenetrateComp;
+extern const unsigned int IID_IProjectilePenetrateComp;
+extern const unsigned int CID_ProjectilePenetrateCompTemplate;
+extern const unsigned int IID_IProjectilePenetrateCompTemplate;
+extern const unsigned int CID_ParachuteTemplate;
+extern const unsigned int IID_IHeightmapCluster;
+extern const unsigned int IID_IHeightmap;
+extern const unsigned int IID_IHeightmapEditable;
+extern const unsigned int IID_IHeightmapClusterEditable;
+extern const unsigned int CID_HeightmapCluster;
+extern const unsigned int CID_Heightmap;
+extern const unsigned int CID_HeightmapEditable;
+extern const unsigned int CID_HeightmapClusterEditable;
+extern const unsigned int IID_ICollisionManager;
+extern const unsigned int IID_ICollision;    
+extern const unsigned int IID_ICollisionMesh;
+extern const unsigned int IID_ICollisionPrimitive;
+extern const unsigned int CID_CollisionManager;
+extern const unsigned int CID_CollisionMesh;    
+extern const unsigned int CID_CollisionPrimitive;
+extern const unsigned int IID_IWindAffector;
+extern const unsigned int IID_IWindAffectorTemplate;
+extern const unsigned int CID_WindAffector;
+extern const unsigned int CID_WindAffectorTemplate;
+extern const unsigned int CID_PortalManager;
+extern const unsigned int CID_Sector;
+extern const unsigned int IID_ISector;
+extern const unsigned int CID_PortalPassing;
+extern const unsigned int IID_IPortalManager;
+extern const unsigned int IID_IPortalPassing;
+}  
+
+namespace io {    
+extern const unsigned int IID_ILexicon;
+extern const unsigned int CID_ExcelLexicon;
+extern const unsigned int IID_IAsyncMultiStreamer;
+extern const unsigned int CID_DX8InputDeviceManager;
+extern const unsigned int IID_IMultiStreamCodec;
+extern const unsigned int IID_IResource;
+extern const unsigned int CID_InputDevice;
+extern const unsigned int IID_IBitStream;
+extern const unsigned int CID_ResourceManager;
+extern const unsigned int CID_XboxInputDeviceManager;
+extern const unsigned int IID_INetServer;
+extern const unsigned int CID_FileChangeManager;
+extern const unsigned int IID_IControlMapManager;
+extern const unsigned int IID_IConsoleSaveable;
+extern const unsigned int IID_IZIPStreamCodec;
+extern const unsigned int IID_IFileChangeListener;
+extern const unsigned int IID_INetworkManager;
+extern const unsigned int CID_NetClient;
+extern const unsigned int CID_CacheManager;
+extern const unsigned int IID_IDirectoryChangeNotifier;
+extern const unsigned int IID_ICacheManager;
+extern const unsigned int IID_IResourcePriority;
+extern const unsigned int IID_INetClient;
+extern const unsigned int CID_NullCacheManager;
+extern const unsigned int CID_NetworkManager;
+extern const unsigned int CID_GameControllerDevice;
+extern const unsigned int CID_UDPSocket;
+extern const unsigned int IID_IFileSystem;
+extern const unsigned int CID_Networkable;
+extern const unsigned int IID_IStreamPersist;
+extern const unsigned int IID_IInputDeviceManager;
+extern const unsigned int CID_RemoteInputDeviceManager;
+extern const unsigned int CID_NetworkableInfo;
+extern const unsigned int IID_INetworkableObject;
+extern const unsigned int IID_INetworkable;
+extern const unsigned int IID_IAdvancedInputDevice;
+extern const unsigned int IID_IStream;
+extern const unsigned int IID_IArchive;
+extern const unsigned int CID_MultiStreamCodec;
+extern const unsigned int CID_NullResourceManager;
+extern const unsigned int CID_NetServer;
+extern const unsigned int CID_XboxGamepadDevice;
+extern const unsigned int IID_INonlinearStream;
+extern const unsigned int CID_MemStream;
+extern const unsigned int IID_IResourceStats;
+extern const unsigned int IID_INetworkableInfoManager;
+extern const unsigned int IID_IResourceManager;
+extern const unsigned int IID_IAsyncMultiStream;
+extern const unsigned int IID_ISocketManager;
+extern const unsigned int IID_IFlatArchiveHandler;
+extern const unsigned int IID_IStreamCodec;
+extern const unsigned int IID_IMemStream;
+extern const unsigned int CID_FileManager;
+extern const unsigned int IID_IArchiveHandler;
+extern const unsigned int IID_IControlMap;
+extern const unsigned int CID_AsyncMultiStreamer;
+extern const unsigned int CID_ConnectionCircularQueue;
+extern const unsigned int IID_IFileChangeManager;
+extern const unsigned int IID_IDirectoryChangeListener;
+extern const unsigned int IID_IAsyncStream;
+extern const unsigned int IID_IBufferedStream;
+extern const unsigned int CID_ConnectionSlidingWindow;
+extern const unsigned int CID_NullInputDeviceManager;
+extern const unsigned int CID_InputManager;
+extern const unsigned int IID_INetworkableInfo;
+extern const unsigned int IID_IInputManager;
+extern const unsigned int CID_Win32FileSystem;    
+extern const unsigned int CID_UnixFileSystem;
+extern const unsigned int CID_ZIPStreamCodec;
+extern const unsigned int CID_ControlMap;
+extern const unsigned int CID_ControlMapManager;
+extern const unsigned int IID_IFileManager;
+extern const unsigned int CID_NetworkableInfoManager;
+extern const unsigned int IID_IInputDevice;
+extern const unsigned int IID_IFlatArchive;
+extern const unsigned int IID_IRemoteInputDeviceManager;
+extern const unsigned int CID_MouseDevice;
+extern const unsigned int IID_IMemMapStream;
+extern const unsigned int IID_IAsyncResult;
+extern const unsigned int IID_IKeyboardDevice;
+extern const unsigned int CID_KeyboardDevice;
+extern const unsigned int IID_ISocket;
+extern const unsigned int CID_ZipArchiveHandler;
+extern const unsigned int CID_BufferedStream;
+}  
+
+namespace geom {    
+extern const unsigned int IID_IFont;
+extern const unsigned int IID_IOverlayTexture;
+extern const unsigned int IID_IDebugSphereMesh;
+extern const unsigned int IID_IDebugSphereMeshTemplate;
+extern const unsigned int IID_IDebugBoxMesh;
+extern const unsigned int IID_IDebugBoxMeshTemplate;
+ 
+extern const unsigned int IID_IDebugCylinderMesh;
+extern const unsigned int IID_IDebugPlaneMesh;
+ 
+extern const unsigned int IID_IDebugCylinderMeshTemplate;
+extern const unsigned int IID_IDebugPlaneMeshTemplate;
+extern const unsigned int IID_IDebugPolygonMesh;
+extern const unsigned int IID_IDebugPolygonMeshTemplate;
+extern const unsigned int IID_IDebugTorusMesh;
+extern const unsigned int IID_IDebugTorusMeshTemplate;
+extern const unsigned int IID_IDebugLineDrawer;
+extern const unsigned int IID_IDebugCircleDrawer;
+extern const unsigned int IID_IQuadOutputCache;
+extern const unsigned int IID_IQuadDrawer;
+extern const unsigned int IID_IMemeTexture;
+extern const unsigned int IID_IEditorSpline;
+extern const unsigned int IID_IDebugRenderer;
+extern const unsigned int IID_IPerlinNoise;
+extern const unsigned int IID_IDebugXMesh;
+extern const unsigned int IID_IDebugXMeshTemplate;
+extern const unsigned int IID_IDebugTextDrawer;
+extern const unsigned int IID_IDebugGraph;
+extern const unsigned int IID_IDebugGraphRenderer;
+extern const unsigned int IID_IDebugLineGraph;
+extern const unsigned int IID_IDebugBlockGraph;
+extern const unsigned int IID_IDebugTextWriter;
+extern const unsigned int IID_IDebugTextWriterManager;
+extern const unsigned int IID_IFontSystem;
+extern const unsigned int IID_ILoadingScreen;
+extern const unsigned int IID_IFSMoviePlayer;
+extern const unsigned int IID_IFontRenderer;
+extern const unsigned int IID_IGeometryOptimizer;
+extern const unsigned int CID_PortedFontRend;
+extern const unsigned int CID_OverlayTexture;
+extern const unsigned int CID_DebugSphereMesh;
+extern const unsigned int CID_DebugSphereMeshTemplate;
+extern const unsigned int CID_DebugBoxMesh;
+extern const unsigned int CID_DebugBoxMeshTemplate;
+extern const unsigned int CID_DebugPlaneMesh;
+extern const unsigned int CID_DebugPlaneMeshTemplate;
+extern const unsigned int CID_DebugCylinderMesh;
+extern const unsigned int CID_DebugCylinderMeshTemplate;
+extern const unsigned int CID_DebugPolygonMesh;
+extern const unsigned int CID_DebugPolygonMeshTemplate;
+extern const unsigned int CID_DebugTorusMesh;
+extern const unsigned int CID_DebugTorusMeshTemplate;
+extern const unsigned int CID_DebugLineDrawer;
+extern const unsigned int CID_DebugCircleDrawer;
+extern const unsigned int CID_QuadOutputCache;
+extern const unsigned int CID_QuadDrawer;
+extern const unsigned int CID_MemeTexture;
+extern const unsigned int CID_EditorSpline;
+extern const unsigned int CID_DebugRenderer;
+extern const unsigned int CID_PerlinNoise;
+extern const unsigned int CID_DebugXMeshTemplate;
+extern const unsigned int CID_DebugTextDrawer;
+extern const unsigned int CID_DebugLineGraphD3D;
+extern const unsigned int CID_DebugGraphRenderer;
+extern const unsigned int CID_DebugBlockGraphD3D;
+extern const unsigned int CID_DebugTextWriter;
+extern const unsigned int CID_DebugTextWriterManager;
+extern const unsigned int CID_EditorFont;
+extern const unsigned int CID_FontSystem;
+extern const unsigned int CID_LoadingScreen;
+extern const unsigned int CID_FSMoviePlayer;
+extern const unsigned int CID_FontRenderer;
+extern const unsigned int IID_ITerrain;
+extern const unsigned int IID_ITerrainEditable;
+extern const unsigned int IID_IRoadTemplate;
+extern const unsigned int IID_IRoad;
+extern const unsigned int IID_IRoadEditable;
+extern const unsigned int IID_IRoadCompiled;
+extern const unsigned int IID_IMeshRenderer;
+extern const unsigned int IID_IParticleSystemInstance;
+extern const unsigned int IID_IParticleSystemTemplate;
+extern const unsigned int IID_IParticleSystemManager;
+extern const unsigned int IID_ISkinnedMeshRenderer;
+extern const unsigned int IID_IDecalManager;
+extern const unsigned int IID_IHemiMapManager;
+extern const unsigned int IID_IRoadEditableRenderer;
+extern const unsigned int IID_IDecalShadowManager;
+extern const unsigned int CID_Terrain;
+extern const unsigned int CID_TerrainEditable;
+extern const unsigned int CID_RoadTemplate;
+extern const unsigned int CID_RoadEditable;
+extern const unsigned int CID_RoadCompiled;
+extern const unsigned int CID_BundledMeshRenderer;
+extern const unsigned int CID_StaticMeshRenderer;
+extern const unsigned int CID_SkinnedMeshRenderer;
+extern const unsigned int CID_ParticleSystemManager;
+extern const unsigned int CID_DecalManager;
+extern const unsigned int CID_HemiMapManager;
+extern const unsigned int CID_DecalShadowManager;
+extern const unsigned int CID_RoadCompiledTemplate;
+extern const unsigned int CID_RoadCompiledRenderer;
+extern const unsigned int CID_RoadEditableRenderer;
+extern const unsigned int CID_NametagRenderer;
+extern const unsigned int CID_LightManager;
+extern const unsigned int CID_NametagManager;
+extern const unsigned int IID_ILightGeometry;
+extern const unsigned int IID_IGeometryTemplate;
+extern const unsigned int CID_LightGeometry;
+extern const unsigned int CID_UndergrowthSystem;
+extern const unsigned int CID_OvergrowthSystem;
+extern const unsigned int CID_SwiffRender;
+extern const unsigned int CID_VideoTarget;
+extern const unsigned int CID_Video;
+extern const unsigned int CID_WeatherManager;
+extern const unsigned int CID_LightningManager;
+extern const unsigned int CID_RainManager;
+extern const unsigned int IID_IGeometry;
+extern const unsigned int IID_IRenderContext;
+extern const unsigned int IID_ILightSampling;
+extern const unsigned int IID_IPortalCollider;
+extern const unsigned int CID_GeometryTemplateManager;
+extern const unsigned int CID_MeshTemplate;
+extern const unsigned int CID_BundledMeshTemplate;
+extern const unsigned int CID_SkinnedMeshTemplate;
+extern const unsigned int CID_StaticMeshTemplate;
+extern const unsigned int CID_MeshParticleMeshTemplate;
+extern const unsigned int CID_BundledMeshOptimizer;
+extern const unsigned int CID_SkinnedMeshOptimizer;
+extern const unsigned int CID_StaticMeshOptimizer;
+extern const unsigned int CID_ILightmapGeneration;    
+extern const unsigned int CID_SkyDome;
+extern const unsigned int CID_ObjectDrawer;
+extern const unsigned int IID_IGeometryTemplateManager;
+extern const unsigned int IID_IRenderable;
+extern const unsigned int IID_INametagRenderer;
+extern const unsigned int IID_ILightManager;
+extern const unsigned int IID_ILightmapGeneration;
+extern const unsigned int IID_ISkyDome;
+extern const unsigned int IID_IObjectDrawer;
+extern const unsigned int IID_INametagManager;
+extern const unsigned int IID_IUndergrowthSystem;
+extern const unsigned int IID_ISwiffRender;
+extern const unsigned int IID_IVideoTarget;
+extern const unsigned int IID_IVideo;
+extern const unsigned int IID_IWeatherManager;
+extern const unsigned int IID_ILightningManager;
+extern const unsigned int IID_IRainManager;
+extern const unsigned int IID_IPortalMesh;
+extern const unsigned int IID_ISilhouetteRenderContext;
+extern const unsigned int IID_IReplaceShaderContext;
+extern const unsigned int IID_IShadowRenderContext;
+extern const unsigned int IID_IScaleable;
+extern const unsigned int IID_ILightSampleable;
+}  
+
+namespace ai {    
+extern const unsigned int IID_IAIObject;
+extern const unsigned int CID_AIObject;
+extern const unsigned int IID_IAIConnection;
+extern const unsigned int CID_AIConnection;
+extern const unsigned int IID_IWeapon;
+extern const unsigned int CID_WeaponObject;
+}  
+
+namespace dx9rend {    
+extern const unsigned int IID_IRenderView;
+extern const unsigned int IID_IEnvMapManager;
+extern const unsigned int CID_RenderView;
+extern const unsigned int CID_EnvMapManager;
+extern const unsigned int IID_IRenderer;    
+extern const unsigned int CID_RendDX9;    
+}  
+
+}  
+}  
+
+#endif  

@@ -1,25 +1,108 @@
-/* RECON: partial 33:1384 */ #include "Game/Objects/MaskObjectTemplate.h"
-#include "Game/Objects/Game/MaskObject.h"
-/* RECON_SIMILAR 33:39256 -> 33:52908 dice::hfe::world::LadderTemplate::createObject() const [9/17] */
-namespace dice { namespace hfe { namespace world { IObject* MaskObjectTemplate::createObject() const
-/* recon:slot_33_39256 */ {
-    return new MaskObject(this);
-} /* end:slot_33_39256 */ } } }
+#line 1 "Game/Objects/Game/MaskObject.cpp"
+ 
+#include "MaskObject.h"
+#include "../GeometryPartAccess.h"    
+#if defined(BF2_STATIC_PLUGINS) && !defined(_MSC_VER)
+ 
+#include "../../../Geom/NativeGeometrySlots.h"
+#endif
+#include "Soldier.h"
+#include "../IPlayer.h"
+#include "../../../Animation/BoneAnimation/Skeleton.h"
+#include "../../../Core/Ids.h"
 
-namespace dice { namespace hfe { namespace world { bool MaskObjectTemplate::makeScript(io::IStream*)
-/* recon:slot_33_10770 */ {
-    std::abort();
-    char script[352];
-    script[0] = static_cast<char>(m_maskType);
-    return script[0] != 0;
-} /* end:slot_33_10770 */ } } }
+namespace dice {
+namespace hfe {
+namespace world {
 
-namespace dice { namespace hfe { namespace world { void MaskObjectTemplate::setMaskType(MaskObjectType type)
-/* recon:slot_33_14160 */ {
-    m_maskType = type;
-} /* end:slot_33_14160 */ } } }
+ 
+MaskObject::MaskObject(const MaskObjectTemplate* objectTemplate)
+    : AnimatedBundle(objectTemplate), m_maskTemplate(objectTemplate), m_geometryPositionInitialized(false)
+{
+}
 
-namespace dice { namespace hfe { namespace world { MaskObjectType MaskObjectTemplate::getMaskType() const
-/* recon:slot_33_10930 */ {
-    return m_maskType;
-} /* end:slot_33_10930 */ } } }
+ 
+MaskObject::~MaskObject()
+{
+}
+
+ 
+void MaskObject::init()
+{
+    Bundle::init();
+    updateFlags(0x1800, 2);
+}
+
+
+MaskObjectType MaskObject::getType() const
+{
+    return m_maskTemplate->getMaskType();
+}
+
+ 
+ 
+void MaskObject::handleUpdate(float, unsigned int)
+{
+    Soldier* soldier = getSoldier();
+    if (!m_geometryPositionInitialized && soldier)
+    {
+        m_geometryPositionInitialized = true;
+        updateGeometryPosition(soldier);
+    }
+    if (!soldier || !soldier->getOccupingPlayer())
+    {
+        updateFlags(0, 2);
+        return;
+    }
+    if ((soldier->getOccupingPlayer()->getIsGasMaskOn() && getType() == MOTGasMask)
+        || (soldier->getOccupingPlayer()->getNightVision() && getType() == MOTNightVisionGoggles))
+    {
+        updateFlags(2, 0);
+        updateGeometryPosition(soldier);
+    }
+    else
+        updateFlags(0, 2);
+}
+
+ 
+void MaskObject::handleVisualUpdate(float deltaTime, float interpolation)
+{
+    AnimatedBundle::handleVisualUpdate(deltaTime, interpolation);
+}
+
+ 
+void MaskObject::updateGeometryPosition(Soldier* soldier)
+{
+    if (m_geometry)
+    {
+        anim::Skeleton* skeleton = soldier->getCollisionSkeleton(soldier->getPose());
+         
+         
+#if defined(_MSC_VER)
+        typedef void (__thiscall* GeometryPoseFn)(void*, void*, int);
+        const unsigned int slot = 0x54 / 4;
+        ((GeometryPoseFn)((*reinterpret_cast<void***>(m_geometry))[slot]))(
+            m_geometry, skeleton->m_transforms, skeleton->m_boneCount);
+#else
+        geometry_part::setBoneTransforms(m_geometry, skeleton->m_transforms, skeleton->m_boneCount);    
+#endif
+    }
+}
+
+ 
+Soldier* MaskObject::getSoldier() const
+{
+    if (m_parent)
+    {
+        if (m_parent->getTemplate()->getClassID() == CID_SoldierTemplate)
+            return static_cast<Soldier*>(m_parent);
+        if (m_parent->getParent()
+            && m_parent->getParent()->getTemplate()->getClassID() == CID_SoldierTemplate)
+            return static_cast<Soldier*>(m_parent->getParent());
+    }
+    return 0;
+}
+
+}  
+}  
+}  

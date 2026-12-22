@@ -1,7 +1,13 @@
-#ifndef GAME_OBJECTS_FX_EFFECTPROPERTIES_H
+#line 1 "Game/Objects/Fx/EffectProperties.h"
+ 
+ 
+ 
+ 
+
+#ifndef GAME_OBJECTS_FX_EFFECTPROPERTIES_H      
 #define GAME_OBJECTS_FX_EFFECTPROPERTIES_H
 
-#include "../../../Math/Vec3.h"
+#include "../../../Math/Vec3.h"       
 
 namespace dice {
 namespace hfe {
@@ -10,42 +16,64 @@ namespace io { class IStream; }
 
 namespace world {
 
-typedef bf2x87::Real EffectPropertyScalar;
+#if DEDICATED && !defined(_MSC_VER)
+ 
+typedef float EffectPropertyScalar;
+#else
+typedef float EffectPropertyScalar;
+#endif
 
+ 
+
+#ifndef ENUMDEF_EffectProperty
+#define ENUMDEF_EffectProperty
 enum EffectProperty
 {
-    EP_AlphaIntensity  = 0,
-    EP_EmitScaleFactor = 1,
-    EP_EmitSpeedScale  = 2,
-    EP_AgeScaleFactor  = 3,
-    EP_StartAge        = 4,
-    EP_SoundIntensity  = 5
+    EP_AlphaIntensity  = 0,       
+    EP_EmitScaleFactor = 1,       
+    EP_EmitSpeedScale  = 2,       
+    EP_AgeScaleFactor  = 3,       
+    EP_StartAge        = 4,       
+    EP_SoundIntensity  = 5        
 };
+#endif
+                                
 
+
+#ifndef ENUMDEF_EffectAffector
+#define ENUMDEF_EffectAffector
 enum EffectAffector
 {
-    EA_Speed           = 0,
-    EA_RotationalSpeed = 1,
-    EA_Acceleration    = 2,
-    EA_Altitude        = 3,
-    EA_Engine          = 4,
-    EA_SpeedInDof      = 5
+    EA_Speed           = 0,       
+    EA_RotationalSpeed = 1,       
+    EA_Acceleration    = 2,       
+    EA_Altitude        = 3,       
+    EA_Engine          = 4,       
+    EA_SpeedInDof      = 5        
 };
+#endif
+
 
 class EffectProperties
 {
 public:
-    EffectProperties();
+    EffectProperties();                                       
 
-    virtual ~EffectProperties();
+    virtual ~EffectProperties();                              
 
-    virtual bool makeScript(io::IStream*);
+     
+     
+    virtual bool makeScript(io::IStream*);                    
 
-    virtual EffectPropertyScalar updateVar(float value, const Vec2& range);
+     
+     
+    virtual EffectPropertyScalar updateVar(float value, const Vec2& range);  
 
-    virtual const char* getEffectPropertyName(EffectProperty p);
-    virtual const char* getEffectAffectorName(EffectAffector a);
+     
+    virtual const char* getEffectPropertyName(EffectProperty p);    
+    virtual const char* getEffectAffectorName(EffectAffector a);    
 
+     
     virtual void setAlphaIntensityRange(Vec2 v);             virtual Vec2 getAlphaIntensityRange() const;
     virtual void setAlphaIntensityUsed(bool v);              virtual bool getAlphaIntensityUsed() const;
     virtual void setAlphaIntensityFromSpeed(Vec2 v);         virtual Vec2 getAlphaIntensityFromSpeed() const;
@@ -100,6 +128,7 @@ public:
     virtual void setSoundIntensityFromEngine(Vec2 v);        virtual Vec2 getSoundIntensityFromEngine() const;
     virtual void setSoundIntensityFromSpeedInDof(Vec2 v);    virtual Vec2 getSoundIntensityFromSpeedInDof() const;
 
+     
     virtual void setPropertyRange(EffectProperty p, Vec2 v);
     virtual Vec2 getPropertyRange(EffectProperty p) const;
     virtual void setPropertyUsed(EffectProperty p, bool used);
@@ -107,20 +136,22 @@ public:
     virtual void setProperty(EffectProperty p, EffectAffector a, Vec2 v);
     virtual Vec2 getProperty(EffectProperty p, EffectAffector a) const;
 
-    bool effectPropertiesUsed() const;
-
+    bool effectPropertiesUsed() const;  
+     
     bool effectPropertiesForceUsed() const;
 
-    Vec2          m_range[6];
-    Vec2          m_property[6][6];
-    unsigned char m_used[6];
+     
+    Vec2          m_range[6];                   
+    Vec2          m_property[6][6];             
+    unsigned char m_used[6];                    
 };
 
+ 
 extern const char* const EffectPropertyNames[6];
 extern const char* const EffectAffectorNames[6];
 
-}
-}
-}
+}  
+}  
+}  
 
 #endif

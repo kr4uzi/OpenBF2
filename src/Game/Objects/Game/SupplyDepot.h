@@ -1,3 +1,5 @@
+#line 1 "Game/Objects/Game/SupplyDepot.h"
+ 
 #ifndef GAME_OBJECTS_GAME_SUPPLYDEPOT_H
 #define GAME_OBJECTS_GAME_SUPPLYDEPOT_H
 #include "../Base/SimpleObject.h"
@@ -20,20 +22,20 @@ public:
     void setHealth(int, float, float);
     bool hasAmmoType(int);
 
-    float m_radius;
+    float m_radius;                    
     int m_team;
     bool m_workOnVehicles;
     bool m_workOnSoldiers;
-    std::vector<int> m_ammoTypes;
+    std::vector<int> m_ammoTypes;       
     std::vector<float> m_initialAmmo;
     std::vector<float> m_maxAmmo;
     std::vector<float> m_ammoRate;
     std::vector<float> m_inverseAmmoRate;
     std::vector<float> m_ammoRegeneration;
-    float m_healRate;
+    float m_healRate;                  
     float m_inverseHealRate;
     float m_initialHealth;
-    float m_maxHealth;
+    float m_maxHealth;                 
     float m_healthRegeneration;
     std::vector<std::string> m_vehicleNames;
     std::vector<float> m_initialRepair;
@@ -41,7 +43,7 @@ public:
     std::vector<float> m_repairRate;
     std::vector<float> m_inverseRepairRate;
     std::vector<float> m_repairRegeneration;
-    float m_updateInterval;
+    float m_updateInterval;            
 };
 
 class SupplyDepot : public SimpleObject
@@ -66,13 +68,14 @@ public:
     bool isHealing();
     bool isRepairing();
     bool isReloading();
-
+     
+     
     bool showRepairIconInMenu(IPlayer*);
     bool showHealIconInMenu(IPlayer*);
     bool showAmmoIconInMenu(IPlayer*);
     void debugInfo();
 private:
-    const SupplyDepotTemplate* m_depotTemplate;
+    const SupplyDepotTemplate* m_depotTemplate;  
     int m_team;
     std::vector<float> m_ammo;
     std::vector<int> m_ammoToGive;
@@ -80,11 +83,11 @@ private:
     float m_health;
     std::vector<float> m_repair;
     std::vector<unsigned int> m_vehicleIds;
-    float m_healthToGive;
+    float m_healthToGive;               
     bool m_hasRepair;
-    bool m_hasAmmo;
+    bool m_hasAmmo;                     
     bool m_hasHeal;
-    float m_lastUpdate;
+    float m_lastUpdate;                 
 };
 
 } } }

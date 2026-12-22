@@ -1,3 +1,4 @@
+#line 1 "Game/GameEvents/ExitVehicleEvent.h"
 #ifndef GAME_GAMEEVENTS_EXITVEHICLEEVENT_H
 #define GAME_GAMEEVENTS_EXITVEHICLEEVENT_H
 

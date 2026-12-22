@@ -1,5 +1,6 @@
-/* RECON: partial 33:2013 */ #include "../../../IO/Input/Input.h"
-#include <iostream>
+#line 1 "Game/Objects/GameLogicComp/AbilityGLCompTemplate.cpp"
+ 
+
 #include "../AbilityGLCompTemplate.h"
 
 #include "AbilityGLComp.h"
@@ -9,13 +10,13 @@
 
 namespace dice {
 namespace hfe {
-namespace io {
-static PlayerInputMap playerInputAxes[] = {
-    PIYaw, PIPitch, PIRoll, PIThrottle,
-    PIMouseLookX, PIMouseLookY, PICameraX, PICameraY, PINone
-};
-}
 namespace world {
+
+ 
+ 
+ 
+ 
+ 
 AbilityGLCompTemplate::AbilityGLCompTemplate()
     : m_refCount(1)
     , m_needsBuild(true)
@@ -26,19 +27,80 @@ AbilityGLCompTemplate::AbilityGLCompTemplate()
     m_info.radarRadius         = 0;
 }
 
+ 
+ 
+ 
 AbilityGLCompTemplate::~AbilityGLCompTemplate()
 {
 }
-/* RECON_SIMILAR 33:14951 -> 33:61167 dice::hfe::world::HelpHudCompTemplate::createComponent() [14/22] */
+
+ 
+ 
+void AbilityGLCompTemplate::addRef()  { ++m_refCount; }
+int  AbilityGLCompTemplate::getRef()  { return m_refCount; }
+
+int AbilityGLCompTemplate::release()
+{
+    const int remaining = m_refCount - 1;
+    const bool last = (m_refCount == 1);
+    m_refCount = remaining;
+    if (last && this)
+        delete this;
+    return remaining;
+}
+
+ 
+ 
+void* AbilityGLCompTemplate::queryInterface(unsigned int iid) const
+{
+    if (iid == IID_IBase || iid == IID_IObjectTemplateComponent || iid == IID_IAbilityGLCompTemplate)
+        return const_cast<AbilityGLCompTemplate*>(this);
+    if (iid == io::IID_IConsoleSaveable)
+        return static_cast<io::IConsoleSaveable*>(const_cast<AbilityGLCompTemplate*>(this));
+    return 0;
+}
+
+unsigned int AbilityGLCompTemplate::getClassID() const  { return CID_AbilityGLCompTemplate; }    
+unsigned int AbilityGLCompTemplate::getInterfaceID()    { return IID_IAbilityGLCompTemplate; }   
+
+ 
+ 
+void* AbilityGLCompTemplate::queryImplementation(unsigned int classId)
+{
+    if (classId == getClassID())
+        return this;
+    return 0;
+}
+
+ 
+ 
+ 
+ 
 IObjectComponent* AbilityGLCompTemplate::createComponent()
-/* recon:slot_33_14951 */ {
+{
     if (m_needsBuild)
         m_needsBuild = false;
     return new AbilityGLComp(this);
-} /* end:slot_33_14951 */
+}
 
+ 
+void AbilityGLCompTemplate::objectCreated(IObject*)          {}
+void AbilityGLCompTemplate::objectDestroyed(IObject*)        {}
+void AbilityGLCompTemplate::setTemplate(IObjectTemplate*)    {}
+
+ 
+void AbilityGLCompTemplate::setHasHealingAbility(bool v)    { m_info.hasHealingAbility = v; }
+bool AbilityGLCompTemplate::getHasHealingAbility()          { return m_info.hasHealingAbility; }
+void AbilityGLCompTemplate::setHasRepairingAbility(bool v)  { m_info.hasRepairingAbility = v; }
+bool AbilityGLCompTemplate::getHasRepairingAbility()        { return m_info.hasRepairingAbility; }
+void AbilityGLCompTemplate::setHasAmmoAbility(bool v)       { m_info.hasAmmoAbility = v; }
+bool AbilityGLCompTemplate::getHasAmmoAbility()             { return m_info.hasAmmoAbility; }
+void AbilityGLCompTemplate::setRadarRadius(int v)           { m_info.radarRadius = v; }
+int  AbilityGLCompTemplate::getRadarRadius()                { return m_info.radarRadius; }
+
+ 
 bool AbilityGLCompTemplate::makeScript(io::IStream* stream)
-/* recon:slot_33_65388 */ {
+{
     std::ostringstream out;
     if (m_info.hasHealingAbility) out << "ObjectTemplate.Ability.hasHealingAbility " << m_info.hasHealingAbility << std::endl;
     if (m_info.hasRepairingAbility) out << "ObjectTemplate.Ability.hasRepairingAbility " << m_info.hasRepairingAbility << std::endl;
@@ -46,7 +108,8 @@ bool AbilityGLCompTemplate::makeScript(io::IStream* stream)
     if (m_info.radarRadius) out << "ObjectTemplate.Ability.radarRadius " << m_info.radarRadius << std::endl;
     const std::string text = out.str();
     return stream->write(text.c_str(), static_cast<unsigned int>(text.size())) == text.size();
-} /* end:slot_33_65388 */
 }
-}
-}
+
+}  
+}  
+}  

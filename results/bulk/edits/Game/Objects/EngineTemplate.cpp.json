@@ -1,0 +1,17 @@
+{
+  "edits": [
+    {
+      "new": "#if DEDICATED && !defined(_MSC_VER)\nstatic inline bool differs(float value)\n{\n    return !(fabsf(value) <= 1.1920929e-7f);\n}\n#endif\n\nbool EngineTemplate::makeScript(io::IStream* stream)\n{\n    std::ostringstream out;\n",
+      "old": "bool EngineTemplate::makeScript(io::IStream* stream)\n{\n    std::ostringstream out;\n"
+    },
+    {
+      "new": "",
+      "old": "    const auto differs=[](float value) { return !((fabsf(value))<=((1.1920929e-7f))); };\n"
+    },
+    {
+      "new": "    int r = m_refCount; --r; m_refCount = r;\n",
+      "old": "    const int r = --m_refCount;\n"
+    }
+  ],
+  "version": 1
+}

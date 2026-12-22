@@ -1,0 +1,13 @@
+{
+  "edits": [
+    {
+      "new": "            || !file.seek(static_cast<SeekOrigin>(1), sizeof(unsigned short))\n            || !file.read(value, wchar_t(27))\n            || !file.seek(static_cast<SeekOrigin>(1), sizeof(unsigned short)))\n",
+      "old": "            || !file.seek(static_cast<SeekOrigin>(1), sizeof(char16_t))\n            || !file.read(value, wchar_t(27))\n            || !file.seek(static_cast<SeekOrigin>(1), sizeof(char16_t)))\n"
+    },
+    {
+      "new": "        unsigned short character;\n        while (platform::readUtf16LE(file, character)\n               && (character == '\\n' || character == '\\r' || character == ' ' || character == '\\t'))\n        {}\n        if (file.getAvailableBytes())\n            file.seek(static_cast<SeekOrigin>(1), -static_cast<int>(sizeof(unsigned short)));\n",
+      "old": "        char16_t character;\n        while (platform::readUtf16LE(file, character)\n               && (character == u'\\n' || character == u'\\r' || character == u' ' || character == u'\\t'))\n        {}\n        if (file.getAvailableBytes())\n            file.seek(static_cast<SeekOrigin>(1), -static_cast<int>(sizeof(char16_t)));\n"
+    }
+  ],
+  "version": 1
+}

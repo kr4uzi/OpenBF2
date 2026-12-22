@@ -1,10 +1,16 @@
-#ifndef ANIMATION_BONEANIMATION_VALUEHOLDER_H
+#line 1 "Animation/BoneAnimation/ValueHolder.h"
+ 
+
+ 
+
+
+#ifndef ANIMATION_BONEANIMATION_VALUEHOLDER_H      
 #define ANIMATION_BONEANIMATION_VALUEHOLDER_H
 
 #include <map>
 #include <string>
 
-#include "../../IO/File/IFileSystem.h"
+#include "../../IO/File/IFileSystem.h"      
 
 namespace dice {
 
@@ -12,18 +18,24 @@ namespace hfe { namespace io { class IStream; } }
 
 namespace anim {
 
+
+ 
+
 class ValueHolder
 {
 public:
     ValueHolder();
 
+     
     void makeScript(hfe::io::IStream* stream);
 
-      float min;
-      float max;
-      float normal;
-      unsigned int stopOnMessage;
-      unsigned int passOnMessage;
+     
+     
+      float min;                     
+      float max;                     
+      float normal;                  
+      unsigned int stopOnMessage;    
+      unsigned int passOnMessage;    
 };
 
 class ValueHolderManager
@@ -32,9 +44,13 @@ public:
     ValueHolderManager();
     ~ValueHolderManager();
 
+     
+     
+     
     void loadValueHolders();
     void saveValueHolders();
 
+     
     static const std::string& getFilename();
 
     ValueHolder* createValueHolder(const std::string& name);
@@ -45,19 +61,22 @@ public:
 
     std::string listValueHolders() const;
 
+     
     void setActive(ValueHolder* holder) { m_activeValueHolder = holder; }
-
+     
+     
     ValueHolder* getActive() const { return m_activeValueHolder; }
 
 private:
       std::map<std::string, ValueHolder*, hfe::NoCaseStringCompare> m_valueHolders;
-      ValueHolder* m_activeValueHolder;
-      bool m_valueHoldersLoaded;
+      ValueHolder* m_activeValueHolder;                  
+      bool m_valueHoldersLoaded;                         
 };
 
+ 
 extern ValueHolderManager* valueHolderManager;
 
-}
-}
+}  
+}  
 
-#endif
+#endif  

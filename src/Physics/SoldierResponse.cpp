@@ -1,0 +1,1998 @@
+#line 1 "Physics/SoldierResponse.cpp"
+ 
+ 
+ 
+ 
+
+#include "SoldierResponse.h"
+
+#include <float.h>
+#include <math.h>
+#include <cstdio>       
+#include <cstdarg>      
+#include <cstdlib>
+#include <vector>
+
+#include "../Animation/BoneAnimation/Skeleton.h"        
+#include "../Core/Debug.h"                             
+#include "../Core/SmartItf.h"                          
+#include "../Core/Ids.h"
+#include "../Game/IGameLogic.h"                        
+#include "../Game/Objects/IObject.h"
+#include "../Game/Objects/IPlayer.h"                   
+#include "../Game/Objects/Game/Soldier.h"              
+#include "../Game/Objects/Projectiles/GenericProjectile.h"  
+#include "../Game/Objects/GameLogicComp/IArmorGLComp.h" 
+#include "../Game/Objects/ObjectLayoutAccess.h"
+#include "../Game/Utility/Vars.h"
+#include "../IO/Network/INetworkable.h"                
+#include "../Math/Mat4.h"
+#include "../Scene/Object/ObjectManager.h"             
+#include "../Scene/Object/ObjectPredicator.h"          
+#include "BasicPhysicsSystem.h"                        
+#include "CollisionStats.h"
+#include "HeightmapCluster.h"
+#include "ICollisionMesh.h"
+#include "IPhysicsNode.h"
+#include "LatencyCompensation.h"
+#include "MaterialManager.h"
+#include "SoldierPhysicsNode.h"
+#include "SoldierArithmetic.h"
+#include "DragArithmetic.h"
+#include "SoldierContactArithmetic.h"
+#include "SoldierResolutionArithmetic.h"
+#include "SoldierRayArithmetic.h"
+
+namespace dice {
+namespace hfe {
+namespace world {
+
+typedef object_detail::LayoutAccess L;
+
+extern IBase* heightmapCluster;                        
+extern IBase* materialManager;                         
+extern IBase* basicPhysicsSystem;                      
+
+ 
+ 
+ 
+void setAdjustVector(Vec3* accumulator, const Vec3* value);
+void addAdjustVector(Vec3* accumulator, const Vec3* value, int count);
+
+ 
+ 
+IPlayer* projectileOwner(void* projectile);
+
+ 
+ 
+static float* const g_feetContactNormal   = Vars::getFloat("phy-soldier-feet-contact-normal", 0.5f);    
+static float* const g_extendRay           = Vars::getFloat("coll-soldier-extend-ray", 0.89999998f);      
+static float* const g_feetLevel           = Vars::getFloat("phy-soldier-feet-level", -0.039999999f);     
+static int*   const g_takeFallDamage      = Vars::getInt("phy-soldier-take-fall-damage", 1);            
+static float* const g_overrunImpactMod    = Vars::getFloat("coll-soldier-overrun-impact-mod", 2.5f);    
+static float* const g_crushDepth          = Vars::getFloat("coll-soldier-crush-depth", 0.050000001f);   
+static float* const g_testRadiusMod       = Vars::getFloat("coll-soldier-collision-test-radius-mod", 0.99899995f);    
+static float* const g_collisionAdjustMod  = Vars::getFloat("coll-soldier-collision-adjust-mod", 2.0f);  
+static int*   const g_testCount           = Vars::getInt("coll-soldier-collision-test-count", 8);       
+static int*   const g_testCountStartBackAt =
+    Vars::getInt("coll-soldier-collision-test-count-start-backAt", 3);                                  
+static float* const g_impMod              = Vars::getFloat("phy-imp-mod", 1.0f);                        
+static int*   const g_drawSoldier         = Vars::getInt("coll-draw-soldier", 0);                        
+static float* const g_crouchHeight        = Vars::getFloat("coll-soldier-crouch-height", 1.39999998f);  
+static float* const g_proneHeight         = Vars::getFloat("coll-soldier-prone-height", 0.80000001f);   
+static float* const g_pivotHeight         = Vars::getFloat("coll-soldier-pivot-height", 1.0f);          
+static float* const g_startFloat          = Vars::getFloat("phy-soldier-start-float", 0.99000001f);     
+static float* const g_stopFloat           = Vars::getFloat("phy-soldier-stop-float", 0.89999998f);      
+static float* const g_crushMinPosSpeedSq  = Vars::getFloat("phy-soldier-crush-minposspeedsqr", 12.0f);  
+static float* const g_crushMinVehicleSpeedSq =
+    Vars::getFloat("phy-soldier-crush-minvehicleposspeedsqr", 2.0f);                                    
+
+ 
+ 
+ 
+static int g_solveImpulseDepth = 0;
+
+ 
+ 
+ 
+static const float k30HzTick = 0.033333335f;
+
+static inline void zero(Vec3& v) { v.x = v.y = v.z = 0.0f; }
+
+ 
+ 
+#if defined(_MSC_VER)
+#  define BF2_SOLDIER_VCALL __thiscall
+#else
+#  define BF2_SOLDIER_VCALL
+#endif
+
+template <class Fn>
+static inline Fn soldierVSlot(void* object, unsigned int byteOffset)
+{
+    return ((Fn)((*reinterpret_cast<void***>(object))[byteOffset / 4]));
+}
+
+typedef void (BF2_SOLDIER_VCALL* DebugDrawObjectFn)(void*, unsigned int,
+                                                     const Mat4&, const std::string&);
+#undef BF2_SOLDIER_VCALL
+
+static bool projectileDamagesMandownSoldiers(void* projectile)
+{
+     
+     
+     
+     
+    return static_cast<GenericProjectile*>(static_cast<IProjectileObject*>(projectile))
+        ->getDamageMandownSoldiers();
+}
+
+static void drawSoldierProbe(const Mat4& transform)
+{
+     
+     
+    IBase* const renderer = ::dice::hfe::classManager->getSingleton(std::string("DebugRenderer"));
+    if (renderer)
+        soldierVSlot<DebugDrawObjectFn>(renderer, 0x14)(
+            renderer, geom::CID_DebugSphereMeshTemplate, transform, std::string());
+}
+
+static Vec3 transformPoint(const Mat4& transform, const Vec3& point)
+{
+    Vec3 result;
+    result.x = transform.m[4] * point.y + transform.m[0] * point.x
+             + transform.m[8] * point.z + transform.m[12];
+    result.y = transform.m[9] * point.z + transform.m[5] * point.y
+             + transform.m[1] * point.x + transform.m[13];
+    result.z = point.z * transform.m[10] + point.y * transform.m[6]
+             + point.x * transform.m[2] + transform.m[14];
+    return result;
+}
+
+static Vec3 normalizedLikeEngine(const Vec3& value)
+{
+    Vec3 result = value;
+    const float lengthSq = value.z * value.z + value.y * value.y + value.x * value.x;
+    if (fabsf(lengthSq - 1.0f) >= FLT_EPSILON)
+    {
+        if (fabsf(lengthSq) >= FLT_EPSILON)
+        {
+            const float invLength = 1.0f / sqrtf(lengthSq);
+            result.x *= invLength;
+            result.y *= invLength;
+            result.z *= invLength;
+        }
+        else
+        {
+            zero(result);
+        }
+    }
+    return result;
+}
+
+namespace {
+
+ 
+ 
+ 
+bool checkRayEntersSphere(Vec3* outPosition, Vec3* outNormal,
+                          const Vec3& start, const Vec3& end,
+                          const Vec3& center, float radius)
+{
+#if DEDICATED && !defined(_MSC_VER)
+    return soldier_ray_arithmetic::entersSphere(outPosition,outNormal,start,end,center,radius);
+#else
+    Vec3 fromCenter;
+    fromCenter.x = start.x - center.x;
+    fromCenter.y = start.y - center.y;
+    fromCenter.z = start.z - center.z;
+    const float c = fromCenter.x * fromCenter.x + fromCenter.y * fromCenter.y
+                  + fromCenter.z * fromCenter.z - radius * radius;
+    if (!(0.0f < c))
+        return false;
+
+    Vec3 direction;
+    direction.x = end.x - start.x;
+    direction.y = end.y - start.y;
+    direction.z = end.z - start.z;
+    const float b = 2.0f * (fromCenter.x * direction.x + fromCenter.y * direction.y
+                            + fromCenter.z * direction.z);
+    const float a = direction.x * direction.x + direction.y * direction.y
+                  + direction.z * direction.z;
+    const float discriminant = b * b - 4.0f * c * a;
+    if (!(0.0f < discriminant))
+        return false;
+
+    const float root = sqrtf(discriminant);
+    const float numerator = b >= 0.0f ? root - b : -root - b;
+    const float fraction = numerator / (2.0f * a);
+    if (fraction < 0.0f || !(fraction < 1.0f))
+        return false;
+
+    if (outPosition)
+    {
+        outPosition->x = start.x + direction.x * fraction;
+        outPosition->y = start.y + direction.y * fraction;
+        outPosition->z = start.z + direction.z * fraction;
+    }
+    if (outNormal)
+    {
+        Vec3 reverse;
+        reverse.x = -direction.x;
+        reverse.y = -direction.y;
+        reverse.z = -direction.z;
+        *outNormal = normalizedLikeEngine(reverse);
+    }
+    return true;
+#endif
+}
+
+}  
+
+ 
+SoldierResponsePhysics::SoldierResponsePhysics()
+{
+    zero(m_positionalAdjusts1);
+    m_refCount = 1;
+    zero(m_positionalAdjusts2);
+    zero(m_surfacePositionalSpeed);
+    zero(m_positionalAdjusts3);
+    zero(m_feetContactNormal);
+    m_contactCount = 0;
+    m_averageFriction = 1.0f;
+    m_collisionChecked2 = 0;
+    m_averageElasticity = 0.0f;
+    m_averageResistance = 0.0f;
+    m_frictionFlags = 0;
+    m_permanentGrip = 1;
+    m_dwordE4 = 0;
+    zero(m_intersectingTerrainPoint);
+    m_isIntersectingTerrain = false;
+    m_byteF9 = false;
+    m_byteFA = false;
+    m_isFloating = false;
+}
+
+SoldierResponsePhysics::~SoldierResponsePhysics() {}
+
+void SoldierResponsePhysics::addRef()  { ++m_refCount; }
+int  SoldierResponsePhysics::getRef()  { return m_refCount; }
+int  SoldierResponsePhysics::release()
+{
+    int r = m_refCount; --r; m_refCount = r;
+    if (r == 0) delete this;
+    return r;
+}
+
+void* SoldierResponsePhysics::queryInterface(unsigned int iid) const
+{
+    if (iid == IID_IBase)             return const_cast<SoldierResponsePhysics*>(this);
+    if (iid == IID_IResponsePhysics)  return const_cast<SoldierResponsePhysics*>(this);
+    return 0;
+}
+
+ 
+void SoldierResponsePhysics::reset()
+{
+    zero(m_positionalAdjusts1);
+    zero(m_positionalAdjusts2);
+    const bool was = m_byteFA;
+    m_contactCount = 0;
+    m_byteFA = false;
+    m_byteF9 = was;
+    m_feetContactNormal.x = 0.0f;
+    m_feetContactNormal.y = *g_feetContactNormal;
+    m_feetContactNormal.z = 0.0f;
+    zero(m_positionalAdjusts3);
+}
+
+unsigned int SoldierResponsePhysics::getClassID() const { return CID_SoldierResponsePhysics; }
+
+ 
+ 
+ 
+ 
+void SoldierResponsePhysics::checkObjectVsObject(IObject* soldier, IObject* other,
+                                                  float dt, bool  )
+{
+    IResponsePhysics* const response = static_cast<IResponsePhysics*>(L::responsePhysics(other));
+    if (!response)
+        return;
+
+    const unsigned int cid = response->getClassID();
+    if (!m_enabled)
+    {
+        if (cid != CID_PointResponsePhysics && cid != CID_RotationalPointResponsePhysics)
+            return;
+        if (!other)
+            return;
+        void* const projectile = other->queryInterface(IID_IProjectileObject);
+        if (!projectile || !projectileDamagesMandownSoldiers(projectile))
+            return;
+        checkSoldierVsPoint(soldier, other, dt);
+        return;
+    }
+
+    if (cid == CID_SoldierResponsePhysics)
+    {
+        checkSoldierVsSoldier(soldier, other, dt, 1.0f);
+        return;
+    }
+    if (cid == CID_PointResponsePhysics || cid == CID_RotationalPointResponsePhysics)
+    {
+        checkSoldierVsPoint(soldier, other, dt);
+        return;
+    }
+    if (cid == CID_ResponsePhysics || cid == CID_StaticResponsePhysics)
+    {
+        checkSoldierVsMesh(soldier, other, dt, 1.0f, true);
+        return;
+    }
+
+    Debug(DEBUGTYPE_6, "Physics/SoldierResponse.cpp", 525)
+        << "Unknown response physics class";
+}
+
+ 
+ 
+void SoldierResponsePhysics::checkVsTerrain(float dt)
+{
+    internal_checkVsTerrain(dt, 1.0f);
+}
+
+ 
+void SoldierResponsePhysics::impulseOn(const Vec3&, const Vec3& b, const Vec3& c, float f, int i, int j)
+{
+    if (!m_enabled)
+        return;
+    internalImpulseOn(b, c, f, i, j, false);
+}
+
+ 
+ 
+ 
+float SoldierResponsePhysics::internal_checkVsTerrain(float  , float scale)
+{
+#if DEDICATED && !defined(_MSC_VER)
+    
+#endif
+    if (!m_enabled)
+        return 0.0f;
+    if ((getCollisionGroups() & 1) != 0)                                   
+        return 0.0f;
+    ++collisionStatsData->unknown1C;                                       
+    if (!m_object->hasCollisionLod(1))                                     
+        return 0.0f;
+
+    IObject* const object = m_object;
+    ICollisionMesh* const mesh = static_cast<ICollisionMesh*>(L::collisionMesh(object));    
+    IPhysicsNode* const node   = static_cast<IPhysicsNode*>(L::physicsNode(object));        
+    IHeightmapCluster* const cluster = static_cast<IHeightmapCluster*>(heightmapCluster);
+
+    bool intersecting = false;
+    Vec3 normal;
+    zero(normal);
+    Vec3 point;
+    zero(point);
+    Vec3 world;
+    zero(world);
+
+    const Vec3& position = object->getAbsolutePosition();                  
+    float lowestY = 3.4028235e38f;
+    float deepest = 0.0f;
+    const float* const m = object->getAbsoluteTransformation().m;          
+
+    Vec3 adjustMean;
+    zero(adjustMean);
+    int contactCount = 0;
+
+    for (int i = 0; i < 5; ++i)                                            
+    {
+        Vec3 rotated;
+        zero(rotated);
+        const float* const v =
+            static_cast<const float*>(mesh->getVertexVector(1)) + i * 3;   
+#if DEDICATED && !defined(_MSC_VER)
+        world=soldier_resolution_arithmetic::foot(m,v,scale,position);
+#else
+        Vec3 scaled;
+        scaled.x = scale * v[0];
+        scaled.y = scale * v[1];
+        scaled.z = scale * v[2];
+        rotated.x = m[4] * scaled.y + m[0] * scaled.x + m[8] * scaled.z;
+        rotated.y = m[9] * scaled.z + m[5] * scaled.y + m[1] * scaled.x;
+        rotated.z = scaled.z * m[10] + scaled.y * m[6] + scaled.x * m[2];
+        world.x = rotated.x + position.x;
+        world.y = rotated.y + position.y;
+        world.z = rotated.z + position.z;
+#endif
+
+        Vec3 relative;
+        zero(relative);
+        Vec3 speed;
+        zero(speed);
+
+        unsigned char surfaceMaterial = 0;
+        const TerrainContactHeight surface =
+            cluster->getHeightAndNormalInWorldCoords(world.x, world.z, normal, surfaceMaterial);    
+#if DEDICATED && !defined(_MSC_VER)
+        float depth=((float)((((world.y))-(surface))));
+        if ((((0))>=((depth))))
+#else
+        float depth = world.y - surface;
+        if (!(0.0f < depth))
+#endif
+        {
+             
+             
+#if DEDICATED && !defined(_MSC_VER)
+            if (!(((depth))>((deepest)))) deepest=depth;
+            if ((((1))>((scale))))
+                depth=((float)((((((*g_collisionAdjustMod))/((scale))))*((depth)))));
+#else
+            if (depth <= deepest)
+                deepest = depth;
+            if (scale < 1.0f)
+                depth = *g_collisionAdjustMod / scale * depth;
+#endif
+
+            point.x = world.x;
+#if DEDICATED && !defined(_MSC_VER)
+            point.y=((float)(surface));
+#else
+            point.y = surface;
+#endif
+            point.z = world.z;
+            intersecting = true;
+
+            relative.x = point.x - position.x;
+#if DEDICATED && !defined(_MSC_VER)
+            relative.y=((float)(((surface)-((position.y)))));
+#else
+            relative.y = point.y - position.y;
+#endif
+            relative.z = point.z - position.z;
+
+            speed = node->getTangentSpeed(point);                          
+            const int meshMaterial = mesh->getMaterialForVertex(1, i) & 0xFFFF;    
+#if DEDICATED && !defined(_MSC_VER)
+            if (((soldier_contact_arithmetic::squaredXYZ(soldier_contact_arithmetic::load(speed)))>((0.1f)))
+#else
+            if (speed.x * speed.x + speed.y * speed.y + speed.z * speed.z > 0.1f
+#endif
+                && *g_takeFallDamage)
+                object->handleCollision(0, speed, normal, relative, meshMaterial,
+                                        surfaceMaterial, 0, 0);            
+
+#if DEDICATED && !defined(_MSC_VER)
+            internalImpulseOn(speed, normal, ((float)((((depth))*((normal.y))))), meshMaterial, surfaceMaterial,
+#else
+            internalImpulseOn(speed, normal, depth * normal.y, meshMaterial, surfaceMaterial,
+#endif
+                              i == 0);
+
+             
+             
+            if (i == 0 && normal.y > m_feetContactNormal.y)
+            {
+                m_feetContactNormal.x = normal.x;
+                m_feetContactNormal.y = normal.y;
+                m_feetContactNormal.z = normal.z;
+                m_byteFA = true;
+            }
+
+            addAdjustVector(&adjustMean, &point, contactCount);
+            ++contactCount;
+        }
+        if (lowestY > world.y)
+            lowestY = world.y;
+    }
+
+     
+    if (scale < 1.0f)
+        return deepest;
+
+    const float water = cluster->getWaterLevelInWorldCoords(position.x, position.z);    
+#if DEDICATED && !defined(_MSC_VER)
+    const float liveAboveWater=(((lowestY))-((water)));
+    const float aboveWater=((float)(liveAboveWater));
+    if (((liveAboveWater)>=((0))) || ((liveAboveWater)!=(liveAboveWater)))
+#else
+    const float aboveWater = lowestY - water;
+    if (aboveWater >= 0.0f)
+#endif
+    {
+        node->setUnderWater(0.0f);                                         
+        m_isFloating = false;
+    }
+    else
+    {
+        if (node->getUnderWater() <= 0.0f)                                 
+        {
+            const int firstMaterial = mesh->getMaterialForVertex(1, 0) & 0xFFFF;
+            Vec3 up;
+            up.x = 0.0f;
+            up.y = 1.0f;
+            up.z = 0.0f;
+            Vec3 penetration;
+            penetration.x = 0.0f;
+            penetration.y = water - position.y;
+            penetration.z = 0.0f;
+            object->handleCollision(0, node->getPositionalSpeed(), up, penetration,
+                                    firstMaterial, 1, 0, 0);               
+        }
+        node->setUnderWater(-aboveWater);
+
+        if (aboveWater < -0.30000001f)
+        {
+            float factor = aboveWater;
+            if (aboveWater > -1.0f)
+            {
+#if DEDICATED && !defined(_MSC_VER)
+                float sq=(((aboveWater))*((aboveWater)));
+                if (!(((1))>(sq))) sq=(1);
+                factor=((float)(-sq));
+#else
+                float sq = aboveWater * aboveWater;
+                if (sq >= 1.0f)
+                    sq = 1.0f;
+                factor = -sq;
+#endif
+            }
+            const float g =
+                static_cast<IPhysicsSystem*>(basicPhysicsSystem)->getGravity() * factor;    
+            Vec3 acceleration;
+            acceleration.x = 0.0f;
+            acceleration.y = node->getGravityModifier() * g;               
+            acceleration.z = 0.0f;
+            node->addAccelerationAtRelativePosition(Vec3::getZero(), acceleration);    
+        }
+
+         
+        cluster->getHeightInWorldCoords(position.x, position.z);           
+
+         
+        if (-aboveWater >= *g_startFloat)
+            m_isFloating = true;
+        else if (*g_stopFloat > -aboveWater)
+            m_isFloating = false;
+
+        if (m_isFloating)
+        {
+            m_feetContactNormal.x = 0.0f;
+            m_feetContactNormal.y = 1.0f;
+            m_feetContactNormal.z = 0.0f;
+            m_averageFriction = 1.0f;
+            m_positionalAdjusts3 = node->getTangentSpeed(point);           
+        }
+    }
+
+    m_isIntersectingTerrain = intersecting;
+    m_intersectingTerrainPoint = adjustMean;
+    return deepest;
+}
+
+ 
+ 
+void SoldierResponsePhysics::internalImpulseOn(const Vec3& speed, const Vec3& normal, float depth,
+                                               int ownMaterial, int otherMaterial, bool  )
+{
+    if (!m_enabled)
+        return;
+
+    MaterialManager* const materials = static_cast<MaterialManager*>(materialManager);
+
+    const float negX = -speed.x;
+    const float negY = -speed.y;
+    const float negZ = -speed.z;
+
+     
+    Vec3 speedAdjust;
+#if DEDICATED && !defined(_MSC_VER)
+    speedAdjust=soldier_arithmetic::impulseProjection(speed,normal);
+#else
+    const float nn = normal.y * normal.y + normal.x * normal.x + normal.z * normal.z;
+    if (fabsf(nn) > FLT_EPSILON)
+    {
+        const float k = (negY * normal.y + negX * normal.x + negZ * normal.z) / nn;
+        speedAdjust.x = normal.x * k;
+        speedAdjust.y = normal.y * k;
+        speedAdjust.z = k * normal.z;
+    }
+    else
+    {
+        speedAdjust.x = speedAdjust.y = speedAdjust.z = 0.0f;
+    }
+#endif
+
+    Vec3 positionalAdjust;
+    positionalAdjust.x = normal.x * -depth;
+    positionalAdjust.y = normal.y * -depth;
+    positionalAdjust.z = normal.z * -depth;
+
+    setAdjustVector(&m_positionalAdjusts1, &positionalAdjust);
+    setAdjustVector(&m_positionalAdjusts2, &speedAdjust);
+    addAdjustVector(&m_positionalAdjusts3, &speed, m_contactCount);
+#if DEDICATED && !defined(_MSC_VER)
+    const unsigned int nextCount=static_cast<unsigned int>(m_contactCount)+1u;
+    std::memcpy(&m_contactCount,&nextCount,sizeof(nextCount));
+#else
+    ++m_contactCount;
+#endif
+
+#if DEDICATED && !defined(_MSC_VER)
+     
+    const unsigned char grip=getPermanentGrip();
+    m_frictionFlags=static_cast<unsigned char>(grip|(m_frictionFlags&0x40));
+#else
+    m_frictionFlags = static_cast<unsigned char>(getPermanentGrip() | (m_frictionFlags & 0x40));
+#endif
+
+    if (ownMaterial)
+    {
+        if (otherMaterial == 7001)
+        {
+            m_averageFriction = 0.0f;                     
+        }
+        else
+        {
+            const float f0 =
+#if DEDICATED && !defined(_MSC_VER)
+                static_cast<MaterialManager*>(materialManager)->getFrictionForMaterial(static_cast<unsigned int>(ownMaterial));
+#else
+                materials->getFrictionForMaterial(static_cast<unsigned int>(ownMaterial));      
+#endif
+            m_averageFriction =
+#if DEDICATED && !defined(_MSC_VER)
+                soldier_arithmetic::materialMean(f0,
+                    static_cast<MaterialManager*>(materialManager)->getFrictionForMaterial(static_cast<unsigned int>(otherMaterial)));
+#else
+                (materials->getFrictionForMaterial(static_cast<unsigned int>(otherMaterial)) + f0) * 0.5f;
+#endif
+        }
+        const float e0 =
+#if DEDICATED && !defined(_MSC_VER)
+            static_cast<MaterialManager*>(materialManager)->getElasticityForMaterial(static_cast<unsigned int>(ownMaterial));
+#else
+            materials->getElasticityForMaterial(static_cast<unsigned int>(ownMaterial));        
+#endif
+        m_averageElasticity =
+#if DEDICATED && !defined(_MSC_VER)
+            soldier_arithmetic::materialMean(e0,
+                static_cast<MaterialManager*>(materialManager)->getElasticityForMaterial(static_cast<unsigned int>(otherMaterial)));
+#else
+            (materials->getElasticityForMaterial(static_cast<unsigned int>(otherMaterial)) + e0) * 0.5f;
+#endif
+        const float r0 =
+#if DEDICATED && !defined(_MSC_VER)
+            static_cast<MaterialManager*>(materialManager)->getResistanceForMaterial(static_cast<unsigned int>(ownMaterial));
+#else
+            materials->getResistanceForMaterial(static_cast<unsigned int>(ownMaterial));        
+#endif
+        m_averageResistance =
+#if DEDICATED && !defined(_MSC_VER)
+            soldier_arithmetic::materialMean(r0,
+                static_cast<MaterialManager*>(materialManager)->getResistanceForMaterial(static_cast<unsigned int>(otherMaterial)));
+#else
+            (materials->getResistanceForMaterial(static_cast<unsigned int>(otherMaterial)) + r0) * 0.5f;
+#endif
+    }
+}
+
+void SoldierResponsePhysics::setCollisionChecked(unsigned int v)     { m_collisionChecked2 = v; }
+unsigned int SoldierResponsePhysics::getCollisionChecked() const     { return m_collisionChecked2; }
+
+bool SoldierResponsePhysics::getIsIntersectingTerrain(Vec3& out) const
+{
+    out = m_intersectingTerrainPoint;
+    return m_isIntersectingTerrain;
+}
+
+unsigned char SoldierResponsePhysics::getPermanentGrip() const       { return m_permanentGrip; }
+void SoldierResponsePhysics::setPermanentGrip(unsigned char v)       { m_permanentGrip = v; }
+void SoldierResponsePhysics::setSurfacePositionalSpeed(const Vec3& v){ m_surfacePositionalSpeed = v; }
+const Vec3& SoldierResponsePhysics::getSurfacePositionalSpeed() const{ return m_surfacePositionalSpeed; }
+const Vec3& SoldierResponsePhysics::getPositionalAdjusts() const     { return m_positionalAdjusts1; }
+
+ 
+ 
+ 
+ 
+bool SoldierResponsePhysics::poseChangeTest(IObject* soldierObject, IObject* otherObject, float dt)
+{
+    if (!m_enabled)
+        return true;
+
+    Soldier* const soldier = static_cast<Soldier*>(soldierObject);
+    SoldierPose pose = soldier->getPose();
+    if (pose == SoldierPose_Swim)
+        return false;
+
+    Soldier* const responseSoldier = static_cast<Soldier*>(m_object);
+    const float radius = responseSoldier->getSoldierRadius();
+    const float standingHeight = responseSoldier->getStandingHeight();
+    const float pivotHeight = *g_pivotHeight;
+    const SoldierPose requestedPose = soldier->getRequestedPose();
+
+    if (requestedPose == SoldierPose_Crouch)
+    {
+        if (pose != SoldierPose_Stand)
+        {
+            Vec3 bottom = soldierObject->getAbsolutePosition();
+#if DEDICATED && !defined(_MSC_VER)
+             
+            const __typeof__((((bottom.y))-((pivotHeight)))) y = (((bottom.y))-((pivotHeight)));
+            bottom.y=((float)(y));
+            Vec3 top=bottom;
+            top.y=((float)(((((y)+((*g_crouchHeight))))-((radius)))));
+#else
+            bottom.y -= pivotHeight;
+            Vec3 top = bottom;
+            top.y += *g_crouchHeight - radius;
+#endif
+            if (!expandSoldierCollision(bottom, top, radius, otherObject, dt))
+                return pose == requestedPose;
+        }
+        pose = SoldierPose_Crouch;
+    }
+    else if (requestedPose == SoldierPose_Stand)
+    {
+        Vec3 bottom = soldierObject->getAbsolutePosition();
+#if DEDICATED && !defined(_MSC_VER)
+         
+        const __typeof__((((bottom.y))-((pivotHeight)))) y = (((bottom.y))-((pivotHeight)));
+        bottom.y=((float)(y));
+        Vec3 top=bottom;
+        top.y=((float)((((((standingHeight))+(y)))-((radius)))));
+#else
+        bottom.y -= pivotHeight;
+        Vec3 top = bottom;
+        top.y += standingHeight - radius;
+#endif
+        if (!expandSoldierCollision(bottom, top, radius, otherObject, dt))
+            return pose == requestedPose;
+        pose = SoldierPose_Stand;
+    }
+    else if (requestedPose == SoldierPose_Prone)
+    {
+        pose = SoldierPose_Prone;
+    }
+    else
+    {
+        Debug(DEBUGTYPE_6, "Physics/SoldierResponse.cpp", 1585)
+            << "Requested pose does not exist";
+        return pose == requestedPose;
+    }
+
+    return pose == requestedPose;
+}
+
+ 
+ 
+ 
+ 
+ 
+bool SoldierResponsePhysics::testIfValidTransformation(const Mat4& transformation,
+                                                        bool includeNoCollisionObjects)
+{
+    std::vector<IObject*> objects(objectManager->getObjectTempVector());
+    ObjectIgnoreInterfacePredicator predicator(
+        0x1000100u + (includeNoCollisionObjects ? 8u : 0u), IID_IProjectileObject);
+
+    Soldier* const soldier = static_cast<Soldier*>(m_object);
+    const float radius = soldier->getSoldierRadius();
+    const Vec3& center = *reinterpret_cast<const Vec3*>(&transformation.m[12]);
+    objectManager->getObjectsFromGrid(
+        center, m_object->getPhysicBoundingRadius(), objects, &predicator);
+    const Vec3& zeroVelocity = Vec3::getZero();
+
+    std::vector<Vec3> normals;
+    std::vector<Vec3> positions;
+    std::vector<float> distancesA;
+    std::vector<float> distancesB;
+
+    for (std::vector<IObject*>::iterator it = objects.begin(); it != objects.end(); ++it)
+    {
+        IResponsePhysics* response =
+            static_cast<IResponsePhysics*>(L::responsePhysics(*it));
+        while (response)
+        {
+            IObject* const responseObject = response->getObject();
+            if (responseObject->hasCollisionLod(2))
+            {
+                ICollisionMesh* const mesh =
+                    static_cast<ICollisionMesh*>(L::collisionMesh(responseObject));
+                const unsigned int cid = response->getClassID();
+                if (response != this
+                    && cid != CID_PointResponsePhysics
+                    && cid != CID_RotationalPointResponsePhysics)
+                {
+                    const Mat4& objectToWorld = responseObject->getAbsoluteTransformation();
+                    const Mat4& worldToObject = responseObject->getInvAbsoluteTransformation();
+
+                    int sampleCount = 0;
+                    float sampleStep = 0.0f;
+                    getSoldierHeight(&sampleCount, &sampleStep);             
+                    soldier->getPose();                                     
+                    const float baseOffset = radius - *g_pivotHeight;
+
+                    for (int i = 0; i < sampleCount; ++i)
+                    {
+                        Vec3 sample;
+                        sample.x = transformation.m[12];
+#if DEDICATED && !defined(_MSC_VER)
+                        sample.y=soldier_contact_arithmetic::sampleHeight(transformation.m[13],i,sampleStep,baseOffset);
+#else
+                        sample.y = transformation.m[13] + i * sampleStep + baseOffset;
+#endif
+                        sample.z = transformation.m[14];
+                        if (mesh->getDistanceToSphere(
+                                2, false, objectToWorld, worldToObject,
+                                sample, zeroVelocity, radius,
+                                normals, positions, distancesA, distancesB, 0))
+                            return false;
+                    }
+                }
+            }
+            response = response->getNextToCheck();
+        }
+    }
+    return true;
+}
+
+ 
+bool SoldierResponsePhysics::expandSoldierCollision(const Vec3& a, const Vec3& b, float f,
+                                                    IObject* other, float g)
+{
+    if (!m_enabled)
+        return true;
+    IResponsePhysics* response = static_cast<IResponsePhysics*>(L::responsePhysics(other));
+    if (!response || response == this)
+        return true;
+    const unsigned int cid = response->getClassID();
+    if (cid == CID_SoldierResponsePhysics)
+        return soldierPoseChangeCheckVsSoldier(a, b, f, other, g);
+    if (cid == CID_ResponsePhysics)
+        return soldierPoseChangeCheckVsMesh(a, b, f, other, g);
+    if (cid == CID_StaticResponsePhysics)
+        return soldierPoseChangeCheckVsMesh(a, b, f, other, g);
+    return true;
+}
+
+ 
+bool SoldierResponsePhysics::soldierPoseChangeCheckVsSoldier(const Vec3&, const Vec3&, float, IObject*, float)
+{
+    return true;
+}
+
+ 
+ 
+ 
+bool SoldierResponsePhysics::soldierPoseChangeCheckVsMesh(const Vec3& start, const Vec3& end,
+                                                           float radius, IObject* other,
+                                                           float  )
+{
+    if (!m_enabled)
+        return true;
+
+    getObject();                                                         
+    const Mat4& objectToWorld = other->getAbsoluteTransformation();
+    const Mat4& worldToObject = other->getInvAbsoluteTransformation();
+    getObject()->getAbsoluteTransformation();                            
+
+    std::vector<Vec3> normals;
+    std::vector<Vec3> positions;
+    std::vector<float> distancesA;
+    std::vector<float> distancesB;
+
+    if (other->hasCollisionLod(2))
+    {
+        ICollisionMesh* const mesh =
+            static_cast<ICollisionMesh*>(L::collisionMesh(other));
+        Vec3 velocity;
+        velocity.x = end.x - start.x;
+        velocity.y = end.y - start.y;
+        velocity.z = end.z - start.z;
+        if (mesh->getDistanceToSphere(
+                2, false, objectToWorld, worldToObject, start, velocity,
+                radius * 0.94999999f,
+                normals, positions, distancesA, distancesB, 0))
+            return false;
+    }
+    return true;
+}
+
+ 
+ 
+void SoldierResponsePhysics::hitByMovingObject(const Vec3& speed)
+{
+    Vec3 scaled;
+    scaled.x = speed.x * *g_overrunImpactMod;
+    scaled.y = speed.y * *g_overrunImpactMod;
+    scaled.z = speed.z * *g_overrunImpactMod;
+    static_cast<Soldier*>(m_object)->setHitByVehicleSpeed(scaled);
+}
+
+ 
+ 
+float SoldierResponsePhysics::getSoldierHeight(int* countOut, float* stepOut)
+{
+    Soldier* const soldier = static_cast<Soldier*>(m_object);
+    float height = soldier->getStandingHeight();                           
+    const SoldierPose pose = soldier->getPose();                           
+    const float radius = soldier->getSoldierRadius();                      
+
+    if (pose == 1)
+    {
+        height = *g_crouchHeight;
+        if (countOut)
+            *countOut = 3;
+    }
+    else if (pose < 1)
+    {
+        if (pose != 0)
+        {
+            Debug(DEBUGTYPE_6, "Physics/SoldierResponse.cpp", 597) << "Pose does not exist";
+            return height;
+        }
+        if (countOut)
+            *countOut = 5;
+    }
+    else if (pose == 2)
+    {
+        height = *g_proneHeight;
+        if (countOut)
+            *countOut = 1;
+        if (stepOut && countOut)
+            *stepOut = 0.0f;
+        return height;
+    }
+    else if (pose == 3)
+    {
+        height = *g_crouchHeight;
+        if (countOut)
+            *countOut = 3;
+    }
+    else
+    {
+        Debug(DEBUGTYPE_6, "Physics/SoldierResponse.cpp", 597) << "Pose does not exist";
+        return height;
+    }
+
+    if (stepOut && countOut)
+#if DEDICATED && !defined(_MSC_VER)
+        *stepOut=soldier_arithmetic::heightStep(height,(radius),*countOut);
+#else
+        *stepOut = (height - (radius + radius)) / (*countOut - 1);
+#endif
+    return height;
+}
+
+ 
+ 
+ 
+ 
+void SoldierResponsePhysics::checkSoldierVsSoldier(IObject* firstObject, IObject* secondObject,
+                                                    float  , float scale)
+{
+    IPhysicsNode* const firstNode =
+        static_cast<IPhysicsNode*>(L::physicsNode(firstObject));
+    IPhysicsNode* const secondNode =
+        static_cast<IPhysicsNode*>(L::physicsNode(secondObject));
+    if (!firstNode->getEnabled() || !secondNode->getEnabled())
+        return;
+    if (L::parent(firstObject) || L::parent(secondObject))
+        return;
+
+    ++collisionStatsData->unknown18;
+
+    SoldierResponsePhysics* const firstResponse =
+        static_cast<SoldierResponsePhysics*>(L::responsePhysics(firstObject));
+    SoldierResponsePhysics* const secondResponse =
+        static_cast<SoldierResponsePhysics*>(L::responsePhysics(secondObject));
+#if DEDICATED && !defined(_MSC_VER)
+    
+     
+    const Mat4& firstMatrix=firstObject->getAbsoluteTransformation();
+    const Vec3 first(firstMatrix.m[12],firstMatrix.m[13],firstMatrix.m[14]);
+    const Mat4& secondMatrix=secondObject->getAbsoluteTransformation();
+    const Vec3 second(secondMatrix.m[12],secondMatrix.m[13],secondMatrix.m[14]);
+    const float firstBottom=-*g_pivotHeight;
+    const float firstHeight=firstResponse->getSoldierHeight(0,0);
+    const float firstTop=((float)((((firstHeight))-((*g_pivotHeight)))));
+    const float secondBottom=-*g_pivotHeight;
+    const float secondHeight=(secondResponse->getSoldierHeight(0,0));
+    const float secondTop=((secondHeight)-((*g_pivotHeight)));
+    const float firstMin=((float)((((firstBottom))+((first.y)))));
+    if ((((firstMin))>(((secondTop)+((second.y)))))) return;
+    if ((((((second.y))+((secondBottom))))>((((first.y))+((firstTop)))))) return;
+    const float dx=(((second.x))-((first.x))),dz=(((second.z))-((first.z)));
+    Vec3 separation(((float)(dx)),0,((float)(dz)));
+    const float distanceSq=((float)(((((((dx)*(dx)))+((0))))+(((dz)*(dz))))));
+    float diameter=(((static_cast<Soldier*>(firstObject)->getSoldierRadius()))*((scale)));
+    diameter=((diameter)+(diameter));
+    if ((((distanceSq))>(((diameter)*(diameter))))) return;
+    float distance=sqrtf((distanceSq));
+    if (((distance)!=(distance))) {
+        diameter=(((float)(diameter)));
+        distance=(::sqrtf(distanceSq));
+    }
+    Vec3 normal;
+    if (!(((0.0099999998f))>(distance))) {
+        const float inverse=(((1))/(distance));
+        normal=Vec3(((float)((((separation.x))*(inverse)))),((float)((((separation.y))*(inverse)))),((float)((((separation.z))*(inverse)))));
+    } else normal=Vec3(0,0,1);
+    const float depth=((float)(((diameter)-(distance))));
+    firstResponse->internalImpulseOn(Vec3::getZero(),normal,depth,47,47,false);
+    normal.x=-normal.x; normal.y=-normal.y; normal.z=-normal.z;
+    secondResponse->internalImpulseOn(Vec3::getZero(),normal,depth,47,47,false);
+#else
+    const Mat4& firstTransformation = firstObject->getAbsoluteTransformation();
+    const Mat4& secondTransformation = secondObject->getAbsoluteTransformation();
+    const float pivotHeight = *g_pivotHeight;
+
+    const float firstMin = firstTransformation.m[13] - pivotHeight;
+    const float firstMax = firstTransformation.m[13]
+                         + firstResponse->getSoldierHeight(0, 0) - pivotHeight;
+    const float secondMin = secondTransformation.m[13] - pivotHeight;
+    const float secondMax = secondTransformation.m[13]
+                          + secondResponse->getSoldierHeight(0, 0) - pivotHeight;
+    if (firstMin > secondMax || secondMin > firstMax)
+        return;
+
+    Vec3 separation;
+    separation.x = secondTransformation.m[12] - firstTransformation.m[12];
+    separation.y = 0.0f;
+    separation.z = secondTransformation.m[14] - firstTransformation.m[14];
+    const float diameter = static_cast<Soldier*>(firstObject)->getSoldierRadius()
+                         * scale * 2.0f;
+    const float distanceSq = separation.x * separation.x + separation.z * separation.z;
+    if (distanceSq > diameter * diameter)
+        return;
+
+    const float distance = sqrtf(distanceSq);
+    Vec3 normal;
+    if (distance >= 0.0099999998f)
+    {
+        normal.x = separation.x / distance;
+        normal.y = 0.0f;
+        normal.z = separation.z / distance;
+    }
+    else
+    {
+        normal.x = 0.0f;
+        normal.y = 0.0f;
+        normal.z = 1.0f;
+    }
+
+    const float depth = diameter - distance;
+    firstResponse->internalImpulseOn(Vec3::getZero(), normal, depth, 47, 47, false);
+    normal.x = -normal.x;
+    normal.y = -normal.y;
+    normal.z = -normal.z;
+    secondResponse->internalImpulseOn(Vec3::getZero(), normal, depth, 47, 47, false);
+#endif
+
+     
+}
+
+ 
+ 
+ 
+float SoldierResponsePhysics::checkSoldierVsMesh(IObject* soldierObject, IObject* otherObject,
+                                                  float  , float scale,
+                                                  bool useReturnedNormals)
+{
+#if DEDICATED && !defined(_MSC_VER)
+    
+    namespace arithmetic = soldier_contact_arithmetic;
+#endif
+    if (!m_enabled)
+        return 0.0f;
+    if (L::parent(soldierObject))
+        return 0.0f;
+
+    SoldierResponsePhysics* const soldierResponse =
+        static_cast<SoldierResponsePhysics*>(L::responsePhysics(soldierObject));
+    IResponsePhysics* const otherResponse =
+        static_cast<IResponsePhysics*>(L::responsePhysics(otherObject));
+
+    if (!soldierObject->hasCollisionLod(1))
+        return 0.0f;
+    ICollisionMesh* const soldierMesh =
+        static_cast<ICollisionMesh*>(L::collisionMesh(soldierObject));
+    if (!otherObject->hasCollisionLod(2))
+        return 0.0f;
+    ICollisionMesh* const otherMesh =
+        static_cast<ICollisionMesh*>(L::collisionMesh(otherObject));
+
+    ++collisionStatsData->unknown14;
+
+    SoldierPhysicsNode* const soldierNode =
+        static_cast<SoldierPhysicsNode*>(L::physicsNode(soldierObject));
+    IPhysicsNode* const otherRootNode =
+        static_cast<IPhysicsNode*>(L::physicsNode(getRootParent(otherObject)));
+    IPhysicsNode* const otherNode =
+        static_cast<IPhysicsNode*>(L::physicsNode(otherObject));
+
+    const Mat4& otherToWorld = otherObject->getAbsoluteTransformation();
+    const Mat4& worldToOther = otherObject->getInvAbsoluteTransformation();
+    soldierObject->getAbsoluteTransformation();                               
+
+    const Mat4& soldierPrevious = soldierNode->getPrevTransformation();
+#if DEDICATED && !defined(_MSC_VER)
+     
+    const Vec3& previousPosition=*reinterpret_cast<const Vec3*>(&soldierPrevious.m[12]);
+#else
+    Vec3 previousPosition;
+    previousPosition.x = soldierPrevious.m[12];
+    previousPosition.y = soldierPrevious.m[13];
+    previousPosition.z = soldierPrevious.m[14];
+#endif
+
+    Vec3 surfaceMotion;
+    zero(surfaceMotion);
+    if (otherResponse->getClassID() == CID_ResponsePhysics)
+    {
+        Mat4 inversePreviousOther = Mat4::getIdentity();
+        inversePreviousOther.setInverse(otherNode->getPrevTransformation());
+#if DEDICATED && !defined(_MSC_VER)
+        const Vec3 previousInOther=arithmetic::stored(arithmetic::transformed(inversePreviousOther.m,previousPosition));
+        const __typeof__(arithmetic::transformed(otherNode->getAbsoluteTransformation().m,previousInOther)) mappedPrevious = arithmetic::transformed(otherNode->getAbsoluteTransformation().m,previousInOther);
+        surfaceMotion=Vec3(((float)(((mappedPrevious.x)-((previousPosition.x))))),
+            ((float)(((mappedPrevious.y)-((previousPosition.y))))),((float)(((mappedPrevious.z)-((previousPosition.z))))));
+#else
+        const Vec3 previousInOther = transformPoint(inversePreviousOther, previousPosition);
+        const Vec3 mappedPrevious =
+            transformPoint(otherNode->getAbsoluteTransformation(), previousInOther);
+        surfaceMotion.x = mappedPrevious.x - previousPosition.x;
+        surfaceMotion.y = mappedPrevious.y - previousPosition.y;
+        surfaceMotion.z = mappedPrevious.z - previousPosition.z;
+#endif
+    }
+
+    const Vec3& currentForTravel = soldierObject->getAbsolutePosition();
+    Vec3 relativeTravel;
+#if DEDICATED && !defined(_MSC_VER)
+    relativeTravel=Vec3(((float)((((((currentForTravel.x))-((previousPosition.x))))-((surfaceMotion.x))))),
+        ((float)((((((currentForTravel.y))-((previousPosition.y))))-((surfaceMotion.y))))),
+        ((float)((((((currentForTravel.z))-((previousPosition.z))))-((surfaceMotion.z))))));
+     
+    const Vec3 currentPosition=soldierObject->getAbsolutePosition();
+    const Vec3 sampleBase=arithmetic::stored(arithmetic::difference(currentPosition,relativeTravel));
+#else
+    relativeTravel.x = currentForTravel.x - previousPosition.x - surfaceMotion.x;
+    relativeTravel.y = currentForTravel.y - previousPosition.y - surfaceMotion.y;
+    relativeTravel.z = currentForTravel.z - previousPosition.z - surfaceMotion.z;
+
+    const Vec3& currentPosition = soldierObject->getAbsolutePosition();        
+    Vec3 sampleBase;
+    sampleBase.x = currentPosition.x - relativeTravel.x;
+    sampleBase.y = currentPosition.y - relativeTravel.y;
+    sampleBase.z = currentPosition.z - relativeTravel.z;
+#endif
+
+    int sampleCount = 0;
+    float sampleStep = 0.0f;
+    getSoldierHeight(&sampleCount, &sampleStep);                               
+    static_cast<Soldier*>(soldierObject)->getPose();                           
+    const float radius = static_cast<Soldier*>(m_object)->getSoldierRadius();
+    const float baseVerticalOffset = radius - *g_pivotHeight;
+
+#if DEDICATED && !defined(_MSC_VER)
+    const Vec3 travelDirection=arithmetic::travelDirection(relativeTravel);
+    const float extensionScale=(((((((radius))*((0.5f))))*((scale))))*((*g_extendRay)));
+    const arithmetic::Vector extension={(((travelDirection.x))*(extensionScale)),
+        (((travelDirection.y))*(extensionScale)),((extensionScale)*((travelDirection.z)))};
+    const Vec3 halfExtension=arithmetic::stored(extension);
+    const Vec3 extendedTravel(((float)((((relativeTravel.x))+(extension.x)))),
+        ((float)((((relativeTravel.y))+(extension.y)))),((float)((((relativeTravel.z))+(extension.z)))));
+#else
+    const Vec3 travelDirection = normalizedLikeEngine(relativeTravel);
+    const float extensionScale = radius * 0.5f * scale * *g_extendRay;
+    Vec3 halfExtension;
+    halfExtension.x = travelDirection.x * extensionScale;
+    halfExtension.y = travelDirection.y * extensionScale;
+    halfExtension.z = travelDirection.z * extensionScale;
+#endif
+
+    std::vector<Vec3> normals;
+    std::vector<Vec3> positions;
+    std::vector<float> primaryDistances;
+    std::vector<float> secondaryDistances;
+    std::vector<int> materials;
+
+    for (int sampleIndex = 0; sampleIndex < sampleCount; ++sampleIndex)
+    {
+        Vec3 sample;
+        sample.x = sampleBase.x;
+#if DEDICATED && !defined(_MSC_VER)
+        sample.y=arithmetic::sampleHeight(sampleBase.y,sampleIndex,sampleStep,baseVerticalOffset);
+#else
+        sample.y = sampleBase.y + static_cast<float>(sampleIndex) * sampleStep
+                 + baseVerticalOffset;
+#endif
+        sample.z = sampleBase.z;
+
+        if (*g_drawSoldier == 1)
+        {
+            Mat4 debugSphere = Mat4::getZero();
+            debugSphere.m[0] = radius;
+            debugSphere.m[5] = radius;
+            debugSphere.m[10] = radius;
+            debugSphere.m[15] = 1.0f;
+            debugSphere.m[12] = sample.x;
+            debugSphere.m[13] = sample.y;
+            debugSphere.m[14] = sample.z;
+            drawSoldierProbe(debugSphere);
+        }
+
+        Vec3 sweepStart;
+#if DEDICATED && !defined(_MSC_VER)
+        Vec3 sweep;
+        arithmetic::sweep(sample,halfExtension,extendedTravel,sweepStart,sweep);
+#else
+        sweepStart.x = sample.x - halfExtension.x;
+        sweepStart.y = sample.y - halfExtension.y;
+        sweepStart.z = sample.z - halfExtension.z;
+        Vec3 sweep;
+        sweep.x = relativeTravel.x + halfExtension.x;
+        sweep.y = relativeTravel.y + halfExtension.y;
+        sweep.z = relativeTravel.z + halfExtension.z;
+#endif
+
+        otherMesh->getDistanceToSphere(2, false, otherToWorld, worldToOther,
+                                       sweepStart, sweep, radius * scale,
+                                       normals, positions, primaryDistances,
+                                       secondaryDistances, &materials);         
+    }
+
+    float deepest = 0.0f;
+    for (unsigned int contactIndex = 0;
+         contactIndex < static_cast<unsigned int>(primaryDistances.size());
+         ++contactIndex)
+    {
+        const float primaryDepth = primaryDistances[contactIndex];
+#if DEDICATED && !defined(_MSC_VER)
+         
+        if ((((primaryDepth))>=((0))))
+            continue;
+        deepest=(((primaryDepth))>((deepest))) ? deepest : primaryDepth;
+#else
+        if (!(primaryDepth < 0.0f))
+            continue;
+        if (primaryDepth < deepest)
+            deepest = primaryDepth;
+#endif
+
+        const Vec3& contactPosition = positions[contactIndex];
+        Vec3 normal;
+        float depth;
+        if (useReturnedNormals)
+        {
+            normal = normals[contactIndex];
+            depth = primaryDepth;
+        }
+        else
+        {
+            normal.x = -travelDirection.x;
+            normal.y = -travelDirection.y;
+            normal.z = -travelDirection.z;
+            depth = secondaryDistances[contactIndex];
+        }
+        if (scale < 1.0f)
+#if DEDICATED && !defined(_MSC_VER)
+            depth=((float)((((((*g_collisionAdjustMod))/((scale))))*((depth)))));
+#else
+            depth = *g_collisionAdjustMod / scale * depth;
+#endif
+
+        Vec3 otherTangent;
+        zero(otherTangent);
+        Vec3 relativeSpeed;
+        zero(relativeSpeed);
+        int ownMaterial = 0;
+        const int otherMaterial = materials[0];                               
+        bool feetContact = false;
+
+        if (scale >= 1.0f)
+        {
+            ownMaterial = soldierMesh->getMaterialForVertex(1, 0) & 0xFFFF;
+            otherTangent = otherRootNode->getTangentSpeed(contactPosition);
+            const Vec3& soldierTangent = soldierNode->getTangentSpeed(contactPosition);
+#if DEDICATED && !defined(_MSC_VER)
+            const __typeof__(arithmetic::difference(soldierTangent,otherTangent)) liveRelative = arithmetic::difference(soldierTangent,otherTangent);
+            relativeSpeed=arithmetic::stored(liveRelative);
+            const float relativeSpeedSq=arithmetic::squaredXYZ(liveRelative);
+#else
+            relativeSpeed.x = soldierTangent.x - otherTangent.x;
+            relativeSpeed.y = soldierTangent.y - otherTangent.y;
+            relativeSpeed.z = soldierTangent.z - otherTangent.z;
+            const float relativeSpeedSq = relativeSpeed.z * relativeSpeed.z
+                                        + relativeSpeed.y * relativeSpeed.y
+                                        + relativeSpeed.x * relativeSpeed.x;
+#endif
+
+            Vec3 relativeToSoldier;
+            relativeToSoldier.x = contactPosition.x - currentPosition.x;
+            relativeToSoldier.y = contactPosition.y - currentPosition.y;
+            relativeToSoldier.z = contactPosition.z - currentPosition.z;
+
+#if DEDICATED && !defined(_MSC_VER)
+            if ((((relativeSpeedSq)>((0))) || otherMaterial == 666) && *g_takeFallDamage)
+#else
+            if ((relativeSpeedSq > 0.0f || otherMaterial == 666) && *g_takeFallDamage)
+#endif
+            {
+                if (!soldierObject->handleCollision(otherObject, relativeSpeed, normal,
+                                                    relativeToSoldier, ownMaterial,
+                                                    otherMaterial, 0, 0))
+                    return deepest;
+
+#if DEDICATED && !defined(_MSC_VER)
+                 
+                if (((arithmetic::squaredXYZ(arithmetic::load(relativeSpeed)))>((1))))
+#else
+                if (relativeSpeedSq > 1.0f)
+#endif
+                    hitByMovingObject(otherTangent);
+
+                const Vec3& otherPosition = otherObject->getAbsolutePosition();
+                Vec3 relativeToOther;
+                relativeToOther.x = contactPosition.x - otherPosition.x;
+                relativeToOther.y = contactPosition.y - otherPosition.y;
+                relativeToOther.z = contactPosition.z - otherPosition.z;
+                Vec3 oppositeSpeed;
+                oppositeSpeed.x = -relativeSpeed.x;
+                oppositeSpeed.y = -relativeSpeed.y;
+                oppositeSpeed.z = -relativeSpeed.z;
+                if (otherObject->handleCollision(soldierObject, oppositeSpeed, normal,
+                                                 relativeToOther, otherMaterial,
+                                                 ownMaterial, 0, 0) != true)
+                    return deepest;
+            }
+
+#if DEDICATED && !defined(_MSC_VER)
+            if ((((((((baseVerticalOffset))+((sampleBase.y))))+((*g_feetLevel))))>((contactPosition.y))))
+#else
+            if (sampleBase.y + baseVerticalOffset + *g_feetLevel > contactPosition.y)
+#endif
+            {
+                feetContact = true;
+                soldierNode->setCollidingMeshTangentSpeed(otherTangent);
+            }
+        }
+
+        if (otherObject->getTemplate()->getClassID() == CID_GenericProjectileTemplate)
+        {
+            const Vec3& otherPosition = otherObject->getAbsolutePosition();
+            Vec3 relativeToOther;
+            relativeToOther.x = contactPosition.x - otherPosition.x;
+            relativeToOther.y = contactPosition.y - otherPosition.y;
+            relativeToOther.z = contactPosition.z - otherPosition.z;
+            Vec3 oppositeSpeed;
+            oppositeSpeed.x = -relativeSpeed.x;
+            oppositeSpeed.y = -relativeSpeed.y;
+            oppositeSpeed.z = -relativeSpeed.z;
+            otherResponse->impulseOn(relativeToOther, oppositeSpeed, normal, -depth,
+                                     ownMaterial, otherMaterial);
+        }
+        else
+        {
+            soldierResponse->internalImpulseOn(relativeSpeed, normal, depth,
+                                               ownMaterial, otherMaterial, feetContact);
+            if (feetContact && normal.y > m_feetContactNormal.y)
+            {
+                m_feetContactNormal = normal;
+                m_byteFA = true;
+            }
+        }
+    }
+
+    return deepest;
+}
+
+ 
+ 
+void SoldierResponsePhysics::checkSoldierVsPoint(IObject* soldierObject,
+                                                  IObject* projectileObject, float dt)
+{
+    IPhysicsNode* const soldierNode =
+        static_cast<IPhysicsNode*>(L::physicsNode(soldierObject));
+    IPhysicsNode* const projectileNode =
+        static_cast<IPhysicsNode*>(L::physicsNode(projectileObject));
+
+    IPlayer* owner = 0;
+    if (projectileObject)
+    {
+        void* const projectile = projectileObject->queryInterface(IID_IProjectileObject);
+        if (projectile)
+            owner = projectileOwner(projectile);
+        if (owner
+            && getRootParent(owner->getVehicle()) == getRootParent(soldierObject))
+            return;
+    }
+
+    IArmorGLComp* const armor =
+        static_cast<IArmorGLComp*>(L::armorComponent(soldierObject));
+    if (!armor)
+        std::abort();
+
+    const Vec3& integrationVelocity = projectileNode->getLinearIntegrationVelocity();
+    Vec3 sweep;
+    sweep.x = dt * integrationVelocity.x;
+    sweep.y = dt * integrationVelocity.y;
+    sweep.z = dt * integrationVelocity.z;
+
+    const Vec3& projectilePosition = projectileNode->getAbsolutePosition();
+    Vec3 end = projectilePosition;
+    Vec3 start;
+    start.x = end.x - sweep.x;
+    start.y = end.y - sweep.y;
+    start.z = end.z - sweep.z;
+    const Vec3& soldierPosition = soldierObject->getAbsolutePosition();
+
+    Vec3 hitPosition;
+    zero(hitPosition);
+    Vec3 hitNormal;
+    zero(hitNormal);
+    if (checkRayEntersSphere(&hitPosition, &hitNormal,
+                             start, end, soldierPosition, 2.0f))
+        static_cast<Soldier*>(soldierObject)->bulletFlyBy(
+            projectileObject, hitPosition, hitNormal);
+
+    float fraction = 0.0f;
+    int hitPart = 0;
+    int hitBone = -1;
+    float latency = 0.0f;
+    if (LatencyCompensation::m_isEnabled && owner)
+        latency = LatencyCompensation::getLatency(owner);
+
+    int stateIndex = 0;
+    const Mat4& collisionTransformation =
+        soldierNode->getLatencyCompensatedTransformation(latency, &stateIndex);
+    anim::Skeleton* const skeleton = static_cast<anim::Skeleton*>(
+        static_cast<Soldier*>(soldierObject)->getCollisionSkeleton(stateIndex));
+    if (!skeleton)
+        return;
+
+    ++collisionStatsData->unknown10;
+    if (!skeleton->checkRayVsSkeleton(
+            &hitPosition, &hitNormal, &hitPart, &hitBone, &fraction,
+            start, end, collisionTransformation))
+        return;
+
+    armor->setLastHitBoneIndex(hitBone, true);
+    Vec3 hitDirection;
+    hitDirection.x = end.x - start.x;
+    hitDirection.y = end.y - start.y;
+    hitDirection.z = end.z - start.z;
+    armor->setLastHitDirection(hitDirection, true);
+
+    Vec3 relativeSpeed;
+#if defined(_MSC_VER)
+     
+    const Vec3& soldierSpeed = soldierNode->getPositionalSpeed();
+    const Vec3& projectileSpeed = projectileNode->getPositionalSpeed();
+#else
+    const Vec3& projectileSpeed = projectileNode->getPositionalSpeed();
+    const Vec3& soldierSpeed = soldierNode->getPositionalSpeed();
+#endif
+    relativeSpeed.x = projectileSpeed.x - soldierSpeed.x;
+    relativeSpeed.y = projectileSpeed.y - soldierSpeed.y;
+    relativeSpeed.z = projectileSpeed.z - soldierSpeed.z;
+
+    PointResponsePhysics* const projectileResponse =
+        static_cast<PointResponsePhysics*>(L::responsePhysics(projectileObject));
+    projectileResponse->doResponse(
+        projectileObject, soldierObject, hitPosition, 0.0f, hitNormal,
+        hitPart, 0, relativeSpeed, soldierNode);
+}
+
+ 
+ 
+ 
+ 
+static void applyAccumulatedImpulse(IPhysicsNode* node, const Vec3& at, const Vec3& speedAdjust,
+                                    float elasticity)
+{
+#if DEDICATED && !defined(_MSC_VER)
+    if (!((drag_arithmetic::squared(soldier_contact_arithmetic::load(speedAdjust)))>((0))))
+        return;
+    const Vec3 impulse=soldier_resolution_arithmetic::accumulatedImpulse(speedAdjust,elasticity,*g_impMod);
+#else
+    if (!(speedAdjust.y * speedAdjust.y + speedAdjust.x * speedAdjust.x
+          + speedAdjust.z * speedAdjust.z > 0.0f))
+        return;
+
+    const float bounce = elasticity + 1.0f;
+    Vec3 scaled;
+    scaled.x = speedAdjust.x * bounce;
+    scaled.y = speedAdjust.y * bounce;
+    scaled.z = speedAdjust.z * bounce;
+    Vec3 impulse;
+    impulse.x = scaled.x * *g_impMod;
+    impulse.y = scaled.y * *g_impMod;
+    impulse.z = scaled.z * *g_impMod;
+#endif
+    node->addRelativeImpulse(at, impulse);                                 
+}
+
+ 
+ 
+ 
+ 
+void SoldierResponsePhysics::solveImpulse(IPhysicsNode* node)
+{
+    if (!m_enabled)
+        return;
+
+    ++g_solveImpulseDepth;
+
+    const Mat4& prevTransformation = node->getPrevTransformation();        
+
+    Vec3 newPosition = m_positionalAdjusts1;
+    Vec3 speedAdjust = m_positionalAdjusts2;
+    const float elasticity = m_averageElasticity;
+
+    const Vec3& position = node->getAbsolutePosition();                    
+    newPosition.x += position.x;
+    newPosition.y += position.y;
+    newPosition.z += position.z;
+    node->setAbsolutePosition(newPosition);                                
+    zero(m_positionalAdjusts1);
+    zero(m_positionalAdjusts2);
+
+    IObject* const object = getObject();                                   
+    io::INetworkable* const networkable = object->getNetworkable();        
+     
+     
+    const bool remoteGhost =
+        networkable && networkable->m_ghostActive && !networkable->m_isInNetwork;
+
+    if (remoteGhost || *g_testCount <= 0 || g_solveImpulseDepth != 1)
+    {
+        if (*g_testCount == 0)
+            applyAccumulatedImpulse(node, newPosition, speedAdjust, elasticity);
+        --g_solveImpulseDepth;
+        return;
+    }
+
+     
+    int restoreContactCount = m_contactCount;
+    Vec3 restoreAverageSpeed = m_positionalAdjusts3;
+
+    std::vector<IObject*>& objects = objectManager->getObjectTempVector();      
+    ObjectIgnoreInterfacePredicator predicator(0x1000100u, IID_IProjectileObject);
+    objects.resize(0);
+
+    static_cast<Soldier*>(m_object)->getSoldierRadius();                   
+    const float radius = m_object->getPhysicBoundingRadius();              
+    objectManager->getObjectsFromGrid(node->getAbsolutePosition(), radius,
+                                      objects, &predicator);               
+
+    float deepest = 0.0f;
+    const unsigned int groups = getCollisionGroups();                      
+    int round = 0;
+    bool hitByMoving = false;
+    IObject* crusher = 0;
+    Vec3 crusherSpeed;
+    zero(crusherSpeed);
+
+    while (round < *g_testCount)
+    {
+        m_contactCount = 0;
+        zero(m_positionalAdjusts3);
+        const bool earlyRound = round < *g_testCountStartBackAt;
+
+        for (std::vector<IObject*>::iterator it = objects.begin(); it != objects.end(); ++it)
+        {
+            IObject* const other = *it;
+            if (other->getTemplate()->getClassID() == CID_ZiplineTemplate)       
+                continue;
+            if (other->getTemplate()->getClassID() == CID_ZiplineRopeTemplate)
+                continue;
+            IResponsePhysics* response =
+                static_cast<IResponsePhysics*>(L::responsePhysics(other));       
+            if (!response)
+                continue;
+            IPhysicsNode* const otherNode =
+                static_cast<IPhysicsNode*>(L::physicsNode(other));               
+            do
+            {
+                IObject* const responseObject = response->getObject();           
+                if (responseObject->hasCollisionLod(2))                          
+                {
+                    const unsigned int cid = response->getClassID();             
+                    if (response != this
+                        && cid != CID_PointResponsePhysics
+                        && cid != CID_RotationalPointResponsePhysics
+                        && (response->getCollisionGroups() & 0x10) == 0)         
+                    {
+                         
+                        if (otherNode->getMass() > 100.0f                        
+                            && !otherNode->getIsSleeping())                      
+                        {
+                            crusherSpeed = otherNode->getPositionalSpeed();      
+                            const Vec3& myPosition = getObject()->getAbsolutePosition();    
+                            const Vec3& tangent = otherNode->getTangentSpeed(myPosition);   
+                            const Vec3& mySpeed = node->getPositionalSpeed();    
+                            Vec3 closing;
+                            closing.x = tangent.x - mySpeed.x;
+                            closing.y = tangent.y - mySpeed.y;
+                            closing.z = tangent.z - mySpeed.z;
+                            hitByMoving = true;
+#if DEDICATED && !defined(_MSC_VER)
+                            if (((soldier_resolution_arithmetic::closingSquared(tangent,mySpeed))>((*g_crushMinPosSpeedSq))))
+#else
+                            if (closing.z * closing.z + closing.y * closing.y
+                                    + closing.x * closing.x > *g_crushMinPosSpeedSq)
+#endif
+                                crusher = otherNode->getObject();                
+                        }
+
+                        if (cid == CID_SoldierResponsePhysics)
+                        {
+                             
+                            checkSoldierVsSoldier(getObject(), responseObject,
+                                                  k30HzTick, *g_testRadiusMod);
+                        }
+                        else if ((response->getCollisionGroups() & groups) == 0)
+                        {
+                            const float d = checkSoldierVsMesh(object, responseObject, k30HzTick,
+                                                               *g_testRadiusMod, earlyRound);
+                            if (deepest > d)
+                                deepest = d;
+                        }
+                    }
+                }
+                response = response->getNextToCheck();                           
+            } while (response);
+        }
+
+        const float terrain = internal_checkVsTerrain(k30HzTick, *g_testRadiusMod);
+        if (!earlyRound && deepest > terrain)
+            deepest = terrain;
+
+        if (!m_contactCount)
+            break;
+        solveImpulse(node);                                                
+        ++round;
+    }
+
+    bool damaged = false;
+    if (round >= *g_testCount)
+    {
+         
+        node->reset(false);                                                
+        m_byteFA = true;
+        m_feetContactNormal.x = 0.0f;
+        m_feetContactNormal.y = 1.0f;
+        m_feetContactNormal.z = 0.0f;
+        restoreContactCount = 1;
+        zero(restoreAverageSpeed);
+        node->setAbsolutePosition(
+            *reinterpret_cast<const Vec3*>(&prevTransformation.m[12]));    
+
+        if (hitByMoving && crusher && -*g_crushDepth >= deepest)
+        {
+            hitByMovingObject(crusherSpeed);
+            if (gameLogic)
+            {
+                Vec3 up;
+                up.x = 0.0f;
+                up.y = 1.0f;
+                up.z = 0.0f;
+                Vec3 at = m_object->getAbsolutePosition();
+                gameLogic->giveDamage(m_object, 1000.0f, 0, 0, crusher, -1, 0, 0, at, up, 78,
+                                      false, true, true);                  
+            }
+            damaged = true;
+        }
+    }
+    else
+    {
+        applyAccumulatedImpulse(node, newPosition, speedAdjust, elasticity);
+    }
+
+    if (!damaged)
+        checkIfCrushedByVehicle();
+
+    m_contactCount = restoreContactCount;
+    m_positionalAdjusts3 = restoreAverageSpeed;
+    --g_solveImpulseDepth;
+}
+
+ 
+ 
+ 
+void SoldierResponsePhysics::checkIfCrushedByVehicle()
+{
+    std::vector<IObject*> objects(objectManager->getObjectTempVector());    
+    ObjectIgnoreInterfacePredicator predicator(0x1000108u, IID_IProjectileObject);
+
+    const Mat4& transformation = getObject()->getAbsoluteTransformation();   
+    Soldier* const soldier = static_cast<Soldier*>(m_object);
+    const float soldierRadius = soldier->getSoldierRadius();                
+    const float radius = m_object->getPhysicBoundingRadius();               
+    objectManager->getObjectsFromGrid(*reinterpret_cast<const Vec3*>(&transformation.m[12]),
+                                      radius, objects, &predicator);        
+
+    const Vec3& probeVelocity = Vec3::getZero();
+    IPhysicsNode* const node = static_cast<IPhysicsNode*>(L::physicsNode(m_object));
+
+#if DEDICATED && !defined(_MSC_VER)
+     
+    std::vector<Vec3> outNormals;
+    std::vector<Vec3> outPositions;
+    std::vector<float> outDistancesA;
+    std::vector<float> outDistancesB;
+#endif
+
+    for (std::vector<IObject*>::iterator it = objects.begin(); it != objects.end(); ++it)
+    {
+        IObject* const other = *it;
+        IResponsePhysics* response =
+            static_cast<IResponsePhysics*>(L::responsePhysics(other));       
+        if (!response)
+            continue;
+        do
+        {
+            IObject* const responseObject = response->getObject();           
+            const unsigned int cid = response->getClassID();                 
+            if (responseObject->hasCollisionLod(2)                           
+                && response != this
+                && cid != CID_PointResponsePhysics
+                && cid != CID_RotationalPointResponsePhysics
+                && (response->getCollisionGroups() & 0x10) == 0)             
+            {
+                IPhysicsNode* const otherNode =
+                    static_cast<IPhysicsNode*>(L::physicsNode(other));
+#if DEDICATED && !defined(_MSC_VER)
+                 
+                const bool tooLight=(((100))>((otherNode->getMass())));
+#else
+                const bool tooLight=!(otherNode->getMass() >= 100.0f);
+#endif
+                if (tooLight || otherNode->getIsSleeping()) {
+                    response=response->getNextToCheck();
+                    continue;
+                }
+                const Mat4& objectToWorld = responseObject->getAbsoluteTransformation();      
+                const Mat4& worldToObject = responseObject->getInvAbsoluteTransformation();   
+                float step = 0.0f;
+                int count = 0;
+                getSoldierHeight(&count, &step);                             
+                soldier->getPose();                                          
+                const float base = soldierRadius - *g_pivotHeight;
+
+                for (int i = 0; i < count; ++i)
+                {
+                    Vec3 probe;
+                    probe.x = transformation.m[12];
+#if DEDICATED && !defined(_MSC_VER)
+                    probe.y=soldier_contact_arithmetic::sampleHeight(transformation.m[13],i,step,base);
+#else
+                    probe.y = transformation.m[13] + static_cast<float>(i) * step + base;
+#endif
+                    probe.z = transformation.m[14];
+
+#if !DEDICATED || defined(_MSC_VER)
+                    std::vector<Vec3> outNormals;
+                    std::vector<Vec3> outPositions;
+                    std::vector<float> outDistancesA;
+                    std::vector<float> outDistancesB;
+#endif
+                     
+                     
+                    ICollisionMesh* const mesh =
+                        static_cast<ICollisionMesh*>(L::collisionMesh(responseObject));  
+                    if (!mesh->getDistanceToSphere(2, false, objectToWorld, worldToObject, probe,
+                                                   probeVelocity, soldierRadius * 0.5f,
+                                                   outNormals, outPositions,
+                                                   outDistancesA, outDistancesB, 0))    
+                        continue;
+
+                    const Vec3& tangent = otherNode->getTangentSpeed(probe);           
+                    const Vec3& mySpeed = node->getPositionalSpeed();                  
+                    Vec3 closing;
+                    closing.x = tangent.x - mySpeed.x;
+                    closing.y = tangent.y - mySpeed.y;
+                    closing.z = tangent.z - mySpeed.z;
+
+                    const Vec3& vehicleSpeed = otherNode->getPositionalSpeed();        
+#if DEDICATED && !defined(_MSC_VER)
+                    if (!((soldier_contact_arithmetic::squaredXYZ(
+                            soldier_contact_arithmetic::load(vehicleSpeed)))>((*g_crushMinVehicleSpeedSq))))
+                        continue;
+                    if (!((soldier_contact_arithmetic::squaredXYZ(
+                            soldier_contact_arithmetic::load(closing)))>((*g_crushMinPosSpeedSq))))
+                        continue;
+#else
+                    if (!(vehicleSpeed.x * vehicleSpeed.x + vehicleSpeed.y * vehicleSpeed.y
+                              + vehicleSpeed.z * vehicleSpeed.z > *g_crushMinVehicleSpeedSq))
+                        continue;
+                    if (!(closing.x * closing.x + closing.y * closing.y
+                              + closing.z * closing.z > *g_crushMinPosSpeedSq))
+                        continue;
+#endif
+
+                    IObject* const crusher = otherNode->getObject();                   
+                    if (gameLogic)
+                    {
+                        Vec3 up;
+                        up.x = 0.0f;
+                        up.y = 1.0f;
+                        up.z = 0.0f;
+                        Vec3 at = m_object->getAbsolutePosition();                     
+                        gameLogic->giveDamage(m_object, 1000.0f, 0, 0, crusher, -1, 0, 0, at, up,
+                                              78, false, true, true);                  
+                    }
+                    return;
+                }
+            }
+            response = response->getNextToCheck();                           
+        } while (response);
+    }
+}
+
+ 
+ 
+ 
+void SoldierResponsePhysics::addFriction(IPhysicsNode* node)
+{
+    if (!m_enabled)
+        return;
+
+    if (!((m_byteFA && getPermanentGrip()) || m_isFloating))                
+    {
+        m_frictionFlags = 1;
+        return;
+    }
+
+    const float friction = m_averageFriction;
+#if DEDICATED && !defined(_MSC_VER)
+    
+    const float staticCap=soldier_arithmetic::frictionCap(friction,m_feetContactNormal.y,false);
+    const float kineticCap=soldier_arithmetic::frictionCap(friction,m_feetContactNormal.y,true);
+    Vec3 relative(((float)((((m_positionalAdjusts3.x))-((m_surfacePositionalSpeed.x))))),
+        ((float)((((m_positionalAdjusts3.y))-((m_surfacePositionalSpeed.y))))),
+        ((float)((((m_positionalAdjusts3.z))-((m_surfacePositionalSpeed.z))))));
+    const float gravity=(static_cast<IPhysicsSystem*>(basicPhysicsSystem)->getGravity());
+    const float liveY=((((gravity)/((30))))+((relative.y)));
+    relative.y=((float)(liveY));
+    const float nx=(m_feetContactNormal.x),ny=(m_feetContactNormal.y),nz=(m_feetContactNormal.z);
+    const float nn=((((((ny)*(ny)))+(((nx)*(nx)))))+(((nz)*(nz))));
+    Vec3 alongNormal(0,0,0);
+    if (!(((FLT_EPSILON))>=(fabsf(nn)))) {
+        const float dot=((((((liveY)*(ny)))+(((nx)*((relative.x))))))+((((relative.z))*(nz))));
+        const float k=((dot)/(nn));
+        alongNormal=Vec3(((float)(((nx)*(k)))),((float)(((ny)*(k)))),((float)(((nz)*(k)))));
+    }
+    const float tx=(((relative.x))-((alongNormal.x))),ty=(((relative.y))-((alongNormal.y))),tz=(((relative.z))-((alongNormal.z)));
+    const Vec3 tangential(((float)(tx)),((float)(ty)),((float)(tz)));
+    if (m_averageResistance>0) {
+        const Vec3 resistance(((float)(((-tx)*((m_averageResistance))))),((float)(((-ty)*((m_averageResistance))))),
+            ((float)((((m_averageResistance))*(-tz)))));
+        node->addAccelerationAtRelativePosition(Vec3::getZero(),resistance);
+    }
+    Vec3 demand(-tangential.x,-tangential.y,-tangential.z);
+    if (m_frictionFlags&0x40) {
+        if (soldier_arithmetic::clipFriction(demand,staticCap)) {
+            m_frictionFlags=static_cast<unsigned char>(m_frictionFlags&~0x40u);
+            soldier_arithmetic::clipFriction(demand,kineticCap);
+        }
+    } else if (!soldier_arithmetic::clipFriction(demand,kineticCap)) {
+        m_frictionFlags=static_cast<unsigned char>(m_frictionFlags|0x40u);
+    }
+    demand.x=((float)((((demand.x))*((30))))); demand.y=((float)((((demand.y))*((30)))));
+    demand.z=((float)((((30))*((demand.z)))));
+#else
+    const float n = m_feetContactNormal.y;
+    const float n5 = n * (n * n * (n * n));
+    const float staticCap  = friction * 7.1999998f * 9.8199997f * n5 / 30.0f;
+    const float kineticCap = friction * 4.8000002f * 9.8199997f * n5 / 30.0f;
+
+    Vec3 relative;
+    relative.x = m_positionalAdjusts3.x - m_surfacePositionalSpeed.x;
+    relative.y = m_positionalAdjusts3.y - m_surfacePositionalSpeed.y;
+    relative.z = m_positionalAdjusts3.z - m_surfacePositionalSpeed.z;
+    relative.y += static_cast<IPhysicsSystem*>(basicPhysicsSystem)->getGravity() / 30.0f;    
+
+     
+    Vec3 alongNormal;
+    const float nn = m_feetContactNormal.y * m_feetContactNormal.y
+                   + m_feetContactNormal.x * m_feetContactNormal.x
+                   + m_feetContactNormal.z * m_feetContactNormal.z;
+    if (fabsf(nn) > FLT_EPSILON)
+    {
+        const float k = (relative.y * m_feetContactNormal.y
+                         + m_feetContactNormal.x * relative.x
+                         + relative.z * m_feetContactNormal.z) / nn;
+        alongNormal.x = m_feetContactNormal.x * k;
+        alongNormal.y = m_feetContactNormal.y * k;
+        alongNormal.z = m_feetContactNormal.z * k;
+    }
+    else
+    {
+        alongNormal.x = alongNormal.y = alongNormal.z = 0.0f;
+    }
+
+    Vec3 tangential;
+    tangential.x = relative.x - alongNormal.x;
+    tangential.y = relative.y - alongNormal.y;
+    tangential.z = relative.z - alongNormal.z;
+
+    if (m_averageResistance > 0.0f)
+    {
+        Vec3 resistance;
+        resistance.x = -tangential.x * m_averageResistance;
+        resistance.y = -tangential.y * m_averageResistance;
+        resistance.z = m_averageResistance * -tangential.z;
+        node->addAccelerationAtRelativePosition(Vec3::getZero(), resistance);    
+    }
+
+    Vec3 demand;
+    demand.x = -tangential.x;
+    demand.y = -tangential.y;
+    demand.z = -tangential.z;
+
+    if ((m_frictionFlags & 0x40) != 0)
+    {
+         
+        const float sq = demand.z * demand.z + demand.y * demand.y + demand.x * demand.x;
+        bool broke = false;
+        if (sq > staticCap * staticCap && sq > 0.0000010000001f)
+        {
+            broke = true;
+            const float s = fabsf(staticCap) / sqrtf(sq);
+            demand.x = demand.x * s;
+            demand.y = demand.y * s;
+            demand.z = s * demand.z;
+        }
+        if (broke)
+        {
+            m_frictionFlags = static_cast<unsigned char>(m_frictionFlags & ~0x40u);
+            const float sq2 = demand.z * demand.z + demand.y * demand.y + demand.x * demand.x;
+            if (sq2 > kineticCap * kineticCap && sq2 > 0.0000010000001f)
+            {
+                const float s = fabsf(kineticCap) / sqrtf(sq2);
+                demand.x = demand.x * s;
+                demand.y = demand.y * s;
+                demand.z = s * demand.z;
+            }
+        }
+    }
+    else
+    {
+         
+        const float sq = demand.z * demand.z + demand.y * demand.y + demand.x * demand.x;
+        if (sq <= kineticCap * kineticCap || sq <= 0.0000010000001f)
+        {
+            m_frictionFlags = static_cast<unsigned char>(m_frictionFlags | 0x40u);
+        }
+        else
+        {
+            const float s = fabsf(kineticCap) / sqrtf(sq);
+            demand.x = demand.x * s;
+            demand.y = demand.y * s;
+            demand.z = s * demand.z;
+        }
+    }
+
+    demand.x = demand.x * 30.0f;
+    demand.y = demand.y * 30.0f;
+    demand.z = 30.0f * demand.z;
+#endif
+
+    Vec3 at = node->getAbsolutePosition();                                 
+    node->addFrictionAtAbsolutePosition(at, demand);                       
+
+    zero(m_surfacePositionalSpeed);
+    m_contactCount = 0;
+    zero(m_positionalAdjusts3);
+}
+
+}  
+}  
+}  

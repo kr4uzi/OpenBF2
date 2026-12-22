@@ -1,0 +1,13 @@
+{
+  "edits": [
+    {
+      "new": "#ifndef GAME_COMMON_VOTEEVENT_H\n#define GAME_COMMON_VOTEEVENT_H\n\n#include \"GameEvent.h\"\n\nnamespace dice {\nnamespace hfe {\n\nextern const int GEVote;\n\nclass VoteEvent : public GameEvent\n{\npublic:\n    VoteEvent() {}\n    virtual ~VoteEvent() {}\n\n    virtual int getType() const { return GEVote; }\n    virtual void executeClient();\n    virtual bool executeServer(int connectionId);\n    virtual bool deSerialize(io::BitStream* stream);\n    virtual bool serialize(io::BitStream* stream);\n\n    void setVoteCaster(int playerId);\n    void setVoteItem(int item);\n\n    int           m_voteOption;\n    unsigned char m_votesFor;\n    unsigned char m_votesAgainst;\n    unsigned char m_votesNeeded;\n    int           m_voteStatus;\n    int           m_voteType;\n    float         m_time;\n    unsigned char m_voteItem;\n    unsigned char m_voteCaster;\n};\n\n}\n}\n\n#endif\n",
+      "old": null
+    },
+    {
+      "new": "#ifndef GAME_COMMON_VOTEEVENT_H\n#define GAME_COMMON_VOTEEVENT_H\n\n#include \"GameEvent.h\"\n\nnamespace dice {\nnamespace hfe {\n\nextern const int GEVote;\n\nclass VoteEvent : public GameEvent\n{\npublic:\n    VoteEvent() {}\n    virtual ~VoteEvent() {}\n\n    virtual int getType() const { return GEVote; }\n    virtual void executeClient();\n    virtual bool executeServer(int connectionId);\n    virtual bool deSerialize(io::BitStream* stream);\n    virtual bool serialize(io::BitStream* stream);\n\n    void setVoteCaster(int playerId);\n    void setVoteItem(int item);\n\n    int           m_voteOption;\n    unsigned char m_votesFor;\n    unsigned char m_votesAgainst;\n    unsigned char m_votesNeeded;\n    int           m_voteStatus;\n    int           m_voteType;\n    float         m_time;\n    unsigned char m_voteItem;\n    unsigned char m_voteCaster;\n};\n\n}\n}\n\n#endif\n",
+      "old": null
+    }
+  ],
+  "version": 1
+}

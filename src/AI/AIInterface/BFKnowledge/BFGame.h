@@ -1,3 +1,7 @@
+#line 1 "AI/AIInterface/BFKnowledge/BFGame.h"
+ 
+ 
+
 #ifndef AI_AIINTERFACE_BFKNOWLEDGE_BFGAME_H
 #define AI_AIINTERFACE_BFKNOWLEDGE_BFGAME_H
 
@@ -29,12 +33,15 @@ public:
     virtual int getClosestHostileMine(IAIPlayer* player, Vec3 from, bool& found, Vec3& position, Vec3& normal, unsigned int& id, std::vector<unsigned int>& ignore) const = 0;
     virtual int getNumberOfControlPoints(int team) const = 0;
     virtual int getOwnerOfControlPoint(unsigned int index) const = 0;
-
+     
     virtual float getControlPointTakeOverCounter(unsigned int index) const = 0;
-
+     
+     
+     
     virtual bool getControlPointInfo(unsigned int index, Vec3& position, float& radius, bool& active) const = 0;
     virtual int findControlPoint(const Vec2& a, const Vec2& b) const = 0;
-
+     
+     
     virtual const std::list<int>& getSpawnPointList(int team) const = 0;
     virtual const Vec3& getSpawnPointPosition(int index) const = 0;
     virtual int getControlPointId(int index) const = 0;
@@ -87,12 +94,12 @@ public:
     virtual void enemySpottedByAI(world::IPlayer* player, world::IObject* object) const;
 
 private:
-
-      bool m_isPrecaching;
+       
+      bool m_isPrecaching;      
 };
 
-}
-}
-}
+}  
+}  
+}  
 
-#endif
+#endif  

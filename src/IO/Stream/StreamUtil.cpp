@@ -1,10 +1,11 @@
+#line 1 "IO/Stream/StreamUtil.cpp"
 #include "IStream.h"
 #include <iostream>
 
 namespace dice { namespace hfe { namespace io {
 
 bool calcSeek(SeekOrigin origin, int offset, unsigned int size, unsigned int& pos)
-/* recon:slot_33_28427 */ {
+{
     if (origin == SEEKORIGIN_BEGIN)
     {
         if (offset < 0 || static_cast<unsigned int>(offset) > size)
@@ -32,7 +33,7 @@ bool calcSeek(SeekOrigin origin, int offset, unsigned int size, unsigned int& po
     }
 
     return false;
-} /* end:slot_33_28427 */
+} 
 
 } // namespace io
 } // namespace hfe

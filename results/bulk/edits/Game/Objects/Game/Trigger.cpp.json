@@ -1,0 +1,25 @@
+{
+  "edits": [
+    {
+      "new": "    objectManager->getObjectsFromGrid(position, m_template->m_radius, m_objectsInArea, &predicator);\n    return m_objectsInArea.size() != 0;\n",
+      "old": "    objectManager->getObjectsFromGrid(position, m_template->m_radius, m_objectsInArea, &predicator);\n    return !m_objectsInArea.empty();\n"
+    },
+    {
+      "new": "        getAllPlayers(object, players);\n        return players.size() > 0;\n",
+      "old": "        getAllPlayers(object, players);\n        return players.size() != 0;\n"
+    },
+    {
+      "new": "    std::string text = out.str();\n    return stream->write(text.c_str(), text.size()) == text.size();\n",
+      "old": "    const std::string text = out.str();\n    return stream->write(text.c_str(), static_cast<unsigned int>(text.size())) == text.size();\n"
+    },
+    {
+      "new": "int  TriggerTemplate::release()\n{\n    int r = m_refCount; --r; m_refCount = r;\n",
+      "old": "int  TriggerTemplate::release()\n{\n    const int r = --m_refCount;\n"
+    },
+    {
+      "new": "int  Trigger::release()\n{\n    int r = m_refCount; --r; m_refCount = r;\n",
+      "old": "int  Trigger::release()\n{\n    const int r = --m_refCount;\n"
+    }
+  ],
+  "version": 1
+}

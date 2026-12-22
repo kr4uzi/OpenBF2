@@ -1,0 +1,81 @@
+{
+  "edits": [
+    {
+      "new": "Vec3 endpoint(const Vec3& start, const Vec3& direction)\n{\n    Vec3 value(\n        (float)(direction.x * 100 + start.x),\n        (float)(direction.y * 100 + start.y),\n        (float)(direction.z * 100 + start.z)\n    );\n    return value;\n}\n\nvoid normalise(Vec3& value)\n{\n",
+      "old": "void normalise(Vec3& value)\n{\n"
+    },
+    {
+      "new": "#endif\n",
+      "old": "    const auto endpoint = [](const Vec3& start, const Vec3& direction) {\n        return Vec3{\n            ((float)((((((direction.x))*((100))))+((start.x))))),\n            ((float)((((((direction.y))*((100))))+((start.y))))),\n            ((float)((((((direction.z))*((100))))+((start.z)))))};\n    };\n#endif\n"
+    },
+    {
+      "new": "    Vec3 hitPoint(0,0,0), hitNormal(0,0,0);\n    float fraction = 0;\n    unsigned char material = 0;\n    IObject* hitObject = 0;\n    int hitPart = 0;\n",
+      "old": "    Vec3 hitPoint{0,0,0}, hitNormal{0,0,0};\n    float fraction = 0;\n    unsigned char material = 0;\n    IObject* hitObject = 0;\n    int hitPart = 0;\n    const auto terrain = [&](const Vec3& from, const Vec3& to) {\n        return static_cast<IHeightmapCluster*>(heightmapCluster)->intersectRayInWorldCoords(\n            from,to,hitPoint,fraction,hitNormal,material,true);\n    };\n    const auto clearLock = [&]() { setTargetObject(getTargetObject(),false,0); };\n"
+    },
+    {
+      "new": "        if (distance > m_lpTemplate->getMaxDistance()) { setTargetObject(getTargetObject(),false,0); return; }\n        bool obstructed = static_cast<IHeightmapCluster*>(heightmapCluster)->intersectRayInWorldCoords(\n            start,position,hitPoint,fraction,hitNormal,material,true);\n",
+      "old": "        if (distance > m_lpTemplate->getMaxDistance()) { clearLock(); return; }\n        bool obstructed = terrain(start,position);\n"
+    },
+    {
+      "new": "                const Registers lineStartRegisters={add(mul(d.x,rootScale),Real(start.x)),\n                                                   add(mul(d.y,rootScale),Real(start.y)),\n                                                   add(mul(d.z,rootScale),Real(start.z))};\n                const Vec3 lineStart = stored(lineStartRegisters);\n",
+      "old": "                const Vec3 lineStart = stored({add(mul(d.x,rootScale),Real(start.x)),\n                                              add(mul(d.y,rootScale),Real(start.y)),\n                                              add(mul(d.z,rootScale),Real(start.z))});\n"
+    },
+    {
+      "new": "                const Registers lineDirectionRegisters={sub(lineEnd.x,Real(lineStart.x)),\n                                                       sub(lineEnd.y,Real(lineStart.y)),\n                                                       sub(lineEnd.z,Real(lineStart.z))};\n                const Vec3 lineDirection = stored(lineDirectionRegisters);\n",
+      "old": "                const Vec3 lineDirection = stored({sub(lineEnd.x,Real(lineStart.x)),\n                                                  sub(lineEnd.y,Real(lineStart.y)),\n                                                  sub(lineEnd.z,Real(lineStart.z))});\n"
+    },
+    {
+      "new": "        if (obstructed) { setTargetObject(getTargetObject(),false,0); return; }\n",
+      "old": "        if (obstructed) { clearLock(); return; }\n"
+    },
+    {
+      "new": "    const Registers maximumEndRegisters={add(mul(d.x,maximum),Real(start.x)),\n                                        add(mul(d.y,maximum),Real(start.y)),\n                                        add(mul(d.z,maximum),Real(start.z))};\n    const Vec3 maximumEnd = stored(maximumEndRegisters);\n    const bool hitTerrain = static_cast<IHeightmapCluster*>(heightmapCluster)->intersectRayInWorldCoords(\n        start,maximumEnd,hitPoint,fraction,hitNormal,material,true);\n    const Vec3 rayEnd = hitTerrain ? hitPoint : maximumEnd;\n    const Registers rayDirectionRegisters={sub(Real(rayEnd.x),Real(start.x)),\n                                          sub(Real(rayEnd.y),Real(start.y)),\n                                          sub(Real(rayEnd.z),Real(start.z))};\n    const Vec3 rayDirection = stored(rayDirectionRegisters);\n",
+      "old": "    const Vec3 maximumEnd = stored({add(mul(d.x,maximum),Real(start.x)),\n                                    add(mul(d.y,maximum),Real(start.y)),\n                                    add(mul(d.z,maximum),Real(start.z))});\n    const bool hitTerrain = terrain(start,maximumEnd);\n    const Vec3 rayEnd = hitTerrain ? hitPoint : maximumEnd;\n    const Vec3 rayDirection = stored({sub(Real(rayEnd.x),Real(start.x)),\n                                      sub(Real(rayEnd.y),Real(start.y)),\n                                      sub(Real(rayEnd.z),Real(start.z))});\n"
+    },
+    {
+      "new": "        setTargetObject(getTargetObject(),false,0);\n    } else {\n",
+      "old": "        clearLock();\n    } else {\n"
+    },
+    {
+      "new": "        const Registers chosenRegisters={add(mul(d.x,scale),Real(start.x)),add(mul(d.y,scale),Real(start.y)),\n                                        add(mul(d.z,scale),Real(start.z))};\n        chosen = stored(chosenRegisters);\n",
+      "old": "        chosen = stored({add(mul(d.x,scale),Real(start.x)),add(mul(d.y,scale),Real(start.y)),\n                         add(mul(d.z,scale),Real(start.z))});\n"
+    },
+    {
+      "new": "    const float inverseLength = 1.0f / static_cast<float>(std::sqrt(lengthSq));\n    value.x *= inverseLength;\n    value.y *= inverseLength;\n    value.z *= inverseLength;\n}\n\nvoid normalise(Vec3& value, float lengthSq)\n{\n    if (std::fabs(lengthSq - 1.0f) < FLT_EPSILON)\n        return;\n    if (std::fabs(lengthSq) < FLT_EPSILON)\n    {\n        value.x = value.y = value.z = 0.0f;\n        return;\n    }\n    const float inverseLength = 1.0f / static_cast<float>(std::sqrt(lengthSq));\n    value.x *= inverseLength;\n    value.y *= inverseLength;\n    value.z *= inverseLength;\n}\n",
+      "old": "    const float inverseLength = 1.0f / static_cast<float>(std::sqrt(lengthSq));\n    value.x *= inverseLength;\n    value.y *= inverseLength;\n    value.z *= inverseLength;\n}\n"
+    },
+    {
+      "new": "    m_lastUpdateTick = static_cast<unsigned int>(WorldPref::getTickCount());\n    const float dx = start.x - end.x;\n    if (std::fabs(dx) <= FLT_EPSILON &&\n        std::fabs(start.y - end.y) <= FLT_EPSILON &&\n        std::fabs(start.z - end.z) <= FLT_EPSILON)\n        return;\n",
+      "old": "    using namespace projectile_frame;\n    m_lastUpdateTick = static_cast<unsigned int>(WorldPref::getTickCount());\n    const __typeof__((store(sub(Real(start.x),Real(end.x))))) dx = (store(sub(Real(start.x),Real(end.x))));\n    if (((abs(dx))<=(Real(FLT_EPSILON))) &&\n        ((abs(sub(Real(start.y),Real(end.y))))<=(Real(FLT_EPSILON))) &&\n        ((abs(sub(Real(start.z),Real(end.z))))<=(Real(FLT_EPSILON))))\n        return;\n"
+    },
+    {
+      "new": "        const Vec3 delta(position.x - start.x, position.y - start.y, position.z - start.z);\n        const float distance = static_cast<float>(std::sqrt(\n            delta.y * delta.y + delta.x * delta.x + delta.z * delta.z));\n",
+      "old": "        const Registers delta={sub(Real(position.x),Real(start.x)),\n                              sub(Real(position.y),Real(start.y)),\n                              sub(Real(position.z),Real(start.z))};\n        const Vec3 storedDelta = stored(delta);\n         \n        const float distance = speed(add(add(mul(delta.y,delta.y),mul(delta.x,delta.x)),\n                                        mul(delta.z,delta.z)));\n"
+    },
+    {
+      "new": "            const float radiusSum = m_currentProjectile.get()->getPhysicBoundingRadius() + rootRadius;\n            if (distance > radiusSum) {\n                const float rootScale = root->getPhysicBoundingRadius() / distance;\n                const Vec3 lineStart(delta.x * rootScale + start.x,\n                                     delta.y * rootScale + start.y,\n                                     delta.z * rootScale + start.z);\n                const float projectileScale =\n                    m_currentProjectile.get()->getPhysicBoundingRadius() / distance;\n                const Vec3 lineDirection(position.x - delta.x * projectileScale - lineStart.x,\n                                         position.y - delta.y * projectileScale - lineStart.y,\n                                         position.z - delta.z * projectileScale - lineStart.z);\n",
+      "old": "            const float radiusSum = store(add(Real(m_currentProjectile.get()->getPhysicBoundingRadius()),\n                                               Real(rootRadius)));\n            if (distance > radiusSum) {\n                 \n                 \n                const Real rootScale = div(Real(root->getPhysicBoundingRadius()),Real(distance));\n                const Registers d = load(storedDelta);\n                const Registers lineStartRegisters={add(mul(d.x,rootScale),Real(start.x)),\n                                                   add(mul(d.y,rootScale),Real(start.y)),\n                                                   add(mul(d.z,rootScale),Real(start.z))};\n                const Vec3 lineStart = stored(lineStartRegisters);\n                const Real projectileScale = div(Real(m_currentProjectile.get()->getPhysicBoundingRadius()),Real(distance));\n                const Registers lineEnd={sub(Real(position.x),mul(d.x,projectileScale)),\n                                        sub(Real(position.y),mul(d.y,projectileScale)),\n                                        sub(Real(position.z),mul(d.z,projectileScale))};\n                const Registers lineDirectionRegisters={sub(lineEnd.x,Real(lineStart.x)),\n                                                       sub(lineEnd.y,Real(lineStart.y)),\n                                                       sub(lineEnd.z,Real(lineStart.z))};\n                const Vec3 lineDirection = stored(lineDirectionRegisters);\n"
+    },
+    {
+      "new": "    Vec3 direction(end.x - start.x, end.y - start.y, end.z - start.z);\n    normalise(direction, direction.z * direction.z + direction.y * direction.y\n                         + direction.x * direction.x);\n    const float maximum = m_lpTemplate->getMaxDistance();\n    const Vec3 maximumEnd(direction.x * maximum + start.x,\n                          direction.y * maximum + start.y,\n                          direction.z * maximum + start.z);\n",
+      "old": "    Registers d={sub(Real(end.x),Real(start.x)),sub(Real(end.y),Real(start.y)),\n                sub(Real(end.z),Real(start.z))};\n    Vec3 direction = stored(d);\n    normalise(direction,lengthZYX(d),true);\n    d = load(direction);\n    const Real maximum = Real(m_lpTemplate->getMaxDistance());\n    const Registers maximumEndRegisters={add(mul(d.x,maximum),Real(start.x)),\n                                        add(mul(d.y,maximum),Real(start.y)),\n                                        add(mul(d.z,maximum),Real(start.z))};\n    const Vec3 maximumEnd = stored(maximumEndRegisters);\n"
+    },
+    {
+      "new": "    const Vec3 rayDirection(rayEnd.x - start.x, rayEnd.y - start.y, rayEnd.z - start.z);\n",
+      "old": "    const Registers rayDirectionRegisters={sub(Real(rayEnd.x),Real(start.x)),\n                                          sub(Real(rayEnd.y),Real(start.y)),\n                                          sub(Real(rayEnd.z),Real(start.z))};\n    const Vec3 rayDirection = stored(rayDirectionRegisters);\n"
+    },
+    {
+      "new": "        direction = Vec3(end.x - start.x, end.y - start.y, end.z - start.z);\n        normalise(direction, direction.y * direction.y + direction.x * direction.x\n                             + direction.z * direction.z);\n        const float scale = targetDistance - getRootParent(firearm())->getPhysicBoundingRadius();\n        chosen = Vec3(direction.x * scale + start.x,\n                      direction.y * scale + start.y,\n                      direction.z * scale + start.z);\n",
+      "old": "        Registers delta={sub(Real(end.x),Real(start.x)),sub(Real(end.y),Real(start.y)),\n                        sub(Real(end.z),Real(start.z))};\n        direction = stored(delta);\n        normalise(direction,add(add(mul(delta.y,delta.y),mul(delta.x,delta.x)),mul(delta.z,delta.z)),true);\n        const Real scale = sub(Real(targetDistance),Real(getRootParent(firearm())->getPhysicBoundingRadius()));\n        d = load(direction);\n        const Registers chosenRegisters={add(mul(d.x,scale),Real(start.x)),add(mul(d.y,scale),Real(start.y)),\n                                        add(mul(d.z,scale),Real(start.z))};\n        chosen = stored(chosenRegisters);\n"
+    },
+    {
+      "new": "int LPTargetComp::release()\n{\n    int remaining = m_leafRefCount; --remaining; m_leafRefCount = remaining;\n",
+      "old": "int LPTargetComp::release()\n{\n    const int remaining = --m_leafRefCount;\n"
+    },
+    {
+      "new": "int LPTargetCompTemplate::release()\n{\n    int remaining = m_leafRefCount; --remaining; m_leafRefCount = remaining;\n",
+      "old": "int LPTargetCompTemplate::release()\n{\n    const int remaining = --m_leafRefCount;\n"
+    }
+  ],
+  "version": 1
+}

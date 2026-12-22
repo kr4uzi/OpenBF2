@@ -1,0 +1,17 @@
+{
+  "edits": [
+    {
+      "new": "template<class Stream> bool readUtf16LE(Stream& stream, unsigned short& unit)\n",
+      "old": "template<class Stream> bool readUtf16LE(Stream& stream, char16_t& unit)\n"
+    },
+    {
+      "new": "    unit = static_cast<unsigned short>(bytes[0] | (static_cast<unsigned int>(bytes[1]) << 8));\n",
+      "old": "    unit = static_cast<char16_t>(bytes[0] | (static_cast<unsigned int>(bytes[1]) << 8));\n"
+    },
+    {
+      "new": "inline std::wstring utf16ToWide(const unsigned short* units)\n",
+      "old": "inline std::wstring utf16ToWide(const char16_t* units)\n"
+    }
+  ],
+  "version": 1
+}

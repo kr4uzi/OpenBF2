@@ -1,4 +1,9 @@
-#ifndef GAME_OBJECTS_DEVIATIONCOMPTEMPLATE_H
+#line 1 "Game/Objects/Weapons/DeviationComponents/DeviationCompTemplate.h"
+ 
+ 
+ 
+
+#ifndef GAME_OBJECTS_DEVIATIONCOMPTEMPLATE_H      
 #define GAME_OBJECTS_DEVIATIONCOMPTEMPLATE_H
 
 #include "../../CompTemplateInterfaces.h"
@@ -10,6 +15,8 @@ namespace world {
 
 class IObjectComponent;
 
+ 
+ 
 class DeviationCompTemplate : public IWeaponCompTemplate, public io::IConsoleSaveable
 {
 public:
@@ -17,16 +24,18 @@ public:
 
     virtual unsigned int getClassID() const;
     virtual unsigned int getInterfaceID();
-    virtual IObjectComponent* createComponent();
+    virtual IObjectComponent* createComponent();       
     virtual void  objectCreated(IObject*);
     virtual void  objectDestroyed(IObject*);
     virtual void  setTemplate(IObjectTemplate*);
     virtual void* queryImplementation(unsigned int);
-    virtual ~DeviationCompTemplate();
-    virtual bool  makeScript(io::IStream*);
+    virtual ~DeviationCompTemplate();                  
+    virtual bool  makeScript(io::IStream*);            
 
     void setFireDev(float max, float add, float sub);
 
+     
+     
     void setFireDevMax(float value) { m_fireDevMax = value; }
     float getFireDevMax() const { return m_fireDevMax; }
     void setFireDevAdd(float value) { m_fireDevAdd = value; }
@@ -42,17 +51,25 @@ protected:
       float m_fireDevAdd;
       float m_fireDevSub;
       float m_fireDevMax;
-      float m_minDev;
-
-      float m_subProjectileDev;
-
+      float m_minDev;             
+                                            
+      float m_subProjectileDev;   
+                                            
 };
 
+#if defined(_MSC_VER) && defined(_M_IX86)
+
+
+#endif
+
+ 
+ 
 class SoldierDeviationCompTemplate : public DeviationCompTemplate
 {
 public:
     SoldierDeviationCompTemplate();
 
+     
     virtual void  addRef();
     virtual int   getRef();
     virtual int   release();
@@ -71,6 +88,8 @@ public:
     void setSpeedDev(float max, float addForward, float addStrafe, float sub);
     void setMiscDev(float max, float addJump, float sub);
 
+     
+     
     void setTurnDevAddPitch(float value) { m_turnDevAddPitch = value; }
     float getTurnDevAddPitch() const { return m_turnDevAddPitch; }
     void setTurnDevAddYaw(float value) { m_turnDevAddYaw = value; }
@@ -106,7 +125,7 @@ public:
     float getDevModZoom() const { return m_devModZoom; }
 
 protected:
-      int m_soldierRefCount;
+      volatile int m_soldierRefCount;
 
       float m_turnDevAddPitch;
       float m_turnDevAddYaw;
@@ -127,13 +146,19 @@ protected:
       float m_devModLie;
       float m_devModZoom;
 
-      unsigned int m_unresolved5C;
+     
+     
+     
+      unsigned int m_unresolved5C;  
 };
 
-typedef char check_sizeof_SoldierDeviationCompTemplate_____0x60[(sizeof(SoldierDeviationCompTemplate) == 0x60) ? 1 : -1];
+#if defined(_M_IX86) || defined(__i386__)
 
-}
-}
-}
+
+#endif
+
+}  
+}  
+}  
 
 #endif

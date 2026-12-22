@@ -1,42 +1,65 @@
-/* RECON: partial 33:499 */ #include <string>
-#include "../../IO/Input/Input.h"
-#include <iostream>
+#line 1 "Game/GameEvents/SupplyDropEvent.cpp"
 #include "SupplyDropEvent.h"
 
 #include "../../Core/IBase.h"
-#include "../../IO/BitStream.h"
-#include "../GameLogic/SquadManager/ISquadManager.h"
+#include "../../IO/BitStream.h"                   
+#include "../GameLogic/SquadManager/ISquadManager.h"  
 #include "../Objects/Game/SupplyDropManager.h"
 
 namespace dice {
 namespace hfe {
-static const std::string defaultSquadNames[] = {
-    "Unassigned", "Alpha", "Bravo", "Charlie", "Delta", "Echo",
-    "Foxtrot", "Gamma", "Hotel", "India", "Juliet", "Kilo",
-    "Lima", "Mike", "November", "Oscar", "Papa", "Quebec",
-    "Romeo", "Sierra", "Tango", "Uniform", "Victor", "Whiskey",
-    "Xray", "Yankee", "Zulu"
-};
 
-namespace io {
-static PlayerInputMap playerInputAxes[] = {
-    PIYaw, PIPitch, PIRoll, PIThrottle,
-    PIMouseLookX, PIMouseLookY, PICameraX, PICameraY, PINone
-};
-}
-extern IBase* squadManager;
-
-const int GESupplyDrop = 37;
+extern IBase* squadManager;                       
 
 namespace {
+ 
+const int GESupplyDrop = 37;
+
 inline ISquadManager* squadManagerIface()
 {
     return static_cast<ISquadManager*>(squadManager);
 }
+
+}  
+
+ 
+SupplyDropEvent::SupplyDropEvent(float positionX, float positionZ, int team)
+    : GameEvent()
+{
+    m_position.x = positionX;
+    m_position.y = positionZ;
+     
+     
+     
+    *reinterpret_cast<unsigned char*>(&m_team) = static_cast<unsigned char>(team);
 }
 
+int SupplyDropEvent::getType() const
+{
+    return GESupplyDrop;
+}
+
+ 
+ 
+bool SupplyDropEvent::executeServer(int connectionId)
+{
+    if (!squadManager)
+        return true;
+
+    const int team = static_cast<unsigned char>(m_team);               
+
+    if (squadManagerIface()->getCommander(team)                        
+            != static_cast<unsigned char>(connectionId))               
+        return true;
+
+    world::supplyDropManager->requestSupplyDrop(static_cast<unsigned char>(team), m_position);
+
+    return true;
+}
+
+ 
 bool SupplyDropEvent::deSerialize(io::BitStream* stream)
-/* recon:slot_33_47738 */ {
+{
     int team = 0;
     stream->readBits(&team, 32);
     int value = team;
@@ -51,10 +74,10 @@ bool SupplyDropEvent::deSerialize(io::BitStream* stream)
         return false;
     }
     return true;
-} /* end:slot_33_47738 */
-/* RECON_SIMILAR 33:50017 -> 33:49591 dice::hfe::ContentCheckEvent::serialize(dice::hfe::io::BitStream*) [41/73] */
+} 
+
 bool SupplyDropEvent::serialize(io::BitStream* stream)
-/* RECON: different 33:50017 */ /* recon:slot_33_50017 */ {
+{
     int type = getType();
     stream->writeBits(&type, gameEventTypeIdBitCount());
 
@@ -68,22 +91,7 @@ bool SupplyDropEvent::serialize(io::BitStream* stream)
         return true;
     stream->clearError();
     return false;
-} /* end:slot_33_50017 */
-
-bool SupplyDropEvent::executeServer(int connectionId)
-/* RECON: different 33:29056 */ /* recon:slot_33_29056 */ {
-    if (!squadManager)
-        return true;
-
-    const int team = static_cast<unsigned char>(m_team);
-
-    if (squadManagerIface()->getCommander(team)
-            != static_cast<unsigned char>(connectionId))
-        return true;
-
-    world::supplyDropManager->requestSupplyDrop(static_cast<unsigned char>(team), m_position);
-
-    return true;
-} /* end:slot_33_29056 */
 }
-}
+
+}  
+}  

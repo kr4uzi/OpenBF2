@@ -1,0 +1,21 @@
+{
+  "edits": [
+    {
+      "new": "    const double cosine = std::cos(angle);\n    const double firstProduct = storedDistance * cosine;\n    const double xValue = firstProduct - std::sin(angle) * storedDistance;\n    const double secondProduct = std::sin(angle) * storedDistance;\n    const float zValue = std::cos(angle) * storedDistance + secondProduct;\n    Vec3 result;\n    result.y = 0;\n    result.x = (float)xValue;\n    result.z = zValue;\n    return result;\n",
+      "old": "    const double cosine = libCosStored(angle);  \n    const double firstProduct = ((double)((((storedDistance))*((cosine)))));\n    const double xValue = ((double)((((firstProduct))-(((libSin(angle))*((storedDistance)))))));  \n    const double secondProduct = ((double)(((libSin(angle))*((storedDistance)))));  \n    const float zValue = ((((libCos(angle))*((storedDistance))))+((secondProduct)));  \n    Vec3 result;result.y=0;result.x=((float)((xValue)));result.z=((float)(zValue));return result;\n"
+    },
+    {
+      "new": "bool CommanderToolState::getUAVIsReady() const\n{\n    if (m_uavCount == 0 || m_uavArmor <= 0.0f)\n        return false;\n    return m_uavReloadTime <= 0.0f;\n} ",
+      "old": "bool CommanderToolState::getUAVIsReady() const\n{\n    return m_uavCount != 0 && m_uavArmor > 0.0f && m_uavReloadTime <= 0.0f;\n}"
+    },
+    {
+      "new": "bool CommanderToolState::getScanIsReady() const\n{\n    if (m_satelliteCount == 0 || m_satelliteArmor <= 0.0f)\n        return false;\n    return m_scanReloadTime <= 0.0f;\n} ",
+      "old": "bool CommanderToolState::getScanIsReady() const\n{\n    return m_satelliteCount != 0 && m_satelliteArmor > 0.0f && m_scanReloadTime <= 0.0f;\n}"
+    },
+    {
+      "new": "bool CommanderToolState::getUAVActive(Vec3* position) const\n{\n    if (!(m_uavActiveTime > 0.0f))\n        return false;\n    float x = m_uavPosition.x;\n    float y = m_uavPosition.y;\n    float z = m_uavPosition.z;\n    position->x = x;\n    position->y = y;\n    position->z = z;\n    return true;\n} ",
+      "old": "bool CommanderToolState::getUAVActive(Vec3* position) const\n{\n    if (!(m_uavActiveTime > 0.0f))\n        return false;\n    *position = m_uavPosition;\n    return true;\n}"
+    }
+  ],
+  "version": 1
+}

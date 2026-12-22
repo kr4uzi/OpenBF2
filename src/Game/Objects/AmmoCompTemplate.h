@@ -1,4 +1,8 @@
-#ifndef GAME_OBJECTS_AMMOCOMPTEMPLATE_H
+#line 1 "Game/Objects/AmmoCompTemplate.h"
+ 
+ 
+
+#ifndef GAME_OBJECTS_AMMOCOMPTEMPLATE_H      
 #define GAME_OBJECTS_AMMOCOMPTEMPLATE_H
 
 #include <string>
@@ -12,6 +16,8 @@ namespace world {
 
 class IObjectComponent;
 
+ 
+ 
 class AmmoCompTemplate : public IWeaponCompTemplate, public io::IConsoleSaveable
 {
 public:
@@ -19,13 +25,14 @@ public:
 
     virtual unsigned int getClassID() const;
     virtual unsigned int getInterfaceID();
-    virtual IObjectComponent* createComponent();
+    virtual IObjectComponent* createComponent();       
     virtual void  objectCreated(IObject*);
     virtual void  objectDestroyed(IObject*);
     virtual void  setTemplate(IObjectTemplate*);
     virtual void* queryImplementation(unsigned int);
-    virtual bool  makeScript(io::IStream*);
+    virtual bool  makeScript(io::IStream*);            
 
+     
     int   getAmmoType() const                  { return m_ammoType; }
     void  setAmmoType(int value)               { m_ammoType = value; }
     float getReloadTime() const                { return m_reloadTime; }
@@ -54,6 +61,7 @@ public:
     const std::string& getMagLinkWeapon() const { return m_magLinkWeapon; }
     void  setMagLinkWeapon(const std::string& value) { m_magLinkWeapon = value; }
 
+     
     void setChangeMagAt(float value);
     void setReloadTime(float seconds);
     void setExtraReloadTimeFirst(float seconds);
@@ -63,20 +71,20 @@ public:
 protected:
       int   m_ammoType;
       float m_reloadTime;
-      int   m_reloadTimeTimes30;
+      int   m_reloadTimeTimes30;                
       float m_firstShotExtraTime;
-      int   m_extraReloadTimeFirstTimes30;
+      int   m_extraReloadTimeFirstTimes30;      
       float m_lastShotExtraTime;
-      int   m_lastShotExtraTimeTimes30;
+      int   m_lastShotExtraTimeTimes30;         
       float m_changeMagAt;
 
       bool  m_autoReload;
       bool  m_instantReloadOnEnable;
-      bool  _byte2A;
-      bool  _byte2B;
+      bool  _byte2A;                            
+      bool  _byte2B;                            
 
       float m_minimumTimeUntilReload;
-      int   m_minimumTimeToReloadTimes30;
+      int   m_minimumTimeToReloadTimes30;       
 
       int   m_nrOfMags;
       int   m_magSize;
@@ -84,14 +92,14 @@ protected:
 
       bool  m_toggleWhenNoAmmo;
       bool  m_reloadWithoutPlayer;
-      bool  _byte42;
-      bool  _byte43;
+      bool  _byte42;                            
+      bool  _byte43;                            
 
       std::string m_magLinkWeapon;
 };
 
-}
-}
-}
+}  
+}  
+}  
 
-#endif
+#endif  

@@ -1,4 +1,9 @@
-#ifndef GAME_OBJECTS_FIRECOMPTEMPLATE_H
+#line 1 "Game/Objects/FireCompTemplate.h"
+ 
+ 
+ 
+
+#ifndef GAME_OBJECTS_FIRECOMPTEMPLATE_H      
 #define GAME_OBJECTS_FIRECOMPTEMPLATE_H
 
 #include <vector>
@@ -9,14 +14,24 @@
 #include "../../Math/Vec3.h"
 #include "CompTemplateInterfaces.h"
 
-#include "../Enums/FireRate.h"
-
 namespace dice {
 namespace hfe {
 namespace world {
 
 class IObjectComponent;
 
+ 
+ 
+
+#ifndef ENUMFWD_FireRate
+#define ENUMFWD_FireRate
+enum FireRate {};
+#endif
+
+
+ 
+ 
+ 
 class FireCompTemplate : public IWeaponCompTemplate, public io::IConsoleSaveable
 {
 public:
@@ -33,9 +48,11 @@ public:
 
     virtual bool  makeScript(io::IStream*);
 
+     
     void setRoundsPerMinute(int roundsPerMinute);
     void setFireLaunchDelay(float delay);
 
+     
     int getRoundsPerMinute() const { return m_roundsPerMinute; }
     int getTimePerRound() const { return m_timePerRound; }
 
@@ -65,17 +82,21 @@ public:
     void setIgnoreFireButton(io::PlayerInputMap input) { m_ignoreFireButton = input; }
     io::PlayerInputMap getIgnoreFireButton() const { return m_ignoreFireButton; }
 
-    void setProjectileStartPosition(const Math::Vec3& position)
+#if !DEDICATED
+    void setProjectileStartPosition(Vec3 position);
+#else
+    void setProjectileStartPosition(const Vec3& position)
     {
         m_projectileStartPosition = position;
     }
-    const Math::Vec3& getProjectileStartPosition() const { return m_projectileStartPosition; }
+#endif
+    const Vec3& getProjectileStartPosition() const { return m_projectileStartPosition; }
 
-    void setProjectileStartRotation(const Math::Vec3& rotation)
+    void setProjectileStartRotation(const Vec3& rotation)
     {
         m_projectileStartRotation = rotation;
     }
-    const Math::Vec3& getProjectileStartRotation() const { return m_projectileStartRotation; }
+    const Vec3& getProjectileStartRotation() const { return m_projectileStartRotation; }
 
     void setMaxProjectilesInWorld(int maximum) { m_maxProjectilesInWorld = maximum; }
     int getMaxProjectilesInWorld() const { return m_maxProjectilesInWorld; }
@@ -85,16 +106,18 @@ protected:
     float               m_fireLaunchDelay;
     int                 m_fireLaunchDelayTimes30;
 
-    int                 m_unknown24;
-    int                 m_unknown28;
+     
+     
+    int                 m_unknown24;                    
+    int                 m_unknown28;                    
 
-    std::vector<FireRate> m_fireRates;
+    std::vector<FireRate> m_fireRates;                  
     int                   m_roundsPerMinute;
-    int                   m_timePerRound;
+    int                   m_timePerRound;               
 
     bool                m_fireInCameraDof;
     bool                m_fireInCameraDofLocked;
-
+                                                         
     int                 m_batchSize;
     int                 m_burstSize;
 
@@ -102,14 +125,14 @@ protected:
     io::PlayerInputMap  m_altFireInput;
     io::PlayerInputMap  m_ignoreFireButton;
 
-    Math::Vec3          m_projectileStartPosition;
-    Math::Vec3          m_projectileStartRotation;
+    Vec3          m_projectileStartPosition;
+    Vec3          m_projectileStartRotation;
 
     int                 m_maxProjectilesInWorld;
 };
 
-}
-}
-}
+}  
+}  
+}  
 
-#endif
+#endif  

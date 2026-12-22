@@ -1,0 +1,9 @@
+{
+  "edits": [
+    {
+      "new": "void BFCollisionHandler::botProjectilePrePostPoints(int id, Vec3& pre, Vec3& post)\n{\n    const float preX = m_projectiles[id]->m_prePoint.x;\n    const float preY = m_projectiles[id]->m_prePoint.y;\n    const float preZ = m_projectiles[id]->m_prePoint.z;\n    pre.x = preX;\n    pre.y = preY;\n    pre.z = preZ;\n\n    const float postX = m_projectiles[id]->m_postPoint.x;\n    const float postY = m_projectiles[id]->m_postPoint.y;\n    const float postZ = m_projectiles[id]->m_postPoint.z;\n    post.x = postX;\n    post.y = postY;\n    post.z = postZ;\n} ",
+      "old": "void BFCollisionHandler::botProjectilePrePostPoints(int id, Vec3& pre, Vec3& post)\n{\n    pre = m_projectiles[id]->m_prePoint;\n    post = m_projectiles[id]->m_postPoint;\n}"
+    }
+  ],
+  "version": 1
+}

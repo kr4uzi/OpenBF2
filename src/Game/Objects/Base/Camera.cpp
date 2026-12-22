@@ -1,0 +1,1835 @@
+#line 1 "Game/Objects/Base/Camera.cpp"
+ 
+ 
+ 
+ 
+ 
+
+#include "Camera.h"
+#include "../../ObjectPhaseArithmetic.h"
+#include "../../../Platform/X87Compat.h"
+#include "CameraShakeArithmetic.h"
+#include "../GeometryPartAccess.h"    
+#include "../../../Core/System.h"
+#include "../../../Core/Ids.h"
+#include "../../../Core/Debug.h"                  
+#include "../../../Core/EventManager.h"           
+#include "../../../Math/Mat4.h"
+#include "../../../Math/PortableX87.h"
+#include "../../GameServer/ServerInfo.h"          
+#include "../../Main/Game.h"                     
+#include "../../../Scene/Object/PlayerManager.h"  
+#include "../../../Physics/HeightmapCluster.h"
+#include "../../../Physics/IPhysicsNode.h"
+#include "../IPlayer.h"
+#include "../../../Scene/Object/ObjectManager.h"       
+#include "../../../Scene/Object/ObjectPredicator.h"    
+#include <cmath>
+#include <vector>
+#include "../ObjectLayoutAccess.h"       
+#if !DEDICATED && defined(_MSC_VER)
+#include "../../../Geom/GeometryInstanceData.h"   
+#include "../IObjectTemplate.h"                   
+#include <cstdio>
+#include <cstdlib>
+#endif
+
+namespace dice {
+namespace hfe {
+namespace world {
+
+ 
+void implicitEulerSpring(float& position, float& velocity, float dt, float stiffness,
+                         float damping, float initialPosition, float initialVelocity)
+{
+    const float coefficient = stiffness - damping * initialVelocity;
+    const float result = ((stiffness * initialPosition - damping * initialVelocity +
+                           dt * coefficient * initialVelocity) * dt) /
+        (1.0f - (stiffness * initialPosition - damping) * dt - dt * dt * coefficient);
+    velocity = result;
+    position = dt * (initialVelocity + result);
+}
+
+ 
+ 
+ 
+ 
+const float& g_explosionShakeTime = 0.6f;
+
+ 
+ 
+const float& g_vehicleShakeFrequency = 10.0f;     
+const float& g_vehicleShakeDistance = 7.0f;       
+const float& g_vehicleShakeAmplitude = 0.2f;      
+const float& g_recoilAmplitude = 0.6f;            
+const float& g_recoilSpeed = 1.0f;                
+const float& g_explosionShakeAmplitude = 2.0f;    
+const float& g_explosionShakeFrequency = 7.0f;    
+const float& g_checkCloseVehicleFreq = 1.0f;      
+const float& g_speedShakeAmp = 0.5f;              
+const float& g_speedShakeFrequency = 40.0f;       
+
+ 
+ 
+extern IBase* heightmapCluster;
+
+ 
+ 
+ 
+namespace {
+const float& s_chaseDistanceScale = 2.0f;
+const float& s_chaseAccelerationScale = 0.0f;
+ 
+const float& s_insideSurfaceClearance = 0.09f;
+
+inline float cameraLengthSquared(const Vec3& v)
+{
+    return v.x * v.x + v.y * v.y + v.z * v.z;
+}
+
+ 
+ 
+inline void cameraNormalize(Vec3& v)
+{
+    const float lengthSquared = cameraLengthSquared(v);
+    if (fabsf(lengthSquared - 1.0f) >= 1.1920929e-7f)
+    {
+        if (fabsf(lengthSquared) >= 1.1920929e-7f)
+        {
+            const float inverseLength = 1.0f / sqrtf(lengthSquared);
+            v.x *= inverseLength;
+            v.y *= inverseLength;
+            v.z *= inverseLength;
+        }
+        else
+        {
+            v.x = 0.0f;
+            v.y = 0.0f;
+            v.z = 0.0f;
+        }
+    }
+}
+
+inline Vec3 cameraTransformDirection(const Mat4& transform, const Vec3& value)
+{
+    Vec3 result(
+        transform.m[0] * value.x + transform.m[4] * value.y + transform.m[8]  * value.z,
+        transform.m[1] * value.x + transform.m[5] * value.y + transform.m[9]  * value.z,
+        transform.m[2] * value.x + transform.m[6] * value.y + transform.m[10] * value.z
+    );
+    return result;
+}
+
+inline Vec3 cameraTransformPoint(const Mat4& transform, const Vec3& value)
+{
+    Vec3 result = cameraTransformDirection(transform, value);
+    result.x += transform.m[12];
+    result.y += transform.m[13];
+    result.z += transform.m[14];
+    return result;
+}
+
+inline IHeightmapCluster* cameraHeightmapCluster()
+{
+    return static_cast<IHeightmapCluster*>(heightmapCluster);
+}
+}  
+
+ 
+#if defined(_MSC_VER)
+#  define BF2_VCALL __thiscall
+#else
+#  define BF2_VCALL
+#endif
+
+#if defined(_MSC_VER)
+template <class Fn>
+inline Fn vslot(void* object, unsigned int byteOffset)
+{
+    return ((Fn)((*reinterpret_cast<void***>(object))[byteOffset / 4]));
+}
+#endif
+
+typedef int  (BF2_VCALL* VFn_geomCount)(void*);
+typedef void (BF2_VCALL* VFn_geomSet)(void*, int);
+
+ 
+ 
+#if defined(_MSC_VER)
+const unsigned int kGeomSetSubGeometrySlot   = 0x6C;
+const unsigned int kGeomSubGeometryCountSlot = 0x74;
+const unsigned int kGeomSetLodSlot           = 0x78;
+
+inline int  geomSubGeometryCount(void* g)     { return vslot<VFn_geomCount>(g, kGeomSubGeometryCountSlot)(g); }
+inline void geomSetSubGeometry(void* g, int i){ vslot<VFn_geomSet>(g, kGeomSetSubGeometrySlot)(g, i); }
+inline void geomSetLod(void* g, int i)        { vslot<VFn_geomSet>(g, kGeomSetLodSlot)(g, i); }
+#else
+ 
+inline int  geomSubGeometryCount(void* g)     { return geometry_part::getSubgeomCount(g); }
+inline void geomSetSubGeometry(void* g, int i){ geometry_part::setSubgeom(g, i); }
+inline void geomSetLod(void* g, int i)        { geometry_part::setLod(g, i); }
+#endif
+
+#if !DEDICATED && defined(_MSC_VER)
+ 
+ 
+ 
+namespace vehgeom
+{
+typedef float (BF2_VCALL* VFn_geomFloat)(void*);
+
+bool enabled()
+{
+    static const bool on = []() {
+        const char* const value = std::getenv("BF2_TRACE_VEHICLE_GEOM");
+        return value && value[0] == '1';
+    }();
+    return on;
+}
+
+unsigned int g_lines = 0;
+bool budget() { return g_lines++ < 400u; }
+
+int   geomIndex(void* g) { return vslot<VFn_geomCount>(g, 0x70)(g); }
+int   lodIndex(void* g)  { return vslot<VFn_geomCount>(g, 0x7C)(g); }
+float geomFov(void* g)   { return vslot<VFn_geomFloat>(g, 0x14)(g); }
+
+const char* templateName(IObject* object)
+{
+    return (object && object->getTemplate()) ? object->getTemplate()->getName().c_str() : "<none>";
+}
+
+struct RootState
+{
+    void* geometry;
+    int geom, count, lod;
+    float fov, baseOpacity, cullFade;
+    unsigned int flags;
+    int mode;
+};
+
+void sample(IObject* root, int mode, RootState& s)
+{
+    s.geometry = object_detail::LayoutAccess::geometry(root);
+    s.geom = s.count = s.lod = -2;
+    s.fov = 0.0f;
+    s.baseOpacity = s.cullFade = -1.0f;
+    if (s.geometry)
+    {
+        s.geom = geomIndex(s.geometry);
+        s.count = geomSubGeometryCount(s.geometry);
+        s.lod = lodIndex(s.geometry);
+        s.fov = geomFov(s.geometry);
+        const ::dice::hfe::geom::GeometryInstanceData* const data =
+            static_cast<const ::dice::hfe::geom::GeometryInstanceData*>(s.geometry);
+        s.baseOpacity = data->m_float28;
+        s.cullFade = data->m_float2C;
+    }
+    s.flags = root->getFlags();
+    s.mode = mode;
+}
+
+bool differs(const RootState& a, const RootState& b)
+{
+    return a.geometry != b.geometry || a.geom != b.geom || a.count != b.count || a.lod != b.lod
+        || a.fov != b.fov || a.baseOpacity != b.baseOpacity || a.cullFade != b.cullFade
+        || (a.flags & 3u) != (b.flags & 3u) || a.mode != b.mode;
+}
+
+void report(const char* which, IObject* root, const RootState& s)
+{
+    if (!budget())
+        return;
+    std::fprintf(stderr,
+        "[VEHGEOM-ROOT] %s root=%p template=%s geometry=%p geom=%d/%d lod=%d fov=%.3f "
+        "baseOpacity=%.3f cullFade=%.3f disabled=%u visible=%u cameraMode=%d\n",
+        which, static_cast<void*>(root), templateName(root), s.geometry, s.geom, s.count, s.lod,
+        s.fov, s.baseOpacity, s.cullFade, s.flags & 1u, (s.flags >> 1) & 1u, s.mode);
+    std::fflush(stderr);
+}
+
+void observeLocalVehicle(Camera* camera)
+{
+    if (!enabled())
+        return;
+    IPlayer* const local = playerManager->getLocalHumanPlayer();
+    if (!local || local->getCamera() != static_cast<ICameraObject*>(camera))
+        return;
+    IObject* const root = getRootParent(camera);
+    if (!root)
+        return;
+
+    static WeakPtr<IObject> current;
+    static WeakPtr<IObject> previous;
+    static RootState currentState;
+    static RootState previousState;
+    static unsigned int currentSamples = 0;
+    static unsigned int previousSamples = 0;
+
+    if (current.get() != root)
+    {
+        previous = current;                  
+        previousState = currentState;
+        previousSamples = 0;
+        current = root->getWeakPtr();
+        currentSamples = 0;
+        if (budget())
+        {
+            std::fprintf(stderr, "[VEHGEOM-ROOT] camera %s now under root=%p template=%s; left=%p %s\n",
+                         templateName(static_cast<IObject*>(camera)), static_cast<void*>(root),
+                         templateName(root),
+                         static_cast<void*>(previous.get()), templateName(previous.get()));
+            std::fflush(stderr);
+        }
+    }
+
+    RootState state;
+    sample(root, static_cast<int>(camera->getViewMode()), state);
+    if (currentSamples++ < 8u || differs(state, currentState))
+        report("current", root, state);
+    currentState = state;
+
+    if (IObject* const left = previous.get())
+    {
+        if (left != root)
+        {
+            RootState leftState;
+            sample(left, -1, leftState);
+            if (previousSamples++ < 8u || differs(leftState, previousState))
+                report("left", left, leftState);
+            previousState = leftState;
+        }
+    }
+}
+}  
+#endif  
+
+
+ 
+IPlayer* projectileOwner(void* projectile);                       
+
+ 
+ 
+void toggleViewMode(ICameraObject* camera, bool forward);
+
+ 
+Camera::Camera(const CameraTemplate* templ)
+    : RotationalBundle(templ)
+    , m_refCount(1)                                   
+    , m_viewMode(1)                                   
+    , m_float1BC(8.0f)
+    , m_chaseDistance(0.0f)
+    , m_frameTime(0.0f)
+    , m_recordingValid(false)
+    , m_isActive(false)
+    , m_pcoId(templ->getDefaultPcoId())               
+    , m_traceAhead(0.0f, 0.0f, 0.0f)
+    , m_traceOrigin(0.0f, 0.0f, 0.0f)
+    , m_dword200(0)
+    , m_dword204(0)
+    , m_float208(-1.0f)
+    , m_externCameraTrans(Mat4::getIdentity())
+    , m_previousViewMode(1)
+    , m_savedViewMode(8)
+    , m_traceObjectId(0)
+    , m_dword258(-1)
+    , m_float25C(1.0f)
+    , m_defaultTransformation(Mat4::getIdentity())
+    , m_cameraId(templ->getDefaultCameraId())         
+    , m_interpolatedMode(false)
+    , m_explosionShakePeak(0.0f)
+     
+     
+    , _words2B4()
+    , _byte2C0(false)
+    , m_speedShakeTime(0.0f)
+    , m_speedShakeRoll(0.0f)
+    , m_unresolved2CC(0)
+    , m_closeVehicles()
+    , _vector2DC()
+    , _words2E8()
+     
+    , _word2F0(0)
+    , m_updateCameraRecoil(false)
+    , m_recoilImpulseSpeed(0.0f)
+    , m_recoilImpulseSize(0.0f)
+    , m_explosionShakeTimeRemaining(0.0f)
+    , m_explosionShakeMagnitude(1.0f)
+    , m_closeVehicleShakePhaseX(0.0f)
+    , m_closeVehicleShakePhaseY(0.0f)
+    , m_cameraRecoilX(0.0f)
+    , m_closeVehicleCheckTime(0.0f)
+    , m_soldierShakeX(0.0f)
+    , m_soldierShakeY(0.0f)
+    , m_cameraRecoilY(0.0f)
+    , m_soldierShakeRoll(0.0f)
+    , m_soldierShakePitch(0.0f)
+    , m_explosionShakeRoll(0.0f)
+{
+    m_chaseRotation.x = 0.0f;
+    m_chaseRotation.y = 0.0f;
+    m_chaseRotation.z = 0.0f;
+    m_chaseRotation.w = 1.0f;
+}
+
+ 
+ 
+ 
+void Camera::addRecoilImpulse(float speed, float size)
+{
+    if (m_viewMode == 1 || m_viewMode == 2)
+    {
+        m_updateCameraRecoil = true;
+        m_recoilImpulseSpeed = speed;
+        m_recoilImpulseSize = size;
+        m_cameraRecoilX = 0.0f;
+    }
+}
+
+ 
+ 
+ 
+ 
+ 
+void Camera::handleExplosion(float amount)
+{
+    m_explosionShakeTimeRemaining = g_explosionShakeTime;
+    m_explosionShakeMagnitude = amount;
+
+    if (static_cast<const CameraTemplate*>(m_template)->getCameraShakeSensitivity() != 0.0f
+        && amount > m_explosionShakePeak)
+    {
+        m_explosionShakePeak = amount;
+        m_explosionShakeStartTime = g_system->getExactTime();
+    }
+}
+
+namespace {
+const float kTwoPi = 6.2831855f;    
+
+ 
+ 
+class HeavyEnginePredicator : public ObjectFlagPredicator
+{
+public:
+    explicit HeavyEnginePredicator(unsigned int flags) : ObjectFlagPredicator(flags) {}
+    bool predicate(IObject* object) { return heavyEngine(object, 10000.0f); }    
+    bool performCulling(IObject*) { return true; }                              
+protected:
+    bool heavyEngine(IObject* object, float minimumMass)
+    {
+        typedef object_detail::LayoutAccess L;
+        IObject* const root = getRootParent(object);
+        IPlayerControlObject* pco = 0;
+        for (IObject* node = root; node; node = L::parent(node))
+        {
+            pco = static_cast<IPlayerControlObject*>(node->queryInterface(IID_IPlayerControlObject));
+            if (pco)
+                break;
+        }
+        IPhysicsNode* const physics = static_cast<IPhysicsNode*>(L::physicsNode(root));    
+        if (!physics || !physics->getIsMobile())
+            return false;
+        if (!(physics->getMass() >= minimumMass))    
+            return false;
+        if (!pco || !pco->isOccupied())
+            return false;
+        return ObjectFlagPredicator::predicate(object);
+    }
+};
+
+class HeavyEngineForcePredicator : public HeavyEnginePredicator
+{
+public:
+    explicit HeavyEngineForcePredicator(unsigned int flags) : HeavyEnginePredicator(flags) {}
+    bool predicate(IObject* object) { return heavyEngine(object, 2000.0f); }     
+    bool performCulling(IObject*) { return true; }                              
+};
+}  
+
+ 
+ 
+ 
+void Camera::handleUpdate(float deltaTime, unsigned int flags)
+{
+    typedef object_detail::LayoutAccess L;
+
+    if (flags & 4)
+    {
+        if (!getNetworkable())                                    
+            return;
+        RotationalBundle::handleUpdate(deltaTime, flags);
+        return;
+    }
+
+    IPlayer* const local = playerManager->getLocalHumanPlayer();
+    IPlayerControlObject* pco = 0;
+    for (IObject* node = this; node; node = L::parent(node))
+    {
+        pco = static_cast<IPlayerControlObject*>(node->queryInterface(IID_IPlayerControlObject));
+        if (pco)
+            break;
+    }
+
+    if (pco && local && pco->getOccupingPlayer() == local)
+    {
+        updateCameraRecoil(deltaTime);
+        updateCameraShake(deltaTime);
+    }
+
+    m_frameTime += deltaTime;
+
+    if (pco)
+    {
+        if (local && pco->getOccupingPlayer() == local)
+        {
+            if (m_closeVehicleCheckTime > 1.0f / g_checkCloseVehicleFreq)
+            {
+                updateCloseVehicleShake();
+                m_closeVehicleCheckTime = 0.0f;
+            }
+            else
+            {
+                m_closeVehicleCheckTime += deltaTime;
+            }
+        }
+
+        if (IPlayer* const occupant = pco->getOccupingPlayer())
+        {
+             
+            if (occupant->getFreeCameraEnabled())
+            {
+                if (m_savedViewMode == 8)
+                {
+                    m_savedViewMode = getViewMode();
+                    setViewMode(static_cast<CameraViewMode>(5), 0, false);
+                }
+            }
+            else if (m_savedViewMode != 8)
+            {
+                setViewMode(static_cast<CameraViewMode>(m_savedViewMode), 0, false);
+                m_savedViewMode = 8;
+            }
+        }
+    }
+
+    RotationalBundle::handleUpdate(deltaTime, flags);
+}
+
+ 
+void Camera::updateCameraRecoil(float deltaTime)
+{
+    if (!m_updateCameraRecoil)
+    {
+        m_cameraRecoilX = 0.0f;
+        m_cameraRecoilY = 0.0f;
+        return;
+    }
+#if DEDICATED && !defined(_MSC_VER)
+    const float phase = tick_arithmetic::cameraPhase(m_cameraRecoilX, deltaTime, m_recoilImpulseSpeed, g_recoilSpeed);
+    const bool finished = ((phase)>((1)));
+    m_cameraRecoilX = ((float)(phase));
+    if (finished)
+#else
+    m_cameraRecoilX = deltaTime * m_recoilImpulseSpeed * g_recoilSpeed + m_cameraRecoilX;
+    if (m_cameraRecoilX > 1.0f)
+#endif
+    {
+        m_updateCameraRecoil = false;
+        m_cameraRecoilX = 0.0f;
+    }
+#if DEDICATED && !defined(_MSC_VER)
+     
+    const float argument = ((float)((((kTwoPi))*((m_cameraRecoilX)))));
+    const float amplitude = ((float)((((g_recoilAmplitude))*((m_recoilImpulseSize)))));
+    m_cameraRecoilY = ((float)(((sinf(argument))*((amplitude)))));  
+#elif !DEDICATED
+     
+    m_cameraRecoilY = bf2x87::sineProduct(((kTwoPi)*(m_cameraRecoilX)),
+                                         m_recoilImpulseSize, g_recoilAmplitude);
+#else
+    m_cameraRecoilY = sinf(kTwoPi * m_cameraRecoilX) * (g_recoilAmplitude * m_recoilImpulseSize);
+#endif
+}
+
+ 
+ 
+void Camera::updateCameraShake(float deltaTime)
+{
+    typedef object_detail::LayoutAccess L;
+    IObject* const parent = L::parent(this);
+    const CameraTemplate* const templ = static_cast<const CameraTemplate*>(m_template);
+
+    IObject* const root = getRootParent(this);
+    IPhysicsNode* const physics = static_cast<IPhysicsNode*>(L::physicsNode(root));
+    if (physics && templ->getCameraShakeStartSpeed() > 0.0f)
+    {
+        const Vec3& velocity = physics->getPositionalSpeed();
+#if DEDICATED && !defined(_MSC_VER)
+        const float speed = camera_shake_arithmetic::speed(velocity);
+        if (((speed)>((templ->getCameraShakeStartSpeed()))))
+#else
+        const float speed = sqrtf(velocity.x * velocity.x + velocity.y * velocity.y + velocity.z * velocity.z);
+        if (speed > templ->getCameraShakeStartSpeed())
+#endif
+        {
+            m_speedShakeTime += deltaTime;
+#if DEDICATED && !defined(_MSC_VER)
+            const float amplitude = camera_shake_arithmetic::speedAmplitude(
+                speed, templ->getCameraShakeStartSpeed(), templ->getCameraShakeMaxSpeed(), g_speedShakeAmp);
+#else
+            const float range = templ->getCameraShakeMaxSpeed() - templ->getCameraShakeStartSpeed();
+            float scale = 1.0f;
+            if (range > 0.0f)
+            {
+                scale = (speed - templ->getCameraShakeStartSpeed()) / range;
+                if (0.0f > scale)
+                    scale = 0.0f;
+                else if (scale > 1.0f)
+                    scale = 1.0f;
+            }
+#endif
+#if !DEDICATED
+             
+            const double phase = std::fmod(static_cast<double>(((m_speedShakeTime)*(g_speedShakeFrequency))),
+                                           static_cast<double>(kTwoPi));
+            m_speedShakeRoll = bf2x87::sineProduct((phase), scale, g_speedShakeAmp);
+#elif defined(_MSC_VER)
+            const float amplitude = scale * g_speedShakeAmp;
+#endif
+#if DEDICATED && !defined(_MSC_VER)
+             
+            m_speedShakeRoll = ((float)(((sinf(fmodf(m_speedShakeTime * g_speedShakeFrequency, kTwoPi)))*((amplitude)))));
+#elif DEDICATED
+            m_speedShakeRoll = sinf(fmodf(m_speedShakeTime * g_speedShakeFrequency, kTwoPi)) * amplitude;
+#endif
+        }
+        else
+        {
+            m_speedShakeRoll = 0.0f;
+        }
+    }
+
+    const bool onFoot = parent && L::objectTemplate(parent)->getClassID() == CID_SoldierTemplate;
+    if (onFoot && m_soldierShakeX > 0.0f)
+    {
+#if DEDICATED && !defined(_MSC_VER)
+        m_closeVehicleShakePhaseX = camera_shake_arithmetic::advancePhase(
+            m_closeVehicleShakePhaseX, deltaTime, g_vehicleShakeFrequency);
+#else
+        m_closeVehicleShakePhaseX = deltaTime * g_vehicleShakeFrequency + m_closeVehicleShakePhaseX;
+        if (m_closeVehicleShakePhaseX > 1.0f)
+            m_closeVehicleShakePhaseX -= 1.0f;
+#endif
+#if DEDICATED && !defined(_MSC_VER)
+         
+        const float argument = kTwoPi * m_closeVehicleShakePhaseX;
+        const float amplitude = m_soldierShakeX * g_vehicleShakeAmplitude;
+        m_soldierShakeRoll = ((float)(((sinf(argument))*((amplitude)))));  
+#elif !DEDICATED
+         
+        m_soldierShakeRoll = bf2x87::sineProduct(((kTwoPi)*(m_closeVehicleShakePhaseX)),
+                                               g_vehicleShakeAmplitude, m_soldierShakeX);
+#else
+        m_soldierShakeRoll = sinf(kTwoPi * m_closeVehicleShakePhaseX) * (m_soldierShakeX * g_vehicleShakeAmplitude);
+#endif
+    }
+    else
+    {
+        m_closeVehicleShakePhaseX = 0.0f;
+        m_soldierShakeRoll = 0.0f;
+    }
+
+    const bool onFootY = parent && L::objectTemplate(parent)->getClassID() == CID_SoldierTemplate;
+    if (onFootY && m_soldierShakeY > 0.0f)
+    {
+#if DEDICATED && !defined(_MSC_VER)
+        m_closeVehicleShakePhaseY = camera_shake_arithmetic::advancePhase(
+            m_closeVehicleShakePhaseY, deltaTime, g_vehicleShakeFrequency);
+#else
+        m_closeVehicleShakePhaseY = deltaTime * g_vehicleShakeFrequency + m_closeVehicleShakePhaseY;
+        if (m_closeVehicleShakePhaseY > 1.0f)
+            m_closeVehicleShakePhaseY -= 1.0f;
+#endif
+#if DEDICATED && !defined(_MSC_VER)
+         
+        const float argument = kTwoPi * m_closeVehicleShakePhaseY;
+        const float amplitude = m_soldierShakeY * g_vehicleShakeAmplitude;
+        m_soldierShakePitch = ((float)(((sinf(argument))*((amplitude)))));  
+#elif !DEDICATED
+         
+        m_soldierShakePitch = bf2x87::sineProduct(((kTwoPi)*(m_closeVehicleShakePhaseY)),
+                                                g_vehicleShakeAmplitude, m_soldierShakeY);
+#else
+        m_soldierShakePitch = sinf(kTwoPi * m_closeVehicleShakePhaseY) * (m_soldierShakeY * g_vehicleShakeAmplitude);
+#endif
+    }
+    else
+    {
+        m_closeVehicleShakePhaseY = 0.0f;
+        m_soldierShakePitch = 0.0f;
+    }
+
+    if (m_explosionShakeTimeRemaining > 0.0f)
+    {
+#if DEDICATED && !defined(_MSC_VER)
+         
+        const camera_shake_arithmetic::ExplosionShake shake = camera_shake_arithmetic::explosionShake(
+            m_explosionShakeTimeRemaining, deltaTime, g_explosionShakeTime, g_explosionShakeAmplitude,
+            m_explosionShakeMagnitude, kTwoPi, g_explosionShakeFrequency);
+        m_explosionShakeTimeRemaining = shake.remaining;
+        m_explosionShakeRoll = ((float)(((sinf(shake.argument))*((shake.amplitude)))));
+#else
+        m_explosionShakeTimeRemaining -= deltaTime;
+#if !DEDICATED
+         
+        const float progress = ((1.0f)-(((m_explosionShakeTimeRemaining)/(g_explosionShakeTime))));
+        const float angle = ((((progress)*(g_explosionShakeFrequency)))*(kTwoPi));
+        m_explosionShakeRoll = ((float)((((((((angle))*(((1.0f)-(progress)))))*(m_explosionShakeMagnitude)))*(g_explosionShakeAmplitude))));
+#else
+        const float progress = 1.0f - m_explosionShakeTimeRemaining / g_explosionShakeTime;
+        const float amplitude = (1.0f - progress) * (g_explosionShakeAmplitude * m_explosionShakeMagnitude);
+        m_explosionShakeRoll = sinf(progress * kTwoPi * g_explosionShakeFrequency) * amplitude;
+#endif
+#endif
+    }
+    else
+    {
+        m_explosionShakeTimeRemaining = 0.0f;
+        m_explosionShakeRoll = 0.0f;
+    }
+}
+
+ 
+ 
+ 
+void Camera::updateCloseVehicleShake()
+{
+    m_soldierShakeX = 0.0f;
+    m_soldierShakeY = 0.0f;
+    if (static_cast<unsigned int>(m_viewMode - 1) > 1u)
+        return;
+
+    {
+        HeavyEnginePredicator heavy(0x1000008);
+        objectManager->getObjectsFromGrid(getAbsolutePosition(), g_vehicleShakeDistance, m_closeVehicles, &heavy);
+        for (std::vector<IObject*>::iterator it = m_closeVehicles.begin(); it != m_closeVehicles.end(); ++it)
+        {
+            IObject* const vehicle = *it;
+            if (getRootParent(this) == vehicle)
+                continue;
+            const Vec3& own = getAbsolutePosition();
+            const Vec3& other = vehicle->getAbsolutePosition();
+#if DEDICATED && !defined(_MSC_VER)
+            const float strength=camera_shake_arithmetic::closeVehicleStrength(own,other,g_vehicleShakeDistance);
+            if(((strength)>((m_soldierShakeX))))
+                m_soldierShakeX=((float)(strength));  
+#else
+            const float dx = other.x - own.x, dy = other.y - own.y, dz = other.z - own.z;
+            const float strength = (g_vehicleShakeDistance - sqrtf(dx * dx + dy * dy + dz * dz)) / g_vehicleShakeDistance;
+            if (strength > m_soldierShakeX)
+                m_soldierShakeX = strength;
+#endif
+        }
+    }
+    {
+        HeavyEngineForcePredicator force(0x1000008);
+        objectManager->getObjectsFromGrid(getAbsolutePosition(), g_vehicleShakeDistance, m_closeVehicles, &force);
+        for (std::vector<IObject*>::iterator it = m_closeVehicles.begin(); it != m_closeVehicles.end(); ++it)
+        {
+            IObject* const vehicle = *it;
+            if (getRootParent(this) == vehicle)
+                continue;
+            const Vec3& own = getAbsolutePosition();
+            const Vec3& other = vehicle->getAbsolutePosition();
+#if DEDICATED && !defined(_MSC_VER)
+            const float strength=camera_shake_arithmetic::closeVehicleStrength(own,other,g_vehicleShakeDistance);
+            if(((strength)>((m_soldierShakeY))))
+                m_soldierShakeY=((float)(strength));  
+#else
+            const float dx = other.x - own.x, dy = other.y - own.y, dz = other.z - own.z;
+            const float strength = (g_vehicleShakeDistance - sqrtf(dx * dx + dy * dy + dz * dz)) / g_vehicleShakeDistance;
+            if (strength > m_soldierShakeY)
+                m_soldierShakeY = strength;
+#endif
+        }
+    }
+}
+
+ 
+ 
+void* Camera::queryInterface(unsigned int iid) const
+{
+    if (iid == IID_IBase || iid == IID_IObject)
+        return const_cast<Camera*>(this);
+    if (iid == IID_ICameraObject)
+        return static_cast<ICameraObject*>(const_cast<Camera*>(this));       
+     
+    return 0;
+}
+
+ 
+void Camera::addRef() { ++m_refCount; }         
+int Camera::getRef()  { return m_refCount; }
+
+ 
+ 
+int Camera::release()
+{
+    const int now = m_refCount - 1;
+    const bool wasLast = (m_refCount == 1);
+    m_refCount = now;
+    if (wasLast)
+        delete this;
+    return now;
+}
+
+void Camera::setCameraId(int id)          { m_cameraId = id; }
+int  Camera::getCameraId()                { return m_cameraId; }
+bool Camera::isActive() const             { return m_isActive; }
+void Camera::setIsActive(bool active)     { m_isActive = active; }
+void Camera::setInterpolatedMode(bool on) { m_interpolatedMode = on; }
+void Camera::setTraceObjectId(unsigned int id) { m_traceObjectId = id; }
+unsigned int Camera::getTraceObjectId()   { return m_traceObjectId; }
+
+CameraViewMode Camera::getViewMode() const
+{
+    return static_cast<CameraViewMode>(m_viewMode);
+}
+
+ 
+bool Camera::getToggleMouseLook()
+{
+    return static_cast<const CameraTemplate*>(getTemplate())->getToggleMouseLook();    
+}
+
+ 
+ 
+bool Camera::getAllowDynamicLights() const
+{
+    if (m_viewMode == 1)                                                       
+        return static_cast<const CameraTemplate*>(getTemplate())
+                   ->getAllowInsideDynamicLights();                            
+    return true;
+}
+
+bool Camera::getAllowDynamicSun() const
+{
+    if (m_viewMode == 1)                                                       
+        return !static_cast<const CameraTemplate*>(getTemplate())
+                    ->getAllowInsideStaticSun();                               
+    return true;
+}
+
+ 
+ 
+const Vec3& Camera::getStaticSunDirection() const
+{
+    return static_cast<const CameraTemplate*>(getTemplate())->getInsideStaticSunDirection();
+}
+
+const Vec3& Camera::getStaticSunColor() const
+{
+    return static_cast<const CameraTemplate*>(getTemplate())->getInsideStaticSunColor();
+}
+
+const Vec3& Camera::getStaticSunDamageColor() const
+{
+    return static_cast<const CameraTemplate*>(getTemplate())->getInsideStaticSunDamageColor();
+}
+
+float Camera::getInsideDamageFrequency() const
+{
+    return static_cast<const CameraTemplate*>(getTemplate())->getInsideDamageFrequency();
+}
+
+float Camera::getInsideDamageThreshold() const
+{
+    return static_cast<const CameraTemplate*>(getTemplate())->getInsideDamageThreshold();
+}
+
+const Vec3& Camera::getStaticSunAmbientColor() const
+{
+    return static_cast<const CameraTemplate*>(getTemplate())->getInsideStaticSunAmbientColor();
+}
+
+ 
+ 
+ 
+Mat4* Camera::getExternCameraTrans()
+{
+    return &m_externCameraTrans;                                               
+}
+
+ 
+void Camera::setExternCameraTrans(Mat4 transform)
+{
+    m_externCameraTrans = transform;
+}
+
+ 
+void Camera::prevViewMode()
+{
+    setViewMode(static_cast<CameraViewMode>(m_previousViewMode), 0, false);
+}
+
+ 
+ 
+ 
+ 
+ 
+int Camera::getPcoId()
+{
+    if (m_pcoId != -1)
+        return m_pcoId;
+
+    IPlayerControlObject* pco = 0;
+    for (IObject* node = this; node; node = node->getParent())
+    {
+        pco = static_cast<IPlayerControlObject*>(node->queryInterface(IID_IPlayerControlObject));
+        if (pco)
+            break;
+    }
+
+    m_pcoId = pco ? pco->getPcoId() : 0;    
+    return m_pcoId;
+}
+
+ 
+ 
+void Camera::init()
+{
+    RotationalBundle::init();
+    if (!getParent())
+        return;
+    updateFlags(0u, 2048u);
+}
+
+ 
+ 
+ 
+ 
+bool Camera::setViewMode(CameraViewMode mode, IObject* object, bool force)
+{
+    int m = static_cast<int>(mode);
+
+     
+    if (m_viewMode == m && !force)
+        return true;
+
+    const CameraTemplate* t = static_cast<const CameraTemplate*>(getTemplate());
+
+    switch (m)
+    {
+    case 0:                                     
+        m = 1;
+         
+    case 1:                                     
+        if (!t->getCVMInside())
+            return false;
+        break;
+
+    case 2:                                     
+        if (!t->getCVMNose())
+            return false;
+        if (!serverInfo->m_block.allowNoseCam)
+            return false;
+        break;
+
+    case 3:                                     
+        if (!t->getCVMChase() || !serverInfo->m_block.allowExternalViews)
+            return false;
+        resetChaseCamera();
+        break;
+
+    case 4:                                     
+        if (!t->getCVMFrontChase() || !serverInfo->m_block.allowExternalViews)
+            return false;
+        resetChaseCamera();
+        break;
+
+    case 5:                                     
+        if (!t->getCVMFlyBy() || !serverInfo->m_block.allowExternalViews)
+            return false;
+        m_traceBuffer.clear();
+        break;
+
+    case 6:                                     
+    {
+        if (!t->getCVMTrace())
+            return false;
+         
+        const Vec3& here = getAbsolutePosition();
+        const Mat4& parentTrans = getParent()->getAbsoluteTransformation();      
+        m_traceAhead.x = here.x + parentTrans.m[8]  * 20.0f;
+        m_traceAhead.y = here.y + parentTrans.m[9]  * 20.0f;
+        m_traceAhead.z = here.z + parentTrans.m[10] * 20.0f;
+        const Vec3& again = getAbsolutePosition();       
+        m_traceOrigin = again;
+        m_traceBuffer.clear();
+        break;
+    }
+
+    case 7:                                     
+    {
+        if (!t->getCVMExternTrace())
+            return false;
+         
+        const float tx = m_externCameraTrans.m[12];
+        const float ty = m_externCameraTrans.m[13];
+        const float tz = m_externCameraTrans.m[14];
+        if (fabsf(tx) <= 1.1920929e-7f && fabsf(ty) <= 1.1920929e-7f && fabsf(tz) <= 1.1920929e-7f)
+            return false;
+         
+        m_traceAhead.x = tx + m_externCameraTrans.m[8]  * 20.0f;
+        m_traceAhead.y = ty + m_externCameraTrans.m[9]  * 20.0f;
+        m_traceAhead.z = tz + m_externCameraTrans.m[10] * 20.0f;
+        break;
+    }
+
+    default:
+        return false;                           
+    }
+
+     
+    changeSubGeometry(static_cast<unsigned int>(m), -1);
+
+    const int previous = m_viewMode;
+    m_viewMode = m;
+    m_previousViewMode = previous;                               
+
+     
+     
+    IPlayerControlObject* pco = 0;
+    for (IObject* node = this; node; node = node->getParent())
+    {
+        pco = static_cast<IPlayerControlObject*>(node->queryInterface(IID_IPlayerControlObject));
+        if (pco)
+            break;
+    }
+
+    IPlayer* player = 0;
+    if (pco)
+    {
+        player = pco->getOccupingPlayer();
+    }
+    else
+    {
+        IObject* root = getRootParent(this);
+        void* projectile = root->queryInterface(IID_IProjectileObject);
+        if (projectile)
+            player = projectileOwner(projectile);                
+        else
+             
+            Debug(DEBUGTYPE_6, "Game/Objects/Base/Camera.cpp", 1171, __FILE__)
+                << "tl: Wanted to update fov for camera " << this
+                << " but no pco, or root projectile, found";
+    }
+
+     
+    if (player)
+        player->setFov(0.0f, 0.0f);
+
+     
+    IObject* pcoObject = pco ? static_cast<IObject*>(pco->queryInterface(IID_IObject)) : 0;
+    IPlayer* local = playerManager->getLocalHumanPlayer();
+    if (pcoObject && local
+        && (pcoObject == local->getVehicle() || pcoObject == local->getDefaultVehicle()))
+    {
+        pcoObject->handleMessage(static_cast<TemplateMessage>(28), local, false);    
+        eventManager->postEvent(static_cast<EventCategory>(2), 31, this, 0.0f);
+    }
+    return true;
+}
+
+ 
+ 
+const Mat4& Camera::getTransformation(float deltaTime)
+{
+#if !DEDICATED && defined(_MSC_VER)
+    vehgeom::observeLocalVehicle(this);                        
+#endif
+    const Mat4* transform;
+    switch (m_viewMode)                                        
+    {
+    case 1:  transform = &getTransformationCVMInside(deltaTime);       break;
+    case 2:  transform = &getTransformationCVMNose(deltaTime);         break;
+    case 3:  transform = &getTransformationCVMChase(deltaTime, false); break;
+    case 4:  transform = &getTransformationCVMChase(deltaTime, true);  break;
+    case 5:  transform = &getTransformationCVMFlyBy(deltaTime);        break;
+    case 6:  transform = &getTransformationCVMTrace(deltaTime);        break;
+    default: transform = &getAbsoluteTransformation();                 break;    
+    }
+
+    m_defaultTransformation = *transform;
+    return m_defaultTransformation;
+}
+
+ 
+ 
+ 
+ 
+ 
+const Mat4& Camera::getTransformationCVMInside(float)
+{
+    m_defaultTransformation = getAbsoluteTransformation();    
+    if (!isDedicated())
+    {
+        IObject* const parent = getParent();
+        if (parent && parent->queryInterface(IID_IPlayerControlObject))
+        {
+            IPlayerControlObject* const pco = static_cast<IPlayerControlObject*>(
+                parent->queryInterface(IID_IPlayerControlObject));
+            Mat4 animated = Mat4::getIdentity();
+            if (pco->applyCameraAnimation(m_defaultTransformation, animated))
+                m_defaultTransformation = animated;
+        }
+
+         
+         
+        const float roll = m_explosionShakeRoll + m_soldierShakeRoll
+                         + m_cameraRecoilY + m_speedShakeRoll;
+        if (fabsf(roll) > 1.1920929e-7f)
+        {
+            Mat4 rotation = Mat4::getIdentity();
+            const Vec3 forward( m_defaultTransformation.m[8],
+                                   m_defaultTransformation.m[9],
+                                   m_defaultTransformation.m[10] );
+            setRotateAboutLine(rotation, roll, forward);
+            const Mat4 previous = m_defaultTransformation;
+            m_defaultTransformation.rotMult(previous, rotation);
+        }
+
+         
+         
+#if DEDICATED && !defined(_MSC_VER)
+         
+        const float ground = ((float)(cameraHeightmapCluster()->getHeightInWorldCoords(
+            m_defaultTransformation.m[12], m_defaultTransformation.m[14])
+            + s_insideSurfaceClearance));
+#else
+        const float ground = static_cast<float>(cameraHeightmapCluster()->getHeightInWorldCoords(
+            m_defaultTransformation.m[12], m_defaultTransformation.m[14])
+            + s_insideSurfaceClearance);
+#endif
+        if (ground > m_defaultTransformation.m[13])
+            m_defaultTransformation.m[13] = ground;
+        const float water = cameraHeightmapCluster()->getWaterLevelInWorldCoords(
+            m_defaultTransformation.m[12], m_defaultTransformation.m[14]);
+        if (fabsf(m_defaultTransformation.m[13] - water) < 0.025f)
+            m_defaultTransformation.m[13] = water + s_insideSurfaceClearance;
+    }
+    return m_defaultTransformation;
+}
+
+ 
+ 
+ 
+ 
+const Mat4& Camera::getTransformationCVMNose(float)
+{
+    Mat4 unusedIdentity = Mat4::getIdentity();                  
+    (void)unusedIdentity;
+    const CameraTemplate* cameraTemplate = static_cast<const CameraTemplate*>(getTemplate());
+    Vec3 nosePosition = cameraTemplate->getNosePos();
+
+    IObject* parent = getParent();
+    if (parent)
+        nosePosition = cameraTransformDirection(parent->getAbsoluteTransformation(), nosePosition);
+
+    m_defaultTransformation = getAbsoluteTransformation();
+    m_defaultTransformation.m[12] += nosePosition.x;
+    m_defaultTransformation.m[13] += nosePosition.y;
+    m_defaultTransformation.m[14] += nosePosition.z;
+    return m_defaultTransformation;
+}
+
+ 
+ 
+ 
+const Mat4& Camera::getTransformationCVMChase(float deltaTime, bool frontChase)
+{
+    const CameraTemplate* cameraTemplate = static_cast<const CameraTemplate*>(getTemplate());
+    IObject* root = getRootParent(this);                          
+    const Mat4& rootTransformation = root->getAbsoluteTransformation();
+
+    Vec3 target(
+        rootTransformation.m[12], rootTransformation.m[13], rootTransformation.m[14]
+    );
+    const Vec3 chaseOffset = cameraTemplate->getChaseOffset();
+    if (sqrtf(cameraLengthSquared(chaseOffset)) != 0.0f)
+        target = cameraTransformPoint(rootTransformation, chaseOffset);
+
+    IObject* parent = getParent();
+    bool soldierChild = parent
+        && parent->getTemplate()->getClassID() == CID_SoldierTemplate;
+    if (root->getTemplate()->getClassID() == CID_SoldierTemplate)
+        soldierChild = false;
+
+    float desiredDistance = cameraTemplate->getChaseDistance();
+    if (desiredDistance == -1.0f || soldierChild)
+    {
+        float radius = root->getPhysicBoundingRadius();
+        if (radius <= 2.0f)
+            radius = 2.0f;
+#if defined(_MSC_VER)
+        else
+             
+             
+             
+            radius = root->getPhysicBoundingRadius();
+#endif
+        desiredDistance = radius * s_chaseDistanceScale;
+    }
+
+    const float chaseAngle = soldierChild ? 0.30000001f : cameraTemplate->getChaseAngle();
+    const float directionSign = frontChase ? -1.0f : 1.0f;
+    Vec3 desiredDirection(
+        -rootTransformation.m[8]  * directionSign + rootTransformation.m[4] * chaseAngle,
+        -rootTransformation.m[9]  * directionSign + rootTransformation.m[5] * chaseAngle,
+        -rootTransformation.m[10] * directionSign + rootTransformation.m[6] * chaseAngle
+    );
+    cameraNormalize(desiredDirection);
+
+    const Quat desiredRotation = {
+        desiredDirection.x, desiredDirection.y, desiredDirection.z, 1.0f
+    };
+    float blend = deltaTime * cameraTemplate->getFollowStiffness();
+#if defined(_MSC_VER)
+     
+     
+    if (!(blend >= 0.0f))
+        blend = 0.0f;
+#else
+    if (blend < 0.0f)
+        blend = 0.0f;
+#endif
+    if (blend > 1.0f)
+        blend = 1.0f;
+
+    const Vec3 previousDirection(
+        m_chaseRotation.x, m_chaseRotation.y, m_chaseRotation.z
+    );
+    if (!(cameraLengthSquared(previousDirection) <= 0.0f))  
+    {
+        Quat interpolated = {0.0f, 0.0f, 0.0f, 1.0f};
+        interpolated.slerp(m_chaseRotation, desiredRotation, blend);
+        Vec3 direction(interpolated.x, interpolated.y, interpolated.z);
+        cameraNormalize(direction);
+        interpolated.x = direction.x;
+        interpolated.y = direction.y;
+        interpolated.z = direction.z;
+        m_chaseRotation = interpolated;
+    }
+    else
+    {
+        m_chaseRotation = desiredRotation;
+    }
+
+    if (!(m_chaseDistance <= 0.0f))                  
+    {
+        IPhysicsNode* physicsNode = static_cast<IPhysicsNode*>(
+            object_detail::LayoutAccess::physicsNode(root));
+        if (physicsNode && s_chaseAccelerationScale != 0.0f)
+        {
+            const Vec3& acceleration = physicsNode->getPositionalAcceleration();
+            desiredDistance -= (acceleration.x * rootTransformation.m[8]
+                              + acceleration.y * rootTransformation.m[9]
+                              + acceleration.z * rootTransformation.m[10])
+                             * s_chaseAccelerationScale;
+        }
+        m_chaseDistance = m_chaseDistance * (1.0f - blend) + desiredDistance * blend;
+    }
+    else
+    {
+        m_chaseDistance = desiredDistance;
+    }
+
+    Vec3 eye(
+        target.x + m_chaseRotation.x * m_chaseDistance,
+        target.y + m_chaseRotation.y * m_chaseDistance,
+        target.z + m_chaseRotation.z * m_chaseDistance
+    );
+    IHeightmapCluster* heightmap = cameraHeightmapCluster();   
+#if DEDICATED && !defined(_MSC_VER)
+    float minimumHeight = ((float)(heightmap->getHeightInWorldCoords(eye.x, eye.z) + 1.0f));  
+#else
+    float minimumHeight = static_cast<float>(heightmap->getHeightInWorldCoords(eye.x, eye.z) + 1.0f);
+#endif
+    const float waterHeight = heightmap->getWaterLevelInWorldCoords(eye.x, eye.z) + 1.0f;
+    if (waterHeight > minimumHeight)
+        minimumHeight = waterHeight;
+    if (minimumHeight > eye.y)
+        eye.y = minimumHeight;
+
+    const Vec3 up(0.0f, 1.0f, 0.0f);
+    calcLookAtMatrix(m_defaultTransformation, eye, target, up);
+    return m_defaultTransformation;
+}
+
+ 
+ 
+const Mat4& Camera::getTransformationCVMTrace(float)
+{
+    IPlayerControlObject* pco = 0;
+    for (IObject* object = this; object; object = object->getParent())
+    {
+        pco = static_cast<IPlayerControlObject*>(
+            object->queryInterface(IID_IPlayerControlObject));
+        if (pco)
+            break;
+    }
+
+    IPlayer* occupant = pco ? pco->getOccupingPlayer() : 0;
+    IPlayer* tracePlayer = playerManager->getPlayerFromId(occupant->getTracePlayerId());
+    IObject* traceObject = tracePlayer && tracePlayer->getIsAlive()
+        ? tracePlayer->getVehicle() : 0;
+
+    const Vec3& cameraPosition = getAbsolutePosition();
+    m_traceAhead.x += cameraPosition.x - m_traceOrigin.x;
+    m_traceAhead.y += cameraPosition.y - m_traceOrigin.y;
+    m_traceAhead.z += cameraPosition.z - m_traceOrigin.z;
+
+    bool followedTraceObject = false;
+    if (traceObject)
+    {
+        const Vec3& tracePosition = traceObject->getAbsolutePosition();
+        const Vec3& here = getAbsolutePosition();
+        const Vec3 separation(
+            tracePosition.x - here.x,
+            tracePosition.y - here.y,
+            tracePosition.z - here.z
+        );
+        if (sqrtf(cameraLengthSquared(separation)) > 2.0f)
+        {
+            const Vec3& currentTracePosition = traceObject->getAbsolutePosition();
+            m_traceAhead.x += (currentTracePosition.x - m_traceAhead.x) * 0.2f;
+            m_traceAhead.y += (currentTracePosition.y - m_traceAhead.y) * 0.2f;
+            m_traceAhead.z += (currentTracePosition.z - m_traceAhead.z) * 0.2f;
+            followedTraceObject = true;
+        }
+    }
+
+    if (!followedTraceObject)
+    {
+        const Vec3& here = getAbsolutePosition();
+        Vec3 traceDirection(
+            m_traceAhead.x - here.x,
+            m_traceAhead.y - here.y,
+            m_traceAhead.z - here.z
+        );
+        cameraNormalize(traceDirection);
+
+        const Mat4& parentTransformation = getParent()->getAbsoluteTransformation();
+        const float alignment = traceDirection.x * parentTransformation.m[8]
+                              + traceDirection.y * parentTransformation.m[9]
+                              + traceDirection.z * parentTransformation.m[10];
+        if (fabsf(alignment) <= 0.89999998f)
+        {
+            const Vec3& currentPosition = getAbsolutePosition();
+            const Mat4& currentParentTransformation = getParent()->getAbsoluteTransformation();
+            m_traceAhead.x += (currentPosition.x + currentParentTransformation.m[8] * 20.0f
+                             - m_traceAhead.x) * 0.1f;
+            m_traceAhead.y += (currentPosition.y + currentParentTransformation.m[9] * 20.0f
+                             - m_traceAhead.y) * 0.1f;
+            m_traceAhead.z += (currentPosition.z + currentParentTransformation.m[10] * 20.0f
+                             - m_traceAhead.z) * 0.1f;
+        }
+        else
+        {
+            const Vec3& currentPosition = getAbsolutePosition();
+            const Mat4& currentParentTransformation = getParent()->getAbsoluteTransformation();
+            m_traceAhead.x = currentPosition.x + currentParentTransformation.m[8] * 20.0f;
+            m_traceAhead.y = currentPosition.y + currentParentTransformation.m[9] * 20.0f;
+            m_traceAhead.z = currentPosition.z + currentParentTransformation.m[10] * 20.0f;
+        }
+    }
+
+    const Mat4& parentTransformation = getParent()->getAbsoluteTransformation();
+    const Vec3 up(
+        parentTransformation.m[4], parentTransformation.m[5], parentTransformation.m[6]
+    );
+    calcLookAtMatrix(m_defaultTransformation, getAbsolutePosition(), m_traceAhead, up);
+    m_traceOrigin.x = m_defaultTransformation.m[12];
+    m_traceOrigin.y = m_defaultTransformation.m[13];
+    m_traceOrigin.z = m_defaultTransformation.m[14];
+    return m_defaultTransformation;
+}
+
+ 
+ 
+ 
+const Mat4& Camera::getTransformationCVMFlyBy(float)
+{
+    if (!getParent() || !m_recordingValid)
+        return m_defaultTransformation;
+
+    IObject* root = getRootParent(this);                          
+    const Mat4& rootTransformation = root->getAbsoluteTransformation();
+    const float radius = root->getPhysicBoundingRadius();
+    Vec3 motion(
+        rootTransformation.m[8]  * (radius * 1.2f),
+        rootTransformation.m[9]  * (radius * 1.2f),
+        rootTransformation.m[10] * (radius * 1.2f)
+    );
+
+    const Vec3& cameraPosition = getAbsolutePosition();
+    IPhysicsNode* physicsNode = static_cast<IPhysicsNode*>(
+        object_detail::LayoutAccess::physicsNode(root));
+    if (physicsNode)
+    {
+        const Vec3& speed = physicsNode->getPositionalSpeed();
+        motion.x += speed.x * 0.30000001f;
+        motion.y += speed.y * 0.30000001f;
+        motion.z += speed.z * 0.30000001f;
+    }
+
+    const float scale = 0.40000001f * m_float1BC;
+    Vec3 nextPosition(
+        cameraPosition.x + motion.x * scale,
+        cameraPosition.y + motion.y * scale,
+        cameraPosition.z + motion.z * scale
+    );
+
+    IHeightmapCluster* heightmap = cameraHeightmapCluster();      
+    const float waterHeight = heightmap->getWaterLevelInWorldCoords(
+        nextPosition.x, nextPosition.z) + 1.0f;
+    if (waterHeight > nextPosition.y)
+        nextPosition.y = waterHeight;
+
+    writeFrame(nextPosition, 60.0f * m_float1BC);
+    viewFrame();
+
+     
+#if DEDICATED && !defined(_MSC_VER)
+     
+    const float terrainHeight = ((cameraHeightmapCluster()->getHeightInWorldCoords(
+        m_defaultTransformation.m[12], m_defaultTransformation.m[14]))+((0.5f)));
+    if (((terrainHeight)>((m_defaultTransformation.m[13]))))
+#else
+    const float terrainHeight = static_cast<float>(cameraHeightmapCluster()->getHeightInWorldCoords(
+        m_defaultTransformation.m[12], m_defaultTransformation.m[14]) + 0.5f);
+    if (terrainHeight > m_defaultTransformation.m[13])
+#endif
+    {
+#if DEDICATED && !defined(_MSC_VER)
+        m_defaultTransformation.m[13] = ((float)(terrainHeight));  
+#else
+        m_defaultTransformation.m[13] = terrainHeight;
+#endif
+        const Vec3 adjustedPosition(
+            m_defaultTransformation.m[12],
+            m_defaultTransformation.m[13],
+            m_defaultTransformation.m[14]
+        );
+        const Vec3 up(0.0f, 1.0f, 0.0f);
+        calcLookAtMatrix(m_defaultTransformation, adjustedPosition, cameraPosition, up);
+    }
+    return m_defaultTransformation;
+}
+
+ 
+ 
+ 
+void Camera::writeFrame(const Vec3& position, float interval)
+{
+    if (m_traceBuffer.empty() || !(m_frameTime < m_traceBuffer.front().time + interval))
+    {
+        Frame frame = {position, m_frameTime};
+        m_traceBuffer.push_back(frame);
+    }
+}
+
+ 
+ 
+Vec3 Camera::readFrame()
+{
+    if (m_traceBuffer.empty())
+        Debug(DEBUGTYPE_6, "Game/Objects/Base/Camera.cpp", 410, "")
+            << "trace buffer size 0.";
+
+    std::list<Frame>::iterator frame = m_traceBuffer.begin();
+    while (frame != m_traceBuffer.end())
+    {
+        std::list<Frame>::iterator next = frame;
+        ++next;
+        if (next == m_traceBuffer.end() || !(next->time < m_frameTime))
+            break;
+        m_traceBuffer.erase(frame);
+        frame = m_traceBuffer.begin();
+    }
+
+    const Frame current = *frame;
+    std::list<Frame>::iterator next = frame;
+    ++next;
+    if (next == m_traceBuffer.end())
+        return current.position;
+
+    float blend = (m_frameTime - current.time) / (next->time - current.time);
+    if (blend < 0.0f)
+        blend = 0.0f;                                          
+    const float inverseBlend = 1.0f - blend;
+    Vec3 result(
+        current.position.x * inverseBlend + next->position.x * blend,
+        current.position.y * inverseBlend + next->position.y * blend,
+        current.position.z * inverseBlend + next->position.z * blend
+    );
+    return result;
+}
+
+ 
+ 
+void Camera::viewFrame()
+{
+    Vec3 framePosition = readFrame();
+    const Vec3 currentPosition = getAbsolutePosition();
+    Vec3 direction(
+        framePosition.x - currentPosition.x,
+        framePosition.y - currentPosition.y,
+        framePosition.z - currentPosition.z
+    );
+
+    if (m_viewMode == 3 || m_viewMode == 4)
+    {
+        const float radius = getRootParent(this)->getPhysicBoundingRadius() * 1.2f;
+        const float length = sqrtf(cameraLengthSquared(direction));
+         
+         
+        if (!(length > 0.01))
+        {
+            const Mat4& transformation = getAbsoluteTransformation();
+            direction.x = -transformation.m[8]  * radius;
+            direction.y = -transformation.m[9]  * radius;
+            direction.z = -transformation.m[10] * radius;
+        }
+        else
+        {
+            const float scale = radius / length;
+            direction.x *= scale;
+            direction.y *= scale;
+            direction.z *= scale;
+        }
+        framePosition.x = currentPosition.x + direction.x;
+        framePosition.y = currentPosition.y + direction.y;
+        framePosition.z = currentPosition.z + direction.z;
+    }
+
+    const Vec3 origin(0.0f, 0.0f, 0.0f);
+    const Vec3 target(-direction.x, -direction.y, -direction.z);
+    const Vec3 up(0.0f, 1.0f, 0.0f);
+    calcLookAtMatrix(m_defaultTransformation, origin, target, up);
+    m_defaultTransformation.m[12] = framePosition.x;
+    m_defaultTransformation.m[13] = framePosition.y;
+    m_defaultTransformation.m[14] = framePosition.z;
+}
+
+float Camera::getActiveFOV() const
+{
+    const CameraTemplate* t = static_cast<const CameraTemplate*>(getTemplate());
+    if (m_viewMode == 1)                      
+        return t->getInsideFOV();             
+    return t->getWorldFOV();                  
+}
+
+ 
+ 
+void Camera::changeSubGeometry(unsigned int viewMode, int subGeom)
+{
+    const CameraTemplate* templ = static_cast<const CameraTemplate*>(getTemplate());
+
+     
+    IPlayerControlObject* pco = 0;
+    for (IObject* node = this; node; node = node->getParent())
+    {
+        pco = static_cast<IPlayerControlObject*>(node->queryInterface(IID_IPlayerControlObject));
+        if (pco)
+            break;
+    }
+    if (!pco)
+        return;
+
+     
+    IPlayer* local = playerManager->getLocalHumanPlayer();
+    if (!local)
+        return;
+
+     
+    IPlayer* occupant = pco->getOccupingPlayer();
+#if !DEDICATED && defined(_MSC_VER)
+     
+    const bool traceCsg = vehgeom::enabled();
+    IObject* const tracePco = traceCsg
+        ? static_cast<IObject*>(pco->queryInterface(IID_IObject)) : 0;
+    if (traceCsg && vehgeom::budget())
+    {
+        std::fprintf(stderr,
+            "[VEHGEOM-CSG] call camera=%s mode(arg)=%u subGeom(arg)=%d cameraMode=%d pco=%s "
+            "occupant=%p local=%p camTemplate cockpitSubGeom=%d cockpitLod=%d pco cockpitSubGeom=%d "
+            "cockpitLod=%d CVMInside=%d\n",
+            vehgeom::templateName(static_cast<IObject*>(this)), viewMode, subGeom, m_viewMode,
+            vehgeom::templateName(tracePco),
+            static_cast<void*>(occupant), static_cast<void*>(local), templ->getCockpitSubGeom(),
+            templ->getCockpitLod(), pco->getCockpitSubGeom(), pco->getCockpitLod(),
+            templ->getCVMInside() ? 1 : 0);
+        std::fflush(stderr);
+    }
+    if (traceCsg && occupant && occupant != local && vehgeom::budget())
+    {
+        std::fprintf(stderr, "[VEHGEOM-CSG] skipped: the occupant is not the local player\n");
+        std::fflush(stderr);
+    }
+#endif
+    if (occupant)
+    {
+        if (occupant != local)
+            return;
+    }
+    else
+    {
+        subGeom = 3;                      
+    }
+
+    IObject* pcoObject = static_cast<IObject*>(pco->queryInterface(IID_IObject));
+
+     
+    void* vehicleGeom = object_detail::LayoutAccess::geometry(pcoObject);           
+    if (!vehicleGeom)
+        vehicleGeom = object_detail::LayoutAccess::geometry(getRootParent(this));
+
+#if !DEDICATED && defined(_MSC_VER)
+    if (traceCsg && (!vehicleGeom || geomSubGeometryCount(vehicleGeom) <= 1) && vehgeom::budget())
+    {
+        std::fprintf(stderr, "[VEHGEOM-CSG] skipped: vehicle geometry %p has %d sub-geometries\n",
+                     vehicleGeom, vehicleGeom ? geomSubGeometryCount(vehicleGeom) : -1);
+        std::fflush(stderr);
+    }
+#endif
+     
+    if (!vehicleGeom || geomSubGeometryCount(vehicleGeom) <= 1)
+        return;
+
+    std::vector<void*> geometries;
+    geometries.push_back(vehicleGeom);
+
+     
+    if (pcoObject->getTemplate()->getClassID() != CID_SoldierTemplate)
+    {
+        std::vector<IObject*>* weapons = static_cast<std::vector<IObject*>*>(pco->getWeapons());
+        for (std::vector<IObject*>::iterator w = weapons->begin(); w != weapons->end(); ++w)
+        {
+            void* g = object_detail::LayoutAccess::geometry(*w);
+            if (g && geomSubGeometryCount(g) > 1)
+                geometries.push_back(g);
+        }
+    }
+
+     
+    for (std::vector<void*>::iterator it = geometries.begin(); it != geometries.end(); ++it)
+    {
+        void* g = *it;
+#if !DEDICATED && defined(_MSC_VER)
+         
+        const int traceGeomBefore = traceCsg ? vehgeom::geomIndex(g) : 0;
+        const int traceLodBefore  = traceCsg ? vehgeom::lodIndex(g) : 0;
+#endif
+
+        if (subGeom == -1)
+        {
+             
+            if (viewMode > 1)
+            {
+                geomSetSubGeometry(g, 1);
+                geomSetLod(g, -1);
+            }
+            else
+            {
+                int sub = templ->getCockpitSubGeom();                  
+                if (sub == -1)
+                    sub = pco->getCockpitSubGeom();
+                geomSetSubGeometry(g, sub);
+
+                int lod = templ->getCockpitLod();                      
+                if (lod == -1)
+                    lod = pco->getCockpitLod();
+                geomSetLod(g, lod);
+            }
+        }
+        else if (subGeom == 2)
+        {
+             
+            if (templ->getCVMInside())
+            {
+                geomSetSubGeometry(g, pco->getCockpitSubGeom());
+                geomSetLod(g, pco->getCockpitLod());
+            }
+            else
+            {
+                geomSetSubGeometry(g, 1);
+                geomSetLod(g, -1);
+            }
+        }
+        else if (subGeom == 3)
+        {
+            geomSetSubGeometry(g, 1);
+            geomSetLod(g, -1);
+        }
+         
+#if !DEDICATED && defined(_MSC_VER)
+        if (traceCsg && vehgeom::budget())
+        {
+            std::fprintf(stderr,
+                "[VEHGEOM-CSG] geometry=%p %s count=%d geom %d->%d lod %d->%d (subGeom used=%d)\n",
+                g, g == vehicleGeom ? "vehicle" : "weapon", geomSubGeometryCount(g),
+                traceGeomBefore, vehgeom::geomIndex(g), traceLodBefore, vehgeom::lodIndex(g), subGeom);
+            std::fflush(stderr);
+        }
+#endif
+    }
+}
+
+ 
+void Camera::resetChaseCamera()
+{
+    m_chaseRotation.x = 0.0f;
+    m_chaseRotation.y = 0.0f;
+    m_chaseRotation.z = 0.0f;
+    m_chaseDistance = 0.0f;                       
+    m_defaultTransformation = getAbsoluteTransformation();
+    m_traceOrigin.x = m_defaultTransformation.m[12];
+    m_traceOrigin.y = m_defaultTransformation.m[13];
+    m_traceOrigin.z = m_defaultTransformation.m[14];
+}
+
+ 
+ 
+void Camera::disableCachedObject()
+{
+    resetCameraView(true);
+    RotationalBundle::disableCachedObject();
+}
+
+void Camera::resetCameraView(bool force)
+{
+    m_traceBuffer.clear();
+
+    if (!setViewMode(static_cast<CameraViewMode>(1), 0, force))
+        toggleViewMode(this, true);               
+
+    m_previousViewMode = 1;                       
+    m_dword200 = 0;
+    m_float208 = -1.0f;
+    m_dword204 = 0;
+    m_externCameraTrans = Mat4::getIdentity();
+
+    resetChaseCamera();                           
+}
+
+ 
+ 
+ 
+void Camera::updateCameraView(bool force)
+{
+    m_traceBuffer.clear();
+
+    if (!setViewMode(static_cast<CameraViewMode>(m_viewMode), 0, force))
+        toggleViewMode(this, true);
+
+    m_dword200 = 0;
+    m_float208 = -1.0f;
+    m_dword204 = 0;
+    m_externCameraTrans = Mat4::getIdentity();
+    resetChaseCamera();
+}
+
+
+ 
+ 
+void Camera::handlePlayerInput(IPlayer* player, const io::PlayerInput& input,
+                               float dt, unsigned int flags)
+{
+    if (m_viewMode == 6)                                      
+        return;
+
+    const CameraTemplate* t = static_cast<const CameraTemplate*>(getTemplate());
+    if (!t->getToggleMouseLook())                             
+    {
+        RotationalBundle::handlePlayerInput(player, input, dt, flags);
+        return;
+    }
+
+     
+    bool lookHeld = false;
+    if ((input.mappingFlags >> io::PIMouseLook) & 1ull)
+        lookHeld = (input.inputs[io::PIMouseLook] > 0.5f);
+
+    if (lookHeld)
+    {
+        RotationalBundle::handlePlayerInput(player, input, dt, flags);
+        return;
+    }
+
+     
+    m_currentRotationalSpeed.x = 0.0f;
+    m_currentRotationalSpeed.y = 0.0f;
+    m_currentRotationalSpeed.z = 0.0f;
+    m_rotationInput.x = 0.0f;                                 
+    m_rotationInput.y = 0.0f;
+    m_rotationInput.z = 0.0f;
+
+    const float oldX = m_currentRotation.x;
+    const float oldY = m_currentRotation.y;
+    const float oldZ = m_currentRotation.z;
+
+    m_currentRotation.x = oldX * 0.75f;                       
+    m_currentRotation.y = oldY * 0.75f;
+    m_currentRotation.z = oldZ * 0.75f;
+
+    const bool settled = fabsf(m_currentRotation.x - oldX) <= 1.1920929e-7f
+                      && fabsf(m_currentRotation.y - oldY) <= 1.1920929e-7f
+                      && fabsf(m_currentRotation.z - oldZ) <= 1.1920929e-7f;
+
+    if (!settled)
+        setState();                                           
+}
+
+ 
+ 
+void Camera::handleMessage(TemplateMessage message, IPlayer* player, bool flag)
+{
+    const int m = static_cast<int>(message);
+    if (m == 2)
+    {
+        m_savedViewMode = 8;                                           
+        if (player)
+        {
+            if (!player->getIsAIPlayer())                         
+            {
+                setRecordingValid(true);
+                resetChaseCamera();
+            }
+            if (player == playerManager->getLocalHumanPlayer())   
+                changeSubGeometry(0, 2);
+        }
+    }
+    else if (m == 3)
+    {
+        setRecordingValid(false);                                 
+        if (player && player == playerManager->getLocalHumanPlayer())
+            changeSubGeometry(0, 3);
+    }
+    RotationalBundle::handleMessage(message, player, flag);
+}
+
+ 
+ 
+ 
+void Camera::setRecordingValid(bool valid)
+{
+    m_recordingValid = valid;                                     
+    if (valid)
+        m_traceBuffer.clear();                                    
+}
+
+}  
+}  
+}  

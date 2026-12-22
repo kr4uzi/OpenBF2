@@ -1,0 +1,13 @@
+{
+  "edits": [
+    {
+      "new": "#include \"../Math/Vec3.h\"\n#include <vector>\n",
+      "old": "#include \"../Math/Vec3.h\"\n"
+    },
+    {
+      "new": "class BitStream\n{\npublic:\n    unsigned int readUnsigned(unsigned int bits)\n    {\n        unsigned int value = 0;\n        readBits(&value, bits);\n        return value;\n    }\n\n    bool readBool()\n    {\n        return readUnsigned(1) == 1;\n    }\n\n    void readSigned(int& value)\n    {\n        value = readUnsigned(1) == 1 ? -static_cast<int>(readUnsigned(31))\n                                     : static_cast<int>(readUnsigned(31));\n    }\n\n    void readShort(unsigned short& value)\n    {\n        value = static_cast<unsigned short>(readUnsigned(16));\n    }\n\n    void readString(std::string& out)\n    {\n        unsigned short n;\n        readShort(n);\n        if (!n)\n            out.resize(0);\n        else\n        {\n            std::vector<char> buffer(n);\n            readBits(&buffer[0], 8u * n);\n            out = std::string(&buffer[0], n);\n        }\n    }\n\n    void writeUnsigned(unsigned int value, unsigned int bits)\n    {\n        writeBits(&value, bits);\n    }\n\n    void writeBool(bool value)\n    {\n        if (value)\n            writeUnsigned(1, 1);\n        else\n            writeUnsigned(0, 1);\n    }\n\n    void writeSigned(int value)\n    {\n        if (value < 0)\n        {\n            writeUnsigned(1, 1);\n            writeUnsigned(-static_cast<unsigned int>(value), 31);\n        }\n        else\n        {\n            writeUnsigned(0, 1);\n            writeUnsigned(value, 31);\n        }\n    }\n\n    void writeString(const std::string& value)\n    {\n        writeUnsigned(static_cast<unsigned short>(value.length()), 16);\n        writeBits(value.c_str(), 8 * static_cast<unsigned short>(value.length()));\n    }\n\n",
+      "old": "class BitStream\n{\npublic:\n"
+    }
+  ],
+  "version": 1
+}

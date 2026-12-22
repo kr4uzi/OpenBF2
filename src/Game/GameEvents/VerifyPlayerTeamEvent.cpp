@@ -1,4 +1,5 @@
-/* RECON: partial 33:541 */ #include "../../IO/Input/Input.h"
+#line 1 "Game/GameEvents/VerifyPlayerTeamEvent.cpp"
+#include "../../IO/Input/Input.h"
 #include <iostream>
 #include "VerifyPlayerTeamEvent.h"
 
@@ -27,10 +28,10 @@ VerifyPlayerTeamEvent::VerifyPlayerTeamEvent(world::IPlayer* localPlayer, world:
 {
 }
 
-void VerifyPlayerTeamEvent::logInfo(bool, int) /* recon:slot_33_22564 */ {} /* end:slot_33_22564 */
+void VerifyPlayerTeamEvent::logInfo(bool, int) {} 
 /* RECON_SIMILAR 33:39180 -> 33:36498 dice::hfe::LeaveSquadEvent::deSerialize(dice::hfe::io::BitStream*) [35/57] */
 bool VerifyPlayerTeamEvent::deSerialize(io::BitStream* stream)
-/* recon:slot_33_39180 */ {
+{
     unsigned int playerTeamBits = 0;
     stream->readBits(&playerTeamBits, 8);
     unsigned int playerTeamId = playerTeamBits;
@@ -57,10 +58,10 @@ bool VerifyPlayerTeamEvent::deSerialize(io::BitStream* stream)
         return false;
     }
     return true;
-} /* end:slot_33_39180 */
+} 
 /* RECON_SIMILAR 33:58844 -> 33:12977 dice::hfe::LeaveSquadEvent::serialize(dice::hfe::io::BitStream*) [48/65] */
 bool VerifyPlayerTeamEvent::serialize(io::BitStream* stream)
-/* RECON: different 33:58844 */ /* recon:slot_33_58844 */ {
+{
     int type = getType();
     stream->writeBits(&type, gameEventTypeIdBitCount());
 
@@ -80,16 +81,16 @@ bool VerifyPlayerTeamEvent::serialize(io::BitStream* stream)
         return true;
     stream->clearError();
     return false;
-} /* end:slot_33_58844 */
+} 
 
 void VerifyPlayerTeamEvent::executeClient()
-/* RECON: different 33:13990 */ /* recon:slot_33_13990 */ {
+{
     world::playerManager->getPlayerFromId(m_playerId);
     world::playerManager->getPlayerFromId(m_localPlayerId);
-} /* end:slot_33_13990 */
+} 
 
 bool VerifyPlayerTeamEvent::executeServer(int  )
-/* RECON: different 33:49284 */ /* recon:slot_33_49284 */ {
+{
     world::IPlayer* player = world::playerManager->getPlayerFromId(m_playerId);
     world::IPlayer* local  = world::playerManager->getPlayerFromId(m_localPlayerId);
 
@@ -103,6 +104,6 @@ bool VerifyPlayerTeamEvent::executeServer(int  )
     }
 
     return true;
-} /* end:slot_33_49284 */
+} 
 }
 }

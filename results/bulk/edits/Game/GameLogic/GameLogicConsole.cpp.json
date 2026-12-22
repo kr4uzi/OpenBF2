@@ -1,0 +1,33 @@
+{
+  "edits": [
+    {
+      "new": "#undef BF2_CC_TAIL\n#define BF2_CC_TAIL(n, listTag)                                                                  \\\n        consoleBindingList(listTag).push_back(this);                                            \\\n    }\n\nnamespace {\nclass ConsoleClassPlayRadioMessage : public ConsoleObjectBaseImpl\n",
+      "old": "namespace {\nclass ConsoleClassPlayRadioMessage : public ConsoleObjectBaseImpl\n"
+    },
+    {
+      "new": "namespace {\nvoid gameLogicSetDefaultLevel(const std::string& level) { gameLogic->setDefaultLevel(level); }\nvoid gameLogicSetActivePlayerIsAlive(bool alive) { activeGamePlayer()->setIsAlive(alive); }\nvoid gameLogicSetActivePlayerTeam(int team) { activeGamePlayer()->setTeam(team, false); }\nvoid gameLogicSetActivePlayerSpawnGroup(int group) { activeGamePlayer()->setSpawnGroup(group); }\n}\nBF2_CONSOLE_PROPERTY_FN_VALUE(defaultLevel, std::string, gameLogic != 0,\n    gameLogic->getDefaultLevel(),\n    gameLogicSetDefaultLevel, kGameLogicConsoleTag)\n",
+      "old": "BF2_CONSOLE_PROPERTY_FN_VALUE(defaultLevel, std::string, gameLogic != 0,\n    gameLogic->getDefaultLevel(),\n    [](const std::string& level) { gameLogic->setDefaultLevel(level); }, kGameLogicConsoleTag)\n"
+    },
+    {
+      "new": "    gameLogicSetActivePlayerIsAlive, kGameLogicConsoleTag)\n",
+      "old": "    [](bool alive) { activeGamePlayer()->setIsAlive(alive); }, kGameLogicConsoleTag)\n"
+    },
+    {
+      "new": "                        gameLogicSetActivePlayerTeam, kGameLogicConsoleTag)\n",
+      "old": "                        [ ](int team) { activeGamePlayer()->setTeam(team, false); }, kGameLogicConsoleTag)\n"
+    },
+    {
+      "new": "    gameLogicSetActivePlayerSpawnGroup, kGameLogicConsoleTag)\n",
+      "old": "    [](int group) { activeGamePlayer()->setSpawnGroup(group); }, kGameLogicConsoleTag)\n"
+    },
+    {
+      "new": "                                  std::string, std::string, std::string, std::string, int,\n                                  std::string(\"\"), 0, kGameLogicConsoleTag)\n",
+      "old": "                                  std::string, std::string, std::string, std::string, int,\n                                  std::string(), 0, kGameLogicConsoleTag)\n"
+    },
+    {
+      "new": "static void rendererSetFogStartEndAndBase(const Vec4& value)\n{\n    gameLogic->setFogStartEndAndBase(value);\n}\n\nBF2_CONSOLE_OBJECT(\"renderer\", 2, 0)\n \nBF2_CONSOLE_PROPERTY_FN_VALUE(fogStartEndAndBase, Vec4, gameLogic != 0,\n    gameLogic->getFogStartEndAndBase(),\n    rendererSetFogStartEndAndBase, kGameLogicConsoleTag)\n",
+      "old": "BF2_CONSOLE_OBJECT(\"renderer\", 2, 0)\n \nBF2_CONSOLE_PROPERTY_FN_VALUE(fogStartEndAndBase, Vec4, gameLogic != 0,\n    gameLogic->getFogStartEndAndBase(),\n    [](const Vec4& value) { gameLogic->setFogStartEndAndBase(value); }, kGameLogicConsoleTag)\n"
+    }
+  ],
+  "version": 1
+}

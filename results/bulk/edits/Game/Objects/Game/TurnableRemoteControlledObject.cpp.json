@@ -1,0 +1,9 @@
+{
+  "edits": [
+    {
+      "new": "            angle = std::acos(cosine);\n",
+      "old": "            angle =\n#if DEDICATED && !defined(_MSC_VER)\nbf2x87::libAcosfStored\n#else\nstd::acos\n#endif\n(cosine);\n"
+    }
+  ],
+  "version": 1
+}

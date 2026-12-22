@@ -1,3 +1,7 @@
+#line 1 "Game/Objects/Game/MaskObject.h"
+ 
+
+ 
 #ifndef GAME_OBJECTS_GAME_MASKOBJECT_H
 #define GAME_OBJECTS_GAME_MASKOBJECT_H
 
@@ -18,18 +22,18 @@ public:
     virtual void init();
     virtual void handleUpdate(float, unsigned int);
     virtual void handleVisualUpdate(float, float);
-    virtual MaskObjectType getType() const;
+    virtual MaskObjectType getType() const;  
 
     void updateGeometryPosition(Soldier*);
     Soldier* getSoldier() const;
 
 private:
-    const MaskObjectTemplate* m_maskTemplate;
-    bool m_geometryPositionInitialized;
+    const MaskObjectTemplate* m_maskTemplate;  
+    bool m_geometryPositionInitialized;       
 };
 
-}
-}
-}
+}  
+}  
+}  
 
 #endif

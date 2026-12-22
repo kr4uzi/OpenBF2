@@ -1,0 +1,17 @@
+{
+  "edits": [
+    {
+      "new": "      volatile int m_recoilRefCount;\n",
+      "old": "      int m_recoilRefCount;\n"
+    },
+    {
+      "new": "      volatile int m_weaponRefCount;\n",
+      "old": "      int m_weaponRefCount;\n"
+    },
+    {
+      "new": "      volatile int m_refCount;\n",
+      "old": "      int m_refCount;\n"
+    }
+  ],
+  "version": 1
+}

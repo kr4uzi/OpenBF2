@@ -1,4 +1,5 @@
-/* RECON: partial 33:553 */ #include "../../IO/Input/Input.h"
+#line 1 "Game/GameEvents/VoipPlayerMuteEvent.cpp"
+#include "../../IO/Input/Input.h"
 #include <iostream>
 #include "VoipPlayerMuteEvent.h"
 
@@ -29,10 +30,10 @@ struct VoipPlayerMuteNotification
 };
 }
 
-void VoipPlayerMuteEvent::logInfo(bool, int) /* recon:slot_33_42953 */ {} /* end:slot_33_42953 */
+void VoipPlayerMuteEvent::logInfo(bool, int) {} 
 /* RECON_SIMILAR 33:10375 -> 33:31004 dice::hfe::JoinSquadEvent::deSerialize(dice::hfe::io::BitStream*) [28/50] */
 bool VoipPlayerMuteEvent::deSerialize(io::BitStream* stream)
-/* recon:slot_33_10375 */ {
+{
     unsigned int muted = 0;
     stream->readBits(&muted, 1);
     unsigned int mutedValue = muted;
@@ -54,10 +55,10 @@ bool VoipPlayerMuteEvent::deSerialize(io::BitStream* stream)
         return false;
     }
     return true;
-} /* end:slot_33_10375 */
+} 
 /* RECON_SIMILAR 33:28325 -> 33:12977 dice::hfe::LeaveSquadEvent::serialize(dice::hfe::io::BitStream*) [56/77] */
 bool VoipPlayerMuteEvent::serialize(io::BitStream* stream)
-/* RECON: different 33:28325 */ /* recon:slot_33_28325 */ {
+{
     int type = getType();
     stream->writeBits(&type, gameEventTypeIdBitCount());
 
@@ -74,10 +75,10 @@ bool VoipPlayerMuteEvent::serialize(io::BitStream* stream)
         return true;
     stream->clearError();
     return false;
-} /* end:slot_33_28325 */
+} 
 
 void VoipPlayerMuteEvent::executeClient()
-/* RECON: different 33:50273 */ /* recon:slot_33_50273 */ {
+{
     if (game->isPlayingDemo())
         return;
 
@@ -93,10 +94,10 @@ void VoipPlayerMuteEvent::executeClient()
     world::IPlayer* muted = world::playerManager->getPlayerFromId(m_mutedPlayerId);
     if (muted)
         static_cast<Player*>(muted)->setIsMuted(m_muted);
-} /* end:slot_33_50273 */
+} 
 
 bool VoipPlayerMuteEvent::executeServer(int  )
-/* RECON: different 33:33926 */ /* recon:slot_33_33926 */ {
+{
     world::IPlayer* local = world::playerManager->getLocalHumanPlayer();
 
     if (local && local->getId() == m_targetPlayerId)
@@ -118,6 +119,6 @@ bool VoipPlayerMuteEvent::executeServer(int  )
                             &notification, 8u, 0.0f));
 
     return true;
-} /* end:slot_33_33926 */
+} 
 }
 }
