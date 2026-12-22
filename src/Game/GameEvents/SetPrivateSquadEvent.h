@@ -1,4 +1,4 @@
-#line 1 "Game/GameEvents/SetPrivateSquadEvent.h"
+/* RECON: partial */ #line 1 "Game/GameEvents/SetPrivateSquadEvent.h"
 #ifndef GAME_GAMEEVENTS_SETPRIVATESQUADEVENT_H
 #define GAME_GAMEEVENTS_SETPRIVATESQUADEVENT_H
 
@@ -13,8 +13,8 @@ class SetPrivateSquadEvent : public GameEvent
 {
 public:
     SetPrivateSquadEvent(int team, int squadId, bool isPrivate);
-    SetPrivateSquadEvent() : m_team(0), m_squadId(0), m_isPrivate(false) {}
-    virtual ~SetPrivateSquadEvent() {}
+    SetPrivateSquadEvent() : m_team(0), m_squadId(0), m_isPrivate(false) /* RECON: unverified */ {}
+    virtual ~SetPrivateSquadEvent() /* RECON: different 33:40122 33:54090 */ {}
 
     virtual int getType() const { return GESetPrivateSquad; }
     virtual void logInfo(bool, int);

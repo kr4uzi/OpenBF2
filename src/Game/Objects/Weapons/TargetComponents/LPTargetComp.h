@@ -1,4 +1,4 @@
-#line 1 "Game/Objects/Weapons/TargetComponents/LPTargetComp.h"
+/* RECON: partial */ #line 1 "Game/Objects/Weapons/TargetComponents/LPTargetComp.h"
  
  
 
@@ -36,19 +36,19 @@ public:
     virtual bool makeScript(io::IStream* stream);
 
     void setTargetObjectTemplate(const std::string& name)
-    {
+    /* RECON: unverified */ {
         m_targetObjectTemplateName = name;
         m_targetObjectTemplate = 0;
     }
-    const std::string& getTargetObjectTemplateName() const { return m_targetObjectTemplateName; }
+    const std::string& getTargetObjectTemplateName() const /* RECON: unverified */ { return m_targetObjectTemplateName; }
     IObjectTemplate* getTargetObjectTemplate() const;
     void setUpdateInterval(float seconds);
-    float getUpdateInterval() const { return m_updateInterval; }
-    int getUpdateIntervalTicks() const { return m_updateIntervalTicks; }
-    void setDisableFireWhenActiveMissile(bool value) { m_disableFireWhenActiveMissile = value; }
-    bool getDisableFireWhenActiveMissile() const { return m_disableFireWhenActiveMissile; }
-    void setDisableGuidanceOnReload(bool value) { m_disableGuidanceOnReload = value; }
-    bool getDisableGuidanceOnReload() const { return m_disableGuidanceOnReload; }
+    float getUpdateInterval() const /* RECON: unverified */ { return m_updateInterval; }
+    int getUpdateIntervalTicks() const /* RECON: unverified */ { return m_updateIntervalTicks; }
+    void setDisableFireWhenActiveMissile(bool value) /* RECON: unverified */ { m_disableFireWhenActiveMissile = value; }
+    bool getDisableFireWhenActiveMissile() const /* RECON: unverified */ { return m_disableFireWhenActiveMissile; }
+    void setDisableGuidanceOnReload(bool value) /* RECON: unverified */ { m_disableGuidanceOnReload = value; }
+    bool getDisableGuidanceOnReload() const /* RECON: unverified */ { return m_disableGuidanceOnReload; }
 
 private:
       volatile int m_leafRefCount;

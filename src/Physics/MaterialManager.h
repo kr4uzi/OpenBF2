@@ -1,4 +1,4 @@
-#line 1 "Physics/MaterialManager.h"
+/* RECON: partial */ #line 1 "Physics/MaterialManager.h"
  
  
  
@@ -29,7 +29,7 @@ class IObjectTemplate;
 class IMaterialManager : public IBase
 {
 protected:
-    ~IMaterialManager() {}
+    ~IMaterialManager() /* RECON: unverified */ {}
 };
 
 class MaterialManager : public IMaterialManager

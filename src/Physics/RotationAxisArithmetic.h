@@ -1,4 +1,4 @@
-#line 1 "Physics/RotationAxisArithmetic.h"
+/* RECON: partial */ #line 1 "Physics/RotationAxisArithmetic.h"
  
 #pragma once
 #include "../Platform/X87Compat.h"
@@ -11,7 +11,7 @@ struct Settings {
 };
  
 inline float integrated(float rotation,float speed,float continuous,float dt,bool copyFirst=true)
-{
+/* RECON: unverified */ {
     const float first=(((((speed))*((dt))))+((rotation)));
     if (copyFirst) (void)((float)(first));
     return ((first)+((((dt))*((continuous)))));
@@ -19,7 +19,7 @@ inline float integrated(float rotation,float speed,float continuous,float dt,boo
  
  
 inline void ramp(float& value,float target,float rate,float dt,bool increase,bool liveTest)
-{
+/* RECON: unverified */ {
     const float amount=(((((float)(fabsf((rate))))))*((dt)));
     const float next=increase ? ((amount)+((value))) : (((value))-(amount));
     value=((float)(next));
@@ -29,7 +29,7 @@ inline void ramp(float& value,float target,float rate,float dt,bool increase,boo
  
 inline void step(const Settings& t,float input,float dt,int oldModel,float capModifier,
                  float& rotation,float& speed,float& excess,bool& settled)
-{
+/* RECON: unverified */ {
     const float zero=(0),one=(1);
     if (t.acceleration==0 && t.continuous==0) return;
     float drive=(input);

@@ -1,4 +1,4 @@
-#line 1 "Animation/BoneAnimation/BoneManager.cpp"
+/* RECON: partial 33:3176 */ #line 1 "Animation/BoneAnimation/BoneManager.cpp"
  
 
 #include "BoneManager.h"
@@ -13,11 +13,11 @@ namespace anim {
 
 BoneManager::BoneManager()
     : m_invalidName("Invalid bone name index")
-{
+/* RECON: unverified */ {
 }
 
 BoneManager& BoneManager::getInstance()
-{
+/* RECON: unverified */ {
     static BoneManager instance;
     return instance;
 }
@@ -26,7 +26,7 @@ BoneManager& BoneManager::getInstance()
  
 
 int BoneManager::addBoneName(const std::string& name)
-{
+/* RECON: different 33:59604 */ {
     for (size_t i = 0; i < m_names.size(); ++i)
     {
         if (hfe::compareIgnoreCase(name.c_str(), m_names[i].c_str()) == 0)
@@ -40,7 +40,7 @@ int BoneManager::addBoneName(const std::string& name)
  
  
 int BoneManager::getBoneNameIndex(const std::string& name) const
-{
+/* RECON: unverified */ {
     for (size_t i = 0; i < m_names.size(); ++i)
     {
         if (hfe::compareIgnoreCase(name.c_str(), m_names[i].c_str()) == 0)
@@ -53,7 +53,7 @@ int BoneManager::getBoneNameIndex(const std::string& name) const
  
 
 const std::string& BoneManager::getBoneName(short index) const
-{
+/* RECON: unverified */ {
     if (index >= static_cast<short>(m_names.size()))
         return m_invalidName;
     return m_names[static_cast<size_t>(index)];       
@@ -63,7 +63,7 @@ const std::string& BoneManager::getBoneName(short index) const
  
 
 void BoneManager::debugInfo() const
-{
+/* RECON: unverified */ {
     for (size_t i = 0; i < m_names.size(); ++i)
     {
          

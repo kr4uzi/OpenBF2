@@ -1,4 +1,4 @@
-#line 1 "Game/Objects/Fx/SpriteParticle.cpp"
+/* RECON: partial 33:1969 */ #line 1 "Game/Objects/Fx/SpriteParticle.cpp"
  
  
  
@@ -20,12 +20,12 @@ void SpriteParticleTemplate::addRef() { ++m_refCount; }
 int SpriteParticleTemplate::getRef() { return m_refCount; }
 int SpriteParticleTemplate::release()
 {
-    const int count = --m_refCount;
+    int count = m_refCount; --count; m_refCount = count;
     if (!count) delete this;
     return count;
 }
 void* SpriteParticleTemplate::queryInterface(unsigned int iid) const
-{
+/* RECON: different 33:64316 */ {
     if (iid == IID_IBase || iid == IID_IObjectTemplate)
         return const_cast<SpriteParticleTemplate*>(this);
     if (iid == io::IID_IConsoleSaveable)
@@ -34,7 +34,7 @@ void* SpriteParticleTemplate::queryInterface(unsigned int iid) const
 }
 unsigned int SpriteParticleTemplate::getClassID() const { return CID_SpriteParticleTemplate; }
 void* SpriteParticleTemplate::queryImplementation(unsigned int cid)
-{
+/* RECON: different 33:55839 */ {
     return cid == CID_SpriteParticleTemplate || cid == CID_ObjectTemplate ? this : 0;
 }
 IObject* SpriteParticleTemplate::createObject() const { return new SpriteParticle(this); }
@@ -52,10 +52,10 @@ bool SpriteParticleTemplate::makeScript(io::IStream* stream)
 SpriteParticle::SpriteParticle(const SpriteParticleTemplate* objectTemplate)
     : Object(objectTemplate), m_particleSystem(0), m_visualBoundingRadius(1.0f),
       m_removeParticleSystem(false)
-{
+/* RECON: different 33:23283 33:30990 */ {
     updateFlags(8, 0);
 }
-SpriteParticle::~SpriteParticle() {}
+SpriteParticle::~SpriteParticle() /* RECON: different 33:48972 33:51001 */ {}
  
 void SpriteParticle::handleUpdate(float, unsigned int) {}
 void SpriteParticle::addParticle(const Vec3&, const Vec3&, float) {}

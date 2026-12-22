@@ -1,4 +1,4 @@
-#line 1 "Game/Main/HealthMonitor.cpp"
+/* RECON: partial 33:1076 */ #line 1 "Game/Main/HealthMonitor.cpp"
 #if defined(_MSC_VER) && !defined(_M_IX86)
 #include "../../Platform/NumericPolicyCheck.h"
 #endif
@@ -34,7 +34,7 @@ HealthMonitor::HealthMonitor()
       m_fps("fps", 128), m_players("players", 128), m_ghosts("ghosts", 128),
       m_soldiers("soldiers", 128), m_alive("alive", 128), m_objects("objects", 128),
       m_netwobj("netwobj", 128), m_dframe("dframe", 128), m_oframe("oframe", 128)
-{
+/* RECON: different 33:22048 33:25908 */ {
     if (!m_log.isOpen()) {
         Debug(DebugTypeError, "Game/Main/HealthMonitor.cpp", 70, "")
             << "failed to create health monitor log";
@@ -48,12 +48,12 @@ HealthMonitor::HealthMonitor()
 
  
 HealthMonitor::~HealthMonitor()
-{
+/* RECON: different 33:40627 33:50089 */ {
 }
 
  
 void HealthMonitor::sampleFrame()
-{
+/* RECON: different 33:65912 */ {
     if (!m_log.isOpen() || !game)
         return;
     IGameServer* server = static_cast<IGameServer*>(game->queryInterface(IID_IGameServer));
@@ -101,7 +101,7 @@ void HealthMonitor::sampleFrame()
 
  
 void HealthMonitor::flushAndClear()
-{
+/* RECON: different 33:52320 */ {
     io::IStream* stream = m_log.getStream();
     std::ostringstream text;
     text << static_cast<unsigned int>(WorldPref::getTickCount()) << " - ";
@@ -127,7 +127,7 @@ void HealthMonitor::flushAndClear()
  
  
 template<> std::ostream& operator<<(std::ostream& out, const running_average<float>& average)
-{
+/* RECON: different 33:46241 */ {
 #if !defined(_MSC_VER) || defined(BF2X87_CLIENT_FLOAT)
      
     typedef float Sum;
@@ -150,7 +150,7 @@ template<> std::ostream& operator<<(std::ostream& out, const running_average<flo
 
  
 template<> std::ostream& operator<<(std::ostream& out, const running_average<int>& average)
-{
+/* RECON: different 33:21589 */ {
     const int sum = std::accumulate(average.samples.begin(), average.samples.begin() + average.count, 0);
     const double mean = static_cast<double>(sum) / average.count;
     out << average.name << ": " << mean << " [l:"

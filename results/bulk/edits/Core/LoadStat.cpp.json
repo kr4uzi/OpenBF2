@@ -1,0 +1,25 @@
+{
+  "edits": [
+    {
+      "new": "namespace dice {\nnamespace hfe {\n\nLoadStat* loadStat = new LoadStat();\n\nint internalDummyCount = 0;\n\nLoadStat::LoadStat()\n",
+      "old": "namespace dice {\nnamespace hfe {\n\n \n \nLoadStat::LoadStat()\n"
+    },
+    {
+      "new": "    internalDummyCount = 0;\n    m_unknown18     = 0;\n",
+      "old": "     \n     \n\n    m_unknown18     = 0;\n"
+    },
+    {
+      "new": "double nextCallTime = 0.0;\n",
+      "old": "double s_nextCallbackTime = 0.0;\n"
+    },
+    {
+      "new": "    if (g_system->getWallClockTime() >= nextCallTime)\n    {\n        m_inCallback = true;\n        nextCallTime = g_system->getWallClockTime() + secondsBetweenUpdate;\n",
+      "old": "    if (s_nextCallbackTime <= g_system->getWallClockTime())\n    {\n        m_inCallback = true;\n        s_nextCallbackTime = g_system->getWallClockTime() + secondsBetweenUpdate;\n"
+    },
+    {
+      "new": "\n",
+      "old": " \nLoadStat* loadStat = new LoadStat();       \n\n"
+    }
+  ],
+  "version": 1
+}

@@ -1,4 +1,4 @@
-#line 1 "Game/GameEvents/PythonCommandEvent.h"
+/* RECON: partial */ #line 1 "Game/GameEvents/PythonCommandEvent.h"
  
  
  
@@ -23,7 +23,7 @@ public:
     PythonCommandEvent(int commandId, int playerId, bool executeLocally, bool asClient,
                        int arg0, int arg1, int arg2, int arg3);
     PythonCommandEvent();                                     
-    virtual ~PythonCommandEvent() {}
+    virtual ~PythonCommandEvent() /* RECON: different 33:53812 33:66165 */ {}
 
     virtual int  getType() const;                             
     virtual void executeClient();                             

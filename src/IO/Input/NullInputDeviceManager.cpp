@@ -1,4 +1,4 @@
-#line 1 "IO/Input/NullInputDeviceManager.cpp"
+/* RECON: partial 33:4729 */ #line 1 "IO/Input/NullInputDeviceManager.cpp"
  
 
 #include "NullInputDeviceManager.h"
@@ -12,7 +12,7 @@ namespace io {
  
 NullInputDeviceManager::NullInputDeviceManager()
     : m_refCount(1)              
-{
+/* RECON: unverified */ {
      
      
 }
@@ -34,7 +34,7 @@ int NullInputDeviceManager::getRef()
  
  
 int NullInputDeviceManager::release()
-{
+/* RECON: different 33:29223 */ {
     const int count = m_refCount - 1;
     m_refCount = count;
 
@@ -107,7 +107,7 @@ void* NullInputDeviceManager::getAllDevices()
 
  
 IBase* NullInputDeviceManager::create(unsigned int iid, IBase* outer)
-{
+/* RECON: different 33:59944 */ {
     if (outer != 0)
         return 0;
 

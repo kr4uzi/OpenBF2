@@ -1,4 +1,4 @@
-#line 1 "AI/AIInterface/BFKnowledge/AITemplateManager.cpp"
+/* RECON: partial 33:4422 */ #line 1 "AI/AIInterface/BFKnowledge/AITemplateManager.cpp"
  
 
 #include "AITemplateManager.h"
@@ -20,7 +20,7 @@ namespace ai {
 AITemplateManager* AITemplateManager::m_instance = 0;
 
 AITemplateManager::AITemplateManager()
-{
+/* RECON: different 33:31323 33:65668 */ {
      
      
     m_instance = this;
@@ -29,7 +29,7 @@ AITemplateManager::AITemplateManager()
 
  
 AITemplateManager::~AITemplateManager()
-{
+/* RECON: unverified 33:27304 33:36620 */ {
     reset();
     m_instance = 0;
 }
@@ -55,7 +55,7 @@ int AITemplateManager::reset()
  
  
 std::string AITemplateManager::create(std::string name)
-{
+/* RECON: different 33:23074 */ {
     if (m_byName.find(name) != m_byName.end())
     {
         Debug(DebugTypeError, "AI/AIInterface/BFKnowledge/AITemplateManager.cpp", 38, "")
@@ -80,7 +80,7 @@ std::string AITemplateManager::create(std::string name)
  
  
 std::string AITemplateManager::addPlugIn(std::string name)
-{
+/* RECON: different 33:14155 */ {
     if (m_active)
     {
         AITemplatePlugIn* const plugIn = AITemplatePlugInManager::m_instance->getTemplatePlugIn(name);
@@ -97,7 +97,7 @@ std::string AITemplateManager::addPlugIn(std::string name)
  
  
 void AITemplateManager::setActive(std::string name)
-{
+/* RECON: different 33:11233 */ {
     std::map<std::string, MgrTemplate*, NoCaseStringCompare>::iterator it = m_byName.find(name);
     if (it == m_byName.end())
         m_active = 0;
@@ -108,7 +108,7 @@ void AITemplateManager::setActive(std::string name)
  
  
 std::string AITemplateManager::getActive() const
-{
+/* RECON: different 33:13607 */ {
     if (m_active)
         return m_active->m_name;
     return "";
@@ -154,7 +154,7 @@ void AITemplateManager::getAllUsedTemplates(std::list<AITemplate*>& out) const
 
  
 std::string AITemplateManager::getWorkingFileAndPath(AITemplate* object) const
-{
+/* RECON: different 33:61634 */ {
     return m_workingFiles.find(object)->second;
 }
 

@@ -1,4 +1,4 @@
-#line 1 "IO/File/IFileSystem.h"
+/* RECON: partial */ #line 1 "IO/File/IFileSystem.h"
  
 
 #ifndef IO_FILE_IFILESYSTEM_H      
@@ -20,7 +20,7 @@ struct NoCaseStringCompare
      
      
     bool operator()(const std::string& a, const std::string& b) const
-    {
+    /* RECON: unverified */ {
 #ifdef _MSC_VER
         return _stricmp(a.c_str(), b.c_str()) < 0;
 #else
@@ -120,7 +120,7 @@ public:
 
 protected:
      
-    ~IFileSystem() {}
+    ~IFileSystem() /* RECON: unverified */ {}
 };
 
 class IArchiveHandler;       
@@ -129,7 +129,7 @@ class IArchiveHandler;
 class IArchive : public IFileSystem
 {
 public:
-    virtual ~IArchive() {}                                                         
+    virtual ~IArchive() /* RECON: unverified */ {}                                                         
 
     virtual IArchiveHandler*   getHandler()                                 = 0;   
     virtual const std::string& getFilename() const                          = 0;   
@@ -189,7 +189,7 @@ public:
     virtual void         setFileResolveMode(int) = 0;                               
     virtual std::string  fileExistsEx(const std::string&, bool) = 0;               
     virtual std::string  fileExistsEx2(const std::string&) = 0;                    
-    virtual ~IFileManager() {}                                                       
+    virtual ~IFileManager() /* RECON: unverified */ {}                                                       
     virtual void         setModPaths(std::vector<std::string>) = 0;                 
 };
 

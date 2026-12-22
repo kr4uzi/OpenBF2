@@ -1,4 +1,4 @@
-#line 1 "Game/Objects/Game/RopeLink.cpp"
+/* RECON: partial 33:1471 */ #line 1 "Game/Objects/Game/RopeLink.cpp"
  
  
  
@@ -38,7 +38,7 @@ RopeLink::~RopeLink()
 
  
 Vec3 RopeLink::getMidpoint()
-{
+/* RECON: different 33:66518 */ {
 #if DEDICATED && !defined(_MSC_VER)
      
     return moment_arithmetic::ropeMidpoint(m_startParticle->m_position,m_endParticle->m_position);
@@ -58,7 +58,7 @@ Vec3 RopeLink::getMidpoint()
  
  
 void RopeLink::setTransformation()
-{
+/* RECON: different 33:16508 */ {
     const Vec3 start = m_startParticle->m_position;
     const Vec3 end = m_endParticle->m_position;
     const Vec3 rawDirection(
@@ -187,7 +187,7 @@ int RopeLink::release()
 
  
 void* RopeLink::queryInterface(unsigned int iid) const
-{
+/* RECON: different 33:18806 */ {
     if (iid == IID_IBase || iid == IID_IObject)
         return const_cast<RopeLink*>(this);
     return 0;
@@ -201,3 +201,37 @@ void RopeLink::initNetworkableComp()
 }  
 }  
 }  
+/* RECON: missing 33:14868 _ZThn8_N4dice3hfe5world16HookLinkTemplate7releaseEv */
+/* RECON: missing 33:16457 _ZThn48_N4dice3hfe5world16HookLinkTemplate7releaseEv */
+/* RECON: missing 33:18202 _ZThn8_N4dice3hfe5world16RopeLinkTemplate6addRefEv */
+/* RECON: missing 33:19185 _ZThn48_N4dice3hfe5world16HookLinkTemplate6getRefEv */
+/* RECON: missing 33:19350 _ZThn8_NK4dice3hfe5world16RopeLinkTemplate14queryInterfaceEj */
+/* RECON: missing 33:21645 dice::hfe::world::HookLinkTemplate::~HookLinkTemplate */
+/* RECON: missing 33:21852 dice::hfe::world::RopeLinkTemplate::release */
+/* RECON: missing 33:22572 dice::hfe::world::HookLinkTemplate::queryImplementation */
+/* RECON: missing 33:22725 dice::hfe::world::RopeLinkTemplate::createObject */
+/* RECON: missing 33:25234 _ZThn8_N4dice3hfe5world16HookLinkTemplate6addRefEv */
+/* RECON: missing 33:26059 _ZThn8_N4dice3hfe5world16RopeLinkTemplate6getRefEv */
+/* RECON: missing 33:26183 dice::hfe::world::RopeLinkTemplate::addRef */
+/* RECON: missing 33:28212 dice::hfe::world::RopeLinkTemplate::queryInterface */
+/* RECON: missing 33:28560 dice::hfe::world::HookLinkTemplate::addRef */
+/* RECON: missing 33:28977 dice::hfe::world::RopeLinkTemplate::getClassID */
+/* RECON: missing 33:30488 dice::hfe::world::HookLinkTemplate::release */
+/* RECON: missing 33:32867 _ZThn48_NK4dice3hfe5world16HookLinkTemplate14queryInterfaceEj */
+/* RECON: missing 33:33710 _ZThn8_N4dice3hfe5world16RopeLinkTemplate7releaseEv */
+/* RECON: missing 33:38351 _ZThn48_N4dice3hfe5world16RopeLinkTemplate6addRefEv */
+/* RECON: missing 33:40167 _ZThn48_N4dice3hfe5world16HookLinkTemplate6addRefEv */
+/* RECON: missing 33:40661 _ZThn8_N4dice3hfe5world16HookLinkTemplate6getRefEv */
+/* RECON: missing 33:43375 dice::hfe::world::HookLinkTemplate::createObject */
+/* RECON: missing 33:43456 _ZThn48_N4dice3hfe5world16RopeLinkTemplate6getRefEv */
+/* RECON: missing 33:49335 dice::hfe::world::HookLinkTemplate::queryInterface */
+/* RECON: missing 33:54330 _ZThn48_N4dice3hfe5world16RopeLinkTemplate7releaseEv */
+/* RECON: missing 33:59190 dice::hfe::world::RopeLinkTemplate::queryImplementation */
+/* RECON: missing 33:59831 dice::hfe::world::HookLinkTemplate::~HookLinkTemplate */
+/* RECON: missing 33:60166 dice::hfe::world::HookLinkTemplate::getRef */
+/* RECON: missing 33:62842 dice::hfe::world::RopeLinkTemplate::~RopeLinkTemplate */
+/* RECON: missing 33:63472 dice::hfe::world::HookLinkTemplate::getClassID */
+/* RECON: missing 33:64449 dice::hfe::world::RopeLinkTemplate::~RopeLinkTemplate */
+/* RECON: missing 33:64725 _ZThn48_NK4dice3hfe5world16RopeLinkTemplate14queryInterfaceEj */
+/* RECON: missing 33:65618 _ZThn8_NK4dice3hfe5world16HookLinkTemplate14queryInterfaceEj */
+/* RECON: missing 33:66911 dice::hfe::world::RopeLinkTemplate::getRef */

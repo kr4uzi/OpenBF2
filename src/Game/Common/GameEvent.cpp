@@ -1,4 +1,4 @@
-#line 1 "Game/Common/GameEvent.cpp"
+/* RECON: partial 33:586 */ #line 1 "Game/Common/GameEvent.cpp"
  
 
 #include "GameEvent.h"
@@ -28,13 +28,13 @@ GameEvent::GameEvent()
 }
 
  
-void GameEvent::executeClient()       {}
+void GameEvent::executeClient()       /* RECON: different 33:57451 */ {}
 bool GameEvent::executeServer(int)    { return true; }
 
-void  GameEvent::addRef()                       { ++m_refCount; }
+void  GameEvent::addRef()                       /* RECON: different 33:29132 */ { ++m_refCount; }
 int   GameEvent::getRef()                       { return m_refCount; }
 int   GameEvent::release()
-{
+/* RECON: different 33:64553 */ {
     const int left = m_refCount - 1;
     const bool last = (m_refCount == 1);
     m_refCount = left;
@@ -55,7 +55,7 @@ void  GameEvent::eventReceivedByRemote(void*)   {}
  
 PostRemoteEvent::PostRemoteEvent(EventCategory category, unsigned int eventId, int playerId,
                                  void* payload, unsigned int payloadBitSize, float f)
-{
+/* RECON: different 33:31645 33:37177 */ {
     m_eventCategory  = (int)category;               
     m_field4C        = f;                           
     m_eventId        = eventId;                     
@@ -72,7 +72,7 @@ PostRemoteEvent::PostRemoteEvent(EventCategory category, unsigned int eventId, i
  
 PostRemoteEvent::PostRemoteEvent(EventCategory category, unsigned int eventId, bool isLocal,
                                  void* payload, unsigned int payloadBitSize, float f)
-{
+/* RECON: different 33:43561 33:44515 */ {
     m_eventCategory  = (int)category;               
     m_field4C        = f;                           
     m_eventId        = eventId;                     
@@ -85,7 +85,7 @@ PostRemoteEvent::PostRemoteEvent(EventCategory category, unsigned int eventId, b
  
 void PostRemoteEvent::ConstructorHelper(EventCategory, unsigned int, bool isLocal,
                                         void* payload, unsigned int payloadBitSize)
-{
+/* RECON: unverified */ {
     if (payload)
         memcpy(m_payload, payload, payloadBitSize);
     if (isLocal)
@@ -99,7 +99,7 @@ StaticRemoteEvent* g_staticRemoteEvent = new StaticRemoteEvent();
 
 inline EventNode* remoteEventNodeFor(PostRemoteEvent* event, unsigned int eventId, void* payload,
                                      float delay, int connectionId)
-{
+/* RECON: unverified */ {
     RemoteEvent* node;
     if (delay > 0.0f)
         node = new RemoteEvent();                   
@@ -120,28 +120,28 @@ PostRemoteEvent::PostRemoteEvent()
     , m_payloadBitSize(0)
     , m_field4C(0.0f)
     , m_unknown50(0)                                
-{
+/* RECON: unverified */ {
     std::memset(m_payload, 0, sizeof(m_payload));
 }
 
-int  PostRemoteEvent::getType() const { return GEPostRemote; }
+int  PostRemoteEvent::getType() const /* RECON: different 33:26782 */ { return GEPostRemote; }
 void PostRemoteEvent::logInfo(bool, int) {}
 
 void PostRemoteEvent::executeClient()
-{
+/* RECON: different 33:17554 */ {
     EventNode* node = remoteEventNodeFor(this, m_eventId, m_payload, m_field4C, -1);
     eventManager->postEvent(static_cast<EventCategory>(m_eventCategory), node, m_field4C);    
 }
 
 bool PostRemoteEvent::executeServer(int connectionId)
-{
+/* RECON: different 33:49497 */ {
     EventNode* node = remoteEventNodeFor(this, m_eventId, m_payload, m_field4C, connectionId);
     eventManager->postEvent(static_cast<EventCategory>(m_eventCategory), node, m_field4C);    
     return true;
 }
 
 void PostRemoteEvent::eventReceivedByRemote(void* arg)
-{
+/* RECON: different 33:37024 */ {
     const int connectionId = *static_cast<int*>(arg);
     if (m_eventCategory == 6 && m_eventId == 20)                                        
     {
@@ -166,7 +166,7 @@ GameEventRegistry* gameEventRegistry = new GameEventRegistry();
  
  
 unsigned int gameEventTypeIdBitCount()
-{
+/* RECON: unverified */ {
     unsigned int bits = 0;
     const unsigned int highest = gameEventRegistry->getHighestEventId();    
     if (highest)
@@ -193,11 +193,11 @@ GameEventRegistry::GameEventRegistry()
  
  
 GameEventRegistry::~GameEventRegistry()
-{
+/* RECON: different 33:25721 33:44592 33:49824 */ {
 }
 
 void GameEventRegistry::addRef()
-{
+/* RECON: different 33:51703 */ {
     ++m_refCount;
 }
 
@@ -226,7 +226,7 @@ void* GameEventRegistry::queryInterface(unsigned int iid) const
  
 bool GameEventRegistry::registerEventMaker(unsigned int id, const std::string& name,
                                            IGameEventMaker* maker)
-{
+/* RECON: different 33:58708 */ {
     if (m_eventMakers.find(id) != m_eventMakers.end())
     {
         Debug(DEBUGTYPE_6, "Game/Common/GameEvent.cpp", 53, "")
@@ -257,7 +257,7 @@ IGameEventMaker* GameEventRegistry::getEventMaker(unsigned int id) const
  
  
 const std::string& GameEventRegistry::getEventName(unsigned int id) const
-{
+/* RECON: different 33:46453 */ {
     std::map<unsigned int, std::string>::const_iterator it = m_eventNames.find(id);
     if (it == m_eventNames.end())
         return g_unknownEventName;
@@ -270,7 +270,7 @@ const std::string& GameEventRegistry::getEventName(unsigned int id) const
  
  
 bool PostRemoteEvent::deSerialize(io::BitStream* stream)
-{
+/* RECON: different 33:19790 */ {
     int category = 0;
     stream->readBits(&category, 4);
     m_eventCategory = category;
@@ -304,7 +304,7 @@ bool PostRemoteEvent::deSerialize(io::BitStream* stream)
 }
 
 bool PostRemoteEvent::serialize(io::BitStream* stream)
-{
+/* RECON: different 33:61503 */ {
     int type = getType();
     stream->writeBits(&type, gameEventTypeIdBitCount());
 

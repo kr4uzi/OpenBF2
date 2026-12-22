@@ -1,4 +1,4 @@
-#line 1 "Sound/SoundEngine/BfSoundEngine.h"
+/* RECON: partial */ #line 1 "Sound/SoundEngine/BfSoundEngine.h"
 
  
 
@@ -82,7 +82,7 @@ enum Index
     void defineProperty(int index, const char* name, float value);
     void  set(int index, float value);                   
      
-    float get(int index) const { return m_values[index]; }
+    float get(int index) const /* RECON: unverified */ { return m_values[index]; }
     void  setByName(const char* name, float value);      
     float getByName(const char* name) const;             
 
@@ -131,25 +131,25 @@ public:
     virtual ~BfSoundEngine();
 
     virtual int   initialize(SoundQuality quality, const char* provider, int voices);
-    virtual bool  isInitialized() const { return m_initialized; }
+    virtual bool  isInitialized() const /* RECON: unverified */ { return m_initialized; }
     virtual void  shutdown();
-    virtual int   getQualityLevel() const { return m_quality; }
+    virtual int   getQualityLevel() const /* RECON: unverified */ { return m_quality; }
     virtual ISoundTemplate* createTemplate();
     virtual void  loadSoundFiles();
     virtual void  stopAllSamples();
     virtual void  setMasterVolume(float v);
-    virtual float getMasterVolume() const { return m_masterVolume; }
+    virtual float getMasterVolume() const /* RECON: unverified */ { return m_masterVolume; }
     virtual void  setVolumeForGroup(int group, float v);
     virtual float getVolumeForGroup(int group) const;
     virtual void  setListenerPosition(const Vec3* p);
-    virtual const Vec3* getListenerPosition() const { return m_listenerPosition; }
+    virtual const Vec3* getListenerPosition() const /* RECON: unverified */ { return m_listenerPosition; }
     virtual void  setListenerOrientation(const Vec3* facing, const Vec3* up);
-    virtual const Vec3* getListenerOrientationFacing() const { return m_listenerFacing; }
-    virtual const Vec3* getListenerOrientationUp() const { return m_listenerUp; }
+    virtual const Vec3* getListenerOrientationFacing() const /* RECON: unverified */ { return m_listenerFacing; }
+    virtual const Vec3* getListenerOrientationUp() const /* RECON: unverified */ { return m_listenerUp; }
     virtual void  setListenerVelocity(const Vec3* v);
-    virtual const Vec3* getListenerVelocity() const { return m_listenerVelocity; }
+    virtual const Vec3* getListenerVelocity() const /* RECON: unverified */ { return m_listenerVelocity; }
     virtual void  setListenerReverb(float r);
-    virtual float getListenerReverb() const { return m_listenerReverb; }
+    virtual float getListenerReverb() const /* RECON: unverified */ { return m_listenerReverb; }
     virtual void  setDopplerEffect(float f);
     virtual float getDopplerEffect() const;
     virtual void  update(int steps);
@@ -172,18 +172,18 @@ public:
     virtual void* getStats();
     virtual void  playAmbient(ISound* s, float fadeSeconds);
     virtual void  stopAmbient(float fadeSeconds);
-    virtual void  setInteractiveMode(bool b) { m_interactiveMode = b; }
-    virtual bool  getInteractiveMode() const { return m_interactiveMode; }
+    virtual void  setInteractiveMode(bool b) /* RECON: unverified */ { m_interactiveMode = b; }
+    virtual bool  getInteractiveMode() const /* RECON: unverified */ { return m_interactiveMode; }
     virtual int   getEaxVersion() const;
     virtual const PlayingSampleInfo* queryPlayingSamples(int* count);    
     virtual void  setProfilerClient(IProfilerClient* p);
     virtual bool  loadMusic(const char* name);
     virtual bool  playMusic();
     virtual bool  stopMusic(float fadeSeconds);
-    virtual bool  getIsUnderwater() const { return m_underwater; }
-    virtual void  setIsUnderwater(bool b) { m_underwater = b; }
-    virtual float getUnderwaterOcclusion() const { return m_underwaterOcclusion; }
-    virtual void  setUnderwaterOcclusion(float o) { m_underwaterOcclusion = o; }
+    virtual bool  getIsUnderwater() const /* RECON: unverified */ { return m_underwater; }
+    virtual void  setIsUnderwater(bool b) /* RECON: unverified */ { m_underwater = b; }
+    virtual float getUnderwaterOcclusion() const /* RECON: unverified */ { return m_underwaterOcclusion; }
+    virtual void  setUnderwaterOcclusion(float o) /* RECON: unverified */ { m_underwaterOcclusion = o; }
 
      
     Sample*    playSample(Sound* sound, int index, const Vec3* position);

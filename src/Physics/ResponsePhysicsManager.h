@@ -1,4 +1,4 @@
-#line 1 "Physics/ResponsePhysicsManager.h"
+/* RECON: partial */ #line 1 "Physics/ResponsePhysicsManager.h"
  
  
  
@@ -37,7 +37,7 @@ class IResponsePhysicsManager : public IBase
 public:
      
      
-    virtual ~IResponsePhysicsManager() {}
+    virtual ~IResponsePhysicsManager() /* RECON: unverified */ {}
 
     virtual void addObject(IObject* obj)                    = 0;    
     virtual void removeObject(IObject* obj)                 = 0;    

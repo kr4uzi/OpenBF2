@@ -1,4 +1,4 @@
-#line 1 "AI/AIInterface/BFKnowledge/AIObjectMobile.h"
+/* RECON: partial */ #line 1 "AI/AIInterface/BFKnowledge/AIObjectMobile.h"
  
 
 #ifndef AI_AIINTERFACE_BFKNOWLEDGE_AIOBJECTMOBILE_H
@@ -25,7 +25,7 @@ public:
     class PortalEventCallback : public world::IPortalEventCallback
     {
     public:
-        explicit PortalEventCallback(AIObjectMobile* owner) : m_owner(owner) {}
+        explicit PortalEventCallback(AIObjectMobile* owner) : m_owner(owner) /* RECON: unverified */ {}
         virtual void handleEvent(world::PortalEvent* event);
 
     private:

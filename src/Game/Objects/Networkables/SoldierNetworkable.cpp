@@ -1,4 +1,4 @@
-#line 1 "Game/Objects/Networkables/SoldierNetworkable.cpp"
+/* RECON: partial 33:2241 */ #line 1 "Game/Objects/Networkables/SoldierNetworkable.cpp"
  
  
  
@@ -48,7 +48,7 @@ namespace hfe {
 namespace {
 
 Vec3 zeroVec3()
-{
+/* RECON: unverified */ {
     Vec3 v; v.x = 0.0f; v.y = 0.0f; v.z = 0.0f;
     return v;
 }
@@ -57,7 +57,7 @@ Vec3 s_unusedVec924 = zeroVec3();
 Vec3 s_speedCompressionVector = zeroVec3();      
 
 Vec3 soldierStatsColour()
-{
+/* RECON: unverified */ {
     Vec3 c; c.x = 250.0f; c.y = 0.0f; c.z = 0.0f;
     return c;
 }
@@ -68,10 +68,10 @@ io::RegistredNetworkStats SoldierNetworkable::m_stats("SoldierNetworkable", sold
 
  
 namespace {
-inline int  weaponObjectGetZoom(void* w)        { return static_cast<world::IWeaponObject*>(w)->getZoom(); }
-inline int  weaponObjectGetWeaponState(void* w) { return static_cast<world::IWeaponObject*>(w)->getWeaponState(); }
-inline void weaponObjectSetZoom(void* w, int zoom)              { static_cast<world::IWeaponObject*>(w)->setZoom(zoom); }
-inline void weaponObjectSetWeaponState(void* w, unsigned int s) { static_cast<world::IWeaponObject*>(w)->setWeaponState(s); }
+inline int  weaponObjectGetZoom(void* w)        /* RECON: unverified */ { return static_cast<world::IWeaponObject*>(w)->getZoom(); }
+inline int  weaponObjectGetWeaponState(void* w) /* RECON: unverified */ { return static_cast<world::IWeaponObject*>(w)->getWeaponState(); }
+inline void weaponObjectSetZoom(void* w, int zoom)              /* RECON: unverified */ { static_cast<world::IWeaponObject*>(w)->setZoom(zoom); }
+inline void weaponObjectSetWeaponState(void* w, unsigned int s) /* RECON: unverified */ { static_cast<world::IWeaponObject*>(w)->setWeaponState(s); }
 }  
 
  
@@ -84,7 +84,7 @@ inline void weaponObjectSetWeaponState(void* w, unsigned int s) { static_cast<wo
 namespace {
 
 void setSoldierTransformation(world::Soldier* soldier, const Mat4& m, bool updatePrev)
-{
+/* RECON: unverified */ {
     typedef world::object_detail::LayoutAccess L;
     if (L::parent(soldier))
         soldier->setRelativeTransformation(m);
@@ -100,7 +100,7 @@ void setSoldierTransformation(world::Soldier* soldier, const Mat4& m, bool updat
 }
 
 void predict_setSoldierTransformation(world::Soldier* soldier, const Mat4& m)
-{
+/* RECON: unverified */ {
     typedef world::object_detail::LayoutAccess L;
     if (L::parent(soldier))
         soldier->setRelativeTransformation(m);
@@ -115,7 +115,7 @@ void predict_setSoldierTransformation(world::Soldier* soldier, const Mat4& m)
  
  
 Mat4 identityAt(const Vec3& translation)
-{
+/* RECON: unverified */ {
     Mat4 m = Mat4::getIdentity();
     m.m[12] = translation.x;
     m.m[13] = translation.y;
@@ -127,7 +127,7 @@ Mat4 identityAt(const Vec3& translation)
 
  
 SoldierNetworkable::UPDATE::UPDATE()
-{
+/* RECON: different 33:38599 33:58924 */ {
     time = 0.0f;
     used = 0;
     absoluteTrans.x = 0.0f;          absoluteTrans.y = 0.0f;          absoluteTrans.z = 0.0f;
@@ -167,14 +167,14 @@ SoldierNetworkable::UPDATE::UPDATE()
  
  
 SoldierNetworkable::SoldierNetworkable()
-{
+/* RECON: different 33:58255 33:63933 */ {
     m_refCount = 1;                                   
     m_updates  = 0;                                   
 }
 
  
 IBase* SoldierNetworkable::create(unsigned int iid, IBase* outer)
-{
+/* RECON: different 33:38216 */ {
     if (outer)
         return 0;
     SoldierNetworkable* self = new SoldierNetworkable();
@@ -187,7 +187,7 @@ IBase* SoldierNetworkable::create(unsigned int iid, IBase* outer)
  
  
 SoldierNetworkable::~SoldierNetworkable()
-{
+/* RECON: different 33:29532 33:49330 33:53183 */ {
     if (m_updates)
         delete[] m_updates;
 }
@@ -195,7 +195,7 @@ SoldierNetworkable::~SoldierNetworkable()
 void  SoldierNetworkable::addRef() { ++m_refCount; }
 int   SoldierNetworkable::getRef() { return m_refCount; }
 int   SoldierNetworkable::release()
-{
+/* RECON: different 33:38498 */ {
     const bool last = (m_refCount == 1);
     int r = m_refCount; --r; m_refCount = r;
     if (last)
@@ -206,7 +206,7 @@ int   SoldierNetworkable::release()
  
  
 void* SoldierNetworkable::queryInterface(unsigned int iid) const
-{
+/* RECON: different 33:21230 */ {
     SoldierNetworkable* self = const_cast<SoldierNetworkable*>(this);
     if (iid == IID_IBase)
         return static_cast<io::INetworkable*>(self);
@@ -241,7 +241,7 @@ void SoldierNetworkable::reset()
 
  
 bool SoldierNetworkable::getBaseLine(io::BaseLineData& baseLineData)
-{
+/* RECON: different 33:39122 */ {
     return static_cast<unsigned int>(baseLineData.m_cursor) + 1 < 513;
 }
 
@@ -259,7 +259,7 @@ unsigned int SoldierNetworkable::getMinimumBitSize() const
  
  
 io::UpdateInterval SoldierNetworkable::getAverageUpdateDeltaTime() const
-{
+/* RECON: different 33:62507 */ {
 #if DEDICATED && !defined(_MSC_VER)
     if (!m_count) return (0);
     return state_history_arithmetic::interval(m_updates[m_head].time,m_updates[m_tail].time,static_cast<unsigned>(m_count));
@@ -292,7 +292,7 @@ SoldierNetworkable::UPDATE* SoldierNetworkable::getUpdateAndMarkUsed(unsigned in
  
  
 bool SoldierNetworkable::getIsUpdateValid(unsigned int slot)
-{
+/* RECON: different 33:68334 */ {
     return m_updates[slot].used != 0;
 }
 
@@ -301,7 +301,7 @@ bool SoldierNetworkable::getIsUpdateValid(unsigned int slot)
  
  
 bool SoldierNetworkable::findEmbracingIndices(float t, unsigned int* lo, unsigned int* hi) const
-{
+/* RECON: different 33:39855 */ {
     if (static_cast<unsigned int>(m_count) <= 1u)
         return false;
     const unsigned int tail = static_cast<unsigned int>(m_tail);
@@ -335,7 +335,7 @@ void SoldierNetworkable::setSoldierStateHACK()
  
  
 void SoldierNetworkable::setOwnerID(int ownerId)
-{
+/* RECON: different 33:66885 */ {
     m_ownerId = ownerId;                                                           
     world::Soldier* const soldier = static_cast<world::Soldier*>(m_object);
     std::vector<world::IObject*>* const weapons =
@@ -356,7 +356,7 @@ void SoldierNetworkable::setOwnerID(int ownerId)
  
  
 void SoldierNetworkable::updateStateMask(unsigned int* stateMask)
-{
+/* RECON: different 33:25613 */ {
     typedef world::object_detail::LayoutAccess L;
     world::Soldier* const soldier = static_cast<world::Soldier*>(m_object);
     const float eps = 1.1920929e-7f;                        
@@ -646,7 +646,7 @@ void SoldierNetworkable::updateStateMask(unsigned int* stateMask)
  
 bool SoldierNetworkable::getNetUpdate(io::BitStream& stream, io::BaseLineData*  ,
                                       unsigned int stateMask, int precision)
-{
+/* RECON: different 33:25704 */ {
     typedef world::object_detail::LayoutAccess L;
     world::Soldier* const soldier = static_cast<world::Soldier*>(m_object);
 
@@ -1116,7 +1116,7 @@ bool SoldierNetworkable::getNetUpdate(io::BitStream& stream, io::BaseLineData*  
  
 void SoldierNetworkable::setNetUpdate(io::BitStream& stream, float updateTime, bool ghostActive,
                                       io::BaseLineData*  , int precision)
-{
+/* RECON: different 33:28540 */ {
     typedef world::object_detail::LayoutAccess L;
     world::Soldier* const soldier = static_cast<world::Soldier*>(m_object);
 
@@ -1805,7 +1805,7 @@ void SoldierNetworkable::setNetUpdate(io::BitStream& stream, float updateTime, b
  
  
 void SoldierNetworkable::predict(float now)
-{
+/* RECON: different 33:60628 */ {
 #if DEDICATED && !defined(_MSC_VER)
     
     namespace a=soldier_network_arithmetic;
@@ -2034,7 +2034,7 @@ void SoldierNetworkable::predict(float now)
  
 void SoldierNetworkable::setPredictedState(world::Soldier* soldier, const UPDATE* update1,
                                            const UPDATE* update2, float fraction)
-{
+/* RECON: different 33:67086 */ {
     typedef world::object_detail::LayoutAccess L;
 
     UPDATE* const current = getUpdate(static_cast<unsigned int>(m_next));

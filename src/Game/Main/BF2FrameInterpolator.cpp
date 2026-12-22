@@ -1,4 +1,4 @@
-#line 1 "Game/Main/BF2FrameInterpolator.cpp"
+/* RECON: partial 33:1052 */ #line 1 "Game/Main/BF2FrameInterpolator.cpp"
  
 
 #include "BF2FrameInterpolator.h"
@@ -48,7 +48,7 @@ namespace {
  
  
 inline float clampFloat(float value, float low, float high)
-{
+/* RECON: unverified */ {
     float result = value;
     if (value >= high) result = high;
     if (result < low) return low;
@@ -58,7 +58,7 @@ inline float clampFloat(float value, float low, float high)
  
  
 void lerpTranslation(float* out, const float* a, const float* b, float t)
-{
+/* RECON: unverified */ {
     out[0] = a[0];
     out[1] = a[1];
     out[2] = a[2];
@@ -94,7 +94,7 @@ BF2FrameInterpolator::BF2FrameInterpolator()
  
  
 void BF2FrameInterpolator::interpolate(float exactTime, float prevTickTime)
-{
+/* RECON: unverified */ {
     if (!m_enabled)
         return;
 
@@ -232,7 +232,7 @@ void BF2FrameInterpolator::interpolateObjectStates(float, float) {}
  
  
 void BF2FrameInterpolator::postRender()
-{
+/* RECON: unverified */ {
     for (std::vector<Entry>::iterator it = m_entries.begin(); it != m_entries.end(); ++it)
     {
          
@@ -248,7 +248,7 @@ void BF2FrameInterpolator::postRender()
  
  
 void BF2FrameInterpolator::update(int ticks)
-{
+/* RECON: unverified */ {
     if (!m_enabled)
         return;
 
@@ -308,7 +308,7 @@ void BF2FrameInterpolator::update(int ticks)
  
  
 void BF2FrameInterpolator::snapshotObject(world::IObject* object)
-{
+/* RECON: unverified */ {
     for (world::IObject* current = object; current != 0; current = current->getSibling())
     {
         if (!current->getChild() && !current->getSibling() && !current->m_geometry)    
@@ -343,7 +343,7 @@ void BF2FrameInterpolator::snapshotObject(world::IObject* object)
  
  
 void BF2FrameInterpolator::interpolateObject(world::IObject* object, float fraction)
-{
+/* RECON: unverified */ {
     for (world::IObject* current = object; current != 0; current = current->getSibling())
     {
         const unsigned int classId = current->getTemplate()->getClassID();    
@@ -398,3 +398,12 @@ void BF2FrameInterpolator::interpolateObject(world::IObject* object, float fract
 
 }  
 }  
+/* RECON: missing 33:27071 _ZSt4fillIN9__gnu_cxx17__normal_iteratorIPSt4pairIPN4dice3hfe5world7IObjectENS4_4Mat4EESt6vectorIS9_SaIS9_EEEES9_EvT_SF_RKT0_ */
+/* RECON: missing 33:27584 _ZNSt6vectorISt4pairIPN4dice3hfe5world7IObjectENS2_4Mat4EESaIS7_EE5eraseEN9__gnu_cxx17__normal_iteratorIPS7_S9_EESD_ */
+/* RECON: missing 33:28251 _ZSt26__uninitialized_fill_n_auxIN9__gnu_cxx17__normal_iteratorIPSt4pairIPN4dice3hfe5world7IObjectENS4_4Mat4EESt6vectorIS9_SaIS9_EEEEjS9_ET_SF_T0_RKT1_12__false_type */
+/* RECON: missing 33:38959 _ZSt24__uninitialized_copy_auxIN9__gnu_cxx17__normal_iteratorIPSt4pairIPN4dice3hfe5world7IObjectENS4_4Mat4EESt6vectorIS9_SaIS9_EEEESE_ET0_T_SG_SF_12__false_type */
+/* RECON: missing 33:39150 _ZSt24__uninitialized_copy_auxIPSt4pairIPN4dice3hfe5world7IObjectENS2_4Mat4EES8_ET0_T_SA_S9_12__false_type */
+/* RECON: missing 33:45676 _ZNSt6vectorISt4pairIPN4dice3hfe5world7IObjectENS2_4Mat4EESaIS7_EE14_M_fill_insertEN9__gnu_cxx17__normal_iteratorIPS7_S9_EEjRKS7_ */
+/* RECON: missing 33:57255 _ZSt24__uninitialized_copy_auxIN9__gnu_cxx17__normal_iteratorIPSt4pairIPN4dice3hfe5world7IObjectENS4_4Mat4EESt6vectorIS9_SaIS9_EEEESA_ET0_T_SG_SF_12__false_type */
+/* RECON: missing 33:59634 _ZNSt6vectorISt4pairIPN4dice3hfe5world7IObjectENS2_4Mat4EESaIS7_EE13_M_insert_auxEN9__gnu_cxx17__normal_iteratorIPS7_S9_EERKS7_ */
+/* RECON: missing 33:62377 _ZSt26__uninitialized_fill_n_auxIPSt4pairIPN4dice3hfe5world7IObjectENS2_4Mat4EEjS7_ET_S9_T0_RKT1_12__false_type */

@@ -1,4 +1,4 @@
-#line 1 "Game/Common/StringManager.cpp"
+/* RECON: partial 33:665 */ #line 1 "Game/Common/StringManager.cpp"
  
 #include "StringManager.h"
 
@@ -23,7 +23,7 @@ StringReceivedEvent::StringReceivedEvent(int senderId, unsigned int targetId, un
     , m_type(type)                               
     , m_messageLength(messageLength)             
     , m_message(message)                         
-{
+/* RECON: unverified */ {
      
 }
 
@@ -47,7 +47,7 @@ StringManager::StringManager(GameEventManager* gameEvents)
     : m_sending(0)                               
     , m_receiving(0)                             
     , m_gameEvents(gameEvents)                   
-{
+/* RECON: different 33:13076 33:56732 */ {
 }
 
  
@@ -64,7 +64,7 @@ StringManager::~StringManager()
 bool StringManager::enqueueString(TargetChannel channel, ChannelMessageType type, int senderId,
                                   const std::string& text,
                                   int unknown9, int flags)
-{
+/* RECON: different 33:17072 */ {
     const unsigned int length = static_cast<unsigned int>(text.length());
     if (!length)
         return false;                            
@@ -98,7 +98,7 @@ bool StringManager::enqueueString(TargetChannel channel, ChannelMessageType type
  
  
 void StringManager::update()
-{
+/* RECON: different 33:36566 */ {
     if (!m_sending)
     {
         if (m_pending.empty())
@@ -145,7 +145,7 @@ void StringManager::update()
  
  
 bool StringManager::newStringDataBlock(unsigned int size)
-{
+/* RECON: different 33:34598 */ {
     if (m_receiving)
         return false;                            
 
@@ -168,7 +168,7 @@ bool StringManager::newStringDataBlock(unsigned int size)
  
  
 bool StringManager::addStringDataChunk(void* chunk, int length, bool trustSenderId)
-{
+/* RECON: unverified */ {
     if (!m_receiving)
         return false;
 

@@ -1,0 +1,13 @@
+{
+  "edits": [
+    {
+      "new": "    , m_abilityDrain(-1.0f)\n    , m_abilityStrength(1.0f)\n",
+      "old": "    , m_abilityDrain(-1.0f)\n     \n     \n    , m_abilityDrainPerTick(0.0f)\n    , m_abilityStrength(1.0f)\n"
+    },
+    {
+      "new": "    static std::vector<IObject*> abilityObjectVec;\n    objectManager->getObjectsFromGrid(\n        root->getAbsolutePosition(),\n        m_replenishingTemplate->getAbilityRadius(),\n        abilityObjectVec,\n        &predicator);\n\n    for (std::size_t i = 0; i < abilityObjectVec.size(); ++i)\n    {\n        IObject* candidate = abilityObjectVec[i];\n",
+      "old": "    static std::vector<IObject*> candidates;\n    objectManager->getObjectsFromGrid(\n        root->getAbsolutePosition(),\n        m_replenishingTemplate->getAbilityRadius(),\n        candidates,\n        &predicator);\n\n    for (std::size_t i = 0; i < candidates.size(); ++i)\n    {\n        IObject* candidate = candidates[i];\n"
+    }
+  ],
+  "version": 1
+}

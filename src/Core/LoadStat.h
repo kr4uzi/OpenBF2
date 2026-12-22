@@ -1,4 +1,4 @@
-#line 1 "Core/LoadStat.h"
+/* RECON: partial */ #line 1 "Core/LoadStat.h"
  
  
 
@@ -34,7 +34,7 @@ public:
     void incLoadCounter(int n);
 
      
-    void incExistsCounter() { ++m_existsCounter; }
+    void incExistsCounter() /* RECON: unverified */ { ++m_existsCounter; }
 
     void   setSecondsBetweenCallbacks(double);
     double getSecondsBetweenCallbacks() const;

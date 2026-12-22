@@ -1,4 +1,4 @@
-#line 1 "Game/Objects/Game/MaskObject.cpp"
+/* RECON: partial 33:1384 */ #line 1 "Game/Objects/Game/MaskObject.cpp"
  
 #include "MaskObject.h"
 #include "../GeometryPartAccess.h"    
@@ -23,7 +23,7 @@ MaskObject::MaskObject(const MaskObjectTemplate* objectTemplate)
 
  
 MaskObject::~MaskObject()
-{
+/* RECON: unverified */ {
 }
 
  
@@ -72,7 +72,7 @@ void MaskObject::handleVisualUpdate(float deltaTime, float interpolation)
 
  
 void MaskObject::updateGeometryPosition(Soldier* soldier)
-{
+/* RECON: different 33:44638 */ {
     if (m_geometry)
     {
         anim::Skeleton* skeleton = soldier->getCollisionSkeleton(soldier->getPose());
@@ -91,7 +91,7 @@ void MaskObject::updateGeometryPosition(Soldier* soldier)
 
  
 Soldier* MaskObject::getSoldier() const
-{
+/* RECON: different 33:47993 */ {
     if (m_parent)
     {
         if (m_parent->getTemplate()->getClassID() == CID_SoldierTemplate)
@@ -106,3 +106,8 @@ Soldier* MaskObject::getSoldier() const
 }  
 }  
 }  
+/* RECON: missing 33:12168 dice::hfe::world::MaskObjectTemplate::~MaskObjectTemplate */
+/* RECON: missing 33:24699 _ZThn8_N4dice3hfe5world18MaskObjectTemplate10makeScriptEPNS0_2io7IStreamE */
+/* RECON: missing 33:31399 dice::hfe::world::MaskObjectTemplate::queryImplementation */
+/* RECON: missing 33:32739 dice::hfe::world::MaskObjectTemplate::~MaskObjectTemplate */
+/* RECON: missing 33:67690 dice::hfe::world::MaskObjectTemplate::getClassID */

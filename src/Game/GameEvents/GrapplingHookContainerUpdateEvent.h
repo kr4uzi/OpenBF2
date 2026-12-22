@@ -1,4 +1,4 @@
-#line 1 "Game/GameEvents/GrapplingHookContainerUpdateEvent.h"
+/* RECON: partial */ #line 1 "Game/GameEvents/GrapplingHookContainerUpdateEvent.h"
  
  
  
@@ -17,8 +17,8 @@ class GrapplingHookContainerUpdateEvent : public GameEvent
 public:
      
     GrapplingHookContainerUpdateEvent(int playerId, int segmentIndex, float t, float field18);
-    GrapplingHookContainerUpdateEvent() {}                    
-    virtual ~GrapplingHookContainerUpdateEvent() {}
+    GrapplingHookContainerUpdateEvent() /* RECON: unverified */ {}                    
+    virtual ~GrapplingHookContainerUpdateEvent() /* RECON: different 33:28206 33:47850 */ {}
 
     virtual int  getType() const;                             
     virtual void executeClient();

@@ -1,4 +1,4 @@
-#line 1 "Physics/SoldierPlayerInputArithmetic.h"
+/* RECON: partial */ #line 1 "Physics/SoldierPlayerInputArithmetic.h"
  
 #pragma once
 #include "DragArithmetic.h"
@@ -7,7 +7,7 @@ namespace dice { namespace hfe { namespace world { namespace soldier_player_inpu
 
  
 inline void decay(float& value,float dt)
-{
+/* RECON: unverified */ {
     if ((((value))>((0)))) {
         const float remaining=(((value))-((dt)));
         value=((float)(remaining));
@@ -16,7 +16,7 @@ inline void decay(float& value,float dt)
 }
  
 inline float axis(float value)
-{
+/* RECON: unverified */ {
     float v=(value);
     if ((((-1))>(v))) v=(-1);
     else if (((v)>((1)))) v=(1);
@@ -28,7 +28,7 @@ inline float axis(float value)
  
  
 inline Vec3 flattened(float x,float z,bool storedTest)
-{
+/* RECON: unverified */ {
     Vec3 result(x,0,z);
     const float square=(((((z))*((z))))+((((((x))*((x))))+((0)))));
     float distance=((square)-((1)));
@@ -46,7 +46,7 @@ struct Jump { Vec3 velocity; float length; };
  
  
 inline Jump jump(const Vec3& speed,const Vec3& forward,const Vec3& strafe,float factor)
-{
+/* RECON: unverified */ {
     const float f=(((((((((speed.y))*((forward.y))))+((((speed.x))*((forward.x))))))+((((speed.z))*((forward.z))))))*((factor)));
     const float s=(((((((((speed.y))*((strafe.y))))+((((speed.x))*((strafe.x))))))+((((speed.z))*((strafe.z))))))*((factor)));
     const float x=(((((((forward.x))*(f)))+((0))))+((((strafe.x))*(s))));
@@ -60,7 +60,7 @@ inline Jump jump(const Vec3& speed,const Vec3& forward,const Vec3& strafe,float 
 }
  
 inline void clipJump(Jump& value,float speed,float factor)
-{
+/* RECON: unverified */ {
     const float maximum=(((speed))*((factor)));
     if ((((value.length))>(maximum))) {
         const float scale=((maximum)/((value.length)));
@@ -71,7 +71,7 @@ inline void clipJump(Jump& value,float speed,float factor)
  
  
 inline float facing(float current,float delta,float minimum,float maximum)
-{
+/* RECON: unverified */ {
     float value=(((delta))+((current)));
     const float initial=((float)(value));
     float positive=initial;

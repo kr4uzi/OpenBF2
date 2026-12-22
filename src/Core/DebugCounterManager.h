@@ -1,4 +1,4 @@
-#line 1 "Core/DebugCounterManager.h"
+/* RECON: partial */ #line 1 "Core/DebugCounterManager.h"
  
  
  
@@ -46,7 +46,7 @@ public:
     virtual void graphMinMax(int min, int max)      = 0;    
 
      
-    virtual ~IDebugCounterManager() {}
+    virtual ~IDebugCounterManager() /* RECON: unverified */ {}
 };
 
 class DebugCounterManager : public IDebugCounterManager, public IEventListener

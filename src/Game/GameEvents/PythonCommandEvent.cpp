@@ -1,4 +1,4 @@
-#line 1 "Game/GameEvents/PythonCommandEvent.cpp"
+/* RECON: partial 33:409 */ #line 1 "Game/GameEvents/PythonCommandEvent.cpp"
 #include "PythonCommandEvent.h"
 
 #include <vector>
@@ -32,7 +32,7 @@ const unsigned int NOTIFY_HUD_61 = 61u;
  
 PythonCommandEvent::PythonCommandEvent()
     : GameEvent()
-{
+/* RECON: unverified */ {
     for (int i = 0; i < MaxArgs; ++i)
         m_args[i] = 0;
 }
@@ -44,7 +44,7 @@ PythonCommandEvent::PythonCommandEvent(int commandId, int playerId, bool execute
     : GameEvent()
     , m_playerId(playerId)                                    
     , m_commandId(commandId)                                  
-{
+/* RECON: different 33:14078 33:57185 */ {
     m_args[0] = arg0;                                         
     m_args[1] = arg1;
     m_args[2] = arg2;
@@ -65,14 +65,14 @@ PythonCommandEvent::PythonCommandEvent(int commandId, int playerId, bool execute
 }
 
 int PythonCommandEvent::getType() const
-{
+/* RECON: different 33:36295 */ {
     return GEPythonCommand;
 }
 
  
  
 void PythonCommandEvent::executeClient()
-{
+/* RECON: different 33:31625 */ {
     std::vector<int> unusedArgs;                  
     for (int i = 0; i < MaxArgs; ++i)
         unusedArgs.push_back(m_args[i]);
@@ -99,7 +99,7 @@ void PythonCommandEvent::executeClient()
  
  
 bool PythonCommandEvent::executeServer(int  )
-{
+/* RECON: different 33:29744 */ {
     world::IPlayer* player = world::playerManager->getPlayerFromId(m_playerId);    
     if (!player)
         return true;
@@ -145,7 +145,7 @@ bool PythonCommandEvent::executeServer(int  )
  
  
 bool PythonCommandEvent::deSerialize(io::BitStream* stream)
-{
+/* RECON: different 33:55000 */ {
     int commandId = 0;
     stream->readBits(&commandId, 32);
     m_commandId = commandId;
@@ -183,7 +183,7 @@ bool PythonCommandEvent::deSerialize(io::BitStream* stream)
  
  
 bool PythonCommandEvent::serialize(io::BitStream* stream)
-{
+/* RECON: different 33:56262 */ {
     int type = getType();
     stream->writeBits(&type, gameEventTypeIdBitCount());
 
@@ -210,3 +210,5 @@ bool PythonCommandEvent::serialize(io::BitStream* stream)
 
 }  
 }  
+/* RECON: missing 33:14906 dice::hfe::python::to_py */
+/* RECON: missing 33:33889 dice::hfe::python::buildArgs */

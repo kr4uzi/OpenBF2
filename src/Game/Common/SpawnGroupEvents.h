@@ -1,4 +1,4 @@
-#line 1 "Game/Common/SpawnGroupEvents.h"
+/* RECON: partial */ #line 1 "Game/Common/SpawnGroupEvents.h"
  
  
  
@@ -23,7 +23,7 @@ public:
 
     CreateSpawnGroupEvent(unsigned char spawnGroupId, unsigned short netId, int team, bool active,
                           bool aiOnly, bool hasSpawnPoints, unsigned char x, unsigned char z);    
-    virtual ~CreateSpawnGroupEvent() {}                        
+    virtual ~CreateSpawnGroupEvent() /* RECON: unverified */ {}                        
 
     virtual int  getType() const;                              
     virtual void logInfo(bool, int);                           
@@ -51,7 +51,7 @@ public:
     RemoveSpawnGroupEvent();
 
     RemoveSpawnGroupEvent(unsigned char spawnGroupId, unsigned short netId);    
-    virtual ~RemoveSpawnGroupEvent() {}                        
+    virtual ~RemoveSpawnGroupEvent() /* RECON: unverified */ {}                        
 
     virtual int  getType() const;                              
     virtual void logInfo(bool, int);                           

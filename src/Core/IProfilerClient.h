@@ -1,4 +1,4 @@
-#line 1 "Core/IProfilerClient.h"
+/* RECON: partial */ #line 1 "Core/IProfilerClient.h"
  
  
  
@@ -35,7 +35,7 @@ public:
 protected:
      
      
-    ~IProfilerClient() {}
+    ~IProfilerClient() /* RECON: unverified */ {}
 };
 
 extern IProfilerClient* profilerClient;      

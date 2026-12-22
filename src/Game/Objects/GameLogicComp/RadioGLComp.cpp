@@ -1,4 +1,4 @@
-#line 1 "Game/Objects/GameLogicComp/RadioGLComp.cpp"
+/* RECON: partial 33:2045 */ #line 1 "Game/Objects/GameLogicComp/RadioGLComp.cpp"
  
 
 #include "RadioGLComp.h"
@@ -23,7 +23,7 @@ namespace world {
  
  
 IPlayer* radioCompOwnerPlayer(IObject* object)
-{
+/* RECON: unverified */ {
     return static_cast<GenericFireArm*>(object)->getPlayer();
 }
 
@@ -43,7 +43,7 @@ RadioGLComp::RadioGLComp(RadioGLCompTemplate* objectTemplate)
 
  
 RadioGLComp::~RadioGLComp()
-{
+/* RECON: different 33:19289 33:23382 33:61022 */ {
 }
 
  
@@ -53,7 +53,7 @@ void RadioGLComp::addRef()  { ++m_refCount; }
 int  RadioGLComp::getRef()  { return m_refCount; }
 
 int RadioGLComp::release()
-{
+/* RECON: different 33:26046 */ {
     const int remaining = m_refCount - 1;
     const bool last = (m_refCount == 1);
     m_refCount = remaining;
@@ -64,7 +64,7 @@ int RadioGLComp::release()
 
  
 void* RadioGLComp::queryInterface(unsigned int iid) const
-{
+/* RECON: different 33:43665 */ {
     if (iid == IID_IBase || iid == IID_IObjectComponent || iid == IID_IRadioGLComp)
         return const_cast<RadioGLComp*>(this);
     return 0;
@@ -99,7 +99,7 @@ bool RadioGLComp::hasUpdate()
  
  
 bool RadioGLComp::is1P()
-{
+/* RECON: different 33:26465 */ {
     IObject* object = m_object;
     if (!object)
         return false;
@@ -118,7 +118,7 @@ bool RadioGLComp::is1P()
  
  
 void RadioGLComp::playFailMessage(bool warn)
-{
+/* RECON: different 33:10917 */ {
     if (is1P() && warn && getFailMessageEnabled())                        
     {
         std::string message = m_template->getFailMessage();               
@@ -147,7 +147,7 @@ void RadioGLComp::playFailMessage(bool warn)
  
  
 void RadioGLComp::playUseMessage(bool warn)
-{
+/* RECON: different 33:26089 */ {
     if (is1P() && warn && getUseMessageEnabled())                         
     {
         std::string message = m_template->getUseMessage();                
@@ -180,7 +180,7 @@ void RadioGLComp::playUseMessage(bool warn)
  
  
 void RadioGLComp::playDestroyedMessage()
-{
+/* RECON: different 33:54752 */ {
     if (m_playDestroyedLatch)
     {
         game->localRadioMessage(TCCommander, m_template->getDestroyedMessage());    
@@ -190,7 +190,7 @@ void RadioGLComp::playDestroyedMessage()
 }
 
 void RadioGLComp::playRepairedMessage()
-{
+/* RECON: different 33:60030 */ {
     if (m_playRepairedLatch)
     {
         game->localRadioMessage(TCCommander, m_template->getRepairedMessage());     

@@ -1,4 +1,4 @@
-#line 1 "Game/Utility/Vars.cpp"
+/* RECON: partial 33:1111 */ #line 1 "Game/Utility/Vars.cpp"
  
  
 
@@ -40,11 +40,11 @@ struct ConfigValue
     };
     std::string  myValue;      
 
-    ConfigValue() : myType(CONFIG_STRING), myInt(0) {}    
+    ConfigValue() : myType(CONFIG_STRING), myInt(0) /* RECON: unverified */ {}    
 
      
     std::string& GetValue()
-    {
+    /* RECON: unverified */ {
         char s[76];
         if ( myType == CONFIG_VEC3 )       { sprintf(s, "%f/%f/%f", myVec3.x, myVec3.y, myVec3.z); myValue.assign(s, strlen(s)); }
         else if ( myType == CONFIG_FLOAT ) { sprintf(s, "%f", myFloat); myValue.assign(s, strlen(s)); }
@@ -56,7 +56,7 @@ struct ConfigValue
      
      
     bool SetValue(const char* s)
-    {
+    /* RECON: unverified */ {
         if ( s )
             myValue.assign(s, strlen(s));
         if ( myType == CONFIG_VEC3 )
@@ -90,7 +90,7 @@ struct ConfigValue
      
      
     bool CastTo(ConfigType requested)
-    {
+    /* RECON: unverified */ {
         if ( myType != CONFIG_STRING )
             return requested == myType;
         myType = requested;
@@ -101,7 +101,7 @@ struct ConfigValue
 
  
 inline bool operator<(const ConfigValue& a, const ConfigValue& b)
-{
+/* RECON: unverified */ {
     return a.myName < b.myName;
 }
 
@@ -109,7 +109,7 @@ typedef std::list<ConfigValue> ConfigValueList;
 
  
 inline ConfigValueList& configValues()
-{
+/* RECON: unverified */ {
     static ConfigValueList* values = new ConfigValueList;    
     return *values;
 }
@@ -119,7 +119,7 @@ bool g_profilingEnabled = false;
 
  
 ConfigValueList::iterator FindConfigValue(const char* name)
-{
+/* RECON: unverified */ {
     ConfigValueList& cfg = configValues();
     for ( ConfigValueList::iterator it = cfg.begin(); it != cfg.end(); ++it )
     {
@@ -132,7 +132,7 @@ ConfigValueList::iterator FindConfigValue(const char* name)
  
  
 char* DumpConfigValues(const std::string& filter)
-{
+/* RECON: unverified */ {
     ConfigValueList& cfg = configValues();
     std::string out;
     cfg.sort();
@@ -153,7 +153,7 @@ char* DumpConfigValues(const std::string& filter)
 
  
 int* Vars::getInt(const char* name, int defaultValue)
-{
+/* RECON: different 33:18940 */ {
     ConfigValueList& cfg = configValues();
     ConfigValueList::iterator it = FindConfigValue(name);
     if ( it == cfg.end() )
@@ -175,7 +175,7 @@ int* Vars::getInt(const char* name, int defaultValue)
 
  
 float* Vars::getFloat(const char* name, float defaultValue)
-{
+/* RECON: different 33:45474 */ {
     ConfigValueList& cfg = configValues();
     ConfigValueList::iterator it = FindConfigValue(name);
     if ( it == cfg.end() )
@@ -197,7 +197,7 @@ float* Vars::getFloat(const char* name, float defaultValue)
 
  
 Vec3* Vars::getVec3(const char* name, const Vec3& defaultValue)
-{
+/* RECON: different 33:27387 */ {
     ConfigValueList& cfg = configValues();
     ConfigValueList::iterator it = FindConfigValue(name);
     if ( it == cfg.end() )
@@ -222,7 +222,7 @@ Vec3* Vars::getVec3(const char* name, const Vec3& defaultValue)
  
  
 const char* Vars::getString(const char* name, const char* defaultValue)
-{
+/* RECON: different 33:19094 */ {
     ConfigValueList& cfg = configValues();
     ConfigValueList::iterator it = FindConfigValue(name);
     if ( it == cfg.end() )
@@ -247,7 +247,7 @@ const char* Vars::getString(const char* name, const char* defaultValue)
 
  
 int Vars::queryInt(const char* name)
-{
+/* RECON: different 33:26776 */ {
     ConfigValueList& cfg = configValues();
     ConfigValueList::iterator it = FindConfigValue(name);
     if ( it == cfg.end() )
@@ -262,7 +262,7 @@ int Vars::queryInt(const char* name)
 
  
 float Vars::queryFloat(const char* name)
-{
+/* RECON: different 33:31479 */ {
     ConfigValueList& cfg = configValues();
     ConfigValueList::iterator it = FindConfigValue(name);
     if ( it == cfg.end() )
@@ -277,7 +277,7 @@ float Vars::queryFloat(const char* name)
 
  
 const Vec3& Vars::queryVec3(const char* name)
-{
+/* RECON: different 33:60322 */ {
     ConfigValueList& cfg = configValues();
     ConfigValueList::iterator it = FindConfigValue(name);
     if ( it == cfg.end() )
@@ -292,7 +292,7 @@ const Vec3& Vars::queryVec3(const char* name)
 
  
 const char* Vars::queryString(const char* name)
-{
+/* RECON: different 33:47671 */ {
     ConfigValueList& cfg = configValues();
     ConfigValueList::iterator it = FindConfigValue(name);
     if ( it == cfg.end() )
@@ -303,7 +303,7 @@ const char* Vars::queryString(const char* name)
  
  
 bool Vars::setValue(const char* name, const char* value)
-{
+/* RECON: different 33:45647 */ {
     ConfigValueList& cfg = configValues();
     ConfigValueList::iterator it = FindConfigValue(name);
     if ( it == cfg.end() )
@@ -323,13 +323,13 @@ std::string Vars::get(std::string name)
 
  
 bool Vars::set(std::string name, std::string value)
-{
+/* RECON: different 33:23691 */ {
     return setValue(name.c_str(), value.c_str());
 }
 
  
 std::string Vars::list(const std::string& filter)
-{
+/* RECON: different 33:37914 */ {
     char* dump = DumpConfigValues(filter);
     std::string result(dump);
     if ( dump )
@@ -339,9 +339,16 @@ std::string Vars::list(const std::string& filter)
 
  
 void Vars::enableProfiling(bool enable)
-{
+/* RECON: different 33:33964 */ {
     g_profilingEnabled = enable;
 }
 
 }  
 }  
+/* RECON: missing 33:36314 _GLOBAL__N_Game_Utility_Vars.cppg4euLb::ConfigValue::SetValue */
+/* RECON: missing 33:44630 _ZNSt4listIN38_GLOBAL__N_Game_Utility_Vars.cppg4euLb11ConfigValueESaIS1_EE4sortEv */
+/* RECON: missing 33:47794 _ZNSt4listIN38_GLOBAL__N_Game_Utility_Vars.cppg4euLb11ConfigValueESaIS1_EE6insertESt14_List_iteratorIS1_RS1_PS1_ERKS1_ */
+/* RECON: missing 33:50007 _ZNSt4listIN38_GLOBAL__N_Game_Utility_Vars.cppg4euLb11ConfigValueESaIS1_EE5mergeERS3_ */
+/* RECON: missing 33:55293 _ZNSt10_List_baseIN38_GLOBAL__N_Game_Utility_Vars.cppg4euLb11ConfigValueESaIS1_EE7__clearEv */
+/* RECON: missing 33:60437 _GLOBAL__N_Game_Utility_Vars.cppg4euLb::ConfigValue::GetValue */
+/* RECON: missing 33:66337 _GLOBAL__N_Game_Utility_Vars.cppg4euLb::ConfigValue::CastTo */

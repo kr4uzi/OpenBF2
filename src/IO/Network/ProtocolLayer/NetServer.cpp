@@ -1,4 +1,4 @@
-#line 1 "IO/Network/ProtocolLayer/NetServer.cpp"
+/* RECON: partial 33:4622 */ #line 1 "IO/Network/ProtocolLayer/NetServer.cpp"
  
 
 #include "NetServer.h"
@@ -35,7 +35,7 @@ namespace io {
  
 template <class Stamp>
 inline void gettimeofdayInto(Stamp& stamp)
-{
+/* RECON: unverified */ {
     struct timeval now;
     gettimeofday(&now, 0);
     stamp.tv_sec  = now.tv_sec;
@@ -75,7 +75,7 @@ NetServer::NetServer()
     , m_bDebugNetwork(false)                             
     , m_swConnections(0)                                 
     , m_stopRequested(false)                             
-{
+/* RECON: different 33:18893 33:24073 */ {
      
     m_dataPacket.pvoid14 = 0;                            
 
@@ -113,7 +113,7 @@ int NetServer::release()
 
  
 void* NetServer::queryInterface(unsigned int iid) const
-{
+/* RECON: different 33:51229 */ {
     if (iid == IID_IBase || iid == IID_INetServer)
         return const_cast<NetServer*>(this);
     return 0;
@@ -140,7 +140,7 @@ unsigned int NetServer::getMaxPacketSize() const { return 1472; }
 
  
 bool NetServer::setReservedPassword(const std::string& password, int slots)
-{
+/* RECON: different 33:56602 */ {
     if (password.length() > 32)
         return false;
     m_reservedPassword.assign(password);
@@ -152,7 +152,7 @@ bool NetServer::setReservedPassword(const std::string& password, int slots)
  
  
 bool NetServer::setReconnectPassword(const std::string& password, int slots)
-{
+/* RECON: different 33:51706 */ {
     if (password.length() > 4)
         return false;
     m_reconnectPassword.assign(password);
@@ -177,14 +177,14 @@ void NetServer::setPacketDropRatio(float ratio)
  
  
 void NetServer::setStatsGatheringEnabled(int connectionId, bool enabled)
-{
+/* RECON: different 33:22648 */ {
     const std::map<int, SWConnection*>::iterator it = m_connections.find(connectionId);
     if (it != m_connections.end() && it->second)
         it->second->m_byte30 = enabled;
 }
 
 bool NetServer::getStatsGatheringEnabled(int connectionId)
-{
+/* RECON: different 33:49514 */ {
     const std::map<int, SWConnection*>::iterator it = m_connections.find(connectionId);
     return it != m_connections.end() && it->second && it->second->m_byte30;
 }
@@ -192,7 +192,7 @@ bool NetServer::getStatsGatheringEnabled(int connectionId)
  
  
 bool NetServer::getConnectionStatus(int connectionId, ConnectionStatus& status)
-{
+/* RECON: different 33:65962 */ {
     CONNSTATSENTRY stats = {};
     const std::map<int, SWConnection*>::iterator it = m_connections.find(connectionId);
     if (it == m_connections.end() || !it->second || !it->second->getConnectionStats(&stats))
@@ -226,7 +226,7 @@ void NetServer::setMaxNumberOfConnections(unsigned int count)
 
  
 int NetServer::getTime() const
-{
+/* RECON: different 33:45394 */ {
     TimeStamp now;
 #if defined(_WIN32)
     FILETIME ft;
@@ -248,7 +248,7 @@ int NetServer::getTime() const
  
 int NetServer::init(const std::string& address, unsigned int port, bool  
 )
-{
+/* RECON: different 33:39142 */ {
      
      
     FilteringAgent* agent = new PunkBusterFilterAgent();
@@ -338,7 +338,7 @@ int NetServer::init(const std::string& address, unsigned int port, bool
 
  
 unsigned int NetServer::elapsedMsSinceInit() const
-{
+/* RECON: unverified */ {
     TimeStamp now;
 #if defined(_WIN32)
      
@@ -360,7 +360,7 @@ unsigned int NetServer::elapsedMsSinceInit() const
  
  
 bool readBasicHeader(BitStream* stream, unsigned char& connectionId, unsigned int& type)
-{
+/* RECON: different 33:14986 */ {
     unsigned int t = 0;
     stream->readBits(&t, 4);                             
     type = t;
@@ -377,7 +377,7 @@ bool readBasicHeader(BitStream* stream, unsigned char& connectionId, unsigned in
 }
 
 bool writeBasicHeader(BitStream* stream, unsigned char connectionId, unsigned int type)
-{
+/* RECON: different 33:17093 */ {
     unsigned int t = type;
     stream->writeBits(&t, 4);                            
     unsigned int id = connectionId;
@@ -394,7 +394,7 @@ bool writeBasicHeader(BitStream* stream, unsigned char connectionId, unsigned in
  
 bool writeExtendedHeader(BitStream* stream, unsigned int localCounter,
                          unsigned int remoteCounter, unsigned int delayScaleFactor)
-{
+/* RECON: different 33:53824 */ {
     unsigned int local = localCounter & 0x3F;                
     stream->writeBits(&local, 6);
 
@@ -413,7 +413,7 @@ bool writeExtendedHeader(BitStream* stream, unsigned int localCounter,
 
 bool readExtendedHeader(BitStream* stream, unsigned int& localCounter,
                         unsigned int& remoteCounter, unsigned int& delayScaleFactor)
-{
+/* RECON: different 33:21571 */ {
     unsigned int local = 0;
     stream->readBits(&local, 6);
     localCounter = local;
@@ -436,7 +436,7 @@ bool readExtendedHeader(BitStream* stream, unsigned int& localCounter,
  
  
 int NetServer::_updateConnections(int* outConnectionId)
-{
+/* RECON: different 33:37382 */ {
      
     if (!m_lastUpdateMs)                                             
         m_lastUpdateMs = elapsedMsSinceInit();
@@ -504,7 +504,7 @@ int NetServer::_updateConnections(int* outConnectionId)
  
  
 int NetServer::_update(int* outConnectionId)
-{
+/* RECON: different 33:15464 */ {
     if (!m_totalTimeSeconds)                                         
         m_totalTimeSeconds = elapsedMsSinceInit();
 
@@ -635,7 +635,7 @@ extern "C" bool isPbSvEnabled();
  
  
 unsigned int NetServer::handleConnectAcceptAck(int connectionId)
-{
+/* RECON: different 33:33086 */ {
     std::map<int, SWConnection*>::iterator it = m_connections.find(connectionId);
     SWConnection* const c = (it == m_connections.end()) ? 0 : it->second;
 
@@ -651,7 +651,7 @@ unsigned int NetServer::handleConnectAcceptAck(int connectionId)
  
  
 unsigned int NetServer::handleConnectRequest()
-{
+/* RECON: different 33:65892 */ {
      
      
     ISocket::Address peerAddress = m_listenSocket2->getPeerAddress();
@@ -851,7 +851,7 @@ unsigned int NetServer::handleConnectRequest()
  
  
 void NetServer::bufferPacket(int connectionId, unsigned char* src, unsigned int n, unsigned int extra)
-{
+/* RECON: different 33:30390 */ {
     std::map<int, SWConnection*>::iterator it = m_connections.find(connectionId);
     SWConnection* const c = (it == m_connections.end()) ? 0 : it->second;
     if (!c)
@@ -863,7 +863,7 @@ void NetServer::bufferPacket(int connectionId, unsigned char* src, unsigned int 
  
  
 int NetServer::bufferPacket(int connectionId, BitStream* stream, unsigned int bytes)
-{
+/* RECON: different 33:63329 */ {
     std::map<int, SWConnection*>::iterator it = m_connections.find(connectionId);
     SWConnection* const c = (it == m_connections.end()) ? 0 : it->second;
     if (!c)
@@ -880,7 +880,7 @@ int NetServer::bufferPacket(int connectionId, BitStream* stream, unsigned int by
  
  
 void NetServer::send()
-{
+/* RECON: different 33:57194 */ {
     if (!m_bInit)
         return;                                              
 
@@ -896,7 +896,7 @@ void NetServer::send()
  
  
 void NetServer::send(int connectionId)
-{
+/* RECON: different 33:47575 */ {
     std::map<int, SWConnection*>::iterator it = m_connections.find(connectionId);
     SWConnection* const c = (it == m_connections.end()) ? 0 : it->second;
     if (!c)
@@ -909,7 +909,7 @@ void NetServer::send(int connectionId)
 
  
 bool NetServer::getPing(int connectionId, int* ping) const
-{
+/* RECON: different 33:32786 */ {
     std::map<int, SWConnection*>::const_iterator it = m_connections.find(connectionId);
     const SWConnection* const c = (it == m_connections.end()) ? 0 : it->second;
     if (!c)
@@ -920,7 +920,7 @@ bool NetServer::getPing(int connectionId, int* ping) const
 
  
 bool NetServer::getConnectionIp(int connectionId, std::string& out)
-{
+/* RECON: different 33:51181 */ {
     std::map<int, SWConnection*>::iterator it = m_connections.find(connectionId);
     SWConnection* const c = (it == m_connections.end()) ? 0 : it->second;
     if (!c)
@@ -930,7 +930,7 @@ bool NetServer::getConnectionIp(int connectionId, std::string& out)
 }
 
 bool NetServer::getPacketDeliveryStatus(int connectionId, bool& delivered)
-{
+/* RECON: different 33:19612 */ {
     std::map<int, SWConnection*>::iterator it = m_connections.find(connectionId);
     SWConnection* const c = (it == m_connections.end()) ? 0 : it->second;
     if (!c)
@@ -947,7 +947,7 @@ bool NetServer::getPacketDeliveryStatus(int connectionId, bool& delivered)
  
  
 unsigned int NetServer::sendPingRequest(int connectionId)
-{
+/* RECON: different 33:50305 */ {
     std::map<int, SWConnection*>::iterator it = m_connections.find(connectionId);
     SWConnection* const c = (it == m_connections.end()) ? 0 : it->second;
     if (!c)
@@ -971,7 +971,7 @@ unsigned int NetServer::sendPingRequest(int connectionId)
 }
 
 unsigned int NetServer::sendConnectAccept(int connectionId)
-{
+/* RECON: different 33:20769 */ {
     std::map<int, SWConnection*>::iterator it = m_connections.find(connectionId);
     SWConnection* const c = (it == m_connections.end()) ? 0 : it->second;
     if (!c)
@@ -1007,7 +1007,7 @@ unsigned int NetServer::sendConnectAccept(int connectionId)
  
  
 unsigned int NetServer::sendConnectDenied(unsigned int reason)
-{
+/* RECON: different 33:35998 */ {
     m_bitStreamOut->setBuffer(m_packetOutBuffer, 0x5C1u);
     m_bitStreamOut->setBitSize(0);
     writeBasicHeader(m_bitStreamOut, m_byte46C, 3);
@@ -1040,7 +1040,7 @@ unsigned int NetServer::sendConnectDenied(unsigned int reason)
 
  
 void NetServer::sendDisconnect(unsigned int reason, const std::string& text)
-{
+/* RECON: different 33:20718 */ {
     m_bitStreamOut->setBuffer(m_packetOutBuffer, 0x5C1u);
     m_bitStreamOut->setBitSize(0);
     writeBasicHeader(m_bitStreamOut, m_byte46C, 5);
@@ -1068,7 +1068,7 @@ void NetServer::sendDisconnect(unsigned int reason, const std::string& text)
  
  
 unsigned int NetServer::closeConnection(int connectionId, unsigned int reason, const std::string& text)
-{
+/* RECON: different 33:46176 */ {
     m_mutex.lock();
     const unsigned int result = _closeConnection(connectionId, reason, text);
     m_mutex.unlock();
@@ -1076,7 +1076,7 @@ unsigned int NetServer::closeConnection(int connectionId, unsigned int reason, c
 }
 
 unsigned int NetServer::_closeConnection(int connectionId, unsigned int reason, const std::string& text)
-{
+/* RECON: different 33:39324 */ {
     std::map<int, SWConnection*>::iterator it = m_connections.find(connectionId);
     SWConnection* const c = (it == m_connections.end()) ? 0 : it->second;
     if (!c)
@@ -1105,7 +1105,7 @@ unsigned int NetServer::_closeConnection(int connectionId, unsigned int reason, 
  
  
 void NetServer::sendRawPacket(const char* address, unsigned short port, const char* data, int size)
-{
+/* RECON: different 33:36796 */ {
     m_mutex.lock();
     sockaddr_in nativeAddress = {};
     nativeAddress.sin_addr.s_addr = ::inet_addr(address);
@@ -1121,7 +1121,7 @@ void NetServer::sendRawPacket(const char* address, unsigned short port, const ch
 
  
 unsigned int NetServer::checkVersion(unsigned int protocolVersion, unsigned int version)
-{
+/* RECON: different 33:59914 */ {
     if (protocolVersion != 0x1002u)
         return protocolVersion < 0x1002u ? 23u : 24u;
 
@@ -1133,7 +1133,7 @@ unsigned int NetServer::checkVersion(unsigned int protocolVersion, unsigned int 
 
  
 bool NetServer::checkPassword(std::string password)
-{
+/* RECON: different 33:11986 */ {
     if (m_password.compare("") == 0)                     
         return true;
     return password.compare(m_password) == 0;
@@ -1142,7 +1142,7 @@ bool NetServer::checkPassword(std::string password)
  
  
 bool NetServer::checkReservedPassword(std::string password)
-{
+/* RECON: different 33:45536 */ {
     if (m_reservedPassword.compare("") == 0)
         return true;
     return password.compare(m_reservedPassword) == 0;
@@ -1164,7 +1164,7 @@ bool NetServer::checkReconnectPassword(char* password)
  
  
 SWConnection* NetServer::allocConnection()
-{
+/* RECON: different 33:54384 */ {
     m_mutex4E4.lock();                                   
 
     for (int i = 0; i <= 63; ++i)
@@ -1186,7 +1186,7 @@ SWConnection* NetServer::allocConnection()
  
  
 void NetServer::storeConnectionEvent(int connectionId, PResult reason)
-{
+/* RECON: different 33:39954 */ {
     std::map<int, SWConnection*>::iterator it = m_connections.find(connectionId);
     SWConnection* const c = (it == m_connections.end()) ? 0 : it->second;
     if (!c)
@@ -1203,7 +1203,7 @@ void NetServer::storeConnectionEvent(int connectionId, PResult reason)
  
  
 void NetServer::handleDataPacket(int connectionId, unsigned int size)
-{
+/* RECON: different 33:43588 */ {
     std::map<int, SWConnection*>::iterator it = m_connections.find(connectionId);
     SWConnection* const c = (it == m_connections.end()) ? 0 : it->second;
     if (!c)
@@ -1268,7 +1268,7 @@ void NetServer::handleDataPacket(int connectionId, unsigned int size)
  
  
 void NetServer::handleDisconnect(int connectionId)
-{
+/* RECON: different 33:21826 */ {
     unsigned int reason = 0;
     m_bitStreamIn->readBits(&reason, 32);
     if (m_bitStreamIn->hasError())
@@ -1283,7 +1283,7 @@ void NetServer::handleDisconnect(int connectionId)
  
  
 void NetServer::handlePingRequest(int connectionId)
-{
+/* RECON: different 33:31791 */ {
     std::map<int, SWConnection*>::iterator it = m_connections.find(connectionId);
     SWConnection* const c = (it == m_connections.end()) ? 0 : it->second;
     if (!c)
@@ -1325,7 +1325,7 @@ void NetServer::handlePingRequest(int connectionId)
  
  
 void NetServer::handlePingResponse(int connectionId)
-{
+/* RECON: different 33:31759 */ {
     std::map<int, SWConnection*>::iterator it = m_connections.find(connectionId);
     SWConnection* const c = (it == m_connections.end()) ? 0 : it->second;
     if (!c)
@@ -1381,7 +1381,7 @@ void NetServer::handlePingResponse(int connectionId)
 
  
 void NetServer::pingConfirmation(SWConnection* c, unsigned int ackSequence)
-{
+/* RECON: different 33:65872 */ {
     if (!c)
     {
         m_dataPacket.size = 0;
@@ -1408,7 +1408,7 @@ void NetServer::pingConfirmation(SWConnection* c, unsigned int ackSequence)
  
  
 unsigned int NetServer::sendPingResponse(int connectionId, unsigned int echoTimeStamp)
-{
+/* RECON: different 33:45501 */ {
     std::map<int, SWConnection*>::iterator it = m_connections.find(connectionId);
     SWConnection* const c = (it == m_connections.end()) ? 0 : it->second;
     if (!c)
@@ -1431,7 +1431,7 @@ unsigned int NetServer::sendPingResponse(int connectionId, unsigned int echoTime
 
  
 void NetServer::freeConnection(SWConnection* connection)
-{
+/* RECON: different 33:57841 */ {
     m_mutex4E4.lock();
     for (int i = 0; i <= 63; ++i)
     {
@@ -1450,7 +1450,7 @@ void NetServer::freeConnection(SWConnection* connection)
  
  
 void NetServer::update(int* outConnectionId)
-{
+/* RECON: different 33:63297 */ {
     if (!m_bInit)
         return;
     _updateConnections(outConnectionId);
@@ -1459,7 +1459,7 @@ void NetServer::update(int* outConnectionId)
 
  
 unsigned int NetServer::getChallengeIp(int connectionId) const
-{
+/* RECON: different 33:24144 */ {
     if (connectionId == -1)
     {
         ISocket::Address addr = ISocket::Address();                  
@@ -1478,7 +1478,7 @@ unsigned int NetServer::getChallengeIp(int connectionId) const
  
  
 std::string NetServer::getServerAddress() const
-{
+/* RECON: different 33:47247 */ {
     static std::string address;                              
 
     std::string text;                                        
@@ -1506,7 +1506,7 @@ std::string NetServer::getServerAddress() const
 
  
 void NetServer::sendServerInfo()
-{
+/* RECON: different 33:27323 */ {
      
      
 }
@@ -1517,7 +1517,7 @@ void NetServer::handleServerInfoRequest()
 }
 
 bool NetServer::startReceiveThread()
-{
+/* RECON: different 33:41529 */ {
     m_netServerThread = new NetServerThread(this);        
     if (!m_netServerThread)
     {
@@ -1534,7 +1534,7 @@ bool NetServer::startReceiveThread()
  
  
 void NetServer::endReceiveThread()
-{
+/* RECON: different 33:39338 */ {
     if (!m_netServerThread)
         return;
 
@@ -1552,7 +1552,7 @@ void NetServer::endReceiveThread()
  
  
 int NetServer::receive(int* connectionId, BitStream* stream)
-{
+/* RECON: different 33:52145 */ {
     m_mutex.lock();
 
     while (m_receiveCursor != m_connections.end())
@@ -1587,7 +1587,7 @@ int NetServer::receive(int* connectionId, BitStream* stream)
 
  
 void NetServer::receive(int* connectionId, unsigned char* dest, unsigned int* length)
-{
+/* RECON: different 33:19241 */ {
     m_mutex.lock();
 
     while (m_receiveCursor != m_connections.end())
@@ -1614,7 +1614,7 @@ void NetServer::receive(int* connectionId, unsigned char* dest, unsigned int* le
  
  
 void NetServer::shutDown()
-{
+/* RECON: different 33:47741 */ {
     m_mutex.lock();
     for (std::map<int, SWConnection*>::iterator it = m_connections.begin();
          it != m_connections.end(); ++it)
@@ -1671,9 +1671,10 @@ void NetServer::shutDown()
  
  
 NetServer::~NetServer()
-{
+/* RECON: different 33:13943 33:33574 33:38767 */ {
 }
 
 }  
 }  
 }  
+/* RECON: missing 33:21506 _ZSt6__copyISt15_Deque_iteratorIiRKiPS1_ES0_IiRiPiEET0_T_S9_S8_St26random_access_iterator_tag */

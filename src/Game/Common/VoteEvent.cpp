@@ -1,4 +1,4 @@
-#line 1 "Game/Common/VoteEvent.cpp"
+/* RECON: partial 33:565 */ #line 1 "Game/Common/VoteEvent.cpp"
 #include "../../IO/Input/Input.h"
 #include <iostream>
 #include "VoteEvent.h"
@@ -80,7 +80,7 @@ bool VoteEvent::deSerialize(io::BitStream* stream)
 } 
 
 bool VoteEvent::serialize(io::BitStream* stream)
-{
+/* RECON: different 33:14178 */ {
     int type = getType();
     stream->writeBits(&type, gameEventTypeIdBitCount());
     int v;
@@ -101,7 +101,7 @@ bool VoteEvent::serialize(io::BitStream* stream)
 } 
 
 void VoteEvent::executeClient()
-{
+/* RECON: different 33:55771 */ {
     if (!game->isPlayingDemo())
         ClientVoteManager::getInstance()->receiveVote(*this);
 } 

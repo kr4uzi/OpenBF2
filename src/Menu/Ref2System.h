@@ -1,4 +1,4 @@
-#line 1 "Menu/Ref2System.h"
+/* RECON: partial */ #line 1 "Menu/Ref2System.h"
  
 #ifndef MENU_REF2SYSTEM_H
 #define MENU_REF2SYSTEM_H
@@ -64,15 +64,15 @@ public:
     bool preUpdate(float delta) ;          
     void sizeChanged(const float* oldSize, const float* newSize) ;  
      
-    IBase* getRenderView() { return m_renderView; }  
+    IBase* getRenderView() /* RECON: unverified */ { return m_renderView; }  
      
-    IBase* getPreviousRenderView() { return m_previousRenderView; }  
+    IBase* getPreviousRenderView() /* RECON: unverified */ { return m_previousRenderView; }  
     void setInput(const io::GameInput& input, int user);  
      
     void refreshHudLayout();
      
     std::wstring lookupString(int id)
-    { return m_field684 ? m_field684->lookup(id) : std::wstring(); }
+    /* RECON: unverified */ { return m_field684 ? m_field684->lookup(id) : std::wstring(); }
 
 private:
     friend struct Ref2SystemLocaleFixture;

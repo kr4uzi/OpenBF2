@@ -1,4 +1,4 @@
-#line 1 "Game/GameLogic/CombatAreaManager.h"
+/* RECON: partial */ #line 1 "Game/GameLogic/CombatAreaManager.h"
  
 #ifndef GAME_GAMELOGIC_COMBATAREAMANAGER_H
 #define GAME_GAMELOGIC_COMBATAREAMANAGER_H
@@ -65,7 +65,7 @@ public:
      
     void addVehicleTimer(world::VehicleCategory vehicleCategory, float seconds);
 
-    static CombatAreaManager* getInstance() { return m_instance; }    
+    static CombatAreaManager* getInstance() /* RECON: unverified */ { return m_instance; }    
 
      
      

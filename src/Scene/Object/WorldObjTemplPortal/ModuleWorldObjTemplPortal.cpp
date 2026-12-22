@@ -1,4 +1,4 @@
-#line 1 "Scene/Object/WorldObjTemplPortal/ModuleWorldObjTemplPortal.cpp"
+/* RECON: partial 33:9545 */ #line 1 "Scene/Object/WorldObjTemplPortal/ModuleWorldObjTemplPortal.cpp"
 #include <string>
 #include <utility>
 #include <sstream>
@@ -40,7 +40,7 @@ public:
 class ConsoleObjectBaseImpl : public ConsoleObject
 {
 public:
-    virtual ~ConsoleObjectBaseImpl() {}
+    virtual ~ConsoleObjectBaseImpl() /* RECON: unverified */ {}
     virtual void*         getObject() const;
     virtual const char*   getObjectName() const;
     virtual const char*   getFunctionName() const;
@@ -102,7 +102,7 @@ struct ClassRegInfo
     std::string name;
     IBase* (*create)(unsigned int, IBase*);
     ClassRegInfo(unsigned int id, const std::string& n, IBase* (*factory)(unsigned int, IBase*))
-        : classId(id), name(n), create(factory) {}
+        : classId(id), name(n), create(factory) /* RECON: unverified */ {}
 };
 struct SingletonRegInfo
 {
@@ -112,7 +112,7 @@ struct SingletonRegInfo
     unsigned int classId;
     int flags;
     SingletonRegInfo(const std::string& n, IBase** p, unsigned int i, unsigned int c, int f)
-        : name(n), instance(p), iid(i), classId(c), flags(f) {}
+        : name(n), instance(p), iid(i), classId(c), flags(f) /* RECON: unverified */ {}
 };
 class IClassServer
 {
@@ -130,7 +130,7 @@ public:
     virtual bool  init() = 0;
     virtual bool  close() = 0;
 protected:
-    ~IModule() {}
+    ~IModule() /* RECON: unverified */ {}
 };
 class ConsoleObjects
 {
@@ -150,7 +150,7 @@ public:
     virtual int release() = 0;
     virtual void* queryInterface(unsigned int) const = 0;
 protected:
-    ~IBase() {}
+    ~IBase() /* RECON: unverified */ {}
 };
 namespace world {
 class IPortalManager : public IBase {};
@@ -171,7 +171,7 @@ class ConsoleClass30 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass30()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "showStats";
@@ -186,9 +186,9 @@ public:
         m_argTypes[0] = "bool";
         m_argNeedsConversion[0] = std::string(m_argTypes[0]) == "std::string" ? 0 : -1;
     }
-    virtual bool isObjectActive() const { return portalManager != 0; }
+    virtual bool isObjectActive() const /* RECON: unverified 33:28358 */ { return portalManager != 0; }
     virtual void* executeObjectMethod()
-    {
+    /* RECON: unverified 33:10942 */ {
         if (m_argCount == 0)
         {
             m_hasReturnValue = true;
@@ -206,7 +206,7 @@ public:
     }
 
     virtual std::string getReturnValueAsString() const
-    {
+    /* RECON: different 33:41198 */ {
         if (m_hasReturnValue)
         {
             std::ostringstream out;
@@ -216,7 +216,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: different 33:29072 */ {
         if (index == 1)
         {
             static bool arg;
@@ -243,7 +243,7 @@ class ConsoleClass31 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass31()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "debugLevel";
@@ -258,9 +258,9 @@ public:
         m_argTypes[0] = "int";
         m_argNeedsConversion[0] = std::string(m_argTypes[0]) == "std::string" ? 0 : -1;
     }
-    virtual bool isObjectActive() const { return portalManager != 0; }
+    virtual bool isObjectActive() const /* RECON: unverified 33:16412 */ { return portalManager != 0; }
     virtual void* executeObjectMethod()
-    {
+    /* RECON: unverified 33:61878 */ {
         if (m_argCount == 0)
         {
             m_hasReturnValue = true;
@@ -278,7 +278,7 @@ public:
     }
 
     virtual std::string getReturnValueAsString() const
-    {
+    /* RECON: different 33:66011 */ {
         if (m_hasReturnValue)
         {
             std::ostringstream out;
@@ -288,7 +288,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: different 33:56680 */ {
         if (index == 1)
         {
             static int arg;
@@ -341,20 +341,25 @@ void ObjTemplPortalModule::getClassList(std::vector<ClassRegInfo>& out)
 }
 
 void ObjTemplPortalModule::getSingletonList(std::vector<SingletonRegInfo>& out)
-{
+/* RECON: unverified 33:32250 */ {
     out.push_back(SingletonRegInfo("PortalManager", &portalManager, IID_IPortalManager, CID_PortalManager, 1));
 }
 
 bool ObjTemplPortalModule::init()
-{
+/* RECON: unverified 33:17198 */ {
     mainConsoleObjects->registerConsoleObjects(objTemplPortalList);
     return true;
 }
 
 bool ObjTemplPortalModule::close()
-{
+/* RECON: unverified 33:23657 */ {
     mainConsoleObjects->unregisterConsoleObjects(objTemplPortalList);
     return true;
 }
 }
 } }
+/* RECON: missing 33:20373 dice::hfe::world::ObjTemplPortalModule::release */
+/* RECON: missing 33:37529 dice::hfe::world::ClassFactory */
+/* RECON: missing 33:42126 dice::hfe::world::ObjTemplPortalModule::queryInterface */
+/* RECON: missing 33:47224 dice::hfe::world::ObjTemplPortalModule::addRef */
+/* RECON: missing 33:60548 dice::hfe::world::ObjTemplPortalModule::getRef */

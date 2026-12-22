@@ -1,4 +1,4 @@
-#line 1 "Game/GameEvents/VoipPlayerMuteEvent.h"
+/* RECON: partial */ #line 1 "Game/GameEvents/VoipPlayerMuteEvent.h"
 #ifndef GAME_GAMEEVENTS_VOIPPLAYERMUTEEVENT_H
 #define GAME_GAMEEVENTS_VOIPPLAYERMUTEEVENT_H
 
@@ -18,10 +18,10 @@ public:
         , m_muted(muted)
         , m_mutedPlayerId(static_cast<unsigned char>(mutedPlayerId))
         , m_targetPlayerId(static_cast<unsigned char>(targetPlayerId))
-    {
+    /* RECON: unverified */ {
     }
-    VoipPlayerMuteEvent() : m_muted(false), m_mutedPlayerId(0), m_targetPlayerId(0) {}
-    virtual ~VoipPlayerMuteEvent() {}
+    VoipPlayerMuteEvent() : m_muted(false), m_mutedPlayerId(0), m_targetPlayerId(0) /* RECON: unverified */ {}
+    virtual ~VoipPlayerMuteEvent() /* RECON: different 33:42163 33:47333 */ {}
 
     virtual int getType() const { return GEVoipPlayerMuteEvent; }
     virtual void logInfo(bool, int);

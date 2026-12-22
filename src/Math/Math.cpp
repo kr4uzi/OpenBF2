@@ -1,4 +1,4 @@
-#line 1 "Math/Math.cpp"
+/* RECON: partial 33:3825 */ #line 1 "Math/Math.cpp"
  
 
  
@@ -15,7 +15,7 @@ namespace hfe {
 #if !DEDICATED
  
 int signedModulo(int value, int divisor)
-{
+/* RECON: unverified */ {
     return value < 0 ? value % divisor + divisor : value % divisor;
 }
 #endif
@@ -54,7 +54,7 @@ void PController::init(const float* target, float rate)
  
  
 void PController::update(int steps)
-{
+/* RECON: different 33:43223 */ {
 #if DEDICATED && !defined(_MSC_VER) && !defined(BF2_IMAGE_AIDLL)
     if (m_target) proportional_arithmetic::step(*m_target,m_rate,steps,m_value);
 #else
@@ -101,7 +101,7 @@ void PController::update(int steps)
  
 #if !defined(BF2_IMAGE_AIDLL)
 SmoothingResult smooth_in_out(float current, float target, float* velocity, float smoothTime, float dt)
-{
+/* RECON: different 33:33092 */ {
 #if DEDICATED && !defined(_MSC_VER)
     return smoothing_arithmetic::step(current,target,velocity,smoothTime,dt);
 #else

@@ -1,4 +1,4 @@
-#line 1 "Game/GameEvents/TargetDirectionEvent.h"
+/* RECON: partial */ #line 1 "Game/GameEvents/TargetDirectionEvent.h"
  
  
  
@@ -21,9 +21,9 @@ public:
      
     TargetDirectionEvent(world::IObject* object, Vec3& field0C, Vec3& field18);
     TargetDirectionEvent() : m_netId(0), m_weaponIndex(0)
-        { m_field0C.x = m_field0C.y = m_field0C.z = 0.0f;
+        /* RECON: unverified */ { m_field0C.x = m_field0C.y = m_field0C.z = 0.0f;
           m_field18.x = m_field18.y = m_field18.z = 0.0f; }
-    virtual ~TargetDirectionEvent() {}
+    virtual ~TargetDirectionEvent() /* RECON: unverified */ {}
 
     virtual int  getType() const;                             
     virtual void executeClient();                             

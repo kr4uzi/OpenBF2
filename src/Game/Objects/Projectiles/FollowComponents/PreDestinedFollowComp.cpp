@@ -1,4 +1,4 @@
-#line 1 "Game/Objects/Projectiles/FollowComponents/PreDestinedFollowComp.cpp"
+/* RECON: partial 33:2591 */ #line 1 "Game/Objects/Projectiles/FollowComponents/PreDestinedFollowComp.cpp"
  
 
 #include "PreDestinedFollowComp.h"
@@ -41,7 +41,7 @@ PreDestinedFollowComp::PreDestinedFollowComp(PreDestinedFollowCompTemplate* obje
     , m_launchWorldTime(0.0f)
     , m_debugPoints()
     , m_debugPointCounter(0)
-{
+/* RECON: different 33:48444 33:49170 */ {
     ProjectileComp::m_refCount = 1;
     m_object = 0;
     m_initObject = 0;
@@ -50,13 +50,13 @@ PreDestinedFollowComp::PreDestinedFollowComp(PreDestinedFollowCompTemplate* obje
  
  
  
-PreDestinedFollowComp::~PreDestinedFollowComp() {}
+PreDestinedFollowComp::~PreDestinedFollowComp() /* RECON: different 33:10786 33:19807 33:36712 */ {}
 
 void PreDestinedFollowComp::addRef() { ++m_refCount; }
 int PreDestinedFollowComp::getRef() { return m_refCount; }
 
 int PreDestinedFollowComp::release()
-{
+/* RECON: different 33:33284 */ {
     const int remaining = m_refCount - 1;
     const bool last = (m_refCount == 1);
     m_refCount = remaining;
@@ -66,7 +66,7 @@ int PreDestinedFollowComp::release()
 }
 
 void* PreDestinedFollowComp::queryInterface(unsigned int iid) const
-{
+/* RECON: different 33:43688 */ {
     PreDestinedFollowComp* const self = const_cast<PreDestinedFollowComp*>(this);
     if (iid == IID_IBase || iid == IID_IObjectComponent)
         return static_cast<IObjectComponent*>(self);
@@ -90,7 +90,7 @@ bool PreDestinedFollowComp::hasUpdate() const
  
  
 void PreDestinedFollowComp::updateComponent(float seconds, unsigned int)
-{
+/* RECON: different 33:52475 */ {
     IObject* const target = m_targetObject.get();
     if (target && m_delayTick <= static_cast<unsigned int>(WorldPref::getTickCount()))
         (void)followTarget(target, seconds);
@@ -99,13 +99,13 @@ void PreDestinedFollowComp::updateComponent(float seconds, unsigned int)
  
  
 void PreDestinedFollowComp::activate()
-{
+/* RECON: different 33:60524 */ {
     m_targetObject = WeakPtr<IObject>();
     m_firstFollow = true;
 }
 
 void PreDestinedFollowComp::setTargetObject(IObject* target)
-{
+/* RECON: different 33:64807 */ {
     m_targetObject = target ? target->getWeakPtr() : WeakPtr<IObject>();
 }
 
@@ -119,7 +119,7 @@ void PreDestinedFollowComp::setDelayTick(unsigned int tick)
  
  
 bool PreDestinedFollowComp::followTarget(IObject* target, float)
-{
+/* RECON: different 33:65430 */ {
     if (!target)
         return false;
 
@@ -238,7 +238,7 @@ int PreDestinedFollowCompTemplate::release()
 }
 
 void* PreDestinedFollowCompTemplate::queryInterface(unsigned int iid) const
-{
+/* RECON: different 33:64662 */ {
     PreDestinedFollowCompTemplate* const self =
         const_cast<PreDestinedFollowCompTemplate*>(this);
     if (iid == IID_IBase
@@ -277,7 +277,7 @@ void* PreDestinedFollowCompTemplate::queryImplementation(unsigned int classId)
 }
 
 bool PreDestinedFollowCompTemplate::makeScript(io::IStream* stream)
-{
+/* RECON: different 33:22347 */ {
     std::ostringstream script;
     const std::string text = script.str();
     return stream->write(text.c_str(), static_cast<unsigned int>(text.length())) == text.length();

@@ -1,4 +1,4 @@
-#line 1 "Game/Objects/Game/SpawnerDisplacement.inl"
+/* RECON: partial */ #line 1 "Game/Objects/Game/SpawnerDisplacement.inl"
  
 
 namespace arithmetic=spawner_displacement_arithmetic;
@@ -9,7 +9,7 @@ const float radius=((float)((object->getPhysicBoundingRadius())));
 const Vec3& gridPosition=object->getAbsolutePosition();
 objectManager->getObjectsFromGrid(gridPosition,radius,soldiers,&soldierPredicator);
 for(int i=0;i<static_cast<int>(soldiers.size());++i)
-{
+/* RECON: unverified */ {
     IObject* soldier=soldiers[i];
     const Vec3 initialPosition=soldier->getAbsolutePosition();(void)initialPosition;
     const float innerRadiusValue=(object->getPhysicBoundingRadius());((float)(innerRadiusValue));

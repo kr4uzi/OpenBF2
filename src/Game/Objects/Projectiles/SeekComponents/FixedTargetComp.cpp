@@ -1,4 +1,4 @@
-#line 1 "Game/Objects/Projectiles/SeekComponents/FixedTargetComp.cpp"
+/* RECON: partial 33:2562 */ #line 1 "Game/Objects/Projectiles/SeekComponents/FixedTargetComp.cpp"
  
 
 #include "FixedTargetComp.h"
@@ -29,7 +29,7 @@ FixedTargetComp::FixedTargetComp(FixedTargetCompTemplate* objectTemplate)
     : m_refCount(1)
     , m_targetObject()
     , m_template(objectTemplate)
-{
+/* RECON: different 33:24511 33:43940 */ {
     ProjectileComp::m_refCount = 1;
     m_object = 0;
     m_initObject = 0;
@@ -38,13 +38,13 @@ FixedTargetComp::FixedTargetComp(FixedTargetCompTemplate* objectTemplate)
  
  
  
-FixedTargetComp::~FixedTargetComp() {}
+FixedTargetComp::~FixedTargetComp() /* RECON: different 33:47211 33:49274 33:53206 */ {}
 
 void FixedTargetComp::addRef() { ++m_refCount; }
 int FixedTargetComp::getRef() { return m_refCount; }
 
 int FixedTargetComp::release()
-{
+/* RECON: different 33:25850 */ {
     const int remaining = m_refCount - 1;
     const bool last = (m_refCount == 1);
     m_refCount = remaining;
@@ -54,7 +54,7 @@ int FixedTargetComp::release()
 }
 
 void* FixedTargetComp::queryInterface(unsigned int iid) const
-{
+/* RECON: different 33:34251 */ {
     FixedTargetComp* const self = const_cast<FixedTargetComp*>(this);
     if (iid == IID_IBase || iid == IID_IObjectComponent)
         return static_cast<IObjectComponent*>(self);
@@ -85,14 +85,14 @@ void FixedTargetComp::updateComponent(float, unsigned int)
 }
 
 void FixedTargetComp::activate()
-{
+/* RECON: different 33:49607 */ {
     m_targetObject = WeakPtr<IObject>();
 }
 
  
  
 void FixedTargetComp::setTargetObject(IObject* target, bool)
-{
+/* RECON: different 33:61025 */ {
     m_targetObject = target ? target->getWeakPtr() : WeakPtr<IObject>();
 }
 
@@ -123,7 +123,7 @@ TargetType FixedTargetComp::getTargetType() const
 
  
 void FixedTargetComp::checkTarget()
-{
+/* RECON: different 33:14003 */ {
     TargetObject* const target = static_cast<TargetObject*>(m_targetObject.get());
     if (target && !target->getTargetActive())
         m_targetObject = WeakPtr<IObject>();
@@ -133,7 +133,7 @@ void FixedTargetComp::checkTarget()
  
  
 std::ostream& operator<<(std::ostream& stream, TargetType type)
-{
+/* RECON: different 33:57276 */ {
     switch (static_cast<int>(type))
     {
     case 0: stream << "TTNone";   break;
@@ -146,7 +146,7 @@ std::ostream& operator<<(std::ostream& stream, TargetType type)
 }
 
 std::istream& operator>>(std::istream& stream, TargetType& type)
-{
+/* RECON: different 33:30570 */ {
     std::string token;
     stream >> token;
     if (token.length() == 1)
@@ -188,7 +188,7 @@ int FixedTargetCompTemplate::release()
 }
 
 void* FixedTargetCompTemplate::queryInterface(unsigned int iid) const
-{
+/* RECON: different 33:43060 */ {
     FixedTargetCompTemplate* const self = const_cast<FixedTargetCompTemplate*>(this);
     if (iid == IID_IBase
         || iid == IID_IObjectTemplateComponent
@@ -233,7 +233,7 @@ void FixedTargetCompTemplate::setTrackingDelay(float seconds)
 }
 
 bool FixedTargetCompTemplate::makeScript(io::IStream* stream)
-{
+/* RECON: different 33:64715 */ {
     std::ostringstream script;
     script << "ObjectTemplate.seek.targetType " << m_targetType << std::endl;
     script << "ObjectTemplate.seek.trackingDelay " << m_trackingDelay << std::endl;
@@ -245,3 +245,5 @@ bool FixedTargetCompTemplate::makeScript(io::IStream* stream)
 }  
 }  
 }  
+/* RECON: missing 33:32030 dice::hfe::world::IProjectileSeekComp::~IProjectileSeekComp */
+/* RECON: missing 33:41839 dice::hfe::world::IProjectileSeekComp::~IProjectileSeekComp */

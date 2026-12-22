@@ -1,4 +1,4 @@
-#line 1 "Game/Objects/Base/Bundle.cpp"
+/* RECON: partial 33:1723 */ #line 1 "Game/Objects/Base/Bundle.cpp"
  
  
 
@@ -35,7 +35,7 @@ namespace {
 #if defined(_MSC_VER)
 template <class Fn>
 inline Fn bundleVslot(void* object, unsigned int byteOffset)
-{
+/* RECON: unverified */ {
     return ((Fn)((*reinterpret_cast<void***>(object))[byteOffset / 4]));
 }
 #endif
@@ -44,7 +44,7 @@ inline Fn bundleVslot(void* object, unsigned int byteOffset)
  
 void setGeometryPartTransformation(geom::IGeometry* geometry,
                                    const Mat4& transformation, int part)
-{
+/* RECON: unverified */ {
 #if defined(_MSC_VER)
     const unsigned int slot = 0x4C;
     typedef void (BF2_BUNDLE_VCALL* Fn)(void*, const Mat4&, int);
@@ -57,7 +57,7 @@ void setGeometryPartTransformation(geom::IGeometry* geometry,
  
  
 void normalizeInPlace(Vec3& value)
-{
+/* RECON: unverified */ {
     const float squaredLength = value.x * value.x + value.y * value.y + value.z * value.z;
     if (std::fabs(squaredLength - 1.0f) < FLT_EPSILON)
         return;
@@ -82,7 +82,7 @@ void normalizeInPlace(Vec3& value)
 }  
 
 void setChildPartGeometries(IObject* object, geom::IGeometry* geometry)
-{
+/* RECON: different 33:21561 */ {
     while (object && !object->m_geometry)
     {
         SimpleObjectTemplate* objectTemplate = static_cast<SimpleObjectTemplate*>(
@@ -100,7 +100,7 @@ void setChildPartGeometries(IObject* object, geom::IGeometry* geometry)
 
 void setChildPartCollisionMeshes(const IObjectTemplate* objectTemplate,
                                  IObject* object, const std::string& collisionMesh)
-{
+/* RECON: different 33:19067 */ {
     if (!object || object->m_collisionMesh)
         return;
 
@@ -142,14 +142,14 @@ void turnOffChildFloaters(IObject* object)
 Bundle::Bundle(const BundleTemplate* objectTemplate)
     : SimpleObject(objectTemplate),
       m_bundleTransformation(&Mat4::getIdentity())
-{
+/* RECON: different 33:42206 */ {
 }
 
  
 Bundle::~Bundle() {}
 
 void Bundle::init()
-{
+/* RECON: different 33:50078 */ {
     SimpleObject::init();
     const BundleTemplate* objectTemplate = static_cast<const BundleTemplate*>(m_template);
     objectTemplate->addBundleChilds(this);
@@ -211,7 +211,7 @@ bool Bundle::handleCollision(IObject* object, const Vec3& position,
  
  
 void Bundle::handleMessage(TemplateMessage message, IPlayer* player, bool flag)
-{
+/* RECON: different 33:35284 */ {
     const BundleTemplate* objectTemplate = static_cast<const BundleTemplate*>(m_template);
     for (IObject* child = getChild(); child; child = child->m_sibling)
         child->handleMessage(message, player, flag);
@@ -288,7 +288,7 @@ void Bundle::handleMessage(TemplateMessage message, IPlayer* player, bool flag)
 void Bundle::handlePlayerInput(IPlayer*, const io::PlayerInput&, float, unsigned int) {}
 
 void Bundle::setInputId(char inputId)
-{
+/* RECON: different 33:34437 */ {
     Object::setInputId(inputId);
     const BundleTemplate* objectTemplate = static_cast<const BundleTemplate*>(m_template);
     for (IObject* child = getChild(); child; child = child->getSibling())

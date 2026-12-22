@@ -1,4 +1,4 @@
-#line 1 "Geom/DecalSystem/DecalObjectAccess.h"
+/* RECON: partial */ #line 1 "Geom/DecalSystem/DecalObjectAccess.h"
  
  
  
@@ -17,7 +17,7 @@ namespace dice { namespace hfe { namespace geom { namespace decal_object {
 
 template<class Function>
 inline Function slot(void* object, unsigned int peIndex, unsigned int elfIndex)
-{
+/* RECON: unverified */ {
      
      
 #if defined(_MSC_VER)
@@ -35,7 +35,7 @@ inline Function slot(void* object, unsigned int peIndex, unsigned int elfIndex)
  
 inline unsigned int add(void* object, const Mat4* transform, void* decalTemplate,
                         float scale, void* collisionMesh, void* collisionFaceInfo)
-{
+/* RECON: unverified */ {
     typedef unsigned int (BF2_DECAL_OBJECT_CALL* Function)(
         void*, const Mat4*, void*, float, void*, void*);
     return slot<Function>(object, 6, 7)(
@@ -45,7 +45,7 @@ inline unsigned int add(void* object, const Mat4* transform, void* decalTemplate
  
  
 inline void remove(void* object, unsigned int decalId)
-{
+/* RECON: unverified */ {
     typedef void (BF2_DECAL_OBJECT_CALL* Function)(void*, unsigned int);
     slot<Function>(object, 7, 8)(object, decalId);
 }
@@ -53,7 +53,7 @@ inline void remove(void* object, unsigned int decalId)
  
  
 inline void clear(void* object)
-{
+/* RECON: unverified */ {
     typedef void (BF2_DECAL_OBJECT_CALL* Function)(void*);
     slot<Function>(object, 5, 6)(object);
 }
@@ -66,7 +66,7 @@ inline void clear(void* object)
  
  
 inline void release(void* object)
-{
+/* RECON: unverified */ {
     typedef void (BF2_DECAL_OBJECT_CALL* Function)(void*);
     slot<Function>(object, 10, 11)(object);
 }

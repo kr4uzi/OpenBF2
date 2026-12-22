@@ -1,4 +1,4 @@
-#line 1 "Game/Main/CommandLineJoin.h"
+/* RECON: partial */ #line 1 "Game/Main/CommandLineJoin.h"
  
  
  
@@ -22,7 +22,7 @@ namespace commandLine {
 
  
 inline bool isParserSpace(char c)
-{
+/* RECON: unverified */ {
     return c == ' ' || c == '\t' || c == '\n' || c == '\v' || c == '\f' || c == '\r';
 }
 
@@ -31,7 +31,7 @@ inline bool isParserSpace(char c)
  
  
 inline bool containsOptionToken(const std::string& arg)
-{
+/* RECON: unverified */ {
     for (std::string::size_type plus = arg.find('+'); plus != std::string::npos;
          plus = arg.find('+', plus + 1))
     {
@@ -49,7 +49,7 @@ inline bool containsOptionToken(const std::string& arg)
  
  
 inline bool hasInteriorSpace(const std::string& arg)
-{
+/* RECON: unverified */ {
     std::string::size_type c = 0;
     while (c < arg.size() && !isParserSpace(arg[c]))
         ++c;
@@ -61,7 +61,7 @@ inline bool hasInteriorSpace(const std::string& arg)
 
  
 inline bool isBlank(const std::string& arg)
-{
+/* RECON: unverified */ {
     for (std::string::size_type c = 0; c < arg.size(); ++c)
         if (!isParserSpace(arg[c]))
             return false;
@@ -80,7 +80,7 @@ inline bool isBlank(const std::string& arg)
  
  
 inline std::string joinArgs(int argc, const char* const* argv)
-{
+/* RECON: unverified */ {
     std::string out;
     bool quoteSeen = false;
     for (int i = 1; i < argc; ++i)

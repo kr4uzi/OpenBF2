@@ -1,4 +1,4 @@
-#line 1 "External/TinyXML/tinyxml.cpp"
+/* RECON: partial 33:2834 */ #line 1 "External/TinyXML/tinyxml.cpp"
  
 
 
@@ -41,7 +41,7 @@ void TiXmlBase::PutString( const TIXML_STRING& str, TIXML_OSTREAM* stream )
 }
 
 void TiXmlBase::PutString( const TIXML_STRING& str, TIXML_STRING* outString )
-{
+/* RECON: different 33:61647 */ {
 	int i=0;
 
 	while( i<(int)str.length() )
@@ -316,7 +316,7 @@ bool TiXmlNode::RemoveChild( TiXmlNode* removeThis )
 }
 
 const TiXmlNode* TiXmlNode::FirstChild( const char * _value ) const
-{
+/* RECON: different 33:26543 */ {
 	const TiXmlNode* node;
 	for ( node = firstChild; node; node = node->next )
 	{
@@ -328,7 +328,7 @@ const TiXmlNode* TiXmlNode::FirstChild( const char * _value ) const
 
 
 TiXmlNode* TiXmlNode::FirstChild( const char * _value )
-{
+/* RECON: unverified */ {
 	TiXmlNode* node;
 	for ( node = firstChild; node; node = node->next )
 	{
@@ -340,7 +340,7 @@ TiXmlNode* TiXmlNode::FirstChild( const char * _value )
 
 
 const TiXmlNode* TiXmlNode::LastChild( const char * _value ) const
-{
+/* RECON: different 33:66179 */ {
 	const TiXmlNode* node;
 	for ( node = lastChild; node; node = node->prev )
 	{
@@ -351,7 +351,7 @@ const TiXmlNode* TiXmlNode::LastChild( const char * _value ) const
 }
 
 TiXmlNode* TiXmlNode::LastChild( const char * _value )
-{
+/* RECON: unverified */ {
 	TiXmlNode* node;
 	for ( node = lastChild; node; node = node->prev )
 	{
@@ -363,7 +363,7 @@ TiXmlNode* TiXmlNode::LastChild( const char * _value )
 
 #line 362
 const TiXmlNode* TiXmlNode::IterateChildren( const TiXmlNode* previous ) const
-{
+/* RECON: unverified */ {
 	if ( !previous )
 	{
 		return FirstChild();
@@ -376,7 +376,7 @@ const TiXmlNode* TiXmlNode::IterateChildren( const TiXmlNode* previous ) const
 }
 
 TiXmlNode* TiXmlNode::IterateChildren( TiXmlNode* previous )
-{
+/* RECON: unverified */ {
 	if ( !previous )
 	{
 		return FirstChild();
@@ -389,7 +389,7 @@ TiXmlNode* TiXmlNode::IterateChildren( TiXmlNode* previous )
 }
 
 const TiXmlNode* TiXmlNode::IterateChildren( const char * val, const TiXmlNode* previous ) const
-{
+/* RECON: unverified */ {
 	if ( !previous )
 	{
 		return FirstChild( val );
@@ -402,7 +402,7 @@ const TiXmlNode* TiXmlNode::IterateChildren( const char * val, const TiXmlNode* 
 }
 
 TiXmlNode* TiXmlNode::IterateChildren( const char * val, TiXmlNode* previous )
-{
+/* RECON: unverified */ {
 	if ( !previous )
 	{
 		return FirstChild( val );
@@ -415,7 +415,7 @@ TiXmlNode* TiXmlNode::IterateChildren( const char * val, TiXmlNode* previous )
 }
 
 const TiXmlNode* TiXmlNode::NextSibling( const char * _value ) const 
-{
+/* RECON: different 33:52383 */ {
 	const TiXmlNode* node;
 	for ( node = next; node; node = node->next )
 	{
@@ -426,7 +426,7 @@ const TiXmlNode* TiXmlNode::NextSibling( const char * _value ) const
 }
 
 TiXmlNode* TiXmlNode::NextSibling( const char * _value )
-{
+/* RECON: unverified */ {
 	TiXmlNode* node;
 	for ( node = next; node; node = node->next )
 	{
@@ -437,7 +437,7 @@ TiXmlNode* TiXmlNode::NextSibling( const char * _value )
 }
 
 const TiXmlNode* TiXmlNode::PreviousSibling( const char * _value ) const
-{
+/* RECON: different 33:32594 */ {
 	const TiXmlNode* node;
 	for ( node = prev; node; node = node->prev )
 	{
@@ -448,7 +448,7 @@ const TiXmlNode* TiXmlNode::PreviousSibling( const char * _value ) const
 }
 
 TiXmlNode* TiXmlNode::PreviousSibling( const char * _value )
-{
+/* RECON: unverified */ {
 	TiXmlNode* node;
 	for ( node = prev; node; node = node->prev )
 	{
@@ -483,7 +483,7 @@ const TiXmlElement* TiXmlNode::FirstChildElement() const
 }
 
 TiXmlElement* TiXmlNode::FirstChildElement()
-{
+/* RECON: unverified */ {
 	TiXmlNode* node;
 
 	for (	node = FirstChild();
@@ -511,7 +511,7 @@ const TiXmlElement* TiXmlNode::FirstChildElement( const char * _value ) const
 }
 
 TiXmlElement* TiXmlNode::FirstChildElement( const char * _value )
-{
+/* RECON: unverified */ {
 	TiXmlNode* node;
 
 	for (	node = FirstChild( _value );
@@ -539,7 +539,7 @@ const TiXmlElement* TiXmlNode::NextSiblingElement() const
 }
 
 TiXmlElement* TiXmlNode::NextSiblingElement()
-{
+/* RECON: unverified */ {
 	TiXmlNode* node;
 
 	for (	node = NextSibling();
@@ -567,7 +567,7 @@ const TiXmlElement* TiXmlNode::NextSiblingElement( const char * _value ) const
 }
 
 TiXmlElement* TiXmlNode::NextSiblingElement( const char * _value )
-{
+/* RECON: unverified */ {
 	TiXmlNode* node;
 
 	for (	node = NextSibling( _value );
@@ -594,7 +594,7 @@ const TiXmlDocument* TiXmlNode::GetDocument() const
 }
 
 TiXmlDocument* TiXmlNode::GetDocument()
-{
+/* RECON: unverified */ {
 	TiXmlNode* node;
 
 	for( node = this; node; node = node->parent )
@@ -607,7 +607,7 @@ TiXmlDocument* TiXmlNode::GetDocument()
 
 TiXmlElement::TiXmlElement (const char * _value)
 	: TiXmlNode( TiXmlNode::ELEMENT )
-{
+/* RECON: different 33:24806 */ {
 	firstChild = lastChild = 0;
 	value = _value;
 }
@@ -616,7 +616,7 @@ TiXmlElement::TiXmlElement (const char * _value)
 #ifdef TIXML_USE_STL
 TiXmlElement::TiXmlElement( const std::string& _value ) 
 	: TiXmlNode( TiXmlNode::ELEMENT )
-{
+/* RECON: unverified */ {
 	firstChild = lastChild = 0;
 	value = _value;
 }
@@ -884,7 +884,7 @@ TiXmlDocument::TiXmlDocument( const char * documentName ) : TiXmlNode( TiXmlNode
 
 #ifdef TIXML_USE_STL
 TiXmlDocument::TiXmlDocument( const std::string& documentName ) : TiXmlNode( TiXmlNode::DOCUMENT )
-{
+/* RECON: unverified */ {
 	tabsize = 4;
     value = documentName;
 	ClearError();
@@ -1062,7 +1062,7 @@ const TiXmlAttribute* TiXmlAttribute::Next() const
 }
 
 TiXmlAttribute* TiXmlAttribute::Next()
-{
+/* RECON: unverified */ {
 	 
 	 
 	if ( next->value.empty() && next->name.empty() )
@@ -1080,7 +1080,7 @@ const TiXmlAttribute* TiXmlAttribute::Previous() const
 }
 
 TiXmlAttribute* TiXmlAttribute::Previous()
-{
+/* RECON: unverified */ {
 	 
 	 
 	if ( prev->value.empty() && prev->name.empty() )
@@ -1142,7 +1142,7 @@ void TiXmlAttribute::SetIntValue( int _value )
 }
 
 void TiXmlAttribute::SetDoubleValue( double _value )
-{
+/* RECON: different 33:15011 */ {
 	char buf [256];
 	sprintf (buf, "%lf", _value);
 	SetValue (buf);
@@ -1257,7 +1257,7 @@ TiXmlDeclaration::TiXmlDeclaration(	const std::string& _version,
 									const std::string& _encoding,
 									const std::string& _standalone )
 	: TiXmlNode( TiXmlNode::DECLARATION )
-{
+/* RECON: unverified */ {
 	version = _version;
 	encoding = _encoding;
 	standalone = _standalone;
@@ -1418,7 +1418,7 @@ void TiXmlAttributeSet::Remove( TiXmlAttribute* removeMe )
 }
 
 TiXmlAttribute* TiXmlAttributeSet::Find( const char * name ) const
-{
+/* RECON: different 33:41763 */ {
 	TiXmlAttribute* node;
 
 	for( node = sentinel.next; node != &sentinel; node = node->next )
@@ -1431,7 +1431,7 @@ TiXmlAttribute* TiXmlAttributeSet::Find( const char * name ) const
 
 #ifdef TIXML_USE_STL	
 TIXML_ISTREAM & operator >> (TIXML_ISTREAM & in, TiXmlNode & base)
-{
+/* RECON: unverified */ {
 	TIXML_STRING tag;
 	tag.reserve( 8 * 1000 );
 	base.StreamIn( &in, &tag );
@@ -1451,7 +1451,7 @@ TIXML_OSTREAM & operator<< (TIXML_OSTREAM & out, const TiXmlNode & base)
 
 #ifdef TIXML_USE_STL	
 std::string & operator<< (std::string& out, const TiXmlNode& base )
-{
+/* RECON: unverified */ {
    std::ostringstream os_stream( std::ostringstream::out );
    base.StreamOut( &os_stream );
    
@@ -1487,7 +1487,7 @@ TiXmlHandle TiXmlHandle::FirstChild( const char * value ) const
 
 
 TiXmlHandle TiXmlHandle::FirstChildElement() const
-{
+/* RECON: different 33:29978 */ {
 	if ( node )
 	{
 		TiXmlElement* child = node->FirstChildElement();

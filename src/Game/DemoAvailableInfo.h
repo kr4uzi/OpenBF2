@@ -1,9 +1,4 @@
 #line 1 "Game/DemoAvailableInfo.h"
- 
- 
- 
- 
-
 #ifndef GAME_DEMOAVAILABLEINFO_H
 #define GAME_DEMOAVAILABLEINFO_H
 
@@ -37,7 +32,7 @@ private:
     std::vector<unsigned char> m_netBuffer;
 };
 
-}  
-}  
+}
+}
 
-#endif  
+#endif

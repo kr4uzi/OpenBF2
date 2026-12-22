@@ -1,4 +1,4 @@
-#line 1 "Game/Common/PlayerActionManager.cpp"
+/* RECON: partial 33:659 */ #line 1 "Game/Common/PlayerActionManager.cpp"
  
 #include "PlayerActionManager.h"
 #include "ClientConnection.h"                  
@@ -27,7 +27,7 @@ PlayerActionManager::PlayerActionManager()
     , m_recvActionHighWater(-1)                           
     , m_byte7C(false)                                     
     , m_player(0)                                         
-{
+/* RECON: different 33:17890 33:49157 */ {
      
     io::PlayerInput zeroInput;
     std::memset(&zeroInput, 0, sizeof(zeroInput));
@@ -45,7 +45,7 @@ PlayerActionManager::PlayerActionManager()
  
  
 PlayerActionManager::~PlayerActionManager()
-{
+/* RECON: different 33:37532 33:53863 33:62798 */ {
 }
 
  
@@ -53,7 +53,7 @@ void PlayerActionManager::addRef()  { ++m_refCount; }
 int  PlayerActionManager::getRef()  { return m_refCount; }
 
 int PlayerActionManager::release()
-{
+/* RECON: different 33:10670 */ {
     if (--m_refCount == 0)
     {
         delete this;
@@ -103,7 +103,7 @@ void PlayerActionManager::handlePacketStatus(PacketStatus&, bool&)
  
  
 bool PlayerActionManager::add(const PlayerAction& action)
-{
+/* RECON: unverified */ {
     if (++m_sendActionCount > 3)
         m_sendActionCount = 3;
 
@@ -117,7 +117,7 @@ bool PlayerActionManager::add(const PlayerAction& action)
  
  
 bool PlayerActionManager::processReceivedPacket(io::BitStream* stream)
-{
+/* RECON: different 33:16328 */ {
     const unsigned int bitsBefore = stream->getBitPosition();
 
     unsigned int present = 0;
@@ -163,7 +163,7 @@ bool PlayerActionManager::processReceivedPacket(io::BitStream* stream)
  
  
 bool PlayerActionManager::processRcvdPlayerActions(int count)
-{
+/* RECON: different 33:43963 */ {
     if (!count)
         return false;
 
@@ -196,7 +196,7 @@ bool PlayerActionManager::processRcvdPlayerActions(int count)
  
 unsigned int PlayerActionManager::transmit(io::BitStream* stream, PacketStatus& status,
                                          unsigned int budget)
-{
+/* RECON: different 33:16966 */ {
     if (!m_player)
     {
         unsigned int nothing = 0;
@@ -291,7 +291,7 @@ unsigned int PlayerActionManager::transmit(io::BitStream* stream, PacketStatus& 
  
  
 bool PlayerAction::readFromStream(io::BitStream* stream)
-{
+/* RECON: different 33:67094 */ {
     for (int i = 0; i < 6; ++i)                           
     {
         unsigned int sign = 0;
@@ -324,7 +324,7 @@ bool PlayerAction::readFromStream(io::BitStream* stream)
 }
 
 bool PlayerAction::writeToStream(io::BitStream* stream)
-{
+/* RECON: different 33:27539 */ {
     for (int i = 0; i < 6; ++i)
     {
         const int axis = m_axis[i];                       

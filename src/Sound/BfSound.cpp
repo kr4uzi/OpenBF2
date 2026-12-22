@@ -1,4 +1,4 @@
-#line 1 "Sound/BfSound.cpp"
+/* RECON: partial 33:3982 */ #line 1 "Sound/BfSound.cpp"
 
  
  
@@ -47,13 +47,13 @@
 namespace {
  
 float toMB(unsigned int bytes)
-{
+/* RECON: unverified */ {
     return static_cast<float>(bytes) * 0.00000095367431640625f;
 }
 
  
 const char* qualityToString(dice::hfe::SoundQuality quality)
-{
+/* RECON: unverified */ {
     if (quality == 0) return "High";
     if (quality == 1) return "Medium";
     if (quality == 2) return "Low";
@@ -77,7 +77,7 @@ ISoundTemplate* getActiveSoundObjectTemplate()
 
  
 ISoundEngine* getSoundEngineAccess()
-{
+/* RECON: unverified 33:59057 */ {
     return g_bfSound ? g_bfSound->engine() : 0;
 }
 
@@ -113,20 +113,20 @@ int*   s_optLateLoading            = Vars::getInt  ("opt-late-loading",         
 
 namespace {
 
-inline Vec3  vec3(float x, float y, float z) { Vec3 v; v.x = x; v.y = y; v.z = z; return v; }
-inline float lengthSq(const Vec3& v)         { return v.x * v.x + v.y * v.y + v.z * v.z; }
-inline float length(const Vec3& v)           { return sqrtf(lengthSq(v)); }
-inline Vec3  operator+(const Vec3& a, const Vec3& b) { return vec3(a.x + b.x, a.y + b.y, a.z + b.z); }
-inline Vec3  operator-(const Vec3& a, const Vec3& b) { return vec3(a.x - b.x, a.y - b.y, a.z - b.z); }
-inline Vec3  operator*(const Vec3& a, float s)       { return vec3(a.x * s, a.y * s, a.z * s); }
+inline Vec3  vec3(float x, float y, float z) /* RECON: unverified */ { Vec3 v; v.x = x; v.y = y; v.z = z; return v; }
+inline float lengthSq(const Vec3& v)         /* RECON: unverified */ { return v.x * v.x + v.y * v.y + v.z * v.z; }
+inline float length(const Vec3& v)           /* RECON: unverified */ { return sqrtf(lengthSq(v)); }
+inline Vec3  operator+(const Vec3& a, const Vec3& b) /* RECON: unverified */ { return vec3(a.x + b.x, a.y + b.y, a.z + b.z); }
+inline Vec3  operator-(const Vec3& a, const Vec3& b) /* RECON: unverified */ { return vec3(a.x - b.x, a.y - b.y, a.z - b.z); }
+inline Vec3  operator*(const Vec3& a, float s)       /* RECON: unverified */ { return vec3(a.x * s, a.y * s, a.z * s); }
 inline Vec3  cross(const Vec3& a, const Vec3& b)      
-{
+/* RECON: unverified */ {
     return vec3(a.y * b.z - a.z * b.y, a.z * b.x - a.x * b.z, a.x * b.y - a.y * b.x);
 }
  
  
 inline int normalise(Vec3& v)
-{
+/* RECON: unverified */ {
     const float lenSq = lengthSq(v);
     if (fabsf(lenSq - 1.0f) >= 1.1920929e-7f)
     {
@@ -142,7 +142,7 @@ inline int normalise(Vec3& v)
 }
  
 inline float clampf(float value, float low, float high)
-{
+/* RECON: unverified */ {
     float v = value;
     if (value >= high)
         v = high;
@@ -156,25 +156,25 @@ inline float clampf(float value, float low, float high)
 class SoundObstructionPredicator : public world::ObjectPredicator      
 {
 public:
-    explicit SoundObstructionPredicator(world::IObject* ignoreRoot) : m_ignoreRoot(ignoreRoot) {}
+    explicit SoundObstructionPredicator(world::IObject* ignoreRoot) : m_ignoreRoot(ignoreRoot) /* RECON: unverified */ {}
      
     virtual bool predicate(world::IObject* object)
-    {
+    /* RECON: unverified */ {
         return object->getTemplate()->getClassID() != world::CID_SoldierTemplate
             && (object->getFlags() & world::IObject::OFHasCollision) != 0
             && m_ignoreRoot != world::getRootParent(object);
     }
      
-    virtual unsigned int getFlags() const { return 256; }
-    virtual bool performCulling(world::IObject*) { return true; }
-    virtual bool predicateSurface(int) { return true; }
+    virtual unsigned int getFlags() const /* RECON: unverified */ { return 256; }
+    virtual bool performCulling(world::IObject*) /* RECON: unverified */ { return true; }
+    virtual bool predicateSurface(int) /* RECON: unverified */ { return true; }
     world::IObject* m_ignoreRoot;                                        
 };
 
  
  
 float computeListenerReverb(const Vec3& position)                        
-{
+/* RECON: unverified */ {
     world::ObjectFlagPredicatorEx predicator(0x1000100u, 8u);
     world::IObject* hitObject = 0;
     Vec3 hitPoint  = vec3(0.0f, 0.0f, 0.0f);
@@ -227,7 +227,7 @@ BfSound::BfSound()
       m_windPlaying(false),
       m_windOn(false),
       m_forceUpdate(false)
-{
+/* RECON: unverified */ {
     m_tinnitus.state   = 0;
     m_tinnitus.attack  = 0.5f;
     m_tinnitus.hold    = 2.0f;
@@ -250,7 +250,7 @@ BfSound::BfSound()
  
  
 BfSound::~BfSound()
-{
+/* RECON: unverified */ {
     g_system->storeAndTurnOffFPUExceptions();
     if (g_soundEngine)
     {
@@ -272,7 +272,7 @@ BfSound::~BfSound()
  
  
 void BfSound::init()
-{
+/* RECON: unverified */ {
     g_system->storeAndTurnOffFPUExceptions();
     eventManager->registerEvent(ECSound, 6000, std::string("drawSoundDebugPrimitives"));
     if (!eventManager->registerEventHandler(ECCore, this, 0))
@@ -300,11 +300,11 @@ void BfSound::init()
 }
 
  
-void  BfSound::addRef()  { ++m_refCount; }
-int   BfSound::getRef()  { return m_refCount; }
+void  BfSound::addRef()  /* RECON: unverified */ { ++m_refCount; }
+int   BfSound::getRef()  /* RECON: unverified */ { return m_refCount; }
  
 int   BfSound::release()
-{
+/* RECON: unverified */ {
     const int r = --m_refCount;
     if (r == 0)
         delete this;                                                     
@@ -313,7 +313,7 @@ int   BfSound::release()
  
  
 void* BfSound::queryInterface(unsigned int iid) const
-{
+/* RECON: unverified */ {
     if (iid == 1)
         return const_cast<BfSound*>(this);
     return iid == 9985003u ? const_cast<BfSound*>(this) : 0;
@@ -332,7 +332,7 @@ void* BfSound::queryInterface(unsigned int iid) const
  
  
 void BfSound::update(int steps)
-{
+/* RECON: unverified */ {
     g_system->storeAndTurnOffFPUExceptions();
     if (steps <= 0 && !m_forceUpdate)
     {
@@ -375,7 +375,7 @@ void BfSound::update(int steps)
  
  
 void BfSound::update(int steps, const Mat4& listener, const Vec3& velocity, bool windActive)
-{
+/* RECON: unverified */ {
     g_system->storeAndTurnOffFPUExceptions();
     if (steps > 0 || m_forceUpdate)
     {
@@ -402,7 +402,7 @@ void BfSound::update(int steps, const Mat4& listener, const Vec3& velocity, bool
  
  
 void BfSound::updateWind(bool active)
-{
+/* RECON: unverified */ {
     if (!m_windSound)
         return;
     m_windParam = clampf(length(m_listenerVelocity) / m_windFactor, 0.0f, 1.0f);
@@ -433,7 +433,7 @@ void BfSound::updateWind(bool active)
  
  
 void BfSound::updateGroups()
-{
+/* RECON: unverified */ {
     const bool s0 = m_muteStates[0], s1 = m_muteStates[1], s2 = m_muteStates[2], s3 = m_muteStates[3];
     m_groups[0].target = (s2 || s1) ? 0.0f : s3 ? 0.125f : s0 ? 0.25f : 1.0f;
     m_groups[1].target = s1 ? 0.0f : s0 ? 0.25f : 1.0f;
@@ -475,7 +475,7 @@ void BfSound::updateGroups()
  
  
 ISound* BfSound::createSound(ISoundTemplate* t, world::IObject* object)
-{
+/* RECON: unverified */ {
     g_system->storeAndTurnOffFPUExceptions();
     ISound* s = t->createSound();
     s->setUserData(0, object);
@@ -489,37 +489,37 @@ ISound* BfSound::createSound(ISoundTemplate* t, world::IObject* object)
 
  
 void BfSound::loadSoundFiles()
-{
+/* RECON: unverified */ {
     g_system->storeAndTurnOffFPUExceptions();
     engine()->loadSoundFiles();
     g_system->restoreFPUExceptions();
 }
 
  
-ISoundEngine* BfSound::engine() const { return g_soundEngine; }
+ISoundEngine* BfSound::engine() const /* RECON: unverified */ { return g_soundEngine; }
 
  
 void BfSound::playSound(int id)
-{
+/* RECON: unverified */ {
     ISound* s = getSound(id);
     if (s)
         s->play();
 }
  
 void BfSound::stopSound(int id)
-{
+/* RECON: unverified */ {
     ISound* s = getSound(id);
     if (s)
         s->stop();
 }
  
-void BfSound::playSound(const std::string& name) { playSound(getSoundId(name)); }
+void BfSound::playSound(const std::string& name) /* RECON: unverified */ { playSound(getSoundId(name)); }
  
-void BfSound::stopSound(const std::string& name) { stopSound(getSoundId(name)); }
+void BfSound::stopSound(const std::string& name) /* RECON: unverified */ { stopSound(getSoundId(name)); }
 
  
 int BfSound::getSoundId(const std::string& name) const
-{
+/* RECON: unverified */ {
     std::map<std::string, int>::const_iterator it = m_soundIds.find(name);
     if (it == m_soundIds.end())
         return -1;
@@ -529,7 +529,7 @@ int BfSound::getSoundId(const std::string& name) const
  
  
 ISound* BfSound::getSound(int id) const
-{
+/* RECON: unverified */ {
     if (id == -1)
         return 0;
     if (id < 0x1000000)
@@ -537,7 +537,7 @@ ISound* BfSound::getSound(int id) const
     return m_menuSounds[id - 0x1000000];
 }
  
-ISound* BfSound::getSound(const std::string& name) const { return getSound(getSoundId(name)); }
+ISound* BfSound::getSound(const std::string& name) const /* RECON: unverified */ { return getSound(getSoundId(name)); }
 
  
  
@@ -545,7 +545,7 @@ ISound* BfSound::getSound(const std::string& name) const { return getSound(getSo
  
  
 void BfSound::addSound(const std::string& name)
-{
+/* RECON: unverified */ {
     world::IObjectTemplate* t =
         world::objectTemplateManager->createTemplate(9986001u, std::string("S_Game_") + name);
     ISoundObjectTemplate* soundTemplate = static_cast<SoundObjectTemplate*>(t);
@@ -571,7 +571,7 @@ void BfSound::addSound(const std::string& name)
  
  
 void BfSound::addMenuSound(const std::string& name, const std::string& file, float volume, bool loop)
-{
+/* RECON: unverified */ {
     ISoundTemplate* t = engine()->createTemplate();
     if (!t)
         return;
@@ -603,7 +603,7 @@ void BfSound::addMenuSound(const std::string& name, const std::string& file, flo
  
  
 int BfSound::initialize(int quality, const std::string& provider, int voices)
-{
+/* RECON: unverified */ {
     g_system->storeAndTurnOffFPUExceptions();
     int q = quality;
     if (quality < 0)
@@ -617,13 +617,13 @@ int BfSound::initialize(int quality, const std::string& provider, int voices)
 }
 
  
-int BfSound::qualityLevel() const { return engine()->getQualityLevel(); }
+int BfSound::qualityLevel() const /* RECON: unverified */ { return engine()->getQualityLevel(); }
 
  
  
  
 void BfSound::addTrigger(const std::string& name)
-{
+/* RECON: unverified */ {
     if (engine()->getQualityLevel() != 2 || engine()->numTriggers() <= 0)
     {
         world::IObjectTemplate* t = world::objectTemplateManager->getTemplate(name, 9986001u);
@@ -638,21 +638,21 @@ void BfSound::addTrigger(const std::string& name)
 
  
 void BfSound::removeTrigger(SoundObjectTemplate* t)
-{
+/* RECON: unverified */ {
     engine()->removeTrigger(static_cast<ISoundObjectTemplate*>(t)->impl());
 }
 
-void* BfSound::getTriggerList() { return 0; }
+void* BfSound::getTriggerList() /* RECON: unverified */ { return 0; }
 
  
 void BfSound::setProperty(const std::string& name, float value)
-{
+/* RECON: unverified */ {
     engine()->setProperty(name.c_str(), value);
 }
 
  
 std::string BfSound::getProperty(const std::string& name) const
-{
+/* RECON: unverified */ {
     const float value = engine()->getProperty(name.c_str());
     std::stringstream out;
     out << value;
@@ -661,7 +661,7 @@ std::string BfSound::getProperty(const std::string& name) const
 
  
 void BfSound::setReverb(const std::string& name)
-{
+/* RECON: unverified */ {
     engine()->setReverb(name.c_str());
 }
 
@@ -671,7 +671,7 @@ void BfSound::setReverb(const std::string& name)
  
 void BfSound::tinnitusSetup(const std::string& names, float attack, float hold, float release,
                             float volume)
-{
+/* RECON: unverified */ {
     g_system->storeAndTurnOffFPUExceptions();
     if (engine())
     {
@@ -688,11 +688,11 @@ void BfSound::tinnitusSetup(const std::string& names, float attack, float hold, 
     g_system->restoreFPUExceptions();
 }
 
-void* BfSound::getTinnitusSetup() const { return const_cast<TinnitusSetup*>(&m_tinnitus); }
+void* BfSound::getTinnitusSetup() const /* RECON: unverified */ { return const_cast<TinnitusSetup*>(&m_tinnitus); }
 
  
 void BfSound::startTinnitus()
-{
+/* RECON: unverified */ {
     g_system->storeAndTurnOffFPUExceptions();
     if (engine())
         engine()->startTinnitus(m_tinnitus.attack, m_tinnitus.hold, m_tinnitus.release,
@@ -702,7 +702,7 @@ void BfSound::startTinnitus()
 }
  
 void BfSound::stopTinnitus()
-{
+/* RECON: unverified */ {
     g_system->storeAndTurnOffFPUExceptions();
     if (engine())
         engine()->stopTinnitus(true);
@@ -712,7 +712,7 @@ void BfSound::stopTinnitus()
  
  
 void BfSound::startManDown()
-{
+/* RECON: unverified */ {
     g_system->storeAndTurnOffFPUExceptions();
     if (engine())
         engine()->startTinnitus(m_tinnitus.attack, -1.0f, m_tinnitus.release, m_tinnitus.volume, 1);
@@ -721,7 +721,7 @@ void BfSound::startManDown()
 }
  
 void BfSound::stopManDown()
-{
+/* RECON: unverified */ {
     g_system->storeAndTurnOffFPUExceptions();
     if (engine())
         engine()->stopTinnitus(false);
@@ -733,7 +733,7 @@ void BfSound::stopManDown()
  
  
 void BfSound::windSetup(const std::string& name, float factor)
-{
+/* RECON: unverified */ {
     if (factor < 1.0f)
         factor = 1.0f;
     world::IObjectTemplate* t = world::objectTemplateManager->getTemplate(name, 9986001u);
@@ -757,32 +757,32 @@ void BfSound::windSetup(const std::string& name, float factor)
 
  
 void BfSound::startWind()                                                
-{
+/* RECON: unverified */ {
     if (engine()->getQualityLevel() != 2)
         m_windOn = true;
 }
  
-void BfSound::stopWind() { m_windOn = false; }
+void BfSound::stopWind() /* RECON: unverified */ { m_windOn = false; }
 
  
 bool BfSound::isOutdoors(const Vec3& position)
-{
+/* RECON: unverified */ {
     return computeListenerReverb(position) == 0.0f;
 }
 
-void BfSound::setShowStats(bool b)               { m_showStats = b; }
+void BfSound::setShowStats(bool b)               /* RECON: unverified */ { m_showStats = b; }
  
-bool BfSound::getShowStats() const               { return m_showStats; }
+bool BfSound::getShowStats() const               /* RECON: unverified */ { return m_showStats; }
  
-void BfSound::setShowSoundSources(bool b)        { m_showSoundSources = b; }
+void BfSound::setShowSoundSources(bool b)        /* RECON: unverified */ { m_showSoundSources = b; }
  
-bool BfSound::getShowSoundSources() const        { return m_showSoundSources; }
+bool BfSound::getShowSoundSources() const        /* RECON: unverified */ { return m_showSoundSources; }
 
  
  
  
 void BfSound::mute()
-{
+/* RECON: unverified */ {
     if (m_muteCount == 0)
     {
         m_savedMasterVolume = engine()->getMasterVolume();
@@ -792,20 +792,20 @@ void BfSound::mute()
 }
  
 void BfSound::unmute()
-{
+/* RECON: unverified */ {
     if (m_muteCount-- == 1)
         engine()->setMasterVolume(m_savedMasterVolume);
 }
 
  
 void BfSound::setVolumeForGroup(int group, float volume)
-{
+/* RECON: unverified */ {
     if (group >= 0 && group < 8)
         m_groups[group].volume = clampf(volume, 0.0f, 1.0f);
 }
  
 float BfSound::getVolumeForGroup(int group) const                        
-{
+/* RECON: unverified */ {
     if (static_cast<unsigned int>(group) >= 8u)
         return 1.0f;
     return m_groups[group].volume;
@@ -813,14 +813,14 @@ float BfSound::getVolumeForGroup(int group) const
 
  
 void BfSound::setMuteState(MuteState state, bool b)                      
-{
+/* RECON: unverified */ {
     m_muteStates[state] = b;
 }
 
  
  
 std::string BfSound::getAllSoundTemplates() const
-{
+/* RECON: unverified */ {
     std::ostringstream out;
     std::list<world::IObjectTemplate*>* templates = world::objectTemplateManager->getGlobalTemplateList();
     for (std::list<world::IObjectTemplate*>::iterator it = templates->begin(); it != templates->end(); ++it)
@@ -835,7 +835,7 @@ std::string BfSound::getAllSoundTemplates() const
  
 void BfSound::tweakTemplate(const std::string& name, float volume, float pitch, float minDistance,
                             float halfVolumeDistance, float reverbLevel, float soundRadius)
-{
+/* RECON: unverified */ {
     world::IObjectTemplate* t = world::objectTemplateManager->getTemplate(name, 9986001u);
     if (t)
         static_cast<SoundObjectTemplate*>(t)->tweak(volume, pitch, minDistance, halfVolumeDistance,
@@ -845,16 +845,16 @@ void BfSound::tweakTemplate(const std::string& name, float volume, float pitch, 
  
  
 bool BfSound::loadMusic(const std::string& name)
-{
+/* RECON: unverified */ {
     if (name == "")
         return engine()->loadMusic(0);
     return engine()->loadMusic(name.c_str());
 }
 
  
-void BfSound::setForceUpdate()           { m_forceUpdate = true; }
+void BfSound::setForceUpdate()           /* RECON: unverified */ { m_forceUpdate = true; }
  
-bool BfSound::getForceUpdate() const     { return m_forceUpdate; }
+bool BfSound::getForceUpdate() const     /* RECON: unverified */ { return m_forceUpdate; }
 
 
  
@@ -862,12 +862,12 @@ bool BfSound::getForceUpdate() const     { return m_forceUpdate; }
 
  
 void* BfSound::open(const char* name)
-{
+/* RECON: unverified */ {
     return io::fileManager->open(std::string(name), io::FILEMODE_READ, static_cast<io::FileAccess>(0), 0);
 }
  
 int BfSound::close(void* handle)
-{
+/* RECON: unverified */ {
     return static_cast<io::IStream*>(handle)->release();
 }
  
@@ -875,7 +875,7 @@ int BfSound::close(void* handle)
  
  
 int BfSound::seek(void* handle, int offset, int origin)
-{
+/* RECON: unverified */ {
     io::INonlinearStream* stream = static_cast<io::INonlinearStream*>(static_cast<io::IStream*>(handle));
     if (!stream)
         return 0;
@@ -889,7 +889,7 @@ int BfSound::seek(void* handle, int offset, int origin)
 }
  
 int BfSound::read(void* handle, void* buffer, int bytes)
-{
+/* RECON: unverified */ {
     return static_cast<int>(static_cast<io::IStream*>(handle)->read(buffer, bytes));
 }
 
@@ -899,7 +899,7 @@ int BfSound::read(void* handle, void* buffer, int bytes)
 
  
 void BfSound::handleEvent(EventCategory category, unsigned int id, EventNode*  , void* data)
-{
+/* RECON: unverified */ {
     if (category == ECSound)
     {
         if (id == 6000)
@@ -955,7 +955,7 @@ void BfSound::handleEvent(EventCategory category, unsigned int id, EventNode*  ,
  
  
 void BfSound::loadGameSounds()
-{
+/* RECON: unverified */ {
     eventManager->postEvent(ECHud, 7, const_cast<char*>("Loading Sounds.."), 0.0f);
     m_sounds.reserve(64);
      
@@ -975,7 +975,7 @@ void BfSound::loadGameSounds()
  
  
 void BfSound::drawStats()
-{
+/* RECON: unverified */ {
     if (!m_showStats || !io::mainConsole || io::mainConsole->getConsoleActive())
         return;
     const SoundStats* stats = static_cast<const SoundStats*>(g_bfSound->engine()->getStats());
@@ -1025,7 +1025,7 @@ namespace {
  
  
 void transformRow(float* v, const Mat4& m)
-{
+/* RECON: unverified */ {
     const float x = v[0], y = v[1], z = v[2], w = v[3];
     v[0] = x * m.m[0] + w * m.m[12] + y * m.m[4] + z * m.m[8];
     v[1] = x * m.m[1] + w * m.m[13] + y * m.m[5] + z * m.m[9];
@@ -1043,7 +1043,7 @@ void transformRow(float* v, const Mat4& m)
  
  
 void BfSound::drawSoundSources()
-{
+/* RECON: unverified */ {
     if (!m_showSoundSources)
         return;
     int count = 0;
@@ -1107,7 +1107,7 @@ void BfSound::drawSoundSources()
  
  
 float BfSound::evaluate(ISound* sound, const Vec3* position)
-{
+/* RECON: unverified */ {
     if (*s_obstructionDisable)
         return 0.0f;
     Vec3 from[3];
@@ -1221,11 +1221,11 @@ const char* const kBfSoundConsoleTag = "sound.bfsound";
  
  
 inline SoundObjectTemplate* activeSoundTemplate()
-{
+/* RECON: unverified */ {
     return static_cast<SoundObjectTemplate*>(world::getActiveTemplate(9986001u));
 }
-inline ISoundObjectTemplate* soundTemplate() { return activeSoundTemplate(); }
-inline ISoundTemplate*       soundImpl()     { return getActiveSoundObjectTemplate(); }
+inline ISoundObjectTemplate* soundTemplate() /* RECON: unverified */ { return activeSoundTemplate(); }
+inline ISoundTemplate*       soundImpl()     /* RECON: unverified */ { return getActiveSoundObjectTemplate(); }
 
 }  
 
@@ -1287,7 +1287,7 @@ BF2_CONSOLE_PROPERTY_FN(volumeGroup, int, soundTemplate() != 0 && soundImpl() !=
 
  
  
-namespace {
+namespace /* RECON: unverified */ {
 
 inline bool facadeActive() { return g_bfSound != 0; }
 inline bool engineActive() { return getSoundEngineAccess() != 0; }
@@ -1513,9 +1513,9 @@ BF2_CONSOLE_PROPERTY_FN_VALUE(dopplerEffect, float, engineActive(),
 BF2_CONSOLE_METHOD_0_ACTIVE(removeAllTriggers, consoleRemoveAllTriggers, engineActive(), kBfSoundConsoleTag)
 BF2_CONSOLE_PROPERTY_FN_VALUE(interactiveMode, bool, engineActive(),
                         getSoundEngineAccess()->getInteractiveMode(), getSoundEngineAccess()->setInteractiveMode, kBfSoundConsoleTag)
-namespace { SoundInitializeBinding s_soundInitializeBinding; }
+namespace /* RECON: unverified */ { SoundInitializeBinding s_soundInitializeBinding; }
 BF2_CONSOLE_METHOD_1_VALUE_ACTIVE(addSound, consoleAddSound, facadeActive(), std::string, kBfSoundConsoleTag)
-namespace { SoundAddMenuSoundBinding s_soundAddMenuSoundBinding; }
+namespace /* RECON: unverified */ { SoundAddMenuSoundBinding s_soundAddMenuSoundBinding; }
 BF2_CONSOLE_METHOD_1_VALUE_ACTIVE(playSound, consolePlaySound, facadeActive(), std::string, kBfSoundConsoleTag)
 BF2_CONSOLE_METHOD_1_VALUE_ACTIVE(stopSound, consoleStopSound, facadeActive(), std::string, kBfSoundConsoleTag)
 BF2_CONSOLE_METHOD_5_VALUE_ACTIVE(tinnitusSetup, consoleTinnitusSetup, facadeActive(), std::string, float, float, float, float, kBfSoundConsoleTag)
@@ -1526,19 +1526,650 @@ BF2_CONSOLE_PROPERTY_FN_VALUE(showStats, bool, facadeActive(),
 BF2_CONSOLE_PROPERTY_FN_VALUE(showSoundSources, bool, facadeActive(),
                         g_bfSound->getShowSoundSources(), g_bfSound->setShowSoundSources, kBfSoundConsoleTag)
 BF2_CONSOLE_METHOD_2_VALUE_ACTIVE(setProperty, consoleSetProperty, facadeActive(), std::string, float, kBfSoundConsoleTag)
-namespace { SoundGetPropertyBinding s_soundGetPropertyBinding; }
+namespace /* RECON: unverified */ { SoundGetPropertyBinding s_soundGetPropertyBinding; }
 BF2_CONSOLE_METHOD_1_VALUE_ACTIVE(setReverb, consoleSetReverb, facadeActive(), std::string, kBfSoundConsoleTag)
 BF2_CONSOLE_METHOD_0_RET_ACTIVE(getAllSoundTemplates, consoleGetAllSoundTemplates, std::string, facadeActive(), kBfSoundConsoleTag)
-namespace { SoundTweakTemplateBinding s_soundTweakTemplateBinding; }
+namespace /* RECON: unverified */ { SoundTweakTemplateBinding s_soundTweakTemplateBinding; }
 namespace { SoundLoadMusicBinding s_soundLoadMusicBinding; }
 namespace { SoundPlayMusicBinding s_soundPlayMusicBinding; }
 namespace { SoundStopMusicBinding s_soundStopMusicBinding; }
 BF2_CONSOLE_METHOD_2_ACTIVE(setVolumeForGroup, consoleSetVolumeForGroup, facadeActive(), int, float, kBfSoundConsoleTag)
-namespace { SoundGetVolumeForGroupBinding s_soundGetVolumeForGroupBinding; }
-ConsoleObjectList& bfSoundConsoleObjects() { return consoleBindingList(kBfSoundConsoleTag); }
+namespace /* RECON: unverified */ { SoundGetVolumeForGroupBinding s_soundGetVolumeForGroupBinding; }
+ConsoleObjectList& bfSoundConsoleObjects() /* RECON: unverified */ { return consoleBindingList(kBfSoundConsoleTag); }
 
 }  
 }  
 
  
 BF2_CONSOLE_OBJECT("Sound", 2, 17)
+/* RECON: missing 33:10380 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass131::getObjectRangeAsString */
+/* RECON: missing 33:10795 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass144::getObjectRangeAsString */
+/* RECON: missing 33:11088 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass132::~ConsoleClass132 */
+/* RECON: missing 33:11307 dice::hfe::NullSound::play */
+/* RECON: missing 33:11357 dice::hfe::NullSoundEngine::addTrigger */
+/* RECON: missing 33:11411 dice::hfe::NullSound::playSample */
+/* RECON: missing 33:11414 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass165::isObjectActive */
+/* RECON: missing 33:11485 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass169::getObjectRange */
+/* RECON: missing 33:11545 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass135::~ConsoleClass135 */
+/* RECON: missing 33:11626 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass161::~ConsoleClass161 */
+/* RECON: missing 33:11635 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass166::~ConsoleClass166 */
+/* RECON: missing 33:11750 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass138::checkObjectRange */
+/* RECON: missing 33:11900 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass131::~ConsoleClass131 */
+/* RECON: missing 33:12073 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass182::getObjectRangeAsString */
+/* RECON: missing 33:12085 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass163::isObjectActive */
+/* RECON: missing 33:12137 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass137::checkObjectRange */
+/* RECON: missing 33:12190 dice::hfe::NullSoundTemplate::setConeOuterAngle */
+/* RECON: missing 33:12302 dice::hfe::NullSoundTemplate::setVolumeEnvelope */
+/* RECON: missing 33:12478 dice::hfe::BfSoundModule::release */
+/* RECON: missing 33:12480 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass179::getObjectRange */
+/* RECON: missing 33:12534 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass163::checkObjectRange */
+/* RECON: missing 33:12666 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass138::isObjectActive */
+/* RECON: missing 33:12703 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass182::objectHasRange */
+/* RECON: missing 33:13021 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass131::isObjectActive */
+/* RECON: missing 33:13065 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass175::executeObjectMethod */
+/* RECON: missing 33:13084 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass160::~ConsoleClass160 */
+/* RECON: missing 33:13282 dice::hfe::NullSoundTemplate::getRadius */
+/* RECON: missing 33:13328 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass176::objectHasRange */
+/* RECON: missing 33:13365 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass131::objectHasRange */
+/* RECON: missing 33:13371 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass173::getReturnValueAsString */
+/* RECON: missing 33:13680 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass163::~ConsoleClass163 */
+/* RECON: missing 33:13862 dice::hfe::NullSoundTemplate::setReverbLevel */
+/* RECON: missing 33:13981 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass145::objectHasRange */
+/* RECON: missing 33:14216 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass170::getReturnValueAsString */
+/* RECON: missing 33:14374 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass150::~ConsoleClass150 */
+/* RECON: missing 33:14391 dice::hfe::NullSoundEngine::setDopplerEffect */
+/* RECON: missing 33:14462 dice::hfe::NullSoundEngine::getVolumeForGroup */
+/* RECON: missing 33:14599 dice::hfe::NullSoundEngine::setListenerPosition */
+/* RECON: missing 33:14661 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass173::isObjectActive */
+/* RECON: missing 33:14701 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass177::isObjectActive */
+/* RECON: missing 33:14923 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass163::setArgFromString */
+/* RECON: missing 33:14940 dice::hfe::NullSoundEngine::get3dProviders */
+/* RECON: missing 33:15107 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass145::~ConsoleClass145 */
+/* RECON: missing 33:15146 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass128::getReturnValueAsString */
+/* RECON: missing 33:15262 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass182::getObjectRange */
+/* RECON: missing 33:15460 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass132::getObjectRangeAsString */
+/* RECON: missing 33:15544 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass177::objectHasRange */
+/* RECON: missing 33:15703 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass144::getReturnValueAsString */
+/* RECON: missing 33:15753 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass176::getObjectRange */
+/* RECON: missing 33:15810 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass165::executeObjectMethod */
+/* RECON: missing 33:15901 dice::hfe::NullSoundEngine::setVolumeForGroup */
+/* RECON: missing 33:15969 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass144::setArgFromString */
+/* RECON: missing 33:16000 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass146::isObjectActive */
+/* RECON: missing 33:16124 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass179::~ConsoleClass179 */
+/* RECON: missing 33:16298 dice::hfe::NullSoundTemplate::setMaxSamples */
+/* RECON: missing 33:16624 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass181::getReturnValueAsString */
+/* RECON: missing 33:16706 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass182::executeObjectMethod */
+/* RECON: missing 33:16710 dice::hfe::NullSoundEngine::removeAllTriggers */
+/* RECON: missing 33:16717 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass176::executeObjectMethod */
+/* RECON: missing 33:16763 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass174::~ConsoleClass174 */
+/* RECON: missing 33:17120 dice::hfe::NullSound::playSampleAt */
+/* RECON: missing 33:17133 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass135::~ConsoleClass135 */
+/* RECON: missing 33:17283 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass162::getObjectRange */
+/* RECON: missing 33:17368 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass145::checkObjectRange */
+/* RECON: missing 33:17431 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass162::setArgFromString */
+/* RECON: missing 33:17526 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass184::executeObjectMethod */
+/* RECON: missing 33:17527 dice::hfe::NullSoundTemplate::getMinDistance */
+/* RECON: missing 33:17564 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass162::executeObjectMethod */
+/* RECON: missing 33:17580 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass143::isObjectActive */
+/* RECON: missing 33:17605 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass147::executeObjectMethod */
+/* RECON: missing 33:17840 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass137::getObjectRangeAsString */
+/* RECON: missing 33:17849 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass151::~ConsoleClass151 */
+/* RECON: missing 33:17856 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass130::checkObjectRange */
+/* RECON: missing 33:17912 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass165::getReturnValueAsString */
+/* RECON: missing 33:17985 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass147::getObjectRange */
+/* RECON: missing 33:18064 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass179::~ConsoleClass179 */
+/* RECON: missing 33:18092 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass177::setArgFromString */
+/* RECON: missing 33:18237 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass162::objectHasRange */
+/* RECON: missing 33:18289 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass178::getReturnValueAsString */
+/* RECON: missing 33:18378 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass149::~ConsoleClass149 */
+/* RECON: missing 33:18470 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass137::getReturnValueAsString */
+/* RECON: missing 33:18717 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass172::getObjectRange */
+/* RECON: missing 33:18881 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass180::objectHasRange */
+/* RECON: missing 33:18957 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass161::isObjectActive */
+/* RECON: missing 33:18995 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass165::checkObjectRange */
+/* RECON: missing 33:19030 dice::hfe::NullSoundEngine::setSoundTrace */
+/* RECON: missing 33:19213 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass163::~ConsoleClass163 */
+/* RECON: missing 33:19503 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass129::getReturnValueAsString */
+/* RECON: missing 33:19681 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass145::getReturnValueAsString */
+/* RECON: missing 33:19774 dice::hfe::NullSoundEngine::getStats */
+/* RECON: missing 33:19854 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass134::getObjectRange */
+/* RECON: missing 33:19914 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass146::checkObjectRange */
+/* RECON: missing 33:19921 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass161::executeObjectMethod */
+/* RECON: missing 33:20108 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass177::executeObjectMethod */
+/* RECON: missing 33:20202 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass145::~ConsoleClass145 */
+/* RECON: missing 33:20365 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass180::getReturnValueAsString */
+/* RECON: missing 33:20539 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass127::executeObjectMethod */
+/* RECON: missing 33:20571 dice::hfe::NullSoundEngine::loadSoundFiles */
+/* RECON: missing 33:20853 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass136::isObjectActive */
+/* RECON: missing 33:21032 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass144::~ConsoleClass144 */
+/* RECON: missing 33:21114 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass159::getObjectRange */
+/* RECON: missing 33:21210 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass167::objectHasRange */
+/* RECON: missing 33:21237 dice::hfe::NullSoundEngine::stopTinnitus */
+/* RECON: missing 33:21386 dice::hfe::NullSoundTemplate::getVolume */
+/* RECON: missing 33:21699 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass136::checkObjectRange */
+/* RECON: missing 33:21759 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass150::objectHasRange */
+/* RECON: missing 33:21767 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass178::checkObjectRange */
+/* RECON: missing 33:21786 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass135::getReturnValueAsString */
+/* RECON: missing 33:21856 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass183::setArgFromString */
+/* RECON: missing 33:21872 _ZSt24__uninitialized_copy_auxIN9__gnu_cxx17__normal_iteratorIPN4dice3hfe16SingletonRegInfoESt6vectorIS4_SaIS4_EEEES9_ET0_T_SB_SA_12__false_type */
+/* RECON: missing 33:21919 dice::hfe::NullSound::stop */
+/* RECON: missing 33:21940 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass179::getObjectRangeAsString */
+/* RECON: missing 33:21965 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass148::isObjectActive */
+/* RECON: missing 33:22639 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass170::getObjectRangeAsString */
+/* RECON: missing 33:22641 dice::hfe::NullSoundTemplate::setConeOuterVolume */
+/* RECON: missing 33:22727 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass169::executeObjectMethod */
+/* RECON: missing 33:22731 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass170::setArgFromString */
+/* RECON: missing 33:22960 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass161::getObjectRangeAsString */
+/* RECON: missing 33:22977 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass181::executeObjectMethod */
+/* RECON: missing 33:23038 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass150::~ConsoleClass150 */
+/* RECON: missing 33:23043 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass175::~ConsoleClass175 */
+/* RECON: missing 33:23168 dice::hfe::NullSound::isPlaying */
+/* RECON: missing 33:23199 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass134::executeObjectMethod */
+/* RECON: missing 33:23280 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass183::getObjectRange */
+/* RECON: missing 33:23356 dice::hfe::NullSoundTemplate::getVolumeEnvelope */
+/* RECON: missing 33:23416 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass127::setArgFromString */
+/* RECON: missing 33:23482 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass151::~ConsoleClass151 */
+/* RECON: missing 33:23633 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass175::checkObjectRange */
+/* RECON: missing 33:23639 dice::hfe::NullSound::getUserData */
+/* RECON: missing 33:23670 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass137::getObjectRange */
+/* RECON: missing 33:23672 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass142::~ConsoleClass142 */
+/* RECON: missing 33:23752 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass159::~ConsoleClass159 */
+/* RECON: missing 33:23774 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass130::executeObjectMethod */
+/* RECON: missing 33:23998 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass138::objectHasRange */
+/* RECON: missing 33:23999 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass148::objectHasRange */
+/* RECON: missing 33:24082 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass174::getReturnValueAsString */
+/* RECON: missing 33:24096 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass132::getObjectDeltaAsString */
+/* RECON: missing 33:24138 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass178::setArgFromString */
+/* RECON: missing 33:24143 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass132::getObjectRange */
+/* RECON: missing 33:24158 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass171::getObjectRangeAsString */
+/* RECON: missing 33:24252 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass142::setArgFromString */
+/* RECON: missing 33:24369 dice::hfe::NullSound::addRef */
+/* RECON: missing 33:24409 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass167::setArgFromString */
+/* RECON: missing 33:24472 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass167::~ConsoleClass167 */
+/* RECON: missing 33:24877 dice::hfe::NullSoundEngine::stopAllSamples */
+/* RECON: missing 33:24934 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass151::getObjectRangeAsString */
+/* RECON: missing 33:24963 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass133::objectHasRange */
+/* RECON: missing 33:25005 dice::hfe::NullSoundTemplate::getConeOuterVolume */
+/* RECON: missing 33:25014 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass146::getObjectRangeAsString */
+/* RECON: missing 33:25057 dice::hfe::NullSound::getParent */
+/* RECON: missing 33:25117 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass146::~ConsoleClass146 */
+/* RECON: missing 33:25122 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass143::~ConsoleClass143 */
+/* RECON: missing 33:25584 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass151::objectHasRange */
+/* RECON: missing 33:25619 dice::hfe::NullSound::getVolumeEvaluator */
+/* RECON: missing 33:25640 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass138::getObjectRange */
+/* RECON: missing 33:25649 dice::hfe::NullSoundEngine::getIsUnderwater */
+/* RECON: missing 33:25678 dice::hfe::NullSound::playAt */
+/* RECON: missing 33:25837 dice::hfe::BfSoundModule::queryInterface */
+/* RECON: missing 33:26303 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass144::~ConsoleClass144 */
+/* RECON: missing 33:26315 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass177::~ConsoleClass177 */
+/* RECON: missing 33:26457 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass170::isObjectActive */
+/* RECON: missing 33:26463 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass151::getObjectRange */
+/* RECON: missing 33:26500 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass148::checkObjectRange */
+/* RECON: missing 33:26579 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass165::~ConsoleClass165 */
+/* RECON: missing 33:26611 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass184::isObjectActive */
+/* RECON: missing 33:26672 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass130::isObjectActive */
+/* RECON: missing 33:26857 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass178::~ConsoleClass178 */
+/* RECON: missing 33:26891 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass135::objectHasRange */
+/* RECON: missing 33:27067 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass173::~ConsoleClass173 */
+/* RECON: missing 33:27112 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass130::getReturnValueAsString */
+/* RECON: missing 33:27259 _ZNSt6vectorIN4dice3hfe16SingletonRegInfoESaIS2_EE13_M_insert_auxEN9__gnu_cxx17__normal_iteratorIPS2_S4_EERKS2_ */
+/* RECON: missing 33:27314 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass161::checkObjectRange */
+/* RECON: missing 33:27424 dice::hfe::NullSoundTemplate::setFilename */
+/* RECON: missing 33:27443 dice::hfe::NullSoundTemplate::checkSampleAvailable */
+/* RECON: missing 33:27514 dice::hfe::NullSoundEngine::setIsUnderwater */
+/* RECON: missing 33:27566 dice::hfe::NullSoundEngine::setInteractiveMode */
+/* RECON: missing 33:27594 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass175::objectHasRange */
+/* RECON: missing 33:27667 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass180::getObjectRange */
+/* RECON: missing 33:27873 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass128::getObjectRange */
+/* RECON: missing 33:28034 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass147::objectHasRange */
+/* RECON: missing 33:28090 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass142::getObjectRange */
+/* RECON: missing 33:28155 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass163::objectHasRange */
+/* RECON: missing 33:28210 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass137::executeObjectMethod */
+/* RECON: missing 33:28273 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass160::getReturnValueAsString */
+/* RECON: missing 33:28335 dice::hfe::NullSoundTemplate::setRadius */
+/* RECON: missing 33:28428 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass171::getReturnValueAsString */
+/* RECON: missing 33:28609 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass130::getObjectRange */
+/* RECON: missing 33:28614 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass136::~ConsoleClass136 */
+/* RECON: missing 33:28621 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass159::getObjectRangeAsString */
+/* RECON: missing 33:28701 dice::hfe::NullSoundTemplate::createSound */
+/* RECON: missing 33:28882 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass174::executeObjectMethod */
+/* RECON: missing 33:28949 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass180::~ConsoleClass180 */
+/* RECON: missing 33:28994 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass163::getObjectRange */
+/* RECON: missing 33:29166 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass134::getObjectDeltaAsString */
+/* RECON: missing 33:29231 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass171::setArgFromString */
+/* RECON: missing 33:29302 dice::hfe::NullSoundEngine::setListenerReverb */
+/* RECON: missing 33:29376 dice::hfe::NullSound::playSample */
+/* RECON: missing 33:29554 dice::hfe::NullSoundEngine::setProfilerClient */
+/* RECON: missing 33:29667 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass184::getReturnValueAsString */
+/* RECON: missing 33:29857 dice::hfe::NullSound::getSoundFlags */
+/* RECON: missing 33:29956 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass172::getObjectRangeAsString */
+/* RECON: missing 33:30026 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass149::getObjectDeltaAsString */
+/* RECON: missing 33:30042 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass180::checkObjectRange */
+/* RECON: missing 33:30140 dice::hfe::NullSoundEngine::loadMusic */
+/* RECON: missing 33:30255 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass132::objectHasRange */
+/* RECON: missing 33:30288 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass131::getReturnValueAsString */
+/* RECON: missing 33:30299 dice::hfe::NullSoundTemplate::NullSoundTemplate */
+/* RECON: missing 33:30320 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass143::getReturnValueAsString */
+/* RECON: missing 33:30385 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass169::getObjectRangeAsString */
+/* RECON: missing 33:30427 dice::hfe::NullSoundTemplate::getPosition */
+/* RECON: missing 33:30473 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass168::getReturnValueAsString */
+/* RECON: missing 33:30793 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass143::setArgFromString */
+/* RECON: missing 33:30948 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass168::executeObjectMethod */
+/* RECON: missing 33:31035 dice::hfe::NullSoundTemplate::setPosition */
+/* RECON: missing 33:31188 dice::hfe::NullSoundEngine::shutdown */
+/* RECON: missing 33:31209 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass149::checkObjectRange */
+/* RECON: missing 33:31309 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass170::executeObjectMethod */
+/* RECON: missing 33:31324 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass160::isObjectActive */
+/* RECON: missing 33:31555 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass129::checkObjectRange */
+/* RECON: missing 33:31611 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass147::getObjectRangeAsString */
+/* RECON: missing 33:31671 dice::hfe::NullSound::setObstructionEvaluator */
+/* RECON: missing 33:31807 dice::hfe::NullSoundTemplate::getVolumeEvaluator */
+/* RECON: missing 33:31855 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass150::getReturnValueAsString */
+/* RECON: missing 33:31992 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass136::getObjectRange */
+/* RECON: missing 33:32047 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass168::setArgFromString */
+/* RECON: missing 33:32238 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass136::getObjectRangeAsString */
+/* RECON: missing 33:32282 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass137::~ConsoleClass137 */
+/* RECON: missing 33:32303 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass165::~ConsoleClass165 */
+/* RECON: missing 33:32309 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass127::getObjectRangeAsString */
+/* RECON: missing 33:32392 dice::hfe::NullSoundTemplate::getFilename */
+/* RECON: missing 33:32452 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass182::setArgFromString */
+/* RECON: missing 33:32643 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass181::getObjectRangeAsString */
+/* RECON: missing 33:32692 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass181::checkObjectRange */
+/* RECON: missing 33:32809 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass129::~ConsoleClass129 */
+/* RECON: missing 33:32853 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass135::executeObjectMethod */
+/* RECON: missing 33:32866 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass127::isObjectActive */
+/* RECON: missing 33:33053 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass128::getObjectRangeAsString */
+/* RECON: missing 33:33057 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass142::~ConsoleClass142 */
+/* RECON: missing 33:33077 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass172::setArgFromString */
+/* RECON: missing 33:33171 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass172::~ConsoleClass172 */
+/* RECON: missing 33:33175 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass183::getReturnValueAsString */
+/* RECON: missing 33:33252 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass167::executeObjectMethod */
+/* RECON: missing 33:33392 dice::hfe::NullSoundTemplate::getIs3dSound */
+/* RECON: missing 33:33487 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass166::setArgFromString */
+/* RECON: missing 33:33489 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass136::setArgFromString */
+/* RECON: missing 33:33552 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass148::getReturnValueAsString */
+/* RECON: missing 33:33568 dice::hfe::NullSoundEngine::setSoundFileIO */
+/* RECON: missing 33:33825 dice::hfe::NullSoundEngine::getListenerReverb */
+/* RECON: missing 33:33874 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass136::getReturnValueAsString */
+/* RECON: missing 33:33914 dice::hfe::NullSoundEngine::setTinnitusSound */
+/* RECON: missing 33:34081 dice::hfe::NullSoundTemplate::getDirection */
+/* RECON: missing 33:34218 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass174::checkObjectRange */
+/* RECON: missing 33:34279 _ZNSt6vectorIN4dice3hfe12ClassRegInfoESaIS2_EE13_M_insert_auxEN9__gnu_cxx17__normal_iteratorIPS2_S4_EERKS2_ */
+/* RECON: missing 33:34286 dice::hfe::NullSoundEngine::NullSoundEngine */
+/* RECON: missing 33:34539 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass176::isObjectActive */
+/* RECON: missing 33:34653 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass171::executeObjectMethod */
+/* RECON: missing 33:34700 dice::hfe::NullSoundTemplate::setVolume */
+/* RECON: missing 33:34729 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass137::setArgFromString */
+/* RECON: missing 33:34817 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass130::getObjectRangeAsString */
+/* RECON: missing 33:35083 dice::hfe::NullSoundTemplate::setPitchEnvelope */
+/* RECON: missing 33:35184 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass149::objectHasRange */
+/* RECON: missing 33:35228 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass145::getObjectRange */
+/* RECON: missing 33:35265 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass130::setArgFromString */
+/* RECON: missing 33:35397 dice::hfe::NullSoundTemplate::getFilenames */
+/* RECON: missing 33:35456 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass183::objectHasRange */
+/* RECON: missing 33:35571 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass166::getReturnValueAsString */
+/* RECON: missing 33:35875 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass127::getReturnValueAsString */
+/* RECON: missing 33:35936 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass138::setArgFromString */
+/* RECON: missing 33:35991 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass146::getReturnValueAsString */
+/* RECON: missing 33:36135 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass128::isObjectActive */
+/* RECON: missing 33:36413 dice::hfe::NullSoundTemplate::setPan */
+/* RECON: missing 33:36480 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass173::~ConsoleClass173 */
+/* RECON: missing 33:36526 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass177::getObjectRange */
+/* RECON: missing 33:36548 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass179::objectHasRange */
+/* RECON: missing 33:36557 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass160::setArgFromString */
+/* RECON: missing 33:36582 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass135::getObjectRangeAsString */
+/* RECON: missing 33:36596 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass179::checkObjectRange */
+/* RECON: missing 33:36634 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass166::~ConsoleClass166 */
+/* RECON: missing 33:36673 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass161::setArgFromString */
+/* RECON: missing 33:36836 dice::hfe::BfSoundModule::getRef */
+/* RECON: missing 33:36868 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass162::getObjectRangeAsString */
+/* RECON: missing 33:36874 dice::hfe::NullSound::playAt */
+/* RECON: missing 33:36907 dice::hfe::NullSoundTemplate::addRef */
+/* RECON: missing 33:36924 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass135::setArgFromString */
+/* RECON: missing 33:37005 dice::hfe::NullSoundTemplate::setFilenames */
+/* RECON: missing 33:37019 dice::hfe::NullSoundEngine::setReverb */
+/* RECON: missing 33:37030 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass134::setArgFromString */
+/* RECON: missing 33:37197 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass169::objectHasRange */
+/* RECON: missing 33:37200 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass147::isObjectActive */
+/* RECON: missing 33:37219 dice::hfe::NullSoundEngine::startTinnitus */
+/* RECON: missing 33:37269 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass142::checkObjectRange */
+/* RECON: missing 33:37317 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass137::isObjectActive */
+/* RECON: missing 33:37320 dice::hfe::NullSoundEngine::setListenerVelocity */
+/* RECON: missing 33:37401 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass148::getObjectRange */
+/* RECON: missing 33:37412 dice::hfe::NullSoundEngine::playMusic */
+/* RECON: missing 33:37573 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass171::objectHasRange */
+/* RECON: missing 33:37806 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass180::~ConsoleClass180 */
+/* RECON: missing 33:37846 dice::hfe::NullSoundTemplate::getStopType */
+/* RECON: missing 33:37882 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass176::~ConsoleClass176 */
+/* RECON: missing 33:37913 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass179::executeObjectMethod */
+/* RECON: missing 33:37962 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass132::~ConsoleClass132 */
+/* RECON: missing 33:38048 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass132::getReturnValueAsString */
+/* RECON: missing 33:38116 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass160::~ConsoleClass160 */
+/* RECON: missing 33:38195 dice::hfe::ClassFactory */
+/* RECON: missing 33:38236 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass168::getObjectRange */
+/* RECON: missing 33:38285 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass130::~ConsoleClass130 */
+/* RECON: missing 33:38352 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass150::isObjectActive */
+/* RECON: missing 33:38366 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass176::setArgFromString */
+/* RECON: missing 33:38393 dice::hfe::NullSoundEngine::update */
+/* RECON: missing 33:38518 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass178::getObjectRange */
+/* RECON: missing 33:38598 dice::hfe::NullSoundTemplate::getConeInnerAngle */
+/* RECON: missing 33:38756 dice::hfe::NullSoundEngine::setSWReverb */
+/* RECON: missing 33:38780 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass147::~ConsoleClass147 */
+/* RECON: missing 33:38784 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass148::~ConsoleClass148 */
+/* RECON: missing 33:38833 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass165::setArgFromString */
+/* RECON: missing 33:38890 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass184::~ConsoleClass184 */
+/* RECON: missing 33:39187 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass133::getObjectRangeAsString */
+/* RECON: missing 33:39440 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass175::setArgFromString */
+/* RECON: missing 33:39489 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass169::setArgFromString */
+/* RECON: missing 33:39631 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass174::getObjectRange */
+/* RECON: missing 33:39719 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass137::objectHasRange */
+/* RECON: missing 33:39761 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass129::setArgFromString */
+/* RECON: missing 33:39789 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass160::getObjectRangeAsString */
+/* RECON: missing 33:39793 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass175::getReturnValueAsString */
+/* RECON: missing 33:39836 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass160::getObjectRange */
+/* RECON: missing 33:39907 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass168::~ConsoleClass168 */
+/* RECON: missing 33:39940 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass149::getObjectRange */
+/* RECON: missing 33:40041 _ZSt24__uninitialized_copy_auxIN9__gnu_cxx17__normal_iteratorIPN4dice3hfe12ClassRegInfoESt6vectorIS4_SaIS4_EEEES9_ET0_T_SB_SA_12__false_type */
+/* RECON: missing 33:40044 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass128::setArgFromString */
+/* RECON: missing 33:40096 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass143::getObjectRange */
+/* RECON: missing 33:40151 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass131::executeObjectMethod */
+/* RECON: missing 33:40178 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass182::checkObjectRange */
+/* RECON: missing 33:40185 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass174::~ConsoleClass174 */
+/* RECON: missing 33:40270 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass135::getObjectDeltaAsString */
+/* RECON: missing 33:40313 dice::hfe::NullSoundEngine::isInitialized */
+/* RECON: missing 33:40392 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass174::isObjectActive */
+/* RECON: missing 33:40438 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass170::checkObjectRange */
+/* RECON: missing 33:40498 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass138::executeObjectMethod */
+/* RECON: missing 33:40693 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass133::executeObjectMethod */
+/* RECON: missing 33:40709 dice::hfe::NullSoundTemplate::getVolumeGroup */
+/* RECON: missing 33:41048 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass181::~ConsoleClass181 */
+/* RECON: missing 33:41104 dice::hfe::NullSoundTemplate::getGlobalEffectLevel */
+/* RECON: missing 33:41321 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass178::executeObjectMethod */
+/* RECON: missing 33:41448 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass171::getObjectRange */
+/* RECON: missing 33:41501 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass144::objectHasRange */
+/* RECON: missing 33:41619 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass133::checkObjectRange */
+/* RECON: missing 33:41671 dice::hfe::NullSound::release */
+/* RECON: missing 33:41794 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass170::objectHasRange */
+/* RECON: missing 33:41833 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass129::executeObjectMethod */
+/* RECON: missing 33:41892 dice::hfe::NullSound::getPitchEvaluator */
+/* RECON: missing 33:41893 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass151::isObjectActive */
+/* RECON: missing 33:41945 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass127::objectHasRange */
+/* RECON: missing 33:42021 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass136::executeObjectMethod */
+/* RECON: missing 33:42049 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass170::getObjectRange */
+/* RECON: missing 33:42242 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass184::objectHasRange */
+/* RECON: missing 33:42249 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass159::checkObjectRange */
+/* RECON: missing 33:42273 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass151::executeObjectMethod */
+/* RECON: missing 33:42300 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass131::getObjectRange */
+/* RECON: missing 33:42383 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass169::~ConsoleClass169 */
+/* RECON: missing 33:42396 dice::hfe::NullSoundTemplate::getMaxSamples */
+/* RECON: missing 33:42506 dice::hfe::NullSoundTemplate::setVolumeGroup */
+/* RECON: missing 33:42546 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass175::isObjectActive */
+/* RECON: missing 33:42771 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass132::executeObjectMethod */
+/* RECON: missing 33:42870 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass143::checkObjectRange */
+/* RECON: missing 33:42897 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass176::getObjectRangeAsString */
+/* RECON: missing 33:43209 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass171::~ConsoleClass171 */
+/* RECON: missing 33:43350 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass166::isObjectActive */
+/* RECON: missing 33:43367 dice::hfe::NullSoundTemplate::getPitch */
+/* RECON: missing 33:43399 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass166::checkObjectRange */
+/* RECON: missing 33:43650 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass172::checkObjectRange */
+/* RECON: missing 33:43799 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass136::objectHasRange */
+/* RECON: missing 33:43952 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass160::objectHasRange */
+/* RECON: missing 33:44037 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass165::objectHasRange */
+/* RECON: missing 33:44051 dice::hfe::NullSoundEngine::createTemplate */
+/* RECON: missing 33:44123 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass147::~ConsoleClass147 */
+/* RECON: missing 33:44209 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass181::setArgFromString */
+/* RECON: missing 33:44310 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass168::~ConsoleClass168 */
+/* RECON: missing 33:44317 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass163::executeObjectMethod */
+/* RECON: missing 33:44368 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass168::getObjectRangeAsString */
+/* RECON: missing 33:44386 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass142::executeObjectMethod */
+/* RECON: missing 33:44430 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass146::objectHasRange */
+/* RECON: missing 33:44519 dice::hfe::NullSoundTemplate::setHalfVolumeDistance */
+/* RECON: missing 33:44619 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass148::getObjectDeltaAsString */
+/* RECON: missing 33:44658 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass147::getObjectDeltaAsString */
+/* RECON: missing 33:44695 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass182::~ConsoleClass182 */
+/* RECON: missing 33:44780 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass176::checkObjectRange */
+/* RECON: missing 33:44875 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass149::executeObjectMethod */
+/* RECON: missing 33:45029 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass143::objectHasRange */
+/* RECON: missing 33:45085 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass166::objectHasRange */
+/* RECON: missing 33:45093 dice::hfe::NullSoundTemplate::setLoopCount */
+/* RECON: missing 33:45483 dice::hfe::NullSoundEngine::stopMusic */
+/* RECON: missing 33:45519 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass127::~ConsoleClass127 */
+/* RECON: missing 33:45663 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass150::setArgFromString */
+/* RECON: missing 33:45678 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass144::getObjectDeltaAsString */
+/* RECON: missing 33:45869 dice::hfe::NullSound::setUserData */
+/* RECON: missing 33:45889 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass147::setArgFromString */
+/* RECON: missing 33:46020 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass181::getObjectRange */
+/* RECON: missing 33:46031 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass132::setArgFromString */
+/* RECON: missing 33:46068 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass159::getReturnValueAsString */
+/* RECON: missing 33:46136 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass163::getReturnValueAsString */
+/* RECON: missing 33:46206 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass131::~ConsoleClass131 */
+/* RECON: missing 33:46286 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass180::setArgFromString */
+/* RECON: missing 33:46365 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass175::getObjectRangeAsString */
+/* RECON: missing 33:46378 dice::hfe::NullSoundTemplate::setDirection */
+/* RECON: missing 33:46452 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass138::getObjectRangeAsString */
+/* RECON: missing 33:46540 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass134::getObjectRangeAsString */
+/* RECON: missing 33:46752 dice::hfe::NullSound::setVolumeEvaluator */
+/* RECON: missing 33:46800 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass151::checkObjectRange */
+/* RECON: missing 33:46939 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass184::getObjectRange */
+/* RECON: missing 33:46942 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass183::isObjectActive */
+/* RECON: missing 33:46989 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass171::checkObjectRange */
+/* RECON: missing 33:46995 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass169::getReturnValueAsString */
+/* RECON: missing 33:47005 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass173::objectHasRange */
+/* RECON: missing 33:47101 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass178::isObjectActive */
+/* RECON: missing 33:47268 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass146::getObjectRange */
+/* RECON: missing 33:47349 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass142::getReturnValueAsString */
+/* RECON: missing 33:47363 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass148::setArgFromString */
+/* RECON: missing 33:47399 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass149::~ConsoleClass149 */
+/* RECON: missing 33:47414 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass172::getReturnValueAsString */
+/* RECON: missing 33:47547 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass129::getObjectRangeAsString */
+/* RECON: missing 33:47641 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass150::getObjectRangeAsString */
+/* RECON: missing 33:47670 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass169::~ConsoleClass169 */
+/* RECON: missing 33:47789 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass129::getObjectRange */
+/* RECON: missing 33:47809 dice::hfe::NullSoundEngine::getDopplerEffect */
+/* RECON: missing 33:47811 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass148::~ConsoleClass148 */
+/* RECON: missing 33:47822 dice::hfe::NullSoundEngine::getProperty */
+/* RECON: missing 33:47855 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass163::getObjectRangeAsString */
+/* RECON: missing 33:47937 dice::hfe::NullSoundEngine::setProperty */
+/* RECON: missing 33:48423 dice::hfe::NullSound::setSoundFlags */
+/* RECON: missing 33:48566 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass147::getReturnValueAsString */
+/* RECON: missing 33:48590 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass159::objectHasRange */
+/* RECON: missing 33:48741 dice::hfe::NullSoundEngine::setListenerOrientation */
+/* RECON: missing 33:48793 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass134::isObjectActive */
+/* RECON: missing 33:48857 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass177::checkObjectRange */
+/* RECON: missing 33:48873 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass178::getObjectRangeAsString */
+/* RECON: missing 33:49021 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass167::getReturnValueAsString */
+/* RECON: missing 33:49164 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass143::~ConsoleClass143 */
+/* RECON: missing 33:49329 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass149::setArgFromString */
+/* RECON: missing 33:49363 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass144::executeObjectMethod */
+/* RECON: missing 33:49411 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass160::checkObjectRange */
+/* RECON: missing 33:49458 dice::hfe::NullSoundTemplate::getFlags */
+/* RECON: missing 33:49461 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass145::setArgFromString */
+/* RECON: missing 33:49740 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass173::setArgFromString */
+/* RECON: missing 33:49761 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass131::getObjectDeltaAsString */
+/* RECON: missing 33:49776 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass144::isObjectActive */
+/* RECON: missing 33:49963 dice::hfe::NullSoundEngine::getEaxVersion */
+/* RECON: missing 33:49983 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass181::~ConsoleClass181 */
+/* RECON: missing 33:49997 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass168::isObjectActive */
+/* RECON: missing 33:50149 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass177::getObjectRangeAsString */
+/* RECON: missing 33:50174 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass138::~ConsoleClass138 */
+/* RECON: missing 33:50300 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass183::executeObjectMethod */
+/* RECON: missing 33:50302 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass165::getObjectRangeAsString */
+/* RECON: missing 33:50366 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass182::~ConsoleClass182 */
+/* RECON: missing 33:50522 dice::hfe::NullSoundEngine::getQualityLevel */
+/* RECON: missing 33:50552 dice::hfe::NullSoundEngine::queryPlayingSamples */
+/* RECON: missing 33:50629 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass169::checkObjectRange */
+/* RECON: missing 33:50718 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass167::getObjectRange */
+/* RECON: missing 33:50753 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass176::~ConsoleClass176 */
+/* RECON: missing 33:50913 dice::hfe::NullSoundTemplate::getPitchEvaluator */
+/* RECON: missing 33:51081 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass146::setArgFromString */
+/* RECON: missing 33:51114 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass183::getObjectRangeAsString */
+/* RECON: missing 33:51220 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass145::executeObjectMethod */
+/* RECON: missing 33:51373 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass180::isObjectActive */
+/* RECON: missing 33:51390 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass160::executeObjectMethod */
+/* RECON: missing 33:51474 dice::hfe::NullSound::setPitchEvaluator */
+/* RECON: missing 33:51589 _ZNSt10_List_baseIPN4dice3hfe13ConsoleObjectESaIS3_EE7__clearEv */
+/* RECON: missing 33:51591 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass161::getObjectRange */
+/* RECON: missing 33:51747 dice::hfe::NullSound::play */
+/* RECON: missing 33:51754 dice::hfe::NullSound::forceStop */
+/* RECON: missing 33:51835 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass133::getObjectRange */
+/* RECON: missing 33:51902 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass151::setArgFromString */
+/* RECON: missing 33:51923 dice::hfe::NullSoundTemplate::getLoopCount */
+/* RECON: missing 33:52045 dice::hfe::NullSound::getObstructionEvaluator */
+/* RECON: missing 33:52063 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass130::objectHasRange */
+/* RECON: missing 33:52097 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass179::getReturnValueAsString */
+/* RECON: missing 33:52137 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass172::objectHasRange */
+/* RECON: missing 33:52223 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass170::~ConsoleClass170 */
+/* RECON: missing 33:52343 dice::hfe::NullSoundTemplate::setGlobalEffectLevel */
+/* RECON: missing 33:52404 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass181::isObjectActive */
+/* RECON: missing 33:52447 dice::hfe::NullSound::setParent */
+/* RECON: missing 33:52453 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass166::executeObjectMethod */
+/* RECON: missing 33:52472 dice::hfe::NullSoundEngine::setMasterVolume */
+/* RECON: missing 33:52499 dice::hfe::NullSoundEngine::stopAmbient */
+/* RECON: missing 33:52501 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass184::setArgFromString */
+/* RECON: missing 33:52629 dice::hfe::NullSoundEngine::getListenerOrientationFacing */
+/* RECON: missing 33:52745 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass138::getReturnValueAsString */
+/* RECON: missing 33:53088 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass171::~ConsoleClass171 */
+/* RECON: missing 33:53205 dice::hfe::NullSoundTemplate::getConeOuterAngle */
+/* RECON: missing 33:53328 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass149::isObjectActive */
+/* RECON: missing 33:53329 dice::hfe::NullSoundEngine::setUnderwaterOcclusion */
+/* RECON: missing 33:53520 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass131::checkObjectRange */
+/* RECON: missing 33:53682 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass180::executeObjectMethod */
+/* RECON: missing 33:53721 dice::hfe::NullSoundEngine::getListenerOrientationUp */
+/* RECON: missing 33:53766 dice::hfe::NullSoundEngine::initialize */
+/* RECON: missing 33:54015 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass183::~ConsoleClass183 */
+/* RECON: missing 33:54023 dice::hfe::NullSoundTemplate::getPan */
+/* RECON: missing 33:54239 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass170::~ConsoleClass170 */
+/* RECON: missing 33:54352 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass148::executeObjectMethod */
+/* RECON: missing 33:54432 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass132::checkObjectRange */
+/* RECON: missing 33:54459 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass175::~ConsoleClass175 */
+/* RECON: missing 33:54473 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass182::getReturnValueAsString */
+/* RECON: missing 33:54568 dice::hfe::NullSound::getTemplate */
+/* RECON: missing 33:54918 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass127::checkObjectRange */
+/* RECON: missing 33:54956 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass172::executeObjectMethod */
+/* RECON: missing 33:55191 dice::hfe::NullSoundEngine::playAmbient */
+/* RECON: missing 33:55422 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass169::isObjectActive */
+/* RECON: missing 33:55449 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass162::isObjectActive */
+/* RECON: missing 33:55523 dice::hfe::NullSoundEngine::getListenerVelocity */
+/* RECON: missing 33:55564 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass173::getObjectRange */
+/* RECON: missing 33:55649 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass151::getReturnValueAsString */
+/* RECON: missing 33:55909 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass136::~ConsoleClass136 */
+/* RECON: missing 33:56055 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass144::checkObjectRange */
+/* RECON: missing 33:56316 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass137::~ConsoleClass137 */
+/* RECON: missing 33:56318 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass172::~ConsoleClass172 */
+/* RECON: missing 33:56358 dice::hfe::NullSoundEngine::getUnderwaterOcclusion */
+/* RECON: missing 33:56445 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass182::isObjectActive */
+/* RECON: missing 33:56574 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass134::objectHasRange */
+/* RECON: missing 33:56752 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass134::~ConsoleClass134 */
+/* RECON: missing 33:56754 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass142::isObjectActive */
+/* RECON: missing 33:56865 dice::hfe::NullSound::playSampleAt */
+/* RECON: missing 33:56922 dice::hfe::NullSoundEngine::getTrigger */
+/* RECON: missing 33:56964 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass146::executeObjectMethod */
+/* RECON: missing 33:57042 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass135::isObjectActive */
+/* RECON: missing 33:57231 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass142::objectHasRange */
+/* RECON: missing 33:57372 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass173::checkObjectRange */
+/* RECON: missing 33:57551 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass129::objectHasRange */
+/* RECON: missing 33:57584 dice::hfe::NullSoundTemplate::setFlags */
+/* RECON: missing 33:57594 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass167::isObjectActive */
+/* RECON: missing 33:57668 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass162::getReturnValueAsString */
+/* RECON: missing 33:57735 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass177::~ConsoleClass177 */
+/* RECON: missing 33:57811 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass133::setArgFromString */
+/* RECON: missing 33:57846 dice::hfe::NullSoundEngine::getListenerPosition */
+/* RECON: missing 33:57848 dice::hfe::NullSoundTemplate::setPitch */
+/* RECON: missing 33:58541 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass150::getObjectDeltaAsString */
+/* RECON: missing 33:58627 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass180::getObjectRangeAsString */
+/* RECON: missing 33:58701 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass150::checkObjectRange */
+/* RECON: missing 33:58751 dice::hfe::BfSoundModule::addRef */
+/* RECON: missing 33:58840 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass176::getReturnValueAsString */
+/* RECON: missing 33:58843 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass162::~ConsoleClass162 */
+/* RECON: missing 33:58872 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass128::~ConsoleClass128 */
+/* RECON: missing 33:58923 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass183::checkObjectRange */
+/* RECON: missing 33:59052 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass138::~ConsoleClass138 */
+/* RECON: missing 33:59215 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass143::getObjectRangeAsString */
+/* RECON: missing 33:59276 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass133::getReturnValueAsString */
+/* RECON: missing 33:59282 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass173::executeObjectMethod */
+/* RECON: missing 33:59449 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass128::executeObjectMethod */
+/* RECON: missing 33:59876 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass174::objectHasRange */
+/* RECON: missing 33:60110 dice::hfe::NullSoundTemplate::setIsUsed */
+/* RECON: missing 33:60252 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass135::getObjectRange */
+/* RECON: missing 33:60448 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass133::getObjectDeltaAsString */
+/* RECON: missing 33:60546 dice::hfe::NullSound::getIs1PSound */
+/* RECON: missing 33:60553 dice::hfe::NullSoundTemplate::setConeInnerAngle */
+/* RECON: missing 33:60594 dice::hfe::NullSoundTemplate::setMinDistance */
+/* RECON: missing 33:60771 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass150::getObjectRange */
+/* RECON: missing 33:60839 dice::hfe::NullSound::setIs1PSound */
+/* RECON: missing 33:60937 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass162::checkObjectRange */
+/* RECON: missing 33:61030 dice::hfe::NullSoundTemplate::getHalfVolumeDistance */
+/* RECON: missing 33:61263 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass145::getObjectRangeAsString */
+/* RECON: missing 33:61320 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass166::getObjectRangeAsString */
+/* RECON: missing 33:61325 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass178::~ConsoleClass178 */
+/* RECON: missing 33:61339 dice::hfe::NullSoundEngine::getSoundFiles */
+/* RECON: missing 33:61424 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass167::getObjectRangeAsString */
+/* RECON: missing 33:61577 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass142::getObjectRangeAsString */
+/* RECON: missing 33:61598 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass144::getObjectRange */
+/* RECON: missing 33:61719 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass168::checkObjectRange */
+/* RECON: missing 33:61748 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass128::objectHasRange */
+/* RECON: missing 33:61777 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass148::getObjectRangeAsString */
+/* RECON: missing 33:61849 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass168::objectHasRange */
+/* RECON: missing 33:62074 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass134::getReturnValueAsString */
+/* RECON: missing 33:62087 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass161::getReturnValueAsString */
+/* RECON: missing 33:62301 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass174::getObjectRangeAsString */
+/* RECON: missing 33:62439 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass179::setArgFromString */
+/* RECON: missing 33:62603 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass132::isObjectActive */
+/* RECON: missing 33:62664 dice::hfe::NullSoundTemplate::getReverbLevel */
+/* RECON: missing 33:62888 dice::hfe::NullSoundEngine::numTriggers */
+/* RECON: missing 33:62998 dice::hfe::NullSoundTemplate::release */
+/* RECON: missing 33:63013 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass167::checkObjectRange */
+/* RECON: missing 33:63344 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass183::~ConsoleClass183 */
+/* RECON: missing 33:63433 dice::hfe::NullSoundEngine::getMasterVolume */
+/* RECON: missing 33:63450 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass127::getObjectRange */
+/* RECON: missing 33:63522 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass159::~ConsoleClass159 */
+/* RECON: missing 33:63644 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass159::setArgFromString */
+/* RECON: missing 33:63699 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass146::~ConsoleClass146 */
+/* RECON: missing 33:63745 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass128::checkObjectRange */
+/* RECON: missing 33:63923 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass173::getObjectRangeAsString */
+/* RECON: missing 33:63930 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass127::~ConsoleClass127 */
+/* RECON: missing 33:64334 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass150::executeObjectMethod */
+/* RECON: missing 33:64374 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass184::~ConsoleClass184 */
+/* RECON: missing 33:64595 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass131::setArgFromString */
+/* RECON: missing 33:64619 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass135::checkObjectRange */
+/* RECON: missing 33:64707 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass134::checkObjectRange */
+/* RECON: missing 33:64710 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass178::objectHasRange */
+/* RECON: missing 33:64741 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass171::isObjectActive */
+/* RECON: missing 33:64825 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass166::getObjectRange */
+/* RECON: missing 33:64868 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass133::isObjectActive */
+/* RECON: missing 33:64944 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass179::isObjectActive */
+/* RECON: missing 33:65137 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass181::objectHasRange */
+/* RECON: missing 33:65179 dice::hfe::NullSound::NullSound */
+/* RECON: missing 33:65289 dice::hfe::NullSoundTemplate::setStopType */
+/* RECON: missing 33:65324 dice::hfe::NullSoundTemplate::getPitchEnvelope */
+/* RECON: missing 33:65351 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass129::~ConsoleClass129 */
+/* RECON: missing 33:65532 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass133::~ConsoleClass133 */
+/* RECON: missing 33:65576 dice::hfe::NullSoundTemplate::setIs3dSound */
+/* RECON: missing 33:65597 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass129::isObjectActive */
+/* RECON: missing 33:65666 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass159::isObjectActive */
+/* RECON: missing 33:65896 dice::hfe::NullSoundEngine::getInteractiveMode */
+/* RECON: missing 33:65915 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass147::checkObjectRange */
+/* RECON: missing 33:65955 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass134::~ConsoleClass134 */
+/* RECON: missing 33:65966 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass184::getObjectRangeAsString */
+/* RECON: missing 33:66088 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass175::getObjectRange */
+/* RECON: missing 33:66182 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass167::~ConsoleClass167 */
+/* RECON: missing 33:66214 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass130::getObjectDeltaAsString */
+/* RECON: missing 33:66313 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass149::getObjectRangeAsString */
+/* RECON: missing 33:66353 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass177::getReturnValueAsString */
+/* RECON: missing 33:66418 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass161::objectHasRange */
+/* RECON: missing 33:66547 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass130::~ConsoleClass130 */
+/* RECON: missing 33:66816 dice::hfe::NullSoundEngine::setTrigger */
+/* RECON: missing 33:66878 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass143::executeObjectMethod */
+/* RECON: missing 33:67083 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass149::getReturnValueAsString */
+/* RECON: missing 33:67150 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass159::executeObjectMethod */
+/* RECON: missing 33:67346 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass145::isObjectActive */
+/* RECON: missing 33:67448 dice::hfe::NullSound::getSampleInfo */
+/* RECON: missing 33:67533 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass184::checkObjectRange */
+/* RECON: missing 33:67541 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass133::~ConsoleClass133 */
+/* RECON: missing 33:67586 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass161::~ConsoleClass161 */
+/* RECON: missing 33:67738 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass174::setArgFromString */
+/* RECON: missing 33:67915 dice::hfe::NullSoundEngine::removeTrigger */
+/* RECON: missing 33:67991 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass165::getObjectRange */
+/* RECON: missing 33:67998 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass162::~ConsoleClass162 */
+/* RECON: missing 33:67999 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass172::isObjectActive */
+/* RECON: missing 33:68045 dice::hfe::_GLOBAL__N_Sound_BfSound.cppJ2xb8c::ConsoleClass128::~ConsoleClass128 */

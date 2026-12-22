@@ -1,4 +1,4 @@
-#line 1 "Game/Objects/Projectiles/GenericProjectile.h"
+/* RECON: partial */ #line 1 "Game/Objects/Projectiles/GenericProjectile.h"
  
  
  
@@ -46,7 +46,7 @@ public:
     virtual void activate() = 0;                            
 
 protected:
-    virtual ~IProjectileComp() {}                           
+    virtual ~IProjectileComp() /* RECON: unverified */ {}                           
 };
 
  
@@ -395,7 +395,7 @@ public:
 
      
      
-    float getWorldLaunchTime() const { return m_worldLaunchTime; }
+    float getWorldLaunchTime() const /* RECON: unverified */ { return m_worldLaunchTime; }
      
      
     virtual float getVisualBoundingRadius() const;

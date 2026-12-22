@@ -1,4 +1,4 @@
-#line 1 "Game/Objects/GameLogicComp/ArmorGLCompTemplate.cpp"
+/* RECON: partial 33:2032 */ #line 1 "Game/Objects/GameLogicComp/ArmorGLCompTemplate.cpp"
  
  
 
@@ -64,7 +64,7 @@ ArmorGLCompTemplate::ArmorGLCompTemplate()
     , m_destroyOnSpectacularDeath(false)         
     , m_canBeDestroyed(true)                     
     , m_useMMOnDeath(true)                       
-{
+/* RECON: different 33:22821 33:57497 */ {
      
      
      
@@ -79,7 +79,7 @@ ArmorGLCompTemplate::ArmorGLCompTemplate()
  
  
 ArmorGLCompTemplate::~ArmorGLCompTemplate()
-{
+/* RECON: different 33:22818 33:66955 33:68115 */ {
     for (std::map<int, DamageEffects*>::iterator it = m_damageEffects.begin();
          it != m_damageEffects.end(); ++it)
     {
@@ -102,7 +102,7 @@ void ArmorGLCompTemplate::addRef()  { ++m_refCount; }
 int  ArmorGLCompTemplate::getRef()  { return m_refCount; }
 
 int ArmorGLCompTemplate::release()
-{
+/* RECON: different 33:11678 */ {
     const int remaining = m_refCount - 1;
     const bool last = (m_refCount == 1);
     m_refCount = remaining;
@@ -114,7 +114,7 @@ int ArmorGLCompTemplate::release()
  
  
 void* ArmorGLCompTemplate::queryInterface(unsigned int iid) const
-{
+/* RECON: different 33:21818 */ {
     if (iid == IID_IBase || iid == IID_IObjectTemplateComponent || iid == IID_IArmorGLCompTemplate)
         return const_cast<ArmorGLCompTemplate*>(this);
     if (iid == io::IID_IConsoleSaveable)
@@ -237,7 +237,7 @@ float ArmorGLCompTemplate::getShowDamageAsDirt() const  { return m_showDamageAsD
  
 void ArmorGLCompTemplate::addEffect(std::string name, Vec3 position, Vec3 direction,
                                     int damageState, bool spectacular)
-{
+/* RECON: different 33:46341 */ {
     if (compareIgnoreCase("none", name.c_str()) == 0)
     {
         m_damageEffects.insert(std::make_pair(damageState, static_cast<DamageEffects*>(0)));
@@ -283,7 +283,7 @@ void ArmorGLCompTemplate::addEffect(std::string name, Vec3 position, Vec3 direct
  
  
 void ArmorGLCompTemplate::addWreckEffect(std::string name, Vec3 vec, int damageState)
-{
+/* RECON: different 33:49331 */ {
     if (compareIgnoreCase("none", name.c_str()) == 0)
     {
         m_wreckDamageEffects.insert(std::make_pair(damageState, static_cast<DamageEffects*>(0)));
@@ -317,7 +317,7 @@ void ArmorGLCompTemplate::addWreckEffect(std::string name, Vec3 vec, int damageS
  
 void ArmorGLCompTemplate::addArmorEffect(int damageState, const std::string& name,
                                          const Vec3& position, const Vec3& direction)
-{
+/* RECON: different 33:62568 */ {
     IObjectTemplate* effectTemplate = objectTemplateManager->getTemplate(name);
     if (effectTemplate)
         turnOffPreCacheOnTemplateAndAllChildren(effectTemplate);
@@ -331,7 +331,7 @@ void ArmorGLCompTemplate::addArmorEffect(int damageState, const std::string& nam
 
 void ArmorGLCompTemplate::addArmorEffectSpectacular(int damageState, const std::string& name,
                                                     const Vec3& position, const Vec3& direction)
-{
+/* RECON: different 33:68168 */ {
     IObjectTemplate* effectTemplate = objectTemplateManager->getTemplate(name);
     if (effectTemplate)
         turnOffPreCacheOnTemplateAndAllChildren(effectTemplate);
@@ -346,7 +346,7 @@ void ArmorGLCompTemplate::addArmorEffectSpectacular(int damageState, const std::
  
 void ArmorGLCompTemplate::addWreckArmorEffect(int damageState, const std::string& name,
                                               const Vec3& vec, const Vec3& unused)
-{
+/* RECON: different 33:55178 */ {
     IObjectTemplate* effectTemplate = objectTemplateManager->getTemplate(name);
     if (effectTemplate)
         turnOffPreCacheOnTemplateAndAllChildren(effectTemplate);
@@ -362,7 +362,7 @@ void ArmorGLCompTemplate::addWreckArmorEffect(int damageState, const std::string
  
  
 void ArmorGLCompTemplate::addRepairPoint(const Vec3& position, float radius)
-{
+/* RECON: different 33:44942 */ {
     RepairPoint point;
     point.position = position;
     point.radius   = radius;
@@ -374,7 +374,7 @@ void ArmorGLCompTemplate::addRepairPoint(const Vec3& position, float radius)
  
  
 void ArmorGLCompTemplate::preCache()
-{
+/* RECON: different 33:35527 */ {
     const bool wasPreCaching = ObjectTemplate::getIsPreCaching();
     ObjectTemplate::setIsPreCaching(true);
 
@@ -392,7 +392,7 @@ void ArmorGLCompTemplate::preCache()
  
  
 IObjectComponent* ArmorGLCompTemplate::createComponent()
-{
+/* RECON: different 33:22515 */ {
     if (m_needsBuild)
     {
         if (m_hitPoints > m_maxHitPoints)
@@ -418,7 +418,7 @@ IObjectComponent* ArmorGLCompTemplate::createComponent()
  
  
 bool ArmorGLCompTemplate::makeScript(io::IStream* stream)
-{
+/* RECON: different 33:13899 */ {
     std::ostringstream out;
     if (m_maxHitPoints != 10.0f) out << "ObjectTemplate.armor.maxHitPoints " << m_maxHitPoints << std::endl;
     if (m_hitPoints != 10.0f) out << "ObjectTemplate.armor.hitPoints " << m_hitPoints << std::endl;
@@ -476,3 +476,10 @@ bool ArmorGLCompTemplate::makeScript(io::IStream* stream)
 }  
 }  
 }  
+/* RECON: missing 33:12722 _ZNSt6vectorIN4dice3hfe5world11RepairPointESaIS3_EE14_M_fill_insertEN9__gnu_cxx17__normal_iteratorIPS3_S5_EEjRKS3_ */
+/* RECON: missing 33:23519 _ZSt26__uninitialized_fill_n_auxIN9__gnu_cxx17__normal_iteratorIPN4dice3hfe5world11RepairPointESt6vectorIS5_SaIS5_EEEEjS5_ET_SB_T0_RKT1_12__false_type */
+/* RECON: missing 33:25912 _ZNSt6vectorIN4dice3hfe5world11RepairPointESaIS3_EE5eraseEN9__gnu_cxx17__normal_iteratorIPS3_S5_EES9_ */
+/* RECON: missing 33:42955 _ZSt26__uninitialized_fill_n_auxIPN4dice3hfe5world11RepairPointEjS3_ET_S5_T0_RKT1_12__false_type */
+/* RECON: missing 33:56401 _ZSt24__uninitialized_copy_auxIPN4dice3hfe5world11RepairPointES4_ET0_T_S6_S5_12__false_type */
+/* RECON: missing 33:58854 _ZSt4fillIN9__gnu_cxx17__normal_iteratorIPN4dice3hfe5world11RepairPointESt6vectorIS5_SaIS5_EEEES5_EvT_SB_RKT0_ */
+/* RECON: missing 33:61349 _ZSt24__uninitialized_copy_auxIN9__gnu_cxx17__normal_iteratorIPN4dice3hfe5world11RepairPointESt6vectorIS5_SaIS5_EEEES6_ET0_T_SC_SB_12__false_type */

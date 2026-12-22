@@ -1,4 +1,4 @@
-#line 1 "IO/Tokenizer.h"
+/* RECON: partial */ #line 1 "IO/Tokenizer.h"
  
  
  
@@ -41,11 +41,11 @@ public:
 
  
 inline bool operator==(const Token& a, const Token& b)
-{
+/* RECON: unverified */ {
     return a.line == b.line && a.column == b.column;
 }
 inline bool operator!=(const Token& a, const Token& b)
-{
+/* RECON: unverified */ {
     return !(a == b);
 }
 
@@ -74,8 +74,8 @@ public:
 
      
      
-    const Token& token(unsigned int i) const { return m_tokens[i]; }
-    unsigned int count() const               { return m_count; }
+    const Token& token(unsigned int i) const /* RECON: unverified */ { return m_tokens[i]; }
+    unsigned int count() const               /* RECON: unverified */ { return m_count; }
 
 private:
     friend class Token;    

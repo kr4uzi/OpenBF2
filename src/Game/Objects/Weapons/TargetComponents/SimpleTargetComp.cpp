@@ -1,4 +1,4 @@
-#line 1 "Game/Objects/Weapons/TargetComponents/SimpleTargetComp.cpp"
+/* RECON: partial 33:2423 */ #line 1 "Game/Objects/Weapons/TargetComponents/SimpleTargetComp.cpp"
  
  
  
@@ -43,7 +43,7 @@ int SimpleTargetComp::release()
 }
 
 void* SimpleTargetComp::queryInterface(unsigned int iid) const
-{
+/* RECON: different 33:18335 */ {
     SimpleTargetComp* const self = const_cast<SimpleTargetComp*>(this);
     if (iid == IID_IBase || iid == IID_IObjectComponent)
         return self;
@@ -63,12 +63,12 @@ bool SimpleTargetComp::busy()
 }
 
 void SimpleTargetComp::setTargetObject(IObject* target)
-{
+/* RECON: different 33:28285 */ {
     m_targetObject = target ? target->getWeakPtr() : WeakPtr<IObject>();
 }
 
 void SimpleTargetComp::postFire(WeaponFireEvent& event)
-{
+/* RECON: different 33:60522 */ {
     TargetComp::postFire(event);
     if (event.projectile)
     {
@@ -78,7 +78,7 @@ void SimpleTargetComp::postFire(WeaponFireEvent& event)
 }
 
 float SimpleTargetComp::getDynamicVelocity() const
-{
+/* RECON: different 33:24329 */ {
     if (!m_simpleTemplate->getUseDynamicVelocity())
         return -1.0f;
 
@@ -143,7 +143,7 @@ void SimpleTargetCompTemplate::addRef() { ++m_leafRefCount; }
 int SimpleTargetCompTemplate::getRef() { return m_leafRefCount; }
 
 int SimpleTargetCompTemplate::release()
-{
+/* RECON: different 33:59489 */ {
     int remaining = m_leafRefCount; --remaining; m_leafRefCount = remaining;
     if (remaining == 0)
         delete this;
@@ -151,7 +151,7 @@ int SimpleTargetCompTemplate::release()
 }
 
 void* SimpleTargetCompTemplate::queryInterface(unsigned int iid) const
-{
+/* RECON: different 33:63320 */ {
     SimpleTargetCompTemplate* const self = const_cast<SimpleTargetCompTemplate*>(this);
     if (iid == IID_IBase || iid == IID_IObjectTemplateComponent || iid == IID_IWeaponCompTemplate)
         return static_cast<IObjectTemplateComponent*>(self);
@@ -171,14 +171,14 @@ IObjectComponent* SimpleTargetCompTemplate::createComponent()
 }
 
 void* SimpleTargetCompTemplate::queryImplementation(unsigned int classId)
-{
+/* RECON: different 33:62750 */ {
     if (classId == CID_SimpleTargetCompTemplate || classId == CID_TargetCompTemplate)
         return this;
     return 0;
 }
 
 bool SimpleTargetCompTemplate::makeScript(io::IStream* stream)
-{
+/* RECON: different 33:37336 */ {
     if (!TargetCompTemplate::makeScript(stream))
         return false;
 

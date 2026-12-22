@@ -1,4 +1,4 @@
-#line 1 "Game/Objects/EngineValue.h"
+/* RECON: partial */ #line 1 "Game/Objects/EngineValue.h"
  
 #ifndef BF2_GAME_OBJECTS_ENGINEVALUE_H
 #define BF2_GAME_OBJECTS_ENGINEVALUE_H
@@ -12,6 +12,6 @@ typedef Real EngineValue;
 typedef float EngineValue;
 #endif
  
-static inline Real engineRegister(EngineValue value) { return Real(value); }
+static inline Real engineRegister(EngineValue value) /* RECON: unverified */ { return Real(value); }
 }
 #endif

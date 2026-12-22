@@ -1,4 +1,4 @@
-#line 1 "Game/Common/ServerConnection.cpp"
+/* RECON: partial 33:608 */ #line 1 "Game/Common/ServerConnection.cpp"
  
 
 #include "ServerConnection.h"
@@ -58,18 +58,18 @@ namespace {
 
  
 bool commanderToolsSatelliteScanActive(int team)
-{
+/* RECON: unverified */ {
     return world::commanderToolsManager->getSatelliteScanActive(team);
 }
 
 bool commanderToolsUAVActive(int team, Vec3* centreOut)
-{
+/* RECON: unverified */ {
     return world::commanderToolsManager->getUAVActive(team, centreOut);
 }
 
  
 int remoteControlledObjectTeam(world::IObject* object)
-{
+/* RECON: unverified */ {
     world::IObject* const root = world::getRootParent(object);
     world::IPlayerControlObject* const pco = static_cast<world::IPlayerControlObject*>(
         root->queryInterface(world::IID_IPlayerControlObject));
@@ -81,7 +81,7 @@ int remoteControlledObjectTeam(world::IObject* object)
  
  
 void cameraTransform(world::ICameraObject* camera, Mat4& out)
-{
+/* RECON: unverified */ {
     out = camera->getTransformation(0.0f);                
 }
 
@@ -89,7 +89,7 @@ void cameraTransform(world::ICameraObject* camera, Mat4& out)
  
  
 unsigned short networkableNetId(io::INetworkable* networkable)
-{
+/* RECON: unverified */ {
     return networkable->m_networkableId;
 }
 
@@ -102,7 +102,7 @@ ServerConnection::ServerConnection(ConnectionDemoMode demoMode)
     , m_dword17C(0)                                       
     , m_loadUnload(0)                                     
     , m_gameId(-1)                                        
-{
+/* RECON: different 33:39995 33:45365 */ {
     m_executeServer = true;                               
 }
 
@@ -122,7 +122,7 @@ bool ServerConnection::getIsRecordingConnection() const
  
  
 void enableObject(world::IObject* object, bool  )
-{
+/* RECON: different 33:27974 */ {
     if (object->getFlags() & 0x20u)
         std::abort();
     void* const pco = object->queryInterface(world::IID_IPlayerControlObject);
@@ -145,7 +145,7 @@ void disableObject(world::IObject* object, bool  )
  
 namespace {
 void setGhostingRecursive(world::IObject* object, bool includePlayerControlObjects, bool active)
-{
+/* RECON: unverified */ {
     if (io::INetworkable* const networkable = object->getNetworkable())    
         networkable->setGhostActive(active);                               
     for (world::IObject* child = object->getChild(); child; child = child->getSibling())
@@ -159,18 +159,18 @@ void setGhostingRecursive(world::IObject* object, bool includePlayerControlObjec
 }
 
 void enableGhosting(world::IObject* object, bool includePlayerControlObjects)
-{
+/* RECON: different 33:15933 */ {
     setGhostingRecursive(object, includePlayerControlObjects, true);
 }
 
 void disableGhosting(world::IObject* object, bool includePlayerControlObjects)
-{
+/* RECON: different 33:19186 */ {
     setGhostingRecursive(object, includePlayerControlObjects, false);
 }
 
  
 void ServerConnection::addStaticGhosts()
-{
+/* RECON: different 33:61422 */ {
     std::map<unsigned short, io::NetworkableDescriptor*>& statics =
         io::networkManager->getStaticDescriptors();
     for (std::map<unsigned short, io::NetworkableDescriptor*>::iterator it = statics.begin();
@@ -183,7 +183,7 @@ void ServerConnection::addStaticGhosts()
  
  
 void ServerConnection::getAllObjects()
-{
+/* RECON: different 33:57524 */ {
     typedef std::list<std::pair<io::INetworkableObject*, io::NetworkableDescriptor*> > Group;
     std::list<Group>& roots = io::networkManager->getScopableRootDescriptors();
 
@@ -197,7 +197,7 @@ void ServerConnection::getAllObjects()
  
  
 void ServerConnection::getSpecialCommanderObjects(int team)
-{
+/* RECON: different 33:33321 */ {
      
      
     std::map<unsigned int, world::IObject*>& rcObjects =
@@ -230,7 +230,7 @@ void ServerConnection::getSpecialCommanderObjects(int team)
  
  
 void ServerConnection::updateGhostable(world::IObject* object, bool add)
-{
+/* RECON: different 33:18933 */ {
     if (object->getNetworkable())                                         
     {
         const unsigned short netId = networkableNetId(object->getNetworkable());    
@@ -250,7 +250,7 @@ void ServerConnection::updateGhostable(world::IObject* object, bool add)
  
  
 void ServerConnection::clientSendPlayerDatabase()
-{
+/* RECON: different 33:11240 */ {
     const std::list<world::IPlayer*>& players = world::playerManager->getPlayers();
     for (std::list<world::IPlayer*>::const_iterator it = players.begin(); it != players.end(); ++it)
     {
@@ -269,7 +269,7 @@ void ServerConnection::clientSendPlayerDatabase()
  
  
 void ServerConnection::clientSendDatabase()
-{
+/* RECON: different 33:41886 */ {
      
      
     if (io::networkManager)                                         
@@ -503,7 +503,7 @@ void ServerConnection::clientSendDatabase()
  
  
 void ServerConnection::updateGhostManager(float dt)
-{
+/* RECON: different 33:51395 */ {
     world::IPlayer* const player = getPlayer();
     m_ghostManager->resetGhostStates(false);                              
 
@@ -558,7 +558,7 @@ void ServerConnection::updateGhostManager(float dt)
  
  
 bool ServerConnection::updatePlayerControlObject(int frameCount)
-{
+/* RECON: different 33:54620 */ {
     world::IPlayer* const player = getPlayer();
     if (!player || !player->getVehicle() || frameCount <= 0)
         return false;
@@ -607,7 +607,7 @@ float ServerConnection::calculateObjectPriority(io::NetworkableDescriptor* descr
                                                 float fovThreshold, world::IPlayer* player,
                                                 Mat4& viewTransform, const Vec3&  ,
                                                 float range, float rangeSq, bool rawOnly)
-{
+/* RECON: different 33:17202 */ {
     ++m_dword17C;                                         
 
     if (!descriptor)
@@ -681,7 +681,7 @@ float ServerConnection::calculateObjectPriority(io::NetworkableDescriptor* descr
  
  
 void ServerConnection::getRelevantObjects(Mat4& viewTransform, float range)
-{
+/* RECON: different 33:18998 */ {
     world::IPlayer* const player = getPlayer();
     if (!player)
         return;
@@ -779,7 +779,7 @@ void ServerConnection::getRelevantObjects(Mat4& viewTransform, float range)
  
  
 void ServerConnection::getRelevantEnemyObjects(const Vec3& centre, float radius)
-{
+/* RECON: different 33:25111 */ {
     world::IPlayer* const player = getPlayer();
     if (!player)
         return;
@@ -839,7 +839,7 @@ void ServerConnection::getRelevantEnemyObjects(const Vec3& centre, float radius)
  
  
 void ServerConnection::addScopableGhost(io::NetworkableDescriptor* descriptor, float range)
-{
+/* RECON: different 33:58235 */ {
     Mat4 view = Mat4::getIdentity();                      
 
     world::IPlayer* const player = getPlayer();
@@ -871,3 +871,7 @@ void ServerConnection::addScopableGhost(io::NetworkableDescriptor* descriptor, f
 
 }  
 }  
+/* RECON: missing 33:11818 _ZNSt4listIPN4dice3hfe5world11TriggerableESaIS4_EE6insertESt14_List_iteratorIS4_RS4_PS4_ERKS4_ */
+/* RECON: missing 33:17188 _ZNSt10_List_baseIPN4dice3hfe5world17TriggerableTargetESaIS4_EE7__clearEv */
+/* RECON: missing 33:25164 _ZNSt10_List_baseIPN4dice3hfe5world11TriggerableESaIS4_EE7__clearEv */
+/* RECON: missing 33:62125 _ZNSt4listIPN4dice3hfe5world17TriggerableTargetESaIS4_EE6insertESt14_List_iteratorIS4_RS4_PS4_ERKS4_ */

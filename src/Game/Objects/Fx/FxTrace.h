@@ -1,4 +1,4 @@
-#line 1 "Game/Objects/Fx/FxTrace.h"
+/* RECON: partial */ #line 1 "Game/Objects/Fx/FxTrace.h"
  
  
  
@@ -17,7 +17,7 @@ namespace hfe {
 namespace fxtrace {
 
 inline bool armed()
-{
+/* RECON: unverified */ {
     static int value = -1;
     if (value < 0)
         value = std::getenv("BF2_TRACE_FX") ? 1 : 0;
@@ -25,7 +25,7 @@ inline bool armed()
 }
 
 inline void write(int hit, const char* format, ...)
-{
+/* RECON: unverified */ {
     static std::FILE* file = 0;
     static bool opened = false;
     if (!opened)

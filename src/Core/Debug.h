@@ -1,4 +1,4 @@
-#line 1 "Core/Debug.h"
+/* RECON: partial */ #line 1 "Core/Debug.h"
  
  
  
@@ -64,7 +64,7 @@ public:
 
      
     template <typename T>
-    std::ostream& operator<<(const T& v) { return m_stream << v; }
+    std::ostream& operator<<(const T& v) /* RECON: unverified */ { return m_stream << v; }
 
 private:
      

@@ -1,4 +1,4 @@
-#line 1 "Core/Random.cpp"
+/* RECON: partial 33:3912 */ #line 1 "Core/Random.cpp"
  
 
  
@@ -26,7 +26,7 @@ Random Rand;
  
  
 std::ostream& operator<<(std::ostream& stream, ContRandDist distribution)
-{
+/* RECON: different 33:38056 */ {
     switch (distribution)
     {
     case CRD_UNIFORM:
@@ -48,7 +48,7 @@ std::ostream& operator<<(std::ostream& stream, ContRandDist distribution)
  
  
 std::ostream& operator<<(std::ostream& stream, const RandomDistribution& distribution)
-{
+/* RECON: different 33:65814 */ {
     stream << distribution.distribution << '/'
            << distribution.value << '/'
            << distribution.variation << '/'
@@ -58,7 +58,7 @@ std::ostream& operator<<(std::ostream& stream, const RandomDistribution& distrib
 
  
 std::ostream& operator<<(std::ostream& stream, RandomDistribution& distribution)
-{
+/* RECON: different 33:61270 */ {
     stream << distribution.distribution << '/'
            << distribution.value << '/'
            << distribution.variation << '/'
@@ -89,7 +89,7 @@ std::istream& operator>>(std::istream& stream, ContRandDist& distribution)
  
  
 std::istream& operator>>(std::istream& stream, RandomDistribution& distribution)
-{
+/* RECON: different 33:59968 */ {
     char distributionText[64];
     stream.getline(distributionText, 64, '/');
 

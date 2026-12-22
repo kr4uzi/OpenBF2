@@ -1,4 +1,4 @@
-#line 1 "Physics/BspBuilder.h"
+/* RECON: partial */ #line 1 "Physics/BspBuilder.h"
  
  
 #ifndef PHYSICS_BSPBUILDER_H
@@ -13,7 +13,7 @@ struct CollisionFace;
 struct AABB
 {
     Vec3 mins, maxs;
-    AABB() : mins(0.0f, 0.0f, 0.0f), maxs(0.0f, 0.0f, 0.0f) {}
+    AABB() : mins(0.0f, 0.0f, 0.0f), maxs(0.0f, 0.0f, 0.0f) /* RECON: unverified */ {}
     void fitPointSet(const Vec3* points, unsigned int count);
 };
 
@@ -25,7 +25,7 @@ struct BspBuilderFace
     AABB clippedBounds;                          
     bool clippedAway;                            
     Vec3 normal;                                 
-    BspBuilderFace() : normal(0.0f, 0.0f, 0.0f) {}
+    BspBuilderFace() : normal(0.0f, 0.0f, 0.0f) /* RECON: unverified */ {}
 };
 
 struct BspBuilderNode
@@ -36,7 +36,7 @@ struct BspBuilderNode
     int axis;                                    
     float split;                                 
     BspBuilderNode()
-    {
+    /* RECON: unverified */ {
         children[0] = 0;
         children[1] = 0;
         axis = -1;

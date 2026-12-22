@@ -1,4 +1,4 @@
-#line 1 "Game/Common/IStreamManager.h"
+/* RECON: partial */ #line 1 "Game/Common/IStreamManager.h"
  
  
  
@@ -24,10 +24,10 @@ public:
      
      
      
-    int getReadBits() const { return m_readBits; }
-    int getWriteBits() const { return m_writeBits; }
-    void setReadBits(int bits) { m_readBits = bits; }
-    void setWriteBits(int bits) { m_writeBits = bits; }
+    int getReadBits() const /* RECON: unverified */ { return m_readBits; }
+    int getWriteBits() const /* RECON: unverified */ { return m_writeBits; }
+    void setReadBits(int bits) /* RECON: unverified */ { m_readBits = bits; }
+    void setWriteBits(int bits) /* RECON: unverified */ { m_writeBits = bits; }
 
     int m_readBits;   
     int m_writeBits;  
@@ -61,7 +61,7 @@ protected:
      
      
      
-    ~IStreamManager() {}
+    ~IStreamManager() /* RECON: unverified */ {}
 };
 
 #if defined(_WIN64) || defined(__LP64__)

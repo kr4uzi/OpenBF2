@@ -1,4 +1,4 @@
-#line 1 "Game/Objects/Fx/SpriteParticleSystem.cpp"
+/* RECON: partial 33:1975 */ #line 1 "Game/Objects/Fx/SpriteParticleSystem.cpp"
  
 #include "SpriteParticleSystem.h"
 #include "ParticleSystemTemplates.h"
@@ -13,7 +13,7 @@ namespace world {
  
 SpriteParticleSystem::SpriteParticleSystem(const SpriteParticleSystemTemplate* objectTemplate)
     : ParticleSystemBase(objectTemplate)
-{
+/* RECON: unverified 33:23406 33:58389 */ {
     geom::IParticleSystemManager* manager = geom::asParticleSystemManager(
         classManager->getSingleton(std::string("ParticleSystemManager")));
     if (manager)

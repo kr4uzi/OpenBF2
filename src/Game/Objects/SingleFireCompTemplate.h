@@ -1,4 +1,4 @@
-#line 1 "Game/Objects/SingleFireCompTemplate.h"
+/* RECON: partial */ #line 1 "Game/Objects/SingleFireCompTemplate.h"
  
  
 
@@ -50,16 +50,16 @@ public:
     float getDropWeaponAfterReloadDelay();
 
      
-    void setBusyUntilButtonRelease(bool value) { m_busyUntilButtonRelease = value; }
-    bool getBusyUntilButtonRelease() const { return m_busyUntilButtonRelease; }
-    void setOnlyFireWhenProne(bool value) { m_onlyFireWhenProne = value; }
-    bool getOnlyFireWhenProne() const { return m_onlyFireWhenProne; }
-    void setHideLod(int value) { m_hideLod = value; }
-    int getHideLod() const { return m_hideLod; }
-    void setDropLod(int value) { m_dropLod = value; }
-    int getDropLod() const { return m_dropLod; }
+    void setBusyUntilButtonRelease(bool value) /* RECON: unverified */ { m_busyUntilButtonRelease = value; }
+    bool getBusyUntilButtonRelease() const /* RECON: unverified */ { return m_busyUntilButtonRelease; }
+    void setOnlyFireWhenProne(bool value) /* RECON: unverified */ { m_onlyFireWhenProne = value; }
+    bool getOnlyFireWhenProne() const /* RECON: unverified */ { return m_onlyFireWhenProne; }
+    void setHideLod(int value) /* RECON: unverified */ { m_hideLod = value; }
+    int getHideLod() const /* RECON: unverified */ { return m_hideLod; }
+    void setDropLod(int value) /* RECON: unverified */ { m_dropLod = value; }
+    int getDropLod() const /* RECON: unverified */ { return m_dropLod; }
 
-    const std::vector<WEventStruct>& getWeaponTimeEvents() const { return m_weaponTimeEvents; }
+    const std::vector<WEventStruct>& getWeaponTimeEvents() const /* RECON: unverified */ { return m_weaponTimeEvents; }
 
 protected:
      

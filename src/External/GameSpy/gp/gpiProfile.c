@@ -1,4 +1,4 @@
-#line 1 "External/GameSpy/gp/gpiProfile.c"
+/* RECON: partial 33:5331 */ #line 1 "External/GameSpy/gp/gpiProfile.c"
 /*
 gpiProfile.c
 GameSpy Presence SDK 
@@ -52,7 +52,7 @@ static void
 gpiProfilesTableFree(
   void *arg
 )
-{
+/* RECON: different 33:5342 */ {
 	GPIProfile * profile = (GPIProfile *)arg;
 	if(profile->buddyStatus)
 	{
@@ -82,7 +82,7 @@ GPIBool
 gpiInitProfiles(
   GPConnection * connection
 )
-{
+/* RECON: different 33:31468 */ {
 	GPIConnection * iconnection = (GPIConnection*)*connection;
 
 	iconnection->profileList.numBuddies = 0;
@@ -156,7 +156,7 @@ gpiReadDiskKeyValue(
   char key[512],
   char value[512]
 )
-{
+/* RECON: unverified */ {
 	int c;
 	FILE * fp;
 	GPIConnection * iconnection = (GPIConnection*)*connection;
@@ -230,7 +230,7 @@ gpiReadDiskProfile(
   GPConnection * connection,
   GPIBool * failedOut
 )
-{
+/* RECON: unverified */ {
 	GPIConnection * iconnection = (GPIConnection*)*connection;
 	FILE * fp;
 	GPIProfile profile;
@@ -456,7 +456,7 @@ gpiReadVersion(
   const GPConnection * connection,
   int * version
 )
-{
+/* RECON: unverified */ {
 	GPIConnection * iconnection = (GPIConnection*)*connection;
 	FILE * fp;
 
@@ -480,7 +480,7 @@ gpiWriteVersion(
   GPConnection * connection,
   int version
 )
-{
+/* RECON: unverified */ {
 	GPIConnection * iconnection = (GPIConnection*)*connection;
 	FILE * fp;
 
@@ -500,7 +500,7 @@ GPResult
 gpiLoadDiskProfiles(
   GPConnection * connection
 )
-{
+/* RECON: different 33:34299 */ {
 	GPIBool failed;
 	int count;
 	int version = 0;
@@ -547,7 +547,7 @@ gpiSaveDiskProfile(
   GPIProfile * profile,
   void * data
 )
-{
+/* RECON: different 33:5341 */ {
 	FILE * fp;
 	GPIConnection * iconnection = (GPIConnection*)*connection;
 
@@ -616,7 +616,7 @@ GPResult
 gpiSaveDiskProfiles(
   GPConnection * connection
 )
-{
+/* RECON: different 33:59139 */ {
 	GPIBool failed;
 
 	// Open the disk cache.
@@ -701,7 +701,7 @@ gpiProfileListAdd(
   GPConnection * connection,
   int id
 )
-{
+/* RECON: different 33:42673 */ {
 	GPIConnection * iconnection = (GPIConnection*)*connection;
 	GPIProfileList * profileList = &iconnection->profileList;
 	GPIProfile profile;
@@ -753,7 +753,7 @@ gpiGetProfile(
   GPProfile profileid,
   GPIProfile ** pProfile
 )
-{
+/* RECON: different 33:16221 */ {
 	GPIProfile * profile;
 	GPIConnection * iconnection = (GPIConnection*)*connection;
 	GPIProfile profileTemp;
@@ -883,7 +883,7 @@ gpiDeleteProfile(
   GPCallback callback,
   void *param
 )
-{
+/* RECON: different 33:49073 */ {
 	GPIConnection * iconnection = (GPIConnection*)*connection;
 	GPIOperation * operation;
 	GPResult result;
@@ -985,7 +985,7 @@ gpiFindProfileByUser(
   char email[GP_EMAIL_LEN],
   GPIProfile ** profile
 )
-{
+/* RECON: different 33:35270 */ {
 	GPIFindProfileByUserData data;
 
 	data.nick = nick;
@@ -1048,7 +1048,7 @@ gpiCheckForBuddy(
   GPIProfile * profile,
   void *udata
 )
-{
+/* RECON: different 33:5335 */ {
 	GPIFindProfileData * data = (GPIFindProfileData *)udata;
 	if (profile->buddyStatus && (data->index == profile->buddyStatus->buddyIndex))
 	{
@@ -1071,7 +1071,7 @@ gpiFindBuddy(
   GPConnection * connection,
   int buddyIndex
 )
-{
+/* RECON: different 33:11075 */ {
 	GPIFindProfileData data;
 
 	data.index = buddyIndex;
@@ -1083,7 +1083,7 @@ gpiFindBuddy(
 }
 
 void gpiRemoveBuddyStatus(GPIBuddyStatus *buddyStatus)
-{
+/* RECON: unverified */ {
 	GS_ASSERT(buddyStatus);
 	
 	freeclear(buddyStatus->locationString);
@@ -1092,7 +1092,7 @@ void gpiRemoveBuddyStatus(GPIBuddyStatus *buddyStatus)
 }
 
 void gpiRemoveBuddyStatusInfo(GPIBuddyStatusInfo *buddyStatusInfo)
-{
+/* RECON: unverified */ {
 	GS_ASSERT(buddyStatusInfo);
 		
 	freeclear(buddyStatusInfo->richStatus);
@@ -1109,13 +1109,13 @@ gpiCanFreeProfile(
   GPIProfile * profile
 )
 {
-	return ((profile && !profile->cache && !profile->buddyStatus && !profile->buddyStatusInfo && !profile->peerSig && !profile->authSig && !profile->blocked)) ? GPITrue:GPIFalse;
+	return ((profile && !profile->cache && !profile->buddyStatus && !profile->peerSig && !profile->authSig)) ? GPITrue:GPIFalse;
 }
 
 void gpiSetInfoCacheFilename(
   const char filename[FILENAME_MAX + 1]
 )
-{
+/* RECON: different 33:16702 */ {
 	strzcpy(GPIInfoCacheFilename, filename, sizeof(GPIInfoCacheFilename));
 }
 
@@ -1128,7 +1128,7 @@ gpiAddToBlockedList(
   GPConnection * connection,
   int profileid
 )
-{
+/* RECON: unverified */ {
     GPIConnection * iconnection = (GPIConnection*)*connection;
     GPIProfile * profile;
     int index;
@@ -1221,7 +1221,7 @@ gpiFixBlockIndices(
   GPIProfile * profile,
   void * data
 )
-{
+/* RECON: unverified */ {
 #ifndef _PS2
     int baseIndex = (int)(unsigned long)data;
 #else
@@ -1240,7 +1240,7 @@ gpiRemoveFromBlockedList(
   GPConnection * connection,
   int profileid
 )
-{
+/* RECON: unverified */ {
     GPIConnection * iconnection = (GPIConnection*)*connection;
     GPIProfile * profile;
     int index;
@@ -1284,7 +1284,7 @@ gpiCheckForBlock(
   GPIProfile * profile,
   void *udata
 )
-{
+/* RECON: unverified */ {
     GPIFindProfileData * data = (GPIFindProfileData *)udata;
     if (profile->blocked && data->index == profile->blockIndex)
     {
@@ -1302,7 +1302,7 @@ gpiFindBlockedProfile(
   GPConnection * connection,
   int blockIndex
 )
-{
+/* RECON: unverified */ {
     GPIFindProfileData data;
 
     data.index = blockIndex;
@@ -1318,7 +1318,7 @@ gpiProcessRecvBlockedList(
   GPConnection * connection,
   const char * input
 )
-{
+/* RECON: unverified */ {
     int i=0, j=0;
     int num = 0;
     int index = 0;

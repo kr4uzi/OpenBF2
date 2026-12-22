@@ -1,4 +1,4 @@
-#line 1 "Game/Main/BF2ClientSeams.h"
+/* RECON: partial */ #line 1 "Game/Main/BF2ClientSeams.h"
  
  
  
@@ -50,10 +50,10 @@ public:
     virtual IBase* getPostProductionFrameWork();      
 
      
-    BF2Window* getWindow() const { return m_window; }
+    BF2Window* getWindow() const /* RECON: unverified */ { return m_window; }
      
      
-    dx9rend::IRenderer* getRenderer() const { return m_renderer; }
+    dx9rend::IRenderer* getRenderer() const /* RECON: unverified */ { return m_renderer; }
 
 private:
     void shutdown();

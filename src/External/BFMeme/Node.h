@@ -1,4 +1,4 @@
-#line 1 "External/BFMeme/Node.h"
+/* RECON: partial */ #line 1 "External/BFMeme/Node.h"
 // Path [INFERRED] beside the attested BFMeme sources; class identity is the
 // descriptor literal "dice::meme::Node" at client PE82C190.
 #ifndef BFMEME_NODE_H
@@ -55,7 +55,7 @@ public:
     virtual void visit(System*, Node*&, const Rect*, NodeState*);
     virtual void traverse0x08(System*, Node*&, const Rect*, NodeState*);
     // BF2.exe 0x0068AED0; nonvirtual accessor, name [INFERRED].
-    int getMode() const { return m_mode; }
+    int getMode() const /* RECON: unverified */ { return m_mode; }
 protected:
     int m_mode;                                           // +04, identity [INFERRED]
 };

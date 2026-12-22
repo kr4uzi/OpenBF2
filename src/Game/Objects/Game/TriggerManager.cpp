@@ -1,4 +1,4 @@
-#line 1 "Game/Objects/Game/TriggerManager.cpp"
+/* RECON: partial 33:1678 */ #line 1 "Game/Objects/Game/TriggerManager.cpp"
  
 #include "TriggerManager.h"
 #include "../ObjectLayoutAccess.h"
@@ -9,7 +9,7 @@ namespace dice { namespace hfe { namespace world {
  
  
 TriggerManager::TriggerManager()
-{
+/* RECON: different 33:59000 33:64238 */ {
     if (!triggerManager)
         triggerManager = this;
     m_nextTrigger = m_triggers.begin();
@@ -19,7 +19,7 @@ TriggerManager::TriggerManager()
  
  
 TriggerManager::~TriggerManager()
-{
+/* RECON: different 33:49627 33:55850 */ {
     if (triggerManager == this)
         triggerManager = 0;
     eventManager->unregisterEventHandler(ECCore, this);
@@ -82,7 +82,7 @@ void TriggerManager::removeTrigger(Trigger* trigger)
  
  
 void TriggerManager::handleEvent(TriggerType type, IObject* source, int triggerId)
-{
+/* RECON: different 33:49278 */ {
     if (!source)
         return;
     if (type == TriggerType_Weapon)
@@ -118,7 +118,7 @@ void TriggerManager::handleEvent(TriggerType type, IObject* source, int triggerI
  
  
 void TriggerManager::handleUpdate(float, unsigned int)
-{
+/* RECON: different 33:34901 */ {
     if (m_nextTrigger == m_triggers.end())
         m_nextTrigger = m_triggers.begin();
     std::list<Trigger*> activated;

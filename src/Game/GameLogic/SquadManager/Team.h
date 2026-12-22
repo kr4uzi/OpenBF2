@@ -1,4 +1,4 @@
-#line 1 "Game/GameLogic/SquadManager/Team.h"
+/* RECON: partial */ #line 1 "Game/GameLogic/SquadManager/Team.h"
  
  
  
@@ -22,10 +22,10 @@ class Team
 {
 public:
      
-    Team() : m_nextSquadId(-1), m_teamId(0) {}
-    explicit Team(int teamId) : m_nextSquadId(-1), m_teamId(teamId) {}
+    Team() : m_nextSquadId(-1), m_teamId(0) /* RECON: unverified */ {}
+    explicit Team(int teamId) : m_nextSquadId(-1), m_teamId(teamId) /* RECON: unverified */ {}
 
-    int getTeamId() const { return m_teamId; }        
+    int getTeamId() const /* RECON: unverified */ { return m_teamId; }        
 
     int    createSquad(const std::string& name);
     Squad* getSquad(int squadId);
@@ -35,7 +35,7 @@ public:
      
      
      
-    int    getCommander() const { return m_commanderManager.getCommander(); }
+    int    getCommander() const /* RECON: unverified */ { return m_commanderManager.getCommander(); }
 
     void removeSquad(int squadId);
      

@@ -1,4 +1,4 @@
-#line 1 "Game/Objects/Networkables/FreeCameraNetworkable.cpp"
+/* RECON: partial 33:2179 */ #line 1 "Game/Objects/Networkables/FreeCameraNetworkable.cpp"
  
  
  
@@ -29,13 +29,13 @@ namespace hfe {
  
 namespace {
 Vec3 statsColour()
-{
+/* RECON: unverified */ {
     Vec3 c; c.x = 10.0f; c.y = 180.0f; c.z = 180.0f;
     return c;
 }
 
 inline void applyCameraTransform(world::IObject* object, const Quat& rotation, const Vec3& position)
-{
+/* RECON: unverified */ {
     Mat4 transform = Mat4::getIdentity();
     rotation.toMat(transform);
     transform.m[12] = position.x;
@@ -51,7 +51,7 @@ io::RegistredNetworkStats FreeCameraNetworkable::m_stats("FreeCameraNetworkable"
 
  
 IBase* FreeCameraNetworkable::create(unsigned int iid, IBase* outer)
-{
+/* RECON: different 33:56432 */ {
     if (outer)
         return 0;
 
@@ -69,12 +69,12 @@ IBase* FreeCameraNetworkable::create(unsigned int iid, IBase* outer)
 FreeCameraNetworkable::FreeCameraNetworkable()
     : m_refCount(1)                                   
     , m_records(0)                                    
-{
+/* RECON: unverified */ {
 }
 
  
 FreeCameraNetworkable::~FreeCameraNetworkable()
-{
+/* RECON: different 33:27268 33:32518 33:35022 */ {
     if (m_records)
     {
         delete[] m_records;
@@ -85,7 +85,7 @@ FreeCameraNetworkable::~FreeCameraNetworkable()
  
  
 void FreeCameraNetworkable::addRef()
-{
+/* RECON: different 33:26397 */ {
     ++m_refCount;
 }
 
@@ -106,7 +106,7 @@ int FreeCameraNetworkable::release()
 
  
 void* FreeCameraNetworkable::queryInterface(unsigned int iid) const
-{
+/* RECON: different 33:25948 */ {
     FreeCameraNetworkable* self = const_cast<FreeCameraNetworkable*>(this);
 
     if (iid == IID_IBase || iid == io::IID_INetworkable)
@@ -119,7 +119,7 @@ void* FreeCameraNetworkable::queryInterface(unsigned int iid) const
  
  
 bool FreeCameraNetworkable::init(void* object)
-{
+/* RECON: different 33:30159 */ {
     typedef world::object_detail::LayoutAccess L;
 
     world::IObject* iobject = static_cast<world::IObject*>(object);
@@ -170,7 +170,7 @@ bool FreeCameraNetworkable::init(void* object)
  
  
 void FreeCameraNetworkable::updateStateMask(unsigned int* stateMask)
-{
+/* RECON: different 33:20061 */ {
     if (m_object->getFlags() & 1)
         return;                                       
 
@@ -217,7 +217,7 @@ void FreeCameraNetworkable::updateStateMask(unsigned int* stateMask)
  
  
 bool FreeCameraNetworkable::getBaseLine(io::BaseLineData& baseline)
-{
+/* RECON: different 33:15939 */ {
     const unsigned int cursor = baseline.m_cursor;                
     if (cursor + 12 > 0x200)
         return false;
@@ -235,7 +235,7 @@ bool FreeCameraNetworkable::getBaseLine(io::BaseLineData& baseline)
  
 bool FreeCameraNetworkable::getNetUpdate(io::BitStream& stream, io::BaseLineData*  ,
                                          unsigned int stateMask, int  )
-{
+/* RECON: different 33:48925 */ {
     m_updateStartBitPos = stream.getBitPosition();                
     m_next = m_head;                                              
 
@@ -298,7 +298,7 @@ bool FreeCameraNetworkable::getNetUpdate(io::BitStream& stream, io::BaseLineData
 void FreeCameraNetworkable::setNetUpdate(io::BitStream& stream, float updateTime,
                                          bool ghostActive, io::BaseLineData*  ,
                                          int  )
-{
+/* RECON: different 33:47534 */ {
     m_updateStartBitPos = stream.getBitPosition();
     const bool roomForNextUpdate = makeRoomForNextUpdate(ghostActive);
 
@@ -365,7 +365,7 @@ void FreeCameraNetworkable::setNetUpdate(io::BitStream& stream, float updateTime
  
 bool FreeCameraNetworkable::findEmbracingIndices(float time, unsigned int* lo,
                                                 unsigned int* hi) const
-{
+/* RECON: different 33:24980 */ {
     if (static_cast<unsigned int>(m_count) <= 1u)
         return false;
     if (m_records[m_tail].time > time)
@@ -385,7 +385,7 @@ bool FreeCameraNetworkable::findEmbracingIndices(float time, unsigned int* lo,
  
  
 void FreeCameraNetworkable::predict(float time)
-{
+/* RECON: different 33:25545 */ {
 #if DEDICATED && !defined(_MSC_VER)
     
     namespace a=object_network_arithmetic;
@@ -531,3 +531,4 @@ void FreeCameraNetworkable::predict(float time)
 
 }  
 }  
+/* RECON: missing 33:36778 dice::hfe::io::INetworkable::getMinimumBitSize */

@@ -1,4 +1,4 @@
-#line 1 "Game/Objects/Weapons/FireComponents/ThrownFireComp.cpp"
+/* RECON: partial 33:2397 */ #line 1 "Game/Objects/Weapons/FireComponents/ThrownFireComp.cpp"
  
 
 #include "ThrownFireComp.h"
@@ -32,7 +32,7 @@ namespace world {
 #if !DEDICATED
  
 void ThrownFireCompTemplate::setProjectileStartRotation(Vec3 value)
-{
+/* RECON: unverified */ {
     std::memcpy(&m_projectileStartRotation, &value, sizeof(value));
 }
 #endif
@@ -56,12 +56,12 @@ ThrownFireComp::ThrownFireComp(ThrownFireCompTemplate* objectTemplate)
     , m_fireCompleteAtTick(0)
     , m_pendingFireStop(false)
     , m_thrownTemplate(objectTemplate)
-{
+/* RECON: different 33:54865 33:64854 */ {
 }
 
  
 ThrownFireComp::~ThrownFireComp()
-{
+/* RECON: different 33:14806 33:34447 33:45091 */ {
 }
 
 void ThrownFireComp::addRef()
@@ -75,7 +75,7 @@ int ThrownFireComp::getRef()
 }
 
 int ThrownFireComp::release()
-{
+/* RECON: different 33:54975 */ {
     const int remaining = m_refCount - 1;
     const bool last = m_refCount == 1;
     m_refCount = remaining;
@@ -86,7 +86,7 @@ int ThrownFireComp::release()
 
  
 void* ThrownFireComp::queryInterface(unsigned int iid) const
-{
+/* RECON: different 33:53367 */ {
     if (iid == IID_IBase || iid == IID_IObjectComponent)
         return const_cast<ThrownFireComp*>(this);
     if (iid == IID_IWeaponComp || iid == IID_IWeaponFireComp)
@@ -105,7 +105,7 @@ unsigned int ThrownFireComp::getInterfaceID() const
  
  
 bool ThrownFireComp::preUpdate()
-{
+/* RECON: different 33:31864 */ {
     if (m_requestingFire)
         return false;
 
@@ -141,7 +141,7 @@ bool ThrownFireComp::preUpdate()
 
  
 void ThrownFireComp::updateComponent(float, unsigned int)
-{
+/* RECON: different 33:47801 */ {
     if (m_pendingFireStop)
     {
         if (firearm()->getPlayer())
@@ -192,7 +192,7 @@ void ThrownFireComp::reload(ReloadState)
 }
 
 bool ThrownFireComp::requestFire(bool first, bool second)
-{
+/* RECON: different 33:52235 */ {
     if (first || !setThrowState(static_cast<FireState>(2), true))
         return false;
     m_requestingFire = second;
@@ -200,7 +200,7 @@ bool ThrownFireComp::requestFire(bool first, bool second)
 }
 
 float ThrownFireComp::getAcceptDelay(bool) const
-{
+/* RECON: different 33:23767 */ {
     float delay = m_thrownTemplate->getFireLaunchDelay();
 #if DEDICATED && !defined(_MSC_VER)
      
@@ -214,7 +214,7 @@ float ThrownFireComp::getAcceptDelay(bool) const
 }
 
 bool ThrownFireComp::launchesProjectiles(int) const
-{
+/* RECON: different 33:12738 */ {
     return static_cast<int>(getFireState()) == 0;
 }
 
@@ -224,7 +224,7 @@ void ThrownFireComp::outOfAmmo(bool)
 }
 
 int ThrownFireComp::fire(bool, int)
-{
+/* RECON: different 33:57122 */ {
     m_firedProjectiles.clear();
     bool result = false;
 
@@ -252,7 +252,7 @@ int ThrownFireComp::fire(bool, int)
 }
 
 void ThrownFireComp::fireUpdateStrength()
-{
+/* RECON: different 33:23059 */ {
     const unsigned int elapsed =
         static_cast<unsigned int>(WorldPref::getTickCount()) - m_pullbackStartedAtTick;
     float strength = static_cast<float>(static_cast<int>(elapsed))
@@ -269,7 +269,7 @@ void ThrownFireComp::fireUpdateStrength()
 }
 
 bool ThrownFireComp::setThrowState(FireState state, bool simulate)
-{
+/* RECON: different 33:42158 */ {
     bool valid = false;
     if (static_cast<int>(state) == static_cast<int>(getFireState()) + 1
         || (static_cast<int>(getFireState()) == 4 && static_cast<int>(state) == 0)
@@ -283,13 +283,13 @@ bool ThrownFireComp::setThrowState(FireState state, bool simulate)
 }
 
 void ThrownFireComp::exit()
-{
+/* RECON: different 33:10478 */ {
     if (firearm()->getPlayer() && static_cast<int>(getFireState()) > 2)
         reset();
 }
 
 void ThrownFireComp::enable()
-{
+/* RECON: different 33:24668 */ {
     if (m_fireCompleteAtTick
         && m_fireCompleteAtTick <= static_cast<unsigned int>(WorldPref::getTickCount()))
     {
@@ -299,12 +299,12 @@ void ThrownFireComp::enable()
 }
 
 void ThrownFireComp::disable()
-{
+/* RECON: different 33:10464 */ {
     reset();
 }
 
 void ThrownFireComp::fireStop(bool value)
-{
+/* RECON: different 33:51853 */ {
     IPlayer* const player = firearm()->getPlayer();
     if (player && player->getSprintState())
     {
@@ -319,13 +319,13 @@ void ThrownFireComp::fireStop(bool value)
 }
 
 void ThrownFireComp::fireComplete(unsigned int tick)
-{
+/* RECON: different 33:32811 */ {
     FireComp::fireComplete(tick);
     reset();
 }
 
 void ThrownFireComp::reset()
-{
+/* RECON: different 33:43765 */ {
     m_fireStrength = 1.0f;
     firearm()->setHeat(0.0f);
     firearm()->m_showHudIcon = false;
@@ -336,7 +336,7 @@ void ThrownFireComp::reset()
  
  
 bool ThrownFireComp::launchProjectile()
-{
+/* RECON: different 33:36702 */ {
     const bool result = FireComp::launchProjectile(-1);
 
     IObject* const projectile =
@@ -482,7 +482,7 @@ bool ThrownFireComp::launchProjectile()
 }
 
 const Mat4& ThrownFireComp::getProjectileOrigin() const
-{
+/* RECON: different 33:10950 */ {
     IPlayerControlObject* playerControlObject = 0;
     for (IObject* object = firearm(); object; object = object->getParent())
     {
@@ -528,7 +528,7 @@ const Mat4& ThrownFireComp::getProjectileOrigin() const
  
  
 bool ThrownFireComp::busy()
-{
+/* RECON: different 33:41941 */ {
     return static_cast<int>(getFireState()) != 0;
 }
 
@@ -547,7 +547,7 @@ ThrownFireCompTemplate::ThrownFireCompTemplate()
     , m_showWeaponAfterReloadDelayTimes30(0)
     , m_randomRotationSpeed(0.0f)
     , m_projectileStartRotation(0.0f, 0.0f, 0.0f)
-{
+/* RECON: different 33:33729 33:56888 */ {
      
     setFireLaunchDelaySoft(0.0f);
     setShowWeaponAfterReloadDelay(0.0f);
@@ -555,7 +555,7 @@ ThrownFireCompTemplate::ThrownFireCompTemplate()
 
  
 ThrownFireCompTemplate::~ThrownFireCompTemplate()
-{
+/* RECON: different 33:19446 33:44530 */ {
 }
 
 void ThrownFireCompTemplate::addRef()
@@ -569,7 +569,7 @@ int ThrownFireCompTemplate::getRef()
 }
 
 int ThrownFireCompTemplate::release()
-{
+/* RECON: different 33:12796 */ {
     const int remaining = m_refCount - 1;
     const bool last = m_refCount == 1;
     m_refCount = remaining;
@@ -579,7 +579,7 @@ int ThrownFireCompTemplate::release()
 }
 
 void* ThrownFireCompTemplate::queryInterface(unsigned int iid) const
-{
+/* RECON: different 33:43292 */ {
     if (iid == IID_IBase
         || iid == IID_IObjectTemplateComponent
         || iid == IID_IWeaponCompTemplate)
@@ -600,7 +600,7 @@ unsigned int ThrownFireCompTemplate::getClassID() const
 }
 
 void* ThrownFireCompTemplate::queryImplementation(unsigned int classId)
-{
+/* RECON: different 33:62959 */ {
     if (classId == CID_ThrownFireCompTemplate || classId == CID_FireCompTemplate)
         return this;
     return 0;
@@ -650,7 +650,7 @@ void ThrownFireCompTemplate::setTimeToReachMaxStrengthSlow(float value)
  
  
 bool ThrownFireCompTemplate::makeScript(io::IStream* stream)
-{
+/* RECON: different 33:17288 */ {
     std::ostringstream script;
     if (!FireCompTemplate::makeScript(stream))
         return false;

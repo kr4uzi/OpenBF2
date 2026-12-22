@@ -1,4 +1,4 @@
-#line 1 "Game/Objects/Base/Camera.cpp"
+/* RECON: partial 33:1738 */ #line 1 "Game/Objects/Base/Camera.cpp"
  
  
  
@@ -41,7 +41,7 @@ namespace world {
  
 void implicitEulerSpring(float& position, float& velocity, float dt, float stiffness,
                          float damping, float initialPosition, float initialVelocity)
-{
+/* RECON: different 33:58978 */ {
     const float coefficient = stiffness - damping * initialVelocity;
     const float result = ((stiffness * initialPosition - damping * initialVelocity +
                            dt * coefficient * initialVelocity) * dt) /
@@ -83,14 +83,14 @@ const float& s_chaseAccelerationScale = 0.0f;
 const float& s_insideSurfaceClearance = 0.09f;
 
 inline float cameraLengthSquared(const Vec3& v)
-{
+/* RECON: unverified */ {
     return v.x * v.x + v.y * v.y + v.z * v.z;
 }
 
  
  
 inline void cameraNormalize(Vec3& v)
-{
+/* RECON: unverified */ {
     const float lengthSquared = cameraLengthSquared(v);
     if (fabsf(lengthSquared - 1.0f) >= 1.1920929e-7f)
     {
@@ -111,7 +111,7 @@ inline void cameraNormalize(Vec3& v)
 }
 
 inline Vec3 cameraTransformDirection(const Mat4& transform, const Vec3& value)
-{
+/* RECON: unverified */ {
     Vec3 result(
         transform.m[0] * value.x + transform.m[4] * value.y + transform.m[8]  * value.z,
         transform.m[1] * value.x + transform.m[5] * value.y + transform.m[9]  * value.z,
@@ -121,7 +121,7 @@ inline Vec3 cameraTransformDirection(const Mat4& transform, const Vec3& value)
 }
 
 inline Vec3 cameraTransformPoint(const Mat4& transform, const Vec3& value)
-{
+/* RECON: unverified */ {
     Vec3 result = cameraTransformDirection(transform, value);
     result.x += transform.m[12];
     result.y += transform.m[13];
@@ -130,7 +130,7 @@ inline Vec3 cameraTransformPoint(const Mat4& transform, const Vec3& value)
 }
 
 inline IHeightmapCluster* cameraHeightmapCluster()
-{
+/* RECON: unverified */ {
     return static_cast<IHeightmapCluster*>(heightmapCluster);
 }
 }  
@@ -145,7 +145,7 @@ inline IHeightmapCluster* cameraHeightmapCluster()
 #if defined(_MSC_VER)
 template <class Fn>
 inline Fn vslot(void* object, unsigned int byteOffset)
-{
+/* RECON: unverified */ {
     return ((Fn)((*reinterpret_cast<void***>(object))[byteOffset / 4]));
 }
 #endif
@@ -160,14 +160,14 @@ const unsigned int kGeomSetSubGeometrySlot   = 0x6C;
 const unsigned int kGeomSubGeometryCountSlot = 0x74;
 const unsigned int kGeomSetLodSlot           = 0x78;
 
-inline int  geomSubGeometryCount(void* g)     { return vslot<VFn_geomCount>(g, kGeomSubGeometryCountSlot)(g); }
-inline void geomSetSubGeometry(void* g, int i){ vslot<VFn_geomSet>(g, kGeomSetSubGeometrySlot)(g, i); }
-inline void geomSetLod(void* g, int i)        { vslot<VFn_geomSet>(g, kGeomSetLodSlot)(g, i); }
+inline int  geomSubGeometryCount(void* g)     /* RECON: unverified */ { return vslot<VFn_geomCount>(g, kGeomSubGeometryCountSlot)(g); }
+inline void geomSetSubGeometry(void* g, int i)/* RECON: unverified */ { vslot<VFn_geomSet>(g, kGeomSetSubGeometrySlot)(g, i); }
+inline void geomSetLod(void* g, int i)        /* RECON: unverified */ { vslot<VFn_geomSet>(g, kGeomSetLodSlot)(g, i); }
 #else
  
-inline int  geomSubGeometryCount(void* g)     { return geometry_part::getSubgeomCount(g); }
-inline void geomSetSubGeometry(void* g, int i){ geometry_part::setSubgeom(g, i); }
-inline void geomSetLod(void* g, int i)        { geometry_part::setLod(g, i); }
+inline int  geomSubGeometryCount(void* g)     /* RECON: unverified */ { return geometry_part::getSubgeomCount(g); }
+inline void geomSetSubGeometry(void* g, int i)/* RECON: unverified */ { geometry_part::setSubgeom(g, i); }
+inline void geomSetLod(void* g, int i)        /* RECON: unverified */ { geometry_part::setLod(g, i); }
 #endif
 
 #if !DEDICATED && defined(_MSC_VER)
@@ -179,7 +179,7 @@ namespace vehgeom
 typedef float (BF2_VCALL* VFn_geomFloat)(void*);
 
 bool enabled()
-{
+/* RECON: unverified */ {
     static const bool on = []() {
         const char* const value = std::getenv("BF2_TRACE_VEHICLE_GEOM");
         return value && value[0] == '1';
@@ -188,14 +188,14 @@ bool enabled()
 }
 
 unsigned int g_lines = 0;
-bool budget() { return g_lines++ < 400u; }
+bool budget() /* RECON: unverified */ { return g_lines++ < 400u; }
 
-int   geomIndex(void* g) { return vslot<VFn_geomCount>(g, 0x70)(g); }
-int   lodIndex(void* g)  { return vslot<VFn_geomCount>(g, 0x7C)(g); }
-float geomFov(void* g)   { return vslot<VFn_geomFloat>(g, 0x14)(g); }
+int   geomIndex(void* g) /* RECON: unverified */ { return vslot<VFn_geomCount>(g, 0x70)(g); }
+int   lodIndex(void* g)  /* RECON: unverified */ { return vslot<VFn_geomCount>(g, 0x7C)(g); }
+float geomFov(void* g)   /* RECON: unverified */ { return vslot<VFn_geomFloat>(g, 0x14)(g); }
 
 const char* templateName(IObject* object)
-{
+/* RECON: unverified */ {
     return (object && object->getTemplate()) ? object->getTemplate()->getName().c_str() : "<none>";
 }
 
@@ -209,7 +209,7 @@ struct RootState
 };
 
 void sample(IObject* root, int mode, RootState& s)
-{
+/* RECON: unverified */ {
     s.geometry = object_detail::LayoutAccess::geometry(root);
     s.geom = s.count = s.lod = -2;
     s.fov = 0.0f;
@@ -230,14 +230,14 @@ void sample(IObject* root, int mode, RootState& s)
 }
 
 bool differs(const RootState& a, const RootState& b)
-{
+/* RECON: unverified */ {
     return a.geometry != b.geometry || a.geom != b.geom || a.count != b.count || a.lod != b.lod
         || a.fov != b.fov || a.baseOpacity != b.baseOpacity || a.cullFade != b.cullFade
         || (a.flags & 3u) != (b.flags & 3u) || a.mode != b.mode;
 }
 
 void report(const char* which, IObject* root, const RootState& s)
-{
+/* RECON: unverified */ {
     if (!budget())
         return;
     std::fprintf(stderr,
@@ -249,7 +249,7 @@ void report(const char* which, IObject* root, const RootState& s)
 }
 
 void observeLocalVehicle(Camera* camera)
-{
+/* RECON: unverified */ {
     if (!enabled())
         return;
     IPlayer* const local = playerManager->getLocalHumanPlayer();
@@ -365,7 +365,7 @@ Camera::Camera(const CameraTemplate* templ)
     , m_soldierShakeRoll(0.0f)
     , m_soldierShakePitch(0.0f)
     , m_explosionShakeRoll(0.0f)
-{
+/* RECON: different 33:22532 33:58509 */ {
     m_chaseRotation.x = 0.0f;
     m_chaseRotation.y = 0.0f;
     m_chaseRotation.z = 0.0f;
@@ -392,7 +392,7 @@ void Camera::addRecoilImpulse(float speed, float size)
  
  
 void Camera::handleExplosion(float amount)
-{
+/* RECON: different 33:23439 */ {
     m_explosionShakeTimeRemaining = g_explosionShakeTime;
     m_explosionShakeMagnitude = amount;
 
@@ -412,12 +412,12 @@ const float kTwoPi = 6.2831855f;
 class HeavyEnginePredicator : public ObjectFlagPredicator
 {
 public:
-    explicit HeavyEnginePredicator(unsigned int flags) : ObjectFlagPredicator(flags) {}
-    bool predicate(IObject* object) { return heavyEngine(object, 10000.0f); }    
-    bool performCulling(IObject*) { return true; }                              
+    explicit HeavyEnginePredicator(unsigned int flags) : ObjectFlagPredicator(flags) /* RECON: unverified */ {}
+    bool predicate(IObject* object) /* RECON: unverified */ { return heavyEngine(object, 10000.0f); }    
+    bool performCulling(IObject*) /* RECON: unverified */ { return true; }                              
 protected:
     bool heavyEngine(IObject* object, float minimumMass)
-    {
+    /* RECON: unverified */ {
         typedef object_detail::LayoutAccess L;
         IObject* const root = getRootParent(object);
         IPlayerControlObject* pco = 0;
@@ -441,9 +441,9 @@ protected:
 class HeavyEngineForcePredicator : public HeavyEnginePredicator
 {
 public:
-    explicit HeavyEngineForcePredicator(unsigned int flags) : HeavyEnginePredicator(flags) {}
-    bool predicate(IObject* object) { return heavyEngine(object, 2000.0f); }     
-    bool performCulling(IObject*) { return true; }                              
+    explicit HeavyEngineForcePredicator(unsigned int flags) : HeavyEnginePredicator(flags) /* RECON: unverified */ {}
+    bool predicate(IObject* object) /* RECON: unverified */ { return heavyEngine(object, 2000.0f); }     
+    bool performCulling(IObject*) /* RECON: unverified */ { return true; }                              
 };
 }  
 
@@ -451,7 +451,7 @@ public:
  
  
 void Camera::handleUpdate(float deltaTime, unsigned int flags)
-{
+/* RECON: different 33:10461 */ {
     typedef object_detail::LayoutAccess L;
 
     if (flags & 4)
@@ -518,7 +518,7 @@ void Camera::handleUpdate(float deltaTime, unsigned int flags)
 
  
 void Camera::updateCameraRecoil(float deltaTime)
-{
+/* RECON: different 33:67191 */ {
     if (!m_updateCameraRecoil)
     {
         m_cameraRecoilX = 0.0f;
@@ -555,7 +555,7 @@ void Camera::updateCameraRecoil(float deltaTime)
  
  
 void Camera::updateCameraShake(float deltaTime)
-{
+/* RECON: different 33:32334 */ {
     typedef object_detail::LayoutAccess L;
     IObject* const parent = L::parent(this);
     const CameraTemplate* const templ = static_cast<const CameraTemplate*>(m_template);
@@ -704,7 +704,7 @@ void Camera::updateCameraShake(float deltaTime)
  
  
 void Camera::updateCloseVehicleShake()
-{
+/* RECON: different 33:56808 */ {
     m_soldierShakeX = 0.0f;
     m_soldierShakeY = 0.0f;
     if (static_cast<unsigned int>(m_viewMode - 1) > 1u)
@@ -759,7 +759,7 @@ void Camera::updateCloseVehicleShake()
  
  
 void* Camera::queryInterface(unsigned int iid) const
-{
+/* RECON: different 33:59543 */ {
     if (iid == IID_IBase || iid == IID_IObject)
         return const_cast<Camera*>(this);
     if (iid == IID_ICameraObject)
@@ -775,7 +775,7 @@ int Camera::getRef()  { return m_refCount; }
  
  
 int Camera::release()
-{
+/* RECON: different 33:51661 */ {
     const int now = m_refCount - 1;
     const bool wasLast = (m_refCount == 1);
     m_refCount = now;
@@ -863,13 +863,13 @@ Mat4* Camera::getExternCameraTrans()
 
  
 void Camera::setExternCameraTrans(Mat4 transform)
-{
+/* RECON: different 33:16668 */ {
     m_externCameraTrans = transform;
 }
 
  
 void Camera::prevViewMode()
-{
+/* RECON: different 33:47687 */ {
     setViewMode(static_cast<CameraViewMode>(m_previousViewMode), 0, false);
 }
 
@@ -879,7 +879,7 @@ void Camera::prevViewMode()
  
  
 int Camera::getPcoId()
-{
+/* RECON: different 33:52984 */ {
     if (m_pcoId != -1)
         return m_pcoId;
 
@@ -898,7 +898,7 @@ int Camera::getPcoId()
  
  
 void Camera::init()
-{
+/* RECON: different 33:15235 */ {
     RotationalBundle::init();
     if (!getParent())
         return;
@@ -910,7 +910,7 @@ void Camera::init()
  
  
 bool Camera::setViewMode(CameraViewMode mode, IObject* object, bool force)
-{
+/* RECON: different 33:44356 */ {
     int m = static_cast<int>(mode);
 
      
@@ -1045,7 +1045,7 @@ bool Camera::setViewMode(CameraViewMode mode, IObject* object, bool force)
  
  
 const Mat4& Camera::getTransformation(float deltaTime)
-{
+/* RECON: different 33:42699 */ {
 #if !DEDICATED && defined(_MSC_VER)
     vehgeom::observeLocalVehicle(this);                        
 #endif
@@ -1071,7 +1071,7 @@ const Mat4& Camera::getTransformation(float deltaTime)
  
  
 const Mat4& Camera::getTransformationCVMInside(float)
-{
+/* RECON: different 33:66029 */ {
     m_defaultTransformation = getAbsoluteTransformation();    
     if (!isDedicated())
     {
@@ -1127,7 +1127,7 @@ const Mat4& Camera::getTransformationCVMInside(float)
  
  
 const Mat4& Camera::getTransformationCVMNose(float)
-{
+/* RECON: different 33:33363 */ {
     Mat4 unusedIdentity = Mat4::getIdentity();                  
     (void)unusedIdentity;
     const CameraTemplate* cameraTemplate = static_cast<const CameraTemplate*>(getTemplate());
@@ -1148,7 +1148,7 @@ const Mat4& Camera::getTransformationCVMNose(float)
  
  
 const Mat4& Camera::getTransformationCVMChase(float deltaTime, bool frontChase)
-{
+/* RECON: different 33:46178 */ {
     const CameraTemplate* cameraTemplate = static_cast<const CameraTemplate*>(getTemplate());
     IObject* root = getRootParent(this);                          
     const Mat4& rootTransformation = root->getAbsoluteTransformation();
@@ -1270,7 +1270,7 @@ const Mat4& Camera::getTransformationCVMChase(float deltaTime, bool frontChase)
  
  
 const Mat4& Camera::getTransformationCVMTrace(float)
-{
+/* RECON: different 33:42050 */ {
     IPlayerControlObject* pco = 0;
     for (IObject* object = this; object; object = object->getParent())
     {
@@ -1360,7 +1360,7 @@ const Mat4& Camera::getTransformationCVMTrace(float)
  
  
 const Mat4& Camera::getTransformationCVMFlyBy(float)
-{
+/* RECON: different 33:20584 */ {
     if (!getParent() || !m_recordingValid)
         return m_defaultTransformation;
 
@@ -1432,7 +1432,7 @@ const Mat4& Camera::getTransformationCVMFlyBy(float)
  
  
 void Camera::writeFrame(const Vec3& position, float interval)
-{
+/* RECON: different 33:32833 */ {
     if (m_traceBuffer.empty() || !(m_frameTime < m_traceBuffer.front().time + interval))
     {
         Frame frame = {position, m_frameTime};
@@ -1443,7 +1443,7 @@ void Camera::writeFrame(const Vec3& position, float interval)
  
  
 Vec3 Camera::readFrame()
-{
+/* RECON: different 33:22737 */ {
     if (m_traceBuffer.empty())
         Debug(DEBUGTYPE_6, "Game/Objects/Base/Camera.cpp", 410, "")
             << "trace buffer size 0.";
@@ -1480,7 +1480,7 @@ Vec3 Camera::readFrame()
  
  
 void Camera::viewFrame()
-{
+/* RECON: different 33:45147 */ {
     Vec3 framePosition = readFrame();
     const Vec3 currentPosition = getAbsolutePosition();
     Vec3 direction(
@@ -1534,7 +1534,7 @@ float Camera::getActiveFOV() const
  
  
 void Camera::changeSubGeometry(unsigned int viewMode, int subGeom)
-{
+/* RECON: different 33:22232 */ {
     const CameraTemplate* templ = static_cast<const CameraTemplate*>(getTemplate());
 
      
@@ -1689,7 +1689,7 @@ void Camera::changeSubGeometry(unsigned int viewMode, int subGeom)
 
  
 void Camera::resetChaseCamera()
-{
+/* RECON: different 33:60112 */ {
     m_chaseRotation.x = 0.0f;
     m_chaseRotation.y = 0.0f;
     m_chaseRotation.z = 0.0f;
@@ -1703,13 +1703,13 @@ void Camera::resetChaseCamera()
  
  
 void Camera::disableCachedObject()
-{
+/* RECON: different 33:23612 */ {
     resetCameraView(true);
     RotationalBundle::disableCachedObject();
 }
 
 void Camera::resetCameraView(bool force)
-{
+/* RECON: different 33:12425 */ {
     m_traceBuffer.clear();
 
     if (!setViewMode(static_cast<CameraViewMode>(1), 0, force))
@@ -1728,7 +1728,7 @@ void Camera::resetCameraView(bool force)
  
  
 void Camera::updateCameraView(bool force)
-{
+/* RECON: different 33:36317 */ {
     m_traceBuffer.clear();
 
     if (!setViewMode(static_cast<CameraViewMode>(m_viewMode), 0, force))
@@ -1746,7 +1746,7 @@ void Camera::updateCameraView(bool force)
  
 void Camera::handlePlayerInput(IPlayer* player, const io::PlayerInput& input,
                                float dt, unsigned int flags)
-{
+/* RECON: different 33:66680 */ {
     if (m_viewMode == 6)                                      
         return;
 
@@ -1795,7 +1795,7 @@ void Camera::handlePlayerInput(IPlayer* player, const io::PlayerInput& input,
  
  
 void Camera::handleMessage(TemplateMessage message, IPlayer* player, bool flag)
-{
+/* RECON: unverified 33:19567 */ {
     const int m = static_cast<int>(message);
     if (m == 2)
     {
@@ -1833,3 +1833,20 @@ void Camera::setRecordingValid(bool valid)
 }  
 }  
 }  
+/* RECON: missing 33:12069 dice::hfe::world::RotationalBundle::getCurrentRotation */
+/* RECON: missing 33:16449 dice::hfe::world::ICameraObject::allowCameraModeCycle */
+/* RECON: missing 33:16873 dice::hfe::world::_GLOBAL__N_Game_Objects_Base_Camera.cppmBRwFb::HeavyEngineForcePredicator::performCulling */
+/* RECON: missing 33:18245 dice::hfe::world::_GLOBAL__N_Game_Objects_Base_Camera.cppmBRwFb::HeavyEnginePredicator::predicate */
+/* RECON: missing 33:19286 _ZNSt6vectorIPN4dice3hfe4geom9IGeometryESaIS4_EE13_M_insert_auxEN9__gnu_cxx17__normal_iteratorIPS4_S6_EERKS4_ */
+/* RECON: missing 33:30568 dice::hfe::world::RotationalBundle::getCurrentRotationalSpeed */
+/* RECON: missing 33:31389 _ZThn8_N4dice3hfe5world14CameraTemplate10makeScriptEPNS0_2io7IStreamE */
+/* RECON: missing 33:32996 dice::hfe::world::CameraTemplate::~CameraTemplate */
+/* RECON: missing 33:42172 dice::hfe::world::_GLOBAL__N_Game_Objects_Base_Camera.cppmBRwFb::HeavyEnginePredicator::performCulling */
+/* RECON: missing 33:50502 dice::hfe::world::_GLOBAL__N_Game_Objects_Base_Camera.cppmBRwFb::HeavyEngineForcePredicator::predicate */
+/* RECON: missing 33:52381 dice::hfe::world::RotationalBundle::setCurrentRotationalSpeed */
+/* RECON: missing 33:59711 dice::hfe::world::CameraTemplate::~CameraTemplate */
+/* RECON: missing 33:60795 dice::hfe::world::CameraTemplate::getClassID */
+/* RECON: missing 33:61383 dice::hfe::world::CameraTemplate::createObject */
+/* RECON: missing 33:65571 dice::hfe::world::ICameraObject::isOverheadCamera */
+/* RECON: missing 33:67672 dice::hfe::world::RotationalBundle::setCurrentRotation */
+/* RECON: missing 33:68036 dice::hfe::world::CameraTemplate::queryImplementation */

@@ -1,4 +1,4 @@
-#line 1 "Game/Objects/ZoomCompTemplate.h"
+/* RECON: partial */ #line 1 "Game/Objects/ZoomCompTemplate.h"
  
  
 
@@ -31,10 +31,10 @@ public:
     virtual void* queryImplementation(unsigned int);
     virtual bool  makeScript(io::IStream*);            
 
-    void setCameraInput(io::PlayerInputMap input) { m_cameraInput = input; }
-    io::PlayerInputMap getCameraInput() const { return m_cameraInput; }
-    void setOnlyZoomWhenProne(bool value) { m_onlyZoomWhenProne = value; }
-    bool getOnlyZoomWhenProne() const { return m_onlyZoomWhenProne; }
+    void setCameraInput(io::PlayerInputMap input) /* RECON: unverified */ { m_cameraInput = input; }
+    io::PlayerInputMap getCameraInput() const /* RECON: unverified */ { return m_cameraInput; }
+    void setOnlyZoomWhenProne(bool value) /* RECON: unverified */ { m_onlyZoomWhenProne = value; }
+    bool getOnlyZoomWhenProne() const /* RECON: unverified */ { return m_onlyZoomWhenProne; }
 
 protected:
       io::PlayerInputMap m_cameraInput;

@@ -1,4 +1,4 @@
-#line 1 "External/TinyXML/tinyxml.h"
+/* RECON: partial */ #line 1 "External/TinyXML/tinyxml.h"
 /*
 www.sourceforge.net/projects/tinyxml
 Original code (2.0 and earlier )copyright (c) 2000-2002 Lee Thomason (www.grinninglizard.com)
@@ -80,8 +80,8 @@ const int TIXML_PATCH_VERSION = 4;
 */
 struct TiXmlCursor
 {
-	TiXmlCursor()		{ Clear(); }
-	void Clear()		{ row = col = -1; }
+	TiXmlCursor()		/* RECON: unverified */ { Clear(); }
+	void Clear()		/* RECON: unverified */ { row = col = -1; }
 
 	int row;	// 0 based.
 	int col;	// 0 based.
@@ -136,7 +136,7 @@ class TiXmlBase
 	friend class TiXmlDocument;
 
 public:
-	TiXmlBase()	:	userData(0) {}
+	TiXmlBase()	:	userData(0) /* RECON: unverified */ {}
 	virtual ~TiXmlBase()					{}
 
 	/**	All TinyXml classes can print themselves to a filestream.
@@ -152,10 +152,10 @@ public:
 		into a single space or not. The default is to condense. Note changing this
 		values is not thread safe.
 	*/
-	static void SetCondenseWhiteSpace( bool condense )		{ condenseWhiteSpace = condense; }
+	static void SetCondenseWhiteSpace( bool condense )		/* RECON: unverified */ { condenseWhiteSpace = condense; }
 
 	/// Return the current white space setting.
-	static bool IsWhiteSpaceCondensed()						{ return condenseWhiteSpace; }
+	static bool IsWhiteSpaceCondensed()						/* RECON: unverified */ { return condenseWhiteSpace; }
 
 	/** Return the position, in the original source file, of this node or attribute.
 		The row and column are 1-based. (That is the first row and first column is
@@ -175,11 +175,11 @@ public:
 
 		@sa TiXmlDocument::SetTabSize()
 	*/
-	int Row() const			{ return location.row + 1; }
-	int Column() const		{ return location.col + 1; }	///< See Row()
+	int Row() const			/* RECON: unverified */ { return location.row + 1; }
+	int Column() const		/* RECON: unverified */ { return location.col + 1; }	///< See Row()
 
-	void  SetUserData( void* user )			{ userData = user; }
-	void* GetUserData()						{ return userData; }
+	void  SetUserData( void* user )			/* RECON: unverified */ { userData = user; }
+	void* GetUserData()						/* RECON: unverified */ { return userData; }
 
 	// Table that returs, for a given lead byte, the total number of bytes
 	// in the UTF-8 sequence.
@@ -224,7 +224,7 @@ protected:
 
 	static const char*	SkipWhiteSpace( const char*, TiXmlEncoding encoding );
 	inline static bool	IsWhiteSpace( char c )		
-	{ 
+	/* RECON: unverified */ { 
 		return ( isspace( (unsigned char) c ) || c == '\n' || c == '\r' ); 
 	}
 
@@ -257,7 +257,7 @@ protected:
 	// Get a character, while interpreting entities.
 	// The length can be from 0 to 4 bytes.
 	inline static const char* GetChar( const char* p, char* _value, int* length, TiXmlEncoding encoding )
-	{
+	/* RECON: different 33:61644 */ {
 		assert( p );
 		if ( encoding == TIXML_ENCODING_UTF8 )
 		{
@@ -314,7 +314,7 @@ protected:
 	static int IsAlpha( unsigned char anyByte, TiXmlEncoding encoding );
 	static int IsAlphaNum( unsigned char anyByte, TiXmlEncoding encoding );
 	inline static int ToLower( int v, TiXmlEncoding encoding )
-	{
+	/* RECON: unverified */ {
 		if ( encoding == TIXML_ENCODING_UTF8 )
 		{
 			if ( v < 128 ) return tolower( v );
@@ -421,7 +421,7 @@ public:
 
 		The subclasses will wrap this function.
 	*/
-	const char * Value() const { return value.c_str (); }
+	const char * Value() const /* RECON: unverified */ { return value.c_str (); }
 
 	/** Changes the value of the node. Defined as:
 		@verbatim
@@ -432,12 +432,12 @@ public:
 		Text:		the text string
 		@endverbatim
 	*/
-	void SetValue(const char * _value) { value = _value;}
+	void SetValue(const char * _value) /* RECON: unverified */ { value = _value;}
 
     #ifdef TIXML_USE_STL
 	/// STL std::string form.
 	void SetValue( const std::string& _value )    
-	{	  
+	/* RECON: unverified */ {	  
 		StringToBuffer buf( _value );
 		SetValue( buf.buffer ? buf.buffer : "" );    	
 	}	
@@ -447,24 +447,24 @@ public:
 	void Clear();
 
 	/// One step up the DOM.
-	TiXmlNode* Parent()							{ return parent; }
-	const TiXmlNode* Parent() const				{ return parent; }
+	TiXmlNode* Parent()							/* RECON: unverified */ { return parent; }
+	const TiXmlNode* Parent() const				/* RECON: unverified */ { return parent; }
 
-	const TiXmlNode* FirstChild()	const	{ return firstChild; }		///< The first child of this node. Will be null if there are no children.
-	TiXmlNode* FirstChild()					{ return firstChild; }
+	const TiXmlNode* FirstChild()	const	/* RECON: unverified */ { return firstChild; }		///< The first child of this node. Will be null if there are no children.
+	TiXmlNode* FirstChild()					/* RECON: unverified */ { return firstChild; }
 	const TiXmlNode* FirstChild( const char * value ) const;			///< The first child of this node with the matching 'value'. Will be null if none found.
 	TiXmlNode* FirstChild( const char * value );						///< The first child of this node with the matching 'value'. Will be null if none found.
 
-	const TiXmlNode* LastChild() const	{ return lastChild; }		/// The last child of this node. Will be null if there are no children.
-	TiXmlNode* LastChild()	{ return lastChild; }
+	const TiXmlNode* LastChild() const	/* RECON: unverified */ { return lastChild; }		/// The last child of this node. Will be null if there are no children.
+	TiXmlNode* LastChild()	/* RECON: unverified */ { return lastChild; }
 	const TiXmlNode* LastChild( const char * value ) const;			/// The last child of this node matching 'value'. Will be null if there are no children.
 	TiXmlNode* LastChild( const char * value );	
 
     #ifdef TIXML_USE_STL
-	const TiXmlNode* FirstChild( const std::string& _value ) const	{	return FirstChild (_value.c_str ());	}	///< STL std::string form.
-	TiXmlNode* FirstChild( const std::string& _value )				{	return FirstChild (_value.c_str ());	}	///< STL std::string form.
-	const TiXmlNode* LastChild( const std::string& _value ) const	{	return LastChild (_value.c_str ());	}	///< STL std::string form.
-	TiXmlNode* LastChild( const std::string& _value )				{	return LastChild (_value.c_str ());	}	///< STL std::string form.
+	const TiXmlNode* FirstChild( const std::string& _value ) const	/* RECON: unverified */ {	return FirstChild (_value.c_str ());	}	///< STL std::string form.
+	TiXmlNode* FirstChild( const std::string& _value )				/* RECON: unverified */ {	return FirstChild (_value.c_str ());	}	///< STL std::string form.
+	const TiXmlNode* LastChild( const std::string& _value ) const	/* RECON: unverified */ {	return LastChild (_value.c_str ());	}	///< STL std::string form.
+	TiXmlNode* LastChild( const std::string& _value )				/* RECON: unverified */ {	return LastChild (_value.c_str ());	}	///< STL std::string form.
 	#endif
 
 	/** An alternate way to walk the children of a node.
@@ -491,8 +491,8 @@ public:
 	TiXmlNode* IterateChildren( const char * value, TiXmlNode* previous );
 
     #ifdef TIXML_USE_STL
-	const TiXmlNode* IterateChildren( const std::string& _value, const TiXmlNode* previous ) const	{	return IterateChildren (_value.c_str (), previous);	}	///< STL std::string form.
-	TiXmlNode* IterateChildren( const std::string& _value, TiXmlNode* previous ) {	return IterateChildren (_value.c_str (), previous);	}	///< STL std::string form.
+	const TiXmlNode* IterateChildren( const std::string& _value, const TiXmlNode* previous ) const	/* RECON: unverified */ {	return IterateChildren (_value.c_str (), previous);	}	///< STL std::string form.
+	TiXmlNode* IterateChildren( const std::string& _value, TiXmlNode* previous ) /* RECON: unverified */ {	return IterateChildren (_value.c_str (), previous);	}	///< STL std::string form.
 	#endif
 
 	/** Add a new node related to this. Adds a child past the LastChild.
@@ -531,23 +531,23 @@ public:
 	bool RemoveChild( TiXmlNode* removeThis );
 
 	/// Navigate to a sibling node.
-	const TiXmlNode* PreviousSibling() const			{ return prev; }
-	TiXmlNode* PreviousSibling()						{ return prev; }
+	const TiXmlNode* PreviousSibling() const			/* RECON: unverified */ { return prev; }
+	TiXmlNode* PreviousSibling()						/* RECON: unverified */ { return prev; }
 
 	/// Navigate to a sibling node.
 	const TiXmlNode* PreviousSibling( const char * ) const;
 	TiXmlNode* PreviousSibling( const char * );
 
     #ifdef TIXML_USE_STL
-	const TiXmlNode* PreviousSibling( const std::string& _value ) const	{	return PreviousSibling (_value.c_str ());	}	///< STL std::string form.
-	TiXmlNode* PreviousSibling( const std::string& _value ) 			{	return PreviousSibling (_value.c_str ());	}	///< STL std::string form.
-	const TiXmlNode* NextSibling( const std::string& _value) const		{	return NextSibling (_value.c_str ());	}	///< STL std::string form.
-	TiXmlNode* NextSibling( const std::string& _value) 					{	return NextSibling (_value.c_str ());	}	///< STL std::string form.
+	const TiXmlNode* PreviousSibling( const std::string& _value ) const	/* RECON: unverified */ {	return PreviousSibling (_value.c_str ());	}	///< STL std::string form.
+	TiXmlNode* PreviousSibling( const std::string& _value ) 			/* RECON: unverified */ {	return PreviousSibling (_value.c_str ());	}	///< STL std::string form.
+	const TiXmlNode* NextSibling( const std::string& _value) const		/* RECON: unverified */ {	return NextSibling (_value.c_str ());	}	///< STL std::string form.
+	TiXmlNode* NextSibling( const std::string& _value) 					/* RECON: unverified */ {	return NextSibling (_value.c_str ());	}	///< STL std::string form.
 	#endif
 
 	/// Navigate to a sibling node.
-	const TiXmlNode* NextSibling() const				{ return next; }
-	TiXmlNode* NextSibling()							{ return next; }
+	const TiXmlNode* NextSibling() const				/* RECON: unverified */ { return next; }
+	TiXmlNode* NextSibling()							/* RECON: unverified */ { return next; }
 
 	/// Navigate to a sibling node with the given 'value'.
 	const TiXmlNode* NextSibling( const char * ) const;
@@ -568,8 +568,8 @@ public:
 	TiXmlElement* NextSiblingElement( const char * );
 
     #ifdef TIXML_USE_STL
-	const TiXmlElement* NextSiblingElement( const std::string& _value) const	{	return NextSiblingElement (_value.c_str ());	}	///< STL std::string form.
-	TiXmlElement* NextSiblingElement( const std::string& _value)				{	return NextSiblingElement (_value.c_str ());	}	///< STL std::string form.
+	const TiXmlElement* NextSiblingElement( const std::string& _value) const	/* RECON: unverified */ {	return NextSiblingElement (_value.c_str ());	}	///< STL std::string form.
+	TiXmlElement* NextSiblingElement( const std::string& _value)				/* RECON: unverified */ {	return NextSiblingElement (_value.c_str ());	}	///< STL std::string form.
 	#endif
 
 	/// Convenience function to get through elements.
@@ -581,8 +581,8 @@ public:
 	TiXmlElement* FirstChildElement( const char * value );
 
     #ifdef TIXML_USE_STL
-	const TiXmlElement* FirstChildElement( const std::string& _value ) const	{	return FirstChildElement (_value.c_str ());	}	///< STL std::string form.
-	TiXmlElement* FirstChildElement( const std::string& _value )				{	return FirstChildElement (_value.c_str ());	}	///< STL std::string form.
+	const TiXmlElement* FirstChildElement( const std::string& _value ) const	/* RECON: unverified */ {	return FirstChildElement (_value.c_str ());	}	///< STL std::string form.
+	TiXmlElement* FirstChildElement( const std::string& _value )				/* RECON: unverified */ {	return FirstChildElement (_value.c_str ());	}	///< STL std::string form.
 	#endif
 
 	/** Query the type (as an enumerated value, above) of this node.
@@ -598,21 +598,21 @@ public:
 	TiXmlDocument* GetDocument();
 
 	/// Returns true if this node has no children.
-	bool NoChildren() const						{ return !firstChild; }
+	bool NoChildren() const						/* RECON: unverified */ { return !firstChild; }
 
-	const TiXmlDocument* ToDocument()	const		{ return ( this && type == DOCUMENT ) ? (const TiXmlDocument*) this : 0; } ///< Cast to a more defined type. Will return null not of the requested type.
-	const TiXmlElement*  ToElement() const			{ return ( this && type == ELEMENT  ) ? (const TiXmlElement*)  this : 0; } ///< Cast to a more defined type. Will return null not of the requested type.
-	const TiXmlComment*  ToComment() const			{ return ( this && type == COMMENT  ) ? (const TiXmlComment*)  this : 0; } ///< Cast to a more defined type. Will return null not of the requested type.
-	const TiXmlUnknown*  ToUnknown() const			{ return ( this && type == UNKNOWN  ) ? (const TiXmlUnknown*)  this : 0; } ///< Cast to a more defined type. Will return null not of the requested type.
-	const TiXmlText*	   ToText()    const		{ return ( this && type == TEXT     ) ? (const TiXmlText*)     this : 0; } ///< Cast to a more defined type. Will return null not of the requested type.
-	const TiXmlDeclaration* ToDeclaration() const	{ return ( this && type == DECLARATION ) ? (const TiXmlDeclaration*) this : 0; } ///< Cast to a more defined type. Will return null not of the requested type.
+	const TiXmlDocument* ToDocument()	const		/* RECON: unverified */ { return ( this && type == DOCUMENT ) ? (const TiXmlDocument*) this : 0; } ///< Cast to a more defined type. Will return null not of the requested type.
+	const TiXmlElement*  ToElement() const			/* RECON: unverified */ { return ( this && type == ELEMENT  ) ? (const TiXmlElement*)  this : 0; } ///< Cast to a more defined type. Will return null not of the requested type.
+	const TiXmlComment*  ToComment() const			/* RECON: unverified */ { return ( this && type == COMMENT  ) ? (const TiXmlComment*)  this : 0; } ///< Cast to a more defined type. Will return null not of the requested type.
+	const TiXmlUnknown*  ToUnknown() const			/* RECON: unverified */ { return ( this && type == UNKNOWN  ) ? (const TiXmlUnknown*)  this : 0; } ///< Cast to a more defined type. Will return null not of the requested type.
+	const TiXmlText*	   ToText()    const		/* RECON: unverified */ { return ( this && type == TEXT     ) ? (const TiXmlText*)     this : 0; } ///< Cast to a more defined type. Will return null not of the requested type.
+	const TiXmlDeclaration* ToDeclaration() const	/* RECON: unverified */ { return ( this && type == DECLARATION ) ? (const TiXmlDeclaration*) this : 0; } ///< Cast to a more defined type. Will return null not of the requested type.
 
-	TiXmlDocument* ToDocument()			{ return ( this && type == DOCUMENT ) ? (TiXmlDocument*) this : 0; } ///< Cast to a more defined type. Will return null not of the requested type.
-	TiXmlElement*  ToElement()			{ return ( this && type == ELEMENT  ) ? (TiXmlElement*)  this : 0; } ///< Cast to a more defined type. Will return null not of the requested type.
-	TiXmlComment*  ToComment()			{ return ( this && type == COMMENT  ) ? (TiXmlComment*)  this : 0; } ///< Cast to a more defined type. Will return null not of the requested type.
-	TiXmlUnknown*  ToUnknown()			{ return ( this && type == UNKNOWN  ) ? (TiXmlUnknown*)  this : 0; } ///< Cast to a more defined type. Will return null not of the requested type.
-	TiXmlText*	   ToText()   			{ return ( this && type == TEXT     ) ? (TiXmlText*)     this : 0; } ///< Cast to a more defined type. Will return null not of the requested type.
-	TiXmlDeclaration* ToDeclaration()	{ return ( this && type == DECLARATION ) ? (TiXmlDeclaration*) this : 0; } ///< Cast to a more defined type. Will return null not of the requested type.
+	TiXmlDocument* ToDocument()			/* RECON: unverified */ { return ( this && type == DOCUMENT ) ? (TiXmlDocument*) this : 0; } ///< Cast to a more defined type. Will return null not of the requested type.
+	TiXmlElement*  ToElement()			/* RECON: unverified */ { return ( this && type == ELEMENT  ) ? (TiXmlElement*)  this : 0; } ///< Cast to a more defined type. Will return null not of the requested type.
+	TiXmlComment*  ToComment()			/* RECON: unverified */ { return ( this && type == COMMENT  ) ? (TiXmlComment*)  this : 0; } ///< Cast to a more defined type. Will return null not of the requested type.
+	TiXmlUnknown*  ToUnknown()			/* RECON: unverified */ { return ( this && type == UNKNOWN  ) ? (TiXmlUnknown*)  this : 0; } ///< Cast to a more defined type. Will return null not of the requested type.
+	TiXmlText*	   ToText()   			/* RECON: unverified */ { return ( this && type == TEXT     ) ? (TiXmlText*)     this : 0; } ///< Cast to a more defined type. Will return null not of the requested type.
+	TiXmlDeclaration* ToDeclaration()	/* RECON: unverified */ { return ( this && type == DECLARATION ) ? (TiXmlDeclaration*) this : 0; } ///< Cast to a more defined type. Will return null not of the requested type.
 
 	/** Create an exact duplicate of this node and return it. The memory must be deleted
 		by the caller. 
@@ -635,7 +635,7 @@ protected:
 	TiXmlNode* Identify( const char* start, TiXmlEncoding encoding );
 
 	// Internal Value function returning a TIXML_STRING
-	const TIXML_STRING& SValue() const	{ return value ; }
+	const TIXML_STRING& SValue() const	/* RECON: unverified */ { return value ; }
 
 	TiXmlNode*		parent;
 	NodeType		type;
@@ -668,7 +668,7 @@ class TiXmlAttribute : public TiXmlBase
 public:
 	/// Construct an empty attribute.
 	TiXmlAttribute() : TiXmlBase()
-	{
+	/* RECON: unverified */ {
 		document = 0;
 		prev = next = 0;
 	}
@@ -676,7 +676,7 @@ public:
 	#ifdef TIXML_USE_STL
 	/// std::string constructor.
 	TiXmlAttribute( const std::string& _name, const std::string& _value )
-	{
+	/* RECON: unverified */ {
 		name = _name;
 		value = _value;
 		document = 0;
@@ -686,15 +686,15 @@ public:
 
 	/// Construct an attribute with a name and value.
 	TiXmlAttribute( const char * _name, const char * _value )
-	{
+	/* RECON: unverified */ {
 		name = _name;
 		value = _value;
 		document = 0;
 		prev = next = 0;
 	}
 
-	const char*		Name()  const		{ return name.c_str (); }		///< Return the name of this attribute.
-	const char*		Value() const		{ return value.c_str (); }		///< Return the value of this attribute.
+	const char*		Name()  const		/* RECON: unverified */ { return name.c_str (); }		///< Return the name of this attribute.
+	const char*		Value() const		/* RECON: unverified */ { return value.c_str (); }		///< Return the value of this attribute.
 	const int       IntValue() const;									///< Return the value of this attribute, converted to an integer.
 	const double	DoubleValue() const;								///< Return the value of this attribute, converted to a double.
 
@@ -711,8 +711,8 @@ public:
 	/// QueryDoubleValue examines the value string. See QueryIntValue().
 	int QueryDoubleValue( double* value ) const;
 
-	void SetName( const char* _name )	{ name = _name; }				///< Set the name of this attribute.
-	void SetValue( const char* _value )	{ value = _value; }				///< Set the value.
+	void SetName( const char* _name )	/* RECON: unverified */ { name = _name; }				///< Set the name of this attribute.
+	void SetValue( const char* _value )	/* RECON: unverified */ { value = _value; }				///< Set the value.
 
 	void SetIntValue( int value );										///< Set the value from an integer.
 	void SetDoubleValue( double value );								///< Set the value from a double.
@@ -720,13 +720,13 @@ public:
     #ifdef TIXML_USE_STL
 	/// STL std::string form.
 	void SetName( const std::string& _name )	
-	{	
+	/* RECON: unverified */ {	
 		StringToBuffer buf( _name );
 		SetName ( buf.buffer ? buf.buffer : "error" );	
 	}
 	/// STL std::string form.	
 	void SetValue( const std::string& _value )	
-	{	
+	/* RECON: unverified */ {	
 		StringToBuffer buf( _value );
 		SetValue( buf.buffer ? buf.buffer : "error" );	
 	}
@@ -739,9 +739,9 @@ public:
 	const TiXmlAttribute* Previous() const;
 	TiXmlAttribute* Previous();
 
-	bool operator==( const TiXmlAttribute& rhs ) const { return rhs.name == name; }
-	bool operator<( const TiXmlAttribute& rhs )	 const { return name < rhs.name; }
-	bool operator>( const TiXmlAttribute& rhs )  const { return name > rhs.name; }
+	bool operator==( const TiXmlAttribute& rhs ) const /* RECON: unverified */ { return rhs.name == name; }
+	bool operator<( const TiXmlAttribute& rhs )	 const /* RECON: unverified */ { return name < rhs.name; }
+	bool operator>( const TiXmlAttribute& rhs )  const /* RECON: unverified */ { return name > rhs.name; }
 
 	/*	Attribute parsing starts: first letter of the name
 						 returns: the next char after the value end quote
@@ -754,7 +754,7 @@ public:
 	virtual void StreamOut( TIXML_OSTREAM * out ) const;
 	// [internal use]
 	// Set the document pointer so the attribute can report errors.
-	void SetDocument( TiXmlDocument* doc )	{ document = doc; }
+	void SetDocument( TiXmlDocument* doc )	/* RECON: unverified */ { document = doc; }
 
 private:
 	TiXmlAttribute( const TiXmlAttribute& );				// not implemented.
@@ -789,10 +789,10 @@ public:
 	void Add( TiXmlAttribute* attribute );
 	void Remove( TiXmlAttribute* attribute );
 
-	const TiXmlAttribute* First()	const	{ return ( sentinel.next == &sentinel ) ? 0 : sentinel.next; }
-	TiXmlAttribute* First()					{ return ( sentinel.next == &sentinel ) ? 0 : sentinel.next; }
-	const TiXmlAttribute* Last() const		{ return ( sentinel.prev == &sentinel ) ? 0 : sentinel.prev; }
-	TiXmlAttribute* Last()					{ return ( sentinel.prev == &sentinel ) ? 0 : sentinel.prev; }
+	const TiXmlAttribute* First()	const	/* RECON: unverified */ { return ( sentinel.next == &sentinel ) ? 0 : sentinel.next; }
+	TiXmlAttribute* First()					/* RECON: unverified */ { return ( sentinel.next == &sentinel ) ? 0 : sentinel.next; }
+	const TiXmlAttribute* Last() const		/* RECON: unverified */ { return ( sentinel.prev == &sentinel ) ? 0 : sentinel.prev; }
+	TiXmlAttribute* Last()					/* RECON: unverified */ { return ( sentinel.prev == &sentinel ) ? 0 : sentinel.prev; }
 
 	TiXmlAttribute*	Find( const char * name ) const;
 
@@ -859,7 +859,7 @@ public:
 	/// QueryDoubleAttribute examines the attribute - see QueryIntAttribute().
 	int QueryDoubleAttribute( const char* name, double* value ) const;
 	/// QueryFloatAttribute examines the attribute - see QueryIntAttribute().
-	int QueryDoubleAttribute( const char* name, float* value ) const {
+	int QueryDoubleAttribute( const char* name, float* value ) const /* RECON: unverified */ {
 		double d;
 		int result = QueryDoubleAttribute( name, &d );
 		*value = (float)d;
@@ -872,15 +872,15 @@ public:
 	void SetAttribute( const char* name, const char * value );
 
     #ifdef TIXML_USE_STL
-	const char* Attribute( const std::string& name ) const				{ return Attribute( name.c_str() ); }
-	const char* Attribute( const std::string& name, int* i ) const		{ return Attribute( name.c_str(), i ); }
-	const char* Attribute( const std::string& name, double* d ) const	{ return Attribute( name.c_str(), d ); }
-	int QueryIntAttribute( const std::string& name, int* value ) const	{ return QueryIntAttribute( name.c_str(), value ); }
-	int QueryDoubleAttribute( const std::string& name, double* value ) const { return QueryDoubleAttribute( name.c_str(), value ); }
+	const char* Attribute( const std::string& name ) const				/* RECON: unverified */ { return Attribute( name.c_str() ); }
+	const char* Attribute( const std::string& name, int* i ) const		/* RECON: unverified */ { return Attribute( name.c_str(), i ); }
+	const char* Attribute( const std::string& name, double* d ) const	/* RECON: unverified */ { return Attribute( name.c_str(), d ); }
+	int QueryIntAttribute( const std::string& name, int* value ) const	/* RECON: unverified */ { return QueryIntAttribute( name.c_str(), value ); }
+	int QueryDoubleAttribute( const std::string& name, double* value ) const /* RECON: unverified */ { return QueryDoubleAttribute( name.c_str(), value ); }
 
 	/// STL std::string form.
 	void SetAttribute( const std::string& name, const std::string& _value )	
-	{	
+	/* RECON: unverified */ {	
 		StringToBuffer n( name );
 		StringToBuffer v( _value );
 		if ( n.buffer && v.buffer )
@@ -888,7 +888,7 @@ public:
 	}	
 	///< STL std::string form.
 	void SetAttribute( const std::string& name, int _value )	
-	{	
+	/* RECON: unverified */ {	
 		StringToBuffer n( name );
 		if ( n.buffer )
 			SetAttribute (n.buffer, _value);	
@@ -909,13 +909,13 @@ public:
 	*/
 	void RemoveAttribute( const char * name );
     #ifdef TIXML_USE_STL
-	void RemoveAttribute( const std::string& name )	{	RemoveAttribute (name.c_str ());	}	///< STL std::string form.
+	void RemoveAttribute( const std::string& name )	/* RECON: unverified */ {	RemoveAttribute (name.c_str ());	}	///< STL std::string form.
 	#endif
 
-	const TiXmlAttribute* FirstAttribute() const	{ return attributeSet.First(); }		///< Access the first attribute in this element.
-	TiXmlAttribute* FirstAttribute() 				{ return attributeSet.First(); }
-	const TiXmlAttribute* LastAttribute()	const 	{ return attributeSet.Last(); }		///< Access the last attribute in this element.
-	TiXmlAttribute* LastAttribute()					{ return attributeSet.Last(); }
+	const TiXmlAttribute* FirstAttribute() const	/* RECON: unverified */ { return attributeSet.First(); }		///< Access the first attribute in this element.
+	TiXmlAttribute* FirstAttribute() 				/* RECON: unverified */ { return attributeSet.First(); }
+	const TiXmlAttribute* LastAttribute()	const 	/* RECON: unverified */ { return attributeSet.Last(); }		///< Access the last attribute in this element.
+	TiXmlAttribute* LastAttribute()					/* RECON: unverified */ { return attributeSet.Last(); }
 
 	/// Creates a new Element and returns it - the returned element is a copy.
 	virtual TiXmlNode* Clone() const;
@@ -956,7 +956,7 @@ class TiXmlComment : public TiXmlNode
 {
 public:
 	/// Constructs an empty comment.
-	TiXmlComment() : TiXmlNode( TiXmlNode::COMMENT ) {}
+	TiXmlComment() : TiXmlNode( TiXmlNode::COMMENT ) /* RECON: unverified */ {}
 	TiXmlComment( const TiXmlComment& );
 	void operator=( const TiXmlComment& base );
 
@@ -994,7 +994,7 @@ class TiXmlText : public TiXmlNode
 public:
 	/// Constructor.
 	TiXmlText (const char * initValue) : TiXmlNode (TiXmlNode::TEXT)
-	{
+	/* RECON: unverified */ {
 		SetValue( initValue );
 	}
 	virtual ~TiXmlText() {}
@@ -1002,13 +1002,13 @@ public:
 	#ifdef TIXML_USE_STL
 	/// Constructor.
 	TiXmlText( const std::string& initValue ) : TiXmlNode (TiXmlNode::TEXT)
-	{
+	/* RECON: unverified */ {
 		SetValue( initValue );
 	}
 	#endif
 
-	TiXmlText( const TiXmlText& copy ) : TiXmlNode( TiXmlNode::TEXT )	{ copy.CopyTo( this ); }
-	void operator=( const TiXmlText& base )							 	{ base.CopyTo( this ); }
+	TiXmlText( const TiXmlText& copy ) : TiXmlNode( TiXmlNode::TEXT )	/* RECON: unverified */ { copy.CopyTo( this ); }
+	void operator=( const TiXmlText& base )							 	/* RECON: unverified */ { base.CopyTo( this ); }
 
 	/// Write this text object to a FILE stream.
 	virtual void Print( FILE* cfile, int depth ) const;
@@ -1048,7 +1048,7 @@ class TiXmlDeclaration : public TiXmlNode
 {
 public:
 	/// Construct an empty declaration.
-	TiXmlDeclaration()   : TiXmlNode( TiXmlNode::DECLARATION ) {}
+	TiXmlDeclaration()   : TiXmlNode( TiXmlNode::DECLARATION ) /* RECON: unverified */ {}
 
 #ifdef TIXML_USE_STL
 	/// Constructor.
@@ -1068,11 +1068,11 @@ public:
 	virtual ~TiXmlDeclaration()	{}
 
 	/// Version. Will return an empty string if none was found.
-	const char *Version() const			{ return version.c_str (); }
+	const char *Version() const			/* RECON: unverified */ { return version.c_str (); }
 	/// Encoding. Will return an empty string if none was found.
-	const char *Encoding() const		{ return encoding.c_str (); }
+	const char *Encoding() const		/* RECON: unverified */ { return encoding.c_str (); }
 	/// Is this a standalone document?
-	const char *Standalone() const		{ return standalone.c_str (); }
+	const char *Standalone() const		/* RECON: unverified */ { return standalone.c_str (); }
 
 	/// Creates a copy of this Declaration and returns it.
 	virtual TiXmlNode* Clone() const;
@@ -1107,11 +1107,11 @@ private:
 class TiXmlUnknown : public TiXmlNode
 {
 public:
-	TiXmlUnknown() : TiXmlNode( TiXmlNode::UNKNOWN )	{}
+	TiXmlUnknown() : TiXmlNode( TiXmlNode::UNKNOWN )	/* RECON: unverified */ {}
 	virtual ~TiXmlUnknown() {}
 
-	TiXmlUnknown( const TiXmlUnknown& copy ) : TiXmlNode( TiXmlNode::UNKNOWN )		{ copy.CopyTo( this ); }
-	void operator=( const TiXmlUnknown& copy )										{ copy.CopyTo( this ); }
+	TiXmlUnknown( const TiXmlUnknown& copy ) : TiXmlNode( TiXmlNode::UNKNOWN )		/* RECON: unverified */ { copy.CopyTo( this ); }
+	void operator=( const TiXmlUnknown& copy )										/* RECON: unverified */ { copy.CopyTo( this ); }
 
 	/// Creates a copy of this Unknown and returns it.
 	virtual TiXmlNode* Clone() const;
@@ -1169,12 +1169,12 @@ public:
 
 	#ifdef TIXML_USE_STL
 	bool LoadFile( const std::string& filename, TiXmlEncoding encoding = TIXML_DEFAULT_ENCODING )			///< STL std::string version.
-	{
+	/* RECON: unverified */ {
 		StringToBuffer f( filename );
 		return ( f.buffer && LoadFile( f.buffer, encoding ));
 	}
 	bool SaveFile( const std::string& filename ) const		///< STL std::string version.
-	{
+	/* RECON: unverified */ {
 		StringToBuffer f( filename );
 		return ( f.buffer && SaveFile( f.buffer ));
 	}
@@ -1190,23 +1190,23 @@ public:
 		In well formed XML, there should only be one. TinyXml is tolerant of
 		multiple elements at the document level.
 	*/
-	const TiXmlElement* RootElement() const		{ return FirstChildElement(); }
-	TiXmlElement* RootElement()					{ return FirstChildElement(); }
+	const TiXmlElement* RootElement() const		/* RECON: unverified */ { return FirstChildElement(); }
+	TiXmlElement* RootElement()					/* RECON: unverified */ { return FirstChildElement(); }
 
 	/** If an error occurs, Error will be set to true. Also,
 		- The ErrorId() will contain the integer identifier of the error (not generally useful)
 		- The ErrorDesc() method will return the name of the error. (very useful)
 		- The ErrorRow() and ErrorCol() will return the location of the error (if known)
 	*/	
-	bool Error() const						{ return error; }
+	bool Error() const						/* RECON: unverified */ { return error; }
 
 	/// Contains a textual (english) description of the error if one occurs.
-	const char * ErrorDesc() const	{ return errorDesc.c_str (); }
+	const char * ErrorDesc() const	/* RECON: unverified */ { return errorDesc.c_str (); }
 
 	/** Generally, you probably want the error string ( ErrorDesc() ). But if you
 		prefer the ErrorId, this function will fetch it.
 	*/
-	const int ErrorId()	const				{ return errorId; }
+	const int ErrorId()	const				/* RECON: unverified */ { return errorId; }
 
 	/** Returns the location (if known) of the error. The first column is column 1, 
 		and the first row is row 1. A value of 0 means the row and column wasn't applicable
@@ -1215,8 +1215,8 @@ public:
 
 		@sa SetTabSize, Row, Column
 	*/
-	int ErrorRow()	{ return errorLocation.row+1; }
-	int ErrorCol()	{ return errorLocation.col+1; }	///< The column where the error occured. See ErrorRow()
+	int ErrorRow()	/* RECON: unverified */ { return errorLocation.row+1; }
+	int ErrorCol()	/* RECON: unverified */ { return errorLocation.col+1; }	///< The column where the error occured. See ErrorRow()
 
 	/** By calling this method, with a tab size
 		greater than 0, the row and column of each node and attribute is stored
@@ -1238,14 +1238,14 @@ public:
 
 		@sa Row, Column
 	*/
-	void SetTabSize( int _tabsize )		{ tabsize = _tabsize; }
+	void SetTabSize( int _tabsize )		/* RECON: unverified */ { tabsize = _tabsize; }
 
-	int TabSize() const	{ return tabsize; }
+	int TabSize() const	/* RECON: unverified */ { return tabsize; }
 
 	/** If you have handled the error, it can be reset with this call. The error
 		state is automatically cleared if you Parse a new XML block.
 	*/
-	void ClearError()						{	error = false; 
+	void ClearError()						/* RECON: unverified */ {	error = false; 
 												errorId = 0; 
 												errorDesc = ""; 
 												errorLocation.row = errorLocation.col = 0; 
@@ -1253,7 +1253,7 @@ public:
 											}
 
 	/** Dump the document to standard out. */
-	void Print() const						{ Print( stdout, 0 ); }
+	void Print() const						/* RECON: unverified */ { Print( stdout, 0 ); }
 
 	/// Print this Document to a FILE stream.
 	virtual void Print( FILE* cfile, int depth = 0 ) const;
@@ -1363,10 +1363,10 @@ class TiXmlHandle
 {
 public:
 	/// Create a handle from any node (at any depth of the tree.) This can be a null pointer.
-	TiXmlHandle( TiXmlNode* node )					{ this->node = node; }
+	TiXmlHandle( TiXmlNode* node )					/* RECON: unverified */ { this->node = node; }
 	/// Copy constructor
-	TiXmlHandle( const TiXmlHandle& ref )			{ this->node = ref.node; }
-	TiXmlHandle operator=( const TiXmlHandle& ref ) { this->node = ref.node; return *this; }
+	TiXmlHandle( const TiXmlHandle& ref )			/* RECON: unverified */ { this->node = ref.node; }
+	TiXmlHandle operator=( const TiXmlHandle& ref ) /* RECON: unverified */ { this->node = ref.node; return *this; }
 
 	/// Return a handle to the first child node.
 	TiXmlHandle FirstChild() const;
@@ -1397,21 +1397,21 @@ public:
 	TiXmlHandle ChildElement( int index ) const;
 
 	#ifdef TIXML_USE_STL
-	TiXmlHandle FirstChild( const std::string& _value ) const				{ return FirstChild( _value.c_str() ); }
-	TiXmlHandle FirstChildElement( const std::string& _value ) const		{ return FirstChildElement( _value.c_str() ); }
+	TiXmlHandle FirstChild( const std::string& _value ) const				/* RECON: unverified */ { return FirstChild( _value.c_str() ); }
+	TiXmlHandle FirstChildElement( const std::string& _value ) const		/* RECON: unverified */ { return FirstChildElement( _value.c_str() ); }
 
-	TiXmlHandle Child( const std::string& _value, int index ) const			{ return Child( _value.c_str(), index ); }
-	TiXmlHandle ChildElement( const std::string& _value, int index ) const	{ return ChildElement( _value.c_str(), index ); }
+	TiXmlHandle Child( const std::string& _value, int index ) const			/* RECON: unverified */ { return Child( _value.c_str(), index ); }
+	TiXmlHandle ChildElement( const std::string& _value, int index ) const	/* RECON: unverified */ { return ChildElement( _value.c_str(), index ); }
 	#endif
 
 	/// Return the handle as a TiXmlNode. This may return null.
-	TiXmlNode* Node() const			{ return node; } 
+	TiXmlNode* Node() const			/* RECON: unverified */ { return node; } 
 	/// Return the handle as a TiXmlElement. This may return null.
-	TiXmlElement* Element() const	{ return ( ( node && node->ToElement() ) ? node->ToElement() : 0 ); }
+	TiXmlElement* Element() const	/* RECON: unverified */ { return ( ( node && node->ToElement() ) ? node->ToElement() : 0 ); }
 	/// Return the handle as a TiXmlText. This may return null.
-	TiXmlText* Text() const			{ return ( ( node && node->ToText() ) ? node->ToText() : 0 ); }
+	TiXmlText* Text() const			/* RECON: unverified */ { return ( ( node && node->ToText() ) ? node->ToText() : 0 ); }
 	/// Return the handle as a TiXmlUnknown. This may return null;
-	TiXmlUnknown* Unknown() const			{ return ( ( node && node->ToUnknown() ) ? node->ToUnknown() : 0 ); }
+	TiXmlUnknown* Unknown() const			/* RECON: unverified */ { return ( ( node && node->ToUnknown() ) ? node->ToUnknown() : 0 ); }
 
 private:
 	TiXmlNode* node;

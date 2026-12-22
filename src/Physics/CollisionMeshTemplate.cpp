@@ -1,4 +1,4 @@
-#line 1 "Physics/CollisionMeshTemplate.cpp"
+/* RECON: partial 33:3739 */ #line 1 "Physics/CollisionMeshTemplate.cpp"
  
 
 #include "CollisionMeshTemplate.h"
@@ -59,7 +59,7 @@ std::vector<Vec3> collisionIntersectFaces;
 
  
 CollisionMeshTemplate::CollisionMeshTemplate()
-{
+/* RECON: different 33:32612 33:41091 */ {
      
     m_field10 = 0;
     m_materialIndex = 0;
@@ -120,13 +120,13 @@ void CollisionMeshTemplate::setVersionToLoad(unsigned int major, unsigned int mi
 
  
 bool CollisionMeshTemplate::isGeomValid(int geom) const
-{
+/* RECON: different 33:29680 */ {
     return static_cast<unsigned int>(geom) < m_lods.size() && !m_lods[geom].lods.empty();
 }
 
  
 bool CollisionMeshTemplate::isLodValid(int geom, int lod) const
-{
+/* RECON: different 33:56914 */ {
     const CollisionGeom& g = m_lods[geom];
     const int slot = g.colRemap[lod];
     return static_cast<unsigned int>(slot) < g.lods.size() && g.lods[slot] != 0;
@@ -138,11 +138,11 @@ bool CollisionMeshTemplate::isLodValid(int geom, int lod) const
  
  
 CollisionLod* CollisionMeshTemplate::getValidLod(int geom, int lod)
-{
+/* RECON: different 33:18103 */ {
     return m_lods[geom].lods[m_lods[geom].colRemap[lod]];
 }
 const CollisionLod* CollisionMeshTemplate::getValidLod(int geom, int lod) const
-{
+/* RECON: different 33:13861 */ {
     const CollisionGeom& g = m_lods[geom];
     int slot = g.colRemap[lod];
     const int count = static_cast<int>(g.lods.size());
@@ -155,7 +155,7 @@ const CollisionLod* CollisionMeshTemplate::getValidLod(int geom, int lod) const
 
  
 void CollisionMeshTemplate::addVertex(int geom, int lod, const Vec3& v)
-{
+/* RECON: different 33:34275 */ {
     CollisionLod* l = getValidLod(geom, lod);
     l->vertices.push_back(v);
     LocalBoundingBox& bb = l->boundingBox;                     
@@ -168,7 +168,7 @@ void CollisionMeshTemplate::addVertex(int geom, int lod, const Vec3& v)
  
 void CollisionMeshTemplate::addFace(int geom, int lod, unsigned int a, unsigned int b,
                                     unsigned int c, unsigned short material)
-{
+/* RECON: different 33:26213 */ {
     CollisionFace f;
     f.v0 = static_cast<short>(a);
     f.v1 = static_cast<short>(b);
@@ -183,7 +183,7 @@ void CollisionMeshTemplate::verifyPivot() const {}
  
  
 void CollisionMeshTemplate::setUseCollisionAsFirstPerson()
-{
+/* RECON: different 33:57361 */ {
     const int last = static_cast<int>(m_lods.size()) - 1;
     for (int i = 0; i < last; ++i)
     {
@@ -205,13 +205,13 @@ namespace {
 bool  s_keepAINavRead = false;                    
 bool  s_keepAINav     = false;                    
 
-inline void readU32(io::INonlinearStream* s, unsigned int& out) { s->read(&out, 4); }
-inline void skip(io::INonlinearStream* s, int bytes)            { s->seek(static_cast<io::SeekOrigin>(1), bytes); }
+inline void readU32(io::INonlinearStream* s, unsigned int& out) /* RECON: unverified */ { s->read(&out, 4); }
+inline void skip(io::INonlinearStream* s, int bytes)            /* RECON: unverified */ { s->seek(static_cast<io::SeekOrigin>(1), bytes); }
 }  
 
 bool CollisionMeshTemplate::load(io::INonlinearStream* stream, const IObjectTemplate*  ,
                                  bool fromFile)
-{
+/* RECON: different 33:33021 */ {
     const bool v7  = m_versionToLoad || m_versionToLoad2 > 6;
     const bool v8  = m_versionToLoad || m_versionToLoad2 > 7;
     const bool v9  = m_versionToLoad || m_versionToLoad2 > 8;
@@ -451,7 +451,7 @@ bool CollisionMeshTemplate::load(io::INonlinearStream* stream, const IObjectTemp
  
  
 void CollisionMeshTemplate::giveVerticesMaterial()
-{
+/* RECON: different 33:28353 */ {
     for (unsigned int geom = 0; geom < m_lods.size(); ++geom)
     {
         if (!isGeomValid(static_cast<int>(geom)))
@@ -499,7 +499,7 @@ void CollisionMeshTemplate::buildDebugMeshes(bool wreck)
 
  
 void CollisionMeshTemplate::debugInfoToLog(int) const
-{
+/* RECON: different 33:35435 */ {
     for (unsigned int geom = 0; geom < m_lods.size(); ++geom)
     {
         if (isGeomValid(static_cast<int>(geom)))
@@ -517,12 +517,12 @@ namespace {
  
 template <typename Fn>
 Fn collisionDebugSlot(void* object, unsigned int ordinal)
-{
+/* RECON: unverified */ {
     return ((Fn)((*reinterpret_cast<void***>(object))[ordinal]));
 }
 
 IBase* collisionDebugManager()
-{
+/* RECON: unverified */ {
 #if DEDICATED
      
      
@@ -548,7 +548,7 @@ static const Vec3 collisionDebugColors[10] = {
 void CollisionMeshTemplate::createDebugMesh(geom::IGeometry** output, const std::string& name, int vertexCount,
                              int faceCount, unsigned char* vertices, unsigned short* indices,
                              std::vector<DebugFaceColor> colors)
-{
+/* RECON: different 33:10807 */ {
     char suffix[8];                                
     std::sprintf(suffix, "%d", collisionDebugMeshNumber);
     const std::string templateName = name + suffix;
@@ -594,7 +594,7 @@ void CollisionMeshTemplate::createDebugMesh(geom::IGeometry** output, const std:
 void CollisionMeshTemplate::extractAdjacencyFromDebugMesh(const std::string&, int vertexCount, int faceCount,
                                    unsigned char* vertices, unsigned short* indices,
                                    std::vector<DebugFaceColor>, unsigned short** output)
-{
+/* RECON: different 33:50320 */ {
     const std::string name("adjTempTemplate");
     IBase* manager = collisionDebugManager();
 #if !DEDICATED && defined(_M_IX86)
@@ -642,12 +642,12 @@ void CollisionMeshTemplate::extractAdjacencyFromDebugMesh(const std::string&, in
 namespace {
  
 void releaseCollisionDebugGeometry(geom::IGeometry* geometry)
-{
+/* RECON: unverified */ {
     reinterpret_cast<IBase*>(geometry)->release();
 }
 
 Vec3 collisionDebugCorner(const LocalBoundingBox& box, int corner)
-{
+/* RECON: unverified */ {
      
     const Vec3 result( (corner & 4) ? box.m_max.x : box.m_min.x,
                           (corner & 2) ? box.m_max.y : box.m_min.y,
@@ -659,7 +659,7 @@ Vec3 collisionDebugCorner(const LocalBoundingBox& box, int corner)
  
  
 void CollisionMeshTemplate::buildDebugMesh(int geom, int lod, bool wreck)
-{
+/* RECON: different 33:24268 */ {
     CollisionLod* data = getValidLod(geom, lod);
     std::map<int, int> materialCounts;
     std::map<int, unsigned short*> materialIndices;
@@ -822,7 +822,7 @@ void CollisionMeshTemplate::buildDebugMesh(int geom, int lod, bool wreck)
  
 void CollisionMeshTemplate::drawDebugMesh(int geom, int lod, const Mat4& transform,
                                          bool mesh, bool bounds, bool pivot)
-{
+/* RECON: different 33:20409 */ {
     if (!isLodValid(geom, lod))
         return;
     CollisionLod* data = getValidLod(geom, lod);
@@ -848,7 +848,7 @@ void CollisionMeshTemplate::drawDebugMesh(int geom, int lod, const Mat4& transfo
  
  
 void CollisionMeshTemplate::destroyDebugMeshes(bool)
-{
+/* RECON: different 33:38536 */ {
     for (unsigned int geom = 0; geom < m_lods.size(); ++geom)
     {
         if (!isGeomValid(static_cast<int>(geom)))
@@ -878,7 +878,7 @@ void CollisionMeshTemplate::destroyDebugMeshes(bool)
  
  
 void CollisionMeshTemplate::buildEdgeInfo()
-{
+/* RECON: different 33:59254 */ {
     for (unsigned int geom = 0; geom < m_lods.size(); ++geom)
     {
         if (!isGeomValid(static_cast<int>(geom)))
@@ -999,13 +999,13 @@ unsigned int CollisionMeshTemplate::getVertexCount(int geom, int lod) const
     return static_cast<unsigned int>(getValidLod(geom, lod)->vertices.size());
 }
 const Vec3* CollisionMeshTemplate::getVertexVector(int geom, int lod) const
-{
+/* RECON: different 33:67136 */ {
     const CollisionLod* l = getValidLod(geom, lod);
     return l->vertices.empty() ? 0 : &l->vertices[0];
 }
  
 int CollisionMeshTemplate::getMaterialForVertex(int geom, int lod, int vertex) const
-{
+/* RECON: different 33:61373 */ {
     const CollisionLod* l = getValidLod(geom, lod);
     const unsigned short raw = l->materials[vertex];
     return m_materialIndex ? m_materialIndex[raw] : raw;
@@ -1015,7 +1015,7 @@ int CollisionMeshTemplate::getFaceCount(int geom, int lod) const
     return static_cast<int>(getValidLod(geom, lod)->faces.size());
 }
 const CollisionFace* CollisionMeshTemplate::getFaceVector(int geom, int lod) const
-{
+/* RECON: different 33:16530 */ {
     const CollisionLod* l = getValidLod(geom, lod);
     return l->faces.empty() ? 0 : &l->faces[0];
 }
@@ -1036,25 +1036,25 @@ int CollisionMeshTemplate::getEdgeIndexVectorSize(int geom, int lod) const
     return static_cast<int>(getValidLod(geom, lod)->edgeIndices.size());
 }
 const unsigned short* CollisionMeshTemplate::getEdgeIndexVector(int geom, int lod) const
-{
+/* RECON: different 33:20432 */ {
     const CollisionLod* l = getValidLod(geom, lod);
     return l->edgeIndices.empty() ? 0 : &l->edgeIndices[0];
 }
  
 const CollisionLod* CollisionMeshTemplate::getValidLodRaw(int geom, int lod) const
-{
+/* RECON: different 33:27798 */ {
     const CollisionGeom& g = m_lods[geom];
     return (lod >= 0 && static_cast<unsigned int>(lod) < g.lods.size()) ? g.lods[lod] : 0;
 }
 CollisionLod* CollisionMeshTemplate::getValidLodRaw(int geom, int lod)
-{
+/* RECON: different 33:45429 */ {
     CollisionGeom& g = m_lods[geom];
     return (lod >= 0 && static_cast<unsigned int>(lod) < g.lods.size()) ? g.lods[lod] : 0;
 }
  
  
 float CollisionMeshTemplate::getMaxBoundingRadius() const
-{
+/* RECON: different 33:18117 */ {
     for (unsigned int geom = 0; geom < m_lods.size(); ++geom)
     {
         if (!isGeomValid(static_cast<int>(geom)))
@@ -1067,7 +1067,7 @@ float CollisionMeshTemplate::getMaxBoundingRadius() const
 }
  
 bool CollisionMeshTemplate::getBoundingBoxMinMax(Vec3& outMin, Vec3& outMax) const
-{
+/* RECON: different 33:48524 */ {
     bool first = true;
     for (unsigned int geom = 0; geom < m_lods.size(); ++geom)
     {
@@ -1118,7 +1118,7 @@ bool CollisionMeshTemplate::sameInstance(int geomA, int lodA, int geomB, int lod
  
 bool CollisionMeshTemplate::getAdjacentCollisionFaceIndices(int geom, int lod, unsigned int face,
         BaseVector3<unsigned short, VectorTraits3<unsigned short> >& out) const
-{
+/* RECON: different 33:43097 */ {
     const CollisionLod* l = getValidLod(geom, lod);
     if (!l->faceAdjacency)
         return false;
@@ -1129,7 +1129,7 @@ bool CollisionMeshTemplate::getAdjacentCollisionFaceIndices(int geom, int lod, u
 }
  
 bool CollisionMeshTemplate::verify() const
-{
+/* RECON: different 33:60101 */ {
     for (unsigned int geom = 0; geom < m_lods.size(); ++geom)
         if (isGeomValid(static_cast<int>(geom)) && !isLodValid(static_cast<int>(geom), 0))
             return false;
@@ -1144,7 +1144,7 @@ bool CollisionMeshTemplate::getDistance(int geom, int lod, bool noFacingFilter,
         const Vec3& rayStart, const Vec3& rayEnd, Vec3& outNormal, Vec3& outPosition,
         float& outPlaneDist, float& outAlong, int* outMaterial, CollisionFaceInfo* faceInfo,
         bool frontFaces, bool firstHit) const
-{
+/* RECON: different 33:25363 */ {
 #if DEDICATED && !defined(_MSC_VER)
      
      
@@ -1283,7 +1283,7 @@ bool CollisionMeshTemplate::getDistance(int geom, int lod, bool noFacingFilter,
 
  
 bool CollisionMeshTemplate::save(io::INonlinearStream* stream)
-{
+/* RECON: different 33:20666 */ {
     if (!m_loaded)
         return false;
     const unsigned int geomCount = static_cast<unsigned int>(m_lods.size());
@@ -1321,7 +1321,7 @@ bool CollisionMeshTemplate::save(io::INonlinearStream* stream)
  
 #if DEDICATED && !defined(_MSC_VER)
 static inline Vec3 rotateCapsuleVector(const float* o2w, const Vec3& value)
-{
+/* RECON: unverified */ {
     const float x = o2w[4] * value.y + o2w[0] * value.x + o2w[8] * value.z;
     const float y = o2w[9] * value.z + (o2w[5] * value.y + o2w[1] * value.x);
     const float z = value.z * o2w[10] + (value.y * o2w[6] + value.x * o2w[2]);
@@ -1334,7 +1334,7 @@ bool CollisionMeshTemplate::getDistanceToCapsules(int geom, int lod,
         const Vec3& p0, const Vec3& axis, float radius,
         std::vector<Vec3>& outNormals, std::vector<Vec3>& outPositions,
         std::vector<float>& outDistances) const
-{
+/* RECON: different 33:35440 */ {
     const CollisionLod* l = getValidLod(geom, lod);
     if (!l->bsp.bspV8)
         return false;
@@ -1453,7 +1453,7 @@ bool CollisionMeshTemplate::getDistanceToCapsules(int geom, int lod,
 #if DEDICATED && !defined(_MSC_VER)
 static inline response_arithmetic::Vector rotateSphere(const float* m,
                                                        const response_arithmetic::Vector& v)
-{
+/* RECON: unverified */ {
     return response_arithmetic::load(Vec3(m[4] * v.y + m[0] * v.x + m[8] * v.z,
                                           m[9] * v.z + (m[5] * v.y + m[1] * v.x),
                                           v.z * m[10] + (v.y * m[6] + v.x * m[2])));
@@ -1466,7 +1466,7 @@ bool CollisionMeshTemplate::getDistanceToSphere(int geom, int lod, bool  ,
         std::vector<Vec3>& outNormals, std::vector<Vec3>& outPositions,
         std::vector<float>& outDistancesA, std::vector<float>& outDistancesB,
         std::vector<int>* outMaterials) const
-{
+/* RECON: different 33:10387 */ {
 #if defined(_WIN32)
      
      
@@ -1696,3 +1696,12 @@ bool CollisionMeshTemplate::getDistanceToSphere(int geom, int lod, bool  ,
 }  
 }  
 }  
+/* RECON: missing 33:22807 _ZSt4fillIN9__gnu_cxx17__normal_iteratorIPN4dice3hfe5world21CollisionMeshTemplate4GeomESt6vectorIS6_SaIS6_EEEES6_EvT_SC_RKT0_ */
+/* RECON: missing 33:28667 _ZSt26__uninitialized_fill_n_auxIN9__gnu_cxx17__normal_iteratorIPN4dice3hfe5world21CollisionMeshTemplate4GeomESt6vectorIS6_SaIS6_EEEEjS6_ET_SC_T0_RKT1_12__false_type */
+/* RECON: missing 33:29840 _ZSt24__uninitialized_copy_auxIN9__gnu_cxx17__normal_iteratorIPN4dice3hfe5world21CollisionMeshTemplate4GeomESt6vectorIS6_SaIS6_EEEESB_ET0_T_SD_SC_12__false_type */
+/* RECON: missing 33:34933 _ZSt26__uninitialized_fill_n_auxIPN4dice3hfe5world21CollisionMeshTemplate4GeomEjS4_ET_S6_T0_RKT1_12__false_type */
+/* RECON: missing 33:42244 dice::hfe::world::CollisionMeshTemplate::Lod::Lod */
+/* RECON: missing 33:42381 _ZSt24__uninitialized_copy_auxIPN4dice3hfe5world21CollisionMeshTemplate4GeomES5_ET0_T_S7_S6_12__false_type */
+/* RECON: missing 33:43967 _ZNSt6vectorIN4dice3hfe5world21CollisionMeshTemplate4GeomESaIS4_EE14_M_fill_insertEN9__gnu_cxx17__normal_iteratorIPS4_S6_EEjRKS4_ */
+/* RECON: missing 33:44689 _ZNSt6vectorIN4dice3hfe5world21CollisionMeshTemplate4GeomESaIS4_EE5eraseEN9__gnu_cxx17__normal_iteratorIPS4_S6_EESA_ */
+/* RECON: missing 33:65709 _ZSt24__uninitialized_copy_auxIN9__gnu_cxx17__normal_iteratorIPN4dice3hfe5world21CollisionMeshTemplate4GeomESt6vectorIS6_SaIS6_EEEES7_ET0_T_SD_SC_12__false_type */

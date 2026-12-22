@@ -1,4 +1,4 @@
-#line 1 "Game/GameEvents/MissileInitEvent.h"
+/* RECON: partial */ #line 1 "Game/GameEvents/MissileInitEvent.h"
  
  
  
@@ -18,8 +18,8 @@ public:
      
     MissileInitEvent(unsigned short projectileNetId, int playerId, int weaponSlot,
                      bool useDefaultVehicle);
-    MissileInitEvent() {}                                     
-    virtual ~MissileInitEvent() {}
+    MissileInitEvent() /* RECON: unverified */ {}                                     
+    virtual ~MissileInitEvent() /* RECON: different 33:15540 33:32161 */ {}
 
     virtual int  getType() const;                             
     virtual void logInfo(bool, int);                          

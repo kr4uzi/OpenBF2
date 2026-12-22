@@ -1,4 +1,4 @@
-#line 1 "Game/GameEvents/VoipSessionEvent.h"
+/* RECON: partial */ #line 1 "Game/GameEvents/VoipSessionEvent.h"
  
  
 
@@ -17,8 +17,8 @@ public:
     explicit VoipSessionEvent(int sessionId);
 
      
-    VoipSessionEvent() {}
-    virtual ~VoipSessionEvent() {}
+    VoipSessionEvent() /* RECON: unverified */ {}
+    virtual ~VoipSessionEvent() /* RECON: unverified */ {}
 
     virtual int  getType() const;                            
 

@@ -1,4 +1,4 @@
-#line 1 "Game/Common/GameEvent.h"
+/* RECON: partial */ #line 1 "Game/Common/GameEvent.h"
  
  
  
@@ -103,7 +103,7 @@ private:
 class RemoteEvent : public NotificationEventNode
 {
 public:
-    RemoteEvent() : m_connectionId(-1) {}
+    RemoteEvent() : m_connectionId(-1) /* RECON: unverified */ {}
     virtual ~RemoteEvent() {}                           
     int m_connectionId;                                 
 };
@@ -121,7 +121,7 @@ class IGameEventMaker
 public:
     virtual GameEvent* createEvent() = 0;               
 protected:
-    ~IGameEventMaker() {}                               
+    ~IGameEventMaker() /* RECON: unverified */ {}                               
 };
 
  
@@ -132,7 +132,7 @@ class GameEventMakerMaker : public IGameEventMaker
 {
 public:
      
-    virtual GameEvent* createEvent() { return new T; }  
+    virtual GameEvent* createEvent() /* RECON: unverified */ { return new T; }  
 };
 
  
@@ -158,7 +158,7 @@ public:
     IGameEventMaker*   getEventMaker(unsigned int id) const;
     const std::string& getEventName(unsigned int id) const;
 
-    unsigned int getHighestEventId() const { return m_highestEventId; }
+    unsigned int getHighestEventId() const /* RECON: unverified */ { return m_highestEventId; }
                                                         
                                                         
 

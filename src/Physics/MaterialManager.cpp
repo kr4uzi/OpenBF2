@@ -1,4 +1,4 @@
-#line 1 "Physics/MaterialManager.cpp"
+/* RECON: partial 33:890 */ #line 1 "Physics/MaterialManager.cpp"
  
  
 
@@ -70,7 +70,7 @@ MaterialManager::MaterialManager()
     , m_speedDamage(0.1f)
     , m_defaultDamage(1.0f)
     , m_cells(10000)             
-{
+/* RECON: different 33:13580 33:36787 */ {
      
      
 }
@@ -79,14 +79,14 @@ MaterialManager::MaterialManager()
  
  
 MaterialManager::~MaterialManager()
-{
+/* RECON: different 33:17686 33:19697 33:23779 */ {
     MaterialManager::removeAll();
 }
 
  
  
 Material* MaterialManager::createMaterial(const std::string& name)
-{
+/* RECON: different 33:28130 */ {
     Material* material = new Material();
     unsigned int id = 0;
     while (m_materials.find(id) != m_materials.end())
@@ -102,7 +102,7 @@ Material* MaterialManager::createMaterial(const std::string& name)
  
  
 void MaterialManager::removeMaterial(unsigned int id)
-{
+/* RECON: different 33:26898 */ {
     if (!(id < 10000u))
     {
          
@@ -122,7 +122,7 @@ void MaterialManager::removeMaterial(unsigned int id)
 
  
 unsigned int MaterialManager::getMaterialId(const std::string& name)
-{
+/* RECON: different 33:55058 */ {
     for (std::map<unsigned int, Material*>::iterator it = m_materials.begin(); it != m_materials.end(); ++it)
         if (compareIgnoreCase(it->second->getName(), name) == 0)
             return it->first;
@@ -132,7 +132,7 @@ unsigned int MaterialManager::getMaterialId(const std::string& name)
  
  
 Material* MaterialManager::getMaterialByName(const std::string& name)
-{
+/* RECON: different 33:65818 */ {
     for (std::map<unsigned int, Material*>::iterator it = m_materials.begin(); it != m_materials.end(); ++it)
     {
         Material* material = it->second;
@@ -145,7 +145,7 @@ Material* MaterialManager::getMaterialByName(const std::string& name)
  
  
 bool MaterialManager::saveMaterials(io::IStream* stream)
-{
+/* RECON: different 33:37724 */ {
     std::ostringstream out;
     for (std::map<unsigned int, Material*>::iterator it = m_materials.begin(); it != m_materials.end(); ++it)
     {
@@ -185,7 +185,7 @@ bool MaterialManager::saveMaterials(io::IStream* stream)
  
  
 bool MaterialManager::saveCells(io::IStream* stream)
-{
+/* RECON: different 33:33007 */ {
     std::ostringstream out;
     for (std::map<unsigned int, Material*>::const_iterator a = getMaterialMap().begin(); a != getMaterialMap().end(); ++a)
     {
@@ -209,13 +209,13 @@ bool MaterialManager::saveCells(io::IStream* stream)
 }
 
  
-unsigned int MaterialManager::getAttMaterial() const   { return m_attMaterial; }
-unsigned int MaterialManager::getDefMaterial() const   { return m_defMaterial; }
-float        MaterialManager::getSpeedDamage() const   { return m_speedDamage; }
-float        MaterialManager::getDefaultDamage() const { return m_defaultDamage; }
+unsigned int MaterialManager::getAttMaterial() const   /* RECON: unverified */ { return m_attMaterial; }
+unsigned int MaterialManager::getDefMaterial() const   /* RECON: unverified */ { return m_defMaterial; }
+float        MaterialManager::getSpeedDamage() const   /* RECON: unverified */ { return m_speedDamage; }
+float        MaterialManager::getDefaultDamage() const /* RECON: unverified */ { return m_defaultDamage; }
 
-void MaterialManager::setSpeedDamage(float v)   { m_speedDamage = v; }
-void MaterialManager::setDefaultDamage(float v) { m_defaultDamage = v; }
+void MaterialManager::setSpeedDamage(float v)   /* RECON: different 33:11772 */ { m_speedDamage = v; }
+void MaterialManager::setDefaultDamage(float v) /* RECON: different 33:27999 */ { m_defaultDamage = v; }
 
  
 const std::map<unsigned int, Material*>& MaterialManager::getMaterialMap()
@@ -226,14 +226,14 @@ const std::map<unsigned int, Material*>& MaterialManager::getMaterialMap()
  
  
 Material* MaterialManager::getMaterialPtr()
-{
+/* RECON: different 33:58446 */ {
     return getMaterialPtr(m_attMaterial);
 }
 
  
  
 Material* MaterialManager::getMaterialPtr(unsigned int id)
-{
+/* RECON: different 33:43709 */ {
     std::map<unsigned int, Material*>::iterator it = m_materials.find(id);
     if (it != m_materials.end())
         return it->second;
@@ -259,7 +259,7 @@ Material* MaterialManager::getMaterialById(unsigned int id)
  
  
 IBase* MaterialManager::create(unsigned int iid, IBase* outer)
-{
+/* RECON: different 33:33764 */ {
     if (outer != 0)
         return 0;
 
@@ -287,7 +287,7 @@ void killMMCell(const IMMCell* cell)
  
  
 void MaterialManager::removeAll()
-{
+/* RECON: different 33:43478 */ {
     for (std::map<unsigned int, Material*>::iterator i = m_materials.begin();
          i != m_materials.end(); ++i)
     {
@@ -318,7 +318,7 @@ unsigned int getMaterialHashKey(unsigned int a, unsigned int b)
  
  
 void MaterialManager::setAttMaterial(unsigned int id)
-{
+/* RECON: different 33:32977 */ {
     if (!(id < 10000u))
     {
          
@@ -341,7 +341,7 @@ void MaterialManager::setAttMaterial(unsigned int id)
  
  
 void MaterialManager::setDefMaterial(unsigned int id)
-{
+/* RECON: different 33:40431 */ {
     if (!(id < 10000u))
     {
          
@@ -360,7 +360,7 @@ void MaterialManager::setDefMaterial(unsigned int id)
  
  
 IMMCell* MaterialManager::getCreateCell(unsigned int a, unsigned int b)
-{
+/* RECON: different 33:47192 */ {
     if (a >= 10000u || b >= 10000u)
         return 0;
     const unsigned int key = getMaterialHashKey(a, b);
@@ -377,7 +377,7 @@ IMMCell* MaterialManager::getCreateCell(unsigned int a, unsigned int b)
 
  
 IMMCell* MaterialManager::getCreateCell()
-{
+/* RECON: different 33:10703 */ {
     const unsigned int a = m_attMaterial;
     if (a < 10000u && m_defMaterial < 10000u)
         return getCreateCell(a, m_defMaterial);
@@ -385,7 +385,7 @@ IMMCell* MaterialManager::getCreateCell()
 }
 
 IMMCell* MaterialManager::getCell(unsigned int a, unsigned int b)
-{
+/* RECON: different 33:67154 */ {
     if (a > 9999u || b > 9999u)
         return 0;
     const unsigned int key = getMaterialHashKey(a, b);
@@ -398,7 +398,7 @@ IMMCell* MaterialManager::getCell(unsigned int a, unsigned int b)
  
  
 IMMCell* MaterialManager::getCell()
-{
+/* RECON: different 33:33899 */ {
     const unsigned int a = m_attMaterial;
     if (a <= 9999u && m_defMaterial <= 9999u)
         return getCell(a, m_defMaterial);
@@ -447,7 +447,7 @@ float MaterialManager::getResistanceForMaterial(unsigned int id)
  
  
 float MaterialManager::getDamageMod(unsigned int a, unsigned int b)
-{
+/* RECON: different 33:64270 */ {
     IMMCell* cell = getCell(a, b);                                
     float mod;
     if (!cell || (mod = cell->getDamageMod()) == -1.0f)
@@ -465,7 +465,7 @@ float MaterialManager::getDamageMod(unsigned int a, unsigned int b)
  
  
 void* MaterialManager::getEffectTemplate(unsigned int a, unsigned int b, int index)
-{
+/* RECON: different 33:47551 */ {
     IMMCell* cell = getCell(a, b);
     void* result;
     if (!cell || (result = cell->getEffectTemplate(index, true)) == 0)    
@@ -483,7 +483,7 @@ void* MaterialManager::getEffectTemplate(unsigned int a, unsigned int b, int ind
  
  
 void* MaterialManager::getDecalTemplate(unsigned int a, unsigned int b, int index)
-{
+/* RECON: different 33:33646 */ {
     IMMCell* cell = getCell(a, b);
     IObjectTemplate* result = 0;
     if (cell)
@@ -504,7 +504,7 @@ void* MaterialManager::getDecalTemplate(unsigned int a, unsigned int b, int inde
  
  
 IObjectTemplate* MaterialManager::getSoundTemplate(unsigned int a, unsigned int b, int index)
-{
+/* RECON: different 33:17766 */ {
     IMMCell* cell = getCell(a, b);
     IObjectTemplate* result = 0;
     if (cell)
@@ -524,7 +524,7 @@ IObjectTemplate* MaterialManager::getSoundTemplate(unsigned int a, unsigned int 
  
  
 void* MaterialManager::getSound(unsigned int a, unsigned int b, int index, bool flag)
-{
+/* RECON: different 33:33524 */ {
     IMMCell* cell = getCell(a, b);
     void* result;
     if (!cell || (result = cell->getSound(index, flag)) == 0)
@@ -542,3 +542,23 @@ void* MaterialManager::getSound(unsigned int a, unsigned int b, int index, bool 
 }  
 }  
 }  
+/* RECON: missing 33:12661 _ZNSt8_Rb_treeIjSt4pairIKjPN4dice3hfe5world15IObjectTemplateEESt10_Select1stIS7_ESt4lessIjESaIS7_EE8_M_eraseEPSt13_Rb_tree_nodeIS7_E */
+/* RECON: missing 33:15450 dice::hfe::world::MaterialManager::getSpeedDamage */
+/* RECON: missing 33:18698 dice::hfe::world::MMCell::setSoundTemplate */
+/* RECON: missing 33:22679 _ZNSt8_Rb_treeIjSt4pairIKjPN4dice3hfe5world15IObjectTemplateEESt10_Select1stIS7_ESt4lessIjESaIS7_EE4findERS1_ */
+/* RECON: missing 33:24613 dice::hfe::world::MaterialManager::getDefaultDamage */
+/* RECON: missing 33:25953 dice::hfe::world::MMCell::setDamageMod */
+/* RECON: missing 33:30091 dice::hfe::world::MMCell::getDamageMod */
+/* RECON: missing 33:30200 _ZNSt8_Rb_treeIjSt4pairIKjPN4dice3hfe5world15IObjectTemplateEESt10_Select1stIS7_ESt4lessIjESaIS7_EE9_M_insertEPSt18_Rb_tree_node_baseSF_RKS7_ */
+/* RECON: missing 33:33129 _ZNSt8_Rb_treeIjSt4pairIKjPN4dice3hfe5world9IMaterialEESt10_Select1stIS7_ESt4lessIjESaIS7_EE13insert_uniqueERKS7_ */
+/* RECON: missing 33:40825 _ZNSt8_Rb_treeIjSt4pairIKjPN4dice3hfe5world9IMaterialEESt10_Select1stIS7_ESt4lessIjESaIS7_EE4findERS1_ */
+/* RECON: missing 33:42757 _ZNSt8_Rb_treeIjSt4pairIKjPN4dice3hfe5world15IObjectTemplateEESt10_Select1stIS7_ESt4lessIjESaIS7_EE13insert_uniqueERKS7_ */
+/* RECON: missing 33:44355 _ZNSt8_Rb_treeIjSt4pairIKjN4dice3hfe5world6MMCell9CellSoundEESt10_Select1stIS7_ESt4lessIjESaIS7_EE4findERS1_ */
+/* RECON: missing 33:47762 _ZNSt8_Rb_treeIjSt4pairIKjN4dice3hfe5world6MMCell9CellSoundEESt10_Select1stIS7_ESt4lessIjESaIS7_EE8_M_eraseEPSt13_Rb_tree_nodeIS7_E */
+/* RECON: missing 33:49359 _ZNSt8_Rb_treeIjSt4pairIKjN4dice3hfe5world6MMCell9CellSoundEESt10_Select1stIS7_ESt4lessIjESaIS7_EE9_M_insertEPSt18_Rb_tree_node_baseSF_RKS7_ */
+/* RECON: missing 33:50281 _ZNSt8_Rb_treeIjSt4pairIKjN4dice3hfe5world6MMCell9CellSoundEESt10_Select1stIS7_ESt4lessIjESaIS7_EE13insert_uniqueERKS7_ */
+/* RECON: missing 33:54563 dice::hfe::world::MMCell::setEffectTemplate */
+/* RECON: missing 33:57949 _ZNSt8_Rb_treeIjSt4pairIKjPN4dice3hfe5world9IMaterialEESt10_Select1stIS7_ESt4lessIjESaIS7_EE9_M_insertEPSt18_Rb_tree_node_baseSF_RKS7_ */
+/* RECON: missing 33:61543 _ZNSt8_Rb_treeIjSt4pairIKjPN4dice3hfe5world9IMaterialEESt10_Select1stIS7_ESt4lessIjESaIS7_EE8_M_eraseEPSt13_Rb_tree_nodeIS7_E */
+/* RECON: missing 33:61903 dice::hfe::world::MaterialManager::getDefMaterial */
+/* RECON: missing 33:64546 dice::hfe::world::MMCell::setDecalTemplate */

@@ -1,4 +1,4 @@
-#line 1 "Game/Common/CreateObjectEvent.cpp"
+/* RECON: partial 33:219 */ #line 1 "Game/Common/CreateObjectEvent.cpp"
  
 #include "CreateObjectEvent.h"
 
@@ -27,7 +27,7 @@ const int GECreateKit    = 31;
 
 CreateObjectEvent::CreateObjectEvent(unsigned int templateId, unsigned short networkableId, int defaultTeam,
                                      const Vec3& position, const Vec3& rotation)
-{
+/* RECON: different 33:46712 33:63496 */ {
     m_networkableId = networkableId;                  
     m_templateId    = templateId;                     
     m_position      = position;                       
@@ -39,7 +39,7 @@ CreateObjectEvent::CreateObjectEvent(unsigned int templateId, unsigned short net
  
 CreateObjectEvent::CreateObjectEvent(unsigned int templateId, unsigned short networkableId, unsigned int mode,
                                      int defaultTeam)
-{
+/* RECON: different 33:26086 33:47397 */ {
     m_networkableId = networkableId;
     m_templateId    = templateId;
     m_position.x = m_position.y = m_position.z = 0.0f;
@@ -56,7 +56,7 @@ CreateObjectEvent::CreateObjectEvent()
     , m_networkableId(0)
     , m_defaultTeam(0)
     , m_mode(1)
-{
+/* RECON: unverified */ {
     m_position.x = m_position.y = m_position.z = 0.0f;
     m_rotation.x = m_rotation.y = m_rotation.z = 0.0f;
 }
@@ -66,15 +66,15 @@ CreateKitEvent::CreateKitEvent()
     , m_networkableId(0)
     , m_creationIndex(0)
     , m_chosenUnlockLevel(0)
-{
+/* RECON: unverified */ {
     m_position.x = m_position.y = m_position.z = 0.0f;
 }
 
-int CreateObjectEvent::getType() const { return GECreateObject; }
+int CreateObjectEvent::getType() const /* RECON: different 33:51807 */ { return GECreateObject; }
 
 CreateKitEvent::CreateKitEvent(unsigned int kitTemplateId, unsigned short networkableId, unsigned int creationIndex,
                                int chosenUnlockLevel, const Vec3& position)
-{
+/* RECON: different 33:29925 33:34350 */ {
     m_networkableId     = networkableId;              
     m_kitTemplateId     = kitTemplateId;              
     m_position          = position;                   
@@ -82,14 +82,14 @@ CreateKitEvent::CreateKitEvent(unsigned int kitTemplateId, unsigned short networ
     m_chosenUnlockLevel = chosenUnlockLevel;          
 }
 
-int CreateKitEvent::getType() const { return GECreateKit; }
+int CreateKitEvent::getType() const /* RECON: different 33:23350 */ { return GECreateKit; }
 
 
 namespace {
 
  
 inline bool isApproximatelyZero(const Vec3& v)
-{
+/* RECON: unverified */ {
     const float eps = 1.1920929e-7f;
     return (v.x < 0.0f ? -v.x : v.x) <= eps
         && (v.y < 0.0f ? -v.y : v.y) <= eps
@@ -99,7 +99,7 @@ inline bool isApproximatelyZero(const Vec3& v)
  
  
 void applyDefaultTeamToControlObject(unsigned short networkableId, int defaultTeam)
-{
+/* RECON: unverified */ {
     for (world::IObject* object = io::networkManager->getObject(networkableId);
          object;
          object = object->getParent())                                              
@@ -120,12 +120,12 @@ void CreateKitEvent::logInfo(bool, int)    {}
  
  
 void CreateObjectEvent::eventReceivedByRemote(void* connectionId)
-{
+/* RECON: different 33:22942 */ {
     game->confirmGhost(*static_cast<int*>(connectionId), m_networkableId);
 }
 
 void CreateKitEvent::eventReceivedByRemote(void* connectionId)
-{
+/* RECON: different 33:42144 */ {
     game->confirmGhost(*static_cast<int*>(connectionId), m_networkableId);
 }
 
@@ -133,7 +133,7 @@ void CreateKitEvent::eventReceivedByRemote(void* connectionId)
  
  
 bool CreateObjectEvent::deSerialize(io::BitStream* stream)
-{
+/* RECON: different 33:55392 */ {
     unsigned int templateId = 0;
     stream->readBits(&templateId, 32);
     m_templateId = templateId;
@@ -196,7 +196,7 @@ bool CreateObjectEvent::deSerialize(io::BitStream* stream)
 }
 
 bool CreateObjectEvent::serialize(io::BitStream* stream)
-{
+/* RECON: different 33:25459 */ {
     int type = getType();
     stream->writeBits(&type, gameEventTypeIdBitCount());
 
@@ -253,7 +253,7 @@ bool CreateObjectEvent::serialize(io::BitStream* stream)
  
  
 void CreateObjectEvent::executeClient()
-{
+/* RECON: different 33:39466 */ {
     void* const gameClient = game->queryInterface(IID_IGameClient);
     if (!gameClient)
         return;                               
@@ -293,7 +293,7 @@ void CreateObjectEvent::executeClient()
  
  
 bool CreateKitEvent::deSerialize(io::BitStream* stream)
-{
+/* RECON: different 33:62237 */ {
     unsigned int kitTemplateId = 0;
     stream->readBits(&kitTemplateId, 32);
     m_kitTemplateId = kitTemplateId;
@@ -323,7 +323,7 @@ bool CreateKitEvent::deSerialize(io::BitStream* stream)
 }
 
 bool CreateKitEvent::serialize(io::BitStream* stream)
-{
+/* RECON: different 33:23427 */ {
     int type = getType();
     stream->writeBits(&type, gameEventTypeIdBitCount());
 
@@ -352,7 +352,7 @@ bool CreateKitEvent::serialize(io::BitStream* stream)
  
  
 void CreateKitEvent::executeClient()
-{
+/* RECON: different 33:29071 */ {
     void* const gameClient = game->queryInterface(IID_IGameClient);
     if (!gameClient)
         return;                               

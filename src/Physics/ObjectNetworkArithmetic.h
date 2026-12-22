@@ -1,4 +1,4 @@
-#line 1 "Physics/ObjectNetworkArithmetic.h"
+/* RECON: partial */ #line 1 "Physics/ObjectNetworkArithmetic.h"
  
 #pragma once
 #include "DragArithmetic.h"
@@ -9,7 +9,7 @@ namespace dice { namespace hfe { namespace object_network_arithmetic {
 
  
 inline bool unchanged(const Vec3& current,const Vec3& previous)
-{
+/* RECON: unverified */ {
     const float epsilon=(1.1920929e-7f);
     return ((epsilon)>=(fabsf((((float)((((current.x))-((previous.x)))))))))
         && ((epsilon)>=(fabsf((((current.y))-((previous.y))))))
@@ -18,7 +18,7 @@ inline bool unchanged(const Vec3& current,const Vec3& previous)
  
  
 inline void normalize(Quat& q)
-{
+/* RECON: unverified */ {
     const float sum=(((((((((q.w))*((q.w))))+((((q.x))*((q.x))))))+((((q.y))*((q.y))))))+((((q.z))*((q.z)))));
     const float length=world::drag_arithmetic::root(sum);
     if (!(((1.1920929e-7f))>(length))) {
@@ -29,15 +29,15 @@ inline void normalize(Quat& q)
  
  
 inline int ceiledHealth(float value)
-{ return ((int)((((float)((::ceil(static_cast<double>(value)))))))); }
-inline int truncated(float value) { return ((int)((value))); }
-inline int addInteger(int a,int b) { return ((int)(static_cast<int64_t>(static_cast<unsigned>(a)+static_cast<unsigned>(b)))); }
-inline int subtractInteger(int a,int b) { return ((int)(static_cast<int64_t>(static_cast<unsigned>(a)-static_cast<unsigned>(b)))); }
+/* RECON: unverified */ { return ((int)((((float)((::ceil(static_cast<double>(value)))))))); }
+inline int truncated(float value) /* RECON: unverified */ { return ((int)((value))); }
+inline int addInteger(int a,int b) /* RECON: unverified */ { return ((int)(static_cast<int64_t>(static_cast<unsigned>(a)+static_cast<unsigned>(b)))); }
+inline int subtractInteger(int a,int b) /* RECON: unverified */ { return ((int)(static_cast<int64_t>(static_cast<unsigned>(a)-static_cast<unsigned>(b)))); }
  
  
  
 inline unsigned rangeBits(unsigned span)
-{
+/* RECON: unverified */ {
     const unsigned bound=span+1u;
     unsigned bits=0;
     if (bound)
@@ -46,7 +46,7 @@ inline unsigned rangeBits(unsigned span)
 }
  
 inline Vec3 velocity(const Vec3& current,const Vec3& previous,float span)
-{
+/* RECON: unverified */ {
     if (!((span)>((0)))) return Vec3(0,0,0);
     const float inverse=(((1))/(((span)/((1000)))));
     return Vec3(((float)((((((current.x))-((previous.x))))*(inverse)))),
@@ -55,10 +55,10 @@ inline Vec3 velocity(const Vec3& current,const Vec3& previous,float span)
 }
  
 inline float interpolate(float first,float second,float fraction)
-{ return ((float)((((((((second))-((first))))*((fraction))))+((first))))); }
+/* RECON: unverified */ { return ((float)((((((((second))-((first))))*((fraction))))+((first))))); }
  
 inline Vec3 extrapolate(const Vec3& position,const Vec3& speed,float milliseconds)
-{
+/* RECON: unverified */ {
     const float seconds=((milliseconds)/((1000)));
     return Vec3(((float)((((((speed.x))*(seconds)))+((position.x))))),
         ((float)((((((speed.y))*(seconds)))+((position.y))))),
@@ -67,7 +67,7 @@ inline Vec3 extrapolate(const Vec3& position,const Vec3& speed,float millisecond
  
  
 inline Vec3 extrapolateMotion(const Vec3& position,const Vec3& speed,float time,float newest,float span)
-{
+/* RECON: unverified */ {
     const float seconds=((span)/((1000)));
     const float fraction=(((((time))-((newest))))/(span));
     return Vec3(((float)((((((((speed.x))*(seconds)))*(fraction)))+((position.x))))),

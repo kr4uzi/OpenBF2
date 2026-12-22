@@ -1,4 +1,4 @@
-#line 1 "IO/IInputFilter.h"
+/* RECON: partial */ #line 1 "IO/IInputFilter.h"
  
  
 
@@ -16,7 +16,7 @@ class PlayerInput;
 class IInputFilter
 {
 public:
-    virtual ~IInputFilter() {}
+    virtual ~IInputFilter() /* RECON: unverified */ {}
 
      
     virtual bool filterGameInput(GameInput& input) = 0;        

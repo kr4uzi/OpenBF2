@@ -1,4 +1,4 @@
-#line 1 "AI/AIDLL/AI/Main/CommonSingletonServer.cpp"
+/* RECON: partial 33:4338 */ #line 1 "AI/AIDLL/AI/Main/CommonSingletonServer.cpp"
  
  
  
@@ -69,7 +69,7 @@ void CommonSingletonServer::updateStaticMethods()
  
  
 void CommonSingletonServer::updateStaticMethodsInternal()
-{
+/* RECON: different 33:44925 */ {
     m_iAimerHelper                       = classManager->getSimpleSingleton("AimerHelper");
     m_iBFTimer                           = classManager->getSimpleSingleton("IBFTimer");
     m_iaiInformationCourier              = classManager->getSimpleSingleton("IAIInformationCourier");
@@ -103,7 +103,7 @@ void CommonSingletonServer::updateStaticMethodsInternal()
  
  
 void CommonSingletonServer::clearAllStaticMethods()
-{
+/* RECON: different 33:57189 */ {
     m_iAimerHelper                       = 0;
     m_iBFTimer                           = 0;
     m_iaiInformationCourier              = 0;

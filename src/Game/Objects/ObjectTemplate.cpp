@@ -1,4 +1,4 @@
-#line 1 "Game/Objects/ObjectTemplate.cpp"
+/* RECON: partial 33:3064 */ #line 1 "Game/Objects/ObjectTemplate.cpp"
  
  
  
@@ -58,7 +58,7 @@ ObjectTemplate::ObjectTemplate()
  
  
 void ObjectTemplate::setComponent(unsigned int classId, IBase* component)
-{
+/* RECON: different 33:44003 */ {
     if (!component)
     {
         m_componentMap.erase(classId);                  
@@ -89,7 +89,7 @@ IObjectTemplateComponent* ObjectTemplate::queryComponent(unsigned int classId)
  
  
 void ObjectTemplate::objectCreated(IObject* obj)
-{
+/* RECON: different 33:60561 */ {
     for (ComponentMap::iterator it = m_componentMap.begin(); it != m_componentMap.end(); ++it)
     {
         IObjectTemplateComponent* c = static_cast<IObjectTemplateComponent*>(
@@ -111,7 +111,7 @@ void ObjectTemplate::objectCreated(IObject* obj)
  
  
 void ObjectTemplate::objectDestroyed(IObject* obj)
-{
+/* RECON: different 33:22447 */ {
     for (ComponentMap::iterator it = m_componentMap.begin(); it != m_componentMap.end(); ++it)
     {
         IBase* held = it->second.get();
@@ -132,14 +132,14 @@ void ObjectTemplate::objectDestroyed(IObject* obj)
 
  
 unsigned int ObjectTemplate::updateFlags(unsigned int set, unsigned int clear)
-{
+/* RECON: different 33:19908 */ {
     m_flags = ~clear & (set | m_flags);
     return m_flags;
 }
 
  
 bool ObjectTemplate::readBinary(io::IStream* stream)
-{
+/* RECON: different 33:24508 */ {
     io::read(stream, m_networkableInfo);
     stream->read(&m_flags, 4);                           
     return true;
@@ -154,7 +154,7 @@ void* ObjectTemplate::queryImplementation(unsigned int classId)
  
  
 IObjectTemplateComponent* ObjectTemplate::getComponentFromClassID(unsigned int classId) const
-{
+/* RECON: different 33:19187 */ {
     for (ComponentMap::const_iterator it = m_componentMap.begin(); it != m_componentMap.end(); ++it)
     {
         IObjectTemplateComponent* comp = static_cast<IObjectTemplateComponent*>(
@@ -167,7 +167,7 @@ IObjectTemplateComponent* ObjectTemplate::getComponentFromClassID(unsigned int c
 
  
 bool ObjectTemplate::writeBinary(io::IStream* stream) const
-{
+/* RECON: different 33:66902 */ {
     const std::string& info = getNetworkableInfo();      
     unsigned int length = (unsigned int)info.size();     
 
@@ -184,7 +184,7 @@ bool ObjectTemplate::writeBinary(io::IStream* stream) const
  
 
 void ObjectTemplate::removePhysicsNodeComponent(IObject* obj) const
-{
+/* RECON: different 33:43677 */ {
     IPhysicsNode* node = static_cast<IPhysicsNode*>(object_detail::LayoutAccess::physicsNode(obj));
     if (!node)
         return;
@@ -196,7 +196,7 @@ void ObjectTemplate::removePhysicsNodeComponent(IObject* obj) const
 }
 
 void ObjectTemplate::removeResponsePhysicsComponent(IObject* obj) const
-{
+/* RECON: different 33:11263 */ {
     if (!object_detail::LayoutAccess::responsePhysics(obj))
         return;
 
@@ -213,8 +213,8 @@ namespace {
 bool g_isPreCaching = false;                             
 }
 
-void ObjectTemplate::setIsPreCaching(bool on) { g_isPreCaching = on; }
-bool ObjectTemplate::getIsPreCaching()        { return g_isPreCaching; }
+void ObjectTemplate::setIsPreCaching(bool on) /* RECON: different 33:49182 */ { g_isPreCaching = on; }
+bool ObjectTemplate::getIsPreCaching()        /* RECON: different 33:19884 */ { return g_isPreCaching; }
 
  
 unsigned int ObjectTemplate::getClassID() const   { return CID_ObjectTemplate; }
@@ -268,7 +268,7 @@ const Vec3& ObjectTemplate::getAnchor() const        { return Vec3::getZero(); }
 const Vec3& ObjectTemplate::getAnchorOffset() const  { return Vec3::getZero(); }
  
  
-Vec3 ObjectTemplate::getAnchorPos() const            { return Vec3::getZero(); }
+Vec3 ObjectTemplate::getAnchorPos() const            /* RECON: different 33:16900 */ { return Vec3::getZero(); }
 
 bool ObjectTemplate::getIsOvergrowth() const         { return false; }
 int  ObjectTemplate::getMaterial() const             { return 0; }
@@ -279,7 +279,7 @@ std::vector<std::pair<std::string, unsigned int> >* ObjectTemplate::getMaterialV
 
  
 ObjectTemplate::~ObjectTemplate()
-{
+/* RECON: different 33:19216 33:39443 33:54595 */ {
 }
 
  
@@ -305,7 +305,7 @@ void ObjectTemplate::preCache() const
  
  
 bool ObjectTemplate::makeScript(io::IStream* stream)
-{
+/* RECON: different 33:35053 */ {
     std::ostringstream script;
 
      

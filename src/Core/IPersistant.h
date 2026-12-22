@@ -1,4 +1,4 @@
-#line 1 "Core/IPersistant.h"
+/* RECON: partial */ #line 1 "Core/IPersistant.h"
  
 
 #ifndef CORE_IPERSISTANT_H
@@ -15,7 +15,7 @@ namespace hfe {
 class IPersistant : public IBase
 {
 protected:
-    ~IPersistant() {}
+    ~IPersistant() /* RECON: unverified */ {}
 };
 
 }  

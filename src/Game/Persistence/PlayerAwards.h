@@ -1,4 +1,4 @@
-#line 1 "Game/Persistence/PlayerAwards.h"
+/* RECON: partial */ #line 1 "Game/Persistence/PlayerAwards.h"
  
  
 #ifndef GAME_PERSISTENCE_PLAYERAWARDS_H
@@ -39,7 +39,7 @@ public:
     virtual void addAward(int, int, int, int, std::string) = 0;
     virtual bool matchModAward(int, std::string) = 0;
 protected:
-    ~IPlayerAwards() {}
+    ~IPlayerAwards() /* RECON: unverified */ {}
 };
 class PlayerAwards : public IPlayerAwards, public HTTPRequest
 {

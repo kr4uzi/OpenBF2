@@ -1,0 +1,9 @@
+{
+  "edits": [
+    {
+      "new": "#ifndef GAME_MAPINFO_H\n#define GAME_MAPINFO_H\n\n#include <string>\n#include <vector>\n\nnamespace dice {\nnamespace hfe {\n\nclass MapInfo\n{\npublic:\n\n    MapInfo();\n    void clear();\n\n    const std::string& getGameMode() const;\n    void               setGameMode(const std::string&);\n    const std::string& getLevelPath() const;\n    void               setLevelPath(const std::string&);\n    const std::string& getMapName() const;\n    void               setMapName(const std::string&);\n\n    int  getMaxNumberOfPlayers() const;\n    void setMaxNumberOfPlayers(int);\n    int  getChallengeOrdinal() const;\n    void setChallengeOrdinal(int);\n\n    void setCommanderEnabled(bool);\n\n    bool getCommanderEnabled() const;\n\n    const void* getNetBuffer();\n    int         getNetBufferSize();\n    void        updateNetBuffer();\n    void        setFromDataBlock(const void*, unsigned int);\n\nprivate:\n    std::string m_gameMode;\n    std::string m_levelPath;\n    std::string m_mapName;\n    int         m_maxNumberOfPlayers;\n    bool        m_commanderEnabled;\n\n    int         m_challengeOrdinal;\n    bool        m_field18;\n    bool        m_field19;\n    bool        m_netBufferDirty;\n\n    std::vector<unsigned char> m_netBuffer;\n};\n\n}\n}\n\n#endif\n",
+      "old": null
+    }
+  ],
+  "version": 1
+}

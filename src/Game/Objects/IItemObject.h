@@ -1,4 +1,4 @@
-#line 1 "Game/Objects/IItemObject.h"
+/* RECON: partial */ #line 1 "Game/Objects/IItemObject.h"
  
  
 
@@ -30,7 +30,7 @@ public:
     virtual bool isReadyToUse() = 0;                                   
     virtual int  getRank() const = 0;                                  
 protected:
-    ~IItemObject() {}
+    ~IItemObject() /* RECON: unverified */ {}
 };
 
 }  

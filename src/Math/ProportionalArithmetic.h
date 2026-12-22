@@ -1,4 +1,4 @@
-#line 1 "Math/ProportionalArithmetic.h"
+/* RECON: partial */ #line 1 "Math/ProportionalArithmetic.h"
  
 #pragma once
 #include "../Platform/X87Compat.h"
@@ -8,7 +8,7 @@ namespace dice { namespace hfe { namespace proportional_arithmetic {
  
  
 inline void step(float target,float rate,int steps,float& value)
-{
+/* RECON: unverified */ {
     const float previous=(value);
     const float error=(((target))-(previous));
     if ((((0.0000099999997f))>(fabsf((((float)(error))))))) return;

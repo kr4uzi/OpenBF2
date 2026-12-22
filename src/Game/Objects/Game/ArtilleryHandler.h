@@ -1,4 +1,4 @@
-#line 1 "Game/Objects/Game/ArtilleryHandler.h"
+/* RECON: partial */ #line 1 "Game/Objects/Game/ArtilleryHandler.h"
  
 
 #ifndef GAME_OBJECTS_GAME_ARTILLERYHANDLER_H
@@ -40,7 +40,7 @@ public:
     bool haveAnyArtillery();
      
      
-    bool hasArtilleryPieces() const { return !m_artillery.empty(); }
+    bool hasArtilleryPieces() const /* RECON: unverified */ { return !m_artillery.empty(); }
 
 private:
     void findHelperObjects(ArtilleryObjectStruct& artillery);
@@ -77,7 +77,7 @@ public:
 
      
      
-    ArtilleryHandler* getHandler(unsigned char team) { return m_handlers[team - 1]; }
+    ArtilleryHandler* getHandler(unsigned char team) /* RECON: unverified */ { return m_handlers[team - 1]; }
 
 private:
     ArtilleryHandler* m_handlers[2];

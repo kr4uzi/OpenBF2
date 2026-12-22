@@ -1,4 +1,4 @@
-#line 1 "Core/Hash.h"
+/* RECON: partial */ #line 1 "Core/Hash.h"
  
  
  
@@ -21,7 +21,7 @@ unsigned int calcStringHashValueNoCase(const std::string&);
 
  
 inline int hashKeyStrCaseCmp(const char* a, const char* b)
-{
+/* RECON: unverified */ {
 #ifdef _MSC_VER
     return _stricmp(a, b);
 #else
@@ -33,10 +33,10 @@ inline int hashKeyStrCaseCmp(const char* a, const char* b)
  
 struct StringHashNoCaseHashFunc
 {
-    unsigned int operator()(const std::string& s) const { return calcStringHashValueNoCase(s); }
+    unsigned int operator()(const std::string& s) const /* RECON: unverified */ { return calcStringHashValueNoCase(s); }
 
     static bool equals(const std::string& stored, const std::string& key)
-    {
+    /* RECON: unverified */ {
         return hashKeyStrCaseCmp(stored.c_str(), key.c_str()) == 0;
     }
 };
@@ -45,19 +45,19 @@ struct StringHashNoCaseHashFunc
  
 struct StringHashFunc
 {
-    unsigned int operator()(const std::string& s) const { return calcStringHashValueNoCase(s); }
+    unsigned int operator()(const std::string& s) const /* RECON: unverified */ { return calcStringHashValueNoCase(s); }
 
      
-    static bool equals(const std::string& stored, const std::string& key) { return stored == key; }
+    static bool equals(const std::string& stored, const std::string& key) /* RECON: unverified */ { return stored == key; }
 };
 
  
  
 struct UIntHashFunc
 {
-    unsigned int operator()(unsigned int key) const { return key; }
+    unsigned int operator()(unsigned int key) const /* RECON: unverified */ { return key; }
 
-    static bool equals(unsigned int stored, unsigned int key) { return stored == key; }
+    static bool equals(unsigned int stored, unsigned int key) /* RECON: unverified */ { return stored == key; }
 };
 
 template <typename K, typename V, typename HashFunc>
@@ -80,7 +80,7 @@ public:
  
  
     explicit Hash(unsigned int maxSize = 3011)
-    {
+    /* RECON: unverified */ {
         m_maxSize = maxSize;
 
          
@@ -95,7 +95,7 @@ public:
  
  
     ~Hash()
-    {
+    /* RECON: unverified */ {
         clear();
         delete[] m_buckets;
     }
@@ -107,7 +107,7 @@ public:
  
  
     bool exists(const K& key, unsigned int bucket) const
-    {
+    /* RECON: unverified */ {
         for (Node* n = m_buckets[bucket]; n != 0; n = n->next)
         {
             if (HashFunc::equals(n->key, key))
@@ -119,7 +119,7 @@ public:
      
      
     void insert(const K& key, const V& value, unsigned int bucket)
-    {
+    /* RECON: unverified */ {
         Node* n  = new Node;
         n->next  = m_buckets[bucket];
         n->key   = key;
@@ -134,7 +134,7 @@ public:
  
  
     bool get(const K& key, V& value) const
-    {
+    /* RECON: different 33:51368 */ {
         for (Node* n = m_buckets[bucketOf(key)]; n != 0; n = n->next)
         {
             if (HashFunc::equals(n->key, key))
@@ -171,7 +171,7 @@ public:
      
      
     bool remove(const K& key)
-    {
+    /* RECON: different 33:15784 */ {
         const unsigned int bucket = bucketOf(key);
 
         Node* prev = 0;
@@ -192,7 +192,7 @@ public:
         return false;
     }
 
-    unsigned int bucketOf(const K& key) const { return HashFunc()(key) % m_maxSize; }
+    unsigned int bucketOf(const K& key) const /* RECON: unverified */ { return HashFunc()(key) % m_maxSize; }
 
      
      
@@ -205,7 +205,7 @@ public:
  
  
     bool insertUnique(const K& key, const V& value)
-    {
+    /* RECON: unverified */ {
         const unsigned int bucket = bucketOf(key);
         if (exists(key, bucket))
             return false;
@@ -213,8 +213,8 @@ public:
         return true;
     }
      
-    bool exists(const K& key) const          { return exists(key, bucketOf(key)); }
-    void insert(const K& key, const V& value) { insert(key, value, bucketOf(key)); }
+    bool exists(const K& key) const          /* RECON: unverified */ { return exists(key, bucketOf(key)); }
+    void insert(const K& key, const V& value) /* RECON: unverified */ { insert(key, value, bucketOf(key)); }
 
 private:
      

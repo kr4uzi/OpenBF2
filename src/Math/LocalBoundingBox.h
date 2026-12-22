@@ -1,4 +1,4 @@
-#line 1 "Math/LocalBoundingBox.h"
+/* RECON: partial */ #line 1 "Math/LocalBoundingBox.h"
  
  
 
@@ -26,7 +26,7 @@ struct LocalBoundingBox
      
      
     LocalBoundingBox()
-    {
+    /* RECON: unverified */ {
         m_min.x = m_min.y = m_min.z = 0.0f;
         m_max.x = m_max.y = m_max.z = 0.0f;
         m_radiusFromOrigin = 0.0f;
@@ -38,7 +38,7 @@ struct LocalBoundingBox
 
      
     void calcRadius()
-    {
+    /* RECON: different 33:34116 */ {
 #if DEDICATED && !defined(_MSC_VER)
          
         
@@ -108,7 +108,7 @@ struct LocalBoundingBox
 
      
     bool intersectSphere(const Vec3& centre, float radius) const
-    {
+    /* RECON: unverified */ {
 #if DEDICATED && !defined(_MSC_VER)
          
         
@@ -139,7 +139,7 @@ struct LocalBoundingBox
 
      
     void expand(const Vec3& p)
-    {
+    /* RECON: unverified */ {
         if (p.x > m_max.x) m_max.x = p.x;
         if (m_min.x > p.x) m_min.x = p.x;
         if (p.y > m_max.y) m_max.y = p.y;
@@ -150,7 +150,7 @@ struct LocalBoundingBox
     }
      
     void expand(float x, float y, float z)
-    {
+    /* RECON: unverified */ {
         if (x > m_max.x) m_max.x = x;
         if (m_min.x > x) m_min.x = x;
         if (y > m_max.y) m_max.y = y;
@@ -171,7 +171,7 @@ struct LocalBoundingBox
 
      
     const Vec3& getSize()
-    {
+    /* RECON: unverified */ {
         if (m_derivedDataDirty)
             calcRadius();
         return m_size;
@@ -183,7 +183,7 @@ struct LocalBoundingBox
      
     bool isInside(const Vec3& centre, float radius, const Vec3& ownerPosition,
                   const Mat4& ownerInverse) const
-    {
+    /* RECON: unverified */ {
 #if DEDICATED && !defined(_MSC_VER)
          
         

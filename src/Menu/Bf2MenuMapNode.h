@@ -1,4 +1,4 @@
-#line 1 "Menu/Bf2MenuMapNode.h"
+/* RECON: partial */ #line 1 "Menu/Bf2MenuMapNode.h"
  
 #ifndef MENU_BF2MENUMAPNODE_H
 #define MENU_BF2MENUMAPNODE_H
@@ -41,13 +41,13 @@ struct MapIconRecord
      
      
     MapIconRecord()
-        : position{0.0f, 0.0f}, color{1.0f, 1.0f, 1.0f, 1.0f},
-          size{0.0f, 0.0f}, texture(0) {}
+        : position/* RECON: unverified */ {0.0f, 0.0f}, color{1.0f, 1.0f, 1.0f, 1.0f},
+          size{0.0f, 0.0f}, texture(0) /* RECON: unverified */ {}
      
     MapIconRecord(const MapIconRecord& other)
         : position(other.position), color(other.color), size(other.size),
           rotation(other.rotation), texture(other.texture),
-          clampToVisibleMap(other.clampToVisibleMap) {}
+          clampToVisibleMap(other.clampToVisibleMap) /* RECON: unverified */ {}
 };
 #if defined(_M_IX86)
 
@@ -85,7 +85,7 @@ struct MapTimedMarker
     uint8_t padding[3];     
     hfe::Vec2 position;          
 
-    MapTimedMarker() : size{0.0f, 0.0f}, position{0.0f, 0.0f} {}
+    MapTimedMarker() : size/* RECON: unverified */ {0.0f, 0.0f}, position{0.0f, 0.0f} {}
 };
 #if defined(_M_IX86)
 
@@ -128,13 +128,13 @@ public:
      
     void setExpanded(bool expanded);
      
-    bool isExpandedMap() { return m_expandedMap; }         
+    bool isExpandedMap() /* RECON: unverified */ { return m_expandedMap; }         
      
     void setCenterLimits(float top);
     void setCurrentZoomCenter(hfe::Vec2 center);
     bool isOverheadZoomActive();
      
-    int getCloseToControlPointTeam() const { return m_fielda70; }  
+    int getCloseToControlPointTeam() const /* RECON: unverified */ { return m_fielda70; }  
 private:
     friend class hfe::HudInformationLayer;
     friend class hfe::hud::BF2HudManager;

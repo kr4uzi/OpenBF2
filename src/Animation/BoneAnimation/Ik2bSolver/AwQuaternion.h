@@ -1,4 +1,4 @@
-#line 1 "Animation/BoneAnimation/Ik2bSolver/AwQuaternion.h"
+/* RECON: partial */ #line 1 "Animation/BoneAnimation/Ik2bSolver/AwQuaternion.h"
  
 
 #ifndef ANIMATION_BONEANIMATION_IK2BSOLVER_AWQUATERNION_H
@@ -12,13 +12,13 @@ class AwVector;
 class AwQuaternion
 {
 public:
-    AwQuaternion() : x(0.0), y(0.0), z(0.0), w(1.0) {}
+    AwQuaternion() : x(0.0), y(0.0), z(0.0), w(1.0) /* RECON: unverified */ {}
     AwQuaternion(double xx, double yy, double zz, double ww)
-        : x(xx), y(yy), z(zz), w(ww) {}
+        : x(xx), y(yy), z(zz), w(ww) /* RECON: unverified */ {}
     AwQuaternion(const AwVector& from, const AwVector& to);
     AwQuaternion(double angle, const AwVector& axis)
         : x(0.0), y(0.0), z(0.0), w(1.0)
-    {
+    /* RECON: unverified */ {
         setAxisAngle(axis, angle);
     }
 

@@ -1,4 +1,4 @@
-#line 1 "Game/Objects/Weapons/FireComponents/SpawnObjectFireComp.cpp"
+/* RECON: partial 33:2387 */ #line 1 "Game/Objects/Weapons/FireComponents/SpawnObjectFireComp.cpp"
  
 
 #include "SpawnObjectFireComp.h"
@@ -41,7 +41,7 @@ int s_spawnObjectSelectionOverrideStorage = 0;
 int* const s_spawnObjectSelectionOverride = &s_spawnObjectSelectionOverrideStorage;
 
 void normaliseLikeRetail(Vec3& value)
-{
+/* RECON: unverified */ {
     const float lengthSquared =
         value.x * value.x + value.y * value.y + value.z * value.z;
 
@@ -95,7 +95,7 @@ int SpawnObjectFireComp::getRef()
 }
 
 int SpawnObjectFireComp::release()
-{
+/* RECON: different 33:28008 */ {
     const int remaining = m_refCount - 1;
     const bool last = m_refCount == 1;
     m_refCount = remaining;
@@ -106,7 +106,7 @@ int SpawnObjectFireComp::release()
 
  
 void* SpawnObjectFireComp::queryInterface(unsigned int iid) const
-{
+/* RECON: different 33:33566 */ {
     if (iid == IID_IBase || iid == IID_IObjectComponent)
         return const_cast<SpawnObjectFireComp*>(this);
     if (iid == IID_IWeaponComp || iid == IID_IWeaponFireComp)
@@ -132,7 +132,7 @@ void SpawnObjectFireComp::updateComponent(float, unsigned int)
  
  
 bool SpawnObjectFireComp::isSelectable() const
-{
+/* RECON: different 33:55846 */ {
     IPlayer* const player = firearm()->getPlayerByForce();
     if (!player)
         return false;
@@ -203,7 +203,7 @@ bool SpawnObjectFireComp::isSelectable() const
  
  
 bool SpawnObjectFireComp::checkHeight()
-{
+/* RECON: different 33:58639 */ {
     IPlayer* const player = firearm()->getPlayerByForce();
     IObject* const defaultVehicle = player->getDefaultVehicle();
     const Vec3 position = defaultVehicle->getAbsolutePosition();
@@ -249,7 +249,7 @@ bool SpawnObjectFireComp::checkHeight()
  
  
 bool SpawnObjectFireComp::canSpawn()
-{
+/* RECON: different 33:51531 */ {
     if (!m_tryCollisionMesh)
         return true;
 
@@ -293,7 +293,7 @@ bool SpawnObjectFireComp::canSpawn()
  
  
 const Mat4& SpawnObjectFireComp::getProjectileOrigin() const
-{
+/* RECON: different 33:16531 */ {
     SpawnObjectFireComp* const self = const_cast<SpawnObjectFireComp*>(this);
     IPlayer* const player = firearm()->getPlayerByForce();
     IObject* const soldier = player->getVehicle();
@@ -333,7 +333,7 @@ const Mat4& SpawnObjectFireComp::getProjectileOrigin() const
  
  
 bool SpawnObjectFireComp::preEnable()
-{
+/* RECON: different 33:16806 */ {
     fire(false, -1);
     return false;
 }
@@ -349,7 +349,7 @@ SpawnObjectFireCompTemplate::SpawnObjectFireCompTemplate()
 
  
 SpawnObjectFireCompTemplate::~SpawnObjectFireCompTemplate()
-{
+/* RECON: different 33:15854 33:65180 */ {
 }
 
 void SpawnObjectFireCompTemplate::addRef()
@@ -363,7 +363,7 @@ int SpawnObjectFireCompTemplate::getRef()
 }
 
 int SpawnObjectFireCompTemplate::release()
-{
+/* RECON: different 33:16688 */ {
     const int remaining = m_refCount - 1;
     const bool last = m_refCount == 1;
     m_refCount = remaining;
@@ -373,7 +373,7 @@ int SpawnObjectFireCompTemplate::release()
 }
 
 void* SpawnObjectFireCompTemplate::queryInterface(unsigned int iid) const
-{
+/* RECON: different 33:39306 */ {
     if (iid == IID_IBase
         || iid == IID_IObjectTemplateComponent
         || iid == IID_IWeaponCompTemplate)
@@ -401,7 +401,7 @@ IObjectComponent* SpawnObjectFireCompTemplate::createComponent()
  
  
 void* SpawnObjectFireCompTemplate::queryImplementation(unsigned int classId)
-{
+/* RECON: different 33:31877 */ {
     if (classId == CID_SpawnObjectFireCompTemplate || classId == CID_FireCompTemplate)
         return this;
     return 0;

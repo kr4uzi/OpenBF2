@@ -1,4 +1,4 @@
-#line 1 "Game/Objects/GameLogicComp/ArmorGLComp.cpp"
+/* RECON: partial 33:2019 */ #line 1 "Game/Objects/GameLogicComp/ArmorGLComp.cpp"
 #if defined(_MSC_VER) && !defined(_M_IX86)
 #include "../../../Platform/NumericPolicyCheck.h"
 #endif
@@ -69,7 +69,7 @@ namespace world {
  
  
 bool ArmorGLComp::isSpectacularWreckArmorEffect(const std::string& name)
-{
+/* RECON: different 33:41744 */ {
     if (!m_template)
         return false;
     for (int i = 0; i < static_cast<int>(m_template->m_queuedEffectNames.size()); ++i)
@@ -96,7 +96,7 @@ const unsigned int kGeometryGetGeomCountSlot = 0x74;
 #endif
 
 int geometryGetGeomCount(void* geometry)
-{
+/* RECON: unverified */ {
     if (!geometry)
         return 0;
 #ifdef _MSC_VER
@@ -109,7 +109,7 @@ int geometryGetGeomCount(void* geometry)
 }
 
 int geometryGetPartCount(void* geometry)
-{
+/* RECON: unverified */ {
     return geometry_part::count(geometry);
 }
 
@@ -122,7 +122,7 @@ typedef void (__thiscall *GeometryShowDamageFn)(void*, int, int);
 #endif
 
 void geometryInitDamageState(void* geometry)
-{
+/* RECON: unverified */ {
     if (!geometry)
         return;
 
@@ -132,7 +132,7 @@ void geometryInitDamageState(void* geometry)
 }
 
 void geometryShowDamage(void* geometry, int a, int b)
-{
+/* RECON: unverified */ {
     if (!geometry)
         return;
 
@@ -146,7 +146,7 @@ void geometryShowDamage(void* geometry, int a, int b)
 }
 
 void geometrySetPartTransform(void* geometry, const Mat4* transform, int part)
-{
+/* RECON: unverified */ {
     geometry_part::setTransform(geometry, transform, part);
 }
 
@@ -208,7 +208,7 @@ ArmorGLComp::ArmorGLComp(ArmorGLCompTemplate* objectTemplate)
      
     , m_byte25C(false)
     , m_lastWaterCheckTime(0.0f)
-{
+/* RECON: different 33:65429 33:66686 */ {
     m_lastHitPlace.x = m_lastHitPlace.y = m_lastHitPlace.z = 0.0f;
     m_lastHitDirection.x = m_lastHitDirection.y = m_lastHitDirection.z = 0.0f;
     m_status = getStatus();                              
@@ -217,7 +217,7 @@ ArmorGLComp::ArmorGLComp(ArmorGLCompTemplate* objectTemplate)
  
  
 ArmorGLComp::~ArmorGLComp()
-{
+/* RECON: different 33:10665 33:49063 33:63314 */ {
     StopAllEffects();
     for (std::map<int, std::vector<HandledCollision*>*>::iterator it = m_handledCollisions.begin();
          it != m_handledCollisions.end(); ++it)
@@ -237,7 +237,7 @@ void ArmorGLComp::addRef()  { ++m_refCount; }
 int  ArmorGLComp::getRef()  { return m_refCount; }              
 
 int ArmorGLComp::release()
-{
+/* RECON: different 33:32647 */ {
     const int remaining = m_refCount - 1;
     const bool last = (m_refCount == 1);
     m_refCount = remaining;
@@ -247,7 +247,7 @@ int ArmorGLComp::release()
 }
 
 void* ArmorGLComp::queryInterface(unsigned int iid) const
-{
+/* RECON: different 33:19836 */ {
     if (iid == IID_IBase || iid == IID_IObjectComponent || iid == IID_IArmorGLComp)
         return const_cast<ArmorGLComp*>(this);
     return 0;
@@ -258,7 +258,7 @@ unsigned int ArmorGLComp::getInterfaceID() const  { return IID_IArmorGLComp; }
  
  
 void ArmorGLComp::init(IObject* object)
-{
+/* RECON: different 33:38976 */ {
     m_object = object;
 
     const unsigned int tickCount = WorldPref::getTickCount();
@@ -288,7 +288,7 @@ void ArmorGLComp::init(IObject* object)
  
  
 void ArmorGLComp::destroy()
-{
+/* RECON: unverified 33:37560 */ {
     if (!IObject::useForceDestroy && (!gameLogic || gameLogic->getGameStatus() == 1))
     {
         setHitPoints(-m_template->m_wreckHitPoints);            
@@ -302,7 +302,7 @@ IObject*  ArmorGLComp::getObject() const          { return m_object; }
  
  
 bool ArmorGLComp::collision(int first, int materialId, IObject* other)
-{
+/* RECON: different 33:36976 */ {
     std::map<int, std::vector<HandledCollision*>*>::iterator it = m_handledCollisions.find(materialId);
     HandledCollision* record;
     if (it == m_handledCollisions.end())
@@ -338,7 +338,7 @@ bool      ArmorGLComp::hasUpdate() const          { return true; }
  
  
 void ArmorGLComp::handleUpdate(float deltaTime)
-{
+/* RECON: different 33:27534 */ {
     if (m_pendingDestroy)
     {
         playEffect();
@@ -444,7 +444,7 @@ void ArmorGLComp::handleMessage(TemplateMessage message, IPlayer*, bool)
  
  
 void ArmorGLComp::setHitPoints(float hitPoints)
-{
+/* RECON: different 33:35816 */ {
     _setHitPoints(hitPoints);                             
     m_byte25C = false;
 }
@@ -457,19 +457,19 @@ bool  ArmorGLComp::isSendingMessage()      { return m_sendingMessage; }
  
  
 int ArmorGLComp::getStatus() const
-{
+/* RECON: different 33:13445 */ {
     if (m_hitPoints <= 0.0f)
         return (m_hitPoints <= -m_template->m_wreckHitPoints) + 1;
     return 0;
 }
 
-bool ArmorGLComp::collision()              { return m_byte57; }            
+bool ArmorGLComp::collision()              /* RECON: different 33:55239 */ { return m_byte57; }            
                                                                            
 
  
  
 void ArmorGLComp::addColObject(IObject* object)
-{
+/* RECON: different 33:56721 */ {
     float remaining = (1.0f);
     for (int i = m_colHead; i != m_colTail; i = (i + 1) & 0xF)
         remaining = ((remaining)-((m_colValues[i])));
@@ -488,7 +488,7 @@ void ArmorGLComp::addColObject(IObject* object)
         m_colHead = (m_colTail + 1) & 0xF;
 }
 IObject** ArmorGLComp::getColObjectList()  { return m_colObjects; }         
-void      ArmorGLComp::clearColObjectList(){ m_colHead = 0; m_colTail = 0; }    
+void      ArmorGLComp::clearColObjectList()/* RECON: different 33:47331 */ { m_colHead = 0; m_colTail = 0; }    
 bool ArmorGLComp::isInColList(IObject* object)
 {
     for (int i = m_colHead; i != m_colTail; i = (i + 1) & 0xF)
@@ -504,8 +504,8 @@ bool  ArmorGLComp::getDamageFromWater()    { return m_template->m_hpLostWhileInW
 float ArmorGLComp::getMaxHitPoints()       { return m_template->m_maxHitPoints; }
 float ArmorGLComp::getMaxWreckHitPoints()  { return m_template->m_maxWreckHitPoints; }
 float ArmorGLComp::getSpeedMod()           { return m_template->m_speedMod; }
-float ArmorGLComp::getExplosionForceMod()  { return m_destroyed ? m_template->m_wreckExplosionForceMod : m_template->m_explosionForceMod; }
-float ArmorGLComp::getExplosionForceMax()  { return m_destroyed ? m_template->m_wreckExplosionForceMax : m_template->m_explosionForceMax; }
+float ArmorGLComp::getExplosionForceMod()  /* RECON: different 33:35626 */ { return m_destroyed ? m_template->m_wreckExplosionForceMod : m_template->m_explosionForceMod; }
+float ArmorGLComp::getExplosionForceMax()  /* RECON: different 33:23950 */ { return m_destroyed ? m_template->m_wreckExplosionForceMax : m_template->m_explosionForceMax; }
 bool  ArmorGLComp::getCollisionWithWater() { return m_collisionWithWater; }
 int   ArmorGLComp::getDefaultMaterial() const { return m_template->m_defaultMaterial; }
 
@@ -530,13 +530,13 @@ int   ArmorGLComp::getLastGroundHitMaterialIndex() { return m_lastGroundHitMater
 
  
 void ArmorGLComp::setLastHitBoneIndex(int index, bool force)
-{
+/* RECON: unverified 33:53442 */ {
     if (force || gameLogic->isServer())
         m_lastHitBoneIndex = index;
 }
 int  ArmorGLComp::getLastHitBoneIndex() const   { return m_lastHitBoneIndex; }
 const Vec3& ArmorGLComp::getLastHitDirection() const { return m_lastHitDirection; }    
-void ArmorGLComp::setLastHitPlace(Vec3 place)   { m_lastHitPlace = place; }
+void ArmorGLComp::setLastHitPlace(Vec3 place)   /* RECON: different 33:37934 */ { m_lastHitPlace = place; }
 const Vec3& ArmorGLComp::getLastHitPlace()      { return m_lastHitPlace; }               
 IPlayer* ArmorGLComp::getLastHitPlayer()        { return m_lastHitPlayer.get(); }        
 void  ArmorGLComp::setLastHitCanTK(bool canTK)  { m_lastHitCanTK = canTK; }
@@ -560,7 +560,7 @@ void  ArmorGLComp::ClearEffects()                     { m_effects = 0; }
  
  
 bool ArmorGLComp::isInvunerable()
-{
+/* RECON: different 33:36289 */ {
     IObject* object = m_object;
     IObject* root   = getRootParent(object);
     if (object)
@@ -582,7 +582,7 @@ bool ArmorGLComp::isInvunerable()
  
  
 void ArmorGLComp::UpdateInWaterStatus()
-{
+/* RECON: different 33:32097 */ {
     IObject* object = m_object;
     IPhysicsNode* node = static_cast<IPhysicsNode*>(object_detail::LayoutAccess::physicsNode(object));    
     if (!node || node->getIsSleeping() || m_destroyed)                        
@@ -642,7 +642,7 @@ void ArmorGLComp::UpdateInWaterStatus()
  
  
 void ArmorGLComp::UpdateWaterDamage(float deltaTime)
-{
+/* RECON: different 33:13967 */ {
     const ArmorGLCompTemplate* t = m_template;
 
     if (m_collisionWithWater && t->m_hpLostWhileInWater > 0.0f)
@@ -698,7 +698,7 @@ void ArmorGLComp::UpdateWaterDamage(float deltaTime)
  
  
 void ArmorGLComp::UpdateUpSideDownDamage(float deltaTime)
-{
+/* RECON: different 33:28344 */ {
 #if DEDICATED && !defined(_MSC_VER)
     if (((active_object_arithmetic::decay(m_upSideDownTimer,deltaTime))>=((0))))
 #else
@@ -750,7 +750,7 @@ void ArmorGLComp::UpdateUpSideDownDamage(float deltaTime)
  
  
 bool ArmorGLComp::isCloseToGround(Vec3& normal)
-{
+/* RECON: different 33:50604 */ {
     const Vec3 pos = m_object->getAbsolutePosition();
     const float radius = m_object->getPhysicBoundingRadius();
     IHeightmapCluster* cluster = static_cast<IHeightmapCluster*>(heightmapCluster);
@@ -789,7 +789,7 @@ bool ArmorGLComp::isCloseToGround(Vec3& normal)
  
  
 void ArmorGLComp::setUseDestroyedLod(bool useDestroyed, bool fromInit)
-{
+/* RECON: unverified 33:55343 */ {
     if (m_object->getTemplate()->getClassID() == CID_SoldierTemplate)
         return;
     IObject* root = getRootParent(m_object);
@@ -813,7 +813,7 @@ void ArmorGLComp::setUseDestroyedLod(bool useDestroyed, bool fromInit)
  
  
 void ArmorGLComp::setUseDestroyedLodRecursive(IObject* object, bool useDestroyed)
-{
+/* RECON: different 33:33148 */ {
     if (!object)
         return;
 
@@ -855,7 +855,7 @@ void ArmorGLComp::setUseDestroyedLodRecursive(IObject* object, bool useDestroyed
  
  
 void ArmorGLComp::setUseDestroyedCollision(IObject* object, bool useDestroyed)
-{
+/* RECON: different 33:61538 */ {
     if (!object)
         return;
 
@@ -926,7 +926,7 @@ void ArmorGLComp::setUseDestroyedCollision(IObject* object, bool useDestroyed)
  
  
 void ArmorGLComp::ResetStrategicObject()
-{
+/* RECON: different 33:28088 */ {
     if (!playerManager->getLocalHumanPlayer())
         return;
 
@@ -955,7 +955,7 @@ void ArmorGLComp::ResetStrategicObject()
  
  
 void ArmorGLComp::destroyOrResetObject()
-{
+/* RECON: unverified 33:51642 */ {
     if (m_object->getTemplate()->getClassID() != CID_SoldierTemplate)
     {
         game->destroyObject(m_object);
@@ -971,7 +971,7 @@ void ArmorGLComp::destroyOrResetObject()
  
  
 void ArmorGLComp::StopAllEffects()
-{
+/* RECON: different 33:19712 */ {
     for (int i = 0; i < m_effectCount; ++i)
     {
         const unsigned int id = m_effectIds[i];
@@ -991,7 +991,7 @@ void ArmorGLComp::StopAllEffects()
 
  
 void ArmorGLComp::reset()
-{
+/* RECON: different 33:48996 */ {
     m_lastHitPlayer = WeakPtr<IPlayer>();
     m_lastHitMaterialIndex = -1;
     m_effectCount = 0;
@@ -1031,7 +1031,7 @@ namespace {
      
      
     bool playEffectAllowed(IObject*  )
-    {
+    /* RECON: unverified */ {
 #if DEDICATED && !defined(_MSC_VER)
          
         return false;
@@ -1051,7 +1051,7 @@ namespace {
      
      
     inline void addScaledRow(Vec3& sum, const float* row, float scale)
-    {
+    /* RECON: unverified */ {
         Vec3 product;
         product.x = scale * row[0];
         product.y = scale * row[1];
@@ -1067,14 +1067,14 @@ namespace {
      
 #if DEDICATED && !defined(_MSC_VER)
     void geometrySetDamageFade(void* geometry, float fraction)
-    {
+    /* RECON: unverified */ {
         geom::GeometryInstanceData* const instance=static_cast<geom::GeometryInstanceData*>(geometry);
         instance->m_float28=((float)(fraction));
         instance->setOpacity(((float)(((fraction)*((instance->m_float2C))))));
     }
 #else
     void geometrySetDamageFade(void* geometry, float fraction)
-    {
+    /* RECON: unverified */ {
         geom::GeometryInstanceData* const instance = static_cast<geom::GeometryInstanceData*>(geometry);
         instance->m_float28 = fraction;
         instance->setOpacity(fraction * instance->m_float2C);
@@ -1082,7 +1082,7 @@ namespace {
 #endif
 
     IPlayerControlObject* findPco(IObject* start)
-    {
+    /* RECON: unverified */ {
         for (IObject* o = start; o; o = o->getParent())
             if (void* p = o->queryInterface(IID_IPlayerControlObject))
                 return static_cast<IPlayerControlObject*>(p);
@@ -1092,7 +1092,7 @@ namespace {
      
      
     inline unsigned int lehmerStep(unsigned int x, unsigned int factor)
-    {
+    /* RECON: unverified */ {
         const unsigned int lo = (x & 0xFFFFu) * factor;
          
          
@@ -1116,7 +1116,7 @@ DamageFromPlayer::DamageFromPlayer(IPlayer* p, float a, double t)
  
  
 void ArmorGLComp::damage(float amount, IPlayer* perpetrator)
-{
+/* RECON: different 33:10831 */ {
     if (amount == 0.0f)
         return;
     if (!(-m_template->m_wreckHitPoints < m_hitPoints))
@@ -1190,7 +1190,7 @@ void ArmorGLComp::damage(float amount, IPlayer* perpetrator)
  
  
 void ArmorGLComp::damageCheckPerputrator(IPlayer* player, float amount)
-{
+/* RECON: different 33:27895 */ {
     if (!player)
         return;
     m_damageFromPlayers.push_back(DamageFromPlayer(player, amount, WorldPref::getWorldTime()));
@@ -1245,7 +1245,7 @@ void ArmorGLComp::damageCheckPerputrator(IPlayer* player, float amount)
  
  
 void ArmorGLComp::_setHitPoints(float hitPoints)
-{
+/* RECON: different 33:11551 */ {
     const float current = m_hitPoints;
     m_previousHitPoints = m_hitPoints;
     const float ceiling = ceilf(current);
@@ -1298,7 +1298,7 @@ void ArmorGLComp::_setHitPoints(float hitPoints)
  
  
 void ArmorGLComp::updateStatus(float hitPoints, bool notify)
-{
+/* RECON: different 33:64771 */ {
     bool rootIsLive = false;
     IObject* obj = m_object;
     m_sendingMessage = true;
@@ -1483,7 +1483,7 @@ void ArmorGLComp::updateStatus(float hitPoints, bool notify)
  
  
 void ArmorGLComp::updateDestroy()
-{
+/* RECON: different 33:62225 */ {
 #if DEDICATED && !defined(_MSC_VER)
     const float worldTime=((float)((WorldPref::getWorldTime())));
     ArmorGLCompTemplate* t=m_template;
@@ -1591,7 +1591,7 @@ void ArmorGLComp::updateDestroy()
  
  
 void ArmorGLComp::fullDestroy()
-{
+/* RECON: different 33:32469 */ {
     IPlayerControlObject* pco = findPco(m_object);
     if (pco && gameLogic->isServer())
     {
@@ -1622,7 +1622,7 @@ void ArmorGLComp::fullDestroy()
  
  
 bool ArmorGLComp::checkIfSpectacularHit(float amount)
-{
+/* RECON: different 33:54429 */ {
     const float remaining = m_hitPoints - amount;
     io::INetworkable* networkable = m_object->getNetworkable();                 
     unsigned int seed = networkable->m_networkableId;                           
@@ -1643,7 +1643,7 @@ bool ArmorGLComp::checkIfSpectacularHit(float amount)
  
  
 void ArmorGLComp::updateStrategicObject(bool destroyed)
-{
+/* RECON: different 33:42429 */ {
     if (!playerManager->getLocalHumanPlayer())
         return;
     IStrategicObjectComp* strategicObject = static_cast<IStrategicObjectComp*>(
@@ -1670,7 +1670,7 @@ void ArmorGLComp::updateStrategicObject(bool destroyed)
  
  
 void ArmorGLComp::updateWreckStatus()
-{
+/* RECON: different 33:12127 */ {
     ArmorGLCompTemplate* t = m_template;
     if (!(-t->m_wreckHitPoints >= m_hitPoints))
         return;
@@ -1697,7 +1697,7 @@ void ArmorGLComp::updateWreckStatus()
  
  
 void ArmorGLComp::onDestroyedObjectAI()
-{
+/* RECON: different 33:48621 */ {
     IObject* obj = m_object;
     ai::IAIObject* aiObject = static_cast<ai::IAIObject*>(object_detail::LayoutAccess::aiObject(obj));
     if (!aiObject)
@@ -1747,7 +1747,7 @@ void ArmorGLComp::onDestroyedObjectAI()
  
  
 void ArmorGLComp::setLastHitDirection(const Vec3& direction, bool force)
-{
+/* RECON: different 33:18408 */ {
     if (!(force || gameLogic->isServer()))
         return;
     if (!(m_hitPoints > 0.0f))
@@ -1793,7 +1793,7 @@ void ArmorGLComp::setLastHitDirection(const Vec3& direction, bool force)
 }
 
 void ArmorGLComp::setLastHitPlayer(IPlayer* player)
-{
+/* RECON: different 33:37938 */ {
     if (m_destroyed)
         return;
     if (player)
@@ -1804,7 +1804,7 @@ void ArmorGLComp::setLastHitPlayer(IPlayer* player)
 }
 
 void ArmorGLComp::setLastHitWeapon(IObject* weapon)
-{
+/* RECON: different 33:33143 */ {
     if (weapon)
         m_lastHitWeapon = weapon->getWeakPtr();                                 
     else
@@ -1812,7 +1812,7 @@ void ArmorGLComp::setLastHitWeapon(IObject* weapon)
 }
 
 void ArmorGLComp::setLastHitVehicle(IObject* vehicle)
-{
+/* RECON: different 33:21264 */ {
     if (vehicle)
         m_lastHitVehicle = vehicle->getWeakPtr();
     else
@@ -1825,7 +1825,7 @@ void ArmorGLComp::setLastHitVehicle(IObject* vehicle)
  
  
 DamageEffects* ArmorGLComp::getEffect(int  )
-{
+/* RECON: different 33:25755 */ {
     if (!m_effects || m_effects->empty())                                        
         return 0;
 
@@ -1883,7 +1883,7 @@ DamageEffects* ArmorGLComp::getEffect(int  )
 
  
 DamageEffects* ArmorGLComp::getWreckEffect(int state)
-{
+/* RECON: different 33:45929 */ {
     if (!m_wreckEffects || m_wreckEffects->empty())
         return 0;
     if (state <= 0)
@@ -1918,7 +1918,7 @@ DamageEffects* ArmorGLComp::getWreckEffect(int state)
  
  
 void ArmorGLComp::playEffect()
-{
+/* RECON: different 33:55612 */ {
     if (!playEffectAllowed(m_object))
         return;
     if (!m_effects || m_effects->empty())                                        
@@ -2059,7 +2059,7 @@ void ArmorGLComp::playEffect()
  
  
 void ArmorGLComp::heal(float amount)
-{
+/* RECON: different 33:54397 */ {
     if (!gameLogic->isServer())                                           
         return;
     if (!(m_template->m_canBeRepairedWhenWreck || !m_destroyed))           
@@ -2079,7 +2079,7 @@ void ArmorGLComp::heal(float amount)
  
  
 bool ArmorGLComp::isInsideRepairRadius(const Vec3& position)
-{
+/* RECON: different 33:24022 */ {
     if (m_template->m_repairPoints.empty())
         return true;
     for (std::size_t i = 0; i < m_template->m_repairPoints.size(); ++i)
@@ -2109,7 +2109,7 @@ bool ArmorGLComp::isInsideRepairRadius(const Vec3& position)
  
  
 void ArmorGLComp::revive(float amount)
-{
+/* RECON: different 33:62465 */ {
     if (getStatus() != 1)
         return;
 
@@ -2158,7 +2158,7 @@ void ArmorGLComp::revive(float amount)
  
  
 void ArmorGLComp::setSoldierIsRevived()
-{
+/* RECON: different 33:36494 */ {
     if (m_object->getTemplate()->getClassID() != CID_SoldierTemplate)
     {
 #if defined(_MSC_VER)

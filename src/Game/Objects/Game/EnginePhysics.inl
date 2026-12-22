@@ -1,4 +1,4 @@
-#line 1 "Game/Objects/Game/EnginePhysics.inl"
+/* RECON: partial */ #line 1 "Game/Objects/Game/EnginePhysics.inl"
  
  
     using namespace response_arithmetic;
@@ -7,7 +7,7 @@
     if ((L::flags(getRootParent(this))&1u)!=0) return;
     IPhysicsNode* const physicsNode=static_cast<IPhysicsNode*>(L::physicsNode(getRootParent(this)));
     if (!physicsNode) return;
-    if ((m_template->getEngineType()&1)!=0) {
+    if ((m_template->getEngineType()&1)!=0) /* RECON: unverified */ {
         const Vec3 position=getAbsolutePosition();
         const float water=(static_cast<IHeightmapCluster*>(heightmapCluster)->getWaterLevelInWorldCoords(position.x,position.z));
         bool skip=false;
@@ -112,7 +112,7 @@
             }
         }
     }
-    if (m_template->getEngineType()==2 || m_template->getEngineType()==9) {
+    if (m_template->getEngineType()==2 || m_template->getEngineType()==9) /* RECON: unverified */ {
         IPlayerControlObject* const pco=findParentPlayerControlObject(this);
         if (!pco || !pco->getIsSprinting()) return;
         IPhysicsNode* const node=static_cast<IPhysicsNode*>(L::physicsNode(getRootParent(this)));

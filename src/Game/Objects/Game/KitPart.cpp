@@ -1,4 +1,4 @@
-#line 1 "Game/Objects/Game/KitPart.cpp"
+/* RECON: partial 33:1340 */ #line 1 "Game/Objects/Game/KitPart.cpp"
  
  
 #include "KitPart.h"
@@ -8,8 +8,8 @@
 
 namespace dice { namespace hfe { namespace world {
 
-KitPartTemplate::KitPartTemplate() : m_kitPartIndex(-1), m_rank(1) {}
-KitPartTemplate::~KitPartTemplate() {}
+KitPartTemplate::KitPartTemplate() : m_kitPartIndex(-1), m_rank(1) /* RECON: different 33:54559 */ {}
+KitPartTemplate::~KitPartTemplate() /* RECON: different 33:57631 */ {}
 unsigned int KitPartTemplate::getClassID() const { return CID_KitPartTemplate; }
 void* KitPartTemplate::queryImplementation(unsigned int cid)
 {
@@ -22,7 +22,7 @@ void KitPartTemplate::setBoneName(std::string name)
     m_boneNameIndex = static_cast<short>(anim::BoneManager::getInstance().addBoneName(name));
 }
 const std::string& KitPartTemplate::getBoneName()
-{
+/* RECON: different 33:46415 */ {
     return anim::BoneManager::getInstance().getBoneName(m_boneNameIndex);
 }
 short KitPartTemplate::getBoneNameIndex() { return m_boneNameIndex; }
@@ -34,12 +34,12 @@ int KitPartTemplate::getCopyLinksCount() { return m_copyLinksCount; }
  
  
 void KitPartTemplate::setTeamGeometry(int team, std::string geometry)
-{
+/* RECON: unverified */ {
     m_teamGeometry.insert(std::make_pair(team, geometry));
 }
 
-KitPart::KitPart(const KitPartTemplate* objectTemplate) : Bundle(objectTemplate), m_refCount(1) {}
-KitPart::~KitPart() {}
+KitPart::KitPart(const KitPartTemplate* objectTemplate) : Bundle(objectTemplate), m_refCount(1) /* RECON: different 33:57935 */ {}
+KitPart::~KitPart() /* RECON: different 33:24936 33:63115 */ {}
 void KitPart::addRef() { ++m_refCount; }
 int KitPart::getRef() { return m_refCount; }
 int KitPart::release()
@@ -49,7 +49,7 @@ int KitPart::release()
     return count;
 }
 void* KitPart::queryInterface(unsigned int iid) const
-{
+/* RECON: different 33:24027 */ {
     KitPart* self = const_cast<KitPart*>(this);
     if (iid == IID_IBase || iid == IID_IObject) return static_cast<IObject*>(self);
     if (iid == IID_IKitPart) return static_cast<IKitPart*>(self);
@@ -59,7 +59,7 @@ void* KitPart::queryInterface(unsigned int iid) const
 int KitPart::getRank() const { return m_kitPartTemplate->m_rank; }
 int KitPart::getKitPartIndex() { return m_kitPartTemplate->m_kitPartIndex; }
 void KitPart::setTeam(int team)
-{
+/* RECON: different 33:25709 */ {
     m_team = team;
     const KitPartTemplate* objectTemplate = static_cast<const KitPartTemplate*>(m_template);
     const __typeof__(objectTemplate->m_teamGeometry.find(team)) geometry = objectTemplate->m_teamGeometry.find(team);

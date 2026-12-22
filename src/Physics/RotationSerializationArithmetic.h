@@ -1,4 +1,4 @@
-#line 1 "Physics/RotationSerializationArithmetic.h"
+/* RECON: partial */ #line 1 "Physics/RotationSerializationArithmetic.h"
  
 #pragma once
 #include "../Platform/X87Compat.h"
@@ -7,9 +7,9 @@ namespace dice { namespace hfe { namespace world { namespace rotation_serializat
 
  
 inline bool scalar(float value)
-{ return !(((0.00000011920929f))>=(fabsf((((value))-((0)))))); }
+/* RECON: unverified */ { return !(((0.00000011920929f))>=(fabsf((((value))-((0)))))); }
 inline bool pair(float x,float y)
-{
+/* RECON: unverified */ {
     const float a=fabsf((((x))-((0))));
     const float b=fabsf((((y))-((0))));
     return !(((0.00000011920929f))>=(((b)+(a))));

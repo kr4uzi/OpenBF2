@@ -1,4 +1,4 @@
-#line 1 "External/GameSpy/gp/gpiBuffer.c"
+/* RECON: partial 33:5294 */ #line 1 "External/GameSpy/gp/gpiBuffer.c"
 /*
 gpiBuffer.c
 GameSpy Presence SDK 
@@ -30,7 +30,7 @@ gpiAppendCharToBuffer(
   GPIBuffer * outputBuffer,
   char c
 )
-{
+/* RECON: different 33:60104 */ {
 	int len;
 	int size;
 	char * output;
@@ -74,7 +74,7 @@ gpiAppendStringToBufferLen(
   const char * string,
   int stringLen
 )
-{
+/* RECON: different 33:39713 */ {
 	int len;
 	int size;
 	char * output;
@@ -130,7 +130,7 @@ GPResult gpiAppendShortToBuffer(
 								GPConnection * connection,
 								GPIBuffer * outputBuffer, 
 								short num)
-{
+/* RECON: unverified */ {
 	char shortVal[8];
 	sprintf(shortVal, "%d", num);
 	return gpiAppendStringToBuffer(connection, outputBuffer, shortVal);
@@ -140,7 +140,7 @@ GPResult gpiAppendUShortToBuffer(
 								 GPConnection * connection,
 								 GPIBuffer * outputBuffer, 
 								 unsigned short num)
-{
+/* RECON: unverified */ {
 	char shortVal[8];
 	sprintf(shortVal, "%u", num);
 	return gpiAppendStringToBuffer(connection, outputBuffer, shortVal);
@@ -152,7 +152,7 @@ gpiAppendIntToBuffer(
   GPIBuffer * outputBuffer,
   int num
 )
-{
+/* RECON: different 33:27951 */ {
 	char intValue[16];
 	sprintf(intValue,"%d",num);
 	return gpiAppendStringToBuffer(connection, outputBuffer, intValue);
@@ -164,7 +164,7 @@ gpiAppendUIntToBuffer(
   GPIBuffer * outputBuffer,
   unsigned int num
 )
-{
+/* RECON: different 33:46688 */ {
 	char intValue[16];
 	sprintf(intValue,"%u",num);
 	return gpiAppendStringToBuffer(connection, outputBuffer, intValue);
@@ -180,7 +180,7 @@ gpiSendData(
   int * sent,
   char id[3]
 )
-{
+/* RECON: unverified */ {
 	int rcode;
 
 	rcode = send(sock, buffer, bufferLen, 0);
@@ -238,7 +238,7 @@ gpiSendOrBufferChar(
   GPIPeer_st peer,
   char c
 )
-{
+/* RECON: different 33:37714 */ {
 	//GPIBool closed;
 	//int sent;
 /*
@@ -270,7 +270,7 @@ gpiSendOrBufferStringLenToPeer(
 	const char * string,
 	int stringLen
 )
-{
+/* RECON: unverified */ {
 	GPIConnection *iconnection;
 	
 	unsigned int sent;
@@ -384,7 +384,7 @@ gpiSendOrBufferString(
   GPIPeer_st peer,
   char * string
 )
-{
+/* RECON: different 33:53566 */ {
 	return gpiSendOrBufferStringLenToPeer(connection, peer, string, (int)strlen(string));
 }
 
@@ -394,7 +394,7 @@ gpiSendOrBufferInt(
   GPIPeer_st peer,
   int num
 )
-{
+/* RECON: different 33:39545 */ {
 	char intValue[16];
 	sprintf(intValue,"%d",num);
 	return gpiSendOrBufferString(connection, peer, intValue);
@@ -406,7 +406,7 @@ gpiSendOrBufferUInt(
   GPIPeer_st peer,
   unsigned int num
 )
-{
+/* RECON: different 33:54367 */ {
 	char intValue[16];
 	sprintf(intValue,"%u",num);
 	return gpiSendOrBufferString(connection, peer, intValue);
@@ -421,7 +421,7 @@ gpiRecvToBuffer(
   GPIBool * connClosed,
   char id[3]
 )
-{
+/* RECON: different 33:18171 */ {
 	char * buffer;
 	int len;
 	int size;
@@ -534,7 +534,7 @@ gpiSendFromBuffer(
   GPIBool clipSentData,
   char id[3]
 )
-{
+/* RECON: different 33:52560 */ {
 	GPIBool closed;
 	int sent;
 	int total;
@@ -596,7 +596,7 @@ gpiSendFromBuffer(
 
 GPResult gpiSendBufferToPeer(GPConnection * connection, unsigned int ip, unsigned short port, 
 							 GPIBuffer * outputBuffer, GPIBool *closed, GPIBool clipSentData)
-{
+/* RECON: unverified */ {
 	GPIConnection *iconnection = (GPIConnection *)*connection;
 	//GPIBool closed;
 	unsigned int remaining;
@@ -676,7 +676,7 @@ gpiReadMessageFromBuffer(
   int * type,
   int * plen
 )
-{
+/* RECON: different 33:26181 */ {
 	char * str;
 	int len;
 	char intValue[16];
@@ -765,3 +765,4 @@ gpiClipBufferToPosition(
 	GSI_UNUSED(connection);
 	return GP_NO_ERROR;
 }
+/* RECON: missing 33:5295 gpiSendData */

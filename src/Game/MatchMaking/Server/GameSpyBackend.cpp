@@ -1,4 +1,4 @@
-#line 1 "Game/MatchMaking/Server/GameSpyBackend.cpp"
+/* RECON: partial 33:721 */ #line 1 "Game/MatchMaking/Server/GameSpyBackend.cpp"
  
 #include "GameSpyBackend.h"
 
@@ -35,13 +35,13 @@ namespace world { extern IBase* scoreManager; }
 namespace gamespy { const char* getSecretKey(); }    
 
 const char* gamespy::getSecretKey()
-{
+/* RECON: different 33:53112 */ {
     return "hW6m9a";    
 }
 
  
 static int serverKeyToCacheIndex(int keyid)
-{
+/* RECON: unverified */ {
     switch (keyid)
     {
     case 1: return 0;   case 3: return 1;   case 4: return 35;  case 5: return 3;
@@ -60,7 +60,7 @@ static int serverKeyToCacheIndex(int keyid)
 }
 
 void qr2_server_key_callback(int keyid, qr2_buffer_t outbuf, void*  )
-{
+/* RECON: different 33:59242 */ {
     const char* value = 0;
     if (keyid == 2)                                           
         value = gamespy::g_gameName;
@@ -81,7 +81,7 @@ void qr2_server_key_callback(int keyid, qr2_buffer_t outbuf, void*  )
 
  
 static int playerKeyToIndex(int keyid)
-{
+/* RECON: unverified */ {
     switch (keyid)
     {
     case 21: return 0; case 22: return 3; case 23: return 4; case 24: return 1;
@@ -91,7 +91,7 @@ static int playerKeyToIndex(int keyid)
 }
 
 void qr2_player_team_key_callback(int keyid, int index, qr2_buffer_t outbuf, void*  )
-{
+/* RECON: different 33:25875 */ {
     if (keyid == 28)                                          
     {
         if (gameLogic)
@@ -115,7 +115,7 @@ void qr2_player_team_key_callback(int keyid, int index, qr2_buffer_t outbuf, voi
 }
 
 void qr2_key_list_callback(qr2_key_type keytype, qr2_keybuffer_t keybuffer, void*  )
-{
+/* RECON: different 33:30239 */ {
     if (keytype == key_server)
     {
         static const int serverKeys[] = { 1,2,3,5,6,7,8,10,11,19,16,17,4,51,52,53,54,55,56,57,58,59,
@@ -137,7 +137,7 @@ void qr2_key_list_callback(qr2_key_type keytype, qr2_keybuffer_t keybuffer, void
 }
 
 int qr2_count_callback(qr2_key_type keytype, void*  )
-{
+/* RECON: different 33:22334 */ {
     if (keytype == key_player)
         return serverQueryCache->getNumPlayers();
     if (keytype == key_team)
@@ -146,7 +146,7 @@ int qr2_count_callback(qr2_key_type keytype, void*  )
 }
 
 void qr2_add_error_callback(qr2_error_t error, gsi_char* errmsg, void*  )
-{
+/* RECON: different 33:34846 */ {
      
     if (error == e_qrnochallengeerror)
         Debug(DEBUGTYPE_8, "Game/MatchMaking/Server/GameSpyBackend.cpp", 196)
@@ -161,7 +161,7 @@ void qr2_add_error_callback(qr2_error_t error, gsi_char* errmsg, void*  )
 namespace { bool s_keysRegistered = false; }    
 
 void GameSpyBackend::registerKeys()
-{
+/* RECON: different 33:32858 */ {
     if (s_keysRegistered)
         return;
     qr2_register_keyA(51, "bf2_dedicated");       qr2_register_keyA(52, "bf2_ranked");
@@ -197,7 +197,7 @@ void GameSpyBackend::registerKeys()
 namespace { int s_lanListener = -1; }    
 
 static void openLanBroadcastListener(qr2_t qr2)
-{
+/* RECON: unverified */ {
     sockaddr_in bound;
     socklen_t boundLen = sizeof(bound);
     if (getsockname(qr2->hbsock, reinterpret_cast<sockaddr*>(&bound), &boundLen) != 0
@@ -230,7 +230,7 @@ static void openLanBroadcastListener(qr2_t qr2)
 }
 
 static void pollLanBroadcastListener(qr2_t qr2)
-{
+/* RECON: unverified */ {
     if (s_lanListener < 0)
         return;
     char data[256];    
@@ -248,7 +248,7 @@ static void pollLanBroadcastListener(qr2_t qr2)
 }
 
 static void closeLanBroadcastListener()
-{
+/* RECON: unverified */ {
     if (s_lanListener >= 0)
         close(s_lanListener);
     s_lanListener = -1;
@@ -264,7 +264,7 @@ GameSpyBackend::GameSpyBackend(MatchMakingServer::Server* mmServer)
     , m_gameSpyIP(serverSettings->m_interfaceIP)
     , m_allowNATNegotiation(serverSettings->m_allowNATNegotiation)
     , m_cdkAuth(mmServer->internetServer)
-{
+/* RECON: unverified */ {
      
      
     GSIStartAvailableCheckA(gamespy::g_gameName);
@@ -297,14 +297,14 @@ GameSpyBackend::GameSpyBackend(MatchMakingServer::Server* mmServer)
 
  
 GameSpyBackend::~GameSpyBackend()
-{
+/* RECON: different 33:43200 33:48053 33:57312 */ {
     if (m_isInitialized)
         shutdown();
      
 }
 
 void GameSpyBackend::shutdown()
-{
+/* RECON: different 33:56612 */ {
     gcd_shutdown();
 #if !defined(_WIN32)
     closeLanBroadcastListener();
@@ -314,7 +314,7 @@ void GameSpyBackend::shutdown()
 }
 
 bool GameSpyBackend::isInitialized() const
-{
+/* RECON: different 33:20007 */ {
     return m_isInitialized != 0;
 }
 
@@ -327,7 +327,7 @@ GameSpyCDKeyAuthenticator* GameSpyBackend::getAuthenticator()
 }
 
 void GameSpyBackend::update()    
-{
+/* RECON: different 33:41563 */ {
     if (m_isInitialized && m_qr2)
     {
         qr2_think(reinterpret_cast<qr2_t>(m_qr2));

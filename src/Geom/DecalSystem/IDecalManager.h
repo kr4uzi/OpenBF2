@@ -1,4 +1,4 @@
-#line 1 "Geom/DecalSystem/IDecalManager.h"
+/* RECON: partial */ #line 1 "Geom/DecalSystem/IDecalManager.h"
  
  
 #ifndef BF2_GEOM_DECALSYSTEM_IDECALMANAGER_H
@@ -52,7 +52,7 @@ public:
     virtual void  reserved54() = 0;                                     
 
 protected:
-    ~IDecalManager() {}
+    ~IDecalManager() /* RECON: unverified */ {}
 };
 
 }  

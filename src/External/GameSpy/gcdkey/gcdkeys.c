@@ -1,4 +1,4 @@
-#line 1 "External/GameSpy/gcdkey/gcdkeys.c"
+/* RECON: partial 33:4980 */ #line 1 "External/GameSpy/gcdkey/gcdkeys.c"
 /******
 gcdkeys.c
 GameSpy CDKey SDK Server Code
@@ -144,7 +144,7 @@ gsproduct_t products[MAX_PRODUCTS];
 
 
 int gcd_init(int gameid)
-{
+/* RECON: different 33:61650 */ {
 	int ret;
 	const char defaulthost[] =  {'k','e','y','.','g','a','m','e','s','p','y','.','c','o','m','\0'}; //key.gamespy.com
 
@@ -174,7 +174,7 @@ int gcd_init(int gameid)
 #ifdef QR2CDKEY_INTEGRATION
 extern struct qr2_implementation_s static_qr2_rec;
 int gcd_init_qr2(qr2_t qrec, int gameid)
-{
+/* RECON: different 33:65769 */ {
 	// check if the backend is available
 	if(__GSIACResult != GSIACAvailable)
 		return -1;
@@ -199,7 +199,7 @@ int gcd_init_qr2(qr2_t qrec, int gameid)
 
 
 void gcd_shutdown(void)
-{
+/* RECON: unverified 33:43190 */ {
 	int i;
 	/* Make sure everyone is disconnected */
 	for (i = 0 ; i < numproducts ; i++)
@@ -217,7 +217,7 @@ void gcd_shutdown(void)
 #line 225
 void gcd_authenticate_user(int gameid, int localid, unsigned int userip, const char *challenge, 
 						   const char *response, AuthCallBackFn authfn, RefreshAuthCallBackFn refreshfn, void *instance)
-{
+/* RECON: different 33:62331 */ {
 	gsnode_t *node;
 	gsclient_t *client;
 	char hkey[33];
@@ -282,7 +282,7 @@ void gcd_authenticate_user(int gameid, int localid, unsigned int userip, const c
 }
 
 void gcd_process_reauth(int gameid, int localid, int skey, const char *response)
-{
+/* RECON: different 33:45465 */ {
 	// find the pending reauth attempt
 	gsnode_t *clientnode;
 	gsnode_t *reauthnode;
@@ -346,7 +346,7 @@ static void free_client_node(gsnode_t *node)
 }
 
 void gcd_disconnect_user(int gameid, int localid)
-{
+/* RECON: different 33:46265 */ {
 	gsnode_t *node;
 	gsproduct_t *prod = find_product(gameid);
 
@@ -374,7 +374,7 @@ void gcd_disconnect_user(int gameid, int localid)
 }
 
 void gcd_disconnect_all(int gameid)
-{
+/* RECON: different 33:31199 */ {
 	gsnode_t *node;
 
 	gsproduct_t *prod = find_product(gameid);
@@ -396,7 +396,7 @@ void gcd_disconnect_all(int gameid)
 }
 
 char *gcd_getkeyhash(int gameid, int localid)
-{
+/* RECON: different 33:15564 */ {
 
 	gsproduct_t *prod = find_product(gameid);
 	gsnode_t *node;
@@ -419,7 +419,7 @@ char *gcd_getkeyhash(int gameid, int localid)
 
 #line 418
 void gcd_think(void)
-{
+/* RECON: different 33:43942 */ {
 	static char indata[INBUF_LEN]; 
 	struct sockaddr_in saddr;
 	int saddrlen = sizeof(saddr);
@@ -531,7 +531,7 @@ void gcd_think(void)
 /* UTIL FUNCTIONS */
 /****************************************************************************/
 static void cdkey_process_buf(char *buf, int len, struct sockaddr *fromaddr)
-{
+/* RECON: different 33:5009 */ {
 	char tok[32];
 	char *pos;
 	char uok_t[] = {'u','o','k','\0'}; //uok
@@ -578,7 +578,7 @@ static void cdkey_process_buf(char *buf, int len, struct sockaddr *fromaddr)
 }
 
 static int init_incoming_socket()
-{
+/* RECON: unverified */ {
 	int ret;
 	struct sockaddr_in saddr;
 	int saddrlen;
@@ -601,7 +601,7 @@ static int init_incoming_socket()
 }
 
 static int gcd_init_common(int gameid)
-{
+/* RECON: different 33:5021 */ {
 	gsproduct_t *prod;
 	gassert(numproducts < MAX_PRODUCTS);
 	if (numproducts >= MAX_PRODUCTS)
@@ -617,7 +617,7 @@ static int gcd_init_common(int gameid)
 	return 0;
 }
 static gsclient_t *find_client(char *keyhash, int sesskey, int* productid)
-{
+/* RECON: unverified 33:4989 */ {
 	gsnode_t *node;
 	int i;
 
@@ -639,7 +639,7 @@ static gsclient_t *find_client(char *keyhash, int sesskey, int* productid)
 }
 
 static void process_oks(char *buf, int isok)
-{
+/* RECON: different 33:4993 */ {
 	int sesskey;
 	char keyhash[33];
 	gsclient_t *client;
@@ -671,7 +671,7 @@ static void process_oks(char *buf, int isok)
 	
 }
 static void process_ucount(char *buf, struct sockaddr_in *fromaddr)
-{
+/* RECON: unverified */ {
 	char outbuf[64];
 	char ucountformat[] = {'\\','u','c','o','u','n','t','\\','%','d','\0'}; //\\ucount\\%d
 	char pid_t[] = {'p','i','d','\0'}; //pid
@@ -698,7 +698,7 @@ static void process_ucount(char *buf, struct sockaddr_in *fromaddr)
 }
 
 static void send_uon(int skey, const char* ignored, const char* proof, struct sockaddr_in *fromaddr)
-{
+/* RECON: different 33:5002 */ {
 	char outbuf[256];
 	int len;
 	const char uonformat[] = {'\\','u','o','n','\\','\\','s','k','e','y','\\','%','d','\\',IGNORED_TXT,'\\','%','s','\\',PROOF_TXT,'\\','%','s','\0'}; //\\uon\\\\skey\\%d\\seed\\%s\\proof\\%s
@@ -717,7 +717,7 @@ static void send_uon(int skey, const char* ignored, const char* proof, struct so
 }
 
 static void send_uoff(int skey, struct sockaddr_in *fromaddr)
-{
+/* RECON: unverified */ {
 	char outbuf[64];
 	int len;
 	const char uoffformat[] = {'\\','u','o','f','f','\\','\\','s','k','e','y','\\','%','d','\0'}; //\\uoff\\\\skey\\%d
@@ -727,7 +727,7 @@ static void send_uoff(int skey, struct sockaddr_in *fromaddr)
 }
 
 static int get_queue_size(gsnode_t* node)
-{
+/* RECON: unverified */ {
 	int count = 0;
 	if (!node)
 		return 0;
@@ -751,7 +751,7 @@ the proof via gcd_process_reauth.
 Otherwise we reply with a uoff.
 *******/
 static void process_ison(char *buf, struct sockaddr_in *fromaddr)
-{
+/* RECON: unverified */ {
 	int sesskey;
 	int productid;
 	char* proofchallenge;
@@ -799,7 +799,7 @@ static void process_ison(char *buf, struct sockaddr_in *fromaddr)
 }
 
 static void send_disconnect_req(gsproduct_t *prod, gsclient_t *client)
-{
+/* RECON: different 33:5005 */ {
 	char buf[BUFSIZE];
 	int len;
 	const char discformat[] = {'\\','d','i','s','c','\\','\\','p','i','d','\\','%','d','\\','c','d','\\','%','s','\\','i','p','\\','%','d','\0'}; //\\disc\\\\pid\\%d\\cd\\%s\\ip\\%d
@@ -812,7 +812,7 @@ static void send_disconnect_req(gsproduct_t *prod, gsclient_t *client)
 }
 
 static void send_auth_req(gsproduct_t *prod, gsclient_t *client, const char *challenge, const char *response)
-{
+/* RECON: unverified */ {
 	char buf[BUFSIZE];
 	int len;
 	const char authformat[] = {'\\','a','u','t','h','\\','\\','p','i','d','\\','%','d','\\','c','h','\\','%','s','\\','r','e','s','p','\\','%','s','\\','i','p','\\','%','d','\\','s','k','e','y','\\','%','d','\\','r','e','q','p','r','o','o','f','\\','1','\\','\0'}; //\\auth\\\\pid\\%d\\ch\\%s\\resp\\%s\\ip\\%d\\skey\\%d\\reqproof\\1
@@ -834,14 +834,14 @@ static void send_auth_req(gsproduct_t *prod, gsclient_t *client, const char *cha
 }
 
 static void resend_auth_req(gsclient_t *client)
-{
+/* RECON: unverified */ {
 	client->sttime = current_time();
 	client->ntries++;		
 	sendto(sock, client->reqstr, client->reqlen, 0, (struct sockaddr *)&valaddr, sizeof(valaddr));
 }
 
 static void send_keep_alive()
-{
+/* RECON: different 33:4997 */ {
 	static gsi_time lastKeepAliveSent = 0;
 	static const char *keepAlive = "\\ka\\\0";
 	char buf[BUFSIZE];
@@ -859,7 +859,7 @@ static void send_keep_alive()
 containing key\value pairs. If the key does not exist, it returns  ""
 Note: the value is stored in a common buffer. If you want to keep it, make a copy! */
 static char *value_for_key(const char *s, const char *key)
-{
+/* RECON: different 33:4990 */ {
 	static int valueindex;
 	char *pos,*pos2;
 	char slash_t[] = {'\\','\0'}; 
@@ -883,7 +883,7 @@ static char *value_for_key(const char *s, const char *key)
 
 /* simple xor encoding */
 static void xcode_buf(char *buf, int len)
-{
+/* RECON: unverified 33:4981 */ {
 	int i;
 	char *pos = enc;
 
@@ -898,7 +898,7 @@ static void xcode_buf(char *buf, int len)
 /* Return a sockaddrin for the given host (numeric or DNS) and port)
 Returns the hostent in savehent if it is not NULL */
 static int get_sockaddrin(char *host, int port, struct sockaddr_in *saddr, struct hostent **savehent)
-{
+/* RECON: different 33:5023 */ {
 	struct hostent *hent = NULL;
 	char broadcast_t[] = {'2','5','5','.','2','5','5','.','2','5','5','.','2','5','5','\0'}; //255.255.255.255
 
@@ -923,7 +923,7 @@ static int get_sockaddrin(char *host, int port, struct sockaddr_in *saddr, struc
 } 
 
 static gsproduct_t *find_product(int gameid)
-{
+/* RECON: unverified 33:4983 */ {
 	int i;
 	for (i = 0 ; i < numproducts ; i++)
 		if (products[i].pid == gameid)

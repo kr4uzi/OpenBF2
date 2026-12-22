@@ -1,4 +1,4 @@
-#line 1 "Game/Objects/Projectiles/FollowComponents/DefaultFollowComp.cpp"
+/* RECON: partial 33:2579 */ #line 1 "Game/Objects/Projectiles/FollowComponents/DefaultFollowComp.cpp"
  
 
 #include "DefaultFollowComp.h"
@@ -31,24 +31,24 @@ namespace {
 #if DEDICATED && !defined(_MSC_VER)
 struct FollowVector { float x, y, z; };
 FollowVector followLoad(const Vec3& v)
-{ { FollowVector ret_={(v.x), (v.y), (v.z)}; return ret_; } }
+/* RECON: unverified */ { { FollowVector ret_={(v.x), (v.y), (v.z)}; return ret_; } }
 Vec3 followStore(const FollowVector& v)
-{ return Vec3(((float)(v.x)), ((float)(v.y)), ((float)(v.z))); }
+/* RECON: unverified */ { return Vec3(((float)(v.x)), ((float)(v.y)), ((float)(v.z))); }
 float followDot(const FollowVector& a, const FollowVector& b)
-{
+/* RECON: unverified */ {
     return ((((((a.x)*(b.x)))+(((a.y)*(b.y)))))+(((a.z)*(b.z))));
 }
 float followRoot(float squared)
-{
+/* RECON: unverified */ {
     __typeof__(sqrtf(squared)) root = sqrtf(squared);
     if (((root)!=(root)))
         root = (std::sqrt(((float)(squared))));
     return root;
 }
 float followLength(const Vec3& v)
-{ const __typeof__(followLoad(v)) a = followLoad(v); return followRoot(followDot(a,a)); }
+/* RECON: unverified */ { const __typeof__(followLoad(v)) a = followLoad(v); return followRoot(followDot(a,a)); }
 float followArrivalTime(const Vec3& direction, const Vec3& velocity)
-{
+/* RECON: unverified */ {
      
     __typeof__(followLength(velocity)) speedRoot = followLength(velocity);
     const __typeof__(followLoad(direction)) d = followLoad(direction);
@@ -63,7 +63,7 @@ float followArrivalTime(const Vec3& direction, const Vec3& velocity)
 struct FollowPrediction { Vec3 position, direction; };
 FollowPrediction followPrediction(const Vec3& origin, const Vec3& target,
                                   const Vec3& velocity, float arrival, float factor)
-{
+/* RECON: unverified */ {
      
      
     
@@ -84,17 +84,17 @@ float* const g_targetYOffset = Vars::getFloat("targetYOffset", 0.0f);
 float* const g_maxDistKillMissile = Vars::getFloat("maxDistKillMissile", 15.0f);
 
 float length(const Vec3& value)
-{
+/* RECON: unverified */ {
     return std::sqrt(value.x * value.x + value.y * value.y + value.z * value.z);
 }
 
 float dot(const Vec3& lhs, const Vec3& rhs)
-{
+/* RECON: unverified */ {
     return lhs.x * rhs.x + lhs.y * rhs.y + lhs.z * rhs.z;
 }
 
 Vec3 cross(const Vec3& lhs, const Vec3& rhs)
-{
+/* RECON: unverified */ {
     const Vec3 result(
         lhs.y * rhs.z - lhs.z * rhs.y,
         lhs.z * rhs.x - lhs.x * rhs.z,
@@ -106,7 +106,7 @@ Vec3 cross(const Vec3& lhs, const Vec3& rhs)
  
  
 void normalize(Vec3& value)
-{
+/* RECON: unverified */ {
     const float lengthSquared =
         value.x * value.x + value.y * value.y + value.z * value.z;
     if (std::fabs(lengthSquared - 1.0f) >= FLT_EPSILON)
@@ -128,7 +128,7 @@ void normalize(Vec3& value)
 }
 
 float clampUnit(float value)
-{
+/* RECON: unverified */ {
     if (value < -1.0f)
         return -1.0f;
     if (value > 1.0f)
@@ -140,7 +140,7 @@ float clampUnit(float value)
  
  
 void rotateObject(IObject* object, float degrees, unsigned int axisOffset)
-{
+/* RECON: unverified */ {
     const bool hasParent = object_detail::LayoutAccess::parent(object) != 0;
     Mat4 transformation = hasParent
         ? object->getRelativeTransformation()
@@ -171,7 +171,7 @@ void rotateObject(IObject* object, float degrees, unsigned int axisOffset)
  
  
 void makeHorizontalBasis(Mat4& transformation)
-{
+/* RECON: unverified */ {
 #if DEDICATED && !defined(_MSC_VER)
      
      
@@ -253,7 +253,7 @@ void makeHorizontalBasis(Mat4& transformation)
 }
 
 void makeDownwardBasis(Mat4& transformation)
-{
+/* RECON: unverified */ {
     const Vec3 forward( 0.0f, -1.0f, 0.0f );
     Vec3 right( 1.0f, 0.0f, 0.0f );
 #if DEDICATED && !defined(_MSC_VER)
@@ -291,20 +291,20 @@ DefaultFollowComp::DefaultFollowComp(DefaultFollowCompTemplate* objectTemplate)
     , m_previousSpeed()
     , m_terminal(false)
     , m_killDistanceReached(false)
-{
+/* RECON: different 33:19054 33:61731 */ {
     ProjectileComp::m_refCount = 1;
     m_object = 0;
     m_initObject = 0;
 }
 
  
-DefaultFollowComp::~DefaultFollowComp() {}
+DefaultFollowComp::~DefaultFollowComp() /* RECON: different 33:43577 33:58464 33:67322 */ {}
 
 void DefaultFollowComp::addRef() { ++m_refCount; }
 int DefaultFollowComp::getRef() { return m_refCount; }
 
 int DefaultFollowComp::release()
-{
+/* RECON: different 33:32960 */ {
     const int remaining = m_refCount - 1;
     const bool last = (m_refCount == 1);
     m_refCount = remaining;
@@ -314,7 +314,7 @@ int DefaultFollowComp::release()
 }
 
 void* DefaultFollowComp::queryInterface(unsigned int iid) const
-{
+/* RECON: different 33:44264 */ {
     DefaultFollowComp* const self = const_cast<DefaultFollowComp*>(this);
     if (iid == IID_IBase || iid == IID_IObjectComponent)
         return static_cast<IObjectComponent*>(self);
@@ -336,7 +336,7 @@ bool DefaultFollowComp::hasUpdate() const
 }
 
 void DefaultFollowComp::updateComponent(float, unsigned int)
-{
+/* RECON: different 33:16998 */ {
     IObject* const target = m_targetObject.get();
     if (target && m_delayTick <= static_cast<unsigned int>(WorldPref::getTickCount()))
         (void)followTarget(target);
@@ -345,7 +345,7 @@ void DefaultFollowComp::updateComponent(float, unsigned int)
  
  
 void DefaultFollowComp::activate()
-{
+/* RECON: different 33:60481 */ {
     m_targetObject = WeakPtr<IObject>();
     m_terminal = false;
     m_previousSpeed.x = 0.0f;
@@ -356,7 +356,7 @@ void DefaultFollowComp::activate()
 }
 
 void DefaultFollowComp::setTargetObject(IObject* target)
-{
+/* RECON: different 33:38420 */ {
     m_targetObject = target ? target->getWeakPtr() : WeakPtr<IObject>();
 }
 
@@ -366,7 +366,7 @@ void DefaultFollowComp::setDelayTick(unsigned int tick)
 }
 
 bool DefaultFollowComp::followTarget(IObject* target)
-{
+/* RECON: different 33:47198 */ {
     if (!target)
         return false;
     if (m_terminal)
@@ -676,7 +676,7 @@ int DefaultFollowCompTemplate::release()
 }
 
 void* DefaultFollowCompTemplate::queryInterface(unsigned int iid) const
-{
+/* RECON: different 33:53809 */ {
     DefaultFollowCompTemplate* const self = const_cast<DefaultFollowCompTemplate*>(this);
     if (iid == IID_IBase
         || iid == IID_IObjectTemplateComponent
@@ -714,7 +714,7 @@ void* DefaultFollowCompTemplate::queryImplementation(unsigned int classId)
 }
 
 bool DefaultFollowCompTemplate::makeScript(io::IStream* stream)
-{
+/* RECON: different 33:10589 */ {
     std::ostringstream script;
     script << "ObjectTemplate.follow.maxYaw " << m_maxYaw << std::endl;
     script << "ObjectTemplate.follow.maxPitch " << m_maxPitch << std::endl;
@@ -729,3 +729,5 @@ bool DefaultFollowCompTemplate::makeScript(io::IStream* stream)
 }  
 }  
 }  
+/* RECON: missing 33:16390 dice::hfe::world::IProjectileFollowComp::~IProjectileFollowComp */
+/* RECON: missing 33:54846 dice::hfe::world::IProjectileFollowComp::~IProjectileFollowComp */

@@ -1,4 +1,4 @@
-#line 1 "Sound/SoundTickArithmetic.h"
+/* RECON: partial */ #line 1 "Sound/SoundTickArithmetic.h"
  
  
 #ifndef BF2_SOUND_SOUNDTICKARITHMETIC_H
@@ -10,23 +10,23 @@
 namespace dice { namespace hfe { namespace sound_tick_arithmetic {
 
 inline float clamp(float v,float low,float high)
-{ if((((low))>(v)))return (low);return ((v)>((high)))?(high):v; }
+/* RECON: unverified */ { if((((low))>(v)))return (low);return ((v)>((high)))?(high):v; }
  
  
 inline void load(float& value,float& first,float& second,bool on,float input)
-{
+/* RECON: unverified */ {
     const float target=(((on?1:0))*((input)));
     const float delta=clamp(((target)-((value))),-.2f,.2f);
     const float live=(((value))+(delta));value=((float)(live));
     first=((float)(clamp((((1))-(live)),0,1)));second=((float)(clamp((value),0,1)));
 }
  
-inline float audioValue(float rpm) { return ((float)(clamp((((rpm))/((1.1f))),0,1))); }
-inline float legacyValue(float rpm) { return std::fabs(((float)((((rpm))/((1.2f)))))); }
+inline float audioValue(float rpm) /* RECON: unverified */ { return ((float)(clamp((((rpm))/((1.1f))),0,1))); }
+inline float legacyValue(float rpm) /* RECON: unverified */ { return std::fabs(((float)((((rpm))/((1.2f)))))); }
  
 struct Noise { float lower,span,upper; };
 inline Noise noise(float rpm,float wheel,float material,const Vec3& speed)
-{
+/* RECON: unverified */ {
     float amount=(((((wheel))*((((.1f))*((material))))))*((((6.5f))/((((((rpm))*((5))))+((1)))))));
     const float squared=(((((((speed.x))*((speed.x))))+((((speed.y))*((speed.y))))))+((((speed.z))*((speed.z)))));
     const float length=sqrtf(squared);
@@ -37,15 +37,15 @@ inline Noise noise(float rpm,float wheel,float material,const Vec3& speed)
 }
  
 inline float noiseValue(const Noise& n,float draw)
-{ return ((float)((((((((draw))*((5.9604645e-08f))))*(n.span)))+(n.lower)))); }
+/* RECON: unverified */ { return ((float)((((((((draw))*((5.9604645e-08f))))*(n.span)))+(n.lower)))); }
 inline int noiseCountdown(const Noise& n,float draw)
-{ return ((int)((((float)((((((((draw))*((5.9604645e-08f))))*(n.upper)))+((0)))))))); }
+/* RECON: unverified */ { return ((int)((((float)((((((((draw))*((5.9604645e-08f))))*(n.upper)))+((0)))))))); }
  
 inline float swayTime(int gear,float first,float last)
-{ return ((float)((((((((static_cast<float>(gear-1)))/((5))))*((((last))-((first))))))+((first))))); }
+/* RECON: unverified */ { return ((float)((((((((static_cast<float>(gear-1)))/((5))))*((((last))-((first))))))+((first))))); }
  
 inline float amplitude(int gear,int old,bool on,float time,float first,float last)
-{
+/* RECON: unverified */ {
     const float live=(((((((((last))-((first))))*((static_cast<float>(gear)))))+((first))))*((time)));
     const float stored=((float)(live));
     if(old>gear)return ((float)(((live)*((.5f)))));
@@ -54,14 +54,14 @@ inline float amplitude(int gear,int old,bool on,float time,float first,float las
  
  
 inline float phase(float remainder,int gear,float first,float last)
-{ return ((float)((((((remainder))*((.85000002f))))*((((((((last))-((first))))*((static_cast<float>(gear)))))+((first))))))); }
+/* RECON: unverified */ { return ((float)((((((remainder))*((.85000002f))))*((((((((last))-((first))))*((static_cast<float>(gear)))))+((first))))))); }
  
 inline float speed(const Vec3& v)
-{ return ((float)(sqrtf((((((((v.x))*((v.x))))+((((v.y))*((v.y))))))+((((v.z))*((v.z)))))))); }
-inline bool phase(float length,float time) { return (((((.5f))*((length))))>((time))); }
+/* RECON: unverified */ { return ((float)(sqrtf((((((((v.x))*((v.x))))+((((v.y))*((v.y))))))+((((v.z))*((v.z)))))))); }
+inline bool phase(float length,float time) /* RECON: unverified */ { return (((((.5f))*((length))))>((time))); }
  
-inline bool startWind(float obstruction) { return FLT_EPSILON>=obstruction; }
-inline bool movementArm(float speed) { return !(.1f>speed); }
+inline bool startWind(float obstruction) /* RECON: unverified */ { return FLT_EPSILON>=obstruction; }
+inline bool movementArm(float speed) /* RECON: unverified */ { return !(.1f>speed); }
 } } }
 #endif
 #endif

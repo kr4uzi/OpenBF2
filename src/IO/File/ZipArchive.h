@@ -1,4 +1,4 @@
-#line 1 "IO/File/ZipArchive.h"
+/* RECON: partial */ #line 1 "IO/File/ZipArchive.h"
  
  
  
@@ -175,7 +175,7 @@ class ZipArchiveHandler : public IArchiveHandler
 {
 public:
      
-    ZipArchiveHandler() : m_refCount(1) {}
+    ZipArchiveHandler() : m_refCount(1) /* RECON: unverified */ {}
 
     virtual void  addRef();                                     
     virtual int   getRef();                                     

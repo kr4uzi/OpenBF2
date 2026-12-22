@@ -1,4 +1,4 @@
-#line 1 "Core/System.cpp"
+/* RECON: partial 33:3946 */ #line 1 "Core/System.cpp"
  
  
  
@@ -43,7 +43,7 @@ unsigned long long g_deltaFraction;
  
  
 inline unsigned long long rdtsc()
-{
+/* RECON: unverified */ {
 #if defined(_WIN32)
     return __rdtsc();
 #elif defined(__aarch64__)
@@ -62,7 +62,7 @@ inline unsigned long long rdtsc()
  
  
 long long getCurrentTime()
-{
+/* RECON: unverified */ {
 #if defined(_WIN32)
      
      
@@ -125,7 +125,7 @@ struct CrashDumpArguments {
 
  
 unsigned __stdcall writeCrashDumpThread(void* opaque)
-{
+/* RECON: unverified */ {
     if (!g_crashDumpLock) {
         g_crashDumpLock = new CRITICAL_SECTION;
         InitializeCriticalSection(g_crashDumpLock);
@@ -176,7 +176,7 @@ unsigned __stdcall writeCrashDumpThread(void* opaque)
 
  
 void addCrashDumpAssertInfo(const std::string& entry)
-{
+/* RECON: unverified */ {
     g_crashDumpAsserts.push_front(entry);
     if (g_crashDumpAsserts.size() > 4)
         g_crashDumpAsserts.resize(4);
@@ -185,7 +185,7 @@ void addCrashDumpAssertInfo(const std::string& entry)
  
  
 void writeCrashDump(EXCEPTION_POINTERS* exception, const wchar_t* fileName)
-{
+/* RECON: unverified */ {
     DeleteFileW(fileName);
     CrashDumpArguments args;
     args.type = MiniDumpWithProcessThreadData;  
@@ -207,7 +207,7 @@ void writeCrashDump(EXCEPTION_POINTERS* exception, const wchar_t* fileName)
  
  
 const wchar_t* crashDumpTargetName(const wchar_t* baseFileName)
-{
+/* RECON: unverified */ {
     std::wstring dateTime = toWideString(systemInfo()->getDateTimeString());
     for (std::wstring::size_type i = dateTime.find(L":", 1);
          i != std::wstring::npos; i = dateTime.find(L":", i + 1))
@@ -226,7 +226,7 @@ const wchar_t* crashDumpTargetName(const wchar_t* baseFileName)
  
  
 void System::resetExactTime()
-{
+/* RECON: different 33:49636 */ {
     g_startTime = getCurrentTime();      
 #if defined(_WIN32)
      
@@ -261,7 +261,7 @@ void System::resetExactTime()
 
  
 void System::advanceExactTime()
-{
+/* RECON: different 33:47225 */ {
     long long currentTime = getCurrentTime();
     unsigned long long timeDelta =
         (unsigned long long)currentTime - g_oldTime;         
@@ -282,7 +282,7 @@ void System::advanceExactTime()
  
  
 void System::advanceExactTime(unsigned int deltaMicroSeconds)    
-{
+/* RECON: different 33:34326 */ {
      
      
     unsigned long long delta =
@@ -312,14 +312,14 @@ double System::getExactTime()
  
  
 double System::getWallClockTime()
-{
+/* RECON: different 33:31870 */ {
     return (double)((unsigned long long)getCurrentTime() - g_startTime)    
            / (double)g_frequency;                                           
 }
 
 #if DEDICATED && !defined(_MSC_VER)
 bf2x87::BF2_X87_LIBRARY_RESULT System::getWallClockTimeExtended()
-{
+/* RECON: unverified */ {
     return bf2x87::wallClockQuotient(
         static_cast<unsigned long long>(getCurrentTime()) - g_startTime, g_frequency);
 }
@@ -329,7 +329,7 @@ bf2x87::BF2_X87_LIBRARY_RESULT System::getWallClockTimeExtended()
  
  
 void System::sleep(int milliSeconds)
-{
+/* RECON: different 33:45633 */ {
 #if defined(_WIN32)
      
     Sleep(milliSeconds);
@@ -407,7 +407,7 @@ void* System::queryInterface(unsigned int iid) const
 
  
 void System::setUseSeh(bool useSeh)
-{
+/* RECON: unverified */ {
     m_unknown24 = useSeh;
 }
 
@@ -450,9 +450,9 @@ int getWorldMapIntSizeX() { return mWorldMapIntSizeX; }
 int getWorldMapIntSizeZ() { return mWorldMapIntSizeZ; }
 
  
-double getFrameTime() { return mFrameTime; }
+double getFrameTime() /* RECON: unverified 33:37877 */ { return mFrameTime; }
 void advanceTime(double time)
-{
+/* RECON: unverified 33:29686 */ {
     if (time < 0.0)
         return;
     mFrameTime = time;
@@ -460,7 +460,7 @@ void advanceTime(double time)
 }
 
 double getWorldTime()
-{
+/* RECON: unverified 33:34903 */ {
      
      
     return mWorldTime;
@@ -471,7 +471,7 @@ unsigned int mTickCount = 0;
 
  
 int getTickCount()
-{
+/* RECON: unverified 33:59520 */ {
     return static_cast<int>(mTickCount);
 }
 
@@ -488,14 +488,14 @@ double getTickTime()
  
  
 void incTickCount(unsigned int count)
-{
+/* RECON: different 33:35924 */ {
     mTickCount += count;
     resetWorldTime(getTickTime() * static_cast<double>(mTickCount));
 }
 
  
 void resetWorldTime(double time)
-{
+/* RECON: unverified 33:66238 */ {
     mWorldTime = time;
 }
 
@@ -503,7 +503,7 @@ void resetWorldTime(double time)
  
  
 void resetTickCount(unsigned int count)
-{
+/* RECON: different 33:51910 */ {
     mTickCount = count;
 #if DEDICATED && !defined(_MSC_VER)
     resetWorldTime(event_arithmetic::tickTime(count, getTickTime()));
@@ -515,7 +515,7 @@ void resetTickCount(unsigned int count)
  
  
 void advanceTickCount(unsigned int delta)
-{
+/* RECON: unverified */ {
     mTickCount += delta;
     resetWorldTime(static_cast<double>(mTickCount) * mTickTime);
 }

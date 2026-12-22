@@ -1,4 +1,4 @@
-#line 1 "Platform/macOS/NativeFullscreen.h"
+/* RECON: partial */ #line 1 "Platform/macOS/NativeFullscreen.h"
  
  
  
@@ -69,7 +69,7 @@ enum Refusal
 
      
     Action request(bool fullscreen, bool appActive)
-    {
+    /* RECON: unverified */ {
         m_wanted = fullscreen;
         m_userLeft = false;
         m_failed = false;
@@ -84,7 +84,7 @@ enum Refusal
 
      
     Action activated()
-    {
+    /* RECON: unverified */ {
         m_waiting = false;
         m_failed = false;
         m_attempts = 0;
@@ -93,14 +93,14 @@ enum Refusal
 
      
      
-    void willEnter() { m_reportedAsExit = false; m_announced = true;
+    void willEnter() /* RECON: unverified */ { m_reportedAsExit = false; m_announced = true;
                        if (m_transition == None) { m_transition = Enter; m_own = false; } }
-    void willExit()  { m_announced = true;
+    void willExit()  /* RECON: unverified */ { m_announced = true;
                        if (m_transition == None) { m_transition = Exit;  m_own = false; } }
 
      
     Action didEnter()
-    {
+    /* RECON: unverified */ {
         if (!m_own)
             m_wanted = true;
         endTransition();
@@ -114,7 +114,7 @@ enum Refusal
      
      
     Action didExit()
-    {
+    /* RECON: unverified */ {
         const bool own = m_own;
         endTransition();
         m_inSpace = false;
@@ -130,7 +130,7 @@ enum Refusal
      
      
     Refusal enterRefused(bool appActive, bool asExit)
-    {
+    /* RECON: unverified */ {
         if (!asExit && m_reportedAsExit)
         {
             m_reportedAsExit = false;
@@ -156,34 +156,34 @@ enum Refusal
         return GivenUp;
     }
      
-    void exitRefused() { endTransition(); m_failed = true; }
+    void exitRefused() /* RECON: unverified */ { endTransition(); m_failed = true; }
      
-    void toggled() { m_reportedAsExit = false; }
+    void toggled() /* RECON: unverified */ { m_reportedAsExit = false; }
      
      
-    void postpone() { if (m_transition == Enter) { endTransition(); m_waiting = true; } }
+    void postpone() /* RECON: unverified */ { if (m_transition == Enter) { endTransition(); m_waiting = true; } }
      
-    void abandon() { endTransition(); m_failed = true; }
+    void abandon() /* RECON: unverified */ { endTransition(); m_failed = true; }
 
-    bool entering() const { return m_transition == Enter; }
-    bool announced() const { return m_transition != None && m_announced; }
+    bool entering() const /* RECON: unverified */ { return m_transition == Enter; }
+    bool announced() const /* RECON: unverified */ { return m_transition != None && m_announced; }
 
-    bool wanted() const       { return m_wanted; }       
-    bool inSpace() const      { return m_inSpace; }      
-    bool transitioning() const { return m_transition != None; }
-    bool windowed() const     { return !m_inSpace && m_transition == None; }   
-    bool waiting() const      { return m_waiting; }      
-    bool userLeft() const     { return m_userLeft; }     
-    bool ownTransition() const { return m_transition != None && m_own; }
+    bool wanted() const       /* RECON: unverified */ { return m_wanted; }       
+    bool inSpace() const      /* RECON: unverified */ { return m_inSpace; }      
+    bool transitioning() const /* RECON: unverified */ { return m_transition != None; }
+    bool windowed() const     /* RECON: unverified */ { return !m_inSpace && m_transition == None; }   
+    bool waiting() const      /* RECON: unverified */ { return m_waiting; }      
+    bool userLeft() const     /* RECON: unverified */ { return m_userLeft; }     
+    bool ownTransition() const /* RECON: unverified */ { return m_transition != None && m_own; }
 
 private:
-    void endTransition() { m_transition = None; m_announced = false; }
+    void endTransition() /* RECON: unverified */ { m_transition = None; m_announced = false; }
     bool m_announced;
     bool m_reportedAsExit;
     int m_attempts;   
 
     Action next()
-    {
+    /* RECON: unverified */ {
         if (m_transition != None || m_failed)
             return None;
         if (m_wanted && !m_inSpace && !m_waiting)
@@ -215,7 +215,7 @@ private:
  
 template<class Toggle>
 void reconcileFullscreen(bool engineFullscreen, bool configuredFullscreen, bool hostFullscreen, Toggle toggle)
-{
+/* RECON: unverified */ {
     const bool target = configuredFullscreen != engineFullscreen ? configuredFullscreen : hostFullscreen;
     if (target != engineFullscreen)
         toggle();

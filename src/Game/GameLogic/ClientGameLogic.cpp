@@ -1,4 +1,4 @@
-#line 1 "Game/GameLogic/ClientGameLogic.cpp"
+/* RECON: partial 33:755 */ #line 1 "Game/GameLogic/ClientGameLogic.cpp"
  
  
  
@@ -37,12 +37,12 @@ namespace world { extern IBase* materialManager; }
 namespace {
 
 inline unsigned long long inputMask(const io::PlayerInput& input)
-{
+/* RECON: unverified */ {
     return input.mappingFlags;                              
 }
 
 inline bool inputPressed(const io::PlayerInput& input, io::PlayerInputMap index)
-{
+/* RECON: unverified */ {
     if (!(inputMask(input) & (1ULL << index)))
         return false;
     return input.inputs[index] > 0.5f;
@@ -51,7 +51,7 @@ inline bool inputPressed(const io::PlayerInput& input, io::PlayerInputMap index)
  
  
 world::IArmorGLComp* findArmor(world::IObject* start)
-{
+/* RECON: unverified */ {
     for (world::IObject* o = start; o; o = o->getParent())
         if (world::IObjectComponent* c = o->getArmorComponent())
             return static_cast<world::IArmorGLComp*>(c);
@@ -61,7 +61,7 @@ world::IArmorGLComp* findArmor(world::IObject* start)
  
  
 void normaliseIfNeeded(Vec3& v)
-{
+/* RECON: unverified */ {
     const float lenSq = v.z * v.z + v.y * v.y + v.x * v.x;
     if (fabsf(lenSq - 1.0f) >= FLT_EPSILON)
     {
@@ -78,14 +78,14 @@ void normaliseIfNeeded(Vec3& v)
 }
 
 inline world::MaterialManager* materials()
-{
+/* RECON: unverified */ {
     return static_cast<world::MaterialManager*>(world::materialManager);
 }
 
  
  
 void sendPlayerRequest(world::IPlayer* player, unsigned int eventId, void* payload, unsigned int payloadBits)
-{
+/* RECON: unverified */ {
     PostRemoteEvent* event = new PostRemoteEvent(static_cast<EventCategory>(6), eventId, false,
                                                  payload, payloadBits, 0.0f);        
     game->sendGameEvent(player->getId(), event);                                      
@@ -109,7 +109,7 @@ ClientGameLogic::ClientGameLogic()
     , m_pendingExitTick(0)
     , m_exitKeyDownTick(0)
     , m_lastExitClearedTick(0)
-{
+/* RECON: different 33:60813 33:62893 */ {
     m_isServer = false;                                     
     ClientGameLogic::reset();                               
 }
@@ -143,7 +143,7 @@ void* ClientGameLogic::queryInterface(unsigned int iid) const
  
  
 IBase* ClientGameLogic::create(unsigned int iid, IBase* outer)
-{
+/* RECON: different 33:23930 */ {
     if (outer)
         return 0;
     ClientGameLogic* logic = new ClientGameLogic;           
@@ -180,7 +180,7 @@ void ClientGameLogic::update(float deltaTime)
  
  
 void ClientGameLogic::reset()
-{
+/* RECON: different 33:17221 */ {
     if (s_inReset)
         return;
     s_inReset = true;
@@ -191,7 +191,7 @@ void ClientGameLogic::reset()
 
  
 void ClientGameLogic::restartDemoPlayback()
-{
+/* RECON: unverified 33:62924 */ {
     destroyAllControlPoints();
     reset();                                                
     world::objectManager->destroyObjects();                 
@@ -206,14 +206,14 @@ void ClientGameLogic::setNextLevel(int) {}
 
  
 void ClientGameLogic::suicide()
-{
+/* RECON: different 33:66196 */ {
     if (world::IPlayer* local = world::playerManager->getLocalHumanPlayer())    
         sendPlayerRequest(local, 12, 0, 0);
 }
 
  
 bool ClientGameLogic::killPlayer(world::IPlayer* player, bool a, bool b)
-{
+/* RECON: different 33:29477 */ {
     if (player)
         player->setSpawnAtTick(0);                          
     return GameLogic::killPlayer(player, a, b);
@@ -229,7 +229,7 @@ bool ClientGameLogic::reSpawnPlayer(world::IPlayer*)
  
  
 bool ClientGameLogic::selectSpawnGroup(world::IPlayer* player, int spawnGroup)
-{
+/* RECON: different 33:66834 */ {
     if (!player)
         return false;
 #if !DEDICATED
@@ -243,7 +243,7 @@ bool ClientGameLogic::selectSpawnGroup(world::IPlayer* player, int spawnGroup)
 
  
 bool ClientGameLogic::selectTeam(world::IPlayer* player, int team)
-{
+/* RECON: different 33:15842 */ {
     if (!player)
         return false;
 #if !DEDICATED
@@ -255,7 +255,7 @@ bool ClientGameLogic::selectTeam(world::IPlayer* player, int team)
 }
 
 bool ClientGameLogic::selectKitAndUnlockLevel(world::IPlayer* player, int kit, int unlockLevel)
-{
+/* RECON: different 33:29599 */ {
     if (!player)
         return false;
     int packed = (unlockLevel << 4) | (kit & 0xF);          
@@ -284,20 +284,20 @@ TicketHistory& ClientGameLogic::getTicketHistory()
 }
 
 void ClientGameLogic::setTicketHistory(const TicketHistory& history)
-{
+/* RECON: different 33:28727 */ {
     m_ticketHistory.tickets = history.tickets;              
 }
 
  
 
  
-void ClientGameLogic::playEffect(Vec3, const world::IObjectTemplate*, Vec3) {}
+void ClientGameLogic::playEffect(Vec3, const world::IObjectTemplate*, Vec3) /* RECON: different 33:37647 */ {}
 
 bool ClientGameLogic::giveDamage(world::IObject*, float, world::IPlayer*,
                                  std::list<WeakPtr<world::IPlayer> >*,
                                  world::IObject*, int, world::IObject*,
                                  world::IObject*, Vec3, Vec3, int, bool, bool, bool)
-{
+/* RECON: unverified */ {
     return false;
 }
 
@@ -314,7 +314,7 @@ void ClientGameLogic::handleExplosion(Vec3 position, float a, int b, float c, wo
                                       world::IArmorGLComp* armor, int d, world::IObject* e,
                                       world::IObject* f, float g, world::IObject* h,
                                       world::IObject* i, float j, bool k, bool l)
-{
+/* RECON: different 33:15275 */ {
     world::GameLogicExplosion::clientHandleExplosion(position, a, b, c, player, armor, d, e, f, g, h, i, j, k, l);
 }
 
@@ -345,7 +345,7 @@ bool ClientGameLogic::handleCollisionForProjectile(world::IObject* projectile, w
                                                    const Vec3& collisionOffset, int materialA, int materialB,
                                                    world::CollisionFaceInfo*  ,
                                                    world::CollisionFaceInfo* faceB)
-{
+/* RECON: different 33:14824 */ {
     Vec3 unitVelocity = velocity;
     normaliseIfNeeded(unitVelocity);
     const float speed = sqrtf(velocity.z * velocity.z + velocity.y * velocity.y + velocity.x * velocity.x);
@@ -402,7 +402,7 @@ bool ClientGameLogic::handleCollisionForProjectile(world::IObject* projectile, w
 bool ClientGameLogic::handleCollisionForReplenisher(bool, world::IObject* projectile, world::IObject* hitObject,
                                                     const Vec3& velocity, const Vec3& normal,
                                                     const Vec3& collisionOffset, int materialA, int materialB)
-{
+/* RECON: different 33:65956 */ {
     Vec3 direction = velocity;
     normaliseIfNeeded(direction);
 
@@ -464,7 +464,7 @@ bool ClientGameLogic::handleCollisionForReplenisher(bool, world::IObject* projec
 bool ClientGameLogic::handleCollisionForResurrecter(world::IObject* projectile, world::IObject* hitObject,
                                                     float, float, const Vec3& velocity, const Vec3& normal,
                                                     const Vec3& collisionOffset, int materialA, int materialB)
-{
+/* RECON: different 33:59511 */ {
     Vec3 direction = velocity;
     normaliseIfNeeded(direction);
 
@@ -527,7 +527,7 @@ void ClientGameLogic::handleCollision(world::IObject*, world::IObject*, const Ve
  
  
 const std::vector<world::IObject*>& ClientGameLogic::spawnMultipleObjects(const world::IObjectTemplate*, int)
-{
+/* RECON: different 33:20069 */ {
     static std::vector<world::IObject*> dummy;
     return dummy;
 }
@@ -540,7 +540,7 @@ world::IObject* ClientGameLogic::spawnObject(const world::IObjectTemplate*, Vec3
  
 void ClientGameLogic::checkPlayerTriggers(world::IPlayer* player, world::IObject* vehicle,
                                           io::PlayerInput input, bool flag)
-{
+/* RECON: different 33:23815 */ {
     if (!player->getIsAlive() &&                                          
         player->getVehicle() != player->getFreeCamera())                  
         return;
@@ -597,7 +597,7 @@ void ClientGameLogic::checkPlayerTriggers(world::IPlayer* player, world::IObject
 
  
 bool ClientGameLogic::getHasPendingExit()
-{
+/* RECON: different 33:45965 */ {
     return m_pendingExitTick + 60 > WorldPref::getTickCount();
 }
 
@@ -614,7 +614,7 @@ void ClientGameLogic::createObject(std::string)
  
  
 void ClientGameLogic::toggleLocalFreeCamera()
-{
+/* RECON: unverified 33:50131 */ {
     world::IPlayer* const local = world::playerManager->getLocalHumanPlayer();    
     if (!local)
         return;
@@ -629,7 +629,7 @@ void ClientGameLogic::toggleLocalFreeCamera()
  
  
 void ClientGameLogic::handleEvent(EventCategory category, unsigned int id, EventNode* node, void* data)
-{
+/* RECON: different 33:53651 */ {
     if (category == static_cast<EventCategory>(0))
     {
         if (id == 6)
@@ -672,3 +672,49 @@ void ClientGameLogic::handleEvent(EventCategory category, unsigned int id, Event
 
 }  
 }  
+/* RECON: missing 33:11800 dice::hfe::GameLogic::getNextStateChangeAtTick */
+/* RECON: missing 33:13854 dice::hfe::GameLogic::setSupplyDropNumSecsToLive */
+/* RECON: missing 33:14660 dice::hfe::GameLogic::setDefaultLevel */
+/* RECON: missing 33:16944 dice::hfe::GameLogic::setDebugMissiles */
+/* RECON: missing 33:17829 dice::hfe::GameLogic::getGameStatus */
+/* RECON: missing 33:18741 dice::hfe::GameLogic::getUAVActiveTime */
+/* RECON: missing 33:21162 dice::hfe::GameLogic::getSupplyDropHeight */
+/* RECON: missing 33:22707 dice::hfe::GameLogic::setHitIndicationThreshold */
+/* RECON: missing 33:22779 dice::hfe::GameLogic::getBeforeSpawnCameraDirection */
+/* RECON: missing 33:25694 dice::hfe::GameLogic::GetInvalidVehicleDropObjectList */
+/* RECON: missing 33:25700 dice::hfe::GameLogic::setNextStateChangeAtTick */
+/* RECON: missing 33:25750 dice::hfe::GameLogic::getDebugMissiles */
+/* RECON: missing 33:27039 dice::hfe::GameLogic::setBeginRoundState */
+/* RECON: missing 33:28006 dice::hfe::GameLogic::setNoVehiclesMode */
+/* RECON: missing 33:28498 dice::hfe::GameLogic::getSatelliteScanActiveTime */
+/* RECON: missing 33:29833 dice::hfe::GameLogic::getFeslEnvironment */
+/* RECON: missing 33:31118 dice::hfe::GameLogic::getBeginRoundState */
+/* RECON: missing 33:31253 dice::hfe::GameLogic::getUAVRadius */
+/* RECON: missing 33:31456 dice::hfe::GameLogic::getSupplyDropNumSecsToLive */
+/* RECON: missing 33:32796 dice::hfe::GameLogic::getDebugReplenish */
+/* RECON: missing 33:33617 dice::hfe::GameLogic::setExtraUAVVehicleFlightHeight */
+/* RECON: missing 33:33974 dice::hfe::GameLogic::getDropVehicleDeviationMinRadius */
+/* RECON: missing 33:37081 dice::hfe::GameLogic::getExtraUAVVehicleFlightHeight */
+/* RECON: missing 33:37231 dice::hfe::GameLogic::getTimeUntilRestartMap */
+/* RECON: missing 33:37341 dice::hfe::GameLogic::setVehicleDropHeight */
+/* RECON: missing 33:37451 dice::hfe::GameLogic::getSatelliteScanVisibleTime */
+/* RECON: missing 33:37900 dice::hfe::GameLogic::triggerSpecialGameEvent */
+/* RECON: missing 33:39232 dice::hfe::GameLogic::setDropVehicleDeviationRadius */
+/* RECON: missing 33:39808 dice::hfe::GameLogic::getDefaultLevel */
+/* RECON: missing 33:40100 dice::hfe::GameLogic::getHitIndicationThreshold */
+/* RECON: missing 33:40179 dice::hfe::GameLogic::getVehicleDropHeight */
+/* RECON: missing 33:42373 dice::hfe::GameLogic::getSatelliteScanReloadTime */
+/* RECON: missing 33:43224 dice::hfe::GameLogic::isLevelLoaded */
+/* RECON: missing 33:45058 dice::hfe::GameLogic::getGroundDecalObject */
+/* RECON: missing 33:45703 dice::hfe::GameLogic::isLevelLoadedXP */
+/* RECON: missing 33:48740 dice::hfe::GameLogic::stopPlayingVoMessages */
+/* RECON: missing 33:50440 dice::hfe::GameLogic::getEndPreStoredNetID */
+/* RECON: missing 33:50526 dice::hfe::GameLogic::setSupplyDropHeight */
+/* RECON: missing 33:61411 dice::hfe::GameLogic::getDropVehicleDeviationRadius */
+/* RECON: missing 33:62477 dice::hfe::GameLogic::setFeslEnvironment */
+/* RECON: missing 33:64401 dice::hfe::GameLogic::setDebugReplenish */
+/* RECON: missing 33:64898 dice::hfe::GameLogic::isVoipClientRunning */
+/* RECON: missing 33:65732 dice::hfe::GameLogic::getBeforeSpawnCameraPosition */
+/* RECON: missing 33:66038 dice::hfe::GameLogic::getStartPreStoredNetID */
+/* RECON: missing 33:67356 dice::hfe::GameLogic::getUAVReloadTime */
+/* RECON: missing 33:67471 dice::hfe::GameLogic::getNoVehiclesMode */

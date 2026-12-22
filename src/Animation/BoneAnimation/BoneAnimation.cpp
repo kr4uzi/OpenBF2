@@ -1,4 +1,4 @@
-#line 1 "Animation/BoneAnimation/BoneAnimation.cpp"
+/* RECON: partial 33:3169 */ #line 1 "Animation/BoneAnimation/BoneAnimation.cpp"
  
 
 #include "BoneAnimation.h"
@@ -40,7 +40,7 @@ BoneAnimation::BoneAnimation()
     , m_jitterChance(0)                    
     , m_jitterAmplitude(0.0f)              
     , m_memoryUsed(0)
-{
+/* RECON: unverified */ {
     m_compressed.frameCount    = 0;        
     m_compressed.boneCount     = 0;        
     m_compressed.precisionBits = 15;       
@@ -51,7 +51,7 @@ BoneAnimation::BoneAnimation()
  
 
 BoneAnimation::~BoneAnimation()
-{
+/* RECON: different 33:36041 33:41788 */ {
     if (m_loaded)
         cleanup();
 }
@@ -97,7 +97,7 @@ unsigned char* s_fileBase = 0;
 unsigned char* s_cursor   = 0;
 
 template <typename T> T readField()
-{
+/* RECON: unverified */ {
     T v;
     memcpy(&v, s_cursor, sizeof(T));
     s_cursor += sizeof(T);
@@ -106,7 +106,7 @@ template <typename T> T readField()
 }  
 
 bool BoneAnimation::load(const std::string& path)
-{
+/* RECON: different 33:43458 */ {
     if (m_loaded)
         return true;                        
 
@@ -224,12 +224,12 @@ bool BoneAnimation::reload(const std::string& path)
 }
 
  
-void BoneAnimation::applyOnSkeleton(Skeleton&  , float, float, int) { }
+void BoneAnimation::applyOnSkeleton(Skeleton&  , float, float, int) /* RECON: different 33:15408 */ { }
 
  
 void BoneAnimation::applyOnSkeletonBone(Skeleton& skeleton, int bone,
                                        float time, float weight, int)
-{
+/* RECON: different 33:63924 */ {
     if (!m_loaded)
         return;
 #if !defined(_MSC_VER)
@@ -327,7 +327,7 @@ void BoneAnimation::applyOnSkeletonBone(Skeleton& skeleton, int bone,
  
 
 void BoneAnimation::updateFrameCache(float time)
-{
+/* RECON: unverified */ {
 #if DEDICATED && !defined(_MSC_VER)
      
     sample_arithmetic::frames(time,m_invLength,m_compressed.frameCount,looping,
@@ -382,7 +382,7 @@ void BoneAnimation::updateFrameCache(float time)
 
  
 bool BoneAnimation::getBonePose(int bone, float time, hfe::Quat& rotation, hfe::Vec3& position)
-{
+/* RECON: different 33:15304 */ {
 #if DEDICATED && !defined(_MSC_VER)
     time=sample_arithmetic::load(time);  
 #endif
@@ -420,7 +420,7 @@ bool BoneAnimation::getBonePose(int bone, float time, hfe::Quat& rotation, hfe::
 
 void BoneAnimation::getValue(int bone, float time, hfe::Quat& rotation, hfe::Vec3& position,
                              float jitter)
-{
+/* RECON: different 33:21084 */ {
 #if DEDICATED && !defined(_MSC_VER)
     time=sample_arithmetic::load(time);  
 #endif
@@ -507,7 +507,7 @@ void BoneAnimation::getValue(int bone, float time, hfe::Quat& rotation, hfe::Vec
 
  
 void BoneAnimation::makeScript(hfe::io::IStream* stream)
-{
+/* RECON: different 33:49287 */ {
     std::ostringstream output;
     output << "animationSystem.createAnimation " << animationManager->getName(this) << std::endl;
     if (!looping) output << "animationManager.looping 0" << std::endl;
@@ -526,3 +526,4 @@ void BoneAnimation::makeScript(hfe::io::IStream* stream)
 
 }  
 }  
+/* RECON: missing 33:13846 dice::anim::Skeleton::setRelativeBoneTransform */

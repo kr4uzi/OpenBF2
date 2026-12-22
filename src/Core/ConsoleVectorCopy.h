@@ -1,4 +1,4 @@
-#line 1 "Core/ConsoleVectorCopy.h"
+/* RECON: partial */ #line 1 "Core/ConsoleVectorCopy.h"
  
 #ifndef CORE_CONSOLEVECTORCOPY_H
 #define CORE_CONSOLEVECTORCOPY_H
@@ -12,7 +12,7 @@ namespace dice { namespace hfe {
  
  
 inline Vec3 copyConsoleVector(const Vec3& value)
-{
+/* RECON: unverified */ {
 #if defined(BF2X87_NATIVE_EXTENDED)
     volatile
 #endif
@@ -32,7 +32,7 @@ inline Vec3 copyConsoleVector(const Vec3& value)
 
  
 inline Vec2 copyConsoleVector(const Vec2& value)
-{
+/* RECON: unverified */ {
 #if defined(BF2X87_NATIVE_EXTENDED)
     volatile
 #endif
@@ -48,7 +48,7 @@ inline Vec2 copyConsoleVector(const Vec2& value)
  
  
 inline Vec3 copyConsoleValueVector(const Vec3& value)
-{
+/* RECON: unverified */ {
 #if defined(BF2X87_NATIVE_EXTENDED)
     volatile
 #endif
@@ -68,7 +68,7 @@ inline Vec3 copyConsoleValueVector(const Vec3& value)
 
  
 inline Vec3 loadConsoleVector(const Vec3& value)
-{
+/* RECON: unverified */ {
 #if defined(BF2X87_NATIVE_EXTENDED)
     volatile
 #endif

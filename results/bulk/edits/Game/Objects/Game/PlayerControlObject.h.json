@@ -3,6 +3,10 @@
     {
       "new": "      volatile int   m_refCount;                     \n",
       "old": "      int   m_refCount;                     \n"
+    },
+    {
+      "new": "      std::map<int, ICameraObject*> m_ownCameras;    \n      int   _dword16C;                      \n",
+      "old": "      std::map<int, ICameraObject*> m_ownCameras;    \n      int   _dword168;                      \n      int   _dword16C;                      \n"
     }
   ],
   "version": 1

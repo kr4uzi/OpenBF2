@@ -1,4 +1,4 @@
-#line 1 "AI/AIInterface/BFKnowledge/AIObjectArmament.cpp"
+/* RECON: partial 33:4248 */ #line 1 "AI/AIInterface/BFKnowledge/AIObjectArmament.cpp"
 
 #include "AIObjectArmament.h"
 
@@ -34,7 +34,7 @@ namespace ai {
  
 AIObjectArmament::AIObjectArmament(IAIObject* object, AITemplateArmament* aiTemplate)
     : IAIObjectArmament(object), m_template(aiTemplate), m_activeWeapon(0)
-{
+/* RECON: different 33:44796 33:49698 */ {
     m_weapons.resize(8);
     for (unsigned int i = 0; i < m_weapons.size(); ++i)
         m_weapons[i] = 0;
@@ -43,7 +43,7 @@ AIObjectArmament::AIObjectArmament(IAIObject* object, AITemplateArmament* aiTemp
  
  
 AIObjectArmament::~AIObjectArmament()
-{
+/* RECON: different 33:39415 33:44422 33:49177 */ {
 }
 
 int AIObjectArmament::getId() const
@@ -54,7 +54,7 @@ int AIObjectArmament::getId() const
  
  
 void AIObjectArmament::createInformationPlugIn(unsigned int handle, bool real)
-{
+/* RECON: different 33:57345 */ {
     m_informationHandles.insert(handle);
     static_cast<IInformationFactory*>(BFSingletonServer::m_iInformationFactory)
         ->requestInformationPlugin(handle, getId(), real);                          
@@ -64,7 +64,7 @@ void AIObjectArmament::createInformationPlugIn(unsigned int handle, bool real)
  
  
 void AIObjectArmament::init()
-{
+/* RECON: different 33:39742 */ {
     if (!static_cast<IAIGame*>(CommonSingletonServer::m_iaiGame)->getIsPrecaching())     
         traverseObject(m_object->getObject());
     m_template->initFromObject(m_object->getObject());
@@ -90,7 +90,7 @@ void AIObjectArmament::init()
 
  
 void AIObjectArmament::update()
-{
+/* RECON: different 33:47188 */ {
     init();
 
     std::set<unsigned int>::iterator it = m_informationHandles.begin();
@@ -112,7 +112,7 @@ int AIObjectArmament::isAntiAircraft() const
 
  
 int AIObjectArmament::getActiveWeapon() const
-{
+/* RECON: different 33:33192 */ {
     world::IObjectTemplate* const objectTemplate =
         const_cast<world::IObjectTemplate*>(m_object->getObject()->getTemplate());
     if (objectTemplate->queryImplementation(world::CID_PlayerControlObjectTemplate))      
@@ -159,7 +159,7 @@ IWeapon* AIObjectArmament::getWeapon(unsigned int index) const
  
  
 void AIObjectArmament::setLastFiredWeapon()
-{
+/* RECON: different 33:51637 */ {
     m_lastFiredWeapon = getActiveWeapon();
     if (m_lastFiredWeapon != -1 && m_weapons[m_lastFiredWeapon])
     {
@@ -177,7 +177,7 @@ void AIObjectArmament::setLastFiredWeapon()
  
  
 IWeapon* AIObjectArmament::getLastFiredWeapon() const
-{
+/* RECON: different 33:60357 */ {
     IWeapon* lastFired = 0;
     double lastTime = -1.0;
     for (std::vector<IWeapon*>::const_iterator it = m_weapons.begin(); it != m_weapons.end(); ++it)
@@ -201,7 +201,7 @@ const std::vector<IWeapon*>& AIObjectArmament::getWeapons() const
  
  
 int AIObjectArmament::getWeaponIdFromActivationId(int activation, int fire) const
-{
+/* RECON: different 33:68070 */ {
     const int altFire = fire == io::PIAltFire ? 1 : 0;
     switch (activation)
     {
@@ -230,7 +230,7 @@ bool AIObjectArmament::rearm(IWeapon* weapon, float amount, int side)
  
  
 bool AIObjectArmament::getProjectilePosition(Vec3& out) const
-{
+/* RECON: different 33:37099 */ {
     IWeapon* const weapon = m_weapons[m_activeWeapon];
     if (!weapon)
         return false;
@@ -244,7 +244,7 @@ bool AIObjectArmament::getProjectilePosition(Vec3& out) const
  
  
 bool AIObjectArmament::getProjectileSpeed(Vec3& out) const
-{
+/* RECON: different 33:42945 */ {
     IWeapon* const weapon = m_weapons[m_activeWeapon];
     if (!weapon)
         return false;
@@ -258,7 +258,7 @@ bool AIObjectArmament::getProjectileSpeed(Vec3& out) const
 
  
 void AIObjectArmament::traverseObject(world::IObject* object)
-{
+/* RECON: different 33:66273 */ {
     if (!object->queryInterface(world::IID_IObject))
         return;
 

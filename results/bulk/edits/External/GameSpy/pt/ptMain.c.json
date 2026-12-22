@@ -39,6 +39,14 @@
     {
       "new": "\t\t\tdata->callback(data->fileID, PTFalse, NULL, NULL, 0, NULL, NULL, data->param);\n",
       "old": "\t\t\tdata->callback(data->fileID, found, NULL, NULL, 0, NULL, NULL, data->param);\n"
+    },
+    {
+      "new": "\t\tif (!found)\n\t\t\tdata->callback(data->fileID, found, NULL, NULL, 0, NULL, NULL, data->param);\n",
+      "old": "\t\tif (!found)\n\t\t\tdata->callback(data->fileID, PTFalse, NULL, NULL, 0, NULL, NULL, data->param);\n"
+    },
+    {
+      "new": "\tif(__GSIACResult != GSIACAvailable)\n\t\treturn GHTTPFalse;\n\tGSI_UNUSED(request);\n\tGSI_UNUSED(bufferLen);\n\tif(result != GHTTPSuccess)\n\t\treturn ptaFilePlanetInfoFailed(data);\n\tlen = ptaFillLine(buffer);\n\tif(len == EOF)\n\t\treturn ptaFilePlanetInfoFailed(data);\n\tbuffer += len;\n\tstrncpy(description, Line, sizeof(description));\n\tdescription[sizeof(description) - 1] = '\\0';\n\tlen = ptaFillLine(buffer);\n",
+      "old": "\tif(__GSIACResult != GSIACAvailable)\n\t\treturn GHTTPFalse;\n\n\tGSI_UNUSED(request);\n\tGSI_UNUSED(bufferLen);\n\n\tif(result != GHTTPSuccess)\n\t\treturn ptaFilePlanetInfoFailed(data);\n\n\tlen = ptaFillLine(buffer);\n\tif(len == EOF)\n\t\treturn ptaFilePlanetInfoFailed(data);\n\tbuffer += len;\n\tstrncpy(description, Line, sizeof(description));\n\tdescription[sizeof(description) - 1] = '\\0';\n\n\tlen = ptaFillLine(buffer);\n"
     }
   ],
   "version": 1

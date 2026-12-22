@@ -1,4 +1,4 @@
-#line 1 "AI/AIInterface/BFKnowledge/KitTemplateManager.cpp"
+/* RECON: partial 33:4436 */ #line 1 "AI/AIInterface/BFKnowledge/KitTemplateManager.cpp"
  
 
 #include "KitTemplateManager.h"
@@ -22,7 +22,7 @@ KitTemplateManager* KitTemplateManager::m_instance = 0;
 
  
 IKitTemplateManager::IKitTemplateManager()
-{
+/* RECON: different 33:36970 33:45585 */ {
     if (!CommonSingletonServer::m_iKitTemplateManager)
     {
          
@@ -32,7 +32,7 @@ IKitTemplateManager::IKitTemplateManager()
 }
 
 IKitTemplateManager::~IKitTemplateManager()
-{
+/* RECON: unverified 33:20709 33:34881 33:41085 */ {
     if (CommonSingletonServer::m_iKitTemplateManager == this)
     {
          
@@ -43,7 +43,7 @@ IKitTemplateManager::~IKitTemplateManager()
 
 KitTemplateManager::KitTemplateManager()
     : m_active(m_byName.end())
-{
+/* RECON: different 33:19621 33:57326 */ {
      
     m_instance = this;
      
@@ -51,7 +51,7 @@ KitTemplateManager::KitTemplateManager()
 }
 
 KitTemplateManager::~KitTemplateManager()
-{
+/* RECON: unverified 33:51534 33:56654 33:60129 */ {
      
     m_instance = 0;
     m_active = m_byName.begin();
@@ -64,7 +64,7 @@ KitTemplateManager::~KitTemplateManager()
 
  
 std::string KitTemplateManager::create(std::string name, KitType type)
-{
+/* RECON: different 33:56111 */ {
     if (type == static_cast<KitType>(13))
         return "Error: Template '" + name + "' is of type 'KTNoKit'";
 
@@ -91,13 +91,13 @@ std::string KitTemplateManager::create(std::string name, KitType type)
 }
 
 void KitTemplateManager::setActive(std::string name)
-{
+/* RECON: different 33:67378 */ {
     m_active = m_byName.find(name);
 }
 
  
 std::string KitTemplateManager::getActive()
-{
+/* RECON: different 33:25715 */ {
     if (m_active == m_byName.end())
         return std::string();
     return m_active->first;
@@ -143,7 +143,7 @@ void KitTemplateManager::getAllUsedTemplates(std::list<KitTemplate*>& templates)
 
  
 std::string KitTemplateManager::getWorkingFileAndPath(KitTemplate* kit) const
-{
+/* RECON: different 33:59305 */ {
     return m_workingFiles.find(kit)->second;
 }
 

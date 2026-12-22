@@ -1,4 +1,4 @@
-#line 1 "AI/AIInterface/BFKnowledge/AITemplateUnit.cpp"
+/* RECON: partial 33:4313 */ #line 1 "AI/AIInterface/BFKnowledge/AITemplateUnit.cpp"
 
 #include "AITemplateUnit.h"
 
@@ -27,14 +27,14 @@ namespace {
  
  
 IAISettings* settings()
-{
+/* RECON: unverified */ {
     return static_cast<IAISettings*>(CommonSingletonServer::m_iaiSettings);
 }
 
  
  
 io::PlayerInputMap pcoIdToPositionSelect(int pcoId)
-{
+/* RECON: unverified */ {
     switch (pcoId)
     {
     case 0: return io::PIPositionSelect1;
@@ -72,7 +72,7 @@ AITemplateUnit::AITemplateUnit()
       m_equipmentType(777), m_initialized(false), m_useNoPathfindingToGetToObject(false),
       m_hasExposedSoldier(false), m_alwaysTargetSoldier(false), m_cullDistance(1000.0f),
       m_cullDistanceSquared(1000000.0f), m_selectKey(io::PIPositionSelect1)
-{
+/* RECON: different 33:57748 33:63317 */ {
     for (int i = 0; i < settings()->getNStrategicStrengths(); ++i)
         m_strategicStrengths[i] = 0;
     for (int i = 0; i < settings()->getNBattleStrengths(); ++i)
@@ -82,20 +82,20 @@ AITemplateUnit::AITemplateUnit()
  
  
 AITemplateUnit::~AITemplateUnit()
-{
+/* RECON: different 33:14052 33:15502 33:57222 */ {
     delete[] m_battleStrengths;
     delete[] m_strategicStrengths;
 }
 
  
 IAIObjectPlugIn* AITemplateUnit::createPlugIn(IAIObject* object, AITemplate*  )
-{
+/* RECON: different 33:38303 */ {
     return checkPointer(new AIObjectUnit(object, this));
 }
 
  
 void AITemplateUnit::initFromObject(world::IObject* object)
-{
+/* RECON: different 33:25827 */ {
     if (m_initialized)
         return;
 
@@ -127,7 +127,7 @@ void AITemplateUnit::initFromObject(world::IObject* object)
  
  
 void AITemplateUnit::traverseObjects(world::IObject* object)
-{
+/* RECON: different 33:28716 */ {
     if (m_initialized ||
         static_cast<IAIGame*>(CommonSingletonServer::m_iaiGame)->getIsPrecaching())      
         return;
@@ -174,13 +174,13 @@ int AITemplateUnit::getId()
  
  
 const std::string& AITemplateUnit::getEquipmentTypeName()
-{
+/* RECON: different 33:64135 */ {
     return settings()->getVehicle(m_equipmentType);
 }
 
  
 void AITemplateUnit::setEquipmentTypeName(const std::string& name)
-{
+/* RECON: different 33:66888 */ {
     m_equipmentType = settings()->getVehicle(name);
 }
 

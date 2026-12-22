@@ -23,6 +23,18 @@
     {
       "new": "    if (classId == CID_ReplenishDetonationCompTemplate)\n        return this;\n    return classId == CID_DefaultDetonationCompTemplate ? this : 0;\n",
       "old": "    if (classId == CID_ReplenishDetonationCompTemplate\n        || classId == CID_DefaultDetonationCompTemplate)\n    {\n        return this;\n    }\n    return 0;\n"
+    },
+    {
+      "new": "void ReplenishDetonationCompTemplate::addRef()\n{\n    ++m_refCount;\n}\n",
+      "old": "void ReplenishDetonationCompTemplate::addRef()\n{\n    int count = m_refCount;\n    m_refCount = count + 1;\n}\n"
+    },
+    {
+      "new": "     \n    WeakPtr<IObject> target = candidate->getWeakPtr();\n    m_replenishTarget = target;\n    m_replenishTick = static_cast<unsigned int>(WorldPref::getTickCount());\n    return true;\n",
+      "old": "     \n    m_replenishTarget = candidate->getWeakPtr();\n    m_replenishTick = static_cast<unsigned int>(WorldPref::getTickCount());\n    return true;\n"
+    },
+    {
+      "new": "    int remaining = m_refCount; --remaining; m_refCount = remaining;\n",
+      "old": "    const int remaining = --m_refCount;\n"
     }
   ],
   "version": 1

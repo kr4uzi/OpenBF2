@@ -1,4 +1,4 @@
-#line 1 "Platform/Linux/ClientFilePaths.h"
+/* RECON: partial */ #line 1 "Platform/Linux/ClientFilePaths.h"
  
  
  
@@ -13,7 +13,7 @@
 namespace dice { namespace hfe { namespace linuxclient {
 
 inline bool samePathComponent(const std::string& left, const char* right)
-{
+/* RECON: unverified */ {
     for (std::size_t i = 0; i < left.size(); ++i) {
         if (!right[i]) return false;
         unsigned char a = static_cast<unsigned char>(left[i]);
@@ -29,7 +29,7 @@ inline bool samePathComponent(const std::string& left, const char* right)
  
  
 inline void resolveClientPath(std::string& path)
-{
+/* RECON: unverified */ {
     for (__typeof__((path).begin()) ir0_748=(path).begin(), er0_748=(path).end(); ir0_748!=er0_748; ++ir0_748) if (bool fr0_748=false) {} else for (char& c=*ir0_748; !fr0_748; fr0_748=true) if (c == '\\') c = '/';
     if (path.empty()) return;
     struct stat info;

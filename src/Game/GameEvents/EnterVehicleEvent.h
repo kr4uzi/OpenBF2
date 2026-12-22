@@ -1,4 +1,4 @@
-#line 1 "Game/GameEvents/EnterVehicleEvent.h"
+/* RECON: partial */ #line 1 "Game/GameEvents/EnterVehicleEvent.h"
 #ifndef GAME_GAMEEVENTS_ENTERVEHICLEEVENT_H
 #define GAME_GAMEEVENTS_ENTERVEHICLEEVENT_H
 
@@ -18,10 +18,10 @@ public:
         , m_playerId(static_cast<unsigned char>(playerId))
         , m_netId(netId)
         , m_setAsDefaultVehicle(setAsDefaultVehicle)
-    {
+    /* RECON: unverified */ {
     }
-    EnterVehicleEvent() : m_playerId(0), m_netId(0), m_setAsDefaultVehicle(false) {}
-    virtual ~EnterVehicleEvent() {}
+    EnterVehicleEvent() : m_playerId(0), m_netId(0), m_setAsDefaultVehicle(false) /* RECON: unverified */ {}
+    virtual ~EnterVehicleEvent() /* RECON: different 33:36609 33:67374 */ {}
 
     virtual int getType() const { return GEEnterVehicle; }
     virtual void logInfo(bool, int);

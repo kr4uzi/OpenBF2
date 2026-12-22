@@ -1,4 +1,4 @@
-#line 1 "IO/Network/NetworkableInfo.cpp"
+/* RECON: partial 33:4595 */ #line 1 "IO/Network/NetworkableInfo.cpp"
  
 
 #include "NetworkableInfo.h"
@@ -16,7 +16,7 @@ namespace io {
 
  
 NetworkableInfo::NetworkableInfo()
-{
+/* RECON: different 33:40015 33:63531 */ {
     m_basePriority   = 1.0f;     
     m_refCount       = 1;        
     m_isControlledBy = -1;       
@@ -37,12 +37,12 @@ NetworkableInfo::NetworkableInfo()
  
  
 NetworkableInfo::~NetworkableInfo()
-{
+/* RECON: different 33:18862 33:20419 33:37703 */ {
 }
 
  
 void NetworkableInfo::addRef()
-{
+/* RECON: different 33:15472 */ {
     ++m_refCount;                
 }
 
@@ -201,7 +201,7 @@ void NetworkableInfo::setHasRoll(bool has)
  
  
 NetworkableInfoManager::NetworkableInfoManager()
-{
+/* RECON: different 33:26048 33:31605 */ {
     m_refCount             = 1;      
     m_networkInfoIdCounter = 0;      
     m_activeNetworkableInfo = 0;     
@@ -213,12 +213,12 @@ NetworkableInfoManager::NetworkableInfoManager()
 
  
 NetworkableInfoManager::~NetworkableInfoManager()
-{
+/* RECON: different 33:25492 33:40646 33:49542 */ {
 }
 
  
 void NetworkableInfoManager::addRef()
-{
+/* RECON: different 33:39410 */ {
     ++m_refCount;
 }
 
@@ -249,7 +249,7 @@ void* NetworkableInfoManager::queryInterface(unsigned int iid) const
 
  
 INetworkableInfo* NetworkableInfoManager::getInfo(const std::string& name) const
-{
+/* RECON: different 33:49713 */ {
     if (name.length() == 0)
         return 0;
 
@@ -290,7 +290,7 @@ void NetworkableInfoManager::deleteInfo(int id)
 
  
 void NetworkableInfoManager::deleteInfo(const INetworkableInfo* info)
-{
+/* RECON: different 33:67823 */ {
     if (info == 0)
         return;
 
@@ -304,7 +304,7 @@ void NetworkableInfoManager::deleteInfo(const INetworkableInfo* info)
  
  
 void NetworkableInfoManager::deleteAllInfos()
-{
+/* RECON: different 33:38971 */ {
     for (std::map<int, INetworkableInfo*>::iterator i = m_infoById.begin(); i != m_infoById.end(); ++i)
     {
          
@@ -331,7 +331,7 @@ void NetworkableInfoManager::setActiveNetworkableInfo(const INetworkableInfo* in
  
  
 INetworkableInfo* NetworkableInfoManager::createNewInfo(const std::string& name)
-{
+/* RECON: different 33:16013 */ {
      
      
      
@@ -371,7 +371,7 @@ INetworkableInfo* NetworkableInfoManager::createNewInfo(const std::string& name)
  
  
 std::list<std::string>& NetworkableInfoManager::getNetworkableInfoList()
-{
+/* RECON: different 33:35324 */ {
     m_networkableInfoList.clear();
     m_networkableInfoList.push_back("");
 
@@ -383,7 +383,7 @@ std::list<std::string>& NetworkableInfoManager::getNetworkableInfoList()
 
  
 const std::string& NetworkableInfoManager::getWorkingFolderAndFile(const std::string& name) const
-{
+/* RECON: different 33:17608 */ {
     static const std::string emptyString;
 
     const INetworkableInfo* info = getInfo(name);
@@ -399,7 +399,7 @@ const std::string& NetworkableInfoManager::getWorkingFolderAndFile(const std::st
 
  
 std::vector<INetworkableInfo*>& NetworkableInfoManager::getAllUsedTemplates() const
-{
+/* RECON: different 33:34185 */ {
     static std::vector<INetworkableInfo*> mUsedTemplates;    
 
     mUsedTemplates.clear();

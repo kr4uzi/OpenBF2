@@ -1,4 +1,4 @@
-#line 1 "Core/Timer.cpp"
+/* RECON: partial 33:3955 */ #line 1 "Core/Timer.cpp"
  
  
  
@@ -39,7 +39,7 @@ long long PerformanceCounter::getFrequency()
  
  
 long long PerformanceCounter::getCount()
-{
+/* RECON: different 33:40135 */ {
 #if defined(_WIN32)
     LARGE_INTEGER count;
     QueryPerformanceCounter(&count);
@@ -61,7 +61,7 @@ Timer::Timer()
     , m_deltaTime(0.0)
     , m_time(0.0)
     , m_secondsPerCount(0.0)
-{
+/* RECON: different 33:39377 33:60238 */ {
     m_secondsPerCount = 1.0 / static_cast<double>(getFrequency());
     reset(0.0);
 }
@@ -69,7 +69,7 @@ Timer::Timer()
  
  
 void Timer::reset(double seconds)
-{
+/* RECON: different 33:60465 */ {
     m_lastCount = getCount();
     m_accumCount = (unsigned int)(int)(seconds / m_secondsPerCount);
     update();
@@ -78,7 +78,7 @@ void Timer::reset(double seconds)
  
  
 void Timer::update()
-{
+/* RECON: different 33:54356 */ {
     long long count = getCount();
     long long delta = count - m_lastCount;
     double scale = m_secondsPerCount;
@@ -89,14 +89,14 @@ void Timer::update()
 }
 
 double Timer::getDeltaTime() const
-{
+/* RECON: unverified */ {
     return m_deltaTime;
 }
 
  
  
 double Timer::getTime() const
-{
+/* RECON: unverified */ {
     return m_time;
 }
 

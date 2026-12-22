@@ -1,4 +1,4 @@
-#line 1 "Game/GameEvents/CommanderEvent.h"
+/* RECON: partial */ #line 1 "Game/GameEvents/CommanderEvent.h"
  
  
  
@@ -30,8 +30,8 @@ enum CommanderEventTypes
      
      
     CommanderEvent(CommanderEventTypes type, int teamId, int playerId);
-    CommanderEvent() : m_commanderEventId(0), m_teamId(0), m_playerId(0) {}
-    virtual ~CommanderEvent() {}
+    CommanderEvent() : m_commanderEventId(0), m_teamId(0), m_playerId(0) /* RECON: unverified */ {}
+    virtual ~CommanderEvent() /* RECON: unverified */ {}
 
     virtual int  getType() const;                             
     virtual void executeClient();

@@ -1,4 +1,4 @@
-#line 1 "IO/Resource/NullResourceManager.cpp"
+/* RECON: partial 33:4500 */ #line 1 "IO/Resource/NullResourceManager.cpp"
  
 
 #include "NullResourceManager.h"
@@ -31,7 +31,7 @@ int NullResourceManager::getRef()
 
  
 int NullResourceManager::release()
-{
+/* RECON: different 33:54177 */ {
     const int count = m_refCount - 1;
     const bool dead = (m_refCount == 1);
     m_refCount = count;

@@ -1,4 +1,4 @@
-#line 1 "Scene/Object/WindManager.cpp"
+/* RECON: partial 33:3058 */ #line 1 "Scene/Object/WindManager.cpp"
  
  
  
@@ -24,7 +24,7 @@ WindManager::WindManager()
     , m_unknown14()                      
     , m_affectorsInRange()               
     , m_globalWindSpeed(0.0f)            
-{
+/* RECON: different 33:32562 33:41459 */ {
     m_globalWindDirection.x = 0.0f;
     m_globalWindDirection.z = 1.0f;      
     m_globalWindDirection.y = 0.0f;
@@ -36,7 +36,7 @@ WindManager::WindManager()
 
  
 WindManager::~WindManager()
-{
+/* RECON: different 33:21895 33:25094 33:60057 */ {
 }
 
  
@@ -131,7 +131,7 @@ float WindManager::getGlobalWindSpeed() const
  
  
 void WindManager::setGlobalWindSpeed(float speed)
-{
+/* RECON: different 33:51915 */ {
     m_globalWindSpeed = speed;                               
 
     m_globalWind.x = m_globalWindDirection.x * speed;
@@ -155,7 +155,7 @@ const Vec3& WindManager::getGlobalWindDirection() const
  
  
 void WindManager::setGlobalWindDirection(const Vec3& direction)
-{
+/* RECON: different 33:31072 */ {
     m_globalWindDirection.x = direction.x;
     m_globalWindDirection.y = direction.y;
     m_globalWindDirection.z = direction.z;
@@ -201,7 +201,7 @@ void WindManager::update(float deltaTime)
 
 const std::set<IWindAffector*>& WindManager::getWindAffectors(
     const Vec3& position, float radius) const
-{
+/* RECON: different 33:43923 */ {
     m_affectorsInRange.clear();
     for (std::set<IWindAffector*>::const_iterator it = m_windAffectors.begin();
          it != m_windAffectors.end(); ++it)
@@ -222,7 +222,7 @@ const std::set<IWindAffector*>& WindManager::getWindAffectors(
 }
 
 Vec3 WindManager::getWind(const Vec3& position) const
-{
+/* RECON: different 33:23175 */ {
      
     Vec3 result(
         m_globalWindDirection.x * m_globalWindSpeed,
@@ -245,7 +245,7 @@ Vec3 WindManager::getWind(const Vec3& position) const
 void WindManager::getWindDirectionAndSpeed(const Vec3& position,
                                            Vec3& direction,
                                            float& speed) const
-{
+/* RECON: different 33:43787 */ {
     const std::set<IWindAffector*>& affectors = getWindAffectors(position, 0.0f);
     if (affectors.empty())
     {
@@ -296,7 +296,7 @@ void WindManager::getWindDirectionAndSpeed(const Vec3& position,
  
  
 IBase* WindManager::create(unsigned int iid, IBase* outer)
-{
+/* RECON: different 33:30768 */ {
     if (outer != 0)
         return 0;
 

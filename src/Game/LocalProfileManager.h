@@ -1,4 +1,4 @@
-#line 1 "Game/LocalProfileManager.h"
+/* RECON: partial */ #line 1 "Game/LocalProfileManager.h"
  
  
  
@@ -15,7 +15,7 @@ namespace dice { namespace hfe {
 
 struct LocalProfile {
     LocalProfile();  
-    ~LocalProfile() {}  
+    ~LocalProfile() /* RECON: unverified */ {}  
     std::string name;         
     std::string profileName;  
     std::string nick;         

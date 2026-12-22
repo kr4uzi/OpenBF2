@@ -1,4 +1,4 @@
-#line 1 "External/GameSpy/common/gsPlatformSocket.c"
+/* RECON: partial 33:5417 */ #line 1 "External/GameSpy/common/gsPlatformSocket.c"
 ///////////////////////////////////////////////////////////////////////////////
 ///////////////////////////////////////////////////////////////////////////////
 #include "gsPlatformSocket.h"
@@ -49,7 +49,7 @@
 ///////////////////////////////////////////////////////////////////////////////
 ///////////////////////////////////////////////////////////////////////////////
 int SetSockBlocking(SOCKET sock, int isblocking)
-{
+/* RECON: different 33:32620 */ {
 	int rcode;
 
 #if defined(_REVOLUTION)
@@ -132,7 +132,7 @@ int SetSockBlocking(SOCKET sock, int isblocking)
 }
 
 int SetSockBroadcast(SOCKET sock)
-{
+/* RECON: different 33:41449 */ {
 #if !defined(INSOCK) && !defined(_NITRO) && !defined(_REVOLUTION)
 	int optval = 1;
 	if(setsockopt(sock, SOL_SOCKET, SO_BROADCAST, (char *)&optval, sizeof(optval)) != 0)
@@ -145,7 +145,7 @@ int SetSockBroadcast(SOCKET sock)
 }
 
 int DisableNagle(SOCKET sock)
-{
+/* RECON: different 33:29340 */ {
 #if defined(_WIN32) || defined(_UNIX)
 	int rcode;
 	int noDelay = 1;
@@ -163,14 +163,14 @@ int DisableNagle(SOCKET sock)
 
 #ifndef INSOCK
 	int SetReceiveBufferSize(SOCKET sock, int size)
-	{
+	/* RECON: different 33:45387 */ {
 		int rcode;
 		rcode = setsockopt(sock, SOL_SOCKET, SO_RCVBUF, (const char *)&size, sizeof(int));
 		return gsiSocketIsNotError(rcode);
 	}
 
 	int SetSendBufferSize(SOCKET sock, int size)
-	{
+	/* RECON: different 33:14885 */ {
 		int rcode;
 		rcode = setsockopt(sock, SOL_SOCKET, SO_SNDBUF, (const char *)&size, sizeof(int));
 		return gsiSocketIsNotError(rcode);
@@ -193,7 +193,7 @@ int DisableNagle(SOCKET sock)
 	}
 
 	int GetSendBufferSize(SOCKET sock)
-	{
+	/* RECON: different 33:58429 */ {
 		int rcode;
 		int size;
 		int len;
@@ -219,7 +219,7 @@ int DisableNagle(SOCKET sock)
 
 #if !defined(_NITRO) && !defined(INSOCK) && !defined(_REVOLUTION)
 	int GSISocketSelect(SOCKET theSocket, int* theReadFlag, int* theWriteFlag, int* theExceptFlag)
-	{
+	/* RECON: different 33:15957 */ {
 		fd_set aReadSet;
 		fd_set aWriteSet;
 		fd_set aExceptSet;
@@ -310,7 +310,7 @@ int DisableNagle(SOCKET sock)
 
 // Return 1 for immediate recv, otherwise 0
 int CanReceiveOnSocket(SOCKET sock)
-{
+/* RECON: different 33:38222 */ {
 	int aReadFlag = 0;
 	if (1 == GSISocketSelect(sock, &aReadFlag, NULL, NULL))
 		return aReadFlag;
@@ -321,7 +321,7 @@ int CanReceiveOnSocket(SOCKET sock)
 
 // Return 1 for immediate send, otherwise 0
 int CanSendOnSocket(SOCKET sock)
-{
+/* RECON: different 33:58656 */ {
 	int aWriteFlag = 0;
 	if (1 == GSISocketSelect(sock, NULL, &aWriteFlag, NULL))
 		return aWriteFlag;
@@ -689,19 +689,19 @@ gsi_u32 gsiGetBroadcastIP(void)
 static gsiHostRedirectFunc gsiHostRedirect = NULL;
 
 void gsiSetHostRedirect(gsiHostRedirectFunc redirect)
-{
+/* RECON: unverified */ {
 	gsiHostRedirect = redirect;
 }
 
 const char * gsiRedirectHostname(const char * hostname)
-{
+/* RECON: unverified */ {
 	if(!gsiHostRedirect || !hostname)
 		return hostname;
 	return gsiHostRedirect(hostname);
 }
 
 HOSTENT * gsiGetHostByName(const char * hostname)
-{
+/* RECON: unverified */ {
 	const char * lookup = gsiRedirectHostname(hostname);
 	if(!lookup)
 		return NULL;

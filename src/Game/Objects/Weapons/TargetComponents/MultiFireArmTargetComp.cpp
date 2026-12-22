@@ -1,4 +1,4 @@
-#line 1 "Game/Objects/Weapons/TargetComponents/MultiFireArmTargetComp.cpp"
+/* RECON: partial 33:2415 */ #line 1 "Game/Objects/Weapons/TargetComponents/MultiFireArmTargetComp.cpp"
  
  
  
@@ -30,7 +30,7 @@ namespace world {
 namespace {
 
 IPlayerControlObject* findPco(IObject* object)
-{
+/* RECON: unverified */ {
     for (; object; object = object->getParent())
     {
         IPlayerControlObject* const result = static_cast<IPlayerControlObject*>(
@@ -42,7 +42,7 @@ IPlayerControlObject* findPco(IObject* object)
 }
 
 GenericProjectile* projectileFromObject(IObject* object)
-{
+/* RECON: unverified */ {
     if (!object || !object->queryInterface(IID_IProjectileObject))
         return 0;
     return static_cast<GenericProjectile*>(object);
@@ -78,7 +78,7 @@ int MultiFireArmTargetComp::release()
 }
 
 void* MultiFireArmTargetComp::queryInterface(unsigned int iid) const
-{
+/* RECON: different 33:31442 */ {
     MultiFireArmTargetComp* const self = const_cast<MultiFireArmTargetComp*>(this);
     if (iid == IID_IBase || iid == IID_IObjectComponent)
         return self;
@@ -98,7 +98,7 @@ bool MultiFireArmTargetComp::busy()
 }
 
 void MultiFireArmTargetComp::updateComponent(float, unsigned int)
-{
+/* RECON: different 33:11059 */ {
     IPlayer* const player = firearm()->getPlayer();
 
     if (m_multiTemplate->getTargetSystem() == TSLaserGuided)
@@ -211,7 +211,7 @@ void MultiFireArmTargetComp::updateComponent(float, unsigned int)
 }
 
 void MultiFireArmTargetComp::setTargetObject(IObject* target, bool locked, IObject* vehicle)
-{
+/* RECON: different 33:64044 */ {
     const bool changed = target != getTargetObject();
     TargetComp::setTargetObject(target, locked, vehicle);
 
@@ -225,7 +225,7 @@ void MultiFireArmTargetComp::setTargetObject(IObject* target, bool locked, IObje
 }
 
 bool MultiFireArmTargetComp::requestFire(bool released, bool alternate)
-{
+/* RECON: different 33:39925 */ {
     if (!m_multiTemplate->getOnLockChangeToWeaponName().empty() && !m_onLockWeapon)
     {
         WeaponInitEvent event;
@@ -236,7 +236,7 @@ bool MultiFireArmTargetComp::requestFire(bool released, bool alternate)
 }
 
 void MultiFireArmTargetComp::postFire(WeaponFireEvent& event)
-{
+/* RECON: different 33:51981 */ {
     TargetComp::postFire(event);
     if (!event.projectile)
         return;
@@ -275,7 +275,7 @@ void MultiFireArmTargetCompTemplate::addRef() { ++m_leafRefCount; }
 int MultiFireArmTargetCompTemplate::getRef() { return m_leafRefCount; }
 
 int MultiFireArmTargetCompTemplate::release()
-{
+/* RECON: different 33:58618 */ {
     int remaining = m_leafRefCount; --remaining; m_leafRefCount = remaining;
     if (remaining == 0)
         delete this;
@@ -283,7 +283,7 @@ int MultiFireArmTargetCompTemplate::release()
 }
 
 void* MultiFireArmTargetCompTemplate::queryInterface(unsigned int iid) const
-{
+/* RECON: different 33:35966 */ {
     MultiFireArmTargetCompTemplate* const self =
         const_cast<MultiFireArmTargetCompTemplate*>(this);
     if (iid == IID_IBase || iid == IID_IObjectTemplateComponent || iid == IID_IWeaponCompTemplate)
@@ -304,7 +304,7 @@ IObjectComponent* MultiFireArmTargetCompTemplate::createComponent()
 }
 
 void* MultiFireArmTargetCompTemplate::queryImplementation(unsigned int classId)
-{
+/* RECON: different 33:21923 */ {
     if (classId == CID_MultiFireArmTargetCompTemplate || classId == CID_TargetCompTemplate)
         return this;
     return 0;
@@ -326,7 +326,7 @@ void MultiFireArmTargetCompTemplate::setLoseLockDelay(float seconds)
 }
 
 bool MultiFireArmTargetCompTemplate::makeScript(io::IStream* stream)
-{
+/* RECON: different 33:30431 */ {
     if (!TargetCompTemplate::makeScript(stream))
         return false;
 
@@ -345,3 +345,22 @@ bool MultiFireArmTargetCompTemplate::makeScript(io::IStream* stream)
 }  
 }  
 }  
+/* RECON: missing 33:15438 _ZThn16_NK4dice3hfe5world10TargetComp14getTargetInputEv */
+/* RECON: missing 33:17691 _ZThn16_N4dice3hfe5world10TargetComp20setCurrentProjectileEPNS1_7IObjectE */
+/* RECON: missing 33:18067 dice::hfe::world::TargetComp::destroy */
+/* RECON: missing 33:19733 dice::hfe::world::TargetCompTemplate::getInterfaceID */
+/* RECON: missing 33:20228 dice::hfe::world::TargetComp::fireStop */
+/* RECON: missing 33:23874 dice::hfe::world::TargetComp::projectileWasReset */
+/* RECON: missing 33:23983 _ZThn16_NK4dice3hfe5world10TargetComp13getProjectileEv */
+/* RECON: missing 33:25058 dice::hfe::world::TargetCompTemplate::objectCreated */
+/* RECON: missing 33:34567 _ZThn16_N4dice3hfe5world10TargetComp18setTargetDirectionENS0_4Vec3ES3_ */
+/* RECON: missing 33:35805 dice::hfe::world::TargetComp::getTargetInput */
+/* RECON: missing 33:42139 dice::hfe::world::TargetComp::setCurrentProjectile */
+/* RECON: missing 33:44147 dice::hfe::world::TargetComp::setTargetDirection */
+/* RECON: missing 33:45346 dice::hfe::world::TargetCompTemplate::objectDestroyed */
+/* RECON: missing 33:48027 _ZThn16_N4dice3hfe5world10TargetComp7destroyEv */
+/* RECON: missing 33:50639 dice::hfe::world::TargetComp::getProjectile */
+/* RECON: missing 33:51143 _ZThn16_N4dice3hfe5world10TargetComp8fireStopEb */
+/* RECON: missing 33:57041 _ZThn16_N4dice3hfe5world10TargetComp18projectileWasResetEPNS1_7IObjectE */
+/* RECON: missing 33:59927 dice::hfe::world::TargetCompTemplate::setTemplate */
+/* RECON: missing 33:65835 dice::hfe::world::TargetComp::getLaunched */

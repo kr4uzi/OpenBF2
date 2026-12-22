@@ -1,4 +1,4 @@
-#line 1 "Game/Objects/IPlayer.cpp"
+/* RECON: partial 33:2996 */ #line 1 "Game/Objects/IPlayer.cpp"
  
 
 #include "IPlayer.h"
@@ -17,7 +17,7 @@ IPlayer::IPlayer()
  
  
 IPlayer::~IPlayer()
-{
+/* RECON: different 33:26264 33:40447 33:64417 */ {
     WeakPtr<IPlayer>::Ctrl* control = m_weakControl;
     if (control)
     {
@@ -29,7 +29,7 @@ IPlayer::~IPlayer()
 
  
 WeakPtr<IPlayer> IPlayer::getWeakPtr()
-{
+/* RECON: different 33:14111 */ {
     if (!m_weakControl)
     {
         m_weakControl = static_cast<WeakPtr<IPlayer>::Ctrl*>(
@@ -61,3 +61,4 @@ Flag32Bits<world::IPlayer> g_playerFlagBit3(3);
 
 }  
 }  
+/* RECON: missing 33:13411 dice::hfe::Flag32Bits */

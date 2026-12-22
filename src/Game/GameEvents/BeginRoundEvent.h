@@ -1,4 +1,4 @@
-#line 1 "Game/GameEvents/BeginRoundEvent.h"
+/* RECON: partial */ #line 1 "Game/GameEvents/BeginRoundEvent.h"
  
  
  
@@ -21,8 +21,8 @@ public:
                     bool noVehicles, bool executeLocally);
 
      
-    BeginRoundEvent() {}
-    virtual ~BeginRoundEvent() {}
+    BeginRoundEvent() /* RECON: unverified */ {}
+    virtual ~BeginRoundEvent() /* RECON: different 33:30641 33:35882 */ {}
 
     virtual int  getType() const;                            
     virtual void executeClient();

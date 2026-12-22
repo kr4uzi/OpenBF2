@@ -1,0 +1,9 @@
+{
+  "edits": [
+    {
+      "new": "#ifndef GAME_DEMOAVAILABLEINFO_H\n#define GAME_DEMOAVAILABLEINFO_H\n\n#include <string>\n#include <vector>\n\nnamespace dice {\nnamespace hfe {\n\nclass DemoAvailableInfo\n{\npublic:\n    DemoAvailableInfo();\n\n    void clear();\n    const std::string& getUrl() const;\n    void setUrl(const std::string& url);\n    const std::string& getMapName() const;\n    void setMapName(const std::string& mapName);\n\n    void setFromDataBlock(const void* data, unsigned int size);\n    const void* getNetBuffer();\n    unsigned int getNetBufferSize();\n\nprivate:\n    void updateNetBuffer();\n\n    std::string m_url;\n    std::string m_mapName;\n    bool m_dirty;\n    std::vector<unsigned char> m_netBuffer;\n};\n\n}\n}\n\n#endif\n",
+      "old": null
+    }
+  ],
+  "version": 1
+}

@@ -1,4 +1,4 @@
-#line 1 "IO/Stream/MemStream.cpp"
+/* RECON: partial 33:4677 */ #line 1 "IO/Stream/MemStream.cpp"
  
 
 #include "MemStream.h"
@@ -61,7 +61,7 @@ MemStream::MemStream()
  
  
 MemStream::~MemStream()
-{
+/* RECON: different 33:41290 33:59974 33:65617 */ {
     if (m_buffer)
         delete[] m_buffer;
 }
@@ -74,7 +74,7 @@ int  MemStream::getRef() { return m_refCount; }
  
 int MemStream::release()
 {
-    const int remaining = --m_refCount;
+    int remaining = m_refCount; --remaining; m_refCount = remaining;
     if (remaining == 0)
         delete this;
     return remaining;
@@ -82,7 +82,7 @@ int MemStream::release()
 
  
 void* MemStream::queryInterface(unsigned int iid) const
-{
+/* RECON: different 33:50373 */ {
     MemStream* self = const_cast<MemStream*>(this);
 
     if (iid == IID_IBase || iid == IID_IStream || iid == IID_INonlinearStream ||
@@ -99,7 +99,7 @@ void* MemStream::queryInterface(unsigned int iid) const
 
  
 unsigned int MemStream::read(void* dest, unsigned int n)
-{
+/* RECON: different 33:13234 */ {
     if (!n)
         return 0;
 
@@ -115,7 +115,7 @@ unsigned int MemStream::read(void* dest, unsigned int n)
  
  
 unsigned int MemStream::write(const void* src, unsigned int n)
-{
+/* RECON: different 33:32759 */ {
     if (!n)
         return 0;
 
@@ -201,7 +201,7 @@ unsigned int MemStream::getSizeLimit()               { return m_sizeLimit; }
  
  
 void MemStream::setMaxSize(unsigned int n)
-{
+/* RECON: different 33:35232 */ {
     m_buffer = new char[n];
     m_maxSize = n;
 }
@@ -214,7 +214,7 @@ unsigned int MemStream::getMaxSize() { return m_maxSize; }
  
 
 IAsyncResult* MemStream::beginRead(void* dest, unsigned int offset, unsigned int n)
-{
+/* RECON: different 33:55296 */ {
     memcpy(dest, m_buffer + offset, n);
     return new DummySyncResult<unsigned int>(n);
 }
@@ -222,19 +222,19 @@ IAsyncResult* MemStream::beginRead(void* dest, unsigned int offset, unsigned int
  
  
 unsigned int MemStream::endRead(IAsyncResult* result)
-{
+/* RECON: different 33:59636 */ {
     return static_cast<DummySyncResult<unsigned int>*>(result)->getValue();
 }
 
 IAsyncResult* MemStream::beginWrite(const void* src, unsigned int offset, unsigned int n)
-{
+/* RECON: different 33:49311 */ {
     memcpy(m_buffer + offset, src, n);
     return new DummySyncResult<unsigned int>(n);
 }
 
  
 unsigned int MemStream::endWrite(IAsyncResult* result)
-{
+/* RECON: different 33:46362 */ {
     return static_cast<DummySyncResult<unsigned int>*>(result)->getValue();
 }
 

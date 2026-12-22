@@ -1,4 +1,4 @@
-#line 1 "Physics/MMCell.h"
+/* RECON: partial */ #line 1 "Physics/MMCell.h"
  
  
  
@@ -44,7 +44,7 @@ public:
     virtual void* getSound(int index, bool b)                           = 0;     
 };
 
-inline IMMCell::~IMMCell() {}
+inline IMMCell::~IMMCell() /* RECON: unverified */ {}
 
  
 class MMCell : public IMMCell

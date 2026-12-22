@@ -1,4 +1,4 @@
-#line 1 "AI/AIInterface/BFKnowledge/IAIObjectPlugIn.h"
+/* RECON: partial */ #line 1 "AI/AIInterface/BFKnowledge/IAIObjectPlugIn.h"
  
  
  
@@ -43,7 +43,7 @@ class IAIObjectArmament : public IAIObjectPlugIn
 {
 public:
      
-    explicit IAIObjectArmament(IAIObject* object) : m_object(object) {}
+    explicit IAIObjectArmament(IAIObject* object) : m_object(object) /* RECON: unverified */ {}
     virtual ~IAIObjectArmament() = 0;
 
     virtual int isAntiAircraft() const = 0;                                      
@@ -63,7 +63,7 @@ protected:
       IAIObject* m_object;
 };
 
-inline IAIObjectArmament::~IAIObjectArmament() {}
+inline IAIObjectArmament::~IAIObjectArmament() /* RECON: unverified */ {}
 
  
  
@@ -71,8 +71,8 @@ inline IAIObjectArmament::~IAIObjectArmament() {}
 class IAIObjectControlInfo : public IAIObjectPlugIn
 {
 public:
-    explicit IAIObjectControlInfo(IAIObject* object) : m_object(object) {}
-    virtual ~IAIObjectControlInfo() {}
+    explicit IAIObjectControlInfo(IAIObject* object) : m_object(object) /* RECON: unverified */ {}
+    virtual ~IAIObjectControlInfo() /* RECON: unverified */ {}
 
     virtual unsigned long long getDriveControls() const = 0;                     
     virtual io::PlayerInputMap getDriveThrottleControl() const = 0;              
@@ -135,8 +135,8 @@ class IAIObjectCover : public IAIObjectPlugIn
 {
 public:
      
-    explicit IAIObjectCover(IAIObject* object) : m_object(object) {}
-    virtual ~IAIObjectCover() {}
+    explicit IAIObjectCover(IAIObject* object) : m_object(object) /* RECON: unverified */ {}
+    virtual ~IAIObjectCover() /* RECON: unverified */ {}
 
      
      
@@ -165,8 +165,8 @@ protected:
 class IAIObjectMobile : public IAIObjectPlugIn
 {
 public:
-    explicit IAIObjectMobile(IAIObject* object) : m_object(object) {}
-    virtual ~IAIObjectMobile() {}
+    explicit IAIObjectMobile(IAIObject* object) : m_object(object) /* RECON: unverified */ {}
+    virtual ~IAIObjectMobile() /* RECON: unverified */ {}
 
     virtual const Vec3& getSpeed() = 0;                                          
     virtual const Vec3& getRotationalSpeed() = 0;                                
@@ -198,8 +198,8 @@ class IAIObjectPhysical : public IAIObjectPlugIn
 {
 public:
      
-    explicit IAIObjectPhysical(IAIObject* object) : m_object(object) {}
-    virtual ~IAIObjectPhysical() {}
+    explicit IAIObjectPhysical(IAIObject* object) : m_object(object) /* RECON: unverified */ {}
+    virtual ~IAIObjectPhysical() /* RECON: unverified */ {}
 
     virtual float getHealth() = 0;                                               
     virtual float getMaxHealth() const = 0;                                      
@@ -237,8 +237,8 @@ protected:
 class IAIObjectUnit : public IAIObjectPlugIn
 {
 public:
-    explicit IAIObjectUnit(IAIObject* object) : m_object(object) {}
-    virtual ~IAIObjectUnit() {}
+    explicit IAIObjectUnit(IAIObject* object) : m_object(object) /* RECON: unverified */ {}
+    virtual ~IAIObjectUnit() /* RECON: unverified */ {}
 
     virtual int getAmmo() const = 0;                                             
     virtual int getMaxAmmo() const = 0;                                          

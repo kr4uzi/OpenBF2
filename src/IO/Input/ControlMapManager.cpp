@@ -1,4 +1,4 @@
-#line 1 "IO/Input/ControlMapManager.cpp"
+/* RECON: partial 33:4704 */ #line 1 "IO/Input/ControlMapManager.cpp"
  
 
 #include "ControlMapManager.h"
@@ -32,13 +32,13 @@ ControlMapManager::ControlMapManager()
     , m_nextId(0)
     , m_byName(3011)             
     , m_active(0)
-{
+/* RECON: different 33:22697 33:46248 */ {
 }
 
  
  
 ControlMapManager::~ControlMapManager()
-{
+/* RECON: different 33:37150 33:51596 33:60761 */ {
      
 }
 
@@ -59,7 +59,7 @@ int ControlMapManager::getRef()
  
  
 int ControlMapManager::release()
-{
+/* RECON: different 33:15161 */ {
     const int count = m_refCount - 1;
     const bool dead = (m_refCount == 1);
     m_refCount = count;
@@ -84,7 +84,7 @@ void* ControlMapManager::queryInterface(unsigned int iid) const
 
  
 void ControlMapManager::update(float deltaTime)
-{
+/* RECON: different 33:31961 */ {
     for (std::map<int, IControlMap*>::iterator it = m_byId.begin(); it != m_byId.end(); ++it)
         it->second->update(deltaTime);           
 }
@@ -92,7 +92,7 @@ void ControlMapManager::update(float deltaTime)
  
  
 IControlMap* ControlMapManager::create(const std::string& name)
-{
+/* RECON: different 33:23307 */ {
     if (m_byName.exists(name, m_byName.bucketOf(name)))          
     {
         const IControlMap* existing = 0;
@@ -123,7 +123,7 @@ IControlMap* ControlMapManager::create(const std::string& name)
 
  
 IControlMap* ControlMapManager::getControlMap(const std::string& name) const
-{
+/* RECON: different 33:64883 */ {
     const IControlMap* map = 0;                  
     if (name.empty())
         return 0;
@@ -156,7 +156,7 @@ void ControlMapManager::deleteControlMap(int id)
 
  
 void ControlMapManager::deleteControlMap(const IControlMap* map)
-{
+/* RECON: different 33:42608 */ {
     if (!map)
         return;
     m_byName.remove(map->getName());
@@ -203,7 +203,7 @@ const int gameInputAllowDuplicate[] = {
 
  
 bool ControlMapManager::allowDuplicate(int id, bool playerMap)
-{
+/* RECON: different 33:28324 */ {
     if (playerMap)
     {
         for (int i = 0; playerInputAllowDuplicate[i] != PINone; ++i)
@@ -230,7 +230,7 @@ bool ControlMapManager::allowDuplicate(int id, bool playerMap)
  
 int ControlMapManager::mapNextInput(IControlMap* map, int id, bool alternate, bool isAxis,
                                     bool negative, bool playerMap, std::string& out)
-{
+/* RECON: different 33:54561 */ {
     if (map == 0)
         return 2;
 
@@ -404,7 +404,7 @@ const int gameInputPushAndHold[] = {
  
  
 float ControlMapManager::getRepeatRate(int id, bool playerMap)
-{
+/* RECON: different 33:42769 */ {
     float rate = 10000.0f;                                   
 
     if (playerMap)
@@ -425,7 +425,7 @@ float ControlMapManager::getRepeatRate(int id, bool playerMap)
  
  
 void ControlMapManager::applyActive()
-{
+/* RECON: different 33:45051 */ {
     IControlMap* active = m_active;
 
     IControlMapManager* self =
@@ -449,7 +449,7 @@ void ControlMapManager::applyActive()
 
  
 IBase* ControlMapManager::create(unsigned int iid, IBase* outer)
-{
+/* RECON: different 33:27618 */ {
     if (outer != 0)
         return 0;
 

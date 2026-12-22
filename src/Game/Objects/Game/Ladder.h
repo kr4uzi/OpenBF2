@@ -1,4 +1,4 @@
-#line 1 "Game/Objects/Game/Ladder.h"
+/* RECON: partial */ #line 1 "Game/Objects/Game/Ladder.h"
  
  
 
@@ -68,7 +68,7 @@ public:
     Vec3  snapSoldierPosToLadder(const Vec3& position);       
     int   checkCollision(const Mat4& transform, LadderContainer* container);
 
-    int   getLadderId() const                        { return m_ladderId; }
+    int   getLadderId() const                        /* RECON: unverified */ { return m_ladderId; }
 
      
      

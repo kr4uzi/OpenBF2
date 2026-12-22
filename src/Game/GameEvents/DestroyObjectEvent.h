@@ -1,4 +1,4 @@
-#line 1 "Game/GameEvents/DestroyObjectEvent.h"
+/* RECON: partial */ #line 1 "Game/GameEvents/DestroyObjectEvent.h"
 #ifndef GAME_GAMEEVENTS_DESTROYOBJECTEVENT_H
 #define GAME_GAMEEVENTS_DESTROYOBJECTEVENT_H
 
@@ -15,10 +15,10 @@ public:
     explicit DestroyObjectEvent(unsigned short netId)
         : GameEvent()
         , m_netId(netId)
-    {
+    /* RECON: unverified */ {
     }
-    DestroyObjectEvent() : m_netId(0) {}
-    virtual ~DestroyObjectEvent() {}
+    DestroyObjectEvent() : m_netId(0) /* RECON: unverified */ {}
+    virtual ~DestroyObjectEvent() /* RECON: different 33:15620 33:25295 */ {}
 
     virtual int getType() const { return GEDestroyObject; }
     virtual void logInfo(bool, int);

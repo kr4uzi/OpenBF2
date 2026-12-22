@@ -1,4 +1,4 @@
-#line 1 "AI/AIInterface/Main/AIConnection.cpp"
+/* RECON: partial 33:4143 */ #line 1 "AI/AIInterface/Main/AIConnection.cpp"
  
 
 #include "AIConnection.h"
@@ -23,7 +23,7 @@ namespace ai {
  
 struct AIConnectionData
 {
-    AIConnectionData() : m_lib(0), m_ai(0) {}
+    AIConnectionData() : m_lib(0), m_ai(0) /* RECON: unverified */ {}
 
     void* m_lib;       
     void* m_ai;        
@@ -33,13 +33,13 @@ struct AIConnectionData
 AIConnection::AIConnection()
     : m_refCount(1)
     , m_data(new AIConnectionData)
-{
+/* RECON: different 33:17708 33:22419 */ {
     m_data->m_lib = 0;
 }
 
  
 AIConnection::~AIConnection()
-{
+/* RECON: different 33:32306 33:37011 33:48402 */ {
     clear();                                     
     delete m_data;
 }
@@ -79,7 +79,7 @@ void* AIConnection::queryInterface(unsigned int iid) const
  
  
 bool AIConnection::init(std::string& libraryName)
-{
+/* RECON: different 33:42550 */ {
     m_data->m_lib = LoadLibraryBf(libraryName.c_str());
 
     if (m_data->m_lib)
@@ -104,7 +104,7 @@ bool AIConnection::init(std::string& libraryName)
  
  
 bool AIConnection::clear()
-{
+/* RECON: different 33:19525 */ {
     if (m_data->m_ai)
         static_cast<IAIInstance*>(m_data->m_ai)->clear();
     m_data->m_ai = 0;
@@ -128,7 +128,7 @@ void* AIConnection::getAI()
  
  
 IAIConnection::~IAIConnection()
-{
+/* RECON: different 33:38568 33:42724 33:48004 */ {
 }
 
  

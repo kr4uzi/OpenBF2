@@ -23,6 +23,18 @@
     {
       "new": "\tconst TiXmlNode* constThis = this;\n\tTiXmlDocument* document = (TiXmlDocument*)constThis->GetDocument();\n\tif ( !p || !*p || !StringEqual( p, \"<?xml\", true, _encoding ) )\n",
       "old": "\tTiXmlDocument* document = GetDocument();\n\tif ( !p || !*p || !StringEqual( p, \"<?xml\", true, _encoding ) )\n"
+    },
+    {
+      "new": "const char* TiXmlElement::Parse( const char* p, TiXmlParsingData* data, TiXmlEncoding encoding )\n{\n\tp = SkipWhiteSpace( p, encoding );\n\tconst TiXmlNode* constThis = this;\n\tTiXmlDocument* document = (TiXmlDocument*)constThis->GetDocument();\n",
+      "old": "const char* TiXmlElement::Parse( const char* p, TiXmlParsingData* data, TiXmlEncoding encoding )\n{\n\tp = SkipWhiteSpace( p, encoding );\n\tTiXmlDocument* document = GetDocument();\n"
+    },
+    {
+      "new": "\tconst TiXmlNode* constThis = this;\n\tTiXmlDocument* doc = (TiXmlDocument*)constThis->GetDocument();\n\tp = SkipWhiteSpace( p, encoding );\n",
+      "old": "\tTiXmlDocument* doc = GetDocument();\n\tp = SkipWhiteSpace( p, encoding );\n"
+    },
+    {
+      "new": "\tconst TiXmlNode* constThis = this;\n\tTiXmlDocument* document = (TiXmlDocument*)constThis->GetDocument();\n\n\tconst char* pWithWhiteSpace = p;\n",
+      "old": "\tTiXmlDocument* document = GetDocument();\n\n\tconst char* pWithWhiteSpace = p;\n"
     }
   ],
   "version": 1

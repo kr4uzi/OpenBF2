@@ -1,4 +1,4 @@
-#line 1 "Game/Utility/SimpleParser.cpp"
+/* RECON: partial 33:1105 */ #line 1 "Game/Utility/SimpleParser.cpp"
  
 
 #include "SimpleParser.h"
@@ -19,7 +19,7 @@ namespace {
  
 void assignValue(std::string* value, const std::string& str, std::string::size_type begin,
                  std::string::size_type count)
-{
+/* RECON: unverified */ {
     const char* text = str.c_str() + begin;
     const char* nul = static_cast<const char*>(std::memchr(text, 0, count));
     value->assign(text, nul ? static_cast<std::string::size_type>(nul - text) : count);
@@ -30,7 +30,7 @@ void assignValue(std::string* value, const std::string& str, std::string::size_t
  
 SimpleParser::SimpleParser(char optionPrefix)
     : myOptionPrefix(optionPrefix)
-{
+/* RECON: unverified */ {
 }
 
  
@@ -50,7 +50,7 @@ void SimpleParser::remove(int id)
 
  
 bool SimpleParser::getKey(const std::string& str, int* keyId, std::string* value)
-{
+/* RECON: different 33:23790 */ {
     *keyId = -1;                                               
 
      
@@ -100,7 +100,7 @@ bool SimpleParser::getKey(const std::string& str, int* keyId, std::string* value
 
  
 bool SimpleParser::parseString(const std::string& str, std::list<std::pair<int, std::string> >& keyList)
-{
+/* RECON: different 33:40997 */ {
     keyList.clear();
     int numFound = 0;
     int keyId;
@@ -124,7 +124,7 @@ bool SimpleParser::parseString(const std::string& str, std::list<std::pair<int, 
 
  
 void SimpleParser::showHelp(const std::string& appName)
-{
+/* RECON: different 33:45335 */ {
     std::stringstream help;    
                                
 

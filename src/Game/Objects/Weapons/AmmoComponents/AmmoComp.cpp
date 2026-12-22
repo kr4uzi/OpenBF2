@@ -1,4 +1,4 @@
-#line 1 "Game/Objects/Weapons/AmmoComponents/AmmoComp.cpp"
+/* RECON: partial 33:2286 */ #line 1 "Game/Objects/Weapons/AmmoComponents/AmmoComp.cpp"
  
 
 #include "AmmoComp.h"
@@ -32,7 +32,7 @@ namespace {
  
  
 int weaponFireEventRounds(const WeaponFireEvent& event)
-{
+/* RECON: unverified */ {
     return event.fireCount;
 }
 
@@ -53,7 +53,7 @@ const unsigned int kRefillCarryTicks = 30;
 
 }  
 
-IWeaponAmmoComp::~IWeaponAmmoComp() {}
+IWeaponAmmoComp::~IWeaponAmmoComp() /* RECON: different 33:19981 33:52707 */ {}
 
 void IWeaponAmmoComp::reload(ReloadState) {}
 void IWeaponAmmoComp::postReload() {}
@@ -85,7 +85,7 @@ AmmoComp::AmmoComp(AmmoCompTemplate* objectTemplate)
     , m_autoReloadPending(false)
     , m_linkedWeapon(0)
     , m_template(objectTemplate)
-{
+/* RECON: different 33:12174 33:29086 */ {
     m_refCount = 1;
 
     const int nrOfMags = m_template->getNrOfMags();
@@ -107,7 +107,7 @@ AmmoComp::AmmoComp(AmmoCompTemplate* objectTemplate)
 
  
  
-AmmoComp::~AmmoComp() {}
+AmmoComp::~AmmoComp() /* RECON: different 33:29059 33:36587 33:60062 */ {}
 
 unsigned int AmmoComp::getInterfaceID() const { return IID_IWeaponAmmoComp; }
 
@@ -119,7 +119,7 @@ unsigned int AmmoComp::getInterfaceID() const { return IID_IWeaponAmmoComp; }
  
  
 void AmmoComp::initComponent(WeaponInitEvent&)
-{
+/* RECON: different 33:44424 */ {
     if (m_template->getMagLinkWeapon().empty())
         return;
 
@@ -144,7 +144,7 @@ bool AmmoComp::preUpdate() { return false; }
  
  
 void AmmoComp::updateComponent(float, unsigned int)
-{
+/* RECON: different 33:43876 */ {
     if (m_reloadState > kReloadRequested)
     {
         if (!m_magSwapped &&
@@ -187,7 +187,7 @@ void AmmoComp::updateComponent(float, unsigned int)
  
  
 bool AmmoComp::isSelectable() const
-{
+/* RECON: different 33:63049 */ {
     if (!m_template->getToggleWhenNoAmmo())
         return true;
     if (!needsReload())
@@ -198,7 +198,7 @@ bool AmmoComp::isSelectable() const
  
  
 float AmmoComp::getAcceptDelay(bool) const
-{
+/* RECON: different 33:56930 */ {
     return m_template->getMinimumTimeUntilReload() + m_template->getReloadTime();
 }
 
@@ -219,7 +219,7 @@ void AmmoComp::reset() {}
  
  
 bool AmmoComp::requestFire(bool, bool)
-{
+/* RECON: different 33:45569 */ {
     if (needsReload())
         return false;
     return m_reloadState != kReloadRequested;
@@ -229,7 +229,7 @@ bool AmmoComp::requestFire(bool, bool)
  
  
 void AmmoComp::postFire(WeaponFireEvent& event)
-{
+/* RECON: different 33:19441 */ {
     if (m_magazines[0] != -1)
     {
         const int rounds = weaponFireEventRounds(event);
@@ -270,7 +270,7 @@ void AmmoComp::postFire(WeaponFireEvent& event)
  
  
 void AmmoComp::fireComplete(unsigned int tick)
-{
+/* RECON: different 33:48117 */ {
     if (m_template->getToggleWhenNoAmmo() &&
         needsReload() &&
         !canReload() &&
@@ -315,7 +315,7 @@ void AmmoComp::fireComplete(unsigned int tick)
  
  
 bool AmmoComp::requestReload(bool automatic)
-{
+/* RECON: different 33:32597 */ {
     if (automatic && m_template->getAutoReload())
         return false;
 
@@ -358,7 +358,7 @@ void AmmoComp::queueReload() { ++m_reloadStepsLeft; }
  
  
 void AmmoComp::doReload(unsigned int startTick)
-{
+/* RECON: different 33:42119 */ {
     const int reloadTicks = m_template->getReloadTimeTimes30();
 #if DEDICATED && !defined(_MSC_VER)
      
@@ -414,7 +414,7 @@ void AmmoComp::doReload(unsigned int startTick)
  
  
 void AmmoComp::reloadMag()
-{
+/* RECON: different 33:27682 */ {
     if (m_template->getNrOfMags() != -1)
     {
         if (getAmmo()->size() <= 1)
@@ -465,7 +465,7 @@ void AmmoComp::reloadComplete()
  
  
 bool AmmoComp::getSignalReload()
-{
+/* RECON: different 33:40694 */ {
     const bool signalled = m_signalReload;
     m_signalReload = false;
 
@@ -493,7 +493,7 @@ bool AmmoComp::getSignalReloadComplete()
  
  
 bool AmmoComp::shouldReload() const
-{
+/* RECON: different 33:61364 */ {
     return m_reloadState == kReloadIdle &&
            needsReload() &&
            canReload() &&
@@ -502,13 +502,13 @@ bool AmmoComp::shouldReload() const
 
  
  
-bool AmmoComp::needsReload() const { return getMag0Size() == 0; }
+bool AmmoComp::needsReload() const /* RECON: different 33:48016 */ { return getMag0Size() == 0; }
 
  
  
  
 bool AmmoComp::canReload() const
-{
+/* RECON: different 33:50427 */ {
     return m_magazines[0] != m_template->getMagSize() &&
            (m_magazines.size() > 1 || m_template->getNrOfMags() == -1);
 }
@@ -523,7 +523,7 @@ unsigned int AmmoComp::refillAbsolute(unsigned int amount, bool testOnly)
 }
 
 unsigned int AmmoComp::refillInternal(unsigned int amount, bool testOnly)
-{
+/* RECON: different 33:30257 */ {
     unsigned int left = amount;
 
     if (shouldRefillBullets())
@@ -575,7 +575,7 @@ unsigned int AmmoComp::refillInternal(unsigned int amount, bool testOnly)
  
  
 bool AmmoComp::shouldRefillBullets()
-{
+/* RECON: different 33:17965 */ {
     const int nrOfMags = m_template->getNrOfMags();
     return nrOfMags == 1 || nrOfMags == -1;
 }
@@ -595,7 +595,7 @@ int AmmoComp::getMaxRefillAmount()
  
  
 bool AmmoComp::needsRefill()
-{
+/* RECON: different 33:27932 */ {
     const bool bullets = shouldRefillBullets();
 
     if (m_template->getMagSize() == -1)
@@ -619,7 +619,7 @@ bool AmmoComp::needsRefill()
  
  
 float AmmoComp::refillPercent(float percent, bool testOnly)
-{
+/* RECON: different 33:15289 */ {
     float carry = m_refillCarry;
 
     if (!needsRefill())
@@ -699,7 +699,7 @@ float AmmoComp::refillPercent(float percent, bool testOnly)
  
  
 void AmmoComp::enable()
-{
+/* RECON: different 33:23157 */ {
     bool keepState = false;
     if (m_template->getReloadWithoutPlayer())
     {
@@ -778,7 +778,7 @@ bool AmmoComp::busy()
  
  
 float AmmoComp::getReloadTimeLeftInPercent() const
-{
+/* RECON: different 33:31702 */ {
     if (!getIsReloading())
         return 0.0f;
 
@@ -801,7 +801,7 @@ float AmmoComp::getReloadTimeLeftInPercent() const
 }
 
 float AmmoComp::getTotalReloadTimeLeftInPercent() const
-{
+/* RECON: different 33:31973 */ {
 #if DEDICATED && !defined(_MSC_VER)
      
     const unsigned int endTick = m_autoReloadStartTick
@@ -862,7 +862,7 @@ int AmmoComp::getMagVectorSize() const { return static_cast<int>(m_magazines.siz
  
  
 float AmmoComp::getReloadTime() const
-{
+/* RECON: different 33:48994 */ {
     const float minimum = m_template->getMinimumTimeUntilReload();
     const float reload = m_template->getReloadTime();
     return minimum > reload ? minimum : reload;
@@ -888,7 +888,7 @@ AmmoCompTemplate::AmmoCompTemplate()
     , m_reloadAmount(0)
     , m_toggleWhenNoAmmo(false)
     , m_reloadWithoutPlayer(true)          
-{
+/* RECON: different 33:62591 33:64203 */ {
      
     m_reloadTime = 2.0f;
     m_reloadTimeTimes30 = tick_conversion::stored(m_reloadTime);
@@ -915,7 +915,7 @@ void* AmmoCompTemplate::queryImplementation(unsigned int classId)
  
  
 IObjectComponent* AmmoCompTemplate::createComponent()
-{
+/* RECON: different 33:29350 */ {
     Debug(DEBUGTYPE_6, "Game/Objects/Weapons/AmmoComponents/AmmoComp.h", 154, "") << "Virtual type";
     return 0;
 }
@@ -926,7 +926,7 @@ IObjectComponent* AmmoCompTemplate::createComponent()
  
  
 void AmmoCompTemplate::setChangeMagAt(float value)
-{
+/* RECON: different 33:48603 */ {
 #if DEDICATED && !defined(_MSC_VER)
      
     m_changeMagAt = value > 1.0f ? 1.0f : (value < 0.0f ? 0.0f : value);
@@ -975,7 +975,7 @@ void AmmoCompTemplate::setMinimumTimeToReload(float seconds)
  
  
 bool AmmoCompTemplate::makeScript(io::IStream* stream)
-{
+/* RECON: different 33:28762 */ {
     std::ostringstream script;
 
     if (m_ammoType != 0)
@@ -1023,3 +1023,14 @@ bool AmmoCompTemplate::makeScript(io::IStream* stream)
 }  
 }  
 }  
+/* RECON: missing 33:10627 dice::hfe::world::WeaponComp::init */
+/* RECON: missing 33:14231 dice::hfe::world::WeaponComp::getObject */
+/* RECON: missing 33:16917 dice::hfe::world::WeaponComp::handleUpdate */
+/* RECON: missing 33:32164 dice::hfe::world::WeaponComp::~WeaponComp */
+/* RECON: missing 33:44425 dice::hfe::world::WeaponComp::queryInterface */
+/* RECON: missing 33:46006 dice::hfe::world::WeaponComp::hasUpdate */
+/* RECON: missing 33:51278 dice::hfe::world::WeaponComp::setObject */
+/* RECON: missing 33:51345 dice::hfe::world::WeaponComp::getRef */
+/* RECON: missing 33:55764 dice::hfe::world::WeaponComp::~WeaponComp */
+/* RECON: missing 33:59863 dice::hfe::world::WeaponComp::release */
+/* RECON: missing 33:60631 dice::hfe::world::WeaponComp::addRef */

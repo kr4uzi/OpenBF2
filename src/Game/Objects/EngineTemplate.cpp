@@ -1,4 +1,4 @@
-#line 1 "Game/Objects/EngineTemplate.cpp"
+/* RECON: partial 33:2685 */ #line 1 "Game/Objects/EngineTemplate.cpp"
  
 
 #include "EngineTemplate.h"
@@ -21,7 +21,7 @@ namespace world {
 
  
 std::ostream& operator<<(std::ostream& stream, EngineType type)
-{
+/* RECON: different 33:23611 */ {
     switch (static_cast<int>(type))
     {
     case 1: stream << "c_ETPlane"; break;
@@ -43,7 +43,7 @@ bool EngineTemplate::m_alwaysPlaySound = false;
  
  
 EngineTemplate::EngineTemplate()
-{
+/* RECON: different 33:25606 33:50125 */ {
     m_refCount = 1;
 
      
@@ -150,7 +150,7 @@ EngineTemplate::EngineTemplate()
 
  
 EngineTemplate::~EngineTemplate()
-{
+/* RECON: different 33:20458 33:40335 33:64754 */ {
 }
 
  
@@ -167,7 +167,7 @@ int EngineTemplate::release()
 
  
 void* EngineTemplate::queryInterface(unsigned int iid) const
-{
+/* RECON: different 33:33730 */ {
      
     if (iid == 0x8C230)
         return static_cast<IEngineTemplate*>(const_cast<EngineTemplate*>(this));
@@ -200,7 +200,7 @@ void* EngineTemplate::queryImplementation(unsigned int classId)
 
  
 void EngineTemplate::setEngineType(int v)                
-{
+/* RECON: different 33:34969 */ {
      
      
     if (static_cast<unsigned int>(v) <= 0xC3u)
@@ -217,9 +217,9 @@ float EngineTemplate::getMaxAngleOfAttack() const       { return m_maxAngleOfAtt
 void EngineTemplate::setDefaultAngleOfAttack(float v)   { m_defaultAngleOfAttack = v; }
 float EngineTemplate::getDefaultAngleOfAttack() const   { return m_defaultAngleOfAttack; }
 void EngineTemplate::setAccumulate(float v)             { m_accumulate = (v != 0.0f); }
-float EngineTemplate::getAccumulate() const             { return m_accumulate ? 1.0f : 0.0f; }
+float EngineTemplate::getAccumulate() const             /* RECON: different 33:64805 */ { return m_accumulate ? 1.0f : 0.0f; }
 void EngineTemplate::setPureRotational(bool v)          { m_pureRotational = v; }
-bool EngineTemplate::getPureRotational() const          { return m_pureRotational != 0; }
+bool EngineTemplate::getPureRotational() const          /* RECON: different 33:20864 */ { return m_pureRotational != 0; }
  
 void EngineTemplate::setHorizontalSpeedMagnifier(float v){ m_horizontalSpeedMagnifier = v; }
 float EngineTemplate::getHorizontalSpeedMagnifier() const{ return m_horizontalSpeedMagnifier; }
@@ -252,7 +252,7 @@ void EngineTemplate::setGearRatios(float a, float b, float c, float d, float e)
 
  
 float EngineTemplate::getGearRatio(int gear) const
-{
+/* RECON: different 33:32170 */ {
 #if DEDICATED && !defined(_MSC_VER)
     return engine_arithmetic::gearCurve(gear,m_numberOfGears,m_distributionB.m_samples);
 #else
@@ -282,7 +282,7 @@ float EngineTemplate::getGearRatio(int gear) const
 }
 
 float EngineTemplate::getTorque(float rpm) const
-{
+/* RECON: different 33:12111 */ {
 #if DEDICATED && !defined(_MSC_VER)
     return engine_arithmetic::torqueCurve(rpm,m_distributionA.m_samples,m_torque);
 #else
@@ -306,13 +306,13 @@ float EngineTemplate::getTorque(float rpm) const
  
 #if DEDICATED && !defined(_MSC_VER)
 static inline bool differs(float value)
-{
+/* RECON: unverified */ {
     return !(fabsf(value) <= 1.1920929e-7f);
 }
 #endif
 
 bool EngineTemplate::makeScript(io::IStream* stream)
-{
+/* RECON: different 33:55793 */ {
     std::ostringstream out;
     if (!RotationalBundleTemplate::makeScript(stream)) return false;
     out << "ObjectTemplate.setEngineType ";

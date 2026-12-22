@@ -1,4 +1,4 @@
-#line 1 "Game/Persistence/KeyParser.cpp"
+/* RECON: partial 33:2874 */ #line 1 "Game/Persistence/KeyParser.cpp"
  
 #include "KeyParser.h"
 #include "SimpleTokenizer.h"
@@ -12,14 +12,14 @@ namespace dice { namespace hfe {
 KeyMap::KeyMap() {}
 KeyMap::~KeyMap() {}
 KeyMap::Key* KeyMap::findKey(const std::string& name)
-{
+/* RECON: different 33:15791 */ {
     for (unsigned int i = 0; i < m_keys.size(); ++i)
         if (compareIgnoreCase(m_keys[i].key, name) == 0)
             return &m_keys[i];
     return 0;
 }
 KeyMap::Key* KeyMap::getKey(unsigned int index)
-{
+/* RECON: different 33:16798 */ {
     return index < m_keys.size() ? &m_keys[index] : 0;
 }
 void KeyMap::addKey(const Key& key) { m_keys.push_back(key); }
@@ -29,7 +29,7 @@ unsigned int KeyMap::getNumKeys() const { return static_cast<unsigned int>(m_key
 KeyParser::KeyParser() {}
 KeyParser::~KeyParser() {}
 void KeyParser::clear() { m_keyMaps.clear(); }
-bool KeyParser::addKeyMap(const KeyMap& map) { m_keyMaps.push_back(map); return true; }
+bool KeyParser::addKeyMap(const KeyMap& map) /* RECON: different 33:39697 */ { m_keyMaps.push_back(map); return true; }
 KeyMap* KeyParser::getKeyMap(unsigned int index)
 {
     return index < m_keyMaps.size() ? &m_keyMaps[index] : 0;
@@ -43,7 +43,7 @@ unsigned int KeyParser::getNumKeyMaps() const
  
  
 bool KeyParser::parse(const std::string& text, Type type, void* metadata)
-{
+/* RECON: different 33:41504 */ {
     SimpleTokenizer tokenizer(text, "\t\n");
     std::string token;
     tokenizer.next(token);

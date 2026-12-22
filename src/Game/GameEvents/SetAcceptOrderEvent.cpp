@@ -1,4 +1,4 @@
-#line 1 "Game/GameEvents/SetAcceptOrderEvent.cpp"
+/* RECON: partial 33:442 */ #line 1 "Game/GameEvents/SetAcceptOrderEvent.cpp"
 #include "SetAcceptOrderEvent.h"
 
 #include "../../Core/IBase.h"
@@ -27,15 +27,15 @@ SetAcceptOrderEvent::SetAcceptOrderEvent(int team, int squadId, bool isAccepted,
     , m_isAccepted(isAccepted)                                                     
     , m_orderType(static_cast<unsigned char>(static_cast<int>(orderType)))         
     , m_squadOrderType(static_cast<unsigned char>(static_cast<int>(squadOrderType)))   
-{
+/* RECON: different 33:62245 33:67930 */ {
 }
 
-int  SetAcceptOrderEvent::getType() const { return GESetAcceptOrder; }
+int  SetAcceptOrderEvent::getType() const /* RECON: different 33:58466 */ { return GESetAcceptOrder; }
 void SetAcceptOrderEvent::logInfo(bool, int) {}
 
  
 void SetAcceptOrderEvent::executeClient()
-{
+/* RECON: different 33:53455 */ {
     if (squadManager)
         static_cast<ISquadManager*>(squadManager)->setIsAccepted(
             m_team, m_squadId, m_isAccepted,
@@ -47,7 +47,7 @@ void SetAcceptOrderEvent::executeClient()
  
  
 bool SetAcceptOrderEvent::executeServer(int connectionId)
-{
+/* RECON: different 33:56037 */ {
     if (!squadManager)
         return true;
 
@@ -69,7 +69,7 @@ bool SetAcceptOrderEvent::executeServer(int connectionId)
 
  
 bool SetAcceptOrderEvent::deSerialize(io::BitStream* stream)
-{
+/* RECON: different 33:17295 */ {
     int squadId = 0;
     stream->readBits(&squadId, 8);
     m_squadId = static_cast<unsigned char>(squadId);
@@ -98,7 +98,7 @@ bool SetAcceptOrderEvent::deSerialize(io::BitStream* stream)
 
  
 bool SetAcceptOrderEvent::serialize(io::BitStream* stream)
-{
+/* RECON: different 33:45667 */ {
     int type = getType();
     stream->writeBits(&type, gameEventTypeIdBitCount());
 

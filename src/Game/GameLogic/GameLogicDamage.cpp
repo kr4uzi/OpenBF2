@@ -1,4 +1,4 @@
-#line 1 "Game/GameLogic/GameLogicDamage.cpp"
+/* RECON: partial 33:813 */ #line 1 "Game/GameLogic/GameLogicDamage.cpp"
  
 
 #include "GameLogicDamage.h"
@@ -49,7 +49,7 @@ int* const g_showDamageIndicatorForAll = Vars::getInt("show-damage-ndicator-for-
 const bool g_damageDebugLocalPlayer = false;
 
 IArmorGLComp* findArmor(IObject* start, IObject*& owner)
-{
+/* RECON: unverified */ {
     for (IObject* o = start; o; o = o->getParent())
         if (IObjectComponent* c = object_detail::LayoutAccess::armorComponent(o))
         {
@@ -60,7 +60,7 @@ IArmorGLComp* findArmor(IObject* start, IObject*& owner)
     return 0;
 }
 IPlayerControlObject* findPco(IObject* start)
-{
+/* RECON: unverified */ {
     for (IObject* o = start; o; o = o->getParent())
         if (void* p = o->queryInterface(IID_IPlayerControlObject))
             return static_cast<IPlayerControlObject*>(p);
@@ -70,20 +70,20 @@ IPlayerControlObject* findPco(IObject* start)
  
  
 IObject* projectileObjectGetDesignatedTarget(void* projectileObject)
-{
+/* RECON: unverified */ {
     IProjectileObject* const projectile = static_cast<IProjectileObject*>(projectileObject);
     return static_cast<GenericProjectile*>(projectile)->getTargetObject();
 }
 
 int designatedTargetGetPlayerId(IObject* target)
-{
+/* RECON: unverified */ {
     return static_cast<TargetObject*>(target)->getTargetPlayerId();
 }
 }  
 
 void fillKilledByData(KilledByData& data, IPlayer* killer, IPlayer* victim, IObject* weapon,
                       IObject* vehicle, IArmorGLComp* armor, int material, bool vehicleKill)
-{
+/* RECON: unverified 33:817 */ {
     data.victimPlayerId = static_cast<unsigned char>(victim->getId());             
     data.field04 = static_cast<unsigned short>(material);
     if (killer)
@@ -114,7 +114,7 @@ void fillKilledByData(KilledByData& data, IPlayer* killer, IPlayer* victim, IObj
 
 float GameLogicDamage::calcDamage(IObject* object, float damage, int team, bool splash,
                                   bool noFriendlyFireMod)
-{
+/* RECON: different 33:48038 */ {
     if (g_damageDebugLocalPlayer)
     {
         const std::list<IPlayer*>& players = playerManager->getPlayers();         
@@ -184,7 +184,7 @@ void GameLogicDamage::serverGiveDamage(IObject* object, float damage, IPlayer* a
                                        int team, IObject* weapon, IObject* vehicle, Vec3 position,
                                        Vec3 direction, int material, bool lastDamageType, bool  ,
                                        bool canTK, bool vehicleKill)
-{
+/* RECON: different 33:51158 */ {
     IObject* owner = 0;
     IArmorGLComp* armor = findArmor(object, owner);
     if (!owner || !armor || armor->isInvunerable() || owner->isObjectDestroyed())    
@@ -498,3 +498,6 @@ void GameLogicDamage::serverGiveDamage(IObject* object, float damage, IPlayer* a
 }  
 }  
 }  
+/* RECON: missing 33:11518 dice::hfe::python::to_py */
+/* RECON: missing 33:12019 dice::hfe::python::buildArgs */
+/* RECON: missing 33:57207 dice::hfe::python::buildArgs */

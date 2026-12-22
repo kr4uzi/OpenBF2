@@ -1,4 +1,4 @@
-#line 1 "Game/Objects/Game/Spring.cpp"
+/* RECON: partial 33:2767 */ #line 1 "Game/Objects/Game/Spring.cpp"
  
 
 #include "Spring.h"
@@ -27,7 +27,7 @@ namespace {
 }
 
 bool isEffectBundle(const IObjectTemplate* objectTemplate)
-{
+/* RECON: different 33:46235 */ {
     if (!objectTemplate)
         return false;
 #if defined(_WIN32)
@@ -45,7 +45,7 @@ bool isEffectBundle(const IObjectTemplate* objectTemplate)
  
 Spring::Spring(const SpringTemplate* objectTemplate)
     : Bundle(objectTemplate)
-{
+/* RECON: different 33:53333 33:54496 */ {
     m_dword140 = 0;                                                                   
     m_material = -1;                                                                  
     m_prevMaterial = -1;                                                              
@@ -67,7 +67,7 @@ Spring::Spring(const SpringTemplate* objectTemplate)
  
  
 Spring::~Spring()
-{
+/* RECON: different 33:44894 33:50105 */ {
     if (m_wheelSound)
         delete m_wheelSound;
 }
@@ -97,7 +97,7 @@ void Spring::init()
  
  
 IObject* Spring::getEngine() const
-{
+/* RECON: different 33:65568 */ {
     IObject* engine = m_engine.get();                                                 
     if (engine)
         return engine;
@@ -118,7 +118,7 @@ IObject* Spring::getEngine() const
 }
 
 void Spring::initNetworkableComp()
-{
+/* RECON: different 33:55890 */ {
     if (m_template && m_template->getNetworkableInfo().compare("") != 0)
         setNetworkableComp(this, CID_SpringNetworkable);                              
 }
@@ -130,7 +130,7 @@ void Spring::initNetworkableComp()
  
  
 void Spring::handleUpdate(float dt, unsigned int flags)
-{
+/* RECON: different 33:25085 */ {
     if (flags & 4u)
         return;
     if (getChild())
@@ -192,7 +192,7 @@ void Spring::handleUpdate(float dt, unsigned int flags)
  
  
 void Spring::handleMessage(TemplateMessage message, IPlayer* player, bool flag)
-{
+/* RECON: different 33:15965 */ {
     const int m = static_cast<int>(message);
     if (m == 2)
         m_occupied = true;                                                            
@@ -209,7 +209,7 @@ void Spring::handleMessage(TemplateMessage message, IPlayer* player, bool flag)
  
 bool Spring::handleCollision(IObject* other, const Vec3& v1, const Vec3& v2, const Vec3& v3,
                              int i1, int i2, CollisionFaceInfo* f1, CollisionFaceInfo* f2)
-{
+/* RECON: different 33:29401 */ {
     m_hasContact = true;                                                              
     IPhysicsNode* node = static_cast<IPhysicsNode*>(L::physicsNode(this));            
     m_material = i2;                                                                  

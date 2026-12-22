@@ -1,4 +1,4 @@
-#line 1 "Game/GameEvents/CommanderCamEvent.h"
+/* RECON: partial */ #line 1 "Game/GameEvents/CommanderCamEvent.h"
 #ifndef GAME_GAMEEVENTS_COMMANDERCAMEVENT_H
 #define GAME_GAMEEVENTS_COMMANDERCAMEVENT_H
 
@@ -14,10 +14,10 @@ public:
     explicit CommanderCamEvent(Vec3 position)
         : GameEvent()
         , m_position(position)
-    {
+    /* RECON: unverified */ {
     }
-    CommanderCamEvent() { m_position.x = 0.0f; m_position.y = 0.0f; m_position.z = 0.0f; }
-    virtual ~CommanderCamEvent() {}
+    CommanderCamEvent() /* RECON: unverified */ { m_position.x = 0.0f; m_position.y = 0.0f; m_position.z = 0.0f; }
+    virtual ~CommanderCamEvent() /* RECON: different 33:28781 33:49227 */ {}
 
     virtual int  getType() const { return GECommanderCam; }
     virtual void executeClient();

@@ -1,4 +1,4 @@
-#line 1 "Game/GameEvents/ExitVehicleEvent.h"
+/* RECON: partial */ #line 1 "Game/GameEvents/ExitVehicleEvent.h"
 #ifndef GAME_GAMEEVENTS_EXITVEHICLEEVENT_H
 #define GAME_GAMEEVENTS_EXITVEHICLEEVENT_H
 
@@ -17,10 +17,10 @@ public:
         : GameEvent()
         , m_playerId(static_cast<unsigned char>(playerId))
         , m_field0D(field0D)
-    {
+    /* RECON: unverified */ {
     }
-    ExitVehicleEvent() : m_playerId(0), m_field0D(false) {}
-    virtual ~ExitVehicleEvent() {}
+    ExitVehicleEvent() : m_playerId(0), m_field0D(false) /* RECON: unverified */ {}
+    virtual ~ExitVehicleEvent() /* RECON: different 33:30595 33:50542 */ {}
 
     virtual int getType() const { return GEExitVehicle; }
     virtual void logInfo(bool, int);

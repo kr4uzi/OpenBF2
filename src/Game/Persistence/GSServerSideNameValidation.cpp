@@ -1,4 +1,4 @@
-#line 1 "Game/Persistence/GSServerSideNameValidation.cpp"
+/* RECON: partial 33:2862 */ #line 1 "Game/Persistence/GSServerSideNameValidation.cpp"
  
  
 #include "GSServerSideNameValidation.h"
@@ -13,7 +13,7 @@
 namespace dice { namespace hfe {
 int GSServerSideNameValidation::outstandingRequests = 0;
 GSServerSideNameValidation::GSServerSideNameValidation() : m_refCount(1) {}
-GSServerSideNameValidation::~GSServerSideNameValidation() {}
+GSServerSideNameValidation::~GSServerSideNameValidation() /* RECON: different 33:16718 33:51694 33:66472 */ {}
 void GSServerSideNameValidation::addRef() { ++m_refCount; }
 int GSServerSideNameValidation::getRef() { return m_refCount; }
 int GSServerSideNameValidation::release()
@@ -23,14 +23,14 @@ int GSServerSideNameValidation::release()
     return remaining;
 }
 void* GSServerSideNameValidation::queryInterface(unsigned int iid) const
-{
+/* RECON: different 33:34558 */ {
     return iid == IID_IBase || iid == IID_IGSServerSideNameValidation
         ? const_cast<GSServerSideNameValidation*>(this) : 0;
 }
 bool GSServerSideNameValidation::validateSoldierName(const std::string& nick,
     const std::string& clanTag, int profileId, const std::string& auth,
     int connectionId, GameServer* server)
-{
+/* RECON: different 33:46686 */ {
     if (nick.empty() || !profileId || auth.empty() || connectionId < 0 || !server
         || outstandingRequests >= 200)
     {
@@ -55,7 +55,7 @@ bool GSServerSideNameValidation::validateSoldierName(const std::string& nick,
 }
 int GSServerSideNameValidation::getNumKeyMaps() { return m_parser.getNumKeyMaps(); }
 int GSServerSideNameValidation::getNumKeys()
-{
+/* RECON: different 33:62146 */ {
     if (!getNumKeyMaps()) return 0;
     return getKeyMap(0)->getNumKeys();
 }
@@ -72,7 +72,7 @@ bool GSServerSideNameValidation::getKey(unsigned int mapIndex, int keyIndex,
     return true;
 }
 std::string GSServerSideNameValidation::getKeyValue(unsigned int index, const std::string& name)
-{
+/* RECON: different 33:66096 */ {
     KeyMap* map = getKeyMap(index);
     if (map && map->findKey(name)) return map->findKey(name)->value;
     return "";
@@ -80,7 +80,7 @@ std::string GSServerSideNameValidation::getKeyValue(unsigned int index, const st
  
  
 void GSServerSideNameValidation::onGetComplete(const std::string& response)
-{
+/* RECON: different 33:60188 */ {
     HTTPRequest::onGetComplete(response);
     --outstandingRequests;
     std::string metadata[4];  
@@ -103,9 +103,10 @@ void GSServerSideNameValidation::onGetComplete(const std::string& response)
     python::pythonHost()->handleEvent(static_cast<ScriptEvent>(40), args.get());
 }
 void GSServerSideNameValidation::onGetFailure(const std::string& error)
-{
+/* RECON: unverified 33:20117 */ {
     HTTPRequest::onGetFailure(error);
     --outstandingRequests;
     if (outstandingRequests < 0) outstandingRequests = 0;
 }
 } }
+/* RECON: missing 33:33236 dice::hfe::python::buildArgs */

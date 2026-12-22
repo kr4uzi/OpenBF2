@@ -1,4 +1,4 @@
-#line 1 "Game/Objects/Game/Rotor.cpp"
+/* RECON: partial 33:2755 */ #line 1 "Game/Objects/Game/Rotor.cpp"
  
 
 #include "Rotor.h"
@@ -25,24 +25,24 @@ namespace {
 #define BF2_ROTOR_GEOM_CALL __thiscall
 const unsigned int setGeomSlot = 0x6C, getGeomCountSlot = 0x74;
 template<class F> F geometrySlot(void* geometry, unsigned int offset)
-{
+/* RECON: unverified */ {
     return reinterpret_cast<F>((*static_cast<void***>(geometry))[offset / 4]);
 }
 void setGeometryGeom(void* geometry, int geom)
-{
+/* RECON: unverified */ {
     typedef void (BF2_ROTOR_GEOM_CALL* F)(void*, int);
     geometrySlot<F>(geometry, setGeomSlot)(geometry, geom);
 }
 int getGeometryGeomCount(void* geometry)
-{
+/* RECON: unverified */ {
     typedef int (BF2_ROTOR_GEOM_CALL* F)(void*);
     return geometrySlot<F>(geometry, getGeomCountSlot)(geometry);
 }
 #undef BF2_ROTOR_GEOM_CALL
 #else
  
-void setGeometryGeom(void* geometry, int geom) { geometry_part::setSubgeom(geometry, geom); }
-int getGeometryGeomCount(void* geometry) { return geometry_part::getSubgeomCount(geometry); }
+void setGeometryGeom(void* geometry, int geom) /* RECON: unverified */ { geometry_part::setSubgeom(geometry, geom); }
+int getGeometryGeomCount(void* geometry) /* RECON: unverified */ { return geometry_part::getSubgeomCount(geometry); }
 #endif
 }
 
@@ -50,7 +50,7 @@ int getGeometryGeomCount(void* geometry) { return geometry_part::getSubgeomCount
  
 Rotor::Rotor(const RotorTemplate* objectTemplate)
     : Bundle(objectTemplate)
-{
+/* RECON: different 33:48656 33:55022 */ {
     m_geomState = -1;                                                                 
     m_spinDownTimer = 3.0f;                                                           
     m_spinDownSpeed = 0.0f;                                                           
@@ -62,7 +62,7 @@ Rotor::Rotor(const RotorTemplate* objectTemplate)
     updateFlags(0x1802u, 0u);
 }
 
-Rotor::~Rotor() {}                                                                    
+Rotor::~Rotor() /* RECON: different 33:44983 33:64704 33:67683 */ {}                                                                    
 
  
 void Rotor::disableCachedObject()
@@ -71,7 +71,7 @@ void Rotor::disableCachedObject()
 }
 
 void Rotor::enableCachedObject()
-{
+/* RECON: different 33:32442 */ {
     Bundle::enableCachedObject();
     m_rotation.x = 0.0f;
     m_rotation.y = 0.0f;
@@ -106,7 +106,7 @@ void Rotor::handleUpdate(float, unsigned int)
  
  
 void Rotor::SetActiveLod(ObjectLodType lod)
-{
+/* RECON: different 33:44766 */ {
     void* geometry = m_geometry;                                                      
     if (!geometry)
         return;
@@ -147,7 +147,7 @@ void clipRotation(Vec3& rotation, int axis)
  
  
 void Rotor::handleVisualUpdate(float deltaTime, float distance)
-{
+/* RECON: different 33:15506 */ {
      
      
     EngineBase* const engine = static_cast<EngineBase*>(m_engine);                    

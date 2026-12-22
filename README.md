@@ -7,22 +7,22 @@ original machine code byte for byte. `PLAN.md` describes the method, the tools a
 <!-- progress:start -->
 ## Reconstruction progress
 
-As of 2026-12-22, the matcher has verified **0.61%** of the executable bytes across **43 binaries** (449,652 of 73,524,203). Source matches account for 449,652 bytes and verified libraries for 0 bytes.
+As of 2026-12-22, the matcher has verified **0.63%** of the executable bytes across **43 binaries** (461,060 of 73,524,203). Source matches account for 461,060 bytes and verified libraries for 0 bytes.
 
-Function measurements cover **1 of 43 binaries**. **8,107 of 48,734 measured function symbols** match exactly. The remaining 64,913,599 executable bytes are unmeasured. The percentage is a lower bound. Each target counts separately, including shared code.
+Function measurements cover **1 of 43 binaries**. **8,153 of 48,734 measured function symbols** match exactly. The remaining 64,913,599 executable bytes are unmeasured. The percentage is a lower bound. Each target counts separately, including shared code.
 
 | Target set | Binaries measured | Verified bytes | Executable bytes | Verified share | Windows object estimate |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Retail | 1 / 23 | 449,652 | 39,588,246 | 1.14% | 3,607 |
+| Retail | 1 / 23 | 461,060 | 39,588,246 | 1.16% | 3,607 |
 | Editor and plugins | 0 / 20 | 0 | 33,935,957 | 0.00% | 4,050 |
 
 The `_r` reference builds contribute no targets, bytes or objects to these totals.
 
 [![Verified rebuild and source coverage](docs/progress/progress.svg)](docs/progress/README.md)
 
-**Complete translation units** · 3 of 1,269 known file scopes. The project-wide translation unit total is unknown.
+**Complete translation units** · 5 of 1,269 known file scopes. The project-wide translation unit total is unknown.
 
-**Measured partial units** · 433. A partial unit has at least one exact function from mapped production source. Partial units receive no completion credit.
+**Measured partial units** · 431. A partial unit has at least one exact function from mapped production source. Partial units receive no completion credit.
 
 [![Translation unit verdicts and unknown counts](docs/progress/progress_units.svg)](docs/progress/README.md#translation-units)
 

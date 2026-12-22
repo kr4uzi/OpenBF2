@@ -1,4 +1,4 @@
-#line 1 "Game/GameEvents/UpdateTriggerEvent.h"
+/* RECON: partial */ #line 1 "Game/GameEvents/UpdateTriggerEvent.h"
  
  
  
@@ -22,7 +22,7 @@ public:
     UpdateTriggerEvent(unsigned int field0C, const Vec3& min, const Vec3& max,
                        int discarded1, int discarded2);
     UpdateTriggerEvent();                                     
-    virtual ~UpdateTriggerEvent() {}
+    virtual ~UpdateTriggerEvent() /* RECON: different 33:30707 33:38307 */ {}
 
     virtual int  getType() const;                             
     virtual void logInfo(bool, int);                          

@@ -1,4 +1,4 @@
-#line 1 "Game/Objects/HelpHudCompTemplate.cpp"
+/* RECON: partial 33:2075 */ #line 1 "Game/Objects/HelpHudCompTemplate.cpp"
  
  
  
@@ -27,7 +27,7 @@ HelpHudComp::HelpHudComp(HelpHudCompTemplate* componentTemplate)
 }
 
 HelpHudComp::~HelpHudComp()
-{
+/* RECON: different 33:42006 33:61643 33:66769 */ {
 }
 
 void HelpHudComp::addRef()
@@ -49,7 +49,7 @@ int HelpHudComp::release()
 }
 
 void* HelpHudComp::queryInterface(unsigned int iid) const
-{
+/* RECON: different 33:60345 */ {
     if (iid == IID_IBase || iid == IID_IObjectComponent || iid == IID_IHelpHudComp)
         return const_cast<HelpHudComp*>(this);
     return 0;
@@ -166,7 +166,7 @@ const std::string& HelpHudComp::getCloseToHelpSoundKey(int referenceTeam, int ot
 HelpHudCompTemplate::HelpHudCompTemplate()
     : m_refCount(1)
     , m_firstComponentPending(true)
-{
+/* RECON: different 33:64386 */ {
     m_helpHudInfo.helpStringKey.assign("");
     m_helpHudInfo.helpSoundKey.assign("");
     m_helpHudInfo.altHelpStringKey.assign("");
@@ -192,7 +192,7 @@ HelpHudCompTemplate::HelpHudCompTemplate()
 }
 
 HelpHudCompTemplate::~HelpHudCompTemplate()
-{
+/* RECON: different 33:24159 33:59129 33:67414 */ {
 }
 
 void HelpHudCompTemplate::addRef()
@@ -214,7 +214,7 @@ int HelpHudCompTemplate::release()
 }
 
 void* HelpHudCompTemplate::queryInterface(unsigned int iid) const
-{
+/* RECON: different 33:49565 */ {
     HelpHudCompTemplate* self = const_cast<HelpHudCompTemplate*>(this);
     if (iid == IID_IBase || iid == IID_IObjectTemplateComponent ||
         iid == IID_IHelpHudCompTemplate)

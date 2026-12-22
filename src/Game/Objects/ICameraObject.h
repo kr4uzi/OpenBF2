@@ -1,4 +1,4 @@
-#line 1 "Game/Objects/ICameraObject.h"
+/* RECON: partial */ #line 1 "Game/Objects/ICameraObject.h"
  
  
 
@@ -60,7 +60,7 @@ public:
     virtual bool isOverheadCamera() const;                                        
 
 protected:
-    ~ICameraObject() {}
+    ~ICameraObject() /* RECON: unverified */ {}
 };
 
 }  

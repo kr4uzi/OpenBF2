@@ -1,4 +1,4 @@
-#line 1 "Game/Objects/Weapons/DeviationComponents/SoldierDeviationComp.cpp"
+/* RECON: partial 33:2332 */ #line 1 "Game/Objects/Weapons/DeviationComponents/SoldierDeviationComp.cpp"
  
  
  
@@ -32,19 +32,19 @@ namespace world {
 namespace {
 
 float mappedInput(const io::PlayerInput& input, io::PlayerInputMap index)
-{
+/* RECON: unverified */ {
     const unsigned int bit = static_cast<unsigned int>(index);
     return (input.mappingFlags & (1ULL << bit)) ? input.inputs[bit] : 0.0f;
 }
 
 float decayedValue(float value, float decrement)
-{
+/* RECON: unverified */ {
     const float result = value - decrement;
     return (0.0f > result) ? 0.0f : result;
 }
 
 float updatedValue(float value, float addition, float decrement, float maximum)
-{
+/* RECON: unverified */ {
     if (addition == 0.0f)
         return decayedValue(value, decrement);
     if (!(maximum > value))
@@ -59,7 +59,7 @@ float updatedValue(float value, float addition, float decrement, float maximum)
 }
 
 void decayToZero(float& value, float decrement)
-{
+/* RECON: unverified */ {
     value -= decrement;
     if (value < 0.0f)
         value = 0.0f;
@@ -68,7 +68,7 @@ void decayToZero(float& value, float decrement)
  
  
 void updateDecayingAccumulator(float& value, float addition, float decrement, float maximum)
-{
+/* RECON: unverified */ {
     if (addition == 0.0f)
     {
         decayToZero(value, decrement);
@@ -124,7 +124,7 @@ int SoldierDeviationComp::release()
 }
 
 void* SoldierDeviationComp::queryInterface(unsigned int iid) const
-{
+/* RECON: different 33:62044 */ {
     SoldierDeviationComp* const self = const_cast<SoldierDeviationComp*>(this);
     if (iid == IID_IBase || iid == IID_IObjectComponent)
         return static_cast<IObjectComponent*>(self);
@@ -148,7 +148,7 @@ void SoldierDeviationComp::updateComponent(float, unsigned int)
 void SoldierDeviationComp::updateDeviation(io::PlayerInput input,
                                             bool movementState,
                                             bool firing)
-{
+/* RECON: different 33:22611 */ {
     IObject* const soldierObject = findClosestParentHavingNetworkable(m_initObject);
     if (soldierObject && soldierObject->getTemplate()
         && soldierObject->getTemplate()->getClassID() == CID_SoldierTemplate)
@@ -320,7 +320,7 @@ float SoldierDeviationComp::getMinDeviation() const
 }
 
 float SoldierDeviationComp::getMaxDeviation() const
-{
+/* RECON: different 33:49139 */ {
 #if DEDICATED && !defined(_MSC_VER)
     return ((float)(getMaxDeviationExtended()));
 #else
@@ -335,7 +335,7 @@ float SoldierDeviationComp::getMaxDeviation() const
 
 #if DEDICATED && !defined(_MSC_VER)
 float SoldierDeviationComp::getMaxDeviationExtended() const
-{
+/* RECON: unverified */ {
      
     
     return (((((((((((m_soldierTemplate->getFireDevMax()))+((m_soldierTemplate->getMinDev()))))+((m_soldierTemplate->getTurnDevMax()))))+((m_soldierTemplate->getSpeedDevMax()))))+((m_soldierTemplate->getMiscDevMax()))))*((m_soldierTemplate->getDevModStand())));
@@ -381,7 +381,7 @@ int SoldierDeviationCompTemplate::release()
 }
 
 void* SoldierDeviationCompTemplate::queryInterface(unsigned int iid) const
-{
+/* RECON: different 33:39371 */ {
     SoldierDeviationCompTemplate* const self =
         const_cast<SoldierDeviationCompTemplate*>(this);
     if (iid == IID_IBase || iid == IID_IObjectTemplateComponent
@@ -414,7 +414,7 @@ void SoldierDeviationCompTemplate::objectDestroyed(IObject*) {}
 void SoldierDeviationCompTemplate::setTemplate(IObjectTemplate*) {}
 
 void* SoldierDeviationCompTemplate::queryImplementation(unsigned int classId)
-{
+/* RECON: different 33:64790 */ {
     if (classId == CID_SoldierDeviationCompTemplate || classId == CID_DeviationCompTemplate)
         return this;
     return 0;
@@ -422,11 +422,11 @@ void* SoldierDeviationCompTemplate::queryImplementation(unsigned int classId)
 
  
 SoldierDeviationCompTemplate::~SoldierDeviationCompTemplate()
-{
+/* RECON: different 33:56003 33:64602 */ {
 }
 
 bool SoldierDeviationCompTemplate::makeScript(io::IStream* stream)
-{
+/* RECON: different 33:23758 */ {
     std::ostringstream script;
     if (!DeviationCompTemplate::makeScript(stream))
         return false;

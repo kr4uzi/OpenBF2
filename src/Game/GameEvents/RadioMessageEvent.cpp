@@ -1,4 +1,4 @@
-#line 1 "Game/GameEvents/RadioMessageEvent.cpp"
+/* RECON: partial 33:416 */ #line 1 "Game/GameEvents/RadioMessageEvent.cpp"
 #include "RadioMessageEvent.h"
 
 #include "../IGame.h"                             
@@ -17,7 +17,7 @@ RadioMessageEvent::RadioMessageEvent(int channel, int type, unsigned char messag
                                    unsigned char senderId, unsigned char team, unsigned char flags)
     : m_messageId(messageId), m_senderId(senderId), m_team(team), m_field0F(flags),
       m_channel(channel), m_type(type)
-{
+/* RECON: unverified */ {
 }
 #endif
 
@@ -33,7 +33,7 @@ const unsigned int RADIO_TYPE_HIGHEST    = 4u;
 
  
 unsigned int bitsToHold(unsigned int highest)
-{
+/* RECON: unverified */ {
     unsigned int bits = 0;
     do
         ++bits;
@@ -44,13 +44,13 @@ unsigned int bitsToHold(unsigned int highest)
 }  
 
 int RadioMessageEvent::getType() const
-{
+/* RECON: different 33:45681 */ {
     return GERadioMessage;
 }
 
  
 void RadioMessageEvent::executeClient()
-{
+/* RECON: different 33:48178 */ {
     void* client = game->queryInterface(IID_IGameClient);
     if (!client)
         return;
@@ -66,7 +66,7 @@ void RadioMessageEvent::executeClient()
 
  
 bool RadioMessageEvent::executeServer(int connectionId)
-{
+/* RECON: different 33:60274 */ {
     IGameServer* server = static_cast<IGameServer*>(game->queryInterface(IID_IGameServer));
     if (!server)
         return false;
@@ -83,7 +83,7 @@ bool RadioMessageEvent::executeServer(int connectionId)
 
  
 bool RadioMessageEvent::deSerialize(io::BitStream* stream)
-{
+/* RECON: different 33:18982 */ {
     int messageId = 0;
     stream->readBits(&messageId, 8);
     m_messageId = static_cast<unsigned char>(messageId);
@@ -118,7 +118,7 @@ bool RadioMessageEvent::deSerialize(io::BitStream* stream)
  
  
 bool RadioMessageEvent::serialize(io::BitStream* stream)
-{
+/* RECON: different 33:27326 */ {
     int type = getType();
     stream->writeBits(&type, gameEventTypeIdBitCount());
 
@@ -151,7 +151,7 @@ EventNode* createRadioMessageReceivedEvent(int connectionId,
                                            unsigned char messageId, unsigned char senderId,
                                            unsigned char team, unsigned char field0F,
                                            int channel, int type)
-{
+/* RECON: unverified */ {
     return new RadioMessageReceivedEvent(connectionId, messageId, senderId, team, field0F,
                                          channel, type);
 }

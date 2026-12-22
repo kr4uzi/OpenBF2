@@ -1,4 +1,4 @@
-#line 1 "Game/Objects/ThrownFireCompTemplate.h"
+/* RECON: partial */ #line 1 "Game/Objects/ThrownFireCompTemplate.h"
  
 
 #ifndef GAME_OBJECTS_THROWNFIRECOMPTEMPLATE_H
@@ -32,24 +32,24 @@ public:
 
      
      
-    void setRandomRotationSpeed(float value) { m_randomRotationSpeed = value; }
-    float getRandomRotationSpeed() const { return m_randomRotationSpeed; }
+    void setRandomRotationSpeed(float value) /* RECON: unverified */ { m_randomRotationSpeed = value; }
+    float getRandomRotationSpeed() const /* RECON: unverified */ { return m_randomRotationSpeed; }
 #if !DEDICATED
     void setProjectileStartRotation(Vec3 value);
 #else
-    void setProjectileStartRotation(const Vec3& value) { m_projectileStartRotation = value; }
+    void setProjectileStartRotation(const Vec3& value) /* RECON: unverified */ { m_projectileStartRotation = value; }
 #endif
-    const Vec3& getProjectileStartRotation() const { return m_projectileStartRotation; }
+    const Vec3& getProjectileStartRotation() const /* RECON: unverified */ { return m_projectileStartRotation; }
 
-    float getTimeToReachMaxStrengthSlow() const { return m_timeToReachMaxStrengthSlow; }
-    float getInverseStrengthPerTick() const { return m_inverseStrengthPerTick; }
-    float getPullbackTime() const { return m_pullbackTime; }
-    int getPullbackTimeInTicks() const { return m_pullbackTimeTimes30; }
-    float getFireLaunchDelaySoft() const { return m_fireLaunchDelaySoft; }
-    int getFireLaunchDelaySoftInTicks() const { return m_fireLaunchDelaySoftTimes30; }
-    float getShowWeaponAfterReloadDelay() const { return m_showWeaponAfterReloadDelay; }
+    float getTimeToReachMaxStrengthSlow() const /* RECON: unverified */ { return m_timeToReachMaxStrengthSlow; }
+    float getInverseStrengthPerTick() const /* RECON: unverified */ { return m_inverseStrengthPerTick; }
+    float getPullbackTime() const /* RECON: unverified */ { return m_pullbackTime; }
+    int getPullbackTimeInTicks() const /* RECON: unverified */ { return m_pullbackTimeTimes30; }
+    float getFireLaunchDelaySoft() const /* RECON: unverified */ { return m_fireLaunchDelaySoft; }
+    int getFireLaunchDelaySoftInTicks() const /* RECON: unverified */ { return m_fireLaunchDelaySoftTimes30; }
+    float getShowWeaponAfterReloadDelay() const /* RECON: unverified */ { return m_showWeaponAfterReloadDelay; }
     int getShowWeaponAfterReloadDelayInTicks() const
-    {
+    /* RECON: unverified */ {
         return m_showWeaponAfterReloadDelayTimes30;
     }
 

@@ -1,4 +1,4 @@
-#line 1 "IO/Stream/ZStream.cpp"
+/* RECON: partial 33:4694 */ #line 1 "IO/Stream/ZStream.cpp"
  
  
 #include "ZStream.h"
@@ -13,7 +13,7 @@ namespace dice { namespace hfe { namespace io {
  
 ZStream::ZStream(IStream* source, ZStreamMode mode)
     : m_refCount(1), m_mode(mode), m_source(source), m_reader(0), m_writer(0)
-{
+/* RECON: different 33:22476 33:34686 */ {
     m_source->addRef();
     if (m_mode == 1) {
         m_reader = new ZReader;
@@ -33,7 +33,7 @@ ZStream::ZStream(IStream* source, ZStreamMode mode)
  
  
 ZStream::~ZStream()
-{
+/* RECON: different 33:15639 33:39949 33:44184 */ {
     if (m_writer) {
         m_writer->close();
         delete m_writer;
@@ -59,7 +59,7 @@ int ZStream::release()
 
  
 void* ZStream::queryInterface(unsigned int iid) const
-{
+/* RECON: different 33:36635 */ {
     if (iid == IID_IBase || iid == IID_IStream)
         return const_cast<ZStream*>(this);
     return 0;
@@ -81,7 +81,7 @@ unsigned int ZStream::write(const void* buffer, unsigned int size)
 
  
 int ZStream::skip(unsigned int count)
-{
+/* RECON: different 33:25071 */ {
     static unsigned char skipBuf[512];
     unsigned int remaining = count;
     if (!remaining)
@@ -99,13 +99,13 @@ int ZStream::skip(unsigned int count)
 
  
 int ZStream::getAvailableBytes()
-{
+/* RECON: different 33:66325 */ {
     if (!m_reader)
         return 0;
     return m_reader->eof() ? 0 : 1;
 }
 
-IStream* ZStream::clone() { return 0; }
+IStream* ZStream::clone() /* RECON: different 33:18811 */ { return 0; }
 bool ZStream::canRead() { return m_reader != 0; }
 bool ZStream::canWrite() { return m_writer != 0; }
 

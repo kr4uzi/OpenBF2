@@ -1,4 +1,4 @@
-#line 1 "Game/GameEvents/KickBanEvent.cpp"
+/* RECON: partial 33:359 */ #line 1 "Game/GameEvents/KickBanEvent.cpp"
 #include "../../IO/Input/Input.h"
 #include <iostream>
 #include "KickBanEvent.h"
@@ -28,13 +28,13 @@ KickBanEvent::KickBanEvent(int playerId, bool field10, int field14)
     , m_playerId(playerId)
     , m_field10(field10)
     , m_field14(field14)
-{
+/* RECON: unverified 33:26151 33:45286 */ {
     if (gameLogic->isServer())
         executeClient();
 }
 
 void KickBanEvent::executeClient()
-{
+/* RECON: different 33:46749 */ {
     if (!world::playerManager->getPlayerFromId(m_playerId))
         return;
 
@@ -42,7 +42,7 @@ void KickBanEvent::executeClient()
 } 
 /* RECON_SIMILAR 33:54740 -> 33:45452 dice::hfe::RankEvent::executeServer(int) [44/68] */
 bool KickBanEvent::executeServer(int)
-{
+/* RECON: different 33:54740 */ {
     Debug(DEBUGTYPE_6, "Game/GameEvents/KickBanEvent.cpp", 97, "")
         << "Server shouldnt get KickBanEvents from outside.";
     return true;
@@ -79,7 +79,7 @@ bool KickBanEvent::deSerialize(io::BitStream* stream)
 } 
 /* RECON_SIMILAR 33:61218 -> 33:61851 dice::hfe::MedalEvent::serialize(dice::hfe::io::BitStream*) [51/72] */
 bool KickBanEvent::serialize(io::BitStream* stream)
-{
+/* RECON: different 33:61218 */ {
     int type = getType();
     stream->writeBits(&type, gameEventTypeIdBitCount());
 

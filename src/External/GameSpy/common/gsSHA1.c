@@ -1,4 +1,4 @@
-#line 1 "External/GameSpy/common/gsSHA1.c"
+/* RECON: partial 33:5427 */ #line 1 "External/GameSpy/common/gsSHA1.c"
 /*
  *  sha1.c
  *

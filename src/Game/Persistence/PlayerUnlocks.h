@@ -1,4 +1,4 @@
-#line 1 "Game/Persistence/PlayerUnlocks.h"
+/* RECON: partial */ #line 1 "Game/Persistence/PlayerUnlocks.h"
  
  
 #ifndef GAME_PERSISTENCE_PLAYERUNLOCKS_H
@@ -25,7 +25,7 @@ public:
     virtual bool setUnlocks(int, int) = 0;
     virtual bool getUnlocks(int, UnlockCache&) = 0;
 protected:
-    ~IPlayerUnlocks() {}
+    ~IPlayerUnlocks() /* RECON: unverified */ {}
 };
 class PlayerUnlocks : public IPlayerUnlocks, public HTTPRequest
 {

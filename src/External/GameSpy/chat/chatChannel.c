@@ -1,4 +1,4 @@
-#line 1 "External/GameSpy/chat/chatChannel.c"
+/* RECON: partial 33:4754 */ #line 1 "External/GameSpy/chat/chatChannel.c"
 /*
 GameSpy Chat SDK 
 Dan "Mr. Pants" Schoenblum
@@ -144,7 +144,7 @@ int GS_STATIC_CALLBACK ciEnteringChannelComparator(const void *param1, const voi
 **************/
 #line 148
 static int ciHashString(const char * str, int numBuckets)
-{
+/* RECON: different 33:4804 */ {
 	unsigned int hash;
 	int c;
 	
@@ -172,7 +172,7 @@ static ciChatChannel * ciGetChannel(ciConnection * connection, const char * chan
 ** CHANNEL CALLBACKS **
 **********************/
 static int ciChannelTableHashFn(const void * elem, int numBuckets)
-{
+/* RECON: different 33:4807 */ {
 	int hash;
 
 	assert(elem != NULL);
@@ -184,7 +184,7 @@ static int ciChannelTableHashFn(const void * elem, int numBuckets)
 }
 
 static int GS_STATIC_CALLBACK ciChannelTableCompareFn(const void * elem1, const void * elem2)
-{
+/* RECON: different 33:4802 */ {
 	const char * str1;
 	const char * str2;
 
@@ -202,7 +202,7 @@ static int GS_STATIC_CALLBACK ciChannelTableCompareFn(const void * elem1, const 
 }
 
 static void ciChannelTableElementFreeFn(void * elem)
-{
+/* RECON: different 33:4811 */ {
 	ciChatChannel * channel;
 
 	assert(elem != NULL);
@@ -217,7 +217,7 @@ static void ciChannelTableElementFreeFn(void * elem)
 ** USER CALLBACKS **
 *******************/
 static int ciUserTableHashFn(const void * elem, int numBuckets)
-{
+/* RECON: different 33:4799 */ {
 	int hash;
 
 	assert(elem != NULL);
@@ -229,7 +229,7 @@ static int ciUserTableHashFn(const void * elem, int numBuckets)
 }
 
 static int GS_STATIC_CALLBACK ciUserTableCompareFn(const void * elem1, const void * elem2)
-{
+/* RECON: different 33:4798 */ {
 	const char * str1;
 	const char * str2;
 
@@ -260,7 +260,7 @@ static int GS_STATIC_CALLBACK ciUserTableCompareFn(const void * elem1, const voi
 }
 
 static void ciUserTableElementFreeFn(void * elem)
-{
+/* RECON: different 33:4757 */ {
 	assert(elem != NULL);
 	
 	GSI_UNUSED(elem);
@@ -289,7 +289,7 @@ CHATBool ciInitChannels(ciConnection * connection)
 }
 
 void ciCleanupChannels(CHAT chat)
-{
+/* RECON: different 33:47090 */ {
 	CONNECTION;
 
 	if(connection->channelTable != NULL)
@@ -300,7 +300,7 @@ void ciCleanupChannels(CHAT chat)
 }
 
 void ciChannelEntering(CHAT chat, const char * channel)
-{
+/* RECON: different 33:34031 */ {
 	ciChatChannel chatChannel;
 
 	CONNECTION;
@@ -323,7 +323,7 @@ int GS_STATIC_CALLBACK ciEnteringChannelComparator(const void *param1, const voi
 }
 
 CHATBool ciIsEnteringChannel(CHAT chat, const char * channel)
-{
+/* RECON: different 33:36938 */ {
 	int i;
 	int count;
 	ciChatChannel * chatChannel;
@@ -343,7 +343,7 @@ CHATBool ciIsEnteringChannel(CHAT chat, const char * channel)
 }
 
 void ciChannelEntered(CHAT chat, const char * channel, chatChannelCallbacks * callbacks)
-{
+/* RECON: different 33:26122 */ {
 	ciChatChannel chatChannel;
 	char * password;
 	int index;
@@ -384,7 +384,7 @@ void ciChannelEntered(CHAT chat, const char * channel, chatChannelCallbacks * ca
 }
 
 void ciChannelLeft(CHAT chat, const char * channel)
-{
+/* RECON: different 33:52675 */ {
 	ciChatChannel chatChannel;
 	int index;
 	//int rcode;
@@ -420,7 +420,7 @@ void ciChannelLeft(CHAT chat, const char * channel)
 
 #line 422
 chatChannelCallbacks * ciGetChannelCallbacks(CHAT chat, const char * channel)
-{
+/* RECON: different 33:40440 */ {
 	ciChatChannel * chatChannel;
 	CONNECTION;
 	
@@ -436,7 +436,7 @@ chatChannelCallbacks * ciGetChannelCallbacks(CHAT chat, const char * channel)
 }
 
 static void ciChannelListUsersMap(void * elem, void * clientData)
-{
+/* RECON: different 33:4793 */ {
 	ciChatUser * user;
 	ciChannelListUsersData * data;
 	void * tempPtr;
@@ -490,7 +490,7 @@ static void ciChannelListUsersMap(void * elem, void * clientData)
 }
 
 void ciChannelListUsers(CHAT chat, const char * channel, ciChannelListUsersCallback callback, void * param)
-{
+/* RECON: different 33:26290 */ {
 	ciChatChannel * chatChannel;
 	ciChannelListUsersData data;
 	CONNECTION;
@@ -523,7 +523,7 @@ void ciChannelListUsers(CHAT chat, const char * channel, ciChannelListUsersCallb
 }
 
 CHATBool ciInChannel(CHAT chat, const char * channel)
-{
+/* RECON: different 33:53884 */ {
 	CONNECTION;
 
 	if(ciGetChannel(connection, channel) == NULL)
@@ -533,7 +533,7 @@ CHATBool ciInChannel(CHAT chat, const char * channel)
 }
 
 CHATBool ciGetChannelMode(CHAT chat, const char * channel, CHATChannelMode * mode)
-{
+/* RECON: different 33:22861 */ {
 	ciChatChannel * chatChannel;
 	CONNECTION;
 	
@@ -558,7 +558,7 @@ CHATBool ciGetChannelMode(CHAT chat, const char * channel, CHATChannelMode * mod
 }
 
 void ciSetChannelMode(CHAT chat, const char * channel, CHATChannelMode * mode)
-{
+/* RECON: different 33:30878 */ {
 	ciChatChannel * chatChannel;
 	CONNECTION;
 	
@@ -580,7 +580,7 @@ void ciSetChannelMode(CHAT chat, const char * channel, CHATChannelMode * mode)
 }
 
 void ciSetChannelPassword(CHAT chat, const char * channel, const char * password)
-{
+/* RECON: different 33:58484 */ {
 	int len;
 	ciChatChannel * chatChannel;
 	CONNECTION;
@@ -609,7 +609,7 @@ void ciSetChannelPassword(CHAT chat, const char * channel, const char * password
 }
 
 const char * ciGetChannelPassword(CHAT chat, const char * channel)
-{
+/* RECON: different 33:57907 */ {
 	ciChatChannel * chatChannel;
 	CONNECTION;
 	
@@ -627,7 +627,7 @@ const char * ciGetChannelPassword(CHAT chat, const char * channel)
 }
 
 void ciJoinCallbackCalled(CHAT chat, const char * channel)
-{
+/* RECON: different 33:66177 */ {
 	ciChatChannel * chatChannel;
 	CONNECTION;
 
@@ -645,7 +645,7 @@ void ciJoinCallbackCalled(CHAT chat, const char * channel)
 }
 
 CHATBool ciWasJoinCallbackCalled(CHAT chat, const char * channel)
-{
+/* RECON: different 33:33394 */ {
 	ciChatChannel * chatChannel;
 	CONNECTION;
 
@@ -661,7 +661,7 @@ CHATBool ciWasJoinCallbackCalled(CHAT chat, const char * channel)
 }
 
 void ciSetChannelTopic(CHAT chat, const char * channel, const char * topic)
-{
+/* RECON: different 33:67413 */ {
 	ciChatChannel * chatChannel;
 	CONNECTION;
 	
@@ -679,7 +679,7 @@ void ciSetChannelTopic(CHAT chat, const char * channel, const char * topic)
 }
 
 const char * ciGetChannelTopic(CHAT chat, const char * channel)
-{
+/* RECON: different 33:64280 */ {
 	ciChatChannel * chatChannel;
 	CONNECTION;
 	
@@ -695,7 +695,7 @@ const char * ciGetChannelTopic(CHAT chat, const char * channel)
 }
 
 int ciGetChannelNumUsers(CHAT chat, const char * channel)
-{
+/* RECON: different 33:55896 */ {
 	ciChatChannel * chatChannel;
 	CONNECTION;
 	
@@ -714,7 +714,7 @@ int ciGetChannelNumUsers(CHAT chat, const char * channel)
 ** USER FUNCTIONS **
 *******************/
 void ciUserEnteredChannel(CHAT chat, const char * name, const char * channel, int mode, const char * user, const char * address)
-{
+/* RECON: different 33:45284 */ {
 	ciChatUser chatUser;
 	ciChatChannel * chatChannel;
 	CONNECTION;
@@ -760,7 +760,7 @@ void ciUserEnteredChannel(CHAT chat, const char * name, const char * channel, in
 }
 
 void ciUserLeftChannel(CHAT chat, const char * user, const char * channel)
-{
+/* RECON: different 33:13177 */ {
 	ciChatUser chatUser;
 	ciChatChannel * chatChannel;
 	CONNECTION;
@@ -784,7 +784,7 @@ void ciUserLeftChannel(CHAT chat, const char * user, const char * channel)
 }
 
 static void ciUserEnumChannelsMap(void * elem, void * clientData)
-{
+/* RECON: different 33:4771 */ {
 	ciChatChannel * channel;
 	ciChatUser * user;
 	ciUserEnumChannelsData * data;
@@ -816,7 +816,7 @@ static void ciUserEnumChannelsMap(void * elem, void * clientData)
 }
 
 void ciUserEnumChannels(CHAT chat, const char * user, ciUserEnumChannelsCallback callback, void * param)
-{
+/* RECON: different 33:27868 */ {
 	ciChatUser chatUser;
 	ciUserEnumChannelsData data;
 	CONNECTION;
@@ -836,7 +836,7 @@ void ciUserEnumChannels(CHAT chat, const char * user, ciUserEnumChannelsCallback
 }
 
 static void ciUserChangeNickMap(void * elem, void * clientData)
-{
+/* RECON: different 33:4765 */ {
 	ciChatChannel * channel;
 	ciChatUser tempUser;
 	ciChatUser * user;
@@ -899,7 +899,7 @@ static void ciUserChangeNickMap(void * elem, void * clientData)
 
 #line 899
 void ciUserChangedNick(CHAT chat, const char * oldNick, const char * newNick)
-{
+/* RECON: different 33:60503 */ {
 	ciUserChangedNickData data;
 	CONNECTION;
 
@@ -916,7 +916,7 @@ void ciUserChangedNick(CHAT chat, const char * oldNick, const char * newNick)
 }
 
 void ciUserChangedMode(CHAT chat, const char * user, const char * channel, int mode, CHATBool enabled)
-{
+/* RECON: different 33:21816 */ {
 	ciChatChannel channelTemp;
 	ciChatChannel * chatChannel;
 	ciChatUser userTemp;
@@ -961,7 +961,7 @@ void ciUserChangedMode(CHAT chat, const char * user, const char * channel, int m
 }
 
 CHATBool ciUserInChannel(CHAT chat, const char * channel, const char * user)
-{
+/* RECON: different 33:40452 */ {
 	ciChatChannel * chatChannel;
 	ciChatUser chatUser;
 	CONNECTION;
@@ -978,7 +978,7 @@ CHATBool ciUserInChannel(CHAT chat, const char * channel, const char * user)
 }
 
 int ciGetUserMode(CHAT chat, const char * channel, const char * user)
-{
+/* RECON: different 33:25296 */ {
 	ciChatChannel * chatChannel;
 	ciChatUser userTemp;
 	ciChatUser * chatUser;
@@ -998,7 +998,7 @@ int ciGetUserMode(CHAT chat, const char * channel, const char * user)
 
 
 static void ciEnumJoinedChannelsMap(void * elem, void * clientData)
-{
+/* RECON: different 33:4755 */ {
 	ciEnumJoinedChannelsData * data;
 	ciChatChannel * channel;
 	assert(elem != NULL);
@@ -1031,7 +1031,7 @@ static void ciEnumJoinedChannelsMap(void * elem, void * clientData)
 void ciEnumJoinedChannels(CHAT chat,
 					  chatEnumJoinedChannelsCallback callback,
 					  void * param)
-{
+/* RECON: different 33:62263 */ {
 	ciEnumJoinedChannelsData data;
 	CONNECTION;
 	CONNECTED;
@@ -1044,7 +1044,7 @@ void ciEnumJoinedChannels(CHAT chat,
 }
 
 static void ciSetUserBasicInfoMap(void * elem, void * clientData)
-{
+/* RECON: different 33:4769 */ {
 	ciChatChannel * channel;
 	ciChatUser * user;
 	ciSetUserBasicInfoData * data;
@@ -1081,7 +1081,7 @@ static void ciSetUserBasicInfoMap(void * elem, void * clientData)
 }
 
 void ciSetUserBasicInfo(CHAT chat, const char * nick, const char * user, const char * address)
-{
+/* RECON: different 33:65627 */ {
 	ciChatUser chatUser;
 	ciSetUserBasicInfoData data;
 	CONNECTION;
@@ -1100,7 +1100,7 @@ void ciSetUserBasicInfo(CHAT chat, const char * nick, const char * user, const c
 
 #line 1099
 static void ciGetUserBasicInfoMap(void * elem, void * clientData)
-{
+/* RECON: different 33:4767 */ {
 	ciChatChannel * channel;
 	ciChatUser * user;
 	ciGetUserBasicInfoData * data;
@@ -1145,7 +1145,7 @@ static void ciGetUserBasicInfoMap(void * elem, void * clientData)
 
 #line 1143
 CHATBool ciGetUserBasicInfoA(CHAT chat, const char * nick, const char ** user, const char ** address)
-{
+/* RECON: different 33:29732 */ {
 	ciChatUser chatUser;
 	ciGetUserBasicInfoData data;
 	CONNECTION;
@@ -1176,7 +1176,7 @@ CHATBool ciGetUserBasicInfoA(CHAT chat, const char * nick, const char ** user, c
 // duplicate the lookup to return the address of the unsigned short versions
 #line 1171
 CHATBool ciGetUserBasicInfoW(CHAT chat, const char * nick, const unsigned short ** user, const unsigned short ** address)
-{
+/* RECON: unverified */ {
 	ciChatUser chatUser;
 	ciGetUserBasicInfoData data;
 	CONNECTION;
@@ -1204,7 +1204,7 @@ CHATBool ciGetUserBasicInfoW(CHAT chat, const char * nick, const unsigned short 
 
 #line 1200
 static void ciClearAllUsersUsersMap(void * elem, void * clientData)
-{
+/* RECON: different 33:4762 */ {
 	ciClearAllUsersData * data;
 	ciChatUser * user;
 	ciChatChannel * channel;
@@ -1227,7 +1227,7 @@ static void ciClearAllUsersUsersMap(void * elem, void * clientData)
 }
 
 static void ciClearAllUsersChannelMap(void * elem, void * clientData)
-{
+/* RECON: different 33:4759 */ {
 	ciChatChannel * channel;
 	ciClearAllUsersData data;
 	CHAT chat;
@@ -1264,7 +1264,7 @@ static void ciClearAllUsersChannelMap(void * elem, void * clientData)
 }
 
 void ciClearAllUsers(CHAT chat)
-{
+/* RECON: different 33:41820 */ {
 	CONNECTION;
 
 	// Go through all the channels.

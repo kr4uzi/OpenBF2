@@ -1,4 +1,4 @@
-#line 1 "IO/File/BufferedStream.cpp"
+/* RECON: partial 33:4659 */ #line 1 "IO/File/BufferedStream.cpp"
  
 #include "BufferedStream.h"
 #include "../../Core/Ids.h"
@@ -15,7 +15,7 @@ void BufferedStream::Buffer::allocate()
 }
 BufferedStream::BufferedStream() : m_refCount(1) {}
 BufferedStream::~BufferedStream()
-{
+/* RECON: different 33:16915 33:39632 33:65609 */ {
     BufferedStream::flushWrite();
      
 }
@@ -28,7 +28,7 @@ int BufferedStream::release()
     return count;
 }
 void* BufferedStream::queryInterface(unsigned int iid) const
-{
+/* RECON: different 33:20148 */ {
     BufferedStream* self = const_cast<BufferedStream*>(this);
     if (iid == IID_IBase || iid == IID_IStream || iid == IID_IBufferedStream)
         return static_cast<IBufferedStream*>(self);
@@ -37,7 +37,7 @@ void* BufferedStream::queryInterface(unsigned int iid) const
     return 0;
 }
 IBase* BufferedStream::create(unsigned int iid, IBase* outer)
-{
+/* RECON: different 33:56478 */ {
     if (outer) return 0;
     BufferedStream* object = new BufferedStream;
     IBase* result = static_cast<IBase*>(object->queryInterface(iid));
@@ -45,7 +45,7 @@ IBase* BufferedStream::create(unsigned int iid, IBase* outer)
     return result;
 }
 void BufferedStream::setStream(IStream* stream)
-{
+/* RECON: different 33:24968 */ {
     flushWrite();
     m_stream.assignQueriedInterface(stream, stream);
      
@@ -71,7 +71,7 @@ void BufferedStream::setBufferSize(unsigned int size)
 }
 unsigned int BufferedStream::getBufferSize() { return m_read.capacity; }
 unsigned int BufferedStream::read(void* destination, unsigned int size)
-{
+/* RECON: different 33:49149 */ {
     flushWrite();
     m_read.allocate();
     char* dest = static_cast<char*>(destination);
@@ -101,7 +101,7 @@ unsigned int BufferedStream::read(void* destination, unsigned int size)
     return copied + m_stream->read(dest, size);
 }
 unsigned int BufferedStream::write(const void* source, unsigned int size)
-{
+/* RECON: different 33:46704 */ {
     m_write.allocate();
     if (size >= m_write.capacity)
     {
@@ -122,7 +122,7 @@ void BufferedStream::flushWrite()
     }
 }
 int BufferedStream::skip(unsigned int size)
-{
+/* RECON: different 33:37666 */ {
     flushWrite();
     const unsigned int available = m_read.size - m_read.position;
     if (available > size)
@@ -135,7 +135,7 @@ int BufferedStream::skip(unsigned int size)
     return m_stream->skip(size - available) ? 1 : 0;
 }
 int BufferedStream::getAvailableBytes()
-{
+/* RECON: different 33:66631 */ {
     flushWrite();
     return m_read.size + m_stream->getAvailableBytes() - m_read.position;
 }
@@ -145,10 +145,10 @@ IStream* BufferedStream::clone()
         << "BufferedStream doesn't support cloning yet";
     return 0;  
 }
-bool BufferedStream::canRead() { return m_stream->canRead(); }
-bool BufferedStream::canWrite() { return m_stream->canWrite(); }
+bool BufferedStream::canRead() /* RECON: different 33:21124 */ { return m_stream->canRead(); }
+bool BufferedStream::canWrite() /* RECON: different 33:22227 */ { return m_stream->canWrite(); }
 int BufferedStream::seek(SeekOrigin origin, int offset)
-{
+/* RECON: different 33:14290 */ {
     flushWrite();
     if (!m_nonlinear.get()) return 0;
     if (origin == SEEKORIGIN_CURRENT)
@@ -178,7 +178,7 @@ int BufferedStream::seek(SeekOrigin origin, int offset)
     return m_nonlinear->seek(origin, offset);
 }
 int BufferedStream::getPosition()
-{
+/* RECON: different 33:50627 */ {
     flushWrite();
     return m_nonlinear.get() ? m_read.position + m_nonlinear->getPosition() - m_read.size : 0;
 }

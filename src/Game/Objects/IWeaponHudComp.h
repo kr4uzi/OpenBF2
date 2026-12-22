@@ -1,4 +1,4 @@
-#line 1 "Game/Objects/IWeaponHudComp.h"
+/* RECON: partial */ #line 1 "Game/Objects/IWeaponHudComp.h"
  
  
 #ifndef GAME_OBJECTS_IWEAPONHUDCOMP_H
@@ -23,7 +23,7 @@ public:
     virtual bool getShowOnCamMode(int) = 0;           
     virtual WeaponHudIcons* getHudIcons() = 0;        
     virtual WeaponHudInfo* getHudInfo() = 0;          
-    virtual ~IWeaponHudComp() {}                      
+    virtual ~IWeaponHudComp() /* RECON: unverified */ {}                      
     virtual WarningState getLockState() = 0;          
 };
 } } }

@@ -1,4 +1,4 @@
-#line 1 "Core/DebugCounterManager.cpp"
+/* RECON: partial 33:3874 */ #line 1 "Core/DebugCounterManager.cpp"
  
  
  
@@ -49,7 +49,7 @@ int s_drawResetLimit = 0;
 
 template <class Fn>
 inline Fn vslot(void* object, unsigned int byteOffset)
-{
+/* RECON: unverified */ {
     return ((Fn)((*reinterpret_cast<void***>(object))[byteOffset / 4]));
 }
 
@@ -101,7 +101,7 @@ DebugCounterManager::DebugCounterManager()
     m_graphMin(-100),
     m_graphMax(100),
     m_textBuffer(0)               
-{
+/* RECON: different 33:14436 33:67214 */ {
      
     eventManager->registerEvent(ECCore, 5, "ECCoreCEDrawDebugCounters");
 
@@ -120,7 +120,7 @@ DebugCounterManager::DebugCounterManager()
 
  
 DebugCounterManager::~DebugCounterManager()
-{
+/* RECON: different 33:18801 33:28596 33:60879 */ {
      
     eventManager->unregisterEvent(ECCore, 5);
     eventManager->unregisterEventHandler(ECCore, this);
@@ -148,7 +148,7 @@ DebugCounterManager::~DebugCounterManager()
  
  
 IDebugCounter* DebugCounterManager::add(IDebugCounter* counter)
-{
+/* RECON: different 33:40857 */ {
     const int n = static_cast<int>(m_counterVec.size());
 
     for (int i = 0; i < n; ++i)
@@ -185,7 +185,7 @@ IDebugCounter* DebugCounterManager::add(IDebugCounter* counter)
  
  
 bool DebugCounterManager::remove(const char* name)
-{
+/* RECON: different 33:40460 */ {
     const int n = static_cast<int>(m_counterVec.size());
 
     for (int i = 0; i < n; ++i)
@@ -207,13 +207,13 @@ bool DebugCounterManager::remove(const char* name)
 
  
 IDebugCounter* DebugCounterManager::get(int index)
-{
+/* RECON: different 33:13292 */ {
     return m_counterVec[index];
 }
 
  
 void DebugCounterManager::reset()
-{
+/* RECON: different 33:59240 */ {
     s_updateCount = 0;
 
     const int n = static_cast<int>(m_counterVec.size());
@@ -232,7 +232,7 @@ void DebugCounterManager::reset()
  
  
 void DebugCounterManager::draw()
-{
+/* RECON: different 33:34859 */ {
     if (!m_enabled)
         return;
 
@@ -313,7 +313,7 @@ void DebugCounterManager::draw()
  
  
 void DebugCounterManager::setColor(const Vec3& color)
-{
+/* RECON: different 33:60740 */ {
     m_color = (static_cast<int>(color.x) << 16)
             + (static_cast<int>(color.y) << 8)
             +  static_cast<int>(color.z);
@@ -337,7 +337,7 @@ void DebugCounterManager::handleEvent(EventCategory category, unsigned int id,
  
  
 void DebugCounterManager::graphEnable(const std::string& counterName)
-{
+/* RECON: different 33:57869 */ {
     m_graphCounterName = counterName;
 
     if (!m_graph)
@@ -382,7 +382,7 @@ void DebugCounterManager::graphEnable(const std::string& counterName)
  
  
 void DebugCounterManager::graphDisable()
-{
+/* RECON: different 33:36193 */ {
     m_graphCounterName = "";
 
     if (m_graph)
@@ -391,7 +391,7 @@ void DebugCounterManager::graphDisable()
 
  
 void DebugCounterManager::graphPos(int x, int y)
-{
+/* RECON: different 33:33430 */ {
     m_graphPosX = x;
     m_graphPosY = y;
 
@@ -406,7 +406,7 @@ void DebugCounterManager::graphPos(int x, int y)
 
  
 void DebugCounterManager::graphSize(int width, int height)
-{
+/* RECON: different 33:28638 */ {
     m_graphWidth  = width;
     m_graphHeight = height;
 
@@ -423,7 +423,7 @@ void DebugCounterManager::graphSize(int width, int height)
  
  
 void DebugCounterManager::graphMinMax(int min, int max)
-{
+/* RECON: different 33:39090 */ {
     m_graphMax = max;
     m_graphMin = min;
 
@@ -436,7 +436,7 @@ void DebugCounterManager::graphMinMax(int min, int max)
  
  
 IDebugCounter* DebugCounterManager::getCounterByName(const char* name)
-{
+/* RECON: different 33:22836 */ {
     const int n = static_cast<int>(m_counterVec.size());
 
     for (int i = 0; i < n; ++i)
@@ -456,7 +456,7 @@ IDebugCounter* DebugCounterManager::getCounterByName(const char* name)
  
  
 float DebugCounterManager::getValueFromFunction()
-{
+/* RECON: different 33:33427 */ {
     IDebugCounter* counter = getCounterByName(m_graphCounterName.c_str());
     if (!counter)
         return 0.0f;
@@ -510,7 +510,7 @@ int DebugCounterManager::release()
  
  
 void* DebugCounterManager::queryInterface(unsigned int iid) const
-{
+/* RECON: different 33:11650 */ {
     if (iid == IID_IBase || iid == IID_IDebugCounterManager)
         return const_cast<DebugCounterManager*>(this);
     return 0;
@@ -518,7 +518,7 @@ void* DebugCounterManager::queryInterface(unsigned int iid) const
 
  
 void DebugCounterManager::update()
-{
+/* RECON: different 33:15191 */ {
     ++s_updateCount;
 }
 
@@ -557,7 +557,7 @@ const std::string& DebugCounterManager::getGraphFunction() const
  
  
 IBase* DebugCounterManager::create(unsigned int iid, IBase* outer)
-{
+/* RECON: different 33:29622 */ {
     if (outer)
         return 0;
 

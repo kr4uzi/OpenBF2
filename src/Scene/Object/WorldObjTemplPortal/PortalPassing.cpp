@@ -1,4 +1,4 @@
-#line 1 "Scene/Object/WorldObjTemplPortal/PortalPassing.cpp"
+/* RECON: partial 33:3112 */ #line 1 "Scene/Object/WorldObjTemplPortal/PortalPassing.cpp"
  
 #include "PortalPassing.h"
 #include "PortalEvent.h"
@@ -10,7 +10,7 @@ namespace dice { namespace hfe { namespace world {
  
 PortalPassing::PortalPassing(const Vec3& coordinate, IObject* sector)
     : m_refCount(1), m_coordinate(coordinate), m_sector(sector)
-{
+/* RECON: different 33:30828 33:47453 */ {
     for (int type = 0; type < NUM_PORTAL_EVENT_TYPES; ++type)
 #if defined(_WIN32)
          
@@ -23,7 +23,7 @@ PortalPassing::PortalPassing(const Vec3& coordinate, IObject* sector)
 
  
 PortalPassing::~PortalPassing()
-{
+/* RECON: different 33:10804 33:19887 33:66792 */ {
     for (std::vector<std::set<IPortalEventCallback*>*>::iterator it = m_callbacks.begin();
          it != m_callbacks.end(); ++it)
         delete *it;
@@ -46,7 +46,7 @@ int PortalPassing::release()
 
  
 void* PortalPassing::queryInterface(unsigned int iid) const
-{
+/* RECON: different 33:44807 */ {
     if (iid == IID_IBase || iid == IID_IPortalPassing)
         return const_cast<PortalPassing*>(this);
     return 0;

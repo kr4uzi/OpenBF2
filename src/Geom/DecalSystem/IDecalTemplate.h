@@ -1,4 +1,4 @@
-#line 1 "Geom/DecalSystem/IDecalTemplate.h"
+/* RECON: partial */ #line 1 "Geom/DecalSystem/IDecalTemplate.h"
  
  
  
@@ -75,7 +75,7 @@ public:
     virtual void  setAnimationFrameCountX(unsigned int count) = 0;         
     virtual unsigned int getAnimationFrameCountX() const = 0;              
      
-    virtual ~IDecalTemplate() {}
+    virtual ~IDecalTemplate() /* RECON: unverified */ {}
 };
 
 }  

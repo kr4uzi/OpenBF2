@@ -1,4 +1,4 @@
-#line 1 "Game/Objects/Networkables/KitNetworkable.cpp"
+/* RECON: partial 33:2203 */ #line 1 "Game/Objects/Networkables/KitNetworkable.cpp"
  
 
 #include "Networkables.h"
@@ -12,7 +12,7 @@ namespace hfe {
  
 namespace {
 Vec3 kitStatsColour()
-{
+/* RECON: unverified */ {
     Vec3 c; c.x = 120.0f; c.y = 10.0f; c.z = 120.0f;
     return c;
 }
@@ -24,7 +24,7 @@ io::RegistredNetworkStats KitNetworkable::m_stats("KitObjectNetworkable", kitSta
  
  
 IBase* KitNetworkable::create(unsigned int iid, IBase* outer)
-{
+/* RECON: different 33:27910 */ {
     if (outer)
         return 0;
     KitNetworkable* self = new KitNetworkable();
@@ -36,7 +36,7 @@ IBase* KitNetworkable::create(unsigned int iid, IBase* outer)
 
  
 KitNetworkable::KitNetworkable()
-{
+/* RECON: unverified */ {
     m_refCount  = 1;                                  
     m_baselines = 0;                                  
 }
@@ -45,14 +45,14 @@ KitNetworkable::KitNetworkable()
  
  
 KitNetworkable::~KitNetworkable()
-{
+/* RECON: different 33:26955 33:32435 33:57889 */ {
 }
 
  
 void  KitNetworkable::addRef() { ++m_refCount; }
 int   KitNetworkable::getRef() { return m_refCount; }
 int   KitNetworkable::release()
-{
+/* RECON: different 33:58074 */ {
     const bool last = (m_refCount == 1);
     int r = m_refCount; --r; m_refCount = r;
     if (last)
@@ -62,7 +62,7 @@ int   KitNetworkable::release()
 
  
 void* KitNetworkable::queryInterface(unsigned int iid) const
-{
+/* RECON: different 33:38927 */ {
     KitNetworkable* self = const_cast<KitNetworkable*>(this);
     if (iid == IID_IBase || iid == io::IID_INetworkable)
         return static_cast<io::INetworkable*>(self);
@@ -130,7 +130,7 @@ unsigned int KitNetworkable::getMinimumBitSize() const
  
  
 io::UpdateInterval KitNetworkable::getAverageUpdateDeltaTime() const
-{
+/* RECON: different 33:32601 */ {
 #if DEDICATED && !defined(_MSC_VER)
     if (!m_count) return (0);
     return state_history_arithmetic::interval(m_baselines[m_head].time,m_baselines[m_tail].time,static_cast<unsigned>(m_count));

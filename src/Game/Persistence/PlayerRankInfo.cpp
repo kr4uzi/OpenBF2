@@ -1,4 +1,4 @@
-#line 1 "Game/Persistence/PlayerRankInfo.cpp"
+/* RECON: partial 33:2888 */ #line 1 "Game/Persistence/PlayerRankInfo.cpp"
  
 #include "PlayerRankInfo.h"
 #include "SimpleTokenizer.h"
@@ -8,7 +8,7 @@
 #include <ctime>
 namespace dice { namespace hfe {
 PlayerRankInfo::PlayerRankInfo() : m_refCount(1) {}
-PlayerRankInfo::~PlayerRankInfo() {}
+PlayerRankInfo::~PlayerRankInfo() /* RECON: different 33:38778 33:43895 33:48251 */ {}
 IBase* PlayerRankInfo::create(unsigned int iid, IBase* outer)
 {
     if (outer) return 0;
@@ -26,11 +26,11 @@ int PlayerRankInfo::release()
     return remaining;
 }
 void* PlayerRankInfo::queryInterface(unsigned int iid) const
-{
+/* RECON: different 33:61794 */ {
     return iid == IID_IBase || iid == IID_IPlayerRankInfo ? const_cast<PlayerRankInfo*>(this) : 0;
 }
 bool PlayerRankInfo::getRankInfo(int profileId, RankInfo& info)
-{
+/* RECON: different 33:34146 */ {
     if (!profileId) return false;
     if (isUpdating()) cancel();
     m_notification = false;
@@ -50,7 +50,7 @@ bool PlayerRankInfo::getRankInfo(int profileId, RankInfo& info)
     return true;
 }
 bool PlayerRankInfo::clearRankNotification(int profileId)
-{
+/* RECON: different 33:37876 */ {
     if (!profileId) return false;
     if (isUpdating()) cancel();
     m_notification = true;
@@ -67,7 +67,7 @@ int PlayerRankInfo::getNumKeys()
 KeyMap* PlayerRankInfo::getKeyMap(unsigned int index) { return m_parser.getKeyMap(index); }
  
 std::string PlayerRankInfo::getKeyValue(unsigned int index, const std::string& name)
-{
+/* RECON: different 33:38197 */ {
     KeyMap* map = getKeyMap(index);
     if (map && map->findKey(name)) return map->findKey(name)->value;
     return "";
@@ -84,7 +84,7 @@ bool PlayerRankInfo::getKey(unsigned int index, int keyIndex, std::string& key, 
     return true;
 }
 void PlayerRankInfo::onGetComplete(const std::string& response)
-{
+/* RECON: different 33:24964 */ {
     HTTPRequest::onGetComplete(response);
     if (m_notification) return;
      

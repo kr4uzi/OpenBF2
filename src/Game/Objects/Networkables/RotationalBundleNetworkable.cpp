@@ -1,4 +1,4 @@
-#line 1 "Game/Objects/Networkables/RotationalBundleNetworkable.cpp"
+/* RECON: partial 33:2224 */ #line 1 "Game/Objects/Networkables/RotationalBundleNetworkable.cpp"
  
 
 #include "Networkables.h"
@@ -24,7 +24,7 @@ namespace hfe {
  
 namespace {
 Vec3 rotStatsColour()
-{
+/* RECON: unverified */ {
     Vec3 c; c.x = 255.0f; c.y = 255.0f; c.z = 255.0f;
     return c;
 }
@@ -36,7 +36,7 @@ namespace {
 
  
 inline float foldRotation(float v)
-{
+/* RECON: unverified */ {
 #if DEDICATED && !defined(_MSC_VER)
     return rotation_network_arithmetic::fold(v);
 #else
@@ -53,7 +53,7 @@ inline float foldRotation(float v)
  
  
 void RotationalBundleNetworkable::updateStateMask(unsigned int* stateMask)
-{
+/* RECON: different 33:18802 */ {
     if (m_object->getFlags() & 1)
         return;                                       
 
@@ -104,12 +104,12 @@ void RotationalBundleNetworkable::updateStateMask(unsigned int* stateMask)
 namespace {
 
 inline const world::RotationalBundleTemplate* bundleTemplateOf(const world::IObject* object)
-{
+/* RECON: unverified */ {
     return static_cast<const world::RotationalBundleTemplate*>(object->getTemplate());
 }
 
 void writeUnitChannel(io::BitStream& stream, float v, unsigned int width)
-{
+/* RECON: unverified */ {
     if (width == 32)                                      
     {
         stream.writeBits(&v, 32);
@@ -123,7 +123,7 @@ void writeUnitChannel(io::BitStream& stream, float v, unsigned int width)
 }
 
 float readUnitChannel(io::BitStream& stream, unsigned int width)
-{
+/* RECON: unverified */ {
     if (width == 32)                                      
     {
         float f = 0.0f;
@@ -144,13 +144,13 @@ float readUnitChannel(io::BitStream& stream, unsigned int width)
 
 #if DEDICATED && !defined(_MSC_VER)
 void writePacked(io::BitStream& stream, float value, float range, unsigned bits)
-{
+/* RECON: unverified */ {
     const unsigned q = rotation_network_arithmetic::pack(value, range, bits);
     stream.writeBits(&q, bits);
 }
 
 float readPacked(io::BitStream& stream, unsigned bits, float range, bool fixed = false)
-{
+/* RECON: unverified */ {
     unsigned q = 0;
     stream.readBits(&q, bits);
     return rotation_network_arithmetic::unpack(q, bits, range, fixed);
@@ -163,7 +163,7 @@ float readPacked(io::BitStream& stream, unsigned bits, float range, bool fixed =
  
  
 IBase* RotationalBundleNetworkable::create(unsigned int iid, IBase* outer)
-{
+/* RECON: different 33:35544 */ {
     if (outer)
         return 0;
     RotationalBundleNetworkable* self = new RotationalBundleNetworkable();
@@ -174,7 +174,7 @@ IBase* RotationalBundleNetworkable::create(unsigned int iid, IBase* outer)
 }
 
 RotationalBundleNetworkable::RotationalBundleNetworkable()
-{
+/* RECON: unverified */ {
     m_refCount       = 1;                             
     m_localStateMask = 0;                             
     m_records        = 0;                             
@@ -182,7 +182,7 @@ RotationalBundleNetworkable::RotationalBundleNetworkable()
 
  
 RotationalBundleNetworkable::~RotationalBundleNetworkable()
-{
+/* RECON: different 33:32586 33:36852 33:51475 */ {
     if (m_records)
     {
         delete[] m_records;
@@ -193,7 +193,7 @@ RotationalBundleNetworkable::~RotationalBundleNetworkable()
 void  RotationalBundleNetworkable::addRef() { ++m_refCount; }
 int   RotationalBundleNetworkable::getRef() { return m_refCount; }
 int   RotationalBundleNetworkable::release()
-{
+/* RECON: different 33:65160 */ {
     const bool last = (m_refCount == 1);
     int r = m_refCount; --r; m_refCount = r;
     if (last)
@@ -202,7 +202,7 @@ int   RotationalBundleNetworkable::release()
 }
 
 void* RotationalBundleNetworkable::queryInterface(unsigned int iid) const
-{
+/* RECON: different 33:50685 */ {
     RotationalBundleNetworkable* self = const_cast<RotationalBundleNetworkable*>(this);
     if (iid == IID_IBase || iid == io::IID_INetworkable)
         return static_cast<io::INetworkable*>(self);
@@ -214,7 +214,7 @@ void* RotationalBundleNetworkable::queryInterface(unsigned int iid) const
  
  
 bool RotationalBundleNetworkable::init(void* object)
-{
+/* RECON: different 33:13453 */ {
     m_object = static_cast<world::IObject*>(object);                              
     m_networkableObject =
         static_cast<io::INetworkableObject*>(queryInterface(io::IID_INetworkableObject));    
@@ -265,7 +265,7 @@ bool RotationalBundleNetworkable::init(void* object)
 
  
 void RotationalBundleNetworkable::reset()
-{
+/* RECON: different 33:37446 */ {
     io::NetworkableBase::reset();
 
     const world::RotationalBundle* const bundle =
@@ -287,7 +287,7 @@ void RotationalBundleNetworkable::reset()
  
 bool RotationalBundleNetworkable::getNetUpdate(io::BitStream& stream, io::BaseLineData*  ,
                                                unsigned int stateMask, int precision)
-{
+/* RECON: different 33:36091 */ {
     m_updateStartBitPos = stream.getBitPosition();                                
     m_next = m_head;                                                              
 
@@ -345,7 +345,7 @@ bool RotationalBundleNetworkable::getNetUpdate(io::BitStream& stream, io::BaseLi
 void RotationalBundleNetworkable::setNetUpdate(io::BitStream& stream, float updateTime,
                                                bool ghostActive, io::BaseLineData*  ,
                                                int precision)
-{
+/* RECON: different 33:48170 */ {
     m_updateStartBitPos = stream.getBitPosition();                                
     const world::RotationalBundleTemplate* templ = bundleTemplateOf(m_object);
 
@@ -479,7 +479,7 @@ bool RotationalBundleNetworkable::findEmbracingIndices(float t, unsigned int* lo
  
  
 void RotationalBundleNetworkable::predict(float now)
-{
+/* RECON: different 33:19338 */ {
 #if DEDICATED && !defined(_MSC_VER)
     
     namespace a=rotation_network_arithmetic;
@@ -716,7 +716,7 @@ void RotationalBundleNetworkable::predict(float now)
  
  
 bool RotationalBundleNetworkable::getBaseLine(io::BaseLineData& baseline)
-{
+/* RECON: different 33:53670 */ {
     unsigned char* const base = reinterpret_cast<unsigned char*>(&baseline);
     unsigned short& cursor = *reinterpret_cast<unsigned short*>(base + 0x400);
 

@@ -1,4 +1,4 @@
-#line 1 "Game/Objects/Game/DestroyableWindowsBundle.cpp"
+/* RECON: partial 33:1253 */ #line 1 "Game/Objects/Game/DestroyableWindowsBundle.cpp"
  
  
 #include "DestroyableWindowsBundle.h"
@@ -30,12 +30,12 @@ namespace world {
 #if !DEDICATED
  
 void DestroyableWindowsBundleTemplate::setWindowSizeVector(Vec3 value)
-{
+/* RECON: unverified */ {
     windowSizeVector = value;
 }
  
 Vec3 DestroyableWindowsBundleTemplate::getWindowSizeVector() const
-{
+/* RECON: unverified */ {
     return loadConsoleVector(windowSizeVector);
 }
 #endif
@@ -49,38 +49,38 @@ namespace {
 #define BF2_WINDOWS_CALL __thiscall
 const unsigned int partSlot = 0x4C, getSecondarySlot = 0xCC, setSecondarySlot = 0xC8;
 template<class F> F geometrySlot(void* geometry, unsigned int offset)
-{
+/* RECON: unverified */ {
     return reinterpret_cast<F>((*static_cast<void***>(geometry))[offset / 4]);
 }
 void* secondaryGeometry(void* geometry)
-{
+/* RECON: unverified */ {
     typedef void* (BF2_WINDOWS_CALL* F)(void*);
     return geometrySlot<F>(geometry, getSecondarySlot)(geometry);
 }
 void setSecondaryGeometry(void* geometry, void* secondary)
-{
+/* RECON: unverified */ {
     typedef void (BF2_WINDOWS_CALL* F)(void*, void*);
     geometrySlot<F>(geometry, setSecondarySlot)(geometry, secondary);
 }
 void setPartTransformation(void* geometry, const Mat4& matrix, int part)
-{
+/* RECON: unverified */ {
     typedef void (BF2_WINDOWS_CALL* F)(void*, const Mat4&, int);
     geometrySlot<F>(geometry, partSlot)(geometry, matrix, part);
 }
 #undef BF2_WINDOWS_CALL
 #else
  
-void* secondaryGeometry(void* geometry) { return geometry_part::getNextGeometry(geometry); }
-void setSecondaryGeometry(void* geometry, void* secondary) { geometry_part::setNextGeometry(geometry, secondary); }
+void* secondaryGeometry(void* geometry) /* RECON: unverified */ { return geometry_part::getNextGeometry(geometry); }
+void setSecondaryGeometry(void* geometry, void* secondary) /* RECON: unverified */ { geometry_part::setNextGeometry(geometry, secondary); }
 void setPartTransformation(void* geometry, const Mat4& matrix, int part)
-{ geometry_part::setTransform(geometry, &matrix, part); }
+/* RECON: unverified */ { geometry_part::setTransform(geometry, &matrix, part); }
 #endif
 }
 
  
 DestroyableWindowsBundle::DestroyableWindowsBundle(const DestroyableWindowsBundleTemplate* objectTemplate)
     : Bundle(objectTemplate), m_refCount(1), m_states(~0u), m_previousStates(0)
-{
+/* RECON: different 33:23861 33:64323 */ {
 #if !DEDICATED
      
      
@@ -104,7 +104,7 @@ DestroyableWindowsBundle::DestroyableWindowsBundle(const DestroyableWindowsBundl
 #endif
 }
 DestroyableWindowsBundle::~DestroyableWindowsBundle()
-{
+/* RECON: different 33:31648 33:51684 33:55622 */ {
     if (m_geometry && secondaryGeometry(m_geometry))
     {
         static_cast<IBase*>(secondaryGeometry(m_geometry))->release();
@@ -120,7 +120,7 @@ int DestroyableWindowsBundle::release()
     return result;
 }
 void* DestroyableWindowsBundle::queryInterface(unsigned int iid) const
-{
+/* RECON: different 33:27332 */ {
     DestroyableWindowsBundle* self = const_cast<DestroyableWindowsBundle*>(this);
     if (iid == IID_IBase || iid == IID_IObject) return static_cast<IObject*>(self);
     if (iid == io::IID_IConsoleSaveable) return static_cast<io::IConsoleSaveable*>(self);
@@ -141,7 +141,7 @@ bool DestroyableWindowsBundle::handleCollision(IObject*, const Vec3&, const Vec3
     int, int, CollisionFaceInfo*, CollisionFaceInfo*) { return false; }
 
 void DestroyableWindowsBundle::updateStates(unsigned int states)
-{
+/* RECON: different 33:44047 */ {
     if (m_previousStates != states)
     {
          
@@ -181,7 +181,7 @@ void DestroyableWindowsBundle::updateStates(unsigned int states)
     m_previousStates = m_states;
 }
 void DestroyableWindowsBundle::initNetworkableComp()
-{
+/* RECON: different 33:63657 */ {
     if (m_template && m_template->getNetworkableInfo().compare("") != 0)
         setNetworkableComp(this, CID_DestroyableWindowsBundleNetworkable);
 }
@@ -190,7 +190,7 @@ unsigned int DestroyableWindowsBundle::getNumStates() const
     return static_cast<const DestroyableWindowsBundleTemplate*>(m_template)->numWindows;
 }
 void DestroyableWindowsBundle::handleChildCollision(DestroyableWindow* child)
-{
+/* RECON: different 33:45545 */ {
     const int part = child->getGeometryPart();
     if (part != -1) m_states &= ~(1u << (static_cast<unsigned int>(part) & 31));
     updateStates(m_states);
@@ -199,7 +199,7 @@ void DestroyableWindowsBundle::handleChildCollision(DestroyableWindow* child)
  
 IObject* DestroyableWindowsBundleTemplate::createObject() const { return new DestroyableWindowsBundle(this); }
 IObjectTemplate* DestroyableWindowsBundleTemplate::getEffectTemplate(const LocalBoundingBox& box)
-{
+/* RECON: different 33:35955 */ {
     LocalBoundingBox& bounds = const_cast<LocalBoundingBox&>(box);
 #if DEDICATED && !defined(_MSC_VER)
      
@@ -229,7 +229,7 @@ IObjectTemplate* DestroyableWindowsBundleTemplate::getEffectTemplate(const Local
     return effect;
 }
 bool DestroyableWindowsBundleTemplate::makeScript(io::IStream* stream)
-{
+/* RECON: different 33:59144 */ {
     if (!BundleTemplate::makeScript(stream)) return false;
     std::ostringstream out;
 #if !DEDICATED
@@ -261,3 +261,23 @@ bool DestroyableWindowsBundleTemplate::makeScript(io::IStream* stream)
     return stream->write(text.c_str(), static_cast<unsigned int>(text.size())) == text.size();
 }
 } } }
+/* RECON: missing 33:15508 _ZThn48_N4dice3hfe5world32DestroyableWindowsBundleTemplate6getRefEv */
+/* RECON: missing 33:16127 dice::hfe::world::DestroyableWindowsBundleTemplate::release */
+/* RECON: missing 33:16879 dice::hfe::world::DestroyableWindowsBundleTemplate::queryInterface */
+/* RECON: missing 33:19052 _ZThn8_N4dice3hfe5world32DestroyableWindowsBundleTemplate7releaseEv */
+/* RECON: missing 33:21905 _ZThn8_NK4dice3hfe5world32DestroyableWindowsBundleTemplate14queryInterfaceEj */
+/* RECON: missing 33:25293 _ZThn8_N4dice3hfe5world32DestroyableWindowsBundleTemplate6addRefEv */
+/* RECON: missing 33:31156 dice::hfe::world::DestroyableWindowsBundleTemplate::~DestroyableWindowsBundleTemplate */
+/* RECON: missing 33:36534 _ZThn8_N4dice3hfe5world32DestroyableWindowsBundleTemplate6getRefEv */
+/* RECON: missing 33:36586 dice::hfe::world::DestroyableWindowsBundleTemplate::getClassID */
+/* RECON: missing 33:39928 _ZThn356_N4dice3hfe5world32DestroyableWindowsBundleTemplate6getRefEv */
+/* RECON: missing 33:45043 _ZThn48_N4dice3hfe5world32DestroyableWindowsBundleTemplate6addRefEv */
+/* RECON: missing 33:46790 _ZThn356_NK4dice3hfe5world32DestroyableWindowsBundleTemplate14queryInterfaceEj */
+/* RECON: missing 33:48633 dice::hfe::world::DestroyableWindowsBundleTemplate::addRef */
+/* RECON: missing 33:52022 _ZThn356_N4dice3hfe5world32DestroyableWindowsBundleTemplate7releaseEv */
+/* RECON: missing 33:52319 _ZThn48_NK4dice3hfe5world32DestroyableWindowsBundleTemplate14queryInterfaceEj */
+/* RECON: missing 33:54851 dice::hfe::world::DestroyableWindowsBundleTemplate::getRef */
+/* RECON: missing 33:57607 dice::hfe::world::DestroyableWindowsBundleTemplate::queryImplementation */
+/* RECON: missing 33:59495 _ZThn48_N4dice3hfe5world32DestroyableWindowsBundleTemplate7releaseEv */
+/* RECON: missing 33:63811 _ZThn356_N4dice3hfe5world32DestroyableWindowsBundleTemplate6addRefEv */
+/* RECON: missing 33:65998 dice::hfe::world::DestroyableWindowsBundleTemplate::~DestroyableWindowsBundleTemplate */

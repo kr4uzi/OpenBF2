@@ -1,4 +1,4 @@
-#line 1 "Game/Objects/Base/BundleTemplate.h"
+/* RECON: partial */ #line 1 "Game/Objects/Base/BundleTemplate.h"
  
  
 
@@ -32,7 +32,7 @@ public:
     virtual void renameChildTemplate(const std::string&, const std::string&) = 0;  
 
 protected:
-    ~IBundleTemplate() {}
+    ~IBundleTemplate() /* RECON: unverified */ {}
 };
 
 class BundleTemplate : public SimpleObjectTemplate, public IBundleTemplate
@@ -122,7 +122,7 @@ public:
     void setActiveTemplate(int index);
      
      
-    bool getKillHeatSeekingMissile() const { return m_killHeatSeekingMissile; }
+    bool getKillHeatSeekingMissile() const /* RECON: unverified */ { return m_killHeatSeekingMissile; }
 
 protected:
     friend class Bundle;

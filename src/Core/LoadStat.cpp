@@ -1,4 +1,4 @@
-#line 1 "Core/LoadStat.cpp"
+/* RECON: partial 33:3900 */ #line 1 "Core/LoadStat.cpp"
  
  
 
@@ -11,8 +11,10 @@
 namespace dice {
 namespace hfe {
 
- 
- 
+LoadStat* loadStat = new LoadStat();
+
+int internalDummyCount = 0;
+
 LoadStat::LoadStat()
     : m_loadCallback(0)          
     , m_atIncCallback(0)         
@@ -21,7 +23,7 @@ LoadStat::LoadStat()
     , m_inCallback(false)        
     , m_unknown1C(-1.0f)         
     , m_unknown34(false)         
-{
+/* RECON: different 33:33180 33:54464 */ {
      
 
     resetLoadStats();
@@ -29,7 +31,7 @@ LoadStat::LoadStat()
 
  
 void LoadStat::resetLoadStats()
-{
+/* RECON: different 33:51940 */ {
     m_string10.clear();           
     m_string0C.clear();           
 
@@ -40,9 +42,7 @@ void LoadStat::resetLoadStats()
     m_unknown28     = 0;
     m_existsCounter = 0;          
 
-     
-     
-
+    internalDummyCount = 0;
     m_unknown18     = 0;
     m_unknown30     = 0;
     m_unknown38     = 0;
@@ -74,7 +74,7 @@ namespace {
 
  
  
-double s_nextCallbackTime = 0.0;
+double nextCallTime = 0.0;
 
  
 double secondsBetweenUpdate = 0.5;
@@ -82,7 +82,7 @@ double secondsBetweenUpdate = 0.5;
 }  
 
 void LoadStat::executeLoadCallback()
-{
+/* RECON: different 33:45831 */ {
     if (m_inCallback)                        
         return;
 
@@ -100,10 +100,10 @@ void LoadStat::executeLoadCallback()
         m_atIncCallback();
 
      
-    if (s_nextCallbackTime <= g_system->getWallClockTime())
+    if (g_system->getWallClockTime() >= nextCallTime)
     {
         m_inCallback = true;
-        s_nextCallbackTime = g_system->getWallClockTime() + secondsBetweenUpdate;
+        nextCallTime = g_system->getWallClockTime() + secondsBetweenUpdate;
         m_loadCallback();
         m_inCallback = false;
     }
@@ -111,19 +111,19 @@ void LoadStat::executeLoadCallback()
 
  
 void LoadStat::setSecondsBetweenCallbacks(double seconds)
-{
+/* RECON: different 33:19124 */ {
     secondsBetweenUpdate = seconds;
 }
 
  
 double LoadStat::getSecondsBetweenCallbacks() const
-{
+/* RECON: different 33:37930 */ {
     return secondsBetweenUpdate;
 }
 
  
 std::string LoadStat::report()
-{
+/* RECON: different 33:47150 */ {
     std::ostringstream out;
     out << "LoadStat report" << std::endl;
     out << "NumberOfNonLinearJumps:" << m_unknown30;
@@ -132,7 +132,7 @@ std::string LoadStat::report()
 
  
 void LoadStat::registerLoadCallback(void (*fn)())
-{
+/* RECON: unverified 33:46716 */ {
     if (!m_loadCallback)
         m_unknown1C = static_cast<float>(g_system->getWallClockTime());
     m_loadCallback = fn;
@@ -144,7 +144,7 @@ void LoadStat::registerLoadCallback(void (*fn)())
  
  
 void LoadStat::setCurrentFile(const std::string& file)
-{
+/* RECON: different 33:47982 */ {
 #if !DEDICATED
      
      
@@ -161,14 +161,12 @@ void LoadStat::setCurrentFile(const std::string& file)
 }
 
 
- 
-LoadStat* loadStat = new LoadStat();       
 
  
  
  
 void LoadStat::setNextLoadPart(NextLoadPart* part)
-{
+/* RECON: different 33:21327 */ {
     systemInfo()->getMemoryUsage();           
 
     if (!part || !part->steps)
@@ -199,7 +197,7 @@ void LoadStat::setNextLoadPart(NextLoadPart* part)
  
  
 void LoadStat::unregisterLoadCallback()
-{
+/* RECON: unverified 33:42692 */ {
     m_unknown0B = true;                       
     executeLoadCallback();                    
 

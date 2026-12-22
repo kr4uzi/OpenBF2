@@ -1,4 +1,4 @@
-#line 1 "External/GameSpy/serverbrowsing/sb_serverbrowsing.c"
+/* RECON: partial 33:5257 */ #line 1 "External/GameSpy/serverbrowsing/sb_serverbrowsing.c"
 #include "sb_internal.h"
 #include "sb_ascii.h"
 #include "../natneg/natneg.h"
@@ -9,7 +9,7 @@
 
 //internal callback proxy for server list
 static void ListCallback(SBServerList *serverlist, SBListCallbackReason reason, SBServer server, void *instance)
-{
+/* RECON: different 33:5260 */ {
 	ServerBrowser sb = (ServerBrowser)instance;
 	switch (reason)
 	{
@@ -76,7 +76,7 @@ static void ListCallback(SBServerList *serverlist, SBListCallbackReason reason, 
 
 //internal callback proxy for query engine
 static void EngineCallback(SBQueryEnginePtr engine, SBQueryEngineCallbackReason reason, SBServer server, void *instance)
-{
+/* RECON: different 33:5258 */ {
 	ServerBrowser sb = (ServerBrowser)instance;
 	switch (reason)
 	{
@@ -103,7 +103,7 @@ static void EngineCallback(SBQueryEnginePtr engine, SBQueryEngineCallbackReason 
 
 
 ServerBrowser ServerBrowserNewA(const char *queryForGamename, const char *queryFromGamename, const char *queryFromKey, int queryFromVersion, int maxConcUpdates, int queryVersion, SBBool lanBrowse, ServerBrowserCallback callback, void *instance)
-{
+/* RECON: different 33:12721 */ {
 	ServerBrowser sb;
 	if(lanBrowse == SBFalse)
 	{
@@ -124,7 +124,7 @@ ServerBrowser ServerBrowserNewA(const char *queryForGamename, const char *queryF
 }
 #ifdef GSI_UNICODE
 ServerBrowser ServerBrowserNewW(const unsigned short *queryForGamename, const unsigned short *queryFromGamename, const unsigned short *queryFromKey, int queryFromVersion, int maxConcUpdates, int queryVersion, SBBool lanBrowse, ServerBrowserCallback callback, void *instance)
-{
+/* RECON: unverified */ {
 	char forGameName_A[255];
 	char fromGameName_A[255];
 	char fromGameKey_A[255];
@@ -141,7 +141,7 @@ ServerBrowser ServerBrowserNewW(const unsigned short *queryForGamename, const un
 #endif
 
 void ServerBrowserFree(ServerBrowser sb)
-{
+/* RECON: different 33:25923 */ {
 	SBServerListCleanup(&sb->list);
 	SBEngineCleanup(&sb->engine);
     NNFreeNegotiateList();
@@ -150,7 +150,7 @@ void ServerBrowserFree(ServerBrowser sb)
 
 //internal version that allows passing of additional options
 SBError ServerBrowserBeginUpdate2(ServerBrowser sb, SBBool async, SBBool disconnectOnComplete, const unsigned char *basicFields, int numBasicFields, const char *serverFilter, int updateOptions, int maxServers)
-{
+/* RECON: different 33:65813 */ {
 	char keyList[MAX_FIELD_LIST_LEN] = "";	
 	int listLen = 0;
 	int i;
@@ -203,7 +203,7 @@ SBError ServerBrowserUpdateA(ServerBrowser sb, SBBool async, SBBool disconnectOn
 }
 #ifdef GSI_UNICODE
 SBError ServerBrowserUpdateW(ServerBrowser sb, SBBool async, SBBool disconnectOnComplete, const unsigned char *basicFields, int numBasicFields, const unsigned short *serverFilter)
-{
+/* RECON: unverified */ {
 	char serverFilter_A[1024];
 	if (serverFilter != NULL)
 		UCS2ToUTF8String(serverFilter, serverFilter_A);
@@ -217,7 +217,7 @@ SBError ServerBrowserLimitUpdateA(ServerBrowser sb, SBBool async, SBBool disconn
 }
 #ifdef GSI_UNICODE
 SBError ServerBrowserLimitUpdateW(ServerBrowser sb, SBBool async, SBBool disconnectOnComplete, const unsigned char *basicFields, int numBasicFields, const unsigned short *serverFilter, int maxServers)
-{
+/* RECON: unverified */ {
 	char serverFilter_A[1024];
 	if (serverFilter != NULL)
 		UCS2ToUTF8String(serverFilter, serverFilter_A);
@@ -245,13 +245,13 @@ SBError ServerBrowserLANUpdate(ServerBrowser sb, SBBool async, unsigned short st
 // [CHOSEN, not recovered] errno of the first failed broadcast send of the last
 // ServerBrowserLANUpdate, 0 when all went out (sb_serverlist.c SBServerListGetLANList).
 int ServerBrowserLANSendError(ServerBrowser sb)
-{
+/* RECON: unverified */ {
 	return sb->list.lansenderror;
 }
 #endif
 
 static SBError WaitForTriggerUpdate(ServerBrowser sb, SBBool viaMaster)
-{
+/* RECON: different 33:5259 */ {
 	SBError err = sbe_noerror;
 	//wait until info is received for the triggerIP
 	while (sb->triggerIP != 0 && err == sbe_noerror)
@@ -272,7 +272,7 @@ SBError ServerBrowserSendMessageToServerA(ServerBrowser sb, const char *ip, unsi
 }
 #ifdef GSI_UNICODE
 SBError ServerBrowserSendMessageToServerW(ServerBrowser sb, const unsigned short *ip, unsigned short port, const char *data, int len)
-{
+/* RECON: unverified */ {
 	char ip_A[128];
 	UCS2ToAsciiString(ip, ip_A);
 	return ServerBrowserSendMessageToServerA(sb, ip_A, port, data, len);
@@ -285,7 +285,7 @@ SBError ServerBrowserSendNatNegotiateCookieToServerA(ServerBrowser sb, const cha
 }
 #ifdef GSI_UNICODE
 SBError ServerBrowserSendNatNegotiateCookieToServerW(ServerBrowser sb, const unsigned short *ip, unsigned short port, int cookie)
-{
+/* RECON: unverified */ {
 	char ip_A[128];
 	UCS2ToAsciiString(ip, ip_A);
 	return ServerBrowserSendNatNegotiateCookieToServerA(sb, ip_A, port, cookie);
@@ -293,14 +293,14 @@ SBError ServerBrowserSendNatNegotiateCookieToServerW(ServerBrowser sb, const uns
 #endif
 
 static void NatNegProgressCallback(NegotiateState state, void *userdata)
-{
+/* RECON: unverified */ {
 	// we don't do anything here
 	GSI_UNUSED(state);
 	GSI_UNUSED(userdata);
 }
 
 static void NatNegCompletedCallback(NegotiateResult result, SOCKET gamesocket, struct sockaddr_in *remoteaddr, void *userdata)
-{
+/* RECON: unverified */ {
 	ServerBrowser sb = (ServerBrowser)userdata;
 
 	if(result == nr_success)
@@ -318,7 +318,7 @@ static void NatNegCompletedCallback(NegotiateResult result, SOCKET gamesocket, s
 }
 
 SBError ServerBrowserConnectToServer(ServerBrowser sb, SBServer server, SBConnectToServerCallback callback)
-{
+/* RECON: unverified */ {
 	SBError sbError;
 	NegotiateError nnError;
 	int cookie;
@@ -349,7 +349,7 @@ SBError ServerBrowserConnectToServer(ServerBrowser sb, SBServer server, SBConnec
 }
 
 SBError ServerBrowserAuxUpdateIPA(ServerBrowser sb, const char *ip, unsigned short port, SBBool viaMaster, SBBool async, SBBool fullUpdate)
-{
+/* RECON: different 33:35192 */ {
 	
 	SBError err = sbe_noerror;
 	sb->dontUpdate = SBTrue;
@@ -386,7 +386,7 @@ SBError ServerBrowserAuxUpdateIPA(ServerBrowser sb, const char *ip, unsigned sho
 }
 #ifdef GSI_UNICODE
 SBError ServerBrowserAuxUpdateIPW(ServerBrowser sb, const unsigned short *ip, unsigned short port, SBBool viaMaster, SBBool async, SBBool fullUpdate)
-{
+/* RECON: unverified */ {
 	char ip_A[128];
 	UCS2ToAsciiString(ip, ip_A);
 	return ServerBrowserAuxUpdateIPA(sb, ip_A, port, viaMaster, async, fullUpdate);
@@ -394,7 +394,7 @@ SBError ServerBrowserAuxUpdateIPW(ServerBrowser sb, const unsigned short *ip, un
 #endif
 
 SBError ServerBrowserAuxUpdateServer(ServerBrowser sb, SBServer server, SBBool async, SBBool fullUpdate)
-{
+/* RECON: different 33:42862 */ {
 	SBBool viaMaster;
 	SBError err = sbe_noerror;
 	SBBool usequerychallenge = (sb->list.backendgameflags & QR2_USE_QUERY_CHALLENGE) > 0 ? SBTrue:SBFalse;
@@ -430,7 +430,7 @@ void ServerBrowserRemoveIPA(ServerBrowser sb, const char *ip, unsigned short por
 }
 #ifdef GSI_UNICODE
 void ServerBrowserRemoveIPW(ServerBrowser sb, const unsigned short *ip, unsigned short port)
-{
+/* RECON: unverified */ {
 	char ip_A[128];
 	UCS2ToAsciiString(ip, ip_A);
 	ServerBrowserRemoveIPA(sb, ip_A, port);
@@ -445,14 +445,14 @@ void ServerBrowserRemoveServer(ServerBrowser sb, SBServer server)
 }
 
 SBError ServerBrowserThink(ServerBrowser sb)
-{
+/* RECON: different 33:31862 */ {
 	NNThink();
 	SBQueryEngineThink(&sb->engine);
 	return SBListThink(&sb->list);
 }
 
 void ServerBrowserHalt(ServerBrowser sb)
-{
+/* RECON: different 33:19517 */ {
 	//stop the list
 	SBServerListDisconnect(&sb->list);
 	//stop the query engine...
@@ -501,7 +501,7 @@ const char *ServerBrowserErrorDescA(ServerBrowser sb, SBError error)
 }
 #ifdef GSI_UNICODE
 const unsigned short *ServerBrowserErrorDescW(ServerBrowser sb, SBError error)
-{
+/* RECON: unverified */ {
 	switch (error)
 	{
 	case sbe_noerror:
@@ -541,7 +541,7 @@ const char *ServerBrowserListQueryErrorA(ServerBrowser sb)
 }
 #ifdef GSI_UNICODE
 const unsigned short *ServerBrowserListQueryErrorW(ServerBrowser sb)
-{
+/* RECON: unverified */ {
 	return SBLastListErrorW(&sb->list);
 }
 #endif
@@ -581,7 +581,7 @@ SBServer ServerBrowserGetServerByIPA(ServerBrowser sb, const char* ip, unsigned 
 }
 #ifdef GSI_UNICODE
 SBServer ServerBrowserGetServerByIPW(ServerBrowser sb, const unsigned short* ip, unsigned short port)
-{
+/* RECON: unverified */ {
 	char ip_A[20];
 
 	if(ip == NULL || wcslen(ip) > 16)
@@ -612,7 +612,7 @@ void ServerBrowserSortA(ServerBrowser sb, SBBool ascending, const char *sortkey,
 }
 #ifdef GSI_UNICODE
 void ServerBrowserSortW(ServerBrowser sb, SBBool ascending, const unsigned short *sortkey, SBCompareMode comparemode)
-{
+/* RECON: unverified */ {
 	char sortkey_A[255];
 	UCS2ToUTF8String(sortkey, sortkey_A);
 	//struct SortInfo info;
@@ -641,7 +641,7 @@ void ServerBrowserDisconnect(ServerBrowser sb)
 
 // Allows the user to specify a broadcast address for LAN hosting
 void ServerBrowserLANSetLocalAddr(ServerBrowser sb, const char* theAddr)
-{
+/* RECON: different 33:62428 */ {
 	sb->list.mLanAdapterOverride = theAddr;
 }
 
@@ -659,7 +659,7 @@ return sb_true if further processing is required... i.e. NAT.   sb_false if not.
 fills an IP string
 */
 SBBool SBServerGetConnectionInfo(ServerBrowser gSB, SBServer server, gsi_u16 PortToConnectTo, char *ipstring)
-{
+/* RECON: unverified */ {
 	SBBool natneg = SBFalse;
     if (SBServerHasPrivateAddress(server) == SBTrue && (SBServerGetPublicInetAddress(server) == ServerBrowserGetMyPublicIPAddr(gSB)))
 	{

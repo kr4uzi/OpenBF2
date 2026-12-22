@@ -1,4 +1,4 @@
-#line 1 "Game/Main/StatusMonitorImpl.h"
+/* RECON: partial */ #line 1 "Game/Main/StatusMonitorImpl.h"
  
  
  
@@ -15,7 +15,7 @@ class StatusMonitorImpl
 public:
      
  
-    virtual ~StatusMonitorImpl() {}
+    virtual ~StatusMonitorImpl() /* RECON: unverified */ {}
 
      
      

@@ -1,4 +1,4 @@
-#line 1 "Game/GameServer/VoipServerConnection.cpp"
+/* RECON: partial 33:965 */ #line 1 "Game/GameServer/VoipServerConnection.cpp"
  
  
  
@@ -48,7 +48,7 @@ static VoipServerConnection* s_instance = 0;
 
 namespace {
 void clearFailedVoipSocketError()
-{
+/* RECON: unverified */ {
 #if defined(_WIN32)
      
     (void)WSAGetLastError();
@@ -59,7 +59,7 @@ void clearFailedVoipSocketError()
 }
 
 void voipPacketInvariantFailure()
-{
+/* RECON: unverified */ {
 #if defined(_MSC_VER)
      
      
@@ -70,21 +70,21 @@ void voipPacketInvariantFailure()
 }
 
 void storeNativeWord(unsigned char* destination, unsigned short value)
-{
+/* RECON: unverified */ {
     std::memcpy(destination, &value, sizeof(value));
 }
 }  
 
  
 VoipServerConnection* VoipServerConnection::GetInstance()
-{
+/* RECON: different 33:32617 */ {
     if (!s_instance)
         s_instance = new VoipServerConnection();
     return s_instance;
 }
 
 void VoipServerConnection::ReleaseInstance()
-{
+/* RECON: different 33:24763 */ {
     if (s_instance)
     {
         delete s_instance;
@@ -95,14 +95,14 @@ void VoipServerConnection::ReleaseInstance()
  
  
 VoipServerConnection::~VoipServerConnection()
-{
+/* RECON: different 33:14098 33:24245 33:26718 */ {
     const bool localResourceLive = !m_infoByte4315 && m_localVoipServer440C != 0;
     if (localResourceLive || m_routingLog4414 || m_channel)
         ReleaseEnabledVoipResources();
 }
 
 void VoipServerConnection::ReleaseEnabledVoipResources()
-{
+/* RECON: unverified */ {
     if (!m_infoByte4315 && m_localVoipServer440C)
     {
         m_localVoipServer440C->Stop();
@@ -127,7 +127,7 @@ void VoipServerConnection::ReleaseEnabledVoipResources()
 
  
 VoipServerConnection::VoipServerConnection()
-{
+/* RECON: different 33:12199 33:57916 */ {
     m_channel = 0;                                      
     memset(m_packet, 0, sizeof(m_packet));              
     m_fullRoutingTimer = 0.0f;                          
@@ -167,7 +167,7 @@ VoipServerConnection::VoipServerConnection()
  
  
 bool VoipServerConnection::GetVoipServerSettings(ServerSettings* value)
-{
+/* RECON: different 33:67578 */ {
     if (!value)
         return false;
 
@@ -190,7 +190,7 @@ bool VoipServerConnection::GetVoipServerSettings(ServerSettings* value)
 #if !DEDICATED
  
 bool VoipServerConnection::GetVoipServerSettings(IGameServerSettings* value)
-{
+/* RECON: unverified */ {
     if (!value)
         return false;
 
@@ -214,7 +214,7 @@ bool VoipServerConnection::GetVoipServerSettings(IGameServerSettings* value)
  
  
 bool VoipServerConnection::Init()
-{
+/* RECON: different 33:10657 */ {
      
      
      
@@ -251,7 +251,7 @@ bool VoipServerConnection::Init()
  
  
 bool VoipServerConnection::InitEnabledVoip()
-{
+/* RECON: unverified */ {
     char version[256];
     sprintf(version, "%06d%06d%06d%06d", 1, 5, 3153, 0);
     std::size_t versionLength = std::strlen(version);
@@ -326,7 +326,7 @@ bool VoipServerConnection::InitEnabledVoip()
  
  
 void VoipServerConnection::PacketAppendVersionAndSessionId(int& cursor)
-{
+/* RECON: different 33:35419 */ {
     if (m_versionCount != 24)
         voipPacketInvariantFailure();
     if (m_versionCount == 24)
@@ -348,7 +348,7 @@ void VoipServerConnection::PacketAppendVersionAndSessionId(int& cursor)
  
  
 bool VoipServerConnection::UpdatePlayerRouting(world::IPlayer* player)
-{
+/* RECON: different 33:40056 */ {
     if (!m_channel || !world::playerManager)
         return false;
 
@@ -446,7 +446,7 @@ packet_ready:
  
  
 int VoipServerConnection::ResetPlayerRouting()
-{
+/* RECON: different 33:64844 */ {
     if (!m_channel)
         return 0;
 
@@ -483,7 +483,7 @@ void VoipServerConnection::UpdateDebugLogging(float) {}
  
  
 void VoipServerConnection::FullRoutingUpdate(float dt)
-{
+/* RECON: different 33:27247 */ {
     m_fullRoutingTimer -= dt;
     if (m_fullRoutingTimer >= 0.0f)
         return;
@@ -547,7 +547,7 @@ void VoipServerConnection::FullRoutingUpdate(float dt)
  
  
 int VoipServerConnection::ExtractPacketId(unsigned char* buffer, int& length, unsigned char& packetId)
-{
+/* RECON: different 33:34835 */ {
     if (length > 0)
     {
         packetId = buffer[length - 1];
@@ -563,7 +563,7 @@ int VoipServerConnection::ExtractPacketId(unsigned char* buffer, int& length, un
  
  
 void VoipServerConnection::Receive()
-{
+/* RECON: different 33:56957 */ {
     if (!m_channel)
         return;
 
@@ -604,7 +604,7 @@ void VoipServerConnection::Receive()
  
  
 void VoipServerConnection::HandlePacketChallengeString(char* data, int length)
-{
+/* RECON: unverified */ {
     if (length != 10)
         return;
 
@@ -637,7 +637,7 @@ void VoipServerConnection::HandlePacketChallengeString(char* data, int length)
  
  
 int VoipServerConnection::CreateClientSessionId(int playerId)
-{
+/* RECON: different 33:57495 */ {
     (void)playerId;                                      
 
     if (!world::playerManager)

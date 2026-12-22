@@ -1,4 +1,4 @@
-#line 1 "Animation/BoneAnimation/AnimationManager.cpp"
+/* RECON: partial 33:3142 */ #line 1 "Animation/BoneAnimation/AnimationManager.cpp"
  
 
 #include "AnimationManager.h"
@@ -19,7 +19,7 @@ AnimationManager::AnimationManager()
 }
 
  
-void  AnimationManager::addRef()                          { }
+void  AnimationManager::addRef()                          /* RECON: different 33:33655 */ { }
 int   AnimationManager::getRef()                          { return 1; }
 int   AnimationManager::release()                         { return 0; }
 void* AnimationManager::queryInterface(unsigned int) const { return 0; }
@@ -28,7 +28,7 @@ void* AnimationManager::queryInterface(unsigned int) const { return 0; }
  
 
 AnimationManager::~AnimationManager()
-{
+/* RECON: different 33:19252 33:39118 33:66203 */ {
     hfe::io::fileChangeManager->removeListener(this);
 
     for (AnimationMap::iterator it = m_animations.begin(); it != m_animations.end(); ++it)
@@ -43,7 +43,7 @@ AnimationManager::~AnimationManager()
  
 
 BoneAnimation* AnimationManager::getAnimation(const std::string& name)
-{
+/* RECON: different 33:37268 */ {
     AnimationMap::iterator it = m_animations.find(name);
     if (it != m_animations.end())
     {
@@ -65,7 +65,7 @@ BoneAnimation* AnimationManager::getAnimation(const std::string& name)
  
 
 int AnimationManager::getNumAnimationsToLoad()
-{
+/* RECON: different 33:61105 */ {
     if (!m_deferLoading)
         return 0;
 
@@ -82,7 +82,7 @@ int AnimationManager::getNumAnimationsToLoad()
  
 
 void AnimationManager::postLoad()
-{
+/* RECON: different 33:62547 */ {
     if (!m_deferLoading)
         return;
 
@@ -133,7 +133,7 @@ void AnimationManager::setActiveAnimationFile(const std::string& name)
  
 
 const std::string& AnimationManager::getActiveAnimationFile()
-{
+/* RECON: unverified */ {
     static const std::string s_none("no active animation");
 
     for (AnimationMap::iterator it = m_animations.begin(); it != m_animations.end(); ++it)
@@ -145,7 +145,7 @@ const std::string& AnimationManager::getActiveAnimationFile()
 }
 
 const std::string& AnimationManager::getName(BoneAnimation* animation)
-{
+/* RECON: different 33:12268 */ {
     static const std::string notFound("no animation");
 
     for (AnimationMap::iterator it = m_animations.begin(); it != m_animations.end(); ++it)
@@ -158,7 +158,7 @@ const std::string& AnimationManager::getName(BoneAnimation* animation)
 
  
 std::string AnimationManager::getShortName(BoneAnimation* animation)
-{
+/* RECON: different 33:19361 */ {
     std::string name = getName(animation);
     name = name.substr(name.rfind("/") + 1);
     name = name.substr(0, name.find(".baf"));
@@ -168,7 +168,7 @@ std::string AnimationManager::getShortName(BoneAnimation* animation)
 
  
 std::string AnimationManager::listAnimations() const
-{
+/* RECON: different 33:27072 */ {
     std::stringstream output;
     for (AnimationMap::const_iterator it = m_animations.begin(); it != m_animations.end(); ++it)
         output << it->first << "\n";
@@ -177,7 +177,7 @@ std::string AnimationManager::listAnimations() const
 
  
 void AnimationManager::getAnimations(std::vector<std::string> names) const
-{
+/* RECON: different 33:41736 */ {
     for (AnimationMap::const_iterator it = m_animations.begin(); it != m_animations.end(); ++it)
         names.push_back(it->first);
 }

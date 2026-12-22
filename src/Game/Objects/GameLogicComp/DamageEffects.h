@@ -1,4 +1,4 @@
-#line 1 "Game/Objects/GameLogicComp/DamageEffects.h"
+/* RECON: partial */ #line 1 "Game/Objects/GameLogicComp/DamageEffects.h"
  
  
  
@@ -31,17 +31,17 @@ public:
      
      
     const std::list<const IObjectTemplate*>& getEffects(bool spectacular) const
-    {
+    /* RECON: unverified */ {
         return (spectacular && !m_spectacularEffects.empty()) ? m_spectacularEffects : m_effects;
     }
  
     const std::list<Vec3>& getPositions(bool spectacular) const
-    {
+    /* RECON: unverified */ {
         return (spectacular && !m_spectacularPositions.empty()) ? m_spectacularPositions : m_positions;
     }
  
     const std::list<Vec3>& getDirections(bool spectacular) const
-    {
+    /* RECON: unverified */ {
         return (spectacular && !m_spectacularDirections.empty()) ? m_spectacularDirections : m_directions;
     }
 

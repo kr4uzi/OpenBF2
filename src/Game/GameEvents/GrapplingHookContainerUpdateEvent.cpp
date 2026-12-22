@@ -1,4 +1,4 @@
-#line 1 "Game/GameEvents/GrapplingHookContainerUpdateEvent.cpp"
+/* RECON: partial 33:302 */ #line 1 "Game/GameEvents/GrapplingHookContainerUpdateEvent.cpp"
 #include "GrapplingHookContainerUpdateEvent.h"
 
 #include "../IGame.h"                             
@@ -23,7 +23,7 @@ const int GEGrapplingHookContainerUpdateEvent = 61;
  
  
 world::GrapplingHookRopeContainer* riddenRopeContainer(world::IPlayer* player)
-{
+/* RECON: unverified */ {
     if (!player->getVehicle())                                                
         return 0;
     if (player->getVehicle()->getTemplate()->getClassID()                     
@@ -46,13 +46,13 @@ GrapplingHookContainerUpdateEvent::GrapplingHookContainerUpdateEvent(int playerI
 }
 
 int GrapplingHookContainerUpdateEvent::getType() const
-{
+/* RECON: different 33:50210 */ {
     return GEGrapplingHookContainerUpdateEvent;
 }
 
  
 void GrapplingHookContainerUpdateEvent::executeClient()
-{
+/* RECON: different 33:32592 */ {
     world::IPlayer* player = world::playerManager->getPlayerFromId(m_playerId);    
     if (!player)
         return;
@@ -89,7 +89,7 @@ void GrapplingHookContainerUpdateEvent::executeClient()
  
  
 bool GrapplingHookContainerUpdateEvent::executeServer(int  )
-{
+/* RECON: different 33:35706 */ {
     if (!game->queryInterface(IID_IGameServer))
         return false;
 
@@ -130,7 +130,7 @@ bool GrapplingHookContainerUpdateEvent::executeServer(int  )
  
  
 bool GrapplingHookContainerUpdateEvent::deSerialize(io::BitStream* stream)
-{
+/* RECON: different 33:16908 */ {
     int playerId = 0;
     stream->readBits(&playerId, 8);
     m_playerId = playerId;
@@ -150,7 +150,7 @@ bool GrapplingHookContainerUpdateEvent::deSerialize(io::BitStream* stream)
 
  
 bool GrapplingHookContainerUpdateEvent::serialize(io::BitStream* stream)
-{
+/* RECON: different 33:24958 */ {
     int type = getType();
     stream->writeBits(&type, gameEventTypeIdBitCount());
 

@@ -1,4 +1,4 @@
-#line 1 "Sound/EngineSound.cpp"
+/* RECON: partial 33:4104 */ #line 1 "Sound/EngineSound.cpp"
  
 
 #include "EngineSound.h"
@@ -50,7 +50,7 @@ EngineSound::EngineSound(const world::EngineTemplate* engineTemplate, world::Eng
                          world::IObject* root, const EngineSoundTemplate* soundTemplate,
                          const float* rpmSource)
     : m_template(soundTemplate)
-{
+/* RECON: different 33:34345 33:37180 */ {
     m_velocity.x = m_velocity.y = m_velocity.z = 0.0f;                                 
     m_engine = engine;                                                                 
     m_root = root;                                                                     
@@ -88,7 +88,7 @@ EngineSound::EngineSound(const world::EngineTemplate* engineTemplate, world::Eng
 
  
 EngineSound::~EngineSound()
-{
+/* RECON: different 33:26963 33:37449 33:46961 */ {
     for (int i = 0; i <= 3; ++i)
         if (m_sounds[i])
             m_sounds[i]->release();                                                    
@@ -116,7 +116,7 @@ void EngineSound::resetAudioRpm()
 
  
 void EngineSound::setIsRunning(bool running, bool forceStop, bool notLocal)
-{
+/* RECON: different 33:21583 */ {
     static const float zero = 0.0f;                                                    
     if (running)
     {
@@ -159,7 +159,7 @@ void EngineSound::setIsRunning(bool running, bool forceStop, bool notLocal)
     }
 }
 
-void EngineSound::setVelocity(const Vec3& velocity)      { m_velocity = velocity; }
+void EngineSound::setVelocity(const Vec3& velocity)      /* RECON: different 33:57164 */ { m_velocity = velocity; }
 
 
  
@@ -170,7 +170,7 @@ void EngineSound::update(bool engineOn, float input, int material)
 #else
 float EngineSound::update(bool engineOn, float input, int material)
 #endif
-{
+/* RECON: different 33:17164 */ {
     float value;
     if (m_newStyleAudio)
     {
@@ -213,7 +213,7 @@ float EngineSound::update(bool engineOn, float input, int material)
  
  
 float EngineSound::updateAudioRpm(bool engineOn, float input, int material)
-{
+/* RECON: different 33:50461 */ {
     const float rpm = std::fabs(*m_rpmSource);
     if (!engineOn || input == 0.0f)
         m_noiseRpm = 0.0f;
@@ -287,7 +287,7 @@ float EngineSound::updateAudioRpm(bool engineOn, float input, int material)
  
  
 EngineSound::SwayReturn EngineSound::updateSwayEffect(bool engineOn)
-{
+/* RECON: different 33:12745 */ {
 #if DEDICATED && !defined(_MSC_VER)
     
     const int gear = m_engine->m_gear > 0 ? m_engine->m_gear : 1;
@@ -373,7 +373,7 @@ void EngineSound::playGearShift()
  
 
 void EngineSound::initTemplates(world::EngineTemplate* t)
-{
+/* RECON: different 33:59642 */ {
     struct Spec { const char* name; float minDistance; int loopCount; int stopType; };
     static const Spec s_specs[4] =
     {

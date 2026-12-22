@@ -1,4 +1,4 @@
-#line 1 "Game/GameEvents/HandleDropEvent.h"
+/* RECON: partial */ #line 1 "Game/GameEvents/HandleDropEvent.h"
 #ifndef GAME_GAMEEVENTS_HANDLEDROPEVENT_H
 #define GAME_GAMEEVENTS_HANDLEDROPEVENT_H
 
@@ -17,8 +17,8 @@ public:
     HandleDropEvent(unsigned char playerId, unsigned short kitNetId,
                     unsigned short vehicleNetId, const Vec3& position);
     HandleDropEvent() : m_playerId(0), m_kitNetId(0), m_vehicleNetId(0)
-        { m_position.x = 0.0f; m_position.y = 0.0f; m_position.z = 0.0f; }
-    virtual ~HandleDropEvent() {}
+        /* RECON: unverified */ { m_position.x = 0.0f; m_position.y = 0.0f; m_position.z = 0.0f; }
+    virtual ~HandleDropEvent() /* RECON: different 33:37380 33:41678 */ {}
 
     virtual int getType() const { return GEHandleDrop; }
     virtual void logInfo(bool, int);

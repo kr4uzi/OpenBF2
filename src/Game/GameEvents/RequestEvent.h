@@ -1,4 +1,4 @@
-#line 1 "Game/GameEvents/RequestEvent.h"
+/* RECON: partial */ #line 1 "Game/GameEvents/RequestEvent.h"
  
  
  
@@ -28,8 +28,8 @@ enum RequestTypes {};
 
      
     RequestEvent(int teamId, int squadId, RequestTypes type);
-    RequestEvent() {}                                         
-    virtual ~RequestEvent() {}
+    RequestEvent() /* RECON: unverified */ {}                                         
+    virtual ~RequestEvent() /* RECON: different 33:40675 33:60092 */ {}
 
     virtual int  getType() const;                             
      

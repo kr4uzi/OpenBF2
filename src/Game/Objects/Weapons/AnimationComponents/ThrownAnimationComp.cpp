@@ -1,4 +1,4 @@
-#line 1 "Game/Objects/Weapons/AnimationComponents/ThrownAnimationComp.cpp"
+/* RECON: partial 33:2451 */ #line 1 "Game/Objects/Weapons/AnimationComponents/ThrownAnimationComp.cpp"
  
  
  
@@ -34,14 +34,14 @@ int ThrownAnimationComp::getRef() { return m_thrownRefCount; }
 
 int ThrownAnimationComp::release()
 {
-    const int remaining = --m_thrownRefCount;
+    int remaining = m_thrownRefCount; --remaining; m_thrownRefCount = remaining;
     if (remaining == 0 && this)
         delete this;
     return remaining;
 }
 
 void* ThrownAnimationComp::queryInterface(unsigned int iid) const
-{
+/* RECON: different 33:34621 */ {
     ThrownAnimationComp* const self = const_cast<ThrownAnimationComp*>(this);
     if (iid == IID_IBase || iid == IID_IObjectComponent)
         return static_cast<IObjectComponent*>(self);
@@ -74,7 +74,7 @@ void ThrownAnimationComp::updateOnFiring(FireState state)
 }
 
 void ThrownAnimationComp::postFire(WeaponFireEvent& event)
-{
+/* RECON: different 33:59812 */ {
     if (!m_activeAnimationSystem)
         return;
 
@@ -130,14 +130,14 @@ int ThrownAnimationCompTemplate::getRef() { return m_refCount; }
 
 int ThrownAnimationCompTemplate::release()
 {
-    const int remaining = --m_refCount;
+    int remaining = m_refCount; --remaining; m_refCount = remaining;
     if (remaining == 0)
         operator delete(this);
     return remaining;
 }
 
 void* ThrownAnimationCompTemplate::queryInterface(unsigned int iid) const
-{
+/* RECON: different 33:11767 */ {
     ThrownAnimationCompTemplate* const self =
         const_cast<ThrownAnimationCompTemplate*>(this);
     if (iid == IID_IBase || iid == IID_IObjectTemplateComponent || iid == IID_IWeaponCompTemplate)
@@ -158,14 +158,14 @@ IObjectComponent* ThrownAnimationCompTemplate::createComponent()
 }
 
 void* ThrownAnimationCompTemplate::queryImplementation(unsigned int classId)
-{
+/* RECON: different 33:66229 */ {
     if (classId == CID_ThrownAnimationCompTemplate || classId == CID_AnimationCompTemplate)
         return this;
     return 0;
 }
 
 bool ThrownAnimationCompTemplate::makeScript(io::IStream* stream)
-{
+/* RECON: different 33:32366 */ {
     if (!AnimationCompTemplate::makeScript(stream))
         return false;
 

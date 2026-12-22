@@ -1,4 +1,4 @@
-#line 1 "Game/GameLogic/GameLogicCollision.cpp"
+/* RECON: partial 33:797 */ #line 1 "Game/GameLogic/GameLogicCollision.cpp"
  
 
 #include "GameLogicCollision.h"
@@ -91,28 +91,28 @@ int*   const g_collisionUseCubicSpeedMod = Vars::getInt("collision-use-cubic-spe
  
  
 IArmorGLComp* findArmor(IObject* start)
-{
+/* RECON: unverified */ {
     for (IObject* o = start; o; o = o->getParent())
         if (IObjectComponent* c = object_detail::LayoutAccess::armorComponent(o))
             return static_cast<IArmorGLComp*>(c);
     return 0;
 }
 IPlayerControlObject* findPco(const IObject* start)
-{
+/* RECON: unverified */ {
     for (const IObject* o = start; o; o = o->getParent())
         if (void* p = o->queryInterface(IID_IPlayerControlObject))
             return static_cast<IPlayerControlObject*>(p);
     return 0;
 }
 IPhysicsNode* nodeOf(const IObject* o)
-{
+/* RECON: unverified */ {
     return static_cast<IPhysicsNode*>(object_detail::LayoutAccess::physicsNode(const_cast<IObject*>(o)));
 }
 
  
  
 void normaliseIfNeeded(Vec3& v)
-{
+/* RECON: unverified */ {
     const float lenSq = v.y * v.y + v.x * v.x + v.z * v.z;
     if (fabsf(lenSq - 1.0f) >= FLT_EPSILON)
     {
@@ -127,14 +127,14 @@ void normaliseIfNeeded(Vec3& v)
         }
     }
 }
-inline MaterialManager* materials() { return static_cast<MaterialManager*>(materialManager); }
+inline MaterialManager* materials() /* RECON: unverified */ { return static_cast<MaterialManager*>(materialManager); }
 
 
 #if !DEDICATED
  
  
 inline Plane3 collisionPlaneFrom(const Vec3& normal, const Vec3& point)
-{
+/* RECON: unverified */ {
     Plane3 plane;
     plane.normal = normal;
     plane.d = -(point.z * normal.z + point.y * normal.y + normal.x * point.x);
@@ -145,7 +145,7 @@ inline Plane3 collisionPlaneFrom(const Vec3& normal, const Vec3& point)
  
  
 inline float decalSizeModifier(const IProjectileObject*)
-{
+/* RECON: unverified */ {
     return 1.0f;
 }
 #endif
@@ -156,7 +156,7 @@ inline float decalSizeModifier(const IProjectileObject*)
  
 const Mat4& GameLogicCollision::getCollisionEffectTransformation(
     const Vec3& position, const Vec3& up, const Vec3& normal)
-{
+/* RECON: different 33:36572 */ {
     m_effectTransformation = Mat4::getIdentity();
 #if DEDICATED && !defined(_MSC_VER)
      
@@ -201,7 +201,7 @@ const Mat4& GameLogicCollision::getCollisionEffectTransformation(
 }
 
 float getMassMod(IObject* other, IObject* self)
-{
+/* RECON: different 33:19765 */ {
     float mod = 1.0f;
     IPhysicsNode* nodeOther = nodeOf(other);
     IPhysicsNode* nodeSelf  = nodeOf(self);
@@ -246,7 +246,7 @@ float getMassMod(IObject* other, IObject* self)
 void GameLogicCollision::doImpact(int, int, MaterialCollisionType, const Vec3&, const Vec3&,
                                   const Vec3&, IObject*, IObject*, IProjectileObject*,
                                   CollisionFaceInfo*, Vec3, bool)
-{
+/* RECON: different 33:21015 */ {
 }
 #else
  
@@ -254,7 +254,7 @@ void GameLogicCollision::doImpact(int materialA, int materialB, MaterialCollisio
                                   const Vec3& position, const Vec3& normal, const Vec3& direction,
                                   IObject* objectA, IObject* objectB, IProjectileObject* projectile,
                                   CollisionFaceInfo* face, Vec3 effectRotation, bool ignoreUnderWater)
-{
+/* RECON: unverified */ {
     (void)objectA;                          
 
     if (isDedicated())
@@ -390,14 +390,14 @@ IObject* GameLogicCollision::playCollisionEffect(Vec3, const IObjectTemplate*, V
 }
 
 IObject* GameLogicCollision::playCollisionEffect(const IObjectTemplate*, const Mat4&)
-{
+/* RECON: different 33:49126 */ {
     return 0;                                                                   
 }
 #else
  
 IObject* GameLogicCollision::playCollisionEffect(Vec3 position, const IObjectTemplate* effectTemplate,
                                                  Vec3 up, Vec3 normal)
-{
+/* RECON: unverified */ {
     if (isDedicated())
         return 0;
     return playCollisionEffect(effectTemplate,
@@ -406,7 +406,7 @@ IObject* GameLogicCollision::playCollisionEffect(Vec3 position, const IObjectTem
 
 IObject* GameLogicCollision::playCollisionEffect(const IObjectTemplate* effectTemplate,
                                                  const Mat4& transform)
-{
+/* RECON: unverified */ {
     if (isDedicated())
         return 0;
     if (!effectTemplate)
@@ -439,7 +439,7 @@ IObject* GameLogicCollision::playCollisionEffect(const IObjectTemplate* effectTe
 
 bool GameLogicCollision::calculateCollisionType(const Vec3& speed, const Vec3& normal, int materialA,
                                                 int materialB, float& out)
-{
+/* RECON: different 33:12952 */ {
     Material* a = materials()->getMaterialPtr(materialA);                    
     Material* b = materials()->getMaterialPtr(materialB);
     if (!a)
@@ -476,7 +476,7 @@ bool GameLogicCollision::calculateCollisionType(const Vec3& speed, const Vec3& n
 
 void GameLogicCollision::getAttackPlayer(const IObject* other, const IObject* self, const Vec3& speed,
                                          IPlayer*& player, int& team)
-{
+/* RECON: different 33:50096 */ {
     IPlayerControlObject* pco = findPco(other);
     if (!pco)
         return;
@@ -530,7 +530,7 @@ void GameLogicCollision::serverHandleCollisionLandOrWater(IObject* other, IObjec
                                                           const Vec3& speed, const Vec3& normal,
                                                           const Vec3& relative, int surfaceMaterial,
                                                           int ownMaterial)
-{
+/* RECON: different 33:60494 */ {
     IArmorGLComp* armor = findArmor(self);
     if (!armor)
         return;
@@ -619,7 +619,7 @@ void GameLogicCollision::serverHandleCollisionObjectVsObject(IObject* other, IOb
                                                              const Vec3& speed, const Vec3& normal,
                                                              const Vec3& relative, int otherMaterial,
                                                              int ownMaterial)
-{
+/* RECON: different 33:28021 */ {
     if (other->getTemplate()->getClassID() == CID_SoldierTemplate)
         return;
     if (self->getTemplate()->getClassID() == CID_SoldierTemplate)
@@ -740,7 +740,7 @@ void GameLogicCollision::serverHandleCollisionObjectVsSoldier(IObject* other, IO
                                                               const Vec3& speed, const Vec3& normal,
                                                               const Vec3& relative, int otherMaterial,
                                                               int ownMaterial)
-{
+/* RECON: different 33:38779 */ {
     Vec3 dir = speed;
 #if DEDICATED && !defined(_MSC_VER)
     dir=collision_direction_arithmetic::normal(speed,false,true);  
@@ -849,7 +849,7 @@ void GameLogicCollision::doProjectileImpact(int materialA, int materialB,
                                             IProjectileObject* proj, IObject* projectile,
                                             IObject* hitObject, IArmorGLComp* armor, bool damaged,
                                             CollisionFaceInfo* face)
-{
+/* RECON: different 33:55907 */ {
     (void)armor;
     (void)damaged;
     Vec3 unused( 0.0f, 0.0f, 0.0f );
@@ -867,7 +867,7 @@ bool GameLogicCollision::serverHandleCollisionForProjectile(IObject* projectile,
                                                             int materialA, int materialB,
                                                             CollisionFaceInfo* faceA,
                                                             CollisionFaceInfo* faceB)
-{
+/* RECON: different 33:29594 */ {
 #if DEDICATED && !defined(_MSC_VER)
 #include "ProjectileCollision.inl"
 #else
@@ -1073,7 +1073,7 @@ bool GameLogicCollision::serverHandleCollisionForReplenisher(bool isHeal, IObjec
                                                               const Vec3& normal,
                                                               const Vec3& collisionOffset,
                                                               int materialA, int materialB)
-{
+/* RECON: different 33:47022 */ {
 #if DEDICATED && !defined(_MSC_VER)
     const Vec3 unitVelocity=collision_direction_arithmetic::normal(velocity);
 #else
@@ -1151,7 +1151,7 @@ bool GameLogicCollision::serverHandleCollisionForResurrecter(IObject* projectile
                                                               const Vec3& normal,
                                                               const Vec3& collisionOffset,
                                                               int materialA, int materialB)
-{
+/* RECON: different 33:61939 */ {
 #if DEDICATED && !defined(_MSC_VER)
     const Vec3 unitVelocity=collision_direction_arithmetic::normal(velocity);
 #else
@@ -1217,7 +1217,7 @@ void GameLogicCollision::CollisionLog::report(GLCollisionType type, IObject* sel
                                               int ownMaterial, int otherMaterial, float total,
                                               float constant, float angle, float speed, float material,
                                               float mass)
-{
+/* RECON: different 33:42403 */ {
     if (!enabled)
         return;
     if (!enableType1 && type == 1) return;

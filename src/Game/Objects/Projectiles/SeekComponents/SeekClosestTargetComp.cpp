@@ -1,4 +1,4 @@
-#line 1 "Game/Objects/Projectiles/SeekComponents/SeekClosestTargetComp.cpp"
+/* RECON: partial 33:2570 */ #line 1 "Game/Objects/Projectiles/SeekComponents/SeekClosestTargetComp.cpp"
  
 
 #include "SeekClosestTargetComp.h"
@@ -47,7 +47,7 @@ SeekClosestTargetComp::SeekClosestTargetComp(SeekClosestTargetCompTemplate* obje
     , m_reLockStartTick(0)
     , m_template(objectTemplate)
     , m_ignoreFriendlyElapsed(0.0f)
-{
+/* RECON: different 33:15035 33:45077 */ {
     m_targetObject = WeakPtr<IObject>();
     m_lockedVehicle = WeakPtr<IObject>();
     m_pendingVehicle = WeakPtr<IObject>();
@@ -56,7 +56,7 @@ SeekClosestTargetComp::SeekClosestTargetComp(SeekClosestTargetCompTemplate* obje
  
  
 SeekClosestTargetComp::~SeekClosestTargetComp()
-{
+/* RECON: different 33:25069 33:46421 33:63226 */ {
     lockVehicle(0);
 }
 
@@ -64,7 +64,7 @@ void SeekClosestTargetComp::addRef() { ++m_refCount; }
 int SeekClosestTargetComp::getRef() { return m_refCount; }
 
 int SeekClosestTargetComp::release()
-{
+/* RECON: different 33:58569 */ {
     const int remaining = m_refCount - 1;
     const bool last = (m_refCount == 1);
     m_refCount = remaining;
@@ -74,7 +74,7 @@ int SeekClosestTargetComp::release()
 }
 
 void* SeekClosestTargetComp::queryInterface(unsigned int iid) const
-{
+/* RECON: different 33:20761 */ {
     SeekClosestTargetComp* const self = const_cast<SeekClosestTargetComp*>(this);
     if (iid == IID_IBase || iid == IID_IObjectComponent)
         return static_cast<IObjectComponent*>(self);
@@ -97,7 +97,7 @@ bool SeekClosestTargetComp::hasUpdate() const
  
  
 void SeekClosestTargetComp::updateComponent(float seconds, unsigned int)
-{
+/* RECON: different 33:23990 */ {
     const unsigned int launchTick = static_cast<unsigned int>(
         static_cast<GenericProjectile*>(m_initObject)->m_dword1BC);
     const unsigned int trackingDelay = static_cast<unsigned int>(
@@ -114,7 +114,7 @@ void SeekClosestTargetComp::updateComponent(float seconds, unsigned int)
  
  
 void SeekClosestTargetComp::activate()
-{
+/* RECON: different 33:45767 */ {
     m_targetObject = WeakPtr<IObject>();
     m_reLockPending = false;
     m_pendingVehicle = WeakPtr<IObject>();
@@ -123,7 +123,7 @@ void SeekClosestTargetComp::activate()
 }
 
 void SeekClosestTargetComp::setTargetObject(IObject* target, bool forced)
-{
+/* RECON: different 33:44091 */ {
     m_targetObject = target ? target->getWeakPtr() : WeakPtr<IObject>();
 
      
@@ -161,7 +161,7 @@ TargetType SeekClosestTargetComp::getTargetType() const
 }
 
 int SeekClosestTargetComp::getTargetObjectNetworkId() const
-{
+/* RECON: different 33:17434 */ {
     TargetObject* const target = static_cast<TargetObject*>(m_targetObject.get());
     return target ? target->getTargetObjectId() : -1;
 }
@@ -170,7 +170,7 @@ int SeekClosestTargetComp::getTargetObjectNetworkId() const
  
  
 void SeekClosestTargetComp::lockVehicle(IObject* vehicle)
-{
+/* RECON: different 33:20685 */ {
     IObject* const oldVehicle = m_lockedVehicle.get();
     if ((!vehicle && !oldVehicle) || vehicle == oldVehicle)
         return;
@@ -209,7 +209,7 @@ void SeekClosestTargetComp::lockVehicle(IObject* vehicle)
 }
 
 void SeekClosestTargetComp::seekForBestTarget()
-{
+/* RECON: different 33:46338 */ {
     const bool ordinaryTargetType =
         static_cast<int>(m_template->getTargetType()) != 3;  
 
@@ -276,7 +276,7 @@ void SeekClosestTargetComp::seekForBestTarget()
 
  
 void SeekClosestTargetComp::checkTarget()
-{
+/* RECON: different 33:33696 */ {
     TargetObject* const target = static_cast<TargetObject*>(m_targetObject.get());
     if (target && !target->getTargetActive())
         m_targetObject = WeakPtr<IObject>();
@@ -308,7 +308,7 @@ int SeekClosestTargetCompTemplate::release()
 }
 
 void* SeekClosestTargetCompTemplate::queryInterface(unsigned int iid) const
-{
+/* RECON: different 33:14318 */ {
     SeekClosestTargetCompTemplate* const self =
         const_cast<SeekClosestTargetCompTemplate*>(this);
     if (iid == IID_IBase
@@ -366,7 +366,7 @@ void SeekClosestTargetCompTemplate::setMaxAngleLock(float degrees)
 }
 
 bool SeekClosestTargetCompTemplate::makeScript(io::IStream* stream)
-{
+/* RECON: different 33:11119 */ {
     std::ostringstream script;
     script << "ObjectTemplate.seek.targetType " << m_targetType << std::endl;
     script << "ObjectTemplate.seek.trackingDelay " << m_trackingDelay << std::endl;

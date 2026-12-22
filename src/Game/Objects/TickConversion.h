@@ -1,4 +1,4 @@
-#line 1 "Game/Objects/TickConversion.h"
+/* RECON: partial */ #line 1 "Game/Objects/TickConversion.h"
 #ifndef BF2_OBJECTS_TICKCONVERSION_H
 #define BF2_OBJECTS_TICKCONVERSION_H
 #include "../../Platform/X87Compat.h"
@@ -6,7 +6,7 @@ namespace dice { namespace hfe { namespace world { namespace tick_conversion {
  
  
 inline int stored(float seconds)
-{
+/* RECON: unverified */ {
 #if DEDICATED && !defined(_MSC_VER)
     return ((int)((((float)((((seconds))*((30))))))));
 #else
@@ -17,7 +17,7 @@ inline int stored(float seconds)
  
  
 inline int unspilled(float seconds)
-{
+/* RECON: unverified */ {
 #if DEDICATED && !defined(_MSC_VER)
     return ((int)(((long long)((((seconds))*((30)))))));
 #else
@@ -29,7 +29,7 @@ inline int unspilled(float seconds)
  
  
 inline unsigned int recoil(float period)
-{
+/* RECON: unverified */ {
 #if DEDICATED && !defined(_MSC_VER)
     return static_cast<unsigned int>(((long long)((((((period))*((30))))*((0.5f))))));
 #elif DEDICATED
@@ -40,7 +40,7 @@ inline unsigned int recoil(float period)
 #endif
 }
 inline unsigned int recoilReturn(float period)
-{
+/* RECON: unverified */ {
 #if DEDICATED && !defined(_MSC_VER)
     return static_cast<unsigned int>(unspilled(period));
 #elif DEDICATED

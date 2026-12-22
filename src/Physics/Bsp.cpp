@@ -1,4 +1,4 @@
-#line 1 "Physics/Bsp.cpp"
+/* RECON: partial 33:3694 */ #line 1 "Physics/Bsp.cpp"
  
  
  
@@ -47,7 +47,7 @@ int         s_legacyStamp  = 0;
  
  
 BspNode::BspNode()
-{
+/* RECON: different 33:11486 33:36989 */ {
     faceCount = 0; faces = 0;
     planePoint.x = planePoint.y = planePoint.z = 0.0f;
     planeNormal.x = planeNormal.y = planeNormal.z = 0.0f;
@@ -70,7 +70,7 @@ void BspNode::addFace(Face* face)
 
  
 bool BspNode::load(io::IStream* stream, Face**& faceLists, Face*& faceRecords, BspNode*& nodes)
-{
+/* RECON: different 33:24740 */ {
     stream->read(&planePoint, 24);
     stream->read(&faceCount, 4);
     if (faceCount)
@@ -104,7 +104,7 @@ bool BspNode::load(io::IStream* stream, Face**& faceLists, Face*& faceRecords, B
 
  
 bool BspNode::save(io::IStream* stream, const Bsp& bsp) const
-{
+/* RECON: different 33:22940 */ {
     stream->write(&planePoint, 24);
     const int count = faceCount;
     stream->write(&count, 4);
@@ -126,7 +126,7 @@ namespace {
  
 unsigned int legacyFaceSides(const BspNode::Face& face, const std::vector<Vec3>& vertices,
                               const Vec3& point, const Vec3& normal)
-{
+/* RECON: unverified */ {
     const unsigned short indices[3] = {face.v0, face.v1, face.v2};
     unsigned int previous = 0;
     for (int i = 0; i < 3; ++i)
@@ -145,7 +145,7 @@ unsigned int legacyFaceSides(const BspNode::Face& face, const std::vector<Vec3>&
 
  
 void BspNode::autoSplit(const LocalBoundingBox& bounds, Bsp& bsp)
-{
+/* RECON: different 33:55062 */ {
     if (findSplitPlane(bounds, bsp))
     {
         createChildNodesFromSplitPlane(bsp);
@@ -159,7 +159,7 @@ void BspNode::autoSplit(const LocalBoundingBox& bounds, Bsp& bsp)
 
  
 bool BspNode::findSplitPlane(const LocalBoundingBox& bounds, Bsp& bsp)
-{
+/* RECON: different 33:67860 */ {
 #if DEDICATED && !defined(_MSC_VER)
      
      
@@ -255,7 +255,7 @@ bool BspNode::findSplitPlane(const LocalBoundingBox& bounds, Bsp& bsp)
 
  
 void BspNode::createChildNodesFromSplitPlane(Bsp& bsp)
-{
+/* RECON: different 33:61700 */ {
     std::vector<Face*> left, right;
     for (unsigned int i = 0; i < static_cast<unsigned int>(faceCount); ++i)
     {
@@ -290,7 +290,7 @@ void BspNode::createChildNodesFromSplitPlane(Bsp& bsp)
  
 void BspNode::splitBoundingBox(LocalBoundingBox* left, LocalBoundingBox* right,
     const LocalBoundingBox& bounds, const SplitPlane& plane)
-{
+/* RECON: different 33:21307 */ {
     left->m_min = bounds.m_min;
     left->m_max = bounds.m_max;
     left->m_derivedDataDirty = true;
@@ -305,7 +305,7 @@ void BspNode::splitBoundingBox(LocalBoundingBox* left, LocalBoundingBox* right,
  
 void BspNode::autoAddSplitPlane(const std::vector<Vec3>& vertices, const Vec3& minimum,
     const Vec3& maximum, const Vec3& normal, float step, Bsp& bsp)
-{
+/* RECON: different 33:14211 */ {
     const unsigned int count = static_cast<unsigned int>(faceCount);
     if (count - 1 <= 8) return;
     if (count)
@@ -385,7 +385,7 @@ void BspNode::autoAddSplitPlane(const std::vector<Vec3>& vertices, const Vec3& m
  
  
 bool BspNode::getCollidingFaces(bool frontFaces) const
-{
+/* RECON: different 33:35443 */ {
     if (faceCount)
     {
         for (unsigned int i = 0; i < static_cast<unsigned int>(faceCount); ++i)
@@ -442,7 +442,7 @@ bool BspNode::getCollidingFaces(bool frontFaces) const
  
  
 bool BspNode::getCollidingFacesInsideCapsule() const
-{
+/* RECON: different 33:17209 */ {
     if (faceCount)
     {
         for (unsigned int i = 0; i < static_cast<unsigned int>(faceCount); ++i)
@@ -505,7 +505,7 @@ bool BspNode::getCollidingFacesInsideCapsule() const
  
  
 bool BspNode::getCollidingFacesInsideSphere() const
-{
+/* RECON: different 33:28104 */ {
     if (faceCount)
     {
         for (unsigned int i = 0; i < static_cast<unsigned int>(faceCount); ++i)
@@ -561,7 +561,7 @@ bool BspNode::getCollidingFacesInsideSphere() const
  
  
 bool BspNode::getAllFaces(bool frontFaces) const
-{
+/* RECON: different 33:50707 */ {
     if (faceCount)
     {
         for (unsigned int i = 0; i < static_cast<unsigned int>(faceCount); ++i)
@@ -595,7 +595,7 @@ bool BspNode::getAllFaces(bool frontFaces) const
  
  
 void BspNode::printInfo(int depth)
-{
+/* RECON: different 33:61224 */ {
     static char str[2048];
     if (faceCount)
     {
@@ -612,7 +612,7 @@ void BspNode::printInfo(int depth)
  
 
 Bsp::Bsp()
-{
+/* RECON: different 33:19888 33:43920 */ {
     m_flag0 = 0;
     m_numFaces = 0; m_numNodes = 0;
     m_pool34 = 0; m_pool38 = 0;
@@ -652,7 +652,7 @@ void Bsp::destroy()
 
 bool Bsp::load(io::IStream* stream, const std::vector<Vec3>* vertices,
                const std::vector<CollisionFace>* faces)
-{
+/* RECON: different 33:67053 */ {
     BspV8* tree = new BspV8();
     bspV8 = tree;
     return tree->load(stream, vertices, faces);
@@ -660,14 +660,14 @@ bool Bsp::load(io::IStream* stream, const std::vector<Vec3>* vertices,
 
  
 bool Bsp::save(io::IStream* stream) const
-{
+/* RECON: different 33:19572 */ {
     return bspV8 ? bspV8->save(stream) : false;
 }
 
  
  
 bool Bsp::build(const std::vector<Vec3>* vertices, const std::vector<CollisionFace>* faces, int a4)
-{
+/* RECON: different 33:39611 */ {
     if (bspV8)
         return true;
     BspV8* tree = new BspV8();
@@ -678,7 +678,7 @@ bool Bsp::build(const std::vector<Vec3>* vertices, const std::vector<CollisionFa
 
 bool Bsp::getCollidingFaces(std::vector<const BspNode::Face*>& out, const Vec3& p0, const Vec3& p1,
                             bool frontFaces) const
-{
+/* RECON: different 33:51672 */ {
     if (bspV8)
         return bspV8->getCollidingFaces(out, p0, p1, 0.0f, !frontFaces);
 
@@ -697,7 +697,7 @@ bool Bsp::getCollidingFaces(std::vector<const BspNode::Face*>& out, const Vec3& 
 
 bool Bsp::getCollidingFacesInsideCapsule(std::vector<const BspNode::Face*>& out, const Vec3& p0,
                                          const Vec3& p1, float radius) const
-{
+/* RECON: different 33:33202 */ {
     if (bspV8)
         return bspV8->getCollidingFaces(out, p0, p1, radius, false);
 
@@ -720,7 +720,7 @@ const BspNode::Face* Bsp::getClosestFace(Vec3* outPoint, float* outT, float* out
                                          const LocalBoundingBox& box,
                                          const std::vector<Vec3>& verts,
                                          bool noFacingFilter, bool backFaces, bool firstHit) const
-{
+/* RECON: different 33:56539 */ {
     if (bspV8)
         return bspV8->getClosestFace(outPoint, outT, outPlaneDist, p0, dir,
                                      noFacingFilter, backFaces, firstHit);
@@ -759,7 +759,7 @@ const BspNode::Face* Bsp::getClosestFace(Vec3* outPoint, float* outT, float* out
  
 bool rayIntersectsBoundingBox(const Vec3& origin, const Vec3& inverseDirection,
                                const LocalBoundingBox& bounds)
-{
+/* RECON: different 33:36240 */ {
 #if DEDICATED && !defined(_MSC_VER)
      
     
@@ -825,7 +825,7 @@ bool rayIntersectsBoundingBox(const Vec3& origin, const Vec3& inverseDirection,
 
  
 const BspNode::Face* BspNode::getClosestFace(Context& context, const LocalBoundingBox& bounds) const
-{
+/* RECON: different 33:39385 */ {
     if (!rayIntersectsBoundingBox(context.origin, context.inverseDirection, bounds)) return 0;
     if (!faceCount)
     {
@@ -887,14 +887,14 @@ const BspNode::Face* BspNode::getClosestFace(Context& context, const LocalBoundi
 
 
 int Bsp::getFaceIndex(const BspNode::Face* face) const
-{
+/* RECON: different 33:20956 */ {
     const std::vector<BspNode::Face>& faces = bspV8->getFaceVector();
     return static_cast<int>(face - (faces.empty() ? static_cast<const BspNode::Face*>(0) : &faces[0]));
 }
 
 
 unsigned int Bsp::findFaceIndex(const BspNode::Face* face) const
-{
+/* RECON: different 33:21840 */ {
     if (m_numFaces)
     {
         const std::vector<BspNode::Face>& faces = bspV8->getFaceVector();
@@ -909,13 +909,13 @@ unsigned int Bsp::findFaceIndex(const BspNode::Face* face) const
 
 
 int Bsp::getApproxBspSize() const
-{
+/* RECON: different 33:60575 */ {
     return 4 * (m_totalFaceRefs + 6 * m_numFaces + 10 * m_numNodes) + 84;
 }
 
  
 void Bsp::printInfo()
-{
+/* RECON: different 33:52442 */ {
     bspNode.printInfo(0);
 }
 

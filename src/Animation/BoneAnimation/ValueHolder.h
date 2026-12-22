@@ -1,4 +1,4 @@
-#line 1 "Animation/BoneAnimation/ValueHolder.h"
+/* RECON: partial */ #line 1 "Animation/BoneAnimation/ValueHolder.h"
  
 
  
@@ -62,10 +62,10 @@ public:
     std::string listValueHolders() const;
 
      
-    void setActive(ValueHolder* holder) { m_activeValueHolder = holder; }
+    void setActive(ValueHolder* holder) /* RECON: unverified */ { m_activeValueHolder = holder; }
      
      
-    ValueHolder* getActive() const { return m_activeValueHolder; }
+    ValueHolder* getActive() const /* RECON: unverified */ { return m_activeValueHolder; }
 
 private:
       std::map<std::string, ValueHolder*, hfe::NoCaseStringCompare> m_valueHolders;

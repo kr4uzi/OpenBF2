@@ -1,4 +1,4 @@
-#line 1 "External/GameSpy/common/gsLargeInt.c"
+/* RECON: partial 33:5401 */ #line 1 "External/GameSpy/common/gsLargeInt.c"
 ///////////////////////////////////////////////////////////////////////////////
 ///////////////////////////////////////////////////////////////////////////////
 #include "gsLargeInt.h"
@@ -64,7 +64,7 @@ typedef struct GSLintTimer
 static struct GSLintTimer gTimers[GSLintTimerCount];
 
 static void gsiLargeIntTimerEnter(GSLintTimerID id)
-{
+/* RECON: unverified 33:5408 */ {
 	if (gTimers[id].running==0)
 	{
 		gTimers[id].entries++;
@@ -73,7 +73,7 @@ static void gsiLargeIntTimerEnter(GSLintTimerID id)
 	}
 }
 static void gsiLargeIntTimerExit(GSLintTimerID id)
-{
+/* RECON: unverified 33:5406 */ {
 	if (gTimers[id].running==1)
 	{
 		gTimers[id].total += current_time_hires()-gTimers[id].started;
@@ -109,7 +109,7 @@ gsi_bool gsLargeIntSetValue(gsLargeInt_t *lint, l_word value)
 //    or stripping lead zeroes.
 // This function will not strip digits other than zero.
 gsi_bool gsiLargeIntResize(gsLargeInt_t *lint, l_word length)
-{
+/* RECON: different 33:5405 */ {
 	if (length > GS_LARGEINT_MAX_DIGITS)
 		return gsi_false;
 
@@ -214,7 +214,7 @@ static gsi_bool gsiLargeIntStripLeadingZeroes(gsLargeInt_t* lint)
 ///////////////////////////////////////////////////////////////////////////////
 // Addition may cause overflow
 gsi_bool gsLargeIntAdd(const gsLargeInt_t *src1, const gsLargeInt_t *src2, gsLargeInt_t *dest)
-{
+/* RECON: different 33:32741 */ {
 	gsi_bool result = gsiLargeIntAdd(src1->mData, src1->mLength, src2->mData, src2->mLength, dest->mData, &dest->mLength, GS_LARGEINT_MAX_DIGITS);
 	if (gsi_is_false(result))
 		memset(dest, 0, sizeof(gsLargeInt_t)); // overflow
@@ -224,7 +224,7 @@ gsi_bool gsLargeIntAdd(const gsLargeInt_t *src1, const gsLargeInt_t *src2, gsLar
 // len: In value = maxsize
 //      Out value = actual size
 static gsi_bool gsiLargeIntAdd(const l_word *data1, l_word length1, const l_word *data2, l_word length2, l_word *dest, l_word *lenout, l_word maxlen)
-{
+/* RECON: different 33:5412 */ {
 	gsi_u32 i=0;
 	l_dword carry = 0; // to hold overflow
 
@@ -307,7 +307,7 @@ static gsi_bool gsiLargeIntAdd(const l_word *data1, l_word length1, const l_word
 //   subtracts src1 FROM src2
 //   strips leading zeroes (gsiLargeIntSub doesn't strip for compatability with karatsuba fixed size numbers)
 gsi_bool gsLargeIntSub(const gsLargeInt_t *src1, const gsLargeInt_t *src2, gsLargeInt_t *dest)
-{
+/* RECON: different 33:39577 */ {
 	gsi_bool result = gsiLargeIntSub(src1->mData, src1->mLength, src2->mData, src2->mLength, dest->mData, &dest->mLength);
 	if (gsi_is_true(result))
 		gsiLargeIntStripLeadingZeroes(dest);
@@ -441,14 +441,14 @@ static gsi_bool gsiLargeIntMult(const l_word *data1, l_word length1, const l_wor
 ///////////////////////////////////////////////////////////////////////////////
 // divide src1 by divisor
 gsi_bool gsLargeIntDiv(const gsLargeInt_t *src1, const gsLargeInt_t *divisor, gsLargeInt_t *dest, gsLargeInt_t *remainder)
-{
+/* RECON: different 33:12965 */ {
 	// call the free-buffer version
 	return gsiLargeIntDiv(src1->mData, src1->mLength, divisor, dest, remainder);
 }
 
 // length1 can be, at most, 2*GS_LARGEINT_INT_SIZE
 static gsi_bool gsiLargeIntDiv(const l_word *src, l_word len, const gsLargeInt_t *div, gsLargeInt_t *dest, gsLargeInt_t *remainder)
-{
+/* RECON: different 33:5411 */ {
 	gsi_i32 result = 0; // temp, to store compare result
 	gsi_i32 divisorHighBit = GS_LARGEINT_DIGIT_SIZE_BITS-1; // pre-calculate this
 
@@ -621,7 +621,7 @@ static gsi_bool gsiLargeIntDiv(const l_word *src, l_word len, const gsLargeInt_t
 //    Leave remainder in src.
 static gsi_bool gsiLargeIntSubDivide(l_word *src, l_word length, const l_word *divisor, l_word dlen, 
 									 gsi_u32 highbit, l_word *quotient)
-{
+/* RECON: unverified */ {
 	l_dword aboveBits = 0;
 	gsLargeInt_t temp; // stores temporary product before subtraction
 	gsLargeInt_t quotientCopy; // copy of quotient, length padded for multiplication
@@ -693,7 +693,7 @@ static gsi_bool gsiLargeIntSubDivide(l_word *src, l_word length, const l_word *d
 // Multiply using Karatsuba
 //   Karatsuba requires that the sizes be equal and a power of two
 gsi_bool gsLargeIntKMult(const gsLargeInt_t *src1, const gsLargeInt_t *src2, gsLargeInt_t *dest)
-{
+/* RECON: different 33:44945 */ {
 	l_word len = 0;
 	gsi_bool result = gsi_false;
 
@@ -757,7 +757,7 @@ gsi_bool gsLargeIntKMult(const gsLargeInt_t *src1, const gsLargeInt_t *src2, gsL
 // Utility for Karasuba
 static gsi_bool gsiLargeIntKMult(const l_word *data1, const l_word *data2, l_word length,
 								 l_word *dest, l_word *lenout, l_word maxlen)
-{
+/* RECON: different 33:5413 */ {
 	// No timer here, this function is only called from GSLINTKMult
 	//GSLINT_ENTERTIMER(GSLintTimerKMult);
 
@@ -859,7 +859,7 @@ static gsi_bool gsiLargeIntKMult(const l_word *data1, const l_word *data2, l_wor
 ///////////////////////////////////////////////////////////////////////////////
 ///////////////////////////////////////////////////////////////////////////////
 gsi_bool gsLargeIntSquareMod(const gsLargeInt_t *lint, const gsLargeInt_t *mod, gsLargeInt_t *dest)
-{
+/* RECON: different 33:10653 */ {
 	int i = 0;
 	int k = 0;
 	int len = (int)lint->mLength; // signed version
@@ -938,7 +938,7 @@ gsi_bool gsLargeIntSquareMod(const gsLargeInt_t *lint, const gsLargeInt_t *mod, 
 //    A small public exponent will reduce the load on client encryption.
 //    (below 65535 is a security risk, so don't go too small)
 gsi_bool gsLargeIntPowerMod(const gsLargeInt_t *b, const gsLargeInt_t *p, const gsLargeInt_t *m, gsLargeInt_t *dest)
-{
+/* RECON: unverified */ {
 	gsLargeInt_t base;
 	gsLargeInt_t power;
 	gsLargeInt_t mod;
@@ -1278,7 +1278,7 @@ gsi_bool gsLargeIntPowerMod(const gsLargeInt_t *b, const gsLargeInt_t *p, const 
 //    A small public exponent will reduce the load on client encryption.
 //    (below 65535 is a security risk, so don't go too small)
 gsi_bool gsLargeIntPowerMod(const gsLargeInt_t *b, const gsLargeInt_t *p, const gsLargeInt_t *m, gsLargeInt_t *dest)
-{
+/* RECON: different 33:49137 */ {
 	int i=0; // temp/counter
 	int digitNum=0; // temp/counter
 	int digitBit=0;
@@ -1453,7 +1453,7 @@ gsi_bool gsLargeIntPowerMod(const gsLargeInt_t *b, const gsLargeInt_t *p, const 
 // Montgomery multiplication
 //    Computes (src1*src2*r^-1)%mod
 gsi_bool gsiLargeIntMultM(gsLargeInt_t *x, gsLargeInt_t *y, const gsLargeInt_t *m, gsi_u32 modPrime, gsLargeInt_t *dest)
-{
+/* RECON: different 33:68298 */ {
 	l_word tempLen = 0;
 	l_word temp[GS_LARGEINT_MAX_DIGITS*2];
 
@@ -1543,7 +1543,7 @@ gsi_bool gsiLargeIntMultM(gsLargeInt_t *x, gsLargeInt_t *y, const gsLargeInt_t *
 //    This implementation is based on HAC14.36 which has a lot of room for improvement  
 //    FLINT algorithm runs approx 30 times faster. 
 gsi_bool gsiLargeIntMultM(gsLargeInt_t *x, gsLargeInt_t *y, const gsLargeInt_t *m, gsi_u32 modPrime, gsLargeInt_t *dest)
-{
+/* RECON: unverified */ {
 	int i=0;
 	l_dword xiy0;
 	l_word u = 0;
@@ -1687,7 +1687,7 @@ static gsi_bool gsiLargeIntSquareM(const gsLargeInt_t *src, const gsLargeInt_t *
 // Calculate multiplicative inverse of mod, (-mod^-1 mod 2^R)
 //    ala. Dusse and Kaliski, extended Euclidean algorithm
 gsi_bool gsiLargeIntInverseMod(const gsLargeInt_t *mod, l_word *dest)
-{
+/* RECON: different 33:49991 */ {
 	l_dword x=2;
 	l_dword y=1;
 	l_dword check = 0;
@@ -1708,7 +1708,7 @@ gsi_bool gsiLargeIntInverseMod(const gsLargeInt_t *mod, l_word *dest)
 ///////////////////////////////////////////////////////////////////////////////
 ///////////////////////////////////////////////////////////////////////////////
 gsi_bool gsLargeIntPrint(FILE* logFile, const gsLargeInt_t *lint)
-{
+/* RECON: different 33:18930 */ {
 	return gsiLargeIntPrint(logFile, lint->mData, lint->mLength);
 }
 
@@ -1716,7 +1716,7 @@ gsi_bool gsLargeIntPrint(FILE* logFile, const gsLargeInt_t *lint)
 ///////////////////////////////////////////////////////////////////////////////
 ///////////////////////////////////////////////////////////////////////////////
 gsi_bool gsiLargeIntPrint(FILE* logFile, const l_word *data, l_word length)
-{
+/* RECON: unverified */ {
 // this is only specific to NITRO since for other platforms the fprintf will
 // resolve to a STDOUT
 #if !defined(_NITRO)
@@ -1740,7 +1740,7 @@ gsi_bool gsiLargeIntPrint(FILE* logFile, const l_word *data, l_word length)
 ///////////////////////////////////////////////////////////////////////////////
 // stream of bytes, big endian.  (first byte = most significant digit)
 gsi_bool gsLargeIntSetFromHexString(gsLargeInt_t *lint, const char* hexstream)
-{
+/* RECON: different 33:12793 */ {
 	l_word* writePos = lint->mData;
 	gsi_u32 temp;
 	int len = 0;
@@ -1817,7 +1817,7 @@ gsi_bool gsLargeIntReverseBytes(gsLargeInt_t *lint)
 ///////////////////////////////////////////////////////////////////////////////
 // hashing is made complicated by differing byte orders 
 void gsLargeIntAddToMD5(const gsLargeInt_t * _lint, MD5_CTX * md5)
-{
+/* RECON: unverified */ {
 	int byteLength = 0;
 	gsi_u8 * dataStart = NULL;
 
@@ -1845,7 +1845,7 @@ void gsLargeIntAddToMD5(const gsLargeInt_t * _lint, MD5_CTX * md5)
 ///////////////////////////////////////////////////////////////////////////////
 // Length in bytes so leading zeroes can be dropped from hex strings
 gsi_u32  gsLargeIntGetByteLength(const gsLargeInt_t *lint)
-{
+/* RECON: unverified */ {
 	int intSize = (int)lint->mLength;
 	int byteSize = 0;
 	int i=0;
@@ -1880,7 +1880,7 @@ gsi_u32  gsLargeIntGetByteLength(const gsLargeInt_t *lint)
 // Creates a large int from a byte buffer
 //		Essentially, constructs the array of digits in appropriate byte order
 gsi_bool gsLargeIntSetFromMemoryStream(gsLargeInt_t *lint, const gsi_u8* data, gsi_u32 len)
-{
+/* RECON: unverified */ {
 	lint->mData[0] = 0;
 	memcpy(((char*)lint->mData)+(4-len%4)%4, data, len);
 
@@ -1894,7 +1894,7 @@ gsi_bool gsLargeIntSetFromMemoryStream(gsLargeInt_t *lint, const gsi_u8* data, g
 ///////////////////////////////////////////////////////////////////////////////
 ///////////////////////////////////////////////////////////////////////////////
 gsi_bool gsLargeIntWriteToMemoryStream(const gsLargeInt_t *lint, gsi_u8* data)
-{
+/* RECON: unverified */ {
 	gsLargeInt_t copy;
 	memcpy(&copy, lint, sizeof(gsLargeInt_t));
 

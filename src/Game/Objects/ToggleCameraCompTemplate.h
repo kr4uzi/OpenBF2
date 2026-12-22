@@ -1,4 +1,4 @@
-#line 1 "Game/Objects/ToggleCameraCompTemplate.h"
+/* RECON: partial */ #line 1 "Game/Objects/ToggleCameraCompTemplate.h"
  
  
 
@@ -27,17 +27,17 @@ public:
     virtual bool  makeScript(io::IStream*);
 
     void setChangeCameraId(int value);
-    int getChangeCameraId() const { return m_changeCameraId; }
-    void setChangeCameraViewMode(int value) { m_changeCameraViewMode = value; }
-    int getChangeCameraViewMode() const { return m_changeCameraViewMode; }
-    void setStartCameraId(int value) { m_startCameraId = value; }
-    int getStartCameraId() const { return m_startCameraId; }
-    void setStartCameraViewMode(int value) { m_startCameraViewMode = value; }
-    int getStartCameraViewMode() const { return m_startCameraViewMode; }
-    void setUseProjectileCamera(bool value) { m_useProjectileCamera = value; }
-    bool getUseProjectileCamera() const { return m_useProjectileCamera; }
-    void setAllowUntoggledFire(bool value) { m_allowUntoggledFire = value; }
-    bool getAllowUntoggledFire() const { return m_allowUntoggledFire; }
+    int getChangeCameraId() const /* RECON: unverified */ { return m_changeCameraId; }
+    void setChangeCameraViewMode(int value) /* RECON: unverified */ { m_changeCameraViewMode = value; }
+    int getChangeCameraViewMode() const /* RECON: unverified */ { return m_changeCameraViewMode; }
+    void setStartCameraId(int value) /* RECON: unverified */ { m_startCameraId = value; }
+    int getStartCameraId() const /* RECON: unverified */ { return m_startCameraId; }
+    void setStartCameraViewMode(int value) /* RECON: unverified */ { m_startCameraViewMode = value; }
+    int getStartCameraViewMode() const /* RECON: unverified */ { return m_startCameraViewMode; }
+    void setUseProjectileCamera(bool value) /* RECON: unverified */ { m_useProjectileCamera = value; }
+    bool getUseProjectileCamera() const /* RECON: unverified */ { return m_useProjectileCamera; }
+    void setAllowUntoggledFire(bool value) /* RECON: unverified */ { m_allowUntoggledFire = value; }
+    bool getAllowUntoggledFire() const /* RECON: unverified */ { return m_allowUntoggledFire; }
 
 protected:
      

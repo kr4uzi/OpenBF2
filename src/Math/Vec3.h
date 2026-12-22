@@ -1,4 +1,4 @@
-#line 1 "Math/Vec3.h"
+/* RECON: partial */ #line 1 "Math/Vec3.h"
  
 
 #ifndef MATH_VEC3_H      
@@ -22,7 +22,7 @@ typedef float CoordinateScalar;
 
 struct Vec3
 {
-    float x, y, z; Vec3() : x(0), y(0), z(0) {} Vec3(float x_, float y_, float z_) : x(x_), y(y_), z(z_) {}
+    float x, y, z; Vec3() : x(0), y(0), z(0) /* RECON: unverified */ {} Vec3(float x_, float y_, float z_) : x(x_), y(y_), z(z_) /* RECON: unverified */ {}
 
      
     static const Vec3& getZero();
@@ -57,7 +57,7 @@ std::ostream& operator<<(std::ostream& out, const Vec4& v);
  
 struct Vec4
 {
-    float x, y, z, w; Vec4() : x(0), y(0), z(0), w(0) {} Vec4(float x_, float y_, float z_, float w_) : x(x_), y(y_), z(z_), w(w_) {}
+    float x, y, z, w; Vec4() : x(0), y(0), z(0), w(0) /* RECON: unverified */ {} Vec4(float x_, float y_, float z_, float w_) : x(x_), y(y_), z(z_), w(w_) /* RECON: unverified */ {}
 #if !DEDICATED
     Vec4 lerp(float t, Vec4 other) const;
 #endif
@@ -65,7 +65,7 @@ struct Vec4
 
 struct Vec2
 {
-    float x, y; Vec2() : x(0), y(0) {} Vec2(float x_, float y_) : x(x_), y(y_) {}
+    float x, y; Vec2() : x(0), y(0) /* RECON: unverified */ {} Vec2(float x_, float y_) : x(x_), y(y_) /* RECON: unverified */ {}
 #if !DEDICATED
     bool operator==(const Vec2& other) const;
      
@@ -77,21 +77,21 @@ struct Vec2
  
  
 inline Vec3 vec3Sum(const Vec3& self, const Vec3& rhs)
-{
+/* RECON: unverified */ {
     Vec3 result( rhs.x + self.x, rhs.y + self.y, rhs.z + self.z );
     return result;
 }
 
  
 inline Vec3 vec3Scaled(const Vec3& self, float scale)
-{
+/* RECON: unverified */ {
     Vec3 result( scale * self.x, scale * self.y, scale * self.z );
     return result;
 }
 
  
 inline void vec4Assign(Vec4& self, const Vec4& rhs)
-{
+/* RECON: unverified */ {
     self.x = rhs.x;
     self.y = rhs.y;
     self.z = rhs.z;
@@ -100,7 +100,7 @@ inline void vec4Assign(Vec4& self, const Vec4& rhs)
 
  
 inline Vec4 vec4Scaled(const Vec4& self, float scale)
-{
+/* RECON: unverified */ {
     Vec4 result( scale * self.x, scale * self.y, scale * self.z, scale * self.w );
     return result;
 }

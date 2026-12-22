@@ -1,4 +1,4 @@
-#line 1 "External/GameSpy/pinger/pingerMain.c"
+/* RECON: partial 33:5100 */ #line 1 "External/GameSpy/pinger/pingerMain.c"
 /*
 GameSpy Ping SDK 
 Dan "Mr. Pants" Schoenblum
@@ -102,7 +102,7 @@ static DArray           piCallbacks;
 ** FUNCTIONS **
 **************/
 static uint16 piGetNextID(void)
-{
+/* RECON: unverified 33:5101 */ {
 	// Store the next ID.
 	/////////////////////
 	uint16 ID = piNextID;
@@ -118,7 +118,7 @@ static uint16 piGetNextID(void)
 }
 
 static PINGERBool piBytesToPing(unsigned char * buffer, piUDPPing * udpPing, char * data)
-{
+/* RECON: unverified */ {
 	assert(buffer != NULL);
 	assert(udpPing != NULL);
 	assert(data != NULL);
@@ -182,7 +182,7 @@ static PINGERBool piBytesToPing(unsigned char * buffer, piUDPPing * udpPing, cha
 }
 
 static void piPingToBytes(piUDPPing * udpPing, unsigned char * buffer)
-{
+/* RECON: unverified */ {
 	assert(udpPing != NULL);
 	assert(buffer != NULL);
 
@@ -207,7 +207,7 @@ static void piPingToBytes(piUDPPing * udpPing, unsigned char * buffer)
 
 #line 207
 static PINGERBool piSendPing(SOCKADDR_IN * to, uint16 trip, uint16 ID_A, uint16 ID_B, const char * data)
-{
+/* RECON: different 33:5106 */ {
 	unsigned char buffer[PINGER_UDP_PING_SIZE];
 	piUDPPing udpPing;
 	int rcode;
@@ -243,7 +243,7 @@ static PINGERBool piSendPing(SOCKADDR_IN * to, uint16 trip, uint16 ID_A, uint16 
 #line 241
 static PINGERBool piSocketInit(const char * localAddress,
 							   unsigned short localPort)
-{
+/* RECON: unverified */ {
 	int rcode;
 	SOCKADDR_IN sockaddr;
 	int bFlag;
@@ -345,7 +345,7 @@ static void piQueueCallback
 	void * param,
 	pingerGotPing callbackFunc
 )
-{
+/* RECON: different 33:5114 */ {
 	piQueuedCallback callback;
 
 	assert(callbackFunc);
@@ -381,7 +381,7 @@ static void piQueueCallback
 }
 
 static void piCallCallbacks(void)
-{
+/* RECON: different 33:5111 */ {
 	piQueuedCallback * callback;
 	piQueuedCallback callbackCopy;
 
@@ -420,7 +420,7 @@ PINGERBool pingerInit(const char * localAddress,
 					  void * pingedParam,
 					  pingerSetData setData,
 					  void * setDataParam)
-{
+/* RECON: different 33:12291 */ {
 	// Check if we're already initialized.
 	//////////////////////////////////////
 	assert(!piInitialized);
@@ -504,7 +504,7 @@ PINGERBool pingerInit(const char * localAddress,
 }
 
 void pingerShutdown(void)
-{
+/* RECON: unverified 33:52648 */ {
 	if(!piInitialized)
 		return;
 
@@ -540,7 +540,7 @@ void pingerShutdown(void)
 
 #line 536
 static int GS_STATIC_CALLBACK piFindActivePingCompareFn(const void *elem1, const void *elem2)
-{
+/* RECON: different 33:5104 */ {
 	piActivePing * activePing1 = (piActivePing *)elem1;
 	piActivePing * activePing2 = (piActivePing *)elem2;
 	assert(activePing1 != NULL);
@@ -552,7 +552,7 @@ static int GS_STATIC_CALLBACK piFindActivePingCompareFn(const void *elem1, const
 }
 
 static piActivePing * piFindActivePing(uint16 ID, int * index)
-{
+/* RECON: unverified 33:5109 */ {
 	piActivePing key;
 	int n;
 
@@ -598,7 +598,7 @@ static int piCalculatePing(gsi_time sendTime, gsi_time recvTime)
 
 #line 589
 static void piProcessTrip1(piUDPPing * udpPing, const char * data, SOCKADDR_IN * from, gsi_time recvTime)
-{
+/* RECON: unverified */ {
 	char dataOut[PI_DATA_MAX_LEN];
 	uint16 ID;
 
@@ -674,7 +674,7 @@ static void piProcessTrip1(piUDPPing * udpPing, const char * data, SOCKADDR_IN *
 }
 
 static void piProcessTrip2(piUDPPing * udpPing, const char * data, SOCKADDR_IN * from, gsi_time recvTime)
-{
+/* RECON: unverified */ {
 	char dataOut[PI_DATA_MAX_LEN];
 	int index;
 	piActivePing * activePing;
@@ -733,7 +733,7 @@ static void piProcessTrip2(piUDPPing * udpPing, const char * data, SOCKADDR_IN *
 }
 
 static void piProcessTrip3(piUDPPing * udpPing, const char * data, SOCKADDR_IN * from, gsi_time recvTime)
-{
+/* RECON: unverified */ {
 	int index;
 	piActivePing * activePing;
 	
@@ -773,7 +773,7 @@ static void piProcessTrip3(piUDPPing * udpPing, const char * data, SOCKADDR_IN *
 }
 
 static void piProcessPing(piUDPPing * udpPing, const char * data, SOCKADDR_IN * from, gsi_time recvTime)
-{
+/* RECON: unverified */ {
 	assert(udpPing != NULL);
 	assert(data != NULL);
 	assert(from != NULL);
@@ -789,7 +789,7 @@ static void piProcessPing(piUDPPing * udpPing, const char * data, SOCKADDR_IN * 
 }
 
 static void piProcessIncoming(void)
-{
+/* RECON: unverified */ {
 	int rcode;
 	unsigned char buffer[PINGER_UDP_PING_SIZE];
 	SOCKADDR_IN from;
@@ -851,7 +851,7 @@ static void piProcessIncoming(void)
 }
 
 static void piCheckTimeouts(void)
-{
+/* RECON: unverified */ {
 	gsi_time now;
 	piActivePing * activePing;
 	int len;
@@ -907,7 +907,7 @@ static void piCheckTimeouts(void)
 }
 
 void pingerThink(void)
-{
+/* RECON: different 33:67470 */ {
 	// If not initialized, don't do anything.
 	/////////////////////////////////////////
 	if(!piInitialized)
@@ -938,7 +938,7 @@ void pingerPing(unsigned int IP,
 				void * replyParam,
 				PINGERBool blocking,
 				gsi_time timeout)
-{
+/* RECON: different 33:48856 */ {
 	SOCKADDR_IN to;
 	uint16 ID;
 

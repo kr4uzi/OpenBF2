@@ -1,4 +1,4 @@
-#line 1 "Game/GameLogic/SpawnSystem/SpawnManager.cpp"
+/* RECON: partial 33:897 */ #line 1 "Game/GameLogic/SpawnSystem/SpawnManager.cpp"
  
 
 #include "SpawnManager.h"
@@ -26,7 +26,7 @@ namespace hfe {
 
  
 void SpawnManager::addRef()
-{
+/* RECON: different 33:57171 */ {
     ++m_refCount;
 }
 
@@ -69,7 +69,7 @@ SpawnManager::SpawnManager()
     , m_unknown24(0)
     , m_soldierSpawn("soldier_spawn")
     , m_vehicleSpawn("vehicle_spawn")
-{
+/* RECON: different 33:51563 33:57198 */ {
      
      
 }
@@ -77,7 +77,7 @@ SpawnManager::SpawnManager()
  
  
 SpawnManager::~SpawnManager()
-{
+/* RECON: different 33:37465 33:64296 33:64902 */ {
     removeAll();
 }
 
@@ -89,7 +89,7 @@ const std::map<int, ISpawnGroup*>& SpawnManager::getSpawnGroups()
 
  
 IBase* SpawnManager::create(unsigned int iid, IBase* outer)
-{
+/* RECON: different 33:34720 */ {
     if (outer != 0)
         return 0;
 
@@ -104,7 +104,7 @@ IBase* SpawnManager::create(unsigned int iid, IBase* outer)
 
  
 ISpawnGroup* SpawnManager::getSpawnGroup(int groupId)
-{
+/* RECON: different 33:35828 */ {
     std::map<int, ISpawnGroup*>::iterator it = m_spawnGroups.find(groupId);
     return it != m_spawnGroups.end() ? it->second : 0;
 }
@@ -113,7 +113,7 @@ ISpawnGroup* SpawnManager::getSpawnGroup(int groupId)
  
  
 int SpawnManager::getMappedSpawnGroupId(int groupId, int forWhom)
-{
+/* RECON: different 33:36387 */ {
     const std::pair<int, int> key(groupId, forWhom);
 
     std::map<std::pair<int, int>, int>::iterator it = m_mappedGroupIds.find(key);
@@ -130,7 +130,7 @@ int SpawnManager::getMappedSpawnGroupId(int groupId, int forWhom)
  
  
 void SpawnManager::makeAverageGroupPositionDirty(int groupId)
-{
+/* RECON: different 33:53926 */ {
     ISpawnGroup* group = getSpawnGroup(groupId);      
     if (!group)
         return;
@@ -142,7 +142,7 @@ void SpawnManager::makeAverageGroupPositionDirty(int groupId)
 
  
 void SpawnManager::markGroupDirty(ISpawnGroup* group)
-{
+/* RECON: unverified */ {
     static_cast<SpawnGroup*>(group)->m_positionDirty = true;
 }
 
@@ -150,7 +150,7 @@ void SpawnManager::markGroupDirty(ISpawnGroup* group)
  
  
 ISpawnGroup* SpawnManager::getCreateSpawnGroup(unsigned int groupId, unsigned int netId, bool clientCreated)
-{
+/* RECON: different 33:24931 */ {
     if (!game->queryInterface(IID_IGameServer) && !clientCreated)
         return 0;
     ISpawnGroup* existing = getSpawnGroup(static_cast<int>(groupId));
@@ -202,7 +202,7 @@ ISpawnGroup* SpawnManager::getCreateSpawnGroup(unsigned int groupId, unsigned in
  
  
 void SpawnManager::addSpawnPoint(ISpawnPoint* point, int groupId)
-{
+/* RECON: different 33:37239 */ {
     if (!point)
         return;
     if (!game->queryInterface(IID_IGameServer))
@@ -231,7 +231,7 @@ void SpawnManager::addSpawnPoint(ISpawnPoint* point, int groupId)
  
  
 void SpawnManager::remove(const ISpawnPoint* point)
-{
+/* RECON: different 33:44211 */ {
     ISpawnPoint* mutablePoint = const_cast<ISpawnPoint*>(point);
     const int groupId = mutablePoint->getSpawnGroupId();
     if (getSpawnGroup(groupId))
@@ -251,7 +251,7 @@ void SpawnManager::remove(const ISpawnPoint* point)
 
  
 void SpawnManager::removeGroup(int groupId)
-{
+/* RECON: different 33:38845 */ {
     if (game->queryInterface(IID_IGameServer))
         _removeGroup(groupId, false);
 }
@@ -260,7 +260,7 @@ void SpawnManager::removeGroup(int groupId)
  
  
 void SpawnManager::_removeGroup(int groupId, bool clientRemoved)
-{
+/* RECON: different 33:59526 */ {
     std::map<int, ISpawnGroup*>::iterator it = m_spawnGroups.find(groupId);
     if (it == m_spawnGroups.end())
         return;
@@ -277,7 +277,7 @@ void SpawnManager::_removeGroup(int groupId, bool clientRemoved)
  
  
 void SpawnManager::removeAll()
-{
+/* RECON: different 33:66825 */ {
     while (!m_spawnGroups.empty())
         _removeGroup(m_spawnGroups.begin()->first, true);
     m_mappedGroupIds.clear();
@@ -289,7 +289,7 @@ void SpawnManager::removeAll()
  
  
 const std::list<int>& SpawnManager::getGroupsForTeam(int team)
-{
+/* RECON: different 33:63349 */ {
     m_groupsForTeam.clear();
     for (std::map<int, ISpawnGroup*>::iterator it = m_spawnGroups.begin(); it != m_spawnGroups.end(); ++it)
     {
@@ -305,7 +305,7 @@ const std::list<int>& SpawnManager::getGroupsForTeam(int team)
  
  
 const std::list<int>& SpawnManager::getGroupsForPlayer(world::IPlayer* player)
-{
+/* RECON: different 33:53346 */ {
     m_groupsForTeam.clear();
     if (!player)
         return m_groupsForTeam;
@@ -329,7 +329,7 @@ const std::list<int>& SpawnManager::getGroupsForPlayer(world::IPlayer* player)
 }
 
 bool SpawnManager::canTeamGetAnySpawnGroup(int team)
-{
+/* RECON: different 33:59695 */ {
     for (std::map<int, ISpawnGroup*>::iterator it = m_spawnGroups.begin(); it != m_spawnGroups.end(); ++it)
     {
         SpawnGroup* group = static_cast<SpawnGroup*>(it->second);
@@ -342,7 +342,7 @@ bool SpawnManager::canTeamGetAnySpawnGroup(int team)
  
  
 int SpawnManager::createDynamicSpawnGroup()
-{
+/* RECON: different 33:12237 */ {
     unsigned int id = 192;
     while (getSpawnGroup(static_cast<int>(id)))
     {
@@ -353,7 +353,7 @@ int SpawnManager::createDynamicSpawnGroup()
     return static_cast<int>(id);
 }
 int SpawnManager::createExistingDynamicSpawnGroup(int groupId)
-{
+/* RECON: different 33:53579 */ {
     if (getSpawnGroup(groupId))
         return -1;                                    
     getCreateSpawnGroup(static_cast<unsigned int>(groupId), 0, false);
@@ -366,7 +366,7 @@ int SpawnManager::createExistingDynamicSpawnGroup(int groupId)
 int SpawnManager::createClientSpawnGroup(unsigned char spawnGroupId, unsigned int netId, int team,
                                          bool active, bool onlyForAI, bool hasSpawnPoints,
                                          unsigned char quantisedX, unsigned char quantisedZ)
-{
+/* RECON: different 33:56793 */ {
     ISpawnGroup* const group = getCreateSpawnGroup(spawnGroupId, netId, true);
 
     const int worldSizeX = settings->intGet("GLSWorldSizeX", 0);                    
@@ -411,7 +411,7 @@ int SpawnManager::createClientSpawnGroup(unsigned char spawnGroupId, unsigned in
 
 void SpawnManager::removeClientSpawnGroup(int groupId) { _removeGroup(groupId, true); }
 void SpawnManager::createAllSpawnGroupsOnClient(int connectionId)
-{
+/* RECON: different 33:66619 */ {
     for (std::map<int, ISpawnGroup*>::iterator it = m_spawnGroups.begin(); it != m_spawnGroups.end(); ++it)
         createSpawnGroupOnClients(connectionId, it->second);
 }
@@ -419,7 +419,7 @@ void SpawnManager::createAllSpawnGroupsOnClient(int connectionId)
  
  
 bool SpawnManager::createSpawnGroupOnClients(int connectionId, ISpawnGroup* igroup)
-{
+/* RECON: unverified */ {
     SpawnGroup* group = static_cast<SpawnGroup*>(igroup);
     unsigned char x = 0, z = 0;
     group->getUnsignedWorldPosition(&x, &z);
@@ -433,7 +433,7 @@ bool SpawnManager::createSpawnGroupOnClients(int connectionId, ISpawnGroup* igro
     return true;
 }
 void SpawnManager::removeSpawnGroupOnClients(int connectionId, ISpawnGroup* igroup)
-{
+/* RECON: unverified */ {
     SpawnGroup* group = static_cast<SpawnGroup*>(igroup);
     RemoveSpawnGroupEvent* event = new RemoveSpawnGroupEvent(
         static_cast<unsigned char>(group->m_spawnGroupId), group->m_networkableId);
@@ -447,7 +447,7 @@ void SpawnManager::removeSpawnGroupOnClients(int connectionId, ISpawnGroup* igro
  
  
 void SpawnManager::listSpawnGroups()
-{
+/* RECON: different 33:38417 */ {
     for (std::map<int, ISpawnGroup*>::iterator it = m_spawnGroups.begin(); it != m_spawnGroups.end(); ++it)
     {
         std::vector<ISpawnPoint*>& points = it->second->getSpawnPoints();
@@ -458,3 +458,38 @@ void SpawnManager::listSpawnGroups()
 
 }  
 }  
+/* RECON: missing 33:13592 dice::hfe::SpawnGroup::getRef */
+/* RECON: missing 33:14481 _ZNSt8_Rb_treeIjSt4pairIKjPN4dice3hfe11ISpawnGroupEESt10_Select1stIS6_ESt4lessIjESaIS6_EE4findERS1_ */
+/* RECON: missing 33:15166 dice::hfe::SpawnGroup::setControlPointId */
+/* RECON: missing 33:16151 dice::hfe::SpawnGroup::getSquad */
+/* RECON: missing 33:20681 dice::hfe::SpawnGroup::getOnlyForHuman */
+/* RECON: missing 33:22710 _ZThn4_NK4dice3hfe10SpawnGroup14queryInterfaceEj */
+/* RECON: missing 33:22867 dice::hfe::SpawnGroup::getControlPointId */
+/* RECON: missing 33:26928 _ZNSt6vectorIPN4dice3hfe11ISpawnPointESaIS3_EE5eraseEN9__gnu_cxx17__normal_iteratorIPS3_S5_EE */
+/* RECON: missing 33:27070 _ZThn4_N4dice3hfe10SpawnGroup12setNetUpdateERNS0_2io9BitStreamEfbPNS2_12BaseLineDataEi */
+/* RECON: missing 33:27479 _ZNSt8_Rb_treeIjSt4pairIKjPN4dice3hfe11ISpawnGroupEESt10_Select1stIS6_ESt4lessIjESaIS6_EE11lower_boundERS1_ */
+/* RECON: missing 33:29566 dice::hfe::SpawnGroup::setOnlyForHuman */
+/* RECON: missing 33:29995 _ZNSt8_Rb_treeIjSt4pairIKjPN4dice3hfe11ISpawnGroupEESt10_Select1stIS6_ESt4lessIjESaIS6_EE8_M_eraseEPSt13_Rb_tree_nodeIS6_E */
+/* RECON: missing 33:30487 _ZThn4_N4dice3hfe10SpawnGroup4initEPv */
+/* RECON: missing 33:31175 dice::hfe::SpawnGroup::queryInterface */
+/* RECON: missing 33:31285 _ZThn4_N4dice3hfe10SpawnGroup12getNetUpdateERNS0_2io9BitStreamEPNS2_12BaseLineDataEji */
+/* RECON: missing 33:31703 dice::hfe::SpawnGroup::getMinimumBitSize */
+/* RECON: missing 33:33624 _ZThn4_N4dice3hfe10SpawnGroup6getRefEv */
+/* RECON: missing 33:35305 dice::hfe::SpawnGroup::release */
+/* RECON: missing 33:36056 _ZNSt8_Rb_treeIjSt4pairIKjPN4dice3hfe11ISpawnGroupEESt10_Select1stIS6_ESt4lessIjESaIS6_EE9_M_insertEPSt18_Rb_tree_node_baseSE_RKS6_ */
+/* RECON: missing 33:36271 _ZThn4_N4dice3hfe10SpawnGroupD0Ev */
+/* RECON: missing 33:36705 _ZThn4_N4dice3hfe10SpawnGroup15updateStateMaskEPj */
+/* RECON: missing 33:39607 dice::hfe::SpawnGroup::setPos */
+/* RECON: missing 33:41259 dice::hfe::SpawnGroup::addRef */
+/* RECON: missing 33:42133 dice::hfe::SpawnGroup::setTeam */
+/* RECON: missing 33:45025 dice::hfe::SpawnGroup::setSquad */
+/* RECON: missing 33:45461 _ZNSt8_Rb_treeIjSt4pairIKjPN4dice3hfe11ISpawnGroupEESt10_Select1stIS6_ESt4lessIjESaIS6_EE13insert_uniqueESt17_Rb_tree_iteratorIS6_RS6_PS6_ERKS6_ */
+/* RECON: missing 33:48200 _ZThn4_N4dice3hfe10SpawnGroup6addRefEv */
+/* RECON: missing 33:48781 _ZThn4_N4dice3hfe10SpawnGroupD1Ev */
+/* RECON: missing 33:49218 dice::hfe::SpawnGroup::setActive */
+/* RECON: missing 33:50314 _ZNSt8_Rb_treeIjSt4pairIKjPN4dice3hfe11ISpawnGroupEESt10_Select1stIS6_ESt4lessIjESaIS6_EE13insert_uniqueERKS6_ */
+/* RECON: missing 33:50953 dice::hfe::SpawnGroup::getTeam */
+/* RECON: missing 33:52421 _ZNSt6vectorIPN4dice3hfe11ISpawnPointESaIS3_EE13_M_insert_auxEN9__gnu_cxx17__normal_iteratorIPS3_S5_EERKS3_ */
+/* RECON: missing 33:52900 _ZThn4_N4dice3hfe10SpawnGroup7releaseEv */
+/* RECON: missing 33:62991 _ZThn4_NK4dice3hfe10SpawnGroup17getMinimumBitSizeEv */
+/* RECON: missing 33:67815 dice::hfe::SpawnGroup::getSpawnPoints */

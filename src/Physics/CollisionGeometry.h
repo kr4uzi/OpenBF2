@@ -1,4 +1,4 @@
-#line 1 "Physics/CollisionGeometry.h"
+/* RECON: partial */ #line 1 "Physics/CollisionGeometry.h"
  
  
  
@@ -65,14 +65,14 @@ struct CollisionMeshTemplate::Lod
                                                           
      
     Lod()
-    {
+    /* RECON: unverified */ {
         debugMesh = dwordB0 = dwordB4 = 0;
         faceAdjacency = 0;
     }
      
      
      
-    ~Lod() { delete[] faceAdjacency; }
+    ~Lod() /* RECON: unverified */ { delete[] faceAdjacency; }
 };
 
  

@@ -1,4 +1,4 @@
-#line 1 "Sound/NullSound.h"
+/* RECON: partial */ #line 1 "Sound/NullSound.h"
  
  
  
@@ -205,62 +205,62 @@ public:
 
     virtual int   addRef();
     virtual int   release();
-    virtual void  setFilename(const char*) {}                        
+    virtual void  setFilename(const char*) /* RECON: unverified */ {}                        
     virtual const char* getFilename() const;
-    virtual void  setFilenames(const char**, int) {}
+    virtual void  setFilenames(const char**, int) /* RECON: unverified */ {}
     virtual const char** getFilenames(int*) const;
-    virtual void  setLoopCount(unsigned int) {}
-    virtual unsigned int getLoopCount() const { return 0; }
-    virtual void  setVolume(float) {}
-    virtual float getVolume() const { return 0.0f; }                 
+    virtual void  setLoopCount(unsigned int) /* RECON: unverified */ {}
+    virtual unsigned int getLoopCount() const /* RECON: unverified */ { return 0; }
+    virtual void  setVolume(float) /* RECON: unverified */ {}
+    virtual float getVolume() const /* RECON: unverified */ { return 0.0f; }                 
     virtual void  setVolumeEnvelope(float, float, float, float, bool,
-                                    unsigned int, const SoundEnvelopePoint*) {}
+                                    unsigned int, const SoundEnvelopePoint*) /* RECON: unverified */ {}
     virtual const SoundEnvelopePoint* getVolumeEnvelope(
                                     float*, float*, float*, float*, bool*, unsigned int*)
-                                    { return 0; }
-    virtual void* getVolumeEvaluator() const { return 0; }
-    virtual void  setPitch(float) {}
-    virtual float getPitch() const { return 0.0f; }                  
+                                    /* RECON: unverified */ { return 0; }
+    virtual void* getVolumeEvaluator() const /* RECON: unverified */ { return 0; }
+    virtual void  setPitch(float) /* RECON: unverified */ {}
+    virtual float getPitch() const /* RECON: unverified */ { return 0.0f; }                  
     virtual void  setPitchEnvelope(float, float, float, float, bool,
-                                   unsigned int, const SoundEnvelopePoint*) {}
+                                   unsigned int, const SoundEnvelopePoint*) /* RECON: unverified */ {}
     virtual const SoundEnvelopePoint* getPitchEnvelope(
                                    float*, float*, float*, float*, bool*, unsigned int*)
-                                   { return 0; }
-    virtual void* getPitchEvaluator() const { return 0; }
-    virtual void  setVolumeGroup(int) {}
-    virtual int   getVolumeGroup() const { return 0; }
-    virtual void  setPan(float) {}
-    virtual float getPan() const { return 0.0f; }
-    virtual void  setMinDistance(float) {}
-    virtual float getMinDistance() const { return 0.0f; }            
-    virtual void  setHalfVolumeDistance(float) {}
-    virtual float getHalfVolumeDistance() const { return 0.0f; }     
-    virtual void  setIs3dSound(bool) {}
-    virtual bool  getIs3dSound() const { return false; }
-    virtual void  setStopType(int) {}
-    virtual int   getStopType() const { return 0; }
-    virtual void  setReverbLevel(float) {}
-    virtual float getReverbLevel() const { return 0.0f; }            
-    virtual void  setPosition(const Vec3&) {}
+                                   /* RECON: unverified */ { return 0; }
+    virtual void* getPitchEvaluator() const /* RECON: unverified */ { return 0; }
+    virtual void  setVolumeGroup(int) /* RECON: unverified */ {}
+    virtual int   getVolumeGroup() const /* RECON: unverified */ { return 0; }
+    virtual void  setPan(float) /* RECON: unverified */ {}
+    virtual float getPan() const /* RECON: unverified */ { return 0.0f; }
+    virtual void  setMinDistance(float) /* RECON: unverified */ {}
+    virtual float getMinDistance() const /* RECON: unverified */ { return 0.0f; }            
+    virtual void  setHalfVolumeDistance(float) /* RECON: unverified */ {}
+    virtual float getHalfVolumeDistance() const /* RECON: unverified */ { return 0.0f; }     
+    virtual void  setIs3dSound(bool) /* RECON: unverified */ {}
+    virtual bool  getIs3dSound() const /* RECON: unverified */ { return false; }
+    virtual void  setStopType(int) /* RECON: unverified */ {}
+    virtual int   getStopType() const /* RECON: unverified */ { return 0; }
+    virtual void  setReverbLevel(float) /* RECON: unverified */ {}
+    virtual float getReverbLevel() const /* RECON: unverified */ { return 0.0f; }            
+    virtual void  setPosition(const Vec3&) /* RECON: unverified */ {}
     virtual const Vec3& getPosition() const;
-    virtual void  setDirection(const Vec3&) {}
+    virtual void  setDirection(const Vec3&) /* RECON: unverified */ {}
     virtual const Vec3& getDirection() const;
-    virtual void  setRadius(float) {}
-    virtual float getRadius() const { return 0.0f; }                 
-    virtual void  setConeInnerAngle(float) {}
-    virtual float getConeInnerAngle() const { return 0.0f; }
-    virtual void  setConeOuterAngle(float) {}
-    virtual float getConeOuterAngle() const { return 0.0f; }
-    virtual void  setConeOuterVolume(float) {}
-    virtual float getConeOuterVolume() const { return 0.0f; }
-    virtual void  setGlobalEffectLevel(float) {}
-    virtual float getGlobalEffectLevel() const { return 0.0f; }
-    virtual void  setIsUsed() {}
-    virtual void  setMaxSamples(SoundQuality, int) {}
-    virtual int   getMaxSamples(SoundQuality) const { return 0; }
-    virtual void  setFlags(unsigned int) {}
-    virtual unsigned int getFlags() const { return 0; }
-    virtual SoundFile* checkSampleAvailable(int) const { return 0; }
+    virtual void  setRadius(float) /* RECON: unverified */ {}
+    virtual float getRadius() const /* RECON: unverified */ { return 0.0f; }                 
+    virtual void  setConeInnerAngle(float) /* RECON: unverified */ {}
+    virtual float getConeInnerAngle() const /* RECON: unverified */ { return 0.0f; }
+    virtual void  setConeOuterAngle(float) /* RECON: unverified */ {}
+    virtual float getConeOuterAngle() const /* RECON: unverified */ { return 0.0f; }
+    virtual void  setConeOuterVolume(float) /* RECON: unverified */ {}
+    virtual float getConeOuterVolume() const /* RECON: unverified */ { return 0.0f; }
+    virtual void  setGlobalEffectLevel(float) /* RECON: unverified */ {}
+    virtual float getGlobalEffectLevel() const /* RECON: unverified */ { return 0.0f; }
+    virtual void  setIsUsed() /* RECON: unverified */ {}
+    virtual void  setMaxSamples(SoundQuality, int) /* RECON: unverified */ {}
+    virtual int   getMaxSamples(SoundQuality) const /* RECON: unverified */ { return 0; }
+    virtual void  setFlags(unsigned int) /* RECON: unverified */ {}
+    virtual unsigned int getFlags() const /* RECON: unverified */ { return 0; }
+    virtual SoundFile* checkSampleAvailable(int) const /* RECON: unverified */ { return 0; }
     virtual ISound* createSound();
      
 
@@ -272,65 +272,65 @@ class NullSoundEngine : public ISoundEngine
 public:
     NullSoundEngine();                          
 
-    virtual int   initialize(SoundQuality, const char*, int) { return 4; }
+    virtual int   initialize(SoundQuality, const char*, int) /* RECON: unverified */ { return 4; }
      
-    virtual bool  isInitialized() const { return false; }                         
-    virtual void  shutdown() {}
-    virtual int   getQualityLevel() const { return 0; }
+    virtual bool  isInitialized() const /* RECON: unverified */ { return false; }                         
+    virtual void  shutdown() /* RECON: unverified */ {}
+    virtual int   getQualityLevel() const /* RECON: unverified */ { return 0; }
     virtual ISoundTemplate* createTemplate();
      
-    virtual void  loadSoundFiles() {}
-    virtual void  stopAllSamples() {}
-    virtual void  setMasterVolume(float) {}
-    virtual float getMasterVolume() const { return 0.0f; }
-    virtual void  setVolumeForGroup(int, float) {}
-    virtual float getVolumeForGroup(int) const { return 0.0f; }
-    virtual void  setListenerPosition(const Vec3*) {}
+    virtual void  loadSoundFiles() /* RECON: unverified */ {}
+    virtual void  stopAllSamples() /* RECON: unverified */ {}
+    virtual void  setMasterVolume(float) /* RECON: unverified */ {}
+    virtual float getMasterVolume() const /* RECON: unverified */ { return 0.0f; }
+    virtual void  setVolumeForGroup(int, float) /* RECON: unverified */ {}
+    virtual float getVolumeForGroup(int) const /* RECON: unverified */ { return 0.0f; }
+    virtual void  setListenerPosition(const Vec3*) /* RECON: unverified */ {}
      
-    virtual const Vec3* getListenerPosition() const { return &m_zeroVector; }           
-    virtual void  setListenerOrientation(const Vec3*, const Vec3*) {}
-    virtual const Vec3* getListenerOrientationFacing() const { return &m_zeroVector; }  
-    virtual const Vec3* getListenerOrientationUp() const { return &m_zeroVector; }      
-    virtual void  setListenerVelocity(const Vec3*) {}
-    virtual const Vec3* getListenerVelocity() const { return &m_zeroVector; }           
-    virtual void  setListenerReverb(float) {}
-    virtual float getListenerReverb() const { return 0.0f; }                 
-    virtual void  setDopplerEffect(float) {}
-    virtual float getDopplerEffect() const { return 0.0f; }                  
-    virtual void  update(int) {}
-    virtual void  setTinnitusSound(const char**, int) {}
-    virtual void  startTinnitus(float, float, float, float, int) {}
-    virtual void  stopTinnitus(bool) {}
-    virtual void  addTrigger(ISoundTemplate*) {}
-    virtual int   numTriggers() const { return 0; }                          
-    virtual void  setTrigger(ISound*) {}
-    virtual ISound* getTrigger() const { return 0; }                         
-    virtual void  removeTrigger(ISoundTemplate*) {}
-    virtual void  removeAllTriggers() {}
-    virtual void  setProperty(const char*, float) {}
-    virtual float getProperty(const char*) const { return 0.0f; }            
-    virtual void  setReverb(const char*) {}
-    virtual void  setSoundFileIO(ISoundFileIO*) {}
-    virtual void  setSoundTrace(ISoundTrace*) {}
-    virtual void* getSoundFiles(int*) { return 0; }                          
-    virtual void* get3dProviders(int*) { return 0; }                         
-    virtual void* getStats() { return 0; }                                   
-    virtual void  playAmbient(ISound*, float) {}
-    virtual void  stopAmbient(float) {}
-    virtual void  setInteractiveMode(bool) {}
-    virtual bool  getInteractiveMode() const { return false; }               
-    virtual int   getEaxVersion() const { return 0; }                        
-    virtual const PlayingSampleInfo* queryPlayingSamples(int*) { return 0; }  
-    virtual void  setProfilerClient(IProfilerClient*) {}
-    virtual bool  loadMusic(const char*) { return true; }                    
-    virtual bool  playMusic() { return true; }                               
-    virtual bool  stopMusic(float) { return false; }                         
-    virtual bool  getIsUnderwater() const { return false; }                  
-    virtual void  setIsUnderwater(bool) {}
-    virtual float getUnderwaterOcclusion() const { return 0.0f; }            
-    virtual void  setUnderwaterOcclusion(float) {}
+    virtual const Vec3* getListenerPosition() const /* RECON: unverified */ { return &m_zeroVector; }           
+    virtual void  setListenerOrientation(const Vec3*, const Vec3*) /* RECON: unverified */ {}
+    virtual const Vec3* getListenerOrientationFacing() const /* RECON: unverified */ { return &m_zeroVector; }  
+    virtual const Vec3* getListenerOrientationUp() const /* RECON: unverified */ { return &m_zeroVector; }      
+    virtual void  setListenerVelocity(const Vec3*) /* RECON: unverified */ {}
+    virtual const Vec3* getListenerVelocity() const /* RECON: unverified */ { return &m_zeroVector; }           
+    virtual void  setListenerReverb(float) /* RECON: unverified */ {}
+    virtual float getListenerReverb() const /* RECON: unverified */ { return 0.0f; }                 
+    virtual void  setDopplerEffect(float) /* RECON: unverified */ {}
+    virtual float getDopplerEffect() const /* RECON: unverified */ { return 0.0f; }                  
+    virtual void  update(int) /* RECON: unverified */ {}
+    virtual void  setTinnitusSound(const char**, int) /* RECON: unverified */ {}
+    virtual void  startTinnitus(float, float, float, float, int) /* RECON: unverified */ {}
+    virtual void  stopTinnitus(bool) /* RECON: unverified */ {}
+    virtual void  addTrigger(ISoundTemplate*) /* RECON: unverified */ {}
+    virtual int   numTriggers() const /* RECON: unverified */ { return 0; }                          
+    virtual void  setTrigger(ISound*) /* RECON: unverified */ {}
+    virtual ISound* getTrigger() const /* RECON: unverified */ { return 0; }                         
+    virtual void  removeTrigger(ISoundTemplate*) /* RECON: unverified */ {}
+    virtual void  removeAllTriggers() /* RECON: unverified */ {}
+    virtual void  setProperty(const char*, float) /* RECON: unverified */ {}
+    virtual float getProperty(const char*) const /* RECON: unverified */ { return 0.0f; }            
+    virtual void  setReverb(const char*) /* RECON: unverified */ {}
+    virtual void  setSoundFileIO(ISoundFileIO*) /* RECON: unverified */ {}
+    virtual void  setSoundTrace(ISoundTrace*) /* RECON: unverified */ {}
+    virtual void* getSoundFiles(int*) /* RECON: unverified */ { return 0; }                          
+    virtual void* get3dProviders(int*) /* RECON: unverified */ { return 0; }                         
+    virtual void* getStats() /* RECON: unverified */ { return 0; }                                   
+    virtual void  playAmbient(ISound*, float) /* RECON: unverified */ {}
+    virtual void  stopAmbient(float) /* RECON: unverified */ {}
+    virtual void  setInteractiveMode(bool) /* RECON: unverified */ {}
+    virtual bool  getInteractiveMode() const /* RECON: unverified */ { return false; }               
+    virtual int   getEaxVersion() const /* RECON: unverified */ { return 0; }                        
+    virtual const PlayingSampleInfo* queryPlayingSamples(int*) /* RECON: unverified */ { return 0; }  
+    virtual void  setProfilerClient(IProfilerClient*) /* RECON: unverified */ {}
+    virtual bool  loadMusic(const char*) /* RECON: unverified */ { return true; }                    
+    virtual bool  playMusic() /* RECON: unverified */ { return true; }                               
+    virtual bool  stopMusic(float) /* RECON: unverified */ { return false; }                         
+    virtual bool  getIsUnderwater() const /* RECON: unverified */ { return false; }                  
+    virtual void  setIsUnderwater(bool) /* RECON: unverified */ {}
+    virtual float getUnderwaterOcclusion() const /* RECON: unverified */ { return 0.0f; }            
+    virtual void  setUnderwaterOcclusion(float) /* RECON: unverified */ {}
      
-    virtual void  setSWReverb(float, float, float, float, float) {}
+    virtual void  setSWReverb(float, float, float, float, float) /* RECON: unverified */ {}
      
     Vec3 m_zeroVector;
 };
@@ -380,36 +380,36 @@ public:
 class NullSound : public ISound
 {
 public:
-    NullSound() {}                              
+    NullSound() /* RECON: unverified */ {}                              
 
-    virtual int   addRef()  { return 1; }                                     
-    virtual int   release() { return 1; }                                     
-    virtual void  setSoundFlags(unsigned int) {}
-    virtual unsigned int getSoundFlags() const { return 0; }
-    virtual void  play() {}
-    virtual void  play(int) {}
-    virtual void  playAt(const Vec3&) {}
-    virtual void  playAt(const Vec3&, int) {}
-    virtual int   playSample(int) { return 0; }
-    virtual int   playSample(int, int) { return 0; }
-    virtual int   playSampleAt(const Vec3&, int) { return 0; }
-    virtual int   playSampleAt(const Vec3&, int, int) { return 0; }
-    virtual void  stop() {}
-    virtual void  forceStop() {}
-    virtual bool  isPlaying() { return false; }
-    virtual void  setParent(ISoundNode*) {}
-    virtual ISoundNode* getParent() const { return 0; }
-    virtual void  setVolumeEvaluator(ISoundEvaluator*, const float*) {}
-    virtual ISoundEvaluator* getVolumeEvaluator() const { return 0; }
-    virtual void  setPitchEvaluator(ISoundEvaluator*, const float*) {}
-    virtual ISoundEvaluator* getPitchEvaluator() const { return 0; }
-    virtual void  setObstructionEvaluator(ISoundObstructionEvaluator*) {}
-    virtual ISoundObstructionEvaluator* getObstructionEvaluator() const { return 0; }
-    virtual void  setIs1PSound(bool) {}
-    virtual bool  getIs1PSound() const { return false; }
-    virtual void  setUserData(int, void*) {}
-    virtual void* getUserData(int) const { return 0; }
-    virtual void* getSampleInfo(int) const { return 0; }
+    virtual int   addRef()  /* RECON: unverified */ { return 1; }                                     
+    virtual int   release() /* RECON: unverified */ { return 1; }                                     
+    virtual void  setSoundFlags(unsigned int) /* RECON: unverified */ {}
+    virtual unsigned int getSoundFlags() const /* RECON: unverified */ { return 0; }
+    virtual void  play() /* RECON: unverified */ {}
+    virtual void  play(int) /* RECON: unverified */ {}
+    virtual void  playAt(const Vec3&) /* RECON: unverified */ {}
+    virtual void  playAt(const Vec3&, int) /* RECON: unverified */ {}
+    virtual int   playSample(int) /* RECON: unverified */ { return 0; }
+    virtual int   playSample(int, int) /* RECON: unverified */ { return 0; }
+    virtual int   playSampleAt(const Vec3&, int) /* RECON: unverified */ { return 0; }
+    virtual int   playSampleAt(const Vec3&, int, int) /* RECON: unverified */ { return 0; }
+    virtual void  stop() /* RECON: unverified */ {}
+    virtual void  forceStop() /* RECON: unverified */ {}
+    virtual bool  isPlaying() /* RECON: unverified */ { return false; }
+    virtual void  setParent(ISoundNode*) /* RECON: unverified */ {}
+    virtual ISoundNode* getParent() const /* RECON: unverified */ { return 0; }
+    virtual void  setVolumeEvaluator(ISoundEvaluator*, const float*) /* RECON: unverified */ {}
+    virtual ISoundEvaluator* getVolumeEvaluator() const /* RECON: unverified */ { return 0; }
+    virtual void  setPitchEvaluator(ISoundEvaluator*, const float*) /* RECON: unverified */ {}
+    virtual ISoundEvaluator* getPitchEvaluator() const /* RECON: unverified */ { return 0; }
+    virtual void  setObstructionEvaluator(ISoundObstructionEvaluator*) /* RECON: unverified */ {}
+    virtual ISoundObstructionEvaluator* getObstructionEvaluator() const /* RECON: unverified */ { return 0; }
+    virtual void  setIs1PSound(bool) /* RECON: unverified */ {}
+    virtual bool  getIs1PSound() const /* RECON: unverified */ { return false; }
+    virtual void  setUserData(int, void*) /* RECON: unverified */ {}
+    virtual void* getUserData(int) const /* RECON: unverified */ { return 0; }
+    virtual void* getSampleInfo(int) const /* RECON: unverified */ { return 0; }
     virtual ISoundTemplate* getTemplate() const;    
 };
 

@@ -1,4 +1,4 @@
-#line 1 "Physics/HeightmapCluster.cpp"
+/* RECON: partial 33:3673 */ #line 1 "Physics/HeightmapCluster.cpp"
  
 
 #include "HeightmapCluster.h"
@@ -53,7 +53,7 @@ Vec3 gFrozenRayDirection;
  
  
 IBase* HeightmapCluster::create(unsigned int iid, IBase* outer)
-{
+/* RECON: different 33:17767 */ {
     if (outer != 0)                                        
         return 0;
 
@@ -79,7 +79,7 @@ HeightmapCluster::HeightmapCluster()
  
  
 HeightmapCluster::~HeightmapCluster()
-{
+/* RECON: different 33:34858 33:51856 33:61120 */ {
     cleanup();
 }
 
@@ -131,7 +131,7 @@ void* HeightmapCluster::queryInterface(unsigned int iid) const
  
  
 void HeightmapCluster::init()
-{
+/* RECON: unverified 33:53746 */ {
     eventManager->registerEventHandler(ECCore, this, 0);   
 
     m_activeHeightmap  = 0;
@@ -145,7 +145,7 @@ void HeightmapCluster::init()
  
  
 void HeightmapCluster::cleanup()
-{
+/* RECON: different 33:63540 */ {
     for (int i = 0; i < m_clusterSize * m_clusterSize; ++i)
     {
         if (m_heightmaps[i] != 0)
@@ -172,7 +172,7 @@ void HeightmapCluster::reset()
  
  
 void HeightmapCluster::setClusterSize(int size)
-{
+/* RECON: different 33:51819 */ {
     m_clusterSize = size;
     if ((m_clusterSize & 1) == 0)                          
         m_clusterSize = size + 1;
@@ -229,7 +229,7 @@ int HeightmapCluster::getWorldSize() const
  
  
 void HeightmapCluster::addHeightmap(const std::string& name, int sectorX, int sectorZ)
-{
+/* RECON: different 33:35160 */ {
     IHeightmap** slot = &m_heightmaps[getGridIndex(sectorX, sectorZ)];
 
     std::string base;
@@ -279,14 +279,14 @@ IHeightmap* HeightmapCluster::getActiveHeightmap() const
 
  
 IHeightmap* HeightmapCluster::getPrimaryHeightmap() const
-{
+/* RECON: different 33:42302 */ {
     return m_primaryHeightmap;
 }
 
  
  
 IHeightmap* HeightmapCluster::getHeightmapInSector(int sectorX, int sectorZ) const
-{
+/* RECON: different 33:46814 */ {
     if (!isSectorValid(sectorX, sectorZ))                  
         return 0;
     return m_heightmaps[getGridIndex(sectorX, sectorZ)];
@@ -297,7 +297,7 @@ IHeightmap* HeightmapCluster::getHeightmapInSector(int sectorX, int sectorZ) con
  
 bool HeightmapCluster::getSectorOfHeightmap(const IHeightmap* heightmap,
                                             int& sectorX, int& sectorZ) const
-{
+/* RECON: different 33:59267 */ {
     const int half = m_clusterSize / 2;
 
     for (sectorZ = -(m_clusterSize / 2); sectorZ <= half; ++sectorZ)
@@ -315,7 +315,7 @@ bool HeightmapCluster::getSectorOfHeightmap(const IHeightmap* heightmap,
  
  
 IHeightmap* HeightmapCluster::getHeightmapInWorldCoords(float x, float z) const
-{
+/* RECON: different 33:19212 */ {
     if (m_heightmaps == 0)
         return 0;
 
@@ -379,7 +379,7 @@ IHeightmap* HeightmapCluster::getHeightmapInWorldCoords(float x, float z) const
  
  
 void HeightmapCluster::getSectorOfWorldCoords(float x, float z, int* sectorX, int* sectorZ) const
-{
+/* RECON: different 33:66341 */ {
 #if DEDICATED && !defined(_MSC_VER)
      
      
@@ -486,7 +486,7 @@ float HeightmapCluster::getSeaWaterLevel()
  
  
 int HeightmapCluster::getHeightFromGrid(int  , int  ) const
-{
+/* RECON: different 33:59439 */ {
     return 0;
 }
 
@@ -559,7 +559,7 @@ void HeightmapCluster::getNormalInWorldCoords(const Vec3& p, Vec3& normal) const
  
 TerrainContactHeight HeightmapCluster::getHeightAndNormalInWorldCoords(float x, float z, Vec3& normal,
                                                         unsigned char& material) const
-{
+/* RECON: different 33:16379 */ {
     ++collisionStatsData->heightAndNormalQueries;
 
     if (isInsideHeightmapCluster(x, z) == true)
@@ -610,7 +610,7 @@ bool HeightmapCluster::intersectRayInWorldCoords(const Vec3& from, const Vec3& t
                                                  Vec3& hitPoint, float& hitFraction,
                                                  Vec3& hitNormal, unsigned char& material,
                                                  bool twoSided) const
-{
+/* RECON: different 33:27838 */ {
     if (!m_primaryHeightmap)
         return false;
 
@@ -828,7 +828,7 @@ bool HeightmapCluster::intersectRayInWorldCoords(const Vec3& from, const Vec3& t
 
 
 unsigned char HeightmapCluster::getMaterialInWorldCoords(float x, float z) const
-{
+/* RECON: different 33:30361 */ {
     if (isInsideHeightmapCluster(x, z) == true)
     {
         IHeightmap* heightmap = getHeightmapInWorldCoords(x, z);
@@ -860,7 +860,7 @@ float HeightmapCluster::getWaterLevelInWorldCoords(const Vec3& p) const
  
  
 bool HeightmapCluster::isInsideHeightmapCluster(float x, float z) const
-{
+/* RECON: different 33:40565 */ {
 #if DEDICATED && !defined(_MSC_VER)
      
     
@@ -880,7 +880,7 @@ bool HeightmapCluster::isInsideHeightmapCluster(float x, float z) const
  
  
 void HeightmapCluster::intersectCameraRay()
-{
+/* RECON: different 33:50884 */ {
     Vec3 from(0.0f, 0.0f, 0.0f);
     Vec3 direction(0.0f, 0.0f, 0.0f);
     if (!*hc_freeze)
@@ -950,7 +950,7 @@ void HeightmapCluster::intersectCameraRay()
  
  
 void HeightmapCluster::compileWaterMeshesIntoHeightmap()
-{
+/* RECON: different 33:45222 */ {
     std::vector<IObject*> waterObjects;                                   
 
     objectManager->updateObjectsInGrid();                                 
@@ -1021,7 +1021,7 @@ void HeightmapCluster::handleEvent(EventCategory category, unsigned int id,
  
  
 int HeightmapCluster::getGridIndex(int sectorX, int sectorZ) const
-{
+/* RECON: different 33:27233 */ {
     const int half = m_clusterSize / 2;
     return (sectorX + half) + (sectorZ + half) * m_clusterSize;
 }
@@ -1029,7 +1029,7 @@ int HeightmapCluster::getGridIndex(int sectorX, int sectorZ) const
  
  
 bool HeightmapCluster::isSectorValid(int sectorX, int sectorZ) const
-{
+/* RECON: different 33:52993 */ {
     const int half = m_clusterSize / 2;
     if (sectorX < -(m_clusterSize / 2)) return false;
     if (sectorX > half)                 return false;
@@ -1041,7 +1041,7 @@ bool HeightmapCluster::isSectorValid(int sectorX, int sectorZ) const
  
  
 float* HeightmapCluster::clipRay(const Vec3& from, Vec3& to, float plane, int axis) const
-{
+/* RECON: different 33:27809 */ {
     float*       out = &to.x;
     const float* in  = &from.x;
 

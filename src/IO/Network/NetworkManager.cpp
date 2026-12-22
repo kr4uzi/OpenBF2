@@ -1,4 +1,4 @@
-#line 1 "IO/Network/NetworkManager.cpp"
+/* RECON: partial 33:4608 */ #line 1 "IO/Network/NetworkManager.cpp"
  
 
 #include "NetworkManager.h"
@@ -39,13 +39,13 @@ int StatePrecisionLowest = 0;
 namespace {
  
 world::IObject* objectOfNetworkableObject(INetworkableObject* networkableObject)
-{
+/* RECON: unverified */ {
     return networkableObject ? networkableObject->m_object : 0;
 }
 
  
 bool networkableInfoForcesId(world::IObject* object)
-{
+/* RECON: unverified */ {
     INetworkable* networkable = object->getNetworkable();
     return networkable->m_networkableInfo->getForceNetworkableId();
 }
@@ -54,7 +54,7 @@ bool networkableInfoForcesId(world::IObject* object)
  
 NetworkManager::NetworkManager()
     : m_descriptorHash(4096)
-{
+/* RECON: different 33:43758 33:63541 */ {
     m_idCounter = 642;                            
     m_word12 = 1;                                 
     m_interpolationTime = 100;                    
@@ -68,14 +68,14 @@ NetworkManager::NetworkManager()
 
  
 NetworkManager::~NetworkManager()
-{
+/* RECON: different 33:39515 33:49079 33:63145 */ {
     clear();
     eventManager->unregisterEventHandler(static_cast<EventCategory>(5), this);    
 }
 
 
 void NetworkManager::handleEvent(EventCategory category, unsigned int id, EventNode* node, void*  )
-{
+/* RECON: different 33:10609 */ {
     if (category != static_cast<EventCategory>(5) || id != 1)
         return;
     const int which = *reinterpret_cast<int*>(node);
@@ -93,7 +93,7 @@ void NetworkManager::handleEvent(EventCategory category, unsigned int id, EventN
 
  
 void NetworkManager::clear()
-{
+/* RECON: different 33:64841 */ {
     if (!m_networkableObjects.empty())
         std::abort();
     m_descriptorHash.clear();
@@ -119,7 +119,7 @@ void NetworkManager::clear()
  
  
 unsigned short NetworkManager::assignId(unsigned short requested)
-{
+/* RECON: different 33:56176 */ {
     unsigned short newId = requested;
     if (requested == 0)
     {
@@ -155,11 +155,11 @@ unsigned short NetworkManager::addObject(world::IObject* object, unsigned short 
  
 namespace {
 world::IObject* pcoInterfaceToObject(world::IPlayerControlObject* pcoInterface)
-{
+/* RECON: unverified */ {
     return static_cast<world::IObject*>(pcoInterface->queryInterface(world::IID_IObject));    
 }
 world::IPlayerControlObject* pcoInterfaceOf(world::IObject* object)
-{
+/* RECON: unverified */ {
     return static_cast<world::IPlayerControlObject*>(object->queryInterface(world::IID_IPlayerControlObject));
 }
 }  
@@ -168,7 +168,7 @@ world::IPlayerControlObject* pcoInterfaceOf(world::IObject* object)
  
 void NetworkManager::getAllPlayerControlObjects(world::IObject* object,
                                                 std::vector<world::IPlayerControlObject*>& out)
-{
+/* RECON: different 33:39730 */ {
     world::IPlayerControlObject* pco = pcoInterfaceOf(object);
     if (pco)
         out.push_back(pco);
@@ -179,7 +179,7 @@ void NetworkManager::getAllPlayerControlObjects(world::IObject* object,
 
  
 void NetworkManager::_analyseObject(world::IObject* object, std::vector<OBJECTINFO>& out)
-{
+/* RECON: different 33:50583 */ {
     const world::IObjectTemplate* objTemplate = world::object_detail::LayoutAccess::objectTemplate(object);
     if (object->getNetworkable())
     {
@@ -199,7 +199,7 @@ void NetworkManager::_analyseObject(world::IObject* object, std::vector<OBJECTIN
  
  
 bool NetworkManager::compareProperties(OBJECTINFO& a, OBJECTINFO& b)
-{
+/* RECON: different 33:36631 */ {
     typedef world::object_detail::LayoutAccess L;
     const world::IObjectTemplate* ta = L::objectTemplate(a.object);
     const world::IObjectTemplate* tb = L::objectTemplate(b.object);
@@ -239,7 +239,7 @@ bool NetworkManager::compareProperties(OBJECTINFO& a, OBJECTINFO& b)
  
  
 unsigned short NetworkManager::analyseObject(world::IObject* object, unsigned short netId)
-{
+/* RECON: different 33:21671 */ {
     typedef world::object_detail::LayoutAccess L;
     std::vector<world::IPlayerControlObject*> controlObjs;
     std::vector<OBJECTINFO> objInfos;
@@ -385,7 +385,7 @@ unsigned short NetworkManager::analyseObject(world::IObject* object, unsigned sh
 
  
 void NetworkManager::removeDescriptors(world::IObject* object)
-{
+/* RECON: different 33:62970 */ {
     std::vector<world::IPlayerControlObject*> controlObjs;
     getAllPlayerControlObjects(object, controlObjs);
     if (controlObjs.empty())
@@ -409,7 +409,7 @@ void NetworkManager::removeDescriptors(world::IObject* object)
 
  
 unsigned short NetworkManager::addNetworkable(INetworkable* networkable)
-{
+/* RECON: different 33:44669 */ {
     const unsigned short netId = networkable->m_networkableId;
     if (netId == 0 && !getObject(0))
         return addNetworkable(networkable, 0);
@@ -422,7 +422,7 @@ unsigned short NetworkManager::addNetworkable(INetworkable* networkable)
  
 
 unsigned short NetworkManager::addNetworkable(INetworkable* networkable, unsigned short netId)
-{
+/* RECON: different 33:37612 */ {
     if (networkable->m_networkableId != 0 || getObject(netId))
     {
 
@@ -460,7 +460,7 @@ unsigned short NetworkManager::addNetworkable(INetworkable* networkable, unsigne
  
  
 void NetworkManager::addDescriptor(NetworkableDescriptor* descriptor, unsigned short netId)
-{
+/* RECON: different 33:37804 */ {
     INetworkable* first = descriptor->properties[0].networkables[0];
     first->m_networkableId = netId;
     descriptor->descId = netId;
@@ -540,7 +540,7 @@ void NetworkManager::addDescriptor(NetworkableDescriptor* descriptor, unsigned s
  
  
 void NetworkManager::removeNetworkable(unsigned short netId)
-{
+/* RECON: different 33:66555 */ {
     NetworkableDescriptor* descriptor = getDescriptor(netId);
     if (!descriptor)
         return;
@@ -555,7 +555,7 @@ void NetworkManager::removeNetworkable(unsigned short netId)
 
  
 unsigned short NetworkManager::regressNetworkableIds()
-{
+/* RECON: different 33:38072 */ {
     int highest = -1;
     for (std::map<unsigned short, NetworkableDescriptor*>::iterator it = m_descriptors.begin();
          it != m_descriptors.end(); ++it)
@@ -574,7 +574,7 @@ unsigned short NetworkManager::regressNetworkableIds()
  
  
 int NetworkManager::getHighestUsedNetID()
-{
+/* RECON: different 33:50221 */ {
     int highest = -1;
     for (std::map<unsigned short, NetworkableDescriptor*>::iterator it = m_descriptors.begin();
          it != m_descriptors.end(); ++it)
@@ -597,7 +597,7 @@ int NetworkManager::getHighestUsedNetID()
 
  
 void NetworkManager::deleteDescriptorForId(unsigned short netId)
-{
+/* RECON: different 33:62278 */ {
     NetworkableDescriptor* descriptor = getDescriptor(netId);
     m_networkableObjects.erase(netId);
     m_descriptors.erase(netId);
@@ -620,10 +620,10 @@ void NetworkManager::deleteDescriptorForId(unsigned short netId)
 
  
 void NetworkManager::addActiveDescriptor(NetworkableDescriptor* descriptor)
-{
+/* RECON: different 33:10660 */ {
     if (!descriptor)
     {
-        Debug(DEBUGTYPE_6, "IO/Network/NetworkManager.cpp", 490, __FUNCTION__)
+        Debug(DEBUGTYPE_6, "IO/Network/NetworkManager.cpp", 490)
             << "Trying to activate nonexisting desc";
         return;
     }
@@ -637,10 +637,10 @@ void NetworkManager::removeActiveDescriptor(unsigned short netId)
     m_activeDescriptors.erase(netId);
 }
 void NetworkManager::removeActiveDescriptor(NetworkableDescriptor* descriptor)
-{
+/* RECON: different 33:38471 */ {
     if (!descriptor)
     {
-        Debug(DEBUGTYPE_6, "IO/Network/NetworkManager.cpp", 512, __FUNCTION__)
+        Debug(DEBUGTYPE_6, "IO/Network/NetworkManager.cpp", 512)
             << "Trying to deactivate nonexisting desc";
         return;
     }
@@ -649,7 +649,7 @@ void NetworkManager::removeActiveDescriptor(NetworkableDescriptor* descriptor)
 
  
 world::IObject* NetworkManager::getObject(unsigned short netId)
-{
+/* RECON: different 33:37718 */ {
     if (netId == 0)
         return 0;
     NetworkableDescriptor* descriptor = getDescriptor(netId);
@@ -668,14 +668,14 @@ std::map<unsigned short, NetworkableDescriptor*>& NetworkManager::getStaticDescr
 
  
 NetworkableDescriptor* NetworkManager::getDescriptor(unsigned short netId)
-{
+/* RECON: different 33:18223 */ {
     NetworkableDescriptor* descriptor = 0;
     if (m_descriptorHash.get(netId, descriptor))
         return descriptor;
     return 0;
 }
 
-void NetworkManager::setGlobalPredictionMode(int mode) { m_globalPredictionMode = mode; }
+void NetworkManager::setGlobalPredictionMode(int mode) /* RECON: unverified */ { m_globalPredictionMode = mode; }
 int  NetworkManager::getGlobalPredictionMode() const   { return m_globalPredictionMode; }
 
  
@@ -712,7 +712,7 @@ namespace {
 
  
 inline bool stateMaskIsNonZero(const NetworkableStateMask& mask)
-{
+/* RECON: unverified */ {
     return (mask.m_opaque[0]  | mask.m_opaque[1]  | mask.m_opaque[2]  | mask.m_opaque[3]
           | mask.m_opaque[4]  | mask.m_opaque[5]  | mask.m_opaque[6]  | mask.m_opaque[7]
           | mask.m_opaque[8]  | mask.m_opaque[9]  | mask.m_opaque[10] | mask.m_opaque[11]) != 0;
@@ -721,7 +721,7 @@ inline bool stateMaskIsNonZero(const NetworkableStateMask& mask)
  
  
 void buildStateMask(NetworkableDescriptor* descriptor, NetworkableStateMask& mask)
-{
+/* RECON: unverified */ {
     std::memset(&mask, 0, sizeof(mask));
 
     int* slot = mask.m_opaque;
@@ -738,7 +738,7 @@ void buildStateMask(NetworkableDescriptor* descriptor, NetworkableStateMask& mas
 
 std::vector<std::pair<const NetworkableDescriptor*, NetworkableStateMask> >*
 NetworkManager::updateStateMasks()
-{
+/* RECON: different 33:21346 */ {
     typedef std::map<unsigned short, NetworkableDescriptor*>::iterator DescIt;
     typedef std::list<std::pair<INetworkableObject*, NetworkableDescriptor*> > RootList;
 
@@ -827,3 +827,27 @@ NetworkManager::updateStateMasks()
 }  
 }  
 }  
+/* RECON: missing 33:14137 _ZSt4fillIN9__gnu_cxx17__normal_iteratorIPPN4dice3hfe2io12INetworkableESt6vectorIS6_SaIS6_EEEES6_EvT_SC_RKT0_ */
+/* RECON: missing 33:14703 _ZNSt6vectorIPN4dice3hfe2io12INetworkableESaIS4_EE5eraseEN9__gnu_cxx17__normal_iteratorIPS4_S6_EESA_ */
+/* RECON: missing 33:16897 _ZSt24__uninitialized_copy_auxIPN4dice3hfe2io14NetworkManager10OBJECTINFOES5_ET0_T_S7_S6_12__false_type */
+/* RECON: missing 33:18042 _ZSt24__uninitialized_copy_auxIN9__gnu_cxx17__normal_iteratorIPN4dice3hfe2io14NetworkManager10OBJECTINFOESt6vectorIS6_SaIS6_EEEES7_ET0_T_SD_SC_12__false_type */
+/* RECON: missing 33:21128 _ZSt4fillIN9__gnu_cxx17__normal_iteratorIPPN4dice3hfe5world20IPlayerControlObjectESt6vectorIS6_SaIS6_EEEES6_EvT_SC_RKT0_ */
+/* RECON: missing 33:22401 _ZSt26__uninitialized_fill_n_auxIN9__gnu_cxx17__normal_iteratorIPSt4pairIPKN4dice3hfe2io21NetworkableDescriptorENS5_20NetworkableStateMaskEESt6vectorISA_SaISA_EEEEjSA_ET_SG_T0_RKT1_12__false_type */
+/* RECON: missing 33:23060 _ZSt4fillIN9__gnu_cxx17__normal_iteratorIPSt4pairIPKN4dice3hfe2io21NetworkableDescriptorENS5_20NetworkableStateMaskEESt6vectorISA_SaISA_EEEESA_EvT_SG_RKT0_ */
+/* RECON: missing 33:32032 _ZSt26__uninitialized_fill_n_auxIPSt4pairIPKN4dice3hfe2io21NetworkableDescriptorENS3_20NetworkableStateMaskEEjS8_ET_SA_T0_RKT1_12__false_type */
+/* RECON: missing 33:36915 _ZSt6fill_nIPPN4dice3hfe5world20IPlayerControlObjectEjS4_ET_S6_T0_RKT1_ */
+/* RECON: missing 33:39833 _ZSt6fill_nIPPN4dice3hfe2io12INetworkableEjS4_ET_S6_T0_RKT1_ */
+/* RECON: missing 33:42524 _ZSt6fill_nIN9__gnu_cxx17__normal_iteratorIPPN4dice3hfe2io12INetworkableESt6vectorIS6_SaIS6_EEEEjS6_ET_SC_T0_RKT1_ */
+/* RECON: missing 33:42971 _ZSt26__uninitialized_fill_n_auxIPN4dice3hfe2io14NetworkManager10OBJECTINFOEjS4_ET_S6_T0_RKT1_12__false_type */
+/* RECON: missing 33:48966 _ZNSt6vectorIPN4dice3hfe2io12INetworkableESaIS4_EE14_M_fill_insertEN9__gnu_cxx17__normal_iteratorIPS4_S6_EEjRKS4_ */
+/* RECON: missing 33:50001 _ZNSt6vectorIN4dice3hfe2io14NetworkManager10OBJECTINFOESaIS4_EE14_M_fill_insertEN9__gnu_cxx17__normal_iteratorIPS4_S6_EEjRKS4_ */
+/* RECON: missing 33:51045 _ZNSt4listIS_ISt4pairIPN4dice3hfe2io18INetworkableObjectEPNS3_21NetworkableDescriptorEESaIS8_EESaISA_EE5eraseESt14_List_iteratorISA_RSA_PSA_E */
+/* RECON: missing 33:52794 _ZSt24__uninitialized_copy_auxIPSt4pairIPKN4dice3hfe2io21NetworkableDescriptorENS3_20NetworkableStateMaskEES9_ET0_T_SB_SA_12__false_type */
+/* RECON: missing 33:55611 _ZSt24__uninitialized_copy_auxIN9__gnu_cxx17__normal_iteratorIPSt4pairIPKN4dice3hfe2io21NetworkableDescriptorENS5_20NetworkableStateMaskEESt6vectorISA_SaISA_EEEESB_ET0_T_SH_SG_12__false_type */
+/* RECON: missing 33:57330 _ZNSt6vectorIPN4dice3hfe5world20IPlayerControlObjectESaIS4_EE14_M_fill_insertEN9__gnu_cxx17__normal_iteratorIPS4_S6_EEjRKS4_ */
+/* RECON: missing 33:58338 _ZNSt4listIS_ISt4pairIPN4dice3hfe2io18INetworkableObjectEPNS3_21NetworkableDescriptorEESaIS8_EESaISA_EE6resizeEjRKSA_ */
+/* RECON: missing 33:59725 dice::hfe::Hash */
+/* RECON: missing 33:60932 _ZSt4fillIN9__gnu_cxx17__normal_iteratorIPN4dice3hfe2io14NetworkManager10OBJECTINFOESt6vectorIS6_SaIS6_EEEES6_EvT_SC_RKT0_ */
+/* RECON: missing 33:61176 _ZSt6fill_nIN9__gnu_cxx17__normal_iteratorIPPN4dice3hfe5world20IPlayerControlObjectESt6vectorIS6_SaIS6_EEEEjS6_ET_SC_T0_RKT1_ */
+/* RECON: missing 33:62981 _ZNSt6vectorISt4pairIPKN4dice3hfe2io21NetworkableDescriptorENS3_20NetworkableStateMaskEESaIS8_EE14_M_fill_insertEN9__gnu_cxx17__normal_iteratorIPS8_SA_EEjRKS8_ */
+/* RECON: missing 33:63896 _ZSt26__uninitialized_fill_n_auxIN9__gnu_cxx17__normal_iteratorIPN4dice3hfe2io14NetworkManager10OBJECTINFOESt6vectorIS6_SaIS6_EEEEjS6_ET_SC_T0_RKT1_12__false_type */

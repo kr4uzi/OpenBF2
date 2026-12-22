@@ -1,4 +1,4 @@
-#line 1 "AI/AIInterface/BFKnowledge/AIObjectReal.cpp"
+/* RECON: partial 33:4363 */ #line 1 "AI/AIInterface/BFKnowledge/AIObjectReal.cpp"
 
 #include "AIObjectReal.h"
 
@@ -26,25 +26,25 @@ namespace ai {
 
 namespace {
 
-IAISettings* settings() { return static_cast<IAISettings*>(CommonSingletonServer::m_iaiSettings); }
+IAISettings* settings() /* RECON: unverified */ { return static_cast<IAISettings*>(CommonSingletonServer::m_iaiSettings); }
 
 IAIInformationCourier* informationCourier()
-{
+/* RECON: unverified */ {
     return static_cast<IAIInformationCourier*>(CommonSingletonServer::m_iaiInformationCourier);
 }
 
 IAIInformationEnvironmentModifiers* informationModifiers()
-{
+/* RECON: unverified */ {
     return static_cast<IAIInformationEnvironmentModifiers*>(
         CommonSingletonServer::m_iaiInformationEnvironmentModifiers);
 }
 
-IBFTimer* timer() { return static_cast<IBFTimer*>(CommonSingletonServer::m_iBFTimer); }
+IBFTimer* timer() /* RECON: unverified */ { return static_cast<IBFTimer*>(CommonSingletonServer::m_iBFTimer); }
 
  
  
 world::IPlayerControlObject* findPlayerControlObject(world::IObject* object)
-{
+/* RECON: unverified */ {
     for (world::IObject* o = object; o; o = o->getParent())
     {
         world::IPlayerControlObject* const pco = static_cast<world::IPlayerControlObject*>(
@@ -61,7 +61,7 @@ world::IPlayerControlObject* findPlayerControlObject(world::IObject* object)
  
 AIObjectReal::AIObjectReal(AITemplate* aiTemplate, int side, world::IObject* object)
     : AIObject(aiTemplate), m_refCount(1)
-{
+/* RECON: different 33:24596 33:51336 */ {
     m_side = side;
     m_object = object;
     const int count = settings()->getNSides() + 1;                                   
@@ -128,7 +128,7 @@ const std::string& AIObjectReal::getAIName() const
  
  
 unsigned int AIObjectReal::forceGetInformation(int side, bool addToGrid)
-{
+/* RECON: different 33:60856 */ {
     if (!informationCourier()->getInformation(m_handles[side]))                      
         createInformation(side, addToGrid);                                          
     return m_handles[side];
@@ -145,7 +145,7 @@ unsigned int AIObjectReal::getInformation(int side)
  
  
 void AIObjectReal::deleteInformation(int side)
-{
+/* RECON: different 33:31451 */ {
     if (m_handles[side] != 0xFFFFFFFFu)
     {
         if (isPrimary())
@@ -165,7 +165,7 @@ void AIObjectReal::deleteInformation(int side)
 
  
 void AIObjectReal::deleteAllInformation()
-{
+/* RECON: different 33:27579 */ {
     const int count = settings()->getNSides() + 1;
     for (int side = 0; side < count; ++side)
         deleteInformation(side);                                                     
@@ -178,7 +178,7 @@ void AIObjectReal::addPlugIn(IAIObjectPlugIn* plugIn)
 
  
 unsigned int AIObjectReal::createInformation(int side, bool addToGrid)
-{
+/* RECON: different 33:25448 */ {
     return createInformation(timer()->getGameTime(), side, addToGrid);              
 }
 
@@ -186,7 +186,7 @@ unsigned int AIObjectReal::createInformation(int side, bool addToGrid)
  
  
 unsigned int AIObjectReal::createInformation(double time, int side, bool addToGrid)
-{
+/* RECON: different 33:67783 */ {
     const unsigned int handle = m_handles[side];
     if (!checkIfInfoExists(handle))
     {
@@ -201,7 +201,7 @@ unsigned int AIObjectReal::createInformation(double time, int side, bool addToGr
 
  
 void AIObjectReal::setSide(int side)
-{
+/* RECON: different 33:47976 */ {
     const int oldSide = m_side;
     if (oldSide == side)
         return;
@@ -271,7 +271,7 @@ bool AIObjectReal::setTransformation(const Mat4& transformation, int side)
  
  
 void AIObjectReal::striveForRotationalSpeed(int axis, float target, float step)
-{
+/* RECON: different 33:25563 */ {
     world::IPhysicsNode* const physics = static_cast<world::IPhysicsNode*>(
         world::object_detail::LayoutAccess::physicsNode(m_object));                 
     if (!physics)
@@ -310,14 +310,14 @@ bool AIObjectReal::isOfType(InformationType type) const
  
  
 void AIObjectReal::releaseObjectFromSpawner()
-{
+/* RECON: different 33:16080 */ {
     world::IPlayerControlObject* const pco = findPlayerControlObject(m_object);
     pco->getObjectSpawnerId();                                                       
     Debug(DebugTypeError, "AI/AIInterface/BFKnowledge/AIObjectReal.cpp", 399, "") << "Does not work!";
 }
 
 bool AIObjectReal::getObjectSpawnerHolding() const
-{
+/* RECON: different 33:62342 */ {
     world::IPlayerControlObject* const pco = findPlayerControlObject(m_object);
     if (pco)
         return pco->getObjectSpawnerHolding();                                       
@@ -327,7 +327,7 @@ bool AIObjectReal::getObjectSpawnerHolding() const
  
  
 IAIObject* AIObjectReal::getObjectSpawner() const
-{
+/* RECON: different 33:21360 */ {
     world::IPlayerControlObject* const pco = findPlayerControlObject(m_object);
     if (!pco)
         return 0;
@@ -383,7 +383,7 @@ int AIObjectReal::release()
 
  
 void* AIObjectReal::queryInterface(unsigned int iid) const
-{
+/* RECON: different 33:54645 */ {
     if (iid == IID_IBase || iid == IID_IAIObject)
         return const_cast<AIObjectReal*>(this);
     if (iid == world::IID_IObjectComponent)

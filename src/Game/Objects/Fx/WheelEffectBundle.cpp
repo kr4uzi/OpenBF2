@@ -1,4 +1,4 @@
-#line 1 "Game/Objects/Fx/WheelEffectBundle.cpp"
+/* RECON: partial 33:1999 */ #line 1 "Game/Objects/Fx/WheelEffectBundle.cpp"
  
  
 #include "WheelEffectBundle.h"
@@ -40,21 +40,21 @@ unsigned int getCurrentFrame()
 WheelEffectBundle::WheelEffectBundle(const WheelEffectBundleTemplate* objectTemplate)
     : SimpleObject(objectTemplate), m_material(-1), m_contactOffset(0, 0, 0),
       m_rotationMatrix(0), m_currentEffect(0), m_playing(false), m_expiryFrame(0)
-{
+/* RECON: different 33:61877 33:66289 */ {
     m_matrix = Mat4::getIdentity();
 }
  
  
 WheelEffectBundle::~WheelEffectBundle() {}
  
-void WheelEffectBundle::init() { SimpleObject::init(); }
+void WheelEffectBundle::init() /* RECON: different 33:53660 */ { SimpleObject::init(); }
  
 void WheelEffectBundle::enableCachedObject() { SimpleObject::enableCachedObject(); }
 
  
  
 void WheelEffectBundle::disableCachedObject()
-{
+/* RECON: different 33:34617 */ {
     m_currentEffect = 0;
     for (std::map<int, EffectBundle*>::iterator i = m_effects.begin(); i != m_effects.end(); ++i)
         i->second->destroy(true);
@@ -64,7 +64,7 @@ void WheelEffectBundle::disableCachedObject()
  
  
 void WheelEffectBundle::destroy(bool force)
-{
+/* RECON: different 33:67599 */ {
     m_currentEffect = 0;
     for (std::map<int, EffectBundle*>::iterator i = m_effects.begin(); i != m_effects.end(); ++i)
         i->second->destroy(true);
@@ -107,7 +107,7 @@ void WheelEffectBundle::handleUpdate(float, unsigned int)
  
  
 void WheelEffectBundle::updateCurrentState()
-{
+/* RECON: different 33:19326 */ {
     if (m_material == -1)
     {
         if (m_playing) stopEffect();
@@ -134,7 +134,7 @@ void WheelEffectBundle::updateCurrentState()
  
  
 void WheelEffectBundle::updateEffectProperties()
-{
+/* RECON: different 33:47619 */ {
     Vec3 speed(0, 0, 0);
     float forward = 0;
     float direction = 1;
@@ -213,7 +213,7 @@ void WheelEffectBundle::updateEffectProperties()
  
  
 void WheelEffectBundle::setCurrentMaterial(int material, const Vec3& contactOffset, bool recursive)
-{
+/* RECON: different 33:40317 */ {
     if (recursive) return;
     m_contactOffset = contactOffset;
     if (material == m_material) return;
@@ -273,3 +273,13 @@ int WheelEffectBundle::getMaterial() const
     return L::objectTemplate(this)->getMaterial();
 }
 } } }
+/* RECON: missing 33:17857 _ZThn8_N4dice3hfe5world25WheelEffectBundleTemplate10makeScriptEPNS0_2io7IStreamE */
+/* RECON: missing 33:30941 _ZThn356_N4dice3hfe5world25WheelEffectBundleTemplateD0Ev */
+/* RECON: missing 33:35718 _ZThn356_N4dice3hfe5world25WheelEffectBundleTemplateD1Ev */
+/* RECON: missing 33:40790 dice::hfe::world::WheelEffectBundleTemplate::getEmitDirectionZFromSpeedDof */
+/* RECON: missing 33:42098 _ZThn356_N4dice3hfe5world25WheelEffectBundleTemplate10makeScriptEPNS0_2io7IStreamE */
+/* RECON: missing 33:43957 dice::hfe::world::WheelEffectBundleTemplate::~WheelEffectBundleTemplate */
+/* RECON: missing 33:46597 dice::hfe::world::WheelEffectBundleTemplate::queryImplementation */
+/* RECON: missing 33:46864 dice::hfe::world::WheelEffectBundleTemplate::getClassID */
+/* RECON: missing 33:59976 dice::hfe::world::WheelEffectBundleTemplate::~WheelEffectBundleTemplate */
+/* RECON: missing 33:63561 dice::hfe::world::WheelEffectBundleTemplate::setEmitDirectionZFromSpeedDof */

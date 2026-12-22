@@ -1,4 +1,4 @@
-#line 1 "Game/GameEvents/JoinSquadEvent.h"
+/* RECON: partial */ #line 1 "Game/GameEvents/JoinSquadEvent.h"
  
  
  
@@ -16,8 +16,8 @@ class JoinSquadEvent : public GameEvent
 public:
      
     JoinSquadEvent(int team, int playerId, int squadId);
-    JoinSquadEvent() : m_team(0), m_playerId(0), m_squadId(0) {}    
-    virtual ~JoinSquadEvent() {}
+    JoinSquadEvent() : m_team(0), m_playerId(0), m_squadId(0) /* RECON: unverified */ {}    
+    virtual ~JoinSquadEvent() /* RECON: unverified */ {}
 
     virtual int  getType() const;                            
     virtual void executeClient();                            

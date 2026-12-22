@@ -1,4 +1,4 @@
-#line 1 "AI/AIInterface/BFKnowledge/AIObject.cpp"
+/* RECON: partial 33:4342 */ #line 1 "AI/AIInterface/BFKnowledge/AIObject.cpp"
  
 
 #include "AIObject.h"
@@ -29,21 +29,21 @@ namespace ai {
 namespace {
 
  
-IAIGame* game() { return static_cast<IAIGame*>(CommonSingletonServer::m_iaiGame); }
+IAIGame* game() /* RECON: unverified */ { return static_cast<IAIGame*>(CommonSingletonServer::m_iaiGame); }
 
 IAIInformationCourier* informationCourier()
-{
+/* RECON: unverified */ {
     return static_cast<IAIInformationCourier*>(CommonSingletonServer::m_iaiInformationCourier);
 }
 
 IAIInformationEnvironmentModifiers* informationModifiers()
-{
+/* RECON: unverified */ {
     return static_cast<IAIInformationEnvironmentModifiers*>(
         CommonSingletonServer::m_iaiInformationEnvironmentModifiers);
 }
 
 IInformationFactory* informationFactory()
-{
+/* RECON: unverified */ {
     return static_cast<IInformationFactory*>(BFSingletonServer::m_iInformationFactory);
 }
 
@@ -75,7 +75,7 @@ AIObject::AIObject(AITemplate* aiTemplate)
 
  
 AIObject::~AIObject()
-{
+/* RECON: different 33:20909 33:26311 33:47059 */ {
     if (m_plugIns[0]) delete m_plugIns[0];
     if (m_plugIns[1]) delete m_plugIns[1];
     if (m_plugIns[2]) delete m_plugIns[2];
@@ -162,14 +162,14 @@ void AIObject::aiObjectAddPlugIn(IAIObjectPlugIn* plugIn)
 
  
 bool AIObject::checkIfInfoExists(unsigned int handle)
-{
+/* RECON: different 33:20988 */ {
     return informationCourier()->getInformation(handle) != 0;
 }
 
  
  
 void AIObject::createInfoPlugins(unsigned int handle, bool real, int  )
-{
+/* RECON: different 33:23919 */ {
     if (m_plugIns[0]) m_plugIns[0]->createInformationPlugIn(handle, real);
     if (m_plugIns[1]) m_plugIns[1]->createInformationPlugIn(handle, real);
     if (m_plugIns[2]) m_plugIns[2]->createInformationPlugIn(handle, real);
@@ -181,7 +181,7 @@ void AIObject::createInfoPlugins(unsigned int handle, bool real, int  )
  
  
 unsigned int AIObject::createInformationInternal(bool real, double time, int side, bool addToGrid)
-{
+/* RECON: different 33:45067 */ {
     unsigned int handle;
     if (real)
         handle = informationFactory()->requestInformationReal(
@@ -204,7 +204,7 @@ unsigned int AIObject::createInformationInternal(bool real, double time, int sid
 
  
 void AIObject::addInfoToGrid(unsigned int handle, int side)
-{
+/* RECON: different 33:17861 */ {
     if (isPrimary())
         informationModifiers()->addInfo(side, isUnit(), handle);                  
 }
@@ -234,7 +234,7 @@ SoldierPose AIObject::getSoldierPose() const
  
  
 const Vec3& AIObject::getSoldierPoseCameraPosition(SoldierPose pose) const
-{
+/* RECON: different 33:54267 */ {
     world::IObject* const object = getObject();
     const_cast<world::IObjectTemplate*>(object->getTemplate())
         ->queryImplementation(world::CID_SoldierTemplate);                            
@@ -269,7 +269,7 @@ IAIObject* AIObject::getPrimaryObject()
 }
 
 void AIObject::setPrimaryObject(IAIObject*  )
-{
+/* RECON: different 33:59737 */ {
 }
 
  
@@ -308,7 +308,7 @@ int AIObject::getFirstSecondaryObjectIterator() const
  
  
 bool AIObject::hasSameParentObject(const IAIObject* other) const
-{
+/* RECON: different 33:25883 */ {
     world::IObject* const mine = getObject();
     world::IObject* const theirs = other->getObject();
     if (mine == theirs)
@@ -383,14 +383,14 @@ void AIObject::lockInit()
 }
 
 void AIObject::unlockInit()
-{
+/* RECON: different 33:63099 */ {
     --m_initLock;
 }
 
  
  
 bool AIObject::isLocked()
-{
+/* RECON: different 33:65315 */ {
     if (m_initLock || game()->getIsPrecaching())                                     
         return true;
     return false;
@@ -409,7 +409,7 @@ int AIObject::getKitType() const
  
  
 int AIObject::getPlayerId() const
-{
+/* RECON: different 33:57882 */ {
     world::IPlayerControlObject* pco = 0;
     for (world::IObject* o = m_object; o; o = o->getParent())
     {
@@ -449,7 +449,7 @@ bool AIObject::isRootObject() const
  
  
 IAIObject* AIObject::getWreckObject(world::IObject* wreck) const
-{
+/* RECON: different 33:45178 */ {
     if (m_template->m_wreckTemplate)
     {
         IAIObject* const object = m_template->m_wreckTemplate->createObject(0, wreck);
@@ -487,7 +487,7 @@ int AIObject::release()
  
  
 void* AIObject::queryInterface(unsigned int iid) const
-{
+/* RECON: different 33:22403 */ {
     if (iid == IID_IBase || iid == IID_IAIObject)
         return const_cast<AIObject*>(this);
     if (iid == world::IID_IObjectComponent)
@@ -516,12 +516,12 @@ bool AIObject::isPhysical() const
 }
 
 bool AIObject::isMobile() const
-{
+/* RECON: different 33:61729 */ {
     return m_plugIns[AIOFMobile] != 0;
 }
 
 bool AIObject::isUnit() const
-{
+/* RECON: different 33:44046 */ {
     return m_plugIns[AIOFUnit] != 0;
 }
 
@@ -544,3 +544,5 @@ world::IObject* AIObject::getObject() const
 }  
 }  
 }  
+/* RECON: missing 33:14110 dice::hfe::ai::IAIObject::~IAIObject */
+/* RECON: missing 33:66475 dice::hfe::ai::IAIObject::~IAIObject */

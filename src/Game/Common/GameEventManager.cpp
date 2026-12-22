@@ -1,4 +1,4 @@
-#line 1 "Game/Common/GameEventManager.cpp"
+/* RECON: partial 33:644 */ #line 1 "Game/Common/GameEventManager.cpp"
  
 
 #include "GameEventManager.h"
@@ -30,7 +30,7 @@ GameEventManager::GameEventManager(bool isDemoPlayback)
     , m_recvSequence(0)                           
     , m_byteA0(false)                        
     , m_isDemoPlayback(isDemoPlayback)       
-{
+/* RECON: different 33:18046 33:56706 */ {
      
      
 
@@ -40,7 +40,7 @@ GameEventManager::GameEventManager(bool isDemoPlayback)
 
  
 GameEventManager::~GameEventManager()
-{
+/* RECON: different 33:17794 33:40813 33:60733 */ {
     reset();
      
 }
@@ -48,7 +48,7 @@ GameEventManager::~GameEventManager()
  
  
 bool GameEventManager::insertEvents(std::list<SmartPtr<GameEvent> >* block)
-{
+/* RECON: different 33:66106 */ {
     while (!block->empty())                              
     {
         SmartPtr<GameEvent> event = block->front();
@@ -66,7 +66,7 @@ bool GameEventManager::insertEvents(std::list<SmartPtr<GameEvent> >* block)
  
  
 GameEvent* GameEventManager::readGameEvent(io::BitStream* stream)
-{
+/* RECON: different 33:42167 */ {
     unsigned int bits = 0;
     const unsigned int highest = gameEventRegistry->getHighestEventId();
     if (highest)
@@ -100,7 +100,7 @@ GameEvent* GameEventManager::readGameEvent(io::BitStream* stream)
  
  
 bool GameEventManager::writeGameEvent(io::BitStream* stream, const SmartPtr<GameEvent>& event)
-{
+/* RECON: different 33:39799 */ {
     const unsigned int startBits = stream->m_highWaterBits;
 
      
@@ -138,7 +138,7 @@ bool GameEventManager::writeGameEvent(io::BitStream* stream, const SmartPtr<Game
  
  
 void GameEventManager::handlePacketStatus(PacketStatus&  , bool& delivered)
-{
+/* RECON: different 33:27383 */ {
     std::list<SmartPtr<GameEvent> > events;              
 
     if (m_inFlightBlocks.empty())
@@ -178,7 +178,7 @@ void GameEventManager::handlePacketStatus(PacketStatus&  , bool& delivered)
  
 unsigned int GameEventManager::transmit(io::BitStream* stream, PacketStatus& status,
                                         unsigned int budget)
-{
+/* RECON: different 33:17547 */ {
     unsigned int written  = 0;
     bool         isResend = false;
     std::list<SmartPtr<GameEvent> > pending;
@@ -342,7 +342,7 @@ void GameEventManager::addRef() { ++m_refCount; }
 int  GameEventManager::getRef() { return m_refCount; }
 
 int GameEventManager::release()
-{
+/* RECON: different 33:15828 */ {
     if (--m_refCount == 0)
     {
         delete this;
@@ -389,7 +389,7 @@ bool GameEventManager::addEvent(GameEvent* event)
  
  
 bool GameEventManager::addEventToSendQueue(GameEvent* event)
-{
+/* RECON: different 33:37097 */ {
     if (!event)
         return false;
 
@@ -407,7 +407,7 @@ bool GameEventManager::addEventToSendQueue(GameEvent* event)
  
  
 GameEvent* GameEventManager::getNextRcvdEvent()
-{
+/* RECON: different 33:24575 */ {
     if (m_recvEvents.size() == 0)                         
         return 0;
 
@@ -429,7 +429,7 @@ int GameEventManager::getNumUnconfirmed()
  
  
 bool GameEventManager::advanceLastConfirmedBlockIndex()
-{
+/* RECON: different 33:65304 */ {
     const int next = (m_lastConfirmedBlockIndex + 1) & 31;
     if (next == (m_nextSendBlockIndex & 31))              
         return false;
@@ -459,7 +459,7 @@ bool GameEventManager::advanceLastConfirmedBlockIndex()
  
  
 void GameEventManager::reset()
-{
+/* RECON: different 33:18621 */ {
     m_recvEvents.clear();
 
     m_nextSendBlockIndex = 0;                             
@@ -496,7 +496,7 @@ void GameEventManager::reset()
  
  
 bool GameEventManager::processReceivedPacket(io::BitStream* stream)
-{
+/* RECON: different 33:23217 */ {
     const unsigned int bitsBefore = stream->getBitPosition();
 
     unsigned int present = 0;
@@ -569,3 +569,4 @@ bool GameEventManager::processReceivedPacket(io::BitStream* stream)
 
 }  
 }  
+/* RECON: missing 33:61316 _ZSt24__uninitialized_copy_auxISt15_Deque_iteratorIN4dice3hfe19EventSaveQueueEntryERKS3_PS4_ES0_IS3_RS3_PS3_EET0_T_SC_SB_12__false_type */

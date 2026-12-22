@@ -1,4 +1,4 @@
-#line 1 "Game/Main/Game.h"
+/* RECON: partial */ #line 1 "Game/Main/Game.h"
  
  
  
@@ -120,8 +120,8 @@ std::string getBF2Version();
  
  
 #if DEDICATED
-inline bool isDedicated() { return true; }
-inline bool isLightmapRenderingNode() { return false; }
+inline bool isDedicated() /* RECON: unverified */ { return true; }
+inline bool isLightmapRenderingNode() /* RECON: unverified */ { return false; }
 #else
 bool isDedicated();                          
 void setDedicated(bool dedicated);           

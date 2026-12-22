@@ -1,4 +1,4 @@
-#line 1 "Game/GameEvents/StickyProjectileEvent.h"
+/* RECON: partial */ #line 1 "Game/GameEvents/StickyProjectileEvent.h"
  
  
  
@@ -22,7 +22,7 @@ public:
     StickyProjectileEvent(world::GenericProjectile* projectile, world::IObject* target,
                           const Mat4& transform);
     StickyProjectileEvent();                                  
-    virtual ~StickyProjectileEvent() {}
+    virtual ~StickyProjectileEvent() /* RECON: different 33:17455 33:65793 */ {}
 
     virtual int  getType() const;                             
     virtual void logInfo(bool, int);                          

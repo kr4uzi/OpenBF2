@@ -1,4 +1,4 @@
-#line 1 "IO/Network/PacketFilter.h"
+/* RECON: partial */ #line 1 "IO/Network/PacketFilter.h"
  
  
  
@@ -69,7 +69,7 @@ public:
     class AgentData
     {
     public:
-        AgentData() : m_agent(0) {}
+        AgentData() : m_agent(0) /* RECON: unverified */ {}
 
          
          

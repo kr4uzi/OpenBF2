@@ -1,4 +1,4 @@
-#line 1 "Sound/ISoundTrace.h"
+/* RECON: partial */ #line 1 "Sound/ISoundTrace.h"
  
 
  
@@ -22,7 +22,7 @@ public:
     virtual void debug(const char* msg, const char* file, int line) = 0;          
 
 protected:
-    ~ISoundTrace() {}
+    ~ISoundTrace() /* RECON: unverified */ {}
 };
 
 }  

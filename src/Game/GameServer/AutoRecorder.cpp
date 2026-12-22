@@ -1,4 +1,4 @@
-#line 1 "Game/GameServer/AutoRecorder.cpp"
+/* RECON: partial 33:673 */ #line 1 "Game/GameServer/AutoRecorder.cpp"
  
  
 
@@ -39,7 +39,7 @@ extern BF2Engine* bf2Engine;
  
  
 const char* process_autodemo_synchronized_(const char* hookProgram, const char* file)
-{
+/* RECON: different 33:58468 */ {
 #if defined(_WIN32)
     std::ostringstream oss;
     oss << "\"\"\"" << file << "\"\"\"";
@@ -115,7 +115,7 @@ void AutoRecorderHookThread::processFile(const std::string& file)
  
  
 void AutoRecorderHookThread::run()
-{
+/* RECON: different 33:44478 */ {
     m_mutex->lock();
 
     while (!m_quit)
@@ -160,7 +160,7 @@ AutoRecorder::AutoRecorder(GameServer* gameServer, Demo* demo)
     , m_demo(demo)
     , m_recording(false)
     , m_hookDone(false)
-{
+/* RECON: different 33:13547 33:62979 */ {
     const std::string hook(serverSettings->m_autoDemoHook);    
     if (!hook.empty())
     {
@@ -175,7 +175,7 @@ AutoRecorder::AutoRecorder(GameServer* gameServer, Demo* demo)
  
  
 AutoRecorder::~AutoRecorder()
-{
+/* RECON: different 33:12409 33:36518 33:60123 */ {
     eventManager->unregisterEventHandler(ECGameLogic, this);        
 
     m_mutex.lock();
@@ -194,7 +194,7 @@ void AutoRecorder::handleEvent(EventCategory category, unsigned int id, EventNod
 
  
 void AutoRecorder::hookCompleted(const char* error)
-{
+/* RECON: different 33:24894 */ {
     m_hookDone = true;
     if (!error)
         m_hookError.erase();
@@ -204,7 +204,7 @@ void AutoRecorder::hookCompleted(const char* error)
 
  
 std::string AutoRecorder::makeFilename()
-{
+/* RECON: different 33:40727 */ {
     std::string stamp = systemInfo()->getDateTimeString();
 
     for (;;)
@@ -227,7 +227,7 @@ std::string AutoRecorder::makeFilename()
  
  
 void AutoRecorder::roundStarted()
-{
+/* RECON: different 33:57468 */ {
     m_mutex.lock();
 
     if (gameLogic->getBeginRoundState() == 3
@@ -249,7 +249,7 @@ void AutoRecorder::roundStarted()
 
  
 void AutoRecorder::roundFinished()
-{
+/* RECON: different 33:68316 */ {
     m_mutex.lock();
 
     if (m_recording)
@@ -284,7 +284,7 @@ void AutoRecorder::roundFinished()
  
  
 void AutoRecorder::update()
-{
+/* RECON: different 33:33076 */ {
     bool completed = false;
     bool failed    = false;
     std::string fileName;

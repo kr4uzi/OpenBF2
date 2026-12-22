@@ -1,4 +1,4 @@
-#line 1 "Game/GameLogic/SquadManager/SquadManager.cpp"
+/* RECON: partial 33:934 */ #line 1 "Game/GameLogic/SquadManager/SquadManager.cpp"
  
 
 #include "SquadManager.h"
@@ -72,7 +72,7 @@ const char* const kSquadNames[27] =
  
  
 int SquadManager::create(int teamId, const std::string& name)
-{
+/* RECON: different 33:55147 */ {
     Team* team = getTeam(teamId);
     if (!team)
     {
@@ -91,7 +91,7 @@ SquadManager::SquadManager()
     , m_field1C(20.0f)                                   
     , m_orderMarker1(0)                                  
     , m_orderMarker2(0)                                  
-{
+/* RECON: different 33:23044 33:28724 */ {
      
     for (int i = 0; i <= 9; ++i)                         
     {
@@ -104,13 +104,13 @@ SquadManager::SquadManager()
  
  
 SquadManager::~SquadManager()
-{
+/* RECON: different 33:30464 33:37500 33:54483 */ {
     removeAllSquads();
      
 }
 
 void SquadManager::removeAllSquads()
-{
+/* RECON: different 33:67301 */ {
     for (std::map<int, Team>::iterator it = m_teams.begin(); it != m_teams.end(); ++it)
         it->second.removeAllSquads();                    
 }
@@ -121,7 +121,7 @@ void SquadManager::removeAllSquads()
 extern IBase* spawnManager;
 
 void SquadManager::reAddDynamicSpawnGroups()
-{
+/* RECON: different 33:63445 */ {
     for (int i = 0; i <= 9; ++i)
     {
         for (int team = 1; team <= 2; ++team)
@@ -144,7 +144,7 @@ void SquadManager::reAddDynamicSpawnGroups()
 
  
 void SquadManager::addRef()
-{
+/* RECON: different 33:51021 */ {
     ++m_refCount;                                        
 }
 
@@ -173,13 +173,13 @@ void* SquadManager::queryInterface(unsigned int iid) const
 
  
 Team* SquadManager::getTeam(int team)
-{
+/* RECON: different 33:25557 */ {
     std::map<int, Team>::iterator i = m_teams.find(team);
     return (i == m_teams.end()) ? 0 : &i->second;
 }
 
 const Team* SquadManager::getTeam(int team) const
-{
+/* RECON: different 33:54438 */ {
     std::map<int, Team>::const_iterator i = m_teams.find(team);
     return (i == m_teams.end()) ? 0 : &i->second;
 }
@@ -194,7 +194,7 @@ void  SquadManager::setCommanderSelectDelay(float v)     { m_commanderSelectDela
  
  
 void SquadManager::reset()
-{
+/* RECON: different 33:64357 */ {
     for (std::map<int, Team>::iterator it = m_teams.begin(); it != m_teams.end(); ++it)
         it->second.reset();
 }
@@ -232,7 +232,7 @@ void SquadManager::resetSquad(int teamId, int squadId)
  
 void SquadManager::inviteToSquad(int teamId, int squadId, int playerId,
                                  bool invite, bool suppressEvent)
-{
+/* RECON: different 33:42679 */ {
     world::IPlayer* const player = world::playerManager->getPlayerFromId(playerId);
     if (!player || player->getTeam() != teamId)
         return;
@@ -274,7 +274,7 @@ bool SquadManager::addToSquad(int teamId, int squadId, int playerId)
  
  
 bool SquadManager::addToSquad(int  , int squadId, int playerId, int teamId)
-{
+/* RECON: different 33:56816 */ {
     world::IPlayer* const player = world::playerManager->getPlayerFromId(playerId);
     if (!player)
         return false;
@@ -338,7 +338,7 @@ bool SquadManager::addToSquad(int  , int squadId, int playerId, int teamId)
  
  
 void SquadManager::sendSquadManagerState(int connectionId)
-{
+/* RECON: different 33:46635 */ {
     for (int squadId = 0; squadId < 10; ++squadId)
     {
         Squad* const team1Squad = getSquad(1, squadId);
@@ -362,7 +362,7 @@ void SquadManager::sendSquadManagerState(int connectionId)
  
  
 ISquadInfo* SquadManager::getSquadInfo(int teamId, int squadId)
-{
+/* RECON: different 33:38972 */ {
     return getSquad(teamId, squadId);
 }
 
@@ -371,7 +371,7 @@ ISquadInfo* SquadManager::getSquadInfo(int teamId, int squadId)
  
 bool SquadManager::setSquadName(int teamId, int squadId, int playerId,
                                 const std::string& name, bool suppressEvent)
-{
+/* RECON: different 33:60013 */ {
     if (squadId == 0)
         return false;
 
@@ -423,7 +423,7 @@ bool SquadManager::setSquadName(int teamId, int squadId, int playerId,
  
  
 void SquadManager::setIsPrivate(int teamId, int squadId, bool isPrivate, bool suppressEvent)
-{
+/* RECON: different 33:15372 */ {
     if (squadId == 0)
         return;
 
@@ -442,7 +442,7 @@ void SquadManager::setIsPrivate(int teamId, int squadId, bool isPrivate, bool su
  
  
 bool SquadManager::setSquadLeader(int teamId, int squadId, int playerId, bool suppressEvent)
-{
+/* RECON: different 33:41273 */ {
     Squad* const squad = getSquad(teamId, squadId);
     if (!squad)
         return false;
@@ -484,7 +484,7 @@ bool SquadManager::setSquadLeader(int teamId, int squadId, int playerId, bool su
  
  
 int SquadManager::getSquadLeader(int teamId, int squadId)
-{
+/* RECON: different 33:29748 */ {
     if (gameLogic->isServer())
     {
         Squad* const squad = getSquad(teamId, squadId);
@@ -515,7 +515,7 @@ int SquadManager::getFirstUnusedSquad(int teamId) const
  
 void SquadManager::issueSquadOrder(int teamId, int squadId, SquadOrder& order,
                                    bool suppressEvent)
-{
+/* RECON: different 33:39797 */ {
     if (squadId == 0)
         return;
 
@@ -564,7 +564,7 @@ void SquadManager::issueSquadOrder(int teamId, int squadId, SquadOrder& order,
  
 void SquadManager::issueCommanderOrder(int teamId, int squadId, SquadOrder& order,
                                        bool suppressEvent)
-{
+/* RECON: different 33:19092 */ {
     if (squadId == 0)
         return;
 
@@ -618,7 +618,7 @@ void SquadManager::issueCommanderOrder(int teamId, int squadId, SquadOrder& orde
  
 void SquadManager::issueRequest(int teamId, int squadId, SquadOrder& order,
                                 bool suppressEvent)
-{
+/* RECON: different 33:16941 */ {
     if (squadId == 0)
         return;
 
@@ -689,7 +689,7 @@ void SquadManager::issueRequest(int teamId, int squadId, SquadOrder& order,
 bool SquadManager::setIsAccepted(int teamId, int squadId, bool accepted,
                                  OrderType orderType, SquadOrderType squadOrderType,
                                  bool suppressEvent)
-{
+/* RECON: different 33:44105 */ {
     if (squadId <= 0)                                     
         return false;
 
@@ -728,7 +728,7 @@ bool SquadManager::setIsAccepted(int teamId, int squadId, bool accepted,
  
  
 bool SquadManager::findNewSquadLeader(int teamId, int squadId, int excludedPlayerId)
-{
+/* RECON: different 33:47217 */ {
     Squad* const squad = getSquad(teamId, squadId);
     if (!squad)
         return false;
@@ -760,14 +760,14 @@ bool SquadManager::findNewSquadLeader(int teamId, int squadId, int excludedPlaye
  
  
 void SquadManager::setCommander(int teamId, int playerId)
-{
+/* RECON: different 33:36277 */ {
     Team* const team = getTeam(teamId);
     if (team)
         team->setCommander(playerId);
 }
 
 void* SquadManager::getCommanderCam(int teamId)
-{
+/* RECON: different 33:57917 */ {
     Team* const team = getTeam(teamId);
     return team ? team->getCommanderCam() : 0;
 }
@@ -803,7 +803,7 @@ void SquadManager::declineCommander(int teamId, int playerId)
  
  
 void SquadManager::setCommanderOverheadCamZoomMode(int playerId, bool topDown)
-{
+/* RECON: different 33:40550 */ {
     if (!world::playerManager || !game)
         return;
 
@@ -816,7 +816,7 @@ void SquadManager::setCommanderOverheadCamZoomMode(int playerId, bool topDown)
  
  
 void SquadManager::setCommanderToOverheadCamMode(int playerId)
-{
+/* RECON: different 33:14183 */ {
     if (!world::playerManager)
         return;
     if (!game)
@@ -861,7 +861,7 @@ void SquadManager::setCommanderToOverheadCamMode(int playerId)
  
  
 void SquadManager::setCommanderToSoldierMode(int playerId)
-{
+/* RECON: different 33:55542 */ {
     if (!world::playerManager || !game)
         return;
 
@@ -921,7 +921,7 @@ void SquadManager::removeOrderMarker(int markerId)
  
  
 void SquadManager::updateOrderMarkers(world::IPlayer* player)
-{
+/* RECON: unverified 33:24693 */ {
     if (!player || player != world::playerManager->getLocalHumanPlayer())
         return;
 
@@ -948,7 +948,7 @@ void SquadManager::updateOrderMarkers(world::IPlayer* player)
  
  
 int SquadManager::getCommander(int team)
-{
+/* RECON: different 33:58447 */ {
     if (gameLogic->isServer())                                      
     {
         Team* const t = getTeam(team);
@@ -971,7 +971,7 @@ int SquadManager::getCommander(int team)
  
  
 void SquadManager::removeFromSquad(int teamId, int squadId, int playerId, bool kicked)
-{
+/* RECON: different 33:39263 */ {
     Team* const team = getTeam(teamId);
     if (!team)
         return;
@@ -1001,3 +1001,17 @@ void SquadManager::removeCommanderApplicant(int teamId, int playerId)
 
 }  
 }  
+/* RECON: missing 33:19692 _ZNSt8_Rb_treeIhSt4pairIKhPN4dice3hfe5SquadEESt10_Select1stIS6_ESt4lessIhESaIS6_EE13insert_uniqueERKS6_ */
+/* RECON: missing 33:21167 _ZNKSt8_Rb_treeIiiSt9_IdentityIiESt4lessIiESaIiEE4findERKi */
+/* RECON: missing 33:22792 dice::hfe::CommanderManager::CommanderManager */
+/* RECON: missing 33:24639 _ZNSt8_Rb_treeIhSt4pairIKhPN4dice3hfe5SquadEESt10_Select1stIS6_ESt4lessIhESaIS6_EE9_M_insertEPSt18_Rb_tree_node_baseSE_RKS6_ */
+/* RECON: missing 33:33656 dice::hfe::Squad::getSquadName */
+/* RECON: missing 33:37238 _ZNSt4listIPN4dice3hfe5SquadESaIS3_EE5eraseESt14_List_iteratorIS3_RS3_PS3_E */
+/* RECON: missing 33:42359 dice::hfe::Squad::getIsPrivate */
+/* RECON: missing 33:43213 dice::hfe::world::findSpawnPoints */
+/* RECON: missing 33:52655 dice::hfe::Squad::getSpawnGroupId */
+/* RECON: missing 33:52703 dice::hfe::python::buildArgs */
+/* RECON: missing 33:58197 _ZNSt4listIPN4dice3hfe5world7IObjectESaIS4_EE5eraseESt14_List_iteratorIS4_RS4_PS4_E */
+/* RECON: missing 33:61724 dice::hfe::python::buildArgs */
+/* RECON: missing 33:67441 dice::hfe::Squad::getSquadId */
+/* RECON: missing 33:67728 _ZNSt8_Rb_treeIhSt4pairIKhPN4dice3hfe5SquadEESt10_Select1stIS6_ESt4lessIhESaIS6_EE4findERS1_ */

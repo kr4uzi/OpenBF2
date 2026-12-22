@@ -1,4 +1,4 @@
-#line 1 "Game/Objects/SpawnPoint.cpp"
+/* RECON: partial 33:905 */ #line 1 "Game/Objects/SpawnPoint.cpp"
  
 
 #include "SpawnPoint.h"
@@ -39,7 +39,7 @@ extern IBase* spawnManager;
  
  
 bool aiPathfindingMapContains(const Vec3& position)
-{
+/* RECON: unverified */ {
     return static_cast<const ai::IAIPathfindingCourier*>(
         ai::CommonSingletonServer::m_iaiPathfindingCourier)->isValidPosition(position);
 }
@@ -58,7 +58,7 @@ static int* s_scatterTestLod = Vars::getInt("spawnpoint-scatter-testlod", 2);
 
  
 static float randomUnitFloat()
-{
+/* RECON: unverified */ {
     s_scatterRandomSeed =
         (unsigned int)(((unsigned long long)24112u * s_scatterRandomSeed) % 0x7FFFFFFFu);
     s_scatterRandomSeed =
@@ -68,7 +68,7 @@ static float randomUnitFloat()
 
 SpawnPoint::SpawnPoint(const SpawnPointTemplate* objectTemplate)
     : Object(objectTemplate)
-{
+/* RECON: different 33:41701 33:65945 */ {
     m_spawnTemplate = objectTemplate;                 
     m_refCount = 1;                                   
     m_spawnGroupId = 0;                               
@@ -93,7 +93,7 @@ SpawnPoint::SpawnPoint(const SpawnPointTemplate* objectTemplate)
     s_scatterRandomSeed = (objectTemplate->getId() + 1) & 0x7FFFFFFF;
 }
 
-SpawnPoint::~SpawnPoint() {}
+SpawnPoint::~SpawnPoint() /* RECON: different 33:40884 33:61669 */ {}
 
 void SpawnPoint::addRef()  { ++m_refCount; }
 int  SpawnPoint::getRef()  { return m_refCount; }
@@ -124,7 +124,7 @@ void* SpawnPoint::queryInterface(unsigned int iid) const
  
  
 void SpawnPoint::init()
-{
+/* RECON: unverified 33:30869 */ {
     Object::init();
 
     if (m_parent)                                     
@@ -138,7 +138,7 @@ void SpawnPoint::init()
 
  
 void SpawnPoint::destroy(bool force)
-{
+/* RECON: unverified 33:26639 */ {
     if (!gameLogic->isPrecaching())
         static_cast<SpawnManager*>(spawnManager)
             ->remove(static_cast<const ISpawnPoint*>(this));
@@ -153,20 +153,20 @@ void SpawnPoint::destroy(bool force)
  
  
 void SpawnPoint::setAbsolutePosition(const Vec3& v)
-{
+/* RECON: unverified 33:38951 */ {
     Object::setAbsolutePosition(v);
     static_cast<SpawnManager*>(spawnManager)->makeAverageGroupPositionDirty(getSpawnGroupId());
 }
 
 void SpawnPoint::updateFlags(unsigned int set, unsigned int clear)
-{
+/* RECON: unverified 33:42066 */ {
     Object::updateFlags(set, clear);
     static_cast<SpawnManager*>(spawnManager)->makeAverageGroupPositionDirty(getSpawnGroupId());
 }
 
  
 bool SpawnPoint::makeScript(io::IStream* stream)
-{
+/* RECON: different 33:42768 */ {
     return Object::makeScript(stream);
 }
 
@@ -183,7 +183,7 @@ bool SpawnPoint::spawn(world::IObject* obj, float)
  
  
 bool SpawnPoint::isOccupied(float) const
-{
+/* RECON: different 33:67957 */ {
     return m_spawnPreventionDelay + m_lastSpawnTime > WorldPref::getWorldTime();
 }
 
@@ -196,7 +196,7 @@ void SpawnPoint::setSpawnGroupId(int id)         { m_spawnGroupId = id; }
  
  
 int SpawnPoint::getSpawnGroupId()
-{
+/* RECON: unverified 33:19504 */ {
     if (m_spawnTemplate->m_controlPointId != 0xFFFFFFFFu)
         return static_cast<SpawnManager*>(spawnManager)->getMappedSpawnGroupId(
                    static_cast<int>(m_spawnTemplate->m_controlPointId),
@@ -237,7 +237,7 @@ static unsigned char g_spawnPointDynamicVeto = 0;
 namespace world { extern IBase* heightmapCluster; }
 
 bool SpawnPoint::getActive(bool isAI, int team)
-{
+/* RECON: different 33:42665 */ {
     m_bool156 = false;                           
 
     if (!m_active)
@@ -377,7 +377,7 @@ float getSoldierYPosOffset()
  
  
 bool SpawnPoint::getSpawnPosition(Vec3& out, bool checkAI)
-{
+/* RECON: different 33:44712 */ {
     out = getAbsolutePosition();                                    
 
     const SpawnPointTemplate* t = m_spawnTemplate;
@@ -462,7 +462,7 @@ bool SpawnPoint::getSpawnPosition(Vec3& out, bool checkAI)
  
  
 bool SpawnPoint::findValidSpawnPos(const Vec3& base, Vec3& candidate)
-{
+/* RECON: different 33:47129 */ {
     world::ObjectIgnorePredicator pred(0x100u, world::getRootParent(this));
     world::IObject* hitObject = 0;
     Vec3 hitPoint, hitNormal;
@@ -535,7 +535,7 @@ bool SpawnPoint::findValidSpawnPos(const Vec3& base, Vec3& candidate)
  
  
 const Vec3& SpawnPoint::getSpawnRotation()
-{
+/* RECON: different 33:31159 */ {
     static Vec3 result;       
 
      
@@ -631,7 +631,7 @@ const Vec3& SpawnPoint::getSpawnRotation()
  
  
 world::IObject* SpawnPoint::getObjectToEnter(bool isAI, int team)
-{
+/* RECON: different 33:50983 */ {
     const SpawnPointTemplate* const objectTemplate =
         static_cast<const SpawnPointTemplate*>(m_template);
     world::IPlayerControlObject* entry = 0;
@@ -650,3 +650,36 @@ world::IObject* SpawnPoint::getObjectToEnter(bool isAI, int team)
 
 }  
 }  
+/* RECON: missing 33:14985 dice::hfe::world::Object::setRotationSecondary */
+/* RECON: missing 33:15427 dice::hfe::world::Object::getObjectInDestroyList */
+/* RECON: missing 33:21470 dice::hfe::world::Object::getRotationSecondary */
+/* RECON: missing 33:24368 dice::hfe::world::Object::handleVisualUpdate */
+/* RECON: missing 33:25946 dice::hfe::world::IObject::getGridCullerObject */
+/* RECON: missing 33:26066 dice::hfe::world::Object::getMaterial */
+/* RECON: missing 33:33423 dice::hfe::world::Object::handleCollision */
+/* RECON: missing 33:35525 dice::hfe::world::IObject::getGeometryPart */
+/* RECON: missing 33:35567 dice::hfe::world::IObject::getObjectCacheID */
+/* RECON: missing 33:35824 dice::hfe::world::Object::getBoundingRadiusModifier */
+/* RECON: missing 33:38835 dice::hfe::world::IObject::getArmorInfo */
+/* RECON: missing 33:38994 dice::hfe::world::IObject::isCreatedByLocalPlayer */
+/* RECON: missing 33:39936 dice::hfe::world::IObject::getNetworkable */
+/* RECON: missing 33:41005 dice::hfe::world::Object::getDisableChildren */
+/* RECON: missing 33:43935 dice::hfe::world::IObject::getLatencyCullerObject */
+/* RECON: missing 33:45661 dice::hfe::world::Object::handlePlayerInput */
+/* RECON: missing 33:46619 dice::hfe::world::Object::setGroup */
+/* RECON: missing 33:48297 dice::hfe::world::Object::handleUpdate */
+/* RECON: missing 33:49315 dice::hfe::world::Object::getClassID */
+/* RECON: missing 33:49649 dice::hfe::world::Object::getAlpha */
+/* RECON: missing 33:52382 dice::hfe::world::IObject::forceDestroy */
+/* RECON: missing 33:55393 dice::hfe::world::Object::setObjectInDestroyList */
+/* RECON: missing 33:56573 dice::hfe::world::Object::getLayer */
+/* RECON: missing 33:57097 dice::hfe::world::Object::getGroup */
+/* RECON: missing 33:58090 dice::hfe::world::Object::handleFrameUpdate */
+/* RECON: missing 33:58326 dice::hfe::world::Object::setLayer */
+/* RECON: missing 33:58521 dice::hfe::world::IObject::setLatencyCullerObject */
+/* RECON: missing 33:58672 dice::hfe::world::IObject::getDecalObject */
+/* RECON: missing 33:60901 dice::hfe::world::Object::setUpdateFrequencyType */
+/* RECON: missing 33:64765 dice::hfe::world::Object::isObjectDestroyed */
+/* RECON: missing 33:66259 dice::hfe::world::Object::getUpdateFrequencyType */
+/* RECON: missing 33:66300 dice::hfe::world::Object::handleMessage */
+/* RECON: missing 33:68302 dice::hfe::world::IObject::setGridCullerObject */

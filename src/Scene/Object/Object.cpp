@@ -1,4 +1,4 @@
-#line 1 "Scene/Object/Object.cpp"
+/* RECON: partial 33:3002 */ #line 1 "Scene/Object/Object.cpp"
 #if defined(_MSC_VER) && !defined(_M_IX86)
 #include "../../Platform/NumericPolicyCheck.h"
 #endif
@@ -68,13 +68,13 @@ namespace {
 #if defined(_MSC_VER)
 template <typename Fn>
 Fn objectRawSlot(void* object, unsigned int byteOffset)
-{
+/* RECON: unverified */ {
     return ((Fn)((*reinterpret_cast<void***>(object))[byteOffset / 4]));
 }
 #endif
 
 void setResponseCacheToDirty(IObject* object)
-{
+/* RECON: unverified */ {
     if (!object_detail::LayoutAccess::responsePhysics(object))
         return;
 
@@ -88,7 +88,7 @@ void setResponseCacheToDirty(IObject* object)
 }
 
 void setTransformationIsDirty(IObject* object)
-{
+/* RECON: unverified */ {
     if (!object)
         return;
 
@@ -105,14 +105,14 @@ void setTransformationIsDirty(IObject* object)
 
  
 void transformationWasUpdated(IObject* object)
-{
+/* RECON: unverified */ {
     setTransformationIsDirty(object);
     if (!object_detail::LayoutAccess::parent(object))
         objectManager->refreshGridObject(object);
 }
 
 float translationDistanceSquared(const Mat4& lhs, const Mat4& rhs)
-{
+/* RECON: unverified */ {
     const float x = lhs.m[12] - rhs.m[12];
     const float y = lhs.m[13] - rhs.m[13];
     const float z = lhs.m[14] - rhs.m[14];
@@ -120,12 +120,12 @@ float translationDistanceSquared(const Mat4& lhs, const Mat4& rhs)
 }
 
 float vectorLength(const Vec3& value)
-{
+/* RECON: unverified */ {
     return std::sqrt(value.x * value.x + value.y * value.y + value.z * value.z);
 }
 
 void objectLifecycleInvariantFailure()
-{
+/* RECON: unverified */ {
 #if defined(_MSC_VER)
     __debugbreak();
 #else
@@ -134,21 +134,21 @@ void objectLifecycleInvariantFailure()
 }
 
 void resetCachedPhysicsNode(void* physicsNode)
-{
+/* RECON: unverified */ {
     IPhysicsNode* node = static_cast<IPhysicsNode*>(physicsNode);
     node->reset(true);
     node->setEnabled(true);
 }
 
 void resetCachedResponsePhysics(void* responsePhysics)
-{
+/* RECON: unverified */ {
     IResponsePhysics* response = static_cast<IResponsePhysics*>(responsePhysics);
     response->reset();
     response->setEnabled(true);
 }
 
 Vec3 transformBoundingPoint(const Mat4& transform, const Vec3& point)
-{
+/* RECON: unverified */ {
     Vec3 result;
     result.x = transform.m[0] * point.x + transform.m[4] * point.y +
                transform.m[8] * point.z + transform.m[12];
@@ -160,7 +160,7 @@ Vec3 transformBoundingPoint(const Mat4& transform, const Vec3& point)
 }
 
 void setBoundingEndpoints(LocalBoundingBox*& box, const Vec3& minimum, const Vec3& maximum)
-{
+/* RECON: unverified */ {
     if (!box)
         box = new LocalBoundingBox;
     box->m_min = minimum;
@@ -171,7 +171,7 @@ void setBoundingEndpoints(LocalBoundingBox*& box, const Vec3& minimum, const Vec
 
 void mergeBoundingEndpoints(LocalBoundingBox*& box, const Vec3& minimum, const Vec3& maximum,
                             bool alreadyHasBounds)
-{
+/* RECON: unverified */ {
     if (!alreadyHasBounds)
     {
         setBoundingEndpoints(box, minimum, maximum);
@@ -191,7 +191,7 @@ void mergeBoundingEndpoints(LocalBoundingBox*& box, const Vec3& minimum, const V
 
  
 void uf_recurseHelper(IObject* object, unsigned int set, unsigned int clear)
-{
+/* RECON: unverified */ {
     for (IObject* child = object->getChild(); child;
          child = object_detail::LayoutAccess::sibling(child))
     {
@@ -202,14 +202,14 @@ void uf_recurseHelper(IObject* object, unsigned int set, unsigned int clear)
 
  
 void uf_childrenHelper(IObject* object, unsigned int set, unsigned int clear)
-{
+/* RECON: unverified */ {
     for (IObject* child = object->getChild(); child;
          child = object_detail::LayoutAccess::sibling(child))
         child->updateFlags(set, clear);
 }
 
 void findAllChildren(IObject* object, std::vector<IObject*>& children)
-{
+/* RECON: unverified */ {
     if (!object)
         return;
     children.push_back(object);
@@ -218,7 +218,7 @@ void findAllChildren(IObject* object, std::vector<IObject*>& children)
 }
 
 void setDisableFlagHasChanged(IObject* object, bool disabled)
-{
+/* RECON: unverified */ {
     if ((object_detail::LayoutAccess::flags(object) & 0x01000000u) != 0)
         objectManager->refreshGridObject(object);
     setBoundRadiusIsDirty(object);
@@ -297,7 +297,7 @@ IObject* findFirstMatchingChild(IObject* object, unsigned int classId)
  
  
 bool checkIfObjectIntersects(ICollisionMesh* mesh, const Mat4& transform, IObject* object)
-{
+/* RECON: different 33:24006 */ {
     if (!object_detail::LayoutAccess::responsePhysics(object))           
         return false;
     if (!mesh)
@@ -358,7 +358,7 @@ float g_soldierRadius = 0.5f;
 bool _checkIfObjectIntersectsSoldier(IObject* object, IObject* soldier, bool extendToObjectHeight);
 
 bool checkIfObjectIntersectsSoldier(IObject* object, IObject* soldier, bool extendToObjectHeight)
-{
+/* RECON: different 33:64186 */ {
     if (!object)
         return false;
 
@@ -377,7 +377,7 @@ bool checkIfObjectIntersectsSoldier(IObject* object, IObject* soldier, bool exte
 }
 
 bool _checkIfObjectIntersectsSoldier(IObject* object, IObject* soldier, bool extendToObjectHeight)
-{
+/* RECON: different 33:42146 */ {
     const Mat4& objectToWorld = object->getAbsoluteTransformation();             
     Mat4 worldToObject = object->getInvAbsoluteTransformation();                
     const Mat4& soldierToWorld = soldier->getAbsoluteTransformation();           
@@ -428,7 +428,7 @@ class LineTestPredicator : public ObjectFlagPredicator
 {
 public:
     LineTestPredicator(unsigned int flags, IObject* root, bool ignoreSoldiers)
-        : ObjectFlagPredicator(flags), m_root(root), m_ignoreSoldiers(ignoreSoldiers) {}
+        : ObjectFlagPredicator(flags), m_root(root), m_ignoreSoldiers(ignoreSoldiers) /* RECON: unverified */ {}
 
     virtual bool predicate(IObject* object);
 
@@ -461,7 +461,7 @@ bool LineTestPredicator::predicate(IObject* object)
 }
 
 IObject* checkIfRayHitAnyObject(Vec3 from, Vec3 to, IObject* object, bool ignoreSoldiers)
-{
+/* RECON: different 33:46816 */ {
     LineTestPredicator predicator(0x100, getRootParent(object), ignoreSoldiers);
 
     Vec3 delta;
@@ -495,7 +495,7 @@ bool checkIfRayHitAnyObjectOrGround(const Vec3& from, const Vec3& to, const IObj
                                     IObject*& hitObject, bool includeTerrain,
                                     bool terrainTwoSided, bool ignoreSoldiers,
                                     Vec3* hitPoint)
-{
+/* RECON: different 33:49087 */ {
     IObject* root = object ? getRootParent(object) : 0;
     LineTestPredicator predicator(0x100, root, ignoreSoldiers);
 
@@ -534,7 +534,7 @@ bool checkIfRayHitAnyObjectOrGround(const Vec3& from, const Vec3& to, const IObj
 
  
 IBase* Object::create(unsigned int iid, IBase* outer)
-{
+/* RECON: different 33:42148 */ {
     if (outer) return 0;
     Object* object = new Object(0);
     IBase* result = static_cast<IBase*>(object->queryInterface(iid));
@@ -566,7 +566,7 @@ Object::Object(const IObjectTemplate* objectTemplate)
       m_notInAI(false),
       m_disableChildren(false),
       m_objectInDestroyList(false)
-{
+/* RECON: different 33:16400 33:58275 */ {
     m_cachedRootParent = 0;
     m_objectId = 0;
     m_template = objectTemplate;
@@ -609,7 +609,7 @@ Object::Object(const IObjectTemplate* objectTemplate)
 
  
 Object::~Object()
-{
+/* RECON: different 33:22752 33:46805 33:60985 */ {
     if ((m_flags & 0x20u) != 0 || m_objectCacheId != 0 || !m_isObjectDestroyed)
         objectLifecycleInvariantFailure();
     updateFlags(0, 0x17C18u);
@@ -620,7 +620,7 @@ Object::~Object()
     ::operator delete(m_invertedAbsoluteTransformation);
 }
 
-void Object::addRef() { ++m_refCount; }
+void Object::addRef() /* RECON: different 33:19158 */ { ++m_refCount; }
 int Object::getRef() { return m_refCount; }
 int Object::release()
 {
@@ -631,7 +631,7 @@ int Object::release()
 }
 
 void* Object::queryInterface(unsigned int iid) const
-{
+/* RECON: different 33:56356 */ {
     if (iid == IID_IBase || iid == IID_IObject)
         return const_cast<Object*>(this);
     if (iid == io::IID_IConsoleSaveable)
@@ -642,7 +642,7 @@ void* Object::queryInterface(unsigned int iid) const
 unsigned int Object::getClassID() const { return CID_Object; }
 
 void Object::init()
-{
+/* RECON: different 33:59296 */ {
     m_isObjectDestroyed = false;
     if (!m_template)
         return;
@@ -675,7 +675,7 @@ void Object::init()
 }
 
 void Object::disableCachedObject()
-{
+/* RECON: different 33:51889 */ {
     if ((m_flags & 0x20u) != 0 || getObjectCacheID() == 0)
         objectLifecycleInvariantFailure();
 
@@ -725,7 +725,7 @@ void Object::disableCachedObject()
 }
 
 void Object::enableCachedObject()
-{
+/* RECON: different 33:47489 */ {
     if ((m_flags & 0x20u) == 0 || getObjectCacheID() == 0)
         objectLifecycleInvariantFailure();
 
@@ -774,7 +774,7 @@ void Object::enableCachedObject()
 
  
 void Object::setObjectCacheID(unsigned int id)
-{
+/* RECON: different 33:30552 */ {
     m_objectCacheId = id;
     if (!id)
     {
@@ -787,7 +787,7 @@ void Object::setObjectCacheID(unsigned int id)
 
  
 void Object::destroy(bool force)
-{
+/* RECON: different 33:66967 */ {
     if (getObjectCacheID() != 0 || (m_flags & 0x20u) != 0)
         objectLifecycleInvariantFailure();
     if (m_isObjectDestroyed)
@@ -821,7 +821,7 @@ void Object::destroy(bool force)
 
  
 void Object::updateFlags(unsigned int set, unsigned int clear)
-{
+/* RECON: different 33:25415 */ {
     if ((set & 0x303C0000u) != 0)
         objectLifecycleInvariantFailure();
 
@@ -912,7 +912,7 @@ void Object::updateFlags(unsigned int set, unsigned int clear)
  
  
 bool Object::setComponent(unsigned int classId, IBase* component)
-{
+/* RECON: different 33:47540 */ {
     IObjectComponent* objectComponent = 0;
     if (component)
     {
@@ -1016,7 +1016,7 @@ bool Object::setComponent(unsigned int classId, IBase* component)
  
  
 IBase* Object::queryComponent(unsigned int classId, unsigned int interfaceId)
-{
+/* RECON: different 33:15806 */ {
     IBase* fast = 0;
     if (classId == IID_IPhysicsNode) fast = reinterpret_cast<IBase*>(m_physicsNode);
     else if (classId == IID_IResponsePhysics) fast = reinterpret_cast<IBase*>(m_responsePhysics);
@@ -1054,7 +1054,7 @@ IBase* Object::queryComponent(unsigned int classId, unsigned int interfaceId)
  
  
 IObject* findObjectWithName(IObject* object, const std::string& name)
-{
+/* RECON: different 33:25119 */ {
     if (object->getTemplate()->getName() == name)
         return object;
 
@@ -1081,7 +1081,7 @@ IObject* findObjectWithName(IObject* object, const std::string& name)
  
  
 bool isObjectCloseToGround(IObject* object, Vec3& outNormal, float margin)
-{
+/* RECON: different 33:19412 */ {
     const Vec3  pos    = object->getAbsolutePosition();           
     const float radius = object->getPhysicBoundingRadius();       
 
@@ -1142,12 +1142,12 @@ void Object::setName(const std::string& name)
 }
 
 const Vec3& Object::getAbsolutePosition() const
-{
+/* RECON: different 33:37292 */ {
     const Mat4& transform = Object::getAbsoluteTransformation();
     return *reinterpret_cast<const Vec3*>(&transform.m[12]);
 }
 void Object::setAbsolutePosition(const Vec3& p)
-{
+/* RECON: different 33:39601 */ {
     if (m_parent)
     {
         const Mat4& inverse = m_parent->getInvAbsoluteTransformation();
@@ -1182,9 +1182,9 @@ void Object::setAbsolutePosition(const Vec3& p)
     transformationWasUpdated(this);
 }
 const Vec3& Object::getAbsolutePositionSecondary() const { return m_absolutePositionSecondary; }
-void Object::setAbsolutePositionSecondary(const Vec3& p) { m_absolutePositionSecondary = p; }
+void Object::setAbsolutePositionSecondary(const Vec3& p) /* RECON: different 33:21945 */ { m_absolutePositionSecondary = p; }
 const Vec3& Object::getRotationSecondary() { return m_rotationSecondary; }
-void Object::setRotationSecondary(const Vec3& p) { m_rotationSecondary = p; }
+void Object::setRotationSecondary(const Vec3& p) /* RECON: different 33:14985 */ { m_rotationSecondary = p; }
 const Mat4& Object::getAbsoluteTransformation() const
 {
     Object* self = const_cast<Object*>(this);
@@ -1200,7 +1200,7 @@ const Mat4& Object::getAbsoluteTransformation() const
     return self->m_absoluteTransformation;
 }
 const Mat4& Object::getInvAbsoluteTransformation() const
-{
+/* RECON: different 33:15656 */ {
     Object* self = const_cast<Object*>(this);
     if (!self->m_invertedAbsoluteTransformation)
         self->m_invertedAbsoluteTransformation = new Mat4(Mat4::getIdentity());
@@ -1212,7 +1212,7 @@ const Mat4& Object::getInvAbsoluteTransformation() const
     return *self->m_invertedAbsoluteTransformation;
 }
 void Object::setAbsoluteTransformation(const Mat4& transform)
-{
+/* RECON: different 33:41888 */ {
     if (m_parent)
     {
         const Mat4 oldRelative = *m_relativeTransformation;
@@ -1231,7 +1231,7 @@ const Mat4& Object::getVisualAbsoluteTransformation() const
 
  
 float Object::getVisualBoundingRadius() const
-{
+/* RECON: different 33:32889 */ {
     Object* self = const_cast<Object*>(this);
     if ((self->m_flags & 1u) != 0)
     {
@@ -1317,7 +1317,7 @@ float Object::getVisualBoundingRadius() const
 }
 
 float Object::getPhysicBoundingRadius() const
-{
+/* RECON: different 33:29765 */ {
 #if DEDICATED && !defined(_MSC_VER)
      
     using namespace world::moment_arithmetic;
@@ -1380,7 +1380,7 @@ float Object::getPhysicBoundingRadius() const
 float Object::getBoundingRadiusModifier() const { return 0.0f; }
 
 LocalBoundingBox* Object::getFullBoundingBox()
-{
+/* RECON: different 33:28564 */ {
     if (!m_fullBoundingBox)
     {
         m_fullBoundingBox = new LocalBoundingBox;
@@ -1390,7 +1390,7 @@ LocalBoundingBox* Object::getFullBoundingBox()
 }
 
 LocalBoundingBox* Object::getMineBoundingBox()
-{
+/* RECON: different 33:45002 */ {
     if (!m_mineBoundingBox)
     {
         m_mineBoundingBox = new LocalBoundingBox;
@@ -1400,7 +1400,7 @@ LocalBoundingBox* Object::getMineBoundingBox()
 }
 
 bool Object::buildFullBoundingBox()
-{
+/* RECON: different 33:63488 */ {
     bool found = false;
     if (m_collisionMesh)
     {
@@ -1432,7 +1432,7 @@ bool Object::buildFullBoundingBox()
 }
 
 bool Object::buildMineBoundingBox()
-{
+/* RECON: different 33:29610 */ {
     bool found = false;
     if (m_collisionMesh &&
         (m_template->getClassID() == CID_SpringTemplate || (m_flags & 0x01000000u) != 0))
@@ -1478,7 +1478,7 @@ void Object::setUpdateFrequencyType(UpdateFreqencyType type) { m_updateFrequency
 int Object::getMaterial() const { return 0; }
 
 void Object::SetActiveLod(ObjectLodType lod)
-{
+/* RECON: different 33:50653 */ {
     void* geometry = m_geometry;
     if (geometry)
     {
@@ -1517,7 +1517,7 @@ void Object::SetActiveLod(ObjectLodType lod)
 }
 
 void Object::updateGeometry()
-{
+/* RECON: different 33:38384 */ {
     if (!m_geometry || (m_flags & 0x40000000u) == 0)
         return;
 
@@ -1547,12 +1547,12 @@ void Object::updateGeometry()
 }
 
 const Vec3& Object::getRelativePosition() const
-{
+/* RECON: different 33:65554 */ {
     const Mat4& transform = m_parent ? *m_relativeTransformation : m_absoluteTransformation;
     return *reinterpret_cast<const Vec3*>(&transform.m[12]);
 }
 void Object::setRelativePosition(const Vec3& position)
-{
+/* RECON: different 33:40988 */ {
     if (!m_parent)
         return;
     Mat4 replacement = *m_relativeTransformation;
@@ -1569,7 +1569,7 @@ const Mat4& Object::getRelativeTransformation() const
     return m_parent ? *m_relativeTransformation : m_absoluteTransformation;
 }
 void Object::setRelativeTransformation(const Mat4& transform)
-{
+/* RECON: different 33:67982 */ {
     if (!m_parent)
         return;
     if (translationDistanceSquared(*m_relativeTransformation, transform) > 0.0001f)
@@ -1580,7 +1580,7 @@ void Object::setRelativeTransformation(const Mat4& transform)
 
 IObject* Object::getChild() const { return m_child; }
 void Object::addChild(IObject* object)
-{
+/* RECON: different 33:30597 */ {
     for (IObject* ancestor = this; ancestor; ancestor = ancestor->getParent())
     {
         if (ancestor->getTemplate() == object->getTemplate())
@@ -1624,7 +1624,7 @@ void Object::addChild(IObject* object)
 }
 
 void Object::removeChild(IObject* object)
-{
+/* RECON: different 33:24843 */ {
     if (!object || !object_detail::LayoutAccess::parent(object))
         return;
 
@@ -1660,7 +1660,7 @@ void Object::addSibling(IObject* object)
 }
  
 void Object::removeSibling(IObject* object)
-{
+/* RECON: different 33:12822 */ {
     if (m_sibling == object)
     {
         m_sibling = object_detail::LayoutAccess::sibling(object);
@@ -1685,7 +1685,7 @@ void Object::removeSibling(IObject* object)
 }
  
 void Object::setParent(IObject* parent)
-{
+/* RECON: different 33:10757 */ {
     if (m_parent == parent)
         return;
     if (m_parent && parent)
@@ -1744,7 +1744,7 @@ bool Object::getNotInAI() const { return m_notInAI; }
  
  
 void Object::setNotInAI(bool notInAI)
-{
+/* RECON: different 33:46767 */ {
     std::string gameMode("gpm_cq");
     if (settings)
         gameMode = settings->stringGet(std::string("GSGameMode"), std::string("gpm_cq"));
@@ -1756,7 +1756,7 @@ void Object::setNotInAI(bool notInAI)
 }
 
 void Object::setLightSourceMask(int mask)
-{
+/* RECON: different 33:38437 */ {
     if (!m_geometry)
         return;
 #if defined(_MSC_VER)
@@ -1769,7 +1769,7 @@ void Object::setLightSourceMask(int mask)
 }
 
 int Object::getLightSourceMask() const
-{
+/* RECON: different 33:39013 */ {
     if (!m_geometry)
         return 7;
 #if defined(_MSC_VER)
@@ -1784,7 +1784,7 @@ int Object::getLightSourceMask() const
 bool Object::getDisableChildren() { return m_disableChildren; }
 
 void Object::setDisableChildren(bool disable)
-{
+/* RECON: different 33:57156 */ {
     m_disableChildren = disable;
     for (IObject* child = getChild(); child; child = child->getSibling())
         child->updateFlags(disable ? 1u : 0u, disable ? 0u : 1u);
@@ -1795,7 +1795,7 @@ void Object::setDisableChildren(bool disable)
  
  
 bool Object::makeScript(io::IStream* stream)
-{
+/* RECON: different 33:50855 */ {
     std::ostringstream script;
 
     script << "Object.create " << m_template->getName() << " " << std::endl;
@@ -1839,13 +1839,13 @@ bool Object::makeScript(io::IStream* stream)
 }
 
 void Object::updateFlagsRecursive(unsigned int set, unsigned int clear)
-{
+/* RECON: different 33:25414 */ {
     uf_recurseHelper(this, set, clear);
 }
 
  
 void Object::internalDestroyObject(IObject* object)
-{
+/* RECON: different 33:44922 */ {
     if (object_detail::LayoutAccess::parent(object))
         object_detail::LayoutAccess::parent(object)->removeChild(object);
     while (object->getChild()) internalDestroyObject(object->getChild());
@@ -1855,7 +1855,7 @@ void Object::internalDestroyObject(IObject* object)
 }
 
 void setBoundRadiusIsDirty(IObject* object)
-{
+/* RECON: different 33:56844 */ {
     IObject* last = object;
     for (IObject* current = object; current;
          current = object_detail::LayoutAccess::parent(current))

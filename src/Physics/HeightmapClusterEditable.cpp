@@ -1,4 +1,4 @@
-#line 1 "Physics/HeightmapClusterEditable.cpp"
+/* RECON: partial 33:3683 */ #line 1 "Physics/HeightmapClusterEditable.cpp"
  
  
 
@@ -41,28 +41,28 @@ namespace {
  
  
 int brushWord(uint32_t word)
-{ int value; std::memcpy(&value,&word,4); return value; }
+/* RECON: unverified */ { int value; std::memcpy(&value,&word,4); return value; }
 int brushAdd(int a,int b)
-{ return brushWord(static_cast<uint32_t>(a)+static_cast<uint32_t>(b)); }
+/* RECON: unverified */ { return brushWord(static_cast<uint32_t>(a)+static_cast<uint32_t>(b)); }
 int brushSub(int a,int b)
-{ return brushWord(static_cast<uint32_t>(a)-static_cast<uint32_t>(b)); }
+/* RECON: unverified */ { return brushWord(static_cast<uint32_t>(a)-static_cast<uint32_t>(b)); }
 struct BrushBox { int x0,x1,z0,z1; };
 BrushBox brushBox(int count,int size,int x,int z,float radius)
-{
+/* RECON: unverified */ {
     const int extent=brushWord(static_cast<uint32_t>(count)*static_cast<uint32_t>(size))/2;
     const int low=brushSub(0,extent),r=((int)(radius));
     const int x0=brushSub(x,r),x1=brushAdd(x,r),z0=brushSub(z,r),z1=brushAdd(z,r);
     { BrushBox ret_={x0>low?x0:low,x1>extent?extent:x1,z0>low?z0:low,z1>extent?extent:z1}; return ret_; }
 }
 int brushCount(int delta,float step)
-{ return ((int)(((float)((((static_cast<float>(delta)))/((step))))))); }
+/* RECON: unverified */ { return ((int)(((float)((((static_cast<float>(delta)))/((step))))))); }
 float brushRoot(float square)
-{
+/* RECON: unverified */ {
     const __typeof__(sqrtf(square)) root = sqrtf(square);
     return ((root)!=(root))?(::sqrtf(((float)(square)))):root;
 }
 float brushWeight(float distance,float inverse)
-{
+/* RECON: unverified */ {
     
     const float weight=(cosf(((float)(((((distance)*((inverse))))*((1.5707964f)))))));  
     return ((weight)>((0)))?weight:0.0f;
@@ -71,9 +71,9 @@ float brushWeight(float distance,float inverse)
 
 struct BoundaryClamp
 {
-    BoundaryClamp(float lowLimit, float highLimit) : low(lowLimit), high(highLimit) {}
+    BoundaryClamp(float lowLimit, float highLimit) : low(lowLimit), high(highLimit) /* RECON: unverified */ {}
     float operator()(float value) const
-    {
+    /* RECON: unverified */ {
         const float clamped = (value > low) ? value : low;
         return (clamped < high) ? clamped : high;
     }
@@ -85,7 +85,7 @@ struct BoundaryClamp
  
  
 void postHeightmapModified(float x0, float z0, float x1, float z1)
-{
+/* RECON: unverified */ {
     geom::HeightmapEventNode* node = new geom::HeightmapEventNode(100);
     Vec4 area;
     area.x = x0;
@@ -101,7 +101,7 @@ void postHeightmapModified(float x0, float z0, float x1, float z1)
  
  
 float randomRange(Random& random, float lo, float hi)
-{
+/* RECON: unverified */ {
     const float u = static_cast<float>(((random.getRaw() >> 7) | 1u) + 1u) * 0.000000059604645f;
     return (hi - lo) * u + lo;
 }
@@ -122,7 +122,7 @@ HeightmapClusterEditable::HeightmapClusterEditable()
  
  
 HeightmapClusterEditable::~HeightmapClusterEditable()
-{
+/* RECON: different 33:29316 33:30955 33:54479 */ {
 }
 
  
@@ -146,7 +146,7 @@ int  HeightmapClusterEditable::getRef() { return m_refCount; }
  
  
 int HeightmapClusterEditable::release()
-{
+/* RECON: different 33:15638 */ {
     const int refs = --m_refCount;
     if (refs == 0)
         delete static_cast<HeightmapCluster*>(this);
@@ -156,7 +156,7 @@ int HeightmapClusterEditable::release()
  
  
 void* HeightmapClusterEditable::queryInterface(unsigned int iid) const
-{
+/* RECON: different 33:27510 */ {
     HeightmapClusterEditable* self = const_cast<HeightmapClusterEditable*>(this);
     if (iid == IID_IHeightmapClusterEditable)
         return static_cast<IHeightmapClusterEditable*>(self);
@@ -180,7 +180,7 @@ float HeightmapClusterEditable::getSimulatedWaterDepth()           { return m_si
  
  
 void HeightmapClusterEditable::disable(bool disabled)
-{
+/* RECON: different 33:20748 */ {
     m_disabled = disabled;
     if (!disabled && m_primaryHeightmap)
     {
@@ -360,7 +360,7 @@ void HeightmapClusterEditable::addWorldScaledHeightInWorldCoords(float x, float 
  
  
 void HeightmapClusterEditable::_setHeight(float x, float z, float height)
-{
+/* RECON: different 33:57736 */ {
     const int half = m_clusterSize / 2;
     for (int sectorZ = -(m_clusterSize / 2); sectorZ <= half; ++sectorZ)
     {
@@ -430,7 +430,7 @@ void HeightmapClusterEditable::_setHeight(float x, float z, float height)
  
  
 void HeightmapClusterEditable::modifyHeight(int x, int z, float radius, float strength, int flags)
-{
+/* RECON: different 33:42358 */ {
 #if DEDICATED && !defined(_MSC_VER)
      
      
@@ -502,7 +502,7 @@ void HeightmapClusterEditable::modifyHeight(int x, int z, float radius, float st
  
 void HeightmapClusterEditable::setHeight(int x, int z, float radius, float strength, float height,
                                          int flags)
-{
+/* RECON: different 33:14000 */ {
 #if DEDICATED && !defined(_MSC_VER)
      
      
@@ -617,7 +617,7 @@ void HeightmapClusterEditable::setHeight(int x, int z, float radius, float stren
  
  
 void HeightmapClusterEditable::smooth(int x, int z, float radius, float strength, int flags)
-{
+/* RECON: different 33:16580 */ {
 #if DEDICATED && !defined(_MSC_VER)
      
      
@@ -749,7 +749,7 @@ void HeightmapClusterEditable::smooth(int x, int z, float radius, float strength
  
  
 void HeightmapClusterEditable::random(int x, int z, float radius, float strength, int flags)
-{
+/* RECON: different 33:29449 */ {
 #if DEDICATED && !defined(_MSC_VER)
      
      
@@ -822,7 +822,7 @@ void HeightmapClusterEditable::random(int x, int z, float radius, float strength
  
  
 void HeightmapClusterEditable::stitchEdges()
-{
+/* RECON: different 33:59159 */ {
 #if DEDICATED && !defined(_MSC_VER)
     
      
@@ -919,7 +919,7 @@ void HeightmapClusterEditable::stitchEdges()
  
  
 void HeightmapClusterEditable::smoothEdges(int width, float amplitude, float falloff)
-{
+/* RECON: different 33:46633 */ {
     const float band = static_cast<float>(width);
     IHeightmap* primary = getHeightmapInSector(0, 0);
     int size;
@@ -1114,7 +1114,7 @@ void HeightmapClusterEditable::smoothEdges(int width, float amplitude, float fal
  
  
 bool HeightmapClusterEditable::importSurroundingRawHeightMap(std::string fileName)
-{
+/* RECON: different 33:36603 */ {
     io::File file;
     file.open(fileName, (io::IFileSystem::FileMode)2, (io::IFileSystem::FileAccess)0, 0);
     if (!file.isOpen())
@@ -1180,7 +1180,7 @@ bool HeightmapClusterEditable::importSurroundingRawHeightMap(std::string fileNam
  
  
 bool HeightmapClusterEditable::save(const std::string& path)
-{
+/* RECON: different 33:42299 */ {
     std::string levelPath(path);
     if (levelPath.length() != 0)
     {

@@ -1,4 +1,4 @@
-#line 1 "Animation/BoneAnimation/Trigger.h"
+/* RECON: partial */ #line 1 "Animation/BoneAnimation/Trigger.h"
  
  
  
@@ -80,9 +80,9 @@ enum TriggerType
      
      
      
-    bool isRoot() const                              { return !m_isChild; }
-    void setPrio(int prio)                           { m_prio = prio; }
-    const std::vector<Trigger*>& getChildren() const { return m_children; }
+    bool isRoot() const                              /* RECON: unverified */ { return !m_isChild; }
+    void setPrio(int prio)                           /* RECON: unverified */ { m_prio = prio; }
+    const std::vector<Trigger*>& getChildren() const /* RECON: unverified */ { return m_children; }
 
      
      

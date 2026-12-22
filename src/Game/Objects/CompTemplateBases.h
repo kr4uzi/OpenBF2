@@ -1,4 +1,4 @@
-#line 1 "Game/Objects/CompTemplateBases.h"
+/* RECON: partial */ #line 1 "Game/Objects/CompTemplateBases.h"
  
  
  
@@ -87,26 +87,26 @@ class TargetCompTemplate : public IWeaponCompTemplate, public io::IConsoleSaveab
     virtual bool  makeScript(io::IStream*);
      
 
-    void setTargetInput(io::PlayerInputMap value) { m_targetInput = value; }
-    io::PlayerInputMap getTargetInput() const { return m_targetInput; }
+    void setTargetInput(io::PlayerInputMap value) /* RECON: unverified */ { m_targetInput = value; }
+    io::PlayerInputMap getTargetInput() const /* RECON: unverified */ { return m_targetInput; }
 
     void setOnLockChangeToWeapon(bool enabled, std::string weaponName);
-    bool getOnLockChangeToWeapon() const { return m_onLockChangeToWeapon; }
-    const std::string& getOnLockChangeToWeaponName() const { return m_onLockChangeToWeaponName; }
-    void setSendVehicleLockWarning(bool value) { m_sendVehicleLockWarning = value; }
-    bool getSendVehicleLockWarning() const { return m_sendVehicleLockWarning; }
-    void setConnectionEffect(const std::string& value) { m_connectionEffect = value; }
-    const std::string& getConnectionEffect() const { return m_connectionEffect; }
-    void setConnectionEffectOnlyWhenZoomed(bool value) { m_connectionEffectOnlyWhenZoomed = value; }
-    bool getConnectionEffectOnlyWhenZoomed() const { return m_connectionEffectOnlyWhenZoomed; }
-    void setMaxDistance(float value) { m_maxDistance = value; }
-    float getMaxDistance() const { return m_maxDistance; }
-    void setSetTargetAtMaxDistance(bool value) { m_setTargetAtMaxDistance = value; }
-    bool getSetTargetAtMaxDistance() const { return m_setTargetAtMaxDistance; }
-    void setUseCameraDirectionToTarget(bool value) { m_useCameraDirectionToTarget = value; }
-    bool getUseCameraDirectionToTarget() const { return m_useCameraDirectionToTarget; }
-    void setTargetSystem(TargetSystem value) { m_targetSystem = value; }
-    TargetSystem getTargetSystem() const { return m_targetSystem; }
+    bool getOnLockChangeToWeapon() const /* RECON: unverified */ { return m_onLockChangeToWeapon; }
+    const std::string& getOnLockChangeToWeaponName() const /* RECON: unverified */ { return m_onLockChangeToWeaponName; }
+    void setSendVehicleLockWarning(bool value) /* RECON: unverified */ { m_sendVehicleLockWarning = value; }
+    bool getSendVehicleLockWarning() const /* RECON: unverified */ { return m_sendVehicleLockWarning; }
+    void setConnectionEffect(const std::string& value) /* RECON: unverified */ { m_connectionEffect = value; }
+    const std::string& getConnectionEffect() const /* RECON: unverified */ { return m_connectionEffect; }
+    void setConnectionEffectOnlyWhenZoomed(bool value) /* RECON: unverified */ { m_connectionEffectOnlyWhenZoomed = value; }
+    bool getConnectionEffectOnlyWhenZoomed() const /* RECON: unverified */ { return m_connectionEffectOnlyWhenZoomed; }
+    void setMaxDistance(float value) /* RECON: unverified */ { m_maxDistance = value; }
+    float getMaxDistance() const /* RECON: unverified */ { return m_maxDistance; }
+    void setSetTargetAtMaxDistance(bool value) /* RECON: unverified */ { m_setTargetAtMaxDistance = value; }
+    bool getSetTargetAtMaxDistance() const /* RECON: unverified */ { return m_setTargetAtMaxDistance; }
+    void setUseCameraDirectionToTarget(bool value) /* RECON: unverified */ { m_useCameraDirectionToTarget = value; }
+    bool getUseCameraDirectionToTarget() const /* RECON: unverified */ { return m_useCameraDirectionToTarget; }
+    void setTargetSystem(TargetSystem value) /* RECON: unverified */ { m_targetSystem = value; }
+    TargetSystem getTargetSystem() const /* RECON: unverified */ { return m_targetSystem; }
 
 protected:
       volatile int m_refCount;

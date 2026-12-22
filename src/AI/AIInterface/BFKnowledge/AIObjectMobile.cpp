@@ -1,4 +1,4 @@
-#line 1 "AI/AIInterface/BFKnowledge/AIObjectMobile.cpp"
+/* RECON: partial 33:4292 */ #line 1 "AI/AIInterface/BFKnowledge/AIObjectMobile.cpp"
 #include "AIObjectMobile.h"
 
 #include <cmath>
@@ -27,7 +27,7 @@ namespace ai {
 namespace {
 
 IAIInformationCourier* informationCourier()
-{
+/* RECON: unverified */ {
     return static_cast<IAIInformationCourier*>(CommonSingletonServer::m_iaiInformationCourier);
 }
 
@@ -39,7 +39,7 @@ IAIInformationCourier* informationCourier()
 AIObjectMobile::AIObjectMobile(IAIObject* object, AITemplateMobile* aiTemplate)
     : IAIObjectMobile(object), m_unknown08(0), m_unknown0C(0), m_unknown10(0),
       m_template(aiTemplate), m_worldObject(object->getObject())
-{
+/* RECON: different 33:19491 33:43678 */ {
     m_portalCallback = checkPointer(new PortalEventCallback(this));
 }
 
@@ -47,7 +47,7 @@ AIObjectMobile::AIObjectMobile(IAIObject* object, AITemplateMobile* aiTemplate)
  
  
 AIObjectMobile::~AIObjectMobile()
-{
+/* RECON: different 33:18733 33:38324 33:43330 */ {
     if (m_worldObject->queryComponent(world::IID_IPortalPassing, world::IID_IPortalPassing))    
     {
         world::IPortalManager* const portals = static_cast<world::IPortalManager*>(world::portalManager);
@@ -65,14 +65,14 @@ int AIObjectMobile::getId() const
 }
 
 void AIObjectMobile::createInformationPlugIn(unsigned int handle, bool real)
-{
+/* RECON: different 33:54268 */ {
     static_cast<IInformationFactory*>(BFSingletonServer::m_iInformationFactory)
         ->requestInformationPlugin(handle, getId(), real);                          
 }
 
  
 void AIObjectMobile::init()
-{
+/* RECON: different 33:45412 */ {
     m_physicsNode = static_cast<world::IPhysicsNode*>(
         world::object_detail::LayoutAccess::physicsNode(m_worldObject));            
     informationCourier()->updateCurrentPolygon(m_object);                            
@@ -96,7 +96,7 @@ const Vec3& AIObjectMobile::getRotationalSpeed()
 
  
 float AIObjectMobile::getSpeedMagnitude()
-{
+/* RECON: different 33:55320 */ {
     const Vec3& speed = getSpeed();                                                  
     return static_cast<float>(std::sqrt(static_cast<double>(speed.x) * speed.x +
                                         static_cast<double>(speed.y) * speed.y +
@@ -170,7 +170,7 @@ float AIObjectMobile::getHearingProbabilityMin() const
  
  
 float AIObjectMobile::getSoundSphereRadius() const
-{
+/* RECON: different 33:21775 */ {
     const Vec3& velocity = m_physicsNode->getPositionalSpeed();                      
     const double speed = std::sqrt((static_cast<double>(velocity.x) * velocity.x +
                                     static_cast<double>(velocity.y) * velocity.y) +
@@ -188,7 +188,7 @@ float AIObjectMobile::getSoundSphereRadius() const
  
  
 IAIObject* AIObjectMobile::getSector() const
-{
+/* RECON: different 33:44546 */ {
     world::IPortalPassing* const passing = static_cast<world::IPortalPassing*>(
         m_worldObject->queryComponent(world::IID_IPortalPassing, world::IID_IPortalPassing));
     if (passing)
@@ -207,7 +207,7 @@ int AIObjectMobile::getLastPassedPortal() const
 
  
 void AIObjectMobile::positionChanged()
-{
+/* RECON: different 33:27211 */ {
     informationCourier()->updateCurrentPolygon(m_object);                            
 }
 
@@ -229,7 +229,7 @@ float AIObjectMobile::getSprintStamina() const
 
  
 void AIObjectMobile::PortalEventCallback::handleEvent(world::PortalEvent* event)
-{
+/* RECON: different 33:21449 */ {
     if (event->getType() == world::PORTAL_EVENT_ENTER_SECTOR)
         m_owner->m_lastPassedPortal = static_cast<int>(event->getPortalId());
     else if (event->getType() == world::PORTAL_EVENT_LEAVE_SECTOR)

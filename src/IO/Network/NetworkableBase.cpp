@@ -1,4 +1,4 @@
-#line 1 "IO/Network/NetworkableBase.cpp"
+/* RECON: partial 33:4585 */ #line 1 "IO/Network/NetworkableBase.cpp"
  
 
 #include "NetworkableBase.h"
@@ -47,7 +47,7 @@ void NetworkableBase::reset()
 
  
 bool NetworkableBase::makeRoomForNextUpdate(bool ghostActive)
-{
+/* RECON: different 33:34241 */ {
     bool full = ghostActive;
 
      

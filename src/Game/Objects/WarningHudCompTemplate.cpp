@@ -1,4 +1,4 @@
-#line 1 "Game/Objects/WarningHudCompTemplate.cpp"
+/* RECON: partial 33:2132 */ #line 1 "Game/Objects/WarningHudCompTemplate.cpp"
  
 
 #include "WarningHudCompTemplate.h"
@@ -25,7 +25,7 @@ WarningHudComp::WarningHudComp(WarningHudCompTemplate* componentTemplate)
 }
 
 WarningHudComp::~WarningHudComp()
-{
+/* RECON: different 33:21108 33:26343 33:30496 */ {
 }
 
 void WarningHudComp::addRef()
@@ -47,7 +47,7 @@ int WarningHudComp::release()
 }
 
 void* WarningHudComp::queryInterface(unsigned int iid) const
-{
+/* RECON: different 33:12355 */ {
     if (iid == IID_IBase || iid == IID_IObjectComponent || iid == IID_IWarningHudComp)
         return const_cast<WarningHudComp*>(this);
     return 0;
@@ -86,7 +86,7 @@ void WarningHudComp::handleUpdate(float)
  
  
 void WarningHudComp::setWarningState(WarningState state)
-{
+/* RECON: different 33:28802 */ {
     const int next = static_cast<int>(state);
     const int current = static_cast<int>(m_warningState);
 
@@ -141,7 +141,7 @@ WarningHudCompTemplate::WarningHudCompTemplate()
 }
 
 WarningHudCompTemplate::~WarningHudCompTemplate()
-{
+/* RECON: different 33:33000 33:34591 33:58316 */ {
 }
 
 void WarningHudCompTemplate::addRef()
@@ -163,7 +163,7 @@ int WarningHudCompTemplate::release()
 }
 
 void* WarningHudCompTemplate::queryInterface(unsigned int iid) const
-{
+/* RECON: different 33:37571 */ {
     WarningHudCompTemplate* self = const_cast<WarningHudCompTemplate*>(this);
     if (iid == IID_IBase || iid == IID_IObjectTemplateComponent ||
         iid == IID_IWarningHudCompTemplate)

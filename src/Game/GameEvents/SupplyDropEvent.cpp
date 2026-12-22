@@ -1,4 +1,4 @@
-#line 1 "Game/GameEvents/SupplyDropEvent.cpp"
+/* RECON: partial 33:499 */ #line 1 "Game/GameEvents/SupplyDropEvent.cpp"
 #include "SupplyDropEvent.h"
 
 #include "../../Core/IBase.h"
@@ -16,7 +16,7 @@ namespace {
 const int GESupplyDrop = 37;
 
 inline ISquadManager* squadManagerIface()
-{
+/* RECON: unverified */ {
     return static_cast<ISquadManager*>(squadManager);
 }
 
@@ -25,7 +25,7 @@ inline ISquadManager* squadManagerIface()
  
 SupplyDropEvent::SupplyDropEvent(float positionX, float positionZ, int team)
     : GameEvent()
-{
+/* RECON: unverified */ {
     m_position.x = positionX;
     m_position.y = positionZ;
      
@@ -35,14 +35,14 @@ SupplyDropEvent::SupplyDropEvent(float positionX, float positionZ, int team)
 }
 
 int SupplyDropEvent::getType() const
-{
+/* RECON: different 33:11785 */ {
     return GESupplyDrop;
 }
 
  
  
 bool SupplyDropEvent::executeServer(int connectionId)
-{
+/* RECON: different 33:29056 */ {
     if (!squadManager)
         return true;
 
@@ -77,7 +77,7 @@ bool SupplyDropEvent::deSerialize(io::BitStream* stream)
 } 
 
 bool SupplyDropEvent::serialize(io::BitStream* stream)
-{
+/* RECON: different 33:50017 */ {
     int type = getType();
     stream->writeBits(&type, gameEventTypeIdBitCount());
 

@@ -1,4 +1,4 @@
-#line 1 "Game/GameServer/VoipServerInternal.cpp"
+/* RECON: partial 33:974 */ #line 1 "Game/GameServer/VoipServerInternal.cpp"
  
  
  
@@ -31,14 +31,14 @@ void VoipServerInternalHookThread::init(BF2VoipServer::CBF2VoipServer* server, M
 }
 
 void VoipServerInternalHookThread::requestStop()
-{
+/* RECON: unverified */ {
     m_stopFlag = true;
 }
 
  
  
 void VoipServerInternalHookThread::run()
-{
+/* RECON: different 33:43210 */ {
     m_mutex->lock();
     if (!m_stopFlag)
     {
@@ -63,17 +63,17 @@ VoipServerInternal::VoipServerInternal()
     , m_hookThread()
     , m_server()
     , m_mutex()
-{
+/* RECON: different 33:18662 33:67545 */ {
 }
 
 VoipServerInternal::~VoipServerInternal()
-{
+/* RECON: different 33:51683 33:57317 */ {
 }
 
  
  
 void VoipServerInternal::Start(const std::string& password, unsigned int port)
-{
+/* RECON: different 33:37074 */ {
     m_server.Initialize(false);
     int instanceId = -1;
     m_server.CreateInstance(port, password, instanceId);
@@ -82,7 +82,7 @@ void VoipServerInternal::Start(const std::string& password, unsigned int port)
 }
 
 void VoipServerInternal::Stop()
-{
+/* RECON: different 33:58604 */ {
     m_mutex.lock();
     m_hookThread.requestStop();
     m_mutex.unlock();

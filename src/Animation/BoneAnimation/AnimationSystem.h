@@ -1,4 +1,4 @@
-#line 1 "Animation/BoneAnimation/AnimationSystem.h"
+/* RECON: partial */ #line 1 "Animation/BoneAnimation/AnimationSystem.h"
 
  
 
@@ -77,8 +77,8 @@ public:
      
      
      
-    BundleManager*  getBundleManager() const  { return m_bundleManager; }
-    TriggerManager* getTriggerManager() const { return m_triggerManager; }
+    BundleManager*  getBundleManager() const  /* RECON: unverified */ { return m_bundleManager; }
+    TriggerManager* getTriggerManager() const /* RECON: unverified */ { return m_triggerManager; }
 
     void setUseCameraSpring(bool use);
     bool getUseCameraSpring() const;

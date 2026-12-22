@@ -1,4 +1,4 @@
-#line 1 "Game/Objects/VehicleHudCompTemplate.cpp"
+/* RECON: partial 33:2119 */ #line 1 "Game/Objects/VehicleHudCompTemplate.cpp"
  
  
  
@@ -40,7 +40,7 @@ namespace {
  
  
 intptr_t resolveVehicleHudIcon(std::string name)
-{
+/* RECON: unverified */ {
 #if !DEDICATED
      
     if (hudManager && hudManager->getSystem())
@@ -52,7 +52,7 @@ intptr_t resolveVehicleHudIcon(std::string name)
 }
 
 IPlayerControlObject* findPlayerControlObject(IObject* object)
-{
+/* RECON: unverified */ {
     while (object)
     {
         IPlayerControlObject* pco = static_cast<IPlayerControlObject*>(
@@ -65,12 +65,12 @@ IPlayerControlObject* findPlayerControlObject(IObject* object)
 }
 
 IWeaponHudComp* cachedWeaponHud(IObject* object)
-{
+/* RECON: unverified */ {
     return static_cast<IWeaponHudComp*>(object_detail::LayoutAccess::weaponHudComponent(object));
 }
 
 IPostProcessComp* cachedPostProcess(IObject* object)
-{
+/* RECON: unverified */ {
     return static_cast<IPostProcessComp*>(object_detail::LayoutAccess::postProcessComponent(object));
 }
 
@@ -82,7 +82,7 @@ class VehicleHudComp : public IVehicleHudComp
 public:
     explicit VehicleHudComp(VehicleHudCompTemplate* componentTemplate)
         : m_refCount(1), m_template(componentTemplate), m_isPlayingPantingSound(false)
-    {
+    /* RECON: unverified */ {
          
     }
 
@@ -96,7 +96,7 @@ public:
         return remaining;
     }
     virtual void* queryInterface(unsigned int iid) const
-    {
+    /* RECON: different 33:56305 */ {
         if (iid == IID_IBase || iid == IID_IObjectComponent || iid == IID_IVehicleHudComp)
             return const_cast<VehicleHudComp*>(this);
         return 0;
@@ -110,7 +110,7 @@ public:
     virtual void handleUpdate(float) {}
 
     virtual int getGuiIndex(bool sprinting)
-    {
+    /* RECON: different 33:60183 */ {
         int cameraMode = 1;
         if (sprinting && m_template->getDisableOnSprint())
             return 0;
@@ -176,7 +176,7 @@ public:
     }
 
     virtual IPostProcessComp* getEnablePostProcessing(int guiIndex)
-    {
+    /* RECON: different 33:45619 */ {
         if (guiIndex == m_template->getGuiIndex()
             && guiIndex == m_template->getEnablePostProcessingOnGuiIndex())
         {
@@ -208,7 +208,7 @@ public:
     }
 
     virtual std::string getVehicleIcon(int index)
-    {
+    /* RECON: different 33:12487 */ {
         std::vector<std::string>::const_iterator icon = m_template->m_vehicleHudIcons.vehicleIcons.begin();
         std::string result;
         if (index < m_template->getVehicleIconNumber())
@@ -219,7 +219,7 @@ public:
     }
 
     virtual intptr_t getVehicleIconPtr(int index)
-    {
+    /* RECON: different 33:65132 */ {
         std::vector<intptr_t>::const_iterator icon =
             m_template->m_vehicleHudIcons.vehicleIconPtrs.begin();
         if (index < m_template->getVehicleIconNumber())
@@ -230,7 +230,7 @@ public:
     }
 
     virtual std::string getAbilityIcon(int index)
-    {
+    /* RECON: different 33:59539 */ {
         std::vector<std::string>::const_iterator icon = m_template->m_vehicleHudIcons.abilityIcons.begin();
         std::string result;
         if (index < m_template->getAbilityIconNumber())
@@ -241,7 +241,7 @@ public:
     }
 
     virtual intptr_t getAbilityIconPtr(int index)
-    {
+    /* RECON: different 33:20189 */ {
         std::vector<intptr_t>::const_iterator icon =
             m_template->m_vehicleHudIcons.abilityIconPtrs.begin();
         if (index < m_template->getAbilityIconNumber())
@@ -255,7 +255,7 @@ public:
     virtual bool getShowOnCamMode(int mode) { return m_template->getShowOnCamMode(mode); }
 
     virtual void playingPantingSound(bool)
-    {
+    /* RECON: unverified 33:31145 */ {
          
         g_bfSound->playSound(m_template->m_vehicleHudInfo.pantingSound);    
     }
@@ -263,7 +263,7 @@ public:
     virtual bool getIsPlayingPantingSound() { return m_isPlayingPantingSound; }
 
     virtual void playInjurySound()
-    {
+    /* RECON: unverified 33:23240 */ {
         g_bfSound->playSound(m_template->m_vehicleHudInfo.injurySound);     
     }
 
@@ -271,11 +271,11 @@ public:
     virtual VehicleHudIcons* getHudIcons() { return &m_template->m_vehicleHudIcons; }
  
     virtual VehicleHudInfo* getHudInfo() { return &m_template->m_vehicleHudInfo; }
-    virtual ~VehicleHudComp() {}
+    virtual ~VehicleHudComp() /* RECON: different 33:41999 33:53240 */ {}
 
 private:
     int ownGuiIndex(int cameraMode)
-    {
+    /* RECON: unverified */ {
         if (!m_template->getShowOnCamMode(cameraMode))
             return 0;
         return m_template->getGuiIndex();
@@ -291,7 +291,7 @@ private:
 VehicleHudCompTemplate::VehicleHudCompTemplate()
     : m_refCount(1), m_needsBuild(true), m_unknownString10(), m_unknownString14(),
       m_vehicleHudIcons()
-{
+/* RECON: different 33:50083 33:51743 */ {
      
     m_vehicleHudIcons.vehicleIcons.push_back(std::string());
     m_vehicleHudIcons.abilityIcons.push_back(std::string());
@@ -330,7 +330,7 @@ VehicleHudCompTemplate::VehicleHudCompTemplate()
     m_vehicleHudInfo.injurySound = "";
 }
 
-VehicleHudCompTemplate::~VehicleHudCompTemplate() {}
+VehicleHudCompTemplate::~VehicleHudCompTemplate() /* RECON: different 33:45173 33:60187 33:65295 */ {}
 void VehicleHudCompTemplate::addRef() { ++m_refCount; }
 int VehicleHudCompTemplate::getRef() { return m_refCount; }
 int VehicleHudCompTemplate::release()
@@ -341,7 +341,7 @@ int VehicleHudCompTemplate::release()
     return remaining;
 }
 void* VehicleHudCompTemplate::queryInterface(unsigned int iid) const
-{
+/* RECON: different 33:62705 */ {
     if (iid == IID_IBase || iid == IID_IObjectTemplateComponent || iid == IID_IVehicleHudCompTemplate)
         return const_cast<VehicleHudCompTemplate*>(this);
     if (iid == io::IID_IConsoleSaveable)
@@ -354,7 +354,7 @@ unsigned int VehicleHudCompTemplate::getClassID() const { return CID_VehicleHudC
 unsigned int VehicleHudCompTemplate::getInterfaceID() { return IID_IVehicleHudCompTemplate; }
  
 IObjectComponent* VehicleHudCompTemplate::createComponent()
-{
+/* RECON: different 33:37146 */ {
     if (m_needsBuild)
         m_needsBuild = false;
     return new VehicleHudComp(this);
@@ -383,7 +383,7 @@ std::string VehicleHudCompTemplate::getHudSid() { return m_vehicleHudInfo.hudSid
 
  
 void VehicleHudCompTemplate::setVehicleIcon(const std::string& value)
-{
+/* RECON: different 33:58557 */ {
     m_vehicleHudIcons.vehicleIcons.clear();
     m_vehicleHudIcons.vehicleIcons.push_back(value);
     m_vehicleHudIcons.vehicleIconPtrs.clear();
@@ -391,7 +391,7 @@ void VehicleHudCompTemplate::setVehicleIcon(const std::string& value)
 }
  
 void* VehicleHudCompTemplate::getVehicleIcon(int index)
-{
+/* RECON: different 33:59545 */ {
     std::vector<std::string>::iterator icon = m_vehicleHudIcons.vehicleIcons.begin();
     if (index < getVehicleIconNumber())
         icon += index;
@@ -399,7 +399,7 @@ void* VehicleHudCompTemplate::getVehicleIcon(int index)
 }
  
 void VehicleHudCompTemplate::addVehicleIcon(const std::string& value)
-{
+/* RECON: different 33:20038 */ {
     m_vehicleHudIcons.vehicleIcons.push_back(value);
     m_vehicleHudIcons.vehicleIconPtrs.push_back(resolveVehicleHudIcon(value));
 }
@@ -411,7 +411,7 @@ int VehicleHudCompTemplate::getVehicleIconNumber() const
 
  
 void VehicleHudCompTemplate::setAbilityIcon(const std::string& value)
-{
+/* RECON: different 33:13940 */ {
     m_vehicleHudIcons.abilityIcons.clear();
     m_vehicleHudIcons.abilityIcons.push_back(value);
     m_vehicleHudIcons.abilityIconPtrs.clear();
@@ -419,7 +419,7 @@ void VehicleHudCompTemplate::setAbilityIcon(const std::string& value)
 }
  
 void* VehicleHudCompTemplate::getAbilityIcon(int index)
-{
+/* RECON: different 33:29701 */ {
     std::vector<std::string>::iterator icon = m_vehicleHudIcons.abilityIcons.begin();
     if (index < getAbilityIconNumber())
         icon += index;
@@ -427,7 +427,7 @@ void* VehicleHudCompTemplate::getAbilityIcon(int index)
 }
  
 void VehicleHudCompTemplate::addAbilityIcon(const std::string& value)
-{
+/* RECON: different 33:41358 */ {
     m_vehicleHudIcons.abilityIcons.push_back(value);
     m_vehicleHudIcons.abilityIconPtrs.push_back(resolveVehicleHudIcon(value));
 }
@@ -458,10 +458,10 @@ void VehicleHudCompTemplate::setStandardHelpEnabled(bool value) { m_vehicleHudIn
  
 bool VehicleHudCompTemplate::getStandardHelpEnabled() { return m_vehicleHudInfo.standardHelpEnabled; }
  
-void VehicleHudCompTemplate::setVehicleIconPos(const Vec2& value) { m_vehicleHudInfo.vehicleIconPos = value; }
+void VehicleHudCompTemplate::setVehicleIconPos(const Vec2& value) /* RECON: different 33:64600 */ { m_vehicleHudInfo.vehicleIconPos = value; }
  
  
-Vec2 VehicleHudCompTemplate::getVehicleIconPos() { return m_vehicleHudInfo.vehicleIconPos; }
+Vec2 VehicleHudCompTemplate::getVehicleIconPos() /* RECON: different 33:56652 */ { return m_vehicleHudInfo.vehicleIconPos; }
  
 void VehicleHudCompTemplate::setHasTurretIcon(bool value) { m_vehicleHudInfo.hasTurretIcon = value; }
  
@@ -477,7 +477,7 @@ bool VehicleHudCompTemplate::getIsCoDriver() { return m_vehicleHudInfo.isCoDrive
 
  
 void VehicleHudCompTemplate::setShowOnCamMode(int mode)
-{
+/* RECON: different 33:52919 */ {
     m_vehicleHudInfo.showOnCamModes.clear();
     m_vehicleHudInfo.showOnCamModes.push_back(mode);
 }
@@ -485,7 +485,7 @@ void VehicleHudCompTemplate::setShowOnCamMode(int mode)
 void VehicleHudCompTemplate::addShowOnCamMode(int mode) { m_vehicleHudInfo.showOnCamModes.push_back(mode); }
  
 bool VehicleHudCompTemplate::getShowOnCamMode(int mode)
-{
+/* RECON: different 33:42721 */ {
     for (std::vector<int>::const_iterator it = m_vehicleHudInfo.showOnCamModes.begin();
          it != m_vehicleHudInfo.showOnCamModes.end(); ++it)
     {
@@ -497,7 +497,7 @@ bool VehicleHudCompTemplate::getShowOnCamMode(int mode)
 
  
 void VehicleHudCompTemplate::setMiniMapIcon(std::string value)
-{
+/* RECON: different 33:56743 */ {
     m_vehicleHudIcons.miniMapIcon = value;
     m_vehicleHudIcons.miniMapIconPtr = resolveVehicleHudIcon(value);
 }
@@ -505,7 +505,7 @@ void VehicleHudCompTemplate::setMiniMapIcon(std::string value)
 std::string VehicleHudCompTemplate::getMiniMapIcon() { return m_vehicleHudIcons.miniMapIcon; }
  
 void VehicleHudCompTemplate::setTypeIcon(std::string value)
-{
+/* RECON: different 33:67208 */ {
     m_vehicleHudIcons.typeIcon = value;
     m_vehicleHudIcons.typeIconPtr = resolveVehicleHudIcon(value);
 }
@@ -514,7 +514,7 @@ std::string VehicleHudCompTemplate::getTypeIcon() { return m_vehicleHudIcons.typ
 void VehicleHudCompTemplate::setMiniMapIconSize(int value) { m_vehicleHudInfo.miniMapIconSize = value; }
 int VehicleHudCompTemplate::getMiniMapIconSize() { return m_vehicleHudInfo.miniMapIconSize; }
 void VehicleHudCompTemplate::setMiniMapIconLeaderSize(std::string value)
-{
+/* RECON: different 33:56226 */ {
     m_vehicleHudInfo.miniMapIconLeaderSize = value;
     if (getLowerCase(value) == "small")
         m_vehicleHudInfo.miniMapIconLeaderSizeValue = 0;
@@ -530,7 +530,7 @@ std::string VehicleHudCompTemplate::getMiniMapIconLeaderSize()
 }
  
 void VehicleHudCompTemplate::setSpottedIcon(const std::string& value)
-{
+/* RECON: different 33:64388 */ {
     m_vehicleHudIcons.spottedIcon = value;
     m_vehicleHudIcons.spottedIconPtr = resolveVehicleHudIcon(value);
 }
@@ -577,7 +577,7 @@ void VehicleHudCompTemplate::setInjurySound(std::string value) { m_vehicleHudInf
 std::string VehicleHudCompTemplate::getInjurySound() { return m_vehicleHudInfo.injurySound; }
 
 bool VehicleHudCompTemplate::makeScript(io::IStream* stream)
-{
+/* RECON: different 33:42731 */ {
     std::ostringstream out;
     if (!m_vehicleHudInfo.hudName.empty())
         out << "ObjectTemplate.vehicleHud.hudName \"" << m_vehicleHudInfo.hudSid << "\"" << std::endl;
@@ -667,3 +667,4 @@ bool VehicleHudCompTemplate::makeScript(io::IStream* stream)
 }  
 }  
 }  
+/* RECON: missing 33:13137 dice::hfe::world::VehicleHudIcons::VehicleHudIcons */

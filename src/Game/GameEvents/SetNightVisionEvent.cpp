@@ -1,4 +1,4 @@
-#line 1 "Game/GameEvents/SetNightVisionEvent.cpp"
+/* RECON: partial 33:450 */ #line 1 "Game/GameEvents/SetNightVisionEvent.cpp"
 #include "SetNightVisionEvent.h"
 
 #include "../IGame.h"                             
@@ -24,19 +24,19 @@ SetNightVisionEvent::SetNightVisionEvent(int playerId, bool nightVision)
 }
 
 int SetNightVisionEvent::getType() const
-{
+/* RECON: different 33:47989 */ {
     return GESetNightVisionEvent;
 }
 
  
 void SetNightVisionEvent::executeClient()
-{
+/* RECON: different 33:41962 */ {
 }
 
  
  
 bool SetNightVisionEvent::executeServer(int connectionId)
-{
+/* RECON: unverified 33:19508 */ {
     if (!game->queryInterface(IID_IGameServer))
         return false;
 
@@ -53,7 +53,7 @@ bool SetNightVisionEvent::executeServer(int connectionId)
 
  
 bool SetNightVisionEvent::deSerialize(io::BitStream* stream)
-{
+/* RECON: different 33:33426 */ {
     int playerId = 0;
     stream->readBits(&playerId, 8);
     m_playerId = playerId;                                    
@@ -69,7 +69,7 @@ bool SetNightVisionEvent::deSerialize(io::BitStream* stream)
 }
 
 bool SetNightVisionEvent::serialize(io::BitStream* stream)
-{
+/* RECON: different 33:66246 */ {
     int type = getType();
     stream->writeBits(&type, gameEventTypeIdBitCount());
 

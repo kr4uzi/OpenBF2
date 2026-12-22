@@ -1,4 +1,4 @@
-#line 1 "IO/Console/Wrapper.h"
+/* RECON: partial */ #line 1 "IO/Console/Wrapper.h"
  
 #ifndef IO_CONSOLE_WRAPPER_H
 #define IO_CONSOLE_WRAPPER_H
@@ -10,7 +10,7 @@ namespace dice { namespace hfe { namespace console {
 class Wrapper : public ConsoleObject
 {
 public:
-    explicit Wrapper(Object* object) : m_object(object) {}
+    explicit Wrapper(Object* object) : m_object(object) /* RECON: unverified */ {}
     ~Wrapper() ;
     void* getObject() const ;
     const char* getObjectName() const ;

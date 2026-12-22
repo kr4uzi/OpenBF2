@@ -1,4 +1,4 @@
-#line 1 "AI/AIInterface/BFKnowledge/WeaponObject.cpp"
+/* RECON: partial 33:4395 */ #line 1 "AI/AIInterface/BFKnowledge/WeaponObject.cpp"
 
 #include "WeaponObject.h"
 #include "AdapterEventArithmetic.h"
@@ -38,10 +38,10 @@ namespace ai {
 
 namespace {
 
-IAIGame* game() { return static_cast<IAIGame*>(CommonSingletonServer::m_iaiGame); }
-const IBFTimer* timer() { return static_cast<const IBFTimer*>(CommonSingletonServer::m_iBFTimer); }
+IAIGame* game() /* RECON: unverified */ { return static_cast<IAIGame*>(CommonSingletonServer::m_iaiGame); }
+const IBFTimer* timer() /* RECON: unverified */ { return static_cast<const IBFTimer*>(CommonSingletonServer::m_iBFTimer); }
 IInformationFactory* factory()
-{
+/* RECON: unverified */ {
     return static_cast<IInformationFactory*>(BFSingletonServer::m_iInformationFactory);
 }
 
@@ -62,7 +62,7 @@ WeaponObject::WeaponObject(WeaponTemplate* weaponTemplate)
 
  
 WeaponObject::~WeaponObject()
-{
+/* RECON: different 33:22612 33:60781 */ {
 }
 
  
@@ -86,7 +86,7 @@ int WeaponObject::release()
 
  
 void* WeaponObject::queryInterface(unsigned int iid) const
-{
+/* RECON: different 33:53893 */ {
     if (iid == IID_IBase || iid == IID_IWeapon)
         return const_cast<WeaponObject*>(this);
     if (iid == world::IID_IObjectComponent)
@@ -96,7 +96,7 @@ void* WeaponObject::queryInterface(unsigned int iid) const
 
  
 void WeaponObject::init(world::IObject* object)
-{
+/* RECON: different 33:44759 */ {
     m_weaponObject = checkPointer(static_cast<world::IWeaponObject*>(
         object->queryInterface(world::IID_IWeaponObject)));
     if (m_template->m_initialized || game()->getIsPrecaching())                      
@@ -201,7 +201,7 @@ void WeaponObject::init(world::IObject* object)
  
  
 WeaponGuidingSystem WeaponObject::targetSystemToWeaponGuidingSystem(world::TargetSystem system) const
-{
+/* RECON: different 33:35712 */ {
     switch (system)
     {
     case world::TSHeatSeeking: return WGSHeatSeeking;
@@ -239,14 +239,14 @@ unsigned int WeaponObject::getInformation(int side, int ownSide)
 
  
 unsigned int WeaponObject::createInformation(int side, int ownSide)
-{
+/* RECON: different 33:26942 */ {
     return createInformation(timer()->getGameTime(), side, ownSide);
 }
 
  
  
 unsigned int WeaponObject::createInformation(double  , int side, int ownSide)
-{
+/* RECON: different 33:44978 */ {
     const unsigned int handle = m_information[side];
     if (checkIfInfoExists(handle))
         return handle;
@@ -258,7 +258,7 @@ unsigned int WeaponObject::createInformation(double  , int side, int ownSide)
 
  
 void WeaponObject::deleteInformation(int side)
-{
+/* RECON: different 33:55943 */ {
     if (m_information[side] != kNoInformation)
     {
         IAIInformationCourier* const courier =
@@ -271,7 +271,7 @@ void WeaponObject::deleteInformation(int side)
 
  
 void WeaponObject::deleteAllInformation()
-{
+/* RECON: unverified 33:66876 */ {
     const int sides = static_cast<IAISettings*>(CommonSingletonServer::m_iaiSettings)->getNSides() + 1;
     for (int side = 0; side < sides; ++side)
         deleteInformation(side);
@@ -280,7 +280,7 @@ void WeaponObject::deleteAllInformation()
  
  
 const Mat4& WeaponObject::getAbsoluteTransformation() const
-{
+/* RECON: different 33:34894 */ {
     world::IObject* const object =
         static_cast<world::IObject*>(m_weaponObject->queryInterface(world::IID_IObject));
     if (object)
@@ -395,7 +395,7 @@ bool WeaponObject::getBurst() const
  
  
 bool WeaponObject::refillAmmo(float fraction)
-{
+/* RECON: different 33:42318 */ {
     const int magSize = m_weaponObject->getMagSize();                                   
     const int mags = m_weaponObject->getMaxNrOfMags();                                  
     const int amount = static_cast<int>(static_cast<double>(magSize * mags) * fraction);
@@ -408,14 +408,14 @@ bool WeaponObject::refillAmmo(float fraction)
  
  
 bool WeaponObject::setFakeFire(bool  )
-{
+/* RECON: different 33:58503 */ {
     Debug(DebugTypeError, "AI/AIInterface/BFKnowledge/WeaponObject.cpp", 402, "")
         << "Make weapon use fake fire.";
     return false;
 }
 
 bool WeaponObject::getFakeFire() const
-{
+/* RECON: different 33:39096 */ {
     Debug(DebugTypeError, "AI/AIInterface/BFKnowledge/WeaponObject.cpp", 410, "")
         << "Make weapon use fake fire.";
     return false;
@@ -425,7 +425,7 @@ bool WeaponObject::getFakeFire() const
  
  
 float WeaponObject::calculateDeviation(float skill, double since)
-{
+/* RECON: different 33:19487 */ {
     const float unskilled = static_cast<float>(1.0 - static_cast<double>(skill));
     const float elapsed = static_cast<float>(timer()->getGameTime() - since);
     double remaining = static_cast<double>(m_template->m_deviationCorrectionTime) * unskilled - elapsed;
@@ -438,7 +438,7 @@ float WeaponObject::calculateDeviation(float skill, double since)
 
  
 bool WeaponObject::checkIfInfoExists(unsigned int handle)
-{
+/* RECON: different 33:40193 */ {
     return factory()->checkIfWeaponInfoExists(handle);                                  
 }
 
@@ -456,7 +456,7 @@ float WeaponObject::getReplenishRadius() const
  
  
 void WeaponObject::setBotSkill(float skill, double since, float scale)
-{
+/* RECON: different 33:60321 */ {
 #if DEDICATED && !defined(_MSC_VER)
     const double now=timer()->getGameTime();
     const float deviation=adapter_event_arithmetic::botDeviation(now,since,
@@ -474,7 +474,7 @@ void WeaponObject::setBotSkill(float skill, double since, float scale)
 
  
 bool WeaponObject::setTarget(unsigned int targetId)
-{
+/* RECON: different 33:51185 */ {
     if (!m_weaponObject->queryInterface(world::IID_IObject))
         return false;
     world::IObject* const target = gameLogic->getTargetObject(targetId);                
@@ -504,3 +504,5 @@ const std::string& WeaponObject::getName() const
 }  
 }  
 }  
+/* RECON: missing 33:46806 dice::hfe::ai::IWeapon::~IWeapon */
+/* RECON: missing 33:48502 dice::hfe::ai::IWeapon::~IWeapon */

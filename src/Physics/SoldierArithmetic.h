@@ -1,4 +1,4 @@
-#line 1 "Physics/SoldierArithmetic.h"
+/* RECON: partial */ #line 1 "Physics/SoldierArithmetic.h"
  
 #pragma once
 #include "../Platform/X87Compat.h"
@@ -11,10 +11,10 @@ namespace dice { namespace hfe { namespace world { namespace soldier_arithmetic 
 
  
 inline float cameraAngle(float delta,float modifier,float factor,float angle)
-{ return ((float)((((((((delta))*((modifier))))*((factor))))+((angle))))); }
+/* RECON: unverified */ { return ((float)((((((((delta))*((modifier))))*((factor))))+((angle))))); }
  
 inline float landedThreshold(unsigned int tick,float delay)
-{
+/* RECON: unverified */ {
 #if defined(BF2X87_NATIVE_EXTENDED)
      
      
@@ -28,24 +28,24 @@ inline float landedThreshold(unsigned int tick,float delay)
 }
  
 inline float smoothedInput(float input,float current,float rate)
-{ return (((((((input))-((current))))*((rate))))+((current))); }
+/* RECON: unverified */ { return (((((((input))-((current))))*((rate))))+((current))); }
  
 inline float poseSpeed(float target,float from,float progress,float duration,float& savedProgress)
-{
+/* RECON: unverified */ {
     const float product=(((((target))-((from))))*(progress));
     savedProgress=((float)(progress));
     return ((((product)/((duration))))+((from)));
 }
  
 inline Vec3 direction(const Vec3& forward,float forwardInput,const Vec3& strafe,float strafeInput)
-{
+/* RECON: unverified */ {
     return Vec3(((float)((((((forward.x))*((forwardInput))))+((((strafe.x))*((strafeInput))))))),
         ((float)((((((forward.y))*((forwardInput))))+((((strafe.y))*((strafeInput))))))),
         ((float)((((((forward.z))*((forwardInput))))+((((strafe.z))*((strafeInput))))))));
 }
  
 inline Vec3 skeletonPoint(const float* m,const Vec3& p)
-{
+/* RECON: unverified */ {
     return Vec3(((float)((((((((((m[4]))*((p.y))))+((((m[0]))*((p.x))))))+((((m[8]))*((p.z))))))+((m[12]))))),
         ((float)((((((((m[9]))*((p.z))))+((((((m[5]))*((p.y))))+((((m[1]))*((p.x))))))))+((m[13]))))),
         ((float)((((((((p.z))*((m[10]))))+((((((p.x))*((m[2]))))+((((p.y))*((m[6]))))))))+((m[14]))))));
@@ -53,7 +53,7 @@ inline Vec3 skeletonPoint(const float* m,const Vec3& p)
  
  
 inline int ammoGauge(float current,float maximum)
-{
+/* RECON: unverified */ {
     if (!(((maximum))>=((1)))) return 0;
     float value=(((((current))/((maximum))))*((15)));
     if ((((0))>(value))) value=(0);
@@ -63,7 +63,7 @@ inline int ammoGauge(float current,float maximum)
 }
  
 inline Vec3 frictionMean(const Vec3& previous,const Vec3& value,int count)
-{
+/* RECON: unverified */ {
     const float n=(static_cast<float>(count));
     const float px=(((previous.x))*(n)),py=(((previous.y))*(n)),pz=(((previous.z))*(n));
     const float x=((px)+((value.x))),y=((py)+((value.y))),z=((pz)+((value.z)));
@@ -74,13 +74,13 @@ inline Vec3 frictionMean(const Vec3& previous,const Vec3& value,int count)
 }
  
 inline float interpolate(float older,float newer,float blend)
-{ return ((float)((((older))+((((((newer))-((older))))*((blend))))))); }
+/* RECON: unverified */ { return ((float)((((older))+((((((newer))-((older))))*((blend))))))); }
  
 inline float heightStep(float height,float radius,int count)
-{ return ((float)((((((height))-(((radius)+(radius)))))/((static_cast<float>(count-1)))))); }
+/* RECON: unverified */ { return ((float)((((((height))-(((radius)+(radius)))))/((static_cast<float>(count-1)))))); }
  
 inline Vec3 impulseProjection(const Vec3& speed,const Vec3& normal)
-{
+/* RECON: unverified */ {
     const float x=(normal.x),y=(normal.y),z=(normal.z);
     const float nn=((((((y)*(y)))+(((x)*(x)))))+(((z)*(z))));
     if (!(((0.00000011920929f))>=(fabsf((((float)(nn))))))) {
@@ -92,11 +92,11 @@ inline Vec3 impulseProjection(const Vec3& speed,const Vec3& normal)
 }
  
 inline float materialMean(float first,float second)
-{ return ((float)((((((second))+((first))))*((0.5f))))); }
+/* RECON: unverified */ { return ((float)((((((second))+((first))))*((0.5f))))); }
  
  
 inline float frictionCap(float friction,float normal,bool kinetic)
-{
+/* RECON: unverified */ {
     const float n=(normal),n2=((n)*(n)),n5=((n)*(((n2)*(n2))));
     float coefficient=(((friction))*((kinetic ? 4.8000002f : 7.1999998f)));
     if (!kinetic) coefficient=(((float)(coefficient)));
@@ -106,7 +106,7 @@ inline float frictionCap(float friction,float normal,bool kinetic)
  
  
 inline bool clipFriction(Vec3& demand,float cap)
-{
+/* RECON: unverified */ {
     const float x=(demand.x),y=(demand.y),z=(demand.z);
     const float sq=((((((y)*(y)))+(((x)*(x)))))+(((z)*(z))));
     if (!(((sq)>((((cap))*((cap))))) && ((sq)>((0.0000010000001f))))) return false;
@@ -116,13 +116,13 @@ inline bool clipFriction(Vec3& demand,float cap)
 }
  
 inline bool canGoProne(float radius,float y,float clearance,float water,float timer0,float timer3)
-{
+/* RECON: unverified */ {
     return !((water)>((((((radius))+((y))))-((clearance)))))
         && (((timer0))<=((0))) && (((0))>=((timer3)));
 }
  
 inline float spring(float stiffness,float displacement,float dt,float minimum)
-{
+/* RECON: unverified */ {
     float step=(((((((displacement))*((displacement))))*((stiffness))))*((dt)));
     if ((((minimum))>(step))) step=(minimum);
     if ((((displacement))>((0)))) {

@@ -1,4 +1,4 @@
-#line 1 "Game/Python/py/PyArg.h"
+/* RECON: partial */ #line 1 "Game/Python/py/PyArg.h"
  
  
 
@@ -33,7 +33,7 @@ void* tokenControlBlock(ObjectToken* token);
  
 template <class T>
 int py_arg(PyObject* args, int index, T& out)
-{
+/* RECON: different 33:30976 33:60072 33:61897 and 1 more */ {
     if (PyErr_Occurred())
         return 1;                     
 

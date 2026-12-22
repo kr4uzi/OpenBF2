@@ -1,4 +1,4 @@
-#line 1 "Game/GameEvents/AmbientEffectAreaEvent.h"
+/* RECON: partial */ #line 1 "Game/GameEvents/AmbientEffectAreaEvent.h"
 #ifndef GAME_GAMEEVENTS_AMBIENTEFFECTAREAEVENT_H
 #define GAME_GAMEEVENTS_AMBIENTEFFECTAREAEVENT_H
 
@@ -19,8 +19,8 @@ public:
                            unsigned short objectNetId);
     AmbientEffectAreaEvent()
         : m_areaId(0), m_team(0), m_objectNetId(0), m_area(0)
-        { m_position.x = m_position.y = m_position.z = 0.0f; }
-    virtual ~AmbientEffectAreaEvent() {}
+        /* RECON: unverified */ { m_position.x = m_position.y = m_position.z = 0.0f; }
+    virtual ~AmbientEffectAreaEvent() /* RECON: different 33:25541 33:57374 */ {}
 
     virtual int getType() const { return GEAmbientEffectArea; }
     virtual void executeClient();

@@ -1,4 +1,4 @@
-#line 1 "Core/Random.h"
+/* RECON: partial */ #line 1 "Core/Random.h"
  
  
 
@@ -27,7 +27,7 @@ enum ContRandDist {
 class Random
 {
 public:
-    Random() : m_seed(0x759DC150u) {}
+    Random() : m_seed(0x759DC150u) /* RECON: unverified */ {}
 
     unsigned int getRaw();
     float getNormal();
@@ -43,7 +43,7 @@ struct RandomDistribution
         , variation(0.0f)
         , relative(false)
         , random()
-    {
+    /* RECON: unverified */ {
     }
 
     ContRandDist distribution;                  

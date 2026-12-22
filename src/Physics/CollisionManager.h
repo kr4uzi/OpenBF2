@@ -1,4 +1,4 @@
-#line 1 "Physics/CollisionManager.h"
+/* RECON: partial */ #line 1 "Physics/CollisionManager.h"
  
  
  
@@ -37,7 +37,7 @@ class ICollisionManager : public IBase
 public:
      
      
-    virtual ~ICollisionManager() {}
+    virtual ~ICollisionManager() /* RECON: unverified */ {}
 
     virtual void init()                                             = 0;    
     virtual void setUseDeferredLoading(bool on)                     = 0;    

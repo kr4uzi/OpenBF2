@@ -1,4 +1,4 @@
-#line 1 "Math/SmoothingArithmetic.h"
+/* RECON: partial */ #line 1 "Math/SmoothingArithmetic.h"
  
 #pragma once
 #include "../Platform/X87Compat.h"
@@ -11,7 +11,7 @@ namespace smoothing_arithmetic {
  
  
 inline float step(float current,float target,float* velocity,float smoothTime,float dt)
-{
+/* RECON: unverified */ {
     float time=(smoothTime);
 #if defined(BF2X87_NATIVE_EXTENDED)
      

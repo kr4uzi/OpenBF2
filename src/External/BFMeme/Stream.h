@@ -1,4 +1,4 @@
-#line 1 "External/BFMeme/Stream.h"
+/* RECON: partial */ #line 1 "External/BFMeme/Stream.h"
 // Stream visitor interface. Names, pointer/reference spelling, and some scalar signedness are [INFERRED].
 // Preserve the virtual declaration order.
 #ifndef BFMEME_STREAM_H
@@ -61,7 +61,7 @@ public:
 class DeletionStream : public Stream
 {
 public:
-    explicit DeletionStream(bool preserveNamed) : m_preserveNamed(preserveNamed) {}
+    explicit DeletionStream(bool preserveNamed) : m_preserveNamed(preserveNamed) /* RECON: unverified */ {}
     bool isPassive() override;                      // table949C70, 5A5E20
     bool streamCollection(System*, ObjectCollection*, const char*) override;
     bool streamObject(System*, Object*&, const char*, TypeDescriptor*) override;

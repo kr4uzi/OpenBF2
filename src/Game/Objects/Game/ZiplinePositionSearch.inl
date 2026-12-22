@@ -1,4 +1,4 @@
-#line 1 "Game/Objects/Game/ZiplinePositionSearch.inl"
+/* RECON: partial */ #line 1 "Game/Objects/Game/ZiplinePositionSearch.inl"
  
 
 static const float radius=.3f,up=1.5f;
@@ -8,7 +8,7 @@ int hitPart;
 ObjectFlagPredicator predicator(0x100u);
 const Vec3 result=fallback;
 for(unsigned pass=0;pass<2;++pass)
-{
+/* RECON: unverified */ {
     Vec3 shelf=start;
     for(int shelfIndex=0;shelfIndex<=1;++shelfIndex)
     {

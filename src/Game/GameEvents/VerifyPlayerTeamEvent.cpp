@@ -1,4 +1,4 @@
-#line 1 "Game/GameEvents/VerifyPlayerTeamEvent.cpp"
+/* RECON: partial 33:541 */ #line 1 "Game/GameEvents/VerifyPlayerTeamEvent.cpp"
 #include "../../IO/Input/Input.h"
 #include <iostream>
 #include "VerifyPlayerTeamEvent.h"
@@ -25,7 +25,7 @@ VerifyPlayerTeamEvent::VerifyPlayerTeamEvent(world::IPlayer* localPlayer, world:
     , m_localPlayerTeamId(static_cast<unsigned char>(localPlayer->getTeam()))
     , m_playerId(static_cast<unsigned char>(player->getId()))
     , m_localPlayerId(static_cast<unsigned char>(localPlayer->getId()))
-{
+/* RECON: different 33:42465 33:53192 */ {
 }
 
 void VerifyPlayerTeamEvent::logInfo(bool, int) {} 
@@ -61,7 +61,7 @@ bool VerifyPlayerTeamEvent::deSerialize(io::BitStream* stream)
 } 
 /* RECON_SIMILAR 33:58844 -> 33:12977 dice::hfe::LeaveSquadEvent::serialize(dice::hfe::io::BitStream*) [48/65] */
 bool VerifyPlayerTeamEvent::serialize(io::BitStream* stream)
-{
+/* RECON: different 33:58844 */ {
     int type = getType();
     stream->writeBits(&type, gameEventTypeIdBitCount());
 
@@ -84,13 +84,13 @@ bool VerifyPlayerTeamEvent::serialize(io::BitStream* stream)
 } 
 
 void VerifyPlayerTeamEvent::executeClient()
-{
+/* RECON: different 33:13990 */ {
     world::playerManager->getPlayerFromId(m_playerId);
     world::playerManager->getPlayerFromId(m_localPlayerId);
 } 
 
 bool VerifyPlayerTeamEvent::executeServer(int  )
-{
+/* RECON: different 33:49284 */ {
     world::IPlayer* player = world::playerManager->getPlayerFromId(m_playerId);
     world::IPlayer* local  = world::playerManager->getPlayerFromId(m_localPlayerId);
 

@@ -1,4 +1,4 @@
-#line 1 "Game/Objects/Game/ArtilleryHandler.cpp"
+/* RECON: partial 33:1223 */ #line 1 "Game/Objects/Game/ArtilleryHandler.cpp"
  
  
  
@@ -56,18 +56,18 @@ const int WeaponMessageFire = 7;
 class RCPredicator : public ObjectPredicator
 {
 public:
-    RCPredicator() : m_unused(0), m_flags(0) {}
+    RCPredicator() : m_unused(0), m_flags(0) /* RECON: unverified */ {}
 
     virtual bool predicate(IObject* object)
-    {
+    /* RECON: unverified */ {
         if (!object || !object->getTemplate())
             return false;
         return const_cast<IObjectTemplate*>(object->getTemplate())
                    ->queryImplementation(CID_RemoteControlledObjectTemplate) != 0;
     }
 
-    virtual unsigned int getFlags() const { return m_flags; }
-    virtual bool performCulling(IObject*) { return true; }
+    virtual unsigned int getFlags() const /* RECON: unverified */ { return m_flags; }
+    virtual bool performCulling(IObject*) /* RECON: unverified */ { return true; }
 
 private:
     int          m_unused;                           
@@ -75,12 +75,12 @@ private:
 };
 
 IArmorGLComp* armorOf(IObject* object)
-{
+/* RECON: unverified */ {
     return static_cast<IArmorGLComp*>(object->getArmorComponent());
 }
 
 void normalizeRetail(Vec3& value)
-{
+/* RECON: unverified */ {
     const float lengthSquared =
         value.x * value.x + value.y * value.y + value.z * value.z;
     if (std::fabs(lengthSquared - 1.0f) < FLT_EPSILON)
@@ -108,7 +108,7 @@ typedef float ParabolicDistance;
 
  
 ParabolicDistance calcParabellicXDistance(float gravity, float velocity, float angle, float height)
-{
+/* RECON: unverified */ {
 #if DEDICATED && !defined(_MSC_VER)
      
     const float sine = sinf(angle);  
@@ -134,7 +134,7 @@ struct ArtilleryHudPayload
 
  
 ArtilleryManager::ArtilleryManager()
-{
+/* RECON: different 33:13962 33:51956 */ {
     m_handlers[0] = 0;
     m_handlers[1] = 0;
     if (!artilleryManager)
@@ -142,7 +142,7 @@ ArtilleryManager::ArtilleryManager()
 }
 
 ArtilleryManager::~ArtilleryManager()
-{
+/* RECON: different 33:53538 33:66315 */ {
     if (m_handlers[0])
         delete m_handlers[0];
     if (m_handlers[1])
@@ -160,7 +160,7 @@ void ArtilleryManager::update(float deltaTime)
 }
 
 void ArtilleryManager::init()
-{
+/* RECON: different 33:28421 */ {
     if (m_handlers[0])
         delete m_handlers[0];
     if (m_handlers[1])
@@ -170,7 +170,7 @@ void ArtilleryManager::init()
 }
 
 void ArtilleryManager::removeAll()
-{
+/* RECON: different 33:26845 */ {
     if (m_handlers[0])
         delete m_handlers[0];
     if (m_handlers[1])
@@ -180,7 +180,7 @@ void ArtilleryManager::removeAll()
 }
 
 void ArtilleryManager::reset()
-{
+/* RECON: unverified 33:53610 */ {
     if (gameLogic)
     {
         removeAll();
@@ -206,7 +206,7 @@ ArtilleryHandler::ArtilleryHandler(int team)
     , m_activationScale(2.0f)
     , m_fireDelayTicks(60)
     , m_missionActive(false)
-{
+/* RECON: different 33:20738 33:66024 */ {
     findArtilleryPieces();
 
     TargetObjectTemplate* objectTemplate = static_cast<TargetObjectTemplate*>(
@@ -238,14 +238,14 @@ ArtilleryHandler::ArtilleryHandler(int team)
 }
 
 ArtilleryHandler::~ArtilleryHandler()
-{
+/* RECON: different 33:39720 33:49153 33:64187 */ {
     IObject* target = m_targetObject.get();
     if (target)
         game->destroyObject(target);
 }
 
 void ArtilleryHandler::findArtilleryPieces()
-{
+/* RECON: different 33:53143 */ {
     m_artillery.clear();
 
     typedef std::map<unsigned int, IObject*> RemoteObjectMap;
@@ -282,7 +282,7 @@ void ArtilleryHandler::findArtilleryPieces()
 
  
 void ArtilleryHandler::findHelperObjects(ArtilleryObjectStruct& artillery)
-{
+/* RECON: different 33:19587 */ {
     std::vector<IObject*> children;
     RCPredicator predicator;
 
@@ -308,7 +308,7 @@ void ArtilleryHandler::findHelperObjects(ArtilleryObjectStruct& artillery)
 }
 
 void ArtilleryHandler::update(float deltaTime)
-{
+/* RECON: different 33:14673 */ {
      
      
     if (m_firePending && static_cast<unsigned int>(m_fireAtTick) <
@@ -347,7 +347,7 @@ void ArtilleryHandler::update(float deltaTime)
 }
 
 bool ArtilleryHandler::setTarget(Vec2& target)
-{
+/* RECON: different 33:22138 */ {
     IHeightmapCluster* cluster = static_cast<IHeightmapCluster*>(heightmapCluster);
 #if DEDICATED && !defined(_MSC_VER)
     const float terrainHeight = ((float)(cluster->getHeightInWorldCoords(target.x, target.y)));  
@@ -373,7 +373,7 @@ bool ArtilleryHandler::setTarget(Vec2& target)
 }
 
 bool ArtilleryHandler::setTarget(IObject* target)
-{
+/* RECON: different 33:56851 */ {
     int attempts = 0;
     int successes = 0;
 
@@ -442,7 +442,7 @@ bool ArtilleryHandler::calcArtilleryAngles(Vec3& from, Vec3& to, float velocity,
                                             Vec3& projectileDirection,
                                             Vec3& horizontalDirection,
                                             Vec3& verticalDirection)
-{
+/* RECON: different 33:41522 */ {
     Vec3 direction;
 #if DEDICATED && !defined(_MSC_VER)
     direction = artillery_arithmetic::direction(from, to);
@@ -550,7 +550,7 @@ std::atan
 }
 
 void ArtilleryHandler::requestFire()
-{
+/* RECON: different 33:28015 */ {
      
      
     if (static_cast<unsigned int>(WorldPref::getTickCount()) -
@@ -570,13 +570,13 @@ void ArtilleryHandler::requestFire()
 }
 
 void ArtilleryHandler::failedFire()
-{
+/* RECON: different 33:59999 */ {
     const Vec3 zero = Vec3::getZero();
     reportFire(zero, false);
 }
 
 void ArtilleryHandler::reportFire(const Vec3& position, bool accepted)
-{
+/* RECON: different 33:44130 */ {
     IPlayer* const localHuman = playerManager->getLocalHumanPlayer();
     const std::list<IPlayer*>& players = playerManager->getPlayers(m_team);
 
@@ -602,7 +602,7 @@ void ArtilleryHandler::reportFire(const Vec3& position, bool accepted)
 }
 
 void ArtilleryHandler::doFire()
-{
+/* RECON: different 33:41203 */ {
     if (m_missionActive)
     {
         m_firePending = true;
@@ -657,7 +657,7 @@ void ArtilleryHandler::doFire()
 }
 
 bool ArtilleryHandler::haveAnyArtillery()
-{
+/* RECON: different 33:47882 */ {
     int count = 0;
     for (std::list<ArtilleryObjectStruct>::iterator it = m_artillery.begin();
          it != m_artillery.end(); ++it)
@@ -676,3 +676,8 @@ bool ArtilleryHandler::haveAnyArtillery()
 }  
 }  
 }  
+/* RECON: missing 33:17927 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world16ArtilleryManager10m_instanceE::RCPredicator::getFlags */
+/* RECON: missing 33:20136 _ZNSt4listIN4dice3hfe5world21ArtilleryObjectStructESaIS3_EE5eraseESt14_List_iteratorIS3_RS3_PS3_E */
+/* RECON: missing 33:20689 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world16ArtilleryManager10m_instanceE::RCPredicator::performCulling */
+/* RECON: missing 33:33211 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world16ArtilleryManager10m_instanceE::RCPredicator::predicate */
+/* RECON: missing 33:50070 _ZNSt4listIN4dice3hfe5world21ArtilleryObjectStructESaIS3_EE6resizeEjRKS3_ */

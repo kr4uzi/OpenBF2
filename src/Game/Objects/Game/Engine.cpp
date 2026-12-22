@@ -1,4 +1,4 @@
-#line 1 "Game/Objects/Game/Engine.cpp"
+/* RECON: partial 33:2648 */ #line 1 "Game/Objects/Game/Engine.cpp"
  
  
  
@@ -42,7 +42,7 @@ extern IBase* heightmapCluster;
 namespace {
 #if DEDICATED && !defined(_MSC_VER)
     float trackRotationRatio(float rotation, float maximum)
-    {
+    /* RECON: unverified */ {
          
          
         return (((maximum))>((0)))
@@ -51,7 +51,7 @@ namespace {
      
      
     float trackTurnLimit(float sum, int count, float speed)
-    {
+    /* RECON: unverified */ {
         
         const float divisor = static_cast<float>(count > 0 ? count : 1);
         return ((float)((((((sum))/((divisor))))*((speed)))));
@@ -61,7 +61,7 @@ namespace {
      
      
     float trackTurn(float ratio, float acceleration, float sum, int count, float input)
-    {
+    /* RECON: unverified */ {
         
         const float divisor = static_cast<float>(count > 0 ? count : 1);
         const float turn = (((((ratio))*((acceleration))))*((((sum))/((divisor)))));
@@ -69,7 +69,7 @@ namespace {
     }
 
     Vec3 addTrackTurn(const Vec3& acceleration, float turn)
-    {
+    /* RECON: unverified */ {
         
          
         return Vec3(((float)((((acceleration.x))+((0))))),
@@ -85,7 +85,7 @@ namespace {
         const float* sum;
         const int* count;
         TrackTurnFields operator()() const
-        {
+        /* RECON: unverified */ {
             TrackTurnFields fields = { *acceleration, *sum, *count };
             return fields;
         }
@@ -93,7 +93,7 @@ namespace {
     template<class Node, class Reload>
     TrackTurnResult applyTrackTurn(float ratio, float sum, int count,
         float speedLimit, float input, Node& node, Reload reload)
-    {
+    /* RECON: unverified */ {
          
         TrackTurnResult result={trackTurnLimit(sum,count,speedLimit),0.0f,false};
         if ((((result.threshold))>(fabsf((node.getRotationalSpeed().y)))))
@@ -124,28 +124,28 @@ namespace {
     float* const g_phyTankEngineInertia = hfe::Vars::getFloat("phy-tank-engine-inertia", 0.07f);
 
     inline float clampFloat(float value, float low, float high)
-    {
+    /* RECON: unverified */ {
         return value < low ? low : (value > high ? high : value);
     }
 
     inline float length3(const Vec3& value)
-    {
+    /* RECON: unverified */ {
         return std::sqrt(value.x * value.x + value.y * value.y + value.z * value.z);
     }
 
     inline float dot3(const Vec3& a, const Vec3& b)
-    {
+    /* RECON: unverified */ {
         return a.x * b.x + a.y * b.y + a.z * b.z;
     }
 
     inline Vec3 scaled(const Vec3& value, float factor)
-    {
+    /* RECON: unverified */ {
         Vec3 out( value.x * factor, value.y * factor, value.z * factor );
         return out;
     }
 
     IPlayerControlObject* findParentPlayerControlObject(IObject* object)
-    {
+    /* RECON: unverified */ {
         while (object)
         {
             if (void* const pco = object->queryInterface(IID_IPlayerControlObject))
@@ -156,7 +156,7 @@ namespace {
     }
 
     inline void windAffectorSetActive(IObjectComponent* windAffector, bool active)
-    {
+    /* RECON: unverified */ {
         static_cast<IWindAffector*>(windAffector)->setIsActive(active);
     }
 }
@@ -172,7 +172,7 @@ Engine::~Engine() {}
 
  
 void Engine::reset()
-{
+/* RECON: different 33:30795 */ {
     m_dword214 = 0;
     m_dword210 = 0;
     m_trackContact = 0;
@@ -185,7 +185,7 @@ void Engine::reset()
  
  
 void Engine::handleUpdate(float dt, unsigned int flags)
-{
+/* RECON: different 33:56834 */ {
 #if DEDICATED && !defined(_MSC_VER)
     using namespace engine_arithmetic;
 #endif
@@ -524,7 +524,7 @@ void Engine::handleUpdate(float dt, unsigned int flags)
  
  
 void Engine::updatePhysics(float dt)
-{
+/* RECON: different 33:34123 */ {
 #if DEDICATED && !defined(_MSC_VER)
 #include "EnginePhysics.inl"
 #else
@@ -774,7 +774,7 @@ void Engine::updatePhysics(float dt)
 
  
 LiveScalar Engine::getAirDensity(float height) const
-{
+/* RECON: different 33:21538 */ {
 #if DEDICATED && !defined(_MSC_VER)
     return engine_arithmetic::airDensity(height,
         (static_cast<IPhysicsSystem*>(basicPhysicsSystem)->getAirDensityZeroAtHeight()));
@@ -791,7 +791,7 @@ LiveScalar Engine::getAirDensity(float height) const
  
  
 LiveScalar Engine::forceIntoEngine(float input)
-{
+/* RECON: different 33:20663 */ {
 #if DEDICATED && !defined(_MSC_VER)
      
     using namespace engine_arithmetic;
@@ -830,7 +830,7 @@ float Engine::getCurrentTorque() const  { return (m_template->getTorque(m_input)
  
  
 float Engine::getMeanTrackFriction() const
-{
+/* RECON: unverified */ {
     const int count = m_dword214 < 1 ? 1 : m_dword214;
     return (((m_dword210))/((count)));
 }
@@ -849,7 +849,7 @@ void Engine::resetTrackFriction()
  
  
 void Engine::feedbackLoop(Vec3 force, const Vec3& direction)
-{
+/* RECON: different 33:29175 */ {
     
      
      
@@ -952,7 +952,7 @@ void Engine::setTrackHasContact(float side)
 
  
 LiveScalar Engine::getSlope()
-{
+/* RECON: different 33:67351 */ {
 #if DEDICATED && !defined(_MSC_VER)
      
     using namespace engine_arithmetic;
@@ -971,3 +971,6 @@ LiveScalar Engine::getSlope()
 }  
 }  
 }  
+/* RECON: missing 33:20471 dice::hfe::world::EngineBase::setGearChange */
+/* RECON: missing 33:32201 dice::hfe::world::EngineBase::getGearRatio */
+/* RECON: missing 33:33105 dice::hfe::world::EngineBase::getGearChange */

@@ -1,4 +1,4 @@
-#line 1 "Game/Objects/Game/ExitArithmetic.h"
+/* RECON: partial */ #line 1 "Game/Objects/Game/ExitArithmetic.h"
  
 #pragma once
 #include "../../../Physics/DragArithmetic.h"
@@ -8,7 +8,7 @@ namespace dice { namespace hfe { namespace world { namespace exit_arithmetic {
 
  
 inline int parachuteTrigger(float y, float height, float timer, float openHeight)
-{
+/* RECON: unverified */ {
     const float clearance=(((y))-(height));
     if ((((timer))>((0)))) return 4;
     return (((openHeight))>(clearance)) ? 2 : 1;
@@ -16,7 +16,7 @@ inline int parachuteTrigger(float y, float height, float timer, float openHeight
  
  
 inline Vec3 outward(const Vec3& exit,const Vec3& position)
-{
+/* RECON: unverified */ {
     const drag_arithmetic::Vector v={(((exit.x))-((position.x))),
         (((exit.y))-((position.y))),(((exit.z))-((position.z)))};
     Vec3 result(((float)(v.x)),((float)(v.y)),((float)(v.z)));
@@ -29,10 +29,10 @@ inline Vec3 outward(const Vec3& exit,const Vec3& position)
         ((float)(((inverse)*((result.z))))));
 }
  
-inline float clearance(float y) { return ((float)((((y))-((0.5f))))); }
+inline float clearance(float y) /* RECON: unverified */ { return ((float)((((y))-((0.5f))))); }
  
 inline void supportRay(const Vec3& exit,const Vec3& direction,Vec3& start,Vec3& end)
-{
+/* RECON: unverified */ {
     const float x=(((((direction.x))*((0.25f))))+((exit.x)));
     const float y=(((((direction.y))*((0.25f))))+((exit.y)));
     const float z=(((((0.25f))*((direction.z))))+((exit.z)));
@@ -41,7 +41,7 @@ inline void supportRay(const Vec3& exit,const Vec3& direction,Vec3& start,Vec3& 
 }
  
 inline Vec3 transformed(const float* m,const Vec3& p)
-{
+/* RECON: unverified */ {
     return Vec3(((float)((((((((((m[4]))*((p.y))))+((((m[0]))*((p.x))))))+((((m[8]))*((p.z))))))+((m[12]))))),
         ((float)((((((((m[9]))*((p.z))))+((((((m[5]))*((p.y))))+((((m[1]))*((p.x))))))))+((m[13]))))),
         ((float)((((((((p.z))*((m[10]))))+((((((p.y))*((m[6]))))+((((p.x))*((m[2]))))))))+((m[14]))))));

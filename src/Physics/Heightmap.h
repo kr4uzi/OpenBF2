@@ -1,4 +1,4 @@
-#line 1 "Physics/Heightmap.h"
+/* RECON: partial */ #line 1 "Physics/Heightmap.h"
  
  
  
@@ -27,7 +27,7 @@ class IHeightmap : public IBase
 {
 public:
      
-    virtual ~IHeightmap() {}                                               
+    virtual ~IHeightmap() /* RECON: unverified */ {}                                               
 
      
     virtual bool  loadHeightData(const std::string& name)          = 0;    

@@ -1,4 +1,4 @@
-#line 1 "Game/Objects/Networkables/TriggerableTargetNetworkable.cpp"
+/* RECON: partial 33:2265 */ #line 1 "Game/Objects/Networkables/TriggerableTargetNetworkable.cpp"
  
  
 
@@ -18,9 +18,9 @@
 namespace dice {
 namespace hfe {
 namespace {
-Vec3 triggerableStatsColour() { const Vec3 colour(255,0,0); return colour; }
+Vec3 triggerableStatsColour() /* RECON: unverified */ { const Vec3 colour(255,0,0); return colour; }
 void writeTriggerVector(io::BitStream& stream,const float* values)
-{
+/* RECON: unverified */ {
     const Vec3 vector(values[0],values[1],values[2]);
     if (stream.hasCompressionVector())
         stream.writeCompressedVector(vector,stream.getCompressionVector(),0.001f);
@@ -34,7 +34,7 @@ void writeTriggerVector(io::BitStream& stream,const float* values)
     }
 }
 void writeTriggerInteger(io::BitStream& stream,int value)
-{
+/* RECON: unverified */ {
     const unsigned int encoded=static_cast<unsigned int>(value)+1u;
     if (encoded>65u)
     {
@@ -45,7 +45,7 @@ void writeTriggerInteger(io::BitStream& stream,int value)
     else stream.writeBits(&encoded,7);
 }
 void triggerReadError(io::BitStream& stream,int line)
-{
+/* RECON: unverified */ {
     Debug(DEBUGTYPE_6,"Game/Objects/Networkables/TriggerableTargetNetworkable.cpp",line,"")
         << formatString("error reading data");
     stream.clearError();
@@ -56,17 +56,17 @@ io::RegistredNetworkStats TriggerableTargetNetworkable::m_stats(
  
 TriggerableTargetNetworkable::UPDATE::UPDATE()
     : time(0),used(0),field14C(0),field154(0)
-{
+/* RECON: different 33:33551 33:46200 */ {
     position[0]=0; position[1]=0; position[2]=0;
     rotation[0]=0; rotation[1]=0; rotation[2]=0;
 }
-TriggerableTargetNetworkable::TriggerableTargetNetworkable() : m_refCount(1),m_records(0) {}
+TriggerableTargetNetworkable::TriggerableTargetNetworkable() : m_refCount(1),m_records(0) /* RECON: different 33:19157 33:24769 */ {}
 TriggerableTargetNetworkable::~TriggerableTargetNetworkable()
-{
+/* RECON: different 33:39009 33:43724 33:64004 */ {
     if (m_records) delete[] m_records;
 }
 IBase* TriggerableTargetNetworkable::create(unsigned int iid,IBase* outer)
-{
+/* RECON: different 33:18333 */ {
     if (outer) return 0;
     TriggerableTargetNetworkable* self=new TriggerableTargetNetworkable();
     IBase* result=static_cast<IBase*>(self->queryInterface(iid));
@@ -82,7 +82,7 @@ int TriggerableTargetNetworkable::release()
     return result;
 }
 void* TriggerableTargetNetworkable::queryInterface(unsigned int iid) const
-{
+/* RECON: different 33:29147 */ {
     TriggerableTargetNetworkable* self=const_cast<TriggerableTargetNetworkable*>(this);
     if (iid==IID_IBase || iid==io::IID_INetworkable) return static_cast<io::INetworkable*>(self);
     if (iid==io::IID_INetworkableObject) return static_cast<io::INetworkableObject*>(self);
@@ -95,14 +95,14 @@ bool TriggerableTargetNetworkable::init(void* object)
     m_records=new Record[4];
     return true;  
 }
-bool TriggerableTargetNetworkable::getIsUpdateValid(unsigned int slot) { return m_records[slot].used!=0; }
+bool TriggerableTargetNetworkable::getIsUpdateValid(unsigned int slot) /* RECON: different 33:24792 */ { return m_records[slot].used!=0; }
 unsigned int TriggerableTargetNetworkable::getGhostStateMask() const { return 15; }
 unsigned int TriggerableTargetNetworkable::getMinimumBitSize() const { return 100; }
 void TriggerableTargetNetworkable::predict(float) {}  
 
  
 TriggerableTargetNetworkable::Record* TriggerableTargetNetworkable::getUpdate(unsigned int slot)
-{
+/* RECON: different 33:65426 */ {
     if (m_records && slot <= 3)
         return m_records + slot;
     return 0;
@@ -122,7 +122,7 @@ TriggerableTargetNetworkable::getUpdateAndMarkUsed(unsigned int slot)
  
  
 void TriggerableTargetNetworkable::updateStateMask(unsigned int* stateMask)
-{
+/* RECON: different 33:55606 */ {
     const world::TriggerableTarget* const target = static_cast<const world::TriggerableTarget*>(m_object);
 
     m_prev = m_head;
@@ -214,7 +214,7 @@ void TriggerableTargetNetworkable::updateStateMask(unsigned int* stateMask)
 
 bool TriggerableTargetNetworkable::getNetUpdate(io::BitStream& stream,io::BaseLineData*,
                                                unsigned int stateMask,int)
-{
+/* RECON: different 33:24156 */ {
     m_updateStartBitPos=stream.getBitPosition();
     m_next=m_head;
     Record* record=getUpdate(static_cast<unsigned int>(m_head));
@@ -229,7 +229,7 @@ bool TriggerableTargetNetworkable::getNetUpdate(io::BitStream& stream,io::BaseLi
 }
 void TriggerableTargetNetworkable::setNetUpdate(io::BitStream& stream,float updateTime,
                                                bool ghostActive,io::BaseLineData*,int)
-{
+/* RECON: different 33:44987 */ {
     world::TriggerableTarget* target=static_cast<world::TriggerableTarget*>(m_object);
     unsigned int stateMask=0;
     makeRoomForNextUpdate(ghostActive);

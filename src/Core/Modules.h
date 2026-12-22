@@ -1,4 +1,4 @@
-#line 1 "Core/Modules.h"
+/* RECON: partial */ #line 1 "Core/Modules.h"
  
  
 
@@ -62,7 +62,7 @@ class ModuleGame : public IModule, public IEventListener
 {
 public:
      
-    ModuleGame() : m_refCount(1) {}
+    ModuleGame() : m_refCount(1) /* RECON: unverified */ {}
     virtual void  addRef();
     virtual int   getRef();
     virtual int   release();
@@ -97,7 +97,7 @@ class AIInterfaceModule : public IModule
 public:
      
      
-    AIInterfaceModule() : m_refCount(1), m_needsConsoleRegister(true) {}
+    AIInterfaceModule() : m_refCount(1), m_needsConsoleRegister(true) /* RECON: unverified */ {}
     virtual void  addRef();
     virtual int   getRef();
     virtual int   release();

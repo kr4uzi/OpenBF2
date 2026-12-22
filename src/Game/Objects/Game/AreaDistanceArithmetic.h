@@ -1,4 +1,4 @@
-#line 1 "Game/Objects/Game/AreaDistanceArithmetic.h"
+/* RECON: partial */ #line 1 "Game/Objects/Game/AreaDistanceArithmetic.h"
  
 #pragma once
 #include "../../../Platform/X87Compat.h"
@@ -9,7 +9,7 @@ namespace dice { namespace hfe { namespace world { namespace area_distance_arith
 
  
 inline float distance(const Vec3& from,const Vec3& to)
-{
+/* RECON: unverified */ {
     
     const float x=(((to.x))-((from.x))), y=(((to.y))-((from.y)));
     const float z=(((to.z))-((from.z)));
@@ -21,7 +21,7 @@ inline float distance(const Vec3& from,const Vec3& to)
 
  
 inline Vec3 direction(const Vec3& from,const Vec3& to)
-{
+/* RECON: unverified */ {
     
     const float x=(((to.x))-((from.x))),y=(((to.y))-((from.y)));
     const float z=(((to.z))-((from.z)));

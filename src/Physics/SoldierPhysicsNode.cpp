@@ -1,4 +1,4 @@
-#line 1 "Physics/SoldierPhysicsNode.cpp"
+/* RECON: partial 33:3591 */ #line 1 "Physics/SoldierPhysicsNode.cpp"
  
 
 #include "SoldierPhysicsNode.h"
@@ -32,18 +32,18 @@ typedef object_detail::LayoutAccess L;
 static const float EPS = 0.000001f;
 
 static inline void snapSmall(Vec3& v)
-{
+/* RECON: unverified */ {
     if (fabsf(v.x) < EPS) v.x = 0.0f;
     if (fabsf(v.y) < EPS) v.y = 0.0f;
     if (fabsf(v.z) < EPS) v.z = 0.0f;
 }
 
-static inline void zero(Vec3& v) { v.x = v.y = v.z = 0.0f; }
+static inline void zero(Vec3& v) /* RECON: unverified */ { v.x = v.y = v.z = 0.0f; }
 
  
  
 static inline Vec3 projectOntoDragAxis(const Vec3& value, const Vec3& axis)
-{
+/* RECON: unverified */ {
     const float axisLengthSquared = axis.x * axis.x + axis.y * axis.y + axis.z * axis.z;
     if (fabsf(axisLengthSquared) > 0.00000011920929f)
     {
@@ -58,7 +58,7 @@ static inline Vec3 projectOntoDragAxis(const Vec3& value, const Vec3& axis)
  
  
 static inline float clipSoldierDragComponent(float speed, float drag)
-{
+/* RECON: unverified */ {
     if (speed >= 0.0f)
     {
         if (speed > drag)
@@ -72,13 +72,13 @@ static inline float clipSoldierDragComponent(float speed, float drag)
 }
 
 static inline IPhysicsSystem* physicsSystem()
-{
+/* RECON: unverified */ {
     return static_cast<IPhysicsSystem*>(basicPhysicsSystem);
 }
 
  
 SoldierPhysicsNode::SoldierPhysicsNode()
-{
+/* RECON: different 33:30007 33:68387 */ {
     m_refCount = 1;
     zero(m_rotationalSpeed);
     m_positionalFriction = m_positionalAcceleration;      
@@ -133,20 +133,20 @@ const Mat4& SoldierPhysicsNode::getPrevTransformation() const
 
  
 void SoldierPhysicsNode::setPrevTransformation(const Mat4& m)
-{
+/* RECON: different 33:33694 */ {
     m_prevTransformationIsObjects = false;
     m_prevTransformation = m;
 }
 
 const Vec3& SoldierPhysicsNode::getPositionalSpeed() const
-{
+/* RECON: different 33:52581 */ {
     if (L::parent(m_object))
         return Vec3::getZero();
     return m_positionalSpeed;
 }
 
 const Vec3& SoldierPhysicsNode::getRotationalSpeed() const
-{
+/* RECON: different 33:50232 */ {
     if (L::parent(m_object))
         return Vec3::getZero();
     return m_rotationalSpeed;
@@ -154,26 +154,26 @@ const Vec3& SoldierPhysicsNode::getRotationalSpeed() const
 
  
 void SoldierPhysicsNode::setRotationalSpeed(const Vec3& v)
-{
+/* RECON: different 33:53421 */ {
     m_rotationalSpeed.y = v.y;
     snapSmall(m_rotationalSpeed);
 }
 
 void SoldierPhysicsNode::addRotationalSpeed(const Vec3& v)
-{
+/* RECON: different 33:17003 */ {
     m_rotationalSpeed.y = v.y + m_rotationalSpeed.y;
     snapSmall(m_rotationalSpeed);
 }
 
 void SoldierPhysicsNode::setPositionalFriction(const Vec3& v)
-{
+/* RECON: different 33:63107 */ {
     m_positionalFriction = v;
     snapSmall(m_positionalFriction);
 }
 
  
 void SoldierPhysicsNode::addFrictionAtAbsolutePosition(const Vec3&, const Vec3& f)
-{
+/* RECON: different 33:17364 */ {
     if (!m_enabled)
         return;
 #if DEDICATED && !defined(_MSC_VER)
@@ -197,7 +197,7 @@ void SoldierPhysicsNode::addFrictionAtAbsolutePosition(const Vec3&, const Vec3& 
  
  
 void SoldierPhysicsNode::updatePositionalDragSimple(float radius, float dragMod)
-{
+/* RECON: different 33:66659 */ {
 #if DEDICATED && !defined(_MSC_VER)
      
     
@@ -242,7 +242,7 @@ void SoldierPhysicsNode::updatePositionalDragSimple(float radius, float dragMod)
  
 void SoldierPhysicsNode::updatePositionalDragAdvanced(float areaZ, float areaY, float areaX,
                                                        float velocityFactor)
-{
+/* RECON: different 33:32350 */ {
 #if DEDICATED && !defined(_MSC_VER)
      
     using namespace drag_arithmetic;
@@ -320,7 +320,7 @@ void SoldierPhysicsNode::updatePositionalDragAdvanced(float areaZ, float areaY, 
  
  
 void SoldierPhysicsNode::addPositionalAcceleration(const Vec3& value)
-{
+/* RECON: unverified */ {
     m_positionalAcceleration.x = ((float)((((m_positionalAcceleration.x))+((value.x)))));
     m_positionalAcceleration.y = ((float)((((value.y))+((m_positionalAcceleration.y)))));
     m_positionalAcceleration.z = ((float)((((value.z))+((m_positionalAcceleration.z)))));
@@ -345,7 +345,7 @@ const Vec3& SoldierPhysicsNode::getPositionalFriction() const { return m_positio
  
  
 void SoldierPhysicsNode::updatePositionalPhysics(float dt)
-{
+/* RECON: different 33:20322 */ {
 #if DEDICATED && !defined(_MSC_VER)
      
     using namespace drag_arithmetic;
@@ -458,7 +458,7 @@ void SoldierPhysicsNode::updatePositionalPhysics(float dt)
  
  
 void SoldierPhysicsNode::updatePhysics(float dt)
-{
+/* RECON: unverified 33:20869 */ {
 #if DEDICATED && !defined(_MSC_VER)
      
     
@@ -498,7 +498,7 @@ void SoldierPhysicsNode::setHasSeparatePhysicsUpdate(bool v) { m_hasSeparatePhys
 
  
 void SoldierPhysicsNode::reset(bool full)
-{
+/* RECON: different 33:16770 */ {
     PointPhysicsNode::reset(full);
     zero(m_positionalFriction);
     m_frictionCount = 0;
@@ -535,7 +535,7 @@ bool SoldierPhysicsNode::getIsPoint() const    { return false; }
 
  
 void SoldierPhysicsNode::initLatencyCompensation()
-{
+/* RECON: different 33:16705 */ {
     LatencyEntry* ring = new LatencyEntry[16];
     for (int i = 0; i < 16; ++i)
     {
@@ -553,7 +553,7 @@ bool SoldierPhysicsNode::hasLatencyCompensation() { return m_latency != 0; }
  
  
 void SoldierPhysicsNode::updateLatencyState()
-{
+/* RECON: different 33:47083 */ {
     if (!m_latency)                                                         
         return;
 
@@ -583,7 +583,7 @@ void SoldierPhysicsNode::updateLatencyState()
  
  
 const Mat4& SoldierPhysicsNode::getLatencyCompensatedTransformation(float latency, int* pose)
-{
+/* RECON: different 33:50923 */ {
     const float samplePeriod = 0.033333335f;
     if (!m_enabled || !m_latency ||
 #if DEDICATED && !defined(_MSC_VER)
@@ -672,13 +672,13 @@ IPhysicsNode* SoldierPhysicsNode::getRootNode()
 
  
 void SoldierPhysicsNode::setCollidingMeshTangentSpeed(const Vec3& v)
-{
+/* RECON: different 33:33639 */ {
     m_collidingMeshTangentSpeed = v;
     m_tangentSpeedTtl = 20;
 }
 
 void SoldierPhysicsNode::getCollidingMeshTangentSpeed(Vec3& out)
-{
+/* RECON: different 33:16865 */ {
     if (m_tangentSpeedTtl <= 0)
     {
         out.x = out.y = out.z = 0.0f;
@@ -688,7 +688,7 @@ void SoldierPhysicsNode::getCollidingMeshTangentSpeed(Vec3& out)
     out = m_collidingMeshTangentSpeed;
 }
 
-void SoldierPhysicsNode::printDebug() const {}
+void SoldierPhysicsNode::printDebug() const /* RECON: different 33:14043 */ {}
 
 float SoldierPhysicsNode::getDragMod(float u)
 {

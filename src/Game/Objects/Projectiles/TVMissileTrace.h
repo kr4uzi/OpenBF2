@@ -1,4 +1,4 @@
-#line 1 "Game/Objects/Projectiles/TVMissileTrace.h"
+/* RECON: partial */ #line 1 "Game/Objects/Projectiles/TVMissileTrace.h"
  
  
  
@@ -17,13 +17,13 @@
 namespace dice { namespace hfe { namespace world { namespace tv_missile_trace {
 
 inline bool armedFromEnvironment()
-{
+/* RECON: unverified */ {
     const char* value = std::getenv("BF2_TRACE_TV_MISSILES");
     return value && value[0] == '1' && value[1] == '\0';
 }
 
 inline bool armed()
-{
+/* RECON: unverified */ {
     static const bool enabled = armedFromEnvironment();
     return enabled;
 }
@@ -31,7 +31,7 @@ inline bool armed()
 namespace detail {
 
 inline bool selected(const IObject* object)
-{
+/* RECON: unverified */ {
     if (!object)
         return false;
     const IObjectTemplate* objectTemplate = object->getTemplate();
@@ -59,12 +59,12 @@ struct State
     char buffer[65536];
     long long start;
 
-    ~State() { if (file) std::fclose(file); }
+    ~State() /* RECON: unverified */ { if (file) std::fclose(file); }
 };
 
  
 inline State& state()
-{
+/* RECON: unverified */ {
     static State value;
     return value;
 }
@@ -74,7 +74,7 @@ inline State& state()
  
  
 inline void log(const IObject* object, const char* event, const char* format, ...)
-{
+/* RECON: unverified */ {
     if (!armed() || !detail::selected(object))
         return;
     detail::State& state = detail::state();

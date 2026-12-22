@@ -21,7 +21,7 @@ public:
     virtual IObject* createObject() const;
     virtual bool makeScript(io::IStream*);
 private:
-    int m_refCount;                  
+    volatile int m_refCount;                  
     void* m_particleSystem;          
 };
 

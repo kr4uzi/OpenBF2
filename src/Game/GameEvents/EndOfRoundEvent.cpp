@@ -1,4 +1,4 @@
-#line 1 "Game/GameEvents/EndOfRoundEvent.cpp"
+/* RECON: partial 33:264 */ #line 1 "Game/GameEvents/EndOfRoundEvent.cpp"
 #include "../../IO/Input/Input.h"
 #include <iostream>
 #include "EndOfRoundEvent.h"
@@ -29,13 +29,13 @@ EndOfRoundEvent::EndOfRoundEvent(int roundId, const TicketHistory&  ,
     , m_roundId(roundId)
     , m_winnerTeamId(winnerTeamId)
     , m_victoryType(victoryType)
-{
+/* RECON: unverified */ {
     if (gameLogic->isServer() && world::playerManager->getLocalHumanPlayer())
         executeClient();
 }
 
 void EndOfRoundEvent::executeClient()
-{
+/* RECON: different 33:62273 */ {
     if (!gameLogic)
         return;
 
@@ -58,7 +58,7 @@ bool EndOfRoundEvent::executeServer(int)
 } 
 /* RECON_SIMILAR 33:23366 -> 33:32807 dice::hfe::MedalEvent::deSerialize(dice::hfe::io::BitStream*) [30/46] */
 bool EndOfRoundEvent::deSerialize(io::BitStream* stream)
-{
+/* RECON: different 33:23366 */ {
     int roundId = 0;
     stream->readBits(&roundId, 32);
     m_roundId = roundId;
@@ -78,7 +78,7 @@ bool EndOfRoundEvent::deSerialize(io::BitStream* stream)
 } 
 /* RECON_SIMILAR 33:28816 -> 33:61851 dice::hfe::MedalEvent::serialize(dice::hfe::io::BitStream*) [53/65] */
 bool EndOfRoundEvent::serialize(io::BitStream* stream)
-{
+/* RECON: different 33:28816 */ {
     int type = getType();
     stream->writeBits(&type, gameEventTypeIdBitCount());
 

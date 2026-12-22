@@ -1,4 +1,4 @@
-#line 1 "Game/Objects/Weapons/FireComponents/MultiFireComp.h"
+/* RECON: partial */ #line 1 "Game/Objects/Weapons/FireComponents/MultiFireComp.h"
  
  
  
@@ -88,11 +88,11 @@ public:
     void removeBarrelName(const std::string& name);
     bool isBarrel(const std::string& name);
 
-    void setUseDummyProjectiles(bool value) { m_useDummyProjectiles = value; }
-    bool getUseDummyProjectiles() const { return m_useDummyProjectiles; }
-    const std::list<std::string>& getBarrelNames() const { return m_barrelNames; }
-    void setUseSequentialBarrels(bool value) { m_useSequentialBarrels = value; }
-    bool getUseSequentialBarrels() const { return m_useSequentialBarrels; }
+    void setUseDummyProjectiles(bool value) /* RECON: unverified */ { m_useDummyProjectiles = value; }
+    bool getUseDummyProjectiles() const /* RECON: unverified */ { return m_useDummyProjectiles; }
+    const std::list<std::string>& getBarrelNames() const /* RECON: unverified */ { return m_barrelNames; }
+    void setUseSequentialBarrels(bool value) /* RECON: unverified */ { m_useSequentialBarrels = value; }
+    bool getUseSequentialBarrels() const /* RECON: unverified */ { return m_useSequentialBarrels; }
 
 private:
      

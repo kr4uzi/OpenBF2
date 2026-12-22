@@ -1,4 +1,4 @@
-#line 1 "Game/GameEvents/ConnectionTypeEvent.h"
+/* RECON: partial */ #line 1 "Game/GameEvents/ConnectionTypeEvent.h"
 #ifndef GAME_GAMEEVENTS_CONNECTIONTYPEEVENT_H
 #define GAME_GAMEEVENTS_CONNECTIONTYPEEVENT_H
 
@@ -19,10 +19,10 @@ public:
     explicit ConnectionTypeEvent(ConnectionType type)
         : GameEvent()
         , m_connectionType(static_cast<unsigned char>(static_cast<int>(type)))
-    {
+    /* RECON: unverified */ {
     }
-    ConnectionTypeEvent() : m_connectionType(0) {}
-    virtual ~ConnectionTypeEvent() {}
+    ConnectionTypeEvent() : m_connectionType(0) /* RECON: unverified */ {}
+    virtual ~ConnectionTypeEvent() /* RECON: different 33:26779 33:46720 */ {}
 
     virtual int getType() const { return GEConnectionType; }
     virtual void logInfo(bool, int);

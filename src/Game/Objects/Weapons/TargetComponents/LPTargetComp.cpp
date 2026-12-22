@@ -1,4 +1,4 @@
-#line 1 "Game/Objects/Weapons/TargetComponents/LPTargetComp.cpp"
+/* RECON: partial 33:2409 */ #line 1 "Game/Objects/Weapons/TargetComponents/LPTargetComp.cpp"
  
  
  
@@ -43,7 +43,7 @@ extern IBase* heightmapCluster;
 namespace {
 
 IPlayerControlObject* findPco(IObject* object)
-{
+/* RECON: unverified */ {
     for (; object; object = object->getParent())
     {
         IPlayerControlObject* const result = static_cast<IPlayerControlObject*>(
@@ -55,26 +55,26 @@ IPlayerControlObject* findPco(IObject* object)
 }
 
 GenericProjectile* projectileFromObject(IObject* object)
-{
+/* RECON: unverified */ {
     if (!object || !object->queryInterface(IID_IProjectileObject))
         return 0;
     return static_cast<GenericProjectile*>(object);
 }
 
 float length(const Vec3& value)
-{
+/* RECON: unverified */ {
     return static_cast<float>(std::sqrt(
         value.x * value.x + value.y * value.y + value.z * value.z));
 }
 
 Vec3 subtract(const Vec3& lhs, const Vec3& rhs)
-{
+/* RECON: unverified */ {
     Vec3 value( lhs.x - rhs.x, lhs.y - rhs.y, lhs.z - rhs.z );
     return value;
 }
 
 Vec3 addScaled(const Vec3& start, const Vec3& direction, float scale)
-{
+/* RECON: unverified */ {
     Vec3 value(
         start.x + direction.x * scale,
         start.y + direction.y * scale,
@@ -84,7 +84,7 @@ Vec3 addScaled(const Vec3& start, const Vec3& direction, float scale)
 }
 
 Vec3 endpoint(const Vec3& start, const Vec3& direction)
-{
+/* RECON: unverified */ {
     Vec3 value(
         (float)(direction.x * 100 + start.x),
         (float)(direction.y * 100 + start.y),
@@ -94,7 +94,7 @@ Vec3 endpoint(const Vec3& start, const Vec3& direction)
 }
 
 void normalise(Vec3& value)
-{
+/* RECON: unverified */ {
     const float lengthSq = value.x * value.x + value.y * value.y + value.z * value.z;
     if (std::fabs(lengthSq - 1.0f) < FLT_EPSILON)
         return;
@@ -110,7 +110,7 @@ void normalise(Vec3& value)
 }
 
 void normalise(Vec3& value, float lengthSq)
-{
+/* RECON: unverified */ {
     if (std::fabs(lengthSq - 1.0f) < FLT_EPSILON)
         return;
     if (std::fabs(lengthSq) < FLT_EPSILON)
@@ -125,7 +125,7 @@ void normalise(Vec3& value, float lengthSq)
 }
 
 bool terrainIntersection(const Vec3& start, const Vec3& end, Vec3& hitPoint)
-{
+/* RECON: unverified */ {
     float fraction = 0.0f;
     Vec3 normal( 0.0f, 0.0f, 0.0f );
     unsigned char material = 0;
@@ -162,7 +162,7 @@ int LPTargetComp::release()
 }
 
 void* LPTargetComp::queryInterface(unsigned int iid) const
-{
+/* RECON: different 33:52852 */ {
     LPTargetComp* const self = const_cast<LPTargetComp*>(this);
     if (iid == IID_IBase || iid == IID_IObjectComponent)
         return self;
@@ -175,7 +175,7 @@ unsigned int LPTargetComp::getInterfaceID() const { return IID_IWeaponTargetComp
 bool LPTargetComp::busy() { return false; }
 
 void LPTargetComp::initComponent(WeaponInitEvent& event)
-{
+/* RECON: different 33:47296 */ {
     if (gameLogic->isServer())
     {
         IObjectTemplate* const targetTemplate = m_lpTemplate->getTargetObjectTemplate();
@@ -214,7 +214,7 @@ void LPTargetComp::initComponent(WeaponInitEvent& event)
 }
 
 void LPTargetComp::projectileWasReset(IObject* projectile)
-{
+/* RECON: different 33:44197 */ {
     if (m_currentProjectile.get() == projectile)
         setTargetObject(getTargetObject(), false, 0);
 
@@ -239,14 +239,14 @@ void LPTargetComp::projectileWasReset(IObject* projectile)
 }
 
 void LPTargetComp::destroy()
-{
+/* RECON: different 33:64506 */ {
     if (m_ownedTarget)
         game->destroyObject(m_ownedTarget);
     setTargetObject(0, false, 0);
 }
 
 void LPTargetComp::enableTargetObject()
-{
+/* RECON: different 33:13204 */ {
     TargetObject* const target = static_cast<TargetObject*>(getTargetObject());
     if (target)
     {
@@ -256,14 +256,14 @@ void LPTargetComp::enableTargetObject()
 }
 
 void LPTargetComp::disableTargetObject()
-{
+/* RECON: different 33:25553 */ {
     TargetObject* const target = static_cast<TargetObject*>(getTargetObject());
     if (target && target->getTargetActive())
         target->setTargetActive(false, true);
 }
 
 void LPTargetComp::fireStop(bool)
-{
+/* RECON: different 33:13341 */ {
     const int targetSystem = getTargetSystem();
     IObject* const target = getTargetObject();
     if (targetSystem != TSWireGuided && targetSystem != TSTVGuided && target)
@@ -275,13 +275,13 @@ void LPTargetComp::fireStop(bool)
 }
 
 void LPTargetComp::enable()
-{
+/* RECON: different 33:40455 */ {
     m_targetObject = m_ownedTarget ? m_ownedTarget->getWeakPtr() : WeakPtr<IObject>();
     TargetComp::enable();
 }
 
 void LPTargetComp::disable()
-{
+/* RECON: different 33:27333 */ {
     GenericProjectile* const projectile = projectileFromObject(m_currentProjectile.get());
     if (projectile && projectile->isInProjectileCamera())
         projectile->disableProjectileCamera();
@@ -290,7 +290,7 @@ void LPTargetComp::disable()
 }
 
 void LPTargetComp::reload(ReloadState state)
-{
+/* RECON: different 33:41301 */ {
     setTargetObject(getTargetObject(), false, 0);
     if (m_lpTemplate->getDisableGuidanceOnReload())
         m_currentProjectile = WeakPtr<IObject>();
@@ -298,7 +298,7 @@ void LPTargetComp::reload(ReloadState state)
 }
 
 void LPTargetComp::updateComponent(float dt, unsigned int tick)
-{
+/* RECON: different 33:20243 */ {
 #if DEDICATED && !defined(_MSC_VER)
      
      
@@ -351,7 +351,7 @@ void LPTargetComp::updateComponent(float dt, unsigned int tick)
 }
 
 void LPTargetComp::postFire(WeaponFireEvent& event)
-{
+/* RECON: different 33:46117 */ {
     TargetComp::postFire(event);
     setCurrentProjectile(event.projectile);
     GenericProjectile* const projectile = projectileFromObject(event.projectile);
@@ -361,17 +361,17 @@ void LPTargetComp::postFire(WeaponFireEvent& event)
 }
 
 void LPTargetComp::setCurrentProjectile(IObject* projectile)
-{
+/* RECON: different 33:67405 */ {
     m_currentProjectile = projectile ? projectile->getWeakPtr() : WeakPtr<IObject>();
 }
 
 IObject* LPTargetComp::getProjectile() const
-{
+/* RECON: different 33:25354 */ {
     return m_currentProjectile.get();
 }
 
 bool LPTargetComp::requestFire(bool released, bool alternate)
-{
+/* RECON: different 33:53567 */ {
     if (alternate)
     {
         if (game->queryInterface(IID_IGameServer))
@@ -387,7 +387,7 @@ bool LPTargetComp::requestFire(bool released, bool alternate)
 }
 
 void LPTargetComp::setTargetObject(IObject* target, bool locked, IObject* vehicle)
-{
+/* RECON: different 33:23209 */ {
     (void)getWeaponState();
     TargetComp::setTargetObject(target, locked, vehicle);
     if (locked)
@@ -397,7 +397,7 @@ void LPTargetComp::setTargetObject(IObject* target, bool locked, IObject* vehicl
 }
 
 void LPTargetComp::setTargetDirection(Vec3 start, Vec3 end)
-{
+/* RECON: different 33:60010 */ {
     if (tv_missile_trace::armed() && getTargetSystem() == TSTVGuided && gameLogic->isServer())
         tv_missile_trace::log(m_currentProjectile.get(), "steer_dispatch",
             "start=%.9g,%.9g,%.9g end=%.9g,%.9g,%.9g",
@@ -418,12 +418,12 @@ bool LPTargetComp::getLaunched()
 }
 
 io::PlayerInputMap LPTargetComp::getTargetInput() const
-{
+/* RECON: different 33:63041 */ {
     return m_lpTemplate->getTargetInput();
 }
 
 void LPTargetComp::updateTargetObject(Vec3 start, Vec3 end)
-{
+/* RECON: different 33:16629 */ {
 #if DEDICATED && !defined(_MSC_VER)
      
      
@@ -670,7 +670,7 @@ void LPTargetCompTemplate::addRef() { ++m_leafRefCount; }
 int LPTargetCompTemplate::getRef() { return m_leafRefCount; }
 
 int LPTargetCompTemplate::release()
-{
+/* RECON: different 33:42436 */ {
     int remaining = m_leafRefCount; --remaining; m_leafRefCount = remaining;
     if (remaining == 0)
         delete this;
@@ -678,7 +678,7 @@ int LPTargetCompTemplate::release()
 }
 
 void* LPTargetCompTemplate::queryInterface(unsigned int iid) const
-{
+/* RECON: different 33:29268 */ {
     LPTargetCompTemplate* const self = const_cast<LPTargetCompTemplate*>(this);
     if (iid == IID_IBase || iid == IID_IObjectTemplateComponent || iid == IID_IWeaponCompTemplate)
         return static_cast<IObjectTemplateComponent*>(self);
@@ -695,7 +695,7 @@ void LPTargetCompTemplate::objectDestroyed(IObject*) {}
 void LPTargetCompTemplate::setTemplate(IObjectTemplate*) {}
 
 void* LPTargetCompTemplate::queryImplementation(unsigned int classId)
-{
+/* RECON: different 33:23929 */ {
     if (classId == CID_LPTargetCompTemplate || classId == CID_TargetCompTemplate)
         return this;
     return 0;
@@ -716,7 +716,7 @@ void LPTargetCompTemplate::preCache() const
 }
 
 IObjectTemplate* LPTargetCompTemplate::getTargetObjectTemplate() const
-{
+/* RECON: unverified 33:23690 */ {
     if (!m_targetObjectTemplate)
         m_targetObjectTemplate = objectTemplateManager->getTemplate(m_targetObjectTemplateName);
     return m_targetObjectTemplate;
@@ -730,7 +730,7 @@ void LPTargetCompTemplate::setUpdateInterval(float seconds)
 }
 
 bool LPTargetCompTemplate::makeScript(io::IStream* stream)
-{
+/* RECON: different 33:41877 */ {
     if (!TargetCompTemplate::makeScript(stream))
         return false;
 
@@ -754,3 +754,37 @@ bool LPTargetCompTemplate::makeScript(io::IStream* stream)
 }  
 }  
 }  
+/* RECON: missing 33:10698 dice::hfe::world::TargetComp::postReload */
+/* RECON: missing 33:10941 dice::hfe::world::TargetComp::isSelectable */
+/* RECON: missing 33:14823 dice::hfe::world::TargetComp::getSignalChangeTarget */
+/* RECON: missing 33:14993 dice::hfe::world::TargetComp::setAllowTargetSeek */
+/* RECON: missing 33:19464 dice::hfe::world::TargetComp::getDynamicVelocity */
+/* RECON: missing 33:21294 dice::hfe::world::TargetComp::postChangeTarget */
+/* RECON: missing 33:21655 dice::hfe::world::TargetComp::stop */
+/* RECON: missing 33:22777 dice::hfe::world::TargetComp::postSwitchFireRate */
+/* RECON: missing 33:23625 _ZThn16_N4dice3hfe5world10TargetComp9preUpdateEv */
+/* RECON: missing 33:28894 _ZThn16_N4dice3hfe5world10TargetComp4stopEv */
+/* RECON: missing 33:29174 _ZThn16_N4dice3hfe5world10TargetComp12fireCompleteEj */
+/* RECON: missing 33:29503 dice::hfe::world::TargetComp::outOfAmmo */
+/* RECON: missing 33:30881 _ZThn16_N4dice3hfe5world10TargetComp16postChangeTargetEPNS1_7IObjectE */
+/* RECON: missing 33:31872 _ZThn16_NK4dice3hfe5world10TargetComp12isSelectableEv */
+/* RECON: missing 33:32878 _ZThn16_N4dice3hfe5world10TargetComp18postSwitchFireRateENS1_8FireRateE */
+/* RECON: missing 33:34069 _ZThn16_N4dice3hfe5world10TargetComp5resetEv */
+/* RECON: missing 33:38718 dice::hfe::world::TargetComp::requestReload */
+/* RECON: missing 33:41465 _ZThn16_N4dice3hfe5world10TargetComp21getSignalChangeTargetEv */
+/* RECON: missing 33:42170 _ZThn16_N4dice3hfe5world10TargetComp13requestReloadEb */
+/* RECON: missing 33:42225 dice::hfe::world::TargetComp::exit */
+/* RECON: missing 33:43690 dice::hfe::world::TargetComp::reset */
+/* RECON: missing 33:44816 _ZThn16_N4dice3hfe5world10TargetComp18setAllowTargetSeekEb */
+/* RECON: missing 33:51499 _ZThn16_NK4dice3hfe5world10TargetComp18getDynamicVelocityEv */
+/* RECON: missing 33:52266 dice::hfe::world::TargetComp::pickup */
+/* RECON: missing 33:52563 _ZThn16_N4dice3hfe5world10TargetComp4exitEv */
+/* RECON: missing 33:54923 dice::hfe::world::TargetComp::getTargetObject */
+/* RECON: missing 33:56140 _ZThn16_N4dice3hfe5world10TargetComp10postReloadEv */
+/* RECON: missing 33:57162 _ZThn16_N4dice3hfe5world10TargetComp6pickupEv */
+/* RECON: missing 33:59743 _ZThn16_N4dice3hfe5world10TargetComp15stoppedTrackingEv */
+/* RECON: missing 33:62516 _ZThn16_NK4dice3hfe5world10TargetComp15getTargetObjectEv */
+/* RECON: missing 33:63188 _ZThn16_N4dice3hfe5world10TargetComp9outOfAmmoEb */
+/* RECON: missing 33:64057 dice::hfe::world::TargetComp::stoppedTracking */
+/* RECON: missing 33:68009 dice::hfe::world::TargetComp::fireComplete */
+/* RECON: missing 33:68356 dice::hfe::world::TargetComp::preUpdate */

@@ -1,4 +1,4 @@
-#line 1 "Game/Objects/Networkables/PlayerControlObjectNetworkable.cpp"
+/* RECON: partial 33:2217 */ #line 1 "Game/Objects/Networkables/PlayerControlObjectNetworkable.cpp"
  
 
 #include "Networkables.h"
@@ -26,7 +26,7 @@ namespace hfe {
  
 namespace {
 Vec3 pcoStatsColour()
-{
+/* RECON: unverified */ {
     Vec3 c; c.x = 100.0f; c.y = 100.0f; c.z = 100.0f;
     return c;
 }
@@ -36,7 +36,7 @@ io::RegistredNetworkStats PlayerControlObjectNetworkable::m_stats("PlayerControl
 
  
 int getWeaponIndex(const std::vector<world::IObject*>& weapons, world::IObject* weapon)
-{
+/* RECON: different 33:49022 */ {
     for (unsigned int i = 0; i < weapons.size(); ++i)
     {
         if (weapons[i] == weapon)
@@ -51,7 +51,7 @@ int getWeaponIndex(const std::vector<world::IObject*>& weapons, world::IObject* 
  
  
 void PlayerControlObjectNetworkable::updateStateMask(unsigned int* stateMask)
-{
+/* RECON: different 33:47511 */ {
     if (m_object->getFlags() & 1)
         return;                                           
 
@@ -111,7 +111,7 @@ void PlayerControlObjectNetworkable::updateStateMask(unsigned int* stateMask)
  
  
 IBase* PlayerControlObjectNetworkable::create(unsigned int iid, IBase* outer)
-{
+/* RECON: different 33:43562 */ {
     if (outer)
         return 0;
     PlayerControlObjectNetworkable* self = new PlayerControlObjectNetworkable();
@@ -123,7 +123,7 @@ IBase* PlayerControlObjectNetworkable::create(unsigned int iid, IBase* outer)
 
  
 PlayerControlObjectNetworkable::PlayerControlObjectNetworkable()
-{
+/* RECON: unverified */ {
     m_refCount = 1;                                   
     m_records  = 0;                                   
 }
@@ -132,7 +132,7 @@ PlayerControlObjectNetworkable::PlayerControlObjectNetworkable()
  
  
 PlayerControlObjectNetworkable::~PlayerControlObjectNetworkable()
-{
+/* RECON: different 33:15103 33:27907 33:61946 */ {
     if (m_records)
         delete[] m_records;
 }
@@ -141,7 +141,7 @@ PlayerControlObjectNetworkable::~PlayerControlObjectNetworkable()
 void  PlayerControlObjectNetworkable::addRef() { ++m_refCount; }
 int   PlayerControlObjectNetworkable::getRef() { return m_refCount; }
 int   PlayerControlObjectNetworkable::release()
-{
+/* RECON: different 33:48350 */ {
     const bool last = (m_refCount == 1);
     int r = m_refCount; --r; m_refCount = r;
     if (last)
@@ -151,7 +151,7 @@ int   PlayerControlObjectNetworkable::release()
 
  
 void* PlayerControlObjectNetworkable::queryInterface(unsigned int iid) const
-{
+/* RECON: different 33:54663 */ {
     PlayerControlObjectNetworkable* self = const_cast<PlayerControlObjectNetworkable*>(this);
     if (iid == IID_IBase || iid == io::IID_INetworkable)
         return static_cast<io::INetworkable*>(self);
@@ -165,7 +165,7 @@ void* PlayerControlObjectNetworkable::queryInterface(unsigned int iid) const
  
  
 bool PlayerControlObjectNetworkable::init(void* object)
-{
+/* RECON: different 33:15358 */ {
     m_object = static_cast<world::IObject*>(object);                              
     m_networkableObject =
         static_cast<io::INetworkableObject*>(queryInterface(io::IID_INetworkableObject));    
@@ -194,7 +194,7 @@ bool PlayerControlObjectNetworkable::init(void* object)
  
 namespace {
 unsigned int bitsToHold(unsigned int n)               
-{
+/* RECON: unverified */ {
     unsigned int bits = 0;
     do
         ++bits;
@@ -204,7 +204,7 @@ unsigned int bitsToHold(unsigned int n)
 
 void writeRangedBits(io::BitStream& stream, unsigned int value,
                      unsigned int lower, unsigned int upper)
-{
+/* RECON: unverified */ {
     if (value > upper)
     {
         stream.setError(4);                           
@@ -224,7 +224,7 @@ void writeRangedBits(io::BitStream& stream, unsigned int value,
  
 bool PlayerControlObjectNetworkable::getNetUpdate(io::BitStream& stream, io::BaseLineData* baseline,
                                                   unsigned int stateMask, int precision)
-{
+/* RECON: different 33:23653 */ {
      
     world::IPlayerControlObject* pco = 0;
     for (world::IObject* o = m_object; o; o = o->getParent())
@@ -321,7 +321,7 @@ bool PlayerControlObjectNetworkable::getNetUpdate(io::BitStream& stream, io::Bas
 void PlayerControlObjectNetworkable::setNetUpdate(io::BitStream& stream, float updateTime,
                                                   bool ghostActive, io::BaseLineData* baseline,
                                                   int precision)
-{
+/* RECON: different 33:56155 */ {
      
     world::IPlayerControlObject* pco = 0;
     for (world::IObject* o = m_object; o; o = o->getParent())

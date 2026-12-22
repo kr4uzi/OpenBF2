@@ -1,4 +1,4 @@
-#line 1 "External/GameSpy/chat/chatCallbacks.c"
+/* RECON: partial 33:4745 */ #line 1 "External/GameSpy/chat/chatCallbacks.c"
 /*
 GameSpy Chat SDK 
 Dan "Mr. Pants" Schoenblum
@@ -160,7 +160,7 @@ static void ciCallbacksArrayElementFreeFn(void * elem)
 }
 
 static void ciFreeCallbackData(ciCallbackData * data)
-{
+/* RECON: different 33:4747 */ {
 	ASSERT_DATA(data);
 
 	// Find which type of callback it is.
@@ -503,7 +503,7 @@ CHATBool ciInitCallbacks(ciConnection * connection)
 }
 
 void ciCleanupCallbacks(CHAT chat)
-{
+/* RECON: different 33:26384 */ {
 	CONNECTION;
 
 	// Cleanup.
@@ -537,7 +537,7 @@ void ciCleanupCallbacks(CHAT chat)
 }
 
 CHATBool ciAddCallback_(CHAT chat, int type, void * callback, void * callbackParams, void * param, int ID, const char * channel, size_t callbackParamsSize)
-{
+/* RECON: different 33:29971 */ {
 	ciCallbackData data;
 	int len;
 	int i;
@@ -914,7 +914,7 @@ CHATBool ciAddCallback_(CHAT chat, int type, void * callback, void * callbackPar
 }
 
 static void ciCallCallback(CHAT chat, ciCallbackData * data)
-{
+/* RECON: unverified */ {
 	void * param;
 	//CONNECTION;
 
@@ -1553,7 +1553,7 @@ static void ciCallCallback(CHAT chat, ciCallbackData * data)
 }
 
 void ciCallCallbacks(CHAT chat, int ID)
-{
+/* RECON: different 33:57032 */ {
 	ciCallbackData * data;
 	ciCallbackData dataCopy;
 	int skip;
@@ -1616,7 +1616,7 @@ void ciCallCallbacks(CHAT chat, int ID)
 }
 
 static int ciGetCallbackIndexByID(CHAT chat, int ID)
-{
+/* RECON: unverified */ {
 	ciCallbackData * data;
 	int i;
 	int len;
@@ -1647,7 +1647,7 @@ static int ciGetCallbackIndexByID(CHAT chat, int ID)
 }
 
 CHATBool ciCheckCallbacksForID(CHAT chat, int ID)
-{
+/* RECON: different 33:55220 */ {
 	if(ciGetCallbackIndexByID(chat, ID) == -1)
 		return CHATFalse;
 

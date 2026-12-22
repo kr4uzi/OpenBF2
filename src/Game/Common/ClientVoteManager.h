@@ -1,4 +1,4 @@
-#line 1 "Game/Common/ClientVoteManager.h"
+/* RECON: partial */ #line 1 "Game/Common/ClientVoteManager.h"
  
  
 
@@ -55,9 +55,9 @@ public:
     int getNumYesVotesCasted();  
     int getNumNoVotesCasted();   
      
-    std::string getVoteIssuerName() { return m_string14; }  
+    std::string getVoteIssuerName() /* RECON: unverified */ { return m_string14; }  
      
-    std::string getVoteTargetName() { return m_string0C; }  
+    std::string getVoteTargetName() /* RECON: unverified */ { return m_string0C; }  
     bool participatesInVoting();                      
     bool getDisallowedForTimePeriod();                 
      

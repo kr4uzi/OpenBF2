@@ -1,4 +1,4 @@
-#line 1 "Game/Common/GhostObject.h"
+/* RECON: partial */ #line 1 "Game/Common/GhostObject.h"
  
  
  
@@ -91,7 +91,7 @@ public:
 struct GhostLessComp
 {
     bool operator()(const GhostObject* a, const GhostObject* b) const
-    {
+    /* RECON: unverified */ {
         return a->m_accumulatedPriority < b->m_accumulatedPriority;
     }
 };

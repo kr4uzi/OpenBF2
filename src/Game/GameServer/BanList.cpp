@@ -1,4 +1,4 @@
-#line 1 "Game/GameServer/BanList.cpp"
+/* RECON: partial 33:679 */ #line 1 "Game/GameServer/BanList.cpp"
  
 #include "BanList.h"
 #include "../IGameServer.h"                        
@@ -33,7 +33,7 @@ std::string banListFile("settings/banlist.con");
  
  
 void runBanListFile()
-{
+/* RECON: unverified */ {
     io::mainConsole->run(banListFile, "", "", "", "", "", "", "", "", io::Console::ignoredString_);
 }
 
@@ -46,7 +46,7 @@ BanList* BanList::_instance = 0;
 
  
 BanList* BanList::getInstance()
-{
+/* RECON: different 33:57489 */ {
     void* server = 0;
     if (game)
         server = game->queryInterface(IID_IGameServer);
@@ -65,7 +65,7 @@ BanList* BanList::getInstance()
 BanList::BanList()
     : m_field20(0)                                  
     , m_field24(0)                                  
-{
+/* RECON: different 33:39904 33:59803 */ {
     m_addressCursor = m_bannedAddresses.end();      
     m_keyCursor     = m_bannedKeys.end();           
 }
@@ -78,7 +78,7 @@ BanList::~BanList()
  
  
 bool BanList::update(float)
-{
+/* RECON: different 33:11502 */ {
     const int now = (int)time(0);
     if (!m_bannedAddresses.empty())
     {
@@ -129,7 +129,7 @@ bool BanList::update(float)
 
  
 void BanList::endOfRound()
-{
+/* RECON: different 33:34722 */ {
     clearBanList();
     runBanListFile();
 }
@@ -137,7 +137,7 @@ void BanList::endOfRound()
  
  
 bool BanList::addAddressToBanList(const std::string& address, const std::string& timeText)
-{
+/* RECON: different 33:39375 */ {
     io::ISocket::Address resolved;
     std::memset(resolved.sockaddr, 0, sizeof(resolved.sockaddr));
     resolved.length = 16;
@@ -152,7 +152,7 @@ bool BanList::addAddressToBanList(const std::string& address, const std::string&
 }
 
 bool BanList::addKeyToBanList(const std::string& key, const std::string& timeText)
-{
+/* RECON: different 33:54418 */ {
     BanInfo parsed;
     if (!parseBanTime(timeText, parsed))
         return false;
@@ -175,7 +175,7 @@ void BanList::clearBanList()
  
  
 bool BanList::removeKeyFromBanList(const std::string& key)
-{
+/* RECON: different 33:11738 */ {
     for (BanMap::iterator it = m_bannedKeys.begin(); it != m_bannedKeys.end(); ++it)
     {
         if (it->first == key)
@@ -191,7 +191,7 @@ bool BanList::removeKeyFromBanList(const std::string& key)
  
  
 bool BanList::removeAddressFromBanList(const std::string& address)
-{
+/* RECON: different 33:43890 */ {
     for (BanMap::iterator it = m_bannedAddresses.begin(); it != m_bannedAddresses.end(); ++it)
     {
         if (it->first == address)
@@ -208,7 +208,7 @@ bool BanList::removeAddressFromBanList(const std::string& address)
  
  
 bool BanList::parseBanTime(const std::string& text, BanInfo& out)
-{
+/* RECON: different 33:51595 */ {
     const int now = static_cast<int>(std::time(0));
     std::string lowered(text);
     for (std::string::iterator it = lowered.begin(); it != lowered.end(); ++it)
@@ -249,7 +249,7 @@ bool BanList::isNumeric(const std::string& text)
  
  
 bool BanList::getSimplifiedBanList(std::list<std::string>& out, bool verbose)
-{
+/* RECON: different 33:45351 */ {
     out.clear();
     const int now = static_cast<int>(std::time(0));
     const std::string addressPrefix = verbose ? "IP: " : "";
@@ -299,12 +299,12 @@ bool BanList::isKeyBanned(const std::string& key) const
  
  
 void BanList::banPlayer(int playerId)
-{
+/* RECON: different 33:64477 */ {
     banPlayer(playerId, std::string());
 }
 
 void BanList::banPlayer(int playerId, const std::string& time)
-{
+/* RECON: different 33:30535 */ {
     IGameServer* const server = static_cast<IGameServer*>(game->queryInterface(IID_IGameServer));
     world::IPlayer* const player = world::playerManager->getPlayerFromId(playerId);
     if (player && player->getIsConnected() && player->getId() != 255)
@@ -319,12 +319,12 @@ void BanList::banPlayer(int playerId, const std::string& time)
 }
 
 void BanList::banPlayerKey(int playerId)
-{
+/* RECON: different 33:23794 */ {
     banPlayerKey(playerId, std::string());
 }
 
 void BanList::banPlayerKey(int playerId, const std::string& time)
-{
+/* RECON: different 33:58957 */ {
     if (playerId == 255)
         return;
 
@@ -343,12 +343,12 @@ void BanList::banPlayerKey(int playerId, const std::string& time)
 }
 
 std::string BanList::consoleBanPlayer(const std::string& name)
-{
+/* RECON: different 33:50859 */ {
     return consoleBanPlayer(name, std::string());
 }
 
 std::string BanList::consoleBanPlayer(const std::string& name, const std::string& time)
-{
+/* RECON: different 33:61366 */ {
     world::IPlayer* const player = world::playerManager->getPlayerFromIdString(name);
     if (!player)
         return std::string("Player not found.");
@@ -359,12 +359,12 @@ std::string BanList::consoleBanPlayer(const std::string& name, const std::string
 }
 
 std::string BanList::consoleBanPlayerKey(const std::string& name)
-{
+/* RECON: different 33:32633 */ {
     return consoleBanPlayerKey(name, std::string());
 }
 
 std::string BanList::consoleBanPlayerKey(const std::string& name, const std::string& time)
-{
+/* RECON: different 33:32957 */ {
     world::IPlayer* const player = world::playerManager->getPlayerFromIdString(name);
     if (!player)
         return std::string("Player not found.");
@@ -381,7 +381,7 @@ void BanList::consoleAddAddressToBanList(const std::string& address)
 }
 
 bool BanList::consoleAddAddressToBanList(const std::string& address, const std::string& time)
-{
+/* RECON: different 33:40106 */ {
     addAddressToBanList(address, time);
     return storeBanList();
 }
@@ -392,19 +392,19 @@ void BanList::consoleAddKeyToBanList(const std::string& key)
 }
 
 bool BanList::consoleAddKeyToBanList(const std::string& key, const std::string& time)
-{
+/* RECON: different 33:58602 */ {
     addKeyToBanList(key, time);
     return storeBanList();
 }
 
 bool BanList::consoleRemoveAddressFromBanList(const std::string& address)
-{
+/* RECON: different 33:42405 */ {
     removeAddressFromBanList(address);
     return storeBanList();
 }
 
 bool BanList::consoleRemoveKeyFromBanList(const std::string& key)
-{
+/* RECON: different 33:15425 */ {
     removeKeyFromBanList(key);
     return storeBanList();
 }
@@ -412,7 +412,7 @@ bool BanList::consoleRemoveKeyFromBanList(const std::string& key)
  
  
 bool BanList::isAddressBanned(io::ISocket::Address* address)
-{
+/* RECON: different 33:24174 */ {
     for (BanMap::const_iterator it = m_bannedAddresses.begin();
          it != m_bannedAddresses.end(); ++it)
     {
@@ -434,7 +434,7 @@ bool BanList::isAddressBanned(io::ISocket::Address* address)
  
  
 bool BanList::storeBanList()
-{
+/* RECON: different 33:51286 */ {
     io::IStream* file = io::fileManager->open(
         banListFile, static_cast<io::FileMode>(0), io::FILEACCESS_2, 0);
     if (!file)
@@ -459,7 +459,7 @@ bool BanList::storeBanList()
 }
 
 bool BanList::consoleClearBanList()
-{
+/* RECON: different 33:40319 */ {
     clearBanList();
     return storeBanList();
 }
@@ -467,7 +467,7 @@ bool BanList::consoleClearBanList()
  
  
 std::string BanList::consoleListBannedAddresses()
-{
+/* RECON: different 33:49680 */ {
     std::string result;
     std::list<std::string> bans;
     getSimplifiedBanList(bans, true);
@@ -480,7 +480,7 @@ std::string BanList::consoleListBannedAddresses()
 }
 
 std::string BanList::consoleListBannedKeys()
-{
+/* RECON: different 33:65528 */ {
     std::string result;
     std::list<std::string> bans;
     getSimplifiedBanList(bans, true);
@@ -495,7 +495,7 @@ std::string BanList::consoleListBannedKeys()
  
  
 void BanList::alertOnBanned(int playerId, const std::string& time)
-{
+/* RECON: different 33:42998 */ {
     world::IPlayer* const player = world::playerManager->getPlayerFromId(playerId);
     if (!player)
         return;
@@ -514,7 +514,7 @@ void BanList::alertOnBanned(int playerId, const std::string& time)
  
  
 void BanList::alertOnKicked(int playerId)
-{
+/* RECON: different 33:19718 */ {
     world::IPlayer* const player = world::playerManager->getPlayerFromId(playerId);
     if (!player)
         return;
@@ -526,3 +526,5 @@ void BanList::alertOnKicked(int playerId)
 
 }  
 }  
+/* RECON: missing 33:11049 dice::hfe::python::buildArgs */
+/* RECON: missing 33:46308 dice::hfe::python::buildArgs */

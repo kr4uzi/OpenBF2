@@ -1,4 +1,4 @@
-#line 1 "Game/Objects/Game/DropVehicle.cpp"
+/* RECON: partial 33:1260 */ #line 1 "Game/Objects/Game/DropVehicle.cpp"
  
 
 #include "DropVehicle.h"
@@ -30,7 +30,7 @@ namespace world {
 
 DropVehicle::DropVehicle(const DropVehicleTemplate* objectTemplate)
     : SimpleObject(objectTemplate)
-{
+/* RECON: different 33:14362 33:56925 */ {
      
      
      
@@ -63,7 +63,7 @@ DropVehicle::~DropVehicle()
  
  
 void DropVehicle::destroy(bool force)
-{
+/* RECON: different 33:20724 */ {
     if (commanderToolsManager)
         commanderToolsManager->addDropVehicleToTeam(m_team);
 #if !DEDICATED
@@ -76,7 +76,7 @@ void DropVehicle::destroy(bool force)
  
  
 void DropVehicle::handleUpdate(float deltaTime, unsigned int)
-{
+/* RECON: different 33:18902 */ {
     IObject* const originalVehicle = m_vehicle;
     if (!originalVehicle || !originalVehicle->getArmorComponent())
     {
@@ -179,7 +179,7 @@ void DropVehicle::handleUpdate(float deltaTime, unsigned int)
  
  
 void DropVehicle::setVehicle(IObject* vehicle)
-{
+/* RECON: unverified 33:26449 */ {
     m_vehicle = vehicle;
     IObjectTemplate* const parachuteTemplate =
         objectTemplateManager->getTemplate(std::string("supply_parachute"));

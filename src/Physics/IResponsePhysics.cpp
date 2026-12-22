@@ -1,4 +1,4 @@
-#line 1 "Physics/IResponsePhysics.cpp"
+/* RECON: partial 33:3346 */ #line 1 "Physics/IResponsePhysics.cpp"
  
 
 #include "IResponsePhysics.h"
@@ -28,7 +28,7 @@ IResponsePhysics::IResponsePhysics()
  
  
  
-IResponsePhysics::~IResponsePhysics() {}
+IResponsePhysics::~IResponsePhysics() /* RECON: different 33:30295 33:30523 33:54532 */ {}
 
  
 unsigned char IResponsePhysics::isInList() const
@@ -38,7 +38,7 @@ unsigned char IResponsePhysics::isInList() const
 
  
 bool IResponsePhysics::pushBackOnList(ResponsePhysicsList& list, unsigned char tag)
-{
+/* RECON: different 33:18346 */ {
     if (m_listTag != 0)                     
         return false;
 
@@ -70,7 +70,7 @@ bool IResponsePhysics::pushBackOnList(ResponsePhysicsList& list, unsigned char t
  
  
 bool IResponsePhysics::removeFromList(ResponsePhysicsList& list)
-{
+/* RECON: different 33:35004 */ {
     if (m_listTag == 0)                     
         return false;
 

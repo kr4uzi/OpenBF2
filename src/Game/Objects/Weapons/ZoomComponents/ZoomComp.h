@@ -1,4 +1,4 @@
-#line 1 "Game/Objects/Weapons/ZoomComponents/ZoomComp.h"
+/* RECON: partial */ #line 1 "Game/Objects/Weapons/ZoomComponents/ZoomComp.h"
  
  
  
@@ -89,7 +89,7 @@ public:
 protected:
     bool is1P() const;
     GenericFireArm* firearm() const
-    {
+    /* RECON: unverified */ {
         return reinterpret_cast<GenericFireArm*>(m_initObject);
     }
 

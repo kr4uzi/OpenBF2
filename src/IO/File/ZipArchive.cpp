@@ -1,4 +1,4 @@
-#line 1 "IO/File/ZipArchive.cpp"
+/* RECON: partial 33:4682 */ #line 1 "IO/File/ZipArchive.cpp"
  
 
 #include "ZipArchive.h"
@@ -34,13 +34,13 @@ ZipArchive::ZipArchive(ZipArchiveHandler& handler)
     , m_freeHandles()            
     , m_handles()                
     , m_contentCheck(true)       
-{
+/* RECON: different 33:50271 33:53440 */ {
     m_handler->addRef();
 }
 
  
 ZipArchive::~ZipArchive()
-{
+/* RECON: different 33:19882 33:24690 33:39723 */ {
     m_handler->release();
 }
 
@@ -60,7 +60,7 @@ int ZipArchive::release()
 
  
 void* ZipArchive::queryInterface(unsigned int iid) const
-{
+/* RECON: different 33:14682 */ {
     if (iid == IID_IBase || iid == IID_IFileSystem || iid == IID_IArchive)
         return const_cast<ZipArchive*>(this);
     return 0;
@@ -87,7 +87,7 @@ ZipArchive::FileHandle::~FileHandle()
  
  
 bool ZipArchive::FileHandle::init(const std::string& archiveName)
-{
+/* RECON: different 33:63176 */ {
 #if defined(BF2_LINUX_CLIENT) && !DEDICATED
      
      
@@ -111,7 +111,7 @@ bool ZipArchive::FileHandle::init(const std::string& archiveName)
  
  
 ZipArchive::FileHandle* ZipArchive::openFileHandle()
-{
+/* RECON: different 33:37246 */ {
     if (m_freeHandles.empty())
     {
         m_handles.push_front(FileHandle());
@@ -134,7 +134,7 @@ ZipArchive::FileHandle* ZipArchive::openFileHandle()
  
  
 ZipArchive::FileHandle* ZipArchive::closeFileHandle(FileHandle* handle)
-{
+/* RECON: different 33:33388 */ {
     if (handle)
     {
         unzCloseCurrentFile(handle->fileHandle);
@@ -145,14 +145,14 @@ ZipArchive::FileHandle* ZipArchive::closeFileHandle(FileHandle* handle)
 
  
 bool ZipArchive::compareFileTime(const std::string&  , const std::string&  )
-{
+/* RECON: different 33:36283 */ {
     Debug(DEBUGTYPE_6, "IO/File/ZipArchive.cpp", 271) << "ZIP findFiles not impl yet";
     return false;
 }
 
  
 bool ZipArchive::getFullFileName(std::string&  )
-{
+/* RECON: different 33:55501 */ {
     Debug(DEBUGTYPE_6, "IO/File/ZipArchive.cpp", 295) << "ZIP findFiles not impl yet";
     return false;
 }
@@ -160,7 +160,7 @@ bool ZipArchive::getFullFileName(std::string&  )
  
  
 bool ZipArchive::open(const std::string& file, IFileSystem*  , bool  )
-{
+/* RECON: different 33:45989 */ {
     m_filename.assign(file);
 
     FileHandle* handle = openFileHandle();
@@ -178,7 +178,7 @@ bool ZipArchive::open(const std::string& file, IFileSystem*  , bool  )
  
  
 bool ZipArchive::readEntries(FileHandle* handle)
-{
+/* RECON: different 33:65184 */ {
     unz_global_info globalInfo;
     if (unzGetGlobalInfo(handle->fileHandle, &globalInfo) != UNZ_OK)
         return false;
@@ -253,7 +253,7 @@ bool ZipArchive::fileExists(const std::string& name)
  
 IStream* ZipArchive::open(const std::string& name, FileMode mode, FileAccess access,
                           unsigned int  )
-{
+/* RECON: different 33:42104 */ {
     if (static_cast<unsigned int>(mode) <= 1 || access == FILEACCESS_2 || access == FILEACCESS_1)
         return 0;
 
@@ -360,7 +360,7 @@ bool ZipArchive::writeFile(const std::string& name, const void*  , unsigned int 
 
  
 int ZipArchive::findFiles(const std::string& pattern, bool recursive, std::list<FileInfo>& out)
-{
+/* RECON: different 33:17474 */ {
     std::string lowered = getLowerCase(pattern);
     fixPath(lowered, '/');                               
 
@@ -397,7 +397,7 @@ int ZipArchive::findFiles(const std::string& pattern, bool recursive, std::list<
 
  
 bool ZipArchive::getFileInfo(const std::string& name, FileInfo& out)
-{
+/* RECON: different 33:40607 */ {
     std::string fixed(name);
     if (!checkAndFixPathToFitZip(fixed))
         return false;
@@ -445,7 +445,7 @@ ZipReadStream::ZipReadStream(ZipArchive& archive, ZipArchive::Entry& entry)
     , m_position(0)
     , m_buffered(0)
     , m_bufferPos(0)
-{
+/* RECON: different 33:60064 33:60116 */ {
     m_archive->addRef();
     init();
 }
@@ -459,14 +459,14 @@ ZipReadStream::ZipReadStream(const ZipReadStream& other)
     , m_position(0)
     , m_buffered(0)
     , m_bufferPos(0)
-{
+/* RECON: different 33:42048 33:44461 */ {
     m_archive->addRef();
     init();
 }
 
  
 ZipReadStream::~ZipReadStream()
-{
+/* RECON: different 33:50294 33:53503 */ {
     m_archive->closeFileHandle(m_handle);
     m_archive->release();
 }
@@ -500,7 +500,7 @@ int ZipReadStream::release()
 }
 
 void* ZipReadStream::queryInterface(unsigned int iid) const
-{
+/* RECON: different 33:34411 */ {
     if (iid == IID_IBase || iid == IID_IStream || iid == IID_INonlinearStream)
         return const_cast<ZipReadStream*>(this);
     return 0;
@@ -512,7 +512,7 @@ void* ZipReadStream::queryInterface(unsigned int iid) const
  
  
 unsigned int ZipReadStream::read(void* dest, unsigned int n)
-{
+/* RECON: different 33:29943 */ {
     if (m_position >= static_cast<unsigned int>(getSize()))
         return 0;
 
@@ -570,7 +570,7 @@ unsigned int ZipReadStream::read(void* dest, unsigned int n)
 
  
 unsigned int ZipReadStream::write(const void*  , unsigned int  )
-{
+/* RECON: different 33:45283 */ {
     Debug(DEBUGTYPE_6, "IO/File/ZipArchive.cpp", 599) << "write() not valid on ZipReadStream";
     return 0;
 }
@@ -579,7 +579,7 @@ unsigned int ZipReadStream::write(const void*  , unsigned int  )
  
  
 int ZipReadStream::skip(unsigned int n)
-{
+/* RECON: different 33:35220 */ {
     if (!n)
         return 1;
 
@@ -606,7 +606,7 @@ bool ZipReadStream::canWrite() { return false; }
 
  
 int ZipReadStream::seek(SeekOrigin origin, int offset)
-{
+/* RECON: different 33:27269 */ {
     if (origin == SEEKORIGIN_BEGIN)
     {
         const unsigned int target = static_cast<unsigned int>(offset);
@@ -646,7 +646,7 @@ int ZipReadStream::getSize()     { return static_cast<int>(m_entry->info.uncompr
 
  
 const std::string& ZipReadStream::getName()
-{
+/* RECON: different 33:29164 */ {
     static const std::string name("Name not stored per zipStream");
     return name;
 }

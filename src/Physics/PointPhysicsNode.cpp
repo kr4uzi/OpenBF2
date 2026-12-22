@@ -1,4 +1,4 @@
-#line 1 "Physics/PointPhysicsNode.cpp"
+/* RECON: partial 33:3427 */ #line 1 "Physics/PointPhysicsNode.cpp"
  
 
 #include "PointPhysicsNode.h"
@@ -28,20 +28,20 @@ static const float EPS = 0.000001f;
 
  
 static inline void snapSmall(Vec3& v)
-{
+/* RECON: unverified */ {
     if (fabsf(v.x) < EPS) v.x = 0.0f;
     if (fabsf(v.y) < EPS) v.y = 0.0f;
     if (fabsf(v.z) < EPS) v.z = 0.0f;
 }
 
 static inline IPhysicsSystem* physicsSystem()
-{
+/* RECON: unverified */ {
     return static_cast<IPhysicsSystem*>(basicPhysicsSystem);
 }
 
  
 PointPhysicsNode::PointPhysicsNode()
-{
+/* RECON: different 33:60071 33:65243 */ {
     m_refCount = 1;                                   
     m_positionalSpeed.x = m_positionalSpeed.y = m_positionalSpeed.z = 0.0f;
     m_positionalAcceleration.x = m_positionalAcceleration.y = m_positionalAcceleration.z = 0.0f;
@@ -84,7 +84,7 @@ const Vec3&   PointPhysicsNode::getPositionalSpeed() const { return m_positional
 
  
 void PointPhysicsNode::setPositionalSpeed(const Vec3& v)
-{
+/* RECON: different 33:14938 */ {
 #if DEDICATED && !defined(_MSC_VER)
      
     using namespace drag_arithmetic;
@@ -118,7 +118,7 @@ void PointPhysicsNode::setPositionalSpeed(const Vec3& v)
 
  
 void PointPhysicsNode::addPositionalSpeed(const Vec3& v)
-{
+/* RECON: different 33:20945 */ {
 #if DEDICATED && !defined(_MSC_VER)
      
     
@@ -158,7 +158,7 @@ void PointPhysicsNode::addPositionalSpeed(const Vec3& v)
 
  
 void PointPhysicsNode::setPositionalAcceleration(const Vec3& a)
-{
+/* RECON: different 33:15631 */ {
     m_positionalAcceleration = a;
     snapSmall(m_positionalAcceleration);
 }
@@ -166,22 +166,22 @@ void PointPhysicsNode::setPositionalAcceleration(const Vec3& a)
  
  
 void PointPhysicsNode::addSpeedAtAbsolutePosition(const Vec3&, const Vec3& v)
-{
+/* RECON: different 33:66669 */ {
     m_positionalSpeed.x += v.x; m_positionalSpeed.y += v.y; m_positionalSpeed.z += v.z;
     snapSmall(m_positionalSpeed);
 }
 void PointPhysicsNode::addSpeedAtRelativePosition(const Vec3&, const Vec3& v)
-{
+/* RECON: different 33:17019 */ {
     m_positionalSpeed.x += v.x; m_positionalSpeed.y += v.y; m_positionalSpeed.z += v.z;
     snapSmall(m_positionalSpeed);
 }
 void PointPhysicsNode::addAccelerationAtAbsolutePosition(const Vec3&, const Vec3& a)
-{
+/* RECON: different 33:38078 */ {
     m_positionalAcceleration.x += a.x; m_positionalAcceleration.y += a.y; m_positionalAcceleration.z += a.z;
     snapSmall(m_positionalAcceleration);
 }
 void PointPhysicsNode::addAccelerationAtRelativePosition(const Vec3&, const Vec3& a)
-{
+/* RECON: different 33:64625 */ {
     m_positionalAcceleration.x += a.x; m_positionalAcceleration.y += a.y; m_positionalAcceleration.z += a.z;
     snapSmall(m_positionalAcceleration);
 }
@@ -192,7 +192,7 @@ const Vec3& PointPhysicsNode::getPositionalAcceleration() const   { return m_pos
 
  
 void PointPhysicsNode::updatePhysics(float dt)
-{
+/* RECON: different 33:12733 */ {
     if (!m_enabled)
         return;
     if (m_drag > 0.0f)
@@ -240,7 +240,7 @@ float PointPhysicsNode::getUnderWater() const         { return m_underWater; }
 
 
 void PointPhysicsNode::reset(bool full)
-{
+/* RECON: different 33:42145 */ {
     m_positionalSpeed.x = m_positionalSpeed.y = m_positionalSpeed.z = 0.0f;
     m_positionalAcceleration.x = m_positionalAcceleration.y = m_positionalAcceleration.z = 0.0f;
     m_localLinearSpeed.x = m_localLinearSpeed.y = m_localLinearSpeed.z = 0.0f;
@@ -263,7 +263,7 @@ void PointPhysicsNode::reset(bool full)
 
  
 bool PointPhysicsNode::getIsSleeping() const
-{
+/* RECON: different 33:40288 */ {
     if (!m_enabled)
         return true;
     if (s_neverSleep == 1)
@@ -274,7 +274,7 @@ bool PointPhysicsNode::getIsSleeping() const
 }
 
 void PointPhysicsNode::setIsSleeping()
-{
+/* RECON: different 33:45692 */ {
     if (s_neverSleep == 1)
         m_sleepiness = m_sleepTimeout;
     else
@@ -282,7 +282,7 @@ void PointPhysicsNode::setIsSleeping()
 }
 
 void PointPhysicsNode::setSleepiness(int n)
-{
+/* RECON: different 33:11499 */ {
     if (s_neverSleep == 1)
         m_sleepiness = m_sleepTimeout;
     else
@@ -290,7 +290,7 @@ void PointPhysicsNode::setSleepiness(int n)
 }
 
 int PointPhysicsNode::getSleepiness() const
-{
+/* RECON: different 33:38620 */ {
     if (m_enabled)
     {
         if (s_neverSleep == 1) return m_sleepTimeout;
@@ -301,7 +301,7 @@ int PointPhysicsNode::getSleepiness() const
 }
 
 void PointPhysicsNode::setIsSleepier()
-{
+/* RECON: different 33:58813 */ {
     if (s_neverSleep != 1 && m_sleepiness > 0)
         --m_sleepiness;
 }
@@ -309,7 +309,7 @@ void PointPhysicsNode::setIsSleepier()
  
  
 void PointPhysicsNode::setIsAwake()
-{
+/* RECON: different 33:41441 */ {
     if (s_forceSleep == 1)
         return;
     const int was = m_sleepiness;
@@ -334,7 +334,7 @@ IPhysicsNode* PointPhysicsNode::getRootNode() { return this; }
 
  
 void PointPhysicsNode::addRelativeImpulse(const Vec3&, const Vec3& v)
-{
+/* RECON: different 33:61906 */ {
     m_localLinearSpeed.x += v.x; m_localLinearSpeed.y += v.y; m_localLinearSpeed.z += v.z;
     snapSmall(m_localLinearSpeed);
 }
@@ -342,11 +342,11 @@ void PointPhysicsNode::addRelativeImpulse(const Vec3&, const Vec3& v)
 void  PointPhysicsNode::setFloaterMod(float v)        { m_floaterMod = v; }
 float PointPhysicsNode::getFloaterMod() const         { return m_floaterMod; }
 const Vec3& PointPhysicsNode::getLinearIntegrationVelocity() const { return m_linearIntegrationVelocity; }
-void  PointPhysicsNode::setLinearIntegrationVelocity(const Vec3& v) { m_linearIntegrationVelocity = v; }
+void  PointPhysicsNode::setLinearIntegrationVelocity(const Vec3& v) /* RECON: different 33:42779 */ { m_linearIntegrationVelocity = v; }
 
  
 void PointPhysicsNode::postFrameUpdate()
-{
+/* RECON: different 33:14450 */ {
     const Vec3& pos = getAbsolutePosition();          
     const float px = pos.x, py = pos.y, pz = pos.z;
 #if DEDICATED && !defined(_MSC_VER)
@@ -376,7 +376,7 @@ void PointPhysicsNode::postFrameUpdate()
     m_lastPosition.z = pz;
 }
 
-void  PointPhysicsNode::setLocalLinearSpeed(const Vec3& v)   { m_localLinearSpeed = v; }
+void  PointPhysicsNode::setLocalLinearSpeed(const Vec3& v)   /* RECON: different 33:35755 */ { m_localLinearSpeed = v; }
 const Vec3& PointPhysicsNode::getLocalLinearSpeed() const    { return m_localLinearSpeed; }
 void  PointPhysicsNode::setOtherCollisionLod(int v)          { m_otherCollisionLod = v; }
 int   PointPhysicsNode::getOtherCollisionLod() const         { return m_otherCollisionLod; }
@@ -389,7 +389,7 @@ void  PointPhysicsNode::setSleepTimeout(int v)               { m_sleepTimeout = 
  
  
 void PointPhysicsNode::updatePositionalDragSimple(float radius, float dragMod)
-{
+/* RECON: different 33:15775 */ {
 #if DEDICATED && !defined(_MSC_VER)
      
     
@@ -428,7 +428,7 @@ void PointPhysicsNode::updatePositionalDragSimple(float radius, float dragMod)
  
  
 void PointPhysicsNode::updatePositionalPhysics(float dt)
-{
+/* RECON: different 33:40267 */ {
     if (!m_enabled)
         return;
     addPositionalSpeed(m_localLinearSpeed);
@@ -486,3 +486,46 @@ void PointPhysicsNode::updatePositionalPhysics(float dt)
 }  
 }  
 }  
+/* RECON: missing 33:11464 dice::hfe::world::StaticPhysicsNode::setCenterOfMassOffset */
+/* RECON: missing 33:11580 dice::hfe::world::StaticPhysicsNode::setPositionalFriction */
+/* RECON: missing 33:12789 dice::hfe::world::StaticPhysicsNode::setRotationalSpeed */
+/* RECON: missing 33:13513 dice::hfe::world::StaticPhysicsNode::getInverseInertia */
+/* RECON: missing 33:14205 dice::hfe::world::StaticPhysicsNode::setAbsoluteTransformation */
+/* RECON: missing 33:15964 dice::hfe::world::StaticPhysicsNode::getIsPlatformPhysics */
+/* RECON: missing 33:17289 dice::hfe::world::StaticPhysicsNode::getLocalAngularSpeed */
+/* RECON: missing 33:18256 dice::hfe::world::StaticPhysicsNode::setAngularIntegrationVelocity */
+/* RECON: missing 33:18778 dice::hfe::world::StaticPhysicsNode::getInertiaModifier */
+/* RECON: missing 33:18874 dice::hfe::world::StaticPhysicsNode::setDragModifier */
+/* RECON: missing 33:20222 dice::hfe::world::StaticPhysicsNode::addFrictionAtAbsolutePosition */
+/* RECON: missing 33:24341 dice::hfe::world::StaticPhysicsNode::setRotationalAcceleration */
+/* RECON: missing 33:25667 dice::hfe::world::StaticPhysicsNode::hasLatencyCompensation */
+/* RECON: missing 33:27417 dice::hfe::world::StaticPhysicsNode::getRotationalSpeed */
+/* RECON: missing 33:27433 dice::hfe::world::StaticPhysicsNode::updateLatencyState */
+/* RECON: missing 33:29731 dice::hfe::world::StaticPhysicsNode::setLocalAngularSpeed */
+/* RECON: missing 33:30202 dice::hfe::world::StaticPhysicsNode::addRotationalSpeed */
+/* RECON: missing 33:31670 dice::hfe::world::StaticPhysicsNode::setDragOffset */
+/* RECON: missing 33:32945 dice::hfe::world::StaticPhysicsNode::setCenterOfCollisionOffset */
+/* RECON: missing 33:34051 dice::hfe::world::StaticPhysicsNode::getDragOffset */
+/* RECON: missing 33:40445 dice::hfe::world::StaticPhysicsNode::getHasContact */
+/* RECON: missing 33:40533 dice::hfe::world::StaticPhysicsNode::addRotationalAccelerationAtAbsolutePosition */
+/* RECON: missing 33:42960 dice::hfe::world::StaticPhysicsNode::getCenterOfMassOffset */
+/* RECON: missing 33:50810 dice::hfe::world::StaticPhysicsNode::getRotationalAcceleration */
+/* RECON: missing 33:50828 dice::hfe::world::StaticPhysicsNode::getPrevTransformation */
+/* RECON: missing 33:51222 dice::hfe::world::StaticPhysicsNode::getIsInAir */
+/* RECON: missing 33:51638 dice::hfe::world::StaticPhysicsNode::setInertiaModifier */
+/* RECON: missing 33:51718 dice::hfe::world::StaticPhysicsNode::getAngularIntegrationVelocity */
+/* RECON: missing 33:51968 dice::hfe::world::StaticPhysicsNode::setOldPosition */
+/* RECON: missing 33:52691 dice::hfe::world::StaticPhysicsNode::setHasContact */
+/* RECON: missing 33:54373 dice::hfe::world::StaticPhysicsNode::getCenterOfCollisionOffset */
+/* RECON: missing 33:54676 dice::hfe::world::StaticPhysicsNode::getDragModifier */
+/* RECON: missing 33:55121 dice::hfe::world::StaticPhysicsNode::setIsPlatformPhysics */
+/* RECON: missing 33:56605 dice::hfe::world::StaticPhysicsNode::setAbsolutePosition */
+/* RECON: missing 33:57912 dice::hfe::world::StaticPhysicsNode::setIsInAir */
+/* RECON: missing 33:62572 dice::hfe::world::StaticPhysicsNode::getShouldGravityCompensateOnContact */
+/* RECON: missing 33:64175 dice::hfe::world::StaticPhysicsNode::setPrevTransformation */
+/* RECON: missing 33:65108 dice::hfe::world::StaticPhysicsNode::getPositionalFriction */
+/* RECON: missing 33:65749 dice::hfe::world::StaticPhysicsNode::getRotationalFriction */
+/* RECON: missing 33:66734 dice::hfe::world::StaticPhysicsNode::initLatencyCompensation */
+/* RECON: missing 33:66759 dice::hfe::world::StaticPhysicsNode::getLatencyCompensatedTransformation */
+/* RECON: missing 33:67061 dice::hfe::world::StaticPhysicsNode::addPositionalAccelerationToRootParent */
+/* RECON: missing 33:67401 dice::hfe::world::StaticPhysicsNode::setRotationalFriction */

@@ -1,4 +1,4 @@
-#line 1 "Game/Objects/Fx/EffectBundle.cpp"
+/* RECON: partial 33:1877 */ #line 1 "Game/Objects/Fx/EffectBundle.cpp"
  
  
 
@@ -42,23 +42,23 @@ bool g_effectsDisabled = false;
 extern IBase* heightmapCluster;
 
 bool EffectBundleTemplate::physicsUsed() const
-{
+/* RECON: different 33:35437 */ {
     return m_byte338 || effectPropertiesUsed();  
 }
 
 namespace {
 typedef object_detail::LayoutAccess L;
 IPhysicsNode* physics(IObject* object)
-{
+/* RECON: unverified */ {
     return static_cast<IPhysicsNode*>(L::physicsNode(object));
 }
-IHeightmapCluster* heights() { return static_cast<IHeightmapCluster*>(heightmapCluster); }
+IHeightmapCluster* heights() /* RECON: unverified */ { return static_cast<IHeightmapCluster*>(heightmapCluster); }
 geom::IParticleSystemManager* particleManager()
-{
+/* RECON: unverified */ {
     return static_cast<geom::IParticleSystemManager*>(classManager->getSingleton("ParticleSystemManager"));
 }
 float length(const Vec3& value)
-{
+/* RECON: unverified */ {
 #if DEDICATED && !defined(_MSC_VER)
     return ((float)(effect_motion_arithmetic::length(value)));
 #elif DEDICATED
@@ -70,7 +70,7 @@ float length(const Vec3& value)
 #endif
 }
 void normalize(Vec3& value)
-{
+/* RECON: unverified */ {
 #if DEDICATED
     
      
@@ -108,7 +108,7 @@ void normalize(Vec3& value)
 #endif
 }
 float unitRandom()
-{
+/* RECON: unverified */ {
      
     return static_cast<float>((static_cast<int>(Rand.getRaw() | 0x80u) >> 7) + 1)
         * 0.000000059604645f;
@@ -119,7 +119,7 @@ typedef float DistributionValue;
 typedef float DistributionValue;
 #endif
 DistributionValue sampleValue(const RandomDistribution& distribution)
-{
+/* RECON: unverified */ {
      
 #if !DEDICATED
     const float sign = distribution.relative && unitRandom() <= 0.5f ? -1.0f : 1.0f;
@@ -174,7 +174,7 @@ DistributionValue sampleValue(const RandomDistribution& distribution)
 #endif
 }
 float sample(const RandomDistribution& distribution)
-{
+/* RECON: unverified */ {
 #if DEDICATED
     return ((float)(sampleValue(distribution)));
 #else
@@ -182,7 +182,7 @@ float sample(const RandomDistribution& distribution)
 #endif
 }
 float geometryFov(void* geometry)
-{
+/* RECON: unverified */ {
 #if defined(_MSC_VER) && defined(_M_IX86)
     typedef float (__thiscall* Function)(void*);
 #else
@@ -197,7 +197,7 @@ float geometryFov(void* geometry)
  
 #if !DEDICATED
 IObject* EffectBundleTemplate::createObject() const
-{
+/* RECON: unverified */ {
     if (isDedicated())
         return 0;
     if ((getFlags() & 0x20) == 0)
@@ -219,7 +219,7 @@ void EffectBundleTemplate::preCacheGeoms() const
 #endif
 }
 void EffectBundleTemplate::addBundleInstances(EffectBundle* bundle) const
-{
+/* RECON: different 33:20845 */ {
     geom::IParticleSystemManager* manager = particleManager();
     if (!isDedicated() || manager)
     {
@@ -272,7 +272,7 @@ EffectBundle::EffectBundle(const EffectBundleTemplate* objectTemplate)
       m_startSound(0), m_paused(false), m_speed(0, 0, 0), m_hasSpeed(false),
       m_maxAcceleration(0), m_overrideTimeToLive(false), m_soundIntensity(0),
       m_fovOverride(false), m_firstPerson(false)
-{
+/* RECON: different 33:16023 33:34381 */ {
 #if DEDICATED
      
      
@@ -297,7 +297,7 @@ EffectBundle::EffectBundle(const EffectBundleTemplate* objectTemplate)
     }
 }
 EffectBundle::~EffectBundle()
-{
+/* RECON: different 33:21556 33:45204 33:55897 */ {
     removeInstances();
     if (m_startSound)
     {
@@ -307,7 +307,7 @@ EffectBundle::~EffectBundle()
     }
 }
 void EffectBundle::enableCachedObject()
-{
+/* RECON: different 33:23444 */ {
     Bundle::enableCachedObject();
     m_numEmittersPlaying = 0;
     m_effectsPlaying = false;
@@ -333,7 +333,7 @@ const std::vector<unsigned int>& EffectBundle::getWorkOnMaterials()
 }
 
 void EffectBundle::init()
-{
+/* RECON: different 33:36368 */ {
     Bundle::init();
     const EffectBundleTemplate* t = static_cast<const EffectBundleTemplate*>(L::objectTemplate(this));
     if (!m_overrideTimeToLive && m_timeToLive < 0.0f && !getParent())
@@ -358,7 +358,7 @@ void EffectBundle::init()
     else m_startOnNextUpdate = false;
 }
 void EffectBundle::addNumEmittersPlaying()
-{
+/* RECON: different 33:60011 */ {
     if (!m_keepUpdating)
     {
         if (m_numEmittersPlaying == 0)
@@ -370,7 +370,7 @@ void EffectBundle::addNumEmittersPlaying()
     }
 }
 void EffectBundle::decNumEmittersPlaying()
-{
+/* RECON: different 33:18405 */ {
     if (!m_keepUpdating)
     {
         if (--m_numEmittersPlaying <= 0)
@@ -383,7 +383,7 @@ void EffectBundle::decNumEmittersPlaying()
             static_cast<EffectBundle*>(parent)->decNumEmittersPlaying();
     }
 }
-const Mat4& EffectBundle::getTransform() { return getAbsoluteTransformation(); }
+const Mat4& EffectBundle::getTransform() /* RECON: different 33:50322 */ { return getAbsoluteTransformation(); }
 const Vec3* EffectBundle::getVelocity() { return 0; }  
 void EffectBundle::addParticleSystemInstance(geom::IParticleSystemInstance* instance, unsigned char viewMask)
 {
@@ -402,7 +402,7 @@ void EffectBundle::removeParticleSystemInstance(geom::IParticleSystemInstance* i
         }
 }
 void EffectBundle::removeInstances()
-{
+/* RECON: different 33:54374 */ {
     geom::IParticleSystemManager* manager = particleManager();
     for (std::vector<geom::IParticleSystemInstance*>::iterator i = m_instances.begin(); i != m_instances.end(); ++i)
         manager->removeInstance(*i);
@@ -410,7 +410,7 @@ void EffectBundle::removeInstances()
     m_viewMasks.resize(0);
 }
 bool EffectBundle::getIsFirstPerson(bool* fovOverride)
-{
+/* RECON: different 33:58144 */ {
     *fovOverride = false;
     IPlayer* player = playerManager->getLocalHumanPlayer();
     if (player && player->hasFirstPersonView())
@@ -435,7 +435,7 @@ bool EffectBundle::getIsFirstPerson(bool* fovOverride)
     return false;
 }
 void EffectBundle::updateFirstPerson(bool forceThirdPerson)
-{
+/* RECON: different 33:34778 */ {
     bool fovOverride = false, firstPerson = false;
     if (!forceThirdPerson)
         firstPerson = getIsFirstPerson(&fovOverride);
@@ -446,7 +446,7 @@ void EffectBundle::updateFirstPerson(bool forceThirdPerson)
     }
 }
 void EffectBundle::startEffects()
-{
+/* RECON: different 33:36811 */ {
     const EffectBundleTemplate* t = static_cast<const EffectBundleTemplate*>(L::objectTemplate(this));
     if (m_timeToLive > 0.0f)
     {
@@ -554,7 +554,7 @@ void EffectBundle::setPlayerForGasCloudType(IPlayer* player, int material, int g
         }
 }
 void EffectBundle::setSpeedForAllEffects()
-{
+/* RECON: different 33:57346 */ {
     Vec3 speed(0, 0, 0);
     if (m_hasSpeed) speed = m_speed;
     else
@@ -590,7 +590,7 @@ void EffectBundle::setSpeedForAllEffects()
     }
 }
 void EffectBundle::handleMessage(TemplateMessage message, IPlayer*, bool)
-{
+/* RECON: different 33:53921 */ {
      
     if (m_timeToLive > 0.0f)
         BF2_FX_TRACE("bundle message: %s msg=%d effectsDisabled=%d startOn=%u stopOn=%u "
@@ -670,7 +670,7 @@ void EffectBundle::handleMessage(TemplateMessage message, IPlayer*, bool)
     }
 }
 void EffectBundle::handleUpdate(float deltaTime, unsigned int flags)
-{
+/* RECON: different 33:62963 */ {
     const EffectBundleTemplate* t = static_cast<const EffectBundleTemplate*>(L::objectTemplate(this));
     if (flags & 4) return;
     if (m_startOnNextUpdate)
@@ -736,7 +736,7 @@ void EffectBundle::handleUpdate(float deltaTime, unsigned int flags)
     updateEffectProperties();
 }
 void EffectBundle::updateEffectProperties()
-{
+/* RECON: different 33:19566 */ {
     EffectBundleTemplate* t = const_cast<EffectBundleTemplate*>(static_cast<const EffectBundleTemplate*>(L::objectTemplate(this)));
     if (!t->effectPropertiesUsed())
     {
@@ -934,3 +934,15 @@ void EffectBundle::updateEffectProperties()
     }
 }
 } } }
+/* RECON: missing 33:12322 _ZThn8_N4dice3hfe5world20EffectBundleTemplate10makeScriptEPNS0_2io7IStreamE */
+/* RECON: missing 33:14045 dice::hfe::world::EffectBundleTemplate::getClassID */
+/* RECON: missing 33:23920 _ZThn380_N4dice3hfe5world20EffectBundleTemplateD1Ev */
+/* RECON: missing 33:26454 dice::hfe::world::EffectBundleTemplate::EffectInfo::~EffectInfo */
+/* RECON: missing 33:28510 dice::hfe::world::EffectBundleTemplate::EffectInfo::~EffectInfo */
+/* RECON: missing 33:32549 dice::hfe::world::EffectBundleTemplate::getEmitFrequencyScaleFactorLowerBound */
+/* RECON: missing 33:53914 dice::hfe::world::EffectBundleTemplate::queryImplementation */
+/* RECON: missing 33:56346 dice::hfe::world::EffectBundleTemplate::~EffectBundleTemplate */
+/* RECON: missing 33:58506 _ZThn380_N4dice3hfe5world20EffectBundleTemplateD0Ev */
+/* RECON: missing 33:60402 _ZThn380_N4dice3hfe5world20EffectBundleTemplate10makeScriptEPNS0_2io7IStreamE */
+/* RECON: missing 33:61910 dice::hfe::world::EffectBundleTemplate::~EffectBundleTemplate */
+/* RECON: missing 33:67348 dice::hfe::world::EffectBundleTemplate::setEmitFrequencyScaleFactorLowerBound */

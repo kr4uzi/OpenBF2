@@ -1,4 +1,4 @@
-#line 1 "Physics/BasicPhysicsSystem.cpp"
+/* RECON: partial 33:3350 */ #line 1 "Physics/BasicPhysicsSystem.cpp"
  
  
 
@@ -21,7 +21,7 @@ BasicPhysicsSystem::BasicPhysicsSystem()
     : m_refCount(1)                      
     , m_gravity(-14.73f)                 
     , m_airDensityZeroAtHeight(1000.0f)  
-{
+/* RECON: different 33:21972 33:61949 */ {
      
     m_wind.x = 0.0f;  m_wind.y = 0.0f;  m_wind.z = 0.0f;                     
     m_reportedWind.x = 0.0f; m_reportedWind.y = 0.0f; m_reportedWind.z = 0.0f;
@@ -31,7 +31,7 @@ BasicPhysicsSystem::BasicPhysicsSystem()
 
  
 BasicPhysicsSystem::~BasicPhysicsSystem()
-{
+/* RECON: different 33:32079 33:52083 33:55429 */ {
 }
 
  
@@ -82,12 +82,12 @@ float BasicPhysicsSystem::getGravity()
  
  
 void BasicPhysicsSystem::setWind(Vec3 wind)
-{
+/* RECON: different 33:51721 */ {
     m_wind = wind;                                   
 }
 
 Vec3 BasicPhysicsSystem::getWind()
-{
+/* RECON: different 33:58885 */ {
     return m_reportedWind;                           
 }
 
@@ -105,7 +105,7 @@ float BasicPhysicsSystem::getAirDensityZeroAtHeight()
  
  
 std::string BasicPhysicsSystem::listProperties()
-{
+/* RECON: unverified 33:25615 */ {
     return physicsNodeManager->listProperties();     
 }
 
@@ -128,7 +128,7 @@ BF2_CONSOLE_PROPERTY(wind, Vec3, static_cast<IPhysicsSystem*>(basicPhysicsSystem
 BF2_CONSOLE_PROPERTY(airDensityZeroAtHeight, float, static_cast<IPhysicsSystem*>(basicPhysicsSystem),
                      setAirDensityZeroAtHeight, getAirDensityZeroAtHeight, kPhysicsConsoleTag)
 
-namespace {
+namespace /* RECON: unverified */ {
 std::string consoleListPhysicsProperties()
 { return static_cast<IPhysicsSystem*>(basicPhysicsSystem)->listProperties(); }
 }
@@ -137,7 +137,7 @@ BF2_CONSOLE_METHOD_0_RET_ACTIVE(listProperties, consoleListPhysicsProperties, st
                                 basicPhysicsSystem != 0, kPhysicsConsoleTag)
 
 ConsoleObjectList& physicsConsoleObjects()
-{
+/* RECON: unverified */ {
     return consoleBindingList(kPhysicsConsoleTag);
 }
 

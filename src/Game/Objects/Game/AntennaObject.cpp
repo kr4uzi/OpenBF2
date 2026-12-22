@@ -1,4 +1,4 @@
-#line 1 "Game/Objects/Game/AntennaObject.cpp"
+/* RECON: partial 33:1209 */ #line 1 "Game/Objects/Game/AntennaObject.cpp"
  
 
 #include "AntennaObject.h"
@@ -26,7 +26,7 @@ namespace {
 const unsigned int setBoneTransformsSlot = 0x54;
 #endif
 void geometrySetBoneTransforms(void* geometry, const Mat4* transforms, int boneCount)
-{
+/* RECON: unverified */ {
 #if defined(_MSC_VER)
     typedef void (BF2_ANTENNA_GEOM_CALL* F)(void*, const Mat4*, int);
     reinterpret_cast<F>(
@@ -41,7 +41,7 @@ void geometrySetBoneTransforms(void* geometry, const Mat4* transforms, int boneC
  
  
 void rotateByUpper3x3(Vec3& v, const Mat4& m)
-{
+/* RECON: unverified */ {
     const float x = m.m[0] * v.x + m.m[4] * v.y + m.m[8]  * v.z;
     const float y = m.m[1] * v.x + m.m[5] * v.y + m.m[9]  * v.z;
     const float z = m.m[2] * v.x + m.m[6] * v.y + m.m[10] * v.z;
@@ -54,7 +54,7 @@ void rotateByUpper3x3(Vec3& v, const Mat4& m)
  
  
 void normaliseIfNeeded2(float& x, float& y)
-{
+/* RECON: unverified */ {
     const float lenSq = x * x + y * y;
     if (std::fabs(lenSq - 1.0f) < FLT_EPSILON)
         return;                                           
@@ -71,7 +71,7 @@ void normaliseIfNeeded2(float& x, float& y)
 
  
 float clampRange(float value, float low, float high)
-{
+/* RECON: unverified */ {
     if (value < low)
         return low;
     return value > high ? high : value;
@@ -79,7 +79,7 @@ float clampRange(float value, float low, float high)
 
  
 float signOf(float value)
-{
+/* RECON: unverified */ {
     if (value > 0.0f)
         return 1.0f;
     return value < 0.0f ? -1.0f : 0.0f;
@@ -92,7 +92,7 @@ float signOf(float value)
  
  
 void setBoneOverride(anim::Skeleton* skeleton, int boneIndex, const Mat4& transform)
-{
+/* RECON: unverified */ {
     anim::Skeleton::Bone& bone = skeleton->m_bones[boneIndex];
     if (!bone.m_override)
         bone.m_override = new Mat4(Mat4::getIdentity());           
@@ -112,7 +112,7 @@ AntennaObject::AntennaObject(const AntennaObjectTemplate* objectTemplate)
     , m_swayVelocityZ(0.0f)
     , m_heading(0.0f)                                                                 
     , m_wobblePhase(0.0f)                                                             
-{
+/* RECON: different 33:40984 33:56238 */ {
     m_previousPosition.x = 0.0f;                                                      
     m_previousPosition.y = 0.0f;
     m_previousPosition.z = 0.0f;
@@ -138,7 +138,7 @@ AntennaObject::~AntennaObject()
 void AntennaObject::addRef()  { ++m_refCount; }
 int  AntennaObject::getRef()  { return m_refCount; }
 int  AntennaObject::release()
-{
+/* RECON: different 33:21532 */ {
     const int left = m_refCount - 1;
     const bool last = (m_refCount == 1);
     m_refCount = left;
@@ -148,7 +148,7 @@ int  AntennaObject::release()
 }
 
 void* AntennaObject::queryInterface(unsigned int iid) const
-{
+/* RECON: different 33:32126 */ {
     if (iid == IID_IBase || iid == IID_IObject)
         return const_cast<AntennaObject*>(this);
     if (iid == io::IID_IConsoleSaveable)
@@ -160,7 +160,7 @@ void* AntennaObject::queryInterface(unsigned int iid) const
  
  
 void AntennaObject::handleVisualUpdate(float deltaTime, float)
-{
+/* RECON: different 33:43673 */ {
 #if DEDICATED && !defined(_MSC_VER)
     
     void* geometry=m_geometry;
@@ -343,3 +343,19 @@ void AntennaObject::handleVisualUpdate(float deltaTime, float)
 }  
 }  
 }  
+/* RECON: missing 33:13459 _ZThn8_N4dice3hfe5world21AntennaObjectTemplate7releaseEv */
+/* RECON: missing 33:21659 _ZThn48_NK4dice3hfe5world21AntennaObjectTemplate14queryInterfaceEj */
+/* RECON: missing 33:21680 _ZThn8_N4dice3hfe5world21AntennaObjectTemplate10makeScriptEPNS0_2io7IStreamE */
+/* RECON: missing 33:22169 _ZThn48_N4dice3hfe5world21AntennaObjectTemplate6getRefEv */
+/* RECON: missing 33:24883 dice::hfe::world::AntennaObjectTemplate::addRef */
+/* RECON: missing 33:25061 dice::hfe::world::AntennaObjectTemplate::queryImplementation */
+/* RECON: missing 33:25089 dice::hfe::world::AntennaObjectTemplate::getRef */
+/* RECON: missing 33:27713 _ZThn8_NK4dice3hfe5world21AntennaObjectTemplate14queryInterfaceEj */
+/* RECON: missing 33:32507 _ZThn8_N4dice3hfe5world21AntennaObjectTemplate6getRefEv */
+/* RECON: missing 33:34857 dice::hfe::world::AntennaObjectTemplate::createObject */
+/* RECON: missing 33:38127 _ZThn48_N4dice3hfe5world21AntennaObjectTemplate7releaseEv */
+/* RECON: missing 33:42377 _ZThn48_N4dice3hfe5world21AntennaObjectTemplate6addRefEv */
+/* RECON: missing 33:42958 _ZThn8_N4dice3hfe5world21AntennaObjectTemplate6addRefEv */
+/* RECON: missing 33:47927 dice::hfe::world::AntennaObjectTemplate::getClassID */
+/* RECON: missing 33:50288 dice::hfe::world::AntennaObjectTemplate::release */
+/* RECON: missing 33:55172 dice::hfe::world::AntennaObjectTemplate::queryInterface */

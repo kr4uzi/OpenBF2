@@ -1,4 +1,4 @@
-#line 1 "Game/Objects/IEntryPointObject.h"
+/* RECON: partial */ #line 1 "Game/Objects/IEntryPointObject.h"
  
  
 
@@ -23,7 +23,7 @@ public:
     virtual IPlayerControlObject* getLinkedPlayerControlObject() = 0;       
 
 protected:
-    ~IEntryPointObject() {}
+    ~IEntryPointObject() /* RECON: unverified */ {}
 };
 
 }  

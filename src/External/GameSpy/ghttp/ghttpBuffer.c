@@ -1,4 +1,4 @@
-#line 1 "External/GameSpy/ghttp/ghttpBuffer.c"
+/* RECON: partial 33:5026 */ #line 1 "External/GameSpy/ghttp/ghttpBuffer.c"
  /*
 GameSpy GHTTP SDK 
 Dan "Mr. Pants" Schoenblum
@@ -25,7 +25,7 @@ GHTTPBool ghiResizeBuffer
 	GHIBuffer * buffer,
 	int sizeIncrement
 )
-{
+/* RECON: different 33:13978 */ {
 	char * tempPtr;
 	int newSize;
 
@@ -62,7 +62,7 @@ GHTTPBool ghiInitBuffer
 	int initialSize,
 	int sizeIncrement
 )
-{
+/* RECON: different 33:20907 */ {
 	GHTTPBool bResult;
 
 	assert(connection);
@@ -113,7 +113,7 @@ GHTTPBool ghiInitFixedBuffer
 	char * userBuffer,
 	int size
 )
-{
+/* RECON: different 33:52376 */ {
 	assert(connection);
 	assert(buffer);
 	assert(userBuffer);
@@ -156,7 +156,7 @@ GHTTPBool ghiInitReadOnlyBuffer
 	const char * userBuffer,   // The user-buffer to use.
 	int size             // The size of the buffer.
 )
-{
+/* RECON: different 33:45324 */ {
 	assert(connection);
 	assert(buffer);
 	assert(userBuffer);
@@ -195,7 +195,7 @@ void ghiFreeBuffer
 (
 	GHIBuffer * buffer
 )
-{
+/* RECON: different 33:38789 */ {
 	assert(buffer);
 
 	// Check args.
@@ -218,7 +218,7 @@ GHTTPBool ghiAppendDataToBuffer
 	const char * data,
 	int dataLen
 )
-{
+/* RECON: different 33:65389 */ {
 	GHTTPBool bResult;
 	int newLen;
 
@@ -285,7 +285,7 @@ GHTTPBool ghiEncryptDataToBuffer
 	const char * data,
 	int dataLen
 )
-{
+/* RECON: different 33:44165 */ {
 	GHIEncryptionResult result;
 	int bufSpace = 0;
 	int pos = 0;
@@ -377,7 +377,7 @@ GHTTPBool ghiAppendCharToBuffer
 	GHIBuffer * buffer,
 	int c
 )
-{
+/* RECON: different 33:26583 */ {
 	GHTTPBool bResult;
 	assert(buffer);
 
@@ -436,7 +436,7 @@ void ghiResetBuffer
 (
 	GHIBuffer * buffer
 )
-{
+/* RECON: different 33:19710 */ {
 	assert(buffer);
 
 	buffer->len = 0;
@@ -509,7 +509,7 @@ GHTTPBool ghiReadDataFromBuffer
 	char        bufferOut[], // the raw buffer to write to
 	int *       len          // max number of bytes to append, becomes actual length written
 )
-{
+/* RECON: different 33:48641 */ {
 	int bytesAvailable = 0;
 	int bytesToCopy    = 0;
 	
@@ -546,7 +546,7 @@ GHTTPBool ghiReadDataFromBufferFixed
 	char        bufferOut[], // the raw buffer to write to
 	int         bytesToCopy  // number of bytes to read
 )
-{
+/* RECON: different 33:62160 */ {
 	// Verify parameters
 	assert(bufferIn != NULL);
 	if (bytesToCopy == 0)

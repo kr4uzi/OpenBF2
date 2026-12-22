@@ -1,4 +1,4 @@
-#line 1 "Game/Objects/Weapons/DeviationComponents/TargetDeviationComp.h"
+/* RECON: partial */ #line 1 "Game/Objects/Weapons/DeviationComponents/TargetDeviationComp.h"
  
  
  
@@ -65,8 +65,8 @@ public:
     virtual ~TargetDeviationCompTemplate();
     virtual bool makeScript(io::IStream*);
 
-    void setRadius(float value) { m_radius = value; }
-    float getRadius() const { return m_radius; }
+    void setRadius(float value) /* RECON: unverified */ { m_radius = value; }
+    float getRadius() const /* RECON: unverified */ { return m_radius; }
 
 private:
       volatile int m_targetRefCount;

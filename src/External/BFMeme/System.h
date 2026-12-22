@@ -1,4 +1,4 @@
-#line 1 "External/BFMeme/System.h"
+/* RECON: partial */ #line 1 "External/BFMeme/System.h"
 // Client menu system. Member and method names are [INFERRED].
 #ifndef BFMEME_SYSTEM_H
 #define BFMEME_SYSTEM_H
@@ -93,24 +93,24 @@ public:
     IStream* openNamedInputStream(const char* path); // 82A480, recording/replay decorators
     bool loadMenu(const char* mainPath, const char* cachePath);
     // [INFERRED] names; direct LEA/MOV helpers in the client image.
-    Node*& getRootNode() { return m_field018; }
-    Object*& getPointerObject() { return m_field020; }  // 6F2880, LEA ECX+20 / RET
-    float getWidth() { return m_width; }                // 7E38A0, FLD ECX+0C / RET
-    float getHeight() { return m_height; }              // 6893E0, FLD ECX+10 / RET
-    Rect* getBounds() { return reinterpret_cast<Rect*>(&m_originX); }
-    NodeState* getNodeState() { return &m_interactionState; }
-    int getLockCount() { return m_lockCount; }
+    Node*& getRootNode() /* RECON: unverified */ { return m_field018; }
+    Object*& getPointerObject() /* RECON: unverified */ { return m_field020; }  // 6F2880, LEA ECX+20 / RET
+    float getWidth() /* RECON: unverified */ { return m_width; }                // 7E38A0, FLD ECX+0C / RET
+    float getHeight() /* RECON: unverified */ { return m_height; }              // 6893E0, FLD ECX+10 / RET
+    Rect* getBounds() /* RECON: unverified */ { return reinterpret_cast<Rect*>(&m_originX); }
+    NodeState* getNodeState() /* RECON: unverified */ { return &m_interactionState; }
+    int getLockCount() /* RECON: unverified */ { return m_lockCount; }
     // BF2.exe 0x0082A3B0
-    void lockPointer() { ++m_lockCount; }               // 82A3B0, no upper bound
+    void lockPointer() /* RECON: unverified */ { ++m_lockCount; }               // 82A3B0, no upper bound
     // BF2.exe 0x0082A3C0
-    void unlockPointer() { --m_lockCount; }             // 82A3C0, no zero guard
-    float* getPointerPosition() { return &m_pointerX; } // 682BA0; HUD752CED writes both floats
+    void unlockPointer() /* RECON: unverified */ { --m_lockCount; }             // 82A3C0, no zero guard
+    float* getPointerPosition() /* RECON: unverified */ { return &m_pointerX; } // 682BA0; HUD752CED writes both floats
     // BF2.exe 0x0082A3A0
-    const float* getPreviousPointerPosition() { return &m_previousPointerX; }
+    const float* getPreviousPointerPosition() /* RECON: unverified */ { return &m_previousPointerX; }
     // 433140 on a System: +24 is the default Style the text helper falls back
     // to when a node has none. Modelled here as the generic Object it already
     // is; name [INFERRED].
-    Object* getDefaultStyleObject() { return m_field024; }
+    Object* getDefaultStyleObject() /* RECON: unverified */ { return m_field024; }
     void enqueueEvent(int type, int index, float first, float second, std::uint32_t field14);
     // All51 virtual slots and the native System descriptor/factory are recovered.
 

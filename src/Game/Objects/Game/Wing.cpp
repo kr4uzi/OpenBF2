@@ -1,4 +1,4 @@
-#line 1 "Game/Objects/Game/Wing.cpp"
+/* RECON: partial 33:2780 */ #line 1 "Game/Objects/Game/Wing.cpp"
  
 
 #include "Wing.h"
@@ -24,13 +24,13 @@ Wing::Wing(const WingTemplate* objectTemplate)
 {
 }
 
-Wing::~Wing() {}                                                                      
+Wing::~Wing() /* RECON: unverified */ {}                                                                      
 
  
  
  
 void Wing::init()
-{
+/* RECON: different 33:34804 */ {
     RotationalBundle::init();
     void* pco = 0;
     for (IObject* walk = getRootParent(this); walk; walk = walk->getParent())
@@ -48,7 +48,7 @@ void Wing::init()
 
  
 void Wing::handleMessage(TemplateMessage message, IPlayer* player, bool flag)
-{
+/* RECON: different 33:56637 */ {
     if (object_detail::LayoutAccess::physicsNode(this))                               
     {
         if (static_cast<int>(message) == 4)
@@ -63,7 +63,7 @@ void Wing::handleMessage(TemplateMessage message, IPlayer* player, bool flag)
  
  
 void Wing::handleUpdate(float deltaTime, unsigned int)
-{
+/* RECON: different 33:67638 */ {
     const WingTemplate* wingTemplate = m_template;
 
     PhysicsWing* node =
@@ -135,7 +135,7 @@ void Wing::handleUpdate(float deltaTime, unsigned int)
 
  
 LiveScalar Wing::calculateNeutralLift(const Vec3& airflow, float pitchDegrees, float scale)
-{
+/* RECON: different 33:61533 */ {
     Mat4 frame = Mat4::getIdentity();
 
     float angle = pitchDegrees;

@@ -1,4 +1,4 @@
-#line 1 "Memory/MemoryInternal.h"
+/* RECON: partial */ #line 1 "Memory/MemoryInternal.h"
  
  
  
@@ -70,7 +70,7 @@ const int kPoolAlignment = 16;
 
 #if defined(_WIN32)
 typedef DWORD ThreadId;
-inline ThreadId currentThreadId() { return GetCurrentThreadId(); }
+inline ThreadId currentThreadId() /* RECON: unverified */ { return GetCurrentThreadId(); }
 #elif defined(__linux__)
  
  

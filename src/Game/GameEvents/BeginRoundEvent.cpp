@@ -1,4 +1,4 @@
-#line 1 "Game/GameEvents/BeginRoundEvent.cpp"
+/* RECON: partial 33:159 */ #line 1 "Game/GameEvents/BeginRoundEvent.cpp"
 #include "BeginRoundEvent.h"
 
 #include "../../Core/Debug.h"                     
@@ -21,20 +21,20 @@ BeginRoundEvent::BeginRoundEvent(BeginRoundState state, unsigned int nextStateCh
     : GameEvent()
     , m_beginRoundState(static_cast<int>(state))                                  
     , m_nextStateChangeAtTick(nextStateChangeAtTick)                              
-{
+/* RECON: unverified 33:28674 33:59907 */ {
      
     if (executeLocally && world::playerManager->getLocalHumanPlayer())             
         executeClient();
 }
 
 int BeginRoundEvent::getType() const
-{
+/* RECON: different 33:11437 */ {
     return GEBeginRound;
 }
 
  
 bool BeginRoundEvent::serialize(io::BitStream* stream)
-{
+/* RECON: different 33:60638 */ {
     int type = getType();
     stream->writeBits(&type, gameEventTypeIdBitCount());
 
@@ -53,7 +53,7 @@ bool BeginRoundEvent::serialize(io::BitStream* stream)
  
  
 bool BeginRoundEvent::deSerialize(io::BitStream* stream)
-{
+/* RECON: different 33:24038 */ {
     int state = 0;
     stream->readBits(&state, 32);
     m_beginRoundState = state;
@@ -71,7 +71,7 @@ bool BeginRoundEvent::deSerialize(io::BitStream* stream)
  
  
 void BeginRoundEvent::executeClient()
-{
+/* RECON: different 33:59941 */ {
     if (!gameLogic->isServer())
     {
         gameLogic->setBeginRoundState(static_cast<BeginRoundState>(m_beginRoundState));    

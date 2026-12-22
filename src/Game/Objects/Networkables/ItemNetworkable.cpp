@@ -1,4 +1,4 @@
-#line 1 "Game/Objects/Networkables/ItemNetworkable.cpp"
+/* RECON: partial 33:2196 */ #line 1 "Game/Objects/Networkables/ItemNetworkable.cpp"
  
 
 #include "Networkables.h"
@@ -15,14 +15,14 @@ namespace dice {
 namespace hfe {
 namespace {
 Vec3 itemStatsColour()
-{
+/* RECON: unverified */ {
     Vec3 colour; colour.x = 140.0f; colour.y = 140.0f; colour.z = 190.0f;
     return colour;
 }
 
  
 void writeItemSigned(io::BitStream& stream, int value, unsigned int width)
-{
+/* RECON: unverified */ {
     unsigned int sign = value < 0 ? 1u : 0u;
     stream.writeBits(&sign, 1);
     unsigned int magnitude = value < 0 ? 0u - static_cast<unsigned int>(value)
@@ -30,7 +30,7 @@ void writeItemSigned(io::BitStream& stream, int value, unsigned int width)
     stream.writeBits(&magnitude, width);
 }
 int readItemSigned(io::BitStream& stream, unsigned int width)
-{
+/* RECON: unverified */ {
     unsigned int sign = 0, magnitude = 0;
     stream.readBits(&sign, 1);
     stream.readBits(&magnitude, width);
@@ -42,7 +42,7 @@ int readItemSigned(io::BitStream& stream, unsigned int width)
 io::RegistredNetworkStats ItemNetworkable::m_stats("ItemObjectNetworkable", itemStatsColour());
 
 IBase* ItemNetworkable::create(unsigned int iid, IBase* outer)
-{
+/* RECON: different 33:37834 */ {
     if (outer)
         return 0;
     ItemNetworkable* self = new ItemNetworkable();
@@ -54,7 +54,7 @@ IBase* ItemNetworkable::create(unsigned int iid, IBase* outer)
 
  
 ItemNetworkable::ItemNetworkable()
-{
+/* RECON: unverified */ {
     m_refCount = 1;
     m_records = 0;
 }
@@ -62,7 +62,7 @@ ItemNetworkable::ItemNetworkable()
 
  
 ItemNetworkable::~ItemNetworkable()
-{
+/* RECON: different 33:21125 33:32578 33:52977 */ {
     if (m_records)
     {
         delete[] m_records;
@@ -81,7 +81,7 @@ int ItemNetworkable::release()
     return remaining;
 }
 void* ItemNetworkable::queryInterface(unsigned int iid) const
-{
+/* RECON: different 33:34203 */ {
     ItemNetworkable* self = const_cast<ItemNetworkable*>(this);
     if (iid == IID_IBase || iid == io::IID_INetworkable)
         return static_cast<io::INetworkable*>(self);
@@ -93,7 +93,7 @@ void* ItemNetworkable::queryInterface(unsigned int iid) const
  
  
 bool ItemNetworkable::init(void* object)
-{
+/* RECON: different 33:63017 */ {
     m_object = static_cast<world::IObject*>(object);
     m_networkableObject =
         static_cast<io::INetworkableObject*>(queryInterface(io::IID_INetworkableObject));
@@ -121,7 +121,7 @@ bool ItemNetworkable::init(void* object)
 
  
 void ItemNetworkable::updateStateMask(unsigned int* stateMask)
-{
+/* RECON: different 33:21143 */ {
     m_prev = m_head;
     m_head = (m_head + 1) & 3;
     m_next = m_head;
@@ -159,7 +159,7 @@ void ItemNetworkable::updateStateMask(unsigned int* stateMask)
  
 bool ItemNetworkable::getNetUpdate(io::BitStream& stream, io::BaseLineData*  ,
                                     unsigned int stateMask, int  )
-{
+/* RECON: different 33:47812 */ {
     m_updateStartBitPos = stream.getBitPosition();
     m_next = m_head;
     stream.writeBits(&stateMask, 5);
@@ -200,7 +200,7 @@ bool ItemNetworkable::getNetUpdate(io::BitStream& stream, io::BaseLineData*  ,
  
 void ItemNetworkable::setNetUpdate(io::BitStream& stream, float updateTime, bool ghostActive,
                                     io::BaseLineData*  , int  )
-{
+/* RECON: different 33:56405 */ {
     m_updateStartBitPos = stream.getBitPosition();
     makeRoomForNextUpdate(ghostActive);
     if (m_prev != m_next)

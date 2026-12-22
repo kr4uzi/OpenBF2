@@ -1,4 +1,4 @@
-#line 1 "Game/Objects/StrategicObjectComp.h"
+/* RECON: partial */ #line 1 "Game/Objects/StrategicObjectComp.h"
  
  
 
@@ -90,11 +90,11 @@ public:
      
      
      
-    int  getNrDestroyedObjects() const { return m_nrDestroyedObjects; }
-    void setNrDestroyedObjects(int n)  { m_nrDestroyedObjects = n; }
+    int  getNrDestroyedObjects() const /* RECON: unverified */ { return m_nrDestroyedObjects; }
+    void setNrDestroyedObjects(int n)  /* RECON: unverified */ { m_nrDestroyedObjects = n; }
 
-    int  getIndex() const { return m_index; }         
-    void setIndex(int i)  { m_index = i; }
+    int  getIndex() const /* RECON: unverified */ { return m_index; }         
+    void setIndex(int i)  /* RECON: unverified */ { m_index = i; }
 
 private:
     friend class ::dice::hfe::GameLogic;              

@@ -1,4 +1,4 @@
-#line 1 "Game/Objects/Weapons/DeviationComponents/DeviationCompTemplate.h"
+/* RECON: partial */ #line 1 "Game/Objects/Weapons/DeviationComponents/DeviationCompTemplate.h"
  
  
  
@@ -36,16 +36,16 @@ public:
 
      
      
-    void setFireDevMax(float value) { m_fireDevMax = value; }
-    float getFireDevMax() const { return m_fireDevMax; }
-    void setFireDevAdd(float value) { m_fireDevAdd = value; }
-    float getFireDevAdd() const { return m_fireDevAdd; }
-    void setFireDevSub(float value) { m_fireDevSub = value; }
-    float getFireDevSub() const { return m_fireDevSub; }
-    void setMinDev(float value) { m_minDev = value; }
-    float getMinDev() const { return m_minDev; }
-    void setSubProjectileDev(float value) { m_subProjectileDev = value; }
-    float getSubProjectileDev() const { return m_subProjectileDev; }
+    void setFireDevMax(float value) /* RECON: unverified */ { m_fireDevMax = value; }
+    float getFireDevMax() const /* RECON: unverified */ { return m_fireDevMax; }
+    void setFireDevAdd(float value) /* RECON: unverified */ { m_fireDevAdd = value; }
+    float getFireDevAdd() const /* RECON: unverified */ { return m_fireDevAdd; }
+    void setFireDevSub(float value) /* RECON: unverified */ { m_fireDevSub = value; }
+    float getFireDevSub() const /* RECON: unverified */ { return m_fireDevSub; }
+    void setMinDev(float value) /* RECON: unverified */ { m_minDev = value; }
+    float getMinDev() const /* RECON: unverified */ { return m_minDev; }
+    void setSubProjectileDev(float value) /* RECON: unverified */ { m_subProjectileDev = value; }
+    float getSubProjectileDev() const /* RECON: unverified */ { return m_subProjectileDev; }
 
 protected:
       float m_fireDevAdd;
@@ -90,39 +90,39 @@ public:
 
      
      
-    void setTurnDevAddPitch(float value) { m_turnDevAddPitch = value; }
-    float getTurnDevAddPitch() const { return m_turnDevAddPitch; }
-    void setTurnDevAddYaw(float value) { m_turnDevAddYaw = value; }
-    float getTurnDevAddYaw() const { return m_turnDevAddYaw; }
-    void setTurnDevSub(float value) { m_turnDevSub = value; }
-    float getTurnDevSub() const { return m_turnDevSub; }
-    void setTurnDevMax(float value) { m_turnDevMax = value; }
-    float getTurnDevMax() const { return m_turnDevMax; }
+    void setTurnDevAddPitch(float value) /* RECON: unverified */ { m_turnDevAddPitch = value; }
+    float getTurnDevAddPitch() const /* RECON: unverified */ { return m_turnDevAddPitch; }
+    void setTurnDevAddYaw(float value) /* RECON: unverified */ { m_turnDevAddYaw = value; }
+    float getTurnDevAddYaw() const /* RECON: unverified */ { return m_turnDevAddYaw; }
+    void setTurnDevSub(float value) /* RECON: unverified */ { m_turnDevSub = value; }
+    float getTurnDevSub() const /* RECON: unverified */ { return m_turnDevSub; }
+    void setTurnDevMax(float value) /* RECON: unverified */ { m_turnDevMax = value; }
+    float getTurnDevMax() const /* RECON: unverified */ { return m_turnDevMax; }
 
-    void setSpeedDevAddForward(float value) { m_speedDevAddForward = value; }
-    float getSpeedDevAddForward() const { return m_speedDevAddForward; }
-    void setSpeedDevAddStrafe(float value) { m_speedDevAddStrafe = value; }
-    float getSpeedDevAddStrafe() const { return m_speedDevAddStrafe; }
-    void setSpeedDevSub(float value) { m_speedDevSub = value; }
-    float getSpeedDevSub() const { return m_speedDevSub; }
-    void setSpeedDevMax(float value) { m_speedDevMax = value; }
-    float getSpeedDevMax() const { return m_speedDevMax; }
+    void setSpeedDevAddForward(float value) /* RECON: unverified */ { m_speedDevAddForward = value; }
+    float getSpeedDevAddForward() const /* RECON: unverified */ { return m_speedDevAddForward; }
+    void setSpeedDevAddStrafe(float value) /* RECON: unverified */ { m_speedDevAddStrafe = value; }
+    float getSpeedDevAddStrafe() const /* RECON: unverified */ { return m_speedDevAddStrafe; }
+    void setSpeedDevSub(float value) /* RECON: unverified */ { m_speedDevSub = value; }
+    float getSpeedDevSub() const /* RECON: unverified */ { return m_speedDevSub; }
+    void setSpeedDevMax(float value) /* RECON: unverified */ { m_speedDevMax = value; }
+    float getSpeedDevMax() const /* RECON: unverified */ { return m_speedDevMax; }
 
-    void setMiscDevAddJump(float value) { m_miscDevAddJump = value; }
-    float getMiscDevAddJump() const { return m_miscDevAddJump; }
-    void setMiscDevSub(float value) { m_miscDevSub = value; }
-    float getMiscDevSub() const { return m_miscDevSub; }
-    void setMiscDevMax(float value) { m_miscDevMax = value; }
-    float getMiscDevMax() const { return m_miscDevMax; }
+    void setMiscDevAddJump(float value) /* RECON: unverified */ { m_miscDevAddJump = value; }
+    float getMiscDevAddJump() const /* RECON: unverified */ { return m_miscDevAddJump; }
+    void setMiscDevSub(float value) /* RECON: unverified */ { m_miscDevSub = value; }
+    float getMiscDevSub() const /* RECON: unverified */ { return m_miscDevSub; }
+    void setMiscDevMax(float value) /* RECON: unverified */ { m_miscDevMax = value; }
+    float getMiscDevMax() const /* RECON: unverified */ { return m_miscDevMax; }
 
-    void setDevModStand(float value) { m_devModStand = value; }
-    float getDevModStand() const { return m_devModStand; }
-    void setDevModCrouch(float value) { m_devModCrouch = value; }
-    float getDevModCrouch() const { return m_devModCrouch; }
-    void setDevModLie(float value) { m_devModLie = value; }
-    float getDevModLie() const { return m_devModLie; }
-    void setDevModZoom(float value) { m_devModZoom = value; }
-    float getDevModZoom() const { return m_devModZoom; }
+    void setDevModStand(float value) /* RECON: unverified */ { m_devModStand = value; }
+    float getDevModStand() const /* RECON: unverified */ { return m_devModStand; }
+    void setDevModCrouch(float value) /* RECON: unverified */ { m_devModCrouch = value; }
+    float getDevModCrouch() const /* RECON: unverified */ { return m_devModCrouch; }
+    void setDevModLie(float value) /* RECON: unverified */ { m_devModLie = value; }
+    float getDevModLie() const /* RECON: unverified */ { return m_devModLie; }
+    void setDevModZoom(float value) /* RECON: unverified */ { m_devModZoom = value; }
+    float getDevModZoom() const /* RECON: unverified */ { return m_devModZoom; }
 
 protected:
       volatile int m_soldierRefCount;

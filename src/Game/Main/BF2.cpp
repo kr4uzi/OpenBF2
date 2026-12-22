@@ -1,4 +1,4 @@
-#line 1 "Game/Main/BF2.cpp"
+/* RECON: partial 33:79 */ #line 1 "Game/Main/BF2.cpp"
  
 
 #if defined(__APPLE__) && !DEDICATED
@@ -112,7 +112,7 @@ static int  bf2MessageHandler(HWND hwnd, UINT message, WPARAM wParam, LPARAM lPa
 
 BF2::BF2()
     : m_engine(0)
-{
+/* RECON: different 33:41534 33:61818 */ {
 }
 
  
@@ -123,7 +123,7 @@ BF2::~BF2()
 }
 
 bool BF2::init(const std::string& commandLine)
-{
+/* RECON: different 33:50102 */ {
     m_engine = new BF2Engine(this);                  
     if (!m_engine)
         return false;
@@ -207,7 +207,7 @@ void BF2::startDemo(const std::string& demoName)
 
  
 void BF2::handleInGameWinMessages()
-{
+/* RECON: different 33:51816 */ {
 #if defined(_WIN32)
     MSG msg;
     while (PeekMessageA(&msg, 0, 0, 0, PM_REMOVE | PM_NOYIELD))             
@@ -318,7 +318,7 @@ using namespace hostmsg;
  
  
 static void restoreDesktopSettings()
-{
+/* RECON: unverified */ {
     host::ClientHost& host = host::ClientHost::instance();
     host.setRelativeMouseMode(false);
     host.preventDisplaySleep(false);
@@ -332,7 +332,7 @@ int  menuKeyWrite     = 0;
 
  
 static int pushConsoleChar(char c)
-{
+/* RECON: unverified */ {
     int index = consoleCharWrite;
     if (consoleCharWrite > 255)
         index = 0;
@@ -345,7 +345,7 @@ static int pushConsoleChar(char c)
 
  
 static int pushMenuKey(char key)
-{
+/* RECON: unverified */ {
     int index = menuKeyWrite;
     if (menuKeyWrite > 255)
         index = 0;
@@ -359,12 +359,12 @@ static int pushMenuKey(char key)
  
  
 static bool controlKeyDown()
-{
+/* RECON: unverified */ {
     return host::ClientHost::instance().controlShortcutDown();
 }
 
 static bool altKeyDown()
-{
+/* RECON: unverified */ {
     return (host::ClientHost::instance().modifierFlags() & host::HostModAlt) != 0;
 }
 
@@ -373,7 +373,7 @@ static bool altKeyDown()
  
  
 static int bf2MessageHandler(HWND  , UINT message, WPARAM wParam, LPARAM lParam)
-{
+/* RECON: unverified */ {
     if (message > WM_LBUTTONDOWN)
     {
         if (message == WM_LBUTTONUP)
@@ -451,7 +451,7 @@ static int bf2MessageHandler(HWND  , UINT message, WPARAM wParam, LPARAM lParam)
  
  
 static int bf2NativeMain(const std::string& commandLine)
-{
+/* RECON: unverified */ {
     host::ClientHost& host = host::ClientHost::instance();
     if (!host.initApplication())                     
         return 42;
@@ -524,7 +524,7 @@ namespace {
  
  
 static void allowAccessibilityShortcutKeys(bool allow)
-{
+/* RECON: unverified */ {
     if (allow)
     {
         SystemParametersInfoA(SPI_SETSTICKYKEYS, sizeof(STICKYKEYS), &s_startupStickyKeys, 0);    
@@ -560,7 +560,7 @@ static void allowAccessibilityShortcutKeys(bool allow)
  
  
 static void restoreDesktopSettings()
-{
+/* RECON: unverified */ {
     if (s_screenSaverActive)
         SystemParametersInfoA(SPI_SETSCREENSAVEACTIVE, 1, 0, SPIF_SENDCHANGE);                  
     allowAccessibilityShortcutKeys(true);
@@ -572,7 +572,7 @@ static void restoreDesktopSettings()
  
  
 static BOOL CALLBACK lockLoadedModule(PCSTR  , LoadedModuleBase moduleBase, ULONG moduleSize, PVOID  )
-{
+/* RECON: unverified */ {
     VirtualLock(reinterpret_cast<LPVOID>(static_cast<ULONG_PTR>(moduleBase)), moduleSize);
     return TRUE;
 }
@@ -582,7 +582,7 @@ static BOOL CALLBACK lockLoadedModule(PCSTR  , LoadedModuleBase moduleBase, ULON
  
  
 static BOOL enablePrivilege(HANDLE token, LPCSTR privilegeName, bool enable)
-{
+/* RECON: unverified */ {
     TOKEN_PRIVILEGES newState;
     TOKEN_PRIVILEGES previousState;
     LUID  luid;
@@ -609,7 +609,7 @@ typedef LONG (WINAPI* NtSetSystemInformationFn)(ULONG, PVOID, ULONG);
  
  
 static void flushSystemFileCache()
-{
+/* RECON: unverified */ {
     static NtSetSystemInformationFn   s_ntSetSystemInformation;
     static NtQuerySystemInformationFn s_ntQuerySystemInformation;
 
@@ -647,7 +647,7 @@ static void flushSystemFileCache()
  
  
 static void trimOtherProcessesAndFileCache()
-{
+/* RECON: unverified */ {
     DWORD processIds[1024];
     DWORD bytesReturned;
     if (!EnumProcesses(processIds, sizeof(processIds), &bytesReturned))
@@ -679,7 +679,7 @@ int  menuKeyWrite     = 0;
  
  
 static int pushConsoleChar(char c)
-{
+/* RECON: unverified */ {
     int index = consoleCharWrite;
     if (consoleCharWrite > 255)
         index = 0;
@@ -692,7 +692,7 @@ static int pushConsoleChar(char c)
 
  
 static int pushMenuKey(char key)
-{
+/* RECON: unverified */ {
     int index = menuKeyWrite;
     if (menuKeyWrite > 255)
         index = 0;
@@ -707,7 +707,7 @@ static int pushMenuKey(char key)
  
  
 static void toggleCapsLockOff()
-{
+/* RECON: unverified */ {
     INPUT inputs[2];
     memset(inputs, 0, sizeof(inputs));
     inputs[0].type       = INPUT_KEYBOARD;
@@ -726,7 +726,7 @@ static void toggleCapsLockOff()
  
  
 static void menuPointerToViewport(HWND hwnd, LPARAM lParam, int& x, int& y)
-{
+/* RECON: unverified */ {
     const int clientX = static_cast<short>(LOWORD(lParam));
     const int clientY = static_cast<short>(HIWORD(lParam));
     ui::ISwiffHost* host = menuLogic->getSwiffHost();
@@ -749,7 +749,7 @@ static void menuPointerToViewport(HWND hwnd, LPARAM lParam, int& x, int& y)
  
  
 static int bf2MessageHandler(HWND hwnd, UINT message, WPARAM wParam, LPARAM lParam)
-{
+/* RECON: unverified */ {
     if (message > WM_LBUTTONDOWN)                    
     {
         if (message == WM_LBUTTONUP)                 
@@ -855,7 +855,7 @@ const wchar_t* getCrashDumpDirectory();
  
  
 static const wchar_t* crashDumpFileName(const wchar_t* dumpDirectory)
-{
+/* RECON: unverified */ {
     static std::wstring s_fileName;
     if (s_fileName.empty())
     {
@@ -871,7 +871,7 @@ static const wchar_t* crashDumpFileName(const wchar_t* dumpDirectory)
  
  
 static int __stdcall bf2Main(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine)
-{
+/* RECON: unverified */ {
     (void)hInstance;
     (void)hPrevInstance;
 
@@ -910,7 +910,7 @@ static int __stdcall bf2Main(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR
  
  
 static int bf2WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine)
-{
+/* RECON: unverified */ {
 #if !DEDICATED
      
      
@@ -967,7 +967,7 @@ static int bf2WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdL
  
  
 int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine, int  )
-{
+/* RECON: unverified */ {
     dice::hfe::g_system = new dice::hfe::System();   
     const int result = dice::hfe::bf2WinMain(hInstance, hPrevInstance, lpCmdLine);
     if (dice::hfe::g_system)
@@ -980,7 +980,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
  
  
 int main(int argc, char** argv)
-{
+/* RECON: unverified */ {
      
      
     std::setvbuf(stdout, 0, _IONBF, 0);
@@ -1027,7 +1027,7 @@ int main(int argc, char** argv)
  
  
 static void bf2NativeExitTrace()
-{
+/* RECON: unverified */ {
     void* frames[64];
     const int count = backtrace(frames, 64);
     std::fprintf(stderr, "[exit-trace] exit() reached from:\n");
@@ -1038,7 +1038,7 @@ static void bf2NativeExitTrace()
  
  
 static void bf2NativeAbortTrace(int)
-{
+/* RECON: unverified */ {
     void* frames[64];
     const int count = backtrace(frames, 64);
     std::fprintf(stderr, "[abort-trace] SIGABRT raised from:\n");
@@ -1047,7 +1047,7 @@ static void bf2NativeAbortTrace(int)
 }
 
 int main(int argc, const char** argv)
-{
+/* RECON: unverified */ {
     if (std::getenv("BF2_EXIT_TRACE"))
         std::atexit(bf2NativeExitTrace);
     if (std::getenv("BF2_ABORT_TRACE"))
@@ -1071,7 +1071,7 @@ int main(int argc, const char** argv)
 
  
 int main(int argc, const char** argv, const char** envp)
-{
+/* RECON: different 33:11333 */ {
     dice::hfe::g_system = new dice::hfe::System();    
 
      
@@ -1097,3 +1097,19 @@ int main(int argc, const char** argv, const char** envp)
 }
 
 #endif
+/* RECON: missing 33:14385 _ZNSs12_S_constructIPcEES0_T_S1_RKSaIcESt20forward_iterator_tag */
+/* RECON: missing 33:17278 _ZNSt15basic_stringbufIcSt11char_traitsIcESaIcEE6setbufEPci */
+/* RECON: missing 33:18184 _ZNKSt15basic_stringbufIcSt11char_traitsIcESaIcEE3strEv */
+/* RECON: missing 33:19556 _ZNSt15basic_stringbufIcSt11char_traitsIcESaIcEE9underflowEv */
+/* RECON: missing 33:28669 _ZNSt15basic_stringbufIcSt11char_traitsIcESaIcEE7seekposESt4fposI11__mbstate_tESt13_Ios_Openmode */
+/* RECON: missing 33:30824 _ZTv0_n12_NSt19basic_ostringstreamIcSt11char_traitsIcESaIcEED1Ev */
+/* RECON: missing 33:31136 _ZNSt15basic_stringbufIcSt11char_traitsIcESaIcEED1Ev */
+/* RECON: missing 33:31603 _ZNSt15basic_stringbufIcSt11char_traitsIcESaIcEE14_M_really_syncEjj */
+/* RECON: missing 33:43696 _ZNSt19basic_ostringstreamIcSt11char_traitsIcESaIcEED0Ev */
+/* RECON: missing 33:50557 _ZNSsC1IPcEET_S1_RKSaIcE */
+/* RECON: missing 33:51260 _ZTv0_n12_NSt19basic_ostringstreamIcSt11char_traitsIcESaIcEED0Ev */
+/* RECON: missing 33:52292 _ZNSt15basic_stringbufIcSt11char_traitsIcESaIcEE8overflowEi */
+/* RECON: missing 33:52605 _ZNSt19basic_ostringstreamIcSt11char_traitsIcESaIcEED1Ev */
+/* RECON: missing 33:52663 _ZNSt15basic_stringbufIcSt11char_traitsIcESaIcEE9pbackfailEi */
+/* RECON: missing 33:55195 _ZNSt15basic_stringbufIcSt11char_traitsIcESaIcEED0Ev */
+/* RECON: missing 33:60991 _ZNSt15basic_stringbufIcSt11char_traitsIcESaIcEE7seekoffElSt12_Ios_SeekdirSt13_Ios_Openmode */

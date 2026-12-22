@@ -1,4 +1,4 @@
-#line 1 "Game/Objects/Game/AmbientEffectArea.h"
+/* RECON: partial */ #line 1 "Game/Objects/Game/AmbientEffectArea.h"
  
  
 
@@ -37,9 +37,9 @@ public:
     virtual int   release();
     virtual void* queryInterface(unsigned int) const;
 
-    float getRadius() const                          { return m_radius; }
-    int   getTriggerId() const                       { return m_triggerId; }
-    int   getNumNetworkedEffects() const             { return m_numNetworkedEffects; }
+    float getRadius() const                          /* RECON: unverified */ { return m_radius; }
+    int   getTriggerId() const                       /* RECON: unverified */ { return m_triggerId; }
+    int   getNumNetworkedEffects() const             /* RECON: unverified */ { return m_numNetworkedEffects; }
 
      
       volatile int         m_refCount;               

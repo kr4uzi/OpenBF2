@@ -1,4 +1,4 @@
-#line 1 "Game/Objects/Weapons/FireComponents/LPFireComp.h"
+/* RECON: partial */ #line 1 "Game/Objects/Weapons/FireComponents/LPFireComp.h"
  
 
 #ifndef GAME_OBJECTS_WEAPONS_FIRECOMPONENTS_LPFIRECOMP_H
@@ -68,8 +68,8 @@ public:
     virtual bool makeScript(io::IStream* stream);
 
     void setRadioMessageDelay(float seconds);
-    float getRadioMessageDelay() const { return m_radioMessageDelay; }
-    int getRadioMessageDelayInTicks() const { return m_radioMessageDelayTimes30; }
+    float getRadioMessageDelay() const /* RECON: unverified */ { return m_radioMessageDelay; }
+    int getRadioMessageDelayInTicks() const /* RECON: unverified */ { return m_radioMessageDelayTimes30; }
 
 private:
      

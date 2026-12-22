@@ -1,4 +1,4 @@
-#line 1 "Game/GameLogic/Player.cpp"
+/* RECON: partial 33:843 */ #line 1 "Game/GameLogic/Player.cpp"
  
  
  
@@ -105,7 +105,7 @@ namespace hfe {
 struct PlayerVOHelp
 {
     PlayerVOHelp();  
-    ~PlayerVOHelp() {}  
+    ~PlayerVOHelp() /* RECON: unverified */ {}  
 
     bool played[82];
     bool disabled[82];
@@ -145,7 +145,7 @@ namespace {
 #define PLAYER_POST_VCALL
 #endif
 template<class Function> Function playerPostSlot(void* object, unsigned int peOrdinal)
-{
+/* RECON: unverified */ {
 #if defined(_MSC_VER)
     const unsigned int ordinal = peOrdinal;
 #elif defined(BF2_STATIC_PLUGINS)
@@ -157,21 +157,21 @@ template<class Function> Function playerPostSlot(void* object, unsigned int peOr
     return ((Function)((*static_cast<void***>(object))[ordinal]));
 }
 void* postProductionFrameWork()
-{
+/* RECON: unverified */ {
     return g_bf2Render->getPostProductionFrameWork();                     
 }
 void postSetGasMaskBlend(void* post, float value)
-{ playerPostSlot<void (PLAYER_POST_VCALL*)(void*, float)>(post, 13)(post, value); }
+/* RECON: unverified */ { playerPostSlot<void (PLAYER_POST_VCALL*)(void*, float)>(post, 13)(post, value); }
 float postGetNightVisionMaxPower(void* post)        
-{ return playerPostSlot<float (PLAYER_POST_VCALL*)(void*)>(post, 21)(post); }
+/* RECON: unverified */ { return playerPostSlot<float (PLAYER_POST_VCALL*)(void*)>(post, 21)(post); }
 float postGetNightVisionRechargeRate(void* post)    
-{ return playerPostSlot<float (PLAYER_POST_VCALL*)(void*)>(post, 22)(post); }
+/* RECON: unverified */ { return playerPostSlot<float (PLAYER_POST_VCALL*)(void*)>(post, 22)(post); }
 void postSetNoiseTextureName(void* post, const std::string& name)
-{ playerPostSlot<void (PLAYER_POST_VCALL*)(void*, const std::string&)>(post, 23)(post, name); }
+/* RECON: unverified */ { playerPostSlot<void (PLAYER_POST_VCALL*)(void*, const std::string&)>(post, 23)(post, name); }
 #undef PLAYER_POST_VCALL
 
 void setNightVisionGaugeShown(bool shown)
-{
+/* RECON: unverified */ {
     hudManager->getInformationAdapter()->setBool(std::string("ShowNightVisionGauge"), shown);
 }
 }  
@@ -192,7 +192,7 @@ namespace {
 #define COMMANDER_POST_CALL
 #endif
 template<class Function> Function commanderPostSlot(void* post, unsigned int ordinal)
-{
+/* RECON: unverified */ {
 #if !defined(_MSC_VER)
      
     ordinal = dx9rend::native_post::slot(ordinal);
@@ -200,16 +200,16 @@ template<class Function> Function commanderPostSlot(void* post, unsigned int ord
     return ((Function)((*static_cast<void***>(post))[ordinal]));
 }
 Vec4 getCommanderFog(void* post)
-{
+/* RECON: unverified */ {
     Vec4 fog;
     return *commanderPostSlot<Vec4* (COMMANDER_POST_CALL*)(void*, Vec4*)>(post, 10)(post, &fog);
 }
 void setCommanderFog(void* post, const Vec4& fog)
-{
+/* RECON: unverified */ {
     commanderPostSlot<void (COMMANDER_POST_CALL*)(void*, const Vec4*)>(post, 9)(post, &fog);
 }
 dx9rend::IRenderer* commanderRenderer()
-{
+/* RECON: unverified */ {
     return static_cast<dx9rend::IRenderer*>(g_renderer);
 }
 #undef COMMANDER_POST_CALL
@@ -360,7 +360,7 @@ Player::Player(int index, world::CPersistentExplosionEffectManager* explosionEff
     , m_byte330(false)
     , m_byte331(false)
     , m_explosionEffects(explosionEffects)
-{
+/* RECON: different 33:36154 33:48330 */ {
      
      
     for (int i = 0; i < 3; ++i)
@@ -422,7 +422,7 @@ Player::Player(int index, world::CPersistentExplosionEffectManager* explosionEff
  
  
 bool Player::init(void* param)
-{
+/* RECON: different 33:41545 */ {
     (void)param;     
 
      
@@ -518,11 +518,11 @@ namespace {
  
  
  
-inline int&            slotDword(NetUpdateSlot* s, int off) { return *reinterpret_cast<int*>(&s->buff[off]); }
-inline unsigned short& slotWord (NetUpdateSlot* s, int off) { return *reinterpret_cast<unsigned short*>(&s->buff[off]); }
-inline float&          slotFloat(NetUpdateSlot* s, int off) { return *reinterpret_cast<float*>(&s->buff[off]); }
+inline int&            slotDword(NetUpdateSlot* s, int off) /* RECON: unverified */ { return *reinterpret_cast<int*>(&s->buff[off]); }
+inline unsigned short& slotWord (NetUpdateSlot* s, int off) /* RECON: unverified */ { return *reinterpret_cast<unsigned short*>(&s->buff[off]); }
+inline float&          slotFloat(NetUpdateSlot* s, int off) /* RECON: unverified */ { return *reinterpret_cast<float*>(&s->buff[off]); }
  
-inline int clampScore(int v, int lo) { if (v < lo) return lo; if (v >= 2048) return 2047; return v; }
+inline int clampScore(int v, int lo) /* RECON: unverified */ { if (v < lo) return lo; if (v >= 2048) return 2047; return v; }
 }  
 
  
@@ -530,7 +530,7 @@ inline int clampScore(int v, int lo) { if (v < lo) return lo; if (v >= 2048) ret
  
  
 void Player::updateStateMask(unsigned int* mask)
-{
+/* RECON: different 33:11198 */ {
      
     const int prev = m_head;                      
     m_prev = prev;
@@ -726,21 +726,21 @@ void Player::updateStateMask(unsigned int* mask)
 namespace {
 
 Vec3 playerStatsColour()
-{
+/* RECON: unverified */ {
     Vec3 c; c.x = 240.0f; c.y = 100.0f; c.z = 100.0f;
     return c;
 }
 io::RegistredNetworkStats g_playerStats("Player", playerStatsColour());
 
 void netWriteBit(io::BitStream& stream, bool value)
-{
+/* RECON: unverified */ {
     unsigned int bit = value ? 1u : 0u;
     stream.writeBits(&bit, 1);
 }
 
  
 void netWriteRanged(io::BitStream& stream, int value, int lower, int upper)
-{
+/* RECON: unverified */ {
     if (value >= lower && value <= upper)
     {
         const unsigned int range = static_cast<unsigned int>(upper - lower);
@@ -763,7 +763,7 @@ void netWriteRanged(io::BitStream& stream, int value, int lower, int upper)
 
  
 bool netReadBit(io::BitStream& stream)
-{
+/* RECON: unverified */ {
     unsigned int bit = 0;
     stream.readBits(&bit, 1);
     return bit != 0;
@@ -772,7 +772,7 @@ bool netReadBit(io::BitStream& stream)
  
  
 int netReadRanged(io::BitStream& stream, int lower, int upper)
-{
+/* RECON: unverified */ {
     const unsigned int span = static_cast<unsigned int>(upper - lower) + 1u;
     unsigned int bits = 0;
     if (span != 0)                                   
@@ -788,7 +788,7 @@ int netReadRanged(io::BitStream& stream, int lower, int upper)
 
  
 int netReadSigned(io::BitStream& stream, unsigned int bits)
-{
+/* RECON: unverified */ {
     unsigned int scratch = 0;
     stream.readBits(&scratch, 1);
     const bool negative = (scratch == 1);
@@ -805,7 +805,7 @@ int netReadSigned(io::BitStream& stream, unsigned int bits)
  
 void Player::setNetUpdate(io::BitStream& stream, float updateTime, bool ghostActive,
                           io::BaseLineData*  , int  )
-{
+/* RECON: different 33:14411 */ {
      
      
      
@@ -1183,7 +1183,7 @@ void Player::setNetUpdate(io::BitStream& stream, float updateTime, bool ghostAct
 
 bool Player::getNetUpdate(io::BitStream& stream, io::BaseLineData*  ,
                           unsigned int stateMask, int precision)
-{
+/* RECON: different 33:53025 */ {
     m_updateStartBitPos = stream.getBitPosition();
     NetUpdateSlot* const c = &m_netUpdateBuffer[m_head];
 
@@ -1434,7 +1434,7 @@ namespace {
  
  
 inline bool inputPressed(const io::PlayerInput& input, io::PlayerInputMap index)
-{
+/* RECON: unverified */ {
     if (!(input.mappingFlags & (1ULL << index)))    
         return false;
     return input.inputs[index] > 0.5f;
@@ -1443,7 +1443,7 @@ inline bool inputPressed(const io::PlayerInput& input, io::PlayerInputMap index)
  
  
 world::ICameraObject* cameraFromControlObjectChain(world::IObject* object)
-{
+/* RECON: unverified */ {
     for (world::IObject* obj = object; obj != 0; obj = obj->getParent())
     {
          
@@ -1462,7 +1462,7 @@ world::ICameraObject* cameraFromControlObjectChain(world::IObject* object)
 namespace world {
 
 ICameraObject* getCommanderCameraForPlayer(const IPlayer* player)
-{
+/* RECON: different 33:62026 */ {
     if (!player)
         return 0;
     if (!playerManager)
@@ -1504,7 +1504,7 @@ void Player::setCamera(world::ICameraObject* camera)
 }
 
 world::ICameraObject* Player::getCamera() const
-{
+/* RECON: different 33:51938 */ {
     world::ICameraObject* camera = world::getCommanderCameraForPlayer(this);
     if (camera)
         return camera;
@@ -1534,7 +1534,7 @@ world::ICameraObject* Player::getCamera() const
  
  
 bool Player::hasFirstPersonView() const
-{
+/* RECON: different 33:58237 */ {
     world::IPlayer* const localPlayer = world::playerManager->getLocalHumanPlayer();
     if (localPlayer != this)
         return false;
@@ -1566,7 +1566,7 @@ void Player::toggleFreeCameraEnabled()
 
  
 bool Player::getOverheadCameraTopDownView() const
-{
+/* RECON: different 33:28635 */ {
     if (m_isCommander && m_overheadCameraEnabled)                     
         return m_overheadCameraTopDownView != 0;                      
     return false;
@@ -1575,7 +1575,7 @@ bool Player::getOverheadCameraTopDownView() const
  
  
 void Player::setOverheadCameraTopDownView(bool topDown)
-{
+/* RECON: different 33:46613 */ {
     setCommanderCamOverhead(topDown);                                 
     if (topDown == (m_overheadCameraTopDownView != 0))
         return;
@@ -1652,7 +1652,7 @@ world::IObject* Player::getFreeCamera() const
  
  
 void Player::setFreeCameraEnabled(bool enabled)
-{
+/* RECON: different 33:18144 */ {
      
     if (enabled && m_overheadCameraEnabled)                     
         return;
@@ -1713,7 +1713,7 @@ bool Player::getIsManDown()
 
  
 unsigned int Player::getManDownAtTick()
-{
+/* RECON: different 33:21219 */ {
     if (!m_isManDown)                                      
         return 0;
     return static_cast<unsigned int>(m_manDownAtTick);     
@@ -1746,7 +1746,7 @@ float Player::getTimeToSpawn() const
  
  
 world::IObject* Player::getVehicle() const
-{
+/* RECON: different 33:41342 */ {
     unsigned char* block = static_cast<unsigned char*>(m_vehicleWeak);
 
     world::IObject* target = 0;
@@ -1800,7 +1800,7 @@ int Player::getTeam() const
  
  
 unsigned char Player::getKitAndUnlockLevelNetworkValue() const
-{
+/* RECON: different 33:54233 */ {
     const int kit    = getKit() & 0x0F;                                   
     const int team   = getTeam();                                         
     const int unlock = getChosenUnlockLevel(getKit(), team);              
@@ -1810,7 +1810,7 @@ unsigned char Player::getKitAndUnlockLevelNetworkValue() const
 
  
 int Player::getMaskSetting() const
-{
+/* RECON: different 33:39581 */ {
     if (getIsGasMaskOn())                
         return 1;
     return getNightVision() ? 0 : 2;     
@@ -1819,7 +1819,7 @@ int Player::getMaskSetting() const
  
  
 void Player::setMaskSetting(int setting)
-{
+/* RECON: unverified */ {
     if (setting == 0)                                    
     {
         m_playerGasMaskChangeTimer     = 0.0f;           
@@ -1847,7 +1847,7 @@ void Player::setMaskSetting(int setting)
  
  
 void Player::setCallForMedic(bool state)
-{
+/* RECON: different 33:57011 */ {
     if (!state)
     {
         m_field160[7] = false;
@@ -1868,7 +1868,7 @@ void Player::setCallForMedic(bool state)
  
  
 int Player::getChosenUnlockLevel(int kit, int slot) const
-{
+/* RECON: different 33:58341 */ {
     const std::map<int,int>& m = m_unlockMaps[1 + slot];      
 
     std::map<int,int>::const_iterator it = m.find(kit);
@@ -1878,13 +1878,13 @@ int Player::getChosenUnlockLevel(int kit, int slot) const
 }
 
 float Player::getBlurValue() const
-{
+/* RECON: different 33:37768 */ {
     return m_blurValue;                                     
 }
 
  
 bool Player::getIsGasMaskOn() const
-{
+/* RECON: different 33:54170 */ {
     return m_isGasMaskOn;
 }
 
@@ -1893,7 +1893,7 @@ bool Player::getIsGasMaskOn() const
  
  
 void Player::setIsGasMaskOn(bool enabled, bool force)
-{
+/* RECON: different 33:61516 */ {
     if (force
         || m_playerGasMaskChangeTimer <= 0.0f
         || (world::playerManager->getLocalHumanPlayer() != this && !gameLogic->isServer()))
@@ -1956,13 +1956,13 @@ void Player::setIsGasMaskOn(bool enabled, bool force)
 
  
 bool Player::getNightVision() const
-{
+/* RECON: different 33:16779 */ {
     return m_nightVision;
 }
 
  
 void Player::toggleNightVision()
-{
+/* RECON: different 33:59701 */ {
     m_nightVision = !m_nightVision;
     setNightVision(m_nightVision, false);
 }
@@ -1976,7 +1976,7 @@ void Player::setCallForEngineer(bool  )
  
  
 void Player::setNightVisionMaskOverlay(bool enabled)
-{
+/* RECON: unverified */ {
     if (isDedicated() || enabled == m_byte32C)
         return;
     const std::string texture(enabled ? "menu/hud/texture/Ingame/Player/nightvision.tga" : "");
@@ -1988,7 +1988,7 @@ void Player::setNightVisionMaskOverlay(bool enabled)
  
  
 void Player::handleFrameUpdate(float deltaTime)
-{
+/* RECON: different 33:63959 */ {
     if (m_byte32B && world::playerManager->getLocalHumanPlayer() == this)
     {
         m_byte32B = false;
@@ -5775,3 +5775,11 @@ world::IPlayer* getPlayer(world::IPlayer* player)
 
 }  
 }  
+/* RECON: missing 33:13634 dice::hfe::io::NetworkableBase::getBaseLine */
+/* RECON: missing 33:15373 _ZNSt8_Rb_treeIiSt4pairIKiiESt10_Select1stIS2_ESt4lessIiESaIS2_EE4findERS1_ */
+/* RECON: missing 33:27956 dice::hfe::io::INetworkable::setGhostActive */
+/* RECON: missing 33:30546 dice::hfe::io::Input */
+/* RECON: missing 33:34098 dice::hfe::io::NetworkableBase::getGhostStateMask */
+/* RECON: missing 33:34241 dice::hfe::io::NetworkableBase::makeRoomForNextUpdate */
+/* RECON: missing 33:45053 dice::hfe::io::INetworkable::addedToManager */
+/* RECON: missing 33:46297 dice::hfe::io::INetworkable::getAverageUpdateDeltaTime */

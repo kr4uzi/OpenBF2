@@ -1,4 +1,4 @@
-#line 1 "Platform/Utf16.h"
+/* RECON: partial */ #line 1 "Platform/Utf16.h"
  
 #ifndef PLATFORM_UTF16_H
 #define PLATFORM_UTF16_H
@@ -11,7 +11,7 @@ namespace dice { namespace hfe { namespace platform {
  
  
 template<class Stream> bool readUtf16LE(Stream& stream, unsigned short& unit)
-{
+/* RECON: unverified */ {
     unsigned char bytes[2];
     if (stream.read(bytes, 2) != 2)
         return false;
@@ -22,7 +22,7 @@ template<class Stream> bool readUtf16LE(Stream& stream, unsigned short& unit)
  
  
 inline std::wstring utf16ToWide(const unsigned short* units)
-{
+/* RECON: unverified */ {
     std::wstring text;
     for (std::size_t i = 0; units[i]; ++i)
     {

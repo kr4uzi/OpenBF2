@@ -1,4 +1,4 @@
-#line 1 "Game/Objects/FireCompTemplate.h"
+/* RECON: partial */ #line 1 "Game/Objects/FireCompTemplate.h"
  
  
  
@@ -53,53 +53,53 @@ public:
     void setFireLaunchDelay(float delay);
 
      
-    int getRoundsPerMinute() const { return m_roundsPerMinute; }
-    int getTimePerRound() const { return m_timePerRound; }
+    int getRoundsPerMinute() const /* RECON: unverified */ { return m_roundsPerMinute; }
+    int getTimePerRound() const /* RECON: unverified */ { return m_timePerRound; }
 
-    void setFireStartDelay(const RandomDistribution& delay) { m_fireStartDelay = delay; }
-    const RandomDistribution& getFireStartDelay() const { return m_fireStartDelay; }
+    void setFireStartDelay(const RandomDistribution& delay) /* RECON: unverified */ { m_fireStartDelay = delay; }
+    const RandomDistribution& getFireStartDelay() const /* RECON: unverified */ { return m_fireStartDelay; }
 
-    float getFireLaunchDelay() const { return m_fireLaunchDelay; }
-    int getFireLaunchDelayInTicks() const { return m_fireLaunchDelayTimes30; }
+    float getFireLaunchDelay() const /* RECON: unverified */ { return m_fireLaunchDelay; }
+    int getFireLaunchDelayInTicks() const /* RECON: unverified */ { return m_fireLaunchDelayTimes30; }
 
-    void addFireRate(int rate) { m_fireRates.push_back(static_cast<FireRate>(rate)); }
-    const std::vector<FireRate>& getFireRates() const { return m_fireRates; }
+    void addFireRate(int rate) /* RECON: unverified */ { m_fireRates.push_back(static_cast<FireRate>(rate)); }
+    const std::vector<FireRate>& getFireRates() const /* RECON: unverified */ { return m_fireRates; }
 
-    void setFireInCameraDof(bool enabled) { m_fireInCameraDof = enabled; }
-    bool getFireInCameraDof() const { return m_fireInCameraDof; }
-    void setFireInCameraDofLocked(bool locked) { m_fireInCameraDofLocked = locked; }
-    bool getFireInCameraDofLocked() const { return m_fireInCameraDofLocked; }
+    void setFireInCameraDof(bool enabled) /* RECON: unverified */ { m_fireInCameraDof = enabled; }
+    bool getFireInCameraDof() const /* RECON: unverified */ { return m_fireInCameraDof; }
+    void setFireInCameraDofLocked(bool locked) /* RECON: unverified */ { m_fireInCameraDofLocked = locked; }
+    bool getFireInCameraDofLocked() const /* RECON: unverified */ { return m_fireInCameraDofLocked; }
 
-    void setBatchSize(int size) { m_batchSize = size; }
-    int getBatchSize() const { return m_batchSize; }
-    void setBurstSize(int size) { m_burstSize = size; }
-    int getBurstSize() const { return m_burstSize; }
+    void setBatchSize(int size) /* RECON: unverified */ { m_batchSize = size; }
+    int getBatchSize() const /* RECON: unverified */ { return m_batchSize; }
+    void setBurstSize(int size) /* RECON: unverified */ { m_burstSize = size; }
+    int getBurstSize() const /* RECON: unverified */ { return m_burstSize; }
 
-    void setFireInput(io::PlayerInputMap input) { m_fireInput = input; }
-    io::PlayerInputMap getFireInput() const { return m_fireInput; }
-    void setAltFireInput(io::PlayerInputMap input) { m_altFireInput = input; }
-    io::PlayerInputMap getAltFireInput() const { return m_altFireInput; }
-    void setIgnoreFireButton(io::PlayerInputMap input) { m_ignoreFireButton = input; }
-    io::PlayerInputMap getIgnoreFireButton() const { return m_ignoreFireButton; }
+    void setFireInput(io::PlayerInputMap input) /* RECON: unverified */ { m_fireInput = input; }
+    io::PlayerInputMap getFireInput() const /* RECON: unverified */ { return m_fireInput; }
+    void setAltFireInput(io::PlayerInputMap input) /* RECON: unverified */ { m_altFireInput = input; }
+    io::PlayerInputMap getAltFireInput() const /* RECON: unverified */ { return m_altFireInput; }
+    void setIgnoreFireButton(io::PlayerInputMap input) /* RECON: unverified */ { m_ignoreFireButton = input; }
+    io::PlayerInputMap getIgnoreFireButton() const /* RECON: unverified */ { return m_ignoreFireButton; }
 
 #if !DEDICATED
     void setProjectileStartPosition(Vec3 position);
 #else
     void setProjectileStartPosition(const Vec3& position)
-    {
+    /* RECON: unverified */ {
         m_projectileStartPosition = position;
     }
 #endif
-    const Vec3& getProjectileStartPosition() const { return m_projectileStartPosition; }
+    const Vec3& getProjectileStartPosition() const /* RECON: unverified */ { return m_projectileStartPosition; }
 
     void setProjectileStartRotation(const Vec3& rotation)
-    {
+    /* RECON: unverified */ {
         m_projectileStartRotation = rotation;
     }
-    const Vec3& getProjectileStartRotation() const { return m_projectileStartRotation; }
+    const Vec3& getProjectileStartRotation() const /* RECON: unverified */ { return m_projectileStartRotation; }
 
-    void setMaxProjectilesInWorld(int maximum) { m_maxProjectilesInWorld = maximum; }
-    int getMaxProjectilesInWorld() const { return m_maxProjectilesInWorld; }
+    void setMaxProjectilesInWorld(int maximum) /* RECON: unverified */ { m_maxProjectilesInWorld = maximum; }
+    int getMaxProjectilesInWorld() const /* RECON: unverified */ { return m_maxProjectilesInWorld; }
 
 protected:
     RandomDistribution m_fireStartDelay;

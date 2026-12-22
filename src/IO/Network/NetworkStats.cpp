@@ -1,4 +1,4 @@
-#line 1 "IO/Network/NetworkStats.cpp"
+/* RECON: partial 33:4615 */ #line 1 "IO/Network/NetworkStats.cpp"
 #if defined(_MSC_VER) && !defined(_M_IX86)
 #include "../../Platform/NumericPolicyCheck.h"
 #endif
@@ -57,7 +57,7 @@ BasicNetworkStats::~BasicNetworkStats()
  
  
 void BasicNetworkStats::sampleNetworkableWriteStats()
-{
+/* RECON: different 33:27299 */ {
     std::map<std::string, RegistredNetworkStats*>* stats =
         RegistredNetworkStats::getNetworkStatsMap();
     m_networkableWriteBits.resize(0);
@@ -70,7 +70,7 @@ void BasicNetworkStats::sampleNetworkableWriteStats()
 
  
 void BasicNetworkStats::sampleNetworkableReadStats()
-{
+/* RECON: different 33:43820 */ {
     std::map<std::string, RegistredNetworkStats*>* stats =
         RegistredNetworkStats::getNetworkStatsMap();
     m_networkableReadBits.resize(0);
@@ -120,7 +120,7 @@ void BasicNetworkStats::sampleStreamManagerWriteStats(IClientConnection* connect
 
  
 void BasicNetworkStats::updateClientStats()
-{
+/* RECON: unverified 33:12711 */ {
     if (!game)
         return;
     IGameClient* client = static_cast<IGameClient*>(game->queryInterface(IID_IGameClient));
@@ -131,7 +131,7 @@ void BasicNetworkStats::updateClientStats()
  
  
 void BasicNetworkStats::updateServerStats()
-{
+/* RECON: different 33:34635 */ {
     if (!game)
         return;
     IGameServer* server = static_cast<IGameServer*>(game->queryInterface(IID_IGameServer));
@@ -240,7 +240,7 @@ unsigned int getStatsSize()
 
  
 bool getNetworkableColors(unsigned int* colors)
-{
+/* RECON: different 33:37800 */ {
     std::map<std::string, RegistredNetworkStats*>* stats = RegistredNetworkStats::getNetworkStatsMap();
     unsigned int index = 0;
     for (std::map<std::string, RegistredNetworkStats*>::iterator it = stats->begin(); it != stats->end(); ++it) {
@@ -274,7 +274,7 @@ GraphicalNetworkStats::~GraphicalNetworkStats()
  
  
 void GraphicalNetworkStats::initGraphs()
-{
+/* RECON: different 33:26173 */ {
     if (m_sentGraph)
         return;
     NetworkGraphRenderer* renderer = static_cast<NetworkGraphRenderer*>(
@@ -366,7 +366,7 @@ void GraphicalNetworkStats::initGraphs()
 
  
 void GraphicalNetworkStats::updateGraphs()
-{
+/* RECON: different 33:23052 */ {
     if (!m_networkableReadBits.empty()) {
         if (!m_receivedGraph)
             initGraphs();
@@ -395,7 +395,7 @@ void GraphicalNetworkStats::update()
  
  
 std::map<std::string, RegistredNetworkStats*>* internal_getNetworkStatsMap()
-{
+/* RECON: different 33:28004 */ {
     static std::map<std::string, RegistredNetworkStats*> networkStatsMap;
     return &networkStatsMap;
 }
@@ -405,7 +405,7 @@ std::map<std::string, RegistredNetworkStats*>* internal_getNetworkStatsMap()
  
 RegistredNetworkStats::RegistredNetworkStats(const std::string& name, const Vec3& colour)
     : m_name(name)
-{
+/* RECON: different 33:37522 33:64456 */ {
     m_writeBits = 0;                                      
     m_readBits  = 0;                                      
     m_colour    = colour;                                 
@@ -414,7 +414,7 @@ RegistredNetworkStats::RegistredNetworkStats(const std::string& name, const Vec3
 
  
 RegistredNetworkStats* RegistredNetworkStats::getNetWorkStats(const std::string& name)
-{
+/* RECON: different 33:42695 */ {
     std::map<std::string, RegistredNetworkStats*>* map = internal_getNetworkStatsMap();
     std::map<std::string, RegistredNetworkStats*>::iterator it = map->find(name);
     return it != map->end() ? it->second : 0;

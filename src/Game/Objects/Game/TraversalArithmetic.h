@@ -1,4 +1,4 @@
-#line 1 "Game/Objects/Game/TraversalArithmetic.h"
+/* RECON: partial */ #line 1 "Game/Objects/Game/TraversalArithmetic.h"
  
 #pragma once
 #include "../../../Platform/X87Compat.h"
@@ -7,32 +7,32 @@
 namespace dice { namespace hfe { namespace world { namespace traversal_arithmetic {
 
 inline float clampState(float value)
-{
+/* RECON: unverified */ {
     if ((((0))>(value))) return (0);
     return ((value)>((1))) ? (1) : value;
 }
  
 inline float ladderState(float y,float bottom,float height)
-{ return ((float)(clampState((((((y))-((bottom))))/((height)))))); }
+/* RECON: unverified */ { return ((float)(clampState((((((y))-((bottom))))/((height)))))); }
  
 inline float ladderPosition(float bottom,float height,float state)
-{ return ((float)((((((height))*((state))))+((bottom))))); }
+/* RECON: unverified */ { return ((float)((((((height))*((state))))+((bottom))))); }
  
 inline float segmentStep(float speed,float length)
-{
+/* RECON: unverified */ {
     const float value=(((speed))/((((100))*((length)))));
     const float saved=((float)(value));
     return ((value)>((1))) ? 1.0f : saved;
 }
 inline float root(float squared)
-{
+/* RECON: unverified */ {
     const float value=sqrtf(squared);
     return ((value)!=(value)) ? (std::sqrt(((float)(squared)))) : value;
 }
  
  
 inline Vec3 normalisedDifference(const Vec3& a,const Vec3& b,bool zFirst=true,bool spillUnitDifference=true)
-{
+/* RECON: unverified */ {
     const float x=(((a.x))-((b.x))),y=(((a.y))-((b.y))),z=(((a.z))-((b.z)));
     const Vec3 saved(((float)(x)),((float)(y)),((float)(z)));
     const float xy=zFirst ? ((((y)*(y)))+(((x)*(x)))) : ((((x)*(x)))+(((y)*(y))));
@@ -45,11 +45,11 @@ inline Vec3 normalisedDifference(const Vec3& a,const Vec3& b,bool zFirst=true,bo
     return Vec3(((float)((((saved.x))*(inverse)))),((float)((((saved.y))*(inverse)))),((float)(((inverse)*((saved.z))))));
 }
 inline float dot(const Vec3& a,const Vec3& b)
-{ return (((((((a.y))*((b.y))))+((((a.x))*((b.x))))))+((((a.z))*((b.z))))); }
+/* RECON: unverified */ { return (((((((a.y))*((b.y))))+((((a.x))*((b.x))))))+((((a.z))*((b.z))))); }
  
  
 inline float ziplineLength(const Vec3& a,const Vec3& b)
-{
+/* RECON: unverified */ {
     const float x=(((b.x))-((a.x)));
     const float y=(((((b.y))-((0.07f))))-((((a.y))-((0.07f)))));
     const float z=(((b.z))-((a.z)));
@@ -57,7 +57,7 @@ inline float ziplineLength(const Vec3& a,const Vec3& b)
 }
  
 inline float ziplineState(const Vec3& start,const Vec3& position,float length)
-{
+/* RECON: unverified */ {
     const float x=(((position.x))-((start.x)));
     const float y=(((position.y))-((start.y)));
     const float z=(((position.z))-((start.z)));
@@ -66,7 +66,7 @@ inline float ziplineState(const Vec3& start,const Vec3& position,float length)
  
  
 inline Vec3 ziplinePosition(const Vec3& a,const Vec3& b,float state)
-{
+/* RECON: unverified */ {
     const float x=(((b.x))-((a.x)));
     const float y=(((((b.y))-((0.07f))))-((((a.y))-((0.07f)))));
     const float z=(((b.z))-((a.z)));
@@ -89,7 +89,7 @@ inline Vec3 ziplinePosition(const Vec3& a,const Vec3& b,float state)
 }
  
 inline Vec3 rotationalSpeed(const Vec3& current,const Vec3& previous)
-{
+/* RECON: unverified */ {
     return Vec3(((float)((((((current.x))-((previous.x))))*((0.033333335f))))),
             ((float)((((((current.y))-((previous.y))))*((0.033333335f))))),
             ((float)((((((current.z))-((previous.z))))*((0.033333335f))))));

@@ -1,4 +1,4 @@
-#line 1 "Physics/CameraStateArithmetic.h"
+/* RECON: partial */ #line 1 "Physics/CameraStateArithmetic.h"
  
 #pragma once
 #include "RotationNetworkArithmetic.h"
@@ -7,10 +7,10 @@ namespace dice { namespace hfe { namespace camera_state_arithmetic {
 
  
 inline unsigned pack(float value,float speed)
-{ return soldier_network_arithmetic::pack((((((((value))/(speed)))+((1))))*((.5f))),255); }
+/* RECON: unverified */ { return soldier_network_arithmetic::pack((((((((value))/(speed)))+((1))))*((.5f))),255); }
  
 inline float unpack(unsigned code,float speed)
-{
+/* RECON: unverified */ {
     const float unit=soldier_network_arithmetic::ratio(code,255);
     float centre=(((((unit))+((unit))))-((1)));
     if ((((0.0078431377f))>=(fabsf((((float)(centre))))))) centre=(0);
@@ -19,7 +19,7 @@ inline float unpack(unsigned code,float speed)
  
 inline bool interpolate(float time,float lowerTime,float upperTime,const Vec3& lower,
                         const Vec3& upper,float maximum,Vec3& result)
-{
+/* RECON: unverified */ {
     const float span=(((upperTime))-((lowerTime)));
     const float x=(((upper.x))-((lower.x))),y=(((upper.y))-((lower.y))),z=(((upper.z))-((lower.z)));
     const float square=((((((x)*(x)))+(((y)*(y)))))+(((z)*(z))));
@@ -33,7 +33,7 @@ inline bool interpolate(float time,float lowerTime,float upperTime,const Vec3& l
  
 inline bool extrapolate(float time,float newest,unsigned maximum,const Vec3& position,
                         float panX,float panZ,Vec3& result)
-{
+/* RECON: unverified */ {
     const float elapsed=((time)-((newest)));
     if (!(((maximum))>=(elapsed))) return false;
     const float stored=(((float)(elapsed)));

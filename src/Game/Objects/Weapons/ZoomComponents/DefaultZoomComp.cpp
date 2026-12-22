@@ -1,4 +1,4 @@
-#line 1 "Game/Objects/Weapons/ZoomComponents/DefaultZoomComp.cpp"
+/* RECON: partial 33:2616 */ #line 1 "Game/Objects/Weapons/ZoomComponents/DefaultZoomComp.cpp"
  
  
  
@@ -51,46 +51,46 @@ const std::size_t kGeometryGetLodCountSlot = 0x80 / 4;
 
 #if defined(_MSC_VER)
 void** geometryVtable(void* geometry)
-{
+/* RECON: unverified */ {
     return *reinterpret_cast<void***>(geometry);
 }
 
 int geometryGetSubgeom(void* geometry)
-{
+/* RECON: unverified */ {
     return ((GeometryGetIntFn)(
         geometryVtable(geometry)[kGeometryGetSubgeomSlot]))(geometry);
 }
 
 void geometrySetLod(void* geometry, int lod)
-{
+/* RECON: unverified */ {
     ((GeometrySetLodFn)(
         geometryVtable(geometry)[kGeometrySetLodSlot]))(geometry, lod);
 }
 
 int geometryGetLod(void* geometry)
-{
+/* RECON: unverified */ {
     return ((GeometryGetIntFn)(
         geometryVtable(geometry)[kGeometryGetLodSlot]))(geometry);
 }
 
 int geometryGetLodCount(void* geometry)
-{
+/* RECON: unverified */ {
     return ((GeometryGetIntFn)(
         geometryVtable(geometry)[kGeometryGetLodCountSlot]))(geometry);
 }
 
 void* geometryGetTemplate(void* geometry)
-{
+/* RECON: unverified */ {
     return ((GeometryGetTemplateFn)(
         geometryVtable(geometry)[kGeometryGetTemplateSlot]))(geometry);
 }
 #else
  
-int geometryGetSubgeom(void* geometry) { return geometry_part::getSubgeom(geometry); }
-void geometrySetLod(void* geometry, int lod) { geometry_part::setLod(geometry, lod); }
-int geometryGetLod(void* geometry) { return geometry_part::getLod(geometry); }
-int geometryGetLodCount(void* geometry) { return geometry_part::getLodCount(geometry); }
-void* geometryGetTemplate(void* geometry) { return geometry_part::getTemplate(geometry); }
+int geometryGetSubgeom(void* geometry) /* RECON: unverified */ { return geometry_part::getSubgeom(geometry); }
+void geometrySetLod(void* geometry, int lod) /* RECON: unverified */ { geometry_part::setLod(geometry, lod); }
+int geometryGetLod(void* geometry) /* RECON: unverified */ { return geometry_part::getLod(geometry); }
+int geometryGetLodCount(void* geometry) /* RECON: unverified */ { return geometry_part::getLodCount(geometry); }
+void* geometryGetTemplate(void* geometry) /* RECON: unverified */ { return geometry_part::getTemplate(geometry); }
 #endif
 
 }  
@@ -124,7 +124,7 @@ int DefaultZoomComp::getRef()
 }
 
 int DefaultZoomComp::release()
-{
+/* RECON: different 33:39412 */ {
     const int remaining = m_refCount - 1;
     const bool last = m_refCount == 1;
     m_refCount = remaining;
@@ -134,7 +134,7 @@ int DefaultZoomComp::release()
 }
 
 void* DefaultZoomComp::queryInterface(unsigned int iid) const
-{
+/* RECON: different 33:40966 */ {
     if (iid == IID_IBase || iid == IID_IObjectComponent)
         return const_cast<DefaultZoomComp*>(this);
     if (iid == IID_IWeaponComp || iid == IID_IWeaponZoomComp)
@@ -152,7 +152,7 @@ unsigned int DefaultZoomComp::getInterfaceID() const
 
  
 void DefaultZoomComp::updateComponent(float, unsigned int)
-{
+/* RECON: different 33:37622 */ {
     IPlayer* const player = firearm()->getPlayer();
 
     if (m_pendingZoomLod)
@@ -228,7 +228,7 @@ void DefaultZoomComp::reload(ReloadState)
 }
 
 bool DefaultZoomComp::busy()
-{
+/* RECON: different 33:17387 */ {
     if (m_pendingZoomLod || m_waitingForBusy)
         return true;
     return m_changeTick + static_cast<unsigned int>(m_defaultTemplate->getZoomDelayInTicks())
@@ -236,7 +236,7 @@ bool DefaultZoomComp::busy()
 }
 
 void DefaultZoomComp::reset()
-{
+/* RECON: different 33:61832 */ {
     m_pendingZoomLod = false;
     IPlayer* const player = firearm()->getPlayer();
     if (!player || m_currentZoom == 0)
@@ -258,7 +258,7 @@ bool DefaultZoomComp::getSignalToggle()
 }
 
 void DefaultZoomComp::toggle(TemplateMessage message)
-{
+/* RECON: different 33:20410 */ {
     if (message != static_cast<TemplateMessage>(7))
         return;
 
@@ -295,13 +295,13 @@ int DefaultZoomComp::getCameraNr() const
 }
 
 void DefaultZoomComp::changeViewMode()
-{
+/* RECON: different 33:31587 */ {
     if (m_currentZoom != 0 && !is1P())
         changeZoom(0, false);
 }
 
 bool DefaultZoomComp::allowEffects() const
-{
+/* RECON: different 33:30321 */ {
     if (m_defaultTemplate->getDisableMuzzleWhenZoomed() != true)
         return true;
     if (m_currentZoom == 0)
@@ -310,7 +310,7 @@ bool DefaultZoomComp::allowEffects() const
 }
 
 void DefaultZoomComp::setZoomLod(int lod)
-{
+/* RECON: different 33:31819 */ {
     if (lod != 0 && !is1P())
         return;
 
@@ -336,18 +336,18 @@ void DefaultZoomComp::setZoomLod(int lod)
 }
 
 float DefaultZoomComp::getMouseSpeedMod()
-{
+/* RECON: different 33:56722 */ {
     return m_currentZoom > 0 ? m_defaultTemplate->getMouseSpeedMod() : 1.0f;
 }
 
 float DefaultZoomComp::getZoomFactor(unsigned int index) const
-{
+/* RECON: different 33:31471 */ {
     const std::vector<float>& factors = m_defaultTemplate->getZoomFactors();
     return index < factors.size() ? factors[index] : -1.0f;
 }
 
 void DefaultZoomComp::changeZoom(int camera, bool immediate)
-{
+/* RECON: different 33:40344 */ {
     IPlayer* const player = firearm()->getPlayer();
     if (!player || camera == m_currentZoom)
         return;
@@ -399,7 +399,7 @@ void DefaultZoomComp::changeZoom(int camera, bool immediate)
 }
 
 int DefaultZoomComp::getZoomLod() const
-{
+/* RECON: unverified */ {
     void* const geometry = object_detail::LayoutAccess::geometry(
         static_cast<IObject*>(firearm()));
     if (geometry && geometryGetSubgeom(geometry) == 0)
@@ -408,7 +408,7 @@ int DefaultZoomComp::getZoomLod() const
 }
 
 bool DefaultZoomComp::is1P() const
-{
+/* RECON: different 33:60056 */ {
     IPlayer* const player = firearm()->getPlayer();
     if (!player)
         return false;
@@ -425,13 +425,13 @@ DefaultZoomCompTemplate::DefaultZoomCompTemplate()
     , m_zoomOutAfterFire(false)
     , m_mouseSpeedMod(1.0f)
     , m_disableMuzzleWhenZoomed(false)
-{
+/* RECON: different 33:62649 33:67727 */ {
     setZoomDelay(0.5f);
     setChangeFovDelay(-1.0f);
 }
 
 DefaultZoomCompTemplate::~DefaultZoomCompTemplate()
-{
+/* RECON: different 33:48185 33:53435 */ {
 }
 
 void DefaultZoomCompTemplate::addRef()
@@ -445,7 +445,7 @@ int DefaultZoomCompTemplate::getRef()
 }
 
 int DefaultZoomCompTemplate::release()
-{
+/* RECON: different 33:25267 */ {
     const int remaining = m_refCount - 1;
     const bool last = m_refCount == 1;
     m_refCount = remaining;
@@ -455,7 +455,7 @@ int DefaultZoomCompTemplate::release()
 }
 
 void* DefaultZoomCompTemplate::queryInterface(unsigned int iid) const
-{
+/* RECON: different 33:20589 */ {
     if (iid == IID_IBase || iid == IID_IObjectTemplateComponent || iid == IID_IWeaponCompTemplate)
         return const_cast<DefaultZoomCompTemplate*>(this);
     if (iid == io::IID_IConsoleSaveable)
@@ -477,7 +477,7 @@ IObjectComponent* DefaultZoomCompTemplate::createComponent()
 }
 
 void* DefaultZoomCompTemplate::queryImplementation(unsigned int classId)
-{
+/* RECON: different 33:50762 */ {
     if (classId == CID_DefaultZoomCompTemplate || classId == CID_ZoomCompTemplate)
         return this;
     return 0;
@@ -510,7 +510,7 @@ void DefaultZoomCompTemplate::setChangeFovDelay(float value)
 }
 
 bool DefaultZoomCompTemplate::makeScript(io::IStream* stream)
-{
+/* RECON: different 33:65386 */ {
     if (!ZoomCompTemplate::makeScript(stream))
         return false;
 
@@ -537,3 +537,46 @@ bool DefaultZoomCompTemplate::makeScript(io::IStream* stream)
 }  
 }  
 }  
+/* RECON: missing 33:12968 _ZThn16_N4dice3hfe5world8ZoomComp16postChangeTargetEPNS1_7IObjectE */
+/* RECON: missing 33:15244 _ZThn16_N4dice3hfe5world8ZoomComp18projectileWasResetEPNS1_7IObjectE */
+/* RECON: missing 33:15779 _ZThn16_N4dice3hfe5world8ZoomComp18postSwitchFireRateENS1_8FireRateE */
+/* RECON: missing 33:16237 _ZThn16_N4dice3hfe5world8ZoomComp6pickupEv */
+/* RECON: missing 33:18948 _ZThn16_NK4dice3hfe5world8ZoomComp15allowTargetSeekEv */
+/* RECON: missing 33:19452 dice::hfe::world::ZoomComp::isSelectable */
+/* RECON: missing 33:21094 dice::hfe::world::ZoomComp::preUpdate */
+/* RECON: missing 33:25368 dice::hfe::world::ZoomCompTemplate::objectDestroyed */
+/* RECON: missing 33:27376 _ZThn16_N4dice3hfe5world8ZoomComp9preUpdateEv */
+/* RECON: missing 33:27975 dice::hfe::world::ZoomComp::projectileWasReset */
+/* RECON: missing 33:31028 dice::hfe::world::ZoomComp::pickup */
+/* RECON: missing 33:31428 dice::hfe::world::ZoomComp::allowTargetSeek */
+/* RECON: missing 33:31546 _ZThn16_N4dice3hfe5world8ZoomComp4exitEv */
+/* RECON: missing 33:33413 dice::hfe::world::ZoomComp::getZoomFactor */
+/* RECON: missing 33:34623 dice::hfe::world::ZoomComp::stoppedTracking */
+/* RECON: missing 33:35609 dice::hfe::world::ZoomComp::postSwitchFireRate */
+/* RECON: missing 33:36707 _ZThn16_N4dice3hfe5world8ZoomComp4stopEv */
+/* RECON: missing 33:38090 dice::hfe::world::ZoomComp::postReload */
+/* RECON: missing 33:38145 _ZThn16_N4dice3hfe5world8ZoomComp8fireStopEb */
+/* RECON: missing 33:38340 _ZThn16_N4dice3hfe5world8ZoomComp7destroyEv */
+/* RECON: missing 33:39384 dice::hfe::world::ZoomComp::destroy */
+/* RECON: missing 33:40186 _ZThn16_N4dice3hfe5world8ZoomComp9outOfAmmoEb */
+/* RECON: missing 33:40936 _ZThn16_N4dice3hfe5world8ZoomComp13requestReloadEb */
+/* RECON: missing 33:40949 dice::hfe::world::ZoomComp::stop */
+/* RECON: missing 33:41608 dice::hfe::world::ZoomComp::initComponent */
+/* RECON: missing 33:42736 dice::hfe::world::ZoomComp::getPrevCameraId */
+/* RECON: missing 33:42742 dice::hfe::world::ZoomComp::fireStop */
+/* RECON: missing 33:45382 _ZThn16_NK4dice3hfe5world8ZoomComp15getPrevCameraIdEv */
+/* RECON: missing 33:47354 dice::hfe::world::ZoomComp::postChangeTarget */
+/* RECON: missing 33:47461 _ZThn16_N4dice3hfe5world8ZoomComp6enableEv */
+/* RECON: missing 33:47517 dice::hfe::world::ZoomComp::exit */
+/* RECON: missing 33:50122 dice::hfe::world::ZoomCompTemplate::getInterfaceID */
+/* RECON: missing 33:51885 _ZThn16_N4dice3hfe5world8ZoomComp13initComponentERNS1_15WeaponInitEventE */
+/* RECON: missing 33:52532 _ZThn16_N4dice3hfe5world8ZoomComp10postReloadEv */
+/* RECON: missing 33:52616 dice::hfe::world::ZoomCompTemplate::objectCreated */
+/* RECON: missing 33:52711 dice::hfe::world::ZoomComp::getChangeCameraId */
+/* RECON: missing 33:52819 _ZThn16_N4dice3hfe5world8ZoomComp15stoppedTrackingEv */
+/* RECON: missing 33:54011 _ZThn16_NK4dice3hfe5world8ZoomComp12isSelectableEv */
+/* RECON: missing 33:54321 dice::hfe::world::ZoomComp::requestReload */
+/* RECON: missing 33:66040 dice::hfe::world::ZoomCompTemplate::setTemplate */
+/* RECON: missing 33:67476 dice::hfe::world::ZoomComp::outOfAmmo */
+/* RECON: missing 33:67558 _ZThn16_NK4dice3hfe5world8ZoomComp17getChangeCameraIdEv */
+/* RECON: missing 33:68083 dice::hfe::world::ZoomComp::enable */

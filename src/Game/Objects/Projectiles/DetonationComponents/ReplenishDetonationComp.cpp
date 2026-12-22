@@ -1,4 +1,4 @@
-#line 1 "Game/Objects/Projectiles/DetonationComponents/ReplenishDetonationComp.cpp"
+/* RECON: partial 33:2545 */ #line 1 "Game/Objects/Projectiles/DetonationComponents/ReplenishDetonationComp.cpp"
  
 
 #include "ReplenishDetonationComp.h"
@@ -37,7 +37,7 @@ void ReplenishDetonationComp::addRef() { ++m_refCount; }
 int ReplenishDetonationComp::getRef() { return m_refCount; }
 
 int ReplenishDetonationComp::release()
-{
+/* RECON: different 33:31550 */ {
     const int remaining = m_refCount - 1;
     const bool last = (m_refCount == 1);
     m_refCount = remaining;
@@ -47,7 +47,7 @@ int ReplenishDetonationComp::release()
 }
 
 void* ReplenishDetonationComp::queryInterface(unsigned int iid) const
-{
+/* RECON: different 33:32626 */ {
     ReplenishDetonationComp* const self =
         const_cast<ReplenishDetonationComp*>(this);
     if (iid == IID_IBase || iid == IID_IObjectComponent)
@@ -66,7 +66,7 @@ unsigned int ReplenishDetonationComp::getInterfaceID() const
  
  
 void ReplenishDetonationComp::activate()
-{
+/* RECON: different 33:29323 */ {
     DefaultDetonationComp::activate();
     m_replenishTarget = WeakPtr<IObject>();
     m_replenishTick = 0u;
@@ -82,14 +82,15 @@ void ReplenishDetonationComp::updateComponent(float seconds, unsigned int flags)
  
  
 bool ReplenishDetonationComp::checkIfObjectCanTrigger(IObject* candidate)
-{
+/* RECON: different 33:13325 */ {
     if (!DefaultDetonationComp::checkIfObjectCanTrigger(candidate))
         return false;
     if (!doReplenish(candidate, true))
         return false;
 
      
-    m_replenishTarget = candidate->getWeakPtr();
+    WeakPtr<IObject> target = candidate->getWeakPtr();
+    m_replenishTarget = target;
     m_replenishTick = static_cast<unsigned int>(WorldPref::getTickCount());
     return true;
 }
@@ -99,7 +100,7 @@ bool ReplenishDetonationComp::checkIfObjectCanTrigger(IObject* candidate)
 void ReplenishDetonationComp::detonate(IObject* source, int collisionType, Vec3 position,
                                        unsigned int tick, Vec3 normal,
                                        CollisionFaceInfo* face)
-{
+/* RECON: different 33:20274 */ {
     DefaultDetonationComp::detonate(source, collisionType, position, tick, normal, face);
 
     if (m_replenishTick != 0u
@@ -116,7 +117,7 @@ void ReplenishDetonationComp::detonate(IObject* source, int collisionType, Vec3 
  
  
 bool ReplenishDetonationComp::doReplenish(IObject* candidate, bool testOnly)
-{
+/* RECON: different 33:63431 */ {
     float replenishedAmount = 0.0f;
 
     IArmorGLComp* armor = 0;
@@ -169,21 +170,20 @@ ReplenishDetonationCompTemplate::ReplenishDetonationCompTemplate()
 
 void ReplenishDetonationCompTemplate::addRef()
 {
-    int count = m_refCount;
-    m_refCount = count + 1;
+    ++m_refCount;
 }
 int ReplenishDetonationCompTemplate::getRef() { return m_refCount; }
 
 int ReplenishDetonationCompTemplate::release()
-{
-    const int remaining = --m_refCount;
+/* RECON: different 33:18891 */ {
+    int remaining = m_refCount; --remaining; m_refCount = remaining;
     if (remaining == 0)
         delete this;
     return remaining;
 }
 
 void* ReplenishDetonationCompTemplate::queryInterface(unsigned int iid) const
-{
+/* RECON: different 33:20344 */ {
     ReplenishDetonationCompTemplate* const self =
         const_cast<ReplenishDetonationCompTemplate*>(this);
     if (iid == IID_IBase
@@ -220,7 +220,7 @@ void* ReplenishDetonationCompTemplate::queryImplementation(unsigned int classId)
  
  
 bool ReplenishDetonationCompTemplate::makeScript(io::IStream* stream)
-{
+/* RECON: different 33:45317 */ {
     if (!DefaultDetonationCompTemplate::makeScript(stream))
         return false;
 

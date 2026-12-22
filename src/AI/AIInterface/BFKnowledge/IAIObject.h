@@ -1,4 +1,4 @@
-#line 1 "AI/AIInterface/BFKnowledge/IAIObject.h"
+/* RECON: partial */ #line 1 "AI/AIInterface/BFKnowledge/IAIObject.h"
  
  
  
@@ -51,7 +51,7 @@ class IAIObject : public world::IObjectComponent
 public:
      
      
-    virtual ~IAIObject() {}                                                      
+    virtual ~IAIObject() /* RECON: unverified */ {}                                                      
 
     virtual void lockInit() = 0;                                                 
     virtual void unlockInit() = 0;                                               

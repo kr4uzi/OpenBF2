@@ -1,4 +1,4 @@
-#line 1 "Game/Objects/Networkables/SpringNetworkable.cpp"
+/* RECON: partial 33:2251 */ #line 1 "Game/Objects/Networkables/SpringNetworkable.cpp"
  
  
 
@@ -32,7 +32,7 @@ namespace {
 int* g_networkSpringFullPrecision = Vars::getInt("network-spring-fullPrecision", 0);    
 
 Vec3 springStatsColour()
-{
+/* RECON: unverified */ {
     Vec3 c; c.x = 50.0f; c.y = 50.0f; c.z = 50.0f;
     return c;
 }
@@ -43,7 +43,7 @@ int SpringNetworkable::globalUseSpringFix = 1;
  
  
 IBase* SpringNetworkable::create(unsigned int iid, IBase* outer)
-{
+/* RECON: different 33:11238 */ {
     if (outer)
         return 0;
     SpringNetworkable* self = new SpringNetworkable();
@@ -56,7 +56,7 @@ IBase* SpringNetworkable::create(unsigned int iid, IBase* outer)
  
  
 SpringNetworkable::SpringNetworkable()
-{
+/* RECON: unverified */ {
     m_refCount  = 1;                                  
     m_flag54    = false;                              
     m_baselines = 0;                                  
@@ -66,7 +66,7 @@ SpringNetworkable::SpringNetworkable()
  
  
 SpringNetworkable::~SpringNetworkable()
-{
+/* RECON: different 33:13730 33:62944 33:67076 */ {
     if (m_baselines)
     {
         delete[] m_baselines;
@@ -78,7 +78,7 @@ SpringNetworkable::~SpringNetworkable()
 void  SpringNetworkable::addRef() { ++m_refCount; }
 int   SpringNetworkable::getRef() { return m_refCount; }
 int   SpringNetworkable::release()
-{
+/* RECON: different 33:12807 */ {
     const bool last = (m_refCount == 1);
     int r = m_refCount; --r; m_refCount = r;
     if (last)
@@ -88,7 +88,7 @@ int   SpringNetworkable::release()
 
  
 void* SpringNetworkable::queryInterface(unsigned int iid) const
-{
+/* RECON: different 33:60236 */ {
     SpringNetworkable* self = const_cast<SpringNetworkable*>(this);
     if (iid == IID_IBase || iid == io::IID_INetworkable)
         return static_cast<io::INetworkable*>(self);
@@ -105,7 +105,7 @@ void* SpringNetworkable::queryInterface(unsigned int iid) const
  
  
 bool SpringNetworkable::init(void* object)
-{
+/* RECON: different 33:18258 */ {
     m_object = static_cast<world::IObject*>(object);                              
     m_networkableObject =
         static_cast<io::INetworkableObject*>(queryInterface(io::IID_INetworkableObject));    
@@ -131,7 +131,7 @@ bool SpringNetworkable::init(void* object)
 
  
 void SpringNetworkable::reset()
-{
+/* RECON: different 33:63964 */ {
     m_flag54 = false;                                 
 
     world::IObject* const engine =
@@ -155,7 +155,7 @@ void SpringNetworkable::reset()
  
  
 void SpringNetworkable::updateStateMask(unsigned int* stateMask)
-{
+/* RECON: different 33:10473 */ {
     m_prev = m_head;
     m_head = (m_head + 1) & 3;
     m_next = m_head;
@@ -203,7 +203,7 @@ void SpringNetworkable::updateStateMask(unsigned int* stateMask)
  
 bool SpringNetworkable::getNetUpdate(io::BitStream& stream, io::BaseLineData*  ,
                                      unsigned int stateMask, int  )
-{
+/* RECON: different 33:42837 */ {
     m_updateStartBitPos = stream.getBitPosition();                                
     m_next = m_head;                                                              
 
@@ -270,7 +270,7 @@ bool SpringNetworkable::getNetUpdate(io::BitStream& stream, io::BaseLineData*  ,
  
 void SpringNetworkable::setNetUpdate(io::BitStream& stream, float updateTime, bool ghostActive,
                                      io::BaseLineData*  , int  )
-{
+/* RECON: different 33:38235 */ {
     m_updateStartBitPos = stream.getBitPosition();                                
     world::PhysicsSpring* const spring = static_cast<world::PhysicsSpring*>(
         static_cast<world::IPhysicsNode*>(world::object_detail::LayoutAccess::physicsNode(m_object)));
@@ -356,7 +356,7 @@ void SpringNetworkable::printSpringInfo(world::PhysicsSpring*)
  
  
 void SpringNetworkable::dumpState(int)
-{
+/* RECON: different 33:22734 */ {
 }
 
  

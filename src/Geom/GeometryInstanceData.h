@@ -1,4 +1,4 @@
-#line 1 "Geom/GeometryInstanceData.h"
+/* RECON: partial */ #line 1 "Geom/GeometryInstanceData.h"
  
  
  
@@ -18,7 +18,7 @@ namespace dice { namespace hfe { namespace geom {
 struct GeometryInstanceData
 {
     explicit GeometryInstanceData(void* const* table)
-        : m_vptr(table), m_dword20(0), m_dword24(0), m_float28(1.0f), m_float2C(1.0f) {}
+        : m_vptr(table), m_dword20(0), m_dword24(0), m_float28(1.0f), m_float2C(1.0f) /* RECON: unverified */ {}
 
     void* const* m_vptr;
 #if defined(_MSC_VER) && !defined(_WIN64)
@@ -39,7 +39,7 @@ struct GeometryInstanceData
 #endif
      
     void setOpacity(float value)
-    {
+    /* RECON: unverified */ {
 #ifdef _MSC_VER
         typedef void (__thiscall* Function)(void*, float);
         ((Function)(m_vptr[61]))(this, value);

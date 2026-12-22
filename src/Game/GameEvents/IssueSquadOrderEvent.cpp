@@ -1,4 +1,4 @@
-#line 1 "Game/GameEvents/IssueSquadOrderEvent.cpp"
+/* RECON: partial 33:343 */ #line 1 "Game/GameEvents/IssueSquadOrderEvent.cpp"
 #include "IssueSquadOrderEvent.h"
 
 #include "../../Core/IBase.h"
@@ -21,7 +21,7 @@ const int ORDER_TYPE_COMMANDER = 1;
 const int ORDER_TYPE_REQUEST   = 2;
 
 inline ISquadManager* squadManagerIface()
-{
+/* RECON: unverified */ {
     return static_cast<ISquadManager*>(squadManager);
 }
 }  
@@ -30,7 +30,7 @@ inline ISquadManager* squadManagerIface()
  
 IssueSquadOrderEvent::IssueSquadOrderEvent()
     : GameEvent()
-{
+/* RECON: unverified */ {
     for (int i = 0; i < 3; ++i)
         m_points[i].x = m_points[i].y = m_points[i].z = 0.0f;
 }
@@ -43,7 +43,7 @@ IssueSquadOrderEvent::IssueSquadOrderEvent(int teamId, int squadId, SquadOrder* 
     , m_teamId(static_cast<unsigned char>(teamId))            
     , m_squadId(static_cast<unsigned char>(squadId))          
     , m_orderType(static_cast<unsigned char>(static_cast<int>(type)))    
-{
+/* RECON: different 33:34670 33:47513 */ {
     for (int i = 0; i < 3; ++i)
         m_points[i].x = m_points[i].y = m_points[i].z = 0.0f;
 
@@ -58,7 +58,7 @@ IssueSquadOrderEvent::IssueSquadOrderEvent(int teamId, int squadId, SquadOrder* 
 }
 
 int IssueSquadOrderEvent::getType() const
-{
+/* RECON: different 33:67707 */ {
     return GEIssueSquadOrder;
 }
 
@@ -70,7 +70,7 @@ namespace {
  
 SquadOrder rebuildOrder(unsigned char orderId, unsigned short targetNetId,
                         const Vec3* points, bool flag)
-{
+/* RECON: unverified */ {
     SquadOrder order;
     order.orderId     = orderId;
     order.targetNetId = targetNetId;
@@ -83,7 +83,7 @@ SquadOrder rebuildOrder(unsigned char orderId, unsigned short targetNetId,
 
  
 void IssueSquadOrderEvent::executeClient()
-{
+/* RECON: different 33:32119 */ {
     if (!squadManager)
         return;
 
@@ -100,7 +100,7 @@ void IssueSquadOrderEvent::executeClient()
  
  
 bool IssueSquadOrderEvent::executeServer(int connectionId)
-{
+/* RECON: different 33:64968 */ {
     if (!squadManager)
         return true;
 
@@ -134,7 +134,7 @@ bool IssueSquadOrderEvent::executeServer(int connectionId)
 
  
 bool IssueSquadOrderEvent::deSerialize(io::BitStream* stream)
-{
+/* RECON: different 33:15805 */ {
     int squadId = 0;
     stream->readBits(&squadId, 8);                
     m_squadId = static_cast<unsigned char>(squadId);
@@ -180,7 +180,7 @@ bool IssueSquadOrderEvent::deSerialize(io::BitStream* stream)
 
  
 bool IssueSquadOrderEvent::serialize(io::BitStream* stream)
-{
+/* RECON: different 33:29768 */ {
     int type = getType();
     stream->writeBits(&type, gameEventTypeIdBitCount());
 

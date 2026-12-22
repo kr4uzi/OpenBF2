@@ -1,4 +1,4 @@
-#line 1 "Game/GameEvents/RankEvent.h"
+/* RECON: partial */ #line 1 "Game/GameEvents/RankEvent.h"
  
  
  
@@ -25,8 +25,8 @@ enum RankEventTypes {};
 
     RankEvent(RankEventTypes type, unsigned int newRank,
               unsigned int field14, int playerId);
-    RankEvent() : m_rankType(0), m_newRank(0), m_field14(0), m_playerId(0) {}    
-    virtual ~RankEvent() {}
+    RankEvent() : m_rankType(0), m_newRank(0), m_field14(0), m_playerId(0) /* RECON: unverified */ {}    
+    virtual ~RankEvent() /* RECON: unverified */ {}
 
     virtual int  getType() const;                             
     virtual void executeClient();                             

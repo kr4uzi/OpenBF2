@@ -1,4 +1,4 @@
-#line 1 "IO/SettingsManager.cpp"
+/* RECON: partial 33:4503 */ #line 1 "IO/SettingsManager.cpp"
  
  
  
@@ -31,7 +31,7 @@ void initSettingsManager()
  
  
 SettingsManagerBase::SettingsManagerBase()
-{
+/* RECON: different 33:28733 33:32342 */ {
      
 }
 
@@ -39,7 +39,7 @@ SettingsManagerBase::SettingsManagerBase()
  
  
 bool SettingsManagerBase::load(const std::string& file)
-{
+/* RECON: different 33:34656 */ {
     const int savedAccess = mainConsole->getAccess();
     mainConsole->setAccess(1);                        
 
@@ -56,7 +56,7 @@ bool SettingsManagerBase::load(const std::string& file)
  
  
 bool SettingsManagerBase::save(const std::string& file, VariableSet set)
-{
+/* RECON: different 33:49564 */ {
     File f;
 
      
@@ -135,7 +135,7 @@ bool SettingsManagerBase::save(const std::string& file, VariableSet set)
  
  
 bool SettingsManagerBase::registerUserVar(const std::string& name, bool save, VariableSet set)
-{
+/* RECON: different 33:62164 */ {
     if (m_registeredVars.find(name) != m_registeredVars.end())
     {
         Debug(DEBUGTYPE_6, "IO/SettingsManager.cpp", 115)
@@ -165,7 +165,7 @@ bool SettingsManagerBase::registerDevVar(const std::string&, bool, VariableSet)
  
  
 std::string getType(const std::string& name)
-{
+/* RECON: different 33:11758 */ {
     if (settingsManager->m_registeredVars.find(name) != settingsManager->m_registeredVars.end()
         && settings->floatExists(name))
         return "float";
@@ -195,7 +195,7 @@ std::string getType(const std::string& name)
 
  
 std::string SettingsManagerBase::listKeys()
-{
+/* RECON: different 33:37398 */ {
     std::string out;
     std::string type;
 
@@ -215,7 +215,7 @@ std::string SettingsManagerBase::listKeys()
 
  
 void shutdownSettingsManager()
-{
+/* RECON: different 33:59549 */ {
     if (!settingsManager)
         return;
 
@@ -229,3 +229,7 @@ void shutdownSettingsManager()
 }  
 }  
 }  
+/* RECON: missing 33:26576 _ZNSt3mapISsjSt4lessISsESaISt4pairIKSsjEEED1Ev */
+/* RECON: missing 33:34173 _ZNSt3mapISsSsSt4lessISsESaISt4pairIKSsSsEEED1Ev */
+/* RECON: missing 33:47215 _ZNSt3mapISsbSt4lessISsESaISt4pairIKSsbEEED1Ev */
+/* RECON: missing 33:58198 _ZNKSt8_Rb_treeISsSsSt9_IdentityISsESt4lessISsESaISsEE4findERKSs */

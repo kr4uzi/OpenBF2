@@ -1,4 +1,4 @@
-#line 1 "External/GameSpy/gstats/gstats.c"
+/* RECON: partial 33:5174 */ #line 1 "External/GameSpy/gstats/gstats.c"
 /******
 gstats.c
 GameSpy Stats/Tracking SDK 
@@ -185,7 +185,7 @@ void * bopfuncs[][3] =
 /****************************************************************************/
 #define RAWSIZE 128
 char *GenerateAuthA(const char *challenge, const char *password, char response[33])
-{
+/* RECON: different 33:52105 */ {
 	char rawout[RAWSIZE];
 	
 	/* check to make sure we weren't passed a huge pass/challenge */
@@ -204,7 +204,7 @@ char *GenerateAuthA(const char *challenge, const char *password, char response[3
 }
 #ifdef GSI_UNICODE
 char *GenerateAuthW(const char* challenge, const unsigned short *password, char response[33])
-{
+/* RECON: unverified */ {
 	char* password_A	= UCS2ToUTF8StringAlloc(password);
 	GenerateAuthA(challenge, password_A, response);
 	gsifree(password_A);
@@ -214,7 +214,7 @@ char *GenerateAuthW(const char* challenge, const unsigned short *password, char 
 
 /****************************************************************************/
 int InitStatsAsync(int theGamePort, gsi_time theInitTimeout)
-{
+/* RECON: different 33:52078 */ {
 	struct sockaddr_in saddr;
 	char tempHostname[128];
 	int  ret;
@@ -289,7 +289,7 @@ int InitStatsAsync(int theGamePort, gsi_time theInitTimeout)
 
 /****************************************************************************/
 int InitStatsThink()
-{
+/* RECON: different 33:45424 */ {
 	switch(stats_initstate)
 	{
 	case init_failed:          return GE_NOCONNECT;
@@ -444,7 +444,7 @@ int InitStatsConnection(int gameport)
 
 /****************************************************************************/
 void CloseStatsConnection()
-{
+/* RECON: different 33:19469 */ {
 	if (sock != INVALID_SOCKET)
 	{
 		shutdown(sock,2);
@@ -472,7 +472,7 @@ int IsStatsConnected()
 /****************************************************************************/
 #define CHALLENGEXOR 0x38F371E6
 char *GetChallenge(statsgame_t game)
-{
+/* RECON: different 33:49261 */ {
 	static char challenge[9];
 	if (game == NULL)
 		game = g_statsgame;
@@ -486,7 +486,7 @@ char *GetChallenge(statsgame_t game)
 
 /****************************************************************************/
 statsgame_t NewGame(int usebuckets)
-{
+/* RECON: different 33:40630 */ {
 	statsgame_t game = (statsgame_t)gsimalloc(sizeof (struct statsgame_s));
 	char data[256];
 	int len;
@@ -550,7 +550,7 @@ statsgame_t NewGame(int usebuckets)
 
 /****************************************************************************/
 void FreeGame(statsgame_t game)
-{
+/* RECON: unverified 33:55468 */ {
 	if (!game || game == g_statsgame)
 	{
 		game = g_statsgame;
@@ -572,7 +572,7 @@ void FreeGame(statsgame_t game)
 
 /****************************************************************************/
 int SendGameSnapShotA(statsgame_t game, const char *snapshot, int final)
-{
+/* RECON: different 33:44221 */ {
 	int snaplen;
 	int len;
 	int ret = GE_NOERROR;
@@ -631,7 +631,7 @@ int SendGameSnapShotA(statsgame_t game, const char *snapshot, int final)
 }
 #ifdef GSI_UNICODE
 int SendGameSnapShotW(statsgame_t game, const unsigned short*snapshot, int final)
-{
+/* RECON: unverified */ {
 	char* snapshot_A = UCS2ToUTF8StringAlloc(snapshot);
 	int result = SendGameSnapShotA(game, snapshot_A, final);
 	gsifree(snapshot_A);
@@ -641,7 +641,7 @@ int SendGameSnapShotW(statsgame_t game, const unsigned short*snapshot, int final
 
 /****************************************************************************/
 void NewPlayerA(statsgame_t game, int pnum, char *name)
-{
+/* RECON: unverified 33:43316 */ {
 	int i = -1;
 	FIXGAME(game, ;)
 	while (pnum >= ArrayLength(game->playernums))
@@ -655,7 +655,7 @@ void NewPlayerA(statsgame_t game, int pnum, char *name)
 }
 #ifdef GSI_UNICODE
 void NewPlayerW(statsgame_t game, int pnum, unsigned short *name)
-{
+/* RECON: unverified */ {
 	char* name_A = UCS2ToUTF8StringAlloc(name);
 	NewPlayerA(game, pnum, name_A);
 	gsifree(name_A);
@@ -664,14 +664,14 @@ void NewPlayerW(statsgame_t game, int pnum, unsigned short *name)
 
 /****************************************************************************/
 void RemovePlayer(statsgame_t game,int pnum)
-{
+/* RECON: unverified 33:68081 */ {
 	FIXGAME(game, ;);
 	BucketIntOp(game,"dtime",bo_set,(int)(current_time() - game->sttime) / 1000, bl_player, pnum);
 }
 
 /****************************************************************************/
 void NewTeamA(statsgame_t game,int tnum, char *name)
-{
+/* RECON: unverified 33:18622 */ {
 	int i = -1;
 	FIXGAME(game, ;)
 	while (tnum >= ArrayLength(game->teamnums))
@@ -684,7 +684,7 @@ void NewTeamA(statsgame_t game,int tnum, char *name)
 }
 #ifdef GSI_UNICODE
 void NewTeamW(statsgame_t game,int tnum, unsigned short *name)
-{
+/* RECON: unverified */ {
 	char* name_A = UCS2ToUTF8StringAlloc(name);
 	NewTeamA(game, tnum, name_A);
 	gsifree(name_A);
@@ -693,7 +693,7 @@ void NewTeamW(statsgame_t game,int tnum, unsigned short *name)
 
 /****************************************************************************/
 void RemoveTeam(statsgame_t game, int tnum)
-{
+/* RECON: unverified 33:44499 */ {
 	FIXGAME(game, ;);
 	BucketIntOp(game,"dtime",bo_set,(int)(current_time() - game->sttime) / 1000, bl_team, tnum);
 }
@@ -704,7 +704,7 @@ void RemoveTeam(statsgame_t game, int tnum)
 
 /****************************************************************************/
 void PreAuthenticatePlayerPartner(int localid, const char * authtoken, const char *challengeresponse, PersAuthCallbackFn callback, void *instance)
-{
+/* RECON: different 33:40210 */ {
 	char respformat[] = "\xC\x13\x1A\x1E\xD\x13\x28\x1D\x11\x1D\x11\x10\x24\x1D\x04\x0F\x0B\x3F\x51\x32\x2C\x1A\x00\x0B\x20\x2E\x4A\x19\x39\x0F\x1D\x25\x2C\x4D\x01";
 	//\authp\\authtoken\%s\resp\%s\lid\%d";
 	int len;
@@ -719,7 +719,7 @@ void PreAuthenticatePlayerPartner(int localid, const char * authtoken, const cha
 								  
 /****************************************************************************/
 void PreAuthenticatePlayerPM(int localid, int profileid,  const char *challengeresponse, PersAuthCallbackFn callback, void *instance)
-{
+/* RECON: different 33:29729 */ {
 	char respformat[] = "\xC\x13\x1A\x1E\xD\x13\x28\x1D\x0\x1\x1\x24\x75\x16\x33\x18\x0\x10\x4\x1D\x55\x1B\x39\x14\x39\x16\x33\x4F\x1";
 	//\authp\\pid\%d\resp\%s\lid\%d
 	int len;
@@ -734,7 +734,7 @@ void PreAuthenticatePlayerPM(int localid, int profileid,  const char *challenger
 
 /****************************************************************************/
 void PreAuthenticatePlayerCDA(int localid, const char *nick, const char *keyhash, const char *challengeresponse, PersAuthCallbackFn callback, void *instance)
-{
+/* RECON: different 33:54345 */ {
 	char respformat[] = "\xC\x13\x1A\x1E\xD\x13\x28\x1D\x1E\x1\x6\x13\xC\x57\x1C\x36\xE\x6\xD\x29\x11\x1B\xD\x24\x75\x1\x33\x18\x0\x10\x4\x1D\x55\x1B\x39\x14\x39\x16\x33\x4F\x1";
 	//\authp\\nick\%s\keyhash\%s\resp\%s\lid\%d
 	int len;
@@ -748,7 +748,7 @@ void PreAuthenticatePlayerCDA(int localid, const char *nick, const char *keyhash
 }
 #ifdef GSI_UNICODE
 void PreAuthenticatePlayerCDW(int localid, const unsigned short *nick, const char *keyhash, const char *challengeresponse, PersAuthCallbackFn callback, void *instance)
-{
+/* RECON: unverified */ {
 	char* nick_A = UCS2ToUTF8StringAlloc(nick);
 	PreAuthenticatePlayerCDA(localid, nick_A, keyhash, challengeresponse, callback, instance);
 	gsifree(nick_A);
@@ -757,7 +757,7 @@ void PreAuthenticatePlayerCDW(int localid, const unsigned short *nick, const cha
 
 /****************************************************************************/
 void GetProfileIDFromCDA(int localid, const char *nick, const char *keyhash, ProfileCallbackFn callback, void *instance)
-{
+/* RECON: different 33:18471 */ {
 	char respformat[] = "\xC\x15\xA\x1E\x15\xA\x10\x1D\x2C\x6\xC\x1B\x3B\x2E\x4A\x19\x39\x8\x11\x38\x18\x9\x16\x10\xC\x57\x1C\x36\x9\xA\x10\x1D\x55\xC";
 	//\getpid\\nick\%s\keyhash\%s\lid\%d
 	int len;
@@ -781,7 +781,7 @@ void GetProfileIDFromCDA(int localid, const char *nick, const char *keyhash, Pro
 }
 #ifdef GSI_UNICODE
 void GetProfileIDFromCDW(int localid, const unsigned short *nick, const char *keyhash, ProfileCallbackFn callback, void *instance)
-{
+/* RECON: unverified */ {
 	char* nick_A = UCS2ToUTF8StringAlloc(nick);
 	GetProfileIDFromCDA(localid, nick_A, keyhash, callback, instance);
 	gsifree(nick_A);
@@ -807,7 +807,7 @@ void SetPersistData(int localid, int profileid, persisttype_t type, int index, c
 
 /****************************************************************************/
 void GetPersistDataValuesModifiedA(int localid, int profileid, persisttype_t type, int index, time_t modifiedsince, char *keys, PersDataCallbackFn callback, void *instance)
-{
+/* RECON: different 33:67768 */ {
 	char respformat[] = "\xC\x15\xA\x1E\x15\x7\x28\x1D\x0\x1\x1\x24\x75\x16\x33\x1A\x11\x1A\x4\x24\x2C\x4D\x1\x24\x34\x1B\x1\xE\x0\x1B\x28\x64\x14\x34\xE\x1D\x29\x1\x33\x4F\x16\x3F\x18\x28\x14\x34\x40\x1C";
 	char modformat[] = {'\\','m','o','d','\\','%','d','\0'}; //\\mod\\%d
 	//\getpd\\pid\%d\ptype\%d\dindex\%d\keys\%s\lid\%d
@@ -851,7 +851,7 @@ void GetPersistDataValuesA(int localid, int profileid, persisttype_t type, int i
 
 #ifdef GSI_UNICODE
 void GetPersistDataValuesModifiedW(int localid, int profileid, persisttype_t type, int index, time_t modifiedsince, unsigned short*keys, PersDataCallbackFn callback, void *instance)
-{
+/* RECON: unverified */ {
 	char* keys_A = UCS2ToUTF8StringAlloc(keys);
 	GetPersistDataValuesModifiedA(localid, profileid, type, index, modifiedsince, keys_A, callback, instance);
 	gsifree(keys_A);
@@ -860,7 +860,7 @@ void GetPersistDataValuesModifiedW(int localid, int profileid, persisttype_t typ
 
 #ifdef GSI_UNICODE
 void GetPersistDataValuesW(int localid, int profileid, persisttype_t type, int index, unsigned short*keys, PersDataCallbackFn callback, void *instance)
-{
+/* RECON: unverified */ {
 	GetPersistDataValuesModifiedW(localid,profileid, type,index, 0, keys,callback, instance);
 }
 #endif
@@ -872,7 +872,7 @@ void SetPersistDataValuesA(int localid, int profileid, persisttype_t type, int i
 }
 #ifdef GSI_UNICODE
 void SetPersistDataValuesW(int localid, int profileid, persisttype_t type, int index, const unsigned short *keyvalues, PersDataSaveCallbackFn callback, void *instance)
-{
+/* RECON: unverified */ {
 	char* keyvalues_A = UCS2ToUTF8StringAlloc(keyvalues);
 	SetPersistDataValuesA(localid, profileid, type, index, keyvalues_A, callback, instance);
 	gsifree(keyvalues_A);
@@ -881,7 +881,7 @@ void SetPersistDataValuesW(int localid, int profileid, persisttype_t type, int i
 
 /****************************************************************************/
 int PersistThink()
-{
+/* RECON: unverified 33:64372 */ {
 	int len;
 	int processed;
 
@@ -942,7 +942,7 @@ int StatsThink()
  ****************************************************************************/
 
 void InternalInit()
-{
+/* RECON: different 33:5176 */ {
 	internal_init = 1;
 	enc1[0] = 'G';
 	enc3[0] = 'P';
@@ -956,7 +956,7 @@ void InternalInit()
 
 
 static int SendChallengeResponse(const char *indata, int gameport)
-{
+/* RECON: unverified */ {
 	static char challengestr[] = {'\0','h','a','l','l','e','n','g','e','\0'};
 	char *challenge;
 	char resp[128];
@@ -993,7 +993,7 @@ static int SendChallengeResponse(const char *indata, int gameport)
 
 // 09-13-2004 BED Unused parameter removed
 static int RecvSessionKey()
-{
+/* RECON: unverified */ {
 	/* get the response */
 	static char sesskeystr[] = {'\0','e','s','s','k','e','y','\0'};
 	char resp[128];
@@ -1063,7 +1063,7 @@ static int DoSend(char *data, int len)
 matter since the data is read/written always on the same machine */
 #define DISKLENXOR 0x70F33A5F
 static void CheckDiskFile()
-{
+/* RECON: unverified */ {
 	FILE *f;
 	char *line;
 	char *alldata;
@@ -1184,7 +1184,7 @@ static void create_challenge(int challenge, char chstr[9])
 containing key\value pairs. If the key does not exist, it returns  NULL. 
 Note: the value is stored in a common buffer. If you want to keep it, make a copy! */
 static char *value_for_key(const char *s, const char *key)
-{
+/* RECON: different 33:5200 */ {
 	static int valueindex;
 	char *pos,*pos2;
 	char keyspec[256]="\\";
@@ -1219,7 +1219,7 @@ static char *value_for_key_safe(const char *s, const char *key)
 /* Return a sockaddrin for the given host (numeric or DNS) and port)
 Returns the hostent in savehent if it is not NULL */
 static int get_sockaddrin(const char *host, int port, struct sockaddr_in *saddr, struct hostent **savehent)
-{
+/* RECON: unverified */ {
 	struct hostent *hent = NULL;
 
 	memset(saddr,0,sizeof(struct sockaddr_in));
@@ -1244,7 +1244,7 @@ static int get_sockaddrin(const char *host, int port, struct sockaddr_in *saddr,
 
 /* adds a request callback to the list */
 static void AddRequestCallback(reqtype_t reqtype, int localid, int profileid, persisttype_t pdtype, int pdindex, void *callback, void *instance)
-{
+/* RECON: unverified 33:5209 */ {
 	serverreq_t req;
 	
 	req.callback = callback;
@@ -1263,7 +1263,7 @@ static void AddRequestCallback(reqtype_t reqtype, int localid, int profileid, pe
 
 /* sends the player authentication request (GP or CD) */
 static void SendPlayerAuthRequest(char *data, int len, int localid, PersAuthCallbackFn callback, void *instance)
-{
+/* RECON: different 33:5215 */ {
 	int sentlen = 0;
 	char connerror[] = "\x13\x1D\x1\x4\x0\x0\x0\x28\x1F\x6\x45\x34\x3F\x1\x1B";
 	//"Connection Lost"
@@ -1293,7 +1293,7 @@ static void SendPlayerAuthRequest(char *data, int len, int localid, PersAuthCall
 
 /* send a set request, if kvset, then only those keys/values will bet updated */
 static void SetPersistDataHelper(int localid, int profileid, persisttype_t type, int index, const char *data, int len, PersDataSaveCallbackFn callback, void *instance, int kvset)
-{
+/* RECON: different 33:5214 */ {
 	char respformat[] = "\xC\x1\xA\x1E\x15\x7\x28\x1D\x0\x1\x1\x24\x75\x16\x33\x1A\x11\x1A\x4\x24\x2C\x4D\x1\x24\x34\x1B\x1\xE\x0\x1B\x28\x64\x14\x34\xE\xE\xC\x57\xB\x36\x9\xA\x10\x1D\x55\xC\x39\x14\x35\x1C\x8\x1E\xD\x3F\x51\x25\x2C\xC\x4\xC\x31\x2E";
 		//\setpd\\pid\%d\ptype\%d\dindex\%d\kv\%d\lid\%d\length\%d\data\ --
 	int tlen;
@@ -1341,7 +1341,7 @@ static void SetPersistDataHelper(int localid, int profileid, persisttype_t type,
 
 /* returns 1 if the socket is readable, 0 otherwise */
 static int SocketReadable(SOCKET s)
-{
+/* RECON: unverified */ {
 	return CanReceiveOnSocket(s);
 /*
 	fd_set set;
@@ -1385,7 +1385,7 @@ static char *FindFinal(char *buff, int len)
 /* find the request in the callback list */
 /* BF2.exe 0x00599D60; dedicated PE 0x00624000; ELF 0x084C71D0. */
 static int FindRequest(reqtype_t reqtype, int localid, int profileid)
-{
+/* RECON: unverified 33:5204 */ {
 	int i;
 	serverreq_t *req;
 
@@ -1403,7 +1403,7 @@ static int FindRequest(reqtype_t reqtype, int localid, int profileid)
 
 /* process the playerauth result */
 static void ProcessPlayerAuth(const char *buf, int len)
-{
+/* RECON: unverified */ {
 	// \\pauthr\\100000\\lid\\1
 	int reqindex;
 	char *errmsg;
@@ -1423,7 +1423,7 @@ static void ProcessPlayerAuth(const char *buf, int len)
 
 /* process the get profileid result */
 static void ProcessGetPid(const char *buf, int len)
-{
+/* RECON: unverified 33:5207 */ {
 	// \\getpidr\\100000\\lid\\1
 	int reqindex;
 	int pid;
@@ -1441,7 +1441,7 @@ static void ProcessGetPid(const char *buf, int len)
 
 /* process the get data result */
 static void ProcessGetData(const char *buf, int len)
-{
+/* RECON: unverified */ {
 	// \\getpdr\\1\\lid\\1\\mod\\1234\\length\\5\\data\\mydata\\final
 	int reqindex;
 	int pid;
@@ -1472,7 +1472,7 @@ static void ProcessGetData(const char *buf, int len)
 
 /* process the set data result */
 static void ProcessSetData(const char *buf, int len)
-{
+/* RECON: unverified */ {
 	// \\setpdr\\1\\lid\\2\\pid\\100000\\mod\\12345
 	int reqindex;
 	int pid;
@@ -1493,7 +1493,7 @@ static void ProcessSetData(const char *buf, int len)
 
 /* process a single statement */
 static void ProcessStatement(char *buff, int len)
-{
+/* RECON: unverified */ {
 	//determine the type
 
 	buff[len] = 0;
@@ -1521,7 +1521,7 @@ static void ProcessStatement(char *buff, int len)
 /* processes statements in the buffer and returns amount processed */
 // 09-13-2004 BED Modified loop to silence compiler warning
 static int ProcessInBuffer(char *buff, int len)
-{
+/* RECON: unverified */ {
 	char *pos;
 	int oldlen = len;
 
@@ -1541,7 +1541,7 @@ static int ProcessInBuffer(char *buff, int len)
 
 /* call a single callback function */
 static void CallReqCallback(int reqindex, int success, time_t modified, char *data, int length)
-{
+/* RECON: unverified 33:5206 */ {
 	serverreq_t *req;
 	if (reqindex < 0 || reqindex >= ArrayLength(serverreqs))
 		return;
@@ -1576,7 +1576,7 @@ static void CallReqCallback(int reqindex, int success, time_t modified, char *da
 /* if we get disconnected while callbacks are still pending, make sure we
 call all of them, with a success of 0 */
 static void ClosePendingCallbacks()
-{
+/* RECON: unverified */ {
 	int i;
 
 	if (serverreqs == NULL)
@@ -1600,18 +1600,18 @@ static void ClosePendingCallbacks()
 /* BUCKET FUNCTIONS */
 /****************************************************************************/
 int GetTeamIndex(statsgame_t game, int tnum)
-{
+/* RECON: unverified 33:58695 */ {
 	FIXGAME(game, tnum);
 	return *(int *)ArrayNth(game->teamnums,tnum);
 }
 int GetPlayerIndex(statsgame_t game, int pnum)
-{
+/* RECON: unverified 33:14875 */ {
 	FIXGAME(game, pnum);
 	return *(int *)ArrayNth(game->playernums,pnum);
 }
 
 static int ServerOpInt(statsgame_t game,char *name, BucketFunc func,  int value, int index)
-{
+/* RECON: unverified 33:5193 */ {
 	int *ret;
 	DoFunc(func, game, name, &value, bt_int, ret);
 	
@@ -1619,7 +1619,7 @@ static int ServerOpInt(statsgame_t game,char *name, BucketFunc func,  int value,
 	return *(int *)ret;
 }
 static double ServerOpFloat(statsgame_t game,char *name, BucketFunc func,  double value, int index)
-{
+/* RECON: unverified 33:5192 */ {
 	double *ret;
 	DoFunc(func, game, name, &value, bt_float, ret);
 
@@ -1627,7 +1627,7 @@ static double ServerOpFloat(statsgame_t game,char *name, BucketFunc func,  doubl
 	return *(double *)ret;
 }
 static char *ServerOpString(statsgame_t game,char *name, BucketFunc func,  char *value, int index)
-{
+/* RECON: unverified 33:5191 */ {
 	char *ret;
 	DoFunc(func, game, name, value, bt_string, ret);
 
@@ -1674,7 +1674,7 @@ static char *PlayerOpString(statsgame_t game,char *name, BucketFunc func,  char 
 }
 
 static char *CreateBucketSnapShot(bucketset_t buckets)
-{
+/* RECON: unverified */ {
 	return DumpBucketSet(buckets);
 }
 

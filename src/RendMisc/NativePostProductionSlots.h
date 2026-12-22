@@ -1,11 +1,11 @@
-#line 1 "RendMisc/NativePostProductionSlots.h"
+/* RECON: partial */ #line 1 "RendMisc/NativePostProductionSlots.h"
  
  
 #ifndef BF2_NATIVEPOSTPRODUCTIONSLOTS_H
 #define BF2_NATIVEPOSTPRODUCTIONSLOTS_H
 #include "../Math/Vec3.h"
 namespace dice { namespace hfe { namespace dx9rend { namespace native_post {
-inline unsigned slot(unsigned peOrdinal) { return peOrdinal; }
+inline unsigned slot(unsigned peOrdinal) /* RECON: unverified */ { return peOrdinal; }
 struct Calls
 {
     void setFrequency(float);

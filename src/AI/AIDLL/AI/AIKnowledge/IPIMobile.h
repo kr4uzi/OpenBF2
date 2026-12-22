@@ -1,4 +1,4 @@
-#line 1 "AI/AIDLL/AI/AIKnowledge/IPIMobile.h"
+/* RECON: partial */ #line 1 "AI/AIDLL/AI/AIKnowledge/IPIMobile.h"
  
  
 #ifndef AI_AIDLL_AI_AIKNOWLEDGE_IPIMOBILE_H
@@ -62,7 +62,7 @@ public:
      
      
      
-    const ValidPos& getLastValidInfantryPos() const { return m_lastValidInfantryPos; }
+    const ValidPos& getLastValidInfantryPos() const /* RECON: unverified */ { return m_lastValidInfantryPos; }
     const ValidPos& getLastValidPosition() const;
     const ValidPos& getLastValidPosition(int vehicleNumber) const;
     void setLastValidInfantryPosInternal(const ValidPos& position);

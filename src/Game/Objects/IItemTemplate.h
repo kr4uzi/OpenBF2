@@ -1,4 +1,4 @@
-#line 1 "Game/Objects/IItemTemplate.h"
+/* RECON: partial */ #line 1 "Game/Objects/IItemTemplate.h"
  
  
 
@@ -22,7 +22,7 @@ public:
     virtual int getItemType() const = 0;
 
 protected:
-    ~IItemTemplate() {}
+    ~IItemTemplate() /* RECON: unverified */ {}
 };
 
 }  

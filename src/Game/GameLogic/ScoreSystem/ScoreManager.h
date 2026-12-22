@@ -1,4 +1,4 @@
-#line 1 "Game/GameLogic/ScoreSystem/ScoreManager.h"
+/* RECON: partial */ #line 1 "Game/GameLogic/ScoreSystem/ScoreManager.h"
  
  
 
@@ -42,7 +42,7 @@ public:
     virtual void  reset() = 0;
 
 protected:
-    ~IScoreManager() {}
+    ~IScoreManager() /* RECON: unverified */ {}
 };
 
 class ScoreManager : public IScoreManager, public io::NetworkableBase

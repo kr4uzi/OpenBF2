@@ -1,4 +1,4 @@
-#line 1 "Game/GameEvents/UnlockEvent.h"
+/* RECON: partial */ #line 1 "Game/GameEvents/UnlockEvent.h"
  
  
  
@@ -29,7 +29,7 @@ enum UnlockEventTypes {};
     UnlockEvent(UnlockEventTypes type, int playerId,
                 std::map<int, int>* unlocks);
     UnlockEvent();                                            
-    virtual ~UnlockEvent() {}
+    virtual ~UnlockEvent() /* RECON: different 33:36606 33:66364 */ {}
 
     virtual int  getType() const;                             
     virtual void executeClient();

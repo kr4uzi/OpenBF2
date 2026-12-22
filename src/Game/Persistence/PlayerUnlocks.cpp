@@ -1,4 +1,4 @@
-#line 1 "Game/Persistence/PlayerUnlocks.cpp"
+/* RECON: partial 33:2904 */ #line 1 "Game/Persistence/PlayerUnlocks.cpp"
  
 
 #include "PlayerUnlocks.h"
@@ -17,7 +17,7 @@ namespace dice { namespace hfe {
 namespace {
  
 int getStatus(std::string status)
-{
+/* RECON: unverified */ {
     if (status == "n") return 0;
     if (status == "s") return 1;
     return 2;
@@ -30,10 +30,10 @@ int unlockKits[14] = {0,1,2,3,4,5,6,1,2,3,4,5,0,6};
 PlayerUnlocks::PlayerUnlocks()
     : m_refCount(1), m_unlocks(0), m_cache(0),
       m_asynchronous(false), m_profileId(0), m_cacheMode(false) {}
-PlayerUnlocks::~PlayerUnlocks() {}
+PlayerUnlocks::~PlayerUnlocks() /* RECON: different 33:12095 33:33989 33:43530 */ {}
  
 IBase* PlayerUnlocks::create(unsigned int iid, IBase* outer)
-{
+/* RECON: different 33:51668 */ {
     if (outer) return 0;
     PlayerUnlocks* object = new PlayerUnlocks();
     IBase* result = static_cast<IBase*>(object->queryInterface(iid));
@@ -49,13 +49,13 @@ int PlayerUnlocks::release()
     return remaining;
 }
 void* PlayerUnlocks::queryInterface(unsigned int iid) const
-{
+/* RECON: different 33:24431 */ {
     return iid == IID_IBase || iid == IID_IPlayerUnlocks
         ? const_cast<PlayerUnlocks*>(this) : 0;
 }
 
 bool PlayerUnlocks::getUnlocks(int profileId, bool asynchronous, std::vector<int>& unlocks)
-{
+/* RECON: different 33:60087 */ {
     if (!profileId)
     {
 #ifndef _WIN32
@@ -77,7 +77,7 @@ bool PlayerUnlocks::getUnlocks(int profileId, bool asynchronous, std::vector<int
 }
  
 bool PlayerUnlocks::getUnlocks(int profileId, UnlockCache& cache)
-{
+/* RECON: different 33:26262 */ {
     m_asynchronous = false;
     m_cache = &cache;
     cache.items.clear();
@@ -90,7 +90,7 @@ bool PlayerUnlocks::getUnlocks(int profileId, UnlockCache& cache)
 }
 
 bool PlayerUnlocks::setUnlocks(int profileId, int unlock)
-{
+/* RECON: different 33:34622 */ {
     if (isUpdating()) cancel();
     m_parser.clear();
     std::string url = getGameSpyUrl() + "selectunlock.aspx?pid=";
@@ -100,7 +100,7 @@ bool PlayerUnlocks::setUnlocks(int profileId, int unlock)
 }
  
 void PlayerUnlocks::onGetComplete(const std::string& response)
-{
+/* RECON: different 33:48252 */ {
     HTTPRequest::onGetComplete(response);
     int metadata[2];
     m_parser.parse(response, KeyParser::Unlocks, metadata);
@@ -146,7 +146,7 @@ void PlayerUnlocks::onGetComplete(const std::string& response)
 }
  
 void PlayerUnlocks::onGetFailure(const std::string& error)
-{
+/* RECON: different 33:55205 */ {
     HTTPRequest::onGetFailure(error);
     world::IPlayer* player = world::playerManager->getPlayerFromProfileId(m_profileId);
     python::PyRef args = python::buildArgs(0, player, error);
@@ -158,7 +158,7 @@ void PlayerUnlocks::onPostComplete(const std::string& response) { HTTPRequest::o
 void PlayerUnlocks::onPostFailure(const std::string& error) { HTTPRequest::onPostFailure(error); }
  
 void PlayerUnlocks::setPlayerUnlocks(world::IPlayer* player, std::vector<int>* unlocks)
-{
+/* RECON: different 33:24974 */ {
     if (!player) return;
     std::map<int, int> kits[2];
     std::set<int> selected;

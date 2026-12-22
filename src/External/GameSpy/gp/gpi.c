@@ -1,4 +1,4 @@
-#line 1 "External/GameSpy/gp/gpi.c"
+/* RECON: partial 33:5287 */ #line 1 "External/GameSpy/gp/gpi.c"
 /*
 gpi.c
 GameSpy Presence SDK 
@@ -41,7 +41,7 @@ gpiInitialize(
   int namespaceID,
   int partnerID
 )
-{
+/* RECON: different 33:21638 */ {
 	GPIConnection * iconnection;
 	int i;
 	GPResult result;
@@ -133,7 +133,7 @@ void
 gpiDestroy(
   GPConnection * connection
 )
-{
+/* RECON: different 33:59675 */ {
 	GPIConnection * iconnection = (GPIConnection*)*connection;
 
 	// Cleanup connection-specific stuff.
@@ -187,7 +187,7 @@ gpiResetProfile(
   GPIProfile * profile,
   void * data
 )
-{
+/* RECON: different 33:5288 */ {
 	GSI_UNUSED(connection);
 	GSI_UNUSED(data);
     
@@ -206,7 +206,7 @@ GPResult
 gpiReset(
   GPConnection * connection
 )
-{
+/* RECON: different 33:25413 */ {
 	GPIConnection * iconnection = (GPIConnection*)*connection;
 	GPResult result;
 	iconnection->nick[0] = '\0';
@@ -283,7 +283,7 @@ GPResult
 gpiProcessConnectionManager(
   GPConnection * connection
 )
-{
+/* RECON: different 33:64447 */ {
 	char * next;
 	char * str;
 	int id;
@@ -472,7 +472,7 @@ gpiProcess(
   GPConnection * connection,
   int blockingOperationID
 )
-{
+/* RECON: different 33:62570 */ {
 	GPIConnection * iconnection = (GPIConnection*)*connection;
 	GPIOperation * operation;
 	GPIOperation * delOperation;
@@ -714,7 +714,7 @@ gpiReportProfile(
   GPIProfile * profile,
   void * data
 )
-{
+/* RECON: unverified */ {
 	int temp;
 
 	GSI_UNUSED(connection);
@@ -771,7 +771,7 @@ gpiReport(
   GPConnection * connection,
   void (* report)(const char * output)
 )
-{
+/* RECON: unverified */ {
 	char buf[128];
 
 	nProfiles = 0;

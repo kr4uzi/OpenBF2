@@ -1,4 +1,4 @@
-#line 1 "Sound/SoundEngine/Ambient.h"
+/* RECON: partial */ #line 1 "Sound/SoundEngine/Ambient.h"
  
 
  
@@ -29,7 +29,7 @@ class AmbientPlayer : public ISoundObstructionEvaluator
 public:
     AmbientPlayer();
      
-    virtual float evaluate(ISound*, const Vec3*) { return m_smoother.value; }
+    virtual float evaluate(ISound*, const Vec3*) /* RECON: unverified */ { return m_smoother.value; }
     virtual ~AmbientPlayer();
 
     void play(ISound* sound, float fadeSeconds);                         

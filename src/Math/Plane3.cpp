@@ -1,4 +1,4 @@
-#line 1 "Math/Plane3.cpp"
+/* RECON: partial 33:3830 */ #line 1 "Math/Plane3.cpp"
  
 
 #include "Plane3.h"
@@ -16,7 +16,7 @@ namespace hfe {
  
  
 Plane3 Plane3::transform(const Plane3& plane, const Mat4& m)
-{
+/* RECON: different 33:46768 */ {
 #if DEDICATED && !defined(_MSC_VER)
      
     using namespace world::response_arithmetic;
@@ -49,7 +49,7 @@ Plane3 Plane3::transform(const Plane3& plane, const Mat4& m)
 
  
 void Plane3::projectVector(const Vec3& v, Vec3& out)
-{
+/* RECON: different 33:67802 */ {
 #if DEDICATED && !defined(_MSC_VER)
      
     
@@ -89,7 +89,7 @@ void Plane3::projectVector(const Vec3& v, Vec3& out)
  
  
 bool Plane3::intersectLine(const Vec3& a, const Vec3& b, Vec3& out, bool& insideSegment)
-{
+/* RECON: different 33:20507 */ {
 #if DEDICATED && !defined(_MSC_VER)
      
     using namespace world::response_arithmetic;
@@ -134,7 +134,7 @@ bool Plane3::intersectLine(const Vec3& a, const Vec3& b, Vec3& out, bool& inside
 
  
 Vec3 intersect(const Plane3& p1, const Plane3& p2, const Plane3& p3)
-{
+/* RECON: different 33:46394 */ {
 #if DEDICATED && !defined(_MSC_VER)
      
     

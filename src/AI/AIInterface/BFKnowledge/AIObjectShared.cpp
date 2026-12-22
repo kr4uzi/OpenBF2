@@ -1,4 +1,4 @@
-#line 1 "AI/AIInterface/BFKnowledge/AIObjectShared.cpp"
+/* RECON: partial 33:4381 */ #line 1 "AI/AIInterface/BFKnowledge/AIObjectShared.cpp"
  
 
 #include "AIObjectShared.h"
@@ -26,23 +26,23 @@ namespace ai {
 
 namespace {
 
-IAIGame* game() { return static_cast<IAIGame*>(CommonSingletonServer::m_iaiGame); }
+IAIGame* game() /* RECON: unverified */ { return static_cast<IAIGame*>(CommonSingletonServer::m_iaiGame); }
 
 IAIInformationCourier* informationCourier()
-{
+/* RECON: unverified */ {
     return static_cast<IAIInformationCourier*>(CommonSingletonServer::m_iaiInformationCourier);
 }
 
 IAIInformationEnvironmentModifiers* informationModifiers()
-{
+/* RECON: unverified */ {
     return static_cast<IAIInformationEnvironmentModifiers*>(
         CommonSingletonServer::m_iaiInformationEnvironmentModifiers);
 }
 
-IBFTimer* timer() { return static_cast<IBFTimer*>(CommonSingletonServer::m_iBFTimer); }
+IBFTimer* timer() /* RECON: unverified */ { return static_cast<IBFTimer*>(CommonSingletonServer::m_iBFTimer); }
 
 world::IPlayerControlObject* findPlayerControlObject(world::IObject* object)
-{
+/* RECON: unverified */ {
     for (world::IObject* o = object; o; o = o->getParent())
     {
         world::IPlayerControlObject* const pco = static_cast<world::IPlayerControlObject*>(
@@ -69,7 +69,7 @@ AIObjectShared::~AIObjectShared()
  
  
 void AIObjectShared::init()
-{
+/* RECON: different 33:21043 */ {
     IAIObjectInit();
     if (!game()->getIsPrecaching())                                                  
     {
@@ -123,7 +123,7 @@ const std::string& AIObjectShared::getAIName() const
 
  
 unsigned int AIObjectShared::forceGetInformation(int side, bool addToGrid)
-{
+/* RECON: different 33:35790 */ {
     if (!informationCourier()->getInformation(m_handle))                             
         createInformation(side, addToGrid);                                          
     return m_handle;
@@ -137,7 +137,7 @@ unsigned int AIObjectShared::getInformation(int  )
  
  
 void AIObjectShared::deleteInformation(int  )
-{
+/* RECON: different 33:47747 */ {
     if (m_handle != 0xFFFFFFFFu)
     {
         if (m_ownSideInGrid && isPrimary())                                          
@@ -149,7 +149,7 @@ void AIObjectShared::deleteInformation(int  )
 }
 
 void AIObjectShared::deleteAllInformation()
-{
+/* RECON: different 33:64956 */ {
     if (m_handle != 0xFFFFFFFFu)
     {
         if (m_ownSideInGrid && isPrimary())
@@ -169,14 +169,14 @@ void AIObjectShared::addPlugIn(IAIObjectPlugIn* plugIn)
 }
 
 unsigned int AIObjectShared::createInformation(int side, bool addToGrid)
-{
+/* RECON: different 33:65963 */ {
     return createInformation(timer()->getGameTime(), side, addToGrid);              
 }
 
  
  
 unsigned int AIObjectShared::createInformation(double time, int side, bool addToGrid)
-{
+/* RECON: different 33:59111 */ {
     const unsigned int handle = m_handle;
     if (!checkIfInfoExists(handle))
     {
@@ -218,7 +218,7 @@ bool AIObjectShared::setTransformation(const Mat4& transformation, int side)
 
  
 void AIObjectShared::striveForRotationalSpeed(int axis, float target, float step)
-{
+/* RECON: different 33:25384 */ {
     world::IPhysicsNode* const physics = static_cast<world::IPhysicsNode*>(
         world::object_detail::LayoutAccess::physicsNode(m_object));                 
     if (!physics)
@@ -255,13 +255,13 @@ bool AIObjectShared::isOfType(InformationType type) const
 
  
 void AIObjectShared::releaseObjectFromSpawner()
-{
+/* RECON: different 33:66922 */ {
     world::IPlayerControlObject* const pco = findPlayerControlObject(m_object);
     pco->getObjectSpawnerId();                                                       
 }
 
 bool AIObjectShared::getObjectSpawnerHolding() const
-{
+/* RECON: different 33:32632 */ {
     world::IPlayerControlObject* const pco = findPlayerControlObject(m_object);
     if (pco)
         return pco->getObjectSpawnerHolding();                                       
@@ -270,7 +270,7 @@ bool AIObjectShared::getObjectSpawnerHolding() const
 
  
 IAIObject* AIObjectShared::getObjectSpawner() const
-{
+/* RECON: different 33:21820 */ {
     world::IPlayerControlObject* const pco = findPlayerControlObject(m_object);
     if (!pco)
         return 0;
@@ -288,7 +288,7 @@ IAIObject* AIObjectShared::getObjectSpawner() const
 
  
 int AIObjectShared::getPlayerControlObjectId()
-{
+/* RECON: different 33:27590 */ {
     world::IPlayerControlObject* const pco = findPlayerControlObject(m_object);
     if (pco)
         return pco->getPcoId();                                                      

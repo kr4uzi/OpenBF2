@@ -1,4 +1,4 @@
-#line 1 "Game/GameLogic/CollisionFrameArithmetic.h"
+/* RECON: partial */ #line 1 "Game/GameLogic/CollisionFrameArithmetic.h"
  
 #pragma once
 #include "../../Math/Mat4.h"
@@ -9,7 +9,7 @@ namespace dice { namespace hfe { namespace world { namespace collision_frame_ari
 
 
 inline Vec3 upAxis(float x, float y, float z)
-{
+/* RECON: unverified */ {
     Vec3 value(((float)(x)),((float)(y)),((float)(z)));
     const float squared=((((((y)*(y)))+(((x)*(x)))))+(((z)*(z))));
      
@@ -23,7 +23,7 @@ inline Vec3 upAxis(float x, float y, float z)
 }
 
 inline Vec3 crossAxis(float x, float y, float z)
-{
+/* RECON: unverified */ {
     Vec3 value(((float)(x)),((float)(y)),((float)(z)));
     const float squared=((((((y)*(y)))+(((x)*(x)))))+(((z)*(z))));
      
@@ -38,7 +38,7 @@ inline Vec3 crossAxis(float x, float y, float z)
 
  
 inline void build(Mat4& output,const Vec3& up,const Vec3& normal)
-{
+/* RECON: unverified */ {
     const float ux=(up.x),uy=(up.y),uz=(up.z);
     const float nx=(normal.x),ny=(normal.y),nz=(normal.z);
     const float dot=((((((uy)*(ny)))+(((ux)*(nx)))))+(((uz)*(nz))));

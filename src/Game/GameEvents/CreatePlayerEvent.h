@@ -1,4 +1,4 @@
-#line 1 "Game/GameEvents/CreatePlayerEvent.h"
+/* RECON: partial */ #line 1 "Game/GameEvents/CreatePlayerEvent.h"
  
  
  
@@ -21,7 +21,7 @@ public:
     CreatePlayerEvent();
 
     CreatePlayerEvent(world::IPlayer* player, bool isRemote);
-    virtual ~CreatePlayerEvent() {}
+    virtual ~CreatePlayerEvent() /* RECON: unverified */ {}
 
     virtual int  getType() const;                            
 

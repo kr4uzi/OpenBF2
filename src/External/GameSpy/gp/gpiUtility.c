@@ -1,4 +1,4 @@
-#line 1 "External/GameSpy/gp/gpiUtility.c"
+/* RECON: partial 33:5365 */ #line 1 "External/GameSpy/gp/gpiUtility.c"
 /*
 gpiUtility.c
 GameSpy Presence SDK 
@@ -41,7 +41,7 @@ strzcpy(
   const char * src,
   size_t len
 )
-{
+/* RECON: different 33:66407 */ {
 	assert(dest != NULL);
 	assert(src != NULL);
 
@@ -55,7 +55,7 @@ gpiCheckForError(
   const char * input,
   GPIBool callErrorCallback
 )
-{
+/* RECON: different 33:58451 */ {
 	char buffer[16];
 	GPIConnection * iconnection = (GPIConnection*)*connection;
 	
@@ -98,7 +98,7 @@ gpiValueForKeyWithIndex(
   char * value,
   int len
 )
-{
+/* RECON: unverified */ {
     char delimiter;
     const char * start;
     int i;
@@ -150,7 +150,7 @@ gpiValueForKey(
   char * value,
   int len
 )
-{
+/* RECON: different 33:27705 */ {
 	char delimiter;
 	const char * start;
 	int i;
@@ -194,7 +194,7 @@ gpiValueForKeyAlloc(
   const char * command,
   const char * key
 )
-{
+/* RECON: different 33:52941 */ {
 	char delimiter;
 	const char * start;
 	char c;
@@ -297,7 +297,7 @@ gpiReadKeyAndValue(
   char key[512],
   char value[512]
 )
-{
+/* RECON: different 33:58221 */ {
 	int c;
 	int i;
 	char * start;
@@ -382,7 +382,7 @@ gpiEncodeString(
   const char * unencodedString,
   char * encodedString
 )
-{
+/* RECON: unverified */ {
 	size_t i;
 	const int useAlternateEncoding = 1;
 

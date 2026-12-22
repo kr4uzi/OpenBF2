@@ -1,4 +1,4 @@
-#line 1 "External/zlib-1.2.3/contrib/minizip/ioapi.c"
+/* RECON: partial 33:3981 */ #line 1 "External/zlib-1.2.3/contrib/minizip/ioapi.c"
 /* ioapi.c -- IO base function header for compress/uncompress .zip
    files using zlib + zip or unzip API
 
@@ -129,7 +129,7 @@ long ZCALLBACK fseek_file_func (opaque, stream, offset, origin)
     int fseek_origin=0;
     long ret;
     switch (origin)
-    {
+    /* RECON: unverified */ {
     case ZLIB_FILEFUNC_SEEK_CUR :
         fseek_origin = SEEK_CUR;
         break;

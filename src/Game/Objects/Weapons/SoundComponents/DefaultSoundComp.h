@@ -1,4 +1,4 @@
-#line 1 "Game/Objects/Weapons/SoundComponents/DefaultSoundComp.h"
+/* RECON: partial */ #line 1 "Game/Objects/Weapons/SoundComponents/DefaultSoundComp.h"
  
  
  
@@ -136,10 +136,10 @@ public:
 
     void initTemplates(SimpleObjectTemplate* objectTemplate, unsigned int flags);
 
-    void setNoisy(bool value) { m_noisy = value; }
-    bool getNoisy() const { return m_noisy; }
-    void setMaxSoundsPerBurst(int value) { m_maxSoundsPerBurst = value; }
-    int getMaxSoundsPerBurst() const { return m_maxSoundsPerBurst; }
+    void setNoisy(bool value) /* RECON: unverified */ { m_noisy = value; }
+    bool getNoisy() const /* RECON: unverified */ { return m_noisy; }
+    void setMaxSoundsPerBurst(int value) /* RECON: unverified */ { m_maxSoundsPerBurst = value; }
+    int getMaxSoundsPerBurst() const /* RECON: unverified */ { return m_maxSoundsPerBurst; }
 
 private:
       volatile int m_refCount;

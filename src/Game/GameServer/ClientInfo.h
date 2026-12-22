@@ -1,9 +1,5 @@
-#line 1 "Game/GameServer/ClientInfo.h"
- 
- 
- 
-
-#ifndef GAME_GAMESERVER_CLIENTINFO_H      
+/* RECON: partial */ #line 1 "Game/GameServer/ClientInfo.h"
+#ifndef GAME_GAMESERVER_CLIENTINFO_H
 #define GAME_GAMESERVER_CLIENTINFO_H
 
 #include <string>
@@ -16,38 +12,33 @@ class ClientInfo
 {
 public:
     ClientInfo();
-    ~ClientInfo();                                        
+    ~ClientInfo()
+    /* RECON: unverified */ {
+    }
 
-     
     void setFromDataBlock(const void* data, unsigned int size);
 
-     
     const unsigned char* getNetBuffer();
     unsigned int         getNetBufferSize();
 
-     
     void updateNetBuffer();
     void setGameSpyAuth(const std::string& auth);
 
-     
-     
-     
-     
-    void setPlayerName(const std::string& name) { m_playerName = name; m_shouldUpdateNetBuffer = true; }
-     
-    void setClanTag(const std::string& tag)     { m_clanTag = tag;     m_shouldUpdateNetBuffer = true; }
+    void setPlayerName(const std::string& name) /* RECON: unverified */ { m_playerName = name; m_shouldUpdateNetBuffer = true; }
 
-      std::string   m_playerName;               
-      std::string   m_clanTag;                  
-      unsigned int  m_playerNameHash;           
-      int           m_profileId;                
-      std::string   m_gameSpyAuthString;        
-      bool          m_usesVoip;                 
-      bool          m_shouldUpdateNetBuffer;    
-      std::vector<unsigned char> m_netBuffer;   
-};                                                        
+    void setClanTag(const std::string& tag)     /* RECON: unverified */ { m_clanTag = tag;     m_shouldUpdateNetBuffer = true; }
 
-}  
-}  
+    std::string   m_playerName;
+    std::string   m_clanTag;
+    unsigned int  m_playerNameHash;
+    int           m_profileId;
+    std::string   m_gameSpyAuthString;
+    bool          m_usesVoip;
+    bool          m_shouldUpdateNetBuffer;
+    std::vector<unsigned char> m_netBuffer;
+};
 
-#endif  
+}
+}
+
+#endif

@@ -1,4 +1,4 @@
-#line 1 "Physics/SoldierResolutionArithmetic.h"
+/* RECON: partial */ #line 1 "Physics/SoldierResolutionArithmetic.h"
  
 #pragma once
 #include "SoldierContactArithmetic.h"
@@ -7,7 +7,7 @@ namespace dice { namespace hfe { namespace world { namespace soldier_resolution_
 
  
 inline float closingSquared(const Vec3& tangent,const Vec3& speed)
-{
+/* RECON: unverified */ {
     const __typeof__(soldier_contact_arithmetic::difference(tangent,speed)) d = soldier_contact_arithmetic::difference(tangent,speed);
     (void)((float)(d.x)); const float x=((d.x)*(d.x));
     (void)((float)(d.y)); const float y=((d.y)*(d.y));
@@ -18,7 +18,7 @@ inline float closingSquared(const Vec3& tangent,const Vec3& speed)
  
 inline float reachSquared(const Vec3& velocity,const Vec3& otherVelocity,
                           float radius,float otherRadius,float dt)
-{
+/* RECON: unverified */ {
     const __typeof__(soldier_contact_arithmetic::difference(velocity,otherVelocity)) difference = soldier_contact_arithmetic::difference(velocity,otherVelocity);
     (void)((float)(difference.y)); (void)((float)(difference.z)); (void)((float)(difference.x));
     const float root=drag_arithmetic::root(drag_arithmetic::squared(difference));
@@ -28,7 +28,7 @@ inline float reachSquared(const Vec3& velocity,const Vec3& otherVelocity,
  
  
 inline Vec3 accumulatedImpulse(const Vec3& speed,float elasticity,float modifier)
-{
+/* RECON: unverified */ {
     const float bounce=(((elasticity))+((1)));
     const float x=(((speed.x))*(bounce)),y=(((speed.y))*(bounce)),z=(((speed.z))*(bounce));
     (void)((float)(x)); (void)((float)(y)); (void)((float)(z));
@@ -36,7 +36,7 @@ inline Vec3 accumulatedImpulse(const Vec3& speed,float elasticity,float modifier
 }
  
 inline Vec3 foot(const float* matrix,const float* vertex,float scale,const Vec3& position)
-{
+/* RECON: unverified */ {
     const soldier_contact_arithmetic::Vector scaled={(((scale))*((vertex[0]))),
         (((scale))*((vertex[1]))),(((scale))*((vertex[2])))};
     (void)soldier_contact_arithmetic::stored(scaled);

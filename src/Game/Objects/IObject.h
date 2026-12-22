@@ -1,4 +1,4 @@
-#line 1 "Game/Objects/IObject.h"
+/* RECON: partial */ #line 1 "Game/Objects/IObject.h"
  
  
  
@@ -154,28 +154,28 @@ public:
 
      
      
-    const IObjectTemplate* getTemplate() const { return m_template; }
+    const IObjectTemplate* getTemplate() const /* RECON: unverified */ { return m_template; }
      
      
-    void* getAIComponent() const { return m_aiObject; }
-    unsigned int getObjectId() const { return m_objectId; }
-    unsigned int getFlags() const { return m_flags; }
-    IObject* getParent() const { return m_parent; }
+    void* getAIComponent() const /* RECON: unverified */ { return m_aiObject; }
+    unsigned int getObjectId() const /* RECON: unverified */ { return m_objectId; }
+    unsigned int getFlags() const /* RECON: unverified */ { return m_flags; }
+    IObject* getParent() const /* RECON: unverified */ { return m_parent; }
 #if !DEDICATED
     const Mat4& getTransformation() const;
     void setTransformation(const Mat4& transform);
 #endif
-    IObject* getSibling() const { return m_sibling; }
+    IObject* getSibling() const /* RECON: unverified */ { return m_sibling; }
      
      
-    IObjectComponent* getArmorComponent() const { return m_armorComponent; }
+    IObjectComponent* getArmorComponent() const /* RECON: unverified */ { return m_armorComponent; }
      
-    IObjectComponent* getVehicleHudComponent() const { return m_vehicleHudComponent; }
+    IObjectComponent* getVehicleHudComponent() const /* RECON: unverified */ { return m_vehicleHudComponent; }
      
      
      
     IObjectComponent* getStrategicObjectComponent() const
-    { return m_strategicObjectComponent; }
+    /* RECON: unverified */ { return m_strategicObjectComponent; }
 
     static bool useForceDestroy;
 

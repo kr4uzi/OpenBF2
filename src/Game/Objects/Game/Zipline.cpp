@@ -1,4 +1,4 @@
-#line 1 "Game/Objects/Game/Zipline.cpp"
+/* RECON: partial 33:1701 */ #line 1 "Game/Objects/Game/Zipline.cpp"
  
  
  
@@ -80,7 +80,7 @@ const Vec3 kZiplineSearchDirections[24] = {
 };
 
 void normalizeZiplineVector(Vec3& value)
-{
+/* RECON: unverified */ {
     const float lengthSq = value.x * value.x + value.y * value.y + value.z * value.z;
     if (std::fabs(lengthSq - 1.0f) < 1.1920929e-7f)
         return;
@@ -118,7 +118,7 @@ Zipline::Zipline(const ZiplineTemplate* objectTemplate)
     , m_timeout(0.0f)
     , m_riderCount(0)
     , _byte18C(false)
-{
+/* RECON: different 33:22301 33:52829 */ {
     m_startPoint.x = m_startPoint.y = m_startPoint.z = 0.0f;
     m_endPoint.x = m_endPoint.y = m_endPoint.z = 0.0f;
     updateFlags(0x1900u, 0u);
@@ -127,7 +127,7 @@ Zipline::Zipline(const ZiplineTemplate* objectTemplate)
  
  
 Zipline::~Zipline()
-{
+/* RECON: different 33:10666 33:11081 33:27490 */ {
     ziplineMap.erase(m_networkableId);
 }
 
@@ -143,7 +143,7 @@ int Zipline::release()
 
  
 void* Zipline::queryInterface(unsigned int iid) const
-{
+/* RECON: different 33:68213 */ {
     if (iid == IID_IBase || iid == IID_IObject)
         return const_cast<Zipline*>(this);
     return 0;
@@ -154,7 +154,7 @@ void* Zipline::queryInterface(unsigned int iid) const
  
  
 void Zipline::init()
-{
+/* RECON: different 33:39874 */ {
     IPlayer* player = m_template->m_player;
     Mat4& transformation = const_cast<Mat4&>(getAbsoluteTransformation());
 
@@ -341,7 +341,7 @@ void Zipline::init()
  
  
 void Zipline::destroy(bool  )
-{
+/* RECON: different 33:59393 */ {
     if (m_armorComponent)
         static_cast<IArmorGLComp*>(m_armorComponent)->ClearEffects();
 
@@ -383,7 +383,7 @@ float Zipline::getCollisionStartRadius() const { return m_template->m_collisionS
  
 bool Zipline::wireBoxCheckForCollision(const Vec3& position, const float& radius,
                                        const float& up)
-{
+/* RECON: different 33:24219 */ {
     IObject* hitObject = 0;
     Vec3 hitPoint( 0.0f, 0.0f, 0.0f );
     Vec3 hitNormal( 0.0f, 0.0f, 0.0f );
@@ -446,7 +446,7 @@ bool Zipline::wireBoxCheckForCollision(const Vec3& position, const float& radius
  
  
 Vec3 Zipline::getNewSoldierPosition(const Vec3& start, const Vec3& fallback)
-{
+/* RECON: different 33:53618 */ {
 #if DEDICATED && !defined(_MSC_VER)
 #include "ZiplinePositionSearch.inl"
 #else
@@ -626,7 +626,7 @@ Vec3 Zipline::getNewSoldierPosition(const Vec3& start, const Vec3& fallback)
 
  
 void Zipline::destroyZipline()
-{
+/* RECON: unverified 33:39772 */ {
     objectManager->destroyObject(this);
 }
 
@@ -636,7 +636,7 @@ void Zipline::destroyZipline()
  
  
 void Zipline::attachSoldier(ISoldier* soldier)
-{
+/* RECON: different 33:52334 */ {
     if (!soldier->getOccupingPlayer())
         return;
     if (!_byte17D && gameLogic->isServer())
@@ -758,7 +758,7 @@ void Zipline::attachSoldier(ISoldier* soldier)
  
  
 bool Zipline::detachSoldier(ISoldier* soldier)
-{
+/* RECON: different 33:33382 */ {
     if (!soldier)
         return false;
 
@@ -856,7 +856,7 @@ bool Zipline::detachSoldier(ISoldier* soldier)
  
  
 float Zipline::getCurrentState(ISoldier* soldier)
-{
+/* RECON: different 33:54038 */ {
     IObject* object = static_cast<IObject*>(soldier->queryInterface(IID_IObject));
     IObject* root = getRootParent(object);
     if (!root)
@@ -895,7 +895,7 @@ float Zipline::getCurrentState(ISoldier* soldier)
  
  
 void Zipline::setCurrentState(ISoldier* soldier, float state)
-{
+/* RECON: different 33:65393 */ {
     IObject* object = static_cast<IObject*>(soldier->queryInterface(IID_IObject));
     IObject* root = getRootParent(object);
     if (!root)
@@ -944,7 +944,7 @@ void Zipline::setCurrentState(ISoldier* soldier, float state)
  
 bool Zipline::handleCollision(IObject* object, const Vec3& a, const Vec3& b, const Vec3& c,
                               int d, int e, CollisionFaceInfo* f, CollisionFaceInfo* g)
-{
+/* RECON: different 33:43103 */ {
     if (!object->queryInterface(IID_ISoldier))
         return SimpleObject::handleCollision(object, a, b, c, d, e, f, g);
 
@@ -964,7 +964,7 @@ void Zipline::handleVisualUpdate(float deltaTime, float interpolation)
  
  
 void Zipline::updateTimeOut(float deltaTime)
-{
+/* RECON: different 33:15672 */ {
 #if DEDICATED && !defined(_MSC_VER)
      
     if (!(((m_timeout))>=((m_template->_float17C))))
@@ -988,7 +988,7 @@ void Zipline::updateTimeOut(float deltaTime)
  
  
 void Zipline::handleUpdate(float deltaTime, unsigned int flags)
-{
+/* RECON: different 33:39870 */ {
     updateTimeOut(deltaTime);
 
     if (!m_networkableId)
@@ -1063,7 +1063,7 @@ float Zipline::getAbsoluteBottom()
  
  
 void Zipline::recalcBounds()
-{
+/* RECON: different 33:33641 */ {
     ICollisionMesh* mesh = static_cast<ICollisionMesh*>(m_collisionMesh);
     const LocalBoundingBox* bounds = 0;
     if (mesh && mesh->hasLod(0))
@@ -1081,7 +1081,7 @@ void Zipline::recalcBounds()
  
  
 float Zipline::findStartPos(float lowerBound)
-{
+/* RECON: different 33:43727 */ {
     const Vec3 position = getAbsolutePosition();
     const float topLimit = getAbsoluteTop() - getAbsolutePosition().y -
         *Vars::getFloat("ladder-soldier-start-getoff", 2.1f);
@@ -1114,7 +1114,7 @@ float Zipline::findStartPos(float lowerBound)
  
  
 void ZiplineTemplate::checkForEntry(IPlayer* player) const
-{
+/* RECON: different 33:54145 */ {
     if (!player)
         return;
     if (!player->getVehicle())                                              
@@ -1309,3 +1309,95 @@ void ZiplineTemplate::checkForEntry(IPlayer* player) const
 }  
 }  
 }  
+/* RECON: missing 33:10453 _ZThn8_N4dice3hfe5world24ZiplineContainerTemplate6addRefEv */
+/* RECON: missing 33:10547 _ZThn128_NK4dice3hfe5world11ZiplineRope14queryInterfaceEj */
+/* RECON: missing 33:12273 _ZThn356_N4dice3hfe5world24ZiplineContainerTemplate6addRefEv */
+/* RECON: missing 33:12974 _ZThn48_N4dice3hfe5world15ZiplineTemplate6addRefEv */
+/* RECON: missing 33:13301 _ZThn128_NK4dice3hfe5world16ZiplineContainer14queryInterfaceEj */
+/* RECON: missing 33:14107 dice::hfe::world::ZiplineRopeTemplate::~ZiplineRopeTemplate */
+/* RECON: missing 33:14966 dice::hfe::world::ZiplineContainer::addRef */
+/* RECON: missing 33:15551 _ZThn48_N4dice3hfe5world15ZiplineTemplate7releaseEv */
+/* RECON: missing 33:15560 dice::hfe::world::ZiplineRopeTemplate::~ZiplineRopeTemplate */
+/* RECON: missing 33:16233 _ZThn380_N4dice3hfe5world24ZiplineContainerTemplate6getRefEv */
+/* RECON: missing 33:17084 _ZThn356_N4dice3hfe5world24ZiplineContainerTemplate6getRefEv */
+/* RECON: missing 33:17350 _ZThn316_N4dice3hfe5world16ZiplineContainer7releaseEv */
+/* RECON: missing 33:17373 _ZThn316_N4dice3hfe5world16ZiplineContainer15getExitPositionERNS0_4Vec3E */
+/* RECON: missing 33:17522 dice::hfe::world::ZiplineTemplate::getRef */
+/* RECON: missing 33:17781 _ZThn8_N4dice3hfe5world19ZiplineRopeTemplate6addRefEv */
+/* RECON: missing 33:18961 _ZThn8_NK4dice3hfe5world15ZiplineTemplate14queryInterfaceEj */
+/* RECON: missing 33:19869 dice::hfe::world::ZiplineContainer::addForce */
+/* RECON: missing 33:20113 dice::hfe::world::ZiplineContainer::queryInterface */
+/* RECON: missing 33:20541 _ZThn380_N4dice3hfe5world24ZiplineContainerTemplate7releaseEv */
+/* RECON: missing 33:20682 dice::hfe::world::ZiplineContainer::setExitPosition */
+/* RECON: missing 33:23300 dice::hfe::world::ZiplineContainer::isAllowedToExit */
+/* RECON: missing 33:23832 dice::hfe::world::ZiplineContainer::allowEnterOtherVehicle */
+/* RECON: missing 33:24070 _ZThn8_NK4dice3hfe5world19ZiplineRopeTemplate14queryInterfaceEj */
+/* RECON: missing 33:25339 dice::hfe::world::ZiplineTemplate::createObject */
+/* RECON: missing 33:25513 _ZThn48_N4dice3hfe5world24ZiplineContainerTemplate6getRefEv */
+/* RECON: missing 33:25601 _ZThn316_N4dice3hfe5world16ZiplineContainer15isAllowedToExitEv */
+/* RECON: missing 33:27176 dice::hfe::world::ZiplineRope::release */
+/* RECON: missing 33:27540 _ZThn316_NK4dice3hfe5world16ZiplineContainer14queryInterfaceEj */
+/* RECON: missing 33:27818 _ZThn380_N4dice3hfe5world24ZiplineContainerTemplate6addRefEv */
+/* RECON: missing 33:28009 _ZThn8_N4dice3hfe5world24ZiplineContainerTemplate7releaseEv */
+/* RECON: missing 33:28188 _ZThn316_N4dice3hfe5world16ZiplineContainer5enterEPNS1_7IPlayerE */
+/* RECON: missing 33:29014 _ZThn316_N4dice3hfe5world16ZiplineContainer20applyCameraAnimationERKNS0_4Mat4ERS3_ */
+/* RECON: missing 33:29145 _ZThn8_N4dice3hfe5world15ZiplineTemplate6getRefEv */
+/* RECON: missing 33:29318 dice::hfe::world::ZiplineTemplate::~ZiplineTemplate */
+/* RECON: missing 33:29330 _ZThn8_N4dice3hfe5world19ZiplineRopeTemplate7releaseEv */
+/* RECON: missing 33:29797 dice::hfe::world::ZiplineTemplate::release */
+/* RECON: missing 33:29899 _ZThn48_N4dice3hfe5world24ZiplineContainerTemplate6addRefEv */
+/* RECON: missing 33:30256 dice::hfe::world::ZiplineRopeTemplate::getClassID */
+/* RECON: missing 33:30548 _ZThn320_N4dice3hfe5world16ZiplineContainer6getRefEv */
+/* RECON: missing 33:31029 _ZThn48_N4dice3hfe5world19ZiplineRopeTemplate6addRefEv */
+/* RECON: missing 33:32938 _ZThn356_N4dice3hfe5world24ZiplineContainerTemplate7releaseEv */
+/* RECON: missing 33:33328 _ZThn316_N4dice3hfe5world16ZiplineContainer22allowEnterOtherVehicleEv */
+/* RECON: missing 33:33529 _ZThn128_N4dice3hfe5world16ZiplineContainer7releaseEv */
+/* RECON: missing 33:33715 _ZThn8_NK4dice3hfe5world24ZiplineContainerTemplate14queryInterfaceEj */
+/* RECON: missing 33:34561 dice::hfe::world::ZiplineRopeTemplate::queryInterface */
+/* RECON: missing 33:35066 dice::hfe::world::ZiplineContainerTemplate::~ZiplineContainerTemplate */
+/* RECON: missing 33:35469 _ZThn48_N4dice3hfe5world24ZiplineContainerTemplate7releaseEv */
+/* RECON: missing 33:36001 _ZThn8_N4dice3hfe5world19ZiplineRopeTemplate6getRefEv */
+/* RECON: missing 33:37036 _ZThn128_N4dice3hfe5world16ZiplineContainer6addRefEv */
+/* RECON: missing 33:37865 _ZThn48_N4dice3hfe5world19ZiplineRopeTemplate6getRefEv */
+/* RECON: missing 33:38675 dice::hfe::world::ZiplineTemplate::~ZiplineTemplate */
+/* RECON: missing 33:38706 dice::hfe::world::ZiplineTemplate::getClassID */
+/* RECON: missing 33:39788 dice::hfe::world::ZiplineContainerTemplate::queryInterface */
+/* RECON: missing 33:40689 dice::hfe::world::ZiplineRopeTemplate::addRef */
+/* RECON: missing 33:40710 dice::hfe::world::ZiplineRopeTemplate::release */
+/* RECON: missing 33:40851 dice::hfe::world::ZiplineContainerTemplate::createObject */
+/* RECON: missing 33:41343 dice::hfe::world::ZiplineContainerTemplate::queryImplementation */
+/* RECON: missing 33:41369 _ZThn48_NK4dice3hfe5world15ZiplineTemplate14queryInterfaceEj */
+/* RECON: missing 33:41679 _ZThn128_N4dice3hfe5world16ZiplineContainer6getRefEv */
+/* RECON: missing 33:41712 _ZThn48_N4dice3hfe5world19ZiplineRopeTemplate7releaseEv */
+/* RECON: missing 33:43039 dice::hfe::world::ZiplineContainerTemplate::getClassID */
+/* RECON: missing 33:43527 _ZThn320_N4dice3hfe5world16ZiplineContainer6addRefEv */
+/* RECON: missing 33:43846 dice::hfe::world::ZiplineContainerTemplate::addRef */
+/* RECON: missing 33:44078 dice::hfe::world::ZiplineContainerTemplate::~ZiplineContainerTemplate */
+/* RECON: missing 33:44813 _ZThn128_N4dice3hfe5world11ZiplineRope6addRefEv */
+/* RECON: missing 33:45721 _ZThn316_N4dice3hfe5world16ZiplineContainer6getRefEv */
+/* RECON: missing 33:45857 dice::hfe::world::ZiplineRopeTemplate::createObject */
+/* RECON: missing 33:46833 dice::hfe::world::ZiplineContainerTemplate::getRef */
+/* RECON: missing 33:47864 _ZThn380_NK4dice3hfe5world24ZiplineContainerTemplate14queryInterfaceEj */
+/* RECON: missing 33:47952 dice::hfe::world::ZiplineContainerTemplate::release */
+/* RECON: missing 33:48501 dice::hfe::world::ZiplineRope::getRef */
+/* RECON: missing 33:50652 _ZThn128_N4dice3hfe5world11ZiplineRope7releaseEv */
+/* RECON: missing 33:51183 _ZThn356_NK4dice3hfe5world24ZiplineContainerTemplate14queryInterfaceEj */
+/* RECON: missing 33:51281 dice::hfe::world::ZiplineRope::getBoundingRadiusModifier */
+/* RECON: missing 33:53146 _ZThn316_N4dice3hfe5world16ZiplineContainer4exitEv */
+/* RECON: missing 33:53831 dice::hfe::world::ZiplineRope::queryInterface */
+/* RECON: missing 33:53922 dice::hfe::world::ZiplineRope::addRef */
+/* RECON: missing 33:54967 _ZThn48_NK4dice3hfe5world19ZiplineRopeTemplate14queryInterfaceEj */
+/* RECON: missing 33:56207 _ZThn8_N4dice3hfe5world15ZiplineTemplate6addRefEv */
+/* RECON: missing 33:56683 _ZThn48_NK4dice3hfe5world24ZiplineContainerTemplate14queryInterfaceEj */
+/* RECON: missing 33:57107 dice::hfe::world::ZiplineContainer::release */
+/* RECON: missing 33:57654 dice::hfe::world::ZiplineContainer::getRef */
+/* RECON: missing 33:58323 _ZThn128_N4dice3hfe5world11ZiplineRope6getRefEv */
+/* RECON: missing 33:59162 _ZThn48_N4dice3hfe5world15ZiplineTemplate6getRefEv */
+/* RECON: missing 33:59306 dice::hfe::world::ZiplineTemplate::addRef */
+/* RECON: missing 33:59926 dice::hfe::world::ZiplineRopeTemplate::getRef */
+/* RECON: missing 33:60002 _ZThn320_N4dice3hfe5world16ZiplineContainer7releaseEv */
+/* RECON: missing 33:61571 _ZThn316_N4dice3hfe5world16ZiplineContainer6addRefEv */
+/* RECON: missing 33:62144 _ZThn8_N4dice3hfe5world15ZiplineTemplate7releaseEv */
+/* RECON: missing 33:64174 dice::hfe::world::ZiplineTemplate::queryInterface */
+/* RECON: missing 33:64385 _ZThn320_NK4dice3hfe5world16ZiplineContainer14queryInterfaceEj */
+/* RECON: missing 33:65986 _ZThn8_N4dice3hfe5world24ZiplineContainerTemplate6getRefEv */

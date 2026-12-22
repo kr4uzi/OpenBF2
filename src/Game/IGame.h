@@ -1,4 +1,4 @@
-#line 1 "Game/IGame.h"
+/* RECON: partial */ #line 1 "Game/IGame.h"
  
  
  
@@ -191,7 +191,7 @@ public:
 
  
  
-inline IGame::~IGame() {}
+inline IGame::~IGame() /* RECON: unverified */ {}
 
  
  

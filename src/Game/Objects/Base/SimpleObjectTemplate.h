@@ -1,4 +1,4 @@
-#line 1 "Game/Objects/Base/SimpleObjectTemplate.h"
+/* RECON: partial */ #line 1 "Game/Objects/Base/SimpleObjectTemplate.h"
  
  
  
@@ -41,7 +41,7 @@ public:
     virtual bool getHasMobilePhysics() const = 0;
 
 protected:
-    ~ISimpleObjectTemplate() {}
+    ~ISimpleObjectTemplate() /* RECON: unverified */ {}
 };
 
  
@@ -158,9 +158,9 @@ public:
     void CheckForSpecialMaterials();
 
      
-    float getTreeCollisionDiameter() const { return m_treeCollisionDiameter; }
+    float getTreeCollisionDiameter() const /* RECON: unverified */ { return m_treeCollisionDiameter; }
     void  setTreeCollisionDiameter(float value)
-    {
+    /* RECON: unverified */ {
 #if DEDICATED && !defined(_MSC_VER)
          
         m_treeCollisionDiameter = value < 0.0f ? 0.0f : value;

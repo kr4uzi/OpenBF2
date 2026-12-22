@@ -1,4 +1,4 @@
-#line 1 "Game/Objects/Weapons/FireComponents/SingleFireComp.cpp"
+/* RECON: partial 33:2379 */ #line 1 "Game/Objects/Weapons/FireComponents/SingleFireComp.cpp"
  
 
 #include "SingleFireComp.h"
@@ -49,32 +49,32 @@ const std::size_t kGeometryGetLodCountSlot = 0x80 / 4;
 
 #if defined(_MSC_VER)
 void** geometryVtable(void* geometry)
-{
+/* RECON: unverified */ {
     return *reinterpret_cast<void***>(geometry);
 }
 
 int geometryGetSubgeom(void* geometry)
-{
+/* RECON: unverified */ {
     return ((GeometryGetIntFn)(
         geometryVtable(geometry)[kGeometryGetSubgeomSlot]))(geometry);
 }
 
 void geometrySetLod(void* geometry, int lod)
-{
+/* RECON: unverified */ {
     ((GeometrySetLodFn)(
         geometryVtable(geometry)[kGeometrySetLodSlot]))(geometry, lod);
 }
 
 int geometryGetLodCount(void* geometry)
-{
+/* RECON: unverified */ {
     return ((GeometryGetIntFn)(
         geometryVtable(geometry)[kGeometryGetLodCountSlot]))(geometry);
 }
 #else
  
-int geometryGetSubgeom(void* geometry) { return geometry_part::getSubgeom(geometry); }
-void geometrySetLod(void* geometry, int lod) { geometry_part::setLod(geometry, lod); }
-int geometryGetLodCount(void* geometry) { return geometry_part::getLodCount(geometry); }
+int geometryGetSubgeom(void* geometry) /* RECON: unverified */ { return geometry_part::getSubgeom(geometry); }
+void geometrySetLod(void* geometry, int lod) /* RECON: unverified */ { geometry_part::setLod(geometry, lod); }
+int geometryGetLodCount(void* geometry) /* RECON: unverified */ { return geometry_part::getLodCount(geometry); }
 #endif
 
 }  
@@ -96,7 +96,7 @@ SingleFireComp::SingleFireComp(SingleFireCompTemplate* objectTemplate)
     , m_dropWeaponFxPosition(0.0f, 0.0f, 0.0f)
     , m_dropWeaponFxAtTick(0)
     , m_singleFireTemplate(objectTemplate)
-{
+/* RECON: different 33:23248 33:37875 */ {
     m_enabledTimeEventActions[0] = false;
     m_enabledTimeEventActions[1] = false;
     m_enabledTimeEventActions[2] = false;
@@ -105,7 +105,7 @@ SingleFireComp::SingleFireComp(SingleFireCompTemplate* objectTemplate)
  
  
 SingleFireComp::~SingleFireComp()
-{
+/* RECON: different 33:20603 33:44203 33:59195 */ {
 }
 
 void SingleFireComp::addRef()
@@ -119,7 +119,7 @@ int SingleFireComp::getRef()
 }
 
 int SingleFireComp::release()
-{
+/* RECON: different 33:63429 */ {
     const int remaining = m_refCount - 1;
     const bool last = m_refCount == 1;
     m_refCount = remaining;
@@ -131,7 +131,7 @@ int SingleFireComp::release()
  
  
 void* SingleFireComp::queryInterface(unsigned int iid) const
-{
+/* RECON: different 33:26466 */ {
     if (iid == IID_IBase || iid == IID_IObjectComponent)
         return const_cast<SingleFireComp*>(this);
     if (iid == IID_IWeaponComp || iid == IID_IWeaponFireComp)
@@ -145,7 +145,7 @@ void* SingleFireComp::queryInterface(unsigned int iid) const
  
  
 bool SingleFireComp::preUpdate()
-{
+/* RECON: different 33:48366 */ {
     if (FireComp::preUpdate())
         return true;
 
@@ -167,7 +167,7 @@ bool SingleFireComp::preUpdate()
  
  
 void SingleFireComp::updateComponent(float seconds, unsigned int flags)
-{
+/* RECON: different 33:40444 */ {
     if (m_dropWeaponFxPending
         && m_dropWeaponFxAtTick < static_cast<unsigned int>(WorldPref::getTickCount()))
     {
@@ -250,7 +250,7 @@ void SingleFireComp::updateComponent(float seconds, unsigned int flags)
  
  
 void SingleFireComp::handleTimeEventAction(const WEventStruct& event)
-{
+/* RECON: different 33:35818 */ {
     switch (event.action)
     {
     case WAShow:
@@ -332,7 +332,7 @@ void SingleFireComp::handleTimeEventAction(const WEventStruct& event)
 }
 
 bool SingleFireComp::requestFire(bool first, bool second)
-{
+/* RECON: different 33:48443 */ {
     bool accepted = FireComp::requestFire(first, second);
 
     if (m_singleFireTemplate->getOnlyFireWhenProne())
@@ -356,7 +356,7 @@ bool SingleFireComp::requestFire(bool first, bool second)
 }
 
 bool SingleFireComp::launchesProjectiles(int) const
-{
+/* RECON: different 33:29905 */ {
     return static_cast<int>(getFireState()) <= 3
         || m_fireCompleteAtTick == 0
         || !m_singleFireTemplate->getBusyUntilButtonRelease()
@@ -369,7 +369,7 @@ void SingleFireComp::outOfAmmo(bool value)
 }
 
 void SingleFireComp::enable()
-{
+/* RECON: different 33:65712 */ {
     if (m_fireCompleteAtTick != 0)
     {
         const unsigned int currentTick = static_cast<unsigned int>(WorldPref::getTickCount());
@@ -393,7 +393,7 @@ void SingleFireComp::enable()
 }
 
 int SingleFireComp::fire(bool, int)
-{
+/* RECON: different 33:62727 */ {
     m_signalFire = false;
     m_signalComplete = false;
     m_firedProjectiles.clear();
@@ -444,7 +444,7 @@ int SingleFireComp::fire(bool, int)
 }
 
 void SingleFireComp::enableTimeEvents(WeaponTrigger trigger)
-{
+/* RECON: different 33:57177 */ {
     const std::vector<WEventStruct>& events = m_singleFireTemplate->getWeaponTimeEvents();
     for (std::vector<WEventStruct>::const_iterator it = events.begin(); it != events.end(); ++it)
     {
@@ -454,21 +454,21 @@ void SingleFireComp::enableTimeEvents(WeaponTrigger trigger)
 }
 
 void SingleFireComp::disableTimeEvents()
-{
+/* RECON: different 33:43760 */ {
     m_enabledTimeEventActions[0] = false;
     m_enabledTimeEventActions[1] = false;
     m_enabledTimeEventActions[2] = false;
 }
 
 void SingleFireComp::fireComplete(unsigned int tick)
-{
+/* RECON: different 33:25171 */ {
     firearm()->getPlayer();
     FireComp::fireComplete(tick);
     fireCompleteUpdateStates();
 }
 
 void SingleFireComp::fireCompleteUpdateStates()
-{
+/* RECON: different 33:41440 */ {
     m_fireCompleteAtTick = 0;
     m_waitingForFireLaunchDelay = false;
     enableTimeEvents(WTFireComplete);
@@ -500,12 +500,12 @@ void SingleFireComp::fireStop(bool value)
 }
 
 bool SingleFireComp::busy()
-{
+/* RECON: different 33:13150 */ {
     return static_cast<int>(getFireState()) > 1;
 }
 
 bool SingleFireComp::isFireLaunchDelay() const
-{
+/* RECON: different 33:18134 */ {
     return static_cast<int>(getFireState()) <= 2
         && !m_waitingForFireLaunchDelay
         && m_singleFireTemplate->getFireLaunchDelayInTicks() != 0;
@@ -521,13 +521,13 @@ SingleFireCompTemplate::SingleFireCompTemplate()
     , m_onlyFireWhenProne(false)
     , m_hideLod(0)
     , m_dropLod(0)
-{
+/* RECON: different 33:57503 */ {
 }
 
  
  
 SingleFireCompTemplate::~SingleFireCompTemplate()
-{
+/* RECON: different 33:13771 33:33409 */ {
 }
 
 void SingleFireCompTemplate::addRef()
@@ -541,7 +541,7 @@ int SingleFireCompTemplate::getRef()
 }
 
 int SingleFireCompTemplate::release()
-{
+/* RECON: different 33:13482 */ {
     const int remaining = m_refCount - 1;
     const bool last = m_refCount == 1;
     m_refCount = remaining;
@@ -551,7 +551,7 @@ int SingleFireCompTemplate::release()
 }
 
 void* SingleFireCompTemplate::queryInterface(unsigned int iid) const
-{
+/* RECON: different 33:30029 */ {
     if (iid == IID_IBase
         || iid == IID_IObjectTemplateComponent
         || iid == IID_IWeaponCompTemplate)
@@ -572,7 +572,7 @@ unsigned int SingleFireCompTemplate::getClassID() const
 }
 
 void* SingleFireCompTemplate::queryImplementation(unsigned int classId)
-{
+/* RECON: different 33:66526 */ {
     if (classId == CID_SingleFireCompTemplate || classId == CID_FireCompTemplate)
         return this;
     return 0;
@@ -586,7 +586,7 @@ IObjectComponent* SingleFireCompTemplate::createComponent()
 void SingleFireCompTemplate::addWeaponTimeEvent(WeaponTrigger trigger,
                                                  WeaponAction action,
                                                  float value)
-{
+/* RECON: different 33:44642 */ {
      
     WEventStruct event = {
         action,
@@ -613,7 +613,7 @@ void SingleFireCompTemplate::addWeaponTimeEvent(WeaponTrigger trigger,
 
 float SingleFireCompTemplate::getWeaponTimeEventValue(WeaponAction action,
                                                        WeaponTrigger trigger)
-{
+/* RECON: different 33:30973 */ {
     for (std::vector<WEventStruct>::iterator it = m_weaponTimeEvents.begin();
          it != m_weaponTimeEvents.end(); ++it)
     {
@@ -624,12 +624,12 @@ float SingleFireCompTemplate::getWeaponTimeEventValue(WeaponAction action,
 }
 
 void SingleFireCompTemplate::setDropWeaponAfterFiringDelay(float value)
-{
+/* RECON: different 33:50946 */ {
     addWeaponTimeEvent(WTPostFire, WADrop, value);
 }
 
 void SingleFireCompTemplate::setHideWeaponAfterFiringDelay(float value)
-{
+/* RECON: different 33:42675 */ {
     addWeaponTimeEvent(WTPostFire, WAHide, value);
 }
 
@@ -639,17 +639,17 @@ void SingleFireCompTemplate::setShowWeaponAfterReloadDelay(float value)
 }
 
 void SingleFireCompTemplate::setHideWeaponAfterReloadDelay(float value)
-{
+/* RECON: different 33:18999 */ {
     addWeaponTimeEvent(WTReload, WAHide, value);
 }
 
 void SingleFireCompTemplate::setDropWeaponAfterReloadDelay(float value)
-{
+/* RECON: different 33:25571 */ {
     addWeaponTimeEvent(WTReload, WADrop, value);
 }
 
 float SingleFireCompTemplate::getDropWeaponAfterFiringDelay()
-{
+/* RECON: different 33:57630 */ {
     return getWeaponTimeEventValue(WADrop, WTPostFire);
 }
 
@@ -659,22 +659,22 @@ float SingleFireCompTemplate::getHideWeaponAfterFiringDelay()
 }
 
 float SingleFireCompTemplate::getShowWeaponAfterReloadDelay()
-{
+/* RECON: different 33:47660 */ {
     return getWeaponTimeEventValue(WAShow, WTReload);
 }
 
 float SingleFireCompTemplate::getHideWeaponAfterReloadDelay()
-{
+/* RECON: different 33:54222 */ {
     return getWeaponTimeEventValue(WAHide, WTReload);
 }
 
 float SingleFireCompTemplate::getDropWeaponAfterReloadDelay()
-{
+/* RECON: different 33:26274 */ {
     return getWeaponTimeEventValue(WADrop, WTReload);
 }
 
 bool SingleFireCompTemplate::makeScript(io::IStream* stream)
-{
+/* RECON: different 33:57680 */ {
     if (!FireCompTemplate::makeScript(stream))
         return false;
 

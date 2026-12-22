@@ -1,4 +1,4 @@
-#line 1 "External/GameSpy/gp/gpiPeer.c"
+/* RECON: partial 33:5322 */ #line 1 "External/GameSpy/gp/gpiPeer.c"
 /*
 gpiPeer.c
 GameSpy Presence SDK 
@@ -26,7 +26,7 @@ gpiProcessPeerInitiatingConnection(
   GPConnection * connection,
   GPIPeer * peer
 )
-{
+/* RECON: unverified */ {
 	GPIConnection * iconnection = (GPIConnection*)*connection;
 	//int state;
 	char * str = NULL;
@@ -195,7 +195,7 @@ gpiProcessPeerAcceptingConnection(
   GPConnection * connection,
   GPIPeer * peer
 )
-{
+/* RECON: unverified */ {
 	GPIConnection * iconnection = (GPIConnection*)*connection;
 	GSUdpPeerState aPeerState;
 	char * str;
@@ -315,7 +315,7 @@ gpiPeerSendMessages(
   GPConnection * connection,
   GPIPeer * peer
 )
-{
+/* RECON: different 33:67741 */ {
 	GPIBool connClosed;
 	GPIMessage * message;
 	GPResult result;
@@ -364,7 +364,7 @@ gpiProcessPeerConnected(
   GPConnection * connection,
   GPIPeer * peer
 )
-{
+/* RECON: unverified */ {
 	GPIConnection * iconnection = (GPIConnection*)*connection;
 	//int len;
 	GSUdpPeerState aPeerState;
@@ -530,7 +530,7 @@ gpiProcessPeerConnected(
 // assumes peer is not NULL
 // makes no assumption of the operation queue
 void gpiCheckTimedOutPeerOperations(GPConnection * connection, GPIPeer *peer)
-{
+/* RECON: unverified */ {
 	GPIPeerOp *anIterator = peer->peerOpQueue.first;
 	GS_ASSERT(peer);
 	if (!peer)
@@ -570,7 +570,7 @@ gpiProcessPeer(
   GPConnection * connection,
   GPIPeer * peer
 )
-{
+/* RECON: unverified */ {
 	GPResult result = GP_NO_ERROR;
 	
 	// This state should never get out of initialization.
@@ -605,7 +605,7 @@ gpiDestroyPeer(
   GPConnection * connection,
   GPIPeer * peer
 )
-{
+/* RECON: different 33:66960 */ {
 #ifndef NOFILE
 	// Cleanup any transfers that use this peer.
 	////////////////////////////////////////////
@@ -631,7 +631,7 @@ gpiRemovePeer(
   GPConnection * connection,
   GPIPeer * peer
 )
-{
+/* RECON: different 33:43072 */ {
 	GPIPeer * pprev;
 	GPIConnection * iconnection = (GPIConnection*)*connection;
 	GPIMessage * message;
@@ -690,7 +690,7 @@ gpiRemovePeer(
 }
 
 GPResult gpiProcessPeers(GPConnection *connection)
-{
+/* RECON: different 33:61342 */ {
 	GPIConnection * iconnection = (GPIConnection*)*connection;
 	GPIPeer * nextPeer;
 	GPIPeer * peer;
@@ -767,7 +767,7 @@ GPResult gpiProcessPeers(GPConnection *connection)
 // NOTE: use this function when in a gp function
 GPIPeer * gpiGetPeerByProfile(const GPConnection * connection,
 							  int profileid)
-{
+/* RECON: unverified */ {
 	GPIConnection * iconnection = (GPIConnection*)*connection;
 	GPIPeer * pcurr;
 
@@ -792,7 +792,7 @@ GPIPeer * gpiGetPeerByProfile(const GPConnection * connection,
 GPIPeer * gpiGetPeerByAddr(const GPConnection *connection,
                            unsigned int ip,
                            unsigned short port)
-{
+/* RECON: unverified */ {
 	GPIConnection * iconnection = (GPIConnection*)*connection;
 	GPIPeer * pcurr;
 
@@ -818,7 +818,7 @@ GPIPeer * gpiGetPeerByAddr(const GPConnection *connection,
 }
 
 gsi_bool gpiIsPeerConnected(GPIPeer *peer)
-{	
+/* RECON: unverified */ {	
 	GS_ASSERT(peer);
 	if (!peer)
 		return gsi_false;
@@ -842,7 +842,7 @@ gpiAddPeer(
   int profileid,
   GPIBool initiate
 )
-{
+/* RECON: different 33:58571 */ {
 	GPIPeer * peer;
 	GPIConnection * iconnection = (GPIConnection*)*connection;
 
@@ -871,7 +871,7 @@ gpiPeerGetSig(
   GPConnection * connection,
   GPIPeer * peer
 )
-{
+/* RECON: different 33:29329 */ {
 	GPIOperation * operation;
 
 	// Start a get info operation to get the sig.
@@ -894,7 +894,7 @@ gpiPeerStartConnect(
   GPConnection * connection,
   GPIPeer * peer
 )
-{
+/* RECON: different 33:40110 */ {
 	//int rcode;
 	//struct sockaddr_in address;
 	GPIProfile * profile;
@@ -980,7 +980,7 @@ gpiPeerAddMessage(
   int type,
   const char * message
 )
-{
+/* RECON: different 33:16920 */ {
 	GPIMessage gpiMessage;
 	int len;
 
@@ -1060,7 +1060,7 @@ gpiPeerFinishTransferMessage(
   const char * message,
   int len
 )
-{
+/* RECON: different 33:16506 */ {
 	char buffer[32];
 	GS_ASSERT(peer != NULL);
 	if (!peer)
@@ -1092,7 +1092,7 @@ gpiPeerFinishTransferMessage(
 }
 
 void gpiPeerLeftCallback(unsigned int ip, unsigned short port, GSUdpCloseReason reason, void *userData)
-{
+/* RECON: unverified */ {
 
 	GPConnection *connection = (GPConnection *)userData;
 	GPIPeer *aPeer;
@@ -1113,7 +1113,7 @@ void gpiPeerLeftCallback(unsigned int ip, unsigned short port, GSUdpCloseReason 
 
 void gpiPeerMessageCallback(unsigned int ip, unsigned short port, unsigned char *message, 
 							unsigned int messageLength, gsi_bool reliable, void *userData)
-{
+/* RECON: unverified */ {
 	GPConnection *connection = (GPConnection *)userData;
 	GPIPeer *aPeer;
 	unsigned char * buff;
@@ -1175,7 +1175,7 @@ void gpiPeerMessageCallback(unsigned int ip, unsigned short port, unsigned char 
 
 void gpiPeerAcceptedCallback(unsigned int ip, unsigned short port, 
 							 GSUdpErrorCode error, gsi_bool rejected, void *userData)
-{
+/* RECON: unverified */ {
 	GPConnection *connection = (GPConnection *)userData;
 	GPIPeer *aPeer;
 	IN_ADDR anAddr;
@@ -1207,7 +1207,7 @@ void gpiPeerAcceptedCallback(unsigned int ip, unsigned short port,
 	GSI_UNUSED(anAddr);	
 }
 void gpiPeerPingReplyCallback(unsigned int ip, unsigned short port, unsigned int latency, void *userData)
-{
+/* RECON: unverified */ {
 	GSI_UNUSED(userData);
 	GSI_UNUSED(latency);
 	GSI_UNUSED(port);
@@ -1219,7 +1219,7 @@ void gpiPeerPingReplyCallback(unsigned int ip, unsigned short port, unsigned int
 // The queue should be empty when the first element is added.
 // Any new element added will be added to the end of the queue.
 void gpiPeerAddOp(GPIPeer *peer, GPIPeerOp *operation)
-{
+/* RECON: unverified */ {
 	GS_ASSERT(peer);
 	GS_ASSERT(operation);
 
@@ -1262,7 +1262,7 @@ void gpiPeerAddOp(GPIPeer *peer, GPIPeerOp *operation)
 // the operation passed in.  Removal of operations don't necessarily 
 // happen in order.
 void gpiPeerRemoveOp(GPIPeer *peer, GPIPeerOp *operation)
-{
+/* RECON: unverified */ {
 	GS_ASSERT(peer);
 	GS_ASSERT(operation);
 	if (!peer || !operation)
@@ -1307,3 +1307,4 @@ void gpiPeerRemoveOp(GPIPeer *peer, GPIPeerOp *operation)
 	gsDebugFormat(GSIDebugCat_GP, GSIDebugType_Misc, GSIDebugLevel_Notice, "Peer operation removed");
 	freeclear(operation);
 }
+/* RECON: missing 33:5325 gpiSetPeerSocketSizes */

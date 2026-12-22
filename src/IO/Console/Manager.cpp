@@ -1,4 +1,4 @@
-#line 1 "IO/Console/Manager.cpp"
+/* RECON: partial 33:4550 */ #line 1 "IO/Console/Manager.cpp"
  
 #include "Manager.h"
 #include "Object.h"
@@ -19,7 +19,7 @@ Manager::~Manager() {}
 
  
 void Manager::registerObjects(std::vector<Object*>* objects, const char* metadata0, const char* metadata4)
-{
+/* RECON: different 33:36262 */ {
     ObjectsInfo init = { metadata0, metadata4, objects };
     ObjectsInfo* info = new ObjectsInfo(init);
     m_objectsInfo.push_back(info);
@@ -40,13 +40,13 @@ void Manager::registerObjects(std::vector<Object*>* objects, const char* metadat
 
  
 void Manager::addObjectToObjectVecMap(Object* object)
-{
+/* RECON: different 33:33338 */ {
     m_objectsByType[object->m_type].push_back(object);
 }
 
  
 Object* Manager::getObject(const char* name, const char* type) const
-{
+/* RECON: different 33:39865 */ {
     __typeof__(getObjects(type)) objects = getObjects(type);
     if (objects)
         for (__typeof__(objects->begin()) it = objects->begin(); it != objects->end(); ++it)
@@ -62,7 +62,7 @@ void Manager::unregisterObjects(std::vector<Object*>*)
  
  
 Object* Manager::getObjectOfId(unsigned int id) const
-{
+/* RECON: different 33:50026 */ {
     const unsigned int group = id << 16;
     const unsigned int index = id & 0xffff;
     if (group < m_objectsInfo.size())
@@ -76,7 +76,7 @@ Object* Manager::getObjectOfId(unsigned int id) const
 
  
 Object* Manager::getFunctionObjectProperty(const char* name) const
-{
+/* RECON: different 33:58042 */ {
     const __typeof__(m_objectProperties.find(std::string(name))) entry = m_objectProperties.find(std::string(name));
     return entry == m_objectProperties.end() ? 0 : entry->second;
 }
@@ -89,14 +89,14 @@ Object* Manager::getObjectProperty(const char* name) const
 
  
 const std::vector<Object*>* Manager::getObjects(const char* type) const
-{
+/* RECON: different 33:16700 */ {
     const __typeof__(m_objectsByType.find(type)) entry = m_objectsByType.find(type);
     return entry == m_objectsByType.end() ? 0 : &entry->second;
 }
 
  
 void Manager::registerNameForType(const char* type, const char* displayName)
-{
+/* RECON: different 33:50364 */ {
     m_namesForTypes[std::string(type)] = displayName;
 }
 
@@ -105,7 +105,7 @@ void Manager::registerNameForType(const char* type, const char* displayName)
  
  
 const char* Manager::getNameForType(const char* type) const
-{
+/* RECON: different 33:45174 */ {
     const __typeof__(m_namesForTypes.find(std::string(type))) entry = m_namesForTypes.find(std::string(type));
     return entry == m_namesForTypes.end() ? 0 : entry->second;
 }

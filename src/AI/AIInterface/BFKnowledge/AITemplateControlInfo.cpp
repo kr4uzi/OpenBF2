@@ -1,4 +1,4 @@
-#line 1 "AI/AIInterface/BFKnowledge/AITemplateControlInfo.cpp"
+/* RECON: partial 33:4269 */ #line 1 "AI/AIInterface/BFKnowledge/AITemplateControlInfo.cpp"
  
 
 #include "AITemplateControlInfo.h"
@@ -40,7 +40,7 @@ namespace ai {
  
  
 float AITemplateControlInfo::getProportionalConstant() const
-{
+/* RECON: unverified */ {
 #if defined(BF2X87_NATIVE_EXTENDED)
     volatile
 #endif
@@ -49,7 +49,7 @@ float AITemplateControlInfo::getProportionalConstant() const
 }
  
 float AITemplateControlInfo::getDerivativeConstant() const
-{
+/* RECON: unverified */ {
 #if defined(BF2X87_NATIVE_EXTENDED)
     volatile
 #endif
@@ -63,8 +63,8 @@ const float kDegToRad = 0.017453292f;
 const float kPi       = 3.1415927f;
 
  
-float clampXY(float radians) { return radians < -kPi ? -kPi : (radians <= kPi ? radians : kPi); }
-float clampZ(float radians)  { return radians < -kPi ? -kPi : (radians > kPi ? kPi : radians); }
+float clampXY(float radians) /* RECON: unverified */ { return radians < -kPi ? -kPi : (radians <= kPi ? radians : kPi); }
+float clampZ(float radians)  /* RECON: unverified */ { return radians < -kPi ? -kPi : (radians > kPi ? kPi : radians); }
 }  
 
  
@@ -84,7 +84,7 @@ AITemplateControlInfo::AITemplateControlInfo()
       m_cameraBaseTransformation(Mat4::getIdentity()), m_unknown100(Mat4::getIdentity()),
       m_initialized(false),
       m_hasCameraRelativeRotationLimits(false)
-{
+/* RECON: different 33:12370 33:17942 */ {
     m_cameraRelativeMinRotation.x = -kPi;
     m_cameraRelativeMinRotation.y = -kPi;
     m_cameraRelativeMinRotation.z = -kPi;
@@ -95,13 +95,13 @@ AITemplateControlInfo::AITemplateControlInfo()
 
  
 AITemplateControlInfo::~AITemplateControlInfo()
-{
+/* RECON: different 33:32789 33:52726 33:55921 */ {
 }
 
  
  
 IAIObjectPlugIn* AITemplateControlInfo::createPlugIn(IAIObject* object, AITemplate*  )
-{
+/* RECON: different 33:47379 */ {
     return checkPointer(new AIObjectControlInfo(object, this));
 }
 
@@ -114,7 +114,7 @@ int AITemplateControlInfo::getId()
  
  
 void AITemplateControlInfo::initFromObject(IAIObject* object)
-{
+/* RECON: different 33:47191 */ {
     if (m_initialized ||
         static_cast<IAIGame*>(CommonSingletonServer::m_iaiGame)->getIsPrecaching())      
         return;
@@ -183,7 +183,7 @@ unsigned long long AITemplateControlInfo::getLookControls()  { return m_lookCont
  
  
 void AITemplateControlInfo::setCameraRelativeMinRotationDeg(const Vec3& degrees)
-{
+/* RECON: different 33:42489 */ {
     m_hasCameraRelativeRotationLimits = true;
 #if DEDICATED && !defined(_MSC_VER)
     m_cameraRelativeMinRotation.x=adapter_event_arithmetic::rotationDegrees(degrees.x);
@@ -197,7 +197,7 @@ void AITemplateControlInfo::setCameraRelativeMinRotationDeg(const Vec3& degrees)
 }
 
 void AITemplateControlInfo::setCameraRelativeMaxRotationDeg(const Vec3& degrees)
-{
+/* RECON: different 33:48991 */ {
     m_hasCameraRelativeRotationLimits = true;
 #if DEDICATED && !defined(_MSC_VER)
     m_cameraRelativeMaxRotation.x=adapter_event_arithmetic::rotationDegrees(degrees.x);

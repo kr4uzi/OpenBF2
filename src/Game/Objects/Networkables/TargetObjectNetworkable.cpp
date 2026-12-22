@@ -1,4 +1,4 @@
-#line 1 "Game/Objects/Networkables/TargetObjectNetworkable.cpp"
+/* RECON: partial 33:2258 */ #line 1 "Game/Objects/Networkables/TargetObjectNetworkable.cpp"
  
 
 #include "Networkables.h"
@@ -19,7 +19,7 @@ namespace hfe {
 
 namespace {
 Vec3 targetObjectStatsColour()
-{
+/* RECON: unverified */ {
     Vec3 colour;
     colour.x = 180.0f;
     colour.y = 240.0f;
@@ -35,7 +35,7 @@ io::RegistredNetworkStats TargetObjectNetworkable::m_stats(
  
  
 IBase* TargetObjectNetworkable::create(unsigned int iid, IBase* outer)
-{
+/* RECON: different 33:28057 */ {
     if (outer)
         return 0;
 
@@ -51,13 +51,13 @@ IBase* TargetObjectNetworkable::create(unsigned int iid, IBase* outer)
 TargetObjectNetworkable::TargetObjectNetworkable()
     : m_refCount(1)
     , m_baselines(0)
-{
+/* RECON: unverified */ {
      
 }
 
  
 TargetObjectNetworkable::~TargetObjectNetworkable()
-{
+/* RECON: different 33:10489 33:16157 33:18038 */ {
     if (m_baselines)
     {
         delete[] m_baselines;
@@ -76,7 +76,7 @@ int TargetObjectNetworkable::getRef()
 }
 
 int TargetObjectNetworkable::release()
-{
+/* RECON: different 33:27591 */ {
     const bool last = (m_refCount == 1);
     int left = m_refCount; --left; m_refCount = left;
     if (last && this != 0)
@@ -86,7 +86,7 @@ int TargetObjectNetworkable::release()
 
  
 void* TargetObjectNetworkable::queryInterface(unsigned int iid) const
-{
+/* RECON: different 33:44584 */ {
     TargetObjectNetworkable* self = const_cast<TargetObjectNetworkable*>(this);
     if (iid == IID_IBase || iid == io::IID_INetworkable)
         return static_cast<io::INetworkable*>(self);
@@ -99,7 +99,7 @@ void* TargetObjectNetworkable::queryInterface(unsigned int iid) const
  
  
 bool TargetObjectNetworkable::init(void* object)
-{
+/* RECON: different 33:57114 */ {
     world::TargetObject* target = static_cast<world::TargetObject*>(object);
     m_object = target;
     m_networkableObject = static_cast<io::INetworkableObject*>(
@@ -133,7 +133,7 @@ bool TargetObjectNetworkable::init(void* object)
  
  
 void TargetObjectNetworkable::updateStateMask(unsigned int* stateMask)
-{
+/* RECON: different 33:51127 */ {
     BaseLine* const ring = m_baselines;
 
     m_prev = m_head;
@@ -178,7 +178,7 @@ bool TargetObjectNetworkable::getNetUpdate(io::BitStream& stream,
                                            io::BaseLineData*  ,
                                            unsigned int stateMask,
                                            int  )
-{
+/* RECON: different 33:47454 */ {
     m_updateStartBitPos = stream.getBitPosition();
     stream.writeBits(&stateMask, 5);
 
@@ -230,7 +230,7 @@ void TargetObjectNetworkable::setNetUpdate(io::BitStream& stream, float  ,
                                            bool ghostActive,
                                            io::BaseLineData*  ,
                                            int  )
-{
+/* RECON: different 33:62204 */ {
     m_updateStartBitPos = stream.getBitPosition();
     makeRoomForNextUpdate(ghostActive);
     if (m_prev != m_next)

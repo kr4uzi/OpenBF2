@@ -1,4 +1,4 @@
-#line 1 "Core/Module.h"
+/* RECON: partial */ #line 1 "Core/Module.h"
  
  
 
@@ -17,7 +17,7 @@ class Module : public IModule
 {
 public:
      
-    Module() : m_refCount(1) {}                                  
+    Module() : m_refCount(1) /* RECON: unverified */ {}                                  
 
      
     virtual void  addRef();

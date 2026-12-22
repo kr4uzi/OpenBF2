@@ -1,4 +1,4 @@
-#line 1 "Game/Objects/Game/TurnableRemoteControlledObject.cpp"
+/* RECON: partial 33:1685 */ #line 1 "Game/Objects/Game/TurnableRemoteControlledObject.cpp"
  
 
 #include "TurnableRemoteControlledObject.h"
@@ -23,17 +23,17 @@ namespace world {
 namespace {
 
 float& component(Vec3& value, int axis)
-{
+/* RECON: unverified */ {
     return (&value.x)[axis];
 }
 
 const float& component(const Vec3& value, int axis)
-{
+/* RECON: unverified */ {
     return (&value.x)[axis];
 }
 
 float projectedAngle(const Vec3& a, const Vec3& b, int firstAxis, int secondAxis)
-{
+/* RECON: unverified */ {
     const float a0 = component(a, firstAxis);
     const float a1 = component(a, secondAxis);
     const float b0 = component(b, firstAxis);
@@ -72,7 +72,7 @@ TurnableRemoteControlledObject::TurnableRemoteControlledObject(const TurnableRem
     , m_previousAngle(-1.0f)                                                          
     , m_lastRotation(Vec3::getZero())                                                 
     , m_status(0)                                                                     
-{
+/* RECON: different 33:28731 33:52505 */ {
 }
 
  
@@ -82,7 +82,7 @@ TurnableRemoteControlledObject::~TurnableRemoteControlledObject() {}
 void TurnableRemoteControlledObject::addRef()  { ++m_refCount; }
 int  TurnableRemoteControlledObject::getRef()  { return m_refCount; }
 int  TurnableRemoteControlledObject::release()
-{
+/* RECON: different 33:16881 */ {
     const int left = m_refCount - 1;
     const bool last = (m_refCount == 1);
     m_refCount = left;
@@ -92,7 +92,7 @@ int  TurnableRemoteControlledObject::release()
 }
 
 void* TurnableRemoteControlledObject::queryInterface(unsigned int iid) const
-{
+/* RECON: different 33:53654 */ {
     if (iid == IID_IBase || iid == IID_IObject)
         return const_cast<TurnableRemoteControlledObject*>(this);
     if (iid == io::IID_IConsoleSaveable)
@@ -103,7 +103,7 @@ void* TurnableRemoteControlledObject::queryInterface(unsigned int iid) const
  
  
 void TurnableRemoteControlledObject::initMission(Vec3& target)
-{
+/* RECON: different 33:46238 */ {
     if (!m_owner)
         return;
 
@@ -177,7 +177,7 @@ void TurnableRemoteControlledObject::initMission(Vec3& target)
  
  
 int TurnableRemoteControlledObject::updateMission(float deltaTime)
-{
+/* RECON: different 33:18069 */ {
     if (!m_owner)
         return 3;
     if (m_status != 1)
@@ -252,7 +252,7 @@ int TurnableRemoteControlledObject::updateMission(float deltaTime)
  
  
 void TurnableRemoteControlledObject::setHostObjectRelativeTransformation(Mat4& transform)
-{
+/* RECON: different 33:56256 */ {
     if (!m_owner)
         return;
 
@@ -349,3 +349,20 @@ int TurnableRemoteControlledObject::getStatus() const { return m_status; }
 }  
 }  
 }  
+/* RECON: missing 33:14669 _ZThn8_N4dice3hfe5world38TurnableRemoteControlledObjectTemplate6getRefEv */
+/* RECON: missing 33:19379 _ZThn48_NK4dice3hfe5world38TurnableRemoteControlledObjectTemplate14queryInterfaceEj */
+/* RECON: missing 33:22978 _ZThn356_NK4dice3hfe5world38TurnableRemoteControlledObjectTemplate14queryInterfaceEj */
+/* RECON: missing 33:24064 _ZThn8_N4dice3hfe5world38TurnableRemoteControlledObjectTemplate6addRefEv */
+/* RECON: missing 33:24168 dice::hfe::world::TurnableRemoteControlledObjectTemplate::addRef */
+/* RECON: missing 33:28860 _ZThn356_N4dice3hfe5world38TurnableRemoteControlledObjectTemplate6getRefEv */
+/* RECON: missing 33:31120 dice::hfe::world::TurnableRemoteControlledObjectTemplate::release */
+/* RECON: missing 33:35179 _ZThn48_N4dice3hfe5world38TurnableRemoteControlledObjectTemplate6addRefEv */
+/* RECON: missing 33:35656 _ZThn48_N4dice3hfe5world38TurnableRemoteControlledObjectTemplate6getRefEv */
+/* RECON: missing 33:44235 _ZThn356_N4dice3hfe5world38TurnableRemoteControlledObjectTemplate7releaseEv */
+/* RECON: missing 33:47562 _ZThn48_N4dice3hfe5world38TurnableRemoteControlledObjectTemplate7releaseEv */
+/* RECON: missing 33:48544 dice::hfe::world::TurnableRemoteControlledObjectTemplate::getRef */
+/* RECON: missing 33:52717 _ZThn8_NK4dice3hfe5world38TurnableRemoteControlledObjectTemplate14queryInterfaceEj */
+/* RECON: missing 33:59263 dice::hfe::world::TurnableRemoteControlledObjectTemplate::queryInterface */
+/* RECON: missing 33:61130 _ZThn8_N4dice3hfe5world38TurnableRemoteControlledObjectTemplate7releaseEv */
+/* RECON: missing 33:62210 _ZThn356_N4dice3hfe5world38TurnableRemoteControlledObjectTemplate6addRefEv */
+/* RECON: missing 33:64616 _ZThn8_N4dice3hfe5world38TurnableRemoteControlledObjectTemplate10makeScriptEPNS0_2io7IStreamE */

@@ -1,4 +1,4 @@
-#line 1 "IO/File/FileChangeManager.cpp"
+/* RECON: partial 33:4664 */ #line 1 "IO/File/FileChangeManager.cpp"
  
 
 #include "FileChangeManager.h"
@@ -27,7 +27,7 @@ FileChangeManager::FileChangeManager()
  
  
 FileChangeManager::~FileChangeManager()
-{
+/* RECON: different 33:19537 33:50491 33:59348 */ {
     removeAll();
 }
 
@@ -49,7 +49,7 @@ int FileChangeManager::getRef()
  
  
 int FileChangeManager::release()
-{
+/* RECON: different 33:40574 */ {
     int count = m_refCount - 1;
     bool last  = (m_refCount == 1);
     m_refCount = count;
@@ -62,7 +62,7 @@ int FileChangeManager::release()
 
  
 void* FileChangeManager::queryInterface(unsigned int iid) const
-{
+/* RECON: different 33:49353 */ {
     FileChangeManager* self = const_cast<FileChangeManager*>(this);
 
     if (iid == dice::hfe::IID_IBase || iid == IID_IFileChangeManager)
@@ -102,7 +102,7 @@ float FileChangeManager::getDelayTime()
 
  
 void FileChangeManager::update()
-{
+/* RECON: different 33:58367 */ {
     if (!m_enable)
         return;
 
@@ -123,7 +123,7 @@ void FileChangeManager::update()
  
  
 void FileChangeManager::onDirectoryChange(const std::string& dir, bool  , unsigned int  )
-{
+/* RECON: unverified 33:19974 */ {
     if (m_dirChanges.size() > 10)                
         return;
 
@@ -165,7 +165,7 @@ void FileChangeManager::init()
 std::string FileChangeManager::addListener(IFileChangeListener* listener,
                                            const std::string&   fileName,
                                            unsigned int         userData)
-{
+/* RECON: different 33:36884 */ {
     if (!m_initialised)
         init();
 
@@ -206,7 +206,7 @@ std::string FileChangeManager::addListener(IFileChangeListener* listener,
  
  
 bool FileChangeManager::removeListener(IFileChangeListener* listener, const std::string& fileName)
-{
+/* RECON: different 33:10656 */ {
     if (fileName.empty())
     {
         for (Files::iterator d = m_files.begin(); d != m_files.end(); ++d)
@@ -272,14 +272,14 @@ bool FileChangeManager::removeListener(IFileChangeListener* listener, const std:
 
  
 bool FileChangeManager::removeListener(IFileChangeListener* listener)
-{
+/* RECON: different 33:39955 */ {
     return removeListener(listener, std::string());
 }
 
  
  
 void FileChangeManager::removeAll()
-{
+/* RECON: different 33:38180 */ {
     for (Files::iterator d = m_files.begin(); d != m_files.end(); ++d)
     {
         std::vector<File>& files = d->second;
@@ -293,7 +293,7 @@ void FileChangeManager::removeAll()
 
  
 bool FileChangeManager::addPath(const std::string& path)
-{
+/* RECON: different 33:60591 */ {
     for (std::vector<std::string>::iterator it = m_paths.begin(); it != m_paths.end(); ++it)
     {
         if (equalsIgnoreCase(*it, path))
@@ -316,7 +316,7 @@ bool FileChangeManager::addPath(const std::string& path)
 
  
 long long FileChangeManager::getFileTime(const std::string& name)
-{
+/* RECON: different 33:49959 */ {
     FileInfo info;
 
     if (!fileManager->getFileInfo(name, info))
@@ -328,7 +328,7 @@ long long FileChangeManager::getFileTime(const std::string& name)
  
  
 void FileChangeManager::processChange(const std::string& dir)
-{
+/* RECON: different 33:28168 */ {
     std::string path = getFixPath(dir, '/');
     if (!path.empty() && path[path.size() - 1] == '/')
         path = std::string(path, 0, path.size() - 1);

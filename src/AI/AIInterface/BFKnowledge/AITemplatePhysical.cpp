@@ -1,4 +1,4 @@
-#line 1 "AI/AIInterface/BFKnowledge/AITemplatePhysical.cpp"
+/* RECON: partial 33:4329 */ #line 1 "AI/AIInterface/BFKnowledge/AITemplatePhysical.cpp"
  
 
 #include "AITemplatePhysical.h"
@@ -41,19 +41,19 @@ AITemplatePhysical::AITemplatePhysical()
 
  
 AITemplatePhysical::~AITemplatePhysical()
-{
+/* RECON: different 33:21830 33:26610 33:47041 */ {
 }
 
  
  
 IAIObjectPlugIn* AITemplatePhysical::createPlugIn(IAIObject* object, AITemplate*  )
-{
+/* RECON: different 33:64718 */ {
     return checkPointer(new AIObjectPhysical(object, this));
 }
 
  
 void AITemplatePhysical::initFromObject(IAIObject* object)
-{
+/* RECON: different 33:36901 */ {
     if (m_initialized ||
         static_cast<IAIGame*>(CommonSingletonServer::m_iaiGame)->getIsPrecaching())      
         return;

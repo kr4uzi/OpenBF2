@@ -1,4 +1,4 @@
-#line 1 "Animation/BoneAnimation/Ik2bSolver/AwPoint.cpp"
+/* RECON: partial 33:3300 */ #line 1 "Animation/BoneAnimation/Ik2bSolver/AwPoint.cpp"
  
  
 
@@ -9,7 +9,7 @@
 namespace maya {
 
 AwVector AwPoint::cartesianSub(const AwPoint& rhs) const
-{
+/* RECON: different 33:45568 */ {
     const AwPoint lhsCartesian = cartesian();
     const AwPoint rhsCartesian = rhs.cartesian();
     return AwVector(lhsCartesian.x - rhsCartesian.x,

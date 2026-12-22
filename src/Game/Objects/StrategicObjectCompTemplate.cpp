@@ -1,4 +1,4 @@
-#line 1 "Game/Objects/StrategicObjectCompTemplate.cpp"
+/* RECON: partial 33:2107 */ #line 1 "Game/Objects/StrategicObjectCompTemplate.cpp"
  
  
  
@@ -28,7 +28,7 @@ StrategicObjectCompTemplate::StrategicObjectCompTemplate()
     m_destroyedIconPtr = 0;
     m_intactIconPtr = 0;
 }
-StrategicObjectCompTemplate::~StrategicObjectCompTemplate() {}
+StrategicObjectCompTemplate::~StrategicObjectCompTemplate() /* RECON: different 33:22291 33:27964 33:56542 */ {}
 void StrategicObjectCompTemplate::addRef() { ++m_refCount; }
 int StrategicObjectCompTemplate::getRef() { return m_refCount; }
 int StrategicObjectCompTemplate::release()
@@ -39,7 +39,7 @@ int StrategicObjectCompTemplate::release()
     return remaining;
 }
 void* StrategicObjectCompTemplate::queryInterface(unsigned int iid) const
-{
+/* RECON: different 33:58458 */ {
     if (iid == IID_IBase || iid == IID_IObjectTemplateComponent || iid == IID_IStrategicObjectCompTemplate)
         return const_cast<StrategicObjectCompTemplate*>(this);
     if (iid == io::IID_IConsoleSaveable)
@@ -64,7 +64,7 @@ namespace {
  
  
 intptr_t resolveStrategicIcon(std::string name)
-{
+/* RECON: unverified */ {
 #if !DEDICATED
     if (hudManager && hudManager->getSystem())
         return hudManager->getSystem()->loadTexture(name.c_str(), true);
@@ -73,13 +73,13 @@ intptr_t resolveStrategicIcon(std::string name)
 }
 }
 void StrategicObjectCompTemplate::setDestroyedIcon(std::string value)
-{
+/* RECON: different 33:37535 */ {
     m_destroyedIcon = value;
     m_destroyedIconPtr = resolveStrategicIcon(value);
 }
  
 void StrategicObjectCompTemplate::setIntactIcon(std::string value)
-{
+/* RECON: different 33:67213 */ {
     m_intactIcon = value;
     m_intactIconPtr = resolveStrategicIcon(value);
 }

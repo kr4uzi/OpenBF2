@@ -1,4 +1,4 @@
-#line 1 "Animation/BoneAnimation/ValueHolder.cpp"
+/* RECON: partial 33:3282 */ #line 1 "Animation/BoneAnimation/ValueHolder.cpp"
  
 
 #include "ValueHolder.h"
@@ -37,7 +37,7 @@ ValueHolderManager::ValueHolderManager()
 
  
 ValueHolderManager::~ValueHolderManager()
-{
+/* RECON: different 33:11880 33:46262 */ {
     for (std::map<std::string, ValueHolder*, hfe::NoCaseStringCompare>::iterator it =
              m_valueHolders.begin(); it != m_valueHolders.end(); ++it)
     {
@@ -49,7 +49,7 @@ ValueHolderManager::~ValueHolderManager()
 
  
 const std::string& ValueHolderManager::getFilename()
-{
+/* RECON: unverified */ {
     static const std::string s_filename(kValueHoldersFile);
     return s_filename;
 }
@@ -58,7 +58,7 @@ const std::string& ValueHolderManager::getFilename()
  
 
 void ValueHolderManager::loadValueHolders()
-{
+/* RECON: different 33:58838 */ {
     if (m_valueHoldersLoaded)
         return;
 
@@ -79,7 +79,7 @@ void ValueHolderManager::loadValueHolders()
  
 
 void ValueHolderManager::saveValueHolders()
-{
+/* RECON: different 33:33675 */ {
     hfe::io::File file;
     file.open(getFilename(), static_cast<hfe::io::IFileSystem::FileMode>(0),
               hfe::io::IFileSystem::FILEACCESS_2, 0);
@@ -134,7 +134,7 @@ const std::string& ValueHolderManager::getActiveByName()
  
 
 const std::string& ValueHolderManager::findName(ValueHolder* holder)
-{
+/* RECON: different 33:33644 */ {
     static const std::string s_notFound("ValueHolder not found");
 
     if (!holder)
@@ -151,7 +151,7 @@ const std::string& ValueHolderManager::findName(ValueHolder* holder)
 
  
 void ValueHolder::makeScript(hfe::io::IStream* stream)
-{
+/* RECON: different 33:52815 */ {
     std::ostringstream output;
     output << "AnimationSystem.createValueHolder " << valueHolderManager->findName(this) << std::endl;
     output << "AnimationValueHolder.values " << min << " " << normal << " " << max << std::endl;
@@ -162,7 +162,7 @@ void ValueHolder::makeScript(hfe::io::IStream* stream)
 }
 
 std::string ValueHolderManager::listValueHolders() const
-{
+/* RECON: different 33:42083 */ {
     std::stringstream output;
     for (__typeof__(m_valueHolders.begin()) it = m_valueHolders.begin(); it != m_valueHolders.end(); ++it)
         output << it->first << "\n";

@@ -1,4 +1,4 @@
-#line 1 "Game/Objects/Projectiles/CollisionComponents/ReplenishCollisionComp.cpp"
+/* RECON: partial 33:2506 */ #line 1 "Game/Objects/Projectiles/CollisionComponents/ReplenishCollisionComp.cpp"
  
  
  
@@ -29,7 +29,7 @@ extern IBase* materialManager;
 namespace {
 
 inline MaterialManager* materials()
-{
+/* RECON: unverified */ {
     return static_cast<MaterialManager*>(materialManager);
 }
 
@@ -38,20 +38,20 @@ inline MaterialManager* materials()
 ReplenishCollisionComp::ReplenishCollisionComp(ReplenishCollisionCompTemplate* objectTemplate)
     : m_refCount(1)
     , m_template(objectTemplate)
-{
+/* RECON: different 33:36574 33:45970 */ {
     ProjectileComp::m_refCount = 1;
     m_object = 0;
     m_initObject = 0;
 }
 
  
-ReplenishCollisionComp::~ReplenishCollisionComp() {}
+ReplenishCollisionComp::~ReplenishCollisionComp() /* RECON: different 33:10605 33:37589 33:58035 */ {}
 
 void ReplenishCollisionComp::addRef() { ++m_refCount; }
 int ReplenishCollisionComp::getRef() { return m_refCount; }
 
 int ReplenishCollisionComp::release()
-{
+/* RECON: different 33:63288 */ {
     const int remaining = m_refCount - 1;
     const bool last = m_refCount == 1;
     m_refCount = remaining;
@@ -61,7 +61,7 @@ int ReplenishCollisionComp::release()
 }
 
 void* ReplenishCollisionComp::queryInterface(unsigned int iid) const
-{
+/* RECON: different 33:19477 */ {
     ReplenishCollisionComp* const self = const_cast<ReplenishCollisionComp*>(this);
     if (iid == IID_IBase || iid == IID_IObjectComponent)
         return static_cast<IObjectComponent*>(self);
@@ -100,7 +100,7 @@ bool ReplenishCollisionComp::getIsBouncing() const
 }
 
 int ReplenishCollisionComp::getDefaultCollisionType(int collisionType) const
-{
+/* RECON: unverified 33:31238 */ {
     if (!m_template->getIsBouncing())
         return 0;
     Material* const material =
@@ -109,7 +109,7 @@ int ReplenishCollisionComp::getDefaultCollisionType(int collisionType) const
 }
 
 const Mat4& ReplenishCollisionComp::getStickTransformation() const
-{
+/* RECON: different 33:13103 */ {
     Debug(DEBUGTYPE_6,
           "Game/Objects/Projectiles/CollisionComponents/ReplenishCollisionComp.h", 71, "")
         << "Dummy mat";
@@ -121,7 +121,7 @@ bool ReplenishCollisionComp::handleCollision(IObject* target, const Vec3& veloci
                                              int collisionType, int b,
                                              int collisionTypeOverride,
                                              CollisionFaceInfo*, CollisionFaceInfo*)
-{
+/* RECON: different 33:17056 */ {
     GenericProjectile* const projectile = static_cast<GenericProjectile*>(m_initObject);
 
     if (target)
@@ -175,7 +175,7 @@ int ReplenishCollisionCompTemplate::release()
 }
 
 void* ReplenishCollisionCompTemplate::queryInterface(unsigned int iid) const
-{
+/* RECON: different 33:63602 */ {
     ReplenishCollisionCompTemplate* const self =
         const_cast<ReplenishCollisionCompTemplate*>(this);
     if (iid == IID_IBase || iid == IID_IObjectTemplateComponent ||
@@ -211,7 +211,7 @@ void* ReplenishCollisionCompTemplate::queryImplementation(unsigned int classId)
 }
 
 bool ReplenishCollisionCompTemplate::makeScript(io::IStream* stream)
-{
+/* RECON: different 33:33332 */ {
     std::ostringstream script;
     if (m_hasCollisionEffect)
         script << "ObjectTemplate.collision.hasCollisionEffect " << m_hasCollisionEffect << std::endl;

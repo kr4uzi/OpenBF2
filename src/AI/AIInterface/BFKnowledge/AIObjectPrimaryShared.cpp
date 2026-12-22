@@ -1,4 +1,4 @@
-#line 1 "AI/AIInterface/BFKnowledge/AIObjectPrimaryShared.cpp"
+/* RECON: partial 33:4356 */ #line 1 "AI/AIInterface/BFKnowledge/AIObjectPrimaryShared.cpp"
  
 
 #include "AIObjectPrimaryShared.h"
@@ -19,12 +19,12 @@ namespace ai {
 namespace {
 
 IAIInformationCourier* informationCourier()
-{
+/* RECON: unverified */ {
     return static_cast<IAIInformationCourier*>(CommonSingletonServer::m_iaiInformationCourier);
 }
 
 IAIInformationEnvironmentModifiers* informationModifiers()
-{
+/* RECON: unverified */ {
     return static_cast<IAIInformationEnvironmentModifiers*>(
         CommonSingletonServer::m_iaiInformationEnvironmentModifiers);
 }
@@ -44,7 +44,7 @@ AIObjectPrimaryShared::AIObjectPrimaryShared(AITemplate* aiTemplate, int side,
  
  
 AIObjectPrimaryShared::~AIObjectPrimaryShared()
-{
+/* RECON: different 33:30691 33:32083 33:65461 */ {
     m_isDestroying = true;
     for (std::vector<IAIObject*>::iterator it = m_secondaryObjects.begin();
          it != m_secondaryObjects.end(); ++it)
@@ -65,7 +65,7 @@ AIObjectPrimaryShared::~AIObjectPrimaryShared()
  
  
 void AIObjectPrimaryShared::init()
-{
+/* RECON: different 33:28154 */ {
     if (isLocked())
         return;
 
@@ -79,7 +79,7 @@ void AIObjectPrimaryShared::init()
 
  
 void AIObjectPrimaryShared::traverseObject(world::IObject* object)
-{
+/* RECON: different 33:26582 */ {
     while (object)
     {
         IAIObject* const aiObject = static_cast<IAIObject*>(object->getAIComponent());
@@ -101,7 +101,7 @@ bool AIObjectPrimaryShared::isPrimary() const
 }
 
 bool AIObjectPrimaryShared::hasSecondaryPosition() const
-{
+/* RECON: different 33:27571 */ {
     return !m_secondaryObjects.empty();
 }
 
@@ -136,7 +136,7 @@ void AIObjectPrimaryShared::setSide(int side)
  
  
 IAIObject* AIObjectPrimaryShared::getSecondaryObject(int& iterator)
-{
+/* RECON: different 33:24499 */ {
     const int index = iterator;
     if (index >= 0 && static_cast<int>(m_secondaryObjects.size()) > index)
     {
@@ -149,7 +149,7 @@ IAIObject* AIObjectPrimaryShared::getSecondaryObject(int& iterator)
 
  
 IAIObject* AIObjectPrimaryShared::getFirstSecondaryObject(int& iterator)
-{
+/* RECON: different 33:66873 */ {
     if (!m_secondaryObjects.empty())
     {
         iterator = 1;
@@ -160,7 +160,7 @@ IAIObject* AIObjectPrimaryShared::getFirstSecondaryObject(int& iterator)
 }
 
 const IAIObject* AIObjectPrimaryShared::getSecondaryObject(int& iterator) const
-{
+/* RECON: different 33:51170 */ {
     const int index = iterator;
     if (index >= 0 && static_cast<int>(m_secondaryObjects.size()) > index)
     {
@@ -172,7 +172,7 @@ const IAIObject* AIObjectPrimaryShared::getSecondaryObject(int& iterator) const
 }
 
 const IAIObject* AIObjectPrimaryShared::getFirstSecondaryObject(int& iterator) const
-{
+/* RECON: different 33:24161 */ {
     if (!m_secondaryObjects.empty())
     {
         iterator = 1;
@@ -190,7 +190,7 @@ int AIObjectPrimaryShared::getFirstSecondaryObjectIterator() const
  
  
 void AIObjectPrimaryShared::addInformationToGrid(int  )
-{
+/* RECON: different 33:57884 */ {
     if (m_handle != 0xFFFFFFFFu && !m_ownSideInGrid)
     {
         informationModifiers()->addInfo(0, isUnit(), m_handle);                      
@@ -199,7 +199,7 @@ void AIObjectPrimaryShared::addInformationToGrid(int  )
 }
 
 void AIObjectPrimaryShared::removeFromGrid()
-{
+/* RECON: different 33:14767 */ {
     if (m_handle != 0xFFFFFFFFu && m_ownSideInGrid)
     {
         informationModifiers()->removeInfo(0, isUnit(), m_handle);                   
@@ -208,7 +208,7 @@ void AIObjectPrimaryShared::removeFromGrid()
 }
 
 void AIObjectPrimaryShared::reInsertInGrid()
-{
+/* RECON: different 33:62620 */ {
     if (m_handle != 0xFFFFFFFFu && !m_ownSideInGrid)
     {
         informationModifiers()->addInfo(0, isUnit(), m_handle);
@@ -219,7 +219,7 @@ void AIObjectPrimaryShared::reInsertInGrid()
  
  
 void AIObjectPrimaryShared::positionChanged()
-{
+/* RECON: different 33:30893 */ {
     if (!m_ownSideInGrid || m_handle == 0xFFFFFFFFu)
         return;
 
@@ -266,3 +266,4 @@ void* AIObjectPrimaryShared::queryInterface(unsigned int iid) const
 }  
 }  
 }  
+/* RECON: missing 33:68190 dice::hfe::ai::AIObjectShared::getHandle */

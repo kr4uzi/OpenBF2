@@ -1,4 +1,4 @@
-#line 1 "Physics/PhysicsNodeManager.h"
+/* RECON: partial */ #line 1 "Physics/PhysicsNodeManager.h"
  
  
  
@@ -27,10 +27,10 @@ class IPhysicsNodeManager : public IBase
 {
 public:
      
-    IPhysicsNodeManager() {}
+    IPhysicsNodeManager() /* RECON: unverified */ {}
      
      
-    virtual ~IPhysicsNodeManager() {}
+    virtual ~IPhysicsNodeManager() /* RECON: unverified */ {}
 
     virtual std::list<IPhysicsNode*>& getPhysicsNodeList()          = 0;    
     virtual void addPhysicsNode(IPhysicsNode* node)                 = 0;    
@@ -78,7 +78,7 @@ public:
     virtual int  getUpdateCount();                                       
 
 private:
-    int                      m_refCount;                                 
+    volatile int                      m_refCount;                                 
     std::list<IPhysicsNode*> m_physicsNodeList;                          
     int                      m_updateCount;                              
 };

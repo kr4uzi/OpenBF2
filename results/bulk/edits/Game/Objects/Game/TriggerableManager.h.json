@@ -1,0 +1,9 @@
+{
+  "edits": [
+    {
+      "new": "    void reset();\n    void refresh();\n\n    static TriggerableManager* m_instance;\n",
+      "old": "    void reset();\n    void refresh();\n"
+    }
+  ],
+  "version": 1
+}

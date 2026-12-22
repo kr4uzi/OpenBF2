@@ -1,4 +1,4 @@
-#line 1 "Game/GameLogic/CollisionDirectionArithmetic.h"
+/* RECON: partial */ #line 1 "Game/GameLogic/CollisionDirectionArithmetic.h"
  
 #pragma once
 #include "../../Platform/X87Compat.h"
@@ -10,7 +10,7 @@ namespace dice { namespace hfe { namespace world { namespace collision_direction
  
  
 inline Vec3 normal(const Vec3& value,bool spillUnitDifference=true,bool forwardSum=false)
-{
+/* RECON: unverified */ {
     const float x=(value.x),y=(value.y),z=(value.z);
     Vec3 result;
     result.x=((float)(x));const float xx=((x)*(x));
@@ -30,7 +30,7 @@ inline Vec3 normal(const Vec3& value,bool spillUnitDifference=true,bool forwardS
 }
  
 inline Vec3 contact(const Vec3& offset,const Vec3& position,bool zFirst=false)
-{
+/* RECON: unverified */ {
     if(zFirst){
          
         const float z=(((offset.z))+((position.z)));

@@ -1,4 +1,4 @@
-#line 1 "Game/Objects/ExplosivesFireCompTemplate.h"
+/* RECON: partial */ #line 1 "Game/Objects/ExplosivesFireCompTemplate.h"
  
 
 #ifndef GAME_OBJECTS_EXPLOSIVESFIRECOMPTEMPLATE_H      
@@ -33,18 +33,18 @@ public:
 
      
      
-    void setDetonatorObject(const std::string& value) { m_detonatorObject = value; }
+    void setDetonatorObject(const std::string& value) /* RECON: unverified */ { m_detonatorObject = value; }
 
-    float getToggleWeaponTime() const { return m_toggleWeaponTime; }
-    int getToggleWeaponTimeInTicks() const { return m_toggleWeaponTimeTimes30; }
-    float getTriggerChargesTime() const { return m_triggerChargesTime; }
-    int getTriggerChargesTimeInTicks() const { return m_triggerChargesTimeTimes30; }
-    float getShowWeaponAfterReloadDelay() const { return m_showWeaponAfterReloadDelay; }
+    float getToggleWeaponTime() const /* RECON: unverified */ { return m_toggleWeaponTime; }
+    int getToggleWeaponTimeInTicks() const /* RECON: unverified */ { return m_toggleWeaponTimeTimes30; }
+    float getTriggerChargesTime() const /* RECON: unverified */ { return m_triggerChargesTime; }
+    int getTriggerChargesTimeInTicks() const /* RECON: unverified */ { return m_triggerChargesTimeTimes30; }
+    float getShowWeaponAfterReloadDelay() const /* RECON: unverified */ { return m_showWeaponAfterReloadDelay; }
     int getShowWeaponAfterReloadDelayInTicks() const
-    {
+    /* RECON: unverified */ {
         return m_showWeaponAfterReloadDelayTimes30;
     }
-    const std::string& getDetonatorObject() const { return m_detonatorObject; }
+    const std::string& getDetonatorObject() const /* RECON: unverified */ { return m_detonatorObject; }
 
 protected:
      

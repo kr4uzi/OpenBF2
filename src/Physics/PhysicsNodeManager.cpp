@@ -1,4 +1,4 @@
-#line 1 "Physics/PhysicsNodeManager.cpp"
+/* RECON: partial 33:3406 */ #line 1 "Physics/PhysicsNodeManager.cpp"
  
  
  
@@ -23,13 +23,13 @@ PhysicsNodeManager::PhysicsNodeManager()
     : m_refCount(1)           
     , m_physicsNodeList()
     , m_updateCount(0)
-{
+/* RECON: different 33:54809 33:63216 */ {
 }
 
  
  
 PhysicsNodeManager::~PhysicsNodeManager()
-{
+/* RECON: different 33:11106 33:16290 33:48634 */ {
 }
 
  
@@ -52,7 +52,7 @@ int PhysicsNodeManager::getRef()
  
 int PhysicsNodeManager::release()
 {
-    int count = --m_refCount;
+    int count = m_refCount; --count; m_refCount = count;
     if (count == 0 && this != 0)
         delete this;
     return count;
@@ -78,7 +78,7 @@ std::list<IPhysicsNode*>& PhysicsNodeManager::getPhysicsNodeList()
  
  
 void PhysicsNodeManager::addPhysicsNode(IPhysicsNode* node)
-{
+/* RECON: different 33:12731 */ {
     if (!node)
         return;
     if (node->m_listPosition != m_physicsNodeList.end())     
@@ -114,7 +114,7 @@ void PhysicsNodeManager::removePhysicsNode(IPhysicsNode* node)
  
  
 void PhysicsNodeManager::update(float deltaTime, int  , IPhysicsNode* node)
-{
+/* RECON: different 33:52760 */ {
     typedef object_detail::LayoutAccess L;
     ++m_updateCount;     
     static_cast<IPhysicsSystem*>(basicPhysicsSystem)->update(deltaTime);    
@@ -148,7 +148,7 @@ void PhysicsNodeManager::update(float deltaTime, int  , IPhysicsNode* node)
  
  
 void PhysicsNodeManager::postFrameUpdate()
-{
+/* RECON: different 33:21781 */ {
     typedef object_detail::LayoutAccess L;
     const bool latency = LatencyCompensation::m_isEnabled;       
     for (std::list<IPhysicsNode*>::iterator it = m_physicsNodeList.begin();

@@ -1,4 +1,4 @@
-#line 1 "AI/AIInterface/BFKnowledge/AITemplate.cpp"
+/* RECON: partial 33:4387 */ #line 1 "AI/AIInterface/BFKnowledge/AITemplate.cpp"
  
 
 #include "AITemplate.h"
@@ -58,7 +58,7 @@ AITemplate::~AITemplate()
 
  
 void AITemplate::initFromObject(world::IObject* object)
-{
+/* RECON: unverified 33:15580 */ {
     if (!m_initialized &&
         !static_cast<IAIGame*>(CommonSingletonServer::m_iaiGame)->getIsPrecaching())     
     {
@@ -73,7 +73,7 @@ void AITemplate::initFromObject(world::IObject* object)
  
  
 IAIObject* AITemplate::createObject(int side, world::IObject* object)
-{
+/* RECON: different 33:17898 */ {
     IAIObject* aiObject;
     if (m_secondary)
     {
@@ -105,7 +105,7 @@ IAIObject* AITemplate::createObject(int side, world::IObject* object)
  
  
 void AITemplate::addPlugIn(AITemplatePlugIn* plugIn)
-{
+/* RECON: different 33:27922 */ {
     if (!m_plugIns)
     {
         m_plugIns = checkPointer(new AITemplatePlugIn*[6]);
@@ -122,15 +122,15 @@ void AITemplate::addPlugIn(AITemplatePlugIn* plugIn)
 
  
  
-bool AITemplate::isArmament() const { return m_plugIns[0] != 0; }
+bool AITemplate::isArmament() const /* RECON: different 33:20217 */ { return m_plugIns[0] != 0; }
 bool AITemplate::isCover() const    { return m_plugIns[2] != 0; }
-bool AITemplate::isPhysical() const { return m_plugIns[4] != 0; }
-bool AITemplate::isMobile() const   { return m_plugIns[3] != 0; }
+bool AITemplate::isPhysical() const /* RECON: different 33:50803 */ { return m_plugIns[4] != 0; }
+bool AITemplate::isMobile() const   /* RECON: different 33:13152 */ { return m_plugIns[3] != 0; }
 bool AITemplate::isUnit() const     { return m_plugIns[5] != 0; }
 
  
 bool AITemplate::createWreckTemplate()
-{
+/* RECON: different 33:16156 */ {
     if (!(m_types & (1 << ITHasWreck)))
         return false;
 

@@ -1,4 +1,4 @@
-#line 1 "Physics/RotationalPointPhysicsNode.cpp"
+/* RECON: partial 33:3573 */ #line 1 "Physics/RotationalPointPhysicsNode.cpp"
  
 
 #include "RotationalPointPhysicsNode.h"
@@ -18,23 +18,23 @@ namespace world {
 static const float EPS = 0.000001f;
 
 static inline void snapSmall(Vec3& v)
-{
+/* RECON: unverified */ {
     if (fabsf(v.x) < EPS) v.x = 0.0f;
     if (fabsf(v.y) < EPS) v.y = 0.0f;
     if (fabsf(v.z) < EPS) v.z = 0.0f;
 }
 
-static inline void zero(Vec3& v) { v.x = v.y = v.z = 0.0f; }
+static inline void zero(Vec3& v) /* RECON: unverified */ { v.x = v.y = v.z = 0.0f; }
 
 static inline IPhysicsSystem* physicsSystem()
-{
+/* RECON: unverified */ {
     return static_cast<IPhysicsSystem*>(basicPhysicsSystem);
 }
 
  
  
 RotationalPointPhysicsNode::RotationalPointPhysicsNode()
-{
+/* RECON: different 33:18293 33:30779 */ {
     m_refCount = 1;
     zero(m_rotationalSpeed);
     zero(m_angularIntegrationVelocity);
@@ -67,31 +67,31 @@ void* RotationalPointPhysicsNode::queryInterface(unsigned int iid) const
 const Vec3& RotationalPointPhysicsNode::getRotationalSpeed() const { return m_rotationalSpeed; }
 
 void RotationalPointPhysicsNode::setRotationalSpeed(const Vec3& v)
-{
+/* RECON: different 33:63093 */ {
     m_rotationalSpeed = v;
     snapSmall(m_rotationalSpeed);
 }
 
 void RotationalPointPhysicsNode::addRotationalSpeed(const Vec3& v)
-{
+/* RECON: different 33:15723 */ {
     m_rotationalSpeed.x += v.x; m_rotationalSpeed.y += v.y; m_rotationalSpeed.z += v.z;
     snapSmall(m_rotationalSpeed);
 }
 
 void RotationalPointPhysicsNode::setRotationalAcceleration(const Vec3& v)
-{
+/* RECON: different 33:27824 */ {
     m_rotationalAcceleration = v;
     snapSmall(m_rotationalAcceleration);
 }
 
 void RotationalPointPhysicsNode::setPositionalFriction(const Vec3& v)
-{
+/* RECON: different 33:52056 */ {
     m_positionalFriction = v;
     snapSmall(m_positionalFriction);
 }
 
 void RotationalPointPhysicsNode::setRotationalFriction(const Vec3& v)
-{
+/* RECON: different 33:64072 */ {
     m_rotationalFriction = v;
     snapSmall(m_rotationalFriction);
 }
@@ -102,7 +102,7 @@ const Vec3& RotationalPointPhysicsNode::getRotationalFriction() const     { retu
 
  
 void RotationalPointPhysicsNode::updatePhysics(float dt)
-{
+/* RECON: different 33:49634 */ {
     if (!m_enabled)
         return;
     if (m_drag > 0.0f)
@@ -137,12 +137,12 @@ void RotationalPointPhysicsNode::updatePhysics(float dt)
 #endif
 }
 
-void RotationalPointPhysicsNode::setCenterOfCollisionOffset(const Vec3& v)   { m_centerOfCollisionOffset = v; }
+void RotationalPointPhysicsNode::setCenterOfCollisionOffset(const Vec3& v)   /* RECON: different 33:40305 */ { m_centerOfCollisionOffset = v; }
 const Vec3& RotationalPointPhysicsNode::getCenterOfCollisionOffset() const   { return m_centerOfCollisionOffset; }
 
  
 void RotationalPointPhysicsNode::reset(bool full)
-{
+/* RECON: different 33:19407 */ {
     PointPhysicsNode::reset(full);
     zero(m_rotationalSpeed);
     zero(m_angularIntegrationVelocity);
@@ -155,7 +155,7 @@ void RotationalPointPhysicsNode::reset(bool full)
  
  
 void RotationalPointPhysicsNode::updatePositionalDragSimple(float radius, float dragMod)
-{
+/* RECON: different 33:37866 */ {
 #if DEDICATED && !defined(_MSC_VER)
      
     
@@ -190,7 +190,7 @@ void RotationalPointPhysicsNode::updatePositionalDragSimple(float radius, float 
 
  
 void RotationalPointPhysicsNode::updateRotationalDragSimple(float radius, float dragMod)
-{
+/* RECON: different 33:36384 */ {
 #if DEDICATED && !defined(_MSC_VER)
      
     
@@ -216,7 +216,7 @@ void RotationalPointPhysicsNode::updateRotationalDragSimple(float radius, float 
  
  
 void RotationalPointPhysicsNode::updateRotationalPhysics(float dt)
-{
+/* RECON: different 33:50053 */ {
 #if DEDICATED && !defined(_MSC_VER)
      
     

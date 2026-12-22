@@ -1,4 +1,4 @@
-#line 1 "AI/AIInterface/BFKnowledge/BFGameEffector.cpp"
+/* RECON: partial 33:4184 */ #line 1 "AI/AIInterface/BFKnowledge/BFGameEffector.cpp"
  
 
 #include "BFGameEffector.h"
@@ -29,7 +29,7 @@ namespace ai {
  
  
 IAIGameEffector::IAIGameEffector()
-{
+/* RECON: different 33:17403 33:56434 */ {
     if (!CommonSingletonServer::m_iaiGameEffector)
         classManager->registerSimpleSingleton(std::string("IAIGameEffector"), this);
 }
@@ -37,7 +37,7 @@ IAIGameEffector::IAIGameEffector()
  
  
 IAIGameEffector::~IAIGameEffector()
-{
+/* RECON: unverified 33:12643 33:31781 33:37406 */ {
     if (CommonSingletonServer::m_iaiGameEffector == this)
         classManager->unregisterSimpleSingleton(std::string("IAIGameEffector"));
 }
@@ -57,7 +57,7 @@ BFGameEffector::~BFGameEffector()
  
  
 int BFGameEffector::enterVehicle(IAIPlayer* player, IAIObject* vehicle)
-{
+/* RECON: unverified 33:57405 */ {
     world::IObject* const object = vehicle->getObject();
     return game->enterVehicle(player->getPlayer(), object, false);
 }
@@ -65,7 +65,7 @@ int BFGameEffector::enterVehicle(IAIPlayer* player, IAIObject* vehicle)
  
  
 int BFGameEffector::exitVehicle(IAIPlayer* player)
-{
+/* RECON: unverified 33:12089 */ {
     return game->exitVehicle(player->getPlayer(), true, true);
 }
 
@@ -74,7 +74,7 @@ int BFGameEffector::exitVehicle(IAIPlayer* player)
  
  
 int BFGameEffector::terminatePlayer(int playerId)
-{
+/* RECON: different 33:17719 */ {
     world::IPlayer* const player = world::playerManager->getPlayerFromId(playerId);
     IGameServer* const server =
         game ? static_cast<IGameServer*>(game->queryInterface(IID_IGameServer)) : 0;
@@ -85,7 +85,7 @@ int BFGameEffector::terminatePlayer(int playerId)
  
  
 int BFGameEffector::terminatePlayer(IAIPlayer* player)
-{
+/* RECON: different 33:64755 */ {
     world::IPlayer* const target = player->getPlayer();
     IGameServer* const server =
         game ? static_cast<IGameServer*>(game->queryInterface(IID_IGameServer)) : 0;
@@ -96,7 +96,7 @@ int BFGameEffector::terminatePlayer(IAIPlayer* player)
  
  
 int BFGameEffector::addBot(int& a, int& b, std::string& name)
-{
+/* RECON: different 33:16557 */ {
     if (name.empty())
     {
         const IAISettings* const settings =
@@ -128,7 +128,7 @@ int BFGameEffector::addBot(int& a, int& b, std::string& name)
  
  
 int BFGameEffector::respawnBot(IAIPlayer* player)
-{
+/* RECON: different 33:59629 */ {
     return gameLogic->reSpawnPlayer(player->getPlayer());
 }
 
@@ -136,7 +136,7 @@ int BFGameEffector::respawnBot(IAIPlayer* player)
  
  
 void BFGameEffector::forceSpawnBot(IAIPlayer* player, const Vec3& position, const Vec3& rotation)
-{
+/* RECON: different 33:37977 */ {
     if (!settings->boolGet(std::string("GSIsServer"), false))
         return;
     std::pair<Vec3, Vec3> at(position, rotation);
@@ -148,7 +148,7 @@ void BFGameEffector::forceSpawnBot(IAIPlayer* player, const Vec3& position, cons
  
  
 int BFGameEffector::giveDamage(IAIObject* target, world::IPlayer* from, int type, float amount)
-{
+/* RECON: different 33:24588 */ {
     world::IObject* const object = target->getObject();
     Vec3 position;
     position.x = 0.0f;
@@ -164,7 +164,7 @@ int BFGameEffector::giveDamage(IAIObject* target, world::IPlayer* from, int type
 
  
 void BFGameEffector::playEffect(const Vec3& position, int a, int b)
-{
+/* RECON: different 33:62955 */ {
     queueSoundEffect(position, a, b);
     const Vec3 up( 0.0f, 1.0f, 0.0f );
     const world::IObjectTemplate* const effect = static_cast<const world::IObjectTemplate*>(

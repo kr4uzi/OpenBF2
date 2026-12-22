@@ -1,0 +1,9 @@
+{
+  "edits": [
+    {
+      "new": "#ifndef GAME_GAMESERVER_CLIENTINFO_H\n#define GAME_GAMESERVER_CLIENTINFO_H\n\n#include <string>\n#include <vector>\n\nnamespace dice {\nnamespace hfe {\n\nclass ClientInfo\n{\npublic:\n    ClientInfo();\n    ~ClientInfo()\n    {\n    }\n\n    void setFromDataBlock(const void* data, unsigned int size);\n\n    const unsigned char* getNetBuffer();\n    unsigned int         getNetBufferSize();\n\n    void updateNetBuffer();\n    void setGameSpyAuth(const std::string& auth);\n\n    void setPlayerName(const std::string& name) { m_playerName = name; m_shouldUpdateNetBuffer = true; }\n\n    void setClanTag(const std::string& tag)     { m_clanTag = tag;     m_shouldUpdateNetBuffer = true; }\n\n    std::string   m_playerName;\n    std::string   m_clanTag;\n    unsigned int  m_playerNameHash;\n    int           m_profileId;\n    std::string   m_gameSpyAuthString;\n    bool          m_usesVoip;\n    bool          m_shouldUpdateNetBuffer;\n    std::vector<unsigned char> m_netBuffer;\n};\n\n}\n}\n\n#endif\n",
+      "old": null
+    }
+  ],
+  "version": 1
+}

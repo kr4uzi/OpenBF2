@@ -39,6 +39,8 @@ public:
     void reset();
     void refresh();
 
+    static TriggerableManager* m_instance;
+
 private:
     std::list<Triggerable*> m_triggerables;                         
     std::list<TriggerableTemplate*> m_templates;                    

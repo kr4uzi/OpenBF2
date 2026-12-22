@@ -1,4 +1,4 @@
-#line 1 "Game/GameEvents/RequestEvent.cpp"
+/* RECON: partial 33:434 */ #line 1 "Game/GameEvents/RequestEvent.cpp"
 #include "RequestEvent.h"
 
 #include <cstring>                                
@@ -32,7 +32,7 @@ const int NO_COMMANDER = 255;
 
  
 unsigned int bitsToHold(unsigned int highest)
-{
+/* RECON: unverified */ {
     unsigned int bits = 0;
     do
         ++bits;
@@ -41,7 +41,7 @@ unsigned int bitsToHold(unsigned int highest)
 }
 
 inline ISquadManager* squadManagerIface()
-{
+/* RECON: unverified */ {
     return static_cast<ISquadManager*>(squadManager);
 }
 
@@ -73,7 +73,7 @@ RequestEvent::RequestEvent(int teamId, int squadId, RequestTypes type)
 }
 
 int RequestEvent::getType() const
-{
+/* RECON: different 33:31412 */ {
     return GERequest;
 }
 
@@ -81,7 +81,7 @@ int RequestEvent::getType() const
  
  
 bool RequestEvent::executeServer(int connectionId)
-{
+/* RECON: different 33:34887 */ {
     HudRequestBlock hud;
     hud.squadId     = m_squadId;                  
     hud.requestType = m_requestType;              
@@ -128,7 +128,7 @@ bool RequestEvent::executeServer(int connectionId)
  
  
 bool RequestEvent::deSerialize(io::BitStream* stream)
-{
+/* RECON: different 33:11034 */ {
     int squadId = 0;
     stream->readBits(&squadId, 8);                
     m_squadId = static_cast<unsigned char>(squadId);
@@ -149,7 +149,7 @@ bool RequestEvent::deSerialize(io::BitStream* stream)
 
  
 bool RequestEvent::serialize(io::BitStream* stream)
-{
+/* RECON: different 33:43964 */ {
     int type = getType();
     stream->writeBits(&type, gameEventTypeIdBitCount());
 

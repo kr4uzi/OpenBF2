@@ -1,4 +1,4 @@
-#line 1 "Core/SmartPtr.h"
+/* RECON: partial */ #line 1 "Core/SmartPtr.h"
  
  
  
@@ -13,25 +13,25 @@ template <typename T>
 class SmartPtr
 {
 public:
-    SmartPtr() : m_ptr(0) {}
+    SmartPtr() : m_ptr(0) /* RECON: unverified */ {}
 
     SmartPtr(T* p) : m_ptr(p)
-    {
+    /* RECON: unverified */ {
         if (m_ptr) m_ptr->addRef();
     }
 
     SmartPtr(const SmartPtr& o) : m_ptr(o.m_ptr)
-    {
+    /* RECON: unverified */ {
         if (m_ptr) m_ptr->addRef();
     }
 
     ~SmartPtr()
-    {
+    /* RECON: unverified */ {
         if (m_ptr) m_ptr->release();
     }
 
     SmartPtr& operator=(const SmartPtr& o)
-    {
+    /* RECON: unverified */ {
         if (this != &o)
         {
             if (m_ptr) m_ptr->release();      
@@ -47,15 +47,15 @@ public:
      
     template <typename Owner>
     void assignQueriedInterface(T* storedInterface, Owner* originalOwner)
-    {
+    /* RECON: unverified */ {
         if (m_ptr) m_ptr->release();
         m_ptr = storedInterface;
         if (originalOwner) originalOwner->addRef();
     }
 
-    T* get() const        { return m_ptr; }
-    T* operator->() const { return m_ptr; }
-    operator T*() const   { return m_ptr; }
+    T* get() const        /* RECON: unverified */ { return m_ptr; }
+    T* operator->() const /* RECON: unverified */ { return m_ptr; }
+    operator T*() const   /* RECON: unverified */ { return m_ptr; }
 
 private:
     T* m_ptr;       

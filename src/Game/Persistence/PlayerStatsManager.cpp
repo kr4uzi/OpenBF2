@@ -1,4 +1,4 @@
-#line 1 "Game/Persistence/PlayerStatsManager.cpp"
+/* RECON: partial 33:2896 */ #line 1 "Game/Persistence/PlayerStatsManager.cpp"
  
 
  
@@ -15,19 +15,19 @@ namespace {
 const std::string playerInfoUrl = "http://stage-net.gamespy.com/bf2/getplayerinfo.aspx?pid=";
 }
 GHTTPBool cbCompleted(GHTTPRequest, GHTTPResult result, char* body, GHTTPByteCount, void* data)
-{
+/* RECON: different 33:12254 */ {
     IPlayerStatsManager* manager = static_cast<IPlayerStatsManager*>(data);
     if (result == GHTTPSuccess) manager->downloadCallback(body);
     else manager->downloadFailed();
     return GHTTPTrue;
 }
 void PlayerStatKey::set(const std::string& value)
-{
+/* RECON: different 33:32404 */ {
     if (type == 0) numberValue = std::atoi(value.c_str());
     else if (type == 1) textValue = value;
 }
 PlayerStatsManager::PlayerStatsManager() : m_refCount(1), m_connected(false), m_updating(false)
-{
+/* RECON: different 33:29766 33:67746 */ {
     m_keys.push_back(PlayerStatKey("pID", "player id"));
     m_keys.push_back(PlayerStatKey("pID", "player id"));
     m_keys.push_back(PlayerStatKey("cID", "clanID"));
@@ -210,7 +210,7 @@ PlayerStatsManager::PlayerStatsManager() : m_refCount(1), m_connected(false), m_
     }
     m_query += m_keys[m_keys.size() - 1].wireCode;
 }
-PlayerStatsManager::~PlayerStatsManager() { disconnect(); }
+PlayerStatsManager::~PlayerStatsManager() /* RECON: different 33:14580 33:45896 33:56214 */ { disconnect(); }
 IBase* PlayerStatsManager::create(unsigned int iid, IBase* outer)
 {
     if (outer) return 0;
@@ -228,17 +228,17 @@ int PlayerStatsManager::release()
     return remaining;
 }
 void* PlayerStatsManager::queryInterface(unsigned int iid) const
-{
+/* RECON: different 33:47572 */ {
     return iid == IID_IBase || iid == IID_IPlayerStatsManager ? const_cast<PlayerStatsManager*>(this) : 0;
 }
 bool PlayerStatsManager::connect()
-{
+/* RECON: different 33:66958 */ {
     ghttpStartup();
     m_connected = true;
     return true;
 }
 void PlayerStatsManager::disconnect()
-{
+/* RECON: different 33:64855 */ {
     if (m_connected) {
         ghttpCleanup();
         m_connected = false;
@@ -248,7 +248,7 @@ void PlayerStatsManager::disconnect()
 bool PlayerStatsManager::isConnected() { return m_connected; }
 bool PlayerStatsManager::isUpdating() { return m_updating; }
 bool PlayerStatsManager::update()
-{
+/* RECON: different 33:35406 */ {
     if (!isConnected() || isUpdating()) return false;
     const std::string url = playerInfoUrl + m_profile + m_query;
     if (ghttpGetA(url.c_str(), GHTTPFalse, cbCompleted, this) < 0) return false;
@@ -256,7 +256,7 @@ bool PlayerStatsManager::update()
     return true;
 }
 void PlayerStatsManager::downloadCallback(const char* body)
-{
+/* RECON: different 33:34104 */ {
     m_updating = false;
     const std::string text(body);
     std::string unused;
@@ -269,9 +269,9 @@ void PlayerStatsManager::downloadCallback(const char* body)
         end = text.find(',', end + 1);
     }
 }
-void PlayerStatsManager::downloadFailed() { m_updating = false; }
+void PlayerStatsManager::downloadFailed() /* RECON: different 33:29279 */ { m_updating = false; }
 PlayerStatKey* PlayerStatsManager::findKey(const std::string& name)
-{
+/* RECON: different 33:32884 */ {
     for (unsigned int i = 0; i < m_keys.size(); ++i)
          
         if (compareIgnoreCase(m_keys[i].wireCode, name)) return &m_keys[i];

@@ -1,4 +1,4 @@
-#line 1 "Game/Objects/Weapons/FireComponents/ExplosivesFireComp.cpp"
+/* RECON: partial 33:2347 */ #line 1 "Game/Objects/Weapons/FireComponents/ExplosivesFireComp.cpp"
  
 
 #include "ExplosivesFireComp.h"
@@ -52,7 +52,7 @@ ExplosivesFireComp::ExplosivesFireComp(ExplosivesFireCompTemplate* objectTemplat
 }
 
 ExplosivesFireComp::~ExplosivesFireComp()
-{
+/* RECON: different 33:25995 33:60967 33:64143 */ {
 }
 
 void ExplosivesFireComp::addRef()
@@ -66,7 +66,7 @@ int ExplosivesFireComp::getRef()
 }
 
 int ExplosivesFireComp::release()
-{
+/* RECON: different 33:30403 */ {
     const int remaining = m_refCount - 1;
     const bool last = m_refCount == 1;
     m_refCount = remaining;
@@ -77,7 +77,7 @@ int ExplosivesFireComp::release()
 
  
 void* ExplosivesFireComp::queryInterface(unsigned int iid) const
-{
+/* RECON: different 33:24746 */ {
     if (iid == IID_IBase || iid == IID_IObjectComponent)
         return const_cast<ExplosivesFireComp*>(this);
     if (iid == IID_IWeaponComp || iid == IID_IWeaponFireComp)
@@ -89,7 +89,7 @@ void* ExplosivesFireComp::queryInterface(unsigned int iid) const
 }
 
 void ExplosivesFireComp::initComponent(WeaponInitEvent& event)
-{
+/* RECON: different 33:24272 */ {
     FireComp::initComponent(event);
 
     const std::string& detonatorName = m_explosivesTemplate->getDetonatorObject();
@@ -105,7 +105,7 @@ void ExplosivesFireComp::initComponent(WeaponInitEvent& event)
 }
 
 void ExplosivesFireComp::enable()
-{
+/* RECON: different 33:20435 */ {
     if (m_fireCompleteAtTick
         && m_fireCompleteAtTick <= static_cast<unsigned int>(WorldPref::getTickCount()))
     {
@@ -117,7 +117,7 @@ void ExplosivesFireComp::enable()
 }
 
 void ExplosivesFireComp::disable()
-{
+/* RECON: different 33:64084 */ {
     reset();
 }
 
@@ -137,7 +137,7 @@ IObject* ExplosivesFireComp::getAlternateObject() const
 }
 
 bool ExplosivesFireComp::preUpdate()
-{
+/* RECON: different 33:33274 */ {
     if (FireComp::preUpdate())
         return true;
 
@@ -159,7 +159,7 @@ bool ExplosivesFireComp::preUpdate()
 
  
 void ExplosivesFireComp::updateComponent(float, unsigned int)
-{
+/* RECON: different 33:53153 */ {
     if (static_cast<int>(getFireState()) > 3
         && m_fireCompleteAtTick <= static_cast<unsigned int>(WorldPref::getTickCount())
         && !m_triggerChargesPending)
@@ -209,7 +209,7 @@ void ExplosivesFireComp::updateComponent(float, unsigned int)
 }
 
 void ExplosivesFireComp::showDetonator(bool show)
-{
+/* RECON: different 33:31975 */ {
     if (m_alternateObject)
     {
         firearm()->setAlternateDisplayObject(
@@ -219,7 +219,7 @@ void ExplosivesFireComp::showDetonator(bool show)
 }
 
 void ExplosivesFireComp::pickup()
-{
+/* RECON: different 33:27412 */ {
     IPlayer* const player = firearm()->getPlayerByForce();
     m_fireStartDelay = false;
 
@@ -248,7 +248,7 @@ void ExplosivesFireComp::pickup()
 }
 
 bool ExplosivesFireComp::requestFire(bool first, bool second)
-{
+/* RECON: different 33:21948 */ {
     bool result = FireComp::requestFire(first, second);
     if (m_lastBusyAtTick == static_cast<unsigned int>(WorldPref::getTickCount())
         && static_cast<int>(getFireState()) != 0
@@ -290,7 +290,7 @@ bool ExplosivesFireComp::launchesProjectiles(int index) const
 }
 
 int ExplosivesFireComp::fire(bool, int)
-{
+/* RECON: different 33:28483 */ {
     m_signalFire = false;
     m_signalComplete = false;
     m_firedProjectiles.clear();
@@ -379,7 +379,7 @@ bool ExplosivesFireComp::launchProjectile(int index)
  
 IObject* ExplosivesFireComp::createProjectile(const IObjectTemplate* objectTemplate,
                                                const Mat4& transform)
-{
+/* RECON: different 33:50156 */ {
     IObject* projectile = 0;
     if (!ignoreNetworkedProjectileOnClient(objectTemplate))
         projectile = FireComp::createProjectile(objectTemplate, transform);
@@ -398,7 +398,7 @@ IObject* ExplosivesFireComp::createProjectile(const IObjectTemplate* objectTempl
 }
 
 void ExplosivesFireComp::setWeaponState(unsigned int state)
-{
+/* RECON: different 33:35085 */ {
     const WeaponState next = static_cast<WeaponState>((state == 1) + 1);
     if (next != m_weaponState)
     {
@@ -414,7 +414,7 @@ unsigned int ExplosivesFireComp::getWeaponState() const
 }
 
 void ExplosivesFireComp::toggleWeaponState(WeaponState state)
-{
+/* RECON: different 33:18360 */ {
     m_pendingWeaponState = state;
     m_toggleCompleteAtTick =
         static_cast<unsigned int>(WorldPref::getTickCount())
@@ -422,7 +422,7 @@ void ExplosivesFireComp::toggleWeaponState(WeaponState state)
 }
 
 void ExplosivesFireComp::destroyPlantedCharges(bool trigger)
-{
+/* RECON: different 33:51294 */ {
     if (gameLogic->isServer())
     {
         m_destroyingPlantedCharges = true;
@@ -459,7 +459,7 @@ void ExplosivesFireComp::destroy()
 }
 
 void ExplosivesFireComp::triggerPlantedCharges()
-{
+/* RECON: different 33:67270 */ {
     m_triggerChargesPending = true;
     m_triggerChargesAtTick =
         static_cast<unsigned int>(WorldPref::getTickCount())
@@ -483,13 +483,13 @@ void ExplosivesFireComp::addProjectileReference(IObject* projectile)
 }
 
 void ExplosivesFireComp::projectileWasReset(IObject* projectile)
-{
+/* RECON: different 33:26356 */ {
     if (!m_destroyingPlantedCharges)
         releaseProjectile(projectile);
 }
 
 bool ExplosivesFireComp::busy()
-{
+/* RECON: different 33:11261 */ {
     if (static_cast<int>(m_pendingWeaponState) != 0 || m_triggerChargesPending)
         return true;
 
@@ -504,7 +504,7 @@ bool ExplosivesFireComp::busy()
 }
 
 bool ExplosivesFireComp::requestReload(bool)
-{
+/* RECON: different 33:17621 */ {
     return static_cast<int>(getFireState()) == 0;
 }
 
@@ -530,7 +530,7 @@ ExplosivesFireCompTemplate::ExplosivesFireCompTemplate()
 
  
 ExplosivesFireCompTemplate::~ExplosivesFireCompTemplate()
-{
+/* RECON: different 33:38751 33:44485 */ {
 }
 
 void ExplosivesFireCompTemplate::addRef()
@@ -544,7 +544,7 @@ int ExplosivesFireCompTemplate::getRef()
 }
 
 int ExplosivesFireCompTemplate::release()
-{
+/* RECON: different 33:53331 */ {
     const int remaining = m_refCount - 1;
     const bool last = m_refCount == 1;
     m_refCount = remaining;
@@ -554,7 +554,7 @@ int ExplosivesFireCompTemplate::release()
 }
 
 void* ExplosivesFireCompTemplate::queryInterface(unsigned int iid) const
-{
+/* RECON: different 33:30931 */ {
     if (iid == IID_IBase
         || iid == IID_IObjectTemplateComponent
         || iid == IID_IWeaponCompTemplate)
@@ -575,7 +575,7 @@ unsigned int ExplosivesFireCompTemplate::getClassID() const
 }
 
 void* ExplosivesFireCompTemplate::queryImplementation(unsigned int classId)
-{
+/* RECON: different 33:16025 */ {
     if (classId == CID_ExplosivesFireCompTemplate || classId == CID_FireCompTemplate)
         return this;
     return 0;
@@ -632,3 +632,60 @@ bool ExplosivesFireCompTemplate::makeScript(io::IStream* stream)
 }  
 }  
 }  
+/* RECON: missing 33:10954 _ZThn16_NK4dice3hfe5world8FireComp13getFireAtTickEv */
+/* RECON: missing 33:11473 _ZThn16_N4dice3hfe5world8FireComp17setFireStartDelayEb */
+/* RECON: missing 33:11964 _ZThn16_N4dice3hfe5world8FireComp11setMaxShotsEii */
+/* RECON: missing 33:14372 dice::hfe::world::FireComp::setMaxShots */
+/* RECON: missing 33:17485 dice::hfe::world::FireComp::setFireStartDelay */
+/* RECON: missing 33:19230 _ZThn16_NK4dice3hfe5world8FireComp12getFireStateEv */
+/* RECON: missing 33:19492 dice::hfe::world::IWeaponFireComp::postFire */
+/* RECON: missing 33:23029 dice::hfe::world::FireComp::stop */
+/* RECON: missing 33:24165 _ZThn16_N4dice3hfe5world8FireComp23getSignalCompleteAtTickEv */
+/* RECON: missing 33:24465 dice::hfe::world::FireComp::stoppedTracking */
+/* RECON: missing 33:29441 dice::hfe::world::IWeaponFireComp::~IWeaponFireComp */
+/* RECON: missing 33:29557 _ZThn16_NK4dice3hfe5world8FireComp17getFireStartDelayEv */
+/* RECON: missing 33:30047 dice::hfe::world::FireComp::getSignalFire */
+/* RECON: missing 33:31364 _ZThn16_NK4dice3hfe5world8FireComp24getLastFiredProjectileIdEv */
+/* RECON: missing 33:31637 _ZThn16_NK4dice3hfe5world8FireComp11getStartPosEv */
+/* RECON: missing 33:33102 dice::hfe::world::FireComp::getFiredProjectiles */
+/* RECON: missing 33:33850 _ZThn16_N4dice3hfe5world8FireComp15stoppedTrackingEv */
+/* RECON: missing 33:35675 dice::hfe::world::FireComp::getFireAtTick */
+/* RECON: missing 33:36185 _ZThn16_NK4dice3hfe5world8FireComp12isSelectableEv */
+/* RECON: missing 33:37799 dice::hfe::world::FireComp::getInterfaceID */
+/* RECON: missing 33:37820 _ZThn16_N4dice3hfe5world8FireComp13setFireAtTickEj */
+/* RECON: missing 33:38625 dice::hfe::world::FireComp::setFireRate */
+/* RECON: missing 33:39903 dice::hfe::world::FireComp::setAllowEffects */
+/* RECON: missing 33:40051 dice::hfe::world::FireComp::getLastFiredProjectileId */
+/* RECON: missing 33:43128 _ZThn16_N4dice3hfe5world8FireComp17getSignalCompleteEv */
+/* RECON: missing 33:44321 _ZThn16_N4dice3hfe5world8FireComp15setAllowEffectsEb */
+/* RECON: missing 33:46425 _ZThn16_N4dice3hfe5world8FireComp16postChangeTargetEPNS1_7IObjectE */
+/* RECON: missing 33:46709 dice::hfe::world::FireComp::getFireRate */
+/* RECON: missing 33:46745 _ZThn16_N4dice3hfe5world8FireComp11setFireRateENS1_8FireRateE */
+/* RECON: missing 33:46903 dice::hfe::world::FireComp::getSignalComplete */
+/* RECON: missing 33:46925 dice::hfe::world::IWeaponFireComp::postSwitchFireRate */
+/* RECON: missing 33:47056 dice::hfe::world::IWeaponFireComp::fireComplete */
+/* RECON: missing 33:47537 dice::hfe::world::FireComp::getDummyShotsFired */
+/* RECON: missing 33:47981 dice::hfe::world::FireComp::getSignalCompleteAtTick */
+/* RECON: missing 33:48974 _ZThn16_N4dice3hfe5world8FireComp13getSignalFireEv */
+/* RECON: missing 33:49003 _ZThn16_N4dice3hfe5world8FireComp4exitEv */
+/* RECON: missing 33:51928 _ZThn16_NK4dice3hfe5world8FireComp9getEndPosEv */
+/* RECON: missing 33:53964 _ZThn16_NK4dice3hfe5world8FireComp18getDummyShotsFiredEv */
+/* RECON: missing 33:54191 dice::hfe::world::FireCompTemplate::getInterfaceID */
+/* RECON: missing 33:54708 dice::hfe::world::FireComp::isFireLaunchDelay */
+/* RECON: missing 33:57344 _ZThn16_NK4dice3hfe5world8FireComp11getFireRateEv */
+/* RECON: missing 33:57633 _ZThn16_NK4dice3hfe5world8FireComp17isFireLaunchDelayEv */
+/* RECON: missing 33:57895 dice::hfe::world::FireComp::getStartPos */
+/* RECON: missing 33:58162 dice::hfe::world::FireComp::isSelectable */
+/* RECON: missing 33:60267 dice::hfe::world::FireCompTemplate::objectDestroyed */
+/* RECON: missing 33:60519 dice::hfe::world::FireComp::postChangeTarget */
+/* RECON: missing 33:60826 dice::hfe::world::FireComp::setFireAtTick */
+/* RECON: missing 33:61517 dice::hfe::world::IWeaponFireComp::~IWeaponFireComp */
+/* RECON: missing 33:61799 dice::hfe::world::IWeaponFireComp::isFireLaunchDelay */
+/* RECON: missing 33:63689 dice::hfe::world::FireComp::exit */
+/* RECON: missing 33:63810 _ZThn16_N4dice3hfe5world8FireComp4stopEv */
+/* RECON: missing 33:64403 dice::hfe::world::FireCompTemplate::setTemplate */
+/* RECON: missing 33:65291 _ZThn16_N4dice3hfe5world8FireComp19getFiredProjectilesEv */
+/* RECON: missing 33:65994 dice::hfe::world::FireComp::getEndPos */
+/* RECON: missing 33:66890 dice::hfe::world::FireComp::getFireState */
+/* RECON: missing 33:67284 dice::hfe::world::FireCompTemplate::objectCreated */
+/* RECON: missing 33:67753 dice::hfe::world::FireComp::getFireStartDelay */

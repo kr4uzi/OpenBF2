@@ -1,4 +1,4 @@
-#line 1 "Game/Main/BF2Console.h"
+/* RECON: partial */ #line 1 "Game/Main/BF2Console.h"
  
  
  
@@ -52,7 +52,7 @@ public:
      
      
      
-    bool getConsoleActive() const { return m_consoleActive; }
+    bool getConsoleActive() const /* RECON: unverified */ { return m_consoleActive; }
     void setConsoleActive(bool);                            
                                                             
 

@@ -1,4 +1,4 @@
-#line 1 "Game/Objects/IControlPoint.h"
+/* RECON: partial */ #line 1 "Game/Objects/IControlPoint.h"
  
  
 
@@ -40,7 +40,7 @@ public:
     virtual float getTakeOverCounter() = 0;                                   
 
 protected:
-    ~IControlPoint() {}
+    ~IControlPoint() /* RECON: unverified */ {}
 };
 
 }  

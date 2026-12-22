@@ -1,4 +1,4 @@
-#line 1 "External/zlib-1.2.3/contrib/minizip/zip.c"
+/* RECON: partial 33:3961 */ #line 1 "External/zlib-1.2.3/contrib/minizip/zip.c"
 /* zip.c -- IO on .zip files using zlib
    Version 1.01e, February 12th, 2005
 
@@ -177,7 +177,7 @@ local void free_datablock(ldi)
     linkedlist_datablock_internal* ldi;
 {
     while (ldi!=NULL)
-    {
+    /* RECON: unverified */ {
         linkedlist_datablock_internal* ldinext = ldi->next_datablock;
         TRYFREE(ldi);
         ldi = ldinext;
@@ -210,7 +210,7 @@ local int add_data_in_datablock(ll,buf,len)
         return ZIP_INTERNALERROR;
 
     if (ll->last_block == NULL)
-    {
+    /* RECON: unverified */ {
         ll->first_block = ll->last_block = allocate_new_datablock();
         if (ll->first_block == NULL)
             return ZIP_INTERNALERROR;
@@ -220,7 +220,7 @@ local int add_data_in_datablock(ll,buf,len)
     from_copy = (unsigned char*)buf;
 
     while (len>0)
-    {
+    /* RECON: unverified */ {
         uInt copy_this;
         uInt i;
         unsigned char* to_copy;
@@ -273,12 +273,12 @@ local int ziplocal_putValue (pzlib_filefunc_def, filestream, x, nbByte)
     unsigned char buf[4];
     int n;
     for (n = 0; n < nbByte; n++)
-    {
+    /* RECON: unverified */ {
         buf[n] = (unsigned char)(x & 0xff);
         x >>= 8;
     }
     if (x != 0)
-      {     /* data overflow - hack for ZIP64 (X Roche) */
+      /* RECON: unverified */ {     /* data overflow - hack for ZIP64 (X Roche) */
       for (n = 0; n < nbByte; n++)
         {
           buf[n] = 0xff;
@@ -299,13 +299,13 @@ local void ziplocal_putValue_inmemory (dest, x, nbByte)
 {
     unsigned char* buf=(unsigned char*)dest;
     int n;
-    for (n = 0; n < nbByte; n++) {
+    for (n = 0; n < nbByte; n++) /* RECON: unverified */ {
         buf[n] = (unsigned char)(x & 0xff);
         x >>= 8;
     }
 
     if (x != 0)
-    {     /* data overflow - hack for ZIP64 */
+    /* RECON: unverified */ {     /* data overflow - hack for ZIP64 */
        for (n = 0; n < nbByte; n++)
        {
           buf[n] = 0xff;
@@ -346,7 +346,7 @@ local int ziplocal_getByte(pzlib_filefunc_def,filestream,pi)
     unsigned char c;
     int err = (int)ZREAD(*pzlib_filefunc_def,filestream,&c,1);
     if (err==1)
-    {
+    /* RECON: unverified */ {
         *pi = (int)c;
         return ZIP_OK;
     }
@@ -463,7 +463,7 @@ local uLong ziplocal_SearchCentralDir(pzlib_filefunc_def,filestream)
 
     uBackRead = 4;
     while (uBackRead<uMaxBack)
-    {
+    /* RECON: unverified */ {
         uLong uReadSize,uReadPos ;
         int i;
         if (uBackRead+BUFREADCOMMENT>uMaxBack)
@@ -532,7 +532,7 @@ extern zipFile ZEXPORT zipOpen2 (pathname, append, globalcomment, pzlib_filefunc
 
     zi = (zip_internal*)ALLOC(sizeof(zip_internal));
     if (zi==NULL)
-    {
+    /* RECON: unverified */ {
         ZCLOSE(ziinit.z_filefunc,ziinit.filestream);
         return NULL;
     }
@@ -541,7 +541,7 @@ extern zipFile ZEXPORT zipOpen2 (pathname, append, globalcomment, pzlib_filefunc
 #    ifndef NO_ADDFILEINEXISTINGZIP
     ziinit.globalcomment = NULL;
     if (append == APPEND_STATUS_ADDINZIP)
-    {
+    /* RECON: unverified */ {
         uLong byte_before_the_zipfile;/* byte before the zipfile, (>0 for sfx)*/
 
         uLong size_central_dir;     /* size of the central directory  */
@@ -661,13 +661,13 @@ extern zipFile ZEXPORT zipOpen2 (pathname, append, globalcomment, pzlib_filefunc
     }
 
     if (globalcomment)
-    {
+    /* RECON: unverified */ {
       *globalcomment = ziinit.globalcomment;
     }
 #    endif /* !NO_ADDFILEINEXISTINGZIP*/
 
     if (err != ZIP_OK)
-    {
+    /* RECON: unverified */ {
 #    ifndef NO_ADDFILEINEXISTINGZIP
         TRYFREE(ziinit.globalcomment);
 #    endif /* !NO_ADDFILEINEXISTINGZIP*/
@@ -730,7 +730,7 @@ extern int ZEXPORT zipOpenNewFileInZip3 (file, filename, zipfi,
     zi = (zip_internal*)file;
 
     if (zi->in_opened_file_inzip == 1)
-    {
+    /* RECON: unverified */ {
         err = zipCloseFileInZip (file);
         if (err != ZIP_OK)
             return err;
@@ -860,7 +860,7 @@ extern int ZEXPORT zipOpenNewFileInZip3 (file, filename, zipfi,
     zi->ci.stream.total_out = 0;
 
     if ((err==ZIP_OK) && (zi->ci.method == Z_DEFLATED) && (!zi->ci.raw))
-    {
+    /* RECON: unverified */ {
         zi->ci.stream.zalloc = (alloc_func)0;
         zi->ci.stream.zfree = (free_func)0;
         zi->ci.stream.opaque = (voidpf)0;
@@ -878,7 +878,7 @@ extern int ZEXPORT zipOpenNewFileInZip3 (file, filename, zipfi,
 #    ifndef NOCRYPT
     zi->ci.crypt_header_size = 0;
     if ((err==Z_OK) && (password != NULL))
-    {
+    /* RECON: unverified */ {
         unsigned char bufHead[RAND_HEAD_LEN];
         unsigned int sizeHead;
         zi->ci.encrypt = 1;
@@ -949,7 +949,7 @@ local int zipFlushWriteBuffer(zi)
     int err=ZIP_OK;
 
     if (zi->ci.encrypt != 0)
-    {
+    /* RECON: unverified */ {
 #ifndef NOCRYPT
         uInt i;
         int t;
@@ -985,7 +985,7 @@ extern int ZEXPORT zipWriteInFileInZip (file, buf, len)
     zi->ci.crc32 = crc32(zi->ci.crc32,buf,len);
 
     while ((err==ZIP_OK) && (zi->ci.stream.avail_in>0))
-    {
+    /* RECON: unverified */ {
         if (zi->ci.stream.avail_out == 0)
         {
             if (zipFlushWriteBuffer(zi) == ZIP_ERRNO)
@@ -1049,7 +1049,7 @@ extern int ZEXPORT zipCloseFileInZipRaw (file, uncompressed_size, crc32)
 
     if ((zi->ci.method == Z_DEFLATED) && (!zi->ci.raw))
         while (err==ZIP_OK)
-    {
+    /* RECON: unverified */ {
         uLong uTotalOutBefore;
         if (zi->ci.stream.avail_out == 0)
         {
@@ -1071,13 +1071,13 @@ extern int ZEXPORT zipCloseFileInZipRaw (file, uncompressed_size, crc32)
             err = ZIP_ERRNO;
 
     if ((zi->ci.method == Z_DEFLATED) && (!zi->ci.raw))
-    {
+    /* RECON: unverified */ {
         err=deflateEnd(&zi->ci.stream);
         zi->ci.stream_initialised = 0;
     }
 
     if (!zi->ci.raw)
-    {
+    /* RECON: unverified */ {
         crc32 = (uLong)zi->ci.crc32;
         uncompressed_size = (uLong)zi->ci.stream.total_in;
     }
@@ -1100,7 +1100,7 @@ extern int ZEXPORT zipCloseFileInZipRaw (file, uncompressed_size, crc32)
     free(zi->ci.central_header);
 
     if (err==ZIP_OK)
-    {
+    /* RECON: unverified */ {
         long cur_pos_inzip = ZTELL(zi->z_filefunc,zi->filestream);
         if (ZSEEK(zi->z_filefunc,zi->filestream,
                   zi->ci.pos_local_header + 14,ZLIB_FILEFUNC_SEEK_SET)!=0)
@@ -1146,7 +1146,7 @@ extern int ZEXPORT zipClose (file, global_comment)
     zi = (zip_internal*)file;
 
     if (zi->in_opened_file_inzip == 1)
-    {
+    /* RECON: unverified */ {
         err = zipCloseFileInZip (file);
     }
 
@@ -1161,7 +1161,7 @@ extern int ZEXPORT zipClose (file, global_comment)
 
     centraldir_pos_inzip = ZTELL(zi->z_filefunc,zi->filestream);
     if (err==ZIP_OK)
-    {
+    /* RECON: unverified */ {
         linkedlist_datablock_internal* ldi = zi->central_dir.first_block ;
         while (ldi!=NULL)
         {

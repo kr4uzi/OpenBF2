@@ -1,4 +1,4 @@
-#line 1 "AI/AIInterface/BFKnowledge/AIObjectSecondaryShared.cpp"
+/* RECON: partial 33:4375 */ #line 1 "AI/AIInterface/BFKnowledge/AIObjectSecondaryShared.cpp"
  
 
 #include "AIObjectSecondaryShared.h"
@@ -19,7 +19,7 @@ namespace ai {
 namespace {
 
 IAIInformationCourier* informationCourier()
-{
+/* RECON: unverified */ {
     return static_cast<IAIInformationCourier*>(CommonSingletonServer::m_iaiInformationCourier);
 }
 
@@ -47,7 +47,7 @@ void AIObjectSecondaryShared::init()
  
  
 AIObjectSecondaryShared::~AIObjectSecondaryShared()
-{
+/* RECON: different 33:13283 33:50792 33:55108 */ {
     m_primaryObject->unregisterSecondaryPosition(this);                              
     if (informationCourier()->getInformation(m_handle))                              
         informationCourier()->freeInformation(m_handle);                             
@@ -55,7 +55,7 @@ AIObjectSecondaryShared::~AIObjectSecondaryShared()
 
  
 void AIObjectSecondaryShared::createInfoPlugins(unsigned int handle, bool real, int side)
-{
+/* RECON: unverified 33:49020 */ {
     IInformationFactory* const factory =
         static_cast<IInformationFactory*>(BFSingletonServer::m_iInformationFactory);
 
@@ -100,7 +100,7 @@ IAIObject* AIObjectSecondaryShared::getPrimaryObject()
 }
 
 void AIObjectSecondaryShared::setPrimaryObject(IAIObject* primary)
-{
+/* RECON: different 33:62429 */ {
     m_primaryObject = primary;
 }
 

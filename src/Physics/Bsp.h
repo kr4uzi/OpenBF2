@@ -1,4 +1,4 @@
-#line 1 "Physics/Bsp.h"
+/* RECON: partial */ #line 1 "Physics/Bsp.h"
  
  
  
@@ -237,7 +237,7 @@ public:
                                         const Vec3& p0, const Vec3& dir,
                                         bool noFacingFilter, bool backFaces, bool firstHit) const;
 
-    const std::vector<BspNode::Face>& getFaceVector() const { return m_faces; }
+    const std::vector<BspNode::Face>& getFaceVector() const /* RECON: unverified */ { return m_faces; }
 
 private:
      

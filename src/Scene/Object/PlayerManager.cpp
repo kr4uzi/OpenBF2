@@ -1,4 +1,4 @@
-#line 1 "Scene/Object/PlayerManager.cpp"
+/* RECON: partial 33:2945 */ #line 1 "Scene/Object/PlayerManager.cpp"
 #if defined(_MSC_VER) && !defined(_M_IX86)
 #include "../../Platform/NumericPolicyCheck.h"
 #endif
@@ -58,7 +58,7 @@ PlayerManager::PlayerManager()
     , m_inactivePlayers()
     , m_localHumanPlayer(0)
     , m_unknown4C(0)
-{
+/* RECON: different 33:17535 33:26350 */ {
      
     explosionEffectManager = new CPersistentExplosionEffectManager();    
 }
@@ -67,7 +67,7 @@ PlayerManager::PlayerManager()
  
  
 PlayerManager::~PlayerManager()
-{
+/* RECON: different 33:31797 33:36729 33:46246 */ {
     m_players.clear();
     m_playerNames.clear();
 
@@ -80,7 +80,7 @@ PlayerManager::~PlayerManager()
  
  
 void PlayerManager::addRef()
-{
+/* RECON: different 33:14126 */ {
     ++m_refCount;
 }
 
@@ -135,7 +135,7 @@ IPlayer* PlayerManager::getLocalHumanPlayer()
  
  
 const std::list<IPlayer*>& PlayerManager::getPlayers(int team)
-{
+/* RECON: different 33:15260 */ {
     m_playersByScore.resize(0);
     for (std::list<IPlayer*>::iterator it = m_players.begin(); it != m_players.end(); ++it)
     {
@@ -153,7 +153,7 @@ const std::list<IPlayer*>& PlayerManager::getPlayers()
  
  
 const std::list<IPlayer*>& PlayerManager::getPlayersInSquad(int team, int squad)
-{
+/* RECON: different 33:21725 */ {
     m_playersByScore.resize(0);
     for (std::list<IPlayer*>::iterator it = m_players.begin(); it != m_players.end(); ++it)
     {
@@ -170,7 +170,7 @@ const std::list<IPlayer*>& PlayerManager::getPlayersInSquad(int team, int squad)
 
  
 const std::list<IPlayer*>& PlayerManager::getTeamSquadLeaders(int team)
-{
+/* RECON: different 33:12128 */ {
     m_playersByScore.resize(0);
     for (std::list<IPlayer*>::iterator it = m_players.begin(); it != m_players.end(); ++it)
     {
@@ -183,7 +183,7 @@ const std::list<IPlayer*>& PlayerManager::getTeamSquadLeaders(int team)
 
  
 int PlayerManager::getNrOfPlayersInSquad(int team, int squad)
-{
+/* RECON: different 33:22847 */ {
     int count = 0;
     for (std::list<IPlayer*>::iterator it = m_players.begin(); it != m_players.end(); ++it)
     {
@@ -196,7 +196,7 @@ int PlayerManager::getNrOfPlayersInSquad(int team, int squad)
 
  
 const std::list<IPlayer*>& PlayerManager::getInvitedPlayers(int team, int squad)
-{
+/* RECON: different 33:61980 */ {
     m_playersByScore.resize(0);
     for (std::list<IPlayer*>::iterator it = m_players.begin(); it != m_players.end(); ++it)
     {
@@ -225,7 +225,7 @@ int PlayerManager::getNrOfActiveSquads(int team)
 
  
 int PlayerManager::getNrOfPlayerInSquads(int team)
-{
+/* RECON: different 33:55955 */ {
     int count = 0;
     for (std::list<IPlayer*>::iterator it = m_players.begin(); it != m_players.end(); ++it)
     {
@@ -241,7 +241,7 @@ int PlayerManager::getNrOfPlayerInSquads(int team)
  
  
 const std::list<IPlayer*>& PlayerManager::sortByRank(std::list<IPlayer*> players)
-{
+/* RECON: different 33:62700 */ {
     m_playersByRank.resize(0);
 
     while (players.size() != m_playersByRank.size())
@@ -323,7 +323,7 @@ const std::list<IPlayer*>& PlayerManager::sortByRank(std::list<IPlayer*> players
  
  
 const std::list<IPlayer*>& PlayerManager::sortByScore(std::list<IPlayer*> players)
-{
+/* RECON: different 33:60934 */ {
     m_playersByRank.resize(0);
 
     while (players.size() != m_playersByRank.size())
@@ -397,12 +397,12 @@ const std::list<IPlayer*>& PlayerManager::sortByScore(std::list<IPlayer*> player
  
  
 const std::list<IPlayer*>& PlayerManager::getPlayersSortedByScore()
-{
+/* RECON: different 33:44127 */ {
     return sortByScore(m_players);
 }
 
 const std::list<IPlayer*>& PlayerManager::getPlayersSortedByRank()
-{
+/* RECON: different 33:44402 */ {
     return sortByRank(m_players);
 }
 
@@ -419,12 +419,12 @@ const std::list<IPlayer*>& PlayerManager::getPlayersSortedByRank(int team)
  
  
 const std::list<IPlayer*>& PlayerManager::getPlayersInSquadSortedByScore(int team, int squad)
-{
+/* RECON: different 33:55861 */ {
     return sortByScore(getPlayersInSquad(team, squad));
 }
 
 const std::list<IPlayer*>& PlayerManager::getPlayersInSquadSortedByRank(int team, int squad)
-{
+/* RECON: different 33:13514 */ {
     return sortByRank(getPlayersInSquad(team, squad));
 }
 
@@ -449,7 +449,7 @@ extern CPersistentExplosionEffectManager* explosionEffectManager;
 
  
 IPlayer* PlayerManager::getPlayerFromId(int id)
-{
+/* RECON: different 33:56991 */ {
     std::map<int, IPlayer*>::const_iterator it = m_playersById.find(id);
     if (it == m_playersById.end())
         return 0;
@@ -459,7 +459,7 @@ IPlayer* PlayerManager::getPlayerFromId(int id)
  
  
 void PlayerManager::addPlayer(IPlayer* player)
-{
+/* RECON: different 33:54980 */ {
      
     SingletonServer::m_iNametagManager->addTouchItem(player);
 
@@ -480,7 +480,7 @@ void PlayerManager::addPlayer(IPlayer* player)
  
  
 void PlayerManager::removePlayer(IPlayer* player)
-{
+/* RECON: different 33:40933 */ {
     SingletonServer::m_iNametagManager->removeItem(0, player);        
     m_playerNames.remove(player->getName());
     m_players.remove(player);
@@ -505,7 +505,7 @@ void PlayerManager::removePlayer(IPlayer* player)
  
  
 void PlayerManager::removePlayerId(int id)
-{
+/* RECON: different 33:68166 */ {
     std::map<int, IPlayer*>::iterator byId = m_playersById.find(id);
     if (byId != m_playersById.end())
         m_playersById.erase(byId);
@@ -515,7 +515,7 @@ void PlayerManager::removePlayerId(int id)
  
  
 bool PlayerManager::deactivatePlayer(int id)
-{
+/* RECON: different 33:51128 */ {
     IPlayer* player = getPlayerFromId(id);
     if (!player)
         return false;
@@ -539,7 +539,7 @@ bool PlayerManager::deactivatePlayer(int id)
  
  
 bool PlayerManager::reactivatePlayer(int id)
-{
+/* RECON: different 33:23149 */ {
     std::map<int, IPlayer*>::iterator inactive = m_inactivePlayers.find(id);
     if (inactive == m_inactivePlayers.end())
         return false;
@@ -561,7 +561,7 @@ bool PlayerManager::reactivatePlayer(int id)
  
  
 IPlayer* PlayerManager::createPlayer(unsigned int classId, const std::string& name, int playerId)
-{
+/* RECON: different 33:60483 */ {
     (void)classId;       
 
     if (playerId < 0)
@@ -600,7 +600,7 @@ IPlayer* PlayerManager::createPlayer(unsigned int classId, const std::string& na
  
  
 IPlayer* PlayerManager::createPlayer(const std::string& className, const std::string& name, int id)
-{
+/* RECON: different 33:62899 */ {
     for (std::map<unsigned int, std::string>::iterator it = m_playerClasses.begin();
          it != m_playerClasses.end(); ++it)
     {
@@ -614,7 +614,7 @@ IPlayer* PlayerManager::createPlayer(const std::string& className, const std::st
  
  
 bool PlayerManager::saveAllPlayers(const std::string& fileName)
-{
+/* RECON: different 33:30455 */ {
     io::File file;
     if (!file.open(fileName, static_cast<io::IFileSystem::FileMode>(0),
                     static_cast<io::IFileSystem::FileAccess>(2), 0))
@@ -635,7 +635,7 @@ bool PlayerManager::saveAllPlayers(const std::string& fileName)
  
  
 bool PlayerManager::renamePlayer(IPlayer* player, std::string name)
-{
+/* RECON: different 33:22095 */ {
     if (getPlayerFromName(name))
         return false;                                
 
@@ -657,7 +657,7 @@ bool PlayerManager::renamePlayer(IPlayer* player, std::string name)
  
  
 void PlayerManager::setLocalHumanPlayer(int id)
-{
+/* RECON: different 33:56890 */ {
     m_localHumanPlayer = getPlayerFromId(id);         
     if (m_localHumanPlayer)
         m_localHumanPlayer->updateClientSettings();
@@ -665,7 +665,7 @@ void PlayerManager::setLocalHumanPlayer(int id)
 
  
 IPlayer* PlayerManager::getPlayerFromName(const std::string& name)
-{
+/* RECON: different 33:65721 */ {
     IPlayer* found = 0;
     if (m_playerNames.get(name, found))
         return found;
@@ -675,7 +675,7 @@ IPlayer* PlayerManager::getPlayerFromName(const std::string& name)
 namespace {
  
 bool isUint(const std::string& id)
-{
+/* RECON: unverified */ {
     const int length = static_cast<int>(id.size());
     for (int i = 0; i < length; ++i)
         if (id[i] < '0' || id[i] > '9')
@@ -686,7 +686,7 @@ bool isUint(const std::string& id)
 
  
 IPlayer* PlayerManager::getPlayerFromIdString(const std::string& id)
-{
+/* RECON: different 33:64786 */ {
     IPlayer* player = getPlayerFromName(id);
     if (player)
         return player;
@@ -695,7 +695,7 @@ IPlayer* PlayerManager::getPlayerFromIdString(const std::string& id)
 
  
 int PlayerManager::getNrOfPlayerInTeam(int team)
-{
+/* RECON: different 33:59007 */ {
     int count = 0;
     for (std::list<IPlayer*>::iterator it = m_players.begin(); it != m_players.end(); ++it) {
         if ((*it)->getTeam() == team)
@@ -706,7 +706,7 @@ int PlayerManager::getNrOfPlayerInTeam(int team)
 
  
 IPlayer* PlayerManager::getNextPlayerFromId(int id)
-{
+/* RECON: different 33:40077 */ {
     std::map<int, IPlayer*>::iterator it = m_playersById.find(id);
     if (it == m_playersById.end())
         return 0;
@@ -724,7 +724,7 @@ IPlayer* PlayerManager::getNextPlayerFromId(int id)
  
  
 int PlayerManager::getTeamToAddPlayer(float team1Weight, float team2Weight)
-{
+/* RECON: different 33:61103 */ {
     int team1Count = 0;
     int team2Count = 0;
     int team1BotCount = 0;
@@ -864,7 +864,7 @@ int PlayerManager::getNumberOfPlayers() const
  
  
 void PlayerManager::setLocalHumanPlayer(IPlayer* player)
-{
+/* RECON: different 33:38330 */ {
     if (player)
         player->updateClientSettings();
 
@@ -892,7 +892,7 @@ IBase* PlayerManager::create(unsigned int iid, IBase* outer)
 
  
 void PlayerManager::registerPlayerClass(unsigned int classId, const std::string& className)
-{
+/* RECON: different 33:31840 */ {
     std::map<unsigned int, std::string>::iterator it = m_playerClasses.lower_bound(classId);
 
     if (it == m_playerClasses.end() || classId < it->first)
@@ -910,7 +910,7 @@ void PlayerManager::registerPlayerClass(unsigned int classId, const std::string&
  
  
 void PlayerManager::getPlayerClasses(std::list<std::pair<unsigned int, std::string> >& out) const
-{
+/* RECON: different 33:45722 */ {
     for (std::map<unsigned int, std::string>::const_iterator it = m_playerClasses.begin();
          it != m_playerClasses.end();
          ++it)
@@ -922,7 +922,7 @@ void PlayerManager::getPlayerClasses(std::list<std::pair<unsigned int, std::stri
  
  
 const std::string& PlayerManager::getClassNameFromPlayerClassID(unsigned int classId) const
-{
+/* RECON: different 33:34491 */ {
     static const std::string unknownPlayerClass("UnknownPlayerClass");    
 
     std::map<unsigned int, std::string>::const_iterator it = m_playerClasses.find(classId);
@@ -937,7 +937,7 @@ const std::string& PlayerManager::getClassNameFromPlayerClassID(unsigned int cla
  
  
 void PlayerManager::updatePlayers(float deltaTime)
-{
+/* RECON: different 33:34119 */ {
     for (std::list<IPlayer*>::iterator it = m_players.begin(); it != m_players.end(); ++it)
         static_cast<Player*>(*it)->update(deltaTime);
 }
@@ -961,7 +961,7 @@ int PlayerManager::getNumberOfAliveHumanPlayers() const
  
  
 int PlayerManager::getNumberOfHumanPlayers() const
-{
+/* RECON: different 33:18604 */ {
     int count = 0;
     for (std::list<IPlayer*>::const_iterator it = m_players.begin(); it != m_players.end(); ++it)
     {
@@ -977,7 +977,7 @@ int PlayerManager::getNumberOfHumanPlayers() const
  
  
 IPlayer* PlayerManager::getPlayerFromProfileId(int profileId)
-{
+/* RECON: different 33:30732 */ {
     for (std::list<IPlayer*>::const_iterator it = m_players.begin(); it != m_players.end(); ++it)
     {
         IPlayer* player = *it;
@@ -990,3 +990,5 @@ IPlayer* PlayerManager::getPlayerFromProfileId(int profileId)
 }  
 }  
 }  
+/* RECON: missing 33:35026 dice::hfe::Hash */
+/* RECON: missing 33:64141 dice::hfe::calcStringHashValueNoCase */

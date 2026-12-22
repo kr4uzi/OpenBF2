@@ -1,4 +1,4 @@
-#line 1 "Physics/CollisionManager.cpp"
+/* RECON: partial 33:3714 */ #line 1 "Physics/CollisionManager.cpp"
  
  
  
@@ -103,7 +103,7 @@ CollisionManager::CollisionManager()
     , m_drawSoldierMesh(false)
     , m_drawPrimitives(false)
     , m_drawForces(false)
-{
+/* RECON: different 33:29760 33:57018 */ {
      
      
     eventManager->registerEvent(ECPhysics, 0, "ECPhysicsEDrawDebugPrimitives");
@@ -125,7 +125,7 @@ CollisionManager::CollisionManager()
  
  
 CollisionManager::~CollisionManager()
-{
+/* RECON: different 33:13349 33:15309 33:58612 */ {
     eventManager->unregisterEvent(ECPhysics, 0);
     eventManager->unregisterEventHandler(ECPhysics, this);
     eventManager->unregisterEventHandler(ECCore, this);
@@ -204,7 +204,7 @@ void CollisionManager::init()
  
  
 void CollisionManager::preLevelLoad()
-{
+/* RECON: different 33:40688 */ {
     init();                                                          
 
     for (std::map<std::string, std::vector<CollisionMeshTemplate*>,
@@ -228,7 +228,7 @@ int* s_collisionConfigPtr   = &s_collisionConfigValue;
  
  
 void CollisionManager::postLevelLoad()
-{
+/* RECON: different 33:66216 */ {
     typedef std::map<std::string, std::vector<CollisionMeshTemplate*>, NoCaseStringCompare> Registry;
 
     if (!m_useDeferredLoading)
@@ -278,7 +278,7 @@ void CollisionManager::postLevelLoad()
 std::map<std::string, std::vector<CollisionMeshTemplate*>, NoCaseStringCompare>::iterator
 CollisionManager::erase(
     std::map<std::string, std::vector<CollisionMeshTemplate*>, NoCaseStringCompare>::iterator it)
-{
+/* RECON: unverified */ {
     std::vector<CollisionMeshTemplate*>& parts = it->second;
     if (parts[0]->m_loadRequested)                                  
         return ++it;
@@ -321,7 +321,7 @@ void CollisionManager::handleEvent(EventCategory category, unsigned int id,
  
  
 void debugWater(std::vector<Vec3>& out, int extent)
-{
+/* RECON: different 33:60948 */ {
     IBase* const base = classManager->getSingleton(std::string("PlayerManager"));
     if (!base)
         return;
@@ -369,7 +369,7 @@ void debugWater(std::vector<Vec3>& out, int extent)
  
  
 void CollisionManager::drawDebugPrimitives()
-{
+/* RECON: different 33:42032 */ {
     std::vector<Vec3> waterVertices;
     std::vector<Vec3> heightmapVertices;
     std::vector<unsigned int> colors;
@@ -425,7 +425,7 @@ void CollisionManager::drawDebugPrimitives()
  
  
 void CollisionManager::drawDebugCollisionMeshes()
-{
+/* RECON: different 33:49725 */ {
     if (!m_drawMeshes && !m_drawBoundingBoxes && !m_drawPivots)
         return;
     if (*Vars::getInt("coll-load-debugmeshes", 1) == 0)
@@ -597,7 +597,7 @@ CollisionMeshTemplate* CollisionManager::getCollisionMeshTemplate(const std::str
  
  
 ICollisionMesh* CollisionManager::getCollisionMeshPart(const std::string& name, int part)
-{
+/* RECON: different 33:58945 */ {
     if (part < 0)
         return 0;
 
@@ -636,7 +636,7 @@ ICollisionMesh* CollisionManager::getCollisionMeshPart(const std::string& name, 
  
 
 void CollisionManager::create(const std::string& name)
-{
+/* RECON: different 33:11648 */ {
     if (m_collisionMeshTemplates.find(name) != m_collisionMeshTemplates.end())
         return;                                              
 
@@ -663,7 +663,7 @@ void CollisionManager::create(const std::string& name)
  
  
 void CollisionManager::deleteCollisionMesh(const std::string& name)
-{
+/* RECON: different 33:37164 */ {
     const __typeof__(m_collisionMeshTemplates.find(name)) found = m_collisionMeshTemplates.find(name);
     if (found == m_collisionMeshTemplates.end())
         return;
@@ -687,7 +687,7 @@ BF2_CONSOLE_OBJECT("CollisionManager", 2, 0)
 BF2_CONSOLE_METHOD_1(createTemplate, collisionManager_createTemplate, std::string,
                      kCollisionManagerConsoleTag)
 
-namespace {
+namespace /* RECON: unverified */ {
 void consoleGetNameOfObjectInFocus() { collisionManager->getNameOfObjectInFocus(); }
 void consoleIdentityRotateObjectInFocus() { collisionManager->identityRotateObjectInFocus(); }
 void consoleBuildDebugCollisionMeshes() { collisionManager->buildDebugCollisionMeshes(); }
@@ -780,7 +780,7 @@ BF2_CONSOLE_METHOD_0_STATIC_ACTIVE(buildDebugCollisionMeshes, consoleBuildDebugC
                                    collisionManager != 0, kCollisionManagerConsoleTag)
 
 ConsoleObjectList& collisionManagerConsoleObjects()
-{
+/* RECON: unverified */ {
     return consoleBindingList(kCollisionManagerConsoleTag);
 }
 
@@ -794,7 +794,7 @@ int* s_collisionNewSuffixPtr   = &s_collisionNewSuffixValue;
 }  
 
 void CollisionManager::load(std::vector<CollisionMeshTemplate*>& parts)
-{
+/* RECON: different 33:56146 */ {
     CollisionMeshTemplate* first = parts[0];
     if (first->m_loaded == 1)
         return;
@@ -891,7 +891,7 @@ void CollisionManager::load(std::vector<CollisionMeshTemplate*>& parts)
  
  
 void CollisionManager::drawLine(const Vec3& a, const Vec3& b, unsigned int color)
-{
+/* RECON: different 33:46647 */ {
     m_lineVertices.push_back(a);
     m_lineVertices.push_back(b);
     m_lineColors.push_back(color);
@@ -900,7 +900,7 @@ void CollisionManager::drawLine(const Vec3& a, const Vec3& b, unsigned int color
  
  
 void CollisionManager::drawTriangle(const Vec3& a, const Vec3& b, const Vec3& c, unsigned int color)
-{
+/* RECON: different 33:24903 */ {
     m_triangleVertices.push_back(a);
     m_triangleVertices.push_back(b);
     m_triangleVertices.push_back(c);
@@ -910,7 +910,7 @@ void CollisionManager::drawTriangle(const Vec3& a, const Vec3& b, const Vec3& c,
  
  
 void CollisionManager::drawForce(const Vec3& origin, const Vec3& force, unsigned int color)
-{
+/* RECON: different 33:14633 */ {
     if (m_drawForces && m_drawPrimitives)
     {
         Vec3 tip;
@@ -940,7 +940,7 @@ void CollisionManager::drawForce(const Vec3& origin, const Vec3& force, unsigned
  
  
 void CollisionManager::rotateObjectInFocusAroundVector(const Vec3& axis, float radians)
-{
+/* RECON: different 33:63081 */ {
     IObject* object = getObjectInFocus();                
     if (object)
         rotateObjectAroundVector(object, axis, radians); 
@@ -949,7 +949,7 @@ void CollisionManager::rotateObjectInFocusAroundVector(const Vec3& axis, float r
  
  
 IObject* CollisionManager::getObjectInFocus()
-{
+/* RECON: different 33:62844 */ {
     Vec3 origin(0.0f, 0.0f, 0.0f);
     Vec3 direction(0.0f, 0.0f, 0.0f);
     PlayerManager* players = reinterpret_cast<PlayerManager*>(
@@ -984,7 +984,7 @@ IObject* CollisionManager::getObjectInFocus()
 
  
 void CollisionManager::getNameOfObjectInFocus()
-{
+/* RECON: different 33:42863 */ {
     IObject* object = getObjectInFocus();
     if (!object)
     {
@@ -1007,7 +1007,7 @@ void CollisionManager::getNameOfObjectInFocus()
 
  
 void CollisionManager::updateFlagsOfObjectInFocus(unsigned int mask, unsigned int value)
-{
+/* RECON: different 33:31790 */ {
     IObject* object = getObjectInFocus();
     if (object)
         updateFlagsRecursive(object, mask, value);
@@ -1017,7 +1017,7 @@ void CollisionManager::updateFlagsOfObjectInFocus(unsigned int mask, unsigned in
 
 
 void CollisionManager::setSleepinessOfObjectInFocus(int sleepiness)
-{
+/* RECON: different 33:28980 */ {
     IObject* object = getObjectInFocus();
     if (object)
         setSleepinessRecursive(object, sleepiness);
@@ -1027,7 +1027,7 @@ void CollisionManager::setSleepinessOfObjectInFocus(int sleepiness)
 
  
 void CollisionManager::identityRotateObjectInFocus()
-{
+/* RECON: different 33:44692 */ {
     IObject* object = getObjectInFocus();
     if (object)
     {
@@ -1039,7 +1039,7 @@ void CollisionManager::identityRotateObjectInFocus()
 
  
 void CollisionManager::rotateObjectInFocusAroundAxis(unsigned int axis, float degrees)
-{
+/* RECON: different 33:32708 */ {
     IObject* object = getObjectInFocus();
     if (object)
     {
@@ -1059,7 +1059,7 @@ void CollisionManager::rotateObjectInFocusAroundAxis(unsigned int axis, float de
  
  
 void CollisionManager::rotateObjectAroundVector(IObject* object, const Vec3& axis, float degrees)
-{
+/* RECON: different 33:64368 */ {
     Mat4 transformation = object->getAbsoluteTransformation();
     if (std::fabs(degrees) > FLT_EPSILON)
     {
@@ -1074,7 +1074,7 @@ void CollisionManager::rotateObjectAroundVector(IObject* object, const Vec3& axi
 
  
 void CollisionManager::buildDebugCollisionMeshes()
-{
+/* RECON: different 33:67099 */ {
     Vars::set("coll-load-debugmeshes", "1");
     for (__typeof__(m_collisionMeshTemplates.begin()) it = m_collisionMeshTemplates.begin(); it != m_collisionMeshTemplates.end(); ++it)
         if (it->second[0]->m_loaded == 1)
@@ -1086,7 +1086,7 @@ void CollisionManager::buildDebugCollisionMeshes()
  
  
 void CollisionManager::destroyDebugCollisionMeshes()
-{
+/* RECON: different 33:61862 */ {
     for (__typeof__(m_collisionMeshTemplates.begin()) it = m_collisionMeshTemplates.begin(); it != m_collisionMeshTemplates.end(); ++it)
         for (int i = 0; i < static_cast<int>(it->second.size()); ++i)
         {
@@ -1099,17 +1099,17 @@ void CollisionManager::destroyDebugCollisionMeshes()
  
 namespace {
 inline int heightmapIndex(float value)
-{
+/* RECON: unverified */ {
     return ((int)((((float)(value)))));
 }
 inline int heightmapCell(float position, float step)
-{
+/* RECON: unverified */ {
     return heightmapIndex((((static_cast<float>(heightmapIndex((((((position))/((step))))+((0.5f)))))))*((step))));
 }
 }
 
 void CollisionManager::debugHeightmap(std::vector<Vec3>& out, int mode) const
-{
+/* RECON: different 33:51417 */ {
     PlayerManager* players = reinterpret_cast<PlayerManager*>(
         classManager->getSingleton(std::string("PlayerManager")));
     if (!players)
@@ -1242,3 +1242,4 @@ void CollisionManager::postFrameUpdate()
 
  
 BF2_CONSOLE_OBJECT("collisionManager", 2, 0)
+/* RECON: missing 33:17349 dice::hfe::WeakPtr */

@@ -1,4 +1,4 @@
-#line 1 "Game/Objects/GameLogicComp/AbilityGLComp.cpp"
+/* RECON: partial 33:2007 */ #line 1 "Game/Objects/GameLogicComp/AbilityGLComp.cpp"
  
 
 #include "AbilityGLComp.h"
@@ -21,7 +21,7 @@ AbilityGLComp::AbilityGLComp(AbilityGLCompTemplate* objectTemplate)
 
  
 AbilityGLComp::~AbilityGLComp()
-{
+/* RECON: different 33:25775 33:33357 33:51305 */ {
 }
 
  
@@ -32,7 +32,7 @@ void AbilityGLComp::addRef()  { ++m_refCount; }
 int  AbilityGLComp::getRef()  { return m_refCount; }
 
 int AbilityGLComp::release()
-{
+/* RECON: different 33:15014 */ {
     const int remaining = m_refCount - 1;
     const bool last = (m_refCount == 1);
     m_refCount = remaining;
@@ -44,7 +44,7 @@ int AbilityGLComp::release()
  
  
 void* AbilityGLComp::queryInterface(unsigned int iid) const
-{
+/* RECON: different 33:24200 */ {
     if (iid == IID_IBase || iid == IID_IObjectComponent || iid == IID_IAbilityGLComp)
         return const_cast<AbilityGLComp*>(this);
     return 0;
@@ -77,3 +77,4 @@ bool AbilityGLComp::hasUpdate()
 }  
 }  
 }  
+/* RECON: missing 33:51226 dice::hfe::world::IObjectComponent::destroy */

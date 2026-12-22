@@ -1,4 +1,4 @@
-#line 1 "Game/Objects/Weapons/TargetComponents/TargetComp.cpp"
+/* RECON: partial 33:2431 */ #line 1 "Game/Objects/Weapons/TargetComponents/TargetComp.cpp"
  
  
  
@@ -34,7 +34,7 @@ namespace world {
 namespace {
 
 IPlayerControlObject* findPlayerControlObject(IObject* object)
-{
+/* RECON: unverified */ {
     for (; object; object = object->getParent())
     {
         IPlayerControlObject* const result = static_cast<IPlayerControlObject*>(
@@ -49,7 +49,7 @@ IPlayerControlObject* findPlayerControlObject(IObject* object)
  
  
 void geometrySetConnectionEffect(void* geometry, int enabled)
-{
+/* RECON: unverified */ {
 #if defined(_MSC_VER)
     typedef void (__thiscall *Method)(void*, int);
     const unsigned int slot = 0xD4 / 4;
@@ -78,7 +78,7 @@ TargetComp::TargetComp(TargetCompTemplate* objectTemplate)
     , m_zoomed(false)
     , m_allowTargetSeek(false)
     , m_targetTemplate(objectTemplate)
-{
+/* RECON: different 33:24260 33:56685 */ {
     m_refCount = 1;
     m_targetPoint.x = 0.0f;
     m_targetPoint.y = 0.0f;
@@ -88,7 +88,7 @@ TargetComp::TargetComp(TargetCompTemplate* objectTemplate)
  
  
 TargetComp::~TargetComp()
-{
+/* RECON: different 33:15981 33:53564 33:59218 */ {
 }
 
 void TargetComp::addRef() { ++m_targetRefCount; }
@@ -103,7 +103,7 @@ int TargetComp::release()
 }
 
 void* TargetComp::queryInterface(unsigned int iid) const
-{
+/* RECON: different 33:60181 */ {
     TargetComp* const self = const_cast<TargetComp*>(this);
     if (iid == IID_IBase || iid == IID_IObjectComponent)
         return self;
@@ -115,7 +115,7 @@ void* TargetComp::queryInterface(unsigned int iid) const
 unsigned int TargetComp::getInterfaceID() const { return IID_IWeaponTargetComp; }
 
 void TargetComp::initComponent(WeaponInitEvent&)
-{
+/* RECON: different 33:25987 */ {
     if (!m_targetTemplate->getOnLockChangeToWeaponName().empty())
     {
         IObject* const parent = firearm()->getParent();
@@ -153,7 +153,7 @@ void TargetComp::initComponent(WeaponInitEvent&)
 bool TargetComp::preUpdate() { return false; }
 
 void TargetComp::updateComponent(float, unsigned int)
-{
+/* RECON: different 33:40130 */ {
     IObject* const target = getTargetObject();
     if (target)
     {
@@ -204,7 +204,7 @@ bool TargetComp::isSelectable() const { return true; }
 void TargetComp::fireStop(bool) {}
 
 bool TargetComp::requestFire(bool released, bool)
-{
+/* RECON: different 33:66807 */ {
     if (released || !m_onLockWeapon)
         return true;
     if (m_onLockWeaponLastTick == static_cast<unsigned int>(WorldPref::getTickCount()))
@@ -248,7 +248,7 @@ void TargetComp::postChangeTarget(IObject*) {}
 void TargetComp::projectileWasReset(IObject*) {}
 
 void TargetComp::enable()
-{
+/* RECON: different 33:52212 */ {
     IPlayer* const player = firearm()->getPlayer();
     if (player && getTargetObject())
         static_cast<TargetObject*>(getTargetObject())->setTargetPlayerId(player->getId());
@@ -275,7 +275,7 @@ void TargetComp::setWeaponState(unsigned int state)
 }
 
 unsigned int TargetComp::getWeaponState() const
-{
+/* RECON: different 33:64306 */ {
     if (m_targetTemplate->getTargetSystem() == TSWireGuided)
         return m_targetLock ? 1u : 0u;
     return 0;
@@ -302,7 +302,7 @@ bool TargetComp::hasTargetLock() const
 }
 
 void TargetComp::setTargetObject(IObject* target, bool locked, IObject* vehicle)
-{
+/* RECON: different 33:47107 */ {
     const bool lockChanged = m_targetLock != locked && (target || !locked);
     const bool targetChanged = target != getTargetObject() || vehicle != m_lockVehicle.get();
 
@@ -336,7 +336,7 @@ bool TargetComp::getSignalChangeTarget()
 void TargetComp::setCurrentProjectile(IObject*) {}
 
 int TargetComp::getTargetObjectNetworkId() const
-{
+/* RECON: different 33:59895 */ {
     IObject* const target = getTargetObject();
     return target ? static_cast<TargetObject*>(target)->getTargetObjectId() : 0;
 }
@@ -344,7 +344,7 @@ int TargetComp::getTargetObjectNetworkId() const
  
  
 int TargetComp::getTargetType() const
-{
+/* RECON: different 33:67822 */ {
     IObjectTemplate* const projectileTemplate = firearm()->getProjectileTemplate();
     if (!projectileTemplate)
         return 0;
@@ -361,7 +361,7 @@ int TargetComp::getTargetSystem() const
 
  
 float TargetComp::getMaxTargetDistance() const
-{
+/* RECON: different 33:37480 */ {
     const float authored = m_targetTemplate->getMaxDistance();
     IObjectTemplate* const projectileTemplate = firearm()->getProjectileTemplate();
     if (!projectileTemplate)
@@ -382,14 +382,14 @@ bool TargetComp::hasMissileConnection() const
 }
 
 io::PlayerInputMap TargetComp::getTargetInput() const
-{
+/* RECON: different 33:35805 */ {
     return m_targetTemplate->getTargetInput();
 }
 
 bool TargetComp::getLaunched() { return false; }
 
 void TargetComp::lockVehicle(IObject* vehicle)
-{
+/* RECON: different 33:56295 */ {
     if (!vehicle && !m_lockVehicle.get())
         return;
 
@@ -441,7 +441,7 @@ void TargetCompTemplate::addRef() { ++m_refCount; }
 int TargetCompTemplate::getRef() { return m_refCount; }
 
 int TargetCompTemplate::release()
-{
+/* RECON: different 33:22272 */ {
     int remaining = m_refCount; --remaining; m_refCount = remaining;
     if (remaining == 0)
         delete this;
@@ -449,7 +449,7 @@ int TargetCompTemplate::release()
 }
 
 void* TargetCompTemplate::queryInterface(unsigned int iid) const
-{
+/* RECON: different 33:57756 */ {
     TargetCompTemplate* const self = const_cast<TargetCompTemplate*>(this);
     if (iid == IID_IBase || iid == IID_IObjectTemplateComponent || iid == IID_IWeaponCompTemplate)
         return static_cast<IObjectTemplateComponent*>(self);
@@ -476,7 +476,7 @@ void TargetCompTemplate::setOnLockChangeToWeapon(bool enabled, std::string weapo
 }
 
 bool TargetCompTemplate::makeScript(io::IStream* stream)
-{
+/* RECON: different 33:29249 */ {
     std::ostringstream script;
     if (m_targetInput != io::PINone)
         script << "ObjectTemplate.target.targetInput " << m_targetInput << std::endl;
@@ -508,7 +508,7 @@ bool TargetCompTemplate::makeScript(io::IStream* stream)
 
  
 std::ostream& operator<<(std::ostream& stream, TargetSystem value)
-{
+/* RECON: different 33:30360 */ {
     switch (value)
     {
     case TSNone:        stream << "TSNone";        break;
@@ -523,7 +523,7 @@ std::ostream& operator<<(std::ostream& stream, TargetSystem value)
 }
 
 std::istream& operator>>(std::istream& stream, TargetSystem& value)
-{
+/* RECON: different 33:16877 */ {
     std::string token;
     stream >> token;
     if (token.length() == 1)
@@ -545,3 +545,7 @@ std::istream& operator>>(std::istream& stream, TargetSystem& value)
 }  
 }  
 }  
+/* RECON: missing 33:12813 dice::hfe::world::IWeaponTargetComp::~IWeaponTargetComp */
+/* RECON: missing 33:21492 dice::hfe::world::IWeaponTargetComp::~IWeaponTargetComp */
+/* RECON: missing 33:47494 dice::hfe::world::IWeaponTargetComp::postChangeTarget */
+/* RECON: missing 33:66149 dice::hfe::world::IWeaponTargetComp::stoppedTracking */

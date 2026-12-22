@@ -1,4 +1,4 @@
-#line 1 "Sound/SoundEngine/SoundTrigger.h"
+/* RECON: partial */ #line 1 "Sound/SoundEngine/SoundTrigger.h"
 
  
  
@@ -26,8 +26,8 @@ public:
     void   addTrigger(ISoundTemplate* t);            
     void   setTrigger(Sound* s);                     
      
-    Sound* getTrigger() const { return m_current; }
-    int    numTriggers() const { return (int) m_triggers.size(); }
+    Sound* getTrigger() const /* RECON: unverified */ { return m_current; }
+    int    numTriggers() const /* RECON: unverified */ { return (int) m_triggers.size(); }
     void   removeTrigger(ISoundTemplate* t);
     void   removeAll();
     void   sort();                                   

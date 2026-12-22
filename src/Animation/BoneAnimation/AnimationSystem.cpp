@@ -1,4 +1,4 @@
-#line 1 "Animation/BoneAnimation/AnimationSystem.cpp"
+/* RECON: partial 33:3154 */ #line 1 "Animation/BoneAnimation/AnimationSystem.cpp"
 
 #include "AnimationSystem.h"
 
@@ -62,7 +62,7 @@ AnimationSystemTemplate::AnimationSystemTemplate()
     , m_bundleManager(0)
     , m_cameraSpring(0)
     , m_refCount(0)                        
-{
+/* RECON: different 33:21240 33:30182 */ {
      
 }
 
@@ -70,7 +70,7 @@ AnimationSystemTemplate::AnimationSystemTemplate()
  
 
 AnimationSystemTemplate::~AnimationSystemTemplate()
-{
+/* RECON: different 33:22149 33:38507 33:42052 */ {
     delete m_triggerManager;                   
     delete m_bundleManager;
      
@@ -86,7 +86,7 @@ void AnimationSystemTemplate::addRef()
  
 
 int AnimationSystemTemplate::release()
-{
+/* RECON: different 33:43776 */ {
     const bool wasLast = (m_refCount == 1);
     const int remaining = --m_refCount;
     if (wasLast)
@@ -104,12 +104,12 @@ AnimationSystem* AnimationSystemTemplate::makeInstance()
  
 
 const std::string& AnimationSystemTemplate::getPath() const
-{
+/* RECON: unverified 33:54893 */ {
     return animationSystemTemplateManager->getPath(this);
 }
 
 CameraSpring* AnimationSystemTemplate::getCameraSpring() const { return m_cameraSpring; }
-bool AnimationSystemTemplate::getUseCameraSpring() const { return m_cameraSpring != 0; }
+bool AnimationSystemTemplate::getUseCameraSpring() const /* RECON: unverified */ { return m_cameraSpring != 0; }
 
  
  
@@ -117,7 +117,7 @@ bool AnimationSystemTemplate::getUseCameraSpring() const { return m_cameraSpring
  
  
 void AnimationSystemTemplate::setUseCameraSpring(bool use)
-{
+/* RECON: different 33:52738 */ {
     if (use)
     {
         if (!m_cameraSpring)
@@ -142,7 +142,7 @@ void AnimationSystemTemplate::saveActive()
  
 
 bool AnimationSystemTemplate::loadScript(const std::string& path)
-{
+/* RECON: different 33:33953 */ {
     if (m_bundleManager)
         return false;                          
 
@@ -179,7 +179,7 @@ bool AnimationSystemTemplate::loadScript(const std::string& path)
  
 
 void AnimationSystemTemplate::save(const std::string& path)
-{
+/* RECON: different 33:68397 */ {
     hfe::io::File file;
     file.open(path, static_cast<hfe::io::IFileSystem::FileMode>(0),
               hfe::io::IFileSystem::FILEACCESS_2, 0);
@@ -198,7 +198,7 @@ void AnimationSystemTemplate::save(const std::string& path)
  
 
 bool AnimationSystemTemplate::reloadScript()
-{
+/* RECON: different 33:67108 */ {
     delete m_triggerManager;                   
     delete m_bundleManager;
 
@@ -219,7 +219,7 @@ AnimationSystemTemplateManager::AnimationSystemTemplateManager()
     : m_deferLoading(true)                     
     , m_active(0)                              
     , m_playbackModifier(1.0f)                 
-{
+/* RECON: different 33:59708 33:63063 */ {
     if (m_deferLoading
         && !hfe::eventManager->registerEventHandler(static_cast<hfe::EventCategory>(5), this, 0))
     {
@@ -233,7 +233,7 @@ AnimationSystemTemplateManager::AnimationSystemTemplateManager()
 
  
 AnimationSystemTemplateManager::~AnimationSystemTemplateManager()
-{
+/* RECON: different 33:15451 33:19246 33:39064 */ {
     if (m_deferLoading)
         hfe::eventManager->unregisterEventHandler(static_cast<hfe::EventCategory>(5), this);
 
@@ -250,7 +250,7 @@ AnimationSystemTemplateManager::~AnimationSystemTemplateManager()
  
 
 void AnimationSystemTemplateManager::create(const std::string& path)
-{
+/* RECON: different 33:15465 */ {
     static const char* const kStubLine = "animationSystem.createTrigger Trigger completeTree";
 
     hfe::io::File file;
@@ -268,7 +268,7 @@ void AnimationSystemTemplateManager::create(const std::string& path)
  
 
 AnimationSystemTemplate* AnimationSystemTemplateManager::load(const std::string& name)
-{
+/* RECON: different 33:33020 */ {
     std::map<std::string, AnimationSystemTemplate*, hfe::NoCaseStringCompare>::iterator it =
         m_templates.find(name);
     if (it != m_templates.end())
@@ -321,7 +321,7 @@ int AnimationSystemTemplateManager::release(IAnimationSystemTemplate* templ)
  
  
 void AnimationSystemTemplateManager::setActiveSystem(const std::string& name)
-{
+/* RECON: different 33:41174 */ {
     std::map<std::string, AnimationSystemTemplate*, hfe::NoCaseStringCompare>::iterator it =
         m_templates.find(name);
     setActive(it == m_templates.end() ? 0 : it->second);
@@ -331,7 +331,7 @@ void AnimationSystemTemplateManager::setActiveSystem(const std::string& name)
  
 
 const std::string& AnimationSystemTemplateManager::getActiveSystem() const
-{
+/* RECON: different 33:60736 */ {
     static const std::string s_noActiveSystem;
 
     if (!m_active)
@@ -348,7 +348,7 @@ const std::string& AnimationSystemTemplateManager::getActiveSystem() const
 }
 
 const std::string& AnimationSystemTemplateManager::getPath(const IAnimationSystemTemplate* templ) const
-{
+/* RECON: different 33:19240 */ {
     static const std::string s_noPath;
 
     if (!templ)
@@ -372,7 +372,7 @@ float AnimationSystemTemplateManager::getPlaybackModifier() const { return m_pla
  
 
 void AnimationSystemTemplateManager::hide()
-{
+/* RECON: unverified 33:35483 */ {
     setActive(0);                              
     valueHolderManager->setActive(0);
      
@@ -384,7 +384,7 @@ void AnimationSystemTemplateManager::hide()
 
 void AnimationSystemTemplateManager::handleEvent(hfe::EventCategory category, unsigned int id,
                                                  hfe::EventNode*  , void*  )
-{
+/* RECON: different 33:43437 */ {
     if (category != hfe::ECCore || id != 3)       
         return;
 
@@ -430,7 +430,7 @@ float* const anim_smoothSet = hfe::Vars::getFloat("anim_smoothSet", 10.0f);
  
  
 float signOf(float v)
-{
+/* RECON: unverified */ {
     float sign = 1.0f;
     if (v <= 0.0f)
     {
@@ -469,7 +469,7 @@ AnimationSystem::AnimationSystem(AnimationSystemTemplate& templ)
     , m_needsInit(true)                    
     , m_forceTimeSet(false)
     , m_reenableTime(-1.0)
-{
+/* RECON: different 33:25385 33:50432 */ {
     m_movement.x = 0.0f;     m_movement.y = 0.0f;     m_movement.z = 0.0f;        
     m_movementRate.x = 0.0f; m_movementRate.y = 0.0f; m_movementRate.z = 0.0f;    
     m_look.x = 0.0f;         m_look.y = 0.0f;         m_look.z = 0.0f;            
@@ -479,7 +479,7 @@ AnimationSystem::AnimationSystem(AnimationSystemTemplate& templ)
  
  
 AnimationSystem::~AnimationSystem()
-{
+/* RECON: different 33:16250 33:32269 33:60395 */ {
     for (std::list<BundlePlayer*>::iterator it = m_players.begin(); it != m_players.end(); ++it)
         releaseBundlePlayer(*it);
     m_players.clear();
@@ -489,12 +489,12 @@ AnimationSystem::~AnimationSystem()
  
 
 void AnimationSystem::init()
-{
+/* RECON: different 33:41165 */ {
     m_needsInit = false;
     m_postRootTrigger = m_template->getTriggerManager()->getTriggerByName(std::string("postRoot"), false);
 }
 
-AnimationSystemTemplate* AnimationSystem::getTemplate() { return m_templateAgain; }
+AnimationSystemTemplate* AnimationSystem::getTemplate() /* RECON: unverified */ { return m_templateAgain; }
 
 
  
@@ -521,7 +521,7 @@ void AnimationSystem::reset()
  
 
 void AnimationSystem::disable(bool disable_)
-{
+/* RECON: unverified 33:48867 */ {
     if (disable_)
     {
         m_reenableTime = hfe::g_system->getExactTime() + 0.3;    
@@ -548,7 +548,7 @@ void AnimationSystem::releaseBundlePlayer(BundlePlayer* player)
  
  
 void AnimationSystem::stopAllPlaying()
-{
+/* RECON: different 33:32755 */ {
     for (std::list<BundlePlayer*>::iterator it = m_players.begin(); it != m_players.end(); ++it)
         releaseBundlePlayer(*it);
     m_players.clear();
@@ -570,7 +570,7 @@ void AnimationSystem::setFadeInTime(Trigger* trigger)
  
 
 void AnimationSystem::applyOnSkeleton(Skeleton* skeleton, bool postTrigger)
-{
+/* RECON: different 33:22739 */ {
     skeleton->m_float00 = m_weight;                   
 
     for (std::list<BundlePlayer*>::iterator it = m_players.begin(); it != m_players.end(); ++it)
@@ -582,19 +582,19 @@ void AnimationSystem::applyOnSkeleton(Skeleton* skeleton, bool postTrigger)
 
  
 float AnimationSystem::getIdleTime()
-{
+/* RECON: unverified */ {
     return m_inPostTrigger ? m_postIdleTime : m_idleTime;
 }
 
  
-void AnimationSystem::setTriggerMessage(unsigned int mask)     { m_triggerMessages |= mask; }
-void AnimationSystem::setTriggerOnceMessage(unsigned int mask) { m_triggerOnceMessages |= mask; }
-void AnimationSystem::clearTriggerMessage(unsigned int mask)   { m_triggerMessages &= ~mask; }
+void AnimationSystem::setTriggerMessage(unsigned int mask)     /* RECON: different 33:61481 */ { m_triggerMessages |= mask; }
+void AnimationSystem::setTriggerOnceMessage(unsigned int mask) /* RECON: different 33:40273 */ { m_triggerOnceMessages |= mask; }
+void AnimationSystem::clearTriggerMessage(unsigned int mask)   /* RECON: different 33:18638 */ { m_triggerMessages &= ~mask; }
 
  
  
-void  AnimationSystem::setForceTime(float t) { m_forceTimeSet = true; m_forceTime = t; }
-float AnimationSystem::getForceTime()        { return m_forceTime; }
+void  AnimationSystem::setForceTime(float t) /* RECON: different 33:51299 */ { m_forceTimeSet = true; m_forceTime = t; }
+float AnimationSystem::getForceTime()        /* RECON: unverified */ { return m_forceTime; }
 
 
  
@@ -602,7 +602,7 @@ float AnimationSystem::getForceTime()        { return m_forceTime; }
  
 
 void AnimationSystem::getPlayingAnimationLength(float& length, float& time, bool movementOnly)
-{
+/* RECON: different 33:16930 */ {
     length = -1.0f;
     time   = -1.0f;
 
@@ -640,7 +640,7 @@ void AnimationSystem::getPlayingAnimationLength(float& length, float& time, bool
  
 
 void AnimationSystem::setActiveTrigger(const std::string& name, bool lock)
-{
+/* RECON: different 33:31711 */ {
     if (m_locked)
         return;
 
@@ -654,7 +654,7 @@ void AnimationSystem::setActiveTrigger(const std::string& name, bool lock)
 }
 
 bool AnimationSystem::playTrigger(const std::string& name, bool exclusive)
-{
+/* RECON: different 33:54181 */ {
     if (m_locked)
         return false;
 
@@ -674,7 +674,7 @@ bool AnimationSystem::playTrigger(const std::string& name, bool exclusive)
  
  
 bool AnimationSystem::playPostTrigger(const std::string& name, bool exclusive)
-{
+/* RECON: different 33:40036 */ {
     if (m_locked || m_playing)
         return false;
 
@@ -693,7 +693,7 @@ bool AnimationSystem::playPostTrigger(const std::string& name, bool exclusive)
  
 
 void AnimationSystem::update(hfe::world::IObject* object, float dt)
-{
+/* RECON: different 33:32433 */ {
     if (m_needsInit)
         init();
 
@@ -832,7 +832,7 @@ void AnimationSystem::update(hfe::world::IObject* object, float dt)
 
 BundlePlayer* AnimationSystem::playBundle(Trigger* trigger, Bundle* bundle, int prio,
                                           float parameter, float speed)
-{
+/* RECON: different 33:45990 */ {
     if (prio > 9000)
         stopAllPlaying();
 
@@ -883,7 +883,7 @@ void AnimationSystem::copyStateToSystem(IAnimationSystem* other, bool copyPose)
  
 
 void AnimationSystem::setTriggerPose(unsigned int pose)
-{
+/* RECON: different 33:45249 */ {
     const unsigned int current = m_triggerPose;
     if (pose == current)
         return;
@@ -921,7 +921,7 @@ void AnimationSystem::setTriggerPose(unsigned int pose)
 
 void AnimationSystem::setTriggerMovement(float dt, const hfe::Vec3& direction, float speed,
                                          const hfe::Vec3& look)
-{
+/* RECON: different 33:47740 */ {
     if (dt <= 0.0f)
     {
         m_movementSpeed = speed;
@@ -1003,7 +1003,7 @@ void AnimationSystem::setTriggerMovement(float dt, const hfe::Vec3& direction, f
  
 
 void AnimationSystem::syncMovementAnimations(const IAnimationSystem* other)
-{
+/* RECON: different 33:29915 */ {
     if (*anim_skipSync)
         return;
 
@@ -1041,7 +1041,7 @@ void AnimationSystem::syncMovementAnimations(const IAnimationSystem* other)
 
  
 std::string AnimationSystemTemplateManager::list()
-{
+/* RECON: different 33:30900 */ {
     std::stringstream output;
     for (__typeof__(m_templates.begin()) it = m_templates.begin(); it != m_templates.end(); ++it)
         output << it->first << "\n";
@@ -1050,3 +1050,5 @@ std::string AnimationSystemTemplateManager::list()
 
 }  
 }  
+/* RECON: missing 33:59004 dice::anim::AnimationSystem::getTemplate */
+/* RECON: missing 33:67415 dice::anim::AnimationSystem::getForceTime */

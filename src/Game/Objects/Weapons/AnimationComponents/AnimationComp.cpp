@@ -1,4 +1,4 @@
-#line 1 "Game/Objects/Weapons/AnimationComponents/AnimationComp.cpp"
+/* RECON: partial 33:2439 */ #line 1 "Game/Objects/Weapons/AnimationComponents/AnimationComp.cpp"
  
  
  
@@ -17,13 +17,13 @@ namespace hfe {
 namespace world {
 
 IWeaponAnimationComp::~IWeaponAnimationComp()
-{
+/* RECON: different 33:22852 33:23330 */ {
 }
 
 AnimationComp::AnimationComp(AnimationCompTemplate* objectTemplate)
     : m_activeAnimationSystem(0)
     , m_animationTemplate(objectTemplate)
-{
+/* RECON: different 33:29888 33:31450 */ {
      
      
     WeaponComp::m_refCount = 1;
@@ -31,7 +31,7 @@ AnimationComp::AnimationComp(AnimationCompTemplate* objectTemplate)
 
  
 AnimationComp::~AnimationComp()
-{
+/* RECON: different 33:30700 33:40707 33:56974 */ {
 }
 
 unsigned int AnimationComp::getInterfaceID() const { return IID_IWeaponAnimationComp; }
@@ -83,7 +83,7 @@ void AnimationComp::setActiveAnimationSystem(anim::IAnimationSystem* system)
 }
 
 void AnimationComp::updateOnZooming(int zoom)
-{
+/* RECON: different 33:37318 */ {
     if (!m_animationTemplate->getAnimateOnZoom() || !m_activeAnimationSystem)
         return;
 
@@ -123,7 +123,7 @@ void* AnimationCompTemplate::queryImplementation(unsigned int classId)
 }
 
 bool AnimationCompTemplate::makeScript(io::IStream* stream)
-{
+/* RECON: different 33:27817 */ {
     std::ostringstream script;
     if (!m_animateOnZoom)
         script << "ObjectTemplate.animation.animateOnZoom " << m_animateOnZoom << std::endl;

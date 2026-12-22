@@ -1,4 +1,4 @@
-#line 1 "Game/HudInformationLayer.h"
+/* RECON: partial */ #line 1 "Game/HudInformationLayer.h"
  
 #ifndef GAME_HUDINFORMATIONLAYER_H
 #define GAME_HUDINFORMATIONLAYER_H
@@ -68,7 +68,7 @@ private:
     template<class T> struct Storage {
         std::map<int, T*> values;
         typename std::map<int, T*>::iterator current;  
-        Storage() : current() {}
+        Storage() : current() /* RECON: unverified */ {}
     };
     template<class T> int registerValue(Storage<T>&, const std::string&, T*, int);
     template<class T> T* findValue(Storage<T>&, int);

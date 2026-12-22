@@ -1,4 +1,4 @@
-#line 1 "External/GameSpy/chat/chatCrypt.c"
+/* RECON: partial 33:4814 */ #line 1 "External/GameSpy/chat/chatCrypt.c"
 #include "chatCrypt.h"
 
 #define swap_byte(x,y) t = *(x); *(x) = *(y); *(y) = t

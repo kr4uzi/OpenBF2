@@ -1,4 +1,4 @@
-#line 1 "Game/GameLogic/TicketHistory.h"
+/* RECON: partial */ #line 1 "Game/GameLogic/TicketHistory.h"
  
  
 
@@ -30,9 +30,9 @@ struct TicketHistory
 
          
          
-        Ticket() {}
+        Ticket() /* RECON: unverified */ {}
          
-        Ticket(const Ticket&) {}
+        Ticket(const Ticket&) /* RECON: unverified */ {}
     };
 
     std::vector<Ticket> tickets;                      

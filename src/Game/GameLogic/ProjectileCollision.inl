@@ -1,4 +1,4 @@
-#line 1 "Game/GameLogic/ProjectileCollision.inl"
+/* RECON: partial */ #line 1 "Game/GameLogic/ProjectileCollision.inl"
  
 
 (void)faceA;
@@ -18,18 +18,18 @@ float ricochetFraction=0;
 int collisionType=1;
 bool queryType=hitObject && hitObject!=projectile;
 if(!queryType)
-{
+/* RECON: unverified */ {
     const float speed=projectile_collision_arithmetic::detonationSpeed(velocity);
     const float minimum=gp->getMinDetonationSpeed();
     queryType=!(((minimum))>((speed)));
 }
 if(queryType)
-{
+/* RECON: unverified */ {
     collisionType=gp->getDefaultCollisionType(materialB);
     if(!collisionType)collisionType=calculateCollisionType(normal,unitVelocity,materialA,materialB,ricochetFraction)?1:0;
 }
 if(hitObject)
-{
+/* RECON: unverified */ {
     IArmorGLComp* const armor=findArmor(hitObject);
     if(armor)
     {
@@ -68,14 +68,14 @@ if(hitObject)
 else
 {
     if(playImpact)
-    {
+    /* RECON: unverified */ {
         gp->setPlayedImpactEffectAtTick(tick);
         doProjectileImpact(materialA,materialB,static_cast<MaterialCollisionType>(collisionType),
             contact,normal,unitVelocity,proj,projectile,0,0,false,faceB);
     }
     ai::IBFCollisionHandler* const collision=static_cast<ai::IBFCollisionHandler*>(ai::CommonSingletonServer::m_iBFCollisionHandler);
     if(collision)
-    {
+    /* RECON: unverified */ {
         IPlayer* const owner=gp->getPlayer();
         const int ownerId=owner?owner->getId():-1;
         collision->handleProjectileMiss(ownerId,projectile,projectile->getObjectId(),contact);
@@ -88,7 +88,7 @@ else if(!collisionType)
 IPlayer* const owner=getPlayer(gp->getPlayer());
 IArmorGLComp* const hitArmor=hitObject?findArmor(hitObject):0;
 if(hitArmor && owner && damaged)
-{
+/* RECON: unverified */ {
     IPlayerControlObject* const pco=findPco(getRootParent(hitArmor->getObject()));
     if(pco)
     {

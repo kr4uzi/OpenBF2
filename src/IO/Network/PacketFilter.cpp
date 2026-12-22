@@ -1,4 +1,4 @@
-#line 1 "IO/Network/PacketFilter.cpp"
+/* RECON: partial 33:4638 */ #line 1 "IO/Network/PacketFilter.cpp"
  
 
 #include "PacketFilter.h"
@@ -18,12 +18,12 @@ FilteringAgent::~FilteringAgent()
  
 PacketFilter::PacketFilter()
     : m_agents(1, static_cast<AgentData*>(0))        
-{
+/* RECON: different 33:13376 33:37020 */ {
 }
 
  
 PacketFilter::~PacketFilter()
-{
+/* RECON: different 33:48214 33:51690 */ {
     AgentData* const data = m_agents[0];
     if (data)
         delete data;
@@ -32,7 +32,7 @@ PacketFilter::~PacketFilter()
  
  
 void PacketFilter::registerAgent(FilteredPacketType type, FilteringAgent* agent)
-{
+/* RECON: different 33:19450 */ {
     m_processMutex.lock();                               
 
     AgentData* data = new AgentData;                     
@@ -46,7 +46,7 @@ void PacketFilter::registerAgent(FilteredPacketType type, FilteringAgent* agent)
 
  
 PacketFilter::AgentData::~AgentData()
-{
+/* RECON: different 33:29280 33:63788 */ {
     for (std::list<StoredPacket>::iterator i = m_packetList.begin();
          i != m_packetList.end(); ++i)
     {
@@ -61,7 +61,7 @@ PacketFilter::AgentData::~AgentData()
  
 void PacketFilter::AgentData::bufferPacket(const unsigned char* src, unsigned int size,
                                            const char* name)
-{
+/* RECON: different 33:52414 */ {
     void* copy = malloc(size);
     if (!copy)
         return;                                          
@@ -83,7 +83,7 @@ void PacketFilter::AgentData::bufferPacket(const unsigned char* src, unsigned in
  
  
 bool PunkBusterFilterAgent::match(const unsigned char* data, unsigned int size)
-{
+/* RECON: different 33:50547 */ {
      
     static const unsigned char header[7] = { 0xFF, 0xFF, 0xFF, 0xFF, 'P', 'B', '_' };
 
@@ -91,7 +91,7 @@ bool PunkBusterFilterAgent::match(const unsigned char* data, unsigned int size)
 }
 
 bool PacketFilter::processPacket(const unsigned char* data, unsigned int size)
-{
+/* RECON: different 33:52871 */ {
     m_processMutex.lock();
 
     AgentData* const d = m_agents[0];                    
@@ -104,7 +104,7 @@ bool PacketFilter::processPacket(const unsigned char* data, unsigned int size)
  
 void PacketFilter::storePacket(const unsigned char* data, unsigned int size,
                                FilteredPacketType type, const char* name)
-{
+/* RECON: different 33:54372 */ {
     m_processMutex.lock();
 
     AgentData* const d = m_agents[type];                 
@@ -117,7 +117,7 @@ void PacketFilter::storePacket(const unsigned char* data, unsigned int size,
  
  
 void PacketFilter::getPackets(FilteredPacketType type, std::list<StoredPacket>* out)
-{
+/* RECON: unverified */ {
     if (!out->empty())                                   
         out->clear();
 

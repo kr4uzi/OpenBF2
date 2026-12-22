@@ -19,6 +19,14 @@
     {
       "new": "int  Trigger::release()\n{\n    int r = m_refCount; --r; m_refCount = r;\n",
       "old": "int  Trigger::release()\n{\n    const int r = --m_refCount;\n"
+    },
+    {
+      "new": "    const float elapsed = static_cast<float>(WorldPref::getTickCount()) * WorldPref::getTickTime();\n    (void)elapsed;\n    m_lastTriggerTick = WorldPref::getTickCount();\n",
+      "old": "    WorldPref::getTickCount();\n    WorldPref::getTickTime();\n    m_lastTriggerTick = WorldPref::getTickCount();\n"
+    },
+    {
+      "new": "        getAllPlayers(object, players);\n        const bool hasPlayers = players.size() > 0;\n        return hasPlayers;\n",
+      "old": "        getAllPlayers(object, players);\n        return players.size() > 0;\n"
     }
   ],
   "version": 1

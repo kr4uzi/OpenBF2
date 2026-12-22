@@ -1,4 +1,4 @@
-#line 1 "Game/GameEvents/MedalEvent.h"
+/* RECON: partial */ #line 1 "Game/GameEvents/MedalEvent.h"
  
  
  
@@ -30,8 +30,8 @@ public:
      
      
     MedalEvent(world::Medal medal, int field14, int field10);
-    MedalEvent() : m_medal(0), m_field10(0), m_field14(0) {}     
-    virtual ~MedalEvent() {}
+    MedalEvent() : m_medal(0), m_field10(0), m_field14(0) /* RECON: unverified */ {}     
+    virtual ~MedalEvent() /* RECON: unverified */ {}
 
     virtual int  getType() const;                             
     virtual void executeClient();

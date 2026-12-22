@@ -1,4 +1,4 @@
-#line 1 "Game/Main/BF2FrameInterpolator.h"
+/* RECON: partial */ #line 1 "Game/Main/BF2FrameInterpolator.h"
  
  
  
@@ -23,7 +23,7 @@ class BF2FrameInterpolator
 {
 public:
     BF2FrameInterpolator();                           
-    ~BF2FrameInterpolator() {}                        
+    ~BF2FrameInterpolator() /* RECON: unverified */ {}                        
                                                       
                                                       
     void update(int ticks);                           
@@ -46,7 +46,7 @@ public:
      
      
      
-    float getInterpolationFraction() const { return m_fraction; }    
+    float getInterpolationFraction() const /* RECON: unverified */ { return m_fraction; }    
 
 private:
      

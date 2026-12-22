@@ -1,4 +1,4 @@
-#line 1 "Core/Registry.cpp"
+/* RECON: partial 33:3917 */ #line 1 "Core/Registry.cpp"
  
 #include "Registry.h"
 
@@ -52,7 +52,7 @@ Registry rinstance;
 bool readRegistryString(RegKeyCategory category, const std::string& name,
                         const std::string& defaultValue, std::string& output,
                         const std::string& modName)
-{
+/* RECON: unverified */ {
     const HKEY root = category == RegKeyLocalMachine ? HKEY_LOCAL_MACHINE : HKEY_CURRENT_USER;
     HKEY key = 0;
     std::string path = "SOFTWARE\\Electronic Arts\\EA Games\\Battlefield 2";
@@ -118,14 +118,14 @@ Registry* registry = &rinstance;
 namespace registryFile {
 namespace {
 std::string trim(const std::string& text)
-{
+/* RECON: unverified */ {
     const __typeof__(text.find_first_not_of(" \t\r")) first = text.find_first_not_of(" \t\r");
     return first == std::string::npos ? std::string() :
         text.substr(first, text.find_last_not_of(" \t\r") - first + 1);
 }
 
 std::string fold(std::string text)
-{
+/* RECON: unverified */ {
     for (__typeof__((text).begin()) ir0_2853=(text).begin(), er0_2853=(text).end(); ir0_2853!=er0_2853; ++ir0_2853) if (bool fr0_2853=false) {} else for (char& c=*ir0_2853; !fr0_2853; fr0_2853=true)
         if (c >= 'A' && c <= 'Z')
             c += 'a' - 'A';
@@ -133,14 +133,14 @@ std::string fold(std::string text)
 }
 
 std::string keyPath(RegKeyCategory category, const std::string& path)
-{
+/* RECON: unverified */ {
     return fold(std::string(category == RegKeyLocalMachine ?
         "HKEY_LOCAL_MACHINE\\" : "HKEY_CURRENT_USER\\") + path);
 }
 }  
 
 Values parse(const std::string& text, const char* sourceName)
-{
+/* RECON: unverified */ {
     Values values;
      
     std::istringstream input(text.compare(0, 3, "\xEF\xBB\xBF") == 0 ? text.substr(3) : text);
@@ -171,7 +171,7 @@ Values parse(const std::string& text, const char* sourceName)
 
 bool readValue(const Values& values, RegKeyCategory category, const std::string& path,
                const std::string& name, std::string& output)
-{
+/* RECON: unverified */ {
     const __typeof__(values.find(keyPath(category, path) + "\\" +
                                    (name.empty() ? "@" : fold(name)))) found = values.find(keyPath(category, path) + "\\" +
                                    (name.empty() ? "@" : fold(name)));
@@ -182,7 +182,7 @@ bool readValue(const Values& values, RegKeyCategory category, const std::string&
 }
 
 bool keyExists(const Values& values, RegKeyCategory category, const std::string& path)
-{
+/* RECON: unverified */ {
     const std::string prefix = keyPath(category, path) + "\\";
     const __typeof__(values.lower_bound(prefix)) found = values.lower_bound(prefix);
     return found != values.end() && found->first.compare(0, prefix.size(), prefix) == 0;
@@ -190,7 +190,7 @@ bool keyExists(const Values& values, RegKeyCategory category, const std::string&
 
 bool readGameValue(const Values& values, RegKeyCategory category, const std::string& name,
                    const std::string& modName, std::string& output)
-{
+/* RECON: unverified */ {
     const std::string path = std::string("SOFTWARE\\Electronic Arts\\EA Games\\") +
         (modName.empty() ? "Battlefield 2" : modName);
     return readValue(values, category, path, name, output) ||
@@ -199,7 +199,7 @@ bool readGameValue(const Values& values, RegKeyCategory category, const std::str
 
 #ifdef _WIN32
 bool unprotect(const std::string& blob, std::string& text)
-{
+/* RECON: unverified */ {
     DATA_BLOB input;
     input.pbData = reinterpret_cast<BYTE*>(const_cast<char*>(blob.data()));
     input.cbData = static_cast<DWORD>(blob.size());
@@ -219,7 +219,7 @@ bool unprotect(const std::string& blob, std::string& text)
 }
 
 bool readProtectedFile(const std::wstring& path, Values& values)
-{
+/* RECON: unverified */ {
     if (path.empty())
         return false;
     HANDLE file = CreateFileW(path.c_str(), GENERIC_READ, FILE_SHARE_READ, 0, OPEN_EXISTING,
@@ -248,7 +248,7 @@ bool readProtectedFile(const std::wstring& path, Values& values)
 }
 
 std::wstring protectedFilePath()
-{
+/* RECON: unverified */ {
     PWSTR folder = 0;
     std::wstring path;
     if (SUCCEEDED(SHGetKnownFolderPath(FOLDERID_LocalAppData, 0, 0, &folder)) && folder && *folder)
@@ -264,7 +264,7 @@ std::wstring protectedFilePath()
 namespace posixRegistry {
  
 registryFile::Values readFile()
-{
+/* RECON: unverified */ {
 #if (defined(__APPLE__) || defined(BF2_LINUX_CLIENT))
     const std::string home = macos::clientDataDirectory();
 #else
@@ -285,12 +285,12 @@ registryFile::Values readFile()
 
 bool readValue(RegKeyCategory category, const std::string& path,
                const std::string& name, std::string& output)
-{
+/* RECON: unverified */ {
     return registryFile::readValue(readFile(), category, path, name, output);
 }
 
 bool keyExists(RegKeyCategory category, const std::string& path)
-{
+/* RECON: unverified */ {
     return registryFile::keyExists(readFile(), category, path);
 }
 }  

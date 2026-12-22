@@ -1,4 +1,4 @@
-#line 1 "IO/ZUtil.cpp"
+/* RECON: partial 33:4517 */ #line 1 "IO/ZUtil.cpp"
  
 #include "ZUtil.h"
 #include "Stream/IStream.h"
@@ -16,7 +16,7 @@ namespace dice { namespace hfe { namespace io {
 ZReader::ZReader()
     : m_eof(false), m_byte1(false), m_inputExhausted(false), m_zstream(0), m_stream(0),
       m_bufferSize(4096), m_buffer(0)
-{
+/* RECON: different 33:38982 33:43863 */ {
     m_zstream = static_cast<z_stream_s*>(::operator new(sizeof(z_stream)));
     m_buffer = new unsigned char[4096];
 }
@@ -33,7 +33,7 @@ ZReader::~ZReader()
  
  
 bool ZReader::open(IStream* stream)
-{
+/* RECON: different 33:22791 */ {
     close();
     if (!stream)
         return false;
@@ -63,7 +63,7 @@ void ZReader::close()
  
  
 bool ZReader::fill_zinput()
-{
+/* RECON: different 33:18040 */ {
     if (m_zstream->avail_in)
         return false;
     const unsigned int got = m_stream->read(m_buffer, m_bufferSize);
@@ -75,7 +75,7 @@ bool ZReader::fill_zinput()
  
  
 unsigned int ZReader::read(void* buffer, unsigned int size)
-{
+/* RECON: different 33:30996 */ {
     if (m_eof)
         return 0;
     m_zstream->next_out = static_cast<Bytef*>(buffer);
@@ -107,7 +107,7 @@ bool ZReader::eof() const
 
 ZWriter::ZWriter()
     : m_zstream(0), m_stream(0), m_bufferSize(4096), m_buffer(0)
-{
+/* RECON: different 33:12890 33:25281 */ {
     m_zstream = static_cast<z_stream_s*>(::operator new(sizeof(z_stream)));
     m_buffer = new unsigned char[4096];
 }
@@ -124,7 +124,7 @@ ZWriter::~ZWriter()
  
  
 bool ZWriter::open(IStream* stream)
-{
+/* RECON: different 33:49735 */ {
     close();
     if (!stream)
         return false;
@@ -150,7 +150,7 @@ void ZWriter::close()
  
  
 unsigned int ZWriter::write(const void* buffer, unsigned int size)
-{
+/* RECON: different 33:28979 */ {
     m_zstream->next_in = static_cast<Bytef*>(const_cast<void*>(buffer));
     m_zstream->avail_in = size;
     m_zstream->next_out = m_buffer;
@@ -179,7 +179,7 @@ unsigned int ZWriter::write(const void* buffer, unsigned int size)
 
  
 void ZWriter::flushData()
-{
+/* RECON: different 33:64414 */ {
     for (;;) {
         m_zstream->avail_in = 0;
         m_zstream->next_in = m_buffer;

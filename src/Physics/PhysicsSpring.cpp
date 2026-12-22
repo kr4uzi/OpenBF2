@@ -1,4 +1,4 @@
-#line 1 "Physics/PhysicsSpring.cpp"
+/* RECON: partial 33:2730 */ #line 1 "Physics/PhysicsSpring.cpp"
 #if defined(_MSC_VER) && !defined(_M_IX86)
 #include "../Platform/NumericPolicyCheck.h"
 #endif
@@ -46,7 +46,7 @@ namespace {
  
 PhysicsSpring::PhysicsSpring(const SpringTemplate* springTemplate, const IObject*)
     : PhysicsNode()
-{
+/* RECON: different 33:45226 33:66180 */ {
     m_refCount = 1;                                                                   
     m_relationToParentPosition.x = m_relationToParentPosition.y = m_relationToParentPosition.z = 0.0f;    
     m_deflection.x = m_deflection.y = m_deflection.z = 0.0f;          
@@ -57,13 +57,13 @@ PhysicsSpring::PhysicsSpring(const SpringTemplate* springTemplate, const IObject
     m_template = springTemplate;                                                      
 }
 
-PhysicsSpring::~PhysicsSpring() {}                                                    
+PhysicsSpring::~PhysicsSpring() /* RECON: unverified */ {}                                                    
 
  
 void PhysicsSpring::addRef()  { ++m_refCount; }
 int  PhysicsSpring::getRef()  { return m_refCount; }
 int  PhysicsSpring::release()
-{
+/* RECON: different 33:21629 */ {
     const int left = m_refCount - 1;
     const bool last = (m_refCount == 1);
     m_refCount = left;
@@ -73,7 +73,7 @@ int  PhysicsSpring::release()
 }
 
 void* PhysicsSpring::queryInterface(unsigned int iid) const
-{
+/* RECON: different 33:20442 */ {
     if (iid == IID_IBase || iid == IID_IPhysicsNode)
         return const_cast<PhysicsSpring*>(this);
     return 0;
@@ -82,13 +82,13 @@ void* PhysicsSpring::queryInterface(unsigned int iid) const
 
  
 void PhysicsSpring::setRelationToParentPosition(const Vec3& position)
-{
+/* RECON: different 33:21823 */ {
     m_relationToParentPosition = position;
 }
 
  
 void PhysicsSpring::reset()
-{
+/* RECON: different 33:29855 */ {
     PhysicsNode::reset(true);
     m_deflection.x = m_deflection.y = m_deflection.z = 0.0f;
     m_float24C = 0.0f;
@@ -102,7 +102,7 @@ void PhysicsSpring::reset()
  
  
 void PhysicsSpring::setIsSleeping()
-{
+/* RECON: different 33:50076 */ {
     if (*g_phyForceAwake == 1)
     {
         m_sleepiness = m_sleepTimeout;                                                
@@ -115,7 +115,7 @@ void PhysicsSpring::setIsSleeping()
 }
 
 void PhysicsSpring::setSleepiness(int sleepiness)
-{
+/* RECON: different 33:29227 */ {
     if (*g_phyForceAwake == 1)
     {
         m_sleepiness = m_sleepTimeout;
@@ -162,7 +162,7 @@ void PhysicsSpring::setSleepiness(int sleepiness)
 }
 
 void PhysicsSpring::setIsSleepier()
-{
+/* RECON: different 33:53337 */ {
     if (*g_phyForceAwake == 1)
         return;
     if (m_sleepiness > 1)
@@ -178,7 +178,7 @@ void PhysicsSpring::setIsSleepier()
 }
 
 void PhysicsSpring::setIsAwake()
-{
+/* RECON: different 33:10870 */ {
     if (*g_phyForceSleeping == 1)
         return;
     if (m_sleepiness <= 0)
@@ -190,7 +190,7 @@ void PhysicsSpring::setIsAwake()
  
  
 const Vec3& PhysicsSpring::calcDefaultPosition(const SpringTemplate* springTemplate, const IObject*)
-{
+/* RECON: different 33:58927 */ {
 #if DEDICATED && !defined(_MSC_VER)
      
     
@@ -232,7 +232,7 @@ float PhysicsSpring::getWheelRadius() const
  
  
 void PhysicsSpring::updatePhysics(float dt)
-{
+/* RECON: different 33:10979 */ {
     const Spring* spring = static_cast<const Spring*>(m_object);
 
     IResponsePhysics* response =
@@ -460,7 +460,7 @@ void PhysicsSpring::updatePhysics(float dt)
  
  
 void PhysicsSpring::rotateWheel(float angularStep, float dt)
-{
+/* RECON: different 33:57106 */ {
      
      
      

@@ -1,4 +1,4 @@
-#line 1 "Core/MD5String.cpp"
+/* RECON: partial 33:3907 */ #line 1 "Core/MD5String.cpp"
  
 
 
@@ -30,7 +30,7 @@ namespace dice { namespace hfe {
 
  
 MD5String::MD5String(const char* text)
-{
+/* RECON: different 33:11776 33:47880 */ {
     MD5_CTX context;
     context.count[0] = context.count[1] = 0;
     context.state[0] = 0x67452301;
@@ -100,7 +100,7 @@ bool MD5String::operator>=(const MD5String& other)
 
  
 void MD5Update(MD5_CTX* context, const unsigned char* input, unsigned int length)
-{
+/* RECON: different 33:30539 */ {
     unsigned int index = (context->count[0] >> 3) & 0x3f;
     if ((context->count[0] += length << 3) < (length << 3))
         ++context->count[1];
@@ -125,7 +125,7 @@ static unsigned char PADDING[64] = {0x80};
  
  
 void MD5Final(unsigned char* digest, MD5_CTX* context)
-{
+/* RECON: different 33:58918 */ {
     unsigned char bits[8];
     MD5Encode(bits, context->count, 8);
     const unsigned int index = (context->count[0] >> 3) & 0x3f;
@@ -137,7 +137,7 @@ void MD5Final(unsigned char* digest, MD5_CTX* context)
 
  
 void MD5Encode(unsigned char* output, unsigned int* input, unsigned int length)
-{
+/* RECON: different 33:37286 */ {
     for (unsigned int i = 0, j = 0; j < length; ++i, j += 4)
     {
         output[j] = static_cast<unsigned char>(input[i]);
@@ -149,7 +149,7 @@ void MD5Encode(unsigned char* output, unsigned int* input, unsigned int length)
 
  
 void MD5Decode(unsigned int* output, const unsigned char* input, unsigned int length)
-{
+/* RECON: different 33:67765 */ {
     for (unsigned int i = 0, j = 0; j < length; ++i, j += 4)
         output[i] = static_cast<unsigned int>(input[j]) |
                     (static_cast<unsigned int>(input[j + 1]) << 8) |

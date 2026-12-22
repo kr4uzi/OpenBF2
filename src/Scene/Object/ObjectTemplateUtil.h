@@ -1,4 +1,4 @@
-#line 1 "Scene/Object/ObjectTemplateUtil.h"
+/* RECON: partial */ #line 1 "Scene/Object/ObjectTemplateUtil.h"
  
  
 
@@ -35,14 +35,14 @@ void*                     getActiveTemplateComponent(unsigned int iid, unsigned 
 struct IObjectTemplate_ptrproxy
 {
     const IObjectTemplate* ptr;
-    IObjectTemplate_ptrproxy() : ptr(0) {}
+    IObjectTemplate_ptrproxy() : ptr(0) /* RECON: unverified */ {}
 };
 
 struct IObject_ptrproxy
 {
     IObject* ptr;
-    IObject_ptrproxy() : ptr(0) {}
-    IObject_ptrproxy(IObject* p) : ptr(p) {}
+    IObject_ptrproxy() : ptr(0) /* RECON: unverified */ {}
+    IObject_ptrproxy(IObject* p) : ptr(p) /* RECON: unverified */ {}
 };
 
 std::istream& operator>>(std::istream& in, IObjectTemplate_ptrproxy& proxy);

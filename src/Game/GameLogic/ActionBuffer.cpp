@@ -1,4 +1,4 @@
-#line 1 "Game/GameLogic/ActionBuffer.cpp"
+/* RECON: partial 33:571 */ #line 1 "Game/GameLogic/ActionBuffer.cpp"
 #include <iostream>
 #include "ActionBuffer.h"
 #include "../../IO/Input/PlayerInput.h"
@@ -12,7 +12,7 @@ static PlayerInputMap playerInputAxes[] = {
 };
 }
 static inline void resetPlayerInput(io::PlayerInput& input)
-{
+/* RECON: unverified */ {
     input.mappingFlags = 0;
     input.dword0 = 0;
     input.dword1 = 0;
@@ -41,7 +41,7 @@ ActionBuffer::~ActionBuffer()
 }
 
 ActionBufferEntry* ActionBuffer::add(const PlayerAction& action)
-{
+/* RECON: different 33:49812 */ {
     ActionBufferEntry entry;
     entry.m_action = action;
     entry.m_action.m_inputIndex = m_lastInputIndex;
@@ -83,7 +83,7 @@ int ActionBuffer::size() const
 } 
 
 bool ActionBuffer::pushBack(PlayerAction& action)
-{
+/* RECON: different 33:46565 */ {
     ActionBufferEntry entry;
     entry.m_action = action;
 

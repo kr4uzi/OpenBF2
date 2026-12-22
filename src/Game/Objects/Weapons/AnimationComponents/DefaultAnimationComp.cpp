@@ -1,4 +1,4 @@
-#line 1 "Game/Objects/Weapons/AnimationComponents/DefaultAnimationComp.cpp"
+/* RECON: partial 33:2445 */ #line 1 "Game/Objects/Weapons/AnimationComponents/DefaultAnimationComp.cpp"
  
  
  
@@ -42,7 +42,7 @@ void DefaultAnimationComp::addRef() { ++m_defaultRefCount; }
 int DefaultAnimationComp::getRef() { return m_defaultRefCount; }
 
 int DefaultAnimationComp::release()
-{
+/* RECON: different 33:55292 */ {
     const int remaining = m_defaultRefCount - 1;
     const bool last = m_defaultRefCount == 1;
     m_defaultRefCount = remaining;
@@ -52,7 +52,7 @@ int DefaultAnimationComp::release()
 }
 
 void* DefaultAnimationComp::queryInterface(unsigned int iid) const
-{
+/* RECON: different 33:55807 */ {
     DefaultAnimationComp* const self = const_cast<DefaultAnimationComp*>(this);
     if (iid == IID_IBase || iid == IID_IObjectComponent)
         return static_cast<IObjectComponent*>(self);
@@ -67,12 +67,12 @@ unsigned int DefaultAnimationComp::getInterfaceID() const
 }
 
 bool DefaultAnimationComp::requestFire(bool, bool)
-{
+/* RECON: different 33:63360 */ {
     return !m_shiftPending && m_shiftDelayStartedAtTick == 0;
 }
 
 void DefaultAnimationComp::updateComponent(float, unsigned int)
-{
+/* RECON: different 33:44620 */ {
     if (m_shiftPending && !firearm()->busy(false))
     {
         shift();
@@ -93,7 +93,7 @@ void DefaultAnimationComp::updateComponent(float, unsigned int)
 }
 
 void DefaultAnimationComp::postFire(WeaponFireEvent&)
-{
+/* RECON: different 33:47267 */ {
     if (!m_activeAnimationSystem)
         return;
 
@@ -104,13 +104,13 @@ void DefaultAnimationComp::postFire(WeaponFireEvent&)
 }
 
 void DefaultAnimationComp::fireStop(bool alternate)
-{
+/* RECON: different 33:65585 */ {
     if (m_activeAnimationSystem && m_defaultTemplate->getLoopingFire() && !alternate)
         m_activeAnimationSystem->clearTriggerMessage(1);
 }
 
 void DefaultAnimationComp::fireComplete(unsigned int)
-{
+/* RECON: different 33:23027 */ {
     if (m_ammoLeft > 0 && m_defaultTemplate->getUseShiftAnimation())
         m_shiftPending = true;
 }
@@ -122,7 +122,7 @@ void DefaultAnimationComp::shift()
 }
 
 void DefaultAnimationComp::reload(ReloadState state)
-{
+/* RECON: different 33:39721 */ {
     if (!m_activeAnimationSystem)
         return;
 
@@ -179,7 +179,7 @@ DefaultAnimationCompTemplate::DefaultAnimationCompTemplate()
     , m_shiftDelay(0.0f)
     , m_shiftDelayInTicks(0)
     , m_loopingFire(false)
-{
+/* RECON: different 33:15895 33:36211 */ {
     setShiftDelay(0.0f);
 }
 
@@ -195,7 +195,7 @@ int DefaultAnimationCompTemplate::release()
 }
 
 void* DefaultAnimationCompTemplate::queryInterface(unsigned int iid) const
-{
+/* RECON: different 33:16098 */ {
     DefaultAnimationCompTemplate* const self =
         const_cast<DefaultAnimationCompTemplate*>(this);
     if (iid == IID_IBase || iid == IID_IObjectTemplateComponent || iid == IID_IWeaponCompTemplate)
@@ -216,14 +216,14 @@ IObjectComponent* DefaultAnimationCompTemplate::createComponent()
 }
 
 void* DefaultAnimationCompTemplate::queryImplementation(unsigned int classId)
-{
+/* RECON: different 33:12899 */ {
     if (classId == CID_DefaultAnimationCompTemplate || classId == CID_AnimationCompTemplate)
         return this;
     return 0;
 }
 
 bool DefaultAnimationCompTemplate::makeScript(io::IStream* stream)
-{
+/* RECON: different 33:49666 */ {
     if (!AnimationCompTemplate::makeScript(stream))
         return false;
 

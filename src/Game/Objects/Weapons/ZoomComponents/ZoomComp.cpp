@@ -1,4 +1,4 @@
-#line 1 "Game/Objects/Weapons/ZoomComponents/ZoomComp.cpp"
+/* RECON: partial 33:2629 */ #line 1 "Game/Objects/Weapons/ZoomComponents/ZoomComp.cpp"
  
  
  
@@ -22,13 +22,13 @@ namespace hfe {
 namespace world {
 
 IWeaponZoomComp::~IWeaponZoomComp()
-{
+/* RECON: different 33:29051 33:53604 */ {
 }
 
  
 ZoomComp::ZoomComp(ZoomCompTemplate* objectTemplate)
     : m_template(objectTemplate)
-{
+/* RECON: different 33:14732 33:56169 */ {
      
      
     m_refCount = 1;
@@ -36,7 +36,7 @@ ZoomComp::ZoomComp(ZoomCompTemplate* objectTemplate)
 
  
 ZoomComp::~ZoomComp()
-{
+/* RECON: different 33:18761 33:24865 33:52543 */ {
 }
 
 unsigned int ZoomComp::getInterfaceID() const { return IID_IWeaponZoomComp; }
@@ -78,7 +78,7 @@ bool ZoomComp::allowEffects() const { return true; }
 io::PlayerInputMap ZoomComp::getInput() const { return m_template->getCameraInput(); }
 
 bool ZoomComp::canZoom()
-{
+/* RECON: different 33:29361 */ {
     if (!m_template->getOnlyZoomWhenProne())
         return true;
 
@@ -94,7 +94,7 @@ bool ZoomComp::canZoom()
 }
 
 bool ZoomComp::is1P() const
-{
+/* RECON: different 33:64353 */ {
     IPlayer* const player = firearm()->getPlayer();
     if (!player)
         return false;

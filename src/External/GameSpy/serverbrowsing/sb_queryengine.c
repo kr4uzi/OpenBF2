@@ -1,11 +1,11 @@
-#line 1 "External/GameSpy/serverbrowsing/sb_queryengine.c"
+/* RECON: partial 33:5239 */ #line 1 "External/GameSpy/serverbrowsing/sb_queryengine.c"
 #include "sb_serverbrowsing.h"
 #include "sb_internal.h"
 
 #ifdef GSI_MANIC_DEBUG
 // Make sure the server isn't already in the fifo
 void FIFODebugCheckAdd(SBServerFIFO *fifo, SBServer server)
-{
+/* RECON: unverified */ {
 	SBServer aServer = fifo->first;
 	while(aServer != NULL)
 	{
@@ -17,7 +17,7 @@ void FIFODebugCheckAdd(SBServerFIFO *fifo, SBServer server)
 
 // Verify the contents of the fifo
 void FIFODebugCheck(SBServerFIFO *fifo)
-{
+/* RECON: unverified */ {
 	int i=0;
 	SBServer aServer;
 
@@ -51,7 +51,7 @@ static void FIFOAddRear(SBServerFIFO *fifo, SBServer server)
 }
 
 static void FIFOAddFront(SBServerFIFO *fifo, SBServer server)
-{
+/* RECON: unverified */ {
 	FIFODebugCheckAdd(fifo, server);
 
 	server->next = fifo->first;
@@ -116,7 +116,7 @@ static void FIFOClear(SBServerFIFO *fifo)
 
 #ifdef SB_ICMP_SUPPORT
 static unsigned short IPChecksum(const unsigned short *buf, int len)
-{
+/* RECON: unverified */ {
 	unsigned long cksum = 0;
 	
 	//Calculate the checksum
@@ -288,7 +288,7 @@ static void QEStartQuery(SBQueryEngine *engine, SBServer server)
 
 
 void SBQueryEngineInit(SBQueryEngine *engine, int maxupdates, int queryversion, SBBool lanBrowse, SBEngineCallbackFn callback, void *instance)
-{
+/* RECON: different 33:27261 */ {
 	// 11-03-2004 : Added by Saad Nader
 	// fix for LANs and unnecessary availability check
 	///////////////////////////////////////////////////
@@ -335,7 +335,7 @@ void SBEngineHaltUpdates(SBQueryEngine *engine)
 
 
 void SBEngineCleanup(SBQueryEngine *engine)
-{
+/* RECON: different 33:41867 */ {
 	closesocket(engine->querysock);
 #ifdef SB_ICMP_SUPPORT
 	#if !defined(SN_SYSTEMS)
@@ -403,7 +403,7 @@ SBServer SBQueryEngineUpdateServerByIP(SBQueryEngine *engine, const char *ip, un
 
 
 static void ParseSingleQR2Reply(SBQueryEngine *engine, SBServer server, char *data, int len)
-{
+/* RECON: unverified */ {
 	int i;
 	int dlen;
 
@@ -469,7 +469,7 @@ static void ParseSingleQR2Reply(SBQueryEngine *engine, SBServer server, char *da
 }
 
 static void ParseSingleGOAReply(SBQueryEngine *engine, SBServer server, char *data, int len)
-{
+/* RECON: unverified */ {
 	int isfinal;
 	//need to check before parse as it will modify the string
 	isfinal = (strstr(data,"\\final\\") != NULL);
@@ -490,7 +490,7 @@ static void ParseSingleGOAReply(SBQueryEngine *engine, SBServer server, char *da
 }
 
 static SBBool ParseSingleICMPReply(SBQueryEngine *engine, SBServer server, char *data, int len)
-{
+/* RECON: unverified */ {
 #ifdef SB_ICMP_SUPPORT
 	SBIPHeader *ipheader = (SBIPHeader *)data;
 	SBICMPHeader *icmpheader;
@@ -530,7 +530,7 @@ static SBBool ParseSingleICMPReply(SBQueryEngine *engine, SBServer server, char 
 
 #if defined(SN_SYSTEMS) && defined(SB_ICMP_SUPPORT)
 static void ProcessIncomingICMPReplies(SBQueryEngine *engine)
-{
+/* RECON: unverified */ {
 	SBServer server;
 	int result = 0;
 	int found  = 0;
@@ -582,7 +582,7 @@ static void ProcessIncomingICMPReplies(SBQueryEngine *engine)
 #endif // SN_SYSTEMS && SB_ICMP_SUPPORT
 
 static void ProcessIncomingReplies(SBQueryEngine *engine, SBBool icmpSocket)
-{
+/* RECON: unverified */ {
 	int i;
 	char indata[MAX_RECVFROM_SIZE]; 
 	struct sockaddr_in saddr;
@@ -641,7 +641,7 @@ static void ProcessIncomingReplies(SBQueryEngine *engine, SBBool icmpSocket)
 }
 
 static void TimeoutOldQueries(SBQueryEngine *engine)
-{
+/* RECON: unverified */ {
 	gsi_time ctime = current_time();
 	while (engine->querylist.first != NULL)
 	{
@@ -658,7 +658,7 @@ static void TimeoutOldQueries(SBQueryEngine *engine)
 }
 
 static void QueueNextQueries(SBQueryEngine *engine)
-{
+/* RECON: unverified */ {
 	while (engine->querylist.count < engine->maxupdates && engine->pendinglist.count > 0)
 	{
 		SBServer server = FIFOGetFirst(&engine->pendinglist);
@@ -667,7 +667,7 @@ static void QueueNextQueries(SBQueryEngine *engine)
 }
 
 void SBQueryEngineThink(SBQueryEngine *engine)
-{
+/* RECON: different 33:47586 */ {
 	if (engine->querylist.count == 0) //not querying anything - we can go away
 		return;
 	ProcessIncomingReplies(engine, SBFalse);

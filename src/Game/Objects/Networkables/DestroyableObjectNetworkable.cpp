@@ -1,4 +1,4 @@
-#line 1 "Game/Objects/Networkables/DestroyableObjectNetworkable.cpp"
+/* RECON: partial 33:2158 */ #line 1 "Game/Objects/Networkables/DestroyableObjectNetworkable.cpp"
  
  
 
@@ -28,7 +28,7 @@ namespace hfe {
  
 namespace {
 Vec3 destroyableStatsColour()
-{
+/* RECON: unverified */ {
     Vec3 c; c.x = 10.0f; c.y = 140.0f; c.z = 10.0f;
     return c;
 }
@@ -39,7 +39,7 @@ io::RegistredNetworkStats DestroyableObjectNetworkable::m_stats("DestroyableObje
  
  
 void DestroyableObjectNetworkable::updateStateMask(unsigned int* stateMask)
-{
+/* RECON: different 33:22971 */ {
     m_prev = m_head;                                     
     m_head = (m_head + 1) & 3;                           
     m_next = m_head;                                     
@@ -72,7 +72,7 @@ void DestroyableObjectNetworkable::updateStateMask(unsigned int* stateMask)
  
  
 IBase* DestroyableObjectNetworkable::create(unsigned int iid, IBase* outer)
-{
+/* RECON: different 33:47753 */ {
     if (outer)
         return 0;
     DestroyableObjectNetworkable* self = new DestroyableObjectNetworkable();
@@ -84,7 +84,7 @@ IBase* DestroyableObjectNetworkable::create(unsigned int iid, IBase* outer)
 
  
 DestroyableObjectNetworkable::DestroyableObjectNetworkable()
-{
+/* RECON: unverified */ {
     m_refCount  = 1;                                  
     m_baselines = 0;                                  
 }
@@ -92,7 +92,7 @@ DestroyableObjectNetworkable::DestroyableObjectNetworkable()
  
  
 DestroyableObjectNetworkable::~DestroyableObjectNetworkable()
-{
+/* RECON: different 33:21983 33:31354 33:56562 */ {
     if (m_baselines)
     {
         delete[] m_baselines;
@@ -103,7 +103,7 @@ DestroyableObjectNetworkable::~DestroyableObjectNetworkable()
 void  DestroyableObjectNetworkable::addRef() { ++m_refCount; }
 int   DestroyableObjectNetworkable::getRef() { return m_refCount; }
 int   DestroyableObjectNetworkable::release()
-{
+/* RECON: different 33:14590 */ {
     const bool last = (m_refCount == 1);
     int r = m_refCount; --r; m_refCount = r;
     if (last)
@@ -112,7 +112,7 @@ int   DestroyableObjectNetworkable::release()
 }
 
 void* DestroyableObjectNetworkable::queryInterface(unsigned int iid) const
-{
+/* RECON: different 33:24030 */ {
     DestroyableObjectNetworkable* self = const_cast<DestroyableObjectNetworkable*>(this);
     if (iid == IID_IBase || iid == io::IID_INetworkable)
         return static_cast<io::INetworkable*>(self);
@@ -127,7 +127,7 @@ void* DestroyableObjectNetworkable::queryInterface(unsigned int iid) const
  
  
 bool DestroyableObjectNetworkable::init(void* object)
-{
+/* RECON: different 33:12925 */ {
     m_object = static_cast<world::IObject*>(object);                              
     m_networkableObject =
         static_cast<io::INetworkableObject*>(queryInterface(io::IID_INetworkableObject));    
@@ -166,7 +166,7 @@ bool DestroyableObjectNetworkable::init(void* object)
  
 bool DestroyableObjectNetworkable::getNetUpdate(io::BitStream& stream, io::BaseLineData*  ,
                                                 unsigned int stateMask, int  )
-{
+/* RECON: different 33:43801 */ {
     m_updateStartBitPos = stream.getBitPosition();                                
     m_next = m_head;                                                              
 
@@ -249,7 +249,7 @@ bool DestroyableObjectNetworkable::getNetUpdate(io::BitStream& stream, io::BaseL
 void DestroyableObjectNetworkable::setNetUpdate(io::BitStream& stream, float updateTime,
                                                 bool ghostActive, io::BaseLineData*  ,
                                                 int  )
-{
+/* RECON: different 33:41922 */ {
     m_updateStartBitPos = stream.getBitPosition();                                
     makeRoomForNextUpdate(ghostActive);                                           
     if (m_prev != m_next)
@@ -320,7 +320,7 @@ void DestroyableObjectNetworkable::predict(float)
 
  
 io::UpdateInterval DestroyableObjectNetworkable::getAverageUpdateDeltaTime() const
-{
+/* RECON: different 33:24406 */ {
 #if DEDICATED && !defined(_MSC_VER)
     if (!m_count) return (0);
     return state_history_arithmetic::interval(m_baselines[m_head].time,m_baselines[m_tail].time,static_cast<unsigned>(m_count));

@@ -1,4 +1,4 @@
-#line 1 "Game/Objects/Game/SoldierAnimation.cpp"
+/* RECON: partial 33:1584 */ #line 1 "Game/Objects/Game/SoldierAnimation.cpp"
  
  
 
@@ -60,7 +60,7 @@ namespace world {
 
  
 void getRagDollBoneIndex(int bone, int& primary, int& secondary)
-{
+/* RECON: different 33:64663 */ {
     primary = 6;
     secondary = -1;
     switch (bone)
@@ -89,7 +89,7 @@ typedef object_detail::LayoutAccess L;
  
  
 void geometryHandleMessage(void* geometry, TemplateMessage message, void* payload)
-{
+/* RECON: unverified */ {
 #if defined(_MSC_VER)
     typedef void (__thiscall *Method)(void*, TemplateMessage, void*);
     const unsigned int slot = 0x60 / 4;
@@ -116,24 +116,24 @@ const unsigned int kGeometryGatherUsedBonesSlot   = 0x58;
 #if defined(_MSC_VER)
 
 template<class F> F geometrySlot(void* geometry, unsigned int offset)
-{
+/* RECON: unverified */ {
     return reinterpret_cast<F>((*static_cast<void***>(geometry))[offset / 4]);
 }
 
 void geometrySetFov(void* geometry, float fov)
-{
+/* RECON: unverified */ {
     typedef void (BF2_SOLDIER_GEOM_CALL* F)(void*, float);
     geometrySlot<F>(geometry, kGeometrySetFovSlot)(geometry, fov);
 }
 
 void geometrySetGeomIndex(void* geometry, int geom)
-{
+/* RECON: unverified */ {
     typedef void (BF2_SOLDIER_GEOM_CALL* F)(void*, int);
     geometrySlot<F>(geometry, kGeometrySetGeomIndexSlot)(geometry, geom);
 }
 
 void geometrySetBoneTransforms(void* geometry, const Mat4* transforms, unsigned int boneCount)
-{
+/* RECON: unverified */ {
     typedef void (BF2_SOLDIER_GEOM_CALL* F)(void*, const Mat4*, unsigned int);
     geometrySlot<F>(geometry, kGeometrySetBoneTransformsSlot)(geometry, transforms, boneCount);
 }
@@ -141,18 +141,18 @@ void geometrySetBoneTransforms(void* geometry, const Mat4* transforms, unsigned 
  
  
 void geometryGatherUsedBones(void* geometry, std::vector<int>* out)
-{
+/* RECON: unverified */ {
     typedef void (BF2_SOLDIER_GEOM_CALL* F)(void*, std::vector<int>*);
     geometrySlot<F>(geometry, kGeometryGatherUsedBonesSlot)(geometry, out);
 }
 #undef BF2_SOLDIER_GEOM_CALL
 #else
  
-void geometrySetFov(void* geometry, float fov) { geometry_part::setFov(geometry, fov); }
-void geometrySetGeomIndex(void* geometry, int geom) { geometry_part::setSubgeom(geometry, geom); }
+void geometrySetFov(void* geometry, float fov) /* RECON: unverified */ { geometry_part::setFov(geometry, fov); }
+void geometrySetGeomIndex(void* geometry, int geom) /* RECON: unverified */ { geometry_part::setSubgeom(geometry, geom); }
 void geometrySetBoneTransforms(void* geometry, const Mat4* transforms, unsigned int boneCount)
-{ geometry_part::setBoneTransforms(geometry, transforms, static_cast<int>(boneCount)); }
-void geometryGatherUsedBones(void* geometry, std::vector<int>* out) { geometry_part::gatherUsedBones(geometry, out); }
+/* RECON: unverified */ { geometry_part::setBoneTransforms(geometry, transforms, static_cast<int>(boneCount)); }
+void geometryGatherUsedBones(void* geometry, std::vector<int>* out) /* RECON: unverified */ { geometry_part::gatherUsedBones(geometry, out); }
 #endif
 
  
@@ -189,9 +189,9 @@ float* const soldier_proneLookDown          = Vars::getFloat("soldier-proneLookD
 class JumpTestPredicator : public ObjectFlagPredicator
 {
 public:
-    JumpTestPredicator() : ObjectFlagPredicator(0x100u) {}
+    JumpTestPredicator() : ObjectFlagPredicator(0x100u) /* RECON: unverified */ {}
     virtual bool predicate(IObject* object)
-    {
+    /* RECON: unverified */ {
         return object->getTemplate()->getClassID() != CID_SoldierTemplate
 #if DEDICATED && !defined(_MSC_VER)
              
@@ -205,23 +205,23 @@ public:
 
  
 float& component(Vec3& v, int i)
-{
+/* RECON: unverified */ {
     return i == 0 ? v.x : (i == 1 ? v.y : v.z);
 }
 float component(const Vec3& v, int i)
-{
+/* RECON: unverified */ {
     return i == 0 ? v.x : (i == 1 ? v.y : v.z);
 }
 
  
 ArmorGLComp* armorOf(IObject* soldier)
-{
+/* RECON: unverified */ {
     return static_cast<ArmorGLComp*>(L::armorComponent(soldier));
 }
 
  
 anim::Skeleton* characterSkeleton(Soldier* soldier, int mode, void* skeleton1P, anim::Skeleton* skeleton3P)
-{
+/* RECON: unverified */ {
     (void)soldier;
     return mode == 0 ? static_cast<anim::Skeleton*>(skeleton1P) : skeleton3P;
 }
@@ -229,7 +229,7 @@ anim::Skeleton* characterSkeleton(Soldier* soldier, int mode, void* skeleton1P, 
  
  
 void setBoneOverride(anim::Skeleton* skeleton, int boneIndex, const Mat4& m)
-{
+/* RECON: unverified */ {
     anim::Skeleton::Bone& bone = skeleton->m_bones[boneIndex];                
     if (!bone.m_override)
     {
@@ -266,7 +266,7 @@ void getRotationalBundleRotation(IObject* object, Vec3& out)
  
  
 void accumulateRotationalBundleRotations(IObject* object, Vec3& out)
-{
+/* RECON: different 33:54094 */ {
     if (!object)
         return;
 
@@ -329,7 +329,7 @@ void accumulateRotationalBundleRotations(IObject* object, Vec3& out)
  
  
 float Soldier::soldierInAirAction(const Vec3& speed)
-{
+/* RECON: different 33:30351 */ {
     if (m_byte27C)
         return speed.y;
 
@@ -450,7 +450,7 @@ float Soldier::soldierInAirAction(const Vec3& speed)
  
  
 void Soldier::updateAnimationSystems(float dt)
-{
+/* RECON: different 33:48071 */ {
     if (m_ragDoll)
         return;
 
@@ -732,7 +732,7 @@ void Soldier::updateAnimationSystems(float dt)
  
  
 void Soldier::applyAnimationsOnSkeleton(float dt, bool updateGeometry)
-{
+/* RECON: different 33:35350 */ {
     int mode = m_characterMode;                                               
     if (mode == 1)
     {
@@ -895,7 +895,7 @@ void Soldier::applyAnimationsOnSkeleton(float dt, bool updateGeometry)
  
  
 void Soldier::updateThirdPersonAnimations(float dt, bool updateGeometry)
-{
+/* RECON: different 33:16498 */ {
     anim::Skeleton* const skeleton = characterSkeleton(this, m_characterMode, m_animSkeleton, m_collisionSkeleton);
     ICameraObject* const camera = getSoldierCamera();
     IObject* const cameraObject = static_cast<IObject*>(camera->queryInterface(IID_IObject));
@@ -1182,7 +1182,7 @@ void Soldier::updateThirdPersonAnimations(float dt, bool updateGeometry)
  
  
 bool Soldier::applyCameraAnimation(const Mat4& input, Mat4& output)
-{
+/* RECON: different 33:28074 */ {
     if (!*anim_playCameraAnimations || (m_characterMode == 1 && !m_ragDoll))
         return false;
 
@@ -1214,7 +1214,7 @@ bool Soldier::applyCameraAnimation(const Mat4& input, Mat4& output)
  
  
 void applySpringFunction(float stiffness, float& displacement, float dt)
-{
+/* RECON: different 33:22460 */ {
 #if DEDICATED && !defined(_MSC_VER)
     displacement=soldier_arithmetic::spring(stiffness,displacement,dt,*anim_soldier_spring_clamp);
 #else
@@ -1242,7 +1242,7 @@ void applySpringFunction(float stiffness, float& displacement, float dt)
  
  
 void Soldier::updateFirstPersonAnimations(float dt)
-{
+/* RECON: different 33:26965 */ {
     if (m_ragDoll)
         return;
 
@@ -1402,7 +1402,7 @@ namespace {
  
  
 inline void normalizeHitDirection(Vec3& v)
-{
+/* RECON: unverified */ {
     const float n = v.y * v.y + v.x * v.x + v.z * v.z;
     if (fabsf(n - 1.0f) < FLT_EPSILON)
         return;
@@ -1429,7 +1429,7 @@ inline void normalizeHitDirection(Vec3& v)
  
  
 void Soldier::applyExplosionForce(const Vec3& force)
-{
+/* RECON: different 33:66785 */ {
     if (m_ragDoll && !m_ragDoll->m_awake)
         return;
     const float k = *rd_expForceMod;
@@ -1448,7 +1448,7 @@ void Soldier::wakeUpRagdoll()
  
  
 void Soldier::enableRagDoll()
-{
+/* RECON: different 33:60927 */ {
     if (m_ragDoll)
         return;
 
@@ -1563,7 +1563,7 @@ void Soldier::enableRagDoll()
 
  
 void Soldier::triggerDieAnimation()
-{
+/* RECON: different 33:51630 */ {
     setCharacterMode(1);
     if (m_ragDoll)
         return;
@@ -1665,7 +1665,7 @@ void Soldier::triggerDieAnimation()
  
  
 void Soldier::reviveAnimations()
-{
+/* RECON: different 33:67204 */ {
     if (m_ragDoll)
     {
         const bool forwardYIsNegative = m_ragDoll->getForward().y < 0.0f;
@@ -1756,7 +1756,7 @@ void Soldier::reviveAnimations()
 
  
 Vec3 Soldier::getLowestVisiblePosition() const
-{
+/* RECON: different 33:18338 */ {
     Vec3 result;
     result.x = 0.0f;
     result.y = 0.0f;
@@ -1778,3 +1778,5 @@ Vec3 Soldier::getLowestVisiblePosition() const
 }  
 }  
 }  
+/* RECON: missing 33:36969 _ZThn324_N4dice3hfe5world7Soldier12dropWeaponFxEbRNS0_4Vec3Ei */
+/* RECON: missing 33:45440 dice::hfe::world::_GLOBAL__N_Game_Objects_Game_SoldierAnimation.cppJW4FSa::JumpTestPredicator::predicate */

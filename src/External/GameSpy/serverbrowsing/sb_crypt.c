@@ -1,4 +1,4 @@
-#line 1 "External/GameSpy/serverbrowsing/sb_crypt.c"
+/* RECON: partial 33:5238 */ #line 1 "External/GameSpy/serverbrowsing/sb_crypt.c"
 #include <stdlib.h>
 #include <string.h>
 #include "sb_crypt.h"
@@ -9,7 +9,7 @@ static unsigned char keyrand(GOACryptState *state, int limit,
 							 unsigned char keysize,
 							 unsigned char *rsum,
 							 unsigned *keypos)
-{
+/* RECON: unverified */ {
     unsigned int u,             // Value from 0 to limit to return.
         retry_limiter,      // No infinite loops allowed.
         mask;               // Select just enough bits.

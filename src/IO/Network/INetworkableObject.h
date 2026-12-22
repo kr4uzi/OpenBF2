@@ -1,4 +1,4 @@
-#line 1 "IO/Network/INetworkableObject.h"
+/* RECON: partial */ #line 1 "IO/Network/INetworkableObject.h"
  
  
  
@@ -31,7 +31,7 @@ class NetworkableObjectBase : public INetworkableObject
 {
 public:
     NetworkableObjectBase()
-    {
+    /* RECON: unverified */ {
         m_ownerId = -1;
         m_object  = 0;
         m_dword0C = 0;

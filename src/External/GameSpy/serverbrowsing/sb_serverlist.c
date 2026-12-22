@@ -1,4 +1,4 @@
-#line 1 "External/GameSpy/serverbrowsing/sb_serverlist.c"
+/* RECON: partial 33:5261 */ #line 1 "External/GameSpy/serverbrowsing/sb_serverlist.c"
 #include "sb_serverbrowsing.h"
 #include "sb_internal.h"
 #include "sb_ascii.h"
@@ -21,7 +21,7 @@ static SBServerList *g_sortserverlist; //global serverlist for sorting info!!
 
 //private function used to compare the key values based on a previously defined sortkey
 static int prevKeyCompare(SBServer server1, SBServer server2)
-{
+/* RECON: unverified 33:5284 */ {
 	const char *prevsortkey = (const char *)g_sortserverlist->prevsortinfo.sortkey;
 	int diff;
 	double f;
@@ -65,7 +65,7 @@ static int prevKeyCompare(SBServer server1, SBServer server2)
 Comparision Functions
 ***/
 static int GS_STATIC_CALLBACK IntKeyCompare(const void *entry1, const void *entry2)
-{
+/* RECON: unverified 33:5280 */ {
 	SBServer server1 = *(SBServer *)entry1, server2 = *(SBServer *)entry2;
 	int diff;
 	const char *currsortkey = (const char *)g_sortserverlist->currsortinfo.sortkey;
@@ -83,7 +83,7 @@ static int GS_STATIC_CALLBACK IntKeyCompare(const void *entry1, const void *entr
 }
 
 static int GS_STATIC_CALLBACK FloatKeyCompare(const void *entry1, const void *entry2)
-{
+/* RECON: unverified 33:5279 */ {
     SBServer server1 = *(SBServer *)entry1, server2 = *(SBServer *)entry2;
 	double f;
 	const char *currsortkey = (const char *)g_sortserverlist->currsortinfo.sortkey;
@@ -106,7 +106,7 @@ static int GS_STATIC_CALLBACK FloatKeyCompare(const void *entry1, const void *en
 }
 
 static int GS_STATIC_CALLBACK StrCaseKeyCompare(const void *entry1, const void *entry2)
-{
+/* RECON: unverified 33:5282 */ {
     SBServer server1 = *(SBServer *)entry1, server2 = *(SBServer *)entry2;
 	int diff;
 	const char *currsortkey = (const char *)g_sortserverlist->currsortinfo.sortkey;
@@ -123,7 +123,7 @@ static int GS_STATIC_CALLBACK StrCaseKeyCompare(const void *entry1, const void *
 }
 
 static int GS_STATIC_CALLBACK StrNoCaseKeyCompare(const void *entry1, const void *entry2)
-{
+/* RECON: unverified 33:5283 */ {
 	SBServer server1 = *(SBServer *)entry1, server2 = *(SBServer *)entry2;
 	int diff;
 	const char *currsortkey = (const char *)g_sortserverlist->currsortinfo.sortkey;
@@ -146,7 +146,7 @@ Sort the server list in either ascending or descending order using the
 specified comparemode.
 sortkey can be a normal server key, or "ping" or "hostaddr" */
 void SBServerListSort(SBServerList *slist, SBBool ascending, SortInfo sortinfo)
-{
+/* RECON: unverified 33:44769 */ {
 	ArrayCompareFn comparator;
 	switch (sortinfo.comparemode)
 	{
@@ -219,7 +219,7 @@ int SBServerListFindServerByIP(SBServerList *slist, goa_uint32 ip, unsigned shor
 
 //add to the singly linked list of dead servers
 static void AddServerToDeadlist(SBServerList *slist, SBServer server)
-{
+/* RECON: different 33:5275 */ {
 	if (slist->deadlist == NULL)
 	{
 		SBServerSetNext(server, NULL);
@@ -251,7 +251,7 @@ SBServer SBServerListNth(SBServerList *slist, int i)
 
 
 void SBFreeDeadList(SBServerList *slist)
-{
+/* RECON: different 33:30054 */ {
 	SBServer server, next;
 	if (slist->deadlist == NULL)
 		return;
@@ -281,7 +281,7 @@ void SBServerListClear(SBServerList *slist)
 }
 
 void SBAllocateServerList(SBServerList *slist)
-{
+/* RECON: different 33:16371 */ {
 	slist->servers = ArrayNew(sizeof(SBServer ), SERVER_GROWBY, NULL); //don't free the server automatically - it goes into the dead list
 	slist->deadlist = NULL;
 }
@@ -312,7 +312,7 @@ const char *SBRefStr(SBServerList *slist, const char *str)
 }
 
 void SBReleaseStr(SBServerList *slist, const char *str)
-{
+/* RECON: different 33:29621 */ {
 	SBRefString ref, *val;
 	ref.str = str;
 	val = (SBRefString *)TableLookup(SBRefStrHash(slist), &ref);
@@ -355,7 +355,7 @@ int NTSLengthSB(char *buf, int len)
 
 
 void SBServerListInit(SBServerList *slist, const char *queryForGamename, const char *queryFromGamename, const char *queryFromKey, int queryFromVersion, SBBool lanBrowse, SBListCallBackFn callback, void *instance)
-{
+/* RECON: different 33:64410 */ {
 	assert(slist != NULL);
 	// 11-03-2004 : Added by Saad Nader
 	// fix for LANs and unnecessary availability check
@@ -412,7 +412,7 @@ void SBServerListInit(SBServerList *slist, const char *queryForGamename, const c
 
 
 static void ErrorDisconnect(SBServerList *slist)
-{
+/* RECON: different 33:5272 */ {
 	static char* QUERY_ERROR = "Query Error: ";
 
 	// check to see if there is a Query Error string in the inbuffer
@@ -431,7 +431,7 @@ static void ErrorDisconnect(SBServerList *slist)
 
 #define MULTIPLIER -1664117991
 static int StringHash(const char *s, int numbuckets)
-{
+/* RECON: unverified */ {
 	goa_uint32 hashcode = 0;
 	while (*s != 0)
 	{
@@ -453,7 +453,7 @@ static int StringHash(const char *s, int numbuckets)
 // [CHOSEN, not recovered] OpenBF2 local change: connect with SB_CONNECT_TIMEOUT. Returns 0 when
 // connected; the socket is blocking again afterwards, as after the SDK's connect.
 static int ServerListConnectWithTimeout(SOCKET sock, struct sockaddr_in *saddr)
-{
+/* RECON: unverified */ {
 	fd_set writeSet;
 	fd_set exceptSet;
 	struct timeval timeout;
@@ -491,7 +491,7 @@ static int ServerListConnectWithTimeout(SOCKET sock, struct sockaddr_in *saddr)
 }
 
 static SBError ServerListConnect(SBServerList *slist)
-{
+/* RECON: unverified */ {
 	struct   sockaddr_in saddr;
 	struct hostent *hent;
 	char masterHostname[128];
@@ -572,7 +572,7 @@ static void BufferAddIntLE(char **buffer, int ival, int *len)
 
 
 static void BufferAddData(char **buffer, char *data, int dlen, int *len)
-{
+/* RECON: unverified */ {
 	memcpy(*buffer, data, (size_t)dlen);
 	(*len) += dlen;
 	(*buffer) += dlen;
@@ -582,7 +582,7 @@ static void BufferAddData(char **buffer, char *data, int dlen, int *len)
 
 #define CALCULATEODDMODE(buffer, i, oddmode) ((buffer[i-1] & 1) ^ (i & 1) ^ oddmode ^ (buffer[0] & 1) ^ ((buffer[0] < 79) ? 1 : 0) ^ ((buffer[i-1] < buffer[0]) ? 1 : 0));
 static void SetupListChallenge(SBServerList *slist)
-{
+/* RECON: unverified */ {
 	int i;
 	int oddmode;
 
@@ -600,7 +600,7 @@ static void SetupListChallenge(SBServerList *slist)
 }
 
 static SBError SendWithRetry(SBServerList *slist, char *data, int len)
-{
+/* RECON: different 33:5274 */ {
 	SBError err;
 	int ret = 0;
 	
@@ -658,7 +658,7 @@ Log Alternate Source IP
 #define ALTERNATE_SOURCE_IP 8
 
 SBError SBServerListConnectAndQuery(SBServerList *slist, const char *fieldList, const char *serverFilter, int options, int maxServers)
-{
+/* RECON: different 33:51398 */ {
 	SBError err;
 	int ret;
 	int requestLen;
@@ -738,7 +738,7 @@ SBError SBServerListConnectAndQuery(SBServerList *slist, const char *fieldList, 
 }
 
 SBError SBServerListGetLANList(SBServerList *slist, unsigned short startport, unsigned short endport, int queryversion)
-{
+/* RECON: different 33:22618 */ {
 	struct   sockaddr_in saddr;
 	unsigned short i;
 	unsigned char qr2_echo_request[] = {QR2_MAGIC_1, QR2_MAGIC_2, 0x02, 0x00, 0x00, 0x00, 0x00, 0x00};
@@ -815,7 +815,7 @@ SBError SBServerListGetLANList(SBServerList *slist, unsigned short startport, un
 }
 
 static void FreePopularValues(SBServerList *slist)
-{
+/* RECON: unverified */ {
 	int i;
 	for (i = 0 ; i < slist->numpopularvalues ; i++)
 		SBReleaseStr(slist, slist->popularvalues[i]);
@@ -836,7 +836,7 @@ static void FreeKeyList(SBServerList *slist)
 }
 
 void SBServerListDisconnect(SBServerList *slist)
-{
+/* RECON: different 33:42055 */ {
 	if (slist->inbuffer != NULL)
 		gsifree(slist->inbuffer);
 	slist->inbuffer = NULL;
@@ -852,7 +852,7 @@ void SBServerListDisconnect(SBServerList *slist)
 }
 
 void SBServerListCleanup(SBServerList *slist)
-{
+/* RECON: different 33:56500 */ {
 	SBServerListDisconnect(slist);
 	SBServerListClear(slist);
 	SBRefStrHashCleanup(slist);
@@ -872,7 +872,7 @@ void SBServerListCleanup(SBServerList *slist)
 
 
 static void InitCryptKey(SBServerList *slist, char *key, int keylen)
-{
+/* RECON: unverified */ {
 	//combine our secret key, our challenge, and the server's challenge into a crypt key
 	int i;
 	int seckeylen = (int)strlen(slist->queryfromkey);
@@ -887,7 +887,7 @@ static void InitCryptKey(SBServerList *slist, char *key, int keylen)
 
 
 static int ServerSizeForFlags(int flags)
-{
+/* RECON: unverified */ {
 	int size = 5; //all servers are at least 5 ..
 	if (flags & PRIVATE_IP_FLAG)
 		size += 4;
@@ -903,7 +903,7 @@ static int ServerSizeForFlags(int flags)
 
 
 static int FullRulesPresent(char *buf, int len)
-{
+/* RECON: unverified */ {
 	int i;
 	while (len > 0 && *buf)
 	{
@@ -927,7 +927,7 @@ static int FullRulesPresent(char *buf, int len)
 
 //checks to see if all the keys for the given servers are there
 static int AllKeysPresent(SBServerList *slist, char *buf, int len)
-{
+/* RECON: unverified */ {
 	int numkeys;
 	int i;
 	int strindex;
@@ -1000,7 +1000,7 @@ static void ParseServerIPPort(SBServerList *slist, char *buf, int len, goa_uint3
 
 //parse a server buffer
 static int ParseServer(SBServerList *slist, SBServer server, char *buf, int len, int usepopularlist)
-{
+/* RECON: different 33:5267 */ {
 	int numkeys;
 	int i;
 	short sval;
@@ -1126,7 +1126,7 @@ static int ParseServer(SBServerList *slist, SBServer server, char *buf, int len,
 
 
 static int IncomingListParseServer(SBServerList *slist, char *buf, int len)
-{
+/* RECON: unverified */ {
 	int i;
 	goa_uint32 ip;
 	unsigned short port;
@@ -1168,7 +1168,7 @@ const char *SBLastListErrorA(SBServerList *slist)
 }
 #ifdef GSI_UNICODE
 const unsigned short *SBLastListErrorW(SBServerList *slist)
-{
+/* RECON: unverified */ {
 	return slist->lasterror_W;
 }
 #endif
@@ -1242,7 +1242,7 @@ Byte Values
 */		  
 
 static SBError ProcessMainListData(SBServerList *slist)
-{
+/* RECON: unverified */ {
 	int reqlen;
 	int keyoffset;
 	int keylen;
@@ -1405,7 +1405,7 @@ static SBError ProcessMainListData(SBServerList *slist)
   KeyName - NTS
 */  
 static SBError ProcessPushKeyList(SBServerList *slist, char *buf, int len)
-{
+/* RECON: unverified */ {
 	int i;
 	int numkeys;
 	//first byte is the # of keys
@@ -1450,7 +1450,7 @@ Results
 */
 
 static SBError ProcessPlayerSearch(SBServerList *slist, char *buf, int len)
-{
+/* RECON: unverified */ {
 	unsigned char isFinal;
 	unsigned char resultCount;
 	unsigned int ip;
@@ -1508,7 +1508,7 @@ static SBError ProcessPlayerSearch(SBServerList *slist, char *buf, int len)
 
 
 static SBError ProcessMaploop(SBServerList *slist, char *buf, int len)
-{
+/* RECON: unverified */ {
 	time_t changeTime;
 	unsigned int ip;
 	unsigned short port;
@@ -1548,7 +1548,7 @@ static SBError ProcessMaploop(SBServerList *slist, char *buf, int len)
 }
 
 static SBError ProcessDeleteServer(SBServerList *slist, char *buf, int len)
-{
+/* RECON: unverified */ {
 	goa_uint32 ip;
 	unsigned short port;
 	int i;
@@ -1570,7 +1570,7 @@ static SBError ProcessDeleteServer(SBServerList *slist, char *buf, int len)
 same as server list server format, except without using popular value lists
 */
 static SBError ProcessPushServer(SBServerList *slist, char *buf, int len)
-{
+/* RECON: unverified */ {
 
 	SBServer server;
 	goa_uint32 ip;
@@ -1604,7 +1604,7 @@ static SBError ProcessPushServer(SBServerList *slist, char *buf, int len)
 
 
 static SBError ProcessAdHocData(SBServerList *slist)
-{
+/* RECON: unverified */ {
 	unsigned short msglen;
 	int i;
 	SBError ret = sbe_noerror;
@@ -1661,7 +1661,7 @@ static SBError ProcessAdHocData(SBServerList *slist)
 
 
 static SBError ProcessIncomingData(SBServerList *slist)
-{
+/* RECON: unverified */ {
 	SBError err;
 	int len;
 	int oldlen;
@@ -1696,7 +1696,7 @@ static SBError ProcessIncomingData(SBServerList *slist)
 }
 
 SBError SBGetServerRulesFromMaster(SBServerList *slist, goa_uint32 ip, unsigned short port)
-{
+/* RECON: different 33:64498 */ {
 	char requestBuffer[16];
 	unsigned short tmp;
 	unsigned short msgLen = 9;
@@ -1718,7 +1718,7 @@ SBError SBGetServerRulesFromMaster(SBServerList *slist, goa_uint32 ip, unsigned 
 }
 
 SBError SBSendMessageToServer(SBServerList *slist, goa_uint32 ip, unsigned short port, const char *data, int len)
-{
+/* RECON: different 33:26684 */ {
 	char requestBuffer[16];
 	unsigned short tmp;
 	unsigned short msgLen = 9;
@@ -1749,7 +1749,7 @@ SBError SBSendMessageToServer(SBServerList *slist, goa_uint32 ip, unsigned short
 }
 
 SBError SBSendPlayerSearchRequest(SBServerList *slist, char *searchName, int searchOptions, int maxResults, SBPlayerSearchCallbackFn callback)
-{
+/* RECON: different 33:68018 */ {
 	char requestBuffer[256];
 	unsigned short msgLen = 11;
 	int namelen;
@@ -1783,7 +1783,7 @@ SBError SBSendPlayerSearchRequest(SBServerList *slist, char *searchName, int sea
 
 
 SBError SBSendMaploopRequest(SBServerList *slist, SBServer server, SBMaploopCallbackFn callback)
-{
+/* RECON: different 33:66578 */ {
 	char requestBuffer[16];
 	unsigned short tmp;
 	unsigned short msgLen = 9;
@@ -1829,7 +1829,7 @@ SBError SBSendNatNegotiateCookieToServer(SBServerList *slist, goa_uint32 ip, uns
 }
 
 static SBError ProcessLanData(SBServerList *slist)
-{
+/* RECON: unverified */ {
 	char indata[1500];  // make sure we have enough room for a large UDP packet
 	struct   sockaddr_in saddr;
 	int saddrlen = sizeof(saddr);
@@ -1868,7 +1868,7 @@ static SBError ProcessLanData(SBServerList *slist)
 }
 
 SBError SBListThink(SBServerList *slist)
-{
+/* RECON: different 33:65704 */ {
 	SBFreeDeadList(slist); //free any pending deleted servers
 	switch (slist->state)
 	{

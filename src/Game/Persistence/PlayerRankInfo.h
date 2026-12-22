@@ -1,4 +1,4 @@
-#line 1 "Game/Persistence/PlayerRankInfo.h"
+/* RECON: partial */ #line 1 "Game/Persistence/PlayerRankInfo.h"
  
 #ifndef GAME_PERSISTENCE_PLAYERRANKINFO_H
 #define GAME_PERSISTENCE_PLAYERRANKINFO_H
@@ -18,7 +18,7 @@ public:
     virtual std::string getKeyValue(unsigned int, const std::string&) = 0;
     virtual bool getKey(unsigned int, int, std::string&, std::string&) = 0;
 protected:
-    ~IPlayerRankInfo() {}
+    ~IPlayerRankInfo() /* RECON: unverified */ {}
 };
 class PlayerRankInfo : public IPlayerRankInfo, public HTTPRequest
 {

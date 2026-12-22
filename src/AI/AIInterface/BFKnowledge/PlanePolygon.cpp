@@ -1,4 +1,4 @@
-#line 1 "AI/AIInterface/BFKnowledge/PlanePolygon.cpp"
+/* RECON: partial 33:4151 */ #line 1 "AI/AIInterface/BFKnowledge/PlanePolygon.cpp"
  
 
  
@@ -21,12 +21,12 @@ PlanePolygon::PlanePolygon()
  
 PlanePolygon::PlanePolygon(const std::list<Vec2>& vertices)
     : m_vertices(vertices)
-{
+/* RECON: different 33:19709 33:28939 */ {
 }
 
  
 PlanePolygon::PlanePolygon(BoundingBox* box, const Mat4& transformation)
-{
+/* RECON: different 33:36508 33:63670 */ {
     Mat4 inverse = {};
     inverse.m[0] = inverse.m[5] = inverse.m[10] = inverse.m[15] = 1.0f;
     inverse.setInverse(transformation);
@@ -128,7 +128,7 @@ PlanePolygon::PlanePolygon(BoundingBox* box, const Mat4& transformation)
 
  
 PlanePolygon::PlanePolygon(const Vec3& direction, BoundingBox* box)
-{
+/* RECON: different 33:45785 33:57008 */ {
     Vec3* highest = new Vec3[4]();
     Vec2* outline = new Vec2[4]();
     highest[0] = box->m_corners[0];
@@ -196,7 +196,7 @@ PlanePolygon::~PlanePolygon()
  
  
 IPlanePolygon* PlanePolygon::fromTransform(const Mat4& transformation) const
-{
+/* RECON: different 33:27408 */ {
     std::list<Vec2> transformed;
     Vec2 flat;
     flat.x = 0.0f;
@@ -242,7 +242,7 @@ const std::list<Vec2>& PlanePolygon::getVertices() const
 
  
 void PlanePolygon::getScaledVertices(std::list<Vec2>& out, const Vec2& scale) const
-{
+/* RECON: different 33:18503 */ {
     Vec2 scaled;
     scaled.x = 0.0f;
     scaled.y = 0.0f;
@@ -257,7 +257,7 @@ void PlanePolygon::getScaledVertices(std::list<Vec2>& out, const Vec2& scale) co
 
  
 bool PlanePolygon::intersects(const Vec2& a, const Vec2& b) const
-{
+/* RECON: different 33:12572 */ {
     Vec2 normal( 0.0f, 0.0f );
     getNormal(a, normal);
      
@@ -287,7 +287,7 @@ bool PlanePolygon::intersects(const Vec2& a, const Vec2& b) const
 
  
 bool PlanePolygon::isInside(const Vec2& a, const Vec2& b) const
-{
+/* RECON: different 33:17507 */ {
     const Vec2 normal( -a.y, a.x );
     int crossings = 0;
     std::list<Vec2>::const_iterator last = m_vertices.end();
@@ -317,3 +317,4 @@ bool PlanePolygon::isInside(const Vec2& a, const Vec2& b) const
 
 }  
 }  
+/* RECON: missing 33:27086 _ZNSt4listIN4dice3hfe4Vec2ESaIS2_EE18_M_assign_dispatchISt14_List_iteratorIS2_RKS2_PS7_EEEvT_SB_12__false_type */

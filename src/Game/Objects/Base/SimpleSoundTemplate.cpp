@@ -1,4 +1,4 @@
-#line 1 "Game/Objects/Base/SimpleSoundTemplate.cpp"
+/* RECON: partial 33:1854 */ #line 1 "Game/Objects/Base/SimpleSoundTemplate.cpp"
  
 #include "SimpleSoundTemplate.h"
 #include "../../../IO/Stream/IStream.h"
@@ -17,12 +17,12 @@ void SimpleSoundTemplate::releaseSoundScript() {}
 void SimpleSoundTemplate::loadSoundScript(const std::string&) {}
 void SimpleSoundTemplate::reloadSoundScript() {}
  
-void SimpleSoundTemplate::setAttachToListener(bool attach) { m_attachToListener = attach; }
-bool SimpleSoundTemplate::getAttachToListener() const { return m_attachToListener; }
+void SimpleSoundTemplate::setAttachToListener(bool attach) /* RECON: unverified */ { m_attachToListener = attach; }
+bool SimpleSoundTemplate::getAttachToListener() const /* RECON: unverified */ { return m_attachToListener; }
 
  
 bool SimpleSoundTemplate::makeScript(io::IStream* stream, const std::string& templateName)
-{
+/* RECON: different 33:46369 */ {
     std::ostringstream out;
     std::list<std::string>::const_iterator it = m_soundScripts.begin();
     const std::string& file = objectTemplateManager->getWorkingFolderAndFile(templateName);

@@ -29,7 +29,7 @@ public:
     virtual bool makeScript(io::IStream* stream);
 
 private:
-      int m_refCount;
+      volatile int m_refCount;
 };
 
 class ThrownAnimationComp : public AnimationComp
@@ -54,7 +54,7 @@ public:
     virtual bool getSignalDelayShiftStarted() const;
 
 private:
-      int m_thrownRefCount;
+      volatile int m_thrownRefCount;
       bool m_throwStarted;
       ThrownAnimationCompTemplate* m_thrownTemplate;
 };

@@ -1,4 +1,4 @@
-#line 1 "Game/GameServer/GameServer.h"
+/* RECON: partial */ #line 1 "Game/GameServer/GameServer.h"
  
  
  
@@ -42,9 +42,9 @@ class ClientInfo;
 
 struct DisconnectType
 {
-    DisconnectType() : connectionId(0), reason(0), text() {}
+    DisconnectType() : connectionId(0), reason(0), text() /* RECON: unverified */ {}
     DisconnectType(int id, unsigned int why, const std::string& message)
-        : connectionId(id), reason(why), text(message) {}
+        : connectionId(id), reason(why), text(message) /* RECON: unverified */ {}
 
     int connectionId;
     unsigned int reason;

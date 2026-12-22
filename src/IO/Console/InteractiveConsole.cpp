@@ -1,4 +1,4 @@
-#line 1 "IO/Console/InteractiveConsole.cpp"
+/* RECON: partial 33:4538 */ #line 1 "IO/Console/InteractiveConsole.cpp"
  
 #include "InteractiveConsole.h"
 #include "BackendConsole.h"
@@ -30,7 +30,7 @@ InteractiveConsole::~InteractiveConsole()
 
  
 void InteractiveConsole::output(const std::string& text)
-{
+/* RECON: different 33:12265 */ {
     int position = -1;
     char line[140];
     do
@@ -64,7 +64,7 @@ void InteractiveConsole::output(const std::string& text)
 
  
 void InteractiveConsole::autoCompletion()
-{
+/* RECON: different 33:30592 */ {
     std::string token;
     std::istringstream input(m_currentLineBuffer);
     input >> token;
@@ -120,7 +120,7 @@ void InteractiveConsole::autoCompletion()
 void InteractiveConsole::executeLine(const std::string& text, std::string& result,
                                      bool echo, bool showResult, bool history,
                                      bool interactive, bool countLines)
-{
+/* RECON: different 33:35150 */ {
     std::string line;
     std::istringstream input(text);
     char buffer[140];
@@ -168,7 +168,7 @@ void InteractiveConsole::executeLine(const std::string& text, std::string& resul
  
 void InteractiveConsole::executeLines(const std::list<std::string>& lines,
                                      std::list<std::string>& results, bool echo, bool errors, bool history)
-{
+/* RECON: different 33:21017 */ {
     for (__typeof__((lines).begin()) ir2_5734=(lines).begin(), er2_5734=(lines).end(); ir2_5734!=er2_5734; ++ir2_5734) if (bool fr2_5734=false) {} else for (const __typeof__(*ir2_5734)& line=*ir2_5734; !fr2_5734; fr2_5734=true)
     {
         std::string result;
@@ -179,7 +179,7 @@ void InteractiveConsole::executeLines(const std::list<std::string>& lines,
 
  
 void InteractiveConsole::updateAsciiKey(char key)
-{
+/* RECON: different 33:29880 */ {
     if (key == '\r')
     {
         m_currentLineBuffer[m_currentLineLength] = '\n';
@@ -244,7 +244,7 @@ void InteractiveConsole::updateKeyMacros(const io::GameInput&) {}
 
  
 void InteractiveConsole::getLines(int requested, std::vector<std::string>& out) const
-{
+/* RECON: different 33:62987 */ {
     int start = 0;
     int count = static_cast<int>(m_lines.size());
     std::string current(m_prompt);
@@ -267,13 +267,13 @@ void InteractiveConsole::getLines(int requested, std::vector<std::string>& out) 
 
  
 void InteractiveConsole::setPrompt(const std::string& prompt)
-{
+/* RECON: different 33:56903 */ {
     m_prompt.assign(prompt + " ");
 }
 
  
 bool InteractiveConsole::bindKeyToConsoleScript(int key, const std::string& script)
-{
+/* RECON: different 33:15966 */ {
     const bool valid = static_cast<unsigned int>(key) - 1 < 12;
     if (valid)
         m_keyBindings[key - 1].assign(script);
@@ -282,7 +282,7 @@ bool InteractiveConsole::bindKeyToConsoleScript(int key, const std::string& scri
 
  
 void InteractiveConsole::update(char key, std::string& current, std::vector<std::string>& out)
-{
+/* RECON: different 33:13663 */ {
     if (m_pendingExtendedKey)
     {
         if (key == 'H') key = '\x10';
@@ -329,7 +329,7 @@ bool InteractiveConsole::run(const std::string& file, const std::string& a1, con
     return m_parser->run(file, a1, a2, a3, a4, a5, a6, a7, a8, result);
 }
 void InteractiveConsole::setExitCallBack(void (*fn)(void*), void* data)
-{
+/* RECON: different 33:25510 */ {
     m_parser->m_exitCallBack = fn;
     m_parser->m_exitCallBackData = data;
 }

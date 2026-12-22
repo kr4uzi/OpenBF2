@@ -1,4 +1,4 @@
-#line 1 "Game/Objects/Game/UAVVehicleManager.h"
+/* RECON: partial */ #line 1 "Game/Objects/Game/UAVVehicleManager.h"
  
 
 #ifndef GAME_OBJECTS_GAME_UAVVEHICLEMANAGER_H
@@ -33,7 +33,7 @@ public:
 
      
     UAVVehicle* getUAVVehicleForTeam(int team) const
-    {
+    /* RECON: unverified */ {
         return static_cast<unsigned int>(team - 1) <= 1u ? m_uavVehicles[team - 1] : 0;
     }
 

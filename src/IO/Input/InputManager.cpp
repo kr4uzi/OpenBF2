@@ -1,4 +1,4 @@
-#line 1 "IO/Input/InputManager.cpp"
+/* RECON: partial 33:4721 */ #line 1 "IO/Input/InputManager.cpp"
  
 
 #include "InputManager.h"
@@ -22,12 +22,12 @@ namespace {
 
  
 inline IInputDeviceManager* deviceManager()
-{
+/* RECON: unverified */ {
     return static_cast<IInputDeviceManager*>(static_cast<void*>(inputDeviceManager));
 }
 
 inline IControlMapManager* mapManager()
-{
+/* RECON: unverified */ {
     return static_cast<IControlMapManager*>(static_cast<void*>(controlMapManager));
 }
 
@@ -37,18 +37,18 @@ const unsigned int GAME_INPUT_LOGICAL_SIZE = 316;
 const unsigned int PLAYER_INPUT_LOGICAL_SIZE = 276;
 
 inline void clearGameInput(GameInput& input)
-{
+/* RECON: unverified */ {
     std::memset(&input, 0, GAME_INPUT_LOGICAL_SIZE);
 }
 
 inline void clearPlayerInput(PlayerInput& input)
-{
+/* RECON: unverified */ {
     std::memset(&input, 0, PLAYER_INPUT_LOGICAL_SIZE);
 }
 
 template <class InputType>
 inline void setAnalogueBit(InputType& input, unsigned int index, bool analogue)
-{
+/* RECON: unverified */ {
      
      
     const unsigned int shift = index & 0x3Fu;
@@ -91,7 +91,7 @@ InputManager::InputManager()
     , m_gameSamples(0)                   
     , m_playerSamples(0)                 
     , m_playerInputDelay(0)
-{
+/* RECON: different 33:28385 33:59211 */ {
      
     m_gameSamples = new GameInput[16];
     for (int i = 0; i < 16; ++i)
@@ -125,7 +125,7 @@ InputManager::InputManager()
  
  
 InputManager::~InputManager()
-{
+/* RECON: different 33:13989 33:34290 33:44741 */ {
      
      
      
@@ -153,7 +153,7 @@ int InputManager::getRef()
  
  
 int InputManager::release()
-{
+/* RECON: different 33:48093 */ {
     const int count = m_refCount - 1;
     const bool dead = (m_refCount == 1);
     m_refCount = count;
@@ -177,7 +177,7 @@ void* InputManager::queryInterface(unsigned int iid) const
  
  
 bool InputManager::init(unsigned int deviceMask)
-{
+/* RECON: different 33:41989 */ {
     deviceManager()->initDevices(&deviceMask);       
     return deviceMask != 0;
 }
@@ -185,7 +185,7 @@ bool InputManager::init(unsigned int deviceMask)
  
  
 bool InputManager::shutdown()
-{
+/* RECON: unverified 33:59169 */ {
     if (inputDeviceManager != 0)
         deviceManager()->release();                  
 
@@ -194,7 +194,7 @@ bool InputManager::shutdown()
 
  
 bool InputManager::setHasFocus(bool hasFocus, unsigned int deviceMask)
-{
+/* RECON: different 33:24242 */ {
     if (hasFocus)
         return deviceManager()->activateDevices(deviceMask);         
 
@@ -204,7 +204,7 @@ bool InputManager::setHasFocus(bool hasFocus, unsigned int deviceMask)
  
  
 bool getPlayerInput(PlayerInput& input, IControlMap* controlMap)
-{
+/* RECON: different 33:42822 */ {
     if (controlMap == 0)
         return false;
 
@@ -265,7 +265,7 @@ bool getPlayerInput(PlayerInput& input, IControlMap* controlMap)
 
  
 bool getGameInput(GameInput& input, IControlMap* controlMap)
-{
+/* RECON: different 33:36516 */ {
     if (controlMap == 0)
         return false;
 
@@ -305,7 +305,7 @@ bool getGameInput(GameInput& input, IControlMap* controlMap)
  
  
 void InputManager::update(int tick, float deltaTime)
-{
+/* RECON: different 33:51236 */ {
     if (m_playerInputDelay > 0)
         --m_playerInputDelay;
 
@@ -345,7 +345,7 @@ void InputManager::update(int tick, float deltaTime)
  
 
 bool InputManager::registerInputFilter(IInputFilter* filter)
-{
+/* RECON: different 33:64505 */ {
     if (filter == 0)
         return false;
 
@@ -369,7 +369,7 @@ bool InputManager::registerInputFilter(IInputFilter* filter)
 }
 
 bool InputManager::unregisterInputFilter(IInputFilter* filter)
-{
+/* RECON: different 33:19630 */ {
     if (filter == 0 || m_filterHead == 0)
         return false;
 
@@ -394,7 +394,7 @@ bool InputManager::unregisterInputFilter(IInputFilter* filter)
 
  
 bool InputManager::setGameControlMap(std::string name)
-{
+/* RECON: unverified 33:39031 */ {
     IControlMap* map = mapManager()->getControlMap(name);    
     m_gameControlMap = map;
     return map != 0;
@@ -402,7 +402,7 @@ bool InputManager::setGameControlMap(std::string name)
 
  
 bool InputManager::setPlayerControlMap(std::string name)
-{
+/* RECON: unverified 33:31148 */ {
     IControlMap* map = mapManager()->getControlMap(name);    
     m_playerControlMap = map;
     mapManager()->setActive(map);                            
@@ -421,7 +421,7 @@ std::string InputManager::getPlayerControlMap()
  
  
 PlayerInput* InputManager::getNewPlayerInputSample()
-{
+/* RECON: different 33:28258 */ {
     if (m_playerSamples == 0)
         Debug(DebugTypeError, "IO/Input/InputManager.cpp", 225, "") << "no buffer";
 
@@ -438,7 +438,7 @@ PlayerInput* InputManager::getNewPlayerInputSample()
 
  
 GameInput* InputManager::getNewGameInputSample()
-{
+/* RECON: different 33:67959 */ {
     if (m_gameSamples == 0)
         Debug(DebugTypeError, "IO/Input/InputManager.cpp", 247, "") << "no buffer";
 
@@ -482,7 +482,7 @@ int InputManager::getNumEntries()
 
  
 IBase* InputManager::create(unsigned int iid, IBase* outer)
-{
+/* RECON: unverified */ {
     if (outer != 0)
         return 0;
 

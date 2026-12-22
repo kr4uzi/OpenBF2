@@ -1,4 +1,4 @@
-#line 1 "External/GameSpy/chat/chatSocket.c"
+/* RECON: partial 33:4958 */ #line 1 "External/GameSpy/chat/chatSocket.c"
 /*
 GameSpy Chat SDK 
 Dan "Mr. Pants" Schoenblum
@@ -60,7 +60,7 @@ devsupport@gamespy.com
 *********/
 #ifdef IRC_LOG
 static const char * ciGetTime(void)
-{
+/* RECON: unverified */ {
 #if defined(UNDER_CE) || defined(_PS2) || defined(_NITRO)
 	return "";
 #else
@@ -89,7 +89,7 @@ static const char * ciGetTime(void)
 ***********/
 #line 93
 static CHATBool ciBufferInit(ciBuffer * buffer)
-{
+/* RECON: different 33:4960 */ {
 	assert(buffer != NULL);
 
 	buffer->length = 0;
@@ -111,7 +111,7 @@ static void ciBufferFree(ciBuffer * buffer)
 }
 
 static CHATBool ciBufferPreAppend(ciBuffer * buffer, int len)
-{
+/* RECON: different 33:4970 */ {
 	int total;
 	char * tempPtr;
 
@@ -145,7 +145,7 @@ static CHATBool ciBufferPreAppend(ciBuffer * buffer, int len)
 }
 
 static void ciBufferClipFront(ciBuffer * buffer, int len)
-{
+/* RECON: different 33:4963 */ {
 	ASSERT_BUFFER(buffer);
 	assert(len >= 0);
 	assert(len <= buffer->length);
@@ -167,7 +167,7 @@ CHATBool ciParseParam(const char *pText, ciServerMessage * message);
 ** FUNCTIONS **
 **************/
 CHATBool ciSocketInit(ciSocket * sock, const char * nick)
-{
+/* RECON: different 33:31866 */ {
 #ifdef IRC_LOG
 	FILE * log;
 #endif
@@ -201,7 +201,7 @@ CHATBool ciSocketInit(ciSocket * sock, const char * nick)
 CHATBool ciSocketConnect(ciSocket * sock,
 					 const char * serverAddress,
 					 int port)
-{
+/* RECON: different 33:10714 */ {
 	unsigned int ip;
 	HOSTENT * host;
 	SOCKADDR_IN address;
@@ -275,7 +275,7 @@ CHATBool ciSocketConnect(ciSocket * sock,
 }
 
 void ciSocketDisconnect(ciSocket * sock)
-{
+/* RECON: different 33:39696 */ {
 	int i;
 
 	ASSERT_SOCK(sock);
@@ -332,7 +332,7 @@ static void ciSocketSelect(SOCKET sock, CHATBool * readFlag, CHATBool * writeFla
 
 #line 331
 static void ciSocketThinkSend(ciSocket * sock)
-{
+/* RECON: unverified */ {
 	int rcode;
 	int len;
 
@@ -367,8 +367,12 @@ static void ciSocketThinkSend(ciSocket * sock)
 	}
 }
 
+/*
+** Read any data waiting on the socket
+** into the input queue.
+*/
 static void ciSocketThinkRecv(ciSocket * sock)
-{
+/* RECON: unverified */ {
 	CHATBool readFlag;
 	int len;
 	int rcode;
@@ -441,7 +445,7 @@ static void ciSocketThinkRecv(ciSocket * sock)
 }
 
 void ciSocketThink(ciSocket * sock)
-{
+/* RECON: different 33:15954 */ {
 	ASSERT_SOCK(sock);
 	ASSERT_CONNECTED(sock);
 
@@ -462,7 +466,7 @@ void ciSocketThink(ciSocket * sock)
 #line 463
 CHATBool ciSocketSend(ciSocket * sock,
 				  const char * buffer)
-{
+/* RECON: different 33:32024 */ {
 #ifdef IRC_LOG
 	FILE * log;
 #endif
@@ -524,7 +528,7 @@ CHATBool ciSocketSend(ciSocket * sock,
 CHATBool ciSocketSendf(ciSocket * sock,
 				   const char * format,
 				   ...)
-{
+/* RECON: different 33:34492 */ {
 	static char buffer[4096];
 	int num;
 	va_list args;
@@ -554,7 +558,7 @@ CHATBool ciSocketSendf(ciSocket * sock,
 
 #line 554
 static CHATBool ciParseUser(const char *pText, ciServerMessage * message)
-{
+/* RECON: unverified */ {
 	char *pTmpNick = NULL, *pTmpUsername = NULL, *pTmpHost = NULL;
 	int    nNick = 0, nUsername = 0, nHost = 0;
 	char *p;
@@ -668,7 +672,7 @@ static CHATBool ciAddParam(const char *param, ciServerMessage * message)
 
 #line 667
 CHATBool ciParseParam(const char *pText, ciServerMessage * message)
-{
+/* RECON: different 33:46596 */ {
 	char * colon;
 	char * str;
 	char * p;
@@ -733,7 +737,7 @@ CHATBool ciParseParam(const char *pText, ciServerMessage * message)
 
 #line 731
 static CHATBool ciParseMessage(ciSocket * sock, const char *sText)
-{	
+/* RECON: unverified */ {	
 	//	TRACE("ServM: Parse Data=%s\n", sText);
 	int    nMessage = 0, nServer = 0, nCommand = 0, nMiddle = 0, nParam = 0;
 	char *p, *temp;
@@ -925,7 +929,7 @@ static CHATBool ciParseMessage(ciSocket * sock, const char *sText)
 
 
 static CHATBool ciParseInput(ciSocket * sock)
-{
+/* RECON: unverified */ {
 	char *p, *q, *r;
 	char   temp;
 	int i;
@@ -998,7 +1002,7 @@ static CHATBool ciParseInput(ciSocket * sock)
 }
 
 ciServerMessage * ciSocketRecv(ciSocket * sock)
-{
+/* RECON: different 33:39034 */ {
 #ifdef IRC_LOG
 	FILE * log;
 #endif

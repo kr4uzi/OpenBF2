@@ -1,4 +1,4 @@
-#line 1 "Game/GameEvents/UpdateTriggerEvent.cpp"
+/* RECON: partial 33:535 */ #line 1 "Game/GameEvents/UpdateTriggerEvent.cpp"
 #include "UpdateTriggerEvent.h"
 
 #include "../IGame.h"                             
@@ -23,7 +23,7 @@ UpdateTriggerEvent::UpdateTriggerEvent(unsigned int field0C, const Vec3& min, co
     , m_max(max)                                              
     , m_field2C(0)                                            
     , m_field30(0)                                            
-{
+/* RECON: different 33:55938 33:64853 */ {
      
      
 }
@@ -36,29 +36,29 @@ UpdateTriggerEvent::UpdateTriggerEvent()
     , m_field2C(0)
     , m_field30(0)
     , m_field34(0)
-{
+/* RECON: unverified */ {
     m_min.x = 0.0f; m_min.y = 0.0f; m_min.z = 0.0f;
     m_max.x = 0.0f; m_max.y = 0.0f; m_max.z = 0.0f;
 }
 
-int  UpdateTriggerEvent::getType() const { return GEUpdateTrigger; }
+int  UpdateTriggerEvent::getType() const /* RECON: different 33:62638 */ { return GEUpdateTrigger; }
 void UpdateTriggerEvent::logInfo(bool, int) {}
 
  
 void UpdateTriggerEvent::executeClient()
-{
+/* RECON: different 33:50046 */ {
 }
 
  
  
 void UpdateTriggerEvent::eventReceivedByRemote(void* node)
-{
+/* RECON: different 33:18816 */ {
     game->confirmGhost(*reinterpret_cast<int*>(node), m_netId);    
 }
 
  
 bool UpdateTriggerEvent::deSerialize(io::BitStream* stream)
-{
+/* RECON: different 33:40645 */ {
     int field0C = 0;
     stream->readBits(&field0C, 32);
     m_field0C = static_cast<unsigned int>(field0C);
@@ -99,7 +99,7 @@ bool UpdateTriggerEvent::deSerialize(io::BitStream* stream)
  
  
 bool UpdateTriggerEvent::serialize(io::BitStream* stream)
-{
+/* RECON: different 33:60727 */ {
     int type = getType();
     stream->writeBits(&type, gameEventTypeIdBitCount());
 

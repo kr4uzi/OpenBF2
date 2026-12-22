@@ -1,4 +1,4 @@
-#line 1 "Game/Objects/Fx/EffectProperties.cpp"
+/* RECON: partial 33:1884 */ #line 1 "Game/Objects/Fx/EffectProperties.cpp"
  
  
  
@@ -26,7 +26,7 @@ const char* const EffectAffectorNames[6] =
  
  
 EffectProperties::EffectProperties()
-{
+/* RECON: different 33:46405 33:66073 */ {
     for (int p = 0; p < 6; ++p)
     {
         m_range[p].x = 1.0f;
@@ -49,7 +49,7 @@ EffectProperties::~EffectProperties()
  
  
 bool EffectProperties::effectPropertiesUsed() const
-{
+/* RECON: different 33:48349 */ {
     for (unsigned int property = 0; property < 6; ++property)
         for (unsigned int affector = 0; affector < 6; ++affector)
             if (m_property[property][affector].x != 0.0f ||
@@ -62,7 +62,7 @@ bool EffectProperties::effectPropertiesUsed() const
  
  
 static inline float clampUnit(float ramp)
-{
+/* RECON: unverified */ {
     if (ramp < 0.0f)
         return 0.0f;
     if (ramp > 1.0f)
@@ -71,7 +71,7 @@ static inline float clampUnit(float ramp)
 }
 
 EffectPropertyScalar EffectProperties::updateVar(float value, const Vec2& range)
-{
+/* RECON: different 33:26470 */ {
 #if DEDICATED && !defined(_MSC_VER)
      
     
@@ -120,12 +120,12 @@ const char* EffectProperties::getEffectPropertyName(EffectProperty p) { return E
 const char* EffectProperties::getEffectAffectorName(EffectAffector a) { return EffectAffectorNames[a]; }
 
  
-void EffectProperties::setPropertyRange(EffectProperty p, Vec2 v)        { m_range[p] = v; }
-Vec2 EffectProperties::getPropertyRange(EffectProperty p) const          { return m_range[p]; }
+void EffectProperties::setPropertyRange(EffectProperty p, Vec2 v)        /* RECON: different 33:60939 */ { m_range[p] = v; }
+Vec2 EffectProperties::getPropertyRange(EffectProperty p) const          /* RECON: different 33:32610 */ { return m_range[p]; }
 void EffectProperties::setPropertyUsed(EffectProperty p, bool used)      { m_used[p] = used; }
-bool EffectProperties::getPropertyUsed(EffectProperty p) const           { return m_used[p] != 0; }
-void EffectProperties::setProperty(EffectProperty p, EffectAffector a, Vec2 v) { m_property[p][a] = v; }
-Vec2 EffectProperties::getProperty(EffectProperty p, EffectAffector a) const   { return m_property[p][a]; }
+bool EffectProperties::getPropertyUsed(EffectProperty p) const           /* RECON: different 33:46491 */ { return m_used[p] != 0; }
+void EffectProperties::setProperty(EffectProperty p, EffectAffector a, Vec2 v) /* RECON: different 33:11869 */ { m_property[p][a] = v; }
+Vec2 EffectProperties::getProperty(EffectProperty p, EffectAffector a) const   /* RECON: different 33:15151 */ { return m_property[p][a]; }
 
  
 #define BF2_EP_WRAPPERS(Name, Prop)                                                               \
@@ -158,7 +158,7 @@ BF2_EP_WRAPPERS(SoundIntensity,  EP_SoundIntensity)
  
  
 bool EffectProperties::makeScript(io::IStream* stream)
-{
+/* RECON: different 33:10567 33:10898 33:11997 and 82 more */ {
     std::ostringstream out;
     bool enabled = effectPropertiesUsed();
     if (!enabled)

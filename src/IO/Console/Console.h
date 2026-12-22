@@ -1,4 +1,4 @@
-#line 1 "IO/Console/Console.h"
+/* RECON: partial */ #line 1 "IO/Console/Console.h"
  
 
 #ifndef IO_CONSOLE_CONSOLE_H         
@@ -39,7 +39,7 @@ public:
      
     static std::string ignoredString_;
 
-    virtual ~Console() {}
+    virtual ~Console() /* RECON: unverified */ {}
 
      
      
@@ -255,7 +255,7 @@ public:
      
      
      
-    bool isDispatchingArchiveScript() const { return m_fromArchive && m_depth > 0; }
+    bool isDispatchingArchiveScript() const /* RECON: unverified */ { return m_fromArchive && m_depth > 0; }
 
      
      

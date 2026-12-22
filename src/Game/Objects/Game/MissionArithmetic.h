@@ -1,4 +1,4 @@
-#line 1 "Game/Objects/Game/MissionArithmetic.h"
+/* RECON: partial */ #line 1 "Game/Objects/Game/MissionArithmetic.h"
  
 #pragma once
 #include "../../../Physics/DragArithmetic.h"
@@ -9,7 +9,7 @@ namespace dice { namespace hfe { namespace world { namespace mission_arithmetic 
  
  
 inline float angle(float a0,float a1,float b0,float b1,bool storedResult=false)
-{
+/* RECON: unverified */ {
     const float dot=((float)((((((b0))*((a0))))+((((b1))*((a1)))))));
     const float sqA=(((((a1))*((a1))))+((((a0))*((a0)))));
     float rootA=drag_arithmetic::root(sqA);
@@ -30,10 +30,10 @@ inline float angle(float a0,float a1,float b0,float b1,bool storedResult=false)
 }
  
 inline bool positiveSide(float fixed,float rotation,float hostRotation,float hostFixed)
-{ return ((((((-(fixed))*((hostRotation))))+((((rotation))*((hostFixed))))))>((0))); }
+/* RECON: unverified */ { return ((((((-(fixed))*((hostRotation))))+((((rotation))*((hostFixed))))))>((0))); }
  
 inline float wrapped(float angle,float pi,float negativePi)
-{
+/* RECON: unverified */ {
     float value=(angle);
     if (((value)>((pi)))) value=((value)-((pi)));
     if ((((negativePi))>(value))) value=((value)+((pi)));
@@ -41,6 +41,6 @@ inline float wrapped(float angle,float pi,float negativePi)
 }
  
 inline float step(int direction,float radians)
-{ return ((float)((((((static_cast<float>(direction)))*((radians))))*((57.295776f))))); }
+/* RECON: unverified */ { return ((float)((((((static_cast<float>(direction)))*((radians))))*((57.295776f))))); }
 } } } }
 #endif

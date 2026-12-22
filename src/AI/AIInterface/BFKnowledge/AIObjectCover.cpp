@@ -1,4 +1,4 @@
-#line 1 "AI/AIInterface/BFKnowledge/AIObjectCover.cpp"
+/* RECON: partial 33:4278 */ #line 1 "AI/AIInterface/BFKnowledge/AIObjectCover.cpp"
  
 
 #include "AIObjectCover.h"
@@ -19,7 +19,7 @@ namespace ai {
 namespace {
 
 geom::IPortalMesh* portalMesh(IAIObject* object)
-{
+/* RECON: unverified */ {
     return static_cast<geom::IPortalMesh*>(world::getPortalMesh(object->getObject(), 0));
 }
 
@@ -27,11 +27,11 @@ geom::IPortalMesh* portalMesh(IAIObject* object)
 
 AIObjectCover::AIObjectCover(IAIObject* object, AITemplateCover* aiTemplate)
     : IAIObjectCover(object), m_template(aiTemplate)
-{
+/* RECON: different 33:25427 33:30408 */ {
 }
 
 AIObjectCover::~AIObjectCover()
-{
+/* RECON: different 33:34109 33:35847 33:59386 */ {
 }
 
 int AIObjectCover::getId() const
@@ -40,7 +40,7 @@ int AIObjectCover::getId() const
 }
 
 void AIObjectCover::createInformationPlugIn(unsigned int handle, bool real)
-{
+/* RECON: different 33:60666 */ {
     static_cast<IInformationFactory*>(BFSingletonServer::m_iInformationFactory)
         ->requestInformationPlugin(handle, getId(), real);                          
 }
@@ -48,7 +48,7 @@ void AIObjectCover::createInformationPlugIn(unsigned int handle, bool real)
  
  
 void AIObjectCover::init()
-{
+/* RECON: different 33:61557 */ {
     if (!m_template->m_initialized)
         m_template->initFromObject(m_object);
     world::getPortalMesh(m_object->getObject(), 0);
@@ -62,12 +62,12 @@ void AIObjectCover::update()
  
  
 IPlanePolygon* AIObjectCover::getObjectOutline(Mat4& transformation)
-{
+/* RECON: different 33:54385 */ {
     return m_template->m_polygon->fromTransform(transformation);                    
 }
 
 IPlanePolygon* AIObjectCover::getObjectOutline()
-{
+/* RECON: different 33:28060 */ {
     IPlanePolygon* const polygon = m_template->m_polygon;
     return polygon->fromTransform(m_object->getTransformation());
 }
@@ -105,7 +105,7 @@ const Vec3& AIObjectCover::getPathfindingPlaneCorner(int plane, int corner) cons
 
  
 unsigned int AIObjectCover::getPortalCount() const
-{
+/* RECON: different 33:58473 */ {
     geom::IPortalMesh* const mesh = portalMesh(m_object);
     if (mesh)
         return mesh->getPortalCount();                                               
@@ -114,17 +114,17 @@ unsigned int AIObjectCover::getPortalCount() const
 
  
 unsigned int AIObjectCover::getPortalVertexCount(unsigned int portal) const
-{
+/* RECON: different 33:57186 */ {
     return portalMesh(m_object)->getPortalVertexCount(portal);                       
 }
 
 const Vec3& AIObjectCover::getPortalVertex(unsigned int portal, unsigned int vertex) const
-{
+/* RECON: different 33:34414 */ {
     return portalMesh(m_object)->getPortalVertex(portal, vertex);                    
 }
 
 void AIObjectCover::getPortal(unsigned int portal, std::vector<Vec3>& out) const
-{
+/* RECON: different 33:50740 */ {
     portalMesh(m_object)->getPortal(portal, out);                                    
 }
 

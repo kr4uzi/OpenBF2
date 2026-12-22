@@ -1,4 +1,4 @@
-#line 1 "Game/Objects/Game/PlayerControlObject.h"
+/* RECON: partial */ #line 1 "Game/Objects/Game/PlayerControlObject.h"
  
  
 
@@ -23,13 +23,13 @@ namespace hfe {
  
 struct FireButtonState
 {
-    FireButtonState() { reset(); }
+    FireButtonState() /* RECON: unverified */ { reset(); }
 
-    void reset() { m_count = 0; }
+    void reset() /* RECON: unverified */ { m_count = 0; }
 
      
     int translateMessage(int message)
-    {
+    /* RECON: unverified */ {
         if (message != 6)
             return message;
         const bool wasFiring = m_count > 0;
@@ -39,7 +39,7 @@ struct FireButtonState
 
      
     int handleUpdate()
-    {
+    /* RECON: unverified */ {
         return (m_count-- == 1) ? 9 : 71;
     }
 
@@ -268,7 +268,6 @@ protected:
      
      
       std::map<int, ICameraObject*> m_ownCameras;    
-      int   _dword168;                      
       int   _dword16C;                      
      
       ICameraObject* m_activeCamera;        

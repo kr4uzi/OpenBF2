@@ -31,6 +31,10 @@
     {
       "new": "           \n  protected:\n            volatile int m_refCount;\n",
       "old": "           \n  protected:\n            int m_refCount;\n"
+    },
+    {
+      "new": "     \n    volatile int m_refCount;\n",
+      "old": "     \n    int m_refCount;\n"
     }
   ],
   "version": 1

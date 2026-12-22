@@ -1,4 +1,4 @@
-#line 1 "IO/ChecksumContext.cpp"
+/* RECON: partial 33:4486 */ #line 1 "IO/ChecksumContext.cpp"
  
 #include "ChecksumContext.h"
 #include "File/FileManager.h"
@@ -20,7 +20,7 @@ const unsigned char* ChecksumContext::getMiscHash() const { return m_miscHash; }
  
  
 void ChecksumContext::runMiscChecksum()
-{
+/* RECON: different 33:61040 */ {
     g_system->getWallClockTime();
     const char* const files[] = {
         "ClientArchives.con", "ServerArchives.con", "Init.con", "GameLogicInit.con", 0
@@ -50,7 +50,7 @@ void ChecksumContext::runMiscChecksum()
  
  
 void ChecksumContext::setChallengeOrdinal(int ordinal)
-{
+/* RECON: different 33:53171 */ {
     m_challengeOrdinal = ordinal;
 }
 
@@ -60,7 +60,7 @@ const unsigned char* ChecksumContext::getLevelHash() const   { return m_levelHas
  
  
 void ChecksumContext::runArchiveChecksum()
-{
+/* RECON: different 33:57441 */ {
     g_system->getWallClockTime();
 
     std::vector<IArchive*> archives;
@@ -110,7 +110,7 @@ void ChecksumContext::runArchiveChecksum()
 }
 
 std::string hash_to_string(const void* hash)
-{
+/* RECON: different 33:37360 */ {
     static const char hextab[] = "0123456789abcdef";  
     const unsigned char* bytes = static_cast<const unsigned char*>(hash);
     char text[33];

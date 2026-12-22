@@ -1,4 +1,4 @@
-#line 1 "Game/Objects/Fx/ParticleSystemTemplates.h"
+/* RECON: partial */ #line 1 "Game/Objects/Fx/ParticleSystemTemplates.h"
  
  
  
@@ -52,7 +52,7 @@ public:
     virtual bool makeScript(io::IStream* stream);
 
      
-    bool hasParticleSystemDescriptor() const { return m_impl != 0; }
+    bool hasParticleSystemDescriptor() const /* RECON: unverified */ { return m_impl != 0; }
 
      
     virtual void  setIsLocalSystem(bool);                             

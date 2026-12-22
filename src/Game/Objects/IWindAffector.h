@@ -1,4 +1,4 @@
-#line 1 "Game/Objects/IWindAffector.h"
+/* RECON: partial */ #line 1 "Game/Objects/IWindAffector.h"
  
  
  
@@ -30,7 +30,7 @@ public:
                             float& speed) const = 0;                           
     virtual Vec3        getAbsoluteWind(const Vec3& position) const = 0;       
 
-    virtual ~IWindAffector() {}                                                
+    virtual ~IWindAffector() /* RECON: unverified */ {}                                                
     virtual unsigned int getClassID() const = 0;                              
 };
 

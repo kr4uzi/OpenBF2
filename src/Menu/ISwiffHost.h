@@ -1,4 +1,4 @@
-#line 1 "Menu/ISwiffHost.h"
+/* RECON: partial */ #line 1 "Menu/ISwiffHost.h"
  
 #ifndef MENU_ISWIFFHOST_H
 #define MENU_ISWIFFHOST_H
@@ -21,7 +21,7 @@ struct MenuEvent
 {
     int                       type;
     std::vector<std::string>  args;
-    MenuEvent() : type(0) {}
+    MenuEvent() : type(0) /* RECON: unverified */ {}
 };
 
  
@@ -33,7 +33,7 @@ struct SwiffPlayerStatsWeapon
     int         deaths;       
     int         accuracy;     
     std::string kd;           
-    SwiffPlayerStatsWeapon() : kills(0), deaths(0), accuracy(0) {}
+    SwiffPlayerStatsWeapon() : kills(0), deaths(0), accuracy(0) /* RECON: unverified */ {}
 };
 struct SwiffPlayerStatsArmy
 {
@@ -41,7 +41,7 @@ struct SwiffPlayerStatsArmy
     int         wins;         
     int         losses;       
     int         bestRound;    
-    SwiffPlayerStatsArmy() : wins(0), losses(0), bestRound(0) {}
+    SwiffPlayerStatsArmy() : wins(0), losses(0), bestRound(0) /* RECON: unverified */ {}
 };
 struct SwiffPlayerStatsKit
 {
@@ -49,7 +49,7 @@ struct SwiffPlayerStatsKit
     int         kills;        
     int         deaths;       
     std::string kd;           
-    SwiffPlayerStatsKit() : kills(0), deaths(0) {}
+    SwiffPlayerStatsKit() : kills(0), deaths(0) /* RECON: unverified */ {}
 };
 struct SwiffPlayerStatsVehicle
 {
@@ -58,7 +58,7 @@ struct SwiffPlayerStatsVehicle
     int         deaths;       
     std::string kd;           
     int         roadKills;    
-    SwiffPlayerStatsVehicle() : kills(0), deaths(0), roadKills(0) {}
+    SwiffPlayerStatsVehicle() : kills(0), deaths(0), roadKills(0) /* RECON: unverified */ {}
 };
 struct SwiffPlayerStatsMapRow    
 {
@@ -66,7 +66,7 @@ struct SwiffPlayerStatsMapRow
     int         wins;         
     int         losses;       
     std::string time;         
-    SwiffPlayerStatsMapRow() : id(0), wins(0), losses(0) {}
+    SwiffPlayerStatsMapRow() : id(0), wins(0), losses(0) /* RECON: unverified */ {}
 };
 struct SwiffPlayerStatsRecord
 {
@@ -105,7 +105,7 @@ struct SwiffPlayerStatsRecord
           dkas_dsab(0), cdsc(0), rank(0), cmsc(0), kick(0), ban(0), kill(0), deth(0), suic(0),
           bksk(0), wdsk(0), bbrs(0), mvks(0), mvrs(0), vmks(0), vmrs(0), osaa(0), vrk(0),
           fkit(0), fveh(0), fwea(0), fmap(0), fetchedAt(0), de6(0), de7(0), de8(0)
-    {
+    /* RECON: unverified */ {
         time(&fetchedAt);
     }
 };
@@ -127,7 +127,7 @@ struct SwiffLeaderboardScoreRow
 struct SwiffLeaderboardRisingStarRow      
 {
      
-    SwiffLeaderboardRisingStarRow() { pid = 0; }
+    SwiffLeaderboardRisingStarRow() /* RECON: unverified */ { pid = 0; }
     int         n;                         
     int         pid;                       
     std::string nick;                      
@@ -162,7 +162,7 @@ struct SwiffLeaderboardGroup
     std::string      updated;              
     time_t           createdAt;            
     std::vector<Row> rows;                 
-    SwiffLeaderboardGroup() : numPlayers(0), createdAt(0) { time(&createdAt); }
+    SwiffLeaderboardGroup() : numPlayers(0), createdAt(0) /* RECON: unverified */ { time(&createdAt); }
 };
 struct SwiffLeaderboardCache
 {
@@ -176,7 +176,7 @@ struct SwiffLeaderboardCache
     SwiffLeaderboardGroup<SwiffLeaderboardRow>           vehicles[7];    
     int                                                  position;       
      
-    SwiffLeaderboardCache() : position(0) {}
+    SwiffLeaderboardCache() : position(0) /* RECON: unverified */ {}
 };
 
 struct SwiffHostMessage
@@ -184,9 +184,9 @@ struct SwiffHostMessage
     int         type;
     int         code;
     std::string text;
-    SwiffHostMessage() : type(0), code(0) {}
+    SwiffHostMessage() : type(0), code(0) /* RECON: unverified */ {}
      
-    SwiffHostMessage(int aType, const std::string& aText, int aCode) : type(aType), code(aCode), text(aText) {}
+    SwiffHostMessage(int aType, const std::string& aText, int aCode) : type(aType), code(aCode), text(aText) /* RECON: unverified */ {}
 };
 
  
@@ -196,7 +196,7 @@ struct SwiffSinglePlayerLevel
     std::string name;
     std::string map;
     std::string mode;
-    SwiffSinglePlayerLevel() : index(0) {}
+    SwiffSinglePlayerLevel() : index(0) /* RECON: unverified */ {}
 };
 
  
@@ -205,7 +205,7 @@ struct SwiffServerEntry
     std::string map;         
     std::string gameMode;    
     int         size;        
-    SwiffServerEntry() : size(0) {}
+    SwiffServerEntry() : size(0) /* RECON: unverified */ {}
 };
 
  
@@ -214,7 +214,7 @@ struct SwiffStringIntEntry
 {
     std::string text;
     int         value;
-    SwiffStringIntEntry() : value(0) {}
+    SwiffStringIntEntry() : value(0) /* RECON: unverified */ {}
 };
 
  
@@ -225,7 +225,7 @@ struct SwiffRankRecord
     int         b;
     int         c;
     std::string name;
-    SwiffRankRecord() : a(0), b(0), c(0) {}
+    SwiffRankRecord() : a(0), b(0), c(0) /* RECON: unverified */ {}
 };
 
  
@@ -243,7 +243,7 @@ struct SwiffEndOfRoundPlayer
     bool        isLocalPlayer;    
     SwiffEndOfRoundPlayer()
         : kills(0), deaths(0), score(0), teamScore(0), rank(0), cmdScore(0),
-          isSquadMate(false), isCommander(false), isLocalPlayer(false) {}
+          isSquadMate(false), isCommander(false), isLocalPlayer(false) /* RECON: unverified */ {}
 };
 
  
@@ -256,7 +256,7 @@ struct SwiffEndOfRoundTeam
     SwiffEndOfRoundPlayer              squadLeader;      
     std::vector<SwiffEndOfRoundPlayer> squadMembers;     
     int                                roundsWon;        
-    SwiffEndOfRoundTeam() : bestSquadScore(0), roundsWon(0) {}
+    SwiffEndOfRoundTeam() : bestSquadScore(0), roundsWon(0) /* RECON: unverified */ {}
 };
 
  
@@ -282,7 +282,7 @@ struct SwiffEndOfRoundTopPlayer
     SwiffEndOfRoundTopPlayer()
         : kills(0), deaths(0), skillScore(0), teamScore(0), rank(0), cmdScore(0),
           isSquadMate(false), isCommander(false), isLocalPlayer(false),
-          favouriteKit(-1), favouriteVehicle(-1), accuracy(0.0f), bulletsFired(0), bulletsHit(0) {}
+          favouriteKit(-1), favouriteVehicle(-1), accuracy(0.0f), bulletsFired(0), bulletsHit(0) /* RECON: unverified */ {}
 };
 
  
@@ -292,7 +292,7 @@ struct SwiffEndOfRoundHighScore
     std::string name;             
     int         rank;             
     int         score;            
-    SwiffEndOfRoundHighScore() : rank(0), score(0) {}
+    SwiffEndOfRoundHighScore() : rank(0), score(0) /* RECON: unverified */ {}
 };
 
  
@@ -301,7 +301,7 @@ struct SwiffEndOfRoundAward
     int         score;            
     std::string name;             
     int         rank;             
-    SwiffEndOfRoundAward() : score(0), rank(0) {}
+    SwiffEndOfRoundAward() : score(0), rank(0) /* RECON: unverified */ {}
 };
 
 struct SwiffEndOfRoundInfo                         
@@ -320,7 +320,7 @@ struct SwiffEndOfRoundInfo
      
      
      
-    SwiffEndOfRoundInfo() : maxPlayers(0), mapSize(0), winner(0), victoryType(0) {}
+    SwiffEndOfRoundInfo() : maxPlayers(0), mapSize(0), winner(0), victoryType(0) /* RECON: unverified */ {}
 };
 
  
@@ -333,21 +333,21 @@ struct SwiffEndOfRoundSummaryPlayer
     int         kills;            
     int         deaths;           
     int         field48;          
-    SwiffEndOfRoundSummaryPlayer() : score(0), teamScore(0), kills(0), deaths(0), field48(0) {}
+    SwiffEndOfRoundSummaryPlayer() : score(0), teamScore(0), kills(0), deaths(0), field48(0) /* RECON: unverified */ {}
 };
 struct SwiffEndOfRoundSummaryTeam                  
 {
     std::string                               name;        
     std::vector<SwiffEndOfRoundSummaryPlayer> players;     
     int                                       roundsWon;   
-    SwiffEndOfRoundSummaryTeam() : roundsWon(0) {}
+    SwiffEndOfRoundSummaryTeam() : roundsWon(0) /* RECON: unverified */ {}
 };
 struct SwiffEndOfRoundSummary                      
 {
     SwiffEndOfRoundSummaryTeam teams[2];           
     int                        winner;             
     TicketHistory              ticketHistory;      
-    SwiffEndOfRoundSummary() : winner(0) {}
+    SwiffEndOfRoundSummary() : winner(0) /* RECON: unverified */ {}
 };
 
 namespace ui {

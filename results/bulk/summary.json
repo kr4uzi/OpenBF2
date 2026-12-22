@@ -5,23 +5,23 @@
       "functions": 4007
     },
     "landed": {
-      "bytes": 2622,
-      "functions": 20
+      "bytes": 44333,
+      "functions": 583
     },
     "reference": {
-      "bytes": 497040,
-      "functions": 9340
+      "bytes": 471780,
+      "functions": 8940
     }
   },
-  "code_bytes_emitted": 4055958,
-  "code_bytes_equal_unverified": 191883,
-  "code_bytes_exact": 788233,
-  "code_bytes_near": 521505,
+  "code_bytes_emitted": 4063283,
+  "code_bytes_equal_unverified": 193516,
+  "code_bytes_exact": 804684,
+  "code_bytes_near": 521747,
   "code_bytes_total": 8293347,
-  "functions_emitted": 22260,
-  "functions_equal_unverified": 727,
-  "functions_exact": 13367,
-  "functions_near": 2182,
+  "functions_emitted": 22342,
+  "functions_equal_unverified": 733,
+  "functions_exact": 13530,
+  "functions_near": 2166,
   "functions_total": 48749,
   "judge_sha256": "152f7198a0b04e3fa8c21202746586c648f3146e7c3ac9d0c4ec408c84ffb59d",
   "profile_sha256": "b1ce54b3ba0bc5057df67f8998f3a4cd8a227b3e00dadea2a8ab0746704f962d",
@@ -33,7 +33,7 @@
       "ok": 4
     },
     "landed": {
-      "ok": 2
+      "ok": 81
     },
     "reference": {
       "failed": 49,

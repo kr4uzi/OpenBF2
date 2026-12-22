@@ -1,4 +1,4 @@
-#line 1 "Scene/Object/ObjectPredicator.h"
+/* RECON: partial */ #line 1 "Scene/Object/ObjectPredicator.h"
  
  
  
@@ -20,13 +20,13 @@ public:
     virtual bool         performCulling(IObject* object) = 0;        
     virtual bool         predicateSurface(int surface);              
 protected:
-    ~ObjectPredicator() {}                                           
+    ~ObjectPredicator() /* RECON: unverified */ {}                                           
 };
 
 class ObjectFlagPredicator : public ObjectPredicator
 {
 public:
-    explicit ObjectFlagPredicator(unsigned int flags) : m_flags(flags) {}
+    explicit ObjectFlagPredicator(unsigned int flags) : m_flags(flags) /* RECON: unverified */ {}
     virtual bool         predicate(IObject* object);                 
     virtual unsigned int getFlags() const { return m_flags; }
     virtual bool         performCulling(IObject*) { return true; }
@@ -42,8 +42,8 @@ class IgnorePredicator : public ObjectPredicator
 public:
     virtual bool predicate(IObject* object);
      
-    virtual unsigned int getFlags() const { return m_flags; }
-    virtual bool performCulling(IObject*) { return true; }
+    virtual unsigned int getFlags() const /* RECON: unverified */ { return m_flags; }
+    virtual bool performCulling(IObject*) /* RECON: unverified */ { return true; }
 
     IObject* m_ignoredRoot;        
     unsigned int m_flags;         
@@ -57,10 +57,10 @@ class ObjectFlagPredicatorEx : public ObjectPredicator
 public:
      
     ObjectFlagPredicatorEx(unsigned int flags, unsigned int clearFlags)
-        : m_flags(flags), m_clearFlags(clearFlags) {}
+        : m_flags(flags), m_clearFlags(clearFlags) /* RECON: unverified */ {}
     virtual bool         predicate(IObject* object);
-    virtual unsigned int getFlags() const { return m_flags; }
-    virtual bool         performCulling(IObject*) { return true; }
+    virtual unsigned int getFlags() const /* RECON: unverified */ { return m_flags; }
+    virtual bool         performCulling(IObject*) /* RECON: unverified */ { return true; }
 
     unsigned int m_flags;                                            
     unsigned int m_clearFlags;                                       
@@ -71,7 +71,7 @@ class ObjectIgnorePredicator : public ObjectFlagPredicator
 public:
      
     ObjectIgnorePredicator(unsigned int flags, IObject* ignored)
-        : ObjectFlagPredicator(flags), m_ignored(ignored) {}
+        : ObjectFlagPredicator(flags), m_ignored(ignored) /* RECON: unverified */ {}
     virtual bool predicate(IObject* object);
 
     IObject* m_ignored;                                              
@@ -97,7 +97,7 @@ class ObjectInterfacePredicator : public ObjectFlagPredicator
 public:
      
     ObjectInterfacePredicator(unsigned int flags, unsigned int iid)
-        : ObjectFlagPredicator(flags), m_iid(iid) {}
+        : ObjectFlagPredicator(flags), m_iid(iid) /* RECON: unverified */ {}
     virtual bool predicate(IObject* object);
 
     unsigned int _unused08;                                          
@@ -112,7 +112,7 @@ class ObjectIgnoreInterfacePredicator : public ObjectInterfacePredicator
 {
 public:
     ObjectIgnoreInterfacePredicator(unsigned int flags, unsigned int iid)
-        : ObjectInterfacePredicator(flags, iid) {}
+        : ObjectInterfacePredicator(flags, iid) /* RECON: unverified */ {}
     virtual bool predicate(IObject* object);
 };
 
@@ -121,11 +121,11 @@ class PCOPredicator : public ObjectPredicator
 {
 public:
      
-    PCOPredicator() : m_flags(0) {}                     
+    PCOPredicator() : m_flags(0) /* RECON: unverified */ {}                     
     virtual bool predicate(IObject* object);
      
-    virtual unsigned int getFlags() const { return m_flags; }
-    virtual bool performCulling(IObject*) { return true; }
+    virtual unsigned int getFlags() const /* RECON: unverified */ { return m_flags; }
+    virtual bool performCulling(IObject*) /* RECON: unverified */ { return true; }
     unsigned int m_flags;  
 };
 
@@ -139,7 +139,7 @@ public:
                       bool allowParachute)
         : ObjectIgnorePredicator(flags, ignored)
         , m_abilityMaterial(abilityMaterial)
-        , m_allowParachute(allowParachute) {}
+        , m_allowParachute(allowParachute) /* RECON: unverified */ {}
     virtual bool predicate(IObject* object);
 
     unsigned int m_abilityMaterial;                                  
@@ -154,7 +154,7 @@ public:
     ProjectileVsTargetPredicator(unsigned int flags, unsigned int rootExcludeFlags,
                                  IObject* excluded, IObject* excluded2)
         : m_flags(flags), m_rootExcludeFlags(rootExcludeFlags),
-          m_excluded(excluded), m_excluded2(excluded2) {}
+          m_excluded(excluded), m_excluded2(excluded2) /* RECON: unverified */ {}
     virtual bool         predicate(IObject* object);
     virtual unsigned int getFlags() const;
     virtual bool         performCulling(IObject* object);            

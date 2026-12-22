@@ -1,4 +1,4 @@
-#line 1 "Game/GameEvents/ToggleFreeCameraEvent.h"
+/* RECON: partial */ #line 1 "Game/GameEvents/ToggleFreeCameraEvent.h"
  
  
 
@@ -13,8 +13,8 @@ namespace hfe {
 class ToggleFreeCameraEvent : public GameEvent                
 {
 public:
-    ToggleFreeCameraEvent() {}
-    virtual ~ToggleFreeCameraEvent() {}
+    ToggleFreeCameraEvent() /* RECON: unverified */ {}
+    virtual ~ToggleFreeCameraEvent() /* RECON: unverified */ {}
 
     virtual int  getType() const;                             
     virtual void executeClient();                             

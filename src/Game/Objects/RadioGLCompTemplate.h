@@ -46,7 +46,7 @@ public:
     friend class RadioGLComp;
 
 protected:
-      int   m_refCount;
+      volatile int   m_refCount;
 
       bool  m_needsBuild;                   
                                                    

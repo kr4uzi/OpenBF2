@@ -1,4 +1,4 @@
-#line 1 "Core/SettingsRepostitory.h"
+/* RECON: partial */ #line 1 "Core/SettingsRepostitory.h"
  
  
  
@@ -29,12 +29,12 @@ public:
     typedef std::map<K, V>              Map;
     typedef typename Map::iterator      iterator;
 
-    VariableStorage() : m_map(), m_last() {}
+    VariableStorage() : m_map(), m_last() /* RECON: unverified */ {}
 
      
      
     const V& get(const K& key, const V& defaultValue)
-    {
+    /* RECON: unverified */ {
         m_last = m_map.find(key);
         if (m_last == m_map.end())
             return defaultValue;
@@ -48,7 +48,7 @@ public:
  
  
     void set(const K& key, const V& value)
-    {
+    /* RECON: unverified */ {
         m_last = m_map.find(key);
         if (m_last == m_map.end())
             m_map.insert(std::pair<K, V>(key, value));     
@@ -57,7 +57,7 @@ public:
     }
 
     bool exists(const K& key)
-    {
+    /* RECON: unverified */ {
         m_last = m_map.find(key);
         return m_last != m_map.end();
     }
@@ -65,7 +65,7 @@ public:
      
      
      
-    void erase(const K& key) { m_map.erase(key); }
+    void erase(const K& key) /* RECON: unverified */ { m_map.erase(key); }
 
 private:
     Map      m_map;       

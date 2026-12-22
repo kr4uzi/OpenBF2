@@ -1,4 +1,4 @@
-#line 1 "Game/Main/HealthMonitor.h"
+/* RECON: partial */ #line 1 "Game/Main/HealthMonitor.h"
  
 #ifndef GAME_MAIN_HEALTHMONITOR_H
 #define GAME_MAIN_HEALTHMONITOR_H
@@ -16,10 +16,10 @@ namespace dice { namespace hfe {
 template<class T> struct running_average
 {
     running_average(const std::string& name, unsigned int capacity)
-        : name(name), capacity(capacity), next(0), count(0), samples(capacity, T()) {}
+        : name(name), capacity(capacity), next(0), count(0), samples(capacity, T()) /* RECON: unverified */ {}
 
     void sample(T value)
-    {
+    /* RECON: unverified */ {
         samples[next] = value;
         if (++next >= capacity)
             next = 0;
@@ -28,7 +28,7 @@ template<class T> struct running_average
     }
 
     void clear()
-    {
+    /* RECON: unverified */ {
         samples.resize(0);
         samples.resize(capacity, T());
         next = 0;

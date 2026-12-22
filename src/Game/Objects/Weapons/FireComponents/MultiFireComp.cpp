@@ -1,4 +1,4 @@
-#line 1 "Game/Objects/Weapons/FireComponents/MultiFireComp.cpp"
+/* RECON: partial 33:2372 */ #line 1 "Game/Objects/Weapons/FireComponents/MultiFireComp.cpp"
  
  
  
@@ -39,7 +39,7 @@ namespace {
 
 #if DEDICATED && !defined(_MSC_VER)
 void normalizeAxis(float& x, float& y, float& z, bool spillDifference = false)
-{
+/* RECON: unverified */ {
      
      
      
@@ -50,7 +50,7 @@ void normalizeAxis(float& x, float& y, float& z, bool spillDifference = false)
 }
 #elif DEDICATED
 void normalizeAxis(float& x, float& y, float& z)
-{
+/* RECON: unverified */ {
      
      
     Vec3 value(x,y,z);
@@ -59,7 +59,7 @@ void normalizeAxis(float& x, float& y, float& z)
 }
 #else
 void normalizeAxis(float& x, float& y, float& z)
-{
+/* RECON: unverified */ {
     const float lengthSquared = x * x + y * y + z * z;
     if (std::fabs(lengthSquared - 1.0f) < FLT_EPSILON)
         return;
@@ -96,16 +96,16 @@ MultiFireComp::MultiFireComp(MultiFireCompTemplate* objectTemplate)
     , m_currentBarrel(0)
     , m_multiTemplate(objectTemplate)
     , m_mediumProjectileOrigin(Mat4::getIdentity())
-{
+/* RECON: different 33:52432 33:57272 */ {
 }
 
-MultiFireComp::~MultiFireComp() {}
+MultiFireComp::~MultiFireComp() /* RECON: different 33:24880 33:63101 33:68141 */ {}
 
 void MultiFireComp::addRef() { ++m_refCount; }
 int MultiFireComp::getRef() { return m_refCount; }
 
 int MultiFireComp::release()
-{
+/* RECON: different 33:25944 */ {
     const int remaining = m_refCount - 1;
     const bool last = m_refCount == 1;
     m_refCount = remaining;
@@ -115,7 +115,7 @@ int MultiFireComp::release()
 }
 
 void* MultiFireComp::queryInterface(unsigned int iid) const
-{
+/* RECON: different 33:48102 */ {
     MultiFireComp* const self = const_cast<MultiFireComp*>(this);
     if (iid == IID_IBase || iid == IID_IObjectComponent)
         return static_cast<IObjectComponent*>(self);
@@ -125,7 +125,7 @@ void* MultiFireComp::queryInterface(unsigned int iid) const
 }
 
 void MultiFireComp::initComponent(WeaponInitEvent& event)
-{
+/* RECON: different 33:36523 */ {
     FireComp::initComponent(event);
     createAllBarrels();
     m_barrelFireAtTicks.resize(m_barrels.size(), 0u);
@@ -134,7 +134,7 @@ void MultiFireComp::initComponent(WeaponInitEvent& event)
 
  
 void MultiFireComp::createAllBarrels()
-{
+/* RECON: different 33:30212 */ {
     for (IObject* child = firearm()->getChild(); child; child = child->getSibling())
     {
         for (std::list<std::string>::const_iterator it = m_multiTemplate->getBarrelNames().begin();
@@ -147,7 +147,7 @@ void MultiFireComp::createAllBarrels()
 }
 
 bool MultiFireComp::preUpdate()
-{
+/* RECON: different 33:60190 */ {
     if (FireComp::preUpdate())
         return true;
 
@@ -169,7 +169,7 @@ bool MultiFireComp::preUpdate()
 }
 
 void MultiFireComp::updateComponent(float, unsigned int)
-{
+/* RECON: different 33:33610 */ {
     if (static_cast<int>(getFireState()) == 4
         && m_fireCompleteAtTick <= static_cast<unsigned int>(WorldPref::getTickCount()))
     {
@@ -178,7 +178,7 @@ void MultiFireComp::updateComponent(float, unsigned int)
 }
 
 bool MultiFireComp::requestFire(bool released, bool)
-{
+/* RECON: different 33:34125 */ {
     if (static_cast<int>(getFireRate()) == 2)
     {
         m_requestingFire = !released;
@@ -201,7 +201,7 @@ void MultiFireComp::outOfAmmo(bool alternate)
  
  
 int MultiFireComp::fire(bool, int)
-{
+/* RECON: different 33:31147 */ {
     m_signalFire = false;
     m_signalComplete = false;
 
@@ -265,7 +265,7 @@ int MultiFireComp::fire(bool, int)
 }
 
 void MultiFireComp::enable()
-{
+/* RECON: different 33:22472 */ {
     if (m_fireCompleteAtTick != 0)
     {
         const unsigned int currentTick = static_cast<unsigned int>(WorldPref::getTickCount());
@@ -298,7 +298,7 @@ void MultiFireComp::fireComplete(unsigned int tick)
 }
 
 void MultiFireComp::dummyLaunchProjectile(int index)
-{
+/* RECON: different 33:11283 */ {
     const int barrelCount = static_cast<int>(m_barrels.size());
     if (m_multiTemplate->getUseDummyProjectiles() && barrelCount != 0 && index < barrelCount)
     {
@@ -311,7 +311,7 @@ void MultiFireComp::dummyLaunchProjectile(int index)
  
  
 bool MultiFireComp::launchProjectile(int index)
-{
+/* RECON: different 33:26592 */ {
     if (index == -1)
     {
         Debug(DEBUGTYPE_6,
@@ -419,12 +419,12 @@ void MultiFireComp::postReload()
  
  
 bool MultiFireComp::busy()
-{
+/* RECON: different 33:35974 */ {
     return static_cast<int>(getFireState()) != 0;
 }
 
 void MultiFireComp::getProjectileOriginForBarrel(int index, Mat4& out) const
-{
+/* RECON: different 33:59270 */ {
     if (m_multiTemplate->getFireInCameraDof() && firearm()->getPlayerByForce())
     {
         out = getProjectileOriginFromCamera();
@@ -471,7 +471,7 @@ void MultiFireComp::getProjectileOriginForBarrel(int index, Mat4& out) const
 }
 
 const Mat4& MultiFireComp::getProjectileOrigin() const
-{
+/* RECON: different 33:33050 */ {
     int index = -1;
     const int barrelCount = static_cast<int>(m_barrels.size());
     if (m_pendingBarrel != -1)
@@ -498,7 +498,7 @@ const Mat4& MultiFireComp::getProjectileOrigin() const
 }
 
 const Mat4& MultiFireComp::getMediumProjectileOrigin()
-{
+/* RECON: different 33:56632 */ {
     float x = 0.0f;
     float y = 0.0f;
     float z = 0.0f;
@@ -548,7 +548,7 @@ const Mat4& MultiFireComp::getMediumProjectileOrigin()
 }
 
 const Mat4& MultiFireComp::getProjectileOriginFromCamera() const
-{
+/* RECON: different 33:47275 */ {
     IPlayer* const player = firearm()->getPlayerByForce();
     ICameraObject* const camera = player->getCamera();
     IObject* cameraObject = 0;
@@ -567,17 +567,17 @@ MultiFireCompTemplate::MultiFireCompTemplate()
     , m_useDummyProjectiles(false)
     , m_barrelNames()
     , m_useSequentialBarrels(true)
-{
+/* RECON: different 33:21203 */ {
 }
 
  
-MultiFireCompTemplate::~MultiFireCompTemplate() {}
+MultiFireCompTemplate::~MultiFireCompTemplate() /* RECON: different 33:23087 33:57591 */ {}
 
 void MultiFireCompTemplate::addRef() { ++m_refCount; }
 int MultiFireCompTemplate::getRef() { return m_refCount; }
 
 int MultiFireCompTemplate::release()
-{
+/* RECON: different 33:17076 */ {
     const int remaining = m_refCount - 1;
     const bool last = m_refCount == 1;
     m_refCount = remaining;
@@ -587,7 +587,7 @@ int MultiFireCompTemplate::release()
 }
 
 void* MultiFireCompTemplate::queryInterface(unsigned int iid) const
-{
+/* RECON: different 33:48174 */ {
     MultiFireCompTemplate* const self = const_cast<MultiFireCompTemplate*>(this);
     if (iid == IID_IBase || iid == IID_IObjectTemplateComponent || iid == IID_IWeaponCompTemplate)
         return static_cast<IWeaponCompTemplate*>(self);
@@ -607,14 +607,14 @@ IObjectComponent* MultiFireCompTemplate::createComponent()
 }
 
 void* MultiFireCompTemplate::queryImplementation(unsigned int classId)
-{
+/* RECON: different 33:29860 */ {
     if (classId == CID_MultiFireCompTemplate || classId == CID_FireCompTemplate)
         return this;
     return 0;
 }
 
 void MultiFireCompTemplate::addBarrelName(const std::string& name)
-{
+/* RECON: different 33:50675 */ {
     for (std::list<std::string>::const_iterator it = m_barrelNames.begin();
          it != m_barrelNames.end(); ++it)
     {
@@ -625,7 +625,7 @@ void MultiFireCompTemplate::addBarrelName(const std::string& name)
 }
 
 void MultiFireCompTemplate::removeBarrelName(const std::string& name)
-{
+/* RECON: different 33:54904 */ {
     for (std::list<std::string>::iterator it = m_barrelNames.begin();
          it != m_barrelNames.end(); ++it)
     {
@@ -638,7 +638,7 @@ void MultiFireCompTemplate::removeBarrelName(const std::string& name)
 }
 
 bool MultiFireCompTemplate::isBarrel(const std::string& name)
-{
+/* RECON: different 33:34842 */ {
     for (std::list<std::string>::const_iterator it = m_barrelNames.begin();
          it != m_barrelNames.end(); ++it)
     {
@@ -651,7 +651,7 @@ bool MultiFireCompTemplate::isBarrel(const std::string& name)
  
  
 bool MultiFireCompTemplate::makeScript(io::IStream* stream)
-{
+/* RECON: different 33:48257 */ {
     std::ostringstream script;
     if (!FireCompTemplate::makeScript(stream))
         return false;
@@ -673,3 +673,5 @@ bool MultiFireCompTemplate::makeScript(io::IStream* stream)
 }  
 }  
 }  
+/* RECON: missing 33:24587 _ZNSt14__simple_allocImSt24__default_alloc_templateILb1ELi0EEE8allocateEj */
+/* RECON: missing 33:61060 _ZSt4fillIPmiEvT_S1_RKT0_ */

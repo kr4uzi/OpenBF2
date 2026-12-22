@@ -1,4 +1,4 @@
-#line 1 "Game/Persistence/IStatsManager.h"
+/* RECON: partial */ #line 1 "Game/Persistence/IStatsManager.h"
  
  
  
@@ -31,7 +31,7 @@ public:
     virtual bool sendSnapshot(const std::string& snapshot) = 0;   
     virtual bool sendFinal(const std::string& snapshot) = 0;      
     virtual bool authenticatePlayer(world::IPlayer* player) = 0;  
-    virtual ~IStatsManager() {}                                   
+    virtual ~IStatsManager() /* RECON: unverified */ {}                                   
 };
 
 }  

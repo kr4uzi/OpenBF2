@@ -1,4 +1,4 @@
-#line 1 "Animation/BoneAnimation/CameraSpring.cpp"
+/* RECON: partial 33:3196 */ #line 1 "Animation/BoneAnimation/CameraSpring.cpp"
  
 
 #include "CameraSpring.h"
@@ -18,7 +18,7 @@ namespace anim {
 namespace {
  
 void storeSpringVector(hfe::Vec3& destination, const hfe::Vec3& value)
-{
+/* RECON: unverified */ {
 #if defined(BF2X87_NATIVE_EXTENDED)
     volatile
 #endif
@@ -35,18 +35,18 @@ void storeSpringVector(hfe::Vec3& destination, const hfe::Vec3& value)
 }
 }
  
-void CameraSpring::setZoomDamping(const hfe::Vec3& value) { storeSpringVector(zoomDamping, value); }
+void CameraSpring::setZoomDamping(const hfe::Vec3& value) /* RECON: unverified */ { storeSpringVector(zoomDamping, value); }
  
-void CameraSpring::setStiffness(const hfe::Vec3& value) { storeSpringVector(stiffness, value); }
+void CameraSpring::setStiffness(const hfe::Vec3& value) /* RECON: unverified */ { storeSpringVector(stiffness, value); }
  
-void CameraSpring::setMove(const hfe::Vec3& value) { storeSpringVector(move, value); }
+void CameraSpring::setMove(const hfe::Vec3& value) /* RECON: unverified */ { storeSpringVector(move, value); }
  
-void CameraSpring::setHit(const hfe::Vec3& value) { storeSpringVector(hit, value); }
+void CameraSpring::setHit(const hfe::Vec3& value) /* RECON: unverified */ { storeSpringVector(hit, value); }
  
-void CameraSpring::setFire(const hfe::Vec3& value) { storeSpringVector(fire, value); }
+void CameraSpring::setFire(const hfe::Vec3& value) /* RECON: unverified */ { storeSpringVector(fire, value); }
  
 void CameraSpring::setLook(const hfe::Vec2& value)
-{
+/* RECON: unverified */ {
 #if defined(BF2X87_NATIVE_EXTENDED)
     volatile
 #endif
@@ -61,7 +61,7 @@ void CameraSpring::setLook(const hfe::Vec2& value)
  
 
 CameraSpring::CameraSpring()
-{
+/* RECON: different 33:43408 33:67184 */ {
     amplitude.x   = 0.0f; amplitude.y   = 0.0f; amplitude.z   = 0.0f;    
     zoomDamping.x = 0.0f; zoomDamping.y = 0.0f; zoomDamping.z = 0.0f;    
     stiffness.x   = 0.0f; stiffness.y   = 0.0f; stiffness.z   = 0.0f;    
@@ -73,7 +73,7 @@ CameraSpring::CameraSpring()
 
 namespace {
 bool springVectorIsZero(const hfe::Vec3& value)
-{
+/* RECON: unverified */ {
     const hfe::Vec3& zero = hfe::Vec3::getZero();
     return std::fabs(value.x - zero.x) <= FLT_EPSILON
         && std::fabs(value.y - zero.y) <= FLT_EPSILON
@@ -84,7 +84,7 @@ bool springVectorIsZero(const hfe::Vec3& value)
  
  
 void CameraSpring::merge(const CameraSpring* other)
-{
+/* RECON: different 33:27581 */ {
     if (!springVectorIsZero(other->amplitude))   amplitude = other->amplitude;
     if (!springVectorIsZero(other->zoomDamping)) zoomDamping = other->zoomDamping;
     if (!springVectorIsZero(other->stiffness))   stiffness = other->stiffness;
@@ -102,7 +102,7 @@ void CameraSpring::merge(const CameraSpring* other)
  
  
 void CameraSpring::makeScript(hfe::io::IStream* stream)
-{
+/* RECON: different 33:41505 */ {
     std::ostringstream output;
     output << "animationSystem.cameraSpring.use 1" << std::endl;
     if (!springVectorIsZero(amplitude))

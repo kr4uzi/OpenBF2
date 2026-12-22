@@ -1,4 +1,4 @@
-#line 1 "Game/GameLogic/SpawnSystem/SpawnGroup.h"
+/* RECON: partial */ #line 1 "Game/GameLogic/SpawnSystem/SpawnGroup.h"
  
  
  
@@ -23,7 +23,7 @@ class ISpawnPoint;
 class ISpawnGroup : public IBase
 {
 public:
-    virtual ~ISpawnGroup() {}                                         
+    virtual ~ISpawnGroup() /* RECON: unverified */ {}                                         
     virtual void  setTeam(int team) = 0;                              
     virtual int   getTeam() const = 0;                                
     virtual void  setSquad(int squad) = 0;                            

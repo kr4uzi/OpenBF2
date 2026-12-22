@@ -1,4 +1,4 @@
-#line 1 "Game/Objects/Networkables/OverheadCameraNetworkable.cpp"
+/* RECON: partial 33:2210 */ #line 1 "Game/Objects/Networkables/OverheadCameraNetworkable.cpp"
  
  
  
@@ -27,7 +27,7 @@ namespace hfe {
 
 namespace {
 Vec3 statsColour()
-{
+/* RECON: unverified */ {
     Vec3 colour;
     colour.x = 180.0f;
     colour.y = 180.0f;
@@ -48,7 +48,7 @@ float* const g_overheadCameraMaxPositionDelta =
  
  
 IBase* OverheadCameraNetworkable::create(unsigned int iid, IBase* outer)
-{
+/* RECON: different 33:27759 */ {
     if (outer)
         return 0;
 
@@ -62,13 +62,13 @@ IBase* OverheadCameraNetworkable::create(unsigned int iid, IBase* outer)
 OverheadCameraNetworkable::OverheadCameraNetworkable()
     : m_refCount(1)
     , m_records(0)
-{
+/* RECON: unverified */ {
 }
 
  
  
 OverheadCameraNetworkable::~OverheadCameraNetworkable()
-{
+/* RECON: different 33:26980 33:41189 33:51068 */ {
     if (m_records)
     {
         delete[] m_records;
@@ -87,7 +87,7 @@ int OverheadCameraNetworkable::getRef()
 }
 
 int OverheadCameraNetworkable::release()
-{
+/* RECON: different 33:17217 */ {
     const bool last = (m_refCount == 1);
     int left = m_refCount; --left; m_refCount = left;
     if (last && this != 0)
@@ -97,7 +97,7 @@ int OverheadCameraNetworkable::release()
 
  
 void* OverheadCameraNetworkable::queryInterface(unsigned int iid) const
-{
+/* RECON: different 33:11458 */ {
     OverheadCameraNetworkable* self = const_cast<OverheadCameraNetworkable*>(this);
     if (iid == IID_IBase || iid == io::IID_INetworkable)
         return static_cast<io::INetworkable*>(self);
@@ -109,7 +109,7 @@ void* OverheadCameraNetworkable::queryInterface(unsigned int iid) const
  
  
 bool OverheadCameraNetworkable::init(void* object)
-{
+/* RECON: different 33:35800 */ {
     world::IObject* iobject = static_cast<world::IObject*>(object);
     world::OverheadCamera* camera = static_cast<world::OverheadCamera*>(iobject);
 
@@ -141,7 +141,7 @@ bool OverheadCameraNetworkable::init(void* object)
  
  
 void OverheadCameraNetworkable::updateStateMask(unsigned int* stateMask)
-{
+/* RECON: different 33:56762 */ {
     if (m_object->getFlags() & 1)
         return;
 
@@ -191,7 +191,7 @@ void OverheadCameraNetworkable::updateStateMask(unsigned int* stateMask)
  
  
 bool OverheadCameraNetworkable::getBaseLine(io::BaseLineData& baseline)
-{
+/* RECON: different 33:38862 */ {
     const unsigned int cursor = baseline.m_cursor;
     if (cursor + 12 > 0x200)
         return false;
@@ -212,7 +212,7 @@ bool OverheadCameraNetworkable::getNetUpdate(io::BitStream& stream,
                                              io::BaseLineData*  ,
                                              unsigned int stateMask,
                                              int  )
-{
+/* RECON: different 33:17804 */ {
     m_updateStartBitPos = stream.getBitPosition();
     m_next = m_head;
     stream.writeBits(&stateMask, 4);
@@ -306,7 +306,7 @@ void OverheadCameraNetworkable::setNetUpdate(io::BitStream& stream, float update
                                              bool ghostActive,
                                              io::BaseLineData*  ,
                                              int  )
-{
+/* RECON: different 33:17378 */ {
     m_updateStartBitPos = stream.getBitPosition();
     const bool roomForNextUpdate = makeRoomForNextUpdate(ghostActive);
 
@@ -407,7 +407,7 @@ unsigned int OverheadCameraNetworkable::getMinimumBitSize() const
  
 bool OverheadCameraNetworkable::findEmbracingIndices(float time, unsigned int* lo,
                                                       unsigned int* hi) const
-{
+/* RECON: different 33:29375 */ {
     if (static_cast<unsigned int>(m_count) <= 1)
         return false;
 
@@ -438,7 +438,7 @@ bool OverheadCameraNetworkable::findEmbracingIndices(float time, unsigned int* l
  
  
 void OverheadCameraNetworkable::predict(float now)
-{
+/* RECON: different 33:26260 */ {
     m_next = m_head;
 
     Vec3 predicted;

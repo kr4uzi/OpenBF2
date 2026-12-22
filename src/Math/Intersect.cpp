@@ -1,4 +1,4 @@
-#line 1 "Math/Intersect.cpp"
+/* RECON: partial 33:3799 */ #line 1 "Math/Intersect.cpp"
  
 
 #include "Intersect.h"
@@ -18,7 +18,7 @@ namespace hfe {
  
  
 bool findIntersection(const Plane3& plane, const Ray3& ray, Vec3& position)
-{
+/* RECON: different 33:17510 */ {
 #if DEDICATED && !defined(_MSC_VER)
      
     using namespace world::response_arithmetic;
@@ -49,7 +49,7 @@ bool findIntersection(const Plane3& plane, const Ray3& ray, Vec3& position)
 
  
 bool intersect(const Frustum& frustum, const LocalBoundingBox& box)
-{
+/* RECON: different 33:37844 */ {
     for (int i = 0; i < 6; ++i)
     {
         Vec3 point;
@@ -77,7 +77,7 @@ bool intersect(const Frustum& frustum, const LocalBoundingBox& box)
 
  
 bool sphereIntersectsAABB(const Vec3& centre, float radius, const Vec3& boxMin, const Vec3& boxMax)
-{
+/* RECON: different 33:37181 */ {
 #if DEDICATED && !defined(_MSC_VER)
      
     
@@ -111,7 +111,7 @@ namespace {
  
 inline bool slabTest(const Vec3& origin, const Vec3& dir, const float* lo, const float* hi,
                      float& tMin, float& tMax)
-{
+/* RECON: unverified */ {
 #if DEDICATED && !defined(_MSC_VER)
      
      
@@ -179,7 +179,7 @@ inline bool slabTest(const Vec3& origin, const Vec3& dir, const float* lo, const
  
 bool rayIntersectsAABB(const Vec3& origin, const Vec3& dir, const Vec3& boxMin, const Vec3& boxMax,
                        float& tMin, float& tMax)
-{
+/* RECON: different 33:30460 */ {
     return slabTest(origin, dir, &boxMin.x, &boxMax.x, tMin, tMax);
 }
 
@@ -187,7 +187,7 @@ bool rayIntersectsAABB(const Vec3& origin, const Vec3& dir, const Vec3& boxMin, 
  
 bool rayRadiusIntersectsAABB(const Vec3& origin, const Vec3& dir, float radius,
                              const Vec3& boxMin, const Vec3& boxMax, float& tMin, float& tMax)
-{
+/* RECON: different 33:49952 */ {
 #if DEDICATED && !defined(_MSC_VER)
     
     float lo[3],hi[3];

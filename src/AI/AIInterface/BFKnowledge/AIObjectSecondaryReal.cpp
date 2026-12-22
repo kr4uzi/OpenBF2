@@ -1,4 +1,4 @@
-#line 1 "AI/AIInterface/BFKnowledge/AIObjectSecondaryReal.cpp"
+/* RECON: partial 33:4369 */ #line 1 "AI/AIInterface/BFKnowledge/AIObjectSecondaryReal.cpp"
  
 
 #include "AIObjectSecondaryReal.h"
@@ -19,10 +19,10 @@ namespace ai {
 
 namespace {
 
-IAISettings* settings() { return static_cast<IAISettings*>(CommonSingletonServer::m_iaiSettings); }
+IAISettings* settings() /* RECON: unverified */ { return static_cast<IAISettings*>(CommonSingletonServer::m_iaiSettings); }
 
 IAIInformationCourier* informationCourier()
-{
+/* RECON: unverified */ {
     return static_cast<IAIInformationCourier*>(CommonSingletonServer::m_iaiInformationCourier);
 }
 
@@ -49,7 +49,7 @@ void AIObjectSecondaryReal::init()
  
  
 AIObjectSecondaryReal::~AIObjectSecondaryReal()
-{
+/* RECON: different 33:14474 33:38123 33:46703 */ {
     if (m_primaryObject)
         m_primaryObject->unregisterSecondaryPosition(this);                          
 
@@ -87,14 +87,14 @@ IAIObject* AIObjectSecondaryReal::getPrimaryObject()
 }
 
 void AIObjectSecondaryReal::setPrimaryObject(IAIObject* primary)
-{
+/* RECON: different 33:48062 */ {
     m_primaryObject = primary;
 }
 
  
  
 void AIObjectSecondaryReal::createInfoPlugins(unsigned int handle, bool real, int side)
-{
+/* RECON: unverified 33:48092 */ {
     IInformationFactory* const factory =
         static_cast<IInformationFactory*>(BFSingletonServer::m_iInformationFactory);
 
@@ -138,7 +138,7 @@ int AIObjectSecondaryReal::release()
 }
 
 void* AIObjectSecondaryReal::queryInterface(unsigned int iid) const
-{
+/* RECON: different 33:10438 */ {
     if (iid == IID_IBase || iid == IID_IAIObject)
         return const_cast<AIObjectSecondaryReal*>(this);
     if (iid == world::IID_IObjectComponent)

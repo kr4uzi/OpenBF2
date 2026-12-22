@@ -1,4 +1,4 @@
-#line 1 "AI/AIInterface/BFKnowledge/BFRadioComm.cpp"
+/* RECON: partial 33:4201 */ #line 1 "AI/AIInterface/BFKnowledge/BFRadioComm.cpp"
  
 
 #include "BFRadioComm.h"
@@ -20,14 +20,14 @@ namespace ai {
 
  
 IBFRadioComm::IBFRadioComm()
-{
+/* RECON: different 33:26878 33:56427 */ {
     if (!CommonSingletonServer::m_iBFRadioComm)
         classManager->registerSimpleSingleton(std::string("IBFRadioComm"), this);
 }
 
  
 IBFRadioComm::~IBFRadioComm()
-{
+/* RECON: unverified 33:12767 33:17875 33:41365 */ {
     if (CommonSingletonServer::m_iBFRadioComm == this)
         classManager->unregisterSimpleSingleton(std::string("IBFRadioComm"));
 }
@@ -48,7 +48,7 @@ BFRadioComm::~BFRadioComm()
  
  
 int BFRadioComm::sendAIRadioMessage(int playerId, ChannelMessageType channel, AIRadioChannelType type, unsigned char a, int b, unsigned char c, unsigned char d)
-{
+/* RECON: different 33:57314 */ {
     int engineChannel;
     switch (static_cast<int>(type))
     {

@@ -1,4 +1,4 @@
-#line 1 "Game/Objects/Weapons/RecoilComponents/WeaponBasedRecoilComp.h"
+/* RECON: partial */ #line 1 "Game/Objects/Weapons/RecoilComponents/WeaponBasedRecoilComp.h"
  
  
  
@@ -144,21 +144,21 @@ public:
 
      
      
-    void setRecoilForce(float value) { m_recoilForce = value; }
-    float getRecoilForce() const { return m_recoilForce; }
+    void setRecoilForce(float value) /* RECON: unverified */ { m_recoilForce = value; }
+    float getRecoilForce() const /* RECON: unverified */ { return m_recoilForce; }
     void setRecoilSpeed(float value);
-    float getRecoilSpeed() const { return m_recoilSpeed; }
+    float getRecoilSpeed() const /* RECON: unverified */ { return m_recoilSpeed; }
     void setRecoilSpeedGB(float value);
-    float getRecoilSpeedGB() const { return m_recoilSpeedGB; }
-    void setRecoilSize(float value) { m_recoilSize = value; }
-    float getRecoilSize() const { return m_recoilSize; }
-    void setCameraRecoilSpeed(float value) { m_cameraRecoilSpeed = value; }
-    float getCameraRecoilSpeed() const { return m_cameraRecoilSpeed; }
-    void setCameraRecoilSize(float value) { m_cameraRecoilSize = value; }
-    float getCameraRecoilSize() const { return m_cameraRecoilSize; }
+    float getRecoilSpeedGB() const /* RECON: unverified */ { return m_recoilSpeedGB; }
+    void setRecoilSize(float value) /* RECON: unverified */ { m_recoilSize = value; }
+    float getRecoilSize() const /* RECON: unverified */ { return m_recoilSize; }
+    void setCameraRecoilSpeed(float value) /* RECON: unverified */ { m_cameraRecoilSpeed = value; }
+    float getCameraRecoilSpeed() const /* RECON: unverified */ { return m_cameraRecoilSpeed; }
+    void setCameraRecoilSize(float value) /* RECON: unverified */ { m_cameraRecoilSize = value; }
+    float getCameraRecoilSize() const /* RECON: unverified */ { return m_cameraRecoilSize; }
 
-    float getRecoilSpeedPeriod() const { return m_recoilSpeedPeriod; }
-    float getRecoilSpeedGBPeriod() const { return m_recoilSpeedGBPeriod; }
+    float getRecoilSpeedPeriod() const /* RECON: unverified */ { return m_recoilSpeedPeriod; }
+    float getRecoilSpeedGBPeriod() const /* RECON: unverified */ { return m_recoilSpeedGBPeriod; }
 
 private:
       volatile int m_refCount;

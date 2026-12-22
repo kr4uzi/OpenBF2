@@ -1,4 +1,4 @@
-#line 1 "Game/Main/demo.cpp"
+/* RECON: partial 33:1069 */ #line 1 "Game/Main/demo.cpp"
  
  
  
@@ -69,12 +69,12 @@ Demo::Demo()
 }
 
 Demo::~Demo()                                    
-{
+/* RECON: different 33:15324 33:64289 */ {
     killDemoRecorder();                          
 }
 
 bool Demo::playDemo(IGameClient* client, const DemoConfig& config)
-{
+/* RECON: different 33:55435 */ {
     killDemoRecorder();
     tickCalculator = new TickCalculator(10, 30.0f);          
     demoRecorder   = new DemoRecorder(config);               
@@ -110,7 +110,7 @@ bool Demo::playDemo(IGameClient* client, const std::string& configFile)
 }
 
 void Demo::recordDemo(IGame* game_, const std::string& name, BF2Console* console)
-{
+/* RECON: different 33:32847 */ {
     if (demoRecorder)
     {
         console->outputToConsole("already recording\n");     
@@ -144,7 +144,7 @@ void Demo::recordDemo(IGame* game_, const std::string& name, BF2Console* console
 }
 
 void Demo::stop(IGame* game_)
-{
+/* RECON: different 33:39351 */ {
     if (!demoRecorder)
         return;
     if (!isPlayback)                                         
@@ -162,7 +162,7 @@ void Demo::addPlayerInput(const io::PlayerInput& input)
 }
 
 void Demo::beginMainLoop(BF2Render* render, BF2Console* console)
-{
+/* RECON: different 33:40732 */ {
     if (!demoRecorder)
         return;
     if (demoRecorder->startRenderMovie())
@@ -188,7 +188,7 @@ void Demo::beginMainLoop(BF2Render* render, BF2Console* console)
 }
 
 bool Demo::endMainLoop(BF2Render* render, bool quit)         
-{
+/* RECON: different 33:35239 */ {
     if (!demoRecorder)
         return false;
     if (timeDemoStats)
@@ -291,7 +291,7 @@ bool Demo::endMainLoop(BF2Render* render, bool quit)
 }
 
 void Demo::visualUpdate(float a, float b, float c, int useSlomo)
-{
+/* RECON: different 33:47772 */ {
     if (demoRecorder
         && (demoRecorder->isRenderingToFile()
             || (demoRecorder && demoRecorder->isOpenForPlayback())))     
@@ -304,7 +304,7 @@ void Demo::visualUpdate(float a, float b, float c, int useSlomo)
 
 void Demo::updateTicks(float* timeStep, int* tickCount, int* playbackTicks, float* playbackStep,
                        const TickCalculator* engineCalc)
-{
+/* RECON: unverified 33:57624 */ {
     if (!demoRecorder)
         return;
     bool renderingSound = demoRecorder->isRenderingSound();  
@@ -330,7 +330,7 @@ void Demo::updateTicks(float* timeStep, int* tickCount, int* playbackTicks, floa
 }
 
 void Demo::handlePlayerInput(int simulationRate)
-{
+/* RECON: different 33:17308 */ {
     if (!demoRecorder)
         return;
     if (demoRecorder->isRenderingToFile()
@@ -345,19 +345,19 @@ void Demo::handlePlayerInput(int simulationRate)
 }
 
 bool Demo::allowRendering() const
-{
+/* RECON: different 33:41143 */ {
     return !demoRecorder || !demoRecorder->isRenderingSound();
 }
 
 bool Demo::allowLockFps() const
-{
+/* RECON: different 33:49949 */ {
     return !demoRecorder
         || (!demoRecorder->isRenderingToFile()
             && !demoRecorder->demoConfig.timeDemo);          
 }
 
 double Demo::overridePreferredFrameTime(double preferred)    
-{
+/* RECON: unverified 33:31756 */ {
     if (!demoRecorder || !demoRecorder->isRenderingSound())
         return preferred;                                    
     game->setSimulationRate(100);                            
@@ -365,7 +365,7 @@ double Demo::overridePreferredFrameTime(double preferred)
 }
 
 bool Demo::overrideAdvanceTime()
-{
+/* RECON: unverified 33:30530 */ {
     if (!demoRecorder)
         return false;
     if (demoRecorder->isRenderingToFile()
@@ -398,7 +398,7 @@ void Demo::killDemoRecorder()
 }
 
 io::IStream* Demo::openFileForWriting(const char* name)
-{
+/* RECON: unverified 33:19987 */ {
      
      
     return io::fileManager->open(std::string(name),
@@ -407,7 +407,7 @@ io::IStream* Demo::openFileForWriting(const char* name)
 }
 
 void Demo::handleEvent(EventCategory category, unsigned int id, EventNode*, void*)
-{
+/* RECON: different 33:43788 */ {
     if (category == (EventCategory)2 && id == 8)             
         g_hudFrameSeen = true;                               
 }

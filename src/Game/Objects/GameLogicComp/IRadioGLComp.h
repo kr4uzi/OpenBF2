@@ -1,4 +1,4 @@
-#line 1 "Game/Objects/GameLogicComp/IRadioGLComp.h"
+/* RECON: partial */ #line 1 "Game/Objects/GameLogicComp/IRadioGLComp.h"
  
  
  
@@ -24,7 +24,7 @@ public:
     virtual void  playRepairedMessage() = 0;                 
     virtual void* getGLInfo() = 0;                           
 
-    virtual ~IRadioGLComp() {}                               
+    virtual ~IRadioGLComp() /* RECON: unverified */ {}                               
 };
 
 }  

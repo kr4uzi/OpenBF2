@@ -1,4 +1,4 @@
-#line 1 "Game/Objects/Game/AmbientEffectArea.cpp"
+/* RECON: partial 33:1194 */ #line 1 "Game/Objects/Game/AmbientEffectArea.cpp"
  
 
 #include "AmbientEffectArea.h"
@@ -42,7 +42,7 @@ int ambientEffectAreaNextId = 0;
 AmbientEffectAreaManager* AmbientEffectAreaManager::m_instance = 0;
 
 AmbientEffectAreaManager::AmbientEffectAreaManager()
-{
+/* RECON: unverified 33:21403 33:23106 */ {
     if (!m_instance)
         m_instance = this;
 }
@@ -51,14 +51,14 @@ AmbientEffectAreaManager::AmbientEffectAreaManager()
  
  
 AmbientEffectAreaManager::~AmbientEffectAreaManager()
-{
+/* RECON: unverified 33:12055 33:13221 */ {
     if (m_instance == this)
         m_instance = 0;
 }
 
  
 void AmbientEffectAreaManager::removeAll()
-{
+/* RECON: different 33:31634 */ {
     m_areas.clear();
     m_areasById.clear();
     ambientEffectAreaNextId = 0;
@@ -67,7 +67,7 @@ void AmbientEffectAreaManager::removeAll()
  
  
 void AmbientEffectAreaManager::addAmbientEffectArea(AmbientEffectArea* area)
-{
+/* RECON: different 33:19793 */ {
     m_areas.insert(area);
     m_areasById[area->m_id] = area;
 }
@@ -77,7 +77,7 @@ void AmbientEffectAreaManager::addAmbientEffectArea(AmbientEffectArea* area)
  
  
 void AmbientEffectAreaManager::removeAmbientEffectArea(AmbientEffectArea* area)
-{
+/* RECON: different 33:55254 */ {
     m_areas.erase(m_areas.find(area));
     typedef std::map<int, AmbientEffectArea*>::iterator AreaIterator;
     std::list<AreaIterator> remove;
@@ -91,7 +91,7 @@ void AmbientEffectAreaManager::removeAmbientEffectArea(AmbientEffectArea* area)
  
  
 bool AmbientEffectAreaManager::getAreasWithTriggerId(int triggerId, std::vector<IObject*>& objects)
-{
+/* RECON: different 33:59832 */ {
     for (std::set<AmbientEffectArea*>::iterator it = m_areas.begin(); it != m_areas.end(); ++it)
         if ((*it)->getTriggerId() == triggerId)
             objects.push_back(static_cast<IObject*>((*it)->queryInterface(IID_IObject)));
@@ -111,7 +111,7 @@ AmbientEffectArea* AmbientEffectAreaManager::getAreaFromId(int id)
  
  
 AmbientEffectAreaTemplate::AmbientEffectAreaTemplate()
-{
+/* RECON: different 33:28944 33:52596 */ {
     m_refCount = 1;                                   
     m_radius = 0.0f;                                  
     m_triggerId = -1;                                 
@@ -153,7 +153,7 @@ int  AmbientEffectAreaTemplate::release()
     if (r == 0) delete this;
     return r;
 }
-void* AmbientEffectAreaTemplate::queryInterface(unsigned int iid) const { return BundleTemplate::queryInterface(iid); }
+void* AmbientEffectAreaTemplate::queryInterface(unsigned int iid) const /* RECON: different 33:52315 */ { return BundleTemplate::queryInterface(iid); }
 
  
 
@@ -163,7 +163,7 @@ namespace {
  
  
 unsigned int ambientRandom(int& seed)
-{
+/* RECON: unverified */ {
     Random random;
     random.m_seed = static_cast<unsigned int>(seed);
     const unsigned int raw = random.getRaw();
@@ -175,7 +175,7 @@ unsigned int ambientRandom(int& seed)
  
  
 double ambientUnitRandom()
-{
+/* RECON: unverified */ {
     return static_cast<double>((static_cast<int>(Rand.getRaw() | 0x80u) >> 7) + 1)
         * (1.0 / 16777216.0);
 }
@@ -184,7 +184,7 @@ float ambientLifetimeSample(const RandomDistribution& distribution)
 #else
 double ambientLifetimeSample(const RandomDistribution& distribution)
 #endif
-{
+/* RECON: unverified */ {
 #if !DEDICATED || defined(_MSC_VER)
      
      
@@ -239,7 +239,7 @@ double ambientLifetimeSample(const RandomDistribution& distribution)
  
 AmbientEffectArea::AmbientEffectArea(const AmbientEffectAreaTemplate* objectTemplate)
     : Bundle(objectTemplate)
-{
+/* RECON: different 33:21692 33:67868 */ {
     m_refCount = 1;                                   
     m_template = objectTemplate;                      
      
@@ -308,7 +308,7 @@ AmbientEffectArea::AmbientEffectArea(const AmbientEffectAreaTemplate* objectTemp
  
  
 AmbientEffectArea::~AmbientEffectArea()
-{
+/* RECON: different 33:31715 33:44199 33:53524 */ {
     for (std::list<WeakPtr<IObject> >::iterator it = m_effects.begin(); it != m_effects.end(); ++it)
     {
         IObject* effect = it->get();
@@ -344,7 +344,7 @@ void* AmbientEffectArea::queryInterface(unsigned int iid) const
  
  
 void AmbientEffectArea::init()
-{
+/* RECON: different 33:28470 */ {
     Bundle::init();
     if (ambientEffectAreaManager)
         ambientEffectAreaManager->addAmbientEffectArea(this);
@@ -368,7 +368,7 @@ float AmbientEffectArea::getRadius() const    { return m_template->getRadius(); 
  
  
 void AmbientEffectArea::trigger(IPlayer* player, const Vec3& position)
-{
+/* RECON: different 33:42937 */ {
     if (m_template->m_numNetworkedEffects > 0 && !gameLogic->isServer())
         return;
 
@@ -521,7 +521,7 @@ void AmbientEffectArea::trigger(IPlayer* player, const Vec3& position)
  
  
 void AmbientEffectArea::playEffect(Vec3& position, int effectIndex, IObject* eventObject)
-{
+/* RECON: different 33:12010 */ {
     const IObjectTemplate* selected;
     if (m_effectTemplate && m_effectTemplate->getClassID() == CID_EffectBundleTemplate)
         selected = m_effectTemplate;
@@ -580,7 +580,7 @@ void AmbientEffectArea::playEffect(Vec3& position, int effectIndex, IObject* eve
 
  
 bool AmbientEffectAreaTemplate::makeScript(io::IStream* stream)
-{
+/* RECON: different 33:62778 */ {
     if (!BundleTemplate::makeScript(stream)) return false;
     std::ostringstream out;
     if (m_radius != 0.0f) out << "ObjectTemplate.radius " << m_radius << std::endl;
@@ -597,3 +597,31 @@ bool AmbientEffectAreaTemplate::makeScript(io::IStream* stream)
 }  
 }  
 }  
+/* RECON: missing 33:15837 dice::hfe::world::SimpleObject::getMaterial */
+/* RECON: missing 33:17263 _ZThn48_N4dice3hfe5world20SimpleObjectTemplate19setHasMobilePhysicsEb */
+/* RECON: missing 33:19859 _ZThn48_N4dice3hfe5world20SimpleObjectTemplate25getRelativePositionOffsetEv */
+/* RECON: missing 33:21934 dice::hfe::world::SimpleObjectTemplate::setMaterial */
+/* RECON: missing 33:25780 dice::hfe::world::SimpleObjectTemplate::getMaterial */
+/* RECON: missing 33:26996 _ZThn48_NK4dice3hfe5world20SimpleObjectTemplate19getHasMobilePhysicsEv */
+/* RECON: missing 33:27212 dice::hfe::world::SimpleObjectTemplate::getHasMobilePhysics */
+/* RECON: missing 33:27816 dice::hfe::world::SimpleObjectTemplate::getGeometry */
+/* RECON: missing 33:29798 dice::hfe::world::SimpleObjectTemplate::setGeometryPart */
+/* RECON: missing 33:30110 _ZThn356_NK4dice3hfe5world14BundleTemplate17getTransformationEi */
+/* RECON: missing 33:35786 dice::hfe::world::SimpleObjectTemplate::getRelativePositionOffset */
+/* RECON: missing 33:37782 _ZThn48_NK4dice3hfe5world20SimpleObjectTemplate16getCollisionMeshEv */
+/* RECON: missing 33:40076 dice::hfe::world::BundleTemplate::getNoTemplates */
+/* RECON: missing 33:40505 dice::hfe::world::SimpleObjectTemplate::setRelativePositionOffset */
+/* RECON: missing 33:42168 dice::hfe::world::SimpleObjectTemplate::getMaterialVector */
+/* RECON: missing 33:43447 _ZThn48_N4dice3hfe5world20SimpleObjectTemplate11setGeometryERKSs */
+/* RECON: missing 33:44296 dice::hfe::world::SimpleObjectTemplate::setGeometry */
+/* RECON: missing 33:48894 dice::hfe::world::SimpleObjectTemplate::setCollisionPart */
+/* RECON: missing 33:49038 dice::hfe::world::SimpleObject::getDecalObject */
+/* RECON: missing 33:56260 _ZThn48_N4dice3hfe5world20SimpleObjectTemplate17getMaterialVectorEv */
+/* RECON: missing 33:57573 dice::hfe::Random::getRaw */
+/* RECON: missing 33:57837 dice::hfe::Random::getNormal */
+/* RECON: missing 33:59857 _ZThn48_N4dice3hfe5world20SimpleObjectTemplate11getGeometryEv */
+/* RECON: missing 33:60173 dice::hfe::world::SimpleObjectTemplate::getCollisionMesh */
+/* RECON: missing 33:61828 _ZThn356_NK4dice3hfe5world14BundleTemplate14getNoTemplatesEv */
+/* RECON: missing 33:62274 dice::hfe::world::SimpleObjectTemplate::setHasMobilePhysics */
+/* RECON: missing 33:64884 _ZThn48_N4dice3hfe5world20SimpleObjectTemplate25setRelativePositionOffsetERKNS0_4Vec3E */
+/* RECON: missing 33:67148 dice::hfe::world::BundleTemplate::getTransformation */

@@ -1,4 +1,4 @@
-#line 1 "Game/Objects/AmmoCompTemplate.h"
+/* RECON: partial */ #line 1 "Game/Objects/AmmoCompTemplate.h"
  
  
 
@@ -33,33 +33,33 @@ public:
     virtual bool  makeScript(io::IStream*);            
 
      
-    int   getAmmoType() const                  { return m_ammoType; }
-    void  setAmmoType(int value)               { m_ammoType = value; }
-    float getReloadTime() const                { return m_reloadTime; }
-    int   getReloadTimeTimes30() const         { return m_reloadTimeTimes30; }
-    float getFirstShotExtraTime() const        { return m_firstShotExtraTime; }
-    int   getExtraReloadTimeFirstTimes30() const { return m_extraReloadTimeFirstTimes30; }
-    float getLastShotExtraTime() const         { return m_lastShotExtraTime; }
-    int   getExtraReloadTimeLastTimes30() const  { return m_lastShotExtraTimeTimes30; }
-    float getChangeMagAt() const               { return m_changeMagAt; }
-    bool  getAutoReload() const                { return m_autoReload; }
-    void  setAutoReload(bool value)            { m_autoReload = value; }
-    bool  getInstantReloadOnEnable() const     { return m_instantReloadOnEnable; }
-    void  setInstantReloadOnEnable(bool value) { m_instantReloadOnEnable = value; }
-    float getMinimumTimeUntilReload() const    { return m_minimumTimeUntilReload; }
-    int   getMinimumTimeToReloadTimes30() const { return m_minimumTimeToReloadTimes30; }
-    int   getNrOfMags() const                  { return m_nrOfMags; }
-    void  setNrOfMags(int value)               { m_nrOfMags = value; }
-    int   getMagSize() const                   { return m_magSize; }
-    void  setMagSize(int value)                { m_magSize = value; }
-    int   getReloadAmount() const              { return m_reloadAmount; }
-    void  setReloadAmount(int value)           { m_reloadAmount = value; }
-    bool  getToggleWhenNoAmmo() const          { return m_toggleWhenNoAmmo; }
-    void  setToggleWhenNoAmmo(bool value)      { m_toggleWhenNoAmmo = value; }
-    bool  getReloadWithoutPlayer() const       { return m_reloadWithoutPlayer; }
-    void  setReloadWithoutPlayer(bool value)   { m_reloadWithoutPlayer = value; }
-    const std::string& getMagLinkWeapon() const { return m_magLinkWeapon; }
-    void  setMagLinkWeapon(const std::string& value) { m_magLinkWeapon = value; }
+    int   getAmmoType() const                  /* RECON: unverified */ { return m_ammoType; }
+    void  setAmmoType(int value)               /* RECON: unverified */ { m_ammoType = value; }
+    float getReloadTime() const                /* RECON: unverified */ { return m_reloadTime; }
+    int   getReloadTimeTimes30() const         /* RECON: unverified */ { return m_reloadTimeTimes30; }
+    float getFirstShotExtraTime() const        /* RECON: unverified */ { return m_firstShotExtraTime; }
+    int   getExtraReloadTimeFirstTimes30() const /* RECON: unverified */ { return m_extraReloadTimeFirstTimes30; }
+    float getLastShotExtraTime() const         /* RECON: unverified */ { return m_lastShotExtraTime; }
+    int   getExtraReloadTimeLastTimes30() const  /* RECON: unverified */ { return m_lastShotExtraTimeTimes30; }
+    float getChangeMagAt() const               /* RECON: unverified */ { return m_changeMagAt; }
+    bool  getAutoReload() const                /* RECON: unverified */ { return m_autoReload; }
+    void  setAutoReload(bool value)            /* RECON: unverified */ { m_autoReload = value; }
+    bool  getInstantReloadOnEnable() const     /* RECON: unverified */ { return m_instantReloadOnEnable; }
+    void  setInstantReloadOnEnable(bool value) /* RECON: unverified */ { m_instantReloadOnEnable = value; }
+    float getMinimumTimeUntilReload() const    /* RECON: unverified */ { return m_minimumTimeUntilReload; }
+    int   getMinimumTimeToReloadTimes30() const /* RECON: unverified */ { return m_minimumTimeToReloadTimes30; }
+    int   getNrOfMags() const                  /* RECON: unverified */ { return m_nrOfMags; }
+    void  setNrOfMags(int value)               /* RECON: unverified */ { m_nrOfMags = value; }
+    int   getMagSize() const                   /* RECON: unverified */ { return m_magSize; }
+    void  setMagSize(int value)                /* RECON: unverified */ { m_magSize = value; }
+    int   getReloadAmount() const              /* RECON: unverified */ { return m_reloadAmount; }
+    void  setReloadAmount(int value)           /* RECON: unverified */ { m_reloadAmount = value; }
+    bool  getToggleWhenNoAmmo() const          /* RECON: unverified */ { return m_toggleWhenNoAmmo; }
+    void  setToggleWhenNoAmmo(bool value)      /* RECON: unverified */ { m_toggleWhenNoAmmo = value; }
+    bool  getReloadWithoutPlayer() const       /* RECON: unverified */ { return m_reloadWithoutPlayer; }
+    void  setReloadWithoutPlayer(bool value)   /* RECON: unverified */ { m_reloadWithoutPlayer = value; }
+    const std::string& getMagLinkWeapon() const /* RECON: unverified */ { return m_magLinkWeapon; }
+    void  setMagLinkWeapon(const std::string& value) /* RECON: unverified */ { m_magLinkWeapon = value; }
 
      
     void setChangeMagAt(float value);

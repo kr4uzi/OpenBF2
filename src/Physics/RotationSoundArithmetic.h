@@ -1,4 +1,4 @@
-#line 1 "Physics/RotationSoundArithmetic.h"
+/* RECON: partial */ #line 1 "Physics/RotationSoundArithmetic.h"
  
 #pragma once
 #include "../Platform/X87Compat.h"
@@ -9,7 +9,7 @@ namespace dice { namespace hfe { namespace world { namespace rotation_sound_arit
  
  
 inline float target(const Vec3& speed,const Vec3& continuous,const Vec3& maximum)
-{
+/* RECON: unverified */ {
     const float x=((fabsf((speed.x)))+(fabsf((continuous.x))));
     const float y=((fabsf((continuous.y)))+(fabsf((speed.y))));
     const float z=((fabsf((speed.z)))+(fabsf((continuous.z))));

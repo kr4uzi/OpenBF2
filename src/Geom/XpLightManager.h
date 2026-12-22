@@ -1,4 +1,4 @@
-#line 1 "Geom/XpLightManager.h"
+/* RECON: partial */ #line 1 "Geom/XpLightManager.h"
  
  
  
@@ -322,7 +322,7 @@ public:
 #undef BF2_LIGHT_RESERVED
 
 inline LightManager* asLightManager(IBase* base)
-{
+/* RECON: unverified */ {
     return static_cast<LightManager*>(base);
 }
 

@@ -1,4 +1,4 @@
-#line 1 "IO/File/UnixFileSystem.cpp"
+/* RECON: partial 33:4732 */ #line 1 "IO/File/UnixFileSystem.cpp"
  
 
 #include "UnixFileSystem.h"
@@ -42,7 +42,7 @@ using dice::hfe::io::FileInfo;
  
  
 void buildFileInfo(FileInfo* info, const struct stat* st)
-{
+/* RECON: unverified */ {
     info->isDirectory = (st->st_mode & S_IFMT) == S_IFDIR;    
     info->size        = st->st_size;
 
@@ -89,7 +89,7 @@ namespace dice { namespace hfe { namespace io { namespace {
  
  
 bool removeDirectoryTree(const std::string& path)
-{
+/* RECON: unverified */ {
     DIR* dir = opendir(path.c_str());
     if (!dir)
         return false;
@@ -131,7 +131,7 @@ UnixFileSystem::UnixFileSystem()
  
  
 UnixFileSystem::~UnixFileSystem()
-{
+/* RECON: different 33:17661 33:25979 33:31664 */ {
 }
 
  
@@ -162,7 +162,7 @@ int UnixFileSystem::release()
 
  
 void* UnixFileSystem::queryInterface(unsigned int iid) const
-{
+/* RECON: different 33:12527 */ {
     if (iid == IID_IBase || iid == IID_IFileSystem)
         return const_cast<UnixFileSystem*>(this);
 
@@ -171,7 +171,7 @@ void* UnixFileSystem::queryInterface(unsigned int iid) const
 
  
 IBase* UnixFileSystem::create(unsigned int iid, IBase* outer)
-{
+/* RECON: different 33:39084 */ {
     if (!outer)
     {
         UnixFileSystem* p = new UnixFileSystem;
@@ -186,7 +186,7 @@ IBase* UnixFileSystem::create(unsigned int iid, IBase* outer)
 
  
 void UnixFileSystem::fixUnixPath(std::string& path)
-{
+/* RECON: different 33:26267 */ {
 #if defined(BF2_LINUX_CLIENT) && !DEDICATED
      
      
@@ -238,7 +238,7 @@ void UnixFileSystem::fixUnixPath(std::string& path)
 
  
 IStream* UnixFileSystem::open(const std::string& name, FileMode mode, FileAccess access, unsigned int)
-{
+/* RECON: different 33:63619 */ {
     UnixFileStream* stream = new UnixFileStream(*this);      
     if (!stream)
         return 0;
@@ -257,7 +257,7 @@ IStream* UnixFileSystem::open(const std::string& name, FileMode mode, FileAccess
  
  
 bool UnixFileSystem::fileExists(const std::string& name)
-{
+/* RECON: different 33:40360 */ {
     std::string path(name);
     fixUnixPath(path);
 
@@ -272,7 +272,7 @@ bool UnixFileSystem::fileExists(const std::string& name)
 
  
 bool UnixFileSystem::getFileInfo(const std::string& name, FileInfo& out)
-{
+/* RECON: different 33:36682 */ {
     std::string path(name);
     fixUnixPath(path);
 
@@ -290,7 +290,7 @@ bool UnixFileSystem::getFileInfo(const std::string& name, FileInfo& out)
 
  
 bool UnixFileSystem::compareFileTime(const std::string&, const std::string&)
-{
+/* RECON: different 33:59477 */ {
     return true;
 }
 
@@ -298,7 +298,7 @@ bool UnixFileSystem::compareFileTime(const std::string&, const std::string&)
  
  
 bool UnixFileSystem::getFullFileName(std::string& path)
-{
+/* RECON: different 33:41734 */ {
     char resolved[4096];
 
     if (!realpath(path.c_str(), resolved))
@@ -377,7 +377,7 @@ bool UnixFileSystem::copyFile(const std::string& from, const std::string& to, bo
  
 bool UnixFileSystem::readFile(const std::string& name, void* buffer, unsigned int size,
                               unsigned int& bytesRead)
-{
+/* RECON: different 33:28481 */ {
     std::string path(name);
     fixUnixPath(path);
 
@@ -400,7 +400,7 @@ bool UnixFileSystem::readFile(const std::string& name, void* buffer, unsigned in
  
 bool UnixFileSystem::writeFile(const std::string& name, const void* buffer, unsigned int size,
                                bool append)
-{
+/* RECON: different 33:22186 */ {
     std::string path(name);
     fixUnixPath(path);
 
@@ -417,7 +417,7 @@ bool UnixFileSystem::writeFile(const std::string& name, const void* buffer, unsi
  
  
 bool UnixFileSystem::createDirectory(const std::string& path)
-{
+/* RECON: different 33:66239 */ {
     for (std::string::size_type i = 0; i < path.size(); ++i)
     {
         if (path[i] != '/')
@@ -456,7 +456,7 @@ int UnixFileSystem::findFiles(const std::string& path, bool recursive, std::list
  
 int UnixFileSystem::findFiles_recursionHelper(const std::string& path, bool recursive,
                                               std::list<FileInfo>& out, unsigned int baseLen)
-{
+/* RECON: different 33:23433 */ {
     DIR* dir = opendir(path.c_str());
     if (!dir)
     {
@@ -505,7 +505,7 @@ int UnixFileSystem::findFiles_recursionHelper(const std::string& path, bool recu
  
  
 const std::string& UnixFileSystem::getHomeSubstitution() const
-{
+/* RECON: different 33:22191 */ {
 #if (defined(__APPLE__) || defined(BF2_LINUX_CLIENT)) && !DEDICATED
      
     return macos::clientDataDirectory();
@@ -520,7 +520,7 @@ const std::string& UnixFileSystem::getHomeSubstitution() const
 
  
 const std::string& UnixFileSystem::getRootSubstitution() const
-{
+/* RECON: different 33:53514 */ {
     static const std::string root(".");
     return root;
 }
@@ -528,7 +528,7 @@ const std::string& UnixFileSystem::getRootSubstitution() const
  
  
 void UnixFileSystem::logError(const char*, const std::string&)
-{
+/* RECON: different 33:51742 */ {
 }
 
  
@@ -554,3 +554,7 @@ bool IFileSystem::isLastFileOpenedFromArchive() const
 }  
 
 #endif  
+/* RECON: missing 33:30505 dice::hfe::io::UnixFileStream::getRef */
+/* RECON: missing 33:40589 dice::hfe::io::UnixFileStream::queryInterface */
+/* RECON: missing 33:54380 dice::hfe::io::UnixFileStream::release */
+/* RECON: missing 33:55412 dice::hfe::io::UnixFileStream::addRef */

@@ -1,4 +1,4 @@
-#line 1 "Game/Main/BF2Engine.h"
+/* RECON: partial */ #line 1 "Game/Main/BF2Engine.h"
 
 #ifndef BF2ENGINE_H
 #define BF2ENGINE_H
@@ -113,17 +113,17 @@ public:
      
      
      
-    Window* getWindow() const { return window; }
+    Window* getWindow() const /* RECON: unverified */ { return window; }
 #else
-    BF2Window* getWindow() const { return window; }
+    BF2Window* getWindow() const /* RECON: unverified */ { return window; }
 #endif
      
-    BF2* getApplication() const { return bf2; }
-    MusicPlayer* getMusicPlayer() const { return musicPlayer; }
+    BF2* getApplication() const /* RECON: unverified */ { return bf2; }
+    MusicPlayer* getMusicPlayer() const /* RECON: unverified */ { return musicPlayer; }
      
-    bool getAllowToggleFullscreen() const { return byte64; }
-    void setAllowToggleFullscreen(bool allow) { byte64 = allow; }
-    BF2Render* getBF2Render() const { return bf2Render; }
+    bool getAllowToggleFullscreen() const /* RECON: unverified */ { return byte64; }
+    void setAllowToggleFullscreen(bool allow) /* RECON: unverified */ { byte64 = allow; }
+    BF2Render* getBF2Render() const /* RECON: unverified */ { return bf2Render; }
     void activateMenu(unsigned int);
     void deactivateMenu();
     void restartMenu();

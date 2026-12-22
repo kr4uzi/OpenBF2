@@ -1,4 +1,4 @@
-#line 1 "Game/Objects/Game/Trigger.h"
+/* RECON: partial */ #line 1 "Game/Objects/Game/Trigger.h"
  
  
 
@@ -55,13 +55,13 @@ public:
     void setChance(float chance);
 
      
-    int   getEvents() const                          { return m_events; }
-    float getRadius() const                          { return m_radius; }
-    int   getTriggerId() const                       { return m_triggerId; }
-    float getChance() const                          { return m_chance; }
-    float getAverageTimeBetweenTests() const         { return m_averageTimeBetweenTests; }
-    float getMinimumTimeBetweenTriggering() const    { return m_minimumTimeBetweenTriggering; }
-    bool  getTriggerForEachActivatingPlayer() const  { return m_triggerForEachActivatingPlayer; }
+    int   getEvents() const                          /* RECON: unverified */ { return m_events; }
+    float getRadius() const                          /* RECON: unverified */ { return m_radius; }
+    int   getTriggerId() const                       /* RECON: unverified */ { return m_triggerId; }
+    float getChance() const                          /* RECON: unverified */ { return m_chance; }
+    float getAverageTimeBetweenTests() const         /* RECON: unverified */ { return m_averageTimeBetweenTests; }
+    float getMinimumTimeBetweenTriggering() const    /* RECON: unverified */ { return m_minimumTimeBetweenTriggering; }
+    bool  getTriggerForEachActivatingPlayer() const  /* RECON: unverified */ { return m_triggerForEachActivatingPlayer; }
 
      
      

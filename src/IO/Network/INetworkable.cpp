@@ -1,4 +1,4 @@
-#line 1 "IO/Network/INetworkable.cpp"
+/* RECON: partial 33:4579 */ #line 1 "IO/Network/INetworkable.cpp"
  
 
 #include "INetworkable.h"
@@ -15,7 +15,7 @@ namespace io {
 
  
 std::ostream& operator<<(std::ostream& stream, PResult result)
-{
+/* RECON: different 33:49336 */ {
     const char* text;
     switch (static_cast<int>(result))
     {
@@ -61,7 +61,7 @@ INetworkable::INetworkable()
 
  
 void INetworkable::setNetworkableInfo(INetworkableInfo* info)
-{
+/* RECON: unverified */ {
     m_networkableInfo = info;
     if (info)
         m_basePriority = info->getBasePriority();
@@ -70,7 +70,7 @@ void INetworkable::setNetworkableInfo(INetworkableInfo* info)
  
  
 INetworkable::~INetworkable()
-{
+/* RECON: different 33:55378 33:61514 33:66610 */ {
 }
 
  
@@ -114,7 +114,7 @@ unsigned int INetworkable::getMinimumBitSize() const
 
  
 std::istream& operator>>(std::istream& in, PredictionMode& mode)
-{
+/* RECON: different 33:61716 */ {
     std::string token;
     in >> token;
     mode = PMNone;
@@ -126,7 +126,7 @@ std::istream& operator>>(std::istream& in, PredictionMode& mode)
 }
 
 std::ostream& operator<<(std::ostream& out, PredictionMode mode)
-{
+/* RECON: different 33:24510 */ {
     if (mode == PMLinear)           out << "PMLinear";
     else if (mode == PMCubic)       out << "PMCubic";
     else if (mode == PMUsePhysics)  out << "PMUsePhysics";

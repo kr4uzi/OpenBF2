@@ -1,4 +1,4 @@
-#line 1 "Core/Profiler.cpp"
+/* RECON: partial 33:3910 */ #line 1 "Core/Profiler.cpp"
  
  
  
@@ -33,7 +33,7 @@ namespace {
 unsigned int profilerControlThread = 0;
 #endif
 inline unsigned long long profilerTicks()
-{
+/* RECON: unverified */ {
 #if defined(_MSC_VER)
     return __rdtsc();
 #elif defined(__i386__) || defined(__x86_64__)
@@ -56,7 +56,7 @@ inline unsigned long long profilerTicks()
 
  
 inline unsigned long long profilerValue(unsigned int low, unsigned int high)
-{
+/* RECON: unverified */ {
     return (static_cast<unsigned long long>(high) << 32) | low;
 }
 }  
@@ -67,7 +67,7 @@ const char* globalTimerName = "GlobalTimer";
  
  
 IBase* Profiler::create(unsigned int iid, IBase* outer)
-{
+/* RECON: different 33:62611 */ {
     if (outer)
         return 0;
 
@@ -104,7 +104,7 @@ Profiler::Profiler(bool enable)
     , m_reportFormatter(0)               
     , m_xmlFormatter(new XmlReportFormatter())        
     , m_plainFormatter(new PlainReportFormatter())    
-{
+/* RECON: different 33:21627 33:38271 */ {
     m_rootTimer = new Timer();                           
 
     m_enable = enable;                                   
@@ -118,11 +118,11 @@ Profiler::Profiler(bool enable)
 
      
      
-    m_currentTimerId[m_currentThread] = 1024;
     m_currentTimer[m_currentThread]   = m_rootTimer;
+    m_currentTimerId[m_currentThread] = 1024;
 
-     
-    createNewTimerId(globalTimerName);
+    m_timerInfo[0].name = globalTimerName;
+    ++m_numTimers;
 
      
      
@@ -132,7 +132,7 @@ Profiler::Profiler(bool enable)
  
  
 Profiler::~Profiler()
-{
+/* RECON: different 33:13481 33:21651 33:65860 */ {
 }
 
  
@@ -351,7 +351,7 @@ bool Profiler::reportToFile(const std::string& fileName)
  
  
 unsigned int Profiler::createNewTimerId(const char* name)
-{
+/* RECON: different 33:61826 */ {
     for (unsigned int i = 0; i < m_numTimers; ++i)
     {
         if (compareIgnoreCase(m_timerInfo[i].name, name) == 0)
@@ -608,7 +608,7 @@ Profiler::Timer::Timer()
     , m_id(0)
     , m_guardTime(0.0f)
     , m_field68(10.0f)
-{
+/* RECON: different 33:13824 33:37405 */ {
     for (int i = 0; i <= 511; ++i)                       
         m_children[i] = 0;
 
@@ -634,7 +634,7 @@ Profiler::Timer::Timer(unsigned int id, float guardTime)
     , m_field38(0)
     , m_field3C(0)
     , m_field68(10.0f)
-{
+/* RECON: different 33:17751 33:57009 */ {
     for (int i = 0; i <= 511; ++i)
         m_children[i] = 0;
 
@@ -644,7 +644,7 @@ Profiler::Timer::Timer(unsigned int id, float guardTime)
  
  
 Profiler::Timer::~Timer()
-{
+/* RECON: different 33:17636 33:22805 */ {
     for (int i = 0; i <= 511; ++i)
     {
         if (m_children[i])
@@ -655,7 +655,7 @@ Profiler::Timer::~Timer()
  
  
 void Profiler::Timer::clear()
-{
+/* RECON: different 33:52030 */ {
     m_field3C = 0;
     m_field08 = 0;
     m_field0C = 0;
@@ -682,7 +682,7 @@ void Profiler::Timer::clear()
  
  
 void Profiler::doCalibration()
-{
+/* RECON: different 33:17983 */ {
     if (m_calibrationResult)
         return;
     g_system->getWallClockTime();
@@ -697,7 +697,7 @@ void Profiler::doCalibration()
 
  
 void Profiler::testCalibration(int iterations)
-{
+/* RECON: different 33:11163 */ {
     const unsigned long long interval = g_system->m_cpuTicksPerSecond / 1000;
     for (int i = 0; i < iterations; ++i) {
         const unsigned long long end = profilerTicks() + interval;
@@ -707,7 +707,7 @@ void Profiler::testCalibration(int iterations)
 
  
 void Profiler::reportSummary()
-{
+/* RECON: different 33:68214 */ {
     if (m_field1114 && (m_rootTimer->m_field08 || m_rootTimer->m_field0C)) {
         System* system = g_system;
         Timer* timer = m_rootTimer;
@@ -763,7 +763,7 @@ void Profiler::reportSummary()
 
  
 void Profiler::reportProcessAndThreads()
-{
+/* RECON: different 33:47484 */ {
     m_reportFormatter->beginThreads();
     ReportThreadInfo info;
     info.name = "Process";
@@ -823,7 +823,7 @@ void Profiler::reportProcessAndThreads()
 
  
 void Profiler::reportCounters(float totalTime, unsigned int depth, bool perFrame)
-{
+/* RECON: different 33:12911 */ {
     System* system = g_system;
     Timer* timer = m_rootTimer;
     double divisor = ((static_cast<double>(profilerValue(timer->m_field08, timer->m_field0C)) /
@@ -876,7 +876,7 @@ void Profiler::reportCounters(float totalTime, unsigned int depth, bool perFrame
 
  
 void Profiler::internalReportPerTimer()
-{
+/* RECON: different 33:38797 */ {
     const double inverseFrames = 1.0 / static_cast<double>(m_field1114);
     double inverseTicks = 0.0;
     if (m_field1118)
@@ -949,7 +949,7 @@ void Profiler::internalReportPerTimer()
 
  
 bool Profiler::reportFileGuards()
-{
+/* RECON: different 33:43858 */ {
     std::string fileName;
     int index = 1;
     do {
@@ -963,7 +963,7 @@ bool Profiler::reportFileGuards()
 
  
 std::string Profiler::generateReport(float totalTime, unsigned int depth, bool xml)
-{
+/* RECON: different 33:60320 */ {
     m_reportFormatter = xml ? static_cast<ReportFormatter*>(m_xmlFormatter)
                             : static_cast<ReportFormatter*>(m_plainFormatter);
     if (!m_rootTimer->m_field2C)
@@ -988,7 +988,7 @@ std::string Profiler::generateReport(float totalTime, unsigned int depth, bool x
 
  
 bool Profiler::reportFile(float totalTime, unsigned int depth, bool showAll)
-{
+/* RECON: different 33:41184 */ {
     std::string fileName;
     int fps = 0;
     if (m_rootTimer->m_field08 || m_rootTimer->m_field0C) {

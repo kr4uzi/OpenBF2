@@ -1,4 +1,4 @@
-#line 1 "External/TinyXML/tinystr.cpp"
+/* RECON: partial 33:2830 */ #line 1 "External/TinyXML/tinystr.cpp"
  
 
 
@@ -84,7 +84,7 @@ TiXmlString::TiXmlString (const TiXmlString& copy)
 
  
 void TiXmlString ::operator = (const char * content)
-{
+/* RECON: unverified */ {
     size_t newlen;
     char * newstring;
 
@@ -127,7 +127,7 @@ void TiXmlString ::operator = (const TiXmlString & copy)
 
  
 void TiXmlString::append( const char* str, size_t len )
-{
+/* RECON: unverified */ {
     char * new_string;
     size_t new_alloc, new_size, size_suffix;
 	
@@ -262,7 +262,7 @@ unsigned TiXmlString::find (char tofind, unsigned offset) const
 
 
 bool TiXmlString::operator == (const TiXmlString & compare) const
-{
+/* RECON: different 33:58177 */ {
 	if ( allocated && compare.allocated )
 	{
 		assert( cstring );
@@ -278,7 +278,7 @@ bool TiXmlString::operator == (const TiXmlString & compare) const
 
 
 bool TiXmlString::operator == (const char* compare) const
-{
+/* RECON: unverified */ {
 	if ( allocated && compare && *compare )
 	{
 		assert( cstring );
@@ -293,7 +293,7 @@ bool TiXmlString::operator == (const char* compare) const
 
 
 bool TiXmlString::operator < (const TiXmlString & compare) const
-{
+/* RECON: different 33:16620 */ {
 	if ( allocated && compare.allocated )
 	{
 		assert( cstring );
@@ -305,7 +305,7 @@ bool TiXmlString::operator < (const TiXmlString & compare) const
 
 
 bool TiXmlString::operator > (const TiXmlString & compare) const
-{
+/* RECON: different 33:39889 */ {
 	if ( allocated && compare.allocated )
 	{
 		assert( cstring );

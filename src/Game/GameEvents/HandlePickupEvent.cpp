@@ -1,4 +1,4 @@
-#line 1 "Game/GameEvents/HandlePickupEvent.cpp"
+/* RECON: partial 33:329 */ #line 1 "Game/GameEvents/HandlePickupEvent.cpp"
 #include "../../IO/Input/Input.h"
 #include <iostream>
 #include "HandlePickupEvent.h"
@@ -27,7 +27,7 @@ HandlePickupEvent::HandlePickupEvent(unsigned char playerId, unsigned short kitN
     , m_playerId(playerId)
     , m_kitNetId(kitNetId)
     , m_vehicleNetId(vehicleNetId)
-{
+/* RECON: unverified */ {
 }
 
 void HandlePickupEvent::logInfo(bool, int) {} 
@@ -58,7 +58,7 @@ bool HandlePickupEvent::deSerialize(io::BitStream* stream)
 } 
 /* RECON_SIMILAR 33:16906 -> 33:14850 dice::hfe::JoinSquadEvent::serialize(dice::hfe::io::BitStream*) [48/71] */
 bool HandlePickupEvent::serialize(io::BitStream* stream)
-{
+/* RECON: different 33:16906 */ {
     int type = getType();
     stream->writeBits(&type, gameEventTypeIdBitCount());
 
@@ -78,7 +78,7 @@ bool HandlePickupEvent::serialize(io::BitStream* stream)
 } 
 
 void HandlePickupEvent::executeClient()
-{
+/* RECON: different 33:32013 */ {
     world::IObject* kit     = io::networkManager->getObject(m_kitNetId);
     world::IObject* vehicle = io::networkManager->getObject(m_vehicleNetId);
     world::IPlayer* player  = world::playerManager->getPlayerFromId(m_playerId);

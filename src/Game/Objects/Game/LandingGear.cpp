@@ -1,4 +1,4 @@
-#line 1 "Game/Objects/Game/LandingGear.cpp"
+/* RECON: partial 33:2710 */ #line 1 "Game/Objects/Game/LandingGear.cpp"
  
  
  
@@ -30,7 +30,7 @@ namespace {
  
  
 float vectorComponent(const Vec3& value, int axis)
-{
+/* RECON: unverified */ {
     if (axis == 0)
         return value.x;
     if (axis == 1)
@@ -39,7 +39,7 @@ float vectorComponent(const Vec3& value, int axis)
 }
 
 float& vectorComponent(Vec3& value, int axis)
-{
+/* RECON: unverified */ {
     if (axis == 0)
         return value.x;
     if (axis == 1)
@@ -57,18 +57,18 @@ LandingGear::LandingGear(const LandingGearTemplate* objectTemplate)
     , m_gearUp(false)
     , m_savedRotation(m_currentRotation)
     , m_lastFullUpdateTick(0u)
-{
+/* RECON: different 33:52949 33:67906 */ {
     m_rotatesContinuously = true;
     updateFlags(0u, 0x800u);
 }
 
-LandingGear::~LandingGear() {}
+LandingGear::~LandingGear() /* RECON: different 33:51673 33:62230 */ {}
 
  
  
  
 void LandingGear::handleUpdate(float deltaTime, unsigned int flags)
-{
+/* RECON: different 33:36621 */ {
     const unsigned int fullUpdateCutoff =
         static_cast<unsigned int>(WorldPref::getTickCount()) - g_fullUpdateTickLimit;
     const bool fullUpdate = m_lastFullUpdateTick < fullUpdateCutoff;

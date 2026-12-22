@@ -1,4 +1,4 @@
-#line 1 "Game/Common/GhostManager.h"
+/* RECON: partial */ #line 1 "Game/Common/GhostManager.h"
  
  
  
@@ -41,7 +41,7 @@ struct GhostLessComp;
 struct GhostPrioLessComp
 {
     bool operator()(const PrioInfo& a, const PrioInfo& b) const
-    {
+    /* RECON: unverified */ {
         return a.m_priority < b.m_priority;
     }
 };

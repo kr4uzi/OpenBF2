@@ -1,4 +1,4 @@
-#line 1 "Core/IBase.h"
+/* RECON: partial */ #line 1 "Core/IBase.h"
  
  
  
@@ -28,7 +28,7 @@ protected:
      
      
      
-    ~IBase() {}
+    ~IBase() /* RECON: unverified */ {}
 };
 #endif
 

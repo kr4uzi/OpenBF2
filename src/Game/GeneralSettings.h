@@ -1,4 +1,4 @@
-#line 1 "Game/GeneralSettings.h"
+/* RECON: partial */ #line 1 "Game/GeneralSettings.h"
  
 #ifndef GAME_GENERALSETTINGS_H
 #define GAME_GENERALSETTINGS_H
@@ -141,115 +141,115 @@ public:
      
      
  
-    std::string getSortKey() const         { return m_sortKey; }            
-    void  setSortKey(std::string value)    { m_sortKey = value; }           
-    int   getSortOrder() const             { return m_sortOrder; }          
-    void  setSortOrder(int value)          { m_sortOrder = value; }         
-    int   getNumRoundsPlayed() const       { return m_numRoundsPlayed; }    
-    void  setNumRoundsPlayed(int value)    { m_numRoundsPlayed = value; }   
-    std::string getServerFilter() const    { return m_serverFilter; }       
-    void  setServerFilter(std::string value)  { m_serverFilter = value; }   
-    float getHUDTransparency() const       { return m_hudTransparency; }    
-    void  setHUDTransparency(float value)  { m_hudTransparency = value; }   
+    std::string getSortKey() const         /* RECON: unverified */ { return m_sortKey; }            
+    void  setSortKey(std::string value)    /* RECON: unverified */ { m_sortKey = value; }           
+    int   getSortOrder() const             /* RECON: unverified */ { return m_sortOrder; }          
+    void  setSortOrder(int value)          /* RECON: unverified */ { m_sortOrder = value; }         
+    int   getNumRoundsPlayed() const       /* RECON: unverified */ { return m_numRoundsPlayed; }    
+    void  setNumRoundsPlayed(int value)    /* RECON: unverified */ { m_numRoundsPlayed = value; }   
+    std::string getServerFilter() const    /* RECON: unverified */ { return m_serverFilter; }       
+    void  setServerFilter(std::string value)  /* RECON: unverified */ { m_serverFilter = value; }   
+    float getHUDTransparency() const       /* RECON: unverified */ { return m_hudTransparency; }    
+    void  setHUDTransparency(float value)  /* RECON: unverified */ { m_hudTransparency = value; }   
      
      
  
     GeneralSettingsRgba getCrosshairColor() const                           
-    { GeneralSettingsRgba c = { m_crosshairColor[0], m_crosshairColor[1], m_crosshairColor[2], m_crosshairColor[3] }; return c; }
+    /* RECON: unverified */ { GeneralSettingsRgba c = { m_crosshairColor[0], m_crosshairColor[1], m_crosshairColor[2], m_crosshairColor[3] }; return c; }
  
     void  setCrosshairColor(int red, int green, int blue, int alpha)        
-    { m_crosshairColor[0] = red; m_crosshairColor[1] = green; m_crosshairColor[2] = blue; m_crosshairColor[3] = alpha; }
+    /* RECON: unverified */ { m_crosshairColor[0] = red; m_crosshairColor[1] = green; m_crosshairColor[2] = blue; m_crosshairColor[3] = alpha; }
      
     GeneralSettingsRgb getBuddytagColor() const                             
-    { GeneralSettingsRgb c = { m_buddytagColor[0], m_buddytagColor[1], m_buddytagColor[2] }; return c; }
+    /* RECON: unverified */ { GeneralSettingsRgb c = { m_buddytagColor[0], m_buddytagColor[1], m_buddytagColor[2] }; return c; }
  
     void  setBuddytagColor(int red, int green, int blue)                    
-    { m_buddytagColor[0] = red; m_buddytagColor[1] = green; m_buddytagColor[2] = blue; }
+    /* RECON: unverified */ { m_buddytagColor[0] = red; m_buddytagColor[1] = green; m_buddytagColor[2] = blue; }
     GeneralSettingsRgb getSquadtagColor() const                             
-    { GeneralSettingsRgb c = { m_squadtagColor[0], m_squadtagColor[1], m_squadtagColor[2] }; return c; }
+    /* RECON: unverified */ { GeneralSettingsRgb c = { m_squadtagColor[0], m_squadtagColor[1], m_squadtagColor[2] }; return c; }
  
     void  setSquadtagColor(int red, int green, int blue)                    
-    { m_squadtagColor[0] = red; m_squadtagColor[1] = green; m_squadtagColor[2] = blue; }
-    bool  getMinimapRotate() const         { return m_minimapRotate; }      
-    void  setMinimapRotate(bool value)     { m_minimapRotate = value; }     
+    /* RECON: unverified */ { m_squadtagColor[0] = red; m_squadtagColor[1] = green; m_squadtagColor[2] = blue; }
+    bool  getMinimapRotate() const         /* RECON: unverified */ { return m_minimapRotate; }      
+    void  setMinimapRotate(bool value)     /* RECON: unverified */ { m_minimapRotate = value; }     
  
-    float getMinimapTransparency() const   { return m_minimapTransparency; }  
-    void  setMinimapTransparency(float value)  { m_minimapTransparency = value; }  
+    float getMinimapTransparency() const   /* RECON: unverified */ { return m_minimapTransparency; }  
+    void  setMinimapTransparency(float value)  /* RECON: unverified */ { m_minimapTransparency = value; }  
      
  
-    bool  getViewIntroMovie() const        { return m_viewIntroMovie; }     
+    bool  getViewIntroMovie() const        /* RECON: unverified */ { return m_viewIntroMovie; }     
  
-    void  setViewIntroMovie(bool value)    { m_viewIntroMovie = value; }    
+    void  setViewIntroMovie(bool value)    /* RECON: unverified */ { m_viewIntroMovie = value; }    
  
-    bool  getOutOfVoting() const           { return m_outOfVoting; }        
+    bool  getOutOfVoting() const           /* RECON: unverified */ { return m_outOfVoting; }        
  
-    void  setOutOfVoting(bool value)       { m_outOfVoting = value; }       
-    std::string getBFTVSaveDirectory() const  { return m_bftvSaveDirectory; }  
-    void  setBFTVSaveDirectory(std::string value)  { m_bftvSaveDirectory = value; }  
+    void  setOutOfVoting(bool value)       /* RECON: unverified */ { m_outOfVoting = value; }       
+    std::string getBFTVSaveDirectory() const  /* RECON: unverified */ { return m_bftvSaveDirectory; }  
+    void  setBFTVSaveDirectory(std::string value)  /* RECON: unverified */ { m_bftvSaveDirectory = value; }  
  
-    bool  getConfirmQuit() const           { return m_confirmQuit; }        
+    bool  getConfirmQuit() const           /* RECON: unverified */ { return m_confirmQuit; }        
  
-    void  setConfirmQuit(bool value)       { m_confirmQuit = value; }       
-    float getMapIconAlphaTransparency() const  { return m_mapIconAlphaTransparency; }  
-    void  setMapIconAlphaTransparency(float value)  { m_mapIconAlphaTransparency = value; }  
+    void  setConfirmQuit(bool value)       /* RECON: unverified */ { m_confirmQuit = value; }       
+    float getMapIconAlphaTransparency() const  /* RECON: unverified */ { return m_mapIconAlphaTransparency; }  
+    void  setMapIconAlphaTransparency(float value)  /* RECON: unverified */ { m_mapIconAlphaTransparency = value; }  
  
-    bool  getUseAdvancedServerBrowser() const  { return m_useAdvancedServerBrowser; }  
+    bool  getUseAdvancedServerBrowser() const  /* RECON: unverified */ { return m_useAdvancedServerBrowser; }  
  
-    void  setUseAdvancedServerBrowser(bool value)  { m_useAdvancedServerBrowser = value; }  
+    void  setUseAdvancedServerBrowser(bool value)  /* RECON: unverified */ { m_useAdvancedServerBrowser = value; }  
      
  
-    bool  getUseBots() const               { return m_useBots; }            
+    bool  getUseBots() const               /* RECON: unverified */ { return m_useBots; }            
  
-    void  setUseBots(bool value)           { m_useBots = value; }           
-    int   getMaxBots() const               { return m_maxBots; }            
+    void  setUseBots(bool value)           /* RECON: unverified */ { m_useBots = value; }           
+    int   getMaxBots() const               /* RECON: unverified */ { return m_maxBots; }            
      
     void  setMaxBots(int value) ;                                           
  
-    bool  getMaxBotsIncludeHumans() const  { return m_maxBotsIncludeHumans; }  
-    void  setMaxBotsIncludeHumans(bool value)  { m_maxBotsIncludeHumans = value; }  
+    bool  getMaxBotsIncludeHumans() const  /* RECON: unverified */ { return m_maxBotsIncludeHumans; }  
+    void  setMaxBotsIncludeHumans(bool value)  /* RECON: unverified */ { m_maxBotsIncludeHumans = value; }  
  
-    float getBotSkill() const              { return m_botSkill; }           
-    void  setBotSkill(float value)         { m_botSkill = value; }          
+    float getBotSkill() const              /* RECON: unverified */ { return m_botSkill; }           
+    void  setBotSkill(float value)         /* RECON: unverified */ { m_botSkill = value; }          
      
      
-    int   getLastAwardsCheckDate() const   { return m_lastAwardsCheckDate; }  
+    int   getLastAwardsCheckDate() const   /* RECON: unverified */ { return m_lastAwardsCheckDate; }  
  
-    void  setLastAwardsCheckDate(int value)  { m_lastAwardsCheckDate = value; }  
-    bool  getAllowPunkBuster() const       { return m_allowPunkBuster; }    
-    void  setAllowPunkBuster(bool value)   { m_allowPunkBuster = value; }   
+    void  setLastAwardsCheckDate(int value)  /* RECON: unverified */ { m_lastAwardsCheckDate = value; }  
+    bool  getAllowPunkBuster() const       /* RECON: unverified */ { return m_allowPunkBuster; }    
+    void  setAllowPunkBuster(bool value)   /* RECON: unverified */ { m_allowPunkBuster = value; }   
  
-    bool  getItemSelectionReverseItems() const  { return m_itemSelectionReverseItems; }  
+    bool  getItemSelectionReverseItems() const  /* RECON: unverified */ { return m_itemSelectionReverseItems; }  
  
-    void  setItemSelectionReverseItems(bool value)  { m_itemSelectionReverseItems = value; }  
+    void  setItemSelectionReverseItems(bool value)  /* RECON: unverified */ { m_itemSelectionReverseItems = value; }  
  
-    bool  getAutoReload() const            { return m_autoReload; }         
+    bool  getAutoReload() const            /* RECON: unverified */ { return m_autoReload; }         
  
-    void  setAutoReload(bool value)        { m_autoReload = value; }        
+    void  setAutoReload(bool value)        /* RECON: unverified */ { m_autoReload = value; }        
      
  
-    float getCoopBotRatio() const          { return m_coopBotRatio; }       
+    float getCoopBotRatio() const          /* RECON: unverified */ { return m_coopBotRatio; }       
  
-    void  setCoopBotRatio(float value)     { m_coopBotRatio = value; }      
-    int   getCoopBotCount() const          { return m_coopBotCount; }       
+    void  setCoopBotRatio(float value)     /* RECON: unverified */ { m_coopBotRatio = value; }      
+    int   getCoopBotCount() const          /* RECON: unverified */ { return m_coopBotCount; }       
     void  setCoopBotCount(int value) ;                                      
      
     bool  getAutoReady() const ;                                            
  
-    void  setAutoReady(bool value)         { m_autoReady = value; }         
+    void  setAutoReady(bool value)         /* RECON: unverified */ { m_autoReady = value; }         
      
      
      
-    int   getConnectionType() const        { return m_connectionType; }     
-    void  setConnectionType(int value)     { m_connectionType = value; }    
+    int   getConnectionType() const        /* RECON: unverified */ { return m_connectionType; }     
+    void  setConnectionType(int value)     /* RECON: unverified */ { m_connectionType = value; }    
      
      
      
-    void  setToggleFilters(int value)      { m_toggleFilters = value; }     
+    void  setToggleFilters(int value)      /* RECON: unverified */ { m_toggleFilters = value; }     
  
-    bool  getToggleFilter(int mask) const  { return (mask & m_toggleFilters) != 0; }  
+    bool  getToggleFilter(int mask) const  /* RECON: unverified */ { return (mask & m_toggleFilters) != 0; }  
  
     void  setToggleFilter(int mask, bool on)                                
-    { if (on) m_toggleFilters |= mask; else m_toggleFilters &= ~mask; }
+    /* RECON: unverified */ { if (on) m_toggleFilters |= mask; else m_toggleFilters &= ~mask; }
      
     void  setPlayedVOHelp(const std::string& name) ;                        
     bool  checkPlayedVOHelp(const std::string& name) const ;                
@@ -258,11 +258,11 @@ public:
     void  addFavouriteServer(const std::string& address, int queryPort,
                              const std::string& name) ;                    
  
-    int   getNumFavouriteServers() const  { return static_cast<int>(m_favouriteServers.size()); }  
+    int   getNumFavouriteServers() const  /* RECON: unverified */ { return static_cast<int>(m_favouriteServers.size()); }  
      
      
  
-    GeneralServerEntry* getFavouriteServer(unsigned int index)  { return m_favouriteServers.data() + index; }  
+    GeneralServerEntry* getFavouriteServer(unsigned int index)  /* RECON: unverified */ { return m_favouriteServers.data() + index; }  
     bool  isFavouriteServer(const std::string& address, int queryPort) ;   
     bool  removeFavouriteServerEntry(unsigned int index) ;                  
     bool  removeFavouriteServer(const std::string& address, int queryPort) ;  
@@ -270,9 +270,9 @@ public:
     void  addServerHistory(const std::string& address, int queryPort,
                            const std::string& name, int lastPlayed) ;      
  
-    int   getServerHistoryCount() const  { return static_cast<int>(m_serverHistory.size()); }  
+    int   getServerHistoryCount() const  /* RECON: unverified */ { return static_cast<int>(m_serverHistory.size()); }  
  
-    GeneralServerEntry* getServerHistory(unsigned int index)  { return m_serverHistory.data() + index; }  
+    GeneralServerEntry* getServerHistory(unsigned int index)  /* RECON: unverified */ { return m_serverHistory.data() + index; }  
     void  sortServerHistory() ;                                             
     bool  removeServerHistoryEntry(unsigned int index) ;                    
     bool  removeServerHistory(const std::string& address, int queryPort) ;  
@@ -280,14 +280,14 @@ public:
     void  clearServerHistory() ;                                            
     void  clearFavouriteServers() ;                                         
      
-    bool  getLCDDisplayModes() const       { return m_lcdDisplayModes; }    
+    bool  getLCDDisplayModes() const       /* RECON: unverified */ { return m_lcdDisplayModes; }    
  
-    void  setLCDDisplayModes(bool value)   { m_lcdDisplayModes = value; }   
+    void  setLCDDisplayModes(bool value)   /* RECON: unverified */ { m_lcdDisplayModes = value; }   
 
      
      
-    bool getShowTutorialMessages() const { return m_showTutorialMessages; }
-    void setShowTutorialMessages(bool value) { m_showTutorialMessages = value; }
+    bool getShowTutorialMessages() const /* RECON: unverified */ { return m_showTutorialMessages; }
+    void setShowTutorialMessages(bool value) /* RECON: unverified */ { m_showTutorialMessages = value; }
 private:
     friend struct GeneralSettingsFixture;
     int m_refCount;                                

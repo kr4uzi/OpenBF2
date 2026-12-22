@@ -1,4 +1,4 @@
-#line 1 "Game/Objects/Game/EngineBase.cpp"
+/* RECON: partial 33:2670 */ #line 1 "Game/Objects/Game/EngineBase.cpp"
  
 
 #include "EngineBase.h"
@@ -48,7 +48,7 @@ namespace {
     const float g_gearRatios[6] = { 0.0f, 4.0f, 2.0f, 1.5f, 1.25f, 1.0f };
 
     inline float readEngineMappedInput(const io::PlayerInput& input, io::PlayerInputMap map)
-    {
+    /* RECON: unverified */ {
         const int index = static_cast<int>(map);
         if (index > 63)
             return 0.0f;
@@ -57,7 +57,7 @@ namespace {
 
      
     inline void windAffectorSetActive(IObjectComponent* windAffector, bool active)
-    {
+    /* RECON: unverified */ {
         static_cast<IWindAffector*>(windAffector)->setIsActive(active);
     }
 }
@@ -70,7 +70,7 @@ namespace {
 EngineBase::EngineBase(const EngineTemplate* objectTemplate)
     : RotationalBundle(objectTemplate)
     , m_template(objectTemplate)                                                      
-{
+/* RECON: different 33:10638 33:34837 */ {
     m_dword1E0 = 0;                                                                   
     m_gear = 1;                                                                       
     m_dword1F0 = 0;                                                                   
@@ -97,13 +97,13 @@ EngineBase::EngineBase(const EngineTemplate* objectTemplate)
  
  
 EngineBase::~EngineBase()
-{
+/* RECON: different 33:18018 33:41986 33:64411 */ {
     if (m_engineSound)
         delete m_engineSound;
 }
 
 void EngineBase::init()
-{
+/* RECON: different 33:15712 */ {
     RotationalBundle::init();
     initSound();
     if (IObject* light = findFirstMatchingChild(this, CID_LightSource))
@@ -117,7 +117,7 @@ void EngineBase::init()
  
  
 void EngineBase::initSound()
-{
+/* RECON: different 33:50023 */ {
     IObject* root = m_template->m_engineSound.m_byte01 ? getRootParent(this) : this;
     EngineSound* sound = new EngineSound(m_template, this, root, &m_template->m_engineSound, &m_soundRpm);
     if (sound != m_engineSound)
@@ -135,7 +135,7 @@ void EngineBase::initSoundTemplates(EngineTemplate* objectTemplate)
 }
 
 void EngineBase::initNetworkableComp()
-{
+/* RECON: different 33:17419 */ {
     if (m_template && m_template->getNetworkableInfo().compare("") != 0)
         setNetworkableComp(this, CID_EngineNetworkable);                              
 }
@@ -145,7 +145,7 @@ void EngineBase::initNetworkableComp()
  
  
 void EngineBase::reset()
-{
+/* RECON: different 33:24551 */ {
     m_float1F4 = -1.0f;                                                               
     m_heat = 0.0f; m_accumulatedInput = 0.0f; m_soundRpm = 0.0f; m_float1D4 = 0.0f;
     m_input = 0.0f; m_float1C8 = 0.0f; m_float1CC = 0.0f; m_float1D0 = 0.0f;
@@ -171,7 +171,7 @@ void EngineBase::reset()
 
  
 void EngineBase::disableCachedObject()
-{
+/* RECON: different 33:40200 */ {
     RotationalBundle::disableCachedObject();
     reset();                                                                          
     if (m_wrecked)
@@ -179,7 +179,7 @@ void EngineBase::disableCachedObject()
 }
 
 void EngineBase::enableCachedObject()
-{
+/* RECON: different 33:67625 */ {
     RotationalBundle::enableCachedObject();
     if (m_windAffector)
         windAffectorSetActive(m_windAffector, false);
@@ -219,7 +219,7 @@ void EngineBase::handleFrameUpdate(float dt)
  
  
 float EngineBase::mapInputToWantedAngle(float input, float maxAngle, float defaultAngle)
-{
+/* RECON: different 33:65223 */ {
 #if DEDICATED && !defined(_MSC_VER)
     return ((float)(engine_arithmetic::wantedAngle(input,maxAngle,defaultAngle)));
 #else
@@ -233,7 +233,7 @@ float EngineBase::mapInputToWantedAngle(float input, float maxAngle, float defau
 
  
 LiveScalar EngineBase::mapWantedAngleToAngle(float wantedAngle, float dt, float angle, float speed)
-{
+/* RECON: different 33:34324 */ {
 #if DEDICATED && !defined(_MSC_VER)
     return engine_arithmetic::approachAngle(wantedAngle,dt,angle,speed);
 #else
@@ -252,7 +252,7 @@ LiveScalar EngineBase::mapWantedAngleToAngle(float wantedAngle, float dt, float 
  
  
 void EngineBase::accumulate(IPlayer*, Vec3& input, float dt)
-{
+/* RECON: different 33:26722 */ {
 #if DEDICATED && !defined(_MSC_VER)
      
     using namespace engine_arithmetic;
@@ -277,7 +277,7 @@ void EngineBase::accumulate(IPlayer*, Vec3& input, float dt)
  
 void EngineBase::handlePlayerInput(IPlayer* player, const io::PlayerInput& input,
                                    float dt, unsigned int)
-{
+/* RECON: different 33:58260 */ {
     if (m_engineRunning == true && !m_wrecked)
     {
         m_rotationInput.x = readEngineMappedInput(input, m_template->getInputToYaw());
@@ -317,7 +317,7 @@ void EngineBase::handlePlayerInput(IPlayer* player, const io::PlayerInput& input
  
  
 void EngineBase::handleMessage(TemplateMessage message, IPlayer* player, bool flag)
-{
+/* RECON: different 33:14416 */ {
     RotationalBundle::handleMessage(message, player, flag);
     const int m = static_cast<int>(message);
     const int engineType = m_template->getEngineType();                               
@@ -411,7 +411,7 @@ void EngineBase::handleMessage(TemplateMessage message, IPlayer* player, bool fl
  
  
 void EngineBase::updateEngineSound()
-{
+/* RECON: different 33:68357 */ {
     IObject* root = getRootParent(this);
     if (IPhysicsNode* node = static_cast<IPhysicsNode*>(object_detail::LayoutAccess::physicsNode(root)))    
         m_engineSound->setVelocity(node->getPositionalSpeed());                       
@@ -450,7 +450,7 @@ void EngineBase::updateEngineSound()
  
  
 float EngineBase::getEngineIntensity()
-{
+/* RECON: different 33:53386 */ {
 #if DEDICATED && !defined(_MSC_VER)
      
     using namespace engine_arithmetic;
@@ -477,7 +477,7 @@ float EngineBase::getEngineIntensity()
  
  
 float EngineBase::getCurrentDifferentialRPM(float relativeX) const
-{
+/* RECON: different 33:23798 */ {
 #if DEDICATED && !defined(_MSC_VER)
      
     using namespace engine_arithmetic;
@@ -553,7 +553,7 @@ float EngineBase::getCurrentDifferentialRPM(float relativeX) const
 float EngineBase::getCurrentTorque() const { return (m_template->m_torque); }
 int   EngineBase::getEngineType()              { return m_template->getEngineType(); }        
 float EngineBase::getGearRatio(int gear) const
-{
+/* RECON: different 33:32201 */ {
     int i = 1;
     if (gear > 0)
         i = gear >= 6 ? 5 : gear;

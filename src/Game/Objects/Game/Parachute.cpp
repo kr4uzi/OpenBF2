@@ -1,4 +1,4 @@
-#line 1 "Game/Objects/Game/Parachute.cpp"
+/* RECON: partial 33:1418 */ #line 1 "Game/Objects/Game/Parachute.cpp"
  
 
 #include "Parachute.h"
@@ -53,7 +53,7 @@ const float kCollisionUpThreshold = 0.3f;
  
  
 void dropWeakBlock(void* block)
-{
+/* RECON: unverified */ {
     if (!block)
         return;
     int* refCount = static_cast<int*>(block);
@@ -63,7 +63,7 @@ void dropWeakBlock(void* block)
 
 template <typename T>
 T* weakTarget(int* block)
-{
+/* RECON: unverified */ {
     return block ? reinterpret_cast<typename WeakPtr<T>::Ctrl*>(block)->target : 0;
 }
 
@@ -71,7 +71,7 @@ T* weakTarget(int* block)
  
  
 void assignWeakBlock(int*& destination, const WeakPtr<IObject>& source)
-{
+/* RECON: unverified */ {
     WeakPtr<IObject>::Ctrl* incoming = source.m_ctrl;
     if (incoming)
         ++incoming->refCount;
@@ -97,7 +97,7 @@ Parachute::Parachute(const ParachuteTemplate* objectTemplate)
  
  
 Parachute::~Parachute()
-{
+/* RECON: different 33:17057 33:22245 */ {
     dropWeakBlock(m_freeCameraWeak);
 }
 
@@ -116,7 +116,7 @@ int Parachute::release()
  
  
 void* Parachute::queryInterface(unsigned int iid) const
-{
+/* RECON: different 33:56352 */ {
     if (iid == IID_IBase || iid == world::IID_IObject)
         return const_cast<Parachute*>(this);
     if (iid == io::IID_IConsoleSaveable)
@@ -132,7 +132,7 @@ void* Parachute::queryInterface(unsigned int iid) const
  
  
 void Parachute::init()
-{
+/* RECON: different 33:37685 */ {
     objectManager->postMessage(this, static_cast<TemplateMessage>(32), 0.33333334f);    
     PlayerControlObject::init();
     if (*g_parachuteDebug == 1)
@@ -148,7 +148,7 @@ void Parachute::disableCachedObject()
 
  
 void Parachute::enableCachedObject()
-{
+/* RECON: unverified 33:60949 */ {
     objectManager->postMessage(this, static_cast<TemplateMessage>(32), 0.33333334f);    
     PlayerControlObject::enableCachedObject();
 }
@@ -202,7 +202,7 @@ void Parachute::setTriggerMessage(int message)
  
  
 void Parachute::reset()
-{
+/* RECON: different 33:26913 */ {
     m_disableTimer = -1.0f;
     m_triggerMessage = 0;
     m_prevTriggerMessage = 0;
@@ -216,7 +216,7 @@ void Parachute::reset()
  
  
 void Parachute::disable()
-{
+/* RECON: different 33:48978 */ {
     if (!game->queryInterface(IID_IGameServer))
         return;
 
@@ -236,7 +236,7 @@ void Parachute::disable()
 bool Parachute::handleCollision(IObject* other, const Vec3& position, const Vec3& normal,
                                 const Vec3& speed, int collisionType, int materialId,
                                 CollisionFaceInfo* ownFace, CollisionFaceInfo* otherFace)
-{
+/* RECON: different 33:21383 */ {
     typedef object_detail::LayoutAccess L;
 
     if (game->queryInterface(IID_IGameServer) &&
@@ -299,7 +299,7 @@ bool Parachute::handleCollision(IObject* other, const Vec3& position, const Vec3
  
  
 void Parachute::handleMessage(TemplateMessage message, IPlayer* player, bool remote)
-{
+/* RECON: different 33:22040 */ {
     if (message == static_cast<TemplateMessage>(32))
     {
         updateAnimationState();
@@ -320,7 +320,7 @@ void Parachute::handleMessage(TemplateMessage message, IPlayer* player, bool rem
  
  
 bool Parachute::enter(IPlayer* player)
-{
+/* RECON: different 33:25194 */ {
     if (!PlayerControlObject::enter(player))
         return false;
 
@@ -348,7 +348,7 @@ bool Parachute::enter(IPlayer* player)
  
  
 void Parachute::exit()
-{
+/* RECON: different 33:25096 */ {
     typedef object_detail::LayoutAccess L;
 
     IObject* const occupyingObject = weakTarget<IObject>(m_occupyingObject);
@@ -383,7 +383,7 @@ void Parachute::exit()
  
  
 void Parachute::exitPlayer()
-{
+/* RECON: different 33:42674 */ {
     if (weakTarget<IPlayer>(m_occupyingPlayer) &&
         weakTarget<IPlayer>(m_occupyingPlayer) == playerManager->getLocalHumanPlayer())
     {
@@ -402,7 +402,7 @@ void Parachute::exitPlayer()
  
  
 void Parachute::updateAnimationState()
-{
+/* RECON: different 33:30937 */ {
     if (game->queryInterface(IID_IGameServer))
     {
 #if DEDICATED && !defined(_MSC_VER)
@@ -455,7 +455,7 @@ void Parachute::updateAnimationState()
  
  
 void Parachute::detachSoldier()
-{
+/* RECON: different 33:42920 */ {
     typedef object_detail::LayoutAccess L;
 
     int* const occupyingBlock = m_occupyingObject;
@@ -493,3 +493,30 @@ void Parachute::detachSoldier()
 }  
 }  
 }  
+/* RECON: missing 33:11465 _ZThn380_N4dice3hfe5world27PlayerControlObjectTemplate7releaseEv */
+/* RECON: missing 33:15097 _ZThn48_N4dice3hfe5world27PlayerControlObjectTemplate6getRefEv */
+/* RECON: missing 33:16676 _ZThn356_N4dice3hfe5world27PlayerControlObjectTemplate6getRefEv */
+/* RECON: missing 33:16726 _ZThn8_N4dice3hfe5world17ParachuteTemplate10makeScriptEPNS0_2io7IStreamE */
+/* RECON: missing 33:17516 _ZThn356_NK4dice3hfe5world27PlayerControlObjectTemplate14queryInterfaceEj */
+/* RECON: missing 33:18118 _ZThn8_NK4dice3hfe5world27PlayerControlObjectTemplate14queryInterfaceEj */
+/* RECON: missing 33:25744 dice::hfe::world::IPlayerControlObject::applyCameraAnimation */
+/* RECON: missing 33:27452 dice::hfe::world::ParachuteTemplate::createObject */
+/* RECON: missing 33:34997 _ZThn356_N4dice3hfe5world27PlayerControlObjectTemplate6addRefEv */
+/* RECON: missing 33:36382 _ZThn380_N4dice3hfe5world27PlayerControlObjectTemplate6getRefEv */
+/* RECON: missing 33:36427 dice::hfe::world::ParachuteTemplate::~ParachuteTemplate */
+/* RECON: missing 33:36745 dice::hfe::world::PlayerControlObjectTemplate::queryInterface */
+/* RECON: missing 33:37229 dice::hfe::world::PlayerControlObjectTemplate::getRef */
+/* RECON: missing 33:37632 _ZThn380_N4dice3hfe5world27PlayerControlObjectTemplate6addRefEv */
+/* RECON: missing 33:39973 _ZThn380_NK4dice3hfe5world27PlayerControlObjectTemplate14queryInterfaceEj */
+/* RECON: missing 33:48547 dice::hfe::world::PlayerControlObjectTemplate::addRef */
+/* RECON: missing 33:48684 _ZThn356_N4dice3hfe5world27PlayerControlObjectTemplate7releaseEv */
+/* RECON: missing 33:48926 _ZThn8_N4dice3hfe5world27PlayerControlObjectTemplate7releaseEv */
+/* RECON: missing 33:49102 _ZThn48_N4dice3hfe5world27PlayerControlObjectTemplate6addRefEv */
+/* RECON: missing 33:49784 _ZThn48_NK4dice3hfe5world27PlayerControlObjectTemplate14queryInterfaceEj */
+/* RECON: missing 33:52733 _ZThn48_N4dice3hfe5world27PlayerControlObjectTemplate7releaseEv */
+/* RECON: missing 33:53583 dice::hfe::world::ParachuteTemplate::queryImplementation */
+/* RECON: missing 33:56948 dice::hfe::world::ParachuteTemplate::~ParachuteTemplate */
+/* RECON: missing 33:60892 _ZThn8_N4dice3hfe5world27PlayerControlObjectTemplate6getRefEv */
+/* RECON: missing 33:61628 dice::hfe::world::PlayerControlObjectTemplate::release */
+/* RECON: missing 33:62268 _ZThn8_N4dice3hfe5world27PlayerControlObjectTemplate6addRefEv */
+/* RECON: missing 33:67364 dice::hfe::world::ParachuteTemplate::getClassID */

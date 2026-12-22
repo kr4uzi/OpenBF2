@@ -1,4 +1,4 @@
-#line 1 "Game/Objects/Projectiles/GenericProjectile.cpp"
+/* RECON: partial 33:2485 */ #line 1 "Game/Objects/Projectiles/GenericProjectile.cpp"
  
  
  
@@ -68,7 +68,7 @@ extern IBase* materialManager;
 namespace {
 
 float unitRandom(Random& random)
-{
+/* RECON: unverified */ {
     const unsigned int raw = ((random.getRaw() >> 7) | 1u) + 1u;
     return static_cast<float>(static_cast<int>(raw)) * 0.000000059604645f;
 }
@@ -76,7 +76,7 @@ float unitRandom(Random& random)
  
  
 RandomSample sampleRandomDistribution(const RandomDistribution& distribution)
-{
+/* RECON: unverified */ {
 #if !DEDICATED || defined(_MSC_VER)
      
     const double sign = distribution.relative && unitRandom(Rand) <= 0.5f ? -1.0 : 1.0;
@@ -132,7 +132,7 @@ RandomSample sampleRandomDistribution(const RandomDistribution& distribution)
  
  
 IObjectTemplate* getGeometryTemplate(IBase* geometry)
-{
+/* RECON: unverified */ {
 #if defined(_MSC_VER)
      
      
@@ -148,7 +148,7 @@ IObjectTemplate* getGeometryTemplate(IBase* geometry)
 }
 
 IPlayerControlObject* findPlayerControlObject(IObject* object)
-{
+/* RECON: unverified */ {
     for (; object; object = object->getParent())
     {
         IPlayerControlObject* const pco = static_cast<IPlayerControlObject*>(
@@ -164,13 +164,13 @@ IPlayerControlObject* findPlayerControlObject(IObject* object)
  
  
 IPhysicsNode* objectPhysicsNode(IObject* object)
-{
+/* RECON: unverified */ {
     return static_cast<IPhysicsNode*>(object_detail::LayoutAccess::physicsNode(object));
 }
 
  
 void normaliseVec3(Vec3& v)
-{
+/* RECON: unverified */ {
     const float lengthSq = v.x * v.x + v.y * v.y + v.z * v.z;
     if (fabsf(lengthSq - 1.0f) < FLT_EPSILON)
         return;
@@ -187,7 +187,7 @@ void normaliseVec3(Vec3& v)
  
  
 bool projectileTracerBasis(Vec3& direction, Vec3& right, Vec3& up)
-{
+/* RECON: unverified */ {
     const __typeof__(projectile_frame::load(direction)) v = projectile_frame::load(direction);
     const __typeof__(((((((v.y)*(v.y)))+(((v.x)*(v.x)))))+(((v.z)*(v.z))))) squared = ((((((v.y)*(v.y)))+(((v.x)*(v.x)))))+(((v.z)*(v.z))));
     if (!((squared)>((0.025f))))
@@ -221,7 +221,7 @@ bool projectileTracerBasis(Vec3& direction, Vec3& right, Vec3& up)
  
 bool projectileAcceleration(const Vec3& input, const Vec3& forward, float maximum,
                             float force, Vec3& acceleration)
-{
+/* RECON: unverified */ {
     const __typeof__(projectile_frame::load(input)) v = projectile_frame::load(input);
     const __typeof__(((((((v.x)*(v.x)))+(((v.y)*(v.y)))))+(((v.z)*(v.z))))) squared = ((((((v.x)*(v.x)))+(((v.y)*(v.y)))))+(((v.z)*(v.z))));
     __typeof__(sqrtf(squared)) speed = sqrtf(squared);
@@ -250,7 +250,7 @@ bool projectileAcceleration(const Vec3& input, const Vec3& forward, float maximu
  
 GenericProjectile::GenericProjectile(const GenericProjectileTemplate* objectTemplate)
     : Bundle(objectTemplate)
-{
+/* RECON: different 33:36486 33:57408 */ {
     typedef object_detail::LayoutAccess L;
 
     m_refCount = 1;                                   
@@ -325,7 +325,7 @@ GenericProjectile::GenericProjectile(const GenericProjectileTemplate* objectTemp
  
 namespace {
 void dropWeakBlock(void* block)
-{
+/* RECON: unverified */ {
     if (!block)
         return;
     int* refCount = static_cast<int*>(block);
@@ -335,7 +335,7 @@ void dropWeakBlock(void* block)
 
 void assignProjectileWeakBlock(void*& destination,
                                const WeakPtr<IProjectileObject>& incoming)
-{
+/* RECON: unverified */ {
     WeakPtr<IProjectileObject>::Ctrl* block = incoming.m_ctrl;
     if (block)
         ++block->refCount;
@@ -344,7 +344,7 @@ void assignProjectileWeakBlock(void*& destination,
 }
 
 void assignObjectWeakBlock(void*& destination, IObject* object)
-{
+/* RECON: unverified */ {
     WeakPtr<IObject> incoming = object ? object->getWeakPtr() : WeakPtr<IObject>();
     WeakPtr<IObject>::Ctrl* block = incoming.m_ctrl;
     if (block)
@@ -355,14 +355,14 @@ void assignObjectWeakBlock(void*& destination, IObject* object)
 
  
 IBase* createTracerGeometry(IObjectTemplate* erasedTemplate)
-{
+/* RECON: unverified */ {
     return static_cast<IBase*>(
         reinterpret_cast<geom::IGeometryTemplate*>(erasedTemplate)->createInstance());
 }
 }  
 
 GenericProjectile::~GenericProjectile()
-{
+/* RECON: different 33:13171 33:29819 33:56613 */ {
     dropWeakBlock(m_interpolationProxyWeak);
     dropWeakBlock(m_localPredictedWeak);
     dropWeakBlock(m_associatedTracerWeak);
@@ -374,7 +374,7 @@ GenericProjectile::~GenericProjectile()
 void  GenericProjectile::addRef() { ++m_refCount; }
 int   GenericProjectile::getRef() { return m_refCount; }
 int   GenericProjectile::release()
-{
+/* RECON: different 33:25676 */ {
     const bool last = (m_refCount == 1);
     int r = m_refCount; --r; m_refCount = r;
     if (last)
@@ -384,7 +384,7 @@ int   GenericProjectile::release()
 
  
 void* GenericProjectile::queryInterface(unsigned int iid) const
-{
+/* RECON: different 33:24501 */ {
     GenericProjectile* self = const_cast<GenericProjectile*>(this);
     if (iid == IID_IBase || iid == world::IID_IObject)
         return static_cast<IObject*>(self);
@@ -399,7 +399,7 @@ void* GenericProjectile::queryInterface(unsigned int iid) const
  
  
 void GenericProjectile::init()
-{
+/* RECON: different 33:58141 */ {
     typedef object_detail::LayoutAccess L;
 
     Bundle::init();
@@ -453,7 +453,7 @@ void GenericProjectile::initComponents()
 
  
 void GenericProjectile::initNetworkableComp()
-{
+/* RECON: different 33:11325 */ {
     if (m_localPredict)
         return;
     if (!m_template)
@@ -465,7 +465,7 @@ void GenericProjectile::initNetworkableComp()
  
  
 void GenericProjectile::destroy(bool force)
-{
+/* RECON: different 33:63466 */ {
     typedef object_detail::LayoutAccess L;
 
     if (grenade_trace::selected(this))
@@ -492,7 +492,7 @@ void GenericProjectile::destroy(bool force)
  
  
 void GenericProjectile::disableCachedObject()
-{
+/* RECON: different 33:54022 */ {
     resetProjectile(false);
     SimpleObject::disableCachedObject();
 
@@ -531,7 +531,7 @@ void GenericProjectile::enableCachedObject()
  
  
 void GenericProjectile::resetProjectile(bool a2)
-{
+/* RECON: different 33:37225 */ {
     if (m_localPredictedWeak)
     {
         IObject* const target =
@@ -617,7 +617,7 @@ void GenericProjectile::resetProjectile(bool a2)
  
  
 void GenericProjectile::handleUpdate(float dt, unsigned int flags)
-{
+/* RECON: different 33:18564 */ {
     if ((flags & 4u) || m_byte181)
         return;
 
@@ -887,7 +887,7 @@ void GenericProjectile::handleUpdate(float dt, unsigned int flags)
  
  
 void GenericProjectile::handleMessage(TemplateMessage message, IPlayer* player, bool flag)
-{
+/* RECON: different 33:64911 */ {
     typedef object_detail::LayoutAccess L;
 
     switch (static_cast<int>(message))
@@ -990,7 +990,7 @@ bool GenericProjectile::handleCollision(IObject* other,
                                         int materialId,
                                         CollisionFaceInfo* faceA,
                                         CollisionFaceInfo* faceB)
-{
+/* RECON: different 33:64596 */ {
     if (m_byte181)
         return true;
 
@@ -1091,7 +1091,7 @@ bool GenericProjectile::handleCollision(IObject* other,
  
  
 void GenericProjectile::detonate(bool forced)
-{
+/* RECON: different 33:57700 */ {
      
     BF2_FX_TRACE("projectile detonate: %s forced=%d networked=%d server=%d tracer=%d",
                  m_template->getName().c_str(), forced ? 1 : 0,
@@ -1183,7 +1183,7 @@ void GenericProjectile::detonate(bool forced)
  
  
 void GenericProjectile::hideProjectile()
-{
+/* RECON: different 33:16478 */ {
     typedef object_detail::LayoutAccess L;
 
     m_byte181 = true;
@@ -1223,7 +1223,7 @@ void GenericProjectile::hideProjectile()
  
  
 void GenericProjectile::activate()
-{
+/* RECON: different 33:43746 */ {
     typedef object_detail::LayoutAccess L;
 
     if (m_isActive)
@@ -1368,7 +1368,7 @@ void GenericProjectile::activate()
  
  
 void GenericProjectile::startStartEffect()
-{
+/* RECON: different 33:27418 */ {
     for (IObject* child = const_cast<IObject*>(getChild()); child;
          child = child->getSibling())
     {
@@ -1379,7 +1379,7 @@ void GenericProjectile::startStartEffect()
 
  
 void GenericProjectile::stopEffects()
-{
+/* RECON: different 33:47684 */ {
     for (IObject* child = const_cast<IObject*>(getChild()); child;
          child = child->getSibling())
     {
@@ -1404,7 +1404,7 @@ void GenericProjectile::destroyTrailEffect()
  
  
 void GenericProjectile::playTrailEffect()
-{
+/* RECON: different 33:29916 */ {
     if (!m_trailEffectObject)
         return;
 
@@ -1467,7 +1467,7 @@ void GenericProjectile::playTrailEffect()
  
  
 void GenericProjectile::updateTracer()
-{
+/* RECON: different 33:15980 */ {
     typedef object_detail::LayoutAccess L;
 
     if (m_template->m_tracerScaler <= 0.0f)
@@ -1510,7 +1510,7 @@ void GenericProjectile::handleVisualUpdate(float deltaTime, float interpolation)
  
  
 void GenericProjectile::initOnLaunch()
-{
+/* RECON: different 33:18138 */ {
     m_startPos = getAbsolutePosition();
     if (getPlayer() && gameLogic->isServer() && getNetworkable())
     {
@@ -1524,7 +1524,7 @@ void GenericProjectile::initOnLaunch()
  
  
 void GenericProjectile::sendMissileInitEvent()
-{
+/* RECON: different 33:57840 */ {
     IObject* const launcherWeapon = getLauncherWeapon();
     if (!launcherWeapon)
         return;
@@ -1575,7 +1575,7 @@ void GenericProjectile::sendMissileInitEvent()
 
  
 void GenericProjectile::postInit()
-{
+/* RECON: different 33:65236 */ {
     if (getPlayer() && m_template->m_useProjectileCamera)
         useProjectileCamera();
 
@@ -1586,7 +1586,7 @@ void GenericProjectile::postInit()
  
  
 void GenericProjectile::useProjectileCamera()
-{
+/* RECON: different 33:55688 */ {
     if (!getPlayer())
         return;
 
@@ -1597,7 +1597,7 @@ void GenericProjectile::useProjectileCamera()
 
  
 void GenericProjectile::enableProjectileCamera()
-{
+/* RECON: different 33:23146 */ {
     if (!m_projectileCamera)
         return;
 
@@ -1619,7 +1619,7 @@ void GenericProjectile::enableProjectileCamera()
  
  
 bool GenericProjectile::isInProjectileCamera()
-{
+/* RECON: different 33:21183 */ {
     IPlayerControlObject* pco = 0;
     if (getLauncherWeapon())
         pco = findPlayerControlObject(getLauncherWeapon());
@@ -1631,7 +1631,7 @@ bool GenericProjectile::isInProjectileCamera()
  
  
 void GenericProjectile::disableProjectileCamera()
-{
+/* RECON: different 33:10808 */ {
     if (!m_projectileCamera)
         return;
 
@@ -1653,7 +1653,7 @@ void GenericProjectile::disableProjectileCamera()
  
  
 void GenericProjectile::determineExplosionType()
-{
+/* RECON: different 33:60893 */ {
     const char* const name = m_template->getName().c_str();
     int type;
     if (std::strstr(name, "teargas"))
@@ -1728,7 +1728,7 @@ IObject* GenericProjectile::getStickOnParent() const
 }
 
 const Mat4& GenericProjectile::getStickTransformation() const
-{
+/* RECON: different 33:52123 */ {
     if (m_collisionComp)
         return m_collisionComp->getStickTransformation();
 
@@ -1815,107 +1815,107 @@ float GenericProjectile::getExplosionDamage() const
 }
 
 float GenericProjectile::getFlashbangBillboardMinAlpha() const
-{
+/* RECON: different 33:47421 */ {
     return m_detonationComp ? m_detonationComp->getFlashbangBillboardMinAlpha() : 0.0f;
 }
 
 float GenericProjectile::getFlashbangBillboardMaxAlpha() const
-{
+/* RECON: different 33:48008 */ {
     return m_detonationComp ? m_detonationComp->getFlashbangBillboardMaxAlpha() : 0.0f;
 }
 
 float GenericProjectile::getFlashbangBillboardMaxRampTime() const
-{
+/* RECON: different 33:22880 */ {
     return m_detonationComp ? m_detonationComp->getFlashbangBillboardMaxRampTime() : 0.0f;
 }
 
 float GenericProjectile::getFlashbangBillboardMinHoldTime() const
-{
+/* RECON: different 33:64214 */ {
     return m_detonationComp ? m_detonationComp->getFlashbangBillboardMinHoldTime() : 0.0f;
 }
 
 float GenericProjectile::getFlashbangBillboardMaxHoldTime() const
-{
+/* RECON: different 33:39255 */ {
     return m_detonationComp ? m_detonationComp->getFlashbangBillboardMaxHoldTime() : 0.0f;
 }
 
 float GenericProjectile::getFlashbangBillboardMinHealTime() const
-{
+/* RECON: different 33:13208 */ {
     return m_detonationComp ? m_detonationComp->getFlashbangBillboardMinHealTime() : 0.0f;
 }
 
 float GenericProjectile::getFlashbangBillboardMaxHealTime() const
-{
+/* RECON: different 33:19760 */ {
     return m_detonationComp ? m_detonationComp->getFlashbangBillboardMaxHealTime() : 0.0f;
 }
 
 float GenericProjectile::getFlashbangAdditiveGlowMinAlpha() const
-{
+/* RECON: different 33:57565 */ {
     return m_detonationComp ? m_detonationComp->getFlashbangAdditiveGlowMinAlpha() : 0.0f;
 }
 
 float GenericProjectile::getFlashbangAdditiveGlowMaxAlpha() const
-{
+/* RECON: different 33:27784 */ {
     return m_detonationComp ? m_detonationComp->getFlashbangAdditiveGlowMaxAlpha() : 0.0f;
 }
 
 float GenericProjectile::getFlashbangAdditiveGlowMaxRampTime() const
-{
+/* RECON: different 33:28737 */ {
     return m_detonationComp ? m_detonationComp->getFlashbangAdditiveGlowMaxRampTime() : 0.0f;
 }
 
 float GenericProjectile::getFlashbangAdditiveGlowMinHoldTime() const
-{
+/* RECON: different 33:24696 */ {
     return m_detonationComp ? m_detonationComp->getFlashbangAdditiveGlowMinHoldTime() : 0.0f;
 }
 
 float GenericProjectile::getFlashbangAdditiveGlowMaxHoldTime() const
-{
+/* RECON: different 33:27126 */ {
     return m_detonationComp ? m_detonationComp->getFlashbangAdditiveGlowMaxHoldTime() : 0.0f;
 }
 
 float GenericProjectile::getFlashbangAdditiveGlowMinHealTime() const
-{
+/* RECON: different 33:56831 */ {
     return m_detonationComp ? m_detonationComp->getFlashbangAdditiveGlowMinHealTime() : 0.0f;
 }
 
 float GenericProjectile::getFlashbangAdditiveGlowMaxHealTime() const
-{
+/* RECON: different 33:16587 */ {
     return m_detonationComp ? m_detonationComp->getFlashbangAdditiveGlowMaxHealTime() : 0.0f;
 }
 
 float GenericProjectile::getFlashbangMotionBlurMinAlpha() const
-{
+/* RECON: different 33:32779 */ {
     return m_detonationComp ? m_detonationComp->getFlashbangMotionBlurMinAlpha() : 0.0f;
 }
 
 float GenericProjectile::getFlashbangMotionBlurMaxAlpha() const
-{
+/* RECON: different 33:54837 */ {
     return m_detonationComp ? m_detonationComp->getFlashbangMotionBlurMaxAlpha() : 0.0f;
 }
 
 float GenericProjectile::getFlashbangMotionBlurMaxRampTime() const
-{
+/* RECON: different 33:44470 */ {
     return m_detonationComp ? m_detonationComp->getFlashbangMotionBlurMaxRampTime() : 0.0f;
 }
 
 float GenericProjectile::getFlashbangMotionBlurMinHoldTime() const
-{
+/* RECON: different 33:51267 */ {
     return m_detonationComp ? m_detonationComp->getFlashbangMotionBlurMinHoldTime() : 0.0f;
 }
 
 float GenericProjectile::getFlashbangMotionBlurMaxHoldTime() const
-{
+/* RECON: different 33:31085 */ {
     return m_detonationComp ? m_detonationComp->getFlashbangMotionBlurMaxHoldTime() : 0.0f;
 }
 
 float GenericProjectile::getFlashbangMotionBlurMinHealTime() const
-{
+/* RECON: different 33:21186 */ {
     return m_detonationComp ? m_detonationComp->getFlashbangMotionBlurMinHealTime() : 0.0f;
 }
 
 float GenericProjectile::getFlashbangMotionBlurMaxHealTime() const
-{
+/* RECON: different 33:20023 */ {
     return m_detonationComp ? m_detonationComp->getFlashbangMotionBlurMaxHealTime() : 0.0f;
 }
 
@@ -1940,7 +1940,7 @@ int GenericProjectile::getExplosionType() const
 }
 
 bool GenericProjectile::getDamageMandownSoldiers() const
-{
+/* RECON: different 33:52060 */ {
     return m_template->m_damageMandownSoldiers != 0;
 }
 
@@ -1950,7 +1950,7 @@ int  GenericProjectile::getTeam()           { return m_team; }
 
  
 void GenericProjectile::setPlayer(IPlayer* player)
-{
+/* RECON: different 33:65738 */ {
     m_player = player ? player->getWeakPtr() : WeakPtr<IPlayer>();
 }
 
@@ -1975,7 +1975,7 @@ std::list<WeakPtr<IPlayer> >* GenericProjectile::getAssistPlayers()
 }
 
 void GenericProjectile::setLauncherWeapon(IObject* weapon)
-{
+/* RECON: different 33:54998 */ {
     m_launcherWeapon = weapon ? weapon->getWeakPtr() : WeakPtr<IObject>();
 }
 
@@ -1987,7 +1987,7 @@ IObject* GenericProjectile::getLauncherWeapon() const
  
  
 void GenericProjectile::setLauncherVehicle(IObject* vehicle)
-{
+/* RECON: different 33:57901 */ {
     if (vehicle)
         m_launcherVehicle = vehicle->getWeakPtr();
     else
@@ -2007,7 +2007,7 @@ IObject* GenericProjectile::getLauncherVehicle() const
  
  
 IPlayer* projectileOwner(void* projectile)
-{
+/* RECON: unverified */ {
     GenericProjectile* self =
         static_cast<GenericProjectile*>(static_cast<IProjectileObject*>(projectile));
     return self->getPlayer();
@@ -2016,19 +2016,19 @@ IPlayer* projectileOwner(void* projectile)
  
  
 float projectileTimeToLive(void* projectile)
-{
+/* RECON: unverified */ {
     GenericProjectile* self =
         static_cast<GenericProjectile*>(static_cast<IProjectileObject*>(projectile));
     return self->getTimeToLive();
 }
 
 void GenericProjectile::setStartPos(Vec3 startPos)
-{
+/* RECON: different 33:27435 */ {
     m_startPos = startPos;
 }
 
 Vec3 GenericProjectile::getStartPos()
-{
+/* RECON: different 33:37071 */ {
     return m_startPos;
 }
 
@@ -2055,13 +2055,13 @@ int GenericProjectile::getTracerInterval() const
 }
 
 bool GenericProjectile::hasTracer() const
-{
+/* RECON: different 33:11255 */ {
     return m_template->m_tracerTemplate != 0;
 }
 
  
 void GenericProjectile::turnIntoTracer(bool tracer)
-{
+/* RECON: different 33:51891 */ {
     IObjectTemplate* const tracerTemplate = m_template->getTracerTemplate();
     if (tracerTemplate)
     {
@@ -2079,7 +2079,7 @@ void GenericProjectile::turnIntoTracer(bool tracer)
  
  
 void GenericProjectile::setAssociatedTracer(IProjectileObject* tracer)
-{
+/* RECON: different 33:21906 */ {
     WeakPtr<IProjectileObject> weak = tracer->getWeakPtr();
     assignProjectileWeakBlock(m_associatedTracerWeak, weak);
     updateFlags(0x800u, 0);
@@ -2139,7 +2139,7 @@ bool GenericProjectile::getLocalPredict() const
  
  
 void GenericProjectile::setLocalPredictedProjectile(IObject* projectile)
-{
+/* RECON: different 33:24461 */ {
     if (!projectile)
     {
         dropWeakBlock(m_localPredictedWeak);          
@@ -2250,7 +2250,7 @@ bool GenericProjectile::canTK()
  
  
 float GenericProjectile::getDamage(Vec3 point)
-{
+/* RECON: different 33:32046 */ {
     const float damage = m_damage;                                        
 
     if (m_template->getMinDamage() >= damage)
@@ -2317,7 +2317,7 @@ float GenericProjectile::getDamage(Vec3 point)
  
 #if DEDICATED && !defined(_MSC_VER)
 float GenericProjectile::getTimeToLiveExtended()
-{
+/* RECON: unverified */ {
      
      
      
@@ -2326,7 +2326,7 @@ float GenericProjectile::getTimeToLiveExtended()
 }
 #endif
 float GenericProjectile::getTimeToLive()
-{
+/* RECON: different 33:39343 */ {
 #if DEDICATED && !defined(_MSC_VER)
     return ((float)(getTimeToLiveExtended()));
 #elif DEDICATED
@@ -2348,7 +2348,7 @@ float GenericProjectile::getTimeToLive()
  
 bool GenericProjectile::ricochet(const Vec3& impactOffset, const Vec3& incomingVelocity,
                                  const Vec3& surfaceNormal, float retainedFraction)
-{
+/* RECON: different 33:13764 */ {
     bool bounced = false;
 
     if (m_ricochetComp)
@@ -2382,7 +2382,7 @@ bool GenericProjectile::ricochet(const Vec3& impactOffset, const Vec3& incomingV
  
  
 void GenericProjectile::reduceVelocityUnderwater()
-{
+/* RECON: different 33:65172 */ {
     IPhysicsNode* const node = static_cast<IPhysicsNode*>(
         object_detail::LayoutAccess::physicsNode(this));
     if (!node)
@@ -2401,7 +2401,7 @@ void GenericProjectile::reduceVelocityUnderwater()
  
 bool GenericProjectile::penetrate(IObject* target, const Vec3& offset,
                                   int materialA, int materialB, float retainedFraction)
-{
+/* RECON: different 33:21743 */ {
     typedef object_detail::LayoutAccess L;
 
     bool penetrated = false;
@@ -2506,7 +2506,7 @@ float GenericProjectile::getProjectileDamage() const
 
  
 bool GenericProjectile::getDetonateAfterProjectileStopped() const
-{
+/* RECON: different 33:51251 */ {
     return m_template->m_detonateAfterProjectileStopped != 0;
 }
 
@@ -2523,7 +2523,7 @@ float GenericProjectile::getMinDetonationSpeed() const
 
  
 bool GenericProjectile::isCreatedByLocalPlayer() const
-{
+/* RECON: different 33:39692 */ {
     IPlayer* const owner = getPlayer();
     return owner && owner == playerManager->getLocalHumanPlayer();
 }

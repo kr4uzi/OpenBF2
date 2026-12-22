@@ -1,4 +1,4 @@
-#line 1 "Core/EventManager.h"
+/* RECON: partial */ #line 1 "Core/EventManager.h"
  
  
  
@@ -25,7 +25,7 @@ class IBase;
 class EventNode
 {
 public:
-    EventNode() : m_next(0) {}                   
+    EventNode() : m_next(0) /* RECON: unverified */ {}                   
 
     virtual ~EventNode() {}                      
  
@@ -46,10 +46,10 @@ public:
 class NotificationEventNode : public EventNode
 {
 public:
-    NotificationEventNode() {}                                   
+    NotificationEventNode() /* RECON: unverified */ {}                                   
                                                                  
                                                                  
-    NotificationEventNode(unsigned int id, void* data) : m_id(id), m_data(data) {}
+    NotificationEventNode(unsigned int id, void* data) : m_id(id), m_data(data) /* RECON: unverified */ {}
 
  
     virtual int getType() const { return -1; }
@@ -63,9 +63,9 @@ public:
 class SimpleEventNode : public EventNode
 {
 public:
-    explicit SimpleEventNode(unsigned int type) : m_type(type) {}
+    explicit SimpleEventNode(unsigned int type) : m_type(type) /* RECON: unverified */ {}
 
-    virtual int getType() const { return static_cast<int>(m_type); }
+    virtual int getType() const /* RECON: unverified */ { return static_cast<int>(m_type); }
 
     unsigned int m_type;    
 };

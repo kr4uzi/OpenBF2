@@ -1,4 +1,4 @@
-#line 1 "Game/GameServer/ReservedSlots.cpp"
+/* RECON: partial 33:701 */ #line 1 "Game/GameServer/ReservedSlots.cpp"
  
  
  
@@ -26,7 +26,7 @@ ReservedSlots::~ReservedSlots()
  
  
 ReservedSlots* ReservedSlots::instance()
-{
+/* RECON: different 33:19749 */ {
     static ReservedSlots s;
     return &s;
 }
@@ -51,7 +51,7 @@ void ReservedSlots::setConfigFile(const std::string& configFile)
  
  
 bool ReservedSlots::load()
-{
+/* RECON: unverified 33:49809 */ {
     if (m_configFile.empty()
         || !io::fileManager->fileExists(m_configFile))     
         return false;
@@ -68,7 +68,7 @@ bool ReservedSlots::load()
 
  
 bool ReservedSlots::save()
-{
+/* RECON: different 33:52732 */ {
     if (m_configFile.empty())
         return false;
     io::IStream* stream = io::fileManager->open(m_configFile,
@@ -85,7 +85,7 @@ bool ReservedSlots::save()
 
  
 void ReservedSlots::save(std::ostream& stream)
-{
+/* RECON: different 33:26235 */ {
     for (__typeof__((m_nicks).begin()) ir2_1598=(m_nicks).begin(), er2_1598=(m_nicks).end(); ir2_1598!=er2_1598; ++ir2_1598) if (bool fr2_1598=false) {} else for (const std::string& nick=*ir2_1598; !fr2_1598; fr2_1598=true)
         stream << "reservedSlots.addNick \"" << nick << '"' << std::endl;
 }
@@ -98,7 +98,7 @@ void ReservedSlots::clear()
 
  
 std::string ReservedSlots::list()
-{
+/* RECON: different 33:27488 */ {
     std::string result;
     for (__typeof__((m_nicks).begin()) ir1_1816=(m_nicks).begin(), er1_1816=(m_nicks).end(); ir1_1816!=er1_1816; ++ir1_1816) if (bool fr1_1816=false) {} else for (const std::string& nick=*ir1_1816; !fr1_1816; fr1_1816=true)
     {
@@ -110,7 +110,7 @@ std::string ReservedSlots::list()
 
  
 void ReservedSlots::addNick(const std::string& nick)
-{
+/* RECON: different 33:24443 */ {
     std::string name = nick;
     const std::string::size_type space = name.find(" ");
     if (space != std::string::npos)
@@ -121,7 +121,7 @@ void ReservedSlots::addNick(const std::string& nick)
 
  
 void ReservedSlots::removeNick(const std::string& nick)
-{
+/* RECON: different 33:11076 */ {
     const std::vector<std::string>::iterator it = std::find(m_nicks.begin(), m_nicks.end(), nick);
     if (it != m_nicks.end())
         m_nicks.erase(it);
@@ -129,7 +129,7 @@ void ReservedSlots::removeNick(const std::string& nick)
 
  
 bool ReservedSlots::isNickReserved(const std::string& nick) const
-{
+/* RECON: different 33:61297 */ {
     for (std::vector<std::string>::const_iterator it = m_nicks.begin(); it != m_nicks.end(); ++it)
     {
         std::string name = nick;

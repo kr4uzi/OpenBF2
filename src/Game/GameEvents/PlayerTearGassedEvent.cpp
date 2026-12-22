@@ -1,4 +1,4 @@
-#line 1 "Game/GameEvents/PlayerTearGassedEvent.cpp"
+/* RECON: partial 33:397 */ #line 1 "Game/GameEvents/PlayerTearGassedEvent.cpp"
 #include "PlayerTearGassedEvent.h"
 
 #include "../IGame.h"                             
@@ -26,21 +26,21 @@ PlayerTearGassedEvent::PlayerTearGassedEvent(int playerId, float gasDamage, floa
 }
 
 int PlayerTearGassedEvent::getType() const
-{
+/* RECON: different 33:30992 */ {
     return GEPlayerTearGassedEvent;
 }
 
  
  
 void PlayerTearGassedEvent::executeClient()
-{
+/* RECON: different 33:20512 */ {
 }
 
  
  
  
 bool PlayerTearGassedEvent::executeServer(int  )
-{
+/* RECON: different 33:40307 */ {
     if (!game->queryInterface(IID_IGameServer))
         return false;
 
@@ -57,7 +57,7 @@ bool PlayerTearGassedEvent::executeServer(int  )
  
  
 bool PlayerTearGassedEvent::deSerialize(io::BitStream* stream)
-{
+/* RECON: different 33:15456 */ {
     int playerId = 0;
     stream->readBits(&playerId, 8);
     m_playerId = playerId;                                    
@@ -73,7 +73,7 @@ bool PlayerTearGassedEvent::deSerialize(io::BitStream* stream)
 }
 
 bool PlayerTearGassedEvent::serialize(io::BitStream* stream)
-{
+/* RECON: different 33:15349 */ {
     int type = getType();
     stream->writeBits(&type, gameEventTypeIdBitCount());
 

@@ -1,4 +1,4 @@
-#line 1 "Game/Objects/CameraTemplate.h"
+/* RECON: partial */ #line 1 "Game/Objects/CameraTemplate.h"
  
  
  
@@ -27,23 +27,23 @@ public:
     virtual bool makeScript(io::IStream* stream);
 
      
-    int  getDefaultPcoId() const     { return m_pcoId; }         
-    int  getDefaultCameraId() const  { return m_cameraId; }      
-    void setHasTarget(bool value) { m_hasTarget = value; }
-    bool getHasTarget() const { return m_hasTarget; }
+    int  getDefaultPcoId() const     /* RECON: unverified */ { return m_pcoId; }         
+    int  getDefaultCameraId() const  /* RECON: unverified */ { return m_cameraId; }      
+    void setHasTarget(bool value) /* RECON: unverified */ { m_hasTarget = value; }
+    bool getHasTarget() const /* RECON: unverified */ { return m_hasTarget; }
 
-    bool getToggleMouseLook() const  { return m_toggleMouseLook; }    
+    bool getToggleMouseLook() const  /* RECON: unverified */ { return m_toggleMouseLook; }    
      
      
-    void setToggleMouseLook(bool value) { m_toggleMouseLook = value; }
-
-     
-    bool getAllowInsideDynamicLights() const { return m_allowInsideDynamicLights; }    
-    bool getAllowInsideStaticSun() const     { return m_allowInsideStaticSun; }        
+    void setToggleMouseLook(bool value) /* RECON: unverified */ { m_toggleMouseLook = value; }
 
      
-    const Vec3& getInsideStaticSunDirection() const    { return m_insideStaticSunDirection; }      
-    const Vec3& getInsideStaticSunColor() const        { return m_insideStaticSunColor; }          
+    bool getAllowInsideDynamicLights() const /* RECON: unverified */ { return m_allowInsideDynamicLights; }    
+    bool getAllowInsideStaticSun() const     /* RECON: unverified */ { return m_allowInsideStaticSun; }        
+
+     
+    const Vec3& getInsideStaticSunDirection() const    /* RECON: unverified */ { return m_insideStaticSunDirection; }      
+    const Vec3& getInsideStaticSunColor() const        /* RECON: unverified */ { return m_insideStaticSunColor; }          
 #if !DEDICATED
     void setInsideStaticSunColor(const Vec3& value);
     void setInsideStaticSunDirection(const Vec3& value);
@@ -53,46 +53,46 @@ public:
     void setChaseOffset(Vec3 value);
     Vec3 getChaseOffsetValue() const;
 #endif
-    const Vec3& getInsideStaticSunDamageColor() const  { return m_insideStaticSunDamageColor; }    
-    float             getInsideDamageFrequency() const       { return m_insideDamageFrequency; }         
-    float             getInsideDamageThreshold() const       { return m_insideDamageThreshold; }         
-    const Vec3& getInsideStaticSunAmbientColor() const { return m_insideStaticSunAmbientColor; }   
+    const Vec3& getInsideStaticSunDamageColor() const  /* RECON: unverified */ { return m_insideStaticSunDamageColor; }    
+    float             getInsideDamageFrequency() const       /* RECON: unverified */ { return m_insideDamageFrequency; }         
+    float             getInsideDamageThreshold() const       /* RECON: unverified */ { return m_insideDamageThreshold; }         
+    const Vec3& getInsideStaticSunAmbientColor() const /* RECON: unverified */ { return m_insideStaticSunAmbientColor; }   
 
      
      
-    bool getCVMInside() const        { return m_CVMInside; }         
-    bool getCVMChase() const         { return m_CVMChase; }          
-    bool getCVMFlyBy() const         { return m_CVMFlyBy; }          
-    bool getCVMTrace() const         { return m_CVMTrace; }          
-    bool getCVMExternTrace() const   { return m_CVMExternTrace; }    
-    bool getCVMFrontChase() const    { return m_CVMFrontChase; }     
-    bool getCVMNose() const          { return m_CVMNose; }           
+    bool getCVMInside() const        /* RECON: unverified */ { return m_CVMInside; }         
+    bool getCVMChase() const         /* RECON: unverified */ { return m_CVMChase; }          
+    bool getCVMFlyBy() const         /* RECON: unverified */ { return m_CVMFlyBy; }          
+    bool getCVMTrace() const         /* RECON: unverified */ { return m_CVMTrace; }          
+    bool getCVMExternTrace() const   /* RECON: unverified */ { return m_CVMExternTrace; }    
+    bool getCVMFrontChase() const    /* RECON: unverified */ { return m_CVMFrontChase; }     
+    bool getCVMNose() const          /* RECON: unverified */ { return m_CVMNose; }           
 
      
      
      
-    const Vec3& getNosePos() const      { return m_nosePos; }          
-    float getFollowStiffness() const          { return m_followStiffness; }  
-    void setFollowStiffness(float value)      { m_followStiffness = value; }
-    float getChaseDistance() const            { return m_chaseDistance; }   
-    float getChaseAngle() const               { return m_chaseAngle; }      
-    const Vec3& getChaseOffset() const   { return m_chaseOffset; }     
+    const Vec3& getNosePos() const      /* RECON: unverified */ { return m_nosePos; }          
+    float getFollowStiffness() const          /* RECON: unverified */ { return m_followStiffness; }  
+    void setFollowStiffness(float value)      /* RECON: unverified */ { m_followStiffness = value; }
+    float getChaseDistance() const            /* RECON: unverified */ { return m_chaseDistance; }   
+    float getChaseAngle() const               /* RECON: unverified */ { return m_chaseAngle; }      
+    const Vec3& getChaseOffset() const   /* RECON: unverified */ { return m_chaseOffset; }     
 
      
      
-    int  getCockpitLod() const       { return m_cockpitLod; }        
-    int  getCockpitSubGeom() const   { return m_cockpitSubGeom; }    
+    int  getCockpitLod() const       /* RECON: unverified */ { return m_cockpitLod; }        
+    int  getCockpitSubGeom() const   /* RECON: unverified */ { return m_cockpitSubGeom; }    
 
      
-    float getWorldFOV() const        { return m_worldFOV; }          
-    float getInsideFOV() const       { return m_insideFOV; }         
+    float getWorldFOV() const        /* RECON: unverified */ { return m_worldFOV; }          
+    float getInsideFOV() const       /* RECON: unverified */ { return m_insideFOV; }         
 
      
      
-    float getCameraShakeSensitivity() const { return m_cameraShakeSensitivity; }
+    float getCameraShakeSensitivity() const /* RECON: unverified */ { return m_cameraShakeSensitivity; }
      
-    float getCameraShakeStartSpeed() const { return m_cameraShakeStartSpeed; }
-    float getCameraShakeMaxSpeed() const { return m_cameraShakeMaxSpeed; }
+    float getCameraShakeStartSpeed() const /* RECON: unverified */ { return m_cameraShakeStartSpeed; }
+    float getCameraShakeMaxSpeed() const /* RECON: unverified */ { return m_cameraShakeMaxSpeed; }
 
 protected:
      

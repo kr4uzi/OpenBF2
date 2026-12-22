@@ -1,4 +1,4 @@
-#line 1 "Game/GameEvents/ChangeSquadNameEvent.cpp"
+/* RECON: partial 33:177 */ #line 1 "Game/GameEvents/ChangeSquadNameEvent.cpp"
 #include <string>
 #include "../../IO/Input/Input.h"
 #include <iostream>
@@ -35,7 +35,7 @@ const int GEChangeSquadName = 22;
 ChangeSquadNameEvent::ChangeSquadNameEvent(int team, int squadId, int playerId,
                                            const std::string& name)
     : GameEvent()
-{
+/* RECON: different 33:12321 33:35136 */ {
     unsigned int length = static_cast<unsigned int>(name.size());
     if (length > static_cast<unsigned int>(MAX_NAME_LENGTH))
         length = MAX_NAME_LENGTH;
@@ -52,7 +52,7 @@ ChangeSquadNameEvent::ChangeSquadNameEvent(int team, int squadId, int playerId,
 void ChangeSquadNameEvent::logInfo(bool, int) {} 
 
 bool ChangeSquadNameEvent::deSerialize(io::BitStream* stream)
-{
+/* RECON: different 33:45725 */ {
     int squadId = 0;
     stream->readBits(&squadId, 8);
     m_squadId = static_cast<unsigned char>(squadId);
@@ -86,7 +86,7 @@ bool ChangeSquadNameEvent::deSerialize(io::BitStream* stream)
 } 
 /* RECON_SIMILAR 33:13869 -> 33:45667 dice::hfe::SetAcceptOrderEvent::serialize(dice::hfe::io::BitStream*) [60/81] */
 bool ChangeSquadNameEvent::serialize(io::BitStream* stream)
-{
+/* RECON: different 33:13869 */ {
     int type = getType();
     stream->writeBits(&type, gameEventTypeIdBitCount());
 
@@ -111,7 +111,7 @@ bool ChangeSquadNameEvent::serialize(io::BitStream* stream)
 } 
 
 void ChangeSquadNameEvent::executeClient()
-{
+/* RECON: different 33:63832 */ {
     if (!squadManager)
         return;
 
@@ -120,7 +120,7 @@ void ChangeSquadNameEvent::executeClient()
 } 
 
 bool ChangeSquadNameEvent::executeServer(int connectionId)
-{
+/* RECON: unverified 33:18739 */ {
     if (!squadManager)
         return true;
 

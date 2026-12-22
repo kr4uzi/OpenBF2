@@ -1,4 +1,4 @@
-#line 1 "Game/Objects/Weapons/TargetComponents/SimpleTargetComp.h"
+/* RECON: partial */ #line 1 "Game/Objects/Weapons/TargetComponents/SimpleTargetComp.h"
  
  
 
@@ -25,14 +25,14 @@ public:
     virtual void* queryImplementation(unsigned int classId);
     virtual bool makeScript(io::IStream* stream);
 
-    void setUseDynamicVelocity(bool value) { m_useDynamicVelocity = value; }
-    bool getUseDynamicVelocity() const { return m_useDynamicVelocity; }
-    void setMinVelocity(float value) { m_minVelocity = value; }
-    float getMinVelocity() const { return m_minVelocity; }
-    void setMaxVelocity(float value) { m_maxVelocity = value; }
-    float getMaxVelocity() const { return m_maxVelocity; }
-    void setVelocityModifier(float value) { m_velocityModifier = value; }
-    float getVelocityModifier() const { return m_velocityModifier; }
+    void setUseDynamicVelocity(bool value) /* RECON: unverified */ { m_useDynamicVelocity = value; }
+    bool getUseDynamicVelocity() const /* RECON: unverified */ { return m_useDynamicVelocity; }
+    void setMinVelocity(float value) /* RECON: unverified */ { m_minVelocity = value; }
+    float getMinVelocity() const /* RECON: unverified */ { return m_minVelocity; }
+    void setMaxVelocity(float value) /* RECON: unverified */ { m_maxVelocity = value; }
+    float getMaxVelocity() const /* RECON: unverified */ { return m_maxVelocity; }
+    void setVelocityModifier(float value) /* RECON: unverified */ { m_velocityModifier = value; }
+    float getVelocityModifier() const /* RECON: unverified */ { return m_velocityModifier; }
 
 private:
      

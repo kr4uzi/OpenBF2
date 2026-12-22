@@ -1,4 +1,4 @@
-#line 1 "Game/GameEvents/MissileInitEvent.cpp"
+/* RECON: partial 33:385 */ #line 1 "Game/GameEvents/MissileInitEvent.cpp"
  
 
 #include "MissileInitEvent.h"
@@ -33,7 +33,7 @@ const unsigned int PROJECTILE_FLAGS_CLEAR = 2u;
 
  
 world::IPlayerControlObject* findPlayerControlObject(world::IObject* start)
-{
+/* RECON: unverified */ {
     for (world::IObject* o = start; o != 0; o = o->getParent())
     {
         world::IPlayerControlObject* pco = static_cast<world::IPlayerControlObject*>(
@@ -57,7 +57,7 @@ MissileInitEvent::MissileInitEvent(unsigned short projectileNetId, int playerId,
 }
 
 int MissileInitEvent::getType() const
-{
+/* RECON: different 33:36490 */ {
     return GEMissileInit;
 }
 
@@ -71,7 +71,7 @@ void MissileInitEvent::logInfo(bool, int)
  
  
 void MissileInitEvent::executeClient()
-{
+/* RECON: different 33:64872 */ {
     world::IObject* projectile = io::networkManager->getObject(m_projectileNetId);
     if (!projectile)
         return;                                               
@@ -169,7 +169,7 @@ void MissileInitEvent::executeClient()
  
  
 bool MissileInitEvent::executeServer(int  )
-{
+/* RECON: different 33:43281 */ {
     Debug(DEBUGTYPE_6, "Game/GameEvents/MissileInitEvent.cpp", 200, "")
         << "This should only be sent FROM the server." << "\n";
     return true;
@@ -178,7 +178,7 @@ bool MissileInitEvent::executeServer(int  )
  
  
 bool MissileInitEvent::deSerialize(io::BitStream* stream)
-{
+/* RECON: different 33:36152 */ {
     int projectileNetId = 0;
     stream->readBits(&projectileNetId, 16);
     m_projectileNetId = static_cast<unsigned short>(projectileNetId);
@@ -204,7 +204,7 @@ bool MissileInitEvent::deSerialize(io::BitStream* stream)
  
  
 bool MissileInitEvent::serialize(io::BitStream* stream)
-{
+/* RECON: different 33:16222 */ {
     int type = getType();
     stream->writeBits(&type, gameEventTypeIdBitCount());
 

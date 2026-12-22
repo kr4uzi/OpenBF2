@@ -1,4 +1,4 @@
-#line 1 "Game/Objects/Weapons/DeviationComponents/TargetDeviationComp.cpp"
+/* RECON: partial 33:2339 */ #line 1 "Game/Objects/Weapons/DeviationComponents/TargetDeviationComp.cpp"
  
  
  
@@ -29,7 +29,7 @@ extern IBase* heightmapCluster;
 namespace {
 
 float rawUnit(Random& random)
-{
+/* RECON: unverified */ {
     const unsigned int raw = ((random.getRaw() >> 7) | 1u) + 1u;
     return static_cast<float>(static_cast<int>(raw)) * 0.000000059604645f;
 }
@@ -40,7 +40,7 @@ struct TargetPositionOffsets {
     float liveX, liveZ;
 };
 TargetPositionOffsets targetPositionOffsets(Random& random, const TargetDeviationCompTemplate& objectTemplate)
-{
+/* RECON: unverified */ {
      
      
     
@@ -89,7 +89,7 @@ int TargetDeviationComp::release()
 }
 
 void* TargetDeviationComp::queryInterface(unsigned int iid) const
-{
+/* RECON: different 33:42942 */ {
     TargetDeviationComp* const self = const_cast<TargetDeviationComp*>(this);
     if (iid == IID_IBase || iid == IID_IObjectComponent)
         return self;
@@ -110,7 +110,7 @@ void TargetDeviationComp::updateDeviation(io::PlayerInput, bool, bool) {}
  
  
 Vec3 TargetDeviationComp::deviatePosition(Vec3& position, int projectileIndex)
-{
+/* RECON: different 33:55582 */ {
     IObject* const object = static_cast<IObject*>(
         m_initObject->queryInterface(IID_IObject));
     const unsigned int objectId=object->getObjectId();
@@ -152,12 +152,12 @@ Vec3 TargetDeviationComp::deviatePosition(Vec3& position, int projectileIndex)
 }
 
 void TargetDeviationComp::setProjectileDeviationFixed(Vec3& direction, int projectileIndex)
-{
+/* RECON: different 33:62665 */ {
     m_fixedDeviations[projectileIndex] = direction;
 }
 
 void TargetDeviationComp::postFire(WeaponFireEvent& event)
-{
+/* RECON: different 33:51283 */ {
     if (!event.projectile)
         return;
 
@@ -184,7 +184,7 @@ void TargetDeviationComp::postFire(WeaponFireEvent& event)
 }
 
 float TargetDeviationComp::getMaxDeviation() const
-{
+/* RECON: different 33:40920 */ {
     return m_targetTemplate->getFireDevMax() + m_targetTemplate->getMinDev();
 }
 
@@ -212,7 +212,7 @@ int TargetDeviationCompTemplate::release()
 }
 
 void* TargetDeviationCompTemplate::queryInterface(unsigned int iid) const
-{
+/* RECON: different 33:55600 */ {
     TargetDeviationCompTemplate* const self =
         const_cast<TargetDeviationCompTemplate*>(this);
     if (iid == IID_IBase || iid == IID_IObjectTemplateComponent
@@ -243,7 +243,7 @@ void TargetDeviationCompTemplate::objectDestroyed(IObject*) {}
 void TargetDeviationCompTemplate::setTemplate(IObjectTemplate*) {}
 
 void* TargetDeviationCompTemplate::queryImplementation(unsigned int classId)
-{
+/* RECON: different 33:27379 */ {
     if (classId == CID_TargetDeviationCompTemplate || classId == CID_DeviationCompTemplate)
         return this;
     return 0;
@@ -251,11 +251,11 @@ void* TargetDeviationCompTemplate::queryImplementation(unsigned int classId)
 
  
 TargetDeviationCompTemplate::~TargetDeviationCompTemplate()
-{
+/* RECON: different 33:21036 33:67231 */ {
 }
 
 bool TargetDeviationCompTemplate::makeScript(io::IStream* stream)
-{
+/* RECON: different 33:28522 */ {
     std::ostringstream script;
     if (m_radius != 0.0f)
         script << "ObjectTemplate.deviation.radius " << m_radius << std::endl;

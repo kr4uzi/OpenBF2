@@ -1,4 +1,4 @@
-#line 1 "Game/IModInfo.h"
+/* RECON: partial */ #line 1 "Game/IModInfo.h"
  
  
  
@@ -21,7 +21,7 @@ public:
      
     struct MapType
     {
-        MapType() : players(0), ai(false) {}             
+        MapType() : players(0), ai(false) /* RECON: unverified */ {}             
                                                          
         int          players;         
         std::string  type;            
@@ -42,7 +42,7 @@ public:
     struct Map
     {
          
-        Map() : gameSpyId(0), plasma(false) {}       
+        Map() : gameSpyId(0), plasma(false) /* RECON: unverified */ {}       
                                                      
 
         std::string            path;         
@@ -105,7 +105,7 @@ protected:
      
      
      
-    ~IModInfo() {}
+    ~IModInfo() /* RECON: unverified */ {}
 };
 
 }  

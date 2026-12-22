@@ -1,4 +1,4 @@
-#line 1 "Sound/BfSound.h"
+/* RECON: partial */ #line 1 "Sound/BfSound.h"
  
 
 #ifndef SOUND_BFSOUND_H      
@@ -115,26 +115,26 @@ public:
 class BfSoundNull : public IBfSound
 {
 public:
-    BfSoundNull() : m_refCount(1) {}            
+    BfSoundNull() : m_refCount(1) /* RECON: unverified */ {}            
 
     virtual void  addRef()  { ++m_refCount; }
     virtual int   getRef()  { return m_refCount; }
     virtual int   release();                                                  
-    virtual void* queryInterface(unsigned int) const { return 0; }            
+    virtual void* queryInterface(unsigned int) const /* RECON: different 33:33286 */ { return 0; }            
                                                                               
                                                                               
     virtual void  update(int) {}
     virtual void  update(int, const Mat4&, const Vec3&, bool) {}
      
      
-    virtual ISound* createSound(ISoundTemplate*, world::IObject*) { return g_nullSound; }
+    virtual ISound* createSound(ISoundTemplate*, world::IObject*) /* RECON: unverified 33:19190 */ { return g_nullSound; }
     virtual void  loadSoundFiles() {}
-    virtual ISoundEngine* engine() const { return g_nullSoundEngine; }
+    virtual ISoundEngine* engine() const /* RECON: unverified 33:16008 */ { return g_nullSoundEngine; }
     virtual void  playSound(const std::string&) {}
     virtual void  stopSound(const std::string&) {}
     virtual void  playSound(int) {}
     virtual void  stopSound(int) {}
-    virtual int   getSoundId(const std::string&) const { return 0; }
+    virtual int   getSoundId(const std::string&) const /* RECON: different 33:35487 */ { return 0; }
     virtual ISound* getSound(const std::string&) const { return 0; }
     virtual ISound* getSound(int) const { return 0; }
     virtual void  addSound(const std::string&) {}
@@ -145,7 +145,7 @@ public:
     virtual void  removeTrigger(SoundObjectTemplate*) {}
     virtual void* getTriggerList() { return 0; }
     virtual void  setProperty(const std::string&, float) {}
-    virtual std::string getProperty(const std::string&) const { return std::string(); }
+    virtual std::string getProperty(const std::string&) const /* RECON: different 33:19724 */ { return std::string(); }
     virtual void  setReverb(const std::string&) {}
     virtual void  tinnitusSetup(const std::string&, float, float, float, float) {}
     virtual void* getTinnitusSetup() const { return 0; }
@@ -166,7 +166,7 @@ public:
     virtual void  setVolumeForGroup(int, float) {}                            
     virtual float getVolumeForGroup(int) const { return 0.0f; }
     virtual void  setMuteState(MuteState, bool) {}
-    virtual std::string getAllSoundTemplates() const { return std::string(); }
+    virtual std::string getAllSoundTemplates() const /* RECON: different 33:10463 */ { return std::string(); }
     virtual void  tweakTemplate(const std::string&, float, float, float,
                                 float, float, float) {}
     virtual bool  loadMusic(const std::string&) { return true; }              
@@ -257,11 +257,11 @@ public:
     virtual int   read(void* handle, void* buffer, int bytes);
 
      
-    virtual void  error(const char*, const char*, int) {}
-    virtual void  warning(const char*, const char*, int) {}
-    virtual void  info(const char*, const char*, int) {}
-    virtual void  assertFailed(const char*, const char*, int) {}
-    virtual void  debug(const char*, const char*, int) {}
+    virtual void  error(const char*, const char*, int) /* RECON: unverified */ {}
+    virtual void  warning(const char*, const char*, int) /* RECON: unverified */ {}
+    virtual void  info(const char*, const char*, int) /* RECON: unverified */ {}
+    virtual void  assertFailed(const char*, const char*, int) /* RECON: unverified */ {}
+    virtual void  debug(const char*, const char*, int) /* RECON: unverified */ {}
 
      
     virtual void  handleEvent(EventCategory category, unsigned int id,

@@ -1,4 +1,4 @@
-#line 1 "Physics/SoldierRayArithmetic.h"
+/* RECON: partial */ #line 1 "Physics/SoldierRayArithmetic.h"
  
 #pragma once
 #include "SoldierContactArithmetic.h"
@@ -9,7 +9,7 @@ namespace dice { namespace hfe { namespace world { namespace soldier_ray_arithme
  
 inline bool entersSphere(Vec3* position,Vec3* normal,const Vec3& start,const Vec3& end,
                          const Vec3& center,float radius)
-{
+/* RECON: unverified */ {
     using soldier_contact_arithmetic::Vector;
     const Vector p=soldier_contact_arithmetic::difference(start,center);
     (void)soldier_contact_arithmetic::stored(p);

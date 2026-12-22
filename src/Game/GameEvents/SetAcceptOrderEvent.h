@@ -1,4 +1,4 @@
-#line 1 "Game/GameEvents/SetAcceptOrderEvent.h"
+/* RECON: partial */ #line 1 "Game/GameEvents/SetAcceptOrderEvent.h"
  
  
  
@@ -30,8 +30,8 @@ public:
                         OrderType orderType, SquadOrderType squadOrderType);
     SetAcceptOrderEvent()
         : m_team(0), m_squadId(0), m_isAccepted(false)
-        , m_orderType(0), m_squadOrderType(0) {}              
-    virtual ~SetAcceptOrderEvent() {}
+        , m_orderType(0), m_squadOrderType(0) /* RECON: unverified */ {}              
+    virtual ~SetAcceptOrderEvent() /* RECON: different 33:33197 33:59955 */ {}
 
     virtual int  getType() const;                             
     virtual void logInfo(bool, int);                          

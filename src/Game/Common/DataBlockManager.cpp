@@ -1,4 +1,4 @@
-#line 1 "Game/Common/DataBlockManager.cpp"
+/* RECON: partial 33:637 */ #line 1 "Game/Common/DataBlockManager.cpp"
  
 #include "DataBlockManager.h"
 
@@ -18,7 +18,7 @@ DataBlockReadyEvent::DataBlockReadyEvent(int connectionId, unsigned int blockEve
     , m_blockEventId(blockEventId)               
     , m_size(size)                               
     , m_data(data)                               
-{
+/* RECON: unverified */ {
      
 }
 
@@ -40,7 +40,7 @@ DataBlockManager::DataBlockManager(GameEventManager* gameEvents, bool isRecordin
     , m_receiving(0)                             
     , m_gameEvents(gameEvents)                   
     , m_isRecording(isRecording)                 
-{
+/* RECON: different 33:28031 33:39336 */ {
 }
 
  
@@ -51,7 +51,7 @@ DataBlockManager::~DataBlockManager()
  
  
 bool DataBlockManager::enqueueDataBlock(unsigned int blockEventId, const void* data, int size)
-{
+/* RECON: unverified */ {
     if (!data || !size)
         return false;
 
@@ -77,7 +77,7 @@ bool DataBlockManager::enqueueDataBlock(unsigned int blockEventId, const void* d
  
  
 void DataBlockManager::update()
-{
+/* RECON: different 33:55122 */ {
     if (!m_sending)
     {
         if (m_pending.empty())
@@ -128,7 +128,7 @@ void DataBlockManager::update()
  
  
 bool DataBlockManager::newDataBlock(unsigned int blockEventId, unsigned int size)
-{
+/* RECON: different 33:14185 */ {
     if (m_receiving)
         return false;                            
 
@@ -161,7 +161,7 @@ bool DataBlockManager::newDataBlock(unsigned int blockEventId, unsigned int size
  
  
 bool DataBlockManager::addDataChunk(void* chunk, int size)
-{
+/* RECON: unverified */ {
     if (!m_receiving)
         return false;
 
@@ -188,3 +188,4 @@ bool DataBlockManager::addDataChunk(void* chunk, int size)
 
 }  
 }  
+/* RECON: missing 33:14770 _ZSt6__copyISt15_Deque_iteratorIPN4dice3hfe9DataBlockERKS4_PS5_ES0_IS4_RS4_PS4_EET0_T_SD_SC_St26random_access_iterator_tag */

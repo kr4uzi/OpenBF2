@@ -1,4 +1,4 @@
-#line 1 "Physics/BspBuilder.cpp"
+/* RECON: partial 33:3702 */ #line 1 "Physics/BspBuilder.cpp"
  
 #include "BspBuilder.h"
 #include "CollisionGeometry.h"
@@ -20,7 +20,7 @@ namespace world {
 namespace {
  
 float bspCost(const AABB& bounds,unsigned int count)
-{
+/* RECON: unverified */ {
     
     const float x=(((bounds.maxs.x))-((bounds.mins.x)));
     const float y=(((bounds.maxs.y))-((bounds.mins.y)));
@@ -42,7 +42,7 @@ float bspCost(const AABB& bounds,unsigned int count)
  
 bool clipPolyToPlane(Vec3* output, unsigned int* count, const Vec3* input,
                      unsigned int inputCount, float plane, int axis, bool positiveSide)
-{
+/* RECON: different 33:65211 */ {
     unsigned int size = 0;
     const Vec3* previous = inputCount ? input + inputCount - 1 : input;
     for (unsigned int i = 0; i < inputCount; ++i)
@@ -98,7 +98,7 @@ bool clipPolyToPlane(Vec3* output, unsigned int* count, const Vec3* input,
  
 bool clipTriToAABB(Vec3* output, unsigned int* count, const Vec3* triangle,
                    const Vec3& minimum, const Vec3& maximum)
-{
+/* RECON: different 33:48988 */ {
     Vec3 temporary[9] = {};
     unsigned int temporaryCount = 0;
     unsigned int inputCount = 3;
@@ -123,7 +123,7 @@ bool clipTriToAABB(Vec3* output, unsigned int* count, const Vec3* triangle,
 
  
 bool getMinimalTriAABBInAABB(AABB* output, const Vec3* triangle, const AABB& bounds)
-{
+/* RECON: different 33:12333 */ {
     Vec3 polygon[9] = {};
     unsigned int count = 0;
     const bool intersects = clipTriToAABB(polygon, &count, triangle, bounds.mins, bounds.maxs);
@@ -133,7 +133,7 @@ bool getMinimalTriAABBInAABB(AABB* output, const Vec3* triangle, const AABB& bou
 
  
 void AABB::fitPointSet(const Vec3* points, unsigned int count)
-{
+/* RECON: different 33:58892 */ {
     mins.x = mins.y = mins.z = FLT_MAX;
     maxs.x = maxs.y = maxs.z = -FLT_MAX;
     for (unsigned int i = 0; i < count; ++i)
@@ -152,7 +152,7 @@ BspBuilder::BspBuilder(const std::vector<Vec3>& vertices,
       m_minFaces(~0u), m_maxFaces(0), m_totalFaces(0), m_nonemptyLeaves(0),
       m_minDepth(~0u), m_deepestDepth(0), m_totalDepth(0), m_depthSamples(0),
       m_leafCount(0), m_emptyLeaves(0), m_numFaceReferences(0)
-{
+/* RECON: different 33:14859 33:55972 */ {
 #if DEDICATED && !defined(_MSC_VER)
      
      
@@ -282,7 +282,7 @@ unsigned int BspBuilder::getNumFaceReferences() const { return m_numFaceReferenc
  
  
 unsigned int BspBuilder::buildSimpleNode(BspBuilderNode& node)
-{
+/* RECON: different 33:62717 */ {
     const BspSimpleNode blank = {};
     m_nodes.push_back(blank);
     const unsigned int index = static_cast<unsigned int>(m_nodes.size()) - 1;
@@ -320,13 +320,13 @@ struct AxisSort
 {
     int axis;
     bool operator()(const BspBuilderFace* a, const BspBuilderFace* b) const
-    { return (&a->bounds.mins.x)[axis] < (&b->bounds.mins.x)[axis]; }
+    /* RECON: unverified */ { return (&a->bounds.mins.x)[axis] < (&b->bounds.mins.x)[axis]; }
 };
 
  
  
 void BspBuilder::build(BspBuilderNode& node, unsigned int depth)
-{
+/* RECON: different 33:37361 */ {
     const unsigned int count = static_cast<unsigned int>(node.faces.size());
     if (count <= m_leafThreshold) { createLeaf(node, depth); return; }
     if (depth >= m_maxDepth)
@@ -457,7 +457,7 @@ void BspBuilder::build(BspBuilderNode& node, unsigned int depth)
 
  
 void BspBuilder::build2(BspBuilderNode& node, unsigned int depth)
-{
+/* RECON: different 33:39016 */ {
     const unsigned int count = static_cast<unsigned int>(node.faces.size());
     if (count <= m_leafThreshold) { createLeaf(node, depth); return; }
     if (depth >= m_maxDepth)
@@ -538,7 +538,7 @@ void BspBuilder::build2(BspBuilderNode& node, unsigned int depth)
  
 unsigned int BspBuilder::classifyFace(const BspBuilderFace& face, const BspBuilderNode& node,
                                       float split, int axis)
-{
+/* RECON: different 33:22430 */ {
     const float maximum = (&face.clippedBounds.maxs.x)[axis];
     const float minimum = (&face.clippedBounds.mins.x)[axis];
     unsigned int sides = split < maximum ? 2 : 0;
@@ -564,7 +564,7 @@ void BspBuilder::partition(const std::vector<BspBuilderFace*>& faces, const AABB
     const AABB& left, std::vector<BspBuilderFace*>& leftFaces,
     const AABB& right, std::vector<BspBuilderFace*>& rightFaces,
     int axis, float split, std::vector<BspBuilderFace*>& coplanar)
-{
+/* RECON: different 33:13315 */ {
     for (unsigned int i = 0; i < faces.size(); ++i)
     {
         const AABB& bounds = faces[i]->bounds;
@@ -628,7 +628,7 @@ void BspBuilder::partition(const std::vector<BspBuilderFace*>& faces, const AABB
 
  
 float BspBuilder::computeCost(const AABB& bounds, unsigned int count)
-{
+/* RECON: different 33:12609 */ {
 #if DEDICATED && !defined(_MSC_VER)
     return ((float)(bspCost(bounds,count)));
 #else
@@ -643,7 +643,7 @@ float BspBuilder::computeCost(const AABB& bounds, unsigned int count)
 
 
 void BspBuilder::createLeaf(const BspBuilderNode& node, unsigned int depth)
-{
+/* RECON: different 33:28911 */ {
     ++m_leafCount;
     if (!node.faces.empty())
     {
@@ -664,7 +664,7 @@ void BspBuilder::createLeaf(const BspBuilderNode& node, unsigned int depth)
  
  
 void BspBuilder::deleteNode(BspBuilderNode* node)
-{
+/* RECON: different 33:54682 */ {
     if (node)
     {
         for (int side = 0; side < 2; ++side) deleteNode(node->children[side]);

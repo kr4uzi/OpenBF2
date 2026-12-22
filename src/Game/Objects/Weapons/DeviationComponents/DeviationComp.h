@@ -1,4 +1,4 @@
-#line 1 "Game/Objects/Weapons/DeviationComponents/DeviationComp.h"
+/* RECON: partial */ #line 1 "Game/Objects/Weapons/DeviationComponents/DeviationComp.h"
  
  
  
@@ -64,7 +64,7 @@ public:
 
 protected:
     GenericFireArm* firearm() const
-    {
+    /* RECON: unverified */ {
         return reinterpret_cast<GenericFireArm*>(m_initObject);
     }
 

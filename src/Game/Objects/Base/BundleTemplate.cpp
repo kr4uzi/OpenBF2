@@ -1,4 +1,4 @@
-#line 1 "Game/Objects/Base/BundleTemplate.cpp"
+/* RECON: partial 33:1730 */ #line 1 "Game/Objects/Base/BundleTemplate.cpp"
  
  
  
@@ -30,7 +30,7 @@ const unsigned int IID_ISoundObjectTemplate = 0x00985FD2u;
 
 IObjectTemplate* resolveTemplate(const BundleTemplate* owner,
                                  BundleTemplate::TemplateInfo* info)
-{
+/* RECON: unverified */ {
     IObjectTemplate* objectTemplate = info->m_template.get();
     if (!objectTemplate)
     {
@@ -51,7 +51,7 @@ BundleTemplate::TemplateInfo::TemplateInfo(const std::string& templateName)
     , m_template()
     , m_inputId(-1)
     , m_unknown50(false)
-{
+/* RECON: different 33:13431 33:27337 */ {
     for (int i = 0; i != 16; ++i)
         m_transformation.m[i] = 0.0f;
     m_transformation.m[0] = 1.0f;
@@ -61,7 +61,7 @@ BundleTemplate::TemplateInfo::TemplateInfo(const std::string& templateName)
 }
 
 BundleTemplate::TemplateInfo::~TemplateInfo()
-{
+/* RECON: unverified */ {
 }
 
 BundleTemplate::BundleTemplate()
@@ -73,7 +73,7 @@ BundleTemplate::BundleTemplate()
 }
 
 BundleTemplate::~BundleTemplate()
-{
+/* RECON: different 33:16036 33:30362 33:65230 */ {
     for (std::vector<TemplateInfo*>::iterator it = m_templateInfos.begin();
          it != m_templateInfos.end(); ++it)
     {
@@ -82,7 +82,7 @@ BundleTemplate::~BundleTemplate()
 }
 
 void BundleTemplate::addRef()
-{
+/* RECON: different 33:44575 */ {
     ++m_refCount2;
 }
 
@@ -100,7 +100,7 @@ int BundleTemplate::release()
 }
 
 void* BundleTemplate::queryInterface(unsigned int iid) const
-{
+/* RECON: different 33:37485 */ {
     BundleTemplate* self = const_cast<BundleTemplate*>(this);
     if (iid == IID_IBase || iid == IID_IObjectTemplate)
         return static_cast<IObjectTemplate*>(self);
@@ -121,7 +121,7 @@ unsigned int BundleTemplate::getClassID() const
  
  
 bool BundleTemplate::makeScript(io::IStream* stream)
-{
+/* RECON: different 33:60364 */ {
     if (!SimpleObjectTemplate::makeScript(stream))
         return false;
 
@@ -150,7 +150,7 @@ bool BundleTemplate::makeScript(io::IStream* stream)
  
  
 bool BundleTemplate::makeMemberScript(const TemplateInfo* info, io::IStream* stream)
-{
+/* RECON: different 33:48273 */ {
     std::ostringstream out;
     IObjectTemplate* objectTemplate = objectTemplateManager->getTemplate(info->m_templateName);
     if (!objectTemplate)
@@ -195,7 +195,7 @@ bool BundleTemplate::makeMemberScript(const TemplateInfo* info, io::IStream* str
 IObject* BundleTemplate::createObject() const { return new Bundle(this); }
 
 void BundleTemplate::addBundleChilds(IObject* object) const
-{
+/* RECON: different 33:48436 */ {
     char childId = 0;
     for (std::vector<TemplateInfo*>::const_iterator it = m_templateInfos.begin();
          it != m_templateInfos.end(); ++it, ++childId)
@@ -251,7 +251,7 @@ void BundleTemplate::addBundleChilds(IObject* object) const
 }
 
 void BundleTemplate::addDriverDecals(IObject* object) const
-{
+/* RECON: different 33:64881 */ {
     for (std::vector<TemplateInfo*>::const_iterator it = m_templateInfos.begin();
          it != m_templateInfos.end(); ++it)
     {
@@ -287,7 +287,7 @@ void BundleTemplate::addDriverDecals(IObject* object) const
 }
 
 bool BundleTemplate::writeBinary(io::IStream* stream) const
-{
+/* RECON: different 33:39042 */ {
     if (!SimpleObjectTemplate::writeBinary(stream))
         return false;
 
@@ -310,7 +310,7 @@ bool BundleTemplate::writeBinary(io::IStream* stream) const
 }
 
 bool BundleTemplate::readBinary(io::IStream* stream)
-{
+/* RECON: different 33:30038 */ {
     if (!SimpleObjectTemplate::readBinary(stream))
         return false;
 
@@ -334,7 +334,7 @@ bool BundleTemplate::readBinary(io::IStream* stream)
 }
 
 void* BundleTemplate::queryImplementation(unsigned int classId)
-{
+/* RECON: different 33:50075 */ {
     if (classId == CID_BundleTemplate ||
         classId == CID_SimpleObjectTemplate ||
         classId == CID_ObjectTemplate)
@@ -351,7 +351,7 @@ BundleTemplate::createTemplateInfo(const std::string& templateName)
 }
 
 void BundleTemplate::addTemplate(const std::string& templateName)
-{
+/* RECON: different 33:32734 */ {
     if (templateName.substr(0, 2) == "S_")
     {
         for (unsigned int i = 0; i != m_templateInfos.size(); ++i)
@@ -369,7 +369,7 @@ void BundleTemplate::addTemplate(const std::string& templateName)
 }
 
 void BundleTemplate::removeTemplate(int index)
-{
+/* RECON: different 33:45576 */ {
     if (index < 0 || index >= static_cast<int>(m_templateInfos.size()))
         return;
 
@@ -391,14 +391,14 @@ int BundleTemplate::getNoTemplates() const
 }
 
 void BundleTemplate::setTransformation(const Mat4& transformation, int index)
-{
+/* RECON: different 33:13436 */ {
     if (index < 0 || index >= static_cast<int>(m_templateInfos.size()))
         return;
     m_templateInfos[index]->m_transformation = transformation;
 }
 
 const Mat4& BundleTemplate::getTransformation(int index) const
-{
+/* RECON: different 33:67148 */ {
      
     return m_templateInfos[index]->m_transformation;
 }
@@ -406,7 +406,7 @@ const Mat4& BundleTemplate::getTransformation(int index) const
 void BundleTemplate::renameChildTemplate(
     const std::string& from,
     const std::string& to)
-{
+/* RECON: different 33:15525 */ {
     for (std::vector<TemplateInfo*>::iterator it = m_templateInfos.begin();
          it != m_templateInfos.end(); ++it)
     {
@@ -426,7 +426,7 @@ void BundleTemplate::setInputId(int inputId, int index)
 }
 
 void BundleTemplate::setPosition(const Vec3& position, int index)
-{
+/* RECON: different 33:65757 */ {
     if (index < 0 || index >= static_cast<int>(m_templateInfos.size()))
         return;
 
@@ -437,7 +437,7 @@ void BundleTemplate::setPosition(const Vec3& position, int index)
 }
 
 void BundleTemplate::setRotation(const Vec3& rotation, int index)
-{
+/* RECON: different 33:63970 */ {
     if (index < 0 || index >= static_cast<int>(m_templateInfos.size()))
         return;
     setRotationZXY(
@@ -448,7 +448,7 @@ void BundleTemplate::setRotation(const Vec3& rotation, int index)
 }
 
 std::string BundleTemplate::listTemplates() const
-{
+/* RECON: different 33:31906 */ {
     std::string result;
     for (unsigned int i = 0; i != m_templateInfos.size(); ++i)
     {
@@ -467,7 +467,7 @@ void BundleTemplate::clearTemplateList()
 }
 
 Vec3 BundleTemplate::getRotation(int index) const
-{
+/* RECON: unverified */ {
     Vec3 result(0.0f, 0.0f, 0.0f);
     if (index < 0 || index >= static_cast<int>(m_templateInfos.size()))
         return result;
@@ -483,7 +483,7 @@ Vec3 BundleTemplate::getRotation(int index) const
 }
 
 Vec3 BundleTemplate::getPosition(int index) const
-{
+/* RECON: unverified */ {
     Vec3 result(0.0f, 0.0f, 0.0f);
     if (index < 0 || index >= static_cast<int>(m_templateInfos.size()))
         return result;
@@ -496,7 +496,7 @@ Vec3 BundleTemplate::getPosition(int index) const
 }
 
 void BundleTemplate::setActiveTemplate(int index)
-{
+/* RECON: unverified 33:62873 */ {
     if (index >= 0 && index < static_cast<int>(m_templateInfos.size()))
         mActiveMemberId = index;
 }

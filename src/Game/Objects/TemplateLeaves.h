@@ -1,4 +1,4 @@
-#line 1 "Game/Objects/TemplateLeaves.h"
+/* RECON: partial */ #line 1 "Game/Objects/TemplateLeaves.h"
  
  
  
@@ -123,7 +123,7 @@ class EntryPointTemplate : public SimpleObjectTemplate
 { public: BF2_TEMPLATE_LEAF(EntryPointTemplate);
           EntryPointTemplate();                                       
           virtual bool makeScript(io::IStream*);
-          float getEntryRadius() const { return m_entryRadius; }
+          float getEntryRadius() const /* RECON: unverified */ { return m_entryRadius; }
           float m_entryRadius; };                                     
 
  
@@ -299,13 +299,13 @@ class SpringTemplate : public BundleTemplate
           virtual void templateInitialize();                          
           virtual void setPhysicsNodeComponent(IObject*) const;       
           virtual bool makeScript(io::IStream*);
-          float getStrength() const { return m_strength; }            
-          float getDamping() const { return m_damping; }              
+          float getStrength() const /* RECON: unverified */ { return m_strength; }            
+          float getDamping() const /* RECON: unverified */ { return m_damping; }              
            
            
-          void  setStrength(float v) { m_strength = v; }              
+          void  setStrength(float v) /* RECON: unverified */ { m_strength = v; }              
            
-          void  setDamping(float v)  { m_damping = v; }               
+          void  setDamping(float v)  /* RECON: unverified */ { m_damping = v; }               
            
             Vec3  m_positionalFixation;                     
             Vec3  m_axisFixation;                           

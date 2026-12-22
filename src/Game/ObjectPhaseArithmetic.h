@@ -1,4 +1,4 @@
-#line 1 "Game/ObjectPhaseArithmetic.h"
+/* RECON: partial */ #line 1 "Game/ObjectPhaseArithmetic.h"
  
 #pragma once
 #include "../Platform/X87Compat.h"
@@ -7,9 +7,9 @@ namespace dice { namespace hfe { namespace tick_arithmetic {
 
  
 inline float cameraPhase(float previous, float dt, float impulseSpeed, float speed)
-{ return (((((((dt))*((impulseSpeed))))*((speed))))+((previous))); }
+/* RECON: unverified */ { return (((((((dt))*((impulseSpeed))))*((speed))))+((previous))); }
  
 inline float spawnDelay(float minimum, float maximum)
-{ return ((float)((((((((maximum))-((minimum))))*((0))))+((minimum))))); }
+/* RECON: unverified */ { return ((float)((((((((maximum))-((minimum))))*((0))))+((minimum))))); }
 } } }
 #endif

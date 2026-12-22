@@ -1,4 +1,4 @@
-#line 1 "IO/Network/NetworkManager.h"
+/* RECON: partial */ #line 1 "IO/Network/NetworkManager.h"
  
  
  
@@ -135,14 +135,14 @@ public:
     void setGlobalPredictionMode(int mode);
     int  getGlobalPredictionMode() const;
      
-    int  getInterpolationTime() const { return m_interpolationTime; }    
+    int  getInterpolationTime() const /* RECON: unverified */ { return m_interpolationTime; }    
      
-    int  getExtrapolationTime() const { return m_extrapolationTime; }    
+    int  getExtrapolationTime() const /* RECON: unverified */ { return m_extrapolationTime; }    
      
-    void setInterpolationTime(int ms) { m_interpolationTime = ms; }        
-    void setExtrapolationTime(int ms) { m_extrapolationTime = ms; }        
+    void setInterpolationTime(int ms) /* RECON: unverified */ { m_interpolationTime = ms; }        
+    void setExtrapolationTime(int ms) /* RECON: unverified */ { m_extrapolationTime = ms; }        
      
-    bool getByte5C() const { return m_byte5C; }                           
+    bool getByte5C() const /* RECON: unverified */ { return m_byte5C; }                           
     void callAddedToNetworkManager(NetworkableDescriptor* desc);
     void callRemovedFromNetworkManager(NetworkableDescriptor* desc);
 

@@ -1,4 +1,4 @@
-#line 1 "Game/Objects/Game/CommanderArithmetic.h"
+/* RECON: partial */ #line 1 "Game/Objects/Game/CommanderArithmetic.h"
  
  
 #pragma once
@@ -7,7 +7,7 @@
 namespace dice { namespace hfe { namespace world { namespace commander_arithmetic {
  
 inline int distance(int draw,int maximum,int minimum)
-{
+/* RECON: unverified */ {
     const uint32_t difference=uint32_t(maximum)-uint32_t(minimum);
     int divisor;std::memcpy(&divisor,&difference,4);
     const int remainder=draw%divisor;
@@ -17,7 +17,7 @@ inline int distance(int draw,int maximum,int minimum)
  
  
 inline double dropAngle(int degrees)
-{
+/* RECON: unverified */ {
     
     return ((double)((((((degrees))/((360.0f))))*((6.28)))));
 }

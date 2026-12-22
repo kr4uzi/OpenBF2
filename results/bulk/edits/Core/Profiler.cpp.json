@@ -3,6 +3,14 @@
     {
       "new": "    int refs = m_refCount; --refs; m_refCount = refs;\n",
       "old": "    int refs = --m_refCount;\n"
+    },
+    {
+      "new": "    m_currentTimer[m_currentThread]   = m_rootTimer;\n    m_currentTimerId[m_currentThread] = 1024;\n\n    ++m_numTimers;\n    m_timerInfo[0].name = globalTimerName;\n",
+      "old": "    m_currentTimerId[m_currentThread] = 1024;\n    m_currentTimer[m_currentThread]   = m_rootTimer;\n\n     \n    createNewTimerId(globalTimerName);\n"
+    },
+    {
+      "new": "    m_timerInfo[0].name = globalTimerName;\n    ++m_numTimers;\n",
+      "old": "    ++m_numTimers;\n    m_timerInfo[0].name = globalTimerName;\n"
     }
   ],
   "version": 1

@@ -1,4 +1,4 @@
-#line 1 "Animation/BoneAnimation/TriggerManager.cpp"
+/* RECON: partial 33:3273 */ #line 1 "Animation/BoneAnimation/TriggerManager.cpp"
  
 
 #include "TriggerManager.h"
@@ -19,7 +19,7 @@ namespace anim {
  
 
 void setPriosForTrigger(Trigger* trigger, int& counter)
-{
+/* RECON: different 33:12027 */ {
     if (!trigger)
         return;
 
@@ -36,14 +36,14 @@ void setPriosForTrigger(Trigger* trigger, int& counter)
 TriggerManager::TriggerManager(AnimationSystemTemplate* owner)
     : m_activeTrigger(0)
     , m_owner(owner)
-{
+/* RECON: unverified */ {
 }
 
 
  
 
 TriggerManager::~TriggerManager()
-{
+/* RECON: different 33:47407 33:56771 */ {
     for (std::map<std::string, Trigger*, hfe::NoCaseStringCompare>::iterator it = m_triggers.begin();
          it != m_triggers.end(); ++it)
     {
@@ -57,7 +57,7 @@ TriggerManager::~TriggerManager()
  
 
 Trigger* TriggerManager::createTrigger(const std::string& type, const std::string& name)
-{
+/* RECON: different 33:33346 */ {
     if (getTriggerByName(name, false))
         return 0;                                   
 
@@ -93,7 +93,7 @@ Trigger* TriggerManager::createTrigger(const std::string& type, const std::strin
  
  
 Trigger* TriggerManager::getTriggerByName(const std::string& name, bool  )
-{
+/* RECON: unverified */ {
     std::map<std::string, Trigger*, hfe::NoCaseStringCompare>::iterator it = m_triggers.find(name);
     return it == m_triggers.end() ? 0 : it->second;
 }
@@ -102,7 +102,7 @@ Trigger* TriggerManager::getTriggerByName(const std::string& name, bool  )
  
 
 const std::string& TriggerManager::getName(const Trigger* trigger) const
-{
+/* RECON: different 33:43785 */ {
     static const std::string s_notFound("no trigger found");
 
     if (!trigger)
@@ -121,7 +121,7 @@ const std::string& TriggerManager::getName(const Trigger* trigger) const
  
 
 void TriggerManager::setActiveTrigger(const std::string& name, Trigger* trigger)
-{
+/* RECON: different 33:65613 */ {
     m_activeTrigger = trigger ? trigger : getTriggerByName(name, false);
     if (m_activeTrigger)
         m_activeTrigger->activate();                
@@ -137,7 +137,7 @@ const std::string& TriggerManager::getActiveTrigger() const
  
 
 Trigger* TriggerManager::getActiveTriggerPtr(Trigger::TriggerType type)
-{
+/* RECON: unverified */ {
     if (!m_activeTrigger)
         return 0;
     if (type == Trigger::TRIGGERTYPE_BASE)
@@ -149,7 +149,7 @@ Trigger* TriggerManager::getActiveTriggerPtr(Trigger::TriggerType type)
  
 
 void TriggerManager::deleteTrigger(Trigger* trigger)
-{
+/* RECON: different 33:61890 */ {
     if (!trigger)
         return;
 
@@ -180,7 +180,7 @@ void TriggerManager::deleteActiveTrigger()
  
  
 void TriggerManager::removeBundleFromAllTriggers(Bundle* bundle)
-{
+/* RECON: different 33:27153 */ {
     for (std::map<std::string, Trigger*, hfe::NoCaseStringCompare>::iterator it = m_triggers.begin();
          it != m_triggers.end(); ++it)
     {
@@ -192,7 +192,7 @@ void TriggerManager::removeBundleFromAllTriggers(Bundle* bundle)
  
 
 void TriggerManager::setPriosForTriggers()
-{
+/* RECON: different 33:13203 */ {
     int counter = 0;
 
     for (std::map<std::string, Trigger*, hfe::NoCaseStringCompare>::iterator it = m_triggers.begin();
@@ -206,7 +206,7 @@ void TriggerManager::setPriosForTriggers()
  
  
 void saveTrigger(Trigger* trigger, hfe::io::IStream* stream)
-{
+/* RECON: different 33:26192 */ {
     if (!trigger) return;
     for (__typeof__(trigger->m_children.begin()) it = trigger->m_children.begin(); it != trigger->m_children.end(); ++it)
         saveTrigger(*it, stream);
@@ -219,7 +219,7 @@ void saveTrigger(Trigger* trigger, hfe::io::IStream* stream)
 
  
 void TriggerManager::makeScript(hfe::io::IStream* stream)
-{
+/* RECON: different 33:20123 */ {
     const char* header = "\nrem *** Triggers ***\n";
     stream->write(header, static_cast<unsigned int>(std::strlen(header)));
     for (__typeof__(m_triggers.begin()) it = m_triggers.begin(); it != m_triggers.end(); ++it)
@@ -231,7 +231,7 @@ void TriggerManager::makeScript(hfe::io::IStream* stream)
  
  
 std::string TriggerManager::listTriggerTypes()
-{
+/* RECON: different 33:66404 */ {
     const char* types[] = { "Trigger", "PoseTrigger", "IdleTrigger", "RandomTrigger",
         "MessageTrigger", "SwitchMessageTrigger", "MovementTrigger", "ForwardTrigger",
         "SideTrigger", "UpTrigger", "TurnTrigger", "LookAroundTrigger", 0 };
@@ -242,7 +242,7 @@ std::string TriggerManager::listTriggerTypes()
 
  
 void TriggerManager::listTriggers(Trigger* trigger, std::stringstream& output, int indent) const
-{
+/* RECON: different 33:29911 */ {
     if (!trigger) return;
     for (int i = 0; i < indent; ++i) output << " ";
     output << getName(trigger) << "\n";
@@ -252,7 +252,7 @@ void TriggerManager::listTriggers(Trigger* trigger, std::stringstream& output, i
 
  
 std::string TriggerManager::listTriggers() const
-{
+/* RECON: different 33:46060 */ {
     std::stringstream output;
     for (__typeof__(m_triggers.begin()) it = m_triggers.begin(); it != m_triggers.end(); ++it)
         if (!it->second->m_isChild) listTriggers(it->second, output, 0);
@@ -261,10 +261,11 @@ std::string TriggerManager::listTriggers() const
 
  
 void TriggerManager::getTriggers(std::vector<std::string> names) const
-{
+/* RECON: different 33:19693 */ {
     for (__typeof__(m_triggers.begin()) it = m_triggers.begin(); it != m_triggers.end(); ++it)
         names.push_back(it->first);
 }
 
 }  
 }  
+/* RECON: missing 33:58782 _ZNKSt8_Rb_treeISsSt4pairIKSsPN4dice4anim7TriggerEESt10_Select1stIS6_ENS2_3hfe19NoCaseStringCompareESaIS6_EE4findERS1_ */

@@ -1,4 +1,4 @@
-#line 1 "Game/Objects/PostProcessCompTemplate.cpp"
+/* RECON: partial 33:2092 */ #line 1 "Game/Objects/PostProcessCompTemplate.cpp"
  
  
  
@@ -51,7 +51,7 @@ PostProcessComp::PostProcessComp(PostProcessCompTemplate* componentTemplate)
 }
 
 PostProcessComp::~PostProcessComp()
-{
+/* RECON: different 33:18639 33:20165 33:63485 */ {
 }
 
 void PostProcessComp::addRef()
@@ -73,7 +73,7 @@ int PostProcessComp::release()
 }
 
 void* PostProcessComp::queryInterface(unsigned int iid) const
-{
+/* RECON: different 33:35474 */ {
     if (iid == IID_IBase || iid == IID_IObjectComponent || iid == IID_IPostProcessComp)
         return const_cast<PostProcessComp*>(this);
     return 0;
@@ -133,7 +133,7 @@ PostProcessCompTemplate::PostProcessCompTemplate()
 
  
 PostProcessCompTemplate::~PostProcessCompTemplate()
-{
+/* RECON: different 33:11291 33:31396 33:36129 */ {
 }
 
 void PostProcessCompTemplate::addRef()
@@ -155,7 +155,7 @@ int PostProcessCompTemplate::release()
 }
 
 void* PostProcessCompTemplate::queryInterface(unsigned int iid) const
-{
+/* RECON: different 33:16447 */ {
     if (iid == IID_IBase || iid == IID_IObjectTemplateComponent ||
         iid == IID_IPostProcessCompTemplate)
     {

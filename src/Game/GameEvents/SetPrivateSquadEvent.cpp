@@ -1,4 +1,4 @@
-#line 1 "Game/GameEvents/SetPrivateSquadEvent.cpp"
+/* RECON: partial 33:456 */ #line 1 "Game/GameEvents/SetPrivateSquadEvent.cpp"
 #include <string>
 #include "../../IO/Input/Input.h"
 #include <iostream>
@@ -33,7 +33,7 @@ SetPrivateSquadEvent::SetPrivateSquadEvent(int team, int squadId, bool isPrivate
     , m_team(static_cast<unsigned char>(team))
     , m_squadId(static_cast<unsigned char>(squadId))
     , m_isPrivate(isPrivate)
-{
+/* RECON: different 33:26700 33:30589 */ {
 }
 
 void SetPrivateSquadEvent::logInfo(bool, int) {} 
@@ -64,7 +64,7 @@ bool SetPrivateSquadEvent::deSerialize(io::BitStream* stream)
 } 
 /* RECON_SIMILAR 33:13089 -> 33:37533 dice::hfe::EnterVehicleEvent::serialize(dice::hfe::io::BitStream*) src/Game/GameEvents/EnterVehicleEvent.cpp [62/71] */
 bool SetPrivateSquadEvent::serialize(io::BitStream* stream)
-{
+/* RECON: different 33:13089 */ {
     int type = getType();
     stream->writeBits(&type, gameEventTypeIdBitCount());
 
@@ -84,14 +84,14 @@ bool SetPrivateSquadEvent::serialize(io::BitStream* stream)
 } 
 /* RECON_SIMILAR 33:67120 -> 33:39476 dice::hfe::SetSquadLeaderEvent::executeClient() [21/21] */
 void SetPrivateSquadEvent::executeClient()
-{
+/* RECON: different 33:67120 */ {
     if (squadManager)
         static_cast<ISquadManager*>(squadManager)->setIsPrivate(
             m_team, m_squadId, m_isPrivate, true);
 } 
 
 bool SetPrivateSquadEvent::executeServer(int connectionId)
-{
+/* RECON: unverified 33:35948 */ {
     if (!squadManager)
         return true;
 

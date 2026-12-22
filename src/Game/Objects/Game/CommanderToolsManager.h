@@ -1,4 +1,4 @@
-#line 1 "Game/Objects/Game/CommanderToolsManager.h"
+/* RECON: partial */ #line 1 "Game/Objects/Game/CommanderToolsManager.h"
  
  
 
@@ -48,13 +48,13 @@ public:
 
      
      
-    float getArtilleryArmor() const { return m_artilleryArmor; }
-    float getUAVArmor() const { return m_uavArmor; }
-    float getSatelliteArmor() const { return m_satelliteArmor; }
-    int getArtilleryCount() const { return m_artilleryCount; }
-    int getUAVCount() const { return m_uavCount; }
-    int getSatelliteCount() const { return m_satelliteCount; }
-    int getDropVehicleCount() const { return m_dropVehicleCount; }
+    float getArtilleryArmor() const /* RECON: unverified */ { return m_artilleryArmor; }
+    float getUAVArmor() const /* RECON: unverified */ { return m_uavArmor; }
+    float getSatelliteArmor() const /* RECON: unverified */ { return m_satelliteArmor; }
+    int getArtilleryCount() const /* RECON: unverified */ { return m_artilleryCount; }
+    int getUAVCount() const /* RECON: unverified */ { return m_uavCount; }
+    int getSatelliteCount() const /* RECON: unverified */ { return m_satelliteCount; }
+    int getDropVehicleCount() const /* RECON: unverified */ { return m_dropVehicleCount; }
 
 private:
     friend class CommanderToolsManager;
@@ -104,11 +104,11 @@ public:
      
      
     CommanderToolState* getToolStateForTeam(int team)
-    {
+    /* RECON: unverified */ {
         return static_cast<unsigned int>(team - 1) <= 1u ? &m_teamStates[team - 1] : 0;
     }
     const CommanderToolState* getToolStateForTeam(int team) const
-    {
+    /* RECON: unverified */ {
         return static_cast<unsigned int>(team - 1) <= 1u ? &m_teamStates[team - 1] : 0;
     }
 

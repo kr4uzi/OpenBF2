@@ -1,4 +1,4 @@
-#line 1 "Core/MemoryPool.cpp"
+/* RECON: partial 33:3909 */ #line 1 "Core/MemoryPool.cpp"
  
 
 #include "MemoryPool.h"
@@ -32,7 +32,7 @@ MemoryPool::MemoryPool()
 MemoryPool::MemoryPool(int elementSize, int poolSize, bool flag, bool flag11)
     : m_refCount(1)
     , m_flag11(flag11)
-{
+/* RECON: different 33:32029 33:62995 */ {
     init(elementSize, poolSize, flag);    
 }
 
@@ -40,7 +40,7 @@ MemoryPool::MemoryPool(int elementSize, int poolSize, bool flag, bool flag11)
  
  
 MemoryPool::~MemoryPool()
-{
+/* RECON: different 33:29885 33:44101 33:60326 */ {
     if (m_next)
         m_next->release();       
 
@@ -50,7 +50,7 @@ MemoryPool::~MemoryPool()
  
  
 void MemoryPool::init(int elementSize, int poolSize, bool flag)
-{
+/* RECON: different 33:53600 */ {
      
      
      
@@ -73,7 +73,7 @@ void MemoryPool::init(int elementSize, int poolSize, bool flag)
  
  
 void* MemoryPool::alloc(unsigned int size)
-{
+/* RECON: different 33:40482 */ {
     if (m_used < m_maxCount)                                     
     {
         if (m_buffer == 0)
@@ -209,7 +209,7 @@ IBase* MemoryPool::create(unsigned int iid, IBase* outer)
  
  
 IMemoryPool* createMemoryPool(int elementSize, int poolSize, bool flag, unsigned int classId)
-{
+/* RECON: different 33:19578 */ {
     IBase* base;
 
     if (classId != 0)

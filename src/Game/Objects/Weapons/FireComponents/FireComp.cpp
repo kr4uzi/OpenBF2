@@ -1,4 +1,4 @@
-#line 1 "Game/Objects/Weapons/FireComponents/FireComp.cpp"
+/* RECON: partial 33:2355 */ #line 1 "Game/Objects/Weapons/FireComponents/FireComp.cpp"
  
 
 #include "../../FireCompTemplate.h"
@@ -53,7 +53,7 @@ namespace world {
  
 namespace {
 bool fireRateTraceArmed()
-{
+/* RECON: unverified */ {
     static int armed = -1;
     if (armed < 0)
         armed = std::getenv("BF2_TRACE_FIRERATE") ? 1 : 0;
@@ -67,7 +67,7 @@ bool fireRateTraceArmed()
 #if !DEDICATED
  
 void FireCompTemplate::setProjectileStartPosition(Vec3 position)
-{
+/* RECON: unverified */ {
     std::memcpy(&m_projectileStartPosition, &position, sizeof(position));
 }
 #endif
@@ -94,7 +94,7 @@ FireCompTemplate::FireCompTemplate()
     , m_projectileStartPosition(0.0f, 0.0f, 0.0f)
     , m_projectileStartRotation(0.0f, 0.0f, 0.0f)
     , m_maxProjectilesInWorld(0)
-{
+/* RECON: different 33:64100 33:65601 */ {
     m_fireStartDelay.value = 0.0f;
 
      
@@ -108,13 +108,13 @@ FireCompTemplate::FireCompTemplate()
  
  
 FireCompTemplate::~FireCompTemplate()
-{
+/* RECON: different 33:25926 33:35361 */ {
 }
 
  
  
 void FireCompTemplate::setRoundsPerMinute(int roundsPerMinute)
-{
+/* RECON: different 33:18472 */ {
     m_roundsPerMinute = roundsPerMinute;
     m_timePerRound = 1800 / roundsPerMinute;
 }
@@ -156,7 +156,7 @@ void FireCompTemplate::setTemplate(IObjectTemplate*) {}
  
  
 IObjectComponent* FireCompTemplate::createComponent()
-{
+/* RECON: different 33:30884 */ {
     Debug(DEBUGTYPE_6, "Game/Objects/Weapons/FireComponents/FireComp.h", 210, "")
         << "Virtual type";
     return 0;
@@ -167,7 +167,7 @@ IObjectComponent* FireCompTemplate::createComponent()
  
  
 bool FireCompTemplate::makeScript(io::IStream* stream)
-{
+/* RECON: different 33:35982 */ {
     std::ostringstream script;
 
     if (m_roundsPerMinute != 600)
@@ -249,7 +249,7 @@ int* const localPrediction = Vars::getInt("local-prediction", 0);
 int* const localPredictionConfirmTime = Vars::getInt("local-prediction-confirmtime", 30);
 
 IPlayerControlObject* findPlayerControlObject(IObject* object)
-{
+/* RECON: unverified */ {
     for (; object; object = object->getParent())
     {
         IPlayerControlObject* const pco = static_cast<IPlayerControlObject*>(
@@ -261,7 +261,7 @@ IPlayerControlObject* findPlayerControlObject(IObject* object)
 }
 
 void normalizeAxis(float& x, float& y, float& z)
-{
+/* RECON: unverified */ {
 #if DEDICATED
      
     Vec3 value(x,y,z);
@@ -289,7 +289,7 @@ void normalizeAxis(float& x, float& y, float& z)
 }
 
 float unitRandom(Random& random)
-{
+/* RECON: unverified */ {
      
      
     const unsigned int raw = ((random.getRaw() >> 7) | 1u) + 1u;
@@ -304,7 +304,7 @@ extern IBase* heightmapCluster;
 
  
  
-IWeaponFireComp::~IWeaponFireComp() {}
+IWeaponFireComp::~IWeaponFireComp() /* RECON: different 33:29441 33:61517 */ {}
 void IWeaponFireComp::postFire(WeaponFireEvent&) {}
 void IWeaponFireComp::fireComplete(unsigned int) {}
 void IWeaponFireComp::postSwitchFireRate(FireRate) {}
@@ -312,11 +312,11 @@ void IWeaponFireComp::postSwitchFireRate(FireRate) {}
  
  
  
-IWeaponSoundComp::~IWeaponSoundComp() {}
-IWeaponTargetComp::~IWeaponTargetComp() {}
+IWeaponSoundComp::~IWeaponSoundComp() /* RECON: different 33:19324 33:46523 */ {}
+IWeaponTargetComp::~IWeaponTargetComp() /* RECON: different 33:12813 33:21492 */ {}
 void IWeaponTargetComp::stoppedTracking() {}
 void IWeaponTargetComp::postChangeTarget(IObject*) {}
-IWeaponDeviationComp::~IWeaponDeviationComp() {}
+IWeaponDeviationComp::~IWeaponDeviationComp() /* RECON: different 33:36300 33:56764 */ {}
 
  
 FireComp::FireComp(FireCompTemplate* objectTemplate)
@@ -349,7 +349,7 @@ FireComp::FireComp(FireCompTemplate* objectTemplate)
     , m_allowEffects(true)
     , m_currentProjectile(0)
     , m_fireState(static_cast<FireState>(0))
-{
+/* RECON: different 33:18448 33:24524 */ {
      
      
     m_refCount = 1;
@@ -368,7 +368,7 @@ FireComp::FireComp(FireCompTemplate* objectTemplate)
  
  
  
-FireComp::~FireComp() {}
+FireComp::~FireComp() /* RECON: different 33:20090 33:39970 */ {}
 
 unsigned int FireComp::getInterfaceID() const { return IID_IWeaponFireComp; }
 bool FireComp::isSelectable() const { return true; }
@@ -458,7 +458,7 @@ void FireComp::enable()
 }
 
 bool FireComp::isWaitingForMissileConfirm() const
-{
+/* RECON: different 33:19040 */ {
     const unsigned int deadline = m_currentProjectile
         + static_cast<unsigned int>(*localPredictionConfirmTime);
     return deadline > static_cast<unsigned int>(WorldPref::getTickCount());
@@ -478,7 +478,7 @@ void FireComp::setFirebuttonLastHeldAtTick(io::PlayerInputMap input, unsigned in
  
  
 bool FireComp::requestFire(bool released, bool)
-{
+/* RECON: different 33:14375 */ {
     IPlayer* const player = firearm()->getPlayer();
     const io::PlayerInputMap ignored = m_template->getIgnoreFireButton();
     if (ignored != io::PINone && player && ignored == player->getCurrentFiringButton())
@@ -498,7 +498,7 @@ bool FireComp::requestFire(bool released, bool)
 }
 
 void FireComp::fireComplete(unsigned int)
-{
+/* RECON: different 33:23245 */ {
      
     firearm()->getPlayer();
     setFireState(static_cast<FireState>(0));
@@ -558,7 +558,7 @@ void FireComp::fireStop(bool)
 }
 
 bool FireComp::preUpdate()
-{
+/* RECON: different 33:35946 */ {
     if (!m_fireStartDelay)
         return false;
 
@@ -591,7 +591,7 @@ void FireComp::postReload()
 }
 
 bool FireComp::isFireRateValid(FireRate rate)
-{
+/* RECON: different 33:57170 */ {
     if (rate == m_fireRate)
         return true;
 
@@ -605,7 +605,7 @@ bool FireComp::isFireRateValid(FireRate rate)
 }
 
 void FireComp::switchFireRate()
-{
+/* RECON: different 33:51600 */ {
     const std::vector<FireRate>& rates = m_template->getFireRates();
 
     if (fireRateTraceArmed())
@@ -650,7 +650,7 @@ void FireComp::switchFireRate()
 
  
 void FireComp::initComponent(WeaponInitEvent&)
-{
+/* RECON: different 33:61256 */ {
     if (!m_template->getFireInCameraDof() || !m_template->getFireInCameraDofLocked())
         return;
 
@@ -673,7 +673,7 @@ void FireComp::initComponent(WeaponInitEvent&)
  
  
 void FireComp::destroy()
-{
+/* RECON: different 33:57505 */ {
     for (std::list<WeakPtr<IObject> >::iterator it = m_projectiles.begin();
          it != m_projectiles.end(); ++it)
     {
@@ -690,7 +690,7 @@ void FireComp::destroy()
 
  
 bool FireComp::getUseLocalPrediction(const IObjectTemplate* objectTemplate) const
-{
+/* RECON: unverified */ {
     IPlayer* const player = firearm()->getPlayerByForce();
     IProjectileObjectTemplate* const projectileTemplate =
         static_cast<IProjectileObjectTemplate*>(
@@ -707,7 +707,7 @@ bool FireComp::getUseLocalPrediction(const IObjectTemplate* objectTemplate) cons
 
 
 bool FireComp::ignoreNetworkedProjectileOnClient(const IObjectTemplate* objectTemplate) const
-{
+/* RECON: unverified */ {
     if (!objectTemplate)
         return false;
     if (getUseLocalPrediction(objectTemplate))
@@ -722,7 +722,7 @@ bool FireComp::ignoreNetworkedProjectileOnClient(const IObjectTemplate* objectTe
  
  
 IObject* FireComp::createProjectile(const IObjectTemplate* objectTemplate, const Mat4& transform)
-{
+/* RECON: different 33:51211 */ {
     if (!objectTemplate)
         return 0;
 
@@ -795,7 +795,7 @@ IObject* FireComp::createProjectile(const IObjectTemplate* objectTemplate, const
  
 void FireComp::setProjectileParameters(IProjectileObject* projectileFace,
                                        IPlayerControlObject* pco)
-{
+/* RECON: different 33:56309 */ {
     GenericProjectile* const projectile = static_cast<GenericProjectile*>(projectileFace);
     IPlayer* const player = firearm()->getPlayer();
 
@@ -819,7 +819,7 @@ void FireComp::setProjectileParameters(IProjectileObject* projectileFace,
  
  
 const Mat4& FireComp::getProjectileOrigin() const
-{
+/* RECON: different 33:23120 */ {
     IPlayer* const player = firearm()->getPlayerByForce();
     IObject* vehicle = 0;
 
@@ -959,7 +959,7 @@ const Mat4& FireComp::getProjectileOrigin() const
  
  
 int FireComp::getFireStartDelayInTicks()
-{
+/* RECON: different 33:48562 */ {
     int seed = firearm()->m_dword1C4;
     if (!seed)
         seed = WorldPref::getTickCount();
@@ -1035,7 +1035,7 @@ int FireComp::getFireStartDelayInTicks()
  
  
 bool FireComp::launchProjectile(int index)
-{
+/* RECON: different 33:10970 */ {
     (void)index;
 
     IPlayer* const player = firearm()->getPlayerByForce();
@@ -1108,7 +1108,7 @@ bool FireComp::launchProjectile(int index)
  
  
 IObject* FireComp::setupProjectile(const Mat4& transform, Vec3& velocity)
-{
+/* RECON: different 33:41348 */ {
     IPlayer* const player = firearm()->getPlayer();
 
     IObjectTemplate* const secondaryTemplate =

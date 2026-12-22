@@ -1,4 +1,4 @@
-#line 1 "Game/ModInfo.cpp"
+/* RECON: partial 33:2938 */ #line 1 "Game/ModInfo.cpp"
  
  
 
@@ -20,7 +20,7 @@ namespace hfe {
 
  
 static std::string makeDirName(const std::string& name)
-{
+/* RECON: different 33:2940 */ {
     std::string result("");
     const std::string clientSuffix("_client.zip");
     const std::string serverSuffix("_server.zip");
@@ -64,7 +64,7 @@ ModInfo::ModInfo()
 
  
 ModInfo::~ModInfo()
-{
+/* RECON: different 33:33745 33:49580 33:58902 */ {
 }
 
 void ModInfo::addRef()
@@ -106,7 +106,7 @@ void* ModInfo::queryInterface(unsigned int iid) const
  
  
 bool ModInfo::init()
-{
+/* RECON: different 33:14852 */ {
     if (m_initialised)
         return false;
 
@@ -183,7 +183,7 @@ bool ModInfo::init()
  
  
 bool ModInfo::parseModDesc(Mod* mod)
-{
+/* RECON: different 33:61790 */ {
     if (!mod)
         return false;
 
@@ -225,7 +225,7 @@ bool ModInfo::parseModDesc(Mod* mod)
  
  
 bool ModInfo::parseMapDesc(Mod* mod, const std::string& levelsPath, Map* map)
-{
+/* RECON: different 33:43725 */ {
     if (!map || !mod)                                        
         return false;
 
@@ -334,7 +334,7 @@ bool ModInfo::parseMapDesc(Mod* mod, const std::string& levelsPath, Map* map)
  
  
 std::vector<IModInfo::Mod>* ModInfo::getModList()
-{
+/* RECON: different 33:12255 */ {
     if (m_initialised)
         return &m_mods;
 
@@ -358,7 +358,7 @@ const IModInfo::Map* ModInfo::getMap(const std::string& map) const
  
  
 const IModInfo::Mod* ModInfo::getCurrentMod() const
-{
+/* RECON: different 33:13606 */ {
     std::string current = settings->stringGet("GSModDirectory", "mods/bf2");    
 
     for (unsigned int i = 0; i < m_mods.size(); ++i)         
@@ -374,7 +374,7 @@ const IModInfo::Mod* ModInfo::getCurrentMod() const
 
  
 std::string ModInfo::getCurrentModPath()
-{
+/* RECON: unverified 33:63622 */ {
     return settings->stringGet("GSModDirectory", "mods/bf2");    
 }
 
@@ -463,7 +463,7 @@ std::string ModInfo::getMapPathFromMap(const std::string& map)
  
  
 std::string ModInfo::getMapNameFromMap(const Mod* mod, const std::string& map)
-{
+/* RECON: different 33:50363 */ {
     if (mod != 0)                                                        
     {
         for (unsigned int i = 0; i < mod->maps.size(); ++i)              
@@ -479,7 +479,7 @@ std::string ModInfo::getMapNameFromMap(const Mod* mod, const std::string& map)
  
  
 std::string ModInfo::getMapPathFromMap(const Mod* mod, const std::string& map)
-{
+/* RECON: different 33:39271 */ {
     if (mod != 0)                                                        
     {
         for (unsigned int i = 0; i < mod->maps.size(); ++i)              

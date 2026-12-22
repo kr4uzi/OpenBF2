@@ -1,11 +1,11 @@
-#line 1 "IO/Console/ObjectWrapper.cpp"
+/* RECON: partial 33:4557 */ #line 1 "IO/Console/ObjectWrapper.cpp"
  
 #include "ObjectWrapper.h"
 #include <cstring>
 namespace dice { namespace hfe { namespace console {
  
 ObjectWrapper::ObjectWrapper(ConsoleObject* binding)
-{
+/* RECON: different 33:63695 33:67087 */ {
     const char* name = binding->getFunctionName();
     const char* type = binding->getObjectName();
     m_name = name;
@@ -13,10 +13,10 @@ ObjectWrapper::ObjectWrapper(ConsoleObject* binding)
     m_type = type;
 }
  
-ObjectWrapper::~ObjectWrapper() { delete m_binding; }
+ObjectWrapper::~ObjectWrapper() /* RECON: different 33:20753 33:39811 33:59423 */ { delete m_binding; }
  
 int ObjectWrapper::executeBinary(unsigned char* data, int count, std::string* result, void*) const
-{
+/* RECON: different 33:44800 */ {
     std::string args[10];
     int bytes = 0;
     for (int i = 0; i < count; ++i)
@@ -44,7 +44,7 @@ int ObjectWrapper::getMaxNumArgs() const { return m_binding->getMaxNoArgs(); }
 int ObjectWrapper::getMinNumArgs() const { return m_binding->getMinNoArgs(); }
  
 unsigned int ObjectWrapper::getFlags() const
-{
+/* RECON: different 33:34114 */ {
     unsigned int flags = m_binding->hasReturnValue() ? 0x40 : 0x60;
     const int type = m_binding->getType();
     if (type == 1) flags |= 0x1a;

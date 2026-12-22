@@ -1,4 +1,4 @@
-#line 1 "Game/DemoRecorder/DemoRecorder.cpp"
+/* RECON: partial 33:1130 */ #line 1 "Game/DemoRecorder/DemoRecorder.cpp"
  
  
  
@@ -30,7 +30,7 @@ namespace {
  
  
 io::IStream* openCompressedDemoFile(const std::string& path, bool forWrite, bool secondFlag)
-{
+/* RECON: unverified */ {
     io::IStream* const file = forWrite
         ? io::fileManager->open(path, static_cast<io::FileMode>(secondFlag ? 0 : 1),
                                 static_cast<io::FileAccess>(2), 0)
@@ -53,14 +53,14 @@ io::IStream* openCompressedDemoFile(const std::string& path, bool forWrite, bool
  
  
 DemoRecorder::DemoRecorder(const DemoConfig& config)
-{
+/* RECON: different 33:19098 */ {
     init(config);
 }
 
  
  
 DemoRecorder::DemoRecorder(const std::string& configFile)
-{
+/* RECON: different 33:12618 */ {
     DemoConfig config;
     loadConfig(&config, configFile);
     init(config);
@@ -77,7 +77,7 @@ void DemoRecorder::loadConfig(DemoConfig* out, const std::string& file)
  
  
 void DemoRecorder::init(const DemoConfig& config)
-{
+/* RECON: different 33:56299 */ {
      
     byte84          = false;
     playbackPlaying = false;
@@ -131,7 +131,7 @@ void DemoRecorder::init(const DemoConfig& config)
 namespace {
  
 void runDemoCameraConfig(const char* file)
-{
+/* RECON: unverified */ {
     io::mainConsole->run(file, "", "", "", "", "", "", "", "", io::Console::ignoredString_);    
 }
 }  
@@ -140,7 +140,7 @@ void runDemoCameraConfig(const char* file)
  
  
 bool DemoRecorder::initRecord()
-{
+/* RECON: different 33:51243 */ {
     if (!openRecordStream(demoConfig.demoFile))
         return false;
 
@@ -160,7 +160,7 @@ bool DemoRecorder::initRecord()
  
  
 bool DemoRecorder::initPlayback()
-{
+/* RECON: different 33:38224 */ {
     demoSpectatorCamera = new DemoSpectatorCamera(this);              
     if (!openPlaybackStream(demoConfig.demoFile))
         return false;
@@ -190,7 +190,7 @@ bool DemoRecorder::initPlayback()
  
  
 bool DemoRecorder::initRender()
-{
+/* RECON: different 33:16274 */ {
     demoSpectatorCamera = new DemoSpectatorCamera(this);              
     renderType = 1;
     if (!openPlaybackStream(demoConfig.demoFile))
@@ -204,7 +204,7 @@ bool DemoRecorder::initRender()
  
  
 bool DemoRecorder::initRenderSound()
-{
+/* RECON: different 33:43994 */ {
     demoSpectatorCamera = new DemoSpectatorCamera(this);              
     if (!openPlaybackStream(demoConfig.demoFile))
         return false;
@@ -218,7 +218,7 @@ bool DemoRecorder::initRenderSound()
  
  
 bool DemoRecorder::openRecordStream(const std::string& path)
-{
+/* RECON: different 33:49917 */ {
     if (zStreamFile)
         return false;
 
@@ -242,7 +242,7 @@ bool DemoRecorder::openRecordStream(const std::string& path)
  
  
 bool DemoRecorder::openPlaybackStream(const std::string& path)
-{
+/* RECON: different 33:19203 */ {
     if (zStreamFile)
         return false;
     if (!bufferData)
@@ -270,7 +270,7 @@ bool DemoRecorder::openPlaybackStream(const std::string& path)
  
  
 bool DemoRecorder::recordCameraToStream(const std::string& path)
-{
+/* RECON: different 33:57063 */ {
     cameraStreamFile = openCompressedDemoFile(path, true, false);
     if (!cameraStreamFile)
     {
@@ -287,7 +287,7 @@ bool DemoRecorder::recordCameraToStream(const std::string& path)
 
  
 bool DemoRecorder::playCameraFromStream(const std::string& path)
-{
+/* RECON: different 33:46572 */ {
     cameraStreamFile = openCompressedDemoFile(path, false, false);
     if (!cameraStreamFile)
         return false;
@@ -302,7 +302,7 @@ bool DemoRecorder::playCameraFromStream(const std::string& path)
  
  
 bool DemoRecorder::readData(int tick, io::BitStream* stream)
-{
+/* RECON: different 33:13494 */ {
     const bool read = internalReadData(tick, stream);
     if (!read && cameraStreamFile && demoConfig.syncCameraAndDemo)
     {
@@ -376,7 +376,7 @@ bool DemoRecorder::internalReadData(int tick, io::BitStream* stream)
  
  
 bool DemoRecorder::readNextFrameHeader()
-{
+/* RECON: different 33:58352 */ {
     if (!zStreamFile->getAvailableBytes())                             
         return false;
     zStreamFile->read(&frameTick, 4);
@@ -393,7 +393,7 @@ bool DemoRecorder::readNextFrameHeader()
  
  
 void DemoRecorder::handleSpecialPacket(DemoRecorderSpecialPacket packet)
-{
+/* RECON: different 33:13229 */ {
     if (packet == DemoRecorderSpecialPacket_InitialState)
     {
         if (renderType == 1)
@@ -418,7 +418,7 @@ void DemoRecorder::restartPlayback()
 
  
 void DemoRecorder::writeData(int tick, io::BitStream* stream)
-{
+/* RECON: different 33:23395 */ {
     const unsigned char* const buffer = stream->getBuffer();
     const unsigned int bits = stream->m_highWaterBits;
     unsigned int bytes = bits >> 3;
@@ -436,7 +436,7 @@ void DemoRecorder::writeData(int tick, io::BitStream* stream)
  
  
 void DemoRecorder::writeFakePacketData(io::BitStream* stream, int tick)
-{
+/* RECON: different 33:59350 */ {
     const unsigned char* const buffer = stream->getBuffer();
     const unsigned int bits = stream->m_highWaterBits;
     unsigned int bytes = bits >> 3;
@@ -451,7 +451,7 @@ void DemoRecorder::writeFakePacketData(io::BitStream* stream, int tick)
  
  
 void DemoRecorder::writeSpecialPacket(DemoRecorderSpecialPacket packet)
-{
+/* RECON: different 33:42639 */ {
     const int marker = -2;
     zStreamFile->write(&marker, 4);
 
@@ -463,7 +463,7 @@ void DemoRecorder::writeSpecialPacket(DemoRecorderSpecialPacket packet)
  
  
 void DemoRecorder::writeEndOfStream(int tick)
-{
+/* RECON: different 33:50030 */ {
     if (!zStreamFile)
         return;
 
@@ -509,14 +509,14 @@ void DemoRecorder::setHeader(const DemoHeader& header)
 }
 
 void DemoRecorder::stopCameraRecording()
-{
+/* RECON: different 33:52673 */ {
     byte56 = true;
 }
 
 
  
 DemoRecorder::~DemoRecorder()
-{
+/* RECON: different 33:46684 33:59479 */ {
     close();
     delete demoSpectatorCamera;
     delete[] bufferData;
@@ -568,7 +568,7 @@ void DemoRecorder::updateTicks(int ticks)
 
  
 void DemoRecorder::handlePlayerInput(float deltaTime)
-{
+/* RECON: different 33:41809 */ {
     while (!playerInputs.empty())
     {
         internalHandlePlayerInput(playerInputs.front(), deltaTime);

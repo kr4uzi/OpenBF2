@@ -1,4 +1,4 @@
-#line 1 "External/zlib-1.2.3/contrib/minizip/crypt.h"
+/* RECON: partial */ #line 1 "External/zlib-1.2.3/contrib/minizip/crypt.h"
 /* crypt.h -- base code for crypt/uncrypt ZIPfile
 
 
@@ -110,19 +110,19 @@ static int crypthead(passwd, buf, bufSize, pkeys, pcrc_32_tab, crcForCrypting)
      * often poorly implemented.
      */
     if (++calls == 1)
-    {
+    /* RECON: unverified */ {
         srand((unsigned)(time(NULL) ^ ZCR_SEED2));
     }
     init_keys(passwd, pkeys, pcrc_32_tab);
     for (n = 0; n < RAND_HEAD_LEN-2; n++)
-    {
+    /* RECON: unverified */ {
         c = (rand() >> 7) & 0xff;
         header[n] = (unsigned char)zencode(pkeys, pcrc_32_tab, c, t);
     }
     /* Encrypt random header (last two bytes is high word of crc) */
     init_keys(passwd, pkeys, pcrc_32_tab);
     for (n = 0; n < RAND_HEAD_LEN-2; n++)
-    {
+    /* RECON: unverified */ {
         buf[n] = (unsigned char)zencode(pkeys, pcrc_32_tab, header[n], t);
     }
     buf[n++] = zencode(pkeys, pcrc_32_tab, (int)(crcForCrypting >> 16) & 0xff, t);

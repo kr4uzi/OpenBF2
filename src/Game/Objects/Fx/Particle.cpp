@@ -1,4 +1,4 @@
-#line 1 "Game/Objects/Fx/Particle.cpp"
+/* RECON: partial 33:1935 */ #line 1 "Game/Objects/Fx/Particle.cpp"
 #if defined(_MSC_VER) && !defined(_M_IX86)
 #include "../../../Platform/NumericPolicyCheck.h"
 #endif
@@ -57,7 +57,7 @@ namespace {
  
  
 float unitRandom()
-{
+/* RECON: unverified */ {
      
      
     return static_cast<float>(static_cast<int>(((Rand.getRaw() >> 7) | 1u) + 1u))
@@ -65,7 +65,7 @@ float unitRandom()
 }
 
 RandomSample sampleDistribution(const RandomDistribution& distribution)
-{
+/* RECON: unverified */ {
 #if !DEDICATED || defined(_MSC_VER)
     const float sign = (distribution.relative && unitRandom() <= 0.5f) ? -1.0f : 1.0f;
 #endif
@@ -126,7 +126,7 @@ RandomSample sampleDistribution(const RandomDistribution& distribution)
  
  
 float evaluateTransparencyGraph(const Vec4& graph, float t)
-{
+/* RECON: unverified */ {
     const float t2 = t * t;
     const float t3 = t * t2;
     float value = t3 * graph.x + (t2 * graph.y + t * graph.z) + graph.w;
@@ -148,13 +148,13 @@ float evaluateTransparencyGraph(const Vec4& graph, float t)
 #endif
 
 void setGeometryTransformation(void* geometry, const Mat4* transform)
-{
+/* RECON: unverified */ {
     typedef void (BF2_PARTICLE_GEOMETRY_CALL* Function)(void*, const Mat4*);
     geometry_part::slot<Function>(geometry, 0x50, 0x50)(geometry, transform);
 }
 
 void* getNextGeometry(void* geometry)
-{
+/* RECON: unverified */ {
     typedef void* (BF2_PARTICLE_GEOMETRY_CALL* Function)(void*);
     return geometry_part::slot<Function>(geometry, 0xCC, 0xD0)(geometry);
 }
@@ -167,19 +167,19 @@ void* getNextGeometry(void* geometry)
  
  
 IBase* geometryTemplateManagerGetTemplate(IBase* manager, const std::string& name)
-{
+/* RECON: unverified */ {
     typedef IBase* (BF2_PARTICLE_GEOMETRY_CALL* Function)(void*, const std::string&);
     return geometry_part::slot<Function>(manager, 0x18, 0x18)(manager, name);
 }
 
 IBase* geometryTemplateCreateInstance(IBase* geometryTemplate)
-{
+/* RECON: unverified */ {
     typedef IBase* (BF2_PARTICLE_GEOMETRY_CALL* Function)(void*);
     return geometry_part::slot<Function>(geometryTemplate, 0x24, 0x24)(geometryTemplate);
 }
 
 void geometryTemplateSetUsedOnTransparentSurface(IBase* geometryTemplate, bool value)
-{
+/* RECON: unverified */ {
      
      
     typedef void (BF2_PARTICLE_GEOMETRY_CALL* Function)(void*, int);
@@ -187,7 +187,7 @@ void geometryTemplateSetUsedOnTransparentSurface(IBase* geometryTemplate, bool v
 }
 
 bool geometryTemplateGetUsedOnTransparentSurface(IBase* geometryTemplate)
-{
+/* RECON: unverified */ {
     typedef bool (BF2_PARTICLE_GEOMETRY_CALL* Function)(void*);
     return geometry_part::slot<Function>(geometryTemplate, 0x4C, 0x4C)(geometryTemplate);
 }
@@ -217,7 +217,7 @@ Particle::Particle(const ParticleTemplate* objectTemplate)
       m_geometryPart(-1),                           
       m_assignedGeometryPart(-1),                   
       m_randomizeGeomPart(false)                    
-{
+/* RECON: different 33:52390 33:53239 */ {
     ++mNoParticlesDebug;
 
      
@@ -289,7 +289,7 @@ Particle::Particle(const ParticleTemplate* objectTemplate)
  
  
 Particle::~Particle()
-{
+/* RECON: different 33:25140 33:29785 33:45137 */ {
     if (m_lightSource)
         m_lightSource->destroy(true);                                    
     --mNoParticlesDebug;
@@ -325,7 +325,7 @@ void* Particle::queryInterface(unsigned int iid) const
  
  
 void Particle::init()
-{
+/* RECON: different 33:57192 */ {
     const ParticleTemplate* const objectTemplate = static_cast<const ParticleTemplate*>(m_template);
     if (m_geometryPart == -1)
         m_geometryPart = objectTemplate->m_geometryPart;                
@@ -436,7 +436,7 @@ void Particle::handleMessage(TemplateMessage message, IPlayer*, bool)
  
  
 void Particle::updateGeometry()
-{
+/* RECON: different 33:12406 */ {
     if (!m_geometry)
         return;
     int geometryPart = m_geometryPart;              
@@ -479,7 +479,7 @@ void Particle::handleFrameUpdate(float)
  
  
 void Particle::handleUpdate(float deltaTime, unsigned int)
-{
+/* RECON: different 33:65938 */ {
     const ParticleTemplate* const objectTemplate = static_cast<const ParticleTemplate*>(m_template);
 
     float lifeFraction = 0.0f;                      
@@ -584,7 +584,7 @@ void Particle::handleUpdate(float deltaTime, unsigned int)
 bool Particle::handleCollision(IObject* other, const Vec3&, const Vec3& normal, const Vec3& contact,
                                int firstMaterial, int secondMaterial, CollisionFaceInfo*,
                                CollisionFaceInfo*)
-{
+/* RECON: different 33:21619 */ {
     if (m_emitterId != 0xFFFFFFFFu)
     {
         const std::map<unsigned int, IObject*>& objects =
@@ -647,3 +647,29 @@ int Particle::getMaterial() const
 }  
 }  
 }  
+/* RECON: missing 33:10516 _ZThn48_N4dice3hfe5world16ParticleTemplate11getGeometryEv */
+/* RECON: missing 33:11287 _ZThn8_N4dice3hfe5world16ParticleTemplate10makeScriptEPNS0_2io7IStreamE */
+/* RECON: missing 33:12479 dice::hfe::world::ParticleTemplate::addRef */
+/* RECON: missing 33:14461 dice::hfe::world::ParticleTemplate::queryInterface */
+/* RECON: missing 33:15428 dice::hfe::world::ParticleTemplate::~ParticleTemplate */
+/* RECON: missing 33:15573 _ZThn48_N4dice3hfe5world16ParticleTemplate6getRefEv */
+/* RECON: missing 33:16232 dice::hfe::world::ParticleTemplate::getCollisionMesh */
+/* RECON: missing 33:16408 _ZThn48_N4dice3hfe5world16ParticleTemplate7releaseEv */
+/* RECON: missing 33:16698 _ZThn48_N4dice3hfe5world16ParticleTemplate11setGeometryERKSs */
+/* RECON: missing 33:21461 dice::hfe::world::ParticleTemplate::setMaterial */
+/* RECON: missing 33:21973 dice::hfe::world::ParticleTemplate::getRef */
+/* RECON: missing 33:22119 dice::hfe::world::ParticleTemplate::queryImplementation */
+/* RECON: missing 33:22268 _ZThn8_N4dice3hfe5world16ParticleTemplate6getRefEv */
+/* RECON: missing 33:26041 dice::hfe::world::ParticleTemplate::setGeometryPart */
+/* RECON: missing 33:26867 dice::hfe::world::ParticleTemplate::setGeometry */
+/* RECON: missing 33:26938 dice::hfe::world::ParticleTemplate::getGeometry */
+/* RECON: missing 33:28322 _ZThn8_NK4dice3hfe5world16ParticleTemplate14queryInterfaceEj */
+/* RECON: missing 33:28744 _ZThn8_N4dice3hfe5world16ParticleTemplate6addRefEv */
+/* RECON: missing 33:35594 dice::hfe::world::ParticleTemplate::~ParticleTemplate */
+/* RECON: missing 33:45978 dice::hfe::world::ParticleTemplate::setCollisionPart */
+/* RECON: missing 33:48070 dice::hfe::world::ParticleTemplate::release */
+/* RECON: missing 33:52598 dice::hfe::world::ParticleTemplate::getClassID */
+/* RECON: missing 33:57893 _ZThn8_N4dice3hfe5world16ParticleTemplate7releaseEv */
+/* RECON: missing 33:58490 dice::hfe::world::ParticleTemplate::getMaterialVector */
+/* RECON: missing 33:60512 _ZThn48_N4dice3hfe5world16ParticleTemplate6addRefEv */
+/* RECON: missing 33:60674 _ZThn48_NK4dice3hfe5world16ParticleTemplate14queryInterfaceEj */

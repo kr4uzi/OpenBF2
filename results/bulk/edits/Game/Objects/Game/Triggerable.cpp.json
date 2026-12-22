@@ -3,6 +3,26 @@
     {
       "new": "    int result = m_refCount; --result; m_refCount = result;\n",
       "old": "    const int result = --m_refCount;\n"
+    },
+    {
+      "new": "namespace dice { namespace hfe { namespace world {\nint triggerId = 0;\nnamespace {\n",
+      "old": "namespace dice { namespace hfe { namespace world {\nnamespace {\n \nint nextTriggerableId = 0;\n"
+    },
+    {
+      "new": "    : Bundle(objectTemplate), m_refCount(1), m_template(objectTemplate),\n      m_startupSound(0), m_finishedSound(0), m_bool16C(false)\n{\n    m_id = triggerId++;\n    m_float14C = 5.0f;\n    updateFlags(0x4000, 0);\n",
+      "old": "    : Bundle(objectTemplate), m_refCount(1), m_template(objectTemplate),\n      m_id(nextTriggerableId++), m_float14C(5.0f),\n      m_startupSound(0), m_finishedSound(0), m_bool16C(false)\n{\n     \n    updateFlags(0x4000, 0);\n"
+    },
+    {
+      "new": "void Triggerable::resetTriggerTargets()\n{\n    TriggerableManager* manager = TriggerableManager::m_instance;\n",
+      "old": "void Triggerable::resetTriggerTargets()\n{\n    TriggerableManager* manager = triggerableManager;\n"
+    },
+    {
+      "new": "void Triggerable::refresh()\n{\n    TriggerableManager* manager = TriggerableManager::m_instance;\n",
+      "old": "void Triggerable::refresh()\n{\n    TriggerableManager* manager = triggerableManager;\n"
+    },
+    {
+      "new": "    bool stopped = true;\n    TriggerableManager* manager = TriggerableManager::m_instance;\n",
+      "old": "    bool stopped = true;\n    TriggerableManager* manager = triggerableManager;\n"
     }
   ],
   "version": 1

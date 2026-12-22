@@ -1,4 +1,4 @@
-#line 1 "Game/Objects/Weapons/DeviationComponents/DeviationComp.cpp"
+/* RECON: partial 33:2316 */ #line 1 "Game/Objects/Weapons/DeviationComponents/DeviationComp.cpp"
  
  
  
@@ -37,7 +37,7 @@ DeviationComp::DeviationComp(DeviationCompTemplate* objectTemplate)
     , m_cachedDeviationY(0.0f)
     , m_random()
     , m_template(objectTemplate)
-{
+/* RECON: different 33:28687 33:50802 */ {
      
      
     m_refCount = 1;
@@ -62,7 +62,7 @@ DeviationComp::DeviationComp(DeviationCompTemplate* objectTemplate)
 
  
 DeviationComp::~DeviationComp()
-{
+/* RECON: different 33:30134 33:35559 33:50057 */ {
 }
 
 unsigned int DeviationComp::getInterfaceID() const { return IID_IWeaponDeviationComp; }
@@ -77,7 +77,7 @@ bool DeviationComp::requestFire(bool, bool) { return true; }
  
  
 void DeviationComp::postFire(WeaponFireEvent& event)
-{
+/* RECON: different 33:65349 */ {
     IObject* const projectile = event.projectile;
     if (!projectile)
         return;
@@ -241,7 +241,7 @@ void DeviationComp::pickup() {}
 void DeviationComp::reset() {}
 void DeviationComp::updateDeviation(io::PlayerInput, bool, bool) {}
 void DeviationComp::setZoom(int) {}
-Vec3 DeviationComp::deviatePosition(Vec3&, int) { return Vec3::getZero(); }
+Vec3 DeviationComp::deviatePosition(Vec3&, int) /* RECON: different 33:44066 */ { return Vec3::getZero(); }
 void DeviationComp::setProjectileDeviationFixed(Vec3&, int) {}
 float DeviationComp::getMinDeviation() const { return m_template->getMinDev(); }
 float DeviationComp::getMaxDeviation() const { return 0.0f; }
@@ -250,3 +250,15 @@ float DeviationComp::getDeviation() const { return m_deviation; }
 }  
 }  
 }  
+/* RECON: missing 33:19256 dice::hfe::world::DeviationCompTemplate::getInterfaceID */
+/* RECON: missing 33:23571 dice::hfe::world::DeviationCompTemplate::objectCreated */
+/* RECON: missing 33:24675 dice::hfe::world::DeviationCompTemplate::getClassID */
+/* RECON: missing 33:25304 dice::hfe::world::DeviationCompTemplate::createComponent */
+/* RECON: missing 33:29708 dice::hfe::world::DeviationCompTemplate::setTemplate */
+/* RECON: missing 33:36300 dice::hfe::world::IWeaponDeviationComp::~IWeaponDeviationComp */
+/* RECON: missing 33:46199 dice::hfe::world::DeviationCompTemplate::objectDestroyed */
+/* RECON: missing 33:47301 dice::hfe::world::DeviationCompTemplate::~DeviationCompTemplate */
+/* RECON: missing 33:53871 dice::hfe::world::DeviationCompTemplate::~DeviationCompTemplate */
+/* RECON: missing 33:56764 dice::hfe::world::IWeaponDeviationComp::~IWeaponDeviationComp */
+/* RECON: missing 33:60672 _ZThn4_N4dice3hfe5world21DeviationCompTemplate10makeScriptEPNS0_2io7IStreamE */
+/* RECON: missing 33:64975 dice::hfe::world::DeviationCompTemplate::queryImplementation */

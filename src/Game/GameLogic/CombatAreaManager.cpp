@@ -1,4 +1,4 @@
-#line 1 "Game/GameLogic/CombatAreaManager.cpp"
+/* RECON: partial 33:958 */ #line 1 "Game/GameLogic/CombatAreaManager.cpp"
  
 #include "CombatAreaManager.h"
 #include "CombatArea.h"
@@ -30,7 +30,7 @@ CombatAreaManager::CombatAreaManager()
     , m_defaultDamage(20.0f)
     , m_vehicleDamage()
     , m_vehicleTimers()
-{
+/* RECON: different 33:41655 33:51614 */ {
     m_vehicleTimers.insert(std::make_pair(static_cast<world::VehicleCategory>(0), 10.0f));
     m_vehicleTimers.insert(std::make_pair(static_cast<world::VehicleCategory>(2), 10.0f));
 
@@ -40,7 +40,7 @@ CombatAreaManager::CombatAreaManager()
 
  
 CombatAreaManager::~CombatAreaManager()
-{
+/* RECON: different 33:13609 33:61905 */ {
     for (unsigned int i = 0; i < m_areas.size(); ++i)
     {
         CombatArea* area = m_areas[i];
@@ -57,7 +57,7 @@ CombatAreaManager::~CombatAreaManager()
  
  
 void CombatAreaManager::reset()
-{
+/* RECON: different 33:37978 */ {
     for (unsigned int i = 0; i < m_areas.size(); ++i)
     {
         CombatArea* area = m_areas[i];
@@ -81,7 +81,7 @@ void CombatAreaManager::reset()
  
  
 bool CombatAreaManager::isPlayerInside(world::IPlayer* player)
-{
+/* RECON: different 33:33559 */ {
     if (!player)
         return false;
 
@@ -152,7 +152,7 @@ bool CombatAreaManager::isPlayerInside(world::IPlayer* player)
  
  
 float CombatAreaManager::getTimeAllowedOutside(world::IObject* object)
-{
+/* RECON: different 33:14484 */ {
     if (!object)
         return m_defaultTimeAllowedOutside;
 
@@ -181,7 +181,7 @@ float CombatAreaManager::getTimeAllowedOutside(world::IObject* object)
  
  
 float CombatAreaManager::getDamage(world::IObject* object)
-{
+/* RECON: different 33:54486 */ {
     if (!object)
         return m_defaultDamage;
 
@@ -205,7 +205,7 @@ float CombatAreaManager::getDamage(world::IObject* object)
  
  
 CombatArea* CombatAreaManager::createCombatArea(const std::string& name)
-{
+/* RECON: different 33:44223 */ {
     for (unsigned int i = 0; i < m_areas.size(); ++i)
     {
         if (compareIgnoreCase(name, m_areas[i]->m_name) == 0)
@@ -236,7 +236,7 @@ CombatArea* CombatAreaManager::createCombatArea(const std::string& name)
  
  
 CombatArea* CombatAreaManager::setActiveCombatArea(const std::string& name)
-{
+/* RECON: different 33:44698 */ {
     for (unsigned int i = 0; i < m_areas.size(); ++i)
     {
         if (compareIgnoreCase(name, m_areas[i]->m_name) == 0)
@@ -253,7 +253,7 @@ CombatArea* CombatAreaManager::setActiveCombatArea(const std::string& name)
  
  
 void CombatAreaManager::deleteActiveCombatArea()
-{
+/* RECON: different 33:15036 */ {
     if (!m_activeArea)
         return;
 
@@ -304,7 +304,7 @@ void CombatAreaManager::addVehicleTimer(world::VehicleCategory vehicleCategory, 
  
  
 bool CombatAreaManager::getAiCombatAreas(std::vector<CombatArea*>& areas) const
-{
+/* RECON: different 33:60671 */ {
     for (unsigned int i = 0; i < m_areas.size(); ++i)
         if (m_areas[i]->m_usedByPathFinding)
             areas.push_back(m_areas[i]);
@@ -314,7 +314,7 @@ bool CombatAreaManager::getAiCombatAreas(std::vector<CombatArea*>& areas) const
  
 bool CombatAreaManager::isAiPositionInside(const Vec3& position,
                                          const std::vector<CombatArea*>& areas) const
-{
+/* RECON: different 33:62885 */ {
     bool anyInclusion = false;
     bool inside = false;
     for (unsigned int i = 0; i < areas.size(); ++i)
@@ -358,7 +358,7 @@ bool CombatAreaManager::isAiPositionInside(const Vec3& position,
 
  
 float CombatAreaManager::calculateCircumferenceSqrs(CombatArea* area) const
-{
+/* RECON: different 33:67287 */ {
     if (area->m_points.empty())
         return -1.0f;
     float sum = 0.0f;

@@ -1,4 +1,4 @@
-#line 1 "Game/GameServer/ServerInfo.cpp"
+/* RECON: partial 33:135 */ #line 1 "Game/GameServer/ServerInfo.cpp"
  
 
 #include "ServerInfo.h"
@@ -14,7 +14,7 @@ namespace hfe {
  
 ServerInfoBlock::ServerInfoBlock()
     : gameName("bf2")
-{
+/* RECON: different 33:33634 33:59011 */ {
     requestResponse = 0;
     voipEnabled = 0;
     allowNoseCam = 0;
@@ -52,7 +52,7 @@ ServerInfoBlock::ServerInfoBlock()
 
  
 ServerInfo* ServerInfo::instance()
-{
+/* RECON: different 33:16556 */ {
     static ServerInfo s_instance;
     return &s_instance;
 }
@@ -65,7 +65,7 @@ ServerInfo::ServerInfo()
  
  
 ServerInfo::~ServerInfo()
-{
+/* RECON: unverified */ {
 }
 
 const std::string& ServerInfo::getWelcomeMsg(int index) const
@@ -78,7 +78,7 @@ const std::string& ServerInfo::getWelcomeMsg(int index) const
  
  
 void ServerInfo::setWelcomeMsg(int index, const std::string& message)
-{
+/* RECON: different 33:65470 */ {
     if (static_cast<unsigned int>(index) > 2)
         return;
     const unsigned int count = static_cast<unsigned int>(index) + 1;
@@ -108,28 +108,28 @@ void ServerInfo::internalSetDirty()     { m_dirty = true; }
 
  
 void ServerInfo::getDataBlock(const void** outData, unsigned int* outSize, bool full)
-{
+/* RECON: different 33:68275 */ {
     generateDataBlock(full);
     *outData = m_dataBlock.empty() ? 0 : &m_dataBlock[0];
     *outSize = static_cast<unsigned int>(m_dataBlock.size());
 }
 
-unsigned char ServerInfo::getRequestResponse() const { return m_block.requestResponse; }
+unsigned char ServerInfo::getRequestResponse() const /* RECON: unverified */ { return m_block.requestResponse; }
 
  
 namespace {
 inline void writeBool(io::BitStream& stream, bool value)
-{
+/* RECON: unverified */ {
     int bit = value ? 1 : 0;
     stream.writeBits(&bit, 1);
 }
 inline void writeU16(io::BitStream& stream, unsigned short value)
-{
+/* RECON: unverified */ {
     unsigned short v = value;
     stream.writeBits(&v, 16);
 }
 inline void writeSigned(io::BitStream& stream, int value)
-{
+/* RECON: unverified */ {
     if (value < 0)
     {
         int sign = 1;
@@ -146,7 +146,7 @@ inline void writeSigned(io::BitStream& stream, int value)
     }
 }
 inline void writeString(io::BitStream& stream, const std::string& text)
-{
+/* RECON: unverified */ {
     writeU16(stream, (unsigned short)text.size());
     stream.writeBits(text.c_str(), 8 * (unsigned int)text.size());    
 }
@@ -154,25 +154,25 @@ inline void writeString(io::BitStream& stream, const std::string& text)
  
  
 inline bool readBool(io::BitStream& stream)
-{
+/* RECON: unverified */ {
     int bit = 0;
     stream.readBits(&bit, 1);
     return bit == 1;
 }
 inline unsigned short readU16(io::BitStream& stream)
-{
+/* RECON: unverified */ {
     int value = 0;
     stream.readBits(&value, 16);
     return static_cast<unsigned short>(value);
 }
 inline unsigned int readU32(io::BitStream& stream)
-{
+/* RECON: unverified */ {
     int value = 0;
     stream.readBits(&value, 32);
     return static_cast<unsigned int>(value);
 }
 inline int readSigned(io::BitStream& stream)                     
-{
+/* RECON: unverified */ {
     int sign = 0;
     stream.readBits(&sign, 1);
     int magnitude = 0;
@@ -183,7 +183,7 @@ inline int readSigned(io::BitStream& stream)
  
  
 inline void readString(io::BitStream& stream, std::string& out)
-{
+/* RECON: unverified */ {
     const unsigned short length = readU16(stream);
     if (length)
     {
@@ -197,7 +197,7 @@ inline void readString(io::BitStream& stream, std::string& out)
 }  
 
 void ServerInfo::generateDataBlock(bool full)
-{
+/* RECON: different 33:17175 */ {
     m_dataBlock.resize(895);                          
 
      
@@ -293,7 +293,7 @@ void ServerInfo::generateDataBlock(bool full)
  
  
 void ServerInfo::updateFromDataBlock(const unsigned char* data, unsigned int size)
-{
+/* RECON: different 33:11453 */ {
     io::BitStream stream(const_cast<unsigned char*>(data), size);
     stream.setReadMode();                             
     stream.setBitSize(8 * size);

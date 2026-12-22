@@ -1,4 +1,4 @@
-#line 1 "Animation/BoneAnimation/Ik2bSolver/AwMath.h"
+/* RECON: partial */ #line 1 "Animation/BoneAnimation/Ik2bSolver/AwMath.h"
  
  
 
@@ -16,17 +16,17 @@ static const double kDoubleEpsilonSqr = 1.0e-20;
 static const double kEpsilon          = 1.0e-5;
 
 inline double absoluteValue(double value)
-{
+/* RECON: unverified */ {
     return value < 0.0 ? -value : value;
 }
 
 inline bool equivalent(double lhs, double rhs, double tolerance = kDoubleEpsilon)
-{
+/* RECON: unverified */ {
     return absoluteValue(lhs - rhs) <= tolerance;
 }
 
 inline double clamp(double value, double minimum, double maximum)
-{
+/* RECON: unverified */ {
     return value < minimum ? minimum : (value > maximum ? maximum : value);
 }
 

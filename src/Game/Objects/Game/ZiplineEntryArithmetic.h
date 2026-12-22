@@ -1,4 +1,4 @@
-#line 1 "Game/Objects/Game/ZiplineEntryArithmetic.h"
+/* RECON: partial */ #line 1 "Game/Objects/Game/ZiplineEntryArithmetic.h"
  
 #pragma once
 #include "../../../Platform/X87Compat.h"
@@ -7,14 +7,14 @@
 namespace dice { namespace hfe { namespace world { namespace zipline_entry_arithmetic {
 
 inline float squaredDifference(const Vec3& a,const Vec3& b)
-{
+/* RECON: unverified */ {
     const float x=(((a.x))-((b.x))), y=(((a.y))-((b.y))), z=(((a.z))-((b.z)));
     return ((((z)*(z)))+(((((y)*(y)))+(((x)*(x))))));
 }
  
  
 inline float segmentDistance(const Vec3& start,const Vec3& end,const Vec3& from)
-{
+/* RECON: unverified */ {
     const float squared=squaredDifference(end,start);
     if ((((1.1920929e-7f))>(squared))) return (-1);
     const float x=(((end.x))-((start.x))), y=(((end.y))-((start.y))), z=(((end.z))-((start.z)));
@@ -27,6 +27,6 @@ inline float segmentDistance(const Vec3& start,const Vec3& end,const Vec3& from)
 }
  
 inline bool longEnough(const Vec3& start,const Vec3& end,float minimum)
-{ return !(((((minimum))*((minimum))))>(squaredDifference(end,start))); }
+/* RECON: unverified */ { return !(((((minimum))*((minimum))))>(squaredDifference(end,start))); }
 } } } }
 #endif

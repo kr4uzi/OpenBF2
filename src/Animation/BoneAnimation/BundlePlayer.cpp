@@ -1,4 +1,4 @@
-#line 1 "Animation/BoneAnimation/BundlePlayer.cpp"
+/* RECON: partial 33:3190 */ #line 1 "Animation/BoneAnimation/BundlePlayer.cpp"
 
  
 
@@ -140,7 +140,7 @@ bool BundlePlayer::isFadingOut() const
  
 
 bool BundlePlayer::update(hfe::world::IObject* object, float dt)
-{
+/* RECON: different 33:37677 */ {
     Bundle* bundle = m_bundle;
 
      
@@ -340,7 +340,7 @@ bool BundlePlayer::update(hfe::world::IObject* object, float dt)
  
 
 void BundlePlayer::applyAnimations(Skeleton* skeleton)
-{
+/* RECON: different 33:19861 */ {
     if (getSlerpFactor() <= 0.0f)
         return;
 
@@ -424,7 +424,7 @@ void BundlePlayer::applyAnimations(Skeleton* skeleton)
 
 bool BundlePlayer::applyAnimationOnSkeleton(Skeleton* skeleton, BoneAnimation* animation,
                                             float start, float weight)
-{
+/* RECON: different 33:33934 */ {
     const float factor = getSlerpFactor() * weight;
     if (factor > 0.0f)
     {

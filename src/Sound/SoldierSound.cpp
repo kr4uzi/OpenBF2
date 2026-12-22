@@ -1,4 +1,4 @@
-#line 1 "Sound/SoldierSound.cpp"
+/* RECON: partial 33:4117 */ #line 1 "Sound/SoldierSound.cpp"
  
 
 #include "SoldierSound.h"
@@ -37,7 +37,7 @@ namespace world { extern IBase* materialManager; }
 
  
 void SoldierSound::initTemplates(world::SimpleObjectTemplate* objectTemplate)
-{
+/* RECON: different 33:35685 */ {
     const char* const names[] = { "Death", "Revive", "Swim", "Swim_Still", "Swim_Sprint" };
     for (int i = 0; i < 5; ++i)
     {
@@ -59,7 +59,7 @@ SoldierSound::SoldierSound(world::Soldier* soldier)
     , m_movementSpeedEvaluator(0.0f)
     , m_phaseLatch(true)
     , m_drowningPlaying(false)
-{
+/* RECON: different 33:52155 */ {
     for (int i = 0; i < 9; ++i)
         m_sounds[i] = 0;
 
@@ -94,7 +94,7 @@ SoldierSound::SoldierSound(world::Soldier* soldier)
  
  
 SoldierSound::~SoldierSound()
-{
+/* RECON: different 33:13468 33:18108 33:33108 */ {
     for (int i = 0; i < 9; ++i)
     {
         if (m_sounds[i])
@@ -161,7 +161,7 @@ void SoldierSound::playJumpSample()
  
 
 bool SoldierSound::allowMovementSounds() const
-{
+/* RECON: different 33:12684 */ {
     if (!m_soldier->getOccupingPlayer())                                 
         return false;
     if (!m_soldier->getParent())                                         
@@ -201,7 +201,7 @@ void SoldierSound::revive()
  
 
 void SoldierSound::update(float  , int* outMaterial)
-{
+/* RECON: different 33:55154 */ {
     float animationLength = 0.0f;
     float animationTime = 0.0f;
     if (outMaterial)
@@ -338,7 +338,7 @@ void SoldierSound::update(float  , int* outMaterial)
  
  
 void SoldierSound::updateContactMaterial(int material)
-{
+/* RECON: different 33:20012 */ {
     if (material == m_lastMaterial)
         return;
 
@@ -383,7 +383,7 @@ void SoldierSound::updateContactMaterial(int material)
  
  
 void SoldierSound::dieHit(int material, float  )
-{
+/* RECON: different 33:49728 */ {
     ISound* const sound = static_cast<ISound*>(
         static_cast<world::MaterialManager*>(world::materialManager)
             ->getSound(5500u, static_cast<unsigned int>(material), 4, false));
@@ -393,7 +393,7 @@ void SoldierSound::dieHit(int material, float  )
 
  
 void SoldierSound::bulletFlyBy(int material, const Vec3& at)
-{
+/* RECON: different 33:62606 */ {
     if (!m_soldier->getOccupingPlayer())
         return;
     if (!m_soldier->getOccupingPlayer()->hasFirstPersonView())
@@ -413,7 +413,7 @@ void SoldierSound::bulletFlyBy(int material, const Vec3& at)
  
 
 void SoldierSound::playDrowningSound()
-{
+/* RECON: different 33:61212 */ {
     if (m_drowningPlaying)
         return;
     g_bfSound->playSound(std::string("S_Drowning"));                     
@@ -422,7 +422,7 @@ void SoldierSound::playDrowningSound()
 
  
 void SoldierSound::stopDrowningSound()
-{
+/* RECON: different 33:25958 */ {
     if (!m_drowningPlaying)
         return;
     g_bfSound->stopSound(std::string("S_Drowning"));                     
@@ -436,7 +436,7 @@ void SoldierSound::stopDrowningSound()
 
  
 Vec3 SoldierSound::getSwimStrokePos(bool leftStroke) const
-{
+/* RECON: unverified */ {
     Vec3 pos;
     pos.x = leftStroke ? -0.05f : 0.05f;
     pos.y = 0.0f;

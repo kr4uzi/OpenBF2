@@ -1,4 +1,4 @@
-#line 1 "External/GameSpy/gp/gpiUnique.c"
+/* RECON: partial 33:5364 */ #line 1 "External/GameSpy/gp/gpiUnique.c"
 /*
 gpiUnique.c
 GameSpy Presence SDK 
@@ -25,7 +25,7 @@ gpiSendRegisterUniqueNick(
   const char cdkey[GP_CDKEY_LEN],
   int operationid
 )
-{
+/* RECON: unverified */ {
 	GPIConnection * iconnection = (GPIConnection*)*connection;
 
 	gpiAppendStringToBuffer(connection, &iconnection->outputBuffer, "\\registernick\\\\sesskey\\");
@@ -54,7 +54,7 @@ GPResult gpiRegisterUniqueNick(
   GPCallback callback,
   void * param
 )
-{
+/* RECON: different 33:61161 */ {
 	GPIOperation * operation = NULL;
 	GPResult result;
 
@@ -128,7 +128,7 @@ gpiSendRegisterCdKey(
   const char cdkey[GP_CDKEY_LEN],
   int operationid
 )
-{
+/* RECON: unverified */ {
 	GPIConnection * iconnection = (GPIConnection*)*connection;
 
 	// Encrypt the cdkey (xor with random values)
@@ -170,7 +170,7 @@ GPResult gpiRegisterCdKey(
   GPCallback callback,
   void * param
 )
-{
+/* RECON: unverified */ {
 	GPIOperation * operation = NULL;
 	GPResult result;
 
@@ -199,7 +199,7 @@ GPResult gpiProcessRegisterCdKey(
   GPIOperation * operation,
   const char * input
 )
-{
+/* RECON: unverified */ {
 	GPICallback callback;
 
 	// Check for an error.

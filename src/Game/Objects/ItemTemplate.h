@@ -1,4 +1,4 @@
-#line 1 "Game/Objects/ItemTemplate.h"
+/* RECON: partial */ #line 1 "Game/Objects/ItemTemplate.h"
  
  
 
@@ -29,7 +29,7 @@ public:
     virtual void* queryImplementation(unsigned int cid);    
      
      
-    virtual IObject* createObject() const { return new Item(this); }
+    virtual IObject* createObject() const /* RECON: unverified */ { return new Item(this); }
 
     virtual void setItemIndex(int itemIndex);
     virtual int getItemIndex() const;

@@ -1,4 +1,4 @@
-#line 1 "Game/Objects/Networkables/ControlPointNetworkable.cpp"
+/* RECON: partial 33:2151 */ #line 1 "Game/Objects/Networkables/ControlPointNetworkable.cpp"
  
 
 #include "ControlPointNetworkable.h"
@@ -21,7 +21,7 @@ namespace hfe {
  
 namespace {
 Vec3 statsColour()
-{
+/* RECON: unverified */ {
     Vec3 c; c.x = 255.0f; c.y = 200.0f; c.z = 240.0f;
     return c;
 }
@@ -32,7 +32,7 @@ io::RegistredNetworkStats ControlPointNetworkable::m_stats("ControlPointNetworka
  
  
 IBase* ControlPointNetworkable::create(unsigned int iid, IBase* outer)
-{
+/* RECON: different 33:60943 */ {
     if (outer)
         return 0;
     ControlPointNetworkable* self = new ControlPointNetworkable();
@@ -43,7 +43,7 @@ IBase* ControlPointNetworkable::create(unsigned int iid, IBase* outer)
 }
 
 ControlPointNetworkable::ControlPointNetworkable()
-{
+/* RECON: unverified */ {
     m_refCount     = 1;                               
     m_baselines    = 0;                               
     m_controlPoint = 0;                               
@@ -51,7 +51,7 @@ ControlPointNetworkable::ControlPointNetworkable()
 
  
 ControlPointNetworkable::~ControlPointNetworkable()
-{
+/* RECON: different 33:28556 33:58169 33:63364 */ {
     if (m_baselines)
     {
         delete[] m_baselines;
@@ -64,7 +64,7 @@ ControlPointNetworkable::~ControlPointNetworkable()
 void ControlPointNetworkable::addRef() { ++m_refCount; }
 int  ControlPointNetworkable::getRef() { return m_refCount; }
 int  ControlPointNetworkable::release()
-{
+/* RECON: different 33:22148 */ {
     const bool last = (m_refCount == 1);
     int r = m_refCount; --r; m_refCount = r;
     if (last)
@@ -74,7 +74,7 @@ int  ControlPointNetworkable::release()
 
  
 void* ControlPointNetworkable::queryInterface(unsigned int iid) const
-{
+/* RECON: different 33:24411 */ {
     ControlPointNetworkable* self = const_cast<ControlPointNetworkable*>(this);
     if (iid == IID_IBase || iid == io::IID_INetworkable)
         return static_cast<io::INetworkable*>(self);
@@ -86,7 +86,7 @@ void* ControlPointNetworkable::queryInterface(unsigned int iid) const
  
  
 bool ControlPointNetworkable::init(void* object)
-{
+/* RECON: different 33:34477 */ {
     world::IObject* iobject = static_cast<world::IObject*>(object);
     m_object = iobject;                                                           
     io::INetworkableObject* self =
@@ -119,7 +119,7 @@ bool ControlPointNetworkable::init(void* object)
  
  
 void ControlPointNetworkable::updateStateMask(unsigned int* stateMask)
-{
+/* RECON: different 33:27380 */ {
     world::ControlPoint* cp = m_controlPoint;
     BaseLine* ring = m_baselines;
 
@@ -154,7 +154,7 @@ void ControlPointNetworkable::updateStateMask(unsigned int* stateMask)
 namespace {
  
 void writeSigned3(io::BitStream& stream, int value)
-{
+/* RECON: unverified */ {
     unsigned int sign; unsigned int magnitude;
     if (value < 0) { sign = 1; magnitude = 0u-static_cast<unsigned int>(value); }
     else           { sign = 0; magnitude = static_cast<unsigned int>(value); }
@@ -162,13 +162,13 @@ void writeSigned3(io::BitStream& stream, int value)
     stream.writeBits(&magnitude, 3);
 }
 void writeFlag3(io::BitStream& stream, bool value)    
-{
+/* RECON: unverified */ {
     unsigned int zero = 0; unsigned int v = value ? 1u : 0u;
     stream.writeBits(&zero, 1);
     stream.writeBits(&v, 3);
 }
 void writeUnit16(io::BitStream& stream, float value)    
-{
+/* RECON: unverified */ {
 #if DEDICATED && !defined(_MSC_VER)
     unsigned int q=control_point_state_arithmetic::pack(value);
 #else
@@ -184,7 +184,7 @@ void writeUnit16(io::BitStream& stream, float value)
  
  
 float readUnit16(io::BitStream& stream,bool storedMagnitude)
-{
+/* RECON: unverified */ {
     unsigned int q = 0;
     stream.readBits(&q, 16);
 #if DEDICATED && !defined(_MSC_VER)
@@ -198,7 +198,7 @@ float readUnit16(io::BitStream& stream,bool storedMagnitude)
 #endif
 }
 int readSigned3(io::BitStream& stream)
-{
+/* RECON: unverified */ {
     unsigned int sign = 0; unsigned int magnitude = 0;
     stream.readBits(&sign, 1);
     stream.readBits(&magnitude, 3);
@@ -208,7 +208,7 @@ int readSigned3(io::BitStream& stream)
 
 bool ControlPointNetworkable::getNetUpdate(io::BitStream& stream, io::BaseLineData*  ,
                                            unsigned int stateMask, int  )
-{
+/* RECON: different 33:37784 */ {
     m_updateStartBitPos = stream.getBitPosition();                                
     unsigned int mask = stateMask;
     stream.writeBits(&mask, 7);
@@ -234,7 +234,7 @@ bool ControlPointNetworkable::getNetUpdate(io::BitStream& stream, io::BaseLineDa
  
 void ControlPointNetworkable::setNetUpdate(io::BitStream& stream, float  , bool ghostActive,
                                            io::BaseLineData*  , int  )
-{
+/* RECON: different 33:66230 */ {
     m_updateStartBitPos = stream.getBitPosition();                                
     unsigned int mask = 0;
     makeRoomForNextUpdate(ghostActive);
@@ -281,7 +281,7 @@ void ControlPointNetworkable::setNetUpdate(io::BitStream& stream, float  , bool 
 unsigned int ControlPointNetworkable::getMinimumBitSize() const { return 6; }
 
 io::UpdateInterval ControlPointNetworkable::getAverageUpdateDeltaTime() const
-{
+/* RECON: different 33:42276 */ {
 #if DEDICATED && !defined(_MSC_VER)
     if (!m_count) return (0);
     return state_history_arithmetic::interval(m_baselines[m_head].time,m_baselines[m_tail].time,static_cast<unsigned>(m_count));

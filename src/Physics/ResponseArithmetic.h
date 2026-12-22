@@ -1,4 +1,4 @@
-#line 1 "Physics/ResponseArithmetic.h"
+/* RECON: partial */ #line 1 "Physics/ResponseArithmetic.h"
  
 #pragma once
 #include "MomentArithmetic.h"
@@ -9,25 +9,25 @@
 namespace dice { namespace hfe { namespace world { namespace response_arithmetic {
 using namespace moment_arithmetic;
 inline Vector plus(const Vector& a,const Vector& b)
-{ { Vector ret_={((a.x)+(b.x)),((a.y)+(b.y)),((a.z)+(b.z))}; return ret_; } }
+/* RECON: unverified */ { { Vector ret_={((a.x)+(b.x)),((a.y)+(b.y)),((a.z)+(b.z))}; return ret_; } }
 inline Vector minus(const Vector& a,const Vector& b)
-{ { Vector ret_={((a.x)-(b.x)),((a.y)-(b.y)),((a.z)-(b.z))}; return ret_; } }
+/* RECON: unverified */ { { Vector ret_={((a.x)-(b.x)),((a.y)-(b.y)),((a.z)-(b.z))}; return ret_; } }
 inline Vector times(const Vector& a,float b)
-{ { Vector ret_={((a.x)*(b)),((a.y)*(b)),((a.z)*(b))}; return ret_; } }
+/* RECON: unverified */ { { Vector ret_={((a.x)*(b)),((a.y)*(b)),((a.z)*(b))}; return ret_; } }
  
 inline float rotateLane(const Mat4& t,const Vec3& v,int i)
-{
+/* RECON: unverified */ {
     return (((((((t.m[4+i]))*((v.y))))+((((t.m[i]))*((v.x))))))+((((t.m[8+i]))*((v.z)))));
 }
 inline Vector rotate(const Mat4& t,const Vec3& v)
-{
+/* RECON: unverified */ {
     { Vector ret_={rotateLane(t,v,0),rotateLane(t,v,1),rotateLane(t,v,2)}; return ret_; }
 }
-inline Vector translation(const Mat4& t) { { Vector ret_={(t.m[12]),(t.m[13]),(t.m[14])}; return ret_; } }
-inline Vector transform(const Mat4& t,const Vec3& v) { return plus(rotate(t,v),translation(t)); }
+inline Vector translation(const Mat4& t) /* RECON: unverified */ { { Vector ret_={(t.m[12]),(t.m[13]),(t.m[14])}; return ret_; } }
+inline Vector transform(const Mat4& t,const Vec3& v) /* RECON: unverified */ { return plus(rotate(t,v),translation(t)); }
  
 inline Vector firstTreeVertex(const Mat4& t,const Vec3& v)
-{
+/* RECON: unverified */ {
     Vector out=transform(t,v);
     const float x=((float)((((t.m[0]))*((v.x)))));
     const float xy=((float)((((((t.m[4]))*((v.y))))+((x)))));
@@ -36,18 +36,18 @@ inline Vector firstTreeVertex(const Mat4& t,const Vec3& v)
 }
  
 inline float dot(const Vector& a,const Vector& b)
-{ return ((((((a.y)*(b.y)))+(((a.x)*(b.x)))))+(((a.z)*(b.z)))); }
+/* RECON: unverified */ { return ((((((a.y)*(b.y)))+(((a.x)*(b.x)))))+(((a.z)*(b.z)))); }
  
 inline void normalize(Vec3& v,float length)
-{
+/* RECON: unverified */ {
     if (((fabsf(((length)-((1)))))<((FLT_EPSILON)))) return;
     if (((fabsf(length))<((FLT_EPSILON)))) { v=Vec3(0,0,0); return; }
     v=stored(times(load(v),(((1))/(root(length)))));
 }
-inline void normalize(Vec3& v) { normalize(v,squaredXYZ(load(v))); }
+inline void normalize(Vec3& v) /* RECON: unverified */ { normalize(v,squaredXYZ(load(v))); }
  
 inline float clampedShare(float share,float minimum)
-{
+/* RECON: unverified */ {
     const float s=(share),low=(minimum),high=(((1))-(low));
     if (((low)>(s))) return low;
     return ((s)>(high)) ? high : s;
@@ -55,7 +55,7 @@ inline float clampedShare(float share,float minimum)
  
  
 inline Vector projectOn(const Vector& value,const Vector& axis,bool spillTest=true)
-{
+/* RECON: unverified */ {
     const float denominator=squaredXYZ(axis);
     const float tested=spillTest ? (((float)(denominator))) : denominator;
     if (((fabsf(tested))<=((FLT_EPSILON)))) { Vector ret_={(0),(0),(0)}; return ret_; }
@@ -63,17 +63,17 @@ inline Vector projectOn(const Vector& value,const Vector& axis,bool spillTest=tr
 }
  
 inline float snapLane(float x)
-{
+/* RECON: unverified */ {
     return ((fabsf(x))<((0.001f))) ? 0.0f : ((float)(x));
 }
 inline Vec3 snappedDifference(const Vec3& a,const Vec3& b)
-{
+/* RECON: unverified */ {
     Vector d=difference(a,b);
     return Vec3(snapLane(d.x),snapLane(d.y),snapLane(d.z));
 }
  
 inline float contactDrive(float slip,float spin,float y,float slopeGain)
-{
+/* RECON: unverified */ {
     float drive=((float)(slip));
     if (std::fabs(spin)>0.1f) {
         const float ratio=((slip)/((spin)));
@@ -87,7 +87,7 @@ inline float contactDrive(float slip,float spin,float y,float slopeGain)
 }
  
 inline float contactNormalPower(float normal,int extra)
-{
+/* RECON: unverified */ {
     const float ny=(((normal))<((0))) ? (0) : (normal);
     float power=ny;
     for (int i=extra;i>0;--i) power=((power)*(ny));
@@ -95,7 +95,7 @@ inline float contactNormalPower(float normal,int extra)
 }
  
 inline bool clipContactFriction(Vec3& saved,const Vector& live,float limit)
-{
+/* RECON: unverified */ {
     const float length=squaredXYZ(live);
     if (!((length)>(((limit)*(limit)))) || !((length)>((0.0000010000001f)))) return false;
     float denominator=sqrtf(length);
@@ -105,7 +105,7 @@ inline bool clipContactFriction(Vec3& saved,const Vector& live,float limit)
 }
  
 inline float frictionCurveExtended(float slip,float peakAt,float minimum)
-{
+/* RECON: unverified */ {
     const float s=(slip),peak=(peakAt),floor=(minimum),one=(1);
     const float sign=((s)>((0))) ? one : ((s)<((0))) ? (-1) : (0);
     const float magnitude=(std::fabs(slip));
@@ -118,7 +118,7 @@ inline float frictionCurveExtended(float slip,float peakAt,float minimum)
 }
  
 inline float wheelSpeedExtended(float spin,float torque,float friction,float inertia,float dt)
-{
+/* RECON: unverified */ {
     const float next=((((((torque)/((inertia))))*((dt))))+((spin)));
     const float sign=((next)>((0))) ? (1) : ((next)<((0))) ? (-1) : (0);
     const float drag=(((((friction))/((inertia))))*((dt)));
@@ -127,14 +127,14 @@ inline float wheelSpeedExtended(float spin,float torque,float friction,float ine
 }
  
 inline float slopeTorqueExtended(const Vec3& n,const Vec3& f,float radius,float mass,float gravity)
-{
+/* RECON: unverified */ {
     const float g=((gravity)*((mass))),zero=(0);
     const float along=(((((((n.y))*(g)))+((((n.x))*(zero)))))+(((zero)*((n.z)))));
     return ((((((((((g)-((((n.y))*(along)))))*((f.y))))+(((((zero)-((((n.x))*(along)))))*((f.x))))))+(((((zero)-((((n.z))*(along)))))*((f.z))))))*((radius)));
 }
  
 inline void wheelNormal(Vec3& n)
-{
+/* RECON: unverified */ {
     const float length=squared(load(n));
     if ((((std::fabs(((float)(((length)-((1))))))))<((FLT_EPSILON)))) return;
     if (((fabsf(length))<((FLT_EPSILON)))) { n=Vec3(0,1,0); return; }
@@ -145,7 +145,7 @@ inline void wheelNormal(Vec3& n)
 }
  
 inline Vector wheelAdjust(const Vec3& position,const Vec3& rootPosition,const float* d)
-{
+/* RECON: unverified */ {
     const float p=(((((((position.y))*((d[1]))))+((((position.x))*((d[0]))))))+((((position.z))*((d[2])))));
     const float r=(((((((rootPosition.x))*((d[0]))))+((((rootPosition.y))*((d[1]))))))+((((rootPosition.z))*((d[2])))));
     float t=((p)-(r));
@@ -157,7 +157,7 @@ inline Vector wheelAdjust(const Vec3& position,const Vec3& rootPosition,const fl
 inline Vec3 contactImpulse(const Vec3& negativeSpeed,const Vec3& normal,float normalSpeed,
                            float inverseTotal,float elasticity,float friction,
                            float frictionScale,float elasticityScale,float maximum)
-{
+/* RECON: unverified */ {
     const float w=(((normalSpeed))>((0))) ? (normalSpeed) : (0);
     const Vector weighted={(((negativeSpeed.x))*(w)),(((negativeSpeed.y))*(w)),
         (((negativeSpeed.z))*(w))};

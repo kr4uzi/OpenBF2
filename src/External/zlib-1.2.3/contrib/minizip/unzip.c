@@ -1,4 +1,4 @@
-#line 1 "External/zlib-1.2.3/contrib/minizip/unzip.c"
+/* RECON: partial 33:3974 */ #line 1 "External/zlib-1.2.3/contrib/minizip/unzip.c"
 /* unzip.c -- IO for uncompress .zip files using zlib
    Version 1.01e, February 12th, 2005
 
@@ -177,7 +177,7 @@ local int unzlocal_getByte(pzlib_filefunc_def,filestream,pi)
     unsigned char c;
     int err = (int)ZREAD(*pzlib_filefunc_def,filestream,&c,1);
     if (err==1)
-    {
+    /* RECON: unverified */ {
         *pi = (int)c;
         return UNZ_OK;
     }
@@ -265,7 +265,7 @@ local int strcmpcasenosensitive_internal (fileName1,fileName2)
     const char* fileName2;
 {
     for (;;)
-    {
+    /* RECON: unverified */ {
         char c1=*(fileName1++);
         char c2=*(fileName2++);
         if ((c1>='a') && (c1<='z'))
@@ -354,7 +354,7 @@ local uLong unzlocal_SearchCentralDir(pzlib_filefunc_def,filestream)
 
     uBackRead = 4;
     while (uBackRead<uMaxBack)
-    {
+    /* RECON: unverified */ {
         uLong uReadSize,uReadPos ;
         int i;
         if (uBackRead+BUFREADCOMMENT>uMaxBack)
@@ -479,7 +479,7 @@ extern unzFile ZEXPORT unzOpen2 (path, pzlib_filefunc_def)
         err=UNZ_BADZIPFILE;
 
     if (err!=UNZ_OK)
-    {
+    /* RECON: unverified */ {
         ZCLOSE(us.z_filefunc, us.filestream);
         return NULL;
     }
@@ -663,7 +663,7 @@ local int unzlocal_GetCurrentFileInfoInternal (file,
 
     lSeek+=file_info.size_filename;
     if ((err==UNZ_OK) && (szFileName!=NULL))
-    {
+    /* RECON: unverified */ {
         uLong uSizeRead ;
         if (file_info.size_filename<fileNameBufferSize)
         {
@@ -681,7 +681,7 @@ local int unzlocal_GetCurrentFileInfoInternal (file,
 
 
     if ((err==UNZ_OK) && (extraField!=NULL))
-    {
+    /* RECON: unverified */ {
         uLong uSizeRead ;
         if (file_info.size_file_extra<extraFieldBufferSize)
             uSizeRead = file_info.size_file_extra;
@@ -703,7 +703,7 @@ local int unzlocal_GetCurrentFileInfoInternal (file,
 
 
     if ((err==UNZ_OK) && (szComment!=NULL))
-    {
+    /* RECON: unverified */ {
         uLong uSizeRead ;
         if (file_info.size_file_comment<commentBufferSize)
         {
@@ -858,7 +858,7 @@ extern int ZEXPORT unzLocateFile (file, szFileName, iCaseSensitivity)
     err = unzGoToFirstFile(file);
 
     while (err == UNZ_OK)
-    {
+    /* RECON: unverified */ {
         char szCurrentFileName[UNZ_MAXFILENAMEINZIP+1];
         err = unzGetCurrentFileInfo(file,NULL,
                                     szCurrentFileName,sizeof(szCurrentFileName)-1,
@@ -1090,7 +1090,7 @@ extern int ZEXPORT unzOpenCurrentFile3 (file, method, level, raw, password)
     pfile_in_zip_read_info->raw=raw;
 
     if (pfile_in_zip_read_info->read_buffer==NULL)
-    {
+    /* RECON: unverified */ {
         TRYFREE(pfile_in_zip_read_info);
         return UNZ_INTERNALERROR;
     }
@@ -1101,7 +1101,7 @@ extern int ZEXPORT unzOpenCurrentFile3 (file, method, level, raw, password)
         *method = (int)s->cur_file_info.compression_method;
 
     if (level!=NULL)
-    {
+    /* RECON: unverified */ {
         *level = 6;
         switch (s->cur_file_info.flag & 0x06)
         {
@@ -1127,7 +1127,7 @@ extern int ZEXPORT unzOpenCurrentFile3 (file, method, level, raw, password)
 
     if ((s->cur_file_info.compression_method==Z_DEFLATED) &&
         (!raw))
-    {
+    /* RECON: unverified */ {
       pfile_in_zip_read_info->stream.zalloc = (alloc_func)0;
       pfile_in_zip_read_info->stream.zfree = (free_func)0;
       pfile_in_zip_read_info->stream.opaque = (voidpf)0;
@@ -1166,7 +1166,7 @@ extern int ZEXPORT unzOpenCurrentFile3 (file, method, level, raw, password)
 
 #    ifndef NOUNCRYPT
     if (password != NULL)
-    {
+    /* RECON: unverified */ {
         int i;
         s->pcrc_32_tab = get_crc_table();
         init_keys(password,s->keys,s->pcrc_32_tab);
@@ -1262,7 +1262,7 @@ extern int ZEXPORT unzReadCurrentFile  (file, buf, len)
             pfile_in_zip_read_info->stream.avail_in;
 
     while (pfile_in_zip_read_info->stream.avail_out>0)
-    {
+    /* RECON: unverified */ {
         if ((pfile_in_zip_read_info->stream.avail_in==0) &&
             (pfile_in_zip_read_info->rest_read_compressed>0))
         {
@@ -1505,7 +1505,7 @@ extern int ZEXPORT unzCloseCurrentFile (file)
 
     if ((pfile_in_zip_read_info->rest_read_uncompressed == 0) &&
         (!pfile_in_zip_read_info->raw))
-    {
+    /* RECON: unverified */ {
         if (pfile_in_zip_read_info->crc32 != pfile_in_zip_read_info->crc32_wait)
             err=UNZ_CRCERROR;
     }
@@ -1550,7 +1550,7 @@ extern int ZEXPORT unzGetGlobalComment (file, szComment, uSizeBuf)
         return UNZ_ERRNO;
 
     if (uReadThis>0)
-    {
+    /* RECON: unverified */ {
       *szComment='\0';
       if (ZREAD(s->z_filefunc,s->filestream,szComment,uReadThis)!=uReadThis)
         return UNZ_ERRNO;

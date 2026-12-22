@@ -1,4 +1,4 @@
-#line 1 "Game/Objects/Game/ModuleWorldObjTemplBF.cpp"
+/* RECON: partial 33:6213 */ #line 1 "Game/Objects/Game/ModuleWorldObjTemplBF.cpp"
 #include <string>
 #include <utility>
 #include <sstream>
@@ -40,7 +40,7 @@ public:
 class ConsoleObjectBaseImpl : public ConsoleObject
 {
 public:
-    virtual ~ConsoleObjectBaseImpl() {}
+    virtual ~ConsoleObjectBaseImpl() /* RECON: unverified */ {}
     virtual void*         getObject() const;
     virtual const char*   getObjectName() const;
     virtual const char*   getFunctionName() const;
@@ -113,7 +113,7 @@ public:
     virtual bool  init() = 0;
     virtual bool  close() = 0;
 protected:
-    ~IModule() {}
+    ~IModule() /* RECON: unverified */ {}
 };
 class ConsoleObjects
 {
@@ -728,7 +728,7 @@ public:
 };
 
 void addConstantHelper(const std::string& name, unsigned int value)
-{
+/* RECON: different 33:53158 */ {
     std::ostringstream text;
     text << value;
     io::addConstantToAllConsoles(name, text.str());
@@ -740,7 +740,7 @@ class ConsoleClass237 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass237()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "team";
@@ -757,7 +757,7 @@ public:
     }
 
     virtual std::string getReturnValueAsString() const
-    {
+    /* RECON: different 33:58912 */ {
         if (m_hasReturnValue)
         {
             std::ostringstream out;
@@ -767,7 +767,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: different 33:37544 */ {
         if (index == 1)
         {
             static int arg;
@@ -795,7 +795,7 @@ class ConsoleClass257 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass257()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultStaticObjectName;
         m_functionName = "soldier.debugDrawSkeletons";
@@ -812,7 +812,7 @@ public:
     }
     virtual bool isObjectActive() const { return true; }
     virtual void* executeObjectMethod()
-    {
+    /* RECON: unverified 33:12550 */ {
         if (m_argCount == 0)
         {
             m_hasReturnValue = true;
@@ -830,7 +830,7 @@ public:
     }
 
     virtual std::string getReturnValueAsString() const
-    {
+    /* RECON: different 33:11905 */ {
         if (m_hasReturnValue)
         {
             std::ostringstream out;
@@ -840,7 +840,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:48068 */ {
         if (index == 1)
         {
             static bool arg;
@@ -867,7 +867,7 @@ class ConsoleClass258 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass258()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultStaticObjectName;
         m_functionName = "soldier.debugDrawCollision";
@@ -884,7 +884,7 @@ public:
     }
     virtual bool isObjectActive() const { return true; }
     virtual void* executeObjectMethod()
-    {
+    /* RECON: unverified 33:48347 */ {
         if (m_argCount == 0)
         {
             m_hasReturnValue = true;
@@ -912,7 +912,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:25497 */ {
         if (index == 1)
         {
             static bool arg;
@@ -939,7 +939,7 @@ class ConsoleClass259 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass259()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultStaticObjectName;
         m_functionName = "soldier.debugCharacterMode";
@@ -956,7 +956,7 @@ public:
     }
     virtual bool isObjectActive() const { return true; }
     virtual void* executeObjectMethod()
-    {
+    /* RECON: unverified 33:11166 */ {
         if (m_argCount == 0)
         {
             m_hasReturnValue = true;
@@ -984,7 +984,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:38846 */ {
         if (index == 1)
         {
             static int arg;
@@ -1012,7 +1012,7 @@ class ConsoleClass272 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass272()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "inventorySize";
@@ -1030,7 +1030,7 @@ public:
     virtual bool isObjectActive() const { return getActiveTemplate(CID_SoldierTemplate) != 0; }
 
     virtual std::string getReturnValueAsString() const
-    {
+    /* RECON: different 33:56923 */ {
         if (m_hasReturnValue)
         {
             std::ostringstream out;
@@ -1040,7 +1040,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:47872 */ {
         if (index == 1)
         {
             static unsigned int arg;
@@ -1067,7 +1067,7 @@ class ConsoleClass275 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass275()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "manDownCameraOffsetInDof";
@@ -1085,7 +1085,7 @@ public:
     virtual bool isObjectActive() const { return getActiveTemplate(CID_SoldierTemplate) != 0; }
 
     virtual std::string getReturnValueAsString() const
-    {
+    /* RECON: different 33:40832 */ {
         if (m_hasReturnValue)
         {
             std::ostringstream out;
@@ -1095,7 +1095,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:23898 */ {
         if (index == 1)
         {
             static float arg;
@@ -1122,7 +1122,7 @@ class ConsoleClass276 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass276()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "manDownCameraOffsetInUp";
@@ -1150,7 +1150,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:56514 */ {
         if (index == 1)
         {
             static float arg;
@@ -1177,7 +1177,7 @@ class ConsoleClass277 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass277()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "sprintRecoverTime";
@@ -1222,7 +1222,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:44069 */ {
         if (index == 1)
         {
             static float arg;
@@ -1249,7 +1249,7 @@ class ConsoleClass278 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass278()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "sprintDissipationTime";
@@ -1294,7 +1294,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:24457 */ {
         if (index == 1)
         {
             static float arg;
@@ -1321,7 +1321,7 @@ class ConsoleClass280 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass280()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "sprintLossAtJump";
@@ -1356,7 +1356,7 @@ public:
     }
 
     virtual std::string getReturnValueAsString() const
-    {
+    /* RECON: different 33:31287 */ {
         if (m_hasReturnValue)
         {
             std::ostringstream out;
@@ -1366,7 +1366,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:31627 */ {
         if (index == 1)
         {
             static float arg;
@@ -1393,7 +1393,7 @@ class ConsoleClass281 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass281()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "gasMaskSprintFactor";
@@ -1438,7 +1438,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:61761 */ {
         if (index == 1)
         {
             static float arg;
@@ -1465,7 +1465,7 @@ class ConsoleClass282 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass282()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "ragdollLandedDelay";
@@ -1510,7 +1510,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:60702 */ {
         if (index == 1)
         {
             static float arg;
@@ -1537,7 +1537,7 @@ class ConsoleClass300 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass300()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "antenna.stiffness";
@@ -1572,7 +1572,7 @@ public:
     }
 
     virtual std::string getReturnValueAsString() const
-    {
+    /* RECON: different 33:54885 */ {
         if (m_hasReturnValue)
         {
             std::ostringstream out;
@@ -1582,7 +1582,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: different 33:62710 */ {
         if (index == 1)
         {
             static float arg;
@@ -1609,7 +1609,7 @@ class ConsoleClass301 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass301()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "antenna.damping";
@@ -1644,7 +1644,7 @@ public:
     }
 
     virtual std::string getReturnValueAsString() const
-    {
+    /* RECON: different 33:50897 */ {
         if (m_hasReturnValue)
         {
             std::ostringstream out;
@@ -1654,7 +1654,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:58736 */ {
         if (index == 1)
         {
             static float arg;
@@ -1681,7 +1681,7 @@ class ConsoleClass302 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass302()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "antenna.accelerationFactor";
@@ -1726,7 +1726,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:63235 */ {
         if (index == 1)
         {
             static float arg;
@@ -1753,7 +1753,7 @@ class ConsoleClass303 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass303()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "antenna.speedFactor";
@@ -1798,7 +1798,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:22943 */ {
         if (index == 1)
         {
             static float arg;
@@ -1825,7 +1825,7 @@ class ConsoleClass308 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass308()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "itemType";
@@ -1853,7 +1853,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:66433 */ {
         if (index == 1)
         {
             static int arg;
@@ -1880,7 +1880,7 @@ class ConsoleClass309 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass309()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "yawSpeed";
@@ -1908,7 +1908,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:35480 */ {
         if (index == 1)
         {
             static float arg;
@@ -1935,7 +1935,7 @@ class ConsoleClass310 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass310()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "team";
@@ -1963,7 +1963,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:11867 */ {
         if (index == 1)
         {
             static int arg;
@@ -1990,7 +1990,7 @@ class ConsoleClass311 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass311()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "teamChange";
@@ -2018,7 +2018,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:56496 */ {
         if (index == 1)
         {
             static bool arg;
@@ -2045,7 +2045,7 @@ class ConsoleClass314 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass314()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "unlockLevel";
@@ -2090,7 +2090,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:34855 */ {
         if (index == 1)
         {
             static int arg;
@@ -2118,7 +2118,7 @@ class ConsoleClass325 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass325()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "keepProjectiles";
@@ -2153,7 +2153,7 @@ public:
     }
 
     virtual std::string getReturnValueAsString() const
-    {
+    /* RECON: different 33:44150 */ {
         if (m_hasReturnValue)
         {
             std::ostringstream out;
@@ -2163,7 +2163,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:21228 */ {
         if (index == 1)
         {
             static float arg;
@@ -2190,7 +2190,7 @@ class ConsoleClass326 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass326()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "velocity";
@@ -2235,7 +2235,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:42596 */ {
         if (index == 1)
         {
             static float arg;
@@ -2262,7 +2262,7 @@ class ConsoleClass327 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass327()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "weaponType";
@@ -2307,7 +2307,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:63829 */ {
         if (index == 1)
         {
             static int arg;
@@ -2334,7 +2334,7 @@ class ConsoleClass329 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass329()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "itemIndex";
@@ -2362,7 +2362,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:44617 */ {
         if (index == 1)
         {
             static int arg;
@@ -2389,7 +2389,7 @@ class ConsoleClass330 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass330()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "itemType";
@@ -2417,7 +2417,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:15184 */ {
         if (index == 1)
         {
             static int arg;
@@ -2444,7 +2444,7 @@ class ConsoleClass331 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass331()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "heatAddWhenFire";
@@ -2489,7 +2489,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:45034 */ {
         if (index == 1)
         {
             static float arg;
@@ -2516,7 +2516,7 @@ class ConsoleClass332 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass332()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "coolDownPerSec";
@@ -2561,7 +2561,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:39845 */ {
         if (index == 1)
         {
             static float arg;
@@ -2588,7 +2588,7 @@ class ConsoleClass333 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass333()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "overheatPenalty";
@@ -2616,7 +2616,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:38876 */ {
         if (index == 1)
         {
             static float arg;
@@ -2643,7 +2643,7 @@ class ConsoleClass334 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass334()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "inheritHeatFromPrimary";
@@ -2688,7 +2688,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:62012 */ {
         if (index == 1)
         {
             static bool arg;
@@ -2715,7 +2715,7 @@ class ConsoleClass335 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass335()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "hideFirstPerson";
@@ -2743,7 +2743,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:28865 */ {
         if (index == 1)
         {
             static bool arg;
@@ -2770,7 +2770,7 @@ class ConsoleClass336 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass336()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "delayToUse";
@@ -2798,7 +2798,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:41373 */ {
         if (index == 1)
         {
             static float arg;
@@ -2825,7 +2825,7 @@ class ConsoleClass337 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass337()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "isSelectable";
@@ -2870,7 +2870,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:44358 */ {
         if (index == 1)
         {
             static bool arg;
@@ -2897,7 +2897,7 @@ class ConsoleClass338 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass338()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "forceSustainedFire";
@@ -2925,7 +2925,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:67969 */ {
         if (index == 1)
         {
             static bool arg;
@@ -2952,7 +2952,7 @@ class ConsoleClass340 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass340()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "isGasMask";
@@ -2987,7 +2987,7 @@ public:
     }
 
     virtual std::string getReturnValueAsString() const
-    {
+    /* RECON: different 33:46191 */ {
         if (m_hasReturnValue)
         {
             std::ostringstream out;
@@ -2997,7 +2997,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:56571 */ {
         if (index == 1)
         {
             static bool arg;
@@ -3024,7 +3024,7 @@ class ConsoleClass341 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass341()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "isNightVision";
@@ -3069,7 +3069,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:15628 */ {
         if (index == 1)
         {
             static bool arg;
@@ -3096,7 +3096,7 @@ class ConsoleClass342 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass342()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "deployAnimationTime";
@@ -3141,7 +3141,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:20191 */ {
         if (index == 1)
         {
             static float arg;
@@ -3168,7 +3168,7 @@ class ConsoleClass343 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass343()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "canFireGuiIndex";
@@ -3213,7 +3213,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:45221 */ {
         if (index == 1)
         {
             static int arg;
@@ -3240,7 +3240,7 @@ class ConsoleClass344 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass344()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "cannotFireGuiIndex";
@@ -3285,7 +3285,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:42069 */ {
         if (index == 1)
         {
             static int arg;
@@ -3312,7 +3312,7 @@ class ConsoleClass345 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass345()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "cannotFireTimer";
@@ -3357,7 +3357,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:22967 */ {
         if (index == 1)
         {
             static float arg;
@@ -3384,7 +3384,7 @@ class ConsoleClass346 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass346()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "crosshairFireTime";
@@ -3429,7 +3429,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:36381 */ {
         if (index == 1)
         {
             static float arg;
@@ -3456,7 +3456,7 @@ class ConsoleClass353 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass353()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "fire.roundsPerMinute";
@@ -3484,7 +3484,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:39830 */ {
         if (index == 1)
         {
             static int arg;
@@ -3511,7 +3511,7 @@ class ConsoleClass355 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass355()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "fire.fireLaunchDelay";
@@ -3539,7 +3539,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:64518 */ {
         if (index == 1)
         {
             static float arg;
@@ -3566,7 +3566,7 @@ class ConsoleClass359 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass359()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "fire.batchSize";
@@ -3584,7 +3584,7 @@ public:
     virtual bool isObjectActive() const { return getActiveTemplateComponent(IID_IWeaponFireCompTemplate, CID_FireCompTemplate) != 0; }
 
     virtual std::string getReturnValueAsString() const
-    {
+    /* RECON: different 33:14359 */ {
         if (m_hasReturnValue)
         {
             std::ostringstream out;
@@ -3594,7 +3594,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: different 33:14825 */ {
         if (index == 1)
         {
             static int arg;
@@ -3621,7 +3621,7 @@ class ConsoleClass360 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass360()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "fire.burstSize";
@@ -3639,7 +3639,7 @@ public:
     virtual bool isObjectActive() const { return getActiveTemplateComponent(IID_IWeaponFireCompTemplate, CID_FireCompTemplate) != 0; }
 
     virtual std::string getReturnValueAsString() const
-    {
+    /* RECON: different 33:42807 */ {
         if (m_hasReturnValue)
         {
             std::ostringstream out;
@@ -3649,7 +3649,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: different 33:56421 */ {
         if (index == 1)
         {
             static int arg;
@@ -3676,7 +3676,7 @@ class ConsoleClass363 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass363()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "fire.fireInCameraDof";
@@ -3704,7 +3704,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:34701 */ {
         if (index == 1)
         {
             static bool arg;
@@ -3731,7 +3731,7 @@ class ConsoleClass364 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass364()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "fire.fireInCameraDofLocked";
@@ -3759,7 +3759,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:48939 */ {
         if (index == 1)
         {
             static bool arg;
@@ -3786,7 +3786,7 @@ class ConsoleClass365 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass365()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "fire.maxProjectilesInWorld";
@@ -3814,7 +3814,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:17540 */ {
         if (index == 1)
         {
             static int arg;
@@ -3841,7 +3841,7 @@ class ConsoleClass369 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass369()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "fire.hideWeaponAfterFiringDelay";
@@ -3869,7 +3869,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:22577 */ {
         if (index == 1)
         {
             static float arg;
@@ -3896,7 +3896,7 @@ class ConsoleClass370 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass370()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "fire.dropWeaponAfterFiringDelay";
@@ -3924,7 +3924,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:31017 */ {
         if (index == 1)
         {
             static float arg;
@@ -3951,7 +3951,7 @@ class ConsoleClass371 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass371()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "fire.showWeaponAfterReloadDelay";
@@ -3979,7 +3979,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:11446 */ {
         if (index == 1)
         {
             static float arg;
@@ -4006,7 +4006,7 @@ class ConsoleClass372 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass372()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "fire.dropWeaponAfterReloadDelay";
@@ -4034,7 +4034,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:41283 */ {
         if (index == 1)
         {
             static float arg;
@@ -4061,7 +4061,7 @@ class ConsoleClass373 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass373()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "fire.hideWeaponAfterReloadDelay";
@@ -4089,7 +4089,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:68258 */ {
         if (index == 1)
         {
             static float arg;
@@ -4116,7 +4116,7 @@ class ConsoleClass374 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass374()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "fire.dropLod";
@@ -4161,7 +4161,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:67175 */ {
         if (index == 1)
         {
             static int arg;
@@ -4188,7 +4188,7 @@ class ConsoleClass375 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass375()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "fire.hideLod";
@@ -4233,7 +4233,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:57694 */ {
         if (index == 1)
         {
             static int arg;
@@ -4260,7 +4260,7 @@ class ConsoleClass376 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass376()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "fire.busyUntilButtonRelease";
@@ -4305,7 +4305,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:33275 */ {
         if (index == 1)
         {
             static bool arg;
@@ -4332,7 +4332,7 @@ class ConsoleClass377 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass377()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "fire.onlyFireWhenProne";
@@ -4377,7 +4377,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:59035 */ {
         if (index == 1)
         {
             static bool arg;
@@ -4404,7 +4404,7 @@ class ConsoleClass383 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass383()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "fire.useDummyProjectiles";
@@ -4422,7 +4422,7 @@ public:
     virtual bool isObjectActive() const { return getActiveTemplateComponent(IID_IWeaponFireCompTemplate, CID_MultiFireCompTemplate) != 0; }
 
     virtual std::string getReturnValueAsString() const
-    {
+    /* RECON: different 33:35328 */ {
         if (m_hasReturnValue)
         {
             std::ostringstream out;
@@ -4432,7 +4432,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:27169 */ {
         if (index == 1)
         {
             static bool arg;
@@ -4459,7 +4459,7 @@ class ConsoleClass386 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass386()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "fire.radioMessageDelay";
@@ -4487,7 +4487,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:63690 */ {
         if (index == 1)
         {
             static float arg;
@@ -4514,7 +4514,7 @@ class ConsoleClass391 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass391()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "fire.fireLaunchDelaySoft";
@@ -4542,7 +4542,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:50443 */ {
         if (index == 1)
         {
             static float arg;
@@ -4569,7 +4569,7 @@ class ConsoleClass392 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass392()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "fire.timeToReachMaxStrengthSlow";
@@ -4597,7 +4597,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:11175 */ {
         if (index == 1)
         {
             static float arg;
@@ -4624,7 +4624,7 @@ class ConsoleClass393 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass393()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "fire.pullbackTime";
@@ -4652,7 +4652,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:42080 */ {
         if (index == 1)
         {
             static float arg;
@@ -4679,7 +4679,7 @@ class ConsoleClass394 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass394()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "fire.showWeaponAfterReloadDelay";
@@ -4707,7 +4707,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:66537 */ {
         if (index == 1)
         {
             static float arg;
@@ -4734,7 +4734,7 @@ class ConsoleClass396 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass396()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "fire.randomRotationSpeed";
@@ -4769,7 +4769,7 @@ public:
     }
 
     virtual std::string getReturnValueAsString() const
-    {
+    /* RECON: different 33:61021 */ {
         if (m_hasReturnValue)
         {
             std::ostringstream out;
@@ -4779,7 +4779,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:39993 */ {
         if (index == 1)
         {
             static float arg;
@@ -4806,7 +4806,7 @@ class ConsoleClass399 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass399()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "fire.toggleWeaponTime";
@@ -4834,7 +4834,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:31491 */ {
         if (index == 1)
         {
             static float arg;
@@ -4861,7 +4861,7 @@ class ConsoleClass400 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass400()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "fire.triggerChargesTime";
@@ -4889,7 +4889,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:55946 */ {
         if (index == 1)
         {
             static float arg;
@@ -4916,7 +4916,7 @@ class ConsoleClass402 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass402()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "fire.showWeaponAfterReloadDelay";
@@ -4934,7 +4934,7 @@ public:
     virtual bool isObjectActive() const { return getActiveTemplateComponent(IID_IWeaponFireCompTemplate, CID_ExplosivesFireCompTemplate) != 0; }
 
     virtual std::string getReturnValueAsString() const
-    {
+    /* RECON: different 33:62818 */ {
         if (m_hasReturnValue)
         {
             std::ostringstream out;
@@ -4944,7 +4944,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:25643 */ {
         if (index == 1)
         {
             static float arg;
@@ -4971,7 +4971,7 @@ class ConsoleClass407 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass407()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "ammo.autoReload";
@@ -5016,7 +5016,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:65377 */ {
         if (index == 1)
         {
             static bool arg;
@@ -5043,7 +5043,7 @@ class ConsoleClass408 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass408()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "ammo.instantReloadOnEnable";
@@ -5088,7 +5088,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:28917 */ {
         if (index == 1)
         {
             static bool arg;
@@ -5115,7 +5115,7 @@ class ConsoleClass409 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass409()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "ammo.ammoType";
@@ -5160,7 +5160,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:30336 */ {
         if (index == 1)
         {
             static int arg;
@@ -5187,7 +5187,7 @@ class ConsoleClass410 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass410()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "ammo.magSize";
@@ -5232,7 +5232,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:58628 */ {
         if (index == 1)
         {
             static int arg;
@@ -5259,7 +5259,7 @@ class ConsoleClass411 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass411()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "ammo.nrOfMags";
@@ -5304,7 +5304,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:12752 */ {
         if (index == 1)
         {
             static int arg;
@@ -5331,7 +5331,7 @@ class ConsoleClass412 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass412()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "ammo.reloadAmount";
@@ -5376,7 +5376,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:11042 */ {
         if (index == 1)
         {
             static int arg;
@@ -5403,7 +5403,7 @@ class ConsoleClass413 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass413()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "ammo.reloadTime";
@@ -5431,7 +5431,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:38663 */ {
         if (index == 1)
         {
             static float arg;
@@ -5458,7 +5458,7 @@ class ConsoleClass414 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass414()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "ammo.firstShotExtraTime";
@@ -5486,7 +5486,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:23945 */ {
         if (index == 1)
         {
             static float arg;
@@ -5513,7 +5513,7 @@ class ConsoleClass415 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass415()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "ammo.lastShotExtraTime";
@@ -5541,7 +5541,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:67694 */ {
         if (index == 1)
         {
             static float arg;
@@ -5568,7 +5568,7 @@ class ConsoleClass416 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass416()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "ammo.changeMagAt";
@@ -5596,7 +5596,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:40500 */ {
         if (index == 1)
         {
             static float arg;
@@ -5623,7 +5623,7 @@ class ConsoleClass418 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass418()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "ammo.minimumTimeUntilReload";
@@ -5641,7 +5641,7 @@ public:
     virtual bool isObjectActive() const { return getActiveTemplateComponent(IID_IWeaponAmmoCompTemplate, CID_AmmoCompTemplate) != 0; }
 
     virtual std::string getReturnValueAsString() const
-    {
+    /* RECON: different 33:20835 */ {
         if (m_hasReturnValue)
         {
             std::ostringstream out;
@@ -5651,7 +5651,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:50944 */ {
         if (index == 1)
         {
             static float arg;
@@ -5678,7 +5678,7 @@ class ConsoleClass419 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass419()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "ammo.toggleWhenNoAmmo";
@@ -5723,7 +5723,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:15473 */ {
         if (index == 1)
         {
             static bool arg;
@@ -5750,7 +5750,7 @@ class ConsoleClass420 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass420()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "ammo.reloadWithoutPlayer";
@@ -5795,7 +5795,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:51503 */ {
         if (index == 1)
         {
             static bool arg;
@@ -5822,7 +5822,7 @@ class ConsoleClass425 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass425()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "ammo.abilityDrain";
@@ -5850,7 +5850,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:39162 */ {
         if (index == 1)
         {
             static float arg;
@@ -5877,7 +5877,7 @@ class ConsoleClass426 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass426()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "ammo.abilityCost";
@@ -5905,7 +5905,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:60121 */ {
         if (index == 1)
         {
             static float arg;
@@ -5932,7 +5932,7 @@ class ConsoleClass427 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass427()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "ammo.abilityMaterial";
@@ -5960,7 +5960,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:63147 */ {
         if (index == 1)
         {
             static int arg;
@@ -5987,7 +5987,7 @@ class ConsoleClass428 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass428()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "ammo.abilityRadius";
@@ -6015,7 +6015,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:47994 */ {
         if (index == 1)
         {
             static float arg;
@@ -6042,7 +6042,7 @@ class ConsoleClass429 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass429()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "ammo.abilityStrength";
@@ -6070,7 +6070,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:24386 */ {
         if (index == 1)
         {
             static float arg;
@@ -6097,7 +6097,7 @@ class ConsoleClass431 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass431()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "ammo.onlyActiveWhileFiring";
@@ -6115,7 +6115,7 @@ public:
     virtual bool isObjectActive() const { return getActiveTemplateComponent(IID_IWeaponAmmoCompTemplate, CID_ReplenishingAmmoCompTemplate) != 0; }
 
     virtual std::string getReturnValueAsString() const
-    {
+    /* RECON: different 33:62479 */ {
         if (m_hasReturnValue)
         {
             std::ostringstream out;
@@ -6125,7 +6125,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:34160 */ {
         if (index == 1)
         {
             static bool arg;
@@ -6152,7 +6152,7 @@ class ConsoleClass437 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass437()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "deviation.minDev";
@@ -6197,7 +6197,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:56247 */ {
         if (index == 1)
         {
             static float arg;
@@ -6224,7 +6224,7 @@ class ConsoleClass438 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass438()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "deviation.subProjectileDev";
@@ -6269,7 +6269,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:48151 */ {
         if (index == 1)
         {
             static float arg;
@@ -6296,7 +6296,7 @@ class ConsoleClass441 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass441()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "deviation.fireDevMax";
@@ -6324,7 +6324,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:54468 */ {
         if (index == 1)
         {
             static float arg;
@@ -6351,7 +6351,7 @@ class ConsoleClass442 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass442()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "deviation.fireDevAdd";
@@ -6379,7 +6379,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:68171 */ {
         if (index == 1)
         {
             static float arg;
@@ -6406,7 +6406,7 @@ class ConsoleClass443 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass443()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "deviation.fireDevSub";
@@ -6434,7 +6434,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:15217 */ {
         if (index == 1)
         {
             static float arg;
@@ -6461,7 +6461,7 @@ class ConsoleClass446 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass446()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "deviation.radius";
@@ -6506,7 +6506,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:25308 */ {
         if (index == 1)
         {
             static float arg;
@@ -6533,7 +6533,7 @@ class ConsoleClass452 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass452()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "deviation.turnDevAddPitch";
@@ -6568,7 +6568,7 @@ public:
     }
 
     virtual std::string getReturnValueAsString() const
-    {
+    /* RECON: different 33:58748 */ {
         if (m_hasReturnValue)
         {
             std::ostringstream out;
@@ -6578,7 +6578,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:29736 */ {
         if (index == 1)
         {
             static float arg;
@@ -6605,7 +6605,7 @@ class ConsoleClass453 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass453()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "deviation.turnDevAddYaw";
@@ -6650,7 +6650,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:62133 */ {
         if (index == 1)
         {
             static float arg;
@@ -6677,7 +6677,7 @@ class ConsoleClass454 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass454()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "deviation.turnDevSub";
@@ -6722,7 +6722,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:23529 */ {
         if (index == 1)
         {
             static float arg;
@@ -6749,7 +6749,7 @@ class ConsoleClass455 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass455()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "deviation.turnDevMax";
@@ -6794,7 +6794,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:41850 */ {
         if (index == 1)
         {
             static float arg;
@@ -6821,7 +6821,7 @@ class ConsoleClass456 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass456()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "deviation.speedDevAddForward";
@@ -6866,7 +6866,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:37731 */ {
         if (index == 1)
         {
             static float arg;
@@ -6893,7 +6893,7 @@ class ConsoleClass457 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass457()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "deviation.speedDevAddStrafe";
@@ -6938,7 +6938,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:65216 */ {
         if (index == 1)
         {
             static float arg;
@@ -6965,7 +6965,7 @@ class ConsoleClass458 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass458()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "deviation.speedDevSub";
@@ -7010,7 +7010,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:46183 */ {
         if (index == 1)
         {
             static float arg;
@@ -7037,7 +7037,7 @@ class ConsoleClass459 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass459()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "deviation.speedDevMax";
@@ -7082,7 +7082,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:18224 */ {
         if (index == 1)
         {
             static float arg;
@@ -7109,7 +7109,7 @@ class ConsoleClass460 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass460()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "deviation.miscDevAddJump";
@@ -7154,7 +7154,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:25047 */ {
         if (index == 1)
         {
             static float arg;
@@ -7181,7 +7181,7 @@ class ConsoleClass461 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass461()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "deviation.miscDevSub";
@@ -7226,7 +7226,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:53835 */ {
         if (index == 1)
         {
             static float arg;
@@ -7253,7 +7253,7 @@ class ConsoleClass462 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass462()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "deviation.miscDevMax";
@@ -7298,7 +7298,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:25985 */ {
         if (index == 1)
         {
             static float arg;
@@ -7325,7 +7325,7 @@ class ConsoleClass463 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass463()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "deviation.devModStand";
@@ -7370,7 +7370,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:26440 */ {
         if (index == 1)
         {
             static float arg;
@@ -7397,7 +7397,7 @@ class ConsoleClass464 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass464()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "deviation.devModCrouch";
@@ -7442,7 +7442,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:41435 */ {
         if (index == 1)
         {
             static float arg;
@@ -7469,7 +7469,7 @@ class ConsoleClass465 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass465()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "deviation.devModLie";
@@ -7514,7 +7514,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:43748 */ {
         if (index == 1)
         {
             static float arg;
@@ -7541,7 +7541,7 @@ class ConsoleClass466 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass466()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "deviation.devModZoom";
@@ -7586,7 +7586,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:62148 */ {
         if (index == 1)
         {
             static float arg;
@@ -7613,7 +7613,7 @@ class ConsoleClass467 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass467()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "deviation.fireDevAdd";
@@ -7641,7 +7641,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:10607 */ {
         if (index == 1)
         {
             static float arg;
@@ -7668,7 +7668,7 @@ class ConsoleClass468 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass468()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "deviation.fireDevSub";
@@ -7696,7 +7696,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:56523 */ {
         if (index == 1)
         {
             static float arg;
@@ -7723,7 +7723,7 @@ class ConsoleClass469 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass469()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "deviation.fireDevMax";
@@ -7751,7 +7751,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:54964 */ {
         if (index == 1)
         {
             static float arg;
@@ -7778,7 +7778,7 @@ class ConsoleClass475 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass475()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "zoom.onlyZoomWhenProne";
@@ -7813,7 +7813,7 @@ public:
     }
 
     virtual std::string getReturnValueAsString() const
-    {
+    /* RECON: different 33:26241 */ {
         if (m_hasReturnValue)
         {
             std::ostringstream out;
@@ -7823,7 +7823,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:34921 */ {
         if (index == 1)
         {
             static bool arg;
@@ -7850,7 +7850,7 @@ class ConsoleClass479 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass479()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "zoom.zoomDelay";
@@ -7868,7 +7868,7 @@ public:
     virtual bool isObjectActive() const { return getActiveTemplateComponent(IID_IWeaponZoomCompTemplate, CID_DefaultZoomCompTemplate) != 0; }
 
     virtual std::string getReturnValueAsString() const
-    {
+    /* RECON: different 33:45802 */ {
         if (m_hasReturnValue)
         {
             std::ostringstream out;
@@ -7878,7 +7878,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:45021 */ {
         if (index == 1)
         {
             static float arg;
@@ -7905,7 +7905,7 @@ class ConsoleClass480 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass480()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "zoom.zoomLod";
@@ -7950,7 +7950,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:20301 */ {
         if (index == 1)
         {
             static int arg;
@@ -7977,7 +7977,7 @@ class ConsoleClass481 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass481()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "zoom.changeFovDelay";
@@ -8005,7 +8005,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:52448 */ {
         if (index == 1)
         {
             static float arg;
@@ -8032,7 +8032,7 @@ class ConsoleClass482 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass482()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "zoom.zoomOutAfterFire";
@@ -8060,7 +8060,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:23507 */ {
         if (index == 1)
         {
             static bool arg;
@@ -8087,7 +8087,7 @@ class ConsoleClass483 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass483()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "zoom.mouseSpeedMod";
@@ -8132,7 +8132,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:54293 */ {
         if (index == 1)
         {
             static float arg;
@@ -8159,7 +8159,7 @@ class ConsoleClass484 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass484()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "zoom.disableMuzzleWhenZoomed";
@@ -8204,7 +8204,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:53853 */ {
         if (index == 1)
         {
             static bool arg;
@@ -8231,7 +8231,7 @@ class ConsoleClass487 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass487()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "zoom.changeCameraId";
@@ -8259,7 +8259,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:48930 */ {
         if (index == 1)
         {
             static int arg;
@@ -8286,7 +8286,7 @@ class ConsoleClass489 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass489()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "zoom.startCameraId";
@@ -8321,7 +8321,7 @@ public:
     }
 
     virtual std::string getReturnValueAsString() const
-    {
+    /* RECON: different 33:17529 */ {
         if (m_hasReturnValue)
         {
             std::ostringstream out;
@@ -8331,7 +8331,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: different 33:25277 */ {
         if (index == 1)
         {
             static int arg;
@@ -8358,7 +8358,7 @@ class ConsoleClass491 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass491()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "zoom.useProjectileCamera";
@@ -8403,7 +8403,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:30369 */ {
         if (index == 1)
         {
             static bool arg;
@@ -8430,7 +8430,7 @@ class ConsoleClass492 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass492()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "zoom.allowUntoggledFire";
@@ -8475,7 +8475,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:66052 */ {
         if (index == 1)
         {
             static bool arg;
@@ -8502,7 +8502,7 @@ class ConsoleClass499 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass499()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "recoil.hasRecoilForce";
@@ -8547,7 +8547,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:29217 */ {
         if (index == 1)
         {
             static bool arg;
@@ -8574,7 +8574,7 @@ class ConsoleClass500 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass500()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "recoil.goBackOnRecoil";
@@ -8602,7 +8602,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:49720 */ {
         if (index == 1)
         {
             static bool arg;
@@ -8629,7 +8629,7 @@ class ConsoleClass503 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass503()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "recoil.zoomModifier";
@@ -8664,7 +8664,7 @@ public:
     }
 
     virtual std::string getReturnValueAsString() const
-    {
+    /* RECON: different 33:60135 */ {
         if (m_hasReturnValue)
         {
             std::ostringstream out;
@@ -8674,7 +8674,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:50494 */ {
         if (index == 1)
         {
             static float arg;
@@ -8701,7 +8701,7 @@ class ConsoleClass504 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass504()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "recoil.recoilGraphFrameCount";
@@ -8729,7 +8729,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:32602 */ {
         if (index == 1)
         {
             static int arg;
@@ -8756,7 +8756,7 @@ class ConsoleClass506 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass506()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "recoil.recoilGraphTotalMovement";
@@ -8774,7 +8774,7 @@ public:
     virtual bool isObjectActive() const { return getActiveTemplateComponent(IID_IWeaponRecoilCompTemplate, CID_SoldierBasedRecoilCompTemplate) != 0; }
 
     virtual std::string getReturnValueAsString() const
-    {
+    /* RECON: different 33:21952 */ {
         if (m_hasReturnValue)
         {
             std::ostringstream out;
@@ -8784,7 +8784,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:64686 */ {
         if (index == 1)
         {
             static float arg;
@@ -8811,7 +8811,7 @@ class ConsoleClass509 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass509()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "recoil.recoilSize";
@@ -8856,7 +8856,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:24681 */ {
         if (index == 1)
         {
             static float arg;
@@ -8883,7 +8883,7 @@ class ConsoleClass510 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass510()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "recoil.recoilSpeed";
@@ -8911,7 +8911,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:35750 */ {
         if (index == 1)
         {
             static float arg;
@@ -8938,7 +8938,7 @@ class ConsoleClass511 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass511()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "recoil.recoilSpeedGB";
@@ -8966,7 +8966,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:32619 */ {
         if (index == 1)
         {
             static float arg;
@@ -8993,7 +8993,7 @@ class ConsoleClass512 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass512()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "recoil.recoilForce";
@@ -9038,7 +9038,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:23410 */ {
         if (index == 1)
         {
             static float arg;
@@ -9065,7 +9065,7 @@ class ConsoleClass513 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass513()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "recoil.cameraRecoilSpeed";
@@ -9110,7 +9110,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:14643 */ {
         if (index == 1)
         {
             static float arg;
@@ -9137,7 +9137,7 @@ class ConsoleClass514 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass514()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "recoil.cameraRecoilSize";
@@ -9182,7 +9182,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:41923 */ {
         if (index == 1)
         {
             static float arg;
@@ -9209,7 +9209,7 @@ class ConsoleClass517 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass517()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "animation.animateOnZoom";
@@ -9237,7 +9237,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:53236 */ {
         if (index == 1)
         {
             static bool arg;
@@ -9264,7 +9264,7 @@ class ConsoleClass518 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass518()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "animation.useShiftAnimation";
@@ -9292,7 +9292,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:38283 */ {
         if (index == 1)
         {
             static bool arg;
@@ -9319,7 +9319,7 @@ class ConsoleClass519 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass519()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "animation.shiftDelay";
@@ -9347,7 +9347,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:17903 */ {
         if (index == 1)
         {
             static float arg;
@@ -9374,7 +9374,7 @@ class ConsoleClass520 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass520()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "animation.loopingFire";
@@ -9402,7 +9402,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:18434 */ {
         if (index == 1)
         {
             static float arg;
@@ -9429,7 +9429,7 @@ class ConsoleClass527 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass527()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "target.maxDistance";
@@ -9464,7 +9464,7 @@ public:
     }
 
     virtual std::string getReturnValueAsString() const
-    {
+    /* RECON: different 33:47795 */ {
         if (m_hasReturnValue)
         {
             std::ostringstream out;
@@ -9474,7 +9474,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:63671 */ {
         if (index == 1)
         {
             static float arg;
@@ -9501,7 +9501,7 @@ class ConsoleClass528 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass528()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "target.setTargetAtMaxDistance";
@@ -9546,7 +9546,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:41859 */ {
         if (index == 1)
         {
             static bool arg;
@@ -9573,7 +9573,7 @@ class ConsoleClass530 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass530()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "target.connectionEffectOnlyWhenZoomed";
@@ -9591,7 +9591,7 @@ public:
     virtual bool isObjectActive() const { return getActiveTemplateComponent(IID_IWeaponTargetCompTemplate, CID_TargetCompTemplate) != 0; }
 
     virtual std::string getReturnValueAsString() const
-    {
+    /* RECON: different 33:39011 */ {
         if (m_hasReturnValue)
         {
             std::ostringstream out;
@@ -9601,7 +9601,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:60298 */ {
         if (index == 1)
         {
             static bool arg;
@@ -9628,7 +9628,7 @@ class ConsoleClass531 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass531()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "target.useCameraDirectionToTarget";
@@ -9656,7 +9656,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:37120 */ {
         if (index == 1)
         {
             static bool arg;
@@ -9683,7 +9683,7 @@ class ConsoleClass532 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass532()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "target.sendVehicleLockWarning";
@@ -9711,7 +9711,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:65027 */ {
         if (index == 1)
         {
             static bool arg;
@@ -9738,7 +9738,7 @@ class ConsoleClass535 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass535()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "target.lockDelay";
@@ -9766,7 +9766,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:42001 */ {
         if (index == 1)
         {
             static float arg;
@@ -9793,7 +9793,7 @@ class ConsoleClass536 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass536()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "target.loseLockDelay";
@@ -9821,7 +9821,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:66077 */ {
         if (index == 1)
         {
             static float arg;
@@ -9848,7 +9848,7 @@ class ConsoleClass537 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass537()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "target.lockAngle";
@@ -9893,7 +9893,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:19715 */ {
         if (index == 1)
         {
             static float arg;
@@ -9920,7 +9920,7 @@ class ConsoleClass541 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass541()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "target.updateInterval";
@@ -9938,7 +9938,7 @@ public:
     virtual bool isObjectActive() const { return getActiveTemplateComponent(IID_IWeaponTargetCompTemplate, CID_LPTargetCompTemplate) != 0; }
 
     virtual std::string getReturnValueAsString() const
-    {
+    /* RECON: different 33:48519 */ {
         if (m_hasReturnValue)
         {
             std::ostringstream out;
@@ -9948,7 +9948,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:51145 */ {
         if (index == 1)
         {
             static float arg;
@@ -9975,7 +9975,7 @@ class ConsoleClass542 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass542()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "target.disableFireWhenActiveMissile";
@@ -10020,7 +10020,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:49313 */ {
         if (index == 1)
         {
             static bool arg;
@@ -10047,7 +10047,7 @@ class ConsoleClass543 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass543()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "target.disableGuidanceOnReload";
@@ -10092,7 +10092,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:64024 */ {
         if (index == 1)
         {
             static bool arg;
@@ -10119,7 +10119,7 @@ class ConsoleClass546 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass546()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "target.useDynamicVelocity";
@@ -10164,7 +10164,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:31793 */ {
         if (index == 1)
         {
             static bool arg;
@@ -10191,7 +10191,7 @@ class ConsoleClass547 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass547()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "target.minVelocity";
@@ -10236,7 +10236,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:39725 */ {
         if (index == 1)
         {
             static float arg;
@@ -10263,7 +10263,7 @@ class ConsoleClass548 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass548()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "target.maxVelocity";
@@ -10308,7 +10308,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:19778 */ {
         if (index == 1)
         {
             static float arg;
@@ -10335,7 +10335,7 @@ class ConsoleClass549 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass549()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "target.velocityModifier";
@@ -10380,7 +10380,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:55430 */ {
         if (index == 1)
         {
             static float arg;
@@ -10407,7 +10407,7 @@ class ConsoleClass555 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass555()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "sound.noisy";
@@ -10452,7 +10452,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:23425 */ {
         if (index == 1)
         {
             static bool arg;
@@ -10479,7 +10479,7 @@ class ConsoleClass556 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass556()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "sound.maxSoundsPerBurst";
@@ -10524,7 +10524,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:12898 */ {
         if (index == 1)
         {
             static int arg;
@@ -10552,7 +10552,7 @@ class ConsoleClass563 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass563()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "hasOnTimeEffect";
@@ -10580,7 +10580,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:51488 */ {
         if (index == 1)
         {
             static bool arg;
@@ -10607,7 +10607,7 @@ class ConsoleClass565 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass565()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "invisible";
@@ -10625,7 +10625,7 @@ public:
     virtual bool isObjectActive() const { return getActiveTemplate(CID_GenericProjectileTemplate) != 0; }
 
     virtual std::string getReturnValueAsString() const
-    {
+    /* RECON: different 33:17984 */ {
         if (m_hasReturnValue)
         {
             std::ostringstream out;
@@ -10635,7 +10635,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:19028 */ {
         if (index == 1)
         {
             static bool arg;
@@ -10662,7 +10662,7 @@ class ConsoleClass567 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass567()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "minDamage";
@@ -10690,7 +10690,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:57771 */ {
         if (index == 1)
         {
             static float arg;
@@ -10717,7 +10717,7 @@ class ConsoleClass568 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass568()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "damage";
@@ -10762,7 +10762,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:24216 */ {
         if (index == 1)
         {
             static float arg;
@@ -10789,7 +10789,7 @@ class ConsoleClass569 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass569()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "damageMandownSoldiers";
@@ -10817,7 +10817,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:66195 */ {
         if (index == 1)
         {
             static bool arg;
@@ -10844,7 +10844,7 @@ class ConsoleClass571 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass571()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "distToStartLoseDamage";
@@ -10889,7 +10889,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:29601 */ {
         if (index == 1)
         {
             static float arg;
@@ -10916,7 +10916,7 @@ class ConsoleClass572 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass572()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "distToMinDamage";
@@ -10961,7 +10961,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:38427 */ {
         if (index == 1)
         {
             static float arg;
@@ -10988,7 +10988,7 @@ class ConsoleClass573 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass573()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "damageOwner";
@@ -11016,7 +11016,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:60299 */ {
         if (index == 1)
         {
             static bool arg;
@@ -11043,7 +11043,7 @@ class ConsoleClass575 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass575()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "timeToRemoveTK";
@@ -11088,7 +11088,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:65028 */ {
         if (index == 1)
         {
             static float arg;
@@ -11115,7 +11115,7 @@ class ConsoleClass576 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass576()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "addToProjectileList";
@@ -11143,7 +11143,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:65984 */ {
         if (index == 1)
         {
             static bool arg;
@@ -11170,7 +11170,7 @@ class ConsoleClass578 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass578()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "localPredictOnClient";
@@ -11198,7 +11198,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:42002 */ {
         if (index == 1)
         {
             static bool arg;
@@ -11225,7 +11225,7 @@ class ConsoleClass579 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass579()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "detonateAfterProjectileStopped";
@@ -11253,7 +11253,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:66078 */ {
         if (index == 1)
         {
             static bool arg;
@@ -11280,7 +11280,7 @@ class ConsoleClass580 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass580()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "detonateAfterProjectileStoppedMinSpeed";
@@ -11325,7 +11325,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:63991 */ {
         if (index == 1)
         {
             static float arg;
@@ -11352,7 +11352,7 @@ class ConsoleClass584 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass584()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "tracerInterval";
@@ -11370,7 +11370,7 @@ public:
     virtual bool isObjectActive() const { return getActiveTemplate(CID_GenericProjectileTemplate) != 0; }
 
     virtual std::string getReturnValueAsString() const
-    {
+    /* RECON: different 33:32660 */ {
         if (m_hasReturnValue)
         {
             std::ostringstream out;
@@ -11380,7 +11380,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: different 33:48104 */ {
         if (index == 1)
         {
             static int arg;
@@ -11407,7 +11407,7 @@ class ConsoleClass585 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass585()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "tracerScaler";
@@ -11442,7 +11442,7 @@ public:
     }
 
     virtual std::string getReturnValueAsString() const
-    {
+    /* RECON: different 33:21939 */ {
         if (m_hasReturnValue)
         {
             std::ostringstream out;
@@ -11452,7 +11452,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:19348 */ {
         if (index == 1)
         {
             static float arg;
@@ -11479,7 +11479,7 @@ class ConsoleClass586 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass586()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "maxTracerScaler";
@@ -11524,7 +11524,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:51146 */ {
         if (index == 1)
         {
             static float arg;
@@ -11551,7 +11551,7 @@ class ConsoleClass587 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass587()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "minTracerScaler";
@@ -11596,7 +11596,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:49314 */ {
         if (index == 1)
         {
             static float arg;
@@ -11623,7 +11623,7 @@ class ConsoleClass588 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass588()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "tracerSizeModifier";
@@ -11668,7 +11668,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:64025 */ {
         if (index == 1)
         {
             static float arg;
@@ -11695,7 +11695,7 @@ class ConsoleClass591 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass591()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "tracerConvergeDistance";
@@ -11740,7 +11740,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:12888 */ {
         if (index == 1)
         {
             static float arg;
@@ -11767,7 +11767,7 @@ class ConsoleClass593 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass593()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "armingDelay";
@@ -11795,7 +11795,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:19380 */ {
         if (index == 1)
         {
             static float arg;
@@ -11822,7 +11822,7 @@ class ConsoleClass594 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass594()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "startDelay";
@@ -11867,7 +11867,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:56255 */ {
         if (index == 1)
         {
             static float arg;
@@ -11894,7 +11894,7 @@ class ConsoleClass595 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass595()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "visibleOn3dMap";
@@ -11922,7 +11922,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:42191 */ {
         if (index == 1)
         {
             static bool arg;
@@ -11949,7 +11949,7 @@ class ConsoleClass596 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass596()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "3dMapIcon";
@@ -11977,7 +11977,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:45687 */ {
         if (index == 1)
         {
             static int arg;
@@ -12004,7 +12004,7 @@ class ConsoleClass598 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass598()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "acceleration";
@@ -12032,7 +12032,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:20939 */ {
         if (index == 1)
         {
             static float arg;
@@ -12059,7 +12059,7 @@ class ConsoleClass599 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass599()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "maxSpeed";
@@ -12087,7 +12087,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:36584 */ {
         if (index == 1)
         {
             static float arg;
@@ -12114,7 +12114,7 @@ class ConsoleClass600 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass600()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "useProjectileCamera";
@@ -12142,7 +12142,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:16954 */ {
         if (index == 1)
         {
             static bool arg;
@@ -12169,7 +12169,7 @@ class ConsoleClass604 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass604()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "canPickup";
@@ -12187,7 +12187,7 @@ public:
     virtual bool isObjectActive() const { return getActiveTemplate(CID_GenericProjectileTemplate) != 0; }
 
     virtual std::string getReturnValueAsString() const
-    {
+    /* RECON: different 33:11739 */ {
         if (m_hasReturnValue)
         {
             std::ostringstream out;
@@ -12197,7 +12197,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:57284 */ {
         if (index == 1)
         {
             static bool arg;
@@ -12224,7 +12224,7 @@ class ConsoleClass610 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass610()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "collision.hasCollisionEffect";
@@ -12269,7 +12269,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:60993 */ {
         if (index == 1)
         {
             static bool arg;
@@ -12296,7 +12296,7 @@ class ConsoleClass611 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass611()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "collision.bouncing";
@@ -12324,7 +12324,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:29439 */ {
         if (index == 1)
         {
             static bool arg;
@@ -12351,7 +12351,7 @@ class ConsoleClass614 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass614()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "collision.hasCollisionEffect";
@@ -12396,7 +12396,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:43207 */ {
         if (index == 1)
         {
             static bool arg;
@@ -12423,7 +12423,7 @@ class ConsoleClass615 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass615()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "collision.bouncing";
@@ -12451,7 +12451,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:16674 */ {
         if (index == 1)
         {
             static bool arg;
@@ -12478,7 +12478,7 @@ class ConsoleClass617 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass617()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "collision.replenishingStrength";
@@ -12523,7 +12523,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:23018 */ {
         if (index == 1)
         {
             static float arg;
@@ -12550,7 +12550,7 @@ class ConsoleClass620 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass620()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "collision.hasCollisionEffect";
@@ -12595,7 +12595,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:18200 */ {
         if (index == 1)
         {
             static bool arg;
@@ -12622,7 +12622,7 @@ class ConsoleClass621 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass621()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "collision.bouncing";
@@ -12650,7 +12650,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:14907 */ {
         if (index == 1)
         {
             static bool arg;
@@ -12677,7 +12677,7 @@ class ConsoleClass622 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass622()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "collision.resurrectDamage";
@@ -12722,7 +12722,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:36281 */ {
         if (index == 1)
         {
             static float arg;
@@ -12749,7 +12749,7 @@ class ConsoleClass623 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass623()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "collision.restoreHP";
@@ -12794,7 +12794,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:54220 */ {
         if (index == 1)
         {
             static float arg;
@@ -12821,7 +12821,7 @@ class ConsoleClass626 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass626()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "collision.hasCollisionEffect";
@@ -12866,7 +12866,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:45890 */ {
         if (index == 1)
         {
             static bool arg;
@@ -12893,7 +12893,7 @@ class ConsoleClass627 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass627()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "collision.bouncing";
@@ -12921,7 +12921,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:48069 */ {
         if (index == 1)
         {
             static bool arg;
@@ -12948,7 +12948,7 @@ class ConsoleClass628 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass628()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "collision.maxStickAngle";
@@ -12976,7 +12976,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:25498 */ {
         if (index == 1)
         {
             static float arg;
@@ -13003,7 +13003,7 @@ class ConsoleClass629 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass629()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "collision.stickToTerrain";
@@ -13048,7 +13048,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:38847 */ {
         if (index == 1)
         {
             static bool arg;
@@ -13075,7 +13075,7 @@ class ConsoleClass630 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass630()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "collision.stickToStaticObjects";
@@ -13120,7 +13120,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:29822 */ {
         if (index == 1)
         {
             static bool arg;
@@ -13147,7 +13147,7 @@ class ConsoleClass631 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass631()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "collision.stickToVehicles";
@@ -13192,7 +13192,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:18413 */ {
         if (index == 1)
         {
             static bool arg;
@@ -13219,7 +13219,7 @@ class ConsoleClass636 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass636()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "penetrate.neverPenetrate";
@@ -13247,7 +13247,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:64683 */ {
         if (index == 1)
         {
             static bool arg;
@@ -13274,7 +13274,7 @@ class ConsoleClass637 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass637()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "penetrate.allowSolidPenetration";
@@ -13302,7 +13302,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:42072 */ {
         if (index == 1)
         {
             static bool arg;
@@ -13329,7 +13329,7 @@ class ConsoleClass638 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass638()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "penetrate.allowLiquidPenetration";
@@ -13357,7 +13357,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:25136 */ {
         if (index == 1)
         {
             static bool arg;
@@ -13384,7 +13384,7 @@ class ConsoleClass641 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass641()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "detonation.explosionMaterial";
@@ -13429,7 +13429,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:19965 */ {
         if (index == 1)
         {
             static int arg;
@@ -13456,7 +13456,7 @@ class ConsoleClass642 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass642()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "detonation.explosionRadius";
@@ -13501,7 +13501,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:47873 */ {
         if (index == 1)
         {
             static float arg;
@@ -13528,7 +13528,7 @@ class ConsoleClass643 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass643()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "detonation.explosionInnerConeRadius";
@@ -13573,7 +13573,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:10711 */ {
         if (index == 1)
         {
             static float arg;
@@ -13600,7 +13600,7 @@ class ConsoleClass644 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass644()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "detonation.flashbangRadiusWithNightVision";
@@ -13645,7 +13645,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:61865 */ {
         if (index == 1)
         {
             static float arg;
@@ -13672,7 +13672,7 @@ class ConsoleClass645 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass645()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "detonation.explosionSoldierLineOfSight";
@@ -13717,7 +13717,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:23899 */ {
         if (index == 1)
         {
             static float arg;
@@ -13744,7 +13744,7 @@ class ConsoleClass646 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass646()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "detonation.explosionSoldierLineOfSightTimer";
@@ -13789,7 +13789,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:56515 */ {
         if (index == 1)
         {
             static float arg;
@@ -13816,7 +13816,7 @@ class ConsoleClass647 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass647()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "detonation.explosionSoldierLineOfSightHealRate";
@@ -13861,7 +13861,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:44070 */ {
         if (index == 1)
         {
             static float arg;
@@ -13888,7 +13888,7 @@ class ConsoleClass648 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass648()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "detonation.explosionLineOfSightMinimumDamage";
@@ -13933,7 +13933,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:24458 */ {
         if (index == 1)
         {
             static float arg;
@@ -13960,7 +13960,7 @@ class ConsoleClass649 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass649()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "detonation.explosionConeAngle";
@@ -13988,7 +13988,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:16801 */ {
         if (index == 1)
         {
             static float arg;
@@ -14015,7 +14015,7 @@ class ConsoleClass650 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass650()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "detonation.explosionYMod";
@@ -14060,7 +14060,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:31628 */ {
         if (index == 1)
         {
             static float arg;
@@ -14087,7 +14087,7 @@ class ConsoleClass651 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass651()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "detonation.explosionForce";
@@ -14132,7 +14132,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:61762 */ {
         if (index == 1)
         {
             static float arg;
@@ -14159,7 +14159,7 @@ class ConsoleClass652 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass652()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "detonation.explosionDamage";
@@ -14204,7 +14204,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:60703 */ {
         if (index == 1)
         {
             static float arg;
@@ -14231,7 +14231,7 @@ class ConsoleClass653 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass653()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "detonation.detectionRadius";
@@ -14259,7 +14259,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:47324 */ {
         if (index == 1)
         {
             static float arg;
@@ -14286,7 +14286,7 @@ class ConsoleClass654 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass654()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "detonation.showMineIndicationIcon";
@@ -14314,7 +14314,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:38759 */ {
         if (index == 1)
         {
             static bool arg;
@@ -14341,7 +14341,7 @@ class ConsoleClass655 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass655()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "detonation.detonateDistanceToTarget";
@@ -14386,7 +14386,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:14492 */ {
         if (index == 1)
         {
             static float arg;
@@ -14413,7 +14413,7 @@ class ConsoleClass656 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass656()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "detonation.minDetonationSpeed";
@@ -14458,7 +14458,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:16928 */ {
         if (index == 1)
         {
             static float arg;
@@ -14485,7 +14485,7 @@ class ConsoleClass659 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass659()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "detonation.useMMOnEndEffect";
@@ -14520,7 +14520,7 @@ public:
     }
 
     virtual std::string getReturnValueAsString() const
-    {
+    /* RECON: different 33:31761 */ {
         if (m_hasReturnValue)
         {
             std::ostringstream out;
@@ -14530,7 +14530,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:12748 */ {
         if (index == 1)
         {
             static bool arg;
@@ -14557,7 +14557,7 @@ class ConsoleClass660 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass660()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "detonation.invisibleAtEndEffect";
@@ -14585,7 +14585,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:55204 */ {
         if (index == 1)
         {
             static bool arg;
@@ -14612,7 +14612,7 @@ class ConsoleClass661 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass661()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "detonation.stopAtEndEffect";
@@ -14640,7 +14640,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:14972 */ {
         if (index == 1)
         {
             static bool arg;
@@ -14667,7 +14667,7 @@ class ConsoleClass662 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass662()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "detonation.triggerRadius";
@@ -14712,7 +14712,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:46571 */ {
         if (index == 1)
         {
             static float arg;
@@ -14739,7 +14739,7 @@ class ConsoleClass664 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass664()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "detonation.triggerVictimMinSpeed";
@@ -14774,7 +14774,7 @@ public:
     }
 
     virtual std::string getReturnValueAsString() const
-    {
+    /* RECON: different 33:54757 */ {
         if (m_hasReturnValue)
         {
             std::ostringstream out;
@@ -14784,7 +14784,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:14777 */ {
         if (index == 1)
         {
             static float arg;
@@ -14811,7 +14811,7 @@ class ConsoleClass665 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass665()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "detonation.detonateOnWaterCollision";
@@ -14856,7 +14856,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:34440 */ {
         if (index == 1)
         {
             static bool arg;
@@ -14883,7 +14883,7 @@ class ConsoleClass667 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass667()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "detonation.useCollisionNormal";
@@ -14918,7 +14918,7 @@ public:
     }
 
     virtual std::string getReturnValueAsString() const
-    {
+    /* RECON: different 33:19615 */ {
         if (m_hasReturnValue)
         {
             std::ostringstream out;
@@ -14928,7 +14928,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:27712 */ {
         if (index == 1)
         {
             static bool arg;
@@ -14955,7 +14955,7 @@ class ConsoleClass668 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass668()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "detonation.triggerAngle";
@@ -14983,7 +14983,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:62410 */ {
         if (index == 1)
         {
             static float arg;
@@ -15010,7 +15010,7 @@ class ConsoleClass669 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass669()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "detonation.triggerTime";
@@ -15055,7 +15055,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:33786 */ {
         if (index == 1)
         {
             static float arg;
@@ -15082,7 +15082,7 @@ class ConsoleClass670 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass670()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "detonation.playMaterialEffectAtSurface";
@@ -15127,7 +15127,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:54925 */ {
         if (index == 1)
         {
             static bool arg;
@@ -15154,7 +15154,7 @@ class ConsoleClass671 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass671()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "detonation.maxDepthForExplosion";
@@ -15199,7 +15199,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:14092 */ {
         if (index == 1)
         {
             static float arg;
@@ -15226,7 +15226,7 @@ class ConsoleClass672 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass672()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "detonation.radiusDetonateWithAirVehicles";
@@ -15254,7 +15254,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:32110 */ {
         if (index == 1)
         {
             static bool arg;
@@ -15281,7 +15281,7 @@ class ConsoleClass674 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass674()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "detonation.flashbangBillboardMinAlpha";
@@ -15326,7 +15326,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:31557 */ {
         if (index == 1)
         {
             static float arg;
@@ -15353,7 +15353,7 @@ class ConsoleClass675 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass675()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "detonation.flashbangBillboardMaxAlpha";
@@ -15398,7 +15398,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:16264 */ {
         if (index == 1)
         {
             static float arg;
@@ -15425,7 +15425,7 @@ class ConsoleClass676 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass676()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "detonation.flashbangBillboardMaxRampTime";
@@ -15470,7 +15470,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:20781 */ {
         if (index == 1)
         {
             static float arg;
@@ -15497,7 +15497,7 @@ class ConsoleClass677 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass677()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "detonation.flashbangBillboardMinHoldTime";
@@ -15542,7 +15542,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:63336 */ {
         if (index == 1)
         {
             static float arg;
@@ -15569,7 +15569,7 @@ class ConsoleClass678 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass678()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "detonation.flashbangBillboardMaxHoldTime";
@@ -15614,7 +15614,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:41013 */ {
         if (index == 1)
         {
             static float arg;
@@ -15641,7 +15641,7 @@ class ConsoleClass679 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass679()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "detonation.flashbangBillboardMinHealTime";
@@ -15686,7 +15686,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:45101 */ {
         if (index == 1)
         {
             static float arg;
@@ -15713,7 +15713,7 @@ class ConsoleClass680 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass680()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "detonation.flashbangBillboardMaxHealTime";
@@ -15758,7 +15758,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:36451 */ {
         if (index == 1)
         {
             static float arg;
@@ -15785,7 +15785,7 @@ class ConsoleClass682 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass682()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "detonation.flashbangAdditiveGlowMinAlpha";
@@ -15830,7 +15830,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:59609 */ {
         if (index == 1)
         {
             static float arg;
@@ -15857,7 +15857,7 @@ class ConsoleClass683 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass683()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "detonation.flashbangAdditiveGlowMaxAlpha";
@@ -15902,7 +15902,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:44323 */ {
         if (index == 1)
         {
             static float arg;
@@ -15929,7 +15929,7 @@ class ConsoleClass684 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass684()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "detonation.flashbangAdditiveGlowMaxRampTime";
@@ -15974,7 +15974,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:19966 */ {
         if (index == 1)
         {
             static float arg;
@@ -16001,7 +16001,7 @@ class ConsoleClass685 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass685()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "detonation.flashbangAdditiveGlowMinHoldTime";
@@ -16046,7 +16046,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:47874 */ {
         if (index == 1)
         {
             static float arg;
@@ -16073,7 +16073,7 @@ class ConsoleClass686 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass686()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "detonation.flashbangAdditiveGlowMaxHoldTime";
@@ -16118,7 +16118,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:10712 */ {
         if (index == 1)
         {
             static float arg;
@@ -16145,7 +16145,7 @@ class ConsoleClass687 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass687()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "detonation.flashbangAdditiveGlowMinHealTime";
@@ -16190,7 +16190,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:61866 */ {
         if (index == 1)
         {
             static float arg;
@@ -16217,7 +16217,7 @@ class ConsoleClass688 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass688()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "detonation.flashbangAdditiveGlowMaxHealTime";
@@ -16262,7 +16262,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:23900 */ {
         if (index == 1)
         {
             static float arg;
@@ -16289,7 +16289,7 @@ class ConsoleClass690 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass690()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "detonation.flashbangMotionBlurMinAlpha";
@@ -16334,7 +16334,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:44719 */ {
         if (index == 1)
         {
             static float arg;
@@ -16361,7 +16361,7 @@ class ConsoleClass691 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass691()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "detonation.flashbangMotionBlurMaxAlpha";
@@ -16406,7 +16406,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:22938 */ {
         if (index == 1)
         {
             static float arg;
@@ -16433,7 +16433,7 @@ class ConsoleClass692 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass692()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "detonation.flashbangMotionBlurMaxRampTime";
@@ -16478,7 +16478,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:23946 */ {
         if (index == 1)
         {
             static float arg;
@@ -16505,7 +16505,7 @@ class ConsoleClass693 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass693()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "detonation.flashbangMotionBlurMinHoldTime";
@@ -16550,7 +16550,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:42000 */ {
         if (index == 1)
         {
             static float arg;
@@ -16577,7 +16577,7 @@ class ConsoleClass694 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass694()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "detonation.flashbangMotionBlurMaxHoldTime";
@@ -16622,7 +16622,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:58502 */ {
         if (index == 1)
         {
             static float arg;
@@ -16649,7 +16649,7 @@ class ConsoleClass695 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass695()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "detonation.flashbangMotionBlurMinHealTime";
@@ -16694,7 +16694,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:31629 */ {
         if (index == 1)
         {
             static float arg;
@@ -16721,7 +16721,7 @@ class ConsoleClass696 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass696()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "detonation.flashbangMotionBlurMaxHealTime";
@@ -16766,7 +16766,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:61763 */ {
         if (index == 1)
         {
             static float arg;
@@ -16793,7 +16793,7 @@ class ConsoleClass698 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass698()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "detonation.allowFriendlyFireDetonation";
@@ -16838,7 +16838,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:47325 */ {
         if (index == 1)
         {
             static bool arg;
@@ -16865,7 +16865,7 @@ class ConsoleClass699 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass699()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "detonation.timeUntilCanDetonate";
@@ -16910,7 +16910,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:38760 */ {
         if (index == 1)
         {
             static float arg;
@@ -16937,7 +16937,7 @@ class ConsoleClass703 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass703()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "detonation.replenishingStrength";
@@ -16965,7 +16965,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:39831 */ {
         if (index == 1)
         {
             static float arg;
@@ -16992,7 +16992,7 @@ class ConsoleClass706 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass706()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "seek.maxAngleLock";
@@ -17020,7 +17020,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:31661 */ {
         if (index == 1)
         {
             static float arg;
@@ -17047,7 +17047,7 @@ class ConsoleClass707 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass707()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "seek.maxDistLock";
@@ -17075,7 +17075,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:52246 */ {
         if (index == 1)
         {
             static float arg;
@@ -17102,7 +17102,7 @@ class ConsoleClass708 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass708()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "seek.trackingDelay";
@@ -17130,7 +17130,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:65334 */ {
         if (index == 1)
         {
             static float arg;
@@ -17157,7 +17157,7 @@ class ConsoleClass709 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass709()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "seek.reLockTime";
@@ -17185,7 +17185,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:14826 */ {
         if (index == 1)
         {
             static float arg;
@@ -17212,7 +17212,7 @@ class ConsoleClass714 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass714()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "seek.trackingDelay";
@@ -17230,7 +17230,7 @@ public:
     virtual bool isObjectActive() const { return getActiveTemplateComponent(IID_IProjectileSeekCompTemplate, CID_FixedTargetCompTemplate) != 0; }
 
     virtual std::string getReturnValueAsString() const
-    {
+    /* RECON: different 33:28323 */ {
         if (m_hasReturnValue)
         {
             std::ostringstream out;
@@ -17240,7 +17240,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:48940 */ {
         if (index == 1)
         {
             static float arg;
@@ -17267,7 +17267,7 @@ class ConsoleClass718 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass718()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "follow.maxYaw";
@@ -17302,7 +17302,7 @@ public:
     }
 
     virtual std::string getReturnValueAsString() const
-    {
+    /* RECON: different 33:20917 */ {
         if (m_hasReturnValue)
         {
             std::ostringstream out;
@@ -17312,7 +17312,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:56462 */ {
         if (index == 1)
         {
             static float arg;
@@ -17339,7 +17339,7 @@ class ConsoleClass719 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass719()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "follow.maxPitch";
@@ -17384,7 +17384,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:22578 */ {
         if (index == 1)
         {
             static float arg;
@@ -17411,7 +17411,7 @@ class ConsoleClass720 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass720()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "follow.changeYaw";
@@ -17456,7 +17456,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:31018 */ {
         if (index == 1)
         {
             static float arg;
@@ -17483,7 +17483,7 @@ class ConsoleClass721 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass721()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "follow.changePitch";
@@ -17528,7 +17528,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:11447 */ {
         if (index == 1)
         {
             static float arg;
@@ -17555,7 +17555,7 @@ class ConsoleClass722 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass722()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "follow.minDist";
@@ -17600,7 +17600,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:41284 */ {
         if (index == 1)
         {
             static float arg;
@@ -17628,7 +17628,7 @@ class ConsoleClass899 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass899()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "respawnDelay";
@@ -17673,7 +17673,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:21421 */ {
         if (index == 1)
         {
             static float arg;
@@ -17700,7 +17700,7 @@ class ConsoleClass900 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass900()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "nrOfRespawns";
@@ -17745,7 +17745,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:33877 */ {
         if (index == 1)
         {
             static int arg;
@@ -17772,7 +17772,7 @@ class ConsoleClass901 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass901()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "usedByAi";
@@ -17817,7 +17817,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:33084 */ {
         if (index == 1)
         {
             static bool arg;
@@ -17844,7 +17844,7 @@ class ConsoleClass902 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass902()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "initiallyWalkable";
@@ -17889,7 +17889,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:20611 */ {
         if (index == 1)
         {
             static bool arg;
@@ -17916,7 +17916,7 @@ class ConsoleClass908 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass908()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "respawnDelay";
@@ -17951,7 +17951,7 @@ public:
     }
 
     virtual std::string getReturnValueAsString() const
-    {
+    /* RECON: different 33:17533 */ {
         if (m_hasReturnValue)
         {
             std::ostringstream out;
@@ -17961,7 +17961,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:43101 */ {
         if (index == 1)
         {
             static float arg;
@@ -17988,7 +17988,7 @@ class ConsoleClass912 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass912()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "clientHitDetection";
@@ -18023,7 +18023,7 @@ public:
     }
 
     virtual std::string getReturnValueAsString() const
-    {
+    /* RECON: different 33:38906 */ {
         if (m_hasReturnValue)
         {
             std::ostringstream out;
@@ -18033,7 +18033,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:57792 */ {
         if (index == 1)
         {
             static bool arg;
@@ -18060,7 +18060,7 @@ class ConsoleClass921 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass921()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "spawnDelayAtStart";
@@ -18078,7 +18078,7 @@ public:
     virtual bool isObjectActive() const { return getActiveTemplate(CID_ObjectSpawnerTemplate) != 0; }
 
     virtual std::string getReturnValueAsString() const
-    {
+    /* RECON: different 33:65056 */ {
         if (m_hasReturnValue)
         {
             std::ostringstream out;
@@ -18088,7 +18088,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:32909 */ {
         if (index == 1)
         {
             static bool arg;
@@ -18115,7 +18115,7 @@ class ConsoleClass922 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass922()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "timeToLive";
@@ -18143,7 +18143,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:63438 */ {
         if (index == 1)
         {
             static float arg;
@@ -18170,7 +18170,7 @@ class ConsoleClass923 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass923()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "distance";
@@ -18198,7 +18198,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:63608 */ {
         if (index == 1)
         {
             static float arg;
@@ -18225,7 +18225,7 @@ class ConsoleClass925 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass925()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "team";
@@ -18253,7 +18253,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:40556 */ {
         if (index == 1)
         {
             static unsigned int arg;
@@ -18280,7 +18280,7 @@ class ConsoleClass927 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass927()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "nrOfObjectToSpawn";
@@ -18298,7 +18298,7 @@ public:
     virtual bool isObjectActive() const { return getActiveTemplate(CID_ObjectSpawnerTemplate) != 0; }
 
     virtual std::string getReturnValueAsString() const
-    {
+    /* RECON: different 33:65914 */ {
         if (m_hasReturnValue)
         {
             std::ostringstream out;
@@ -18308,7 +18308,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: different 33:20486 */ {
         if (index == 1)
         {
             static int arg;
@@ -18335,7 +18335,7 @@ class ConsoleClass928 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass928()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "maxNrOfObjectSpawned";
@@ -18353,7 +18353,7 @@ public:
     virtual bool isObjectActive() const { return getActiveTemplate(CID_ObjectSpawnerTemplate) != 0; }
 
     virtual std::string getReturnValueAsString() const
-    {
+    /* RECON: different 33:51541 */ {
         if (m_hasReturnValue)
         {
             std::ostringstream out;
@@ -18363,7 +18363,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:30630 */ {
         if (index == 1)
         {
             static unsigned int arg;
@@ -18390,7 +18390,7 @@ class ConsoleClass930 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass930()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "maxSpawnDelay";
@@ -18418,7 +18418,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:23771 */ {
         if (index == 1)
         {
             static float arg;
@@ -18445,7 +18445,7 @@ class ConsoleClass931 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass931()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "minSpawnDelay";
@@ -18473,7 +18473,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:49942 */ {
         if (index == 1)
         {
             static float arg;
@@ -18500,7 +18500,7 @@ class ConsoleClass932 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass932()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "useButtonRadius";
@@ -18528,7 +18528,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:45114 */ {
         if (index == 1)
         {
             static float arg;
@@ -18555,7 +18555,7 @@ class ConsoleClass935 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass935()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "damageWhenLost";
@@ -18573,7 +18573,7 @@ public:
     virtual bool isObjectActive() const { return getActiveTemplate(CID_ObjectSpawnerTemplate) != 0; }
 
     virtual std::string getReturnValueAsString() const
-    {
+    /* RECON: different 33:27586 */ {
         if (m_hasReturnValue)
         {
             std::ostringstream out;
@@ -18583,7 +18583,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:51444 */ {
         if (index == 1)
         {
             static float arg;
@@ -18610,7 +18610,7 @@ class ConsoleClass936 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass936()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "holdObject";
@@ -18638,7 +18638,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:35036 */ {
         if (index == 1)
         {
             static bool arg;
@@ -18665,7 +18665,7 @@ class ConsoleClass937 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass937()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "teamOnVehicle";
@@ -18693,7 +18693,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:17065 */ {
         if (index == 1)
         {
             static bool arg;
@@ -18720,7 +18720,7 @@ class ConsoleClass938 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass938()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "controlPointId";
@@ -18765,7 +18765,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:18336 */ {
         if (index == 1)
         {
             static int arg;
@@ -18792,7 +18792,7 @@ class ConsoleClass946 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass946()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "copyLinksCount";
@@ -18810,7 +18810,7 @@ public:
     virtual bool isObjectActive() const { return getActiveTemplate(CID_KitPartTemplate) != 0; }
 
     virtual std::string getReturnValueAsString() const
-    {
+    /* RECON: different 33:19769 */ {
         if (m_hasReturnValue)
         {
             std::ostringstream out;
@@ -18820,7 +18820,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: different 33:60184 */ {
         if (index == 1)
         {
             static int arg;
@@ -18847,7 +18847,7 @@ class ConsoleClass951 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass951()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "timeToLiveAfterDeath";
@@ -18892,7 +18892,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:51809 */ {
         if (index == 1)
         {
             static float arg;
@@ -18919,7 +18919,7 @@ class ConsoleClass953 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass953()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "kitTeam";
@@ -18964,7 +18964,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:51149 */ {
         if (index == 1)
         {
             static int arg;
@@ -18991,7 +18991,7 @@ class ConsoleClass954 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass954()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "unlockIndex";
@@ -19019,7 +19019,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:66920 */ {
         if (index == 1)
         {
             static int arg;
@@ -19046,7 +19046,7 @@ class ConsoleClass955 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass955()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "defaultWeaponIndex";
@@ -19091,7 +19091,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:19201 */ {
         if (index == 1)
         {
             static int arg;
@@ -19118,7 +19118,7 @@ class ConsoleClass957 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass957()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "sprintStaminaDissipationFactor";
@@ -19163,7 +19163,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:51732 */ {
         if (index == 1)
         {
             static float arg;
@@ -19190,7 +19190,7 @@ class ConsoleClass958 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass958()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "geometry.kit";
@@ -19218,7 +19218,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:21893 */ {
         if (index == 1)
         {
             static int arg;
@@ -19245,7 +19245,7 @@ class ConsoleClass959 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass959()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "geometry.dropGeom";
@@ -19290,7 +19290,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:64058 */ {
         if (index == 1)
         {
             static int arg;
@@ -19317,7 +19317,7 @@ class ConsoleClass960 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass960()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "abilityRestoreRate";
@@ -19345,7 +19345,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:25822 */ {
         if (index == 1)
         {
             static float arg;
@@ -19372,7 +19372,7 @@ class ConsoleClass962 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass962()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "abilityInVehicleRadius";
@@ -19407,7 +19407,7 @@ public:
     }
 
     virtual std::string getReturnValueAsString() const
-    {
+    /* RECON: different 33:59621 */ {
         if (m_hasReturnValue)
         {
             std::ostringstream out;
@@ -19417,7 +19417,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:38666 */ {
         if (index == 1)
         {
             static float arg;
@@ -19444,7 +19444,7 @@ class ConsoleClass963 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass963()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "abilityInVehicleStrength";
@@ -19489,7 +19489,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:62294 */ {
         if (index == 1)
         {
             static float arg;
@@ -19516,7 +19516,7 @@ class ConsoleClass964 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass964()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "abilityInVehicleMaterial";
@@ -19561,7 +19561,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:34079 */ {
         if (index == 1)
         {
             static int arg;
@@ -19588,7 +19588,7 @@ class ConsoleClass973 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass973()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "radius";
@@ -19606,7 +19606,7 @@ public:
     virtual bool isObjectActive() const { return getActiveTemplate(CID_SupplyDepotTemplate) != 0; }
 
     virtual std::string getReturnValueAsString() const
-    {
+    /* RECON: different 33:50095 */ {
         if (m_hasReturnValue)
         {
             std::ostringstream out;
@@ -19616,7 +19616,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:24204 */ {
         if (index == 1)
         {
             static float arg;
@@ -19643,7 +19643,7 @@ class ConsoleClass974 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass974()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "team";
@@ -19671,7 +19671,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:48650 */ {
         if (index == 1)
         {
             static int arg;
@@ -19698,7 +19698,7 @@ class ConsoleClass978 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass978()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "workOnVehicles";
@@ -19726,7 +19726,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:68117 */ {
         if (index == 1)
         {
             static bool arg;
@@ -19753,7 +19753,7 @@ class ConsoleClass979 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass979()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "workOnSoldiers";
@@ -19781,7 +19781,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:28601 */ {
         if (index == 1)
         {
             static bool arg;
@@ -19808,7 +19808,7 @@ class ConsoleClass983 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass983()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "radius";
@@ -19853,7 +19853,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:18035 */ {
         if (index == 1)
         {
             static float arg;
@@ -19880,7 +19880,7 @@ class ConsoleClass984 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass984()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "team";
@@ -19925,7 +19925,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:54165 */ {
         if (index == 1)
         {
             static int arg;
@@ -19952,7 +19952,7 @@ class ConsoleClass985 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass985()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "workOnVehicles";
@@ -19997,7 +19997,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:43523 */ {
         if (index == 1)
         {
             static bool arg;
@@ -20024,7 +20024,7 @@ class ConsoleClass986 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass986()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "workOnSoldiers";
@@ -20069,7 +20069,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:59123 */ {
         if (index == 1)
         {
             static bool arg;
@@ -20096,7 +20096,7 @@ class ConsoleClass987 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass987()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "healSpeed";
@@ -20141,7 +20141,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:57839 */ {
         if (index == 1)
         {
             static float arg;
@@ -20168,7 +20168,7 @@ class ConsoleClass988 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass988()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "damageSpeed";
@@ -20213,7 +20213,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:26932 */ {
         if (index == 1)
         {
             static float arg;
@@ -20240,7 +20240,7 @@ class ConsoleClass989 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass989()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "refillAmmoSpeed";
@@ -20285,7 +20285,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:56159 */ {
         if (index == 1)
         {
             static float arg;
@@ -20312,7 +20312,7 @@ class ConsoleClass990 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass990()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "restoreSpeed";
@@ -20357,7 +20357,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:55786 */ {
         if (index == 1)
         {
             static float arg;
@@ -20384,7 +20384,7 @@ class ConsoleClass991 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass991()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "healStorageSize";
@@ -20429,7 +20429,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:30636 */ {
         if (index == 1)
         {
             static float arg;
@@ -20456,7 +20456,7 @@ class ConsoleClass992 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass992()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "ammoStorageSize";
@@ -20501,7 +20501,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:32830 */ {
         if (index == 1)
         {
             static float arg;
@@ -20528,7 +20528,7 @@ class ConsoleClass993 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass993()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "sharedStorageSize";
@@ -20573,7 +20573,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:12746 */ {
         if (index == 1)
         {
             static float arg;
@@ -20600,7 +20600,7 @@ class ConsoleClass994 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass994()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "destroyWhenEmptyStorage";
@@ -20645,7 +20645,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:27262 */ {
         if (index == 1)
         {
             static bool arg;
@@ -20672,7 +20672,7 @@ class ConsoleClass995 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass995()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "teamFromClosestCP";
@@ -20717,7 +20717,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:62213 */ {
         if (index == 1)
         {
             static bool arg;
@@ -20744,7 +20744,7 @@ class ConsoleClass996 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass996()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "visibleOn3dMap";
@@ -20789,7 +20789,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:11839 */ {
         if (index == 1)
         {
             static bool arg;
@@ -20816,7 +20816,7 @@ class ConsoleClass997 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass997()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "3dMapIcon";
@@ -20844,7 +20844,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:46350 */ {
         if (index == 1)
         {
             static int arg;
@@ -20871,7 +20871,7 @@ class ConsoleClass1003 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass1003()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "damage";
@@ -20889,7 +20889,7 @@ public:
     virtual bool isObjectActive() const { return getActiveTemplate(CID_ObstacleTemplate) != 0; }
 
     virtual std::string getReturnValueAsString() const
-    {
+    /* RECON: different 33:10953 */ {
         if (m_hasReturnValue)
         {
             std::ostringstream out;
@@ -20899,7 +20899,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:55383 */ {
         if (index == 1)
         {
             static float arg;
@@ -20926,7 +20926,7 @@ class ConsoleClass1008 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass1008()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "triggerRadius";
@@ -20944,7 +20944,7 @@ public:
     virtual bool isObjectActive() const { return getActiveTemplate(CID_AreaObjectTemplate) != 0; }
 
     virtual std::string getReturnValueAsString() const
-    {
+    /* RECON: different 33:50047 */ {
         if (m_hasReturnValue)
         {
             std::ostringstream out;
@@ -20954,7 +20954,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:24316 */ {
         if (index == 1)
         {
             static float arg;
@@ -20982,7 +20982,7 @@ class ConsoleClass1022 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass1022()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "seatLeftRotationLimit";
@@ -21000,7 +21000,7 @@ public:
     virtual bool isObjectActive() const { return getActiveTemplate(CID_PlayerControlObjectTemplate) != 0; }
 
     virtual std::string getReturnValueAsString() const
-    {
+    /* RECON: different 33:13756 */ {
         if (m_hasReturnValue)
         {
             std::ostringstream out;
@@ -21010,7 +21010,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:50426 */ {
         if (index == 1)
         {
             static float arg;
@@ -21037,7 +21037,7 @@ class ConsoleClass1023 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass1023()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "seatRightRotationLimit";
@@ -21065,7 +21065,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:54880 */ {
         if (index == 1)
         {
             static float arg;
@@ -21092,7 +21092,7 @@ class ConsoleClass1024 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass1024()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "hasRestrictedExit";
@@ -21137,7 +21137,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:51814 */ {
         if (index == 1)
         {
             static bool arg;
@@ -21164,7 +21164,7 @@ class ConsoleClass1028 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass1028()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "exitSpeedMod";
@@ -21182,7 +21182,7 @@ public:
     virtual bool isObjectActive() const { return getActiveTemplate(CID_PlayerControlObjectTemplate) != 0; }
 
     virtual std::string getReturnValueAsString() const
-    {
+    /* RECON: different 33:43365 */ {
         if (m_hasReturnValue)
         {
             std::ostringstream out;
@@ -21192,7 +21192,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:52367 */ {
         if (index == 1)
         {
             static float arg;
@@ -21219,7 +21219,7 @@ class ConsoleClass1029 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass1029()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "disableSpawnPointsOnEnter";
@@ -21247,7 +21247,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:55284 */ {
         if (index == 1)
         {
             static bool arg;
@@ -21274,7 +21274,7 @@ class ConsoleClass1030 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass1030()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "dontClearTeamOnExit";
@@ -21319,7 +21319,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:26735 */ {
         if (index == 1)
         {
             static bool arg;
@@ -21346,7 +21346,7 @@ class ConsoleClass1031 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass1031()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "destroyOnExit";
@@ -21391,7 +21391,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:22002 */ {
         if (index == 1)
         {
             static bool arg;
@@ -21418,7 +21418,7 @@ class ConsoleClass1032 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass1032()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "dontAllowExit";
@@ -21463,7 +21463,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:67311 */ {
         if (index == 1)
         {
             static bool arg;
@@ -21490,7 +21490,7 @@ class ConsoleClass1033 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass1033()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "damageForBeingOutSideWorld";
@@ -21535,7 +21535,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:64705 */ {
         if (index == 1)
         {
             static float arg;
@@ -21562,7 +21562,7 @@ class ConsoleClass1036 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass1036()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "vehicleFov";
@@ -21580,7 +21580,7 @@ public:
     virtual bool isObjectActive() const { return getActiveTemplate(CID_PlayerControlObjectTemplate) != 0; }
 
     virtual std::string getReturnValueAsString() const
-    {
+    /* RECON: different 33:36666 */ {
         if (m_hasReturnValue)
         {
             std::ostringstream out;
@@ -21590,7 +21590,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:40618 */ {
         if (index == 1)
         {
             static float arg;
@@ -21617,7 +21617,7 @@ class ConsoleClass1042 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass1042()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "toggleWeapon";
@@ -21652,7 +21652,7 @@ public:
     }
 
     virtual std::string getReturnValueAsString() const
-    {
+    /* RECON: different 33:10428 */ {
         if (m_hasReturnValue)
         {
             std::ostringstream out;
@@ -21662,7 +21662,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:12536 */ {
         if (index == 1)
         {
             static bool arg;
@@ -21689,7 +21689,7 @@ class ConsoleClass1043 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass1043()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "cockpitLod";
@@ -21734,7 +21734,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:19391 */ {
         if (index == 1)
         {
             static unsigned int arg;
@@ -21761,7 +21761,7 @@ class ConsoleClass1044 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass1044()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "cockpitSubGeom";
@@ -21806,7 +21806,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:22628 */ {
         if (index == 1)
         {
             static unsigned int arg;
@@ -21833,7 +21833,7 @@ class ConsoleClass1049 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass1049()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "regWhenMinInput";
@@ -21868,7 +21868,7 @@ public:
     }
 
     virtual std::string getReturnValueAsString() const
-    {
+    /* RECON: different 33:17031 */ {
         if (m_hasReturnValue)
         {
             std::ostringstream out;
@@ -21878,7 +21878,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:25988 */ {
         if (index == 1)
         {
             static float arg;
@@ -21905,7 +21905,7 @@ class ConsoleClass1062 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass1062()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "maxVertRegAngle";
@@ -21940,7 +21940,7 @@ public:
     }
 
     virtual std::string getReturnValueAsString() const
-    {
+    /* RECON: different 33:59877 */ {
         if (m_hasReturnValue)
         {
             std::ostringstream out;
@@ -21950,7 +21950,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:12512 */ {
         if (index == 1)
         {
             static float arg;
@@ -21977,7 +21977,7 @@ class ConsoleClass1063 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass1063()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "noVertRegAngle";
@@ -22022,7 +22022,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:55012 */ {
         if (index == 1)
         {
             static float arg;
@@ -22049,7 +22049,7 @@ class ConsoleClass1067 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass1067()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "shakeFactor";
@@ -22084,7 +22084,7 @@ public:
     }
 
     virtual std::string getReturnValueAsString() const
-    {
+    /* RECON: different 33:15205 */ {
         if (m_hasReturnValue)
         {
             std::ostringstream out;
@@ -22094,7 +22094,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:52743 */ {
         if (index == 1)
         {
             static float arg;
@@ -22121,7 +22121,7 @@ class ConsoleClass1069 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass1069()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "sprintRecoverTime";
@@ -22149,7 +22149,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:66482 */ {
         if (index == 1)
         {
             static float arg;
@@ -22176,7 +22176,7 @@ class ConsoleClass1070 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass1070()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "sprintDissipationTime";
@@ -22204,7 +22204,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:41097 */ {
         if (index == 1)
         {
             static float arg;
@@ -22231,7 +22231,7 @@ class ConsoleClass1071 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass1071()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "sprintLimit";
@@ -22259,7 +22259,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:15226 */ {
         if (index == 1)
         {
             static float arg;
@@ -22286,7 +22286,7 @@ class ConsoleClass1072 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass1072()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "sprintFactor";
@@ -22314,7 +22314,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:17251 */ {
         if (index == 1)
         {
             static float arg;
@@ -22341,7 +22341,7 @@ class ConsoleClass1074 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass1074()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "allowDucking";
@@ -22386,7 +22386,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:46163 */ {
         if (index == 1)
         {
             static bool arg;
@@ -22413,7 +22413,7 @@ class ConsoleClass1075 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass1075()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "disableInputWhileDucking";
@@ -22458,7 +22458,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:25437 */ {
         if (index == 1)
         {
             static bool arg;
@@ -22485,7 +22485,7 @@ class ConsoleClass1078 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass1078()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "listenerObstruction";
@@ -22503,7 +22503,7 @@ public:
     virtual bool isObjectActive() const { return getActiveTemplate(CID_PlayerControlObjectTemplate) != 0; }
 
     virtual std::string getReturnValueAsString() const
-    {
+    /* RECON: different 33:63709 */ {
         if (m_hasReturnValue)
         {
             std::ostringstream out;
@@ -22513,7 +22513,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:67063 */ {
         if (index == 1)
         {
             static float arg;
@@ -22540,7 +22540,7 @@ class ConsoleClass1079 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass1079()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "groundContactVolume";
@@ -22568,7 +22568,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:39280 */ {
         if (index == 1)
         {
             static float arg;
@@ -22595,7 +22595,7 @@ class ConsoleClass1080 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass1080()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "damagedAmbientSoundLimit";
@@ -22623,7 +22623,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:32012 */ {
         if (index == 1)
         {
             static float arg;
@@ -22650,7 +22650,7 @@ class ConsoleClass1082 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass1082()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "crewKitIndex";
@@ -22695,7 +22695,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:18368 */ {
         if (index == 1)
         {
             static int arg;
@@ -22722,7 +22722,7 @@ class ConsoleClass1083 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass1083()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "autoUseAbility";
@@ -22750,7 +22750,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:12429 */ {
         if (index == 1)
         {
             static int arg;
@@ -22777,7 +22777,7 @@ class ConsoleClass1084 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass1084()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "maintainCameraOnExit";
@@ -22805,7 +22805,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:57328 */ {
         if (index == 1)
         {
             static bool arg;
@@ -22832,7 +22832,7 @@ class ConsoleClass1085 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass1085()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "maintainCameraOnEnter";
@@ -22860,7 +22860,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:36112 */ {
         if (index == 1)
         {
             static bool arg;
@@ -22887,7 +22887,7 @@ class ConsoleClass1086 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass1086()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "neverDrawAs1p";
@@ -22915,7 +22915,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:24390 */ {
         if (index == 1)
         {
             static bool arg;
@@ -22942,7 +22942,7 @@ class ConsoleClass1087 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass1087()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "isOpenVehicle";
@@ -22987,7 +22987,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:31021 */ {
         if (index == 1)
         {
             static bool arg;
@@ -23014,7 +23014,7 @@ class ConsoleClass1089 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass1089()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "boundingRadiusModifierWhenOccupied";
@@ -23059,7 +23059,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:32822 */ {
         if (index == 1)
         {
             static float arg;
@@ -23086,7 +23086,7 @@ class ConsoleClass1099 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass1099()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "MaxZiplineLength";
@@ -23104,7 +23104,7 @@ public:
     virtual bool isObjectActive() const { return getActiveTemplate(CID_ZiplineTemplate) != 0; }
 
     virtual std::string getReturnValueAsString() const
-    {
+    /* RECON: different 33:32555 */ {
         if (m_hasReturnValue)
         {
             std::ostringstream out;
@@ -23114,7 +23114,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:23542 */ {
         if (index == 1)
         {
             static float arg;
@@ -23141,7 +23141,7 @@ class ConsoleClass1100 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass1100()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "EntryRadius";
@@ -23186,7 +23186,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:27867 */ {
         if (index == 1)
         {
             static float arg;
@@ -23213,7 +23213,7 @@ class ConsoleClass1101 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass1101()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "collisionStartRadius";
@@ -23258,7 +23258,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:27613 */ {
         if (index == 1)
         {
             static float arg;
@@ -23285,7 +23285,7 @@ class ConsoleClass1102 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass1102()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "Timeout";
@@ -23313,7 +23313,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:59776 */ {
         if (index == 1)
         {
             static float arg;
@@ -23340,7 +23340,7 @@ class ConsoleClass1103 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass1103()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "heightOffset";
@@ -23368,7 +23368,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:39156 */ {
         if (index == 1)
         {
             static float arg;
@@ -23395,7 +23395,7 @@ class ConsoleClass1104 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass1104()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "ziplineSoldierHeight";
@@ -23423,7 +23423,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:53557 */ {
         if (index == 1)
         {
             static float arg;
@@ -23450,7 +23450,7 @@ class ConsoleClass1105 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass1105()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "distanceCannotEnter";
@@ -23478,7 +23478,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:23190 */ {
         if (index == 1)
         {
             static float arg;
@@ -23505,7 +23505,7 @@ class ConsoleClass1109 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass1109()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "ropeScaleFactor";
@@ -23533,7 +23533,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:13244 */ {
         if (index == 1)
         {
             static float arg;
@@ -23560,7 +23560,7 @@ class ConsoleClass1113 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass1113()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "MaxRopeLength";
@@ -23605,7 +23605,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:29432 */ {
         if (index == 1)
         {
             static float arg;
@@ -23632,7 +23632,7 @@ class ConsoleClass1114 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass1114()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "NumberOfLinks";
@@ -23677,7 +23677,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:11239 */ {
         if (index == 1)
         {
             static int arg;
@@ -23704,7 +23704,7 @@ class ConsoleClass1115 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass1115()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "timeout";
@@ -23732,7 +23732,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:44307 */ {
         if (index == 1)
         {
             static float arg;
@@ -23759,7 +23759,7 @@ class ConsoleClass1116 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass1116()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "throwStrength";
@@ -23804,7 +23804,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:56825 */ {
         if (index == 1)
         {
             static float arg;
@@ -23831,7 +23831,7 @@ class ConsoleClass1117 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass1117()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "upThrowBoost";
@@ -23876,7 +23876,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:37086 */ {
         if (index == 1)
         {
             static float arg;
@@ -23903,7 +23903,7 @@ class ConsoleClass1118 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass1118()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "degradeThrowStrength";
@@ -23948,7 +23948,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:64745 */ {
         if (index == 1)
         {
             static float arg;
@@ -23975,7 +23975,7 @@ class ConsoleClass1119 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass1119()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "throwStrength2";
@@ -24020,7 +24020,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:15445 */ {
         if (index == 1)
         {
             static float arg;
@@ -24047,7 +24047,7 @@ class ConsoleClass1120 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass1120()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "upThrowBoost2";
@@ -24092,7 +24092,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:37540 */ {
         if (index == 1)
         {
             static float arg;
@@ -24119,7 +24119,7 @@ class ConsoleClass1121 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass1121()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "degradeThrowStrength2";
@@ -24164,7 +24164,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:33162 */ {
         if (index == 1)
         {
             static float arg;
@@ -24191,7 +24191,7 @@ class ConsoleClass1122 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass1122()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "dropStrength";
@@ -24236,7 +24236,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:57867 */ {
         if (index == 1)
         {
             static float arg;
@@ -24263,7 +24263,7 @@ class ConsoleClass1123 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass1123()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "upDropBoost";
@@ -24308,7 +24308,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:54298 */ {
         if (index == 1)
         {
             static float arg;
@@ -24335,7 +24335,7 @@ class ConsoleClass1124 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass1124()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "degradeDropStrength";
@@ -24380,7 +24380,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:29486 */ {
         if (index == 1)
         {
             static float arg;
@@ -24407,7 +24407,7 @@ class ConsoleClass1125 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass1125()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "dismountCheckOffset";
@@ -24452,7 +24452,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:65622 */ {
         if (index == 1)
         {
             static float arg;
@@ -24479,7 +24479,7 @@ class ConsoleClass1126 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass1126()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "minYNormal";
@@ -24524,7 +24524,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:22428 */ {
         if (index == 1)
         {
             static float arg;
@@ -24551,7 +24551,7 @@ class ConsoleClass1127 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass1127()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "attachClimberRadius";
@@ -24596,7 +24596,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:53382 */ {
         if (index == 1)
         {
             static float arg;
@@ -24623,7 +24623,7 @@ class ConsoleClass1128 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass1128()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "linkAttachMovement";
@@ -24668,7 +24668,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:57757 */ {
         if (index == 1)
         {
             static float arg;
@@ -24695,7 +24695,7 @@ class ConsoleClass1129 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass1129()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "linkAttachTime";
@@ -24740,7 +24740,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:43622 */ {
         if (index == 1)
         {
             static float arg;
@@ -24767,7 +24767,7 @@ class ConsoleClass1130 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass1130()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "climbingSpeed";
@@ -24812,7 +24812,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:57102 */ {
         if (index == 1)
         {
             static float arg;
@@ -24839,7 +24839,7 @@ class ConsoleClass1131 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass1131()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "elasticity";
@@ -24884,7 +24884,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:17171 */ {
         if (index == 1)
         {
             static float arg;
@@ -24911,7 +24911,7 @@ class ConsoleClass1132 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass1132()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "airFriction";
@@ -24956,7 +24956,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:50989 */ {
         if (index == 1)
         {
             static float arg;
@@ -24983,7 +24983,7 @@ class ConsoleClass1133 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass1133()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "climbableAngle";
@@ -25028,7 +25028,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:30833 */ {
         if (index == 1)
         {
             static float arg;
@@ -25055,7 +25055,7 @@ class ConsoleClass1134 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass1134()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "dismountAngle";
@@ -25100,7 +25100,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:41684 */ {
         if (index == 1)
         {
             static float arg;
@@ -25127,7 +25127,7 @@ class ConsoleClass1135 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass1135()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "climbersAttachForce";
@@ -25172,7 +25172,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:41929 */ {
         if (index == 1)
         {
             static float arg;
@@ -25199,7 +25199,7 @@ class ConsoleClass1136 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass1136()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "awakeTime";
@@ -25244,7 +25244,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:11454 */ {
         if (index == 1)
         {
             static float arg;
@@ -25271,7 +25271,7 @@ class ConsoleClass1165 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass1165()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "timeToLive";
@@ -25289,7 +25289,7 @@ public:
     virtual bool isObjectActive() const { return getActiveTemplate(CID_TargetObjectTemplate) != 0; }
 
     virtual std::string getReturnValueAsString() const
-    {
+    /* RECON: different 33:50285 */ {
         if (m_hasReturnValue)
         {
             std::ostringstream out;
@@ -25299,7 +25299,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:37762 */ {
         if (index == 1)
         {
             static float arg;
@@ -25326,7 +25326,7 @@ class ConsoleClass1166 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass1166()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "disableWhenEmptyVehicle";
@@ -25371,7 +25371,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:35949 */ {
         if (index == 1)
         {
             static bool arg;
@@ -25398,7 +25398,7 @@ class ConsoleClass1167 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass1167()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "disableWhenEmptyVehicleDelay";
@@ -25443,7 +25443,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:57850 */ {
         if (index == 1)
         {
             static float arg;
@@ -25470,7 +25470,7 @@ class ConsoleClass1168 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass1168()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "disableWhenWreck";
@@ -25515,7 +25515,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:56135 */ {
         if (index == 1)
         {
             static bool arg;
@@ -25542,7 +25542,7 @@ class ConsoleClass1172 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass1172()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "minTimeBetweenActivation";
@@ -25577,7 +25577,7 @@ public:
     }
 
     virtual std::string getReturnValueAsString() const
-    {
+    /* RECON: different 33:28926 */ {
         if (m_hasReturnValue)
         {
             std::ostringstream out;
@@ -25587,7 +25587,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:43449 */ {
         if (index == 1)
         {
             static float arg;
@@ -25614,7 +25614,7 @@ class ConsoleClass1174 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass1174()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "uavVehicleSpeed";
@@ -25649,7 +25649,7 @@ public:
     }
 
     virtual std::string getReturnValueAsString() const
-    {
+    /* RECON: different 33:24663 */ {
         if (m_hasReturnValue)
         {
             std::ostringstream out;
@@ -25659,7 +25659,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:61299 */ {
         if (index == 1)
         {
             static float arg;
@@ -25686,7 +25686,7 @@ class ConsoleClass1175 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass1175()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "uavVehicleRadius";
@@ -25731,7 +25731,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:17944 */ {
         if (index == 1)
         {
             static float arg;
@@ -25758,7 +25758,7 @@ class ConsoleClass1176 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass1176()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "uavVehicleFlightHeight";
@@ -25803,7 +25803,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:36118 */ {
         if (index == 1)
         {
             static float arg;
@@ -25830,7 +25830,7 @@ class ConsoleClass1177 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass1177()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "uavVehicleSampleResolution";
@@ -25875,7 +25875,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:16404 */ {
         if (index == 1)
         {
             static float arg;
@@ -25902,7 +25902,7 @@ class ConsoleClass1180 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass1180()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "noPassengerTimeToLive";
@@ -25930,7 +25930,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:16035 */ {
         if (index == 1)
         {
             static int arg;
@@ -25957,7 +25957,7 @@ class ConsoleClass1183 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass1183()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "turnVelocity";
@@ -26002,7 +26002,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:47628 */ {
         if (index == 1)
         {
             static float arg;
@@ -26029,7 +26029,7 @@ class ConsoleClass1187 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass1187()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "radius";
@@ -26074,7 +26074,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:30131 */ {
         if (index == 1)
         {
             static float arg;
@@ -26101,7 +26101,7 @@ class ConsoleClass1188 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass1188()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "triggerId";
@@ -26146,7 +26146,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:17701 */ {
         if (index == 1)
         {
             static int arg;
@@ -26173,7 +26173,7 @@ class ConsoleClass1189 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass1189()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "playAtPlayerPosition";
@@ -26218,7 +26218,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:42125 */ {
         if (index == 1)
         {
             static bool arg;
@@ -26245,7 +26245,7 @@ class ConsoleClass1190 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass1190()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "playAtEventPosition";
@@ -26290,7 +26290,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:59809 */ {
         if (index == 1)
         {
             static bool arg;
@@ -26317,7 +26317,7 @@ class ConsoleClass1191 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass1191()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "projectOnHeightmap";
@@ -26362,7 +26362,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:25250 */ {
         if (index == 1)
         {
             static bool arg;
@@ -26389,7 +26389,7 @@ class ConsoleClass1192 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass1192()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "numNetworkedEffects";
@@ -26434,7 +26434,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:38103 */ {
         if (index == 1)
         {
             static int arg;
@@ -26461,7 +26461,7 @@ class ConsoleClass1194 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass1194()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "attachToEventObject";
@@ -26496,7 +26496,7 @@ public:
     }
 
     virtual std::string getReturnValueAsString() const
-    {
+    /* RECON: different 33:53919 */ {
         if (m_hasReturnValue)
         {
             std::ostringstream out;
@@ -26506,7 +26506,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:66823 */ {
         if (index == 1)
         {
             static bool arg;
@@ -26533,7 +26533,7 @@ class ConsoleClass1197 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass1197()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "radius";
@@ -26578,7 +26578,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:56239 */ {
         if (index == 1)
         {
             static float arg;
@@ -26605,7 +26605,7 @@ class ConsoleClass1198 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass1198()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "triggerId";
@@ -26650,7 +26650,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:53676 */ {
         if (index == 1)
         {
             static int arg;
@@ -26677,7 +26677,7 @@ class ConsoleClass1199 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass1199()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "events";
@@ -26722,7 +26722,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:65442 */ {
         if (index == 1)
         {
             static int arg;
@@ -26749,7 +26749,7 @@ class ConsoleClass1200 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass1200()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "chance";
@@ -26777,7 +26777,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:21065 */ {
         if (index == 1)
         {
             static float arg;
@@ -26804,7 +26804,7 @@ class ConsoleClass1201 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass1201()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "averageTimeBetweenTests";
@@ -26849,7 +26849,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:67004 */ {
         if (index == 1)
         {
             static float arg;
@@ -26876,7 +26876,7 @@ class ConsoleClass1202 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass1202()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "minimumTimeBetweenTriggering";
@@ -26921,7 +26921,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:28682 */ {
         if (index == 1)
         {
             static float arg;
@@ -26948,7 +26948,7 @@ class ConsoleClass1203 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass1203()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "triggerForEachActivatingPlayer";
@@ -26993,7 +26993,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:16721 */ {
         if (index == 1)
         {
             static bool arg;
@@ -27020,7 +27020,7 @@ class ConsoleClass1206 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass1206()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "radius";
@@ -27048,7 +27048,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:29906 */ {
         if (index == 1)
         {
             static float arg;
@@ -27075,7 +27075,7 @@ class ConsoleClass1207 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass1207()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "triggerId";
@@ -27103,7 +27103,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:49378 */ {
         if (index == 1)
         {
             static int arg;
@@ -27130,7 +27130,7 @@ class ConsoleClass1208 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass1208()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "events";
@@ -27158,7 +27158,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:18689 */ {
         if (index == 1)
         {
             static int arg;
@@ -27185,7 +27185,7 @@ class ConsoleClass1209 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass1209()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "chance";
@@ -27213,7 +27213,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:17988 */ {
         if (index == 1)
         {
             static float arg;
@@ -27240,7 +27240,7 @@ class ConsoleClass1210 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass1210()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "averageTimeBetweenTests";
@@ -27268,7 +27268,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:45962 */ {
         if (index == 1)
         {
             static float arg;
@@ -27295,7 +27295,7 @@ class ConsoleClass1211 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass1211()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "minimumTimeBetweenTriggering";
@@ -27323,7 +27323,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:42495 */ {
         if (index == 1)
         {
             static float arg;
@@ -27350,7 +27350,7 @@ class ConsoleClass1212 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass1212()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "triggerForEachActivatingPlayer";
@@ -27378,7 +27378,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:43320 */ {
         if (index == 1)
         {
             static bool arg;
@@ -27405,7 +27405,7 @@ class ConsoleClass1214 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass1214()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "notCycledIfOccupied";
@@ -27423,7 +27423,7 @@ public:
     virtual bool isObjectActive() const { return getActiveTemplate(CID_TriggerableTemplate) != 0; }
 
     virtual std::string getReturnValueAsString() const
-    {
+    /* RECON: different 33:48822 */ {
         if (m_hasReturnValue)
         {
             std::ostringstream out;
@@ -27433,7 +27433,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:64255 */ {
         if (index == 1)
         {
             static bool arg;
@@ -27460,7 +27460,7 @@ class ConsoleClass1215 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass1215()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "hasPartner";
@@ -27488,7 +27488,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:15120 */ {
         if (index == 1)
         {
             static bool arg;
@@ -27515,7 +27515,7 @@ class ConsoleClass1219 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass1219()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "movementSpeed";
@@ -27543,7 +27543,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:32499 */ {
         if (index == 1)
         {
             static float arg;
@@ -27570,7 +27570,7 @@ class ConsoleClass1220 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass1220()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "movementType";
@@ -27598,7 +27598,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:65219 */ {
         if (index == 1)
         {
             static int arg;
@@ -27625,7 +27625,7 @@ class ConsoleClass1221 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass1221()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "clockwise";
@@ -27653,7 +27653,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:49012 */ {
         if (index == 1)
         {
             static bool arg;
@@ -27680,7 +27680,7 @@ class ConsoleClass1222 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass1222()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "type";
@@ -27708,7 +27708,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:35374 */ {
         if (index == 1)
         {
             static int arg;
@@ -27735,7 +27735,7 @@ class ConsoleClass1223 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass1223()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "delayBeforeStart";
@@ -27763,7 +27763,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:58766 */ {
         if (index == 1)
         {
             static float arg;
@@ -27790,7 +27790,7 @@ class ConsoleClass1224 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass1224()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "delayBeforeCycle";
@@ -27818,7 +27818,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:46500 */ {
         if (index == 1)
         {
             static float arg;
@@ -27845,7 +27845,7 @@ class ConsoleClass1225 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass1225()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "delayBeforeEnd";
@@ -27873,7 +27873,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:48183 */ {
         if (index == 1)
         {
             static float arg;
@@ -27900,7 +27900,7 @@ class ConsoleClass1226 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass1226()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "cycles";
@@ -27928,7 +27928,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:17980 */ {
         if (index == 1)
         {
             static int arg;
@@ -27955,7 +27955,7 @@ class ConsoleClass1230 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass1230()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "radius";
@@ -27983,7 +27983,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:25509 */ {
         if (index == 1)
         {
             static float arg;
@@ -28010,7 +28010,7 @@ class ConsoleClass1234 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass1234()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "startTeam";
@@ -28028,7 +28028,7 @@ public:
     virtual bool isObjectActive() const { return getActiveTemplate(CID_ControlPointTemplate) != 0; }
 
     virtual std::string getReturnValueAsString() const
-    {
+    /* RECON: different 33:48598 */ {
         if (m_hasReturnValue)
         {
             std::ostringstream out;
@@ -28038,7 +28038,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: different 33:13038 */ {
         if (index == 1)
         {
             static int arg;
@@ -28065,7 +28065,7 @@ class ConsoleClass1235 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass1235()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "timeToGetControl";
@@ -28083,7 +28083,7 @@ public:
     virtual bool isObjectActive() const { return getActiveTemplate(CID_ControlPointTemplate) != 0; }
 
     virtual std::string getReturnValueAsString() const
-    {
+    /* RECON: different 33:46223 */ {
         if (m_hasReturnValue)
         {
             std::ostringstream out;
@@ -28093,7 +28093,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:57052 */ {
         if (index == 1)
         {
             static float arg;
@@ -28120,7 +28120,7 @@ class ConsoleClass1236 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass1236()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "timeToLoseControl";
@@ -28148,7 +28148,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:57292 */ {
         if (index == 1)
         {
             static float arg;
@@ -28175,7 +28175,7 @@ class ConsoleClass1237 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass1237()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "disableIfEnemyInsideRadius";
@@ -28203,7 +28203,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:31844 */ {
         if (index == 1)
         {
             static bool arg;
@@ -28230,7 +28230,7 @@ class ConsoleClass1238 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass1238()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "disableWhenLosingControl";
@@ -28258,7 +28258,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:44640 */ {
         if (index == 1)
         {
             static bool arg;
@@ -28285,7 +28285,7 @@ class ConsoleClass1239 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass1239()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "loseControlWhenEnemyClose";
@@ -28313,7 +28313,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:37431 */ {
         if (index == 1)
         {
             static bool arg;
@@ -28340,7 +28340,7 @@ class ConsoleClass1240 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass1240()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "loseControlWhenNotClose";
@@ -28368,7 +28368,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:66646 */ {
         if (index == 1)
         {
             static bool arg;
@@ -28395,7 +28395,7 @@ class ConsoleClass1241 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass1241()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "areaValueTeam1";
@@ -28423,7 +28423,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:12304 */ {
         if (index == 1)
         {
             static unsigned int arg;
@@ -28450,7 +28450,7 @@ class ConsoleClass1242 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass1242()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "areaValueTeam2";
@@ -28478,7 +28478,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:32714 */ {
         if (index == 1)
         {
             static unsigned int arg;
@@ -28505,7 +28505,7 @@ class ConsoleClass1243 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass1243()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "enemyTicketLossWhenCaptured";
@@ -28533,7 +28533,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:18691 */ {
         if (index == 1)
         {
             static int arg;
@@ -28560,7 +28560,7 @@ class ConsoleClass1246 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass1246()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "unableToChangeTeam";
@@ -28588,7 +28588,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:21733 */ {
         if (index == 1)
         {
             static bool arg;
@@ -28615,7 +28615,7 @@ class ConsoleClass1247 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass1247()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "onlyTakeableByTeam";
@@ -28643,7 +28643,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:17593 */ {
         if (index == 1)
         {
             static unsigned int arg;
@@ -28670,7 +28670,7 @@ class ConsoleClass1248 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass1248()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "minNrToTakeControl";
@@ -28698,7 +28698,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:46252 */ {
         if (index == 1)
         {
             static unsigned int arg;
@@ -28725,7 +28725,7 @@ class ConsoleClass1249 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass1249()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "isUnstrategicControlPoint";
@@ -28753,7 +28753,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:28281 */ {
         if (index == 1)
         {
             static bool arg;
@@ -28780,7 +28780,7 @@ class ConsoleClass1251 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass1251()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "controlPointId";
@@ -28798,7 +28798,7 @@ public:
     virtual bool isObjectActive() const { return getActiveTemplate(CID_ControlPointTemplate) != 0; }
 
     virtual std::string getReturnValueAsString() const
-    {
+    /* RECON: different 33:47549 */ {
         if (m_hasReturnValue)
         {
             std::ostringstream out;
@@ -28808,7 +28808,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: different 33:51920 */ {
         if (index == 1)
         {
             static int arg;
@@ -28835,7 +28835,7 @@ class ConsoleClass1257 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass1257()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "showOnMinimap";
@@ -28853,7 +28853,7 @@ public:
     virtual bool isObjectActive() const { return getActiveTemplate(CID_ControlPointTemplate) != 0; }
 
     virtual std::string getReturnValueAsString() const
-    {
+    /* RECON: different 33:31330 */ {
         if (m_hasReturnValue)
         {
             std::ostringstream out;
@@ -28863,7 +28863,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:31128 */ {
         if (index == 1)
         {
             static bool arg;
@@ -28890,7 +28890,7 @@ class ConsoleClass1258 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass1258()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "hoistFlag";
@@ -28918,7 +28918,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:31064 */ {
         if (index == 1)
         {
             static bool arg;
@@ -28945,7 +28945,7 @@ class ConsoleClass1260 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass1260()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "signalTriggerId";
@@ -28963,7 +28963,7 @@ public:
     virtual bool isObjectActive() const { return getActiveTemplate(CID_ControlPointTemplate) != 0; }
 
     virtual std::string getReturnValueAsString() const
-    {
+    /* RECON: different 33:64425 */ {
         if (m_hasReturnValue)
         {
             std::ostringstream out;
@@ -28973,7 +28973,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: different 33:14695 */ {
         if (index == 1)
         {
             static int arg;
@@ -29000,7 +29000,7 @@ class ConsoleClass1264 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass1264()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "isHemisphere";
@@ -29018,7 +29018,7 @@ public:
     virtual bool isObjectActive() const { return getActiveTemplate(CID_ControlPointTemplate) != 0; }
 
     virtual std::string getReturnValueAsString() const
-    {
+    /* RECON: different 33:45190 */ {
         if (m_hasReturnValue)
         {
             std::ostringstream out;
@@ -29028,7 +29028,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:24278 */ {
         if (index == 1)
         {
             static bool arg;
@@ -29055,7 +29055,7 @@ class ConsoleClass1265 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass1265()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "ForSoldierOnly";
@@ -29083,7 +29083,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:11495 */ {
         if (index == 1)
         {
             static bool arg;
@@ -29110,7 +29110,7 @@ class ConsoleClass1266 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass1266()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "HasGreyCapturingState";
@@ -29138,7 +29138,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:47907 */ {
         if (index == 1)
         {
             static bool arg;
@@ -29165,7 +29165,7 @@ class ConsoleClass1272 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass1272()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "supplyGroupId";
@@ -29183,7 +29183,7 @@ public:
     virtual bool isObjectActive() const { return getActiveTemplate(CID_ControlPointTemplate) != 0; }
 
     virtual std::string getReturnValueAsString() const
-    {
+    /* RECON: different 33:45430 */ {
         if (m_hasReturnValue)
         {
             std::ostringstream out;
@@ -29193,7 +29193,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: different 33:20573 */ {
         if (index == 1)
         {
             static int arg;
@@ -29220,7 +29220,7 @@ class ConsoleClass1273 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass1273()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "supplyValueNeededTeam1";
@@ -29255,7 +29255,7 @@ public:
     }
 
     virtual std::string getReturnValueAsString() const
-    {
+    /* RECON: different 33:22709 */ {
         if (m_hasReturnValue)
         {
             std::ostringstream out;
@@ -29265,7 +29265,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: different 33:36646 */ {
         if (index == 1)
         {
             static int arg;
@@ -29292,7 +29292,7 @@ class ConsoleClass1274 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass1274()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "supplyValueNeededTeam2";
@@ -29327,7 +29327,7 @@ public:
     }
 
     virtual std::string getReturnValueAsString() const
-    {
+    /* RECON: different 33:28723 */ {
         if (m_hasReturnValue)
         {
             std::ostringstream out;
@@ -29337,7 +29337,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: different 33:56982 */ {
         if (index == 1)
         {
             static int arg;
@@ -29364,7 +29364,7 @@ class ConsoleClass1275 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass1275()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "supplyValueTeam1";
@@ -29399,7 +29399,7 @@ public:
     }
 
     virtual std::string getReturnValueAsString() const
-    {
+    /* RECON: different 33:61613 */ {
         if (m_hasReturnValue)
         {
             std::ostringstream out;
@@ -29409,7 +29409,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: different 33:58424 */ {
         if (index == 1)
         {
             static int arg;
@@ -29436,7 +29436,7 @@ class ConsoleClass1276 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass1276()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "supplyValueTeam2";
@@ -29481,7 +29481,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:57304 */ {
         if (index == 1)
         {
             static int arg;
@@ -29509,7 +29509,7 @@ class ConsoleClass1285 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass1285()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "pcoId";
@@ -29527,7 +29527,7 @@ public:
     virtual bool isObjectActive() const { return getActiveTemplate(CID_PlayerControlObjectTemplate) != 0; }
 
     virtual std::string getReturnValueAsString() const
-    {
+    /* RECON: different 33:51848 */ {
         if (m_hasReturnValue)
         {
             std::ostringstream out;
@@ -29537,7 +29537,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: different 33:38962 */ {
         if (index == 1)
         {
             static int arg;
@@ -29564,7 +29564,7 @@ class ConsoleClass1286 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass1286()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "pcoFlags";
@@ -29592,7 +29592,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:39842 */ {
         if (index == 1)
         {
             static int arg;
@@ -29619,7 +29619,7 @@ class ConsoleClass1296 : public ConsoleObjectBaseImpl
 {
 public:
     ConsoleClass1296()
-    {
+    /* RECON: unverified */ {
         m_type = 1;
         m_objectName = mDefaultDynamicObjectName;
         m_functionName = "artPos";
@@ -29647,7 +29647,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    {
+    /* RECON: unverified 33:13944 */ {
         if (index == 1)
         {
             static bool arg;
@@ -29687,7 +29687,7 @@ private:
 };
 
 bool GameLogicObjTemplBFModule::close()
-{
+/* RECON: different 33:14864 */ {
     mainConsoleObjects->unregisterConsoleObjects(objTemplBFList);
     return true;
 }

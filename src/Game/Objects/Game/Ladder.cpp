@@ -1,4 +1,4 @@
-#line 1 "Game/Objects/Game/Ladder.cpp"
+/* RECON: partial 33:1347 */ #line 1 "Game/Objects/Game/Ladder.cpp"
  
  
 
@@ -43,12 +43,12 @@ extern IBase* heightmapCluster;
 namespace {
 
 float dot(const Vec3& a, const Vec3& b)
-{
+/* RECON: unverified */ {
     return a.x * b.x + a.y * b.y + a.z * b.z;
 }
 
 void normalizeLikeEngine(Vec3& v)
-{
+/* RECON: unverified */ {
     const float lenSq = dot(v, v);
     if (std::fabs(lenSq - 1.0f) >= FLT_EPSILON)
     {
@@ -67,7 +67,7 @@ void normalizeLikeEngine(Vec3& v)
 }
 
 Vec3 getObjectRotation(IObject* object)
-{
+/* RECON: unverified */ {
     const bool hasParent = object_detail::LayoutAccess::parent(object) != 0;
     const Mat4& transform = hasParent
         ? object->getRelativeTransformation()
@@ -79,7 +79,7 @@ Vec3 getObjectRotation(IObject* object)
 }
 
 void setObjectRotation(IObject* object, const Vec3& rotation)
-{
+/* RECON: unverified */ {
     const bool hasParent = object_detail::LayoutAccess::parent(object) != 0;
     Mat4 transform = hasParent
         ? object->getRelativeTransformation()
@@ -131,7 +131,7 @@ using namespace ladder_detail;
  
 Ladder::Ladder(const LadderTemplate* objectTemplate)
     : SimpleObject(objectTemplate)
-{
+/* RECON: different 33:30594 33:42452 */ {
     m_template = objectTemplate;                      
     m_ladderHeight = 2.0f;                            
     m_refCount = 1;                                   
@@ -149,7 +149,7 @@ Ladder::Ladder(const LadderTemplate* objectTemplate)
  
  
 Ladder::~Ladder()
-{
+/* RECON: different 33:39266 33:48300 33:53403 */ {
     ladderMap.erase(m_ladderId);
     if (ladderMap.empty())
         globalLadderId = 1;
@@ -187,7 +187,7 @@ float Ladder::getAbsoluteBottomReal() { if (m_boundsDirty) recalcBounds(); retur
  
  
 float Ladder::getCurrentState(ISoldier* soldier)
-{
+/* RECON: different 33:61622 */ {
     IObject* object = static_cast<IObject*>(
         reinterpret_cast<IBase*>(soldier)->queryInterface(IID_IObject));
     IObject* root = getRootParent(object);
@@ -207,7 +207,7 @@ float Ladder::getCurrentState(ISoldier* soldier)
 
  
 void Ladder::setCurrentState(ISoldier* soldier, float state)
-{
+/* RECON: different 33:42445 */ {
     IObject* object = static_cast<IObject*>(
         reinterpret_cast<IBase*>(soldier)->queryInterface(IID_IObject));
     IObject* root = getRootParent(object);
@@ -230,7 +230,7 @@ void Ladder::setCurrentState(ISoldier* soldier, float state)
  
  
 void Ladder::attachSoldier(ISoldier* soldier)
-{
+/* RECON: different 33:31744 */ {
     IPlayer* player = soldier->getOccupingPlayer();
     if (!player)
         return;
@@ -267,7 +267,7 @@ void Ladder::attachSoldier(ISoldier* soldier)
  
  
 void Ladder::detachSoldier(ISoldier* soldier)
-{
+/* RECON: different 33:48682 */ {
     if (!soldier)
         return;
 
@@ -303,7 +303,7 @@ void Ladder::detachSoldier(ISoldier* soldier)
  
  
 Vec3 Ladder::snapSoldierPosToLadder(const Vec3& position)
-{
+/* RECON: different 33:43403 */ {
     Vec3 out = position;
 #if DEDICATED && !defined(_MSC_VER)
     const float bottom=getAbsoluteBottom();
@@ -324,7 +324,7 @@ Vec3 Ladder::snapSoldierPosToLadder(const Vec3& position)
  
  
 void Ladder::recalcBounds()
-{
+/* RECON: different 33:22468 */ {
     const LocalBoundingBox* bounds = static_cast<const LocalBoundingBox*>(
         static_cast<ICollisionMesh*>(m_collisionMesh)->getBoundingBox(2));
 #if DEDICATED && !defined(_MSC_VER)
@@ -411,7 +411,7 @@ void Ladder::recalcBounds()
 
  
 LadderExitType Ladder::checkLimits(const Mat4& transform, bool climbingUp, bool climbingDown)
-{
+/* RECON: different 33:26014 */ {
 #if DEDICATED && !defined(_MSC_VER)
      
     
@@ -447,7 +447,7 @@ LadderExitType Ladder::checkLimits(const Mat4& transform, bool climbingUp, bool 
 class LadderCollisionPredicator : public ObjectFlagPredicator
 {
 public:
-    explicit LadderCollisionPredicator(unsigned int flags) : ObjectFlagPredicator(flags) {}
+    explicit LadderCollisionPredicator(unsigned int flags) : ObjectFlagPredicator(flags) /* RECON: unverified */ {}
     virtual bool predicate(IObject* object)
     {
         if (object->queryInterface(IID_ISoldier))
@@ -460,7 +460,7 @@ public:
  
  
 int Ladder::checkCollision(const Mat4& transform, LadderContainer* container)
-{
+/* RECON: different 33:22253 */ {
     static Vec3 hitPoint( 0.0f, 0.0f, 0.0f );
     static Vec3 hitNormal( 0.0f, 0.0f, 0.0f );
 
@@ -637,7 +637,7 @@ int Ladder::checkCollision(const Mat4& transform, LadderContainer* container)
  
 bool Ladder::handleCollision(IObject* other, const Vec3& a, const Vec3& b, const Vec3& c,
                              int d, int e, CollisionFaceInfo* f, CollisionFaceInfo* g)
-{
+/* RECON: different 33:65355 */ {
     ISoldier* soldier = static_cast<ISoldier*>(other->queryInterface(IID_ISoldier));
 #if DEDICATED && !defined(_MSC_VER)
     
@@ -761,3 +761,71 @@ bool Ladder::handleCollision(IObject* other, const Vec3& a, const Vec3& b, const
 }  
 }  
 }  
+/* RECON: missing 33:13018 dice::hfe::world::LadderTemplate::getClassID */
+/* RECON: missing 33:16172 _ZThn320_NK4dice3hfe5world15LadderContainer14queryInterfaceEj */
+/* RECON: missing 33:16263 dice::hfe::world::LadderTemplate::queryInterface */
+/* RECON: missing 33:17334 _ZThn380_NK4dice3hfe5world23LadderContainerTemplate14queryInterfaceEj */
+/* RECON: missing 33:18323 _ZThn320_N4dice3hfe5world15LadderContainer7releaseEv */
+/* RECON: missing 33:21673 _ZThn8_N4dice3hfe5world23LadderContainerTemplate6addRefEv */
+/* RECON: missing 33:21996 dice::hfe::world::LadderContainer::isAllowedToExit */
+/* RECON: missing 33:22574 _ZThn320_N4dice3hfe5world15LadderContainer6getRefEv */
+/* RECON: missing 33:22688 _ZThn356_N4dice3hfe5world23LadderContainerTemplate7releaseEv */
+/* RECON: missing 33:22750 dice::hfe::world::LadderContainerTemplate::queryInterface */
+/* RECON: missing 33:23011 _ZThn356_NK4dice3hfe5world23LadderContainerTemplate14queryInterfaceEj */
+/* RECON: missing 33:24089 _ZThn8_NK4dice3hfe5world23LadderContainerTemplate14queryInterfaceEj */
+/* RECON: missing 33:25387 dice::hfe::world::LadderContainerTemplate::getClassID */
+/* RECON: missing 33:26284 dice::hfe::world::LadderContainerTemplate::~LadderContainerTemplate */
+/* RECON: missing 33:28036 _ZThn48_NK4dice3hfe5world14LadderTemplate14queryInterfaceEj */
+/* RECON: missing 33:30241 _ZThn380_N4dice3hfe5world23LadderContainerTemplate7releaseEv */
+/* RECON: missing 33:31273 _ZThn316_N4dice3hfe5world15LadderContainer22allowEnterOtherVehicleEv */
+/* RECON: missing 33:32052 _ZThn316_N4dice3hfe5world15LadderContainer4exitEv */
+/* RECON: missing 33:32212 _ZThn48_N4dice3hfe5world14LadderTemplate7releaseEv */
+/* RECON: missing 33:35471 _ZThn316_N4dice3hfe5world15LadderContainer15getExitPositionERNS0_4Vec3E */
+/* RECON: missing 33:36215 dice::hfe::world::LadderContainerTemplate::release */
+/* RECON: missing 33:36862 _ZThn8_NK4dice3hfe5world14LadderTemplate14queryInterfaceEj */
+/* RECON: missing 33:36909 dice::hfe::world::LadderContainer::getRef */
+/* RECON: missing 33:37831 _ZThn48_N4dice3hfe5world23LadderContainerTemplate6addRefEv */
+/* RECON: missing 33:38278 _ZThn128_N4dice3hfe5world15LadderContainer7releaseEv */
+/* RECON: missing 33:38878 _ZThn8_N4dice3hfe5world23LadderContainerTemplate6getRefEv */
+/* RECON: missing 33:39333 dice::hfe::world::LadderTemplate::release */
+/* RECON: missing 33:40203 _ZThn8_N4dice3hfe5world23LadderContainerTemplate7releaseEv */
+/* RECON: missing 33:40411 _ZThn380_N4dice3hfe5world23LadderContainerTemplate6addRefEv */
+/* RECON: missing 33:41302 _ZThn356_N4dice3hfe5world23LadderContainerTemplate6getRefEv */
+/* RECON: missing 33:41499 _ZThn48_N4dice3hfe5world23LadderContainerTemplate7releaseEv */
+/* RECON: missing 33:43735 _ZThn128_N4dice3hfe5world15LadderContainer6addRefEv */
+/* RECON: missing 33:43737 dice::hfe::world::LadderContainer::initNetworkableComp */
+/* RECON: missing 33:44691 dice::hfe::world::LadderContainerTemplate::getRef */
+/* RECON: missing 33:45070 _ZThn128_N4dice3hfe5world15LadderContainer6getRefEv */
+/* RECON: missing 33:46187 _ZThn316_N4dice3hfe5world15LadderContainer6getRefEv */
+/* RECON: missing 33:46398 _ZThn8_N4dice3hfe5world14LadderTemplate7releaseEv */
+/* RECON: missing 33:46410 _ZThn316_N4dice3hfe5world15LadderContainer7releaseEv */
+/* RECON: missing 33:47080 _ZThn48_N4dice3hfe5world23LadderContainerTemplate6getRefEv */
+/* RECON: missing 33:47940 _ZThn48_N4dice3hfe5world14LadderTemplate6getRefEv */
+/* RECON: missing 33:48851 _ZThn8_N4dice3hfe5world14LadderTemplate6getRefEv */
+/* RECON: missing 33:48868 _ZThn316_N4dice3hfe5world15LadderContainer15isAllowedToExitEv */
+/* RECON: missing 33:49644 _ZThn316_N4dice3hfe5world15LadderContainer7getTeamEv */
+/* RECON: missing 33:51435 _ZThn316_N4dice3hfe5world15LadderContainer20applyCameraAnimationERKNS0_4Mat4ERS3_ */
+/* RECON: missing 33:51738 dice::hfe::world::LadderContainerTemplate::~LadderContainerTemplate */
+/* RECON: missing 33:52494 dice::hfe::world::LadderContainer::release */
+/* RECON: missing 33:52908 dice::hfe::world::LadderTemplate::createObject */
+/* RECON: missing 33:54128 dice::hfe::world::LadderContainerTemplate::addRef */
+/* RECON: missing 33:54463 dice::hfe::world::LadderContainer::queryInterface */
+/* RECON: missing 33:54583 dice::hfe::world::LadderContainer::addRef */
+/* RECON: missing 33:54970 _ZThn48_NK4dice3hfe5world23LadderContainerTemplate14queryInterfaceEj */
+/* RECON: missing 33:55245 _ZThn8_N4dice3hfe5world14LadderTemplate6addRefEv */
+/* RECON: missing 33:56376 _ZThn316_N4dice3hfe5world15LadderContainer6addRefEv */
+/* RECON: missing 33:57303 dice::hfe::world::LadderTemplate::addRef */
+/* RECON: missing 33:57522 dice::hfe::world::LadderContainer::addForce */
+/* RECON: missing 33:58064 dice::hfe::world::LadderContainer::getTeam */
+/* RECON: missing 33:58992 _ZThn316_NK4dice3hfe5world15LadderContainer14queryInterfaceEj */
+/* RECON: missing 33:59697 _ZThn356_N4dice3hfe5world23LadderContainerTemplate6addRefEv */
+/* RECON: missing 33:60095 _ZNSt8_Rb_treeIiSt4pairIKiPN4dice3hfe5world6LadderEESt10_Select1stIS7_ESt4lessIiESaIS7_EE4findERS1_ */
+/* RECON: missing 33:60167 dice::hfe::world::LadderContainerTemplate::queryImplementation */
+/* RECON: missing 33:60685 dice::hfe::world::LadderContainerTemplate::createObject */
+/* RECON: missing 33:62382 dice::hfe::world::LadderContainer::allowEnterOtherVehicle */
+/* RECON: missing 33:63554 _ZThn48_N4dice3hfe5world14LadderTemplate6addRefEv */
+/* RECON: missing 33:63598 dice::hfe::world::LadderTemplate::getRef */
+/* RECON: missing 33:64271 _ZThn128_NK4dice3hfe5world15LadderContainer14queryInterfaceEj */
+/* RECON: missing 33:66666 _ZThn320_N4dice3hfe5world15LadderContainer6addRefEv */
+/* RECON: missing 33:67041 _ZThn316_N4dice3hfe5world15LadderContainer5enterEPNS1_7IPlayerE */
+/* RECON: missing 33:67195 _ZThn380_N4dice3hfe5world23LadderContainerTemplate6getRefEv */

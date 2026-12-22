@@ -1,4 +1,4 @@
-#line 1 "Game/GameLogic/SquadManager/ISquadManager.h"
+/* RECON: partial */ #line 1 "Game/GameLogic/SquadManager/ISquadManager.h"
  
  
  
@@ -58,7 +58,7 @@ public:
 protected:
      
      
-    ~ISquadManager() {}
+    ~ISquadManager() /* RECON: unverified */ {}
 };
 
 }  

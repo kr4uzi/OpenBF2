@@ -1,4 +1,4 @@
-#line 1 "Game/Objects/Game/KitTemplate.h"
+/* RECON: partial */ #line 1 "Game/Objects/Game/KitTemplate.h"
  
  
 
@@ -90,8 +90,8 @@ public:
     int getKitType() const;
 
      
-    void setKitType(int type) { m_kitType = type; }
-    void setDropHeadwear(const std::string& value) { m_dropHeadwear = value; }
+    void setKitType(int type) /* RECON: unverified */ { m_kitType = type; }
+    void setDropHeadwear(const std::string& value) /* RECON: unverified */ { m_dropHeadwear = value; }
 
      
     void setAbilityRestoreRate(float rate);

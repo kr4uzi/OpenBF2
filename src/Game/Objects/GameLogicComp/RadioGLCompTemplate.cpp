@@ -1,4 +1,4 @@
-#line 1 "Game/Objects/GameLogicComp/RadioGLCompTemplate.cpp"
+/* RECON: partial 33:2051 */ #line 1 "Game/Objects/GameLogicComp/RadioGLCompTemplate.cpp"
  
 
 #include "../RadioGLCompTemplate.h"
@@ -32,7 +32,7 @@ RadioGLCompTemplate::RadioGLCompTemplate()
  
  
 RadioGLCompTemplate::~RadioGLCompTemplate()
-{
+/* RECON: different 33:27775 33:42884 33:51911 */ {
 }
 
  
@@ -41,7 +41,7 @@ void RadioGLCompTemplate::addRef()  { ++m_refCount; }
 int  RadioGLCompTemplate::getRef()  { return m_refCount; }
 
 int RadioGLCompTemplate::release()
-{
+/* RECON: different 33:37261 */ {
     const int remaining = m_refCount - 1;
     const bool last = (m_refCount == 1);
     m_refCount = remaining;
@@ -53,7 +53,7 @@ int RadioGLCompTemplate::release()
  
  
 void* RadioGLCompTemplate::queryInterface(unsigned int iid) const
-{
+/* RECON: different 33:62287 */ {
     if (iid == IID_IBase || iid == IID_IObjectTemplateComponent || iid == IID_IRadioGLCompTemplate)
         return const_cast<RadioGLCompTemplate*>(this);
     if (iid == io::IID_IConsoleSaveable)

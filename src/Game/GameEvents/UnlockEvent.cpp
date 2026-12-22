@@ -1,4 +1,4 @@
-#line 1 "Game/GameEvents/UnlockEvent.cpp"
+/* RECON: partial 33:528 */ #line 1 "Game/GameEvents/UnlockEvent.cpp"
 #include "UnlockEvent.h"
 
 #include "../Objects/IPlayer.h"                   
@@ -23,7 +23,7 @@ const int UNLOCK_KITS  = 7;
  
  
 unsigned int bitsToHold(unsigned int highest)
-{
+/* RECON: unverified */ {
     unsigned int bits = 0;
     do
         ++bits;
@@ -38,7 +38,7 @@ UnlockEvent::UnlockEvent()
     : GameEvent()
     , m_unlockType(0)
     , m_playerId(0)
-{
+/* RECON: unverified */ {
     for (int slot = 0; slot < UNLOCK_SLOTS; ++slot)
         for (int kit = 0; kit < UNLOCK_KITS; ++kit)
             m_unlocks[slot][kit] = 0;
@@ -57,14 +57,14 @@ UnlockEvent::UnlockEvent(UnlockEventTypes type, int playerId, std::map<int, int>
 }
 
 int UnlockEvent::getType() const
-{
+/* RECON: different 33:55263 */ {
     return GEUnlock;
 }
 
  
  
 void UnlockEvent::executeClient()
-{
+/* RECON: different 33:27090 */ {
     world::IPlayer* player = world::playerManager->getPlayerFromId(m_playerId);    
 
     std::map<int, int> unlocks[UNLOCK_SLOTS];
@@ -85,7 +85,7 @@ bool UnlockEvent::executeServer(int  )
 
  
 bool UnlockEvent::deSerialize(io::BitStream* stream)
-{
+/* RECON: different 33:10739 */ {
     int unlockType = 0;
     stream->readBits(&unlockType, bitsToHold(2));
     m_unlockType = unlockType;
@@ -112,7 +112,7 @@ bool UnlockEvent::deSerialize(io::BitStream* stream)
 
  
 bool UnlockEvent::serialize(io::BitStream* stream)
-{
+/* RECON: different 33:19416 */ {
     int type = getType();
     stream->writeBits(&type, gameEventTypeIdBitCount());
 

@@ -1,4 +1,4 @@
-#line 1 "Sound/ISoundFileIO.h"
+/* RECON: partial */ #line 1 "Sound/ISoundFileIO.h"
  
 
  
@@ -21,7 +21,7 @@ public:
     virtual int   read(void* handle, void* buffer, int bytes) = 0;        
 
 protected:
-    ~ISoundFileIO() {}
+    ~ISoundFileIO() /* RECON: unverified */ {}
 };
 
 }  

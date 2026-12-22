@@ -1,4 +1,4 @@
-#line 1 "External/GameSpy/gp/gpiBuddy.c"
+/* RECON: partial 33:5291 */ #line 1 "External/GameSpy/gp/gpiBuddy.c"
 /*
 gpiBuddy.c
 GameSpy Presence SDK 
@@ -25,7 +25,7 @@ gpiSendAuthBuddyRequest(
   GPConnection * connection,
   GPIProfile * profile
 )
-{
+/* RECON: unverified */ {
 	GPIConnection * iconnection = (GPIConnection*)*connection;
 
 	// Send the auth.
@@ -47,7 +47,7 @@ gpiProcessRecvBuddyMessage(
   GPConnection * connection,
   const char * input
 )
-{
+/* RECON: different 33:63623 */ {
 	char buffer[4096];
 	int type;
 	int profileid;
@@ -417,7 +417,7 @@ gpiProcessRecvBuddyMessage(
 }
 
 GPResult gpiProcessRecvBuddyStatusInfo(GPConnection *connection, const char *input)
-{
+/* RECON: unverified */ {
 	char buffer[1024];
 	int profileid;
 	time_t date;
@@ -559,7 +559,7 @@ gpiProcessRecvBuddyList(
   GPConnection * connection,
   const char * input
 )
-{
+/* RECON: unverified */ {
     int i=0, j=0;
     int num = 0;
     int index = 0;
@@ -658,7 +658,7 @@ gpiSendServerBuddyMessage(
   int type,
   const char * message
 )
-{
+/* RECON: different 33:39192 */ {
 	char buffer[3501];
 	GPIConnection * iconnection = (GPIConnection*)*connection;
 
@@ -690,7 +690,7 @@ gpiSendBuddyMessage(
   int sendOption,
   GPIPeerOp *peerOp
 )
-{
+/* RECON: different 33:25043 */ {
 	GPIPeer * peer;
 	GPIProfile * profile;
 	//GPIConnection *iconnection = (GPIConnection *)*connection;
@@ -757,7 +757,7 @@ gpiSendBuddyMessage(
 }
 
 GPResult gpiBuddyHandleKeyRequest(GPConnection *connection, GPIPeer *peer)
-{
+/* RECON: unverified */ {
 	char *message;
 	
 	// get all the keys and put them in the message part of bm 
@@ -776,7 +776,7 @@ GPResult gpiBuddyHandleKeyRequest(GPConnection *connection, GPIPeer *peer)
 }
 
 GPResult gpiBuddyHandleKeyReply(GPConnection *connection, GPIPeer *peer, char *buffer)
-{
+/* RECON: unverified */ {
 	GPIProfile *pProfile;
 		
 	// Get the profile object to store the keys internally
@@ -967,7 +967,7 @@ gpiFixBuddyIndices(
   GPIProfile * profile,
   void * data
 )
-{
+/* RECON: unverified 33:5292 */ {
 #ifndef _PS2
 	int baseIndex = (int)(unsigned long)data;
 #else
@@ -989,7 +989,7 @@ gpiDeleteBuddy(
   GPProfile profile,
   GPIBool sendServerRequest
 )
-{
+/* RECON: different 33:24132 */ {
 	GPIProfile * pProfile;
 	GPIConnection * iconnection = (GPIConnection*)*connection;
 	int index;

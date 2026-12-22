@@ -1,4 +1,4 @@
-#line 1 "Game/Objects/Fx/ExplosionEffectMolotovCocktail.cpp"
+/* RECON: partial 33:1006 */ #line 1 "Game/Objects/Fx/ExplosionEffectMolotovCocktail.cpp"
  
 #include "ExplosionEffectMolotovCocktail.h"
 #include "CObjectTickManager.h"
@@ -7,7 +7,7 @@ namespace dice { namespace hfe { namespace world {
  
  
 void CObjectTickManager::add(IPlayer* player)
-{
+/* RECON: different 33:24943 */ {
     const SObjectTick tick = {player, 0.0f};
     ticks.push_back(tick);
 }

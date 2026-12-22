@@ -1,4 +1,4 @@
-#line 1 "Game/GameEvents/AmbientEffectAreaEvent.cpp"
+/* RECON: partial 33:145 */ #line 1 "Game/GameEvents/AmbientEffectAreaEvent.cpp"
 #include "../../IO/Input/Input.h"
 #include <iostream>
 #include "AmbientEffectAreaEvent.h"
@@ -31,7 +31,7 @@ AmbientEffectAreaEvent::AmbientEffectAreaEvent(world::IObject* area, int team, V
     , m_areaId(static_cast<world::AmbientEffectArea*>(area)->m_id)
     , m_team(static_cast<unsigned char>(team))
     , m_area(static_cast<world::AmbientEffectArea*>(area))
-{
+/* RECON: different 33:11858 33:47916 */ {
     const world::AmbientEffectAreaTemplate* areaTemplate =
         static_cast<const world::AmbientEffectAreaTemplate*>(world::object_detail::LayoutAccess::objectTemplate(area));
 
@@ -39,7 +39,7 @@ AmbientEffectAreaEvent::AmbientEffectAreaEvent(world::IObject* area, int team, V
 }
 
 bool AmbientEffectAreaEvent::deSerialize(io::BitStream* stream)
-{
+/* RECON: different 33:27020 */ {
     int areaId = 0;
     stream->readBits(&areaId, 16);
     m_areaId = static_cast<unsigned int>(areaId);
@@ -73,7 +73,7 @@ bool AmbientEffectAreaEvent::deSerialize(io::BitStream* stream)
 } 
 /* RECON_SIMILAR 33:54228 -> 33:62209 dice::hfe::HandleDropEvent::serialize(dice::hfe::io::BitStream*) src/Game/GameEvents/HandleDropEvent.cpp [56/97] */
 bool AmbientEffectAreaEvent::serialize(io::BitStream* stream)
-{
+/* RECON: different 33:54228 */ {
     int type = getType();
     stream->writeBits(&type, gameEventTypeIdBitCount());
 
@@ -97,7 +97,7 @@ bool AmbientEffectAreaEvent::serialize(io::BitStream* stream)
 } 
 
 void AmbientEffectAreaEvent::executeClient()
-{
+/* RECON: different 33:49899 */ {
     if (!m_area)
         return;
 
@@ -114,3 +114,8 @@ bool AmbientEffectAreaEvent::executeServer(int  )
 } 
 }
 }
+/* RECON: missing 33:29132 dice::hfe::GameEvent::addRef */
+/* RECON: missing 33:37827 dice::hfe::GameEvent::getRef */
+/* RECON: missing 33:54013 dice::hfe::GameEvent::eventReceivedByRemote */
+/* RECON: missing 33:60378 dice::hfe::GameEvent::queryInterface */
+/* RECON: missing 33:64553 dice::hfe::GameEvent::release */

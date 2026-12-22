@@ -1,4 +1,4 @@
-#line 1 "Game/GameEvents/VoipOnOffEvent.cpp"
+/* RECON: partial 33:547 */ #line 1 "Game/GameEvents/VoipOnOffEvent.cpp"
 #include "../../IO/Input/Input.h"
 #include <iostream>
 #include "VoipOnOffEvent.h"
@@ -43,7 +43,7 @@ bool VoipOnOffEvent::deSerialize(io::BitStream* stream)
 } 
 /* RECON_SIMILAR 33:54035 -> 33:12526 dice::hfe::ExitVehicleEvent::serialize(dice::hfe::io::BitStream*) src/Game/GameEvents/ExitVehicleEvent.cpp [62/62] */
 bool VoipOnOffEvent::serialize(io::BitStream* stream)
-{
+/* RECON: different 33:54035 */ {
     int type = getType();
     stream->writeBits(&type, gameEventTypeIdBitCount());
 
@@ -60,7 +60,7 @@ bool VoipOnOffEvent::serialize(io::BitStream* stream)
 } 
 
 void VoipOnOffEvent::executeClient()
-{
+/* RECON: different 33:12323 */ {
     if (game->isPlayingDemo())
         return;
 
@@ -75,7 +75,7 @@ void VoipOnOffEvent::executeClient()
 } 
 
 bool VoipOnOffEvent::executeServer(int  )
-{
+/* RECON: unverified 33:64446 */ {
     IGameServer* server = static_cast<IGameServer*>(game->queryInterface(IID_IGameServer));
     if (!server)
         return false;

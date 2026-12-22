@@ -1,4 +1,4 @@
-#line 1 "Game/Objects/Visual/LightSource.cpp"
+/* RECON: partial 33:2793 */ #line 1 "Game/Objects/Visual/LightSource.cpp"
  
 
 #include "LightSource.h"
@@ -29,7 +29,7 @@ namespace world {
  
  
 Frustum* LightSource::getSpotlightFrustum()
-{
+/* RECON: different 33:65357 */ {
     if (m_lightDirty)
     {
         if (m_template->getLightTypeEnum() == 3)
@@ -93,7 +93,7 @@ Vec4 LightSource::getProjectorMask()
 
 namespace {
 inline geom::LightManager* lightManagerSingleton()
-{
+/* RECON: unverified */ {
     return geom::asLightManager(
         classManager->getSingleton(std::string("LightManager")));     
 }
@@ -102,7 +102,7 @@ inline geom::LightManager* lightManagerSingleton()
  
  
 void reportLightCap(const LightSource& light, int line, const char* text)
-{
+/* RECON: unverified */ {
 #if !DEDICATED || defined(_WIN32)
      
     Debug message(DEBUGTYPE_6, "Game/Objects/Visual/LightSource.cpp", line);
@@ -118,7 +118,7 @@ void reportLightCap(const LightSource& light, int line, const char* text)
  
 LightSource::LightSource(const LightSourceTemplate* objectTemplate)
     : Object(objectTemplate)
-{
+/* RECON: different 33:54333 33:62940 */ {
     m_template = objectTemplate;                                  
     m_direction.x = m_direction.y = m_direction.z = 0.0f;         
     m_absoluteDirection.x = m_absoluteDirection.y = m_absoluteDirection.z = 0.0f;    
@@ -165,7 +165,7 @@ unsigned int LightSource::getClassID() const { return CID_LightSource; }
  
  
 void LightSource::init()
-{
+/* RECON: different 33:42110 */ {
     Object::init();
     m_lightManager = lightManagerSingleton();                     
     if (m_lightManager)
@@ -193,14 +193,14 @@ void LightSource::destroy(bool force)
     Object::destroy(force);
 }
 
-bool LightSource::makeScript(io::IStream* stream) { return Object::makeScript(stream); }
+bool LightSource::makeScript(io::IStream* stream) /* RECON: different 33:60339 */ { return Object::makeScript(stream); }
 
  
  
  
  
 void LightSource::handleMessage(TemplateMessage message, IPlayer*, bool)
-{
+/* RECON: different 33:43197 */ {
     const int affectingType = m_template->getAffectingType();
     const int m = static_cast<int>(message);
     if (affectingType == 1)
@@ -232,7 +232,7 @@ void LightSource::handleMessage(TemplateMessage message, IPlayer*, bool)
  
  
 void LightSource::handleFrameUpdate(float)
-{
+/* RECON: different 33:43749 */ {
     const float flicker = m_template->getFlicker();               
     if (flicker > 0.0f)
     {
@@ -300,7 +300,7 @@ void LightSource::setRelativeTransformation(const Mat4& m)
  
  
 void LightSource::setDirection(const Vec3& direction)
-{
+/* RECON: different 33:57404 */ {
 #if DEDICATED && !defined(_MSC_VER)
      
      
@@ -346,7 +346,7 @@ const Vec3& LightSource::getDirection() const { return m_direction; }
  
  
 const Vec3& LightSource::getAbsoluteDirection() const
-{
+/* RECON: different 33:26831 */ {
     if (!m_absoluteDirectionDirty && (m_flags & 0x280000u) == 0)
         return m_absoluteDirection;
     LightSource* self = const_cast<LightSource*>(this);
@@ -381,7 +381,7 @@ const Vec3& LightSource::getAbsoluteDirection() const
  
  
 void LightSource::setAttenuationRange1(float range)
-{
+/* RECON: different 33:55308 */ {
     if (range > 100.0f)
     {
         reportLightCap(*this, 271, " attenuation range 1 exceeds its limit of 100.");
@@ -391,7 +391,7 @@ void LightSource::setAttenuationRange1(float range)
 }
 
 void LightSource::setAttenuationRange2(float range)
-{
+/* RECON: different 33:57734 */ {
     if (range > 100.0f)
     {
         reportLightCap(*this, 288, " attenuation range 2 exceeds its limit of 100.");
@@ -405,16 +405,16 @@ void LightSource::setAttenuationRange2(float range)
 float LightSource::getAttenuationRange1() const { return m_attenuationRange1; }
 float LightSource::getAttenuationRange2() const { return m_attenuationRange2; }
 
-void LightSource::setColor(const Vec3& color)         { m_color = color; }
+void LightSource::setColor(const Vec3& color)         /* RECON: different 33:13105 */ { m_color = color; }
 const Vec3& LightSource::getColor() const             { return m_color; }
-void LightSource::setSpecColor(const Vec3& color)     { m_specColor = color; }
+void LightSource::setSpecColor(const Vec3& color)     /* RECON: different 33:25421 */ { m_specColor = color; }
 const Vec3& LightSource::getSpecColor() const         { return m_specColor; }
 void LightSource::setHDRIntensity(float intensity)    { m_hdrIntensity = intensity; }
 float LightSource::getHDRIntensity() const            { return m_hdrIntensity; }
 
  
 void LightSource::setConeAngle1(float degrees)
-{
+/* RECON: different 33:11735 */ {
     if (degrees > 180.0f)
     {
 #if !DEDICATED || defined(_WIN32)
@@ -438,7 +438,7 @@ float LightSource::getConeAngleRads1() const { return m_coneAngleRads1; }
 
  
 void LightSource::setConeAngle2(float degrees)
-{
+/* RECON: different 33:38764 */ {
     if (degrees > 180.0f)
     {
 #if !DEDICATED || defined(_WIN32)
@@ -467,7 +467,7 @@ float LightSource::getConeAngleRads2() const { return m_coneAngleRads2; }
  
  
 void LightSource::setEnabled(bool enabled)
-{
+/* RECON: different 33:61871 */ {
     if (m_enabled == enabled)
         return;
     if (enabled)
@@ -491,7 +491,7 @@ void LightSource::setEnabled(bool enabled)
 bool LightSource::getEnabled() const { return m_enabled; }
 
 void LightSource::setFov(float degrees)
-{
+/* RECON: different 33:54741 */ {
     if (degrees > 180.0f)
     {
         reportLightCap(*this, 387, " field of view exceeds its limit of 180 degrees.");
@@ -503,14 +503,14 @@ float LightSource::getFov() const { return m_fov; }
 
 const Vec3& LightSource::getScale() const { return m_scale; }
 void LightSource::setScale(const Vec3& scale)
-{
+/* RECON: different 33:52747 */ {
     m_scale = scale;                                              
     m_lightDirty = true;                                          
 }
 
  
 void LightSource::setAsSkyLight()
-{
+/* RECON: different 33:33206 */ {
     geom::LightManager* manager = lightManagerSingleton();
     if (manager)
         manager->setSkyLight(this);
@@ -518,7 +518,7 @@ void LightSource::setAsSkyLight()
 
 
 void LightSource::setAttenuationIntensity(float intensity)
-{
+/* RECON: different 33:31922 */ {
     if (intensity < 0.0f)      intensity = 0.0f;
     else if (intensity > 1.0f) intensity = 1.0f;
     m_attenuationIntensity = intensity;                           
@@ -528,7 +528,7 @@ float LightSource::getAttenuationIntensity() const { return m_attenuationIntensi
 
  
 void LightSource::copySettings(const LightSource& other)
-{
+/* RECON: different 33:58479 */ {
     m_direction            = other.m_direction;               
     m_absoluteDirection    = other.m_absoluteDirection;       
     m_attenuationRange1    = other.m_attenuationRange1;       
@@ -551,3 +551,4 @@ void LightSource::copySettings(const LightSource& other)
 }  
 }  
 }  
+/* RECON: missing 33:48005 dice::hfe::Frustum::Frustum */

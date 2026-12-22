@@ -1,8 +1,8 @@
-#line 1 "Physics/WingPhysics.inl"
+/* RECON: partial */ #line 1 "Physics/WingPhysics.inl"
  
  
     using namespace wing_arithmetic;
-    if (m_template->m_startDelay>0) {
+    if (m_template->m_startDelay>0) /* RECON: unverified */ {
         if (m_startTick==-1) {
             const unsigned tick=WorldPref::getTickCount();
             const __typeof__(((long long)((((30))*((m_template->m_startDelay)))))) delay = ((long long)((((30))*((m_template->m_startDelay)))));
@@ -33,7 +33,7 @@
     const float water=(static_cast<IHeightmapCluster*>(heightmapCluster)->getWaterLevelInWorldCoords(at.x,at.z));
     const bool underwater=((water)>((at.y)));
     Vec3 airflow;
-    if (!underwater) {
+    if (!underwater) /* RECON: unverified */ {
         const Vec3& tangent=getTangentSpeed(at);
         const Vec3 wind=static_cast<IPhysicsSystem*>(basicPhysicsSystem)->getWind();
         airflow=stored(difference(tangent,wind));

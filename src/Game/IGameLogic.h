@@ -1,4 +1,4 @@
-#line 1 "Game/IGameLogic.h"
+/* RECON: partial */ #line 1 "Game/IGameLogic.h"
  
  
  
@@ -345,7 +345,7 @@ public:
      
      
      
-    virtual ~IGameLogic() {}
+    virtual ~IGameLogic() /* RECON: unverified */ {}
 
     virtual void  setTeamDropVehicle(int, const std::string&) = 0;               
     virtual void  ClearDropVehicles() = 0;                                       

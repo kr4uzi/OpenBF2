@@ -1,4 +1,4 @@
-#line 1 "External/GameSpy/common/gsPlatformSocket.h"
+/* RECON: partial */ #line 1 "External/GameSpy/common/gsPlatformSocket.h"
 ///////////////////////////////////////////////////////////////////////////////
 ///////////////////////////////////////////////////////////////////////////////
 #ifndef __GSSOCKET_H__
@@ -207,7 +207,7 @@ gsiSocketGethostbyname(n) SOC_GetHostByName(n)
 	
 	// hostent support
 	struct hostent
-	{
+	/* RECON: unverified */ {
 		char* h_name;       
 		char** h_aliases;    
 		gsi_u16 h_addrtype; // AF_INET

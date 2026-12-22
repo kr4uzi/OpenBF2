@@ -1,4 +1,4 @@
-#line 1 "Game/GameEvents/ContentCheckEvent.h"
+/* RECON: partial */ #line 1 "Game/GameEvents/ContentCheckEvent.h"
  
  
  
@@ -24,7 +24,7 @@ public:
 
     explicit ContentCheckEvent(const io::ChecksumContext* context);
     ContentCheckEvent();                                      
-    virtual ~ContentCheckEvent() {}
+    virtual ~ContentCheckEvent() /* RECON: different 33:44976 33:50056 */ {}
 
     virtual int  getType() const;                             
     virtual bool executeServer(int connectionId);

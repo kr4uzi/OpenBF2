@@ -1,4 +1,4 @@
-#line 1 "External/GameSpy/darray.c"
+/* RECON: partial 33:5371 */ #line 1 "External/GameSpy/darray.c"
 /* 
  *
  * File: darray.c
@@ -60,7 +60,7 @@ static void FreeElement(DArray array, int n)
  * Reallocates the array to a new size, incresed by growby
  */
 static void ArrayGrow(DArray array)
-{
+/* RECON: unverified */ {
 	GS_ASSERT(array->elemsize)	// sanity check -mj Oct 31st
 	array->capacity +=  array->growby;
 	array->list = gsirealloc(array->list, (size_t) array->capacity * array->elemsize);
@@ -335,7 +335,7 @@ void ArrayClear(DArray array)
  */
 static void *mylsearch(const void *key, void *base, int count, int size,
 					 ArrayCompareFn comparator)
-{
+/* RECON: unverified */ {
 	int i;
 	GS_ASSERT(key);
 	GS_ASSERT(base);

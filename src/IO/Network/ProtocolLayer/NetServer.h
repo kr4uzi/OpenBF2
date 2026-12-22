@@ -1,4 +1,4 @@
-#line 1 "IO/Network/ProtocolLayer/NetServer.h"
+/* RECON: partial */ #line 1 "IO/Network/ProtocolLayer/NetServer.h"
  
  
 
@@ -105,7 +105,7 @@ public:
 protected:
      
      
-    ~INetServer() {}
+    ~INetServer() /* RECON: unverified */ {}
 };
 
  

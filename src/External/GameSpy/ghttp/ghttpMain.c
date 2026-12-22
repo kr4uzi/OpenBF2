@@ -1,4 +1,4 @@
-#line 1 "External/GameSpy/ghttp/ghttpMain.c"
+/* RECON: partial 33:5054 */ #line 1 "External/GameSpy/ghttp/ghttpMain.c"
  /*
 GameSpy GHTTP SDK 
 Dan "Mr. Pants" Schoenblum
@@ -44,7 +44,7 @@ static void ghiHandleStatus
 (
 	GHIConnection * connection
 )
-{
+/* RECON: unverified */ {
 	// Check the status code.
 	/////////////////////////
 	switch(connection->statusCode / 100)
@@ -86,7 +86,7 @@ static GHTTPBool ghiProcessConnection
 (
 	GHIConnection * connection
 )
-{
+/* RECON: different 33:5061 */ {
 	GHTTPBool completed;
 
 	assert(connection);
@@ -190,7 +190,7 @@ void ghttpStartup
 (
 	void
 )
-{
+/* RECON: unverified 33:40113 */ {
 	// This will just return if we haven't created the lock yet.
 	////////////////////////////////////////////////////////////
 	ghiLock();
@@ -224,7 +224,7 @@ void ghttpCleanup
 (
 	void
 )
-{
+/* RECON: unverified 33:42653 */ {
 	// Lockdown for cleanup.
 	////////////////////////
 	ghiLock();
@@ -283,7 +283,7 @@ GHTTPRequest ghttpGetW
 	ghttpCompletedCallback completedCallback,
 	void * param
 )
-{
+/* RECON: unverified */ {
 	char URL_A[1024];
 
 	assert(URL != NULL);
@@ -306,7 +306,7 @@ GHTTPRequest ghttpGetExA
 	ghttpCompletedCallback completedCallback,
 	void * param
 )
-{
+/* RECON: different 33:67653 */ {
 	GHTTPBool bResult;
 	GHIConnection * connection;
 
@@ -408,7 +408,7 @@ GHTTPRequest ghttpGetExW
 	ghttpCompletedCallback completedCallback,
 	void * param
 )
-{
+/* RECON: unverified */ {
 	char URL_A[1024];
 	char headers_A[1024] = { '\0' };
 
@@ -440,7 +440,7 @@ GHTTPRequest ghttpSaveW
 	ghttpCompletedCallback completedCallback,
 	void * param
 )
-{
+/* RECON: unverified */ {
 	char URL_A[1024] = { '\0' };
 	char filename_A[1024] = { '\0' };
 
@@ -462,7 +462,7 @@ static GHTTPRequest _ghttpSaveEx
 	ghttpCompletedCallback completedCallback,
 	void * param
 )
-{
+/* RECON: unverified */ {
 	GHIConnection * connection;
 
 	assert(URL && URL[0]);
@@ -561,7 +561,7 @@ GHTTPRequest ghttpSaveExA
 	ghttpCompletedCallback completedCallback,
 	void * param
 )
-{
+/* RECON: different 33:24585 */ {
 	#ifdef GSI_UNICODE
 		unsigned short filename_W[1024];
 		AsciiToUCS2String(filename, filename_W);
@@ -584,7 +584,7 @@ GHTTPRequest ghttpSaveExW
 	ghttpCompletedCallback completedCallback,
 	void * param
 )
-{
+/* RECON: unverified */ {
 	char URL_A[1024];
 	//char filename_A[1024] = { '\0' };
 	char headers_A[1024] = { '\0' };
@@ -620,7 +620,7 @@ GHTTPRequest ghttpStreamW
 	ghttpCompletedCallback completedCallback,
 	void * param
 )
-{
+/* RECON: unverified */ {
 	char* URL_A = { '\0' };
 	UCS2ToAsciiString(URL, URL_A);
 	return ghttpStreamA(URL_A, blocking, progressCallback, completedCallback, param);
@@ -639,7 +639,7 @@ GHTTPRequest ghttpStreamExA
 	ghttpCompletedCallback completedCallback,
 	void * param
 )
-{
+/* RECON: different 33:15772 */ {
 	GHIConnection * connection;
 
 	assert(URL && URL[0]);
@@ -721,7 +721,7 @@ GHTTPRequest ghttpStreamExW
 	ghttpCompletedCallback completedCallback,
 	void * param
 )
-{
+/* RECON: unverified */ {
 	char URL_A[1024] = {'\0'};
 	char headers_A[1024] = {'\0'};
 	UCS2ToAsciiString(URL, URL_A);
@@ -749,7 +749,7 @@ GHTTPRequest ghttpHeadW
 	ghttpCompletedCallback completedCallback,
 	void * param
 )
-{
+/* RECON: unverified */ {
 	char URL_A[1024] = {'\0'};
 	UCS2ToAsciiString(URL, URL_A);
 	return ghttpHeadA(URL_A, blocking, completedCallback, param);
@@ -766,7 +766,7 @@ GHTTPRequest ghttpHeadExA
 	ghttpCompletedCallback completedCallback,
 	void * param
 )
-{
+/* RECON: different 33:53238 */ {
 	GHIConnection * connection;
 
 	assert(URL && URL[0]);
@@ -838,7 +838,7 @@ GHTTPRequest ghttpHeadExW
 	ghttpCompletedCallback completedCallback,
 	void * param
 )
-{
+/* RECON: unverified */ {
 	char URL_A[1024] = {'\0'};
 	char headers_A[1024] = {'\0'};
 	if (URL != NULL)
@@ -869,7 +869,7 @@ GHTTPRequest ghttpPostW
 	ghttpCompletedCallback completedCallback,
 	void * param
 )
-{
+/* RECON: unverified */ {
 	char URL_A[1024] = {'\0'};
 	UCS2ToAsciiString(URL, URL_A);
 	return ghttpPostA(URL_A, post, blocking, completedCallback, param);
@@ -887,7 +887,7 @@ GHTTPRequest ghttpPostExA
 	ghttpCompletedCallback completedCallback,
 	void * param
 )
-{
+/* RECON: different 33:41540 */ {
 	GHIConnection * connection;
 
 	assert(URL && URL[0]);
@@ -972,7 +972,7 @@ GHTTPRequest ghttpPostExW
 	ghttpCompletedCallback completedCallback,
 	void * param
 )
-{
+/* RECON: unverified */ {
 	char URL_A[1024] = {'\0'};
 	char headers_A[1024] = {'\0'};
 	UCS2ToAsciiString(URL, URL_A);
@@ -996,7 +996,7 @@ GHTTPBool ghttpRequestThink
 (
 	GHTTPRequest request
 )
-{
+/* RECON: different 33:35315 */ {
 	GHIConnection * connection;
 
 	// Get the connection object for this request.
@@ -1074,7 +1074,7 @@ const char * ghttpGetResponseStatus
 	GHTTPRequest request,
 	int * statusCode
 )
-{
+/* RECON: different 33:55609 */ {
 	GHIConnection * connection;
 
 	// Get the connection object for this request.
@@ -1100,7 +1100,7 @@ const char * ghttpGetHeaders
 (
 	GHTTPRequest request
 )
-{
+/* RECON: different 33:50673 */ {
 	GHIConnection * connection;
 
 	// Get the connection object for this request.
@@ -1192,7 +1192,7 @@ void ghttpSetMaxRecvTime
 	GHTTPRequest request,
 	gsi_time maxRecvTime
 )
-{
+/* RECON: different 33:30645 */ {
 	GHIConnection* connection = ghiRequestToConnection(request);
 	if (connection == NULL)
 		return;
@@ -1293,7 +1293,7 @@ void ghttpPostSetAutoFree
 	GHTTPPost post,
 	GHTTPBool autoFree
 )
-{
+/* RECON: different 33:38517 */ {
 	assert(post);
 	if(!post)
 		return;
@@ -1305,7 +1305,7 @@ void ghttpFreePost
 (
 	GHTTPPost post
 )
-{
+/* RECON: different 33:24068 */ {
 	assert(post);
 	if(!post)
 		return;
@@ -1319,7 +1319,7 @@ GHTTPBool ghttpPostAddStringA
 	const char * name,
 	const char * string
 )
-{
+/* RECON: different 33:58811 */ {
 	assert(post);
 	assert(name && name[0]);
 
@@ -1339,7 +1339,7 @@ GHTTPBool ghttpPostAddStringW
 	const unsigned short * name,
 	const unsigned short * string
 )
-{
+/* RECON: unverified */ {
 	char name_A[1024] = {'\0'};
 	char string_A[1024] = {'\0'};
 	if (name != NULL)
@@ -1358,7 +1358,7 @@ GHTTPBool ghttpPostAddFileFromDiskA
 	const char * reportFilename,
 	const char * contentType
 )
-{
+/* RECON: different 33:34418 */ {
 	assert(post);
 	assert(name && name[0]);
 	assert(filename && filename[0]);
@@ -1385,7 +1385,7 @@ GHTTPBool ghttpPostAddFileFromDiskW
 	const unsigned short * reportFilename,
 	const unsigned short * contentType
 )
-{
+/* RECON: unverified */ {
 	char name_A[1024] = {'\0'};
 	char filename_A[1024] = {'\0'};
 	char reportFilename_A[1024] = {'\0'};
@@ -1407,7 +1407,7 @@ GHTTPBool ghttpPostAddFileFromMemoryA
 	const char * reportFilename,
 	const char * contentType
 )
-{
+/* RECON: different 33:43440 */ {
 	assert(post);
 	assert(name && name[0]);
 	assert(bufferLen >= 0);
@@ -1440,7 +1440,7 @@ GHTTPBool ghttpPostAddFileFromMemoryW
 	const unsigned short * reportFilename,
 	const unsigned short * contentType
 )
-{
+/* RECON: unverified */ {
 	char name_A[1024] = { '\0' };
 	char reportFilename_A[1024] = { '\0' };
 	char contentType_A[1024] = { '\0' };
@@ -1464,7 +1464,7 @@ GHTTPBool ghttpPostAddXml
 	GHTTPPost post,
 	GSXmlStreamWriter soap
 )
-{
+/* RECON: unverified */ {
 	GS_ASSERT(post != NULL);
 	GS_ASSERT(soap != NULL);
 
@@ -1477,7 +1477,7 @@ void ghttpPostSetCallback
 	ghttpPostCallback callback,
 	void * param
 )
-{
+/* RECON: different 33:56931 */ {
 	assert(post);
 
 	if(!post)

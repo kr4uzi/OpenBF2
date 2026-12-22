@@ -1,4 +1,4 @@
-#line 1 "AI/AIInterface/BFKnowledge/AIObjectUnit.cpp"
+/* RECON: partial 33:4306 */ #line 1 "AI/AIInterface/BFKnowledge/AIObjectUnit.cpp"
  
 
 #include "AIObjectUnit.h"
@@ -34,12 +34,12 @@ namespace ai {
 
 namespace {
 
-IAISettings* settings() { return static_cast<IAISettings*>(CommonSingletonServer::m_iaiSettings); }
+IAISettings* settings() /* RECON: unverified */ { return static_cast<IAISettings*>(CommonSingletonServer::m_iaiSettings); }
 
  
  
 world::IPlayerControlObject* findPlayerControlObject(world::IObject* object)
-{
+/* RECON: unverified */ {
     for (world::IObject* o = object; o; o = o->getParent())
     {
         world::IPlayerControlObject* const pco = static_cast<world::IPlayerControlObject*>(
@@ -57,7 +57,7 @@ world::IPlayerControlObject* findPlayerControlObject(world::IObject* object)
 AIObjectUnit::AIObjectUnit(IAIObject* object, AITemplateUnit* aiTemplate)
     : IAIObjectUnit(object), m_template(aiTemplate), m_lastPlayerPossesionTime(-1000.0),
       m_missileLockStatus(0)
-{
+/* RECON: different 33:18399 33:45724 */ {
     m_entryPositionOfNonMobile.x = 0.0f;
     m_entryPositionOfNonMobile.y = 0.0f;
     m_entryPositionOfNonMobile.z = 0.0f;
@@ -71,7 +71,7 @@ AIObjectUnit::AIObjectUnit(IAIObject* object, AITemplateUnit* aiTemplate)
 }
 
 AIObjectUnit::~AIObjectUnit()
-{
+/* RECON: different 33:19851 33:35607 33:39634 */ {
     delete[] m_battleStrengths;
     delete[] m_strategicStrengths;
 }
@@ -83,7 +83,7 @@ int AIObjectUnit::getId() const
 
  
 void AIObjectUnit::createInformationPlugIn(unsigned int handle, bool real)
-{
+/* RECON: different 33:62500 */ {
     static_cast<IInformationFactory*>(BFSingletonServer::m_iInformationFactory)
         ->requestInformationPlugin(handle, getId(), real);                          
 }
@@ -92,7 +92,7 @@ void AIObjectUnit::createInformationPlugIn(unsigned int handle, bool real)
  
  
 void AIObjectUnit::init()
-{
+/* RECON: different 33:25833 */ {
     if (!m_template->m_initialized)
         m_template->initFromObject(m_object->getObject());
 
@@ -205,7 +205,7 @@ void AIObjectUnit::update()
  
  
 bool AIObjectUnit::isOccupied() const
-{
+/* RECON: different 33:19900 */ {
     world::IPlayerControlObject* const pco = findPlayerControlObject(m_object->getObject());
     if (pco->isOccupied())                                                           
         return pco->getOccupingPlayer() != 0;                                        
@@ -213,7 +213,7 @@ bool AIObjectUnit::isOccupied() const
 }
 
 IAIObject* AIObjectUnit::getOccupier() const
-{
+/* RECON: different 33:38337 */ {
     world::IPlayerControlObject* const pco = findPlayerControlObject(m_object->getObject());
     if (pco->isOccupied())
     {
@@ -225,12 +225,12 @@ IAIObject* AIObjectUnit::getOccupier() const
 }
 
 int AIObjectUnit::getTeamLock() const
-{
+/* RECON: different 33:42619 */ {
     return findPlayerControlObject(m_object->getObject())->getTeam();                
 }
 
 int AIObjectUnit::getOccupyingPlayerId() const
-{
+/* RECON: different 33:67333 */ {
     world::IPlayer* const player =
         findPlayerControlObject(m_object->getObject())->getOccupingPlayer();
     if (player)
@@ -241,7 +241,7 @@ int AIObjectUnit::getOccupyingPlayerId() const
  
  
 IAIObject* AIObjectUnit::getOccupiedObject() const
-{
+/* RECON: different 33:61499 */ {
     m_object->getObject();
     world::IObject* const parent = m_object->getObject()->getParent();
     if (!parent)
@@ -258,7 +258,7 @@ IAIObject* AIObjectUnit::getOccupiedObject() const
 
  
 float AIObjectUnit::getEntryRadius() const
-{
+/* RECON: different 33:21949 */ {
     findPlayerControlObject(m_object->getObject());
     return 10.0f;
 }
@@ -346,12 +346,12 @@ int AIObjectUnit::getStrategicStrength(int index) const
 }
 
 void AIObjectUnit::setBattleStrength(int index, int value)
-{
+/* RECON: different 33:42543 */ {
     m_battleStrengths[index] = value;
 }
 
 void AIObjectUnit::setStrategicStrength(int index, int value)
-{
+/* RECON: different 33:29536 */ {
     m_strategicStrengths[index] = value;
 }
 

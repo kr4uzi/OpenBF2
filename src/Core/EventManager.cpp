@@ -1,4 +1,4 @@
-#line 1 "Core/EventManager.cpp"
+/* RECON: partial 33:3889 */ #line 1 "Core/EventManager.cpp"
  
  
  
@@ -47,7 +47,7 @@ EventManager::EventManager()
  
  
 EventManager::~EventManager()
-{
+/* RECON: different 33:51084 33:53169 33:62418 */ {
     removePendingEvents();
 
     bool leaked = false;
@@ -91,7 +91,7 @@ EventManager::~EventManager()
  
  
 void EventManager::addRef()
-{
+/* RECON: different 33:58873 */ {
     ++m_refCount;
 }
 
@@ -135,7 +135,7 @@ void* EventManager::queryInterface(unsigned int iid) const
  
  
 unsigned int EventManager::postEvent(EventCategory category, EventNode* node, float delay)
-{
+/* RECON: different 33:46017 */ {
     if (node == 0)
         return 0;
 
@@ -170,7 +170,7 @@ unsigned int EventManager::postEvent(EventCategory category, EventNode* node, fl
  
  
 unsigned int EventManager::postEvent(EventCategory category, unsigned int id, void* data, float delay)
-{
+/* RECON: different 33:40070 */ {
 #if !DEDICATED
      
      
@@ -207,7 +207,7 @@ unsigned int EventManager::postEvent(EventCategory category, unsigned int id, vo
  
  
 unsigned int EventManager::postEventNextUpdate(EventCategory category, EventNode* node)
-{
+/* RECON: different 33:47568 */ {
     if (node == 0)
         return 0;
 
@@ -248,7 +248,7 @@ unsigned int EventManager::postEventNextUpdate(EventCategory category, unsigned 
  
  
 unsigned int EventManager::insertEvent(EventNode* node, float delay)
-{
+/* RECON: different 33:42836 */ {
     double due = m_time + delay;
 
     node->m_updateStamp = m_updateCount;
@@ -286,7 +286,7 @@ unsigned int EventManager::insertEvent(EventNode* node, float delay)
  
  
 void EventManager::popEvent()
-{
+/* RECON: different 33:38984 */ {
     EventNode* node = m_pendingEvents;
     if (node == 0)
         return;
@@ -299,7 +299,7 @@ void EventManager::popEvent()
  
  
 bool EventManager::processEvents(float deltaTime)
-{
+/* RECON: different 33:31623 */ {
     EventNode* node = m_pendingEvents;
 
     m_time += deltaTime;
@@ -329,7 +329,7 @@ bool EventManager::processEvents(float deltaTime)
  
  
 void EventManager::removePendingEvents()
-{
+/* RECON: different 33:24527 */ {
     while (m_pendingEvents != 0)
         popEvent();
 }
@@ -339,7 +339,7 @@ void EventManager::removePendingEvents()
  
  
 bool EventManager::removeEvent(unsigned int eventId)
-{
+/* RECON: different 33:19568 */ {
     if (eventId == 0)
         return false;
 
@@ -374,7 +374,7 @@ bool EventManager::removeEvent(unsigned int eventId)
  
  
 void EventManager::dispatchEvent(EventNode* node)
-{
+/* RECON: different 33:50193 */ {
     ++m_dispatchDepth;
 
     unsigned int id;
@@ -412,7 +412,7 @@ void EventManager::dispatchEvent(EventNode* node)
  
  
 bool EventManager::registerEventHandler(EventCategory category, IEventListener* listener, int priority)
-{
+/* RECON: different 33:27499 */ {
     if (listener == 0 || category > 12)      
         return false;
 
@@ -454,7 +454,7 @@ bool EventManager::registerEventHandler(EventCategory category, IEventListener* 
  
  
 bool EventManager::unregisterEventHandler(EventCategory category, IEventListener* listener)
-{
+/* RECON: different 33:63909 */ {
     if (listener == 0 || category > 12)
         return false;
 
@@ -509,7 +509,7 @@ void EventManager::unregisterAllHandlers()
  
  
 bool EventManager::registerEvent(EventCategory category, unsigned int id, const std::string& name)
-{
+/* RECON: different 33:38281 */ {
     std::map<unsigned int, std::string>& names = m_eventNames[category];
 
     std::map<unsigned int, std::string>::iterator it = names.find(id);
@@ -531,7 +531,7 @@ bool EventManager::registerEvent(EventCategory category, unsigned int id, const 
  
  
 bool EventManager::unregisterEvent(EventCategory category, unsigned int id)
-{
+/* RECON: different 33:47643 */ {
     std::map<unsigned int, std::string>& names = m_eventNames[category];
 
     if (names.find(id) == names.end())

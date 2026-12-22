@@ -1,4 +1,4 @@
-#line 1 "Game/Objects/ISoldier.h"
+/* RECON: partial */ #line 1 "Game/Objects/ISoldier.h"
  
  
  
@@ -95,7 +95,7 @@ public:
     virtual float getFireDelayAfterJump() const = 0;                          
     virtual bool getCanFireWeapon() const = 0;                                
 protected:
-    ~ISoldier() {}
+    ~ISoldier() /* RECON: unverified */ {}
 };
 
 }  

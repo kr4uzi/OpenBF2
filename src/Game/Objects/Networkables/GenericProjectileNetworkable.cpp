@@ -1,4 +1,4 @@
-#line 1 "Game/Objects/Networkables/GenericProjectileNetworkable.cpp"
+/* RECON: partial 33:2186 */ #line 1 "Game/Objects/Networkables/GenericProjectileNetworkable.cpp"
  
  
 
@@ -50,7 +50,7 @@ float* const g_localPredictionLerpTime = Vars::getFloat("local-prediction-lerpTi
 float* const g_localPredictionMinDelay = Vars::getFloat("local-prediction-minDelay", 0.15f);
 
 Vec3 projectileStatsColour()
-{
+/* RECON: unverified */ {
     Vec3 c; c.x = 0.0f; c.y = 250.0f; c.z = 0.0f;
     return c;
 }
@@ -61,7 +61,7 @@ Vec3 projectileStatsColour()
  
  
 static bool getIsAttached(world::IPhysicsNode* node, world::GenericProjectile* projectile)
-{
+/* RECON: different 33:2190 */ {
     typedef world::object_detail::LayoutAccess L;
     if (L::parent(projectile))
         return true;
@@ -74,7 +74,7 @@ namespace {
 
  
 Mat4 recordTransform(const GenericProjectileNetworkable::Record& record)
-{
+/* RECON: unverified */ {
     Mat4 m = Mat4::getIdentity();
     record.rotation.toMat(m);
     m.m[12] = record.position.x;
@@ -86,7 +86,7 @@ Mat4 recordTransform(const GenericProjectileNetworkable::Record& record)
  
  
 void applyTransform(world::IObject* object, const Quat& rotation, Vec3 position)
-{
+/* RECON: unverified */ {
     Mat4 m = Mat4::getIdentity();
     rotation.toMat(m);
     m.m[12] = position.x;
@@ -102,7 +102,7 @@ void applyTransform(world::IObject* object, const Quat& rotation, Vec3 position)
  
  
 void stopPhysicsNode(world::IPhysicsNode* node)
-{
+/* RECON: unverified */ {
     Vec3 zero;
     zero.x = 0.0f; zero.y = 0.0f; zero.z = 0.0f;
     node->setPositionalSpeed(zero);                   
@@ -122,7 +122,7 @@ void stopPhysicsNode(world::IPhysicsNode* node)
  
  
 world::IArmorGLComp* findArmor(world::IObject* start)
-{
+/* RECON: unverified */ {
     for (world::IObject* o = start; o; o = o->getParent())
         if (world::IObjectComponent* c = o->getArmorComponent())
             return static_cast<world::IArmorGLComp*>(c);
@@ -131,7 +131,7 @@ world::IArmorGLComp* findArmor(world::IObject* start)
 
  
 world::GenericProjectile* weakProjectile(void* block)
-{
+/* RECON: unverified */ {
     if (!block)
         return 0;
     return static_cast<world::GenericProjectile*>(
@@ -146,7 +146,7 @@ io::RegistredNetworkStats GenericProjectileNetworkable::m_stats("GenericProjecti
  
  
 IBase* GenericProjectileNetworkable::create(unsigned int iid, IBase* outer)
-{
+/* RECON: different 33:58913 */ {
     if (outer)
         return 0;
     GenericProjectileNetworkable* self = new GenericProjectileNetworkable();
@@ -158,7 +158,7 @@ IBase* GenericProjectileNetworkable::create(unsigned int iid, IBase* outer)
 
  
 GenericProjectileNetworkable::GenericProjectileNetworkable()
-{
+/* RECON: unverified */ {
     m_refCount = 1;                                   
     m_records  = 0;                                   
     m_predictTime = 0.0f;                             
@@ -166,7 +166,7 @@ GenericProjectileNetworkable::GenericProjectileNetworkable()
 
  
 GenericProjectileNetworkable::~GenericProjectileNetworkable()
-{
+/* RECON: different 33:28717 33:59546 33:63698 */ {
     if (m_records)
     {
         delete[] m_records;
@@ -177,7 +177,7 @@ GenericProjectileNetworkable::~GenericProjectileNetworkable()
 void  GenericProjectileNetworkable::addRef() { ++m_refCount; }
 int   GenericProjectileNetworkable::getRef() { return m_refCount; }
 int   GenericProjectileNetworkable::release()
-{
+/* RECON: different 33:64994 */ {
     const bool last = (m_refCount == 1);
     int r = m_refCount; --r; m_refCount = r;
     if (last)
@@ -187,7 +187,7 @@ int   GenericProjectileNetworkable::release()
 
  
 void* GenericProjectileNetworkable::queryInterface(unsigned int iid) const
-{
+/* RECON: different 33:33793 */ {
     GenericProjectileNetworkable* self = const_cast<GenericProjectileNetworkable*>(this);
     if (iid == IID_IBase || iid == io::IID_INetworkable)
         return static_cast<io::INetworkable*>(self);
@@ -244,7 +244,7 @@ void* GenericProjectileNetworkable::queryInterface(unsigned int iid) const
  
  
 bool GenericProjectileNetworkable::init(void* object)
-{
+/* RECON: different 33:16935 */ {
     m_object = static_cast<world::IObject*>(object);                               
     m_networkableObject =
         static_cast<io::INetworkableObject*>(queryInterface(io::IID_INetworkableObject));    
@@ -292,7 +292,7 @@ bool GenericProjectileNetworkable::init(void* object)
  
  
 void GenericProjectileNetworkable::reset()
-{
+/* RECON: different 33:61180 */ {
     typedef world::object_detail::LayoutAccess L;
     io::NetworkableBase::reset();
     m_next = 0;
@@ -317,7 +317,7 @@ unsigned int GenericProjectileNetworkable::getMinimumBitSize() const
 
  
 io::UpdateInterval GenericProjectileNetworkable::getAverageUpdateDeltaTime() const
-{
+/* RECON: different 33:40924 */ {
 #if DEDICATED && !defined(_MSC_VER)
     if (!m_count) return (0);
     return state_history_arithmetic::interval(m_records[m_head].time,m_records[m_tail].time,static_cast<unsigned>(m_count));
@@ -331,7 +331,7 @@ io::UpdateInterval GenericProjectileNetworkable::getAverageUpdateDeltaTime() con
  
 bool GenericProjectileNetworkable::findEmbracingIndices(float t, unsigned int* lo,
                                                         unsigned int* hi) const
-{
+/* RECON: different 33:41903 */ {
     if (static_cast<unsigned int>(m_count) <= 1u)
         return false;
     const unsigned int tail = static_cast<unsigned int>(m_tail);
@@ -357,7 +357,7 @@ bool GenericProjectileNetworkable::findEmbracingIndices(float t, unsigned int* l
  
  
 void GenericProjectileNetworkable::updateStateMask(unsigned int* stateMask)
-{
+/* RECON: different 33:56466 */ {
     typedef world::object_detail::LayoutAccess L;
     world::GenericProjectile* const projectile =
         static_cast<world::GenericProjectile*>(m_object);
@@ -466,7 +466,7 @@ void GenericProjectileNetworkable::updateStateMask(unsigned int* stateMask)
  
 bool GenericProjectileNetworkable::getNetUpdate(io::BitStream& stream, io::BaseLineData*  ,
                                                 unsigned int stateMask, int  )
-{
+/* RECON: different 33:41153 */ {
     typedef world::object_detail::LayoutAccess L;
 
     m_updateStartBitPos = stream.getBitPosition();                     
@@ -629,7 +629,7 @@ bool GenericProjectileNetworkable::getNetUpdate(io::BitStream& stream, io::BaseL
 void GenericProjectileNetworkable::setNetUpdate(io::BitStream& stream, float updateTime,
                                                 bool ghostActive, io::BaseLineData*  ,
                                                 int  )
-{
+/* RECON: different 33:57065 */ {
     typedef world::object_detail::LayoutAccess L;
     world::GenericProjectile* const projectile =
         static_cast<world::GenericProjectile*>(m_object);
@@ -842,7 +842,7 @@ void GenericProjectileNetworkable::setNetUpdate(io::BitStream& stream, float upd
  
  
 void GenericProjectileNetworkable::predict(float time)
-{
+/* RECON: different 33:19592 */ {
     typedef world::object_detail::LayoutAccess L;
 
     world::GenericProjectile* const projectile =
@@ -1159,7 +1159,7 @@ void GenericProjectileNetworkable::predict(float time)
  
 world::GenericProjectile* GenericProjectileNetworkable::createInterpolationProxy(
     world::GenericProjectile* projectile)
-{
+/* RECON: different 33:36138 */ {
     typedef world::object_detail::LayoutAccess L;
 
     world::GenericProjectile* const proxy =

@@ -1,4 +1,4 @@
-#line 1 "External/BFMeme/TransformNode.h"
+/* RECON: partial */ #line 1 "External/BFMeme/TransformNode.h"
 // Transform node using the known Node prefix; unknown virtual suffix declarations remain absent.
 #ifndef BFMEME_TRANSFORMNODE_H
 #define BFMEME_TRANSFORMNODE_H
@@ -21,10 +21,10 @@ public:
     void paint(System*, const NodeState*, const Rect*, const Rect*, RenderContext*) override;
     bool update(System*, const NodeState*, const Rect*, float) override;
     void reset() override;                               // 82D560; base+C4 remains frontier
-    NodeState* getState() override { return &m_state; }    // 54B140, complete LEA EAX,[ECX+1C];RET
+    NodeState* getState() override /* RECON: unverified */ { return &m_state; }    // 54B140, complete LEA EAX,[ECX+1C];RET
     static TypeDescriptor* getClassType();
-    hfe::Vec2& getPosition() { return m_position; }        // 65DDD0, complete LEA EAX,[ECX+C];RET
-    hfe::Vec2& getSize() { return m_size; }                // 659990, complete LEA EAX,[ECX+14];RET
+    hfe::Vec2& getPosition() /* RECON: unverified */ { return m_position; }        // 65DDD0, complete LEA EAX,[ECX+C];RET
+    hfe::Vec2& getSize() /* RECON: unverified */ { return m_size; }                // 659990, complete LEA EAX,[ECX+14];RET
 protected:
     friend class MovePointer;
     Node* m_child;                                       // +08

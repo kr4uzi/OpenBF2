@@ -1,4 +1,4 @@
-#line 1 "Physics/SoldierPoseArithmetic.h"
+/* RECON: partial */ #line 1 "Physics/SoldierPoseArithmetic.h"
  
 #pragma once
 #include "SoldierArithmetic.h"
@@ -7,13 +7,13 @@
 namespace dice { namespace hfe { namespace world { namespace soldier_pose_arithmetic {
 
 inline float unit(float value)
-{
+/* RECON: unverified */ {
     if ((((-1))>(value))) return (-1);
     return ((value)>((1))) ? (1) : value;
 }
  
 inline float lookAngle(const float* mine,const float* camera,bool yaw)
-{
+/* RECON: unverified */ {
     const float dot=(((((((mine[1]))*((camera[1]))))+((((mine[0]))*((camera[0]))))))+((((mine[2]))*((camera[2])))));
     const float argument=((float)(unit(unit(dot))));
      
@@ -23,7 +23,7 @@ inline float lookAngle(const float* mine,const float* camera,bool yaw)
 }
  
 inline bool settle(float& value,float dt)
-{
+/* RECON: unverified */ {
     float next=(((value))-((dt)));
     if ((((0))>(next))) next=(0);
     else if (((next)>((value)))) next=(value);
@@ -33,7 +33,7 @@ inline bool settle(float& value,float dt)
  
  
 inline float head(float& current,float goal,float dt,float factor)
-{
+/* RECON: unverified */ {
     const float target=(goal),before=(current);
     const float rate=((float)(((fabsf(((before)-(target))))*((factor)))));
     float next=before;
@@ -52,7 +52,7 @@ inline float head(float& current,float goal,float dt,float factor)
  
  
 inline Vec3 direction(const float* m,const Vec3& p)
-{
+/* RECON: unverified */ {
     return Vec3(((float)((((((((m[4]))*((p.y))))+((((m[0]))*((p.x))))))+((((m[8]))*((p.z))))))),
         ((float)((((((m[9]))*((p.z))))+((((((m[5]))*((p.y))))+((((m[1]))*((p.x))))))))),
         ((float)((((((p.z))*((m[10]))))+((((((p.x))*((m[2]))))+((((p.y))*((m[6]))))))))));
@@ -60,7 +60,7 @@ inline Vec3 direction(const float* m,const Vec3& p)
  
  
 inline Vec3 tangentAdjusted(const Vec3& speed,const Vec3& tangent)
-{
+/* RECON: unverified */ {
     const float epsilon=(0.00000011920929f);
     if (((epsilon)>=(fabsf((tangent.x))))
         && ((epsilon)>=(fabsf((tangent.y))))
@@ -72,7 +72,7 @@ inline Vec3 tangentAdjusted(const Vec3& speed,const Vec3& tangent)
 }
  
 inline void moveSpring(Vec3& displacement,const Vec3& speed,const float* m,const Vec3& scale,float dt)
-{
+/* RECON: unverified */ {
     const float side=(((((((((((speed.y))*((m[1]))))+((((speed.x))*((m[0]))))))+((((speed.z))*((m[2]))))))*((dt))))*((scale.x)));
     const float forward=(((((((((((speed.y))*((m[9]))))+((((speed.x))*((m[8]))))))+((((speed.z))*((m[10]))))))*((dt))))*((scale.z)));
     const float vertical=(((((((((speed.z))*((m[6]))))+((((((speed.y))*((m[5]))))+((((speed.x))*((m[4]))))))))*((dt))))*((scale.y)));
@@ -84,7 +84,7 @@ inline void moveSpring(Vec3& displacement,const Vec3& speed,const float* m,const
  
  
 inline Vec3 zoomAmplitude(const Vec3& amplitude,const Vec3& damping,float factor,float fov,float camera,float weapon)
-{
+/* RECON: unverified */ {
     const float zoom=(((1))-((((((fov))-((weapon))))/((((camera))-((weapon)))))));
     const float unzoomed=(((1))-(zoom));
     const float x=(((factor))*((damping.x)));
@@ -98,7 +98,7 @@ inline Vec3 zoomAmplitude(const Vec3& amplitude,const Vec3& damping,float factor
 }
  
 inline void offsetSpring(float* root,const float* camera,const Vec3& amplitude,const Vec3& displacement)
-{
+/* RECON: unverified */ {
     const float x=(((amplitude.x))*((displacement.x)));
     const float y=(((amplitude.y))*((displacement.y)));
     const float z=(((amplitude.z))*((displacement.z)));
@@ -109,17 +109,17 @@ inline void offsetSpring(float* root,const float* camera,const Vec3& amplitude,c
  
  
 inline float lengthSquaredXYZ(const Vec3& v)
-{
+/* RECON: unverified */ {
     return (((((((v.x))*((v.x))))+((((v.y))*((v.y))))))+((((v.z))*((v.z)))));
 }
  
 inline float lengthSquaredYXZ(const Vec3& v)
-{
+/* RECON: unverified */ {
     return (((((((v.y))*((v.y))))+((((v.x))*((v.x))))))+((((v.z))*((v.z)))));
 }
  
 inline bool preferLocal(const Vec3& local,const Vec3& absolute)
-{
+/* RECON: unverified */ {
     float a=drag_arithmetic::root(lengthSquaredXYZ(local));
     const float sq=lengthSquaredXYZ(absolute);
     float b=sqrtf(sq);
@@ -127,7 +127,7 @@ inline bool preferLocal(const Vec3& local,const Vec3& absolute)
     return ((a)>(((b)*((1.5f)))));
 }
 inline Vec3 normalized(Vec3 value,float square,bool storedTest)
-{
+/* RECON: unverified */ {
     float distance=((square)-((1)));
     if (storedTest) distance=(((float)(distance)));
     const float epsilon=(0.00000011920929f);
@@ -139,7 +139,7 @@ inline Vec3 normalized(Vec3 value,float square,bool storedTest)
  
  
 inline Vec3 hitForce(Vec3 value,float up,float force)
-{
+/* RECON: unverified */ {
     value=normalized(value,lengthSquaredYXZ(value),false);
     const float y=(((value.y))*((up)));
     value.y=((float)(y));
@@ -150,7 +150,7 @@ inline Vec3 hitForce(Vec3 value,float up,float force)
  
  
 inline Vec3 landingRay(const Vec3& speed,const float& height)
-{
+/* RECON: unverified */ {
     const float h=(height),x=(((speed.x))*(h)),y=(((speed.y))*(h)),z=((h)*((speed.z)));
     Vec3 value(((float)(x)),((float)(y)),((float)(z)));
     const float x2=((x)*(x)),z2=((z)*(z));

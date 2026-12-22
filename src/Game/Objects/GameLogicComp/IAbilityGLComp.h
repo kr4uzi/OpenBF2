@@ -1,4 +1,4 @@
-#line 1 "Game/Objects/GameLogicComp/IAbilityGLComp.h"
+/* RECON: partial */ #line 1 "Game/Objects/GameLogicComp/IAbilityGLComp.h"
  
  
  
@@ -30,7 +30,7 @@ class IAbilityGLComp : public IObjectComponent
 public:
     virtual AbilityGLInfo* getGLInfo() = 0;              
 
-    virtual ~IAbilityGLComp() {}                         
+    virtual ~IAbilityGLComp() /* RECON: unverified */ {}                         
 };
 
 }  

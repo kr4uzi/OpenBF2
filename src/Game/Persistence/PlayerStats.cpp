@@ -1,4 +1,4 @@
-#line 1 "Game/Persistence/PlayerStats.cpp"
+/* RECON: partial 33:2889 */ #line 1 "Game/Persistence/PlayerStats.cpp"
  
  
  
@@ -16,10 +16,10 @@
 
 namespace dice { namespace hfe {
 PlayerStats::PlayerStats() : m_refCount(1), m_profileId(0) {}
-PlayerStats::~PlayerStats() {}
+PlayerStats::~PlayerStats() /* RECON: different 33:12166 33:15318 33:64273 */ {}
  
 IBase* PlayerStats::create(unsigned int iid, IBase* outer)
-{
+/* RECON: different 33:12588 */ {
     if (outer) return 0;
     PlayerStats* object = new PlayerStats();
     IBase* result = static_cast<IBase*>(object->queryInterface(iid));
@@ -36,14 +36,14 @@ int PlayerStats::release()
     return remaining;
 }
 void* PlayerStats::queryInterface(unsigned int iid) const
-{
+/* RECON: different 33:28159 */ {
     return iid == IID_IBase || iid == IID_IPlayerStats
         ? const_cast<PlayerStats*>(this) : 0;
 }
 
 bool PlayerStats::getStats(int profileId, const std::string& query,
                            bool asynchronous, bool notifyPython)
-{
+/* RECON: different 33:47204 */ {
     if (!profileId)
         return false;
     m_profileId = profileId;
@@ -90,7 +90,7 @@ bool PlayerStats::getKey(unsigned int mapIndex, int keyIndex,
 }
  
 std::string PlayerStats::getKeyValue(unsigned int mapIndex, const std::string& name)
-{
+/* RECON: different 33:59859 */ {
     KeyMap* map = getKeyMap(mapIndex);
     if (map && map->findKey(name))
         return map->findKey(name)->value;  
@@ -98,7 +98,7 @@ std::string PlayerStats::getKeyValue(unsigned int mapIndex, const std::string& n
 }
  
 void PlayerStats::onGetComplete(const std::string& response)
-{
+/* RECON: different 33:67402 */ {
     HTTPRequest::onGetComplete(response);
     m_parser.parse(response, KeyParser::Stats, 0);
     if (m_notifyPython)
@@ -115,7 +115,7 @@ void PlayerStats::onGetComplete(const std::string& response)
 }
  
 void PlayerStats::onGetFailure(const std::string& error)
-{
+/* RECON: different 33:31074 */ {
     HTTPRequest::onGetFailure(error);
     if (m_notifyPython)
     {

@@ -1,4 +1,4 @@
-#line 1 "Game/Objects/Projectiles/ProjectileFrame.h"
+/* RECON: partial */ #line 1 "Game/Objects/Projectiles/ProjectileFrame.h"
 #ifndef BF2_PROJECTILEFRAME_H
 #define BF2_PROJECTILEFRAME_H
 
@@ -21,35 +21,35 @@ typedef float Real;
 
 #else
 typedef float Real;
-inline Real ((Real a)+(Real b)) { volatile Real r = a + b; return r; }
-inline Real ((Real a)-(Real b)) { volatile Real r = a - b; return r; }
-inline Real ((Real a)*(Real b)) { volatile Real r = a * b; return r; }
-inline Real ((Real a)/(Real b)) { volatile Real r = a / b; return r; }
-inline float ((float)(Real a)) { return a; }
-inline Real fabsf(Real a) { return std::fabs(a); }
-inline Real sqrtf(Real a) { return std::sqrt(a); }
+inline Real ((Real a)+(Real b)) /* RECON: unverified */ { volatile Real r = a + b; return r; }
+inline Real ((Real a)-(Real b)) /* RECON: unverified */ { volatile Real r = a - b; return r; }
+inline Real ((Real a)*(Real b)) /* RECON: unverified */ { volatile Real r = a * b; return r; }
+inline Real ((Real a)/(Real b)) /* RECON: unverified */ { volatile Real r = a / b; return r; }
+inline float ((float)(Real a)) /* RECON: unverified */ { return a; }
+inline Real fabsf(Real a) /* RECON: unverified */ { return std::fabs(a); }
+inline Real sqrtf(Real a) /* RECON: unverified */ { return std::sqrt(a); }
 #endif
 
 struct Registers { Real x, y, z; };
 inline bool greaterThan(Real a, Real b)
-{ return (((a))>((b))); }
-inline Registers load(const Vec3& v) { { Registers ret_={Real(v.x), Real(v.y), Real(v.z)}; return ret_; } }
+/* RECON: unverified */ { return (((a))>((b))); }
+inline Registers load(const Vec3& v) /* RECON: unverified */ { { Registers ret_={Real(v.x), Real(v.y), Real(v.z)}; return ret_; } }
 inline Vec3 stored(const Registers& v)
-{
+/* RECON: unverified */ {
     Vec3 result;
     result.x = ((float)(v.x)); result.y = ((float)(v.y)); result.z = ((float)(v.z));
     return result;
 }
 inline Registers cross(const Registers& a, const Registers& b)
-{
+/* RECON: unverified */ {
     { Registers ret_={((((a.y)*(b.z)))-(((a.z)*(b.y)))),
             ((((a.z)*(b.x)))-(((a.x)*(b.z)))),
             ((((a.x)*(b.y)))-(((a.y)*(b.x))))}; return ret_; }
 }
 inline Real lengthZYX(const Registers& v)
-{ return ((((v.z)*(v.z)))+(((((v.y)*(v.y)))+(((v.x)*(v.x)))))); }
+/* RECON: unverified */ { return ((((v.z)*(v.z)))+(((((v.y)*(v.y)))+(((v.x)*(v.x)))))); }
 inline float speed(Real length)
-{
+/* RECON: unverified */ {
     float value = ((float)(sqrtf(length)));
 #if DEDICATED && !defined(_MSC_VER)
      
@@ -64,7 +64,7 @@ inline float speed(Real length)
  
  
 inline void normalise(Vec3& v, Real length, bool spillDifference, Real* retained = 0)
-{
+/* RECON: unverified */ {
     const Real difference = ((length)-(Real(1)));
     const Real tested = spillDifference ? Real(((float)(difference))) : difference;
      
@@ -93,7 +93,7 @@ inline void normalise(Vec3& v, Real length, bool spillDifference, Real* retained
 
  
 inline void normalisePe(Vec3& v)
-{
+/* RECON: unverified */ {
      
      
     const Registers a = load(v);
@@ -104,7 +104,7 @@ inline void normalisePe(Vec3& v)
  
  
 inline void rebuild(Vec3& right, Vec3& up, const Vec3& forward, bool penetration)
-{
+/* RECON: unverified */ {
     const Registers f = load(forward);
     const Registers r = cross(load(up),f);
     right = stored(r);

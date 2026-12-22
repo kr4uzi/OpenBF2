@@ -1,4 +1,4 @@
-#line 1 "Game/Objects/Networkables/SimpleObjectNetworkable.cpp"
+/* RECON: partial 33:2231 */ #line 1 "Game/Objects/Networkables/SimpleObjectNetworkable.cpp"
  
  
 
@@ -45,39 +45,39 @@ namespace {
 Vec3 g_zeroReference;                                 
 
 Vec3 simpleStatsColour()
-{
+/* RECON: unverified */ {
     Vec3 c; c.x = 20.0f; c.y = 200.0f; c.z = 50.0f;
     return c;
 }
 
  
 inline world::IPhysicsNode* physicsNodeOf(world::IObject* object)
-{
+/* RECON: unverified */ {
     return static_cast<world::IPhysicsNode*>(world::object_detail::LayoutAccess::physicsNode(object));
 }
 
  
 inline world::IArmorGLComp* armorCompOf(world::IObject* object)
-{
+/* RECON: unverified */ {
     return static_cast<world::IArmorGLComp*>(world::object_detail::LayoutAccess::armorComponent(object));
 }
 
 inline bool nodeIsMobile(const world::IPhysicsNode* node)
-{
+/* RECON: unverified */ {
     return node->getIsMobile();                       
 }
 
  
  
 inline const Mat4& snapshotTransformOf(const world::IObject* object)
-{
+/* RECON: unverified */ {
     return object->getParent() ? object->getRelativeTransformation()
                                : object->getAbsoluteTransformation();
 }
 
  
 inline void applyTransform(world::IObject* object, const Quat& rotation, const Vec3& position)
-{
+/* RECON: unverified */ {
     Mat4 m = Mat4::getIdentity();
     rotation.toMat(m);
     m.m[12] = position.x;
@@ -98,7 +98,7 @@ io::RegistredNetworkStats SimpleObjectNetworkable::m_stats("SimpleObjectNetworka
  
  
 SimpleObjectNetworkable::UPDATE::UPDATE()
-{
+/* RECON: different 33:36959 */ {
     time   = 0.0f;
     byte04 = false;
     position.x = 0.0f; position.y = 0.0f; position.z = 0.0f;
@@ -129,7 +129,7 @@ SimpleObjectNetworkable::UPDATE::UPDATE()
  
  
 IBase* SimpleObjectNetworkable::create(unsigned int iid, IBase* outer)
-{
+/* RECON: different 33:40037 */ {
     if (outer)
         return 0;
     SimpleObjectNetworkable* self = new SimpleObjectNetworkable();
@@ -140,7 +140,7 @@ IBase* SimpleObjectNetworkable::create(unsigned int iid, IBase* outer)
 }
 
 SimpleObjectNetworkable::SimpleObjectNetworkable()
-{
+/* RECON: unverified */ {
     m_refCount    = 1;                                
     m_predictTime = 0.0f;                             
     m_records     = 0;                                
@@ -148,7 +148,7 @@ SimpleObjectNetworkable::SimpleObjectNetworkable()
 
  
 SimpleObjectNetworkable::~SimpleObjectNetworkable()
-{
+/* RECON: different 33:10631 33:34783 33:43759 */ {
     if (m_records)
     {
         delete[] m_records;
@@ -159,7 +159,7 @@ SimpleObjectNetworkable::~SimpleObjectNetworkable()
 void  SimpleObjectNetworkable::addRef() { ++m_refCount; }
 int   SimpleObjectNetworkable::getRef() { return m_refCount; }
 int   SimpleObjectNetworkable::release()
-{
+/* RECON: different 33:33503 */ {
     const bool last = (m_refCount == 1);
     int r = m_refCount; --r; m_refCount = r;
     if (last)
@@ -168,7 +168,7 @@ int   SimpleObjectNetworkable::release()
 }
 
 void* SimpleObjectNetworkable::queryInterface(unsigned int iid) const
-{
+/* RECON: different 33:67065 */ {
     SimpleObjectNetworkable* self = const_cast<SimpleObjectNetworkable*>(this);
     if (iid == IID_IBase || iid == io::IID_INetworkable)
         return static_cast<io::INetworkable*>(self);
@@ -197,7 +197,7 @@ bool SimpleObjectNetworkable::init(void* object)
  
  
 void SimpleObjectNetworkable::reset()
-{
+/* RECON: different 33:58133 */ {
     io::NetworkableBase::reset();
     m_next = 0;                                                                   
 
@@ -251,7 +251,7 @@ void SimpleObjectNetworkable::reset()
  
  
 void SimpleObjectNetworkable::updateStateMask(unsigned int* stateMask)
-{
+/* RECON: different 33:21790 */ {
     if (m_object->getFlags() & 1)
         return;                                       
 
@@ -423,7 +423,7 @@ void SimpleObjectNetworkable::updateStateMask(unsigned int* stateMask)
  
 namespace {
 unsigned int bitsToHold(unsigned int n)
-{
+/* RECON: unverified */ {
     unsigned int bits = 0;
     do
         ++bits;
@@ -432,7 +432,7 @@ unsigned int bitsToHold(unsigned int n)
 }
 
 void rangedOutOfBounds(io::BitStream& stream, int value, int lower, int upper)
-{
+/* RECON: unverified */ {
     stream.setError(4);
     Debug(DEBUGTYPE_7, "IO/BitStream.inl", 59, "")
         << "(fatal error) Value out of bounds val: " << value
@@ -445,7 +445,7 @@ void rangedOutOfBounds(io::BitStream& stream, int value, int lower, int upper)
  
 namespace {
 int ghostTraceTarget()
-{
+/* RECON: unverified */ {
     static int target = -2;                           
     if (target == -2)
     {
@@ -458,7 +458,7 @@ int ghostTraceTarget()
 
 bool SimpleObjectNetworkable::getNetUpdate(io::BitStream& stream, io::BaseLineData* baseline,
                                            unsigned int stateMask, int precision)
-{
+/* RECON: different 33:56681 */ {
     m_updateStartBitPos = stream.getBitPosition();                                
 
     const int traceTarget = ghostTraceTarget();
@@ -751,7 +751,7 @@ bool SimpleObjectNetworkable::getNetUpdate(io::BitStream& stream, io::BaseLineDa
 void SimpleObjectNetworkable::setNetUpdate(io::BitStream& stream, float updateTime,
                                            bool ghostActive, io::BaseLineData* baseline,
                                            int precision)
-{
+/* RECON: different 33:29415 */ {
     world::IPhysicsNode* const comp = physicsNodeOf(m_object);
     m_updateStartBitPos = stream.getBitPosition();                                
 
@@ -1070,7 +1070,7 @@ void SimpleObjectNetworkable::setNetUpdate(io::BitStream& stream, float updateTi
  
  
 void SimpleObjectNetworkable::predict(float now)
-{
+/* RECON: different 33:60194 */ {
     world::IPhysicsNode* const comp = physicsNodeOf(m_object);
     m_next = m_head;                                  
 
@@ -1306,7 +1306,7 @@ bool SimpleObjectNetworkable::findEmbracingIndices(float t, unsigned int* lo,
  
  
 bool SimpleObjectNetworkable::getBaseLine(io::BaseLineData& baseline)
-{
+/* RECON: different 33:21862 */ {
     unsigned char* const base = reinterpret_cast<unsigned char*>(&baseline);
     unsigned short& cursor = *reinterpret_cast<unsigned short*>(base + 0x400);
 
@@ -1327,13 +1327,13 @@ bool SimpleObjectNetworkable::getBaseLine(io::BaseLineData& baseline)
  
  
 void SimpleObjectNetworkable::printInfo()
-{
+/* RECON: different 33:26301 */ {
     m_next = m_head;
 }
 
  
 io::UpdateInterval SimpleObjectNetworkable::getAverageUpdateDeltaTime() const
-{
+/* RECON: different 33:25288 */ {
 #if DEDICATED && !defined(_MSC_VER)
     if (!m_count) return (0);
     return state_history_arithmetic::interval(m_records[m_head].time,m_records[m_tail].time,static_cast<unsigned>(m_count));

@@ -1,4 +1,4 @@
-#line 1 "Game/GameEvents/DestroyObjectEvent.cpp"
+/* RECON: partial 33:243 */ #line 1 "Game/GameEvents/DestroyObjectEvent.cpp"
 #include "../../IO/Input/Input.h"
 #include <iostream>
 #include "DestroyObjectEvent.h"
@@ -34,7 +34,7 @@ bool DestroyObjectEvent::deSerialize(io::BitStream* stream)
 } 
 /* RECON_SIMILAR 33:68367 -> 33:28972 dice::hfe::VoipSessionEvent::serialize(dice::hfe::io::BitStream*) src/Game/GameEvents/VoipSessionEvent.cpp [48/48] */
 bool DestroyObjectEvent::serialize(io::BitStream* stream)
-{
+/* RECON: different 33:68367 */ {
     int type = getType();
     stream->writeBits(&type, gameEventTypeIdBitCount());
 
@@ -48,7 +48,7 @@ bool DestroyObjectEvent::serialize(io::BitStream* stream)
 } 
 
 void DestroyObjectEvent::executeClient()
-{
+/* RECON: different 33:54232 */ {
     IGameClient* gameClient = static_cast<IGameClient*>(game->queryInterface(IID_IGameClient));
     if (gameClient)
         gameClient->destroyObject(m_netId);

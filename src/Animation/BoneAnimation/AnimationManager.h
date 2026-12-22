@@ -1,4 +1,4 @@
-#line 1 "Animation/BoneAnimation/AnimationManager.h"
+/* RECON: partial */ #line 1 "Animation/BoneAnimation/AnimationManager.h"
  
 
  
@@ -34,8 +34,8 @@ public:
      
     struct AnimationHolder
     {
-        AnimationHolder() : wanted(false), animation(0) { }
-        AnimationHolder(bool w, BoneAnimation* a) : wanted(w), animation(a) { }
+        AnimationHolder() : wanted(false), animation(0) /* RECON: unverified */ { }
+        AnimationHolder(bool w, BoneAnimation* a) : wanted(w), animation(a) /* RECON: unverified */ { }
 
           bool wanted;                
           BoneAnimation* animation;
@@ -59,8 +59,8 @@ public:
 
      
      
-    void setActiveAnimation(BoneAnimation* a) { m_activeAnimation = a; }
-    BoneAnimation* getActiveAnimation() const { return m_activeAnimation; }
+    void setActiveAnimation(BoneAnimation* a) /* RECON: unverified */ { m_activeAnimation = a; }
+    BoneAnimation* getActiveAnimation() const /* RECON: unverified */ { return m_activeAnimation; }
 
     void setActiveAnimationFile(const std::string& name);
     const std::string& getActiveAnimationFile();

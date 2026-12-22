@@ -1,4 +1,4 @@
-#line 1 "Game/Objects/Weapons/AmmoComponents/DefaultAmmoComp.cpp"
+/* RECON: partial 33:2294 */ #line 1 "Game/Objects/Weapons/AmmoComponents/DefaultAmmoComp.cpp"
  
  
 
@@ -36,7 +36,7 @@ int  DefaultAmmoComp::getRef() { return m_refCount; }
  
  
 int DefaultAmmoComp::release()
-{
+/* RECON: different 33:46715 */ {
     const int remaining = m_refCount - 1;
     const bool last = (m_refCount == 1);
     m_refCount = remaining;
@@ -49,7 +49,7 @@ int DefaultAmmoComp::release()
  
  
 void* DefaultAmmoComp::queryInterface(unsigned int iid) const
-{
+/* RECON: different 33:58129 */ {
     DefaultAmmoComp* const self = const_cast<DefaultAmmoComp*>(this);
 
     if (iid == IID_IBase || iid == IID_IObjectComponent)
@@ -70,7 +70,7 @@ void DefaultAmmoCompTemplate::addRef() { ++m_refCount; }
 int  DefaultAmmoCompTemplate::getRef() { return m_refCount; }
 
 int DefaultAmmoCompTemplate::release()
-{
+/* RECON: different 33:50134 */ {
     const int remaining = m_refCount - 1;
     const bool last = (m_refCount == 1);
     m_refCount = remaining;
@@ -83,7 +83,7 @@ int DefaultAmmoCompTemplate::release()
  
  
 void* DefaultAmmoCompTemplate::queryInterface(unsigned int iid) const
-{
+/* RECON: different 33:57351 */ {
     DefaultAmmoCompTemplate* const self = const_cast<DefaultAmmoCompTemplate*>(this);
 
     if (iid == IID_IBase ||
@@ -103,7 +103,7 @@ unsigned int DefaultAmmoCompTemplate::getClassID() const
 }
 
 void* DefaultAmmoCompTemplate::queryImplementation(unsigned int classId)
-{
+/* RECON: different 33:56011 */ {
     if (classId == CID_DefaultAmmoCompTemplate || classId == CID_AmmoCompTemplate)
         return this;
     return 0;

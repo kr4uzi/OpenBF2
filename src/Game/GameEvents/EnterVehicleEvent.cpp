@@ -1,4 +1,4 @@
-#line 1 "Game/GameEvents/EnterVehicleEvent.cpp"
+/* RECON: partial 33:270 */ #line 1 "Game/GameEvents/EnterVehicleEvent.cpp"
 #include "../../IO/Input/Input.h"
 #include <iostream>
 #include "EnterVehicleEvent.h"
@@ -46,7 +46,7 @@ bool EnterVehicleEvent::deSerialize(io::BitStream* stream)
 } 
 /* RECON_SIMILAR 33:37533 -> 33:13089 dice::hfe::SetPrivateSquadEvent::serialize(dice::hfe::io::BitStream*) src/Game/GameEvents/SetPrivateSquadEvent.cpp [62/71] */
 bool EnterVehicleEvent::serialize(io::BitStream* stream)
-{
+/* RECON: different 33:37533 */ {
     int type = getType();
     stream->writeBits(&type, gameEventTypeIdBitCount());
 
@@ -66,7 +66,7 @@ bool EnterVehicleEvent::serialize(io::BitStream* stream)
 } 
 
 void EnterVehicleEvent::executeClient()
-{
+/* RECON: different 33:39182 */ {
     IGameClient* gameClient = static_cast<IGameClient*>(game->queryInterface(IID_IGameClient));
     if (gameClient)
         gameClient->enterVehicle(m_playerId, m_netId, m_setAsDefaultVehicle);

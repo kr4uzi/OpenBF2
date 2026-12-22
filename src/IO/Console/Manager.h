@@ -1,4 +1,4 @@
-#line 1 "IO/Console/Manager.h"
+/* RECON: partial */ #line 1 "IO/Console/Manager.h"
  
 #ifndef IO_CONSOLE_MANAGER_H
 #define IO_CONSOLE_MANAGER_H
@@ -15,7 +15,7 @@ namespace dice { namespace hfe {
 struct NoCaseCharPtrCompare
 {
     bool operator()(const char* a, const char* b) const
-    {
+    /* RECON: unverified */ {
         if (!a || !b) return !a && b;
 #if defined(_MSC_VER)
         return _stricmp(a, b) < 0;

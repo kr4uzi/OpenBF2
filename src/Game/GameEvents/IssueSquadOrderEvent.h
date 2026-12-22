@@ -1,4 +1,4 @@
-#line 1 "Game/GameEvents/IssueSquadOrderEvent.h"
+/* RECON: partial */ #line 1 "Game/GameEvents/IssueSquadOrderEvent.h"
  
  
  
@@ -27,7 +27,7 @@ public:
      
     IssueSquadOrderEvent(int teamId, int squadId, SquadOrder* order, OrderType type);
     IssueSquadOrderEvent();                                   
-    virtual ~IssueSquadOrderEvent() {}
+    virtual ~IssueSquadOrderEvent() /* RECON: different 33:17009 33:65469 */ {}
 
     virtual int  getType() const;                             
     virtual void executeClient();                             

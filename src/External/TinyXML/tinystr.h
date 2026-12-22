@@ -1,4 +1,4 @@
-#line 1 "External/TinyXML/tinystr.h"
+/* RECON: partial */ #line 1 "External/TinyXML/tinystr.h"
 /*
 www.sourceforge.net/projects/tinyxml
 Original file by Yves Berquin.
@@ -54,7 +54,7 @@ class TiXmlString
 
     // TiXmlString empty constructor
     TiXmlString ()
-    {
+    /* RECON: unverified */ {
         allocated = 0;
         cstring = NULL;
         current_length = 0;
@@ -65,13 +65,13 @@ class TiXmlString
 
     // TiXmlString destructor
     ~ TiXmlString ()
-    {
+    /* RECON: unverified */ {
         empty_it ();
     }
 
     // Convert a TiXmlString into a classical char *
     const char * c_str () const
-    {
+    /* RECON: unverified */ {
         if (allocated)
             return cstring;
         return "";
@@ -79,7 +79,7 @@ class TiXmlString
 
     // Return the length of a TiXmlString
     size_t length () const
-	{
+	/* RECON: unverified */ {
 		return ( allocated ) ? current_length : 0;
 	}
 
@@ -91,21 +91,21 @@ class TiXmlString
 
     // += operator. Maps to append
     TiXmlString& operator += (const char * suffix)
-    {
+    /* RECON: unverified */ {
         append (suffix);
 		return *this;
     }
 
     // += operator. Maps to append
     TiXmlString& operator += (char single)
-    {
+    /* RECON: unverified */ {
         append (single);
 		return *this;
     }
 
     // += operator. Maps to append
     TiXmlString& operator += (TiXmlString & suffix)
-    {
+    /* RECON: unverified */ {
         append (suffix);
 		return *this;
     }
@@ -116,20 +116,20 @@ class TiXmlString
 
     // Checks if a TiXmlString is empty
     bool empty () const
-    {
+    /* RECON: unverified */ {
         return length () ? false : true;
     }
 
     // single char extraction
     const char& at (unsigned index) const
-    {
+    /* RECON: unverified */ {
         assert( index < length ());
         return cstring [index];
     }
 
     // find a char in a string. Return TiXmlString::notfound if not found
     unsigned find (char lookup) const
-    {
+    /* RECON: unverified */ {
         return find (lookup, 0);
     }
 
@@ -140,7 +140,7 @@ class TiXmlString
 		function clears the content of the TiXmlString if any exists.
     */
     void reserve (unsigned size)
-    {
+    /* RECON: unverified */ {
         empty_it ();
         if (size)
         {
@@ -153,7 +153,7 @@ class TiXmlString
 
     // [] operator 
     char& operator [] (unsigned index) const
-    {
+    /* RECON: unverified */ {
         assert( index < length ());
         return cstring [index];
     }
@@ -176,13 +176,13 @@ class TiXmlString
     // New size computation. It is simplistic right now : it returns twice the amount
     // we need
     size_t assign_new_size (size_t minimum_to_allocate)
-    {
+    /* RECON: unverified */ {
         return minimum_to_allocate * 2;
     }
 
     // Internal function that clears the content of a TiXmlString
     void empty_it ()
-    {
+    /* RECON: unverified */ {
         if (cstring)
             delete [] cstring;
         cstring = NULL;
@@ -194,13 +194,13 @@ class TiXmlString
 
     // append function for another TiXmlString
     void append (const TiXmlString & suffix)
-    {
+    /* RECON: unverified */ {
         append (suffix . c_str ());
     }
 
     // append for a single char.
     void append (char single)
-    {
+    /* RECON: unverified */ {
         if ( cstring && current_length < (allocated-1) )
 		{
 			cstring[ current_length ] = single;
@@ -225,18 +225,18 @@ class TiXmlString
 class TiXmlOutStream : public TiXmlString
 {
 public :
-    TiXmlOutStream () : TiXmlString () {}
+    TiXmlOutStream () : TiXmlString () /* RECON: unverified */ {}
 
     // TiXmlOutStream << operator. Maps to TiXmlString::append
     TiXmlOutStream & operator << (const char * in)
-    {
+    /* RECON: unverified */ {
         append (in);
         return (* this);
     }
 
     // TiXmlOutStream << operator. Maps to TiXmlString::append
     TiXmlOutStream & operator << (const TiXmlString & in)
-    {
+    /* RECON: unverified */ {
         append (in . c_str ());
         return (* this);
     }

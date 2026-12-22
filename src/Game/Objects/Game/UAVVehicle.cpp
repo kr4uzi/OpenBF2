@@ -1,4 +1,4 @@
-#line 1 "Game/Objects/Game/UAVVehicle.cpp"
+/* RECON: partial 33:1693 */ #line 1 "Game/Objects/Game/UAVVehicle.cpp"
  
 
 #include "UAVVehicle.h"
@@ -37,16 +37,16 @@ UAVVehicle::UAVVehicle(const UAVVehicleTemplate* objectTemplate)
     : Bundle(objectTemplate)
     , m_turnRate(0.0f)
     , m_team(0)
-{
+/* RECON: different 33:26220 33:46143 */ {
     m_template = objectTemplate;                   
 }
 
  
-UAVVehicle::~UAVVehicle() {}
+UAVVehicle::~UAVVehicle() /* RECON: different 33:24025 33:29289 33:63800 */ {}
 
  
 void UAVVehicle::destroy(bool force)
-{
+/* RECON: unverified 33:35090 */ {
     const std::list<IPlayer*>& players = playerManager->getPlayers(m_team);
     for (std::list<IPlayer*>::const_iterator it = players.begin(); it != players.end(); ++it)
     {
@@ -73,7 +73,7 @@ void UAVVehicle::destroy(bool force)
 
  
 void UAVVehicle::enableCachedObject()
-{
+/* RECON: unverified 33:16762 */ {
     Bundle::enableCachedObject();
     objectManager->postMessage(this, static_cast<TemplateMessage>(29), 1.0f);
 }
@@ -99,7 +99,7 @@ void UAVVehicle::handleMessage(TemplateMessage message, IPlayer*, bool)
  
 bool UAVVehicle::handleCollision(IObject* object, const Vec3& a, const Vec3& b, const Vec3& c,
                                  int d, int e, CollisionFaceInfo* f1, CollisionFaceInfo* f2)
-{
+/* RECON: different 33:45684 */ {
     typedef object_detail::LayoutAccess L;
     if (!object || static_cast<const ObjectTemplate*>(L::objectTemplate(object))->getClassID()
                        != CID_GenericProjectileTemplate)
@@ -113,7 +113,7 @@ bool UAVVehicle::handleCollision(IObject* object, const Vec3& a, const Vec3& b, 
 
  
 void UAVVehicle::destroyUAVVehicle()
-{
+/* RECON: different 33:51918 */ {
     if (uavVehicleManager)
     {
         if (uavVehicleManager->getUAVVehicleForTeam(1) == this)
@@ -131,7 +131,7 @@ void UAVVehicle::destroyUAVVehicle()
  
  
 void UAVVehicle::update(float)
-{
+/* RECON: different 33:16029 */ {
     Vec3 centre;
     centre.x = 0.0f;
     centre.y = 0.0f;
@@ -167,3 +167,8 @@ void UAVVehicle::update(float)
 }  
 }  
 }  
+/* RECON: missing 33:12247 dice::hfe::world::UAVVehicleTemplate::queryImplementation */
+/* RECON: missing 33:33907 dice::hfe::world::UAVVehicleTemplate::getClassID */
+/* RECON: missing 33:36183 dice::hfe::world::UAVVehicleTemplate::createObject */
+/* RECON: missing 33:55681 dice::hfe::world::UAVVehicleTemplate::~UAVVehicleTemplate */
+/* RECON: missing 33:63044 dice::hfe::world::UAVVehicleTemplate::~UAVVehicleTemplate */

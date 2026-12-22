@@ -1,4 +1,4 @@
-#line 1 "AI/AIInterface/BFKnowledge/AIObjectPrimaryReal.cpp"
+/* RECON: partial 33:4349 */ #line 1 "AI/AIInterface/BFKnowledge/AIObjectPrimaryReal.cpp"
  
 
 #include "AIObjectPrimaryReal.h"
@@ -23,17 +23,17 @@ namespace ai {
 
 namespace {
 
-IAIGame* game() { return static_cast<IAIGame*>(CommonSingletonServer::m_iaiGame); }
+IAIGame* game() /* RECON: unverified */ { return static_cast<IAIGame*>(CommonSingletonServer::m_iaiGame); }
 
-IAISettings* settings() { return static_cast<IAISettings*>(CommonSingletonServer::m_iaiSettings); }
+IAISettings* settings() /* RECON: unverified */ { return static_cast<IAISettings*>(CommonSingletonServer::m_iaiSettings); }
 
 IAIInformationCourier* informationCourier()
-{
+/* RECON: unverified */ {
     return static_cast<IAIInformationCourier*>(CommonSingletonServer::m_iaiInformationCourier);
 }
 
 IAIInformationEnvironmentModifiers* informationModifiers()
-{
+/* RECON: unverified */ {
     return static_cast<IAIInformationEnvironmentModifiers*>(
         CommonSingletonServer::m_iaiInformationEnvironmentModifiers);
 }
@@ -56,7 +56,7 @@ AIObjectPrimaryReal::AIObjectPrimaryReal(AITemplate* aiTemplate, int side, world
  
  
 AIObjectPrimaryReal::~AIObjectPrimaryReal()
-{
+/* RECON: different 33:25121 33:52427 33:52872 */ {
     m_isDestroying = true;
     for (std::vector<IAIObject*>::iterator it = m_secondaryObjects.begin();
          it != m_secondaryObjects.end(); ++it)
@@ -81,7 +81,7 @@ AIObjectPrimaryReal::~AIObjectPrimaryReal()
  
  
 void AIObjectPrimaryReal::init()
-{
+/* RECON: different 33:20816 */ {
     if (isLocked())
         return;
 
@@ -122,7 +122,7 @@ void AIObjectPrimaryReal::init()
  
  
 void AIObjectPrimaryReal::setSide(int side)
-{
+/* RECON: different 33:24399 */ {
     if (m_side != side)
     {
         AIObjectReal::setSide(side);
@@ -138,7 +138,7 @@ bool AIObjectPrimaryReal::isPrimary() const
 }
 
 bool AIObjectPrimaryReal::hasSecondaryPosition() const
-{
+/* RECON: different 33:44141 */ {
     return !m_secondaryObjects.empty();
 }
 
@@ -165,7 +165,7 @@ void AIObjectPrimaryReal::unregisterSecondaryPosition(IAIObject* secondary)
  
  
 void AIObjectPrimaryReal::traverseObject(world::IObject* object)
-{
+/* RECON: different 33:27243 */ {
     while (object)
     {
         IAIObject* const aiObject = static_cast<IAIObject*>(object->getAIComponent());
@@ -185,7 +185,7 @@ void AIObjectPrimaryReal::traverseObject(world::IObject* object)
  
  
 IAIObject* AIObjectPrimaryReal::getSecondaryObject(int& iterator)
-{
+/* RECON: different 33:23641 */ {
     const int index = iterator;
     if (index >= 0 && static_cast<int>(m_secondaryObjects.size()) > index)
     {
@@ -197,7 +197,7 @@ IAIObject* AIObjectPrimaryReal::getSecondaryObject(int& iterator)
 }
 
 const IAIObject* AIObjectPrimaryReal::getSecondaryObject(int& iterator) const
-{
+/* RECON: different 33:21443 */ {
     const int index = iterator;
     if (index >= 0 && static_cast<int>(m_secondaryObjects.size()) > index)
     {
@@ -210,7 +210,7 @@ const IAIObject* AIObjectPrimaryReal::getSecondaryObject(int& iterator) const
 
  
 IAIObject* AIObjectPrimaryReal::getFirstSecondaryObject(int& iterator)
-{
+/* RECON: different 33:62622 */ {
     if (!m_secondaryObjects.empty())
     {
         iterator = 1;
@@ -221,7 +221,7 @@ IAIObject* AIObjectPrimaryReal::getFirstSecondaryObject(int& iterator)
 }
 
 const IAIObject* AIObjectPrimaryReal::getFirstSecondaryObject(int& iterator) const
-{
+/* RECON: different 33:54244 */ {
     if (!m_secondaryObjects.empty())
     {
         iterator = 1;
@@ -250,7 +250,7 @@ void AIObjectPrimaryReal::addInformationToGrid(int side)
  
  
 void AIObjectPrimaryReal::removeFromGrid()
-{
+/* RECON: different 33:25642 */ {
     const int count = settings()->getNSides() + 1;
     for (int side = 0; side < count; ++side)
     {
@@ -275,7 +275,7 @@ void AIObjectPrimaryReal::removeFromGrid()
 
  
 void AIObjectPrimaryReal::reInsertInGrid()
-{
+/* RECON: different 33:58538 */ {
     const int count = settings()->getNSides() + 1;
     for (int side = 0; side < count; ++side)
     {
@@ -288,7 +288,7 @@ void AIObjectPrimaryReal::reInsertInGrid()
  
  
 void AIObjectPrimaryReal::positionChanged()
-{
+/* RECON: different 33:23459 */ {
     if (!m_ownSideInGrid)
         return;
 
@@ -328,7 +328,7 @@ int AIObjectPrimaryReal::release()
 }
 
 void* AIObjectPrimaryReal::queryInterface(unsigned int iid) const
-{
+/* RECON: different 33:45327 */ {
     if (iid == IID_IBase || iid == IID_IAIObject)
         return const_cast<AIObjectPrimaryReal*>(this);
     if (iid == world::IID_IObjectComponent)

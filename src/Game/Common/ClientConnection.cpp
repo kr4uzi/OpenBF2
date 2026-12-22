@@ -1,4 +1,4 @@
-#line 1 "Game/Common/ClientConnection.cpp"
+/* RECON: partial 33:578 */ #line 1 "Game/Common/ClientConnection.cpp"
  
 
 #include "ClientConnection.h"
@@ -33,39 +33,39 @@ namespace hfe {
 extern System* g_system;                          
 
  
-namespace { inline bool bf2IsFinite(double v) { return v == v && v * 0.0 == 0.0; } }
+namespace { inline bool bf2IsFinite(double v) /* RECON: unverified */ { return v == v && v * 0.0 == 0.0; } }
 
 namespace {
 
 inline DataBlockManager* newDataBlockManager(GameEventManager* events, bool rec)
-{ return new DataBlockManager(events, rec); }                                 
+/* RECON: unverified */ { return new DataBlockManager(events, rec); }                                 
 inline StringManager* newStringManager(GameEventManager* events)
-{ return new StringManager(events); }                                         
+/* RECON: unverified */ { return new StringManager(events); }                                         
 
-inline void deleteDataBlockManager(DataBlockManager* m) { delete m; }
-inline void deleteStringManager(StringManager* m) { delete m; }
+inline void deleteDataBlockManager(DataBlockManager* m) /* RECON: unverified */ { delete m; }
+inline void deleteStringManager(StringManager* m) /* RECON: unverified */ { delete m; }
 
  
 inline IStreamManager* asStream(void* manager)
-{
+/* RECON: unverified */ {
     return reinterpret_cast<IStreamManager*>(manager);
 }
 
  
  
 void predictionSettingsSetLatency(int ms)
-{
+/* RECON: unverified */ {
     io::networkManager->setInterpolationTime(ms);
     io::networkManager->setExtrapolationTime(500);
 }
 
  
 int demoQualityFromSettings()
-{
+/* RECON: unverified */ {
     return serverSettings->m_demoQuality;                     
 }
 inline unsigned int packetStatusManagerMask(const PacketStatus& status)
-{
+/* RECON: unverified */ {
     return status.m_streamManagerMask;
 }
 
@@ -84,7 +84,7 @@ const int g_connectionTypes[6][6] =
     { 30, 20, 320, 640, 200, 200 }       
 };
 
-const int* connectionTypeRow(int type) { return g_connectionTypes[type]; }
+const int* connectionTypeRow(int type) /* RECON: unverified */ { return g_connectionTypes[type]; }
 
 
  
@@ -130,7 +130,7 @@ ClientConnection::ClientConnection(ConnectionDemoMode demoMode)
     , m_executeServer(false)                              
     , m_demoMode(static_cast<int>(demoMode))              
     , m_contentValid(false)                               
-{
+/* RECON: different 33:37381 33:53570 */ {
      
      
     m_bitStream = new io::BitStream(m_demoMode == 1 ? 0x10000u : 0x400u);    
@@ -172,7 +172,7 @@ ClientConnection::ClientConnection(ConnectionDemoMode demoMode)
  
  
 ClientConnection::~ClientConnection()
-{
+/* RECON: different 33:18135 33:30619 33:32217 */ {
     g_system->getExactTime();                             
     outputStreamManagerStats();
     if (m_bitStream)
@@ -193,7 +193,7 @@ ClientConnection::~ClientConnection()
  
  
 void ClientConnection::addStreamManager(IStreamManager* manager)
-{
+/* RECON: different 33:54705 */ {
     const int count = static_cast<int>(m_streamManagers.size());
 
     if (count > 5)                                        
@@ -218,7 +218,7 @@ void ClientConnection::addStreamManager(IStreamManager* manager)
  
  
 IStreamManager* ClientConnection::getStreamManager(int managerId)
-{
+/* RECON: different 33:14665 */ {
     if (managerId < 0)
         return 0;
     if (managerId > static_cast<int>(m_streamManagers.size()))    
@@ -248,7 +248,7 @@ const char* ClientConnection::initChallengeString(const char* fixed)
     }
     return m_challengeString;
 }
-world::IPlayer*   ClientConnection::getPlayer()           { return m_player; }
+world::IPlayer*   ClientConnection::getPlayer()           /* RECON: different 33:35799 */ { return m_player; }
 int  ClientConnection::getDemoMode() const                { return m_demoMode; }
 bool ClientConnection::getContentValid() const            { return m_contentValid; }
 void ClientConnection::setContentValid(bool valid)        { m_contentValid = valid; }
@@ -265,7 +265,7 @@ bool ClientConnection::getIsRecordingConnection() const { return false; }
  
  
 void ClientConnection::setPlayer(world::IPlayer* player)
-{
+/* RECON: different 33:59428 */ {
     m_player = player;
     if (m_playerActionManager)
         m_playerActionManager->setPlayer(player);
@@ -297,7 +297,7 @@ void ClientConnection::setConnectionId(int connectionId)
 
  
 void ClientConnection::newPacket(int sizeBytes)
-{
+/* RECON: different 33:55128 */ {
     m_bitStream->clear();                                 
     m_bitStream->setWriteMode();                          
 
@@ -312,7 +312,7 @@ void ClientConnection::newPacket(int sizeBytes)
  
  
 bool ClientConnection::transmitMsgs()
-{
+/* RECON: different 33:34916 */ {
     if (m_sentData)                               
         return true;
 
@@ -380,7 +380,7 @@ bool ClientConnection::transmitMsgs()
 
  
 void ClientConnection::resetStreamManagerStats()
-{
+/* RECON: different 33:41258 */ {
     for (unsigned int i = 0; i < m_streamManagerStats.size(); ++i)
     {
         m_streamManagerStats[i].m_opaque[0] = 0;
@@ -393,7 +393,7 @@ void ClientConnection::resetStreamManagerStats()
  
  
 void ClientConnection::setConnectionType(ConnectionType type)
-{
+/* RECON: different 33:28579 */ {
     m_connectionType = static_cast<int>(type);
     const int* const row = connectionTypeRow(static_cast<int>(type));    
     for (int i = 0; i < 6; ++i)
@@ -404,7 +404,7 @@ void ClientConnection::setConnectionType(ConnectionType type)
  
  
 bool ClientConnection::processReceivedPacket(io::BitStream* stream)
-{
+/* RECON: different 33:43392 */ {
     bool ok          = true;
     bool ranAnEvent  = false;
 
@@ -452,7 +452,7 @@ bool ClientConnection::processReceivedPacket(io::BitStream* stream)
  
  
 bool ClientConnection::handlePacketStatusNotification(bool& delivered)
-{
+/* RECON: different 33:58225 */ {
     if (m_packetStatuses.empty())
     {
          
@@ -554,7 +554,7 @@ bool ClientConnection::handlePacketStatusNotification(bool& delivered)
  
  
 void ClientConnection::outputStreamManagerStats()
-{
+/* RECON: different 33:59068 */ {
     for (unsigned int i = 0; i < m_streamManagerStats.size(); ++i)
     {
          

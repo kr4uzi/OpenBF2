@@ -1,4 +1,4 @@
-#line 1 "Physics/PhysicsUtil.h"
+/* RECON: partial */ #line 1 "Physics/PhysicsUtil.h"
  
  
  
@@ -30,8 +30,8 @@ class WheelObjectPredicator : public ObjectPredicator
 {
 public:
     virtual bool         predicate(IObject* object);
-    virtual unsigned int getFlags() const { return 0; }
-    virtual bool         performCulling(IObject*) { return false; }
+    virtual unsigned int getFlags() const /* RECON: unverified */ { return 0; }
+    virtual bool         performCulling(IObject*) /* RECON: unverified */ { return false; }
 };
 
 bool findDriveWheels(WeakPtr<IObject>* first, WeakPtr<IObject>* second, IObject* root);

@@ -1,4 +1,4 @@
-#line 1 "Game/Objects/WeaponHudCompTemplate.cpp"
+/* RECON: partial 33:2144 */ #line 1 "Game/Objects/WeaponHudCompTemplate.cpp"
  
  
  
@@ -28,7 +28,7 @@ namespace {
  
  
 IPlayerControlObject* findParentPlayerControlObject(IObject* object)
-{
+/* RECON: unverified */ {
     object = object->getParent();  
     while (object)
     {
@@ -50,7 +50,7 @@ public:
     explicit WeaponHudComp(WeaponHudCompTemplate* componentTemplate)
         : m_refCount(1), m_template(componentTemplate),
           m_lockState(static_cast<WarningState>(0))
-    {
+    /* RECON: unverified */ {
          
     }
 
@@ -64,7 +64,7 @@ public:
         return remaining;
     }
     virtual void* queryInterface(unsigned int iid) const
-    {
+    /* RECON: different 33:68032 */ {
         if (iid == IID_IBase || iid == IID_IObjectComponent || iid == IID_IWeaponHudComp)
             return const_cast<WeaponHudComp*>(this);
         return 0;
@@ -77,7 +77,7 @@ public:
     virtual void handleUpdate(float) {}
 
     virtual int getGuiIndex(bool sprinting)
-    {
+    /* RECON: different 33:39553 */ {
          
         if (sprinting && m_template->getDisableOnSprint())
             return 0;
@@ -116,7 +116,7 @@ public:
     }
 
     virtual std::string getCrossHairIcon()
-    {
+    /* RECON: different 33:36325 */ {
         IWeaponObject* weapon = m_object
             ? static_cast<IWeaponObject*>(m_object->queryInterface(IID_IWeaponObject)) : 0;
         if (weapon && weapon->isFiring())
@@ -135,7 +135,7 @@ public:
     }
 
     virtual void setLockState(WarningState state)
-    {
+    /* RECON: different 33:23550 */ {
         if (state == m_lockState)
             return;
 
@@ -161,12 +161,12 @@ public:
     }
 
     virtual void playOverheatSound()
-    {
+    /* RECON: unverified 33:29294 */ {
         g_bfSound->playSound(m_template->m_hudInfo.overheatSound);          
     }
 
     virtual bool getShowOnCamMode(int mode)
-    {
+    /* RECON: different 33:64648 */ {
         if (m_template->getShowOnCamMode(mode))
             return true;
 
@@ -185,7 +185,7 @@ public:
     virtual WeaponHudIcons* getHudIcons() { return &m_template->m_hudIcons; }
  
     virtual WeaponHudInfo* getHudInfo() { return &m_template->m_hudInfo; }
-    virtual ~WeaponHudComp() {}
+    virtual ~WeaponHudComp() /* RECON: different 33:18359 33:38061 */ {}
     virtual WarningState getLockState() { return m_lockState; }
 
 private:
@@ -233,7 +233,7 @@ WeaponHudCompTemplate::WeaponHudCompTemplate()
     m_hudInfo.overheatSound = "";
 }
 
-WeaponHudCompTemplate::~WeaponHudCompTemplate() {}
+WeaponHudCompTemplate::~WeaponHudCompTemplate() /* RECON: different 33:21399 33:50486 33:60043 */ {}
 void WeaponHudCompTemplate::addRef() { ++m_refCount; }
 int WeaponHudCompTemplate::getRef() { return m_refCount; }
 int WeaponHudCompTemplate::release()
@@ -244,7 +244,7 @@ int WeaponHudCompTemplate::release()
     return remaining;
 }
 void* WeaponHudCompTemplate::queryInterface(unsigned int iid) const
-{
+/* RECON: different 33:55661 */ {
     if (iid == IID_IBase || iid == IID_IObjectTemplateComponent || iid == IID_IWeaponHudCompTemplate)
         return const_cast<WeaponHudCompTemplate*>(this);
     if (iid == io::IID_IConsoleSaveable)
@@ -257,7 +257,7 @@ unsigned int WeaponHudCompTemplate::getClassID() const { return CID_WeaponHudCom
 unsigned int WeaponHudCompTemplate::getInterfaceID() { return IID_IWeaponHudCompTemplate; }
  
 IObjectComponent* WeaponHudCompTemplate::createComponent()
-{
+/* RECON: different 33:48525 */ {
     if (m_needsBuild)
         m_needsBuild = false;
     return new WeaponHudComp(this);
@@ -358,7 +358,7 @@ void WeaponHudCompTemplate::setSwitchGuiOnCamera(bool value) { m_hudInfo.switchG
 bool WeaponHudCompTemplate::getSwitchGuiOnCamera() { return m_hudInfo.switchGuiOnCamera; }
  
 /* RECON_SIMILAR 33:16980 -> 33:52919 dice::hfe::world::VehicleHudCompTemplate::setShowOnCamMode(int) [53/53] */ void WeaponHudCompTemplate::setShowOnCamMode(int mode)
-{
+/* RECON: different 33:16980 */ {
     m_hudInfo.showOnCamModes.clear();
     m_hudInfo.showOnCamModes.push_back(mode);
 } 
@@ -422,7 +422,7 @@ bool WeaponHudCompTemplate::getDisplaySelectOnActivation()
 }
 
 bool WeaponHudCompTemplate::makeScript(io::IStream* stream)
-{
+/* RECON: different 33:28296 */ {
     std::ostringstream out;
     if (!m_hudIcons.weaponIcon.empty())
         out << "ObjectTemplate.weaponHud.weaponIcon " << m_hudIcons.weaponIcon << std::endl;

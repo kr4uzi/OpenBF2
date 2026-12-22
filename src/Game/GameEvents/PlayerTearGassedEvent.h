@@ -1,4 +1,4 @@
-#line 1 "Game/GameEvents/PlayerTearGassedEvent.h"
+/* RECON: partial */ #line 1 "Game/GameEvents/PlayerTearGassedEvent.h"
  
  
  
@@ -17,8 +17,8 @@ public:
      
     PlayerTearGassedEvent(int playerId, float gasDamage, float f14, float f18);
     PlayerTearGassedEvent()
-        : m_playerId(0), m_gasDamage(0.0f), m_field14(0.0f), m_field18(0.0f) {}
-    virtual ~PlayerTearGassedEvent() {}
+        : m_playerId(0), m_gasDamage(0.0f), m_field14(0.0f), m_field18(0.0f) /* RECON: unverified */ {}
+    virtual ~PlayerTearGassedEvent() /* RECON: different 33:12776 33:20979 */ {}
 
     virtual int  getType() const;                             
     virtual void executeClient();                             

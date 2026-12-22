@@ -1,4 +1,4 @@
-#line 1 "Core/Flag32Bits.h"
+/* RECON: partial */ #line 1 "Core/Flag32Bits.h"
  
  
  
@@ -15,11 +15,11 @@ struct Flag32Bits
     unsigned int set;                                 
     unsigned int clear;                               
 
-    Flag32Bits() : set(0), clear(0) {}
+    Flag32Bits() : set(0), clear(0) /* RECON: unverified */ {}
 
      
     explicit Flag32Bits(int bit)
-    {
+    /* RECON: unverified */ {
         const unsigned int mask = 1u << bit;
         set = 0;
         clear = 0;
@@ -33,12 +33,12 @@ struct Flag32Bits
     }
 
      
-    unsigned int apply(unsigned int word) const     { return (word | set) & ~clear; }
-    bool test(unsigned int word) const               { return (set & word) == set && (clear & ~word) == clear; }
+    unsigned int apply(unsigned int word) const     /* RECON: unverified */ { return (word | set) & ~clear; }
+    bool test(unsigned int word) const               /* RECON: unverified */ { return (set & word) == set && (clear & ~word) == clear; }
 
 private:
     static unsigned int& usedFlags()                  
-    {                                                 
+    /* RECON: unverified */ {                                                 
         static unsigned int s_usedFlags = 0;
         return s_usedFlags;
     }

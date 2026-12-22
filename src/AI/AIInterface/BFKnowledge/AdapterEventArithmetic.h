@@ -1,4 +1,4 @@
-#line 1 "AI/AIInterface/BFKnowledge/AdapterEventArithmetic.h"
+/* RECON: partial */ #line 1 "AI/AIInterface/BFKnowledge/AdapterEventArithmetic.h"
  
  
 #pragma once
@@ -11,7 +11,7 @@ namespace dice { namespace hfe { namespace ai { namespace adapter_event_arithmet
  
  
 inline float rotationDegrees(float degrees)
-{
+/* RECON: unverified */ {
     float value=(degrees)*(.017453292f);
     if ((-3.1415927f)>value) value=(-3.1415927f);
     else if (value>bf2x87::wide(3.1415927f)) value=(3.1415927f);
@@ -21,7 +21,7 @@ inline float rotationDegrees(float degrees)
  
  
 inline float botDeviation(double now,double since,float correction,float skill,float deviation,float scale)
-{
+/* RECON: unverified */ {
     const float elapsed=((float)((now)-(since)));
     float rate=(elapsed)*(correction);
     if (rate>bf2x87::wide(1)) rate=(1);
@@ -37,7 +37,7 @@ inline float botDeviation(double now,double since,float correction,float skill,f
  
  
 inline float switchTeamRatio(float percent)
-{
+/* RECON: unverified */ {
     return ((float)(((1)/((percent)*(.0099999998f)))*(100)));
 }
 }}}}

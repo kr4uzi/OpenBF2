@@ -1,4 +1,4 @@
-#line 1 "Game/Objects/IItemContainerObject.h"
+/* RECON: partial */ #line 1 "Game/Objects/IItemContainerObject.h"
  
  
 
@@ -29,7 +29,7 @@ public:
     virtual void handlePickupOnItem(IPlayer* player, IObject* item) = 0;    
     virtual void handleDropOnItem(IPlayer* player, IObject* item) = 0;      
 protected:
-    ~IItemContainerObject() {}
+    ~IItemContainerObject() /* RECON: unverified */ {}
 };
 
 }  

@@ -1,4 +1,4 @@
-#line 1 "Game/Persistence/SearchForPlayer.cpp"
+/* RECON: partial 33:2916 */ #line 1 "Game/Persistence/SearchForPlayer.cpp"
  
  
 #include "SearchForPlayer.h"
@@ -8,9 +8,9 @@
 #include <cstdlib>
 namespace dice { namespace hfe {
 SearchForPlayer::SearchForPlayer() : m_refCount(1) {}
-SearchForPlayer::~SearchForPlayer() {}
+SearchForPlayer::~SearchForPlayer() /* RECON: different 33:13446 33:21691 33:65841 */ {}
 IBase* SearchForPlayer::create(unsigned int iid, IBase* outer)
-{
+/* RECON: different 33:50474 */ {
     if (outer) return 0;
     SearchForPlayer* object = new SearchForPlayer();
     IBase* result = static_cast<IBase*>(object->queryInterface(iid));
@@ -26,13 +26,13 @@ int SearchForPlayer::release()
     return remaining;
 }
 void* SearchForPlayer::queryInterface(unsigned int iid) const
-{
+/* RECON: different 33:30796 */ {
     return iid == IID_IBase || iid == IID_ISearchForPlayer ? const_cast<SearchForPlayer*>(this) : 0;
 }
  
  
 std::string encodeString(const std::string& text)
-{
+/* RECON: unverified 33:2917 */ {
     std::string result;
     for (unsigned int i = 0; i < text.size(); ++i)
     {
@@ -47,7 +47,7 @@ std::string encodeString(const std::string& text)
     return result;
 }
 bool SearchForPlayer::search(const std::string& nick, bool exact, bool asynchronous)
-{
+/* RECON: different 33:66093 */ {
     if (isUpdating()) cancel();
     m_parser.clear();
     std::string url = getGameSpyUrl() + "searchforplayers.aspx?nick=";
@@ -65,7 +65,7 @@ bool SearchForPlayer::search(const std::string& nick, bool exact, bool asynchron
 }
 void SearchForPlayer::tick() { if (isUpdating()) update(); }
 bool SearchForPlayer::getPlayers(std::vector<Player>& players)
-{
+/* RECON: different 33:50507 */ {
     for (unsigned int i = 0; i < m_parser.getNumKeyMaps(); ++i)
     {
         KeyMap* map = m_parser.getKeyMap(i);
@@ -78,7 +78,7 @@ bool SearchForPlayer::getPlayers(std::vector<Player>& players)
     return true;
 }
 void SearchForPlayer::onGetComplete(const std::string& response)
-{
+/* RECON: different 33:65099 */ {
     HTTPRequest::onGetComplete(response);
     m_parser.parse(response, KeyParser::Stats, 0);  
 }

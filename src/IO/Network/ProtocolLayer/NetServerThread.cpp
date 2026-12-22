@@ -1,4 +1,4 @@
-#line 1 "IO/Network/ProtocolLayer/NetServerThread.cpp"
+/* RECON: partial 33:4631 */ #line 1 "IO/Network/ProtocolLayer/NetServerThread.cpp"
  
 
 #include "NetServerThread.h"
@@ -32,7 +32,7 @@ NetServerThread::~NetServerThread()
  
  
 void NetServerThread::run()
-{
+/* RECON: different 33:37139 */ {
      
     std::vector<ISocket*> sockets;
     sockets.push_back(m_netServer->m_listenSocket);      

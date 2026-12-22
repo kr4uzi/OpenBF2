@@ -1,4 +1,4 @@
-#line 1 "IO/Tokenizer.cpp"
+/* RECON: partial 33:4515 */ #line 1 "IO/Tokenizer.cpp"
  
  
  
@@ -32,7 +32,7 @@ namespace {
 typedef ::dice::hfe::io::FileInfo TokenizerFileInfo;
 
 inline ::dice::hfe::io::FileInfo& hostFileInfo(TokenizerFileInfo& info)
-{
+/* RECON: unverified */ {
     return info;
 }
 #endif
@@ -56,7 +56,7 @@ Token::Token()
 
  
 Token& Token::operator++()
-{
+/* RECON: different 33:51065 */ {
     Tokenizer* const tokenizer = owner;
     if (index < tokenizer->m_count)
         ++index;
@@ -67,7 +67,7 @@ Token& Token::operator++()
  
  
 Token& Token::operator--()
-{
+/* RECON: different 33:58920 */ {
     if (index > 0)
         --index;
     *this = owner->m_tokens[index];
@@ -78,7 +78,7 @@ Token& Token::operator--()
  
  
 Token& Token::operator+=(unsigned int count)
-{
+/* RECON: different 33:34252 */ {
     Tokenizer* const tokenizer = owner;
     const unsigned int target = index + count;
     if (target >= tokenizer->m_count)
@@ -92,7 +92,7 @@ Token& Token::operator+=(unsigned int count)
  
  
 const Token& Token::operator[](unsigned int count) const
-{
+/* RECON: different 33:16426 */ {
     const Tokenizer* const tokenizer = owner;
     int target = static_cast<int>(index + count);
     const int end = static_cast<int>(tokenizer->m_count);
@@ -104,7 +104,7 @@ const Token& Token::operator[](unsigned int count) const
  
  
 long long Tokenizer::getInt64Number(Token& token)
-{
+/* RECON: different 33:41428 */ {
     std::string number(token.text.c_str());
     ++token;
     if (number == "-" || number == "+")
@@ -123,7 +123,7 @@ long long Tokenizer::getInt64Number(Token& token)
 
  
 float Tokenizer::getNumber(Token& token)
-{
+/* RECON: different 33:50698 */ {
     std::string number(token.text.c_str());
     ++token;
     if (number == "-" || number == "+")
@@ -142,7 +142,7 @@ float Tokenizer::getNumber(Token& token)
 
  
 int Tokenizer::getIntNumber(Token& token)
-{
+/* RECON: different 33:26416 */ {
     std::string number(token.text.c_str());
     ++token;
     if (number == "-" || number == "+")
@@ -176,7 +176,7 @@ void Tokenizer::clean()
  
  
 bool Tokenizer::init(const char* fileName)
-{
+/* RECON: different 33:49066 */ {
 #if defined(BF2_IMAGE_RENDDX9)
     TokenizerFileInfo info;
     if (!::dice::hfe::fileManager->getFileInfo(::renddx9abi::HostString(fileName), hostFileInfo(info)))
@@ -220,7 +220,7 @@ bool Tokenizer::init(const char* fileName)
  
  
 bool Tokenizer::init(const char* data, unsigned int size)
-{
+/* RECON: different 33:10697 */ {
     clean();                                                        
 
     Token token;

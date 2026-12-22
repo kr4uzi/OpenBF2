@@ -1,4 +1,4 @@
-#line 1 "Game/Main/BF2Log.cpp"
+/* RECON: partial 33:1060 */ #line 1 "Game/Main/BF2Log.cpp"
  
  
  
@@ -25,7 +25,7 @@ namespace hfe {
 namespace {
  
 void convertToValidFilename(std::string* name)
-{
+/* RECON: unverified */ {
     for (unsigned int i = 0; i < name->size(); ++i)
     {
         const char c = (*name)[i];
@@ -44,7 +44,7 @@ void register_err_callback(void (*  )(bool, const char*)) { }
  
  
 void memoryDebugCallback(bool ok, const char* text)
-{
+/* RECON: different 33:12427 */ {
     if (!ok)
         Debug(DEBUGTYPE_7, "Game/Main/BF2Log.cpp", 688) << text;
 }
@@ -59,7 +59,7 @@ BF2Log::BF2Log()
     , m_logFileName( )
     , m_logFile(0)                           
     , m_pureLogFile(0)                       
-{
+/* RECON: different 33:34304 33:43256 */ {
      
      
 
@@ -77,7 +77,7 @@ BF2Log::BF2Log()
  
  
 BF2Log::~BF2Log()
-{
+/* RECON: different 33:10992 33:57849 33:63951 */ {
     if (m_logFile)                                                   
     {
         m_logFile->close();
@@ -101,14 +101,14 @@ BF2Log::~BF2Log()
 
  
 bool BF2Log::initLogFiles(const std::string&  )
-{
+/* RECON: different 33:60899 */ {
     return true;
 }
 
  
  
 bool BF2Log::getDebugCallbackDisabled() const    { return m_debugCallbackDisabled; }
-void BF2Log::setDebugCallbackDisabled(bool v)    { m_debugCallbackDisabled = v; }
+void BF2Log::setDebugCallbackDisabled(bool v)    /* RECON: different 33:35304 */ { m_debugCallbackDisabled = v; }
 void BF2Log::setDoNotDisplayErrorWindow(bool v)  { m_doNotDisplayErrorWindow = v; }
 bool BF2Log::getDoNotDisplayErrorWindow() const  { return m_doNotDisplayErrorWindow; }
 void BF2Log::setExitInsteadOfErrorWindow(bool)   { m_exitInsteadOfErrorWindow = false; }
@@ -130,7 +130,7 @@ void BF2Log::setLogInsteadOfAssert(bool enabled, const std::string& fileName)
  
  
 bool BF2Log::initDebugCallback()
-{
+/* RECON: different 33:25352 */ {
     setDebugCallback(static_cast<DebugType>(0), &BF2Log::debugCallback, this);    
     setDebugCallback(static_cast<DebugType>(2), &BF2Log::debugCallback, this);    
     setDebugCallback(static_cast<DebugType>(3), &BF2Log::debugCallback, this);    
@@ -169,7 +169,7 @@ namespace {
 
 void rotateOne(io::File* file, std::string& name,
                const std::string& prefix, const std::string& suffix)
-{
+/* RECON: unverified */ {
     if (!file || !file->isOpen())
         return;
 
@@ -192,7 +192,7 @@ void rotateOne(io::File* file, std::string& name,
 }  
 
 void BF2Log::renameAndReOpenPureLog(const std::string& prefix, const std::string& tag)
-{
+/* RECON: different 33:38251 */ {
     const std::string suffix = "_" + tag;                
 
     rotateOne(m_pureLogFile, m_pureLogName, prefix, suffix);    
@@ -235,7 +235,7 @@ void BF2Log::debugCallback(DebugType type, const std::string& module,
                            const std::string&  , int line,
                            const std::string& func, const std::string& text,
                            const std::string& fullFileName, void* data)
-{
+/* RECON: different 33:54711 */ {
     BF2Log* log = 0;
     if (data)
     {

@@ -1,4 +1,4 @@
-#line 1 "Platform/ExtendedFloat.h"
+/* RECON: partial */ #line 1 "Platform/ExtendedFloat.h"
  
 #ifndef BF2_PLATFORM_EXTENDEDFLOAT_H
 #define BF2_PLATFORM_EXTENDEDFLOAT_H
@@ -26,19 +26,19 @@ class ExtendedFloat {
     static const int special = 32768;
 
     static int width(UInt value)
-    {
+    /* RECON: unverified */ {
         const __typeof__(static_cast<uint64_t>(value >> 64)) high = static_cast<uint64_t>(value >> 64);
         return high ? 128 - __builtin_clzll(high) :
             value ? 64 - __builtin_clzll(static_cast<uint64_t>(value)) : 0;
     }
     static UInt jam(UInt value, int shift)
-    {
+    /* RECON: unverified */ {
         if (shift <= 0) return value;
         if (shift >= 128) return value != 0;
         return (value >> shift) | ((value << (128 - shift)) != 0);
     }
     static bool increment(bool negative, UInt whole, UInt remainder, int shift)
-    {
+    /* RECON: unverified */ {
         if (!remainder) return false;
         switch (std::fegetround()) {
         case FE_UPWARD: return !negative;
@@ -51,20 +51,20 @@ class ExtendedFloat {
         }
     }
     static UInt rounded(bool negative, UInt value, int shift)
-    {
+    /* RECON: unverified */ {
         if (shift <= 0) return value << -shift;
         const UInt whole = shift >= 128 ? 0 : value >> shift;
         const UInt remainder = shift >= 128 ? value : value & ((UInt(1) << shift) - 1);
         return whole + increment(negative, whole, remainder, shift);
     }
     static ExtendedFloat raw(bool negative, uint64_t sig, int exponent)
-    {
+    /* RECON: unverified */ {
         ExtendedFloat result;
         result.negative_ = negative; result.significand_ = sig; result.exponent_ = exponent;
         return result;
     }
     static ExtendedFloat pack(bool negative, UInt value, int unit)
-    {
+    /* RECON: unverified */ {
         if (!value) return raw(negative, 0, 0);
         const int shift = (width(value) - 64 > -16445 - unit) ?
             width(value) - 64 : -16445 - unit;
@@ -83,7 +83,7 @@ class ExtendedFloat {
         return raw(negative, static_cast<uint64_t>(sig) << (64 - bits), exponent);
     }
     template<class T, class Bits, int Precision, int Bias> T narrow() const
-    {
+    /* RECON: unverified */ {
         const int fraction = Precision - 1;
         const int exponentBits = sizeof(Bits) * 8 - Precision;
         const Bits sign = Bits(negative_) << (sizeof(Bits) * 8 - 1);
@@ -121,14 +121,14 @@ class ExtendedFloat {
 public:
      
     static ExtendedFloat fromBinary80(uint64_t sig,uint16_t se)
-    {
+    /* RECON: unverified */ {
         const int exp=se&0x7fff;
         if(exp==0x7fff)return raw(se>>15,sig&0x7fffffffffffffffULL,special);
         return pack(se>>15,sig,(exp?exp-16383:-16382)-63);
     }
-    ExtendedFloat() {}
+    ExtendedFloat() /* RECON: unverified */ {}
     ExtendedFloat(double value)
-    {
+    /* RECON: unverified */ {
         uint64_t bits; std::memcpy(&bits, &value, 8);
         negative_ = bits >> 63;
         const int exponent = (bits >> 52) & 2047;
@@ -140,19 +140,19 @@ public:
         else *this = pack(negative_, exponent ? fraction | (1ULL << 52) : fraction,
                           exponent ? exponent - 1023 - 52 : -1074);
     }
-    ExtendedFloat(float value) : ExtendedFloat(static_cast<double>(value)) {}
-    ExtendedFloat(int value) : ExtendedFloat(static_cast<long long>(value)) {}
-    ExtendedFloat(unsigned value) : ExtendedFloat(static_cast<unsigned long long>(value)) {}
-    ExtendedFloat(long value) : ExtendedFloat(static_cast<long long>(value)) {}
-    ExtendedFloat(unsigned long value) : ExtendedFloat(static_cast<unsigned long long>(value)) {}
+    ExtendedFloat(float value) : ExtendedFloat(static_cast<double>(value)) /* RECON: unverified */ {}
+    ExtendedFloat(int value) : ExtendedFloat(static_cast<long long>(value)) /* RECON: unverified */ {}
+    ExtendedFloat(unsigned value) : ExtendedFloat(static_cast<unsigned long long>(value)) /* RECON: unverified */ {}
+    ExtendedFloat(long value) : ExtendedFloat(static_cast<long long>(value)) /* RECON: unverified */ {}
+    ExtendedFloat(unsigned long value) : ExtendedFloat(static_cast<unsigned long long>(value)) /* RECON: unverified */ {}
     ExtendedFloat(long long value)
-    {
+    /* RECON: unverified */ {
         const __typeof__(static_cast<unsigned long long>(value)) bits = static_cast<unsigned long long>(value);
         *this = pack(value < 0, value < 0 ? 0ULL - bits : bits, 0);
     }
-    ExtendedFloat(unsigned long long value) { *this = pack(false, value, 0); }
+    ExtendedFloat(unsigned long long value) /* RECON: unverified */ { *this = pack(false, value, 0); }
     ExtendedFloat(long double value)
-    {
+    /* RECON: unverified */ {
 #if defined(__x86_64__)
          
         unsigned char bytes[sizeof value]; std::memcpy(bytes, &value, sizeof value);
@@ -197,19 +197,19 @@ public:
         *this = ExtendedFloat(static_cast<double>(value));
 #endif
     }
-    operator float() const { return narrow<float, uint32_t, 24, 127>(); }
-    operator double() const { return narrow<double, uint64_t, 53, 1023>(); }
-    bool isNaN() const { return exponent_ == special && significand_ != 0; }
-    bool isInf() const { return exponent_ == special && significand_ == 0; }
-    bool isFinite() const { return exponent_ != special; }
-    static ExtendedFloat infinity(bool negative = false) { return raw(negative, 0, special); }
+    operator float() const /* RECON: unverified */ { return narrow<float, uint32_t, 24, 127>(); }
+    operator double() const /* RECON: unverified */ { return narrow<double, uint64_t, 53, 1023>(); }
+    bool isNaN() const /* RECON: unverified */ { return exponent_ == special && significand_ != 0; }
+    bool isInf() const /* RECON: unverified */ { return exponent_ == special && significand_ == 0; }
+    bool isFinite() const /* RECON: unverified */ { return exponent_ != special; }
+    static ExtendedFloat infinity(bool negative = false) /* RECON: unverified */ { return raw(negative, 0, special); }
     static ExtendedFloat invalid()
-    { feraiseexcept(FE_INVALID); return raw(true, 1ULL << 62, special); }
+    /* RECON: unverified */ { feraiseexcept(FE_INVALID); return raw(true, 1ULL << 62, special); }
      
      
      
     ExtendedFloat squareRoot() const
-    {
+    /* RECON: unverified */ {
         if (isNaN()) {
             if (!(significand_ & (1ULL << 62))) feraiseexcept(FE_INVALID);
             return raw(negative_, significand_ | (1ULL << 62), special);
@@ -235,17 +235,17 @@ public:
         const int exponent = exponent_ >= 0 ? exponent_ / 2 : (exponent_ - 1) / 2;
         return pack(false, root, exponent - 63);
     }
-    ExtendedFloat operator-() const { __typeof__(*this) result = *this; result.negative_ = !negative_; return result; }
-    friend ExtendedFloat abs(ExtendedFloat value) { value.negative_ = false; return value; }
+    ExtendedFloat operator-() const /* RECON: unverified */ { __typeof__(*this) result = *this; result.negative_ = !negative_; return result; }
+    friend ExtendedFloat abs(ExtendedFloat value) /* RECON: unverified */ { value.negative_ = false; return value; }
     friend bool operator==(ExtendedFloat a, ExtendedFloat b)
-    {
+    /* RECON: unverified */ {
         if (a.isNaN() || b.isNaN()) return false;
         if (!a.isInf() && !b.isInf() && !a.significand_ && !b.significand_) return true;
         return a.negative_ == b.negative_ && a.exponent_ == b.exponent_ && a.significand_ == b.significand_;
     }
-    friend bool operator!=(ExtendedFloat a, ExtendedFloat b) { return !(a == b); }
+    friend bool operator!=(ExtendedFloat a, ExtendedFloat b) /* RECON: unverified */ { return !(a == b); }
     friend bool operator<(ExtendedFloat a, ExtendedFloat b)
-    {
+    /* RECON: unverified */ {
         if (a.isNaN() || b.isNaN()) { feraiseexcept(FE_INVALID); return false; }
         if (a == b) return false;
         if (a.negative_ != b.negative_) return a.negative_;
@@ -254,11 +254,11 @@ public:
         return a.negative_ ? (ae > be || (ae == be && a.significand_ > b.significand_)) :
             (ae < be || (ae == be && a.significand_ < b.significand_));
     }
-    friend bool operator>(ExtendedFloat a, ExtendedFloat b) { return b < a; }
-    friend bool operator<=(ExtendedFloat a, ExtendedFloat b) { return a < b || a == b; }
-    friend bool operator>=(ExtendedFloat a, ExtendedFloat b) { return a > b || a == b; }
+    friend bool operator>(ExtendedFloat a, ExtendedFloat b) /* RECON: unverified */ { return b < a; }
+    friend bool operator<=(ExtendedFloat a, ExtendedFloat b) /* RECON: unverified */ { return a < b || a == b; }
+    friend bool operator>=(ExtendedFloat a, ExtendedFloat b) /* RECON: unverified */ { return a > b || a == b; }
     friend ExtendedFloat operator+(ExtendedFloat a, ExtendedFloat b)
-    {
+    /* RECON: unverified */ {
         if (a.isNaN()) return a;
         if (b.isNaN()) return b;
         if (a.isInf() || b.isInf()) return a.isInf() && b.isInf() && a.negative_ != b.negative_ ? invalid() : a.isInf() ? a : b;
@@ -271,16 +271,16 @@ public:
         if (a.negative_ != b.negative_ && first == second) return raw(std::fegetround() == FE_DOWNWARD, 0, 0);
         return pack(a.negative_, a.negative_ == b.negative_ ? first + second : first - second, a.exponent_ - 66);
     }
-    friend ExtendedFloat operator-(ExtendedFloat a, ExtendedFloat b) { return a + -b; }
+    friend ExtendedFloat operator-(ExtendedFloat a, ExtendedFloat b) /* RECON: unverified */ { return a + -b; }
     friend ExtendedFloat operator*(ExtendedFloat a, ExtendedFloat b)
-    {
+    /* RECON: unverified */ {
         if (a.isNaN()) return a;
         if (b.isNaN()) return b;
         if (a.isInf() || b.isInf()) return (!a.isInf() && !a.significand_) || (!b.isInf() && !b.significand_) ? invalid() : infinity(a.negative_ != b.negative_);
         return pack(a.negative_ != b.negative_, UInt(a.significand_) * b.significand_, a.exponent_ + b.exponent_ - 126);
     }
     friend ExtendedFloat operator/(ExtendedFloat a, ExtendedFloat b)
-    {
+    /* RECON: unverified */ {
         if (a.isNaN()) return a;
         if (b.isNaN()) return b;
         const bool sign = a.negative_ != b.negative_;
@@ -299,9 +299,9 @@ public:
         }
         return pack(sign, quotient | (remainder != 0), a.exponent_ - b.exponent_ - 66);
     }
-    ExtendedFloat& operator+=(ExtendedFloat value) { return *this = *this + value; }
+    ExtendedFloat& operator+=(ExtendedFloat value) /* RECON: unverified */ { return *this = *this + value; }
     template<class T> T integer(bool truncate) const
-    {
+    /* RECON: unverified */ {
         
         if (!isFinite() || exponent_ >= std::numeric_limits<T>::digits + 1) {
             feraiseexcept(FE_INVALID); return std::numeric_limits<T>::min();

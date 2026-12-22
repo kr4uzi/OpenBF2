@@ -1,4 +1,4 @@
-#line 1 "Game/Objects/IObject.cpp"
+/* RECON: partial 33:2985 */ #line 1 "Game/Objects/IObject.cpp"
  
  
 
@@ -19,12 +19,12 @@ bool IObject::useForceDestroy = false;
 #if !DEDICATED
  
 const Mat4& IObject::getTransformation() const
-{
+/* RECON: unverified */ {
     return m_parent ? getRelativeTransformation() : getAbsoluteTransformation();
 }
  
 void IObject::setTransformation(const Mat4& transform)
-{
+/* RECON: unverified */ {
     if (m_parent)
         setRelativeTransformation(transform);
     else
@@ -45,7 +45,7 @@ IObject::IObject()
 
  
 IObject::~IObject()
-{
+/* RECON: different 33:28627 33:42913 33:66723 */ {
     if (m_weakControl)
     {
         m_weakControl->target = 0;
@@ -56,7 +56,7 @@ IObject::~IObject()
 }
 
 WeakPtr<IObject> IObject::getWeakPtr()
-{
+/* RECON: different 33:40753 */ {
     if (!m_weakControl)
     {
         m_weakControl = static_cast<WeakPtr<IObject>::Ctrl*>(
@@ -74,11 +74,11 @@ WeakPtr<IObject> IObject::getWeakPtr()
 void IObject::disableCachedObject() {}
 void IObject::enableCachedObject() {}
 
-unsigned int IObject::getObjectCacheID() const { return m_objectCacheId; }
+unsigned int IObject::getObjectCacheID() const /* RECON: unverified */ { return m_objectCacheId; }
 void IObject::setObjectCacheID(unsigned int id) { m_objectCacheId = id; }
 
 void IObject::forceDestroy()
-{
+/* RECON: unverified 33:52382 */ {
     useForceDestroy = true;
     destroy(true);
     useForceDestroy = false;
@@ -93,20 +93,20 @@ int IObject::getGeometryPart() const { return 0; }
 
  
 bool IObject::hasCollisionLod(int lod) const
-{
+/* RECON: different 33:66270 */ {
     if (!m_collisionMesh)
         return false;
     return static_cast<ICollisionMesh*>(m_collisionMesh)->hasLod(lod);
 }
 
-void IObject::SetActiveLod(ObjectLodType) {}
+void IObject::SetActiveLod(ObjectLodType) /* RECON: different 33:39950 */ {}
 io::INetworkable* IObject::getNetworkable() const { return m_networkable; }
 void* IObject::getDecalObject() const { return 0; }
-std::string IObject::getArmorInfo() { return std::string(); }
+std::string IObject::getArmorInfo() /* RECON: different 33:38835 */ { return std::string(); }
 bool IObject::isCreatedByLocalPlayer() const { return false; }
 
 void IObject::internal_assignNewObjectID()
-{
+/* RECON: different 33:42676 */ {
     objectManager->unregisterObject(this);
     m_objectId = objectManager->getNewID();
     objectManager->registerObject(this);
@@ -131,7 +131,7 @@ void IObject::destroyObject() { Object::internalDestroyObject(this); }
  
  
 IPlayerControlObject* findOwningPlayerControlObject(IObject* object)
-{
+/* RECON: unverified */ {
     while (object)
     {
         if (void* const pco = object->queryInterface(IID_IPlayerControlObject))

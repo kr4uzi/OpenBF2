@@ -1,4 +1,4 @@
-#line 1 "Game/GameEvents/UAVEvent.h"
+/* RECON: partial */ #line 1 "Game/GameEvents/UAVEvent.h"
  
  
  
@@ -21,8 +21,8 @@ public:
      
     UAVEvent(int team, Vec2 position, bool isScan);
 #endif
-    UAVEvent() : m_positionX(0.0f), m_positionZ(0.0f), m_team(0), m_isScan(false) {}
-    virtual ~UAVEvent() {}
+    UAVEvent() : m_positionX(0.0f), m_positionZ(0.0f), m_team(0), m_isScan(false) /* RECON: unverified */ {}
+    virtual ~UAVEvent() /* RECON: unverified */ {}
 
     virtual int  getType() const;                             
     virtual void executeClient();                             

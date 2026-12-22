@@ -1,4 +1,4 @@
-#line 1 "AI/AIInterface/BFKnowledge/AITemplateCover.cpp"
+/* RECON: partial 33:4284 */ #line 1 "AI/AIInterface/BFKnowledge/AITemplateCover.cpp"
 #include "../../../IO/Input/Input.h"
 #include <iostream>
 #include "../../../Core/Debug.h"
@@ -39,7 +39,7 @@ AITemplateCover::AITemplateCover(float coverValue, IPlanePolygon* polygon)
 AITemplateCover::AITemplateCover(float coverValue, BoundingBox* box, Mat4& transformation)
     : m_polygon(0), m_coverValue(coverValue), m_height(0.0f), m_initialized(false),
       m_transparency(0.0f), m_portals(0), m_pathfindingPlaneCount(0), m_pathfindingPlaneCorners(0)
-{
+/* RECON: different 33:25220 33:58359 */ {
     m_polygon = checkPointer(new PlanePolygon(box, transformation));
 }
 
@@ -50,7 +50,7 @@ AITemplateCover::AITemplateCover()
 }
 
 AITemplateCover::~AITemplateCover()
-{
+/* RECON: different 33:33073 33:57134 33:66242 */ {
     delete m_polygon;
     if (m_portals)
     {
@@ -64,12 +64,12 @@ AITemplateCover::~AITemplateCover()
 }
 /* RECON_SIMILAR 33:55621 -> 33:47379 dice::hfe::ai::AITemplateControlInfo::createPlugIn(dice::hfe::ai::IAIObject*, dice::hfe::ai::AITemplate*) [67/75] */
 IAIObjectPlugIn* AITemplateCover::createPlugIn(IAIObject* object, AITemplate*  )
-{
+/* RECON: different 33:55621 */ {
     return checkPointer(new AIObjectCover(object, this));
 } 
 
 void AITemplateCover::initFromObject(IAIObject* object)
-{
+/* RECON: different 33:42631 */ {
     if (m_initialized ||
         static_cast<IAIGame*>(CommonSingletonServer::m_iaiGame)->getIsPrecaching())
         return;

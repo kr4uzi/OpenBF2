@@ -1,4 +1,4 @@
-#line 1 "Game/Common/ServerConnection.h"
+/* RECON: partial */ #line 1 "Game/Common/ServerConnection.h"
  
  
  
@@ -65,7 +65,7 @@ public:
 struct ScopeTimeSort
 {
     bool operator()(const ServerConnection* a, const ServerConnection* b) const
-    {
+    /* RECON: unverified */ {
         return a->m_timer20 < b->m_timer20;
     }
 };

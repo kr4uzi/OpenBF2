@@ -1,4 +1,4 @@
-#line 1 "Game/Objects/WindAffector.cpp"
+/* RECON: partial 33:2805 */ #line 1 "Game/Objects/WindAffector.cpp"
  
  
  
@@ -40,14 +40,14 @@ enum WindType
 };
 
 WindManager* activeWindManager()
-{
+/* RECON: unverified */ {
      
      
     return static_cast<WindManager*>(windManager);
 }
 
 Vec3 rotateDirection(const Mat4& transform, const Vec3& direction)
-{
+/* RECON: unverified */ {
     Vec3 result;
     result.x = transform.m[0] * direction.x
              + transform.m[4] * direction.y
@@ -62,12 +62,12 @@ Vec3 rotateDirection(const Mat4& transform, const Vec3& direction)
 }
 
 float lengthSquared(const Vec3& value)
-{
+/* RECON: unverified */ {
     return value.x * value.x + value.y * value.y + value.z * value.z;
 }
 
 float distanceSquared(const Vec3& a, const Vec3& b)
-{
+/* RECON: unverified */ {
     const float x = a.x - b.x;
     const float y = a.y - b.y;
     const float z = a.z - b.z;
@@ -75,14 +75,14 @@ float distanceSquared(const Vec3& a, const Vec3& b)
 }
 
 float dot(const Vec3& a, const Vec3& b)
-{
+/* RECON: unverified */ {
     return a.x * b.x + a.y * b.y + a.z * b.z;
 }
 
  
  
 void normaliseSafe(Vec3& value)
-{
+/* RECON: unverified */ {
     const float squared = lengthSquared(value);
     const float epsilon = std::numeric_limits<float>::epsilon();
     if (std::fabs(squared - 1.0f) >= epsilon)
@@ -106,7 +106,7 @@ void normaliseSafe(Vec3& value)
  
  
 float capAtOne(float value)
-{
+/* RECON: unverified */ {
     return value < 1.0f ? value : 1.0f;
 }
 
@@ -123,7 +123,7 @@ WindAffector::WindAffector(const WindAffectorTemplate* objectTemplate)
      
 }
 
-WindAffector::~WindAffector() {}
+WindAffector::~WindAffector() /* RECON: different 33:21411 33:26719 33:45499 */ {}
 
 void WindAffector::addRef() { ++m_refCount; }
 int WindAffector::getRef() { return m_refCount; }
@@ -137,7 +137,7 @@ int WindAffector::release()
 }
 
 void* WindAffector::queryInterface(unsigned int iid) const
-{
+/* RECON: different 33:36040 */ {
     if (iid == IID_IBase || iid == IID_IObjectComponent || iid == IID_IWindAffector)
         return const_cast<WindAffector*>(this);
     return 0;
@@ -147,7 +147,7 @@ unsigned int WindAffector::getInterfaceID() const { return IID_IWindAffector; }
 unsigned int WindAffector::getClassID() const { return CID_WindAffector; }
 
 void WindAffector::init(IObject* object)
-{
+/* RECON: different 33:37550 */ {
     m_object = object;
     m_remainingBlowTime = m_template->getWindBlowTime();
     WindManager* const manager = activeWindManager();
@@ -156,7 +156,7 @@ void WindAffector::init(IObject* object)
 }
 
 void WindAffector::destroy()
-{
+/* RECON: different 33:36374 */ {
     WindManager* const manager = activeWindManager();
     if (manager)
         manager->removeWindAffector(this);
@@ -166,7 +166,7 @@ void WindAffector::setObject(IObject* object) { m_object = object; }
 IObject* WindAffector::getObject() const { return m_object; }
 
 void WindAffector::update(float deltaTime)
-{
+/* RECON: different 33:26552 */ {
     if (m_active && m_remainingBlowTime > 0.0f)
     {
 #if DEDICATED && !defined(_MSC_VER)
@@ -201,7 +201,7 @@ const Vec3& WindAffector::getAbsolutePosition() const
 }
 
 Vec3 WindAffector::getAbsoluteWind(const Vec3& position) const
-{
+/* RECON: different 33:49859 */ {
     Vec3 result;
     if (!m_active)
     {
@@ -226,7 +226,7 @@ Vec3 WindAffector::getAbsoluteWind(const Vec3& position) const
 void WindAffector::getAbsoluteWindDirectionAndSpeed(const Vec3& position,
                                                     Vec3& direction,
                                                     float& speed) const
-{
+/* RECON: different 33:57583 */ {
 #if DEDICATED && !defined(_MSC_VER)
     using namespace wind_arithmetic;
     if (!m_active) { speed=0.0f; return; }
@@ -344,7 +344,7 @@ WindAffectorTemplate::WindAffectorTemplate()
     : m_refCount(1)
     , m_windIsDynamic(true)
     , m_windType()
-{
+/* RECON: different 33:10437 33:45331 */ {
      
      
     m_windDirection.x = 0.0f;
@@ -358,7 +358,7 @@ WindAffectorTemplate::WindAffectorTemplate()
 }
 
  
-WindAffectorTemplate::~WindAffectorTemplate() {}
+WindAffectorTemplate::~WindAffectorTemplate() /* RECON: different 33:24829 33:30689 33:62682 */ {}
 
 void WindAffectorTemplate::addRef() { ++m_refCount; }
 int WindAffectorTemplate::getRef() { return m_refCount; }
@@ -372,7 +372,7 @@ int WindAffectorTemplate::release()
 }
 
 void* WindAffectorTemplate::queryInterface(unsigned int iid) const
-{
+/* RECON: different 33:51414 */ {
     WindAffectorTemplate* self = const_cast<WindAffectorTemplate*>(this);
     if (iid == IID_IBase || iid == IID_IObjectTemplateComponent
         || iid == IID_IWindAffectorTemplate)
@@ -402,7 +402,7 @@ void* WindAffectorTemplate::queryImplementation(unsigned int classId)
 }
 
 void WindAffectorTemplate::setWindType(const std::string& name)
-{
+/* RECON: different 33:20043 */ {
     for (int type = 0; type < 4; ++type)
     {
         if (compareIgnoreCase(name.c_str(), kWindTypeNames[type]) == 0)
@@ -420,7 +420,7 @@ void WindAffectorTemplate::setWindIsDynamic(bool value) { m_windIsDynamic = valu
 bool WindAffectorTemplate::getWindIsDynamic() const { return m_windIsDynamic; }
 
 void WindAffectorTemplate::setWindDirection(const Vec3& value)
-{
+/* RECON: different 33:46142 */ {
     m_windDirection.x = value.x;
     m_windDirection.y = value.y;
     m_windDirection.z = value.z;
@@ -437,7 +437,7 @@ void WindAffectorTemplate::setWindBlowTime(float value) { m_windBlowTime = value
 float WindAffectorTemplate::getWindBlowTime() const { return m_windBlowTime; }
 
 bool WindAffectorTemplate::makeScript(io::IStream* stream)
-{
+/* RECON: different 33:36248 */ {
     std::ostringstream script;
     script << "ObjectTemplate.windType " << kWindTypeNames[m_windTypeEnum] << std::endl;
     script << "ObjectTemplate.windIsDynamic " << m_windIsDynamic << std::endl;

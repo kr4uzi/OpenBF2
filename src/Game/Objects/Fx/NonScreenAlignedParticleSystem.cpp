@@ -1,4 +1,4 @@
-#line 1 "Game/Objects/Fx/NonScreenAlignedParticleSystem.cpp"
+/* RECON: partial 33:1923 */ #line 1 "Game/Objects/Fx/NonScreenAlignedParticleSystem.cpp"
  
 #include "NonScreenAlignedParticleSystem.h"
 #include "ParticleSystemTemplates.h"
@@ -13,7 +13,7 @@ namespace world {
  
 NonScreenAlignedParticleSystem::NonScreenAlignedParticleSystem(const NonScreenAlignedParticleSystemTemplate* objectTemplate)
     : ParticleSystemBase(objectTemplate)
-{
+/* RECON: unverified 33:13969 33:36357 */ {
     geom::IParticleSystemManager* manager = geom::asParticleSystemManager(
         classManager->getSingleton(std::string("ParticleSystemManager")));
     if (manager)

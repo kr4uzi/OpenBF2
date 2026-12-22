@@ -1,4 +1,4 @@
-#line 1 "Game/GameLogic/SquadManager/ClientSquadManager.cpp"
+/* RECON: partial 33:926 */ #line 1 "Game/GameLogic/SquadManager/ClientSquadManager.cpp"
  
  
 
@@ -85,7 +85,7 @@ IBase* ClientSquadManager::create(unsigned int iid, IBase* outer)
  
  
 bool ClientSquadManager::setSquadLeader(int team, int squadId, int playerId, bool local)
-{
+/* RECON: different 33:54246 */ {
     if (local)
     {
         return SquadManager::setSquadLeader(team, squadId, playerId, local);
@@ -101,7 +101,7 @@ bool ClientSquadManager::setSquadLeader(int team, int squadId, int playerId, boo
  
  
 bool ClientSquadManager::setSquadName(int team, int squadId, int playerId, const std::string& name, bool local)
-{
+/* RECON: unverified 33:18389 */ {
     if (!world::playerManager->getLocalHumanPlayer())              
         return false;
     if (local)
@@ -119,7 +119,7 @@ bool ClientSquadManager::setSquadName(int team, int squadId, int playerId, const
 }
 
 void ClientSquadManager::setIsPrivate(int team, int squadId, bool isPrivate, bool local)
-{
+/* RECON: different 33:18486 */ {
     if (local)
     {
         SquadManager::setIsPrivate(team, squadId, isPrivate, local);
@@ -135,7 +135,7 @@ void ClientSquadManager::setIsPrivate(int team, int squadId, bool isPrivate, boo
  
 bool ClientSquadManager::setIsAccepted(int team, int squadId, bool accepted, OrderType orderType,
                                        SquadOrderType squadOrderType, bool local)
-{
+/* RECON: different 33:10661 */ {
     if (local)
         return SquadManager::setIsAccepted(team, squadId, accepted, orderType, squadOrderType, local);
     if (game)
@@ -150,7 +150,7 @@ bool ClientSquadManager::setIsAccepted(int team, int squadId, bool accepted, Ord
  
  
 void ClientSquadManager::issueSquadOrder(int team, int squadId, SquadOrder& order, bool local)
-{
+/* RECON: unverified 33:28837 */ {
     if (local)
     {
         SquadManager::issueSquadOrder(team, squadId, order, local);
@@ -164,7 +164,7 @@ void ClientSquadManager::issueSquadOrder(int team, int squadId, SquadOrder& orde
 }
 
 void ClientSquadManager::issueCommanderOrder(int team, int squadId, SquadOrder& order, bool local)
-{
+/* RECON: unverified 33:52192 */ {
     if (local)
     {
         SquadManager::issueCommanderOrder(team, squadId, order, local);
@@ -178,7 +178,7 @@ void ClientSquadManager::issueCommanderOrder(int team, int squadId, SquadOrder& 
 }
 
 void ClientSquadManager::issueRequest(int team, int squadId, SquadOrder& order, bool local)
-{
+/* RECON: unverified 33:50041 */ {
     if (local)
     {
         SquadManager::issueRequest(team, squadId, order, local);
@@ -193,7 +193,7 @@ void ClientSquadManager::issueRequest(int team, int squadId, SquadOrder& order, 
 
  
 bool ClientSquadManager::addToSquad(int team, int squadId, int playerId)
-{
+/* RECON: different 33:54338 */ {
     if (game)
     {
         JoinSquadEvent* event = new JoinSquadEvent(team, playerId, squadId);    
@@ -204,7 +204,7 @@ bool ClientSquadManager::addToSquad(int team, int squadId, int playerId)
 
  
 void ClientSquadManager::removeFromSquad(int team, int squadId, int playerId, bool clearInvite)
-{
+/* RECON: different 33:62872 */ {
     if (game)
     {
         LeaveSquadEvent* event = new LeaveSquadEvent(team, playerId, squadId, clearInvite);    
@@ -215,14 +215,14 @@ void ClientSquadManager::removeFromSquad(int team, int squadId, int playerId, bo
  
  
 void ClientSquadManager::inviteToSquad(int team, int squadId, int playerId, bool invited, bool  )
-{
+/* RECON: different 33:49354 */ {
     InviteEvent* event = new InviteEvent(team, playerId, squadId, invited);    
     game->sendGameEventIfConnected(kBroadcastPlayerId, event);
 }
 
  
 int ClientSquadManager::getFirstUnusedSquad(int  ) const
-{
+/* RECON: different 33:17917 */ {
     Debug(DEBUGTYPE_6, "Game/GameLogic/SquadManager/ClientSquadManager.cpp", 195)
         << "ClientSquadManager::getFirstUnusedSquad should not be called on client.";
     return -1;
@@ -233,7 +233,7 @@ int ClientSquadManager::getFirstUnusedSquad(int  ) const
  
 
 void ClientSquadManager::applyForCommander(int team, int playerId)
-{
+/* RECON: unverified 33:25534 */ {
     if (game)
     {
         CommanderEvent* event = new CommanderEvent(static_cast<CommanderEvent::CommanderEventTypes>(4), team, playerId);    
@@ -243,14 +243,14 @@ void ClientSquadManager::applyForCommander(int team, int playerId)
 
  
 int ClientSquadManager::popNextCommanderApplicant(int  )
-{
+/* RECON: different 33:34810 */ {
     Debug(DEBUGTYPE_6, "Game/GameLogic/SquadManager/ClientSquadManager.cpp", 212)
         << "ClientSquadManager::popNextCommanderApplicant should not be called on client.";
     return -1;
 }
 
 void ClientSquadManager::acceptCommander(int team, int playerId)
-{
+/* RECON: unverified 33:52790 */ {
     if (game)
     {
         CommanderEvent* event = new CommanderEvent(static_cast<CommanderEvent::CommanderEventTypes>(0), team, playerId);
@@ -259,7 +259,7 @@ void ClientSquadManager::acceptCommander(int team, int playerId)
 }
 
 void ClientSquadManager::declineCommander(int team, int playerId)
-{
+/* RECON: unverified 33:31213 */ {
     if (game)
     {
         CommanderEvent* event = new CommanderEvent(static_cast<CommanderEvent::CommanderEventTypes>(1), team, playerId);
@@ -269,7 +269,7 @@ void ClientSquadManager::declineCommander(int team, int playerId)
 
  
 void ClientSquadManager::resignCommander(int team)
-{
+/* RECON: different 33:26555 */ {
     if (game)
     {
         const int playerId = world::playerManager->getLocalHumanPlayer()->getId();    
@@ -281,7 +281,7 @@ void ClientSquadManager::resignCommander(int team)
  
  
 void ClientSquadManager::setCommander(int team, int playerId)
-{
+/* RECON: different 33:64583 */ {
     world::IPlayer* previous = world::playerManager->getPlayerFromId(m_commanderPlayerId[team - 1]);    
     world::IPlayer* next     = world::playerManager->getPlayerFromId(playerId);
     if (previous)
@@ -300,7 +300,7 @@ int ClientSquadManager::getCommander(int team)
  
  
 void ClientSquadManager::setCommanderToSoldierMode(int playerId)
-{
+/* RECON: different 33:11906 */ {
     if (!game || !gameLogic)
         return;
     const int localId   = world::playerManager->getLocalHumanPlayer()->getId();
@@ -314,7 +314,7 @@ void ClientSquadManager::setCommanderToSoldierMode(int playerId)
  
  
 void ClientSquadManager::setCommanderToOverheadCamMode(int playerId)
-{
+/* RECON: different 33:50599 */ {
     if (!game || !gameLogic || !world::playerManager)
         return;
     if (!world::playerManager->getLocalHumanPlayer()->getIsCommander())
@@ -329,7 +329,7 @@ void ClientSquadManager::setCommanderToOverheadCamMode(int playerId)
 
  
 void ClientSquadManager::setCommanderOverheadCamZoomMode(int playerId, bool zoom)
-{
+/* RECON: different 33:61432 */ {
     if (!game || !gameLogic || !world::playerManager)
         return;
     if (!world::playerManager->getLocalHumanPlayer()->getIsCommander())

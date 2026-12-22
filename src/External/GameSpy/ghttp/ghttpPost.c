@@ -1,4 +1,4 @@
-#line 1 "External/GameSpy/ghttp/ghttpPost.c"
+/* RECON: partial 33:5069 */ #line 1 "External/GameSpy/ghttp/ghttpPost.c"
 /*
 GameSpy GHTTP SDK 
 Dan "Mr. Pants" Schoenblum
@@ -167,7 +167,7 @@ static void ghiPostDataFree
 (
 	void * elem
 )
-{
+/* RECON: different 33:5087 */ {
 	GHIPostData * data = (GHIPostData *)elem;
 
 	// Free the name.
@@ -214,7 +214,7 @@ GHTTPPost ghiNewPost
 (
 	void
 )
-{
+/* RECON: different 33:46591 */ {
 	GHIPost * post;
 
 	// Allocate the post object.
@@ -245,7 +245,7 @@ void ghiPostSetAutoFree
 	GHTTPPost _post,
 	GHTTPBool autoFree
 )
-{
+/* RECON: different 33:38879 */ {
 	GHIPost * post = (GHIPost *)_post;
 
 	post->autoFree = autoFree;
@@ -255,7 +255,7 @@ GHTTPBool ghiIsPostAutoFree
 (
 	GHTTPPost _post
 )
-{
+/* RECON: different 33:58688 */ {
 	GHIPost * post = (GHIPost *)_post;
 
 	return post->autoFree;
@@ -265,7 +265,7 @@ void ghiFreePost
 (
 	GHTTPPost _post
 )
-{
+/* RECON: different 33:51942 */ {
 	GHIPost * post = (GHIPost *)_post;
 
 	// Free the array of data objects.
@@ -283,7 +283,7 @@ GHTTPBool ghiPostAddString
 	const char * name,
 	const char * string
 )
-{
+/* RECON: different 33:55328 */ {
 	GHIPost * post = (GHIPost *)_post;
 	GHIPostData data;
 	int len;
@@ -344,7 +344,7 @@ GHTTPBool ghiPostAddFileFromDisk
 	const char * reportFilename,
 	const char * contentType
 )
-{
+/* RECON: different 33:53019 */ {
 	GHIPost * post = (GHIPost *)_post;
 	GHIPostData data;
 
@@ -396,7 +396,7 @@ GHTTPBool ghiPostAddFileFromMemory
 	const char * reportFilename,
 	const char * contentType
 )
-{
+/* RECON: different 33:61217 */ {
 	GHIPost * post = (GHIPost *)_post;
 	GHIPostData data;
 
@@ -443,7 +443,7 @@ GHTTPBool ghiPostAddXml
 	GHTTPPost _post,
 	GSXmlStreamWriter xml
 )
-{
+/* RECON: unverified */ {
 	GHIPostData data;
 	//unsigned int rcode = 0;
 
@@ -480,7 +480,7 @@ const char * ghiPostGetContentType
 (
 	struct GHIConnection * connection
 )
-{
+/* RECON: different 33:18351 */ {
 	GHIPost * post = connection->post;
 
 	assert(post);
@@ -513,7 +513,7 @@ static int ghiPostGetNoFilesContentLength
 (
 	struct GHIConnection * connection
 )
-{
+/* RECON: unverified */ {
 	GHIPost * post = connection->post;
 	GHIPostData * data;
 	int i;
@@ -556,7 +556,7 @@ static int ghiPostGetHasFilesContentLength
 (
 	struct GHIConnection * connection
 )
-{
+/* RECON: unverified */ {
 	GHIPost * post = connection->post;
 	GHIPostData * data;
 	int i;
@@ -702,7 +702,7 @@ static int ghiPostGetContentLength
 (
 	struct GHIConnection * connection
 )
-{
+/* RECON: unverified */ {
 	GHIPost * post = connection->post;
 
 	assert(post);
@@ -719,7 +719,7 @@ static GHTTPBool ghiPostStateInit
 (
 	GHIPostState * state
 )
-{
+/* RECON: unverified */ {
 	GHIPostDataType type;
 
 	// The type.
@@ -776,7 +776,7 @@ static void ghiPostStateCleanup
 (
 	GHIPostState * state
 )
-{
+/* RECON: different 33:5076 */ {
 	GHIPostDataType type;
 
 	// The type.
@@ -812,7 +812,7 @@ GHTTPBool ghiPostInitState
 (
 	struct GHIConnection * connection
 )
-{
+/* RECON: different 33:24536 */ {
 	int i;
 	int len;
 	GHIPostData * data;
@@ -899,7 +899,7 @@ void ghiPostCleanupState
 (
 	struct GHIConnection * connection
 )
-{
+/* RECON: different 33:19281 */ {
 	int i;
 	int len;
 	GHIPostState * state;
@@ -935,7 +935,7 @@ static GHIPostingResult ghiPostStringStateDoPosting
 	GHIPostState * state,
 	GHIConnection * connection
 )
-{
+/* RECON: unverified */ {
 	//GHTTPBool result;
 	
 	assert(state->pos >= 0);
@@ -1030,7 +1030,7 @@ static GHIPostingResult ghiPostXmlStateDoPosting
 	GHIPostState * state,
 	GHIConnection * connection
 )
-{
+/* RECON: unverified */ {
 	GSXmlStreamWriter xml = state->data->data.xml.xml;
 	char pad[3] = { '\0', '\0', '\0' };
 	int padlen = 0;
@@ -1093,7 +1093,7 @@ static GHIPostingResult ghiPostFileDiskStateDoPosting
 	GHIPostState * state,
 	GHIConnection * connection
 )
-{
+/* RECON: unverified */ {
 	char buffer[4096];
 	int len;
 	GHITrySendResult result;
@@ -1163,7 +1163,7 @@ static GHIPostingResult ghiPostFileMemoryStateDoPosting
 	GHIPostState * state,
 	GHIConnection * connection
 )
-{
+/* RECON: unverified */ {
 	int rcode;
 	int len;
 
@@ -1259,7 +1259,7 @@ static GHIPostingResult ghiPostStateDoPosting
 	GHTTPBool first,
 	GHTTPBool last
 )
-{
+/* RECON: unverified */ {
 	int len = 0;
 	GHITrySendResult result;
 
@@ -1493,7 +1493,7 @@ GHIPostingResult ghiPostDoPosting
 (
 	struct GHIConnection * connection
 )
-{
+/* RECON: different 33:65989 */ {
 	GHIPostingResult postingResult;
 	GHITrySendResult trySendResult;
 	GHIPostingState * postingState;

@@ -1,4 +1,4 @@
-#line 1 "Game/Objects/Item.cpp"
+/* RECON: partial 33:1319 */ #line 1 "Game/Objects/Item.cpp"
  
 #include "Item.h"
 
@@ -15,7 +15,7 @@ namespace hfe {
 namespace world {
 
 const ItemTemplate* Item::itemTemplate() const
-{
+/* RECON: unverified */ {
     return static_cast<const ItemTemplate*>(getTemplate());           
 }
 
@@ -33,7 +33,7 @@ Item::Item(const ItemTemplate* objectTemplate)
 
  
 Item::~Item()
-{
+/* RECON: different 33:24320 33:62937 */ {
 }
 
  
@@ -54,7 +54,7 @@ int Item::release()
  
  
 void* Item::queryInterface(unsigned int iid) const
-{
+/* RECON: different 33:60376 */ {
     if (iid == IID_IBase || iid == IID_IObject)
         return const_cast<Item*>(this);
     if (iid == io::IID_IConsoleSaveable)
@@ -66,7 +66,7 @@ void* Item::queryInterface(unsigned int iid) const
 
  
 void Item::initNetworkableComp()
-{
+/* RECON: different 33:49585 */ {
     const IObjectTemplate* const objectTemplate = getTemplate();       
     if (!objectTemplate)
         return;
@@ -77,7 +77,7 @@ void Item::initNetworkableComp()
  
  
 void Item::handlePickup(IPlayer* player, IObject* obj)
-{
+/* RECON: different 33:29912 */ {
     const ItemTemplate* const objectTemplate = itemTemplate();
     setOwnerId(player->getId());                                       
     IItemContainerObject* container = 0;
@@ -90,7 +90,7 @@ void Item::handlePickup(IPlayer* player, IObject* obj)
  
  
 void Item::handleDrop(IPlayer*  , IObject* obj)
-{
+/* RECON: different 33:46474 */ {
     setOwnerId(-1);
     const int index = static_cast<int>(getObjectId());                 
     IItemContainerObject* container = 0;
@@ -111,7 +111,7 @@ int  Item::getTeam()               { return m_team; }
  
  
 bool Item::enableItem()
-{
+/* RECON: different 33:33803 */ {
     if (m_isEnabled)
         return false;
     m_isEnabled = true;
@@ -133,15 +133,15 @@ void Item::disableItem()
  
  
 void Item::setTeam(int team)
-{
+/* RECON: different 33:44359 */ {
     if (itemTemplate()->m_teamChange)
         m_team = team;
 }
 
  
  
-int Item::getItemIndex()   { return itemTemplate()->m_itemIndex; }
-int Item::getRank() const  { return itemTemplate()->m_rank; }
+int Item::getItemIndex()   /* RECON: different 33:67820 */ { return itemTemplate()->m_itemIndex; }
+int Item::getRank() const  /* RECON: different 33:20201 */ { return itemTemplate()->m_rank; }
 
  
 bool Item::isReadyToUse() { return true; }
@@ -149,3 +149,40 @@ bool Item::isReadyToUse() { return true; }
 }  
 }  
 }  
+/* RECON: missing 33:12021 dice::hfe::world::ItemTemplate::queryInterface */
+/* RECON: missing 33:12267 _ZThn380_N4dice3hfe5world12ItemTemplate11setItemTypeEi */
+/* RECON: missing 33:15726 dice::hfe::world::ItemTemplate::queryImplementation */
+/* RECON: missing 33:15851 _ZThn380_N4dice3hfe5world12ItemTemplate6addRefEv */
+/* RECON: missing 33:15911 _ZThn48_N4dice3hfe5world12ItemTemplate6addRefEv */
+/* RECON: missing 33:17055 _ZThn380_N4dice3hfe5world12ItemTemplate12setItemIndexEi */
+/* RECON: missing 33:18205 dice::hfe::world::ItemTemplate::addRef */
+/* RECON: missing 33:18264 dice::hfe::world::ItemTemplate::getItemIndex */
+/* RECON: missing 33:18944 dice::hfe::world::ItemTemplate::getClassID */
+/* RECON: missing 33:23848 dice::hfe::world::ItemTemplate::setItemType */
+/* RECON: missing 33:27147 _ZThn380_NK4dice3hfe5world12ItemTemplate12getItemIndexEv */
+/* RECON: missing 33:30450 _ZThn48_NK4dice3hfe5world12ItemTemplate14queryInterfaceEj */
+/* RECON: missing 33:33704 dice::hfe::world::ItemTemplate::~ItemTemplate */
+/* RECON: missing 33:36657 _ZThn356_NK4dice3hfe5world12ItemTemplate14queryInterfaceEj */
+/* RECON: missing 33:40672 _ZThn8_NK4dice3hfe5world12ItemTemplate14queryInterfaceEj */
+/* RECON: missing 33:41950 dice::hfe::world::ItemTemplate::getRef */
+/* RECON: missing 33:42567 _ZThn356_N4dice3hfe5world12ItemTemplate6addRefEv */
+/* RECON: missing 33:42778 dice::hfe::world::ItemTemplate::getTeam */
+/* RECON: missing 33:42904 _ZThn48_N4dice3hfe5world12ItemTemplate6getRefEv */
+/* RECON: missing 33:43271 dice::hfe::world::ItemTemplate::getTeamChange */
+/* RECON: missing 33:43485 _ZThn8_N4dice3hfe5world12ItemTemplate7releaseEv */
+/* RECON: missing 33:44645 _ZThn380_N4dice3hfe5world12ItemTemplate7releaseEv */
+/* RECON: missing 33:47749 dice::hfe::world::ItemTemplate::setTeamChange */
+/* RECON: missing 33:47797 _ZThn356_N4dice3hfe5world12ItemTemplate6getRefEv */
+/* RECON: missing 33:48746 _ZThn8_N4dice3hfe5world12ItemTemplate6getRefEv */
+/* RECON: missing 33:49233 dice::hfe::world::ItemTemplate::release */
+/* RECON: missing 33:52512 _ZThn48_N4dice3hfe5world12ItemTemplate7releaseEv */
+/* RECON: missing 33:53244 dice::hfe::world::ItemTemplate::setTeam */
+/* RECON: missing 33:53474 dice::hfe::world::ItemTemplate::createObject */
+/* RECON: missing 33:56235 _ZThn356_N4dice3hfe5world12ItemTemplate7releaseEv */
+/* RECON: missing 33:56805 _ZThn380_N4dice3hfe5world12ItemTemplate6getRefEv */
+/* RECON: missing 33:59241 _ZThn8_N4dice3hfe5world12ItemTemplate6addRefEv */
+/* RECON: missing 33:60710 dice::hfe::world::ItemTemplate::~ItemTemplate */
+/* RECON: missing 33:61123 _ZThn380_NK4dice3hfe5world12ItemTemplate14queryInterfaceEj */
+/* RECON: missing 33:64035 _ZThn380_NK4dice3hfe5world12ItemTemplate11getItemTypeEv */
+/* RECON: missing 33:64674 dice::hfe::world::ItemTemplate::getItemType */
+/* RECON: missing 33:66921 dice::hfe::world::ItemTemplate::setItemIndex */

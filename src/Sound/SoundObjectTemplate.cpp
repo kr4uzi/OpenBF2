@@ -1,4 +1,4 @@
-#line 1 "Sound/SoundObjectTemplate.cpp"
+/* RECON: partial 33:4124 */ #line 1 "Sound/SoundObjectTemplate.cpp"
  
 
 #include "SoundObjectTemplate.h"
@@ -37,7 +37,7 @@ struct SoundEnvelopePoint
 };
 
 std::istream& operator>>(std::istream& stream, SoundEnvelopeHeader& value)
-{
+/* RECON: different 33:29425 */ {
     char separator;
     stream >> value.attack >> separator
            >> value.sustain >> separator
@@ -66,7 +66,7 @@ std::ostream& operator<<(std::ostream& stream, const SoundEnvelopeHeader& value)
 }
 
 std::istream& operator>>(std::istream& stream, SoundEnvelopePoint& value)
-{
+/* RECON: different 33:34106 */ {
     char separator;
     stream >> value.time >> separator
            >> value.value >> separator
@@ -75,7 +75,7 @@ std::istream& operator>>(std::istream& stream, SoundEnvelopePoint& value)
 }
 
 std::ostream& operator<<(std::ostream& stream, const SoundEnvelopePoint& value)
-{
+/* RECON: different 33:33467 */ {
     stream << value.time << '/' << value.value << '/' << value.tangent << '/';
     return stream;
 }
@@ -90,7 +90,7 @@ std::ostream& operator<<(std::ostream& stream, const SoundEnvelopePoint& value)
 
  
 SoundObjectTemplate::SoundObjectTemplate()
-{
+/* RECON: different 33:13100 33:22256 */ {
     m_refCount = 1;                              
     m_impl = 0;
     m_isAmbientAnimSound = 0;                    
@@ -119,7 +119,7 @@ SoundObjectTemplate::SoundObjectTemplate()
  
  
 SoundObjectTemplate::~SoundObjectTemplate()
-{
+/* RECON: different 33:17087 33:37259 33:42569 */ {
     if (m_impl)
         m_impl->release();
 }
@@ -141,7 +141,7 @@ int SoundObjectTemplate::release()
 }
 
 void* SoundObjectTemplate::queryInterface(unsigned int iid) const
-{
+/* RECON: different 33:50487 */ {
     SoundObjectTemplate* self = const_cast<SoundObjectTemplate*>(this);
     if (iid == IID_IBase || iid == world::IID_IObjectTemplate)
         return static_cast<world::IObjectTemplate*>(self);
@@ -159,7 +159,7 @@ unsigned int SoundObjectTemplate::getClassID() const { return 9986001u; }
  
 
 static bool endsWithIgnoreCase(const std::string& name, const std::string& suffix)
-{
+/* RECON: unverified */ {
      
     if (name.length() <= suffix.length())
         return false;
@@ -168,7 +168,7 @@ static bool endsWithIgnoreCase(const std::string& name, const std::string& suffi
 }
 
 void SoundObjectTemplate::templateInitialize()
-{
+/* RECON: different 33:17682 */ {
     ISoundEngine* engine = g_bfSound->engine();
     if (engine->getQualityLevel() != 2)
         return;
@@ -190,12 +190,12 @@ void SoundObjectTemplate::templateInitialize()
 }
 
  
-bool SoundObjectTemplate::writeBinary(io::IStream*) const { return false; }
-bool SoundObjectTemplate::readBinary(io::IStream*)        { return false; }
+bool SoundObjectTemplate::writeBinary(io::IStream*) const /* RECON: different 33:60291 */ { return false; }
+bool SoundObjectTemplate::readBinary(io::IStream*)        /* RECON: different 33:55737 */ { return false; }
 
  
 void* SoundObjectTemplate::queryImplementation(unsigned int classId)
-{
+/* RECON: different 33:40697 */ {
     if (classId == 9986001u || classId == world::CID_ObjectTemplate)
         return this;
     return 0;
@@ -220,21 +220,21 @@ void SoundObjectTemplate::preCache() const
 namespace {
 
 bool soundVecIsZero(const Vec3& value)
-{
+/* RECON: unverified */ {
     return std::fabs(value.x) <= 0.00000011920929f
         && std::fabs(value.y) <= 0.00000011920929f
         && std::fabs(value.z) <= 0.00000011920929f;
 }
 
 void writeSoundVec(std::ostream& stream, const Vec3& value)
-{
+/* RECON: unverified */ {
     stream << value.x << '/' << value.y << '/' << value.z;
 }
 
 }  
 
 bool SoundObjectTemplate::makeScript(io::IStream* stream)
-{
+/* RECON: different 33:51538 */ {
     if (!m_impl)
         return false;
 
@@ -347,7 +347,7 @@ void SoundObjectTemplate::setFilename(const std::string& filenames)
  
  
 std::string SoundObjectTemplate::getFilename() const
-{
+/* RECON: different 33:22703 */ {
     std::ostringstream value;
     int count = 0;
     const char** const filenames = m_impl->getFilenames(&count);
@@ -365,7 +365,7 @@ std::string SoundObjectTemplate::getFilename() const
  
  
 void SoundObjectTemplate::setVolumeEnvelope(const std::string& text)
-{
+/* RECON: different 33:62808 */ {
     std::istringstream input(text);
     SoundEnvelopeHeader header = {};
     input >> header;
@@ -389,7 +389,7 @@ void SoundObjectTemplate::setVolumeEnvelope(const std::string& text)
 }
 
 std::string SoundObjectTemplate::getVolumeEnvelope() const
-{
+/* RECON: different 33:67996 */ {
     SoundEnvelopeHeader header;
     const SoundEnvelopePoint* const points = m_impl->getVolumeEnvelope(
         &header.attack, &header.sustain, &header.release, &header.scale,
@@ -407,7 +407,7 @@ std::string SoundObjectTemplate::getVolumeEnvelope() const
 }
 
 void SoundObjectTemplate::setPitchEnvelope(const std::string& text)
-{
+/* RECON: different 33:20860 */ {
     std::istringstream input(text);
     SoundEnvelopeHeader header = {};
     input >> header;
@@ -431,7 +431,7 @@ void SoundObjectTemplate::setPitchEnvelope(const std::string& text)
 }
 
 std::string SoundObjectTemplate::getPitchEnvelope() const
-{
+/* RECON: different 33:47207 */ {
     SoundEnvelopeHeader header;
     const SoundEnvelopePoint* const points = m_impl->getPitchEnvelope(
         &header.attack, &header.sustain, &header.release, &header.scale,
@@ -475,7 +475,7 @@ float SoundObjectTemplate::getMinDistance() const { return m_minDistance; }
  
  
 void SoundObjectTemplate::setHalfVolumeDistance(float v)
-{
+/* RECON: different 33:12053 */ {
     m_halfVolumeDistance = v;
 #if DEDICATED && !defined(_MSC_VER)
      
@@ -528,7 +528,7 @@ int  SoundObjectTemplate::getMediumSamples() const{ return m_impl->getMaxSamples
  
  
 void SoundObjectTemplate::setRelativeTransformation(const Mat4* m)
-{
+/* RECON: different 33:55882 */ {
     if (!m)
         return;
     m_impl->setPosition(*reinterpret_cast<const Vec3*>(&m->m[12]));
@@ -561,7 +561,7 @@ void SoundObjectTemplate::tweak(float volume, float pitch, float minDistance,
 
 void parseTemplateFilenames(std::vector<const char*>* out, std::string* scratch,
                             const std::string& filenames)
-{
+/* RECON: different 33:62903 */ {
     out->clear();                                 
     scratch->assign(filenames);
 
@@ -580,7 +580,7 @@ void parseTemplateFilenames(std::vector<const char*>* out, std::string* scratch,
 }
 
 void setTemplateFilenames(ISoundTemplate* impl, const std::string& filenames)
-{
+/* RECON: different 33:33270 */ {
     if (!impl)
         return;
     static std::string s_scratch;
@@ -592,3 +592,10 @@ void setTemplateFilenames(ISoundTemplate* impl, const std::string& filenames)
 
 }  
 }  
+/* RECON: missing 33:10754 _ZNSt6vectorIN4dice3hfe18SoundEnvelopePointESaIS2_EE5eraseEN9__gnu_cxx17__normal_iteratorIPS2_S4_EES8_ */
+/* RECON: missing 33:15051 _ZNSt6vectorIN4dice3hfe18SoundEnvelopePointESaIS2_EE14_M_fill_insertEN9__gnu_cxx17__normal_iteratorIPS2_S4_EEjRKS2_ */
+/* RECON: missing 33:15765 _ZSt24__uninitialized_copy_auxIPN4dice3hfe18SoundEnvelopePointES3_ET0_T_S5_S4_12__false_type */
+/* RECON: missing 33:24753 _ZSt24__uninitialized_copy_auxIN9__gnu_cxx17__normal_iteratorIPN4dice3hfe18SoundEnvelopePointESt6vectorIS4_SaIS4_EEEES5_ET0_T_SB_SA_12__false_type */
+/* RECON: missing 33:36532 _ZSt26__uninitialized_fill_n_auxIN9__gnu_cxx17__normal_iteratorIPN4dice3hfe18SoundEnvelopePointESt6vectorIS4_SaIS4_EEEEjS4_ET_SA_T0_RKT1_12__false_type */
+/* RECON: missing 33:40667 _ZSt24__uninitialized_copy_auxIN9__gnu_cxx17__normal_iteratorIPN4dice3hfe18SoundEnvelopePointESt6vectorIS4_SaIS4_EEEES9_ET0_T_SB_SA_12__false_type */
+/* RECON: missing 33:60100 _ZSt4fillIN9__gnu_cxx17__normal_iteratorIPN4dice3hfe18SoundEnvelopePointESt6vectorIS4_SaIS4_EEEES4_EvT_SA_RKT0_ */

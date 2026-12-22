@@ -1,4 +1,4 @@
-#line 1 "Game/Persistence/IPlayerStats.h"
+/* RECON: partial */ #line 1 "Game/Persistence/IPlayerStats.h"
  
  
  
@@ -27,7 +27,7 @@ public:
                                     const std::string& key) = 0;             
 
 protected:
-    ~IPlayerStats() {}
+    ~IPlayerStats() /* RECON: unverified */ {}
 };
 
 }  

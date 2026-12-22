@@ -1,4 +1,4 @@
-#line 1 "IO/Stream/AsyncMultiStreamer.h"
+/* RECON: partial */ #line 1 "IO/Stream/AsyncMultiStreamer.h"
  
  
  
@@ -31,7 +31,7 @@ public:
     virtual bool isOpCompleted(int) = 0;
     virtual unsigned int getBytesTransferred(int) = 0;
 protected:
-    ~IAsyncMultiStream() {}
+    ~IAsyncMultiStream() /* RECON: unverified */ {}
 };
 
  
@@ -83,7 +83,7 @@ public:
     virtual bool               endMultiStream(IAsyncMultiStream* stream)   = 0;    
     virtual void               update()                                    = 0;    
 
-    virtual ~IAsyncMultiStreamer() {}                                              
+    virtual ~IAsyncMultiStreamer() /* RECON: unverified */ {}                                              
 };
 
  

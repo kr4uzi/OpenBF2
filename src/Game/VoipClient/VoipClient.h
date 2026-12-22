@@ -1,4 +1,4 @@
-#line 1 "Game/VoipClient/VoipClient.h"
+/* RECON: partial */ #line 1 "Game/VoipClient/VoipClient.h"
  
  
  
@@ -113,7 +113,7 @@ public:
      
      
     bool setLocalLoopback(bool on)
-    {
+    /* RECON: unverified */ {
         if (on)
             startTest(3, true);                                                  
         if (!m_active && !m_testing)

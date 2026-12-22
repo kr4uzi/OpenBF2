@@ -1,4 +1,4 @@
-#line 1 "Geom/NativeGeometrySlots.h"
+/* RECON: partial */ #line 1 "Geom/NativeGeometrySlots.h"
  
  
  
@@ -33,6 +33,6 @@ const unsigned SetFirstPerson = 53;
 const unsigned SetLightSourceMask = 56;     
 const unsigned GetLightSourceMask = 57;     
  
-inline unsigned slot(unsigned pe, unsigned) { return pe / 4; }
+inline unsigned slot(unsigned pe, unsigned) /* RECON: unverified */ { return pe / 4; }
 } } } }
 #endif

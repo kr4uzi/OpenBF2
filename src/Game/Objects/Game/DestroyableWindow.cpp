@@ -1,4 +1,4 @@
-#line 1 "Game/Objects/Game/DestroyableWindow.cpp"
+/* RECON: partial 33:1247 */ #line 1 "Game/Objects/Game/DestroyableWindow.cpp"
  
  
 #include "DestroyableWindowsBundle.h"
@@ -27,7 +27,7 @@ int DestroyableWindow::release()
     return result;
 }
 void* DestroyableWindow::queryInterface(unsigned int iid) const
-{
+/* RECON: different 33:12042 */ {
     DestroyableWindow* self = const_cast<DestroyableWindow*>(this);
     if (iid == IID_IBase || iid == IID_IObject) return static_cast<IObject*>(self);
     if (iid == io::IID_IConsoleSaveable) return static_cast<io::IConsoleSaveable*>(self);
@@ -39,7 +39,7 @@ void DestroyableWindow::initNetworkableComp() {}
 bool DestroyableWindow::getIsBroken() const { return m_isBroken; }
 
 void DestroyableWindow::setIsBroken(bool broken)
-{
+/* RECON: different 33:57157 */ {
     if (broken != m_isBroken)
     {
         if (broken)
@@ -128,12 +128,12 @@ bool DestroyableWindow::handleCollision(IObject* other, const Vec3& a, const Vec
 
  
 DestroyableWindowTemplate::DestroyableWindowTemplate() : _dword168(0), _dword16C(1)
-{
+/* RECON: different 33:23050 33:42024 */ {
     m_refCount = 1;
 }
 IObject* DestroyableWindowTemplate::createObject() const { return new DestroyableWindow(this); }
 bool DestroyableWindowTemplate::makeScript(io::IStream* stream)
-{
+/* RECON: different 33:32631 */ {
     if (!SimpleObjectTemplate::makeScript(stream)) return false;
      
     std::ostringstream out;
@@ -141,3 +141,19 @@ bool DestroyableWindowTemplate::makeScript(io::IStream* stream)
     return stream->write(text.c_str(), static_cast<unsigned int>(text.size())) == text.size();
 }
 } } }
+/* RECON: missing 33:14028 dice::hfe::world::DestroyableWindowTemplate::queryInterface */
+/* RECON: missing 33:19514 _ZThn8_N4dice3hfe5world25DestroyableWindowTemplate6addRefEv */
+/* RECON: missing 33:21068 dice::hfe::world::DestroyableWindowTemplate::release */
+/* RECON: missing 33:27676 dice::hfe::world::DestroyableWindowTemplate::getClassID */
+/* RECON: missing 33:27701 dice::hfe::world::DestroyableWindowTemplate::addRef */
+/* RECON: missing 33:30506 _ZThn8_NK4dice3hfe5world25DestroyableWindowTemplate14queryInterfaceEj */
+/* RECON: missing 33:33706 dice::hfe::world::DestroyableWindowTemplate::~DestroyableWindowTemplate */
+/* RECON: missing 33:35135 _ZThn48_NK4dice3hfe5world25DestroyableWindowTemplate14queryInterfaceEj */
+/* RECON: missing 33:39782 _ZThn8_N4dice3hfe5world25DestroyableWindowTemplate6getRefEv */
+/* RECON: missing 33:42448 dice::hfe::world::DestroyableWindowTemplate::queryImplementation */
+/* RECON: missing 33:52321 dice::hfe::world::DestroyableWindowTemplate::~DestroyableWindowTemplate */
+/* RECON: missing 33:52700 _ZThn48_N4dice3hfe5world25DestroyableWindowTemplate6getRefEv */
+/* RECON: missing 33:56291 _ZThn48_N4dice3hfe5world25DestroyableWindowTemplate7releaseEv */
+/* RECON: missing 33:59518 dice::hfe::world::DestroyableWindowTemplate::getRef */
+/* RECON: missing 33:59781 _ZThn8_N4dice3hfe5world25DestroyableWindowTemplate7releaseEv */
+/* RECON: missing 33:65400 _ZThn48_N4dice3hfe5world25DestroyableWindowTemplate6addRefEv */

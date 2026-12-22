@@ -1,4 +1,4 @@
-#line 1 "Game/Objects/Weapons/FireComponents/FireComp.h"
+/* RECON: partial */ #line 1 "Game/Objects/Weapons/FireComponents/FireComp.h"
  
  
  
@@ -382,7 +382,7 @@ protected:
      
      
     GenericFireArm* firearm() const
-    {
+    /* RECON: unverified */ {
         return reinterpret_cast<GenericFireArm*>(m_initObject);
     }
 };

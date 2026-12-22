@@ -1,4 +1,4 @@
-#line 1 "Game/Objects/Weapons/TargetComponents/MultiFireArmTargetComp.h"
+/* RECON: partial */ #line 1 "Game/Objects/Weapons/TargetComponents/MultiFireArmTargetComp.h"
  
  
 
@@ -26,13 +26,13 @@ public:
     virtual bool makeScript(io::IStream* stream);
 
     void setLockDelay(float seconds);
-    float getLockDelay() const { return m_lockDelay; }
-    int getLockDelayTicks() const { return m_lockDelayTicks; }
+    float getLockDelay() const /* RECON: unverified */ { return m_lockDelay; }
+    int getLockDelayTicks() const /* RECON: unverified */ { return m_lockDelayTicks; }
     void setLoseLockDelay(float seconds);
-    float getLoseLockDelay() const { return m_loseLockDelay; }
-    int getLoseLockDelayTicks() const { return m_loseLockDelayTicks; }
-    void setLockAngle(float degrees) { m_lockAngle = degrees; }
-    float getLockAngle() const { return m_lockAngle; }
+    float getLoseLockDelay() const /* RECON: unverified */ { return m_loseLockDelay; }
+    int getLoseLockDelayTicks() const /* RECON: unverified */ { return m_loseLockDelayTicks; }
+    void setLockAngle(float degrees) /* RECON: unverified */ { m_lockAngle = degrees; }
+    float getLockAngle() const /* RECON: unverified */ { return m_lockAngle; }
 
 private:
       volatile int m_leafRefCount;

@@ -1,4 +1,4 @@
-#line 1 "AI/AIInterface/BFKnowledge/BFTimer.cpp"
+/* RECON: partial 33:4340 */ #line 1 "AI/AIInterface/BFKnowledge/BFTimer.cpp"
  
 
 #include "BFTimer.h"
@@ -22,7 +22,7 @@ namespace ai {
  
  
 IBFTimer::IBFTimer()
-{
+/* RECON: different 33:48936 33:63428 */ {
     if (!CommonSingletonServer::m_iBFTimer)
         classManager->registerSimpleSingleton(std::string("IBFTimer"), this);
 }
@@ -30,14 +30,14 @@ IBFTimer::IBFTimer()
  
  
 IBFTimer::~IBFTimer()
-{
+/* RECON: unverified 33:43711 33:48878 33:63538 */ {
     if (CommonSingletonServer::m_iBFTimer == this)
         classManager->unregisterSimpleSingleton(std::string("IBFTimer"));
 }
 
  
 BFTimer::BFTimer()
-{
+/* RECON: different 33:42047 33:65784 */ {
     BFTimerWallClock* const clock = new BFTimerWallClock;
     bfTimerNow(clock);
     m_wallClock = clock;
@@ -74,7 +74,7 @@ double BFTimer::getTimeIncrease() const
  
  
 UpdateTimeScalar BFTimer::getUpdateTime() const
-{
+/* RECON: different 33:47764 */ {
     BFTimerWallClock now;
     bfTimerNow(&now);
 #if DEDICATED && !defined(_MSC_VER)
@@ -93,7 +93,7 @@ UpdateTimeScalar BFTimer::getUpdateTime() const
  
  
 double BFTimer::getWallClockTime() const
-{
+/* RECON: unverified 33:68208 */ {
     return g_system->getWallClockTime();
 }
 
@@ -116,7 +116,7 @@ bool BFTimer::getPause()
 
  
 void BFTimer::reset()
-{
+/* RECON: different 33:15101 */ {
     m_paused = false;
     m_resetMark = 0.0;
     bfTimerNow(m_wallClock);
@@ -147,7 +147,7 @@ namespace hfe {
 namespace ai {
 
 void bfTimerNow(BFTimerWallClock* out)
-{
+/* RECON: unverified */ {
 #if defined(_WIN32)
     FILETIME ft;
     ::GetSystemTimeAsFileTime(&ft);

@@ -1,4 +1,4 @@
-#line 1 "Game/MapList.cpp"
+/* RECON: partial 33:125 */ #line 1 "Game/MapList.cpp"
  
 
 #include "MapList.h"
@@ -22,7 +22,7 @@ namespace hfe {
 extern ClassManager* classManager;      
                                         
 MapList::MapList()
-{
+/* RECON: different 33:29410 33:64830 */ {
     m_currentMap = -1;           
     m_dirty = false;             
     m_dataBlockValid = false;    
@@ -36,7 +36,7 @@ MapList::MapList()
  
  
 MapList* MapList::instance()
-{
+/* RECON: different 33:46860 */ {
     static MapList s;
     return &s;
 }
@@ -48,7 +48,7 @@ MapList* mapList = MapList::instance();
  
  
 bool MapList::save() const
-{
+/* RECON: different 33:13188 */ {
     if (m_configFile.empty())
         return false;
     io::IStream* stream = io::fileManager->open(m_configFile, (io::FileMode)0, (io::FileAccess)2, 0);
@@ -90,19 +90,19 @@ int MapList::getIndexFromName(const std::string& name) const
 namespace {
  
 void write_raw(unsigned char*& p, unsigned short v)
-{
+/* RECON: unverified */ {
     *reinterpret_cast<unsigned short*>(p) = v;
     p += 2;
 }
  
 void write_raw(unsigned char*& p, const void* src, unsigned int n)
-{
+/* RECON: unverified */ {
     memcpy(p, src, n);
     p += n;
 }
  
 void write_raw(unsigned char*& p, const std::string& s)
-{
+/* RECON: unverified */ {
     const unsigned short length = static_cast<unsigned short>(s.length());
     write_raw(p, length);
     write_raw(p, s.c_str(), length);
@@ -111,27 +111,27 @@ void write_raw(unsigned char*& p, const std::string& s)
  
  
 void read_raw(unsigned char const*& p, unsigned short* v)
-{
+/* RECON: unverified */ {
     *v = *reinterpret_cast<const unsigned short*>(p);
     p += 2;
 }
  
  
 inline void write_raw(unsigned char*& p, short v)
-{
+/* RECON: unverified */ {
     *reinterpret_cast<short*>(p) = v;
     p += 2;
 }
 
  
 inline void read_raw(unsigned char const*& p, short* v)
-{
+/* RECON: unverified */ {
     *v = *reinterpret_cast<const short*>(p);
     p += 2;
 }
  
 void read_raw(unsigned char const*& p, std::string* s)
-{
+/* RECON: unverified */ {
     unsigned short length = 0;
     read_raw(p, &length);
     *s = std::string(reinterpret_cast<const char*>(p), length);
@@ -143,7 +143,7 @@ namespace dice {
 namespace hfe {
 
 unsigned char* MapList::generateDataBlock() const
-{
+/* RECON: different 33:28715 */ {
     unsigned int size = 4;                                                 
     for (std::deque<Entry>::const_iterator it = m_entries.begin(); it != m_entries.end(); ++it)
         size += static_cast<unsigned int>(it->name.length() + it->gameMode.length()) + 4 + 2;
@@ -166,7 +166,7 @@ unsigned char* MapList::generateDataBlock() const
  
  
 void MapList::updateFromDataBlock(const unsigned char* data, unsigned int  )
-{
+/* RECON: different 33:28453 */ {
     m_entries.clear();
 
     const unsigned char* p = data;
@@ -214,14 +214,14 @@ const unsigned char* MapList::getDataBlock() const
  
  
 bool MapList::validateIndex(int idx) const
-{
+/* RECON: different 33:58425 */ {
     return idx >= 0 && idx < (int)m_entries.size();
 }
 
  
  
 bool MapList::isModifiable() const
-{
+/* RECON: different 33:35285 */ {
     if (game && game->queryInterface(IID_IGameServer))
         return true;
     return m_modifiableOverride;
@@ -230,7 +230,7 @@ bool MapList::isModifiable() const
  
  
 void MapList::setCurrentMap(int idx, bool modifiableOverride)
-{
+/* RECON: different 33:68084 */ {
     bool saved = m_modifiableOverride;
     if (modifiableOverride)
         m_modifiableOverride = modifiableOverride;
@@ -246,7 +246,7 @@ void MapList::setCurrentMap(int idx, bool modifiableOverride)
 
  
 const MapList::Entry* MapList::getEntry(int idx) const
-{
+/* RECON: different 33:26379 */ {
     if (!validateIndex(idx))
         return 0;
     return &m_entries[idx];
@@ -255,7 +255,7 @@ const MapList::Entry* MapList::getEntry(int idx) const
  
  
 bool MapList::moveDown(int index)
-{
+/* RECON: different 33:40029 */ {
     if (!validateIndex(index))
         return false;
     const std::size_t count = m_entries.size();
@@ -269,7 +269,7 @@ bool MapList::moveDown(int index)
 
  
 bool MapList::moveUp(int index)
-{
+/* RECON: different 33:67034 */ {
     if (!validateIndex(index) || index <= 0)
         return false;
     const Entry* entry = getEntry(index);
@@ -281,7 +281,7 @@ bool MapList::moveUp(int index)
  
  
 bool MapList::isCurrentEntryPlasma() const
-{
+/* RECON: different 33:19007 */ {
     if (!getEntry(m_currentMap))
         return false;
     IModInfo* modInfo = static_cast<IModInfo*>(classManager->getSingleton("ModInfo"));
@@ -296,7 +296,7 @@ bool MapList::isCurrentEntryPlasma() const
  
  
 std::string MapList::formatListForConsole(bool bare) const
-{
+/* RECON: different 33:11279 */ {
     std::ostringstream out;
     int index = 0;
     for (std::deque<Entry>::const_iterator it = m_entries.begin(); it != m_entries.end(); ++it)
@@ -321,7 +321,7 @@ std::string MapList::formatListForConsole(bool bare) const
  
  
 bool MapList::checkIfValidEntry(const std::string& mapName, const std::string& gameMode)
-{
+/* RECON: different 33:28158 */ {
     IModInfo* modInfo = (IModInfo*)classManager->getSingleton("ModInfo");     
     if (!modInfo)
         return false;
@@ -382,7 +382,7 @@ bool MapList::checkIfValidEntry(const std::string& mapName, const std::string& g
  
 bool MapList::appendEntry(const std::string& name, const std::string& gameMode,
                           int mapSize, bool modifiableOverride)
-{
+/* RECON: different 33:65824 */ {
     unsigned short clamped = 0;
     if (mapSize >= 0)
     {
@@ -418,7 +418,7 @@ bool MapList::appendEntry(const std::string& name, const std::string& gameMode,
  
 bool MapList::insertEntry(int idx, const std::string& name, const std::string& gameMode,
                           int mapSize, bool modifiableOverride)
-{
+/* RECON: different 33:68013 */ {
     unsigned short clamped = 0;
     if (mapSize >= 0)
     {
@@ -463,7 +463,7 @@ bool MapList::insertEntry(int idx, const std::string& name, const std::string& g
  
  
 bool MapList::removeEntry(int idx, bool modifiableOverride)
-{
+/* RECON: different 33:21238 */ {
     const bool saved = m_modifiableOverride;
     if (modifiableOverride)
         m_modifiableOverride = modifiableOverride;
@@ -486,12 +486,12 @@ bool MapList::removeEntry(int idx, bool modifiableOverride)
  
  
 MapList* MapList::consoleReadAccess()
-{
+/* RECON: unverified 33:21002 */ {
     return mapList;                                        
 }
 
 MapList* MapList::consoleWriteAccess()
-{
+/* RECON: unverified 33:35027 */ {
     if (!mapList->isModifiable())
         return 0;
     return mapList;
@@ -499,7 +499,7 @@ MapList* MapList::consoleWriteAccess()
 
  
 bool MapList::clear(bool modifiableOverride)
-{
+/* RECON: different 33:30807 */ {
     const bool saved = m_modifiableOverride;               
     if (modifiableOverride)
         m_modifiableOverride = modifiableOverride;         
@@ -522,7 +522,7 @@ bool MapList::clear(bool modifiableOverride)
  
  
 bool MapList::load(bool modifiableOverride)
-{
+/* RECON: unverified 33:22571 */ {
     if (m_configFile.empty())                              
         return false;
 
@@ -547,3 +547,16 @@ bool MapList::load(bool modifiableOverride)
 
 }  
 }  
+/* RECON: missing 33:10723 _ZNSt5dequeIN4dice3hfe12MapListEntryESaIS2_EE15_M_pop_back_auxEv */
+/* RECON: missing 33:12101 _ZNSt5dequeIN4dice3hfe12MapListEntryESaIS2_EE5eraseESt15_Deque_iteratorIS2_RS2_PS2_E */
+/* RECON: missing 33:17506 _ZNSt5dequeIN4dice3hfe12MapListEntryESaIS2_EE13_M_insert_auxESt15_Deque_iteratorIS2_RS2_PS2_ERKS2_ */
+/* RECON: missing 33:21976 _ZNSt11_Deque_baseIN4dice3hfe12MapListEntryESaIS2_EE17_M_initialize_mapEj */
+/* RECON: missing 33:25784 _ZNSt11_Deque_baseIN4dice3hfe12MapListEntryESaIS2_EE15_M_create_nodesEPPS2_S6_ */
+/* RECON: missing 33:31378 _ZNSt5dequeIN4dice3hfe12MapListEntryESaIS2_EE17_M_reallocate_mapEjb */
+/* RECON: missing 33:41142 _ZNSt5dequeIN4dice3hfe12MapListEntryESaIS2_EE17_M_push_front_auxERKS2_ */
+/* RECON: missing 33:42322 _ZNSt5dequeIN4dice3hfe12MapListEntryESaIS2_EE16_M_push_back_auxERKS2_ */
+/* RECON: missing 33:42943 _ZNSt5dequeIN4dice3hfe12MapListEntryESaIS2_EE5clearEv */
+/* RECON: missing 33:58781 _ZNSt11_Deque_baseIN4dice3hfe12MapListEntryESaIS2_EE16_M_destroy_nodesEPPS2_S6_ */
+/* RECON: missing 33:60759 _ZNSt5dequeIN4dice3hfe12MapListEntryESaIS2_EE16_M_pop_front_auxEv */
+/* RECON: missing 33:64668 _ZNSt5dequeIN4dice3hfe12MapListEntryESaIS2_EE6insertESt15_Deque_iteratorIS2_RS2_PS2_ERKS2_ */
+/* RECON: missing 33:68333 _ZNSt11_Deque_baseIN4dice3hfe12MapListEntryESaIS2_EED2Ev */

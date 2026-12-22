@@ -1,4 +1,4 @@
-#line 1 "External/GameSpy/ghttp/ghttpCommon.c"
+/* RECON: partial 33:5042 */ #line 1 "External/GameSpy/ghttp/ghttpCommon.c"
 /*
 GameSpy GHTTP SDK 
 Dan "Mr. Pants" Schoenblum
@@ -48,7 +48,7 @@ extern int ghiNumConnections;
 // Creates a lock.
 //////////////////
 static GLock GNewLock(void)
-{
+/* RECON: unverified */ {
 	CRITICAL_SECTION * criticalSection;
 
 	criticalSection = (CRITICAL_SECTION *)gsimalloc(sizeof(CRITICAL_SECTION));
@@ -63,7 +63,7 @@ static GLock GNewLock(void)
 // Frees a lock.
 ////////////////
 static void GFreeLock(GLock lock)
-{
+/* RECON: unverified */ {
 	CRITICAL_SECTION * criticalSection = (CRITICAL_SECTION *)lock;
 
 	if(!lock)
@@ -77,7 +77,7 @@ static void GFreeLock(GLock lock)
 // Locks a lock.
 ////////////////
 static void GLockLock(GLock lock)
-{
+/* RECON: unverified */ {
 	CRITICAL_SECTION * criticalSection = (CRITICAL_SECTION *)lock;
 
 	if(!lock)
@@ -89,7 +89,7 @@ static void GLockLock(GLock lock)
 // Unlocks a lock.
 //////////////////
 static void GUnlockLock(GLock lock)
-{
+/* RECON: unverified */ {
 	CRITICAL_SECTION * criticalSection = (CRITICAL_SECTION *)lock;
 
 	if(!lock)
@@ -161,7 +161,7 @@ void ghiUnlock
 ////////////////
 #ifdef HTTP_LOG
 void ghiLogToFile(const char * buffer, int len, const char* fileName)
-{
+/* RECON: unverified */ {
 #ifdef _NITRO
 	int i;
 
@@ -191,7 +191,7 @@ void ghiLogToFile(const char * buffer, int len, const char* fileName)
 // Returns GHTTPFalse if there was a fatal error
 ////////////////////////////////////////////////
 GHTTPBool ghiDecryptReceivedData(struct GHIConnection * connection)
-{
+/* RECON: different 33:67733 */ {
 	// Decrypt data from decodeBuffer to recvBuffer
 	GHIEncryptionResult aResult = GHIEncryptionResult_None;
 
@@ -266,7 +266,7 @@ GHIRecvResult ghiDoReceive
 	char buffer[],
 	int * bufferLen
 )
-{
+/* RECON: different 33:43796 */ {
 	int rcode;
 	int socketError;
 	int len;
@@ -374,7 +374,7 @@ int ghiDoSend
 	const char * buffer,
 	int len
 )
-{
+/* RECON: different 33:61152 */ {
 	int rcode;
 
 	if (buffer == NULL || len == 0)
@@ -440,7 +440,7 @@ GHITrySendResult ghiTrySendThenBuffer
 	const char * buffer,
 	int len
 )
-{
+/* RECON: different 33:24902 */ {
 	int rcode = 0;
 
 	// **SSL pattern 1: buffer everything into an SSL record**
@@ -494,7 +494,7 @@ static GHTTPBool ghiParseProxyServer
 	char ** proxyAddress,       // [out] the proxy address
 	unsigned short * proxyPort  // [out] the proxy port
 )
-{
+/* RECON: different 33:5043 */ {
 	char * strPort;
 
 	// Make sure each pointer is valid as well as what it points to
@@ -535,7 +535,7 @@ GHTTPBool ghiSetProxy
 (
 	const char * server
 )
-{
+/* RECON: unverified 33:40349 */ {
 	// Free any existing proxy address.
 	///////////////////////////////////
 	if(ghiProxyAddress)
@@ -558,7 +558,7 @@ GHTTPBool ghiSetRequestProxy
 	GHTTPRequest request,
 	const char * server
 )
-{
+/* RECON: different 33:67723 */ {
 	// Obtain the connection for this request
 	GHIConnection* connection = ghiRequestToConnection(request);
 	if (connection == NULL)

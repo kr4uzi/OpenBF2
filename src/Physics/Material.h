@@ -1,4 +1,4 @@
-#line 1 "Physics/Material.h"
+/* RECON: partial */ #line 1 "Physics/Material.h"
  
  
  
@@ -57,9 +57,9 @@ public:
           m_maxDamageLoss(100000.0f), m_penetrationDeviation(0.1f),
           m_overrideNeverPenetrate(false), m_hasWaterPhysics(false), m_isBarbwire(false),
           m_isOneSided(false), m_isSeeThrough(false)
-    {}
+    /* RECON: unverified */ {}
      
-    virtual ~Material() {}
+    virtual ~Material() /* RECON: different 33:43221 33:67037 */ {}
 
     virtual int   getType() const                       { return m_type; }
     virtual void  setType(int type)                     { m_type = type; }
@@ -86,7 +86,7 @@ public:
     virtual void  setHasWaterPhysics(bool b)            { m_hasWaterPhysics = b; }
     virtual bool  getHasWaterPhysics() const            { return m_hasWaterPhysics; }
     virtual void  setIsBarbwire(bool b)                 { m_isBarbwire = b; }
-    virtual bool  getIsBarbwire() const                 { return m_isBarbwire; }
+    virtual bool  getIsBarbwire() const                 /* RECON: different 33:55936 */ { return m_isBarbwire; }
     virtual void  setIsOneSided(bool b)                 { m_isOneSided = b; }
     virtual bool  getIsOneSided() const                 { return m_isOneSided; }
     virtual void  setIsSeeThrough(bool b)               { m_isSeeThrough = b; }

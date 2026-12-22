@@ -1,4 +1,4 @@
-#line 1 "Game/GameEvents/RadioMessageEvent.h"
+/* RECON: partial */ #line 1 "Game/GameEvents/RadioMessageEvent.h"
  
  
  
@@ -15,12 +15,12 @@ namespace hfe {
 class RadioMessageEvent : public GameEvent                    
 {
 public:
-    RadioMessageEvent() {}                                    
+    RadioMessageEvent() /* RECON: unverified */ {}                                    
 #if !DEDICATED
     RadioMessageEvent(int channel, int type, unsigned char messageId,
                       unsigned char senderId, unsigned char team, unsigned char flags);
 #endif
-    virtual ~RadioMessageEvent() {}
+    virtual ~RadioMessageEvent() /* RECON: different 33:40536 33:45949 */ {}
 
     virtual int  getType() const;                             
     virtual void executeClient();                             
@@ -52,7 +52,7 @@ public:
         , m_team(team)
         , m_field0F(field0F)
         , m_channel(channel)
-        , m_type(type) {}
+        , m_type(type) /* RECON: unverified */ {}
 
     virtual ~RadioMessageReceivedEvent() {}           
     virtual int getType() const { return 13; }

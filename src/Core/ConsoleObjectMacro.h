@@ -1,4 +1,4 @@
-#line 1 "Core/ConsoleObjectMacro.h"
+/* RECON: partial */ #line 1 "Core/ConsoleObjectMacro.h"
  
  
  
@@ -50,7 +50,7 @@ ConsoleObjectList& consoleBindingList(const char* tag);
  
 template<class ListOwner>
 void appendConsoleBinding(ConsoleObject* object)
-{
+/* RECON: unverified */ {
     ListOwner::list().push_back(object);
 }
 
@@ -81,9 +81,9 @@ template<class T, bool IsScalar = std::is_scalar<T>::value &&
                                   !std::is_same<T, world::VehicleCategory>::value>
 struct ConsoleArgumentSlot
 {
-    explicit ConsoleArgumentSlot(T& stored) : m_target(stored) {}
-    T&   target() { return m_target; }
-    void commit(bool) {}
+    explicit ConsoleArgumentSlot(T& stored) : m_target(stored) /* RECON: unverified */ {}
+    T&   target() /* RECON: unverified */ { return m_target; }
+    void commit(bool) /* RECON: unverified */ {}
 
     T& m_target;
 };
@@ -91,9 +91,9 @@ struct ConsoleArgumentSlot
 template<class T>
 struct ConsoleArgumentSlot<T, true>
 {
-    explicit ConsoleArgumentSlot(T& stored) : m_stored(stored), m_value(stored) {}
-    T&   target() { return m_value; }
-    void commit(bool succeeded) { if (succeeded) m_stored = m_value; }
+    explicit ConsoleArgumentSlot(T& stored) : m_stored(stored), m_value(stored) /* RECON: unverified */ {}
+    T&   target() /* RECON: unverified */ { return m_value; }
+    void commit(bool succeeded) /* RECON: unverified */ { if (succeeded) m_stored = m_value; }
 
     T& m_stored;
     T  m_value;
@@ -108,9 +108,9 @@ struct ConsoleArgumentSlot<T, true>
 template<>
 struct ConsoleArgumentSlot<float, true>
 {
-    explicit ConsoleArgumentSlot(float& stored) : m_stored(stored), m_value(stored) {}
-    double& target() { return m_value; }
-    void    commit(bool succeeded) { if (succeeded) m_stored = static_cast<float>(m_value); }
+    explicit ConsoleArgumentSlot(float& stored) : m_stored(stored), m_value(stored) /* RECON: unverified */ {}
+    double& target() /* RECON: unverified */ { return m_value; }
+    void    commit(bool succeeded) /* RECON: unverified */ { if (succeeded) m_stored = static_cast<float>(m_value); }
 
     float& m_stored;
     double m_value;

@@ -1,4 +1,4 @@
-#line 1 "External/GameSpy/serverbrowsing/sb_server.c"
+/* RECON: partial 33:5245 */ #line 1 "External/GameSpy/serverbrowsing/sb_server.c"
 #include "sb_internal.h"
 #include "sb_ascii.h"
 
@@ -58,7 +58,7 @@ static void RefStringFree(void *elem)
 #ifndef EXTERN_REFSTR_HASH
 
 HashTable SBRefStrHash(SBServerList *slist)
-{
+/* RECON: unverified 33:55258 */ {
 	if (g_SBRefStrList == NULL)
 		g_SBRefStrList = TableNew2(sizeof(SBRefString),LIST_NUMKEYBUCKETS,LIST_NUMKEYCHAINS,RefStringHash, RefStringCompare, RefStringFree);
 
@@ -67,7 +67,7 @@ HashTable SBRefStrHash(SBServerList *slist)
 }
 
 void SBRefStrHashCleanup(SBServerList *slist)
-{
+/* RECON: unverified 33:32937 */ {
 	if (g_SBRefStrList != NULL && TableCount(g_SBRefStrList) == 0)
 	{
 		TableFree(g_SBRefStrList);
@@ -144,7 +144,7 @@ void SBServerEnumKeys(SBServer server, SBServerKeyEnumFn KeyFn, void *instance)
 
 
 const char *SBServerGetStringValueA(SBServer server, const char *keyname, const char *def)
-{
+/* RECON: different 33:31376 */ {
 	SBKeyValuePair kv, *ptr;
 	
 	// 11-03-2004 : Saad Nader
@@ -162,7 +162,7 @@ const char *SBServerGetStringValueA(SBServer server, const char *keyname, const 
 }
 #ifdef GSI_UNICODE
 const unsigned short *SBServerGetStringValueW(SBServer server, const unsigned short *keyname, const unsigned short *def)
-{
+/* RECON: unverified */ {
 	char* keyname_A = UCS2ToUTF8StringAlloc(keyname);
 	const char* value = SBServerGetStringValueA(server, keyname_A, NULL);
 	if (value == NULL)
@@ -203,7 +203,7 @@ int SBServerGetIntValueA(SBServer server, const char *key, int idefault)
 }
 #ifdef GSI_UNICODE
 int SBServerGetIntValueW(SBServer server, const unsigned short *key, int idefault)
-{
+/* RECON: unverified */ {
 	char keyname_A[255];
 	UCS2ToUTF8String(key, keyname_A);
 	return SBServerGetIntValueA(server, keyname_A, idefault);
@@ -221,7 +221,7 @@ double SBServerGetFloatValueA(SBServer server, const char *key, double fdefault)
 }
 #ifdef GSI_UNICODE
 double SBServerGetFloatValueW(SBServer server, const unsigned short *key, double fdefault)
-{
+/* RECON: unverified */ {
 	char keyname_A[255];
 	UCS2ToUTF8String(key, keyname_A);
 	return SBServerGetFloatValueA(server, keyname_A, fdefault);
@@ -244,7 +244,7 @@ SBBool SBServerGetBoolValueA(SBServer server, const char *key, SBBool bdefault)
 }
 #ifdef GSI_UNICODE
 SBBool SBServerGetBoolValueW(SBServer server, const unsigned short *key, SBBool bdefault)
-{
+/* RECON: unverified */ {
 	char keyname_A[255];
 	UCS2ToUTF8String(key, keyname_A);
 	return SBServerGetBoolValueA(server, keyname_A, bdefault);
@@ -259,7 +259,7 @@ const char *SBServerGetPlayerStringValueA(SBServer server, int playernum, const 
 }
 #ifdef GSI_UNICODE
 const unsigned short *SBServerGetPlayerStringValueW(SBServer server, int playernum, const unsigned short *key, const unsigned short *sdefault)
-{
+/* RECON: unverified */ {
 	char keyname_A[UKEY_LENGTH_MAX];
 	char default_A[UKEY_LENGTH_MAX];
 	const char* value_A = NULL;
@@ -290,7 +290,7 @@ int SBServerGetPlayerIntValueA(SBServer server, int playernum, const char *key, 
 }
 #ifdef GSI_UNICODE
 int SBServerGetPlayerIntValueW(SBServer server, int playernum, const unsigned short *key, int idefault)
-{
+/* RECON: unverified */ {
 	char keyname_A[UKEY_LENGTH_MAX];
 	UCS2ToUTF8String(key, keyname_A);
 	return SBServerGetPlayerIntValueA(server, playernum, keyname_A, idefault);
@@ -305,7 +305,7 @@ double SBServerGetPlayerFloatValueA(SBServer server, int playernum, const char *
 }
 #ifdef GSI_UNICODE
 double SBServerGetPlayerFloatValueW(SBServer server, int playernum, const unsigned short *key, double fdefault)
-{
+/* RECON: unverified */ {
 	char keyname_A[UKEY_LENGTH_MAX];
 	UCS2ToUTF8String(key, keyname_A);
 	return SBServerGetPlayerFloatValueA(server, playernum, keyname_A, fdefault);
@@ -320,7 +320,7 @@ const char *SBServerGetTeamStringValueA(SBServer server, int teamnum, const char
 }
 #ifdef GSI_UNICODE
 const unsigned short *SBServerGetTeamStringValueW(SBServer server, int teamnum, const unsigned short *key, const unsigned short *sdefault)
-{
+/* RECON: unverified */ {
 	char keyname_A[UKEY_LENGTH_MAX];
 	char default_A[UKEY_LENGTH_MAX];
 	const char* value_A = NULL;
@@ -351,7 +351,7 @@ int SBServerGetTeamIntValueA(SBServer server, int teamnum, const char *key, int 
 }
 #ifdef GSI_UNICODE
 int SBServerGetTeamIntValueW(SBServer server, int teamnum, const unsigned short *key, int idefault)
-{
+/* RECON: unverified */ {
 	char keyname_A[UKEY_LENGTH_MAX];
 	UCS2ToUTF8String(key, keyname_A);
 	return SBServerGetTeamIntValueA(server, teamnum, keyname_A, idefault);
@@ -366,7 +366,7 @@ double SBServerGetTeamFloatValueA(SBServer server, int teamnum, const char *key,
 }
 #ifdef GSI_UNICODE
 double SBServerGetTeamFloatValueW(SBServer server, int teamnum, const unsigned short *key, double fdefault)
-{
+/* RECON: unverified */ {
 	char keyname_A[UKEY_LENGTH_MAX];
 	UCS2ToUTF8String(key, keyname_A);
 	return SBServerGetTeamFloatValueA(server, teamnum, keyname_A, fdefault);
@@ -449,7 +449,7 @@ SBServer SBServerGetNext(SBServer server)
 }
 
 static int CheckValidKey(char *key)
-{
+/* RECON: unverified */ {
 	const char *InvalidKeys[]={"queryid","final"};
 	int i;
 	for (i = 0; i < sizeof(InvalidKeys)/sizeof(InvalidKeys[0]); i++)
@@ -461,7 +461,7 @@ static int CheckValidKey(char *key)
 }
 
 static char *mytok(char *instr, char delim)
-{
+/* RECON: different 33:5247 */ {
 	char *result;
 	static char *thestr;
 	
@@ -481,7 +481,7 @@ static char *mytok(char *instr, char delim)
 
 
 void SBServerParseKeyVals(SBServer server, char *keyvals)
-{
+/* RECON: different 33:14521 */ {
 	char *k, *v;
 	
 	k = mytok(++keyvals,'\\'); //skip over starting backslash
@@ -528,7 +528,7 @@ Team Values: NTS, one per key specified, per team
 
 */
 void SBServerParseQR2FullKeysSingle(SBServer server, char *data, int len)
-{
+/* RECON: different 33:19403 */ {
 	int dlen;
 	char *k;
 	char *v;
@@ -620,7 +620,7 @@ void SBServerParseQR2FullKeysSingle(SBServer server, char *data, int len)
 #define QR2_SPLITPACKET_MAX	      7      // -xxxxxxx
 #define QR2_SPLITPACKET_FINAL     (1<<7) // x-------
 void SBServerParseQR2FullKeysSplit(SBServer server, char *data, int len)
-{
+/* RECON: different 33:52830 */ {
 	int dlen;
 	char *k;
 	char *v;
@@ -886,7 +886,7 @@ unsigned char SBServerGetFlags(SBServer server)
 }
 
 int SBIsNullServer(SBServer server)
-{
+/* RECON: unverified 33:19848 */ {
 	return (server == SBNullServer) ? 1 : 0;
 }
 

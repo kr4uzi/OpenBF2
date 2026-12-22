@@ -1,4 +1,4 @@
-#line 1 "Game/Objects/Base/SimpleObject.h"
+/* RECON: partial */ #line 1 "Game/Objects/Base/SimpleObject.h"
  
  
 
@@ -50,7 +50,7 @@ public:
      
      
      
-    unsigned char getReplicationState() const { return m_replicationState; }
+    unsigned char getReplicationState() const /* RECON: unverified */ { return m_replicationState; }
 
 protected:
      

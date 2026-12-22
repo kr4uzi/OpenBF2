@@ -1,4 +1,4 @@
-#line 1 "External/GameSpy/md5c.c"
+/* RECON: partial 33:5386 */ #line 1 "External/GameSpy/md5c.c"
 /* MD5C.C - RSA Data Security, Inc., MD5 message-digest algorithm
  */
 
@@ -161,7 +161,7 @@ void MD5Final (
   unsigned char digest[16],                                 /* message digest */
   MD5_CTX *context                                                 /* context */
   )
-{
+/* RECON: different 33:46764 */ {
   unsigned char bits[8];
   unsigned int index, padLen;
 
@@ -294,7 +294,7 @@ static void Encode (unsigned char *output, UINT4 *input, unsigned int len)
      a multiple of 4.
  */
 static void Decode (UINT4 *output, unsigned char *input, unsigned int len)
-{
+/* RECON: unverified */ {
   unsigned int i, j;
 
   for (i = 0, j = 0; j < len; i++, j += 4)
@@ -327,7 +327,7 @@ static void MD5_memset (POINTER output, int value, unsigned int len)
 #endif
 
 void MD5Print (unsigned char digest[16], char output[33])
-{
+/* RECON: different 33:24715 */ {
 	static const char hex_digits[] = "0123456789abcdef";
 	unsigned int i;
 

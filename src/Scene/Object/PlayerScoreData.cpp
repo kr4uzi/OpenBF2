@@ -1,4 +1,4 @@
-#line 1 "Scene/Object/PlayerScoreData.cpp"
+/* RECON: partial 33:857 */ #line 1 "Scene/Object/PlayerScoreData.cpp"
  
 
 #include "PlayerScoreData.h"
@@ -39,7 +39,7 @@ PlayerScoreData::PlayerScoreData()
 
  
 void PlayerScoreData::reset()
-{
+/* RECON: different 33:20009 */ {
     m_score             = 0;               
     m_field04           = 0;               
     m_field08           = 0;               
@@ -64,7 +64,7 @@ void PlayerScoreData::reset()
  
  
 void PlayerScoreData::setRank(unsigned int rank, IPlayer* player)
-{
+/* RECON: unverified 33:16064 */ {
     m_rank = static_cast<int>(rank);               
 
      
@@ -73,7 +73,7 @@ void PlayerScoreData::setRank(unsigned int rank, IPlayer* player)
 
  
 void PlayerScoreData::addVehicleDestroyed(unsigned int id)
-{
+/* RECON: different 33:20504 */ {
     std::map<unsigned int, unsigned short>::iterator it = m_destroyedVehicles.find(id);
     if (it == m_destroyedVehicles.end())
         m_destroyedVehicles.insert(std::make_pair(id, static_cast<unsigned short>(1)));
@@ -84,7 +84,7 @@ void PlayerScoreData::addVehicleDestroyed(unsigned int id)
  
  
 void PlayerScoreData::addBulletsFired(unsigned int id, int count)
-{
+/* RECON: different 33:14428 */ {
     std::map<unsigned int, unsigned short>::iterator it = m_bulletsFired.find(id);
     if (it == m_bulletsFired.end())
     {
@@ -101,7 +101,7 @@ void PlayerScoreData::addBulletsFired(unsigned int id, int count)
  
  
 void PlayerScoreData::addBulletsGivingDamage(unsigned int id, int count, IObject* object)
-{
+/* RECON: different 33:48945 */ {
     if (object)
     {
         void* const proj = object->queryInterface(IID_IProjectileObject);
@@ -173,7 +173,7 @@ void PlayerScoreData::addToHealScoreAmount(float amount, IObject*  )
 }
 
 bool PlayerScoreData::receiveHealScore(float limit)
-{
+/* RECON: different 33:47356 */ {
     if (limit <= m_healScoreAmount)
     {
         m_healScoreAmount -= limit;
@@ -185,12 +185,12 @@ bool PlayerScoreData::receiveHealScore(float limit)
  
  
 void PlayerScoreData::addFractionalScore(float amount)
-{
+/* RECON: different 33:20931 */ {
     m_fractionalScore += amount;
 }
 
 bool PlayerScoreData::receiveFractionalScore()
-{
+/* RECON: different 33:22614 */ {
     if (m_fractionalScore <= -1.0f || m_fractionalScore >= 1.0f)
     {
         const int whole = static_cast<int>(m_fractionalScore);
@@ -207,7 +207,7 @@ void PlayerScoreData::addToRepairScoreAmount(float amount, IObject*  )
 }
 
 bool PlayerScoreData::receiveRepairScore(float limit)
-{
+/* RECON: different 33:34181 */ {
     if (limit <= m_repairScoreAmount)
     {
         m_repairScoreAmount -= limit;
@@ -222,7 +222,7 @@ void PlayerScoreData::addToAmmoScoreAmount(float amount, IObject*  )
 }
 
 bool PlayerScoreData::receiveAmmoScore(float limit)
-{
+/* RECON: different 33:22084 */ {
     if (limit <= m_ammoScoreAmount)
     {
         m_ammoScoreAmount -= limit;

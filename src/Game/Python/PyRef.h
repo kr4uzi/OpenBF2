@@ -1,4 +1,4 @@
-#line 1 "Game/Python/PyRef.h"
+/* RECON: partial */ #line 1 "Game/Python/PyRef.h"
  
  
 
@@ -17,18 +17,18 @@ public:
      
      
      
-    PyRef()                    : m_obj(0)       {}
-    PyRef(PyObject* o)         : m_obj(o)       { Py_XINCREF(m_obj); }
-    PyRef(const PyRef& other)  : m_obj(other.m_obj) { Py_XINCREF(m_obj); }
+    PyRef()                    : m_obj(0)       /* RECON: unverified */ {}
+    PyRef(PyObject* o)         : m_obj(o)       /* RECON: unverified */ { Py_XINCREF(m_obj); }
+    PyRef(const PyRef& other)  : m_obj(other.m_obj) /* RECON: unverified */ { Py_XINCREF(m_obj); }
 
     ~PyRef();
     PyRef& operator=(const PyRef&);
 
      
      
-    PyObject* get() const      { return m_obj; }
-    operator PyObject*() const { return m_obj; }
-    bool operator!() const     { return m_obj == 0; }
+    PyObject* get() const      /* RECON: unverified */ { return m_obj; }
+    operator PyObject*() const /* RECON: unverified */ { return m_obj; }
+    bool operator!() const     /* RECON: unverified */ { return m_obj == 0; }
 
 private:
     PyObject* m_obj;                             

@@ -1,4 +1,4 @@
-#line 1 "Geom/ParticleSystem/ParticleSystemManager.h"
+/* RECON: partial */ #line 1 "Geom/ParticleSystem/ParticleSystemManager.h"
  
  
 
@@ -47,7 +47,7 @@ class IParticleSystemTemplate;
 class IParticleSystemInstance
 {
 protected:
-    virtual ~IParticleSystemInstance() {}                                       
+    virtual ~IParticleSystemInstance() /* RECON: unverified */ {}                                       
 
 public:
     virtual int reserved01() const = 0;                                        
@@ -105,8 +105,8 @@ public:
 
      
      
-    void destroy() { delete this; }
-    void setFovOverride(bool enabled) { reinterpret_cast<unsigned char*>(this)[8] = enabled; }
+    void destroy() /* RECON: unverified */ { delete this; }
+    void setFovOverride(bool enabled) /* RECON: unverified */ { reinterpret_cast<unsigned char*>(this)[8] = enabled; }
 };
 
  
@@ -116,7 +116,7 @@ public:
 class IParticleSystemTemplate
 {
 protected:
-    virtual ~IParticleSystemTemplate() {}                                       
+    virtual ~IParticleSystemTemplate() /* RECON: unverified */ {}                                       
 
 public:
     virtual const ParticleSystemName& getName() const = 0;                     
@@ -209,7 +209,7 @@ public:
     virtual float getGasCloudDamage() const = 0;                               
 
      
-    void destroy() { delete this; }
+    void destroy() /* RECON: unverified */ { delete this; }
 };
 
  
@@ -499,11 +499,11 @@ public:
     virtual void reserved_clearInternalVector() = 0;
 
 protected:
-    virtual ~IParticleSystemManager() {}                                       
+    virtual ~IParticleSystemManager() /* RECON: unverified */ {}                                       
 };
 
 inline IParticleSystemManager* asParticleSystemManager(IBase* base)
-{
+/* RECON: unverified */ {
     return static_cast<IParticleSystemManager*>(base);
 }
 

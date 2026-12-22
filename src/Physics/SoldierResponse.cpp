@@ -1,4 +1,4 @@
-#line 1 "Physics/SoldierResponse.cpp"
+/* RECON: partial 33:3605 */ #line 1 "Physics/SoldierResponse.cpp"
  
  
  
@@ -97,7 +97,7 @@ static int g_solveImpulseDepth = 0;
  
 static const float k30HzTick = 0.033333335f;
 
-static inline void zero(Vec3& v) { v.x = v.y = v.z = 0.0f; }
+static inline void zero(Vec3& v) /* RECON: unverified */ { v.x = v.y = v.z = 0.0f; }
 
  
  
@@ -109,7 +109,7 @@ static inline void zero(Vec3& v) { v.x = v.y = v.z = 0.0f; }
 
 template <class Fn>
 static inline Fn soldierVSlot(void* object, unsigned int byteOffset)
-{
+/* RECON: unverified */ {
     return ((Fn)((*reinterpret_cast<void***>(object))[byteOffset / 4]));
 }
 
@@ -118,7 +118,7 @@ typedef void (BF2_SOLDIER_VCALL* DebugDrawObjectFn)(void*, unsigned int,
 #undef BF2_SOLDIER_VCALL
 
 static bool projectileDamagesMandownSoldiers(void* projectile)
-{
+/* RECON: unverified */ {
      
      
      
@@ -128,7 +128,7 @@ static bool projectileDamagesMandownSoldiers(void* projectile)
 }
 
 static void drawSoldierProbe(const Mat4& transform)
-{
+/* RECON: unverified */ {
      
      
     IBase* const renderer = ::dice::hfe::classManager->getSingleton(std::string("DebugRenderer"));
@@ -138,7 +138,7 @@ static void drawSoldierProbe(const Mat4& transform)
 }
 
 static Vec3 transformPoint(const Mat4& transform, const Vec3& point)
-{
+/* RECON: unverified */ {
     Vec3 result;
     result.x = transform.m[4] * point.y + transform.m[0] * point.x
              + transform.m[8] * point.z + transform.m[12];
@@ -150,7 +150,7 @@ static Vec3 transformPoint(const Mat4& transform, const Vec3& point)
 }
 
 static Vec3 normalizedLikeEngine(const Vec3& value)
-{
+/* RECON: unverified */ {
     Vec3 result = value;
     const float lengthSq = value.z * value.z + value.y * value.y + value.x * value.x;
     if (fabsf(lengthSq - 1.0f) >= FLT_EPSILON)
@@ -178,7 +178,7 @@ namespace {
 bool checkRayEntersSphere(Vec3* outPosition, Vec3* outNormal,
                           const Vec3& start, const Vec3& end,
                           const Vec3& center, float radius)
-{
+/* RECON: unverified */ {
 #if DEDICATED && !defined(_MSC_VER)
     return soldier_ray_arithmetic::entersSphere(outPosition,outNormal,start,end,center,radius);
 #else
@@ -231,7 +231,7 @@ bool checkRayEntersSphere(Vec3* outPosition, Vec3* outNormal,
 
  
 SoldierResponsePhysics::SoldierResponsePhysics()
-{
+/* RECON: different 33:27744 33:62190 */ {
     zero(m_positionalAdjusts1);
     m_refCount = 1;
     zero(m_positionalAdjusts2);
@@ -253,7 +253,7 @@ SoldierResponsePhysics::SoldierResponsePhysics()
     m_isFloating = false;
 }
 
-SoldierResponsePhysics::~SoldierResponsePhysics() {}
+SoldierResponsePhysics::~SoldierResponsePhysics() /* RECON: different 33:50822 33:56578 */ {}
 
 void SoldierResponsePhysics::addRef()  { ++m_refCount; }
 int  SoldierResponsePhysics::getRef()  { return m_refCount; }
@@ -273,7 +273,7 @@ void* SoldierResponsePhysics::queryInterface(unsigned int iid) const
 
  
 void SoldierResponsePhysics::reset()
-{
+/* RECON: different 33:45089 */ {
     zero(m_positionalAdjusts1);
     zero(m_positionalAdjusts2);
     const bool was = m_byteFA;
@@ -294,7 +294,7 @@ unsigned int SoldierResponsePhysics::getClassID() const { return CID_SoldierResp
  
 void SoldierResponsePhysics::checkObjectVsObject(IObject* soldier, IObject* other,
                                                   float dt, bool  )
-{
+/* RECON: different 33:64039 */ {
     IResponsePhysics* const response = static_cast<IResponsePhysics*>(L::responsePhysics(other));
     if (!response)
         return;
@@ -352,7 +352,7 @@ void SoldierResponsePhysics::impulseOn(const Vec3&, const Vec3& b, const Vec3& c
  
  
 float SoldierResponsePhysics::internal_checkVsTerrain(float  , float scale)
-{
+/* RECON: different 33:26544 */ {
 #if DEDICATED && !defined(_MSC_VER)
     
 #endif
@@ -576,7 +576,7 @@ float SoldierResponsePhysics::internal_checkVsTerrain(float  , float scale)
  
 void SoldierResponsePhysics::internalImpulseOn(const Vec3& speed, const Vec3& normal, float depth,
                                                int ownMaterial, int otherMaterial, bool  )
-{
+/* RECON: different 33:46594 */ {
     if (!m_enabled)
         return;
 
@@ -683,14 +683,14 @@ void SoldierResponsePhysics::setCollisionChecked(unsigned int v)     { m_collisi
 unsigned int SoldierResponsePhysics::getCollisionChecked() const     { return m_collisionChecked2; }
 
 bool SoldierResponsePhysics::getIsIntersectingTerrain(Vec3& out) const
-{
+/* RECON: different 33:51527 */ {
     out = m_intersectingTerrainPoint;
     return m_isIntersectingTerrain;
 }
 
 unsigned char SoldierResponsePhysics::getPermanentGrip() const       { return m_permanentGrip; }
 void SoldierResponsePhysics::setPermanentGrip(unsigned char v)       { m_permanentGrip = v; }
-void SoldierResponsePhysics::setSurfacePositionalSpeed(const Vec3& v){ m_surfacePositionalSpeed = v; }
+void SoldierResponsePhysics::setSurfacePositionalSpeed(const Vec3& v)/* RECON: different 33:41965 */ { m_surfacePositionalSpeed = v; }
 const Vec3& SoldierResponsePhysics::getSurfacePositionalSpeed() const{ return m_surfacePositionalSpeed; }
 const Vec3& SoldierResponsePhysics::getPositionalAdjusts() const     { return m_positionalAdjusts1; }
 
@@ -699,7 +699,7 @@ const Vec3& SoldierResponsePhysics::getPositionalAdjusts() const     { return m_
  
  
 bool SoldierResponsePhysics::poseChangeTest(IObject* soldierObject, IObject* otherObject, float dt)
-{
+/* RECON: different 33:58054 */ {
     if (!m_enabled)
         return true;
 
@@ -774,7 +774,7 @@ bool SoldierResponsePhysics::poseChangeTest(IObject* soldierObject, IObject* oth
  
 bool SoldierResponsePhysics::testIfValidTransformation(const Mat4& transformation,
                                                         bool includeNoCollisionObjects)
-{
+/* RECON: different 33:42247 */ {
     std::vector<IObject*> objects(objectManager->getObjectTempVector());
     ObjectIgnoreInterfacePredicator predicator(
         0x1000100u + (includeNoCollisionObjects ? 8u : 0u), IID_IProjectileObject);
@@ -843,7 +843,7 @@ bool SoldierResponsePhysics::testIfValidTransformation(const Mat4& transformatio
  
 bool SoldierResponsePhysics::expandSoldierCollision(const Vec3& a, const Vec3& b, float f,
                                                     IObject* other, float g)
-{
+/* RECON: different 33:64685 */ {
     if (!m_enabled)
         return true;
     IResponsePhysics* response = static_cast<IResponsePhysics*>(L::responsePhysics(other));
@@ -871,7 +871,7 @@ bool SoldierResponsePhysics::soldierPoseChangeCheckVsSoldier(const Vec3&, const 
 bool SoldierResponsePhysics::soldierPoseChangeCheckVsMesh(const Vec3& start, const Vec3& end,
                                                            float radius, IObject* other,
                                                            float  )
-{
+/* RECON: different 33:42203 */ {
     if (!m_enabled)
         return true;
 
@@ -905,7 +905,7 @@ bool SoldierResponsePhysics::soldierPoseChangeCheckVsMesh(const Vec3& start, con
  
  
 void SoldierResponsePhysics::hitByMovingObject(const Vec3& speed)
-{
+/* RECON: different 33:21824 */ {
     Vec3 scaled;
     scaled.x = speed.x * *g_overrunImpactMod;
     scaled.y = speed.y * *g_overrunImpactMod;
@@ -916,7 +916,7 @@ void SoldierResponsePhysics::hitByMovingObject(const Vec3& speed)
  
  
 float SoldierResponsePhysics::getSoldierHeight(int* countOut, float* stepOut)
-{
+/* RECON: different 33:53553 */ {
     Soldier* const soldier = static_cast<Soldier*>(m_object);
     float height = soldier->getStandingHeight();                           
     const SoldierPose pose = soldier->getPose();                           
@@ -974,7 +974,7 @@ float SoldierResponsePhysics::getSoldierHeight(int* countOut, float* stepOut)
  
 void SoldierResponsePhysics::checkSoldierVsSoldier(IObject* firstObject, IObject* secondObject,
                                                     float  , float scale)
-{
+/* RECON: different 33:42552 */ {
     IPhysicsNode* const firstNode =
         static_cast<IPhysicsNode*>(L::physicsNode(firstObject));
     IPhysicsNode* const secondNode =
@@ -1082,7 +1082,7 @@ void SoldierResponsePhysics::checkSoldierVsSoldier(IObject* firstObject, IObject
 float SoldierResponsePhysics::checkSoldierVsMesh(IObject* soldierObject, IObject* otherObject,
                                                   float  , float scale,
                                                   bool useReturnedNormals)
-{
+/* RECON: different 33:59374 */ {
 #if DEDICATED && !defined(_MSC_VER)
     
     namespace arithmetic = soldier_contact_arithmetic;
@@ -1396,7 +1396,7 @@ float SoldierResponsePhysics::checkSoldierVsMesh(IObject* soldierObject, IObject
  
 void SoldierResponsePhysics::checkSoldierVsPoint(IObject* soldierObject,
                                                   IObject* projectileObject, float dt)
-{
+/* RECON: different 33:39701 */ {
     IPhysicsNode* const soldierNode =
         static_cast<IPhysicsNode*>(L::physicsNode(soldierObject));
     IPhysicsNode* const projectileNode =
@@ -1495,7 +1495,7 @@ void SoldierResponsePhysics::checkSoldierVsPoint(IObject* soldierObject,
  
 static void applyAccumulatedImpulse(IPhysicsNode* node, const Vec3& at, const Vec3& speedAdjust,
                                     float elasticity)
-{
+/* RECON: unverified */ {
 #if DEDICATED && !defined(_MSC_VER)
     if (!((drag_arithmetic::squared(soldier_contact_arithmetic::load(speedAdjust)))>((0))))
         return;
@@ -1523,7 +1523,7 @@ static void applyAccumulatedImpulse(IPhysicsNode* node, const Vec3& at, const Ve
  
  
 void SoldierResponsePhysics::solveImpulse(IPhysicsNode* node)
-{
+/* RECON: different 33:40603 */ {
     if (!m_enabled)
         return;
 
@@ -1707,7 +1707,7 @@ void SoldierResponsePhysics::solveImpulse(IPhysicsNode* node)
  
  
 void SoldierResponsePhysics::checkIfCrushedByVehicle()
-{
+/* RECON: different 33:50679 */ {
     std::vector<IObject*> objects(objectManager->getObjectTempVector());    
     ObjectIgnoreInterfacePredicator predicator(0x1000108u, IID_IProjectileObject);
 
@@ -1840,7 +1840,7 @@ void SoldierResponsePhysics::checkIfCrushedByVehicle()
  
  
 void SoldierResponsePhysics::addFriction(IPhysicsNode* node)
-{
+/* RECON: different 33:52606 */ {
     if (!m_enabled)
         return;
 

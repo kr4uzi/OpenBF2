@@ -1,4 +1,4 @@
-#line 1 "Game/Common/ClientVoteManager.cpp"
+/* RECON: partial 33:975 */ #line 1 "Game/Common/ClientVoteManager.cpp"
  
 
 #include "ClientVoteManager.h"
@@ -37,7 +37,7 @@ extern ClassManager* classManager;
 ClientVoteManager* ClientVoteManager::s_instance = 0;      
  
 int ClientVoteManager::getNumYesVotesCasted()
-{
+/* RECON: different 33:45934 */ {
     int count = 0;
     if (!world::playerManager) return count;
     const __typeof__(world::playerManager->getPlayers()) &players = world::playerManager->getPlayers();
@@ -48,7 +48,7 @@ int ClientVoteManager::getNumYesVotesCasted()
     return count;
 }
 int ClientVoteManager::getNumNoVotesCasted()
-{
+/* RECON: different 33:61051 */ {
     int count = 0;
     if (!world::playerManager) return count;
     const __typeof__(world::playerManager->getPlayers()) &players = world::playerManager->getPlayers();
@@ -87,7 +87,7 @@ ClientVoteManager::ClientVoteManager()
  
  
 ClientVoteManager* ClientVoteManager::getInstance()
-{
+/* RECON: different 33:11230 */ {
     if (!s_instance)
         s_instance = new ClientVoteManager();      
     return s_instance;
@@ -95,7 +95,7 @@ ClientVoteManager* ClientVoteManager::getInstance()
 
  
 void ClientVoteManager::release()
-{
+/* RECON: different 33:64581 */ {
     if (s_instance)
     {
         delete s_instance;
@@ -130,7 +130,7 @@ void ClientVoteManager::requestStateUpdate(int playerId)
  
  
 void ClientVoteManager::receiveVote(const VoteEvent& event)
-{
+/* RECON: different 33:45203 */ {
     if (isDedicated())
         return;
 #if !DEDICATED
@@ -271,7 +271,7 @@ bool ClientVoteManager::voteTypeRequiresTargetPlayer(Vote::VoteType type)
  
  
 bool ClientVoteManager::votePertainsToLocalClient(const VoteEvent& event)
-{
+/* RECON: different 33:62407 */ {
     switch (event.m_voteType)                                               
     {
     case Vote::VTMap:
@@ -295,7 +295,7 @@ bool ClientVoteManager::votePertainsToLocalClient(const VoteEvent& event)
  
  
 bool ClientVoteManager::participatesInVoting()
-{
+/* RECON: different 33:51329 */ {
     return world::playerManager
         && world::playerManager->getLocalHumanPlayer()->getParticipateInVoting();
 }
@@ -654,7 +654,7 @@ void ClientVoteManager::displayMessage(ClientVoteMessage message, bool evenIfNot
  
  
 bool ClientVoteManager::sendMutinyIssue()
-{
+/* RECON: different 33:49704 */ {
     if (!participatesInVoting() || !world::playerManager || m_dword04) return false;
     if (getDisallowedForTimePeriod()) {
         displayMessage(static_cast<ClientVoteMessage>(0), false);
@@ -681,7 +681,7 @@ bool ClientVoteManager::sendMutinyIssue()
  
  
 bool ClientVoteManager::sendKickIssue(int playerId)
-{
+/* RECON: different 33:66253 */ {
     if (!participatesInVoting() || !world::playerManager || m_dword04) return false;
     if (playerId == world::playerManager->getLocalHumanPlayer()->getId()) {
         displayMessage(static_cast<ClientVoteMessage>(2), false);
@@ -719,7 +719,7 @@ bool ClientVoteManager::sendKickIssue(int playerId)
  
  
 bool ClientVoteManager::sendMapIssue(int mapIndex)
-{
+/* RECON: different 33:19625 */ {
     if (!participatesInVoting() || !world::playerManager || m_dword04) return false;
     if (getDisallowedForTimePeriod()) {
         displayMessage(static_cast<ClientVoteMessage>(0), false);
@@ -743,7 +743,7 @@ bool ClientVoteManager::sendMapIssue(int mapIndex)
  
  
 bool ClientVoteManager::sendVote(Vote::VoteOption option)
-{
+/* RECON: different 33:32902 */ {
     if (!participatesInVoting() || !world::playerManager) return false;
     if ((m_dword04 == 2 || m_dword04 == 3)
         && m_dword08 == world::playerManager->getLocalHumanPlayer()->getId()) return false;
@@ -769,7 +769,7 @@ bool ClientVoteManager::sendVote(Vote::VoteOption option)
  
  
 void ClientVoteManager::resetActiveVote()
-{
+/* RECON: unverified */ {
     m_reminderTimer = 0.0f;                       
     m_promptTimer   = 0.0f;                       
     m_dword04       = 0;                          
@@ -789,7 +789,7 @@ void ClientVoteManager::resetActiveVote()
  
  
 void ClientVoteManager::setVotingParticipationStatus(bool participate)
-{
+/* RECON: unverified */ {
     VoteEvent* const event = new VoteEvent;       
     event->m_voteType   = 0;                      
     event->m_voteStatus = 8;                      
@@ -812,7 +812,7 @@ void ClientVoteManager::setVotingParticipationStatus(bool participate)
  
  
 void ClientVoteManager::update(float dt)
-{
+/* RECON: unverified */ {
     if (!world::playerManager)                                      
         return;
 
@@ -892,7 +892,7 @@ void ClientVoteManager::update(float dt)
  
  
 bool ClientVoteManager::votingEnabled()
-{
+/* RECON: unverified */ {
     if (!world::playerManager) return false;
      
     if (!world::playerManager->getLocalHumanPlayer()->getParticipateInVoting()) return false;
@@ -902,7 +902,7 @@ bool ClientVoteManager::votingEnabled()
  
  
 bool ClientVoteManager::voteIssueAllowed()
-{
+/* RECON: unverified */ {
     if (!world::playerManager) return false;
     if (!world::playerManager->getLocalHumanPlayer()->getParticipateInVoting()) return false;   
     if (!m_messagesEnabled) return false;                                         
@@ -911,7 +911,7 @@ bool ClientVoteManager::voteIssueAllowed()
 
  
 bool ClientVoteManager::getTeamVoteOnly()
-{
+/* RECON: unverified */ {
     if (!serverInfo) return true;
     return serverInfo->m_block.teamVoteOnly != 0;
 }

@@ -1,4 +1,4 @@
-#line 1 "Game/Persistence/PlayerUnlockInfo.h"
+/* RECON: partial */ #line 1 "Game/Persistence/PlayerUnlockInfo.h"
  
 #ifndef GAME_PERSISTENCE_PLAYERUNLOCKINFO_H
 #define GAME_PERSISTENCE_PLAYERUNLOCKINFO_H
@@ -20,7 +20,7 @@ public:
     virtual bool getRanked() = 0;
     virtual void setRanked(bool) = 0;
 protected:
-    ~IPlayerUnlockInfo() {}
+    ~IPlayerUnlockInfo() /* RECON: unverified */ {}
 };
 class PlayerUnlockInfo : public IPlayerUnlockInfo, public HTTPRequest
 {

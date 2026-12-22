@@ -1,4 +1,4 @@
-#line 1 "Menu/IMenuLogic.h"
+/* RECON: partial */ #line 1 "Menu/IMenuLogic.h"
  
  
 
@@ -39,7 +39,7 @@ public:
     virtual void         onMouseButtonDown() = 0;            
     virtual void         onMouseButtonUp() = 0;              
     virtual void         onMouseDoubleClick() = 0;           
-    virtual ~IMenuLogic() {}                                 
+    virtual ~IMenuLogic() /* RECON: unverified */ {}                                 
 };                                                           
                                                              
 

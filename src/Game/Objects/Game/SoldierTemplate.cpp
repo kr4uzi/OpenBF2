@@ -1,4 +1,4 @@
-#line 1 "Game/Objects/Game/SoldierTemplate.cpp"
+/* RECON: partial 33:1623 */ #line 1 "Game/Objects/Game/SoldierTemplate.cpp"
  
  
  
@@ -25,7 +25,7 @@ int SoldierTemplate::m_debugCharacterMode;
  
  
 SoldierTemplate::~SoldierTemplate()
-{
+/* RECON: different 33:39401 33:49962 33:55710 */ {
     releaseAnimation();
 }
 
@@ -54,7 +54,7 @@ int SoldierTemplate::release()
  
  
 void SoldierTemplate::resolveTemplateCache() const
-{
+/* RECON: unverified */ {
     if (!m_unresolved208)
         m_unresolved208 = objectTemplateManager->getTemplate(m_unresolved204);
 }
@@ -68,7 +68,7 @@ void SoldierTemplate::templateInitialize()
  
  
 void* SoldierTemplate::queryInterface(unsigned int iid) const
-{
+/* RECON: different 33:45472 */ {
     if (iid == IID_ISoldierTemplate)
         return static_cast<ISoldierTemplate*>(const_cast<SoldierTemplate*>(this));
     return BundleTemplate::queryInterface(iid);
@@ -76,20 +76,20 @@ void* SoldierTemplate::queryInterface(unsigned int iid) const
 
  
 void SoldierTemplate::setNameTagOffset(Vec3 value)
-{
+/* RECON: different 33:30437 */ {
     m_nameTagOffset = value;
 }
 
  
 void SoldierTemplate::setRidingWithOffset(Vec3 value)
-{
+/* RECON: different 33:50209 */ {
     m_ridingWithOffset = value;
 }
 
  
  
 bool SoldierTemplate::makeScript(io::IStream*)
-{
+/* RECON: different 33:53110 */ {
      
      
      
@@ -103,7 +103,7 @@ bool SoldierTemplate::makeScript(io::IStream*)
  
 void SoldierTemplate::setSkeletonCollisionBone(const std::string& name, int material,
                                                 const Vec3& offset, float radius, float length)
-{
+/* RECON: different 33:37114 */ {
     if (m_skeleton3P)
         m_skeleton3P->setSkeletonCollisionBone(name, material, offset, radius, length);
 }
@@ -111,3 +111,5 @@ void SoldierTemplate::setSkeletonCollisionBone(const std::string& name, int mate
 }  
 }  
 }  
+/* RECON: missing 33:53745 dice::hfe::world::SoldierTemplate::queryImplementation */
+/* RECON: missing 33:54897 dice::hfe::world::SoldierTemplate::getClassID */

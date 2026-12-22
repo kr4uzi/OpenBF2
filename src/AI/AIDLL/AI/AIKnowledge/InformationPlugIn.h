@@ -1,4 +1,4 @@
-#line 1 "AI/AIDLL/AI/AIKnowledge/InformationPlugIn.h"
+/* RECON: partial */ #line 1 "AI/AIDLL/AI/AIKnowledge/InformationPlugIn.h"
  
  
  
@@ -12,7 +12,7 @@ class Information;
 class InformationPlugIn
 {
 public:
-    virtual ~InformationPlugIn() {}            
+    virtual ~InformationPlugIn() /* RECON: unverified */ {}            
     virtual int getType() = 0;                 
     virtual void setTime() = 0;                
     virtual void setTime(double time) = 0;     

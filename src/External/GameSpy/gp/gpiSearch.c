@@ -1,4 +1,4 @@
-#line 1 "External/GameSpy/gp/gpiSearch.c"
+/* RECON: partial 33:5343 */ #line 1 "External/GameSpy/gp/gpiSearch.c"
 /*
 gpiSearch.c
 GameSpy Presence SDK 
@@ -38,7 +38,7 @@ gpiStartProfileSearch(
   GPConnection * connection,
   GPIOperation * operation
 )
-{
+/* RECON: unverified */ {
 	GPISearchData * data = (GPISearchData*)operation->data;
 	int rcode;
 	struct sockaddr_in address;
@@ -111,7 +111,7 @@ gpiInitSearchData(
   GPISearchData ** searchData,
   int type
 )
-{
+/* RECON: different 33:5344 */ {
 	GPISearchData * data;
 
 	// Init the data.
@@ -148,7 +148,7 @@ gpiStartSearch(
   GPCallback callback,
   void * param
 )
-{
+/* RECON: different 33:5345 */ {
 	GPIOperation * operation;
 	GPIConnection * iconnection = (GPIConnection*)*connection;
 
@@ -186,7 +186,7 @@ gpiProfileSearch(
   GPCallback callback,
   void * param
 )
-{
+/* RECON: different 33:47614 */ {
 	GPISearchData * data;
 
 	// Error check.
@@ -248,7 +248,7 @@ gpiProfileSearchUniquenick(
   GPCallback callback,
   void * param
 )
-{
+/* RECON: unverified */ {
 	GPISearchData * data;
 
 	// Error check.
@@ -288,7 +288,7 @@ gpiIsValidEmail(
   GPCallback callback,
   void * param
 )
-{
+/* RECON: different 33:39165 */ {
 	GPISearchData * data;
 
 	// Error check.
@@ -321,7 +321,7 @@ gpiGetUserNicks(
   GPCallback callback,
   void * param
 )
-{
+/* RECON: different 33:42883 */ {
 	GPISearchData * data;
 
 	// Error check.
@@ -356,7 +356,7 @@ gpiFindPlayers(
   GPCallback callback,
   void * param
 )
-{
+/* RECON: different 33:20768 */ {
 	GPISearchData * data;
 
 	// Init the data.
@@ -383,7 +383,7 @@ GPResult gpiCheckUser(
   GPCallback callback,
   void * param
 )
-{
+/* RECON: different 33:29609 */ {
 	GPISearchData * data;
 
 	// Init the data.
@@ -416,7 +416,7 @@ GPResult gpiNewUser(
   GPCallback callback,
   void * param
 )
-{
+/* RECON: different 33:33797 */ {
 	GPISearchData * data;
 
 	// Init the data.
@@ -445,7 +445,7 @@ GPResult gpiOthersBuddy(
   GPCallback callback,
   void * param
 )
-{
+/* RECON: different 33:62236 */ {
 	GPISearchData * data;
 
 	// Init the data.
@@ -467,7 +467,7 @@ GPResult gpiOthersBuddyList(
 	GPCallback callback,
 	void * param
 )
-{
+/* RECON: unverified */ {
 	GPISearchData * data;
 
 
@@ -511,7 +511,7 @@ gpiProcessSearch(
   GPConnection * connection,
   GPIOperation * operation
 )
-{
+/* RECON: unverified */ {
 	int state;
 	GPISearchData * data;
 	char key[512];
@@ -1603,7 +1603,7 @@ GPResult
 gpiProcessSearches(
   GPConnection * connection
 )
-{
+/* RECON: different 33:46580 */ {
 	GPIConnection * iconnection = (GPIConnection*)*connection;
 	GPIOperation ** searchList;
 	GPIOperation * operation;

@@ -1,4 +1,4 @@
-#line 1 "Game/Objects/Game/ForceObject.cpp"
+/* RECON: partial 33:2704 */ #line 1 "Game/Objects/Game/ForceObject.cpp"
 #if defined(_MSC_VER) && !defined(_M_IX86)
 #include "../../../Platform/NumericPolicyCheck.h"
 #endif
@@ -35,11 +35,11 @@ ForceObject::ForceObject(const ForceObjectTemplate* objectTemplate)
     , m_input(0.0f)                                                                   
     , m_dword140(0)                                                                   
     , m_dword144(-1)                                                                  
-{
+/* RECON: different 33:32815 33:68307 */ {
     updateFlags(0x800u, 0u);
 }
 
-ForceObject::~ForceObject() {}                                                        
+ForceObject::~ForceObject() /* RECON: different 33:48288 33:67933 */ {}                                                        
 
 
 void ForceObject::disableCachedObject()
@@ -70,7 +70,7 @@ void ForceObject::handlePlayerInput(IPlayer*, const io::PlayerInput& input, floa
  
  
 void ForceObject::handleUpdate(float, unsigned int)
-{
+/* RECON: different 33:47760 */ {
 #if DEDICATED && !defined(_MSC_VER)
      
     if (m_template->onlyWhenOccupied) {
@@ -268,7 +268,7 @@ void ForceObject::handleUpdate(float, unsigned int)
  
  
 void ForceObject::addRotationalAcceleration(const Vec3& acceleration)
-{
+/* RECON: different 33:36079 */ {
     IObject* const root = getRootParent(this);
     IPhysicsNode* const node = static_cast<IPhysicsNode*>(
         object_detail::LayoutAccess::physicsNode(root));
@@ -299,3 +299,9 @@ void ForceObject::addRotationalAcceleration(const Vec3& acceleration)
 }  
 }  
 }  
+/* RECON: missing 33:18830 dice::hfe::world::ForceObjectTemplate::getClassID */
+/* RECON: missing 33:21150 _ZThn8_N4dice3hfe5world19ForceObjectTemplate10makeScriptEPNS0_2io7IStreamE */
+/* RECON: missing 33:29684 dice::hfe::world::ForceObjectTemplate::createObject */
+/* RECON: missing 33:31701 dice::hfe::world::ForceObjectTemplate::~ForceObjectTemplate */
+/* RECON: missing 33:65629 dice::hfe::world::ForceObjectTemplate::queryImplementation */
+/* RECON: missing 33:66241 dice::hfe::world::ForceObjectTemplate::~ForceObjectTemplate */

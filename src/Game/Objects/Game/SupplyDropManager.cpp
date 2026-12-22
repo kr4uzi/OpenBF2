@@ -1,4 +1,4 @@
-#line 1 "Game/Objects/Game/SupplyDropManager.cpp"
+/* RECON: partial 33:1637 */ #line 1 "Game/Objects/Game/SupplyDropManager.cpp"
  
 
 #include "SupplyDropManager.h"
@@ -41,18 +41,18 @@ SupplyDropManager::SupplyDropManager()
 }
 
 SupplyDropManager::~SupplyDropManager()
-{
+/* RECON: unverified */ {
 }
 
 SupplyDropManager* SupplyDropManager::Instance()
-{
+/* RECON: unverified 33:45589 */ {
     if (!m_pInstance)
         m_pInstance = new SupplyDropManager();                
     return m_pInstance;
 }
 
 void SupplyDropManager::Release()
-{
+/* RECON: different 33:31938 */ {
     if (m_pInstance)
     {
         delete m_pInstance;                                   
@@ -61,7 +61,7 @@ void SupplyDropManager::Release()
 }
 
 int SupplyDropManager::reset()
-{
+/* RECON: different 33:66178 */ {
     m_dropTimers.clear();                                     
     m_lastDropTimes[1] = 0.0f;                                
     m_lastDropTimes[0] = 0.0f;                                
@@ -72,7 +72,7 @@ int SupplyDropManager::reset()
  
  
 bool SupplyDropManager::requestSupplyDrop(unsigned char team, Vec2& where)
-{
+/* RECON: different 33:20794 */ {
     const unsigned char index = static_cast<unsigned char>(team - 1);
     if (index > 1)
         return false;
@@ -94,7 +94,7 @@ bool SupplyDropManager::requestSupplyDrop(unsigned char team, Vec2& where)
 }
 
 bool SupplyDropManager::spawnSupplyDrop(unsigned char team, const Vec2& where)
-{
+/* RECON: different 33:45783 */ {
     Vec3 position( where.x, 500.0f, where.y );
     IHeightmapCluster* const cluster = static_cast<IHeightmapCluster*>(heightmapCluster);
 
@@ -122,7 +122,7 @@ bool SupplyDropManager::spawnSupplyDrop(unsigned char team, const Vec2& where)
 }
 
 bool SupplyDropManager::spawnSupplyDrop(unsigned char team, const Vec3& where)
-{
+/* RECON: different 33:35645 */ {
     const std::string templateName("supply_crate");
     IObjectTemplate* const objectTemplate = objectTemplateManager->getTemplate(templateName);
     const Vec3 rotation( 0.0f, 0.0f, 0.0f );
@@ -137,7 +137,7 @@ bool SupplyDropManager::spawnSupplyDrop(unsigned char team, const Vec3& where)
 }
 
 void SupplyDropManager::reportSupplyDrop(unsigned char team, const Vec3& where)
-{
+/* RECON: different 33:22462 */ {
     IPlayer* const localHuman = playerManager->getLocalHumanPlayer();
     const std::list<IPlayer*>& players = playerManager->getPlayers(team);
     Vec3 payload = where;
@@ -161,7 +161,7 @@ void SupplyDropManager::reportSupplyDrop(unsigned char team, const Vec3& where)
 }
 
 bool SupplyDropManager::collidedWithSpawningObject(IObject* object)
-{
+/* RECON: different 33:43751 */ {
     if (!object)
         return false;
 
@@ -195,7 +195,7 @@ bool SupplyDropManager::disableChute(IObject*, IObject* chute)
 }
 
 bool SupplyDropManager::handleSuppliesLanding(IObject* supplyObject, IObject* collidedWith)
-{
+/* RECON: different 33:59047 */ {
     if (!supplyObject)
         return false;
      
@@ -235,7 +235,7 @@ bool SupplyDropManager::handleSuppliesLanding(IObject* supplyObject, IObject* co
 }
 
 bool SupplyDropManager::destroyCrate(IObject* crate)
-{
+/* RECON: unverified 33:60660 */ {
     if (!crate)
         return false;
     removeCrate(static_cast<int>(crate->getObjectId()));
@@ -243,7 +243,7 @@ bool SupplyDropManager::destroyCrate(IObject* crate)
 }
 
 bool SupplyDropManager::addCrate(int id)
-{
+/* RECON: different 33:38428 */ {
     if (m_dropTimers.find(id) != m_dropTimers.end())
         return false;
     m_dropTimers.insert(std::make_pair(id, static_cast<float>(g_system->getExactTime())));
@@ -251,7 +251,7 @@ bool SupplyDropManager::addCrate(int id)
 }
 
 bool SupplyDropManager::removeCrate(int id)
-{
+/* RECON: different 33:39026 */ {
     std::map<int, float>::iterator it = m_dropTimers.find(id);
     if (it == m_dropTimers.end())
         return false;
@@ -260,7 +260,7 @@ bool SupplyDropManager::removeCrate(int id)
 }
 
 void SupplyDropManager::update()
-{
+/* RECON: different 33:18628 */ {
     for (std::map<int, float>::iterator it = m_dropTimers.begin(); it != m_dropTimers.end();)
     {
         std::map<int, float>::iterator current = it;

@@ -1,4 +1,4 @@
-#line 1 "Game/Objects/IControlPointTemplate.h"
+/* RECON: partial */ #line 1 "Game/Objects/IControlPointTemplate.h"
  
  
  
@@ -90,7 +90,7 @@ public:
     virtual Vec2  getMinimapNameOffset() = 0;                                  
 
 protected:
-    ~IControlPointTemplate() {}
+    ~IControlPointTemplate() /* RECON: unverified */ {}
 };
 
 }  

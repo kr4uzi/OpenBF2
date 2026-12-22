@@ -1,4 +1,4 @@
-#line 1 "Game/Objects/Game/OverheadCamera.cpp"
+/* RECON: partial 33:1808 */ #line 1 "Game/Objects/Game/OverheadCamera.cpp"
  
 
 #include "OverheadCamera.h"
@@ -38,7 +38,7 @@ float* const g_overheadCameraAcceleration =
  
 OverheadCamera::OverheadCamera(const OverheadCameraTemplate* objectTemplate)
     : Bundle(objectTemplate)
-{
+/* RECON: different 33:28204 33:65139 */ {
     m_refCount = 1;                               
      
      
@@ -67,7 +67,7 @@ OverheadCamera::OverheadCamera(const OverheadCameraTemplate* objectTemplate)
 
  
  
-OverheadCamera::~OverheadCamera() {}
+OverheadCamera::~OverheadCamera() /* RECON: different 33:32539 33:55206 */ {}
 
 void OverheadCamera::addRef()  { ++m_refCount; }
 int  OverheadCamera::getRef()  { return m_refCount; }
@@ -80,7 +80,7 @@ int  OverheadCamera::release()
 
  
 void* OverheadCamera::queryInterface(unsigned int iid) const
-{
+/* RECON: different 33:16009 */ {
     if (iid == IID_IBase || iid == world::IID_IObject)
         return const_cast<OverheadCamera*>(this);
     if (iid == world::IID_ICameraObject)
@@ -108,7 +108,7 @@ void OverheadCamera::destroy(bool force)
 
  
 void OverheadCamera::initNetworkableComp()
-{
+/* RECON: different 33:16838 */ {
     const OverheadCameraTemplate* templ = static_cast<const OverheadCameraTemplate*>(m_template);
     if (templ && templ->getNetworkableInfo().compare("") != 0)
         setNetworkableComp(this, CID_OverheadCameraNetworkable);
@@ -117,7 +117,7 @@ void OverheadCamera::initNetworkableComp()
  
 void OverheadCamera::handlePlayerInput(IPlayer* player, const io::PlayerInput& input,
                                        float a, unsigned int b)
-{
+/* RECON: different 33:64922 */ {
     if ((!gameLogic || gameLogic->isServer()) && !getParent())
         handlePlayerInputDefault(player, input, a, b);
 }
@@ -126,7 +126,7 @@ void OverheadCamera::handlePlayerInput(IPlayer* player, const io::PlayerInput& i
  
 void OverheadCamera::handlePlayerInputDefault(IPlayer*, const io::PlayerInput& input,
                                               float deltaTime, unsigned int)
-{
+/* RECON: different 33:55857 */ {
     if ((gameLogic && !gameLogic->isServer())
         || (!m_enabled && gameLogic->getGameStatus() != GameStatus_Paused))
         return;
@@ -207,7 +207,7 @@ void OverheadCamera::handlePlayerInputDefault(IPlayer*, const io::PlayerInput& i
  
  
 void OverheadCamera::pan(float dx, float dz, float dt)
-{
+/* RECON: different 33:15106 */ {
     if (gameLogic && !gameLogic->isServer())
         return;
 
@@ -289,7 +289,7 @@ void OverheadCamera::pan(float dx, float dz, float dt)
 
  
 bool OverheadCamera::forceSetPosition(const Vec3& pos)
-{
+/* RECON: different 33:19555 */ {
     if (gameLogic && !gameLogic->isServer())
         return false;
     IObject* root = const_cast<IObject*>(getRootParent(this));
@@ -303,7 +303,7 @@ bool OverheadCamera::forceSetPosition(const Vec3& pos)
  
  
 bool OverheadCamera::requestNewPosition(const Vec3& pos)
-{
+/* RECON: different 33:67243 */ {
      
      
     if (game->queryInterface(IID_IGameServer))
@@ -318,10 +318,10 @@ bool OverheadCamera::requestNewPosition(const Vec3& pos)
 }
 
 float OverheadCamera::getMaxSpeed() const
-{ return m_speedScale * static_cast<const OverheadCameraTemplate*>(m_template)->m_speed; }
+/* RECON: different 33:63589 */ { return m_speedScale * static_cast<const OverheadCameraTemplate*>(m_template)->m_speed; }
 #if DEDICATED && !defined(_MSC_VER)
 float OverheadCamera::getMaxSpeedExtended() const
-{
+/* RECON: unverified */ {
      
     return (((m_speedScale))*((static_cast<const OverheadCameraTemplate*>(m_template)->m_speed)));
 }
@@ -360,7 +360,7 @@ int  OverheadCamera::getPcoId() { return 0; }
 void OverheadCamera::handleExplosion(float) {}
 float OverheadCamera::getShakeFactor() const { return 0.0f; }
 bool OverheadCamera::getIsUnderwater() const { return false; }
-float OverheadCamera::getNormalizedUnderwaterTime() const { return 0.0f; }
+float OverheadCamera::getNormalizedUnderwaterTime() const /* RECON: different 33:31894 */ { return 0.0f; }
 float OverheadCamera::getActiveFOV() const
 {
     const OverheadCameraTemplate* t = static_cast<const OverheadCameraTemplate*>(m_template);
@@ -378,3 +378,25 @@ bool OverheadCamera::isOverheadCamera() const { return true; }
 }  
 }  
 }  
+/* RECON: missing 33:12913 _ZThn8_N4dice3hfe5world22OverheadCameraTemplate6addRefEv */
+/* RECON: missing 33:13586 dice::hfe::world::OverheadCameraTemplate::getClassID */
+/* RECON: missing 33:13604 dice::hfe::world::OverheadCameraTemplate::createObject */
+/* RECON: missing 33:15341 _ZThn48_N4dice3hfe5world22OverheadCameraTemplate6addRefEv */
+/* RECON: missing 33:18966 _ZThn356_N4dice3hfe5world22OverheadCameraTemplate6addRefEv */
+/* RECON: missing 33:23935 _ZThn356_NK4dice3hfe5world22OverheadCameraTemplate14queryInterfaceEj */
+/* RECON: missing 33:27421 dice::hfe::world::OverheadCameraTemplate::~OverheadCameraTemplate */
+/* RECON: missing 33:27714 dice::hfe::world::OverheadCameraTemplate::getRef */
+/* RECON: missing 33:36751 _ZThn48_N4dice3hfe5world22OverheadCameraTemplate7releaseEv */
+/* RECON: missing 33:37203 _ZThn8_N4dice3hfe5world22OverheadCameraTemplate10makeScriptEPNS0_2io7IStreamE */
+/* RECON: missing 33:38687 dice::hfe::world::OverheadCameraTemplate::addRef */
+/* RECON: missing 33:38864 _ZThn48_N4dice3hfe5world22OverheadCameraTemplate6getRefEv */
+/* RECON: missing 33:41254 _ZThn356_N4dice3hfe5world22OverheadCameraTemplate6getRefEv */
+/* RECON: missing 33:45859 dice::hfe::world::OverheadCameraTemplate::queryInterface */
+/* RECON: missing 33:48721 _ZThn48_NK4dice3hfe5world22OverheadCameraTemplate14queryInterfaceEj */
+/* RECON: missing 33:48768 _ZThn8_N4dice3hfe5world22OverheadCameraTemplate7releaseEv */
+/* RECON: missing 33:58423 dice::hfe::world::OverheadCameraTemplate::release */
+/* RECON: missing 33:59137 dice::hfe::world::OverheadCameraTemplate::~OverheadCameraTemplate */
+/* RECON: missing 33:59870 _ZThn8_N4dice3hfe5world22OverheadCameraTemplate6getRefEv */
+/* RECON: missing 33:60529 _ZThn8_NK4dice3hfe5world22OverheadCameraTemplate14queryInterfaceEj */
+/* RECON: missing 33:64796 _ZThn356_N4dice3hfe5world22OverheadCameraTemplate7releaseEv */
+/* RECON: missing 33:66046 dice::hfe::world::OverheadCameraTemplate::queryImplementation */

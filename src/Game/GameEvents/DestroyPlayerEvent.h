@@ -1,4 +1,4 @@
-#line 1 "Game/GameEvents/DestroyPlayerEvent.h"
+/* RECON: partial */ #line 1 "Game/GameEvents/DestroyPlayerEvent.h"
  
 
 #ifndef GAME_GAMEEVENTS_DESTROYPLAYEREVENT_H      
@@ -13,8 +13,8 @@ class DestroyPlayerEvent : public GameEvent
 {
 public:
     explicit DestroyPlayerEvent(int playerId);                
-    DestroyPlayerEvent() : m_playerId(0) {}                   
-    virtual ~DestroyPlayerEvent() {}
+    DestroyPlayerEvent() : m_playerId(0) /* RECON: unverified */ {}                   
+    virtual ~DestroyPlayerEvent() /* RECON: unverified */ {}
 
     virtual int  getType() const;                             
     virtual void executeClient();

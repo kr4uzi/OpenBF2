@@ -1,4 +1,4 @@
-#line 1 "Game/Common/CreateObjectEvent.h"
+/* RECON: partial */ #line 1 "Game/Common/CreateObjectEvent.h"
  
  
  
@@ -24,7 +24,7 @@ public:
                       const Vec3& position, const Vec3& rotation);
     CreateObjectEvent(unsigned int templateId, unsigned short networkableId, unsigned int mode,
                       int defaultTeam);                               
-    virtual ~CreateObjectEvent() {}                                   
+    virtual ~CreateObjectEvent() /* RECON: different 33:33120 33:50783 */ {}                                   
 
     virtual int  getType() const;                                     
     virtual void logInfo(bool, int);                                  
@@ -51,7 +51,7 @@ public:
 
     CreateKitEvent(unsigned int kitTemplateId, unsigned short networkableId, unsigned int creationIndex,
                    int chosenUnlockLevel, const Vec3& position);
-    virtual ~CreateKitEvent() {}
+    virtual ~CreateKitEvent() /* RECON: different 33:18099 33:38768 */ {}
 
     virtual int  getType() const;                                     
     virtual void logInfo(bool, int);                                  

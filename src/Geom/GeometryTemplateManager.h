@@ -1,4 +1,4 @@
-#line 1 "Geom/GeometryTemplateManager.h"
+/* RECON: partial */ #line 1 "Geom/GeometryTemplateManager.h"
  
  
 
@@ -79,7 +79,7 @@ public:
     virtual GeometryTemplateRegistry* getTemplateRegistry() = 0;            
 
 protected:
-    ~IGeometryTemplateManager() {}
+    ~IGeometryTemplateManager() /* RECON: unverified */ {}
 };
 
  

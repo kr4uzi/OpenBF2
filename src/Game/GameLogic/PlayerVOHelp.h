@@ -1,4 +1,4 @@
-#line 1 "Game/GameLogic/PlayerVOHelp.h"
+/* RECON: partial */ #line 1 "Game/GameLogic/PlayerVOHelp.h"
  
 #ifndef GAME_GAMELOGIC_PLAYERVOHELP_H
 #define GAME_GAMELOGIC_PLAYERVOHELP_H
@@ -17,7 +17,7 @@ namespace hud { class HudAmmo; }
 struct PlayerVOHelp
 {
     PlayerVOHelp();
-    ~PlayerVOHelp() {}  
+    ~PlayerVOHelp() /* RECON: unverified */ {}  
     void enable(bool value);
     void disableMessage(int id, bool value);
     bool messagePlayed(int id) const;

@@ -1,4 +1,4 @@
-#line 1 "Game/Objects/IObjectTemplate.cpp"
+/* RECON: partial 33:2990 */ #line 1 "Game/Objects/IObjectTemplate.cpp"
  
  
  
@@ -17,7 +17,7 @@ IObjectTemplate::IObjectTemplate()
 
  
 IObjectTemplate::~IObjectTemplate()
-{
+/* RECON: different 33:17961 33:26840 33:52974 */ {
     WeakPtr<IObjectTemplate>::Ctrl* control =
         static_cast<WeakPtr<IObjectTemplate>::Ctrl*>(m_weakRef);
     if (control)
@@ -30,7 +30,7 @@ IObjectTemplate::~IObjectTemplate()
 
  
 WeakPtr<IObjectTemplate> IObjectTemplate::getWeakPtr()
-{
+/* RECON: different 33:57588 */ {
     typedef WeakPtr<IObjectTemplate> TemplateWeakPtr;
     TemplateWeakPtr::Ctrl* control = static_cast<TemplateWeakPtr::Ctrl*>(m_weakRef);
     if (!control)

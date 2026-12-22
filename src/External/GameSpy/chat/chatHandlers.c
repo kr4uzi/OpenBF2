@@ -1,4 +1,4 @@
-#line 1 "External/GameSpy/chat/chatHandlers.c"
+/* RECON: partial 33:4815 */ #line 1 "External/GameSpy/chat/chatHandlers.c"
 /*
 GameSpy Chat SDK 
 Dan "Mr. Pants" Schoenblum
@@ -340,7 +340,7 @@ int numServerMessageTypes = (sizeof(serverMessageTypes) / sizeof(ciServerMessage
 ** FUNCTIONS **
 **************/
 static ciServerMessageFilter * ciFindFilter(CHAT chat, int numMatches, ciFilterMatch * matches)
-{
+/* RECON: different 33:4829 */ {
 	int i;
 	const char * name;
 	const char * name2;
@@ -378,7 +378,7 @@ static ciServerMessageFilter * ciFindFilter(CHAT chat, int numMatches, ciFilterM
 }
 
 static ciServerMessageFilter * ciFindGetKeyFilter(CHAT chat, const char * channel)
-{
+/* RECON: unverified */ {
 	GETKEYData * data;
 	ciServerMessageFilter * filter;
 	CONNECTION;
@@ -400,7 +400,7 @@ static ciServerMessageFilter * ciFindGetKeyFilter(CHAT chat, const char * channe
 }
 
 static void ciDestroyFilter(ciServerMessageFilter * filter)
-{
+/* RECON: unverified */ {
 	assert(filter != NULL);
 
 	gsifree(filter->data);
@@ -410,7 +410,7 @@ static void ciDestroyFilter(ciServerMessageFilter * filter)
 }
 
 static void ciRemoveFilter(CHAT chat, ciServerMessageFilter * filter)
-{
+/* RECON: different 33:4822 */ {
 	ciServerMessageFilter * pcurr;
 	ciServerMessageFilter * pprev = NULL;
 	CONNECTION;
@@ -444,7 +444,7 @@ static void ciRemoveFilter(CHAT chat, ciServerMessageFilter * filter)
 // Calls the callback, if not NULL, then removes the filter.
 ////////////////////////////////////////////////////////////
 static void ciFinishFilter(CHAT chat, ciServerMessageFilter * filter, void * params)
-{
+/* RECON: different 33:4833 */ {
 	int i;
 
 	assert(filter);
@@ -618,7 +618,7 @@ static void ciFinishFilter(CHAT chat, ciServerMessageFilter * filter, void * par
 // Called when a filter times out to deal with calling the failed callback.
 ///////////////////////////////////////////////////////////////////////////
 static void ciFilterTimedout(CHAT chat, ciServerMessageFilter * filter)
-{
+/* RECON: different 33:4849 */ {
 	assert(filter);
 	ASSERT_TYPE(filter->type);
 	
@@ -803,7 +803,7 @@ static void ciFilterTimedout(CHAT chat, ciServerMessageFilter * filter)
 }
 
 void ciFilterThink(CHAT chat)
-{
+/* RECON: different 33:60966 */ {
 	ciServerMessageFilter * filter;
 	ciServerMessageFilter * pnext;
 	gsi_time now;
@@ -825,7 +825,7 @@ void ciFilterThink(CHAT chat)
 
 #line 810
 int ciGetNextID(CHAT chat)
-{
+/* RECON: different 33:21133 */ {
 	int rcode;
 	CONNECTION;
 
@@ -844,7 +844,7 @@ int ciGetNextID(CHAT chat)
 }
 
 CHATBool ciCheckFiltersForID(CHAT chat, int ID)
-{
+/* RECON: different 33:41463 */ {
 	ciServerMessageFilter * filter;
 	CONNECTION;
 
@@ -864,7 +864,7 @@ CHATBool ciCheckFiltersForID(CHAT chat, int ID)
 }
 
 void ciCleanupFilters(CHAT chat)
-{
+/* RECON: different 33:65375 */ {
 	CONNECTION;
 
 	while(connection->filterList)
@@ -872,7 +872,7 @@ void ciCleanupFilters(CHAT chat)
 }
 
 static int ciAddFilter(CHAT chat, int type, const char * name, const char * name2, void * callback, void * callback2, void * param, void * data)
-{
+/* RECON: different 33:4827 */ {
 	ciServerMessageFilter * filter;
 	CONNECTION;
 
@@ -913,7 +913,7 @@ static int ciAddFilter(CHAT chat, int type, const char * name, const char * name
 }
 
 int ciAddLISTFilter(CHAT chat, chatEnumChannelsCallbackEach callbackEach, chatEnumChannelsCallbackAll callbackAll, void * param)
-{
+/* RECON: different 33:10390 */ {
 	LISTData * data = (LISTData *)gsimalloc(sizeof(LISTData));
 	if(data == NULL)
 		return 0; //ERRCON
@@ -923,7 +923,7 @@ int ciAddLISTFilter(CHAT chat, chatEnumChannelsCallbackEach callbackEach, chatEn
 }
 
 int ciAddJOINFilter(CHAT chat, const char * channel, chatEnterChannelCallback callback, void * param, chatChannelCallbacks * callbacks, const char * password)
-{
+/* RECON: different 33:30678 */ {
 	int rcode;
 	JOINData * data;
 
@@ -945,12 +945,12 @@ int ciAddJOINFilter(CHAT chat, const char * channel, chatEnterChannelCallback ca
 }
 
 int ciAddTOPICFilter(CHAT chat, const char * channel, chatGetChannelTopicCallback callback, void * param)
-{
+/* RECON: different 33:17068 */ {
 	return ciAddFilter(chat, TYPE_TOPIC, channel, NULL, (void*)callback, NULL, param, NULL);
 }
 
 int ciAddNAMESFilter(CHAT chat, const char * channel, chatEnumUsersCallback callback, void * param)
-{
+/* RECON: different 33:18871 */ {
 	NAMESData * data = (NAMESData *)gsimalloc(sizeof(NAMESData));
 	if(data == NULL)
 		return 0; //ERRCON
@@ -960,7 +960,7 @@ int ciAddNAMESFilter(CHAT chat, const char * channel, chatEnumUsersCallback call
 }
 
 int ciAddWHOISFilter(CHAT chat, const char * user, chatGetUserInfoCallback callback, void * param)
-{
+/* RECON: different 33:30921 */ {
 	int rcode;
 	WHOISData * data = (WHOISData *)gsimalloc(sizeof(WHOISData));
 	if(data == NULL)
@@ -974,27 +974,27 @@ int ciAddWHOISFilter(CHAT chat, const char * user, chatGetUserInfoCallback callb
 }
 
 int ciAddWHOFilter(CHAT chat, const char * user, chatGetBasicUserInfoCallback callback, void * param)
-{
+/* RECON: different 33:46027 */ {
 	return ciAddFilter(chat, TYPE_WHO, user, NULL, (void*)callback, NULL, param, NULL);
 }
 
 int ciAddCWHOFilter(CHAT chat, const char * channel, chatGetChannelBasicUserInfoCallback callback, void * param)
-{
+/* RECON: different 33:42990 */ {
 	return ciAddFilter(chat, TYPE_CWHO, channel, NULL, (void*)callback, NULL, param, NULL);
 }
 
 int ciAddCMODEFilter(CHAT chat, const char * channel, chatGetChannelModeCallback callback, void * param)
-{
+/* RECON: different 33:11960 */ {
 	return ciAddFilter(chat, TYPE_CMODE, channel, NULL, (void*)callback, NULL, param, NULL);
 }
 
 int ciAddUMODEFilter(CHAT chat, const char * user, const char * channel, chatGetUserModeCallback callback, void * param)
-{
+/* RECON: different 33:27697 */ {
 	return ciAddFilter(chat, TYPE_UMODE, user, channel, (void*)callback, NULL, param, NULL);
 }
 
 int ciAddGETUDPRELAYFilter(CHAT chat, const char * channel, chatGetUdpRelayCallback callback, void * param)
-{
+/* RECON: unverified */ {
 	return ciAddFilter(chat, TYPE_GETUDPRELAY, channel, NULL, (void*)callback, NULL, param, NULL);
 }
 
@@ -1073,7 +1073,7 @@ int ciAddGETKEYFilter(CHAT chat, const char * cookie, int num, const char ** key
 }
 
 int ciAddGETCKEYFilter(CHAT chat, const char * cookie, int num, const char ** keys, CHATBool channel, CHATBool getBroadcastKeys, chatGetChannelKeysCallback callback, void * param)
-{
+/* RECON: different 33:30860 */ {
 	int src;
 	int dest;
 	GETCKEYData * data = (GETCKEYData *)gsimalloc(sizeof(GETCKEYData));
@@ -1114,7 +1114,7 @@ int ciAddGETCKEYFilter(CHAT chat, const char * cookie, int num, const char ** ke
 }
 
 int ciAddGETCHANKEYFilter(CHAT chat, const char * cookie, int num, const char ** keys, CHATBool getBroadcastKeys, chatGetChannelKeysCallback callback, void * param)
-{
+/* RECON: different 33:47849 */ {
 	int src;
 	int dest;
 	GETCHANKEYData * data = (GETCHANKEYData *)gsimalloc(sizeof(GETCHANKEYData));
@@ -1157,7 +1157,7 @@ int ciAddGETCHANKEYFilter(CHAT chat, const char * cookie, int num, const char **
 }
 
 int ciAddUNQUIETFilter(CHAT chat, const char * channel)
-{
+/* RECON: different 33:31294 */ {
 	chatChannelCallbacks * callbacks;
 	NAMESData * data;
 
@@ -1183,7 +1183,7 @@ int ciAddCDKEYFilter(CHAT chat, chatAuthenticateCDKeyCallback callback, void * p
 *****************/
 #line 1182
 static ciModeChange * ciParseMode(char * mode, char ** params, int numParams)
-{
+/* RECON: different 33:4857 */ {
 	CHATBool enable;
 	int c;
 	ciModeChange * changes = NULL;
@@ -1347,7 +1347,7 @@ static ciModeChange * ciParseMode(char * mode, char ** params, int numParams)
 
 #line 1324
 static void ciApplyChangesToMode(CHATChannelMode * mode, ciModeChange * changes)
-{
+/* RECON: different 33:4824 */ {
 	ciModeChange * change;
 
 	// Go through all the changes.
@@ -1421,7 +1421,7 @@ static void ciApplyChangesToMode(CHATChannelMode * mode, ciModeChange * changes)
 *************/
 #line 1396
 void ciPrivmsgHandler(CHAT chat, const ciServerMessage * message)
-{
+/* RECON: different 33:17517 */ {
 	char * ctcp;
 	char * target;
 	char * from;
@@ -1535,7 +1535,7 @@ void ciPrivmsgHandler(CHAT chat, const ciServerMessage * message)
 }
 
 void ciNoticeHandler(CHAT chat, const ciServerMessage * message)
-{
+/* RECON: different 33:46072 */ {
 	char * target;
 	char * msg;
 	CONNECTION;
@@ -1588,7 +1588,7 @@ void ciNoticeHandler(CHAT chat, const ciServerMessage * message)
 }
 
 void ciUTMHandler(CHAT chat, const ciServerMessage * message)
-{
+/* RECON: different 33:24625 */ {
 	char * target;
 	char * msg;
 	CONNECTION;
@@ -1641,7 +1641,7 @@ void ciUTMHandler(CHAT chat, const ciServerMessage * message)
 }
 
 void ciATMHandler(CHAT chat, const ciServerMessage * message)
-{
+/* RECON: different 33:38031 */ {
 	char * target;
 	char * msg;
 	CONNECTION;
@@ -1694,7 +1694,7 @@ void ciATMHandler(CHAT chat, const ciServerMessage * message)
 }
 
 void ciPingHandler(CHAT chat, const ciServerMessage * message)
-{
+/* RECON: different 33:33205 */ {
 	CONNECTION;
 
 #ifdef FEEDBACK_HANDLERS
@@ -1706,7 +1706,7 @@ void ciPingHandler(CHAT chat, const ciServerMessage * message)
 
 #line 1701
 void ciNickHandler(CHAT chat, const ciServerMessage * message)
-{
+/* RECON: different 33:63749 */ {
 	char * oldNick;
 	char * newNick;
 	CONNECTION;
@@ -1768,7 +1768,7 @@ void ciNickHandler(CHAT chat, const ciServerMessage * message)
 }
 
 void ciJoinHandler(CHAT chat, const ciServerMessage * message)
-{
+/* RECON: different 33:32846 */ {
 	char * channel;
 	char * nick;
 	char * user;
@@ -1894,7 +1894,7 @@ void ciJoinHandler(CHAT chat, const ciServerMessage * message)
 }
 
 void ciPartHandler(CHAT chat, const ciServerMessage * message)
-{
+/* RECON: different 33:17635 */ {
 	char * nick;
 	char * channel;
 	char * reason;
@@ -1959,7 +1959,7 @@ void ciPartHandler(CHAT chat, const ciServerMessage * message)
 }
 
 void ciKickHandler(CHAT chat, const ciServerMessage * message)
-{
+/* RECON: different 33:24710 */ {
 	char * channel;
 	char * kicker;
 	char * kickee;
@@ -2044,7 +2044,7 @@ void ciKickHandler(CHAT chat, const ciServerMessage * message)
 }
 
 static void ciQuitEnumChannelsCallback(CHAT chat, const char * user, const char * channel, void * reason)
-{
+/* RECON: different 33:4883 */ {
 	chatChannelCallbacks * callbacks;
 	
 	ASSERT_STR(user);
@@ -2090,7 +2090,7 @@ static void ciQuitEnumChannelsCallback(CHAT chat, const char * user, const char 
 }
 
 void ciQuitHandler(CHAT chat, const ciServerMessage * message)
-{
+/* RECON: different 33:12979 */ {
 	char * reason;
 	//CONNECTION;
 
@@ -2110,7 +2110,7 @@ void ciQuitHandler(CHAT chat, const ciServerMessage * message)
 }
 
 static void ciKillEnumChannelsCallback(CHAT chat, const char * user, const char * channel, void * param)
-{
+/* RECON: different 33:4881 */ {
 	chatChannelCallbacks * callbacks;
 	char *reason = (char *)param;
 	ASSERT_STR(user);
@@ -2154,7 +2154,7 @@ static void ciKillEnumChannelsCallback(CHAT chat, const char * user, const char 
 }
 
 void ciKillHandler(CHAT chat, const ciServerMessage * message)
-{
+/* RECON: different 33:54973 */ {
 	char * nick;
 	char * reason;
 
@@ -2175,7 +2175,7 @@ void ciKillHandler(CHAT chat, const ciServerMessage * message)
 }
 
 void ciTopicHandler(CHAT chat, const ciServerMessage * message)
-{
+/* RECON: different 33:55746 */ {
 	char * channel;
 	char * topic;
 	chatChannelCallbacks * callbacks;
@@ -2209,7 +2209,7 @@ void ciTopicHandler(CHAT chat, const ciServerMessage * message)
 }
 
 void ciModeHandler(CHAT chat, const ciServerMessage * message)
-{
+/* RECON: different 33:50454 */ {
 	ciModeChange * changes;
 	ciModeChange * change;
 	CHATChannelMode channelMode;
@@ -2313,7 +2313,7 @@ void ciModeHandler(CHAT chat, const ciServerMessage * message)
 }
 
 void ciErrorHandler(CHAT chat, const ciServerMessage * message)
-{
+/* RECON: different 33:30236 */ {
 	//CONNECTION;
 
 #ifdef FEEDBACK_HANDLERS
@@ -2331,7 +2331,7 @@ void ciErrorHandler(CHAT chat, const ciServerMessage * message)
 
 #line 2304
 void ciInviteHandler(CHAT chat, const ciServerMessage * message)
-{
+/* RECON: different 33:42764 */ {
 	char * nick;
 	char * channel;
 	CONNECTION;
@@ -2362,7 +2362,7 @@ void ciInviteHandler(CHAT chat, const ciServerMessage * message)
 
 #line 2355
 void ciNameReplyHandler(CHAT chat, const ciServerMessage * message)
-{
+/* RECON: different 33:15009 */ {
 	ciFilterMatch matches[4];
 	ciServerMessageFilter * filter;
 	char * channel;
@@ -2486,7 +2486,7 @@ void ciNameReplyHandler(CHAT chat, const ciServerMessage * message)
 }
 
 void ciEndOfNamesHandler(CHAT chat, const ciServerMessage * message)
-{
+/* RECON: different 33:55508 */ {
 	ciFilterMatch matches[4];
 	ciServerMessageFilter * filter;
 	char * channel;
@@ -2583,7 +2583,7 @@ void ciEndOfNamesHandler(CHAT chat, const ciServerMessage * message)
 
 #line 2554
 void ciRplTopicHandler(CHAT chat, const ciServerMessage * message)
-{
+/* RECON: different 33:47533 */ {
 	ciFilterMatch match;
 	ciServerMessageFilter * filter;
 	char * topic;
@@ -2639,7 +2639,7 @@ void ciRplTopicHandler(CHAT chat, const ciServerMessage * message)
 }
 
 void ciRplNoTopicHandler(CHAT chat, const ciServerMessage * message)
-{
+/* RECON: different 33:46237 */ {
 	ciFilterMatch match;
 	ciServerMessageFilter * filter;
 	char * channel;
@@ -2691,7 +2691,7 @@ void ciRplNoTopicHandler(CHAT chat, const ciServerMessage * message)
 }
 
 void ciErrNickInUseHandler(CHAT chat, const ciServerMessage * message)
-{
+/* RECON: different 33:49898 */ {
 	char * oldNick;
 	char * newNick;
 	ciServerMessageFilter * filter;
@@ -2742,7 +2742,7 @@ void ciErrNickInUseHandler(CHAT chat, const ciServerMessage * message)
 }
 
 void ciRplWhoReplyHandler(CHAT chat, const ciServerMessage * message)
-{
+/* RECON: different 33:37321 */ {
 	char * channel;
 	char * nick;
 	char * user;
@@ -2848,7 +2848,7 @@ void ciRplWhoReplyHandler(CHAT chat, const ciServerMessage * message)
 }
 
 void ciRplEndOfWhoHandler(CHAT chat, const ciServerMessage * message)
-{
+/* RECON: different 33:12161 */ {
 	ciFilterMatch matches[2];
 	ciServerMessageFilter * filter;
 	char * name;
@@ -2912,7 +2912,7 @@ void ciRplEndOfWhoHandler(CHAT chat, const ciServerMessage * message)
 }
 
 static char * ciParseValue(const char * flags, int * len)
-{
+/* RECON: different 33:4860 */ {
 	int i;
 	char * str;
 
@@ -2950,7 +2950,7 @@ static char * ciParseValue(const char * flags, int * len)
 }
 
 void ciRplGetKeyHandler(CHAT chat, const ciServerMessage * message)
-{
+/* RECON: different 33:41042 */ {
 	ciFilterMatch match;
 	ciServerMessageFilter * filter;
 	const char * nick;
@@ -3039,7 +3039,7 @@ void ciRplGetKeyHandler(CHAT chat, const ciServerMessage * message)
 }
 
 void ciRplEndGetKeyHandler(CHAT chat, const ciServerMessage * message)
-{
+/* RECON: different 33:27313 */ {
 	ciFilterMatch match;
 	ciServerMessageFilter * filter;
 	const char * cookie;
@@ -3083,7 +3083,7 @@ void ciRplEndGetKeyHandler(CHAT chat, const ciServerMessage * message)
 }
 
 void ciRplGetCKeyHandler(CHAT chat, const ciServerMessage * message)
-{
+/* RECON: different 33:15946 */ {
 	ciFilterMatch match;
 	ciServerMessageFilter * filter;
 	const char * nick;
@@ -3266,7 +3266,7 @@ void ciRplGetCKeyHandler(CHAT chat, const ciServerMessage * message)
 }
 
 void ciRplEndGetCKeyHandler(CHAT chat, const ciServerMessage * message)
-{
+/* RECON: different 33:59148 */ {
 	ciFilterMatch match;
 	ciServerMessageFilter * filter;
 	const char * cookie;
@@ -3313,7 +3313,7 @@ void ciRplEndGetCKeyHandler(CHAT chat, const ciServerMessage * message)
 }
 
 void ciRplGetChanKeyHandler(CHAT chat, const ciServerMessage * message)
-{
+/* RECON: different 33:65231 */ {
 	ciFilterMatch match;
 	ciServerMessageFilter * filter;
 	const char * cookie;
@@ -3543,7 +3543,7 @@ void ciRplGetChanKeyHandler(CHAT chat, const ciServerMessage * message)
 }
 
 void ciRplUserIPHandler(CHAT chat, const ciServerMessage * message)
-{
+/* RECON: different 33:60614 */ {
 	char * IP;
 	CONNECTION;
 
@@ -3581,7 +3581,7 @@ void ciRplUserIPHandler(CHAT chat, const ciServerMessage * message)
 }
 
 void ciRplListStartHandler(CHAT chat, const ciServerMessage * message)
-{
+/* RECON: different 33:38313 */ {
 	ciFilterMatch match;
 	ciServerMessageFilter * filter;
 
@@ -3606,7 +3606,7 @@ void ciRplListStartHandler(CHAT chat, const ciServerMessage * message)
 
 #line 3576
 void ciRplListHandler(CHAT chat, const ciServerMessage * message)
-{
+/* RECON: different 33:10519 */ {
 	ciFilterMatch match;
 	ciServerMessageFilter * filter;
 
@@ -3720,7 +3720,7 @@ void ciRplListHandler(CHAT chat, const ciServerMessage * message)
 #line 3709
 
 void ciRplListEndHandler(CHAT chat, const ciServerMessage * message)
-{
+/* RECON: different 33:37748 */ {
 	ciFilterMatch match;
 	ciServerMessageFilter * filter;
 
@@ -3749,7 +3749,7 @@ void ciRplListEndHandler(CHAT chat, const ciServerMessage * message)
 
 #line 3717
 void ciRplChannelModeIsHandler(CHAT chat, const ciServerMessage * message)
-{
+/* RECON: different 33:22838 */ {
 	char * channel;
 	char * modes;
 	ciModeChange * changes;
@@ -3824,7 +3824,7 @@ void ciRplChannelModeIsHandler(CHAT chat, const ciServerMessage * message)
 }
 
 void ciRplWhoisUserHandler(CHAT chat, const ciServerMessage * message)
-{
+/* RECON: different 33:16892 */ {
 	char * nick;
 	ciFilterMatch matches[2];
 	ciServerMessageFilter * filter;
@@ -3914,7 +3914,7 @@ void ciRplWhoisUserHandler(CHAT chat, const ciServerMessage * message)
 }
 
 void ciRplWhoisChannelsHandler(CHAT chat, const ciServerMessage * message)
-{
+/* RECON: different 33:44472 */ {
 	char * nick;
 	ciServerMessageFilter * filter;
 	ciFilterMatch match;
@@ -3980,7 +3980,7 @@ void ciRplWhoisChannelsHandler(CHAT chat, const ciServerMessage * message)
 }
 
 void ciRplEndOfWhoisHandler(CHAT chat, const ciServerMessage * message)
-{
+/* RECON: different 33:12008 */ {
 	char * nick;
 	ciServerMessageFilter * filter;
 	ciFilterMatch match;
@@ -4018,7 +4018,7 @@ void ciRplEndOfWhoisHandler(CHAT chat, const ciServerMessage * message)
 }
 
 void ciRplBanListHandler(CHAT chat, const ciServerMessage * message)
-{
+/* RECON: different 33:10947 */ {
 	ciFilterMatch match;
 	ciServerMessageFilter * filter;
 	char * channel;
@@ -4069,7 +4069,7 @@ void ciRplBanListHandler(CHAT chat, const ciServerMessage * message)
 }
 
 void ciRplEndOfBanListHandler(CHAT chat, const ciServerMessage * message)
-{
+/* RECON: different 33:37873 */ {
 	char * channel;
 	ciServerMessageFilter * filter;
 	ciFilterMatch match;
@@ -4104,7 +4104,7 @@ void ciRplEndOfBanListHandler(CHAT chat, const ciServerMessage * message)
 }
 
 void ciRplWelcomeHandler(CHAT chat, const ciServerMessage * message)
-{
+/* RECON: different 33:64969 */ {
 	char * nick;
 
 	CONNECTION;
@@ -4143,7 +4143,7 @@ void ciRplWelcomeHandler(CHAT chat, const ciServerMessage * message)
 
 #line 4131
 void ciRplSecureKeyHandler(CHAT chat, const ciServerMessage * message)
-{
+/* RECON: different 33:67616 */ {
 	char * outKeyRand;
 	char * inKeyRand;
 	int outKeyLen;
@@ -4197,7 +4197,7 @@ void ciRplSecureKeyHandler(CHAT chat, const ciServerMessage * message)
 
 #line 4163
 void ciRplCDKeyHandler(CHAT chat, const ciServerMessage * message)
-{
+/* RECON: different 33:41883 */ {
 	ciFilterMatch match;
 	ciServerMessageFilter * filter;
 	int result;
@@ -4234,7 +4234,7 @@ void ciRplCDKeyHandler(CHAT chat, const ciServerMessage * message)
 
 #line 4220
 void ciRplLoginHandler(CHAT chat, const ciServerMessage * message)
-{
+/* RECON: different 33:42969 */ {
 	CONNECTION;
 
 #ifdef FEEDBACK_HANDLERS
@@ -4265,7 +4265,7 @@ void ciRplLoginHandler(CHAT chat, const ciServerMessage * message)
 }
 
 void ciRplGetUdpRelayHandler(CHAT chat, const ciServerMessage * message)
-{
+/* RECON: unverified */ {
 	char *channel;
 	int udpKey;
 	char *udpIp;
@@ -4306,7 +4306,7 @@ void ciRplGetUdpRelayHandler(CHAT chat, const ciServerMessage * message)
 
 #line 4230
 void ciErrNoSuchChannelHandler(CHAT chat, const ciServerMessage * message)
-{
+/* RECON: different 33:14357 */ {
 	ciFilterMatch matches[2];
 	ciServerMessageFilter * filter;
 	char * channel;
@@ -4384,7 +4384,7 @@ void ciErrNoSuchChannelHandler(CHAT chat, const ciServerMessage * message)
 }
 
 void ciErrTooManyChannelsHandler(CHAT chat, const ciServerMessage * message)
-{
+/* RECON: different 33:18306 */ {
 	ciFilterMatch match;
 	ciServerMessageFilter * filter;
 	char * channel;
@@ -4419,7 +4419,7 @@ void ciErrTooManyChannelsHandler(CHAT chat, const ciServerMessage * message)
 }
 
 void ciErrChannelIsFullHandler(CHAT chat, const ciServerMessage * message)
-{
+/* RECON: different 33:67701 */ {
 	ciFilterMatch match;
 	ciServerMessageFilter * filter;
 	char * channel;
@@ -4454,7 +4454,7 @@ void ciErrChannelIsFullHandler(CHAT chat, const ciServerMessage * message)
 }
 
 void ciErrInviteOnlyChanHandler(CHAT chat, const ciServerMessage * message)
-{
+/* RECON: different 33:46042 */ {
 	ciFilterMatch match;
 	ciServerMessageFilter * filter;
 	char * channel;
@@ -4489,7 +4489,7 @@ void ciErrInviteOnlyChanHandler(CHAT chat, const ciServerMessage * message)
 }
 
 void ciErrBannedFromChanHandler(CHAT chat, const ciServerMessage * message)
-{
+/* RECON: different 33:12436 */ {
 	ciFilterMatch match;
 	ciServerMessageFilter * filter;
 	char * channel;
@@ -4524,7 +4524,7 @@ void ciErrBannedFromChanHandler(CHAT chat, const ciServerMessage * message)
 }
 
 void ciErrBadChannelKeyHandler(CHAT chat, const ciServerMessage * message)
-{
+/* RECON: different 33:27496 */ {
 	ciFilterMatch match;
 	ciServerMessageFilter * filter;
 	char * channel;
@@ -4559,7 +4559,7 @@ void ciErrBadChannelKeyHandler(CHAT chat, const ciServerMessage * message)
 }
 
 void ciErrBadChanMaskHandler(CHAT chat, const ciServerMessage * message)
-{
+/* RECON: different 33:35275 */ {
 	ciFilterMatch match;
 	ciServerMessageFilter * filter;
 	char * channel;
@@ -4604,7 +4604,7 @@ void ciErrNoSuchNickHandler(CHAT chat, const ciServerMessage * message)
 }
 
 void ciErrErroneusNicknameHandler(CHAT chat, const ciServerMessage * message)
-{
+/* RECON: different 33:13067 */ {
 	CONNECTION;
 	
 #ifdef FEEDBACK_HANDLERS
@@ -4620,7 +4620,7 @@ void ciErrErroneusNicknameHandler(CHAT chat, const ciServerMessage * message)
 }
 
 void ciErrLoginFailedHandler(CHAT chat, const ciServerMessage * message)
-{
+/* RECON: different 33:14023 */ {
 	CONNECTION;
 	
 #ifdef FEEDBACK_HANDLERS
@@ -4645,7 +4645,7 @@ void ciErrLoginFailedHandler(CHAT chat, const ciServerMessage * message)
 }
 
 void ciErrNoUniqueNickHandler(CHAT chat, const ciServerMessage * message)
-{
+/* RECON: different 33:12612 */ {
 	CONNECTION;
 	
 #ifdef FEEDBACK_HANDLERS
@@ -4661,7 +4661,7 @@ void ciErrNoUniqueNickHandler(CHAT chat, const ciServerMessage * message)
 }
 
 void ciErrUniqueNickExpiredHandler(CHAT chat, const ciServerMessage * message)
-{
+/* RECON: different 33:24045 */ {
 	CONNECTION;
 	
 #ifdef FEEDBACK_HANDLERS
@@ -4677,7 +4677,7 @@ void ciErrUniqueNickExpiredHandler(CHAT chat, const ciServerMessage * message)
 }
 
 void ciErrRegisterNickFailedHandler(CHAT chat, const ciServerMessage * message)
-{
+/* RECON: different 33:25687 */ {
 	int num;
 	char * nicks;
 	char * nick;

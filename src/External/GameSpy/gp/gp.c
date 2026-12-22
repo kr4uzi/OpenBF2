@@ -1,4 +1,4 @@
-#line 1 "External/GameSpy/gp/gp.c"
+/* RECON: partial 33:5285 */ #line 1 "External/GameSpy/gp/gp.c"
 /*
 gp.c
 GameSpy Presence SDK 
@@ -26,7 +26,7 @@ GPResult gpInitialize(
   int namespaceID,
   int partnerID
 )
-{
+/* RECON: different 33:37862 */ {
 	// Check if the backend is available.
 	/////////////////////////////////////
 	if(__GSIACResult != GSIACAvailable)
@@ -107,7 +107,7 @@ GPResult gpSetCallback(
   GPCallback callback,
   void * param
 )
-{
+/* RECON: different 33:47881 */ {
 	GPIConnection * iconnection;
 	int index;
 
@@ -189,7 +189,7 @@ GPResult gpConnectW(
   GPCallback callback,
   void * param
 )
-{
+/* RECON: unverified */ {
 	char nick_A[GP_NICK_LEN];
 	char email_A[GP_EMAIL_LEN];
 	char password_A[GP_PASSWORD_LEN];
@@ -214,7 +214,7 @@ GPResult gpConnectNewUserA(
   GPCallback callback,
   void * param
 )
-{
+/* RECON: different 33:62461 */ {
 	GPIConnection * iconnection;
 
 	// Error check.
@@ -285,7 +285,7 @@ GPResult gpConnectNewUserW(
   GPCallback callback,
   void * param
 )
-{
+/* RECON: unverified */ {
 	char nick_A[GP_NICK_LEN];
 	char uniquenick_A[GP_UNIQUENICK_LEN];
 	char email_A[GP_NICK_LEN];
@@ -353,7 +353,7 @@ GPResult gpConnectUniqueNickW(
   GPCallback callback,
   void * param
 )
-{
+/* RECON: unverified */ {
 	char uniquenick_A[GP_UNIQUENICK_LEN];
 	char password_A[GP_NICK_LEN];
 
@@ -374,7 +374,7 @@ GPResult gpConnectPreAuthenticatedA
   GPCallback callback,
   void * param
 )
-{
+/* RECON: different 33:26157 */ {
 	GPIConnection * iconnection;
 
 	// Error check.
@@ -417,7 +417,7 @@ GPResult gpConnectPreAuthenticatedW
   GPCallback callback,
   void * param
 )
-{
+/* RECON: unverified */ {
 	char authtoken_A[GP_AUTHTOKEN_LEN];
 	char partnerchallenge_A[GP_PARTNERCHALLENGE_LEN];
 
@@ -431,7 +431,7 @@ GPResult gpConnectPreAuthenticatedW
 void gpDisconnect(
   GPConnection * connection
 )
-{
+/* RECON: different 33:33294 */ {
 	GPIConnection * iconnection;
     int oldState;
 
@@ -555,7 +555,7 @@ GPResult gpCheckUserW(
   GPCallback callback,
   void * param
 )
-{
+/* RECON: unverified */ {
 	char nick_A[GP_NICK_LEN];
 	char email_A[GP_NICK_LEN];
 	char password_A[GP_NICK_LEN];
@@ -652,7 +652,7 @@ GPResult gpNewUserW(
   GPCallback callback,
   void * param
 )
-{
+/* RECON: unverified */ {
 	char nick_A[GP_NICK_LEN];
 	char uniquenick_A[GP_UNIQUENICK_LEN];
 	char email_A[GP_EMAIL_LEN];
@@ -720,7 +720,7 @@ GPResult gpSuggestUniqueNickW(
   GPCallback callback,
   void * param
 )
-{
+/* RECON: unverified */ {
 	char desirednick_A[GP_UNIQUENICK_LEN];
 
 	UCS2ToAsciiString(desirednick, desirednick_A);
@@ -737,7 +737,7 @@ GPResult gpRegisterUniqueNickA(
   GPCallback callback,
   void * param
 )
-{
+/* RECON: different 33:30040 */ {
 	GPIConnection * iconnection;
 
 	// Error check.
@@ -784,7 +784,7 @@ GPResult gpRegisterUniqueNickW(
   GPCallback callback,
   void * param
 )
-{
+/* RECON: unverified */ {
 	char uniquenick_A[GP_UNIQUENICK_LEN];
 	char cdkey_A[GP_CDKEY_LEN];
 
@@ -803,7 +803,7 @@ GPResult gpRegisterCdKeyA(
   GPCallback callback,
   void * param
 )
-{
+/* RECON: unverified */ {
 	GPIConnection * iconnection;
 
 	// Error check.
@@ -847,7 +847,7 @@ GPResult gpRegisterCdKeyW(
   GPCallback callback,
   void * param
 )
-{
+/* RECON: unverified */ {
 	char cdkey_A[GP_CDKEY_LEN];
 	UCS2ToAsciiString(cdkey, cdkey_A);
 	return gpRegisterCdKeyA(connection, cdkey_A, blocking, callback, param);
@@ -929,7 +929,7 @@ GPResult gpGetErrorStringW(
   GPConnection * connection,
   unsigned short errorString[GP_ERROR_STRING_LEN]
 )
-{
+/* RECON: unverified */ {
 	char errorString_A[GP_ERROR_STRING_LEN];
 	GPResult result;
 
@@ -993,7 +993,7 @@ GPResult gpNewProfileW(
   GPCallback callback,
   void * param
 )
-{
+/* RECON: unverified */ {
 	char nick_A[GP_NICK_LEN];
 
 	// Since we don't currently allow UNICODE nicknames, make sure the first byte is empty
@@ -1136,7 +1136,7 @@ GPResult gpProfileSearchA(
   GPCallback callback,
   void * param
 )
-{
+/* RECON: different 33:46845 */ {
 	GPIConnection * iconnection;
 
 	// Error check.
@@ -1181,7 +1181,7 @@ GPResult gpProfileSearchW(
   GPCallback callback,
   void * param
 )
-{
+/* RECON: unverified */ {
 	char nick_A[GP_NICK_LEN];
 	char uniquenick_A[GP_UNIQUENICK_LEN];
 	char email_A[GP_NICK_LEN];
@@ -1207,7 +1207,7 @@ GPResult gpProfileSearchUniquenickA(
   GPCallback callback,
   void * param
 )
-{
+/* RECON: unverified */ {
 	GPIConnection * iconnection;
 
 	// Error check.
@@ -1249,7 +1249,7 @@ GPResult gpProfileSearchUniquenickW(
   GPCallback callback,
   void * param
 )
-{
+/* RECON: unverified */ {
 	char uniquenick_A[GP_UNIQUENICK_LEN];
 
 	UCS2ToAsciiString(uniquenick, uniquenick_A);
@@ -1306,7 +1306,7 @@ GPResult gpGetInfoNoWait(
   GPProfile profile,
   GPGetInfoResponseArg * arg
 )
-{
+/* RECON: unverified */ {
 	GPIConnection * iconnection;
 
 	// Error check.
@@ -1394,7 +1394,7 @@ GPResult gpSetInfosW(
   GPEnum info, 
   const unsigned short* value
 )
-{
+/* RECON: unverified */ {
 	char* value_A = UCS2ToUTF8StringAlloc(value);
 	GPResult result = gpSetInfosA(connection, info, value_A);
 	gsifree(value_A);
@@ -1517,7 +1517,7 @@ GPResult gpSendBuddyRequestW(
   GPProfile profile,
   const unsigned short reason[GP_REASON_LEN]
 )
-{
+/* RECON: unverified */ {
 	char reason_A[GP_REASON_LEN];
 	UCS2ToUTF8String(reason, reason_A);
 	return gpSendBuddyRequestA(connection, profile, reason_A);
@@ -1554,7 +1554,7 @@ GPResult gpDenyBuddyRequest(
   GPConnection * connection,
   GPProfile profile
 )
-{
+/* RECON: different 33:40860 */ {
 	GPIConnection * iconnection;
 	GPIProfile * pProfile;
 
@@ -1629,7 +1629,7 @@ GPResult gpGetBuddyStatus(
   int index, 
   GPBuddyStatus * status
 )
-{
+/* RECON: different 33:22633 */ {
 	GPIConnection * iconnection;
 	int num;
 	GPIProfile * profile;
@@ -1710,7 +1710,7 @@ GPResult gpGetBuddyStatusInfo(
 	int index, 
 	GPBuddyStatusInfo * statusInfo
 )
-{
+/* RECON: unverified */ {
 	GPIConnection * iconnection;
 	int num;
 	GPIProfile * profile;
@@ -1816,7 +1816,7 @@ GPResult gpSetBuddyAddr(
 	unsigned int buddyIp,
 	unsigned short buddyPort
 )
-{
+/* RECON: unverified */ {
 	GPIConnection * iconnection;
 	int num;
 	GPIProfile * profile;
@@ -1863,7 +1863,7 @@ GPResult gpGetBuddyIndex(
   GPProfile profile, 
   int * index
 )
-{
+/* RECON: different 33:51525 */ {
 	GPIProfile * pProfile;
 	GPIConnection * iconnection;
 
@@ -1900,7 +1900,7 @@ int gpIsBuddy(
   GPConnection * connection,
   GPProfile profile
 )
-{
+/* RECON: different 33:41875 */ {
 	GPIProfile * pProfile;
 	GPIConnection * iconnection;
 
@@ -1932,7 +1932,7 @@ int gpIsBuddyConnectionOpen(
   GPConnection * connection, 
   GPProfile profile
 )
-{
+/* RECON: different 33:40383 */ {
 	GPIConnection * iconnection;
 	GPIPeer *aPeer;
 	// Error check.
@@ -1994,7 +1994,7 @@ GPResult gpAddToBlockedList(
   GPConnection * connection,
   GPProfile profile
 )
-{
+/* RECON: unverified */ {
     GPIConnection * iconnection;
 
     // Error check.
@@ -2025,7 +2025,7 @@ GPResult gpRemoveFromBlockedList(
   GPConnection * connection,
   GPProfile profile
 )
-{
+/* RECON: unverified */ {
     GPIConnection * iconnection;
 
     // Error check.
@@ -2056,7 +2056,7 @@ GPResult gpGetNumBlocked(
   GPConnection * connection,
   int * numBlocked
 )
-{
+/* RECON: unverified */ {
     GPIConnection * iconnection;
 
     // Error check.
@@ -2088,7 +2088,7 @@ GPResult gpGetBlockedProfile(
   int index,
   GPProfile * profile
 )
-{
+/* RECON: unverified */ {
     GPIConnection * iconnection;
     int num;
     GPIProfile * pProfile;
@@ -2133,7 +2133,7 @@ gsi_bool gpIsBlocked(
   GPConnection * connection,
   GPProfile profile
 )
-{
+/* RECON: unverified */ {
     GPIProfile * pProfile;
     GPIConnection * iconnection;
 
@@ -2250,7 +2250,7 @@ GPResult gpSetStatusW(
   const unsigned short statusString[GP_STATUS_STRING_LEN],
   const unsigned short locationString[GP_LOCATION_STRING_LEN]
 )
-{
+/* RECON: unverified */ {
 	char statusString_A[GP_STATUS_STRING_LEN];
 	char locationString_A[GP_LOCATION_STRING_LEN];
 	UCS2ToUTF8String(statusString, statusString_A);
@@ -2278,7 +2278,7 @@ GPResult gpSetStatusInfoA(
 						 const char *gameMapName,
 						 int gameMapNameLen
 )
-{
+/* RECON: unverified */ {
 	GPIConnection * iconnection;
 	
 #ifndef GSI_UNICODE
@@ -2420,7 +2420,7 @@ GPResult gpSetStatusInfoW(
 						  const unsigned short *gameMapName,
 						  int gameMapNameLen
 						  )
-{
+/* RECON: unverified */ {
 	char *richStatus_A, *gameType_A, *gameVariant_A, *gameMapName_A;
 	GPResult aResult;
 	GPIConnection * iconnection;
@@ -2485,7 +2485,7 @@ GPResult gpSetStatusInfoW(
 #endif
 
 GPResult gpAddStatusInfoKeyA(GPConnection *connection, const char *keyName, const char *keyValue)
-{
+/* RECON: unverified */ {
 	GPIConnection * iconnection;
 
 	// Error check.
@@ -2512,7 +2512,7 @@ GPResult gpAddStatusInfoKeyA(GPConnection *connection, const char *keyName, cons
 
 #ifdef GSI_UNICODE
 GPResult gpAddStatusInfoKeyW(GPConnection *connection, const unsigned short *keyName, const unsigned short *keyValue)
-{
+/* RECON: unverified */ {
 	GPResult aResult;
 	char *keyName_A = UCS2ToUTF8StringAlloc(keyName);
 	char *keyValue_A = UCS2ToUTF8StringAlloc(keyValue);
@@ -2524,7 +2524,7 @@ GPResult gpAddStatusInfoKeyW(GPConnection *connection, const unsigned short *key
 #endif
 
 GPResult gpSetStatusInfoKeyA(GPConnection *connection, const char *keyName, const char *keyValue)
-{
+/* RECON: unverified */ {
 	GPIConnection * iconnection;
 
 	// Error check.
@@ -2551,7 +2551,7 @@ GPResult gpSetStatusInfoKeyA(GPConnection *connection, const char *keyName, cons
 
 #ifdef GSI_UNICODE
 GPResult gpSetStatusInfoKeyW(GPConnection *connection, const unsigned short *keyName, const unsigned short *keyValue)
-{
+/* RECON: unverified */ {
 	GPResult aResult;
 	char *keyName_A = UCS2ToUTF8StringAlloc(keyName);
 	char *keyValue_A = UCS2ToUTF8StringAlloc(keyValue);
@@ -2563,7 +2563,7 @@ GPResult gpSetStatusInfoKeyW(GPConnection *connection, const unsigned short *key
 #endif
 
 GPResult gpDelStatusInfoKeyA(GPConnection *connection, const char *keyName)
-{
+/* RECON: unverified */ {
 	GPIConnection * iconnection;
 
 	// Error check.
@@ -2590,7 +2590,7 @@ GPResult gpDelStatusInfoKeyA(GPConnection *connection, const char *keyName)
 
 #ifdef GSI_UNICODE
 GPResult gpDelStatusInfoKeyW(GPConnection *connection, const unsigned short *keyName)
-{
+/* RECON: unverified */ {
 	GPResult aResult;
 	char *keyName_A = UCS2ToUTF8StringAlloc(keyName);
 	aResult = gpDelStatusInfoKeyA(connection, keyName_A);
@@ -2600,7 +2600,7 @@ GPResult gpDelStatusInfoKeyW(GPConnection *connection, const unsigned short *key
 #endif
 
 GPResult gpGetStatusInfoKeyValA(GPConnection *connection, const char *keyName, char **keyValue)
-{
+/* RECON: unverified */ {
 	GPIConnection * iconnection;
 
 	// Error check.
@@ -2626,7 +2626,7 @@ GPResult gpGetStatusInfoKeyValA(GPConnection *connection, const char *keyName, c
 }
 #ifdef GSI_UNICODE
 GPResult gpGetStatusInfoKeyValW(GPConnection *connection, const unsigned short *keyName, unsigned short **keyValue)
-{
+/* RECON: unverified */ {
 	GPResult aResult;
 	char *keyValue_A;
 	
@@ -2644,7 +2644,7 @@ GPResult gpGetStatusInfoKeyValW(GPConnection *connection, const unsigned short *
 
 
 GPResult gpGetBuddyStatusInfoKeys(GPConnection *connection, int index, GPCallback callback, void *userData)
-{
+/* RECON: unverified */ {
 	GPIConnection *iconnection;
 	GPIProfile * pProfile;
 	GPResult aResult;
@@ -2703,7 +2703,7 @@ GPResult gpSendBuddyMessageA(
   GPProfile profile,
   const char * message
 )
-{
+/* RECON: different 33:12672 */ {
 	GPIConnection * iconnection;
 
 	// Error check.
@@ -2738,7 +2738,7 @@ GPResult gpSendBuddyMessageW(
   GPProfile profile,
   const unsigned short* message
 )
-{
+/* RECON: unverified */ {
 	char* message_A;
 	GPResult result;
 
@@ -2756,7 +2756,7 @@ GPResult gpSendBuddyUTMA(
   const char * message,
   int sendOption
 )
-{
+/* RECON: unverified */ {
 	GPIConnection * iconnection;
 
 	// Error check.
@@ -2793,7 +2793,7 @@ GPResult gpSendBuddyUTMW(
  const unsigned short* message,
  int sendOption
 )
-{
+/* RECON: unverified */ {
 	char* message_A;
 	GPResult result;
 
@@ -2862,7 +2862,7 @@ GPResult gpIsValidEmailW(
   GPCallback callback,
   void * param
 )
-{
+/* RECON: unverified */ {
 	char email_A[GP_EMAIL_LEN];
 	UCS2ToAsciiString(email, email_A);
 	return gpIsValidEmailA(connection, email_A, blocking,callback, param);
@@ -2932,7 +2932,7 @@ GPResult gpGetUserNicksW(
   GPCallback callback,
   void * param
 )
-{
+/* RECON: unverified */ {
   char email_A[GP_EMAIL_LEN];
   char password_A[GP_PASSWORD_LEN];
   UCS2ToAsciiString(email, email_A);
@@ -3095,7 +3095,7 @@ GPResult gpInvitePlayerW(
   int productID,
   const gsi_char location[GP_LOCATION_STRING_LEN]
 )
-{
+/* RECON: unverified */ {
 	char location_A[GP_LOCATION_STRING_LEN];
 	UCS2ToAsciiString(location, location_A);
 	return gpInvitePlayerA(connection, profile, productID, location_A);
@@ -3150,7 +3150,7 @@ GPResult gpGetReversBuddiesList( GPConnection * connection,
 	GPEnum blocking,
 	GPCallback callback,
 	void * param)
-{
+/* RECON: unverified */ {
 	GPIConnection * iconnection;
 
 	// Error check.
@@ -3193,7 +3193,7 @@ GPResult gpRevokeBuddyAuthorization(
   GPConnection * connection,
   GPProfile profile
 )
-{
+/* RECON: different 33:48537 */ {
 	GPIConnection * iconnection;
 
 	// Error check.
@@ -3232,7 +3232,7 @@ GPResult gpGetLoginTicket(
   GPConnection * connection,
   char loginTicket[GP_LOGIN_TICKET_LEN]
 )
-{
+/* RECON: different 33:20737 */ {
 	GPIConnection * iconnection;
 
 	// Error check.
@@ -3251,7 +3251,7 @@ GPResult gpSetQuietMode(
   GPConnection * connection,
   GPEnum flags
 )
-{
+/* RECON: unverified */ {
 	GPIConnection * iconnection;
 
 	// Error check.
@@ -3305,7 +3305,7 @@ static GPResult gpiAddSendingFileA(
   const char * path,
   const char * name
 )
-{
+/* RECON: unverified */ {
 	GPIFile * file = NULL;
 	int size = 0;
 	gsi_time modTime = 0;
@@ -3400,7 +3400,7 @@ static GPResult gpiAddSendingFileW(
   const unsigned short * path,
   const unsigned short * name
 )
-{
+/* RECON: unverified */ {
 	char* path_A = UCS2ToUTF8StringAlloc(path);
 	char* name_A = UCS2ToUTF8StringAlloc(name);
 	GPResult result = gpiAddSendingFileA(connection, transfer, path_A, name_A);
@@ -3419,7 +3419,7 @@ GPResult gpSendFilesA(
   gpSendFilesCallback callback,
   void * param
 )
-{
+/* RECON: different 33:66707 */ {
 	GPIConnection * iconnection;
 	GPITransfer * pTransfer;
 	GPResult result;
@@ -3694,7 +3694,7 @@ GPResult gpSetTransferData(
   GPTransfer transfer,
   void * userData
 )
-{
+/* RECON: different 33:49395 */ {
 	GPITransfer * pTransfer;
 
 	// Get the transfer.
@@ -3733,7 +3733,7 @@ GPResult gpSetTransferDirectoryA(
   GPTransfer transfer,
   const char * directory
 )
-{
+/* RECON: different 33:46157 */ {
 	GPITransfer * pTransfer;
 	char lastChar;
 
@@ -3787,7 +3787,7 @@ GPResult gpSetTransferThrottle(
   GPTransfer transfer,
   int throttle
 )
-{
+/* RECON: different 33:42153 */ {
 	GPITransfer * pTransfer;
 	GPIConnection * iconnection;
 
@@ -3936,7 +3936,7 @@ GPResult gpGetTransferProgress(
   GPTransfer transfer,
   int * progress
 )
-{
+/* RECON: different 33:12193 */ {
 	GPITransfer * pTransfer;
 
 	// Get the transfer.
@@ -3957,7 +3957,7 @@ GPResult gpGetNumFiles(
   GPTransfer transfer,
   int * num
 )
-{
+/* RECON: different 33:54513 */ {
 	GPITransfer * pTransfer;
 
 	// Get the transfer.
@@ -3978,7 +3978,7 @@ GPResult gpGetCurrentFile(
   GPTransfer transfer,
   int * index
 )
-{
+/* RECON: different 33:53596 */ {
 	GPITransfer * pTransfer;
 
 	// Get the transfer.
@@ -3999,7 +3999,7 @@ GPResult gpSkipFile(
   GPTransfer transfer,
   int index
 )
-{
+/* RECON: different 33:23554 */ {
 	GPIFile * file;
 	GPITransfer * pTransfer;
 	GPTransferCallbackArg * arg;
@@ -4115,7 +4115,7 @@ GPResult gpGetFilePath(
   int index,
   gsi_char ** path
 )
-{
+/* RECON: different 33:66070 */ {
 	GPIFile * file;
 	GPITransfer * pTransfer;
 
@@ -4148,7 +4148,7 @@ GPResult gpGetFileSize(
   int index,
   int * size
 )
-{
+/* RECON: different 33:51097 */ {
 	GPIFile * file;
 	GPITransfer * pTransfer;
 
@@ -4206,7 +4206,7 @@ GPResult gpGetFileModificationTime(
   int index,
   gsi_time * modTime
 )
-{
+/* RECON: different 33:18475 */ {
 	GPIFile * file;
 	GPITransfer * pTransfer;
 
@@ -4233,7 +4233,7 @@ GPResult gpGetNumTransfers(
   GPConnection * connection,
   int * num
 )
-{
+/* RECON: different 33:56968 */ {
 	GPIConnection * iconnection;
 
 	// Error check.
@@ -4302,7 +4302,7 @@ void gpProfilesReport(
   GPConnection * connection,
   void (* report)(const char * output)
 )
-{
+/* RECON: unverified */ {
 	//GPIConnection * iconnection;
 
 	// Error check.

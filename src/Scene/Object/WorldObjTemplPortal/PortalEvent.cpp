@@ -1,4 +1,4 @@
-#line 1 "Scene/Object/WorldObjTemplPortal/PortalEvent.cpp"
+/* RECON: partial 33:3098 */ #line 1 "Scene/Object/WorldObjTemplPortal/PortalEvent.cpp"
  
 #include "PortalEvent.h"
 

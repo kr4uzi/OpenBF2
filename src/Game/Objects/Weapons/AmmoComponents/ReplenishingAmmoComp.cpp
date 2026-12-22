@@ -1,4 +1,4 @@
-#line 1 "Game/Objects/Weapons/AmmoComponents/ReplenishingAmmoComp.cpp"
+/* RECON: partial 33:2300 */ #line 1 "Game/Objects/Weapons/AmmoComponents/ReplenishingAmmoComp.cpp"
  
  
  
@@ -53,7 +53,7 @@ float targetRefreshFrequencyValue = 0.5f;
 float* targetRefreshFrequency = &targetRefreshFrequencyValue;
 
 IPlayerControlObject* findPlayerControlObject(IObject* object)
-{
+/* RECON: unverified */ {
     for (; object; object = object->getParent())
     {
         IPlayerControlObject* const pco = static_cast<IPlayerControlObject*>(
@@ -65,7 +65,7 @@ IPlayerControlObject* findPlayerControlObject(IObject* object)
 }
 
 ai::IAIPlayerCourier* aiPlayerCourier()
-{
+/* RECON: unverified */ {
     return static_cast<ai::IAIPlayerCourier*>(
         ai::BFSingletonServer::m_iaiPlayerCourier);
 }
@@ -91,7 +91,7 @@ void ReplenishingAmmoComp::addRef() { ++m_refCount; }
 int ReplenishingAmmoComp::getRef() { return m_refCount; }
 
 int ReplenishingAmmoComp::release()
-{
+/* RECON: different 33:55317 */ {
     const int remaining = m_refCount - 1;
     const bool last = m_refCount == 1;
     m_refCount = remaining;
@@ -101,7 +101,7 @@ int ReplenishingAmmoComp::release()
 }
 
 void* ReplenishingAmmoComp::queryInterface(unsigned int iid) const
-{
+/* RECON: different 33:14026 */ {
     ReplenishingAmmoComp* const self = const_cast<ReplenishingAmmoComp*>(this);
     if (iid == IID_IBase || iid == IID_IObjectComponent)
         return static_cast<IObjectComponent*>(self);
@@ -116,7 +116,7 @@ unsigned int ReplenishingAmmoComp::getInterfaceID() const
 }
 
 void ReplenishingAmmoComp::enable()
-{
+/* RECON: different 33:21009 */ {
     AmmoComp::enable();
     firearm()->updateFlags(2, 0);
     if (m_replenishingTemplate->getOnlyActiveWhileFiring())
@@ -126,7 +126,7 @@ void ReplenishingAmmoComp::enable()
  
  
 bool checkObjectTeam(IObject* object, IPlayer* player)
-{
+/* RECON: different 33:36273 */ {
     if (*replenishIgnoreTeam > 0)
         return true;
 
@@ -142,7 +142,7 @@ bool checkObjectTeam(IObject* object, IPlayer* player)
 
  
 IWeaponObject* getPrimWeapon(IPlayer* player)
-{
+/* RECON: different 33:28841 */ {
     IObject* const vehicle = player->getVehicle();
     if (!vehicle)
         return 0;
@@ -158,7 +158,7 @@ IWeaponObject* getPrimWeapon(IPlayer* player)
 }
 
 bool ReplenishingAmmoComp::canReload() const
-{
+/* RECON: different 33:31725 */ {
     if (getBulletInChamber())
         return false;
     return m_replenishingTemplate->getAbilityCost() <= getAbility();
@@ -167,7 +167,7 @@ bool ReplenishingAmmoComp::canReload() const
  
  
 void ReplenishingAmmoComp::updateComponent(float seconds, unsigned int flags)
-{
+/* RECON: different 33:17400 */ {
     AmmoComp::updateComponent(seconds, flags);
 
     IPlayer* const player = firearm()->getPlayer();
@@ -286,7 +286,7 @@ void ReplenishingAmmoComp::updateComponent(float seconds, unsigned int flags)
 }
 
 void ReplenishingAmmoComp::updateAbilityObjectAim()
-{
+/* RECON: different 33:26272 */ {
     m_abilityObjects.clear();
 
     IObject* const root = getRootParent(firearm());
@@ -353,7 +353,7 @@ void ReplenishingAmmoComp::updateAbilityObjectAim()
 }
 
 void ReplenishingAmmoComp::updateAbilityObjectRadius()
-{
+/* RECON: different 33:13472 */ {
     m_abilityObjects.clear();
     firearm()->getPlayer();  
 
@@ -364,16 +364,16 @@ void ReplenishingAmmoComp::updateAbilityObjectRadius()
         static_cast<unsigned int>(m_replenishingTemplate->getAbilityMaterial()),
         true);
 
-    static std::vector<IObject*> candidates;
+    static std::vector<IObject*> abilityObjectVec;
     objectManager->getObjectsFromGrid(
         root->getAbsolutePosition(),
         m_replenishingTemplate->getAbilityRadius(),
-        candidates,
+        abilityObjectVec,
         &predicator);
 
-    for (std::size_t i = 0; i < candidates.size(); ++i)
+    for (std::size_t i = 0; i < abilityObjectVec.size(); ++i)
     {
-        IObject* candidate = candidates[i];
+        IObject* candidate = abilityObjectVec[i];
         if (candidate->getTemplate()->getClassID() == CID_ParachuteTemplate)
         {
             IPlayerControlObject* const pco = static_cast<IPlayerControlObject*>(
@@ -387,7 +387,7 @@ void ReplenishingAmmoComp::updateAbilityObjectRadius()
 }
 
 bool ReplenishingAmmoComp::isAbilityWorkPossible(IObject* object)
-{
+/* RECON: different 33:37372 */ {
     IPlayer* const player = firearm()->getPlayer();
     if (!object || !checkObjectTeam(object, player))
         return false;
@@ -440,7 +440,7 @@ bool ReplenishingAmmoComp::getAbilityWorking()
 }
 
 bool ReplenishingAmmoComp::requestFire(bool released, bool)
-{
+/* RECON: different 33:38356 */ {
     if (m_replenishingTemplate->getOnlyActiveWhileFiring() && m_abilityObjects.empty())
         return false;
 
@@ -457,7 +457,7 @@ bool ReplenishingAmmoComp::requestFire(bool released, bool)
 }
 
 void ReplenishingAmmoComp::postFire(WeaponFireEvent& event)
-{
+/* RECON: different 33:47752 */ {
     if (event.fireCount > 0 && m_magazines[0] != -1)
     {
         taxAbility(static_cast<float>(event.fireCount)
@@ -480,7 +480,7 @@ void ReplenishingAmmoComp::fireStop(bool)
 }
 
 bool ReplenishingAmmoComp::requestReload(bool automatic)
-{
+/* RECON: different 33:17556 */ {
     if (automatic && m_replenishingTemplate->getAutoReload())
         return false;
     if (!getIsReloading())
@@ -499,7 +499,7 @@ float ReplenishingAmmoComp::getReloadTimeLeftInPercent() const
 }
 
 int ReplenishingAmmoComp::getMaxNrOfMags() const
-{
+/* RECON: different 33:18531 */ {
     if (m_magazines[0] == -1)
         return 1;
 
@@ -516,7 +516,7 @@ int ReplenishingAmmoComp::getMaxNrOfMags() const
 }
 
 int ReplenishingAmmoComp::getMagVectorSize() const
-{
+/* RECON: different 33:12970 */ {
     if (m_magazines[0] == -1 || m_replenishingTemplate->getNrOfMags() == -1)
         return 1;
 
@@ -564,7 +564,7 @@ void ReplenishingAmmoComp::taxAbility(float amount)
 }
 
 ISoldier* ReplenishingAmmoComp::getSoldier() const
-{
+/* RECON: different 33:30180 */ {
     IPlayer* player = firearm()->getPlayer();
     if (!player)
         player = firearm()->getPlayerByForce();
@@ -589,7 +589,7 @@ ISoldier* ReplenishingAmmoComp::getSoldier() const
 }
 
 std::vector<int>* ReplenishingAmmoComp::getAmmo()
-{
+/* RECON: different 33:52284 */ {
     if (m_magazines[0] != -1)
     {
         int difference = getMagVectorSize() - static_cast<int>(m_magazines.size());
@@ -616,9 +616,6 @@ ReplenishingAmmoCompTemplate::ReplenishingAmmoCompTemplate()
     : AmmoCompTemplate()
     , m_refCount(1)
     , m_abilityDrain(-1.0f)
-     
-     
-    , m_abilityDrainPerTick(0.0f)
     , m_abilityStrength(1.0f)
      
     , m_abilityStrengthPerTick(0.0f)
@@ -631,13 +628,13 @@ ReplenishingAmmoCompTemplate::ReplenishingAmmoCompTemplate()
 }
 
  
-ReplenishingAmmoCompTemplate::~ReplenishingAmmoCompTemplate() {}
+ReplenishingAmmoCompTemplate::~ReplenishingAmmoCompTemplate() /* RECON: different 33:10442 33:41673 33:65563 */ {}
 
 void ReplenishingAmmoCompTemplate::addRef() { ++m_refCount; }
 int ReplenishingAmmoCompTemplate::getRef() { return m_refCount; }
 
 int ReplenishingAmmoCompTemplate::release()
-{
+/* RECON: different 33:25128 */ {
     const int remaining = m_refCount - 1;
     const bool last = m_refCount == 1;
     m_refCount = remaining;
@@ -647,7 +644,7 @@ int ReplenishingAmmoCompTemplate::release()
 }
 
 void* ReplenishingAmmoCompTemplate::queryInterface(unsigned int iid) const
-{
+/* RECON: different 33:23626 */ {
     ReplenishingAmmoCompTemplate* const self =
         const_cast<ReplenishingAmmoCompTemplate*>(this);
     if (iid == IID_IBase || iid == IID_IObjectTemplateComponent || iid == IID_IWeaponCompTemplate)
@@ -668,7 +665,7 @@ IObjectComponent* ReplenishingAmmoCompTemplate::createComponent()
 }
 
 void* ReplenishingAmmoCompTemplate::queryImplementation(unsigned int classId)
-{
+/* RECON: different 33:66072 */ {
     if (classId == CID_ReplenishingAmmoCompTemplate || classId == CID_AmmoCompTemplate)
         return this;
     return 0;
@@ -689,7 +686,7 @@ void ReplenishingAmmoCompTemplate::setAbilityStrength(float value)
  
  
 bool ReplenishingAmmoCompTemplate::makeScript(io::IStream* stream)
-{
+/* RECON: different 33:17740 */ {
     std::ostringstream script;
     if (!AmmoCompTemplate::makeScript(stream))
         return false;

@@ -1,4 +1,4 @@
-#line 1 "Game/DemoRecorder/DemoConfig.cpp"
+/* RECON: partial 33:1120 */ #line 1 "Game/DemoRecorder/DemoConfig.cpp"
  
  
  
@@ -21,7 +21,7 @@ namespace {
 
  
 std::ostream& operator<<(std::ostream& os, DemoConfig::DemoMode m)
-{
+/* RECON: unverified */ {
     switch (m) {
     case DemoConfig::PLAYBACK:    os << "playback";    break;
     case DemoConfig::RECORD:      os << "record";      break;
@@ -35,7 +35,7 @@ std::ostream& operator<<(std::ostream& os, DemoConfig::DemoMode m)
 }
 
 std::ostream& operator<<(std::ostream& os, DemoConfig::CameraMode m)
-{
+/* RECON: unverified */ {
     switch (m) {
     case DemoConfig::USER:            os << "user";     break;
     case DemoConfig::CAMERA_RECORD:   os << "record";   break;
@@ -49,7 +49,7 @@ std::ostream& operator<<(std::ostream& os, DemoConfig::CameraMode m)
 
  
 std::string demoGetString(std::istream& is)
-{
+/* RECON: unverified */ {
     is >> std::ws;
     std::string s;
     std::getline(is, s, is.widen('\n'));
@@ -60,16 +60,16 @@ std::string demoGetString(std::istream& is)
 }
 
 std::string demoGetPath(std::istream& is)
-{
+/* RECON: unverified */ {
     return getFixPathDelimiters(demoGetString(is), '/');
 }
 
-int   demoGetInt(std::istream& is)   { int v = 0;      is >> std::ws >> v; return v; }
-bool  demoGetBool(std::istream& is)  { bool v = false; is >> std::ws >> v; return v; }
-float demoGetFloat(std::istream& is) { float v = 0.0f; is >> std::ws >> v; return v; }
+int   demoGetInt(std::istream& is)   /* RECON: unverified */ { int v = 0;      is >> std::ws >> v; return v; }
+bool  demoGetBool(std::istream& is)  /* RECON: unverified */ { bool v = false; is >> std::ws >> v; return v; }
+float demoGetFloat(std::istream& is) /* RECON: unverified */ { float v = 0.0f; is >> std::ws >> v; return v; }
 
 DemoConfig::DemoMode demoGetDemoMode(std::istream& is)
-{
+/* RECON: unverified */ {
     std::string s = demoGetString(is);
     for (std::string::size_type i = 0; i < s.size(); ++i) s[i] = (char)tolower((unsigned char)s[i]);
     if (s == "playback")    return DemoConfig::PLAYBACK;
@@ -82,7 +82,7 @@ DemoConfig::DemoMode demoGetDemoMode(std::istream& is)
 }
 
 DemoConfig::CameraMode demoGetCameraMode(std::istream& is)
-{
+/* RECON: unverified */ {
     std::string s = demoGetString(is);
     for (std::string::size_type i = 0; i < s.size(); ++i) s[i] = (char)tolower((unsigned char)s[i]);
     if (s == "playback") return DemoConfig::CAMERA_PLAYBACK;
@@ -139,7 +139,7 @@ float DemoConfig::getFOV() const
 
  
 bool DemoConfig::fail(const std::string& msg) const
-{
+/* RECON: different 33:46330 */ {
     Debug(DEBUGTYPE_6, "Game/DemoRecorder/DemoConfig.cpp", 231)         
         << "DemoConfig sanity check failure: " << msg;
     return false;
@@ -147,7 +147,7 @@ bool DemoConfig::fail(const std::string& msg) const
 
  
 bool DemoConfig::sanityCheck() const
-{
+/* RECON: different 33:22493 */ {
     if (demoMode == RENDER || demoMode == RENDERSOUND)
     {
         if (!io::fileManager->fileExists(demoFile))
@@ -192,7 +192,7 @@ std::ostream& operator<<(std::ostream& os, const DemoConfig& c)
  
  
 std::istream& operator>>(std::istream& is, DemoConfig& c)
-{
+/* RECON: different 33:49925 */ {
     while (is.good())
     {
         std::string t;
@@ -228,7 +228,7 @@ std::istream& operator>>(std::istream& is, DemoConfig& c)
 
  
 bool loadDemoConfig(DemoConfig* config, const std::string& filename)
-{
+/* RECON: different 33:47610 */ {
     std::string path = getFixPathDelimiters(filename, '\\');
     if (path.empty())
         return false;

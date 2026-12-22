@@ -1,4 +1,4 @@
-#line 1 "Physics/BasicPhysicsSystem.h"
+/* RECON: partial */ #line 1 "Physics/BasicPhysicsSystem.h"
  
  
  
@@ -22,7 +22,7 @@ class IPhysicsSystem : public IBase
 {
 public:
      
-    virtual ~IPhysicsSystem() {}
+    virtual ~IPhysicsSystem() /* RECON: unverified */ {}
 
     virtual void        update(float deltaTime)                     = 0;    
     virtual void        setGravity(float gravity)                   = 0;    

@@ -1,4 +1,4 @@
-#line 1 "External/GameSpy/common/gsAssert.c"
+/* RECON: partial 33:5392 */ #line 1 "External/GameSpy/common/gsAssert.c"
 ///////////////////////////////////////////////////////////////////////////////
 ///////////////////////////////////////////////////////////////////////////////
 #include "gsCommon.h"
@@ -41,7 +41,7 @@ void  gsDebugAssert				(const char *szError,const char *szText, const char *szFi
 	// ErrorMessage: Displays message and goes into an infinite loop
 	// continues rendering
 	void  _gsDebugAssert			(const char *string)
-	{
+	/* RECON: unverified */ {
 		//DebugBreak();
 		OutputDebugString( string);
 		exit(0);
@@ -54,7 +54,7 @@ void  gsDebugAssert				(const char *szError,const char *szText, const char *szFi
 	// ErrorMessage: Displays message and goes into an infinite loop
 	// continues rendering
 	void  _gsDebugAssert			(const char *string)
-	{
+	/* RECON: unverified */ {
 
 		//DebugBreak();
 		
@@ -96,7 +96,7 @@ void  gsDebugAssert				(const char *szError,const char *szText, const char *szFi
 	// ErrorMessage: Displays message and goes into an infinite loop
 	// continues rendering
 	void  _gsDebugAssert			(const char *string)
-	{
+	/* RECON: unverified */ {
 		printf(string);
 		
 		while(1)
@@ -117,7 +117,7 @@ void  gsDebugAssert				(const char *szError,const char *szText, const char *szFi
 	// ErrorMessage: Displays message and goes into an infinite loop
 	// continues rendering
 	void  _gsDebugAssert			(const char *string)
-	{
+	/* RECON: unverified */ {
 
 		scePrintf(string);
 		while(1);;
@@ -127,7 +127,7 @@ void  gsDebugAssert				(const char *szError,const char *szText, const char *szFi
 
 #elif defined _MACOSX
 	void  _gsDebugAssert			(const char *string)
-	{
+	/* RECON: unverified */ {
 		printf(string);
 		
 		while(1)
@@ -151,7 +151,7 @@ void  gsDebugAssert				(const char *szError,const char *szText, const char *szFi
 
 #elif defined _NITRO
 	void  _gsDebugAssert			(const char *string)
-	{
+	/* RECON: unverified */ {
 #if SDK_FINALROM != 1
 		OS_TPanic("%s",string);
 #else
@@ -161,7 +161,7 @@ void  gsDebugAssert				(const char *szError,const char *szText, const char *szFi
 
 #elif defined(_REVOLUTION)
 	void _gsDebugAssert(const char *string)
-	{
+	/* RECON: unverified */ {
 		OSHalt(string);
 		
 	}
@@ -169,7 +169,7 @@ void  gsDebugAssert				(const char *szError,const char *szText, const char *szFi
 	// ErrorMessage: Displays message and goes into an infinite loop
 	// continues rendering
 	void  _gsDebugAssert			(const char *string)
-	{
+	/* RECON: unverified */ {
 
 		printf(string);
 		while(1);;

@@ -1,4 +1,4 @@
-#line 1 "Game/Objects/Weapons/DeviationComponents/SimpleDeviationComp.cpp"
+/* RECON: partial 33:2325 */ #line 1 "Game/Objects/Weapons/DeviationComponents/SimpleDeviationComp.cpp"
  
  
  
@@ -44,7 +44,7 @@ int SimpleDeviationComp::release()
 }
 
 void* SimpleDeviationComp::queryInterface(unsigned int iid) const
-{
+/* RECON: different 33:41020 */ {
     SimpleDeviationComp* const self = const_cast<SimpleDeviationComp*>(this);
     if (iid == IID_IBase || iid == IID_IObjectComponent)
         return static_cast<IObjectComponent*>(self);
@@ -66,7 +66,7 @@ void SimpleDeviationComp::updateComponent(float, unsigned int)
  
  
 void SimpleDeviationComp::updateDeviation(io::PlayerInput, bool, bool firing)
-{
+/* RECON: different 33:31372 */ {
     (void)getRootParent(m_initObject);
 
     if (!firing)
@@ -86,7 +86,7 @@ void SimpleDeviationComp::updateDeviation(io::PlayerInput, bool, bool firing)
 }
 
 float SimpleDeviationComp::getMaxDeviation() const
-{
+/* RECON: different 33:17544 */ {
     return m_simpleTemplate->getFireDevMax() + m_simpleTemplate->getMinDev();
 }
 
@@ -113,7 +113,7 @@ int SimpleDeviationCompTemplate::release()
 }
 
 void* SimpleDeviationCompTemplate::queryInterface(unsigned int iid) const
-{
+/* RECON: different 33:51427 */ {
     SimpleDeviationCompTemplate* const self =
         const_cast<SimpleDeviationCompTemplate*>(this);
     if (iid == IID_IBase || iid == IID_IObjectTemplateComponent
@@ -144,7 +144,7 @@ void SimpleDeviationCompTemplate::objectDestroyed(IObject*) {}
 void SimpleDeviationCompTemplate::setTemplate(IObjectTemplate*) {}
 
 void* SimpleDeviationCompTemplate::queryImplementation(unsigned int classId)
-{
+/* RECON: different 33:26886 */ {
     if (classId == CID_SimpleDeviationCompTemplate || classId == CID_DeviationCompTemplate)
         return this;
     return 0;
@@ -152,7 +152,7 @@ void* SimpleDeviationCompTemplate::queryImplementation(unsigned int classId)
 
  
 SimpleDeviationCompTemplate::~SimpleDeviationCompTemplate()
-{
+/* RECON: different 33:17574 33:55832 */ {
 }
 
  

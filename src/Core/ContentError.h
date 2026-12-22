@@ -1,4 +1,4 @@
-#line 1 "Core/ContentError.h"
+/* RECON: partial */ #line 1 "Core/ContentError.h"
  
  
 #ifndef CORE_CONTENTERROR_H
@@ -21,7 +21,7 @@ namespace hfe {
  
 inline void reportContentError(const char* file, int line, const std::string& text,
                                const std::string& content = "")
-{
+/* RECON: unverified */ {
     typedef std::pair<std::string, std::pair<std::string, std::string> > Key;
     static std::set<Key> reported;
     if (!reported.insert(Key(file, std::make_pair(text, content))).second)

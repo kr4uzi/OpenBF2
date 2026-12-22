@@ -1,4 +1,4 @@
-#line 1 "Game/Objects/Fx/ParticleSystemBase.cpp"
+/* RECON: partial 33:1945 */ #line 1 "Game/Objects/Fx/ParticleSystemBase.cpp"
  
 #include "ParticleSystemBase.h"
 #include "ParticleSystemTemplates.h"
@@ -26,7 +26,7 @@ void ParticleSystemBase::init() { Object::init(); }
 
  
 void ParticleSystemBase::destroy(bool force)
-{
+/* RECON: different 33:53472 */ {
     if (m_instance)
     {
         if (m_parent && m_parent->getTemplate()->getClassID() == CID_EffectBundleTemplate)
@@ -43,7 +43,7 @@ void ParticleSystemBase::destroy(bool force)
 }
 
  
-bool ParticleSystemBase::makeScript(io::IStream* stream) { return Object::makeScript(stream); }
+bool ParticleSystemBase::makeScript(io::IStream* stream) /* RECON: different 33:56289 */ { return Object::makeScript(stream); }
 
  
 void ParticleSystemBase::handleUpdate(float, unsigned int)
@@ -57,7 +57,7 @@ void ParticleSystemBase::handleUpdate(float, unsigned int)
 
  
 void ParticleSystemBase::handleMessage(TemplateMessage message, IPlayer*, bool)
-{
+/* RECON: different 33:27132 */ {
     if (m_instance && !m_parent)
     {
         if (message == static_cast<TemplateMessage>(64))
@@ -85,7 +85,7 @@ void ParticleSystemBase::handleVisualUpdate(float, float)
 
  
 float ParticleSystemBase::getVisualBoundingRadius() const
-{
+/* RECON: different 33:15800 */ {
     if (!(m_flags & 1) && m_instance && m_instance->reserved05())
         return m_instance->reserved38();
     return 0.0f;

@@ -1,4 +1,4 @@
-#line 1 "IO/File/FileManager.cpp"
+/* RECON: partial 33:4666 */ #line 1 "IO/File/FileManager.cpp"
  
  
  
@@ -35,14 +35,14 @@ typedef std::vector<IArchive*>::const_iterator ArcIter;
  
  
 const wchar_t* FileManager::createMiniDumpDirectory()
-{
+/* RECON: unverified 33:51881 */ {
     return L"";
 }
 #endif
 
  
 std::ostream& operator<<(std::ostream& out, FileResolveMode mode)
-{
+/* RECON: different 33:43374 */ {
     if (mode == FRM_Any)
         out << "FRM_Any";
     else if (mode == FRM_ArchivesOnly)
@@ -53,7 +53,7 @@ std::ostream& operator<<(std::ostream& out, FileResolveMode mode)
  
 bool FileManager::findMergeDir(const std::string& path, std::string& remainder,
                                 MergeDirectory*& directory)
-{
+/* RECON: different 33:39071 */ {
     Debug(DebugTypeError, "IO/File/FileManager.cpp", 1124, "")
         << "DO NOT USE findMergeDir, use findArchive() instead!";
     std::string fixed(path);
@@ -93,7 +93,7 @@ namespace {
  
 void expandPath(std::string path, const std::string& base, std::string* out,
                 IFileSystem* fileSys)
-{
+/* RECON: unverified */ {
 #if (defined(__APPLE__) || defined(BF2_LINUX_CLIENT)) && !DEDICATED
     if (isHostAbsolutePath(path))
 #else
@@ -151,21 +151,21 @@ void expandPath(std::string path, const std::string& base, std::string* out,
  
  
 void goUpInExpandedPath(std::string& full)
-{
+/* RECON: unverified */ {
     const bool absolute = !full.empty() && full[0] == '/';
     goUpInPath(full);
     if (absolute && (full.empty() || full[0] != '/'))
         full.insert(full.begin(), '/');
 }
 #else
-inline void goUpInExpandedPath(std::string& full) { goUpInPath(full); }
+inline void goUpInExpandedPath(std::string& full) /* RECON: unverified */ { goUpInPath(full); }
 #endif
 
 }  
 
  
 void removeBf2ContentPart(std::string& path)
-{
+/* RECON: different 33:10633 */ {
     const std::string::size_type p = getLowerCase(path).find("bf2/content/");
     if (p == std::string::npos)
         return;
@@ -180,7 +180,7 @@ void removeBf2ContentPart(std::string& path)
  
  
 void FileManager::getWritePath(const std::string& name, std::string& out)
-{
+/* RECON: different 33:32491 */ {
     std::string path = name;
     fixPathDelimiters(path, '/');                    
 
@@ -222,7 +222,7 @@ void FileManager::getWritePath(const std::string& name, std::string& out)
 
  
 std::string FileManager::stripModPath(const std::string& path)
-{
+/* RECON: different 33:66144 */ {
     std::string out = path;
 
     if (getLowerCase(path).find("mods/") == std::string::npos)
@@ -239,7 +239,7 @@ std::string FileManager::stripModPath(const std::string& path)
  
  
 std::vector<IArchive*>* FileManager::findArchives(const std::string& dir)
-{
+/* RECON: different 33:16704 */ {
      
     if (m_archives.empty() || dir.empty())
         return 0;
@@ -275,7 +275,7 @@ FileManager::FileManager()
     , m_fileResolveMode(0)
     , m_isLastFileOpenedFromArchive(false)
     , m_permitMountArchives(false)
-{
+/* RECON: different 33:37907 33:46926 */ {
      
      
     addPath(kRootOverloadReplacement);
@@ -283,7 +283,7 @@ FileManager::FileManager()
 
  
 FileManager::~FileManager()
-{
+/* RECON: different 33:22613 33:23335 33:57704 */ {
     unmountAllArchives();
     for (std::vector<IArchiveHandler*>::iterator it = m_archiveHandlers.begin();
          it != m_archiveHandlers.end(); ++it)
@@ -296,7 +296,7 @@ FileManager::~FileManager()
 
  
 void FileManager::removeArchiveHandler(IArchiveHandler* handler)
-{
+/* RECON: different 33:60550 */ {
     for (std::vector<IArchiveHandler*>::iterator it = m_archiveHandlers.begin();
          it != m_archiveHandlers.end(); ++it)
     {
@@ -312,7 +312,7 @@ void FileManager::removeArchiveHandler(IArchiveHandler* handler)
 
  
 bool FileManager::removeMergeDirectory(const std::string& path)
-{
+/* RECON: different 33:58021 */ {
     for (std::list<MergeDirectory>::iterator it = m_mergeDirectories.begin();
          it != m_mergeDirectories.end(); ++it)
     {
@@ -328,7 +328,7 @@ bool FileManager::removeMergeDirectory(const std::string& path)
  
  
 std::string FileManager::fileExistsEx2(const std::string& name)
-{
+/* RECON: different 33:52836 */ {
     std::string path = name;
     removeBf2ContentPart(path);
     if (path.empty())
@@ -382,7 +382,7 @@ IBase* FileManager::create(unsigned int iid, IBase* outer)
  
  
 IArchive* FileManager::openArchive(const std::string& file, int  , bool flag)
-{
+/* RECON: unverified */ {
     const std::string ext = getUpperCase(extractFileExt(file));
 
     for (std::vector<IArchiveHandler*>::const_iterator h = m_archiveHandlers.begin(); h != m_archiveHandlers.end(); ++h)
@@ -401,7 +401,7 @@ IArchive* FileManager::openArchive(const std::string& file, int  , bool flag)
 
  
 bool FileManager::removePathOverload(const std::string& from, const std::string& to)
-{
+/* RECON: different 33:23186 */ {
     typedef std::multimap<std::string, std::string, NoCaseStringCompare> OverloadMap;
 
     std::string f = getFixPath(from, '/');
@@ -423,13 +423,13 @@ bool FileManager::removePathOverload(const std::string& from, const std::string&
 
  
 void FileManager::addPath(const std::string& path)
-{
+/* RECON: different 33:39679 */ {
     m_pathList.insert(m_pathList.begin(), getFixPath(path, '/'));
 }
 
  
 bool FileManager::addPathOverload(const std::string& from, const std::string& to)
-{
+/* RECON: different 33:59768 */ {
     std::string f = getFixPath(from, '/');
 
      
@@ -443,7 +443,7 @@ bool FileManager::addPathOverload(const std::string& from, const std::string& to
 
  
 bool FileManager::addMergeDirectory(const std::string&, const std::string&)
-{
+/* RECON: different 33:51287 */ {
     Debug(DEBUGTYPE_6, "IO/File/FileManager.cpp", 873) << "Not used";
     return true;
 }
@@ -453,7 +453,7 @@ bool FileManager::addMergeDirectory(const std::string&, const std::string&)
 IArchive* FileManager::mountArchive(const std::string& archiveName,
                                     const std::string& mountPath,
                                     bool contentCheck)
-{
+/* RECON: different 33:29764 */ {
     typedef std::map<std::string, std::vector<IArchive*>, NoCaseStringCompare> ArchiveMap;
 
      
@@ -511,7 +511,7 @@ IArchive* FileManager::mountArchive(const std::string& archiveName,
  
 IStream* FileManager::open(const std::string& name, IFileSystem::FileMode mode,
                          IFileSystem::FileAccess access, unsigned int a6)
-{
+/* RECON: different 33:54769 */ {
      
     if (mode != IFileSystem::FILEMODE_READ || access == 2 || access == 1)
     {
@@ -585,7 +585,7 @@ IStream* FileManager::open(const std::string& name, IFileSystem::FileMode mode,
 
  
 std::string FileManager::fileExistsEx(const std::string& name, bool skipArchives)
-{
+/* RECON: different 33:51779 */ {
     std::string path = name;
     removeBf2ContentPart(path);
 
@@ -633,7 +633,7 @@ std::string FileManager::fileExistsEx(const std::string& name, bool skipArchives
  
  
 bool FileManager::fileExists(const std::string& name)
-{
+/* RECON: different 33:30870 */ {
     return !fileExistsEx(name, false).empty();
 }
 
@@ -641,7 +641,7 @@ bool FileManager::fileExists(const std::string& name)
  
 bool FileManager::readFile(const std::string& name, void* buffer, unsigned int size,
                            unsigned int& bytesRead)
-{
+/* RECON: different 33:64209 */ {
     std::string path = name;
     fixPathDelimiters(path, '/');
 
@@ -699,7 +699,7 @@ void FileManager::setBaseSystem(IFileSystem* fs)
  
 void FileManager::findAllMatchingArchives(const std::string& pattern,
                                           std::vector<std::vector<IArchive*>*>& out) const
-{
+/* RECON: unverified */ {
     if (pattern.empty())
         return;
 
@@ -732,7 +732,7 @@ void FileManager::findAllMatchingArchives(const std::string& pattern,
 
  
 void FileManager::addArchiveHandler(IArchiveHandler* h)
-{
+/* RECON: different 33:58100 */ {
     m_archiveHandlers.push_back(h);       
 
     h->addRef();
@@ -741,7 +741,7 @@ void FileManager::addArchiveHandler(IArchiveHandler* h)
 
  
 void FileManager::updateArchiveExts()
-{
+/* RECON: different 33:66546 */ {
     m_archiveExtensions.clear();
 
     for (std::vector<IArchiveHandler*>::const_iterator h = m_archiveHandlers.begin(); h != m_archiveHandlers.end(); ++h)
@@ -752,7 +752,7 @@ void FileManager::updateArchiveExts()
 
  
 void FileManager::removePath(const std::string& path)
-{
+/* RECON: different 33:22435 */ {
     const std::string fixed = getFixPath(path, '/');
 
     for (std::list<std::string>::iterator it = m_pathList.begin();
@@ -768,12 +768,12 @@ void FileManager::removePath(const std::string& path)
 
  
 void FileManager::destroyArchive(IArchive* archive)
-{
+/* RECON: unverified */ {
     delete archive;
 }
 
 bool FileManager::unmountArchive(const std::string& name)
-{
+/* RECON: different 33:14764 */ {
     typedef std::map<std::string, std::vector<IArchive*>, NoCaseStringCompare> ArchiveMap;
 
      
@@ -824,7 +824,7 @@ bool FileManager::unmountArchive(const std::string& name)
 
  
 void FileManager::unmountAllArchives()
-{
+/* RECON: different 33:17390 */ {
     typedef std::map<std::string, std::vector<IArchive*>, NoCaseStringCompare> ArchiveMap;
 
     for (ArchiveMap::iterator it = m_archives.begin(); it != m_archives.end(); ++it)
@@ -843,7 +843,7 @@ void FileManager::unmountAllArchives()
 
  
 void FileManager::getAllArchives(std::vector<IArchive*>& out)
-{
+/* RECON: unverified */ {
     typedef std::map<std::string, std::vector<IArchive*>, NoCaseStringCompare> ArchiveMap;
 
     for (ArchiveMap::const_iterator it = m_archives.begin(); it != m_archives.end(); ++it)
@@ -853,7 +853,7 @@ void FileManager::getAllArchives(std::vector<IArchive*>& out)
 
  
 bool FileManager::compareFileTime(const std::string& a, const std::string& b)
-{
+/* RECON: different 33:37627 */ {
     FileInfo ia, ib;
 
     if (!getFileInfo(a, ia) || !getFileInfo(b, ib))
@@ -876,14 +876,14 @@ bool FileManager::getFullFileName(std::string&  )
 
  
 bool FileManager::deleteFile(const std::string& name)
-{
+/* RECON: different 33:32713 */ {
     std::string wp;
     getWritePath(name, wp);
     return m_fileSystem->deleteFile(wp);
 }
 
 bool FileManager::moveFile(const std::string& from, const std::string& to)
-{
+/* RECON: different 33:28341 */ {
     std::string wpFrom, wpTo;
     getWritePath(from, wpFrom);
     getWritePath(to,   wpTo);
@@ -891,7 +891,7 @@ bool FileManager::moveFile(const std::string& from, const std::string& to)
 }
 
 bool FileManager::copyFile(const std::string& from, const std::string& to, bool overwrite)
-{
+/* RECON: different 33:14787 */ {
     std::string wpFrom, wpTo;
     getWritePath(from, wpFrom);
     getWritePath(to,   wpTo);
@@ -900,7 +900,7 @@ bool FileManager::copyFile(const std::string& from, const std::string& to, bool 
 
 bool FileManager::writeFile(const std::string& name, const void* buffer, unsigned int size,
                             bool append)
-{
+/* RECON: different 33:37881 */ {
     std::string wp;
     getWritePath(name, wp);
     loadStat->incLoadCounter(1);
@@ -909,7 +909,7 @@ bool FileManager::writeFile(const std::string& name, const void* buffer, unsigne
 
  
 bool FileManager::getFileInfo(const std::string& name, FileInfo& out)
-{
+/* RECON: different 33:55193 */ {
      
     const std::string stripped = stripModPath(name);
 
@@ -950,7 +950,7 @@ bool FileManager::getFileInfo(const std::string& name, FileInfo& out)
  
 IStream* FileManager::openwin32(const std::string& name, IFileSystem::FileMode mode,
                               IFileSystem::FileAccess access, unsigned int a6)
-{
+/* RECON: different 33:59721 */ {
     if (mode != IFileSystem::FILEMODE_READ || access == 2 || access == 1)
     {
         std::string wp;
@@ -982,7 +982,7 @@ IStream* FileManager::openwin32(const std::string& name, IFileSystem::FileMode m
  
 int FileManager::findFiles(const std::string& pattern, bool recursive,
                            std::list<FileInfo>& out)
-{
+/* RECON: different 33:67811 */ {
     if (pattern.empty())
         return 0;
 
@@ -1067,7 +1067,7 @@ int FileManager::getRef()
 
  
 int FileManager::release()
-{
+/* RECON: different 33:38493 */ {
     int remaining = m_refCount; --remaining; m_refCount = remaining;
 
     if (remaining == 0 && this != 0)
@@ -1084,7 +1084,7 @@ int FileManager::release()
  
  
 void* FileManager::queryInterface(unsigned int iid) const
-{
+/* RECON: different 33:66330 */ {
      
      
     (void)iid;
@@ -1105,7 +1105,7 @@ int FileManager::getFileResolveMode() const
 
  
 void FileManager::setFileResolveMode(int mode)
-{
+/* RECON: unverified */ {
     m_fileResolveMode = mode;
 }
 
@@ -1126,13 +1126,13 @@ void FileManager::permitMountArchives(bool permit)
  
  
 bool FileManager::hasMountedArchives() const
-{
+/* RECON: different 33:68189 */ {
     return !m_archives.empty();             
 }
 
  
 void FileManager::update()
-{
+/* RECON: different 33:35173 */ {
     if (m_fileSystem != 0)
     {
          
@@ -1159,7 +1159,7 @@ void FileManager::removeAllPaths()
 
  
 const std::string& FileManager::getHomeSubstitution() const
-{
+/* RECON: different 33:41622 */ {
     if (m_fileSystem != 0)
         return m_fileSystem->getHomeSubstitution();       
 
@@ -1167,7 +1167,7 @@ const std::string& FileManager::getHomeSubstitution() const
 }
 
 const std::string& FileManager::getRootSubstitution() const
-{
+/* RECON: different 33:36536 */ {
     if (m_fileSystem != 0)
         return m_fileSystem->getRootSubstitution();       
 
@@ -1182,3 +1182,5 @@ void FileManager::setModPaths(std::vector<std::string> paths)
 }  
 }  
 }  
+/* RECON: missing 33:39738 dice::hfe::Hash */
+/* RECON: missing 33:64592 dice::hfe::io::IFileSystem::init */

@@ -1,4 +1,4 @@
-#line 1 "External/GameSpy/common/gsStringUtil.c"
+/* RECON: partial 33:5429 */ #line 1 "External/GameSpy/common/gsStringUtil.c"
 ///////////////////////////////////////////////////////////////////////////////
 ///////////////////////////////////////////////////////////////////////////////
 // Conversion Utility for ASCII, UTF8 and USC2 (Unicode) character sets
@@ -36,7 +36,7 @@ extern "C" {
 //		For example, the UTF-8 byte :1000 0000, would convert to a UCS2 NULL character
 //		If this appeared in the middle of a stream, it could cause undesired operation
 int _ReadUCS2CharFromUTF8String(const UTF8String theUTF8String,  UCS2Char* theUnicodeChar, int theMaxLength)
-{
+/* RECON: different 33:29826 */ {
 #ifndef _PS2
 	assert(theUnicodeChar != NULL);
 #endif
@@ -126,7 +126,7 @@ int _ReadUCS2CharFromUTF8String(const UTF8String theUTF8String,  UCS2Char* theUn
 //		theUTF8String is NOT NULL terminated, 
 #line 105
 int _UCS2CharToUTF8String(UCS2Char theUCS2Char, UTF8String theUTF8String)
-{
+/* RECON: different 33:48916 */ {
 #ifndef _PS2
 	assert(theUTF8String != NULL);
 #endif
@@ -304,7 +304,7 @@ int UCS2ToUTF8String(const UCS2String theUCS2String, UTF8String theUTF8String)
 //		Memory allocated for theAsciiString may need to be as large as the UTF8String
 //		UTF8String will be NULL terminated
 int UTF8ToUCS2String(const UTF8String theUTF8String, UCS2String theUCS2String)
-{
+/* RECON: different 33:57271 */ {
 	return UTF8ToUCS2StringLen(theUTF8String, theUCS2String, (gsi_i32)strlen(theUTF8String));
 }
 
@@ -321,7 +321,7 @@ int UTF8ToUCS2String(const UTF8String theUTF8String, UCS2String theUCS2String)
 //		Unvalid UTF8 characters are treated as 1 byte
 #line 331
 int _UTF8ToUCS2ConversionLengthOnly(const UTF8String theUTF8String)
-{
+/* RECON: different 33:49151 */ {
 	int length = 0;
 	const UTF8String theReadPos = theUTF8String;
 
@@ -367,7 +367,7 @@ int _UTF8ToUCS2ConversionLengthOnly(const UTF8String theUTF8String)
 //	  Remarks:
 //		Unvalid UTF8 characters are treated as 1 byte
 int _UCS2ToUTF8ConversionLengthOnly(const UCS2String theUCS2String)
-{
+/* RECON: different 33:51249 */ {
 	int length = 0;
 	const UCS2String theReadPos = theUCS2String;
 	assert(theUCS2String != NULL);
@@ -465,7 +465,7 @@ UTF8String UCS2ToUTF8StringAlloc(const UCS2String theUCS2String)
 //	  Remarks:
 //		The callee is responsible for freeing the allocated memory block(s)
 UCS2String* UTF8ToUCS2StringArrayAlloc(const UTF8String* theUTF8StringArray, int theNumStrings)
-{
+/* RECON: different 33:27802 */ {
 	// Allow for NULL here since SDKs allow for NULL string arrays
 	if(theUTF8StringArray == NULL || theNumStrings == 0)
 		return NULL;
@@ -496,7 +496,7 @@ UCS2String* UTF8ToUCS2StringArrayAlloc(const UTF8String* theUTF8StringArray, int
 //	  Remarks:
 //		The callee is responsible for freeing the allocated memory block
 UTF8String* UCS2ToUTF8StringArrayAlloc(const UCS2String* theUCS2StringArray, int theNumStrings)
-{
+/* RECON: different 33:32430 */ {
 	// Allow for NULL here since SDKs allow for NULL string arrays
 	if (theUCS2StringArray == NULL || theNumStrings == 0)
 		return NULL;
@@ -529,7 +529,7 @@ UTF8String* UCS2ToUTF8StringArrayAlloc(const UCS2String* theUCS2StringArray, int
 //		Invalid ASCII characters are truncated
 //		The ASCII buffer must be at least 1/2 the size of the UCS2String
 int UCS2ToAsciiString(const UCS2String theUCS2String, char* theAsciiString)
-{
+/* RECON: different 33:22657 */ {
 	int length = 0;
 	const UCS2String aReadPos = theUCS2String;
 	char* aWritePos = theAsciiString;
@@ -571,7 +571,7 @@ int UCS2ToAsciiString(const UCS2String theUCS2String, char* theAsciiString)
 //		The callee is responsible for allocating memory for theUCS2String
 //		the size returned should always be 2x the size passed in
 int AsciiToUCS2String(const char* theAsciiString, UCS2String theUCS2String)
-{
+/* RECON: different 33:29795 */ {
 	int length = 0;
 	const char* aReadPos = theAsciiString;
 	UCS2String aWritePos = theUCS2String;
@@ -631,7 +631,7 @@ int UCS2ToUTF8StringLength(const UCS2String theUCS2String, UTF8String theUTF8Str
 //	  Remarks:
 //		The length of theUCS2String will not exceed theMaxLength supplied.
 int UTF8ToUCS2StringLen(const UTF8String theUTF8String, UCS2String theUCS2String, int theMaxLength)
-{
+/* RECON: different 33:27312 */ {
 	int aNumCharsWritten	= 0;
 	int aNumBytesRead		= 0;
 	int aTotalBytesRead     = 0;

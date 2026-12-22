@@ -1,4 +1,4 @@
-#line 1 "RendMisc/EnvMapSystem/EnvMapManager.h"
+/* RECON: partial */ #line 1 "RendMisc/EnvMapSystem/EnvMapManager.h"
  
  
 #ifndef BF2_REND_ENVMAPMANAGER_H
@@ -32,7 +32,7 @@ struct EnvMapEntry
 struct EnvMapNameLessNoCase
 {
     bool operator()(const std::string& a,const std::string& b) const
-    { return ::_stricmp(a.c_str(),b.c_str())<0; }
+    /* RECON: unverified */ { return ::_stricmp(a.c_str(),b.c_str())<0; }
 };
 class EnvMapManager : public IEnvMapManager
 {

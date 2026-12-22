@@ -1,4 +1,4 @@
-#line 1 "Game/Main/BF2EngineSetup.cpp"
+/* RECON: partial 33:1041 */ #line 1 "Game/Main/BF2EngineSetup.cpp"
  
  
 
@@ -69,7 +69,7 @@ static IModule* s_lateModules[4];
 #if defined(BF2_IMAGE_EDITOR) && BF2_IMAGE_EDITOR
  
 static bool s_editorHud = false;
-void setEditorHudModules(bool on) { s_editorHud = on; }
+void setEditorHudModules(bool on) /* RECON: unverified */ { s_editorHud = on; }
 #endif                
 
 extern ClassManager* classManager;               
@@ -84,17 +84,17 @@ BF2EngineSetup::BF2EngineSetup(BF2Engine* engine)
     , m_swiffPlayerDll(0)
     , m_unknown8(0)
     , m_aiInitialised(false)
-{
+/* RECON: different 33:43459 33:57386 */ {
 }
 
 BF2EngineSetup::~BF2EngineSetup()
-{
+/* RECON: different 33:18787 33:39155 */ {
 }
 
  
  
 bool BF2EngineSetup::initModules()
-{
+/* RECON: different 33:56337 */ {
     s_modules.push_back(new Module());                                   
     s_modules.push_back(new ModuleBF2());                                
     s_modules.push_back(new ModuleGame());                               
@@ -181,7 +181,7 @@ bool BF2EngineSetup::initModules()
 }
 
 bool BF2EngineSetup::initFileSystem()
-{
+/* RECON: different 33:13703 */ {
     SmartItf<io::IFileSystem,     &io::IID_IFileSystemArg>     fileSystem;
     SmartItf<io::IArchiveHandler, &io::IID_IArchiveHandlerArg> archiveHandler;
 
@@ -200,7 +200,7 @@ bool BF2EngineSetup::initFileSystem()
 }
 
 bool BF2EngineSetup::initNetwork()
-{
+/* RECON: unverified 33:63150 */ {
     io::NetworkManager* nm = new io::NetworkManager();    
     io::networkManager = nm;                              
     if (!nm)
@@ -209,7 +209,7 @@ bool BF2EngineSetup::initNetwork()
 }
 
 bool BF2EngineSetup::initAI()
-{
+/* RECON: different 33:32722 */ {
     if (!aiInterfaceModule)
     {
         aiInterfaceModule = new ai::AIInterfaceModule();   
@@ -235,7 +235,7 @@ bool BF2EngineSetup::initAI()
  
  
 void BF2EngineSetup::shutdownAI()
-{
+/* RECON: different 33:63859 */ {
     if (aiInterfaceModule)
         aiInterfaceModule->reset();              
 
@@ -271,7 +271,7 @@ void BF2EngineSetup::shutdownSwiff()
  
  
 bool BF2EngineSetup::initLateModules()
-{
+/* RECON: different 33:29965 */ {
     for (int i = 0; s_lateModules[i]; ++i)
         classManager->registerServer(s_lateModules[i]);
 
@@ -298,7 +298,7 @@ bool BF2EngineSetup::initConsole()
  
  
 bool BF2EngineSetup::initRenderer()
-{
+/* RECON: different 33:15605 */ {
     BF2Render* renderer = m_engine->bf2Render;           
     if (!renderer)
         return false;
@@ -312,7 +312,7 @@ bool BF2EngineSetup::initRenderer()
 
  
 void BF2EngineSetup::shutdownNetwork()
-{
+/* RECON: unverified 33:12076 */ {
     io::shutdownSocketManager();
 
     if (io::networkManager)
@@ -326,7 +326,7 @@ void BF2EngineSetup::shutdownNetwork()
  
  
 bool BF2EngineSetup::shutdownModules()
-{
+/* RECON: different 33:23754 */ {
     shutdownNetwork();
     m_engine->closeLog();                
 
@@ -378,3 +378,5 @@ bool BF2EngineSetup::shutdownModules()
  
 }  
 }  
+/* RECON: missing 33:22906 dice::hfe::SmartItf */
+/* RECON: missing 33:37606 dice::hfe::SmartItf */

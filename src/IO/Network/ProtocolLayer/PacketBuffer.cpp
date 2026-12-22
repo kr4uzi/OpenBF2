@@ -1,4 +1,4 @@
-#line 1 "IO/Network/ProtocolLayer/PacketBuffer.cpp"
+/* RECON: partial 33:4637 */ #line 1 "IO/Network/ProtocolLayer/PacketBuffer.cpp"
  
 
 #include "PacketBuffer.h"
@@ -21,7 +21,7 @@ PacketBuffer::PacketBuffer(unsigned int capacity)
     , m_payload(0)                                       
     , m_capacity(0)                                      
     , m_mask(0)                                          
-{
+/* RECON: different 33:31991 33:41370 */ {
     m_packets = new Packet[capacity];                    
     for (unsigned int i = 0; i < capacity; ++i)
         m_packets[i].pvoid14 = 0;
@@ -57,7 +57,7 @@ PacketBuffer::PacketBuffer(unsigned int capacity)
  
  
 PacketBuffer::PacketBuffer()
-{
+/* RECON: different 33:56130 */ {
      
     PacketBuffer temp(0x40);
     (void)temp;
@@ -92,7 +92,7 @@ void PacketBuffer::clear()
  
  
 Packet* PacketBuffer::getNewPacketPtr()
-{
+/* RECON: different 33:26537 */ {
     const unsigned int count = m_count;
 
     if (!count)
@@ -116,7 +116,7 @@ Packet* PacketBuffer::getNewPacketPtr()
  
  
 bool PacketBuffer::pushBack(const Packet& packet)
-{
+/* RECON: unverified */ {
     if (packet.size > kPacketPayloadSize)                
         return false;
 
@@ -153,7 +153,7 @@ bool PacketBuffer::popFront()
 
  
 Packet* PacketBuffer::getFront()
-{
+/* RECON: different 33:44784 */ {
     return m_count ? &m_packets[m_head] : 0;
 }
 

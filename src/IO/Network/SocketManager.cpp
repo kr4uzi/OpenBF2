@@ -1,4 +1,4 @@
-#line 1 "IO/Network/SocketManager.cpp"
+/* RECON: partial 33:4654 */ #line 1 "IO/Network/SocketManager.cpp"
  
 
 #include "SocketManager.h"
@@ -80,7 +80,7 @@ bool SocketManager::isLinkActive()  { return true; }
  
  
 ISocket* SocketManager::connect(const std::string& address, bool blocking)
-{
+/* RECON: different 33:39802 */ {
     UDPSocket* socket = new UDPSocket();
     ISocket::Address peer;
     std::memset(peer.sockaddr, 0, sizeof(peer.sockaddr));
@@ -96,7 +96,7 @@ ISocket* SocketManager::connect(const std::string& address, bool blocking)
  
  
 ISocket* SocketManager::createSocket()
-{
+/* RECON: different 33:18640 */ {
     UDPSocket* socket = new UDPSocket();
     if (!socket->create(false))
     {
@@ -110,7 +110,7 @@ ISocket* SocketManager::createSocket()
  
  
 std::string SocketManager::getHostName()
-{
+/* RECON: different 33:17227 */ {
     char name[256];
     ::gethostname(name, sizeof(name));
     return std::string(name);
@@ -119,7 +119,7 @@ std::string SocketManager::getHostName()
  
  
 SocketManager* setSocketManager()
-{
+/* RECON: unverified 33:31027 */ {
     SocketManager* manager = new SocketManager();
     socketManager = manager;                         
     return manager;
@@ -128,7 +128,7 @@ SocketManager* setSocketManager()
  
  
 void shutdownSocketManager()
-{
+/* RECON: unverified 33:12490 */ {
     if (socketManager)                               
     {
         socketManager->close();                      
@@ -141,7 +141,7 @@ void shutdownSocketManager()
  
  
 ISocket* SocketManager::listen(const std::string& addressAndPort, bool b)
-{
+/* RECON: different 33:57552 */ {
     UDPSocket* socket = new UDPSocket();                     
 
     if (!socket->listen(addressAndPort, b))                  
@@ -157,7 +157,7 @@ ISocket* SocketManager::listen(const std::string& addressAndPort, bool b)
  
  
 void SocketManager::sleep(std::vector<ISocket*>& sockets, float seconds)
-{
+/* RECON: different 33:26156 */ {
     struct timeval timeout;
     timeout.tv_sec  = (long)seconds;
      

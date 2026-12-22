@@ -1,4 +1,4 @@
-#line 1 "Game/Objects/Fx/PersistentExplosionEffectManager.cpp"
+/* RECON: partial 33:1017 */ #line 1 "Game/Objects/Fx/PersistentExplosionEffectManager.cpp"
  
 
 #include "PersistentExplosionEffectManager.h"
@@ -25,7 +25,7 @@ namespace {
      
      
     int projectileObjectGetExplosionType(const IProjectileObject* projectile)
-    {
+    /* RECON: unverified */ {
         return static_cast<const GenericProjectile*>(projectile)->getExplosionType();
     }
 
@@ -55,7 +55,7 @@ float blindingLightDamageAlpha = 0.0f;
 
 CPersistentExplosionEffectManager::CPersistentExplosionEffectManager()
     : m_effects()                        
-{
+/* RECON: different 33:10588 33:40700 */ {
 #if !DEDICATED
     if (g_hudInformationLayer) {
         HudInformationLayer* const layer =
@@ -72,7 +72,7 @@ CPersistentExplosionEffectManager::CPersistentExplosionEffectManager()
  
  
 CPersistentExplosionEffectManager::~CPersistentExplosionEffectManager()
-{
+/* RECON: different 33:26003 33:35367 */ {
 }
 
  
@@ -81,7 +81,7 @@ CPersistentExplosionEffectManager::~CPersistentExplosionEffectManager()
 void CPersistentExplosionEffectManager::handleExplosionEffect(IPlayer* causedBy,
                                                               const Vec3& position,
                                                               const IObject* projectile)
-{
+/* RECON: different 33:32766 */ {
     if (!projectile)
         return;
 
@@ -114,7 +114,7 @@ void CPersistentExplosionEffectManager::handleObject(IPlayer* player)
  
  
 void CPersistentExplosionEffectManager::updateExplosionEffects(float deltaTime)
-{
+/* RECON: different 33:23796 */ {
     for (std::list<IExplosionEffect*>::iterator it = m_effects.begin(); it != m_effects.end(); )
     {
         if (!(*it)->updateAndCull(deltaTime))                           
@@ -131,7 +131,7 @@ void CPersistentExplosionEffectManager::updateExplosionEffects(float deltaTime)
 
  
 void CPersistentExplosionEffectManager::killAllEffects()
-{
+/* RECON: different 33:66822 */ {
     for (std::list<IExplosionEffect*>::iterator it = m_effects.begin(); it != m_effects.end(); )
     {
         delete *it;
@@ -148,7 +148,7 @@ void CPersistentExplosionEffectManager::killAllEffects()
  
 IExplosionEffect* CPersistentExplosionEffectManager::createExplosionEffect(
         const Vec3& position, const IProjectileObject* projectile)
-{
+/* RECON: different 33:52156 */ {
     switch (projectileObjectGetExplosionType(projectile))               
     {
     case 1:  return initExplosionEffect<CExplosionEffectFlashBang>(position, projectile);

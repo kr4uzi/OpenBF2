@@ -1,4 +1,4 @@
-#line 1 "Core/WeakPtr.h"
+/* RECON: partial */ #line 1 "Core/WeakPtr.h"
  
  
 
@@ -20,22 +20,22 @@ public:
         T*  target;
     };
 
-    WeakPtr() : m_ctrl(0) {}
+    WeakPtr() : m_ctrl(0) /* RECON: unverified */ {}
 
     WeakPtr(const WeakPtr& other) : m_ctrl(other.m_ctrl)
-    {
+    /* RECON: unverified */ {
         if (m_ctrl)
             ++m_ctrl->refCount;
     }
 
     ~WeakPtr()
-    {
+    /* RECON: unverified */ {
         releaseControl(m_ctrl);
     }
 
      
     WeakPtr& operator=(const WeakPtr& other)
-    {
+    /* RECON: unverified */ {
          
          
         Ctrl* incoming = other.m_ctrl;
@@ -49,14 +49,14 @@ public:
      
      
     T* get() const
-    {
+    /* RECON: unverified */ {
         return m_ctrl ? m_ctrl->target : 0;
     }
 
      
      
     bool operator<(const WeakPtr& other) const
-    {
+    /* RECON: unverified */ {
         return m_ctrl < other.m_ctrl;
     }
 
@@ -66,7 +66,7 @@ public:
 
 private:
     static void releaseControl(Ctrl* control)
-    {
+    /* RECON: unverified */ {
         if (control && control->refCount-- == 1)
             ::operator delete(control);
     }

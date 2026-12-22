@@ -1,4 +1,4 @@
-#line 1 "Game/GameEvents/LeaveSquadEvent.h"
+/* RECON: partial */ #line 1 "Game/GameEvents/LeaveSquadEvent.h"
  
  
  
@@ -16,8 +16,8 @@ class LeaveSquadEvent : public JoinSquadEvent
 public:
      
     LeaveSquadEvent(int team, int playerId, int squadId, bool clearInvite);
-    LeaveSquadEvent() : m_clearInvite(false) {}               
-    virtual ~LeaveSquadEvent() {}
+    LeaveSquadEvent() : m_clearInvite(false) /* RECON: unverified */ {}               
+    virtual ~LeaveSquadEvent() /* RECON: unverified */ {}
 
     virtual int  getType() const;                             
     virtual void executeClient();                             

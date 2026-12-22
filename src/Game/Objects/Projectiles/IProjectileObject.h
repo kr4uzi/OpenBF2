@@ -1,4 +1,4 @@
-#line 1 "Game/Objects/Projectiles/IProjectileObject.h"
+/* RECON: partial */ #line 1 "Game/Objects/Projectiles/IProjectileObject.h"
  
  
  
@@ -31,11 +31,11 @@ public:
     virtual bool getIsActive() const = 0;
      
     virtual void setLauncherWeapon(IObject*)
-    {
+    /* RECON: different 33:37694 */ {
         Debug(DebugTypeError, "Scene/Object/ObjectTypes/Game/Weapons/IProjectileObject.h", 86, "") << "Virtual impl";
     }
     virtual IObject* getLauncherWeapon() const
-    {
+    /* RECON: different 33:28765 */ {
         Debug(DebugTypeError, "Scene/Object/ObjectTypes/Game/Weapons/IProjectileObject.h", 87, "") << "Virtual impl";
         return 0;
     }
@@ -83,16 +83,16 @@ public:
     virtual void turnIntoTracer(bool) = 0;
      
     virtual void setAssociatedTracer(IProjectileObject*)
-    {
+    /* RECON: different 33:43228 */ {
         Debug(DebugTypeError, "Scene/Object/ObjectTypes/Game/Weapons/IProjectileObject.h", 144, "") << "Virtual impl";
     }
     virtual float getMaxTargetDistance() const
-    {
+    /* RECON: different 33:15908 */ {
         Debug(DebugTypeError, "Scene/Object/ObjectTypes/Game/Weapons/IProjectileObject.h", 146, "") << "Virtual impl";
         return 0.0f;
     }
     virtual float getMaxTargetAngle() const
-    {
+    /* RECON: different 33:46273 */ {
         Debug(DebugTypeError, "Scene/Object/ObjectTypes/Game/Weapons/IProjectileObject.h", 147, "") << "Virtual impl";
         return 0.0f;
     }

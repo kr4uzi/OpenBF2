@@ -1,4 +1,4 @@
-#line 1 "AI/AIInterface/BFKnowledge/WeaponTemplateManager.cpp"
+/* RECON: partial 33:4408 */ #line 1 "AI/AIInterface/BFKnowledge/WeaponTemplateManager.cpp"
  
 
 #include "WeaponTemplateManager.h"
@@ -17,7 +17,7 @@ namespace ai {
 WeaponTemplateManager* WeaponTemplateManager::m_instance = 0;
 
 WeaponTemplateManager::WeaponTemplateManager(int kind)
-{
+/* RECON: different 33:10435 33:55731 */ {
     m_kind = kind;
      
      
@@ -28,14 +28,14 @@ WeaponTemplateManager::WeaponTemplateManager(int kind)
  
  
 WeaponTemplateManager::~WeaponTemplateManager()
-{
+/* RECON: unverified 33:22846 33:61883 */ {
     reset();
     m_instance = 0;
 }
 
  
 int WeaponTemplateManager::reset()
-{
+/* RECON: different 33:17760 */ {
     m_active = 0;
     std::map<std::string, MgrTemplate*, NoCaseStringCompare>::iterator it = m_byName.begin();
     while (it != m_byName.end())
@@ -54,7 +54,7 @@ int WeaponTemplateManager::reset()
  
  
 std::string WeaponTemplateManager::create(std::string name)
-{
+/* RECON: different 33:36983 */ {
     if (m_byName.find(name) != m_byName.end())
     {
         m_active = 0;
@@ -76,7 +76,7 @@ std::string WeaponTemplateManager::create(std::string name)
 
  
 void WeaponTemplateManager::setActive(std::string name)
-{
+/* RECON: different 33:39130 */ {
     std::map<std::string, MgrTemplate*, NoCaseStringCompare>::iterator it = m_byName.find(name);
     if (it == m_byName.end())
         m_active = 0;
@@ -86,7 +86,7 @@ void WeaponTemplateManager::setActive(std::string name)
 
  
 std::string WeaponTemplateManager::getActive() const
-{
+/* RECON: different 33:60681 */ {
     if (m_active)
         return m_active->m_name;
     return "";
@@ -118,7 +118,7 @@ void WeaponTemplateManager::getAllUsedTemplates(std::list<WeaponTemplate*>& out)
 
  
 std::string WeaponTemplateManager::getWorkingFileAndPath(WeaponTemplate* object) const
-{
+/* RECON: different 33:36411 */ {
     return m_workingFiles.find(object)->second;
 }
 

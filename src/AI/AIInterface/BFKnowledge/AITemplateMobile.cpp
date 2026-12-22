@@ -1,4 +1,4 @@
-#line 1 "AI/AIInterface/BFKnowledge/AITemplateMobile.cpp"
+/* RECON: partial 33:4299 */ #line 1 "AI/AIInterface/BFKnowledge/AITemplateMobile.cpp"
  
 
 #include "AITemplateMobile.h"
@@ -35,12 +35,12 @@ AITemplateMobile::AITemplateMobile()
 
  
 AITemplateMobile::~AITemplateMobile()
-{
+/* RECON: different 33:33016 33:42697 33:51689 */ {
 }
 
  
 IAIObjectPlugIn* AITemplateMobile::createPlugIn(IAIObject* object, AITemplate*  )
-{
+/* RECON: different 33:54947 */ {
     return checkPointer(new AIObjectMobile(object, this));
 }
 
@@ -71,7 +71,7 @@ void AITemplateMobile::setHearingProbability(float first, float second)
 
  
 void AITemplateMobile::setPathfindingMap(const std::string& name)
-{
+/* RECON: unverified 33:29080 */ {
     m_vehicleNumber = static_cast<IAIPathfindingCourier*>(CommonSingletonServer::m_iaiPathfindingCourier)
                           ->getVehicleNumberFromName(name);
 }

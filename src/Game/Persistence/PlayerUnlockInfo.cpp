@@ -1,11 +1,11 @@
-#line 1 "Game/Persistence/PlayerUnlockInfo.cpp"
+/* RECON: partial 33:2902 */ #line 1 "Game/Persistence/PlayerUnlockInfo.cpp"
  
 #include "PlayerUnlockInfo.h"
 #include "../../Core/Ids.h"
 #include <cstdlib>
 namespace dice { namespace hfe {
 PlayerUnlockInfo::PlayerUnlockInfo() : m_refCount(1) {}
-PlayerUnlockInfo::~PlayerUnlockInfo() {}
+PlayerUnlockInfo::~PlayerUnlockInfo() /* RECON: different 33:13384 33:32556 33:65774 */ {}
 IBase* PlayerUnlockInfo::create(unsigned int iid, IBase* outer)
 {
     if (outer) return 0;
@@ -23,11 +23,11 @@ int PlayerUnlockInfo::release()
     return remaining;
 }
 void* PlayerUnlockInfo::queryInterface(unsigned int iid) const
-{
+/* RECON: different 33:34911 */ {
     return iid == IID_IBase || iid == IID_IPlayerUnlockInfo ? const_cast<PlayerUnlockInfo*>(this) : 0;
 }
 bool PlayerUnlockInfo::init()
-{
+/* RECON: different 33:52826 */ {
     if (isUpdating()) cancel();
 #if defined(_WIN32)
      
@@ -61,7 +61,7 @@ void PlayerUnlockInfo::setVersion(float value) { m_version = value; }
 bool PlayerUnlockInfo::getRanked() { return m_ranked; }
 void PlayerUnlockInfo::setRanked(bool value) { m_ranked = value; }
 void PlayerUnlockInfo::onGetComplete(const std::string& response)
-{
+/* RECON: different 33:38851 */ {
     HTTPRequest::onGetComplete(response);
     const std::string text(response);
     int metadata[2] = {};

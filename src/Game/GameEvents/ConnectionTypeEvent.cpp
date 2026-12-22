@@ -1,4 +1,4 @@
-#line 1 "Game/GameEvents/ConnectionTypeEvent.cpp"
+/* RECON: partial 33:201 */ #line 1 "Game/GameEvents/ConnectionTypeEvent.cpp"
 #include "../../IO/Input/Input.h"
 #include <iostream>
 #include "ConnectionTypeEvent.h"
@@ -20,7 +20,7 @@ const int GEConnectionType = 3;
 
 namespace {
 unsigned int bitsToHold(unsigned int highest)
-{
+/* RECON: unverified */ {
     unsigned int bits = 0;
     do
         ++bits;
@@ -30,7 +30,7 @@ unsigned int bitsToHold(unsigned int highest)
 
 void writeRangedBits(io::BitStream* stream, unsigned int value,
                      unsigned int lower, unsigned int upper)
-{
+/* RECON: unverified */ {
     if (value > upper)
     {
         stream->setError(4);
@@ -69,7 +69,7 @@ bool ConnectionTypeEvent::deSerialize(io::BitStream* stream)
 } 
 
 bool ConnectionTypeEvent::serialize(io::BitStream* stream)
-{
+/* RECON: different 33:26810 */ {
     int type = getType();
     stream->writeBits(&type, gameEventTypeIdBitCount());
 
@@ -82,7 +82,7 @@ bool ConnectionTypeEvent::serialize(io::BitStream* stream)
 } 
 
 bool ConnectionTypeEvent::executeServer(int connectionId)
-{
+/* RECON: unverified 33:55874 */ {
     IGameServer* server = static_cast<IGameServer*>(game->queryInterface(IID_IGameServer));
     if (!server)
         return false;

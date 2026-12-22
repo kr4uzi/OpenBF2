@@ -1,4 +1,4 @@
-#line 1 "Core/SmartItf.h"
+/* RECON: partial */ #line 1 "Core/SmartItf.h"
  
  
  
@@ -17,10 +17,10 @@ template <typename T, const unsigned int* IID>
 class SmartItf
 {
 public:
-    SmartItf() : m_p(0) {}
+    SmartItf() : m_p(0) /* RECON: unverified */ {}
 
     bool create(unsigned int classId)
-    {
+    /* RECON: unverified */ {
         if (m_p)
             m_p->release();                                          
 
@@ -28,8 +28,8 @@ public:
         return m_p != 0;
     }
 
-    operator T*() const { return m_p; }
-    T* operator->() const { return m_p; }
+    operator T*() const /* RECON: unverified */ { return m_p; }
+    T* operator->() const /* RECON: unverified */ { return m_p; }
 
 private:
     T* m_p;

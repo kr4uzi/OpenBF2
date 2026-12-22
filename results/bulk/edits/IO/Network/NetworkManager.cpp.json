@@ -7,6 +7,14 @@
     {
       "new": "void NetworkManager::callRemovedFromNetworkManager(NetworkableDescriptor* descriptor)\n{\n    if (!descriptor)\n        return;\n    std::vector<UniqueNetProperty>::iterator p; for (p = descriptor->properties.begin();\n         p != descriptor->properties.end(); ++p)\n    {\n        std::vector<INetworkable*>::iterator n; for (n = p->networkables.begin(); n != p->networkables.end(); ++n)\n            (*n)->removedFromManager();\n    }\n} ",
       "old": "void NetworkManager::callRemovedFromNetworkManager(NetworkableDescriptor* descriptor)\n{\n    if (!descriptor)\n        return;\n    for (std::vector<UniqueNetProperty>::iterator p = descriptor->properties.begin();\n         p != descriptor->properties.end(); ++p)\n    {\n        for (std::vector<INetworkable*>::iterator n = p->networkables.begin(); n != p->networkables.end(); ++n)\n            (*n)->removedFromManager();           \n    }\n}"
+    },
+    {
+      "new": "        Debug(DEBUGTYPE_6, \"IO/Network/NetworkManager.cpp\", 490)\n",
+      "old": "        Debug(DEBUGTYPE_6, \"IO/Network/NetworkManager.cpp\", 490, __FUNCTION__)\n"
+    },
+    {
+      "new": "        Debug(DEBUGTYPE_6, \"IO/Network/NetworkManager.cpp\", 512)\n",
+      "old": "        Debug(DEBUGTYPE_6, \"IO/Network/NetworkManager.cpp\", 512, __FUNCTION__)\n"
     }
   ],
   "version": 1

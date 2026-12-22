@@ -1,4 +1,4 @@
-#line 1 "Game/GameEvents/GrapplingHookContainerCreateEvent.cpp"
+/* RECON: partial 33:288 */ #line 1 "Game/GameEvents/GrapplingHookContainerCreateEvent.cpp"
 #include "GrapplingHookContainerCreateEvent.h"
 
 #include <string>
@@ -42,7 +42,7 @@ GrapplingHookContainerCreateEvent::GrapplingHookContainerCreateEvent(int playerI
 }
 
 int GrapplingHookContainerCreateEvent::getType() const
-{
+/* RECON: different 33:37141 */ {
     return GEGrapplingHookContainerCreateEvent;
 }
 
@@ -50,7 +50,7 @@ int GrapplingHookContainerCreateEvent::getType() const
  
  
 void GrapplingHookContainerCreateEvent::executeClient()
-{
+/* RECON: different 33:48644 */ {
     if (!io::networkManager->getObject(static_cast<unsigned short>(m_ropeNetId)))
         return;                                               
 
@@ -82,14 +82,14 @@ void GrapplingHookContainerCreateEvent::executeClient()
 
  
 bool GrapplingHookContainerCreateEvent::executeServer(int  )
-{
+/* RECON: unverified 33:44525 */ {
     return game->queryInterface(IID_IGameServer) != 0;
 }
 
  
  
 bool GrapplingHookContainerCreateEvent::deSerialize(io::BitStream* stream)
-{
+/* RECON: different 33:51643 */ {
     int playerId = 0;
     stream->readBits(&playerId, 8);
     m_playerId = playerId;
@@ -112,7 +112,7 @@ bool GrapplingHookContainerCreateEvent::deSerialize(io::BitStream* stream)
 
  
 bool GrapplingHookContainerCreateEvent::serialize(io::BitStream* stream)
-{
+/* RECON: different 33:13649 */ {
     int type = getType();
     stream->writeBits(&type, gameEventTypeIdBitCount());
 

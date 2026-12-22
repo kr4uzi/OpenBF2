@@ -1,4 +1,4 @@
-#line 1 "Sound/ObjectSoundNode.h"
+/* RECON: partial */ #line 1 "Sound/ObjectSoundNode.h"
  
 
 
@@ -14,7 +14,7 @@ namespace world { class IObject; }
 class ObjectSoundNodeFixed : public ISoundNode
 {
 public:
-    explicit ObjectSoundNodeFixed(world::IObject* object) : m_object(object) {}
+    explicit ObjectSoundNodeFixed(world::IObject* object) : m_object(object) /* RECON: unverified */ {}
     virtual const Mat4& getTransform();
     virtual const Vec3* getVelocity();                                       
 
@@ -24,7 +24,7 @@ public:
 class ObjectSoundNode : public ISoundNode
 {
 public:
-    explicit ObjectSoundNode(world::IObject* object) : m_object(object) {}
+    explicit ObjectSoundNode(world::IObject* object) : m_object(object) /* RECON: unverified */ {}
     virtual const Mat4& getTransform();
     virtual const Vec3* getVelocity();
 

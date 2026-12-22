@@ -1,4 +1,4 @@
-#line 1 "Platform/FloatPrecision.h"
+/* RECON: partial */ #line 1 "Platform/FloatPrecision.h"
 #ifndef BF2_PLATFORM_FLOATPRECISION_H
 #define BF2_PLATFORM_FLOATPRECISION_H
 #include <cmath>
@@ -9,7 +9,7 @@
 namespace bf2fp24 {
  
 inline double oddSum(double a, double b)
-{
+/* RECON: unverified */ {
     volatile double sum = a + b;
     if (!(finite)(sum)) return sum;
     volatile double tail = sum - a;
@@ -25,7 +25,7 @@ inline double oddSum(double a, double b)
     return odd;
 }
 inline double oddDifference(double a, double b)
-{
+/* RECON: unverified */ {
     volatile double difference = a - b;
     if (!(finite)(difference)) return difference;
     volatile double virtualB = a - difference;
@@ -41,7 +41,7 @@ inline double oddDifference(double a, double b)
     return odd;
 }
 inline float storeRounded(double sum)
-{
+/* RECON: unverified */ {
     if (!(finite)(sum))
         return static_cast<float>(sum);
     if (sum != 0.0 && std::fabs(sum) < FLT_MIN)
@@ -59,7 +59,7 @@ inline float storeRounded(double sum)
  
  
 inline float add(double a, double b)
-{
+/* RECON: unverified */ {
 #if defined(_MSC_VER) && defined(_M_IX86)
     float result;
     __asm {
@@ -73,7 +73,7 @@ inline float add(double a, double b)
 #endif
 }
 inline float sub(double a, double b)
-{
+/* RECON: unverified */ {
 #if defined(_MSC_VER) && defined(_M_IX86)
     float result;
     __asm {
@@ -95,7 +95,7 @@ inline float sub(double a, double b)
  
  
 inline double subRegister(double a, double b)
-{
+/* RECON: unverified */ {
 #if defined(_MSC_VER) && defined(_M_IX86)
     double result;
     __asm {
@@ -122,7 +122,7 @@ inline double subRegister(double a, double b)
 }
 #if defined(_MSC_VER) && defined(_M_IX86)
 inline bool greaterAfterSub(float threshold, double a, double b)
-{
+/* RECON: unverified */ {
     unsigned short status;
     __asm {
         fld qword ptr a

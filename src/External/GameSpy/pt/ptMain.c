@@ -1,4 +1,4 @@
-#line 1 "External/GameSpy/pt/ptMain.c"
+/* RECON: partial 33:5132 */ #line 1 "External/GameSpy/pt/ptMain.c"
 /*
 GameSpy PT SDK 
 Dan "Mr. Pants" Schoenblum
@@ -60,7 +60,7 @@ static const char * ptaGetKeyValue
 	const char * buffer,
 	const char * key
 )
-{
+/* RECON: different 33:5146 */ {
 	static char value[PTA_MAX_STRING_SIZE];
 	const char * str;
 	int len;
@@ -82,7 +82,7 @@ static int ptaFillLine
 (
 	const char * buffer
 )
-{
+/* RECON: different 33:5143 */ {
 	char * str = Line;
 	int i;
 
@@ -161,13 +161,13 @@ static void ptaCallFilePlanetInfoCallback
 	char ** mirrorNames,
 	char ** mirrorURLs
 )
-{
+/* RECON: different 33:5139 */ {
 	int i;
 
 	if(data->callback)
 	{
 		if (!found)
-			data->callback(data->fileID, PTFalse, NULL, NULL, 0, NULL, NULL, data->param);
+			data->callback(data->fileID, found, NULL, NULL, 0, NULL, NULL, data->param);
 		else
 		{
 #ifndef GSI_UNICODE
@@ -297,7 +297,7 @@ PTBool ptCheckForPatchA
 	PTBool blocking,
 	void * param
 )
-{
+/* RECON: different 33:58968 */ {
 	int charsWritten;
 	char aURL[PTA_MAX_STRING_SIZE];
 	ptaPatchData * data;
@@ -357,7 +357,7 @@ PTBool ptCheckForPatchW
 	PTBool blocking,
 	void * param
 )
-{
+/* RECON: unverified */ {
 	char versionUniqueID_A[255];
 	UCS2ToUTF8String(versionUniqueID, versionUniqueID_A);
 	return ptCheckForPatchA(productID, versionUniqueID_A, distributionID, callback, blocking, param);
@@ -372,7 +372,7 @@ PTBool ptTrackUsageA
 	int distributionID,
 	PTBool blocking
 )
-{
+/* RECON: different 33:64006 */ {
 	int charsWritten;
 	char aURL[PTA_MAX_STRING_SIZE];
 	
@@ -415,7 +415,7 @@ PTBool ptTrackUsageW
 	int distributionID,
 	PTBool blocking
 )
-{
+/* RECON: unverified */ {
 	char versionUniqueID_A[255];
 	UCS2ToUTF8String(versionUniqueID, versionUniqueID_A);
 	return ptTrackUsageA(userID, productID, versionUniqueID_A, distributionID, blocking);
@@ -433,7 +433,7 @@ PTBool ptCreateCheckPatchTrackUsageReqA
 	int *request,
 	void * param
 )
-{
+/* RECON: unverified */ {
 	int charsWritten;
 	char aURL[PTA_MAX_STRING_SIZE];
 	ptaPatchData * data;
@@ -492,7 +492,7 @@ PTBool ptCreateCheckPatchTrackUsageReqW
 	int *request,
 	void * param
  )
-{
+/* RECON: unverified */ {
 	char versionUniqueID_A[255];
 	UCS2ToUTF8String(versionUniqueID, versionUniqueID_A);
 	return ptCreateCheckPatchTrackUsageReqA(userID, productID, versionUniqueID_A, distributionID, callback, blocking, request, param);
@@ -509,7 +509,7 @@ PTBool ptCheckForPatchAndTrackUsageA
 	PTBool blocking,
 	void * param
 )
-{
+/* RECON: different 33:20105 */ {
 	GHTTPRequest aRequest;
 	return ptCreateCheckPatchTrackUsageReqA(userID, productID, versionUniqueID, distributionID, callback, blocking, &aRequest, param);
 }
@@ -525,7 +525,7 @@ PTBool ptCheckForPatchAndTrackUsageW
 	PTBool blocking,
 	void * param
 )
-{
+/* RECON: unverified */ {
 	char versionUniqueID_A[255];
 	UCS2ToUTF8String(versionUniqueID, versionUniqueID_A);
 	return ptCheckForPatchAndTrackUsageA(userID, productID, versionUniqueID_A, distributionID, callback, blocking, param);
@@ -540,7 +540,7 @@ static GHTTPBool ptaFilePlanetCompletedCallback
 	GHTTPByteCount bufferLen,
 	void * param
 )
-{
+/* RECON: unverified 33:5133 */ {
 	ptaFilePlanetInfoData * data = (ptaFilePlanetInfoData *)param;
 	int len;
 	char description[256];
@@ -552,20 +552,16 @@ static GHTTPBool ptaFilePlanetCompletedCallback
 
 	if(__GSIACResult != GSIACAvailable)
 		return GHTTPFalse;
-
 	GSI_UNUSED(request);
 	GSI_UNUSED(bufferLen);
-
 	if(result != GHTTPSuccess)
 		return ptaFilePlanetInfoFailed(data);
-
 	len = ptaFillLine(buffer);
 	if(len == EOF)
 		return ptaFilePlanetInfoFailed(data);
 	buffer += len;
 	strncpy(description, Line, sizeof(description));
 	description[sizeof(description) - 1] = '\0';
-
 	len = ptaFillLine(buffer);
 	if(len == EOF)
 		return ptaFilePlanetInfoFailed(data);
@@ -609,7 +605,7 @@ PTBool ptLookupFilePlanetInfo
 	PTBool blocking,
 	void * param
 )
-{
+/* RECON: different 33:30025 */ {
 	char aURL[256];
 	ptaFilePlanetInfoData * data;
 

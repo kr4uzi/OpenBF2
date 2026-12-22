@@ -1,4 +1,4 @@
-#line 1 "External/GameSpy/ghttp/ghttpProcess.c"
+/* RECON: partial 33:5089 */ #line 1 "External/GameSpy/ghttp/ghttpProcess.c"
 /*
 GameSpy GHTTP SDK 
 Dan "Mr. Pants" Schoenblum
@@ -24,7 +24,7 @@ static GHTTPBool ghiParseURL
 (
 	GHIConnection * connection
 )
-{
+/* RECON: unverified */ {
 	char * URL;
 	int nIndex;
 	char tempChar;
@@ -111,7 +111,7 @@ void ghiDoSocketInit
 (
 	GHIConnection * connection
 )
-{
+/* RECON: unverified */ {
 	gsDebugFormat(GSIDebugCat_HTTP, GSIDebugType_State, GSIDebugLevel_Comment, "Socket Initialization\n");
 
 	// Progress.
@@ -183,7 +183,7 @@ void ghiDoHostLookup
 (
 	GHIConnection * connection
 )
-{
+/* RECON: different 33:41181 */ {
 	HOSTENT * host = NULL;
 	const char * server = NULL;
 
@@ -288,7 +288,7 @@ void ghiDoLookupPending
 (
 	GHIConnection * connection
 )
-{
+/* RECON: unverified */ {
 #if !defined(GSI_NO_THREADS)
 	//check if lookup is complete
 	connection->serverIP = gsiGetResolvedIP(connection->handle);
@@ -341,7 +341,7 @@ void ghiDoConnecting
 (
 	GHIConnection * connection
 )
-{
+/* RECON: different 33:32416 */ {
 	int rcode;
 	SOCKADDR_IN address;
 	int writeFlag;
@@ -453,7 +453,7 @@ void ghiDoSecuringSession
 (
 	GHIConnection * connection
 )
-{
+/* RECON: different 33:31886 */ {
 	// Client sends hello
 	// Server sends hello, [certificate], [certificate request], [server key exchange]
 	// Client sends client <key exchange>, <finished>, [certificate], [certificate verify]
@@ -586,7 +586,7 @@ void ghiDoSendingRequest
 (
 	GHIConnection * connection
 )
-{
+/* RECON: different 33:50287 */ {
 	char * requestType;
 	int oldPos;
 
@@ -739,7 +739,7 @@ void ghiDoPosting
 (
 	GHIConnection * connection
 )
-{
+/* RECON: different 33:20670 */ {
 	GHIPostingResult result;
 	int oldBytesPosted;
 
@@ -823,7 +823,7 @@ void ghiDoWaiting
 (
 	GHIConnection * connection
 )
-{
+/* RECON: different 33:49550 */ {
 	int readFlag;
 	int exceptFlag;
 	int rcode;
@@ -861,7 +861,7 @@ static GHTTPBool ghiParseStatus
 (
 	GHIConnection * connection
 )
-{
+/* RECON: unverified */ {
 	int majorVersion;
 	int minorVersion;
 	int statusCode;
@@ -926,7 +926,7 @@ void ghiDoReceivingStatus
 (
 	GHIConnection * connection
 )
-{
+/* RECON: different 33:50133 */ {
 	char buffer[1024];
 	int bufferLen;
 	GHIRecvResult result;
@@ -1117,7 +1117,7 @@ static int ghiParseChunkSize
 (
 	GHIConnection * connection
 )
-{
+/* RECON: unverified */ {
 	char * header;
 	int len;
 	int num;
@@ -1145,7 +1145,7 @@ static void ghiAppendToChunkHeaderBuffer
 	char * data,
 	int len
 )
-{
+/* RECON: different 33:5090 */ {
 	assert(connection);
 	assert(data);
 	assert(len >= 0);
@@ -1188,7 +1188,7 @@ static GHTTPBool ghiProcessIncomingFileData
 	char * data,
 	int len
 )
-{
+/* RECON: different 33:5093 */ {
 	assert(connection);
 	assert(data);
 	assert(len > 0);
@@ -1360,7 +1360,7 @@ void ghiDoReceivingHeaders
 (
 	GHIConnection * connection
 )
-{
+/* RECON: different 33:24344 */ {
 	char buffer[4096];
 	int bufferLen;
 	GHIRecvResult result;
@@ -1678,7 +1678,7 @@ void ghiDoReceivingFile
 (
 	GHIConnection * connection
 )
-{
+/* RECON: different 33:39516 */ {
 	char buffer[8192];
 	int bufferLen;
 	GHIRecvResult result;

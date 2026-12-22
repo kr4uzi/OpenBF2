@@ -1,4 +1,4 @@
-#line 1 "IO/TickCalculator.cpp"
+/* RECON: partial 33:4514 */ #line 1 "IO/TickCalculator.cpp"
  
 
 #include "TickCalculator.h"
@@ -19,7 +19,7 @@ TickCalculator::TickCalculator(int maxTicksPerFrame_, float ticksPerSecond)
  
  
 int TickCalculator::compute(double currentTime)
-{
+/* RECON: different 33:60290 */ {
     int numTicks = 0;
     double delta = currentTime - time;
 

@@ -1,4 +1,4 @@
-#line 1 "Game/Objects/Game/AntennaArithmetic.h"
+/* RECON: partial */ #line 1 "Game/Objects/Game/AntennaArithmetic.h"
  
 #pragma once
 #include "LibrarySiteArithmetic.h"
@@ -8,7 +8,7 @@ namespace dice { namespace hfe { namespace world { namespace antenna_arithmetic 
 
  
 inline Vec3 motion(const Vec3& position,const Vec3& previous,const Vec3& oldVelocity,float dt,Vec3& velocity)
-{
+/* RECON: unverified */ {
     const float inverse=(((1))/((dt)));
     const float x=(((((position.x))-((previous.x))))*(inverse));
     const float y=(((((position.y))-((previous.y))))*(inverse));
@@ -18,7 +18,7 @@ inline Vec3 motion(const Vec3& position,const Vec3& previous,const Vec3& oldVelo
 }
  
 inline float rotate(Vec3& v,const Mat4& m)
-{
+/* RECON: unverified */ {
     const float x=(v.x),y=(v.y),z=(v.z);
     const float a=(((((((m.m[0]))*(x)))+((((m.m[4]))*(y)))))+((((m.m[8]))*(z))));
     const float b=(((((((m.m[1]))*(x)))+((((m.m[5]))*(y)))))+((((m.m[9]))*(z))));
@@ -28,7 +28,7 @@ inline float rotate(Vec3& v,const Mat4& m)
  
 inline void spring(float& velocity,float& angle,float acceleration,float speed,float accelerationFactor,
                    float speedFactor,float stiffness,float damping,float limit,float dt,bool zSpring)
-{
+/* RECON: unverified */ {
     const float drive=zSpring?((((acceleration)*((accelerationFactor))))-(((speed)*((speedFactor)))))
         :add(((speed)*((speedFactor))),((acceleration)*((accelerationFactor))));
     float v=(((velocity))-(drive));velocity=((float)(v));
@@ -41,7 +41,7 @@ inline void spring(float& velocity,float& angle,float acceleration,float speed,f
 }
  
 inline float target(float angleX,float angleZ)
-{
+/* RECON: unverified */ {
     if(!((fabsf((angleX)))>((.5f)))&&!((fabsf((angleZ)))>((.5f))))return (0);
     float x=-angleZ,y=angleX;
     const float xx=(x),yy=(y),sq=((((yy)*(yy)))+(((xx)*(xx))));
@@ -58,7 +58,7 @@ inline float target(float angleX,float angleZ)
 }
  
 inline float heading(float& saved,float target,float wobble,float dt)
-{
+/* RECON: unverified */ {
     if((((0))>(target)))target=((target)+((360)));
     float next=(saved);
     if(((fabsf((((float)(((next)-(target)))))))>((.0099999998f)))) {

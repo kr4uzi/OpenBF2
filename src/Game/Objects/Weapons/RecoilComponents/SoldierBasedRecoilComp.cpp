@@ -1,4 +1,4 @@
-#line 1 "Game/Objects/Weapons/RecoilComponents/SoldierBasedRecoilComp.cpp"
+/* RECON: partial 33:2466 */ #line 1 "Game/Objects/Weapons/RecoilComponents/SoldierBasedRecoilComp.cpp"
  
  
  
@@ -25,13 +25,13 @@ namespace world {
 namespace {
 
 float randomUnit(Random& random)
-{
+/* RECON: unverified */ {
     const unsigned int raw = ((random.getRaw() >> 7) | 1u) + 1u;
     return static_cast<float>(static_cast<int>(raw)) * 0.000000059604645f;
 }
 
 float sampleDistribution(const RandomDistribution& distribution, Random& random)
-{
+/* RECON: unverified */ {
 #if !DEDICATED || defined(_MSC_VER)
      
      
@@ -102,7 +102,7 @@ SoldierBasedRecoilComp::SoldierBasedRecoilComp(
     , m_pitchRecoil(0.0f)
     , m_yawRecoil(0.0f)
     , m_soldierTemplate(objectTemplate)
-{
+/* RECON: different 33:16527 33:65919 */ {
      
 }
 
@@ -123,7 +123,7 @@ int SoldierBasedRecoilComp::release()
 }
 
 void* SoldierBasedRecoilComp::queryInterface(unsigned int iid) const
-{
+/* RECON: different 33:54843 */ {
     SoldierBasedRecoilComp* const self = const_cast<SoldierBasedRecoilComp*>(this);
     if (iid == IID_IBase || iid == IID_IObjectComponent)
         return static_cast<IObjectComponent*>(self);
@@ -135,7 +135,7 @@ void* SoldierBasedRecoilComp::queryInterface(unsigned int iid) const
  
  
 void SoldierBasedRecoilComp::updateComponent(float, unsigned int flags)
-{
+/* RECON: different 33:18195 */ {
     if ((flags & 4u) == 0 || !getHasRandomRecoilForce())
         return;
 
@@ -155,7 +155,7 @@ void SoldierBasedRecoilComp::updateComponent(float, unsigned int flags)
  
  
 void SoldierBasedRecoilComp::calcRecoil()
-{
+/* RECON: different 33:47887 */ {
     if (!getHasRandomRecoilForce())
         return;
 
@@ -186,7 +186,7 @@ float SoldierBasedRecoilComp::getYawRecoil()
 }
 
 unsigned int SoldierBasedRecoilComp::tickAtRetailIndex(int index) const
-{
+/* RECON: unverified */ {
      
      
      
@@ -200,18 +200,18 @@ unsigned int SoldierBasedRecoilComp::tickAtRetailIndex(int index) const
  
  
 float SoldierBasedRecoilComp::getRecoil(float recoil)
-{
+/* RECON: different 33:57400 */ {
 #if DEDICATED && !defined(_MSC_VER)
     return ((float)(getRecoilValueExtended(recoil)));
 }
 
 float SoldierBasedRecoilComp::getRecoilExtended(bool pitch)
-{
+/* RECON: unverified */ {
     return getRecoilValueExtended(pitch ? m_pitchRecoil : m_yawRecoil);
 }
 
 float SoldierBasedRecoilComp::getRecoilValueExtended(float recoil)
-{
+/* RECON: unverified */ {
 #endif
     if (!getHasRandomRecoilForce())
         return 0.0f;
@@ -263,7 +263,7 @@ float SoldierBasedRecoilComp::getRecoilValueExtended(float recoil)
  
  
 void SoldierBasedRecoilComp::postFire(WeaponFireEvent& event)
-{
+/* RECON: different 33:43418 */ {
     IObject* soldierObject = 0;
     for (IObject* object = m_initObject->getParent(); object && !soldierObject;
          object = object->getParent())
@@ -330,7 +330,7 @@ bool SoldierBasedRecoilComp::getHasRandomRecoilForce() const
 }
 
 float SoldierBasedRecoilComp::getRecoilForceModifier() const
-{
+/* RECON: different 33:11791 */ {
     return m_zoomed ? m_soldierTemplate->getZoomModifier() : 1.0f;
 }
 
@@ -347,14 +347,14 @@ SoldierBasedRecoilCompTemplate::SoldierBasedRecoilCompTemplate()
     , m_recoilGraphTotalMovement(2.0f)
     , m_recoilGraph()
     , m_recoilGraphGoBack()
-{
+/* RECON: different 33:14086 33:59346 */ {
     m_recoilForceLeftRight.value = 0.0f;
      
 }
 
  
 SoldierBasedRecoilCompTemplate::~SoldierBasedRecoilCompTemplate()
-{
+/* RECON: different 33:44188 33:49876 */ {
 }
 
 void SoldierBasedRecoilCompTemplate::addRef() { ++m_soldierRefCount; }
@@ -369,7 +369,7 @@ int SoldierBasedRecoilCompTemplate::release()
 }
 
 void* SoldierBasedRecoilCompTemplate::queryInterface(unsigned int iid) const
-{
+/* RECON: different 33:46081 */ {
     SoldierBasedRecoilCompTemplate* const self =
         const_cast<SoldierBasedRecoilCompTemplate*>(this);
     if (iid == IID_IBase || iid == IID_IObjectTemplateComponent
@@ -391,7 +391,7 @@ IObjectComponent* SoldierBasedRecoilCompTemplate::createComponent()
 }
 
 void* SoldierBasedRecoilCompTemplate::queryImplementation(unsigned int classId)
-{
+/* RECON: different 33:26429 */ {
     if (classId == CID_SoldierBasedRecoilCompTemplate || classId == CID_RecoilCompTemplate)
         return this;
     return 0;
@@ -425,7 +425,7 @@ void SoldierBasedRecoilCompTemplate::setTemplate(IObjectTemplate*)
  
  
 void SoldierBasedRecoilCompTemplate::calcRecoilVectors()
-{
+/* RECON: different 33:19590 */ {
 #if DEDICATED && !defined(_MSC_VER)
      
      
@@ -531,7 +531,7 @@ void SoldierBasedRecoilCompTemplate::calcRecoilVectors()
 }
 
 bool SoldierBasedRecoilCompTemplate::makeScript(io::IStream* stream)
-{
+/* RECON: different 33:55544 */ {
     std::ostringstream script;
     if (m_hasRecoilForce)
     {

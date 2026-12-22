@@ -1,4 +1,4 @@
-#line 1 "Game/GameEvents/StringManagerEvent.cpp"
+/* RECON: partial 33:493 */ #line 1 "Game/GameEvents/StringManagerEvent.cpp"
 #include "StringManagerEvent.h"
 
 #include "../../Core/Ids.h"
@@ -24,7 +24,7 @@ StringManagerEvent::StringManagerEvent() : GameEvent() {}
 StringManagerEvent::StringManagerEvent(const std::string& text, SayTarget target,
                                      int recipient, bool flag5C, bool flag5D)
     : GameEvent(), m_target(target), m_recipient(recipient)
-{
+/* RECON: different 33:19915 33:65101 */ {
     m_length = static_cast<unsigned int>(std::min<std::size_t>(std::strlen(text.c_str()), 63));
     std::strncpy(m_text, text.c_str(), m_length);
     m_text[m_length] = 0;
@@ -33,17 +33,17 @@ StringManagerEvent::StringManagerEvent(const std::string& text, SayTarget target
 }
 
  
-StringManagerEvent::~StringManagerEvent() {}
+StringManagerEvent::~StringManagerEvent() /* RECON: different 33:37424 33:44174 */ {}
 
  
 int StringManagerEvent::getType() const { return 0; }
 
  
-void StringManagerEvent::executeClient() {}
+void StringManagerEvent::executeClient() /* RECON: different 33:13917 */ {}
 
  
 bool StringManagerEvent::deSerialize(io::BitStream* stream)
-{
+/* RECON: different 33:47448 */ {
     int target = 0;
     stream->readBits(&target, 1);
     m_target = target == 1 ? SayTargetTeam : SayTargetAll;
@@ -76,7 +76,7 @@ bool StringManagerEvent::deSerialize(io::BitStream* stream)
 
  
 bool StringManagerEvent::serialize(io::BitStream* stream)
-{
+/* RECON: different 33:46509 */ {
     stream->m_byte38 = true;
     stream->m_positionCache = stream->getBitPosition();
     stream->m_rwSwitchCache = stream->m_readWriteSwitch;
@@ -114,7 +114,7 @@ bool StringManagerEvent::serialize(io::BitStream* stream)
 
  
 bool StringManagerEvent::executeServer(int connectionId)
-{
+/* RECON: unverified 33:18143 */ {
     IGameServer* server = static_cast<IGameServer*>(game->queryInterface(IID_IGameServer));
     if (!server)
         return false;
@@ -153,3 +153,4 @@ bool StringManagerEvent::executeServer(int connectionId)
 }
 
 } }
+/* RECON: missing 33:37681 dice::hfe::io::BitStream::setPosition */

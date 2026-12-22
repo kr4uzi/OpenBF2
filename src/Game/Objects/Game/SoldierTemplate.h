@@ -1,4 +1,4 @@
-#line 1 "Game/Objects/Game/SoldierTemplate.h"
+/* RECON: partial */ #line 1 "Game/Objects/Game/SoldierTemplate.h"
  
  
 
@@ -139,7 +139,7 @@ public:
         , m_animationSystem3P(0)
         , m_weapObjTemplate(0)
         , m_ragdollLandedDelay(4.0f)
-    {
+    /* RECON: unverified */ {
         m_unresolved1F4[0] = 0x41A00000u;
         m_unresolved1F4[1] = 0x40A00000u;
         m_unresolved1F4[2] = 0x3F000000u;
@@ -190,39 +190,39 @@ public:
     virtual void setListenerObstruction(float) {}
 
      
-    const Vec3& getNameTagOffset() const      { return m_nameTagOffset; }
-    const Vec3& getRidingWithOffset() const   { return m_ridingWithOffset; }
-    float getRidingWithDistMod() const        { return m_ridingWithDistMod; }
-    int   getItemContainerType() const        { return m_itemContainerType; }
-    int   getInventorySize() const            { return m_inventorySize; }    
+    const Vec3& getNameTagOffset() const      /* RECON: unverified */ { return m_nameTagOffset; }
+    const Vec3& getRidingWithOffset() const   /* RECON: unverified */ { return m_ridingWithOffset; }
+    float getRidingWithDistMod() const        /* RECON: unverified */ { return m_ridingWithDistMod; }
+    int   getItemContainerType() const        /* RECON: unverified */ { return m_itemContainerType; }
+    int   getInventorySize() const            /* RECON: unverified */ { return m_inventorySize; }    
      
-    const std::string& getSoundFilter() const { return m_soundFilter; }
+    const std::string& getSoundFilter() const /* RECON: unverified */ { return m_soundFilter; }
      
-    void setSoundFilter(const std::string& f) { m_soundFilter = f; }
+    void setSoundFilter(const std::string& f) /* RECON: unverified */ { m_soundFilter = f; }
 
      
      
      
      
     void poseCameraPosition(int pose, const Vec3& p)
-    {
+    /* RECON: unverified */ {
         m_poseCameraPosition[pose].x = 0.0f;
         m_poseCameraPosition[pose].y = p.y;
         m_poseCameraPosition[pose].z = 0.0f;
     }
-    const Vec3& getPoseCameraPosition(int pose) const { return m_poseCameraPosition[pose]; }
+    const Vec3& getPoseCameraPosition(int pose) const /* RECON: unverified */ { return m_poseCameraPosition[pose]; }
 
      
      
      
-    anim::Skeleton* getSkeleton1P() const { return m_skeleton1P; }
-    anim::Skeleton* getSkeleton3P() const { return m_skeleton3P; }
-    float getSprintRecoverTime() const     { return m_sprintRecoverTime; }       
-    float getSprintDissipationTime() const { return m_sprintDissipationTime; }   
-    float getSprintLimit() const           { return m_sprintLimit; }             
+    anim::Skeleton* getSkeleton1P() const /* RECON: unverified */ { return m_skeleton1P; }
+    anim::Skeleton* getSkeleton3P() const /* RECON: unverified */ { return m_skeleton3P; }
+    float getSprintRecoverTime() const     /* RECON: unverified */ { return m_sprintRecoverTime; }       
+    float getSprintDissipationTime() const /* RECON: unverified */ { return m_sprintDissipationTime; }   
+    float getSprintLimit() const           /* RECON: unverified */ { return m_sprintLimit; }             
 
-    void* getAnimationSystem1P() const   { return m_animationSystem1P; }
-    void* getAnimationSystem3P() const   { return m_animationSystem3P; }
+    void* getAnimationSystem1P() const   /* RECON: unverified */ { return m_animationSystem1P; }
+    void* getAnimationSystem3P() const   /* RECON: unverified */ { return m_animationSystem3P; }
 
      
      

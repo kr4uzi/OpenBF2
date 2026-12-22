@@ -1,4 +1,4 @@
-#line 1 "Game/Objects/Game/AnimatedBundle.cpp"
+/* RECON: partial 33:1202 */ #line 1 "Game/Objects/Game/AnimatedBundle.cpp"
  
 
 #include "AnimatedBundle.h"
@@ -26,7 +26,7 @@ const unsigned int kGeometryPoseSlot = 0x54;
  
 typedef void  (BF2_AB_VCALL* GeometryPoseFn)(void*, void*, int);
 inline void* rawSlot(void* object, unsigned int byteOffset)
-{
+/* RECON: unverified */ {
     return (*reinterpret_cast<void***>(object))[byteOffset / 4];
 }
 #endif
@@ -55,7 +55,7 @@ AnimatedBundle::AnimatedBundle(const AnimatedBundleTemplate* objectTemplate)
 }
 
 AnimatedBundle::~AnimatedBundle()
-{
+/* RECON: different 33:19878 33:22845 33:57775 */ {
     if (m_skeleton)
         delete m_skeleton;                                        
     delete m_animationSystems[0];
@@ -67,7 +67,7 @@ AnimatedBundle::~AnimatedBundle()
 void AnimatedBundle::addRef()  { ++m_refCount; }
 int  AnimatedBundle::getRef()  { return m_refCount; }
 int  AnimatedBundle::release()
-{
+/* RECON: different 33:47405 */ {
     const int left = m_refCount - 1;
     const bool last = (m_refCount == 1);
     m_refCount = left;
@@ -77,7 +77,7 @@ int  AnimatedBundle::release()
 }
 
 void* AnimatedBundle::queryInterface(unsigned int iid) const
-{
+/* RECON: different 33:34678 */ {
     if (iid == IID_IBase || iid == IID_IObject)
         return const_cast<AnimatedBundle*>(this);
     if (iid == io::IID_IConsoleSaveable)
@@ -89,7 +89,7 @@ void* AnimatedBundle::queryInterface(unsigned int iid) const
 
  
 void AnimatedBundle::handleVisualUpdate(float deltaTime, float)
-{
+/* RECON: different 33:57817 */ {
     if (!m_skeleton)
         return;
      
@@ -134,3 +134,25 @@ void* AnimatedBundle::getActiveAnimationSystem()          { return m_animationSy
 }  
 }  
 }  
+/* RECON: missing 33:12207 _ZThn8_N4dice3hfe5world22AnimatedBundleTemplate7releaseEv */
+/* RECON: missing 33:14058 _ZThn48_NK4dice3hfe5world22AnimatedBundleTemplate14queryInterfaceEj */
+/* RECON: missing 33:17878 dice::hfe::world::AnimatedBundleTemplate::addRef */
+/* RECON: missing 33:20260 dice::hfe::world::AnimatedBundleTemplate::getClassID */
+/* RECON: missing 33:22028 _ZThn8_N4dice3hfe5world22AnimatedBundleTemplate6getRefEv */
+/* RECON: missing 33:26732 dice::hfe::world::AnimatedBundleTemplate::queryInterface */
+/* RECON: missing 33:27098 _ZThn48_N4dice3hfe5world22AnimatedBundleTemplate6getRefEv */
+/* RECON: missing 33:28655 dice::anim::Skeleton */
+/* RECON: missing 33:31794 _ZThn356_NK4dice3hfe5world22AnimatedBundleTemplate14queryInterfaceEj */
+/* RECON: missing 33:32880 dice::hfe::world::AnimatedBundleTemplate::getRef */
+/* RECON: missing 33:32950 dice::hfe::world::AnimatedBundleTemplate::queryImplementation */
+/* RECON: missing 33:36071 _ZNSt6vectorIiSaIiEEaSERKS1_ */
+/* RECON: missing 33:44336 _ZThn48_N4dice3hfe5world22AnimatedBundleTemplate7releaseEv */
+/* RECON: missing 33:50614 _ZThn8_N4dice3hfe5world22AnimatedBundleTemplate10makeScriptEPNS0_2io7IStreamE */
+/* RECON: missing 33:51361 _ZThn356_N4dice3hfe5world22AnimatedBundleTemplate7releaseEv */
+/* RECON: missing 33:52523 _ZThn8_NK4dice3hfe5world22AnimatedBundleTemplate14queryInterfaceEj */
+/* RECON: missing 33:53891 dice::hfe::world::AnimatedBundleTemplate::createObject */
+/* RECON: missing 33:54840 _ZThn356_N4dice3hfe5world22AnimatedBundleTemplate6getRefEv */
+/* RECON: missing 33:56481 _ZThn356_N4dice3hfe5world22AnimatedBundleTemplate6addRefEv */
+/* RECON: missing 33:57021 _ZThn48_N4dice3hfe5world22AnimatedBundleTemplate6addRefEv */
+/* RECON: missing 33:60099 dice::hfe::world::AnimatedBundleTemplate::release */
+/* RECON: missing 33:66691 _ZThn8_N4dice3hfe5world22AnimatedBundleTemplate6addRefEv */

@@ -1,4 +1,4 @@
-#line 1 "IO/Input/Input.h"
+/* RECON: partial */ #line 1 "IO/Input/Input.h"
  
  
  
@@ -216,7 +216,7 @@ public:
     virtual int getNumAxes() const = 0;                                   
     virtual float readAxis(InputDeviceAxes axis, bool scaled) const = 0;   
      
-    virtual void peakXYAxis(float& x, float& y) { y = 0.0f; x = 0.0f; }     
+    virtual void peakXYAxis(float& x, float& y) /* RECON: unverified */ { y = 0.0f; x = 0.0f; }     
     virtual void setInvertAxis(InputDeviceAxes axis, bool invert) = 0;     
     virtual bool getInvertAxis(InputDeviceAxes axis) const = 0;            
     virtual void setAxisScale(InputDeviceAxes axis, float scale) = 0;      
@@ -484,7 +484,7 @@ public:
                  unsigned char      byte3;
 
     void setInputIsMapped(T index, bool mapped)
-    {
+    /* RECON: unverified */ {
          
          
         const unsigned int shift = static_cast<unsigned int>(index) & 0x3Fu;

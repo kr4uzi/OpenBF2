@@ -1,4 +1,4 @@
-#line 1 "Math/Frustum.h"
+/* RECON: partial */ #line 1 "Math/Frustum.h"
  
  
  
@@ -31,17 +31,17 @@ public:
     void setOrtho(float, float, float, float, const Mat4& m);
     void updateSecondarySizes();
     void recalcCorners();
-    void getPerspProjection(Mat4&) const {}                                       
-    void getOrthoProjection(Mat4&) const {}                                       
-    void getViewMatrix(Mat4&) const {}                                            
+    void getPerspProjection(Mat4&) const /* RECON: unverified */ {}                                       
+    void getOrthoProjection(Mat4&) const /* RECON: unverified */ {}                                       
+    void getViewMatrix(Mat4&) const /* RECON: unverified */ {}                                            
     void expandToEncapsulate(const Frustum& other);
     void reSetup();
     void transform(const Mat4& m);
-    float getFov() { return m_fov; }                   
+    float getFov() /* RECON: unverified */ { return m_fov; }                   
     void  setFov(float fov);
-    float getNearDist() const { return m_nearDist; }
+    float getNearDist() const /* RECON: unverified */ { return m_nearDist; }
     void  setNearDist(float d);
-    float getFarDist() const { return m_farDist; }     
+    float getFarDist() const /* RECON: unverified */ { return m_farDist; }     
     void  setFarDist(float d);
      
     const Vec3& getCornerForPlane(unsigned int corner, FrustumPlane plane) const;

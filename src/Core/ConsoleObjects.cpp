@@ -1,4 +1,4 @@
-#line 1 "Core/ConsoleObjects.cpp"
+/* RECON: partial 33:3867 */ #line 1 "Core/ConsoleObjects.cpp"
  
 
  
@@ -15,7 +15,7 @@ namespace {
 
  
 inline bool prefixMatchesNoCase(const char* s, const char* prefix, size_t n)
-{
+/* RECON: unverified */ {
 #ifdef _MSC_VER
     return _strnicmp(s, prefix, n) == 0;
 #else
@@ -26,7 +26,7 @@ inline bool prefixMatchesNoCase(const char* s, const char* prefix, size_t n)
  
  
 inline std::string registryKey(const ConsoleObject* object)
-{
+/* RECON: unverified */ {
     return std::string(object->getObjectName()) + std::string(object->getFunctionName());
 }
 
@@ -39,13 +39,13 @@ inline std::string registryKey(const ConsoleObject* object)
  
  
 ConsoleObjects::ConsoleObjects()
-{
+/* RECON: different 33:44563 33:53872 */ {
 }
 
  
  
 bool ConsoleObjects::registerConsoleObjects(ConsoleObjectList& objects)
-{
+/* RECON: different 33:35300 */ {
     for (ConsoleObjectList::iterator it = objects.begin(); it != objects.end(); ++it)
     {
         ConsoleObject* object = *it;
@@ -61,7 +61,7 @@ bool ConsoleObjects::registerConsoleObjects(ConsoleObjectList& objects)
  
  
 bool ConsoleObjects::unregisterConsoleObjects(ConsoleObjectList& objects)
-{
+/* RECON: different 33:18438 */ {
     for (ConsoleObjectList::iterator it = objects.begin(); it != objects.end(); ++it)
     {
         ConsoleObject* object = *it;
@@ -98,7 +98,7 @@ const ConsoleObjects::ConsoleObjectList& ConsoleObjects::getConsoleObjects() con
  
  
 ConsoleObject* ConsoleObjects::findInMultiMap(const std::string& key)
-{
+/* RECON: unverified */ {
     std::multimap<std::string, ConsoleObject*, NoCaseStringCompare>::iterator it =
         m_consoleObjectMap.lower_bound(key);
     const std::multimap<std::string, ConsoleObject*, NoCaseStringCompare>::iterator end =
@@ -123,7 +123,7 @@ ConsoleObject* ConsoleObjects::findInMultiMap(const std::string& key)
  
 ConsoleObject* ConsoleObjects::getConsoleObject(const std::string& objectName,
                                                 const std::string& methodName)
-{
+/* RECON: unverified */ {
     ConsoleObject* object = findInMultiMap(objectName + methodName);
 
     if (object == 0 && prefixMatchesNoCase(methodName.c_str(), "get", 3))
@@ -155,7 +155,7 @@ ConsoleObject* ConsoleObjects::getConsoleObject(const std::string& objectName,
  
  
 bool ConsoleObjects::registerTypeConversion(const std::string& from, const std::string& to)
-{
+/* RECON: different 33:18130 */ {
     return m_typeConversions.insertUnique(from, to);
 }
 
@@ -168,7 +168,7 @@ bool ConsoleObjects::registerTypeConversion(const std::string& from, const std::
  
  
 std::string ConsoleObjects::typeAsString(const std::string& type) const
-{
+/* RECON: unverified */ {
     std::string converted;
 
     if (m_typeConversions.get(type, converted))

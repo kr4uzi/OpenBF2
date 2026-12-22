@@ -1,4 +1,4 @@
-#line 1 "Core/ReportFormatter.h"
+/* RECON: partial */ #line 1 "Core/ReportFormatter.h"
  
  
  
@@ -70,17 +70,17 @@ public:
 class PlainReportFormatter : public ReportFormatter
 {
 public:
-    PlainReportFormatter() : m_depth(0) {}  
+    PlainReportFormatter() : m_depth(0) /* RECON: unverified */ {}  
      
     virtual ~PlainReportFormatter() {}  
 
      
-    virtual void beginReport() { m_report.str(std::string("")); }
+    virtual void beginReport() /* RECON: different 33:66545 */ { m_report.str(std::string("")); }
     virtual void endReport() {}
 
      
     virtual void beginNode(const ReportTimerInfo& info)
-    {
+    /* RECON: different 33:43090 */ {
         std::string indent;
         for (int i = 0; i < m_depth; ++i)
             indent.append("| ");
@@ -161,7 +161,7 @@ public:
      
     virtual ~XmlReportFormatter() {}  
     virtual void beginReport()  
-    {
+    /* RECON: different 33:68389 */ {
         m_report.str(std::string(""));
         m_report << "<?xml version=\"1.0\" encoding=\"UTF-8\"?>" << std::endl
             << "<Root schema=\"BF2Profiler 1.0\">" << std::endl

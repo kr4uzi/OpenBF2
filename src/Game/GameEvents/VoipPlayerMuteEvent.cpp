@@ -1,4 +1,4 @@
-#line 1 "Game/GameEvents/VoipPlayerMuteEvent.cpp"
+/* RECON: partial 33:553 */ #line 1 "Game/GameEvents/VoipPlayerMuteEvent.cpp"
 #include "../../IO/Input/Input.h"
 #include <iostream>
 #include "VoipPlayerMuteEvent.h"
@@ -58,7 +58,7 @@ bool VoipPlayerMuteEvent::deSerialize(io::BitStream* stream)
 } 
 /* RECON_SIMILAR 33:28325 -> 33:12977 dice::hfe::LeaveSquadEvent::serialize(dice::hfe::io::BitStream*) [56/77] */
 bool VoipPlayerMuteEvent::serialize(io::BitStream* stream)
-{
+/* RECON: different 33:28325 */ {
     int type = getType();
     stream->writeBits(&type, gameEventTypeIdBitCount());
 
@@ -78,7 +78,7 @@ bool VoipPlayerMuteEvent::serialize(io::BitStream* stream)
 } 
 
 void VoipPlayerMuteEvent::executeClient()
-{
+/* RECON: different 33:50273 */ {
     if (game->isPlayingDemo())
         return;
 
@@ -97,7 +97,7 @@ void VoipPlayerMuteEvent::executeClient()
 } 
 
 bool VoipPlayerMuteEvent::executeServer(int  )
-{
+/* RECON: different 33:33926 */ {
     world::IPlayer* local = world::playerManager->getLocalHumanPlayer();
 
     if (local && local->getId() == m_targetPlayerId)

@@ -1,4 +1,4 @@
-#line 1 "Physics/ModulePhysics.cpp"
+/* RECON: partial 33:9995 */ #line 1 "Physics/ModulePhysics.cpp"
  
 #include "ModulePhysics.h"
 #include "PhysicsNodeManager.h"
@@ -22,7 +22,7 @@ extern IBase* heightmapCluster;
  
  
 void heightmapCluster_create(const std::string& className)
-{
+/* RECON: different 33:14249 */ {
     std::string base;
     base = std::string(className, 0, className.rfind("Editable"));
     unsigned int cid;
@@ -35,14 +35,14 @@ void heightmapCluster_create(const std::string& className)
 
  
 IHeightmap* getActiveHeightmap()
-{
+/* RECON: unverified 33:45062 */ {
     return heightmapCluster
         ? static_cast<IHeightmapCluster*>(heightmapCluster)->getActiveHeightmap() : 0;
 }
 
  
 void collisionManager_createTemplate(const std::string& name)
-{
+/* RECON: different 33:14931 */ {
     CollisionMeshTemplate* const value = collisionManager->getCollisionMeshTemplate(name);
     if (value)
         value->m_directory = io::mainConsole->getWorkingPath() + std::string("Meshes/");
@@ -52,7 +52,7 @@ void collisionManager_createTemplate(const std::string& name)
 
  
 void setPhysicsNodeManager(unsigned int classId)
-{
+/* RECON: unverified 33:39848 */ {
     if (physicsNodeManager)
     {
         physicsNodeManager->release();
@@ -64,7 +64,7 @@ void setPhysicsNodeManager(unsigned int classId)
 
  
 void setResponsePhysicsManager(unsigned int classId)
-{
+/* RECON: different 33:23679 */ {
     if (responsePhysicsManager)
     {
         responsePhysicsManager->release();

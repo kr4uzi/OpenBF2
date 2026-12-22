@@ -1,4 +1,4 @@
-#line 1 "Game/Objects/Game/TargetObject.cpp"
+/* RECON: partial 33:1652 */ #line 1 "Game/Objects/Game/TargetObject.cpp"
  
 
 #include "TargetObject.h"
@@ -51,14 +51,14 @@ TargetObject::~TargetObject() {}
  
  
 void TargetObject::init()
-{
+/* RECON: unverified 33:54585 */ {
     Bundle::init();
     objectManager->postMessage(this, static_cast<TemplateMessage>(29), 0.0f);
 }
 
  
 void TargetObject::destroy(bool force)
-{
+/* RECON: unverified 33:29862 */ {
     if (m_registeredWithGameLogic)
     {
         m_registeredWithGameLogic = false;
@@ -99,7 +99,7 @@ void TargetObject::handleMessage(TemplateMessage message, IPlayer* player, bool)
  
  
 void TargetObject::initNetworkableComp()
-{
+/* RECON: different 33:57533 */ {
     if (m_template && m_template->getNetworkableInfo().compare("") != 0
         && !setNetworkableComp(this, CID_TargetObjectNetworkable))
     {
@@ -111,7 +111,7 @@ void TargetObject::initNetworkableComp()
  
  
 bool TargetObject::initTargetId()
-{
+/* RECON: different 33:29054 */ {
     if (m_targetObjectId != -1)
         return true;
 
@@ -137,7 +137,7 @@ bool TargetObject::initTargetId()
  
  
 bool TargetObject::getTargetActive()
-{
+/* RECON: different 33:25556 */ {
     if (!m_targetActive)
         return false;
     return ((getRootParent(this)->getFlags() ^ 1u) & 1u) != 0;
@@ -145,14 +145,14 @@ bool TargetObject::getTargetActive()
 
 int TargetObject::getTargetType() const { return m_template->targetType; }
 int TargetObject::getTargetObjectId()   { return m_targetObjectId; }
-int TargetObject::getTargetPlayerId() const { return m_targetPlayerId; }
-void TargetObject::setTargetPlayerId(int playerId) { m_targetPlayerId = playerId; }
+int TargetObject::getTargetPlayerId() const /* RECON: unverified */ { return m_targetPlayerId; }
+void TargetObject::setTargetPlayerId(int playerId) /* RECON: unverified */ { m_targetPlayerId = playerId; }
 
  
 void findPlayerControlObjects(IObject* root, std::map<int, IPlayerControlObject*>& out);
 
 void TargetObject::updateActiveStatus(TemplateMessage message, IPlayer* player)
-{
+/* RECON: different 33:18398 */ {
     if (!gameLogic->isServer())
     {
         if (!m_template->getNetworkableInfo().empty())                                 
@@ -230,7 +230,7 @@ void TargetObject::updateActiveStatus(TemplateMessage message, IPlayer* player)
 }
 
 void TargetObject::setTargetActive(bool active, bool notify)
-{
+/* RECON: different 33:67452 */ {
     if (m_targetObjectId == -1)
         initTargetId();
     m_notifyOnDeactivate = notify;                                                    
@@ -266,7 +266,7 @@ void TargetObject::setTargetActive(bool active, bool notify)
  
  
 void TargetObject::addToNametagManager()
-{
+/* RECON: unverified 33:58899 */ {
     IPlayer* player = playerManager->getLocalHumanPlayer();
     if (player)
     {
@@ -289,7 +289,7 @@ void TargetObject::addToNametagManager()
 
  
 void TargetObject::removeFromNametagManager()
-{
+/* RECON: different 33:34056 */ {
     Debug(DebugTypeError, "Game/Objects/Game/TargetObject.cpp", 331, "")
         << "SingletonServer::getINametagManager()->removeItem(geom::TTTarget, this);";
 }
@@ -298,3 +298,9 @@ void TargetObject::removeFromNametagManager()
 }  
 }  
 }  
+/* RECON: missing 33:14025 dice::hfe::world::TargetObjectTemplate::~TargetObjectTemplate */
+/* RECON: missing 33:18909 dice::hfe::world::TargetObjectTemplate::queryImplementation */
+/* RECON: missing 33:42585 _ZThn8_N4dice3hfe5world20TargetObjectTemplate10makeScriptEPNS0_2io7IStreamE */
+/* RECON: missing 33:48592 dice::hfe::world::TargetObjectTemplate::createObject */
+/* RECON: missing 33:64075 dice::hfe::world::TargetObjectTemplate::getClassID */
+/* RECON: missing 33:66985 dice::hfe::world::TargetObjectTemplate::~TargetObjectTemplate */

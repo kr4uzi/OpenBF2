@@ -1,4 +1,4 @@
-#line 1 "Game/Objects/Fx/ExplosionEffectFlashBang.cpp"
+/* RECON: partial 33:999 */ #line 1 "Game/Objects/Fx/ExplosionEffectFlashBang.cpp"
  
  
 #include "ExplosionEffectFlashBang.h"
@@ -46,7 +46,7 @@ CExplosionEffectFlashBang* owner = 0;
  
  
 template<class Function> Function postSlot(void* object, unsigned int peOrdinal)
-{
+/* RECON: unverified */ {
 #if defined(_MSC_VER)
     const unsigned int ordinal = peOrdinal;
 #elif defined(BF2_STATIC_PLUGINS)
@@ -58,16 +58,16 @@ template<class Function> Function postSlot(void* object, unsigned int peOrdinal)
     return ((Function)((*static_cast<void***>(object))[ordinal]));
 }
 void setGlow(void* post, float value)
-{ postSlot<void (FLASH_VCALL*)(void*, float)>(post, 17)(post, value); }
+/* RECON: unverified */ { postSlot<void (FLASH_VCALL*)(void*, float)>(post, 17)(post, value); }
 void setBlur(void* post, float value)
-{ postSlot<void (FLASH_VCALL*)(void*, float)>(post, 18)(post, value); }
+/* RECON: unverified */ { postSlot<void (FLASH_VCALL*)(void*, float)>(post, 18)(post, value); }
 void setEnabled(void* post, bool value)
-{ postSlot<void (FLASH_VCALL*)(void*, bool)>(post, 19)(post, value); }
+/* RECON: unverified */ { postSlot<void (FLASH_VCALL*)(void*, bool)>(post, 19)(post, value); }
 void setCapture(void* post, bool value)
-{ postSlot<void (FLASH_VCALL*)(void*, bool)>(post, 20)(post, value); }
+/* RECON: unverified */ { postSlot<void (FLASH_VCALL*)(void*, bool)>(post, 20)(post, value); }
 
 void* postProduction()
-{
+/* RECON: unverified */ {
 #if DEDICATED
      
      
@@ -82,7 +82,7 @@ void* postProduction()
 
  
 float clampUnit(float value)
-{
+/* RECON: unverified */ {
     if (value < 0.0f) return 0.0f;
     if (value > 1.0f) return 1.0f;
     return value;
@@ -92,7 +92,7 @@ enum FadeStep { FadeChanged, FadeHolding, FadeFinished };
  
  
 float healFraction(float elapsed, float duration)
-{
+/* RECON: unverified */ {
     const float value = (((1.0f))-((((elapsed))/((duration)))));
     if (((value)<((0.0f)))) return (0.0f);
     if (((value)>((1.0f)))) return (1.0f);
@@ -100,7 +100,7 @@ float healFraction(float elapsed, float duration)
 }
 #endif
 FadeStep updateChannel(FadeState& state, float& alpha, float deltaTime)
-{
+/* RECON: unverified */ {
     if (state.curRamp < state.maxRamp) {
         state.curRamp += deltaTime;
         alpha = clampUnit(state.curRamp / state.maxRamp) * state.maxAlpha;
@@ -121,7 +121,7 @@ FadeStep updateChannel(FadeState& state, float& alpha, float deltaTime)
 }
 bool strengthenChannel(FadeState& state, float alpha, const FadeSettings& settings,
                        float strength, float complement)
-{
+/* RECON: unverified */ {
     const float maximum = complement * settings.minAlpha + strength * settings.maxAlpha;
     if (!(maximum > alpha)) return false;
     state.maxAlpha = maximum;
@@ -134,7 +134,7 @@ bool strengthenChannel(FadeState& state, float alpha, const FadeSettings& settin
     return true;
 }
 void normalise(Vec3& v)
-{
+/* RECON: unverified */ {
     const float squared = v.x*v.x + v.y*v.y + v.z*v.z;
     if (std::fabs(squared - 1.0f) < FLT_EPSILON) return;
     if (std::fabs(squared) < FLT_EPSILON) {
@@ -149,13 +149,13 @@ void normalise(Vec3& v)
  
 CExplosionEffectFlashBang::CExplosionEffectFlashBang(
         const Vec3& position, const IProjectileObject*) : m_position(0.0f, 0.0f, 0.0f)
-{
+/* RECON: different 33:40250 33:47552 */ {
     m_position = position;
 }
 
  
 CExplosionEffectFlashBang::~CExplosionEffectFlashBang()
-{
+/* RECON: different 33:12460 33:46793 33:60904 */ {
     if (owner == this) {
         void* const post = postProduction();
         blurAlpha = 0.0f;
@@ -172,7 +172,7 @@ void CExplosionEffectFlashBang::handlePersistentEffect(IPlayer*) {}
 
  
 bool CExplosionEffectFlashBang::updateAndCull(float deltaTime)
-{
+/* RECON: different 33:45642 */ {
     if (owner != this) return false;
     void* const post = postProduction();
     const FadeStep billboard = updateChannel(billboardState, blindingLightDamageAlpha, deltaTime);
@@ -185,7 +185,7 @@ bool CExplosionEffectFlashBang::updateAndCull(float deltaTime)
 
 void CExplosionEffectFlashBang::handleImmediateEffect(
         IPlayer* player, const IProjectileObject* projectileFace)
-{
+/* RECON: different 33:52823 */ {
      
      
      

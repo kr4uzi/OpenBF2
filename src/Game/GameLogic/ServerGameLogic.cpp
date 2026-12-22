@@ -1,4 +1,4 @@
-#line 1 "Game/GameLogic/ServerGameLogic.cpp"
+/* RECON: partial 33:866 */ #line 1 "Game/GameLogic/ServerGameLogic.cpp"
 #if defined(_MSC_VER) && !defined(_M_IX86)
 #include "../../Platform/NumericPolicyCheck.h"
 #endif
@@ -159,7 +159,7 @@ struct AiPlayerVehiclePayload
  
  
 bool ServerGameLogic::init()
-{
+/* RECON: unverified 33:21997 */ {
     io::networkManager->clear();
     GameLogic::init();
     return true;
@@ -174,7 +174,7 @@ bool ServerGameLogic::close()
  
  
 void ServerGameLogic::suicide()
-{
+/* RECON: different 33:38637 */ {
     world::IPlayer* player = world::playerManager->getLocalHumanPlayer();
     if (!player)
     {
@@ -196,7 +196,7 @@ void ServerGameLogic::suicide()
  
  
 void ServerGameLogic::moveLocalHumanPlayerToCamera()
-{
+/* RECON: different 33:45991 */ {
     world::IPlayer* const player = world::playerManager->getLocalHumanPlayer();
     if (!player)
         return;
@@ -218,7 +218,7 @@ void ServerGameLogic::moveLocalHumanPlayerToCamera()
  
  
 void ServerGameLogic::printCameraCoordToConsole() const
-{
+/* RECON: different 33:24808 */ {
     world::IPlayer* const player = world::playerManager->getLocalHumanPlayer();
     if (player)
     {
@@ -235,7 +235,7 @@ void ServerGameLogic::printCameraCoordToConsole() const
  
  
 void ServerGameLogic::moveLocalHumanPlayerToPoint(const Vec3& position)
-{
+/* RECON: different 33:47999 */ {
     world::IPlayer* player = world::playerManager->getLocalHumanPlayer();
     if (!player)
         return;
@@ -252,7 +252,7 @@ void ServerGameLogic::moveLocalHumanPlayerToPoint(const Vec3& position)
  
  
 void ServerGameLogic::moveLocalHumanCameraToPoint(const Vec3& position)
-{
+/* RECON: different 33:51317 */ {
     world::IPlayer* player = world::playerManager->getLocalHumanPlayer();
     if (!player)
         return;
@@ -264,7 +264,7 @@ void ServerGameLogic::moveLocalHumanCameraToPoint(const Vec3& position)
 
  
 void ServerGameLogic::toggleLocalFreeCamera()
-{
+/* RECON: unverified 33:25249 */ {
     do_toggleFreeCamera(world::playerManager->getLocalHumanPlayer());
 }
 
@@ -290,7 +290,7 @@ void ServerGameLogic::do_toggleFreeCamera(world::IPlayer* player)
  
  
 void ServerGameLogic::togglePause()
-{
+/* RECON: different 33:60474 */ {
     if (m_gameStatus == 4)
         ServerGameLogic::setGameStatus(static_cast<GameStatus>(m_statusBeforePause), true, 0.0f);
     else
@@ -307,29 +307,29 @@ void ServerGameLogic::togglePause()
  
  
 void ServerGameLogic::setPause(bool pause)
-{
+/* RECON: different 33:63059 */ {
     if ((m_gameStatus == 4) != pause)
         togglePause();
 }
 
 bool ServerGameLogic::getPause() const
-{
+/* RECON: different 33:65166 */ {
     return m_gameStatus == 4;
 }
 
  
 void ServerGameLogic::setOutputPlayerStats(bool output)
-{
+/* RECON: different 33:10767 */ {
     m_outputPlayerStats = output;
 }
 
 bool ServerGameLogic::getOutputPlayerStats()
-{
+/* RECON: different 33:67664 */ {
     return m_outputPlayerStats;
 }
 
 bool ServerGameLogic::unload()
-{
+/* RECON: unverified 33:20433 */ {
     if (!GameLogic::unload())
         return false;
 
@@ -341,7 +341,7 @@ bool ServerGameLogic::unload()
  
  
 ServerGameLogic::ServerGameLogic()
-{
+/* RECON: different 33:16012 33:61285 */ {
     m_refCount              = 1;                      
     m_roundStartTick              = -1;                     
     m_tickCount             = 0;                      
@@ -388,7 +388,7 @@ ServerGameLogic::ServerGameLogic()
  
  
 void ServerGameLogic::setGameStatus(GameStatus status, bool, float delay)
-{
+/* RECON: different 33:28652 */ {
     m_gameStatus = static_cast<int>(status);                                    
     int payload = static_cast<int>(status);
     PostRemoteEvent* event = new PostRemoteEvent(ECGameLogic, 1, false, &payload, 4, delay);    
@@ -400,7 +400,7 @@ void ServerGameLogic::setGameStatus(GameStatus status, bool, float delay)
  
  
 void ServerGameLogic::reset()
-{
+/* RECON: different 33:52654 */ {
     m_defaultNumberOfTickets[0] = 50;                 
     m_ticketLossPerMin[0]       = 10.0f;              
     m_ticketLossPerMin[1]       = 10.0f;              
@@ -457,7 +457,7 @@ void ServerGameLogic::reset()
  
  
 void ServerGameLogic::update(float deltaTime)
-{
+/* RECON: different 33:15405 */ {
     if (!m_isLevelLoaded)                                                       
         return;
     GameLogic::update(deltaTime);
@@ -495,7 +495,7 @@ int ServerGameLogic::handleGameEventManagerEvent(world::IPlayer*, GameEvent*)
 
  
 void ServerGameLogic::uPlayingWinner()
-{
+/* RECON: different 33:18618 */ {
     world::IScoreManager* const scores = static_cast<world::IScoreManager*>(world::scoreManager);
     if ((scores->getTeamScore(1)->m_tickets > 0
          || scores->getTeamScore(2)->m_tickets > 0)
@@ -524,7 +524,7 @@ void ServerGameLogic::uPlayingWinner()
  
  
 void ServerGameLogic::uPlaying(float deltaTime)
-{
+/* RECON: different 33:33736 */ {
     if (m_firstPlaying)                                                               
         uFirstPlaying();
     WorldPref::incTickCount(1);
@@ -696,7 +696,7 @@ void ServerGameLogic::uPlaying(float deltaTime)
  
  
 int ServerGameLogic::getTicketLimitReachedId(unsigned int teamIndex, int tickets)
-{
+/* RECON: different 33:34633 */ {
     if (teamIndex > 1)
         return 0;
 
@@ -723,7 +723,7 @@ int ServerGameLogic::getTicketLimitReachedId(unsigned int teamIndex, int tickets
  
  
 void ServerGameLogic::uPlayingTicketSystem(float deltaTime)
-{
+/* RECON: different 33:30944 */ {
     for (unsigned int teamIndex = 0; teamIndex < 2; ++teamIndex)
     {
         const int team = static_cast<int>(teamIndex + 1);
@@ -775,7 +775,7 @@ void ServerGameLogic::uPlayingTicketSystem(float deltaTime)
  
 
 void ServerGameLogic::uPlayingSpawning(float)                                         
-{
+/* RECON: different 33:54894 */ {
     const std::list<world::IPlayer*>& players = world::playerManager->getPlayers();   
 
      
@@ -837,7 +837,7 @@ void ServerGameLogic::uPlayingSpawning(float)
  
  
 void ServerGameLogic::uPlayingInsideGameArea(float deltaTime)
-{
+/* RECON: different 33:59688 */ {
     const std::list<world::IPlayer*>& players = world::playerManager->getPlayers();   
 
     for (std::list<world::IPlayer*>::const_iterator it = players.begin(); it != players.end(); ++it)
@@ -880,7 +880,7 @@ void ServerGameLogic::uPlayingInsideGameArea(float deltaTime)
  
  
 void ServerGameLogic::uPreGame(float)
-{
+/* RECON: different 33:20361 */ {
     if (m_preGame)                                                              
         uFirstPreGame();
     setGameStatus(GameStatus_Playing, false, 0.0f);
@@ -896,7 +896,7 @@ void ServerGameLogic::uPreGame(float)
 }
 
 void ServerGameLogic::uFirstPreGame()
-{
+/* RECON: different 33:58934 */ {
     m_preGame = false;                                                          
     for (std::map<unsigned int, world::IObject*>::iterator it = m_controlPointMap.begin();
          it != m_controlPointMap.end(); ++it)
@@ -911,14 +911,14 @@ void ServerGameLogic::uFirstPreGame()
 }
 
 void ServerGameLogic::uFirstPlaying()
-{
+/* RECON: different 33:62021 */ {
     m_firstPlaying = false;                                                     
 }
 
  
  
 void ServerGameLogic::uFirstEndGame()
-{
+/* RECON: different 33:32492 */ {
     m_firstEndGame = false;                                                     
     const int endOfRoundDelay = serverSettings->m_endOfRoundDelay;              
     m_endOfRoundDelay = static_cast<float>(endOfRoundDelay);                    
@@ -927,7 +927,7 @@ void ServerGameLogic::uFirstEndGame()
 }
 
 void ServerGameLogic::uEndGame(float deltaTime)
-{
+/* RECON: different 33:36191 */ {
     if (m_firstEndGame)                                                         
         uFirstEndGame();
     m_shouldUpdateTicketSystem = false;                                         
@@ -954,7 +954,7 @@ void ServerGameLogic::uEndGame(float deltaTime)
  
  
 void ServerGameLogic::restartMap()
-{
+/* RECON: different 33:27967 */ {
     IGameServer* gameServer = 0;
     if (game)
         gameServer = static_cast<IGameServer*>(game->queryInterface(IID_IGameServer));    
@@ -966,7 +966,7 @@ void ServerGameLogic::restartMap()
 }
 
 void ServerGameLogic::loadNextLevel()
-{
+/* RECON: different 33:28255 */ {
     if (!mapList->getMapCount())
         return;
 
@@ -987,7 +987,7 @@ void ServerGameLogic::loadNextLevel()
 }
 
 void ServerGameLogic::runNextLevel()
-{
+/* RECON: different 33:54721 */ {
     if (getGameStatus() == 2)                                                             
         return;
 
@@ -1002,12 +1002,12 @@ void ServerGameLogic::runNextLevel()
 }
 
 void ServerGameLogic::setNextLevel(int index)
-{
+/* RECON: different 33:28618 */ {
     m_nextLevel = index;                                                                  
 }
 
 int ServerGameLogic::calcNextMapIndex() const
-{
+/* RECON: different 33:46621 */ {
     int next = m_currentLevel + 1;
     if (m_nextLevel >= 0)
         next = m_nextLevel;
@@ -1025,7 +1025,7 @@ int ServerGameLogic::getNextLevel() const
  
  
 void ServerGameLogic::endGame(unsigned int winnerTeam, int victoryType)
-{
+/* RECON: different 33:21863 */ {
     if (getGameStatus() == GameStatus_EndGame)                                            
         return;
 
@@ -1051,18 +1051,18 @@ void ServerGameLogic::endGame(unsigned int winnerTeam, int victoryType)
  
  
 TicketHistory& ServerGameLogic::getTicketHistory()
-{
+/* RECON: different 33:25663 */ {
     return m_ticketHistory;                                                               
 }
 
 void ServerGameLogic::setTicketHistory(const TicketHistory& history)
-{
+/* RECON: different 33:52714 */ {
     m_ticketHistory = history;                                                            
 }
 
  
 void ServerGameLogic::playEffect(Vec3, const world::IObjectTemplate*, Vec3)
-{
+/* RECON: different 33:54080 */ {
 }
 
  
@@ -1073,7 +1073,7 @@ void ServerGameLogic::playEffect(Vec3, const world::IObjectTemplate*, Vec3)
  
  
 const std::vector<world::IObject*>& ServerGameLogic::spawnMultipleObjects(const world::IObjectTemplate* objectTemplate, int count)
-{
+/* RECON: different 33:13625 */ {
     static std::vector<world::IObject*> dummy;       
     dummy.resize(count);
     for (int i = 0; i < count; ++i)
@@ -1094,7 +1094,7 @@ world::IObject* ServerGameLogic::spawnObject(const std::string&, Vec3, Vec3, int
  
 world::IObject* ServerGameLogic::spawnObject(const world::IObjectTemplate* objectTemplate, Vec3 position,
                                              Vec3 rotation, int team)
-{
+/* RECON: different 33:12770 */ {
     return game->createObjectOnAllClients(objectTemplate, position, rotation, true, 0, team);    
 }
 
@@ -1104,7 +1104,7 @@ world::IObject* ServerGameLogic::spawnObject(const world::IObjectTemplate* objec
  
  
 void ServerGameLogic::createObject(std::string name)
-{
+/* RECON: different 33:35862 */ {
     world::IObjectTemplate* const objectTemplate = world::objectTemplateManager->getTemplate(name);
     if (!objectTemplate)
         return;
@@ -1179,7 +1179,7 @@ void ServerGameLogic::createObject(std::string name)
 
  
 int ServerGameLogic::getCurrentLevel() const
-{
+/* RECON: different 33:42775 */ {
     return m_currentLevel;                                
 }
 
@@ -1191,12 +1191,12 @@ namespace {
  
  
 inline unsigned long long inputMask(const io::PlayerInput& input)
-{
+/* RECON: unverified */ {
     return input.mappingFlags;
 }
 
 inline bool inputPressed(const io::PlayerInput& input, io::PlayerInputMap index)
-{
+/* RECON: unverified */ {
     if (!(inputMask(input) & (1ULL << index)))
         return false;
     return input.inputs[index] > 0.5f;
@@ -1205,7 +1205,7 @@ inline bool inputPressed(const io::PlayerInput& input, io::PlayerInputMap index)
  
  
 world::IObject* effectiveControlObject(world::IPlayer* player)
-{
+/* RECON: unverified */ {
     world::IObject* object = player->getVehicle();                        
     if (object->getTemplate()->getClassID() != world::CID_SoldierTemplate)
     {
@@ -1220,7 +1220,7 @@ world::IObject* effectiveControlObject(world::IPlayer* player)
  
  
 bool playerHoldsSelectableWeapon(world::IObject* object)
-{
+/* RECON: unverified */ {
     if (!object)
         return false;
 
@@ -1241,7 +1241,7 @@ bool playerHoldsSelectableWeapon(world::IObject* object)
  
  
 world::IPlayerControlObject* controlObjectAtOrAbove(world::IObject* object)
-{
+/* RECON: unverified */ {
     for (world::IObject* node = object; node; node = node->getParent())   
     {
         world::IPlayerControlObject* pco = static_cast<world::IPlayerControlObject*>(
@@ -1259,7 +1259,7 @@ namespace world {
  
  
 void toggleViewMode(ICameraObject* camera, bool forward)
-{
+/* RECON: different 33:35697 */ {
     if (!camera->allowCameraModeCycle())                                  
         return;
 
@@ -1289,7 +1289,7 @@ void toggleViewMode(ICameraObject* camera, bool forward)
  
 void ServerGameLogic::checkSpecialForcesTriggers(world::IPlayer* player, world::IObject* soldier,
                                                 const io::PlayerInput& input)
-{
+/* RECON: unverified */ {
     using namespace world;
     std::vector<IObject*> candidates;
     ObjectFlagPredicator gadgetPredicate(0x200);
@@ -1476,7 +1476,7 @@ void ServerGameLogic::checkSpecialForcesTriggers(world::IPlayer* player, world::
  
  
 static bool entryTraceArmed()
-{
+/* RECON: unverified */ {
     static const bool armed = std::getenv("BF2_ENTRY_TRACE") != 0;
     return armed;
 }
@@ -1491,7 +1491,7 @@ static bool entryTraceArmed()
  
 void ServerGameLogic::checkPlayerTriggers(world::IPlayer* player, world::IObject* vehicle,
                                           io::PlayerInput input, bool flag)
-{
+/* RECON: different 33:65573 */ {
      
     if (!player->getIsAlive() &&                                          
         player->getVehicle() != player->getFreeCamera())                  
@@ -1747,7 +1747,7 @@ void ServerGameLogic::checkPlayerTriggers(world::IPlayer* player, world::IObject
  
  
 void ServerGameLogic::toggleEntryPoint(world::IPlayer* playerArg, bool enter)
-{
+/* RECON: different 33:49388 */ {
     if (!playerArg)
         return;
 
@@ -1961,7 +1961,7 @@ void ServerGameLogic::toggleEntryPoint(world::IPlayer* playerArg, bool enter)
 }
 
 bool ServerGameLogic::selectKitAndUnlockLevel(world::IPlayer* player, int kit, int unlockLevel)
-{
+/* RECON: different 33:12835 */ {
     if (!player)
         return false;
 
@@ -1997,7 +1997,7 @@ bool ServerGameLogic::selectSpawnGroup(world::IPlayer* player, int group)
  
 void ServerGameLogic::handleDrop(world::IObject* item, world::IPlayer* player,
                                  world::IObject* playerVehicle, bool  )
-{
+/* RECON: unverified 33:63077 */ {
     world::IItemContainerObject* container = 0;
     if (playerVehicle)
     {
@@ -2019,7 +2019,7 @@ void ServerGameLogic::handleDrop(world::IObject* item, world::IPlayer* player,
  
 void ServerGameLogic::handlePickup(world::IObject* item, world::IPlayer* player,
                                    world::IObject* playerVehicle, bool  )
-{
+/* RECON: different 33:45913 */ {
     world::IItemContainerObject* container = 0;
     if (playerVehicle)
     {
@@ -2046,7 +2046,7 @@ void ServerGameLogic::handlePickup(world::IObject* item, world::IPlayer* player,
  
  
 bool ServerGameLogic::selectTeam(world::IPlayer* player, int team)
-{
+/* RECON: different 33:66591 */ {
     if (!player)
         return false;
 
@@ -2080,7 +2080,7 @@ bool ServerGameLogic::selectTeam(world::IPlayer* player, int team)
  
  
 bool ServerGameLogic::reSpawnPlayer(world::IPlayer* player)
-{
+/* RECON: different 33:60389 */ {
     if (!player)
         return false;
 
@@ -2109,7 +2109,7 @@ bool ServerGameLogic::reSpawnPlayer(world::IPlayer* player)
  
  
 void ServerGameLogic::spawnPlayer(world::IPlayer* playerArg, std::pair<Vec3, Vec3>* at)
-{
+/* RECON: different 33:45554 */ {
     if (!m_roundGoing)                                                   
         return;
 
@@ -2353,14 +2353,14 @@ void ServerGameLogic::spawnPlayer(world::IPlayer* playerArg, std::pair<Vec3, Vec
 }
 
  
-void ServerGameLogic::addRef()                { ++m_refCount; }           
+void ServerGameLogic::addRef()                /* RECON: different 33:27466 */ { ++m_refCount; }           
 
-int ServerGameLogic::getRef()                 { return m_refCount; }
+int ServerGameLogic::getRef()                 /* RECON: different 33:68300 */ { return m_refCount; }
 
  
  
 int ServerGameLogic::release()
-{
+/* RECON: different 33:54051 */ {
     int r = m_refCount; --r; m_refCount = r;                        
     if (r == 0 && this)                                
         delete this;                                   
@@ -2370,7 +2370,7 @@ int ServerGameLogic::release()
  
  
 ServerGameLogic::~ServerGameLogic()
-{
+/* RECON: different 33:17457 33:41703 33:59535 */ {
     if (world::commanderToolsManager)
         delete world::commanderToolsManager;
     if (world::uavVehicleManager)
@@ -2393,7 +2393,7 @@ void* ServerGameLogic::queryInterface(unsigned int iid) const
  
  
 IBase* ServerGameLogic::create(unsigned int iid, IBase* outer)
-{
+/* RECON: different 33:42457 */ {
     if (outer)
         return 0;                                      
 
@@ -2407,7 +2407,7 @@ IBase* ServerGameLogic::create(unsigned int iid, IBase* outer)
  
  
 void ServerGameLogic::setNumberOfTickets(unsigned int team, unsigned int tickets)
-{
+/* RECON: unverified 33:27361 */ {
     if (team - 1 <= 1)
     {
         reinterpret_cast<world::ScoreManager*>(world::scoreManager)
@@ -2417,7 +2417,7 @@ void ServerGameLogic::setNumberOfTickets(unsigned int team, unsigned int tickets
 
  
 unsigned int ServerGameLogic::getNumberOfTickets(unsigned int team) const
-{
+/* RECON: unverified 33:30558 */ {
     if (team - 1 <= 1)
     {
         return static_cast<unsigned int>(
@@ -2429,7 +2429,7 @@ unsigned int ServerGameLogic::getNumberOfTickets(unsigned int team) const
 
  
 void ServerGameLogic::setDefaultNumberOfTickets(unsigned int team, unsigned int tickets)
-{
+/* RECON: different 33:18608 */ {
     if (team - 1 <= 1)
         m_defaultNumberOfTickets[team - 1] = tickets;
 }
@@ -2443,7 +2443,7 @@ static std::map<unsigned int, unsigned int> m_startTicketsPerSetup[2];
  
 void ServerGameLogic::setDefaultNumberOfTicketsEx(unsigned int maxPlayers, unsigned int team,
                                                    unsigned int tickets)
-{
+/* RECON: different 33:43467 */ {
     if (team - 1 <= 1)
     {
         std::pair<std::map<unsigned int, unsigned int>::iterator, bool> inserted =
@@ -2456,7 +2456,7 @@ void ServerGameLogic::setDefaultNumberOfTicketsEx(unsigned int maxPlayers, unsig
  
  
 unsigned int ServerGameLogic::getDefaultNumberOfTicketsEx(unsigned int maxPlayers, unsigned int team)
-{
+/* RECON: different 33:44107 */ {
     if (team - 1 > 1)
         return 0;
 
@@ -2479,7 +2479,7 @@ unsigned int ServerGameLogic::getDefaultNumberOfTicketsEx(unsigned int maxPlayer
  
  
 unsigned int ServerGameLogic::getDefaultNumberOfTickets(unsigned int team)
-{
+/* RECON: different 33:12553 */ {
     std::string mode;
     if (game)
         mode = game->getCurrentMapGameMode();
@@ -2491,7 +2491,7 @@ unsigned int ServerGameLogic::getDefaultNumberOfTickets(unsigned int team)
  
  
 void ServerGameLogic::setTicketChangePerSecond(unsigned int team, float rate)
-{
+/* RECON: different 33:36064 */ {
     if (team - 1 <= 1)
     {
         m_ticketChangePerSecond[team - 1] = rate;
@@ -2502,7 +2502,7 @@ void ServerGameLogic::setTicketChangePerSecond(unsigned int team, float rate)
 
  
 float ServerGameLogic::getTicketChangePerSecond(unsigned int team)
-{
+/* RECON: different 33:57201 */ {
     if (team - 1 > 1)
         return -1.0f;
     return m_ticketChangePerSecond[team - 1];
@@ -2511,7 +2511,7 @@ float ServerGameLogic::getTicketChangePerSecond(unsigned int team)
  
  
 void ServerGameLogic::setTicketState(unsigned int team, int state)
-{
+/* RECON: unverified 33:54516 */ {
     if (team - 1 <= 1)
     {
         reinterpret_cast<world::ScoreManager*>(world::scoreManager)
@@ -2520,7 +2520,7 @@ void ServerGameLogic::setTicketState(unsigned int team, int state)
 }
 
 int ServerGameLogic::getTicketState(unsigned int team)
-{
+/* RECON: unverified 33:39262 */ {
     if (team - 1 <= 1)
     {
         return reinterpret_cast<world::ScoreManager*>(world::scoreManager)
@@ -2533,13 +2533,13 @@ int ServerGameLogic::getTicketState(unsigned int team)
  
  
 void ServerGameLogic::setTicketLimit(unsigned int team, int id, int limit)
-{
+/* RECON: different 33:28382 */ {
     if (team - 1 <= 1)
         m_ticketLimits[team - 1].insert(std::make_pair(id, limit));
 }
 
 int ServerGameLogic::getTicketLimit(unsigned int team, int key)
-{
+/* RECON: different 33:48703 */ {
     if (team - 1 > 1)
         return -1;
     std::map<int, int>::const_iterator it = m_ticketLimits[team - 1].find(key);
@@ -2550,13 +2550,13 @@ int ServerGameLogic::getTicketLimit(unsigned int team, int key)
 
  
 void ServerGameLogic::setTicketLossPerMin(unsigned int team, float rate)
-{
+/* RECON: different 33:34325 */ {
     if (team - 1 <= 1)
         m_ticketLossPerMin[team - 1] = rate;
 }
 
 float ServerGameLogic::getTicketLossPerMin(unsigned int team)
-{
+/* RECON: different 33:54912 */ {
     if (team - 1 > 1)
         return -1.0f;
     return m_ticketLossPerMin[team - 1];
@@ -2564,12 +2564,12 @@ float ServerGameLogic::getTicketLossPerMin(unsigned int team)
 
  
 float ServerGameLogic::getTicketLossAtEndPerMin()
-{
+/* RECON: different 33:46527 */ {
     return m_ticketLossAtEndPerMin;
 }
 
 void ServerGameLogic::setTicketLossAtEndPerMin(float rate)
-{
+/* RECON: different 33:25641 */ {
     m_ticketLossAtEndPerMin = rate;
 }
 
@@ -2578,7 +2578,7 @@ namespace {
  
  
 void setAllUnlockLevels(std::map<int, int>* unlocks, int level)
-{
+/* RECON: unverified */ {
     for (int key = 0; key <= 7; ++key)
     {
         unlocks[0][key] = level;
@@ -2591,7 +2591,7 @@ void setAllUnlockLevels(std::map<int, int>* unlocks, int level)
  
  
 void ServerGameLogic::setUnlocks(world::IPlayer* player, std::map<int, int>* unlocks)
-{
+/* RECON: different 33:48735 */ {
     if (m_unlockAll)
         setAllUnlockLevels(unlocks, 99);
 
@@ -2602,7 +2602,7 @@ void ServerGameLogic::setUnlocks(world::IPlayer* player, std::map<int, int>* unl
 
  
 void ServerGameLogic::setUnlockAll(bool enabled)
-{
+/* RECON: different 33:39682 */ {
     m_unlockAll = enabled;
     if (enabled)
     {
@@ -2619,7 +2619,7 @@ void ServerGameLogic::setUnlockAll(bool enabled)
 namespace python {
 
 PyObject* sgl_setParam(PyObject*, PyObject* args)
-{
+/* RECON: different 33:14180 */ {
     std::string key;
     if (py_arg<std::string>(args, 0, key))                
         return 0;
@@ -2686,7 +2686,7 @@ PyObject* sgl_setParam(PyObject*, PyObject* args)
  
  
 PyObject* sgl_endGame(PyObject*, PyObject* args)
-{
+/* RECON: different 33:52515 */ {
     unsigned int winnerTeam = 0;
     int victoryType = 0;
     const int failed = py_arg<int>(args, 0, reinterpret_cast<int&>(winnerTeam))
@@ -2703,7 +2703,7 @@ PyObject* sgl_endGame(PyObject*, PyObject* args)
  
  
 PyObject* sgl_getControlPointsInGroup(PyObject*, PyObject* args)
-{
+/* RECON: different 33:52755 */ {
     int group = 0;
     if (py_arg<int>(args, 0, group))
         return 0;
@@ -2726,7 +2726,7 @@ PyObject* sgl_getControlPointsInGroup(PyObject*, PyObject* args)
  
  
 PyObject* sgl_getModDirectory(PyObject*, PyObject*)
-{
+/* RECON: different 33:51763 */ {
     const std::string value = settings->stringGet(std::string("GSModDirectory"), std::string());
     return PyString_FromString(value.c_str());
 }
@@ -2736,7 +2736,7 @@ PyObject* sgl_getModDirectory(PyObject*, PyObject*)
  
  
 PyObject* sgl_getMapName(PyObject*, PyObject*)
-{
+/* RECON: different 33:63347 */ {
     std::string value = game->getCurrentMapName();
     if (value.empty())
         value = settings->stringGet(std::string("GSLoadLevel"), std::string());
@@ -2746,7 +2746,7 @@ PyObject* sgl_getMapName(PyObject*, PyObject*)
  
  
 PyObject* sgl_getWorldSize(PyObject*, PyObject*)
-{
+/* RECON: different 33:24766 */ {
     int fallback = 1024;
     const int x = settings->intGet(std::string("GLSWorldSizeX"), fallback);
     fallback = 1024;
@@ -2761,7 +2761,7 @@ PyObject* sgl_getWorldSize(PyObject*, PyObject*)
  
  
 PyObject* sgl_sendGameLogicEvent(PyObject*, PyObject* args)
-{
+/* RECON: different 33:39841 */ {
     int playerId = 0;
     unsigned int eventId = 0;
     int payload = 0;
@@ -2786,7 +2786,7 @@ PyObject* sgl_sendGameLogicEvent(PyObject*, PyObject* args)
  
  
 PyObject* sgl_sendPythonEvent(PyObject*, PyObject* args)
-{
+/* RECON: different 33:32081 */ {
     int playerId = 0;
     int commandId = 0;
     PyObject* valuesTuple = 0;
@@ -2831,7 +2831,7 @@ PyObject* sgl_sendPythonEvent(PyObject*, PyObject* args)
 }
 
 PyObject* sgl_sendMedalEvent(PyObject*, PyObject* args)
-{
+/* RECON: different 33:50038 */ {
     int playerId = 0;
     int medal = 0;
     int value = 0;
@@ -2848,7 +2848,7 @@ PyObject* sgl_sendMedalEvent(PyObject*, PyObject* args)
 }
 
 PyObject* sgl_sendRankEvent(PyObject*, PyObject* args)
-{
+/* RECON: different 33:61063 */ {
     int playerId = 0;
     unsigned int newRank = 0;
     unsigned int value = 0;
@@ -2865,7 +2865,7 @@ PyObject* sgl_sendRankEvent(PyObject*, PyObject* args)
 }
 
 PyObject* sgl_sendHudEvent(PyObject*, PyObject* args)
-{
+/* RECON: different 33:53395 */ {
     int playerId = 0;
     unsigned int eventId = 0;
     int payload = 0;
@@ -2891,7 +2891,7 @@ PyObject* sgl_sendHudEvent(PyObject*, PyObject* args)
  
  
 PyObject* sgl_sendTextMessage(PyObject*, PyObject* args)
-{
+/* RECON: different 33:10912 */ {
     int playerId = 0;
     int channel = 0;
     int type = 0;
@@ -2920,7 +2920,7 @@ PyObject* sgl_sendTextMessage(PyObject*, PyObject* args)
 
  
 PyObject* sgl_getSettingsBool(PyObject*, PyObject* args)
-{
+/* RECON: different 33:25197 */ {
     std::string key;
     if (py_arg<std::string>(args, 0, key))
         return 0;
@@ -2932,7 +2932,7 @@ PyObject* sgl_getSettingsBool(PyObject*, PyObject* args)
  
  
 PyObject* sgl_getParam(PyObject*, PyObject* args)
-{
+/* RECON: different 33:16916 */ {
     std::string key;
     if (py_arg<std::string>(args, 0, key))
         return 0;
@@ -2980,7 +2980,7 @@ PyObject* sgl_getParam(PyObject*, PyObject* args)
  
  
 PyObject* ss_getParam(PyObject*, PyObject* args)
-{
+/* RECON: different 33:15729 */ {
     std::string key;
     if (py_arg<std::string>(args, 0, key))
         return 0;
@@ -3041,14 +3041,14 @@ PyObject* ss_getParam(PyObject*, PyObject* args)
  
  
 PyObject* sgl_getIsAIGame(PyObject*, PyObject*)
-{
+/* RECON: different 33:34211 */ {
     return PyInt_FromLong(ai::g_aiInstance != 0);         
 }
 
  
  
 PyObject* sh_setEnableCommander(PyObject*, PyObject* args)
-{
+/* RECON: different 33:12900 */ {
     int enabled = 0;
     if (py_arg<int>(args, 0, enabled))
         return 0;
@@ -3076,18 +3076,18 @@ void ServerGameLogic::handleCollision(world::IObject* other, world::IObject* sel
 }
 
  
-void  ServerGameLogic::setHitIndicationThreshold(float v) { m_hitIndicationThreshold = v; }
-float ServerGameLogic::getHitIndicationThreshold()        { return m_hitIndicationThreshold; }
+void  ServerGameLogic::setHitIndicationThreshold(float v) /* RECON: different 33:39373 */ { m_hitIndicationThreshold = v; }
+float ServerGameLogic::getHitIndicationThreshold()        /* RECON: different 33:56360 */ { return m_hitIndicationThreshold; }
 
  
  
 void ServerGameLogic::setDefaultTimeToNextAIWave(float value)
-{
+/* RECON: different 33:64530 */ {
     m_defaultTimeToNextAIWave = value;
 }
 
 float ServerGameLogic::getDefaultTimeToNextAIWave()
-{
+/* RECON: different 33:56051 */ {
     return m_defaultTimeToNextAIWave;
 }
 
@@ -3100,7 +3100,7 @@ bool ServerGameLogic::giveDamage(world::IObject* object, float damage, world::IP
                                  world::IObject* sourceObject, int team, world::IObject* weapon,
                                  world::IObject* vehicle, Vec3 position, Vec3 direction, int material,
                                  bool a13, bool canTK, bool noFriendlyFireMod)
-{
+/* RECON: different 33:39170 */ {
     if (!object)
         return false;
     if (m_gameStatus != 1)                                                             
@@ -3332,7 +3332,7 @@ bool ServerGameLogic::giveDamage(world::IObject* object, float damage, world::IP
  
 void ServerGameLogic::handleEvent(EventCategory category, unsigned int id,
                                   EventNode* node, void* data)
-{
+/* RECON: different 33:27649 */ {
     if (category == ECGameLogic)
     {
         switch (id)
@@ -3408,7 +3408,7 @@ void ServerGameLogic::handleEvent(EventCategory category, unsigned int id,
  
  
 int ServerGameLogic::_createPlayer(world::IPlayer* player)
-{
+/* RECON: different 33:37322 */ {
     player->setTeam(2, false);                        
     player->setSpawnGroup(0);                         
     player->setIsAlive(false);                        
@@ -3427,7 +3427,7 @@ int ServerGameLogic::_createObject(world::IObject*  )
  
  
 int ServerGameLogic::_destroyObject(world::IObject* object)
-{
+/* RECON: different 33:44370 */ {
     world::IPlayerControlObject* const pco = controlObjectAtOrAbove(object);    
     if (pco)
     {
@@ -3446,7 +3446,7 @@ int ServerGameLogic::_destroyObject(world::IObject* object)
  
  
 int ServerGameLogic::_destroyPlayer(world::IPlayer* player)
-{
+/* RECON: different 33:57626 */ {
     if (squadManager)                                     
     {
         ISquadManager* const squads = static_cast<ISquadManager*>(squadManager);
@@ -3474,7 +3474,7 @@ int ServerGameLogic::_destroyPlayer(world::IPlayer* player)
  
  
 void ServerGameLogic::triggerSpecialGameEvent(SpecialGameEventType type, void* payload)
-{
+/* RECON: different 33:24291 */ {
     if (type == SGE_HitIndicator && payload)
     {
         if (serverSettings->m_hitIndicator)                                    
@@ -3493,7 +3493,7 @@ void ServerGameLogic::handleExplosion(Vec3 position, float radius, int material,
                                       float force, world::IObject* sourceProjectile,
                                       world::IObject* affectedObject, float yMod,
                                       bool canTK, bool includeSource)
-{
+/* RECON: different 33:62604 */ {
     if (world::GameLogicExplosion::serverHandleExplosion(
             position, radius, material, damage, player, ignoredArmor, team, weapon, vehicle,
             force, sourceProjectile, affectedObject, yMod, canTK, includeSource))
@@ -3516,7 +3516,7 @@ bool ServerGameLogic::handleCollisionForProjectile(world::IObject* projectile, w
                                                    const Vec3& collisionOffset, int materialA,
                                                    int materialB, world::CollisionFaceInfo* faceA,
                                                    world::CollisionFaceInfo* faceB)
-{
+/* RECON: different 33:46672 */ {
     if (world::GameLogicCollision::serverHandleCollisionForProjectile(
             projectile, hitObject, velocity, normal, collisionOffset, materialA, materialB,
             faceA, faceB))
@@ -3560,7 +3560,7 @@ bool ServerGameLogic::handleCollisionForReplenisher(bool isHeal, world::IObject*
                                                      const Vec3& velocity, const Vec3& normal,
                                                      const Vec3& collisionOffset, int materialA,
                                                      int materialB)
-{
+/* RECON: different 33:19585 */ {
     if (!world::GameLogicCollision::serverHandleCollisionForReplenisher(
             isHeal, projectile, hitObject, velocity, normal, collisionOffset, materialA, materialB))
     {
@@ -3601,7 +3601,7 @@ bool ServerGameLogic::handleCollisionForResurrecter(world::IObject* projectile,
                                                      const Vec3& velocity, const Vec3& normal,
                                                      const Vec3& collisionOffset, int materialA,
                                                      int materialB)
-{
+/* RECON: different 33:63397 */ {
     world::IObject* const projectileRoot = world::getRootParent(projectile);
     (void)world::getRootParent(hitObject);  
     if (!projectileRoot)
@@ -3688,7 +3688,7 @@ bool ServerGameLogic::handleCollisionForResurrecter(world::IObject* projectile,
  
  
 bool ServerGameLogic::killPlayer(world::IPlayer* player, bool a, bool b)
-{
+/* RECON: different 33:20540 */ {
     typedef world::object_detail::LayoutAccess L;
 
     if (!player->getIsAlive())                                                
@@ -3778,7 +3778,7 @@ bool ServerGameLogic::killPlayer(world::IPlayer* player, bool a, bool b)
  
  
 world::IObject* findKitObject(const Vec3& position, float radius)
-{
+/* RECON: different 33:48918 */ {
     typedef world::object_detail::LayoutAccess L;
 
     std::vector<world::IObject*>& objects = world::objectManager->getObjectTempVector();    
@@ -3813,7 +3813,7 @@ world::IObject* findKitObject(const Vec3& position, float radius)
  
  
 bool ServerGameLogic::pickUpClosestKit(world::IPlayer* player, world::IObject* soldier, float radius)
-{
+/* RECON: different 33:15967 */ {
     world::IObject* const kit = findKitObject(soldier->getAbsolutePosition(), radius);    
     world::IItemObject* const item =
         kit ? static_cast<world::IItemObject*>(kit->queryInterface(world::IID_IItemObject)) : 0;
@@ -3836,7 +3836,7 @@ bool ServerGameLogic::pickUpClosestKit(world::IPlayer* player, world::IObject* s
  
  
 void ServerGameLogic::getNewKit(world::IPlayer* player)
-{
+/* RECON: different 33:27489 */ {
     typedef world::object_detail::LayoutAccess L;
 
     const int key = (player->getTeam() << 8) + player->getKit();              
@@ -3881,7 +3881,7 @@ void ServerGameLogic::getNewKit(world::IPlayer* player)
 bool ServerGameLogic::heal(world::IObject* object, float amount, world::IPlayer* player,
                            int materialA, int materialB, float* outAmount, bool applyIt,
                            bool allowOwnVehicle)
-{
+/* RECON: different 33:14676 */ {
     typedef world::object_detail::LayoutAccess L;
 
     float healAmount = 0.0f;
@@ -3965,7 +3965,7 @@ bool ServerGameLogic::heal(world::IObject* object, float amount, world::IPlayer*
  
 bool ServerGameLogic::replenishAmmo(world::IObject* object, float amount, world::IPlayer* player,
                                     int materialA, int materialB, float* outAmount, bool queryOnly)
-{
+/* RECON: different 33:22694 */ {
     typedef world::object_detail::LayoutAccess L;
 
     float given = 0.0f;
@@ -4043,7 +4043,7 @@ namespace python {
 PyObject* to_py(world::IPlayer* player);
 
 PyRef buildArgs(world::IPlayer* const& a0, world::IPlayer* const& a1)
-{
+/* RECON: unverified */ {
     if (!pythonHost()->isInitialized())
         return PyRef();
 
@@ -4065,7 +4065,7 @@ PyRef buildArgs(world::IPlayer* const& a0, world::IPlayer* const& a1)
 bool ServerGameLogic::resurrect(world::IProjectileObject* projectile, world::IObject* object,
                                 float amount, float resurrectDamage, float restoreHitPoints,
                                 world::IPlayer* player, int materialA, int materialB)
-{
+/* RECON: different 33:18367 */ {
     typedef world::object_detail::LayoutAccess L;
 
     if (!object || m_gameStatus != GameStatus_Playing)

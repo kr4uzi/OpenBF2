@@ -1,4 +1,4 @@
-#line 1 "External/GameSpy/natneg/natneg.c"
+/* RECON: partial 33:5148 */ #line 1 "External/GameSpy/natneg/natneg.c"
 #include "nninternal.h"
 #include "../darray.h"
 #include "../common/gsAvailable.h"
@@ -53,7 +53,7 @@ static NatMappingScheme natMappingScheme = unrecognized;
 
 
 static NATNegotiator FindNegotiatorForCookie(int cookie)
-{
+/* RECON: different 33:5151 */ {
 	int i;
 	if (negotiateList == NULL)
 		return NULL;
@@ -68,7 +68,7 @@ static NATNegotiator FindNegotiatorForCookie(int cookie)
 }
 
 static NATNegotiator AddNegotiator()
-{
+/* RECON: unverified */ {
 	
 	struct _NATNegotiator _neg;
 	
@@ -84,7 +84,7 @@ static NATNegotiator AddNegotiator()
 }
 
 static void RemoveNegotiator(NATNegotiator neg)
-{
+/* RECON: unverified 33:5152 */ {
 	int i;
 	for (i = 0 ; i < ArrayLength(negotiateList) ; i++)
 	{
@@ -99,7 +99,7 @@ static void RemoveNegotiator(NATNegotiator neg)
 }
 
 void NNFreeNegotiateList()
-{
+/* RECON: different 33:57130 */ {
 	if (negotiateList != NULL)
 	{
 		ArrayFree(negotiateList);
@@ -108,7 +108,7 @@ void NNFreeNegotiateList()
 }
 
 static int CheckMagic(char *data)
-{
+/* RECON: unverified */ {
 	return (memcmp(data, NNMagicData, NATNEG_MAGIC_LEN) == 0);
 }
 
@@ -122,7 +122,7 @@ static void SendPacket(SOCKET sock, unsigned int toaddr, unsigned short toport, 
 }
 
 static unsigned int GetLocalIP()
-{
+/* RECON: unverified */ {
 	int num_local_ips;
 	struct hostent *phost;
 	struct in_addr *addr;
@@ -146,7 +146,7 @@ static unsigned int GetLocalIP()
 }
 
 static unsigned short GetLocalPort(SOCKET sock)
-{
+/* RECON: unverified */ {
 	int ret;
 	struct sockaddr_in saddr;
 	int saddrlen = sizeof(saddr);
@@ -159,7 +159,7 @@ static unsigned short GetLocalPort(SOCKET sock)
 }
 
 static void SendReportPacket(NATNegotiator neg)
-{
+/* RECON: unverified */ {
 	NatNegPacket p;
 
 	memcpy(p.magic, NNMagicData, NATNEG_MAGIC_LEN);
@@ -181,7 +181,7 @@ static void SendReportPacket(NATNegotiator neg)
 }
 
 static void StartReport(NATNegotiator neg, NegotiateResult result, SOCKET socket, struct sockaddr_in *remoteaddr)
-{
+/* RECON: unverified */ {
 	neg->result = result;
 	neg->connectedSocket = socket;
 	if(remoteaddr != NULL) 
@@ -208,7 +208,7 @@ static void StartReport(NATNegotiator neg, NegotiateResult result, SOCKET socket
 }
 
 static void SendInitPackets(NATNegotiator neg)
-{
+/* RECON: different 33:5153 */ {
 	char buffer[INITPACKET_SIZE + sizeof(__GSIACGamename)];
 
 	NatNegPacket * p = (NatNegPacket *)buffer;
@@ -281,7 +281,7 @@ static void SendInitPackets(NATNegotiator neg)
 }
 
 static void SendPingPacket(NATNegotiator neg)
-{
+/* RECON: different 33:5150 */ {
 	NatNegPacket p;
 
 	memcpy(p.magic, NNMagicData, NATNEG_MAGIC_LEN);
@@ -308,7 +308,7 @@ static void SendPingPacket(NATNegotiator neg)
 }
 
 static gsi_bool CheckNatifyStatus(SOCKET sock)
-{
+/* RECON: unverified */ {
 	gsi_bool active = gsi_true;
 	gsi_bool success = gsi_false;
 
@@ -346,7 +346,7 @@ NegotiateError NNBeginNegotiation(int cookie, int clientindex, NegotiateProgress
 }
 
 static unsigned int NameToIp(const char *name)
-{
+/* RECON: unverified */ {
 	unsigned int ret;
 	struct hostent *hent;
 
@@ -363,7 +363,7 @@ static unsigned int NameToIp(const char *name)
 }
 
 static unsigned int ResolveServer(const char * overrideHostname, const char * defaultHostname)
-{
+/* RECON: different 33:5157 */ {
 	const char * hostname;
 	char hostnameBuffer[64];
 
@@ -381,7 +381,7 @@ static unsigned int ResolveServer(const char * overrideHostname, const char * de
 }
 
 static int ResolveServers()
-{
+/* RECON: unverified */ {
 	if (matchup1ip == 0)
 	{
 		matchup1ip = ResolveServer(Matchup1Hostname, MATCHUP1_HOSTNAME);
@@ -404,7 +404,7 @@ static int ResolveServers()
 }
 
 NegotiateError NNStartNatDetection(NatDetectionResultsFunc resultscallback)
-{
+/* RECON: unverified */ {
 	// check if the backend is available
 	if(__GSIACResult != GSIACAvailable)
 		return ne_socketerror;
@@ -440,7 +440,7 @@ NegotiateError NNStartNatDetection(NatDetectionResultsFunc resultscallback)
 }
 
 NegotiateError NNBeginNegotiationWithSocket(SOCKET gamesocket, int cookie, int clientindex, NegotiateProgressFunc progresscallback, NegotiateCompletedFunc completedcallback, void *userdata)
-{
+/* RECON: different 33:22274 */ {
 	NATNegotiator neg;
 
 	// check if the backend is available
@@ -489,7 +489,7 @@ NegotiateError NNBeginNegotiationWithSocket(SOCKET gamesocket, int cookie, int c
 }
 
 void NNCancel(int cookie)
-{
+/* RECON: different 33:34723 */ {
 	NATNegotiator neg = FindNegotiatorForCookie(cookie);
 	if (neg == NULL)
 		return;
@@ -500,7 +500,7 @@ void NNCancel(int cookie)
 }
 
 static void NegotiateThink(NATNegotiator neg)
-{
+/* RECON: unverified */ {
 	//check for any incoming data
 	static char indata[NNINBUF_LEN]; //256 byte input buffer
 	struct sockaddr_in saddr;
@@ -620,7 +620,7 @@ static void NegotiateThink(NATNegotiator neg)
 }
 
 void NNThink()
-{
+/* RECON: different 33:28283 */ {
 	int i;
 
 	if(negotiateList == NULL || ArrayLength(negotiateList) == 0)
@@ -637,7 +637,7 @@ void NNThink()
 }
 
 static void SendConnectAck(NATNegotiator neg, struct sockaddr_in *toaddr)
-{
+/* RECON: unverified */ {
 	NatNegPacket p;
 
 	memcpy(p.magic, NNMagicData, NATNEG_MAGIC_LEN);
@@ -652,7 +652,7 @@ static void SendConnectAck(NATNegotiator neg, struct sockaddr_in *toaddr)
 }
 
 static void ProcessConnectPacket(NATNegotiator neg, NatNegPacket *p, struct sockaddr_in *fromaddr)
-{
+/* RECON: unverified */ {
 	gsDebugFormat(GSIDebugCat_NatNeg, GSIDebugType_Network, GSIDebugLevel_Notice,
 		"Got connect packet (finish code: %d), guess: %s:%d\n", p->Packet.Connect.finished, inet_ntoa(*(struct in_addr *)&p->Packet.Connect.remoteIP), ntohs(p->Packet.Connect.remotePort));
 	//send an ack..
@@ -686,7 +686,7 @@ static void ProcessConnectPacket(NATNegotiator neg, NatNegPacket *p, struct sock
 }
 
 static void ProcessPingPacket(NATNegotiator neg, NatNegPacket *p, struct sockaddr_in *fromaddr)
-{
+/* RECON: unverified */ {
 	if (neg->state < ns_connectping)
 		return;
 
@@ -721,7 +721,7 @@ static void ProcessPingPacket(NATNegotiator neg, NatNegPacket *p, struct sockadd
 }
 
 static void ProcessInitPacket(NATNegotiator neg, NatNegPacket *p, struct sockaddr_in *fromaddr)
-{
+/* RECON: unverified */ {
 	switch (p->packettype)
 	{
 	case NN_INITACK:
@@ -767,7 +767,7 @@ static void ProcessInitPacket(NATNegotiator neg, NatNegPacket *p, struct sockadd
 }
 
 void NNProcessData(char *data, int len, struct sockaddr_in *fromaddr)
-{
+/* RECON: different 33:61780 */ {
 	NatNegPacket p;
 	NATNegotiator neg;
 	unsigned char ptype;

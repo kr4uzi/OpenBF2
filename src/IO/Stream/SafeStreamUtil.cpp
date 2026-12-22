@@ -1,4 +1,4 @@
-#line 1 "IO/Stream/SafeStreamUtil.cpp"
+/* RECON: partial 33:4502 */ #line 1 "IO/Stream/SafeStreamUtil.cpp"
  
 #include "SafeStreamUtil.h"
 #include "IStream.h"
@@ -34,14 +34,14 @@ bool safeRead(IStream* stream, unsigned long long& value) { return stream->read(
 
  
 bool safeWrite(IStream* stream, const std::string& value)
-{
+/* RECON: different 33:41758 */ {
     const int length = static_cast<int>(value.length());
     return safeWrite(stream, length) && stream->write(value.data(), length) == static_cast<unsigned int>(length);
 }
 
  
 bool safeRead(IStream* stream, std::string& value)
-{
+/* RECON: different 33:58264 */ {
     int length = 0;
     if (!safeRead(stream, length) || static_cast<unsigned int>(length) >= 1000000)
         return false;
@@ -55,7 +55,7 @@ bool safeRead(IStream* stream, std::string& value)
 
  
 bool safeWrite(IStream* stream, const std::wstring& value)
-{
+/* RECON: different 33:41778 */ {
     const int length = static_cast<int>(value.length());
     const unsigned int bytes = static_cast<unsigned int>(length) * static_cast<unsigned int>(sizeof(wchar_t));
     return safeWrite(stream, length) &&
@@ -64,7 +64,7 @@ bool safeWrite(IStream* stream, const std::wstring& value)
 
  
 bool safeRead(IStream* stream, std::wstring& value)
-{
+/* RECON: different 33:21558 */ {
     int length = 0;
     if (!safeRead(stream, length) || static_cast<unsigned int>(length) >= 500000)
         return false;

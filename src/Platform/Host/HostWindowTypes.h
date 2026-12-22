@@ -1,4 +1,4 @@
-#line 1 "Platform/Host/HostWindowTypes.h"
+/* RECON: partial */ #line 1 "Platform/Host/HostWindowTypes.h"
  
  
  
@@ -61,7 +61,7 @@ const WPARAM VK_F10         = 0x79;
 
  
 inline LPARAM makeLParam(int low, int high)
-{
+/* RECON: unverified */ {
     return static_cast<LPARAM>((static_cast<uint32_t>(high & 0xFFFF) << 16) |
                                static_cast<uint32_t>(low & 0xFFFF));
 }

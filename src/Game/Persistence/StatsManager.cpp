@@ -1,4 +1,4 @@
-#line 1 "Game/Persistence/StatsManager.cpp"
+/* RECON: partial 33:2922 */ #line 1 "Game/Persistence/StatsManager.cpp"
  
 #include "StatsManager.h"
 #include "../../Core/Ids.h"
@@ -13,7 +13,7 @@ namespace dice { namespace hfe {
 namespace gamespy { const char* getSecretKey(); }
 StatsManager::StatsManager() : m_refCount(1), m_game(0) {}
  
-StatsManager::~StatsManager() { disconnect(); }
+StatsManager::~StatsManager() /* RECON: different 33:20876 33:24975 33:55944 */ { disconnect(); }
 IBase* StatsManager::create(unsigned int iid, IBase* outer)
 {
     if (outer) return 0;
@@ -31,11 +31,11 @@ int StatsManager::release()
     return remaining;
 }
 void* StatsManager::queryInterface(unsigned int iid) const
-{
+/* RECON: different 33:25759 */ {
     return iid == IID_IBase || iid == IID_IStatsManager ? const_cast<StatsManager*>(this) : 0;
 }
 bool StatsManager::connect()
-{
+/* RECON: different 33:10551 */ {
     const int port = serverSettings->m_gameSpyPort;
     std::strcpy(gcd_gamename, gamespy::g_gameName);
     std::strcpy(gcd_secret_key, gamespy::getSecretKey());
@@ -54,14 +54,14 @@ void StatsManager::disconnect()
     if (isConnected()) CloseStatsConnection();
 }
 bool StatsManager::newGame()
-{
+/* RECON: different 33:59790 */ {
     if (!isConnected()) return false;
     m_game = NewGame(0);
     m_challenge = GetChallenge(m_game);
     return true;
 }
 bool StatsManager::endGame()
-{
+/* RECON: different 33:25604 */ {
     if (!isConnected()) return false;
     FreeGame(m_game);
     m_game = 0;
@@ -73,7 +73,7 @@ const std::string& StatsManager::getChallenge() { return m_challenge; }
 statsgame_s* StatsManager::getGame() const { return m_game; }
 bool StatsManager::think() { return PersistThink() != 0; }
 bool StatsManager::sendSnapshot(const std::string& snapshot)
-{
+/* RECON: different 33:53694 */ {
     const std::string mode = game->getCurrentMapGameMode();
      
     if (compareIgnoreCase(mode, std::string("gpm_coop"))) return false;
@@ -81,11 +81,11 @@ bool StatsManager::sendSnapshot(const std::string& snapshot)
     return SendGameSnapShotA(getGame(), snapshot.c_str(), SNAP_UPDATE) == 0;
 }
 bool StatsManager::sendFinal(const std::string& snapshot)
-{
+/* RECON: different 33:46208 */ {
     if (!isConnected() && InitStatsConnection(serverSettings->m_gameSpyPort)) return false;
     return SendGameSnapShotA(getGame(), snapshot.c_str(), SNAP_FINAL) == 0;
 }
-bool StatsManager::authenticatePlayer(world::IPlayer*) { return isConnected() != 0; }
+bool StatsManager::authenticatePlayer(world::IPlayer*) /* RECON: different 33:19077 */ { return isConnected() != 0; }
 std::string StatsManager::getErrorString(int error) const
 {
     switch (error) {

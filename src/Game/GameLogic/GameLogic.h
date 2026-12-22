@@ -1,4 +1,4 @@
-#line 1 "Game/GameLogic/GameLogic.h"
+/* RECON: partial */ #line 1 "Game/GameLogic/GameLogic.h"
  
  
  
@@ -31,17 +31,17 @@ class GameLogic : public IGameLogic, public IEventListener
 {
 public:
      
-    virtual void addRef() { ++m_baseRefCount; }
-    virtual int getRef() { return m_baseRefCount; }
+    virtual void addRef() /* RECON: unverified */ { ++m_baseRefCount; }
+    virtual int getRef() /* RECON: unverified */ { return m_baseRefCount; }
     virtual int release()
-    {
+    /* RECON: unverified */ {
         const int refs = --m_baseRefCount;
         if (refs == 0)
             delete this;
         return refs;
     }
     virtual void* queryInterface(unsigned int iid) const
-    {
+    /* RECON: unverified */ {
         if (iid == IID_IBase || iid == IID_IGameLogic)
             return static_cast<IGameLogic*>(const_cast<GameLogic*>(this));
         return 0;

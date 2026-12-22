@@ -1,4 +1,4 @@
-#line 1 "Game/GameServer/ServerVoteManager.cpp"
+/* RECON: partial 33:983 */ #line 1 "Game/GameServer/ServerVoteManager.cpp"
  
 #include "ServerVoteManager.h"
 
@@ -34,7 +34,7 @@ extern IBase* squadManager;
 
 namespace {
 inline ISquadManager* squadManagerIface()
-{
+/* RECON: unverified */ {
     return static_cast<ISquadManager*>(squadManager);
 }
 
@@ -48,7 +48,7 @@ const double kCommanderReapplyWait = 5.0;
 ServerVoteManager* ServerVoteManager::_instance = 0;    
 
 ServerVoteManager* ServerVoteManager::getInstance()
-{
+/* RECON: unverified 33:16193 */ {
     if (!_instance)
         _instance = new ServerVoteManager();
     return _instance;
@@ -56,7 +56,7 @@ ServerVoteManager* ServerVoteManager::getInstance()
 
  
 void ServerVoteManager::release()
-{
+/* RECON: different 33:25200 */ {
     if (_instance)
     {
         delete _instance;
@@ -70,7 +70,7 @@ void ServerVoteManager::release()
 ServerVoteManager::ServerVoteManager()
     : m_mapChangePending(false)                     
     , m_nextMapIndex(0)                             
-{
+/* RECON: different 33:26318 33:50459 */ {
     m_mutinyVotes[1].m_type = Vote::VTMutiny;       
     m_mapVote.m_type        = Vote::VTMap;          
     m_kickVotes[1].m_type   = Vote::VTKickPlayer;   
@@ -94,7 +94,7 @@ void ServerVoteManager::reset()
  
  
 int ServerVoteManager::getNumberOfPotentialVoters(Vote::VoteType type, int team, int item)
-{
+/* RECON: different 33:66304 */ {
     int count = 0;
     const std::list<world::IPlayer*>& players = world::playerManager->getPlayers();    
     std::list<world::IPlayer*>::const_iterator it;
@@ -134,7 +134,7 @@ int ServerVoteManager::getNumberOfPotentialVoters(Vote::VoteType type, int team,
 
  
 int ServerVoteManager::calcVotesNeeded(Vote::VoteType type, Vote& vote, int team, int item)
-{
+/* RECON: different 33:23643 */ {
     const float voters = (float)getNumberOfPotentialVoters(type, team, item);
     const float needed = (float)std::ceil((double)vote.getMajority() * (double)voters);
     return (int)needed;
@@ -145,13 +145,13 @@ float ServerVoteManager::getVoteMapMajority() const         { return m_mapVote.g
 
  
 void ServerVoteManager::setVoteKickPlayerMajority(float majority, int team)
-{
+/* RECON: different 33:37126 */ {
     const int index = ((unsigned int)(team - 1) >= 2u) ? 1 : team;
     m_kickVotes[index].setMajority(majority);
 }
 
 float ServerVoteManager::getVoteKickPlayerMajority(int team) const
-{
+/* RECON: different 33:45425 */ {
     const int index = ((unsigned int)(team - 1) >= 2u) ? 1 : team;
     return m_kickVotes[index].getMajority();
 }
@@ -160,20 +160,20 @@ void ServerVoteManager::setEnableMapVote(bool enable) { m_mapVote.m_enabled = en
 bool ServerVoteManager::getEnableMapVote() const      { return m_mapVote.m_enabled; }
 
 void ServerVoteManager::setEnableKickPlayerVote(bool enable, int team)
-{
+/* RECON: different 33:54343 */ {
     const int index = ((unsigned int)(team - 1) >= 2u) ? 1 : team;
     m_kickVotes[index].m_enabled = enable;
 }
 
 bool ServerVoteManager::getEnableKickPlayerVote(int team) const
-{
+/* RECON: different 33:12709 */ {
     const int index = ((unsigned int)(team - 1) >= 2u) ? 1 : team;
     return m_kickVotes[index].m_enabled;
 }
 
  
 float ServerVoteManager::getVotingTime() const
-{
+/* RECON: different 33:19377 */ {
 #if !DEDICATED
      
     if (!isDedicated())
@@ -189,7 +189,7 @@ float ServerVoteManager::getVotingTime() const
 }
 
 int ServerVoteManager::getMinPlayersForIssue() const
-{
+/* RECON: different 33:68114 */ {
 #if !DEDICATED
      
     if (!isDedicated())
@@ -205,7 +205,7 @@ int ServerVoteManager::getMinPlayersForIssue() const
 }
 
 bool ServerVoteManager::getTeamVoteOnly() const
-{
+/* RECON: different 33:27476 */ {
 #if !DEDICATED
      
     if (!isDedicated())
@@ -225,7 +225,7 @@ bool ServerVoteManager::getTeamVoteOnly() const
  
  
 void ServerVoteManager::updateKickPlayers()
-{
+/* RECON: different 33:44830 */ {
     for (std::list<int>::iterator it = m_playersToKick.begin(); it != m_playersToKick.end(); ++it)
     {
         if (world::playerManager->getPlayerFromId(*it))
@@ -240,7 +240,7 @@ void ServerVoteManager::updateKickPlayers()
 
  
 void ServerVoteManager::kickPlayer(int playerId, bool)
-{
+/* RECON: unverified 33:11763 */ {
     if (game->queryInterface(IID_IGameServer))
     {
         if (world::playerManager->getPlayerFromId(playerId))
@@ -249,7 +249,7 @@ void ServerVoteManager::kickPlayer(int playerId, bool)
 }
 
 void ServerVoteManager::changeMap(int mapIndex)
-{
+/* RECON: unverified 33:52286 */ {
     gameLogic->setNextLevel(mapIndex);              
     gameLogic->runNextLevel();                      
 }
@@ -258,7 +258,7 @@ void ServerVoteManager::changeMap(int mapIndex)
  
  
 bool ServerVoteManager::voteInProgressConflictsWithNewIssue(Vote::VoteType type, int team)
-{
+/* RECON: different 33:47503 */ {
     if (type == Vote::VTMutiny)
     {
         if ((unsigned int)(team - 1) > 1u)
@@ -294,7 +294,7 @@ bool ServerVoteManager::voteInProgressConflictsWithNewIssue(Vote::VoteType type,
  
  
 Vote* ServerVoteManager::getVoteObjectFromType(Vote::VoteType type, int team)
-{
+/* RECON: different 33:64671 */ {
     if (type == Vote::VTKickPlayer)
     {
         if ((getTeamVoteOnly() && (unsigned int)(team - 1) > 1u) || !getTeamVoteOnly())
@@ -313,7 +313,7 @@ Vote* ServerVoteManager::getVoteObjectFromType(Vote::VoteType type, int team)
  
  
 void ServerVoteManager::update(float dt)
-{
+/* RECON: unverified 33:63565 */ {
     if (!world::playerManager)
         return;
     if (m_mapChangePending
@@ -333,7 +333,7 @@ void ServerVoteManager::update(float dt)
  
  
 bool ServerVoteManager::handlePrematureVoteEnd(Vote& vote)
-{
+/* RECON: different 33:52242 */ {
     if (vote.m_type != Vote::VTMutiny)
     {
         if (vote.m_type == Vote::VTKickPlayer && !world::playerManager->getPlayerFromId(vote.m_voteItem))
@@ -375,7 +375,7 @@ bool ServerVoteManager::handlePrematureVoteEnd(Vote& vote)
 
  
 void ServerVoteManager::updateVote(Vote& vote, float dt)
-{
+/* RECON: different 33:30924 */ {
     const int type = vote.m_type;
     vote.update(dt);
     if (!vote.m_inProgress || handlePrematureVoteEnd(vote))
@@ -445,7 +445,7 @@ void ServerVoteManager::updateVote(Vote& vote, float dt)
 
  
 void ServerVoteManager::discardVote(int playerId, Vote::VoteType type, int item, Vote::VoteStatus status)
-{
+/* RECON: unverified 33:42039 */ {
     VoteEvent* event = new VoteEvent();
     event->m_voteStatus = status;
     event->m_voteType   = type;
@@ -462,7 +462,7 @@ void ServerVoteManager::discardVote(int playerId, Vote::VoteType type, int item,
 
  
 void ServerVoteManager::receiveMapVote(int playerId, const VoteEvent& event)
-{
+/* RECON: different 33:35984 */ {
     if (!mapList->getEntry(event.m_voteItem))
         return;
     if (mapList->getCurrentMap() == event.m_voteItem)
@@ -477,7 +477,7 @@ void ServerVoteManager::receiveMapVote(int playerId, const VoteEvent& event)
  
  
 void ServerVoteManager::receiveMutinyVote(int playerId, const VoteEvent& event)
-{
+/* RECON: different 33:28513 */ {
     if (!event.m_voteStatus)
     {
         world::IPlayer* target = world::playerManager->getPlayerFromId(event.m_voteItem);
@@ -500,7 +500,7 @@ void ServerVoteManager::receiveMutinyVote(int playerId, const VoteEvent& event)
  
  
 void ServerVoteManager::receiveKickVote(int playerId, const VoteEvent& event)
-{
+/* RECON: different 33:67218 */ {
     if (!event.m_voteStatus)
     {
         world::IPlayer* target = world::playerManager->getPlayerFromId(event.m_voteItem);
@@ -527,7 +527,7 @@ void ServerVoteManager::receiveKickVote(int playerId, const VoteEvent& event)
  
 bool ServerVoteManager::castVote(Vote::VoteType type, Vote::VoteStatus status, int playerId, int item,
                                  Vote::VoteOption option, int team)
-{
+/* RECON: different 33:15541 */ {
     world::IPlayer* player = world::playerManager->getPlayerFromId(playerId);
     if (!player)
         return false;
@@ -598,7 +598,7 @@ bool ServerVoteManager::castVote(Vote::VoteType type, Vote::VoteStatus status, i
  
  
 void ServerVoteManager::updateVotingParticipationStatus(int playerId, Vote::VoteOption option)
-{
+/* RECON: different 33:45420 */ {
     world::IPlayer* player = world::playerManager->getPlayerFromId(playerId);
     if (!player)
         return;
@@ -622,7 +622,7 @@ void ServerVoteManager::updateVotingParticipationStatus(int playerId, Vote::Vote
  
  
 void ServerVoteManager::updateClientState(int playerId)
-{
+/* RECON: different 33:53018 */ {
     if (!world::playerManager)
         return;
     world::IPlayer* player = world::playerManager->getPlayerFromId(playerId);
@@ -722,7 +722,7 @@ void ServerVoteManager::updateClientState(int playerId)
  
  
 void ServerVoteManager::receiveVote(int playerId, const VoteEvent& event)
-{
+/* RECON: different 33:29968 */ {
     if (serverSettings && !serverSettings->m_votingEnabled)                 
         return;
     if (!world::playerManager)
@@ -780,3 +780,7 @@ void ServerVoteManager::receiveVote(int playerId, const VoteEvent& event)
 
 }  
 }  
+/* RECON: missing 33:15172 dice::hfe::Vote::~Vote */
+/* RECON: missing 33:17298 _ZNSt8_Rb_treeIiSt4pairIKiiESt10_Select1stIS2_ESt4lessIiESaIS2_EE5clearEv */
+/* RECON: missing 33:25224 _ZNSt14__simple_allocISt13_Rb_tree_nodeISt4pairIKiiEESt24__default_alloc_templateILb1ELi0EEE10deallocateEPS4_j */
+/* RECON: missing 33:63416 _ZNSt6vectorIiSaIiEED1Ev */

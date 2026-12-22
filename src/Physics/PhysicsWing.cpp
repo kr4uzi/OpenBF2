@@ -1,4 +1,4 @@
-#line 1 "Physics/PhysicsWing.cpp"
+/* RECON: partial 33:2746 */ #line 1 "Physics/PhysicsWing.cpp"
  
 
 #include "PhysicsWing.h"
@@ -41,19 +41,19 @@ PhysicsWing::PhysicsWing(const WingTemplate* wingTemplate, const IObject* object
     , m_startTick(-1)                                                                  
     , m_template(wingTemplate)                                                        
     , m_object2(object)                                                               
-{
+/* RECON: different 33:13632 33:57338 */ {
     for (int i = 0; i < 16; ++i)
         m_matrix.m[i] = 0.0f;                                                         
     m_matrix.m[0] = m_matrix.m[5] = m_matrix.m[10] = m_matrix.m[15] = 1.0f;
 }
 
-PhysicsWing::~PhysicsWing() {}                                                        
+PhysicsWing::~PhysicsWing() /* RECON: unverified */ {}                                                        
 
  
 void PhysicsWing::addRef()  { ++m_refCount; }
 int  PhysicsWing::getRef()  { return m_refCount; }
 int  PhysicsWing::release()
-{
+/* RECON: different 33:48539 */ {
     const int left = m_refCount - 1;
     const bool last = (m_refCount == 1);
     m_refCount = left;
@@ -63,7 +63,7 @@ int  PhysicsWing::release()
 }
 
 void* PhysicsWing::queryInterface(unsigned int iid) const
-{
+/* RECON: different 33:46518 */ {
     if (iid == IID_IBase || iid == IID_IPhysicsNode)
         return const_cast<PhysicsWing*>(this);
     return 0;
@@ -80,7 +80,7 @@ void PhysicsWing::reset(bool full)
  
  
 void PhysicsWing::setIsSleeping()
-{
+/* RECON: different 33:48453 */ {
     if (*g_wingForceAwake == 1)
     {
         m_sleepiness = m_sleepTimeout;                                                
@@ -92,7 +92,7 @@ void PhysicsWing::setIsSleeping()
 }
 
 void PhysicsWing::setSleepiness(int sleepiness)
-{
+/* RECON: different 33:60399 */ {
     if (*g_wingForceAwake == 1)
     {
         m_sleepiness = m_sleepTimeout;
@@ -119,7 +119,7 @@ void PhysicsWing::setSleepiness(int sleepiness)
 }
 
 void PhysicsWing::setIsSleepier()
-{
+/* RECON: different 33:35098 */ {
     if (*g_wingForceAwake == 1)
         return;
     if (m_sleepiness > 1)
@@ -134,7 +134,7 @@ void PhysicsWing::setIsSleepier()
 }
 
 void PhysicsWing::setIsAwake()
-{
+/* RECON: different 33:33440 */ {
     if (*g_wingForceSleeping == 1)
         return;
     if (m_sleepiness <= 0)
@@ -147,7 +147,7 @@ void PhysicsWing::setIsAwake()
  
  
 LiveScalar calculateLift(const Vec3& airflow, const Vec3&, const Vec3& surfaceNormal, float scale)
-{
+/* RECON: different 33:64523 */ {
 #if DEDICATED && !defined(_MSC_VER)
 #if defined(BF2_WING_ASIN)
      
@@ -193,7 +193,7 @@ LiveScalar calculateLift(const Vec3& airflow, const Vec3&, const Vec3& surfaceNo
  
  
 void PhysicsWing::updatePhysics(float)                                                
-{
+/* RECON: different 33:49460 */ {
 #if DEDICATED && !defined(_MSC_VER)
 #include "WingPhysics.inl"
 #else

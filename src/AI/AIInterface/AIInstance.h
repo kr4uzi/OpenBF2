@@ -1,4 +1,4 @@
-#line 1 "AI/AIInterface/AIInstance.h"
+/* RECON: partial */ #line 1 "AI/AIInterface/AIInstance.h"
  
  
  
@@ -28,19 +28,19 @@ public:
 
      
      
-    void setFlag14(bool b)        { getSettingsFromMenu(b); }    
-    bool isBotsGame()             { return isInitialized(); }
+    void setFlag14(bool b)        /* RECON: unverified */ { getSettingsFromMenu(b); }    
+    bool isBotsGame()             /* RECON: unverified */ { return isInitialized(); }
 };
 
  
  
-inline IAIInstance::~IAIInstance() {}
+inline IAIInstance::~IAIInstance() /* RECON: unverified */ {}
 
 extern IBase* g_aiInstance;                           
 
  
  
-inline IAIInstance* aiInstance() { return reinterpret_cast<IAIInstance*>(g_aiInstance); }
+inline IAIInstance* aiInstance() /* RECON: unverified */ { return reinterpret_cast<IAIInstance*>(g_aiInstance); }
 
 class AIInstanceServer
 {

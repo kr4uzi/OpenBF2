@@ -1,4 +1,4 @@
-#line 1 "Game/Objects/GameLogicComp/ArmorGLComp.h"
+/* RECON: partial */ #line 1 "Game/Objects/GameLogicComp/ArmorGLComp.h"
  
  
 
@@ -158,7 +158,7 @@ public:
      
      
      
-    ArmorGLCompTemplate* getTemplateForSpawner() const { return m_template; }
+    ArmorGLCompTemplate* getTemplateForSpawner() const /* RECON: unverified */ { return m_template; }
 
     friend class ArmorGLCompTemplate;
      

@@ -1,4 +1,4 @@
-#line 1 "AI/AIInterface/BFKnowledge/BFCommander.cpp"
+/* RECON: partial 33:4230 */ #line 1 "AI/AIInterface/BFKnowledge/BFCommander.cpp"
  
 
 #include "BFCommander.h"
@@ -33,7 +33,7 @@ namespace ai {
 namespace {
  
 void playCommanderMessage(int team, const char* name)
-{
+/* RECON: unverified */ {
     int messageId = 0, voiceId = 0, filterId = 0;
     bool found;
     {
@@ -52,7 +52,7 @@ void playCommanderMessage(int team, const char* name)
  
  
 IBFCommander::IBFCommander()
-{
+/* RECON: different 33:59500 33:64761 */ {
     if (!CommonSingletonServer::m_iBFCommander)
     {
          
@@ -63,7 +63,7 @@ IBFCommander::IBFCommander()
 
  
 IBFCommander::~IBFCommander()
-{
+/* RECON: unverified 33:17401 33:41305 33:44606 */ {
     if (CommonSingletonServer::m_iBFCommander == this)
     {
          
@@ -84,7 +84,7 @@ BFCommander::~BFCommander()
  
  
 int BFCommander::applyAsCommander(IAIPlayer* player)
-{
+/* RECON: different 33:67070 */ {
     const int id = player->getId();
     static_cast<ISquadManager*>(squadManager)->applyForCommander(player->getSide(), id);
     return 0;
@@ -92,7 +92,7 @@ int BFCommander::applyAsCommander(IAIPlayer* player)
 
  
 int BFCommander::retireAsCommander(IAIPlayer* player)
-{
+/* RECON: different 33:33498 */ {
     static_cast<ISquadManager*>(squadManager)->resignCommander(player->getSide());
     return 0;
 }
@@ -100,19 +100,19 @@ int BFCommander::retireAsCommander(IAIPlayer* player)
  
  
 int BFCommander::giveAttackOrder(const Vec3& position, int a, int b, IAIObject* target)
-{
+/* RECON: different 33:33310 */ {
     giveOrder(position, a, b, target, static_cast<SquadOrderType>(5));
     return 0;
 }
 
 int BFCommander::giveMoveOrder(const Vec3& position, int a, int b, IAIObject* target)
-{
+/* RECON: different 33:21546 */ {
     giveOrder(position, a, b, target, static_cast<SquadOrderType>(4));
     return 0;
 }
 
 int BFCommander::giveDefendOrder(const Vec3& position, int a, int b, IAIObject* target)
-{
+/* RECON: different 33:23736 */ {
     giveOrder(position, a, b, target, static_cast<SquadOrderType>(6));
     return 0;
 }
@@ -122,7 +122,7 @@ int BFCommander::giveDefendOrder(const Vec3& position, int a, int b, IAIObject* 
  
  
 void BFCommander::giveOrder(const Vec3& position, int squadId, int team, IAIObject* target, SquadOrderType type)
-{
+/* RECON: different 33:26460 */ {
     SquadOrder order;
     for (int i = 0; i < 3; ++i)
     {
@@ -145,13 +145,13 @@ void BFCommander::giveOrder(const Vec3& position, int squadId, int team, IAIObje
 
  
 void BFCommander::sendAttackMessage(int team, int  )
-{
+/* RECON: different 33:28813 */ {
     playCommanderMessage(team, "attack_position");
 }
 
  
 void BFCommander::sendDefendMessage(int team, int  )
-{
+/* RECON: different 33:33504 */ {
     playCommanderMessage(team, "defend");
 }
 
@@ -160,7 +160,7 @@ void BFCommander::sendDefendMessage(int team, int  )
  
  
 int BFCommander::fireArtillery(int team, int squadId, Vec2 position)
-{
+/* RECON: different 33:12910 */ {
     ArtilleryEvent* const event = new ArtilleryEvent();
     event->m_target = position;
     event->m_artilleryType = ArtilleryEvent::ArtilleryTypeRequestFire;
@@ -177,7 +177,7 @@ int BFCommander::fireArtillery(int team, int squadId, Vec2 position)
 
  
 void BFCommander::sendUav(int team, int squadId, Vec2 position)
-{
+/* RECON: different 33:66175 */ {
     UAVEvent* const event = new UAVEvent(position.x, position.y, team, false);
     eventManager->postEventNextUpdate(ECGameLogic, 15, event);
     static_cast<ISquadManager*>(squadManager)->setIsAccepted(
@@ -186,7 +186,7 @@ void BFCommander::sendUav(int team, int squadId, Vec2 position)
 
  
 void BFCommander::dropSupply(int team, int squadId, Vec2 position)
-{
+/* RECON: different 33:12565 */ {
     SupplyDropEvent* const event = new SupplyDropEvent(position.x, position.y, team);
     eventManager->postEventNextUpdate(ECGameLogic, 15, event);
     static_cast<ISquadManager*>(squadManager)->setIsAccepted(
@@ -195,7 +195,7 @@ void BFCommander::dropSupply(int team, int squadId, Vec2 position)
 
  
 void BFCommander::dropVehicle(int team, int squadId, Vec2 position)
-{
+/* RECON: different 33:19894 */ {
     DropVehicleEvent* const event = new DropVehicleEvent(team, position);
     eventManager->postEventNextUpdate(ECGameLogic, 15, event);
     static_cast<ISquadManager*>(squadManager)->setIsAccepted(
@@ -204,7 +204,7 @@ void BFCommander::dropVehicle(int team, int squadId, Vec2 position)
 
  
 void BFCommander::denyArtilleryRequest(int team, int squadId)
-{
+/* RECON: different 33:43102 */ {
     playCommanderMessage(team, "artillery_deny");
     static_cast<ISquadManager*>(squadManager)->setIsAccepted(
         team, squadId, false, static_cast<OrderType>(2), static_cast<SquadOrderType>(0), false);
@@ -212,19 +212,19 @@ void BFCommander::denyArtilleryRequest(int team, int squadId)
 
  
 bool BFCommander::gameHasArtillery(int team)
-{
+/* RECON: different 33:23535 */ {
     return world::artilleryManager->getHandler(static_cast<unsigned char>(team))->hasArtilleryPieces();
 }
 
  
 bool BFCommander::anyArtilleryPiecesLeft(int team)
-{
+/* RECON: different 33:51714 */ {
     return world::artilleryManager->getHandler(static_cast<unsigned char>(team))->haveAnyArtillery();
 }
 
  
 void BFCommander::ArtilleryUnavailable(int team, int squadId)
-{
+/* RECON: different 33:60630 */ {
     playCommanderMessage(team, "artillery_unavailable");
     static_cast<ISquadManager*>(squadManager)->setIsAccepted(
         team, squadId, false, static_cast<OrderType>(2), static_cast<SquadOrderType>(0), false);
@@ -232,7 +232,7 @@ void BFCommander::ArtilleryUnavailable(int team, int squadId)
 
  
 void BFCommander::denySupplyRequest(int team, int squadId)
-{
+/* RECON: different 33:27764 */ {
     playCommanderMessage(team, "supply_deny");
     static_cast<ISquadManager*>(squadManager)->setIsAccepted(
         team, squadId, false, static_cast<OrderType>(2), static_cast<SquadOrderType>(3), false);
@@ -240,7 +240,7 @@ void BFCommander::denySupplyRequest(int team, int squadId)
 
  
 void BFCommander::denyVehicleDropRequest(int team, int squadId)
-{
+/* RECON: different 33:21498 */ {
     playCommanderMessage(team, "vehicledrop_deny");
     static_cast<ISquadManager*>(squadManager)->setIsAccepted(
         team, squadId, false, static_cast<OrderType>(2), static_cast<SquadOrderType>(2), false);
@@ -248,7 +248,7 @@ void BFCommander::denyVehicleDropRequest(int team, int squadId)
 
  
 void BFCommander::denyUavRequest(int team, int squadId)
-{
+/* RECON: different 33:47602 */ {
     playCommanderMessage(team, "uav_deny");
     static_cast<ISquadManager*>(squadManager)->setIsAccepted(
         team, squadId, false, static_cast<OrderType>(2), static_cast<SquadOrderType>(1), false);

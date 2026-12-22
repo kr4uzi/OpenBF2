@@ -1,4 +1,4 @@
-#line 1 "External/GameSpy/qr2/qr2regkeys.c"
+/* RECON: partial 33:5235 */ #line 1 "External/GameSpy/qr2/qr2regkeys.c"
 
 #include "qr2regkeys.h"
 
@@ -69,7 +69,7 @@ static QR2KeyList qr2_internal_key_list = { NULL };
 
 #line 65
 void qr2_internal_key_list_append(char* theKey)
-{
+/* RECON: different 33:24563 */ {
 	QR2KeyListNode* aNewNode;
 
 	assert(theKey != NULL);
@@ -94,7 +94,7 @@ void qr2_internal_key_list_append(char* theKey)
 }
 
 void qr2_internal_key_list_free()
-{
+/* RECON: unverified 33:49428 */ {
 	QR2KeyListNode* aNodeToFree;
 	QR2KeyListNode* aNextNode;
 
@@ -113,7 +113,7 @@ void qr2_internal_key_list_free()
 }
 
 gsi_bool qr2_internal_is_master_only_key(const char * keyname)
-{
+/* RECON: unverified */ {
 	if (strcmp(keyname,qr2_registered_key_list[COUNTRY_KEY]) == 0 || 
 		strcmp(keyname,qr2_registered_key_list[REGION_KEY]) == 0)
 		return gsi_true;

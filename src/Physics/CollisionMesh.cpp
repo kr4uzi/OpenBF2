@@ -1,4 +1,4 @@
-#line 1 "Physics/CollisionMesh.cpp"
+/* RECON: partial 33:3732 */ #line 1 "Physics/CollisionMesh.cpp"
  
  
 
@@ -26,7 +26,7 @@ ICollisionMesh::ICollisionMesh()
  
  
 ICollisionMesh::~ICollisionMesh()
-{
+/* RECON: different 33:17615 33:25505 33:52567 */ {
     if (m_weakControl)
     {
         m_weakControl->target = 0;
@@ -40,7 +40,7 @@ ICollisionMesh::~ICollisionMesh()
  
  
 WeakPtr<ICollisionMesh> ICollisionMesh::getWeakPtr()
-{
+/* RECON: different 33:65245 */ {
     if (!m_weakControl)
     {
         m_weakControl = static_cast<WeakPtr<ICollisionMesh>::Ctrl*>(
@@ -71,7 +71,7 @@ CollisionMesh::CollisionMesh(CollisionMeshTemplate* meshTemplate)
  
  
 CollisionMesh::CollisionMesh()
-{
+/* RECON: different 33:35387 33:60000 */ {
     m_refCount = 1;
     Debug(DEBUGTYPE_6, "Physics/CollisionMesh.cpp", 31, __FUNCTION__)
         << "Need collsion mesh template as argument";
@@ -107,7 +107,7 @@ CollisionMeshTemplate* CollisionMesh::getTemplate() const { return m_template; }
 
  
 std::string CollisionMesh::getPathAndName() const
-{
+/* RECON: different 33:31207 */ {
     return m_template->m_directory + m_template->m_name;
 }
 
@@ -135,7 +135,7 @@ bool CollisionMesh::hasWreckGeom() const
  
  
 bool CollisionMesh::setGeometry(bool wreckGeom)
-{
+/* RECON: different 33:42215 */ {
     if (!m_template->m_loaded)
         return true;
 
@@ -166,7 +166,7 @@ bool CollisionMesh::setGeometry(bool wreckGeom)
 
  
 void CollisionMesh::executeSetGeometry(bool)
-{
+/* RECON: different 33:50086 */ {
     if (m_geometryChangeQueued)
     {
         m_geometryChangeQueued = 0;
@@ -185,43 +185,43 @@ bool CollisionMesh::getAdjacentCollisionFaceIndices(int geometry, int lod, unsig
 
  
 unsigned int CollisionMesh::getVertexCount(int lod)
-{
+/* RECON: different 33:42391 */ {
     if (m_geometrySelectionPending == 1) setGeometry(false);
     return m_template->getVertexCount(m_geometry, lod);
 }
 
 const void* CollisionMesh::getVertexVector(int lod)
-{
+/* RECON: different 33:33906 */ {
     if (m_geometrySelectionPending == 1) setGeometry(false);
     return m_template->getVertexVector(m_geometry, lod);
 }
 
 int CollisionMesh::getMaterialForVertex(int lod, int vertex)
-{
+/* RECON: different 33:36075 */ {
     if (m_geometrySelectionPending == 1) setGeometry(false);
     return m_template->getMaterialForVertex(m_geometry, lod, vertex);
 }
 
 int CollisionMesh::getFaceCount(int lod)
-{
+/* RECON: different 33:54551 */ {
     if (m_geometrySelectionPending == 1) setGeometry(false);
     return m_template->getFaceCount(m_geometry, lod);
 }
 
 const void* CollisionMesh::getFaceVector(int lod)
-{
+/* RECON: different 33:41230 */ {
     if (m_geometrySelectionPending == 1) setGeometry(false);
     return m_template->getFaceVector(m_geometry, lod);
 }
 
 float CollisionMesh::getBoundingRadius(int lod)
-{
+/* RECON: different 33:30132 */ {
     if (m_geometrySelectionPending == 1) setGeometry(false);
     return m_template->getBoundingRadius(m_geometry, lod);
 }
 
 const LocalBoundingBox* CollisionMesh::getBoundingBox(int lod)
-{
+/* RECON: different 33:15196 */ {
     if (m_geometrySelectionPending == 1) setGeometry(false);
     return m_template->getBoundingBox(m_geometry, lod);
 }
@@ -251,7 +251,7 @@ bool CollisionMesh::getDistancePeek(int lod, bool noFacingFilter, const Mat4& ob
     const Mat4& worldToObject, const Vec3& rayStart, const Vec3& rayEnd,
     Vec3& outNormal, Vec3& outPosition, float& outPlaneDist, float& outAlong,
     int* outMaterial, CollisionFaceInfo* faceInfo, bool frontFaces, bool firstHit) const
-{
+/* RECON: different 33:51594 */ {
     if (!m_template->isLodValid(m_requestedGeometry, lod))
         return false;
 
@@ -293,7 +293,7 @@ bool CollisionMesh::getDistanceToCapsules(int lod, const Mat4& objectToWorld,
  
 void CollisionMesh::drawDebugMesh(bool wreckGeom, int lod, const Mat4& transform,
                                   bool a, bool b, bool c)
-{
+/* RECON: different 33:52069 */ {
     if (getGeometryCount() > 1 || !wreckGeom)
         m_template->drawDebugMesh(wreckGeom, lod, transform, a, b, c);
 }

@@ -1,4 +1,4 @@
-#line 1 "Game/Main/StatusMonitor.cpp"
+/* RECON: partial 33:1083 */ #line 1 "Game/Main/StatusMonitor.cpp"
  
  
 
@@ -33,7 +33,7 @@ namespace dice { namespace hfe { std::string formatString(const char* fmt, ...);
  
  
 std::string getTimeString(unsigned int seconds)
-{
+/* RECON: unverified 33:1087 */ {
     unsigned int hours   = seconds / 3600u;
     unsigned int rest    = seconds - hours * 3600u;
     unsigned int minutes = rest / 60u;
@@ -86,7 +86,7 @@ const std::string g_separator(79, '-');
  
 StatusMonitor::StatusMonitor()
     : m_impl(StatusMonitorImpl::createInstance())
-{
+/* RECON: different 33:34192 33:61867 */ {
     std::ostringstream version;
      
      
@@ -106,7 +106,7 @@ StatusMonitor::~StatusMonitor()
 }
 
 void StatusMonitor::update(bool duringLoad)
-{
+/* RECON: different 33:36872 */ {
      
      
     if (!m_impl->shouldUpdate(duringLoad))

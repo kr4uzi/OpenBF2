@@ -1,4 +1,4 @@
-#line 1 "Game/Objects/Weapons/RecoilComponents/SoldierBasedRecoilComp.h"
+/* RECON: partial */ #line 1 "Game/Objects/Weapons/RecoilComponents/SoldierBasedRecoilComp.h"
  
  
 
@@ -83,30 +83,30 @@ public:
 
      
      
-    void setHasRecoilForce(bool value) { m_hasRecoilForce = value; }
-    bool getHasRecoilForce() const { return m_hasRecoilForce; }
+    void setHasRecoilForce(bool value) /* RECON: unverified */ { m_hasRecoilForce = value; }
+    bool getHasRecoilForce() const /* RECON: unverified */ { return m_hasRecoilForce; }
     void setGoBackOnRecoil(bool value);
-    bool getGoBackOnRecoil() const { return m_goBackOnRecoil; }
-    void setRecoilForceUp(const RandomDistribution& value) { m_recoilForceUp = value; }
-    const RandomDistribution& getRecoilForceUp() const { return m_recoilForceUp; }
+    bool getGoBackOnRecoil() const /* RECON: unverified */ { return m_goBackOnRecoil; }
+    void setRecoilForceUp(const RandomDistribution& value) /* RECON: unverified */ { m_recoilForceUp = value; }
+    const RandomDistribution& getRecoilForceUp() const /* RECON: unverified */ { return m_recoilForceUp; }
     void setRecoilForceLeftRight(const RandomDistribution& value)
-    {
+    /* RECON: unverified */ {
         m_recoilForceLeftRight = value;
     }
     const RandomDistribution& getRecoilForceLeftRight() const
-    {
+    /* RECON: unverified */ {
         return m_recoilForceLeftRight;
     }
-    void setZoomModifier(float value) { m_zoomModifier = value; }
-    float getZoomModifier() const { return m_zoomModifier; }
+    void setZoomModifier(float value) /* RECON: unverified */ { m_zoomModifier = value; }
+    float getZoomModifier() const /* RECON: unverified */ { return m_zoomModifier; }
     void setRecoilGraphNumFrames(int value);
-    int getRecoilGraphFrameCount() const { return m_recoilGraphFrameCount; }
+    int getRecoilGraphFrameCount() const /* RECON: unverified */ { return m_recoilGraphFrameCount; }
     void setRecoilGraphExponent(float value);
-    float getRecoilGraphExponent() const { return m_recoilGraphExponent; }
+    float getRecoilGraphExponent() const /* RECON: unverified */ { return m_recoilGraphExponent; }
     void setRecoilGraphTotalMove(float value);
-    float getRecoilGraphTotalMovement() const { return m_recoilGraphTotalMovement; }
-    const std::vector<float>& getRecoilGraph() const { return m_recoilGraph; }
-    const std::vector<float>& getRecoilGraphGoBack() const { return m_recoilGraphGoBack; }
+    float getRecoilGraphTotalMovement() const /* RECON: unverified */ { return m_recoilGraphTotalMovement; }
+    const std::vector<float>& getRecoilGraph() const /* RECON: unverified */ { return m_recoilGraph; }
+    const std::vector<float>& getRecoilGraphGoBack() const /* RECON: unverified */ { return m_recoilGraphGoBack; }
 
 private:
     void calcRecoilVectors();

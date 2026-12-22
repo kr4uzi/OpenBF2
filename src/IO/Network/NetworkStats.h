@@ -1,4 +1,4 @@
-#line 1 "IO/Network/NetworkStats.h"
+/* RECON: partial */ #line 1 "IO/Network/NetworkStats.h"
  
 
 #ifndef IO_NETWORK_NETWORKSTATS_H      
@@ -35,9 +35,9 @@ public:
     void updateServerStats();
 
      
-    const float* getStreamManagerReadPercent() const { return m_streamManagerReadPercent; }
-    const float* getStreamManagerWritePercent() const { return m_streamManagerWritePercent; }
-    const ConnectionStatus& getConnectionStatus() const { return m_connectionStatus; }
+    const float* getStreamManagerReadPercent() const /* RECON: unverified */ { return m_streamManagerReadPercent; }
+    const float* getStreamManagerWritePercent() const /* RECON: unverified */ { return m_streamManagerWritePercent; }
+    const ConnectionStatus& getConnectionStatus() const /* RECON: unverified */ { return m_connectionStatus; }
 
 protected:
      

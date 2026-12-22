@@ -1,14 +1,14 @@
-#line 1 "Physics/ZiplineMotionArithmetic.h"
+/* RECON: partial */ #line 1 "Physics/ZiplineMotionArithmetic.h"
  
 #pragma once
 #include "SoldierPoseArithmetic.h"
 #if DEDICATED && !defined(_MSC_VER)
 namespace dice { namespace hfe { namespace world { namespace zipline_motion_arithmetic {
 
-inline float square(float x,float y,float z) { return ((((z)*(z)))+(((((y)*(y)))+(((x)*(x)))))); }
+inline float square(float x,float y,float z) /* RECON: unverified */ { return ((((z)*(z)))+(((((y)*(y)))+(((x)*(x)))))); }
  
 inline Vec3 searchDirection(const Vec3& basis,int radius)
-{
+/* RECON: unverified */ {
     const float n=(((radius))+((1)));
     const float x=(((basis.x))*((.4f))),y=(((basis.y))*((.4f))),z=(((.4f))*((basis.z)));
     ((float)(x));((float)(y));((float)(z));
@@ -18,7 +18,7 @@ inline Vec3 searchDirection(const Vec3& basis,int radius)
 }
  
 inline Vec3 searchPosition(const Vec3& shelf,const Vec3& direction,bool lift)
-{
+/* RECON: unverified */ {
     float y=(((direction.y))+((shelf.y)));
     const float x=(((direction.x))+((shelf.x))),z=(((direction.z))+((shelf.z)));
     if(!lift)return Vec3(((float)(x)),((float)(y)),((float)(z)));
@@ -28,7 +28,7 @@ inline Vec3 searchPosition(const Vec3& shelf,const Vec3& direction,bool lift)
 }
  
 inline bool besideLadder(const Vec3& shelf,const Vec3& direction,const Vec3& ladder)
-{
+/* RECON: unverified */ {
     const float x=(((direction.x))+((shelf.x))),y=(((direction.y))+((shelf.y))),z=(((direction.z))+((shelf.z)));
     ((float)(x));((float)(y));((float)(z));
     const float dx=((x)-((ladder.x))),dy=((y)-(y)),dz=((z)-((ladder.z)));
@@ -37,12 +37,12 @@ inline bool besideLadder(const Vec3& shelf,const Vec3& direction,const Vec3& lad
 }
  
 inline bool reversed(const Vec3& origin,const Vec3& end,const Vec3& soldier)
-{
+/* RECON: unverified */ {
     return ((square((((origin.x))-((soldier.x))),(((origin.y))-((soldier.y))),(((origin.z))-((soldier.z)))))>(square((((end.x))-((soldier.x))),(((end.y))-((soldier.y))),(((end.z))-((soldier.z))))));
 }
  
 inline Vec3 attachment(Vec3& start,float startY,const Vec3& end,const Vec3& soldier,float& delta)
-{
+/* RECON: unverified */ {
     float radial=drag_arithmetic::root(square((((start.x))-((soldier.x))),((startY)-((soldier.y))),(((start.z))-((soldier.z)))));
     start.y=((float)(startY));
     const float x=(((end.x))-((start.x))),y=(((end.y))-((start.y))),z=(((end.z))-((start.z)));
@@ -63,7 +63,7 @@ inline Vec3 attachment(Vec3& start,float startY,const Vec3& end,const Vec3& sold
 }
  
 inline float lineLength(Vec3& direction,const Vec3& start,const Vec3& end)
-{
+/* RECON: unverified */ {
     const float x=(((end.x))-((start.x))),y=(((end.y))-((start.y))),z=(((end.z))-((start.z)));
     direction=Vec3(((float)(x)),((float)(y)),((float)(z)));
     return ((float)(drag_arithmetic::root(square(x,y,z))));
@@ -71,7 +71,7 @@ inline float lineLength(Vec3& direction,const Vec3& start,const Vec3& end)
  
  
 inline Vec3 detached(Vec3& candidate,Vec3 direction,const Vec3& relative,const Vec3& start,float length)
-{
+/* RECON: unverified */ {
     float x=(direction.x),y=(direction.y),z=(direction.z);
     const float sq=((((((x)*(x)))+(((y)*(y)))))+(((z)*(z)))),epsilon=(0.00000011920929f);
     if (!((epsilon)>(fabsf((((float)(((sq)-((1)))))))))) {

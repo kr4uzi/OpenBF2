@@ -1,4 +1,4 @@
-#line 1 "IO/Stream/IStream.h"
+/* RECON: partial */ #line 1 "IO/Stream/IStream.h"
  
 #ifndef IO_STREAM_ISTREAM_H      
 #define IO_STREAM_ISTREAM_H
@@ -52,7 +52,7 @@ public:
     virtual void flushWrite() {}                                               
 
 protected:
-    ~IStream() {}
+    ~IStream() /* RECON: unverified */ {}
 };
 
  
@@ -66,7 +66,7 @@ public:
     virtual int getSize()                                              = 0;    
 
 protected:
-    ~INonlinearStream() {}
+    ~INonlinearStream() /* RECON: unverified */ {}
 };
 
  
@@ -75,7 +75,7 @@ bool calcSeek(SeekOrigin origin, int offset, unsigned int size, unsigned int& po
 
  
 inline bool read(IStream* stream, std::string& out)
-{
+/* RECON: unverified */ {
     int length = 0;
     stream->read(&length, 4);  
 

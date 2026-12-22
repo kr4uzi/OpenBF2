@@ -1,4 +1,4 @@
-#line 1 "Game/GameLogic/GameLogicExplosion.cpp"
+/* RECON: partial 33:822 */ #line 1 "Game/GameLogic/GameLogicExplosion.cpp"
  
 #include "GameLogicExplosion.h"
 #include "../../Platform/X87Compat.h"
@@ -79,12 +79,12 @@ float* const g_explosionSoldierForceYMod =
 int* const g_explosionLatencyComp = Vars::getInt("explosion-latencyComp", 1);
 
 inline MaterialManager* materials()
-{
+/* RECON: unverified */ {
     return static_cast<MaterialManager*>(materialManager);
 }
 
 IArmorGLComp* findArmor(IObject* start)
-{
+/* RECON: unverified */ {
     for (IObject* object = start; object; object = object->getParent())
     {
         IObjectComponent* const component = object_detail::LayoutAccess::armorComponent(object);
@@ -95,7 +95,7 @@ IArmorGLComp* findArmor(IObject* start)
 }
 
 IPlayerControlObject* findPco(const IObject* start)
-{
+/* RECON: unverified */ {
     for (const IObject* object = start; object; object = object->getParent())
     {
         void* const face = object->queryInterface(IID_IPlayerControlObject);
@@ -106,27 +106,27 @@ IPlayerControlObject* findPco(const IObject* start)
 }
 
 inline IPhysicsNode* physicsNode(IObject* object)
-{
+/* RECON: unverified */ {
     return static_cast<IPhysicsNode*>(object_detail::LayoutAccess::physicsNode(object));
 }
 
 inline ICollisionMesh* collisionMesh(IObject* object)
-{
+/* RECON: unverified */ {
     return static_cast<ICollisionMesh*>(object_detail::LayoutAccess::collisionMesh(object));
 }
 
 inline float lengthSquared(const Vec3& value)
-{
+/* RECON: unverified */ {
     return value.x * value.x + value.y * value.y + value.z * value.z;
 }
 
 inline float length(const Vec3& value)
-{
+/* RECON: unverified */ {
     return sqrtf(lengthSquared(value));
 }
 
 void normaliseIfNeeded(Vec3& value)
-{
+/* RECON: unverified */ {
     const float squared = lengthSquared(value);
     if (fabsf(squared - 1.0f) >= FLT_EPSILON)
     {
@@ -147,7 +147,7 @@ void normaliseIfNeeded(Vec3& value)
 }
 
 Vec3 transformPoint(const Mat4& transform, const Vec3& point)
-{
+/* RECON: unverified */ {
     Vec3 result;
     result.x = transform.m[0] * point.x + transform.m[4] * point.y
              + transform.m[8] * point.z + transform.m[12];
@@ -161,16 +161,16 @@ Vec3 transformPoint(const Mat4& transform, const Vec3& point)
 class FlagIgnoreWaterPredicator : public ObjectFlagPredicator
 {
 public:
-    explicit FlagIgnoreWaterPredicator(unsigned int flags) : ObjectFlagPredicator(flags) {}
+    explicit FlagIgnoreWaterPredicator(unsigned int flags) : ObjectFlagPredicator(flags) /* RECON: unverified */ {}
 
     virtual bool predicateSurface(int surface)
-    {
+    /* RECON: different 33:48865 */ {
         return !materials()->getMaterialPtr(surface)->getHasWaterPhysics();
     }
 };
 
 GenericProjectile* projectileFromObject(IObject* object)
-{
+/* RECON: unverified */ {
     if (!object)
         return 0;
     void* const face = object->queryInterface(IID_IProjectileObject);
@@ -186,7 +186,7 @@ GenericProjectile* projectileFromObject(IObject* object)
  
  
 bool isObjectWithinCone(IObject* object, IObject* sourceProjectile)
-{
+/* RECON: unverified 33:826 */ {
     IProjectileObject* const projectile = static_cast<IProjectileObject*>(
         sourceProjectile->queryInterface(IID_IProjectileObject));
     const float angle = projectile ? projectile->getExplosionConeAngle() : 0.0f;
@@ -256,7 +256,7 @@ void GameLogicExplosion::handleExplosion(const Vec3& position, float radius, int
                                          IObject* weapon, IObject*  , float force,
                                          IObject* sourceProjectile, IObject* affectedObject,
                                          float  , bool  , bool  )
-{
+/* RECON: different 33:29000 */ {
     if (triggerManager)
          
         triggerManager->handleEvent(TriggerType_Object, sourceProjectile, -1);
@@ -362,7 +362,7 @@ void GameLogicExplosion::clientHandleExplosion(
         IArmorGLComp* ignoredArmor, int team, IObject* weapon, IObject* vehicle,
         float force, IObject* sourceProjectile, IObject* otherObject, float yMod,
         bool flag1, bool flag2)
-{
+/* RECON: different 33:39909 */ {
     handleExplosion(position, radius, material, damage, player, ignoredArmor, team,
                     weapon, vehicle, force, sourceProjectile, otherObject, yMod, flag1, flag2);
     static std::vector<IObject*> objects;
@@ -404,7 +404,7 @@ void GameLogicExplosion::clientHandleExplosion(
  
  
 float GameLogicExplosion::getExplosionRadiusMod(float radius, float distance)
-{
+/* RECON: different 33:40621 */ {
     const float innerRadius = radius * *g_explosionHotspot;
     float result = 1.0f;
     if (innerRadius <= distance)
@@ -423,7 +423,7 @@ bool GameLogicExplosion::serverHandleExplosionOnObject(
     const Vec3& nearestPosition, float  , float radius, int material,
     float damage, IPlayer* player, IArmorGLComp* ignoredArmor, int team, IObject* weapon,
     IObject* vehicle, IObject* sourceProjectile, float yMod, float& visibility)
-{
+/* RECON: different 33:37337 */ {
     IArmorGLComp* const armor = findArmor(object);
     if (!armor || armor == ignoredArmor)
         return false;
@@ -501,7 +501,7 @@ bool GameLogicExplosion::handleExplosionForceOnObject(
     const Vec3& nearestPosition, float  , float radius,
     IArmorGLComp* ignoredArmor, float force, IObject*  , float yMod,
     float visibility, bool applyPhysics)
-{
+/* RECON: different 33:19522 */ {
     if (!object || object->getParent())
         return false;
 
@@ -637,7 +637,7 @@ bool GameLogicExplosion::handleExplosionForceOnObject(
 float GameLogicExplosion::checkExplosionOnSoldier(const Vec3& explosionPosition,
                                                   IObject* soldierObject, float rayOffset,
                                                   IObject* sourceProjectile)
-{
+/* RECON: different 33:19458 */ {
     static const float hitMods[3] = { 0.5f, 0.35f, 0.15f };
 
     Vec3 direction;
@@ -795,7 +795,7 @@ bool GameLogicExplosion::serverHandleExplosion(
     IArmorGLComp* ignoredArmor, int team, IObject* weapon, IObject* vehicle, float force,
     IObject* sourceProjectile, IObject* affectedObject, float yMod, bool canTK,
     bool includeSource)
-{
+/* RECON: different 33:25816 */ {
     if (material != -1)
     {
         handleExplosion(position, radius, material, damage, player, ignoredArmor, team,
@@ -965,7 +965,7 @@ bool GameLogicExplosion::serverHandleExplosion(
  
  
 void GameLogicExplosion::serverUpdateExplosionDamage()
-{
+/* RECON: different 33:31008 */ {
      
     const int buffer = m_currentExplosion ? 1 : 0;
     m_currentExplosion = m_currentExplosion ? 0 : 1;
@@ -1021,3 +1021,31 @@ void GameLogicExplosion::serverUpdateExplosionDamage()
 }  
 }  
 }  
+/* RECON: missing 33:12313 _ZSt24__uninitialized_copy_auxIN9__gnu_cxx17__normal_iteratorIPN4dice3hfe7WeakPtrINS3_5world7IPlayerEEESt6vectorIS7_SaIS7_EEEES8_ET0_T_SE_SD_12__false_type */
+/* RECON: missing 33:14432 _ZSt6fill_nIN9__gnu_cxx17__normal_iteratorIPjSt6vectorIjSaIjEEEEjjET_S7_T0_RKT1_ */
+/* RECON: missing 33:14816 _ZSt4fillIN9__gnu_cxx17__normal_iteratorIPjSt6vectorIjSaIjEEEEjEvT_S7_RKT0_ */
+/* RECON: missing 33:14828 dice::hfe::WeakPtr */
+/* RECON: missing 33:18512 _ZSt24__uninitialized_copy_auxIN9__gnu_cxx17__normal_iteratorIPN4dice3hfe7WeakPtrINS3_5world7IObjectEEESt6vectorIS7_SaIS7_EEEES8_ET0_T_SE_SD_12__false_type */
+/* RECON: missing 33:18634 _ZNSt6vectorIfSaIfEE14_M_fill_insertEN9__gnu_cxx17__normal_iteratorIPfS1_EEjRKf */
+/* RECON: missing 33:19325 dice::hfe::WeakPtr */
+/* RECON: missing 33:20856 _ZSt26__uninitialized_fill_n_auxIN9__gnu_cxx17__normal_iteratorIPN4dice3hfe7WeakPtrINS3_5world7IObjectEEESt6vectorIS7_SaIS7_EEEEjS7_ET_SD_T0_RKT1_12__false_type */
+/* RECON: missing 33:24567 _ZNSt6vectorIN4dice3hfe7WeakPtrINS1_5world7IObjectEEESaIS5_EE14_M_fill_insertEN9__gnu_cxx17__normal_iteratorIPS5_S7_EEjRKS5_ */
+/* RECON: missing 33:25452 _ZSt6fill_nIN9__gnu_cxx17__normal_iteratorIPfSt6vectorIfSaIfEEEEjfET_S7_T0_RKT1_ */
+/* RECON: missing 33:30175 _ZSt24__uninitialized_copy_auxIPN4dice3hfe7WeakPtrINS1_5world7IPlayerEEES6_ET0_T_S8_S7_12__false_type */
+/* RECON: missing 33:35251 _ZSt4fillIN9__gnu_cxx17__normal_iteratorIPN4dice3hfe7WeakPtrINS3_5world7IPlayerEEESt6vectorIS7_SaIS7_EEEES7_EvT_SD_RKT0_ */
+/* RECON: missing 33:36744 _ZSt26__uninitialized_fill_n_auxIPN4dice3hfe4Vec3EjS2_ET_S4_T0_RKT1_12__false_type */
+/* RECON: missing 33:43112 _ZSt26__uninitialized_fill_n_auxIPN4dice3hfe7WeakPtrINS1_5world7IObjectEEEjS5_ET_S7_T0_RKT1_12__false_type */
+/* RECON: missing 33:43921 _ZSt26__uninitialized_fill_n_auxIN9__gnu_cxx17__normal_iteratorIPN4dice3hfe7WeakPtrINS3_5world7IPlayerEEESt6vectorIS7_SaIS7_EEEEjS7_ET_SD_T0_RKT1_12__false_type */
+/* RECON: missing 33:44526 _ZSt4fillIN9__gnu_cxx17__normal_iteratorIPfSt6vectorIfSaIfEEEEfEvT_S7_RKT0_ */
+/* RECON: missing 33:44705 _ZSt4fillIN9__gnu_cxx17__normal_iteratorIPN4dice3hfe7WeakPtrINS3_5world7IObjectEEESt6vectorIS7_SaIS7_EEEES7_EvT_SD_RKT0_ */
+/* RECON: missing 33:46846 _ZSt4fillIN9__gnu_cxx17__normal_iteratorIPN4dice3hfe4Vec3ESt6vectorIS4_SaIS4_EEEES4_EvT_SA_RKT0_ */
+/* RECON: missing 33:47866 _ZSt26__uninitialized_fill_n_auxIN9__gnu_cxx17__normal_iteratorIPN4dice3hfe4Vec3ESt6vectorIS4_SaIS4_EEEEjS4_ET_SA_T0_RKT1_12__false_type */
+/* RECON: missing 33:48106 _ZNSt6vectorIN4dice3hfe7WeakPtrINS1_5world7IPlayerEEESaIS5_EE14_M_fill_insertEN9__gnu_cxx17__normal_iteratorIPS5_S7_EEjRKS5_ */
+/* RECON: missing 33:48938 _ZSt24__uninitialized_copy_auxIPN4dice3hfe7WeakPtrINS1_5world7IObjectEEES6_ET0_T_S8_S7_12__false_type */
+/* RECON: missing 33:50475 _ZSt24__uninitialized_copy_auxIPN4dice3hfe4Vec3ES3_ET0_T_S5_S4_12__false_type */
+/* RECON: missing 33:56320 _ZSt6fill_nIPjjjET_S1_T0_RKT1_ */
+/* RECON: missing 33:57459 _ZNSt6vectorIN4dice3hfe4Vec3ESaIS2_EE14_M_fill_insertEN9__gnu_cxx17__normal_iteratorIPS2_S4_EEjRKS2_ */
+/* RECON: missing 33:63493 _ZNSt6vectorIjSaIjEE14_M_fill_insertEN9__gnu_cxx17__normal_iteratorIPjS1_EEjRKj */
+/* RECON: missing 33:65187 _ZSt24__uninitialized_copy_auxIN9__gnu_cxx17__normal_iteratorIPN4dice3hfe4Vec3ESt6vectorIS4_SaIS4_EEEES5_ET0_T_SB_SA_12__false_type */
+/* RECON: missing 33:65218 _ZSt6fill_nIPfjfET_S1_T0_RKT1_ */
+/* RECON: missing 33:68152 _ZSt26__uninitialized_fill_n_auxIPN4dice3hfe7WeakPtrINS1_5world7IPlayerEEEjS5_ET_S7_T0_RKT1_12__false_type */

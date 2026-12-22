@@ -1,4 +1,4 @@
-#line 1 "Game/GameEvents/FixPlayerTeamEvent.h"
+/* RECON: partial */ #line 1 "Game/GameEvents/FixPlayerTeamEvent.h"
  
  
  
@@ -19,8 +19,8 @@ public:
      
     FixPlayerTeamEvent(world::IPlayer* localPlayer, world::IPlayer* player);
      
-    FixPlayerTeamEvent() {}
-    virtual ~FixPlayerTeamEvent() {}
+    FixPlayerTeamEvent() /* RECON: unverified */ {}
+    virtual ~FixPlayerTeamEvent() /* RECON: different 33:11256 33:16794 */ {}
 
     virtual int  getType() const;                             
     virtual void logInfo(bool, int);                          

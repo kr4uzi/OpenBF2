@@ -1,4 +1,4 @@
-#line 1 "Game/GameLogic/CombatArea.cpp"
+/* RECON: partial 33:952 */ #line 1 "Game/GameLogic/CombatArea.cpp"
 #include "../../IO/Input/Input.h"
 #include <iostream>
 #include "CombatArea.h"
@@ -17,7 +17,7 @@ static PlayerInputMap playerInputAxes[] = {
 };
 }
 bool CombatArea::checkIfActiveToPlayer(world::IPlayer* player)
-{
+/* RECON: different 33:25328 */ {
     if (!player)
         return false;
 
@@ -51,7 +51,7 @@ bool CombatArea::checkIfActiveToPlayer(world::IPlayer* player)
 } 
 
 bool CombatArea::checkPositionPolygon(const Vec3& position) const
-{
+/* RECON: different 33:16638 */ {
     bool inside = false;
     const int count = static_cast<int>(m_points.size());
     if (count <= 0)
@@ -85,7 +85,7 @@ bool CombatArea::checkPositionRect(const Vec3& position) const
 } 
 
 bool CombatArea::isClockwise() const
-{
+/* RECON: different 33:14560 */ {
     const float dx = m_points[1].x - m_points[0].x;
     const float dz = m_points[1].y - m_points[0].y;
     Vec3 position;

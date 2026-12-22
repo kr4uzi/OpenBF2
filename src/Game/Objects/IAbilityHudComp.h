@@ -1,4 +1,4 @@
-#line 1 "Game/Objects/IAbilityHudComp.h"
+/* RECON: partial */ #line 1 "Game/Objects/IAbilityHudComp.h"
  
  
  
@@ -23,7 +23,7 @@ public:
 protected:
      
      
-    ~IAbilityHudComp() {}
+    ~IAbilityHudComp() /* RECON: unverified */ {}
 };
 } } }
 #endif

@@ -1,4 +1,4 @@
-#line 1 "External/GameSpy/gp/gpiOperation.c"
+/* RECON: partial 33:5318 */ #line 1 "External/GameSpy/gp/gpiOperation.c"
 /*
 gpiOperation.c
 GameSpy Presence SDK 
@@ -24,7 +24,7 @@ gpiFailedOpCallback(
   GPConnection * connection,
   const GPIOperation * operation
 )
-{
+/* RECON: different 33:18896 */ {
 	GPICallback callback;
 	GPIConnection * iconnection = (GPIConnection*)*connection;
 
@@ -188,7 +188,7 @@ gpiDestroyOperation(
   GPConnection * connection,
   GPIOperation * operation
 )
-{
+/* RECON: different 33:31267 */ {
 	GPIConnection * iconnection = (GPIConnection*)*connection;
 	
 	// Search?
@@ -320,7 +320,7 @@ gpiProcessOperation(
   GPIOperation * operation,
   const char * input
 )
-{
+/* RECON: different 33:60020 */ {
 	GPResult result = GP_NO_ERROR;
 
 	// Check the operation type.

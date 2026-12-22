@@ -1,4 +1,4 @@
-#line 1 "IO/Stream/AsyncMultiStreamer.cpp"
+/* RECON: partial 33:4657 */ #line 1 "IO/Stream/AsyncMultiStreamer.cpp"
  
  
 
@@ -12,12 +12,12 @@ namespace io {
  
 AsyncMultiStream::AsyncMultiStream(IAsyncStream* stream)
     : m_refCount(1), m_stream(stream), m_started(false), m_current(-1)
-{
+/* RECON: different 33:29550 33:52718 */ {
 }
 
  
  
-AsyncMultiStream::~AsyncMultiStream() {}
+AsyncMultiStream::~AsyncMultiStream() /* RECON: different 33:14276 33:58030 33:67146 */ {}
 
  
 AsyncMultiStream::Entry::Entry()
@@ -36,14 +36,14 @@ int AsyncMultiStream::release()
     return count;
 }
 void* AsyncMultiStream::queryInterface(unsigned int iid) const
-{
+/* RECON: different 33:66429 */ {
     if (iid == IID_IBase || iid == IID_IAsyncResult || iid == IID_IAsyncMultiStream)
         return const_cast<AsyncMultiStream*>(this);
     return 0;
 }
 
  
-bool AsyncMultiStream::isCompleted() { return m_started && m_current == -1; }
+bool AsyncMultiStream::isCompleted() /* RECON: different 33:17174 */ { return m_started && m_current == -1; }
 bool AsyncMultiStream::wait(int) { return false; }
 
  
@@ -72,7 +72,7 @@ int AsyncMultiStream::addRead(void* buffer, unsigned int offset, unsigned int si
 
  
 int AsyncMultiStream::addWrite(const void* buffer, unsigned int offset, unsigned int size)
-{
+/* RECON: different 33:63609 */ {
     if (m_started)
         return -1;
     Entry entry;
@@ -94,7 +94,7 @@ unsigned int AsyncMultiStream::getBytesTransferred(int index)
 
  
 void AsyncMultiStream::update()
-{
+/* RECON: different 33:52647 */ {
     if (m_current != -1)
     {
         Entry& entry = m_entries[m_current];
@@ -115,7 +115,7 @@ void AsyncMultiStream::update()
 
  
 bool AsyncMultiStream::start(int index)
-{
+/* RECON: different 33:66181 */ {
     Entry& entry = m_entries[index];
     IAsyncResult* result;
     if (entry.read)
@@ -139,14 +139,14 @@ bool AsyncMultiStream::start(int index)
  
 AsyncMultiStreamer::AsyncMultiStreamer()
     : m_refCount(1)              
-{
+/* RECON: unverified */ {
 }
 
  
  
  
 AsyncMultiStreamer::~AsyncMultiStreamer()
-{
+/* RECON: different 33:14865 33:52980 33:61805 */ {
      
      
 }
@@ -167,7 +167,7 @@ int AsyncMultiStreamer::getRef()
 
  
 int AsyncMultiStreamer::release()
-{
+/* RECON: different 33:41059 */ {
     const int count = m_refCount - 1;
     const bool dead = (m_refCount == 1);
     m_refCount = count;
@@ -200,7 +200,7 @@ IAsyncMultiStream* AsyncMultiStreamer::beginMultiStream(IAsyncStream* stream)
 
  
 bool AsyncMultiStreamer::endMultiStream(IAsyncMultiStream* stream)
-{
+/* RECON: different 33:49445 */ {
     for (std::list<AsyncMultiStream*>::iterator it = m_streams.begin(); it != m_streams.end(); ++it)
     {
         if (*it == stream)
@@ -215,7 +215,7 @@ bool AsyncMultiStreamer::endMultiStream(IAsyncMultiStream* stream)
 
  
 void AsyncMultiStreamer::update()
-{
+/* RECON: different 33:12023 */ {
     for (std::list<AsyncMultiStream*>::iterator it = m_streams.begin(); it != m_streams.end(); ++it)
         (*it)->update();                 
 }
@@ -223,7 +223,7 @@ void AsyncMultiStreamer::update()
  
  
 IBase* AsyncMultiStreamer::create(unsigned int iid, IBase* outer)    
-{
+/* RECON: unverified */ {
     if (outer != 0)
         return 0;
 

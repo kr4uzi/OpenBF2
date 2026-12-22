@@ -1,4 +1,4 @@
-#line 1 "Game/Objects/Projectiles/IProjectileObject.cpp"
+/* RECON: partial 33:3120 */ #line 1 "Game/Objects/Projectiles/IProjectileObject.cpp"
  
 #include "IProjectileObject.h"
 
@@ -8,7 +8,7 @@ IProjectileObject::IProjectileObject() : m_weakControl(0) {}
 
  
 IProjectileObject::~IProjectileObject()
-{
+/* RECON: different 33:22364 33:55099 33:60941 */ {
     WeakPtr<IProjectileObject>::Ctrl* control = m_weakControl;
     if (control)
     {
@@ -20,7 +20,7 @@ IProjectileObject::~IProjectileObject()
 
  
 WeakPtr<IProjectileObject> IProjectileObject::getWeakPtr()
-{
+/* RECON: different 33:25458 */ {
     if (!m_weakControl)
     {
         m_weakControl = static_cast<WeakPtr<IProjectileObject>::Ctrl*>(

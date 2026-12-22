@@ -1,4 +1,4 @@
-#line 1 "External/GameSpy/chat/chatMain.c"
+/* RECON: partial 33:4894 */ #line 1 "External/GameSpy/chat/chatMain.c"
 /*
 GameSpy Chat SDK 
 Dan "Mr. Pants" Schoenblum
@@ -67,7 +67,7 @@ typedef struct ciEnumUsersData
 ** FUNCTIONS **
 **************/
 static CHATBool ciProcessServerMessage(CHAT chat, const ciServerMessage * message)
-{
+/* RECON: unverified */ {
 	int i;
 
 	assert(message != NULL);
@@ -105,7 +105,7 @@ static CHATBool ciCheckForID(CHAT chat, int ID)
 
 #line 109
 void ciHandleDisconnect(CHAT chat, const char * reason)
-{
+/* RECON: different 33:65864 */ {
 	CHATBool connecting;
 	CONNECTION;
 
@@ -145,7 +145,7 @@ void ciHandleDisconnect(CHAT chat, const char * reason)
 }
 
 static void ciThink(CHAT chat, int ID)
-{
+/* RECON: different 33:4909 */ {
 	ciServerMessage * message;
 	CONNECTION;
 
@@ -198,7 +198,7 @@ static void ciThink(CHAT chat, int ID)
 ************/
 #line 200
 void ciSendNick(CHAT chat)
-{
+/* RECON: different 33:35445 */ {
 	const char * nick;
 	CONNECTION;
 
@@ -253,7 +253,7 @@ void ciSendNick(CHAT chat)
 }
 
 void ciSendUser(CHAT chat)
-{
+/* RECON: different 33:41735 */ {
 	CONNECTION;
 
 	// Send the user.
@@ -272,7 +272,7 @@ void ciSendNickAndUser(CHAT chat)
 }
 
 void ciSendLogin(CHAT chat)
-{
+/* RECON: different 33:40814 */ {
 	char passwordHash[33];
 	CONNECTION;
 
@@ -337,7 +337,7 @@ static CHAT chatConnectDoit(CILoginType loginType,
                  chatConnectCallback connectCallback,
                  void * param,
                  CHATBool blocking)
-{
+/* RECON: different 33:4955 */ {
 	ciConnection * connection;
 	const char * socketNick = "";
 	
@@ -597,7 +597,7 @@ CHAT chatConnectW(const unsigned short * serverAddress,
                  chatConnectCallback connectCallback,
                  void * param,
                  CHATBool blocking)
-{
+/* RECON: unverified */ {
 	char* serverAddress_A = (char*)UCS2ToUTF8StringAlloc(serverAddress);
 	char* nick_A = (char*)UCS2ToUTF8StringAlloc(nick);
 	char* user_A = (char*)UCS2ToUTF8StringAlloc(user);
@@ -667,7 +667,7 @@ CHAT chatConnectSpecialW(const unsigned short * serverAddress,
                  chatConnectCallback connectCallback,
                  void * param,
                  CHATBool blocking)
-{
+/* RECON: unverified */ {
 	char* serverAddress_A = (char*)UCS2ToUTF8StringAlloc(serverAddress);
 	char* nick_A = (char*)UCS2ToUTF8StringAlloc(nick);
 	char* name_A = (char*)UCS2ToUTF8StringAlloc(name);
@@ -728,7 +728,7 @@ CHAT chatConnectSecureW(const unsigned short * serverAddress,
                  chatConnectCallback connectCallback,
                  void * param,
                  CHATBool blocking)
-{
+/* RECON: unverified */ {
 	char* serverAddress_A = (char*)UCS2ToUTF8StringAlloc(serverAddress);
 	char* nick_A = (char*)UCS2ToUTF8StringAlloc(nick);
 	char* name_A = (char*)UCS2ToUTF8StringAlloc(name);
@@ -801,7 +801,7 @@ CHAT chatConnectLoginW(const unsigned short * serverAddress,
                  chatConnectCallback connectCallback,
                  void * param,
                  CHATBool blocking)
-{
+/* RECON: unverified */ {
 	char* serverAddress_A = (char*)UCS2ToUTF8StringAlloc(serverAddress);
 	char* email_A = (char*)UCS2ToUTF8StringAlloc(email);
 	char* profilenick_A = (char*)UCS2ToUTF8StringAlloc(profilenick);
@@ -873,7 +873,7 @@ CHAT chatConnectPreAuthW(const unsigned short * serverAddress,
                  chatConnectCallback connectCallback,
                  void * param,
                  CHATBool blocking)
-{
+/* RECON: unverified */ {
 	char* serverAddress_A = (char*)UCS2ToUTF8StringAlloc(serverAddress);
 	char* authtoken_A  = (char*)UCS2ToUTF8StringAlloc(authtoken);
 	char* partnerchallenge_A = (char*)UCS2ToUTF8StringAlloc(partnerchallenge);
@@ -894,7 +894,7 @@ CHAT chatConnectPreAuthW(const unsigned short * serverAddress,
 
 void chatRetryWithNickA(CHAT chat,
 					   const char * nick)
-{
+/* RECON: different 33:22260 */ {
 	int validateNick;
 	CONNECTION;
 	
@@ -940,7 +940,7 @@ void chatRetryWithNickA(CHAT chat,
 #ifdef GSI_UNICODE
 void chatRetryWithNickW(CHAT chat,
 					   const unsigned short * nick)
-{
+/* RECON: unverified */ {
 	char* nick_A = (char*)UCS2ToUTF8StringAlloc(nick);
 	chatRetryWithNickA(chat, nick_A);
 	gsifree(nick_A);
@@ -951,7 +951,7 @@ void chatRegisterUniqueNickA(CHAT chat,
 							int namespaceID,
 							const char * uniquenick,
 							const char * cdkey)
-{
+/* RECON: different 33:18649 */ {
 	CONNECTION;
 
 	// Are we already connected?
@@ -991,7 +991,7 @@ void chatRegisterUniqueNickW(CHAT chat,
 							int namespaceID,
 							const unsigned short * uniquenick,
 							const unsigned short * cdkey)
-{
+/* RECON: unverified */ {
 	char* uniquenick_A = (char*)UCS2ToUTF8StringAlloc(uniquenick);
 	char* cdkey_A = (char*)UCS2ToUTF8StringAlloc(cdkey);
 	chatRegisterUniqueNickA(chat, namespaceID, uniquenick_A, cdkey_A);
@@ -1001,7 +1001,7 @@ void chatRegisterUniqueNickW(CHAT chat,
 #endif
 
 void chatDisconnect(CHAT chat)
-{
+/* RECON: different 33:22271 */ {
 	CONNECTION;
 
 	// Cleanup all the filters first.
@@ -1053,7 +1053,7 @@ void chatThink(CHAT chat)
 
 void chatSendRawA(CHAT chat,
 				 const char * command)
-{
+/* RECON: different 33:22552 */ {
 	CONNECTION;
 	if(!connection || (!connection->connected && !connection->connecting))
 		return;
@@ -1063,7 +1063,7 @@ void chatSendRawA(CHAT chat,
 #ifdef GSI_UNICODE
 void chatSendRawW(CHAT chat,
 				 const unsigned short* command)
-{
+/* RECON: unverified */ {
 	char* command_A = (char*)UCS2ToUTF8StringAlloc(command);
 	chatSendRawA(chat, command_A);
 	gsifree(command_A);
@@ -1075,7 +1075,7 @@ void chatChangeNickA(CHAT chat,
 					chatChangeNickCallback callback,
 					void * param,
 					CHATBool blocking)
-{
+/* RECON: different 33:36066 */ {
 	int ID;
 	CHATBool success = CHATTrue;
 	
@@ -1144,7 +1144,7 @@ void chatChangeNickW(CHAT chat,
 					chatChangeNickCallback callback,
 					void * param,
 					CHATBool blocking)
-{
+/* RECON: unverified */ {
 	char* newNick_A = (char*)UCS2ToUTF8StringAlloc(newNick);
 	chatChangeNickA(chat, newNick_A, callback, param, blocking);
 	gsifree(newNick_A);
@@ -1152,7 +1152,7 @@ void chatChangeNickW(CHAT chat,
 #endif
 
 const char * chatGetNickA(CHAT chat)
-{
+/* RECON: different 33:37825 */ {
 	CONNECTION;
 
 	if(!connection->connected) 
@@ -1162,7 +1162,7 @@ const char * chatGetNickA(CHAT chat)
 }
 #ifdef GSI_UNICODE
 const unsigned short * chatGetNickW(CHAT chat)
-{
+/* RECON: unverified */ {
 	CONNECTION;
 
 	if(!connection->connected) 
@@ -1174,7 +1174,7 @@ const unsigned short * chatGetNickW(CHAT chat)
 
 void chatFixNickA(char * newNick,
 				 const char * oldNick)
-{
+/* RECON: different 33:14226 */ {
 	int c;
 	char oldNickCopy[MAX_CHAT_NICK];
 	char *pOldNick = oldNickCopy;
@@ -1202,7 +1202,7 @@ void chatFixNickA(char * newNick,
 #ifdef GSI_UNICODE
 void chatFixNickW(unsigned short* newNick,
 				  const unsigned short* oldNick)
-{
+/* RECON: unverified */ {
 	char* oldNick_A = (char*)UCS2ToUTF8StringAlloc(newNick);
 	char newNick_A[MAX_NICK];
 
@@ -1218,7 +1218,7 @@ void chatFixNickW(unsigned short* newNick,
 
 const char * chatTranslateNickA(char * nick,
 								const char * extension)
-{
+/* RECON: different 33:29009 */ {
 	int nickLen;
 	int extensionLen;
 
@@ -1240,7 +1240,7 @@ const char * chatTranslateNickA(char * nick,
 #line 1237
 const unsigned short * chatTranslateNickW(unsigned short * nick,
 										  const unsigned short * extension)
-{
+/* RECON: unverified */ {
 	char nick_A[MAX_NICK];
 	char extension_A[MAX_NICK];
 	const char * translatedNick_A;
@@ -1265,14 +1265,14 @@ const unsigned short * chatTranslateNickW(unsigned short * nick,
 
 #line 1265
 int chatGetUserID(CHAT chat)
-{
+/* RECON: different 33:57613 */ {
 	CONNECTION;
 
 	return connection->userID;
 }
 
 int chatGetProfileID(CHAT chat)
-{
+/* RECON: different 33:19038 */ {
 	CONNECTION;
 
 	return connection->profileID;
@@ -1295,7 +1295,7 @@ static void ciSetQuietModeEnumJoinedChannelsW(CHAT chat,
 											 int index,
 											 const unsigned short * channel,
 											 void * param)
-{
+/* RECON: unverified */ {
 	char* channel_A = (char*)UCS2ToUTF8StringAlloc(channel);
 	ciSetQuietModeEnumJoinedChannelsA(chat, index, channel_A, param);
 	gsifree(channel_A);
@@ -1304,7 +1304,7 @@ static void ciSetQuietModeEnumJoinedChannelsW(CHAT chat,
 
 void chatSetQuietMode(CHAT chat,
 					  CHATBool quiet)
-{
+/* RECON: different 33:35526 */ {
 	CONNECTION;
 	CONNECTED;
 
@@ -1347,7 +1347,7 @@ void chatAuthenticateCDKeyA(CHAT chat,
 						   chatAuthenticateCDKeyCallback callback,
 						   void * param,
 						   CHATBool blocking)
-{
+/* RECON: different 33:48617 */ {
 	int ID;
 	CHATBool success = CHATTrue;
 
@@ -1401,7 +1401,7 @@ void chatAuthenticateCDKeyW(CHAT chat,
 						   chatAuthenticateCDKeyCallback callback,
 						   void * param,
 						   CHATBool blocking)
-{
+/* RECON: unverified */ {
 	char* cdkey_A = (char*)UCS2ToUTF8StringAlloc(cdkey);
 	chatAuthenticateCDKeyA(chat, cdkey_A, callback, param, blocking);
 	gsifree(cdkey_A);
@@ -1417,7 +1417,7 @@ void chatEnumChannelsA(CHAT chat,
 					  chatEnumChannelsCallbackAll callbackAll,
 					  void * param,
 					  CHATBool blocking)
-{
+/* RECON: different 33:38444 */ {
 	int ID;
 	CONNECTION;
 	CONNECTED;
@@ -1440,7 +1440,7 @@ void chatEnumChannelsW(CHAT chat,
 					  chatEnumChannelsCallbackAll callbackAll,
 					  void * param,
 					  CHATBool blocking)
-{
+/* RECON: unverified */ {
 	char* filter_A = (char*)UCS2ToUTF8StringAlloc(filter);
 	chatEnumChannelsA(chat, filter_A, callbackEach, callbackAll, param, blocking);
 	gsifree(filter_A);
@@ -1454,7 +1454,7 @@ void chatEnterChannelA(CHAT chat,
 					  chatEnterChannelCallback callback,
 					  void * param,
 					  CHATBool blocking)
-{
+/* RECON: different 33:51728 */ {
 	int ID;
 	CONNECTION;
 	CONNECTED;
@@ -1483,7 +1483,7 @@ void chatEnterChannelW(CHAT chat,
 					  chatEnterChannelCallback callback,
 					  void * param,
 					  CHATBool blocking)
-{
+/* RECON: unverified */ {
 	char* channel_A =	(char*)UCS2ToUTF8StringAlloc(channel);
 	char* password_A = 	(char*)UCS2ToUTF8StringAlloc(password);
 	chatEnterChannelA(chat, channel_A, password_A, callbacks, callback, param, blocking);
@@ -1495,7 +1495,7 @@ void chatEnterChannelW(CHAT chat,
 void chatLeaveChannelA(CHAT chat,
 					  const char * channel,
 					  const char * reason)
-{
+/* RECON: different 33:51862 */ {
 	CONNECTION;
 	CONNECTED;
 
@@ -1514,7 +1514,7 @@ void chatLeaveChannelA(CHAT chat,
 void chatLeaveChannelW(CHAT chat,
 					  const unsigned short * channel,
 					  const unsigned short* reason)
-{
+/* RECON: unverified */ {
 	char* channel_A = (char*)UCS2ToUTF8StringAlloc(channel);
 	char* reason_A = (char*)UCS2ToUTF8StringAlloc(reason);
 	chatLeaveChannelA(chat, channel_A, reason_A);
@@ -1528,7 +1528,7 @@ void chatSendChannelMessageA(CHAT chat,
 							const char * channel,
 							const char * message,
 							int type)
-{
+/* RECON: different 33:40600 */ {
 	chatChannelCallbacks * callbacks;
 	CONNECTION;
 	CONNECTED;
@@ -1569,7 +1569,7 @@ void chatSendChannelMessageW(CHAT chat,
 							const unsigned short * channel,
 							const unsigned short * message,
 							int type)
-{
+/* RECON: unverified */ {
 	char* channel_A = (char*)UCS2ToUTF8StringAlloc(channel);
 	char* message_A = (char*)UCS2ToUTF8StringAlloc(message);
 	chatSendChannelMessageA(chat, channel_A, message_A, type);
@@ -1582,7 +1582,7 @@ void chatSendChannelMessageW(CHAT chat,
 void chatSetChannelTopicA(CHAT chat,
 						 const char * channel,
 						 const char * topic)
-{
+/* RECON: different 33:52268 */ {
 	CONNECTION;
 	CONNECTED;
 
@@ -1597,7 +1597,7 @@ void chatSetChannelTopicA(CHAT chat,
 void chatSetChannelTopicW(CHAT chat,
 						 const unsigned short * channel,
 						 const unsigned short * topic)
-{
+/* RECON: unverified */ {
 	char* channel_A = (char*)UCS2ToUTF8StringAlloc(channel);
 	char* topic_A = (char*)UCS2ToUTF8StringAlloc(topic);
 	chatSetChannelTopicA(chat, channel_A, topic_A);
@@ -1611,7 +1611,7 @@ void chatGetChannelTopicA(CHAT chat,
 						 chatGetChannelTopicCallback callback,
 						 void * param,
 						 CHATBool blocking)
-{
+/* RECON: different 33:40136 */ {
 	int ID;
 	const char * topic;
 	CONNECTION;
@@ -1649,7 +1649,7 @@ void chatGetChannelTopicW(CHAT chat,
 						 chatGetChannelTopicCallback callback,
 						 void * param,
 						 CHATBool blocking)
-{
+/* RECON: unverified */ {
 	char* channel_A = (char*)UCS2ToUTF8StringAlloc(channel);
 	chatGetChannelTopicA(chat, channel_A, callback, param, blocking);
 	gsifree(channel_A);
@@ -1659,7 +1659,7 @@ void chatGetChannelTopicW(CHAT chat,
 void chatSetChannelModeA(CHAT chat,
 						const char * channel,
 						CHATChannelMode * mode)
-{
+/* RECON: different 33:12241 */ {
 	char buffer[64];
 
 	CONNECTION;
@@ -1715,7 +1715,7 @@ void chatSetChannelModeA(CHAT chat,
 void chatSetChannelModeW(CHAT chat,
 						const unsigned short * channel,
 						CHATChannelMode * mode)
-{
+/* RECON: unverified */ {
 	char* channel_A = (char*)UCS2ToUTF8StringAlloc(channel);
 	chatSetChannelModeA(chat, channel_A, mode);
 	gsifree(channel_A);
@@ -1727,7 +1727,7 @@ void chatGetChannelModeA(CHAT chat,
 						chatGetChannelModeCallback callback,
 						void * param,
 						CHATBool blocking)
-{
+/* RECON: different 33:36755 */ {
 	int ID;
 	CONNECTION;
 	CONNECTED;
@@ -1776,7 +1776,7 @@ void chatGetChannelModeW(CHAT chat,
 						chatGetChannelModeCallback callback,
 						void * param,
 						CHATBool blocking)
-{
+/* RECON: unverified */ {
 	char* channel_A = (char*)UCS2ToUTF8StringAlloc(channel);
 	chatGetChannelModeA(chat, channel_A, callback, param, blocking);
 	gsifree(channel_A);
@@ -1787,7 +1787,7 @@ void chatSetChannelPasswordA(CHAT chat,
 							const char * channel,
 							CHATBool enable,
 							const char * password)
-{
+/* RECON: different 33:14330 */ {
 	CONNECTION;
 	CONNECTED;
 
@@ -1804,7 +1804,7 @@ void chatSetChannelPasswordW(CHAT chat,
 							const unsigned short * channel,
 							CHATBool enable,
 							const unsigned short * password)
-{
+/* RECON: unverified */ {
 	char* channel_A = (char*)UCS2ToUTF8StringAlloc(channel);
 	char* password_A = (char*)UCS2ToUTF8StringAlloc(password);
 	chatSetChannelPasswordA(chat, channel_A, enable, password_A);
@@ -1818,7 +1818,7 @@ void chatGetChannelPasswordA(CHAT chat,
 							chatGetChannelPasswordCallback callback,
 							void * param,
 							CHATBool blocking)
-{
+/* RECON: different 33:25743 */ {
 	ciCallbackGetChannelPasswordParams params;
 	const char * password;
 	int ID;
@@ -1858,7 +1858,7 @@ void chatGetChannelPasswordW(CHAT chat,
 							chatGetChannelPasswordCallback callback,
 							void * param,
 							CHATBool blocking)
-{
+/* RECON: unverified */ {
 	char* channel_A = (char*)UCS2ToUTF8StringAlloc(channel);
 	chatGetChannelPasswordA(chat, channel_A, callback, param, blocking);
 	gsifree(channel_A);
@@ -1868,7 +1868,7 @@ void chatGetChannelPasswordW(CHAT chat,
 void chatSetChannelLimitA(CHAT chat,
 						 const char * channel,
 						 int limit)
-{
+/* RECON: different 33:11699 */ {
 	CONNECTION;
 	CONNECTED;
 
@@ -1884,7 +1884,7 @@ void chatSetChannelLimitA(CHAT chat,
 void chatSetChannelLimitW(CHAT chat,
 						 const unsigned short * channel,
 						 int limit)
-{
+/* RECON: unverified */ {
 	char* channel_A = (char*)UCS2ToUTF8StringAlloc(channel);
 	chatSetChannelLimitA(chat, channel_A, limit);
 	gsifree(channel_A);
@@ -1896,7 +1896,7 @@ void chatEnumChannelBansA(CHAT chat,
 						 chatEnumChannelBansCallback callback,
 						 void * param,
 						 CHATBool blocking)
-{
+/* RECON: different 33:34450 */ {
 	int ID;
 	CONNECTION;
 	CONNECTED;
@@ -1916,7 +1916,7 @@ void chatEnumChannelBansW(CHAT chat,
 						 chatEnumChannelBansCallback callback,
 						 void * param,
 						 CHATBool blocking)
-{
+/* RECON: unverified */ {
 	char* channel_A = (char*)UCS2ToUTF8StringAlloc(channel);
 	chatEnumChannelBansA(chat, channel_A, callback, param, blocking);
 	gsifree(channel_A);
@@ -1926,7 +1926,7 @@ void chatEnumChannelBansW(CHAT chat,
 void chatAddChannelBanA(CHAT chat,
 					   const char * channel,
 					   const char * ban)
-{
+/* RECON: different 33:26354 */ {
 	CONNECTION;
 	CONNECTED;
 
@@ -1939,7 +1939,7 @@ void chatAddChannelBanA(CHAT chat,
 void chatAddChannelBanW(CHAT chat,
 					   const unsigned short * channel,
 					   const unsigned short * ban)
-{
+/* RECON: unverified */ {
 	char* channel_A = (char*)UCS2ToUTF8StringAlloc(channel);
 	char* ban_A = (char*)UCS2ToUTF8StringAlloc(ban);
 	chatAddChannelBanA(chat, channel_A, ban_A);
@@ -1951,7 +1951,7 @@ void chatAddChannelBanW(CHAT chat,
 void chatRemoveChannelBanA(CHAT chat,
 						  const char * channel,
 						  const char * ban)
-{
+/* RECON: different 33:56471 */ {
 	CONNECTION;
 	CONNECTED;
 
@@ -1964,7 +1964,7 @@ void chatRemoveChannelBanA(CHAT chat,
 void chatRemoveChannelBanW(CHAT chat,
 						  const unsigned short * channel,
 						  const unsigned short * ban)
-{
+/* RECON: unverified */ {
 	char* channel_A = (char*)UCS2ToUTF8StringAlloc(channel);
 	char* ban_A = (char*)UCS2ToUTF8StringAlloc(ban);
 	chatRemoveChannelBanA(chat, channel_A, ban_A);
@@ -1976,7 +1976,7 @@ void chatRemoveChannelBanW(CHAT chat,
 void chatSetChannelGroupA(CHAT chat,
 						 const char * channel,
 						 const char * group)
-{
+/* RECON: different 33:28089 */ {
 	CONNECTION;
 	CONNECTED;
 
@@ -1993,7 +1993,7 @@ void chatSetChannelGroupA(CHAT chat,
 void chatSetChannelGroupW(CHAT chat,
 						  const unsigned short * channel,
 						  const unsigned short* group)
-{
+/* RECON: unverified */ {
 	char* channel_A = (char*)UCS2ToUTF8StringAlloc(channel);
 	char* group_A = (char*)UCS2ToUTF8StringAlloc(group);
 	chatSetChannelGroupA(chat, channel_A, group_A);
@@ -2004,7 +2004,7 @@ void chatSetChannelGroupW(CHAT chat,
 
 int chatGetChannelNumUsersA(CHAT chat,
 						   const char * channel)
-{
+/* RECON: different 33:34607 */ {
 	CONNECTION;
 	if(!connection->connected)
 		return -1;
@@ -2022,7 +2022,7 @@ int chatGetChannelNumUsersA(CHAT chat,
 #ifdef GSI_UNICODE
 int chatGetChannelNumUsersW(CHAT chat,
 						   const unsigned short * channel)
-{
+/* RECON: unverified */ {
 	char* channel_A = (char*)UCS2ToUTF8StringAlloc(channel);
 	int result = chatGetChannelNumUsersA(chat, channel_A);
 	gsifree(channel_A);
@@ -2034,7 +2034,7 @@ int chatGetChannelNumUsersW(CHAT chat,
 CHATBool chatInChannelA(CHAT chat,
 					   const char * channel)
 
-{
+/* RECON: different 33:51769 */ {
 	CONNECTION;
 	if(!connection->connected)
 		return CHATFalse;
@@ -2049,7 +2049,7 @@ CHATBool chatInChannelA(CHAT chat,
 #ifdef GSI_UNICODE
 CHATBool chatInChannelW(CHAT chat,
 					    const unsigned short * channel)
-{
+/* RECON: unverified */ {
 	char* channel_A = (char*)UCS2ToUTF8StringAlloc(channel);
 	CHATBool result = chatInChannelA(chat, channel_A);
 	gsifree(channel_A);
@@ -2063,7 +2063,7 @@ CHATBool chatInChannelW(CHAT chat,
 ** USERS **
 **********/
 static void ciEnumUsersCallback(CHAT chat, const char * channel, int numUsers, const char ** users, int * modes, void * param)
-{
+/* RECON: different 33:4895 */ {
 	ciEnumUsersData * data;
 	CONNECTION;
 
@@ -2115,7 +2115,7 @@ void chatEnumUsersA(CHAT chat,
 				   chatEnumUsersCallback callback,
 				   void * param,
 				   CHATBool blocking)
-{
+/* RECON: different 33:31371 */ {
 	int ID;
 	ciEnumUsersData data;
 	CONNECTION;
@@ -2162,7 +2162,7 @@ void chatEnumUsersW(CHAT chat,
 				   chatEnumUsersCallback callback,
 				   void * param,
 				   CHATBool blocking)
-{
+/* RECON: unverified */ {
 	char* channel_A = (char*)UCS2ToUTF8StringAlloc(channel);
 	chatEnumUsersA(chat, channel_A, callback, param, blocking);
 	gsifree(channel_A);
@@ -2184,7 +2184,7 @@ void chatSendUserMessageA(CHAT chat,
 						 const char * user,
 						 const char * message,
 						 int type)
-{
+/* RECON: different 33:35242 */ {
 	CONNECTION;
 	CONNECTED;
 
@@ -2210,7 +2210,7 @@ void chatSendUserMessageW(CHAT chat,
 						 const unsigned short * user,
 						 const unsigned short * message,
 						 int type)
-{
+/* RECON: unverified */ {
 	char* user_A = (char*)UCS2ToUTF8StringAlloc(user);
 	char* message_A = (char*)UCS2ToUTF8StringAlloc(message);
 	chatSendUserMessageA(chat, user_A, message_A, type);
@@ -2224,7 +2224,7 @@ void chatGetUserInfoA(CHAT chat,
 					 chatGetUserInfoCallback callback,
 					 void * param,
 					 CHATBool blocking)
-{
+/* RECON: different 33:39249 */ {
 	int ID;
 	CONNECTION;
 	CONNECTED;
@@ -2244,7 +2244,7 @@ void chatGetUserInfoW(CHAT chat,
 					 chatGetUserInfoCallback callback,
 					 void * param,
 					 CHATBool blocking)
-{
+/* RECON: unverified */ {
 	char* user_A = (char*)UCS2ToUTF8StringAlloc(user);
 	chatGetUserInfoA(chat, user_A, callback, param, blocking);
 	gsifree(user_A);
@@ -2256,7 +2256,7 @@ void chatGetBasicUserInfoA(CHAT chat,
 						  chatGetBasicUserInfoCallback callback,
 						  void * param,
 						  CHATBool blocking)
-{
+/* RECON: different 33:30367 */ {
 	int ID;
 	const char * user;
 	const char * address;
@@ -2296,7 +2296,7 @@ void chatGetBasicUserInfoW(CHAT chat,
 						  chatGetBasicUserInfoCallback callback,
 						  void * param,
 						  CHATBool blocking)
-{
+/* RECON: unverified */ {
 	char* nick_A = (char*)UCS2ToUTF8StringAlloc(nick);
 	chatGetBasicUserInfoA(chat, nick_A, callback, param, blocking);
 	gsifree(nick_A);
@@ -2307,7 +2307,7 @@ CHATBool chatGetBasicUserInfoNoWaitA(CHAT chat,
 									const char * nick,
 									const char ** user,
 									const char ** address)
-{
+/* RECON: different 33:19808 */ {
 	CONNECTION;
 	// 2002.Feb.28.JED - added additional check, was blowing up in GSA
 	if(!connection)
@@ -2324,7 +2324,7 @@ CHATBool chatGetBasicUserInfoNoWaitW(CHAT chat,
 									const unsigned short * nick, 
 									const unsigned short ** user,
 									const unsigned short ** address)
-{
+/* RECON: unverified */ {
 	char nick_A[MAX_NICK];
 
 	CONNECTION;
@@ -2346,7 +2346,7 @@ void chatGetChannelBasicUserInfoA(CHAT chat,
 								 chatGetChannelBasicUserInfoCallback callback,
 								 void * param,
 								 CHATBool blocking)
-{
+/* RECON: different 33:55769 */ {
 	int ID;
 	CONNECTION;
 	CONNECTED;
@@ -2366,7 +2366,7 @@ void chatGetChannelBasicUserInfoW(CHAT chat,
 								 chatGetChannelBasicUserInfoCallback callback,
 								 void * param,
 								 CHATBool blocking)
-{
+/* RECON: unverified */ {
 	char* channel_A = (char*)UCS2ToUTF8StringAlloc(channel);
 	chatGetChannelBasicUserInfoA(chat, channel_A, callback, param, blocking);
 	gsifree(channel_A);
@@ -2377,7 +2377,7 @@ void chatGetChannelBasicUserInfoW(CHAT chat,
 void chatInviteUserA(CHAT chat,
 					const char * channel,
 					const char * user)
-{
+/* RECON: different 33:29110 */ {
 	CONNECTION;
 	CONNECTED;
 
@@ -2390,7 +2390,7 @@ void chatInviteUserA(CHAT chat,
 void chatInviteUserW(CHAT chat,
 					const unsigned short * channel,
 					const unsigned short * user)
-{
+/* RECON: unverified */ {
 	char* channel_A = (char*)UCS2ToUTF8StringAlloc(channel);
 	char* user_A = (char*)UCS2ToUTF8StringAlloc(user);
 	chatInviteUserA(chat, channel_A, user_A);
@@ -2404,7 +2404,7 @@ void chatKickUserA(CHAT chat,
 				  const char * channel,
 				  const char * user,
 				  const char * reason)
-{
+/* RECON: different 33:27109 */ {
 	CONNECTION;
 	CONNECTED;
 
@@ -2421,7 +2421,7 @@ void chatKickUserW(CHAT chat,
 				  const unsigned short * channel,
 				  const unsigned short * user,
 				  const unsigned short * reason)
-{
+/* RECON: unverified */ {
 	char* channel_A = (char*)UCS2ToUTF8StringAlloc(channel);
 	char* user_A = (char*)UCS2ToUTF8StringAlloc(user);
 	char* reason_A = (char*)UCS2ToUTF8StringAlloc(reason);
@@ -2435,7 +2435,7 @@ void chatKickUserW(CHAT chat,
 void chatBanUserA(CHAT chat,
 				 const char * channel,
 				 const char * user)
-{
+/* RECON: different 33:30220 */ {
 	CONNECTION;
 	CONNECTED;
 
@@ -2450,7 +2450,7 @@ void chatBanUserA(CHAT chat,
 void chatBanUserW(CHAT chat,
 				  const unsigned short * channel,
 				  const unsigned short * user)
-{
+/* RECON: unverified */ {
 	char* channel_A = (char*)UCS2ToUTF8StringAlloc(channel);
 	char* user_A = (char*)UCS2ToUTF8StringAlloc(user);
 	chatBanUserA(chat, channel_A, user_A);
@@ -2463,7 +2463,7 @@ void chatSetUserModeA(CHAT chat,
 					 const char * channel,
 					 const char * user,
 					 int mode)
-{
+/* RECON: different 33:61026 */ {
 	int sign;
 
 	CONNECTION;
@@ -2484,7 +2484,7 @@ void chatSetUserModeW(CHAT chat,
 					 const unsigned short * channel,
 					 const unsigned short * user,
 					 int mode)
-{
+/* RECON: unverified */ {
 	char* channel_A = (char*)UCS2ToUTF8StringAlloc(channel);
 	char* user_A = (char*)UCS2ToUTF8StringAlloc(user);
 	chatSetUserModeA(chat, channel_A, user_A, mode);
@@ -2499,7 +2499,7 @@ void chatGetUserModeA(CHAT chat,
 					 chatGetUserModeCallback callback,
 					 void * param,
 					 CHATBool blocking)
-{
+/* RECON: different 33:34366 */ {
 	int ID;
 	int mode;
 	CONNECTION;
@@ -2539,7 +2539,7 @@ void chatGetUserModeW(CHAT chat,
 					 chatGetUserModeCallback callback,
 					 void * param,
 					 CHATBool blocking)
-{
+/* RECON: unverified */ {
 	char* channel_A = (char*)UCS2ToUTF8StringAlloc(channel);
 	char* user_A = (char*)UCS2ToUTF8StringAlloc(user);
 	chatGetUserModeA(chat, channel_A, user_A, callback, param, blocking);
@@ -2552,7 +2552,7 @@ CHATBool chatGetUserModeNoWaitA(CHAT chat,
 							   const char * channel,
 							   const char * user,
 							   int * mode)
-{
+/* RECON: different 33:31604 */ {
 	CONNECTION;
 	if(!connection->connected)
 		return CHATFalse;
@@ -2572,7 +2572,7 @@ CHATBool chatGetUserModeNoWaitW(CHAT chat,
 							   const unsigned short * channel,
 							   const unsigned short  * user,
 							   int * mode)
-{
+/* RECON: unverified */ {
 	char* channel_A = (char*)UCS2ToUTF8StringAlloc(channel);
 	char* user_A	= (char*)UCS2ToUTF8StringAlloc(user);
 	CHATBool result = chatGetUserModeNoWaitA(chat, channel_A, user_A, mode);
@@ -2588,7 +2588,7 @@ void chatGetUdpRelayA(CHAT chat,
 					 chatGetUdpRelayCallback callback,
 					 void * param,
 					 CHATBool blocking)
-{
+/* RECON: unverified */ {
 	int ID;
 	CONNECTION;
 	CONNECTED;
@@ -2609,7 +2609,7 @@ void chatGetUdpRelayW(CHAT chat,
 					 chatGetUdpRelayCallback callback,
 					 void * param,
 					 CHATBool blocking)
-{
+/* RECON: unverified */ {
 	char* channel_A = (char*)UCS2ToUTF8StringAlloc(channel);
 	chatGetUdpRelayA(chat, channel_A, callback, param, blocking);
 	gsifree(channel_A);
@@ -2624,7 +2624,7 @@ void chatSetGlobalKeysA(CHAT chat,
 					   int num,
 					   const char ** keys,
 					   const char ** values)
-{
+/* RECON: different 33:39589 */ {
 	char buffer[512];
 	const char * key;
 	const char * value;
@@ -2654,7 +2654,7 @@ void chatSetGlobalKeysW(CHAT chat,
 					   int num,
 					   const unsigned short ** keys,
 					   const unsigned short ** values)
-{
+/* RECON: unverified */ {
 	char** keys_A	= (char**)UCS2ToUTF8StringArrayAlloc(keys, num);
 	char** values_A = (char**)UCS2ToUTF8StringArrayAlloc(values, num);
 	int i = 0;
@@ -2670,7 +2670,7 @@ void chatSetGlobalKeysW(CHAT chat,
 #endif
 
 static char * ciRandomCookie()
-{
+/* RECON: different 33:4902 */ {
 	static char cookie[4];
 	static int nextCookie = 0;
 
@@ -2686,7 +2686,7 @@ static void ciSendGetKey(CHAT chat,
 						 const char * cookie,
 						 int num,
 						 const char ** keys)
-{
+/* RECON: unverified */ {
 	char buffer[512];
 	int len;
 	int i;
@@ -2743,7 +2743,7 @@ void chatGetGlobalKeysA(CHAT chat,
 					   chatGetGlobalKeysCallback callback,
 					   void * param,
 					   CHATBool blocking)
-{
+/* RECON: different 33:45792 */ {
 	char * cookie;
 	const char * channel;
 	int ID;
@@ -2783,7 +2783,7 @@ void chatGetGlobalKeysW(CHAT chat,
 					   chatGetGlobalKeysCallback callback,
 					   void * param,
 					   CHATBool blocking)
-{
+/* RECON: unverified */ {
 	char* target_A;
 	char** keys_A;
 	int i = 0;
@@ -2810,7 +2810,7 @@ void chatSetChannelKeysA(CHAT chat,
 						int num,
 						const char ** keys,
 						const char ** values)
-{
+/* RECON: different 33:13159 */ {
 	char buffer[512];
 	const char * value;
 	int i;
@@ -2838,7 +2838,7 @@ void chatSetChannelKeysW(CHAT chat,
 						int num,
 						const unsigned short ** keys,
 						const unsigned short ** values)
-{
+/* RECON: unverified */ {
 	char* channel_A;
 	char* user_A;
 	char** keys_A;
@@ -2873,7 +2873,7 @@ static CHATBool ciSendGetChannelKey(CHAT chat,
 									const char * cookie,
 									int num,
 									const char ** keys)
-{
+/* RECON: unverified */ {
 	char buffer[512];
 	int len;
 	int i;
@@ -2966,7 +2966,7 @@ void chatGetChannelKeysA(CHAT chat,
 						chatGetChannelKeysCallback callback,
 						void * param,
 						CHATBool blocking)
-{
+/* RECON: different 33:33971 */ {
 	char * cookie;
 	int ID;
 	CHATBool getBroadcastKeys;
@@ -3000,7 +3000,7 @@ void chatGetChannelKeysW(CHAT chat,
 						chatGetChannelKeysCallback callback,
 						void * param,
 						CHATBool blocking)
-{
+/* RECON: unverified */ {
 	char* channel_A;
 	char* user_A;
 	char** keys_A;
@@ -3060,7 +3060,7 @@ int ciNickIsValid(const char* nick)
 ****************/
 #line 3013
 void ciNickError(CHAT chat, int type, const char * nick, int numSuggestedNicks, char ** suggestedNicks)
-{
+/* RECON: different 33:23986 */ {
 	CONNECTION;
 
 	// Check if there's a nick-in-use callback.

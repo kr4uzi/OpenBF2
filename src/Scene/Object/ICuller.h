@@ -1,4 +1,4 @@
-#line 1 "Scene/Object/ICuller.h"
+/* RECON: partial */ #line 1 "Scene/Object/ICuller.h"
  
  
  
@@ -32,7 +32,7 @@ public:
 
      
      
-    virtual int getNumberOfObjects() { return 0; }                        
+    virtual int getNumberOfObjects() /* RECON: unverified */ { return 0; }                        
 
     virtual void initQuadTree(const Vec3& centre, float childOffset,
                               float minimumWidth, float width) = 0;       
@@ -81,7 +81,7 @@ public:
 
      
      
-    virtual ~ICuller() {}
+    virtual ~ICuller() /* RECON: unverified */ {}
 };
 
  
@@ -90,7 +90,7 @@ public:
 class CullerObject
 {
 public:
-    explicit CullerObject(ICuller* culler) : m_culler(culler) {}
+    explicit CullerObject(ICuller* culler) : m_culler(culler) /* RECON: unverified */ {}
 
     virtual ICuller* getCuller() { return m_culler; }                     
     virtual CullerObject* getCullerObject() { return this; }              
@@ -102,7 +102,7 @@ public:
 
 protected:
      
-    ~CullerObject() {}
+    ~CullerObject() /* RECON: unverified */ {}
     ICuller* m_culler;
 };
 

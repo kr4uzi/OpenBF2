@@ -1,4 +1,4 @@
-#line 1 "Game/Objects/Base/SimpleObject.cpp"
+/* RECON: partial 33:1832 */ #line 1 "Game/Objects/Base/SimpleObject.cpp"
  
  
 
@@ -68,14 +68,14 @@ class PlayerControlTemplatePredicator : public ObjectPredicator
 {
 public:
     bool predicate(IObject* object) 
-    {
+    /* RECON: unverified */ {
         if (!object || !object->getTemplate())
             return false;
         return const_cast<IObjectTemplate*>(object->getTemplate())
                    ->queryImplementation(CID_PlayerControlObjectTemplate) != 0;
     }
-    unsigned int getFlags() const  { return 0; }
-    bool performCulling(IObject*)  { return true; }
+    unsigned int getFlags() const  /* RECON: unverified */ { return 0; }
+    bool performCulling(IObject*)  /* RECON: unverified */ { return true; }
 };
 #endif
 
@@ -88,7 +88,7 @@ public:
 #if defined(_MSC_VER)
 template <class Fn>
 inline Fn simpleVslot(void* object, unsigned int byteOffset)
-{
+/* RECON: unverified */ {
     return ((Fn)((*reinterpret_cast<void***>(object))[byteOffset / 4]));
 }
 #endif
@@ -97,7 +97,7 @@ inline Fn simpleVslot(void* object, unsigned int byteOffset)
  
  
 void setGeometryAnimatedUVTranslation(void* geometry, int index, float first, float second)
-{
+/* RECON: unverified */ {
 #if defined(_MSC_VER)
     const unsigned int slot = 0x90;
     typedef void (BF2_SIMPLE_VCALL* Fn)(void*, int, float, float);
@@ -108,7 +108,7 @@ void setGeometryAnimatedUVTranslation(void* geometry, int index, float first, fl
 }
 
 void setGeometryAnimatedUVRotation(void* geometry, int index, const Mat4& transform)
-{
+/* RECON: unverified */ {
 #if defined(_MSC_VER)
     const unsigned int slot = 0x98;
     typedef void (BF2_SIMPLE_VCALL* Fn)(void*, int, const Mat4&);
@@ -121,7 +121,7 @@ void setGeometryAnimatedUVRotation(void* geometry, int index, const Mat4& transf
  
  
 void normalizeInPlace(Vec3& value)
-{
+/* RECON: unverified */ {
     const float squaredLength = value.x * value.x + value.y * value.y + value.z * value.z;
     if (std::fabs(squaredLength - 1.0f) < FLT_EPSILON)
         return;
@@ -144,7 +144,7 @@ void normalizeInPlace(Vec3& value)
  
  
 void wrapAnimatedUVValue(float& value, float max)
-{
+/* RECON: unverified */ {
     if (max > 0.001f)
     {
         while (value > max) value -= max;
@@ -165,7 +165,7 @@ void wrapAnimatedUVValue(float& value, float max)
  
  
 bool setGeometry(IObject* object, geom::IGeometryTemplate* geometryTemplate)
-{
+/* RECON: unverified */ {
     if (!object || !geometryTemplate)
         return false;
 
@@ -188,7 +188,7 @@ bool setGeometry(IObject* object, geom::IGeometryTemplate* geometryTemplate)
  
  
 bool setGeometry(IObject* object, const std::string& geometry)
-{
+/* RECON: different 33:42512 */ {
 #if DEDICATED
      
     (void)object;
@@ -247,7 +247,7 @@ SimpleObject::AnimatedUV::AnimatedUV()
     : m_rotation(0.0f),
       m_rotateSource(0),
       m_firstSample(true)
-{
+/* RECON: different 33:23953 33:33511 */ {
     m_translation[0] = 0.0f;
     m_translation[1] = 0.0f;
     m_lastPosition.x = 0.0f;
@@ -260,7 +260,7 @@ SimpleObject::SimpleObject(const SimpleObjectTemplate* objectTemplate)
       m_animatedUV(0),
       m_decalObject(0),
       m_replicationState(0)
-{
+/* RECON: different 33:42042 33:44511 */ {
     objectTemplate->setPhysicsNodeComponent(this);
     m_updateFrequency = objectTemplate->m_physicsFrequency;
     if (objectTemplate->m_physicsFlags & 0x04u)
@@ -315,7 +315,7 @@ SimpleObject::SimpleObject(const SimpleObjectTemplate* objectTemplate)
 
  
 SimpleObject::~SimpleObject()
-{
+/* RECON: different 33:21964 33:39044 33:56979 */ {
     const SimpleObjectTemplate* objectTemplate =
         static_cast<const SimpleObjectTemplate*>(m_template);
     ::operator delete(m_animatedUV);
@@ -343,7 +343,7 @@ SimpleObject::~SimpleObject()
 void SimpleObject::destroy(bool force) { Object::destroy(force); }
 
 void SimpleObject::disableCachedObject()
-{
+/* RECON: different 33:24760 */ {
     if (m_aiObject)
     {
         setComponent(ai::IID_IAIObject, 0);
@@ -359,7 +359,7 @@ void SimpleObject::disableCachedObject()
 
  
 void SimpleObject::enableCachedObject()
-{
+/* RECON: different 33:30022 */ {
     if (!m_aiObject && !queryComponent(ai::IID_IWeapon, ai::IID_IWeapon))
     {
         aiObjectCreate();                         
@@ -375,7 +375,7 @@ void SimpleObject::enableCachedObject()
  
  
 void SimpleObject::handleVisualUpdate(float, float)
-{
+/* RECON: different 33:54103 */ {
     const SimpleObjectTemplate* objectTemplate =
         static_cast<const SimpleObjectTemplate*>(m_template);
 
@@ -516,7 +516,7 @@ void SimpleObject::handleVisualUpdate(float, float)
 }
 
 void SimpleObject::handleUpdate(float deltaTime, unsigned int)
-{
+/* RECON: different 33:58138 */ {
     const unsigned int flags = m_flags;
     if ((flags & 0x00400000u) != 0)
     {
@@ -534,7 +534,7 @@ void SimpleObject::handleUpdate(float deltaTime, unsigned int)
  
  
 void SimpleObject::handleMessage(TemplateMessage message, IPlayer* player, bool flag)
-{
+/* RECON: different 33:22500 */ {
     if (m_radioGLComponent)
     {
 #if !DEDICATED
@@ -603,7 +603,7 @@ void SimpleObject::handleMessage(TemplateMessage message, IPlayer* player, bool 
 bool SimpleObject::handleCollision(IObject* other, const Vec3& first, const Vec3& second,
                                    const Vec3& third, int firstInt, int materialId,
                                    CollisionFaceInfo* firstFace, CollisionFaceInfo* secondFace)
-{
+/* RECON: different 33:20238 */ {
     getRootParent(this);
 
     bool result = true;
@@ -656,7 +656,7 @@ bool SimpleObject::handleCollision(IObject* other, const Vec3& first, const Vec3
 }
 
 std::string SimpleObject::getArmorInfo()
-{
+/* RECON: different 33:24517 */ {
     IObjectComponent* armor = 0;
     for (IObject* object = this; object; object = object->m_parent)
     {
@@ -692,7 +692,7 @@ void* SimpleObject::getDecalObject() const { return m_decalObject; }
  
  
 void SimpleObject::aiObjectCreate()
-{
+/* RECON: different 33:54990 */ {
     if (hfe::ai::g_aiInstance &&
         hfe::ai::aiInstance()->isBotsGame())
     {
@@ -701,7 +701,7 @@ void SimpleObject::aiObjectCreate()
 }
 
 void SimpleObject::init()
-{
+/* RECON: different 33:47440 */ {
      
      
     Object::init();
@@ -719,7 +719,7 @@ void SimpleObject::init()
  
 
 void SimpleObject::aiObjectCreateWithInstance()
-{
+/* RECON: unverified */ {
     const SimpleObjectTemplate* objectTemplate =
         static_cast<const SimpleObjectTemplate*>(m_template);
 
@@ -754,7 +754,7 @@ void SimpleObject::aiObjectCreateWithInstance()
  
 
 void SimpleObject::initAiObjectAndPortal()
-{
+/* RECON: unverified */ {
     if (!m_aiObject)
     {
         aiObjectCreate();
@@ -776,7 +776,7 @@ void SimpleObject::initAiObjectAndPortal()
 
  
 void SimpleObject::enableAiObjectAndPortal()
-{
+/* RECON: unverified */ {
     if (m_aiObject)
         static_cast<hfe::ai::IAIObject*>(m_aiObject)->init();                         
 
@@ -790,7 +790,7 @@ void SimpleObject::enableAiObjectAndPortal()
     }
 }
 void SimpleObject::initNetworkableComp()
-{
+/* RECON: different 33:18206 */ {
     const SimpleObjectTemplate* objectTemplate =
         static_cast<const SimpleObjectTemplate*>(m_template);
     if (!objectTemplate)
@@ -802,7 +802,7 @@ void SimpleObject::initNetworkableComp()
 
  
 void SimpleObject::purgePortalPassingObject()
-{
+/* RECON: unverified 33:39661 */ {
     reinterpret_cast<IPortalManager*>(portalManager)->unRegisterPortalPassingObject(this);    
 }
 

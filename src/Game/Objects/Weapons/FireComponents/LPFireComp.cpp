@@ -1,4 +1,4 @@
-#line 1 "Game/Objects/Weapons/FireComponents/LPFireComp.cpp"
+/* RECON: partial 33:2365 */ #line 1 "Game/Objects/Weapons/FireComponents/LPFireComp.cpp"
  
  
  
@@ -35,17 +35,17 @@ LPFireComp::LPFireComp(LPFireCompTemplate* objectTemplate)
     , m_startPosition(0.0f, 0.0f, 0.0f)
     , m_endPosition(0.0f, 0.0f, 0.0f)
     , m_lpTemplate(objectTemplate)
-{
+/* RECON: different 33:26211 33:67435 */ {
 }
 
  
-LPFireComp::~LPFireComp() {}
+LPFireComp::~LPFireComp() /* RECON: different 33:13591 33:18750 33:32992 */ {}
 
 void LPFireComp::addRef() { ++m_refCount; }
 int LPFireComp::getRef() { return m_refCount; }
 
 int LPFireComp::release()
-{
+/* RECON: different 33:15906 */ {
     const int remaining = m_refCount - 1;
     const bool last = m_refCount == 1;
     m_refCount = remaining;
@@ -55,7 +55,7 @@ int LPFireComp::release()
 }
 
 void* LPFireComp::queryInterface(unsigned int iid) const
-{
+/* RECON: different 33:45386 */ {
     LPFireComp* const self = const_cast<LPFireComp*>(this);
     if (iid == IID_IBase || iid == IID_IObjectComponent)
         return static_cast<IObjectComponent*>(self);
@@ -72,7 +72,7 @@ unsigned int LPFireComp::getInterfaceID() const
  
  
 void LPFireComp::updateComponent(float, unsigned int flags)
-{
+/* RECON: different 33:26475 */ {
     IPlayer* const player = firearm()->getPlayerByForce();
     if (m_radioMessagePending && !(flags & 4))
     {
@@ -96,13 +96,13 @@ void LPFireComp::updateComponent(float, unsigned int flags)
 }
 
 bool LPFireComp::requestFire(bool released, bool)
-{
+/* RECON: different 33:37789 */ {
     m_fireStartDelay = !released;
     return true;
 }
 
 int LPFireComp::fire(bool, int)
-{
+/* RECON: different 33:31584 */ {
     if (m_fireStartDelay)
     {
         m_radioMessagePending = true;
@@ -126,7 +126,7 @@ void LPFireComp::fireStop(bool)
  
  
 void LPFireComp::launchProjectile(int)
-{
+/* RECON: different 33:16566 */ {
     firearm()->getPlayerByForce();
     const Mat4& origin = getProjectileOrigin();
 
@@ -147,8 +147,8 @@ void LPFireComp::launchProjectile(int)
 }
 
 bool LPFireComp::busy() { return false; }
-Vec3 LPFireComp::getStartPos() const { return m_startPosition; }
-Vec3 LPFireComp::getEndPos() const { return m_endPosition; }
+Vec3 LPFireComp::getStartPos() const /* RECON: different 33:49601 */ { return m_startPosition; }
+Vec3 LPFireComp::getEndPos() const /* RECON: different 33:16727 */ { return m_endPosition; }
 bool LPFireComp::launchesProjectiles(int) const { return true; }
 std::vector<IObject*>* LPFireComp::getFiredProjectiles() { return &m_firedProjectiles; }
 void LPFireComp::postReload() {}
@@ -164,13 +164,13 @@ LPFireCompTemplate::LPFireCompTemplate()
 }
 
  
-LPFireCompTemplate::~LPFireCompTemplate() {}
+LPFireCompTemplate::~LPFireCompTemplate() /* RECON: different 33:33679 33:64554 */ {}
 
 void LPFireCompTemplate::addRef() { ++m_refCount; }
 int LPFireCompTemplate::getRef() { return m_refCount; }
 
 int LPFireCompTemplate::release()
-{
+/* RECON: different 33:10446 */ {
     const int remaining = m_refCount - 1;
     const bool last = m_refCount == 1;
     m_refCount = remaining;
@@ -180,7 +180,7 @@ int LPFireCompTemplate::release()
 }
 
 void* LPFireCompTemplate::queryInterface(unsigned int iid) const
-{
+/* RECON: different 33:24703 */ {
     LPFireCompTemplate* const self = const_cast<LPFireCompTemplate*>(this);
     if (iid == IID_IBase || iid == IID_IObjectTemplateComponent || iid == IID_IWeaponCompTemplate)
         return static_cast<IWeaponCompTemplate*>(self);
@@ -197,7 +197,7 @@ IObjectComponent* LPFireCompTemplate::createComponent()
 }
 
 void* LPFireCompTemplate::queryImplementation(unsigned int classId)
-{
+/* RECON: different 33:30491 */ {
     if (classId == CID_LPFireCompTemplate || classId == CID_FireCompTemplate)
         return this;
     return 0;
@@ -213,7 +213,7 @@ void LPFireCompTemplate::setRadioMessageDelay(float seconds)
  
  
 bool LPFireCompTemplate::makeScript(io::IStream* stream)
-{
+/* RECON: different 33:11209 */ {
     std::ostringstream script;
     if (!FireCompTemplate::makeScript(stream))
         return false;

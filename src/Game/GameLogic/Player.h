@@ -1,4 +1,4 @@
-#line 1 "Game/GameLogic/Player.h"
+/* RECON: partial */ #line 1 "Game/GameLogic/Player.h"
  
  
  
@@ -63,7 +63,7 @@ public:
      
     struct ItemStatus
     {
-        ItemStatus() : m_status(0) {}
+        ItemStatus() : m_status(0) /* RECON: unverified */ {}
         int m_status;                                  
     };
 
@@ -374,7 +374,7 @@ public:
      
      
      
-    const Vec3&   getTearGasPosition() const { return m_tearGasPosition; }
+    const Vec3&   getTearGasPosition() const /* RECON: unverified */ { return m_tearGasPosition; }
 
 private:
      

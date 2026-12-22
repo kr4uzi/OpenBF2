@@ -1,4 +1,4 @@
-#line 1 "Game/IEventListener.h"
+/* RECON: partial */ #line 1 "Game/IEventListener.h"
  
  
  
@@ -45,7 +45,7 @@ public:
 
      
 protected:
-    ~IEventListener() {}
+    ~IEventListener() /* RECON: unverified */ {}
 };
 
 }  

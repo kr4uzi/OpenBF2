@@ -1,4 +1,4 @@
-#line 1 "Game/Main/BF2Console.cpp"
+/* RECON: partial 33:1024 */ #line 1 "Game/Main/BF2Console.cpp"
  
 
 #include "BF2Console.h"
@@ -13,7 +13,7 @@ namespace dice {
 namespace hfe {
 
 class IBase;
-static inline ConsoleObjects* consoleObjects() { return mainConsoleObjects; }
+static inline ConsoleObjects* consoleObjects() /* RECON: unverified */ { return mainConsoleObjects; }
 
  
  
@@ -54,7 +54,7 @@ const std::string& BF2Console::getWorkingFile()
  
  
 void BF2Console::runConsoleCommand(const std::string& command)
-{
+/* RECON: different 33:68068 */ {
     if (command.empty())                                      
         return;                                               
     int access = io::mainConsole->getAccess();                
@@ -72,7 +72,7 @@ void BF2Console::runConsoleCommand(const std::string& command)
  
  
 void BF2Console::runConsoleFile(const std::string& filePath)
-{
+/* RECON: different 33:53547 */ {
     int access = io::mainConsole->getAccess();
     io::mainConsole->setAccess(1);
      
@@ -95,7 +95,7 @@ void BF2Console::runConsoleFile(const std::string& filePath)
 
  
 void BF2Console::registerConsoleObjects(std::list<ConsoleObject*>& objects)
-{
+/* RECON: different 33:66821 */ {
     consoleObjects()->registerConsoleObjects(objects);        
 }
 
@@ -103,7 +103,7 @@ void BF2Console::registerConsoleObjects(std::list<ConsoleObject*>& objects)
  
  
 std::list<std::string>& BF2Console::getConsoleCommands(const std::string& command)
-{
+/* RECON: different 33:66915 */ {
     m_commands.clear();
     const std::list<ConsoleObject*>& objs = consoleObjects()->getConsoleObjects();
     for (std::list<ConsoleObject*>::const_iterator it = objs.begin(); it != objs.end(); ++it)
@@ -126,7 +126,7 @@ std::list<std::string>& BF2Console::getConsoleCommands(const std::string& comman
  
  
 std::list<std::string>& BF2Console::getVoidConsoleCommands(const std::string& command)
-{
+/* RECON: different 33:25235 */ {
     m_commands.clear();
     const std::list<ConsoleObject*>& objs = consoleObjects()->getConsoleObjects();
     for (std::list<ConsoleObject*>::const_iterator it = objs.begin(); it != objs.end(); ++it)
@@ -147,7 +147,7 @@ std::list<std::string>& BF2Console::getVoidConsoleCommands(const std::string& co
  
  
 void BF2Console::updateConsole()
-{
+/* RECON: different 33:36686 */ {
     if (!m_consoleActive)                                     
         return;
 

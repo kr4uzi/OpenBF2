@@ -1,4 +1,4 @@
-#line 1 "Physics/HeightmapEditable.cpp"
+/* RECON: partial 33:3689 */ #line 1 "Physics/HeightmapEditable.cpp"
  
  
 
@@ -37,7 +37,7 @@ HeightmapEditable::HeightmapEditable()
  
  
 HeightmapEditable::~HeightmapEditable()
-{
+/* RECON: different 33:21713 33:27837 33:32901 */ {
 }
 
  
@@ -57,7 +57,7 @@ IBase* HeightmapEditable::create(unsigned int iid, IBase* outer)
 
  
 
-void HeightmapEditable::addRef() { ++m_refCount; }
+void HeightmapEditable::addRef() /* RECON: different 33:43501 */ { ++m_refCount; }
 int  HeightmapEditable::getRef() { return m_refCount; }
 
  
@@ -73,7 +73,7 @@ int HeightmapEditable::release()
  
  
 void* HeightmapEditable::queryInterface(unsigned int iid) const
-{
+/* RECON: different 33:43892 */ {
     HeightmapEditable* self = const_cast<HeightmapEditable*>(this);
     if (iid == IID_IHeightmapEditable)
         return static_cast<IHeightmapEditable*>(self);
@@ -91,7 +91,7 @@ void* HeightmapEditable::queryInterface(unsigned int iid) const
  
  
 bool HeightmapEditable::loadHeightData(const std::string& name)
-{
+/* RECON: different 33:66469 */ {
     Heightmap::loadHeightData(name);
 
     if (m_editBuffer)
@@ -106,7 +106,7 @@ bool HeightmapEditable::loadHeightData(const std::string& name)
  
  
 bool HeightmapEditable::saveHeightData(const std::string& name) const
-{
+/* RECON: different 33:50189 */ {
     if (!m_heightData)
         return false;
 
@@ -130,7 +130,7 @@ bool HeightmapEditable::saveHeightData(const std::string& name) const
  
  
 bool HeightmapEditable::saveMaterialData(const std::string& name) const
-{
+/* RECON: different 33:32975 */ {
     if (!m_materialData)
         return false;
 
@@ -150,7 +150,7 @@ bool HeightmapEditable::saveMaterialData(const std::string& name) const
  
  
 bool HeightmapEditable::createHeightData(int height)
-{
+/* RECON: different 33:13909 */ {
     if (m_heightData)
         delete[] static_cast<unsigned char*>(m_heightData);
     if (m_editBuffer)
@@ -190,7 +190,7 @@ bool HeightmapEditable::createHeightData(int height)
  
  
 bool HeightmapEditable::createMaterialData(int material)
-{
+/* RECON: different 33:21898 */ {
     if (m_materialData)
         delete[] m_materialData;
 
@@ -217,7 +217,7 @@ void* HeightmapEditable::getHeightData()               { return m_heightData; }
  
  
 void HeightmapEditable::setHeightData(void* data)
-{
+/* RECON: different 33:34152 */ {
     if (m_heightData)
         delete[] static_cast<unsigned char*>(m_heightData);
 
@@ -239,7 +239,7 @@ void HeightmapEditable::setHeightData(void* data)
  
  
 int HeightmapEditable::getHeightFromGrid(int x, int z) const
-{
+/* RECON: different 33:21702 */ {
     if (x < -m_halfSizeX || x > m_halfSizeX)
         return 0;
     if (z < -m_halfSizeZ || z > m_halfSizeZ)
@@ -263,7 +263,7 @@ int HeightmapEditable::getHeightFromGrid(int x, int z) const
  
  
 void HeightmapEditable::setHeight(int x, int z, unsigned short height, int flags)
-{
+/* RECON: different 33:43573 */ {
     const int index = m_halfSizeX + x + m_sizeX * (m_halfSizeZ + z);
     if (m_bitResolution == 8)
     {
@@ -306,7 +306,7 @@ void HeightmapEditable::setHeightRaw(int x, int z, unsigned short height)
  
  
 void HeightmapEditable::addHeight(int x, int z, int delta, int flags)
-{
+/* RECON: different 33:63727 */ {
     int value = getHeightFromGrid(x, z) + delta;
     int ceiling = 0;
     if (m_bitResolution == 8)
@@ -331,7 +331,7 @@ void HeightmapEditable::addHeight(int x, int z, int delta, int flags)
  
  
 void HeightmapEditable::updateQuadtreeAt(int x, int z, unsigned short height)
-{
+/* RECON: different 33:57456 */ {
     const int shift = m_bitResolution - 8;
     const unsigned char value =
         static_cast<unsigned char>(((1 << shift) + height - 1) >> shift);
@@ -366,7 +366,7 @@ void HeightmapEditable::setWorldScaledHeightInWorldCoords(float x, float z, floa
  
  
 void HeightmapEditable::setHeightInLocalCoords(float x, float z, float height, int flags)
-{
+/* RECON: different 33:63526 */ {
 #if DEDICATED && !defined(_MSC_VER)
      
      

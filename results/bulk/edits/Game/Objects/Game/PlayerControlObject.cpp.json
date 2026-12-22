@@ -35,6 +35,26 @@
     {
       "new": "    int r = m_refCount; --r; m_refCount = r;\n",
       "old": "    const int r = --m_refCount;\n"
+    },
+    {
+      "new": "    if (m_firstGhost == true)\n    {\n",
+      "old": "    if (m_firstGhost)\n    {\n"
+    },
+    {
+      "new": "    for (int slot = 0; slot < 3; ++slot)\n",
+      "old": "    for (int slot = 0; slot != 3; ++slot)\n"
+    },
+    {
+      "new": "    if (m_isDucking == ducking)\n        return;                                           \n",
+      "old": "    if (ducking == m_isDucking)\n        return;                                           \n"
+    },
+    {
+      "new": "    Vec3 start(position);\n    start.y += extent;\n",
+      "old": "    const Vec3 start(position.x, position.y + extent, position.z);\n"
+    },
+    {
+      "new": "            start, down, &pred, false, false, true, false, 0) == true)\n    {\n        hitPoint.y += extent;\n        if (std::fabs(position.y - hitPoint.y) < 1.0f)\n            object->setAbsolutePosition(hitPoint);\n",
+      "old": "            start, down, &pred, false, false, true, false, 0))\n    {\n#if DEDICATED && !defined(_MSC_VER)\n        if (soldier_input_arithmetic::snapWheel(position.y,extent,hitPoint.y))\n#else\n        hitPoint.y += extent;\n        if (std::fabs(position.y - hitPoint.y) < 1.0f)\n#endif\n            object->setAbsolutePosition(hitPoint);\n"
     }
   ],
   "version": 1

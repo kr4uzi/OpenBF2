@@ -1,4 +1,4 @@
-#line 1 "Game/Objects/Game/Trigger.cpp"
+/* RECON: partial 33:1661 */ #line 1 "Game/Objects/Game/Trigger.cpp"
  
 
 #include "Trigger.h"
@@ -78,7 +78,7 @@ IObject* TriggerTemplate::createObject() const
 
  
 void TriggerTemplate::setChance(float chance)
-{
+/* RECON: different 33:43124 */ {
     if (chance < 0.0f)
         m_chance = 0.0f;
     else if (chance > 1.0f)
@@ -99,7 +99,7 @@ int  TriggerTemplate::release()
     if (r == 0) delete this;
     return r;
 }
-void* TriggerTemplate::queryInterface(unsigned int iid) const { return BundleTemplate::queryInterface(iid); }
+void* TriggerTemplate::queryInterface(unsigned int iid) const /* RECON: different 33:15711 */ { return BundleTemplate::queryInterface(iid); }
 
  
 
@@ -108,7 +108,7 @@ void* TriggerTemplate::queryInterface(unsigned int iid) const { return BundleTem
  
 Trigger::Trigger(const TriggerTemplate* objectTemplate)
     : Bundle(objectTemplate)
-{
+/* RECON: different 33:19767 33:64485 */ {
     m_refCount = 1;                                   
     m_template = objectTemplate;                      
     m_lastTestTick = 0;                               
@@ -122,7 +122,7 @@ Trigger::Trigger(const TriggerTemplate* objectTemplate)
  
  
 Trigger::~Trigger()
-{
+/* RECON: different 33:10572 33:46210 33:66351 */ {
     if (triggerManager)
         triggerManager->removeTrigger(this);
      
@@ -153,7 +153,7 @@ void* Trigger::queryInterface(unsigned int iid) const
  
  
 void Trigger::init()
-{
+/* RECON: different 33:65091 */ {
     Bundle::init();
     if (triggerManager)
         triggerManager->addTrigger(this);
@@ -172,7 +172,7 @@ float Trigger::getRadius() const { return m_template->getRadius(); }
  
  
 bool Trigger::isInArea(const Vec3& point) const
-{
+/* RECON: unverified */ {
     const Vec3& position = getAbsolutePosition();
 #if DEDICATED && !defined(_MSC_VER)
     const __typeof__(trigger_arithmetic::distance(position,point)) distance = trigger_arithmetic::distance(position,point);
@@ -189,7 +189,7 @@ bool Trigger::isInArea(const Vec3& point) const
  
  
 bool Trigger::isValid()
-{
+/* RECON: different 33:55715 */ {
     if (m_effectors.empty())
         return false;
     return gameLogic->isServer() || !_bool158;
@@ -199,7 +199,7 @@ bool Trigger::isValid()
  
 namespace {
 inline unsigned int lehmerStep(unsigned int x, unsigned int factor)
-{
+/* RECON: unverified */ {
      
     const unsigned int lo = (x & 0xFFFFu) * factor;              
      
@@ -215,7 +215,7 @@ inline unsigned int lehmerStep(unsigned int x, unsigned int factor)
 }  
 
 bool Trigger::tryRandomTrigger(float chance)
-{
+/* RECON: different 33:30136 */ {
 #if DEDICATED && !defined(_MSC_VER)
     if (chance >= 1.0f)  
 #else
@@ -234,7 +234,7 @@ bool Trigger::tryRandomTrigger(float chance)
  
  
 void Trigger::findEffectors()
-{
+/* RECON: different 33:44143 */ {
     _bool158 = false;
     if (!triggerableManager)
         Debug(static_cast<DebugType>(6), "Game/Objects/Game/Trigger.cpp", 61, "")
@@ -262,7 +262,7 @@ void Trigger::findEffectors()
 
  
 void getAllPlayers(IObject* object, std::list<IPlayer*>& players)
-{
+/* RECON: different 33:65100 */ {
     IPlayerControlObject* control = static_cast<IPlayerControlObject*>(object->queryInterface(IID_IPlayerControlObject));
     if (control)
     {
@@ -279,10 +279,11 @@ class PCOWithPlayerPredicator : public ObjectPredicator
 {
 public:
     virtual bool predicate(IObject* object)
-    {
+    /* RECON: different 33:41927 */ {
         std::list<IPlayer*> players;
         getAllPlayers(object, players);
-        return players.size() > 0;
+        const bool hasPlayers = players.size() > 0;
+        return hasPlayers;
     }
     virtual unsigned int getFlags() const { return 0; }
     virtual bool performCulling(IObject*) { return true; }
@@ -290,7 +291,7 @@ public:
 
  
 bool Trigger::checkTriggerArea()
-{
+/* RECON: different 33:56614 */ {
     PCOWithPlayerPredicator predicator;
     const Vec3& position = getAbsolutePosition();
     objectManager->getObjectsFromGrid(position, m_template->m_radius, m_objectsInArea, &predicator);
@@ -300,7 +301,7 @@ bool Trigger::checkTriggerArea()
  
  
 void Trigger::updateOnEvent(TriggerType type, IBase* source)
-{
+/* RECON: different 33:11795 */ {
 #if DEDICATED && !defined(_MSC_VER)
     const float ticks=((float)((static_cast<unsigned int>(WorldPref::getTickCount())
         - static_cast<unsigned int>(m_lastTriggerTick))));
@@ -335,7 +336,7 @@ void Trigger::updateOnEvent(TriggerType type, IBase* source)
  
  
 void Trigger::updateOnTime()
-{
+/* RECON: different 33:47616 */ {
     if (!m_lastTestTick)
         m_lastTestTick = WorldPref::getTickCount();
 #if DEDICATED && !defined(_MSC_VER)
@@ -392,7 +393,7 @@ void Trigger::updateOnTime()
  
  
 void Trigger::handleTrigger(IPlayer* player, const Vec3& position)
-{
+/* RECON: different 33:29483 */ {
     const int ticks = static_cast<int>(static_cast<unsigned int>(WorldPref::getTickCount())
         - static_cast<unsigned int>(m_lastTestTick));
     if (ticks <= 0)
@@ -450,14 +451,14 @@ void Trigger::executeTrigger(IBase* source, const Vec3& position, int effectorIn
                     static_cast<TemplateMessage>(0), static_cast<IPlayer*>(source), position);
         }
     }
-    WorldPref::getTickCount();
-    WorldPref::getTickTime();
+    const float elapsed = static_cast<float>(WorldPref::getTickCount()) * WorldPref::getTickTime();
+    (void)elapsed;
     m_lastTriggerTick = WorldPref::getTickCount();
 }
 
  
 bool TriggerTemplate::makeScript(io::IStream* stream)
-{
+/* RECON: different 33:15400 */ {
     if (!BundleTemplate::makeScript(stream)) return false;
     std::ostringstream out;
     out << "ObjectTemplate.triggerId " << m_triggerId << std::endl;

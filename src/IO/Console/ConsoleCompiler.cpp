@@ -1,4 +1,4 @@
-#line 1 "IO/Console/ConsoleCompiler.cpp"
+/* RECON: partial 33:4528 */ #line 1 "IO/Console/ConsoleCompiler.cpp"
  
  
 #include "ConsoleCompiler.h"
@@ -11,7 +11,7 @@ namespace dice { namespace hfe { namespace io {
 ConsoleCompiler::ConsoleCompiler(const std::string& fileName, bool writing)
     : m_file(new File(fileName, static_cast<FileMode>(writing ? 0 : 2),
                       static_cast<FileAccess>(writing ? 2 : 0), 0))
-{
+/* RECON: different 33:50666 33:64747 */ {
 }
 
 ConsoleCompiler::~ConsoleCompiler()
@@ -23,7 +23,7 @@ ConsoleCompiler::~ConsoleCompiler()
  
  
 void ConsoleCompiler::setWorkingDir(const std::string& directory)
-{
+/* RECON: different 33:17660 */ {
     const int size = static_cast<int>(directory.size());
     m_file->write("W", 1);
     m_file->write(size);
@@ -50,7 +50,7 @@ void ConsoleCompiler::addLine(const std::string& line)
  
  
 void ConsoleCompiler::executeCompiled()
-{
+/* RECON: different 33:53042 */ {
     char buffer[1024];
     char tag;
     int size;

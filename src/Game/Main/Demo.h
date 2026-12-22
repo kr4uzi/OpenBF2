@@ -1,4 +1,4 @@
-#line 1 "Game/Main/Demo.h"
+/* RECON: partial */ #line 1 "Game/Main/Demo.h"
  
  
  
@@ -54,7 +54,7 @@ public:
     void addPlayerInput(const io::PlayerInput&);
     void visualUpdate(float, float, float, int);                 
     bool allowRendering() const;                                 
-    DemoRecorder* recorder() const { return demoRecorder; }      
+    DemoRecorder* recorder() const /* RECON: unverified */ { return demoRecorder; }      
     io::IStream* openFileForWriting(const char*);                  
 
      

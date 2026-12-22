@@ -1,4 +1,4 @@
-#line 1 "Game/Objects/Base/CameraShakeArithmetic.h"
+/* RECON: partial */ #line 1 "Game/Objects/Base/CameraShakeArithmetic.h"
  
  
 #pragma once
@@ -11,7 +11,7 @@ struct ExplosionShake { float remaining; float amplitude; float argument; };
  
  
 inline float closeVehicleStrength(const Vec3& own,const Vec3& other,float range)
-{
+/* RECON: unverified */ {
     const float x=(((other.x))-((own.x))),y=(((other.y))-((own.y)));
     const float z=(((other.z))-((own.z)));
     ((float)(x));const float xx=((x)*(x));
@@ -22,12 +22,12 @@ inline float closeVehicleStrength(const Vec3& own,const Vec3& other,float range)
 }
  
 inline float speed(const Vec3& velocity)
-{
+/* RECON: unverified */ {
     return sqrtf((((((((velocity.x))*((velocity.x))))+((((velocity.y))*((velocity.y))))))+((((velocity.z))*((velocity.z))))));
 }
  
 inline float speedAmplitude(float speed, float start, float maximum, float amplitude)
-{
+/* RECON: unverified */ {
     const float range = (((maximum))-((start)));
     float scale = (1);
     if (((range)>((0))))
@@ -43,7 +43,7 @@ inline float speedAmplitude(float speed, float start, float maximum, float ampli
  
  
 inline float advancePhase(float phase, float deltaTime, float frequency)
-{
+/* RECON: unverified */ {
     const float next = (((((deltaTime))*((frequency))))+((phase)));
     float result = ((float)(next));
     if (((next)>((1))))
@@ -55,7 +55,7 @@ inline float advancePhase(float phase, float deltaTime, float frequency)
  
 inline ExplosionShake explosionShake(float remaining, float deltaTime, float shakeTime,
                                      float amplitude, float magnitude, float twoPi, float frequency)
-{
+/* RECON: unverified */ {
     const float left = (((remaining))-((deltaTime)));
     const float progress = (((1.0f))-(((left)/((shakeTime)))));
     { ExplosionShake ret_={((float)(left)),

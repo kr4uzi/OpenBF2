@@ -1,4 +1,4 @@
-#line 1 "Game/Common/PlayerAction.h"
+/* RECON: partial */ #line 1 "Game/Common/PlayerAction.h"
  
  
 
@@ -19,7 +19,7 @@ ActionAxisResult convertAxisToInternalResolution(float value);
 class PlayerAction                            
 {
 public:
-    PlayerAction() {}                         
+    PlayerAction() /* RECON: unverified */ {}                         
                                               
                                               
 

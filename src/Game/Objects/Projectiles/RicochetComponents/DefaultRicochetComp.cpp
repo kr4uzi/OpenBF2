@@ -1,4 +1,4 @@
-#line 1 "Game/Objects/Projectiles/RicochetComponents/DefaultRicochetComp.cpp"
+/* RECON: partial 33:2600 */ #line 1 "Game/Objects/Projectiles/RicochetComponents/DefaultRicochetComp.cpp"
  
 
 #include "DefaultRicochetComp.h"
@@ -36,7 +36,7 @@ namespace {
 int g_ricochetRandomState = 0;                                  
 
 unsigned int ricochetRandomHalfStep(unsigned int value, int factor, bool maskHigh)
-{
+/* RECON: unverified */ {
      
      
         const unsigned int low = (value & 0xFFFFu) * static_cast<unsigned int>(factor);
@@ -50,7 +50,7 @@ unsigned int ricochetRandomHalfStep(unsigned int value, int factor, bool maskHig
 }
 
 int ricochetRandomStep(int seed)
-{
+/* RECON: unverified */ {
     return static_cast<int>(ricochetRandomHalfStep(ricochetRandomHalfStep(
         static_cast<unsigned int>(seed), 24112, true), 26143, false));
 }
@@ -61,7 +61,7 @@ int ricochetRandomStep(int seed)
 const float kRicochetConeScale = 0.2f;
 
 RandomSample ricochetRandomDeviation(int state)
-{
+/* RECON: unverified */ {
     const float raw = static_cast<float>(((state >> 7) | 1) + 1);
 #if DEDICATED
      
@@ -79,20 +79,20 @@ RandomSample ricochetRandomDeviation(int state)
 DefaultRicochetComp::DefaultRicochetComp(DefaultRicochetCompTemplate* objectTemplate)
     : m_refCount(1)
     , m_template(objectTemplate)
-{
+/* RECON: different 33:24661 33:32653 */ {
     ProjectileComp::m_refCount = 1;
     m_object = 0;
     m_initObject = 0;
 }
 
  
-DefaultRicochetComp::~DefaultRicochetComp() {}
+DefaultRicochetComp::~DefaultRicochetComp() /* RECON: different 33:23709 33:26912 33:29352 */ {}
 
 void DefaultRicochetComp::addRef() { ++m_refCount; }
 int  DefaultRicochetComp::getRef() { return m_refCount; }
 
 int DefaultRicochetComp::release()
-{
+/* RECON: different 33:48520 */ {
     const int remaining = m_refCount - 1;
     const bool last = (m_refCount == 1);
     m_refCount = remaining;
@@ -102,7 +102,7 @@ int DefaultRicochetComp::release()
 }
 
 void* DefaultRicochetComp::queryInterface(unsigned int iid) const
-{
+/* RECON: different 33:52577 */ {
     DefaultRicochetComp* const self = const_cast<DefaultRicochetComp*>(this);
 
     if (iid == IID_IBase || iid == IID_IObjectComponent)
@@ -134,7 +134,7 @@ bool DefaultRicochetComp::ricochet(const Vec3& impactOffset,
                                    float& lastRicochetTime,
                                    Vec3& ricochetWorldPosition,
                                    float& currentDamage)
-{
+/* RECON: different 33:18295 */ {
     IObject* const projectile = m_initObject;
 
      
@@ -323,7 +323,7 @@ int DefaultRicochetCompTemplate::release()
 }
 
 void* DefaultRicochetCompTemplate::queryInterface(unsigned int iid) const
-{
+/* RECON: different 33:32135 */ {
     DefaultRicochetCompTemplate* const self =
         const_cast<DefaultRicochetCompTemplate*>(this);
     if (iid == IID_IBase
@@ -362,7 +362,7 @@ void* DefaultRicochetCompTemplate::queryImplementation(unsigned int classId)
 }
 
 bool DefaultRicochetCompTemplate::makeScript(io::IStream* stream)
-{
+/* RECON: different 33:37654 */ {
     std::ostringstream script;
     const std::string text = script.str();
     return stream->write(text.c_str(), static_cast<unsigned int>(text.length())) == text.length();
@@ -371,3 +371,5 @@ bool DefaultRicochetCompTemplate::makeScript(io::IStream* stream)
 }  
 }  
 }  
+/* RECON: missing 33:33632 dice::hfe::world::IProjectileRicochetComp::~IProjectileRicochetComp */
+/* RECON: missing 33:42466 dice::hfe::world::IProjectileRicochetComp::~IProjectileRicochetComp */

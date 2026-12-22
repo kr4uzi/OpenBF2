@@ -1,4 +1,4 @@
-#line 1 "Game/Objects/RotationalBundleTemplate.cpp"
+/* RECON: partial 33:1826 */ #line 1 "Game/Objects/RotationalBundleTemplate.cpp"
  
 
 #include "RotationalBundleTemplate.h"
@@ -21,7 +21,7 @@ namespace world {
 #if !DEDICATED
 namespace {
 void storeRotationVector(Vec3& destination, const Vec3& value)
-{
+/* RECON: unverified */ {
 #if defined(BF2X87_NATIVE_EXTENDED)
     volatile
 #endif
@@ -37,7 +37,7 @@ void storeRotationVector(Vec3& destination, const Vec3& value)
     destination.z = ((float)(z));
 }
 void storeRegulation(Vec2& destination, const Vec2& value)
-{
+/* RECON: unverified */ {
 #if defined(BF2X87_NATIVE_EXTENDED)
     volatile
 #endif
@@ -50,37 +50,37 @@ void storeRegulation(Vec2& destination, const Vec2& value)
 }
  
 void RotationalBundleTemplate::setMinRotation(const Vec3& value)
-{ storeRotationVector(m_minRotation, value); }
+/* RECON: unverified */ { storeRotationVector(m_minRotation, value); }
  
 void RotationalBundleTemplate::setPivotPosition(const Vec3& value)
-{ storeRotationVector(m_pivotPosition, value); }
+/* RECON: unverified */ { storeRotationVector(m_pivotPosition, value); }
  
 void RotationalBundleTemplate::setMaxSpeed(const Vec3& value)
-{ storeRotationVector(m_maxSpeed, value); }
+/* RECON: unverified */ { storeRotationVector(m_maxSpeed, value); }
  
 void RotationalBundleTemplate::setMaxResetSpeed(const Vec3& value)
-{ storeRotationVector(m_maxResetSpeed, value); }
+/* RECON: unverified */ { storeRotationVector(m_maxResetSpeed, value); }
  
 void RotationalBundleTemplate::setDeAcceleration(const Vec3& value)
-{ storeRotationVector(m_deAcceleration, value); }
+/* RECON: unverified */ { storeRotationVector(m_deAcceleration, value); }
  
 void RotationalBundleTemplate::setContinousRotationSpeed(const Vec3& value)
-{ storeRotationVector(m_continousRotationSpeed, value); }
+/* RECON: unverified */ { storeRotationVector(m_continousRotationSpeed, value); }
  
 void RotationalBundleTemplate::setRegulateYaw(const Vec2& value)
-{ storeRegulation(m_regulateYaw, value); }
+/* RECON: unverified */ { storeRegulation(m_regulateYaw, value); }
  
 void RotationalBundleTemplate::setRegulatePitch(const Vec2& value)
-{ storeRegulation(m_regulatePitch, value); }
+/* RECON: unverified */ { storeRegulation(m_regulatePitch, value); }
  
 void RotationalBundleTemplate::setRegulateRoll(const Vec2& value)
-{ storeRegulation(m_regulateRoll, value); }
+/* RECON: unverified */ { storeRegulation(m_regulateRoll, value); }
 #endif
 
  
  
 RotationalBundleTemplate::RotationalBundleTemplate()
-{
+/* RECON: different 33:16958 33:58730 */ {
     m_minRotation.x = 0.0f;  m_minRotation.y = 0.0f;  m_minRotation.z = 0.0f;
     m_maxRotation.x = 0.0f;  m_maxRotation.y = 0.0f;  m_maxRotation.z = 0.0f;
     m_pivotPosition.x = 0.0f; m_pivotPosition.y = 0.0f; m_pivotPosition.z = 0.0f;
@@ -149,7 +149,7 @@ IObject* RotationalBundleTemplate::createObject() const { return new RotationalB
  
  
 bool RotationalBundleTemplate::makeScript(io::IStream* stream)
-{
+/* RECON: different 33:63414 */ {
     if (!BundleTemplate::makeScript(stream)) return false;
     std::ostringstream out;
     const float epsilon = 1.1920929e-7f;
@@ -215,11 +215,11 @@ void RotationalBundleTemplate::setInputToPitch(io::PlayerInputMap input) { m_inp
  
 void RotationalBundleTemplate::setInputToRoll(io::PlayerInputMap input) { m_inputToRoll = input; }
  
-void RotationalBundleTemplate::setAcceleration(const Vec3& acceleration) { m_acceleration = acceleration; }
+void RotationalBundleTemplate::setAcceleration(const Vec3& acceleration) /* RECON: different 33:38018 */ { m_acceleration = acceleration; }
 
  
 bool RotationalBundleTemplate::getPotentiallyMouseControlled()
-{
+/* RECON: different 33:49325 */ {
     return static_cast<unsigned int>(m_inputToYaw) - 1u < 2u ||
            static_cast<unsigned int>(m_inputToPitch) - 1u < 2u ||
            static_cast<unsigned int>(m_inputToRoll) - 1u < 2u ||

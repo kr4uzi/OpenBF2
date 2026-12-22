@@ -1,4 +1,4 @@
-#line 1 "Game/GameEvents/VoipOnOffEvent.h"
+/* RECON: partial */ #line 1 "Game/GameEvents/VoipOnOffEvent.h"
 #ifndef GAME_GAMEEVENTS_VOIPONOFFEVENT_H
 #define GAME_GAMEEVENTS_VOIPONOFFEVENT_H
 
@@ -17,10 +17,10 @@ public:
         : GameEvent()
         , m_playerId(static_cast<unsigned char>(playerId))
         , m_voipEnabled(voipEnabled)
-    {
+    /* RECON: unverified */ {
     }
-    VoipOnOffEvent() : m_playerId(0), m_voipEnabled(false) {}
-    virtual ~VoipOnOffEvent() {}
+    VoipOnOffEvent() : m_playerId(0), m_voipEnabled(false) /* RECON: unverified */ {}
+    virtual ~VoipOnOffEvent() /* RECON: different 33:37754 33:61823 */ {}
 
     virtual int getType() const { return GEVoipOnOff; }
     virtual void logInfo(bool, int);

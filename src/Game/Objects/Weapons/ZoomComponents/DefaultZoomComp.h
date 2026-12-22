@@ -1,4 +1,4 @@
-#line 1 "Game/Objects/Weapons/ZoomComponents/DefaultZoomComp.h"
+/* RECON: partial */ #line 1 "Game/Objects/Weapons/ZoomComponents/DefaultZoomComp.h"
  
  
  
@@ -35,19 +35,19 @@ public:
     void setZoomDelay(float value);
     void setChangeFovDelay(float value);
 
-    float getZoomDelay() const { return m_zoomDelay; }
-    int getZoomDelayInTicks() const { return m_zoomDelayInTicks; }
-    void setZoomLod(int value) { m_zoomLod = value; }
-    int getZoomLod() const { return m_zoomLod; }
-    void setZoomOutAfterFire(bool value) { m_zoomOutAfterFire = value; }
-    bool getZoomOutAfterFire() const { return m_zoomOutAfterFire; }
-    float getChangeFovDelay() const { return m_changeFovDelay; }
-    int getChangeFovDelayInTicks() const { return m_changeFovDelayInTicks; }
-    void setMouseSpeedMod(float value) { m_mouseSpeedMod = value; }
-    float getMouseSpeedMod() const { return m_mouseSpeedMod; }
-    void setDisableMuzzleWhenZoomed(bool value) { m_disableMuzzleWhenZoomed = value; }
-    bool getDisableMuzzleWhenZoomed() const { return m_disableMuzzleWhenZoomed; }
-    const std::vector<float>& getZoomFactors() const { return m_zoomFactors; }
+    float getZoomDelay() const /* RECON: unverified */ { return m_zoomDelay; }
+    int getZoomDelayInTicks() const /* RECON: unverified */ { return m_zoomDelayInTicks; }
+    void setZoomLod(int value) /* RECON: unverified */ { m_zoomLod = value; }
+    int getZoomLod() const /* RECON: unverified */ { return m_zoomLod; }
+    void setZoomOutAfterFire(bool value) /* RECON: unverified */ { m_zoomOutAfterFire = value; }
+    bool getZoomOutAfterFire() const /* RECON: unverified */ { return m_zoomOutAfterFire; }
+    float getChangeFovDelay() const /* RECON: unverified */ { return m_changeFovDelay; }
+    int getChangeFovDelayInTicks() const /* RECON: unverified */ { return m_changeFovDelayInTicks; }
+    void setMouseSpeedMod(float value) /* RECON: unverified */ { m_mouseSpeedMod = value; }
+    float getMouseSpeedMod() const /* RECON: unverified */ { return m_mouseSpeedMod; }
+    void setDisableMuzzleWhenZoomed(bool value) /* RECON: unverified */ { m_disableMuzzleWhenZoomed = value; }
+    bool getDisableMuzzleWhenZoomed() const /* RECON: unverified */ { return m_disableMuzzleWhenZoomed; }
+    const std::vector<float>& getZoomFactors() const /* RECON: unverified */ { return m_zoomFactors; }
 
 private:
       volatile int m_refCount;

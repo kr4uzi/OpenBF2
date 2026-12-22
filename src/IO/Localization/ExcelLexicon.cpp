@@ -1,4 +1,4 @@
-#line 1 "IO/Localization/ExcelLexicon.cpp"
+/* RECON: partial 33:4574 */ #line 1 "IO/Localization/ExcelLexicon.cpp"
  
 
 #include "ExcelLexicon.h"
@@ -22,13 +22,13 @@ ExcelLexicon::ExcelLexicon()
     : m_refCount(1)
     , m_default()                
     , m_strings(4711)            
-{
+/* RECON: different 33:18477 33:34581 */ {
 }
 
  
  
 ExcelLexicon::~ExcelLexicon()
-{
+/* RECON: different 33:31452 33:40387 33:49404 */ {
 }
 
  
@@ -48,7 +48,7 @@ int ExcelLexicon::getRef()
  
  
 int ExcelLexicon::release()
-{
+/* RECON: different 33:49510 */ {
     const int count = m_refCount - 1;
     const bool dead = (m_refCount == 1);
     m_refCount = count;
@@ -73,7 +73,7 @@ void* ExcelLexicon::queryInterface(unsigned int iid) const
  
  
 bool ExcelLexicon::load(const std::string& filename)
-{
+/* RECON: different 33:15747 */ {
     File file;
     if (!file.open(filename, FILEMODE_READ, static_cast<FileAccess>(0), 0))
         return false;
@@ -140,7 +140,7 @@ bool ExcelLexicon::load(const std::string& filename)
 
  
 std::wstring ExcelLexicon::getString(const std::string& key) const
-{
+/* RECON: different 33:57904 */ {
     const std::string upper = getUpperCase(key);
 
     std::wstring found;
@@ -152,7 +152,7 @@ std::wstring ExcelLexicon::getString(const std::string& key) const
 
  
 IBase* ExcelLexicon::create(unsigned int iid, IBase* outer)
-{
+/* RECON: different 33:54337 */ {
     if (outer != 0)
         return 0;
 

@@ -1,4 +1,4 @@
-#line 1 "External/GameSpy/gp/gpiTransfer.c"
+/* RECON: partial 33:5349 */ #line 1 "External/GameSpy/gp/gpiTransfer.c"
 /*
 gpiTransfer.c
 GameSpy Presence SDK 
@@ -87,7 +87,7 @@ gpiFinishTransferMessage(
 GPResult gpiInitTransfers(
   GPConnection * connection
 )
-{
+/* RECON: different 33:42980 */ {
 	GPIConnection * iconnection = (GPIConnection*)*connection;
 
 	iconnection->transfers = ArrayNew(sizeof(GPITransfer), 0, gpiTransferFree);
@@ -100,7 +100,7 @@ GPResult gpiInitTransfers(
 void gpiCleanupTransfers(
   GPConnection * connection
 )
-{
+/* RECON: different 33:25919 */ {
 	GPIConnection * iconnection = (GPIConnection*)*connection;
 
 	// Free the transfers.
@@ -119,7 +119,7 @@ static GPResult gpiNewTransfer
   GPProfile profile,
   GPIBool sender
 )
-{
+/* RECON: different 33:5352 */ {
 	GPIConnection * iconnection = (GPIConnection*)*connection;
 	GPITransfer transferTemp;
 
@@ -178,7 +178,7 @@ static GPResult gpiNewReceiverTransfer
   GPProfile profile,
   GPITransferID * transferID
 )
-{
+/* RECON: unverified */ {
 #ifdef WIN32
 	char buffer[FILENAME_MAX];
 #endif
@@ -202,7 +202,7 @@ void gpiFreeTransfer
   GPConnection * connection,
   GPITransfer * transfer
 )
-{
+/* RECON: different 33:64576 */ {
 	GPIConnection * iconnection = (GPIConnection*)*connection;
 	int pos;
 
@@ -267,7 +267,7 @@ GPIFile * gpiAddFileToTransfer
   const char * path,
   const char * name
 )
-{
+/* RECON: different 33:18065 */ {
 	GPIFile file;
 	char * str;
 
@@ -327,7 +327,7 @@ static GPResult gpiSendTransferRequest
   GPConnection * connection,
   GPITransfer * transfer
 )
-{
+/* RECON: unverified */ {
 	char buffer[32];
 	GPIFile * file;
 	int i;
@@ -374,7 +374,7 @@ static GPITransfer * gpiFindTransferByTransferID
   GPConnection * connection,
   GPITransferID * transferID
 )
-{
+/* RECON: unverified */ {
 	GPIConnection * iconnection = (GPIConnection*)*connection;
 	int i;
 	int num;
@@ -396,7 +396,7 @@ GPITransfer * gpiFindTransferByLocalID
   GPConnection * connection,
   int localID
 )
-{
+/* RECON: different 33:68245 */ {
 	GPIConnection * iconnection = (GPIConnection*)*connection;
 	int i;
 	int num;
@@ -419,7 +419,7 @@ int gpiGetTransferLocalIDByIndex
   GPConnection * connection,
   int index
 )
-{
+/* RECON: different 33:65996 */ {
 	GPIConnection * iconnection = (GPIConnection*)*connection;
 	GPITransfer * transfer;
 	int num;
@@ -477,7 +477,7 @@ static GPIBool gpiHandleSendRequest
   const char * buffer,
   int bufferLen
 )
-{
+/* RECON: unverified */ {
 	GPIConnection * iconnection = (GPIConnection*)*connection;
 	GPITransfer * transfer;
 	GPIFile * file;
@@ -612,7 +612,7 @@ static GPIBool gpiHandleSendReply
   const char * buffer,
   int bufferLen
 )
-{
+/* RECON: unverified */ {
 	GPIConnection * iconnection = (GPIConnection*)*connection;
 	GPTransferCallbackArg * arg;
 	char intValue[16];
@@ -677,7 +677,7 @@ static GPIBool gpiHandleBegin
   GPITransfer * transfer,
   const char * headers
 )
-{
+/* RECON: unverified */ {
 	GPIConnection * iconnection = (GPIConnection*)*connection;
 	GPTransferCallbackArg * arg;
 	GPIFile * file;
@@ -794,7 +794,7 @@ static GPIBool gpiHandleEnd
   GPITransfer * transfer,
   const char * headers
 )
-{
+/* RECON: unverified */ {
 	GPIConnection * iconnection = (GPIConnection*)*connection;
 	GPTransferCallbackArg * arg;
 	GPIFile * file;
@@ -970,7 +970,7 @@ static GPIBool gpiHandleData
   const char * buffer,
   int bufferLen
 )
-{
+/* RECON: unverified */ {
 	GPIConnection * iconnection = (GPIConnection*)*connection;
 	GPTransferCallbackArg * arg;
 	GPIFile * file;
@@ -1103,7 +1103,7 @@ static GPIBool gpiHandleSkip
   GPITransfer * transfer,
   const char * headers
 )
-{
+/* RECON: unverified */ {
 	GPIConnection * iconnection = (GPIConnection*)*connection;
 	GPTransferCallbackArg * arg;
 	GPIFile * file;
@@ -1198,7 +1198,7 @@ static GPIBool gpiHandleTransferThrottle
   GPITransfer * transfer,
   const char * headers
 )
-{
+/* RECON: unverified */ {
 	GPIConnection * iconnection = (GPIConnection*)*connection;
 	int throttle;
 	char intValue[16];
@@ -1245,7 +1245,7 @@ static GPIBool gpiHandleTransferCancel
   GPConnection * connection,
   GPITransfer * transfer
 )
-{
+/* RECON: unverified */ {
 	GPIConnection * iconnection = (GPIConnection*)*connection;
 	GPTransferCallbackArg * arg;
 
@@ -1275,7 +1275,7 @@ static GPIBool gpiHandleTransferKeepalive
   GPConnection * connection,
   GPITransfer * transfer
 )
-{
+/* RECON: unverified */ {
 	GSI_UNUSED(connection);
 	GSI_UNUSED(transfer);
 
@@ -1290,7 +1290,7 @@ static GPResult gpiSendFileEnd
   GPITransfer * transfer,
   GPIFile * file
 )
-{
+/* RECON: different 33:5357 */ {
 	CHECK_RESULT(gpiPeerStartTransferMessage(connection, transfer->peer, GPI_BM_FILE_END, (GPITransferID_st)&transfer->transferID));
 
 	// Add the file index.
@@ -1327,7 +1327,7 @@ static GPResult gpiSendFileBegin
   GPITransfer * transfer,
   GPIFile * file
 )
-{
+/* RECON: unverified */ {
 	char buffer[64];
 
 	// Get the file info.
@@ -1350,7 +1350,7 @@ static GPResult gpiSendFileData
   unsigned char * data,
   size_t len
 )
-{
+/* RECON: unverified */ {
 	CHECK_RESULT(gpiPeerStartTransferMessage(connection, transfer->peer, GPI_BM_FILE_DATA, (GPITransferID_st)&transfer->transferID));
 
 	// Add the file index.
@@ -1368,7 +1368,7 @@ GPResult gpiProcessCurrentFile
   GPConnection * connection,
   GPITransfer * transfer
 )
-{
+/* RECON: different 33:68200 */ {
 	GPIConnection * iconnection = (GPIConnection*)*connection;
 	GPIFile * file;
 	GPTransferCallbackArg * arg;
@@ -1608,7 +1608,7 @@ GPResult gpiProcessTransfer
   GPConnection * connection,
   GPITransfer * transfer
 )
-{
+/* RECON: different 33:12057 */ {
 	GPIConnection * iconnection = (GPIConnection*)*connection;
 	int currentFile;
 	int len;
@@ -1723,7 +1723,7 @@ GPResult gpiProcessTransfers
 (
   GPConnection * connection
 )
-{
+/* RECON: different 33:37339 */ {
 	GPIConnection * iconnection = (GPIConnection*)*connection;
 	int len;
 	int i;
@@ -1782,7 +1782,7 @@ void gpiTransferPeerDestroyed
   GPConnection * connection,
   GPIPeer * peer
 )
-{
+/* RECON: different 33:58942 */ {
 	GPIConnection * iconnection = (GPIConnection*)*connection;
 	GPTransferCallbackArg * arg;
 	GPITransfer * transfer;
@@ -1823,7 +1823,7 @@ void gpiTransfersHandlePong
   GPProfile profile,
   GPIPeer * peer
 )
-{
+/* RECON: different 33:20264 */ {
 	GPIConnection * iconnection = (GPIConnection*)*connection;
 	GPITransfer * transfer;
 	int i;
@@ -1922,7 +1922,7 @@ void gpiHandleTransferMessage
   const char * buffer,
   int len
 )
-{
+/* RECON: different 33:47931 */ {
 	char value[64];
 	GPITransferID transferID;
 #ifndef NOFILE

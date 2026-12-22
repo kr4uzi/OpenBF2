@@ -1,4 +1,4 @@
-#line 1 "Game/Python/PythonHost.cpp"
+/* RECON: partial 33:1186 */ #line 1 "Game/Python/PythonHost.cpp"
  
  
  
@@ -117,7 +117,7 @@ public:
 class TemplatePredicator : public world::ObjectPredicator
 {
 public:
-    TemplatePredicator() : m_objectTemplate(0) {}
+    TemplatePredicator() : m_objectTemplate(0) /* RECON: unverified */ {}
 
     virtual bool         predicate(world::IObject* object);
     virtual unsigned int getFlags() const;
@@ -181,20 +181,20 @@ public:
  
  
 inline PyObject* pyHostPlayerClass()
-{
+/* RECON: unverified */ {
     return pyHostData()->m_playerConvFunc;                       
 }
 
  
  
 PyObject* pyHostObjectClass()
-{
+/* RECON: unverified */ {
     return pyHostData()->m_objectClass;
 }
 
  
 PyRef::~PyRef()
-{
+/* RECON: unverified */ {
     Py_XDECREF(m_obj);
 }
 
@@ -227,7 +227,7 @@ PyObject* to_py(const Vec3& v)
 
  
 PyObject* to_py(const std::vector<int>& v)
-{
+/* RECON: unverified */ {
     PyObject* t = PyTuple_New((int)v.size());
     int i = 0;
     for (std::vector<int>::const_iterator it = v.begin(); it != v.end(); ++it)
@@ -238,7 +238,7 @@ PyObject* to_py(const std::vector<int>& v)
  
  
 PyObject* to_py(world::IPlayer* player)
-{
+/* RECON: different 33:46337 */ {
      
      
      
@@ -277,7 +277,7 @@ PyObject* to_py(world::IPlayer* player)
 
  
 PyObject* to_py(std::map<world::IPlayer*, int> const& m)
-{
+/* RECON: unverified */ {
     PyObject* t = PyTuple_New((int)m.size());
     int i = 0;
     for (std::map<world::IPlayer*, int>::const_iterator it = m.begin(); it != m.end(); ++it)
@@ -293,7 +293,7 @@ PyObject* to_py(std::map<world::IPlayer*, int> const& m)
  
  
 PyObject* to_py(const std::vector<std::vector<int> >& v)
-{
+/* RECON: unverified */ {
     PyObject* t = PyTuple_New((int)v.size());
     int i = 0;
     for (std::vector<std::vector<int> >::const_iterator it = v.begin(); it != v.end(); ++it)
@@ -307,7 +307,7 @@ PyObject* to_py(const std::vector<std::vector<int> >& v)
  
  
 PyRef buildArgs(const int& a0)
-{
+/* RECON: unverified */ {
     if (!pythonHost()->isInitialized())
         return PyRef();                          
 
@@ -326,7 +326,7 @@ PyRef buildArgs(const int& a0)
  
  
 PyRef buildArgs(const int& a0, const int& a1)
-{
+/* RECON: unverified */ {
     if (!pythonHost()->isInitialized())
         return PyRef();
 
@@ -342,7 +342,7 @@ PyRef buildArgs(const int& a0, const int& a1)
  
  
 PyRef buildArgs(world::IPlayer* const& a0)
-{
+/* RECON: unverified */ {
     if (!pythonHost()->isInitialized())
         return PyRef();                          
 
@@ -357,7 +357,7 @@ PyRef buildArgs(world::IPlayer* const& a0)
  
  
 PyRef buildArgs(world::IPlayer* const& a0, const int& a1)
-{
+/* RECON: unverified */ {
     if (!pythonHost()->isInitialized())
         return PyRef();
 
@@ -376,7 +376,7 @@ PyRef buildArgs(world::IPlayer* const& a0, const int& a1)
  
 PyRef buildArgs(world::IPlayer* const& a0, world::IPlayer* const& a1, world::IObject* const& a2,
                 world::IObject* const& a3, world::IObject* const& a4)
-{
+/* RECON: unverified */ {
     if (!pythonHost()->isInitialized())
         return PyRef();
 
@@ -396,7 +396,7 @@ PyRef buildArgs(world::IPlayer* const& a0, world::IPlayer* const& a1, world::IOb
  
  
 PyRef buildArgs(const int& a0, const char* const& a1)
-{
+/* RECON: unverified */ {
     if (!pythonHost()->isInitialized())
         return PyRef();
 
@@ -411,7 +411,7 @@ PyRef buildArgs(const int& a0, const char* const& a1)
 
  
 PyRef buildArgs(const int& a0, const std::string& a1)
-{
+/* RECON: unverified */ {
     if (!pythonHost()->isInitialized())
         return PyRef();
 
@@ -430,7 +430,7 @@ PyRef buildArgs(const int& a0, const std::string& a1)
  
  
 PyRef buildArgs(world::IPlayer* const& a0, const int& a1, const int& a2)
-{
+/* RECON: unverified */ {
      
      
     if (!pythonHost()->isInitialized())
@@ -450,7 +450,7 @@ PyRef buildArgs(world::IPlayer* const& a0, const int& a1, const int& a2)
  
  
 PyRef buildArgs(const int& a0, world::IPlayer* const& a1, world::IPlayer* const& a2)
-{
+/* RECON: unverified */ {
     if (!pythonHost()->isInitialized())
         return PyRef();
 
@@ -469,7 +469,7 @@ PyRef buildArgs(const int& a0, world::IPlayer* const& a1, world::IPlayer* const&
  
  
 PyRef buildArgs(Team* const& a0, world::IPlayer* const& a1, world::IPlayer* const& a2)
-{
+/* RECON: unverified */ {
     if (!pythonHost()->isInitialized())
         return PyRef();
 
@@ -488,7 +488,7 @@ PyRef buildArgs(Team* const& a0, world::IPlayer* const& a1, world::IPlayer* cons
  
  
 PyRef buildArgs(const int& a0, const std::string& a1, const std::string& a2, const int& a3)
-{
+/* RECON: unverified */ {
     if (!pythonHost()->isInitialized())
         return PyRef();
 
@@ -505,7 +505,7 @@ PyRef buildArgs(const int& a0, const std::string& a1, const std::string& a2, con
 
  
 PyRef buildArgs(world::IObject* const& a0, const int& a1)
-{
+/* RECON: unverified */ {
     if (!pythonHost()->isInitialized())
         return PyRef();
 
@@ -522,7 +522,7 @@ PyRef buildArgs(world::IObject* const& a0, const int& a1)
  
  
 PyRef buildArgs(const int& a0, world::IPlayer* const& a1, const std::vector<int>& a2)
-{
+/* RECON: unverified */ {
     if (!pythonHost()->isInitialized())
         return PyRef();
 
@@ -538,7 +538,7 @@ PyRef buildArgs(const int& a0, world::IPlayer* const& a1, const std::vector<int>
 
  
 PyRef buildArgs(const int& a0, world::IPlayer* const& a1, const std::vector<std::vector<int> >& a2)
-{
+/* RECON: unverified */ {
     if (!pythonHost()->isInitialized())
         return PyRef();
     PyObject* t = PyTuple_New(3);
@@ -553,7 +553,7 @@ PyRef buildArgs(const int& a0, world::IPlayer* const& a1, const std::vector<std:
  
 PyRef buildArgs(const std::string& a0, const std::string& a1, const int& a2,
                 const int& a3, world::IPlayer* const& a4)
-{
+/* RECON: unverified */ {
     if (!pythonHost()->isInitialized())
         return PyRef();
     PyObject* t = PyTuple_New(5);
@@ -569,7 +569,7 @@ PyRef buildArgs(const std::string& a0, const std::string& a1, const int& a2,
 
  
 PyRef buildArgs(const int& a0, world::IPlayer* const& a1, const std::string& a2)
-{
+/* RECON: unverified */ {
     if (!pythonHost()->isInitialized())
         return PyRef();
     PyObject* t = PyTuple_New(3);
@@ -584,7 +584,7 @@ PyRef buildArgs(const int& a0, world::IPlayer* const& a1, const std::string& a2)
  
  
 PyRef buildArgs(world::IPlayer* const& a0, world::IObject* const& a1)
-{
+/* RECON: unverified */ {
     if (!pythonHost()->isInitialized())
         return PyRef();
 
@@ -598,7 +598,7 @@ PyRef buildArgs(world::IPlayer* const& a0, world::IObject* const& a1)
 }
 
 PyRef buildArgs(world::IPlayer* const& a0, world::IObject* const& a1, const bool& a2)
-{
+/* RECON: unverified */ {
     if (!pythonHost()->isInitialized())
         return PyRef();
 
@@ -617,7 +617,7 @@ PyRef buildArgs(world::IPlayer* const& a0, world::IObject* const& a1, const bool
  
  
 PyRef buildArgs(world::IPlayer* const& a0, world::IObject* const& a1, world::IObject* const& a2)
-{
+/* RECON: unverified */ {
     if (!pythonHost()->isInitialized())
         return PyRef();
 
@@ -634,7 +634,7 @@ PyRef buildArgs(world::IPlayer* const& a0, world::IObject* const& a1, world::IOb
  
  
 PyRef buildArgs(world::IPlayer* const& a0, const bool& a1)
-{
+/* RECON: unverified */ {
     if (!pythonHost()->isInitialized())
         return PyRef();
 
@@ -648,7 +648,7 @@ PyRef buildArgs(world::IPlayer* const& a0, const bool& a1)
 }
 
 PyRef buildArgs(world::IObject* const& a0, world::IPlayer* const& a1)
-{
+/* RECON: unverified */ {
     if (!pythonHost()->isInitialized())
         return PyRef();
 
@@ -664,7 +664,7 @@ PyRef buildArgs(world::IObject* const& a0, world::IPlayer* const& a1)
  
 PyRef buildArgs(world::IPlayer* const& a0, world::IPlayer* const& a1, world::IObject* const& a2,
                 std::map<world::IPlayer*, int> const& a3, world::IObject* const& a4)
-{
+/* RECON: unverified */ {
     if (!pythonHost()->isInitialized())
         return PyRef();
 
@@ -702,7 +702,7 @@ int PythonComp::getRef()
 
  
 int PythonComp::release()
-{
+/* RECON: different 33:62871 */ {
     int remaining = m_refCount; --remaining; m_refCount = remaining;
 
     if (remaining == 0)
@@ -713,7 +713,7 @@ int PythonComp::release()
 
  
 void* PythonComp::queryInterface(unsigned int iid) const
-{
+/* RECON: different 33:27318 */ {
      
      
     if (iid == IID_IBase || iid == world::IID_IObjectComponent)
@@ -756,7 +756,7 @@ static PythonHostData* g_pyHostData = 0;
 static PythonHost g_pythonHost;
 
 PythonHostData* pyHostData()
-{
+/* RECON: different 33:54518 */ {
     return g_pyHostData;
 }
 
@@ -764,7 +764,7 @@ PythonHostData* pyHostData()
 
  
 python::PythonHost* pythonHost()
-{
+/* RECON: different 33:13652 */ {
     return &python::g_pythonHost;
 }
 
@@ -775,7 +775,7 @@ namespace python {
  
 PythonHost::PythonHost()
     : m_data(new PythonHostData())                            
-{
+/* RECON: different 33:30394 33:32947 */ {
      
      
      
@@ -786,7 +786,7 @@ PythonHost::PythonHost()
  
  
 PythonHost::~PythonHost()
-{
+/* RECON: different 33:18411 33:41831 */ {
     delete m_data;
 }
 
@@ -812,14 +812,14 @@ PythonHostData::PythonHostData()
     , m_dword44(0)                                            
     , m_gameModeDeinit(0)                                       
     , m_byte4C(false)                                         
-{
+/* RECON: unverified */ {
 }
 
  
  
  
 PythonHostData::~PythonHostData()
-{
+/* RECON: unverified */ {
     Py_XDECREF(m_gameModeDeinit);                             
     Py_XDECREF(m_dword44);                                    
     Py_XDECREF(m_adminScriptUpdate);                          
@@ -838,7 +838,7 @@ PythonHostData::~PythonHostData()
  
  
 void PythonHost::handleEvent(ScriptEvent eventId, PyObject* args)
-{
+/* RECON: different 33:58904 */ {
     if (!m_data->m_initialized)
         return;
     if (m_data->m_byte01)
@@ -865,7 +865,7 @@ void PythonHost::handleEvent(ScriptEvent eventId, PyObject* args)
 bool PythonHost::consoleSendCommand(std::string command, std::string arg1, std::string arg2,
                                     std::string arg3, std::string arg4, std::string arg5,
                                     std::string arg6, std::string arg7, std::string arg8)
-{
+/* RECON: different 33:41568 */ {
     const std::string* arguments[] = { &arg1, &arg2, &arg3, &arg4, &arg5, &arg6, &arg7, &arg8 };
     PyObject* args = PyTuple_New(2);
     PyTuple_SetItem(args, 0, PyString_FromString(command.c_str()));
@@ -886,7 +886,7 @@ bool PythonHost::consoleSendCommand(std::string command, std::string arg1, std::
  
  
 void PythonHost::removePlayer(world::IPlayer* player)
-{
+/* RECON: different 33:33315 */ {
     PyObject* args = PyTuple_New(1);
     if (!args)
         return;
@@ -910,7 +910,7 @@ void PythonHost::removePlayer(world::IPlayer* player)
  
  
 void PythonHost::handleEvent(EventCategory category, unsigned int id, EventNode*, void* userData)
-{
+/* RECON: different 33:42729 */ {
      
     if (!g_pyHostData->m_initialized)
         return;
@@ -1041,7 +1041,7 @@ int g_triggerId = 0;
 }  
 
 PyObject* trig_create(PyObject*, PyObject* args)
-{
+/* RECON: different 33:23288 */ {
     RadiusTrigger trigger;
     trigger.m_id             = ++g_triggerId;
     trigger.m_onlyPCO        = false;
@@ -1121,7 +1121,7 @@ PyObject* trig_create(PyObject*, PyObject* args)
  
  
 PyObject* trig_getObjects(PyObject*, PyObject* args)
-{
+/* RECON: different 33:24504 */ {
     int triggerId = 0;
     if (py_arg<int>(args, 0, triggerId))
         return 0;
@@ -1151,7 +1151,7 @@ PyObject* trig_getObjects(PyObject*, PyObject* args)
 }
 
 PyObject* trig_destroy(PyObject*, PyObject* args)
-{
+/* RECON: different 33:46352 */ {
     int triggerId = 0;
     if (py_arg<int>(args, 0, triggerId))
         return 0;
@@ -1173,7 +1173,7 @@ PyObject* trig_destroy(PyObject*, PyObject* args)
 }
 
 PyObject* trig_destroyAll(PyObject*, PyObject*)
-{
+/* RECON: different 33:58062 */ {
     PythonHostData* const data = pyHostData();
     data->m_triggers.clear();
     data->m_triggerCursor = data->m_triggers.begin();
@@ -1185,7 +1185,7 @@ PyObject* trig_destroyAll(PyObject*, PyObject*)
  
  
 PyObject* registerGameStatusHandler(PyObject*, PyObject* args)
-{
+/* RECON: different 33:12426 */ {
      
     if (!pyHostData()->m_byte01)
     {
@@ -1210,7 +1210,7 @@ PyObject* registerGameStatusHandler(PyObject*, PyObject* args)
  
  
 PyObject* unregisterGameStatusHandler(PyObject*, PyObject* args)
-{
+/* RECON: different 33:23291 */ {
     if (!pyHostData()->m_byte01)
     {
         PyObject* callback = 0;
@@ -1239,12 +1239,12 @@ PyObject* unregisterGameStatusHandler(PyObject*, PyObject* args)
 
  
 PyObject* pmgr_getNumberOfPlayers(PyObject*, PyObject*)
-{
+/* RECON: unverified 33:67386 */ {
     return PyInt_FromLong(world::playerManager->getNumberOfPlayers());
 }
 
 PyObject* pmgr_getCommander(PyObject*, PyObject* args)
-{
+/* RECON: different 33:44821 */ {
     int team = 0;
     if (py_arg<int>(args, 0, team))
         return 0;
@@ -1255,7 +1255,7 @@ PyObject* pmgr_getCommander(PyObject*, PyObject* args)
  
  
 PyObject* pmgr_p_get(PyObject*, PyObject* args)
-{
+/* RECON: different 33:65595 */ {
     std::string key;
     int playerId = 0;
     if (py_arg<std::string>(args, 0, key) + py_arg<int>(args, 1, playerId))
@@ -1351,7 +1351,7 @@ PyObject* pmgr_p_get(PyObject*, PyObject* args)
  
  
 PyObject* pmgr_p_set(PyObject*, PyObject* args)
-{
+/* RECON: different 33:39222 */ {
     std::string key;
     int playerId = 0;
     if (py_arg<std::string>(args, 0, key) + py_arg<int>(args, 1, playerId))
@@ -1423,7 +1423,7 @@ PyObject* pmgr_p_set(PyObject*, PyObject* args)
  
  
 PyObject* buildBulletStatsTuple(const std::map<unsigned int, unsigned short>& stats)
-{
+/* RECON: different 33:66256 */ {
     PyObject* const result = PyTuple_New(static_cast<int>(stats.size()));
     if (!result)
     {
@@ -1452,7 +1452,7 @@ PyObject* buildBulletStatsTuple(const std::map<unsigned int, unsigned short>& st
  
  
 PyObject* pmgr_getScore(PyObject*, PyObject* args)
-{
+/* RECON: different 33:47536 */ {
     int playerId = 0;
     std::string key;
     if (py_arg<int>(args, 0, playerId) + py_arg<std::string>(args, 1, key))
@@ -1505,7 +1505,7 @@ PyObject* pmgr_getScore(PyObject*, PyObject* args)
  
  
 PyObject* pmgr_setScore(PyObject*, PyObject* args)
-{
+/* RECON: different 33:34094 */ {
     int playerId = 0;
     std::string key;
     if (py_arg<int>(args, 0, playerId) + py_arg<std::string>(args, 1, key))
@@ -1584,7 +1584,7 @@ PyObject* pmgr_setScore(PyObject*, PyObject* args)
 }
 
 PyObject* pmgr_enableScoreEvents(PyObject*, PyObject* args)
-{
+/* RECON: different 33:13058 */ {
     int enabled = 0;
     if (py_arg<int>(args, 0, enabled))
         return 0;
@@ -1598,7 +1598,7 @@ PyObject* pmgr_enableScoreEvents(PyObject*, PyObject* args)
  
  
 PyObject* pers_plrAwardMedal(PyObject*, PyObject* args)
-{
+/* RECON: different 33:34068 */ {
     int playerId = 0;
     int medal = 0;
     int level = 0;
@@ -1628,7 +1628,7 @@ PyObject* pers_plrAwardMedal(PyObject*, PyObject* args)
  
  
 PyObject* pers_plrSetUnlocks(PyObject*, PyObject* args)
-{
+/* RECON: different 33:64193 */ {
     int playerId = 0;
     PyObject* sourceLists[2] = { 0, 0 };
     const int failed = py_arg<int>(args, 0, playerId)
@@ -1672,7 +1672,7 @@ PyObject* pers_plrSetUnlocks(PyObject*, PyObject* args)
  
  
 PyObject* gl_sendEndOfRoundData(PyObject*, PyObject* args)
-{
+/* RECON: different 33:13910 */ {
     std::string data;
     if (py_arg<std::string>(args, 0, data))
         return 0;
@@ -1719,7 +1719,7 @@ PyObject* gl_sendEndOfRoundData(PyObject*, PyObject* args)
  
  
 PyObject* pers_getStatsKeyVal(PyObject*, PyObject* args)
-{
+/* RECON: different 33:25241 */ {
     std::string key;
     if (py_arg<std::string>(args, 0, key))
         return 0;
@@ -1746,7 +1746,7 @@ PyObject* pers_getStatsKeyVal(PyObject*, PyObject* args)
  
  
 static IStatsManager* hostStatsManager()
-{
+/* RECON: unverified */ {
     IGameServer* gameServer = 0;
     if (game)
         gameServer = static_cast<IGameServer*>(game->queryInterface(IID_IGameServer));
@@ -1754,7 +1754,7 @@ static IStatsManager* hostStatsManager()
 }
 
 PyObject* pers_gamespyStatsSendSnapshotUpdate(PyObject*, PyObject* args)
-{
+/* RECON: different 33:30014 */ {
     std::string snapshot;
     py_arg<std::string>(args, 0, snapshot);           
     hostStatsManager()->sendSnapshot(snapshot);
@@ -1763,7 +1763,7 @@ PyObject* pers_gamespyStatsSendSnapshotUpdate(PyObject*, PyObject* args)
 }
 
 PyObject* pers_gamespyStatsSendSnapshotFinal(PyObject*, PyObject* args)
-{
+/* RECON: different 33:37178 */ {
     IStatsManager* const manager = hostStatsManager();
     std::string snapshot;
     py_arg<std::string>(args, 0, snapshot);           
@@ -1773,14 +1773,14 @@ PyObject* pers_gamespyStatsSendSnapshotFinal(PyObject*, PyObject* args)
 }
 
 PyObject* pers_gamespyStatsEndGame(PyObject*, PyObject*)
-{
+/* RECON: different 33:23759 */ {
     hostStatsManager()->endGame();
     Py_INCREF(Py_None);
     return Py_None;
 }
 
 PyObject* pers_gamespyStatsNewGame(PyObject*, PyObject*)
-{
+/* RECON: different 33:15376 */ {
     hostStatsManager()->newGame();
     Py_INCREF(Py_None);
     return Py_None;
@@ -1789,7 +1789,7 @@ PyObject* pers_gamespyStatsNewGame(PyObject*, PyObject*)
  
  
 PyObject* timer_getWallTime(PyObject*, PyObject*)
-{
+/* RECON: unverified 33:44451 */ {
     return PyFloat_FromDouble(g_system->getExactTime());
 }
 
@@ -1798,7 +1798,7 @@ PyObject* timer_getWallTime(PyObject*, PyObject*)
  
  
 PyObject* timer_getTimers(PyObject*, PyObject*)
-{
+/* RECON: different 33:62668 */ {
     PythonHostData* const data = pyHostData();
     PyObject* const result = PyTuple_New(static_cast<int>(data->m_timers.size()));
     if (!result)
@@ -1815,7 +1815,7 @@ PyObject* timer_getTimers(PyObject*, PyObject*)
 }
 
 PyObject* timer_created(PyObject*, PyObject* args)
-{
+/* RECON: unverified 33:67023 */ {
     PyObject* timer = 0;
     if (py_arg<PyObject*>(args, 0, timer))
         return 0;
@@ -1825,7 +1825,7 @@ PyObject* timer_created(PyObject*, PyObject* args)
 }
 
 PyObject* timer_destroy(PyObject*, PyObject* args)
-{
+/* RECON: unverified 33:41452 */ {
     PyObject* timer = 0;
     if (py_arg<PyObject*>(args, 0, timer))
         return 0;
@@ -1837,7 +1837,7 @@ PyObject* timer_destroy(PyObject*, PyObject* args)
  
  
 PyObject* rcon_invoke(PyObject*, PyObject* args)
-{
+/* RECON: different 33:53974 */ {
     std::string command;
     if (py_arg<std::string>(args, 0, command))
         return 0;
@@ -1858,7 +1858,7 @@ PyObject* rcon_invoke(PyObject*, PyObject* args)
  
  
 PyObject* rcon_feedback(PyObject*, PyObject* args)
-{
+/* RECON: different 33:31779 */ {
     int connectionId = 0;
     std::string input;
     if (py_arg<int>(args, 0, connectionId) + py_arg<std::string>(args, 1, input))
@@ -1879,7 +1879,7 @@ PyObject* rcon_feedback(PyObject*, PyObject* args)
  
  
 PyObject* pers_plrRequestUnlocks(PyObject*, PyObject* args)
-{
+/* RECON: different 33:10981 */ {
     int playerId, asynchronous;
     if (py_arg<int>(args, 0, playerId) + py_arg<int>(args, 1, asynchronous))
         return 0;
@@ -1899,7 +1899,7 @@ PyObject* pers_plrRequestUnlocks(PyObject*, PyObject* args)
 }
  
 PyObject* pers_plrRequestStats(PyObject*, PyObject* args)
-{
+/* RECON: different 33:32154 */ {
     int playerId, asynchronous;
     std::string query;
     if (py_arg<int>(args, 0, playerId) + py_arg<int>(args, 1, asynchronous)
@@ -1925,7 +1925,7 @@ PyObject* pers_plrRequestStats(PyObject*, PyObject* args)
 }
  
 PyObject* pers_plrRequestAwards(PyObject*, PyObject* args)
-{
+/* RECON: different 33:64978 */ {
     int playerId, asynchronous;
     std::string query;
     if (py_arg<int>(args, 0, playerId) + py_arg<int>(args, 1, asynchronous)
@@ -1982,7 +1982,7 @@ const ScriptEventMapEntry scriptEventMap[] =
  
  
 PyObject* registerHandler(PyObject*, PyObject* args)
-{
+/* RECON: different 33:60606 */ {
     if (pyHostData()->m_byte01)                           
     {
         Py_INCREF(Py_None);
@@ -2039,7 +2039,7 @@ PyObject* registerHandler(PyObject*, PyObject* args)
  
  
 PyObject* pmgr_getPlayers(PyObject*, PyObject*)
-{
+/* RECON: different 33:30404 */ {
     const std::list<world::IPlayer*>& players = world::playerManager->getPlayers();    
 
     int count = 0;
@@ -2063,7 +2063,7 @@ PyObject* pmgr_getPlayers(PyObject*, PyObject*)
  
  
 PyObject* pmgr_isIndexValid(PyObject*, PyObject* args)
-{
+/* RECON: different 33:58874 */ {
     int id = 0;
     if (py_arg<int>(args, 0, id))
         return 0;
@@ -2134,7 +2134,7 @@ PyMethodDef method_table[] =
  
  
 PyObject* log_write(PyObject*, PyObject* args)
-{
+/* RECON: different 33:47676 */ {
     std::string text;
     if (py_arg<std::string>(args, 0, text))           
         return 0;                                     
@@ -2151,7 +2151,7 @@ PyObject* log_write(PyObject*, PyObject* args)
 }
 
 void createHostModule()
-{
+/* RECON: different 33:23872 */ {
     PythonHostData* const d = pyHostData();
 
      
@@ -2177,7 +2177,7 @@ void createHostModule()
  
  
 bool PythonHost::initialize(bool minimal)
-{
+/* RECON: different 33:44939 */ {
     PythonHostData* const d = m_data;
 
     if (d->m_initialized)                                 
@@ -2288,7 +2288,7 @@ bool PythonHost::isInitialized() const
  
  
 bool PythonHost::shutdown()
-{
+/* RECON: different 33:60223 */ {
     if (m_data->m_dword44)                                    
     {
         PyObject* result = PyObject_CallFunction(m_data->m_dword44, 0);
@@ -2334,7 +2334,7 @@ bool PythonHost::shutdown()
  
  
 bool PythonHost::reinitialize()
-{
+/* RECON: different 33:49326 */ {
     gameLogic->reset();
     if (!shutdown())
     {
@@ -2357,7 +2357,7 @@ bool PythonHost::reinitialize()
  
  
 bool PythonHost::initializeAdminMod(const std::string& moduleName)
-{
+/* RECON: different 33:45708 */ {
     PyObject* module = PyImport_ImportModule(const_cast<char*>(moduleName.c_str()));
     if (!module)
     {
@@ -2400,7 +2400,7 @@ bool PythonHost::initializeAdminMod(const std::string& moduleName)
 }
 
 void PythonHost::update()
-{
+/* RECON: different 33:58809 */ {
     if (!m_data->m_initialized)
         return;
 
@@ -2437,7 +2437,7 @@ void PythonHost::update()
  
  
 template <class T> bool extractField(PyObject* object, const char* name, T& out)
-{
+/* RECON: different 33:37188 33:44225 */ {
     if (PyErr_Occurred())
         return false;
     if (!object)
@@ -2461,7 +2461,7 @@ template <class T> bool extractField(PyObject* object, const char* name, T& out)
  
  
 void PythonHost::updateTimers()
-{
+/* RECON: different 33:15284 */ {
      
      
     std::set<PyRef> rescheduled;
@@ -2549,12 +2549,12 @@ void PythonHost::updateTimers()
  
  
 void PythonHost::insertTimer(PyObject* timer)
-{
+/* RECON: different 33:29407 */ {
     m_data->m_timers.insert(PyRef(timer));
 }
 
 void PythonHost::removeTimer(PyObject* timer)
-{
+/* RECON: different 33:20741 */ {
     m_data->m_timersToRemove.push_back(PyRef(timer));
 }
 
@@ -2568,7 +2568,7 @@ void getAllPlayers(world::IObject* obj, std::list<world::IPlayer*>& out);
  
  
 void PythonHost::fireTriggerEvent(RadiusTrigger& trigger, TriggerMode mode, world::IObject* object)
-{
+/* RECON: different 33:46188 */ {
     int argc = 4;
     if (trigger.m_userData.get())
         argc = 5;
@@ -2618,7 +2618,7 @@ unsigned int TemplatePredicator::getFlags() const     { return 0; }
 bool TemplatePredicator::performCulling(world::IObject*) { return true; }
 
 bool PCOPredicator::predicate(world::IObject* object)
-{
+/* RECON: different 33:17624 */ {
     if (!object->queryInterface(world::IID_IPlayerControlObject))
         return false;
 
@@ -2631,7 +2631,7 @@ unsigned int PCOPredicator::getFlags() const          { return 0; }
 bool PCOPredicator::performCulling(world::IObject*)   { return true; }
 
 void PythonHost::updateTriggers()
-{
+/* RECON: different 33:46451 */ {
     std::list<RadiusTrigger>& triggers = m_data->m_triggers;
 
     if (triggers.empty())
@@ -2800,7 +2800,7 @@ void PythonHost::updateTriggers()
  
  
 void PythonHost::updateTriggersFromObject(world::IObject* object)
-{
+/* RECON: different 33:49622 */ {
     const Vec3& objectPosition = object->getAbsolutePosition();
 
     for (std::list<RadiusTrigger>::iterator it = m_data->m_triggers.begin();
@@ -2845,7 +2845,7 @@ void PythonHost::updateTriggersFromObject(world::IObject* object)
 }
 
 bool PythonHost::initializeGameMode(const std::string& gameMode)
-{
+/* RECON: different 33:20042 */ {
     if (gameMode.empty())                                     
         return false;
 
@@ -2923,7 +2923,7 @@ bool PythonHost::initializeGameMode(const std::string& gameMode)
  
  
 void PythonHost::uninitializeGameMode()
-{
+/* RECON: different 33:24988 */ {
     if (!m_data->m_gameModeDeinit)                            
         return;
 
@@ -2955,7 +2955,7 @@ void PythonHost::clearExceptions() { PyErr_Clear(); }
  
  
 std::string PythonHost::getExceptionText() const
-{
+/* RECON: different 33:11615 */ {
     std::ostringstream out;
     m_data->m_captureStream = &out;                           
     PyErr_Print();
@@ -2966,3 +2966,4 @@ std::string PythonHost::getExceptionText() const
 }  
 }  
 }  
+/* RECON: missing 33:40930 dice::hfe::world::ObjectPredicator::predicateSurface */

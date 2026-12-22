@@ -1,4 +1,4 @@
-#line 1 "Game/Objects/Game/SupplyObject.cpp"
+/* RECON: partial 33:1644 */ #line 1 "Game/Objects/Game/SupplyObject.cpp"
  
 
 #include "SupplyObject.h"
@@ -43,7 +43,7 @@ namespace world {
  
 SupplyObject::SupplyObject(const SupplyObjectTemplate* objectTemplate)
     : Bundle(objectTemplate)
-{
+/* RECON: unverified 33:29789 33:58212 */ {
     m_template = objectTemplate;                  
     m_team = objectTemplate->team;                
     m_suppliesLanded = false;                     
@@ -68,7 +68,7 @@ SupplyObject::~SupplyObject() {}
  
  
 void SupplyObject::init()
-{
+/* RECON: unverified 33:49797 */ {
     Bundle::init();
     objectManager->postMessage(this, static_cast<TemplateMessage>(29), 1.0f);
 #if !DEDICATED
@@ -92,7 +92,7 @@ void SupplyObject::disableCachedObject()
  
  
 void SupplyObject::enableCachedObject()
-{
+/* RECON: unverified 33:11943 */ {
     reset();
     Bundle::enableCachedObject();
     objectManager->postMessage(this, static_cast<TemplateMessage>(29), 1.0f);
@@ -105,7 +105,7 @@ void SupplyObject::enableCachedObject()
 
  
 void SupplyObject::destroy(bool force)
-{
+/* RECON: unverified 33:27720 */ {
 #if !DEDICATED
      
     if (SingletonServer::m_iNametagManager)
@@ -131,7 +131,7 @@ void SupplyObject::reset()
  
  
 void SupplyObject::initNetworkableComp()
-{
+/* RECON: different 33:10647 */ {
     if (m_template && !m_template->getNetworkableInfo().empty()
         && !setNetworkableComp(this, CID_SimpleObjectNetworkable))
     {
@@ -143,7 +143,7 @@ void SupplyObject::initNetworkableComp()
  
  
 void SupplyObject::update(float dt)
-{
+/* RECON: different 33:38308 */ {
      
     IObjectComponent* armor = 0;
     for (IObject* object = this; object; object = object->m_parent)
@@ -214,7 +214,7 @@ void SupplyObject::update(float dt)
  
  
 void SupplyObject::workOnSoldiers()
-{
+/* RECON: unverified 33:40400 */ {
     const std::list<IPlayer*>& players = playerManager->getPlayers();    
 
     for (std::list<IPlayer*>::const_iterator it = players.begin(); it != players.end(); ++it)
@@ -243,7 +243,7 @@ void SupplyObject::workOnSoldiers()
  
  
 void SupplyObject::reloadAmmo(IObject* object)
-{
+/* RECON: different 33:22513 */ {
     IPlayerControlObject* playerControlObject = 0;
     for (IObject* current = object; current; current = current->getParent())
     {
@@ -296,7 +296,7 @@ void SupplyObject::reloadAmmo(IObject* object)
  
  
 void SupplyObject::heal(IObject* object)
-{
+/* RECON: different 33:42407 */ {
 #if DEDICATED && !defined(_MSC_VER)
     IGameLogic* const logic=gameLogic;  
 #endif
@@ -371,7 +371,7 @@ void SupplyObject::heal(IObject* object)
  
  
 void SupplyObject::workOnVehicles()
-{
+/* RECON: different 33:39041 */ {
     std::map<unsigned int, IObject*>* const objects = gameLogic->getPcoMap();
 
     for (std::map<unsigned int, IObject*>::iterator it = objects->begin();
@@ -403,7 +403,7 @@ void SupplyObject::workOnVehicles()
  
  
 void SupplyObject::healAndReload(IObject* object)
-{
+/* RECON: different 33:46467 */ {
     const Vec3& targetPosition = object->getAbsolutePosition();
     const Vec3& supplyPosition = getAbsolutePosition();
     const float dx = targetPosition.x - supplyPosition.x;
@@ -423,7 +423,7 @@ void SupplyObject::healAndReload(IObject* object)
  
  
 int SupplyObject::updateTeamFromClosestCP()
-{
+/* RECON: different 33:23272 */ {
     int team = 0;
     float closestDistance = 9999.0f;
     std::map<unsigned int, IObject*>* const points = gameLogic->getControlPointMap();
@@ -466,7 +466,7 @@ int SupplyObject::updateTeamFromClosestCP()
 }
 
 void SupplyObject::handleMessage(TemplateMessage message, IPlayer*, bool)
-{
+/* RECON: different 33:64803 */ {
     if (message == static_cast<TemplateMessage>(29))
     {
         update(0.2f);
@@ -478,7 +478,7 @@ void SupplyObject::handleMessage(TemplateMessage message, IPlayer*, bool)
  
 bool SupplyObject::handleCollision(IObject* object, const Vec3& a, const Vec3& b, const Vec3& c,
                                    int d, int e, CollisionFaceInfo*, CollisionFaceInfo*)
-{
+/* RECON: different 33:56368 */ {
     if (gameLogic->isServer() && m_template->getHasMobilePhysics())
     {
         m_suppliesLanded = true;
@@ -492,7 +492,7 @@ bool SupplyObject::handleCollision(IObject* object, const Vec3& a, const Vec3& b
  
  
 void SupplyObject::setSuppliesLanded(bool landed)
-{
+/* RECON: different 33:50435 */ {
     if (gameLogic->isServer())
         return;
 
@@ -518,7 +518,7 @@ bool SupplyObject::hasAmmoAbility()    { return m_template->refillAmmoSpeed > 0.
  
  
 bool SupplyObject::hasEmptyHealStorage()
-{
+/* RECON: different 33:20212 */ {
 #if DEDICATED && !defined(_MSC_VER)
     return event_arithmetic::emptySupply(m_template->healStorageSize,
         m_template->healSpeed, m_healStorage, m_sharedStorage);
@@ -534,7 +534,7 @@ bool SupplyObject::hasEmptyHealStorage()
 }
 
 bool SupplyObject::hasEmptyAmmoStorage()
-{
+/* RECON: different 33:59945 */ {
 #if DEDICATED && !defined(_MSC_VER)
     return event_arithmetic::emptySupply(m_template->ammoStorageSize,
         m_template->refillAmmoSpeed, m_ammoStorage, m_sharedStorage);
@@ -580,3 +580,9 @@ std::string SupplyObject::getArmorInfo()
 }  
 }  
 }  
+/* RECON: missing 33:15674 dice::hfe::world::SupplyObjectTemplate::~SupplyObjectTemplate */
+/* RECON: missing 33:28796 _ZThn8_N4dice3hfe5world20SupplyObjectTemplate10makeScriptEPNS0_2io7IStreamE */
+/* RECON: missing 33:35861 dice::hfe::world::SupplyObjectTemplate::~SupplyObjectTemplate */
+/* RECON: missing 33:39668 dice::hfe::world::SupplyObjectTemplate::getClassID */
+/* RECON: missing 33:46185 dice::hfe::world::SupplyObjectTemplate::createObject */
+/* RECON: missing 33:66121 dice::hfe::world::SupplyObjectTemplate::queryImplementation */

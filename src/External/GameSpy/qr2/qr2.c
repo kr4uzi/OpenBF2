@@ -1,4 +1,4 @@
-#line 1 "External/GameSpy/qr2/qr2.c"
+/* RECON: partial 33:5224 */ #line 1 "External/GameSpy/qr2/qr2.c"
 /********
 INCLUDES
 ********/
@@ -138,7 +138,7 @@ qr2_error_t qr2_init_socketA(/*[out]*/qr2_t *qrec, SOCKET s, int boundport, cons
 					 qr2_countcallback_t playerteam_count_callback,
 					 qr2_adderrorcallback_t adderror_callback,
 					 void *userdata)
-{
+/* RECON: different 33:39117 */ {
 	char hostname[64];
 	int ret;
 	int i;
@@ -342,7 +342,7 @@ qr2_error_t qr2_initA(/*[out]*/qr2_t *qrec, const char *ip, int baseport, const 
 					 qr2_countcallback_t playerteam_count_callback,
 					 qr2_adderrorcallback_t adderror_callback,
 					 void *userdata)
-{
+/* RECON: different 33:45435 */ {
 	SOCKET hbsock;
 	qr2_error_t ret;
 
@@ -418,7 +418,7 @@ void qr2_register_publicaddress_callback(qr2_t qrec, qr2_publicaddresscallback_t
 	qrec->pa_callback = pacallback;
 }
 void qr2_register_clientconnected_callback(qr2_t qrec, qr2_clientconnectedcallback_t cccallback)
-{
+/* RECON: unverified */ {
 	gsDebugFormat(GSIDebugCat_QR2, GSIDebugType_Misc, GSIDebugLevel_StackTrace,
 		"qr2_register_clientconnected_callback()\r\n");
 
@@ -428,7 +428,7 @@ void qr2_register_clientconnected_callback(qr2_t qrec, qr2_clientconnectedcallba
 }
 
 void qr2_register_denyresponsetoip_callback(qr2_t qrec, qr2_denyqr2responsetoipcallback_t dertoipcallback)
-{
+/* RECON: unverified */ {
 	gsDebugFormat(GSIDebugCat_QR2, GSIDebugType_Misc, GSIDebugLevel_StackTrace,
 		"qr2_register_denyresponsetoip_callback()\r\n");
 
@@ -441,7 +441,7 @@ void qr2_register_denyresponsetoip_callback(qr2_t qrec, qr2_denyqr2responsetoipc
 /* qr2_think: Processes any waiting queries, and sends a
 heartbeat if needed  */
 void qr2_think(qr2_t qrec)
-{
+/* RECON: different 33:62325 */ {
 	if (qrec == NULL)
 		qrec = current_rec;
 	if (qrec->ispublic)
@@ -453,7 +453,7 @@ void qr2_think(qr2_t qrec)
 
 /* qr2_check_queries: Processes any waiting queries */
 void qr2_check_queries(qr2_t qrec)
-{
+/* RECON: unverified */ {
 	static char indata[INBUF_LEN]; //256 byte input buffer
 	struct sockaddr_in saddr;
 	int error;
@@ -500,7 +500,7 @@ void qr2_check_queries(qr2_t qrec)
 /* check_send_heartbeat: Perform any scheduled outgoing
 heartbeats */
 void qr2_check_send_heartbeat(qr2_t qrec)
-{
+/* RECON: unverified */ {
 	gsi_time tc = current_time();
 
 	if (INVALID_SOCKET == qrec->hbsock)
@@ -543,7 +543,7 @@ void qr2_check_send_heartbeat(qr2_t qrec)
 /* qr2_send_statechanged: Sends a statechanged heartbeat, call when
 your gamemode changes */
 void qr2_send_statechanged(qr2_t qrec)
-{
+/* RECON: different 33:46108 */ {
 	gsDebugFormat(GSIDebugCat_QR2, GSIDebugType_Misc, GSIDebugLevel_StackTrace,
 		"qr2_send_statechanged()\r\n");
 
@@ -572,7 +572,7 @@ void qr2_send_statechanged(qr2_t qrec)
 
 /* qr2_shutdown: Cleans up the sockets and shuts down */
 void qr2_shutdown(qr2_t qrec)
-{
+/* RECON: different 33:58664 */ {
 	gsDebugFormat(GSIDebugCat_QR2, GSIDebugType_Network, GSIDebugLevel_StackTrace,
 		"qr2_shutdown()\r\n");
 
@@ -644,7 +644,7 @@ gsi_bool qr2_buffer_addA(qr2_buffer_t outbuf, const char *value)
 }
 #if defined(GSI_UNICODE)
 gsi_bool qr2_buffer_addW(qr2_buffer_t outbuf, const unsigned short *value)
-{
+/* RECON: unverified */ {
 	char value_A[4096];
 	UCS2ToUTF8String(value, value_A);
 	return qr2_buffer_addA(outbuf, value_A);
@@ -653,7 +653,7 @@ gsi_bool qr2_buffer_addW(qr2_buffer_t outbuf, const unsigned short *value)
 
 
 static void enum_local_ips()
-{
+/* RECON: unverified */ {
 	struct hostent *phost;
 	phost = getlocalhost();
 	if (phost == NULL)
@@ -672,7 +672,7 @@ static void enum_local_ips()
 /* Return a sockaddrin for the given host (numeric or DNS) and port)
 Returns the hostent in savehent if it is not NULL */
 static int get_sockaddrin(const char *host, int port, struct sockaddr_in *saddr, struct hostent **savehent)
-{
+/* RECON: different 33:5234 */ {
 	struct hostent *hent = NULL;
 
 	saddr->sin_family = AF_INET;
@@ -710,7 +710,7 @@ static void swap_byte ( uchar *a, uchar *b )
 }
 
 static uchar encode_ct ( uchar c )
-{
+/* RECON: unverified */ {
 	if (c <  26) return (uchar)('A'+c);
 	if (c <  52) return (uchar)('a'+c-26);
 	if (c <  62) return (uchar)('0'+c-52);
@@ -721,7 +721,7 @@ static uchar encode_ct ( uchar c )
 }
 
 static void gs_encode ( uchar *ins, int size, uchar *result )
-{
+/* RECON: unverified */ {
 	int    i,pos;
 	uchar  trip[3];
 	uchar  kwart[4];
@@ -742,7 +742,7 @@ static void gs_encode ( uchar *ins, int size, uchar *result )
 }
 
 static void gs_encrypt ( uchar *key, int key_len, uchar *buffer_ptr, int buffer_len )
-{ 
+/* RECON: unverified */ { 
 	short counter;     
 	uchar x, y, xorIndex;
 	uchar state[256];       
@@ -772,14 +772,14 @@ static void gs_encrypt ( uchar *key, int key_len, uchar *buffer_ptr, int buffer_
 /* NAT Negotiation support */
 
 static void NatNegProgressCallback(NegotiateState state, void *userdata)
-{
+/* RECON: unverified */ {
 	// we don't do anything here
 	GSI_UNUSED(state);
 	GSI_UNUSED(userdata);
 }
 
 static void NatNegCompletedCallback(NegotiateResult result, SOCKET gamesocket, struct sockaddr_in *remoteaddr, void *userdata)
-{
+/* RECON: unverified */ {
 	qr2_t qrec = (qr2_t)userdata;
 
 	if(qrec->cc_callback)
@@ -803,7 +803,7 @@ static void qr_add_packet_header(qr2_buffer_t buf, char ptype, char *reqkey)
 
 #define MAX_CHALLENGE 64
 static void compute_challenge_response(qr2_t qrec, qr2_buffer_t buf, char *challenge, int challengelen)
-{
+/* RECON: unverified */ {
 	char encrypted_val[MAX_CHALLENGE + 1]; //don't need to null terminate
 	
 	if(challengelen < 1)
@@ -821,7 +821,7 @@ static void compute_challenge_response(qr2_t qrec, qr2_buffer_t buf, char *chall
 }
 
 static void handle_public_address(qr2_t qrec, char * buffer)
-{
+/* RECON: unverified */ {
 	unsigned int ip;
 	unsigned int portTemp;
 	unsigned short port;
@@ -854,7 +854,7 @@ static void handle_public_address(qr2_t qrec, char * buffer)
 }
 
 static void qr_build_partial_query_reply(qr2_t qrec, qr2_buffer_t buf, qr2_key_type keytype, int keycount, uchar *keys)
-{
+/* RECON: different 33:5228 */ {
 	struct qr2_keybuffer_s kb;
 	int playerteamcount;
 	unsigned short cttemp;
@@ -945,7 +945,7 @@ struct QRSplitQueryProgress
 //     gsi_true = send buffer, then call this function again
 //     gsi_false = don't send buffer, don't call this function again
 static gsi_bool qr_build_split_query_reply(qr2_t qrec, qr2_buffer_t buf, struct QRSplitQueryProgress* progress)
-{
+/* RECON: unverified */ {
 	unsigned char* packetNumPos = NULL; // Used to store the byte position of the packet number
 
 	// Make sure the key type is valid
@@ -1054,7 +1054,7 @@ static gsi_bool qr_build_split_query_reply(qr2_t qrec, qr2_buffer_t buf, struct 
 }
 
 static void qr_process_query(qr2_t qrec, qr2_buffer_t buf, uchar *qdata, int len, struct sockaddr* sender)
-{
+/* RECON: unverified */ {
 	uchar serverkeycount;
 	uchar playerkeycount;
 	uchar teamkeycount;
@@ -1241,7 +1241,7 @@ static void qr_build_partial_old_query_reply(qr2_t qrec, qr2_buffer_t buf, qr2_k
 }*/
 
 static void qr_process_client_message(qr2_t qrec, char *buf, int len)
-{
+/* RECON: unverified */ {
 	unsigned char natNegBytes[NATNEG_MAGIC_LEN] = {NN_MAGIC_0,NN_MAGIC_1,NN_MAGIC_2,NN_MAGIC_3,NN_MAGIC_4,NN_MAGIC_5};
 	int i;
 	int isnatneg = 1;
@@ -1303,7 +1303,7 @@ static void qr_process_client_message(qr2_t qrec, char *buf, int len)
 }
 
 static int qr_got_recent_message(qr2_t qrec, int msgkey)
-{
+/* RECON: unverified */ {
 	int i;
 	for (i = 0 ; i < RECENT_CLIENT_MESSAGES_TO_TRACK ; i++)
 	{
@@ -1318,7 +1318,7 @@ static int qr_got_recent_message(qr2_t qrec, int msgkey)
 
 // Send a random value to the user, to verify IP address
 static gsi_bool qr2_process_ip_verify(qr2_t qrec, struct qr2_buffer_s* buf, struct sockaddr_in* sender)
-{
+/* RECON: unverified */ {
 	int i=0;
 	gsi_time now = current_time();
 	int firstFreeIndex = -1;
@@ -1364,7 +1364,7 @@ static gsi_bool qr2_process_ip_verify(qr2_t qrec, struct qr2_buffer_s* buf, stru
 // Check if the returned ipverify value matches the random we sent earlier
 //  If it matches, remove it
 static gsi_bool qr2_check_ip_verify(qr2_t qrec, struct sockaddr_in* sender, gsi_u32 ipverify)
-{
+/* RECON: unverified */ {
 	int i=0;
 	for (; i < QR2_IPVERIFY_ARRAY_SIZE; i++)
 	{
@@ -1387,7 +1387,7 @@ static gsi_bool qr2_check_ip_verify(qr2_t qrec, struct sockaddr_in* sender, gsi_
 
 // Expire old verify attempts
 static void qr2_expire_ip_verify(qr2_t qrec)
-{
+/* RECON: unverified */ {
 	int i=0;
 	gsi_time now = current_time();
 
@@ -1400,7 +1400,7 @@ static void qr2_expire_ip_verify(qr2_t qrec)
 
 /* parse_query: parse an incoming query and reply to each query */
 void qr2_parse_queryA(qr2_t qrec, char *query, int len, struct sockaddr *sender)
-{
+/* RECON: different 33:41407 */ {
 	struct qr2_buffer_s buf;
 	char ptype;
 	char *reqkey;
@@ -1669,7 +1669,7 @@ void qr2_parse_queryW(qr2_t qrec, unsigned short *query, int len, struct sockadd
 
 /* send_keepalive: Send a keepalive packet to the hbmaster3 */
 static void send_keepalive(qr2_t qrec)
-{
+/* RECON: unverified */ {
 	struct qr2_buffer_s buf;
 	buf.len = 0;
 	qr_add_packet_header(&buf, PACKET_KEEPALIVE, qrec->instance_key);
@@ -1685,7 +1685,7 @@ static void send_keepalive(qr2_t qrec)
 /* send_heartbeat: Sends a heartbeat to the gamemaster,
 adds \statechanged\ if statechanged != 0 */
 static void send_heartbeat(qr2_t qrec, int statechanged)
-{
+/* RECON: different 33:5230 */ {
 	struct qr2_buffer_s buf;
 	//int ret;
 	int i;

@@ -1,4 +1,4 @@
-#line 1 "Game/Objects/Weapons/AnimationComponents/AnimationComp.h"
+/* RECON: partial */ #line 1 "Game/Objects/Weapons/AnimationComponents/AnimationComp.h"
  
  
  
@@ -97,7 +97,7 @@ protected:
       AnimationCompTemplate* m_animationTemplate;
 
     GenericFireArm* firearm() const
-    {
+    /* RECON: unverified */ {
         return reinterpret_cast<GenericFireArm*>(m_initObject);
     }
 };

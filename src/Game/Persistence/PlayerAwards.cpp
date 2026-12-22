@@ -1,4 +1,4 @@
-#line 1 "Game/Persistence/PlayerAwards.cpp"
+/* RECON: partial 33:2880 */ #line 1 "Game/Persistence/PlayerAwards.cpp"
  
 
 #include "PlayerAwards.h"
@@ -19,19 +19,19 @@ namespace dice { namespace hfe {
  
 struct AscendingPrioritySort {
     bool operator()(const IPlayerAwards::Award& a, const IPlayerAwards::Award& b) const
-    { return a.priority > b.priority; }
+    /* RECON: unverified */ { return a.priority > b.priority; }
 };
 struct AscendingDateSort {
     bool operator()(const IPlayerAwards::Award& a, const IPlayerAwards::Award& b) const
-    { return a.when > b.when; }
+    /* RECON: unverified */ { return a.when > b.when; }
 };
 struct DescendingDateSort {
     bool operator()(const IPlayerAwards::Award& a, const IPlayerAwards::Award& b) const
-    { return a.when < b.when; }
+    /* RECON: unverified */ { return a.when < b.when; }
 };
 PlayerAwards::PlayerAwards()
     : m_refCount(1), m_result(0), m_notifyPython(false), m_profileId(0) {}
-PlayerAwards::~PlayerAwards() {}  
+PlayerAwards::~PlayerAwards() /* RECON: different 33:52217 33:67003 33:68229 */ {}  
  
 IBase* PlayerAwards::create(unsigned int iid, IBase* outer)
 {
@@ -50,13 +50,13 @@ int PlayerAwards::release()
     return remaining;
 }
 void* PlayerAwards::queryInterface(unsigned int iid) const
-{
+/* RECON: different 33:66134 */ {
     return iid == IID_IBase || iid == IID_IPlayerAwards
         ? const_cast<PlayerAwards*>(this) : 0;
 }
  
 bool PlayerAwards::getAwards(int profileId, AwardList* output, bool asynchronous, bool notifyPython)
-{
+/* RECON: different 33:57320 */ {
     if (!profileId) return false;
     m_notifyPython = notifyPython;
     m_profileId = profileId;
@@ -79,7 +79,7 @@ void PlayerAwards::tick() { if (isUpdating()) update(); }
  
  
 void PlayerAwards::onGetComplete(const std::string& response)
-{
+/* RECON: different 33:30602 */ {
     HTTPRequest::onGetComplete(response);
     m_parser.parse(response, KeyParser::Stats, 0);
     for (unsigned int i = 0; i < m_parser.getNumKeyMaps(); ++i)
@@ -125,7 +125,7 @@ void PlayerAwards::onGetComplete(const std::string& response)
 }
  
 void PlayerAwards::onGetFailure(const std::string& error)
-{
+/* RECON: different 33:25309 */ {
     HTTPRequest::onGetFailure(error);
     if (m_notifyPython)
     {
@@ -139,14 +139,14 @@ void PlayerAwards::onPostFailure(const std::string& error) { HTTPRequest::onPost
 
  
 uint64_t getId(const IPlayerAwards::Award& award)
-{
+/* RECON: unverified 33:2884 */ {
     const uint64_t id = static_cast<uint32_t>(award.id);
     return award.type == 1
         ? id | (static_cast<uint64_t>(static_cast<uint32_t>(award.level)) << 32)
         : id;
 }
 void PlayerAwards::getAwardInfoEx(Award& award)
-{
+/* RECON: different 33:34190 */ {
     award.type = award.id > 3000000 ? 2 : (award.id < 2000001 ? 1 : 0);
     const __typeof__(m_awards.find(getId(award))) found = m_awards.find(getId(award));
     if (found != m_awards.end())
@@ -178,7 +178,7 @@ IPlayerAwards::AwardList PlayerAwards::sortListDate(const AwardList& source, boo
     return result;
 }
 void PlayerAwards::getAllAwards(AwardList& result)
-{
+/* RECON: different 33:37615 */ {
     result.awards.clear();
     for (__typeof__(m_awards.begin()) it = m_awards.begin(); it != m_awards.end(); ++it)
         result.awards.push_back(it->second);
@@ -186,7 +186,7 @@ void PlayerAwards::getAllAwards(AwardList& result)
  
  
 void PlayerAwards::addAward(int, int id, int level, int priority, std::string mod)
-{
+/* RECON: different 33:36978 */ {
     Award award;
     award.type = id > 3000000 ? 2 : (id < 2000001 ? 1 : 0);
     award.id = id;
@@ -209,7 +209,7 @@ void PlayerAwards::addAward(int, int id, int level, int priority, std::string mo
     m_awards[getId(award)] = award;
 }
 bool PlayerAwards::matchModAward(int id, std::string mod)
-{
+/* RECON: different 33:11402 */ {
     for (__typeof__(m_awards.begin()) it = m_awards.begin(); it != m_awards.end(); ++it)
         if (it->second.id == id && compareIgnoreCase(it->second.mod.c_str(), mod.c_str()) == 0)
             return true;

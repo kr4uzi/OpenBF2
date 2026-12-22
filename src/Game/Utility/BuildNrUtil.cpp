@@ -1,4 +1,4 @@
-#line 1 "Game/Utility/BuildNrUtil.cpp"
+/* RECON: partial 33:1094 */ #line 1 "Game/Utility/BuildNrUtil.cpp"
  
 #include "BuildNrUtil.h"
 
@@ -26,7 +26,7 @@ char buildNr[32];
 namespace BuildNrUtil {
 
 const char* getBuildNrString()
-{
+/* RECON: different 33:26605 */ {
     if (!buildNr[0])
         sprintf(buildNr, "%i.%i.%i-%i.%i", 1, 5, 3153, 802, 0);
 
@@ -36,7 +36,7 @@ const char* getBuildNrString()
  
  
 int getNetVersionNumber()
-{
+/* RECON: different 33:35299 */ {
     return 0x150C5100;
 }
 
@@ -46,7 +46,7 @@ int getNetVersionNumber()
  
  
 std::string getModName()
-{
+/* RECON: different 33:22018 */ {
     std::string modName = settings->stringGet(std::string("GSModDirectory"),
                                               std::string("(unknown)"));
 
@@ -65,7 +65,7 @@ std::string getModName()
 
  
 std::string getServerName()
-{
+/* RECON: different 33:67777 */ {
     std::string name = serverSettings->m_serverName;
     if (name.empty()) {
         name = "BF2 server on ";
@@ -75,7 +75,7 @@ std::string getServerName()
 }
 
 std::string getOS()
-{
+/* RECON: different 33:14924 */ {
      
 #ifdef _WIN32
     return "win32";
@@ -89,7 +89,7 @@ std::string getOS()
  
  
 bool isExpansionPack()
-{
+/* RECON: different 33:26247 */ {
     return compareIgnoreCase(getModName(), std::string("xpack")) == 0;
 }
 

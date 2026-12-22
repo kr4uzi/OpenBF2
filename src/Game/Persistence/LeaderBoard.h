@@ -1,4 +1,4 @@
-#line 1 "Game/Persistence/LeaderBoard.h"
+/* RECON: partial */ #line 1 "Game/Persistence/LeaderBoard.h"
  
 #ifndef GAME_PERSISTENCE_LEADERBOARD_H
 #define GAME_PERSISTENCE_LEADERBOARD_H
@@ -14,7 +14,7 @@ public:
     virtual int getUpdated() = 0;
     virtual int getNumPlayers() = 0;
 protected:
-    ~ILeaderBoard() {}
+    ~ILeaderBoard() /* RECON: unverified */ {}
 };
 class LeaderBoard : public ILeaderBoard, public HTTPRequest
 {

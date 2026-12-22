@@ -1,4 +1,4 @@
-#line 1 "IO/Network/NetworkLayer/Socket/UDPSocket.cpp"
+/* RECON: partial 33:4655 */ #line 1 "IO/Network/NetworkLayer/Socket/UDPSocket.cpp"
  
  
 
@@ -34,7 +34,7 @@ typedef int NativeSocket;
 
  
 inline void closeSocketHandle(dice::hfe::io::UDPSocket::SocketHandle handle)
-{
+/* RECON: unverified */ {
 #if defined(_WIN32)
     ::closesocket(static_cast<SOCKET>(handle));
 #else
@@ -55,7 +55,7 @@ namespace io {
  
  
 bool UDPSocket::getNonLocalInterfaceList(std::vector<Address>& addresses)
-{
+/* RECON: different 33:46358 */ {
     Debug(DebugTypeError, "IO/Network/NetworkLayer/Socket/UDPSocket.cpp", 623, "")
         << "getNonLocalInterfaceList";
     return !addresses.empty();
@@ -71,7 +71,7 @@ UDPSocket::UDPSocket()
     , m_blocking(false)                                  
     , m_float2C(100.0f)                                  
     , m_packetsSent(0)                                   
-{
+/* RECON: different 33:18006 33:48839 */ {
      
     for (int i = 0; i < 16; ++i)
     {
@@ -104,7 +104,7 @@ void UDPSocket::close()
  
  
 bool UDPSocket::setBroadcast(unsigned short port)
-{
+/* RECON: different 33:58815 */ {
     m_useOwnAddress = port != 0;
     int option = port != 0;
     if (::setsockopt(static_cast<NativeSocket>(m_socket), SOL_SOCKET, SO_BROADCAST,
@@ -128,7 +128,7 @@ bool UDPSocket::setBroadcast(unsigned short port)
  
  
 void UDPSocket::showError()
-{
+/* RECON: different 33:48345 */ {
 #if defined(_WIN32)
     ::WSASetLastError(0);                                
 #else
@@ -160,7 +160,7 @@ int UDPSocket::send(const unsigned char* buffer, int size)
 
  
 int UDPSocket::receiveFrom(unsigned char* buffer, int size)
-{
+/* RECON: different 33:12293 */ {
 #if defined(_WIN32)
     int addrLen = 16;
 #else
@@ -202,7 +202,7 @@ bool UDPSocket::getBlockingMode() const
 
  
 bool UDPSocket::setBlockingMode(bool blocking)
-{
+/* RECON: different 33:53880 */ {
 #if defined(_WIN32)
      
      
@@ -222,7 +222,7 @@ bool UDPSocket::setBlockingMode(bool blocking)
 
  
 bool UDPSocket::equalAddressAndPort(const Address* a, const Address* b)
-{
+/* RECON: different 33:59050 */ {
     const struct sockaddr_in* const sa = reinterpret_cast<const struct sockaddr_in*>(a->sockaddr);
     const struct sockaddr_in* const sb = reinterpret_cast<const struct sockaddr_in*>(b->sockaddr);
 
@@ -242,7 +242,7 @@ bool UDPSocket::equalAddress(const Address* a, const Address* b)
  
  
 bool UDPSocket::UDPaddressToString(const Address& address, std::string* out)
-{
+/* RECON: different 33:12018 */ {
     char s[32];
     std::memset(s, 0, sizeof(s));
 
@@ -265,7 +265,7 @@ bool UDPSocket::UDPaddressToString(const Address& address, std::string* out)
  
  
 void UDPSocket::setPeerAddress(const Address& address)
-{
+/* RECON: different 33:54291 */ {
     m_peerAddress.length = address.length;               
     if (m_peerAddress.length > 16u)
         m_peerAddress.length = 16;
@@ -308,7 +308,7 @@ bool UDPSocket::addressToString(const Address& address, std::string* out)
  
 int UDPSocket::nameToAddress(const std::string& addressAndPort, Address* out,
                              std::list<Address>* extraAddresses)
-{
+/* RECON: different 33:22756 */ {
      
      
     Address extra;
@@ -386,7 +386,7 @@ int UDPSocket::nameToAddress(const std::string& addressAndPort, Address* out,
  
  
 bool UDPSocket::stringToNameAndPort(const std::string& s, std::string* name, unsigned short* port)
-{
+/* RECON: different 33:14335 */ {
     *port = 0;                                           
 
     const std::string::size_type colon = s.rfind(':');   
@@ -406,7 +406,7 @@ bool UDPSocket::stringToNameAndPort(const std::string& s, std::string* name, uns
  
  
 bool UDPSocket::stringToAddress(const std::string& s, struct sockaddr_in* addr)
-{
+/* RECON: different 33:61561 */ {
     memset(addr, 0, 16);                                 
 
     std::string name;
@@ -427,7 +427,7 @@ bool UDPSocket::stringToAddress(const std::string& s, struct sockaddr_in* addr)
  
  
 bool UDPSocket::listen(std::string addressAndPort, bool blocking)
-{
+/* RECON: different 33:42064 */ {
     m_socket = 0;                                        
 
     struct sockaddr_in addr;
@@ -474,7 +474,7 @@ bool UDPSocket::listen(std::string addressAndPort, bool blocking)
  
  
 bool UDPSocket::create(bool blocking)
-{
+/* RECON: different 33:21774 */ {
     struct sockaddr_in addr;
     memset(&addr, 0, sizeof(addr));
     addr.sin_family = AF_INET;
@@ -508,7 +508,7 @@ bool UDPSocket::create(bool blocking)
  
  
 bool UDPSocket::connect(const Address& address, bool)
-{
+/* RECON: different 33:56577 */ {
     const bool result = create(false);
     std::memcpy(m_peerAddress.sockaddr, address.sockaddr, 16);
     return result;
@@ -543,7 +543,7 @@ float UDPSocket::getPacketDropRatio() const
  
  
 void UDPSocket::setPacketDropRatio(float ratio)
-{
+/* RECON: different 33:16695 */ {
 #if DEDICATED && !defined(_MSC_VER)
     m_float2C = event_arithmetic::packetAcceptance(ratio);
 #else

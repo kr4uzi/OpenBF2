@@ -1,4 +1,4 @@
-#line 1 "Game/GameLogic/VoiceMessages.cpp"
+/* RECON: partial 33:944 */ #line 1 "Game/GameLogic/VoiceMessages.cpp"
  
  
  
@@ -21,7 +21,7 @@ namespace {
  
  
 world::Soldier* iobjectToSoldier(world::IObject* object)
-{
+/* RECON: unverified */ {
     return static_cast<world::Soldier*>(object);
 }
 }  
@@ -42,7 +42,7 @@ VoiceMessages::VoiceMessages(const std::string& team1RadioPath, const std::strin
       m_filterSound(0),                                       
       m_helpSound(0),                                         
       m_voRange(15.0f)                                        
-{
+/* RECON: different 33:28969 33:39402 */ {
     m_radioSound[0] = 0;                                      
     m_radioSound[1] = 0;
     for (int team = 0; team < 2; ++team)                      
@@ -63,7 +63,7 @@ VoiceMessages::VoiceMessages(const std::string& team1RadioPath, const std::strin
  
  
 VoiceMessages::~VoiceMessages()
-{
+/* RECON: different 33:12593 33:61485 */ {
     for (int team = 0; team < 2; ++team)
     {
         if (m_radioSound[team])
@@ -81,7 +81,7 @@ VoiceMessages::~VoiceMessages()
  
  
 void VoiceMessages::appendSlash(std::string& path)
-{
+/* RECON: unverified */ {
     if (!path.empty() && path[path.size() - 1] != '/')
         path.append(1, '/');
 }
@@ -90,7 +90,7 @@ void VoiceMessages::appendSlash(std::string& path)
  
  
 void VoiceMessages::setVolumes(float voVolume, float radioVolume)
-{
+/* RECON: different 33:36146 */ {
     float vo;
     if (voVolume < 0.0f)
         vo = 0.0f;
@@ -111,7 +111,7 @@ void VoiceMessages::setVolumes(float voVolume, float radioVolume)
  
  
 int VoiceMessages::addMessage(const std::string& name)
-{
+/* RECON: different 33:19296 */ {
     const unsigned int id = static_cast<unsigned int>(m_messages.size());    
     if (id > 0xFF)
         return -1;
@@ -126,7 +126,7 @@ int VoiceMessages::addMessage(const std::string& name)
 int VoiceMessages::addRadioVoice(const std::string& voice, const std::string& radioSample,
                                  const std::string& text, const std::string& localVOSample,
                                  int voFlags)
-{
+/* RECON: different 33:60091 */ {
     if (m_voices.size() > 7 || m_messages.empty())
         return -1;
 
@@ -176,7 +176,7 @@ int VoiceMessages::addRadioVoice(const std::string& voice, const std::string& ra
  
  
 int VoiceMessages::addRadioFilter(const std::string& name, const std::string& sample)
-{
+/* RECON: different 33:11227 */ {
     const int index = static_cast<int>(m_filterSamples.size());        
     m_radioFilters[name] = index;                                      
     m_filterSamples.push_back(sample);                                 
@@ -186,7 +186,7 @@ int VoiceMessages::addRadioFilter(const std::string& name, const std::string& sa
  
  
 int VoiceMessages::addHelpMessage(const std::string& name, const std::string& sample)
-{
+/* RECON: different 33:16913 */ {
     const int index = static_cast<int>(m_helpSamples.size());          
     m_helpMessages[getLowerCase(name)] = index;                        
     if (!sample.empty())
@@ -201,7 +201,7 @@ int VoiceMessages::addHelpMessage(const std::string& name, const std::string& sa
  
  
 bool VoiceMessages::finalize(ISoundEngine* engine)
-{
+/* RECON: different 33:31298 */ {
     std::vector<const char*> names;
     names.reserve(m_radioSamples[0].size());
 
@@ -306,7 +306,7 @@ bool VoiceMessages::finalize(ISoundEngine* engine)
 bool VoiceMessages::namesToIds(int* messageId, int* voiceId, int* filterId,
                                const std::string& message, const std::string& voice,
                                const std::string& filter)
-{
+/* RECON: different 33:33235 */ {
     if (messageId)
     {
         std::map<std::string, int>::iterator it = m_messages.find(message);
@@ -345,7 +345,7 @@ int VoiceMessages::getDefaultFilter() const
  
  
 int VoiceMessages::playRadioMessage(int team, int message, int voice, int filter)
-{
+/* RECON: different 33:20983 */ {
     const int teamIndex = teamToIndex(team);
     if (teamIndex < 0)
         return -1;
@@ -386,7 +386,7 @@ int VoiceMessages::playRadioMessage(int team, const std::string& message,
  
  
 int VoiceMessages::playHelpMessage(const std::string& key)
-{
+/* RECON: different 33:32141 */ {
     const __typeof__(m_helpMessages.find(getLowerCase(key))) message = m_helpMessages.find(getLowerCase(key));
     if (message == m_helpMessages.end())
         return -1;
@@ -402,14 +402,14 @@ int VoiceMessages::playHelpMessage(const std::string& key)
 
  
 std::string VoiceMessages::getSpeech(int speechId)
-{
+/* RECON: different 33:64504 */ {
     if (speechId >= 0 && static_cast<unsigned int>(speechId) < m_speechTexts.size())
         return m_speechTexts[speechId];
     return std::string();
 }
 
 int VoiceMessages::getSpeechId(int message, int voice)
-{
+/* RECON: different 33:43867 */ {
     const SpeechRange& cell = m_speech[messageVoiceIndex(message, voice)];
     if (cell.first < 0 || cell.count <= 0)
         return -1;
@@ -424,7 +424,7 @@ int VoiceMessages::messageVoiceIndex(int message, int voice)
 }
 
 int VoiceMessages::teamToIndex(int team)
-{
+/* RECON: different 33:36653 */ {
     if (static_cast<unsigned int>(team - 1) < 2)
         return team - 1;
     return -1;
@@ -435,7 +435,7 @@ int VoiceMessages::teamToIndex(int team)
  
 int VoiceMessages::playSoldierVO(int team, int message, int voice, const Vec3& listener,
                                  world::Soldier* soldier)
-{
+/* RECON: different 33:12344 */ {
     const int speechId = getSpeechId(message, voice);
     if (speechId < 0)
         return -1;
@@ -476,7 +476,7 @@ int VoiceMessages::playSoldierVO(int team, int message, int voice, const Vec3& l
  
  
 int VoiceMessages::getFreeVOSoundIndex(const Vec3& listener, world::Soldier* soldier)
-{
+/* RECON: different 33:19815 */ {
     for (int slot = 0; slot <= 1; ++slot)
     {
         bool playing = false;

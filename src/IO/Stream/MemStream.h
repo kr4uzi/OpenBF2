@@ -1,4 +1,4 @@
-#line 1 "IO/Stream/MemStream.h"
+/* RECON: partial */ #line 1 "IO/Stream/MemStream.h"
  
  
  
@@ -24,7 +24,7 @@ public:
     virtual bool wait(int)                                              = 0;    
 
 protected:
-    ~IAsyncResult() {}
+    ~IAsyncResult() /* RECON: unverified */ {}
 };
 
  
@@ -33,19 +33,19 @@ template <typename T>
 class DummySyncResult : public IAsyncResult
 {
 public:
-    explicit DummySyncResult(const T& value) : m_refCount(1), m_value(value) {}
+    explicit DummySyncResult(const T& value) : m_refCount(1), m_value(value) /* RECON: unverified */ {}
 
-    virtual void addRef()  { ++m_refCount; }
+    virtual void addRef()  /* RECON: different 33:36846 */ { ++m_refCount; }
     virtual int  getRef()  { return m_refCount; }
     virtual int  release()
-    {
+    /* RECON: different 33:60300 */ {
         const int remaining = --m_refCount;
         if (remaining == 0)
             delete this;
         return remaining;
     }
     virtual void* queryInterface(unsigned int iid) const
-    {
+    /* RECON: different 33:26095 */ {
         if (iid == IID_IBase || iid == IID_IAsyncResult)
             return const_cast<DummySyncResult*>(this);
         return 0;
@@ -54,7 +54,7 @@ public:
     virtual bool isCompleted() { return true; }
     virtual bool wait(int)     { return true; }
 
-    T getValue() const { return m_value; }       
+    T getValue() const /* RECON: unverified */ { return m_value; }       
 
 private:
     int m_refCount;
@@ -75,7 +75,7 @@ public:
     virtual unsigned int  endWrite(IAsyncResult*)                       = 0;    
 
 protected:
-    ~IAsyncStream() {}
+    ~IAsyncStream() /* RECON: unverified */ {}
 };
 
  
@@ -85,7 +85,7 @@ public:
     virtual void* getPtr()                                              = 0;    
 
 protected:
-    ~IMemMapStream() {}
+    ~IMemMapStream() /* RECON: unverified */ {}
 };
 
 class IMemStream : public IMemMapStream
@@ -97,7 +97,7 @@ public:
     virtual unsigned int getSizeLimit()                                 = 0;    
 
 protected:
-    ~IMemStream() {}
+    ~IMemStream() /* RECON: unverified */ {}
 };
 
  
@@ -147,7 +147,7 @@ public:
     static IBase* create(unsigned int iid, IBase* outer);            
 
 private:
-    int           m_refCount;      
+    volatile int           m_refCount;      
     char*         m_buffer;        
     unsigned int  m_size;          
     unsigned int  m_maxSize;       

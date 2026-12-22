@@ -1,4 +1,4 @@
-#line 1 "Game/Objects/Base/FreeCamera.cpp"
+/* RECON: partial 33:1796 */ #line 1 "Game/Objects/Base/FreeCamera.cpp"
 #if defined(_MSC_VER) && !defined(_M_IX86)
 #include "../../../Platform/NumericPolicyCheck.h"
 #endif
@@ -81,7 +81,7 @@ FreeCamera::FreeCamera(const FreeCameraTemplate* objectTemplate)
     , _float27C(2.0f)                     
     , m_traceObject()                     
     , m_clampToGround(true)                      
-{
+/* RECON: different 33:28339 33:62280 */ {
      
      
 
@@ -122,12 +122,12 @@ FreeCamera::FreeCamera(const FreeCameraTemplate* objectTemplate)
  
  
 FreeCamera::~FreeCamera()
-{
+/* RECON: different 33:17606 33:55940 */ {
 }
 
  
 void FreeCamera::addRef()
-{
+/* RECON: different 33:60944 */ {
     ++m_refCount;
 }
 
@@ -146,7 +146,7 @@ int FreeCamera::release()
 
  
 void* FreeCamera::queryInterface(unsigned int iid) const
-{
+/* RECON: different 33:55779 */ {
     FreeCamera* self = const_cast<FreeCamera*>(this);
 
     if (iid == IID_IBase || iid == IID_IObject)
@@ -165,7 +165,7 @@ void* FreeCamera::queryInterface(unsigned int iid) const
  
  
 void FreeCamera::init()
-{
+/* RECON: different 33:49559 */ {
     Bundle::init();
 
     object_detail::LayoutAccess::createdOnLoad(this) = true;    
@@ -181,7 +181,7 @@ void FreeCamera::init()
 
  
 void FreeCamera::destroy(bool force)
-{
+/* RECON: unverified 33:62807 */ {
     if (isObjectDestroyed())
         return;
 
@@ -192,7 +192,7 @@ void FreeCamera::destroy(bool force)
  
  
 void FreeCamera::handleUpdate(float deltaTime, unsigned int  )
-{
+/* RECON: different 33:24995 */ {
     if (!game->queryInterface(IID_IGameServer))
         return;
     if (m_viewMode != 6)
@@ -217,7 +217,7 @@ void FreeCamera::handleUpdate(float deltaTime, unsigned int  )
  
  
 void FreeCamera::initNetworkableComp()
-{
+/* RECON: different 33:52935 */ {
     const IObjectTemplate* t = getTemplate();
     if (!t)
         return;
@@ -228,14 +228,14 @@ void FreeCamera::initNetworkableComp()
  
  
 bool FreeCamera::enter(IPlayer* player, int&  )
-{
+/* RECON: different 33:55948 */ {
     return enter(player);
 }
 
  
  
 bool FreeCamera::exit(IPlayer*  )
-{
+/* RECON: different 33:54801 */ {
     if (!m_occupingPlayer.get())
         return false;
     exit();
@@ -245,7 +245,7 @@ bool FreeCamera::exit(IPlayer*  )
  
  
 bool FreeCamera::enter(IPlayer* player)
-{
+/* RECON: different 33:62630 */ {
     if (!player)
         return false;
 
@@ -262,7 +262,7 @@ bool FreeCamera::enter(IPlayer* player)
  
  
 void FreeCamera::exit()
-{
+/* RECON: different 33:62558 */ {
     IPlayer* player = m_occupingPlayer.get();
     if (!player)
         return;
@@ -274,7 +274,7 @@ void FreeCamera::exit()
 
  
 void FreeCamera::exitPlayer()
-{
+/* RECON: different 33:49340 */ {
     setTraceObject(0);                               
 
     exit();                                                  
@@ -325,7 +325,7 @@ bool FreeCamera::getIsSprintingPossible() const { return false; }
 float FreeCamera::getSprintStamina() const { return 0.0f; }
 void FreeCamera::setSprintStamina(float) {}                            
 void FreeCamera::setSprintStaminaDissipationFactor(float) {}           
-float FreeCamera::getSprintFactor() { return 0.0f; }
+float FreeCamera::getSprintFactor() /* RECON: unverified */ { return 0.0f; }
 bool FreeCamera::getIsUnderwater() const { return false; }
 void FreeCamera::setListenerObstruction(float) {}                      
 float FreeCamera::getListenerObstruction() const { return 0.0f; }
@@ -418,7 +418,7 @@ IPlayer* FreeCamera::getOccupingPlayer() const
  
  
 void FreeCamera::resetTraceCamera()
-{
+/* RECON: different 33:52636 */ {
     m_followedPlayerId = -1;
     m_traceObjectId = 0xFFFFFFFFu;
     _bool1F0 = true;
@@ -432,7 +432,7 @@ void FreeCamera::resetTraceCamera()
  
  
 bool FreeCamera::setViewMode(CameraViewMode mode, IObject* object, bool  )
-{
+/* RECON: different 33:40212 */ {
     if (static_cast<int>(mode) != 6)
     {
         m_viewMode = 1;
@@ -483,7 +483,7 @@ bool FreeCamera::setViewMode(CameraViewMode mode, IObject* object, bool  )
  
  
 void FreeCamera::setTraceObject(IObject* object)
-{
+/* RECON: unverified */ {
     m_traceObject = object ? object->getWeakPtr() : WeakPtr<IObject>();
 }
 
@@ -497,7 +497,7 @@ float FreeCamera::getActiveFOV() const
  
  
 void FreeCamera::resetCameraView(bool update)
-{
+/* RECON: different 33:55001 */ {
     if (!update)
         return;
 
@@ -538,7 +538,7 @@ void FreeCamera::resetCameraView(bool update)
  
  
 void FreeCamera::updateCameraView(bool flag)
-{
+/* RECON: different 33:35921 */ {
     this->resetCameraView(flag);
 }
 
@@ -547,7 +547,7 @@ void FreeCamera::updateCameraView(bool flag)
  
 void FreeCamera::handlePlayerInput(IPlayer* player, const io::PlayerInput& input,
                                    float deltaTime, unsigned int flags)
-{
+/* RECON: different 33:21239 */ {
     if (object_detail::LayoutAccess::parent(this))                      
         return;
 
@@ -622,26 +622,26 @@ float* const g_camInterpolateAttachObject =
 float* const g_deathCamTerrainOffset = Vars::getFloat("deathcam-terrainoffset", 0.8f);
 
 inline bool inputPressed(const io::PlayerInput& input, io::PlayerInputMap index)
-{
+/* RECON: unverified */ {
     return (input.mappingFlags & (1ULL << index)) != 0 && input.inputs[index] > 0.5f;
 }
 
  
  
 inline float inputAxis(const io::PlayerInput& input, io::PlayerInputMap index)
-{
+/* RECON: unverified */ {
     return (input.mappingFlags & (1ULL << index)) ? input.inputs[index] : 0.0f;
 }
 
  
 inline const Mat4& liveTransform(IObject* object)
-{
+/* RECON: unverified */ {
     return object->getParent() ? object->getRelativeTransformation()      
                                : object->getAbsoluteTransformation();     
 }
 
 inline void storeTransform(IObject* object, const Mat4& m)
-{
+/* RECON: unverified */ {
     if (object->getParent())
         object->setRelativeTransformation(m);                             
     else
@@ -650,7 +650,7 @@ inline void storeTransform(IObject* object, const Mat4& m)
 
  
 void normaliseIfNeeded(float& x, float& y, float& z)
-{
+/* RECON: unverified */ {
     const float len2 = x * x + y * y + z * z;
     if (fabsf(len2 - 1.0f) < 1.192092896e-07f)
         return;                                    
@@ -669,7 +669,7 @@ void normaliseIfNeeded(float& x, float& y, float& z)
  
 void FreeCamera::handlePlayerInputCVMTrace(IPlayer*  , const io::PlayerInput& input,
                                            float  , unsigned int  )
-{
+/* RECON: different 33:11661 */ {
     if (inputPressed(input, io::PIToggleCameraMode))             
     {
         if (m_viewModeToggleArmed)                               
@@ -694,7 +694,7 @@ void FreeCamera::handlePlayerInputCVMTrace(IPlayer*  , const io::PlayerInput& in
  
 void FreeCamera::handlePlayerInputDefault(IPlayer*  , const io::PlayerInput& input,
                                           float deltaTime, unsigned int  )
-{
+/* RECON: different 33:31504 */ {
     IBase* gameServer = static_cast<IBase*>(game->queryInterface(IID_IGameServer));
 
     if ((!serverInfo->m_block.allowFreeCam && !game->isPlayingDemo()) ||
@@ -839,7 +839,7 @@ void FreeCamera::handlePlayerInputDefault(IPlayer*  , const io::PlayerInput& inp
  
  
 const Mat4& FreeCamera::getTransformation(float deltaTime)
-{
+/* RECON: different 33:50293 */ {
 #if !DEDICATED
      
      
@@ -868,7 +868,7 @@ const Mat4& FreeCamera::getTransformation(float deltaTime)
  
  
 IObject* FreeCamera::getTraceObject()
-{
+/* RECON: different 33:65373 */ {
     IPlayerControlObject* pco = 0;
     for (IObject* object = this; object; object = object->getParent())
     {
@@ -896,7 +896,7 @@ IObject* FreeCamera::getTraceObject()
  
  
 const Mat4& FreeCamera::getTransformationDeath(float deltaTime)
-{
+/* RECON: different 33:16750 */ {
     const bool first =
         _vec260[0] * _vec260[0] + _vec260[1] * _vec260[1] + _vec260[2] * _vec260[2]
         <= 0.0f;
@@ -1002,7 +1002,7 @@ const Mat4& FreeCamera::getTransformationDeath(float deltaTime)
  
  
 const Mat4& FreeCamera::getTransformationFollowPlayer(float  )
-{
+/* RECON: different 33:31729 */ {
     IPlayer* followedPlayer = playerManager->getPlayerFromId(m_followedPlayerId);
     if (!followedPlayer || !followedPlayer->getIsAlive())
         return getAbsoluteTransformation();
@@ -1124,7 +1124,7 @@ const Mat4& FreeCamera::getTransformationFollowPlayer(float  )
  
  
 void FreeCamera::followNextPlayer(bool  )
-{
+/* RECON: unverified 33:62247 */ {
     const std::list<IPlayer*>& players = playerManager->getPlayers();
     int firstOtherId = -1;
     bool passedCurrent = false;
@@ -1167,3 +1167,35 @@ void FreeCamera::followNextPlayer(bool  )
 }  
 }  
 }  
+/* RECON: missing 33:11290 _ZThn324_NK4dice3hfe5world10FreeCamera15getSprintFactorEv */
+/* RECON: missing 33:11347 dice::hfe::world::IPlayerControlObject::setIsSprinting */
+/* RECON: missing 33:12475 dice::hfe::world::IPlayerControlObject::setAmmoStatus */
+/* RECON: missing 33:15700 _ZThn356_N4dice3hfe5world18FreeCameraTemplate7releaseEv */
+/* RECON: missing 33:16202 _ZThn8_N4dice3hfe5world18FreeCameraTemplate10makeScriptEPNS0_2io7IStreamE */
+/* RECON: missing 33:17267 dice::hfe::world::FreeCameraTemplate::getRef */
+/* RECON: missing 33:20044 dice::hfe::world::FreeCameraTemplate::queryImplementation */
+/* RECON: missing 33:23380 dice::hfe::Mat4::Mat4 */
+/* RECON: missing 33:29412 dice::hfe::world::ICameraObject::getInsideDamageFrequency */
+/* RECON: missing 33:30456 dice::hfe::world::IPlayerControlObject::getAmmoStatus */
+/* RECON: missing 33:34731 dice::hfe::world::FreeCameraTemplate::queryInterface */
+/* RECON: missing 33:36583 dice::hfe::world::FreeCamera::getSprintFactor */
+/* RECON: missing 33:37263 dice::hfe::world::FreeCameraTemplate::createObject */
+/* RECON: missing 33:37491 _ZThn48_NK4dice3hfe5world18FreeCameraTemplate14queryInterfaceEj */
+/* RECON: missing 33:38205 _ZThn48_N4dice3hfe5world18FreeCameraTemplate6addRefEv */
+/* RECON: missing 33:38974 _ZThn8_NK4dice3hfe5world18FreeCameraTemplate14queryInterfaceEj */
+/* RECON: missing 33:39219 _ZThn356_N4dice3hfe5world18FreeCameraTemplate6addRefEv */
+/* RECON: missing 33:41399 _ZThn356_NK4dice3hfe5world18FreeCameraTemplate14queryInterfaceEj */
+/* RECON: missing 33:47480 dice::hfe::world::ICameraObject::getInsideDamageThreshold */
+/* RECON: missing 33:50879 dice::hfe::world::FreeCameraTemplate::release */
+/* RECON: missing 33:51464 dice::hfe::world::ICameraObject::getAllowDynamicLights */
+/* RECON: missing 33:51556 _ZThn8_N4dice3hfe5world18FreeCameraTemplate6addRefEv */
+/* RECON: missing 33:52293 _ZThn8_N4dice3hfe5world18FreeCameraTemplate6getRefEv */
+/* RECON: missing 33:52587 _ZThn8_N4dice3hfe5world18FreeCameraTemplate7releaseEv */
+/* RECON: missing 33:56458 _ZThn356_N4dice3hfe5world18FreeCameraTemplate6getRefEv */
+/* RECON: missing 33:56665 _ZThn48_N4dice3hfe5world18FreeCameraTemplate7releaseEv */
+/* RECON: missing 33:61158 dice::hfe::world::ICameraObject::getAllowDynamicSun */
+/* RECON: missing 33:61240 dice::hfe::world::FreeCameraTemplate::getClassID */
+/* RECON: missing 33:62472 dice::hfe::world::FreeCameraTemplate::addRef */
+/* RECON: missing 33:63273 _ZThn48_N4dice3hfe5world18FreeCameraTemplate6getRefEv */
+/* RECON: missing 33:64585 dice::hfe::world::FreeCameraTemplate::~FreeCameraTemplate */
+/* RECON: missing 33:66427 dice::hfe::world::FreeCameraTemplate::~FreeCameraTemplate */

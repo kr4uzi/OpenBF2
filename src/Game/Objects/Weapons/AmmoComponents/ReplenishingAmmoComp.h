@@ -1,4 +1,4 @@
-#line 1 "Game/Objects/Weapons/AmmoComponents/ReplenishingAmmoComp.h"
+/* RECON: partial */ #line 1 "Game/Objects/Weapons/AmmoComponents/ReplenishingAmmoComp.h"
  
 
 #ifndef GAME_OBJECTS_WEAPONS_AMMOCOMPONENTS_REPLENISHINGAMMOCOMP_H
@@ -104,21 +104,21 @@ public:
 
     void setAbilityDrain(float value);
     void setAbilityStrength(float value);
-    void setAbilityCost(float value) { m_abilityCost = value; }
-    void setAbilityMaterial(int value) { m_abilityMaterial = value; }
-    void setAbilityRadius(float value) { m_abilityRadius = value; }
-    void setReplenishingType(ReplenishingType value) { m_replenishingType = value; }
-    void setOnlyActiveWhileFiring(bool value) { m_onlyActiveWhileFiring = value; }
+    void setAbilityCost(float value) /* RECON: unverified */ { m_abilityCost = value; }
+    void setAbilityMaterial(int value) /* RECON: unverified */ { m_abilityMaterial = value; }
+    void setAbilityRadius(float value) /* RECON: unverified */ { m_abilityRadius = value; }
+    void setReplenishingType(ReplenishingType value) /* RECON: unverified */ { m_replenishingType = value; }
+    void setOnlyActiveWhileFiring(bool value) /* RECON: unverified */ { m_onlyActiveWhileFiring = value; }
 
-    float getAbilityDrain() const { return m_abilityDrain; }
-    float getAbilityDrainPerTick() const { return m_abilityDrainPerTick; }
-    float getAbilityStrength() const { return m_abilityStrength; }
-    float getAbilityStrengthPerTick() const { return m_abilityStrengthPerTick; }
-    float getAbilityCost() const { return m_abilityCost; }
-    int getAbilityMaterial() const { return m_abilityMaterial; }
-    float getAbilityRadius() const { return m_abilityRadius; }
-    ReplenishingType getReplenishingType() const { return m_replenishingType; }
-    bool getOnlyActiveWhileFiring() const { return m_onlyActiveWhileFiring; }
+    float getAbilityDrain() const /* RECON: unverified */ { return m_abilityDrain; }
+    float getAbilityDrainPerTick() const /* RECON: unverified */ { return m_abilityDrainPerTick; }
+    float getAbilityStrength() const /* RECON: unverified */ { return m_abilityStrength; }
+    float getAbilityStrengthPerTick() const /* RECON: unverified */ { return m_abilityStrengthPerTick; }
+    float getAbilityCost() const /* RECON: unverified */ { return m_abilityCost; }
+    int getAbilityMaterial() const /* RECON: unverified */ { return m_abilityMaterial; }
+    float getAbilityRadius() const /* RECON: unverified */ { return m_abilityRadius; }
+    ReplenishingType getReplenishingType() const /* RECON: unverified */ { return m_replenishingType; }
+    bool getOnlyActiveWhileFiring() const /* RECON: unverified */ { return m_onlyActiveWhileFiring; }
 
 private:
      

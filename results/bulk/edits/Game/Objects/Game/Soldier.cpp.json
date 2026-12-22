@@ -1,0 +1,13 @@
+{
+  "edits": [
+    {
+      "new": "    if (index == -1)\n        index = itemFace->getItemIndex();\n\n    if (index <= 0 || index >= static_cast<int>(m_itemObjects.size()))\n    {\n        Debug(DEBUGTYPE_6, \"Game/Objects/Game/Soldier.cpp\", 2462)\n            << \"illegal item index, item->getItemIndex() = \" << index;\n        return false;\n    }\n    if (m_itemObjects[index])\n",
+      "old": "    int itemIndex = index;\n    if (index == -1)\n        itemIndex = itemFace->getItemIndex();                        \n\n    if (itemIndex <= 0 || itemIndex >= static_cast<int>(m_itemObjects.size()))\n    {\n        Debug(DEBUGTYPE_6, \"Game/Objects/Game/Soldier.cpp\", 2462)\n            << \"illegal item index, item->getItemIndex() = \" << itemIndex;\n        return false;\n    }\n    if (m_itemObjects[itemIndex])\n"
+    },
+    {
+      "new": "    m_itemObjects[index] = item;\n",
+      "old": "    m_itemObjects[itemIndex] = item;\n"
+    }
+  ],
+  "version": 1
+}

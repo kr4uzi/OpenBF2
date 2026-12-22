@@ -1,4 +1,4 @@
-#line 1 "Game/Objects/Visual/LightDirectionArithmetic.h"
+/* RECON: partial */ #line 1 "Game/Objects/Visual/LightDirectionArithmetic.h"
  
 #pragma once
 #include "../../../Platform/X87Compat.h"
@@ -9,7 +9,7 @@ namespace dice { namespace hfe { namespace world { namespace light_direction_ari
 
  
 inline void set(Vec3& output, const Vec3& input)
-{
+/* RECON: unverified */ {
     
     const float x=(input.x), y=(input.y), z=(input.z);
     output.x=((float)(x)); const float xx=((x)*(x));

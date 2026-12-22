@@ -1,4 +1,4 @@
-#line 1 "Game/Objects/Weapons/ZoomComponents/ToggleCameraComp.cpp"
+/* RECON: partial 33:2623 */ #line 1 "Game/Objects/Weapons/ZoomComponents/ToggleCameraComp.cpp"
  
  
  
@@ -31,7 +31,7 @@ namespace world {
 namespace {
 
 IPlayerControlObject* findPco(IObject* object)
-{
+/* RECON: unverified */ {
     for (; object; object = object->getParent())
     {
         IPlayerControlObject* const result = static_cast<IPlayerControlObject*>(
@@ -43,7 +43,7 @@ IPlayerControlObject* findPco(IObject* object)
 }
 
 WeakPtr<IProjectileObject> getProjectileWeakPtr(IProjectileObject* projectile)
-{
+/* RECON: unverified */ {
     if (!projectile->m_weakControl)
     {
         typedef WeakPtr<IProjectileObject>::Ctrl Ctrl;
@@ -60,7 +60,7 @@ WeakPtr<IProjectileObject> getProjectileWeakPtr(IProjectileObject* projectile)
 }
 
 GenericProjectile* projectileObject(IProjectileObject* projectile)
-{
+/* RECON: unverified */ {
     return projectile ? static_cast<GenericProjectile*>(projectile) : 0;
 }
 
@@ -79,7 +79,7 @@ ToggleCameraComp::~ToggleCameraComp()
 {
 }
 
-void ToggleCameraComp::addRef() { m_leafRefCount = m_leafRefCount + 1; }
+void ToggleCameraComp::addRef() /* RECON: different 33:45498 */ { m_leafRefCount = m_leafRefCount + 1; }
 int ToggleCameraComp::getRef() { return m_leafRefCount; }
 
 int ToggleCameraComp::release()
@@ -92,7 +92,7 @@ int ToggleCameraComp::release()
 }
 
 void* ToggleCameraComp::queryInterface(unsigned int iid) const
-{
+/* RECON: different 33:26413 */ {
     ToggleCameraComp* const self = const_cast<ToggleCameraComp*>(this);
     if (iid == IID_IBase || iid == IID_IObjectComponent)
         return self;
@@ -108,7 +108,7 @@ unsigned int ToggleCameraComp::getInterfaceID() const
 }
 
 void ToggleCameraComp::enable()
-{
+/* RECON: different 33:40808 */ {
     if (m_toggleTemplate->getStartCameraId() == -1)
         return;
 
@@ -128,7 +128,7 @@ void ToggleCameraComp::enable()
 
  
 void ToggleCameraComp::toggle(TemplateMessage message)
-{
+/* RECON: different 33:32760 */ {
     if (message != static_cast<TemplateMessage>(7))
         return;
 
@@ -174,7 +174,7 @@ void ToggleCameraComp::toggle(TemplateMessage message)
 }
 
 void ToggleCameraComp::changeTarget(int targetId)
-{
+/* RECON: different 33:24175 */ {
     const int cameraId = getChangeCameraId();
     if (cameraId == -1)
         return;
@@ -190,7 +190,7 @@ void ToggleCameraComp::changeTarget(int targetId)
 }
 
 void ToggleCameraComp::postFire(WeaponFireEvent& event)
-{
+/* RECON: different 33:23030 */ {
     if (!event.projectile)
         return;
 
@@ -210,12 +210,12 @@ bool ToggleCameraComp::requestFire(bool, bool)
 }
 
 void ToggleCameraComp::reset()
-{
+/* RECON: different 33:22674 */ {
     m_projectile = WeakPtr<IProjectileObject>();
 }
 
 int ToggleCameraComp::getChangeCameraId() const
-{
+/* RECON: different 33:66895 */ {
     GenericProjectile* const projectile = projectileObject(m_projectile.get());
     if (!projectile || !projectile->isInProjectileCamera())
         return m_toggleTemplate->getChangeCameraId();
@@ -227,7 +227,7 @@ int ToggleCameraComp::getChangeCameraId() const
 }
 
 bool ToggleCameraComp::fireAllowed() const
-{
+/* RECON: different 33:67312 */ {
     bool allowed = false;
     if (m_toggleTemplate->getChangeCameraId() == -1)
     {
@@ -286,7 +286,7 @@ void ToggleCameraCompTemplate::addRef() { ++m_refCount; }
 int ToggleCameraCompTemplate::getRef() { return m_refCount; }
 
 int ToggleCameraCompTemplate::release()
-{
+/* RECON: different 33:42784 */ {
     const int remaining = --m_refCount;
     if (remaining == 0)
         delete this;
@@ -294,7 +294,7 @@ int ToggleCameraCompTemplate::release()
 }
 
 void* ToggleCameraCompTemplate::queryInterface(unsigned int iid) const
-{
+/* RECON: different 33:56416 */ {
     ToggleCameraCompTemplate* const self = const_cast<ToggleCameraCompTemplate*>(this);
     if (iid == IID_IBase || iid == IID_IObjectTemplateComponent || iid == IID_IWeaponCompTemplate)
         return static_cast<IObjectTemplateComponent*>(self);
@@ -315,7 +315,7 @@ IObjectComponent* ToggleCameraCompTemplate::createComponent()
 }
 
 void* ToggleCameraCompTemplate::queryImplementation(unsigned int classId)
-{
+/* RECON: different 33:32983 */ {
     if (classId == CID_ToggleCameraCompTemplate || classId == CID_ZoomCompTemplate)
         return this;
     return 0;
@@ -362,3 +362,17 @@ bool ToggleCameraCompTemplate::makeScript(io::IStream* stream)
 }  
 }  
 }  
+/* RECON: missing 33:14061 _ZThn16_NK4dice3hfe5world8ZoomComp12allowEffectsEv */
+/* RECON: missing 33:17276 dice::hfe::world::ZoomComp::getSignalToggle */
+/* RECON: missing 33:18740 _ZThn16_N4dice3hfe5world8ZoomComp11setCameraNrEi */
+/* RECON: missing 33:19405 _ZThn16_N4dice3hfe5world8ZoomComp4busyEv */
+/* RECON: missing 33:24259 _ZThn16_N4dice3hfe5world8ZoomComp12fireCompleteEj */
+/* RECON: missing 33:29251 dice::hfe::world::ZoomComp::fireComplete */
+/* RECON: missing 33:32171 dice::hfe::world::ZoomComp::reload */
+/* RECON: missing 33:35202 dice::hfe::world::ZoomComp::busy */
+/* RECON: missing 33:35646 _ZThn16_N4dice3hfe5world8ZoomComp15updateComponentEfj */
+/* RECON: missing 33:44650 dice::hfe::world::ZoomComp::allowEffects */
+/* RECON: missing 33:48882 dice::hfe::world::ZoomComp::updateComponent */
+/* RECON: missing 33:49004 _ZThn16_N4dice3hfe5world8ZoomComp6reloadENS1_11ReloadStateE */
+/* RECON: missing 33:57777 dice::hfe::world::ZoomComp::setCameraNr */
+/* RECON: missing 33:61599 _ZThn16_N4dice3hfe5world8ZoomComp15getSignalToggleEv */

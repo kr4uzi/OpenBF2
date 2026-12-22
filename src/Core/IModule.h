@@ -1,4 +1,4 @@
-#line 1 "Core/IModule.h"
+/* RECON: partial */ #line 1 "Core/IModule.h"
  
  
  
@@ -25,7 +25,7 @@ public:
 protected:
      
      
-    ~IModule() {}
+    ~IModule() /* RECON: unverified */ {}
 };
 
 }  

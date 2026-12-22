@@ -1,4 +1,4 @@
-#line 1 "IO/BitStream.h"
+/* RECON: partial */ #line 1 "IO/BitStream.h"
  
  
  
@@ -20,6 +20,7 @@ namespace io {
 
  
  
+enum BitStreamError { BSNoError = 0 };
 struct BSPosition
 {
      
@@ -34,31 +35,32 @@ struct BSPosition
 class BitStream
 {
 public:
+    int getErrorStatus() const /* RECON: unverified */ { return m_errorCode; }
     unsigned int readUnsigned(unsigned int bits)
-    {
+    /* RECON: unverified */ {
         unsigned int value = 0;
         readBits(&value, bits);
         return value;
     }
 
     bool readBool()
-    {
+    /* RECON: unverified */ {
         return readUnsigned(1) == 1;
     }
 
     void readSigned(int& value)
-    {
+    /* RECON: unverified */ {
         value = readUnsigned(1) == 1 ? -static_cast<int>(readUnsigned(31))
                                      : static_cast<int>(readUnsigned(31));
     }
 
     void readShort(unsigned short& value)
-    {
+    /* RECON: unverified */ {
         value = static_cast<unsigned short>(readUnsigned(16));
     }
 
     void readString(std::string& out)
-    {
+    /* RECON: unverified */ {
         unsigned short n;
         readShort(n);
         if (!n)
@@ -72,12 +74,12 @@ public:
     }
 
     void writeUnsigned(unsigned int value, unsigned int bits)
-    {
+    /* RECON: unverified */ {
         writeBits(&value, bits);
     }
 
     void writeBool(bool value)
-    {
+    /* RECON: unverified */ {
         if (value)
             writeUnsigned(1, 1);
         else
@@ -85,7 +87,7 @@ public:
     }
 
     void writeSigned(int value)
-    {
+    /* RECON: unverified */ {
         if (value < 0)
         {
             writeUnsigned(1, 1);
@@ -99,7 +101,7 @@ public:
     }
 
     void writeString(const std::string& value)
-    {
+    /* RECON: unverified */ {
         writeUnsigned(static_cast<unsigned short>(value.length()), 16);
         writeBits(value.c_str(), 8 * static_cast<unsigned short>(value.length()));
     }
@@ -131,13 +133,13 @@ public:
 
      
      
-    unsigned int getWriteBitPosition() const { return m_bitPos; }
+    unsigned int getWriteBitPosition() const /* RECON: unverified */ { return m_bitPos; }
 
      
-    unsigned char* getBuffer() const { return m_buffer; }
+    unsigned char* getBuffer() const /* RECON: unverified */ { return m_buffer; }
 
      
-    unsigned int getSizeBytes() const { return m_sizeBytes; }
+    unsigned int getSizeBytes() const /* RECON: unverified */ { return m_sizeBytes; }
 
     void setCompressionVector(const Vec3&);
     void resetCompressionVector();
@@ -244,14 +246,14 @@ public:
      
      
      
-    unsigned int getBitPosition() const { return m_readWriteSwitch == 1 ? m_readBitPos : m_bitPos; }
-    bool hasError() const { return m_error; }
-    void clearError() { m_errorCode = 0; m_error = false; }
+    unsigned int getBitPosition() const /* RECON: unverified */ { return m_readWriteSwitch == 1 ? m_readBitPos : m_bitPos; }
+    bool hasError() const /* RECON: unverified */ { return m_error; }
+    void clearError() /* RECON: unverified */ { m_errorCode = 0; m_error = false; }
 
      
      
     unsigned int getRemainingBitCapacity() const
-    {
+    /* RECON: unverified */ {
         if (m_readWriteSwitch == 1)
             return m_highWaterBits - m_readBitPos;
         const unsigned int limit = m_bitLimit ? m_bitLimit : m_sizeBytes * 8;
@@ -259,25 +261,25 @@ public:
     }
 
      
-    void setReadMode() { m_readWriteSwitch = 1; }
+    void setReadMode() /* RECON: unverified */ { m_readWriteSwitch = 1; }
 
      
      
-    void setWriteMode() { m_readWriteSwitch = 0; }
+    void setWriteMode() /* RECON: unverified */ { m_readWriteSwitch = 0; }
 
      
      
-    void resetPositions() { m_readBitPos = 0; m_bitPos = 0; }
+    void resetPositions() /* RECON: unverified */ { m_readBitPos = 0; m_bitPos = 0; }
 
      
      
-    bool        hasCompressionVector() const { return m_hasCompressionVector; }    
+    bool        hasCompressionVector() const /* RECON: unverified */ { return m_hasCompressionVector; }    
     const Vec3& getCompressionVector() const
-        { return *reinterpret_cast<const Vec3*>(m_compressionVector); }            
+        /* RECON: unverified */ { return *reinterpret_cast<const Vec3*>(m_compressionVector); }            
 
      
      
-    void setError(int code) { m_error = true; m_errorCode = code; }
+    void setError(int code) /* RECON: unverified */ { m_error = true; m_errorCode = code; }
 };
 
 }  

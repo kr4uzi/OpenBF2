@@ -1,4 +1,4 @@
-#line 1 "Game/GameEvents/ChangePlayerNameEvent.cpp"
+/* RECON: partial 33:171 */ #line 1 "Game/GameEvents/ChangePlayerNameEvent.cpp"
 #include "../../IO/Input/Input.h"
 #include <iostream>
 #include "ChangePlayerNameEvent.h"
@@ -22,7 +22,7 @@ const int GEChangePlayerName = 12;
 
 ChangePlayerNameEvent::ChangePlayerNameEvent(world::IPlayer* player)
     : GameEvent()
-{
+/* RECON: different 33:42806 33:57083 */ {
     int length = static_cast<int>(player->getName().size());
     if (length > MAX_NAME_LENGTH)
         length = MAX_NAME_LENGTH;
@@ -37,7 +37,7 @@ ChangePlayerNameEvent::ChangePlayerNameEvent(world::IPlayer* player)
 
 ChangePlayerNameEvent::ChangePlayerNameEvent(int playerId, const std::string& name)
     : GameEvent()
-{
+/* RECON: different 33:13261 33:39176 */ {
     int length = static_cast<int>(name.size());
     if (length > MAX_NAME_LENGTH)
         length = MAX_NAME_LENGTH;
@@ -53,7 +53,7 @@ ChangePlayerNameEvent::ChangePlayerNameEvent(int playerId, const std::string& na
 void ChangePlayerNameEvent::logInfo(bool, int) {} 
 
 bool ChangePlayerNameEvent::deSerialize(io::BitStream* stream)
-{
+/* RECON: different 33:54963 */ {
     int playerId = 0;
     stream->readBits(&playerId, 8);
     m_playerId = static_cast<unsigned char>(playerId);
@@ -68,7 +68,7 @@ bool ChangePlayerNameEvent::deSerialize(io::BitStream* stream)
 } 
 /* RECON_SIMILAR 33:32407 -> 33:14850 dice::hfe::JoinSquadEvent::serialize(dice::hfe::io::BitStream*) [46/65] */
 bool ChangePlayerNameEvent::serialize(io::BitStream* stream)
-{
+/* RECON: different 33:32407 */ {
     int type = getType();
     stream->writeBits(&type, gameEventTypeIdBitCount());
 
@@ -84,7 +84,7 @@ bool ChangePlayerNameEvent::serialize(io::BitStream* stream)
 } 
 
 void ChangePlayerNameEvent::executeClient()
-{
+/* RECON: different 33:47680 */ {
     world::IPlayer* player = world::playerManager->getPlayerFromId(m_playerId);
     if (!player)
         return;
@@ -93,7 +93,7 @@ void ChangePlayerNameEvent::executeClient()
 } 
 
 bool ChangePlayerNameEvent::executeServer(int connectionId)
-{
+/* RECON: unverified 33:49421 */ {
     IGameServer* server = static_cast<IGameServer*>(game->queryInterface(IID_IGameServer));
     if (!server)
         return false;

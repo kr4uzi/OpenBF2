@@ -1,4 +1,4 @@
-#line 1 "Game/GameLogic/SpawnSystem/SpawnManager.h"
+/* RECON: partial */ #line 1 "Game/GameLogic/SpawnSystem/SpawnManager.h"
  
  
 
@@ -26,7 +26,7 @@ namespace world { class IPlayer; }
 class ISpawnManager : public IBase
 {
 protected:
-    ~ISpawnManager() {}
+    ~ISpawnManager() /* RECON: unverified */ {}
 };
 
 class SpawnManager : public ISpawnManager

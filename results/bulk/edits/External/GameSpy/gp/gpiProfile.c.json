@@ -1,0 +1,9 @@
+{
+  "edits": [
+    {
+      "new": "\treturn ((profile && !profile->cache && !profile->buddyStatus && !profile->peerSig && !profile->authSig)) ? GPITrue:GPIFalse;\n",
+      "old": "\treturn ((profile && !profile->cache && !profile->buddyStatus && !profile->buddyStatusInfo && !profile->peerSig && !profile->authSig && !profile->blocked)) ? GPITrue:GPIFalse;\n"
+    }
+  ],
+  "version": 1
+}

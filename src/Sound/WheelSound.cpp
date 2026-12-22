@@ -1,4 +1,4 @@
-#line 1 "Sound/WheelSound.cpp"
+/* RECON: partial 33:4137 */ #line 1 "Sound/WheelSound.cpp"
  
 
 #include "WheelSound.h"
@@ -17,7 +17,7 @@ namespace dice {
 namespace hfe {
 
 const Mat4& ObjectSoundNodeFixed::getTransform()
-{
+/* RECON: different 33:13882 */ {
     static const Mat4 s_zero = Mat4();                                                 
     if (m_object)
         return m_object->getAbsoluteTransformation();                                  
@@ -27,7 +27,7 @@ const Vec3* ObjectSoundNodeFixed::getVelocity()   { return 0; }
 
  
 WheelSound::WheelSound(const world::SpringTemplate* springTemplate, world::Spring* spring)
-{
+/* RECON: different 33:22178 33:53298 */ {
     m_spring = spring;                                                                 
     m_node = new ObjectSoundNodeFixed(spring);                                         
     m_value = 0.0f;                                                                    
@@ -41,7 +41,7 @@ WheelSound::WheelSound(const world::SpringTemplate* springTemplate, world::Sprin
 }
 
 WheelSound::~WheelSound()
-{
+/* RECON: different 33:13053 33:65504 */ {
     if (m_sound)
         m_sound->release();                                                            
     delete m_node;                                                                     
@@ -49,7 +49,7 @@ WheelSound::~WheelSound()
 
  
 void WheelSound::update(float)
-{
+/* RECON: different 33:26936 */ {
     if (!m_sound)
         return;
     float v = std::fabs(0.057295777f * m_spring->m_rotationSpeed);                     

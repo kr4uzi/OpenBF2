@@ -1,4 +1,4 @@
-#line 1 "Game/GameEvents/FixPlayerTeamEvent.cpp"
+/* RECON: partial 33:282 */ #line 1 "Game/GameEvents/FixPlayerTeamEvent.cpp"
 #include "FixPlayerTeamEvent.h"
 
 #include "../Objects/IPlayer.h"                   
@@ -24,13 +24,13 @@ FixPlayerTeamEvent::FixPlayerTeamEvent(world::IPlayer* localPlayer, world::IPlay
     m_playerId = static_cast<unsigned char>(player->getId());
 }
 
-int  FixPlayerTeamEvent::getType() const { return GEFixPlayerTeam; }
+int  FixPlayerTeamEvent::getType() const /* RECON: different 33:20720 */ { return GEFixPlayerTeam; }
 void FixPlayerTeamEvent::logInfo(bool, int) {}
 
  
  
 void FixPlayerTeamEvent::executeClient()
-{
+/* RECON: different 33:67158 */ {
     world::IPlayer* player = world::playerManager->getPlayerFromId(m_playerId);         
     world::IPlayer* local  = world::playerManager->getPlayerFromId(m_localPlayerId);    
 
@@ -50,7 +50,7 @@ void FixPlayerTeamEvent::executeClient()
  
  
 bool FixPlayerTeamEvent::executeServer(int  )
-{
+/* RECON: different 33:10833 */ {
     world::IPlayer* player = world::playerManager->getPlayerFromId(m_playerId);         
     world::IPlayer* local  = world::playerManager->getPlayerFromId(m_localPlayerId);    
 
@@ -63,7 +63,7 @@ bool FixPlayerTeamEvent::executeServer(int  )
 
  
 bool FixPlayerTeamEvent::deSerialize(io::BitStream* stream)
-{
+/* RECON: different 33:65615 */ {
     int playerTeamId = 0;
     stream->readBits(&playerTeamId, 8);
     m_playerTeamId = static_cast<unsigned char>(playerTeamId);
@@ -87,7 +87,7 @@ bool FixPlayerTeamEvent::deSerialize(io::BitStream* stream)
 }
 
 bool FixPlayerTeamEvent::serialize(io::BitStream* stream)
-{
+/* RECON: different 33:21491 */ {
     int type = getType();
     stream->writeBits(&type, gameEventTypeIdBitCount());
 

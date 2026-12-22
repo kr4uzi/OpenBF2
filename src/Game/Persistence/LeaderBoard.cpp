@@ -1,13 +1,13 @@
-#line 1 "Game/Persistence/LeaderBoard.cpp"
+/* RECON: partial 33:2876 */ #line 1 "Game/Persistence/LeaderBoard.cpp"
  
 #include "LeaderBoard.h"
 #include "../../Core/Ids.h"
 #include "../../Core/StringUtil.h"
 namespace dice { namespace hfe {
 LeaderBoard::LeaderBoard() : m_refCount(1), m_updated(0), m_numPlayers(0) {}
-LeaderBoard::~LeaderBoard() {}
+LeaderBoard::~LeaderBoard() /* RECON: different 33:20278 33:30009 33:46383 */ {}
 IBase* LeaderBoard::create(unsigned int iid, IBase* outer)
-{
+/* RECON: different 33:60821 */ {
     if (outer) return 0;
     LeaderBoard* object = new LeaderBoard();
     IBase* result = static_cast<IBase*>(object->queryInterface(iid));
@@ -23,11 +23,11 @@ int LeaderBoard::release()
     return remaining;
 }
 void* LeaderBoard::queryInterface(unsigned int iid) const
-{
+/* RECON: different 33:48889 */ {
     return iid == IID_IBase || iid == IID_ILeaderBoard ? const_cast<LeaderBoard*>(this) : 0;
 }
 bool LeaderBoard::getLeaderBoard(const std::string& query, bool asynchronous)
-{
+/* RECON: different 33:64661 */ {
     if (isUpdating()) cancel();
     m_parser.clear();
     m_updated = 0;
@@ -37,7 +37,7 @@ bool LeaderBoard::getLeaderBoard(const std::string& query, bool asynchronous)
     return get(url, asynchronous);
 }
 bool LeaderBoard::getLeaderBoardPlayer(int profileId, const std::string& query, bool asynchronous)
-{
+/* RECON: different 33:43121 */ {
     if (isUpdating()) cancel();
     m_parser.clear();
     m_updated = 0;
@@ -51,9 +51,9 @@ int LeaderBoard::getUpdated() { return m_updated; }
 int LeaderBoard::getNumPlayers() { return m_numPlayers; }
 int LeaderBoard::getNumKeyMaps() { return m_parser.getNumKeyMaps(); }
  
-KeyMap* LeaderBoard::getKeyMap(unsigned int index) { return m_parser.getKeyMap(index); }
+KeyMap* LeaderBoard::getKeyMap(unsigned int index) /* RECON: different 33:65535 */ { return m_parser.getKeyMap(index); }
 void LeaderBoard::onGetComplete(const std::string& response)
-{
+/* RECON: different 33:14251 */ {
     HTTPRequest::onGetComplete(response);
     int metadata[2] = {};
     m_parser.parse(response, KeyParser::Type2, metadata);

@@ -1,4 +1,4 @@
-#line 1 "IO/Network/NetworkableInfo.h"
+/* RECON: partial */ #line 1 "IO/Network/NetworkableInfo.h"
  
  
  
@@ -52,7 +52,7 @@ public:
     virtual void           setForceNetworkableId(bool force)  = 0;    
     virtual bool           getForceNetworkableId() const      = 0;    
 
-    virtual ~INetworkableInfo() {}                                    
+    virtual ~INetworkableInfo() /* RECON: unverified */ {}                                    
 
     virtual int  getIsControlledBy() const                    = 0;    
     virtual void setIsControlledBy(int who)                   = 0;    
@@ -141,7 +141,7 @@ public:
     virtual const std::string& getWorkingFolderAndFile(const std::string& n) const = 0;   
     virtual std::vector<INetworkableInfo*>& getAllUsedTemplates() const = 0;        
 
-    virtual ~INetworkableInfoManager() {}                                           
+    virtual ~INetworkableInfoManager() /* RECON: unverified */ {}                                           
 };
 
  

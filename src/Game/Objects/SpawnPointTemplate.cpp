@@ -1,4 +1,4 @@
-#line 1 "Game/Objects/SpawnPointTemplate.cpp"
+/* RECON: partial 33:920 */ #line 1 "Game/Objects/SpawnPointTemplate.cpp"
  
 
 #include "SpawnPointTemplate.h"
@@ -20,7 +20,7 @@ namespace hfe {
  
  
 SpawnPointTemplate::SpawnPointTemplate()
-{
+/* RECON: different 33:14936 33:53366 */ {
     m_refCount = 1;                               
 
     m_spawnPositionOffset.x = 0.0f;
@@ -45,7 +45,7 @@ SpawnPointTemplate::SpawnPointTemplate()
 
  
 SpawnPointTemplate::~SpawnPointTemplate()
-{
+/* RECON: different 33:38853 33:58802 */ {
 }
 
  
@@ -80,7 +80,7 @@ int SpawnPointTemplate::release()
  
  
 void* SpawnPointTemplate::queryInterface(unsigned int iid) const
-{
+/* RECON: different 33:33657 */ {
     SpawnPointTemplate* self = const_cast<SpawnPointTemplate*>(this);
     if (iid == IID_IBase || iid == world::IID_IObjectTemplate)
         return static_cast<world::IObjectTemplate*>(self);
@@ -97,7 +97,7 @@ unsigned int SpawnPointTemplate::getClassID() const { return CID_SpawnPointTempl
  
  
 void* SpawnPointTemplate::queryImplementation(unsigned int classId)
-{
+/* RECON: different 33:54640 */ {
     if (classId == CID_SpawnPointTemplate || classId == world::CID_ObjectTemplate)
         return this;
     return 0;
@@ -111,7 +111,7 @@ world::IObject* SpawnPointTemplate::createObject() const
 }
 
  
-void  SpawnPointTemplate::setSpawnPositionOffset(Vec3& v)   { m_spawnPositionOffset = v; }
+void  SpawnPointTemplate::setSpawnPositionOffset(Vec3& v)   /* RECON: different 33:32076 */ { m_spawnPositionOffset = v; }
 Vec3& SpawnPointTemplate::getSpawnPositionOffset()          { return m_spawnPositionOffset; }
 void  SpawnPointTemplate::setSpawnPreventionDelay(float v)  { m_spawnPreventionDelay = v; }
 float SpawnPointTemplate::getSpawnPreventionDelay()         { return m_spawnPreventionDelay; }
@@ -141,7 +141,7 @@ bool  SpawnPointTemplate::getAllowSpawnCloseToVehicle() const{ return m_allowSpa
  
  
 bool SpawnPointTemplate::makeScript(io::IStream* stream)
-{
+/* RECON: different 33:18606 */ {
     std::ostringstream out;
     if (!world::ObjectTemplate::makeScript(stream)) return false;
     const float eps = 1.19209290e-7f;
@@ -165,3 +165,38 @@ bool SpawnPointTemplate::makeScript(io::IStream* stream)
 
 }  
 }  
+/* RECON: missing 33:11218 dice::hfe::world::ObjectTemplate::setAnchor */
+/* RECON: missing 33:12624 dice::hfe::world::ObjectTemplate::setPhysicsNodeComponent */
+/* RECON: missing 33:13040 dice::hfe::world::ObjectTemplate::getCreator */
+/* RECON: missing 33:15770 dice::hfe::world::ObjectTemplate::setNetworkableInfo */
+/* RECON: missing 33:16060 dice::hfe::world::ObjectTemplate::getMaterial */
+/* RECON: missing 33:16900 dice::hfe::world::ObjectTemplate::getAnchorPos */
+/* RECON: missing 33:18490 dice::hfe::world::ObjectTemplate::getFlags */
+/* RECON: missing 33:19035 dice::hfe::world::ObjectTemplate::setModifiedByUser */
+/* RECON: missing 33:19065 dice::hfe::world::ObjectTemplate::getAnchor */
+/* RECON: missing 33:19183 dice::hfe::world::ObjectTemplate::templateInitialize */
+/* RECON: missing 33:22061 dice::hfe::world::ObjectTemplate::setMaterial */
+/* RECON: missing 33:24494 dice::hfe::world::ObjectTemplate::removeGameLogicComponents */
+/* RECON: missing 33:27779 dice::hfe::world::ObjectTemplate::setGameLogicComponents */
+/* RECON: missing 33:32298 dice::hfe::world::ObjectTemplate::setHudComponents */
+/* RECON: missing 33:36541 dice::hfe::world::ObjectTemplate::setResponsePhysicsComponent */
+/* RECON: missing 33:41023 dice::hfe::world::ObjectTemplate::setSpecialMaterials */
+/* RECON: missing 33:41140 dice::hfe::world::ObjectTemplate::getIsOvergrowth */
+/* RECON: missing 33:43914 dice::hfe::world::ObjectTemplate::removeHudComponents */
+/* RECON: missing 33:46683 dice::hfe::world::ObjectTemplate::getNetworkableInfo */
+/* RECON: missing 33:48374 dice::hfe::world::ObjectTemplate::setCullRadiusScale */
+/* RECON: missing 33:50301 dice::hfe::world::ObjectTemplate::setAnchorOffset */
+/* RECON: missing 33:53999 dice::hfe::world::ObjectTemplate::getAnchorOffset */
+/* RECON: missing 33:54570 dice::hfe::world::ObjectTemplate::getModifiedByUser */
+/* RECON: missing 33:55406 dice::hfe::world::IObjectTemplate::getCollisionMesh */
+/* RECON: missing 33:56463 dice::hfe::world::ObjectTemplate::setPhysicsComponent */
+/* RECON: missing 33:59258 dice::hfe::world::ObjectTemplate::getComponentMap */
+/* RECON: missing 33:59398 dice::hfe::world::ObjectTemplate::setId */
+/* RECON: missing 33:61497 dice::hfe::world::ObjectTemplate::getMaterialVector */
+/* RECON: missing 33:63390 dice::hfe::world::ObjectTemplate::getId */
+/* RECON: missing 33:63604 dice::hfe::world::ObjectTemplate::getCullRadiusScale */
+/* RECON: missing 33:65490 dice::hfe::world::ObjectTemplate::getSpecialMaterials */
+/* RECON: missing 33:65500 dice::hfe::world::ObjectTemplate::removePhysicsComponent */
+/* RECON: missing 33:67519 dice::hfe::world::ObjectTemplate::setIsOvergrowth */
+/* RECON: missing 33:67732 dice::hfe::world::IObjectTemplate::setCollisionMesh */
+/* RECON: missing 33:68344 dice::hfe::world::ObjectTemplate::setCreator */

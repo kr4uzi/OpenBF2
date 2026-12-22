@@ -1,4 +1,4 @@
-#line 1 "Game/GameEvents/KilledByEvent.h"
+/* RECON: partial */ #line 1 "Game/GameEvents/KilledByEvent.h"
  
  
  
@@ -38,8 +38,8 @@ public:
     KilledByEvent();                                          
      
      
-    explicit KilledByEvent(const KilledByData& data) : GameEvent(), m_data(data) {}
-    virtual ~KilledByEvent() {}
+    explicit KilledByEvent(const KilledByData& data) : GameEvent(), m_data(data) /* RECON: unverified */ {}
+    virtual ~KilledByEvent() /* RECON: unverified */ {}
 
     virtual int  getType() const;                             
     virtual void executeClient();

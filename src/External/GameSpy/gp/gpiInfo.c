@@ -1,4 +1,4 @@
-#line 1 "External/GameSpy/gp/gpiInfo.c"
+/* RECON: partial 33:5311 */ #line 1 "External/GameSpy/gp/gpiInfo.c"
 /*
 gpiInfo.c
 GameSpy Presence SDK 
@@ -24,7 +24,7 @@ gpiIsValidDate(
   int month,
   int year
 )
-{
+/* RECON: different 33:5312 */ {
 	// Check for a blank.
 	/////////////////////
 	if((day == 0) && (month == 0) && (year == 0))
@@ -121,7 +121,7 @@ gpiDateToInt(
   int month,
   int year
 )
-{
+/* RECON: unverified */ {
 	int temp;
 	
 	// Pack the day/month/year into an int.
@@ -158,7 +158,7 @@ gpiIntToDate(
   int * month,
   int * year
 )
-{
+/* RECON: unverified */ {
 	int d;
 	int m;
 	int y;
@@ -308,7 +308,7 @@ gpiProcessGetInfo(
   GPIOperation * operation,
   const char * input
 )
-{
+/* RECON: different 33:62625 */ {
 	GPIInfoCache infoCache;
 	char buffer[64];
 	int profileid;
@@ -530,7 +530,7 @@ gpiAddLocalInfo(
   GPConnection * connection,
   GPIBuffer * buffer
 )
-{
+/* RECON: different 33:17530 */ {
 	GPIConnection * iconnection = (GPIConnection*)*connection;
 
 	// Add updatepro info.
@@ -568,7 +568,7 @@ gpiSendLocalInfo(
   const char * info,
   const char * value
 )
-{
+/* RECON: different 33:5314 */ {
 	GPIConnection * iconnection = (GPIConnection*)*connection;
 
 	CHECK_RESULT(gpiAppendStringToBuffer(connection, &iconnection->updateproBuffer, info));
@@ -583,7 +583,7 @@ gpiSendUserInfo(
   const char * info,
   const char * value
 )
-{
+/* RECON: different 33:5313 */ {
 	GPIConnection * iconnection = (GPIConnection*)*connection;
 
 	CHECK_RESULT(gpiAppendStringToBuffer(connection, &iconnection->updateuiBuffer, info));
@@ -598,7 +598,7 @@ gpiSetInfoi(
   GPEnum info, 
   int value
 )
-{
+/* RECON: different 33:50642 */ {
 	char intValue[16];
 
 	// Check the info param.
@@ -850,7 +850,7 @@ gpiSetInfos(
   GPEnum info, 
   const char * value
 )
-{
+/* RECON: different 33:14315 */ {
 	
 	GPIConnection * iconnection = (GPIConnection*)*connection;
 	char buffer[256];
@@ -1055,7 +1055,7 @@ gpiSetInfod(
   int month,
   int year
 )
-{
+/* RECON: different 33:47003 */ {
 	int date;
 	char intValue[16];
 
@@ -1084,7 +1084,7 @@ gpiSetInfoMask(
   GPConnection * connection, 
   GPEnum mask
 )
-{
+/* RECON: different 33:38343 */ {
 	char buffer[16];
 
 	// Convert the mask to a string.
@@ -1128,7 +1128,7 @@ gpiGetInfo(
   GPCallback callback,
   void * param
 )
-{
+/* RECON: different 33:12573 */ {
 	GPIProfile * pProfile;
 	GPIConnection * iconnection = (GPIConnection*)*connection;
 	GPIOperation * operation = NULL;
@@ -1206,7 +1206,7 @@ gpiGetInfoNoWait(
   GPProfile profile,
   GPGetInfoResponseArg * arg
 )
-{
+/* RECON: unverified */ {
 	GPIProfile * pProfile;
 	GPIConnection * iconnection = (GPIConnection*)*connection;
 

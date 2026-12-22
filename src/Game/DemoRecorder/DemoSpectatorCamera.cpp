@@ -1,4 +1,4 @@
-#line 1 "Game/DemoRecorder/DemoSpectatorCamera.cpp"
+/* RECON: partial 33:1137 */ #line 1 "Game/DemoRecorder/DemoSpectatorCamera.cpp"
 #include "DemoSpectatorCamera.h"
 #include "../../Platform/X87Compat.h"
 #include "../../Core/Debug.h"
@@ -37,7 +37,7 @@ static float* g_360captureAngle   = Vars::getFloat("demo-cam-360-capture-move", 
 static const int g_slomoRatios[9] = { 0, 100, 5, 25, 50, 75, 150, 300, 1000 };
 
 static inline float mappedInput(const io::PlayerInput& input, io::PlayerInputMap index)
-{
+/* RECON: unverified */ {
     if ((input.mappingFlags >> (static_cast<unsigned int>(index) & 0x3Fu)) & 1ULL)
         return input.inputs[index];
     return 0.0f;
@@ -49,14 +49,14 @@ namespace { using dice::hfe::Vec3; }
 template <class T> static T lerp(T a, T b, float t);
 
 template <> float lerp<float>(float a, float b, float t)
-{
+/* RECON: unverified */ {
     using namespace bf2x87;
     const Real right = mul(wide(t), wide(b));
     return store(add(right, mul(sub(wide(1.0f), wide(t)), wide(a))));
 }
 
 template <> Vec3 lerp<dice::hfe::Vec3>(Vec3 a, Vec3 b, float t)
-{
+/* RECON: unverified */ {
     using namespace bf2x87;
     const Real weight = wide(t), s = sub(wide(1.0f), weight);
     Vec3 result(store(add(mul(s, wide(a.x)), mul(weight, wide(b.x)))),
@@ -68,7 +68,7 @@ template <> Vec3 lerp<dice::hfe::Vec3>(Vec3 a, Vec3 b, float t)
 
 namespace dice { namespace hfe {
 static inline void setIdentity(Mat4& m)
-{
+/* RECON: unverified */ {
     for (int i = 0; i < 16; ++i)
         m.m[i] = 0.0f;
     m.m[15] = 1.0f;
@@ -78,7 +78,7 @@ static inline void setIdentity(Mat4& m)
 }
 
 DemoSpectatorCamera::DemoSpectatorCamera(DemoRecorder* owner)
-{
+/* RECON: different 33:14561 33:45215 */ {
     m_owner           = owner;
     m_keyLatches      = new KeyLatches;
     m_currentPlayerId = -1;
@@ -138,7 +138,7 @@ void DemoSpectatorCamera::setRecordStream(io::IStream* stream)
 } 
 
 world::IPlayer* DemoSpectatorCamera::getCurrentPlayer()
-{
+/* RECON: unverified 33:21958 */ {
     if (m_currentPlayerId < 0)
         return 0;
     world::IPlayer* player = world::playerManager->getPlayerFromId(m_currentPlayerId);
@@ -179,7 +179,7 @@ DemoSpectatorCamera::Mode DemoSpectatorCamera::intToMode(int value)
 
 bool DemoSpectatorCamera::checkSingleKey(const io::PlayerInput& input, io::PlayerInputMap key,
                                          bool& latch)
-{
+/* RECON: different 33:56946 */ {
     bool pressed = false;
     if (static_cast<int>(key) <= 63
         && ((input.mappingFlags >> (static_cast<unsigned int>(key) & 0x3Fu)) & 1ULL))
@@ -199,7 +199,7 @@ bool DemoSpectatorCamera::checkSingleKey(const io::PlayerInput& input, io::Playe
 } 
 
 void DemoSpectatorCamera::handlePlayerInput(const io::PlayerInput& input, float deltaTime)
-{
+/* RECON: different 33:51066 */ {
     if (!ensureCamerasCreated())
         return;
 
@@ -264,7 +264,7 @@ bool DemoSpectatorCamera::previousPlayer()
 } 
 
 void DemoSpectatorCamera::updateSpectateTarget(int direction)
-{
+/* RECON: different 33:61726 */ {
     struct candidate_t
     {
         int step;
@@ -306,7 +306,7 @@ void DemoSpectatorCamera::updateSpectateTarget(int direction)
 } 
 
 void DemoSpectatorCamera::handleFollowInput(const io::PlayerInput& input, float deltaTime)
-{
+/* RECON: different 33:17990 */ {
     if (*g_360capture)
     {
         if (*g_360captureAngle != 0.0f)
@@ -352,7 +352,7 @@ void DemoSpectatorCamera::handleFollowInput(const io::PlayerInput& input, float 
 } 
 
 bool DemoSpectatorCamera::ensureCamerasCreated()
-{
+/* RECON: different 33:50764 */ {
     if (!getFreeCamera())
     {
         world::IObjectTemplate* objectTemplate = world::objectTemplateManager->getTemplate(
@@ -374,7 +374,7 @@ bool DemoSpectatorCamera::ensureCamerasCreated()
 } 
 
 void DemoSpectatorCamera::setMode(Mode mode)
-{
+/* RECON: different 33:15168 */ {
     m_mode = mode;
     if (mode == Mode_FreeFlying)
     {
@@ -399,7 +399,7 @@ void DemoSpectatorCamera::nextMode()
 } 
 
 void DemoSpectatorCamera::demoVisualUpdate(float time)
-{
+/* RECON: different 33:16975 */ {
     m_visualTime = time;
     if (m_playbackMode)
         return;
@@ -418,7 +418,7 @@ void DemoSpectatorCamera::demoVisualUpdate(float time)
 } 
 
 void DemoSpectatorCamera::getPlaybackMatrixAndFOV(Mat4* matrix, float* fov, float time)
-{
+/* RECON: different 33:39467 */ {
     if (fov)
         *fov = 1.0f;
     if (!matrix)
@@ -435,7 +435,7 @@ void DemoSpectatorCamera::getPlaybackMatrixAndFOV(Mat4* matrix, float* fov, floa
 } 
 
 void DemoSpectatorCamera::updateLookAtMatrix()
-{
+/* RECON: different 33:50520 */ {
     world::IPlayer* player = getCurrentPlayer();
     if (!player)
         return;
@@ -471,7 +471,7 @@ void DemoSpectatorCamera::updateLookAtMatrix()
 } 
 
 void DemoSpectatorCamera::updateTicks(int ticks)
-{
+/* RECON: different 33:22888 */ {
     if (m_owner->isOpenForPlayback() && !m_owner->tickResynced)
         return;
 
@@ -555,7 +555,7 @@ void DemoSpectatorCamera::updateTicks(int ticks)
 } 
 
 bool DemoSpectatorCamera::readCameraUpdates()
-{
+/* RECON: different 33:22969 */ {
     if (!m_playbackStream || !m_playbackStream->getAvailableBytes())
     {
         m_eof = true;
@@ -598,7 +598,7 @@ bool DemoSpectatorCamera::readCameraUpdates()
 } 
 
 void DemoSpectatorCamera::calcCameraFromUpdates(float time)
-{
+/* RECON: different 33:15929 */ {
     if (!readCameraUpdates())
         return;
 
@@ -627,7 +627,7 @@ void DemoSpectatorCamera::calcCameraFromUpdates(float time)
 } 
 
 CameraUpdate::CameraUpdate()
-{
+/* RECON: different 33:42263 33:66069 */ {
     mode       = DemoSpectatorCamera::Mode_FreeFlying;
     tick       = 0;
     playerId   = -1;
@@ -641,7 +641,7 @@ CameraUpdate::CameraUpdate()
 }
 
 void CameraUpdate::writeToStream(io::IStream* stream) const
-{
+/* RECON: different 33:54506 */ {
     stream->write(&tick, 4);
     stream->write(&mode, 4);
     if (mode == DemoSpectatorCamera::Mode_FreeFlying)
@@ -665,7 +665,7 @@ void CameraUpdate::writeToStream(io::IStream* stream) const
 } 
 
 void CameraUpdate::readFromStream(io::IStream* stream)
-{
+/* RECON: different 33:40311 */ {
     stream->read(&tick, 4);
     int rawMode;
     stream->read(&rawMode, 4);
@@ -697,3 +697,5 @@ void CameraUpdate::readFromStream(io::IStream* stream)
 } 
 }
 }
+/* RECON: missing 33:12351 _GLOBAL__N_Game_DemoRecorder_DemoSpectatorCamera.cppMpqGaa::lerp */
+/* RECON: missing 33:58266 _GLOBAL__N_Game_DemoRecorder_DemoSpectatorCamera.cppMpqGaa::lerp */

@@ -1,4 +1,4 @@
-#line 1 "Game/Objects/Fx/GroundEffectBundle.cpp"
+/* RECON: partial 33:1904 */ #line 1 "Game/Objects/Fx/GroundEffectBundle.cpp"
  
  
  
@@ -31,7 +31,7 @@ GroundEffectBundle::GroundEffectBundle(const GroundEffectBundleTemplate* objectT
 GroundEffectBundle::~GroundEffectBundle() {}
 
  
-void GroundEffectBundle::init() { SimpleObject::init(); }
+void GroundEffectBundle::init() /* RECON: different 33:65884 */ { SimpleObject::init(); }
 
  
  
@@ -48,7 +48,7 @@ void GroundEffectBundle::handleMessage(TemplateMessage message, IPlayer*, bool r
  
  
 void GroundEffectBundle::calculateCurrentDistanceAndEffectPosition()
-{
+/* RECON: different 33:31154 */ {
     const GroundEffectBundleTemplate* const objectTemplate =
         static_cast<const GroundEffectBundleTemplate*>(L::objectTemplate(this));    
     ObjectFlagPredicator predicator(0x100u);
@@ -127,3 +127,8 @@ void GroundEffectBundle::calculateCurrentDistanceAndEffectPosition()
     gameLogic->playCollisionEffect(hitPoint, effectTemplate, hitNormal, forward);    
 }
 } } }
+/* RECON: missing 33:11542 dice::hfe::world::GroundEffectBundleTemplate::getClassID */
+/* RECON: missing 33:19662 dice::hfe::world::GroundEffectBundleTemplate::queryImplementation */
+/* RECON: missing 33:46045 _ZThn8_N4dice3hfe5world26GroundEffectBundleTemplate10makeScriptEPNS0_2io7IStreamE */
+/* RECON: missing 33:56285 dice::hfe::world::GroundEffectBundleTemplate::~GroundEffectBundleTemplate */
+/* RECON: missing 33:61008 dice::hfe::world::GroundEffectBundleTemplate::~GroundEffectBundleTemplate */

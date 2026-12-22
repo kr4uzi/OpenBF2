@@ -1,4 +1,4 @@
-#line 1 "Game/GameLogic/ProjectileCollisionArithmetic.h"
+/* RECON: partial */ #line 1 "Game/GameLogic/ProjectileCollisionArithmetic.h"
  
 #pragma once
 #include "CollisionDirectionArithmetic.h"
@@ -11,7 +11,7 @@ struct Prelude {Vec3 direction;float incidence;bool impact;};
  
  
 inline Prelude prepare(const Vec3& velocity,const Vec3& normal)
-{
+/* RECON: unverified */ {
     const float x=(velocity.x),y=(velocity.y),z=(velocity.z);
     Vec3 direction(((float)(x)),((float)(y)),((float)(z)));
     const float square=((((((y)*(y)))+(((x)*(x)))))+(((z)*(z))));
@@ -37,20 +37,20 @@ inline Prelude prepare(const Vec3& velocity,const Vec3& normal)
  
  
 inline float detonationSpeed(const Vec3& velocity)
-{
+/* RECON: unverified */ {
     const float x=(velocity.x),y=(velocity.y),z=(velocity.z);
     return ((float)(sqrtf(((((((x)*(x)))+(((y)*(y)))))+(((z)*(z)))))));  
 }
  
  
 inline float angleTerm(float angle,float incidence,float choke)
-{
+/* RECON: unverified */ {
     float value=(((angle))>((incidence)))?(angle):(incidence);
     value=((value)+((.44999999f)));if(((value)>((1))))value=(1);
     return ((float)((((1))-((((((1))-(((value)*(value)))))*((choke)))))));
 }
  
 inline float damage(float material,float term,float base)
-{return ((float)((((material))*((((term))*((base)))))));}
+/* RECON: unverified */ {return ((float)((((material))*((((term))*((base)))))));}
 }}}}
 #endif

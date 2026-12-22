@@ -1,4 +1,4 @@
-#line 1 "Core/System.h"
+/* RECON: partial */ #line 1 "Core/System.h"
  
  
  
@@ -90,7 +90,7 @@ public:
     virtual void   restoreFPUExceptions();           
 
      
-    void setUseFpuExceptions(bool enabled) { m_useFpuExceptions = enabled; }
+    void setUseFpuExceptions(bool enabled) /* RECON: unverified */ { m_useFpuExceptions = enabled; }
 
      
 #if DEDICATED && !defined(_MSC_VER)

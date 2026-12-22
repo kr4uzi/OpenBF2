@@ -1,4 +1,4 @@
-#line 1 "Game/Objects/Projectiles/CollisionComponents/StickyCollisionComp.cpp"
+/* RECON: partial 33:2522 */ #line 1 "Game/Objects/Projectiles/CollisionComponents/StickyCollisionComp.cpp"
  
 
 #include "StickyCollisionComp.h"
@@ -42,7 +42,7 @@ extern IBase* materialManager;
 namespace {
 
 inline MaterialManager* materials()
-{
+/* RECON: unverified */ {
     return static_cast<MaterialManager*>(materialManager);
 }
 
@@ -51,12 +51,12 @@ inline MaterialManager* materials()
 float* const stickDefaultDistance = Vars::getFloat("stick-default-distance", 0.05f);
 
 inline IPhysicsNode* physicsNode(IObject* object)
-{
+/* RECON: unverified */ {
     return static_cast<IPhysicsNode*>(object_detail::LayoutAccess::physicsNode(object));
 }
 
 void normaliseInPlace(Vec3& v)
-{
+/* RECON: unverified */ {
     const float lengthSq = v.x * v.x + v.y * v.y + v.z * v.z;
     if (fabsf(lengthSq - 1.0f) < FLT_EPSILON)
         return;
@@ -70,7 +70,7 @@ void normaliseInPlace(Vec3& v)
 }
 
 Vec3 cross(const Vec3& a, const Vec3& b)
-{
+/* RECON: unverified */ {
     Vec3 out;
     out.x = a.y * b.z - a.z * b.y;
     out.y = a.z * b.x - a.x * b.z;
@@ -83,7 +83,7 @@ Vec3 cross(const Vec3& a, const Vec3& b)
  
  
 void stickyFrame(Mat4& frame, const Vec3& normal)
-{
+/* RECON: unverified */ {
     using namespace projectile_frame;
     Vec3 right(frame.m[0], frame.m[1], frame.m[2]);
     __typeof__(load(right)) a = load(right);
@@ -113,7 +113,7 @@ void stickyFrame(Mat4& frame, const Vec3& normal)
 }
 
 void stickyTranslation(Mat4& transform, float along, const Vec3& normal)
-{
+/* RECON: unverified */ {
     
     const float lanes[] = {normal.x,normal.y,normal.z};
     for (int lane=0; lane!=3; ++lane)
@@ -131,7 +131,7 @@ StickyCollisionComp::StickyCollisionComp(StickyCollisionCompTemplate* objectTemp
     , m_dword1C(0)
     , m_pendingStick(false)
     , m_physicsDisabled(false)
-{
+/* RECON: different 33:29948 33:52898 */ {
     ProjectileComp::m_refCount = 1;
     m_object = 0;
     m_initObject = 0;
@@ -141,7 +141,7 @@ StickyCollisionComp::StickyCollisionComp(StickyCollisionCompTemplate* objectTemp
  
  
 StickyCollisionComp::~StickyCollisionComp()
-{
+/* RECON: different 33:51370 33:53266 33:56590 */ {
     if (m_initObject && stickyProjectileManager)
         stickyProjectileManager->removeStickyProjectile(
             static_cast<GenericProjectile*>(m_initObject));
@@ -151,7 +151,7 @@ void StickyCollisionComp::addRef() { ++m_refCount; }
 int  StickyCollisionComp::getRef() { return m_refCount; }
 
 int StickyCollisionComp::release()
-{
+/* RECON: different 33:45345 */ {
     const int remaining = m_refCount - 1;
     const bool last = (m_refCount == 1);
     m_refCount = remaining;
@@ -161,7 +161,7 @@ int StickyCollisionComp::release()
 }
 
 void* StickyCollisionComp::queryInterface(unsigned int iid) const
-{
+/* RECON: different 33:67254 */ {
     StickyCollisionComp* const self = const_cast<StickyCollisionComp*>(this);
 
     if (iid == IID_IBase || iid == IID_IObjectComponent)
@@ -196,7 +196,7 @@ bool StickyCollisionComp::getIsBouncing() const
  
  
 int StickyCollisionComp::getDefaultCollisionType(int collisionType) const
-{
+/* RECON: unverified 33:39704 */ {
     if (!m_template->getIsBouncing())
         return 0;
 
@@ -216,7 +216,7 @@ const Mat4& StickyCollisionComp::getStickTransformation() const { return m_stick
  
  
 void StickyCollisionComp::activate()
-{
+/* RECON: different 33:62688 */ {
     if (stickyProjectileManager)
         stickyProjectileManager->addStickyProjectile(
             static_cast<GenericProjectile*>(m_initObject));
@@ -225,7 +225,7 @@ void StickyCollisionComp::activate()
  
  
 void StickyCollisionComp::updateComponent(float, unsigned int)
-{
+/* RECON: different 33:37687 */ {
     IObject* const projectile = m_initObject;
 
     if (!m_pendingStick)
@@ -259,7 +259,7 @@ void StickyCollisionComp::updateComponent(float, unsigned int)
  
  
 void StickyCollisionComp::stick(IObject* host, const Mat4& transform)
-{
+/* RECON: different 33:36768 */ {
     if (!host)
         return;
 
@@ -288,7 +288,7 @@ void StickyCollisionComp::stick(IObject* host, const Mat4& transform)
  
  
 void StickyCollisionComp::stickAbsolute(const Mat4& transform)
-{
+/* RECON: different 33:45741 */ {
     IObject* const projectile = m_initObject;
 
     if (!static_cast<GenericProjectile*>(projectile)->getLocalPredict())
@@ -324,7 +324,7 @@ void StickyCollisionComp::restoreProjectileState(bool keepParent)
 }
 
 void StickyCollisionComp::preResetProjectile(bool keepParent)
-{
+/* RECON: different 33:36568 */ {
     if (m_initObject && stickyProjectileManager)
         stickyProjectileManager->removeStickyProjectile(
             static_cast<GenericProjectile*>(m_initObject));
@@ -333,7 +333,7 @@ void StickyCollisionComp::preResetProjectile(bool keepParent)
 
  
 void StickyCollisionComp::resetProjectile(bool keepParent)
-{
+/* RECON: different 33:46463 */ {
     if (m_initObject && stickyProjectileManager)
         stickyProjectileManager->removeStickyProjectile(
             static_cast<GenericProjectile*>(m_initObject));
@@ -356,7 +356,7 @@ bool StickyCollisionComp::handleCollision(IObject* target, const Vec3& velocity,
                                           const Vec3& collisionOffset, int collisionType, int targetMaterial,
                                           int collisionTypeOverride,
                                           CollisionFaceInfo* face1, CollisionFaceInfo* face2)
-{
+/* RECON: different 33:36798 */ {
      
     if (!m_object ||
 #if DEDICATED && !defined(_MSC_VER)
@@ -611,7 +611,7 @@ int StickyCollisionCompTemplate::release()
 }
 
 void* StickyCollisionCompTemplate::queryInterface(unsigned int iid) const
-{
+/* RECON: different 33:24540 */ {
     StickyCollisionCompTemplate* const self =
         const_cast<StickyCollisionCompTemplate*>(this);
     if (iid == IID_IBase || iid == IID_IObjectTemplateComponent ||
@@ -647,7 +647,7 @@ void* StickyCollisionCompTemplate::queryImplementation(unsigned int classId)
 }
 
 bool StickyCollisionCompTemplate::makeScript(io::IStream* stream)
-{
+/* RECON: different 33:22788 */ {
     std::ostringstream script;
     if (m_hasCollisionEffect)
         script << "ObjectTemplate.collision.hasCollisionEffect " << m_hasCollisionEffect << std::endl;
@@ -707,7 +707,7 @@ bool StickyCollisionCompTemplate::makeScript(io::IStream* stream)
  
  
 void StickyCollisionCompTemplate::setMaxStickAngle(float degrees)
-{
+/* RECON: different 33:36968 */ {
     float clamped;
     if (degrees < -180.0f)
         clamped = -180.0f;

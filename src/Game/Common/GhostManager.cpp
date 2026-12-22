@@ -1,4 +1,4 @@
-#line 1 "Game/Common/GhostManager.cpp"
+/* RECON: partial 33:651 */ #line 1 "Game/Common/GhostManager.cpp"
  
  
  
@@ -47,7 +47,7 @@ namespace hfe {
 
  
 void printStateMask(io::NetworkableStateMask&)
-{
+/* RECON: different 33:31738 */ {
     int i = 11;
     do { --i; } while (i >= 0);
 }
@@ -95,7 +95,7 @@ GhostManager::GhostManager(GhostManagerMode mode, int capacity)
     , m_byte2164(false)                                   
     , m_capacity(capacity)                                
     , m_updateLengthBits(11)                                   
-{
+/* RECON: different 33:43274 33:66020 */ {
      
      
 
@@ -131,7 +131,7 @@ GhostManager::GhostManager(GhostManagerMode mode, int capacity)
  
  
 void GhostManager::reset()
-{
+/* RECON: different 33:54075 */ {
     m_updateActiveGhostVec = true;                        
 
     while (!m_resendQueue.empty())                        
@@ -147,7 +147,7 @@ void GhostManager::reset()
  
  
 GhostManager::~GhostManager()
-{
+/* RECON: different 33:20524 33:44599 33:64828 */ {
     reset();                                              
 
     delete[] m_baseLineData;                              
@@ -164,10 +164,10 @@ GhostManager::~GhostManager()
 }
 
  
-int GhostManager::getStreamManagerId() const { return m_streamManagerId; }    
+int GhostManager::getStreamManagerId() const /* RECON: different 33:55837 */ { return m_streamManagerId; }    
 
 void GhostManager::setStreamManagerId(int id)
-{
+/* RECON: different 33:45179 */ {
     if (m_streamManagerId == -1)                          
         m_streamManagerId = id;
 }
@@ -175,7 +175,7 @@ void GhostManager::setStreamManagerId(int id)
  
  
 void GhostManager::updateActiveGhostVec()
-{
+/* RECON: different 33:55021 */ {
     if (!m_updateActiveGhostVec)
         return;
 
@@ -193,14 +193,14 @@ void GhostManager::updateActiveGhostVec()
 
  
 void GhostManager::removeGhostObjectFromHash(unsigned short netId)
-{
+/* RECON: different 33:66130 */ {
     m_ghostHash.remove(netId);                            
 }
 
  
  
 void GhostManager::resetGhostStates(bool full)
-{
+/* RECON: different 33:34480 */ {
     updateActiveGhostVec();                               
 
     for (std::vector<GhostObject*>::iterator it = m_activeGhostVec.begin();
@@ -231,7 +231,7 @@ void GhostManager::resetGhostStates(bool full)
  
  
 void GhostManager::removeOldGhosts(bool force)
-{
+/* RECON: different 33:28571 */ {
     for (std::vector<GhostObject*>::size_type i = 0; i < m_activeGhostVec.size(); ++i)
     {
         GhostObject* const ghost = m_activeGhostVec[i];
@@ -259,7 +259,7 @@ void GhostManager::removeOldGhosts(bool force)
  
  
 unsigned short GhostManager::assignGhostId()
-{
+/* RECON: different 33:24581 */ {
     if (!m_ghostIdPoolSeeded)
     {
         m_ghostIdPoolSeeded = true;
@@ -282,7 +282,7 @@ unsigned short GhostManager::assignGhostId()
 
  
 GhostObject* GhostManager::findGhostObjectInHash(unsigned short netId)
-{
+/* RECON: different 33:43671 */ {
     GhostObject* found = 0;
     if (netId != 0 && m_ghostHash.get(netId, found))      
         return found;
@@ -316,7 +316,7 @@ void GhostManager::updateStateMasks(
 
  
 void GhostManager::addGhostObjectToHash(unsigned short netId, GhostObject* ghost)
-{
+/* RECON: different 33:26999 */ {
     const unsigned int bucket = netId % m_ghostHash.m_maxSize;    
     if (!m_ghostHash.exists(netId, bucket))
         m_ghostHash.insert(netId, ghost, bucket);
@@ -327,7 +327,7 @@ void GhostManager::addGhostObjectToHash(unsigned short netId, GhostObject* ghost
  
  
 void GhostManager::ghostObject(io::NetworkableDescriptor* descriptor, float priority, bool keepHigher)
-{
+/* RECON: different 33:30605 */ {
      
      
     io::INetworkable* const networkable = descriptor->properties[0].networkables[0];
@@ -409,7 +409,7 @@ void GhostManager::ghostObject(io::NetworkableDescriptor* descriptor, float prio
  
  
 void GhostManager::resetGhost(io::NetworkableDescriptor* descriptor)
-{
+/* RECON: different 33:60205 */ {
     const unsigned short netId =
         descriptor->properties[0].networkables[0]->m_networkableId;    
 
@@ -442,7 +442,7 @@ void GhostManager::removeGhostObject(GhostObject* ghost)
  
  
 void GhostManager::update(unsigned int tickCount)
-{
+/* RECON: different 33:62460 */ {
     m_ghostPrioHeap.resize(0);                            
 
     m_tickCount   = tickCount;                            
@@ -475,7 +475,7 @@ void GhostManager::update(unsigned int tickCount)
  
  
 bool GhostManager::updatePlayerControlObject(world::IPlayer* player, int frameCount)
-{
+/* RECON: different 33:15152 */ {
     m_updateControlObject = true;                         
     m_frameCount          = frameCount;                   
     m_actionBufferEntries = player->getActionBuffer()->m_currentInputIndex;    
@@ -528,7 +528,7 @@ bool GhostManager::updatePlayerControlObject(world::IPlayer* player, int frameCo
  
  
 void GhostManager::setCompressionVector(const Vec3& reference)
-{
+/* RECON: different 33:52227 */ {
     m_compressionVector = reference;                      
 }
 
@@ -540,7 +540,7 @@ int GhostManager::m_numDeltasPerBaseLine = 5;
  
  
 world::IObject* getSoldier(world::IObject* object)
-{
+/* RECON: different 33:24163 */ {
     if (!object)
         return 0;
 
@@ -572,7 +572,7 @@ world::IObject* getSoldier(world::IObject* object)
  
  
 bool GhostManager::writeControlObjectState(io::BitStream* stream)
-{
+/* RECON: different 33:16454 */ {
     if (m_actionBufferEntries == -1)
         return false;                                     
 
@@ -875,7 +875,7 @@ bool GhostManager::writeControlObjectState(io::BitStream* stream)
  
  
 bool GhostManager::readControlObjectState(io::BitStream* stream)
-{
+/* RECON: different 33:58066 */ {
     unsigned int size = 0;
     stream->readBits(&size, 12);                          
 
@@ -1111,7 +1111,7 @@ bool GhostManager::readControlObjectState(io::BitStream* stream)
  
  
 std::vector<PrioInfo>* GhostManager::getGhostPrioVec()
-{
+/* RECON: different 33:48631 */ {
     m_ghostPrioVec.resize(0);                             
 
     updateActiveGhostVec();
@@ -1155,7 +1155,7 @@ void GhostManager::renderPriorities()
  
  
 void GhostManager::debugShowActiveGhosts()
-{
+/* RECON: different 33:64052 */ {
     std::vector<PrioInfo>* const prio = getGhostPrioVec();
 
     for (std::vector<PrioInfo>::iterator it = prio->begin(); it != prio->end(); ++it)
@@ -1183,7 +1183,7 @@ void GhostManager::debugShowActiveGhosts()
  
  
 void GhostManager::addGhostable(unsigned short netId)
-{
+/* RECON: different 33:18693 */ {
     const unsigned int bucket = netId % m_ghostables.m_maxSize;    
     if (!m_ghostables.exists(netId, bucket))                       
         m_ghostables.insert(netId, true, bucket);                  
@@ -1197,7 +1197,7 @@ void GhostManager::addGhostable(unsigned short netId)
 }
 
 void GhostManager::removeGhostable(unsigned short netId)
-{
+/* RECON: different 33:36004 */ {
     m_ghostables.remove(netId);           
      
     m_updateActiveGhostVec = true;        
@@ -1207,7 +1207,7 @@ void GhostManager::removeGhostable(unsigned short netId)
  
 std::vector<GhostManager::GhostSaveBufferEntry>*
 GhostManager::allocGhostSaveBuffer(int entries)
-{
+/* RECON: different 33:27179 */ {
     if (m_saveBufferPool.empty())                         
     {
         std::vector<GhostSaveBufferEntry>* const buffer = new std::vector<GhostSaveBufferEntry>();
@@ -1223,7 +1223,7 @@ GhostManager::allocGhostSaveBuffer(int entries)
 }
 
 void GhostManager::freeGhostSaveBuffer(std::vector<GhostManager::GhostSaveBufferEntry>* buffer)
-{
+/* RECON: different 33:54702 */ {
     buffer->resize(0);                                    
     m_saveBufferPool.push_back(buffer);                   
 }
@@ -1234,7 +1234,7 @@ void GhostManager::freeGhostSaveBuffer(std::vector<GhostManager::GhostSaveBuffer
  
  
 unsigned int GhostManager::transmit(io::BitStream* stream, PacketStatus& status, unsigned int budget)
-{
+/* RECON: different 33:42575 */ {
     const unsigned int startLength    = stream->m_highWaterBits;    
     const unsigned int savedBitLimit  = stream->m_bitLimit;
 
@@ -1402,7 +1402,7 @@ unsigned int GhostManager::transmit(io::BitStream* stream, PacketStatus& status,
  
 bool GhostManager::sendData(io::BitStream& stream, GhostAction action, GhostObject* ghost,
                             bool flag, SaveListEntry& entry)
-{
+/* RECON: different 33:37179 */ {
      
     world::IObject* const object = io::networkManager->getObject(ghost->m_networkableId);
     if (object && (object->getFlags() & 0x20))
@@ -1469,7 +1469,7 @@ bool GhostManager::sendData(io::BitStream& stream, GhostAction action, GhostObje
  
  
 bool GhostManager::writeData(io::BitStream& stream, GhostAction action, GhostObject* ghost, bool flag)
-{
+/* RECON: different 33:57927 */ {
     if (!ghost)
         return false;                                     
 
@@ -1542,7 +1542,7 @@ bool GhostManager::writeData(io::BitStream& stream, GhostAction action, GhostObj
  
  
 void GhostManager::handlePacketStatus(PacketStatus& status, bool& delivered)
-{
+/* RECON: different 33:66032 */ {
     (void)status;                                         
 
     if (m_saveList.empty())
@@ -1633,7 +1633,7 @@ void GhostManager::handlePacketStatus(PacketStatus& status, bool& delivered)
  
  
 bool GhostManager::processReceivedPacket(io::BitStream* stream)
-{
+/* RECON: different 33:16474 */ {
 #if !DEDICATED
     const unsigned int startPos = (stream->m_readWriteSwitch == 1)
                                 ? stream->m_readBitPos : stream->m_bitPos;
@@ -1709,7 +1709,7 @@ bool GhostManager::processReceivedPacket(io::BitStream* stream)
  
  
 bool GhostManager::readData(io::BitStream& stream)
-{
+/* RECON: different 33:64196 */ {
     unsigned int action = 0;
     stream.readBits(&action, 2);                          
     unsigned short netId = 0;
@@ -1848,7 +1848,7 @@ bool GhostManager::readData(io::BitStream& stream)
  
  
 void io::NetworkableStateMask::doOperation(const io::NetworkableStateMask& other, io::StateMaskOp op)
-{
+/* RECON: different 33:47581 */ {
     const int operation = static_cast<int>(op);
 
     if (operation == 1)                                   
@@ -1887,7 +1887,7 @@ void io::NetworkableStateMask::doOperation(const io::NetworkableStateMask& other
 
 bool io::NetworkManager::getNetUpdate(io::BitStream& stream, io::NetworkableDescriptor* descriptor,
                                       io::NetworkableStateMask* mask, int precision, bool ghostTier)
-{
+/* RECON: different 33:58561 */ {
     if (!descriptor)
         return false;
 
@@ -2044,7 +2044,7 @@ bool io::NetworkManager::getNetUpdate(io::BitStream& stream, io::NetworkableDesc
  
 bool io::NetworkManager::setNetUpdate(io::BitStream& stream, io::NetworkableDescriptor* descriptor,
                                       float timeMs, bool ghostActive, int precision)
-{
+/* RECON: different 33:16787 */ {
     if (!descriptor)
         return false;
 
@@ -2079,7 +2079,7 @@ bool io::NetworkManager::setNetUpdate(io::BitStream& stream, io::NetworkableDesc
 bool io::NetworkManager::getBaseLine(io::BaseLineData& baseLine,
                                      io::NetworkableDescriptor* descriptor,
                                      bool resetBaseLineCursor)
-{
+/* RECON: different 33:63854 */ {
     if (!descriptor)
         return false;
 
@@ -2114,7 +2114,7 @@ bool io::NetworkManager::getNetUpdateDelta(io::BitStream& stream,
                                            io::BaseLineData& baseLine,
                                            io::NetworkableStateMask* mask, int precision,
                                            bool ghostTier, bool resetBaseLineCursor)
-{
+/* RECON: different 33:67100 */ {
     if (!descriptor)
         return false;
 
@@ -2271,7 +2271,7 @@ bool io::NetworkManager::setNetUpdateDelta(io::BitStream& stream,
                                            io::BaseLineData& baseLine, float timeMs,
                                            bool ghostActive, int precision,
                                            bool resetBaseLineCursor)
-{
+/* RECON: different 33:41879 */ {
     if (!descriptor)
         return false;
 
@@ -2312,7 +2312,7 @@ void GhostManager::addRef() { ++m_refCount; }
 int  GhostManager::getRef() { return m_refCount; }
 
 int GhostManager::release()
-{
+/* RECON: different 33:46307 */ {
     if (--m_refCount == 0)
     {
         delete this;
@@ -2340,7 +2340,7 @@ int  GhostManager::getError()              { return m_error; }
  
  
 void GhostManager::setPlayer(world::IPlayer* player)
-{
+/* RECON: different 33:34427 */ {
     m_player = player;                                    
 }
 
@@ -2353,3 +2353,8 @@ void GhostManager::handleEvent(EventCategory, unsigned int, EventNode*, void*)
 
 }  
 }  
+/* RECON: missing 33:28713 _ZSt6__copyISt15_Deque_iteratorItRKtPS1_ES0_ItRtPtEET0_T_S9_S8_St26random_access_iterator_tag */
+/* RECON: missing 33:29144 dice::hfe::Hash */
+/* RECON: missing 33:44644 _ZSt6__copyISt15_Deque_iteratorIPSt6vectorIN4dice3hfe12GhostManager20GhostSaveBufferEntryESaIS5_EERKS8_PS9_ES0_IS8_RS8_PS8_EET0_T_SH_SG_St26random_access_iterator_tag */
+/* RECON: missing 33:55413 _ZSt24__uninitialized_copy_auxIN9__gnu_cxx17__normal_iteratorIPKN4dice3hfe8PrioInfoESt6vectorIS4_SaIS4_EEEEPS4_ET0_T_SD_SC_12__false_type */
+/* RECON: missing 33:67793 _ZSt24__uninitialized_copy_auxISt15_Deque_iteratorIN4dice3hfe12GhostManager16ResendQueueEntryERKS4_PS5_ES0_IS4_RS4_PS4_EET0_T_SD_SC_12__false_type */

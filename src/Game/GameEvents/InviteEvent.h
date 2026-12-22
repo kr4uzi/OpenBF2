@@ -1,4 +1,4 @@
-#line 1 "Game/GameEvents/InviteEvent.h"
+/* RECON: partial */ #line 1 "Game/GameEvents/InviteEvent.h"
  
  
  
@@ -17,8 +17,8 @@ public:
      
      
     InviteEvent(int team, int playerId, int squadId, bool invited);
-    InviteEvent() : m_team(0), m_playerId(0), m_squadId(0), m_invited(false) {}
-    virtual ~InviteEvent() {}
+    InviteEvent() : m_team(0), m_playerId(0), m_squadId(0), m_invited(false) /* RECON: unverified */ {}
+    virtual ~InviteEvent() /* RECON: unverified */ {}
 
     virtual int  getType() const;                             
     virtual void executeClient();                             

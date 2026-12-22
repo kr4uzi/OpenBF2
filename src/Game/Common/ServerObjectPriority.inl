@@ -1,4 +1,4 @@
-#line 1 "Game/Common/ServerObjectPriority.inl"
+/* RECON: partial */ #line 1 "Game/Common/ServerObjectPriority.inl"
  
  
  
@@ -38,7 +38,7 @@ if (rawOnly) return ((float)(priority));
 
 float bonus = 0;
 if (objEntry->m_object)
-{
+/* RECON: unverified */ {
      
     priority = (((float)(priority)));
     bonus = objEntry->m_object->queryInterface(world::IID_IProjectileObject) ? 0.30000001f : 0;

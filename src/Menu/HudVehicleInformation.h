@@ -1,4 +1,4 @@
-#line 1 "Menu/HudVehicleInformation.h"
+/* RECON: partial */ #line 1 "Menu/HudVehicleInformation.h"
  
 #ifndef MENU_HUDVEHICLEINFORMATION_H
 #define MENU_HUDVEHICLEINFORMATION_H
@@ -33,7 +33,7 @@ public:
     virtual bool updatePostProcessing() = 0;
     virtual int getGuiIndex() = 0;
 protected:
-    ~HudVehicleInformationPrimary() {}
+    ~HudVehicleInformationPrimary() /* RECON: unverified */ {}
 };
 
 class HudVehicleInformation : public HudVehicleInformationPrimary, public IEventListener {

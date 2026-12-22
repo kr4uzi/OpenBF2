@@ -1,4 +1,4 @@
-#line 1 "Sound/EngineSwayArithmetic.h"
+/* RECON: partial */ #line 1 "Sound/EngineSwayArithmetic.h"
  
 #pragma once
 #include "../Platform/X87Compat.h"
@@ -12,7 +12,7 @@ struct Noise { float low, range, delay; };
 
  
 inline Noise noiseParameters(float rpm, float material, float wheel, const Vec3& velocity)
-{
+/* RECON: unverified */ {
     const float reciprocal = (((6.5f))/((((((rpm))*((5.0f))))+((1.0f)))));
     float amount = ((reciprocal)*((((((0.1f))*((material))))*((wheel)))));
     const float squared = (((((((velocity.x))*((velocity.x))))+((((velocity.y))*((velocity.y))))))+((((velocity.z))*((velocity.z)))));
@@ -30,13 +30,13 @@ inline Noise noiseParameters(float rpm, float material, float wheel, const Vec3&
 }
 
 inline float noise(const Noise& parameters, float draw)
-{
+/* RECON: unverified */ {
     const float unit = (((draw))*((0.000000059604645f)));
     return ((float)(((((parameters.range)*(unit)))+(parameters.low))));
 }
 
 inline int countdown(const Noise& parameters, float draw)
-{
+/* RECON: unverified */ {
     const float unit = (((draw))*((0.000000059604645f)));
     const float value = ((float)(((((parameters.delay)*(unit)))+((0.0f)))));
     return ((int)((value)));
@@ -44,7 +44,7 @@ inline int countdown(const Noise& parameters, float draw)
 
  
 inline float duration(float gearMinusOne, float first, float last)
-{
+/* RECON: unverified */ {
     const float factor = (((gearMinusOne))/((5.0f)));
     return ((float)((((first))+(((factor)*((((last))-((first)))))))));
 }
@@ -52,7 +52,7 @@ inline float duration(float gearMinusOne, float first, float last)
  
 inline float amplitude(float gear, float first, float last, float time,
                        bool downshift, bool engineOn)
-{
+/* RECON: unverified */ {
     const float value = (((((((((last))-((first))))*((gear))))+((first))))*((time)));
     const float copy = ((float)(value));
     if (downshift)
@@ -62,7 +62,7 @@ inline float amplitude(float gear, float first, float last, float time,
 
  
 inline float phase(float remainder, float gear, float first, float last)
-{
+/* RECON: unverified */ {
     const float scaled = (((remainder))*((0.85000002f)));
     const float frequency = (((((((last))-((first))))*((gear))))+((first)));
     return ((float)(((scaled)*(frequency))));

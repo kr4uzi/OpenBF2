@@ -1,4 +1,4 @@
-#line 1 "Platform/Host/HostEvents.h"
+/* RECON: partial */ #line 1 "Platform/Host/HostEvents.h"
  
 #ifndef PLATFORM_HOST_HOSTEVENTS_H
 #define PLATFORM_HOST_HOSTEVENTS_H
@@ -109,21 +109,21 @@ struct HostRawMouseEvent
 class IHostEventListener
 {
 public:
-    virtual void onKey(const HostKeyEvent&) {}
-    virtual void onText(const HostTextEvent&) {}
-    virtual void onMouseMove(const HostMouseMoveEvent&) {}
-    virtual void onMouseButton(const HostMouseButtonEvent&) {}
-    virtual void onMouseWheel(const HostMouseWheelEvent&) {}
-    virtual void onRawMouseMove(const HostRawMouseEvent&) {}
+    virtual void onKey(const HostKeyEvent&) /* RECON: unverified */ {}
+    virtual void onText(const HostTextEvent&) /* RECON: unverified */ {}
+    virtual void onMouseMove(const HostMouseMoveEvent&) /* RECON: unverified */ {}
+    virtual void onMouseButton(const HostMouseButtonEvent&) /* RECON: unverified */ {}
+    virtual void onMouseWheel(const HostMouseWheelEvent&) /* RECON: unverified */ {}
+    virtual void onRawMouseMove(const HostRawMouseEvent&) /* RECON: unverified */ {}
      
-    virtual void onFocusChanged(bool windowKey, bool appActive) { (void)windowKey; (void)appActive; }
-    virtual void onAppActivationChanged(bool appActive) { (void)appActive; }
+    virtual void onFocusChanged(bool windowKey, bool appActive) /* RECON: unverified */ { (void)windowKey; (void)appActive; }
+    virtual void onAppActivationChanged(bool appActive) /* RECON: unverified */ { (void)appActive; }
      
-    virtual void onResize(int width, int height, bool minimized) { (void)width; (void)height; (void)minimized; }
+    virtual void onResize(int width, int height, bool minimized) /* RECON: unverified */ { (void)width; (void)height; (void)minimized; }
      
-    virtual void onCloseRequested() {}
+    virtual void onCloseRequested() /* RECON: unverified */ {}
 protected:
-    ~IHostEventListener() {}
+    ~IHostEventListener() /* RECON: unverified */ {}
 };
 
 } } }

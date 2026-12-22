@@ -1,4 +1,4 @@
-#line 1 "Game/Objects/Game/RotationalBundle.cpp"
+/* RECON: partial 33:1815 */ #line 1 "Game/Objects/Game/RotationalBundle.cpp"
  
 
 #include "RotationalBundle.h"
@@ -38,7 +38,7 @@ namespace world {
  
 RotationalBundle::RotationalBundle(const RotationalBundleTemplate* objectTemplate)
     : Bundle(objectTemplate)
-{
+/* RECON: different 33:38829 33:41799 */ {
     m_currentRotation.x = m_currentRotation.y = m_currentRotation.z = 0.0f;                     
     m_currentRotationalSpeed.x = m_currentRotationalSpeed.y = m_currentRotationalSpeed.z = 0.0f;  
     m_rotationInput.x = m_rotationInput.y = m_rotationInput.z = 0.0f;                                                
@@ -85,7 +85,7 @@ RotationalBundle::RotationalBundle(const RotationalBundleTemplate* objectTemplat
 
  
 RotationalBundle::~RotationalBundle()
-{
+/* RECON: different 33:41412 33:42809 33:47171 */ {
     if (m_rotationSound)
         m_rotationSound->release();
 }
@@ -93,7 +93,7 @@ RotationalBundle::~RotationalBundle()
  
  
 void RotationalBundle::init()
-{
+/* RECON: different 33:34159 */ {
     Bundle::init();
     const RotationalBundleTemplate* t = static_cast<const RotationalBundleTemplate*>(m_template);
     if (t->m_restoreRotationOnExit)                                                             
@@ -118,7 +118,7 @@ void RotationalBundle::enableCachedObject()
 }
 
 void RotationalBundle::disableCachedObject()
-{
+/* RECON: different 33:45282 */ {
     if (m_rotationSound)
         m_rotationSound->stop();                                                                
     m_currentRotation.x = m_currentRotation.y = m_currentRotation.z = 0.0f;
@@ -140,7 +140,7 @@ void RotationalBundle::disableCachedObject()
  
  
 void RotationalBundle::applyRotation(const Vec3& rotation)
-{
+/* RECON: different 33:27022 */ {
     const RotationalBundleTemplate* t = static_cast<const RotationalBundleTemplate*>(m_template);
     const Vec3& pivot = t->m_pivotPosition;                                   
 
@@ -187,7 +187,7 @@ void RotationalBundle::applyRotation(const Vec3& rotation)
 
  
 void RotationalBundle::applyStabilizedRotation()
-{
+/* RECON: different 33:15143 */ {
 #if DEDICATED && !defined(_MSC_VER)
     
     const RotationalBundleTemplate* t=static_cast<const RotationalBundleTemplate*>(m_template);
@@ -273,7 +273,7 @@ void RotationalBundle::setState()
  
  
 void RotationalBundle::handleMessage(TemplateMessage message, IPlayer* player, bool flag)
-{
+/* RECON: different 33:63243 */ {
     const RotationalBundleTemplate* t = static_cast<const RotationalBundleTemplate*>(m_template);
     const int m = static_cast<int>(message);
     if (m == 3)
@@ -303,7 +303,7 @@ void RotationalBundle::handleMessage(TemplateMessage message, IPlayer* player, b
  
  
 void RotationalBundle::initNetworkableComp()
-{
+/* RECON: different 33:20969 */ {
     if (m_template && m_template->getNetworkableInfo().compare("") != 0)
         setNetworkableComp(this, CID_RotationalBundleNetworkable);
 }
@@ -316,12 +316,12 @@ namespace {
     float* const g_rotationalMaxSpeedMod   = hfe::Vars::getFloat("rotationalbundle-max-speed-mod", 30.0f);  
 
      
-    inline float&       axisOf(Vec3& v, int axis)             { return (&v.x)[axis]; }
-    inline const float& axisOf(const Vec3& v, int axis)       { return (&v.x)[axis]; }
+    inline float&       axisOf(Vec3& v, int axis)             /* RECON: unverified */ { return (&v.x)[axis]; }
+    inline const float& axisOf(const Vec3& v, int axis)       /* RECON: unverified */ { return (&v.x)[axis]; }
 }
 
 void RotationalBundle::calculateAndClipAngle(const RotationalBundleTemplate* t, int axis, float dt)
-{
+/* RECON: different 33:12245 */ {
 #if DEDICATED && !defined(_MSC_VER)
     const rotation_axis_arithmetic::Settings settings={axisOf(t->m_acceleration,axis),axisOf(t->m_deAcceleration,axis),
         axisOf(t->m_continousRotationSpeed,axis),axisOf(t->m_maxSpeed,axis),axisOf(t->m_maxRotation,axis),
@@ -536,7 +536,7 @@ namespace {
 }
 
 void RotationalBundle::updateRotationalSound(bool fromSpeed, float level)
-{
+/* RECON: different 33:64325 */ {
     if (!m_rotationSound || m_template->getClassID() == CID_LandingGearTemplate)
         return;
     if (fromSpeed || level != 0.0f)
@@ -620,9 +620,9 @@ void RotationalBundle::updateRotationalSound(bool fromSpeed, float level)
 }
 
  
-void RotationalBundle::setCurrentRotation(const Vec3& rotation)        { m_currentRotation = rotation; }
+void RotationalBundle::setCurrentRotation(const Vec3& rotation)        /* RECON: different 33:67672 */ { m_currentRotation = rotation; }
 const Vec3& RotationalBundle::getCurrentRotation() const               { return m_currentRotation; }
-void RotationalBundle::setCurrentRotationalSpeed(const Vec3& speed)    { m_currentRotationalSpeed = speed; }
+void RotationalBundle::setCurrentRotationalSpeed(const Vec3& speed)    /* RECON: different 33:52381 */ { m_currentRotationalSpeed = speed; }
 const Vec3& RotationalBundle::getCurrentRotationalSpeed() const        { return m_currentRotationalSpeed; }
 const Mat4& RotationalBundle::getTransform()                           { return getAbsoluteTransformation(); }    
 const Vec3* RotationalBundle::getVelocity()                      { return 0; }
@@ -642,7 +642,7 @@ void RotationalBundle::initSoundTemplates(RotationalBundleTemplate* objectTempla
  
  
 inline float readMappedInput(const io::PlayerInput& in, io::PlayerInputMap index)
-{
+/* RECON: unverified */ {
     const int i = static_cast<int>(index);
     if (i > 63)
         return 0.0f;
@@ -652,7 +652,7 @@ inline float readMappedInput(const io::PlayerInput& in, io::PlayerInputMap index
  
  
 bool RotationalBundle::goToSleep(float deltaTime)
-{
+/* RECON: different 33:21877 */ {
     if (m_rotatesContinuously)                                       
         return false;
 
@@ -730,7 +730,7 @@ bool RotationalBundle::goToSleep(float deltaTime)
  
  
 void RotationalBundle::handleUpdate(float deltaTime, unsigned int flags)
-{
+/* RECON: different 33:56359 */ {
     SimpleObject::handleUpdate(deltaTime, flags);
 
     if (m_autoRotating && (flags & 4u) != 0)                         
@@ -850,7 +850,7 @@ void RotationalBundle::handleUpdate(float deltaTime, unsigned int flags)
  
  
 void RotationalBundle::updateRegulate(Vec3& out, float deltaTime) const
-{
+/* RECON: different 33:57873 */ {
     out.x = 0.0f;
     out.y = 0.0f;
     out.z = 0.0f;
@@ -933,7 +933,7 @@ void RotationalBundle::updateRegulate(Vec3& out, float deltaTime) const
 
 void RotationalBundle::handlePlayerInput(IPlayer* player, const io::PlayerInput& input,
                                          float dt, unsigned int flags)
-{
+/* RECON: different 33:55276 */ {
      
     if (player && m_inputOwner == player)
     {
@@ -1024,7 +1024,7 @@ void RotationalBundle::handlePlayerInput(IPlayer* player, const io::PlayerInput&
  
  
 void RotationalBundle::preHandlePlayerInput(io::PlayerInput& input, float dt) const
-{
+/* RECON: different 33:39506 */ {
     IPlayerControlObject* pco = 0;
     for (IObject* node = const_cast<RotationalBundle*>(this); node; node = object_detail::LayoutAccess::parent(node))
     {

@@ -1,4 +1,4 @@
-#line 1 "IO/Network/ProtocolLayer/PacketQueue.cpp"
+/* RECON: partial 33:4640 */ #line 1 "IO/Network/ProtocolLayer/PacketQueue.cpp"
  
 
 #include "PacketQueue.h"
@@ -23,7 +23,7 @@ PacketQueue::PacketQueue(unsigned int capacity)
     , m_capacity(0)                                      
     , m_mask(0)                                          
     , m_byte1C(false)                                    
-{
+/* RECON: different 33:15832 33:55743 */ {
     m_packets = new Packet[capacity];                    
     for (unsigned int i = 0; i < capacity; ++i)
         m_packets[i].pvoid14 = 0;                        
@@ -61,7 +61,7 @@ PacketQueue::PacketQueue(unsigned int capacity)
  
  
 PacketQueue::PacketQueue()
-{
+/* RECON: different 33:41064 */ {
     m_byte1C = false;                                    
 
     PacketQueue temp(0x40);                              
@@ -95,7 +95,7 @@ void PacketQueue::clear()
  
  
 bool PacketQueue::insert(const Packet& packet)
-{
+/* RECON: unverified */ {
     const unsigned int count = m_count;
 
     if (count)
@@ -149,7 +149,7 @@ bool PacketQueue::popFront()
 
  
 Packet* PacketQueue::getFront()
-{
+/* RECON: different 33:57913 */ {
     return m_count ? &m_packets[m_head] : 0;
 }
 

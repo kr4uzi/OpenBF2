@@ -1,4 +1,4 @@
-#line 1 "External/GameSpy/hashtable.c"
+/* RECON: partial 33:5375 */ #line 1 "External/GameSpy/hashtable.c"
 /* 
  *
  * File: hashtable.c
@@ -50,7 +50,7 @@ HashTable TableNew(int elemSize, int nBuckets,
 HashTable TableNew2(int elemSize, int nBuckets, int nChains,
                    TableHashFn hashFn, TableCompareFn compFn, 
  					 TableElementFreeFn freeFn)
-{
+/* RECON: different 33:30157 */ {
 	HashTable table;
 	int i;
 
@@ -76,7 +76,7 @@ HashTable TableNew2(int elemSize, int nBuckets, int nChains,
 
 
 void TableFree(HashTable table)
-{
+/* RECON: different 33:19928 */ {
 	int i;
 	
 	assert(table);
@@ -92,7 +92,7 @@ void TableFree(HashTable table)
 
 
 int TableCount(HashTable table)
-{
+/* RECON: different 33:48970 */ {
 	int i, count = 0;
 	
 	assert(table);
@@ -108,7 +108,7 @@ int TableCount(HashTable table)
 
 
 void TableEnter(HashTable table, const void *newElem)
-{
+/* RECON: different 33:24981 */ {
 	int hash, itempos;
 	
 	assert(table);
@@ -125,7 +125,7 @@ void TableEnter(HashTable table, const void *newElem)
 }
 
 int TableRemove(HashTable table, const void *delElem)
-{
+/* RECON: different 33:22244 */ {
 	int hash, itempos;
 	
 	assert(table);
@@ -143,7 +143,7 @@ int TableRemove(HashTable table, const void *delElem)
 }
 
 void *TableLookup(HashTable table, const void *elemKey)
-{
+/* RECON: different 33:47519 */ {
 	int hash, itempos;
 	
 	assert(table);
@@ -162,7 +162,7 @@ void *TableLookup(HashTable table, const void *elemKey)
 
 
 void TableMap(HashTable table, TableMapFn fn, void *clientData)
-{
+/* RECON: different 33:62957 */ {
 	int i;
 	
 	assert(table);
@@ -177,7 +177,7 @@ void TableMap(HashTable table, TableMapFn fn, void *clientData)
 }
 
 void TableMapSafe(HashTable table, TableMapFn fn, void *clientData)
-{
+/* RECON: different 33:12940 */ {
 	int i;
 	
 	assert(fn);
@@ -188,7 +188,7 @@ void TableMapSafe(HashTable table, TableMapFn fn, void *clientData)
 }
 
 void * TableMap2(HashTable table, TableMapFn2 fn, void *clientData)
-{
+/* RECON: different 33:24356 */ {
 	int i;
 	void * pcurr;
 	
@@ -205,7 +205,7 @@ void * TableMap2(HashTable table, TableMapFn2 fn, void *clientData)
 }
 
 void * TableMapSafe2(HashTable table, TableMapFn2 fn, void *clientData)
-{
+/* RECON: different 33:35116 */ {
 	int i;
 	void * pcurr;
 	

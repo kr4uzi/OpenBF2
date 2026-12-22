@@ -1,4 +1,4 @@
-#line 1 "Game/Objects/Projectiles/GrenadeTrace.h"
+/* RECON: partial */ #line 1 "Game/Objects/Projectiles/GrenadeTrace.h"
  
  
  
@@ -40,19 +40,19 @@ struct State
 
  
 inline State& state()
-{
+/* RECON: unverified */ {
     static State value = {};
     return value;
 }
 
 inline bool enabledByEnvironment()
-{
+/* RECON: unverified */ {
     const char* value = std::getenv("BF2_TRACE_GRENADES");
     return value && value[0] == '1' && value[1] == '\0';
 }
 
 inline bool isM67(const char* name)
-{
+/* RECON: unverified */ {
     const char* expected = "ushgr_m67_projectile";
     while (*name && *expected)
     {
@@ -67,7 +67,7 @@ inline bool isM67(const char* name)
 }
 
 inline Entry* find(const IObject* object)
-{
+/* RECON: unverified */ {
     State& s = state();
     const unsigned int objectId = object->getObjectId();
     for (unsigned int i = 0; i < s.launches; ++i)
@@ -82,19 +82,19 @@ inline Entry* find(const IObject* object)
 }  
 
 inline bool armed()
-{
+/* RECON: unverified */ {
     static const bool enabled = detail::enabledByEnvironment();
     return enabled;
 }
 
 inline bool selected(const IObject* object)
-{
+/* RECON: unverified */ {
     return armed() && object && detail::find(object) != 0;
 }
 
  
 inline bool begin(const IObject* object)
-{
+/* RECON: unverified */ {
     if (!armed() || !object)
         return false;
     if (detail::find(object))
@@ -115,7 +115,7 @@ inline bool begin(const IObject* object)
 
  
 inline void log(const IObject* object, const char* event, const char* format, ...)
-{
+/* RECON: unverified */ {
     if (!armed() || !object)
         return;
     detail::Entry* entry = detail::find(object);
@@ -162,7 +162,7 @@ inline void log(const IObject* object, const char* event, const char* format, ..
 }
 
 inline void retire(const IObject* object)
-{
+/* RECON: unverified */ {
     if (!armed() || !object)
         return;
     if (detail::Entry* entry = detail::find(object))

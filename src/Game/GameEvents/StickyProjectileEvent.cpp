@@ -1,4 +1,4 @@
-#line 1 "Game/GameEvents/StickyProjectileEvent.cpp"
+/* RECON: partial 33:479 */ #line 1 "Game/GameEvents/StickyProjectileEvent.cpp"
 #include "StickyProjectileEvent.h"
 
 #include "../IGame.h"                             
@@ -27,22 +27,22 @@ const int GEStickyProjectile = 32;
  
 void  genericProjectileStick(world::IObject* projectile, world::IObject* target,
                              const Mat4& transform)
-{
+/* RECON: unverified */ {
     static_cast<world::GenericProjectile*>(projectile)->stick(target, transform);
 }
 void genericProjectileStickAbsolute(world::IObject* projectile, const Mat4& transform)
-{
+/* RECON: unverified */ {
     static_cast<world::GenericProjectile*>(projectile)->stickAbsolute(transform);
 }
 void genericFireArmAddProjectileReference(void* weaponObject, world::IObject* projectile)
-{
+/* RECON: unverified */ {
     static_cast<world::IWeaponObject*>(weaponObject)->addProjectileReference(projectile);
 }
 
  
  
 world::IObject* internalGetObjectFromNetIdCount(world::IObject* node, int wanted, int& counter)
-{
+/* RECON: unverified */ {
     if (!node)
         return 0;
 
@@ -63,7 +63,7 @@ world::IObject* internalGetObjectFromNetIdCount(world::IObject* node, int wanted
 }
 
 world::IObject* getObjectFromNetIdCount(unsigned short netId, int wanted)
-{
+/* RECON: unverified */ {
     world::IObject* root = io::networkManager->getObject(netId);
     if (!root)
         return 0;
@@ -77,7 +77,7 @@ world::IObject* getObjectFromNetIdCount(unsigned short netId, int wanted)
  
  
 world::IObject* findFirstRealNetworkable(world::IObject* object)
-{
+/* RECON: unverified */ {
     while (object)
     {
          
@@ -89,7 +89,7 @@ world::IObject* findFirstRealNetworkable(world::IObject* object)
 }
 
 bool internalGetNetIdCount(world::IObject* node, world::IObject* wanted, int& count)
-{
+/* RECON: unverified */ {
     if (!node)
         return false;
     if (node == wanted)
@@ -105,7 +105,7 @@ bool internalGetNetIdCount(world::IObject* node, world::IObject* wanted, int& co
 }
 
 void getNetIdCount(world::IObject* object, unsigned short& netId, int& count)
-{
+/* RECON: unverified */ {
     netId = 0;
     count = 0;
 
@@ -121,7 +121,7 @@ void getNetIdCount(world::IObject* object, unsigned short& netId, int& count)
  
 StickyProjectileEvent::StickyProjectileEvent()
     : GameEvent()
-{
+/* RECON: unverified */ {
     for (int i = 0; i < 16; ++i)
         m_transform.m[i] = 0.0f;
     m_transform.m[0]  = 1.0f;                     
@@ -136,7 +136,7 @@ StickyProjectileEvent::StickyProjectileEvent()
 StickyProjectileEvent::StickyProjectileEvent(world::GenericProjectile* projectile,
                                              world::IObject* target, const Mat4& transform)
     : GameEvent()
-{
+/* RECON: different 33:13361 33:27140 */ {
     for (int i = 0; i < 16; ++i)
         m_transform.m[i] = 0.0f;
     m_transform.m[0]  = 1.0f;
@@ -182,7 +182,7 @@ StickyProjectileEvent::StickyProjectileEvent(world::GenericProjectile* projectil
 }
 
 int StickyProjectileEvent::getType() const
-{
+/* RECON: different 33:57658 */ {
     return GEStickyProjectile;
 }
 
@@ -195,7 +195,7 @@ void StickyProjectileEvent::logInfo(bool, int)
  
  
 void StickyProjectileEvent::executeClient()
-{
+/* RECON: different 33:65175 */ {
     if (!m_projectileNetId)
         return;
 
@@ -259,14 +259,14 @@ void StickyProjectileEvent::executeClient()
 
  
 bool StickyProjectileEvent::executeServer(int  )
-{
+/* RECON: unverified 33:15554 */ {
     return game->queryInterface(IID_IGameServer) != 0;
 }
 
  
  
 bool StickyProjectileEvent::deSerialize(io::BitStream* stream)
-{
+/* RECON: different 33:48794 */ {
     int projectileNetId = 0;
     stream->readBits(&projectileNetId, 16);
     m_projectileNetId = static_cast<unsigned short>(projectileNetId);
@@ -316,7 +316,7 @@ bool StickyProjectileEvent::deSerialize(io::BitStream* stream)
  
  
 bool StickyProjectileEvent::serialize(io::BitStream* stream)
-{
+/* RECON: different 33:57216 */ {
     int type = getType();
     stream->writeBits(&type, gameEventTypeIdBitCount());
 

@@ -1,4 +1,4 @@
-#line 1 "Physics/BspV8.cpp"
+/* RECON: partial 33:3708 */ #line 1 "Physics/BspV8.cpp"
  
  
 
@@ -20,10 +20,10 @@ namespace hfe {
 namespace world {
 
 namespace {
-inline void readBytes(io::IStream* s, void* dst, unsigned int n) { s->read(dst, n); }
+inline void readBytes(io::IStream* s, void* dst, unsigned int n) /* RECON: unverified */ { s->read(dst, n); }
 #if DEDICATED && !defined(_MSC_VER)
 float queryRoot(float value)
-{
+/* RECON: unverified */ {
     const float root = sqrtf(value);
     return ((root)!=(root)) ? (::sqrtf(((float)(value)))) : root;
 }
@@ -34,7 +34,7 @@ float queryRoot(float value)
  
 BspV8::BspV8()
     : m_vertices(0), m_queryCounter(0)
-{
+/* RECON: different 33:43634 33:46101 */ {
     m_min.x = m_min.y = m_min.z = 0.0f;
     m_max.x = m_max.y = m_max.z = 0.0f;
 }
@@ -46,7 +46,7 @@ BspV8::~BspV8()
 
  
 void BspV8::copyFaces(const std::vector<CollisionFace>* faces)
-{
+/* RECON: different 33:41402 */ {
     const unsigned int n = static_cast<unsigned int>(faces->size());
     BspNode::Face blank;
     blank.lastQueryStamp = 0;
@@ -127,7 +127,7 @@ void BspV8::copyFaces(const std::vector<CollisionFace>* faces)
  
 bool BspV8::load(io::IStream* stream, const std::vector<Vec3>* vertices,
                  const std::vector<CollisionFace>* faces)
-{
+/* RECON: different 33:67084 */ {
     m_vertices = vertices;
     copyFaces(faces);
 
@@ -151,7 +151,7 @@ bool BspV8::load(io::IStream* stream, const std::vector<Vec3>* vertices,
 
  
 bool BspV8::save(io::IStream* stream) const
-{
+/* RECON: different 33:15527 */ {
     stream->write(&m_min, 12);
     stream->write(&m_max, 12);
     const unsigned int nodeCount = static_cast<unsigned int>(m_nodes.size());
@@ -166,7 +166,7 @@ bool BspV8::save(io::IStream* stream) const
  
  
 bool BspV8::build(const std::vector<Vec3>* vertices, const std::vector<CollisionFace>* faces, int mode)
-{
+/* RECON: different 33:30354 */ {
     BspBuilder builder(*vertices, *faces, mode);
     m_vertices = vertices;
     copyFaces(faces);
@@ -201,7 +201,7 @@ bool BspV8::build(const std::vector<Vec3>* vertices, const std::vector<Collision
  
 bool BspV8::getCollidingFaces(std::vector<const BspNode::Face*>& out, const Vec3& p0,
                               const Vec3& p1, float radius, bool backFaces) const
-{
+/* RECON: different 33:35353 */ {
     ++m_queryCounter;                             
     if (!m_nodes.empty())
     {
@@ -259,7 +259,7 @@ bool BspV8::getCollidingFaces(std::vector<const BspNode::Face*>& out, const Vec3
  
  
 bool BspV8::getCollidingFaces(const Node& node, float tMin, float tMax, SearchContext* ctx) const
-{
+/* RECON: different 33:46650 */ {
     bool result = false;
     const unsigned int flags = node.flags;
     const int axis = static_cast<int>(flags & 3);
@@ -380,7 +380,7 @@ bool BspV8::getCollidingFaces(const Node& node, float tMin, float tMax, SearchCo
 
  
 bool BspV8::getSphereCollidingFaces(const Node& node, SearchContext* ctx) const
-{
+/* RECON: different 33:58283 */ {
     bool result = false;
     const unsigned int flags = node.flags;
     const int axis = static_cast<int>(flags & 3);
@@ -416,7 +416,7 @@ bool BspV8::getSphereCollidingFaces(const Node& node, SearchContext* ctx) const
  
  
 bool BspV8::copyCollidingFaces(SearchContext* ctx, unsigned int start, unsigned int count) const
-{
+/* RECON: different 33:14869 */ {
     bool pushed = false;
     for (unsigned int i = start; i < start + count; ++i)
     {
@@ -446,7 +446,7 @@ bool BspV8::copyCollidingFaces(SearchContext* ctx, unsigned int start, unsigned 
 const BspNode::Face* BspV8::getClosestFace(Vec3* outPoint, float* outT, float* outPlaneDist,
                                            const Vec3& p0, const Vec3& dir,
                                            bool noFacingFilter, bool backFaces, bool firstHit) const
-{
+/* RECON: different 33:43565 */ {
     if (m_nodes.empty())
         return 0;
 
@@ -513,7 +513,7 @@ const BspNode::Face* BspV8::getClosestFace(Vec3* outPoint, float* outT, float* o
  
 bool BspV8::findClosestFace(const Node& node, unsigned int side, SearchContext* ctx,
                             unsigned int start, unsigned int count) const
-{
+/* RECON: different 33:63066 */ {
     bool result = false;
     const int axis = static_cast<int>(node.flags & 3);
     Vec3 end;

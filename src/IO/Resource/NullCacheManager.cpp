@@ -1,4 +1,4 @@
-#line 1 "IO/Resource/NullCacheManager.cpp"
+/* RECON: partial 33:4499 */ #line 1 "IO/Resource/NullCacheManager.cpp"
  
 
 #include "NullCacheManager.h"
@@ -11,7 +11,7 @@ namespace io {
  
 NullCacheManager::NullCacheManager()
     : m_refCount(1)              
-{
+/* RECON: unverified */ {
 }
 
  
@@ -32,7 +32,7 @@ int NullCacheManager::getRef()
  
  
 int NullCacheManager::release()
-{
+/* RECON: different 33:66549 */ {
     const int count = m_refCount - 1;
     const bool dead = (m_refCount == 1);
     m_refCount = count;
@@ -94,7 +94,7 @@ void NullCacheManager::setFileSystem(IFileSystem*  )
 
  
 IBase* NullCacheManager::create(unsigned int iid, IBase* outer)
-{
+/* RECON: different 33:11331 */ {
     if (outer != 0)
         return 0;
 

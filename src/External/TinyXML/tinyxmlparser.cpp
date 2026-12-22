@@ -1,4 +1,4 @@
-#line 1 "External/TinyXML/tinyxmlparser.cpp"
+/* RECON: partial 33:2845 */ #line 1 "External/TinyXML/tinyxmlparser.cpp"
  
 
 
@@ -166,12 +166,12 @@ class TiXmlParsingData
   public:
 	void Stamp( const char* now, TiXmlEncoding encoding );
 
-	const TiXmlCursor& Cursor()	{ return cursor; }
+	const TiXmlCursor& Cursor()	/* RECON: unverified */ { return cursor; }
 
   private:
 	 
 	TiXmlParsingData( const char* start, int _tabsize, int row, int col )
-	{
+	/* RECON: unverified */ {
 		assert( start );
 		stamp = start;
 		tabsize = _tabsize;
@@ -186,7 +186,7 @@ class TiXmlParsingData
 
 
 void TiXmlParsingData::Stamp( const char* now, TiXmlEncoding encoding )
-{
+/* RECON: unverified */ {
 	assert( now );
 
 	 
@@ -355,7 +355,7 @@ const char* TiXmlBase::SkipWhiteSpace( const char* p, TiXmlEncoding encoding )
 
 #ifdef TIXML_USE_STL
   bool TiXmlBase::StreamWhiteSpace( TIXML_ISTREAM * in, TIXML_STRING * tag )
-{
+/* RECON: unverified */ {
 	for( ;; )
 	{
 		if ( !in->good() ) return false;
@@ -370,7 +370,7 @@ const char* TiXmlBase::SkipWhiteSpace( const char* p, TiXmlEncoding encoding )
 }
 
   bool TiXmlBase::StreamTo( TIXML_ISTREAM * in, int character, TIXML_STRING * tag )
-{
+/* RECON: unverified */ {
 	 
 	while ( in->good() )
 	{
@@ -420,7 +420,7 @@ const char* TiXmlBase::ReadName( const char* p, TIXML_STRING * name, TiXmlEncodi
 
 #line 411
 const char* TiXmlBase::GetEntity( const char* p, char* value, int* length, TiXmlEncoding encoding )
-{
+/* RECON: different 33:43624 */ {
 	 
     TIXML_STRING ent;
 	int i;
@@ -560,7 +560,7 @@ const char* TiXmlBase::ReadText(	const char* p,
 									const char* endTag, 
 									bool caseInsensitive,
 									TiXmlEncoding encoding )
-{
+/* RECON: different 33:32852 */ {
     *text = "";
 	if (    !trimWhiteSpace			 
 		 || !condenseWhiteSpace )	 
@@ -620,7 +620,7 @@ const char* TiXmlBase::ReadText(	const char* p,
 #ifdef TIXML_USE_STL
 
 void TiXmlDocument::StreamIn( TIXML_ISTREAM * in, TIXML_STRING * tag )
-{
+/* RECON: unverified */ {
 	 
 	 
 	 
@@ -684,7 +684,7 @@ void TiXmlDocument::StreamIn( TIXML_ISTREAM * in, TIXML_STRING * tag )
 
 #line 681
 const char* TiXmlDocument::Parse( const char* p, TiXmlParsingData* prevData, TiXmlEncoding encoding )
-{
+/* RECON: different 33:37369 */ {
 	ClearError();
 
 	 
@@ -777,7 +777,7 @@ const char* TiXmlDocument::Parse( const char* p, TiXmlParsingData* prevData, TiX
 }
 
 void TiXmlDocument::SetError( int err, const char* pError, TiXmlParsingData* data, TiXmlEncoding encoding )
-{	
+/* RECON: different 33:67767 */ {	
 	 
 	if ( error )
 		return;
@@ -807,7 +807,8 @@ TiXmlNode* TiXmlNode::Identify( const char* p, TiXmlEncoding encoding )
 		return 0;
 	}
 
-	TiXmlDocument* doc = GetDocument();
+	const TiXmlNode* constThis = this;
+	TiXmlDocument* doc = (TiXmlDocument*)constThis->GetDocument();
 	p = SkipWhiteSpace( p, encoding );
 
 	if ( !p || !*p )
@@ -879,7 +880,7 @@ TiXmlNode* TiXmlNode::Identify( const char* p, TiXmlEncoding encoding )
 #ifdef TIXML_USE_STL
 
 void TiXmlElement::StreamIn (TIXML_ISTREAM * in, TIXML_STRING * tag)
-{
+/* RECON: unverified */ {
 	 
 	 
 	while( in->good() )
@@ -1009,7 +1010,8 @@ void TiXmlElement::StreamIn (TIXML_ISTREAM * in, TIXML_STRING * tag)
 const char* TiXmlElement::Parse( const char* p, TiXmlParsingData* data, TiXmlEncoding encoding )
 {
 	p = SkipWhiteSpace( p, encoding );
-	TiXmlDocument* document = GetDocument();
+	const TiXmlNode* constThis = this;
+	TiXmlDocument* document = (TiXmlDocument*)constThis->GetDocument();
 
 	if ( !p || !*p )
 	{
@@ -1129,7 +1131,8 @@ const char* TiXmlElement::Parse( const char* p, TiXmlParsingData* data, TiXmlEnc
 
 const char* TiXmlElement::ReadValue( const char* p, TiXmlParsingData* data, TiXmlEncoding encoding )
 {
-	TiXmlDocument* document = GetDocument();
+	const TiXmlNode* constThis = this;
+	TiXmlDocument* document = (TiXmlDocument*)constThis->GetDocument();
 
 	const char* pWithWhiteSpace = p;
 	 
@@ -1198,7 +1201,7 @@ const char* TiXmlElement::ReadValue( const char* p, TiXmlParsingData* data, TiXm
 
 #ifdef TIXML_USE_STL
 void TiXmlUnknown::StreamIn( TIXML_ISTREAM * in, TIXML_STRING * tag )
-{
+/* RECON: unverified */ {
 	while ( in->good() )
 	{
 		int c = in->get();	
@@ -1222,7 +1225,7 @@ void TiXmlUnknown::StreamIn( TIXML_ISTREAM * in, TIXML_STRING * tag )
 
 
 const char* TiXmlUnknown::Parse( const char* p, TiXmlParsingData* data, TiXmlEncoding encoding )
-{
+/* RECON: different 33:45437 */ {
 	TiXmlDocument* document = GetDocument();
 	p = SkipWhiteSpace( p, encoding );
 
@@ -1257,7 +1260,7 @@ const char* TiXmlUnknown::Parse( const char* p, TiXmlParsingData* data, TiXmlEnc
 
 #ifdef TIXML_USE_STL
 void TiXmlComment::StreamIn( TIXML_ISTREAM * in, TIXML_STRING * tag )
-{
+/* RECON: unverified */ {
 	while ( in->good() )
 	{
 		int c = in->get();	
@@ -1284,7 +1287,7 @@ void TiXmlComment::StreamIn( TIXML_ISTREAM * in, TIXML_STRING * tag )
 
 
 const char* TiXmlComment::Parse( const char* p, TiXmlParsingData* data, TiXmlEncoding encoding )
-{
+/* RECON: different 33:56123 */ {
 	TiXmlDocument* document = GetDocument();
 	value = "";
 
@@ -1381,7 +1384,7 @@ const char* TiXmlAttribute::Parse( const char* p, TiXmlParsingData* data, TiXmlE
 
 #ifdef TIXML_USE_STL
 void TiXmlText::StreamIn( TIXML_ISTREAM * in, TIXML_STRING * tag )
-{
+/* RECON: unverified */ {
 	while ( in->good() )
 	{
 		int c = in->peek();	
@@ -1421,7 +1424,7 @@ const char* TiXmlText::Parse( const char* p, TiXmlParsingData* data, TiXmlEncodi
 
 #ifdef TIXML_USE_STL
 void TiXmlDeclaration::StreamIn( TIXML_ISTREAM * in, TIXML_STRING * tag )
-{
+/* RECON: unverified */ {
 	while ( in->good() )
 	{
 		int c = in->get();
@@ -1505,7 +1508,7 @@ const char* TiXmlDeclaration::Parse( const char* p, TiXmlParsingData* data, TiXm
 }
 
 bool TiXmlText::Blank() const
-{
+/* RECON: different 33:34091 */ {
 	for ( unsigned i=0; i<value.length(); i++ )
 		if ( !IsWhiteSpace( value[i] ) )
 			return false;

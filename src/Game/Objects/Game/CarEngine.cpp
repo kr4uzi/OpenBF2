@@ -1,4 +1,4 @@
-#line 1 "Game/Objects/Game/CarEngine.cpp"
+/* RECON: partial 33:2636 */ #line 1 "Game/Objects/Game/CarEngine.cpp"
  
  
  
@@ -50,14 +50,14 @@ namespace {
     const float g_upshiftSlope = 0.174f;                     
 
     inline bool signedLowByteIsNegative(int value)
-    {
+    /* RECON: unverified */ {
          
          
         return (static_cast<unsigned int>(value) & 0x80u) != 0;
     }
 
     inline float clampFloat(float value, float low, float high)
-    {
+    /* RECON: unverified */ {
          
          
          
@@ -69,7 +69,7 @@ namespace {
     }
 
     inline float dot3(const Vec3& a, const Vec3& b)
-    {
+    /* RECON: unverified */ {
          
 #if !DEDICATED || defined(_WIN32)
         return ((((((a.z)*(b.z)))+(((a.y)*(b.y)))))+(((a.x)*(b.x))));
@@ -79,14 +79,14 @@ namespace {
     }
 
     inline Vec3 scaled(const Vec3& value, float factor)
-    {
+    /* RECON: unverified */ {
         Vec3 result( ((float)(((value.x)*(factor)))),
             ((float)(((value.y)*(factor)))),((float)(((value.z)*(factor)))) );
         return result;
     }
 
     IPlayerControlObject* findParentPlayerControlObject(IObject* object)
-    {
+    /* RECON: unverified */ {
         while (object)
         {
             if (void* const pco = object->queryInterface(IID_IPlayerControlObject))
@@ -97,7 +97,7 @@ namespace {
     }
 
     inline void windAffectorSetActive(IObjectComponent* windAffector, bool active)
-    {
+    /* RECON: unverified */ {
         static_cast<IWindAffector*>(windAffector)->setIsActive(active);
     }
 }
@@ -122,7 +122,7 @@ void CarEngine::reset()
  
  
 void CarEngine::revDownEngine(float targetInput, float dt)
-{
+/* RECON: different 33:18303 */ {
 #if DEDICATED && !defined(_MSC_VER)
      
     using namespace engine_arithmetic;
@@ -164,7 +164,7 @@ void CarEngine::revDownEngine(float targetInput, float dt)
  
  
 void CarEngine::applyBrakes(float throttle, float threshold)
-{
+/* RECON: different 33:37695 */ {
     const int requested = throttle < -threshold ? -1 : (throttle > threshold ? 1 : 0);
     const int current = m_input < -threshold ? -1 : (m_input > threshold ? 1 : 0);
     m_byte1DC = requested + current == 0;
@@ -176,7 +176,7 @@ void CarEngine::applyBrakes(float throttle, float threshold)
  
  
 void CarEngine::handleUpdate(float dt, unsigned int flags)
-{
+/* RECON: different 33:29720 */ {
     
     const bool skipSound = (flags & 4u) != 0;
     if (!skipSound && m_float1F4 > 0.0f)
@@ -600,7 +600,7 @@ int CarEngine::getGearChange() const   { return m_gearChange; }
  
  
 void CarEngine::setGearChange(int change)
-{
+/* RECON: different 33:37153 */ {
     m_gearChange = change;
      
 #if !DEDICATED || defined(_WIN32)
@@ -615,7 +615,7 @@ void CarEngine::setGearChange(int change)
  
  
 float CarEngine::getGearRatio(int gear) const
-{
+/* RECON: different 33:19288 */ {
     if (!signedLowByteIsNegative(m_template->getEngineType()))                        
     {
         int i = 1;
@@ -632,7 +632,7 @@ float CarEngine::getGearRatio(int gear) const
  
  
 float CarEngine::getCurrentTorque() const
-{
+/* RECON: different 33:19531 */ {
     if (!signedLowByteIsNegative(m_template->getEngineType()))
         return m_template->m_torque;                                                  
      
@@ -667,3 +667,4 @@ float CarEngine::getCurrentTorque() const
 }  
 }  
 }  
+/* RECON: missing 33:37813 dice::hfe::world::EngineBase::getEngineType */

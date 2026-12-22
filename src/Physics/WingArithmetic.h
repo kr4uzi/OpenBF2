@@ -1,4 +1,4 @@
-#line 1 "Physics/WingArithmetic.h"
+/* RECON: partial */ #line 1 "Physics/WingArithmetic.h"
  
 #pragma once
 #include "MomentArithmetic.h"
@@ -6,10 +6,10 @@
 namespace dice { namespace hfe { namespace world { namespace wing_arithmetic {
 using namespace moment_arithmetic;
 typedef float (*AsinAnswer)(float);
-inline float libraryAsin(float value) { return asinf(value); }  
+inline float libraryAsin(float value) /* RECON: unverified */ { return asinf(value); }  
  
 inline float flapDeflection(float rotation,float flap,float wing,float offset)
-{
+/* RECON: unverified */ {
     float angle=(((((((rotation))*((flap))))/((((flap))+((wing))))))-((offset)));
     if (((angle)<((-360)))) angle=(-360);
     else if (((angle)>((360)))) angle=(360);
@@ -17,12 +17,12 @@ inline float flapDeflection(float rotation,float flap,float wing,float offset)
 }
  
 inline float storedDirectionDot(const Vec3& normal,const Vec3& saved)
-{
+/* RECON: unverified */ {
     return (((((((normal.y))*((saved.y))))+((((normal.x))*((saved.x))))))+((((normal.z))*((saved.z)))));
 }
  
 inline float lift(const Vec3& airflow,const Vec3& normal,float scale,AsinAnswer asinAnswer=libraryAsin)
-{
+/* RECON: unverified */ {
     float speed=root(squaredXYZ(load(airflow)));
     if (speed==(0)) return (0);
     const float inverse=(((1))/(speed));

@@ -1,4 +1,4 @@
-#line 1 "Scene/Object/ObjectTypes/Game/IPlayerControlObject.h"
+/* RECON: partial */ #line 1 "Scene/Object/ObjectTypes/Game/IPlayerControlObject.h"
  
  
  
@@ -139,7 +139,7 @@ public:
     virtual void preHandlePlayerInput(io::PlayerInput& input, float dt) const;    
 
 protected:
-    ~IPlayerControlObject() {}                        
+    ~IPlayerControlObject() /* RECON: unverified */ {}                        
 };
 
 }  

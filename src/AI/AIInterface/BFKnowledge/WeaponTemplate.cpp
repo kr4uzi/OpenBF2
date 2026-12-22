@@ -1,4 +1,4 @@
-#line 1 "AI/AIInterface/BFKnowledge/WeaponTemplate.cpp"
+/* RECON: partial 33:4402 */ #line 1 "AI/AIInterface/BFKnowledge/WeaponTemplate.cpp"
  
 
 #include "WeaponTemplate.h"
@@ -24,7 +24,7 @@ WeaponTemplate::WeaponTemplate(int strengthCount)
       m_strengths(checkPointer(new int[strengthCount])), m_firingPose(SPStanding),
       m_allowedDeviation(0.5f), m_optimalRangePercentage(0.35f), m_firesThroughTransparent(true),
       m_weaponGuidingSystem(WGSNone)
-{
+/* RECON: different 33:52350 33:68278 */ {
     for (int i = 0; i < strengthCount; ++i)
         m_strengths[i] = 0;
 }
@@ -39,7 +39,7 @@ WeaponTemplate::~WeaponTemplate()
  
  
 IWeapon* WeaponTemplate::createWeapon(world::IObject*  )
-{
+/* RECON: different 33:11412 */ {
     return checkPointer(new WeaponObject(this));
 }
 
@@ -62,7 +62,7 @@ bool WeaponTemplate::init(float drag, float gravityModifier, float exitVelocity,
                           io::PlayerInputMap weaponZoom, io::PlayerInputMap altFire, int itemIndex,
                           WeaponType weaponType, float replenishRadius,
                           WeaponGuidingSystem guidingSystem)
-{
+/* RECON: unverified 33:44763 */ {
     if (m_initialized ||
         static_cast<IAIGame*>(CommonSingletonServer::m_iaiGame)->getIsPrecaching())     
         return false;

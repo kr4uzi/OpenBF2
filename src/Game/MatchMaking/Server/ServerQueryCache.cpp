@@ -1,4 +1,4 @@
-#line 1 "Game/MatchMaking/Server/ServerQueryCache.cpp"
+/* RECON: partial 33:740 */ #line 1 "Game/MatchMaking/Server/ServerQueryCache.cpp"
  
 
 #include <cstring>
@@ -35,13 +35,13 @@ namespace ai { extern IBase* g_aiInstance; }
 ServerQueryCache::ServerQueryCache()
     : m_numPlayers(0)
     , m_modInfo(0)
-{
+/* RECON: different 33:44256 33:60419 */ {
     m_serverKeys[SQK_buildNr] = BuildNrUtil::getBuildNrString();
     m_serverKeys[SQK_os]      = getOS();
 }
 
 ServerQueryCache::~ServerQueryCache()
-{
+/* RECON: different 33:12329 33:28295 33:45349 */ {
 }
 
 const char* ServerQueryCache::getServerKey(ServerQueryKey serverQueryKey) const
@@ -57,7 +57,7 @@ int ServerQueryCache::getNumPlayers() const
 }
 
 const char* ServerQueryCache::getPlayerKey(int player, PlayerQueryKey playerQueryKey) const
-{
+/* RECON: different 33:22418 */ {
     if (static_cast<unsigned int>(playerQueryKey) <= 7 && static_cast<unsigned int>(player) <= 63)
         return m_playerInfo[player].keys[playerQueryKey].c_str();
     return 0;
@@ -65,7 +65,7 @@ const char* ServerQueryCache::getPlayerKey(int player, PlayerQueryKey playerQuer
 
  
 void ServerQueryCache::update()
-{
+/* RECON: different 33:17614 */ {
     if (!m_modInfo)
         m_modInfo = static_cast<IModInfo*>(classManager->getSingleton(std::string("ModInfo")));
     if (!m_modInfo) return;

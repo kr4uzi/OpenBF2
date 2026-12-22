@@ -1,4 +1,4 @@
-#line 1 "Scene/Object/ObjectTypes/Base/ObjectTemplateManager.cpp"
+/* RECON: partial 33:3073 */ #line 1 "Scene/Object/ObjectTypes/Base/ObjectTemplateManager.cpp"
  
  
  
@@ -34,7 +34,7 @@ namespace world {
  
  
 static const ObjectTemplate* asObjectTemplate(const IObjectTemplate* t)
-{
+/* RECON: unverified */ {
     return reinterpret_cast<const ObjectTemplate*>(t);
 }
 
@@ -48,7 +48,7 @@ ObjectTemplateManager::ObjectTemplateManager()
     m_displayError(false),
     m_activeTemplate(0),
     m_engineInitialized(false)
-{
+/* RECON: different 33:14523 33:49262 */ {
     if (!eventManager->registerEventHandler(ECCore, this, -1000))
     {
         Debug(DEBUGTYPE_6, "Scene/Object/ObjectTypes/Base/ObjectTemplateManager.cpp", 51, __FUNCTION__)
@@ -59,14 +59,14 @@ ObjectTemplateManager::ObjectTemplateManager()
  
  
 ObjectTemplateManager::~ObjectTemplateManager()
-{
+/* RECON: different 33:13702 33:15865 33:39645 */ {
     eventManager->unregisterEventHandler(ECCore, this);
 }
 
  
  
 void ObjectTemplateManager::addRef()
-{
+/* RECON: different 33:17921 */ {
     ++m_refCount;
 }
 
@@ -150,7 +150,7 @@ void ObjectTemplateManager::readBinary(const std::string&  )
  
 
 IObjectTemplate* ObjectTemplateManager::createTemplate(unsigned int classId, const std::string& name)
-{
+/* RECON: different 33:44280 */ {
     const std::string localName(name);
 
      
@@ -231,7 +231,7 @@ IObjectTemplate* ObjectTemplateManager::createTemplate(const std::string& classN
  
  
 void ObjectTemplateManager::registerTemplateClass(unsigned int classId, const std::string& name)
-{
+/* RECON: different 33:39431 */ {
      
     typedef std::map<unsigned int, std::string>::iterator Iter;
     for (Iter it = m_tempClasses.begin(); it != m_tempClasses.end(); )
@@ -257,7 +257,7 @@ void ObjectTemplateManager::registerTemplateClass(unsigned int classId, const st
  
 void ObjectTemplateManager::getTemplateClasses(
     std::list<std::pair<unsigned int, std::string> >& out) const
-{
+/* RECON: different 33:66548 */ {
     typedef std::map<unsigned int, std::string>::const_iterator Iter;
     for (Iter it = m_tempClasses.begin(); it != m_tempClasses.end(); ++it)
         out.insert(out.end(), std::make_pair(it->first, it->second));
@@ -267,7 +267,7 @@ void ObjectTemplateManager::getTemplateClasses(
  
  
 const std::string& ObjectTemplateManager::getClassNameFromTemplateClassID(unsigned int classId) const
-{
+/* RECON: different 33:37802 */ {
     static const std::string noClass("UnknownTemplateClass");
 
     typedef std::map<unsigned int, std::string>::const_iterator Iter;
@@ -280,7 +280,7 @@ const std::string& ObjectTemplateManager::getClassNameFromTemplateClassID(unsign
  
  
 unsigned int ObjectTemplateManager::getClassIDFromTemplateClassName(const std::string& name) const
-{
+/* RECON: different 33:56791 */ {
     typedef std::map<unsigned int, std::string>::const_iterator Iter;
     for (Iter it = m_tempClasses.begin(); it != m_tempClasses.end(); ++it)
     {
@@ -299,7 +299,7 @@ unsigned int ObjectTemplateManager::getClassIDFromTemplateClassName(const std::s
  
  
 IObjectTemplate* ObjectTemplateManager::getTemplate(const std::string& name) const
-{
+/* RECON: different 33:30856 */ {
     if (name.empty())
         return 0;
 
@@ -314,7 +314,7 @@ IObjectTemplate* ObjectTemplateManager::getTemplate(const std::string& name) con
  
 IObjectTemplate* ObjectTemplateManager::getTemplate(const std::string& name,
                                                     unsigned int classId) const
-{
+/* RECON: different 33:26503 */ {
     IObjectTemplate* t = getTemplate(name);                          
     if (!t)
         return 0;
@@ -328,7 +328,7 @@ IObjectTemplate* ObjectTemplateManager::getTemplate(const std::string& name,
  
 IObjectTemplate* ObjectTemplateManager::getTemplate(const IObjectTemplate* t,
                                                     unsigned int classId) const
-{
+/* RECON: different 33:26627 */ {
     if (!t)
         return 0;
     if (asObjectTemplate(t)->getClassID() != classId)    
@@ -351,7 +351,7 @@ IObjectTemplate* ObjectTemplateManager::getTemplate(unsigned int templateId) con
  
  
 IObjectTemplate* ObjectTemplateManager::getTemplate(IObject* obj, unsigned int  ) const
-{
+/* RECON: different 33:54657 */ {
     if (!obj)
         return 0;
     return 0;    
@@ -362,7 +362,7 @@ IObjectTemplate* ObjectTemplateManager::getTemplate(IObject* obj, unsigned int  
  
 IObject* ObjectTemplateManager::getObjectOfCIDAndInputId(IObject* obj, unsigned int  ,
                                                          int  ) const
-{
+/* RECON: different 33:14170 */ {
     if (!obj)
         return 0;
     return 0;    
@@ -373,7 +373,7 @@ IObject* ObjectTemplateManager::getObjectOfCIDAndInputId(IObject* obj, unsigned 
  
 IObject* ObjectTemplateManager::getObjectOfIIDAndInputId(IObject* obj, unsigned int  ,
                                                          int  ) const
-{
+/* RECON: different 33:62506 */ {
     if (!obj)
         return 0;
     return 0;    
@@ -382,7 +382,7 @@ IObject* ObjectTemplateManager::getObjectOfIIDAndInputId(IObject* obj, unsigned 
  
  
 bool ObjectTemplateManager::renameTemplate(const std::string& from, const std::string& to)
-{
+/* RECON: different 33:39234 */ {
     const IObjectTemplate* found = 0;
 
     if (from.empty())
@@ -408,7 +408,7 @@ bool ObjectTemplateManager::renameTemplate(const std::string& from, const std::s
  
  
 void ObjectTemplateManager::deleteAll(bool onlyRuntimeCreated)
-{
+/* RECON: different 33:15418 */ {
     typedef std::list<IObjectTemplate*>::iterator Iter;
 
     if (onlyRuntimeCreated)
@@ -445,7 +445,7 @@ void ObjectTemplateManager::deleteAll(bool onlyRuntimeCreated)
  
  
 void ObjectTemplateManager::deleteAllNotUsed()
-{
+/* RECON: different 33:48717 */ {
     typedef std::list<IObjectTemplate*>::iterator Iter;
     for (Iter it = m_globalTemplateList.begin(); it != m_globalTemplateList.end(); )
     {
@@ -462,7 +462,7 @@ void ObjectTemplateManager::deleteAllNotUsed()
  
  
 bool ObjectTemplateManager::deleteTemplate(const std::string& name)
-{
+/* RECON: different 33:53424 */ {
     return deleteTemplate(getTemplate(name));
 }
 
@@ -470,7 +470,7 @@ bool ObjectTemplateManager::deleteTemplate(const std::string& name)
  
  
 bool ObjectTemplateManager::deleteTemplate(IObjectTemplate* t)
-{
+/* RECON: different 33:36802 */ {
     if (!t)
         return false;                                   
 
@@ -494,7 +494,7 @@ bool ObjectTemplateManager::deleteTemplate(IObjectTemplate* t)
  
 bool ObjectTemplateManager::setWorkingFolderAndFile(const std::string& templateName,
                                                     const std::string& file)
-{
+/* RECON: different 33:66748 */ {
     IObjectTemplate* temp = getTemplate(templateName);
     if (!temp)
         return false;
@@ -521,7 +521,7 @@ bool ObjectTemplateManager::setWorkingFolderAndFile(const std::string& templateN
  
 const std::string& ObjectTemplateManager::getWorkingFolderAndFile(
     const std::string& templateName) const
-{
+/* RECON: different 33:27921 */ {
     static const std::string emptyString;
 
     IObjectTemplate* temp = getTemplate(templateName);         
@@ -551,7 +551,7 @@ void ObjectTemplateManager::getAllUsedTemplates(std::vector<const IObjectTemplat
  
  
 void ObjectTemplateManager::preCacheObjects() const
-{
+/* RECON: different 33:34620 */ {
     typedef std::list<IObjectTemplate*>::const_iterator Iter;
     for (Iter it = m_globalTemplateList.begin(); it != m_globalTemplateList.end(); ++it)
     {
@@ -582,3 +582,4 @@ std::list<IObjectTemplate*>* ObjectTemplateManager::getGlobalTemplateList()
 }  
 }  
 }  
+/* RECON: missing 33:42127 dice::hfe::Hash */

@@ -1,4 +1,4 @@
-#line 1 "Animation/BoneAnimation/Ik2bSolver/AwVector.cpp"
+/* RECON: partial 33:3314 */ #line 1 "Animation/BoneAnimation/Ik2bSolver/AwVector.cpp"
  
 
 #include "AwVector.h"
@@ -9,7 +9,7 @@
 namespace maya {
 
 AwVector& AwVector::normalize()
-{
+/* RECON: different 33:50570 */ {
     const double squaredLength = norm();
     if (squaredLength > kDoubleEpsilonSqr
         && !equivalent(squaredLength, 1.0, 2.0 * kDoubleEpsilon))
@@ -35,7 +35,7 @@ AwVector AwVector::rotateBy(const AwQuaternion& q) const
 }
 
 bool AwVector::isParallel(const AwVector& rhs, double tolerance) const
-{
+/* RECON: different 33:23170 */ {
     AwVector lhsNormal(*this);
     AwVector rhsNormal(rhs);
     lhsNormal.normalize();
@@ -44,7 +44,7 @@ bool AwVector::isParallel(const AwVector& rhs, double tolerance) const
 }
 
 unsigned AwVector::dominantAxis() const
-{
+/* RECON: different 33:16199 */ {
     const double absX = fabs(x);
     const double absY = fabs(y);
     const double absZ = fabs(z);
@@ -54,7 +54,7 @@ unsigned AwVector::dominantAxis() const
 }
 
 VectorAngleScalar AwVector::angle(const AwVector& rhs) const
-{
+/* RECON: different 33:56741 */ {
     AwVector lhsNormal(*this);
     AwVector rhsNormal(rhs);
     lhsNormal.normalize();

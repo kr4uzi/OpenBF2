@@ -1,4 +1,4 @@
-#line 1 "Core/ClassManager.h"
+/* RECON: partial */ #line 1 "Core/ClassManager.h"
  
  
  
@@ -63,7 +63,7 @@ class IClassManager : public IBase
 {
 public:
      
-    virtual ~IClassManager() {}
+    virtual ~IClassManager() /* RECON: unverified */ {}
     virtual void registerServer(IClassServer*) = 0;
     virtual void unregisterServer(IClassServer*) = 0;
     virtual void setDefaultClass(unsigned int, unsigned int) = 0;
@@ -71,7 +71,7 @@ public:
     virtual bool getClassName(unsigned int, std::string&) = 0;
     virtual bool getClassID(const std::string&, unsigned int&) = 0;
      
-    bool getClassID(const std::string& name, unsigned int* out) { return getClassID(name, *out); }
+    bool getClassID(const std::string& name, unsigned int* out) /* RECON: unverified */ { return getClassID(name, *out); }
     virtual IBase* createInstance(unsigned int, IBase*) = 0;
     virtual IBase* createInstance(unsigned int, unsigned int, IBase*) = 0;
     virtual IBase* createInstance(std::string, unsigned int, IBase*) = 0;
@@ -171,7 +171,7 @@ public:
 
          
          
-        bool operator==(const std::string& n) const { return name == n; }
+        bool operator==(const std::string& n) const /* RECON: unverified */ { return name == n; }
     };
 
      

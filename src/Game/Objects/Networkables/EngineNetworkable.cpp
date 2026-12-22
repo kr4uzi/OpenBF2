@@ -1,4 +1,4 @@
-#line 1 "Game/Objects/Networkables/EngineNetworkable.cpp"
+/* RECON: partial 33:2172 */ #line 1 "Game/Objects/Networkables/EngineNetworkable.cpp"
  
 
 #include "Networkables.h"
@@ -32,7 +32,7 @@ namespace {
 int* g_networkEngineFullPrecision = Vars::getInt("network-engine-fullPrecision", 0);    
 
 Vec3 engineStatsColour()
-{
+/* RECON: unverified */ {
     Vec3 c; c.x = 220.0f; c.y = 220.0f; c.z = 220.0f;
     return c;
 }
@@ -43,27 +43,27 @@ namespace {
 
  
 inline world::EngineBase* engineOf(const world::IObject* e)
-{
+/* RECON: unverified */ {
     return static_cast<world::EngineBase*>(
         const_cast<world::IObject*>(e));                  
 }
 
 inline const float* engineLinearSpeed (const world::IObject* e)
-    { return &engineOf(e)->getCurrentRotation().x; }         
+    /* RECON: unverified */ { return &engineOf(e)->getCurrentRotation().x; }         
 inline const float* engineAngularRate (const world::IObject* e)
-    { return &engineOf(e)->getCurrentRotationalSpeed().x; }  
+    /* RECON: unverified */ { return &engineOf(e)->getCurrentRotationalSpeed().x; }  
 inline int          engineState       (const world::IObject* e)
-    { return engineOf(e)->getEngineType(); }                 
+    /* RECON: unverified */ { return engineOf(e)->getEngineType(); }                 
 
 inline bool signedLowByteIsNegative(int value)
-{
+/* RECON: unverified */ {
      
     return (static_cast<unsigned int>(value) & 0x80u) != 0;
 }
 
  
 inline const world::EngineTemplate* engineTemplateOf(const world::IObject* engineObject)
-{
+/* RECON: unverified */ {
     return static_cast<const world::EngineTemplate*>(
         world::object_detail::LayoutAccess::objectTemplate(engineObject));    
 }
@@ -73,7 +73,7 @@ inline const world::EngineTemplate* engineTemplateOf(const world::IObject* engin
  
  
 void EngineNetworkable::updateStateMask(unsigned int* stateMask)
-{
+/* RECON: different 33:36861 */ {
     if (m_object->getFlags() & 1)
         return;                                       
 
@@ -194,19 +194,19 @@ namespace {
 
  
 inline int  engineGearChange(const world::IObject* e)
-    { return engineOf(e)->getGearChange(); }              
+    /* RECON: unverified */ { return engineOf(e)->getGearChange(); }              
 inline void engineSetGearChange(const world::IObject* e, int v)
-    { engineOf(e)->setGearChange(v); }                    
+    /* RECON: unverified */ { engineOf(e)->setGearChange(v); }                    
 inline void engineSetCurrentRotation(const world::IObject* e, const Vec3& v)
-    { engineOf(e)->setCurrentRotation(v); }               
+    /* RECON: unverified */ { engineOf(e)->setCurrentRotation(v); }               
 inline void engineSetCurrentRotationalSpeed(const world::IObject* e, const Vec3& v)
-    { engineOf(e)->setCurrentRotationalSpeed(v); }        
+    /* RECON: unverified */ { engineOf(e)->setCurrentRotationalSpeed(v); }        
 
  
  
  
 inline unsigned int quantiseUnit(double t, double steps)
-{
+/* RECON: unverified */ {
     if (t < 0.0)      t = 0.0;
     else if (t > 1.0) t = 1.0;
     return static_cast<unsigned int>(t * steps);      
@@ -218,7 +218,7 @@ inline unsigned int quantiseUnit(double t, double steps)
  
  
 IBase* EngineNetworkable::create(unsigned int iid, IBase* outer)
-{
+/* RECON: different 33:18041 */ {
     if (outer)
         return 0;
     EngineNetworkable* self = new EngineNetworkable();
@@ -229,7 +229,7 @@ IBase* EngineNetworkable::create(unsigned int iid, IBase* outer)
 }
 
 EngineNetworkable::EngineNetworkable()
-{
+/* RECON: unverified */ {
     m_refCount = 1;                                   
     m_dword54  = 0;                                   
     m_engine   = 0;                                   
@@ -239,7 +239,7 @@ EngineNetworkable::EngineNetworkable()
  
  
 EngineNetworkable::~EngineNetworkable()
-{
+/* RECON: different 33:41542 33:51075 33:65017 */ {
     if (m_records)
     {
         delete[] m_records;
@@ -250,7 +250,7 @@ EngineNetworkable::~EngineNetworkable()
 void  EngineNetworkable::addRef() { ++m_refCount; }
 int   EngineNetworkable::getRef() { return m_refCount; }
 int   EngineNetworkable::release()
-{
+/* RECON: different 33:26005 */ {
     const bool last = (m_refCount == 1);
     int r = m_refCount; --r; m_refCount = r;
     if (last)
@@ -259,7 +259,7 @@ int   EngineNetworkable::release()
 }
 
 void* EngineNetworkable::queryInterface(unsigned int iid) const
-{
+/* RECON: different 33:22465 */ {
     EngineNetworkable* self = const_cast<EngineNetworkable*>(this);
     if (iid == IID_IBase || iid == io::IID_INetworkable)
         return static_cast<io::INetworkable*>(self);
@@ -272,7 +272,7 @@ void* EngineNetworkable::queryInterface(unsigned int iid) const
  
  
 bool EngineNetworkable::init(void* object)
-{
+/* RECON: different 33:19026 */ {
     m_object = static_cast<world::IObject*>(object);                              
     m_engine = static_cast<world::IObject*>(object);                              
     m_networkableObject =
@@ -296,7 +296,7 @@ bool EngineNetworkable::init(void* object)
  
  
 void EngineNetworkable::reset()
-{
+/* RECON: different 33:54415 */ {
     io::NetworkableBase::reset();
     if (m_records)                                    
     {                                                 
@@ -315,7 +315,7 @@ void EngineNetworkable::reset()
  
 bool EngineNetworkable::getNetUpdate(io::BitStream& stream, io::BaseLineData*  ,
                                      unsigned int stateMask, int  )
-{
+/* RECON: different 33:19923 */ {
     m_updateStartBitPos = stream.getBitPosition();                                
     m_next = m_head;                                                              
     const world::EngineTemplate* const templ = engineTemplateOf(m_object);
@@ -550,7 +550,7 @@ bool EngineNetworkable::getNetUpdate(io::BitStream& stream, io::BaseLineData*  ,
  
 namespace {
 float dequantiseUnit16(io::BitStream& stream)
-{
+/* RECON: unverified */ {
     unsigned int q = 0;
     stream.readBits(&q, 16);
     const float t = static_cast<float>(q / 65535.0);
@@ -561,7 +561,7 @@ float dequantiseUnit16(io::BitStream& stream)
 }
 
 float dequantiseUnit12(io::BitStream& stream)
-{
+/* RECON: unverified */ {
     unsigned int q = 0;
     stream.readBits(&q, 12);
     const float t = static_cast<float>(q / 4095.0);
@@ -573,7 +573,7 @@ float dequantiseUnit12(io::BitStream& stream)
 
 #if DEDICATED && !defined(_MSC_VER)
 inline float readScaled(io::BitStream& stream, unsigned bits, float scale, bool storedMagnitude)
-{
+/* RECON: unverified */ {
     unsigned q = 0;
     stream.readBits(&q, bits);
     return engine_network_arithmetic::unpack(q, (1u << bits) - 1u, scale, storedMagnitude);
@@ -586,7 +586,7 @@ inline float readScaled(io::BitStream& stream, unsigned bits, float scale, bool 
  
 void EngineNetworkable::setNetUpdate(io::BitStream& stream, float updateTime, bool ghostActive,
                                      io::BaseLineData*  , int precision)
-{
+/* RECON: different 33:24430 */ {
     m_updateStartBitPos = stream.getBitPosition();                                
     const world::EngineTemplate* const templ = engineTemplateOf(m_object);
 
@@ -806,7 +806,7 @@ void EngineNetworkable::setNetUpdate(io::BitStream& stream, float updateTime, bo
  
  
 void EngineNetworkable::predict(float)
-{
+/* RECON: different 33:34982 */ {
     if (m_forceFullUpdate)                                
         return;
     world::EngineBase* const eng = engineOf(m_engine);
@@ -831,7 +831,7 @@ void EngineNetworkable::predict(float)
  
  
 bool EngineNetworkable::getBaseLine(io::BaseLineData& baseline)
-{
+/* RECON: different 33:40741 */ {
     unsigned char* const base = reinterpret_cast<unsigned char*>(&baseline);
     unsigned short& cursor = *reinterpret_cast<unsigned short*>(base + 0x400);
 

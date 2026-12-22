@@ -1,4 +1,4 @@
-#line 1 "Game/Persistence/PlayerStatsManager.h"
+/* RECON: partial */ #line 1 "Game/Persistence/PlayerStatsManager.h"
  
  
 #ifndef GAME_PERSISTENCE_PLAYERSTATSMANAGER_H
@@ -15,9 +15,9 @@ struct PlayerStatKey
     std::string textValue;
     int numberValue;
     PlayerStatKey(const char* code, const char* name)
-        : type(0), wireCode(code), longName(name), numberValue(0) {}
+        : type(0), wireCode(code), longName(name), numberValue(0) /* RECON: unverified */ {}
     PlayerStatKey(const char* code, const char* name, const char* text)
-        : type(1), wireCode(code), longName(name), textValue(text) {}
+        : type(1), wireCode(code), longName(name), textValue(text) /* RECON: unverified */ {}
     void set(const std::string&);
 };
 class IPlayerStatsManager : public IBase
@@ -33,7 +33,7 @@ public:
     virtual PlayerStatKey* findKey(const std::string&) = 0;
      
     virtual std::vector<PlayerStatKey>& getKeys() = 0;
-    virtual ~IPlayerStatsManager() {}
+    virtual ~IPlayerStatsManager() /* RECON: unverified */ {}
 };
 class PlayerStatsManager : public IPlayerStatsManager
 {

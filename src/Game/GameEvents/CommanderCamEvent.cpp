@@ -1,4 +1,4 @@
-#line 1 "Game/GameEvents/CommanderCamEvent.cpp"
+/* RECON: partial 33:185 */ #line 1 "Game/GameEvents/CommanderCamEvent.cpp"
 #include <string>
 #include "../../IO/Input/Input.h"
 #include <iostream>
@@ -36,17 +36,17 @@ extern IBase* squadManager;
 const int GECommanderCam = 36;
 namespace {
 inline ISquadManager* squadManagerIface()
-{
+/* RECON: unverified */ {
     return static_cast<ISquadManager*>(squadManager);
 }
 }
 
 void CommanderCamEvent::executeClient()
-{
+/* RECON: different 33:24177 */ {
 } 
 
 bool CommanderCamEvent::executeServer(int connectionId)
-{
+/* RECON: different 33:43488 */ {
     if (!game->queryInterface(IID_IGameServer))
         return false;
 
@@ -107,7 +107,7 @@ bool CommanderCamEvent::deSerialize(io::BitStream* stream)
 } 
 /* RECON_SIMILAR 33:59868 -> 33:46205 dice::hfe::GrapplingHookContainerDetachEvent::serialize(dice::hfe::io::BitStream*) [56/68] */
 bool CommanderCamEvent::serialize(io::BitStream* stream)
-{
+/* RECON: different 33:59868 */ {
     int type = getType();
     stream->writeBits(&type, gameEventTypeIdBitCount());
 

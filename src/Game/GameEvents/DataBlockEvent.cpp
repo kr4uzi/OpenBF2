@@ -1,4 +1,4 @@
-#line 1 "Game/GameEvents/DataBlockEvent.cpp"
+/* RECON: partial 33:237 */ #line 1 "Game/GameEvents/DataBlockEvent.cpp"
 #include "../../IO/Input/Input.h"
 #include <iostream>
 #include "DataBlockEvent.h"
@@ -27,7 +27,7 @@ namespace {
 void dispatchToDataBlockManager(IClientConnection* connection, bool isNewBlock,
                                 unsigned int blockEventId, unsigned int blockLength,
                                 void* data, unsigned char size)
-{
+/* RECON: unverified */ {
     if (isNewBlock)
     {
         DataBlockManager* manager = connection->getDataBlockManager();
@@ -45,7 +45,7 @@ DataBlockEvent::DataBlockEvent(void* data, unsigned int size)
     : GameEvent()
     , m_blockEventId(0)
     , m_blockLength(0)
-{
+/* RECON: different 33:47409 33:57350 */ {
     if (size > MAX_CHUNK_SIZE)
     {
         Debug(DEBUGTYPE_6, "Game/GameEvents/DataBlockEvent.cpp", 26, "")
@@ -63,7 +63,7 @@ DataBlockEvent::DataBlockEvent(unsigned int blockEventId, unsigned int blockLeng
     , m_blockEventId(blockEventId)
     , m_blockLength(blockLength)
     , m_size(0)
-{
+/* RECON: unverified */ {
 }
 
 DataBlockEvent::DataBlockEvent()
@@ -72,12 +72,12 @@ DataBlockEvent::DataBlockEvent()
     , m_blockEventId(0)
     , m_blockLength(0)
     , m_size(0)
-{
+/* RECON: unverified */ {
     memset(m_data, 0, MAX_CHUNK_SIZE);
 }
 
 void DataBlockEvent::executeClient()
-{
+/* RECON: different 33:42946 */ {
     IGameClient* gameClient = static_cast<IGameClient*>(game->queryInterface(IID_IGameClient));
     if (!gameClient)
         return;
@@ -91,7 +91,7 @@ void DataBlockEvent::executeClient()
 } 
 
 bool DataBlockEvent::executeServer(int connectionId)
-{
+/* RECON: different 33:48371 */ {
     IGameServer* server = static_cast<IGameServer*>(game->queryInterface(IID_IGameServer));
     if (!server)
         return false;
@@ -106,7 +106,7 @@ bool DataBlockEvent::executeServer(int connectionId)
 } 
 /* RECON_SIMILAR 33:60446 -> 33:37296 dice::hfe::StringBlockEvent::deSerialize(dice::hfe::io::BitStream*) src/Game/GameEvents/StringBlockEvent.cpp [41/66] */
 bool DataBlockEvent::deSerialize(io::BitStream* stream)
-{
+/* RECON: different 33:60446 */ {
     struct Reader
     {
         static bool readBool(io::BitStream* s)
@@ -145,7 +145,7 @@ bool DataBlockEvent::deSerialize(io::BitStream* stream)
 } 
 /* RECON_SIMILAR 33:64014 -> 33:33376 dice::hfe::StringBlockEvent::serialize(dice::hfe::io::BitStream*) src/Game/GameEvents/StringBlockEvent.cpp [59/99] */
 bool DataBlockEvent::serialize(io::BitStream* stream)
-{
+/* RECON: different 33:64014 */ {
     int type = getType();
     stream->writeBits(&type, gameEventTypeIdBitCount());
 
