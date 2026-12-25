@@ -148,9 +148,9 @@ std::string Parser::listConstants(const std::string& filter)
     return result;
 }
 
- 
+static int stub_10(int*) /* RECON: stub 33:18315 */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; a[3] = 0; a[4] = 0; a[5] = 0; a[6] = 0; stub_10(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_10(a); } return x+y+z; }  
 bool Parser::exchangeVarsAndConsts(const std::string& token, std::string& out, std::string& error)
-/* RECON: different 33:22860 */ {
+{
     if (compareIgnoreCase(token.c_str(), "v_", 2) == 0)
     {
         if (exchangeVariable(token, out))

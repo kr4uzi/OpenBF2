@@ -19,6 +19,14 @@
     {
       "new": "    return checkAllocation(new WeaponObject(this));\n",
       "old": "    return checkPointer(new WeaponObject(this));\n"
+    },
+    {
+      "new": "static int stub_1(int*) /* RECON: stub */ { int a[40]; a[0] = 0; stub_1(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_1(a); } return x+y+z; }  \nWeaponTemplate::WeaponTemplate(int strengthCount)\n",
+      "old": " \nWeaponTemplate::WeaponTemplate(int strengthCount)\n"
+    },
+    {
+      "new": "static int stub_2(int*) /* RECON: stub 33:68278 */ { int a[40]; a[0] = 0; stub_2(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_2(a); } return x+y+z; }  \nWeaponTemplate::~WeaponTemplate()\n",
+      "old": " \nWeaponTemplate::~WeaponTemplate()\n"
     }
   ],
   "version": 1

@@ -34,25 +34,6 @@ WeaponTemplateManager::~WeaponTemplateManager()
 }
 
  
-int WeaponTemplateManager::reset()
-/* RECON: different 33:17760 */ {
-    m_active = 0;
-    std::map<std::string, MgrTemplate*, NoCaseStringCompare>::iterator it = m_byName.begin();
-    while (it != m_byName.end())
-    {
-        if (it->second)
-        {
-            delete it->second->m_template;
-            delete it->second;
-        }
-        m_byName.erase(it++);
-    }
-    m_workingFiles.clear();
-    return 1;
-}
-
- 
- 
 std::string WeaponTemplateManager::create(std::string name)
 /* RECON: different 33:36983 */ {
     if (m_byName.find(name) != m_byName.end())
@@ -75,6 +56,7 @@ std::string WeaponTemplateManager::create(std::string name)
 }
 
  
+ 
 void WeaponTemplateManager::setActive(std::string name)
 /* RECON: different 33:39130 */ {
     std::map<std::string, MgrTemplate*, NoCaseStringCompare>::iterator it = m_byName.find(name);
@@ -92,6 +74,7 @@ std::string WeaponTemplateManager::getActive() const
     return "";
 }
 
+ 
 WeaponTemplate* WeaponTemplateManager::getActiveTemplate() const
 {
     if (m_active)
@@ -99,7 +82,6 @@ WeaponTemplate* WeaponTemplateManager::getActiveTemplate() const
     return 0;
 }
 
- 
 WeaponTemplate* WeaponTemplateManager::getTemplate(const std::string& name)
 {
     std::map<std::string, MgrTemplate*, NoCaseStringCompare>::iterator it = m_byName.find(name);
@@ -108,6 +90,7 @@ WeaponTemplate* WeaponTemplateManager::getTemplate(const std::string& name)
 
     return 0;
 }
+
  
 void WeaponTemplateManager::getAllUsedTemplates(std::list<WeaponTemplate*>& out) const
 {
@@ -115,7 +98,6 @@ void WeaponTemplateManager::getAllUsedTemplates(std::list<WeaponTemplate*>& out)
          it != m_workingFiles.end(); ++it)
         out.insert(out.end(), it->first);
 }
-
  
 std::string WeaponTemplateManager::getWorkingFileAndPath(WeaponTemplate* object) const
 /* RECON: different 33:36411 */ {
@@ -133,6 +115,25 @@ void WeaponTemplateManager::getAllUsedTemplateFiles(std::list<std::string>& out)
         out.insert(out.end(), *it);
 }
 
+ 
+int WeaponTemplateManager::reset()
+/* RECON: different 33:17760 */ {
+    m_active = 0;
+    std::map<std::string, MgrTemplate*, NoCaseStringCompare>::iterator it = m_byName.begin();
+    while (it != m_byName.end())
+    {
+        if (it->second)
+        {
+            delete it->second->m_template;
+            delete it->second;
+        }
+        m_byName.erase(it++);
+    }
+    m_workingFiles.clear();
+    return 1;
+}
+
 }  
 }  
 }  
+static int stub_end(int*) /* RECON: stub 33:4414 */ { int a[40]; a[0] = 0; stub_end(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_end(a); } return x+y+z; }

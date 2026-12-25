@@ -36,30 +36,13 @@ namespace world { extern IBase* materialManager; }
 
 
  
-void SoldierSound::initTemplates(world::SimpleObjectTemplate* objectTemplate)
-/* RECON: different 33:35685 */ {
-    const char* const names[] = { "Death", "Revive", "Swim", "Swim_Still", "Swim_Sprint" };
-    for (int i = 0; i < 5; ++i)
-    {
-        const char* name = names[i];
-        world::ObjectTemplate* const child = objectTemplate->addSoundTemplate(std::string(name));
-        child->updateFlags(0x400, 0);
-        SoundObjectTemplate* const soundTemplate = static_cast<SoundObjectTemplate*>(child);
-        soundTemplate->impl()->setIs3dSound(true);
-        soundTemplate->impl()->setLoopCount(1);
-    }
-}
-
-
- 
-
 SoldierSound::SoldierSound(world::Soldier* soldier)
     : m_soldier(soldier)
     , m_lastMaterial(-1)
     , m_movementSpeedEvaluator(0.0f)
     , m_phaseLatch(true)
     , m_drowningPlaying(false)
-/* RECON: different 33:52155 */ {
+{
     for (int i = 0; i < 9; ++i)
         m_sounds[i] = 0;
 
@@ -91,8 +74,9 @@ SoldierSound::SoldierSound(world::Soldier* soldier)
         m_sounds[8]->setParent(this);
 }
 
+
  
- 
+
 SoldierSound::~SoldierSound()
 {
     for (int i = 0; i < 9; ++i)
@@ -107,28 +91,33 @@ SoldierSound::~SoldierSound()
 
  
  
-const Mat4& SoldierSound::getTransform()
-{
-    return m_soldier->getAbsoluteTransformation();
+void SoldierSound::initTemplates(world::SimpleObjectTemplate* objectTemplate)
+/* RECON: different 33:35685 */ {
+    const char* const names[] = { "Death", "Revive", "Swim", "Swim_Still", "Swim_Sprint" };
+    for (int i = 0; i < 5; ++i)
+    {
+        const char* name = names[i];
+        world::ObjectTemplate* const child = objectTemplate->addSoundTemplate(std::string(name));
+        child->updateFlags(0x400, 0);
+        SoundObjectTemplate* const soundTemplate = static_cast<SoundObjectTemplate*>(child);
+        soundTemplate->impl()->setIs3dSound(true);
+        soundTemplate->impl()->setLoopCount(1);
+    }
 }
 
- 
- 
-const Vec3* SoldierSound::getVelocity()
-{
-    return 0;
-}
-
-
- 
-
-
- 
  
  
 void SoldierSound::jump()             { playJumpSample(); }
+
+ 
+ 
 void SoldierSound::trigger3PLanding() { playJumpSample(); }
 
+
+ 
+
+
+ 
  
  
 void SoldierSound::trigger1PLanding()
@@ -140,6 +129,45 @@ void SoldierSound::trigger1PLanding()
         return;
     playJumpSample();
 }
+void SoldierSound::die(bool firstPersonOnly)
+{
+    world::IPlayer* player = m_soldier->getOccupingPlayer();
+    if (firstPersonOnly)
+    {
+        if (!player || !player->hasFirstPersonView())
+            return;
+    }
+    if (m_sounds[4])
+        m_sounds[4]->play();
+}
+
+ 
+ 
+void SoldierSound::revive()
+{
+    if (m_sounds[5])
+        m_sounds[5]->play();
+}
+
+ 
+ 
+const Mat4& SoldierSound::getTransform()
+{
+    return m_soldier->getAbsoluteTransformation();
+}
+
+
+ 
+ 
+
+const Vec3* SoldierSound::getVelocity()
+{
+    return 0;
+}
+
+
+ 
+
 
  
  
@@ -156,10 +184,7 @@ void SoldierSound::playJumpSample()
         m_sounds[0]->play();
 }
 
-
  
- 
-
 bool SoldierSound::allowMovementSounds() const
 /* RECON: different 33:12684 */ {
     if (!m_soldier->getOccupingPlayer())                                 
@@ -167,31 +192,6 @@ bool SoldierSound::allowMovementSounds() const
     if (!m_soldier->getParent())                                         
         return true;
     return m_soldier->getLadderId() != 0;                                
-}
-
-
- 
-
-
- 
- 
-void SoldierSound::die(bool firstPersonOnly)
-{
-    world::IPlayer* player = m_soldier->getOccupingPlayer();
-    if (firstPersonOnly)
-    {
-        if (!player || !player->hasFirstPersonView())
-            return;
-    }
-    if (m_sounds[4])
-        m_sounds[4]->play();
-}
-
- 
-void SoldierSound::revive()
-{
-    if (m_sounds[5])
-        m_sounds[5]->play();
 }
 
 
@@ -337,6 +337,56 @@ void SoldierSound::update(float  , int* outMaterial)
  
  
  
+void SoldierSound::dieHit(int material, float  )
+/* RECON: different 33:49728 */ {
+    ISound* const sound = static_cast<ISound*>(
+        static_cast<world::MaterialManager*>(world::materialManager)
+            ->getSound(5500u, static_cast<unsigned int>(material), 4, false));
+    if (sound)
+        sound->playAt(m_soldier->getAbsolutePosition());                 
+}
+
+ 
+ 
+ 
+void SoldierSound::bulletFlyBy(int material, const Vec3& at)
+/* RECON: different 33:62606 */ {
+    if (!m_soldier->getOccupingPlayer())
+        return;
+    if (!m_soldier->getOccupingPlayer()->hasFirstPersonView())
+        return;
+
+    ISound* const sound = static_cast<ISound*>(
+        static_cast<world::MaterialManager*>(world::materialManager)
+            ->getSound(5501u, static_cast<unsigned int>(material), 0, true));
+    if (sound)
+        sound->playAt(at);                                                
+}
+
+ 
+void SoldierSound::playDrowningSound()
+/* RECON: different 33:61212 */ {
+    if (m_drowningPlaying)
+        return;
+    g_bfSound->playSound(std::string("S_Drowning"));                     
+    m_drowningPlaying = true;
+}
+
+
+ 
+ 
+ 
+ 
+
+void SoldierSound::stopDrowningSound()
+/* RECON: different 33:25958 */ {
+    if (!m_drowningPlaying)
+        return;
+    g_bfSound->stopSound(std::string("S_Drowning"));                     
+    m_drowningPlaying = false;
+}
+
+ 
 void SoldierSound::updateContactMaterial(int material)
 /* RECON: different 33:20012 */ {
     if (material == m_lastMaterial)
@@ -377,56 +427,6 @@ void SoldierSound::updateContactMaterial(int material)
                 m_sounds[0]->addRef();
         }
     }
-}
-
- 
- 
- 
-void SoldierSound::dieHit(int material, float  )
-/* RECON: different 33:49728 */ {
-    ISound* const sound = static_cast<ISound*>(
-        static_cast<world::MaterialManager*>(world::materialManager)
-            ->getSound(5500u, static_cast<unsigned int>(material), 4, false));
-    if (sound)
-        sound->playAt(m_soldier->getAbsolutePosition());                 
-}
-
- 
-void SoldierSound::bulletFlyBy(int material, const Vec3& at)
-/* RECON: different 33:62606 */ {
-    if (!m_soldier->getOccupingPlayer())
-        return;
-    if (!m_soldier->getOccupingPlayer()->hasFirstPersonView())
-        return;
-
-    ISound* const sound = static_cast<ISound*>(
-        static_cast<world::MaterialManager*>(world::materialManager)
-            ->getSound(5501u, static_cast<unsigned int>(material), 0, true));
-    if (sound)
-        sound->playAt(at);                                                
-}
-
-
- 
- 
- 
- 
-
-void SoldierSound::playDrowningSound()
-/* RECON: different 33:61212 */ {
-    if (m_drowningPlaying)
-        return;
-    g_bfSound->playSound(std::string("S_Drowning"));                     
-    m_drowningPlaying = true;
-}
-
- 
-void SoldierSound::stopDrowningSound()
-/* RECON: different 33:25958 */ {
-    if (!m_drowningPlaying)
-        return;
-    g_bfSound->stopSound(std::string("S_Drowning"));                     
-    m_drowningPlaying = false;
 }
 
 

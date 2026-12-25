@@ -38,25 +38,20 @@ ForceObject::ForceObject(const ForceObjectTemplate* objectTemplate)
     updateFlags(0x800u, 0u);
 }
 
-ForceObject::~ForceObject() /* RECON: different 33:48288 33:67933 */ {}                                                        
-
-
 void ForceObject::disableCachedObject()
 {
     SimpleObject::disableCachedObject();
     m_dword144 = -1;
 }
 
+
 void ForceObject::enableCachedObject()
 {
     SimpleObject::enableCachedObject();
 }
 
- 
 void ForceObject::handleMessage(TemplateMessage, IPlayer*, bool) {}
-void ForceObject::initNetworkableComp() {}
 
- 
  
 void ForceObject::handlePlayerInput(IPlayer*, const io::PlayerInput& input, float, unsigned int)
 {
@@ -64,6 +59,11 @@ void ForceObject::handlePlayerInput(IPlayer*, const io::PlayerInput& input, floa
     m_input = axis < 64 && (input.mappingFlags & (1ULL << axis)) != 0
         ? input.inputs[axis] : 0.0f;
 }
+static int stub_5(int*) /* RECON: stub 33:21150 */ { int a[40]; a[0] = 0; a[1] = 0; stub_5(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_5(a); } return x+y+z; } ForceObject::~ForceObject() /* RECON: unverified */ {}                                                        
+
+ 
+ 
+void ForceObject::initNetworkableComp() {}
 
  
  

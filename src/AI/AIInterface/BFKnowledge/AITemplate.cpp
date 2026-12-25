@@ -120,11 +120,11 @@ void AITemplate::addPlugIn(AITemplatePlugIn* plugIn)
 }
 
  
- 
-bool AITemplate::isArmament() const /* RECON: different 33:20217 */ { return m_plugIns[0] != 0; }
+static int stub_6(int*) /* RECON: stub 33:27922 */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; a[3] = 0; a[4] = 0; a[5] = 0; a[6] = 0; a[7] = 0; a[8] = 0; a[9] = 0; stub_6(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_6(a); } return x+y+z; }  
+bool AITemplate::isArmament() const { return m_plugIns[0] != 0; }
 bool AITemplate::isCover() const    { return m_plugIns[2] != 0; }
-bool AITemplate::isPhysical() const /* RECON: different 33:50803 */ { return m_plugIns[4] != 0; }
-bool AITemplate::isMobile() const   /* RECON: different 33:13152 */ { return m_plugIns[3] != 0; }
+bool AITemplate::isPhysical() const { return m_plugIns[4] != 0; }
+bool AITemplate::isMobile() const   { return m_plugIns[3] != 0; }
 bool AITemplate::isUnit() const     { return m_plugIns[5] != 0; }
 
  

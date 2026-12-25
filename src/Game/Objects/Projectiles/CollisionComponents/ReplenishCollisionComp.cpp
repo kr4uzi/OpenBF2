@@ -47,56 +47,13 @@ ReplenishCollisionComp::ReplenishCollisionComp(ReplenishCollisionCompTemplate* o
  
 ReplenishCollisionComp::~ReplenishCollisionComp() /* RECON: different 33:10605 33:37589 33:58035 */ {}
 
-void ReplenishCollisionComp::addRef() { ++m_refCount; }
-int ReplenishCollisionComp::getRef() { return m_refCount; }
-
-int ReplenishCollisionComp::release()
-/* RECON: different 33:63288 */ {
-    const int remaining = m_refCount - 1;
-    const bool last = m_refCount == 1;
-    m_refCount = remaining;
-    if (last && this)
-        delete this;
-    return remaining;
-}
-
-void* ReplenishCollisionComp::queryInterface(unsigned int iid) const
-/* RECON: different 33:19477 */ {
-    ReplenishCollisionComp* const self = const_cast<ReplenishCollisionComp*>(this);
-    if (iid == IID_IBase || iid == IID_IObjectComponent)
-        return static_cast<IObjectComponent*>(self);
-    if (iid == IID_IProjectileComp || iid == IID_IProjectileCollisionComp)
-        return static_cast<IProjectileCollisionComp*>(self);
-    return 0;
-}
-
-unsigned int ReplenishCollisionComp::getInterfaceID() const
-{
-    return IID_IProjectileCollisionComp;
-}
-
-bool ReplenishCollisionComp::hasUpdate() const { return false; }
-void ReplenishCollisionComp::updateComponent(float, unsigned int) {}
-void ReplenishCollisionComp::activate() {}
-void ReplenishCollisionComp::resetProjectile(bool) {}
-void ReplenishCollisionComp::preResetProjectile(bool) {}
-void ReplenishCollisionComp::stick(IObject*, const Mat4&) {}
-void ReplenishCollisionComp::stickAbsolute(const Mat4&) {}
-IObject* ReplenishCollisionComp::getHostObject() const { return 0; }
-
 float ReplenishCollisionComp::getHealEffect(Vec3&) const
 {
     return m_template->getReplenishingStrength();
 }
-
 bool ReplenishCollisionComp::hasCollisionEffect() const
 {
     return m_template->getHasCollisionEffect();
-}
-
-bool ReplenishCollisionComp::getIsBouncing() const
-{
-    return m_template->getIsBouncing();
 }
 
 int ReplenishCollisionComp::getDefaultCollisionType(int collisionType) const
@@ -108,8 +65,51 @@ int ReplenishCollisionComp::getDefaultCollisionType(int collisionType) const
     return material->getHasWaterPhysics() ? 0 : 1;
 }
 
+bool ReplenishCollisionComp::getIsBouncing() const
+{
+    return m_template->getIsBouncing();
+}
+
+void ReplenishCollisionComp::addRef() { ++m_refCount; }
+
+int ReplenishCollisionComp::getRef() { return m_refCount; }
+int ReplenishCollisionComp::release()
+/* RECON: different 33:63288 */ {
+    const int remaining = m_refCount - 1;
+    const bool last = m_refCount == 1;
+    m_refCount = remaining;
+    if (last && this)
+        delete this;
+    return remaining;
+}
+void* ReplenishCollisionComp::queryInterface(unsigned int iid) const
+/* RECON: different 33:19477 */ {
+    ReplenishCollisionComp* const self = const_cast<ReplenishCollisionComp*>(this);
+    if (iid == IID_IBase || iid == IID_IObjectComponent)
+        return static_cast<IObjectComponent*>(self);
+    if (iid == IID_IProjectileComp || iid == IID_IProjectileCollisionComp)
+        return static_cast<IProjectileCollisionComp*>(self);
+    return 0;
+}
+unsigned int ReplenishCollisionComp::getInterfaceID() const
+{
+    return IID_IProjectileCollisionComp;
+}
+bool ReplenishCollisionComp::hasUpdate() const { return false; }
+void ReplenishCollisionComp::updateComponent(float, unsigned int) {}
+void ReplenishCollisionComp::activate() {}
+void ReplenishCollisionComp::preResetProjectile(bool) {}
+
+void ReplenishCollisionComp::resetProjectile(bool) {}
+
+void ReplenishCollisionComp::stick(IObject*, const Mat4&) {}
+
+void ReplenishCollisionComp::stickAbsolute(const Mat4&) {}
+
+IObject* ReplenishCollisionComp::getHostObject() const { return 0; }
+static int stub_20(int*) /* RECON: stub 33:26045 */ { int a[40]; a[0] = 0; stub_20(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_20(a); } return x+y+z; }
 const Mat4& ReplenishCollisionComp::getStickTransformation() const
-/* RECON: different 33:13103 */ {
+{
     Debug(DEBUGTYPE_6,
           "Game/Objects/Projectiles/CollisionComponents/ReplenishCollisionComp.h", 71)
         << "Dummy mat";
@@ -153,7 +153,7 @@ bool ReplenishCollisionComp::handleCollision(IObject* target, const Vec3& veloci
         static_cast<int>(m_template->getReplenishingType()) == 0,
         projectile, target, velocity, normal, collisionOffset, type, b);
 }
-
+static int stub_22(int*) /* RECON: stub 33:38955 */ { int a[40]; a[0] = 0; stub_22(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_22(a); } return x+y+z; }
 ReplenishCollisionCompTemplate::ReplenishCollisionCompTemplate()
     : m_refCount(1)
     , m_hasCollisionEffect(false)
@@ -163,7 +163,30 @@ ReplenishCollisionCompTemplate::ReplenishCollisionCompTemplate()
 {
 }
 
+IObjectComponent* ReplenishCollisionCompTemplate::createComponent()
+{
+    return new ReplenishCollisionComp(this);
+}
+bool ReplenishCollisionCompTemplate::makeScript(io::IStream* stream)
+{
+    std::ostringstream script;
+    if (m_hasCollisionEffect)
+        script << "ObjectTemplate.collision.hasCollisionEffect " << m_hasCollisionEffect << std::endl;
+    if (m_isBouncing)
+        script << "ObjectTemplate.collision.bouncing " << m_isBouncing << std::endl;
+
+     
+    script << "ObjectTemplate.collision.replenishingType " << static_cast<int>(m_replenishingType) << std::endl;
+    if (m_replenishingStrength != 0.0f)
+        script << "ObjectTemplate.collision.replenishingStrength "
+               << m_replenishingStrength << std::endl;
+
+    const std::string text = script.str();
+    return stream->write(text.c_str(), static_cast<unsigned int>(text.length())) == text.length();
+}
+
 void ReplenishCollisionCompTemplate::addRef() { ++m_refCount; }
+
 int ReplenishCollisionCompTemplate::getRef() { return m_refCount; }
 
 int ReplenishCollisionCompTemplate::release()
@@ -186,46 +209,23 @@ void* ReplenishCollisionCompTemplate::queryInterface(unsigned int iid) const
     return 0;
 }
 
-unsigned int ReplenishCollisionCompTemplate::getClassID() const
-{
-    return CID_ReplenishCollisionCompTemplate;
-}
-
 unsigned int ReplenishCollisionCompTemplate::getInterfaceID()
 {
     return IID_IProjectileCollisionCompTemplate;
-}
-
-IObjectComponent* ReplenishCollisionCompTemplate::createComponent()
-{
-    return new ReplenishCollisionComp(this);
 }
 
 void ReplenishCollisionCompTemplate::objectCreated(IObject*) {}
 void ReplenishCollisionCompTemplate::objectDestroyed(IObject*) {}
 void ReplenishCollisionCompTemplate::setTemplate(IObjectTemplate*) {}
 
+unsigned int ReplenishCollisionCompTemplate::getClassID() const
+{
+    return CID_ReplenishCollisionCompTemplate;
+}
+
 void* ReplenishCollisionCompTemplate::queryImplementation(unsigned int classId)
 {
     return classId == getClassID() ? this : 0;
-}
-
-bool ReplenishCollisionCompTemplate::makeScript(io::IStream* stream)
-/* RECON: different 33:33332 */ {
-    std::ostringstream script;
-    if (m_hasCollisionEffect)
-        script << "ObjectTemplate.collision.hasCollisionEffect " << m_hasCollisionEffect << std::endl;
-    if (m_isBouncing)
-        script << "ObjectTemplate.collision.bouncing " << m_isBouncing << std::endl;
-
-     
-    script << "ObjectTemplate.collision.replenishingType " << static_cast<int>(m_replenishingType) << std::endl;
-    if (m_replenishingStrength != 0.0f)
-        script << "ObjectTemplate.collision.replenishingStrength "
-               << m_replenishingStrength << std::endl;
-
-    const std::string text = script.str();
-    return stream->write(text.c_str(), static_cast<unsigned int>(text.length())) == text.length();
 }
 
 int ReplenishCollisionCompTemplate::getReplenishCollisionType() const

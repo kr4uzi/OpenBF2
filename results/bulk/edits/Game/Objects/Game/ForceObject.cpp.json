@@ -7,6 +7,10 @@
     {
       "new": "    , m_input(0.0f)                                                                   \n    , m_dword144(-1)                                                                  \n",
       "old": "    , m_input(0.0f)                                                                   \n    , m_dword140(0)                                                                   \n    , m_dword144(-1)                                                                  \n"
+    },
+    {
+      "new": "void ForceObject::disableCachedObject()\n{\n    SimpleObject::disableCachedObject();\n    m_dword144 = -1;\n}\n\n\nvoid ForceObject::enableCachedObject()\n{\n    SimpleObject::enableCachedObject();\n}\n\nvoid ForceObject::handleMessage(TemplateMessage, IPlayer*, bool) {}\n\n \nvoid ForceObject::handlePlayerInput(IPlayer*, const io::PlayerInput& input, float, unsigned int)\n{\n    const int axis = m_template->input;\n    m_input = axis < 64 && (input.mappingFlags & (1ULL << axis)) != 0\n        ? input.inputs[axis] : 0.0f;\n}\nstatic int stub_5(int*) /* RECON: stub 33:21150 */ { int a[40]; a[0] = 0; a[1] = 0; stub_5(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_5(a); } return x+y+z; } ForceObject::~ForceObject() {}                                                        \n\n \n \nvoid ForceObject::initNetworkableComp() {}\n",
+      "old": "ForceObject::~ForceObject() {}                                                        \n\n\nvoid ForceObject::disableCachedObject()\n{\n    SimpleObject::disableCachedObject();\n    m_dword144 = -1;\n}\n\nvoid ForceObject::enableCachedObject()\n{\n    SimpleObject::enableCachedObject();\n}\n\n \nvoid ForceObject::handleMessage(TemplateMessage, IPlayer*, bool) {}\nvoid ForceObject::initNetworkableComp() {}\n\n \n \nvoid ForceObject::handlePlayerInput(IPlayer*, const io::PlayerInput& input, float, unsigned int)\n{\n    const int axis = m_template->input;\n    m_input = axis < 64 && (input.mappingFlags & (1ULL << axis)) != 0\n        ? input.inputs[axis] : 0.0f;\n}\n"
     }
   ],
   "version": 1

@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 300" width="1080" height="300" role="img" aria-labelledby="heading description">
 <title id="heading">OpenBF2 project progress over time</title>
-<desc id="description">11 dates with recorded results. Latest exact source 1,593,494 bytes.</desc>
+<desc id="description">11 dates with recorded results. Latest exact source 1,612,438 bytes.</desc>
 <rect width="1080" height="300" rx="18" fill="#101c29"/>
 <rect x="38" y="40" width="4" height="9" rx="1" fill="#53dfb6"/>
 <rect x="45" y="34" width="4" height="15" rx="1" fill="#53dfb6"/>
@@ -26,11 +26,11 @@
 <circle cx="456.333" cy="223.729" r="6" fill="#ffbf69"><title>20 Dec 2026 · 88,562 bytes</title></circle>
 <circle cx="504.667" cy="223.391" r="6" fill="#ffbf69"><title>21 Dec 2026 · 101,709 bytes</title></circle>
 <circle cx="553.000" cy="170.464" r="6" fill="#ffbf69"><title>22 Dec 2026 · 2,165,362 bytes</title></circle>
-<circle cx="698.000" cy="111.064" r="6" fill="#ffbf69"><title>25 Dec 2026 · 4,481,360 bytes</title></circle>
-<polyline points="118.000,226.000 166.333,225.631 214.667,225.499 263.000,225.031 311.333,224.975 359.667,223.938 408.000,223.886 456.333,223.729 504.667,223.391 553.000,170.464 698.000,111.064" fill="none" stroke="#ffbf69" stroke-width="4"/>
+<circle cx="698.000" cy="111.034" r="6" fill="#ffbf69"><title>25 Dec 2026 · 4,482,547 bytes</title></circle>
+<polyline points="118.000,226.000 166.333,225.631 214.667,225.499 263.000,225.031 311.333,224.975 359.667,223.938 408.000,223.886 456.333,223.729 504.667,223.391 553.000,170.464 698.000,111.034" fill="none" stroke="#ffbf69" stroke-width="4"/>
 <rect x="756" y="179" width="15" height="15" rx="3" fill="#53dfb6"/>
 <text x="781" y="193" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="18" font-weight="500" fill="#abc0cf" text-anchor="start" letter-spacing="0">Exact source</text>
-<text x="756" y="234" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="32" font-weight="650" fill="#f1f6fa" text-anchor="start" letter-spacing="0">2.17%</text>
+<text x="756" y="234" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="32" font-weight="650" fill="#f1f6fa" text-anchor="start" letter-spacing="0">2.19%</text>
 <circle cx="118.000" cy="226.000" r="4" fill="#53dfb6"><title>13 Dec 2026 · 0 bytes</title></circle>
 <circle cx="166.333" cy="225.631" r="4" fill="#53dfb6"><title>14 Dec 2026 · 14,388 bytes</title></circle>
 <circle cx="214.667" cy="225.596" r="4" fill="#53dfb6"><title>15 Dec 2026 · 15,759 bytes</title></circle>
@@ -41,8 +41,8 @@
 <circle cx="456.333" cy="225.018" r="4" fill="#53dfb6"><title>20 Dec 2026 · 38,298 bytes</title></circle>
 <circle cx="504.667" cy="224.879" r="4" fill="#53dfb6"><title>21 Dec 2026 · 43,715 bytes</title></circle>
 <circle cx="553.000" cy="214.175" r="4" fill="#53dfb6"><title>22 Dec 2026 · 461,060 bytes</title></circle>
-<circle cx="698.000" cy="185.131" r="4" fill="#53dfb6"><title>25 Dec 2026 · 1,593,494 bytes</title></circle>
-<polyline points="118.000,226.000 166.333,225.631 214.667,225.596 263.000,225.430 311.333,225.404 359.667,225.171 408.000,225.151 456.333,225.018 504.667,224.879 553.000,214.175 698.000,185.131" fill="none" stroke="#53dfb6" stroke-width="2"/>
+<circle cx="698.000" cy="184.645" r="4" fill="#53dfb6"><title>25 Dec 2026 · 1,612,438 bytes</title></circle>
+<polyline points="118.000,226.000 166.333,225.631 214.667,225.596 263.000,225.430 311.333,225.404 359.667,225.171 408.000,225.151 456.333,225.018 504.667,224.879 553.000,214.175 698.000,184.645" fill="none" stroke="#53dfb6" stroke-width="2"/>
 <text x="118" y="265" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="16" font-weight="500" fill="#abc0cf" text-anchor="start" letter-spacing="0">13 Dec 2026</text>
 <text x="698" y="265" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="16" font-weight="500" fill="#abc0cf" text-anchor="end" letter-spacing="0">25 Dec 2026</text>
 </svg>

@@ -112,73 +112,6 @@ static void fillKilledByData(KilledByData& data, IPlayer* killer, IPlayer* victi
     }
 }
 
-float GameLogicDamage::calcDamage(IObject* object, float damage, int team, bool splash,
-                                  bool noFriendlyFireMod)
-/* RECON: different 33:48038 */ {
-    if (g_damageDebugLocalPlayer)
-    {
-        const std::list<IPlayer*>& players = playerManager->getPlayers();         
-        for (std::list<IPlayer*>::const_iterator it = players.begin(); it != players.end(); ++it)
-        {
-            IPlayer* p = getPlayer(*it);
-            if (p->getDefaultVehicle() == object                                    
-                || (*it)->getVehicle() == object                                    
-                || getRootParent((*it)->getVehicle()) == object)
-            {
-                if (*it == playerManager->getLocalHumanPlayer())                   
-                    return 0.0f;
-            }
-        }
-    }
-
-    IObject* root = getRootParent(object);
-    IPlayerControlObject* pco = findPco(object);
-    float mod = 1.0f;
-    if (pco && (!pco->getVehicleMod(static_cast<VehicleMod>(4))                   
-                || !pco->getVehicleMod(static_cast<VehicleMod>(5))))
-    {
-        if (pco->getVehicleMod(static_cast<VehicleMod>(4)))
-            mod = 0.9f;
-        else
-            mod = pco->getVehicleMod(static_cast<VehicleMod>(5)) ? 1.1f : 1.0f;
-    }
-
-    bool soldierLike = false;
-    const IObjectTemplate* rootTemplate = root->getTemplate();
-    if (rootTemplate
-        && (rootTemplate->getClassID() == CID_SoldierTemplate
-            || root->getTemplate()->getClassID() == CID_LadderContainerTemplate))
-        soldierLike = true;
-
-    if (team <= 0 || noFriendlyFireMod || !pco)
-        return damage * mod;
-
-    const bool sameTeam = pco->getTeam() == team;                                 
-    int percent;
-    if (splash)
-    {
-        if (soldierLike && sameTeam)
-            percent = serverSettings->m_soldierSplashFriendlyFire;                 
-        else if (!soldierLike && sameTeam)
-            percent = serverSettings->m_vehicleSplashFriendlyFire;                 
-        else
-            return damage * mod;
-    }
-    else
-    {
-        if (soldierLike && sameTeam)
-            percent = serverSettings->m_soldierFriendlyFire;                       
-        else if (!soldierLike && sameTeam)
-            percent = serverSettings->m_vehicleFriendlyFire;                       
-        else
-            return damage * mod;
-    }
-    damage = static_cast<float>(percent) / 100.0f * damage;
-    return damage * mod;
-}
-
- 
- 
 void GameLogicDamage::serverGiveDamage(IObject* object, float damage, IPlayer* attacker,
                                        std::list<WeakPtr<IPlayer> >* assistList, IObject* sourceObject,
                                        int team, IObject* weapon, IObject* vehicle, Vec3 position,
@@ -495,9 +428,77 @@ void GameLogicDamage::serverGiveDamage(IObject* object, float damage, IPlayer* a
         armor->fullDestroy();                                                      
 }
 
+ 
+ 
+float GameLogicDamage::calcDamage(IObject* object, float damage, int team, bool splash,
+                                  bool noFriendlyFireMod)
+/* RECON: different 33:48038 */ {
+    if (g_damageDebugLocalPlayer)
+    {
+        const std::list<IPlayer*>& players = playerManager->getPlayers();         
+        for (std::list<IPlayer*>::const_iterator it = players.begin(); it != players.end(); ++it)
+        {
+            IPlayer* p = getPlayer(*it);
+            if (p->getDefaultVehicle() == object                                    
+                || (*it)->getVehicle() == object                                    
+                || getRootParent((*it)->getVehicle()) == object)
+            {
+                if (*it == playerManager->getLocalHumanPlayer())                   
+                    return 0.0f;
+            }
+        }
+    }
+
+    IObject* root = getRootParent(object);
+    IPlayerControlObject* pco = findPco(object);
+    float mod = 1.0f;
+    if (pco && (!pco->getVehicleMod(static_cast<VehicleMod>(4))                   
+                || !pco->getVehicleMod(static_cast<VehicleMod>(5))))
+    {
+        if (pco->getVehicleMod(static_cast<VehicleMod>(4)))
+            mod = 0.9f;
+        else
+            mod = pco->getVehicleMod(static_cast<VehicleMod>(5)) ? 1.1f : 1.0f;
+    }
+
+    bool soldierLike = false;
+    const IObjectTemplate* rootTemplate = root->getTemplate();
+    if (rootTemplate
+        && (rootTemplate->getClassID() == CID_SoldierTemplate
+            || root->getTemplate()->getClassID() == CID_LadderContainerTemplate))
+        soldierLike = true;
+
+    if (team <= 0 || noFriendlyFireMod || !pco)
+        return damage * mod;
+
+    const bool sameTeam = pco->getTeam() == team;                                 
+    int percent;
+    if (splash)
+    {
+        if (soldierLike && sameTeam)
+            percent = serverSettings->m_soldierSplashFriendlyFire;                 
+        else if (!soldierLike && sameTeam)
+            percent = serverSettings->m_vehicleSplashFriendlyFire;                 
+        else
+            return damage * mod;
+    }
+    else
+    {
+        if (soldierLike && sameTeam)
+            percent = serverSettings->m_soldierFriendlyFire;                       
+        else if (!soldierLike && sameTeam)
+            percent = serverSettings->m_vehicleFriendlyFire;                       
+        else
+            return damage * mod;
+    }
+    damage = static_cast<float>(percent) / 100.0f * damage;
+    return damage * mod;
+}
+
 }  
 }  
 }  
+static int stub_end(int*) /* RECON: stub 33:821 */ { int a[40]; a[0] = 0; a[1] = 0; stub_end(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_end(a); } return x+y+z; }
 /* RECON: missing 33:11518 dice::hfe::python::to_py */
 /* RECON: missing 33:12019 dice::hfe::python::buildArgs */
 /* RECON: missing 33:57207 dice::hfe::python::buildArgs */

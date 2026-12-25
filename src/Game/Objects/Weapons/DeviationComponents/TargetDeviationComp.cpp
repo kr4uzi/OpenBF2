@@ -77,7 +77,9 @@ TargetDeviationComp::~TargetDeviationComp()
 {
 }
 
+void TargetDeviationComp::updateDeviation(io::PlayerInput, bool, bool) {}
 void TargetDeviationComp::addRef() { ++m_targetRefCount; }
+
 int TargetDeviationComp::getRef() { return m_targetRefCount; }
 
 int TargetDeviationComp::release()
@@ -102,9 +104,7 @@ unsigned int TargetDeviationComp::getInterfaceID() const
 {
     return IID_IWeaponDeviationComp;
 }
-
 void TargetDeviationComp::updateComponent(float, unsigned int) {}
-void TargetDeviationComp::updateDeviation(io::PlayerInput, bool, bool) {}
 
  
  
@@ -182,15 +182,10 @@ void TargetDeviationComp::postFire(WeaponFireEvent& event)
     Vec3 redirected( direction.x * speed, direction.y * speed, direction.z * speed );
     node->setPositionalSpeed(redirected);
 }
-
+static int stub_14(int*) /* RECON: stub 33:51283 */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; a[3] = 0; a[4] = 0; a[5] = 0; a[6] = 0; stub_14(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_14(a); } return x+y+z; }
 float TargetDeviationComp::getMaxDeviation() const
 {
     return m_targetTemplate->getMinDev() + m_targetTemplate->getFireDevMax();
-}
-
-void TargetDeviationComp::setAIDeviation(float deviation)
-{
-    m_aiDeviation = deviation;
 }
 
 TargetDeviationCompTemplate::TargetDeviationCompTemplate()
@@ -200,8 +195,32 @@ TargetDeviationCompTemplate::TargetDeviationCompTemplate()
 {
 }
 
+IObjectComponent* TargetDeviationCompTemplate::createComponent()
+{
+    return new TargetDeviationComp(this);
+}
+
+bool TargetDeviationCompTemplate::makeScript(io::IStream* stream)
+{
+    std::ostringstream script;
+    if (m_radius != 0.0f)
+        script << "ObjectTemplate.deviation.radius " << m_radius << std::endl;
+
+    const std::string text = script.str();
+    return stream->write(text.c_str(), static_cast<unsigned int>(text.length())) == text.length();
+}
+void TargetDeviationComp::setAIDeviation(float deviation)
+{
+    m_aiDeviation = deviation;
+}
+
 void TargetDeviationCompTemplate::addRef() { ++m_targetRefCount; }
+
 int TargetDeviationCompTemplate::getRef() { return m_targetRefCount; }
+
+TargetDeviationCompTemplate::~TargetDeviationCompTemplate()
+/* RECON: different 33:21036 33:67231 */ {
+}
 
 int TargetDeviationCompTemplate::release()
 {
@@ -223,25 +242,16 @@ void* TargetDeviationCompTemplate::queryInterface(unsigned int iid) const
     return 0;
 }
 
-unsigned int TargetDeviationCompTemplate::getClassID() const
-{
-    return CID_TargetDeviationCompTemplate;
-}
-
 unsigned int TargetDeviationCompTemplate::getInterfaceID()
 {
     return IID_IWeaponDeviationCompTemplate;
 }
-
-IObjectComponent* TargetDeviationCompTemplate::createComponent()
-{
-    return new TargetDeviationComp(this);
-}
-
 void TargetDeviationCompTemplate::objectCreated(IObject*) {}
 void TargetDeviationCompTemplate::objectDestroyed(IObject*) {}
+
 void TargetDeviationCompTemplate::setTemplate(IObjectTemplate*) {}
 
+ 
 void* TargetDeviationCompTemplate::queryImplementation(unsigned int classId)
 {
     if (classId == CID_TargetDeviationCompTemplate)
@@ -251,19 +261,9 @@ void* TargetDeviationCompTemplate::queryImplementation(unsigned int classId)
     return 0;
 }
 
- 
-TargetDeviationCompTemplate::~TargetDeviationCompTemplate()
-/* RECON: different 33:21036 33:67231 */ {
-}
-
-bool TargetDeviationCompTemplate::makeScript(io::IStream* stream)
-/* RECON: different 33:28522 */ {
-    std::ostringstream script;
-    if (m_radius != 0.0f)
-        script << "ObjectTemplate.deviation.radius " << m_radius << std::endl;
-
-    const std::string text = script.str();
-    return stream->write(text.c_str(), static_cast<unsigned int>(text.length())) == text.length();
+unsigned int TargetDeviationCompTemplate::getClassID() const
+{
+    return CID_TargetDeviationCompTemplate;
 }
 
 }  

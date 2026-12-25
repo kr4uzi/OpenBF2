@@ -86,6 +86,12 @@ SprintState::SprintState()
     _pad17 = false;
     reset();                                      
 }
+void SprintState::handleTMSprint(bool arg)
+{
+    m_sprintRequested = true;                     
+    if (arg && !m_isSprinting)
+        m_sprintRequested = false;
+}
 void SprintState::reset()
 {
     m_sprintRequested = false;                    
@@ -99,12 +105,6 @@ void SprintState::setStamina(float stamina)
 void SprintState::setConstants(float a, float b, float c)
 /* RECON: different 33:35538 */ {
     m_constant0 = a; m_constant1 = b; m_constant2 = c;
-}
-void SprintState::handleTMSprint(bool arg)
-{
-    m_sprintRequested = true;                     
-    if (arg && !m_isSprinting)
-        m_sprintRequested = false;
 }
 
  
@@ -265,8 +265,25 @@ PlayerControlObject::~PlayerControlObject()
      
 }
 
+void PlayerControlObject::initNetworkableComp()
+/* RECON: different 33:45379 */ {
+    const PlayerControlObjectTemplate* objectTemplate =
+        static_cast<const PlayerControlObjectTemplate*>(object_detail::LayoutAccess::objectTemplate(this));
+    if (m_parent)                                                               
+    {
+        if (objectTemplate && objectTemplate->getNetworkableInfo().compare("") != 0)    
+            setNetworkableComp(this, CID_PlayerControlObjectNetworkable);       
+    }
+    else
+    {
+        SimpleObject::initNetworkableComp();
+    }
+}
 void PlayerControlObject::addRef()  { ++m_refCount; }
 int  PlayerControlObject::getRef()  { return m_refCount; }
+
+ 
+ 
 int  PlayerControlObject::release()
 {
     int r = m_refCount; --r; m_refCount = r;
@@ -287,23 +304,6 @@ void* PlayerControlObject::queryInterface(unsigned int iid) const
     if (iid == world::IID_IAnimatedBundle)
         return static_cast<IAnimatedBundle*>(const_cast<PlayerControlObject*>(this));    
     return 0;
-}
-
- 
- 
-void PlayerControlObject::initNetworkableComp()
-/* RECON: different 33:45379 */ {
-    const PlayerControlObjectTemplate* objectTemplate =
-        static_cast<const PlayerControlObjectTemplate*>(object_detail::LayoutAccess::objectTemplate(this));
-    if (m_parent)                                                               
-    {
-        if (objectTemplate && objectTemplate->getNetworkableInfo().compare("") != 0)    
-            setNetworkableComp(this, CID_PlayerControlObjectNetworkable);       
-    }
-    else
-    {
-        SimpleObject::initNetworkableComp();
-    }
 }
 
 void PlayerControlObject::init()
@@ -541,43 +541,32 @@ inline int  itemObjectGetItemIndex(void* i)                 /* RECON: unverified
 
  
  
-void PlayerControlObject::addWeapon(IObject* weapon)
-/* RECON: different 33:51355 */ {
-    IWeaponObject* weaponObject = 0;
-    if (weapon)
-        weaponObject = static_cast<IWeaponObject*>(weapon->queryInterface(IID_IWeaponObject));
+void* PlayerControlObject::getActiveAnimationSystem()  { return m_activeAnimationSystem; }    
 
-    if (weaponObject)
-        weaponObject->setNetworkSafeItemIndex(static_cast<int>(m_weapons.size()));    
-
-    m_weapons.push_back(weapon);
-
-    if (!weaponObject)
-        return;
-
-    if (weaponObject->getFireInput() == io::PIFire)                   
-        m_slotWeapons[0].push_back(weapon);
-    else if (weaponObject->getFireInput() == io::PIAltFire)           
-        m_slotWeapons[1].push_back(weapon);
-    else if (weaponObject->getFireInput() == io::PIFlareFire)         
-        m_slotWeapons[2].push_back(weapon);
+IPlayer* PlayerControlObject::getOccupingPlayer() const
+{
+    return m_occupyingPlayer ? reinterpret_cast<WeakPtr<IPlayer>::Ctrl*>(m_occupyingPlayer)->target : 0;
 }
 
-void PlayerControlObject::disableWeapons()
-/* RECON: different 33:46774 */ {
-    for (std::vector<IObject*>::iterator it = m_weapons.begin(); it != m_weapons.end(); ++it)
-    {
-        void* weapon = (*it)->queryInterface(world::IID_IWeaponObject);
-        if (weapon)
-        {
-            weaponObjectSetPlayer(weapon, 0);             
-            weaponObjectDisableWeapon(weapon);            
-        }
-    }
-    for (int i = 0; i < 3; ++i)
-        m_activeWeapons[i] = 0;
-}
+ 
+ 
+int  PlayerControlObject::getPcoId() const           { return m_pcoId; }
 
+ 
+void PlayerControlObject::setPcoId(int id)           { if (m_pcoId == -1) m_pcoId = id; }
+ 
+ 
+std::map<int, ICameraObject*>* PlayerControlObject::getOwnCameras() { return &m_ownCameras; }
+std::map<int, IPlayerControlObject*>* PlayerControlObject::getPcos() { return &m_pcos; }
+
+ 
+ 
+int  PlayerControlObject::getDefaultTeam()           { return m_defaultTeam; }
+
+ 
+ 
+ 
+ 
  
  
 void PlayerControlObject::destroy(bool force)
@@ -588,35 +577,6 @@ void PlayerControlObject::destroy(bool force)
     SimpleObject::destroy(force);
 }
 
- 
-int  PlayerControlObject::getPcoId() const           { return m_pcoId; }
- 
- 
-void PlayerControlObject::setPcoId(int id)           { if (m_pcoId == -1) m_pcoId = id; }
-std::map<int, ICameraObject*>* PlayerControlObject::getOwnCameras() { return &m_ownCameras; }
-
- 
- 
-std::map<int, ICameraObject*>* PlayerControlObject::getCameras()
-/* RECON: different 33:43908 */ {
-    IObject* occupying = m_occupyingObject
-        ? reinterpret_cast<WeakPtr<IObject>::Ctrl*>(m_occupyingObject)->target : 0;    
-    if (!occupying)
-        return &m_ownCameras;
-    if (!m_ownCameras.empty())                                                   
-        return &m_ownCameras;
-    IPlayerControlObject* pco = 0;
-    for (IObject* o = occupying; o; o = o->getParent())                          
-    {
-        pco = static_cast<IPlayerControlObject*>(o->queryInterface(IID_IPlayerControlObject));
-        if (pco)
-            break;
-    }
-    return pco->getCameras();                                                    
-}
-
- 
- 
  
  
  
@@ -647,156 +607,34 @@ void PlayerControlObject::nextCamera()
     setActiveCamera(cameraId);
 }
 
- 
- 
- 
- 
+std::map<int, ICameraObject*>* PlayerControlObject::getCameras()
+/* RECON: different 33:43908 */ {
+    IObject* occupying = m_occupyingObject
+        ? reinterpret_cast<WeakPtr<IObject>::Ctrl*>(m_occupyingObject)->target : 0;    
+    if (!occupying)
+        return &m_ownCameras;
+    if (!m_ownCameras.empty())                                                   
+        return &m_ownCameras;
+    IPlayerControlObject* pco = 0;
+    for (IObject* o = occupying; o; o = o->getParent())                          
+    {
+        pco = static_cast<IPlayerControlObject*>(o->queryInterface(IID_IPlayerControlObject));
+        if (pco)
+            break;
+    }
+    return pco->getCameras();                                                    
+}
+
 void PlayerControlObject::addExternalCamera(ICameraObject* camera)
 {
     m_ownCameras.insert(std::make_pair(camera->getCameraId(), camera));
 }
-
 void PlayerControlObject::removeExternalCamera(ICameraObject* camera)
 /* RECON: different 33:42651 */ {
     m_ownCameras.erase(camera->getCameraId());
 }
 
-std::map<int, IPlayerControlObject*>* PlayerControlObject::getPcos() { return &m_pcos; }
-int  PlayerControlObject::getDefaultTeam()           { return m_defaultTeam; }
-
  
- 
- 
-void PlayerControlObject::addPlayerInputObject(IObject* object)
-/* RECON: different 33:18922 */ {
-    for (std::list<IObject*>::const_iterator it = m_playerInputObjects.begin();
-         it != m_playerInputObjects.end(); ++it)
-    {
-        if (*it == object)
-            return;
-    }
-    m_playerInputObjects.push_back(object);
-}
-
- 
-void PlayerControlObject::removePlayerInputObject(IObject* object)
-{
-    std::list<IObject*>::iterator it;
-    for (it = m_playerInputObjects.begin(); it != m_playerInputObjects.end(); ++it)
-    {
-        if (*it == object)
-        {
-            m_playerInputObjects.erase(it);
-            return;
-        }
-    }
-}
-
- 
-
- 
- 
-
-IObject* PlayerControlObject::getActiveWeapon(int index) const
-/* RECON: different 33:47746 */ {
-    if (!isChildSoldierActive())                          
-        return m_activeWeapons[index];                    
-
-    IObject* const occupant = m_occupyingObject
-        ? reinterpret_cast<WeakPtr<IObject>::Ctrl*>(m_occupyingObject)->target : 0;
-    return static_cast<Soldier*>(occupant)->getActiveWeapon(index);    
-}
-
- 
-void* PlayerControlObject::getWeapons(int index)
-/* RECON: different 33:40806 */ {
-    if (!isChildSoldierActive())
-        return &m_slotWeapons[index];                     
-
-    IObject* const occupant = m_occupyingObject
-        ? reinterpret_cast<WeakPtr<IObject>::Ctrl*>(m_occupyingObject)->target : 0;
-    return static_cast<Soldier*>(occupant)->getWeapons(index);         
-}
-
- 
- 
-void PlayerControlObject::setActiveWeapon(IObject* newWeapon, int slot)
-/* RECON: different 33:55982 */ {
-    if (isChildSoldierActive())
-    {
-        IObject* const occupant = m_occupyingObject
-            ? reinterpret_cast<WeakPtr<IObject>::Ctrl*>(m_occupyingObject)->target : 0;
-        static_cast<Soldier*>(occupant)->setActiveWeapon(newWeapon, slot);    
-        return;
-    }
-
-    void* const newWeaponObject =
-        newWeapon ? newWeapon->queryInterface(world::IID_IWeaponObject) : 0;
-    IObject* const current = getActiveWeapon(slot);
-    void* const currentWeaponObject =
-        current ? current->queryInterface(world::IID_IWeaponObject) : 0;
-    if (newWeaponObject == currentWeaponObject)
-        return;                                           
-
-    std::vector<IObject*>& weapons = m_slotWeapons[slot];
-    for (unsigned int i = 0; i < weapons.size(); ++i)
-    {
-        if (weapons[i] != newWeapon)
-            continue;
-
-        if (getActiveWeapon(slot))                        
-        {
-            IObject* const old = getActiveWeapon(slot);   
-            void* const oldWeaponObject =
-                old ? old->queryInterface(world::IID_IWeaponObject) : 0;
-            weaponObjectDisableWeapon(oldWeaponObject);   
-        }
-
-        m_activeWeapons[slot] = newWeapon;                
-
-        void* const weaponObject =
-            newWeapon ? newWeapon->queryInterface(world::IID_IWeaponObject) : 0;
-        weaponObjectEnableWeapon(weaponObject);           
-
-         
-        void* const item = newWeapon->queryInterface(world::IID_IItemObject);
-        if (item)
-        {
-            IPlayer* const player = m_occupyingPlayer
-                ? reinterpret_cast<WeakPtr<IPlayer>::Ctrl*>(m_occupyingPlayer)->target : 0;
-            if (player && player == playerManager->getLocalHumanPlayer())
-            {
-                int payload[2];
-                payload[0] = itemObjectGetItemIndex(item);           
-                payload[1] = static_cast<int>(i);
-                eventManager->postEvent(ECHud, 31, this, 0.0f);
-                eventManager->postEvent(ECHud, 32, payload, 0.0f);
-            }
-        }
-        return;
-    }
-}
-
- 
-void PlayerControlObject::onFirstGhost()
-/* RECON: unverified 33:55180 */ {
-    if (m_firstGhost == true)
-    {
-        m_firstGhost = false;
-        objectManager->postMessage(this, static_cast<TemplateMessage>(70), 0.33333334f);
-        objectManager->postMessage(this, static_cast<TemplateMessage>(70), 5.0f);
-    }
-}
-
- 
-void* PlayerControlObject::getActiveAnimationSystem()  { return m_activeAnimationSystem; }    
-
- 
-IPlayer* PlayerControlObject::getOccupingPlayer() const
-{
-    return m_occupyingPlayer ? reinterpret_cast<WeakPtr<IPlayer>::Ctrl*>(m_occupyingPlayer)->target : 0;
-}
-
  
  
 void PlayerControlObject::handleMessage(TemplateMessage message, IPlayer* player, bool remote)
@@ -877,8 +715,6 @@ void PlayerControlObject::handleMessage(TemplateMessage message, IPlayer* player
         Bundle::handleMessage(message, player, remote);
 }
 
-
- 
  
 bool PlayerControlObject::handleCollision(IObject* other, const Vec3& position, const Vec3& normal,
                                           const Vec3& velocity, int material, int otherMaterial,
@@ -894,6 +730,170 @@ bool PlayerControlObject::handleCollision(IObject* other, const Vec3& position, 
         gameLogic->giveDamage(this, 1.0e10f, 0, 0, 0, -1, 0, 0, zero, up, -1, false, true, false);    
     }
     return true;
+}
+
+ 
+
+ 
+ 
+
+void PlayerControlObject::addWeapon(IObject* weapon)
+/* RECON: different 33:51355 */ {
+    IWeaponObject* weaponObject = 0;
+    if (weapon)
+        weaponObject = static_cast<IWeaponObject*>(weapon->queryInterface(IID_IWeaponObject));
+
+    if (weaponObject)
+        weaponObject->setNetworkSafeItemIndex(static_cast<int>(m_weapons.size()));    
+
+    m_weapons.push_back(weapon);
+
+    if (!weaponObject)
+        return;
+
+    if (weaponObject->getFireInput() == io::PIFire)                   
+        m_slotWeapons[0].push_back(weapon);
+    else if (weaponObject->getFireInput() == io::PIAltFire)           
+        m_slotWeapons[1].push_back(weapon);
+    else if (weaponObject->getFireInput() == io::PIFlareFire)         
+        m_slotWeapons[2].push_back(weapon);
+}
+
+ 
+void PlayerControlObject::addPlayerInputObject(IObject* object)
+/* RECON: different 33:18922 */ {
+    for (std::list<IObject*>::const_iterator it = m_playerInputObjects.begin();
+         it != m_playerInputObjects.end(); ++it)
+    {
+        if (*it == object)
+            return;
+    }
+    m_playerInputObjects.push_back(object);
+}
+
+ 
+ 
+void PlayerControlObject::removePlayerInputObject(IObject* object)
+{
+    std::list<IObject*>::iterator it;
+    for (it = m_playerInputObjects.begin(); it != m_playerInputObjects.end(); ++it)
+    {
+        if (*it == object)
+        {
+            m_playerInputObjects.erase(it);
+            return;
+        }
+    }
+}
+
+ 
+void* PlayerControlObject::getWeapons(int index)
+/* RECON: different 33:40806 */ {
+    if (!isChildSoldierActive())
+        return &m_slotWeapons[index];                     
+
+    IObject* const occupant = m_occupyingObject
+        ? reinterpret_cast<WeakPtr<IObject>::Ctrl*>(m_occupyingObject)->target : 0;
+    return static_cast<Soldier*>(occupant)->getWeapons(index);         
+}
+
+ 
+IObject* PlayerControlObject::getActiveWeapon(int index) const
+/* RECON: different 33:47746 */ {
+    if (!isChildSoldierActive())                          
+        return m_activeWeapons[index];                    
+
+    IObject* const occupant = m_occupyingObject
+        ? reinterpret_cast<WeakPtr<IObject>::Ctrl*>(m_occupyingObject)->target : 0;
+    return static_cast<Soldier*>(occupant)->getActiveWeapon(index);    
+}
+
+ 
+void PlayerControlObject::setActiveWeapon(IObject* newWeapon, int slot)
+/* RECON: different 33:55982 */ {
+    if (isChildSoldierActive())
+    {
+        IObject* const occupant = m_occupyingObject
+            ? reinterpret_cast<WeakPtr<IObject>::Ctrl*>(m_occupyingObject)->target : 0;
+        static_cast<Soldier*>(occupant)->setActiveWeapon(newWeapon, slot);    
+        return;
+    }
+
+    void* const newWeaponObject =
+        newWeapon ? newWeapon->queryInterface(world::IID_IWeaponObject) : 0;
+    IObject* const current = getActiveWeapon(slot);
+    void* const currentWeaponObject =
+        current ? current->queryInterface(world::IID_IWeaponObject) : 0;
+    if (newWeaponObject == currentWeaponObject)
+        return;                                           
+
+    std::vector<IObject*>& weapons = m_slotWeapons[slot];
+    for (unsigned int i = 0; i < weapons.size(); ++i)
+    {
+        if (weapons[i] != newWeapon)
+            continue;
+
+        if (getActiveWeapon(slot))                        
+        {
+            IObject* const old = getActiveWeapon(slot);   
+            void* const oldWeaponObject =
+                old ? old->queryInterface(world::IID_IWeaponObject) : 0;
+            weaponObjectDisableWeapon(oldWeaponObject);   
+        }
+
+        m_activeWeapons[slot] = newWeapon;                
+
+        void* const weaponObject =
+            newWeapon ? newWeapon->queryInterface(world::IID_IWeaponObject) : 0;
+        weaponObjectEnableWeapon(weaponObject);           
+
+         
+        void* const item = newWeapon->queryInterface(world::IID_IItemObject);
+        if (item)
+        {
+            IPlayer* const player = m_occupyingPlayer
+                ? reinterpret_cast<WeakPtr<IPlayer>::Ctrl*>(m_occupyingPlayer)->target : 0;
+            if (player && player == playerManager->getLocalHumanPlayer())
+            {
+                int payload[2];
+                payload[0] = itemObjectGetItemIndex(item);           
+                payload[1] = static_cast<int>(i);
+                eventManager->postEvent(ECHud, 31, this, 0.0f);
+                eventManager->postEvent(ECHud, 32, payload, 0.0f);
+            }
+        }
+        return;
+    }
+}
+
+ 
+ 
+void PlayerControlObject::disableWeapons()
+/* RECON: different 33:46774 */ {
+    for (std::vector<IObject*>::iterator it = m_weapons.begin(); it != m_weapons.end(); ++it)
+    {
+        void* weapon = (*it)->queryInterface(world::IID_IWeaponObject);
+        if (weapon)
+        {
+            weaponObjectSetPlayer(weapon, 0);             
+            weaponObjectDisableWeapon(weapon);            
+        }
+    }
+    for (int i = 0; i < 3; ++i)
+        m_activeWeapons[i] = 0;
+}
+
+
+ 
+ 
+void PlayerControlObject::onFirstGhost()
+/* RECON: unverified 33:55180 */ {
+    if (m_firstGhost == true)
+    {
+        m_firstGhost = false;
+        objectManager->postMessage(this, static_cast<TemplateMessage>(70), 0.33333334f);
+        objectManager->postMessage(this, static_cast<TemplateMessage>(70), 5.0f);
+    }
 }
 
 void PlayerControlObject::updateTimeToLiveUnused()
@@ -1143,6 +1143,26 @@ int PlayerControlObject::calcAmmoStatus()
  
  
  
+void PlayerControlObject::toggleOnWeaponLock(IObject* object)
+{
+    for (int slot = 0; slot < 3; ++slot)
+    {
+        for (std::vector<IObject*>::iterator it = m_slotWeapons[slot].begin();
+             it != m_slotWeapons[slot].end(); ++it)
+        {
+            if (*it == object)
+            {
+                if (getActiveWeapon(slot) != object)
+                    setActiveWeapon(object, slot);
+                return;
+            }
+        }
+    }
+}
+
+ 
+ 
+ 
 bool PlayerControlObject::isChildSoldierActive() const
 /* RECON: different 33:24737 */ {
     if (!m_ownCameras.empty())
@@ -1170,26 +1190,6 @@ void PlayerControlObject::removeChildVehicle(IObject* object)
         if (m_occupyingObject && --(*m_occupyingObject) == 0)
             ::operator delete(m_occupyingObject);
         m_occupyingObject = 0;
-    }
-}
-
- 
- 
- 
-void PlayerControlObject::toggleOnWeaponLock(IObject* object)
-{
-    for (int slot = 0; slot < 3; ++slot)
-    {
-        for (std::vector<IObject*>::iterator it = m_slotWeapons[slot].begin();
-             it != m_slotWeapons[slot].end(); ++it)
-        {
-            if (*it == object)
-            {
-                if (getActiveWeapon(slot) != object)
-                    setActiveWeapon(object, slot);
-                return;
-            }
-        }
     }
 }
 
@@ -1431,9 +1431,9 @@ void PlayerControlObject::updateAmbientSound()
 }
 
  
- 
+static int stub_62(int*) /* RECON: stub 33:51924 */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; a[3] = 0; stub_62(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_62(a); } return x+y+z; }  
 void PlayerControlObject::setProperKitGeometry()
-/* RECON: different 33:52473 */ {
+{
     if (!pcoWeakTarget<IObject>(m_occupyingObject))
         return;
     ISoldier* const soldier = static_cast<ISoldier*>(
@@ -1784,6 +1784,56 @@ void PlayerControlObject::regulateInput(io::PlayerInput& playerInput, float delt
  
  
  
+IObject* PlayerControlObject::getOccupingObject() const
+{
+    return m_occupyingObject ? reinterpret_cast<WeakPtr<IObject>::Ctrl*>(m_occupyingObject)->target : 0;
+}
+
+ 
+ 
+void*  PlayerControlObject::getWeapons()                { return &m_weapons; }                                    
+
+bool   PlayerControlObject::getExitPosition(Vec3& out)  { return _getExitPosition(out, static_cast<ExitPositionType>(0)); }    
+
+ 
+ 
+ 
+void PlayerControlObject::enableHandleUpdate(bool enable)
+{
+    if (enable)
+    {
+        m_handleUpdateTimeout = -1.0f;
+        updateFlags(0x800u, 0);
+    }
+    else if ((m_flags & 0x400000u) == 0)
+        m_handleUpdateTimeout = 3.0f;
+}
+
+ 
+bool PlayerControlObject::isOccupied() const
+/* RECON: different 33:20246 */ {
+    if (m_entered)
+        return true;
+    IObject* occupying = getOccupingObject();
+    if (occupying)
+    {
+        IPlayerControlObject* pco = 0;
+        for (IObject* o = occupying; o; o = o->getParent())
+        {
+            pco = static_cast<IPlayerControlObject*>(o->queryInterface(IID_IPlayerControlObject));
+            if (pco)
+                break;
+        }
+        if (pco)
+            pco->getOccupingPlayer();                                           
+        return m_entered;
+    }
+    return false;
+}
+
+ 
+ 
+ 
 void PlayerControlObject::handlePlayerInput(IPlayer* player, const io::PlayerInput& input,
                                             float deltaTime, unsigned int flags)
 /* RECON: different 33:18814 */ {
@@ -1822,47 +1872,6 @@ void PlayerControlObject::handlePlayerInput(IPlayer* player, const io::PlayerInp
 }
 
  
- 
-void PlayerControlObject::preHandlePlayerInput(io::PlayerInput& input, float deltaTime) const
-{
-    for (std::list<IObject*>::const_iterator it = m_playerInputObjects.begin();
-         it != m_playerInputObjects.end(); ++it)
-    {
-        if ((*it)->getTemplate()->getClassID() == CID_RotationalBundleTemplate)
-            static_cast<RotationalBundle*>(*it)->preHandlePlayerInput(input, deltaTime);
-    }
-}
-
-IObject* PlayerControlObject::getOccupingObject() const
-{
-    return m_occupyingObject ? reinterpret_cast<WeakPtr<IObject>::Ctrl*>(m_occupyingObject)->target : 0;
-}
-
- 
- 
- 
-bool PlayerControlObject::isOccupied() const
-/* RECON: different 33:20246 */ {
-    if (m_entered)
-        return true;
-    IObject* occupying = getOccupingObject();
-    if (occupying)
-    {
-        IPlayerControlObject* pco = 0;
-        for (IObject* o = occupying; o; o = o->getParent())
-        {
-            pco = static_cast<IPlayerControlObject*>(o->queryInterface(IID_IPlayerControlObject));
-            if (pco)
-                break;
-        }
-        if (pco)
-            pco->getOccupingPlayer();                                           
-        return m_entered;
-    }
-    return false;
-}
-
- 
 bool PlayerControlObject::vehicleIsUsed() const
 /* RECON: different 33:42704 */ {
     for (std::map<int, IPlayerControlObject*>::const_iterator it = m_pcos.begin(); it != m_pcos.end(); ++it)
@@ -1874,17 +1883,8 @@ bool PlayerControlObject::vehicleIsUsed() const
  
  
  
-void PlayerControlObject::enableHandleUpdate(bool enable)
-{
-    if (enable)
-    {
-        m_handleUpdateTimeout = -1.0f;
-        updateFlags(0x800u, 0);
-    }
-    else if ((m_flags & 0x400000u) == 0)
-        m_handleUpdateTimeout = 3.0f;
-}
-
+ 
+ 
  
 void PlayerControlObject::setTimeToLiveUnused(float timeToLive)
 /* RECON: unverified 33:56057 */ {
@@ -1894,11 +1894,6 @@ void PlayerControlObject::setTimeToLiveUnused(float timeToLive)
     m_timeToLiveUnusedReset = timeToLive;                                                     
 }
 
- 
- 
- 
- 
- 
  
 void PlayerControlObject::updateTeam()
 /* RECON: different 33:59608 */ {
@@ -1930,10 +1925,15 @@ void PlayerControlObject::updateTeam()
             it->second->setTeam(team);                                          
     }
 }
-
- 
-void*  PlayerControlObject::getWeapons()                { return &m_weapons; }                                    
-bool   PlayerControlObject::getExitPosition(Vec3& out)  { return _getExitPosition(out, static_cast<ExitPositionType>(0)); }    
+void PlayerControlObject::preHandlePlayerInput(io::PlayerInput& input, float deltaTime) const
+{
+    for (std::list<IObject*>::const_iterator it = m_playerInputObjects.begin();
+         it != m_playerInputObjects.end(); ++it)
+    {
+        if ((*it)->getTemplate()->getClassID() == CID_RotationalBundleTemplate)
+            static_cast<RotationalBundle*>(*it)->preHandlePlayerInput(input, deltaTime);
+    }
+}
 
  
  
@@ -2264,67 +2264,29 @@ int    PlayerControlObject::getVehicleCameraShake()     /* RECON: different 33:2
 float  PlayerControlObject::getVehicleFov()             /* RECON: different 33:16659 */ { return static_cast<const PlayerControlObjectTemplate*>(m_template)->m_vehicleFoV; }    
 const std::vector<int>* PlayerControlObject::getPcoPosId() { return &static_cast<const PlayerControlObjectTemplate*>(m_template)->m_pcoPosIds; }  
 const std::string& PlayerControlObject::getSoundFilter() const { return static_cast<const PlayerControlObjectTemplate*>(m_template)->getSoundFilter(); }    
+void PlayerControlObject::setDefaultTeam(int team)   /* RECON: different 33:42977 */ { m_defaultTeam = team; setTeam(team); }
 const Vec3& PlayerControlObject::getNameTagOffset()     { return static_cast<const PlayerControlObjectTemplate*>(m_template)->m_nameTagOffset; }    
 const Vec3& PlayerControlObject::getRidingWithOffset()  { return static_cast<const PlayerControlObjectTemplate*>(m_template)->m_ridingWithOffset; }    
 float  PlayerControlObject::getRidingWithDistMod()      { return static_cast<const PlayerControlObjectTemplate*>(m_template)->m_ridingWithDistMod; }    
 int    PlayerControlObject::getCockpitLod()             { return static_cast<const PlayerControlObjectTemplate*>(m_template)->m_cockpitLod; }    
 int    PlayerControlObject::getCockpitSubGeom()         { return static_cast<const PlayerControlObjectTemplate*>(m_template)->m_cockpitSubGeom; }    
-float  PlayerControlObject::getShakeFactor() const      { return static_cast<const PlayerControlObjectTemplate*>(m_template)->m_shakeFactor; }    
 float  PlayerControlObject::getSprintFactor()           /* RECON: unverified */ { return static_cast<const PlayerControlObjectTemplate*>(m_template)->m_sprintFactor; }    
+float  PlayerControlObject::getShakeFactor() const      { return static_cast<const PlayerControlObjectTemplate*>(m_template)->m_shakeFactor; }    
 int    PlayerControlObject::getSpecialToggleWeaponInput() const { return static_cast<const PlayerControlObjectTemplate*>(m_template)->m_specialToggleWeaponInput; }    
+ 
 bool   PlayerControlObject::getAutoUseAbility() const   { return static_cast<const PlayerControlObjectTemplate*>(m_template)->m_autoUseAbility; }    
  
 float PlayerControlObject::getBoundingRadiusModifier() const
 {
     return static_cast<const PlayerControlObjectTemplate*>(m_template)->m_boundingRadiusModifierWhenOccupied;
 }
- 
-void PlayerControlObject::setDefaultTeam(int team)   /* RECON: different 33:42977 */ { m_defaultTeam = team; setTeam(team); }
 
  
 namespace {
 }  
 
-void PlayerControlObject::setTeam(int team)
-/* RECON: different 33:39853 */ {
-    if (team != m_team)                                                         
-    {
-        m_team = team;
-        std::vector<IObject*> objects;
-        getChilds(this, objects, 0, 0);
-        for (std::vector<IObject*>::iterator it = objects.begin(); it != objects.end(); ++it)
-        {
-            if ((*it)->getTemplate()->getClassID() == CID_RemoteControlledObjectTemplate)    
-                static_cast<RemoteControlledObject*>(*it)->setTeam(team);        
-        }
-    }
-    if (m_spawnGroupId != -1)                                                   
-    {
-        ISpawnGroup* group = static_cast<SpawnManager*>(spawnManager)->getSpawnGroup(m_spawnGroupId);    
-        if (group)
-            group->setTeam(team);                                               
-    }
-}
+void PlayerControlObject::setActiveAnimationSystem(int) {}
 
-int PlayerControlObject::getTeam()
-/* RECON: different 33:20097 */ {
-    if (gameLogic->isServer())                                                  
-        return m_team;                                                          
-    const int defaultTeam = m_defaultTeam;                                      
-    IPlayerControlObject* rootPco = 0;
-    if (IObject* root = getRootParent(this))
-        rootPco = static_cast<IPlayerControlObject*>(root->queryInterface(IID_IPlayerControlObject));
-    if (rootPco)
-    {
-        std::map<int, IPlayerControlObject*>* pcos = rootPco->getPcos();       
-        for (std::map<int, IPlayerControlObject*>::iterator it = pcos->begin(); it != pcos->end(); ++it)
-        {
-            if (IPlayer* occupant = it->second->getOccupingPlayer())            
-                return occupant->getTeam();                                     
-        }
-    }
-    return defaultTeam;
-}
 float PlayerControlObject::getTimeToLiveUnused()     { return m_timeToLiveUnused; }
 void PlayerControlObject::setObjectSpawnerId(int id) { m_objectSpawnerId = id; }
 int  PlayerControlObject::getObjectSpawnerId() const { return m_objectSpawnerId; }
@@ -2332,190 +2294,16 @@ void PlayerControlObject::setTimeSpawned(float t)    { m_timeSpawned = t; }
 float PlayerControlObject::getTimeSpawned() const    { return m_timeSpawned; }
 void PlayerControlObject::setObjectSpawnerHolding(bool h) { m_objectSpawnerHolding = h; }
 bool PlayerControlObject::getObjectSpawnerHolding() const { return m_objectSpawnerHolding; }
+bool PlayerControlObject::getIsUnderwater() const    { return false; }
+float PlayerControlObject::getNormalizedUnderwaterTime() const /* RECON: different 33:52230 */ { return 0.0f; }
 void PlayerControlObject::setDriverDecalObject(IObject* o) { m_driverDecalObject = o; }
 IObject* PlayerControlObject::getDriverDecalObject() const { return m_driverDecalObject; }
 bool PlayerControlObject::getIsDucking()             { return m_isDucking; }
 int  PlayerControlObject::getAmmoStatus()            { return m_ammoStatus; }
+
+ 
 void PlayerControlObject::setAmmoStatus(int s)       { m_ammoStatus = s; }
-
- 
-void PlayerControlObject::setIsDucking(bool ducking)
-/* RECON: unverified 33:59277 */ {
-    if (m_isDucking == ducking)
-        return;                                           
-
-    m_isDucking = ducking;
-    eventManager->postEvent(ECHud, 31, this, 0.0f);       
-
-    if (m_isDucking)
-    {
-        setActiveCamera(1);                               
-        if (m_activeAnimationSystem)
-            m_activeAnimationSystem->setTriggerPose(1u);
-    }
-    else
-    {
-        setActiveCamera(0);
-        if (m_activeAnimationSystem)
-            m_activeAnimationSystem->setTriggerPose(0u);
-    }
-
-    IObject* const occupant = m_occupyingObject
-        ? reinterpret_cast<WeakPtr<IObject>::Ctrl*>(m_occupyingObject)->target : 0;
-    if (occupant)
-        static_cast<Soldier*>(occupant)->disableInverseKinematic(m_isDucking);
-}
 void PlayerControlObject::setGiveUnmannedInput(bool g) { m_giveUnmannedInput = g; }
-bool PlayerControlObject::getIsUnderwater() const    { return false; }
-float PlayerControlObject::getNormalizedUnderwaterTime() const /* RECON: different 33:52230 */ { return 0.0f; }
-void PlayerControlObject::setActiveAnimationSystem(int) {}
- 
-void PlayerControlObject::setPlayerOnWeapons(IPlayer* player)
-/* RECON: different 33:43630 */ {
-    for (unsigned int i = 0; i < m_weapons.size(); ++i)                   
-    {
-        IWeaponObject* const weapon = static_cast<IWeaponObject*>(
-            m_weapons[i]->queryInterface(IID_IWeaponObject));             
-        if (weapon)
-            weapon->setPlayer(player);                                    
-    }
-}
-
- 
- 
-void PlayerControlObject::enableSpawnPoints(bool enable)
-{
-    const PlayerControlObjectTemplate* const objectTemplate =
-        static_cast<const PlayerControlObjectTemplate*>(object_detail::LayoutAccess::objectTemplate(this));
-    if (!objectTemplate->m_disableSpawnPointsOnEnter)                         
-        return;
-    for (int i = 0; i < (int)m_spawnPoints.size(); ++i)               
-        getSpawnPoint(m_spawnPoints[i])->setActive(enable);               
-}
-
- 
- 
-bool PlayerControlObject::checkSpecialToggle(io::PlayerInput input)
-/* RECON: different 33:15397 */ {
-    bool result = false;
-
-    const int index = m_template->m_specialToggleWeaponInput;             
-    if (index == 64)                                                      
-        return false;                                                     
-
-    bool down = false;
-    if (index <= 63)
-    {
-         
-        if (((input.mappingFlags >> index) & 1ULL) != 0)
-            down = input.inputs[index] > 0.5f;                            
-    }
-
-    if (down)
-    {
-        result = true;
-        if (m_specialTogglePressed)                                       
-            return false;                                                 
-    }
-
-    m_specialTogglePressed = result;
-    return result;
-}
-
-bool PlayerControlObject::checkSpecialToggleLastUpdate(io::PlayerInputMap map)
-/* RECON: different 33:56109 */ {
-    return m_specialTogglePressed &&                                      
-           static_cast<int>(map) == m_template->m_specialToggleWeaponInput;    
-}
-
- 
- 
-void PlayerControlObject::enableTargetNametags(bool  )      
-/* RECON: different 33:36887 */ {
-    typedef object_detail::LayoutAccess L;
-
-    const PlayerControlObjectTemplate* const objectTemplate =
-        static_cast<const PlayerControlObjectTemplate*>(L::objectTemplate(this));    
-    if (objectTemplate->m_targetObjectTypesToWatch.empty())                           
-        return;
-
-     
-    const std::map<unsigned int, IObject*>* const live =
-        static_cast<const std::map<unsigned int, IObject*>*>(gameLogic->getTargetObjectMap());
-    std::map<unsigned int, IObject*> targets(*live);
-
-    std::map<unsigned int, IObject*>::iterator it;
-    for (it = targets.begin(); it != targets.end(); ++it)
-    {
-         
-    }
-}
-
- 
- 
-void PlayerControlObject::enablePlayerDecal(IPlayer* player, bool enable)
-/* RECON: different 33:60159 */ {
-    if (enable && player)
-    {
-        const IObjectTemplate* decalTemplate =
-            objectTemplateManager->getTemplate(std::string("decal_defaultPlayerTag"));    
-         
-        if (player->getPersonalDecalTemplate())                                           
-            decalTemplate = player->getPersonalDecalTemplate();
-        if (!decalTemplate)
-            return;
-
-        IObject* const decalOwner = getDriverDecalObject();                               
-        if (!decalOwner)
-            return;
-        if (!decalOwner->getDecalObject())                                                
-            return;
-        void* const decalObject = decalOwner->getDecalObject();                           
-
-         
-        m_driverDecalIds.resize(m_driverDecalTransformations.size());
-
-        unsigned int idIndex = 0;
-        for (std::vector<Mat4>::const_iterator t = m_driverDecalTransformations.begin();
-             t != m_driverDecalTransformations.end(); ++t)
-        {
-             
-            Mat4 placed;
-            std::memset(&placed, 0, sizeof(placed));
-            placed = *t;
-
-            const Mat4& ownerTransform = decalOwner->getAbsoluteTransformation();         
-
-            Mat4 local;
-            std::memset(&local, 0, sizeof(local));
-            local = placed;
-            placed.mult(local, ownerTransform);
-
-            m_driverDecalIds[idIndex++] = geom::decal_object::add(
-                decalObject, &placed,
-                static_cast<const DecalTemplate*>(decalTemplate)->m_decal,                
-                1.0f, 0, 0);                                                              
-        }
-    }
-    else
-    {
-         
-        if (!getDriverDecalObject())                                                      
-            return;
-        if (!getDriverDecalObject()->getDecalObject())                                    
-            return;
-        void* const decalObject = getDriverDecalObject()->getDecalObject();
-
-        for (unsigned int i = 0; i < m_driverDecalIds.size(); ++i)
-            geom::decal_object::remove(decalObject, m_driverDecalIds[i]);
-
-        m_driverDecalIds.resize(0);
-    }
-}
-
- 
- 
- 
 bool PlayerControlObject::enter(IPlayer* player)
 /* RECON: different 33:51277 */ {
     typedef object_detail::LayoutAccess L;
@@ -2702,11 +2490,15 @@ bool PlayerControlObject::enter(IPlayer* player)
     }
     return true;
 }
-
-void PlayerControlObject::onEnter(IObject*) {}
-void PlayerControlObject::onExit() {}
-
- 
+void PlayerControlObject::exit()
+{
+    if (pcoWeakTarget<IPlayer>(m_occupyingPlayer))
+        internalExit(false);
+}
+void PlayerControlObject::exitPlayer()
+{
+    internalExit(true);
+}
  
 void PlayerControlObject::internalExit(bool byPlayer)
 /* RECON: different 33:35967 */ {
@@ -2995,16 +2787,224 @@ void PlayerControlObject::internalExit(bool byPlayer)
 
  
  
-void PlayerControlObject::exit()
-{
-    if (pcoWeakTarget<IPlayer>(m_occupyingPlayer))
-        internalExit(false);
+void PlayerControlObject::setPlayerOnWeapons(IPlayer* player)
+/* RECON: different 33:43630 */ {
+    for (unsigned int i = 0; i < m_weapons.size(); ++i)                   
+    {
+        IWeaponObject* const weapon = static_cast<IWeaponObject*>(
+            m_weapons[i]->queryInterface(IID_IWeaponObject));             
+        if (weapon)
+            weapon->setPlayer(player);                                    
+    }
 }
 
  
-void PlayerControlObject::exitPlayer()
+ 
+void PlayerControlObject::enablePlayerDecal(IPlayer* player, bool enable)
+/* RECON: different 33:60159 */ {
+    if (enable && player)
+    {
+        const IObjectTemplate* decalTemplate =
+            objectTemplateManager->getTemplate(std::string("decal_defaultPlayerTag"));    
+         
+        if (player->getPersonalDecalTemplate())                                           
+            decalTemplate = player->getPersonalDecalTemplate();
+        if (!decalTemplate)
+            return;
+
+        IObject* const decalOwner = getDriverDecalObject();                               
+        if (!decalOwner)
+            return;
+        if (!decalOwner->getDecalObject())                                                
+            return;
+        void* const decalObject = decalOwner->getDecalObject();                           
+
+         
+        m_driverDecalIds.resize(m_driverDecalTransformations.size());
+
+        unsigned int idIndex = 0;
+        for (std::vector<Mat4>::const_iterator t = m_driverDecalTransformations.begin();
+             t != m_driverDecalTransformations.end(); ++t)
+        {
+             
+            Mat4 placed;
+            std::memset(&placed, 0, sizeof(placed));
+            placed = *t;
+
+            const Mat4& ownerTransform = decalOwner->getAbsoluteTransformation();         
+
+            Mat4 local;
+            std::memset(&local, 0, sizeof(local));
+            local = placed;
+            placed.mult(local, ownerTransform);
+
+            m_driverDecalIds[idIndex++] = geom::decal_object::add(
+                decalObject, &placed,
+                static_cast<const DecalTemplate*>(decalTemplate)->m_decal,                
+                1.0f, 0, 0);                                                              
+        }
+    }
+    else
+    {
+         
+        if (!getDriverDecalObject())                                                      
+            return;
+        if (!getDriverDecalObject()->getDecalObject())                                    
+            return;
+        void* const decalObject = getDriverDecalObject()->getDecalObject();
+
+        for (unsigned int i = 0; i < m_driverDecalIds.size(); ++i)
+            geom::decal_object::remove(decalObject, m_driverDecalIds[i]);
+
+        m_driverDecalIds.resize(0);
+    }
+}
+
+void PlayerControlObject::enableSpawnPoints(bool enable)
 {
-    internalExit(true);
+    const PlayerControlObjectTemplate* const objectTemplate =
+        static_cast<const PlayerControlObjectTemplate*>(object_detail::LayoutAccess::objectTemplate(this));
+    if (!objectTemplate->m_disableSpawnPointsOnEnter)                         
+        return;
+    for (int i = 0; i < (int)m_spawnPoints.size(); ++i)               
+        getSpawnPoint(m_spawnPoints[i])->setActive(enable);               
+}
+
+ 
+ 
+void PlayerControlObject::enableTargetNametags(bool  )      
+/* RECON: different 33:36887 */ {
+    typedef object_detail::LayoutAccess L;
+
+    const PlayerControlObjectTemplate* const objectTemplate =
+        static_cast<const PlayerControlObjectTemplate*>(L::objectTemplate(this));    
+    if (objectTemplate->m_targetObjectTypesToWatch.empty())                           
+        return;
+
+     
+    const std::map<unsigned int, IObject*>* const live =
+        static_cast<const std::map<unsigned int, IObject*>*>(gameLogic->getTargetObjectMap());
+    std::map<unsigned int, IObject*> targets(*live);
+
+    std::map<unsigned int, IObject*>::iterator it;
+    for (it = targets.begin(); it != targets.end(); ++it)
+    {
+         
+    }
+}
+
+ 
+ 
+void PlayerControlObject::onEnter(IObject*) {}
+
+ 
+ 
+ 
+void PlayerControlObject::onExit() {}
+
+void PlayerControlObject::setIsDucking(bool ducking)
+/* RECON: unverified 33:59277 */ {
+    if (m_isDucking == ducking)
+        return;                                           
+
+    m_isDucking = ducking;
+    eventManager->postEvent(ECHud, 31, this, 0.0f);       
+
+    if (m_isDucking)
+    {
+        setActiveCamera(1);                               
+        if (m_activeAnimationSystem)
+            m_activeAnimationSystem->setTriggerPose(1u);
+    }
+    else
+    {
+        setActiveCamera(0);
+        if (m_activeAnimationSystem)
+            m_activeAnimationSystem->setTriggerPose(0u);
+    }
+
+    IObject* const occupant = m_occupyingObject
+        ? reinterpret_cast<WeakPtr<IObject>::Ctrl*>(m_occupyingObject)->target : 0;
+    if (occupant)
+        static_cast<Soldier*>(occupant)->disableInverseKinematic(m_isDucking);
+}
+int PlayerControlObject::getTeam()
+/* RECON: different 33:20097 */ {
+    if (gameLogic->isServer())                                                  
+        return m_team;                                                          
+    const int defaultTeam = m_defaultTeam;                                      
+    IPlayerControlObject* rootPco = 0;
+    if (IObject* root = getRootParent(this))
+        rootPco = static_cast<IPlayerControlObject*>(root->queryInterface(IID_IPlayerControlObject));
+    if (rootPco)
+    {
+        std::map<int, IPlayerControlObject*>* pcos = rootPco->getPcos();       
+        for (std::map<int, IPlayerControlObject*>::iterator it = pcos->begin(); it != pcos->end(); ++it)
+        {
+            if (IPlayer* occupant = it->second->getOccupingPlayer())            
+                return occupant->getTeam();                                     
+        }
+    }
+    return defaultTeam;
+}
+
+ 
+ 
+void PlayerControlObject::setTeam(int team)
+/* RECON: different 33:39853 */ {
+    if (team != m_team)                                                         
+    {
+        m_team = team;
+        std::vector<IObject*> objects;
+        getChilds(this, objects, 0, 0);
+        for (std::vector<IObject*>::iterator it = objects.begin(); it != objects.end(); ++it)
+        {
+            if ((*it)->getTemplate()->getClassID() == CID_RemoteControlledObjectTemplate)    
+                static_cast<RemoteControlledObject*>(*it)->setTeam(team);        
+        }
+    }
+    if (m_spawnGroupId != -1)                                                   
+    {
+        ISpawnGroup* group = static_cast<SpawnManager*>(spawnManager)->getSpawnGroup(m_spawnGroupId);    
+        if (group)
+            group->setTeam(team);                                               
+    }
+}
+
+ 
+ 
+bool PlayerControlObject::checkSpecialToggle(io::PlayerInput input)
+/* RECON: different 33:15397 */ {
+    bool result = false;
+
+    const int index = m_template->m_specialToggleWeaponInput;             
+    if (index == 64)                                                      
+        return false;                                                     
+
+    bool down = false;
+    if (index <= 63)
+    {
+         
+        if (((input.mappingFlags >> index) & 1ULL) != 0)
+            down = input.inputs[index] > 0.5f;                            
+    }
+
+    if (down)
+    {
+        result = true;
+        if (m_specialTogglePressed)                                       
+            return false;                                                 
+    }
+
+    m_specialTogglePressed = result;
+    return result;
+}
+
+ 
+bool PlayerControlObject::checkSpecialToggleLastUpdate(io::PlayerInputMap map)
+/* RECON: different 33:56109 */ {
+    return m_specialTogglePressed &&                                      
+           static_cast<int>(map) == m_template->m_specialToggleWeaponInput;    
 }
 
  
@@ -3109,37 +3109,6 @@ ICameraObject* getCommanderCameraForPlayer(const IPlayer* player);
  
 
  
-ICameraObject* PlayerControlObject::getActiveCamera()
-/* RECON: different 33:12099 */ {
-    ICameraObject* camera = getCommanderCameraForPlayer(getOccupingPlayer());
-    if (camera)
-        return camera;
-
-    IObject* occupant = pcoWeakTarget<IObject>(m_occupyingObject);  
-
-    if (occupant && m_ownCameras.empty())                         
-    {
-        IPlayerControlObject* pco = 0;
-        for (IObject* node = occupant; node; node = node->getParent())    
-        {
-            pco = static_cast<IPlayerControlObject*>(
-                      node->queryInterface(IID_IPlayerControlObject));    
-            if (pco)
-                break;
-        }
-         
-         
-         
-        camera = pco->getActiveCamera();                          
-    }
-
-    if (!camera)
-        return m_activeCamera;                                    
-    return camera;
-}
-
- 
- 
 void PlayerControlObject::setActiveCamera(int cameraId)
 /* RECON: different 33:20092 */ {
     IObject* occupant = pcoWeakTarget<IObject>(m_occupyingObject);  
@@ -3173,6 +3142,37 @@ void PlayerControlObject::setActiveCamera(int cameraId)
 
     if (getOccupingPlayer())
         m_activeCamera->updateCameraView(true);                   
+}
+
+ 
+ 
+ICameraObject* PlayerControlObject::getActiveCamera()
+/* RECON: different 33:12099 */ {
+    ICameraObject* camera = getCommanderCameraForPlayer(getOccupingPlayer());
+    if (camera)
+        return camera;
+
+    IObject* occupant = pcoWeakTarget<IObject>(m_occupyingObject);  
+
+    if (occupant && m_ownCameras.empty())                         
+    {
+        IPlayerControlObject* pco = 0;
+        for (IObject* node = occupant; node; node = node->getParent())    
+        {
+            pco = static_cast<IPlayerControlObject*>(
+                      node->queryInterface(IID_IPlayerControlObject));    
+            if (pco)
+                break;
+        }
+         
+         
+         
+        camera = pco->getActiveCamera();                          
+    }
+
+    if (!camera)
+        return m_activeCamera;                                    
+    return camera;
 }
 
  

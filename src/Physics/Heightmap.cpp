@@ -154,36 +154,6 @@ Heightmap::~Heightmap()
 }
 
  
-IBase* Heightmap::create(unsigned int iid, IBase* outer)
-/* RECON: different 33:63631 */ {
-    if (outer)
-        return 0;
-    Heightmap* self = new Heightmap();
-    void* out = self->queryInterface(iid);
-    if (!out)
-        self->release();
-    return static_cast<IBase*>(out);
-}
-
-void Heightmap::addRef()  /* RECON: different 33:19472 */ { ++m_refCount; }
-int  Heightmap::getRef()  { return m_refCount; }
-int  Heightmap::release()
-{
-    const int r = --m_refCount;
-    if (r == 0) delete this;
-    return r;
-}
-
-void* Heightmap::queryInterface(unsigned int iid) const
-{
-    if (iid == IID_IBase)             return const_cast<Heightmap*>(this);
-    if (iid == world::IID_IHeightmap) return const_cast<Heightmap*>(this);
-    return 0;
-}
-
- 
- 
- 
 bool Heightmap::loadHeightData(const std::string& name)
 /* RECON: different 33:42298 */ {
     if (m_heightData)
@@ -219,9 +189,6 @@ bool Heightmap::loadHeightData(const std::string& name)
 }
 
 bool Heightmap::saveHeightData(const std::string&) const { return false; }    
-
- 
- 
 bool Heightmap::createEmpty(const std::string& name)
 /* RECON: different 33:59900 */ {
     if (m_heightData)
@@ -240,15 +207,11 @@ bool Heightmap::createEmpty(const std::string& name)
     }
     return true;                                  
 }
-
- 
-bool Heightmap::getModified() const   { return false; }
-void Heightmap::setModified(bool  ) {}
-
- 
 void Heightmap::setUsePhongNormalInterpolation(bool on) { m_usePhongNormalInterpolation = on; }
+
 bool Heightmap::getUsePhongNormalInterpolation() const  { return m_usePhongNormalInterpolation; }
 
+ 
  
  
 unsigned char Heightmap::getMaterialFromGrid(int x, int z) const
@@ -269,6 +232,43 @@ unsigned char Heightmap::getMaterialFromGrid(int x, int z) const
         return material;
     }
     return 0;
+}
+
+void Heightmap::addRef()  /* RECON: different 33:19472 */ { ++m_refCount; }
+
+ 
+ 
+int  Heightmap::getRef()  { return m_refCount; }
+
+ 
+int  Heightmap::release()
+{
+    const int r = --m_refCount;
+    if (r == 0) delete this;
+    return r;
+}
+void* Heightmap::queryInterface(unsigned int iid) const
+{
+    if (iid == IID_IBase)             return const_cast<Heightmap*>(this);
+    if (iid == world::IID_IHeightmap) return const_cast<Heightmap*>(this);
+    return 0;
+}
+
+ 
+bool Heightmap::getModified() const   { return false; }
+void Heightmap::setModified(bool  ) {}
+
+ 
+static int stub_18(int*) /* RECON: stub */ { int a[40]; stub_18(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_18(a); } return x+y+z; }  
+IBase* Heightmap::create(unsigned int iid, IBase* outer)
+{
+    if (outer)
+        return 0;
+    Heightmap* self = new Heightmap();
+    void* out = self->queryInterface(iid);
+    if (!out)
+        self->release();
+    return static_cast<IBase*>(out);
 }
 
  

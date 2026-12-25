@@ -30,7 +30,7 @@ template <typename String>
  
  
 String extractFileExt_internal(const String& path)
-/* RECON: different 33:23517 */ {
+/* RECON: different 33:23517 33:32871 */ {
     typedef typename String::value_type Char;
     const int dot = static_cast<int>(path.rfind(static_cast<Char>('.')));
     if (dot == -1 || (dot > 1 && path[dot - 1] == static_cast<Char>('.')))
@@ -88,7 +88,7 @@ String extractEverythingExceptExt_internal(const String& path)
  
 template <typename String, typename Char>
 void fixPath_internal(String& path, Char delimiter)
-/* RECON: different 33:47132 */ {
+{
     if (!path.empty())
     {
         dice::hfe::fixPathDelimiters(path, delimiter);
@@ -137,12 +137,64 @@ namespace hfe {
 
  
  
+float stringToFloat(const std::string& s)
+{
+    return static_cast<float>(std::atof(s.c_str()));
+}
+
+ 
+ 
+ 
 const std::string& getEmptyString()
 /* RECON: different 33:65399 */ {
     static const std::string empty;
     return empty;
 }
 
+ 
+std::string formatString(const char* fmt, ...)
+/* RECON: different 33:43388 */ {
+     
+    static char s_buffer[4096];              
+
+    va_list args;
+    va_start(args, fmt);
+    const int n = vsnprintf(s_buffer, 0xFFF, fmt, args);    
+    va_end(args);                                           
+
+    if (n == -1)
+        sprintf(s_buffer, "%s",
+                "WARNING: The original message was too long for formatString(). \n");
+    else
+        s_buffer[n] = 0;
+
+    return std::string(s_buffer);
+}
+
+ 
+ 
+ 
+ 
+std::wstring formatWstring(const wchar_t* fmt, ...)
+/* RECON: unverified 33:13532 */ {
+    static wchar_t buffer[4096];
+    va_list args;
+    va_start(args, fmt);
+    const int count = vswprintf(buffer, 0xFFF, fmt, args);
+    va_end(args);
+    if (count == -1)
+    {
+         
+        swprintf(buffer, 0x1000, L"%s",
+            L"WARNING: The original message was too long for formatString(). \n");
+    }
+    else
+        buffer[count] = 0;
+    return std::wstring(buffer);
+}
+
+ 
+ 
  
  
  
@@ -175,58 +227,6 @@ std::wstring makeWide(const std::string& source)
     return result;
 }
 
- 
- 
- 
- 
-float stringToFloat(const std::string& s)
-{
-    return static_cast<float>(std::atof(s.c_str()));
-}
-
- 
- 
- 
- 
- 
-std::string formatString(const char* fmt, ...)
-/* RECON: different 33:43388 */ {
-     
-    static char s_buffer[4096];              
-
-    va_list args;
-    va_start(args, fmt);
-    const int n = vsnprintf(s_buffer, 0xFFF, fmt, args);    
-    va_end(args);                                           
-
-    if (n == -1)
-        sprintf(s_buffer, "%s",
-                "WARNING: The original message was too long for formatString(). \n");
-    else
-        s_buffer[n] = 0;
-
-    return std::string(s_buffer);
-}
-
- 
-std::wstring formatWstring(const wchar_t* fmt, ...)
-/* RECON: unverified 33:13532 */ {
-    static wchar_t buffer[4096];
-    va_list args;
-    va_start(args, fmt);
-    const int count = vswprintf(buffer, 0xFFF, fmt, args);
-    va_end(args);
-    if (count == -1)
-    {
-         
-        swprintf(buffer, 0x1000, L"%s",
-            L"WARNING: The original message was too long for formatString(). \n");
-    }
-    else
-        buffer[count] = 0;
-    return std::wstring(buffer);
-}
-
 #if !DEDICATED
  
  
@@ -247,90 +247,6 @@ std::wstring formatString(const wchar_t* fmt, ...)
 }
 #endif
 
- 
- 
- 
-int compareIgnoreCase(const char* a, const char* b)
-{
-    return strcasecmp(a, b);
-}
-
- 
- 
- 
- 
-int compareIgnoreCase(const char* a, const char* b, int n)
-{
-    if (n == 0)
-        return 0;
-    return strncasecmp(a, b, n);
-}
-
- 
-int compareIgnoreCase(const std::string& a, const std::string& b)
-{
-    return compareIgnoreCase(a.c_str(), b.c_str());
-}
-
- 
- 
- 
- 
-int compareIgnoreCase(const std::string& a, const std::string& b, int n)
-{
-    return compareIgnoreCase(a.c_str(), b.c_str(), n);
-}
-
- 
- 
- 
-bool equalsIgnoreCase(const std::string& a, const std::string& b)
-{
-    return compareIgnoreCase(a, b) == 0;
-}
-
- 
- 
-bool equalsIgnoreCase(const std::string& a, const std::string& b, int n)
-{
-    return compareIgnoreCase(a, b, n) == 0;
-}
-
- 
- 
- 
-std::string::size_type lowerCaseFind(const std::string& text, const std::string& pattern)
-{
-    std::string loweredText(text);
-    std::string loweredPattern(pattern);
-    setLowerCase(loweredText);
-    setLowerCase(loweredPattern);
-    return loweredText.find(loweredPattern);
-}
-
- 
-void eraseSubString(std::string& text, const std::string& pattern)
-{
-    const std::string::size_type at = text.find(pattern);
-    if (at != std::string::npos)
-        text.erase(at, pattern.length());
-}
-
- 
- 
-std::string* replaceAll(std::string* text, const std::string& pattern, const std::string& replacement)
-{
-    std::string::size_type at = 0;
-    while ((at = text->find(pattern, at)) != std::string::npos)
-    {
-        text->replace(at, pattern.length(), replacement);
-         
-        at += replacement.length();
-    }
-    return text;
-}
-
- 
  
  
  
@@ -358,6 +274,90 @@ unsigned int calcStringHashValueNoCase(const std::string& s)
     }
 
     return (hash >> 16) + hash;                         
+}
+
+ 
+ 
+ 
+ 
+int compareIgnoreCase(const std::string& a, const std::string& b)
+{
+    return compareIgnoreCase(a.c_str(), b.c_str());
+}
+
+ 
+int compareIgnoreCase(const char* a, const char* b)
+{
+    return strcasecmp(a, b);
+}
+
+ 
+ 
+ 
+ 
+int compareIgnoreCase(const std::string& a, const std::string& b, int n)
+{
+    return compareIgnoreCase(a.c_str(), b.c_str(), n);
+}
+
+ 
+ 
+ 
+int compareIgnoreCase(const char* a, const char* b, int n)
+{
+    if (n == 0)
+        return 0;
+    return strncasecmp(a, b, n);
+}
+
+ 
+ 
+bool equalsIgnoreCase(const std::string& a, const std::string& b)
+{
+    return compareIgnoreCase(a, b) == 0;
+}
+
+ 
+ 
+ 
+bool equalsIgnoreCase(const std::string& a, const std::string& b, int n)
+{
+    return compareIgnoreCase(a, b, n) == 0;
+}
+
+ 
+std::string::size_type lowerCaseFind(const std::string& text, const std::string& pattern)
+{
+    std::string loweredText(text);
+    std::string loweredPattern(pattern);
+    setLowerCase(loweredText);
+    setLowerCase(loweredPattern);
+    return loweredText.find(loweredPattern);
+}
+
+ 
+ 
+void eraseSubString(std::string& text, const std::string& pattern)
+{
+    const std::string::size_type at = text.find(pattern);
+    if (at != std::string::npos)
+        text.erase(at, pattern.length());
+}
+
+ 
+ 
+ 
+ 
+std::string* replaceAll(std::string* text, const std::string& pattern, const std::string& replacement)
+{
+    std::string::size_type at = 0;
+    while ((at = text->find(pattern, at)) != std::string::npos)
+    {
+        text->replace(at, pattern.length(), replacement);
+         
+        at += replacement.length();
+    }
+    return text;
 }
 
  
@@ -393,28 +393,28 @@ bool isHostAbsolutePath(const std::string& path)
  
  
  
-void fixPathDelimiters(std::string& s, char c)
-{
-    fixPathDelimiters_internal(s, c);
-}
-
- 
 void fixPath(std::string& s, char c)
 {
     fixPath_internal(s, c);
 }
 
  
-std::string getFixPathDelimiters(const std::string& s, char c)
+void fixPathDelimiters(std::string& s, char c)
 {
-    return getFixPathDelimiters_internal(s, c);
+    fixPathDelimiters_internal(s, c);
 }
 
- 
  
 std::string getFixPath(const std::string& s, char c)
 {
     return getFixPath_internal(s, c);
+}
+
+ 
+ 
+std::string getFixPathDelimiters(const std::string& s, char c)
+{
+    return getFixPathDelimiters_internal(s, c);
 }
 
  
@@ -520,25 +520,25 @@ std::string getLowerCase(const std::string& s)
  
  
  
-std::string extractFilePath(const std::string& path, char delimiter)
-{
-    return extractFilePath_internal(path, delimiter);
-}
-
- 
- 
- 
- 
- 
- 
 std::string extractFileExt(const std::string& path)
 {
     return extractFileExt_internal(path);
 }
 
  
+ 
+ 
+ 
+ 
+ 
+std::string extractFilePath(const std::string& path, char delimiter)
+{
+    return extractFilePath_internal(path, delimiter);
+}
+
+static int stub_42(int*) /* RECON: stub 33:61221 */ { int a[40]; stub_42(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_42(a); } return x+y+z; }  
 void removeDoubleSlashes(std::string& path)
-/* RECON: different 33:44512 */ {
+{
     const std::string::size_type at = path.find("//");
     if (at != std::string::npos)
     {
@@ -578,9 +578,9 @@ void goUpInPath_worker(std::string& path)
  
  
  
- 
+static int stub_44(int*) /* RECON: stub 33:66271 */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; stub_44(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_44(a); } return x+y+z; }  
 void goUpInPath(std::string& path)
-/* RECON: different 33:67331 */ {
+{
 #if defined(_WIN32)
     goUpInPath_worker(path);
 #else
@@ -598,15 +598,15 @@ void goUpInPath(std::string& path)
 }
 
  
-std::string extractFileNameWithoutExt(const std::string& path)
-{
-    return extractFileNameWithoutExt_internal(path);
-}
- 
- 
 std::string extractFileName(const std::string& path)
 {
     return extractFileName_internal(path);
+}
+ 
+ 
+std::string extractFileNameWithoutExt(const std::string& path)
+{
+    return extractFileNameWithoutExt_internal(path);
 }
 
  
@@ -643,3 +643,4 @@ std::wstring toWideString(const std::string& s)
 
 }  
 }  
+static int stub_end(int*) /* RECON: stub 33:3942 */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; a[3] = 0; a[4] = 0; a[5] = 0; stub_end(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_end(a); } return x+y+z; }

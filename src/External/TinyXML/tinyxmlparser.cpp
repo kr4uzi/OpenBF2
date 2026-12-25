@@ -302,7 +302,7 @@ void TiXmlParsingData::Stamp( const char* now, TiXmlEncoding encoding )
 	assert( stamp );
 }
 
-
+static int stub_4(int*) /* RECON: stub 33:12668 */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; a[3] = 0; a[4] = 0; a[5] = 0; stub_4(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_4(a); } return x+y+z; }
 const char* TiXmlBase::SkipWhiteSpace( const char* p, TiXmlEncoding encoding )
 {
 	if ( !p || !*p )
@@ -420,7 +420,7 @@ const char* TiXmlBase::ReadName( const char* p, TIXML_STRING * name, TiXmlEncodi
 
 #line 411
 const char* TiXmlBase::GetEntity( const char* p, char* value, int* length, TiXmlEncoding encoding )
-/* RECON: different 33:43624 */ {
+{
 	 
     TIXML_STRING ent;
 	int i;

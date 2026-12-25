@@ -14,6 +14,96 @@ namespace hfe {
 namespace io {
 
  
+void INetworkable::addedToManager()
+{
+}
+
+ 
+
+ 
+ 
+ 
+void INetworkable::setGhostActive(bool active)
+{
+    m_ghostActive = active;
+}
+
+ 
+void INetworkable::setNetworkableInfo(INetworkableInfo* info)
+/* RECON: unverified */ {
+    m_networkableInfo = info;
+    if (info)
+        m_basePriority = info->getBasePriority();
+}
+
+ 
+ 
+UpdateInterval INetworkable::getAverageUpdateDeltaTime() const
+{
+    return 0.0f;
+}
+
+ 
+unsigned int INetworkable::getMinimumBitSize() const
+{
+    return 0;
+}
+
+ 
+
+ 
+ 
+ 
+INetworkable::INetworkable()
+{
+    m_networkableId   = 0;         
+    m_networkableInfo = 0;         
+    m_ghostActive     = true;      
+    m_basePriority    = 1.0f;      
+    m_isInNetwork     = true;      
+    m_networkableObject = 0;       
+}
+
+ 
+ 
+INetworkable::~INetworkable()
+{
+}
+
+ 
+void INetworkable::removedFromManager()
+{
+    m_networkableId = 0;
+}
+
+ 
+void INetworkable::reset()
+{
+}
+
+ 
+std::ostream& operator<<(std::ostream& out, PredictionMode mode)
+/* RECON: different 33:24510 */ {
+    if (mode == PMLinear)           out << "PMLinear";
+    else if (mode == PMCubic)       out << "PMCubic";
+    else if (mode == PMUsePhysics)  out << "PMUsePhysics";
+    else                            out << "PMNone";
+    return out;
+}
+
+ 
+std::istream& operator>>(std::istream& in, PredictionMode& mode)
+{
+    std::string token;
+    in >> token;
+    mode = PMNone;
+    if (token.compare("PMNone") == 0)             mode = PMNone;
+    else if (token.compare("PMLinear") == 0)      mode = PMLinear;
+    else if (token.compare("PMCubic") == 0)       mode = PMCubic;
+    else if (token.compare("PMUsePhysics") == 0)  mode = PMUsePhysics;
+    return in;
+}
+
 std::ostream& operator<<(std::ostream& stream, PResult result)
 /* RECON: different 33:49336 */ {
     const char* text;
@@ -42,96 +132,6 @@ std::ostream& operator<<(std::ostream& stream, PResult result)
     }
     stream << text;
     return stream;
-}
-
- 
-
- 
- 
- 
-INetworkable::INetworkable()
-{
-    m_networkableId   = 0;         
-    m_networkableInfo = 0;         
-    m_ghostActive     = true;      
-    m_basePriority    = 1.0f;      
-    m_isInNetwork     = true;      
-    m_networkableObject = 0;       
-}
-
- 
-void INetworkable::setNetworkableInfo(INetworkableInfo* info)
-/* RECON: unverified */ {
-    m_networkableInfo = info;
-    if (info)
-        m_basePriority = info->getBasePriority();
-}
-
- 
- 
-INetworkable::~INetworkable()
-{
-}
-
- 
-void INetworkable::addedToManager()
-{
-}
-
- 
-
- 
- 
- 
-void INetworkable::removedFromManager()
-{
-    m_networkableId = 0;
-}
-
- 
- 
-void INetworkable::reset()
-{
-}
-
- 
-void INetworkable::setGhostActive(bool active)
-{
-    m_ghostActive = active;
-}
-
- 
-UpdateInterval INetworkable::getAverageUpdateDeltaTime() const
-{
-    return 0.0f;
-}
-
- 
-unsigned int INetworkable::getMinimumBitSize() const
-{
-    return 0;
-}
-
- 
-std::istream& operator>>(std::istream& in, PredictionMode& mode)
-/* RECON: different 33:61716 */ {
-    std::string token;
-    in >> token;
-    mode = PMNone;
-    if (token.compare("PMNone") == 0)             mode = PMNone;
-    else if (token.compare("PMLinear") == 0)      mode = PMLinear;
-    else if (token.compare("PMCubic") == 0)       mode = PMCubic;
-    else if (token.compare("PMUsePhysics") == 0)  mode = PMUsePhysics;
-    return in;
-}
-
-std::ostream& operator<<(std::ostream& out, PredictionMode mode)
-/* RECON: different 33:24510 */ {
-    if (mode == PMLinear)           out << "PMLinear";
-    else if (mode == PMCubic)       out << "PMCubic";
-    else if (mode == PMUsePhysics)  out << "PMUsePhysics";
-    else                            out << "PMNone";
-    return out;
 }
 
 }  

@@ -57,6 +57,16 @@ WeakPtr<ICollisionMesh> ICollisionMesh::getWeakPtr()
 
  
  
+CollisionMesh::CollisionMesh()
+/* RECON: different 33:60000 */ {
+    m_refCount = 1;
+    Debug(DEBUGTYPE_6, "Physics/CollisionMesh.cpp", 31)
+        << "Need collsion mesh template as argument";
+}
+
+ 
+ 
+ 
 CollisionMesh::CollisionMesh(CollisionMeshTemplate* meshTemplate)
 {
     m_refCount = 1;                               
@@ -68,73 +78,13 @@ CollisionMesh::CollisionMesh(CollisionMeshTemplate* meshTemplate)
     m_inPostFrameUpdateList = 0;                  
 }
 
- 
- 
- 
-CollisionMesh::CollisionMesh()
-/* RECON: different 33:60000 */ {
-    m_refCount = 1;
-    Debug(DEBUGTYPE_6, "Physics/CollisionMesh.cpp", 31)
-        << "Need collsion mesh template as argument";
-}
-
 CollisionMesh::~CollisionMesh() {}
 
-void CollisionMesh::addRef()  { ++m_refCount; }
-int  CollisionMesh::getRef()  { return m_refCount; }
-int  CollisionMesh::release()
-{
-    int r = m_refCount; --r; m_refCount = r;
-    if (r == 0) delete this;
-    return r;
-}
-
-void* CollisionMesh::queryInterface(unsigned int iid) const
-{
-    if (iid == IID_IBase)           return const_cast<CollisionMesh*>(this);
-    if (iid == IID_ICollisionMesh)  return const_cast<CollisionMesh*>(this);
-    return 0;
-}
-
- 
- 
 void CollisionMesh::reset()
 {
     m_geometrySelectionPending = 1;
     setGeometry(false);
 }
-
-CollisionMeshTemplate* CollisionMesh::getTemplate() const { return m_template; }
-
- 
-std::string CollisionMesh::getPathAndName() const
-/* RECON: different 33:31207 */ {
-    return m_template->m_directory + m_template->m_name;
-}
-
- 
-void CollisionMesh::createMaterialMapping(const IObjectTemplate* objectTemplate)
-{
-    m_template->createMaterialMapping(objectTemplate);
-}
-
- 
-bool CollisionMesh::hasLod(int lod)
-{
-    if (!m_template->m_loaded)
-        return false;
-    if (m_geometrySelectionPending == 1)
-        setGeometry(false);                       
-    return m_template->isLodValid(m_geometry, lod);
-}
-
-bool CollisionMesh::hasWreckGeom() const
-{
-    return getGeometryCount() > 1;
-}
-
- 
- 
 bool CollisionMesh::setGeometry(bool wreckGeom)
 /* RECON: different 33:42215 */ {
     if (!m_template->m_loaded)
@@ -164,8 +114,6 @@ bool CollisionMesh::setGeometry(bool wreckGeom)
     }
     return true;
 }
-
- 
 void CollisionMesh::executeSetGeometry(bool)
 /* RECON: different 33:50086 */ {
     if (m_geometryChangeQueued)
@@ -177,6 +125,78 @@ void CollisionMesh::executeSetGeometry(bool)
     }
 }
 
+int CollisionMesh::getGeometryCount() const
+{
+    return static_cast<int>(m_template->m_lods.size());
+}
+
+ 
+ 
+bool CollisionMesh::hasLod(int lod)
+{
+    if (!m_template->m_loaded)
+        return false;
+    if (m_geometrySelectionPending == 1)
+        setGeometry(false);                       
+    return m_template->isLodValid(m_geometry, lod);
+}
+
+unsigned int CollisionMesh::getVertexCount(int lod)
+{
+    if (m_geometrySelectionPending == 1) setGeometry(false);
+    return m_template->getVertexCount(m_geometry, lod);
+}
+
+ 
+const void* CollisionMesh::getVertexVector(int lod)
+{
+    if (m_geometrySelectionPending == 1) setGeometry(false);
+    return m_template->getVertexVector(m_geometry, lod);
+}
+
+ 
+int CollisionMesh::getMaterialForVertex(int lod, int vertex)
+{
+    if (m_geometrySelectionPending == 1) setGeometry(false);
+    return (unsigned short)m_template->getMaterialForVertex(m_geometry, lod, vertex);
+}
+
+ 
+int CollisionMesh::getFaceCount(int lod)
+{
+    if (m_geometrySelectionPending == 1) setGeometry(false);
+    return m_template->getFaceCount(m_geometry, lod);
+}
+
+const void* CollisionMesh::getFaceVector(int lod)
+{
+    if (m_geometrySelectionPending == 1) setGeometry(false);
+    return m_template->getFaceVector(m_geometry, lod);
+}
+
+ 
+ 
+float CollisionMesh::getBoundingRadius(int lod)
+{
+    if (m_geometrySelectionPending == 1) setGeometry(false);
+    return m_template->getBoundingRadius(m_geometry, lod);
+}
+
+ 
+const LocalBoundingBox* CollisionMesh::getBoundingBox(int lod)
+{
+    if (m_geometrySelectionPending == 1) setGeometry(false);
+    return m_template->getBoundingBox(m_geometry, lod);
+}
+
+ 
+void CollisionMesh::drawDebugMesh(bool wreckGeom, int lod, const Mat4& transform,
+                                  bool a, bool b, bool c)
+/* RECON: different 33:52069 */ {
+    if (getGeometryCount() > 1 || !wreckGeom)
+        m_template->drawDebugMesh(wreckGeom, lod, transform, a, b, c);
+}
+
  
 bool CollisionMesh::getAdjacentCollisionFaceIndices(int geometry, int lod, unsigned int face,
     BaseVector3<unsigned short, VectorTraits3<unsigned short> >& out) const
@@ -184,51 +204,45 @@ bool CollisionMesh::getAdjacentCollisionFaceIndices(int geometry, int lod, unsig
     return m_template->getAdjacentCollisionFaceIndices(geometry, lod, face, out);
 }
 
- 
-unsigned int CollisionMesh::getVertexCount(int lod)
-/* RECON: different 33:42391 */ {
-    if (m_geometrySelectionPending == 1) setGeometry(false);
-    return m_template->getVertexCount(m_geometry, lod);
+void CollisionMesh::addRef()  { ++m_refCount; }
+
+int  CollisionMesh::getRef()  { return m_refCount; }
+
+int  CollisionMesh::release()
+{
+    int r = m_refCount; --r; m_refCount = r;
+    if (r == 0) delete this;
+    return r;
 }
 
-const void* CollisionMesh::getVertexVector(int lod)
-/* RECON: different 33:33906 */ {
-    if (m_geometrySelectionPending == 1) setGeometry(false);
-    return m_template->getVertexVector(m_geometry, lod);
+void* CollisionMesh::queryInterface(unsigned int iid) const
+{
+    if (iid == IID_IBase)           return const_cast<CollisionMesh*>(this);
+    if (iid == IID_ICollisionMesh)  return const_cast<CollisionMesh*>(this);
+    return 0;
 }
 
-int CollisionMesh::getMaterialForVertex(int lod, int vertex)
-/* RECON: different 33:36075 */ {
-    if (m_geometrySelectionPending == 1) setGeometry(false);
-    return (unsigned short)m_template->getMaterialForVertex(m_geometry, lod, vertex);
-}
+CollisionMeshTemplate* CollisionMesh::getTemplate() const { return m_template; }
 
-int CollisionMesh::getFaceCount(int lod)
-/* RECON: different 33:54551 */ {
-    if (m_geometrySelectionPending == 1) setGeometry(false);
-    return m_template->getFaceCount(m_geometry, lod);
-}
-
-const void* CollisionMesh::getFaceVector(int lod)
-/* RECON: different 33:41230 */ {
-    if (m_geometrySelectionPending == 1) setGeometry(false);
-    return m_template->getFaceVector(m_geometry, lod);
-}
-
-float CollisionMesh::getBoundingRadius(int lod)
-/* RECON: different 33:30132 */ {
-    if (m_geometrySelectionPending == 1) setGeometry(false);
-    return m_template->getBoundingRadius(m_geometry, lod);
-}
-
-const LocalBoundingBox* CollisionMesh::getBoundingBox(int lod)
-/* RECON: different 33:15196 */ {
-    if (m_geometrySelectionPending == 1) setGeometry(false);
-    return m_template->getBoundingBox(m_geometry, lod);
+std::string CollisionMesh::getPathAndName() const
+/* RECON: different 33:31207 */ {
+    return m_template->m_directory + m_template->m_name;
 }
 
  
  
+void CollisionMesh::createMaterialMapping(const IObjectTemplate* objectTemplate)
+{
+    m_template->createMaterialMapping(objectTemplate);
+}
+
+ 
+ 
+bool CollisionMesh::hasWreckGeom() const
+{
+    return getGeometryCount() > 1;
+}
+
 bool CollisionMesh::getDistance(int lod, bool noFacingFilter, const Mat4& objectToWorld,
     const Mat4& worldToObject, const Vec3& rayStart, const Vec3& rayEnd,
     Vec3& outNormal, Vec3& outPosition, float& outPlaneDist, float& outAlong,
@@ -246,8 +260,6 @@ bool CollisionMesh::getDistance(int lod, bool noFacingFilter, const Mat4& object
     return hit;
 }
 
- 
- 
 bool CollisionMesh::getDistancePeek(int lod, bool noFacingFilter, const Mat4& objectToWorld,
     const Mat4& worldToObject, const Vec3& rayStart, const Vec3& rayEnd,
     Vec3& outNormal, Vec3& outPosition, float& outPlaneDist, float& outAlong,
@@ -269,6 +281,8 @@ bool CollisionMesh::getDistancePeek(int lod, bool noFacingFilter, const Mat4& ob
     return hit;
 }
 
+ 
+ 
 bool CollisionMesh::getDistanceToSphere(int lod, bool secondary, const Mat4& objectToWorld,
     const Mat4& worldToObject, const Vec3& center, const Vec3& velocity, float radius,
     std::vector<Vec3>& outNormals, std::vector<Vec3>& outPositions,
@@ -291,15 +305,6 @@ bool CollisionMesh::getDistanceToCapsules(int lod, const Mat4& objectToWorld,
                                              outDistances);
 }
 
- 
- 
-void CollisionMesh::drawDebugMesh(bool wreckGeom, int lod, const Mat4& transform,
-                                  bool a, bool b, bool c)
-/* RECON: different 33:52069 */ {
-    if (getGeometryCount() > 1 || !wreckGeom)
-        m_template->drawDebugMesh(wreckGeom, lod, transform, a, b, c);
-}
-
 int CollisionMesh::getEdgeIndexVectorSize(int lod) const
 {
     return m_template->getEdgeIndexVectorSize(m_geometry, lod);
@@ -315,22 +320,17 @@ float CollisionMesh::getMaxBoundingRadius() const
     return m_template->getMaxBoundingRadius();
 }
 
+ 
+ 
 bool CollisionMesh::getBoundingBoxMinMax(Vec3& outMin, Vec3& outMax) const
 {
     return m_template->getBoundingBoxMinMax(outMin, outMax);
 }
 
  
- 
 bool CollisionMesh::sameInstance(int a, int b, int c, int d) const
 {
     return this->sameInstance(a, b, c, d);        
-}
-
- 
-int CollisionMesh::getGeometryCount() const
-{
-    return static_cast<int>(m_template->m_lods.size());
 }
 
 }  

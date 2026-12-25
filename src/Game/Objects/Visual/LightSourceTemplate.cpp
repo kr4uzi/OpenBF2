@@ -89,50 +89,11 @@ LightSourceTemplate::~LightSourceTemplate()
 }
 
  
-void LightSourceTemplate::addRef()  { ++m_refCount; }
-int  LightSourceTemplate::getRef()  { return m_refCount; }
-
-int LightSourceTemplate::release()
-{
-    int r = m_refCount; --r; m_refCount = r;
-    if (r == 0)
-        delete this;
-    return r;
-}
-
- 
-void* LightSourceTemplate::queryInterface(unsigned int iid) const
-/* RECON: different 33:50445 */ {
-    LightSourceTemplate* self = const_cast<LightSourceTemplate*>(this);
-    if (iid == IID_IBase || iid == IID_IObjectTemplate)
-        return static_cast<IObjectTemplate*>(self);
-    if (iid == io::IID_IConsoleSaveable)
-        return static_cast<io::IConsoleSaveable*>(self);
-    return 0;
-}
-
-unsigned int LightSourceTemplate::getClassID() const { return CID_LightSourceTemplate; }
-
- 
 bool LightSourceTemplate::writeBinary(io::IStream*) const { return false; }
 bool LightSourceTemplate::readBinary(io::IStream*)        { return false; }
 
- 
-void* LightSourceTemplate::queryImplementation(unsigned int classId)
-{
-    if (classId == CID_LightSourceTemplate)
-        return this;
-    return classId == CID_ObjectTemplate ? this : 0;
-}
-
- 
 IObject* LightSourceTemplate::createObject() const { return new LightSource(this); }
 
- 
- 
- 
- 
- 
  
 void LightSourceTemplate::setLightType(const std::string& name)
 /* RECON: different 33:17551 */ {
@@ -162,35 +123,9 @@ void LightSourceTemplate::setLightType(const std::string& name)
 }
 
 const std::string& LightSourceTemplate::getLightType() const { return m_lightType; }
+
+ 
 int  LightSourceTemplate::getLightTypeEnum() const           { return m_lightTypeEnum; }
-
- 
-void LightSourceTemplate::setIsDynamic(bool v)                { m_isDynamic = v; }
-bool LightSourceTemplate::getIsDynamic() const                /* RECON: different 33:11146 */ { return m_isDynamic != 0; }
-void LightSourceTemplate::setCastsStaticShadow(bool v)        { m_castsStaticShadow = v; }
-bool LightSourceTemplate::getCastsStaticShadow() const        /* RECON: different 33:54799 */ { return m_castsStaticShadow != 0; }
-void LightSourceTemplate::setCastsDynamicShadow(bool v)       { m_castsDynamicShadow = v; }
-bool LightSourceTemplate::getCastsDynamicShadow() const       /* RECON: different 33:29930 */ { return m_castsDynamicShadow != 0; }
-void LightSourceTemplate::setSelfLights(bool v)               { m_selfLights = v; }
-bool LightSourceTemplate::getSelfLights() const               /* RECON: different 33:40560 */ { return m_selfLights != 0; }
-void LightSourceTemplate::setSelfShadows(bool v)              { m_selfShadows = v; }
-bool LightSourceTemplate::getSelfShadows() const              /* RECON: different 33:19131 */ { return m_selfShadows != 0; }
-void LightSourceTemplate::setSupportsPerVertex(bool v)        { m_supportsPerVertex = v; }
-bool LightSourceTemplate::getSupportsPerVertex() const        /* RECON: different 33:13662 */ { return m_supportsPerVertex != 0; }
-void LightSourceTemplate::setSupportsPerPixel(bool v)         { m_supportsPerPixel = v; }
-bool LightSourceTemplate::getSupportsPerPixel() const         /* RECON: different 33:29996 */ { return m_supportsPerPixel != 0; }
-void LightSourceTemplate::setSupportsGlow(bool v)             { m_supportsGlow = v; }
-bool LightSourceTemplate::getSupportsGlow()                   /* RECON: different 33:46776 */ { return m_supportsGlow != 0; }
-void LightSourceTemplate::setSupportsEmitter(bool v)          { m_supportsEmitter = v; }
-bool LightSourceTemplate::getSupportsEmitter()                /* RECON: different 33:24659 */ { return m_supportsEmitter != 0; }
-void LightSourceTemplate::setAffectLightmappedObjects(bool v) { m_affectLightmappedObjects = v; }
-bool LightSourceTemplate::getAffectLightmappedObjects() const /* RECON: different 33:39047 */ { return m_affectLightmappedObjects != 0; }
-void LightSourceTemplate::setAffectingType(int v)             { m_affectingType = v; }
-int  LightSourceTemplate::getAffectingType() const            { return m_affectingType; }
-
- 
- 
- 
 void LightSourceTemplate::setDirection(const Vec3& v)
 /* RECON: different 33:41780 */ {
     m_direction = v;
@@ -216,9 +151,20 @@ void LightSourceTemplate::setDirection(const Vec3& v)
     }
 }
 
+ 
 const Vec3& LightSourceTemplate::getDirection() const { return m_direction; }
 
  
+void LightSourceTemplate::setScale(const Vec3& v)                /* RECON: different 33:51926 */ { m_scale = v; }
+
+ 
+ 
+ 
+ 
+ 
+ 
+const Vec3& LightSourceTemplate::getScale() const                { return m_scale; }
+
 void LightSourceTemplate::setAttenuationRange1(float v)
 {
     if (v > 100.0f)
@@ -231,6 +177,7 @@ void LightSourceTemplate::setAttenuationRange1(float v)
 }
 float LightSourceTemplate::getAttenuationRange1() const { return m_attenuationRange1; }
 
+ 
 void LightSourceTemplate::setAttenuationRange2(float v)
 {
     if (v > 100.0f)
@@ -242,7 +189,12 @@ void LightSourceTemplate::setAttenuationRange2(float v)
     m_attenuationRange2 = v;
 }
 float LightSourceTemplate::getAttenuationRange2() const { return m_attenuationRange2; }
-
+void LightSourceTemplate::setColor(const Vec3& v)                /* RECON: different 33:38824 */ { m_color = v; }
+const Vec3& LightSourceTemplate::getColor() const                { return m_color; }
+void LightSourceTemplate::setSpecColor(const Vec3& v)            /* RECON: different 33:28397 */ { m_specColor = v; }
+const Vec3& LightSourceTemplate::getSpecColor() const            { return m_specColor; }
+void LightSourceTemplate::setHDRIntensity(float v)               { m_HDRIntensity = v; }
+float LightSourceTemplate::getHDRIntensity() const               { return m_HDRIntensity; }
 void LightSourceTemplate::setConeAngle1(float v)
 {
     if (v > 180.0f)
@@ -253,12 +205,7 @@ void LightSourceTemplate::setConeAngle1(float v)
     }
     m_coneAngle1 = v;
 }
-
- 
- 
- 
 float LightSourceTemplate::getConeAngle1() const { return m_coneAngle2; }
-
 void LightSourceTemplate::setConeAngle2(float v)
 {
     if (v > 180.0f)
@@ -270,29 +217,6 @@ void LightSourceTemplate::setConeAngle2(float v)
     m_coneAngle2 = v;
 }
 float LightSourceTemplate::getConeAngle2() const { return m_coneAngle2; }
-
-void LightSourceTemplate::setFov(float v)
-/* RECON: different 33:51052 */ {
-    if (v > 180.0f)
-    {
-        Debug(DEBUGTYPE_6, "Game/Objects/Visual/LightSourceTemplate.cpp", 366)
-            << "Light " << getName() << " fov >180, capped to 180.";
-        v = 180.0f;
-    }
-    m_fov = v;
-}
-float LightSourceTemplate::getFov() const { return m_fov; }
-
- 
-void LightSourceTemplate::setColor(const Vec3& v)                /* RECON: different 33:38824 */ { m_color = v; }
-const Vec3& LightSourceTemplate::getColor() const                { return m_color; }
-void LightSourceTemplate::setSpecColor(const Vec3& v)            /* RECON: different 33:28397 */ { m_specColor = v; }
-const Vec3& LightSourceTemplate::getSpecColor() const            { return m_specColor; }
-void LightSourceTemplate::setHDRIntensity(float v)               { m_HDRIntensity = v; }
-float LightSourceTemplate::getHDRIntensity() const               { return m_HDRIntensity; }
-
- 
- 
 void LightSourceTemplate::setProjectorTexture(const std::string& name)
 {
     if (name.length() == 0)
@@ -304,7 +228,6 @@ void LightSourceTemplate::setProjectorTexture(const std::string& name)
         m_projectorGeometry->setTexture(m_projectorTexture);
 }
 const std::string& LightSourceTemplate::getProjectorTexture() const { return m_projectorTexture; }
-
 void LightSourceTemplate::setProjectorFov(float v)               { m_projectorFov = v; }
 float LightSourceTemplate::getProjectorFov() const               { return m_projectorFov; }
 void LightSourceTemplate::setProjectorAspect(float v)            { m_projectorAspect = v; }
@@ -313,20 +236,97 @@ void LightSourceTemplate::setProjectorNear(float v)              { m_projectorNe
 float LightSourceTemplate::getProjectorNear() const              { return m_projectorNear; }
 void LightSourceTemplate::setProjectorFar(float v)               { m_projectorFar = v; }
 float LightSourceTemplate::getProjectorFar() const               { return m_projectorFar; }
+
+ 
+ 
+ 
 void LightSourceTemplate::setProjectorApplyMask(bool v)          { m_projectorApplyMask = v; }
+
 bool LightSourceTemplate::getProjectorApplyMask() const          { return m_projectorApplyMask; }
+
+ 
 void LightSourceTemplate::setProjectorExplicitMask(const Vec3& v)/* RECON: different 33:63202 */ { m_projectorExplicitMask = v; }
 const Vec3& LightSourceTemplate::getProjectorExplicitMask() const{ return m_projectorExplicitMask; }
+
+void LightSourceTemplate::setFov(float v)
+{
+    if (v > 180.0f)
+    {
+        Debug(DEBUGTYPE_6, "Game/Objects/Visual/LightSourceTemplate.cpp", 366)
+            << "Light " << getName() << " fov >180, capped to 180.";
+        v = 180.0f;
+    }
+    m_fov = v;
+}
+float LightSourceTemplate::getFov() const { return m_fov; }
+
 void LightSourceTemplate::setObjectShadows(bool v)               { m_objectShadows = v; }
+
+ 
+ 
+ 
 bool LightSourceTemplate::getObjectShadows() const               { return m_objectShadows; }
-void LightSourceTemplate::setShadowIntensity(float v)            { m_shadowIntensity = v; }
-float LightSourceTemplate::getShadowIntensity() const            { return m_shadowIntensity; }
-void LightSourceTemplate::setSoftness(float v)                   { m_softness = v; }
-float LightSourceTemplate::getSoftness() const                   { return m_softness; }
+
 void LightSourceTemplate::setIntensity(float v)                  { m_intensity = v; }
 float LightSourceTemplate::getIntensity() const                  { return m_intensity; }
-const Vec3& LightSourceTemplate::getScale() const                { return m_scale; }
-void LightSourceTemplate::setScale(const Vec3& v)                /* RECON: different 33:51926 */ { m_scale = v; }
+
+void LightSourceTemplate::setShadowIntensity(float v)            { m_shadowIntensity = v; }
+float LightSourceTemplate::getShadowIntensity() const            { return m_shadowIntensity; }
+
+ 
+void LightSourceTemplate::setSoftness(float v)                   { m_softness = v; }
+float LightSourceTemplate::getSoftness() const                   { return m_softness; }
+void LightSourceTemplate::addRef()  { ++m_refCount; }
+int  LightSourceTemplate::getRef()  { return m_refCount; }
+int LightSourceTemplate::release()
+{
+    int r = m_refCount; --r; m_refCount = r;
+    if (r == 0)
+        delete this;
+    return r;
+}
+void* LightSourceTemplate::queryInterface(unsigned int iid) const
+/* RECON: different 33:50445 */ {
+    LightSourceTemplate* self = const_cast<LightSourceTemplate*>(this);
+    if (iid == IID_IBase || iid == IID_IObjectTemplate)
+        return static_cast<IObjectTemplate*>(self);
+    if (iid == io::IID_IConsoleSaveable)
+        return static_cast<io::IConsoleSaveable*>(self);
+    return 0;
+}
+
+ 
+ 
+unsigned int LightSourceTemplate::getClassID() const { return CID_LightSourceTemplate; }
+void* LightSourceTemplate::queryImplementation(unsigned int classId)
+{
+    if (classId == CID_LightSourceTemplate)
+        return this;
+    return classId == CID_ObjectTemplate ? this : 0;
+}
+
+void LightSourceTemplate::setIsDynamic(bool v)                { m_isDynamic = v; }
+bool LightSourceTemplate::getIsDynamic() const                /* RECON: different 33:11146 */ { return m_isDynamic != 0; }
+void LightSourceTemplate::setCastsStaticShadow(bool v)        { m_castsStaticShadow = v; }
+bool LightSourceTemplate::getCastsStaticShadow() const        /* RECON: different 33:54799 */ { return m_castsStaticShadow != 0; }
+void LightSourceTemplate::setCastsDynamicShadow(bool v)       { m_castsDynamicShadow = v; }
+bool LightSourceTemplate::getCastsDynamicShadow() const       /* RECON: different 33:29930 */ { return m_castsDynamicShadow != 0; }
+void LightSourceTemplate::setSelfLights(bool v)               { m_selfLights = v; }
+bool LightSourceTemplate::getSelfLights() const               /* RECON: different 33:40560 */ { return m_selfLights != 0; }
+void LightSourceTemplate::setSelfShadows(bool v)              { m_selfShadows = v; }
+bool LightSourceTemplate::getSelfShadows() const              /* RECON: different 33:19131 */ { return m_selfShadows != 0; }
+void LightSourceTemplate::setSupportsPerVertex(bool v)        { m_supportsPerVertex = v; }
+bool LightSourceTemplate::getSupportsPerVertex() const        /* RECON: different 33:13662 */ { return m_supportsPerVertex != 0; }
+void LightSourceTemplate::setSupportsPerPixel(bool v)         { m_supportsPerPixel = v; }
+bool LightSourceTemplate::getSupportsPerPixel() const         /* RECON: different 33:29996 */ { return m_supportsPerPixel != 0; }
+void LightSourceTemplate::setSupportsGlow(bool v)             { m_supportsGlow = v; }
+bool LightSourceTemplate::getSupportsGlow()                   /* RECON: different 33:46776 */ { return m_supportsGlow != 0; }
+void LightSourceTemplate::setSupportsEmitter(bool v)          { m_supportsEmitter = v; }
+bool LightSourceTemplate::getSupportsEmitter()                /* RECON: different 33:24659 */ { return m_supportsEmitter != 0; }
+void LightSourceTemplate::setAffectLightmappedObjects(bool v) { m_affectLightmappedObjects = v; }
+bool LightSourceTemplate::getAffectLightmappedObjects() const /* RECON: different 33:39047 */ { return m_affectLightmappedObjects != 0; }
+void LightSourceTemplate::setAffectingType(int v)             { m_affectingType = v; }
+int  LightSourceTemplate::getAffectingType() const            { return m_affectingType; }
 
  
  
@@ -345,13 +345,6 @@ void LightSourceTemplate::setFlicker(float v)
     m_flicker = r;                                 
 }
 
-float LightSourceTemplate::getFlicker() const                    { return m_flicker; }
-void LightSourceTemplate::setEnabled(bool v)                     { m_enabled = v; }
-bool LightSourceTemplate::getEnabled() const                     { return m_enabled; }
-
-geom::ILightGeometry* LightSourceTemplate::getProjectorGeometry() const { return m_projectorGeometry; }
-
- 
 bool LightSourceTemplate::makeScript(io::IStream* stream)
 /* RECON: different 33:35986 */ {
     if (!ObjectTemplate::makeScript(stream)) return false;
@@ -391,6 +384,13 @@ bool LightSourceTemplate::makeScript(io::IStream* stream)
     const std::string text = out.str();
     return stream->write(text.c_str(), static_cast<unsigned int>(text.size())) == text.size();
 }
+float LightSourceTemplate::getFlicker() const                    { return m_flicker; }
+void LightSourceTemplate::setEnabled(bool v)                     { m_enabled = v; }
+
+bool LightSourceTemplate::getEnabled() const                     { return m_enabled; }
+
+ 
+geom::ILightGeometry* LightSourceTemplate::getProjectorGeometry() const { return m_projectorGeometry; }
 
 }  
 }  

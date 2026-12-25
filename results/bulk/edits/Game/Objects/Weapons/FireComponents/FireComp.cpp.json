@@ -23,6 +23,10 @@
     {
       "new": "    const unsigned int count = m_template->getFireRates().size();\n    for (unsigned int i = 0; i < count; ++i)\n    {\n        if (m_template->getFireRates()[i] == rate)\n            return true;\n    }\n    return false;\n",
       "old": "    const std::vector<FireRate>& rates = m_template->getFireRates();\n    for (unsigned int i = 0; i < rates.size(); ++i)\n    {\n        if (rates[i] == rate)\n            return true;\n    }\n    return false;\n"
+    },
+    {
+      "new": "static int stub_12(int*) /* RECON: stub 33:25926 */ { int a[40]; a[0] = 0; stub_12(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_12(a); } return x+y+z; }  \nIObjectComponent* FireCompTemplate::createComponent()\n",
+      "old": " \nIObjectComponent* FireCompTemplate::createComponent()\n"
     }
   ],
   "version": 1

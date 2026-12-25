@@ -19,57 +19,6 @@ BufferedStream::~BufferedStream()
     BufferedStream::flushWrite();
      
 }
-void BufferedStream::addRef() { ++m_refCount; }
-int BufferedStream::getRef() { return m_refCount; }
-int BufferedStream::release()
-{
-    int count = m_refCount; --count; m_refCount = count;
-    if (!count) delete this;
-    return count;
-}
-void* BufferedStream::queryInterface(unsigned int iid) const
-/* RECON: different 33:20148 */ {
-    BufferedStream* self = const_cast<BufferedStream*>(this);
-    if (iid == IID_IBase || iid == IID_IStream || iid == IID_IBufferedStream)
-        return static_cast<IBufferedStream*>(self);
-    if (iid == IID_INonlinearStream) return static_cast<INonlinearStream*>(self);
-    if (iid == IID_IAsyncStream) return static_cast<IAsyncStream*>(self);
-    return 0;
-}
-IBase* BufferedStream::create(unsigned int iid, IBase* outer)
-/* RECON: different 33:56478 */ {
-    if (outer) return 0;
-    BufferedStream* object = new BufferedStream;
-    IBase* result = static_cast<IBase*>(object->queryInterface(iid));
-    if (!result) object->release();
-    return result;
-}
-void BufferedStream::setStream(IStream* stream)
-/* RECON: different 33:24968 */ {
-    flushWrite();
-    m_stream.assignQueriedInterface(stream, stream);
-     
-    m_nonlinear.assignQueriedInterface<INonlinearStream>(0, 0);
-    if (stream)
-    {
-        INonlinearStream* nonlinear = static_cast<INonlinearStream*>(stream->queryInterface(IID_INonlinearStream));
-        m_nonlinear.assignQueriedInterface(nonlinear, nonlinear);
-    }
-    m_async.assignQueriedInterface<IAsyncStream>(0, 0);
-    if (stream)
-    {
-        IAsyncStream* async = static_cast<IAsyncStream*>(stream->queryInterface(IID_IAsyncStream));
-        m_async.assignQueriedInterface(async, async);
-    }
-}
-IStream* BufferedStream::getStream() { return m_stream.get(); }
-void BufferedStream::setBufferSize(unsigned int size)
-{
-     
-    m_read.capacity = size;
-    m_write.capacity = size;
-}
-unsigned int BufferedStream::getBufferSize() { return m_read.capacity; }
 unsigned int BufferedStream::read(void* destination, unsigned int size)
 /* RECON: different 33:49149 */ {
     flushWrite();
@@ -113,14 +62,6 @@ unsigned int BufferedStream::write(const void* source, unsigned int size)
     m_write.size += size;
     return size;
 }
-void BufferedStream::flushWrite()
-{
-    if (m_write.size)
-    {
-        m_stream->write(m_write.bytes, m_write.size);  
-        m_write.size = 0;
-    }
-}
 int BufferedStream::skip(unsigned int size)
 /* RECON: different 33:37666 */ {
     flushWrite();
@@ -150,6 +91,32 @@ IStream* BufferedStream::clone()
 }
 bool BufferedStream::canRead() /* RECON: different 33:21124 */ { return m_stream->canRead(); }
 bool BufferedStream::canWrite() /* RECON: different 33:22227 */ { return m_stream->canWrite(); }
+void BufferedStream::setStream(IStream* stream)
+/* RECON: different 33:24968 */ {
+    flushWrite();
+    m_stream.assignQueriedInterface(stream, stream);
+     
+    m_nonlinear.assignQueriedInterface<INonlinearStream>(0, 0);
+    if (stream)
+    {
+        INonlinearStream* nonlinear = static_cast<INonlinearStream*>(stream->queryInterface(IID_INonlinearStream));
+        m_nonlinear.assignQueriedInterface(nonlinear, nonlinear);
+    }
+    m_async.assignQueriedInterface<IAsyncStream>(0, 0);
+    if (stream)
+    {
+        IAsyncStream* async = static_cast<IAsyncStream*>(stream->queryInterface(IID_IAsyncStream));
+        m_async.assignQueriedInterface(async, async);
+    }
+}
+IStream* BufferedStream::getStream() { return m_stream.get(); }
+void BufferedStream::setBufferSize(unsigned int size)
+{
+     
+    m_read.capacity = size;
+    m_write.capacity = size;
+}
+unsigned int BufferedStream::getBufferSize() { return m_read.capacity; }
 int BufferedStream::seek(SeekOrigin origin, int offset)
 /* RECON: different 33:14290 */ {
     flushWrite();
@@ -200,6 +167,39 @@ unsigned int BufferedStream::endWrite(IAsyncResult* result)
 {
      
     return m_async.get() ? m_async->endRead(result) : 0;
+}
+void BufferedStream::flushWrite()
+{
+    if (m_write.size)
+    {
+        m_stream->write(m_write.bytes, m_write.size);  
+        m_write.size = 0;
+    }
+}
+void BufferedStream::addRef() { ++m_refCount; }
+int BufferedStream::getRef() { return m_refCount; }
+int BufferedStream::release()
+{
+    int count = m_refCount; --count; m_refCount = count;
+    if (!count) delete this;
+    return count;
+}
+void* BufferedStream::queryInterface(unsigned int iid) const
+/* RECON: different 33:20148 */ {
+    BufferedStream* self = const_cast<BufferedStream*>(this);
+    if (iid == IID_IBase || iid == IID_IStream || iid == IID_IBufferedStream)
+        return static_cast<IBufferedStream*>(self);
+    if (iid == IID_INonlinearStream) return static_cast<INonlinearStream*>(self);
+    if (iid == IID_IAsyncStream) return static_cast<IAsyncStream*>(self);
+    return 0;
+}
+static int stub_28(int*) /* RECON: stub */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; a[3] = 0; stub_28(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_28(a); } return x+y+z; } IBase* BufferedStream::create(unsigned int iid, IBase* outer)
+{
+    if (outer) return 0;
+    BufferedStream* object = new BufferedStream;
+    IBase* result = static_cast<IBase*>(object->queryInterface(iid));
+    if (!result) object->release();
+    return result;
 }
 
 } } }

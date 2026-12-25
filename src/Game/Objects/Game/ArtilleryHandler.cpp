@@ -284,32 +284,6 @@ void ArtilleryHandler::findArtilleryPieces()
 }
 
  
-void ArtilleryHandler::findHelperObjects(ArtilleryObjectStruct& artillery)
-/* RECON: different 33:19587 */ {
-    std::vector<IObject*> children;
-    RCPredicator predicator;
-
-    if (artillery.artillery->m_owner)
-    {
-        getChilds(artillery.artillery->m_owner, children, &predicator, 0);
-        for (unsigned int i = 0; i < children.size(); ++i)
-        {
-            RemoteControlledObject* helper =
-                static_cast<RemoteControlledObject*>(children[i]);
-            const RemoteControlledObjectTemplate* objectTemplate =
-                static_cast<const RemoteControlledObjectTemplate*>(helper->getTemplate());
-            if (objectTemplate->rcType == 4)
-                artillery.horizontalTurnObject = helper;
-            else if (objectTemplate->rcType == 5)
-                artillery.verticalTurnObject = helper;
-        }
-        return;
-    }
-
-    Debug(DEBUGTYPE_6, "Game/Objects/Game/ArtilleryHandler.cpp", 308, "")
-        << "RC object has no host!";
-}
-
 void ArtilleryHandler::update(float deltaTime)
 /* RECON: different 33:14673 */ {
      
@@ -347,6 +321,32 @@ void ArtilleryHandler::update(float deltaTime)
         if (!stillTurning)
             m_missionActive = false;
     }
+}
+
+void ArtilleryHandler::findHelperObjects(ArtilleryObjectStruct& artillery)
+/* RECON: different 33:19587 */ {
+    std::vector<IObject*> children;
+    RCPredicator predicator;
+
+    if (artillery.artillery->m_owner)
+    {
+        getChilds(artillery.artillery->m_owner, children, &predicator, 0);
+        for (unsigned int i = 0; i < children.size(); ++i)
+        {
+            RemoteControlledObject* helper =
+                static_cast<RemoteControlledObject*>(children[i]);
+            const RemoteControlledObjectTemplate* objectTemplate =
+                static_cast<const RemoteControlledObjectTemplate*>(helper->getTemplate());
+            if (objectTemplate->rcType == 4)
+                artillery.horizontalTurnObject = helper;
+            else if (objectTemplate->rcType == 5)
+                artillery.verticalTurnObject = helper;
+        }
+        return;
+    }
+
+    Debug(DEBUGTYPE_6, "Game/Objects/Game/ArtilleryHandler.cpp", 308, "")
+        << "RC object has no host!";
 }
 
 bool ArtilleryHandler::setTarget(Vec2& target)
@@ -551,9 +551,9 @@ std::atan
     projectileDirection.z = projectileTransform.m[10];
     return true;
 }
-
+static int stub_18(int*) /* RECON: stub 33:41522 */ { int a[40]; stub_18(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_18(a); } return x+y+z; }
 void ArtilleryHandler::requestFire()
-/* RECON: different 33:28015 */ {
+{
      
      
     if (static_cast<unsigned int>(WorldPref::getTickCount()) -

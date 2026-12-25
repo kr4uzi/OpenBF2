@@ -35,10 +35,10 @@ void dispatchToStringManager(IClientConnection* connection, bool newString,
         manager->addStringDataChunk(data, dataSize, trustSenderId);
 }
 }
-
+static int stub_1(int*) /* RECON: stub */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; a[3] = 0; a[4] = 0; a[5] = 0; a[6] = 0; stub_1(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_1(a); } return x+y+z; }
 StringBlockEvent::StringBlockEvent(void* data, unsigned char size)
     : GameEvent()
-/* RECON: different 33:42293 33:50424 */ {
+/* RECON: different 33:42293 */ {
     if (size > MAX_CHUNK_SIZE)
     {
         Debug(DEBUGTYPE_6, "Game/GameEvents/StringBlockEvent.cpp", 26, "")
@@ -67,34 +67,6 @@ StringBlockEvent::StringBlockEvent()
     memset(m_dataBuffer, 0, MAX_CHUNK_SIZE);
 }
 
-void StringBlockEvent::executeClient()
-/* RECON: different 33:46657 */ {
-    IGameClient* gameClient = static_cast<IGameClient*>(game->queryInterface(IID_IGameClient));
-    if (!gameClient)
-        return;
-
-    IClientConnection* connection = gameClient->getConnection();
-    if (!connection)
-        return;
-
-    dispatchToStringManager(connection, m_newString, m_stringSize,
-                            m_dataBuffer, m_dataSize, true);
-} 
-
-bool StringBlockEvent::executeServer(int connectionId)
-/* RECON: different 33:40869 */ {
-    IGameServer* server = static_cast<IGameServer*>(game->queryInterface(IID_IGameServer));
-    if (!server)
-        return false;
-
-    IClientConnection* connection = server->getConnection(connectionId);
-    if (!connection)
-        return true;
-
-    dispatchToStringManager(connection, m_newString, m_stringSize,
-                            m_dataBuffer, m_dataSize, false);
-    return true;
-} 
 /* RECON_SIMILAR 33:37296 -> 33:60446 dice::hfe::DataBlockEvent::deSerialize(dice::hfe::io::BitStream*) src/Game/GameEvents/DataBlockEvent.cpp [41/66] */
 bool StringBlockEvent::deSerialize(io::BitStream* stream)
 {
@@ -133,6 +105,7 @@ bool StringBlockEvent::deSerialize(io::BitStream* stream)
     }
     return true;
 } 
+
 /* RECON_SIMILAR 33:33376 -> 33:64014 dice::hfe::DataBlockEvent::serialize(dice::hfe::io::BitStream*) src/Game/GameEvents/DataBlockEvent.cpp [59/99] */
 bool StringBlockEvent::serialize(io::BitStream* stream)
 /* RECON: different 33:33376 */ {
@@ -158,6 +131,33 @@ bool StringBlockEvent::serialize(io::BitStream* stream)
         return true;
     stream->clearError();
     return false;
+} 
+void StringBlockEvent::executeClient()
+/* RECON: different 33:46657 */ {
+    IGameClient* gameClient = static_cast<IGameClient*>(game->queryInterface(IID_IGameClient));
+    if (!gameClient)
+        return;
+
+    IClientConnection* connection = gameClient->getConnection();
+    if (!connection)
+        return;
+
+    dispatchToStringManager(connection, m_newString, m_stringSize,
+                            m_dataBuffer, m_dataSize, true);
+} 
+bool StringBlockEvent::executeServer(int connectionId)
+/* RECON: different 33:40869 */ {
+    IGameServer* server = static_cast<IGameServer*>(game->queryInterface(IID_IGameServer));
+    if (!server)
+        return false;
+
+    IClientConnection* connection = server->getConnection(connectionId);
+    if (!connection)
+        return true;
+
+    dispatchToStringManager(connection, m_newString, m_stringSize,
+                            m_dataBuffer, m_dataSize, false);
+    return true;
 } 
 }
 }

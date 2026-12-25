@@ -781,10 +781,10 @@ std::map<unsigned int, IObject*>& ObjectManager::getAllObjectsFromGrid()
     return m_objectsFromGrid;
 }
 void ObjectManager::getObjectsFromGrid(std::vector<IObject*>&, ObjectPredicator*) /* RECON: different 33:51155 */ {}
-void ObjectManager::getObjectsFromGrid(const Vec3& centre, float radius,
+static int stub_51(int*) /* RECON: stub 33:62805 */ { int a[40]; a[0] = 0; a[1] = 0; stub_51(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_51(a); } return x+y+z; } void ObjectManager::getObjectsFromGrid(const Vec3& centre, float radius,
                                        std::vector<IObject*>& out,
                                        ObjectPredicator* predicator)
-/* RECON: different 33:31116 */ {
+{
     getObjectsFromGridByRadiusInternal(true, false, centre, radius, out, predicator);
 }
 
@@ -1395,11 +1395,11 @@ void ObjectManager::getObjectsFromGridWithLatency(const Vec3& from, const Vec3& 
     }
     m_lineCandidates.resize(0);
 }
- 
+static int stub_65(int*) /* RECON: stub 33:28064 */ { int a[40]; a[0] = 0; stub_65(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_65(a); } return x+y+z; }  
 void ObjectManager::getObjectsFromGridWithLatency(const Vec3& centre, float radius,
                                                   std::vector<IObject*>& out,
                                                   ObjectPredicator* predicator)
-/* RECON: different 33:39002 */ {
+{
     getObjectsFromGridByRadiusInternal(true, true, centre, radius, out, predicator);
 }
  
@@ -1455,7 +1455,7 @@ void ObjectManager::getDynamicObjectsFromGridRend(const Vec3& centre, float radi
                                                   ObjectPredicator* predicator,
                                                   unsigned int mode,
                                                   bool useCollisionBoundsAndChildren)
-/* RECON: different 33:21596 */ {
+{
     getObjectsFromGridRendInternal(centre, radius, out, bounds, predicator, mode, false,
                                    useCollisionBoundsAndChildren);
 }
@@ -3090,6 +3090,7 @@ ObjectManager::~ObjectManager()
 }  
 }  
 }  
+static int stub_end(int*) /* RECON: stub 33:3031 */ { int a[40]; stub_end(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_end(a); } return x+y+z; }
 /* RECON: missing 33:15483 _ZNSt8_Rb_treeIjSt4pairIKjN4dice3hfe5world17objectManagerStat8StatInfoEESt10_Select1stIS7_ESt4lessIjESaIS7_EE9_M_insertEPSt18_Rb_tree_node_baseSF_RKS7_ */
 /* RECON: missing 33:16613 _ZSt13__adjust_heapIN9__gnu_cxx17__normal_iteratorIPSt4pairIfPN4dice3hfe5world7IObjectEESt6vectorIS8_SaIS8_EEEEiS8_NS5_24_GLOBAL__N_globalUseGrid21DistanceSortPredicateEEvT_T0_SH_T1_T2_ */
 /* RECON: missing 33:17250 _ZNSt8_Rb_treeIjSt4pairIKjPN4dice3hfe5world7IObjectEESt10_Select1stIS7_ESt4lessIjESaIS7_EEC1ERKSD_ */

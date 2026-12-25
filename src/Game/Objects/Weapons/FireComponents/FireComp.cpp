@@ -154,9 +154,9 @@ void FireCompTemplate::setTemplate(IObjectTemplate*) {}
 
  
  
- 
+static int stub_12(int*) /* RECON: stub 33:25926 */ { int a[40]; a[0] = 0; stub_12(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_12(a); } return x+y+z; }  
 IObjectComponent* FireCompTemplate::createComponent()
-/* RECON: different 33:30884 */ {
+{
     Debug(DEBUGTYPE_6, "Game/Objects/Weapons/FireComponents/FireComp.h", 210, "")
         << "Virtual type";
     return 0;

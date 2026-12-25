@@ -34,7 +34,7 @@ inline T* checkAllocation(T* pointer)
     }
     return pointer;
 }
-
+static int stub_1(int*) /* RECON: stub */ { int a[40]; a[0] = 0; stub_1(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_1(a); } return x+y+z; }
 AITemplateCover::AITemplateCover(float coverValue)
     : m_polygon(0), m_coverValue(coverValue), m_height(0.0f), m_initialized(false),
       m_transparency(0.0f), m_portals(0), m_pathfindingPlaneCount(0), m_pathfindingPlaneCorners(0)
@@ -50,7 +50,7 @@ AITemplateCover::AITemplateCover(float coverValue, IPlanePolygon* polygon)
 AITemplateCover::AITemplateCover(float coverValue, BoundingBox* box, Mat4& transformation)
     : m_polygon(0), m_coverValue(coverValue), m_height(0.0f), m_initialized(false),
       m_transparency(0.0f), m_portals(0), m_pathfindingPlaneCount(0), m_pathfindingPlaneCorners(0)
-/* RECON: different 33:25220 33:58359 */ {
+/* RECON: different 33:58359 */ {
     m_polygon = checkAllocation(new PlanePolygon(box, transformation));
 }
 
@@ -74,7 +74,7 @@ AITemplateCover::~AITemplateCover()
     delete[] m_pathfindingPlaneCorners;
 }
 /* RECON_SIMILAR 33:55621 -> 33:47379 dice::hfe::ai::AITemplateControlInfo::createPlugIn(dice::hfe::ai::IAIObject*, dice::hfe::ai::AITemplate*) [67/75] */
-IAIObjectPlugIn* AITemplateCover::createPlugIn(IAIObject* object, AITemplate*  )
+static int stub_6(int*) /* RECON: stub 33:66242 */ { int a[40]; a[0] = 0; stub_6(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_6(a); } return x+y+z; } IAIObjectPlugIn* AITemplateCover::createPlugIn(IAIObject* object, AITemplate*  )
 {
     return checkAllocation(new AIObjectCover(object, this));
 } 

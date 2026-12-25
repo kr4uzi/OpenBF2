@@ -215,3 +215,4 @@ bool StringManager::addStringDataChunk(void* chunk, int length, bool trustSender
 
 }  
 }  
+static int stub_end(int*) /* RECON: stub 33:671 */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; a[3] = 0; stub_end(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_end(a); } return x+y+z; }

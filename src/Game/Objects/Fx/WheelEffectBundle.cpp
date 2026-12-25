@@ -47,12 +47,6 @@ WheelEffectBundle::WheelEffectBundle(const WheelEffectBundleTemplate* objectTemp
  
 WheelEffectBundle::~WheelEffectBundle() {}
  
-void WheelEffectBundle::init() /* RECON: different 33:53660 */ { SimpleObject::init(); }
- 
-void WheelEffectBundle::enableCachedObject() { SimpleObject::enableCachedObject(); }
-
- 
- 
 void WheelEffectBundle::disableCachedObject()
 /* RECON: different 33:34617 */ {
     m_currentEffect = 0;
@@ -62,6 +56,9 @@ void WheelEffectBundle::disableCachedObject()
     SimpleObject::disableCachedObject();
 }
  
+void WheelEffectBundle::enableCachedObject() { SimpleObject::enableCachedObject(); }
+
+ 
  
 void WheelEffectBundle::destroy(bool force)
 /* RECON: different 33:67599 */ {
@@ -70,6 +67,9 @@ void WheelEffectBundle::destroy(bool force)
         i->second->destroy(true);
     SimpleObject::destroy(force);
 }
+ 
+ 
+void WheelEffectBundle::init() /* RECON: different 33:53660 */ { SimpleObject::init(); }
  
  
  
@@ -258,11 +258,6 @@ void WheelEffectBundle::setCollisionPlane(const Plane3& plane)
     if (m_currentEffect) m_currentEffect->setCollisionPlane(plane);
 }
  
-void WheelEffectBundle::setRotationMatrixPtr(const Mat4* matrix)
-{
-    m_rotationMatrix = matrix;
-}
- 
 void WheelEffectBundle::stopEffect()
 {
     if (m_currentEffect) m_currentEffect->handleMessage(static_cast<TemplateMessage>(1), 0, false);
@@ -273,7 +268,13 @@ int WheelEffectBundle::getMaterial() const
 {
     return L::objectTemplate(this)->getMaterial();
 }
+ 
+void WheelEffectBundle::setRotationMatrixPtr(const Mat4* matrix)
+{
+    m_rotationMatrix = matrix;
+}
 } } }
+static int stub_end(int*) /* RECON: stub 33:2006 */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; a[3] = 0; a[4] = 0; a[5] = 0; a[6] = 0; a[7] = 0; stub_end(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_end(a); } return x+y+z; }
 /* RECON: missing 33:17857 _ZThn8_N4dice3hfe5world25WheelEffectBundleTemplate10makeScriptEPNS0_2io7IStreamE */
 /* RECON: missing 33:30941 _ZThn356_N4dice3hfe5world25WheelEffectBundleTemplateD0Ev */
 /* RECON: missing 33:35718 _ZThn356_N4dice3hfe5world25WheelEffectBundleTemplateD1Ev */

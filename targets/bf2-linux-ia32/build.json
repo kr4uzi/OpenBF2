@@ -2279,6 +2279,12 @@
       "option_set": "cpp",
       "source": "src/IO/Console/ConsoleCompiler.cpp"
     },
+    "33:4533": {
+      "kind": "source",
+      "name": "ConsoleUtils.cpp",
+      "option_set": "cpp",
+      "source": "src/IO/Console/ConsoleUtils.cpp"
+    },
     "33:4538": {
       "kind": "source",
       "name": "InteractiveConsole.cpp",

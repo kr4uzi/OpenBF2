@@ -23,6 +23,18 @@
     {
       "new": "        weapon = static_cast<IWeapon*>((*it)->queryComponent(IID_IWeapon, IID_IWeapon));\n        if (weapon)\n        {\n            const int ammo = weapon->getAmmo();\n            if (ammo)\n            {\n                if (ammo >= 0)\n                    m_maxAmmo += ammo;\n                for (int j = 0; j < battleCount; ++j)\n                {\n                    int* const strengths = m_battleStrengths;\n                    const int mine = strengths[j];\n                    const int theirs = weapon->getStrength(j);\n                    strengths[j] = (mine >= theirs) ? mine : theirs;\n                }\n            }\n        }\n    }\n",
       "old": "        weapon = static_cast<IWeapon*>((*it)->queryComponent(IID_IWeapon, IID_IWeapon));\n        if (!weapon)\n            continue;\n        const int ammo = weapon->getAmmo();\n        if (!ammo)\n            continue;\n        if (ammo >= 0)\n            m_maxAmmo += ammo;\n        for (int j = 0; j < battleCount; ++j)\n        {\n            int* const strengths = m_battleStrengths;\n            const int mine = strengths[j];\n            const int theirs = weapon->getStrength(j);\n            strengths[j] = (mine >= theirs) ? mine : theirs;\n        }\n    }\n"
+    },
+    {
+      "new": "static int stub_1(int*) /* RECON: stub */ { int a[40]; a[0] = 0; stub_1(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_1(a); } return x+y+z; }  \nio::PlayerInputMap pcoIdToPositionSelect(int pcoId)\n",
+      "old": " \nio::PlayerInputMap pcoIdToPositionSelect(int pcoId)\n"
+    },
+    {
+      "new": "const std::string& AITemplateUnit::getEquipmentTypeName()\n{\n    return settings()->getVehicle(m_equipmentType);\n",
+      "old": "int AITemplateUnit::getId()\n{\n    return 5;\n"
+    },
+    {
+      "new": "void AITemplateUnit::setEquipmentTypeName(const std::string& name)\n{\n    m_equipmentType = settings()->getVehicle(name);\n}\n\n \nint AITemplateUnit::getId()\n{\n    return 5;\n",
+      "old": "const std::string& AITemplateUnit::getEquipmentTypeName()\n{\n    return settings()->getVehicle(m_equipmentType);\n}\n\n \nvoid AITemplateUnit::setEquipmentTypeName(const std::string& name)\n{\n    m_equipmentType = settings()->getVehicle(name);\n"
     }
   ],
   "version": 1

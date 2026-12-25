@@ -77,15 +77,6 @@ void setObjectRotation(Mat4& m, const Vec3& rotation)
 
  
  
-const Mat4& Mat4::getZero()
-/* RECON: different 33:53784 */ {
-    static const Mat4 zero = {{ 0.0f, 0.0f, 0.0f, 0.0f,  0.0f, 0.0f, 0.0f, 0.0f,
-                                0.0f, 0.0f, 0.0f, 0.0f,  0.0f, 0.0f, 0.0f, 0.0f }};
-    return zero;
-}
-
- 
- 
 const Mat4& Mat4::getIdentity()
 /* RECON: different 33:40726 */ {
     static const Mat4 identity = {{
@@ -95,6 +86,15 @@ const Mat4& Mat4::getIdentity()
         0.0f, 0.0f, 0.0f, 1.0f
     }};
     return identity;
+}
+
+ 
+ 
+const Mat4& Mat4::getZero()
+/* RECON: different 33:53784 */ {
+    static const Mat4 zero = {{ 0.0f, 0.0f, 0.0f, 0.0f,  0.0f, 0.0f, 0.0f, 0.0f,
+                                0.0f, 0.0f, 0.0f, 0.0f,  0.0f, 0.0f, 0.0f, 0.0f }};
+    return zero;
 }
 
  
@@ -318,10 +318,10 @@ int calcProjectionMatrix(Mat4& m, float fov, float aspectScale,
 }
 
  
- 
+static int stub_17(int*) /* RECON: stub 33:49906 */ { int a[40]; a[0] = 0; a[1] = 0; stub_17(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_17(a); } return x+y+z; }  
 Mat4& calcRotationMatrixFromAllVectors(Mat4& m, const Vec3& forward, const Vec3& up,
                                        const Vec3& right, const Vec3& eye)
-/* RECON: different 33:16464 */ {
+{
 #if DEDICATED && !defined(_MSC_VER)
      
     

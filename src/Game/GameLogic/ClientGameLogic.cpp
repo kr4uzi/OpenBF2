@@ -121,8 +121,74 @@ ClientGameLogic::~ClientGameLogic()
 }
 
  
+bool ClientGameLogic::killPlayer(world::IPlayer* player, bool a, bool b)
+{
+    if (player)
+        player->setSpawnAtTick(0);                          
+    return GameLogic::killPlayer(player, a, b);
+}
+bool ClientGameLogic::reSpawnPlayer(world::IPlayer*)
+{
+    return false;
+}
+bool ClientGameLogic::init()
+{
+    GameLogic::init();
+    return true;
+}
+void ClientGameLogic::reset()
+/* RECON: different 33:17221 */ {
+    if (s_inReset)
+        return;
+    s_inReset = true;
+    m_gameStatus = 3;                                       
+    GameLogic::reset();
+    s_inReset = false;
+}
+
+ 
+ 
+ 
+void ClientGameLogic::restartDemoPlayback()
+/* RECON: unverified 33:62924 */ {
+    destroyAllControlPoints();
+    reset();                                                
+    world::objectManager->destroyObjects();                 
+    io::networkManager->regressNetworkableIds();
+}
+
+ 
+
+ 
+bool ClientGameLogic::close()
+{
+    return false;
+}
+
+ 
+void ClientGameLogic::update(float deltaTime)
+{
+    if (getGameStatus() == 1)
+        WorldPref::incTickCount(1);
+    GameLogic::update(deltaTime);
+}
+
+ 
+ 
+void ClientGameLogic::suicide()
+/* RECON: different 33:66196 */ {
+    if (world::IPlayer* local = world::playerManager->getLocalHumanPlayer())    
+        sendPlayerRequest(local, 12, 0, 0);
+}
+
+ 
+ 
 void ClientGameLogic::addRef()  { ++m_refCount; }
+
+ 
 int  ClientGameLogic::getRef()  { return m_refCount; }
+
+
 int  ClientGameLogic::release()
 {
     int r = m_refCount; --r; m_refCount = r;
@@ -140,10 +206,16 @@ void* ClientGameLogic::queryInterface(unsigned int iid) const
 }
 
  
+
  
+void ClientGameLogic::runNextLevel() {}
+
  
+void ClientGameLogic::setNextLevel(int) {}
+
+static int stub_22(int*) /* RECON: stub */ { int a[40]; stub_22(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_22(a); } return x+y+z; }  
 IBase* ClientGameLogic::create(unsigned int iid, IBase* outer)
-/* RECON: different 33:23930 */ {
+{
     if (outer)
         return 0;
     ClientGameLogic* logic = new ClientGameLogic;           
@@ -151,78 +223,6 @@ IBase* ClientGameLogic::create(unsigned int iid, IBase* outer)
     if (!result)
         logic->release();                                   
     return result;
-}
-
- 
-
- 
-bool ClientGameLogic::init()
-{
-    GameLogic::init();
-    return true;
-}
-
- 
-bool ClientGameLogic::close()
-{
-    return false;
-}
-
- 
- 
-void ClientGameLogic::update(float deltaTime)
-{
-    if (getGameStatus() == 1)
-        WorldPref::incTickCount(1);
-    GameLogic::update(deltaTime);
-}
-
- 
- 
-void ClientGameLogic::reset()
-/* RECON: different 33:17221 */ {
-    if (s_inReset)
-        return;
-    s_inReset = true;
-    m_gameStatus = 3;                                       
-    GameLogic::reset();
-    s_inReset = false;
-}
-
- 
-void ClientGameLogic::restartDemoPlayback()
-/* RECON: unverified 33:62924 */ {
-    destroyAllControlPoints();
-    reset();                                                
-    world::objectManager->destroyObjects();                 
-    io::networkManager->regressNetworkableIds();
-}
-
-
-void ClientGameLogic::runNextLevel() {}
-void ClientGameLogic::setNextLevel(int) {}
-
- 
-
- 
-void ClientGameLogic::suicide()
-/* RECON: different 33:66196 */ {
-    if (world::IPlayer* local = world::playerManager->getLocalHumanPlayer())    
-        sendPlayerRequest(local, 12, 0, 0);
-}
-
- 
-bool ClientGameLogic::killPlayer(world::IPlayer* player, bool a, bool b)
-/* RECON: different 33:29477 */ {
-    if (player)
-        player->setSpawnAtTick(0);                          
-    return GameLogic::killPlayer(player, a, b);
-}
-
- 
-bool ClientGameLogic::reSpawnPlayer(world::IPlayer*)
-{
-    return false;
 }
 
  
@@ -264,43 +264,7 @@ bool ClientGameLogic::selectKitAndUnlockLevel(world::IPlayer* player, int kit, i
 }
 
  
-void  ClientGameLogic::setTicketState(unsigned int, int) {}
-int   ClientGameLogic::getTicketState(unsigned int) { return 0; }
-void  ClientGameLogic::setDefaultNumberOfTickets(unsigned int, unsigned int) {}
-unsigned int ClientGameLogic::getDefaultNumberOfTickets(unsigned int) { return 0; }
-void  ClientGameLogic::setDefaultNumberOfTicketsEx(unsigned int, unsigned int, unsigned int) {}
-unsigned int ClientGameLogic::getDefaultNumberOfTicketsEx(unsigned int, unsigned int) { return 0; }
-void  ClientGameLogic::setDefaultTimeToNextAIWave(float) {}
-float ClientGameLogic::getDefaultTimeToNextAIWave() { return 0.0f; }
-void  ClientGameLogic::setTicketLossAtEndPerMin(float) {}
-float ClientGameLogic::getTicketLossAtEndPerMin() { return 0.0f; }
-void  ClientGameLogic::setTicketLossPerMin(unsigned int, float) {}
-float ClientGameLogic::getTicketLossPerMin(unsigned int) { return 0.0f; }
-
- 
-TicketHistory& ClientGameLogic::getTicketHistory()
-{
-    return m_ticketHistory;
-}
-
-void ClientGameLogic::setTicketHistory(const TicketHistory& history)
-/* RECON: different 33:28727 */ {
-    m_ticketHistory.tickets = history.tickets;              
-}
-
- 
-
- 
 void ClientGameLogic::playEffect(Vec3, const world::IObjectTemplate*, Vec3) /* RECON: different 33:37647 */ {}
-
-bool ClientGameLogic::giveDamage(world::IObject*, float, world::IPlayer*,
-                                 std::list<WeakPtr<world::IPlayer> >*,
-                                 world::IObject*, int, world::IObject*,
-                                 world::IObject*, Vec3, Vec3, int, bool, bool, bool)
-/* RECON: unverified */ {
-    return false;
-}
-
 bool ClientGameLogic::giveDamage(world::IObject*, float, world::IPlayer*,
                                  std::list<WeakPtr<world::IPlayer> >*,
                                  int, world::IObject*, world::IObject*,
@@ -308,8 +272,6 @@ bool ClientGameLogic::giveDamage(world::IObject*, float, world::IPlayer*,
 {
     return false;
 }
-
- 
 void ClientGameLogic::handleExplosion(Vec3 position, float a, int b, float c, world::IPlayer* player,
                                       world::IArmorGLComp* armor, int d, world::IObject* e,
                                       world::IObject* f, float g, world::IObject* h,
@@ -317,10 +279,6 @@ void ClientGameLogic::handleExplosion(Vec3 position, float a, int b, float c, wo
 /* RECON: different 33:15275 */ {
     world::GameLogicExplosion::clientHandleExplosion(position, a, b, c, player, armor, d, e, f, g, h, i, j, k, l);
 }
-
- 
- 
- 
 void ClientGameLogic::handlePickup(world::IObject* item, world::IPlayer* player, world::IObject* container, bool)
 {
     world::IItemContainerObject* c = 0;
@@ -328,7 +286,6 @@ void ClientGameLogic::handlePickup(world::IObject* item, world::IPlayer* player,
         c = static_cast<world::IItemContainerObject*>(container->queryInterface(world::IID_IItemContainerObject));
     c->handlePickupOnItem(player, item);                    
 }
-
 void ClientGameLogic::handleDrop(world::IObject* item, world::IPlayer* player, world::IObject* container, bool)
 {
     world::IItemContainerObject* c = 0;
@@ -336,10 +293,6 @@ void ClientGameLogic::handleDrop(world::IObject* item, world::IPlayer* player, w
         c = static_cast<world::IItemContainerObject*>(container->queryInterface(world::IID_IItemContainerObject));
     c->handleDropOnItem(player, item);                      
 }
-
- 
- 
-
 bool ClientGameLogic::handleCollisionForProjectile(world::IObject* projectile, world::IObject* hitObject,
                                                    const Vec3& velocity, const Vec3& normal,
                                                    const Vec3& collisionOffset, int materialA, int materialB,
@@ -397,8 +350,6 @@ bool ClientGameLogic::handleCollisionForProjectile(world::IObject* projectile, w
     }
     return true;
 }
-
- 
 bool ClientGameLogic::handleCollisionForReplenisher(bool, world::IObject* projectile, world::IObject* hitObject,
                                                     const Vec3& velocity, const Vec3& normal,
                                                     const Vec3& collisionOffset, int materialA, int materialB)
@@ -457,10 +408,6 @@ bool ClientGameLogic::handleCollisionForReplenisher(bool, world::IObject* projec
     gp->ricochet(collisionOffset, velocity, normal, 0.0f);
     return true;
 }
-
- 
- 
- 
 bool ClientGameLogic::handleCollisionForResurrecter(world::IObject* projectile, world::IObject* hitObject,
                                                     float, float, const Vec3& velocity, const Vec3& normal,
                                                     const Vec3& collisionOffset, int materialA, int materialB)
@@ -518,25 +465,18 @@ bool ClientGameLogic::handleCollisionForResurrecter(world::IObject* projectile, 
     gp->ricochet(collisionOffset, velocity, normal, 0.0f);
     return false;
 }
-
 void ClientGameLogic::handleCollision(world::IObject*, world::IObject*, const Vec3&, const Vec3&, const Vec3&,
                                       int, int, world::CollisionFaceInfo*, world::CollisionFaceInfo*)
 {
 }
-
- 
- 
 const std::vector<world::IObject*>& ClientGameLogic::spawnMultipleObjects(const world::IObjectTemplate*, int)
 /* RECON: different 33:20069 */ {
     static const std::vector<world::IObject*> dummy;
     return dummy;
 }
-
-
 world::IObject* ClientGameLogic::spawnObject(const std::string&, Vec3, Vec3, int) { return 0; }
 world::IObject* ClientGameLogic::spawnObject(const world::IObjectTemplate*, Vec3, Vec3, int) { return 0; }
 
- 
  
 void ClientGameLogic::checkPlayerTriggers(world::IPlayer* player, world::IObject* vehicle,
                                           io::PlayerInput input, bool flag)
@@ -595,38 +535,32 @@ void ClientGameLogic::checkPlayerTriggers(world::IPlayer* player, world::IObject
     }
 }
 
- 
 bool ClientGameLogic::getHasPendingExit()
 {
     return m_pendingExitTick + 60 > WorldPref::getTickCount();
 }
 
+ 
+
+ 
 void ClientGameLogic::clearPendingExit()
 {
     m_pendingExitTick = 0;
     m_lastExitClearedTick = WorldPref::getTickCount();
 }
 
+bool ClientGameLogic::giveDamage(world::IObject*, float, world::IPlayer*,
+                                 std::list<WeakPtr<world::IPlayer> >*,
+                                 world::IObject*, int, world::IObject*,
+                                 world::IObject*, Vec3, Vec3, int, bool, bool, bool)
+/* RECON: unverified */ {
+    return false;
+}
+
 void ClientGameLogic::createObject(std::string)
 {
 }
 
- 
- 
-void ClientGameLogic::toggleLocalFreeCamera()
-/* RECON: unverified 33:50131 */ {
-    world::IPlayer* const local = world::playerManager->getLocalHumanPlayer();    
-    if (!local)
-        return;
-    local->toggleFreeCameraEnabled();                                     
-    GameEvent* event = new ToggleFreeCameraEvent();                       
-    game->sendGameEvent(local->getId(), event);                           
-    world::IObject* const vehicle = local->getVehicle();                  
-    const Mat4& transform = vehicle->getAbsoluteTransformation();         
-    local->getFreeCamera()->setAbsoluteTransformation(transform);         
-}
-
- 
  
 void ClientGameLogic::handleEvent(EventCategory category, unsigned int id, EventNode* node, void* data)
 /* RECON: different 33:53651 */ {
@@ -669,6 +603,72 @@ void ClientGameLogic::handleEvent(EventCategory category, unsigned int id, Event
     }
     GameLogic::handleEvent(category, id, node, data);
 }
+
+ 
+ 
+ 
+void ClientGameLogic::toggleLocalFreeCamera()
+/* RECON: unverified 33:50131 */ {
+    world::IPlayer* const local = world::playerManager->getLocalHumanPlayer();    
+    if (!local)
+        return;
+    local->toggleFreeCameraEnabled();                                     
+    GameEvent* event = new ToggleFreeCameraEvent();                       
+    game->sendGameEvent(local->getId(), event);                           
+    world::IObject* const vehicle = local->getVehicle();                  
+    const Mat4& transform = vehicle->getAbsoluteTransformation();         
+    local->getFreeCamera()->setAbsoluteTransformation(transform);         
+}
+
+TicketHistory& ClientGameLogic::getTicketHistory()
+{
+    return m_ticketHistory;
+}
+
+ 
+ 
+
+void ClientGameLogic::setTicketHistory(const TicketHistory& history)
+/* RECON: different 33:28727 */ {
+    m_ticketHistory.tickets = history.tickets;              
+}
+
+ 
+void  ClientGameLogic::setTicketState(unsigned int, int) {}
+
+ 
+ 
+ 
+int   ClientGameLogic::getTicketState(unsigned int) { return 0; }
+
+void  ClientGameLogic::setDefaultNumberOfTickets(unsigned int, unsigned int) {}
+
+ 
+ 
+unsigned int ClientGameLogic::getDefaultNumberOfTickets(unsigned int) { return 0; }
+
+
+void  ClientGameLogic::setDefaultNumberOfTicketsEx(unsigned int, unsigned int, unsigned int) {}
+unsigned int ClientGameLogic::getDefaultNumberOfTicketsEx(unsigned int, unsigned int) { return 0; }
+
+ 
+ 
+void  ClientGameLogic::setDefaultTimeToNextAIWave(float) {}
+
+ 
+float ClientGameLogic::getDefaultTimeToNextAIWave() { return 0.0f; }
+
+void  ClientGameLogic::setTicketLossAtEndPerMin(float) {}
+
+float ClientGameLogic::getTicketLossAtEndPerMin() { return 0.0f; }
+
+ 
+ 
+void  ClientGameLogic::setTicketLossPerMin(unsigned int, float) {}
+
+ 
+ 
+float ClientGameLogic::getTicketLossPerMin(unsigned int) { return 0.0f; }
 
 }  
 }  

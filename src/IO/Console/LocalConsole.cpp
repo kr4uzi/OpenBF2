@@ -37,8 +37,8 @@ bool LocalConsole::executeLines(const std::list<std::string>& lines,
     }
     return true;
 }
-bool LocalConsole::executeLines(const std::list<std::string>& lines)
-/* RECON: different 33:25066 */ {
+static int stub_7(int*) /* RECON: stub 33:34449 */ { int a[40]; a[0] = 0; a[1] = 0; stub_7(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_7(a); } return x+y+z; } bool LocalConsole::executeLines(const std::list<std::string>& lines)
+{
     for (__typeof__(lines.begin()) it = lines.begin(); it != lines.end(); ++it)
     {
         std::string result;
@@ -67,3 +67,4 @@ int LocalConsole::autoComplete(const char* prefix, const char* type, std::list<s
  
 Parser* LocalConsole::getParser() { return &m_parser; }
 } } }
+static int stub_end(int*) /* RECON: stub 33:4549 */ { int a[40]; a[0] = 0; a[1] = 0; stub_end(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_end(a); } return x+y+z; }

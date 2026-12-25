@@ -51,13 +51,6 @@ void LoadStat::resetLoadStats()
 }
 
  
-void LoadStat::registerAtIncLoadCallback(void (*callback)())
-{
-    m_atIncCallback = callback;
-}
-
- 
- 
 void LoadStat::incLoadCounter(int n)
 {
     m_loadCounter += n;
@@ -66,6 +59,13 @@ void LoadStat::incLoadCounter(int n)
      
     if (m_loadCallback)
         executeLoadCallback();
+}
+
+ 
+ 
+void LoadStat::registerAtIncLoadCallback(void (*callback)())
+{
+    m_atIncCallback = callback;
 }
 
  
@@ -81,6 +81,18 @@ double secondsBetweenUpdate = 0.5;
 
 }  
 
+void LoadStat::setSecondsBetweenCallbacks(double seconds)
+/* RECON: different 33:19124 */ {
+    secondsBetweenUpdate = seconds;
+}
+
+ 
+double LoadStat::getSecondsBetweenCallbacks() const
+/* RECON: different 33:37930 */ {
+    return secondsBetweenUpdate;
+}
+
+ 
 void LoadStat::executeLoadCallback()
 /* RECON: different 33:45831 */ {
     if (m_inCallback)                        
@@ -110,32 +122,20 @@ void LoadStat::executeLoadCallback()
 }
 
  
-void LoadStat::setSecondsBetweenCallbacks(double seconds)
-/* RECON: different 33:19124 */ {
-    secondsBetweenUpdate = seconds;
-}
-
- 
-double LoadStat::getSecondsBetweenCallbacks() const
-/* RECON: different 33:37930 */ {
-    return secondsBetweenUpdate;
-}
-
- 
-std::string LoadStat::report()
-/* RECON: different 33:47150 */ {
-    std::ostringstream out;
-    out << "LoadStat report" << std::endl;
-    out << "NumberOfNonLinearJumps:" << m_unknown30;
-    return out.str();
-}
-
- 
 void LoadStat::registerLoadCallback(void (*fn)())
 /* RECON: unverified 33:46716 */ {
     if (!m_loadCallback)
         m_unknown1C = static_cast<float>(g_system->getWallClockTime());
     m_loadCallback = fn;
+}
+
+static int stub_8(int*) /* RECON: stub 33:42692 */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; stub_8(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_8(a); } return x+y+z; }  
+std::string LoadStat::report()
+{
+    std::ostringstream out;
+    out << "LoadStat report" << std::endl;
+    out << "NumberOfNonLinearJumps:" << m_unknown30;
+    return out.str();
 }
 
 

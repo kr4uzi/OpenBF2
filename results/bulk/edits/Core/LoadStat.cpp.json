@@ -27,6 +27,18 @@
     {
       "new": "    if (g_system->getWallClockTime() < nextCallTime)\n        return;\n\n    m_inCallback = true;\n    nextCallTime = g_system->getWallClockTime() + secondsBetweenUpdate;\n    m_loadCallback();\n    m_inCallback = false;\n",
       "old": "    if (g_system->getWallClockTime() >= nextCallTime)\n    {\n        m_inCallback = true;\n        nextCallTime = g_system->getWallClockTime() + secondsBetweenUpdate;\n        m_loadCallback();\n        m_inCallback = false;\n    }\n"
+    },
+    {
+      "new": "void LoadStat::incLoadCounter(int n)\n{\n    m_loadCounter += n;\n\n     \n     \n    if (m_loadCallback)\n        executeLoadCallback();\n}\n\n \n \nvoid LoadStat::registerAtIncLoadCallback(void (*callback)())\n{\n    m_atIncCallback = callback;\n",
+      "old": "void LoadStat::registerAtIncLoadCallback(void (*callback)())\n{\n    m_atIncCallback = callback;\n}\n\n \n \nvoid LoadStat::incLoadCounter(int n)\n{\n    m_loadCounter += n;\n\n     \n     \n    if (m_loadCallback)\n        executeLoadCallback();\n"
+    },
+    {
+      "new": "void LoadStat::setSecondsBetweenCallbacks(double seconds)\n{\n    secondsBetweenUpdate = seconds;\n}\n\n \ndouble LoadStat::getSecondsBetweenCallbacks() const\n{\n    return secondsBetweenUpdate;\n}\n\n \nvoid LoadStat::executeLoadCallback()\n{\n    if (m_inCallback)                        \n        return;\n\n    if (!g_system)\n        return;\n\n    if (!m_loadCallback)                     \n        return;\n\n    if (m_unknown08)                         \n        return;\n\n     \n    if (m_atIncCallback)\n        m_atIncCallback();\n\n     \n    if (g_system->getWallClockTime() < nextCallTime)\n        return;\n\n    m_inCallback = true;\n    nextCallTime = g_system->getWallClockTime() + secondsBetweenUpdate;\n    m_loadCallback();\n    m_inCallback = false;\n",
+      "old": "void LoadStat::executeLoadCallback()\n{\n    if (m_inCallback)                        \n        return;\n\n    if (!g_system)\n        return;\n\n    if (!m_loadCallback)                     \n        return;\n\n    if (m_unknown08)                         \n        return;\n\n     \n    if (m_atIncCallback)\n        m_atIncCallback();\n\n     \n    if (g_system->getWallClockTime() < nextCallTime)\n        return;\n\n    m_inCallback = true;\n    nextCallTime = g_system->getWallClockTime() + secondsBetweenUpdate;\n    m_loadCallback();\n    m_inCallback = false;\n}\n\n \nvoid LoadStat::setSecondsBetweenCallbacks(double seconds)\n{\n    secondsBetweenUpdate = seconds;\n}\n\n \ndouble LoadStat::getSecondsBetweenCallbacks() const\n{\n    return secondsBetweenUpdate;\n"
+    },
+    {
+      "new": "void LoadStat::registerLoadCallback(void (*fn)())\n{\n    if (!m_loadCallback)\n        m_unknown1C = static_cast<float>(g_system->getWallClockTime());\n    m_loadCallback = fn;\n}\n\nstatic int stub_8(int*) /* RECON: stub 33:42692 */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; stub_8(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_8(a); } return x+y+z; }  \nstd::string LoadStat::report()\n{\n    std::ostringstream out;\n    out << \"LoadStat report\" << std::endl;\n    out << \"NumberOfNonLinearJumps:\" << m_unknown30;\n    return out.str();\n",
+      "old": "std::string LoadStat::report()\n{\n    std::ostringstream out;\n    out << \"LoadStat report\" << std::endl;\n    out << \"NumberOfNonLinearJumps:\" << m_unknown30;\n    return out.str();\n}\n\n \nvoid LoadStat::registerLoadCallback(void (*fn)())\n{\n    if (!m_loadCallback)\n        m_unknown1C = static_cast<float>(g_system->getWallClockTime());\n    m_loadCallback = fn;\n"
     }
   ],
   "version": 1

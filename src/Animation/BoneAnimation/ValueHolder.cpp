@@ -19,23 +19,13 @@ const char* const kValueHoldersFile = "Objects/Soldiers/Common/Animations/ValueH
 }
  
 
-ValueHolder::ValueHolder()
-    : min(0.0f)
-    , max(0.0f)
-    , normal(0.0f)
-    , stopOnMessage(0)
-    , passOnMessage(0)
-{
-}
-
-
 ValueHolderManager::ValueHolderManager()
     : m_activeValueHolder(0)
     , m_valueHoldersLoaded(false)
 {
 }
 
- 
+
 ValueHolderManager::~ValueHolderManager()
 /* RECON: different 33:11880 33:46262 */ {
     for (std::map<std::string, ValueHolder*, hfe::NoCaseStringCompare>::iterator it =
@@ -48,15 +38,6 @@ ValueHolderManager::~ValueHolderManager()
 }
 
  
-const std::string& ValueHolderManager::getFilename()
-/* RECON: unverified */ {
-    static const std::string s_filename(kValueHoldersFile);
-    return s_filename;
-}
-
-
- 
-
 void ValueHolderManager::loadValueHolders()
 /* RECON: different 33:58838 */ {
     if (m_valueHoldersLoaded)
@@ -74,8 +55,14 @@ void ValueHolderManager::loadValueHolders()
     hfe::io::mainConsole->setUseRelativePaths(wasRelative);
 }
 
-
  
+const std::string& ValueHolderManager::getFilename()
+/* RECON: unverified */ {
+    static const std::string s_filename(kValueHoldersFile);
+    return s_filename;
+}
+
+
  
 
 void ValueHolderManager::saveValueHolders()
@@ -96,6 +83,7 @@ void ValueHolderManager::saveValueHolders()
 
 
  
+ 
 
 ValueHolder* ValueHolderManager::createValueHolder(const std::string& name)
 {
@@ -109,16 +97,9 @@ ValueHolder* ValueHolderManager::createValueHolder(const std::string& name)
     return holder;
 }
 
- 
-ValueHolder* ValueHolderManager::get(const std::string& name)
-{
-    std::map<std::string, ValueHolder*, hfe::NoCaseStringCompare>::iterator it =
-        m_valueHolders.find(name);
-    return it == m_valueHolders.end() ? 0 : it->second;
-}
 
  
- 
+
 void ValueHolderManager::setActiveByName(const std::string& name)
 {
     m_activeValueHolder = get(name);
@@ -130,9 +111,16 @@ const std::string& ValueHolderManager::getActiveByName()
     return findName(m_activeValueHolder);
 }
 
+ 
+ 
+ValueHolder* ValueHolderManager::get(const std::string& name)
+{
+    std::map<std::string, ValueHolder*, hfe::NoCaseStringCompare>::iterator it =
+        m_valueHolders.find(name);
+    return it == m_valueHolders.end() ? 0 : it->second;
+}
 
  
-
 const std::string& ValueHolderManager::findName(ValueHolder* holder)
 /* RECON: different 33:33644 */ {
     static const std::string s_notFound("ValueHolder not found");
@@ -149,17 +137,8 @@ const std::string& ValueHolderManager::findName(ValueHolder* holder)
     return s_notFound;
 }
 
+
  
-void ValueHolder::makeScript(hfe::io::IStream* stream)
-/* RECON: different 33:52815 */ {
-    std::ostringstream output;
-    output << "AnimationSystem.createValueHolder " << valueHolderManager->findName(this) << std::endl;
-    output << "AnimationValueHolder.values " << min << " " << normal << " " << max << std::endl;
-    if (passOnMessage) output << "AnimationValueHolder.passOnMessage " << passOnMessage << std::endl;
-    if (stopOnMessage) output << "AnimationValueHolder.stopOnMessage " << stopOnMessage << std::endl;
-    const std::string text = output.str();
-    stream->write(text.c_str(), static_cast<unsigned int>(text.size()));
-}
 
 std::string ValueHolderManager::listValueHolders() const
 /* RECON: different 33:42083 */ {
@@ -169,5 +148,27 @@ std::string ValueHolderManager::listValueHolders() const
     return output.str();
 }
 
+ 
+ValueHolder::ValueHolder()
+    : min(0.0f)
+    , max(0.0f)
+    , normal(0.0f)
+    , stopOnMessage(0)
+    , passOnMessage(0)
+{
+}
+
+void ValueHolder::makeScript(hfe::io::IStream* stream)
+/* RECON: unverified 33:52815 */ {
+    std::ostringstream output;
+    output << "AnimationSystem.createValueHolder " << valueHolderManager->findName(this) << std::endl;
+    output << "AnimationValueHolder.values " << min << " " << normal << " " << max << std::endl;
+    if (passOnMessage) output << "AnimationValueHolder.passOnMessage " << passOnMessage << std::endl;
+    if (stopOnMessage) output << "AnimationValueHolder.stopOnMessage " << stopOnMessage << std::endl;
+    const std::string text = output.str();
+    stream->write(text.c_str(), static_cast<unsigned int>(text.size()));
+}
+
 }  
 }  
+static int stub_end(int*) /* RECON: stub 33:3292 */ { int a[40]; a[0] = 0; a[1] = 0; stub_end(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_end(a); } return x+y+z; }

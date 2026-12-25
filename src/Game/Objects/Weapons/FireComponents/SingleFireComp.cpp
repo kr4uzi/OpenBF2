@@ -107,6 +107,27 @@ SingleFireComp::SingleFireComp(SingleFireCompTemplate* objectTemplate)
 SingleFireComp::~SingleFireComp()
 /* RECON: different 33:20603 33:44203 33:59195 */ {
 }
+static int stub_9(int*) /* RECON: stub 33:59195 */ { int a[40]; a[0] = 0; a[1] = 0; stub_9(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_9(a); } return x+y+z; }
+bool SingleFireComp::preUpdate()
+{
+    if (FireComp::preUpdate())
+        return true;
+
+    if (m_waitingForFireLaunchDelay)
+    {
+        const unsigned int startedAt = m_fireLaunchDelayStartedAtTick;
+        const unsigned int completesAt = startedAt
+            + static_cast<unsigned int>(m_singleFireTemplate->getFireLaunchDelayInTicks());
+        if (completesAt < static_cast<unsigned int>(WorldPref::getTickCount()))
+        {
+            m_fireLaunchDelayPending = false;
+            m_waitingForFireLaunchDelay = false;
+            setFireState(static_cast<FireState>(4));
+            return true;
+        }
+    }
+    return false;
+}
 
 void SingleFireComp::addRef()
 {
@@ -118,6 +139,8 @@ int SingleFireComp::getRef()
     return m_refCount;
 }
 
+ 
+ 
 int SingleFireComp::release()
 /* RECON: different 33:63429 */ {
     const int remaining = m_refCount - 1;
@@ -140,29 +163,6 @@ void* SingleFireComp::queryInterface(unsigned int iid) const
             const_cast<SingleFireComp*>(this));
     }
     return 0;
-}
-
- 
- 
-bool SingleFireComp::preUpdate()
-/* RECON: different 33:48366 */ {
-    if (FireComp::preUpdate())
-        return true;
-
-    if (m_waitingForFireLaunchDelay)
-    {
-        const unsigned int startedAt = m_fireLaunchDelayStartedAtTick;
-        const unsigned int completesAt = startedAt
-            + static_cast<unsigned int>(m_singleFireTemplate->getFireLaunchDelayInTicks());
-        if (completesAt < static_cast<unsigned int>(WorldPref::getTickCount()))
-        {
-            m_fireLaunchDelayPending = false;
-            m_waitingForFireLaunchDelay = false;
-            setFireState(static_cast<FireState>(4));
-            return true;
-        }
-    }
-    return false;
 }
 
  
@@ -396,9 +396,9 @@ void SingleFireComp::enable()
     event.ticks = 0;
     handleTimeEventAction(event);
 }
-
+static int stub_20(int*) /* RECON: stub 33:65712 */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; stub_20(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_20(a); } return x+y+z; }
 int SingleFireComp::fire(bool, int)
-/* RECON: different 33:62727 */ {
+{
     m_signalFire = false;
     m_signalComplete = false;
     m_firedProjectiles.erase(m_firedProjectiles.begin(), m_firedProjectiles.end());
@@ -459,7 +459,7 @@ void SingleFireComp::disableTimeEvents()
     m_enabledTimeEventActions[1] = false;
     m_enabledTimeEventActions[2] = false;
 }
-
+static int stub_23(int*) /* RECON: stub 33:43760 */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; stub_23(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_23(a); } return x+y+z; }
 void SingleFireComp::fireComplete(unsigned int tick)
 {
     firearm()->getPlayer();
@@ -468,7 +468,7 @@ void SingleFireComp::fireComplete(unsigned int tick)
 }
 
 void SingleFireComp::fireCompleteUpdateStates()
-/* RECON: different 33:41440 */ {
+{
     m_fireCompleteAtTick = 0;
     m_waitingForFireLaunchDelay = false;
     enableTimeEvents(WTFireComplete);
@@ -525,68 +525,11 @@ SingleFireCompTemplate::SingleFireCompTemplate()
     , m_onlyFireWhenProne(false)
     , m_hideLod(0)
     , m_dropLod(0)
-/* RECON: different 33:57503 */ {
+{
 }
 
  
  
-SingleFireCompTemplate::~SingleFireCompTemplate()
-/* RECON: different 33:13771 33:33409 */ {
-}
-
-void SingleFireCompTemplate::addRef()
-{
-    ++m_refCount;
-}
-
-int SingleFireCompTemplate::getRef()
-{
-    return m_refCount;
-}
-
-int SingleFireCompTemplate::release()
-/* RECON: different 33:13482 */ {
-    const int remaining = m_refCount - 1;
-    const bool last = m_refCount == 1;
-    m_refCount = remaining;
-    if (last && this)
-        delete this;
-    return remaining;
-}
-
-void* SingleFireCompTemplate::queryInterface(unsigned int iid) const
-/* RECON: different 33:30029 */ {
-    if (iid == IID_IBase
-        || iid == IID_IObjectTemplateComponent
-        || iid == IID_IWeaponCompTemplate)
-    {
-        return const_cast<SingleFireCompTemplate*>(this);
-    }
-    if (iid == io::IID_IConsoleSaveable)
-    {
-        return static_cast<io::IConsoleSaveable*>(
-            const_cast<SingleFireCompTemplate*>(this));
-    }
-    return 0;
-}
-
-unsigned int SingleFireCompTemplate::getClassID() const
-{
-    return CID_SingleFireCompTemplate;
-}
-
-void* SingleFireCompTemplate::queryImplementation(unsigned int classId)
-/* RECON: different 33:66526 */ {
-    if (classId == CID_SingleFireCompTemplate || classId == CID_FireCompTemplate)
-        return this;
-    return 0;
-}
-
-IObjectComponent* SingleFireCompTemplate::createComponent()
-{
-    return new SingleFireComp(this);
-}
-
 void SingleFireCompTemplate::addWeaponTimeEvent(WeaponTrigger trigger,
                                                  WeaponAction action,
                                                  float value)
@@ -628,12 +571,12 @@ float SingleFireCompTemplate::getWeaponTimeEventValue(WeaponAction action,
 }
 
 void SingleFireCompTemplate::setDropWeaponAfterFiringDelay(float value)
-/* RECON: different 33:50946 */ {
+{
     addWeaponTimeEvent(WTPostFire, WADrop, value);
 }
 
 void SingleFireCompTemplate::setHideWeaponAfterFiringDelay(float value)
-/* RECON: different 33:42675 */ {
+{
     addWeaponTimeEvent(WTPostFire, WAHide, value);
 }
 
@@ -643,17 +586,17 @@ void SingleFireCompTemplate::setShowWeaponAfterReloadDelay(float value)
 }
 
 void SingleFireCompTemplate::setHideWeaponAfterReloadDelay(float value)
-/* RECON: different 33:18999 */ {
+{
     addWeaponTimeEvent(WTReload, WAHide, value);
 }
 
 void SingleFireCompTemplate::setDropWeaponAfterReloadDelay(float value)
-/* RECON: different 33:25571 */ {
+{
     addWeaponTimeEvent(WTReload, WADrop, value);
 }
 
 float SingleFireCompTemplate::getDropWeaponAfterFiringDelay()
-/* RECON: different 33:57630 */ {
+{
     return getWeaponTimeEventValue(WADrop, WTPostFire);
 }
 
@@ -663,18 +606,23 @@ float SingleFireCompTemplate::getHideWeaponAfterFiringDelay()
 }
 
 float SingleFireCompTemplate::getShowWeaponAfterReloadDelay()
-/* RECON: different 33:47660 */ {
+{
     return getWeaponTimeEventValue(WAShow, WTReload);
 }
 
 float SingleFireCompTemplate::getHideWeaponAfterReloadDelay()
-/* RECON: different 33:54222 */ {
+{
     return getWeaponTimeEventValue(WAHide, WTReload);
 }
 
 float SingleFireCompTemplate::getDropWeaponAfterReloadDelay()
-/* RECON: different 33:26274 */ {
+{
     return getWeaponTimeEventValue(WADrop, WTReload);
+}
+
+IObjectComponent* SingleFireCompTemplate::createComponent()
+{
+    return new SingleFireComp(this);
 }
 
 bool SingleFireCompTemplate::makeScript(io::IStream* stream)
@@ -717,6 +665,58 @@ bool SingleFireCompTemplate::makeScript(io::IStream* stream)
 
     const std::string text = script.str();
     return stream->write(text.c_str(), static_cast<unsigned int>(text.length())) == text.length();
+}
+
+void SingleFireCompTemplate::addRef()
+{
+    ++m_refCount;
+}
+
+int SingleFireCompTemplate::getRef()
+{
+    return m_refCount;
+}
+
+SingleFireCompTemplate::~SingleFireCompTemplate()
+/* RECON: different 33:13771 33:33409 */ {
+}
+
+int SingleFireCompTemplate::release()
+/* RECON: different 33:13482 */ {
+    const int remaining = m_refCount - 1;
+    const bool last = m_refCount == 1;
+    m_refCount = remaining;
+    if (last && this)
+        delete this;
+    return remaining;
+}
+
+void* SingleFireCompTemplate::queryInterface(unsigned int iid) const
+/* RECON: different 33:30029 */ {
+    if (iid == IID_IBase
+        || iid == IID_IObjectTemplateComponent
+        || iid == IID_IWeaponCompTemplate)
+    {
+        return const_cast<SingleFireCompTemplate*>(this);
+    }
+    if (iid == io::IID_IConsoleSaveable)
+    {
+        return static_cast<io::IConsoleSaveable*>(
+            const_cast<SingleFireCompTemplate*>(this));
+    }
+    return 0;
+}
+
+void* SingleFireCompTemplate::queryImplementation(unsigned int classId)
+/* RECON: different 33:66526 */ {
+    if (classId == CID_SingleFireCompTemplate || classId == CID_FireCompTemplate)
+        return this;
+    return 0;
+}
+
+unsigned int SingleFireCompTemplate::getClassID() const
+{
+    return CID_SingleFireCompTemplate;
 }
 
 }  

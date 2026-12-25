@@ -7,6 +7,14 @@
     {
       "new": "    int value = std::atoi(number.c_str());\n    return value;\n}\n",
       "old": "    return std::atoi(number.c_str());\n}\n"
+    },
+    {
+      "new": "static int stub_6(int*) /* RECON: stub 33:26416 */ { int a[40]; a[0] = 0; stub_6(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_6(a); } return x+y+z; }  \nlong long Tokenizer::getInt64Number(Token& token)\n",
+      "old": " \nlong long Tokenizer::getInt64Number(Token& token)\n"
+    },
+    {
+      "new": "Tokenizer::Tokenizer()\n{\n}\n\n \nTokenizer::~Tokenizer()\n{\n    clean();\n}\n\n \n \nvoid Tokenizer::clean()\n{\n    m_fileName = '\\0';\n    m_tokens.resize(0);\n    m_count = 0;\n}\n\n \nfloat Tokenizer::getNumber(Token& token)\n{\n    std::string number(token.text.c_str());\n    ++token;\n    if (number == \"-\" || number == \"+\")\n    {\n        number += token.text.c_str();\n        ++token;\n    }\n    if (std::strcmp(token.text.c_str(), \".\") == 0)\n    {\n        ++token;\n        number += std::string(\".\") + token.text.c_str();\n        ++token;\n    }\n    return static_cast<float>(std::atof(number.c_str()));\n}\n\nstatic int stub_11(int*) /* RECON: stub 33:50698 */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; a[3] = 0; a[4] = 0; stub_11(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_11(a); } return x+y+z; }  \nint Tokenizer::getIntNumber(Token& token)\n{\n    std::string number(token.text.c_str());\n    ++token;\n    if (number == \"-\" || number == \"+\")\n    {\n        number += token.text.c_str();\n        ++token;\n    }\n    int value = std::atoi(number.c_str());\n    return value;\n",
+      "old": "float Tokenizer::getNumber(Token& token)\n{\n    std::string number(token.text.c_str());\n    ++token;\n    if (number == \"-\" || number == \"+\")\n    {\n        number += token.text.c_str();\n        ++token;\n    }\n    if (std::strcmp(token.text.c_str(), \".\") == 0)\n    {\n        ++token;\n        number += std::string(\".\") + token.text.c_str();\n        ++token;\n    }\n    return static_cast<float>(std::atof(number.c_str()));\n}\n\n \nint Tokenizer::getIntNumber(Token& token)\n{\n    std::string number(token.text.c_str());\n    ++token;\n    if (number == \"-\" || number == \"+\")\n    {\n        number += token.text.c_str();\n        ++token;\n    }\n    int value = std::atoi(number.c_str());\n    return value;\n}\n\n \n \nTokenizer::Tokenizer()\n{\n}\n\n \nTokenizer::~Tokenizer()\n{\n    clean();\n}\n\n \nvoid Tokenizer::clean()\n{\n    m_fileName = '\\0';\n    m_tokens.resize(0);\n    m_count = 0;\n"
     }
   ],
   "version": 1

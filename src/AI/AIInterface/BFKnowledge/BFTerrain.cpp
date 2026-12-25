@@ -39,29 +39,8 @@ inline float clampValue(float value, float low, float high)
 }
 
  
-IAITerrain::IAITerrain()
-/* RECON: different 33:19722 33:42838 */ {
-    if (!CommonSingletonServer::m_iaiTerrain)
-    {
- 
-        classManager->registerSimpleSingleton(std::string("IAITerrain"), this);
-        BFSingletonServer::updateStaticMethods();
-    }
-}
-
-IAITerrain::~IAITerrain()
-/* RECON: unverified 33:19660 33:34372 33:57520 */ {
-    if (CommonSingletonServer::m_iaiTerrain == this)
-    {
-         
-        classManager->unregisterSimpleSingleton(std::string("IAITerrain"));
-        BFSingletonServer::updateStaticMethods();
-    }
-}
-
- 
 BFTerrain::BFTerrain()
-/* RECON: different 33:15767 33:39099 */ {
+/* RECON: unverified 33:15767 33:39099 */ {
     m_heightmapCluster = classManager->getSingleton(std::string("HeightmapCluster"));
 
     m_worldSizeX = static_cast<world::IHeightmapCluster*>(m_heightmapCluster)->getHeightmapSize();
@@ -78,8 +57,6 @@ BFTerrain::~BFTerrain()
 }
 
  
-
- 
 float BFTerrain::getHeight(float x, float z) const
 {
      
@@ -87,8 +64,31 @@ float BFTerrain::getHeight(float x, float z) const
                ->getHeightInWorldCoords(x, z));
 }
 
+IAITerrain::IAITerrain()
+/* RECON: different 33:19722 33:42838 */ {
+    if (!CommonSingletonServer::m_iaiTerrain)
+    {
  
+        classManager->registerSimpleSingleton(std::string("IAITerrain"), this);
+        BFSingletonServer::updateStaticMethods();
+    }
+}
+
  
+
+ 
+IAITerrain::~IAITerrain()
+/* RECON: unverified 33:19660 33:34372 33:57520 */ {
+    if (CommonSingletonServer::m_iaiTerrain == this)
+    {
+         
+        classManager->unregisterSimpleSingleton(std::string("IAITerrain"));
+        BFSingletonServer::updateStaticMethods();
+    }
+}
+
+ 
+static int stub_7(int*) /* RECON: stub 33:50106 */ { int a[40]; a[0] = 0; a[1] = 0; stub_7(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_7(a); } return x+y+z; }  
 TerrainAltitudeScalar BFTerrain::getAltitude(const Vec3& position) const
 {
 #if DEDICATED && !defined(_MSC_VER)
@@ -118,7 +118,7 @@ float BFTerrain::getTerrainAltitude(float x, float z) const
 
  
 unsigned char BFTerrain::getMaterial(float  , float  ) const
-/* RECON: different 33:22184 */ {
+{
     Debug(DebugTypeError, std::string("AI/AIInterface/BFKnowledge/BFTerrain.cpp"), 111, std::string("")) << "Not implemented";
     return 0;
 }
@@ -131,18 +131,11 @@ int BFTerrain::getMaterialToGiveDamage() const
 }
 
  
-bool BFTerrain::isInsideCombatArea(IAIPlayer* player) const
-/* RECON: unverified 33:13677 */ {
-    return CombatAreaManager::getInstance()->isPlayerInside(player->getPlayer());
-}
-
- 
 void BFTerrain::getNormal(float x, float z, Vec3& normal) const
 {
     static_cast<world::IHeightmapCluster*>(m_heightmapCluster)->getNormalInWorldCoords(x, z, normal);
 }
 
- 
  
 float BFTerrain::getHeightAndNormal(float x, float z, Vec3& normal, unsigned char& material) const
 {
@@ -170,6 +163,7 @@ float BFTerrain::getWaterLevel(float x, float z) const
                ->getWaterLevelInWorldCoords(x, z);
 }
 
+ 
  
 float BFTerrain::getSeaWaterLevel() const
 {
@@ -205,17 +199,18 @@ bool BFTerrain::findTerrainPoint(const Vec3& from, const Vec3& direction, float 
 }
 
  
- 
- 
- 
- 
- 
- 
 int BFTerrain::getWorldSizeX() const
 {
     return m_worldSizeX;
 }
 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
 int BFTerrain::getWorldSizeZ() const
 {
     return m_worldSizeZ;
@@ -239,6 +234,11 @@ int BFTerrain::getWorldMaxX() const
 int BFTerrain::getWorldMaxZ() const
 {
     return m_worldMaxZ;
+}
+
+bool BFTerrain::isInsideCombatArea(IAIPlayer* player) const
+/* RECON: unverified 33:13677 */ {
+    return CombatAreaManager::getInstance()->isPlayerInside(player->getPlayer());
 }
 
  

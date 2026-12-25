@@ -173,27 +173,50 @@ SoldierNetworkable::SoldierNetworkable()
 }
 
  
-IBase* SoldierNetworkable::create(unsigned int iid, IBase* outer)
-/* RECON: different 33:38216 */ {
-    if (outer)
-        return 0;
-    SoldierNetworkable* self = new SoldierNetworkable();
-    IBase* result = static_cast<IBase*>(self->queryInterface(iid));
-    if (!result)
-        self->release();
-    return result;
-}
-
- 
- 
 SoldierNetworkable::~SoldierNetworkable()
 {
     if (m_updates)
         delete[] m_updates;
 }
 
+ 
+ 
+bool SoldierNetworkable::init(void* object)
+{
+    m_object = static_cast<world::IObject*>(object);                               
+    m_networkableObject =
+        static_cast<io::INetworkableObject*>(queryInterface(io::IID_INetworkableObject));    
+    m_updates = new UPDATE[4];                                                     
+    return true;
+}
+
+void SoldierNetworkable::reset()
+{
+    if (!m_updates)
+        return;
+    for (unsigned int slot = 0; slot <= 3; ++slot)
+        m_updates[slot].used = 0;
+    io::NetworkableBase::reset();
+}
+bool SoldierNetworkable::getBaseLine(io::BaseLineData& baseLineData)
+/* RECON: different 33:39122 */ {
+    return static_cast<unsigned int>(baseLineData.m_cursor) + 1 < 513;
+}
+unsigned int SoldierNetworkable::getGhostStateMask() const
+{
+    return 0x1950FF;
+}
+
+ 
+ 
 void  SoldierNetworkable::addRef() { ++m_refCount; }
+
+ 
+ 
+ 
 int   SoldierNetworkable::getRef() { return m_refCount; }
+
+ 
 int   SoldierNetworkable::release()
 /* RECON: different 33:38498 */ {
     const bool last = (m_refCount == 1);
@@ -203,7 +226,6 @@ int   SoldierNetworkable::release()
     return r;
 }
 
- 
  
 void* SoldierNetworkable::queryInterface(unsigned int iid) const
 /* RECON: different 33:21230 */ {
@@ -218,42 +240,20 @@ void* SoldierNetworkable::queryInterface(unsigned int iid) const
 }
 
  
- 
- 
-bool SoldierNetworkable::init(void* object)
-{
-    m_object = static_cast<world::IObject*>(object);                               
-    m_networkableObject =
-        static_cast<io::INetworkableObject*>(queryInterface(io::IID_INetworkableObject));    
-    m_updates = new UPDATE[4];                                                     
-    return true;
-}
-
- 
-void SoldierNetworkable::reset()
-{
-    if (!m_updates)
-        return;
-    for (unsigned int slot = 0; slot <= 3; ++slot)
-        m_updates[slot].used = 0;
-    io::NetworkableBase::reset();
-}
-
- 
-bool SoldierNetworkable::getBaseLine(io::BaseLineData& baseLineData)
-/* RECON: different 33:39122 */ {
-    return static_cast<unsigned int>(baseLineData.m_cursor) + 1 < 513;
-}
-
- 
-unsigned int SoldierNetworkable::getGhostStateMask() const
-{
-    return 0x1950FF;
-}
-
 unsigned int SoldierNetworkable::getMinimumBitSize() const
 {
     return 100;
+}
+static int stub_21(int*) /* RECON: stub */ { int a[40]; stub_21(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_21(a); } return x+y+z; }
+IBase* SoldierNetworkable::create(unsigned int iid, IBase* outer)
+{
+    if (outer)
+        return 0;
+    SoldierNetworkable* self = new SoldierNetworkable();
+    IBase* result = static_cast<IBase*>(self->queryInterface(iid));
+    if (!result)
+        self->release();
+    return result;
 }
 
  
@@ -300,27 +300,6 @@ bool SoldierNetworkable::getIsUpdateValid(unsigned int slot)
  
  
  
-bool SoldierNetworkable::findEmbracingIndices(float t, unsigned int* lo, unsigned int* hi) const
-{
-    if (static_cast<unsigned int>(m_count) <= 1u)
-        return false;
-    const unsigned int tail = static_cast<unsigned int>(m_tail);
-    if (m_updates[tail].time > t)
-        return false;
-    *lo = tail;
-    *hi = tail;
-    for (unsigned int step = 1; step < static_cast<unsigned int>(m_count); ++step)
-    {
-        const unsigned int idx = (static_cast<unsigned int>(m_tail) + step) & 3;
-        *hi = idx;
-        if (m_updates[idx].time >= t)
-            return true;
-        *lo = idx;
-    }
-    return false;
-}
-
- 
 void SoldierNetworkable::setSoldierStateHACK()
 {
     world::Soldier* const soldier = static_cast<world::Soldier*>(m_object);
@@ -328,7 +307,6 @@ void SoldierNetworkable::setSoldierStateHACK()
     soldier->updateCameraTransformation();
 }
 
- 
  
 void SoldierNetworkable::setOwnerID(int ownerId)
 /* RECON: different 33:66885 */ {
@@ -349,6 +327,28 @@ void SoldierNetworkable::setOwnerID(int ownerId)
         }
         ++it;
     }
+}
+
+ 
+ 
+bool SoldierNetworkable::findEmbracingIndices(float t, unsigned int* lo, unsigned int* hi) const
+{
+    if (static_cast<unsigned int>(m_count) <= 1u)
+        return false;
+    const unsigned int tail = static_cast<unsigned int>(m_tail);
+    if (m_updates[tail].time > t)
+        return false;
+    *lo = tail;
+    *hi = tail;
+    for (unsigned int step = 1; step < static_cast<unsigned int>(m_count); ++step)
+    {
+        const unsigned int idx = (static_cast<unsigned int>(m_tail) + step) & 3;
+        *hi = idx;
+        if (m_updates[idx].time >= t)
+            return true;
+        *lo = idx;
+    }
+    return false;
 }
 
  
@@ -2127,3 +2127,4 @@ void SoldierNetworkable::setPredictedState(world::Soldier* soldier, const UPDATE
 
 }  
 }  
+static int stub_end(int*) /* RECON: stub 33:2250 */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; a[3] = 0; a[4] = 0; a[5] = 0; a[6] = 0; a[7] = 0; a[8] = 0; a[9] = 0; stub_end(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_end(a); } return x+y+z; }

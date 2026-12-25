@@ -150,9 +150,9 @@ bool BanList::addAddressToBanList(const std::string& address, const std::string&
     m_addressCursor = m_bannedAddresses.begin();
     return true;
 }
-
+static int stub_7(int*) /* RECON: stub 33:39375 */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; stub_7(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_7(a); } return x+y+z; }
 bool BanList::addKeyToBanList(const std::string& key, const std::string& timeText)
-/* RECON: different 33:54418 */ {
+{
     BanInfo parsed;
     if (!parseBanTime(timeText, parsed))
         return false;
@@ -162,17 +162,6 @@ bool BanList::addKeyToBanList(const std::string& key, const std::string& timeTex
     return true;
 }
 
- 
-void BanList::clearBanList()
-{
-    m_bannedAddresses.clear();
-    m_bannedKeys.clear();
-    m_addressCursor = m_bannedAddresses.end();
-    m_keyCursor     = m_bannedKeys.end();
-}
-
- 
- 
  
 bool BanList::removeKeyFromBanList(const std::string& key)
 /* RECON: different 33:11738 */ {
@@ -190,6 +179,7 @@ bool BanList::removeKeyFromBanList(const std::string& key)
 
  
  
+ 
 bool BanList::removeAddressFromBanList(const std::string& address)
 /* RECON: different 33:43890 */ {
     for (BanMap::iterator it = m_bannedAddresses.begin(); it != m_bannedAddresses.end(); ++it)
@@ -202,6 +192,16 @@ bool BanList::removeAddressFromBanList(const std::string& address)
         }
     }
     return false;
+}
+
+ 
+ 
+void BanList::clearBanList()
+{
+    m_bannedAddresses.clear();
+    m_bannedKeys.clear();
+    m_addressCursor = m_bannedAddresses.end();
+    m_keyCursor     = m_bannedKeys.end();
 }
 
  
@@ -298,6 +298,49 @@ bool BanList::isKeyBanned(const std::string& key) const
  
  
  
+bool BanList::isAddressBanned(io::ISocket::Address* address)
+/* RECON: different 33:24174 */ {
+    for (BanMap::const_iterator it = m_bannedAddresses.begin();
+         it != m_bannedAddresses.end(); ++it)
+    {
+        io::ISocket::Address resolved;
+        std::memset(resolved.sockaddr, 0, sizeof(resolved.sockaddr));
+        resolved.length = 16;
+
+        if (!io::UDPSocket::nameToAddress(it->first, &resolved, 0))       
+        {
+            if (io::UDPSocket::equalAddress(address, &resolved))
+                return true;
+        }
+    }
+    return false;
+}
+
+bool BanList::storeBanList()
+/* RECON: different 33:51286 */ {
+    io::IStream* file = io::fileManager->open(
+        banListFile, static_cast<io::FileMode>(0), io::FILEACCESS_2, 0);
+    if (!file)
+        return false;
+
+    std::stringstream text;
+    std::list<std::string> bans;
+    getSimplifiedBanList(bans, false);
+    for (std::list<std::string>::const_iterator it = bans.begin(); it != bans.end(); ++it)
+    {
+        if (it->find("key:") != 0)
+            text << "admin.addAddressToBanList " << *it << std::endl;
+        else
+            text << "admin.addKeyToBanList " << it->substr(4) << std::endl;
+    }
+
+    const std::string contents = text.str();
+    const unsigned int written = file->write(contents.c_str(), static_cast<unsigned int>(contents.size()));
+    file->flushWrite();
+    file->release();
+    return written == contents.size();
+}
+
 void BanList::banPlayer(int playerId)
 /* RECON: different 33:64477 */ {
     banPlayer(playerId, std::string());
@@ -358,6 +401,7 @@ std::string BanList::consoleBanPlayer(const std::string& name, const std::string
     return std::string();
 }
 
+ 
 std::string BanList::consoleBanPlayerKey(const std::string& name)
 /* RECON: different 33:32633 */ {
     return consoleBanPlayerKey(name, std::string());
@@ -374,7 +418,6 @@ std::string BanList::consoleBanPlayerKey(const std::string& name, const std::str
     return std::string();
 }
 
- 
 void BanList::consoleAddAddressToBanList(const std::string& address)
 {
     consoleAddAddressToBanList(address, std::string(""));
@@ -397,65 +440,22 @@ bool BanList::consoleAddKeyToBanList(const std::string& key, const std::string& 
     return storeBanList();
 }
 
+ 
+ 
 bool BanList::consoleRemoveAddressFromBanList(const std::string& address)
 /* RECON: different 33:42405 */ {
     removeAddressFromBanList(address);
     return storeBanList();
 }
 
+ 
+ 
+ 
+ 
 bool BanList::consoleRemoveKeyFromBanList(const std::string& key)
 /* RECON: different 33:15425 */ {
     removeKeyFromBanList(key);
     return storeBanList();
-}
-
- 
- 
-bool BanList::isAddressBanned(io::ISocket::Address* address)
-/* RECON: different 33:24174 */ {
-    for (BanMap::const_iterator it = m_bannedAddresses.begin();
-         it != m_bannedAddresses.end(); ++it)
-    {
-        io::ISocket::Address resolved;
-        std::memset(resolved.sockaddr, 0, sizeof(resolved.sockaddr));
-        resolved.length = 16;
-
-        if (!io::UDPSocket::nameToAddress(it->first, &resolved, 0))       
-        {
-            if (io::UDPSocket::equalAddress(address, &resolved))
-                return true;
-        }
-    }
-    return false;
-}
-
- 
- 
- 
- 
-bool BanList::storeBanList()
-/* RECON: different 33:51286 */ {
-    io::IStream* file = io::fileManager->open(
-        banListFile, static_cast<io::FileMode>(0), io::FILEACCESS_2, 0);
-    if (!file)
-        return false;
-
-    std::stringstream text;
-    std::list<std::string> bans;
-    getSimplifiedBanList(bans, false);
-    for (std::list<std::string>::const_iterator it = bans.begin(); it != bans.end(); ++it)
-    {
-        if (it->find("key:") != 0)
-            text << "admin.addAddressToBanList " << *it << std::endl;
-        else
-            text << "admin.addKeyToBanList " << it->substr(4) << std::endl;
-    }
-
-    const std::string contents = text.str();
-    const unsigned int written = file->write(contents.c_str(), static_cast<unsigned int>(contents.size()));
-    file->flushWrite();
-    file->release();
-    return written == contents.size();
 }
 
 bool BanList::consoleClearBanList()

@@ -102,9 +102,9 @@ const Token& Token::operator[](unsigned int count) const
 }
 
  
- 
+static int stub_6(int*) /* RECON: stub 33:26416 */ { int a[40]; a[0] = 0; stub_6(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_6(a); } return x+y+z; }  
 long long Tokenizer::getInt64Number(Token& token)
-/* RECON: different 33:41428 */ {
+{
     std::string number(token.text.c_str());
     ++token;
     if (number == "-" || number == "+")
@@ -119,6 +119,26 @@ long long Tokenizer::getInt64Number(Token& token)
     Debug(DebugTypeError, "IO/Tokenizer.cpp", 373, "") << "we need atoi64 or similar";
     return 0;
 #endif
+}
+
+ 
+Tokenizer::Tokenizer()
+{
+}
+
+ 
+Tokenizer::~Tokenizer()
+{
+    clean();
+}
+
+ 
+ 
+void Tokenizer::clean()
+{
+    m_fileName = '\0';
+    m_tokens.resize(0);
+    m_count = 0;
 }
 
  
@@ -140,9 +160,9 @@ float Tokenizer::getNumber(Token& token)
     return static_cast<float>(std::atof(number.c_str()));
 }
 
- 
+static int stub_11(int*) /* RECON: stub 33:50698 */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; a[3] = 0; a[4] = 0; stub_11(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_11(a); } return x+y+z; }  
 int Tokenizer::getIntNumber(Token& token)
-/* RECON: different 33:26416 */ {
+{
     std::string number(token.text.c_str());
     ++token;
     if (number == "-" || number == "+")
@@ -152,26 +172,6 @@ int Tokenizer::getIntNumber(Token& token)
     }
     int value = std::atoi(number.c_str());
     return value;
-}
-
- 
- 
-Tokenizer::Tokenizer()
-{
-}
-
- 
-Tokenizer::~Tokenizer()
-{
-    clean();
-}
-
- 
-void Tokenizer::clean()
-{
-    m_fileName = '\0';
-    m_tokens.resize(0);
-    m_count = 0;
 }
 
  

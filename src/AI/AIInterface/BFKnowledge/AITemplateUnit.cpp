@@ -32,9 +32,9 @@ inline IAISettings* settings()
 }
 
  
- 
+static int stub_1(int*) /* RECON: stub */ { int a[40]; a[0] = 0; stub_1(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_1(a); } return x+y+z; }  
 io::PlayerInputMap pcoIdToPositionSelect(int pcoId)
-/* RECON: different 33:59916 */ {
+{
     switch (pcoId)
     {
     case 0: return io::PIPositionSelect1;
@@ -167,24 +167,24 @@ void AITemplateUnit::traverseObjects(world::IObject* object)
 }
 
  
-int AITemplateUnit::getId()
-{
-    return 5;
-}
-
- 
- 
- 
- 
 const std::string& AITemplateUnit::getEquipmentTypeName()
 /* RECON: unverified 33:64135 */ {
     return settings()->getVehicle(m_equipmentType);
 }
 
  
+ 
+ 
+ 
 void AITemplateUnit::setEquipmentTypeName(const std::string& name)
 /* RECON: unverified 33:66888 */ {
     m_equipmentType = settings()->getVehicle(name);
+}
+
+ 
+int AITemplateUnit::getId()
+{
+    return 5;
 }
 
 }  

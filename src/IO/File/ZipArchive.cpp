@@ -143,16 +143,16 @@ void ZipArchive::closeFileHandle(FileHandle* handle)
     }
 }
 
- 
+static int stub_11(int*) /* RECON: stub 33:17474 */ { int a[40]; a[0] = 0; stub_11(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_11(a); } return x+y+z; }  
 bool ZipArchive::compareFileTime(const std::string&  , const std::string&  )
-/* RECON: different 33:36283 */ {
+{
     Debug(DEBUGTYPE_6, "IO/File/ZipArchive.cpp", 271) << "ZIP findFiles not impl yet";
     return false;
 }
 
- 
+static int stub_12(int*) /* RECON: stub 33:40607 */ { int a[40]; a[0] = 0; stub_12(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_12(a); } return x+y+z; }  
 bool ZipArchive::getFullFileName(std::string&  )
-/* RECON: different 33:55501 */ {
+{
     Debug(DEBUGTYPE_6, "IO/File/ZipArchive.cpp", 295) << "ZIP findFiles not impl yet";
     return false;
 }
@@ -569,9 +569,9 @@ unsigned int ZipReadStream::read(void* dest, unsigned int n)
     return static_cast<unsigned int>(got) + copied;
 }
 
- 
+static int stub_43(int*) /* RECON: stub 33:29943 */ { int a[40]; a[0] = 0; stub_43(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_43(a); } return x+y+z; }  
 unsigned int ZipReadStream::write(const void*  , unsigned int  )
-/* RECON: different 33:45283 */ {
+{
     Debug(DEBUGTYPE_6, "IO/File/ZipArchive.cpp", 599) << "write() not valid on ZipReadStream";
     return 0;
 }

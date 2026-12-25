@@ -23,16 +23,53 @@ IMaterial::~IMaterial()
 {
 }
 
+MaterialManager::MaterialManager()
+    : m_refCount(1)
+    , m_attMaterial(10001)
+    , m_defMaterial(10001)
+    , m_speedDamage(0.1f)
+    , m_defaultDamage(1.0f)
+    , m_cells(10000)             
+/* RECON: different 33:13580 33:36787 */ {
+     
+     
+}
+
+MaterialManager::~MaterialManager()
+{
+    MaterialManager::removeAll();
+}
+
+Material* MaterialManager::createMaterial(const std::string& name)
+/* RECON: different 33:28130 */ {
+    Material* material = new Material();
+    unsigned int id = 0;
+    while (m_materials.find(id) != m_materials.end())
+    {
+        if (++id > 254u)
+            return 0;
+    }
+    m_materials.insert(std::make_pair(id, material));
+    material->setName(name);
+    return material;
+}
+
 void MaterialManager::addRef()
 {
     ++m_refCount;
 }
 
+ 
+ 
+ 
 int MaterialManager::getRef()
 {
     return m_refCount;
 }
 
+ 
+ 
+ 
 int MaterialManager::release()
 {
     int remaining = m_refCount; --remaining; m_refCount = remaining;
@@ -43,6 +80,8 @@ int MaterialManager::release()
     return remaining;
 }
 
+ 
+ 
 void* MaterialManager::queryInterface(unsigned int iid) const
 {
     if (iid == IID_IBase)
@@ -56,45 +95,6 @@ void* MaterialManager::queryInterface(unsigned int iid) const
         return const_cast<MaterialManager*>(this);
 
     return 0;
-}
-
- 
- 
- 
-MaterialManager::MaterialManager()
-    : m_refCount(1)
-    , m_attMaterial(10001)
-    , m_defMaterial(10001)
-    , m_speedDamage(0.1f)
-    , m_defaultDamage(1.0f)
-    , m_cells(10000)             
-/* RECON: different 33:13580 33:36787 */ {
-     
-     
-}
-
- 
- 
- 
-MaterialManager::~MaterialManager()
-{
-    MaterialManager::removeAll();
-}
-
- 
- 
-Material* MaterialManager::createMaterial(const std::string& name)
-/* RECON: different 33:28130 */ {
-    Material* material = new Material();
-    unsigned int id = 0;
-    while (m_materials.find(id) != m_materials.end())
-    {
-        if (++id > 254u)
-            return 0;
-    }
-    m_materials.insert(std::make_pair(id, material));
-    material->setName(name);
-    return material;
 }
 
  
@@ -118,6 +118,43 @@ void MaterialManager::removeMaterial(unsigned int id)
     }
 }
 
+static int stub_9(int*) /* RECON: stub 33:22106 */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; a[3] = 0; a[4] = 0; stub_9(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_9(a); } return x+y+z; }  
+unsigned int getMaterialHashKey(unsigned int a, unsigned int b)
+{
+    return a * 10000u + b;
+}
+
+ 
+ 
+void killMMCell(const IMMCell* cell)
+{
+    if (cell)
+        delete cell;                                      
+}
+
+ 
+ 
+void MaterialManager::removeAll()
+/* RECON: different 33:43478 */ {
+    for (std::map<unsigned int, IMaterial*>::iterator i = m_materials.begin();
+         i != m_materials.end(); ++i)
+    {
+        if (i->second)                                    
+            delete i->second;                             
+    }
+    m_materials.clear();                                  
+
+    typedef Hash<unsigned int, IMMCell*, UIntHashFunc> CellTable;
+    for (unsigned int bucket = 0; bucket < m_cells.m_maxSize; ++bucket)
+    {
+        for (CellTable::Node* n = m_cells.m_buckets[bucket]; n != 0; n = n->next)
+            killMMCell(n->value);                         
+    }
+    m_cells.clear();                                      
+}
+
+ 
+ 
  
 unsigned int MaterialManager::getMaterialId(const std::string& name)
 {
@@ -129,21 +166,20 @@ unsigned int MaterialManager::getMaterialId(const std::string& name)
 }
 
  
- 
-Material* MaterialManager::getMaterialByName(const std::string& name)
-{
-    std::map<unsigned int, IMaterial*>::iterator it;
-    for (it = m_materials.begin(); it != m_materials.end(); it++)
-    {
-        Material* material = static_cast<Material*>(it->second);
-        if (compareIgnoreCase(material->getName(), name) == 0)
-            return material;
-    }
+unsigned int MaterialManager::getAttMaterial() const   /* RECON: unverified */ { return m_attMaterial; }
+unsigned int MaterialManager::getDefMaterial() const   /* RECON: unverified */ { return m_defMaterial; }
+float        MaterialManager::getSpeedDamage() const   /* RECON: unverified */ { return m_speedDamage; }
+float        MaterialManager::getDefaultDamage() const /* RECON: unverified */ { return m_defaultDamage; }
+
+Material* MaterialManager::getMaterialPtr(unsigned int id)
+/* RECON: different 33:43709 */ {
+    std::map<unsigned int, IMaterial*>::iterator it = m_materials.find(id);
+    if (it != m_materials.end())
+        return static_cast<Material*>(it->second);
+    if (id)
+        return getMaterialPtr(0u);
     return 0;
 }
-
- 
- 
 bool MaterialManager::saveMaterials(io::IStream* stream)
 /* RECON: different 33:37724 */ {
     std::ostringstream out;
@@ -182,8 +218,6 @@ bool MaterialManager::saveMaterials(io::IStream* stream)
 }
 
  
- 
- 
 bool MaterialManager::saveCells(io::IStream* stream)
 /* RECON: different 33:33007 */ {
     std::ostringstream out;
@@ -209,36 +243,16 @@ bool MaterialManager::saveCells(io::IStream* stream)
 }
 
  
-unsigned int MaterialManager::getAttMaterial() const   /* RECON: unverified */ { return m_attMaterial; }
-unsigned int MaterialManager::getDefMaterial() const   /* RECON: unverified */ { return m_defMaterial; }
-float        MaterialManager::getSpeedDamage() const   /* RECON: unverified */ { return m_speedDamage; }
-float        MaterialManager::getDefaultDamage() const /* RECON: unverified */ { return m_defaultDamage; }
-
-void MaterialManager::setSpeedDamage(float v)   { m_speedDamage = v; }
-void MaterialManager::setDefaultDamage(float v) { m_defaultDamage = v; }
-
  
-const std::map<unsigned int, IMaterial*>& MaterialManager::getMaterialMap()
+Material* MaterialManager::getMaterialByName(const std::string& name)
 {
-    return m_materials;
-}
-
- 
- 
-Material* MaterialManager::getMaterialPtr()
-{
-    return getMaterialPtr(m_attMaterial);
-}
-
- 
- 
-Material* MaterialManager::getMaterialPtr(unsigned int id)
-/* RECON: different 33:43709 */ {
-    std::map<unsigned int, IMaterial*>::iterator it = m_materials.find(id);
-    if (it != m_materials.end())
-        return static_cast<Material*>(it->second);
-    if (id)
-        return getMaterialPtr(0u);
+    std::map<unsigned int, IMaterial*>::iterator it;
+    for (it = m_materials.begin(); it != m_materials.end(); it++)
+    {
+        Material* material = static_cast<Material*>(it->second);
+        if (compareIgnoreCase(material->getName(), name) == 0)
+            return material;
+    }
     return 0;
 }
 
@@ -257,9 +271,34 @@ Material* MaterialManager::getMaterialById(unsigned int id)
 
  
  
+Material* MaterialManager::getMaterialPtr()
+{
+    return getMaterialPtr(m_attMaterial);
+}
+
+ 
+ 
+ 
+const std::map<unsigned int, IMaterial*>& MaterialManager::getMaterialMap()
+{
+    return m_materials;
+}
+
+ 
+void MaterialManager::setSpeedDamage(float v)   { m_speedDamage = v; }
+
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+void MaterialManager::setDefaultDamage(float v) { m_defaultDamage = v; }
+
  
 IBase* MaterialManager::create(unsigned int iid, IBase* outer)
-/* RECON: different 33:33764 */ {
+{
     if (outer != 0)
         return 0;
 
@@ -270,45 +309,6 @@ IBase* MaterialManager::create(unsigned int iid, IBase* outer)
         self->release();                                  
 
     return static_cast<IBase*>(itf);
-}
-
- 
-void killMMCell(const IMMCell* cell)
-{
-    if (cell)
-        delete cell;                                      
-}
-
- 
- 
- 
- 
- 
- 
- 
-void MaterialManager::removeAll()
-/* RECON: different 33:43478 */ {
-    for (std::map<unsigned int, IMaterial*>::iterator i = m_materials.begin();
-         i != m_materials.end(); ++i)
-    {
-        if (i->second)                                    
-            delete i->second;                             
-    }
-    m_materials.clear();                                  
-
-    typedef Hash<unsigned int, IMMCell*, UIntHashFunc> CellTable;
-    for (unsigned int bucket = 0; bucket < m_cells.m_maxSize; ++bucket)
-    {
-        for (CellTable::Node* n = m_cells.m_buckets[bucket]; n != 0; n = n->next)
-            killMMCell(n->value);                         
-    }
-    m_cells.clear();                                      
-}
-
- 
-unsigned int getMaterialHashKey(unsigned int a, unsigned int b)
-{
-    return a * 10000u + b;
 }
 
  
@@ -407,44 +407,6 @@ IMMCell* MaterialManager::getCell()
  
  
  
-float MaterialManager::getFrictionForMaterial(unsigned int id)
-{
-    Material* m = getMaterialPtr(id);
-    if (!m)
-    {
-        m = getMaterialPtr(0u);
-        if (!m)
-            return 1.0f;
-    }
-    return m->getFriction();                                     
-}
-
-float MaterialManager::getElasticityForMaterial(unsigned int id)
-{
-    Material* m = getMaterialPtr(id);
-    if (!m)
-    {
-        m = getMaterialPtr(0u);
-        if (!m)
-            return 1.0f;
-    }
-    return m->getElasticity();                                   
-}
-
-float MaterialManager::getResistanceForMaterial(unsigned int id)
-{
-    Material* m = getMaterialPtr(id);
-    if (!m)
-    {
-        m = getMaterialPtr(0u);
-        if (!m)
-            return 1.0f;
-    }
-    return m->getResistance();                                   
-}
-
- 
- 
 float MaterialManager::getDamageMod(unsigned int a, unsigned int b)
 {
     IMMCell* cell = getCell(a, b);
@@ -464,31 +426,8 @@ float MaterialManager::getDamageMod(unsigned int a, unsigned int b)
     return m_defaultDamage;
 }
 
- 
- 
-void* MaterialManager::getEffectTemplate(unsigned int a, unsigned int b, int index)
-/* RECON: different 33:47551 */ {
-    IMMCell* cell = getCell(a, b);
-    if (cell)
-    {
-        IObjectTemplate* t = cell->getEffectTemplate(index, true);
-        if (t)
-            return t;
-    }
-    cell = getCell(a, 0u);
-    if (cell)
-    {
-        IObjectTemplate* t = cell->getEffectTemplate(index, true);
-        if (t)
-            return t;
-    }
-    return 0;
-}
-
- 
- 
 void* MaterialManager::getDecalTemplate(unsigned int a, unsigned int b, int index)
-/* RECON: different 33:33646 */ {
+{
     IMMCell* cell = getCell(a, b);
     if (cell)
     {
@@ -506,7 +445,25 @@ void* MaterialManager::getDecalTemplate(unsigned int a, unsigned int b, int inde
     return 0;
 }
 
- 
+void* MaterialManager::getEffectTemplate(unsigned int a, unsigned int b, int index)
+{
+    IMMCell* cell = getCell(a, b);
+    if (cell)
+    {
+        IObjectTemplate* t = cell->getEffectTemplate(index, true);
+        if (t)
+            return t;
+    }
+    cell = getCell(a, 0u);
+    if (cell)
+    {
+        IObjectTemplate* t = cell->getEffectTemplate(index, true);
+        if (t)
+            return t;
+    }
+    return 0;
+}
+
  
  
 IObjectTemplate* MaterialManager::getSoundTemplate(unsigned int a, unsigned int b, int index)
@@ -549,9 +506,53 @@ void* MaterialManager::getSound(unsigned int a, unsigned int b, int index, bool 
     return 0;
 }
 
+ 
+ 
+float MaterialManager::getFrictionForMaterial(unsigned int id)
+{
+    Material* m = getMaterialPtr(id);
+    if (!m)
+    {
+        m = getMaterialPtr(0u);
+        if (!m)
+            return 1.0f;
+    }
+    return m->getFriction();                                     
+}
+
+ 
+ 
+ 
+float MaterialManager::getElasticityForMaterial(unsigned int id)
+{
+    Material* m = getMaterialPtr(id);
+    if (!m)
+    {
+        m = getMaterialPtr(0u);
+        if (!m)
+            return 1.0f;
+    }
+    return m->getElasticity();                                   
+}
+
+ 
+ 
+float MaterialManager::getResistanceForMaterial(unsigned int id)
+{
+    Material* m = getMaterialPtr(id);
+    if (!m)
+    {
+        m = getMaterialPtr(0u);
+        if (!m)
+            return 1.0f;
+    }
+    return m->getResistance();                                   
+}
+
 }  
 }  
 }  
+static int stub_end(int*) /* RECON: stub 33:896 */ { int a[40]; stub_end(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_end(a); } return x+y+z; }
 /* RECON: missing 33:12661 _ZNSt8_Rb_treeIjSt4pairIKjPN4dice3hfe5world15IObjectTemplateEESt10_Select1stIS7_ESt4lessIjESaIS7_EE8_M_eraseEPSt13_Rb_tree_nodeIS7_E */
 /* RECON: missing 33:15450 dice::hfe::world::MaterialManager::getSpeedDamage */
 /* RECON: missing 33:18698 dice::hfe::world::MMCell::setSoundTemplate */

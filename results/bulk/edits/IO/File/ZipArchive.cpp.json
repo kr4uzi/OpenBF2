@@ -35,6 +35,18 @@
     {
       "new": "#include <cstring>                   \n#include <iostream>\n",
       "old": "#include <cstring>                   \n"
+    },
+    {
+      "new": "static int stub_11(int*) /* RECON: stub 33:17474 */ { int a[40]; a[0] = 0; stub_11(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_11(a); } return x+y+z; }  \nbool ZipArchive::compareFileTime(const std::string&  , const std::string&  )\n",
+      "old": " \nbool ZipArchive::compareFileTime(const std::string&  , const std::string&  )\n"
+    },
+    {
+      "new": "static int stub_12(int*) /* RECON: stub 33:40607 */ { int a[40]; a[0] = 0; stub_12(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_12(a); } return x+y+z; }  \nbool ZipArchive::getFullFileName(std::string&  )\n",
+      "old": " \nbool ZipArchive::getFullFileName(std::string&  )\n"
+    },
+    {
+      "new": "static int stub_43(int*) /* RECON: stub 33:29943 */ { int a[40]; a[0] = 0; stub_43(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_43(a); } return x+y+z; }  \nunsigned int ZipReadStream::write(const void*  , unsigned int  )\n",
+      "old": " \nunsigned int ZipReadStream::write(const void*  , unsigned int  )\n"
     }
   ],
   "version": 1

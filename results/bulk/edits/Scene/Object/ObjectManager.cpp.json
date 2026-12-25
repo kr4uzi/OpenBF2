@@ -27,6 +27,18 @@
     {
       "new": "    int n = m_refCount; --n; m_refCount = n;\n",
       "old": "    const int n = --m_refCount;\n"
+    },
+    {
+      "new": "static int stub_51(int*) /* RECON: stub 33:62805 */ { int a[40]; a[0] = 0; a[1] = 0; stub_51(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_51(a); } return x+y+z; } void ObjectManager::getObjectsFromGrid(const Vec3& centre, float radius,\n",
+      "old": "void ObjectManager::getObjectsFromGrid(const Vec3& centre, float radius,\n"
+    },
+    {
+      "new": "static int stub_65(int*) /* RECON: stub 33:28064 */ { int a[40]; a[0] = 0; stub_65(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_65(a); } return x+y+z; }  \nvoid ObjectManager::getObjectsFromGridWithLatency(const Vec3& centre, float radius,\n",
+      "old": " \nvoid ObjectManager::getObjectsFromGridWithLatency(const Vec3& centre, float radius,\n"
+    },
+    {
+      "new": "}  \n}  \n}  \nstatic int stub_end(int*) /* RECON: stub 33:3031 */ { int a[40]; stub_end(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_end(a); } return x+y+z; }\n",
+      "old": "}  \n}  \n}  \n"
     }
   ],
   "version": 1

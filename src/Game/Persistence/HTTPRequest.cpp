@@ -33,19 +33,25 @@ std::string getErrorString(GHTTPResult result)
 }
  
  
-GHTTPBool cbGetCallback(GHTTPRequest, GHTTPResult result, char* body, GHTTPByteCount, void* data)
-/* RECON: unverified 33:2870 */ {
-    if (HTTPRequest* request = static_cast<HTTPRequest*>(data)) {
-        if (result != GHTTPSuccess) request->onGetFailure(getErrorString(result));
-        else request->onGetComplete(body ? std::string(body) : std::string());
-    }
-    return GHTTPTrue;
+void cbProgressCallback(GHTTPRequest, GHTTPState, const char*, GHTTPByteCount,
+                        GHTTPByteCount received, GHTTPByteCount total, void* data)
+{
+    if (HTTPRequest* request = static_cast<HTTPRequest*>(data))
+        request->onProgress(static_cast<float>(received) / static_cast<float>(total));
 }
 GHTTPBool cbPostCallback(GHTTPRequest, GHTTPResult result, char* body, GHTTPByteCount, void* data)
 /* RECON: different 33:28306 */ {
     if (HTTPRequest* request = static_cast<HTTPRequest*>(data)) {
         if (result != GHTTPSuccess) request->onPostFailure(getErrorString(result));
         else request->onPostComplete(body ? std::string(body) : std::string());
+    }
+    return GHTTPTrue;
+}
+GHTTPBool cbGetCallback(GHTTPRequest, GHTTPResult result, char* body, GHTTPByteCount, void* data)
+/* RECON: unverified 33:2870 */ {
+    if (HTTPRequest* request = static_cast<HTTPRequest*>(data)) {
+        if (result != GHTTPSuccess) request->onGetFailure(getErrorString(result));
+        else request->onGetComplete(body ? std::string(body) : std::string());
     }
     return GHTTPTrue;
 }
@@ -57,19 +63,13 @@ GHTTPBool cbGetFileCallback(GHTTPRequest, GHTTPResult result, char*, GHTTPByteCo
     }
     return GHTTPTrue;
 }
-void cbProgressCallback(GHTTPRequest, GHTTPState, const char*, GHTTPByteCount,
-                        GHTTPByteCount received, GHTTPByteCount total, void* data)
-{
-    if (HTTPRequest* request = static_cast<HTTPRequest*>(data))
-        request->onProgress(static_cast<float>(received) / static_cast<float>(total));
-}
-HTTPRequest::HTTPRequest()
+static int stub_5(int*) /* RECON: stub 33:2871 */ { int a[40]; a[0] = 0; a[1] = 0; stub_5(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_5(a); } return x+y+z; } HTTPRequest::HTTPRequest()
     : m_getPending(false), m_postPending(false), m_ghttpHandleA(-1), m_postData(0),
       m_ghttpHandleB(-1), m_revision(1)
 { ghttpStartup(); }
  
 HTTPRequest::~HTTPRequest()
-/* RECON: different 33:53001 33:62040 33:67597 */ {
+{
     if (m_ghttpHandleB >= 0) ghttpCancelRequest(m_ghttpHandleB);
     if (m_postData) m_postData = 0;
     if (m_ghttpHandleA >= 0) ghttpCancelRequest(m_ghttpHandleA);
@@ -97,18 +97,8 @@ bool HTTPRequest::cancel()
     m_getPending = false;
     return true;
 }
-bool HTTPRequest::get(const std::string& url, bool asynchronous)
-/* RECON: different 33:59620 */ {
-    if (m_getPending) return false;
-    m_getPending = true;
-    m_revision = 1;
-    m_ghttpHandleA = ghttpGetA(url.c_str(), asynchronous ? GHTTPFalse : GHTTPTrue, cbGetCallback, this);
-    if (m_ghttpHandleA < 0) { m_getPending = false; return false; }
-    if (!m_getPending) { ghttpCancelRequest(m_ghttpHandleA); m_ghttpHandleA = -1; }
-    return true;
-}
 bool HTTPRequest::post(const std::string& url, const std::string& body, bool asynchronous)
-/* RECON: different 33:55189 */ {
+{
     if (m_postPending) return false;
     m_postData = ghttpNewPost();
     if (!m_postData) return false;
@@ -126,6 +116,16 @@ bool HTTPRequest::post(const std::string& url, const std::string& body, bool asy
     }
     return true;
 }
+bool HTTPRequest::get(const std::string& url, bool asynchronous)
+/* RECON: different 33:59620 */ {
+    if (m_getPending) return false;
+    m_getPending = true;
+    m_revision = 1;
+    m_ghttpHandleA = ghttpGetA(url.c_str(), asynchronous ? GHTTPFalse : GHTTPTrue, cbGetCallback, this);
+    if (m_ghttpHandleA < 0) { m_getPending = false; return false; }
+    if (!m_getPending) { ghttpCancelRequest(m_ghttpHandleA); m_ghttpHandleA = -1; }
+    return true;
+}
 bool HTTPRequest::getFile(const std::string& url, const std::string& file, bool asynchronous)
 /* RECON: different 33:12930 */ {
     if (m_getPending) return false;
@@ -139,11 +139,11 @@ bool HTTPRequest::getFile(const std::string& url, const std::string& file, bool 
 }
 void HTTPRequest::onGetComplete(const std::string&) { ++m_revision; m_getPending = false; }
 void HTTPRequest::onGetFailure(const std::string&) { ++m_revision; m_getPending = false; }
-void HTTPRequest::onGetFileComplete() { ++m_revision; m_getPending = false; }
- 
 void HTTPRequest::onPostComplete(const std::string&) { m_postData = 0; m_postPending = false; }
  
 void HTTPRequest::onPostFailure(const std::string&) { m_postData = 0; m_postPending = false; }
+ 
+void HTTPRequest::onGetFileComplete() { ++m_revision; m_getPending = false; }
 void HTTPRequest::onProgress(float) {}  
 int HTTPRequest::getRevision() { return m_revision; }
 bool HTTPRequest::validateUrlNotSpoofed(std::string host) const

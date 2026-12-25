@@ -15,6 +15,14 @@
     {
       "new": "    return checkAllocation(new AIObjectCover(object, this));\n",
       "old": "    return checkPointer(new AIObjectCover(object, this));\n"
+    },
+    {
+      "new": "static int stub_1(int*) /* RECON: stub */ { int a[40]; a[0] = 0; stub_1(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_1(a); } return x+y+z; }\nAITemplateCover::AITemplateCover(float coverValue)\n",
+      "old": "\nAITemplateCover::AITemplateCover(float coverValue)\n"
+    },
+    {
+      "new": "static int stub_6(int*) /* RECON: stub 33:66242 */ { int a[40]; a[0] = 0; stub_6(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_6(a); } return x+y+z; } IAIObjectPlugIn* AITemplateCover::createPlugIn(IAIObject* object, AITemplate*  )\n",
+      "old": "IAIObjectPlugIn* AITemplateCover::createPlugIn(IAIObject* object, AITemplate*  )\n"
     }
   ],
   "version": 1

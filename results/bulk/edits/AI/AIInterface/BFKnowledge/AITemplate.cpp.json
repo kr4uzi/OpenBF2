@@ -3,6 +3,10 @@
     {
       "new": "    if (!m_secondary)\n    {\n        if (m_commonKnowledge)\n            aiObject = checkPointer(new AIObjectPrimaryShared(this, side, object));\n        else\n            aiObject = checkPointer(new AIObjectPrimaryReal(this, side, object));\n    }\n    else\n    {\n        if (m_commonKnowledge)\n            aiObject = checkPointer(new AIObjectSecondaryShared(this, side, object));\n        else\n            aiObject = checkPointer(new AIObjectSecondaryReal(this, side, object));\n    }\n",
       "old": "    if (m_secondary)\n    {\n        if (m_commonKnowledge)\n            aiObject = checkPointer(new AIObjectSecondaryShared(this, side, object));\n        else\n            aiObject = checkPointer(new AIObjectSecondaryReal(this, side, object));\n    }\n    else if (m_commonKnowledge)\n    {\n        aiObject = checkPointer(new AIObjectPrimaryShared(this, side, object));\n    }\n    else\n    {\n        aiObject = checkPointer(new AIObjectPrimaryReal(this, side, object));\n    }\n"
+    },
+    {
+      "new": "static int stub_6(int*) /* RECON: stub 33:27922 */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; a[3] = 0; a[4] = 0; a[5] = 0; a[6] = 0; a[7] = 0; a[8] = 0; a[9] = 0; stub_6(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_6(a); } return x+y+z; }  \nbool AITemplate::isArmament() const { return m_plugIns[0] != 0; }\n",
+      "old": " \nbool AITemplate::isArmament() const { return m_plugIns[0] != 0; }\n"
     }
   ],
   "version": 1

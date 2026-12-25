@@ -65,35 +65,6 @@ AIObjectPhysical::AIObjectPhysical(IAIObject* object, AITemplatePhysical* aiTemp
 
  
  
-AIObjectPhysical::~AIObjectPhysical()
-/* RECON: different 33:20153 33:44176 33:52520 */ {
-    if (m_template->m_affectsPathfinding)
-        BFSingletonServer::m_iaiEventCourier->event_pathfindingMapIdRestoreOriginalMaterials(
-            m_mapPosId, m_object);                                                   
-}
-
- 
-int AIObjectPhysical::getId() const
-{
-    return AIOFPhysical;
-}
-
- 
- 
- 
-void AIObjectPhysical::createInformationPlugIn(unsigned int handle, bool real)
-/* RECON: different 33:28172 */ {
-    informationFactory()->requestInformationPlugin(handle, getId(), real);          
-}
-
- 
- 
- 
- 
- 
- 
- 
- 
 void AIObjectPhysical::init()
 /* RECON: different 33:16623 */ {
     m_maxHealth = m_template->m_maxHealth;
@@ -116,22 +87,27 @@ void AIObjectPhysical::init()
 }
 
  
- 
-void AIObjectPhysical::update()
-{
+AIObjectPhysical::~AIObjectPhysical()
+/* RECON: different 33:20153 33:44176 33:52520 */ {
+    if (m_template->m_affectsPathfinding)
+        BFSingletonServer::m_iaiEventCourier->event_pathfindingMapIdRestoreOriginalMaterials(
+            m_mapPosId, m_object);                                                   
 }
 
  
  
-float AIObjectPhysical::getHealth()
-{
-    world::IArmorGLComp* const armor =
-        static_cast<world::IArmorGLComp*>(m_object->getObject()->getArmorComponent());    
-    if (armor)
-        return armor->getHitPoints();                                                
-    return 1000000.0f;
+ 
+void AIObjectPhysical::createInformationPlugIn(unsigned int handle, bool real)
+/* RECON: different 33:28172 */ {
+    informationFactory()->requestInformationPlugin(handle, getId(), real);          
 }
 
+ 
+ 
+ 
+ 
+ 
+ 
  
  
 float AIObjectPhysical::getMaxHealth() const
@@ -140,15 +116,32 @@ float AIObjectPhysical::getMaxHealth() const
 }
 
  
+ 
 float AIObjectPhysical::getMass() const
 {
     return m_template->m_mass;
 }
 
  
+ 
+float AIObjectPhysical::getRadius() const
+{
+    if (!m_object->getObject()->hasCollisionLod(1))                                  
+        return 0.0f;
+    return collisionMesh(m_object->getObject())->getBoundingRadius(1);               
+}
+
+ 
+ 
 float AIObjectPhysical::getVolume() const
 {
     return m_template->m_volume;
+}
+
+ 
+float AIObjectPhysical::getArmour(const Vec3&  ) const
+{
+    return 1.0f;
 }
 
  
@@ -164,75 +157,45 @@ int AIObjectPhysical::getStrType() const
 }
 
  
- 
-float AIObjectPhysical::getArmour(const Vec3&  ) const
+int AIObjectPhysical::getId() const
 {
-    return 1.0f;
+    return AIOFPhysical;
 }
 
  
  
- 
-const LocalBoundingBox* AIObjectPhysical::getLocalBoundingBox() const
-/* RECON: different 33:51483 */ {
-    if (!m_object->getObject()->hasCollisionLod(1))                                  
-        std::abort();
-    return collisionMesh(m_object->getObject())->getBoundingBox(1);                  
-}
-
- 
-BoundingBox* AIObjectPhysical::getCurrentBoundingBox()
-/* RECON: different 33:56446 */ {
-    BoundingBox* const box = new BoundingBox;
-    const LocalBoundingBox* const local = getLocalBoundingBox();
-    const Mat4& transformation = m_object->getObject()->getAbsoluteTransformation();
-    for (int i = 0; i < 8; ++i)
-        box->m_corners[i] = Vec3( 0.0f, 0.0f, 0.0f );
-    box->initWithLocalBoundingBox(*local);
-    box->transform(transformation);
-    return checkPointer(box);
-}
-
- 
-BoundingBox* AIObjectPhysical::getBoundingBox(const Mat4& transformation)
-/* RECON: different 33:47693 */ {
-    BoundingBox* const box = new BoundingBox;
-    const LocalBoundingBox* const local = getLocalBoundingBox();
-    for (int i = 0; i < 8; ++i)
-        box->m_corners[i] = Vec3( 0.0f, 0.0f, 0.0f );
-    box->initWithLocalBoundingBox(*local);
-    box->transform(transformation);
-    return checkPointer(box);
-}
-
- 
- 
-float AIObjectPhysical::getRadius() const
+bool AIObjectPhysical::disablePhysics(int side)
 {
-    if (!m_object->getObject()->hasCollisionLod(1))                                  
-        return 0.0f;
-    return collisionMesh(m_object->getObject())->getBoundingRadius(1);               
+    if (side != m_object->getSide())
+        return false;
+    if (hasPhysicsEnabled())
+    {
+        m_physicsNode->setEnabled(false);
+        responsePhysics(m_physicsNode->getObject())->setEnabled(false);
+    }
+    return true;
 }
 
  
  
  
-Vec3 AIObjectPhysical::getSphereLocalOffset() const
+bool AIObjectPhysical::enablePhysics(int side)
 {
-    LocalBoundingBox* const box = const_cast<LocalBoundingBox*>(getLocalBoundingBox());    
-    if (box->m_derivedDataDirty)
-        box->calcRadius();
-    return Vec3(box->m_centre.x, box->m_centre.y, box->m_centre.z);
+    if (side != m_object->getSide())                                                 
+        return false;
+    if (!hasPhysicsEnabled())                                                        
+    {
+        m_physicsNode->setEnabled(true);                                             
+        responsePhysics(m_physicsNode->getObject())->setEnabled(true);               
+        resetPhysics(m_object->getObject(), true);
+    }
+    return true;
 }
 
  
- 
-float AIObjectPhysical::getSmallestRadius() const
+bool AIObjectPhysical::hasPhysicsEnabled()
 {
-    LocalBoundingBox* const box = const_cast<LocalBoundingBox*>(getLocalBoundingBox());
-    if (box->m_derivedDataDirty)
-        box->calcRadius();
-    return box->m_radiusFromCentre;
+    return m_physicsNode->getEnabled();                                              
 }
 
  
@@ -285,12 +248,12 @@ float AIObjectPhysical::getSubSpheres2d(std::vector<Vec2>& out) const
 }
 
  
+ 
 bool AIObjectPhysical::isTouchingTerrain(Vec3& out) const
 {
     return responsePhysics(m_object->getObject())->getIsIntersectingTerrain(out);    
 }
 
- 
  
  
  
@@ -317,6 +280,76 @@ bool AIObjectPhysical::isInWater() const
 }
 
  
+float AIObjectPhysical::getHealth()
+{
+    world::IArmorGLComp* const armor =
+        static_cast<world::IArmorGLComp*>(m_object->getObject()->getArmorComponent());    
+    if (armor)
+        return armor->getHitPoints();                                                
+    return 1000000.0f;
+}
+
+ 
+const LocalBoundingBox* AIObjectPhysical::getLocalBoundingBox() const
+/* RECON: different 33:51483 */ {
+    if (!m_object->getObject()->hasCollisionLod(1))                                  
+        std::abort();
+    return collisionMesh(m_object->getObject())->getBoundingBox(1);                  
+}
+
+ 
+ 
+ 
+ 
+Vec3 AIObjectPhysical::getSphereLocalOffset() const
+{
+    LocalBoundingBox* const box = const_cast<LocalBoundingBox*>(getLocalBoundingBox());    
+    if (box->m_derivedDataDirty)
+        box->calcRadius();
+    return Vec3(box->m_centre.x, box->m_centre.y, box->m_centre.z);
+}
+
+ 
+ 
+float AIObjectPhysical::getSmallestRadius() const
+{
+    LocalBoundingBox* const box = const_cast<LocalBoundingBox*>(getLocalBoundingBox());
+    if (box->m_derivedDataDirty)
+        box->calcRadius();
+    return box->m_radiusFromCentre;
+}
+
+ 
+ 
+BoundingBox* AIObjectPhysical::getCurrentBoundingBox()
+/* RECON: different 33:56446 */ {
+    BoundingBox* const box = new BoundingBox;
+    const LocalBoundingBox* const local = getLocalBoundingBox();
+    const Mat4& transformation = m_object->getObject()->getAbsoluteTransformation();
+    for (int i = 0; i < 8; ++i)
+        box->m_corners[i] = Vec3( 0.0f, 0.0f, 0.0f );
+    box->initWithLocalBoundingBox(*local);
+    box->transform(transformation);
+    return checkPointer(box);
+}
+
+ 
+ 
+ 
+BoundingBox* AIObjectPhysical::getBoundingBox(const Mat4& transformation)
+/* RECON: different 33:47693 */ {
+    BoundingBox* const box = new BoundingBox;
+    const LocalBoundingBox* const local = getLocalBoundingBox();
+    for (int i = 0; i < 8; ++i)
+        box->m_corners[i] = Vec3( 0.0f, 0.0f, 0.0f );
+    box->initWithLocalBoundingBox(*local);
+    box->transform(transformation);
+    return checkPointer(box);
+}
+
+ 
+ 
+ 
  
 int AIObjectPhysical::getMaterial() const
 {
@@ -324,7 +357,6 @@ int AIObjectPhysical::getMaterial() const
     return 0;
 }
 
- 
  
  
 float AIObjectPhysical::getManDownTimeLeft() const
@@ -340,9 +372,6 @@ float AIObjectPhysical::getManDownTimeLeft() const
 }
 
  
- 
- 
- 
 float AIObjectPhysical::getMaxManDownTime() const
 {
     world::ArmorGLCompTemplate* const armorTemplate = static_cast<world::ArmorGLCompTemplate*>(
@@ -353,7 +382,6 @@ float AIObjectPhysical::getMaxManDownTime() const
 }
 
  
- 
 bool AIObjectPhysical::getManDown() const
 /* RECON: different 33:60756 */ {
     world::IArmorGLComp* const armor =
@@ -363,6 +391,10 @@ bool AIObjectPhysical::getManDown() const
     return false;
 }
 
+ 
+ 
+ 
+ 
  
 bool AIObjectPhysical::doesAffectPathfinding() const
 {
@@ -376,40 +408,8 @@ int AIObjectPhysical::getMapPosId() const
 }
 
  
- 
- 
- 
- 
-bool AIObjectPhysical::enablePhysics(int side)
-/* RECON: different 33:48090 */ {
-    if (side != m_object->getSide())                                                 
-        return false;
-    if (!hasPhysicsEnabled())                                                        
-    {
-        m_physicsNode->setEnabled(true);                                             
-        responsePhysics(m_physicsNode->getObject())->setEnabled(true);               
-        resetPhysics(m_object->getObject(), true);
-    }
-    return true;
-}
-
- 
-bool AIObjectPhysical::disablePhysics(int side)
-/* RECON: different 33:23373 */ {
-    if (side != m_object->getSide())
-        return false;
-    if (hasPhysicsEnabled())
-    {
-        m_physicsNode->setEnabled(false);
-        responsePhysics(m_physicsNode->getObject())->setEnabled(false);
-    }
-    return true;
-}
-
- 
-bool AIObjectPhysical::hasPhysicsEnabled()
+void AIObjectPhysical::update()
 {
-    return m_physicsNode->getEnabled();                                              
 }
 
 }  

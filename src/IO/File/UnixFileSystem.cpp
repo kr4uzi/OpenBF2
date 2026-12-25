@@ -169,9 +169,9 @@ void* UnixFileSystem::queryInterface(unsigned int iid) const
     return 0;
 }
 
- 
+static int stub_8(int*) /* RECON: stub */ { int a[40]; a[0] = 0; stub_8(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_8(a); } return x+y+z; }  
 IBase* UnixFileSystem::create(unsigned int iid, IBase* outer)
-/* RECON: different 33:39084 */ {
+{
     if (outer)
         return 0;
 
@@ -443,16 +443,6 @@ bool UnixFileSystem::createDirectory(const std::string& path)
 
  
  
-int UnixFileSystem::findFiles(const std::string& path, bool recursive, std::list<FileInfo>& out)
-{
-    std::string p(path);
-    fixUnixPath(p);
-
-    return findFiles_recursionHelper(p, recursive, out, (unsigned int)p.size());
-}
-
- 
- 
 int UnixFileSystem::findFiles_recursionHelper(const std::string& path, bool recursive,
                                               std::list<FileInfo>& out, unsigned int baseLen)
 /* RECON: different 33:23433 */ {
@@ -499,6 +489,16 @@ int UnixFileSystem::findFiles_recursionHelper(const std::string& path, bool recu
 }
 
  
+ 
+int UnixFileSystem::findFiles(const std::string& path, bool recursive, std::list<FileInfo>& out)
+{
+    std::string p(path);
+    fixUnixPath(p);
+
+    return findFiles_recursionHelper(p, recursive, out, (unsigned int)p.size());
+}
+
+ 
 
 
  
@@ -518,16 +518,15 @@ const std::string& UnixFileSystem::getHomeSubstitution() const
 }
 
  
-const std::string& UnixFileSystem::getRootSubstitution() const
-/* RECON: different 33:53514 */ {
-    static const std::string cwd(".");
-    return cwd;
+void IFileSystem::init()
+{
 }
 
  
  
-void UnixFileSystem::logError(const char*, const std::string&)
-/* RECON: different 33:51742 */ {
+bool IFileSystem::isLastFileOpenedFromArchive() const
+{
+    return false;
 }
 
  
@@ -538,14 +537,15 @@ void UnixFileSystem::update()
 }
 
  
-void IFileSystem::init()
-{
+void UnixFileSystem::logError(const char*, const std::string&)
+/* RECON: different 33:51742 */ {
 }
 
  
-bool IFileSystem::isLastFileOpenedFromArchive() const
-{
-    return false;
+const std::string& UnixFileSystem::getRootSubstitution() const
+/* RECON: different 33:53514 */ {
+    static const std::string cwd(".");
+    return cwd;
 }
 
 }  

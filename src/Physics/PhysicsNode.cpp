@@ -87,6 +87,49 @@ static inline Vec3 rotateVector(const Mat4& transformation, const Vec3& value)
  
  
  
+IPhysicsNode* PhysicsNode::getParent() const
+{
+    IObject* p = L::parent(m_object);
+    return p ? static_cast<IPhysicsNode*>(L::physicsNode(p)) : 0;
+}
+
+ 
+ 
+void PhysicsNode::addRotationalSpeed(const Vec3& v)
+/* RECON: different 33:56286 */ {
+    m_rotationalSpeed.x += v.x; m_rotationalSpeed.y += v.y; m_rotationalSpeed.z += v.z;
+    snapSmall(m_rotationalSpeed);
+}
+
+void PhysicsNode::setRotationalSpeed(const Vec3& v)
+/* RECON: different 33:24162 */ {
+    m_rotationalSpeed = v;
+    snapSmall(m_rotationalSpeed);
+}
+void PhysicsNode::setRotationalAcceleration(const Vec3& v)
+/* RECON: different 33:31179 */ {
+    m_rotationalAcceleration = v;
+    snapSmall(m_rotationalAcceleration);
+}
+void PhysicsNode::setPositionalFriction(const Vec3& v)
+/* RECON: different 33:12292 */ {
+    m_positionalFriction = v;
+    snapSmall(m_positionalFriction);
+}
+
+void PhysicsNode::setRotationalFriction(const Vec3& v)
+/* RECON: different 33:41086 */ {
+    m_rotationalFriction = v;
+    snapSmall(m_rotationalFriction);
+}
+
+ 
+void PhysicsNode::setPrevTransformation(const Mat4& m)
+/* RECON: different 33:31559 */ {
+    m_prevTransformationIsObjects = false;
+    m_prevTransformation = m;
+}
+
 PhysicsNode::PhysicsNode()
 /* RECON: different 33:47869 33:58268 */ {
     m_refCount = 1;
@@ -127,9 +170,6 @@ PhysicsNode::PhysicsNode()
     m_isInAir = true;
     setIsAwake();
 }
-
- 
- 
 PhysicsNode::~PhysicsNode()
 {
     if (m_latencyPositions)
@@ -138,8 +178,44 @@ PhysicsNode::~PhysicsNode()
         delete[] m_latencyRotations;
 }
 
+
+const Mat4& PhysicsNode::getPrevTransformation() const
+{
+    if (m_prevTransformationIsObjects)
+        return m_object->getAbsoluteTransformation();
+    return m_prevTransformation;
+}
+
+ 
+ 
+void PhysicsNode::setAbsoluteTransformation(const Mat4& m) { m_object->setAbsoluteTransformation(m); }
+
+void PhysicsNode::setAbsolutePosition(const Vec3& p)       { m_object->setAbsolutePosition(p); }
+
+ 
+void PhysicsNode::setOldPosition(const Vec3& p) /* RECON: different 33:22817 */ { m_oldPosition = p; }
+static int stub_18(int*) /* RECON: stub 33:22817 */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; a[3] = 0; a[4] = 0; a[5] = 0; a[6] = 0; stub_18(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_18(a); } return x+y+z; }
+const Vec3& PhysicsNode::getPositionalSpeed() const
+{
+    if (L::parent(m_object))
+        return Vec3::getZero();
+    return m_positionalSpeed;
+}
+
+ 
+const Vec3& PhysicsNode::getRotationalSpeed() const
+{
+    if (L::parent(m_object))
+        return Vec3::getZero();
+    return m_rotationalSpeed;
+}
+
+ 
 void PhysicsNode::addRef()  { ++m_refCount; }
+
 int  PhysicsNode::getRef()  { return m_refCount; }
+
+ 
 int  PhysicsNode::release()
 {
     int r = m_refCount; --r; m_refCount = r;
@@ -152,82 +228,6 @@ void* PhysicsNode::queryInterface(unsigned int iid) const
     if (iid == IID_IBase)         return const_cast<PhysicsNode*>(this);
     if (iid == IID_IPhysicsNode)  return const_cast<PhysicsNode*>(this);
     return 0;
-}
-
- 
-IPhysicsNode* PhysicsNode::getParent() const
-{
-    IObject* p = L::parent(m_object);
-    return p ? static_cast<IPhysicsNode*>(L::physicsNode(p)) : 0;
-}
-
-void PhysicsNode::setAbsoluteTransformation(const Mat4& m) { m_object->setAbsoluteTransformation(m); }
-void PhysicsNode::setAbsolutePosition(const Vec3& p)       { m_object->setAbsolutePosition(p); }
-
-
-const Mat4& PhysicsNode::getPrevTransformation() const
-{
-    if (m_prevTransformationIsObjects)
-        return m_object->getAbsoluteTransformation();
-    return m_prevTransformation;
-}
-
- 
- 
-void PhysicsNode::setPrevTransformation(const Mat4& m)
-/* RECON: different 33:31559 */ {
-    m_prevTransformationIsObjects = false;
-    m_prevTransformation = m;
-}
-
-void PhysicsNode::setOldPosition(const Vec3& p) /* RECON: different 33:22817 */ { m_oldPosition = p; }
-
- 
-const Vec3& PhysicsNode::getPositionalSpeed() const
-{
-    if (L::parent(m_object))
-        return Vec3::getZero();
-    return m_positionalSpeed;
-}
-
-const Vec3& PhysicsNode::getRotationalSpeed() const
-/* RECON: different 33:39173 */ {
-    if (L::parent(m_object))
-        return Vec3::getZero();
-    return m_rotationalSpeed;
-}
-
- 
-void PhysicsNode::setRotationalSpeed(const Vec3& v)
-/* RECON: different 33:24162 */ {
-    m_rotationalSpeed = v;
-    snapSmall(m_rotationalSpeed);
-}
-
- 
-void PhysicsNode::addRotationalSpeed(const Vec3& v)
-/* RECON: different 33:56286 */ {
-    m_rotationalSpeed.x += v.x; m_rotationalSpeed.y += v.y; m_rotationalSpeed.z += v.z;
-    snapSmall(m_rotationalSpeed);
-}
-
-void PhysicsNode::setRotationalAcceleration(const Vec3& v)
-/* RECON: different 33:31179 */ {
-    m_rotationalAcceleration = v;
-    snapSmall(m_rotationalAcceleration);
-}
-
- 
-void PhysicsNode::setPositionalFriction(const Vec3& v)
-/* RECON: different 33:12292 */ {
-    m_positionalFriction = v;
-    snapSmall(m_positionalFriction);
-}
-
-void PhysicsNode::setRotationalFriction(const Vec3& v)
-/* RECON: different 33:41086 */ {
-    m_rotationalFriction = v;
-    snapSmall(m_rotationalFriction);
 }
 
  
@@ -685,24 +685,51 @@ const Vec3& PhysicsNode::getTangentAcceleration(const Vec3& absolutePosition)
 #endif
 }
 
+void PhysicsNode::setCenterOfMassOffset(const Vec3& v)     /* RECON: different 33:65694 */ { m_centerOfMassOffset = v; }
+const Vec3& PhysicsNode::getCenterOfMassOffset() const     { return m_centerOfMassOffset; }
+void PhysicsNode::setCenterOfCollisionOffset(const Vec3& v)/* RECON: different 33:19823 */ { m_centerOfCollisionOffset = v; }
+
+ 
+const Vec3& PhysicsNode::getCenterOfCollisionOffset() const{ return m_centerOfCollisionOffset; }
+void PhysicsNode::setInertiaModifier(const Vec3& v)        /* RECON: different 33:59919 */ { m_inertiaModifier = v; }
+const Vec3& PhysicsNode::getInertiaModifier() const        { return m_inertiaModifier; }
 const Vec3& PhysicsNode::getRotationalAcceleration() const { return m_rotationalAcceleration; }
 const Vec3& PhysicsNode::getPositionalFriction() const     { return m_positionalFriction; }
 const Vec3& PhysicsNode::getRotationalFriction() const     { return m_rotationalFriction; }
-
- 
 void PhysicsNode::setDragOffset(const Vec3& v)             /* RECON: different 33:32744 */ { m_dragOffset = v; }
 const Vec3& PhysicsNode::getDragOffset() const             { return m_dragOffset; }
 void PhysicsNode::setDragModifier(const Vec3& v)           /* RECON: different 33:17634 */ { m_dragModifier = v; }
 const Vec3& PhysicsNode::getDragModifier() const           { return m_dragModifier; }
-void PhysicsNode::setCenterOfMassOffset(const Vec3& v)     /* RECON: different 33:65694 */ { m_centerOfMassOffset = v; }
-const Vec3& PhysicsNode::getCenterOfMassOffset() const     { return m_centerOfMassOffset; }
-void PhysicsNode::setCenterOfCollisionOffset(const Vec3& v)/* RECON: different 33:19823 */ { m_centerOfCollisionOffset = v; }
-const Vec3& PhysicsNode::getCenterOfCollisionOffset() const{ return m_centerOfCollisionOffset; }
-void PhysicsNode::setInertiaModifier(const Vec3& v)        /* RECON: different 33:59919 */ { m_inertiaModifier = v; }
-const Vec3& PhysicsNode::getInertiaModifier() const        { return m_inertiaModifier; }
 void PhysicsNode::setGravityModifier(float v)              { m_gravityModifier = v; }
 
  
+bool PhysicsNode::getIsPoint() const { return false; }
+
+bool PhysicsNode::hasLatencyCompensation() { return m_latencyPositions != 0; }
+
+ 
+void PhysicsNode::updateLatencyState()
+/* RECON: different 33:40842 */ {
+    if (!m_latencyPositions)                                                          
+        return;
+
+    const Mat4& transform = getAbsoluteTransformation();                              
+
+    Vec3& position = m_latencyPositions[m_latencyIndex];                              
+    position.x = transform.m[12];
+    position.y = transform.m[13];
+    position.z = transform.m[14];
+
+    Quat rotation;
+    rotation.x = 0.0f; rotation.y = 0.0f; rotation.z = 0.0f;                          
+    rotation.fromMat(transform);
+    m_latencyRotations[m_latencyIndex] = rotation;                                    
+
+    ++m_latencyIndex;
+    if (m_latencyIndex == 16)
+        m_latencyIndex = 0;
+}
+
 void PhysicsNode::reset(bool full)
 /* RECON: different 33:39643 */ {
     PointPhysicsNode::reset(full);
@@ -733,8 +760,7 @@ void PhysicsNode::reset(bool full)
     }
 }
 
-bool PhysicsNode::getIsPoint() const { return false; }
-
+ 
  
 void PhysicsNode::initLatencyCompensation()
 /* RECON: different 33:56900 */ {
@@ -749,32 +775,6 @@ void PhysicsNode::initLatencyCompensation()
         rotations[i].x = rotations[i].y = rotations[i].z = 0.0f;
     }
     m_latencyRotations = rotations;
-}
-
-bool PhysicsNode::hasLatencyCompensation() { return m_latencyPositions != 0; }
-
- 
- 
-void PhysicsNode::updateLatencyState()
-/* RECON: different 33:40842 */ {
-    if (!m_latencyPositions)                                                          
-        return;
-
-    const Mat4& transform = getAbsoluteTransformation();                              
-
-    Vec3& position = m_latencyPositions[m_latencyIndex];                              
-    position.x = transform.m[12];
-    position.y = transform.m[13];
-    position.z = transform.m[14];
-
-    Quat rotation;
-    rotation.x = 0.0f; rotation.y = 0.0f; rotation.z = 0.0f;                          
-    rotation.fromMat(transform);
-    m_latencyRotations[m_latencyIndex] = rotation;                                    
-
-    ++m_latencyIndex;
-    if (m_latencyIndex == 16)
-        m_latencyIndex = 0;
 }
 
  
@@ -859,15 +859,15 @@ IPhysicsNode* PhysicsNode::getRootNode()
 const Vec3& PhysicsNode::getAngularIntegrationVelocity() const { return m_angularIntegrationVelocity; }
 void PhysicsNode::setAngularIntegrationVelocity(const Vec3& v) /* RECON: different 33:65038 */ { m_angularIntegrationVelocity = v; }
  
-void PhysicsNode::setLocalAngularSpeed(const Vec3& v)          /* RECON: different 33:24040 */ { m_localAngularSpeed = v; }
-const Vec3& PhysicsNode::getLocalAngularSpeed() const          { return m_localAngularSpeed; }
-
 void PhysicsNode::setHasContact(bool v)        { m_hasContact = v; }
 bool PhysicsNode::getHasContact() const        { return m_hasContact; }
+
 void PhysicsNode::setIsInAir(bool v)           { m_isInAir = v; }
 bool PhysicsNode::getIsInAir() const           { return m_isInAir; }
 void PhysicsNode::setIsPlatformPhysics(bool v) { m_isPlatformPhysics = v; }
 bool PhysicsNode::getIsPlatformPhysics() const { return m_isPlatformPhysics; }
+void PhysicsNode::setLocalAngularSpeed(const Vec3& v)          /* RECON: different 33:24040 */ { m_localAngularSpeed = v; }
+const Vec3& PhysicsNode::getLocalAngularSpeed() const          { return m_localAngularSpeed; }
 
  
 PhysicsNode* PhysicsNode::getTopFixParent()

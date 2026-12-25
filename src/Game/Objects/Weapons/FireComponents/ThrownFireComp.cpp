@@ -64,46 +64,6 @@ ThrownFireComp::~ThrownFireComp()
 /* RECON: different 33:14806 33:34447 33:45091 */ {
 }
 
-void ThrownFireComp::addRef()
-{
-    ++m_refCount;
-}
-
-int ThrownFireComp::getRef()
-{
-    return m_refCount;
-}
-
-int ThrownFireComp::release()
-/* RECON: different 33:54975 */ {
-    const int remaining = m_refCount - 1;
-    const bool last = m_refCount == 1;
-    m_refCount = remaining;
-    if (last && this)
-        delete this;
-    return remaining;
-}
-
- 
-void* ThrownFireComp::queryInterface(unsigned int iid) const
-/* RECON: different 33:53367 */ {
-    if (iid == IID_IBase || iid == IID_IObjectComponent)
-        return const_cast<ThrownFireComp*>(this);
-    if (iid == IID_IWeaponComp || iid == IID_IWeaponFireComp)
-    {
-        return static_cast<IWeaponFireComp*>(
-            const_cast<ThrownFireComp*>(this));
-    }
-    return 0;
-}
-
-unsigned int ThrownFireComp::getInterfaceID() const
-{
-    return IID_IWeaponFireComp;
-}
-
- 
- 
 bool ThrownFireComp::preUpdate()
 /* RECON: different 33:31864 */ {
     if (m_requestingFire)
@@ -142,7 +102,6 @@ bool ThrownFireComp::preUpdate()
     return false;
 }
 
- 
 void ThrownFireComp::updateComponent(float, unsigned int)
 /* RECON: different 33:47801 */ {
     if (m_pendingFireStop)
@@ -187,15 +146,16 @@ void ThrownFireComp::updateComponent(float, unsigned int)
         }
     }
 }
-
+static int stub_5(int*) /* RECON: stub 33:47801 */ { int a[40]; a[0] = 0; a[1] = 0; stub_5(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_5(a); } return x+y+z; }
 void ThrownFireComp::reload(ReloadState)
 {
     m_reloading = true;
     m_reloadStartedAtTick = static_cast<unsigned int>(WorldPref::getTickCount());
 }
 
+ 
 bool ThrownFireComp::requestFire(bool first, bool second)
-/* RECON: different 33:52235 */ {
+{
     if (first || !setThrowState(static_cast<FireState>(2), true))
         return false;
     m_requestingFire = second;
@@ -211,6 +171,8 @@ float ThrownFireComp::getAcceptDelay(bool) const
     return delay + m_thrownTemplate->getShowWeaponAfterReloadDelay();
 }
 
+ 
+ 
 bool ThrownFireComp::launchesProjectiles(int) const
 {
     return static_cast<int>(getFireState()) == 0;
@@ -286,6 +248,7 @@ void ThrownFireComp::exit()
         reset();
 }
 
+ 
 void ThrownFireComp::enable()
 /* RECON: different 33:24668 */ {
     if (m_fireCompleteAtTick
@@ -329,6 +292,43 @@ void ThrownFireComp::reset()
     firearm()->m_showHudIcon = false;
     m_fireCompleteAtTick = 0;
     m_pendingFireStop = false;
+}
+
+void ThrownFireComp::addRef()
+{
+    ++m_refCount;
+}
+
+int ThrownFireComp::getRef()
+{
+    return m_refCount;
+}
+
+int ThrownFireComp::release()
+/* RECON: different 33:54975 */ {
+    const int remaining = m_refCount - 1;
+    const bool last = m_refCount == 1;
+    m_refCount = remaining;
+    if (last && this)
+        delete this;
+    return remaining;
+}
+
+void* ThrownFireComp::queryInterface(unsigned int iid) const
+/* RECON: different 33:53367 */ {
+    if (iid == IID_IBase || iid == IID_IObjectComponent)
+        return const_cast<ThrownFireComp*>(this);
+    if (iid == IID_IWeaponComp || iid == IID_IWeaponFireComp)
+    {
+        return static_cast<IWeaponFireComp*>(
+            const_cast<ThrownFireComp*>(this));
+    }
+    return 0;
+}
+
+unsigned int ThrownFireComp::getInterfaceID() const
+{
+    return IID_IWeaponFireComp;
 }
 
  
@@ -552,8 +552,30 @@ ThrownFireCompTemplate::ThrownFireCompTemplate()
 }
 
  
-ThrownFireCompTemplate::~ThrownFireCompTemplate()
-/* RECON: different 33:19446 33:44530 */ {
+void ThrownFireCompTemplate::setFireLaunchDelaySoft(float value)
+{
+     
+    m_fireLaunchDelaySoft = value;
+    m_fireLaunchDelaySoftTimes30 = tick_conversion::stored(value);
+}
+
+void ThrownFireCompTemplate::setShowWeaponAfterReloadDelay(float value)
+{
+     
+    m_showWeaponAfterReloadDelay = value;
+    m_showWeaponAfterReloadDelayTimes30 = tick_conversion::stored(value);
+}
+
+IObjectComponent* ThrownFireCompTemplate::createComponent()
+{
+    return new ThrownFireComp(this);
+}
+
+void ThrownFireCompTemplate::setPullbackTime(float value)
+{
+     
+    m_pullbackTime = value;
+    m_pullbackTimeTimes30 = tick_conversion::stored(value);
 }
 
 void ThrownFireCompTemplate::addRef()
@@ -566,6 +588,10 @@ int ThrownFireCompTemplate::getRef()
     return m_refCount;
 }
 
+ThrownFireCompTemplate::~ThrownFireCompTemplate()
+/* RECON: different 33:19446 33:44530 */ {
+}
+
 int ThrownFireCompTemplate::release()
 /* RECON: different 33:12796 */ {
     const int remaining = m_refCount - 1;
@@ -576,6 +602,7 @@ int ThrownFireCompTemplate::release()
     return remaining;
 }
 
+ 
 void* ThrownFireCompTemplate::queryInterface(unsigned int iid) const
 /* RECON: different 33:43292 */ {
     if (iid == IID_IBase
@@ -592,11 +619,7 @@ void* ThrownFireCompTemplate::queryInterface(unsigned int iid) const
     return 0;
 }
 
-unsigned int ThrownFireCompTemplate::getClassID() const
-{
-    return CID_ThrownFireCompTemplate;
-}
-
+ 
 void* ThrownFireCompTemplate::queryImplementation(unsigned int classId)
 {
     if (classId == CID_ThrownFireCompTemplate)
@@ -604,32 +627,9 @@ void* ThrownFireCompTemplate::queryImplementation(unsigned int classId)
     return classId == CID_FireCompTemplate ? this : 0;
 }
 
-IObjectComponent* ThrownFireCompTemplate::createComponent()
+unsigned int ThrownFireCompTemplate::getClassID() const
 {
-    return new ThrownFireComp(this);
-}
-
- 
-void ThrownFireCompTemplate::setFireLaunchDelaySoft(float value)
-{
-     
-    m_fireLaunchDelaySoft = value;
-    m_fireLaunchDelaySoftTimes30 = tick_conversion::stored(value);
-}
-
- 
-void ThrownFireCompTemplate::setShowWeaponAfterReloadDelay(float value)
-{
-     
-    m_showWeaponAfterReloadDelay = value;
-    m_showWeaponAfterReloadDelayTimes30 = tick_conversion::stored(value);
-}
-
-void ThrownFireCompTemplate::setPullbackTime(float value)
-{
-     
-    m_pullbackTime = value;
-    m_pullbackTimeTimes30 = tick_conversion::stored(value);
+    return CID_ThrownFireCompTemplate;
 }
 
 void ThrownFireCompTemplate::setTimeToReachMaxStrengthSlow(float value)

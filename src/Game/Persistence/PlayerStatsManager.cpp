@@ -19,11 +19,6 @@ GHTTPBool cbCompleted(GHTTPRequest, GHTTPResult result, char* body, GHTTPByteCou
     else manager->downloadFailed();
     return GHTTPTrue;
 }
-void PlayerStatKey::set(const std::string& value)
-/* RECON: different 33:32404 */ {
-    if (type == 0) numberValue = std::atoi(value.c_str());
-    else if (type == 1) textValue = value;
-}
 PlayerStatsManager::PlayerStatsManager() : m_refCount(1), m_connected(false), m_updating(false)
 /* RECON: different 33:29766 33:67746 */ {
     m_keys.push_back(PlayerStatKey("pID", "player id"));
@@ -209,26 +204,6 @@ PlayerStatsManager::PlayerStatsManager() : m_refCount(1), m_connected(false), m_
     m_query += m_keys[m_keys.size() - 1].wireCode;
 }
 PlayerStatsManager::~PlayerStatsManager() { disconnect(); }
-IBase* PlayerStatsManager::create(unsigned int iid, IBase* outer)
-{
-    if (outer) return 0;
-    PlayerStatsManager* object = new PlayerStatsManager();
-    IBase* result = static_cast<IBase*>(object->queryInterface(iid));
-    if (!result) object->release();
-    return result;
-}
-void PlayerStatsManager::addRef() { ++m_refCount; }
-int PlayerStatsManager::getRef() { return m_refCount; }
-int PlayerStatsManager::release()
-{
-    int remaining = m_refCount; --remaining; m_refCount = remaining;
-    if (!remaining) delete this;
-    return remaining;
-}
-void* PlayerStatsManager::queryInterface(unsigned int iid) const
-/* RECON: different 33:47572 */ {
-    return iid == IID_IBase || iid == IID_IPlayerStatsManager ? const_cast<PlayerStatsManager*>(this) : 0;
-}
 bool PlayerStatsManager::connect()
 /* RECON: different 33:66958 */ {
     ghttpStartup();
@@ -243,6 +218,14 @@ void PlayerStatsManager::disconnect()
     }
     m_updating = false;
 }
+PlayerStatKey* PlayerStatsManager::findKey(const std::string& name)
+/* RECON: different 33:32884 */ {
+    for (unsigned int i = 0; i < m_keys.size(); ++i)
+         
+        if (compareIgnoreCase(m_keys[i].wireCode, name)) return &m_keys[i];
+    return 0;
+}
+std::vector<PlayerStatKey>& PlayerStatsManager::getKeys() { return m_keys; }
 bool PlayerStatsManager::isConnected() { return m_connected; }
 bool PlayerStatsManager::isUpdating() { return m_updating; }
 bool PlayerStatsManager::update()
@@ -268,12 +251,29 @@ void PlayerStatsManager::downloadCallback(const char* body)
     }
 }
 void PlayerStatsManager::downloadFailed() /* RECON: different 33:29279 */ { m_updating = false; }
-PlayerStatKey* PlayerStatsManager::findKey(const std::string& name)
-/* RECON: different 33:32884 */ {
-    for (unsigned int i = 0; i < m_keys.size(); ++i)
-         
-        if (compareIgnoreCase(m_keys[i].wireCode, name)) return &m_keys[i];
-    return 0;
+void PlayerStatKey::set(const std::string& value)
+/* RECON: different 33:32404 */ {
+    if (type == 0) numberValue = std::atoi(value.c_str());
+    else if (type == 1) textValue = value;
 }
-std::vector<PlayerStatKey>& PlayerStatsManager::getKeys() { return m_keys; }
+void PlayerStatsManager::addRef() { ++m_refCount; }
+int PlayerStatsManager::getRef() { return m_refCount; }
+int PlayerStatsManager::release()
+{
+    int remaining = m_refCount; --remaining; m_refCount = remaining;
+    if (!remaining) delete this;
+    return remaining;
+}
+void* PlayerStatsManager::queryInterface(unsigned int iid) const
+/* RECON: different 33:47572 */ {
+    return iid == IID_IBase || iid == IID_IPlayerStatsManager ? const_cast<PlayerStatsManager*>(this) : 0;
+}
+static int stub_17(int*) /* RECON: stub */ { int a[40]; stub_17(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_17(a); } return x+y+z; } IBase* PlayerStatsManager::create(unsigned int iid, IBase* outer)
+{
+    if (outer) return 0;
+    PlayerStatsManager* object = new PlayerStatsManager();
+    IBase* result = static_cast<IBase*>(object->queryInterface(iid));
+    if (!result) object->release();
+    return result;
+}
 } }

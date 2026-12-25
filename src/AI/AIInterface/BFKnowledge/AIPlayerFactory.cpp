@@ -46,31 +46,6 @@ bool isOccupiedObject(IAIObject* object, IAIObject* exclude)
 
  
  
-IAIPlayerFactory::IAIPlayerFactory()
-/* RECON: different 33:33225 33:46331 */ {
-    if (!CommonSingletonServer::m_iaiPlayerFactory)
-    {
-         
-        classManager->registerSimpleSingleton(std::string("IAIPlayerFactory"), this);
-        BFSingletonServer::updateStaticMethods();
-    }
-}
-
- 
-IAIPlayerFactory::~IAIPlayerFactory()
-/* RECON: unverified 33:30525 33:56976 33:62051 */ {
-    if (CommonSingletonServer::m_iaiPlayerFactory == this)
-    {
-         
-        classManager->unregisterSimpleSingleton(std::string("IAIPlayerFactory"));
-        BFSingletonServer::updateStaticMethods();
-    }
-}
-
- 
- 
- 
- 
 AIPlayerFactory::AIPlayerFactory()
 {
     m_players.resize(256, 0);
@@ -84,13 +59,14 @@ AIPlayerFactory::~AIPlayerFactory()
 }
 
  
+ 
+ 
+ 
 IAIPlayer* AIPlayerFactory::create()
 /* RECON: different 33:25904 */ {
     return checkPointer(new AIPlayer());
 }
 
- 
- 
  
 IAIPlayer* AIPlayerFactory::create(int id)
 /* RECON: unverified 33:37049 */ {
@@ -98,7 +74,6 @@ IAIPlayer* AIPlayerFactory::create(int id)
     return player ? create(player) : 0;
 }
 
- 
  
 IAIPlayer* AIPlayerFactory::create(const std::string& name)
 /* RECON: unverified 33:21145 */ {
@@ -121,10 +96,25 @@ IAIPlayer* AIPlayerFactory::create(world::IPlayer* player)
 
  
  
+void AIPlayerFactory::setIdToPlayerMapping(IAIPlayer* player)
+{
+    m_players[player->getId()] = player;
+}
+
+ 
+ 
+ 
+void AIPlayerFactory::removeIdToPlayerMapping(IAIPlayer* player)
+{
+    m_players[player->getId()] = 0;
+}
+
+ 
+ 
  
  
 void AIPlayerFactory::destroy(IAIPlayer* player)
-/* RECON: different 33:44249 */ {
+{
     if (player->getPlayer())
     {
         m_players[player->getId()] = 0;
@@ -141,16 +131,6 @@ void AIPlayerFactory::destroy(IAIPlayer* player)
 
  
  
-int AIPlayerFactory::getPlayerIdFromName(const std::string& name)
-/* RECON: unverified 33:52687 */ {
-    world::IPlayer* const player = world::playerManager->getPlayerFromName(name);
-    return player ? player->getId() : -1;
-}
-
- 
- 
- 
- 
 IAIPlayer* AIPlayerFactory::getPlayerFromId(int id)
 {
     if (id < 0)
@@ -161,17 +141,6 @@ IAIPlayer* AIPlayerFactory::getPlayerFromId(int id)
 
  
  
-void AIPlayerFactory::setIdToPlayerMapping(IAIPlayer* player)
-{
-    m_players[player->getId()] = player;
-}
-
- 
-void AIPlayerFactory::removeIdToPlayerMapping(IAIPlayer* player)
-{
-    m_players[player->getId()] = 0;
-}
-
  
  
 const std::vector<IAIPlayer*>& AIPlayerFactory::getAllPlayers()
@@ -181,12 +150,44 @@ const std::vector<IAIPlayer*>& AIPlayerFactory::getAllPlayers()
 
  
  
+int AIPlayerFactory::getPlayerIdFromName(const std::string& name)
+/* RECON: unverified 33:52687 */ {
+    world::IPlayer* const player = world::playerManager->getPlayerFromName(name);
+    return player ? player->getId() : -1;
+}
+
+ 
 IAIPlayer* AIPlayerFactory::getPlayerFromLocalHumanPlayer()
 /* RECON: unverified 33:14702 */ {
     world::IPlayer* const player = world::playerManager->getLocalHumanPlayer();
     return player ? m_players[player->getId()] : 0;
 }
 
+ 
+ 
+IAIPlayerFactory::IAIPlayerFactory()
+/* RECON: different 33:33225 33:46331 */ {
+    if (!CommonSingletonServer::m_iaiPlayerFactory)
+    {
+         
+        classManager->registerSimpleSingleton(std::string("IAIPlayerFactory"), this);
+        BFSingletonServer::updateStaticMethods();
+    }
+}
+
+ 
+ 
+IAIPlayerFactory::~IAIPlayerFactory()
+/* RECON: unverified 33:30525 33:56976 33:62051 */ {
+    if (CommonSingletonServer::m_iaiPlayerFactory == this)
+    {
+         
+        classManager->unregisterSimpleSingleton(std::string("IAIPlayerFactory"));
+        BFSingletonServer::updateStaticMethods();
+    }
+}
+
 }  
 }  
 }  
+static int stub_end(int*) /* RECON: stub 33:4450 */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; stub_end(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_end(a); } return x+y+z; }

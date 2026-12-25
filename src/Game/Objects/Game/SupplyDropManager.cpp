@@ -40,10 +40,6 @@ SupplyDropManager::SupplyDropManager()
     reset();
 }
 
-SupplyDropManager::~SupplyDropManager()
-/* RECON: unverified */ {
-}
-
 SupplyDropManager* SupplyDropManager::Instance()
 {
     if (!m_pInstance)
@@ -52,7 +48,7 @@ SupplyDropManager* SupplyDropManager::Instance()
 }
 
 void SupplyDropManager::Release()
-/* RECON: different 33:31938 */ {
+{
     if (m_pInstance)
     {
         delete m_pInstance;                                   
@@ -67,9 +63,6 @@ void SupplyDropManager::reset()
     m_lastDropTimes[0] = 0.0f;                                
 }
 
- 
- 
- 
 bool SupplyDropManager::requestSupplyDrop(unsigned char team, Vec2& where)
 /* RECON: different 33:20794 */ {
     const unsigned char index = static_cast<unsigned char>(team - 1);
@@ -90,6 +83,13 @@ bool SupplyDropManager::requestSupplyDrop(unsigned char team, Vec2& where)
     game->sendGameEvent(0xFFFFFFFFu,
                         new SupplyDropEvent(where.x, where.y, static_cast<int>(team)));
     return true;
+}
+
+ 
+ 
+ 
+SupplyDropManager::~SupplyDropManager()
+/* RECON: unverified */ {
 }
 
 bool SupplyDropManager::spawnSupplyDrop(unsigned char team, const Vec2& where)
@@ -159,40 +159,6 @@ void SupplyDropManager::reportSupplyDrop(unsigned char team, const Vec3& where)
     }
 }
 
-bool SupplyDropManager::collidedWithSpawningObject(IObject* object)
-/* RECON: different 33:43751 */ {
-    if (!object)
-        return false;
-
-     
-     
-    const IObjectTemplate* const objectTemplate = object->getTemplate();
-    if (!objectTemplate || objectTemplate->getClassID() != CID_PlayerControlObjectTemplate)
-        return false;
-
-    IPlayerControlObject* playerControlObject = 0;
-    for (IObject* current = object; current; current = current->getParent())
-    {
-        playerControlObject = static_cast<IPlayerControlObject*>(
-            current->queryInterface(IID_IPlayerControlObject));
-        if (playerControlObject)
-            break;
-    }
-    if (!playerControlObject)
-        return false;
-
-    const float now = static_cast<float>(g_system->getExactTime());
-    return now - playerControlObject->getTimeSpawned() < 3.0f;
-}
-
-bool SupplyDropManager::disableChute(IObject*, IObject* chute)
-{
-    if (!chute)
-        return false;
-    chute->updateFlags(1, 0);
-    return true;
-}
-
 bool SupplyDropManager::handleSuppliesLanding(IObject* supplyObject, IObject* collidedWith)
 /* RECON: different 33:59047 */ {
     if (!supplyObject)
@@ -231,6 +197,40 @@ bool SupplyDropManager::handleSuppliesLanding(IObject* supplyObject, IObject* co
 
     addCrate(static_cast<int>(supplyObject->getObjectId()));
     return disableChute(supplyObject, chute);
+}
+
+bool SupplyDropManager::collidedWithSpawningObject(IObject* object)
+/* RECON: different 33:43751 */ {
+    if (!object)
+        return false;
+
+     
+     
+    const IObjectTemplate* const objectTemplate = object->getTemplate();
+    if (!objectTemplate || objectTemplate->getClassID() != CID_PlayerControlObjectTemplate)
+        return false;
+
+    IPlayerControlObject* playerControlObject = 0;
+    for (IObject* current = object; current; current = current->getParent())
+    {
+        playerControlObject = static_cast<IPlayerControlObject*>(
+            current->queryInterface(IID_IPlayerControlObject));
+        if (playerControlObject)
+            break;
+    }
+    if (!playerControlObject)
+        return false;
+
+    const float now = static_cast<float>(g_system->getExactTime());
+    return now - playerControlObject->getTimeSpawned() < 3.0f;
+}
+
+bool SupplyDropManager::disableChute(IObject*, IObject* chute)
+{
+    if (!chute)
+        return false;
+    chute->updateFlags(1, 0);
+    return true;
 }
 
 bool SupplyDropManager::destroyCrate(IObject* crate)
@@ -297,3 +297,4 @@ SupplyDropManager* const initializedSupplyDropManager =
 }  
 }  
 }  
+static int stub_end(int*) /* RECON: stub 33:1643 */ { int a[40]; a[0] = 0; stub_end(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_end(a); } return x+y+z; }

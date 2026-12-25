@@ -115,8 +115,17 @@ ObjectSpawner::~ObjectSpawner()
 }
 
  
+void ObjectSpawner::init()
+/* RECON: unverified 33:32455 */ {
+    SimpleObject::init();
+    object_detail::LayoutAccess::createdOnLoad(this) = true;
+    gameLogic->addObjectSpawner(this);
+}
 void ObjectSpawner::addRef()  { ++m_refCount; }
 int  ObjectSpawner::getRef()  { return m_refCount; }
+
+ 
+ 
 int  ObjectSpawner::release()
 {
     int r = m_refCount; --r; m_refCount = r;
@@ -135,15 +144,6 @@ void* ObjectSpawner::queryInterface(unsigned int iid) const
     if (iid == io::IID_IConsoleSaveable)
         return static_cast<io::IConsoleSaveable*>(const_cast<ObjectSpawner*>(this));  
     return 0;
-}
-
- 
- 
-void ObjectSpawner::init()
-/* RECON: unverified 33:32455 */ {
-    SimpleObject::init();
-    object_detail::LayoutAccess::createdOnLoad(this) = true;
-    gameLogic->addObjectSpawner(this);
 }
 
 namespace {
@@ -202,9 +202,6 @@ void ObjectSpawner::setTeam(int team)
         m_spawnDelay = -1.0f;
     }
 }
-int ObjectSpawner::getTeam() { return m_team; }
-
- 
 void ObjectSpawner::setActive(bool active)
 {
     const float pending = m_spawnDelay;
@@ -212,33 +209,7 @@ void ObjectSpawner::setActive(bool active)
     if (pending != -1.0f)
         calcSpawnDelay();
 }
-bool ObjectSpawner::getActive() { return m_active; }
 
- 
-void ObjectSpawner::setControledById(int id)
-{
-    if (m_controlPointId != id)
-        m_controlPointId = id;
-}
-int  ObjectSpawner::getControledById()  { return m_controlPointId; }
- 
-void ObjectSpawner::setTeamOnStart(unsigned int team)
-{
-    m_teamOnStart = static_cast<int>(team);
-    m_team = static_cast<int>(team);
-}
-int  ObjectSpawner::getTeamOnStart()    { return m_teamOnStart; }
- 
-void ObjectSpawner::setControlPointId(int id) { setControledById(id); }
-int  ObjectSpawner::getControlPointId() { return m_controlPointId; }
-void ObjectSpawner::setVisibleTeam(int team) { m_visibleTeam = team; }
-int  ObjectSpawner::getVisibleTeam()    { return m_visibleTeam; }
-void ObjectSpawner::setSpawnOffset(Vec3 offset) /* RECON: different 33:59829 */ { m_spawnOffset = offset; }
-Vec3 ObjectSpawner::getSpawnOffset()    /* RECON: different 33:39564 */ { return m_spawnOffset; }
-
- 
- 
- 
  
 void ObjectSpawner::reset()
 {
@@ -261,6 +232,35 @@ void ObjectSpawner::reset()
             m_spawnDelay = -1.0f;
     }
 }
+void ObjectSpawner::setControledById(int id)
+{
+    if (m_controlPointId != id)
+        m_controlPointId = id;
+}
+
+ 
+int ObjectSpawner::getTeam() { return m_team; }
+bool ObjectSpawner::getActive() { return m_active; }
+ 
+int  ObjectSpawner::getControledById()  { return m_controlPointId; }
+void ObjectSpawner::setTeamOnStart(unsigned int team)
+{
+    m_teamOnStart = static_cast<int>(team);
+    m_team = static_cast<int>(team);
+}
+ 
+int  ObjectSpawner::getTeamOnStart()    { return m_teamOnStart; }
+void ObjectSpawner::setControlPointId(int id) { setControledById(id); }
+int  ObjectSpawner::getControlPointId() { return m_controlPointId; }
+void ObjectSpawner::setVisibleTeam(int team) { m_visibleTeam = team; }
+int  ObjectSpawner::getVisibleTeam()    { return m_visibleTeam; }
+void ObjectSpawner::setSpawnOffset(Vec3 offset) /* RECON: different 33:59829 */ { m_spawnOffset = offset; }
+
+ 
+ 
+ 
+ 
+Vec3 ObjectSpawner::getSpawnOffset()    /* RECON: different 33:39564 */ { return m_spawnOffset; }
 
  
 void ObjectSpawner::calcSpawnDelay()
@@ -946,9 +946,9 @@ void ObjectSpawner::moveIntersectingSoldiers(IObject* object)
 }
 
  
- 
+static int stub_42(int*) /* RECON: stub 33:66318 */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; a[3] = 0; a[4] = 0; a[5] = 0; a[6] = 0; stub_42(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_42(a); } return x+y+z; }  
 bool ObjectSpawner::makeScript(io::IStream* stream)
-/* RECON: different 33:60451 */ {
+{
     if (!Object::makeScript(stream)) return false;
     std::ostringstream out;
     if (m_controlPointId != -1) out << "Object.setControlPointId " << m_controlPointId << std::endl;
