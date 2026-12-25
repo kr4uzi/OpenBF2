@@ -54,7 +54,8 @@ void StatsManager::disconnect()
     if (isConnected()) CloseStatsConnection();
 }
 bool StatsManager::newGame()
-/* RECON: different 33:59790 */ {
+{
+    char buffer[336];
     if (!isConnected()) return false;
     m_game = NewGame(0);
     m_challenge = GetChallenge(m_game);

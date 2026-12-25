@@ -91,15 +91,9 @@ private:
      
     std::map<int, ISpawnGroup*> m_spawnGroups;
 
-     
-    int m_unknown14;
-
       int m_nextGroupId;    
                                       
     std::map<std::pair<int, int>, int> m_mappedGroupIds;
-
-     
-    int m_unknown24;
 
      
      

@@ -804,13 +804,6 @@ BFConsole::~BFConsole()
 
  
  
-void* BFConsole::getSinglePlayerInstance()
-{
-    return 0;
-}
-
- 
- 
 void BFConsole::createSingletons()
 /* RECON: different 33:65762 */ {
     if (!m_singletonsCreated)
@@ -863,7 +856,6 @@ void BFConsole::createSingletons()
     RenderSingletonServer::updateStaticMethods();
 }
 
- 
  
  
 void BFConsole::clearSingletons()
@@ -921,6 +913,7 @@ void BFConsole::clearSingletons()
 
  
  
+ 
 void BFConsole::aiMainInit()
 /* RECON: different 33:38569 */ {
      
@@ -948,11 +941,6 @@ void BFConsole::aiMainInit()
 
  
  
- 
- 
- 
- 
- 
 void BFConsole::reset()
 /* RECON: different 33:45423 */ {
     if (CommonSingletonServer::m_iBFCollisionHandler)
@@ -977,6 +965,18 @@ void BFConsole::reset()
 
     if (CommonSingletonServer::m_iaiGame)
         static_cast<IAIGame*>(CommonSingletonServer::m_iaiGame)->setIsPrecaching(true);
+}
+
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+void* BFConsole::getSinglePlayerInstance()
+{
+    return 0;
 }
 
  
@@ -1125,29 +1125,17 @@ std::string BFConsole::code(const std::string& command)
 }
 
  
-IBFModuleCourier::IBFModuleCourier()
-/* RECON: different 33:30133 33:50049 */ {
-    if (!CommonSingletonServer::m_iBFModuleCourier)
-        classManager->registerSimpleSingleton(std::string("IBFModuleCourier"), this);
-}
-
- 
-IBFModuleCourier::~IBFModuleCourier()
-/* RECON: different 33:12521 33:15622 33:21617 */ {
-    if (CommonSingletonServer::m_iBFModuleCourier == this)
-        classManager->unregisterSimpleSingleton("IBFModuleCourier");
-}
-
- 
- 
 BFModuleCourier::BFModuleCourier()
 {
 }
 
+ 
 BFModuleCourier::~BFModuleCourier()
 {
 }
 
+ 
+ 
 void BFModuleCourier::initSingletons()
 /* RECON: unverified 33:63697 */ {
     BFConsole::m_instance->createSingletons();
@@ -1178,6 +1166,18 @@ bool BFModuleCourier::getVoiceFromAiMessageType(AIRadioMessageType type, int& vo
     return BFConsole::m_instance->getVoiceFromAiMessageType(type, voice);
 }
 
+IBFModuleCourier::IBFModuleCourier()
+/* RECON: different 33:30133 33:50049 */ {
+    if (!CommonSingletonServer::m_iBFModuleCourier)
+        classManager->registerSimpleSingleton(std::string("IBFModuleCourier"), this);
+}
+
+IBFModuleCourier::~IBFModuleCourier()
+/* RECON: different 33:12521 33:15622 33:21617 */ {
+    if (CommonSingletonServer::m_iBFModuleCourier == this)
+        classManager->unregisterSimpleSingleton("IBFModuleCourier");
+}
+
  
  
  
@@ -1190,3 +1190,4 @@ typedef char BFModuleCourier_is_one_pointer[
 
  
 BF2_CONSOLE_OBJECT("aiCheats", 1, 0)
+static int stub_end(int*) /* RECON: stub 33:10357 */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; a[3] = 0; a[4] = 0; a[5] = 0; a[6] = 0; a[7] = 0; a[8] = 0; stub_end(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_end(a); } return x+y+z; }

@@ -20,9 +20,9 @@ namespace dice {
 namespace hfe {
 namespace io    { extern NetworkManager* networkManager; }                
 
+extern int GEGrapplingHookContainerCreateEvent;
+
 namespace {
- 
-const int GEGrapplingHookContainerCreateEvent = 60;
 
  
  
@@ -42,7 +42,7 @@ GrapplingHookContainerCreateEvent::GrapplingHookContainerCreateEvent(int playerI
 }
 
 int GrapplingHookContainerCreateEvent::getType() const
-/* RECON: different 33:37141 */ {
+{
     return GEGrapplingHookContainerCreateEvent;
 }
 
@@ -90,24 +90,17 @@ bool GrapplingHookContainerCreateEvent::executeServer(int  )
  
 bool GrapplingHookContainerCreateEvent::deSerialize(io::BitStream* stream)
 /* RECON: different 33:51643 */ {
-    int playerId = 0;
-    stream->readBits(&playerId, 8);
-    m_playerId = playerId;
+    m_playerId = stream->readUnsigned(8);
+    m_ropeNetId = stream->readUnsigned(16);
+    m_field14 = stream->readUnsigned(8);
+    stream->readBits(&m_field18, 32);
 
-    int ropeNetId = 0;
-    stream->readBits(&ropeNetId, 16);
-    m_ropeNetId = ropeNetId;
-
-    int field14 = 0;
-    stream->readBits(&field14, 8);
-    m_field14 = field14;
-
-    stream->readBits(&m_field18, 32);             
-
-    if (!stream->hasError())
-        return true;
-    stream->clearError();
-    return false;
+    if (stream->hasError())
+    {
+        stream->clearError();
+        return false;
+    }
+    return true;
 }
 
  

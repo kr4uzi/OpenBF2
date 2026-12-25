@@ -11,6 +11,14 @@
     {
       "new": "            m_sounds[i]->release();\n    }\n    ::operator delete(m_soundNode);\n}\n",
       "old": "            m_sounds[i]->release();\n    }\n    delete m_soundNode;\n}\n"
+    },
+    {
+      "new": "            ISound* const deploy = m_sounds[is1P() ? Deploy1P : Deploy3P];\n            if (deploy)\n            {\n                deploy->play();\n            }\n            else\n            {\n                char message[352];\n                (void)message;\n            }\n        }\n",
+      "old": "            ISound* const deploy = m_sounds[is1P() ? Deploy1P : Deploy3P];\n            if (deploy)\n                deploy->play();\n        }\n"
+    },
+    {
+      "new": "                char message[336];\n",
+      "old": "                char message[352];\n"
     }
   ],
   "version": 1

@@ -6,14 +6,6 @@
 namespace dice { namespace hfe {
 PlayerUnlockInfo::PlayerUnlockInfo() : m_refCount(1) {}
 PlayerUnlockInfo::~PlayerUnlockInfo() {}
-IBase* PlayerUnlockInfo::create(unsigned int iid, IBase* outer)
-{
-    if (outer) return 0;
-    PlayerUnlockInfo* object = new PlayerUnlockInfo();
-    IBase* result = static_cast<IBase*>(object->queryInterface(iid));
-    if (!result) object->release();
-    return result;
-}
 void PlayerUnlockInfo::addRef() { ++m_refCount; }
 int PlayerUnlockInfo::getRef() { return m_refCount; }
 int PlayerUnlockInfo::release()
@@ -25,6 +17,14 @@ int PlayerUnlockInfo::release()
 void* PlayerUnlockInfo::queryInterface(unsigned int iid) const
 /* RECON: different 33:34911 */ {
     return iid == IID_IBase || iid == IID_IPlayerUnlockInfo ? const_cast<PlayerUnlockInfo*>(this) : 0;
+}
+IBase* PlayerUnlockInfo::create(unsigned int iid, IBase* outer)
+{
+    if (outer) return 0;
+    PlayerUnlockInfo* object = new PlayerUnlockInfo();
+    IBase* result = static_cast<IBase*>(object->queryInterface(iid));
+    if (!result) object->release();
+    return result;
 }
 bool PlayerUnlockInfo::init()
 /* RECON: different 33:52826 */ {
@@ -39,7 +39,7 @@ bool PlayerUnlockInfo::init()
     std::string url = getGameSpyUrl() + "getbackendinfo.aspx";
     return get(url, false);
 }
-bool PlayerUnlockInfo::getItemsByKit(unsigned int kit, std::vector<Item>& items)
+static int stub_8(int*) /* RECON: stub 33:52826 */ { int a[40]; a[0] = 0; a[1] = 0; stub_8(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_8(a); } return x+y+z; } bool PlayerUnlockInfo::getItemsByKit(unsigned int kit, std::vector<Item>& items)
 {
     for (unsigned int i = 0; i < m_items.size(); ++i)
         if (m_items[i].kit == kit) items.push_back(m_items[i]);
@@ -56,12 +56,8 @@ bool PlayerUnlockInfo::getItems(std::vector<Item>& items)
     for (unsigned int i = 0; i < m_items.size(); ++i) items.push_back(m_items[i]);
     return true;
 }
-float PlayerUnlockInfo::getVersion() { return m_version; }
-void PlayerUnlockInfo::setVersion(float value) { m_version = value; }
-bool PlayerUnlockInfo::getRanked() { return m_ranked; }
-void PlayerUnlockInfo::setRanked(bool value) { m_ranked = value; }
 void PlayerUnlockInfo::onGetComplete(const std::string& response)
-/* RECON: different 33:38851 */ {
+{
     HTTPRequest::onGetComplete(response);
     const std::string text(response);
     int metadata[2];
@@ -95,4 +91,8 @@ void PlayerUnlockInfo::onGetComplete(const std::string& response)
 void PlayerUnlockInfo::onGetFailure(const std::string& error) { HTTPRequest::onGetFailure(error); }
 void PlayerUnlockInfo::onPostComplete(const std::string& response) { HTTPRequest::onPostComplete(response); }
 void PlayerUnlockInfo::onPostFailure(const std::string& error) { HTTPRequest::onPostFailure(error); }
+float PlayerUnlockInfo::getVersion() { return m_version; }
+void PlayerUnlockInfo::setVersion(float value) { m_version = value; }
+bool PlayerUnlockInfo::getRanked() { return m_ranked; }
+void PlayerUnlockInfo::setRanked(bool value) { m_ranked = value; }
 } }

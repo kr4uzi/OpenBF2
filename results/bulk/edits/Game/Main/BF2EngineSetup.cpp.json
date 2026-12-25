@@ -7,6 +7,18 @@
     {
       "new": "    SmartItf<io::IFileSystem,     &io::IID_IFileSystemArg>     fileSystem;\n    SmartItf<io::IArchiveHandler, &io::IID_IArchiveHandlerArg> archiveHandler;\n",
       "old": "    SmartItf<io::IFileSystem,     &io::IID_IFileSystem>     fileSystem;\n    SmartItf<io::IArchiveHandler, &io::IID_IArchiveHandler> archiveHandler;\n"
+    },
+    {
+      "new": "extern ai::AIInterfaceModule* aiInterfaceModule; \nextern ai::AIInterfaceModule* aiModule;\n",
+      "old": "extern ai::AIInterfaceModule* aiInterfaceModule; \n"
+    },
+    {
+      "new": "BF2EngineSetup::~BF2EngineSetup()\n{\n    shutdownNetwork();\n}\n",
+      "old": "BF2EngineSetup::~BF2EngineSetup()\n{\n}\n"
+    },
+    {
+      "new": "    if (aiModule)\n        aiModule->reset();              \n",
+      "old": "    if (aiInterfaceModule)\n        aiInterfaceModule->reset();              \n"
     }
   ],
   "version": 1

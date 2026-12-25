@@ -1,0 +1,13 @@
+{
+  "edits": [
+    {
+      "new": "    , m_refCount(1)                                                                   \n    , m_floaterValue(0.0f)                                                            \n    , m_float238(0.0f)\n    , m_float23C(0.0f)\n{\n    m_template = floatingTemplate;\n}\n",
+      "old": "    , m_refCount(1)                                                                   \n    , m_template(floatingTemplate)                                                    \n    , m_floaterValue(0.0f)                                                            \n    , m_float238(0.0f)\n    , m_float23C(0.0f)\n{\n}\n"
+    },
+    {
+      "new": "    if (iid == IID_IBase)\n        return const_cast<PhysicsFloatingBundle*>(this);\n    return iid == IID_IPhysicsNode ? const_cast<PhysicsFloatingBundle*>(this) : 0;\n",
+      "old": "    if (iid == IID_IBase || iid == IID_IPhysicsNode)\n        return const_cast<PhysicsFloatingBundle*>(this);\n    return 0;\n"
+    }
+  ],
+  "version": 1
+}

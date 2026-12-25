@@ -937,8 +937,8 @@ void GameLogic::removePco(world::IObject* pco)
  
 std::map<std::string, world::StrategicObjectHolder*>*
 GameLogic::getStrategicObjectMap()
-/* RECON: different 33:60372 */ {
-    return &m_strategicObjectMap;
+{
+    return reinterpret_cast<std::map<std::string, world::StrategicObjectHolder*>*>(reinterpret_cast<char*>(this) + 0xc0);
 }
 
  
@@ -1173,8 +1173,8 @@ int GameLogic::getDropVehicleDeviationMinRadius() { return *reinterpret_cast<int
  
  
 void GameLogic::setExtraUAVVehicleFlightHeight(float height)
-/* RECON: different 33:33617 */ {
-    m_extraUAVVehicleFlightHeight = height;
+{
+    *reinterpret_cast<float*>(reinterpret_cast<char*>(this) + 0x1c0) = height;
 }
 
 float GameLogic::getExtraUAVVehicleFlightHeight() const
@@ -1303,8 +1303,8 @@ float GameLogic::getSupplyDropHeight() { return *reinterpret_cast<float*>(reinte
 void GameLogic::setVehicleDropHeight(float height) /* RECON: different 33:37341 */ { m_vehicleDropHeight = height; }
 float GameLogic::getVehicleDropHeight() { return *reinterpret_cast<float*>(reinterpret_cast<char*>(this) + 0x158); }
 void GameLogic::setSupplyDropNumSecsToLive(float seconds)
-/* RECON: different 33:13854 */ {
-    m_supplyDropNumSecsToLive = seconds;
+{
+    *reinterpret_cast<float*>(reinterpret_cast<char*>(this) + 0x154) = seconds;
 }
 float GameLogic::getSupplyDropNumSecsToLive() { return *reinterpret_cast<float*>(reinterpret_cast<char*>(this) + 0x154); }
 
@@ -1318,8 +1318,8 @@ void GameLogic::AddInvalidDropVehicleObject(std::string name, bool invalid)
 
  
 std::list<std::pair<std::string, bool> >* GameLogic::GetInvalidVehicleDropObjectList()
-/* RECON: different 33:25694 */ {
-    return &m_invalidVehicleDropObjects;
+{
+    return reinterpret_cast<std::list<std::pair<std::string, bool> >*>(reinterpret_cast<char*>(this) + 0x15c);
 }
 
  
@@ -1438,13 +1438,13 @@ void GameLogic::loadVoiceMessages()
 
  
 bool GameLogic::getNoVehiclesMode()
-/* RECON: different 33:67471 */ {
-    return m_noVehiclesMode;                                        
+{
+    return *reinterpret_cast<bool*>(reinterpret_cast<char*>(this) + 0x1e8);
 }
 
 void GameLogic::setNoVehiclesMode(bool enabled)
-/* RECON: different 33:28006 */ {
-    m_noVehiclesMode = enabled;                                     
+{
+    *reinterpret_cast<bool*>(reinterpret_cast<char*>(this) + 0x1e8) = enabled;
 }
 
  
@@ -1814,13 +1814,13 @@ void GameLogic::update(float)
  
  
 void GameLogic::setUseActiveCombatArea(bool use)
-/* RECON: different 33:27646 */ {
-    m_useActiveCombatArea = use;                        
+{
+    *reinterpret_cast<bool*>(reinterpret_cast<char*>(this) + 0x1d0) = use;
 }
 
 bool GameLogic::getUseActiveCombatArea()
-/* RECON: different 33:22033 */ {
-    return m_useActiveCombatArea;
+{
+    return *reinterpret_cast<bool*>(reinterpret_cast<char*>(this) + 0x1d0);
 }
 
 void GameLogic::setActiveCombatArea(float a, float b, float c, float d)
@@ -1864,13 +1864,13 @@ unsigned int GameLogic::getNextStateChangeAtTick()
 }
 
 void GameLogic::setNextStateChangeAtTick(unsigned int tick)
-/* RECON: different 33:25700 */ {
-    m_nextStateChangeAtTick = tick;
+{
+    *reinterpret_cast<unsigned int*>(reinterpret_cast<char*>(this) + 0x194) = tick;
 }
 
 void GameLogic::setBeginRoundState(BeginRoundState state)
-/* RECON: different 33:27039 */ {
-    m_beginRoundState = static_cast<int>(state);
+{
+    *reinterpret_cast<int*>(reinterpret_cast<char*>(this) + 0x190) = static_cast<int>(state);
 }
 
 bool GameLogic::isLevelLoaded() const
@@ -2535,7 +2535,9 @@ const std::string& GameLogic::getTeamName(int team)
 
 int GameLogic::getTeamFromName(const std::string& name)
 /* RECON: different 33:40109 */ {
-    return m_teamNameMap.find(name)->second;
+    typedef std::map<std::string, int, NoCaseStringCompare> TeamNameMap;
+    TeamNameMap* teamNameMap = reinterpret_cast<TeamNameMap*>(reinterpret_cast<char*>(this) + 0x3c);
+    return teamNameMap->find(name)->second;
 }
 
  

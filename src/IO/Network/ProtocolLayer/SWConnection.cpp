@@ -226,6 +226,13 @@ void SWConnection::setPeerAddress(const ISocket::Address& address)
 
  
  
+void SWConnection::setConnectionId(int id)
+{
+    m_connectionId = id;
+}
+
+ 
+ 
 unsigned int SWConnection::sendPingRequest(BitStream* stream, unsigned char connectionId,
                                            unsigned int timeStamp)
 /* RECON: different 33:26871 */ {
@@ -256,6 +263,29 @@ unsigned int SWConnection::sendPingRequest(BitStream* stream, unsigned char conn
         return 9;
     }
     return 0;
+}
+
+ 
+unsigned int SWConnection::sendPingResponse(BitStream* stream, unsigned char connectionId,
+                                            unsigned int echoTimeStamp, unsigned int serverTimeStamp)
+/* RECON: different 33:13701 */ {
+    if (writeBasicHeader(stream, connectionId, 8)
+        && writeExtendedHeader(stream, m_localPacketCounter, m_remotePacketCounter, m_delayScaleFactor))
+    {
+        unsigned int haveSent = (m_localPacketCounter == -1) ? 0u : 1u;
+        stream->writeBits(&haveSent, 1);
+
+        unsigned int echo = echoTimeStamp;
+        stream->writeBits(&echo, 32);
+
+        unsigned int server = serverTimeStamp;
+        stream->writeBits(&server, 32);
+
+        if (!stream->hasError())
+            return 0;
+        stream->clearError();
+    }
+    return 9;
 }
 
  
@@ -290,7 +320,6 @@ bool SWConnection::confirmPacket(unsigned int ackSequence, unsigned int ackBitma
     return m_dword5C <= m_dword58;                    
 }
 
- 
 bool SWConnection::getPacketDeliveryStatus(bool& delivered)
 {
     if (m_ackWindow.empty())
@@ -298,35 +327,6 @@ bool SWConnection::getPacketDeliveryStatus(bool& delivered)
     delivered = m_ackWindow.front();
     m_ackWindow.pop_front();
     return true;
-}
-
- 
- 
-unsigned int SWConnection::sendPingResponse(BitStream* stream, unsigned char connectionId,
-                                            unsigned int echoTimeStamp, unsigned int serverTimeStamp)
-/* RECON: different 33:13701 */ {
-    if (writeBasicHeader(stream, connectionId, 8)
-        && writeExtendedHeader(stream, m_localPacketCounter, m_remotePacketCounter, m_delayScaleFactor))
-    {
-        unsigned int haveSent = (m_localPacketCounter == -1) ? 0u : 1u;
-        stream->writeBits(&haveSent, 1);
-
-        unsigned int echo = echoTimeStamp;
-        stream->writeBits(&echo, 32);
-
-        unsigned int server = serverTimeStamp;
-        stream->writeBits(&server, 32);
-
-        if (!stream->hasError())
-            return 0;
-        stream->clearError();
-    }
-    return 9;
-}
-
-void SWConnection::setConnectionId(int id)
-{
-    m_connectionId = id;
 }
 
 int SWConnection::addPacketToRecvQueue(Packet& packet)
@@ -415,6 +415,88 @@ int SWConnection::getPacketFromRecvQueue(unsigned char* dest, unsigned int* leng
  
 
  
+ 
+void SWConnection::updateStats()
+/* RECON: different 33:42612 */ {
+    if (!m_byte30)                                   
+        return;
+
+    if (!m_dword4)                                  
+    {
+        m_dword4 = new unsigned char[36u * m_state];
+        std::memset(m_dword4, 0, 36u * m_state);    
+        if (!m_dword4)
+            return;                                 
+    }
+
+    SWConnection::TimeStamp now;
+    seedTimeStamp(now);                             
+
+     
+    const int nowMs = static_cast<int>(m_dwordCC)
+        + (now.tv_usec - m_time.tv_usec) / 1000
+        + 1000 * (now.tv_sec - m_time.tv_sec);
+
+    const unsigned int elapsed = static_cast<unsigned int>(nowMs - static_cast<int>(m_dword2C));
+    if (elapsed <= 0x1F3u)                           
+        return;
+
+    const float perSec = 1000.0f / static_cast<float>(elapsed);
+
+    const unsigned int idx = m_dword34;             
+    float* const rec  = reinterpret_cast<float*>(m_dword4 + 36u * idx);
+     
+    float* const prev = reinterpret_cast<float*>(&m_dword08);
+
+    rec[0] = (static_cast<float>(m_dword68) - prev[0]) * perSec;
+    rec[1] = (static_cast<float>(m_dword6C) - prev[1]) * perSec;
+    rec[2] = (static_cast<float>(m_dword58) - prev[2]) * perSec;
+    rec[3] = (static_cast<float>(m_dword60) - prev[3]) * perSec;
+    rec[4] = (static_cast<float>(m_dword70) - prev[4]) * perSec;
+    rec[5] = (static_cast<float>(m_dword74) - prev[5]) * perSec;
+    *reinterpret_cast<unsigned int*>(m_dword4 + 36u * idx + 32) = m_dword88;    
+
+    m_dword2C = static_cast<unsigned int>(nowMs);   
+    m_dword34 = (idx + 1) % m_state;                
+
+    prev[0] = static_cast<float>(m_dword68);
+    prev[1] = static_cast<float>(m_dword6C);
+    prev[2] = static_cast<float>(m_dword58);
+    prev[3] = static_cast<float>(m_dword60);
+    prev[4] = static_cast<float>(m_dword70);
+    prev[5] = static_cast<float>(m_dword74);
+}
+
+ 
+ 
+bool SWConnection::getConnectionStats(CONNSTATSENTRY* stats)
+/* RECON: different 33:32193 */ {
+    if (!m_byte30 || !m_dword4)
+        return false;
+
+    std::memset(stats, 0, sizeof(*stats));
+    for (int i = 0; i < static_cast<int>(m_state); ++i)
+    {
+        CONNSTATSENTRY sample;
+        std::memcpy(&sample, m_dword4 + sizeof(sample) * i, sizeof(sample));
+        stats->bytesSentPerSecond += sample.bytesSentPerSecond;
+        stats->bytesReceivedPerSecond += sample.bytesReceivedPerSecond;
+        stats->packetsSentPerSecond += sample.packetsSentPerSecond;
+        stats->packetsReceivedPerSecond += sample.packetsReceivedPerSecond;
+        stats->packetsLostReceivePerSecond += sample.packetsLostReceivePerSecond;
+        stats->packetsLostSendPerSecond += sample.packetsLostSendPerSecond;
+        stats->ping += sample.ping;
+    }
+    stats->bytesSentPerSecond /= static_cast<float>(static_cast<int>(m_state));
+    stats->bytesReceivedPerSecond /= static_cast<float>(static_cast<int>(m_state));
+    stats->packetsSentPerSecond /= static_cast<float>(static_cast<int>(m_state));
+    stats->packetsReceivedPerSecond /= static_cast<float>(static_cast<int>(m_state));
+    stats->packetsLostReceivePerSecond /= static_cast<float>(static_cast<int>(m_state));
+    stats->packetsLostSendPerSecond /= static_cast<float>(static_cast<int>(m_state));
+    stats->ping /= m_state;
+    return true;
+}
+
  
 int SWConnection::addPacketToSendBuffer(unsigned char* src, unsigned int n, unsigned int  )
 /* RECON: different 33:25205 */ {
@@ -517,88 +599,7 @@ unsigned int SWConnection::send(ISocket* socket)
     return 0;
 }
 
- 
-void SWConnection::updateStats()
-/* RECON: different 33:42612 */ {
-    if (!m_byte30)                                   
-        return;
-
-    if (!m_dword4)                                  
-    {
-        m_dword4 = new unsigned char[36u * m_state];
-        std::memset(m_dword4, 0, 36u * m_state);    
-        if (!m_dword4)
-            return;                                 
-    }
-
-    SWConnection::TimeStamp now;
-    seedTimeStamp(now);                             
-
-     
-    const int nowMs = static_cast<int>(m_dwordCC)
-        + (now.tv_usec - m_time.tv_usec) / 1000
-        + 1000 * (now.tv_sec - m_time.tv_sec);
-
-    const unsigned int elapsed = static_cast<unsigned int>(nowMs - static_cast<int>(m_dword2C));
-    if (elapsed <= 0x1F3u)                           
-        return;
-
-    const float perSec = 1000.0f / static_cast<float>(elapsed);
-
-    const unsigned int idx = m_dword34;             
-    float* const rec  = reinterpret_cast<float*>(m_dword4 + 36u * idx);
-     
-    float* const prev = reinterpret_cast<float*>(&m_dword08);
-
-    rec[0] = (static_cast<float>(m_dword68) - prev[0]) * perSec;
-    rec[1] = (static_cast<float>(m_dword6C) - prev[1]) * perSec;
-    rec[2] = (static_cast<float>(m_dword58) - prev[2]) * perSec;
-    rec[3] = (static_cast<float>(m_dword60) - prev[3]) * perSec;
-    rec[4] = (static_cast<float>(m_dword70) - prev[4]) * perSec;
-    rec[5] = (static_cast<float>(m_dword74) - prev[5]) * perSec;
-    *reinterpret_cast<unsigned int*>(m_dword4 + 36u * idx + 32) = m_dword88;    
-
-    m_dword2C = static_cast<unsigned int>(nowMs);   
-    m_dword34 = (idx + 1) % m_state;                
-
-    prev[0] = static_cast<float>(m_dword68);
-    prev[1] = static_cast<float>(m_dword6C);
-    prev[2] = static_cast<float>(m_dword58);
-    prev[3] = static_cast<float>(m_dword60);
-    prev[4] = static_cast<float>(m_dword70);
-    prev[5] = static_cast<float>(m_dword74);
-}
-
- 
- 
-bool SWConnection::getConnectionStats(CONNSTATSENTRY* stats)
-/* RECON: different 33:32193 */ {
-    if (!m_byte30 || !m_dword4)
-        return false;
-
-    std::memset(stats, 0, sizeof(*stats));
-    for (int i = 0; i < static_cast<int>(m_state); ++i)
-    {
-        CONNSTATSENTRY sample;
-        std::memcpy(&sample, m_dword4 + sizeof(sample) * i, sizeof(sample));
-        stats->bytesSentPerSecond += sample.bytesSentPerSecond;
-        stats->bytesReceivedPerSecond += sample.bytesReceivedPerSecond;
-        stats->packetsSentPerSecond += sample.packetsSentPerSecond;
-        stats->packetsReceivedPerSecond += sample.packetsReceivedPerSecond;
-        stats->packetsLostReceivePerSecond += sample.packetsLostReceivePerSecond;
-        stats->packetsLostSendPerSecond += sample.packetsLostSendPerSecond;
-        stats->ping += sample.ping;
-    }
-    stats->bytesSentPerSecond /= static_cast<float>(static_cast<int>(m_state));
-    stats->bytesReceivedPerSecond /= static_cast<float>(static_cast<int>(m_state));
-    stats->packetsSentPerSecond /= static_cast<float>(static_cast<int>(m_state));
-    stats->packetsReceivedPerSecond /= static_cast<float>(static_cast<int>(m_state));
-    stats->packetsLostReceivePerSecond /= static_cast<float>(static_cast<int>(m_state));
-    stats->packetsLostSendPerSecond /= static_cast<float>(static_cast<int>(m_state));
-    stats->ping /= m_state;
-    return true;
-}
-
 }  
 }  
 }  
+static int stub_end(int*) /* RECON: stub 33:4653 */ { int a[40]; stub_end(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_end(a); } return x+y+z; }

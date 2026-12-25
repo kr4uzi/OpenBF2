@@ -84,6 +84,13 @@
       "option_set": "cpp",
       "source": "src/Game/Main/BF2Console.cpp"
     },
+    "33:1031": {
+      "kind": "source",
+      "name": "BF2Engine.cpp",
+      "option_set": "cpp",
+      "seed": "9197301o",
+      "source": "src/Game/Main/BF2Engine.cpp"
+    },
     "33:10349": {
       "kind": "source",
       "name": "BFConsole.cpp",
@@ -1016,6 +1023,12 @@
       "seed": "78733559",
       "source": "src/Game/Objects/Projectiles/CollisionComponents/StickyCollisionComp.cpp"
     },
+    "33:2531": {
+      "kind": "source",
+      "name": "DefaultDetonationComp.cpp",
+      "option_set": "cpp",
+      "source": "src/Game/Objects/Projectiles/DetonationComponents/DefaultDetonationComp.cpp"
+    },
     "33:2545": {
       "kind": "source",
       "name": "ReplenishDetonationComp.cpp",
@@ -1354,6 +1367,12 @@
       "seed": "19601775",
       "source": "src/Scene/Object/Object.cpp"
     },
+    "33:3015": {
+      "kind": "source",
+      "name": "ObjectManager.cpp",
+      "option_set": "cpp",
+      "source": "src/Scene/Object/ObjectManager.cpp"
+    },
     "33:302": {
       "kind": "source",
       "name": "GrapplingHookContainerUpdateEvent.cpp",
@@ -1590,6 +1609,13 @@
       "option_set": "cpp",
       "source": "src/Physics/StaticPhysicsNode.cpp"
     },
+    "33:3662": {
+      "kind": "source",
+      "name": "Heightmap.cpp",
+      "option_set": "cpp",
+      "seed": "2527465m",
+      "source": "src/Physics/Heightmap.cpp"
+    },
     "33:3673": {
       "kind": "source",
       "name": "HeightmapCluster.cpp",
@@ -1659,6 +1685,12 @@
       "name": "BoundingBox.cpp",
       "option_set": "cpp",
       "source": "src/IO/Stream/BoundingBox.cpp"
+    },
+    "33:379": {
+      "kind": "source",
+      "name": "MedalEvent.cpp",
+      "option_set": "cpp",
+      "source": "src/Game/GameEvents/MedalEvent.cpp"
     },
     "33:3794": {
       "kind": "source",
@@ -1798,6 +1830,13 @@
       "name": "StringToArray.cpp",
       "option_set": "cpp",
       "source": "src/Core/StringToArray.cpp"
+    },
+    "33:3939": {
+      "kind": "source",
+      "name": "StringUtil.cpp",
+      "option_set": "cpp",
+      "seed": "17286j51",
+      "source": "src/Core/StringUtil.cpp"
     },
     "33:3946": {
       "kind": "source",

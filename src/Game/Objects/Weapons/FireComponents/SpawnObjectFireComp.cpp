@@ -401,10 +401,10 @@ IObjectComponent* SpawnObjectFireCompTemplate::createComponent()
  
  
 void* SpawnObjectFireCompTemplate::queryImplementation(unsigned int classId)
-/* RECON: different 33:31877 */ {
-    if (classId == CID_SpawnObjectFireCompTemplate || classId == CID_FireCompTemplate)
+{
+    if (classId == CID_SpawnObjectFireCompTemplate)
         return this;
-    return 0;
+    return classId == CID_FireCompTemplate ? static_cast<void*>(this) : 0;
 }
 
  

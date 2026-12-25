@@ -53,23 +53,14 @@ Spring::Spring(const SpringTemplate* objectTemplate)
     m_contactPosition.x = m_contactPosition.y = m_contactPosition.z = 0.0f;          
     m_contactNormal.x = m_contactNormal.y = m_contactNormal.z = 0.0f;                
     m_rotationSpeed = 0.0f;                                                           
-    m_wheelSound = 0;                                                                 
     updateFlags(0x800u, 0u);
-    WheelSound* sound = new WheelSound(objectTemplate, this);
-    if (sound != m_wheelSound)
-    {
-        if (m_wheelSound)
-            delete m_wheelSound;
-        m_wheelSound = sound;
-    }
+    m_wheelSound.reset(new WheelSound(objectTemplate, this));
 }
 
  
  
 Spring::~Spring()
-/* RECON: different 33:44894 33:50105 */ {
-    if (m_wheelSound)
-        delete m_wheelSound;
+/* RECON: different 33:44894 */ {
 }
 
  

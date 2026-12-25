@@ -39,28 +39,10 @@ void Manager::registerObjects(std::vector<Object*>* objects, const char* metadat
 }
 
  
-void Manager::addObjectToObjectVecMap(Object* object)
-/* RECON: different 33:33338 */ {
-    m_objectsByType[object->m_type].push_back(object);
-}
-
- 
-Object* Manager::getObject(const char* name, const char* type) const
-{
-    const std::vector<Object*>* objects = getObjects(type);
-    if (!objects)
-        return 0;
-    for (std::vector<Object*>::const_iterator it = objects->begin(); it != objects->end(); ++it)
-        if (compareIgnoreCase(name, (*it)->m_name) == 0) return *it;
-    return 0;
-}
-
- 
 void Manager::unregisterObjects(std::vector<Object*>*)
 {
 }
 
- 
  
 Object* Manager::getObjectOfId(unsigned int id) const
 /* RECON: different 33:50026 */ {
@@ -72,6 +54,21 @@ Object* Manager::getObjectOfId(unsigned int id) const
     if (index >= objects->size())
         return 0;
     return (*objects)[index];
+}
+
+ 
+void Manager::registerNameForType(const char* type, const char* displayName)
+/* RECON: different 33:50364 */ {
+    std::string key(type);
+    m_namesForTypes[key] = displayName;
+}
+
+ 
+ 
+const char* Manager::getNameForType(const char* type) const
+{
+    std::map<std::string, const char*, NoCaseStringCompare>::const_iterator entry = m_namesForTypes.find(std::string(type));
+    return entry != m_namesForTypes.end() ? entry->second : 0;
 }
 
  
@@ -88,6 +85,12 @@ Object* Manager::getObjectProperty(const char* name) const
 }
 
  
+void Manager::addObjectToObjectVecMap(Object* object)
+/* RECON: different 33:33338 */ {
+    m_objectsByType[object->m_type].push_back(object);
+}
+
+ 
 const std::vector<Object*>* Manager::getObjects(const char* type) const
 {
     std::map<const char*, std::vector<Object*>, NoCaseCharPtrCompare>::const_iterator entry = m_objectsByType.find(type);
@@ -97,23 +100,21 @@ const std::vector<Object*>* Manager::getObjects(const char* type) const
 }
 
  
-void Manager::registerNameForType(const char* type, const char* displayName)
-/* RECON: different 33:50364 */ {
-    std::string key(type);
-    m_namesForTypes[key] = displayName;
-}
-
  
  
  
- 
-const char* Manager::getNameForType(const char* type) const
+Object* Manager::getObject(const char* name, const char* type) const
 {
-    std::map<std::string, const char*, NoCaseStringCompare>::const_iterator entry = m_namesForTypes.find(std::string(type));
-    return entry != m_namesForTypes.end() ? entry->second : 0;
+    const std::vector<Object*>* objects = getObjects(type);
+    if (!objects)
+        return 0;
+    for (std::vector<Object*>::const_iterator it = objects->begin(); it != objects->end(); ++it)
+        if (compareIgnoreCase(name, (*it)->m_name) == 0) return *it;
+    return 0;
 }
 
  
 Manager* manager = new Manager;
 
 } } }
+static int stub_end(int*) /* RECON: stub 33:4555 */ { int a[40]; stub_end(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_end(a); } return x+y+z; }

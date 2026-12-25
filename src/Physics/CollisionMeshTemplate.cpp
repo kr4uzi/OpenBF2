@@ -89,6 +89,16 @@ CollisionMeshTemplate::~CollisionMeshTemplate()
 
  
  
+void CollisionMeshTemplate::setVersionToLoad(unsigned int major, unsigned int minor)
+{
+    m_versionToLoad  = static_cast<short>(major);
+    m_versionToLoad2 = static_cast<short>(minor);
+}
+
+ 
+void CollisionMeshTemplate::verifyPivot() const {}           
+
+ 
 void CollisionMeshTemplate::createMaterialMapping(const IObjectTemplate* objectTemplate)
 {
     if (m_materialIndex)
@@ -108,13 +118,27 @@ void CollisionMeshTemplate::createMaterialMapping(const IObjectTemplate* objectT
 }
 
  
-void CollisionMeshTemplate::setVersionToLoad(unsigned int major, unsigned int minor)
-{
-    m_versionToLoad  = static_cast<short>(major);
-    m_versionToLoad2 = static_cast<short>(minor);
+const CollisionLod* CollisionMeshTemplate::getValidLod(int geom, int lod) const
+/* RECON: different 33:13861 */ {
+    const CollisionGeom& g = m_lods[geom];
+    int slot = g.colRemap[lod];
+    const int count = static_cast<int>(g.lods.size());
+    if (slot >= count)
+        slot = count - 1;
+    if (slot < 0)
+        slot = 0;
+    return g.lods[slot];
 }
 
  
+ 
+ 
+ 
+ 
+CollisionLod* CollisionMeshTemplate::getValidLod(int geom, int lod)
+/* RECON: different 33:18103 */ {
+    return m_lods[geom].lods[m_lods[geom].colRemap[lod]];
+}
 bool CollisionMeshTemplate::isGeomValid(int geom) const
 /* RECON: different 33:29680 */ {
     return static_cast<unsigned int>(geom) < m_lods.size() && !m_lods[geom].lods.empty();
@@ -129,27 +153,19 @@ bool CollisionMeshTemplate::isLodValid(int geom, int lod) const
 }
 
  
- 
- 
- 
- 
-CollisionLod* CollisionMeshTemplate::getValidLod(int geom, int lod)
-/* RECON: different 33:18103 */ {
-    return m_lods[geom].lods[m_lods[geom].colRemap[lod]];
-}
-const CollisionLod* CollisionMeshTemplate::getValidLod(int geom, int lod) const
-/* RECON: different 33:13861 */ {
-    const CollisionGeom& g = m_lods[geom];
-    int slot = g.colRemap[lod];
-    const int count = static_cast<int>(g.lods.size());
-    if (slot >= count)
-        slot = count - 1;
-    if (slot < 0)
-        slot = 0;
-    return g.lods[slot];
+void CollisionMeshTemplate::setUseCollisionAsFirstPerson()
+/* RECON: different 33:57361 */ {
+    const int last = static_cast<int>(m_lods.size()) - 1;
+    for (int i = 0; i < last; ++i)
+    {
+        m_lods[i].lods = m_lods[i + 1].lods;
+        for (int r = 0; r < 5; ++r)
+            m_lods[i].colRemap[r] = m_lods[i + 1].colRemap[r];
+    }
+    if (last >= 0)
+        m_lods.resize(last);
 }
 
- 
 void CollisionMeshTemplate::addVertex(int geom, int lod, const Vec3& v)
 /* RECON: different 33:34275 */ {
     CollisionLod* l = getValidLod(geom, lod);
@@ -162,6 +178,8 @@ void CollisionMeshTemplate::addVertex(int geom, int lod, const Vec3& v)
 }
 
  
+ 
+ 
 void CollisionMeshTemplate::addFace(int geom, int lod, unsigned int a, unsigned int b,
                                     unsigned int c, unsigned short material)
 /* RECON: different 33:26213 */ {
@@ -171,24 +189,6 @@ void CollisionMeshTemplate::addFace(int geom, int lod, unsigned int a, unsigned 
     f.v2 = static_cast<short>(c);
     f.material = material;
     getValidLod(geom, lod)->faces.push_back(f);
-}
-
-void CollisionMeshTemplate::verifyPivot() const {}           
-
- 
- 
- 
-void CollisionMeshTemplate::setUseCollisionAsFirstPerson()
-/* RECON: different 33:57361 */ {
-    const int last = static_cast<int>(m_lods.size()) - 1;
-    for (int i = 0; i < last; ++i)
-    {
-        m_lods[i].lods = m_lods[i + 1].lods;
-        for (int r = 0; r < 5; ++r)
-            m_lods[i].colRemap[r] = m_lods[i + 1].colRemap[r];
-    }
-    if (last >= 0)
-        m_lods.resize(last);
 }
 
  
@@ -446,6 +446,21 @@ bool CollisionMeshTemplate::load(io::INonlinearStream* stream, const IObjectTemp
 
  
  
+void CollisionMeshTemplate::debugInfoToLog(int) const
+/* RECON: different 33:35435 */ {
+    for (unsigned int geom = 0; geom < m_lods.size(); ++geom)
+    {
+        if (isGeomValid(static_cast<int>(geom)))
+        {
+            const CollisionGeom& data = m_lods[geom];
+            for (unsigned int lod = 0; lod < data.lods.size(); ++lod)
+                isLodValid(static_cast<int>(geom), static_cast<int>(lod));
+        }
+    }
+}
+
+ 
+ 
 void CollisionMeshTemplate::giveVerticesMaterial()
 /* RECON: different 33:28353 */ {
     for (unsigned int geom = 0; geom < m_lods.size(); ++geom)
@@ -474,7 +489,6 @@ void CollisionMeshTemplate::giveVerticesMaterial()
 }
 
  
- 
 void CollisionMeshTemplate::buildDebugMeshes(bool wreck)
 {
     for (unsigned int geom = 0; geom < m_lods.size(); ++geom)
@@ -489,20 +503,6 @@ void CollisionMeshTemplate::buildDebugMeshes(bool wreck)
                 continue;
             if (!getValidLod(static_cast<int>(geom), static_cast<int>(lod))->debugMesh)    
                 buildDebugMesh(static_cast<int>(geom), static_cast<int>(lod), wreck);
-        }
-    }
-}
-
- 
-void CollisionMeshTemplate::debugInfoToLog(int) const
-/* RECON: different 33:35435 */ {
-    for (unsigned int geom = 0; geom < m_lods.size(); ++geom)
-    {
-        if (isGeomValid(static_cast<int>(geom)))
-        {
-            const CollisionGeom& data = m_lods[geom];
-            for (unsigned int lod = 0; lod < data.lods.size(); ++lod)
-                isLodValid(static_cast<int>(geom), static_cast<int>(lod));
         }
     }
 }
@@ -842,9 +842,9 @@ void CollisionMeshTemplate::drawDebugMesh(int geom, int lod, const Mat4& transfo
 }
 
  
- 
+static int stub_26(int*) /* RECON: stub 33:18307 */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; stub_26(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_26(a); } return x+y+z; }  
 void CollisionMeshTemplate::destroyDebugMeshes(bool)
-/* RECON: different 33:38536 */ {
+{
     for (unsigned int geom = 0; geom < m_lods.size(); ++geom)
     {
         if (!isGeomValid(static_cast<int>(geom)))
@@ -983,28 +983,24 @@ void CollisionMeshTemplate::buildEdgeInfo()
 }
 
  
-void CollisionMeshTemplate::addEdgeIndex(int geom, int lod, int index)
-{
-    getValidLod(geom, lod)->edgeIndices.push_back(static_cast<unsigned short>(index));
-}
-
- 
- 
 unsigned int CollisionMeshTemplate::getVertexCount(int geom, int lod) const
 {
     return static_cast<unsigned int>(getValidLod(geom, lod)->vertices.size());
 }
+
+ 
+ 
 const Vec3* CollisionMeshTemplate::getVertexVector(int geom, int lod) const
 {
     return &getValidLod(geom, lod)->vertices[0];
 }
- 
 int CollisionMeshTemplate::getMaterialForVertex(int geom, int lod, int vertex) const
 /* RECON: different 33:61373 */ {
     const CollisionLod* l = getValidLod(geom, lod);
     const unsigned short raw = l->materials[vertex];
     return m_materialIndex ? m_materialIndex[raw] : raw;
 }
+ 
 int CollisionMeshTemplate::getFaceCount(int geom, int lod) const
 {
     return static_cast<int>(getValidLod(geom, lod)->faces.size());
@@ -1013,7 +1009,6 @@ const CollisionFace* CollisionMeshTemplate::getFaceVector(int geom, int lod) con
 {
     return &getValidLod(geom, lod)->faces[0];
 }
- 
 float CollisionMeshTemplate::getBoundingRadius(int geom, int lod) const
 {
     const CollisionLod* l = getValidLod(geom, lod);
@@ -1021,9 +1016,14 @@ float CollisionMeshTemplate::getBoundingRadius(int geom, int lod) const
         return 0.30000001f;
     return l->maxBoundingRadius;
 }
+ 
 const LocalBoundingBox* CollisionMeshTemplate::getBoundingBox(int geom, int lod) const
 {
     return &getValidLod(geom, lod)->boundingBox;
+}
+void CollisionMeshTemplate::addEdgeIndex(int geom, int lod, int index)
+{
+    getValidLod(geom, lod)->edgeIndices.push_back(static_cast<unsigned short>(index));
 }
 int CollisionMeshTemplate::getEdgeIndexVectorSize(int geom, int lod) const
 {
@@ -1033,22 +1033,6 @@ const unsigned short* CollisionMeshTemplate::getEdgeIndexVector(int geom, int lo
 {
     return &getValidLod(geom, lod)->edgeIndices[0];
 }
- 
-const CollisionLod* CollisionMeshTemplate::getValidLodRaw(int geom, int lod) const
-{
-    const CollisionGeom& g = m_lods[geom];
-    if (lod < 0 || lod >= static_cast<int>(g.lods.size()))
-        return 0;
-    return g.lods[lod];
-}
-CollisionLod* CollisionMeshTemplate::getValidLodRaw(int geom, int lod)
-{
-    CollisionGeom& g = m_lods[geom];
-    if (lod < 0 || lod >= static_cast<int>(g.lods.size()))
-        return 0;
-    return g.lods[lod];
-}
- 
  
 float CollisionMeshTemplate::getMaxBoundingRadius() const
 /* RECON: different 33:18117 */ {
@@ -1061,6 +1045,22 @@ float CollisionMeshTemplate::getMaxBoundingRadius() const
                 return getValidLod(static_cast<int>(geom), static_cast<int>(lod))->maxBoundingRadius;
     }
     return 0.0f;
+}
+const CollisionLod* CollisionMeshTemplate::getValidLodRaw(int geom, int lod) const
+{
+    const CollisionGeom& g = m_lods[geom];
+    if (lod < 0 || lod >= static_cast<int>(g.lods.size()))
+        return 0;
+    return g.lods[lod];
+}
+ 
+ 
+CollisionLod* CollisionMeshTemplate::getValidLodRaw(int geom, int lod)
+{
+    CollisionGeom& g = m_lods[geom];
+    if (lod < 0 || lod >= static_cast<int>(g.lods.size()))
+        return 0;
+    return g.lods[lod];
 }
  
 bool CollisionMeshTemplate::getBoundingBoxMinMax(Vec3& outMin, Vec3& outMax) const
@@ -1103,13 +1103,12 @@ bool CollisionMeshTemplate::getBoundingBoxMinMax(Vec3& outMin, Vec3& outMax) con
 }
  
  
-bool CollisionMeshTemplate::sameInstance(int geomA, int lodA, int geomB, int lodB) const
-{
-    if (!isGeomValid(geomA)) return false;
-    if (!isGeomValid(geomB)) return false;
-    if (!isLodValid(geomA, lodA)) return false;
-    if (!isLodValid(geomB, lodB)) return false;
-    return m_lods[geomA].lods[lodA] == m_lods[geomB].lods[lodB];
+bool CollisionMeshTemplate::verify() const
+/* RECON: different 33:60101 */ {
+    for (unsigned int geom = 0; geom < m_lods.size(); ++geom)
+        if (isGeomValid(static_cast<int>(geom)) && !isLodValid(static_cast<int>(geom), 0))
+            return false;
+    return true;
 }
  
  
@@ -1125,12 +1124,13 @@ bool CollisionMeshTemplate::getAdjacentCollisionFaceIndices(int geom, int lod, u
     return true;
 }
  
-bool CollisionMeshTemplate::verify() const
-/* RECON: different 33:60101 */ {
-    for (unsigned int geom = 0; geom < m_lods.size(); ++geom)
-        if (isGeomValid(static_cast<int>(geom)) && !isLodValid(static_cast<int>(geom), 0))
-            return false;
-    return true;
+bool CollisionMeshTemplate::sameInstance(int geomA, int lodA, int geomB, int lodB) const
+{
+    if (!isGeomValid(geomA)) return false;
+    if (!isGeomValid(geomB)) return false;
+    if (!isLodValid(geomA, lodA)) return false;
+    if (!isLodValid(geomB, lodB)) return false;
+    return m_lods[geomA].lods[lodA] == m_lods[geomB].lods[lodB];
 }
 
  
@@ -1693,6 +1693,7 @@ bool CollisionMeshTemplate::getDistanceToSphere(int geom, int lod, bool  ,
 }  
 }  
 }  
+static int stub_end(int*) /* RECON: stub 33:3773 */ { int a[40]; a[0] = 0; stub_end(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_end(a); } return x+y+z; }
 /* RECON: missing 33:22807 _ZSt4fillIN9__gnu_cxx17__normal_iteratorIPN4dice3hfe5world21CollisionMeshTemplate4GeomESt6vectorIS6_SaIS6_EEEES6_EvT_SC_RKT0_ */
 /* RECON: missing 33:28667 _ZSt26__uninitialized_fill_n_auxIN9__gnu_cxx17__normal_iteratorIPN4dice3hfe5world21CollisionMeshTemplate4GeomESt6vectorIS6_SaIS6_EEEEjS6_ET_SC_T0_RKT1_12__false_type */
 /* RECON: missing 33:29840 _ZSt24__uninitialized_copy_auxIN9__gnu_cxx17__normal_iteratorIPN4dice3hfe5world21CollisionMeshTemplate4GeomESt6vectorIS6_SaIS6_EEEESB_ET0_T_SD_SC_12__false_type */

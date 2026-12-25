@@ -110,9 +110,9 @@ int EndOfRoundInfo::getDelay()
 }
 
 void EndOfRoundInfo::setDelay(int delay)
-/* RECON: different 33:19571 */ {
-    m_dirty = true;
+{
     m_delay = delay;
+    m_dirty = true;
 }
 
 const void* EndOfRoundInfo::getNetBuffer()

@@ -1,0 +1,9 @@
+{
+  "edits": [
+    {
+      "new": "    IPlayer* const player = firearm()->getPlayer();\n    if (player) {\n        IObject* const vehicle = player->getVehicle();\n        if (vehicle && vehicle->getTemplate()->getClassID() == CID_SoldierTemplate) {\n            if (static_cast<Soldier*>(vehicle)->getPose() == SoldierPose_Prone)\n                return true;\n        }\n    }\n    return false;\n}\n",
+      "old": "    IPlayer* const player = firearm()->getPlayer();\n    if (!player)\n        return false;\n\n    IObject* const vehicle = player->getVehicle();\n    if (!vehicle || vehicle->getTemplate()->getClassID() != CID_SoldierTemplate)\n        return false;\n\n    return static_cast<Soldier*>(vehicle)->getPose() == SoldierPose_Prone;\n}\n"
+    }
+  ],
+  "version": 1
+}

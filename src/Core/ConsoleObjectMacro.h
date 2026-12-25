@@ -1941,7 +1941,7 @@ static BF2_CC_NAME BF2_CC_INSTANCE;                                             
     BF2_CONSOLE_PROPERTY_FN_RANGED(fnName, T, (objExpr) != 0, (objExpr)->getFn(), (objExpr)->setFn, minValue, maxValue, listTag)
 
 #define BF2_CONSOLE_FIELD_RANGED(fnName, T, objExpr, member, minValue, maxValue, listTag) \
-    BF2_CONSOLE_PROPERTY_FN_RANGED(fnName, T, (objExpr) != 0, (objExpr)->member, ([&](T value) { (objExpr)->member = value; }), minValue, maxValue, listTag)
+    BF2_CONSOLE_PROPERTY_FN_RANGED(fnName, T, (objExpr) != 0, (objExpr)->member, (objExpr)->member =, minValue, maxValue, listTag)
 
  
  

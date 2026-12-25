@@ -36,14 +36,6 @@ PlayerUnlocks::PlayerUnlocks()
       m_asynchronous(false), m_profileId(0), m_cacheMode(false) {}
 PlayerUnlocks::~PlayerUnlocks() {}
  
-IBase* PlayerUnlocks::create(unsigned int iid, IBase* outer)
-/* RECON: different 33:51668 */ {
-    if (outer) return 0;
-    PlayerUnlocks* object = new PlayerUnlocks();
-    IBase* result = static_cast<IBase*>(object->queryInterface(iid));
-    if (!result) object->release();
-    return result;
-}
 void PlayerUnlocks::addRef() { ++m_refCount; }
 int PlayerUnlocks::getRef() { return m_refCount; }
 int PlayerUnlocks::release()
@@ -56,6 +48,14 @@ void* PlayerUnlocks::queryInterface(unsigned int iid) const
 /* RECON: different 33:24431 */ {
     return iid == IID_IBase || iid == IID_IPlayerUnlocks
         ? const_cast<PlayerUnlocks*>(this) : 0;
+}
+static int stub_7(int*) /* RECON: stub */ { int a[40]; a[0] = 0; stub_7(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_7(a); } return x+y+z; } IBase* PlayerUnlocks::create(unsigned int iid, IBase* outer)
+{
+    if (outer) return 0;
+    PlayerUnlocks* object = new PlayerUnlocks();
+    IBase* result = static_cast<IBase*>(object->queryInterface(iid));
+    if (!result) object->release();
+    return result;
 }
 
 bool PlayerUnlocks::getUnlocks(int profileId, bool asynchronous, std::vector<int>& unlocks)
@@ -78,29 +78,6 @@ bool PlayerUnlocks::getUnlocks(int profileId, bool asynchronous, std::vector<int
     std::string url = getGameSpyUrl() + "getunlocksinfo.aspx?pid=";
     url += formatString("%d", profileId);
     return get(url, asynchronous);
-}
- 
-bool PlayerUnlocks::getUnlocks(int profileId, UnlockCache& cache)
-/* RECON: different 33:26262 */ {
-    m_asynchronous = false;
-    m_cache = &cache;
-    cache.items.clear();
-    if (isUpdating()) cancel();
-    m_cacheMode = true;
-    m_parser.clear();
-    std::string url = getGameSpyUrl() + "getunlocksinfo.aspx?pid=";
-    url += formatString("%d", profileId);
-    return get(url, false);
-}
-
-bool PlayerUnlocks::setUnlocks(int profileId, int unlock)
-/* RECON: different 33:34622 */ {
-    if (isUpdating()) cancel();
-    m_parser.clear();
-    std::string url = getGameSpyUrl() + "selectunlock.aspx?pid=";
-    url += formatString("%d", profileId);
-    url += formatString("&id=%d", unlock);
-    return post(url, "", false);
 }
  
 void PlayerUnlocks::onGetComplete(const std::string& response)
@@ -148,22 +125,7 @@ void PlayerUnlocks::onGetComplete(const std::string& response)
             delete m_unlocks;
     }
 }
- 
-void PlayerUnlocks::onGetFailure(const std::string& error)
-/* RECON: different 33:55205 */ {
-    HTTPRequest::onGetFailure(error);
-    {
-        world::IPlayer* player = world::playerManager->getPlayerFromProfileId(m_profileId);
-        int success = 0;
-        python::PyRef args = python::buildArgs<int, world::IPlayer*, std::string>(success, player, error);
-        python::pythonHost()->handleEvent(static_cast<ScriptEvent>(18), args.get());
-    }
-    if (m_asynchronous)
-        delete m_unlocks;
-}
-void PlayerUnlocks::onPostComplete(const std::string& response) { HTTPRequest::onPostComplete(response); }
-void PlayerUnlocks::onPostFailure(const std::string& error) { HTTPRequest::onPostFailure(error); }
- 
+
 void PlayerUnlocks::setPlayerUnlocks(world::IPlayer* player, std::vector<int>* unlocks)
 /* RECON: different 33:24974 */ {
     if (!player) return;
@@ -186,5 +148,43 @@ void PlayerUnlocks::setPlayerUnlocks(world::IPlayer* player, std::vector<int>* u
         }
     }
     static_cast<ServerGameLogic*>(gameLogic)->setUnlocks(player, kits);
+}
+ 
+void PlayerUnlocks::onGetFailure(const std::string& error)
+/* RECON: different 33:55205 */ {
+    HTTPRequest::onGetFailure(error);
+    {
+        world::IPlayer* player = world::playerManager->getPlayerFromProfileId(m_profileId);
+        int success = 0;
+        python::PyRef args = python::buildArgs<int, world::IPlayer*, std::string>(success, player, error);
+        python::pythonHost()->handleEvent(static_cast<ScriptEvent>(18), args.get());
+    }
+    if (m_asynchronous)
+        delete m_unlocks;
+}
+ 
+void PlayerUnlocks::onPostComplete(const std::string& response) { HTTPRequest::onPostComplete(response); }
+void PlayerUnlocks::onPostFailure(const std::string& error) { HTTPRequest::onPostFailure(error); }
+bool PlayerUnlocks::getUnlocks(int profileId, UnlockCache& cache)
+/* RECON: different 33:26262 */ {
+    m_asynchronous = false;
+    m_cache = &cache;
+    cache.items.clear();
+    if (isUpdating()) cancel();
+    m_cacheMode = true;
+    m_parser.clear();
+    std::string url = getGameSpyUrl() + "getunlocksinfo.aspx?pid=";
+    url += formatString("%d", profileId);
+    return get(url, false);
+}
+ 
+bool PlayerUnlocks::setUnlocks(int profileId, int unlock)
+/* RECON: different 33:34622 */ {
+    if (isUpdating()) cancel();
+    m_parser.clear();
+    std::string url = getGameSpyUrl() + "selectunlock.aspx?pid=";
+    url += formatString("%d", profileId);
+    url += formatString("&id=%d", unlock);
+    return post(url, "", false);
 }
 } }

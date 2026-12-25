@@ -63,6 +63,10 @@ void geometrySetConnectionEffect(void* geometry, int enabled)
 
 }  
 
+bool TargetComp::preUpdate() { return false; }
+
+ 
+ 
 TargetComp::TargetComp(TargetCompTemplate* objectTemplate)
     : m_targetRefCount(1)
     , m_targetPoint()
@@ -85,35 +89,9 @@ TargetComp::TargetComp(TargetCompTemplate* objectTemplate)
     m_targetPoint.z = 0.0f;
 }
 
- 
- 
 TargetComp::~TargetComp()
 /* RECON: different 33:15981 33:53564 33:59218 */ {
 }
-
-void TargetComp::addRef() { ++m_targetRefCount; }
-int TargetComp::getRef() { return m_targetRefCount; }
-
-int TargetComp::release()
-{
-    int remaining = m_targetRefCount; --remaining; m_targetRefCount = remaining;
-    if (remaining == 0 && this)
-        delete this;
-    return remaining;
-}
-
-void* TargetComp::queryInterface(unsigned int iid) const
-/* RECON: different 33:60181 */ {
-    TargetComp* const self = const_cast<TargetComp*>(this);
-    if (iid == IID_IBase || iid == IID_IObjectComponent)
-        return self;
-    if (iid == IID_IWeaponComp || iid == IID_IWeaponTargetComp)
-        return static_cast<IWeaponTargetComp*>(self);
-    return 0;
-}
-
-unsigned int TargetComp::getInterfaceID() const { return IID_IWeaponTargetComp; }
-
 void TargetComp::initComponent(WeaponInitEvent&)
 /* RECON: different 33:25987 */ {
     if (!m_targetTemplate->getOnLockChangeToWeaponName().empty())
@@ -150,7 +128,29 @@ void TargetComp::initComponent(WeaponInitEvent&)
     }
 }
 
-bool TargetComp::preUpdate() { return false; }
+void TargetComp::addRef() { ++m_targetRefCount; }
+
+int TargetComp::getRef() { return m_targetRefCount; }
+
+int TargetComp::release()
+{
+    int remaining = m_targetRefCount; --remaining; m_targetRefCount = remaining;
+    if (remaining == 0 && this)
+        delete this;
+    return remaining;
+}
+
+void* TargetComp::queryInterface(unsigned int iid) const
+/* RECON: different 33:60181 */ {
+    TargetComp* const self = const_cast<TargetComp*>(this);
+    if (iid == IID_IBase || iid == IID_IObjectComponent)
+        return self;
+    if (iid == IID_IWeaponComp || iid == IID_IWeaponTargetComp)
+        return static_cast<IWeaponTargetComp*>(self);
+    return 0;
+}
+
+unsigned int TargetComp::getInterfaceID() const { return IID_IWeaponTargetComp; }
 
 void TargetComp::updateComponent(float, unsigned int)
 /* RECON: different 33:40130 */ {
@@ -201,7 +201,139 @@ void TargetComp::updateComponent(float, unsigned int)
 }
 
 bool TargetComp::isSelectable() const { return true; }
+void TargetComp::fireComplete(unsigned int) {}
+
+void TargetComp::postSwitchFireRate(FireRate) {}
+
+bool TargetComp::requestReload(bool) { return true; }
+void TargetComp::postReload() {}
+void TargetComp::outOfAmmo(bool) {}
+void TargetComp::stoppedTracking() {}
+void TargetComp::postChangeTarget(IObject*) {}
+void TargetComp::stop() {}
+void TargetComp::exit() {}
+void TargetComp::pickup() {}
+void TargetComp::reset() {}
+IObject* TargetComp::getTargetObject() const
+{
+    return m_targetObject.get();
+}
+
+float TargetComp::getDynamicVelocity() const { return -1.0f; }
+
+void TargetComp::setAllowTargetSeek(bool allow)
+{
+    m_allowTargetSeek = allow;
+}
+
+bool TargetComp::getSignalChangeTarget()
+{
+    const bool result = m_signalChangeTarget;
+    m_signalChangeTarget = false;
+    return result;
+}
 void TargetComp::fireStop(bool) {}
+void TargetComp::projectileWasReset(IObject*) {}
+void TargetComp::destroy() {}
+void TargetComp::setCurrentProjectile(IObject*) {}
+void TargetComp::setTargetDirection(Vec3, Vec3) {}
+
+io::PlayerInputMap TargetComp::getTargetInput() const
+/* RECON: different 33:35805 */ {
+    return m_targetTemplate->getTargetInput();
+}
+
+IObject* TargetComp::getProjectile() const { return 0; }
+
+bool TargetComp::getLaunched() { return false; }
+
+unsigned int TargetCompTemplate::getInterfaceID() { return IID_IWeaponTargetCompTemplate; }
+
+void TargetCompTemplate::objectCreated(IObject*) {}
+
+void TargetCompTemplate::objectDestroyed(IObject*) {}
+
+void TargetCompTemplate::setTemplate(IObjectTemplate*) {}
+
+void TargetComp::setZoom(int camera)
+{
+    m_zoomed = camera > 0;
+}
+
+void TargetComp::reload(ReloadState) { m_reloadLatch = true; }
+
+void TargetComp::postFire(WeaponFireEvent&) {}
+
+void TargetComp::setTargetObject(IObject* target, bool locked, IObject* vehicle)
+/* RECON: different 33:47107 */ {
+    const bool lockChanged = m_targetLock != locked && (target || !locked);
+    const bool targetChanged = target != getTargetObject() || vehicle != m_lockVehicle.get();
+
+    if (!m_targetTemplate->getOnLockChangeToWeaponName().empty() && !m_onLockWeapon)
+    {
+        WeaponInitEvent event = { 0, 0 };
+        initComponent(event);
+    }
+
+    if (targetChanged)
+        m_targetObject = target ? target->getWeakPtr() : WeakPtr<IObject>();
+
+    if (m_targetTemplate->getTargetSystem() == TSWireGuided && !gameLogic->isServer())
+        return;
+
+    if (lockChanged)
+        m_targetLock = locked;
+    if (m_targetTemplate->getSendVehicleLockWarning() && (lockChanged || targetChanged))
+        lockVehicle(vehicle);
+}
+
+ 
+ 
+void TargetComp::lockVehicle(IObject* vehicle)
+/* RECON: different 33:56295 */ {
+    if (!vehicle && !m_lockVehicle.get())
+        return;
+
+    MissileLockMessage message;
+    unsigned char* const bytes = reinterpret_cast<unsigned char*>(&message);
+    bytes[1] = 1;
+    bytes[2] = m_targetLock;
+    message.field08 = firearm()->getObjectId();
+    bytes[12] = static_cast<unsigned char>(getTargetType());
+
+    IObject* const oldVehicle = m_lockVehicle.get();
+    if (oldVehicle && oldVehicle != vehicle)
+    {
+        bytes[0] = static_cast<unsigned char>(getLaunched());
+        message.field04 = -1;
+        if (gameLogic->isServer())
+            game->sendMissileMessageToOccupyingPlayers(oldVehicle, message);
+        m_lockVehicle = WeakPtr<IObject>();
+    }
+
+    if (vehicle)
+    {
+        bytes[0] = static_cast<unsigned char>(getLaunched());
+        message.field04 = getTargetObjectNetworkId();
+        if (gameLogic->isServer())
+            game->sendMissileMessageToOccupyingPlayers(vehicle, message);
+        m_lockVehicle = vehicle->getWeakPtr();
+    }
+}
+
+void TargetComp::setWeaponState(unsigned int state)
+{
+    if (m_targetTemplate->getTargetSystem() == TSWireGuided)
+        m_targetLock = state == 1;
+}
+
+ 
+unsigned int TargetComp::getWeaponState() const
+{
+    if (m_targetTemplate->getTargetSystem() == TSWireGuided && m_targetLock)
+        return 1;
+    return 0;
+}
 
 bool TargetComp::requestFire(bool released, bool)
 /* RECON: different 33:66807 */ {
@@ -235,17 +367,10 @@ bool TargetComp::requestFire(bool released, bool)
     }
     return false;
 }
-
-void TargetComp::postFire(WeaponFireEvent&) {}
-void TargetComp::fireComplete(unsigned int) {}
-void TargetComp::postSwitchFireRate(FireRate) {}
-bool TargetComp::requestReload(bool) { return true; }
-void TargetComp::reload(ReloadState) { m_reloadLatch = true; }
-void TargetComp::postReload() {}
-void TargetComp::outOfAmmo(bool) {}
-void TargetComp::stoppedTracking() {}
-void TargetComp::postChangeTarget(IObject*) {}
-void TargetComp::projectileWasReset(IObject*) {}
+void TargetComp::disable()
+{
+    setTargetObject(0, false, 0);
+}
 
 void TargetComp::enable()
 /* RECON: different 33:52212 */ {
@@ -256,84 +381,10 @@ void TargetComp::enable()
     m_zoomed = false;
 }
 
-void TargetComp::disable()
-{
-    setTargetObject(0, false, 0);
-}
-
-void TargetComp::stop() {}
-bool TargetComp::busy() { return false; }
-void TargetComp::exit() {}
-void TargetComp::destroy() {}
-void TargetComp::pickup() {}
-void TargetComp::reset() {}
-
-void TargetComp::setWeaponState(unsigned int state)
-{
-    if (m_targetTemplate->getTargetSystem() == TSWireGuided)
-        m_targetLock = state == 1;
-}
-
-unsigned int TargetComp::getWeaponState() const
-/* RECON: different 33:64306 */ {
-    if (m_targetTemplate->getTargetSystem() == TSWireGuided)
-        return m_targetLock ? 1u : 0u;
-    return 0;
-}
-
-void TargetComp::setZoom(int camera)
-{
-    m_zoomed = camera > 0;
-}
-
-void TargetComp::setAllowTargetSeek(bool allow)
-{
-    m_allowTargetSeek = allow;
-}
-
-IObject* TargetComp::getTargetObject() const
-{
-    return m_targetObject.get();
-}
-
 bool TargetComp::hasTargetLock() const
 {
     return getTargetObject() != 0 && m_targetLock;
 }
-
-void TargetComp::setTargetObject(IObject* target, bool locked, IObject* vehicle)
-/* RECON: different 33:47107 */ {
-    const bool lockChanged = m_targetLock != locked && (target || !locked);
-    const bool targetChanged = target != getTargetObject() || vehicle != m_lockVehicle.get();
-
-    if (!m_targetTemplate->getOnLockChangeToWeaponName().empty() && !m_onLockWeapon)
-    {
-        WeaponInitEvent event = { 0, 0 };
-        initComponent(event);
-    }
-
-    if (targetChanged)
-        m_targetObject = target ? target->getWeakPtr() : WeakPtr<IObject>();
-
-    if (m_targetTemplate->getTargetSystem() == TSWireGuided && !gameLogic->isServer())
-        return;
-
-    if (lockChanged)
-        m_targetLock = locked;
-    if (m_targetTemplate->getSendVehicleLockWarning() && (lockChanged || targetChanged))
-        lockVehicle(vehicle);
-}
-
-void TargetComp::setTargetDirection(Vec3, Vec3) {}
-
-bool TargetComp::getSignalChangeTarget()
-{
-    const bool result = m_signalChangeTarget;
-    m_signalChangeTarget = false;
-    return result;
-}
-
-void TargetComp::setCurrentProjectile(IObject*) {}
 
 int TargetComp::getTargetObjectNetworkId() const
 /* RECON: different 33:59895 */ {
@@ -341,8 +392,6 @@ int TargetComp::getTargetObjectNetworkId() const
     return target ? static_cast<TargetObject*>(target)->getTargetObjectId() : 0;
 }
 
- 
- 
 int TargetComp::getTargetType() const
 /* RECON: different 33:67822 */ {
     IObjectTemplate* const projectileTemplate = firearm()->getProjectileTemplate();
@@ -354,12 +403,6 @@ int TargetComp::getTargetType() const
     return seek ? static_cast<int>(seek->getTargetType()) : 0;
 }
 
-int TargetComp::getTargetSystem() const
-{
-    return static_cast<int>(m_targetTemplate->getTargetSystem());
-}
-
- 
 float TargetComp::getMaxTargetDistance() const
 /* RECON: different 33:37480 */ {
     const float authored = m_targetTemplate->getMaxDistance();
@@ -372,52 +415,14 @@ float TargetComp::getMaxTargetDistance() const
     return seek ? std::min(authored, seek->getMaxTargetDistance()) : authored;
 }
 
-IObject* TargetComp::getProjectile() const { return 0; }
-float TargetComp::getDynamicVelocity() const { return -1.0f; }
-
+int TargetComp::getTargetSystem() const
+{
+    return static_cast<int>(m_targetTemplate->getTargetSystem());
+}
 bool TargetComp::hasMissileConnection() const
 {
     return m_targetLock
         && (m_zoomed || !m_targetTemplate->getConnectionEffectOnlyWhenZoomed());
-}
-
-io::PlayerInputMap TargetComp::getTargetInput() const
-/* RECON: different 33:35805 */ {
-    return m_targetTemplate->getTargetInput();
-}
-
-bool TargetComp::getLaunched() { return false; }
-
-void TargetComp::lockVehicle(IObject* vehicle)
-/* RECON: different 33:56295 */ {
-    if (!vehicle && !m_lockVehicle.get())
-        return;
-
-    MissileLockMessage message;
-    unsigned char* const bytes = reinterpret_cast<unsigned char*>(&message);
-    bytes[1] = 1;
-    bytes[2] = m_targetLock;
-    message.field08 = firearm()->getObjectId();
-    bytes[12] = static_cast<unsigned char>(getTargetType());
-
-    IObject* const oldVehicle = m_lockVehicle.get();
-    if (oldVehicle && oldVehicle != vehicle)
-    {
-        bytes[0] = static_cast<unsigned char>(getLaunched());
-        message.field04 = -1;
-        if (gameLogic->isServer())
-            game->sendMissileMessageToOccupyingPlayers(oldVehicle, message);
-        m_lockVehicle = WeakPtr<IObject>();
-    }
-
-    if (vehicle)
-    {
-        bytes[0] = static_cast<unsigned char>(getLaunched());
-        message.field04 = getTargetObjectNetworkId();
-        if (gameLogic->isServer())
-            game->sendMissileMessageToOccupyingPlayers(vehicle, message);
-        m_lockVehicle = vehicle->getWeakPtr();
-    }
 }
 
 TargetCompTemplate::TargetCompTemplate()
@@ -437,38 +442,6 @@ TargetCompTemplate::TargetCompTemplate()
      
 }
 
-void TargetCompTemplate::addRef() { ++m_refCount; }
-int TargetCompTemplate::getRef() { return m_refCount; }
-
-int TargetCompTemplate::release()
-/* RECON: different 33:22272 */ {
-    int remaining = m_refCount; --remaining; m_refCount = remaining;
-    if (remaining == 0)
-        delete this;
-    return remaining;
-}
-
-void* TargetCompTemplate::queryInterface(unsigned int iid) const
-/* RECON: different 33:57756 */ {
-    TargetCompTemplate* const self = const_cast<TargetCompTemplate*>(this);
-    if (iid == IID_IBase || iid == IID_IObjectTemplateComponent || iid == IID_IWeaponCompTemplate)
-        return static_cast<IObjectTemplateComponent*>(self);
-    if (iid == io::IID_IConsoleSaveable)
-        return static_cast<io::IConsoleSaveable*>(self);
-    return 0;
-}
-
-unsigned int TargetCompTemplate::getClassID() const { return CID_TargetCompTemplate; }
-unsigned int TargetCompTemplate::getInterfaceID() { return IID_IWeaponTargetCompTemplate; }
-void TargetCompTemplate::objectCreated(IObject*) {}
-void TargetCompTemplate::objectDestroyed(IObject*) {}
-void TargetCompTemplate::setTemplate(IObjectTemplate*) {}
-
-void* TargetCompTemplate::queryImplementation(unsigned int classId)
-{
-    return classId == CID_TargetCompTemplate ? this : 0;
-}
-
 void TargetCompTemplate::setOnLockChangeToWeapon(bool enabled, std::string weaponName)
 {
     m_onLockChangeToWeaponName = weaponName;
@@ -476,7 +449,7 @@ void TargetCompTemplate::setOnLockChangeToWeapon(bool enabled, std::string weapo
 }
 
 bool TargetCompTemplate::makeScript(io::IStream* stream)
-/* RECON: different 33:29249 */ {
+{
     std::ostringstream script;
     if (m_targetInput != io::PINone)
         script << "ObjectTemplate.target.targetInput " << m_targetInput << std::endl;
@@ -504,6 +477,33 @@ bool TargetCompTemplate::makeScript(io::IStream* stream)
 
     const std::string text = script.str();
     return stream->write(text.c_str(), static_cast<unsigned int>(text.length())) == text.length();
+}
+bool TargetComp::busy() { return false; }
+void TargetCompTemplate::addRef() { ++m_refCount; }
+int TargetCompTemplate::getRef() { return m_refCount; }
+int TargetCompTemplate::release()
+/* RECON: different 33:22272 */ {
+    int remaining = m_refCount; --remaining; m_refCount = remaining;
+    if (remaining == 0 && this)
+        delete this;
+    return remaining;
+}
+
+void* TargetCompTemplate::queryInterface(unsigned int iid) const
+/* RECON: different 33:57756 */ {
+    TargetCompTemplate* const self = const_cast<TargetCompTemplate*>(this);
+    if (iid == IID_IBase || iid == IID_IObjectTemplateComponent || iid == IID_IWeaponCompTemplate)
+        return static_cast<IObjectTemplateComponent*>(self);
+    if (iid == io::IID_IConsoleSaveable)
+        return static_cast<io::IConsoleSaveable*>(self);
+    return 0;
+}
+
+unsigned int TargetCompTemplate::getClassID() const { return CID_TargetCompTemplate; }
+
+void* TargetCompTemplate::queryImplementation(unsigned int classId)
+{
+    return classId == CID_TargetCompTemplate ? this : 0;
 }
 
  

@@ -1,0 +1,9 @@
+{
+  "edits": [
+    {
+      "new": "    virtual ~IHeightmapClusterEditable();\n",
+      "old": "    virtual ~IHeightmapClusterEditable() {}\n"
+    }
+  ],
+  "version": 1
+}

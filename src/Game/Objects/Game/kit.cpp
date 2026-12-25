@@ -149,9 +149,9 @@ void removeAllKitItems(IObject* object)
  
 int KitTemplate::getHighestUnlockLevel()
 /* RECON: different 33:56022 */ {
+    int highest = 0;
     std::vector<IObjectTemplate*> children;
     findTemplateChildsOfType(m_templateInfos, children, CID_ItemContainerTemplate, 0);
-    int highest = 0;
     for (std::vector<IObjectTemplate*>::iterator it = children.begin(); it != children.end(); ++it)
     {
         ItemContainerTemplate* const container = static_cast<ItemContainerTemplate*>(
@@ -624,12 +624,12 @@ bool Kit::checkIfPartExists(IObject* skip, int itemIndex) const
 
  
 void Kit::updateAbility()
-/* RECON: different 33:50733 */ {
+{
     const KitTemplate* const objectTemplate =
         static_cast<const KitTemplate*>(getTemplate());
     if (objectTemplate->m_abilityRestoreRate != -1.0f)
     {
-        float ability = objectTemplate->m_abilityUpdate + m_currentAbility;
+        float ability = m_currentAbility + objectTemplate->m_abilityUpdate;
         if (ability > 1.0f)
             ability = 1.0f;
         m_currentAbility = ability;
@@ -646,11 +646,13 @@ void  Kit::setCurrentAbility(float a)    { m_currentAbility = a; }
 
  
 bool Kit::taxAbility(float cost)
-/* RECON: different 33:26002 */ {
-    if (m_currentAbility < cost)
-        return false;
-    m_currentAbility -= cost;
-    return true;
+{
+    if (m_currentAbility >= cost)
+    {
+        m_currentAbility -= cost;
+        return true;
+    }
+    return false;
 }
 
  
@@ -661,8 +663,9 @@ unsigned int Kit::getCreationIndex() const
 
  
 std::vector<std::pair<std::string, VehicleMod> >* Kit::getKitVehicleMods()
-/* RECON: different 33:20164 */ {
-    return &const_cast<KitTemplate*>(m_kitTemplate)->m_kitVehicleMods;
+{
+    return &const_cast<KitTemplate*>(
+        static_cast<const KitTemplate*>(getTemplate()))->m_kitVehicleMods;
 }
 
  

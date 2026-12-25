@@ -1,0 +1,13 @@
+{
+  "edits": [
+    {
+      "new": "class SpringTemplate;\nclass IObjectTemplate;\n\ntemplate<class T>\nclass OwnedPtr\n{\npublic:\n    OwnedPtr() : m_ptr(0) {}\n    ~OwnedPtr() { if (m_ptr) delete m_ptr; }\n    void reset(T* p)\n    {\n        if (p != m_ptr)\n        {\n            if (m_ptr)\n                delete m_ptr;\n            m_ptr = p;\n        }\n    }\n    T* get() const { return m_ptr; }\n    T* operator->() const { return m_ptr; }\n    operator T*() const { return m_ptr; }\nprivate:\n    OwnedPtr(const OwnedPtr&);\n    OwnedPtr& operator=(const OwnedPtr&);\n    T* m_ptr;\n};\n",
+      "old": "class SpringTemplate;\nclass IObjectTemplate;\n"
+    },
+    {
+      "new": "      OwnedPtr<WheelSound> m_wheelSound;\n",
+      "old": "      WheelSound* m_wheelSound;\n"
+    }
+  ],
+  "version": 1
+}

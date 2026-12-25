@@ -1,0 +1,9 @@
+{
+  "edits": [
+    {
+      "new": "    BFTimerWallClock* const clock = new BFTimerWallClock;\n#if defined(_WIN32)\n    bfTimerNow(clock);\n#else\n    ::gettimeofday(reinterpret_cast<struct timeval*>(clock), 0);\n#endif\n    m_wallClock = clock;\n",
+      "old": "    BFTimerWallClock* const clock = new BFTimerWallClock;\n    bfTimerNow(clock);\n    m_wallClock = clock;\n"
+    }
+  ],
+  "version": 1
+}

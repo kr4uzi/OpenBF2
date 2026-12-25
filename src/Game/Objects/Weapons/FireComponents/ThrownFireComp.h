@@ -39,9 +39,9 @@ public:
     virtual void disable();
     virtual void fireStop(bool value);
     virtual void fireComplete(unsigned int tick);
-    virtual void reset();
     virtual const Mat4& getProjectileOrigin() const;
     virtual bool busy();
+    virtual void reset();
 
 private:
     void fireUpdateStrength();

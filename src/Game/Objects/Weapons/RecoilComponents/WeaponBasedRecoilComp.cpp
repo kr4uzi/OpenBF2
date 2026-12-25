@@ -26,10 +26,11 @@ namespace dice {
 namespace hfe {
 namespace world {
 
+const std::vector<float> dummyVec;
+
 namespace {
 
 const float kTicksPerSecond = 30.0f;
-const std::vector<float> g_emptyRecoilVector;
 
 #if DEDICATED && !defined(_MSC_VER)
 float recoilSeconds(unsigned int ticks)
@@ -128,17 +129,17 @@ bool RecoilComp::getGoBackOnRecoil() const { return false; }
 bool RecoilComp::getHasRandomRecoilForce() const { return false; }
 const std::vector<float>& RecoilComp::getRecoilVector() const
 /* RECON: different 33:48920 */ {
-    return g_emptyRecoilVector;
+    return dummyVec;
 }
 
 WeaponBasedRecoilComp::WeaponBasedRecoilComp(WeaponBasedRecoilCompTemplate* objectTemplate)
     : RecoilComp(objectTemplate)
     , m_weaponRefCount(1)
-    , m_savedRelativePosition(Vec3::getZero())
+    , m_savedRelativePosition()
     , m_recoilEndTick(0)
     , m_returnEndTick(0)
     , m_weaponTemplate(objectTemplate)
-/* RECON: different 33:15113 33:63937 */ {
+{
 }
 
  
@@ -391,11 +392,9 @@ WeaponBasedRecoilCompTemplate::WeaponBasedRecoilCompTemplate()
     , m_recoilSpeed(0.0f)
     , m_recoilSpeedGB(0.0f)
     , m_recoilSize(0.0f)
-    , m_recoilSpeedPeriod(0.0f)
-    , m_recoilSpeedGBPeriod(0.0f)
     , m_cameraRecoilSpeed(0.0f)
     , m_cameraRecoilSize(0.0f)
-/* RECON: different 33:15467 33:39259 */ {
+{
      
     setRecoilSpeed(0.0f);
     setRecoilSpeedGB(0.0f);
@@ -439,10 +438,10 @@ IObjectComponent* WeaponBasedRecoilCompTemplate::createComponent()
 }
 
 void* WeaponBasedRecoilCompTemplate::queryImplementation(unsigned int classId)
-/* RECON: different 33:51778 */ {
-    if (classId == CID_WeaponBasedRecoilCompTemplate || classId == CID_RecoilCompTemplate)
+{
+    if (classId == CID_WeaponBasedRecoilCompTemplate)
         return this;
-    return 0;
+    return classId == CID_RecoilCompTemplate ? this : 0;
 }
 
 void WeaponBasedRecoilCompTemplate::setRecoilSpeed(float value)

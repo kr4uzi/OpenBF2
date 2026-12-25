@@ -30,19 +30,6 @@ unsigned int KeyMap::getNumKeys() const { return static_cast<unsigned int>(m_key
 KeyParser::KeyParser() {}
 KeyParser::~KeyParser() {}
 void KeyParser::clear() { m_keyMaps.clear(); }
-bool KeyParser::addKeyMap(const KeyMap& map) /* RECON: different 33:39697 */ { m_keyMaps.push_back(map); return true; }
-KeyMap* KeyParser::getKeyMap(unsigned int index)
-{
-    return index < m_keyMaps.size() ? &m_keyMaps[index] : 0;
-}
-unsigned int KeyParser::getNumKeyMaps() const
-/* RECON: unverified */ {
-    return static_cast<unsigned int>(m_keyMaps.size());
-}
-
- 
- 
- 
 bool KeyParser::parse(const std::string& text, Type type, void* metadata)
 /* RECON: different 33:41504 */ {
     SimpleTokenizer tokenizer(text, "\t\n");
@@ -165,5 +152,18 @@ bool KeyParser::parse(const std::string& text, Type type, void* metadata)
         }
     }
     return true;
+}
+bool KeyParser::addKeyMap(const KeyMap& map) { m_keyMaps.push_back(map); return true; }
+KeyMap* KeyParser::getKeyMap(unsigned int index)
+{
+    return index < m_keyMaps.size() ? &m_keyMaps[index] : 0;
+}
+
+ 
+ 
+ 
+unsigned int KeyParser::getNumKeyMaps() const
+{
+    return static_cast<unsigned int>(m_keyMaps.size());
 }
 } }

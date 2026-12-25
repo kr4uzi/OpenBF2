@@ -17,12 +17,12 @@ IPlayer::IPlayer()
  
  
 IPlayer::~IPlayer()
-/* RECON: different 33:26264 33:40447 33:64417 */ {
-    WeakPtr<IPlayer>::Ctrl* control = m_weakControl;
-    if (control)
+{
+    if (m_weakControl)
     {
-        control->target = 0;
-        if (control->refCount-- == 1)
+        m_weakControl->target = 0;
+        WeakPtr<IPlayer>::Ctrl* control = m_weakControl;
+        if (--control->refCount == 0)
             ::operator delete(control);
     }
 }

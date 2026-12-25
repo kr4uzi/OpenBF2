@@ -1,0 +1,13 @@
+{
+  "edits": [
+    {
+      "new": "    typedef WeakPtr<IObjectTemplate>::Ctrl Ctrl;\n    if (m_weakRef)\n    {\n        static_cast<Ctrl*>(m_weakRef)->target = 0;\n        Ctrl* control = static_cast<Ctrl*>(m_weakRef);\n        if (--control->refCount == 0)\n            ::operator delete(control);\n    }\n",
+      "old": "    WeakPtr<IObjectTemplate>::Ctrl* control =\n        static_cast<WeakPtr<IObjectTemplate>::Ctrl*>(m_weakRef);\n    if (control)\n    {\n        control->target = 0;\n        if (control->refCount-- == 1)\n            ::operator delete(control);\n    }\n"
+    },
+    {
+      "new": "    if (m_weakRef == 0)\n    {\n        TemplateWeakPtr::Ctrl* control = new TemplateWeakPtr::Ctrl;\n        control->refCount = 1;\n        control->target = this;\n        m_weakRef = control;\n    }\n\n    TemplateWeakPtr result;\n    result.m_ctrl = static_cast<TemplateWeakPtr::Ctrl*>(m_weakRef);\n    ++result.m_ctrl->refCount;\n    return result;\n",
+      "old": "    TemplateWeakPtr::Ctrl* control = static_cast<TemplateWeakPtr::Ctrl*>(m_weakRef);\n    if (!control)\n    {\n        control = static_cast<TemplateWeakPtr::Ctrl*>(::operator new(sizeof(TemplateWeakPtr::Ctrl)));\n        control->refCount = 1;           \n        control->target = this;\n        m_weakRef = control;\n    }\n\n    TemplateWeakPtr result;\n    result.m_ctrl = control;\n    ++control->refCount;                 \n    return result;\n"
+    }
+  ],
+  "version": 1
+}

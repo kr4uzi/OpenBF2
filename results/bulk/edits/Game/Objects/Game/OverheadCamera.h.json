@@ -3,6 +3,10 @@
     {
       "new": "      volatile int   m_refCount;                     \n",
       "old": "      int   m_refCount;                     \n"
+    },
+    {
+      "new": "    explicit OverheadCamera(const OverheadCameraTemplate* objectTemplate);   \n",
+      "old": "    explicit OverheadCamera(const OverheadCameraTemplate* objectTemplate);   \n    virtual ~OverheadCamera();                        \n"
     }
   ],
   "version": 1

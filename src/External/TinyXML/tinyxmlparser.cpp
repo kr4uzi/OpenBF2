@@ -1511,7 +1511,7 @@ const char* TiXmlDeclaration::Parse( const char* p, TiXmlParsingData* data, TiXm
 }
 
 bool TiXmlText::Blank() const
-/* RECON: different 33:34091 */ {
+{
 	for ( unsigned i=0; i<value.length(); i++ )
 		if ( !IsWhiteSpace( value[i] ) )
 			return false;

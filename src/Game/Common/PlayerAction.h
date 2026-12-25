@@ -56,7 +56,6 @@ public:
       unsigned int   m_buttonMaskLow;
       unsigned int   m_buttonMaskHigh;
       unsigned char  m_flag;
-      unsigned char  m_pad19[3];    
 };
 
 }  

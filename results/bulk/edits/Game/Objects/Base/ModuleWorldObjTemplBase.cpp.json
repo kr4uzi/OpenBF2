@@ -1,0 +1,9 @@
+{
+  "edits": [
+    {
+      "new": "    activeLightSource()->m_geometry,\n    activeLightSource()->m_geometry =, kObjTemplBaseConsoleTag)\n",
+      "old": "    activeLightSource()->m_geometry,\n    ([](const std::string& value) { activeLightSource()->m_geometry = value; }), kObjTemplBaseConsoleTag)\n"
+    }
+  ],
+  "version": 1
+}

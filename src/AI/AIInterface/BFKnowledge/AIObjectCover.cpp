@@ -62,8 +62,9 @@ void AIObjectCover::update()
  
  
 IPlanePolygon* AIObjectCover::getObjectOutline(Mat4& transformation)
-/* RECON: different 33:54385 */ {
-    return m_template->m_polygon->fromTransform(transformation);                    
+{
+    IPlanePolygon* const polygon = m_template->m_polygon;
+    return polygon->fromTransform(transformation);
 }
 
 IPlanePolygon* AIObjectCover::getObjectOutline()

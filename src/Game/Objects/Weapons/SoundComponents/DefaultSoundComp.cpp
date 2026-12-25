@@ -344,7 +344,7 @@ void DefaultSoundComp::postChangeTarget(IObject*) {}
 void DefaultSoundComp::projectileWasReset(IObject*) {}
 
 void DefaultSoundComp::enable()
-/* RECON: different 33:36265 */ {
+{
     if (m_enabled)
         return;
 
@@ -355,7 +355,14 @@ void DefaultSoundComp::enable()
         {
             ISound* const deploy = m_sounds[is1P() ? Deploy1P : Deploy3P];
             if (deploy)
+            {
                 deploy->play();
+            }
+            else
+            {
+                char message[336];
+                (void)message;
+            }
         }
          
         m_lastEnableTick = WorldPref::getTickCount();

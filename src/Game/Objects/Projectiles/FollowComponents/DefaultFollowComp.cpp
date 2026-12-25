@@ -300,7 +300,38 @@ DefaultFollowComp::DefaultFollowComp(DefaultFollowCompTemplate* objectTemplate)
  
 DefaultFollowComp::~DefaultFollowComp() /* RECON: different 33:43577 33:58464 33:67322 */ {}
 
+void DefaultFollowComp::activate()
+/* RECON: different 33:60481 */ {
+    m_targetObject = WeakPtr<IObject>();
+    m_terminal = false;
+    Vec3& speed = m_previousSpeed;
+    speed.x = 0.0f;
+    speed.y = 0.0f;
+    speed.z = 0.0f;
+    m_firstFollow = true;
+    m_initialSpeedMagnitude = 0.0f;
+}
+void DefaultFollowComp::updateComponent(float, unsigned int)
+/* RECON: different 33:16998 */ {
+    IObject* const target = m_targetObject.get();
+    if (target && m_delayTick <= static_cast<unsigned int>(WorldPref::getTickCount()))
+        (void)followTarget(target);
+}
+
+void DefaultFollowComp::setTargetObject(IObject* target)
+/* RECON: different 33:38420 */ {
+    m_targetObject = target ? target->getWeakPtr() : WeakPtr<IObject>();
+}
+
+void DefaultFollowComp::setDelayTick(unsigned int tick)
+{
+    m_delayTick = tick;
+}
+
 void DefaultFollowComp::addRef() { ++m_refCount; }
+
+ 
+ 
 int DefaultFollowComp::getRef() { return m_refCount; }
 
 int DefaultFollowComp::release()
@@ -313,6 +344,8 @@ int DefaultFollowComp::release()
     return remaining;
 }
 
+ 
+ 
 void* DefaultFollowComp::queryInterface(unsigned int iid) const
 /* RECON: different 33:44264 */ {
     DefaultFollowComp* const self = const_cast<DefaultFollowComp*>(this);
@@ -328,41 +361,9 @@ unsigned int DefaultFollowComp::getInterfaceID() const
     return IID_IProjectileFollowComp;
 }
 
- 
- 
 bool DefaultFollowComp::hasUpdate() const
 {
     return false;
-}
-
-void DefaultFollowComp::updateComponent(float, unsigned int)
-/* RECON: different 33:16998 */ {
-    IObject* const target = m_targetObject.get();
-    if (target && m_delayTick <= static_cast<unsigned int>(WorldPref::getTickCount()))
-        (void)followTarget(target);
-}
-
- 
- 
-void DefaultFollowComp::activate()
-/* RECON: different 33:60481 */ {
-    m_targetObject = WeakPtr<IObject>();
-    m_terminal = false;
-    m_previousSpeed.x = 0.0f;
-    m_previousSpeed.y = 0.0f;
-    m_previousSpeed.z = 0.0f;
-    m_firstFollow = true;
-    m_initialSpeedMagnitude = 0.0f;
-}
-
-void DefaultFollowComp::setTargetObject(IObject* target)
-/* RECON: different 33:38420 */ {
-    m_targetObject = target ? target->getWeakPtr() : WeakPtr<IObject>();
-}
-
-void DefaultFollowComp::setDelayTick(unsigned int tick)
-{
-    m_delayTick = tick;
 }
 
 bool DefaultFollowComp::followTarget(IObject* target)
@@ -653,7 +654,7 @@ bool DefaultFollowComp::followTarget(IObject* target)
     return true;
 }
 
- 
+static int stub_28(int*) /* RECON: stub 33:47198 */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; stub_28(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_28(a); } return x+y+z; }  
 DefaultFollowCompTemplate::DefaultFollowCompTemplate()
     : m_refCount(1)
     , m_maxYaw(1.0f)
@@ -664,7 +665,25 @@ DefaultFollowCompTemplate::DefaultFollowCompTemplate()
 {
 }
 
+IObjectComponent* DefaultFollowCompTemplate::createComponent()
+{
+    return new DefaultFollowComp(this);
+}
+bool DefaultFollowCompTemplate::makeScript(io::IStream* stream)
+{
+    std::ostringstream script;
+    script << "ObjectTemplate.follow.maxYaw " << m_maxYaw << std::endl;
+    script << "ObjectTemplate.follow.maxPitch " << m_maxPitch << std::endl;
+    script << "ObjectTemplate.follow.changePitch " << m_changePitch << std::endl;
+    script << "ObjectTemplate.follow.changeYaw " << m_changeYaw << std::endl;
+    script << "ObjectTemplate.follow.minDist " << m_minDist << std::endl;
+
+    const std::string text = script.str();
+    return stream->write(text.c_str(), static_cast<unsigned int>(text.length())) == text.length();
+}
+
 void DefaultFollowCompTemplate::addRef() { ++m_refCount; }
+
 int DefaultFollowCompTemplate::getRef() { return m_refCount; }
 
 int DefaultFollowCompTemplate::release()
@@ -689,41 +708,23 @@ void* DefaultFollowCompTemplate::queryInterface(unsigned int iid) const
     return 0;
 }
 
-unsigned int DefaultFollowCompTemplate::getClassID() const
-{
-    return CID_DefaultFollowCompTemplate;
-}
-
 unsigned int DefaultFollowCompTemplate::getInterfaceID()
 {
     return IID_IProjectileFollowCompTemplate;
-}
-
-IObjectComponent* DefaultFollowCompTemplate::createComponent()
-{
-    return new DefaultFollowComp(this);
 }
 
 void DefaultFollowCompTemplate::objectCreated(IObject*) {}
 void DefaultFollowCompTemplate::objectDestroyed(IObject*) {}
 void DefaultFollowCompTemplate::setTemplate(IObjectTemplate*) {}
 
+unsigned int DefaultFollowCompTemplate::getClassID() const
+{
+    return CID_DefaultFollowCompTemplate;
+}
+
 void* DefaultFollowCompTemplate::queryImplementation(unsigned int classId)
 {
     return classId == getClassID() ? this : 0;
-}
-
-bool DefaultFollowCompTemplate::makeScript(io::IStream* stream)
-/* RECON: different 33:10589 */ {
-    std::ostringstream script;
-    script << "ObjectTemplate.follow.maxYaw " << m_maxYaw << std::endl;
-    script << "ObjectTemplate.follow.maxPitch " << m_maxPitch << std::endl;
-    script << "ObjectTemplate.follow.changePitch " << m_changePitch << std::endl;
-    script << "ObjectTemplate.follow.changeYaw " << m_changeYaw << std::endl;
-    script << "ObjectTemplate.follow.minDist " << m_minDist << std::endl;
-
-    const std::string text = script.str();
-    return stream->write(text.c_str(), static_cast<unsigned int>(text.length())) == text.length();
 }
 
 }  

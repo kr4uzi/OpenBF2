@@ -423,11 +423,11 @@ CommanderToolsManager::CommanderToolsManager()
 }
 
 CommanderToolsManager::~CommanderToolsManager()
-/* RECON: different 33:27520 33:51223 */ {
-    if (commanderToolsManager == this)
+/* RECON: unverified 33:27520 33:51223 */ {
+    if (m_instance == this)
     {
         eventManager->unregisterEventHandler(ECGameLogic, this);
-        commanderToolsManager = 0;
+        m_instance = 0;
     }
 }
 

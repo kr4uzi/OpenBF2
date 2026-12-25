@@ -55,39 +55,6 @@ ExplosivesFireComp::~ExplosivesFireComp()
 /* RECON: different 33:25995 33:60967 33:64143 */ {
 }
 
-void ExplosivesFireComp::addRef()
-{
-    ++m_refCount;
-}
-
-int ExplosivesFireComp::getRef()
-{
-    return m_refCount;
-}
-
-int ExplosivesFireComp::release()
-/* RECON: different 33:30403 */ {
-    const int remaining = m_refCount - 1;
-    const bool last = m_refCount == 1;
-    m_refCount = remaining;
-    if (last && this)
-        delete this;
-    return remaining;
-}
-
- 
-void* ExplosivesFireComp::queryInterface(unsigned int iid) const
-/* RECON: different 33:24746 */ {
-    if (iid == IID_IBase || iid == IID_IObjectComponent)
-        return const_cast<ExplosivesFireComp*>(this);
-    if (iid == IID_IWeaponComp || iid == IID_IWeaponFireComp)
-    {
-        return static_cast<IWeaponFireComp*>(
-            const_cast<ExplosivesFireComp*>(this));
-    }
-    return 0;
-}
-
 void ExplosivesFireComp::initComponent(WeaponInitEvent& event)
 /* RECON: different 33:24272 */ {
     FireComp::initComponent(event);
@@ -121,6 +88,7 @@ void ExplosivesFireComp::disable()
     reset();
 }
 
+ 
 void ExplosivesFireComp::reset()
 {
     setFireState(static_cast<FireState>(0));
@@ -157,7 +125,6 @@ bool ExplosivesFireComp::preUpdate()
     return false;
 }
 
- 
 void ExplosivesFireComp::updateComponent(float, unsigned int)
 /* RECON: different 33:53153 */ {
     if (static_cast<int>(getFireState()) > 3
@@ -281,6 +248,7 @@ bool ExplosivesFireComp::requestFire(bool first, bool second)
     return result;
 }
 
+ 
 bool ExplosivesFireComp::launchesProjectiles(int index) const
 {
     if (index == 1)
@@ -370,9 +338,6 @@ bool ExplosivesFireComp::launchProjectile(int index)
     return FireComp::launchProjectile(index);
 }
 
- 
- 
- 
 IObject* ExplosivesFireComp::createProjectile(const IObjectTemplate* objectTemplate,
                                                const Mat4& transform)
 /* RECON: different 33:50156 */ {
@@ -419,6 +384,9 @@ void ExplosivesFireComp::toggleWeaponState(WeaponState state)
         + static_cast<unsigned int>(m_explosivesTemplate->getToggleWeaponTimeInTicks());
 }
 
+ 
+ 
+ 
 void ExplosivesFireComp::destroyPlantedCharges(bool trigger)
 /* RECON: different 33:51294 */ {
     if (gameLogic->isServer())
@@ -486,9 +454,9 @@ void ExplosivesFireComp::projectileWasReset(IObject* projectile)
     if (!m_destroyingPlantedCharges)
         releaseProjectile(projectile);
 }
-
+static int stub_30(int*) /* RECON: stub 33:26356 */ { int a[40]; a[0] = 0; a[1] = 0; stub_30(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_30(a); } return x+y+z; }
 bool ExplosivesFireComp::busy()
-/* RECON: different 33:11261 */ {
+{
     if (static_cast<int>(m_pendingWeaponState) != 0 || m_triggerChargesPending)
         return true;
 
@@ -507,13 +475,6 @@ bool ExplosivesFireComp::requestReload(bool)
     return static_cast<int>(getFireState()) == 0;
 }
 
- 
-void ExplosivesFireComp::switchFireRate()
-{
-}
-
- 
-
 ExplosivesFireCompTemplate::ExplosivesFireCompTemplate()
     : FireCompTemplate()
     , m_refCount(1)
@@ -527,9 +488,90 @@ ExplosivesFireCompTemplate::ExplosivesFireCompTemplate()
 {
 }
 
+void ExplosivesFireCompTemplate::setToggleWeaponTime(float value)
+{
+     
+    m_toggleWeaponTime = value;
+    m_toggleWeaponTimeTimes30 = tick_conversion::stored(value);
+}
+
+void ExplosivesFireCompTemplate::setTriggerChargesTime(float value)
+{
+     
+    m_triggerChargesTime = value;
+    m_triggerChargesTimeTimes30 = tick_conversion::stored(value);
+}
+
+void ExplosivesFireCompTemplate::setShowWeaponAfterReloadDelay(float value)
+{
+     
+    m_showWeaponAfterReloadDelay = value;
+    m_showWeaponAfterReloadDelayTimes30 = tick_conversion::stored(value);
+}
+
  
-ExplosivesFireCompTemplate::~ExplosivesFireCompTemplate()
-/* RECON: different 33:38751 33:44485 */ {
+IObjectComponent* ExplosivesFireCompTemplate::createComponent()
+{
+    return new ExplosivesFireComp(this);
+}
+
+ 
+
+bool ExplosivesFireCompTemplate::makeScript(io::IStream* stream)
+{
+    std::ostringstream script;
+    if (!FireCompTemplate::makeScript(stream))
+        return false;
+
+    if (m_toggleWeaponTime != 0.0f)
+        script << "ObjectTemplate.fire.toggleWeaponTime "
+               << m_toggleWeaponTime << std::endl;
+    if (m_triggerChargesTime != 0.0f)
+        script << "ObjectTemplate.fire.triggerChargesTime "
+               << m_triggerChargesTime << std::endl;
+    if (!m_detonatorObject.empty())
+        script << "ObjectTemplate.fire.detonatorObject "
+               << m_detonatorObject << std::endl;
+
+    const std::string text = script.str();
+    return stream->write(text.c_str(), static_cast<unsigned int>(text.length())) == text.length();
+}
+
+ 
+void ExplosivesFireComp::addRef()
+{
+    ++m_refCount;
+}
+
+int ExplosivesFireComp::getRef()
+{
+    return m_refCount;
+}
+
+int ExplosivesFireComp::release()
+/* RECON: different 33:30403 */ {
+    const int remaining = m_refCount - 1;
+    const bool last = m_refCount == 1;
+    m_refCount = remaining;
+    if (last && this)
+        delete this;
+    return remaining;
+}
+
+void* ExplosivesFireComp::queryInterface(unsigned int iid) const
+/* RECON: different 33:24746 */ {
+    if (iid == IID_IBase || iid == IID_IObjectComponent)
+        return const_cast<ExplosivesFireComp*>(this);
+    if (iid == IID_IWeaponComp || iid == IID_IWeaponFireComp)
+    {
+        return static_cast<IWeaponFireComp*>(
+            const_cast<ExplosivesFireComp*>(this));
+    }
+    return 0;
+}
+
+void ExplosivesFireComp::switchFireRate()
+{
 }
 
 void ExplosivesFireCompTemplate::addRef()
@@ -540,6 +582,10 @@ void ExplosivesFireCompTemplate::addRef()
 int ExplosivesFireCompTemplate::getRef()
 {
     return m_refCount;
+}
+
+ExplosivesFireCompTemplate::~ExplosivesFireCompTemplate()
+/* RECON: different 33:38751 33:44485 */ {
 }
 
 int ExplosivesFireCompTemplate::release()
@@ -568,11 +614,6 @@ void* ExplosivesFireCompTemplate::queryInterface(unsigned int iid) const
     return 0;
 }
 
-unsigned int ExplosivesFireCompTemplate::getClassID() const
-{
-    return CID_ExplosivesFireCompTemplate;
-}
-
 void* ExplosivesFireCompTemplate::queryImplementation(unsigned int classId)
 {
     if (classId == CID_ExplosivesFireCompTemplate)
@@ -580,52 +621,11 @@ void* ExplosivesFireCompTemplate::queryImplementation(unsigned int classId)
     return classId == CID_FireCompTemplate ? this : 0;
 }
 
-IObjectComponent* ExplosivesFireCompTemplate::createComponent()
-{
-    return new ExplosivesFireComp(this);
-}
-
-void ExplosivesFireCompTemplate::setToggleWeaponTime(float value)
-{
-     
-    m_toggleWeaponTime = value;
-    m_toggleWeaponTimeTimes30 = tick_conversion::stored(value);
-}
-
-void ExplosivesFireCompTemplate::setTriggerChargesTime(float value)
-{
-     
-    m_triggerChargesTime = value;
-    m_triggerChargesTimeTimes30 = tick_conversion::stored(value);
-}
-
-void ExplosivesFireCompTemplate::setShowWeaponAfterReloadDelay(float value)
-{
-     
-    m_showWeaponAfterReloadDelay = value;
-    m_showWeaponAfterReloadDelayTimes30 = tick_conversion::stored(value);
-}
-
  
  
-bool ExplosivesFireCompTemplate::makeScript(io::IStream* stream)
+unsigned int ExplosivesFireCompTemplate::getClassID() const
 {
-    std::ostringstream script;
-    if (!FireCompTemplate::makeScript(stream))
-        return false;
-
-    if (m_toggleWeaponTime != 0.0f)
-        script << "ObjectTemplate.fire.toggleWeaponTime "
-               << m_toggleWeaponTime << std::endl;
-    if (m_triggerChargesTime != 0.0f)
-        script << "ObjectTemplate.fire.triggerChargesTime "
-               << m_triggerChargesTime << std::endl;
-    if (!m_detonatorObject.empty())
-        script << "ObjectTemplate.fire.detonatorObject "
-               << m_detonatorObject << std::endl;
-
-    const std::string text = script.str();
-    return stream->write(text.c_str(), static_cast<unsigned int>(text.length())) == text.length();
+    return CID_ExplosivesFireCompTemplate;
 }
 
 }  

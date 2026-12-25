@@ -111,11 +111,11 @@ AmbientEffectArea* AmbientEffectAreaManager::getAreaFromId(int id)
 
  
  
- 
+static int stub_7(int*) /* RECON: stub 33:18106 */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; a[3] = 0; a[4] = 0; a[5] = 0; a[6] = 0; stub_7(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_7(a); } return x+y+z; }  
 AmbientEffectAreaTemplate::AmbientEffectAreaTemplate()
     : m_refCount(1), m_radius(0.0f), m_triggerId(-1), m_playAtEventPosition(false),
       m_numNetworkedEffects(0), m_projectOnHeightmap(true), m_attachToEventObject(true)
-/* RECON: different 33:28944 */ {
+{
 }
 
  
@@ -125,17 +125,17 @@ AmbientEffectAreaTemplate::~AmbientEffectAreaTemplate() {}
 unsigned int AmbientEffectAreaTemplate::getClassID() const { return CID_AmbientEffectAreaTemplate; }
 
  
+IObject* AmbientEffectAreaTemplate::createObject() const
+{
+    return new AmbientEffectArea(this);
+}
+
+ 
 void* AmbientEffectAreaTemplate::queryImplementation(unsigned int classId)
 {
     if (classId == CID_AmbientEffectAreaTemplate)
         return this;
     return BundleTemplate::queryImplementation(classId);
-}
-
- 
-IObject* AmbientEffectAreaTemplate::createObject() const
-{
-    return new AmbientEffectArea(this);
 }
 
  
@@ -243,17 +243,18 @@ AmbientEffectArea::AmbientEffectArea(const AmbientEffectAreaTemplate* objectTemp
     if (isDedicated())
         return;
     static const char* const file = "Game/Objects/Game/AmbientEffectArea.cpp";
+    const std::string areaName = m_template->getName();
     if (m_template->m_linkedEffectContainer.empty())                           
     {
         Debug(DebugTypeError, file, 180, "") << "AmbientEffectArea has no linked effect."
-            << " Area:" << m_template->getName();
+            << " Area:" << areaName;
         return;
     }
     m_effectTemplate = objectTemplateManager->getTemplate(m_template->m_linkedEffectContainer);   
     if (!m_effectTemplate)
     {
         Debug(DebugTypeError, file, 173, "") << "Could not instantiate linked effect template."
-            << " Area:" << m_template->getName()
+            << " Area:" << areaName
             << " Linked template name: " << m_template->m_linkedEffectContainer;
         return;
     }
@@ -268,7 +269,7 @@ AmbientEffectArea::AmbientEffectArea(const AmbientEffectAreaTemplate* objectTemp
         Debug(DebugTypeError, file, 167, "")
             << "AmbientEffectArea linkedEffectContainer must be of type BundleTemplate or "
                "EffectBundleTemplate."
-            << " Area:" << m_template->getName();
+            << " Area:" << areaName;
         return;
     }
     IObject* const container = m_effectTemplate->createObject();               
@@ -296,9 +297,9 @@ AmbientEffectArea::AmbientEffectArea(const AmbientEffectAreaTemplate* objectTemp
  
  
  
- 
+static int stub_20(int*) /* RECON: stub 33:67868 */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; a[3] = 0; a[4] = 0; a[5] = 0; a[6] = 0; a[7] = 0; stub_20(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_20(a); } return x+y+z; }  
 AmbientEffectArea::~AmbientEffectArea()
-/* RECON: different 33:31715 */ {
+{
     for (std::list<WeakPtr<IObject> >::iterator it = m_effects.begin(); it != m_effects.end(); ++it)
     {
         IObject* effect = it->get();
@@ -312,7 +313,34 @@ AmbientEffectArea::~AmbientEffectArea()
 }
 
  
+void AmbientEffectArea::init()
+{
+    Bundle::init();
+    AmbientEffectAreaManager* manager = AmbientEffectAreaManager::m_instance;
+    if (manager)
+        manager->addAmbientEffectArea(this);
+}
+void AmbientEffectArea::handleAmbientMessage(TemplateMessage message, IPlayer* player, const Vec3& position)
+{
+    if (message == 0)
+        trigger(player, position);                    
+}
+void AmbientEffectArea::destroy(bool force) { SimpleObject::destroy(force); }
+
+ 
+int   AmbientEffectArea::getTriggerId() const { return m_template->getTriggerId(); }
+
+ 
+ 
+bool  AmbientEffectArea::isNetworked() const  { return m_template->getNumNetworkedEffects() > 0; }
+
+ 
+float AmbientEffectArea::getRadius() const    { return m_template->getRadius(); }
+
+ 
 void AmbientEffectArea::addRef()  { ++m_refCount; }
+
+ 
 int  AmbientEffectArea::getRef()  { return m_refCount; }
 int  AmbientEffectArea::release()
 {
@@ -320,8 +348,6 @@ int  AmbientEffectArea::release()
     if (r == 0) delete this;
     return r;
 }
-
- 
 void* AmbientEffectArea::queryInterface(unsigned int iid) const
 {
     if (iid == IID_IBase)   return const_cast<AmbientEffectArea*>(this);
@@ -330,31 +356,6 @@ void* AmbientEffectArea::queryInterface(unsigned int iid) const
         return static_cast<io::IConsoleSaveable*>(const_cast<AmbientEffectArea*>(this));    
     return 0;
 }
-
- 
- 
-void AmbientEffectArea::init()
-{
-    Bundle::init();
-    AmbientEffectAreaManager* manager = AmbientEffectAreaManager::m_instance;
-    if (manager)
-        manager->addAmbientEffectArea(this);
-}
-
- 
-void AmbientEffectArea::destroy(bool force) { SimpleObject::destroy(force); }
-
- 
-void AmbientEffectArea::handleAmbientMessage(TemplateMessage message, IPlayer* player, const Vec3& position)
-{
-    if (message == 0)
-        trigger(player, position);                    
-}
-
- 
-int   AmbientEffectArea::getTriggerId() const { return m_template->getTriggerId(); }
-bool  AmbientEffectArea::isNetworked() const  { return m_template->getNumNetworkedEffects() > 0; }
-float AmbientEffectArea::getRadius() const    { return m_template->getRadius(); }
 
  
  
@@ -569,9 +570,9 @@ void AmbientEffectArea::playEffect(Vec3& position, int effectIndex, IObject* eve
     }
 }
 
- 
+static int stub_33(int*) /* RECON: stub 33:22060 */ { int a[40]; a[0] = 0; stub_33(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_33(a); } return x+y+z; }  
 bool AmbientEffectAreaTemplate::makeScript(io::IStream* stream)
-/* RECON: different 33:62778 */ {
+{
     if (!BundleTemplate::makeScript(stream)) return false;
     std::ostringstream out;
     if (m_radius != 0.0f) out << "ObjectTemplate.radius " << m_radius << std::endl;

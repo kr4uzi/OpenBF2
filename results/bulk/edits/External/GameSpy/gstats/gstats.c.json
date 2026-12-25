@@ -11,6 +11,10 @@
     {
       "new": "\t\t// \"\\updgame\\\\sesskey\\%d\\connid\\%d\\done\\%d\\gamedata\\%s\\dl\\1\"\n",
       "old": "\t\t// \"\\updgame\\\\sesskey\\%d\\connid\\%d\\done\\%d\\gamedata\\%s\"\n"
+    },
+    {
+      "new": "\tinternal_init = 1;\n\tenc1[0] = 'G';\n#ifdef ALLOW_DISK\n\tenc2[0] = 'I';\n#endif\n\tenc3[0] = 'P';\n#ifdef ALLOW_DISK\n\tstatsfile[0] = 'g';\n#endif\n\tfinalstr[0] = '\\\\';\n}\n",
+      "old": "\tinternal_init = 1;\n\tenc1[0] = 'G';\n\tenc3[0] = 'P';\n\tfinalstr[0] = '\\\\';\n\n#ifdef ALLOW_DISK\n\tstatsfile[0] = 'g';\n\tenc2[0] = 'I';\n#endif\n}\n"
     }
   ],
   "version": 1

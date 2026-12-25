@@ -27,7 +27,7 @@ class IHeightmap;
 class IHeightmapClusterEditable : public IBase
 {
 public:
-    virtual ~IHeightmapClusterEditable() {}
+    virtual ~IHeightmapClusterEditable();
 
     virtual bool  save(const std::string& path)                                    = 0;
     virtual void  disable(bool disabled)                                           = 0;

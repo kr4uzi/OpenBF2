@@ -7,6 +7,14 @@
     {
       "new": "      volatile int m_refCount;\n",
       "old": "      int m_refCount;\n"
+    },
+    {
+      "new": "      int m_nextGroupId;    \n",
+      "old": "     \n    int m_unknown14;\n\n      int m_nextGroupId;    \n"
+    },
+    {
+      "new": "",
+      "old": "     \n    int m_unknown24;\n\n"
     }
   ],
   "version": 1

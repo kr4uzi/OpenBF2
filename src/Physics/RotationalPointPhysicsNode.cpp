@@ -26,6 +26,13 @@ static inline void snapSmall(Vec3& v)
 
 static inline void zero(Vec3& v) /* RECON: unverified */ { v.x = v.y = v.z = 0.0f; }
 
+static inline void clear(Vec3& v)
+/* RECON: unverified */ {
+    v.x = 0.0f;
+    v.y = 0.0f;
+    v.z = 0.0f;
+}
+
 static inline IPhysicsSystem* physicsSystem()
 /* RECON: unverified */ {
     return static_cast<IPhysicsSystem*>(basicPhysicsSystem);
@@ -144,11 +151,11 @@ const Vec3& RotationalPointPhysicsNode::getCenterOfCollisionOffset() const   { r
 void RotationalPointPhysicsNode::reset(bool full)
 /* RECON: different 33:19407 */ {
     PointPhysicsNode::reset(full);
-    zero(m_rotationalSpeed);
-    zero(m_angularIntegrationVelocity);
-    zero(m_rotationalAcceleration);
-    zero(m_positionalFriction);
-    zero(m_rotationalFriction);
+    clear(m_rotationalSpeed);
+    clear(m_angularIntegrationVelocity);
+    clear(m_rotationalAcceleration);
+    clear(m_positionalFriction);
+    clear(m_rotationalFriction);
     m_dwordD0 = 0;
 }
 

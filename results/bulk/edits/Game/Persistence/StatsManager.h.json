@@ -3,6 +3,10 @@
     {
       "new": "    volatile int m_refCount;\n",
       "old": "    int m_refCount;\n"
+    },
+    {
+      "new": "    virtual ~StatsManager() ;\n",
+      "old": "    ~StatsManager() ;\n"
     }
   ],
   "version": 1

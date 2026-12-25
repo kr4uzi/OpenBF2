@@ -14,17 +14,17 @@
 #include <cstring>                       
 #include "../../Platform/MsvcRand.h"   
 
-namespace dice {
-namespace hfe {
-
 namespace {
  
  
-world::Soldier* iobjectToSoldier(world::IObject* object)
+dice::hfe::world::Soldier* iobjectToSoldier(dice::hfe::world::IObject* object)
 /* RECON: unverified */ {
-    return static_cast<world::Soldier*>(object);
+    return static_cast<dice::hfe::world::Soldier*>(object);
 }
 }  
+
+namespace dice {
+namespace hfe {
 
  
 VoiceMessages::VoiceMessages(const std::string& team1RadioPath, const std::string& team2RadioPath,
@@ -447,19 +447,23 @@ int VoiceMessages::messageVoiceIndex(int message, int voice)
 
 int VoiceMessages::teamToIndex(int team)
 /* RECON: different 33:36653 */ {
-    if (static_cast<unsigned int>(team - 1) < 2)
-        return team - 1;
+    const unsigned int index = team - 1;
+    if (index < 2)
+        return index;
     return -1;
 }
 
 int VoiceMessages::getSpeechId(int message, int voice)
 /* RECON: different 33:43867 */ {
     const SpeechRange& cell = m_speech[messageVoiceIndex(message, voice)];
-    if (cell.first < 0 || cell.count <= 0)
-        return -1;
-    if (cell.count > 1)
-        return cell.first + bf2crt::rand() % cell.count;
-    return cell.first;
+    int result = -1;
+    if (cell.first >= 0 && cell.count > 0)
+    {
+        result = cell.first;
+        if (cell.count > 1)
+            result += bf2crt::rand() % cell.count;
+    }
+    return result;
 }
 
  
@@ -492,10 +496,9 @@ int VoiceMessages::getFreeVOSoundIndex(const Vec3& listener, world::Soldier* sol
     {
         const Vec3& position =
             iobjectToSoldier(m_voSpeaker[slot].get())->getAbsolutePosition();    
-        const float dx = position.x - listener.x;
-        const float dy = position.y - listener.y;
-        const float dz = position.z - listener.z;
-        const float distanceSq = dz * dz + (dy * dy + dx * dx);
+        const Vec3 delta(position.x - listener.x, position.y - listener.y,
+                         position.z - listener.z);
+        const float distanceSq = delta.x * delta.x + delta.y * delta.y + delta.z * delta.z;
         if (distanceSq > farthest)
         {
             farthest = distanceSq;
@@ -504,10 +507,9 @@ int VoiceMessages::getFreeVOSoundIndex(const Vec3& listener, world::Soldier* sol
     }
 
     const Vec3& position = soldier->getAbsolutePosition();                 
-    const float dx = listener.x - position.x;
-    const float dy = listener.y - position.y;
-    const float dz = listener.z - position.z;
-    const float distanceSq = dz * dz + (dy * dy + dx * dx);
+    const Vec3 delta(listener.x - position.x, listener.y - position.y,
+                     listener.z - position.z);
+    const float distanceSq = delta.x * delta.x + delta.y * delta.y + delta.z * delta.z;
     if (!(farthest > distanceSq))
         return -1;
 

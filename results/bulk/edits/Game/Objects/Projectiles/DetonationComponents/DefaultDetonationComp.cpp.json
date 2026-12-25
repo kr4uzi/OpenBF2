@@ -1,0 +1,17 @@
+{
+  "edits": [
+    {
+      "new": "    projectile_frame::Registers result;\n    result.x = ((((n.x)*(offset)))+(p.x));\n    result.y = ((((n.y)*(offset)))+(p.y));\n    result.z = ((((n.z)*(offset)))+(p.z));\n    return projectile_frame::stored(result);\n",
+      "old": "    return projectile_frame::stored({((((n.x)*(offset)))+(p.x)),\n        ((((n.y)*(offset)))+(p.y)),((((n.z)*(offset)))+(p.z))});\n"
+    },
+    {
+      "new": "        const projectile_frame::Registers scaled = {((d.x)*(reach)),\n            ((d.y)*(reach)),((d.z)*(reach))};\n        direction = projectile_frame::stored(scaled);\n",
+      "old": "        direction = projectile_frame::stored({((d.x)*(reach)),\n            ((d.y)*(reach)),((d.z)*(reach))});\n"
+    },
+    {
+      "new": "    int remaining = m_refCount; --remaining; m_refCount = remaining;\n",
+      "old": "    const int remaining = --m_refCount;\n"
+    }
+  ],
+  "version": 1
+}

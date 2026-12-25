@@ -96,110 +96,272 @@ std::string Console::ignoredString_;
  
  
  
+static int stub_2(int*) /* RECON: stub 33:27691 */ { int a[40]; a[0] = 0; a[1] = 0; stub_2(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_2(a); } return x+y+z; }  
+OldConsole::Level::Level()
+{
+    reset();
+}
+
  
-bool console_expr(const std::string& lhs, const std::string& op, const std::string& rhs,
-                  std::string& error)
-/* RECON: different 33:47302 */ {
-    error.clear();
+ 
+void OldConsole::Level::reset()
+{
+    m_variables.clear();
+    m_constants.clear();
+
+    m_unknown18 = false;
+    m_lines1C.clear();
+    m_whileDepth = 0;
+
+    m_string24.assign("");
+    m_string28.assign("");
+    m_string2C.assign("");
+
+    m_beginRemDepth         = 0;
+    m_beginNoExecutionDepth = 0;
+    m_unknown38             = 0;
+
+    m_executing   = false;
+    m_ifOpen      = false;
+    m_elseSeen    = false;
+    m_branchTaken = false;
+
+    m_returning = false;
+}
+
+ 
+OldConsole::OldConsole()
+    : m_consoleCompiler(0)
+    , m_maxHistorySize(1024)
+    , m_maxCommandHistorySize(30)
+    , m_maxLineSize(128)
+    , m_fullAccess(false)
+    , m_prompt("> ")
+    , m_scrollPageSize(8)           
+    , m_scrollPage(0)               
+    , m_useRelativePaths(false)
+    , m_allowMultipleFileLoad(true)
+    , m_access(2)
+    , m_autoComplLength(10000)      
+    , m_autoComplNoDot(false)       
+    , m_autoComplPresses(0)         
+    , m_exitCallBack(0)
+    , m_exitCallBackData(0)
+    , m_echoErrors(true)
+    , m_echo(true)
+    , m_currentLevel(m_levels)
+    , m_depth(0)
+    , m_fromArchive(false)
+    , m_outputRedirectAppend(false)
+    , m_handleCommandHook(0)
+/* RECON: different 33:15801 33:36123 */ {
+     
+     
+     
+    m_currentLineBuffer[0] = '\0';
 
      
-    if (lhs.empty())
+    m_consoleActive = false;
+}
+
+ 
+ 
+OldConsole::~OldConsole()
+/* RECON: different 33:21432 33:30377 33:56469 */ {
+}
+
+ 
+ 
+ 
+void OldConsole::output(const std::string& text)
+/* RECON: different 33:29473 */ {
+    std::string line;
+
+    std::string::size_type i = 0;
+    for (;;)
     {
-        if (op != "=" && op != "==" && op != "equals")
+        while (i < text.size() && text[i] != '\n')
         {
-            error = "Condition has incomplete operands";
-            return false;
+            line += text[i];
+            ++i;
+
+             
+            if (static_cast<int>(line.size()) > m_maxLineSize)
+            {
+                pushOutputLine(line);
+                line.assign(1, ' ');           
+            }
         }
-        return lhs == rhs;
+
+        if (!line.empty())                     
+            pushOutputLine(line);
+        line.clear();
+
+        if (i >= text.size())
+            break;
+        ++i;                                   
     }
+}
 
-     
-    const float lhsNum  = static_cast<float>(atof(lhs.c_str()));
-    const bool  lhsBool = atoi(lhs.c_str()) != 0;
-
-    if (op.empty())
-        return lhsBool;                  
-
-     
-    if ((lhs == "!" || lhs == "not") && rhs.empty())
-        return atoi(op.c_str()) == 0;
-
-     
-    if ((!op.empty() && rhs.empty()) || (op.empty() && !rhs.empty()))
+ 
+ 
+ 
+ 
+bool OldConsole::exchangeConstant(const std::string& name, std::string& out)
+/* RECON: different 33:17316 */ {
+    for (int i = m_depth; i >= 0; --i)
     {
-        error = "Condition has incomplete operands";
-        return false;
+        std::map<std::string, std::string, NoCaseStringCompare>::const_iterator it =
+            m_levels[i].m_constants.find(name);
+        if (it != m_levels[i].m_constants.end())
+        {
+            out.assign(it->second);
+            return true;
+        }
     }
-
-    const float rhsNum  = static_cast<float>(atof(rhs.c_str()));
-    const bool  rhsBool = atoi(rhs.c_str()) != 0;
-
-    if (op == "="  || op == "==" || op == "equals")            return lhs == rhs;    
-    if (op == "!=" || op == "notEquals")                       return lhs != rhs;    
-    if (op == ">"  || op == "greaterThan")                     return lhsNum >  rhsNum;
-    if (op == ">=" || op == "greaterOrEqualThan")              return lhsNum >= rhsNum;
-    if (op == "<"  || op == "lessThan")                        return lhsNum <  rhsNum;
-    if (op == "<=" || op == "lessOrEqualThan")                 return lhsNum <= rhsNum;
-    if (op == "&"  || op == "&&" || op == "and")               return lhsBool && rhsBool;
-    if (op == "|"  || op == "||" || op == "or")                return lhsBool || rhsBool;
-
-    error = "Condition operator is unrecognized: " + op;
     return false;
 }
 
  
- 
-bool OldConsole::calcBooleanExpr(const std::string& lhs, const std::string& op,
-                                 const std::string& rhs, bool& result, std::string& error)
-/* RECON: different 33:32451 */ {
-     
-     
-    result = console_expr(lhs, op, rhs, error);
-    return error.empty();
-}
-
- 
-void OldConsole::setPrompt(const std::string& prompt)
-/* RECON: different 33:59403 */ {
-    m_prompt.assign(prompt + " ");
-}
 
  
  
-int OldConsole::addAlias(std::string& name, std::string& command, std::string& result)
-/* RECON: different 33:62605 */ {
-    Debug(DebugTypeError, "IO/Console/Console.cpp", 0x811, "")
-        << "Console aliases are no longer available";
-    setLowerCase(name);
-    if (compareIgnoreCase(name, std::string("exit")) == 0 ||
-        compareIgnoreCase(name, std::string("quit")) == 0)
-        result = "Alias name is reserved: exit";
-    else if (compareIgnoreCase(name, std::string("run")) == 0)
-        result = "Alias name is reserved: run";
-    else if (compareIgnoreCase(name, std::string("include")) == 0)
-        result = "Alias name is reserved: include";
-    else if (compareIgnoreCase(name, std::string("alias")) == 0)
-        result = "Alias name is reserved: alias";
-    else if (compareIgnoreCase(name, std::string("unalias")) == 0 ||
-             compareIgnoreCase(name, std::string("listalias")) == 0)
-        result = "Alias name is reserved: unalias";
-    else
+ 
+ 
+bool OldConsole::exchangeVariable(const std::string& name, std::string& out)
+/* RECON: different 33:20466 */ {
+    for (int i = m_depth; i >= 0; --i)            
     {
-        for (std::string::size_type i = 0; i < name.size(); ++i)
+        std::map<std::string, std::string, NoCaseStringCompare>::const_iterator it =
+            m_levels[i].m_variables.find(name);
+        if (it != m_levels[i].m_variables.end())
         {
-            if ((name[i] < 'a' || name[i] > 'z') &&
-                (name[i] < '0' || name[i] > '9') && name[i] != '_')
-            {
-                result = "Alias name is reserved: " + name;
-                return 2;
-            }
+            out.assign(it->second);
+            return true;
         }
-        m_aliases.insert(std::make_pair(name, command));
-        return 1;
     }
-    return 2;
+    return false;
 }
 
+ 
+
+
+ 
+ 
+
+ 
+ 
+std::string OldConsole::listVariables(const std::string& filter)
+/* RECON: different 33:23073 */ {
+    std::string out;
+
+    for (int level = 0; level <= m_depth; ++level)      
+    {
+        const std::map<std::string, std::string, NoCaseStringCompare>& table =
+            m_levels[level].m_variables;
+
+        for (std::map<std::string, std::string, NoCaseStringCompare>::const_iterator it =
+                 table.begin(); it != table.end(); ++it)
+        {
+             
+            if (compareIgnoreCase(filter.c_str(), it->first.c_str(),
+                                  static_cast<int>(filter.length())) != 0)
+                continue;
+
+            std::ostringstream line;
+            line << it->first << " " << it->second;
+            if (level)
+                line << " (" << level << ")";
+            line << std::endl;
+
+            out.append(line.str());
+        }
+    }
+
+    return out;
+}
+
+ 
+ 
+ 
+std::string OldConsole::listConstants(const std::string& filter)
+/* RECON: different 33:16943 */ {
+    std::string out;
+
+    for (int level = 0; level <= m_depth; ++level)
+    {
+        const std::map<std::string, std::string, NoCaseStringCompare>& table =
+            m_levels[level].m_constants;
+
+        for (std::map<std::string, std::string, NoCaseStringCompare>::const_iterator it =
+                 table.begin(); it != table.end(); ++it)
+        {
+            if (compareIgnoreCase(filter.c_str(), it->first.c_str(),
+                                  static_cast<int>(filter.length())) != 0)
+                continue;
+
+            std::ostringstream line;
+            line << it->first << " " << it->second;
+            if (level)
+                line << " (" << level << ")";
+            line << std::endl;
+
+            out.append(line.str());
+        }
+    }
+
+    return out;
+}
+
+ 
+ 
+ 
+bool OldConsole::exchangeVarsAndConsts(const std::string& token, std::string& out,
+                                       std::string& error)
+/* RECON: different 33:53417 */ {
+    if (compareIgnoreCase(token.c_str(), "v_", 2) == 0)
+    {
+        if (exchangeVariable(token, out))
+            return true;
+        error = "Variable is undeclared: " + token;
+        return false;
+    }
+
+    if (compareIgnoreCase(token.c_str(), "c_", 2) != 0)
+    {
+        out = token;                                     
+        return true;
+    }
+
+    if (exchangeConstant(token, out))
+        return true;
+    error = "Constant is undeclared: " + token;
+    return false;
+}
+
+
+ 
+ 
+ 
+ 
+bool OldConsole::setVariable(const std::string& name, const std::string& value)
+/* RECON: different 33:24313 */ {
+    for (int i = m_depth; i >= 0; --i)                
+    {
+        std::map<std::string, std::string, NoCaseStringCompare>::iterator it =
+            m_levels[i].m_variables.find(name);
+        if (it != m_levels[i].m_variables.end())
+        {
+            it->second.assign(value);
+            return true;
+        }
+    }
+    return false;                                     
+}
+
+ 
+ 
+ 
  
  
  
@@ -266,209 +428,18 @@ int OldConsole::getArgs(std::istringstream& in, std::string* out, std::string* r
     return count;
 }
 
- 
- 
- 
- 
-bool OldConsole::exchangeVarsAndConsts(const std::string& token, std::string& out,
-                                       std::string& error)
-/* RECON: different 33:53417 */ {
-    if (compareIgnoreCase(token.c_str(), "v_", 2) == 0)
-    {
-        if (exchangeVariable(token, out))
-            return true;
-        error = "Variable is undeclared: " + token;
-        return false;
-    }
-
-    if (compareIgnoreCase(token.c_str(), "c_", 2) != 0)
-    {
-        out = token;                                     
-        return true;
-    }
-
-    if (exchangeConstant(token, out))
-        return true;
-    error = "Constant is undeclared: " + token;
-    return false;
-}
-
- 
 
  
  
- 
- 
-void OldConsole::executeLine(const std::string& command, std::string& out,
-                             bool outputToConsole, bool outputError,
-                             bool addToHistory, bool suppressEcho, bool fullAccess)
-/* RECON: different 33:48664 */ {
-    std::istringstream stream(command);
-    char buf[1024];
-
-    while (stream.getline(buf, 1023, '\n'))
-    {
-        std::string line(buf);
-
-        if (!line.empty() && line[line.size() - 1] == '\r')
-            line.erase(line.size() - 1);                 
-
-        if (addToHistory)
-            addToCommandHistory(line);
-
-        if (outputToConsole)
-            output(m_prompt + line);
-
-         
-         
-        if (line.size() > 4 && line.find("rcon ") == 0)
-        {
-            eventManager->postEvent(ECNetwork, 18, buf + 5, 0.0f);    
-            out += "\n";
-            continue;
-        }
-
-        if (line.empty())
-            continue;
-
-        if (m_consoleCompiler)
-            m_consoleCompiler->addLine(line);            
-
-        std::istringstream ls(line);
-        std::string firstToken;
-        ls >> firstToken;
-
-        AccessType access;
-        if (fullAccess)                 access = static_cast<AccessType>(7);
-        else if (m_access & 2)          access = static_cast<AccessType>(7);
-        else                            access = static_cast<AccessType>(1);
-
-        std::string result;
-        const int status = handleCommand(line, result, access);
-
-        switch (status)
-        {
-        case 1:                                           
-            break;
-
-        case 0:                                           
-            if (m_outputRedirectFile.empty())             
-            {
-                if (outputError)
-                    output(result);
-            }
-            else
-            {
-                 
-                 
-            }
-            break;
-
-        case 2:                                           
-            if (firstToken != "run" && outputError)
-                output("Error: " + result);
-            break;
-
-        case 3:                                           
-             
-            if ((!suppressEcho && m_echo) || outputError)
-                output("Echo: " + result);
-            break;
-
-        default:
-            if (outputError)
-                output(result);
-            break;
-        }
-
-        m_outputRedirectFile.clear();                     
-        out += result;
-    }
-}
-
- 
-
-
- 
- 
-
- 
- 
-bool OldConsole::exchangeVariable(const std::string& name, std::string& out)
-/* RECON: different 33:20466 */ {
-    for (int i = m_depth; i >= 0; --i)            
-    {
-        std::map<std::string, std::string, NoCaseStringCompare>::const_iterator it =
-            m_levels[i].m_variables.find(name);
-        if (it != m_levels[i].m_variables.end())
-        {
-            out.assign(it->second);
-            return true;
-        }
-    }
-    return false;
-}
-
- 
- 
- 
-bool OldConsole::exchangeConstant(const std::string& name, std::string& out)
-/* RECON: different 33:17316 */ {
-    for (int i = m_depth; i >= 0; --i)
-    {
-        std::map<std::string, std::string, NoCaseStringCompare>::const_iterator it =
-            m_levels[i].m_constants.find(name);
-        if (it != m_levels[i].m_constants.end())
-        {
-            out.assign(it->second);
-            return true;
-        }
-    }
-    return false;
-}
-
- 
- 
- 
-bool OldConsole::setVariable(const std::string& name, const std::string& value)
-/* RECON: different 33:24313 */ {
-    for (int i = m_depth; i >= 0; --i)                
-    {
-        std::map<std::string, std::string, NoCaseStringCompare>::iterator it =
-            m_levels[i].m_variables.find(name);
-        if (it != m_levels[i].m_variables.end())
-        {
-            it->second.assign(value);
-            return true;
-        }
-    }
-    return false;                                     
-}
-
-
- 
- 
- 
- 
-void OldConsole::addToCommandHistory(const std::string& command)
-/* RECON: different 33:65342 */ {
-    if (command.empty())             
-        return;
-
-    m_commandHistory.push_back(command);
-
+bool OldConsole::calcBooleanExpr(const std::string& lhs, const std::string& op,
+                                 const std::string& rhs, bool& result, std::string& error)
+{
      
-    while (m_maxCommandHistorySize > 0 &&
-           static_cast<int>(m_commandHistory.size()) > m_maxCommandHistorySize)
-    {
-        m_commandHistory.pop_front();
-    }
+     
+    result = console_expr(lhs, op, rhs, error);
+    return error.empty();
 }
 
- 
- 
- 
- 
  
  
 int OldConsole::handleCommand(const std::string& cmd, std::string& result, AccessType access)
@@ -934,7 +905,156 @@ int OldConsole::handleCommand(const std::string& cmd, std::string& result, Acces
     return 2;
 }
 
+void OldConsole::executeLine(const std::string& command, std::string& out,
+                             bool outputToConsole, bool outputError,
+                             bool addToHistory, bool suppressEcho, bool fullAccess)
+/* RECON: different 33:48664 */ {
+    std::istringstream stream(command);
+    char buf[1024];
 
+    while (stream.getline(buf, 1023, '\n'))
+    {
+        std::string line(buf);
+
+        if (!line.empty() && line[line.size() - 1] == '\r')
+            line.erase(line.size() - 1);                 
+
+        if (addToHistory)
+            addToCommandHistory(line);
+
+        if (outputToConsole)
+            output(m_prompt + line);
+
+         
+         
+        if (line.size() > 4 && line.find("rcon ") == 0)
+        {
+            eventManager->postEvent(ECNetwork, 18, buf + 5, 0.0f);    
+            out += "\n";
+            continue;
+        }
+
+        if (line.empty())
+            continue;
+
+        if (m_consoleCompiler)
+            m_consoleCompiler->addLine(line);            
+
+        std::istringstream ls(line);
+        std::string firstToken;
+        ls >> firstToken;
+
+        AccessType access;
+        if (fullAccess)                 access = static_cast<AccessType>(7);
+        else if (m_access & 2)          access = static_cast<AccessType>(7);
+        else                            access = static_cast<AccessType>(1);
+
+        std::string result;
+        const int status = handleCommand(line, result, access);
+
+        switch (status)
+        {
+        case 1:                                           
+            break;
+
+        case 0:                                           
+            if (m_outputRedirectFile.empty())             
+            {
+                if (outputError)
+                    output(result);
+            }
+            else
+            {
+                 
+                 
+            }
+            break;
+
+        case 2:                                           
+            if (firstToken != "run" && outputError)
+                output("Error: " + result);
+            break;
+
+        case 3:                                           
+             
+            if ((!suppressEcho && m_echo) || outputError)
+                output("Echo: " + result);
+            break;
+
+        default:
+            if (outputError)
+                output(result);
+            break;
+        }
+
+        m_outputRedirectFile.clear();                     
+        out += result;
+    }
+}
+
+void OldConsole::setPrompt(const std::string& prompt)
+/* RECON: different 33:59403 */ {
+    m_prompt.assign(prompt + " ");
+}
+
+ 
+ 
+ 
+int OldConsole::addAlias(std::string& name, std::string& command, std::string& result)
+/* RECON: different 33:62605 */ {
+    Debug(DebugTypeError, "IO/Console/Console.cpp", 0x811, "")
+        << "Console aliases are no longer available";
+    setLowerCase(name);
+    if (compareIgnoreCase(name, std::string("exit")) == 0 ||
+        compareIgnoreCase(name, std::string("quit")) == 0)
+        result = "Alias name is reserved: exit";
+    else if (compareIgnoreCase(name, std::string("run")) == 0)
+        result = "Alias name is reserved: run";
+    else if (compareIgnoreCase(name, std::string("include")) == 0)
+        result = "Alias name is reserved: include";
+    else if (compareIgnoreCase(name, std::string("alias")) == 0)
+        result = "Alias name is reserved: alias";
+    else if (compareIgnoreCase(name, std::string("unalias")) == 0 ||
+             compareIgnoreCase(name, std::string("listalias")) == 0)
+        result = "Alias name is reserved: unalias";
+    else
+    {
+        for (std::string::size_type i = 0; i < name.size(); ++i)
+        {
+            if ((name[i] < 'a' || name[i] > 'z') &&
+                (name[i] < '0' || name[i] > '9') && name[i] != '_')
+            {
+                result = "Alias name is reserved: " + name;
+                return 2;
+            }
+        }
+        m_aliases.insert(std::make_pair(name, command));
+        return 1;
+    }
+    return 2;
+}
+
+ 
+ 
+ 
+void OldConsole::addToCommandHistory(const std::string& command)
+/* RECON: different 33:65342 */ {
+    if (command.empty())             
+        return;
+
+    m_commandHistory.push_back(command);
+
+     
+    while (m_maxCommandHistorySize > 0 &&
+           static_cast<int>(m_commandHistory.size()) > m_maxCommandHistorySize)
+    {
+        m_commandHistory.pop_front();
+    }
+}
+
+ 
+ 
+ 
  
  
 void Console::setConsoleActive(bool active)
@@ -944,135 +1064,20 @@ void Console::setConsoleActive(bool active)
 
  
  
+ 
 bool Console::getConsoleActive()
 {
     return m_consoleActive;
 }
 
+ 
+ 
+ 
+ 
+ 
+ 
 void Console::loadCommandHistory(const std::string&)
 {
-}
-
-void Console::saveCommandHistory(const std::string&)
-{
-}
-
- 
- 
- 
-OldConsole::Level::Level()
-/* RECON: different 33:22357 */ {
-    reset();
-}
-
- 
- 
- 
-void OldConsole::Level::reset()
-{
-    m_variables.clear();
-    m_constants.clear();
-
-    m_unknown18 = false;
-    m_lines1C.clear();
-    m_whileDepth = 0;
-
-    m_string24.assign("");
-    m_string28.assign("");
-    m_string2C.assign("");
-
-    m_beginRemDepth         = 0;
-    m_beginNoExecutionDepth = 0;
-    m_unknown38             = 0;
-
-    m_executing   = false;
-    m_ifOpen      = false;
-    m_elseSeen    = false;
-    m_branchTaken = false;
-
-    m_returning = false;
-}
-
- 
- 
- 
- 
- 
-OldConsole::OldConsole()
-    : m_consoleCompiler(0)
-    , m_maxHistorySize(1024)
-    , m_maxCommandHistorySize(30)
-    , m_maxLineSize(128)
-    , m_fullAccess(false)
-    , m_prompt("> ")
-    , m_scrollPageSize(8)           
-    , m_scrollPage(0)               
-    , m_useRelativePaths(false)
-    , m_allowMultipleFileLoad(true)
-    , m_access(2)
-    , m_autoComplLength(10000)      
-    , m_autoComplNoDot(false)       
-    , m_autoComplPresses(0)         
-    , m_exitCallBack(0)
-    , m_exitCallBackData(0)
-    , m_echoErrors(true)
-    , m_echo(true)
-    , m_currentLevel(m_levels)
-    , m_depth(0)
-    , m_fromArchive(false)
-    , m_outputRedirectAppend(false)
-    , m_handleCommandHook(0)
-/* RECON: different 33:15801 33:36123 */ {
-     
-     
-     
-    m_currentLineBuffer[0] = '\0';
-
-     
-    m_consoleActive = false;
-}
-
- 
- 
- 
-OldConsole::~OldConsole()
-/* RECON: different 33:21432 33:30377 33:56469 */ {
-}
-
- 
- 
- 
- 
- 
- 
-void OldConsole::output(const std::string& text)
-/* RECON: different 33:29473 */ {
-    std::string line;
-
-    std::string::size_type i = 0;
-    for (;;)
-    {
-        while (i < text.size() && text[i] != '\n')
-        {
-            line += text[i];
-            ++i;
-
-             
-            if (static_cast<int>(line.size()) > m_maxLineSize)
-            {
-                pushOutputLine(line);
-                line.assign(1, ' ');           
-            }
-        }
-
-        if (!line.empty())                     
-            pushOutputLine(line);
-        line.clear();
-
-        if (i >= text.size())
-            break;
-        ++i;                                   
-    }
 }
 
  
@@ -1090,66 +1095,61 @@ void OldConsole::pushOutputLine(const std::string& line)
  
  
  
-std::string OldConsole::listVariables(const std::string& filter)
-/* RECON: different 33:23073 */ {
-    std::string out;
-
-    for (int level = 0; level <= m_depth; ++level)      
-    {
-        const std::map<std::string, std::string, NoCaseStringCompare>& table =
-            m_levels[level].m_variables;
-
-        for (std::map<std::string, std::string, NoCaseStringCompare>::const_iterator it =
-                 table.begin(); it != table.end(); ++it)
-        {
-             
-            if (compareIgnoreCase(filter.c_str(), it->first.c_str(),
-                                  static_cast<int>(filter.length())) != 0)
-                continue;
-
-            std::ostringstream line;
-            line << it->first << " " << it->second;
-            if (level)
-                line << " (" << level << ")";
-            line << std::endl;
-
-            out.append(line.str());
-        }
-    }
-
-    return out;
+void Console::saveCommandHistory(const std::string&)
+{
 }
 
  
  
  
-std::string OldConsole::listConstants(const std::string& filter)
-/* RECON: different 33:16943 */ {
-    std::string out;
+bool console_expr(const std::string& lhs, const std::string& op, const std::string& rhs,
+                  std::string& error)
+/* RECON: different 33:47302 */ {
+    error.clear();
 
-    for (int level = 0; level <= m_depth; ++level)
+     
+    if (lhs.empty())
     {
-        const std::map<std::string, std::string, NoCaseStringCompare>& table =
-            m_levels[level].m_constants;
-
-        for (std::map<std::string, std::string, NoCaseStringCompare>::const_iterator it =
-                 table.begin(); it != table.end(); ++it)
+        if (op != "=" && op != "==" && op != "equals")
         {
-            if (compareIgnoreCase(filter.c_str(), it->first.c_str(),
-                                  static_cast<int>(filter.length())) != 0)
-                continue;
-
-            std::ostringstream line;
-            line << it->first << " " << it->second;
-            if (level)
-                line << " (" << level << ")";
-            line << std::endl;
-
-            out.append(line.str());
+            error = "Condition has incomplete operands";
+            return false;
         }
+        return lhs == rhs;
     }
 
-    return out;
+     
+    const float lhsNum  = static_cast<float>(atof(lhs.c_str()));
+    const bool  lhsBool = atoi(lhs.c_str()) != 0;
+
+    if (op.empty())
+        return lhsBool;                  
+
+     
+    if ((lhs == "!" || lhs == "not") && rhs.empty())
+        return atoi(op.c_str()) == 0;
+
+     
+    if ((!op.empty() && rhs.empty()) || (op.empty() && !rhs.empty()))
+    {
+        error = "Condition has incomplete operands";
+        return false;
+    }
+
+    const float rhsNum  = static_cast<float>(atof(rhs.c_str()));
+    const bool  rhsBool = atoi(rhs.c_str()) != 0;
+
+    if (op == "="  || op == "==" || op == "equals")            return lhs == rhs;    
+    if (op == "!=" || op == "notEquals")                       return lhs != rhs;    
+    if (op == ">"  || op == "greaterThan")                     return lhsNum >  rhsNum;
+    if (op == ">=" || op == "greaterOrEqualThan")              return lhsNum >= rhsNum;
+    if (op == "<"  || op == "lessThan")                        return lhsNum <  rhsNum;
+    if (op == "<=" || op == "lessOrEqualThan")                 return lhsNum <= rhsNum;
+    if (op == "&"  || op == "&&" || op == "and")               return lhsBool && rhsBool;
+    if (op == "|"  || op == "||" || op == "or")                return lhsBool || rhsBool;
+
+    error = "Condition operator is unrecognized: " + op;
+    return false;
 }
 
  
@@ -1265,6 +1265,98 @@ void OldConsole::updateAsciiKey(char key)
 
  
  
+ 
+ 
+ 
+ 
+void addConstantToAllConsoles(const std::string& name, const std::string& value)
+/* RECON: different 33:27691 */ {
+    if (compareIgnoreCase(name.c_str(), "c_", 2) == 0)
+        mainConsole->addConstant(name, value);
+}
+
+ 
+ 
+ 
+ 
+void OldConsole::setConsoleCompiler(ConsoleCompiler* compiler)
+/* RECON: different 33:53881 */ {
+    m_consoleCompiler = compiler;
+}
+
+ 
+ 
+ 
+bool OldConsole::incDepth()
+{
+    if (m_depth > 8)
+        return false;
+
+    ++m_depth;
+    m_levels[m_depth].reset();               
+    m_currentLevel = &m_levels[m_depth];
+    return true;
+}
+
+ 
+ 
+ 
+bool OldConsole::decDepth()
+{
+    if (m_depth <= 0)
+        return false;
+
+    m_levels[m_depth].reset();               
+    --m_depth;
+    m_currentLevel = &m_levels[m_depth];
+    return true;
+}
+
+ 
+ 
+ 
+ 
+ 
+bool OldConsole::addVariable(const std::string& name, const std::string& value)
+/* RECON: different 33:37722 */ {
+    Level& level = m_levels[m_depth];
+
+    std::map<std::string, std::string, NoCaseStringCompare>::iterator it =
+        level.m_variables.find(name);
+
+    if (it == level.m_variables.end())
+    {
+        level.m_variables.insert(std::make_pair(name, value));
+        return true;                                 
+    }
+
+    it->second.assign(value);                        
+    return false;                                    
+}
+
+ 
+ 
+ 
+bool OldConsole::addConstant(const std::string& name, const std::string& value)
+/* RECON: different 33:25620 */ {
+    Level& level = m_levels[m_depth];
+
+    if (level.m_constants.find(name) != level.m_constants.end())
+        return false;                                
+
+    level.m_constants.insert(std::make_pair(name, value));
+    return true;
+}
+
+ 
+ 
+static int stub_33(int*) /* RECON: stub 33:57230 */ { int a[40]; stub_33(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_33(a); } return x+y+z; }  
+void OldConsole::setCurrentLine(std::string& line)
+{
+    std::strncpy(m_currentLineBuffer, line.c_str(), 256);    
+    m_currentLineLength = static_cast<int>(std::strlen(m_currentLineBuffer));
+}
+
  
  
  
@@ -1563,39 +1655,8 @@ void OldConsole::autoCompletion()
  
  
  
-void OldConsole::update(char key, std::string& currentLine, std::vector<std::string>& newLines)
-/* RECON: different 33:26569 */ {
-    char translated = key;
+void OldConsole::setAccess(int v)                 { m_access = v; }                  
 
-    if (m_pendingExtendedKey)
-    {
-        if (translated == 72) translated = 16;       
-        if (translated == 80) translated = 14;       
-        m_pendingExtendedKey = false;                
-    }
-
-    if (translated == -32)                           
-    {
-        m_pendingExtendedKey = true;
-        return;
-    }
-
-    updateAsciiKey(translated);                      
-
-    currentLine.assign(m_currentLineBuffer, std::strlen(m_currentLineBuffer));
-
-     
-    int first = static_cast<int>(m_lines.size()) - m_linesWritten;
-    if (first < 0)
-        first = 0;
-
-    for (; first < static_cast<int>(m_lines.size()); ++first)
-        newLines.push_back(m_lines[first]);
-
-    m_linesWritten = 0;
-}
-
- 
  
  
 void OldConsole::updateGameInput(const GameInput& input)
@@ -1618,14 +1679,6 @@ void OldConsole::updateGameInput(const GameInput& input)
  
  
  
-void OldConsole::setConsoleCompiler(ConsoleCompiler* compiler)
-/* RECON: different 33:53881 */ {
-    m_consoleCompiler = compiler;
-}
-
- 
- 
- 
  
  
 void OldConsole::updateKeyMacros(const GameInput&) { }
@@ -1633,58 +1686,7 @@ void OldConsole::updateKeyMacros(const GameInput&) { }
  
  
  
-bool OldConsole::bindKeyToConsoleScript(int key, const std::string& script)
-/* RECON: different 33:47357 */ {
-    if (static_cast<unsigned int>(key - 1) > 11u)
-        return false;
 
-    m_keyBindings[key - 1].assign(script);
-    return true;
-}
-
- 
- 
- 
-std::string OldConsole::getWorkingFileAndLine() const
-/* RECON: different 33:34388 */ {
-    return formatString("%s(%d)", getWorkingFile().c_str(), m_currentScriptLine);
-}
-
- 
- 
- 
- 
-void OldConsole::setCurrentLine(std::string& line)
-/* RECON: different 33:14167 */ {
-    std::strncpy(m_currentLineBuffer, line.c_str(), 256);    
-    m_currentLineLength = static_cast<int>(std::strlen(m_currentLineBuffer));
-}
-
- 
- 
- 
- 
-void OldConsole::setMaxHistorySize(int size)
-{
-    m_maxHistorySize = size;
-
-    while (m_lines.size() > (unsigned int)m_maxHistorySize)
-        m_lines.pop_front();
-}
-
- 
- 
-void OldConsole::setMaxCommandHistorySize(int size)
-{
-    m_maxCommandHistorySize = size;
-
-     
-    while (m_commandHistory.size() > static_cast<unsigned int>(m_maxHistorySize))
-        m_commandHistory.pop_front();
-}
-
- 
- 
  
  
  
@@ -1726,158 +1728,6 @@ void OldConsole::getLines(int rows, std::vector<std::string>& out) const
  
  
  
-
- 
- 
- 
-bool OldConsole::addVariable(const std::string& name, const std::string& value)
-/* RECON: different 33:37722 */ {
-    Level& level = m_levels[m_depth];
-
-    std::map<std::string, std::string, NoCaseStringCompare>::iterator it =
-        level.m_variables.find(name);
-
-    if (it == level.m_variables.end())
-    {
-        level.m_variables.insert(std::make_pair(name, value));
-        return true;                                 
-    }
-
-    it->second.assign(value);                        
-    return false;                                    
-}
-
- 
- 
- 
-bool OldConsole::addConstant(const std::string& name, const std::string& value)
-/* RECON: different 33:25620 */ {
-    Level& level = m_levels[m_depth];
-
-    if (level.m_constants.find(name) != level.m_constants.end())
-        return false;                                
-
-    level.m_constants.insert(std::make_pair(name, value));
-    return true;
-}
-
-
- 
- 
-void OldConsole::setEchoErrors(bool v)            /* RECON: different 33:51972 */ { m_echoErrors = v; }              
- 
- 
-bool OldConsole::getEchoErrors() const            /* RECON: different 33:42476 */ { return m_echoErrors; }
- 
- 
-void OldConsole::setEcho(bool v)                  /* RECON: different 33:61808 */ { m_echo = v; }                    
- 
- 
-bool OldConsole::getEcho() const                  /* RECON: different 33:38881 */ { return m_echo; }
-
- 
- 
-void OldConsole::setMaxLineSize(int v)            { m_maxLineSize = v; }             
- 
- 
-int  OldConsole::getMaxLineSize() const           { return m_maxLineSize; }
- 
- 
-int  OldConsole::getMaxHistorySize() const        { return m_maxHistorySize; }       
- 
- 
-int  OldConsole::getMaxCommandHistorySize() const { return m_maxCommandHistorySize; }  
-
- 
- 
-void OldConsole::setUseRelativePaths(bool v)      /* RECON: different 33:43580 */ { m_useRelativePaths = v; }        
- 
- 
-bool OldConsole::getUseRelativePaths() const      /* RECON: different 33:47368 */ { return m_useRelativePaths; }
- 
- 
-void OldConsole::setAllowMultipleFileLoad(bool v) /* RECON: different 33:35500 */ { m_allowMultipleFileLoad = v; }   
- 
- 
-bool OldConsole::getAllowMultipleFileLoad() const /* RECON: different 33:36948 */ { return m_allowMultipleFileLoad; }
-
- 
- 
- 
- 
-const std::string& OldConsole::getWorkingPath() const   /* RECON: different 33:59639 */ { return m_workingPath; }    
- 
- 
-void OldConsole::setWorkingPath(const std::string& p)   /* RECON: different 33:52749 */ { m_workingPath.assign(p); }
- 
- 
-const std::string& OldConsole::getWorkingFile() const   /* RECON: different 33:61190 */ { return m_workingFile; }    
-
- 
- 
-void OldConsole::setAccess(int v)                 { m_access = v; }                  
- 
- 
-int  OldConsole::getAccess() const                { return m_access; }
-
- 
- 
- 
-void OldConsole::setExitCallBack(void (*fn)(void*), void* userData)
-/* RECON: different 33:51448 */ {
-    m_exitCallBack     = fn;         
-    m_exitCallBackData = userData;   
-}
-
- 
- 
- 
-void OldConsole::setHandleCommandHook(bool (*hook)(const char*, int))
-/* RECON: different 33:56618 */ {
-    m_handleCommandHook = hook;      
-}
-
- 
- 
- 
-void OldConsole::loadCommandHistory(const std::string&)      { }
-void OldConsole::saveCommandHistory(const std::string&)      { }
-void OldConsole::addAutoComplArgument(const std::string&)    { }
-void OldConsole::removeAutoComplArgument(const std::string&) { }
-
- 
- 
- 
- 
- 
-bool OldConsole::incDepth()
-{
-    if (m_depth > 8)
-        return false;
-
-    ++m_depth;
-    m_levels[m_depth].reset();               
-    m_currentLevel = &m_levels[m_depth];
-    return true;
-}
-
- 
- 
-bool OldConsole::decDepth()
-{
-    if (m_depth <= 0)
-        return false;
-
-    m_levels[m_depth].reset();               
-    --m_depth;
-    m_currentLevel = &m_levels[m_depth];
-    return true;
-}
-
- 
- 
- 
- 
 bool OldConsole::runFullAccess(const std::string& file,
                                const std::string& a1, const std::string& a2,
                                const std::string& a3, const std::string& a4,
@@ -1893,10 +1743,7 @@ bool OldConsole::runFullAccess(const std::string& file,
     return ok;
 }
 
- 
- 
- 
- 
+
  
  
 bool OldConsole::run(const std::string& filePath,
@@ -2042,15 +1889,6 @@ bool OldConsole::run(const std::string& filePath,
     mainConsole->setAccess(savedAccess);
     return true;
 }
-
- 
- 
- 
-
- 
- 
- 
- 
  
  
 bool OldConsole::include(const std::string& file,
@@ -2187,12 +2025,174 @@ bool OldConsole::include(const std::string& file,
      
     return true;
 }
+ 
+ 
+bool OldConsole::bindKeyToConsoleScript(int key, const std::string& script)
+/* RECON: different 33:47357 */ {
+    if (static_cast<unsigned int>(key - 1) > 11u)
+        return false;
+
+    m_keyBindings[key - 1].assign(script);
+    return true;
+}
+ 
+ 
+void OldConsole::update(char key, std::string& currentLine, std::vector<std::string>& newLines)
+/* RECON: different 33:26569 */ {
+    char translated = key;
+
+    if (m_pendingExtendedKey)
+    {
+        if (translated == 72) translated = 16;       
+        if (translated == 80) translated = 14;       
+        m_pendingExtendedKey = false;                
+    }
+
+    if (translated == -32)                           
+    {
+        m_pendingExtendedKey = true;
+        return;
+    }
+
+    updateAsciiKey(translated);                      
+
+    currentLine.assign(m_currentLineBuffer, std::strlen(m_currentLineBuffer));
+
+     
+    int first = static_cast<int>(m_lines.size()) - m_linesWritten;
+    if (first < 0)
+        first = 0;
+
+    for (; first < static_cast<int>(m_lines.size()); ++first)
+        newLines.push_back(m_lines[first]);
+
+    m_linesWritten = 0;
+}
 
  
-void addConstantToAllConsoles(const std::string& name, const std::string& value)
-/* RECON: different 33:27691 */ {
-    if (compareIgnoreCase(name.c_str(), "c_", 2) == 0)
-        mainConsole->addConstant(name, value);
+ 
+void OldConsole::setMaxHistorySize(int size)
+{
+    m_maxHistorySize = size;
+
+    while (m_lines.size() > (unsigned int)m_maxHistorySize)
+        m_lines.pop_front();
+}
+ 
+ 
+void OldConsole::setMaxCommandHistorySize(int size)
+{
+    m_maxCommandHistorySize = size;
+
+     
+    while (m_commandHistory.size() > static_cast<unsigned int>(m_maxHistorySize))
+        m_commandHistory.pop_front();
+}
+ 
+ 
+std::string OldConsole::getWorkingFileAndLine() const
+/* RECON: different 33:34388 */ {
+    return formatString("%s(%d)", getWorkingFile().c_str(), m_currentScriptLine);
+}
+ 
+ 
+void OldConsole::loadCommandHistory(const std::string&)      { }
+
+ 
+ 
+void OldConsole::saveCommandHistory(const std::string&)      { }
+ 
+ 
+void OldConsole::addAutoComplArgument(const std::string&)    { }
+ 
+ 
+void OldConsole::removeAutoComplArgument(const std::string&) { }
+ 
+ 
+void OldConsole::setExitCallBack(void (*fn)(void*), void* userData)
+/* RECON: different 33:51448 */ {
+    m_exitCallBack     = fn;         
+    m_exitCallBackData = userData;   
+}
+
+ 
+ 
+ 
+ 
+void OldConsole::setEchoErrors(bool v)            /* RECON: different 33:51972 */ { m_echoErrors = v; }              
+ 
+ 
+bool OldConsole::getEchoErrors() const            /* RECON: different 33:42476 */ { return m_echoErrors; }
+ 
+ 
+void OldConsole::setEcho(bool v)                  /* RECON: different 33:61808 */ { m_echo = v; }                    
+
+ 
+ 
+bool OldConsole::getEcho() const                  /* RECON: different 33:38881 */ { return m_echo; }
+ 
+ 
+void OldConsole::setMaxLineSize(int v)            { m_maxLineSize = v; }             
+
+ 
+ 
+ 
+int  OldConsole::getMaxLineSize() const           { return m_maxLineSize; }
+
+ 
+ 
+ 
+int  OldConsole::getMaxHistorySize() const        { return m_maxHistorySize; }       
+
+ 
+ 
+ 
+int  OldConsole::getMaxCommandHistorySize() const { return m_maxCommandHistorySize; }  
+void OldConsole::setUseRelativePaths(bool v)      /* RECON: different 33:43580 */ { m_useRelativePaths = v; }        
+bool OldConsole::getUseRelativePaths() const      /* RECON: different 33:47368 */ { return m_useRelativePaths; }
+void OldConsole::setAllowMultipleFileLoad(bool v) /* RECON: different 33:35500 */ { m_allowMultipleFileLoad = v; }   
+
+ 
+ 
+ 
+ 
+ 
+bool OldConsole::getAllowMultipleFileLoad() const /* RECON: different 33:36948 */ { return m_allowMultipleFileLoad; }
+
+ 
+ 
+const std::string& OldConsole::getWorkingPath() const   /* RECON: different 33:59639 */ { return m_workingPath; }    
+
+ 
+ 
+ 
+ 
+void OldConsole::setWorkingPath(const std::string& p)   /* RECON: different 33:52749 */ { m_workingPath.assign(p); }
+
+ 
+ 
+ 
+ 
+ 
+ 
+const std::string& OldConsole::getWorkingFile() const   /* RECON: different 33:61190 */ { return m_workingFile; }    
+
+ 
+ 
+ 
+
+ 
+ 
+ 
+ 
+ 
+ 
+int  OldConsole::getAccess() const                { return m_access; }
+
+ 
+void OldConsole::setHandleCommandHook(bool (*hook)(const char*, int))
+/* RECON: different 33:56618 */ {
+    m_handleCommandHook = hook;      
 }
 
  

@@ -27,7 +27,6 @@ class OverheadCamera : public Bundle, public ICameraObject
 {
 public:
     explicit OverheadCamera(const OverheadCameraTemplate* objectTemplate);   
-    virtual ~OverheadCamera();                        
 
      
     virtual void  addRef();

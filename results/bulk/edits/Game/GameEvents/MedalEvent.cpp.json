@@ -1,0 +1,17 @@
+{
+  "edits": [
+    {
+      "new": "extern const int GEMedal;\n\nnamespace {\n",
+      "old": "namespace {\n \nconst int GEMedal = 41;\n"
+    },
+    {
+      "new": "    notification.medal   = m_medal;\n    notification.field10 = m_field10;\n    notification.field14 = m_field14;\n",
+      "old": "    notification.field14 = m_field14;\n    notification.medal   = m_medal;\n    notification.field10 = m_field10;\n"
+    },
+    {
+      "new": "    m_medal   = stream->readUnsigned(32);\n    m_field14 = stream->readUnsigned(8);\n    m_field10 = stream->readUnsigned(4);\n\n    if (stream->hasError())\n    {\n        stream->clearError();\n        return false;\n    }\n    return true;\n}\n\n \nbool MedalEvent::serialize(io::BitStream* stream)\n",
+      "old": "    int medal = 0;\n    stream->readBits(&medal, 32);\n    m_medal = medal;\n\n    int field14 = 0;\n    stream->readBits(&field14, 8);\n    m_field14 = field14;\n\n    int field10 = 0;\n    stream->readBits(&field10, 4);\n    m_field10 = field10;\n\n    if (!stream->hasError())\n        return true;\n    stream->clearError();\n    return false;\n}\n\n \nbool MedalEvent::serialize(io::BitStream* stream)\n"
+    }
+  ],
+  "version": 1
+}

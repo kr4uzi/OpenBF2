@@ -1,0 +1,3111 @@
+/* RECON: partial 33:3015 */ #line 1 "Scene/Object/ObjectManager.cpp"
+#if defined(_MSC_VER) && !defined(_M_IX86)
+#include "../../Platform/NumericPolicyCheck.h"
+#endif
+
+ 
+ 
+ 
+ 
+
+
+ 
+ 
+ 
+ 
+
+#include "ObjectManager.h"
+#include "../../Game/Objects/GeometryPartAccess.h"    
+#include "../../Geom/IScaleable.h"
+#if defined(BF2_STATIC_PLUGINS) && !defined(_MSC_VER)
+ 
+#include "../../Geom/NativeGeometrySlots.h"
+#endif
+#include "../../Geom/GeometryInstanceData.h"
+#include "../../Geom/IGeometryTemplate.h"
+#include "../../GeomMisc/DebugTextWriter.h"
+#include "ObjectTypes/Base/ObjectTemplateManager.h"
+#include "../../Core/StringUtil.h"
+#include "ICuller.h"
+#include "ObjectPredicator.h"
+#include "../../Core/ClassManager.h"   
+#include "../../Core/Ids.h"            
+#include "../../AI/AIInterface/BFKnowledge/IAIObject.h"    
+#include <cfloat>
+#include <cstdio>
+#include <cstdlib>               
+#include <cmath>
+#include "../../Core/Debug.h"          
+#include "../../Core/Random.h"
+#include <algorithm>
+#include "../../Platform/X87Compat.h"
+
+#include "../../Game/IGameLogic.h"    
+#include "../../Core/System.h"          
+#include "../../Game/Utility/Vars.h"    
+#include "../../IO/Network/INetworkable.h"    
+#include "ObjectCache.h"                
+#include "../../Game/Objects/ObjectLayoutAccess.h"    
+#include "../../Game/Objects/IObjectTemplate.h"        
+#include "../../RendMisc/IRenderer.h"      
+#include "../../RendMisc/IRenderView.h"    
+#include "../../Physics/IPhysicsNode.h"
+#include "../../Physics/LatencyCompensation.h"
+#include "../../Game/Objects/ObjectTemplate.h"         
+#include "../../Core/SettingsRepostitory.h"            
+#include "../../Core/EventManager.h"                   
+#include "../../Game/IEventListener.h"                 
+#include "../../Game/Objects/ISoldier.h"               
+#include "../../Game/Objects/Game/Soldier.h"           
+#include "../../Animation/BoneAnimation/Skeleton.h"    
+#include "../../Physics/ICollisionMesh.h"               
+#include "../../Physics/HeightmapCluster.h"             
+#include "../../Math/Frustum.h"                         
+#include "../../Math/LocalBoundingBox.h"                 
+#include "ObjectTypes/Game/IPlayerControlObject.h"     
+
+namespace dice {
+namespace hfe {
+
+ 
+ 
+ 
+class ClassManager;
+extern ClassManager* classManager;
+
+ 
+ 
+ 
+ 
+ 
+ 
+#if !DEDICATED
+extern IBase* g_renderer;
+#endif
+
+namespace world {
+
+ 
+float ObjectManager::getObjectIntensity(IObject*)
+{
+    return 0.0f;
+}
+
+static inline Vec3 rotateSamplePoint(const Mat4& rotation, const Vec3& scaled, const Vec3& origin)
+/* RECON: unverified */ {
+    return Vec3(
+        static_cast<float>((static_cast<float>(rotation.m[0]) * scaled.x +
+            static_cast<float>(rotation.m[4]) * scaled.y +
+            static_cast<float>(rotation.m[8]) * scaled.z) + origin.x),
+        static_cast<float>((static_cast<float>(rotation.m[1]) * scaled.x +
+            static_cast<float>(rotation.m[5]) * scaled.y +
+            static_cast<float>(rotation.m[9]) * scaled.z) + origin.y),
+        static_cast<float>((static_cast<float>(rotation.m[2]) * scaled.x +
+            static_cast<float>(rotation.m[6]) * scaled.y +
+            static_cast<float>(rotation.m[10]) * scaled.z) + origin.z));
+}
+
+ 
+ 
+void ObjectManager::getSamplePoints(Vec3& direction, Vec3& origin, float distance,
+                                     std::vector<Vec3>& out)
+/* RECON: different 33:31726 */ {
+    Mat4 rotation = {{1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1}};
+     
+     
+    const Vec3 scaled(
+        static_cast<float>((static_cast<float>(direction.x) * distance) * 1.1f),
+        static_cast<float>((static_cast<float>(direction.y) * distance) * 1.1f),
+        static_cast<float>((static_cast<float>(direction.z) * distance) * 1.1f)
+    );
+    setRotateYDeg(rotation, -22.5f);
+    const Vec3 first = rotateSamplePoint(rotation, scaled, origin);
+    setRotateYDeg(rotation, -13.5f);
+    const Vec3 second = rotateSamplePoint(rotation, scaled, origin);
+    setRotateYDeg(rotation, -4.5f);
+    const Vec3 third = rotateSamplePoint(rotation, scaled, origin);
+    setRotateYDeg(rotation, 4.5f);
+    const Vec3 fourth = rotateSamplePoint(rotation, scaled, origin);
+    setRotateYDeg(rotation, 13.5f);
+    const Vec3 fifth = rotateSamplePoint(rotation, scaled, origin);
+    out.push_back(first);
+    out.push_back(second);
+    out.push_back(third);
+    out.push_back(fourth);
+    out.push_back(fifth);
+}
+
+void setBoundRadiusIsDirty(IObject* object);  
+extern IBase* heightmapCluster;               
+
+namespace {
+
+ 
+inline geom::IGeometryTemplate* geometryTemplate(IBase* geometry)
+/* RECON: unverified */ {
+#if defined(_MSC_VER)
+     
+    enum { GetTemplateIndex = 14 };  
+    typedef geom::IGeometryTemplate* (__thiscall *GetTemplateFn)(void*);
+    void** const vtable = *reinterpret_cast<void***>(geometry);
+    return ((GetTemplateFn)(vtable[GetTemplateIndex]))(geometry);
+#else
+     
+    return static_cast<geom::IGeometryTemplate*>(world::geometry_part::getTemplate(geometry));
+#endif
+}
+
+ 
+ 
+ 
+inline bool geometryTemplateRendFlag(IBase* geometry)
+/* RECON: unverified */ {
+    return geometryTemplate(geometry)->slot_0x94();
+}
+
+ 
+ 
+ 
+struct RendBoundingBox
+{
+    Vec3 corners[8];
+};
+
+inline RendBoundingBox makeRendBoundingBox(const LocalBoundingBox& local,
+                                           const Mat4& transform)
+/* RECON: unverified */ {
+    RendBoundingBox result;
+    for (unsigned int i = 0; i != 8; ++i)
+    {
+        const float x = (i & 4) ? local.m_max.x : local.m_min.x;
+        const float y = (i & 2) ? local.m_max.y : local.m_min.y;
+        const float z = (i & 1) ? local.m_max.z : local.m_min.z;
+        Vec3& corner = result.corners[i];
+        corner.x = transform.m[0] * x + transform.m[4] * y
+                 + transform.m[8] * z + transform.m[12];
+        corner.y = transform.m[1] * x + transform.m[5] * y
+                 + transform.m[9] * z + transform.m[13];
+        corner.z = transform.m[2] * x + transform.m[6] * y
+                 + transform.m[10] * z + transform.m[14];
+    }
+    return result;
+}
+
+inline bool rendBoundingBoxInside(const RendBoundingBox& box, const Frustum& frustum)
+/* RECON: unverified */ {
+    for (unsigned int planeIndex = 0; planeIndex != 6; ++planeIndex)
+    {
+        const Plane3& plane = frustum.m_planes[planeIndex];
+        unsigned int outsideCount = 0;
+        for (unsigned int cornerIndex = 0; cornerIndex != 8; ++cornerIndex)
+        {
+            const Vec3& corner = box.corners[cornerIndex];
+            const float distance = plane.normal.x * corner.x
+                                 + plane.normal.y * corner.y
+                                 + plane.normal.z * corner.z + plane.d;
+            if (distance > 0.0f)
+                ++outsideCount;
+        }
+        if (outsideCount == 8)
+            return false;
+    }
+    return true;
+}
+
+inline void expandByRendBoundingBox(LocalBoundingBox& destination,
+                                    const RendBoundingBox& source)
+/* RECON: unverified */ {
+    Vec3 minimum = source.corners[0];
+    Vec3 maximum = source.corners[0];
+    for (unsigned int i = 1; i != 8; ++i)
+    {
+        const Vec3& p = source.corners[i];
+        if (p.x < minimum.x) minimum.x = p.x;
+        if (p.y < minimum.y) minimum.y = p.y;
+        if (p.z < minimum.z) minimum.z = p.z;
+        if (p.x > maximum.x) maximum.x = p.x;
+        if (p.y > maximum.y) maximum.y = p.y;
+        if (p.z > maximum.z) maximum.z = p.z;
+    }
+    destination.expand(minimum);
+    destination.expand(maximum);
+}
+
+inline void expandByCollisionBox(IObject* object, LocalBoundingBox& destination)
+/* RECON: unverified */ {
+    ICollisionMesh* const collisionMesh =
+        static_cast<ICollisionMesh*>(object_detail::LayoutAccess::collisionMesh(object));
+    const LocalBoundingBox* const local = collisionMesh->getBoundingBox(0);
+    const RendBoundingBox world =
+        makeRendBoundingBox(*local, object->getAbsoluteTransformation());
+    expandByRendBoundingBox(destination, world);
+}
+
+inline void initialiseRendBounds(LocalBoundingBox& bounds, IObject* firstObject)
+/* RECON: unverified */ {
+    const Vec3& position = firstObject->getAbsolutePosition();
+    bounds.m_min.x = position.x - 0.1f;
+    bounds.m_min.y = position.y - 0.1f;
+    bounds.m_min.z = position.z - 0.1f;
+    bounds.m_max.x = position.x + 0.1f;
+    bounds.m_max.y = position.y + 0.1f;
+    bounds.m_max.z = position.z + 0.1f;
+    bounds.m_derivedDataDirty = true;
+    bounds.calcRadius();
+}
+
+inline void expandByVisualSphere(IObject* object, LocalBoundingBox& bounds)
+/* RECON: unverified */ {
+    const Vec3& position = object->getAbsolutePosition();
+     
+    static const float diagonalFactor = static_cast<float>(std::sqrt(2.0));
+    const float radius = object->getVisualBoundingRadius() * diagonalFactor;
+    Vec3 point( position.x - radius, position.y - radius, position.z - radius );
+    bounds.expand(point);
+    point.x = position.x + radius;
+    point.y = position.y + radius;
+    point.z = position.z + radius;
+    bounds.expand(point);
+}
+
+ 
+ 
+ 
+unsigned int g_rendWhollyVisibleCount = 0;
+
+inline Vec3 objectPosition(IObject* object)
+/* RECON: unverified */ {
+    const Mat4& transform = object->getAbsoluteTransformation();
+    const Vec3 result( transform.m[12], transform.m[13], transform.m[14] );
+    return result;
+}
+
+inline float objectSpeed(IObject* object)
+/* RECON: unverified */ {
+    IPhysicsNode* node = static_cast<IPhysicsNode*>(object_detail::LayoutAccess::physicsNode(object));
+    if (!node)
+        return 0.0f;
+    const Vec3& speed = node->getPositionalSpeed();
+    return static_cast<float>(std::sqrt(speed.x * speed.x + speed.y * speed.y + speed.z * speed.z));
+}
+
+inline bool hasNonIdentityScale(IObject* object)
+/* RECON: unverified */ {
+    IBase* geometry = static_cast<IBase*>(object_detail::LayoutAccess::geometry(object));
+    if (!geometry || !geometryTemplate(geometry)->isLoaded())
+        return false;
+    geom::IScaleable* scaleable = static_cast<geom::IScaleable*>(geometry->queryInterface(geom::IID_IScaleable));
+    if (!scaleable)
+        return false;
+     
+    const Vec3& scale = scaleable->getScale();
+    return std::fabs(scale.x - 1.0f) > 0.00000011920929f
+        || std::fabs(scale.y - 1.0f) > 0.00000011920929f
+        || std::fabs(scale.z - 1.0f) > 0.00000011920929f;
+}
+
+ 
+ 
+inline bool& objectPendingGridUpdate(IObject* o)
+/* RECON: unverified */ {
+    return object_detail::LayoutAccess::gridRefreshQueued(o);
+}
+
+ 
+ 
+ 
+ 
+inline hfe::ai::IAIObject* objectAIObject(IObject* o)
+/* RECON: unverified */ {
+    return static_cast<hfe::ai::IAIObject*>(object_detail::LayoutAccess::aiObject(o));
+}
+
+}  
+
+void addChildObjects(IObject* object, std::vector<IObject*>& out,
+                     ObjectPredicator* predicator)
+/* RECON: different 33:63576 */ {
+    while (object)
+    {
+        if ((object->getFlags() & 1) == 0)
+        {
+            if (!predicator || predicator->predicate(object))
+                out.push_back(object);
+
+            IObject* child = object->getChild();
+            if (child)
+                addChildObjects(child, out, predicator);
+        }
+        object = object_detail::LayoutAccess::sibling(object);
+    }
+}
+
+ 
+ 
+ 
+ 
+void ObjectManager::updateObjectsInGrid()
+/* RECON: different 33:61893 */ {
+    for (std::vector<WeakPtr<IObject> >::iterator it = m_objectsToUpdateInGrid.begin();
+         it != m_objectsToUpdateInGrid.end();
+         ++it)
+    {
+        IObject* object = it->get();
+        if (!object)
+            continue;                                    
+
+        if (object->isObjectDestroyed())                 
+            continue;
+
+        objectPendingGridUpdate(object) = 0;
+
+        const unsigned int flags = object->getFlags();   
+
+        if ((flags & 0x400) != 0 && (flags & 0x1) == 0 && (flags & 0x1000000) != 0)
+        {
+            CullerObject* cullerObject = object->getGridCullerObject();  
+
+             
+             
+            if (!cullerObject || (flags & 0x300000) != 0)
+            {
+                object->updateFlags(0, 0x300000);        
+
+                if (cullerObject)
+                    updateObjectInCuller(object);
+                else
+                    addObjectToCuller(object);
+
+                 
+                 
+                if (hfe::ai::IAIObject* aiObject = objectAIObject(object))
+                    aiObject->positionChanged();         
+            }
+        }
+        else
+        {
+            removeObjectFromCuller(object);
+        }
+    }
+
+     
+     
+     
+     
+     
+    if (!m_gridCullerOptimized)
+    {
+         
+        if (gameLogic->isLevelLoaded())
+        {
+            m_gridCullerOptimized = true;
+            m_gridCuller->optimize();                                         
+        }
+    }
+
+     
+    m_objectsToUpdateInGrid.resize(0);
+}
+
+ 
+ 
+ 
+void ObjectManager::handleFrameUpdates(float deltaTime)
+/* RECON: different 33:61666 */ {
+    if (m_drawStats > 0)                                 
+        drawStats();
+
+    m_inFrameUpdate = true;
+
+    for (std::map<unsigned int, IObject*>::iterator it = m_frameUpdateObjects.begin();
+         it != m_frameUpdateObjects.end();
+         ++it)
+    {
+        IObject* object = it->second;                    
+        if ((object->getFlags() & 1) == 0)               
+            object->handleFrameUpdate(deltaTime);        
+    }
+
+    m_inFrameUpdate = false;
+
+     
+     
+     
+    for (std::vector<IObject*>::iterator it = m_frameUpdateAddList.begin();
+         it != m_frameUpdateAddList.end();
+         ++it)
+    {
+        addObjectToFrameUpdate(*it);                     
+    }
+    m_frameUpdateAddList.resize(0);                      
+
+     
+    for (std::vector<IObject*>::iterator it = m_frameUpdateRemoveList.begin();
+         it != m_frameUpdateRemoveList.end();
+         ++it)
+    {
+        removeObjectFromFrameUpdate(*it);                
+    }
+    m_frameUpdateRemoveList.resize(0);
+}
+
+ 
+ 
+ 
+IBase* ObjectManager::create(unsigned int iid, IBase* outer)
+/* RECON: different 33:29195 */ {
+    if (outer != 0)
+        return 0;
+
+    ObjectManager* self = new ObjectManager();           
+    void* itf = self->queryInterface(iid);               
+    if (itf == 0)
+        self->release();                                 
+    return static_cast<IBase*>(itf);
+}
+
+ 
+ 
+ 
+ObjectManager::ObjectManager()
+    : m_refCount(1)                  
+    , m_quadTreeCuller(0)            
+    , m_gridCullerOptimized(false)   
+    , m_gridCuller(0)                
+    , m_noCollisionGridCuller(0)     
+    , m_noCollisionQuadTreeCuller(0) 
+    , m_latencyCompensationCuller(0) 
+     
+    , m_deletingAllObjects(false)    
+    , m_inFrameUpdate(false)         
+    , m_drawStats(0)                 
+    , m_activeObject(0)              
+    , m_distanceCullConst(4.0f)      
+    , m_distanceCullConstPCO(5.0f)   
+    , m_minCullDistance(100.0f)      
+    , m_overrideLineTestLod(-1)      
+    , m_newId(0)                     
+     
+    , m_isUpdatingObjects(false)     
+    , m_currentDestroyList(&m_destroyLists[0])    
+    , m_destroyListIndex(0)          
+    , m_lastMessageCheckTime(0.0)    
+    , m_clientUpdateTick(0)          
+     
+    , m_objectCache(new ObjectCache)    
+/* RECON: different 33:10577 33:42092 */ {
+
+     
+     
+    m_gridCuller = (ICuller*)classManager->createInstance(CID_BinTreeCuller, IID_ICuller, 0);
+    if (!m_gridCuller)
+        Debug(DEBUGTYPE_6, "Scene/Object/ObjectManager.cpp", 287, __FUNCTION__)
+            << "Could not create culler.";
+
+    m_quadTreeCuller = (ICuller*)classManager->createInstance(CID_QuadTreeCuller, IID_ICuller, 0);
+    if (!m_quadTreeCuller)
+        Debug(DEBUGTYPE_6, "Scene/Object/ObjectManager.cpp", 293, __FUNCTION__)
+            << "Could not create culler.";
+
+    m_noCollisionGridCuller =
+        (ICuller*)classManager->createInstance(CID_BinTreeCuller, IID_ICuller, 0);
+    if (!m_noCollisionGridCuller)
+        Debug(DEBUGTYPE_6, "Scene/Object/ObjectManager.cpp", 299, __FUNCTION__)
+            << "Could not create culler.";
+
+    m_noCollisionQuadTreeCuller =
+        (ICuller*)classManager->createInstance(CID_QuadTreeCuller, IID_ICuller, 0);
+    if (!m_noCollisionQuadTreeCuller)
+        Debug(DEBUGTYPE_6, "Scene/Object/ObjectManager.cpp", 305, __FUNCTION__)
+            << "Could not create culler.";
+
+    m_latencyCompensationCuller =
+        (ICuller*)classManager->createInstance(CID_QuadTreeCuller, IID_ICuller, 0);
+    if (!m_latencyCompensationCuller)
+        Debug(DEBUGTYPE_6, "Scene/Object/ObjectManager.cpp", 311, __FUNCTION__)
+            << "Could not create culler.";
+
+     
+     
+     
+    m_frameUpdateAddList.reserve(0x2000);
+    m_frameUpdateRemoveList.reserve(0x2000);
+}
+
+ 
+
+ 
+void ObjectManager::addRef()  { ++m_refCount; }
+int  ObjectManager::getRef()  { return m_refCount; }
+
+ 
+ 
+int ObjectManager::release()
+{
+    int n = m_refCount; --n; m_refCount = n;
+    if (n == 0 && this)
+        delete this;
+    return n;
+}
+
+ 
+ 
+void* ObjectManager::queryInterface(unsigned int iid) const
+/* RECON: different 33:67459 */ {
+    if (iid == IID_IBase || iid == IID_IObjectManager)
+        return const_cast<ObjectManager*>(this);
+    return 0;
+}
+
+ 
+void  ObjectManager::setDrawStats(int level)      /* RECON: different 33:46652 */ { m_drawStats = level; }
+int   ObjectManager::getDrawStats() const         /* RECON: different 33:15206 */ { return m_drawStats; }
+IObject* ObjectManager::getActiveObject() const   /* RECON: different 33:61024 */ { return m_activeObject; }
+void  ObjectManager::setActiveObject(IObject* o)  /* RECON: different 33:67620 */ { m_activeObject = o; }
+
+ 
+ 
+void  ObjectManager::setMinCullDistance(float v)      /* RECON: different 33:18919 */ { m_minCullDistance = v; }
+float ObjectManager::getMinCullDistance()             /* RECON: different 33:13167 */ { return m_minCullDistance; }
+void  ObjectManager::setDistanceCullConst(float v)    /* RECON: different 33:16244 */ { m_distanceCullConst = v; }
+float ObjectManager::getDistanceCullConst()           /* RECON: different 33:67299 */ { return m_distanceCullConst; }
+void  ObjectManager::setDistanceCullConstPCO(float v) /* RECON: different 33:54672 */ { m_distanceCullConstPCO = v; }
+float ObjectManager::getDistanceCullConstPCO()        /* RECON: different 33:24441 */ { return m_distanceCullConstPCO; }
+
+void ObjectManager::setOverrideLineTestLod(int lod) /* RECON: different 33:27128 */ { m_overrideLineTestLod = lod; }
+int  ObjectManager::getOverrideLineTestLod()        /* RECON: different 33:64876 */ { return m_overrideLineTestLod; }
+
+ 
+unsigned int ObjectManager::getNewID() /* RECON: different 33:47473 */ { return ++m_newId; }
+
+const std::map<unsigned int, IObject*>& ObjectManager::getAllRegisteredObjects() const
+/* RECON: different 33:56030 */ { return m_allRegisteredObjects; }
+
+const std::map<unsigned int, IObject*>& ObjectManager::getAllRegisteredGamePlayObjects() const
+/* RECON: different 33:17348 */ { return m_allRegisteredGamePlayObjects; }
+
+ 
+ 
+void ObjectManager::registerObject(IObject* object)
+/* RECON: different 33:55952 */ {
+    m_allRegisteredObjects[object_detail::LayoutAccess::objectId(object)] = object;
+}
+
+void ObjectManager::unregisterObject(IObject* object)
+/* RECON: different 33:19938 */ {
+    removeObjectFromCuller(object);
+    m_frameUpdateObjects.erase(object_detail::LayoutAccess::objectId(object));  
+    m_allRegisteredObjects.erase(object_detail::LayoutAccess::objectId(object));  
+    m_updateObjects.erase(object_detail::LayoutAccess::objectId(object));  
+}
+
+ 
+ 
+ 
+ObjectGrid* ObjectManager::getObjectGrid() { return 0; }
+
+ 
+void ObjectManager::refreshTerrainSampling() {}
+
+ 
+ 
+ 
+ 
+void ObjectManager::updateObjectInGrid(IObject*) {}
+
+ 
+void ObjectManager::removeObjectFromGrid(IObject* object) { removeObjectFromCuller(object); }
+
+ 
+ 
+void ObjectManager::clearGetObjectsFromGrid()
+/* RECON: different 33:47367 */ {
+    if (m_quadTreeCuller)
+        m_quadTreeCuller->clearGetObjects();
+}
+
+ 
+ 
+ 
+ 
+void ObjectManager::initGrid(const Vec2& minimum2, const Vec2& maximum2,
+                             int, const Vec3&)
+/* RECON: different 33:60443 */ {
+     
+     
+    if (m_gridCuller && m_gridCuller->release() != 0)
+    {
+#if defined(_MSC_VER)
+        __debugbreak();  
+#else
+        std::abort();
+#endif
+    }
+    if (m_quadTreeCuller && m_quadTreeCuller->release() != 0)
+    {
+#if defined(_MSC_VER)
+        __debugbreak();  
+#else
+        std::abort();
+#endif
+    }
+    if (m_noCollisionGridCuller && m_noCollisionGridCuller->release() != 0)
+    {
+#if defined(_MSC_VER)
+        __debugbreak();  
+#else
+        std::abort();
+#endif
+    }
+    if (m_noCollisionQuadTreeCuller && m_noCollisionQuadTreeCuller->release() != 0)
+    {
+#if defined(_MSC_VER)
+        __debugbreak();  
+#else
+        std::abort();
+#endif
+    }
+    if (m_latencyCompensationCuller && m_latencyCompensationCuller->release() != 0)
+    {
+#if defined(_MSC_VER)
+        __debugbreak();  
+#else
+        std::abort();
+#endif
+    }
+
+    m_gridCuller = (ICuller*)classManager->createInstance(CID_BinTreeCuller, IID_ICuller, 0);
+    if (!m_gridCuller)
+        Debug(DEBUGTYPE_6, "Scene/Object/ObjectManager.cpp", 409, __FUNCTION__)
+            << "can't create static culler";
+
+    m_quadTreeCuller =
+        (ICuller*)classManager->createInstance(CID_QuadTreeCuller, IID_ICuller, 0);
+    if (!m_quadTreeCuller)
+        Debug(DEBUGTYPE_6, "Scene/Object/ObjectManager.cpp", 415, __FUNCTION__)
+            << "can't create dynamic culler";
+
+    m_noCollisionGridCuller =
+        (ICuller*)classManager->createInstance(CID_BinTreeCuller, IID_ICuller, 0);
+    if (!m_noCollisionGridCuller)
+        Debug(DEBUGTYPE_6, "Scene/Object/ObjectManager.cpp", 421, __FUNCTION__)
+            << "can't create noCollisionCuller culler";
+
+    m_noCollisionQuadTreeCuller =
+        (ICuller*)classManager->createInstance(CID_QuadTreeCuller, IID_ICuller, 0);
+    if (!m_noCollisionQuadTreeCuller)
+        Debug(DEBUGTYPE_6, "Scene/Object/ObjectManager.cpp", 427, __FUNCTION__)
+            << "can't create dynamic culler";
+
+    m_latencyCompensationCuller =
+        (ICuller*)classManager->createInstance(CID_QuadTreeCuller, IID_ICuller, 0);
+    if (!m_latencyCompensationCuller)
+        Debug(DEBUGTYPE_6, "Scene/Object/ObjectManager.cpp", 433, __FUNCTION__)
+            << "can't create latencyCompensationCuller";
+
+    const Vec3 minimum( minimum2.x, 0.0f, minimum2.y );
+    const Vec3 maximum( maximum2.x, 0.0f, maximum2.y );
+#if DEDICATED && !defined(_MSC_VER)
+     
+     
+    
+    const float extentX=(((maximum.x))-((minimum.x)));
+    const float extentZ=(((maximum.z))-((minimum.z)));
+    const Vec3 extent(((float)(extentX)),0,((float)(extentZ)));
+    const float halfDiagonal=((float)(((sqrtf(((((((extentX)*(extentX)))+((0))))+(((extentZ)*(extentZ))))))*((0.5f)))));  
+#else
+    const Vec3 extent(
+        maximum.x - minimum.x,
+        maximum.y - minimum.y,
+        maximum.z - minimum.z
+    );
+#endif
+    if (extent.x != extent.z)
+        Debug(DEBUGTYPE_6, "Scene/Object/ObjectManager.cpp", 445, __FUNCTION__)
+            << "grid not sqr";
+
+#if DEDICATED && !defined(_MSC_VER)
+     
+    const Vec3 centre(((float)((((minimum.x))+((((extent.x))*((.5f))))))),
+        ((float)((((minimum.y))+((((extent.y))*((.5f))))))),
+        ((float)((((minimum.z))+((((extent.z))*((.5f))))))));
+#else
+    const Vec3 centre(
+        minimum.x + extent.x * 0.5f,
+        minimum.y + extent.y * 0.5f,
+        minimum.z + extent.z * 0.5f
+    );
+    const float halfDiagonal = static_cast<float>(
+        std::sqrt(extent.x * extent.x + extent.y * extent.y + extent.z * extent.z) * 0.5f);
+#endif
+#if DEDICATED && !defined(_MSC_VER)
+    const float half=(((extent.x))*((.5f)));
+    const float halfWidth=((half)>((1000))) ? (1000) : half;
+    const float rootWidth=((float)(((halfWidth)+((halfDiagonal)))));  
+#else
+    const float halfWidth = extent.x * 0.5f < 1000.0f ? extent.x * 0.5f : 1000.0f;
+    const float rootWidth = halfWidth + halfDiagonal;
+#endif
+    const float firstChildOffset = extent.x * 0.25f;
+
+    m_quadTreeCuller->initQuadTree(centre, firstChildOffset, 32.0f, rootWidth);
+    m_noCollisionQuadTreeCuller->initQuadTree(centre, firstChildOffset, 32.0f, rootWidth);
+    m_latencyCompensationCuller->initQuadTree(centre, firstChildOffset, 32.0f, rootWidth);
+
+    LatencyCompensation::m_isEnabled = gameLogic && gameLogic->isServer();
+}
+ 
+IObject* ObjectManager::getObjectFromGrid(unsigned int id)
+/* RECON: different 33:45343 */ {
+    std::map<unsigned int, IObject*>::iterator it = m_allRegisteredObjects.find(id);
+    if (it == m_allRegisteredObjects.end())
+        return 0;
+    return it->second;
+}
+ 
+ 
+std::map<unsigned int, IObject*>& ObjectManager::getAllObjectsFromGrid()
+/* RECON: different 33:38872 */ {
+    if (!m_objectsFromGrid.empty())
+        m_objectsFromGrid.clear();
+
+    for (std::map<unsigned int, IObject*>::iterator it = m_allRegisteredObjects.begin();
+         it != m_allRegisteredObjects.end(); ++it)
+    {
+        IObject* object = it->second;
+        if (object_detail::LayoutAccess::parent(object) == 0
+            && (object_detail::LayoutAccess::flags(object) & 0x400u) != 0)
+            m_objectsFromGrid.insert(std::make_pair(
+                object_detail::LayoutAccess::objectId(object), object));
+    }
+    return m_objectsFromGrid;
+}
+void ObjectManager::getObjectsFromGrid(std::vector<IObject*>&, ObjectPredicator*) /* RECON: different 33:51155 */ {}
+void ObjectManager::getObjectsFromGrid(const Vec3& centre, float radius,
+                                       std::vector<IObject*>& out,
+                                       ObjectPredicator* predicator)
+/* RECON: different 33:31116 */ {
+    getObjectsFromGridByRadiusInternal(true, false, centre, radius, out, predicator);
+}
+
+void ObjectManager::getNoCollisionObjectsFromGrid(const Vec3& centre, float radius,
+                                                  std::vector<IObject*>& out,
+                                                  ObjectPredicator* predicator)
+{
+    getObjectsFromGridByRadiusInternal(false, false, centre, radius, out, predicator);
+}
+
+void ObjectManager::getObjectsFromGridByRadiusInternal(bool collisionObjects,
+                                                        bool latencyObjects,
+                                                        const Vec3& centre, float radius,
+                                                        std::vector<IObject*>& out,
+                                                        ObjectPredicator* predicator)
+/* RECON: different 33:58862 */ {
+    out.resize(0);
+    if (collisionObjects)
+    {
+        m_gridCuller->getObjects(centre, radius, out, predicator);
+        if (latencyObjects)
+            m_latencyCompensationCuller->getObjects(centre, radius, out, predicator);
+        else
+            m_quadTreeCuller->getObjects(centre, radius, out, predicator);
+    }
+    else
+    {
+        m_noCollisionGridCuller->getObjects(centre, radius, out, predicator);
+        m_noCollisionQuadTreeCuller->getObjects(centre, radius, out, predicator);
+    }
+
+    if (!predicator || (predicator->getFlags() & 0x01000000) == 0)
+    {
+        for (std::size_t i = 0; i < out.size(); ++i)
+        {
+            IObject* object = out[i];
+            if ((object->getFlags() & 0x00800000) != 0)
+            {
+                IObject* child = object->getChild();
+                if (child)
+                    addChildObjects(child, out, predicator);
+            }
+        }
+    }
+}
+ 
+ 
+void ObjectManager::setObjectCullConsts(IObject* object, CullConsts& consts, CullConsts& subConsts)
+/* RECON: different 33:27821 */ {
+     
+     
+     
+     
+    static const float subCullConstScale       = 0.5f;
+    static const float subMinCullDistanceScale = 0.25f;
+    static const float subRadiusThreshold      = 0.8f;
+
+    const unsigned int classId = object->getTemplate()->getClassID();      
+
+     
+    const float cullConst    = m_distanceCullConst    * m_distanceCullConst    * consts.cullConstScale;
+    const float cullConstPCO = m_distanceCullConstPCO * m_distanceCullConstPCO * consts.cullConstScale;
+
+     
+    consts.distanceCullConst =
+        (classId == CID_PlayerControlObjectTemplate || classId == CID_SoldierTemplate)
+            ? cullConstPCO
+            : cullConst;
+
+    subConsts.distanceCullConst = cullConst * subCullConstScale;
+    subConsts.minCullDistance   =
+        subMinCullDistanceScale * consts.minCullDistance;
+
+    const float visualRadius   = object->getVisualBoundingRadius();             
+    const float cullRadiusScale = object->getTemplate()->getCullRadiusScale();  
+
+    const float threshold =
+        cullRadiusScale * visualRadius * subRadiusThreshold;
+
+    subConsts.radiusThreshold = threshold;
+    consts.radiusThreshold    = threshold;
+}
+
+ 
+ 
+ 
+ 
+namespace {
+
+ 
+ 
+typedef geom::GeometryInstanceData ObjectGeometryFadeView;
+
+}  
+
+void ObjectManager::setCullFade(IObject* object, float radius, const CullConsts& consts)
+/* RECON: different 33:42076 */ {
+    static const float fadeDist = 0.2f;
+    static const float fadeRate = 4.0f;
+
+#if defined(_MSC_VER)
+     
+     
+     
+    const Vec3& position = object->getAbsolutePosition();
+    const float dx = consts.cameraX - position.x;
+    const float dy = consts.cameraY - position.y;
+    const float dz = consts.cameraZ - position.z;
+    const float radiusSq = radius * radius;
+    float distanceSq = dz * dz + dy * dy + dx * dx - radiusSq;
+    if (distanceSq < 0.0f)
+        distanceSq = 0.0f;
+    else
+    {
+        const Vec3& repeatedPosition = object->getAbsolutePosition();
+        const float repeatedDx = consts.cameraX - repeatedPosition.x;
+        const float repeatedDy = consts.cameraY - repeatedPosition.y;
+        const float repeatedDz = consts.cameraZ - repeatedPosition.z;
+         
+        distanceSq = repeatedDz * repeatedDz + repeatedDy * repeatedDy +
+                     repeatedDx * repeatedDx - radiusSq;
+    }
+
+    const float areaTerm = radiusSq * 3.1415927f * consts.distanceCullConst;
+    const float threshold = areaTerm > consts.minCullDistance
+                          ? areaTerm : consts.minCullDistance;
+    ObjectGeometryFadeView* const geometry =
+        static_cast<ObjectGeometryFadeView*>(object_detail::LayoutAccess::geometry(object));
+    const float outer = radius + consts.radiusBias;
+    float fade = 0.0f;
+    if (!(distanceSq > outer * outer || distanceSq > (fadeDist + 1.0f) * threshold))
+    {
+        const float inner = (1.0f - fadeDist) * threshold;
+         
+        if (!(distanceSq > inner))
+        {
+            const float opacity = geometry->m_float28;
+            geometry->m_float2C = 1.0f;
+            geometry->setOpacity(opacity);
+            return;
+        }
+        if (!(distanceSq > threshold))
+        {
+            const float current = geometry->m_float2C;
+            if (!(current < 1.0f))
+                return;
+            const float target = 1.0f - (distanceSq - inner) / (fadeDist * distanceSq);
+            const float rateLimited = current + fadeRate * consts.fadeStep;
+            const float selected = rateLimited > target ? rateLimited : target;
+            fade = selected > 1.0f ? 1.0f : selected;
+        }
+        else
+        {
+            const float current = geometry->m_float2C;
+            if (!(current > 0.0f))
+                return;
+            const float target = 1.0f - (distanceSq - threshold) / (fadeDist * distanceSq);
+            const float rateLimited = current - fadeRate * consts.fadeStep;
+            const float selected = rateLimited < target ? rateLimited : target;
+            fade = selected < 0.0f ? 0.0f : selected;
+        }
+    }
+     
+     
+    const float opacity = fade * geometry->m_float28;
+    geometry->m_float2C = fade;
+    geometry->setOpacity(opacity);
+#else
+    const Vec3& position = object->getAbsolutePosition();           
+
+    ObjectGeometryFadeView* const geometry =
+        static_cast<ObjectGeometryFadeView*>(object_detail::LayoutAccess::geometry(object));
+
+    const float dx = consts.cameraX - position.x;
+    const float dy = consts.cameraY - position.y;
+    const float dz = consts.cameraZ - position.z;
+
+    const float radiusSq = radius * radius;
+
+     
+    float distanceSq = dx * dx + dy * dy + dz * dz - radiusSq;
+    if (distanceSq <= 0.0f)
+        distanceSq = 0.0f;
+
+     
+    const float areaTerm = radiusSq * 3.1415927f * consts.distanceCullConst;
+    float threshold = consts.minCullDistance;
+    if (threshold <= areaTerm)
+        threshold = areaTerm;
+
+    const float outer   = radius + consts.radiusBias;
+    const float outerSq = outer * outer;
+
+    float fade = 0.0f;
+
+    if (distanceSq > outerSq || distanceSq > (fadeDist + 1.0f) * threshold)
+    {
+        fade = 0.0f;                         
+    }
+    else
+    {
+        const float inner = (1.0f - fadeDist) * threshold;
+
+        if (distanceSq <= inner)
+        {
+             
+            geometry->m_float2C = 1.0f;
+            geometry->setOpacity(geometry->m_float28);
+            return;
+        }
+
+        if (distanceSq <= threshold)
+        {
+             
+            const float current = geometry->m_float2C;
+            if (current >= 1.0f)
+                return;
+
+            const float rateLimited = current + fadeRate * consts.fadeStep;
+            float target = 1.0f - (distanceSq - inner) / (fadeDist * distanceSq);
+            if (target <= rateLimited)
+                target = rateLimited;
+            fade = target <= 1.0f ? target : 1.0f;
+        }
+        else
+        {
+             
+            const float current = geometry->m_float2C;
+            if (current <= 0.0f)
+                return;
+
+            const float rateLimited = current - fadeRate * consts.fadeStep;
+            float target = 1.0f - (distanceSq - threshold) / (fadeDist * distanceSq);
+            if (target > rateLimited)
+                target = rateLimited;
+            fade = target <= 0.0f ? 0.0f : target;
+        }
+    }
+
+     
+    geometry->m_float2C = fade;
+    geometry->setOpacity(fade * geometry->m_float28);
+#endif
+}
+
+ 
+ 
+ 
+void ObjectManager::cullAndAddObjectHierarchy(IObject* object, std::vector<IObject*>& out,
+                                              ObjectPredicator* predicator,
+                                              const CullConsts& consts,
+                                              const CullConsts& subConsts)
+/* RECON: different 33:32565 */ {
+     
+    if ((object->getFlags() & 1u) != 0)
+        return;
+
+    if (predicator && !predicator->predicate(object))        
+        return;
+
+    const CullConsts* selectedConsts    = &consts;
+    const CullConsts* selectedSubConsts = &subConsts;
+
+    CullConsts localConsts;
+    CullConsts localSubConsts;
+
+    const IObjectTemplate* const objectTemplate = object->getTemplate();
+     
+    if (objectTemplate->getClassID() == CID_SoldierTemplate ||
+        objectTemplate->getClassID() == CID_PlayerControlObjectTemplate)
+    {
+        localConsts    = consts;
+        localSubConsts = subConsts;
+        setObjectCullConsts(object, localConsts, localSubConsts);
+        selectedConsts    = &localConsts;
+        selectedSubConsts = &localSubConsts;
+    }
+
+    void* const geometry = object_detail::LayoutAccess::geometry(object);    
+
+    if (geometry)
+    {
+         
+         
+        const float visualRadius    = object->getVisualBoundingRadius();
+        const float cullRadiusScale = objectTemplate->getCullRadiusScale();
+        const float scaledRadius    = cullRadiusScale * visualRadius;
+
+        const CullConsts* fadeConsts = selectedSubConsts;
+         
+        if (!(selectedConsts->radiusThreshold > scaledRadius))
+            fadeConsts = selectedConsts;
+
+        setCullFade(object, scaledRadius, *fadeConsts);
+
+         
+        if (static_cast<const ObjectGeometryFadeView*>(geometry)->m_float2C <= 0.0f)
+            return;
+    }
+
+    out.push_back(object);
+
+     
+     
+    for (IObject* child = object->getChild(); child; child = child->getSibling())
+    {
+        cullAndAddObjectHierarchy(child, out, predicator, *selectedConsts, *selectedSubConsts);
+    }
+}
+
+ 
+ 
+unsigned int g_rendCulledObjectCount = 0;
+
+ 
+ 
+ 
+ 
+ 
+ 
+
+
+void ObjectManager::getObjectsFromGridInternal(bool collisionObjects, const Frustum& frustum,
+                                               std::vector<IObject*>& out,
+                                               ObjectPredicator* predicator,
+                                               bool frustumTestEachObject,
+                                               float unused, float fadeStep)
+/* RECON: different 33:43961 */ {
+    (void)unused;                        
+
+    m_rendAllVisibleObjects.resize(0);   
+    m_rendVisibleObjects.resize(0);      
+
+    if (collisionObjects)
+    {
+        m_gridCuller->getObjects(frustum, m_rendVisibleObjects,
+                                 m_rendAllVisibleObjects, predicator);       
+        m_quadTreeCuller->getObjects(frustum, m_rendVisibleObjects,
+                                     m_rendAllVisibleObjects, predicator);   
+    }
+    else
+    {
+        m_noCollisionGridCuller->getObjects(frustum, m_rendVisibleObjects,
+                                            m_rendAllVisibleObjects, predicator);       
+        m_noCollisionQuadTreeCuller->getObjects(frustum, m_rendVisibleObjects,
+                                                m_rendAllVisibleObjects, predicator);   
+    }
+
+    g_rendWhollyVisibleCount += static_cast<unsigned int>(m_rendAllVisibleObjects.size());
+
+     
+    for (std::vector<IObject*>::const_iterator it = m_rendAllVisibleObjects.begin();
+         it != m_rendAllVisibleObjects.end(); ++it)
+    {
+        IObject* const object = *it;
+
+        if (frustumTestEachObject)
+        {
+            const float radius = object->getVisualBoundingRadius();           
+            if (!frustum.inside(object->getAbsolutePosition(), radius))       
+                continue;
+        }
+
+        m_rendVisibleObjects.push_back(object);
+    }
+
+    if (predicator && (predicator->getFlags() & 0x01000000u) != 0)
+    {
+         
+        out.resize(0);
+        for (std::vector<IObject*>::const_iterator it = m_rendVisibleObjects.begin();
+             it != m_rendVisibleObjects.end(); ++it)
+        {
+            out.push_back(*it);
+        }
+        return;
+    }
+
+    CullConsts consts;
+    CullConsts subConsts;
+
+     
+    const float minCullDistanceSq = m_minCullDistance * m_minCullDistance;
+
+     
+     
+#if DEDICATED
+    consts.minCullDistance =
+        static_cast<dx9rend::IRenderer*>(0)->getRenderView()->getZoom()
+        * minCullDistanceSq;
+
+    consts.radiusBias =
+        static_cast<dx9rend::IRenderer*>(0)->getRenderView()->getFarPlane();
+
+    consts.cullConstScale =
+        static_cast<dx9rend::IRenderer*>(0)->getRenderView()->getZoom()
+        * 10.0f;
+#else
+    consts.minCullDistance =
+        static_cast<dx9rend::IRenderer*>(::dice::hfe::g_renderer)->getRenderView()->getZoom()
+        * minCullDistanceSq;
+
+    consts.radiusBias =
+        static_cast<dx9rend::IRenderer*>(::dice::hfe::g_renderer)->getRenderView()->getFarPlane();
+
+    consts.cullConstScale =
+        static_cast<dx9rend::IRenderer*>(::dice::hfe::g_renderer)->getRenderView()->getZoom()
+        * 10.0f;                                                 
+#endif
+
+     
+     
+    const Mat4& frustumTransform = frustum.m_transformation;
+    consts.cameraX = frustumTransform.m[12];
+    consts.cameraY = frustumTransform.m[13];
+    consts.cameraZ = frustumTransform.m[14];
+
+    consts.fadeStep = fadeStep;
+
+    subConsts = consts;      
+
+    out.resize(0);
+
+    for (std::vector<IObject*>::const_iterator it = m_rendVisibleObjects.begin();
+         it != m_rendVisibleObjects.end(); ++it)
+    {
+        IObject* const object = *it;
+        setObjectCullConsts(object, consts, subConsts);
+        cullAndAddObjectHierarchy(object, out, predicator, consts, subConsts);
+    }
+
+    g_rendCulledObjectCount += static_cast<unsigned int>(out.size());
+}
+
+void ObjectManager::appendGetObjectsFromGrid(const Vec3&, float, std::vector<IObject*>&, ObjectPredicator*) /* RECON: different 33:45414 */ {}
+ 
+void ObjectManager::getObjectsFromGrid(const Frustum& frustum, std::vector<IObject*>& out,
+                                       ObjectPredicator* predicator, bool frustumTestEachObject,
+                                       float unused, float fadeStep)
+{
+    getObjectsFromGridInternal(true, frustum, out, predicator, frustumTestEachObject,
+                               unused, fadeStep);
+}
+
+void ObjectManager::getNoCollisionObjectsFromGrid(const Frustum& frustum,
+                                                  std::vector<IObject*>& out,
+                                                  ObjectPredicator* predicator,
+                                                  bool frustumTestEachObject,
+                                                  float unused, float fadeStep)
+{
+    getObjectsFromGridInternal(false, frustum, out, predicator, frustumTestEachObject,
+                               unused, fadeStep);
+}
+
+ 
+void ObjectManager::getObjectsFromGridNoCullConst(const Frustum& frustum,
+                                                 std::vector<IObject*>& out,
+                                                 ObjectPredicator* predicator,
+                                                 bool frustumTestEachObject,
+                                                 float unused, float unusedFadeStep)
+{
+    getObjectsFromGridNoCullConstInternal(true, frustum, out, predicator,
+                                          frustumTestEachObject, unused, unusedFadeStep);
+}
+
+ 
+ 
+void ObjectManager::getObjectsFromGridNoCullConstInternal(bool collisionObjects,
+                                                         const Frustum& frustum,
+                                                         std::vector<IObject*>& out,
+                                                         ObjectPredicator* predicator,
+                                                         bool frustumTestEachObject,
+                                                         float, float)
+/* RECON: different 33:62805 */ {
+    m_rendAllVisibleObjects.resize(0);
+    m_rendVisibleObjects.resize(0);
+
+    if (collisionObjects)
+    {
+        m_gridCuller->getObjects(frustum, m_rendVisibleObjects,
+                                 m_rendAllVisibleObjects, predicator);
+        m_quadTreeCuller->getObjects(frustum, m_rendVisibleObjects,
+                                     m_rendAllVisibleObjects, predicator);
+    }
+    else
+    {
+        m_noCollisionGridCuller->getObjects(frustum, m_rendVisibleObjects,
+                                            m_rendAllVisibleObjects, predicator);
+        m_noCollisionQuadTreeCuller->getObjects(frustum, m_rendVisibleObjects,
+                                                m_rendAllVisibleObjects, predicator);
+    }
+
+    g_rendWhollyVisibleCount += static_cast<unsigned int>(m_rendAllVisibleObjects.size());
+
+    for (std::vector<IObject*>::const_iterator it = m_rendAllVisibleObjects.begin();
+         it != m_rendAllVisibleObjects.end(); ++it)
+    {
+        IObject* const object = *it;
+        if (frustumTestEachObject)
+        {
+            const float radius = object->getVisualBoundingRadius();
+            if (!frustum.inside(object->getAbsolutePosition(), radius))
+                continue;
+        }
+        m_rendVisibleObjects.push_back(object);
+    }
+
+    if (predicator && (predicator->getFlags() & 0x01000000u) != 0)
+    {
+        out.resize(0);
+        for (std::vector<IObject*>::const_iterator it = m_rendVisibleObjects.begin();
+             it != m_rendVisibleObjects.end(); ++it)
+        {
+            out.push_back(*it);
+        }
+    }
+    else
+    {
+        out.assign(m_rendVisibleObjects.begin(), m_rendVisibleObjects.end());
+    }
+}
+ 
+ 
+ 
+void ObjectManager::getObjectsFromGrid(const Vec3& from, const Vec3& direction,
+                                       std::vector<IObject*>& out,
+                                       ObjectPredicator* predicator,
+                                       bool testCollisionMesh,
+                                       int collisionLod,
+                                       bool firstHit)
+/* RECON: different 33:25463 */ {
+    m_lineCandidates.clear();
+    m_gridCuller->getObjects(from, direction, m_lineCandidates);
+    m_quadTreeCuller->getObjects(from, direction, m_lineCandidates);
+
+    out.clear();
+    out.reserve(m_lineCandidates.size());
+
+    for (std::vector<std::pair<float, IObject*> >::const_iterator it = m_lineCandidates.begin();
+         it != m_lineCandidates.end(); ++it)
+    {
+        IObject* const object = it->second;
+        if (predicator && !predicator->predicate(object))
+            continue;
+
+        if (!testCollisionMesh)
+        {
+            out.push_back(object);
+            continue;
+        }
+
+        if (!object->hasCollisionLod(collisionLod))
+            continue;
+
+        ICollisionMesh* const collisionMesh = static_cast<ICollisionMesh*>(
+            object_detail::LayoutAccess::collisionMesh(object));
+        Vec3 hitNormal( 0.0f, 0.0f, 0.0f );
+        Vec3 hitPosition( 0.0f, 0.0f, 0.0f );
+        float planeDistance;
+        float alongRayDistance;
+        if (!collisionMesh->getDistance(collisionLod, false,
+                                        object->getAbsoluteTransformation(),
+                                        object->getInvAbsoluteTransformation(),
+                                        from, direction,
+                                        hitNormal, hitPosition,
+                                        planeDistance, alongRayDistance,
+                                        0, 0, true, firstHit))
+        {
+            continue;
+        }
+
+        out.push_back(object);
+        if (firstHit)
+            break;
+    }
+
+    m_lineCandidates.clear();
+}
+ 
+ 
+ 
+ 
+void ObjectManager::getObjectsFromGridWithLatency(const Vec3& from, const Vec3& direction,
+                                                  std::vector<IObject*>& out,
+                                                  ObjectPredicator* predicator)
+/* RECON: different 33:28064 */ {
+    if (!LatencyCompensation::m_isEnabled)
+    {
+         
+#if defined(_WIN32)
+        __debugbreak();
+#else
+        std::abort();
+#endif
+    }
+
+    m_lineCandidates.resize(0);
+    m_gridCuller->getObjects(from, direction, m_lineCandidates);
+    m_latencyCompensationCuller->getObjects(from, direction, m_lineCandidates);
+
+    out.resize(0);
+    for (std::vector<std::pair<float, IObject*> >::const_iterator it = m_lineCandidates.begin();
+         it != m_lineCandidates.end(); ++it)
+    {
+        IObject* const object = it->second;
+        if (!predicator || predicator->predicate(object))
+            out.push_back(object);
+    }
+    m_lineCandidates.resize(0);
+}
+ 
+void ObjectManager::getObjectsFromGridWithLatency(const Vec3& centre, float radius,
+                                                  std::vector<IObject*>& out,
+                                                  ObjectPredicator* predicator)
+/* RECON: different 33:39002 */ {
+    getObjectsFromGridByRadiusInternal(true, true, centre, radius, out, predicator);
+}
+ 
+void ObjectManager::getObjectsInBoxFromGrid(const Vec3& minimum, const Vec3& maximum,
+                                            std::vector<IObject*>& out,
+                                            ObjectPredicator* predicator)
+{
+    m_gridCuller->getObjects(minimum, maximum, out, predicator);
+    m_quadTreeCuller->getObjects(minimum, maximum, out, predicator);
+    m_noCollisionGridCuller->getObjects(minimum, maximum, out, predicator);
+    m_noCollisionQuadTreeCuller->getObjects(minimum, maximum, out, predicator);
+}
+
+ 
+ 
+ 
+void ObjectManager::getStaticObjectsFromGridRend(const Frustum& frustum,
+                                                 std::vector<IObject*>& out,
+                                                 LocalBoundingBox* bounds,
+                                                 ObjectPredicator* predicator,
+                                                 unsigned int mode,
+                                                 bool useCollisionBoundsAndChildren)
+{
+    getObjectsFromGridRendInternal(frustum, out, bounds, predicator, mode, true,
+                                   useCollisionBoundsAndChildren);
+}
+
+void ObjectManager::getDynamicObjectsFromGridRend(const Frustum& frustum,
+                                                  std::vector<IObject*>& out,
+                                                  LocalBoundingBox* bounds,
+                                                  ObjectPredicator* predicator,
+                                                  unsigned int mode,
+                                                  bool useCollisionBoundsAndChildren)
+{
+    getObjectsFromGridRendInternal(frustum, out, bounds, predicator, mode, false,
+                                   useCollisionBoundsAndChildren);
+}
+
+void ObjectManager::getStaticObjectsFromGridRend(const Vec3& centre, float radius,
+                                                 std::vector<IObject*>& out,
+                                                 LocalBoundingBox* bounds,
+                                                 ObjectPredicator* predicator,
+                                                 unsigned int mode,
+                                                 bool useCollisionBoundsAndChildren)
+{
+    getObjectsFromGridRendInternal(centre, radius, out, bounds, predicator, mode, true,
+                                   useCollisionBoundsAndChildren);
+}
+
+void ObjectManager::getDynamicObjectsFromGridRend(const Vec3& centre, float radius,
+                                                  std::vector<IObject*>& out,
+                                                  LocalBoundingBox* bounds,
+                                                  ObjectPredicator* predicator,
+                                                  unsigned int mode,
+                                                  bool useCollisionBoundsAndChildren)
+/* RECON: different 33:21596 */ {
+    getObjectsFromGridRendInternal(centre, radius, out, bounds, predicator, mode, false,
+                                   useCollisionBoundsAndChildren);
+}
+
+void ObjectManager::getObjectsFromGridRendInternal(const Frustum& frustum,
+                                                   std::vector<IObject*>& out,
+                                                   LocalBoundingBox* bounds,
+                                                   ObjectPredicator* predicator,
+                                                   unsigned int mode,
+                                                   bool staticObjects,
+                                                   bool useCollisionBoundsAndChildren)
+/* RECON: different 33:29240 */ {
+    m_rendAllVisibleObjects.resize(0);
+    m_rendVisibleObjects.resize(0);
+
+    if (staticObjects)
+    {
+        m_gridCuller->getObjects(frustum, m_rendVisibleObjects,
+                                 m_rendAllVisibleObjects, predicator);
+        m_noCollisionGridCuller->getObjects(frustum, m_rendVisibleObjects,
+                                            m_rendAllVisibleObjects, predicator);
+    }
+    else
+    {
+        m_quadTreeCuller->getObjects(frustum, m_rendVisibleObjects,
+                                     m_rendAllVisibleObjects, predicator);
+        m_noCollisionQuadTreeCuller->getObjects(frustum, m_rendVisibleObjects,
+                                                m_rendAllVisibleObjects, predicator);
+    }
+
+    g_rendWhollyVisibleCount += static_cast<unsigned int>(m_rendAllVisibleObjects.size());
+
+    if (mode == 0)
+    {
+        for (std::vector<IObject*>::const_iterator it = m_rendAllVisibleObjects.begin();
+             it != m_rendAllVisibleObjects.end(); ++it)
+            m_rendVisibleObjects.push_back(*it);
+    }
+    else
+    {
+        for (std::vector<IObject*>::const_iterator it = m_rendAllVisibleObjects.begin();
+             it != m_rendAllVisibleObjects.end(); ++it)
+        {
+            IObject* const object = *it;
+             
+            const float visualRadius = object->getVisualBoundingRadius();
+            const Vec3& position = object->getAbsolutePosition();
+            if (!frustum.inside(position, visualRadius))
+                continue;
+
+            bool append = mode != 2;
+            if (!append)
+            {
+                IBase* const geometry =
+                    static_cast<IBase*>(object_detail::LayoutAccess::geometry(object));
+                if (geometry && geometryTemplateRendFlag(geometry))
+                {
+                    append = true;
+                }
+                else if (object->hasCollisionLod(0))
+                {
+                    ICollisionMesh* const collisionMesh = static_cast<ICollisionMesh*>(
+                        object_detail::LayoutAccess::collisionMesh(object));
+                    const LocalBoundingBox* const local = collisionMesh->getBoundingBox(0);
+                    const RendBoundingBox world =
+                        makeRendBoundingBox(*local, object->getAbsoluteTransformation());
+                    append = rendBoundingBoxInside(world, frustum);
+                }
+            }
+
+            if (append)
+                m_rendVisibleObjects.push_back(object);
+        }
+    }
+
+    getObjectsFromGridRendInternal(out, bounds, predicator, mode, staticObjects,
+                                   useCollisionBoundsAndChildren);
+}
+
+void ObjectManager::getObjectsFromGridRendInternal(const Vec3& centre, float radius,
+                                                   std::vector<IObject*>& out,
+                                                   LocalBoundingBox* bounds,
+                                                   ObjectPredicator* predicator,
+                                                   unsigned int mode,
+                                                   bool staticObjects,
+                                                   bool useCollisionBoundsAndChildren)
+/* RECON: different 33:15084 */ {
+    m_rendAllVisibleObjects.resize(0);
+    m_rendVisibleObjects.resize(0);
+
+    if (staticObjects)
+    {
+        m_gridCuller->getObjects(centre, radius, m_rendVisibleObjects, predicator);
+        m_noCollisionGridCuller->getObjects(centre, radius, m_rendVisibleObjects, predicator);
+    }
+    else
+    {
+        m_quadTreeCuller->getObjects(centre, radius, m_rendVisibleObjects, predicator);
+        m_noCollisionQuadTreeCuller->getObjects(centre, radius, m_rendVisibleObjects, predicator);
+    }
+
+     
+     
+    g_rendWhollyVisibleCount += static_cast<unsigned int>(m_rendAllVisibleObjects.size());
+    getObjectsFromGridRendInternal(out, bounds, predicator, mode, staticObjects,
+                                   useCollisionBoundsAndChildren);
+}
+
+void ObjectManager::getObjectsFromGridRendInternal(std::vector<IObject*>& out,
+                                                   LocalBoundingBox* bounds,
+                                                   ObjectPredicator* predicator,
+                                                   unsigned int mode,
+                                                   bool staticObjects,
+                                                   bool useCollisionBoundsAndChildren)
+/* RECON: different 33:57832 */ {
+     
+     
+    (void)mode;
+    (void)staticObjects;
+
+    if (bounds && bounds->m_radiusFromOrigin == 0.0f && !m_rendVisibleObjects.empty())
+        initialiseRendBounds(*bounds, m_rendVisibleObjects.front());
+
+    if (useCollisionBoundsAndChildren)
+    {
+        for (std::vector<IObject*>::const_iterator it = m_rendVisibleObjects.begin();
+             it != m_rendVisibleObjects.end(); ++it)
+        {
+            IObject* const object = *it;
+            out.push_back(object);
+
+            if (bounds && object->hasCollisionLod(0) == true)
+                expandByCollisionBox(object, *bounds);
+
+            if ((object->getFlags() & 0x00800000u) != 0)
+            {
+                IObject* const child = object->getChild();
+                if (child)
+                    addChildrenRend(child, out, bounds, predicator);
+            }
+        }
+    }
+    else
+    {
+        for (std::vector<IObject*>::const_iterator it = m_rendVisibleObjects.begin();
+             it != m_rendVisibleObjects.end(); ++it)
+        {
+            IObject* const object = *it;
+            out.push_back(object);
+
+            if (!bounds)
+                continue;
+
+            IBase* const geometry =
+                static_cast<IBase*>(object_detail::LayoutAccess::geometry(object));
+            if ((geometry && geometryTemplateRendFlag(geometry))
+                || (object->getFlags() & 0x04000000u) != 0)
+            {
+                expandByVisualSphere(object, *bounds);
+            }
+            else if (object->hasCollisionLod(0) == true)
+            {
+                expandByCollisionBox(object, *bounds);
+            }
+        }
+    }
+}
+
+ 
+void ObjectManager::addChildrenRend(const std::vector<IObject*>& in,
+                                    std::vector<IObject*>& out,
+                                    LocalBoundingBox* bounds,
+                                    ObjectPredicator* predicator)
+/* RECON: different 33:56674 */ {
+    if (bounds && bounds->m_radiusFromOrigin == 0.0f && !in.empty())
+        initialiseRendBounds(*bounds, in.front());
+
+     
+     
+    for (std::vector<IObject*>::const_iterator it = in.begin(); it != in.end(); ++it)
+    {
+        IObject* const object = *it;
+        out.push_back(object);
+
+        if (bounds && object->hasCollisionLod(0) == true)
+            expandByCollisionBox(object, *bounds);
+
+        if ((object->getFlags() & 0x00800000u) != 0)
+        {
+            IObject* const child = object->getChild();
+            if (child)
+                addChildrenRend(child, out, bounds, predicator);
+        }
+    }
+}
+
+ 
+void ObjectManager::addChildrenRend(IObject* object,
+                                    std::vector<IObject*>& out,
+                                    LocalBoundingBox* bounds,
+                                    ObjectPredicator* predicator)
+/* RECON: different 33:39568 */ {
+    while (object)
+    {
+        const unsigned int flags = object->getFlags();
+        if ((flags & 1u) == 0 && (flags & 2u) != 0)
+        {
+            IBase* const geometry =
+                static_cast<IBase*>(object_detail::LayoutAccess::geometry(object));
+            if (geometry && (!predicator || predicator->predicate(object)))
+                out.push_back(object);
+
+             
+             
+            if (bounds && object->hasCollisionLod(0))
+                expandByCollisionBox(object, *bounds);
+
+            IObject* const child = object->getChild();
+            if (child)
+                addChildrenRend(child, out, bounds, predicator);
+        }
+
+         
+        object = object->getSibling();
+    }
+}
+
+ 
+ 
+ 
+void _getChildren(IObject* object, unsigned int flags, std::vector<IObject*>& out)
+/* RECON: different 33:47335 */ {
+    IObject* sibling = object->getSibling();
+    if (sibling)
+    {
+        if ((flags & sibling->getFlags()) == flags)
+            out.push_back(sibling);
+        _getChildren(sibling, flags, out);
+    }
+
+    IObject* child = object->getChild();
+    if (child)
+    {
+        if ((flags & child->getFlags()) == flags)
+            out.push_back(child);
+        _getChildren(child, flags, out);
+    }
+}
+
+ 
+ 
+ 
+ 
+
+ 
+ 
+ 
+bool intersectLineWithObject(float* hitDistance, Vec3* hitPoint, Vec3* hitNormal,
+                             int& hitPart, IObject* object, Vec3 rayStart,
+                             Vec3 direction, float length, ObjectPredicator* predicator,
+                             float nearestDistance, bool firstHit, int overrideLod)
+/* RECON: different 33:21198 */ {
+    const Vec3& objectPosition = object->getAbsolutePosition();
+    const Vec3 startFromObject(
+        rayStart.x - objectPosition.x,
+        rayStart.y - objectPosition.y,
+        rayStart.z - objectPosition.z
+    );
+    const float projectedStart = startFromObject.x * direction.x
+                               + startFromObject.y * direction.y
+                               + startFromObject.z * direction.z;
+    const float radius = object->getPhysicBoundingRadius();
+    if (projectedStart - radius > length)
+        return false;
+    if (!predicator->predicate(object))
+        return false;
+
+    if (overrideLod == -1)
+        overrideLod = 0;
+    const bool hasCollisionLod = object->hasCollisionLod(overrideLod);
+    const bool isSoldier = object->getTemplate()->getClassID() == CID_SoldierTemplate;
+    if (!hasCollisionLod && !isSoldier)
+        return false;
+
+    const float radiusAgain = object->getPhysicBoundingRadius();
+    const float doubledProjection = projectedStart + projectedStart;
+    const float discriminant = doubledProjection * doubledProjection
+        - 4.0f * (startFromObject.x * startFromObject.x
+                + startFromObject.y * startFromObject.y
+                + startFromObject.z * startFromObject.z
+                - radiusAgain * radiusAgain);
+    if (discriminant <= 0.0f)
+        return false;
+
+    const float root = std::sqrt(discriminant);
+    float farDistance = (root - doubledProjection) * 0.5f;
+    if (farDistance <= 0.0f)
+        return false;
+    float nearDistance = (-doubledProjection - root) * 0.5f;
+    if (nearDistance >= length || farDistance <= 0.0f)
+        return false;
+    if (nearDistance < 0.0f)
+        nearDistance = 0.0f;
+    if (farDistance > length)
+        farDistance = length;
+    if (nearDistance == farDistance)
+        return false;
+
+    Vec3 clippedStart;
+    if (nearDistance <= 0.0f)
+    {
+        clippedStart = rayStart;
+    }
+    else
+    {
+        clippedStart.x = rayStart.x + direction.x * nearDistance;
+        clippedStart.y = rayStart.y + direction.y * nearDistance;
+        clippedStart.z = rayStart.z + direction.z * nearDistance;
+    }
+    const Vec3 clippedEnd(
+        rayStart.x + direction.x * farDistance,
+        rayStart.y + direction.y * farDistance,
+        rayStart.z + direction.z * farDistance
+    );
+
+    bool intersects = false;
+    if (isSoldier)
+    {
+        anim::Skeleton* skeleton = static_cast<Soldier*>(object)->getCollisionSkeleton(-1);
+        if (!skeleton)
+            return false;
+        float fraction = 0.0f;
+        int bone = -1;
+        int localPart = 0;
+        intersects = skeleton->checkRayVsSkeleton(hitPoint, hitNormal, &localPart, &bone,
+                                                  &fraction, clippedStart, clippedEnd,
+                                                  object->getAbsoluteTransformation());
+    }
+    else
+    {
+        const Vec3 clippedDelta(
+            clippedEnd.x - clippedStart.x,
+            clippedEnd.y - clippedStart.y,
+            clippedEnd.z - clippedStart.z
+        );
+        ICollisionMesh* collisionMesh = static_cast<ICollisionMesh*>(
+            object_detail::LayoutAccess::collisionMesh(object));
+        float planeDistance = 0.0f;
+        float along = 0.0f;
+        intersects = collisionMesh->getDistance(
+            overrideLod, false, object->getAbsoluteTransformation(),
+            object->getInvAbsoluteTransformation(), clippedStart, clippedDelta,
+            *hitNormal, *hitPoint, planeDistance, along, &hitPart, 0, true, firstHit);
+    }
+
+    if (!intersects)
+        return false;
+
+    const float hitX = hitPoint->x - rayStart.x;
+    const float hitY = hitPoint->y - rayStart.y;
+    const float hitZ = hitPoint->z - rayStart.z;
+    const float distance = std::sqrt(hitX * hitX + hitY * hitY + hitZ * hitZ);
+    if (distance < nearestDistance && predicator->predicateSurface(hitPart))
+    {
+        *hitDistance = distance;
+        return true;
+    }
+    return false;
+}
+
+ 
+ 
+ 
+bool ObjectManager::intersectLine(IObject*& hitObject, Vec3& hitPoint, Vec3& hitNormal,
+                                  int& hitPart, const Vec3& from, const Vec3& direction,
+                                  ObjectPredicator* predicator, bool includeDynamic,
+                                  bool firstHit, bool includeTerrain, bool terrainTwoSided,
+                                  unsigned int excludedTemplateClass)
+/* RECON: different 33:44535 */ {
+    if (!predicator)
+        return false;
+
+    const float length = std::sqrt(direction.x * direction.x
+                                 + direction.y * direction.y
+                                 + direction.z * direction.z);
+    if (length == 0.0f)
+        return false;
+
+    const float inverseLength = 1.0f / length;
+    const Vec3 normalizedDirection(
+        direction.x * inverseLength,
+        direction.y * inverseLength,
+        direction.z * inverseLength
+    );
+
+    m_lineCandidates.resize(0);
+    m_gridCuller->getObjects(from, direction, m_lineCandidates);
+    if (includeDynamic)
+        m_quadTreeCuller->getObjects(from, direction, m_lineCandidates);
+
+    if (m_lineCandidates.empty() && !includeTerrain && !terrainTwoSided)
+        return false;
+
+    IObject* nearestObject = 0;
+    Vec3 nearestPoint( 0.0f, 0.0f, 0.0f );
+    Vec3 nearestNormal( 0.0f, 0.0f, 0.0f );
+    float nearestDistance = FLT_MAX;
+
+    m_objectTempVector.resize(0);
+    const bool expandChildren = (predicator->getFlags() & 0x01000000u) == 0;
+    const std::vector<std::pair<float, IObject*> >::const_iterator candidatesEnd =
+        m_lineCandidates.end();                                     
+    for (std::vector<std::pair<float, IObject*> >::const_iterator it = m_lineCandidates.begin();
+         it != candidatesEnd; ++it)
+    {
+        IObject* object = it->second;
+        if (object)
+        {
+            m_objectTempVector.push_back(object);
+            if (expandChildren)
+                _getChildren(object, predicator->getFlags(), m_objectTempVector);
+        }
+    }
+
+     
+     
+    const std::vector<IObject*>::const_iterator objectsEnd = m_objectTempVector.end();
+    for (std::vector<IObject*>::const_iterator it = m_objectTempVector.begin();
+         it != objectsEnd; ++it)
+    {
+        IObject* object = *it;
+        bool testObject = true;
+        if (object)
+        {
+            if (!getRootParent(object) || !getRootParent(object)->getTemplate())
+                return false;
+            if (getRootParent(object)->getTemplate()->getClassID() == excludedTemplateClass)
+            {
+                testObject = false;
+            }
+            else
+            {
+                if (!object->getTemplate())
+                    return false;
+                if (object->getTemplate()->getClassID() == excludedTemplateClass)
+                    testObject = false;
+            }
+        }
+
+        if (!testObject)
+            continue;
+
+        float objectDistance = 0.0f;
+        Vec3 objectPoint( 0.0f, 0.0f, 0.0f );
+        Vec3 objectNormal( 0.0f, 0.0f, 0.0f );
+        if (intersectLineWithObject(&objectDistance, &objectPoint, &objectNormal, hitPart,
+                                    object, from, normalizedDirection, length, predicator,
+                                    nearestDistance, firstHit, m_overrideLineTestLod))
+        {
+            nearestObject = object;
+            nearestDistance = objectDistance;
+            nearestPoint = objectPoint;
+            nearestNormal = objectNormal;
+        }
+    }
+
+    hitObject = nearestObject;
+    if (nearestObject)
+    {
+        hitPoint = nearestPoint;
+        hitNormal = nearestNormal;
+    }
+
+    if (includeTerrain)
+    {
+        const Vec3 end(
+            from.x + direction.x,
+            from.y + direction.y,
+            from.z + direction.z
+        );
+        Vec3 terrainPoint;
+        Vec3 terrainNormal;
+        float terrainFraction;
+        unsigned char terrainMaterial;
+        IHeightmapCluster* cluster = static_cast<IHeightmapCluster*>(heightmapCluster);
+        if (cluster->intersectRayInWorldCoords(from, end, terrainPoint, terrainFraction,
+                                               terrainNormal, terrainMaterial, terrainTwoSided))
+        {
+            const float terrainX = terrainPoint.x - from.x;
+            const float terrainY = terrainPoint.y - from.y;
+            const float terrainZ = terrainPoint.z - from.z;
+            const float terrainDistanceSquared = terrainX * terrainX
+                                               + terrainY * terrainY
+                                               + terrainZ * terrainZ;
+            bool terrainIsNearer = !hitObject;
+            if (hitObject)
+            {
+                const float objectX = hitPoint.x - from.x;
+                const float objectY = hitPoint.y - from.y;
+                const float objectZ = hitPoint.z - from.z;
+                terrainIsNearer = objectX * objectX + objectY * objectY + objectZ * objectZ
+                                > terrainDistanceSquared;
+            }
+            if (terrainIsNearer)
+            {
+                hitObject = 0;
+                hitPoint = terrainPoint;
+                hitNormal = terrainNormal;
+                m_lineCandidates.resize(0);
+                return true;
+            }
+        }
+    }
+
+    m_lineCandidates.resize(0);
+    return nearestObject != 0;
+}
+
+void getChilds(IObject* object, std::vector<IObject*>& out, ObjectPredicator* include,
+               ObjectPredicator* stop);
+
+namespace {
+ 
+#if defined(_MSC_VER) && defined(_M_IX86)
+typedef float QueryReal;
+inline QueryReal queryWide(float value) /* RECON: unverified */ { return value; }
+inline float queryStore(QueryReal value) /* RECON: unverified */ { return value; }
+inline QueryReal querySqrt(QueryReal value) /* RECON: unverified */ { return std::sqrt(value); }
+inline QueryReal queryAbs(QueryReal value) /* RECON: unverified */ { return std::fabs(value); }
+#elif defined(_MSC_VER) && !defined(BF2X87_CLIENT_FLOAT)
+ 
+ 
+typedef double QueryReal;
+inline QueryReal queryWide(float value) /* RECON: unverified */ { return static_cast<double>(value); }
+inline float queryStore(QueryReal value) /* RECON: unverified */ { return static_cast<float>(value); }
+inline QueryReal querySqrt(QueryReal value) /* RECON: unverified */ { return std::sqrt(value); }
+inline QueryReal queryAbs(QueryReal value) /* RECON: unverified */ { return std::fabs(value); }
+#else
+ 
+ 
+typedef float QueryReal;
+inline QueryReal queryWide(float value) /* RECON: unverified */ { return (value); }
+inline float queryStore(QueryReal value) /* RECON: unverified */ { return ((float)(value)); }
+inline QueryReal querySqrt(QueryReal value) /* RECON: unverified */ { return sqrtf(value); }
+inline QueryReal queryAbs(QueryReal value) /* RECON: unverified */ { return fabsf(value); }
+#endif
+
+inline QueryReal queryLengthSquared(const Vec3& value)
+/* RECON: unverified */ {
+    const QueryReal x = queryWide(value.x), y = queryWide(value.y), z = queryWide(value.z);
+    return (x * x + y * y) + z * z;
+}
+
+ 
+void normaliseQueryVector(Vec3& value, bool roundedDeviation = true)
+/* RECON: unverified */ {
+    QueryReal lengthSquared = queryLengthSquared(value);
+#if defined(_MSC_VER)
+    lengthSquared = queryWide(queryStore(lengthSquared));
+    (void)roundedDeviation;
+    const QueryReal deviation = lengthSquared - queryWide(1.0f);
+#else
+     
+     
+    const QueryReal deviation = roundedDeviation
+        ? queryWide(queryStore(lengthSquared - queryWide(1.0f)))
+        : lengthSquared - queryWide(1.0f);
+#endif
+     
+    if (!(queryAbs(deviation) < queryWide(FLT_EPSILON)))
+    {
+        if (!(queryAbs(lengthSquared) < queryWide(FLT_EPSILON)))
+        {
+            const QueryReal inverseLength = queryWide(1.0f) / querySqrt(lengthSquared);
+            value.x = queryStore(queryWide(value.x) * inverseLength);
+            value.y = queryStore(queryWide(value.y) * inverseLength);
+            value.z = queryStore(queryWide(value.z) * inverseLength);
+        }
+        else
+            value.x = value.y = value.z = 0.0f;
+    }
+}
+
+ 
+ 
+bool querySphereInterval(const Vec3& offset, const Vec3& direction, float radius,
+                          QueryReal& nearDistance, QueryReal& farDistance)
+/* RECON: unverified */ {
+    const QueryReal x = queryWide(offset.x), y = queryWide(offset.y), z = queryWide(offset.z);
+#if defined(_MSC_VER)
+     
+    const float doubled = queryStore(((z * queryWide(direction.z)
+        + y * queryWide(direction.y)) + x * queryWide(direction.x)) * queryWide(2.0f));
+    const QueryReal projection = queryWide(doubled);
+#else
+    const QueryReal dot = (y * queryWide(direction.y) + x * queryWide(direction.x))
+        + z * queryWide(direction.z);
+    const QueryReal projection = dot + dot;
+#endif
+    const QueryReal r = queryWide(radius);
+    const QueryReal discriminant = projection * projection
+        - queryWide(4.0f) * (((x * x + y * y) + z * z) - r * r);
+    if (!(discriminant > queryWide(0.0f)))
+        return false;
+    const QueryReal root = querySqrt(discriminant);
+    const QueryReal farValue = (root - projection) * queryWide(0.5f);
+    farDistance = queryWide(queryStore(farValue));
+    if (!(farValue > queryWide(0.0f)))
+        return false;
+    nearDistance = (-projection - root) * queryWide(0.5f);
+#if defined(_MSC_VER)
+    nearDistance = queryWide(queryStore(nearDistance));
+#endif
+    return true;
+}
+
+inline Vec3 queryPoint(const Vec3& from, const Vec3& direction, QueryReal distance)
+/* RECON: unverified */ {
+    const Vec3 result(
+        queryStore(queryWide(from.x) + queryWide(direction.x) * distance),
+        queryStore(queryWide(from.y) + queryWide(direction.y) * distance),
+        queryStore(queryWide(from.z) + queryWide(direction.z) * distance)
+    );
+    return result;
+}
+
+inline Vec3 queryClippedDelta(const Vec3& from, const Vec3& direction,
+                              QueryReal distance, const Vec3& clippedStart)
+/* RECON: unverified */ {
+#if defined(_MSC_VER)
+    const Vec3 end = queryPoint(from, direction, distance);
+    const Vec3 result( end.x - clippedStart.x, end.y - clippedStart.y, end.z - clippedStart.z );
+#else
+     
+    const Vec3 result(
+        queryStore((queryWide(from.x) + queryWide(direction.x) * distance) - queryWide(clippedStart.x)),
+        queryStore((queryWide(from.y) + queryWide(direction.y) * distance) - queryWide(clippedStart.y)),
+        queryStore((queryWide(from.z) + queryWide(direction.z) * distance) - queryWide(clippedStart.z))
+    );
+#endif
+    return result;
+}
+}  
+
+ 
+bool intersectPillWithObject(std::vector<Vec3>& hitPoints, std::vector<Vec3>& hitNormals,
+                             IObject* object, Vec3 from, Vec3 direction, float radius,
+                             float length, ObjectPredicator* predicator, int collisionLod)
+/* RECON: different 33:13673 */ {
+    const Vec3& position = object->getAbsolutePosition();
+    const Vec3 offset( from.x - position.x, from.y - position.y, from.z - position.z );
+    object->getPhysicBoundingRadius();
+    if (!predicator->predicate(object))
+        return false;
+    if (collisionLod == -1)
+        collisionLod = 0;
+    const bool hasLod = object->hasCollisionLod(collisionLod);
+    const bool soldier = object->getTemplate()->getClassID() == CID_SoldierTemplate;
+    if (!hasLod && !soldier)
+        return false;
+
+    QueryReal nearDistance, farDistance;
+    const float objectRadius = object->getPhysicBoundingRadius();
+    if (!querySphereInterval(offset, direction, objectRadius, nearDistance, farDistance))
+        return false;
+    if (!(nearDistance < queryWide(length)) || !(farDistance > queryWide(0.0f)))
+        return false;
+    if (nearDistance < queryWide(0.0f)) nearDistance = queryWide(0.0f);
+    if (farDistance > queryWide(length)) farDistance = queryWide(length);
+    if (nearDistance == farDistance)
+        return false;
+    const Vec3 clippedStart = nearDistance > queryWide(0.0f)
+        ? queryPoint(from, direction, nearDistance) : from;
+    const Vec3 clippedDelta = queryClippedDelta(from, direction, farDistance, clippedStart);
+    std::vector<float> planeDistances;
+    std::vector<float> alongDistances;
+#if defined(_MSC_VER)
+     
+    ICollisionMesh* const mesh = static_cast<ICollisionMesh*>(
+        object_detail::LayoutAccess::collisionMesh(object));
+#endif
+    const Mat4& inverse = object->getInvAbsoluteTransformation();
+    const Mat4& absolute = object->getAbsoluteTransformation();
+#if !defined(_MSC_VER)
+    ICollisionMesh* const mesh = static_cast<ICollisionMesh*>(
+        object_detail::LayoutAccess::collisionMesh(object));
+#endif
+    return mesh->getDistanceToSphere(collisionLod, true, absolute, inverse, clippedStart,
+        clippedDelta, radius, hitNormals, hitPoints, planeDistances, alongDistances, 0);
+}
+
+ 
+ 
+bool ObjectManager::intersectPill(std::vector<Vec3>& hitPoints, std::vector<Vec3>& hitNormals,
+                                  const Vec3& from, const Vec3& direction, float radius,
+                                  ObjectPredicator* predicator, bool includeDynamic)
+/* RECON: different 33:17694 */ {
+    if (!predicator)
+        return false;
+    const float length = queryStore(querySqrt(queryLengthSquared(direction)));
+    if (length == 0.0f)
+        return false;
+    const QueryReal inverseLength = queryWide(1.0f) / queryWide(length);
+    const Vec3 unit( queryStore(queryWide(direction.x) * inverseLength),
+                        queryStore(queryWide(direction.y) * inverseLength),
+                        queryStore(queryWide(direction.z) * inverseLength) );
+    m_lineCandidates.resize(0);
+    m_gridCuller->getObjects(from, direction, m_lineCandidates);
+    if (includeDynamic)
+        m_quadTreeCuller->getObjects(from, direction, m_lineCandidates);
+    if (m_lineCandidates.empty())
+        return false;
+
+    const bool includeChildren = (predicator->getFlags() & 0x01000000u) == 0;
+    m_objectTempVector.resize(0);
+    const __typeof__(m_lineCandidates.end()) end = m_lineCandidates.end();
+    for (__typeof__(m_lineCandidates.begin()) it = m_lineCandidates.begin(); it != end; ++it)
+    {
+        IObject* const object = it->second;
+        if (object)
+        {
+            m_objectTempVector.push_back(object);
+            if (includeChildren)
+                _getChildren(object, predicator->getFlags(), m_objectTempVector);
+        }
+    }
+    const __typeof__(m_objectTempVector.end()) objectsEnd = m_objectTempVector.end();
+    for (__typeof__(m_objectTempVector.begin()) it = m_objectTempVector.begin(); it != objectsEnd; ++it)
+        intersectPillWithObject(hitPoints, hitNormals, *it, from, unit, radius, length,
+                                predicator, m_overrideLineTestLod);
+    m_lineCandidates.resize(0);
+    return true;
+}
+
+ 
+namespace {
+struct LineCandidateLess
+{
+    bool operator()(const std::pair<float, IObject*>& a, const std::pair<float, IObject*>& b) const
+    /* RECON: unverified */ {
+        return a.first < b.first;
+    }
+};
+}
+
+bool ObjectManager::intersectLineWithSpheres(IObject*& hitObject, Vec3& hitPoint, Vec3& hitNormal,
+                                             int& hitPart, const Vec3& from, const Vec3& direction,
+                                             ObjectPredicator* include, ObjectPredicator* stop,
+                                             float probabilityScale)
+/* RECON: different 33:13280 */ {
+    (void)hitPart;
+    m_objectTempVector.resize(0);
+    const Vec3 origin = from;
+#if !defined(_MSC_VER)
+     
+    Vec3 unusedUnit = direction;
+    normaliseQueryVector(unusedUnit);
+#endif
+    m_lineCandidates.resize(0);
+    m_gridCuller->getObjects(origin, direction, m_lineCandidates);
+    m_quadTreeCuller->getObjects(origin, direction, m_lineCandidates);
+    std::sort(m_lineCandidates.begin(), m_lineCandidates.end(), LineCandidateLess());
+    if (m_lineCandidates.empty())
+        return false;
+    hitObject = 0;
+    Vec3 unit = direction;
+    normaliseQueryVector(unit);
+    std::vector<IObject*> objects;
+    for (__typeof__(m_lineCandidates.begin()) it = m_lineCandidates.begin(); it != m_lineCandidates.end(); ++it)
+    {
+        objects.resize(0);
+        IObject* const object = it->second;
+        if (include && (include->getFlags() & 0x01000000u) != 0)
+        {
+            if (include->predicate(object)) objects.push_back(object);
+        }
+        else
+            getChilds(object, objects, include, stop);
+        for (__typeof__(objects.begin()) child = objects.begin(); child != objects.end(); ++child)
+        {
+            IObject* const candidate = *child;
+            const float radius = candidate->getPhysicBoundingRadius();
+            if (radius <= 0.0f)
+                continue;
+            const Vec3& position = candidate->getAbsolutePosition();
+             
+             
+            QueryReal offsetX = queryWide(position.x) - queryWide(direction.x);
+            QueryReal offsetY = queryWide(position.y) - queryWide(direction.y);
+            QueryReal offsetZ = queryWide(position.z) - queryWide(direction.z);
+            const Vec3 offset( queryStore(offsetX), queryStore(offsetY), queryStore(offsetZ) );
+#if defined(_MSC_VER)
+             
+            offsetX = queryWide(offset.x);
+            offsetY = queryWide(offset.y);
+            offsetZ = queryWide(offset.z);
+#endif
+            const QueryReal projection = (offsetY * queryWide(direction.y)
+                + offsetZ * queryWide(direction.z)) + offsetX * queryWide(direction.x);
+            const QueryReal x = queryWide(unit.x) * projection;
+            const QueryReal y = queryWide(unit.y) * projection;
+            const QueryReal z = queryWide(unit.z) * projection;
+            const QueryReal ratio = ((z * z + y * y) + x * x)
+                / (queryWide(radius) * queryWide(radius));
+            if (!(ratio < queryWide(1.0f)))
+                continue;
+            QueryReal threshold = ((queryWide(1.0f) - ratio) * queryWide(0.75f)
+                + queryWide(0.25f)) * queryWide(probabilityScale);
+#if defined(_MSC_VER)
+             
+            threshold = queryWide(queryStore(threshold));
+#endif
+            const unsigned int random = Rand.getRaw();
+            const float sample = static_cast<float>(((random >> 7) | 1u) + 1u);
+            if (!(queryWide(sample) * queryWide(5.9604644775390625e-8f) > threshold))
+                continue;
+            hitObject = candidate;
+            hitPoint = candidate->getAbsolutePosition();
+            hitNormal=Vec3( -offset.x, -offset.y, -offset.z );
+            normaliseQueryVector(hitNormal, false);
+            const float normalX = hitNormal.x;
+            hitNormal.x = -hitNormal.z;
+            hitNormal.z = normalX;
+            return true;
+        }
+    }
+    return false;
+}
+
+ 
+ 
+bool ObjectManager::raycast(const Vec3& from, const Vec3& direction, ObjectPredicator* include,
+                            ObjectPredicator* stop, unsigned int* outPart)
+/* RECON: different 33:67994 */ {
+    (void)outPart;
+    const Vec3 origin = from;
+    const float length = queryStore(querySqrt(queryLengthSquared(direction)));
+    if (length == 0.0f)
+        return false;
+    const QueryReal inverseLength = queryWide(1.0f) / queryWide(length);
+    const Vec3 unit( queryStore(queryWide(direction.x) * inverseLength),
+                        queryStore(queryWide(direction.y) * inverseLength),
+                        queryStore(queryWide(direction.z) * inverseLength) );
+    m_lineCandidates.resize(0);
+    m_gridCuller->getObjects(origin, direction, m_lineCandidates);
+    m_quadTreeCuller->getObjects(origin, direction, m_lineCandidates);
+    if (m_lineCandidates.empty())
+        return false;
+    Vec3 clippedStart( 0.0f, 0.0f, 0.0f );
+    Vec3 normal( 0.0f, 0.0f, 0.0f );
+    Vec3 point( 0.0f, 0.0f, 0.0f );
+    float planeDistance, alongDistance;
+    std::vector<IObject*> objects;
+    for (__typeof__(m_lineCandidates.begin()) it = m_lineCandidates.begin(); it != m_lineCandidates.end(); ++it)
+    {
+        objects.resize(0);
+        IObject* const object = it->second;
+        if (include && (include->getFlags() & 0x01000000u) != 0)
+        {
+            if (include->predicate(object)) objects.push_back(object);
+        }
+        else
+            getChilds(object, objects, include, stop);
+        for (__typeof__(objects.begin()) child = objects.begin(); child != objects.end(); ++child)
+        {
+            IObject* const candidate = *child;
+            if (!candidate->hasCollisionLod(0))
+                continue;
+            ICollisionMesh* const mesh = static_cast<ICollisionMesh*>(
+                object_detail::LayoutAccess::collisionMesh(candidate));
+            const Vec3& position = candidate->getAbsolutePosition();
+            const Vec3 offset( from.x - position.x, from.y - position.y, from.z - position.z );
+            QueryReal nearDistance, farDistance;
+            const float radius = candidate->getVisualBoundingRadius();
+            if (!querySphereInterval(offset, unit, radius, nearDistance, farDistance)
+                || !(nearDistance < queryWide(length)) || !(farDistance > queryWide(0.0f)))
+                continue;
+            if (nearDistance < queryWide(0.0f)) nearDistance = queryWide(0.0f);
+            if (farDistance > queryWide(length)) farDistance = queryWide(length);
+            if (nearDistance == farDistance)
+                continue;
+            clippedStart = nearDistance > queryWide(0.0f) ? queryPoint(from, unit, nearDistance) : from;
+            const Vec3 delta = queryClippedDelta(from, unit, farDistance, clippedStart);
+            const Mat4& inverse = candidate->getInvAbsoluteTransformation();
+            const Mat4& absolute = candidate->getAbsoluteTransformation();
+            if (mesh->getDistance(0, false, absolute, inverse, clippedStart, delta,
+                                  normal, point, planeDistance, alongDistance, 0, 0, true, false))
+            {
+                m_lineCandidates.resize(0);
+                return true;
+            }
+        }
+    }
+    m_lineCandidates.resize(0);
+    return false;
+}
+
+std::vector<IObject*>& ObjectManager::getObjectTempVector() /* RECON: different 33:22819 */ { return m_objectTempVector; }
+
+ 
+ 
+void ObjectManager::destroyObject(IObject* object)
+/* RECON: different 33:58907 */ {
+    typedef object_detail::LayoutAccess L;
+
+    if (!object)
+        return;
+
+    if (object->queryInterface(IID_ISoldier))
+    {
+        IPlayerControlObject* pco = 0;
+        for (IObject* o = L::parent(object); o; o = L::parent(o))
+        {
+            pco = static_cast<IPlayerControlObject*>(o->queryInterface(IID_IPlayerControlObject));
+            if (pco)
+                break;
+        }
+        if (pco)
+            pco->removeChildVehicle(object);                                 
+    }
+
+    if (!object->getObjectCacheID())
+    {
+        object->destroy(true);                                               
+        return;
+    }
+
+    IObject* parent = L::parent(object);
+    if (parent)
+    {
+        if (parent->getObjectCacheID() == object->getObjectCacheID())
+            return;
+        parent->removeChild(object);                                         
+    }
+
+    if ((L::flags(object) & 0x20u) == 0)
+    {
+        ISoldier* soldier = static_cast<ISoldier*>(object->queryInterface(IID_ISoldier));
+        if (soldier && soldier->getKit())
+        {
+             
+#if defined(_MSC_VER)
+            __debugbreak();
+#else
+            std::abort();
+#endif
+        }
+        removeObjectFromGrid(object);                                        
+        if (object->getNetworkable())
+            eventManager->postEvent(ECNetwork, 17, object, 0.0f);            
+        object->setObjectInDestroyList(true);                                
+        m_currentDestroyList->push_back(object);
+    }
+}
+ 
+IObject* ObjectManager::getObjectFromNameHash(const std::string& name)
+/* RECON: different 33:53819 */ {
+    IObject* object = 0;
+    m_nameHashes.get(name, object);                           
+    return object;
+}
+void ObjectManager::refreshGridObject(IObject* object)
+/* RECON: different 33:25322 */ {
+    if (!objectPendingGridUpdate(object))
+    {
+        objectPendingGridUpdate(object) = 1;
+        m_objectsToUpdateInGrid.push_back(object->getWeakPtr());
+    }
+}
+ 
+IObject* ObjectManager::getRegisteredObject(int id)
+/* RECON: different 33:24120 */ {
+    const __typeof__(m_allRegisteredObjects.find(static_cast<unsigned int>(id))) found = m_allRegisteredObjects.find(static_cast<unsigned int>(id));
+    return found == m_allRegisteredObjects.end() ? 0 : found->second;
+}
+ 
+ 
+ 
+ 
+ 
+void ObjectManager::deleteAllRegisteredObjects()
+/* RECON: different 33:16418 */ {
+    m_clientUpdateTick    = 0;                                            
+    m_deletingAllObjects  = true;                                         
+
+    for (std::map<unsigned int, IObject*>::iterator it = m_allRegisteredObjects.begin();
+         it != m_allRegisteredObjects.end(); ++it)
+    {
+        IObject* const object = it->second;
+        if (object && object->getObjectCacheID())                         
+            destroyObject(object);                                        
+    }
+    destroyObjects();                                                     
+    m_objectCache->deleteAll();                                           
+    destroyObjects();
+
+    for (std::map<unsigned int, IObject*>::iterator it = m_allRegisteredObjects.begin();
+         it != m_allRegisteredObjects.end(); ++it)
+    {
+        IObject* const object = it->second;
+        if (object)
+        {
+            IObject* const parent = object_detail::LayoutAccess::parent(object);    
+            if (parent)
+                parent->removeChild(object);                              
+        }
+    }
+
+    for (std::map<unsigned int, IObject*>::iterator it = m_allRegisteredObjects.begin();
+         it != m_allRegisteredObjects.end(); ++it)
+    {
+        IObject* const object = it->second;
+        if (!object->isObjectDestroyed())                                 
+        {
+            if (object_detail::LayoutAccess::parent(object))
+                Debug(DEBUGTYPE_6, "Scene/Object/ObjectManager.cpp", 574)
+                    << "hierarchy error: object still has a parent while deleting all registered objects";
+            object->forceDestroy();                                       
+        }
+    }
+    destroyObjects();
+
+    if (!m_allRegisteredObjects.empty())                                  
+        std::abort();
+
+    m_nameHashes.clear();                                                 
+
+    if (!m_updateObjects.empty() || !m_frameUpdateObjects.empty())        
+        std::abort();
+
+    m_objectsToUpdateInGrid.resize(0);                                    
+
+    if (m_gridCuller)                                                     
+        m_gridCuller->clear();                                            
+    if ((m_quadTreeCuller && m_quadTreeCuller->getNumberOfObjects())
+        || (m_noCollisionGridCuller && m_noCollisionGridCuller->getNumberOfObjects())
+        || (m_noCollisionQuadTreeCuller
+            && m_noCollisionQuadTreeCuller->getNumberOfObjects())
+        || (m_latencyCompensationCuller
+            && m_latencyCompensationCuller->getNumberOfObjects()))
+        std::abort();
+
+    m_deletingAllObjects  = false;                                        
+    m_newId               = 0;                                            
+    m_activeObject        = 0;                                            
+    m_gridCullerOptimized = false;                                        
+}
+ 
+ 
+void ObjectManager::addObjectToNameHash(IObject* object)
+/* RECON: different 33:56912 */ {
+    const std::string& name = object->getName();                          
+    const unsigned int bucket = m_nameHashes.bucketOf(name);
+    if (!m_nameHashes.exists(name, bucket))
+        m_nameHashes.insert(name, object, bucket);
+}
+
+void ObjectManager::removeObjectFromNameHash(IObject* object)
+/* RECON: different 33:50927 */ {
+    m_nameHashes.remove(object->getName());                               
+}
+ 
+ 
+void ObjectManager::addObjectToFrameUpdate(IObject* object)
+/* RECON: different 33:60484 */ {
+    if (m_inFrameUpdate)
+    {
+        m_frameUpdateAddList.push_back(object);
+        return;
+    }
+    m_frameUpdateObjects[object->getObjectId()] = object;
+}
+
+void ObjectManager::removeObjectFromFrameUpdate(IObject* object)
+/* RECON: different 33:46455 */ {
+    if (m_inFrameUpdate)
+    {
+        m_frameUpdateRemoveList.push_back(object);
+        return;
+    }
+    m_frameUpdateObjects.erase(object->getObjectId());
+}
+void ObjectManager::addObjectToGrid(IObject* object)
+/* RECON: different 33:30715 */ {
+    if ((object->getFlags() & 0x01000000) == 0)
+    {
+        Debug(DEBUGTYPE_6, "Scene/Object/ObjectManager.cpp", 1285, __FUNCTION__)
+            << "Tried to add a non root parent object to the grid: "
+            << object->getTemplate()->getName();
+    }
+    refreshGridObject(object);
+}
+ 
+ 
+ 
+void ObjectManager::getCameraInfo(Mat4* transform, float* farPlane, float* viewDistance)
+/* RECON: different 33:48771 */ {
+#if DEDICATED
+    if (transform)
+        *transform = Mat4::getIdentity();
+    if (farPlane)
+        *farPlane = 1.0f;
+    if (viewDistance)
+        *viewDistance = 1.0f;
+#else
+    if (transform)
+        *transform = *static_cast<dx9rend::IRenderer*>(::dice::hfe::g_renderer)
+                          ->getRenderView()->getViewMatrixPtr();                  
+    if (farPlane)
+        *farPlane = static_cast<dx9rend::IRenderer*>(::dice::hfe::g_renderer)
+                        ->getRenderView()->getFarPlane();                          
+    if (viewDistance)
+    {
+        const float fov = static_cast<dx9rend::IRenderer*>(::dice::hfe::g_renderer)
+                              ->getRenderView()->getFov();                         
+        *viewDistance = static_cast<dx9rend::IRenderer*>(::dice::hfe::g_renderer)
+                            ->getRenderView()->getFarPlane() / fov;               
+    }
+#endif
+}
+
+ 
+ 
+ 
+namespace {
+float* const g_cullHandleUpdateOnClientFactor =
+    Vars::getFloat("objectManager-cullHandleUpdateOnClientFactor", 0.5f);    
+}  
+
+void ObjectManager::addObjectToUpdate(IObject* object)
+/* RECON: different 33:35553 */ {
+    m_updateObjects[object->getObjectId()] = object;              
+}
+
+void ObjectManager::removeObjectFromUpdate(IObject* object)
+/* RECON: different 33:57864 */ {
+    if (m_isUpdatingObjects)
+    {
+        m_removeFromUpdateList.push_back(object);
+        return;
+    }
+    m_updateObjects.erase(object->getObjectId());
+}
+
+void ObjectManager::updateObjects(float deltaTime, UpdateFreqencyType type, unsigned int flags)
+/* RECON: different 33:56060 */ {
+    typedef object_detail::LayoutAccess L;
+    m_isUpdatingObjects = true;
+    if (gameLogic && gameLogic->isServer())
+    {
+        for (std::map<unsigned int, IObject*>::iterator it = m_updateObjects.begin();
+             it != m_updateObjects.end(); )
+        {
+            std::map<unsigned int, IObject*>::iterator next = it;
+            ++next;                                              
+            IObject* object = it->second;
+            if (!(L::flags(object) & 1u) && object->getUpdateFrequencyType() == type)
+                object->handleUpdate(deltaTime, flags);          
+            it = next;
+        }
+    }
+    else
+    {
+        const unsigned int tick = WorldPref::getTickCount();
+        Mat4 camera = Mat4::getIdentity();
+        float viewDistance = 0.0f;
+        getCameraInfo(&camera, 0, &viewDistance);                
+        float radius = *g_cullHandleUpdateOnClientFactor * viewDistance;
+        if (radius >= 200.0f)
+        {
+            if (radius > 2000.0f)
+                radius = 2000.0f;
+        }
+        else
+            radius = 200.0f;
+        const float radiusSq = radius * radius;
+        for (std::map<unsigned int, IObject*>::iterator it = m_updateObjects.begin();
+             it != m_updateObjects.end(); )
+        {
+            std::map<unsigned int, IObject*>::iterator next = it;
+            ++next;
+            IObject* object = it->second;
+            if (!(L::flags(object) & 1u) && object->getUpdateFrequencyType() == type)
+            {
+                const unsigned int cid = object->getTemplate()->getClassID();
+                const Vec3& p = object->getAbsolutePosition();
+                const float dx = camera.m[12] - p.x;
+                const float dy = camera.m[13] - p.y;
+                const float dz = camera.m[14] - p.z;
+                if (radiusSq > dy * dy + dx * dx + dz * dz
+                    || cid == CID_EngineTemplate
+                    || cid == CID_GenericFireArmTemplate
+                    || cid == CID_EffectBundleTemplate
+                    || cid == CID_AirDraftEffectBundleTemplate
+                    || cid == CID_WheelEffectBundleTemplate
+                    || tick >= m_clientUpdateTick)
+                {
+                    object->handleUpdate(deltaTime, flags);
+                }
+            }
+            it = next;
+        }
+        if (tick >= m_clientUpdateTick)
+            m_clientUpdateTick = tick + 15;
+    }
+    m_isUpdatingObjects = false;
+    for (unsigned int i = 0; i < m_removeFromUpdateList.size(); ++i)
+        removeObjectFromUpdate(m_removeFromUpdateList[i]);       
+    m_removeFromUpdateList.resize(0);
+    destroyObjects();                                            
+    checkMessages(deltaTime);
+}
+
+ 
+ 
+ 
+void ObjectManager::addObjectToDestroyList(IObject* object)
+/* RECON: different 33:28337 */ {
+    if ((object_detail::LayoutAccess::flags(object) & 0x20u) != 0
+        || object->getObjectCacheID() != 0
+        || !object->isObjectDestroyed())
+        std::abort();
+    object->setObjectInDestroyList(true);
+    m_currentDestroyList->push_back(object);
+}
+
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+void ObjectManager::destroyObjects()
+/* RECON: different 33:62020 */ {
+    std::vector<IObject*>* list = m_currentDestroyList;
+    if (list->empty())
+        return;
+    m_destroyListIndex = (m_destroyListIndex + 1) % 2;
+    m_currentDestroyList = &m_destroyLists[m_destroyListIndex];
+    for (unsigned int i = 0; i < list->size(); ++i)
+    {
+        IObject* object = (*list)[i];
+        if ((object_detail::LayoutAccess::flags(object) & 0x200u) != 0)
+        {
+            if (object->getObjectCacheID())
+            {
+                unsigned int networkableId = 0;
+                if (object->getNetworkable())
+                    networkableId = object->getNetworkable()->m_networkableId;    
+                m_objectCache->pushObject(object, networkableId);    
+            }
+            else
+            {
+                object->destroyObject();                         
+            }
+            if (m_activeObject == object)
+                m_activeObject = 0;
+        }
+    }
+    list->resize(0);
+    destroyObjects();                                            
+}
+
+ 
+ 
+ 
+void ObjectManager::postMessage(IObject* to, TemplateMessage message, float delay)
+/* RECON: different 33:36181 */ {
+    if (!to)
+        Debug(DEBUGTYPE_6, "Scene/Object/ObjectManager.cpp", 3137, "")
+            << "trying to postMessage to NULL object";
+    if (to->isObjectDestroyed())
+        return;
+    const double due = m_lastMessageCheckTime + delay;
+    std::list<Message>::iterator pos = m_messages.begin();
+    while (pos != m_messages.end() && !(pos->time > due))
+        ++pos;
+    Message entry;
+    entry.time = due;
+    entry.target = to->getWeakPtr();
+    entry.message = message;
+    m_messages.insert(pos, entry);
+}
+
+ 
+void ObjectManager::removeAllMessagesTo(IObject* to)
+/* RECON: different 33:16821 */ {
+    for (std::list<Message>::iterator it = m_messages.begin(); it != m_messages.end(); )
+    {
+        IObject* const target = it->target.get();
+        if (!target || target == to)
+            m_messages.erase(it++);
+        else
+            ++it;
+    }
+}
+
+ 
+void ObjectManager::checkMessages(float deltaTime)
+/* RECON: different 33:62182 */ {
+    m_lastMessageCheckTime += deltaTime;
+    while (!m_messages.empty())
+    {
+        Message& front = m_messages.front();
+        IObject* target = front.target.get();
+        if (!target)
+        {
+            m_messages.erase(m_messages.begin());
+            continue;
+        }
+        if (front.time > m_lastMessageCheckTime)
+            return;
+        const TemplateMessage message = front.message;
+        m_messages.erase(m_messages.begin());
+        target->handleMessage(message, 0, false);                
+    }
+}
+
+ 
+ 
+ 
+namespace {
+bool g_checkObjectCacheDisabledVariable = true;    
+bool g_objectCacheDisabled = false;                
+}  
+
+ 
+IObject* ObjectManager::createObject(const IObjectTemplate* objectTemplate, unsigned int id, const Mat4* transform)
+/* RECON: different 33:43512 */ {
+    if (!objectTemplate)
+    {
+#if defined(_MSC_VER)
+        __debugbreak();  
+#else
+        std::abort();
+#endif
+    }
+    bool useCache = ObjectTemplate::getIsPreCaching() == false;
+    if (g_checkObjectCacheDisabledVariable)
+    {
+        g_checkObjectCacheDisabledVariable = false;
+        const bool defaultTrue = true;
+        if (!settings->boolGet(std::string("GSUseObjectCache"), defaultTrue))    
+            g_objectCacheDisabled = true;
+    }
+    if (g_objectCacheDisabled)
+        useCache = false;
+    if (objectTemplate->getClassID() == CID_OverheadCameraTemplate
+        || objectTemplate->getClassID() == CID_ZiplineTemplate
+        || objectTemplate->getClassID() == CID_GrapplingHookRopeTemplate)
+        useCache = false;
+
+     
+    IObject* object = 0;
+    if (useCache)
+        object = m_objectCache->popObject(objectTemplate, id, transform);
+    if (!object)
+    {
+        object = objectTemplate->createObject();                                
+        if (object)
+        {
+            if (transform)
+                object->setAbsoluteTransformation(*transform);                  
+            object->init();                                                     
+            if (useCache)
+                m_objectCache->markObjectAsCreatedInCache(object);
+        }
+    }
+    return object;
+}
+
+ 
+ 
+ 
+namespace {
+struct StatInfo {
+    unsigned int total;
+    unsigned int on;
+    unsigned int root;
+    unsigned int grid;
+    unsigned int updating;
+    unsigned int frameUpdating;
+    unsigned int networked;
+    unsigned int physics;
+    unsigned int sleeping;
+};
+}
+
+void ObjectManager::drawStats()
+/* RECON: different 33:11972 */ {
+    geom::IDebugTextWriter* const writer = static_cast<geom::IDebugTextWriter*>(
+        classManager->getSingleton("DebugTextWriterFixed"));
+    if (!writer)
+        return;
+    if (m_drawStats == 1)
+    {
+        const unsigned int registered = static_cast<unsigned int>(m_allRegisteredObjects.size());
+        const unsigned int updating = static_cast<unsigned int>(m_updateObjects.size());
+        const unsigned int frameUpdating = static_cast<unsigned int>(m_frameUpdateObjects.size());
+        const unsigned int referenced = static_cast<unsigned int>(m_objectsToUpdateInGrid.size());
+        const int noCollisionDynamic = m_noCollisionQuadTreeCuller->getNumberOfObjects();
+        const int noCollision = m_noCollisionGridCuller->getNumberOfObjects();
+        const int dynamic = m_gridCuller->getNumberOfObjects();
+        const int quad = m_quadTreeCuller->getNumberOfObjects();
+        writer->queueText(10, 20, formatString(
+            "ObjManStats. %d Upd:%d FUpd:%d Ref:%d DynC:%d NoColC:%d NoColDynC:%d LatC:%d",
+            registered, updating, frameUpdating, referenced, quad, dynamic, noCollision, noCollisionDynamic), 0);
+
+        std::map<unsigned int, StatInfo> stats;
+        unsigned int width = 0;
+        for (__typeof__((m_allRegisteredObjects).begin()) ir3_7777=(m_allRegisteredObjects).begin(), er3_7777=(m_allRegisteredObjects).end(); ir3_7777!=er3_7777; ++ir3_7777) if (bool fr3_7777=false) {} else for (const __typeof__(*ir3_7777)& entry=*ir3_7777; !fr3_7777; fr3_7777=true)
+        {
+            IObject* const object = entry.second;
+            if ((object->getFlags() & 1u) != 0)
+                continue;
+            const unsigned int classId = object->getTemplate()->getClassID();
+            width = std::max(width, static_cast<unsigned int>(
+                objectTemplateManager->getClassNameFromTemplateClassID(classId).size()));
+            StatInfo& info = stats[classId];
+            ++info.total;
+            ++info.on;
+            if (object->getFlags() & 0x800u) ++info.updating;
+            if (object->getFlags() & 0x2000u) ++info.frameUpdating;
+            IPhysicsNode* const physics = static_cast<IPhysicsNode*>(object_detail::LayoutAccess::physicsNode(object));
+            if (physics)
+            {
+                ++info.physics;
+                if (physics->getIsSleeping()) ++info.sleeping;
+            }
+            if (object->getNetworkable()) ++info.networked;
+            if (!object->getParent()) ++info.root;
+            if (object->getGridCullerObject()) ++info.grid;
+        }
+        const int padding = -static_cast<int>(width + 2);
+        writer->queueText(10, 35, formatString(
+            "%*sTot  On   Root Grid Upd  FUpd Net  Phy  Sleep", padding, "Template name"), 0);
+        int y = 45;
+        for (__typeof__((stats).begin()) ir2_9036=(stats).begin(), er2_9036=(stats).end(); ir2_9036!=er2_9036; ++ir2_9036) if (bool fr2_9036=false) {} else for (const __typeof__(*ir2_9036)& entry=*ir2_9036; !fr2_9036; fr2_9036=true)
+        {
+            const StatInfo& info = entry.second;
+            const std::string& name = objectTemplateManager->getClassNameFromTemplateClassID(entry.first);
+            writer->queueText(10, y, formatString("%*s%-5u%-5u%-5u%-5u%-5u%-5u%-5u%-5u%-5u",
+                padding, name.c_str(), info.total, info.on, info.root, info.grid, info.updating,
+                info.frameUpdating, info.networked, info.physics, info.sleeping), 0);
+            y += 10;
+        }
+    }
+    if (m_drawStats == 2)
+    {
+        unsigned int cached = 0;
+        int x = 10, y = 35, row = 0, lastColumnY = 0;
+        for (__typeof__((m_objectCache->m_pools).begin()) ir1_9637=(m_objectCache->m_pools).begin(), er1_9637=(m_objectCache->m_pools).end(); ir1_9637!=er1_9637; ++ir1_9637) if (bool fr1_9637=false) {} else for (const __typeof__(*ir1_9637)& pool=*ir1_9637; !fr1_9637; fr1_9637=true)
+        {
+            std::string name = objectTemplateManager->getTemplate(pool.first)->getName();
+            if (name.size() > 15)
+                name = name.substr(0, 15);
+            const unsigned int count = static_cast<unsigned int>(pool.second.size());
+            writer->queueText(x, y, formatString("%-5u %s", count, name.c_str()), 0);
+            cached += count;
+            y += 10;
+            if (row > 50)
+            {
+                lastColumnY = y;
+                row = 0;
+                x += 200;
+                y = 35;
+            }
+            ++row;
+        }
+        unsigned int used = 0;
+        for (__typeof__((m_allRegisteredObjects).begin()) ir0_336=(m_allRegisteredObjects).begin(), er0_336=(m_allRegisteredObjects).end(); ir0_336!=er0_336; ++ir0_336) if (bool fr0_336=false) {} else for (const __typeof__(*ir0_336)& entry=*ir0_336; !fr0_336; fr0_336=true)
+        {
+            IObject* const object = entry.second;
+            const unsigned int id = object->getObjectCacheID();
+            if (id)
+            {
+                IObject* const parent = object->getParent();
+                if ((!parent || id != parent->getObjectCacheID()) && !(object->getFlags() & 0x20u))
+                    ++used;
+            }
+        }
+        writer->queueText(10, lastColumnY + 10,
+            formatString("Incache: %-10u Used:%-10u", cached, used), 0);
+    }
+}
+ 
+void ObjectManager::addObjectToCuller(IObject* object)
+/* RECON: different 33:21788 */ {
+    if (object->getGridCullerObject())
+    {
+#if defined(_MSC_VER)
+        __debugbreak();  
+#else
+        std::abort();
+#endif
+    }
+    if (object->isObjectDestroyed())
+        return;
+
+    const unsigned int flags = object->getFlags();
+    ICuller* culler = 0;
+    if ((flags & 0x100u) != 0)
+    {
+        if (!m_gridCullerOptimized && (flags & 8u) == 0)
+        {
+            culler = m_gridCuller;
+            if (hasNonIdentityScale(object))
+                setBoundRadiusIsDirty(object);
+        }
+        else
+        {
+            culler = m_quadTreeCuller;
+        }
+    }
+    else
+    {
+        if (!m_gridCullerOptimized && (flags & 8u) == 0)
+        {
+            culler = m_noCollisionGridCuller;
+            if (hasNonIdentityScale(object))
+                object->updateFlags(0x40000u, 0);
+        }
+        else
+        {
+            culler = m_noCollisionQuadTreeCuller;
+        }
+    }
+
+    const float visualRadius = object->getVisualBoundingRadius();
+    const Vec3 position = objectPosition(object);
+    object->setGridCullerObject(culler->createObject(position, visualRadius, object));
+
+    if (LatencyCompensation::m_isEnabled
+        && culler == m_quadTreeCuller
+        && (object->getNetworkable()
+            || object->queryInterface(IID_IPlayerControlObject)))
+    {
+        const float speed = objectSpeed(object);
+        const float latencyDistance = LatencyCompensation::getMaxLatency() * speed;
+        const float radius = object->getPhysicBoundingRadius() + latencyDistance + 0.5f;
+        const Vec3 latencyPosition = objectPosition(object);
+        object->setLatencyCullerObject(
+            m_latencyCompensationCuller->createObject(latencyPosition, radius, object));
+    }
+}
+
+ 
+void ObjectManager::updateObjectInCuller(IObject* object)
+/* RECON: different 33:45770 */ {
+    if (object->isObjectDestroyed())
+        return;
+
+    CullerObject* cullerObject = object->getGridCullerObject();
+    if (!cullerObject)
+    {
+#if defined(_MSC_VER)
+        __debugbreak();  
+#else
+        std::abort();
+#endif
+    }
+
+#if defined(_MSC_VER)
+     
+    const Mat4& transform = object->getAbsoluteTransformation();
+    const float visualRadius = object->getVisualBoundingRadius();
+    const Vec3 position( transform.m[12], transform.m[13], transform.m[14] );
+#else
+    const float visualRadius = object->getVisualBoundingRadius();
+    const Vec3 position = objectPosition(object);
+#endif
+    object->setGridCullerObject(cullerObject->updateObject(position, visualRadius));
+
+    CullerObject* latencyObject = object->getLatencyCullerObject();
+    if (latencyObject)
+    {
+        const float speed = objectSpeed(object);
+        const float latencyDistance = LatencyCompensation::getMaxLatency() * speed;
+        const float radius = object->getPhysicBoundingRadius() + latencyDistance + 0.5f;
+        const Vec3 latencyPosition = objectPosition(object);
+        object->setLatencyCullerObject(latencyObject->updateObject(latencyPosition, radius));
+    }
+}
+
+void ObjectManager::removeObjectFromCuller(IObject* object)
+{
+    objectPendingGridUpdate(object) = 0;
+
+    CullerObject* cullerObject = object->getLatencyCullerObject();
+    if (cullerObject)
+    {
+        cullerObject->destroyObject();
+        object->setLatencyCullerObject(0);
+    }
+
+    cullerObject = object->getGridCullerObject();
+    if (cullerObject)
+    {
+        cullerObject->destroyObject();
+        object->setGridCullerObject(0);
+    }
+}
+
+ 
+ 
+ 
+ObjectManager::~ObjectManager()
+/* RECON: different 33:16901 33:43590 33:58663 */ {
+    if (!m_allRegisteredObjects.empty()
+        || m_quadTreeCuller->getNumberOfObjects()
+        || m_noCollisionGridCuller->getNumberOfObjects()
+        || m_noCollisionQuadTreeCuller->getNumberOfObjects()
+        || m_latencyCompensationCuller->getNumberOfObjects())
+        std::abort();
+
+    if (m_objectCache)
+    {
+        m_objectCache->deleteAll();                     
+        delete m_objectCache;
+        m_objectCache = 0;
+    }
+
+    if ((m_gridCuller && m_gridCuller->release() != 0)
+        || (m_quadTreeCuller && m_quadTreeCuller->release() != 0)
+        || (m_noCollisionGridCuller && m_noCollisionGridCuller->release() != 0)
+        || (m_noCollisionQuadTreeCuller && m_noCollisionQuadTreeCuller->release() != 0)
+        || (m_latencyCompensationCuller && m_latencyCompensationCuller->release() != 0))
+        std::abort();
+}
+
+}  
+}  
+}  
+/* RECON: missing 33:15483 _ZNSt8_Rb_treeIjSt4pairIKjN4dice3hfe5world17objectManagerStat8StatInfoEESt10_Select1stIS7_ESt4lessIjESaIS7_EE9_M_insertEPSt18_Rb_tree_node_baseSF_RKS7_ */
+/* RECON: missing 33:16613 _ZSt13__adjust_heapIN9__gnu_cxx17__normal_iteratorIPSt4pairIfPN4dice3hfe5world7IObjectEESt6vectorIS8_SaIS8_EEEEiS8_NS5_24_GLOBAL__N_globalUseGrid21DistanceSortPredicateEEvT_T0_SH_T1_T2_ */
+/* RECON: missing 33:17250 _ZNSt8_Rb_treeIjSt4pairIKjPN4dice3hfe5world7IObjectEESt10_Select1stIS7_ESt4lessIjESaIS7_EEC1ERKSD_ */
+/* RECON: missing 33:17860 _ZSt16__insertion_sortIN9__gnu_cxx17__normal_iteratorIPSt4pairIfPN4dice3hfe5world7IObjectEESt6vectorIS8_SaIS8_EEEENS5_24_GLOBAL__N_globalUseGrid21DistanceSortPredicateEEvT_SG_T0_ */
+/* RECON: missing 33:18350 _ZNSt8_Rb_treeIjSt4pairIKjSt3mapIjPN4dice3hfe5world7IObjectESt4lessIjESaIS0_IS1_S7_EEEESt10_Select1stISD_ES9_SaISD_EE4findERS1_ */
+/* RECON: missing 33:21328 _ZSt25__unguarded_linear_insertIN9__gnu_cxx17__normal_iteratorIPSt4pairIfPN4dice3hfe5world7IObjectEESt6vectorIS8_SaIS8_EEEES8_NS5_24_GLOBAL__N_globalUseGrid21DistanceSortPredicateEEvT_T0_T1_ */
+/* RECON: missing 33:21340 _ZNSt6vectorIN4dice3hfe7WeakPtrINS1_5world7IObjectEEESaIS5_EE7reserveEj */
+/* RECON: missing 33:29696 _ZNSt8_Rb_treeIjSt4pairIKjN4dice3hfe5world17objectManagerStat8StatInfoEESt10_Select1stIS7_ESt4lessIjESaIS7_EE4findERS1_ */
+/* RECON: missing 33:31049 _ZNSt8_Rb_treeIjSt4pairIKjN4dice3hfe5world17objectManagerStat8StatInfoEESt10_Select1stIS7_ESt4lessIjESaIS7_EE13insert_uniqueERKS7_ */
+/* RECON: missing 33:36864 _ZSt16__introsort_loopIN9__gnu_cxx17__normal_iteratorIPSt4pairIfPN4dice3hfe5world7IObjectEESt6vectorIS8_SaIS8_EEEEiNS5_24_GLOBAL__N_globalUseGrid21DistanceSortPredicateEEvT_SG_T0_T1_ */
+/* RECON: missing 33:40241 _ZNSt8_Rb_treeIjSt4pairIKjN4dice3hfe5world17objectManagerStat8StatInfoEESt10_Select1stIS7_ESt4lessIjESaIS7_EE8_M_eraseEPSt13_Rb_tree_nodeIS7_E */
+/* RECON: missing 33:40402 _ZSt22__final_insertion_sortIN9__gnu_cxx17__normal_iteratorIPSt4pairIfPN4dice3hfe5world7IObjectEESt6vectorIS8_SaIS8_EEEENS5_24_GLOBAL__N_globalUseGrid21DistanceSortPredicateEEvT_SG_T0_ */
+/* RECON: missing 33:45087 _ZNSt8_Rb_treeIjSt4pairIKjSt3mapIjPN4dice3hfe5world7IObjectESt4lessIjESaIS0_IS1_S7_EEEESt10_Select1stISD_ES9_SaISD_EE9_M_insertEPSt18_Rb_tree_node_baseSJ_RKSD_ */
+/* RECON: missing 33:45486 _ZNSt8_Rb_treeIjSt4pairIKjSt3mapIjPN4dice3hfe5world7IObjectESt4lessIjESaIS0_IS1_S7_EEEESt10_Select1stISD_ES9_SaISD_EE13insert_uniqueERKSD_ */
+/* RECON: missing 33:54557 _ZSt21__unguarded_partitionIN9__gnu_cxx17__normal_iteratorIPSt4pairIfPN4dice3hfe5world7IObjectEESt6vectorIS8_SaIS8_EEEES8_NS5_24_GLOBAL__N_globalUseGrid21DistanceSortPredicateEET_SG_SG_T0_T1_ */
+/* RECON: missing 33:62789 _ZNSt6vectorISt4pairIfPN4dice3hfe5world7IObjectEESaIS6_EE7reserveEj */
+/* RECON: missing 33:64998 _ZSt12partial_sortIN9__gnu_cxx17__normal_iteratorIPSt4pairIfPN4dice3hfe5world7IObjectEESt6vectorIS8_SaIS8_EEEENS5_24_GLOBAL__N_globalUseGrid21DistanceSortPredicateEEvT_SG_SG_T0_ */
+/* RECON: missing 33:67227 _ZSt9sort_heapIN9__gnu_cxx17__normal_iteratorIPSt4pairIfPN4dice3hfe5world7IObjectEESt6vectorIS8_SaIS8_EEEENS5_24_GLOBAL__N_globalUseGrid21DistanceSortPredicateEEvT_SG_T0_ */
+/* RECON: missing 33:68262 _ZSt11__push_heapIN9__gnu_cxx17__normal_iteratorIPSt4pairIfPN4dice3hfe5world7IObjectEESt6vectorIS8_SaIS8_EEEEiS8_NS5_24_GLOBAL__N_globalUseGrid21DistanceSortPredicateEEvT_T0_SH_T1_T2_ */

@@ -1,0 +1,33 @@
+{
+  "edits": [
+    {
+      "new": "        const unsigned int pullbackComplete =\n            static_cast<unsigned int>(m_thrownTemplate->getPullbackTimeInTicks())\n            + m_pullbackStartedAtTick;\n",
+      "old": "        const unsigned int pullbackComplete =\n            m_pullbackStartedAtTick\n            + static_cast<unsigned int>(m_thrownTemplate->getPullbackTimeInTicks());\n"
+    },
+    {
+      "new": "    const unsigned int launchComplete =\n        static_cast<unsigned int>(m_thrownTemplate->getFireLaunchDelayInTicks())\n        + m_launchDelayStartedAtTick;\n    if (launchComplete <= static_cast<unsigned int>(WorldPref::getTickCount()))\n    {\n        if (setThrowState(static_cast<FireState>(4), false))\n            return true;\n    }\n    return false;\n}\n",
+      "old": "    const unsigned int launchComplete =\n        m_launchDelayStartedAtTick\n        + static_cast<unsigned int>(m_thrownTemplate->getFireLaunchDelayInTicks());\n    if (launchComplete > static_cast<unsigned int>(WorldPref::getTickCount()))\n        return false;\n    return setThrowState(static_cast<FireState>(4), false);\n}\n"
+    },
+    {
+      "new": "    const float soft = m_thrownTemplate->getFireLaunchDelaySoft();\n    float delay = m_thrownTemplate->getFireLaunchDelay();\n    if (!(delay > soft))\n        delay = soft;\n    return delay + m_thrownTemplate->getShowWeaponAfterReloadDelay();\n",
+      "old": "    float delay = m_thrownTemplate->getFireLaunchDelay();\n#if DEDICATED && !defined(_MSC_VER)\n     \n     \n    if (!(((delay))>((m_thrownTemplate->getFireLaunchDelaySoft()))))\n#else\n    if (delay <= m_thrownTemplate->getFireLaunchDelaySoft())\n#endif\n        delay = m_thrownTemplate->getFireLaunchDelaySoft();\n    return delay + m_thrownTemplate->getShowWeaponAfterReloadDelay();\n"
+    },
+    {
+      "new": "    if (classId == CID_ThrownFireCompTemplate)\n        return this;\n    return classId == CID_FireCompTemplate ? this : 0;\n",
+      "old": "    if (classId == CID_ThrownFireCompTemplate || classId == CID_FireCompTemplate)\n        return this;\n    return 0;\n"
+    },
+    {
+      "new": "    float delay = m_thrownTemplate->getFireLaunchDelay();\n    const float soft = m_thrownTemplate->getFireLaunchDelaySoft();\n    if (delay < soft)\n        delay = soft;\n    return delay + m_thrownTemplate->getShowWeaponAfterReloadDelay();\n",
+      "old": "    const float soft = m_thrownTemplate->getFireLaunchDelaySoft();\n    float delay = m_thrownTemplate->getFireLaunchDelay();\n    if (!(delay > soft))\n        delay = soft;\n    return delay + m_thrownTemplate->getShowWeaponAfterReloadDelay();\n"
+    },
+    {
+      "new": "        const unsigned int pullbackComplete =\n            m_pullbackStartedAtTick\n            + static_cast<unsigned int>(m_thrownTemplate->getPullbackTimeInTicks());\n",
+      "old": "        const unsigned int pullbackComplete =\n            static_cast<unsigned int>(m_thrownTemplate->getPullbackTimeInTicks())\n            + m_pullbackStartedAtTick;\n"
+    },
+    {
+      "new": "    const unsigned int launchComplete =\n        m_launchDelayStartedAtTick\n        + static_cast<unsigned int>(m_thrownTemplate->getFireLaunchDelayInTicks());\n",
+      "old": "    const unsigned int launchComplete =\n        static_cast<unsigned int>(m_thrownTemplate->getFireLaunchDelayInTicks())\n        + m_launchDelayStartedAtTick;\n"
+    }
+  ],
+  "version": 1
+}

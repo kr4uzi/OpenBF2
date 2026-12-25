@@ -11,6 +11,14 @@
     {
       "new": "    setParticleCollisionEffectName, kObjTemplFxConsoleTag)\n",
       "old": "    ([](const std::string& value) { activeParticle()->m_collisionEffectName = value; }), kObjTemplFxConsoleTag)\n"
+    },
+    {
+      "new": "static void setAirDraftEngineName(const std::string& value)\n{\n    activeAirDraft()->m_string2C0 = value;\n}\n\nBF2_CONSOLE_PROPERTY_FN_VALUE(engineName, std::string, activeAirDraft() != 0, activeAirDraft()->m_string2C0,\n    setAirDraftEngineName, kObjTemplFxConsoleTag)\n",
+      "old": "BF2_CONSOLE_PROPERTY_FN_VALUE(engineName, std::string, activeAirDraft() != 0, activeAirDraft()->m_string2C0,\n    ([](const std::string& value) { activeAirDraft()->m_string2C0 = value; }), kObjTemplFxConsoleTag)\n"
+    },
+    {
+      "new": "BF2_CONSOLE_OBJECT(\"Particles\", 2, 0)\n#define override\n#define noexcept\nBF2_EFFECT_ENABLE_BINDING()\nBF2_OLD_PARTICLES_ENABLE_BINDING()\n#undef noexcept\n#undef override\nnamespace {\n",
+      "old": "BF2_CONSOLE_OBJECT(\"Particles\", 2, 0)\nBF2_EFFECT_ENABLE_BINDING()\nBF2_OLD_PARTICLES_ENABLE_BINDING()\nnamespace {\n"
     }
   ],
   "version": 1

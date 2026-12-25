@@ -35,132 +35,6 @@ FileChangeManager::~FileChangeManager()
 
  
  
-void FileChangeManager::addRef()
-{
-    ++m_refCount;
-}
-
-
-int FileChangeManager::getRef()
-{
-    return m_refCount;
-}
-
- 
- 
-int FileChangeManager::release()
-/* RECON: different 33:40574 */ {
-    int count = m_refCount - 1;
-    bool last  = (m_refCount == 1);
-    m_refCount = count;
-
-    if (last && this)
-        delete this;
-
-    return count;
-}
-
- 
-void* FileChangeManager::queryInterface(unsigned int iid) const
-/* RECON: different 33:49353 */ {
-    FileChangeManager* self = const_cast<FileChangeManager*>(this);
-
-    if (iid == dice::hfe::IID_IBase || iid == IID_IFileChangeManager)
-        return static_cast<IFileChangeManager*>(self);
-
-    if (iid == IID_IDirectoryChangeListener)
-        return static_cast<IDirectoryChangeListener*>(self);
-
-    return 0;
-}
-
- 
-
- 
-void FileChangeManager::setEnable(bool enable)
-{
-    m_enable = enable;
-}
-
-
-bool FileChangeManager::getEnable()
-{
-    return m_enable;
-}
-
-
-void FileChangeManager::setDelayTime(float seconds)
-{
-    m_delayTime = seconds;
-}
-
-
-float FileChangeManager::getDelayTime()
-{
-    return m_delayTime;
-}
-
- 
-void FileChangeManager::update()
-/* RECON: unverified 33:58367 */ {
-    if (!m_enable)
-        return;
-
-    float now = static_cast<float>(g_system->getExactTime());
-
-    for (std::vector<DirChange>::iterator it = m_dirChanges.begin(); it != m_dirChanges.end(); ++it)
-    {
-        if (now > it->time + m_delayTime)
-        {
-            processChange(it->dir);
-            m_dirChanges.erase(it);
-            return;
-        }
-    }
-}
-
- 
- 
-void FileChangeManager::onDirectoryChange(const std::string& dir, bool  , unsigned int  )
-/* RECON: unverified 33:19974 */ {
-    if (m_dirChanges.size() > 10)                
-        return;
-
-    float now = static_cast<float>(g_system->getExactTime());
-
-    for (std::vector<DirChange>::iterator it = m_dirChanges.begin(); it != m_dirChanges.end(); ++it)
-    {
-        if (equalsIgnoreCase(it->dir, dir))
-        {
-            it->time = now;                      
-            return;
-        }
-    }
-
-    DirChange change;
-    change.dir  = dir;
-    change.time = now;
-    m_dirChanges.push_back(change);
-}
-
- 
-bool FileChangeManager::allowFileChange(const std::string&  )
-{
-    return true;
-}
-
- 
-
- 
- 
- 
- 
-void FileChangeManager::init()
-{
-    m_initialised = true;
-}
-
- 
 std::string FileChangeManager::addListener(IFileChangeListener* listener,
                                            const std::string&   fileName,
                                            unsigned int         userData)
@@ -202,8 +76,7 @@ std::string FileChangeManager::addListener(IFileChangeListener* listener,
     return full;
 }
 
- 
- 
+
 bool FileChangeManager::removeListener(IFileChangeListener* listener, const std::string& fileName)
 /* RECON: different 33:10656 */ {
     if (fileName.empty())
@@ -270,12 +143,12 @@ bool FileChangeManager::removeListener(IFileChangeListener* listener, const std:
 }
 
  
+ 
 bool FileChangeManager::removeListener(IFileChangeListener* listener)
 /* RECON: different 33:39955 */ {
     return removeListener(listener, std::string());
 }
 
- 
  
 void FileChangeManager::removeAll()
 /* RECON: different 33:38180 */ {
@@ -291,40 +164,61 @@ void FileChangeManager::removeAll()
 }
 
  
-bool FileChangeManager::addPath(const std::string& path)
-/* RECON: different 33:60591 */ {
-    for (std::vector<std::string>::iterator it = m_paths.begin(); it != m_paths.end(); ++it)
+
+ 
+void FileChangeManager::setDelayTime(float seconds)
+{
+    m_delayTime = seconds;
+}
+
+
+float FileChangeManager::getDelayTime()
+{
+    return m_delayTime;
+}
+
+
+void FileChangeManager::update()
+/* RECON: unverified 33:58367 */ {
+    if (!m_enable)
+        return;
+
+    float now = static_cast<float>(g_system->getExactTime());
+
+    for (std::vector<DirChange>::iterator it = m_dirChanges.begin(); it != m_dirChanges.end(); ++it)
     {
-        if (equalsIgnoreCase(*it, path))
-            return true;
+        if (now > it->time + m_delayTime)
+        {
+            processChange(it->dir);
+            m_dirChanges.erase(it);
+            return;
+        }
+    }
+}
+
+
+void FileChangeManager::onDirectoryChange(const std::string& dir, bool  , unsigned int  )
+/* RECON: different 33:19974 */ {
+    if (m_dirChanges.size() > 10)                
+        return;
+
+    float now = static_cast<float>(g_system->getExactTime());
+
+    for (std::vector<DirChange>::iterator it = m_dirChanges.begin(); it != m_dirChanges.end(); ++it)
+    {
+        if (equalsIgnoreCase(it->dir, dir))
+        {
+            it->time = now;                      
+            return;
+        }
     }
 
-    IFileSystem* base = fileManager->getBaseSystem();
-    IDirectoryChangeNotifier* notifier = static_cast<IDirectoryChangeNotifier*>(
-        base->queryInterface(IID_IDirectoryChangeNotifier));
-    if (!notifier)
-        return false;
-
-     
-    if (!notifier->addListener(this, path, false, 16))
-        return false;
-
-    m_paths.push_back(path);
-    return true;
+    DirChange change;
+    change.dir  = dir;
+    change.time = now;
+    m_dirChanges.push_back(change);
 }
 
- 
-long long FileChangeManager::getFileTime(const std::string& name)
-/* RECON: unverified 33:49959 */ {
-    FileInfo info;
-
-    if (fileManager->getFileInfo(name, info))
-        return *(long long*)&info.lastWriteTimeLow;
-
-    return 0;
-}
-
- 
  
 void FileChangeManager::processChange(const std::string& dir)
 /* RECON: different 33:28168 */ {
@@ -372,6 +266,112 @@ void FileChangeManager::processChange(const std::string& dir)
 
  
  
+void FileChangeManager::init()
+{
+    m_initialised = true;
+}
+
+ 
+bool FileChangeManager::addPath(const std::string& path)
+/* RECON: unverified 33:60591 */ {
+    for (std::vector<std::string>::iterator it = m_paths.begin(); it != m_paths.end(); ++it)
+    {
+        if (equalsIgnoreCase(*it, path))
+            return true;
+    }
+
+    IFileSystem* base = fileManager->getBaseSystem();
+    IDirectoryChangeNotifier* notifier = static_cast<IDirectoryChangeNotifier*>(
+        base->queryInterface(IID_IDirectoryChangeNotifier));
+    if (!notifier)
+        return false;
+
+     
+    if (!notifier->addListener(this, path, false, 16))
+        return false;
+
+    m_paths.push_back(path);
+    return true;
+}
+
+ 
+
+ 
+ 
+ 
+ 
+long long FileChangeManager::getFileTime(const std::string& name)
+/* RECON: unverified 33:49959 */ {
+    FileInfo info;
+
+    if (fileManager->getFileInfo(name, info))
+        return *(long long*)&info.lastWriteTimeLow;
+
+    return 0;
+}
+
+ 
+void FileChangeManager::setEnable(bool enable)
+{
+    m_enable = enable;
+}
+
+ 
+ 
+bool FileChangeManager::getEnable()
+{
+    return m_enable;
+}
+
+ 
+void FileChangeManager::addRef()
+{
+    ++m_refCount;
+}
+
+ 
+ 
+int FileChangeManager::getRef()
+{
+    return m_refCount;
+}
+
+ 
+int FileChangeManager::release()
+/* RECON: different 33:40574 */ {
+    int count = m_refCount - 1;
+    bool last  = (m_refCount == 1);
+    m_refCount = count;
+
+    if (last && this)
+        delete this;
+
+    return count;
+}
+
+ 
+void* FileChangeManager::queryInterface(unsigned int iid) const
+/* RECON: different 33:49353 */ {
+    FileChangeManager* self = const_cast<FileChangeManager*>(this);
+
+    if (iid == dice::hfe::IID_IBase || iid == IID_IFileChangeManager)
+        return static_cast<IFileChangeManager*>(self);
+
+    if (iid == IID_IDirectoryChangeListener)
+        return static_cast<IDirectoryChangeListener*>(self);
+
+    return 0;
+}
+
+ 
+ 
+bool FileChangeManager::allowFileChange(const std::string&  )
+{
+    return true;
+}
+
+ 
+ 
 IBase* FileChangeManager::create(unsigned int iid, IBase* outer)
 {
     if (outer)                                   
@@ -389,3 +389,4 @@ IBase* FileChangeManager::create(unsigned int iid, IBase* outer)
 }  
 }  
 }  
+static int stub_end(int*) /* RECON: stub */ { int a[40]; a[0] = 0; stub_end(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_end(a); } return x+y+z; }

@@ -1,0 +1,13 @@
+{
+  "edits": [
+    {
+      "new": "    m_rotationSpeed = 0.0f;                                                           \n    updateFlags(0x800u, 0u);\n    m_wheelSound.reset(new WheelSound(objectTemplate, this));\n}\n",
+      "old": "    m_rotationSpeed = 0.0f;                                                           \n    m_wheelSound = 0;                                                                 \n    updateFlags(0x800u, 0u);\n    WheelSound* sound = new WheelSound(objectTemplate, this);\n    if (sound != m_wheelSound)\n    {\n        if (m_wheelSound)\n            delete m_wheelSound;\n        m_wheelSound = sound;\n    }\n}\n"
+    },
+    {
+      "new": "Spring::~Spring()\n{\n}\n",
+      "old": "Spring::~Spring()\n{\n    if (m_wheelSound)\n        delete m_wheelSound;\n}\n"
+    }
+  ],
+  "version": 1
+}

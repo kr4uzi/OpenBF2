@@ -2607,7 +2607,7 @@ void PythonHost::fireTriggerEvent(RadiusTrigger& trigger, TriggerMode mode, worl
 
  
  
- 
+static int stub_99(int*) /* RECON: stub 33:12697 */ { int a[40]; stub_99(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_99(a); } return x+y+z; }  
 bool TemplatePredicator::predicate(world::IObject* object)
 {
      
@@ -2618,7 +2618,7 @@ unsigned int TemplatePredicator::getFlags() const     { return 0; }
 bool TemplatePredicator::performCulling(world::IObject*) { return true; }
 
 bool PCOPredicator::predicate(world::IObject* object)
-/* RECON: different 33:17624 */ {
+{
     if (!object->queryInterface(world::IID_IPlayerControlObject))
         return false;
 
@@ -2953,9 +2953,9 @@ bool PythonHost::exceptionOccured() const { return PyErr_Occurred() != 0; }
 void PythonHost::clearExceptions() { PyErr_Clear(); }
 
  
- 
+static int stub_112(int*) /* RECON: stub 33:49297 */ { int a[40]; a[0] = 0; a[1] = 0; stub_112(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_112(a); } return x+y+z; }  
 std::string PythonHost::getExceptionText() const
-/* RECON: different 33:11615 */ {
+{
     std::ostringstream out;
     m_data->m_captureStream = &out;                           
     PyErr_Print();
@@ -2966,4 +2966,5 @@ std::string PythonHost::getExceptionText() const
 }  
 }  
 }  
+static int stub_end(int*) /* RECON: stub 33:1193 */ { int a[40]; a[0] = 0; stub_end(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_end(a); } return x+y+z; }
 /* RECON: missing 33:40930 dice::hfe::world::ObjectPredicator::predicateSurface */

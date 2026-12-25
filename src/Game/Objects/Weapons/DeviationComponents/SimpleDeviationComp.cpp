@@ -66,14 +66,15 @@ void SimpleDeviationComp::updateComponent(float, unsigned int)
  
  
 void SimpleDeviationComp::updateDeviation(io::PlayerInput, bool, bool firing)
-/* RECON: different 33:31372 */ {
+{
     (void)getRootParent(m_initObject);
 
     if (!firing)
     {
-        const float sub = m_simpleTemplate->getFireDevSub();
-        m_fireDeviation = m_fireDeviation - sub;
-        if (m_fireDeviation < 0.0f)
+        float dev = m_fireDeviation;
+        dev -= m_simpleTemplate->getFireDevSub();
+        m_fireDeviation = dev;
+        if (dev < 0.0f)
             m_fireDeviation = 0.0f;
     }
 

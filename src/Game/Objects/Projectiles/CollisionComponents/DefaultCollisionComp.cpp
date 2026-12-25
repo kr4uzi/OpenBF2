@@ -57,9 +57,33 @@ DefaultCollisionComp::DefaultCollisionComp(DefaultCollisionCompTemplate* objectT
  
 DefaultCollisionComp::~DefaultCollisionComp() /* RECON: different 33:22780 33:27386 33:57773 */ {}
 
+bool DefaultCollisionComp::hasCollisionEffect() const
+{
+    return m_template->getHasCollisionEffect();
+}
+int DefaultCollisionComp::getDefaultCollisionType(int collisionType) const
+/* RECON: unverified 33:50015 */ {
+    if (!m_template->getIsBouncing())
+        return 0;
+
+    Material* const material =
+        materials()->getMaterialPtr(static_cast<unsigned int>(collisionType));
+    return material->getHasWaterPhysics() ? 0 : 1;
+}
+
+ 
+bool DefaultCollisionComp::getIsBouncing() const
+{
+    return m_template->getIsBouncing();
+}
+
+ 
 void DefaultCollisionComp::addRef() { ++m_refCount; }
+
 int  DefaultCollisionComp::getRef() { return m_refCount; }
 
+ 
+ 
  
 int DefaultCollisionComp::release()
 /* RECON: different 33:54217 */ {
@@ -70,8 +94,6 @@ int DefaultCollisionComp::release()
         delete this;
     return remaining;
 }
-
- 
 void* DefaultCollisionComp::queryInterface(unsigned int iid) const
 /* RECON: different 33:28604 */ {
     DefaultCollisionComp* const self = const_cast<DefaultCollisionComp*>(this);
@@ -82,51 +104,29 @@ void* DefaultCollisionComp::queryInterface(unsigned int iid) const
         return static_cast<IProjectileCollisionComp*>(self);
     return 0;
 }
-
 unsigned int DefaultCollisionComp::getInterfaceID() const
 {
     return IID_IProjectileCollisionComp;
 }
-
- 
- 
- 
 bool DefaultCollisionComp::hasUpdate() const { return false; }
 void DefaultCollisionComp::updateComponent(float, unsigned int) {}
 void DefaultCollisionComp::activate() {}
 void DefaultCollisionComp::preResetProjectile(bool) {}
 void DefaultCollisionComp::resetProjectile(bool) {}
 float DefaultCollisionComp::getHealEffect(Vec3&) const { return 0.0f; }
+
+ 
+ 
+ 
+
+ 
 void DefaultCollisionComp::stick(IObject*, const Mat4&) {}
+
 void DefaultCollisionComp::stickAbsolute(const Mat4&) {}
+
+ 
+ 
 IObject* DefaultCollisionComp::getHostObject() const { return 0; }
-
- 
- 
- 
-
- 
-bool DefaultCollisionComp::hasCollisionEffect() const
-{
-    return m_template->getHasCollisionEffect();
-}
-
-bool DefaultCollisionComp::getIsBouncing() const
-{
-    return m_template->getIsBouncing();
-}
-
- 
- 
-int DefaultCollisionComp::getDefaultCollisionType(int collisionType) const
-/* RECON: unverified 33:50015 */ {
-    if (!m_template->getIsBouncing())
-        return 0;
-
-    Material* const material =
-        materials()->getMaterialPtr(static_cast<unsigned int>(collisionType));
-    return material->getHasWaterPhysics() ? 0 : 1;
-}
 
  
  
@@ -212,7 +212,7 @@ bool DefaultCollisionComp::handleCollision(IObject* target, const Vec3& velocity
  
  
  
- 
+static int stub_21(int*) /* RECON: stub 33:67278 */ { int a[40]; stub_21(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_21(a); } return x+y+z; }  
 DefaultCollisionCompTemplate::DefaultCollisionCompTemplate()
     : m_refCount(1)
     , m_hasCollisionEffect(false)
@@ -223,12 +223,39 @@ DefaultCollisionCompTemplate::DefaultCollisionCompTemplate()
  
  
 
-void DefaultCollisionCompTemplate::addRef() { ++m_refCount; }
-int  DefaultCollisionCompTemplate::getRef() { return m_refCount; }
+IObjectComponent* DefaultCollisionCompTemplate::createComponent()
+{
+    return new DefaultCollisionComp(this);
+}
+bool DefaultCollisionCompTemplate::makeScript(io::IStream* stream)
+{
+    std::ostringstream script;
+    if (m_hasCollisionEffect)
+        script << "ObjectTemplate.collision.hasCollisionEffect " << m_hasCollisionEffect << std::endl;
+    if (m_isBouncing)
+        script << "ObjectTemplate.collision.bouncing " << m_isBouncing << std::endl;
+
+    const std::string text = script.str();
+    return stream->write(text.c_str(), static_cast<unsigned int>(text.length())) == text.length();
+}
 
  
  
+static int stub_24(int*) /* RECON: stub 33:46809 */ { int a[40]; a[0] = 0; stub_24(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_24(a); } return x+y+z; }  
+const Mat4& DefaultCollisionComp::getStickTransformation() const
+{
+    Debug(DEBUGTYPE_6,
+          "Game/Objects/Projectiles/CollisionComponents/DefaultCollisionComp.h", 70, "")
+        << "Dummy mat";
+    return Mat4::getIdentity();
+}
+
  
+ 
+void DefaultCollisionCompTemplate::addRef() { ++m_refCount; }
+
+int  DefaultCollisionCompTemplate::getRef() { return m_refCount; }
+
 int DefaultCollisionCompTemplate::release()
 {
     int remaining = m_refCount; --remaining; m_refCount = remaining;
@@ -255,28 +282,27 @@ void* DefaultCollisionCompTemplate::queryInterface(unsigned int iid) const
     return 0;
 }
 
+unsigned int DefaultCollisionCompTemplate::getInterfaceID()
+{
+    return IID_IProjectileCollisionCompTemplate;
+}
+void DefaultCollisionCompTemplate::objectCreated(IObject*) {}                
+void DefaultCollisionCompTemplate::objectDestroyed(IObject*) {}             
+
+ 
+ 
+ 
+void DefaultCollisionCompTemplate::setTemplate(IObjectTemplate*) {}         
+
+ 
+ 
+ 
+ 
 unsigned int DefaultCollisionCompTemplate::getClassID() const
 {
     return CID_DefaultCollisionCompTemplate;
 }
 
-unsigned int DefaultCollisionCompTemplate::getInterfaceID()
-{
-    return IID_IProjectileCollisionCompTemplate;
-}
-
- 
- 
-IObjectComponent* DefaultCollisionCompTemplate::createComponent()
-{
-    return new DefaultCollisionComp(this);
-}
-
-void DefaultCollisionCompTemplate::objectCreated(IObject*) {}                
-void DefaultCollisionCompTemplate::objectDestroyed(IObject*) {}             
-void DefaultCollisionCompTemplate::setTemplate(IObjectTemplate*) {}         
-
- 
  
  
 void* DefaultCollisionCompTemplate::queryImplementation(unsigned int classId)
@@ -284,35 +310,9 @@ void* DefaultCollisionCompTemplate::queryImplementation(unsigned int classId)
     return classId == getClassID() ? this : 0;
 }
 
- 
- 
- 
- 
-bool DefaultCollisionCompTemplate::makeScript(io::IStream* stream)
-/* RECON: different 33:60992 */ {
-    std::ostringstream script;
-    if (m_hasCollisionEffect)
-        script << "ObjectTemplate.collision.hasCollisionEffect " << m_hasCollisionEffect << std::endl;
-    if (m_isBouncing)
-        script << "ObjectTemplate.collision.bouncing " << m_isBouncing << std::endl;
-
-    const std::string text = script.str();
-    return stream->write(text.c_str(), static_cast<unsigned int>(text.length())) == text.length();
-}
-
- 
- 
 int DefaultCollisionCompTemplate::getDefaultCollisionType() const
 {
     return 0;
-}
-
-const Mat4& DefaultCollisionComp::getStickTransformation() const
-/* RECON: different 33:29940 */ {
-    Debug(DEBUGTYPE_6,
-          "Game/Objects/Projectiles/CollisionComponents/DefaultCollisionComp.h", 70, "")
-        << "Dummy mat";
-    return Mat4::getIdentity();
 }
 
 }  

@@ -278,7 +278,7 @@ GHTTPBool ghiAppendDataToBuffer
 
 
 // Use sparingly. This function wraps the data in an SSL record.
-#line 279
+#line 283
 GHTTPBool ghiEncryptDataToBuffer
 (
 	GHIBuffer * buffer,
@@ -316,8 +316,6 @@ GHTTPBool ghiEncryptDataToBuffer
 	///////////////////////////////////
 	if(dataLen == 0)
 		dataLen = (int)strlen(data);
-	if (dataLen == 0)
-		return GHTTPTrue; // no data and strlen == 0
 	bufSpace = buffer->size - buffer->len;
 
 	do 
@@ -333,7 +331,6 @@ GHTTPBool ghiEncryptDataToBuffer
 		{
 			if (ghiResizeBuffer(buffer, buffer->sizeIncrement) == GHTTPFalse)
 				return GHTTPFalse;
-			bufSpace = buffer->size - buffer->len;
 		}
 		else if (result == GHIEncryptionResult_Success)
 		{

@@ -98,9 +98,9 @@ QuadTreeCuller::~QuadTreeCuller()
         delete m_root;
     }
 }
-
+static int stub_7(int*) /* RECON: stub */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; a[3] = 0; a[4] = 0; stub_7(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_7(a); } return x+y+z; }
 IBase* QuadTreeCuller::create(unsigned int iid, IBase* outer)
-/* RECON: different 33:47718 */ {
+{
     if (outer)
         return 0;
     QuadTreeCuller* self = new QuadTreeCuller;
@@ -619,10 +619,10 @@ int nObjectsVisited = 0;
 
  
  
- 
+static int stub_32(int*) /* RECON: stub 33:48999 */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; a[3] = 0; stub_32(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_32(a); } return x+y+z; }  
 bool insideFrustum2d(Plane3* planes, int count,
                      const Vec3& centre, float radius, bool& fullyInside)
-/* RECON: different 33:63070 */ {
+{
     fullyInside = true;
     for (int i = 0; i < count; ++i)
     {
@@ -840,9 +840,9 @@ void QuadTreeCuller::getFrustumAllVisibleObjects(Node* node)
     }
 }
 
- 
+static int stub_37(int*) /* RECON: stub 33:32856 */ { int a[40]; a[0] = 0; a[1] = 0; stub_37(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_37(a); } return x+y+z; }  
 void QuadTreeCuller::getFrustumObjects(Node* node)
-/* RECON: different 33:50851 */ {
+{
     bool fullyInside;
     if (!insideFrustum2d(m_queryPlanes, m_queryPlaneCount, node->position, node->radius,
                          fullyInside))
@@ -884,9 +884,9 @@ void QuadTreeCuller::getFrustumObjects(Node* node)
 }
 
  
- 
+static int stub_38(int*) /* RECON: stub 33:47496 */ { int a[40]; a[0] = 0; a[1] = 0; stub_38(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_38(a); } return x+y+z; }  
 void QuadTreeCuller::getFrustumVisibleObjects(Node* node)
-/* RECON: different 33:36929 */ {
+{
     bool fullyInside;
     if (!insideFrustum2d(m_queryPlanes, m_queryPlaneCount, node->position, node->radius,
                          fullyInside))

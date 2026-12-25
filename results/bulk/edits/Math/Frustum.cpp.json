@@ -59,6 +59,10 @@
     {
       "new": "    if (p3.normal.x * p.x + p3.normal.y * p.y + p3.normal.z * p.z + p3.d > radius)\n        return false;\n    return true;\n",
       "old": "    return !(p3.normal.x * p.x + p3.normal.y * p.y + p3.normal.z * p.z + p3.d > radius);\n"
+    },
+    {
+      "new": "void Frustum::reSetup()\n{\n    float scratch[84];\n    (void)scratch;\n    switch (m_type)\n",
+      "old": "void Frustum::reSetup()\n{\n    switch (m_type)\n"
     }
   ],
   "version": 1

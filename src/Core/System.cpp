@@ -81,6 +81,7 @@ long long getCurrentTime()
          
          
         char buffer[256];
+        char message[336];
         strerror_r(errno, buffer, 256);
     }
     old = tv.tv_sec * 1000000LL + tv.tv_usec;
@@ -339,10 +340,11 @@ void System::sleep(int milliSeconds)
      
     Sleep(milliSeconds);
 #else
+    timespec* remaining = 0;
     timespec requestedTime;
     requestedTime.tv_sec  = milliSeconds / 1000;               
     requestedTime.tv_nsec = (milliSeconds % 1000) * 1000000;
-    nanosleep(&requestedTime, 0);
+    nanosleep(&requestedTime, remaining);
 #endif
 }
 

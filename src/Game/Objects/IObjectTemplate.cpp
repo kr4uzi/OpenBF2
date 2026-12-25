@@ -17,13 +17,13 @@ IObjectTemplate::IObjectTemplate()
 
  
 IObjectTemplate::~IObjectTemplate()
-/* RECON: different 33:17961 33:26840 33:52974 */ {
-    WeakPtr<IObjectTemplate>::Ctrl* control =
-        static_cast<WeakPtr<IObjectTemplate>::Ctrl*>(m_weakRef);
-    if (control)
+{
+    typedef WeakPtr<IObjectTemplate>::Ctrl Ctrl;
+    if (m_weakRef)
     {
-        control->target = 0;
-        if (control->refCount-- == 1)
+        static_cast<Ctrl*>(m_weakRef)->target = 0;
+        Ctrl* control = static_cast<Ctrl*>(m_weakRef);
+        if (--control->refCount == 0)
             ::operator delete(control);
     }
 }
@@ -32,18 +32,17 @@ IObjectTemplate::~IObjectTemplate()
 WeakPtr<IObjectTemplate> IObjectTemplate::getWeakPtr()
 /* RECON: different 33:57588 */ {
     typedef WeakPtr<IObjectTemplate> TemplateWeakPtr;
-    TemplateWeakPtr::Ctrl* control = static_cast<TemplateWeakPtr::Ctrl*>(m_weakRef);
-    if (!control)
+    if (m_weakRef == 0)
     {
-        control = static_cast<TemplateWeakPtr::Ctrl*>(::operator new(sizeof(TemplateWeakPtr::Ctrl)));
-        control->refCount = 1;           
+        TemplateWeakPtr::Ctrl* control = new TemplateWeakPtr::Ctrl;
+        control->refCount = 1;
         control->target = this;
         m_weakRef = control;
     }
 
     TemplateWeakPtr result;
-    result.m_ctrl = control;
-    ++control->refCount;                 
+    result.m_ctrl = static_cast<TemplateWeakPtr::Ctrl*>(m_weakRef);
+    ++result.m_ctrl->refCount;
     return result;
 }
 

@@ -356,7 +356,7 @@ class DefaultDetonationCompTemplate : public IProjectileCompTemplate, public io:
           float getFlashbangMotionBlurMaxHealTime() const /* RECON: unverified */ { return m_flashbang[20]; }
 
   protected:
-            int   m_refCount;                       
+            volatile int   m_refCount;                       
             std::string m_endEffectName;            
             IObjectTemplate* m_endEffect;           
             std::string m_waterEndEffectName;         

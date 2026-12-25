@@ -124,20 +124,16 @@ SupplyDepot::SupplyDepot(const SupplyDepotTemplate* objectTemplate)
     for (std::size_t i = 0; i < m_repair.size(); ++i)
     {
         IObjectTemplate* vehicle = objectTemplateManager->getTemplate(m_depotTemplate->m_vehicleNames[i]);
-        m_vehicleIds.push_back(vehicle ? vehicle->getId() : static_cast<unsigned int>(-1));
+        if (vehicle)
+            m_vehicleIds.push_back(vehicle->getId());
+        else
+            m_vehicleIds.push_back(static_cast<unsigned int>(-1));
     }
-    m_hasRepair = !m_repair.empty();
     m_hasHeal = objectTemplate->m_healRate != 0.0f;
+    m_hasRepair = m_repair.size() != 0;
     if (game->queryInterface(IID_IGameServer))
     {
-#if defined(_MSC_VER)
-         
-        m_lastUpdate = static_cast<float>(bf2crt::rand() % 30) * 0.033333335f;
-#elif DEDICATED
-        m_lastUpdate=object_tick_arithmetic::depotPhase(bf2crt::rand());
-#else
         m_lastUpdate = static_cast<float>(bf2crt::rand() % 30) / 30.0f;
-#endif
         Object::updateFlags(0x800, 2);
     }
 }

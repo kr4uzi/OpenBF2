@@ -1,0 +1,45 @@
+{
+  "edits": [
+    {
+      "new": "    if ((((((1))-((((gx))-((bx))))))>((((gz))-((bz)))))) {\n        const float px0=((float)(((bx)*((m_scale.x)))));\n        const float h0=static_cast<float>(getHeightFromGrid(ix,iz));\n        const float pz0=bz;\n        v0.x=px0;\n        v0.y=((float)((((h0))*((m_scale.y)))));\n        v0.z=((float)(((pz0)*((m_scale.z)))));\n        const float cx1=(((1))+((bx)));\n        const float px1=((float)(((cx1)*((m_scale.x)))));\n        const float h1=static_cast<float>(getHeightFromGrid(ix+1,iz));\n        const float pz1=bz;\n        v1.x=px1;\n        v1.y=((float)((((h1))*((m_scale.y)))));\n        v1.z=((float)(((pz1)*((m_scale.z)))));\n        const float px2=((float)(((bx)*((m_scale.x)))));\n        const float h2=static_cast<float>(getHeightFromGrid(ix,iz+1));\n        const float pz2=(((bz))+((1)));\n        v2.x=px2;\n        v2.y=((float)((((h2))*((m_scale.y)))));\n        v2.z=((float)(((pz2)*((m_scale.z)))));\n    } else {\n        const float px0=((float)(((bx)*((m_scale.x)))));\n        const float h0=static_cast<float>(getHeightFromGrid(ix,iz+1));\n        const float pz0=(((bz))+((1)));\n        const float savedZ=((float)(pz0));\n        v0.x=px0;\n        v0.y=((float)((((h0))*((m_scale.y)))));\n        v0.z=((float)(((pz0)*((m_scale.z)))));\n        const float nextX=(((1))+((bx)));\n        const float savedX=((float)(nextX));\n        const float px1=((float)(((nextX)*((m_scale.x)))));\n        const float h1=static_cast<float>(getHeightFromGrid(ix+1,iz));\n        const float pz1=bz;\n        v1.x=px1;\n        v1.y=((float)((((h1))*((m_scale.y)))));\n        v1.z=((float)(((pz1)*((m_scale.z)))));\n        const float px2=((float)(((savedX)*((m_scale.x)))));\n        const float h2=static_cast<float>(getHeightFromGrid(ix+1,iz+1));\n        const float pz2=savedZ;\n        v2.x=px2;\n        v2.y=((float)((((h2))*((m_scale.y)))));\n        v2.z=((float)(((pz2)*((m_scale.z)))));\n    }\n",
+      "old": "    const auto corner=[&](Vec3& out,float cx,float cz,bool nextZ,int sx,int sz,float* savedZ) {\n        const float px=((float)(((cx)*((m_scale.x)))));\n        const float height=static_cast<float>(getHeightFromGrid(sx,sz));\n        const float pz=nextZ ? (((cz))+((1))) : (cz);\n        if (savedZ) *savedZ=((float)(pz));\n        out.x=px;\n        out.y=((float)((((height))*((m_scale.y)))));\n        out.z=((float)(((pz)*((m_scale.z)))));\n    };\n    if ((((((1))-((((gx))-((bx))))))>((((gz))-((bz)))))) {\n        corner(v0,(bx),bz,false,ix,iz,0);\n        corner(v1,(((1))+((bx))),bz,false,ix+1,iz,0);\n        corner(v2,(bx),bz,true,ix,iz+1,0);\n    } else {\n        float savedZ;\n        corner(v0,(bx),bz,true,ix,iz+1,&savedZ);\n        const float nextX=(((1))+((bx)));\n        const float savedX=((float)(nextX));\n        corner(v1,nextX,bz,false,ix+1,iz,0);\n        corner(v2,(savedX),savedZ,false,ix+1,iz+1,0);\n    }\n"
+    },
+    {
+      "new": "    corners[0]=Vec3(x0,((float)((((h00))*((m_scale.y))))),((float)((((bz))*((m_scale.z))))));\n",
+      "old": "    corners[0]={x0,((float)((((h00))*((m_scale.y))))),((float)((((bz))*((m_scale.z)))))};\n"
+    },
+    {
+      "new": "    corners[1]=Vec3(x1,((float)((((h10))*((m_scale.y))))),((float)((((bz))*((m_scale.z))))));\n",
+      "old": "    corners[1]={x1,((float)((((h10))*((m_scale.y))))),((float)((((bz))*((m_scale.z)))))};\n"
+    },
+    {
+      "new": "    corners[2]=Vec3(x2,((float)((((h01))*((m_scale.y))))),((float)(((nextZ)*((m_scale.z))))));\n",
+      "old": "    corners[2]={x2,((float)((((h01))*((m_scale.y))))),((float)(((nextZ)*((m_scale.z)))))};\n"
+    },
+    {
+      "new": "    corners[3]=Vec3(x3,((float)((((h11))*((m_scale.y))))),((float)((((savedNextZ))*((m_scale.z))))));\n",
+      "old": "    corners[3]={x3,((float)((((h11))*((m_scale.y))))),((float)((((savedNextZ))*((m_scale.z)))))};\n"
+    },
+    {
+      "new": "#if DEDICATED && !defined(_MSC_VER)\nstatic void interpolatePhongNormal(const Vec3& a, const Vec3& b, float t, Vec3& out, bool final)\n{\n    float lanes[3];\n    for (int i=0;i<3;++i) {\n        lanes[i]=((((((&a.x)[i]))*((((1))-((t))))))+((((t))*(((&b.x)[i])))));\n        (&out.x)[i]=((float)(lanes[i]));\n    }\n    const float square=((((((lanes[0])*(lanes[0])))+(((lanes[1])*(lanes[1])))))+(((lanes[2])*(lanes[2]))));\n    const float difference=((square)-((1)));\n    if (((fabsf(final ? (((float)(difference))) : difference))<((FLT_EPSILON)))) return;\n    if (((fabsf(square))<((FLT_EPSILON)))) { out=Vec3(0,0,0); return; }\n    float root=sqrtf(square);\n    if (((root)!=(root))) root=(::sqrtf(((float)(square))));\n    const float inverse=(((1))/(root));\n    out.x=((float)((((out.x))*(inverse))));\n    out.y=((float)((((out.y))*(inverse))));\n    out.z=((float)((((out.z))*(inverse))));\n}\n#endif\n\nvoid Heightmap::getPhongInterpolation(float x, float z, Vec3& normal) const\n{\n",
+      "old": "void Heightmap::getPhongInterpolation(float x, float z, Vec3& normal) const\n{\n"
+    },
+    {
+      "new": "    Vec3 rows[2];\n    interpolatePhongNormal(corners[0],corners[1],fx,rows[0],false);\n    interpolatePhongNormal(corners[2],corners[3],fx,rows[1],false);\n    interpolatePhongNormal(rows[0],rows[1],fz,normal,true);\n",
+      "old": "    const auto interpolate=[](const Vec3& a,const Vec3& b,float t,Vec3& out,bool final) {\n        float lanes[3];\n        for (int i=0;i<3;++i) {\n            lanes[i]=((((((&a.x)[i]))*((((1))-((t))))))+((((t))*(((&b.x)[i])))));\n            (&out.x)[i]=((float)(lanes[i]));\n        }\n        const float square=((((((lanes[0])*(lanes[0])))+(((lanes[1])*(lanes[1])))))+(((lanes[2])*(lanes[2]))));\n        const float difference=((square)-((1)));\n        if (((fabsf(final ? (((float)(difference))) : difference))<((FLT_EPSILON)))) return;\n        if (((fabsf(square))<((FLT_EPSILON)))) { out=Vec3(0,0,0); return; }\n        float root=sqrtf(square);\n        if (((root)!=(root))) root=(::sqrtf(((float)(square))));\n        const float inverse=(((1))/(root));\n        out.x=((float)((((out.x))*(inverse))));\n        out.y=((float)((((out.y))*(inverse))));\n        out.z=((float)((((out.z))*(inverse))));\n    };\n    Vec3 rows[2];\n    interpolate(corners[0],corners[1],fx,rows[0],false);\n    interpolate(corners[2],corners[3],fx,rows[1],false);\n    interpolate(rows[0],rows[1],fz,normal,true);\n"
+    },
+    {
+      "new": "    return heightmap_ray_arithmetic::leaf(cellX,cellZ,Vec3(fromX,fromY,fromZ),Vec3(toX,toY,toZ),\n",
+      "old": "    return heightmap_ray_arithmetic::leaf(cellX,cellZ,{fromX,fromY,fromZ},{toX,toY,toZ},\n"
+    },
+    {
+      "new": "static inline int next(int value)\n{\n    const uint32_t word=static_cast<uint32_t>(value)+1u;\n    int result; std::memcpy(&result,&word,sizeof(result)); return result;\n}\n\nTerrainContactHeight Heightmap::getHeightInLocalCoords(float x, float z) const\n{\n#if DEDICATED && !defined(_MSC_VER)\n",
+      "old": "TerrainContactHeight Heightmap::getHeightInLocalCoords(float x, float z) const\n{\n#if DEDICATED && !defined(_MSC_VER)\n"
+    },
+    {
+      "new": "    float base;\n",
+      "old": "    const auto next=[](int value) {\n        const uint32_t word=static_cast<uint32_t>(value)+1u;\n        int result; std::memcpy(&result,&word,sizeof(result)); return result;\n    };\n    float base;\n"
+    }
+  ],
+  "version": 1
+}

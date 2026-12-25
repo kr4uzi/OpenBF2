@@ -66,21 +66,6 @@ const char* globalTimerName = "GlobalTimer";
 
  
  
-IBase* Profiler::create(unsigned int iid, IBase* outer)
-/* RECON: different 33:62611 */ {
-    if (outer)
-        return 0;
-
-    Profiler* self = new Profiler(false);
-
-    IBase* result = static_cast<IBase*>(self->queryInterface(iid));
-    if (!result)
-        self->release();
-
-    return result;
-}
-
- 
 Profiler::Profiler(bool enable)
     : m_refCount(1)                      
                                          
@@ -130,27 +115,26 @@ Profiler::Profiler(bool enable)
 }
 
  
- 
 Profiler::~Profiler()
 {
 }
 
  
-
  
 void Profiler::addRef()
 {
     ++m_refCount;
 }
 
+ 
 
+ 
 int Profiler::getRef()
 {
     return m_refCount;
 }
 
 
- 
 int Profiler::release()
 {
     int refs = m_refCount; --refs; m_refCount = refs;
@@ -159,12 +143,6 @@ int Profiler::release()
     return refs;
 }
 
- 
- 
- 
-
- 
- 
 
  
 void* Profiler::queryInterface(unsigned int iid) const
@@ -176,6 +154,28 @@ void* Profiler::queryInterface(unsigned int iid) const
         return const_cast<Profiler*>(this);
 
     return 0;
+}
+
+ 
+ 
+ 
+
+ 
+ 
+
+ 
+IBase* Profiler::create(unsigned int iid, IBase* outer)
+{
+    if (outer)
+        return 0;
+
+    Profiler* self = new Profiler(false);
+
+    IBase* result = static_cast<IBase*>(self->queryInterface(iid));
+    if (!result)
+        self->release();
+
+    return result;
 }
 
  
@@ -307,49 +307,6 @@ void Profiler::stopTimer(unsigned int id)
 
  
  
-void Profiler::getTimerIdByName(const char* name, unsigned int& id)
-{
-    (void)name; (void)id;
-}
-
- 
-void Profiler::setEnable(bool enable)
-{
-    (void)enable;
-}
-
- 
- 
-bool Profiler::getEnable()
-{
-    return m_enable;
-}
-
- 
- 
-void Profiler::pauseVTune(bool pause)
-{
-    (void)pause;
-}
-
-bool Profiler::getEnablePageFaults() const               
-{
-    return m_enablePageFaults;
-}
-
-void Profiler::setEnablePageFaults(bool enable)          
-{
-    m_enablePageFaults = enable;
-}
-
- 
-bool Profiler::reportToFile(const std::string& fileName)
-{
-    return reportFile(fileName, 0.0f, 32, true);
-}
-
- 
- 
 unsigned int Profiler::createNewTimerId(const char* name)
 /* RECON: different 33:61826 */ {
     for (unsigned int i = 0; i < m_numTimers; ++i)
@@ -364,40 +321,29 @@ unsigned int Profiler::createNewTimerId(const char* name)
     return id;
 }
 
+ 
+void Profiler::getTimerIdByName(const char* name, unsigned int& id)
+{
+    (void)name; (void)id;
+}
 
+ 
+ 
+void Profiler::setEnable(bool enable)
+{
+    (void)enable;
+}
+
+ 
+ 
 void Profiler::setEnableVTune(bool enable)
 {
     m_enableVTune = enable;
 }
 
-
 bool Profiler::getEnableVTune()
 {
     return m_enableVTune;
-}
-
- 
-std::string Profiler::reportGuards()
-{
-    return std::string("Currently disabled. Will fix on demand. -JonasK");
-}
-
- 
- 
- 
-bool Profiler::applyCalibrationOnTimers(Timer* timer)
-{
-    (void)timer;
-    return false;
-}
-
- 
- 
-unsigned long long Profiler::internalReport(Timer* timer, float totalTime, std::string indent,
-                                            bool showAll, unsigned int depth, bool leaf)
-{
-    (void)timer; (void)totalTime; (void)indent; (void)showAll; (void)depth; (void)leaf;
-    return 0;
 }
 
 void Profiler::getTimers(Timer* timer, std::map<unsigned long long, unsigned int>& out)
@@ -406,7 +352,28 @@ void Profiler::getTimers(Timer* timer, std::map<unsigned long long, unsigned int
 }
 
  
+unsigned long long Profiler::internalReport(Timer* timer, float totalTime, std::string indent,
+                                            bool showAll, unsigned int depth, bool leaf)
+{
+    (void)timer; (void)totalTime; (void)indent; (void)showAll; (void)depth; (void)leaf;
+    return 0;
+}
+
  
+ 
+std::string Profiler::reportGuards()
+{
+    return std::string("Currently disabled. Will fix on demand. -JonasK");
+}
+
+
+bool Profiler::applyCalibrationOnTimers(Timer* timer)
+{
+    (void)timer;
+    return false;
+}
+
+
 bool Profiler::reportFile(const std::string& fileName, float totalTime, unsigned int depth,
                           bool showAll)
 {
@@ -414,20 +381,33 @@ bool Profiler::reportFile(const std::string& fileName, float totalTime, unsigned
     return true;
 }
 
+ 
 void Profiler::clearTimers()                             
 {
 }
 
+ 
+ 
+ 
 void Profiler::enableTimer(unsigned int id)              
 {
     (void)id;
 }
 
+ 
+ 
 void Profiler::disableTimer(unsigned int id)             
 {
     (void)id;
 }
 
+void Profiler::pauseVTune(bool pause)
+{
+    (void)pause;
+}
+
+ 
+ 
 void Profiler::enableVTuneForTimer(unsigned int id)      
 {
     (void)id;
@@ -438,15 +418,12 @@ void Profiler::disableVTuneForTimer(unsigned int id)
     (void)id;
 }
 
- 
 Profiler::Timer* Profiler::findTimer(Timer* root, unsigned int id)
 {
     (void)root; (void)id;
     return 0;
 }
 
- 
- 
 float Profiler::getGuardTimeForTimer(unsigned int id)
 {
     (void)id;
@@ -463,14 +440,12 @@ void Profiler::enableGraphForTimer(unsigned int id, float a, float b, float c, f
     (void)id; (void)a; (void)b; (void)c; (void)d;
 }
 
+ 
 void Profiler::disableGraphForTimer(unsigned int id)     
 {
     (void)id;
 }
 
- 
-
- 
  
  
 unsigned int Profiler::getIdFromName(const std::string& name)
@@ -479,9 +454,6 @@ unsigned int Profiler::getIdFromName(const std::string& name)
     return 1024;
 }
 
- 
- 
- 
 void Profiler::enableTimerFromName(const std::string& name)
 {
     enableTimer(getIdFromName(name));
@@ -497,18 +469,20 @@ void Profiler::enableVTuneForTimerFromName(const std::string& name)
     enableVTuneForTimer(getIdFromName(name));
 }
 
+ 
+
+ 
+ 
+ 
 void Profiler::disableVTuneForTimerFromName(const std::string& name)
 {
     disableVTuneForTimer(getIdFromName(name));
 }
 
  
+ 
+ 
 std::string Profiler::listTimers()
-{
-    return std::string("");
-}
-
-std::string Profiler::reportPerTimer()
 {
     return std::string("");
 }
@@ -521,17 +495,43 @@ void Profiler::disableAllTimers()
 {
 }
 
- 
- 
- 
 void Profiler::registerThread(unsigned int a, unsigned int b, const std::string& name)
 {
     (void)a; (void)b; (void)name;
 }
 
+ 
 void Profiler::unregisterThread(unsigned int id)         
 {
     (void)id;
+}
+
+std::string Profiler::reportPerTimer()
+{
+    return std::string("");
+}
+static int stub_45(int*) /* RECON: stub 33:38089 */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; a[3] = 0; a[4] = 0; a[5] = 0; a[6] = 0; a[7] = 0; a[8] = 0; a[9] = 0; stub_45(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_45(a); } return x+y+z; }
+bool Profiler::getEnable()
+{
+    return m_enable;
+}
+
+bool Profiler::getEnablePageFaults() const               
+{
+    return m_enablePageFaults;
+}
+
+ 
+ 
+ 
+void Profiler::setEnablePageFaults(bool enable)          
+{
+    m_enablePageFaults = enable;
+}
+
+bool Profiler::reportToFile(const std::string& fileName)
+{
+    return reportFile(fileName, 0.0f, 32, true);
 }
 
  
@@ -576,46 +576,6 @@ void Profiler::sumTimer(Timer** children, Timer* sum, int id)
 #endif
 }
 
-void Profiler::drawGraph()                               
-{
-}
-
- 
-
- 
-Profiler::TimerInfo::TimerInfo()
-    : name(0)
-    , enabled(true)
-    , vtune(false)
-{
-}
-
- 
- 
-Profiler::Timer::Timer()
-    : m_field00(0)
-    , m_field04(0)
-    , m_field08(0)
-    , m_field0C(0)
-    , m_field10(-1)
-    , m_field14(0)
-    , m_field18(0)
-    , m_field1C(0)
-    , m_field20(0)
-    , m_field24(0)
-    , m_field28(0)
-    , m_field2C(0)
-    , m_id(0)
-    , m_guardTime(0.0f)
-    , m_field68(10.0f)
-{
-    for (unsigned int i = 0; i < 512; ++i)
-        m_children[i] = 0;
-
-    clear();                                             
-}
-
- 
 Profiler::Timer::Timer(unsigned int id, float guardTime)
     : m_field00(0)
     , m_field04(0)
@@ -642,6 +602,32 @@ Profiler::Timer::Timer(unsigned int id, float guardTime)
 }
 
  
+
+ 
+Profiler::Timer::Timer()
+    : m_field00(0)
+    , m_field04(0)
+    , m_field08(0)
+    , m_field0C(0)
+    , m_field10(-1)
+    , m_field14(0)
+    , m_field18(0)
+    , m_field1C(0)
+    , m_field20(0)
+    , m_field24(0)
+    , m_field28(0)
+    , m_field2C(0)
+    , m_id(0)
+    , m_guardTime(0.0f)
+    , m_field68(10.0f)
+{
+    for (unsigned int i = 0; i < 512; ++i)
+        m_children[i] = 0;
+
+    clear();                                             
+}
+
+ 
  
 Profiler::Timer::~Timer()
 {
@@ -652,7 +638,6 @@ Profiler::Timer::~Timer()
     }
 }
 
- 
  
 void Profiler::Timer::clear()
 {
@@ -681,6 +666,15 @@ void Profiler::Timer::clear()
 
  
  
+Profiler::TimerInfo::TimerInfo()
+    : name(0)
+    , enabled(true)
+    , vtune(false)
+{
+}
+
+ 
+ 
 void Profiler::doCalibration()
 /* RECON: different 33:17983 */ {
     if (m_calibrationResult)
@@ -696,6 +690,7 @@ void Profiler::doCalibration()
 }
 
  
+ 
 void Profiler::testCalibration(int iterations)
 /* RECON: different 33:11163 */ {
     const unsigned long long interval = g_system->m_cpuTicksPerSecond / 1000;
@@ -703,6 +698,19 @@ void Profiler::testCalibration(int iterations)
         const unsigned long long end = profilerTicks() + interval;
         while (profilerTicks() <= end) {}
     }
+}
+
+ 
+bool Profiler::reportFileGuards()
+/* RECON: unverified 33:43858 */ {
+    std::string fileName;
+    int index = 1;
+    do {
+        fileName = formatString("ProfilerGuard%02d.txt", index++);
+    } while (io::fileManager->fileExists(fileName));
+    const std::string report = reportGuards();
+    return io::fileManager->writeFile(fileName, report.c_str(),
+                                     static_cast<unsigned int>(report.size()), true);
 }
 
  
@@ -948,19 +956,6 @@ void Profiler::internalReportPerTimer()
 }
 
  
-bool Profiler::reportFileGuards()
-/* RECON: unverified 33:43858 */ {
-    std::string fileName;
-    int index = 1;
-    do {
-        fileName = formatString("ProfilerGuard%02d.txt", index++);
-    } while (io::fileManager->fileExists(fileName));
-    const std::string report = reportGuards();
-    return io::fileManager->writeFile(fileName, report.c_str(),
-                                     static_cast<unsigned int>(report.size()), true);
-}
-
- 
 std::string Profiler::generateReport(float totalTime, unsigned int depth, bool xml)
 /* RECON: different 33:60320 */ {
     m_reportFormatter = xml ? static_cast<ReportFormatter*>(m_xmlFormatter)
@@ -1013,6 +1008,11 @@ bool Profiler::reportFile(float totalTime, unsigned int depth, bool showAll)
         ++index;
     } while (io::fileManager->fileExists(fileName));
     return reportFile(fileName, totalTime, depth, showAll);
+}
+
+ 
+void Profiler::drawGraph()                               
+{
 }
 
 }  

@@ -11,6 +11,14 @@
     {
       "new": "                offset=((ratio)<((1)))?ratio:1.0f;\n",
       "old": "                offset=((ratio)<((1)))?ratio:wide(1);\n"
+    },
+    {
+      "new": "IHeightmapClusterEditable::~IHeightmapClusterEditable()\n{\n}\n\nHeightmapClusterEditable::~HeightmapClusterEditable()\n{\n}\n",
+      "old": "HeightmapClusterEditable::~HeightmapClusterEditable()\n{\n}\n"
+    },
+    {
+      "new": "    const int refs = m_refCount - 1;\n    m_refCount = refs;\n",
+      "old": "    const int refs = --m_refCount;\n"
     }
   ],
   "version": 1

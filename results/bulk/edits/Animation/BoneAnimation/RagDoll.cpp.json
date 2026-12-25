@@ -1,0 +1,17 @@
+{
+  "edits": [
+    {
+      "new": "                    a.m_position=Vec3(((float)(((x)+((a.m_position.x))))),((float)((((correction.y))+((a.m_position.y))))),((float)((((correction.z))+((a.m_position.z))))));\n",
+      "old": "                    a.m_position={((float)(((x)+((a.m_position.x))))),((float)((((correction.y))+((a.m_position.y))))),((float)((((correction.z))+((a.m_position.z)))))};\n"
+    },
+    {
+      "new": "    static const int legBones[2]={1,6};\n    for (int i=0;i<2;++i) {\n        const int bone=legBones[i];\n",
+      "old": "    for (int bone : {1,6}) {\n"
+    },
+    {
+      "new": "            const Vector shinDelta={(((c.m_position.x))-((b.m_position.x))),\n                (((c.m_position.y))-((b.m_position.y))),(((c.m_position.z))-((b.m_position.z)))};\n            const Vec3 shin=normalised(shinDelta,false);\n",
+      "old": "            const Vec3 shin=normalised({(((c.m_position.x))-((b.m_position.x))),\n                (((c.m_position.y))-((b.m_position.y))),(((c.m_position.z))-((b.m_position.z)))},false);\n"
+    }
+  ],
+  "version": 1
+}

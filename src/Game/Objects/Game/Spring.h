@@ -1,4 +1,4 @@
-#line 1 "Game/Objects/Game/Spring.h"
+/* RECON: partial */ #line 1 "Game/Objects/Game/Spring.h"
  
  
 
@@ -15,6 +15,30 @@ namespace world {
 
 class SpringTemplate;
 class IObjectTemplate;
+
+template<class T>
+class OwnedPtr
+{
+public:
+    OwnedPtr() : m_ptr(0) /* RECON: unverified */ {}
+    ~OwnedPtr() /* RECON: unverified */ { if (m_ptr) delete m_ptr; }
+    void reset(T* p)
+    /* RECON: unverified */ {
+        if (p != m_ptr)
+        {
+            if (m_ptr)
+                delete m_ptr;
+            m_ptr = p;
+        }
+    }
+    T* get() const /* RECON: unverified */ { return m_ptr; }
+    T* operator->() const /* RECON: unverified */ { return m_ptr; }
+    operator T*() const /* RECON: unverified */ { return m_ptr; }
+private:
+    OwnedPtr(const OwnedPtr&);
+    OwnedPtr& operator=(const OwnedPtr&);
+    T* m_ptr;
+};
 
  
  
@@ -48,7 +72,7 @@ protected:
       Vec3  m_contactPosition;
       Vec3  m_contactNormal;
       float m_rotationSpeed;
-      WheelSound* m_wheelSound;
+      OwnedPtr<WheelSound> m_wheelSound;
       mutable WeakPtr<IObject> m_engine;                           
 };
 

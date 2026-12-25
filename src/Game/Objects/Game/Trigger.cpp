@@ -44,68 +44,6 @@ namespace world {
  
  
  
-TriggerTemplate::TriggerTemplate()
-{
-    m_refCount = 1;                                   
-    m_events = 0;                                     
-    m_radius = 0.0f;                                  
-    m_triggerId = -1;                                 
-    m_chance = 0.0f;                                  
-    m_averageTimeBetweenTests = 0.0f;                 
-    m_minimumTimeBetweenTriggering = 1.0f;            
-    m_triggerForEachActivatingPlayer = false;         
-}
-
- 
- 
-TriggerTemplate::~TriggerTemplate() {}
-
-unsigned int TriggerTemplate::getClassID() const { return CID_TriggerTemplate; }
-
- 
-void* TriggerTemplate::queryImplementation(unsigned int classId)
-{
-    if (classId == CID_TriggerTemplate)
-        return this;
-    return BundleTemplate::queryImplementation(classId);
-}
-
- 
-IObject* TriggerTemplate::createObject() const
-{
-    return new Trigger(this);
-}
-
- 
-void TriggerTemplate::setChance(float chance)
-/* RECON: different 33:43124 */ {
-    if (chance < 0.0f)
-        m_chance = 0.0f;
-    else if (chance > 1.0f)
-        m_chance = 1.0f;
-    else
-        m_chance = chance;
-}
-
- 
- 
- 
- 
-void TriggerTemplate::addRef()  { ++m_refCount; }
-int  TriggerTemplate::getRef()  { return m_refCount; }
-int  TriggerTemplate::release()
-{
-    int r = m_refCount; --r; m_refCount = r;
-    if (r == 0) delete this;
-    return r;
-}
-void* TriggerTemplate::queryInterface(unsigned int iid) const /* RECON: different 33:15711 */ { return BundleTemplate::queryInterface(iid); }
-
- 
-
- 
- 
- 
 Trigger::Trigger(const TriggerTemplate* objectTemplate)
     : Bundle(objectTemplate)
 /* RECON: different 33:19767 33:64485 */ {
@@ -130,9 +68,75 @@ Trigger::~Trigger()
      
 }
 
+void Trigger::init()
+/* RECON: different 33:65091 */ {
+    Bundle::init();
+    if (triggerManager)
+        triggerManager->addTrigger(this);
+}
+
  
+void Trigger::destroy(bool force)                                    { SimpleObject::destroy(force); }
+
+ 
+void Trigger::handleMessage(TemplateMessage message, IPlayer* player, bool flag)
+                                                                     { Bundle::handleMessage(message, player, flag); }
+
+ 
+int   Trigger::getTypes() const  { return m_template->getEvents(); }
+
+ 
+ 
+ 
+ 
+float Trigger::getRadius() const { return m_template->getRadius(); }
+TriggerTemplate::TriggerTemplate()
+{
+    m_refCount = 1;                                   
+    m_events = 0;                                     
+    m_radius = 0.0f;                                  
+    m_triggerId = -1;                                 
+    m_chance = 0.0f;                                  
+    m_averageTimeBetweenTests = 0.0f;                 
+    m_minimumTimeBetweenTriggering = 1.0f;            
+    m_triggerForEachActivatingPlayer = false;         
+}
+TriggerTemplate::~TriggerTemplate() {}
+void TriggerTemplate::setChance(float chance)
+/* RECON: different 33:43124 */ {
+    if (chance < 0.0f)
+        m_chance = 0.0f;
+    else if (chance > 1.0f)
+        m_chance = 1.0f;
+    else
+        m_chance = chance;
+}
+
+ 
+
+ 
+ 
+ 
+unsigned int TriggerTemplate::getClassID() const { return CID_TriggerTemplate; }
+
+ 
+ 
+IObject* TriggerTemplate::createObject() const
+{
+    return new Trigger(this);
+}
+
+ 
+void* TriggerTemplate::queryImplementation(unsigned int classId)
+{
+    if (classId == CID_TriggerTemplate)
+        return this;
+    return BundleTemplate::queryImplementation(classId);
+}
 void Trigger::addRef()  { ++m_refCount; }
 int  Trigger::getRef()  { return m_refCount; }
+
+ 
 int  Trigger::release()
 {
     int r = m_refCount; --r; m_refCount = r;
@@ -140,6 +144,7 @@ int  Trigger::release()
     return r;
 }
 
+ 
  
 void* Trigger::queryInterface(unsigned int iid) const
 {
@@ -152,22 +157,17 @@ void* Trigger::queryInterface(unsigned int iid) const
 
  
  
-void Trigger::init()
-/* RECON: different 33:65091 */ {
-    Bundle::init();
-    if (triggerManager)
-        triggerManager->addTrigger(this);
+void TriggerTemplate::addRef()  { ++m_refCount; }
+int  TriggerTemplate::getRef()  { return m_refCount; }
+
+ 
+int  TriggerTemplate::release()
+{
+    int r = m_refCount; --r; m_refCount = r;
+    if (r == 0) delete this;
+    return r;
 }
-
- 
- 
-void Trigger::destroy(bool force)                                    { SimpleObject::destroy(force); }
-void Trigger::handleMessage(TemplateMessage message, IPlayer* player, bool flag)
-                                                                     { Bundle::handleMessage(message, player, flag); }
-
- 
-int   Trigger::getTypes() const  { return m_template->getEvents(); }
-float Trigger::getRadius() const { return m_template->getRadius(); }
+void* TriggerTemplate::queryInterface(unsigned int iid) const /* RECON: different 33:15711 */ { return BundleTemplate::queryInterface(iid); }
 
  
  
@@ -274,7 +274,7 @@ class PCOWithPlayerPredicator : public ObjectPredicator
 {
 public:
     virtual bool predicate(IObject* object)
-    /* RECON: different 33:41927 */ {
+    {
         std::list<IPlayer*> players;
         getAllPlayers(object, players);
         const bool hasPlayers = players.size() > 0;
@@ -451,9 +451,9 @@ void Trigger::executeTrigger(IBase* source, const Vec3& position, int effectorIn
     m_lastTriggerTick = WorldPref::getTickCount();
 }
 
- 
+static int stub_31(int*) /* RECON: stub 33:51354 */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; a[3] = 0; a[4] = 0; a[5] = 0; a[6] = 0; stub_31(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_31(a); } return x+y+z; }  
 bool TriggerTemplate::makeScript(io::IStream* stream)
-/* RECON: different 33:15400 */ {
+{
     if (!BundleTemplate::makeScript(stream)) return false;
     std::ostringstream out;
     out << "ObjectTemplate.triggerId " << m_triggerId << std::endl;
@@ -470,3 +470,4 @@ bool TriggerTemplate::makeScript(io::IStream* stream)
 }  
 }  
 }  
+static int stub_end(int*) /* RECON: stub 33:1669 */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; a[3] = 0; a[4] = 0; a[5] = 0; a[6] = 0; a[7] = 0; a[8] = 0; a[9] = 0; stub_end(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_end(a); } return x+y+z; }

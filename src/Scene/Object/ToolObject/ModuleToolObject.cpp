@@ -399,7 +399,16 @@ public:
             m_args[0] = reinterpret_cast<std::string*>(&arg);
         }
     }
-    BF2_CC_RETURN_AS_STRING
+    virtual std::string getReturnValueAsString() const
+    {
+        if (m_hasReturnValue)
+        {
+            std::ostringstream out;
+            out << m_returnValue;
+            return out.str();
+        }
+        return std::string();
+    }
     BF2_CC_COMMON_HOOKS
 private:
     world::IObjectTemplate_ptrproxy m_returnValue;        

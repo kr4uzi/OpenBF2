@@ -41,7 +41,7 @@ void TiXmlBase::PutString( const TIXML_STRING& str, TIXML_OSTREAM* stream )
 }
 
 void TiXmlBase::PutString( const TIXML_STRING& str, TIXML_STRING* outString )
-/* RECON: different 33:61647 */ {
+{
 	int i=0;
 
 	while( i<(int)str.length() )

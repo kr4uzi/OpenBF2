@@ -1,0 +1,9 @@
+{
+  "edits": [
+    {
+      "new": "      unsigned char  m_flag;\n",
+      "old": "      unsigned char  m_flag;\n      unsigned char  m_pad19[3];    \n"
+    }
+  ],
+  "version": 1
+}

@@ -41,7 +41,7 @@ ActionBuffer::~ActionBuffer()
 }
 
 ActionBufferEntry* ActionBuffer::add(const PlayerAction& action)
-/* RECON: different 33:49812 */ {
+{
     ActionBufferEntry entry;
     entry.m_action = action;
     entry.m_action.m_inputIndex = m_lastInputIndex;
@@ -83,7 +83,7 @@ int ActionBuffer::size() const
 } 
 
 bool ActionBuffer::pushBack(PlayerAction& action)
-/* RECON: different 33:46565 */ {
+{
     ActionBufferEntry entry;
     entry.m_action = action;
 

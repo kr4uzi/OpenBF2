@@ -1,0 +1,9 @@
+{
+  "edits": [
+    {
+      "new": "    const float square=effector?((((z)*(z)))+(xy)):((xy)+(((z)*(z))));\n",
+      "old": "    const float square=effector?((((z)*(z)))+(xy)):add(xy,((z)*(z)));\n"
+    }
+  ],
+  "version": 1
+}

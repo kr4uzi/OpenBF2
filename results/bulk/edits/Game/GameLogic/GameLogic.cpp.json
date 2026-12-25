@@ -99,6 +99,50 @@
     {
       "new": "}  \n}  \nstatic int stub_end(int*) /* RECON: stub 33:796 */ { int a[40]; a[0] = 0; a[1] = 0; stub_end(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_end(a); } return x+y+z; }\n",
       "old": "}  \n}  \n"
+    },
+    {
+      "new": "    return reinterpret_cast<std::map<std::string, world::StrategicObjectHolder*>*>(reinterpret_cast<char*>(this) + 0xc0);\n",
+      "old": "    return &m_strategicObjectMap;\n"
+    },
+    {
+      "new": "    *reinterpret_cast<float*>(reinterpret_cast<char*>(this) + 0x1c0) = height;\n}\n",
+      "old": "    m_extraUAVVehicleFlightHeight = height;\n}\n"
+    },
+    {
+      "new": "    return reinterpret_cast<std::list<std::pair<std::string, bool> >*>(reinterpret_cast<char*>(this) + 0x15c);\n",
+      "old": "    return &m_invalidVehicleDropObjects;\n"
+    },
+    {
+      "new": "    *reinterpret_cast<bool*>(reinterpret_cast<char*>(this) + 0x1d0) = use;\n",
+      "old": "    m_useActiveCombatArea = use;                        \n"
+    },
+    {
+      "new": "    *reinterpret_cast<unsigned int*>(reinterpret_cast<char*>(this) + 0x194) = tick;\n",
+      "old": "    m_nextStateChangeAtTick = tick;\n"
+    },
+    {
+      "new": "    *reinterpret_cast<int*>(reinterpret_cast<char*>(this) + 0x190) = static_cast<int>(state);\n",
+      "old": "    m_beginRoundState = static_cast<int>(state);\n"
+    },
+    {
+      "new": "void GameLogic::setSupplyDropNumSecsToLive(float seconds)\n{\n    *reinterpret_cast<float*>(reinterpret_cast<char*>(this) + 0x154) = seconds;\n}\n",
+      "old": "void GameLogic::setSupplyDropNumSecsToLive(float seconds)\n{\n    m_supplyDropNumSecsToLive = seconds;\n}\n"
+    },
+    {
+      "new": "    return *reinterpret_cast<bool*>(reinterpret_cast<char*>(this) + 0x1e8);\n",
+      "old": "    return m_noVehiclesMode;                                        \n"
+    },
+    {
+      "new": "    *reinterpret_cast<bool*>(reinterpret_cast<char*>(this) + 0x1e8) = enabled;\n",
+      "old": "    m_noVehiclesMode = enabled;                                     \n"
+    },
+    {
+      "new": "bool GameLogic::getUseActiveCombatArea()\n{\n    return *reinterpret_cast<bool*>(reinterpret_cast<char*>(this) + 0x1d0);\n}\n",
+      "old": "bool GameLogic::getUseActiveCombatArea()\n{\n    return m_useActiveCombatArea;\n}\n"
+    },
+    {
+      "new": "    typedef std::map<std::string, int, NoCaseStringCompare> TeamNameMap;\n    TeamNameMap* teamNameMap = reinterpret_cast<TeamNameMap*>(reinterpret_cast<char*>(this) + 0x3c);\n    return teamNameMap->find(name)->second;\n",
+      "old": "    return m_teamNameMap.find(name)->second;\n"
     }
   ],
   "version": 1

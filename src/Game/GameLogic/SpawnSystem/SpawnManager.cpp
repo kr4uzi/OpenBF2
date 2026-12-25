@@ -64,9 +64,7 @@ void* SpawnManager::queryInterface(unsigned int iid) const
  
 SpawnManager::SpawnManager()
     : m_refCount(1)                   
-    , m_unknown14(0)
     , m_nextGroupId(1)
-    , m_unknown24(0)
     , m_soldierSpawn("soldier_spawn")
     , m_vehicleSpawn("vehicle_spawn")
 /* RECON: different 33:51563 33:57198 */ {

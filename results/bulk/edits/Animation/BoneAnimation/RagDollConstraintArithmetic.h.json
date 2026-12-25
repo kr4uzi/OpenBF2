@@ -1,0 +1,29 @@
+{
+  "edits": [
+    {
+      "new": "    Pair ret_;\n    ret_.delta=Vec3(((float)(v.x)),((float)(v.y)),((float)(v.z)));\n    ret_.length=rootAcross(sq,first,second,third);\n    return ret_;\n",
+      "old": "    { Pair ret_={{((float)(v.x)),((float)(v.y)),((float)(v.z))},rootAcross(sq,first,second,third)}; return ret_; }\n"
+    },
+    {
+      "new": "    Pair ret_;\n    ret_.delta=Vec3(((float)(v.x)),((float)(v.y)),((float)(v.z)));\n    ret_.length=rootAcross(((((v.z)*(v.z)))+(((((v.y)*(v.y)))+(((v.x)*(v.x)))))));\n    return ret_;\n",
+      "old": "    { Pair ret_={{((float)(v.x)),((float)(v.y)),((float)(v.z))},rootAcross(((((v.z)*(v.z)))+(((((v.y)*(v.y)))+(((v.x)*(v.x)))))))}; return ret_; }\n"
+    },
+    {
+      "new": "    result.direction=Vec3(((float)(raw.x)),((float)(raw.y)),((float)(raw.z)));\n",
+      "old": "    result.direction={((float)(raw.x)),((float)(raw.y)),((float)(raw.z))};\n"
+    },
+    {
+      "new": "        result.start=Vec3(end.x,((float)(y)),end.z);\n        result.direction=Vec3(((float)((((end.x))-((end.x))))),((float)((((end.y))-(y)))),((float)((((end.z))-((end.z))))));\n",
+      "old": "        result.start={end.x,((float)(y)),end.z};\n        result.direction={((float)((((end.x))-((end.x))))),((float)((((end.y))-(y)))),((float)((((end.z))-((end.z)))))};\n"
+    },
+    {
+      "new": "    result.direction=Vec3(((float)(delta.x)),((float)(delta.y)),((float)(delta.z)));\n",
+      "old": "    result.direction={((float)(delta.x)),((float)(delta.y)),((float)(delta.z))};\n"
+    },
+    {
+      "new": "    if (!land) result.sweep=Vec3(((float)((((result.direction.x))+(extension.x)))),((float)((((result.direction.y))+(extension.y)))),((float)((((result.direction.z))+(extension.z)))));\n    result.end=Vec3(((float)(((extension.x)+((end.x))))),((float)(((extension.y)+((end.y))))),((float)((((end.z))+(extension.z)))));\n",
+      "old": "    if (!land) result.sweep={((float)((((result.direction.x))+(extension.x)))),((float)((((result.direction.y))+(extension.y)))),((float)((((result.direction.z))+(extension.z))))};\n    result.end={((float)(((extension.x)+((end.x))))),((float)(((extension.y)+((end.y))))),((float)((((end.z))+(extension.z))))};\n"
+    }
+  ],
+  "version": 1
+}

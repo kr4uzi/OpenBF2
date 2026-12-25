@@ -1,0 +1,29 @@
+{
+  "edits": [
+    {
+      "new": "    if (z.imag() == 0.0f)\n        return std::complex<float>(powf(z.real(), y), 0.0f);\n",
+      "old": "    if (z.imag() == 0.0f)\n        return std::complex<float>(\n#if DEDICATED && !defined(_MSC_VER)\nbf2x87::libPowfStored  \n#else\nstd::pow\n#endif\n(z.real(), y), 0.0f);\n"
+    },
+    {
+      "new": "    const float logAbs = logf(complexAbs(z));\n",
+      "old": "    const float logAbs =\n#if DEDICATED && !defined(_MSC_VER)\nbf2x87::libLogfStored  \n#else\nstd::log\n#endif\n(complexAbs(z));\n"
+    },
+    {
+      "new": "    const float angle = atan2f(z.imag(), z.real());\n",
+      "old": "    const float angle =\n#if DEDICATED && !defined(_MSC_VER)\nbf2x87::libAtan2fStored  \n#else\nstd::atan2\n#endif\n(z.imag(), z.real());\n"
+    },
+    {
+      "new": "    const float r = expf(logAbs * y);\n",
+      "old": "    const float r =\n#if DEDICATED && !defined(_MSC_VER)\nbf2x87::libExpfStored  \n#else\nstd::exp\n#endif\n(logAbs * y);\n"
+    },
+    {
+      "new": "    return std::complex<float>(r * std::cos(y * angle), std::sin(y * angle) * r);\n#endif\n",
+      "old": "    return std::complex<float>(r *\n#if DEDICATED && !defined(_MSC_VER)\nbf2x87::libCosfStored\n#else\nstd::cos\n#endif\n(y * angle),\n#if DEDICATED && !defined(_MSC_VER)\nbf2x87::libSinfStored\n#else\nstd::sin\n#endif\n(y * angle) * r);\n#endif\n"
+    },
+    {
+      "new": "            const float u = a < 0.0f ? -powf(-a, 0.33333334f) : powf(a, 0.33333334f);\n",
+      "old": "            const float u = a < 0.0f ? -\n#if DEDICATED && !defined(_MSC_VER)\nbf2x87::libPowfStored  \n#else\nstd::pow\n#endif\n(-a, 0.33333334f) :\n#if DEDICATED && !defined(_MSC_VER)\nbf2x87::libPowfStored  \n#else\nstd::pow\n#endif\n(a, 0.33333334f);\n"
+    }
+  ],
+  "version": 1
+}

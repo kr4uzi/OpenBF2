@@ -98,7 +98,7 @@ void* ControlPoint::queryInterface(unsigned int iid) const
 
  
 void ControlPoint::init()
-/* RECON: different 33:39714 */ {
+/* RECON: unverified 33:39714 */ {
     typedef object_detail::LayoutAccess L;
 
     Bundle::init();
@@ -106,8 +106,9 @@ void ControlPoint::init()
 
     gameLogic->addControlPoint(this, m_template->groupId);        
 
-    if (SingletonServer::m_iNametagManager)
-        SingletonServer::m_iNametagManager->addTouchItem(this);   
+    INametagManager* nametagManager = SingletonServer::m_iNametagManager;
+    if (nametagManager)
+        nametagManager->addTouchItem(this);
 
     addFlags();
 
@@ -252,11 +253,12 @@ bool ControlPoint::getShowOnMinimap()
 
  
 void ControlPoint::destroy(bool force)
-/* RECON: different 33:17862 */ {
+/* RECON: unverified 33:17862 */ {
     gameLogic->removeControlPoint(this);              
 
-    if (SingletonServer::m_iNametagManager)
-        SingletonServer::m_iNametagManager->removeItem(2, this);    
+    INametagManager* nametagManager = SingletonServer::m_iNametagManager;
+    if (nametagManager)
+        nametagManager->removeItem(2, this);
 
     SimpleObject::destroy(force);
 }
@@ -441,7 +443,7 @@ void ControlPoint::removeFlags()
 }
 
 void ControlPoint::refreshFlags()
-/* RECON: different 33:17619 */ {
+{
     removeFlags();
     addFlags();
 }

@@ -121,8 +121,12 @@ HeightmapClusterEditable::HeightmapClusterEditable()
 
  
  
+IHeightmapClusterEditable::~IHeightmapClusterEditable()
+{
+}
+
 HeightmapClusterEditable::~HeightmapClusterEditable()
-/* RECON: different 33:29316 33:30955 33:54479 */ {
+{
 }
 
  
@@ -147,7 +151,8 @@ int  HeightmapClusterEditable::getRef() { return m_refCount; }
  
 int HeightmapClusterEditable::release()
 /* RECON: different 33:15638 */ {
-    const int refs = --m_refCount;
+    const int refs = m_refCount - 1;
+    m_refCount = refs;
     if (refs == 0)
         delete static_cast<HeightmapCluster*>(this);
     return refs;

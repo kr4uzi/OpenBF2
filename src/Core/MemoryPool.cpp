@@ -40,11 +40,14 @@ MemoryPool::MemoryPool(int elementSize, int poolSize, bool flag, bool flag11)
  
  
 MemoryPool::~MemoryPool()
-/* RECON: different 33:29885 33:44101 33:60326 */ {
+{
     if (m_next)
-        m_next->release();       
+        m_next->release();
 
-    delete [] m_buffer;          
+    if (m_buffer == 0)
+        return;
+
+    delete [] m_buffer;
 }
 
  

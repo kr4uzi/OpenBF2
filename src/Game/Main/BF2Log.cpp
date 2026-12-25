@@ -75,9 +75,9 @@ BF2Log::BF2Log()
 }
 
  
- 
+static int stub_4(int*) /* RECON: stub 33:43256 */ { int a[40]; a[0] = 0; a[1] = 0; stub_4(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_4(a); } return x+y+z; }  
 BF2Log::~BF2Log()
-/* RECON: different 33:10992 33:57849 33:63951 */ {
+{
     if (m_logFile)                                                   
     {
         m_logFile->close();
@@ -130,9 +130,9 @@ void BF2Log::setLogInsteadOfAssert(bool enabled, const std::string& fileName)
 }
 
  
- 
+static int stub_15(int*) /* RECON: stub 33:18279 */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; a[3] = 0; stub_15(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_15(a); } return x+y+z; }  
 bool BF2Log::initDebugCallback()
-/* RECON: different 33:25352 */ {
+{
     setDebugCallback(static_cast<DebugType>(0), &BF2Log::debugCallback, this);    
     setDebugCallback(static_cast<DebugType>(2), &BF2Log::debugCallback, this);    
     setDebugCallback(static_cast<DebugType>(3), &BF2Log::debugCallback, this);    

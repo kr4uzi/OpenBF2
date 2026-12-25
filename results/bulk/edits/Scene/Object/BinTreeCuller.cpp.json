@@ -35,6 +35,14 @@
     {
       "new": "        Node* parent = node->parent;\n        Node* left = parent->left;\n        Node* grandParent = parent->parent;\n        Node* sibling = left == node ? parent->right : left;\n",
       "old": "        Node* parent = node->parent;\n        Node* sibling = parent->left == node ? parent->right : parent->left;\n        Node* grandParent = parent->parent;\n"
+    },
+    {
+      "new": "void BinTreeCuller::optimize()\n{\n    Node* stack[84];\n    (void)stack;\n    if (!m_root)\n        return;\n",
+      "old": "void BinTreeCuller::optimize()\n{\n    if (!m_root)\n        return;\n"
+    },
+    {
+      "new": "            m_root = sibling;\n            sibling->parent = 0;\n        }\n        ::operator delete(parent);\n",
+      "old": "            m_root = sibling;\n            sibling->parent = 0;\n        }\n        delete parent;\n"
     }
   ],
   "version": 1

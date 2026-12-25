@@ -3,6 +3,14 @@
     {
       "new": "      volatile int   m_refCount;                  \n",
       "old": "      int   m_refCount;                  \n"
+    },
+    {
+      "new": "    void          addFlags();\n    void          removeFlags();\n    void          refreshFlags();\n",
+      "old": "    virtual void  addFlags();\n    virtual void  removeFlags();                      \n    virtual void  refreshFlags();                     \n"
+    },
+    {
+      "new": "    int           getFlag() const;\n",
+      "old": "    virtual int   getFlag() const;                    \n"
     }
   ],
   "version": 1

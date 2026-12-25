@@ -1,0 +1,33 @@
+{
+  "edits": [
+    {
+      "new": "float ObjectManager::getObjectIntensity(IObject*)\n{\n    return 0.0f;\n}\n\nstatic inline Vec3 rotateSamplePoint(const Mat4& rotation, const Vec3& scaled, const Vec3& origin)\n{\n    return Vec3(\n        static_cast<float>((static_cast<float>(rotation.m[0]) * scaled.x +\n            static_cast<float>(rotation.m[4]) * scaled.y +\n            static_cast<float>(rotation.m[8]) * scaled.z) + origin.x),\n        static_cast<float>((static_cast<float>(rotation.m[1]) * scaled.x +\n            static_cast<float>(rotation.m[5]) * scaled.y +\n            static_cast<float>(rotation.m[9]) * scaled.z) + origin.y),\n        static_cast<float>((static_cast<float>(rotation.m[2]) * scaled.x +\n            static_cast<float>(rotation.m[6]) * scaled.y +\n            static_cast<float>(rotation.m[10]) * scaled.z) + origin.z));\n}\n",
+      "old": "float ObjectManager::getObjectIntensity(IObject*)\n{\n    return 0.0f;\n}\n"
+    },
+    {
+      "new": "    setRotateYDeg(rotation, -22.5f);\n    const Vec3 first = rotateSamplePoint(rotation, scaled, origin);\n    setRotateYDeg(rotation, -13.5f);\n    const Vec3 second = rotateSamplePoint(rotation, scaled, origin);\n    setRotateYDeg(rotation, -4.5f);\n    const Vec3 third = rotateSamplePoint(rotation, scaled, origin);\n    setRotateYDeg(rotation, 4.5f);\n    const Vec3 fourth = rotateSamplePoint(rotation, scaled, origin);\n    setRotateYDeg(rotation, 13.5f);\n    const Vec3 fifth = rotateSamplePoint(rotation, scaled, origin);\n",
+      "old": "    const auto sample = [&]() -> Vec3 {\n        return Vec3{\n            static_cast<float>((static_cast<float>(rotation.m[0]) * scaled.x +\n                static_cast<float>(rotation.m[4]) * scaled.y +\n                static_cast<float>(rotation.m[8]) * scaled.z) + origin.x),\n            static_cast<float>((static_cast<float>(rotation.m[1]) * scaled.x +\n                static_cast<float>(rotation.m[5]) * scaled.y +\n                static_cast<float>(rotation.m[9]) * scaled.z) + origin.y),\n            static_cast<float>((static_cast<float>(rotation.m[2]) * scaled.x +\n                static_cast<float>(rotation.m[6]) * scaled.y +\n                static_cast<float>(rotation.m[10]) * scaled.z) + origin.z)\n        };\n    };\n    setRotateYDeg(rotation, -22.5f);\n    const Vec3 first = sample();\n    setRotateYDeg(rotation, -13.5f);\n    const Vec3 second = sample();\n    setRotateYDeg(rotation, -4.5f);\n    const Vec3 third = sample();\n    setRotateYDeg(rotation, 4.5f);\n    const Vec3 fourth = sample();\n    setRotateYDeg(rotation, 13.5f);\n    const Vec3 fifth = sample();\n"
+    },
+    {
+      "new": "namespace {\nstruct LineCandidateLess\n{\n    bool operator()(const std::pair<float, IObject*>& a, const std::pair<float, IObject*>& b) const\n    {\n        return a.first < b.first;\n    }\n};\n}\n\nbool ObjectManager::intersectLineWithSpheres(IObject*& hitObject, Vec3& hitPoint, Vec3& hitNormal,\n",
+      "old": "bool ObjectManager::intersectLineWithSpheres(IObject*& hitObject, Vec3& hitPoint, Vec3& hitNormal,\n"
+    },
+    {
+      "new": "    std::sort(m_lineCandidates.begin(), m_lineCandidates.end(), LineCandidateLess());\n",
+      "old": "    std::sort(m_lineCandidates.begin(), m_lineCandidates.end(),\n        [](const std::pair<float, IObject*>& a, const std::pair<float, IObject*>& b) {\n            return a.first < b.first;\n        });\n"
+    },
+    {
+      "new": "namespace {\nstruct StatInfo {\n    unsigned int total;\n    unsigned int on;\n    unsigned int root;\n    unsigned int grid;\n    unsigned int updating;\n    unsigned int frameUpdating;\n    unsigned int networked;\n    unsigned int physics;\n    unsigned int sleeping;\n};\n}\n\nvoid ObjectManager::drawStats()\n{\n",
+      "old": "void ObjectManager::drawStats()\n{\n"
+    },
+    {
+      "new": "        std::map<unsigned int, StatInfo> stats;\n",
+      "old": "         \n        struct StatInfo {\n            unsigned int total;\n            unsigned int networked;\n        };\n        std::map<unsigned int, StatInfo> stats;\n"
+    },
+    {
+      "new": "    int n = m_refCount; --n; m_refCount = n;\n",
+      "old": "    const int n = --m_refCount;\n"
+    }
+  ],
+  "version": 1
+}

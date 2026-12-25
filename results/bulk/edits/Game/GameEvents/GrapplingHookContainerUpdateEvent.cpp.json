@@ -1,0 +1,17 @@
+{
+  "edits": [
+    {
+      "new": "int GEGrapplingHookContainerUpdateEvent = 61;\n\nnamespace {\n",
+      "old": "namespace {\n \nconst int GEGrapplingHookContainerUpdateEvent = 61;\n"
+    },
+    {
+      "new": "    m_playerId = stream->readUnsigned(8);\n    m_segmentIndex = stream->readUnsigned(8);\n\n    stream->readBits(&m_t, 32);\n    stream->readBits(&m_field18, 32);\n\n    if (stream->hasError())\n    {\n        stream->clearError();\n        return false;\n    }\n    return true;\n}\n",
+      "old": "    int playerId = 0;\n    stream->readBits(&playerId, 8);\n    m_playerId = playerId;\n\n    int segmentIndex = 0;\n    stream->readBits(&segmentIndex, 8);\n    m_segmentIndex = segmentIndex;\n\n    stream->readBits(&m_t, 32);\n    stream->readBits(&m_field18, 32);\n\n    if (!stream->hasError())\n        return true;\n    stream->clearError();\n    return false;\n}\n"
+    },
+    {
+      "new": "    m_playerId = stream->readUnsigned(8);\n    unsigned int segmentIndex = 0;\n    stream->readValue(segmentIndex, 8);\n    m_segmentIndex = segmentIndex;\n\n    stream->readValue(m_t, 32);\n    stream->readBits(&m_field18, 32);\n",
+      "old": "    m_playerId = stream->readUnsigned(8);\n    m_segmentIndex = stream->readUnsigned(8);\n\n    stream->readBits(&m_t, 32);\n    stream->readBits(&m_field18, 32);\n"
+    }
+  ],
+  "version": 1
+}

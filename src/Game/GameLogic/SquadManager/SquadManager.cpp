@@ -71,19 +71,6 @@ const char* const kSquadNames[27] =
 
  
  
-int SquadManager::create(int teamId, const std::string& name)
-/* RECON: different 33:55147 */ {
-    Team* team = getTeam(teamId);
-    if (!team)
-    {
-         
-        m_teams.insert(std::make_pair(teamId, Team(teamId)));
-        team = getTeam(teamId);                          
-    }
-    return team->createSquad(name);
-}
-
- 
 SquadManager::SquadManager()
     : m_refCount(1)                                      
     , m_firstCommanderSelectDelay(15.0f)                 
@@ -102,17 +89,30 @@ SquadManager::SquadManager()
 }
 
  
- 
 SquadManager::~SquadManager()
-/* RECON: different 33:30464 33:37500 33:54483 */ {
+{
     removeAllSquads();
      
 }
 
+ 
+ 
 void SquadManager::removeAllSquads()
 /* RECON: different 33:67301 */ {
     for (std::map<int, Team>::iterator it = m_teams.begin(); it != m_teams.end(); ++it)
         it->second.removeAllSquads();                    
+}
+
+int SquadManager::create(int teamId, const std::string& name)
+{
+    Team* team = getTeam(teamId);
+    if (!team)
+    {
+         
+        m_teams.insert(std::make_pair(teamId, Team(teamId)));
+        team = getTeam(teamId);                          
+    }
+    return team->createSquad(name);
 }
 
  
@@ -120,55 +120,10 @@ void SquadManager::removeAllSquads()
  
 extern IBase* spawnManager;
 
-void SquadManager::reAddDynamicSpawnGroups()
-/* RECON: different 33:63445 */ {
-    for (int i = 0; i <= 9; ++i)
-    {
-        for (int team = 1; team <= 2; ++team)
-        {
-            Squad* const squad = getSquad(team, i);
-            if (squad->m_spawnGroupId >= 0)                                    
-            {
-                const int groupId = static_cast<SpawnManager*>(spawnManager)
-                                        ->createExistingDynamicSpawnGroup(squad->m_spawnGroupId);    
-                ISpawnGroup* const group = static_cast<SpawnManager*>(spawnManager)->getSpawnGroup(groupId);    
-                if (group)
-                {
-                    group->setSquad(squad->getSquadId());                      
-                    group->setTeam(squad->m_team->getTeamId());                
-                }
-            }
-        }
-    }
-}
-
- 
-void SquadManager::addRef()
-/* RECON: different 33:51021 */ {
-    ++m_refCount;                                        
-}
-
-int SquadManager::getRef()
-{
-    return m_refCount;
-}
-
-int SquadManager::release()
-{
-    const int count = m_refCount - 1;
-    m_refCount = count;
-    if (count == 0 && this)                              
-        delete this;                                     
-    return count;
-}
-
-void* SquadManager::queryInterface(unsigned int iid) const
-{
-    if (iid == IID_IBase)
-        return const_cast<SquadManager*>(this);
-    if (iid == IID_ISquadManager)                        
-        return const_cast<SquadManager*>(this);
-    return 0;
+const Team* SquadManager::getTeam(int team) const
+/* RECON: different 33:54438 */ {
+    std::map<int, Team>::const_iterator i = m_teams.find(team);
+    return (i == m_teams.end()) ? 0 : &i->second;
 }
 
  
@@ -180,41 +135,6 @@ Team* SquadManager::getTeam(int team)
     return 0;
 }
 
-const Team* SquadManager::getTeam(int team) const
-/* RECON: different 33:54438 */ {
-    std::map<int, Team>::const_iterator i = m_teams.find(team);
-    return (i == m_teams.end()) ? 0 : &i->second;
-}
-
- 
- 
-float SquadManager::getFirstCommanderSelectDelay() const { return m_firstCommanderSelectDelay; }
-void  SquadManager::setFirstCommanderSelectDelay(float v){ m_firstCommanderSelectDelay = v; }
-float SquadManager::getCommanderSelectDelay() const      { return m_commanderSelectDelay; }
-void  SquadManager::setCommanderSelectDelay(float v)     { m_commanderSelectDelay = v; }
-
- 
- 
-void SquadManager::reset()
-/* RECON: different 33:64357 */ {
-    for (std::map<int, Team>::iterator it = m_teams.begin(); it != m_teams.end(); ++it)
-        it->second.reset();
-}
-
- 
- 
- 
- 
-Squad* SquadManager::getSquad(int teamId, int squadId)
-{
-    Team* const team = getTeam(teamId);
-    if (!team)
-        return 0;
-    return team->getSquad(squadId);                       
-}
-
- 
- 
 void SquadManager::remove(int teamId, int squadId)
 {
     Team* const team = getTeam(teamId);
@@ -229,9 +149,6 @@ void SquadManager::resetSquad(int teamId, int squadId)
         squad->reset(true);
 }
 
- 
- 
- 
 void SquadManager::inviteToSquad(int teamId, int squadId, int playerId,
                                  bool invite, bool suppressEvent)
 /* RECON: different 33:42679 */ {
@@ -265,16 +182,11 @@ void SquadManager::inviteToSquad(int teamId, int squadId, int playerId,
 }
 
  
- 
 bool SquadManager::addToSquad(int teamId, int squadId, int playerId)
 {
     return addToSquad(64, squadId, playerId, teamId);
 }
 
- 
- 
- 
- 
 bool SquadManager::addToSquad(int  , int squadId, int playerId, int teamId)
 /* RECON: different 33:56816 */ {
     world::IPlayer* const player = world::playerManager->getPlayerFromId(playerId);
@@ -338,111 +250,17 @@ bool SquadManager::addToSquad(int  , int squadId, int playerId, int teamId)
 
  
  
- 
-void SquadManager::sendSquadManagerState(int connectionId)
-/* RECON: different 33:46635 */ {
-    for (int squadId = 0; squadId < 10; ++squadId)
-    {
-        Squad* const team1Squad = getSquad(1, squadId);
-        if (team1Squad->getSquadName() != kSquadNames[squadId])
-            game->sendGameEvent(connectionId, new ChangeSquadNameEvent(
-                1, squadId, team1Squad->m_leaderPlayerId, team1Squad->getSquadName()));
-        if (team1Squad->getIsPrivate())
-            game->sendGameEvent(connectionId, new SetPrivateSquadEvent(
-                1, squadId, team1Squad->getIsPrivate()));
-
-        Squad* const team2Squad = getSquad(2, squadId);
-        if (team2Squad->getSquadName() != kSquadNames[squadId])
-            game->sendGameEvent(connectionId, new ChangeSquadNameEvent(
-                2, squadId, team2Squad->m_leaderPlayerId, team2Squad->getSquadName()));
-        if (team2Squad->getIsPrivate())
-            game->sendGameEvent(connectionId, new SetPrivateSquadEvent(
-                2, squadId, team2Squad->getIsPrivate()));
-    }
+Squad* SquadManager::getSquad(int teamId, int squadId)
+{
+    Team* const team = getTeam(teamId);
+    if (!team)
+        return 0;
+    return team->getSquad(squadId);                       
 }
-
- 
- 
 ISquadInfo* SquadManager::getSquadInfo(int teamId, int squadId)
 /* RECON: different 33:38972 */ {
     return getSquad(teamId, squadId);
 }
-
- 
- 
- 
-bool SquadManager::setSquadName(int teamId, int squadId, int playerId,
-                                const std::string& name, bool suppressEvent)
-/* RECON: different 33:60013 */ {
-    if (squadId == 0)
-        return false;
-
-    Squad* const squad = getSquad(teamId, squadId);
-    if (!squad || !squad->m_members.empty())
-        return false;
-
-    if (!suppressEvent)
-    {
-        for (int otherSquadId = 0; otherSquadId <= 9; ++otherSquadId)
-        {
-            if (otherSquadId == squadId)
-                continue;
-
-            Squad* const other = getSquad(teamId, otherSquadId);
-            if (other && other->m_leaderPlayerId != -1 && other->getSquadName() == name)
-            {
-                if (playerId == 255)
-                    eventManager->postEvent(ECHud, 15, &otherSquadId, 0.0f);
-                else
-                    game->sendGameEventIfConnected(playerId,
-                        new PostRemoteEvent(ECHud, 15, false, &otherSquadId, 4, 0.0f));
-                return false;
-            }
-        }
-    }
-
-    squad->reset(true);
-    if (squad->setSquadName(name))
-    {
-        if (!suppressEvent && game)
-        {
-            addToSquad(teamId, squadId, playerId);
-            game->sendGameEventToAllConnected(
-                new ChangeSquadNameEvent(teamId, squadId, playerId, name));
-
-            if (playerId == 255)
-                eventManager->postEvent(ECHud, 14, &squadId, 0.0f);
-            else
-                game->sendGameEventIfConnected(playerId,
-                    new PostRemoteEvent(ECHud, 14, false, &squadId, 4, 0.0f));
-        }
-        return true;
-    }
-
-    return false;
-}
-
- 
- 
-void SquadManager::setIsPrivate(int teamId, int squadId, bool isPrivate, bool suppressEvent)
-/* RECON: different 33:15372 */ {
-    if (squadId == 0)
-        return;
-
-    Squad* const squad = getSquad(teamId, squadId);
-    if (!squad)
-        return;
-
-    squad->m_isPrivate = isPrivate;
-    if (!suppressEvent && game)
-        game->sendGameEventToAllConnected(new SetPrivateSquadEvent(teamId, squadId, isPrivate));
-}
-
- 
- 
- 
- 
- 
 bool SquadManager::setSquadLeader(int teamId, int squadId, int playerId, bool suppressEvent)
 /* RECON: different 33:41273 */ {
     Squad* const squad = getSquad(teamId, squadId);
@@ -482,9 +300,6 @@ bool SquadManager::setSquadLeader(int teamId, int squadId, int playerId, bool su
     }
     return true;
 }
-
- 
- 
 int SquadManager::getSquadLeader(int teamId, int squadId)
 /* RECON: different 33:29748 */ {
     if (gameLogic->isServer())
@@ -505,14 +320,31 @@ int SquadManager::getSquadLeader(int teamId, int squadId)
 }
 
  
+ 
+void SquadManager::setIsPrivate(int teamId, int squadId, bool isPrivate, bool suppressEvent)
+/* RECON: different 33:15372 */ {
+    if (squadId == 0)
+        return;
+
+    Squad* const squad = getSquad(teamId, squadId);
+    if (!squad)
+        return;
+
+    squad->m_isPrivate = isPrivate;
+    if (!suppressEvent && game)
+        game->sendGameEventToAllConnected(new SetPrivateSquadEvent(teamId, squadId, isPrivate));
+}
+
+ 
+ 
+ 
+ 
 int SquadManager::getFirstUnusedSquad(int teamId) const
 {
     const Team* const team = getTeam(teamId);
     return team ? team->getFirstUnusedSquad() : -1;
 }
 
- 
- 
  
  
 void SquadManager::issueSquadOrder(int teamId, int squadId, SquadOrder& order,
@@ -560,10 +392,6 @@ void SquadManager::issueSquadOrder(int teamId, int squadId, SquadOrder& order,
     }
 }
 
- 
- 
- 
- 
 void SquadManager::issueCommanderOrder(int teamId, int squadId, SquadOrder& order,
                                        bool suppressEvent)
 /* RECON: different 33:19092 */ {
@@ -617,6 +445,8 @@ void SquadManager::issueCommanderOrder(int teamId, int squadId, SquadOrder& orde
     }
 }
 
+ 
+ 
  
 void SquadManager::issueRequest(int teamId, int squadId, SquadOrder& order,
                                 bool suppressEvent)
@@ -687,6 +517,176 @@ void SquadManager::issueRequest(int teamId, int squadId, SquadOrder& order,
 
  
  
+bool SquadManager::setSquadName(int teamId, int squadId, int playerId,
+                                const std::string& name, bool suppressEvent)
+/* RECON: different 33:60013 */ {
+    if (squadId == 0)
+        return false;
+
+    Squad* const squad = getSquad(teamId, squadId);
+    if (!squad || !squad->m_members.empty())
+        return false;
+
+    if (!suppressEvent)
+    {
+        for (int otherSquadId = 0; otherSquadId <= 9; ++otherSquadId)
+        {
+            if (otherSquadId == squadId)
+                continue;
+
+            Squad* const other = getSquad(teamId, otherSquadId);
+            if (other && other->m_leaderPlayerId != -1 && other->getSquadName() == name)
+            {
+                if (playerId == 255)
+                    eventManager->postEvent(ECHud, 15, &otherSquadId, 0.0f);
+                else
+                    game->sendGameEventIfConnected(playerId,
+                        new PostRemoteEvent(ECHud, 15, false, &otherSquadId, 4, 0.0f));
+                return false;
+            }
+        }
+    }
+
+    squad->reset(true);
+    if (squad->setSquadName(name))
+    {
+        if (!suppressEvent && game)
+        {
+            addToSquad(teamId, squadId, playerId);
+            game->sendGameEventToAllConnected(
+                new ChangeSquadNameEvent(teamId, squadId, playerId, name));
+
+            if (playerId == 255)
+                eventManager->postEvent(ECHud, 14, &squadId, 0.0f);
+            else
+                game->sendGameEventIfConnected(playerId,
+                    new PostRemoteEvent(ECHud, 14, false, &squadId, 4, 0.0f));
+        }
+        return true;
+    }
+
+    return false;
+}
+
+ 
+ 
+ 
+ 
+void SquadManager::reset()
+/* RECON: different 33:64357 */ {
+    for (std::map<int, Team>::iterator it = m_teams.begin(); it != m_teams.end(); ++it)
+        it->second.reset();
+}
+
+ 
+ 
+ 
+void SquadManager::reAddDynamicSpawnGroups()
+/* RECON: different 33:63445 */ {
+    for (int i = 0; i <= 9; ++i)
+    {
+        for (int team = 1; team <= 2; ++team)
+        {
+            Squad* const squad = getSquad(team, i);
+            if (squad->m_spawnGroupId >= 0)                                    
+            {
+                const int groupId = static_cast<SpawnManager*>(spawnManager)
+                                        ->createExistingDynamicSpawnGroup(squad->m_spawnGroupId);    
+                ISpawnGroup* const group = static_cast<SpawnManager*>(spawnManager)->getSpawnGroup(groupId);    
+                if (group)
+                {
+                    group->setSquad(squad->getSquadId());                      
+                    group->setTeam(squad->m_team->getTeamId());                
+                }
+            }
+        }
+    }
+}
+
+ 
+ 
+void SquadManager::sendSquadManagerState(int connectionId)
+/* RECON: different 33:46635 */ {
+    for (int squadId = 0; squadId < 10; ++squadId)
+    {
+        Squad* const team1Squad = getSquad(1, squadId);
+        if (team1Squad->getSquadName() != kSquadNames[squadId])
+            game->sendGameEvent(connectionId, new ChangeSquadNameEvent(
+                1, squadId, team1Squad->m_leaderPlayerId, team1Squad->getSquadName()));
+        if (team1Squad->getIsPrivate())
+            game->sendGameEvent(connectionId, new SetPrivateSquadEvent(
+                1, squadId, team1Squad->getIsPrivate()));
+
+        Squad* const team2Squad = getSquad(2, squadId);
+        if (team2Squad->getSquadName() != kSquadNames[squadId])
+            game->sendGameEvent(connectionId, new ChangeSquadNameEvent(
+                2, squadId, team2Squad->m_leaderPlayerId, team2Squad->getSquadName()));
+        if (team2Squad->getIsPrivate())
+            game->sendGameEvent(connectionId, new SetPrivateSquadEvent(
+                2, squadId, team2Squad->getIsPrivate()));
+    }
+}
+
+ 
+ 
+ 
+float SquadManager::getFirstCommanderSelectDelay() const { return m_firstCommanderSelectDelay; }
+
+ 
+ 
+void  SquadManager::setFirstCommanderSelectDelay(float v){ m_firstCommanderSelectDelay = v; }
+
+ 
+ 
+ 
+ 
+ 
+float SquadManager::getCommanderSelectDelay() const      { return m_commanderSelectDelay; }
+
+ 
+ 
+void  SquadManager::setCommanderSelectDelay(float v)     { m_commanderSelectDelay = v; }
+
+ 
+void SquadManager::addRef()
+/* RECON: different 33:51021 */ {
+    ++m_refCount;                                        
+}
+
+ 
+ 
+ 
+ 
+int SquadManager::getRef()
+{
+    return m_refCount;
+}
+
+ 
+ 
+ 
+ 
+int SquadManager::release()
+{
+    const int count = m_refCount - 1;
+    m_refCount = count;
+    if (count == 0 && this)                              
+        delete this;                                     
+    return count;
+}
+
+ 
+void* SquadManager::queryInterface(unsigned int iid) const
+{
+    if (iid == IID_IBase)
+        return const_cast<SquadManager*>(this);
+    if (iid == IID_ISquadManager)                        
+        return const_cast<SquadManager*>(this);
+    return 0;
+}
+
+ 
+ 
  
 bool SquadManager::setIsAccepted(int teamId, int squadId, bool accepted,
                                  OrderType orderType, SquadOrderType squadOrderType,
@@ -729,34 +729,19 @@ bool SquadManager::setIsAccepted(int teamId, int squadId, bool accepted,
  
  
  
-bool SquadManager::findNewSquadLeader(int teamId, int squadId, int excludedPlayerId)
-/* RECON: different 33:47217 */ {
-    Squad* const squad = getSquad(teamId, squadId);
+void SquadManager::removeFromSquad(int teamId, int squadId, int playerId, bool kicked)
+/* RECON: different 33:39263 */ {
+    Team* const team = getTeam(teamId);
+    if (!team)
+        return;
+    Squad* const squad = team->getSquad(squadId);                
     if (!squad)
-        return false;
-
-    for (std::set<int>::iterator it = squad->m_members.begin();
-         it != squad->m_members.end(); ++it)
-    {
-        world::IPlayer* const player = world::playerManager->getPlayerFromId(*it);
-        if (player && !player->getIsAIPlayer() && player->getId() != excludedPlayerId)
-        {
-            setSquadLeader(teamId, squadId, *it, false);
-            return true;
-        }
-    }
-
-    for (std::set<int>::iterator it = squad->m_members.begin();
-         it != squad->m_members.end(); ++it)
-    {
-        world::IPlayer* const player = world::playerManager->getPlayerFromId(*it);
-        if (player && player->getId() != excludedPlayerId)
-        {
-            setSquadLeader(teamId, squadId, *it, false);
-            return true;
-        }
-    }
-    return false;
+        return;
+    if (squad->m_members.find(playerId) == squad->m_members.end())    
+        return;
+    if (kicked)
+        inviteToSquad(teamId, squadId, playerId, false, false);   
+    squad->removeFromSquad(playerId, false, kicked);
 }
 
  
@@ -776,36 +761,6 @@ void* SquadManager::getCommanderCam(int teamId)
     return team->getCommanderCam();
 }
 
-void SquadManager::applyForCommander(int teamId, int playerId)
-{
-    Team* const team = getTeam(teamId);
-    if (team)
-        team->applyForCommander(playerId);
-}
-
-int SquadManager::popNextCommanderApplicant(int teamId)
-{
-    Team* const team = getTeam(teamId);
-    return team ? team->popNextCommanderApplicant() : -1;
-}
-
-void SquadManager::acceptCommander(int teamId, int playerId)
-{
-    Team* const team = getTeam(teamId);
-    if (team)
-        team->acceptCommander(playerId);
-}
-
-void SquadManager::declineCommander(int teamId, int playerId)
-{
-    Team* const team = getTeam(teamId);
-    if (team)
-        team->declineCommander(playerId);
-}
-
- 
- 
- 
 void SquadManager::setCommanderOverheadCamZoomMode(int playerId, bool topDown)
 /* RECON: different 33:40550 */ {
     if (!world::playerManager || !game)
@@ -816,9 +771,6 @@ void SquadManager::setCommanderOverheadCamZoomMode(int playerId, bool topDown)
         player->setOverheadCameraTopDownView(topDown);
 }
 
- 
- 
- 
 void SquadManager::setCommanderToOverheadCamMode(int playerId)
 /* RECON: different 33:14183 */ {
     if (!world::playerManager)
@@ -861,9 +813,6 @@ void SquadManager::setCommanderToOverheadCamMode(int playerId)
     }
 }
 
- 
- 
- 
 void SquadManager::setCommanderToSoldierMode(int playerId)
 /* RECON: different 33:55542 */ {
     if (!world::playerManager || !game)
@@ -883,8 +832,79 @@ void SquadManager::setCommanderToSoldierMode(int playerId)
     }
 }
 
+int SquadManager::getCommander(int team)
+/* RECON: different 33:58447 */ {
+    if (gameLogic->isServer())                                      
+    {
+        Team* const t = getTeam(team);
+        if (!t)
+            return -1;
+        return t->getCommander();                                   
+    }
+
+     
+    const std::list<world::IPlayer*>& players =
+        world::playerManager->getPlayersSortedByScore(team);         
+    for (std::list<world::IPlayer*>::const_iterator i = players.begin(); i != players.end(); ++i)
+    {
+        if ((*i)->getIsCommander())                                 
+            return (*i)->getId();                                   
+    }
+    return -1;
+}
+
  
  
+ 
+void SquadManager::applyForCommander(int teamId, int playerId)
+{
+    Team* const team = getTeam(teamId);
+    if (team)
+        team->applyForCommander(playerId);
+}
+
+ 
+ 
+ 
+int SquadManager::popNextCommanderApplicant(int teamId)
+{
+    Team* const team = getTeam(teamId);
+    return team ? team->popNextCommanderApplicant() : -1;
+}
+
+ 
+ 
+ 
+void SquadManager::acceptCommander(int teamId, int playerId)
+{
+    Team* const team = getTeam(teamId);
+    if (team)
+        team->acceptCommander(playerId);
+}
+
+ 
+ 
+ 
+ 
+void SquadManager::declineCommander(int teamId, int playerId)
+{
+    Team* const team = getTeam(teamId);
+    if (team)
+        team->declineCommander(playerId);
+}
+
+void SquadManager::resignCommander(int teamId)
+{
+    if (Team* const team = getTeam(teamId))
+        team->resignCommander();
+}
+
+void SquadManager::removeCommanderApplicant(int teamId, int playerId)
+{
+    if (Team* const team = getTeam(teamId))
+        team->removeCommanderApplicant(playerId);
+}
+
  
  
 void SquadManager::addOrderMarker(int markerId, SquadOrder& order)
@@ -896,12 +916,17 @@ void SquadManager::addOrderMarker(int markerId, SquadOrder& order)
         m_orderMarker1 = new world::OrderMarker(order, 1);
 }
 
+
+ 
+ 
 void SquadManager::removeAllOrderMarkers()
 {
     removeOrderMarker(0);
     removeOrderMarker(1);
 }
 
+ 
+ 
 void SquadManager::removeOrderMarker(int markerId)
 {
     if (markerId == 0)
@@ -948,59 +973,34 @@ void SquadManager::updateOrderMarkers(world::IPlayer* player)
         removeOrderMarker(1);
 }
 
-
- 
- 
-int SquadManager::getCommander(int team)
-/* RECON: different 33:58447 */ {
-    if (gameLogic->isServer())                                      
-    {
-        Team* const t = getTeam(team);
-        if (!t)
-            return -1;
-        return t->getCommander();                                   
-    }
-
-     
-    const std::list<world::IPlayer*>& players =
-        world::playerManager->getPlayersSortedByScore(team);         
-    for (std::list<world::IPlayer*>::const_iterator i = players.begin(); i != players.end(); ++i)
-    {
-        if ((*i)->getIsCommander())                                 
-            return (*i)->getId();                                   
-    }
-    return -1;
-}
-
- 
- 
-void SquadManager::removeFromSquad(int teamId, int squadId, int playerId, bool kicked)
-/* RECON: different 33:39263 */ {
-    Team* const team = getTeam(teamId);
-    if (!team)
-        return;
-    Squad* const squad = team->getSquad(squadId);                
+bool SquadManager::findNewSquadLeader(int teamId, int squadId, int excludedPlayerId)
+/* RECON: different 33:47217 */ {
+    Squad* const squad = getSquad(teamId, squadId);
     if (!squad)
-        return;
-    if (squad->m_members.find(playerId) == squad->m_members.end())    
-        return;
-    if (kicked)
-        inviteToSquad(teamId, squadId, playerId, false, false);   
-    squad->removeFromSquad(playerId, false, kicked);
-}
+        return false;
 
- 
- 
-void SquadManager::resignCommander(int teamId)
-{
-    if (Team* const team = getTeam(teamId))
-        team->resignCommander();
-}
+    for (std::set<int>::iterator it = squad->m_members.begin();
+         it != squad->m_members.end(); ++it)
+    {
+        world::IPlayer* const player = world::playerManager->getPlayerFromId(*it);
+        if (player && !player->getIsAIPlayer() && player->getId() != excludedPlayerId)
+        {
+            setSquadLeader(teamId, squadId, *it, false);
+            return true;
+        }
+    }
 
-void SquadManager::removeCommanderApplicant(int teamId, int playerId)
-{
-    if (Team* const team = getTeam(teamId))
-        team->removeCommanderApplicant(playerId);
+    for (std::set<int>::iterator it = squad->m_members.begin();
+         it != squad->m_members.end(); ++it)
+    {
+        world::IPlayer* const player = world::playerManager->getPlayerFromId(*it);
+        if (player && player->getId() != excludedPlayerId)
+        {
+            setSquadLeader(teamId, squadId, *it, false);
+            return true;
+        }
+    }
+    return false;
 }
 
 }  

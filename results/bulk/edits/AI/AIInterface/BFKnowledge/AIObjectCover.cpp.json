@@ -1,0 +1,9 @@
+{
+  "edits": [
+    {
+      "new": "    IPlanePolygon* const polygon = m_template->m_polygon;\n    return polygon->fromTransform(transformation);\n",
+      "old": "    return m_template->m_polygon->fromTransform(transformation);                    \n"
+    }
+  ],
+  "version": 1
+}

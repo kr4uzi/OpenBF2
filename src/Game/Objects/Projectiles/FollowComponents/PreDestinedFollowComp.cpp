@@ -52,9 +52,36 @@ PreDestinedFollowComp::PreDestinedFollowComp(PreDestinedFollowCompTemplate* obje
  
 PreDestinedFollowComp::~PreDestinedFollowComp() /* RECON: different 33:10786 33:19807 33:36712 */ {}
 
+void PreDestinedFollowComp::activate()
+{
+    m_targetObject = WeakPtr<IObject>();
+    m_firstFollow = true;
+}
+void PreDestinedFollowComp::updateComponent(float seconds, unsigned int)
+/* RECON: different 33:52475 */ {
+    IObject* const target = m_targetObject.get();
+    if (target && m_delayTick <= static_cast<unsigned int>(WorldPref::getTickCount()))
+        (void)followTarget(target, seconds);
+}
+
+void PreDestinedFollowComp::setTargetObject(IObject* target)
+/* RECON: different 33:64807 */ {
+    m_targetObject = target ? target->getWeakPtr() : WeakPtr<IObject>();
+}
+
+void PreDestinedFollowComp::setDelayTick(unsigned int tick)
+{
+    m_delayTick = tick;
+}
+
 void PreDestinedFollowComp::addRef() { ++m_refCount; }
+
+ 
+ 
 int PreDestinedFollowComp::getRef() { return m_refCount; }
 
+ 
+ 
 int PreDestinedFollowComp::release()
 /* RECON: different 33:33284 */ {
     const int remaining = m_refCount - 1;
@@ -65,6 +92,8 @@ int PreDestinedFollowComp::release()
     return remaining;
 }
 
+ 
+ 
 void* PreDestinedFollowComp::queryInterface(unsigned int iid) const
 /* RECON: different 33:43688 */ {
     PreDestinedFollowComp* const self = const_cast<PreDestinedFollowComp*>(this);
@@ -80,38 +109,9 @@ unsigned int PreDestinedFollowComp::getInterfaceID() const
     return IID_IProjectileFollowComp;
 }
 
- 
- 
 bool PreDestinedFollowComp::hasUpdate() const
 {
     return false;
-}
-
- 
- 
-void PreDestinedFollowComp::updateComponent(float seconds, unsigned int)
-/* RECON: different 33:52475 */ {
-    IObject* const target = m_targetObject.get();
-    if (target && m_delayTick <= static_cast<unsigned int>(WorldPref::getTickCount()))
-        (void)followTarget(target, seconds);
-}
-
- 
- 
-void PreDestinedFollowComp::activate()
-{
-    m_targetObject = WeakPtr<IObject>();
-    m_firstFollow = true;
-}
-
-void PreDestinedFollowComp::setTargetObject(IObject* target)
-/* RECON: different 33:64807 */ {
-    m_targetObject = target ? target->getWeakPtr() : WeakPtr<IObject>();
-}
-
-void PreDestinedFollowComp::setDelayTick(unsigned int tick)
-{
-    m_delayTick = tick;
 }
 
  
@@ -220,13 +220,25 @@ bool PreDestinedFollowComp::followTarget(IObject* target, float)
 }
 
  
- 
+static int stub_13(int*) /* RECON: stub 33:65430 */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; a[3] = 0; a[4] = 0; a[5] = 0; a[6] = 0; stub_13(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_13(a); } return x+y+z; }  
 PreDestinedFollowCompTemplate::PreDestinedFollowCompTemplate()
     : m_refCount(1)
 {
 }
 
+IObjectComponent* PreDestinedFollowCompTemplate::createComponent()
+{
+    return new PreDestinedFollowComp(this);
+}
+bool PreDestinedFollowCompTemplate::makeScript(io::IStream* stream)
+{
+    std::ostringstream script;
+    const std::string text = script.str();
+    return stream->write(text.c_str(), static_cast<unsigned int>(text.length())) == text.length();
+}
+
 void PreDestinedFollowCompTemplate::addRef() { ++m_refCount; }
+
 int PreDestinedFollowCompTemplate::getRef() { return m_refCount; }
 
 int PreDestinedFollowCompTemplate::release()
@@ -252,35 +264,23 @@ void* PreDestinedFollowCompTemplate::queryInterface(unsigned int iid) const
     return 0;
 }
 
-unsigned int PreDestinedFollowCompTemplate::getClassID() const
-{
-    return CID_PreDestinedFollowCompTemplate;
-}
-
 unsigned int PreDestinedFollowCompTemplate::getInterfaceID()
 {
     return IID_IProjectileFollowCompTemplate;
-}
-
-IObjectComponent* PreDestinedFollowCompTemplate::createComponent()
-{
-    return new PreDestinedFollowComp(this);
 }
 
 void PreDestinedFollowCompTemplate::objectCreated(IObject*) {}
 void PreDestinedFollowCompTemplate::objectDestroyed(IObject*) {}
 void PreDestinedFollowCompTemplate::setTemplate(IObjectTemplate*) {}
 
+unsigned int PreDestinedFollowCompTemplate::getClassID() const
+{
+    return CID_PreDestinedFollowCompTemplate;
+}
+
 void* PreDestinedFollowCompTemplate::queryImplementation(unsigned int classId)
 {
     return classId == getClassID() ? this : 0;
-}
-
-bool PreDestinedFollowCompTemplate::makeScript(io::IStream* stream)
-/* RECON: different 33:22347 */ {
-    std::ostringstream script;
-    const std::string text = script.str();
-    return stream->write(text.c_str(), static_cast<unsigned int>(text.length())) == text.length();
 }
 
 }  

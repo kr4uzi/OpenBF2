@@ -101,7 +101,7 @@ private:
     void playDetonationEffect(IObjectTemplate* effect, Vec3 position, Vec3 rotation,
                               IPlayer* player, int material);
 
-      int m_refCount;
+      volatile int m_refCount;
       DefaultDetonationCompTemplate* m_template;
       bool m_detonate;             
      

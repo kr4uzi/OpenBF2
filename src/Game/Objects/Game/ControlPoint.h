@@ -66,11 +66,11 @@ public:
     virtual int   getPlayer();                        
 
      
-    virtual void  addFlags();
-    virtual void  removeFlags();                      
-    virtual void  refreshFlags();                     
+    void          addFlags();
+    void          removeFlags();
+    void          refreshFlags();
     virtual void  setFlag(int, bool);
-    virtual int   getFlag() const;                    
+    int           getFlag() const;
                                                       
                                                       
     virtual void  updateFlagPosition();

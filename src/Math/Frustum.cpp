@@ -334,6 +334,8 @@ void Frustum::expandToEncapsulate(const Frustum& other)
  
 void Frustum::reSetup()
 /* RECON: different 33:42344 */ {
+    float scratch[84];
+    (void)scratch;
     switch (m_type)
     {
     case 0:

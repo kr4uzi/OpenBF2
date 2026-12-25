@@ -19,6 +19,10 @@
     {
       "new": "    if (classId == CID_SimpleDeviationCompTemplate)\n        return this;\n    return classId == CID_DeviationCompTemplate ? this : 0;\n",
       "old": "    if (classId == CID_SimpleDeviationCompTemplate || classId == CID_DeviationCompTemplate)\n        return this;\n    return 0;\n"
+    },
+    {
+      "new": "        float dev = m_fireDeviation;\n        dev -= m_simpleTemplate->getFireDevSub();\n        m_fireDeviation = dev;\n        if (dev < 0.0f)\n            m_fireDeviation = 0.0f;\n",
+      "old": "        const float sub = m_simpleTemplate->getFireDevSub();\n        m_fireDeviation = m_fireDeviation - sub;\n        if (m_fireDeviation < 0.0f)\n            m_fireDeviation = 0.0f;\n"
     }
   ],
   "version": 1

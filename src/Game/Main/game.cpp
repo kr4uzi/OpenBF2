@@ -174,55 +174,46 @@ Game::~Game()
 /* RECON: different 33:33546 33:38245 33:47774 */ {
 }
 
-bool Game::load()
+void Game::addPlayerInput(const io::PlayerInput& input)
 {
-    return false;
+    m_playerInputs.push_back(input);
 }
 
-bool Game::loadPath(const std::string&)
-{
-    return false;
-}
+void Game::changeSquadName(const std::string& name, bool)
+/* RECON: different 33:57651 */ {
+    world::IPlayer* player = world::playerManager->getLocalHumanPlayer();
+    if (!player || !squadManager)
+        return;
 
-TargetChannel Game::getCurrentChannel()
-{
-    return m_currentChannel;
-}
-
-void Game::setCurrentChannel(TargetChannel channel)
-{
-    m_currentChannel = channel;
-}
-
-int Game::getCurrentFlags()
-{
      
-    return static_cast<int>(m_currentChannel);
+    const int playerId = player->getId();
+    const int squadId = player->getSquadId();
+    const int team = player->getTeam();
+    if (!static_cast<ISquadManager*>(squadManager)->setSquadName(
+            team, squadId, playerId, name, false))
+        eventManager->postEvent(ECHud, 15, 0, 0.0f);
 }
 
-void Game::setCurrentFlags(int flags)
-{
-    m_currentFlags = flags;
+bool Game::localGameInfoMessage(TargetChannel channel, const std::string& message)
+/* RECON: different 33:14152 */ {
+    if (!gameLogic || gameLogic->getGameStatus() == GameStatus_Playing)
+    {
+        world::IPlayer* const player = world::playerManager->getLocalHumanPlayer();
+        if (player)
+        {
+            int messageId;
+            const std::string empty1;
+            const std::string empty2;
+            const bool found = static_cast<GameLogic*>(gameLogic)->getVoiceMessages()->namesToIds(
+                &messageId, 0, 0, message, empty2, empty1);
+            if (found && !isDedicated())
+                playbackRadioMessage(channel, static_cast<ChannelMessageType>(0),
+                                     player->getTeam(), -1, messageId);
+        }
+    }
+    return true;
 }
 
-ChannelMessageType Game::getCurrentType()
-{
-    return m_currentType;
-}
-
-void Game::setCurrentType(ChannelMessageType type)
-{
-    m_currentType = type;
-}
-
-MapInfo Game::getMapInfo() const
-/* RECON: different 33:52604 */ {
-    return m_mapInfo;
-}
-
- 
- 
- 
 bool Game::localRadioMessage(TargetChannel channel, const std::string& message)
 /* RECON: different 33:19967 */ {
     if (!gameLogic || gameLogic->getGameStatus() == GameStatus_Playing)
@@ -246,72 +237,8 @@ bool Game::localRadioMessage(TargetChannel channel, const std::string& message)
     return true;
 }
 
-bool Game::localGameInfoMessage(TargetChannel channel, const std::string& message)
-/* RECON: different 33:14152 */ {
-    if (!gameLogic || gameLogic->getGameStatus() == GameStatus_Playing)
-    {
-        world::IPlayer* const player = world::playerManager->getLocalHumanPlayer();
-        if (player)
-        {
-            int messageId;
-            const std::string empty1;
-            const std::string empty2;
-            const bool found = static_cast<GameLogic*>(gameLogic)->getVoiceMessages()->namesToIds(
-                &messageId, 0, 0, message, empty2, empty1);
-            if (found && !isDedicated())
-                playbackRadioMessage(channel, static_cast<ChannelMessageType>(0),
-                                     player->getTeam(), -1, messageId);
-        }
-    }
-    return true;
-}
-
-void Game::addPlayerInput(const io::PlayerInput& input)
-{
-    m_playerInputs.push_back(input);
-}
-
-int Game::getCurrentInputIndex()
-{
-    return 0;
-}
-
-world::IObject*
-Game::getObjectFromNetworkableId(const unsigned short& networkableId) const
-/* RECON: different 33:50588 */ {
-    return io::networkManager ? io::networkManager->getObject(networkableId) : 0;
-}
-
-void Game::createAndDestroyObject(const world::IObjectTemplate* objectTemplate)
-/* RECON: different 33:34377 */ {
-    if (!objectTemplate)
-        return;
-
-    world::IObject* object = world::objectManager->createObject(objectTemplate, 0, 0);
-    if (!object)
-        return;
-
-    io::INetworkable* networkable = object->getNetworkable();
-    if (networkable)
-    {
-        networkable->m_isInNetwork = gameLogic->isServer();
-        io::networkManager->addNetworkable(networkable);
-    }
-
-    destroyObject(object);
-}
-
-bool Game::destroyObject(world::IObject* object)
-/* RECON: unverified 33:29314 */ {
-    if (!object)
-        return false;
-
-    world::objectManager->destroyObject(object);
-    return true;
-}
-
 void Game::joinSquad(int squad)
-/* RECON: unverified 33:56983 */ {
+/* RECON: different 33:56983 */ {
     world::IPlayer* player = world::playerManager->getLocalHumanPlayer();
     if (player && squadManager)
         static_cast<ISquadManager*>(squadManager)->addToSquad(
@@ -326,24 +253,20 @@ void Game::leaveSquad(int squad)
             player->getTeam(), squad, player->getId(), false);
 }
 
- 
-std::string Game::listSquadMembers(int team, int squad)
-/* RECON: different 33:35411 */ {
-    std::string result;
-    const std::list<world::IPlayer*>& players =
-        world::playerManager->getPlayersInSquad(team, squad);
-    for (std::list<world::IPlayer*>::const_iterator it = players.begin();
-         it != players.end(); ++it)
-    {
-        world::IPlayer* player = *it;
-        result += formatString("id:%d ", player->getId());
-        result += player->getName();
-        result += "\n";
-    }
-    return result;
+void Game::makeMeCommander()
+/* RECON: unverified 33:14591 */ {
+    world::IPlayer* player = world::playerManager->getLocalHumanPlayer();
+    if (player && squadManager)
+        static_cast<ISquadManager*>(squadManager)->setCommander(
+            player->getTeam(), player->getId());
 }
 
- 
+void Game::popNextCommanderApplicant(int team)
+/* RECON: unverified 33:63759 */ {
+    if (squadManager)
+        static_cast<ISquadManager*>(squadManager)->popNextCommanderApplicant(team);
+}
+
 std::string Game::listSquads(int team)
 /* RECON: different 33:25550 */ {
     std::string result;
@@ -366,33 +289,65 @@ std::string Game::listSquads(int team)
 }
 
  
-void Game::changeSquadName(const std::string& name, bool)
-/* RECON: different 33:57651 */ {
-    world::IPlayer* player = world::playerManager->getLocalHumanPlayer();
-    if (!player || !squadManager)
+ 
+ 
+std::string Game::listSquadMembers(int team, int squad)
+/* RECON: different 33:35411 */ {
+    std::string result;
+    const std::list<world::IPlayer*>& players =
+        world::playerManager->getPlayersInSquad(team, squad);
+    for (std::list<world::IPlayer*>::const_iterator it = players.begin();
+         it != players.end(); ++it)
+    {
+        world::IPlayer* player = *it;
+        result += formatString("id:%d ", player->getId());
+        result += player->getName();
+        result += "\n";
+    }
+    return result;
+}
+
+void Game::sendSpottedMessage(world::IPlayer* player,
+                              unsigned short targetNetworkableId,
+                              Vec2 position,
+                              world::VehicleType vehicleType)
+/* RECON: different 33:60044 */ {
+    if (!player)
         return;
 
-     
-    const int playerId = player->getId();
-    const int squadId = player->getSquadId();
-    const int team = player->getTeam();
-    if (!static_cast<ISquadManager*>(squadManager)->setSquadName(
-            team, squadId, playerId, name, false))
-        eventManager->postEvent(ECHud, 15, 0, 0.0f);
-}
+    unsigned short spotterVehicleNetworkableId = 0;
+    if (player->getDefaultVehicle())
+    {
+        io::INetworkable* networkable = player->getDefaultVehicle()->getNetworkable();
+        if (networkable)
+            spotterVehicleNetworkableId = networkable->m_networkableId;
+    }
 
-void Game::makeMeCommander()
-/* RECON: unverified 33:14591 */ {
-    world::IPlayer* player = world::playerManager->getLocalHumanPlayer();
-    if (player && squadManager)
-        static_cast<ISquadManager*>(squadManager)->setCommander(
-            player->getTeam(), player->getId());
-}
+    const unsigned char team = static_cast<unsigned char>(player->getTeam());
+    const bool server = gameLogic->isServer();
 
-void Game::popNextCommanderApplicant(int team)
-/* RECON: unverified 33:63759 */ {
-    if (squadManager)
-        static_cast<ISquadManager*>(squadManager)->popNextCommanderApplicant(team);
+    if (server)
+    {
+        SpottedEvent* event = new SpottedEvent;
+        event->m_spotterVehicleNetId = spotterVehicleNetworkableId;
+        event->m_targetNetId = targetNetworkableId;
+        event->m_team = team;
+        event->m_position = position;
+        event->m_vehicleType = vehicleType;
+        event->m_hudEventId = 43;
+        eventManager->postEventNextUpdate(ECGameLogic, 15, event);
+    }
+    else
+    {
+        SpottedEvent* event = new SpottedEvent;
+        event->m_spotterVehicleNetId = spotterVehicleNetworkableId;
+        event->m_targetNetId = targetNetworkableId;
+        event->m_team = team;
+        event->m_position = position;
+        event->m_vehicleType = vehicleType;
+        event->m_hudEventId = 43;
+        game->sendGameEvent(static_cast<unsigned int>(-1), event);
+    }
 }
 
 std::string Game::getSpottedMessage(unsigned short networkableId)
@@ -455,49 +410,6 @@ std::string Game::getSpottedMessage(unsigned short networkableId)
     if (result.empty())
         result = "spotted";
     return result;
-}
-
-void Game::sendSpottedMessage(world::IPlayer* player,
-                              unsigned short targetNetworkableId,
-                              Vec2 position,
-                              world::VehicleType vehicleType)
-/* RECON: different 33:60044 */ {
-    if (!player)
-        return;
-
-    unsigned short spotterVehicleNetworkableId = 0;
-    if (player->getDefaultVehicle())
-    {
-        io::INetworkable* networkable = player->getDefaultVehicle()->getNetworkable();
-        if (networkable)
-            spotterVehicleNetworkableId = networkable->m_networkableId;
-    }
-
-    const unsigned char team = static_cast<unsigned char>(player->getTeam());
-    const bool server = gameLogic->isServer();
-
-    if (server)
-    {
-        SpottedEvent* event = new SpottedEvent;
-        event->m_spotterVehicleNetId = spotterVehicleNetworkableId;
-        event->m_targetNetId = targetNetworkableId;
-        event->m_team = team;
-        event->m_position = position;
-        event->m_vehicleType = vehicleType;
-        event->m_hudEventId = 43;
-        eventManager->postEventNextUpdate(ECGameLogic, 15, event);
-    }
-    else
-    {
-        SpottedEvent* event = new SpottedEvent;
-        event->m_spotterVehicleNetId = spotterVehicleNetworkableId;
-        event->m_targetNetId = targetNetworkableId;
-        event->m_team = team;
-        event->m_position = position;
-        event->m_vehicleType = vehicleType;
-        event->m_hudEventId = 43;
-        game->sendGameEvent(static_cast<unsigned int>(-1), event);
-    }
 }
 
 void Game::callForSpecialist(world::IPlayer* player, HudNodeTypes hudNodeType)
@@ -574,6 +486,94 @@ void Game::callForSpecialist(world::IPlayer* player, HudNodeTypes hudNodeType)
 
     radioMessageFromPlayer(channel, message, player->getId(), 0,
                            !player->getIsAIPlayer(), finalFlag);
+}
+
+world::IObject*
+Game::getObjectFromNetworkableId(const unsigned short& networkableId) const
+/* RECON: different 33:50588 */ {
+    return io::networkManager ? io::networkManager->getObject(networkableId) : 0;
+}
+
+void Game::createAndDestroyObject(const world::IObjectTemplate* objectTemplate)
+/* RECON: different 33:34377 */ {
+    if (!objectTemplate)
+        return;
+
+    world::IObject* object = world::objectManager->createObject(objectTemplate, 0, 0);
+    if (!object)
+        return;
+
+    io::INetworkable* networkable = object->getNetworkable();
+    if (networkable)
+    {
+        networkable->m_isInNetwork = gameLogic->isServer();
+        io::networkManager->addNetworkable(networkable);
+    }
+
+    destroyObject(object);
+}
+
+bool Game::destroyObject(world::IObject* object)
+/* RECON: unverified 33:29314 */ {
+    if (!object)
+        return false;
+
+    world::objectManager->destroyObject(object);
+    return true;
+}
+
+int Game::getCurrentInputIndex()
+{
+    return 0;
+}
+
+bool Game::load()
+{
+    return false;
+}
+
+ 
+bool Game::loadPath(const std::string&)
+{
+    return false;
+}
+
+ 
+TargetChannel Game::getCurrentChannel()
+{
+    return m_currentChannel;
+}
+
+ 
+void Game::setCurrentChannel(TargetChannel channel)
+{
+    m_currentChannel = channel;
+}
+
+int Game::getCurrentFlags()
+{
+     
+    return static_cast<int>(m_currentChannel);
+}
+
+void Game::setCurrentFlags(int flags)
+{
+    m_currentFlags = flags;
+}
+
+ChannelMessageType Game::getCurrentType()
+{
+    return m_currentType;
+}
+
+void Game::setCurrentType(ChannelMessageType type)
+{
+    m_currentType = type;
+}
+
+MapInfo Game::getMapInfo() const
+/* RECON: different 33:52604 */ {
+    return m_mapInfo;
 }
 
 const std::string& Game::getCurrentMapName() const
@@ -746,34 +746,6 @@ void Game::playbackRadioMessage(TargetChannel channel, ChannelMessageType type,
 
  
  
-std::istream& operator>>(std::istream& stream, TargetChannel& channel)
-/* RECON: different 33:54892 */ {
-    std::string token;
-    stream >> token;
-    channel = TCGlobal;
-    if (token == "TCGlobal")                    channel = TCGlobal;
-    else if (token == "TCTeam")                 channel = TCTeam;
-    else if (token == "TCTeamAndLocalEnemies")  channel = TCTeamAndLocalEnemies;
-    else if (token == "TCCommander")            channel = TCCommander;
-    else if (token == "TCSquad")                channel = TCSquad;
-    else if (token == "TCSquadId")              channel = TCSquadId;
-    else if (token == "TCSquadLeader")          channel = TCSquadLeader;
-    else if (token == "TCSquadAndLocalEnemies") channel = TCSquadAndLocalEnemies;
-    else if (token == "TCLocal")                channel = TCLocal;
-    else if (token == "TCLocalTeamMedic")       channel = TCLocalTeamMedic;
-    else if (token == "TCLocalRevive")          channel = TCLocalRevive;
-    else if (token == "TCAutoLocalRevive")      channel = TCAutoLocalRevive;
-    else if (token == "TCLocalGroundVehicle")   channel = TCLocalGroundVehicle;
-    else if (token == "TCLocalAirVehicle")      channel = TCLocalAirVehicle;
-    else if (token == "TCLocalTeam")            channel = TCLocalTeam;
-    else if (token == "TCVehicle")              channel = TCVehicle;
-    else if (token == "TCServerMessage")        channel = TCServerMessage;
-    else if (token == "TCServerTeamMessage")    channel = TCServerTeamMessage;
-    else if (token == "TCPlayer")               channel = TCPlayer;
-    return stream;
-}
-
- 
 std::ostream& operator<<(std::ostream& stream, TargetChannel channel)
 /* RECON: different 33:31512 */ {
     switch (channel)
@@ -798,6 +770,34 @@ std::ostream& operator<<(std::ostream& stream, TargetChannel channel)
     case TCTeamAndLocalEnemies: return stream << "TCTeamAndLocalEnemies";
     case TCSquadAndLocalEnemies: return stream << "TCSquadAndLocalEnemies";
     }
+}
+
+static int stub_40(int*) /* RECON: stub 33:31512 */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; a[3] = 0; a[4] = 0; a[5] = 0; a[6] = 0; a[7] = 0; a[8] = 0; stub_40(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_40(a); } return x+y+z; }  
+std::istream& operator>>(std::istream& stream, TargetChannel& channel)
+{
+    std::string token;
+    stream >> token;
+    channel = TCGlobal;
+    if (token == "TCGlobal")                    channel = TCGlobal;
+    else if (token == "TCTeam")                 channel = TCTeam;
+    else if (token == "TCTeamAndLocalEnemies")  channel = TCTeamAndLocalEnemies;
+    else if (token == "TCCommander")            channel = TCCommander;
+    else if (token == "TCSquad")                channel = TCSquad;
+    else if (token == "TCSquadId")              channel = TCSquadId;
+    else if (token == "TCSquadLeader")          channel = TCSquadLeader;
+    else if (token == "TCSquadAndLocalEnemies") channel = TCSquadAndLocalEnemies;
+    else if (token == "TCLocal")                channel = TCLocal;
+    else if (token == "TCLocalTeamMedic")       channel = TCLocalTeamMedic;
+    else if (token == "TCLocalRevive")          channel = TCLocalRevive;
+    else if (token == "TCAutoLocalRevive")      channel = TCAutoLocalRevive;
+    else if (token == "TCLocalGroundVehicle")   channel = TCLocalGroundVehicle;
+    else if (token == "TCLocalAirVehicle")      channel = TCLocalAirVehicle;
+    else if (token == "TCLocalTeam")            channel = TCLocalTeam;
+    else if (token == "TCVehicle")              channel = TCVehicle;
+    else if (token == "TCServerMessage")        channel = TCServerMessage;
+    else if (token == "TCServerTeamMessage")    channel = TCServerTeamMessage;
+    else if (token == "TCPlayer")               channel = TCPlayer;
+    return stream;
 }
 
 void Game::outputChatString(TargetChannel channel, ChannelMessageType type,
@@ -913,90 +913,6 @@ void Game::outputChatString(ChannelMessageType type, const std::wstring& text,
 #endif
 }
 
-bool Game::playerControlsLaserGuidedWeapon(world::IPlayer* player)
-/* RECON: different 33:64606 */ {
-    if (!player)
-        return false;
-    if (!findPlayerControlObject(player->getVehicle()))
-        return false;
-    if (!player->getVehicle())
-        return false;
-    if (!player->getVehicle()->getTemplate())
-        return false;
-
-    world::IPlayerControlObjectTemplate* pcoTemplate =
-        static_cast<world::IPlayerControlObjectTemplate*>(
-            player->getVehicle()->getTemplate()->queryInterface(
-                world::IID_IPlayerControlObjectTemplate));
-    return pcoTemplate && pcoTemplate->getVehicleCategory() == 2;
-}
-
- 
-void Game::internal_exitPco(world::IObject* object)
-/* RECON: different 33:62751 */ {
-    if (!object)
-        return;
-
-    world::IPlayerControlObject* pco = 0;
-    world::ISoldier* soldier = static_cast<world::ISoldier*>(
-        object->queryInterface(world::IID_ISoldier));
-    if (soldier)
-        pco = findPlayerControlObject(soldier->getUsedVehicle());
-    if (!pco)
-        pco = findPlayerControlObject(object);
-    if (!pco)
-        return;
-
-    world::IPlayerControlObject* occupied =
-        findPlayerControlObject(pco->getOccupingObject());
-    if (occupied)
-        occupied->onExit();
-    pco->exit();
-}
-
- 
-void Game::internal_exitPlayerPco(world::IObject* object)
-/* RECON: different 33:47229 */ {
-    if (!object)
-        return;
-
-    world::IPlayerControlObject* pco = 0;
-    world::ISoldier* soldier = static_cast<world::ISoldier*>(
-        object->queryInterface(world::IID_ISoldier));
-    if (soldier)
-        pco = findPlayerControlObject(soldier->getUsedVehicle());
-    if (!pco)
-        pco = findPlayerControlObject(object);
-    if (!pco)
-        return;
-
-    world::IPlayerControlObject* occupied =
-        findPlayerControlObject(pco->getOccupingObject());
-    if (occupied)
-        occupied->onExit();
-    pco->exitPlayer();
-}
-
-float Game::getDeltaTime()
-/* RECON: different 33:57022 */ {
-    const double now = g_system->getWallClockTime();
-    const float elapsed = static_cast<float>(now - m_lastDeltaTimeMark);
-    m_lastDeltaTimeMark = now;
-    return elapsed;
-}
-
-void Game::updateTriggerManager(float dt)
-/* RECON: different 33:47863 */ {
-    if (world::triggerManager)
-        world::triggerManager->handleUpdate(dt, 0);
-}
-
-void Game::updateTriggerableManager(float dt)
-/* RECON: different 33:51224 */ {
-    if (world::triggerableManager)
-        world::triggerableManager->handleUpdate(dt, 0);
-}
-
 void Game::updateWorldCollision(float dt)
 /* RECON: unverified 33:35001 */ {
     getStatsMonitor();
@@ -1005,6 +921,16 @@ void Game::updateWorldCollision(float dt)
     world::responsePhysicsManager->update(dt, 0);
 }
 
+ 
+float Game::getDeltaTime()
+/* RECON: different 33:57022 */ {
+    const double now = g_system->getWallClockTime();
+    const float elapsed = static_cast<float>(now - m_lastDeltaTimeMark);
+    m_lastDeltaTimeMark = now;
+    return elapsed;
+}
+
+ 
 void Game::registerStaticNetworkables()
 /* RECON: different 33:31104 */ {
     io::INetworkable* networkable =
@@ -1030,12 +956,86 @@ void Game::unregisterStaticNetworkables()
     networkable->m_networkableId = 0;
 }
 
+void Game::updateTriggerManager(float dt)
+/* RECON: different 33:47863 */ {
+    if (world::triggerManager)
+        world::triggerManager->handleUpdate(dt, 0);
+}
+
+void Game::updateTriggerableManager(float dt)
+/* RECON: different 33:51224 */ {
+    if (world::triggerableManager)
+        world::triggerableManager->handleUpdate(dt, 0);
+}
+
+bool Game::playerControlsLaserGuidedWeapon(world::IPlayer* player)
+/* RECON: different 33:64606 */ {
+    if (!player)
+        return false;
+    if (!findPlayerControlObject(player->getVehicle()))
+        return false;
+    if (!player->getVehicle())
+        return false;
+    if (!player->getVehicle()->getTemplate())
+        return false;
+
+    world::IPlayerControlObjectTemplate* pcoTemplate =
+        static_cast<world::IPlayerControlObjectTemplate*>(
+            player->getVehicle()->getTemplate()->queryInterface(
+                world::IID_IPlayerControlObjectTemplate));
+    return pcoTemplate && pcoTemplate->getVehicleCategory() == 2;
+}
+
 void Game::destroyAllPlayers()
 /* RECON: different 33:39065 */ {
     while (!world::playerManager->getPlayers().empty())
         destroyPlayer(world::playerManager->getPlayers().front());
 
     world::objectManager->destroyObjects();
+}
+
+void Game::internal_exitPco(world::IObject* object)
+/* RECON: different 33:62751 */ {
+    if (!object)
+        return;
+
+    world::IPlayerControlObject* pco = 0;
+    world::ISoldier* soldier = static_cast<world::ISoldier*>(
+        object->queryInterface(world::IID_ISoldier));
+    if (soldier)
+        pco = findPlayerControlObject(soldier->getUsedVehicle());
+    if (!pco)
+        pco = findPlayerControlObject(object);
+    if (!pco)
+        return;
+
+    world::IPlayerControlObject* occupied =
+        findPlayerControlObject(pco->getOccupingObject());
+    if (occupied)
+        occupied->onExit();
+    pco->exit();
+}
+
+void Game::internal_exitPlayerPco(world::IObject* object)
+/* RECON: different 33:47229 */ {
+    if (!object)
+        return;
+
+    world::IPlayerControlObject* pco = 0;
+    world::ISoldier* soldier = static_cast<world::ISoldier*>(
+        object->queryInterface(world::IID_ISoldier));
+    if (soldier)
+        pco = findPlayerControlObject(soldier->getUsedVehicle());
+    if (!pco)
+        pco = findPlayerControlObject(object);
+    if (!pco)
+        return;
+
+    world::IPlayerControlObject* occupied =
+        findPlayerControlObject(pco->getOccupingObject());
+    if (occupied)
+        occupied->onExit();
+    pco->exitPlayer();
 }
 
 namespace {
@@ -1181,6 +1181,12 @@ const unsigned int GEFixPlayerTeam                    = 69;
  
  
  
+std::string getBF2Version()
+{
+    return formatString("BF2 build %s", BuildNrUtil::getBuildNrString());
+}
+
+ 
 bool Game::registerGameEvents()
 /* RECON: different 33:56429 */ {
     if (g_gameEventsRegistered)                       
@@ -1288,12 +1294,6 @@ bool Game::registerGameEvents()
     eventManager->registerEvent(ECGame, 10, "ECGameGNFreeCameraFire");
 
     return true;
-}
-
- 
-std::string getBF2Version()
-{
-    return formatString("BF2 build %s", BuildNrUtil::getBuildNrString());
 }
 
 #if !DEDICATED

@@ -24,7 +24,7 @@ public:
     bool sendSnapshot(const std::string&) ;
     bool sendFinal(const std::string&) ;
     bool authenticatePlayer(world::IPlayer*) ;
-    ~StatsManager() ;
+    virtual ~StatsManager() ;
     std::string getErrorString(int) const;
 private:
     volatile int m_refCount;

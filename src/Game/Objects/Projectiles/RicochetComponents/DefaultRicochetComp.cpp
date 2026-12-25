@@ -112,14 +112,14 @@ void* DefaultRicochetComp::queryInterface(unsigned int iid) const
     return 0;
 }
 
+bool DefaultRicochetComp::hasUpdate() const { return false; }
+
+void DefaultRicochetComp::updateComponent(float, unsigned int) {}
+void DefaultRicochetComp::activate() {}
 unsigned int DefaultRicochetComp::getInterfaceID() const
 {
     return IID_IProjectileRicochetComp;
 }
-
-bool DefaultRicochetComp::hasUpdate() const { return false; }
-void DefaultRicochetComp::updateComponent(float, unsigned int) {}
-void DefaultRicochetComp::activate() {}
 
  
  
@@ -302,7 +302,7 @@ bool DefaultRicochetComp::ricochet(const Vec3& impactOffset,
  
  
  
- 
+static int stub_14(int*) /* RECON: stub 33:18295 */ { int a[40]; a[0] = 0; stub_14(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_14(a); } return x+y+z; }  
 DefaultRicochetCompTemplate::DefaultRicochetCompTemplate()
     : m_refCount(1)
 {
@@ -311,7 +311,19 @@ DefaultRicochetCompTemplate::DefaultRicochetCompTemplate()
  
  
  
+IObjectComponent* DefaultRicochetCompTemplate::createComponent()
+{
+    return new DefaultRicochetComp(this);
+}
+bool DefaultRicochetCompTemplate::makeScript(io::IStream* stream)
+{
+    std::ostringstream script;
+    const std::string text = script.str();
+    return stream->write(text.c_str(), static_cast<unsigned int>(text.length())) == text.length();
+}
+
 void DefaultRicochetCompTemplate::addRef() { ++m_refCount; }
+
 int DefaultRicochetCompTemplate::getRef() { return m_refCount; }
 
 int DefaultRicochetCompTemplate::release()
@@ -337,35 +349,23 @@ void* DefaultRicochetCompTemplate::queryInterface(unsigned int iid) const
     return 0;
 }
 
-unsigned int DefaultRicochetCompTemplate::getClassID() const
-{
-    return CID_DefaultRicochetCompTemplate;
-}
-
 unsigned int DefaultRicochetCompTemplate::getInterfaceID()
 {
     return IID_IProjectileRicochetCompTemplate;
-}
-
-IObjectComponent* DefaultRicochetCompTemplate::createComponent()
-{
-    return new DefaultRicochetComp(this);
 }
 
 void DefaultRicochetCompTemplate::objectCreated(IObject*) {}
 void DefaultRicochetCompTemplate::objectDestroyed(IObject*) {}
 void DefaultRicochetCompTemplate::setTemplate(IObjectTemplate*) {}
 
+unsigned int DefaultRicochetCompTemplate::getClassID() const
+{
+    return CID_DefaultRicochetCompTemplate;
+}
+
 void* DefaultRicochetCompTemplate::queryImplementation(unsigned int classId)
 {
     return classId == getClassID() ? this : 0;
-}
-
-bool DefaultRicochetCompTemplate::makeScript(io::IStream* stream)
-/* RECON: different 33:37654 */ {
-    std::ostringstream script;
-    const std::string text = script.str();
-    return stream->write(text.c_str(), static_cast<unsigned int>(text.length())) == text.length();
 }
 
 }  

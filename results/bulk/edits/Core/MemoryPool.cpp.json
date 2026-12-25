@@ -3,6 +3,10 @@
     {
       "new": "    int refCount = m_refCount; --refCount; m_refCount = refCount;  \n",
       "old": "    const int refCount = --m_refCount;  \n"
+    },
+    {
+      "new": "    if (m_next)\n        m_next->release();\n\n    if (m_buffer == 0)\n        return;\n\n    delete [] m_buffer;\n}\n",
+      "old": "    if (m_next)\n        m_next->release();       \n\n    delete [] m_buffer;          \n}\n"
     }
   ],
   "version": 1

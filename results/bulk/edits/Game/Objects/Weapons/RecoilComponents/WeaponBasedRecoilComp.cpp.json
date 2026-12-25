@@ -19,6 +19,26 @@
     {
       "new": "/* RECON_SIMILAR 33:14186 -> 33:38248 dice::hfe::world::DeviationCompTemplate::makeScript(dice::hfe::io::IStream*) [184/299] */ bool WeaponBasedRecoilCompTemplate::makeScript(io::IStream* stream)\n{\n    std::ostringstream script;\n    if (m_recoilSize != 0.0f)\n        script << \"ObjectTemplate.recoil.recoilSize \" << m_recoilSize << std::endl;\n    if (m_recoilSpeed != 0.0f)\n        script << \"ObjectTemplate.recoil.recoilSpeed \" << m_recoilSpeed << std::endl;\n\n    if (m_recoilSpeedGBPeriod != 0.0f)\n        script << \"ObjectTemplate.recoil.recoilSpeedGB \" << m_recoilSpeedGB << std::endl;\n    if (m_recoilForce != 0.0f)\n        script << \"ObjectTemplate.recoil.recoilForce \" << m_recoilForce << std::endl;\n    if (m_cameraRecoilSpeed != 0.0f)\n        script << \"ObjectTemplate.recoil.cameraRecoilSpeed \" << m_cameraRecoilSpeed << std::endl;\n    if (m_cameraRecoilSize != 0.0f)\n        script << \"ObjectTemplate.recoil.cameraRecoilSize \" << m_cameraRecoilSize << std::endl;\n\n    const std::string text = script.str();\n    return stream->write(text.c_str(), static_cast<unsigned int>(text.length())) == text.length();\n} ",
       "old": "bool WeaponBasedRecoilCompTemplate::makeScript(io::IStream* stream)\n{\n    std::ostringstream script;\n    if (m_recoilSize != 0.0f)\n        script << \"ObjectTemplate.recoil.recoilSize \" << m_recoilSize << std::endl;\n    if (m_recoilSpeed != 0.0f)\n        script << \"ObjectTemplate.recoil.recoilSpeed \" << m_recoilSpeed << std::endl;\n     \n    if (m_recoilSpeedGBPeriod != 0.0f)\n        script << \"ObjectTemplate.recoil.recoilSpeedGB \" << m_recoilSpeedGB << std::endl;\n    if (m_recoilForce != 0.0f)\n        script << \"ObjectTemplate.recoil.recoilForce \" << m_recoilForce << std::endl;\n    if (m_cameraRecoilSpeed != 0.0f)\n        script << \"ObjectTemplate.recoil.cameraRecoilSpeed \" << m_cameraRecoilSpeed << std::endl;\n    if (m_cameraRecoilSize != 0.0f)\n        script << \"ObjectTemplate.recoil.cameraRecoilSize \" << m_cameraRecoilSize << std::endl;\n\n    const std::string text = script.str();\n    return stream->write(text.c_str(), static_cast<unsigned int>(text.length())) == text.length();\n}"
+    },
+    {
+      "new": "const std::vector<float> dummyVec;\n\nnamespace {\n\nconst float kTicksPerSecond = 30.0f;\n",
+      "old": "namespace {\n\nconst float kTicksPerSecond = 30.0f;\nconst std::vector<float> g_emptyRecoilVector;\n"
+    },
+    {
+      "new": "    return dummyVec;\n",
+      "old": "    return g_emptyRecoilVector;\n"
+    },
+    {
+      "new": "    , m_savedRelativePosition()\n",
+      "old": "    , m_savedRelativePosition(Vec3::getZero())\n"
+    },
+    {
+      "new": "    , m_recoilSize(0.0f)\n    , m_cameraRecoilSpeed(0.0f)\n",
+      "old": "    , m_recoilSize(0.0f)\n    , m_recoilSpeedPeriod(0.0f)\n    , m_recoilSpeedGBPeriod(0.0f)\n    , m_cameraRecoilSpeed(0.0f)\n"
+    },
+    {
+      "new": "    if (classId == CID_WeaponBasedRecoilCompTemplate)\n        return this;\n    return classId == CID_RecoilCompTemplate ? this : 0;\n",
+      "old": "    if (classId == CID_WeaponBasedRecoilCompTemplate || classId == CID_RecoilCompTemplate)\n        return this;\n    return 0;\n"
     }
   ],
   "version": 1

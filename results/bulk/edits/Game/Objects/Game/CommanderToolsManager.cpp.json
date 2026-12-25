@@ -31,6 +31,10 @@
     {
       "new": "    float x = position.x;\n    float y = position.y;\n    float z = position.z;\n    Vec3 payload;\n    payload.x = x;\n    payload.y = y;\n    payload.z = z;\n    const std::list<IPlayer*>& players = playerManager->getPlayers(team);\n",
       "old": "    Vec3 payload = position;\n    const std::list<IPlayer*>& players = playerManager->getPlayers(team);\n"
+    },
+    {
+      "new": "    if (m_instance == this)\n    {\n        eventManager->unregisterEventHandler(ECGameLogic, this);\n        m_instance = 0;\n    }\n",
+      "old": "    if (commanderToolsManager == this)\n    {\n        eventManager->unregisterEventHandler(ECGameLogic, this);\n        commanderToolsManager = 0;\n    }\n"
     }
   ],
   "version": 1

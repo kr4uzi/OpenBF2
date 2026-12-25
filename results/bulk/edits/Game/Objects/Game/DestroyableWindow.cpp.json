@@ -3,6 +3,14 @@
     {
       "new": "    int result = m_refCount; --result; m_refCount = result;\n",
       "old": "    const int result = --m_refCount;\n"
+    },
+    {
+      "new": "void DestroyableWindow::initNetworkableComp() {}\nbool DestroyableWindow::getIsBroken() const { return m_isBroken; }\nvoid DestroyableWindow::addRef() { ++m_refCount; }\nint DestroyableWindow::getRef() { return m_refCount; }\n\n \nint DestroyableWindow::release()\n{\n    int result = m_refCount; --result; m_refCount = result;\n    if (!result) delete this;\n    return result;\n}\nvoid* DestroyableWindow::queryInterface(unsigned int iid) const\n{\n    DestroyableWindow* self = const_cast<DestroyableWindow*>(this);\n    if (iid == IID_IBase || iid == IID_IObject) return static_cast<IObject*>(self);\n    if (iid == io::IID_IConsoleSaveable) return static_cast<io::IConsoleSaveable*>(self);\n    return 0;\n}\n",
+      "old": "void DestroyableWindow::addRef() { ++m_refCount; }\nint DestroyableWindow::getRef() { return m_refCount; }\nint DestroyableWindow::release()\n{\n    int result = m_refCount; --result; m_refCount = result;\n    if (!result) delete this;\n    return result;\n}\nvoid* DestroyableWindow::queryInterface(unsigned int iid) const\n{\n    DestroyableWindow* self = const_cast<DestroyableWindow*>(this);\n    if (iid == IID_IBase || iid == IID_IObject) return static_cast<IObject*>(self);\n    if (iid == io::IID_IConsoleSaveable) return static_cast<io::IConsoleSaveable*>(self);\n    return 0;\n}\n\n \nvoid DestroyableWindow::initNetworkableComp() {}\nbool DestroyableWindow::getIsBroken() const { return m_isBroken; }\n"
+    },
+    {
+      "new": "static int stub_11(int*) /* RECON: stub 33:42024 */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; a[3] = 0; a[4] = 0; a[5] = 0; a[6] = 0; a[7] = 0; a[8] = 0; a[9] = 0; stub_11(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_11(a); } return x+y+z; } bool DestroyableWindowTemplate::makeScript(io::IStream* stream)\n{\n    if (!SimpleObjectTemplate::makeScript(stream)) return false;\n     \n    std::ostringstream out;\n    const std::string text = out.str();\n    return stream->write(text.c_str(), static_cast<unsigned int>(text.size())) == text.size();\n}\nIObject* DestroyableWindowTemplate::createObject() const { return new DestroyableWindow(this); }\n",
+      "old": "IObject* DestroyableWindowTemplate::createObject() const { return new DestroyableWindow(this); }\nbool DestroyableWindowTemplate::makeScript(io::IStream* stream)\n{\n    if (!SimpleObjectTemplate::makeScript(stream)) return false;\n     \n    std::ostringstream out;\n    const std::string text = out.str();\n    return stream->write(text.c_str(), static_cast<unsigned int>(text.size())) == text.size();\n}\n"
     }
   ],
   "version": 1

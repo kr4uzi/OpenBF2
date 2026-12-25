@@ -31,6 +31,14 @@
     {
       "new": "            const float fraction = (1.0f >= span) ? 1.0f : (storedTime - first.time) / span;\n",
       "old": "            const float fraction=((float)((((1))>=(span))?(1):div((((storedTime))-((first.time))),span)));\n"
+    },
+    {
+      "new": "    int count = m_refCount;\n    ++count;\n    m_refCount = count;\n}\n",
+      "old": "    ++m_refCount;\n}\n"
+    },
+    {
+      "new": "    const unsigned int tail = static_cast<unsigned int>(m_tail);\n    *lo = tail;\n    *hi = tail;\n    for (unsigned int i = 1; i < static_cast<unsigned int>(m_count); ++i)\n    {\n        const unsigned int index = (static_cast<unsigned int>(m_tail) + i) & 3u;\n        *hi = index;\n        if (m_records[index].time >= time)\n            return true;\n        *lo = index;\n    }\n",
+      "old": "    *lo = static_cast<unsigned int>(m_tail);\n    *hi = static_cast<unsigned int>(m_tail);\n    for (unsigned int i = 1; i < static_cast<unsigned int>(m_count); ++i)\n    {\n        *hi = (i + static_cast<unsigned int>(m_tail)) & 3u;\n        if (m_records[*hi].time >= time)\n            return true;\n        *lo = *hi;\n    }\n"
     }
   ],
   "version": 1

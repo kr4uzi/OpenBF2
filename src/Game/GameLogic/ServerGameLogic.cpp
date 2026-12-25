@@ -4196,3 +4196,4 @@ bool ServerGameLogic::resurrect(world::IProjectileObject* projectile, world::IOb
 
 }  
 }  
+static int stub_end(int*) /* RECON: stub 33:881 */ { int a[40]; stub_end(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_end(a); } return x+y+z; }

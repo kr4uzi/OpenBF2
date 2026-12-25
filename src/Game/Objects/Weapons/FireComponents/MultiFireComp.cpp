@@ -173,7 +173,7 @@ void MultiFireComp::updateComponent(float, unsigned int)
     if (static_cast<int>(getFireState()) == 4
         && m_fireCompleteAtTick <= static_cast<unsigned int>(WorldPref::getTickCount()))
     {
-        static_cast<FireComp*>(this)->fireComplete(m_fireCompleteAtTick);
+        fireComplete(m_fireCompleteAtTick);
     }
 }
 
@@ -607,13 +607,12 @@ IObjectComponent* MultiFireCompTemplate::createComponent()
 }
 
 void* MultiFireCompTemplate::queryImplementation(unsigned int classId)
-/* RECON: different 33:29860 */ {
+{
     if (classId == CID_MultiFireCompTemplate)
         return this;
-    void* result = 0;
     if (classId == CID_FireCompTemplate)
-        result = this;
-    return result;
+        return this;
+    return 0;
 }
 
 void MultiFireCompTemplate::addBarrelName(const std::string& name)

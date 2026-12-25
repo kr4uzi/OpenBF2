@@ -27,8 +27,8 @@ HandleDropEvent::HandleDropEvent(unsigned char playerId, unsigned short kitNetId
     , m_playerId(playerId)
     , m_kitNetId(kitNetId)
     , m_vehicleNetId(vehicleNetId)
-    , m_position(position)
-/* RECON: different 33:11632 33:45129 */ {
+    , m_position(position.x, position.y, position.z)
+{
 }
 
 void HandleDropEvent::logInfo(bool, int) {} 

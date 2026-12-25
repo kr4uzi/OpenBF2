@@ -3,6 +3,10 @@
     {
       "new": "    int remaining = m_refCount; --remaining; m_refCount = remaining;\n",
       "old": "    const int remaining = --m_refCount;\n"
+    },
+    {
+      "new": "    : m_refCount(1)                   \n    , m_nextGroupId(1)\n    , m_soldierSpawn(\"soldier_spawn\")\n",
+      "old": "    : m_refCount(1)                   \n    , m_unknown14(0)\n    , m_nextGroupId(1)\n    , m_unknown24(0)\n    , m_soldierSpawn(\"soldier_spawn\")\n"
     }
   ],
   "version": 1

@@ -25,11 +25,11 @@ extern IBase* heightmapCluster;
 PhysicsFloatingBundle::PhysicsFloatingBundle(const FloatingBundleTemplate* floatingTemplate, const IObject*)
     : PhysicsNode()
     , m_refCount(1)                                                                   
-    , m_template(floatingTemplate)                                                    
     , m_floaterValue(0.0f)                                                            
     , m_float238(0.0f)
     , m_float23C(0.0f)
-/* RECON: different 33:23449 33:31445 */ {
+{
+    m_template = floatingTemplate;
 }
 
 PhysicsFloatingBundle::~PhysicsFloatingBundle() /* RECON: unverified */ {}                                    
@@ -48,10 +48,10 @@ int  PhysicsFloatingBundle::release()
 }
 
 void* PhysicsFloatingBundle::queryInterface(unsigned int iid) const
-/* RECON: different 33:57246 */ {
-    if (iid == IID_IBase || iid == IID_IPhysicsNode)
+{
+    if (iid == IID_IBase)
         return const_cast<PhysicsFloatingBundle*>(this);
-    return 0;
+    return iid == IID_IPhysicsNode ? const_cast<PhysicsFloatingBundle*>(this) : 0;
 }
 
 

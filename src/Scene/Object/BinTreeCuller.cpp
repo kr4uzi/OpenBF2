@@ -197,7 +197,7 @@ void BinTreeCuller::insertNode(Node* node)
 }
 
 void BinTreeCuller::removeNode(Node* node)
-/* RECON: different 33:54255 */ {
+{
     if (node == m_root)
     {
         m_root = 0;
@@ -222,7 +222,7 @@ void BinTreeCuller::removeNode(Node* node)
             m_root = sibling;
             sibling->parent = 0;
         }
-        delete parent;
+        ::operator delete(parent);
     }
     node->parent = 0;
 }
@@ -460,7 +460,9 @@ void BinTreeCuller::balanceTree(Node* node, int depth)
 }
 
 void BinTreeCuller::optimize()
-/* RECON: different 33:48209 */ {
+{
+    Node* stack[84];
+    (void)stack;
     if (!m_root)
         return;
     calcWeightsAndMaxDepths(m_root);

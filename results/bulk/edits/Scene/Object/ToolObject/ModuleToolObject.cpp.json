@@ -7,6 +7,10 @@
     {
       "new": "            static world::IObjectTemplate_ptrproxy arg;\n            std::istringstream in(value);\n            in >> arg;\n            m_args[0] = reinterpret_cast<std::string*>(&arg);\n        }\n    }\n    BF2_CC_RETURN_AS_STRING\n    BF2_CC_COMMON_HOOKS\nprivate:\n    world::IObjectTemplate_ptrproxy m_returnValue;        \n};\nstatic ConsoleClass150 s_consoleClass150;\n",
       "old": "            static world::IObjectTemplate_ptrproxy s;\n            std::istringstream in(value);\n            in >> s;\n            m_args[0] = reinterpret_cast<std::string*>(&s);\n        }\n    }\n    BF2_CC_RETURN_AS_STRING\n    BF2_CC_COMMON_HOOKS\nprivate:\n    world::IObjectTemplate_ptrproxy m_returnValue;        \n};\nstatic ConsoleClass150 s_consoleClass150;\n"
+    },
+    {
+      "new": "    virtual std::string getReturnValueAsString() const\n    {\n        if (m_hasReturnValue)\n        {\n            std::ostringstream out;\n            out << m_returnValue;\n            return out.str();\n        }\n        return std::string();\n    }\n    BF2_CC_COMMON_HOOKS\nprivate:\n    world::IObjectTemplate_ptrproxy m_returnValue;        \n",
+      "old": "    BF2_CC_RETURN_AS_STRING\n    BF2_CC_COMMON_HOOKS\nprivate:\n    world::IObjectTemplate_ptrproxy m_returnValue;        \n"
     }
   ],
   "version": 1

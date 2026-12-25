@@ -1,0 +1,17 @@
+{
+  "edits": [
+    {
+      "new": "RegistredNetworkStats::RegistredNetworkStats(const std::string& name, const Vec3& colour)\n    : m_name(name)\n{\n    m_writeBits = 0;                                      \n    m_readBits  = 0;                                      \n    m_colour    = colour;                                 \n    internal_getNetworkStatsMap()->insert(std::make_pair(std::string(name), this));\n}\n\n \n \nRegistredNetworkStats* RegistredNetworkStats::getNetWorkStats(const std::string& name)\n{\n    std::map<std::string, RegistredNetworkStats*>* map = internal_getNetworkStatsMap();\n    std::map<std::string, RegistredNetworkStats*>::iterator it = map->find(name);\n    return it != map->end() ? it->second : 0;\n}\n\n \n \n \nstd::map<std::string, RegistredNetworkStats*>* RegistredNetworkStats::getNetworkStatsMap()\n{\n    return internal_getNetworkStatsMap();\n",
+      "old": "void GraphicalNetworkStats::update()\n{\n    BasicNetworkStats::update();\n    updateGraphs();\n}\n\n \n \nstd::map<std::string, RegistredNetworkStats*>* internal_getNetworkStatsMap()\n{\n    static std::map<std::string, RegistredNetworkStats*> networkStatsMap;\n    return &networkStatsMap;\n}\n\n \n \n \nRegistredNetworkStats::RegistredNetworkStats(const std::string& name, const Vec3& colour)\n    : m_name(name)\n{\n    m_writeBits = 0;                                      \n    m_readBits  = 0;                                      \n    m_colour    = colour;                                 \n    internal_getNetworkStatsMap()->insert(std::make_pair(std::string(name), this));\n"
+    },
+    {
+      "new": "std::map<std::string, RegistredNetworkStats*>* internal_getNetworkStatsMap()\n{\n    static std::map<std::string, RegistredNetworkStats*> networkStatsMap;\n    return &networkStatsMap;\n}\n\n\nvoid GraphicalNetworkStats::update()\n{\n    BasicNetworkStats::update();\n    updateGraphs();\n",
+      "old": "RegistredNetworkStats* RegistredNetworkStats::getNetWorkStats(const std::string& name)\n{\n    std::map<std::string, RegistredNetworkStats*>* map = internal_getNetworkStatsMap();\n    std::map<std::string, RegistredNetworkStats*>::iterator it = map->find(name);\n    return it != map->end() ? it->second : 0;\n}\n\n\nstd::map<std::string, RegistredNetworkStats*>* RegistredNetworkStats::getNetworkStatsMap()\n{\n    return internal_getNetworkStatsMap();\n"
+    },
+    {
+      "new": "}  \n}  \n}  \nstatic int stub_end(int*) /* RECON: stub 33:4621 */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; a[3] = 0; a[4] = 0; a[5] = 0; a[6] = 0; a[7] = 0; a[8] = 0; a[9] = 0; stub_end(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_end(a); } return x+y+z; }\n",
+      "old": "}  \n}  \n}  \n"
+    }
+  ],
+  "version": 1
+}

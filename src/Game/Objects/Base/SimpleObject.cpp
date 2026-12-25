@@ -190,10 +190,8 @@ bool setGeometry(IObject* object, geom::IGeometryTemplate* geometryTemplate)
 bool setGeometry(IObject* object, const std::string& geometry)
 /* RECON: different 33:42512 */ {
 #if DEDICATED
-     
-    (void)object;
     (void)geometry;
-    return false;
+    geom::IGeometryTemplate* geometryTemplate = 0;
 #else
     if (!::dice::hfe::g_geometryTemplateManager)
         return false;
@@ -210,6 +208,7 @@ bool setGeometry(IObject* object, const std::string& geometry)
     geom::IGeometryTemplate* const geometryTemplate =
         static_cast<geom::IGeometryTemplate*>(((GetTemplateFn)(
             (*reinterpret_cast<void***>(manager))[0x18 / 4]))(manager, geometry));
+#endif
 #endif
     if (!geometryTemplate)
         return false;
@@ -238,7 +237,6 @@ bool setGeometry(IObject* object, const std::string& geometry)
 
     instance->release();
     return true;
-#endif
 }
 
  
@@ -366,7 +364,15 @@ void SimpleObject::enableCachedObject()
         if (hfe::ai::g_aiInstance &&
             hfe::ai::aiInstance()->isBotsGame())
         {
-            enableAiObjectAndPortal();            
+            if (m_aiObject)
+                static_cast<hfe::ai::IAIObject*>(m_aiObject)->init();
+
+            if (!m_parent)
+            {
+                IBase* const portalMesh = getPortalMesh(this, 0);
+                if (portalMesh && static_cast<geom::IPortalMesh*>(portalMesh)->getPortalCount())
+                    reinterpret_cast<IPortalManager*>(portalManager)->registerSectorObject(this);
+            }
         }
     }
     Object::enableCachedObject();
@@ -516,7 +522,7 @@ void SimpleObject::handleVisualUpdate(float, float)
 }
 
 void SimpleObject::handleUpdate(float deltaTime, unsigned int)
-/* RECON: different 33:58138 */ {
+{
     const unsigned int flags = m_flags;
     if ((flags & 0x00400000u) != 0)
     {
@@ -527,8 +533,12 @@ void SimpleObject::handleUpdate(float deltaTime, unsigned int)
                 component->handleUpdate(deltaTime);
         }
     }
-    if ((flags & 0x01000000u) != 0 && m_responsePhysics)
-        static_cast<IResponsePhysics*>(m_responsePhysics)->updateEffect(deltaTime);
+    if ((flags & 0x01000000u) != 0)
+    {
+        IResponsePhysics* const physics = static_cast<IResponsePhysics*>(m_responsePhysics);
+        if (physics)
+            physics->updateEffect(deltaTime);
+    }
 }
 
  

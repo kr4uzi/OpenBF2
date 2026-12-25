@@ -41,7 +41,61 @@ LPFireComp::LPFireComp(LPFireCompTemplate* objectTemplate)
  
 LPFireComp::~LPFireComp() /* RECON: different 33:13591 33:18750 33:32992 */ {}
 
+void LPFireComp::updateComponent(float, unsigned int flags)
+/* RECON: different 33:26475 */ {
+    IPlayer* const player = firearm()->getPlayerByForce();
+    if (m_radioMessagePending && !(flags & 4))
+    {
+        const unsigned int readyAt = m_radioMessageStartedAtTick
+            + static_cast<unsigned int>(m_lpTemplate->getRadioMessageDelayInTicks());
+        if (readyAt < static_cast<unsigned int>(WorldPref::getTickCount()))
+        {
+            if (player == playerManager->getLocalHumanPlayer())
+            {
+                game->radioMessage(
+                    TCLocalAirVehicle,
+                    "laserpaint",
+                    playerManager->getLocalHumanPlayer(),
+                    1,
+                    true,
+                    false);
+            }
+            m_radioMessagePending = false;
+        }
+    }
+}
+static int stub_3(int*) /* RECON: stub 33:26475 */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; a[3] = 0; stub_3(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_3(a); } return x+y+z; } bool LPFireComp::requestFire(bool released, bool)
+{
+    m_fireLaunchDelayPending = !released;
+    return true;
+}
+
+int LPFireComp::fire(bool, int)
+{
+    if (m_fireLaunchDelayPending)
+    {
+        m_radioMessagePending = true;
+        m_radioMessageStartedAtTick = static_cast<unsigned int>(WorldPref::getTickCount());
+    }
+
+    m_firedProjectiles.clear();
+    launchProjectile(-1);
+    m_firedProjectiles.push_back(0);
+    setFireState(static_cast<FireState>(4));
+    return 1;
+}
+
+void LPFireComp::fireStop(bool)
+{
+    setFireState(static_cast<FireState>(0));
+    m_radioMessagePending = false;
+    m_signalComplete = true;
+}
+
 void LPFireComp::addRef() { ++m_refCount; }
+
+ 
+ 
 int LPFireComp::getRef() { return m_refCount; }
 
 int LPFireComp::release()
@@ -71,60 +125,6 @@ unsigned int LPFireComp::getInterfaceID() const
 
  
  
-void LPFireComp::updateComponent(float, unsigned int flags)
-/* RECON: different 33:26475 */ {
-    IPlayer* const player = firearm()->getPlayerByForce();
-    if (m_radioMessagePending && !(flags & 4))
-    {
-        const unsigned int readyAt = m_radioMessageStartedAtTick
-            + static_cast<unsigned int>(m_lpTemplate->getRadioMessageDelayInTicks());
-        if (readyAt < static_cast<unsigned int>(WorldPref::getTickCount()))
-        {
-            if (player == playerManager->getLocalHumanPlayer())
-            {
-                game->radioMessage(
-                    TCLocalAirVehicle,
-                    "laserpaint",
-                    playerManager->getLocalHumanPlayer(),
-                    1,
-                    true,
-                    false);
-            }
-            m_radioMessagePending = false;
-        }
-    }
-}
-
-bool LPFireComp::requestFire(bool released, bool)
-{
-    m_fireLaunchDelayPending = !released;
-    return true;
-}
-
-int LPFireComp::fire(bool, int)
-/* RECON: different 33:31584 */ {
-    if (m_fireLaunchDelayPending)
-    {
-        m_radioMessagePending = true;
-        m_radioMessageStartedAtTick = static_cast<unsigned int>(WorldPref::getTickCount());
-    }
-
-    m_firedProjectiles.clear();
-    launchProjectile(-1);
-    m_firedProjectiles.push_back(0);
-    setFireState(static_cast<FireState>(4));
-    return 1;
-}
-
-void LPFireComp::fireStop(bool)
-{
-    setFireState(static_cast<FireState>(0));
-    m_radioMessagePending = false;
-    m_signalComplete = true;
-}
-
- 
- 
 void LPFireComp::launchProjectile(int)
 /* RECON: different 33:16566 */ {
     firearm()->getPlayerByForce();
@@ -147,14 +147,6 @@ void LPFireComp::launchProjectile(int)
 }
 
 bool LPFireComp::busy() { return false; }
-Vec3 LPFireComp::getStartPos() const /* RECON: different 33:49601 */ { return m_startPosition; }
-Vec3 LPFireComp::getEndPos() const /* RECON: different 33:16727 */ { return m_endPosition; }
-bool LPFireComp::launchesProjectiles(int) const { return true; }
-std::vector<IObject*>* LPFireComp::getFiredProjectiles() { return &m_firedProjectiles; }
-void LPFireComp::postReload() {}
-
- 
-
 LPFireCompTemplate::LPFireCompTemplate()
     : FireCompTemplate()
     , m_refCount(1)
@@ -162,12 +154,43 @@ LPFireCompTemplate::LPFireCompTemplate()
      
     setRadioMessageDelay(0.0f);
 }
+IObjectComponent* LPFireCompTemplate::createComponent()
+{
+    return new LPFireComp(this);
+}
+void LPFireCompTemplate::setRadioMessageDelay(float seconds)
+{
+     
+    m_radioMessageDelay = seconds;
+    m_radioMessageDelayTimes30 = tick_conversion::unspilled(seconds);
+}
+bool LPFireCompTemplate::makeScript(io::IStream* stream)
+{
+    std::ostringstream script;
+    if (!FireCompTemplate::makeScript(stream))
+        return false;
+
+    script << "ObjectTemplate.fire.radioMessageDelay " << m_radioMessageDelay << std::endl;
+    const std::string text = script.str();
+    return stream->write(text.c_str(), static_cast<unsigned int>(text.length())) == text.length();
+}
+std::vector<IObject*>* LPFireComp::getFiredProjectiles() { return &m_firedProjectiles; }
 
  
-LPFireCompTemplate::~LPFireCompTemplate() /* RECON: different 33:33679 33:64554 */ {}
+
+Vec3 LPFireComp::getStartPos() const /* RECON: different 33:49601 */ { return m_startPosition; }
+
+ 
+Vec3 LPFireComp::getEndPos() const /* RECON: different 33:16727 */ { return m_endPosition; }
+
+bool LPFireComp::launchesProjectiles(int) const { return true; }
+void LPFireComp::postReload() {}
 
 void LPFireCompTemplate::addRef() { ++m_refCount; }
+
 int LPFireCompTemplate::getRef() { return m_refCount; }
+
+LPFireCompTemplate::~LPFireCompTemplate() /* RECON: different 33:33679 33:64554 */ {}
 
 int LPFireCompTemplate::release()
 /* RECON: different 33:10446 */ {
@@ -189,13 +212,6 @@ void* LPFireCompTemplate::queryInterface(unsigned int iid) const
     return 0;
 }
 
-unsigned int LPFireCompTemplate::getClassID() const { return CID_LPFireCompTemplate; }
-
-IObjectComponent* LPFireCompTemplate::createComponent()
-{
-    return new LPFireComp(this);
-}
-
 void* LPFireCompTemplate::queryImplementation(unsigned int classId)
 {
     if (classId == CID_LPFireCompTemplate)
@@ -203,25 +219,9 @@ void* LPFireCompTemplate::queryImplementation(unsigned int classId)
     return classId == CID_FireCompTemplate ? this : 0;
 }
 
-void LPFireCompTemplate::setRadioMessageDelay(float seconds)
-{
-     
-    m_radioMessageDelay = seconds;
-    m_radioMessageDelayTimes30 = tick_conversion::unspilled(seconds);
-}
-
  
  
-bool LPFireCompTemplate::makeScript(io::IStream* stream)
-/* RECON: different 33:11209 */ {
-    std::ostringstream script;
-    if (!FireCompTemplate::makeScript(stream))
-        return false;
-
-    script << "ObjectTemplate.fire.radioMessageDelay " << m_radioMessageDelay << std::endl;
-    const std::string text = script.str();
-    return stream->write(text.c_str(), static_cast<unsigned int>(text.length())) == text.length();
-}
+unsigned int LPFireCompTemplate::getClassID() const { return CID_LPFireCompTemplate; }
 
 }  
 }  

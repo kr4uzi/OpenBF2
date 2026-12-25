@@ -303,13 +303,13 @@ void SoldierDeviationComp::setZoom(int zoom)
 }
 
  
-void SoldierDeviationComp::disable()
+void SoldierDeviationComp::reset()
 {
     m_zoomed = false;
 }
 
  
-void SoldierDeviationComp::reset()
+void SoldierDeviationComp::disable()
 {
     m_zoomed = false;
 }
@@ -342,11 +342,6 @@ float SoldierDeviationComp::getMaxDeviationExtended() const
 }
 #endif
 
-void SoldierDeviationComp::setAIDeviation(float deviation)
-{
-    m_aiDeviation = deviation;
-}
-
 SoldierDeviationCompTemplate::SoldierDeviationCompTemplate()
     : DeviationCompTemplate()
     , m_soldierRefCount(1)
@@ -369,64 +364,13 @@ SoldierDeviationCompTemplate::SoldierDeviationCompTemplate()
      
 }
 
-void SoldierDeviationCompTemplate::addRef() { ++m_soldierRefCount; }
-int SoldierDeviationCompTemplate::getRef() { return m_soldierRefCount; }
-
-int SoldierDeviationCompTemplate::release()
-{
-    int remaining = m_soldierRefCount; --remaining; m_soldierRefCount = remaining;
-    if (remaining == 0)
-        delete this;
-    return remaining;
-}
-
-void* SoldierDeviationCompTemplate::queryInterface(unsigned int iid) const
-/* RECON: different 33:39371 */ {
-    SoldierDeviationCompTemplate* const self =
-        const_cast<SoldierDeviationCompTemplate*>(this);
-    if (iid == IID_IBase || iid == IID_IObjectTemplateComponent
-        || iid == IID_IWeaponCompTemplate)
-        return static_cast<IWeaponCompTemplate*>(self);
-    if (iid == io::IID_IConsoleSaveable)
-        return static_cast<io::IConsoleSaveable*>(self);
-    return 0;
-}
-
-unsigned int SoldierDeviationCompTemplate::getClassID() const
-{
-    extern const unsigned int CID_SoldierDeviationCompTemplate;
-    return CID_SoldierDeviationCompTemplate;
-}
-
-unsigned int SoldierDeviationCompTemplate::getInterfaceID()
-{
-    extern const unsigned int IID_IWeaponDeviationCompTemplate;
-    return IID_IWeaponDeviationCompTemplate;
-}
-
 IObjectComponent* SoldierDeviationCompTemplate::createComponent()
 {
     return new SoldierDeviationComp(this);
 }
-
-void SoldierDeviationCompTemplate::objectCreated(IObject*) {}
-void SoldierDeviationCompTemplate::objectDestroyed(IObject*) {}
-void SoldierDeviationCompTemplate::setTemplate(IObjectTemplate*) {}
-
-void* SoldierDeviationCompTemplate::queryImplementation(unsigned int classId)
-{
-    if (classId == CID_SoldierDeviationCompTemplate)
-        return this;
-    return (classId == CID_DeviationCompTemplate) ? this : 0;
-}
-
- 
-SoldierDeviationCompTemplate::~SoldierDeviationCompTemplate()
-/* RECON: different 33:56003 33:64602 */ {
-}
-
+static int stub_22(int*) /* RECON: stub 33:21521 */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; a[3] = 0; a[4] = 0; a[5] = 0; a[6] = 0; a[7] = 0; a[8] = 0; stub_22(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_22(a); } return x+y+z; }
 bool SoldierDeviationCompTemplate::makeScript(io::IStream* stream)
-/* RECON: different 33:23758 */ {
+{
     std::ostringstream script;
     if (!DeviationCompTemplate::makeScript(stream))
         return false;
@@ -453,6 +397,62 @@ bool SoldierDeviationCompTemplate::makeScript(io::IStream* stream)
 
     const std::string text = script.str();
     return stream->write(text.c_str(), static_cast<unsigned int>(text.length())) == text.length();
+}
+void SoldierDeviationComp::setAIDeviation(float deviation)
+{
+    m_aiDeviation = deviation;
+}
+
+SoldierDeviationCompTemplate::~SoldierDeviationCompTemplate()
+/* RECON: different 33:56003 33:64602 */ {
+}
+
+void SoldierDeviationCompTemplate::addRef() { ++m_soldierRefCount; }
+
+int SoldierDeviationCompTemplate::getRef() { return m_soldierRefCount; }
+
+int SoldierDeviationCompTemplate::release()
+{
+    int remaining = m_soldierRefCount; --remaining; m_soldierRefCount = remaining;
+    if (remaining == 0)
+        delete this;
+    return remaining;
+}
+
+void* SoldierDeviationCompTemplate::queryInterface(unsigned int iid) const
+/* RECON: different 33:39371 */ {
+    SoldierDeviationCompTemplate* const self =
+        const_cast<SoldierDeviationCompTemplate*>(this);
+    if (iid == IID_IBase || iid == IID_IObjectTemplateComponent
+        || iid == IID_IWeaponCompTemplate)
+        return static_cast<IWeaponCompTemplate*>(self);
+    if (iid == io::IID_IConsoleSaveable)
+        return static_cast<io::IConsoleSaveable*>(self);
+    return 0;
+}
+
+unsigned int SoldierDeviationCompTemplate::getInterfaceID()
+{
+    extern const unsigned int IID_IWeaponDeviationCompTemplate;
+    return IID_IWeaponDeviationCompTemplate;
+}
+void SoldierDeviationCompTemplate::objectCreated(IObject*) {}
+void SoldierDeviationCompTemplate::objectDestroyed(IObject*) {}
+
+void SoldierDeviationCompTemplate::setTemplate(IObjectTemplate*) {}
+
+ 
+void* SoldierDeviationCompTemplate::queryImplementation(unsigned int classId)
+{
+    if (classId == CID_SoldierDeviationCompTemplate)
+        return this;
+    return (classId == CID_DeviationCompTemplate) ? this : 0;
+}
+
+unsigned int SoldierDeviationCompTemplate::getClassID() const
+{
+    extern const unsigned int CID_SoldierDeviationCompTemplate;
+    return CID_SoldierDeviationCompTemplate;
 }
 
 }  

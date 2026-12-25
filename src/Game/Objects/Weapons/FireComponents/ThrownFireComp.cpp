@@ -134,9 +134,12 @@ bool ThrownFireComp::preUpdate()
     const unsigned int launchComplete =
         m_launchDelayStartedAtTick
         + static_cast<unsigned int>(m_thrownTemplate->getFireLaunchDelayInTicks());
-    if (launchComplete > static_cast<unsigned int>(WorldPref::getTickCount()))
-        return false;
-    return setThrowState(static_cast<FireState>(4), false);
+    if (launchComplete <= static_cast<unsigned int>(WorldPref::getTickCount()))
+    {
+        if (setThrowState(static_cast<FireState>(4), false))
+            return true;
+    }
+    return false;
 }
 
  
@@ -202,14 +205,9 @@ bool ThrownFireComp::requestFire(bool first, bool second)
 float ThrownFireComp::getAcceptDelay(bool) const
 /* RECON: different 33:23767 */ {
     float delay = m_thrownTemplate->getFireLaunchDelay();
-#if DEDICATED && !defined(_MSC_VER)
-     
-     
-    if (!(((delay))>((m_thrownTemplate->getFireLaunchDelaySoft()))))
-#else
-    if (delay <= m_thrownTemplate->getFireLaunchDelaySoft())
-#endif
-        delay = m_thrownTemplate->getFireLaunchDelaySoft();
+    const float soft = m_thrownTemplate->getFireLaunchDelaySoft();
+    if (delay < soft)
+        delay = soft;
     return delay + m_thrownTemplate->getShowWeaponAfterReloadDelay();
 }
 
@@ -600,10 +598,10 @@ unsigned int ThrownFireCompTemplate::getClassID() const
 }
 
 void* ThrownFireCompTemplate::queryImplementation(unsigned int classId)
-/* RECON: different 33:62959 */ {
-    if (classId == CID_ThrownFireCompTemplate || classId == CID_FireCompTemplate)
+{
+    if (classId == CID_ThrownFireCompTemplate)
         return this;
-    return 0;
+    return classId == CID_FireCompTemplate ? this : 0;
 }
 
 IObjectComponent* ThrownFireCompTemplate::createComponent()

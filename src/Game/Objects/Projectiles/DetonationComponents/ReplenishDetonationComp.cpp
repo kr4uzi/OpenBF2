@@ -33,54 +33,17 @@ ReplenishDetonationComp::ReplenishDetonationComp(
  
 ReplenishDetonationComp::~ReplenishDetonationComp() {}
 
-void ReplenishDetonationComp::addRef() { ++m_refCount; }
-int ReplenishDetonationComp::getRef() { return m_refCount; }
-
-int ReplenishDetonationComp::release()
-/* RECON: different 33:31550 */ {
-    const int remaining = m_refCount - 1;
-    const bool last = (m_refCount == 1);
-    m_refCount = remaining;
-    if (last && this)
-        delete this;
-    return remaining;
-}
-
-void* ReplenishDetonationComp::queryInterface(unsigned int iid) const
-/* RECON: different 33:32626 */ {
-    ReplenishDetonationComp* const self =
-        const_cast<ReplenishDetonationComp*>(this);
-    if (iid == IID_IBase || iid == IID_IObjectComponent)
-        return static_cast<IObjectComponent*>(self);
-    if (iid == IID_IProjectileComp || iid == IID_IProjectileDetonationComp)
-        return static_cast<IProjectileDetonationComp*>(self);
-    return 0;
-}
-
-unsigned int ReplenishDetonationComp::getInterfaceID() const
-{
-    extern const unsigned int IID_IProjectileDetonationComp;
-    return IID_IProjectileDetonationComp;
-}
-
- 
- 
 void ReplenishDetonationComp::activate()
 {
     DefaultDetonationComp::activate();
     m_replenishTarget = WeakPtr<IObject>();
     m_replenishTick = 0u;
 }
-
- 
- 
 void ReplenishDetonationComp::updateComponent(float seconds, unsigned int flags)
 {
     DefaultDetonationComp::updateComponent(seconds, flags);
 }
 
- 
- 
 bool ReplenishDetonationComp::checkIfObjectCanTrigger(IObject* candidate)
 {
     if (!DefaultDetonationComp::checkIfObjectCanTrigger(candidate))
@@ -94,8 +57,6 @@ bool ReplenishDetonationComp::checkIfObjectCanTrigger(IObject* candidate)
     return true;
 }
 
- 
- 
 void ReplenishDetonationComp::detonate(IObject* source, int collisionType, Vec3 position,
                                        unsigned int tick, Vec3 normal,
                                        CollisionFaceInfo* face)
@@ -112,9 +73,6 @@ void ReplenishDetonationComp::detonate(IObject* source, int collisionType, Vec3 
     }
 }
 
- 
- 
- 
 bool ReplenishDetonationComp::doReplenish(IObject* candidate, bool testOnly)
 /* RECON: different 33:63431 */ {
     float replenishedAmount = 0.0f;
@@ -158,7 +116,7 @@ bool ReplenishDetonationComp::doReplenish(IObject* candidate, bool testOnly)
 }
 
  
- 
+static int stub_7(int*) /* RECON: stub 33:63431 */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; a[3] = 0; a[4] = 0; a[5] = 0; a[6] = 0; stub_7(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_7(a); } return x+y+z; }  
 ReplenishDetonationCompTemplate::ReplenishDetonationCompTemplate()
     : DefaultDetonationCompTemplate()
     , m_refCount(1)
@@ -167,10 +125,75 @@ ReplenishDetonationCompTemplate::ReplenishDetonationCompTemplate()
 {
 }
 
+ 
+ 
+IObjectComponent* ReplenishDetonationCompTemplate::createComponent()
+{
+    return new ReplenishDetonationComp(this);
+}
+
+ 
+ 
+bool ReplenishDetonationCompTemplate::makeScript(io::IStream* stream)
+{
+    if (!DefaultDetonationCompTemplate::makeScript(stream))
+        return false;
+
+    std::ostringstream script;
+    script << "ObjectTemplate.detonation.replenishingType "
+           << m_replenishingType << std::endl;
+    if (m_replenishingStrength != 0.0f)
+    {
+        script << "ObjectTemplate.detonation.replenishingStrength "
+               << m_replenishingStrength << std::endl;
+    }
+
+    const std::string text = script.str();
+    return stream->write(text.c_str(), static_cast<unsigned int>(text.length())) == text.length();
+}
+
+ 
+ 
+void ReplenishDetonationComp::addRef() { ++m_refCount; }
+
+ 
+ 
+ 
+int ReplenishDetonationComp::getRef() { return m_refCount; }
+
+ 
+ 
+int ReplenishDetonationComp::release()
+/* RECON: different 33:31550 */ {
+    const int remaining = m_refCount - 1;
+    const bool last = (m_refCount == 1);
+    m_refCount = remaining;
+    if (last && this)
+        delete this;
+    return remaining;
+}
+
+void* ReplenishDetonationComp::queryInterface(unsigned int iid) const
+/* RECON: different 33:32626 */ {
+    ReplenishDetonationComp* const self =
+        const_cast<ReplenishDetonationComp*>(this);
+    if (iid == IID_IBase || iid == IID_IObjectComponent)
+        return static_cast<IObjectComponent*>(self);
+    if (iid == IID_IProjectileComp || iid == IID_IProjectileDetonationComp)
+        return static_cast<IProjectileDetonationComp*>(self);
+    return 0;
+}
+unsigned int ReplenishDetonationComp::getInterfaceID() const
+{
+    extern const unsigned int IID_IProjectileDetonationComp;
+    return IID_IProjectileDetonationComp;
+}
+
 void ReplenishDetonationCompTemplate::addRef()
 {
     ++m_refCount;
 }
+
 int ReplenishDetonationCompTemplate::getRef() { return m_refCount; }
 
 int ReplenishDetonationCompTemplate::release()
@@ -196,17 +219,6 @@ void* ReplenishDetonationCompTemplate::queryInterface(unsigned int iid) const
     return 0;
 }
 
-unsigned int ReplenishDetonationCompTemplate::getClassID() const
-{
-    extern const unsigned int CID_ReplenishDetonationCompTemplate;
-    return CID_ReplenishDetonationCompTemplate;
-}
-
-IObjectComponent* ReplenishDetonationCompTemplate::createComponent()
-{
-    return new ReplenishDetonationComp(this);
-}
-
  
  
 void* ReplenishDetonationCompTemplate::queryImplementation(unsigned int classId)
@@ -218,22 +230,10 @@ void* ReplenishDetonationCompTemplate::queryImplementation(unsigned int classId)
 
  
  
-bool ReplenishDetonationCompTemplate::makeScript(io::IStream* stream)
-/* RECON: different 33:45317 */ {
-    if (!DefaultDetonationCompTemplate::makeScript(stream))
-        return false;
-
-    std::ostringstream script;
-    script << "ObjectTemplate.detonation.replenishingType "
-           << m_replenishingType << std::endl;
-    if (m_replenishingStrength != 0.0f)
-    {
-        script << "ObjectTemplate.detonation.replenishingStrength "
-               << m_replenishingStrength << std::endl;
-    }
-
-    const std::string text = script.str();
-    return stream->write(text.c_str(), static_cast<unsigned int>(text.length())) == text.length();
+unsigned int ReplenishDetonationCompTemplate::getClassID() const
+{
+    extern const unsigned int CID_ReplenishDetonationCompTemplate;
+    return CID_ReplenishDetonationCompTemplate;
 }
 
 }  

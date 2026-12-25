@@ -78,6 +78,7 @@ extern ClassManager* classManager;
  
  
 extern ai::AIInterfaceModule* aiInterfaceModule; 
+extern ai::AIInterfaceModule* aiModule;
 
 BF2EngineSetup::BF2EngineSetup(BF2Engine* engine)
     : m_engine(engine)
@@ -88,7 +89,8 @@ BF2EngineSetup::BF2EngineSetup(BF2Engine* engine)
 }
 
 BF2EngineSetup::~BF2EngineSetup()
-/* RECON: different 33:18787 33:39155 */ {
+{
+    shutdownNetwork();
 }
 
  
@@ -236,8 +238,8 @@ bool BF2EngineSetup::initAI()
  
 void BF2EngineSetup::shutdownAI()
 /* RECON: different 33:63859 */ {
-    if (aiInterfaceModule)
-        aiInterfaceModule->reset();              
+    if (aiModule)
+        aiModule->reset();              
 
     m_aiInitialised = false;                     
 }

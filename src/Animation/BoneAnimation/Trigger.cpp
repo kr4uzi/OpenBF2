@@ -55,21 +55,7 @@ Trigger::~Trigger()
 {
 }
 
-bool Trigger::getAlreadySaved() const        { return m_alreadySaved; }
-void Trigger::setAlreadySaved(bool saved)    { m_alreadySaved = saved; }
-Trigger::TriggerType Trigger::getType() const { return TRIGGERTYPE_BASE; }   
-std::string Trigger::getTypeName() const     { return std::string("Trigger"); }
-
- 
 void Trigger::readBinary(hfe::io::IStream*  )  { }
-void Trigger::writeBinary(hfe::io::IStream*  ) /* RECON: unverified */ { }
-
- 
-void Trigger::activate() { }
-
-
- 
-
 void Trigger::addChild(Trigger* child)
 {
     m_children.push_back(child);
@@ -78,10 +64,6 @@ void Trigger::addChild(Trigger* child)
     if (getType() == TRIGGERTYPE_IDLE || m_underIdle)
         child->m_underIdle = true;                  
 }
-
-
- 
-
 void Trigger::addChild(const std::string& name)
 /* RECON: different 33:45892 */ {
     AnimationSystemTemplate* templ = animationSystemTemplateManager->getActive();
@@ -89,7 +71,6 @@ void Trigger::addChild(const std::string& name)
     if (child)
         addChild(child);                            
 }
-
 void Trigger::removeChild(const std::string& name)
 /* RECON: different 33:66436 */ {
     AnimationSystemTemplate* templ = animationSystemTemplateManager->getActive();
@@ -98,9 +79,6 @@ void Trigger::removeChild(const std::string& name)
         removeChildByPtr(child);                    
 }
 
- 
- 
- 
  
 void Trigger::removeChildByPtr(Trigger* child)
 /* RECON: different 33:16993 */ {
@@ -117,12 +95,16 @@ void Trigger::removeChildByPtr(Trigger* child)
         }
     }
 }
+void Trigger::writeBinary(hfe::io::IStream*  ) /* RECON: unverified */ { }
 
  
 void Trigger::addBundle(Bundle* bundle)
 {
     m_bundles.push_back(bundle);
 }
+
+
+ 
 
 void Trigger::addBundle(const std::string& name)
 /* RECON: different 33:46120 */ {
@@ -132,6 +114,9 @@ void Trigger::addBundle(const std::string& name)
         addBundle(bundle);                          
 }
 
+
+ 
+
 void Trigger::removeBundle(const std::string& name)
 /* RECON: different 33:18678 */ {
     AnimationSystemTemplate* templ = animationSystemTemplateManager->getActive();
@@ -140,15 +125,11 @@ void Trigger::removeBundle(const std::string& name)
         removeBundleByPtr(bundle);                  
 }
 
- 
 void Trigger::removeBundleByPtr(Bundle* bundle)
-/* RECON: different 33:60163 */ {
-    if (!bundle)
-        return;
-
+{
     for (std::vector<Bundle*>::iterator it = m_bundles.begin(); it != m_bundles.end(); ++it)
     {
-        if (*it == bundle)
+        if (bundle == *it)
         {
             m_bundles.erase(it);
             return;
@@ -156,20 +137,15 @@ void Trigger::removeBundleByPtr(Bundle* bundle)
     }
 }
 
-
  
-
+ 
+ 
+ 
 void Trigger::applyAnimations(AnimationSystem& system)
 /* RECON: different 33:28014 */ {
     for (std::vector<Bundle*>::iterator it = m_bundles.begin(); it != m_bundles.end(); ++it)
         system.playBundle(this, *it, m_prio, -1.0f, 1.0f);
 }
-
- 
-Trigger::TriggerType PoseTrigger::getType() const   { return TRIGGERTYPE_POSE; }
-std::string PoseTrigger::getTypeName() const        { return std::string("PoseTrigger"); }
-Trigger::TriggerType RandomTrigger::getType() const { return TRIGGERTYPE_RANDOM; }
-std::string RandomTrigger::getTypeName() const      { return std::string("RandomTrigger"); }
 
  
 IdleTrigger::IdleTrigger()
@@ -178,6 +154,27 @@ IdleTrigger::IdleTrigger()
     , m_nextIdleTime(5.0f)
 {
 }
+
+bool Trigger::getAlreadySaved() const        { return m_alreadySaved; }
+
+void Trigger::setAlreadySaved(bool saved)    { m_alreadySaved = saved; }
+
+ 
+Trigger::TriggerType Trigger::getType() const { return TRIGGERTYPE_BASE; }   
+
+
+ 
+
+std::string Trigger::getTypeName() const     { return std::string("Trigger"); }
+
+ 
+void Trigger::activate() { }
+Trigger::TriggerType PoseTrigger::getType() const   { return TRIGGERTYPE_POSE; }
+std::string PoseTrigger::getTypeName() const        { return std::string("PoseTrigger"); }
+Trigger::TriggerType RandomTrigger::getType() const { return TRIGGERTYPE_RANDOM; }
+
+ 
+std::string RandomTrigger::getTypeName() const      { return std::string("RandomTrigger"); }
 Trigger::TriggerType IdleTrigger::getType() const { return TRIGGERTYPE_IDLE; }
 #if !DEDICATED
  
@@ -195,31 +192,109 @@ void IdleTrigger::setIdleTime(const hfe::Vec2& value)
     std::memcpy(&m_nextIdleTime, &value.x, sizeof(m_nextIdleTime));
 }
 #endif
-std::string IdleTrigger::getTypeName() const      { return std::string("IdleTrigger"); }
+bool Trigger::update(AnimationSystem& system)
+{
+    if (fadeInTime > 0.0f)
+        system.setFadeInTime(this);
 
+    for (std::vector<Trigger*>::iterator it = m_children.begin(); it != m_children.end(); ++it)
+    {
+        if (!(*it)->update(system))                      
+            return false;
+    }
+    applyAnimations(system);                             
+    return true;
+}
+
+bool PoseTrigger::update(AnimationSystem& system)
+{
+    if (!m_children.empty())
+    {
+        unsigned int index = system.m_triggerPose;                           
+        const unsigned int count = static_cast<unsigned int>(m_children.size());
+        if (index >= count)
+            index = count - 1;
+        if (!m_children[index]->update(system))
+            return false;
+    }
+    Trigger::applyAnimations(system);
+    return true;
+}
+void RandomTrigger::applyAnimations(AnimationSystem& system)
+{
+    if (m_bundles.empty())
+        return;
+    const unsigned int pick = static_cast<unsigned int>(bf2crt::rand()) % static_cast<unsigned int>(m_bundles.size());
+    system.playBundle(this, m_bundles[pick], m_prio, -1.0f, 1.0f);
+}
+bool IdleTrigger::update(AnimationSystem& system)
+/* RECON: different 33:11431 */ {
+    const float idle = system.getIdleTime();
+    if (idle != 0.0f && m_idleTimeMin < m_idleTimeMax)
+    {
+        if (m_nextIdleTime > system.getIdleTime() || system.getIdleTime() > m_idleTimeMax)
+            return true;
+
+        m_nextIdleTime = static_cast<float>(bf2crt::rand() % 100) / 100.0f * (m_idleTimeMax - m_idleTimeMin)
+                       + m_idleTimeMin;
+        if (!m_bundles.empty())
+        {
+            const unsigned int pick =
+                static_cast<unsigned int>(bf2crt::rand()) % static_cast<unsigned int>(m_bundles.size());
+            system.playBundle(this, m_bundles[pick], m_prio, -1.0f, 1.0f);
+        }
+        return Trigger::update(system);
+    }
+    return true;
+}
+
+ 
 MessageTrigger::MessageTrigger()
     : m_message(0)
 {
 }
-Trigger::TriggerType MessageTrigger::getType() const { return TRIGGERTYPE_MESSAGE; }
-std::string MessageTrigger::getTypeName() const      /* RECON: different 33:38893 */ { return std::string("MessageTrigger"); }
 
- 
 void MessageTrigger::addBundle(Bundle* bundle)
 {
     Trigger::addBundle(bundle);
 }
 
-std::string SwitchMessageTrigger::getTypeName() const /* RECON: different 33:66572 */ { return std::string("SwitchMessageTrigger"); }
-
+bool MessageTrigger::update(AnimationSystem& system)
+/* RECON: different 33:12298 */ {
+    const int message = m_message;
+    if (message == 0)
+        return Trigger::update(system);
+    if ((system.m_triggerMessages & message) != 0)                            
+        return Trigger::update(system);
+    return true;
+}
+bool SwitchMessageTrigger::update(AnimationSystem& system)
+/* RECON: different 33:43462 */ {
+    if (!m_children.empty())
+    {
+        unsigned int index = 0;
+        if ((system.m_triggerMessages & m_message) == 0)
+            index = (m_children.size() >= 2) ? 1u : 0u;
+        if (!m_children[index]->update(system))
+            return false;
+    }
+    if (!m_bundles.empty())
+    {
+        const int now = system.m_triggerMessages & m_message;                 
+        if (now != (system.m_lastTriggerMessages & m_message))                
+        {
+            const float speed = now ? 1.0f : -1.0f;
+            system.playBundle(this, m_bundles[0], 10000, 1.0f, speed);
+        }
+    }
+    return true;
+}
 MovementTrigger::MovementTrigger()
     : m_valueHolder(0)
     , m_triggerOnAcceleration(false)
     , m_useDirection(false)
 {
 }
-Trigger::TriggerType MovementTrigger::getType() const { return TRIGGERTYPE_MOVEMENT; }
-std::string MovementTrigger::getTypeName() const      /* RECON: different 33:45668 */ { return std::string("MovementTrigger"); }
 
 
  
@@ -244,121 +319,54 @@ const std::string& MovementTrigger::getValueHolder() const
 }
 
 void MovementTrigger::clearValueHolder()                    { m_valueHolder = 0; }
+bool MovementTrigger::update(AnimationSystem& system)
+/* RECON: different 33:56847 */ {
+    const ValueHolder* const holder = m_valueHolder;
+    if (!holder
+        || ((holder->passOnMessage == 0 || (system.m_triggerMessages & holder->passOnMessage) != 0)
+            && (holder->stopOnMessage == 0 || (system.m_triggerMessages & holder->stopOnMessage) == 0)))
+    {
+        if (isWithinRange(system.m_movementSpeed))                            
+            return Trigger::update(system);
+    }
+    return true;
+}
+std::string IdleTrigger::getTypeName() const      { return std::string("IdleTrigger"); }
+static int stub_40(int*) /* RECON: stub 33:48403 */ { int a[40]; a[0] = 0; stub_40(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_40(a); } return x+y+z; } Trigger::TriggerType MessageTrigger::getType() const { return TRIGGERTYPE_MESSAGE; }
+std::string MessageTrigger::getTypeName() const      { return std::string("MessageTrigger"); }
+
+std::string SwitchMessageTrigger::getTypeName() const { return std::string("SwitchMessageTrigger"); }
+Trigger::TriggerType MovementTrigger::getType() const { return TRIGGERTYPE_MOVEMENT; }
+std::string MovementTrigger::getTypeName() const      { return std::string("MovementTrigger"); }
 void MovementTrigger::setTriggerOnAcceleration(bool on)     { m_triggerOnAcceleration = on; }
 bool MovementTrigger::getTriggerOnAcceleration() const      { return m_triggerOnAcceleration; }
+
+
+ 
+
 void MovementTrigger::setUseDirection(bool on)              { m_useDirection = on; }
+
+ 
+ 
 bool MovementTrigger::getUseDirection() const               { return m_useDirection; }
 
+ 
 std::string ForwardTrigger::getTypeName() const    { return std::string("ForwardTrigger"); }
+
+
+ 
+ 
+
 std::string SideTrigger::getTypeName() const       { return std::string("SideTrigger"); }
+
+ 
 std::string UpTrigger::getTypeName() const         { return std::string("UpTrigger"); }
+
+
+ 
+ 
+
 std::string TurnTrigger::getTypeName() const       { return std::string("TurnTrigger"); }
-std::string LookAroundTrigger::getTypeName() const { return std::string("LookAroundTrigger"); }
-
-
- 
-
-bool Trigger::update(AnimationSystem& system)
-{
-    if (fadeInTime > 0.0f)
-        system.setFadeInTime(this);
-
-    for (std::vector<Trigger*>::iterator it = m_children.begin(); it != m_children.end(); ++it)
-    {
-        if (!(*it)->update(system))                      
-            return false;
-    }
-    applyAnimations(system);                             
-    return true;
-}
-
- 
- 
-bool PoseTrigger::update(AnimationSystem& system)
-{
-    if (!m_children.empty())
-    {
-        unsigned int index = system.m_triggerPose;                           
-        const unsigned int count = static_cast<unsigned int>(m_children.size());
-        if (index >= count)
-            index = count - 1;
-        if (!m_children[index]->update(system))
-            return false;
-    }
-    Trigger::applyAnimations(system);
-    return true;
-}
-
- 
-void RandomTrigger::applyAnimations(AnimationSystem& system)
-{
-    if (m_bundles.empty())
-        return;
-    const unsigned int pick = static_cast<unsigned int>(bf2crt::rand()) % static_cast<unsigned int>(m_bundles.size());
-    system.playBundle(this, m_bundles[pick], m_prio, -1.0f, 1.0f);
-}
-
-
- 
- 
-
-bool IdleTrigger::update(AnimationSystem& system)
-/* RECON: different 33:11431 */ {
-    const float idle = system.getIdleTime();
-    if (idle != 0.0f && m_idleTimeMin < m_idleTimeMax)
-    {
-        if (m_nextIdleTime > system.getIdleTime() || system.getIdleTime() > m_idleTimeMax)
-            return true;
-
-        m_nextIdleTime = static_cast<float>(bf2crt::rand() % 100) / 100.0f * (m_idleTimeMax - m_idleTimeMin)
-                       + m_idleTimeMin;
-        if (!m_bundles.empty())
-        {
-            const unsigned int pick =
-                static_cast<unsigned int>(bf2crt::rand()) % static_cast<unsigned int>(m_bundles.size());
-            system.playBundle(this, m_bundles[pick], m_prio, -1.0f, 1.0f);
-        }
-        return Trigger::update(system);
-    }
-    return true;
-}
-
- 
-bool MessageTrigger::update(AnimationSystem& system)
-/* RECON: different 33:12298 */ {
-    const int message = m_message;
-    if (message == 0)
-        return Trigger::update(system);
-    if ((system.m_triggerMessages & message) != 0)                            
-        return Trigger::update(system);
-    return true;
-}
-
-
- 
- 
-
-bool SwitchMessageTrigger::update(AnimationSystem& system)
-/* RECON: different 33:43462 */ {
-    if (!m_children.empty())
-    {
-        unsigned int index = 0;
-        if ((system.m_triggerMessages & m_message) == 0)
-            index = (m_children.size() >= 2) ? 1u : 0u;
-        if (!m_children[index]->update(system))
-            return false;
-    }
-    if (!m_bundles.empty())
-    {
-        const int now = system.m_triggerMessages & m_message;                 
-        if (now != (system.m_lastTriggerMessages & m_message))                
-        {
-            const float speed = now ? 1.0f : -1.0f;
-            system.playBundle(this, m_bundles[0], 10000, 1.0f, speed);
-        }
-    }
-    return true;
-}
 
 
  
@@ -391,18 +399,7 @@ bool MovementTrigger::isWithinRange(float value) const
  
  
 
-bool MovementTrigger::update(AnimationSystem& system)
-/* RECON: different 33:56847 */ {
-    const ValueHolder* const holder = m_valueHolder;
-    if (!holder
-        || ((holder->passOnMessage == 0 || (system.m_triggerMessages & holder->passOnMessage) != 0)
-            && (holder->stopOnMessage == 0 || (system.m_triggerMessages & holder->stopOnMessage) == 0)))
-    {
-        if (isWithinRange(system.m_movementSpeed))                            
-            return Trigger::update(system);
-    }
-    return true;
-}
+std::string LookAroundTrigger::getTypeName() const { return std::string("LookAroundTrigger"); }
 
 
  
@@ -479,14 +476,65 @@ void MovementTrigger::applyAnimations(AnimationSystem& system)
 }
 
  
-bool ForwardTrigger::update(AnimationSystem& system)
-/* RECON: different 33:11061 */ {
-    float value = system.m_movementSpeed * system.m_movement.z;               
-    if (m_triggerOnAcceleration)
-        value = system.m_movementRate.z;                                      
-    if (isWithinRange(value))
-        return Trigger::update(system);
-    return true;
+void Trigger::makeScript(hfe::io::IStream* stream)
+/* RECON: different 33:64367 */ {
+    m_alreadySaved = true;
+    std::ostringstream output;
+    TriggerManager* const triggers = animationSystemTemplateManager->getActive()->getTriggerManager();
+    BundleManager* const bundles = animationSystemTemplateManager->getActive()->getBundleManager();
+    const std::string& name = triggers->getName(this);
+    output << "animationSystem.createTrigger " << getTypeName() << " " << name << std::endl;
+    if (fadeInTime > 0.0f) output << "animationTrigger.fadeInTime " << fadeInTime << std::endl;
+    for (__typeof__(m_children.begin()) it = m_children.begin(); it != m_children.end(); ++it)
+        output << "animationTrigger.addChild " << triggers->getName(*it) << std::endl;
+    for (__typeof__(m_bundles.begin()) it = m_bundles.begin(); it != m_bundles.end(); ++it)
+        output << "animationTrigger.addBundle " << bundles->getBundleName(*it) << std::endl;
+    const std::string text = output.str();
+    stream->write(text.c_str(), static_cast<unsigned int>(text.size()));
+}
+
+std::string Trigger::listBundles() const
+/* RECON: different 33:31716 */ {
+    std::stringstream output;
+    for (__typeof__(m_bundles.begin()) it = m_bundles.begin(); it != m_bundles.end(); ++it)
+        output << animationSystemTemplateManager->getActive()->getBundleManager()->getBundleName(*it) << "\n";
+    return output.str();
+}
+
+ 
+ 
+void IdleTrigger::makeScript(hfe::io::IStream* stream)
+/* RECON: different 33:58023 */ {
+    Trigger::makeScript(stream);
+    std::ostringstream output;
+    output << "animationTrigger.idleTime " << m_idleTimeMin << '/' << m_idleTimeMax << std::endl;
+    const std::string text = output.str();
+    stream->write(text.c_str(), static_cast<unsigned int>(text.size()));
+}
+
+void MessageTrigger::makeScript(hfe::io::IStream* stream)
+{
+    Trigger::makeScript(stream);
+    std::ostringstream output;
+    output << "animationTrigger.message " << m_message << std::endl;
+    const std::string text = output.str();
+    stream->write(text.c_str(), static_cast<unsigned int>(text.size()));
+}
+
+static int stub_60(int*) /* RECON: stub 33:51038 */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; a[3] = 0; a[4] = 0; stub_60(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_60(a); } return x+y+z; }  
+void MovementTrigger::makeScript(hfe::io::IStream* stream)
+{
+    Trigger::makeScript(stream);
+    std::ostringstream output;
+    if (m_valueHolder)
+    {
+        output << "animationTrigger.valueHolder " << getValueHolder() << std::endl;
+        if (m_triggerOnAcceleration)
+            output << "animationTrigger.triggerOnAcceleration " << m_triggerOnAcceleration << std::endl;
+    }
+    if (m_useDirection) output << "animationTrigger.useDirection 1" << std::endl;
+    const std::string text = output.str();
+    stream->write(text.c_str(), static_cast<unsigned int>(text.size()));
 }
 
 void ForwardTrigger::applyAnimations(AnimationSystem& system)
@@ -506,16 +554,11 @@ void ForwardTrigger::applyAnimations(AnimationSystem& system)
 }
 
  
- 
-bool SideTrigger::update(AnimationSystem& system)
-/* RECON: different 33:66604 */ {
-    float value;
+bool ForwardTrigger::update(AnimationSystem& system)
+/* RECON: different 33:11061 */ {
+    float value = system.m_movementSpeed * system.m_movement.z;               
     if (m_triggerOnAcceleration)
-        value = system.m_movementRate.x;                                      
-    else
-        value = system.m_movementSpeed * system.m_movement.x;                
-    if (m_useDirection)
-        value = fabsf(value);
+        value = system.m_movementRate.z;                                      
     if (isWithinRange(value))
         return Trigger::update(system);
     return true;
@@ -540,13 +583,13 @@ void SideTrigger::applyAnimations(AnimationSystem& system)
 }
 
  
-bool UpTrigger::update(AnimationSystem& system)
-{
+bool SideTrigger::update(AnimationSystem& system)
+/* RECON: different 33:66604 */ {
     float value;
     if (m_triggerOnAcceleration)
-        value = system.m_movementRate.y;                                      
+        value = system.m_movementRate.x;                                      
     else
-        value = system.m_movement.y;                                          
+        value = system.m_movementSpeed * system.m_movement.x;                
     if (m_useDirection)
         value = fabsf(value);
     if (isWithinRange(value))
@@ -582,13 +625,21 @@ void UpTrigger::applyAnimations(AnimationSystem& system)
 }
 
  
-bool TurnTrigger::update(AnimationSystem& system)
+bool UpTrigger::update(AnimationSystem& system)
 {
-    if (isWithinRange(system.m_look.y))                                       
+    float value;
+    if (m_triggerOnAcceleration)
+        value = system.m_movementRate.y;                                      
+    else
+        value = system.m_movement.y;                                          
+    if (m_useDirection)
+        value = fabsf(value);
+    if (isWithinRange(value))
         return Trigger::update(system);
     return true;
 }
 
+ 
 void TurnTrigger::applyAnimations(AnimationSystem& system)
 /* RECON: different 33:58318 */ {
     if (m_bundles.empty())
@@ -603,11 +654,21 @@ void TurnTrigger::applyAnimations(AnimationSystem& system)
 }
 
  
+bool TurnTrigger::update(AnimationSystem& system)
+{
+    if (isWithinRange(system.m_look.y))                                       
+        return Trigger::update(system);
+    return true;
+}
+
+ 
 bool LookAroundTrigger::update(AnimationSystem& system)
 {
     return Trigger::update(system);
 }
 
+ 
+ 
 void LookAroundTrigger::applyAnimations(AnimationSystem& system)
 /* RECON: different 33:21874 */ {
     if (m_bundles.empty())
@@ -628,70 +689,6 @@ void LookAroundTrigger::applyAnimations(AnimationSystem& system)
         BundlePlayer* const player = system.playBundle(this, *it, m_prio, -1.0f, speed);
         player->setBlendAnimations(yaw * 0.5f + 0.5f, 0, 1);
     }
-}
-
- 
-void Trigger::makeScript(hfe::io::IStream* stream)
-/* RECON: different 33:64367 */ {
-    m_alreadySaved = true;
-    std::ostringstream output;
-    TriggerManager* const triggers = animationSystemTemplateManager->getActive()->getTriggerManager();
-    BundleManager* const bundles = animationSystemTemplateManager->getActive()->getBundleManager();
-    const std::string& name = triggers->getName(this);
-    output << "animationSystem.createTrigger " << getTypeName() << " " << name << std::endl;
-    if (fadeInTime > 0.0f) output << "animationTrigger.fadeInTime " << fadeInTime << std::endl;
-    for (__typeof__(m_children.begin()) it = m_children.begin(); it != m_children.end(); ++it)
-        output << "animationTrigger.addChild " << triggers->getName(*it) << std::endl;
-    for (__typeof__(m_bundles.begin()) it = m_bundles.begin(); it != m_bundles.end(); ++it)
-        output << "animationTrigger.addBundle " << bundles->getBundleName(*it) << std::endl;
-    const std::string text = output.str();
-    stream->write(text.c_str(), static_cast<unsigned int>(text.size()));
-}
-
- 
-std::string Trigger::listBundles() const
-/* RECON: different 33:31716 */ {
-    std::stringstream output;
-    for (__typeof__(m_bundles.begin()) it = m_bundles.begin(); it != m_bundles.end(); ++it)
-        output << animationSystemTemplateManager->getActive()->getBundleManager()->getBundleName(*it) << "\n";
-    return output.str();
-}
-
- 
-void IdleTrigger::makeScript(hfe::io::IStream* stream)
-/* RECON: different 33:58023 */ {
-    Trigger::makeScript(stream);
-    std::ostringstream output;
-    output << "animationTrigger.idleTime " << m_idleTimeMin << '/' << m_idleTimeMax << std::endl;
-    const std::string text = output.str();
-    stream->write(text.c_str(), static_cast<unsigned int>(text.size()));
-}
-
- 
-void MessageTrigger::makeScript(hfe::io::IStream* stream)
-{
-    Trigger::makeScript(stream);
-    std::ostringstream output;
-    output << "animationTrigger.message " << m_message << std::endl;
-    const std::string text = output.str();
-    stream->write(text.c_str(), static_cast<unsigned int>(text.size()));
-}
-
- 
- 
-void MovementTrigger::makeScript(hfe::io::IStream* stream)
-/* RECON: different 33:16847 */ {
-    Trigger::makeScript(stream);
-    std::ostringstream output;
-    if (m_valueHolder)
-    {
-        output << "animationTrigger.valueHolder " << getValueHolder() << std::endl;
-        if (m_triggerOnAcceleration)
-            output << "animationTrigger.triggerOnAcceleration " << m_triggerOnAcceleration << std::endl;
-    }
-    if (m_useDirection) output << "animationTrigger.useDirection 1" << std::endl;
-    const std::string text = output.str();
-    stream->write(text.c_str(), static_cast<unsigned int>(text.size()));
 }
 
 }  

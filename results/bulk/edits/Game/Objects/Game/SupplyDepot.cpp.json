@@ -7,6 +7,14 @@
     {
       "new": "        script << \"ObjectTemplate.addVehicleType \" << m_vehicleNames[i] << \" \" << m_initialRepair[i]\n               << \" \" << m_repairRate[i] << \" \" << m_repairRegeneration[i] << std::endl;\n    script << \"ObjectTemplate.setHealth \" << m_initialHealth << \" \" << m_healRate\n           << \" \" << m_healthRegeneration << std::endl;\n",
       "old": "        script << \"ObjectTemplate.addVehicleType \" << m_vehicleNames[i] << ' ' << m_initialRepair[i]\n               << ' ' << m_repairRate[i] << ' ' << m_repairRegeneration[i] << std::endl;\n    script << \"ObjectTemplate.setHealth \" << m_initialHealth << ' ' << m_healRate\n           << ' ' << m_healthRegeneration << std::endl;\n"
+    },
+    {
+      "new": "        IObjectTemplate* vehicle = objectTemplateManager->getTemplate(m_depotTemplate->m_vehicleNames[i]);\n        if (vehicle)\n            m_vehicleIds.push_back(vehicle->getId());\n        else\n            m_vehicleIds.push_back(static_cast<unsigned int>(-1));\n    }\n    m_hasRepair = m_repair.size() != 0;\n    m_hasHeal = objectTemplate->m_healRate != 0.0f;\n    if (game->queryInterface(IID_IGameServer))\n    {\n        m_lastUpdate = static_cast<float>(bf2crt::rand() % 30) / 30.0f;\n        Object::updateFlags(0x800, 2);\n",
+      "old": "        IObjectTemplate* vehicle = objectTemplateManager->getTemplate(m_depotTemplate->m_vehicleNames[i]);\n        m_vehicleIds.push_back(vehicle ? vehicle->getId() : static_cast<unsigned int>(-1));\n    }\n    m_hasRepair = !m_repair.empty();\n    m_hasHeal = objectTemplate->m_healRate != 0.0f;\n    if (game->queryInterface(IID_IGameServer))\n    {\n#if defined(_MSC_VER)\n         \n        m_lastUpdate = static_cast<float>(bf2crt::rand() % 30) * 0.033333335f;\n#elif DEDICATED\n        m_lastUpdate=object_tick_arithmetic::depotPhase(bf2crt::rand());\n#else\n        m_lastUpdate = static_cast<float>(bf2crt::rand() % 30) / 30.0f;\n#endif\n        Object::updateFlags(0x800, 2);\n"
+    },
+    {
+      "new": "    m_hasHeal = objectTemplate->m_healRate != 0.0f;\n    m_hasRepair = m_repair.size() != 0;\n",
+      "old": "    m_hasRepair = m_repair.size() != 0;\n    m_hasHeal = objectTemplate->m_healRate != 0.0f;\n"
     }
   ],
   "version": 1

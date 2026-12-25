@@ -3,6 +3,14 @@
     {
       "new": "    int r = m_refCount; --r; m_refCount = r;\n",
       "old": "    const int r = --m_refCount;\n"
+    },
+    {
+      "new": "    gameLogic->addControlPoint(this, m_template->groupId);        \n\n    INametagManager* nametagManager = SingletonServer::m_iNametagManager;\n    if (nametagManager)\n        nametagManager->addTouchItem(this);\n",
+      "old": "    gameLogic->addControlPoint(this, m_template->groupId);        \n\n    if (SingletonServer::m_iNametagManager)\n        SingletonServer::m_iNametagManager->addTouchItem(this);   \n"
+    },
+    {
+      "new": "    gameLogic->removeControlPoint(this);              \n\n    INametagManager* nametagManager = SingletonServer::m_iNametagManager;\n    if (nametagManager)\n        nametagManager->removeItem(2, this);\n",
+      "old": "    gameLogic->removeControlPoint(this);              \n\n    if (SingletonServer::m_iNametagManager)\n        SingletonServer::m_iNametagManager->removeItem(2, this);    \n"
     }
   ],
   "version": 1

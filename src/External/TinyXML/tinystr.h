@@ -152,6 +152,7 @@ class TiXmlString
     }
 
     // [] operator 
+#line 151
     char& operator [] (unsigned index) const
     /* RECON: unverified */ {
         assert( index < length ());

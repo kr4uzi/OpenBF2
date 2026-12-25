@@ -249,8 +249,10 @@ const Mat4& AIObjectControlInfo::getCameraTransformation() const
  
  
 void AIObjectControlInfo::getCameraBaseTransformation(Mat4& out) const
-/* RECON: different 33:12613 */ {
-    out.mult(m_template->m_cameraBaseTransformation, m_object->getTransformation());
+{
+    const Mat4& transformation = m_object->getTransformation();
+    const Mat4& cameraBase = m_template->m_cameraBaseTransformation;
+    out.mult(cameraBase, transformation);
 }
 
  

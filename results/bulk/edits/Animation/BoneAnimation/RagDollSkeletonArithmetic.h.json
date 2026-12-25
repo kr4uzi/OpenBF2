@@ -1,0 +1,13 @@
+{
+  "edits": [
+    {
+      "new": "    const float by=(((float)(bv.y)));\n    const Vector n={((((bv.y)*(av.z)))-(((av.y)*(bv.z)))),\n        ((((bv.z)*(av.x)))-(((av.z)*(bv.x)))),((((bv.x)*(av.y)))-(((av.x)*(by))))};\n    return normal(n);\n",
+      "old": "    const float by=(((float)(bv.y)));\n    return normal({((((bv.y)*(av.z)))-(((av.y)*(bv.z)))),\n        ((((bv.z)*(av.x)))-(((av.z)*(bv.x)))),((((bv.x)*(av.y)))-(((av.x)*(by))))});\n"
+    },
+    {
+      "new": "    const float az=(((float)(av.z)));\n    const Vector n={((((av.z)*(bv.y)))-(((bv.z)*(av.y)))),\n        ((((bv.z)*(av.x)))-(((az)*(bv.x)))),((((av.y)*(bv.x)))-(((av.x)*(bv.y))))};\n    return normal(n,true);\n",
+      "old": "    const float az=(((float)(av.z)));\n    return normal({((((av.z)*(bv.y)))-(((bv.z)*(av.y)))),\n        ((((bv.z)*(av.x)))-(((az)*(bv.x)))),((((av.y)*(bv.x)))-(((av.x)*(bv.y))))},true);\n"
+    }
+  ],
+  "version": 1
+}

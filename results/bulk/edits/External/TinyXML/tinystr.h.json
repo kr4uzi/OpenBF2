@@ -3,6 +3,10 @@
     {
       "new": "    void append (const char *str, int len );\n",
       "old": "    void append (const char *str, size_t len );\n"
+    },
+    {
+      "new": "#line 151\n    char& operator [] (unsigned index) const\n",
+      "old": "    char& operator [] (unsigned index) const\n"
     }
   ],
   "version": 1

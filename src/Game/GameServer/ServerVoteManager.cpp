@@ -490,7 +490,9 @@ void ServerVoteManager::receiveMutinyVote(int playerId, const VoteEvent& event)
             return;
     }
     const int item = event.m_voteItem;
-    const int option = event.m_voteStatus ? event.m_voteOption : 0;
+    int option = event.m_voteOption;
+    if (!event.m_voteStatus)
+        option = 0;
     getInstance()->castVote((Vote::VoteType)event.m_voteType, (Vote::VoteStatus)event.m_voteStatus,
                             playerId, item, (Vote::VoteOption)option, 0);
 }

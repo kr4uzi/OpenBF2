@@ -78,19 +78,19 @@ bool ZoomComp::allowEffects() const { return true; }
 io::PlayerInputMap ZoomComp::getInput() const { return m_template->getCameraInput(); }
 
 bool ZoomComp::canZoom()
-/* RECON: different 33:29361 */ {
+{
     if (!m_template->getOnlyZoomWhenProne())
         return true;
 
     IPlayer* const player = firearm()->getPlayer();
-    if (!player)
-        return false;
-
-    IObject* const vehicle = player->getVehicle();
-    if (!vehicle || vehicle->getTemplate()->getClassID() != CID_SoldierTemplate)
-        return false;
-
-    return static_cast<Soldier*>(vehicle)->getPose() == SoldierPose_Prone;
+    if (player) {
+        IObject* const vehicle = player->getVehicle();
+        if (vehicle && vehicle->getTemplate()->getClassID() == CID_SoldierTemplate) {
+            if (static_cast<Soldier*>(vehicle)->getPose() == SoldierPose_Prone)
+                return true;
+        }
+    }
+    return false;
 }
 
 bool ZoomComp::is1P() const

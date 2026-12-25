@@ -15,6 +15,14 @@
     {
       "new": "    int r = m_refCount; --r; m_refCount = r;\n",
       "old": "    const int r = --m_refCount;\n"
+    },
+    {
+      "new": "static inline void zero(Vec3& v) { v.x = v.y = v.z = 0.0f; }\n\nstatic inline void clear(Vec3& v)\n{\n    v.x = 0.0f;\n    v.y = 0.0f;\n    v.z = 0.0f;\n}\n",
+      "old": "static inline void zero(Vec3& v) { v.x = v.y = v.z = 0.0f; }\n"
+    },
+    {
+      "new": "    PointPhysicsNode::reset(full);\n    clear(m_rotationalSpeed);\n    clear(m_angularIntegrationVelocity);\n    clear(m_rotationalAcceleration);\n    clear(m_positionalFriction);\n    clear(m_rotationalFriction);\n    m_dwordD0 = 0;\n",
+      "old": "    PointPhysicsNode::reset(full);\n    zero(m_rotationalSpeed);\n    zero(m_angularIntegrationVelocity);\n    zero(m_rotationalAcceleration);\n    zero(m_positionalFriction);\n    zero(m_rotationalFriction);\n    m_dwordD0 = 0;\n"
     }
   ],
   "version": 1

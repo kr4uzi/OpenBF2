@@ -43,6 +43,10 @@
     {
       "new": "    float getMaxAngleLock() const;\n",
       "old": "    float getMaxAngleLock() const { return m_maxAngleLock * 57.2957763671875f; }\n"
+    },
+    {
+      "new": "            volatile int   m_refCount;                       \n",
+      "old": "            int   m_refCount;                       \n"
     }
   ],
   "version": 1

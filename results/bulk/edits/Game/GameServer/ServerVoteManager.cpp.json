@@ -7,6 +7,10 @@
     {
       "new": "        if (caster->getTeam() != target->getTeam())\n            return;\n    }\n    const int item = event.m_voteItem;\n    const int option = event.m_voteStatus ? event.m_voteOption : 0;\n    getInstance()->castVote((Vote::VoteType)event.m_voteType, (Vote::VoteStatus)event.m_voteStatus,\n                            playerId, item, (Vote::VoteOption)option, 0);\n}\n",
       "old": "        if (caster->getTeam() != target->getTeam())\n            return;\n    }\n    int option = 0;\n    if (event.m_voteStatus)\n        option = event.m_voteOption;\n    getInstance()->castVote((Vote::VoteType)event.m_voteType, (Vote::VoteStatus)event.m_voteStatus,\n                            playerId, event.m_voteItem, (Vote::VoteOption)option, 0);\n}\n"
+    },
+    {
+      "new": "    const int item = event.m_voteItem;\n    int option = event.m_voteOption;\n    if (!event.m_voteStatus)\n        option = 0;\n",
+      "old": "    const int item = event.m_voteItem;\n    const int option = event.m_voteStatus ? event.m_voteOption : 0;\n"
     }
   ],
   "version": 1

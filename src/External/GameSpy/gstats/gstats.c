@@ -945,16 +945,17 @@ int StatsThink()
  ****************************************************************************/
 
 void InternalInit()
-/* RECON: different 33:5176 */ {
+{
 	internal_init = 1;
 	enc1[0] = 'G';
-	enc3[0] = 'P';
-	finalstr[0] = '\\';
-
 #ifdef ALLOW_DISK
-	statsfile[0] = 'g';
 	enc2[0] = 'I';
 #endif
+	enc3[0] = 'P';
+#ifdef ALLOW_DISK
+	statsfile[0] = 'g';
+#endif
+	finalstr[0] = '\\';
 }
 
 

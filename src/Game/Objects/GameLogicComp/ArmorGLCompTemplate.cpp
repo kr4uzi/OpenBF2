@@ -96,281 +96,6 @@ ArmorGLCompTemplate::~ArmorGLCompTemplate()
  
  
  
-void ArmorGLCompTemplate::addRef()  { ++m_refCount; }
-int  ArmorGLCompTemplate::getRef()  { return m_refCount; }
-
-int ArmorGLCompTemplate::release()
-/* RECON: different 33:11678 */ {
-    const int remaining = m_refCount - 1;
-    const bool last = (m_refCount == 1);
-    m_refCount = remaining;
-    if (last && this)
-        delete this;                              
-    return remaining;
-}
-
- 
- 
-void* ArmorGLCompTemplate::queryInterface(unsigned int iid) const
-/* RECON: different 33:21818 */ {
-    if (iid == IID_IBase || iid == IID_IObjectTemplateComponent || iid == IID_IArmorGLCompTemplate)
-        return const_cast<ArmorGLCompTemplate*>(this);
-    if (iid == io::IID_IConsoleSaveable)
-        return static_cast<io::IConsoleSaveable*>(const_cast<ArmorGLCompTemplate*>(this));
-    return 0;
-}
-
-unsigned int ArmorGLCompTemplate::getClassID() const  { return CID_ArmorGLCompTemplate; }
-unsigned int ArmorGLCompTemplate::getInterfaceID()    { return IID_IArmorGLCompTemplate; }
-
- 
- 
-void* ArmorGLCompTemplate::queryImplementation(unsigned int classId)
-{
-    if (classId == getClassID())
-        return this;
-    return 0;
-}
-
- 
- 
-void ArmorGLCompTemplate::objectCreated(IObject*)          {}
-void ArmorGLCompTemplate::objectDestroyed(IObject*)        {}
-void ArmorGLCompTemplate::setTemplate(IObjectTemplate*)    {}
-
- 
- 
- 
- 
- 
-void  ArmorGLCompTemplate::setWreckHitPoints(float v) { m_wreckHitPoints = v; m_maxWreckHitPoints = v; }
-float ArmorGLCompTemplate::getWreckHitPoints()        { return m_wreckHitPoints; }
-
- 
- 
- 
- 
- 
-void  ArmorGLCompTemplate::setHitPoints(float v) { m_hitPoints = v; }
-float ArmorGLCompTemplate::getHitPoints()       { return m_hitPoints; }
-void  ArmorGLCompTemplate::setMaxHitPoints(float v) { m_maxHitPoints = v; }
-float ArmorGLCompTemplate::getMaxHitPoints()       { return m_maxHitPoints; }
-void  ArmorGLCompTemplate::setAttackDamage(float v) { m_attackDamage = v; }
-float ArmorGLCompTemplate::getAttackDamage()       { return m_attackDamage; }
-void  ArmorGLCompTemplate::setAngleMod(float v) { m_angleMod = v; }
-float ArmorGLCompTemplate::getAngleMod()       { return m_angleMod; }
-void  ArmorGLCompTemplate::setSpeedMod(float v) { m_speedMod = v; }
-float ArmorGLCompTemplate::getSpeedMod()       { return m_speedMod; }
-void  ArmorGLCompTemplate::setExplosionRadius(float v) { m_explosionRadius = v; }
-float ArmorGLCompTemplate::getExplosionRadius()       { return m_explosionRadius; }
-void  ArmorGLCompTemplate::setExplosionDamage(float v) { m_explosionDamage = v; }
-float ArmorGLCompTemplate::getExplosionDamage()       { return m_explosionDamage; }
-void  ArmorGLCompTemplate::setExplosionMaterial(int v) { m_explosionMaterial = v; }
-int   ArmorGLCompTemplate::getExplosionMaterial()       { return m_explosionMaterial; }
-void  ArmorGLCompTemplate::setExplosionForce(float v) { m_explosionForce = v; }
-float ArmorGLCompTemplate::getExplosionForce()       { return m_explosionForce; }
-void  ArmorGLCompTemplate::setExplosionForceMax(float v) { m_explosionForceMax = v; }
-float ArmorGLCompTemplate::getExplosionForceMax()       { return m_explosionForceMax; }
-void  ArmorGLCompTemplate::setExplosionForceMod(float v) { m_explosionForceMod = v; }
-float ArmorGLCompTemplate::getExplosionForceMod()       { return m_explosionForceMod; }
-void  ArmorGLCompTemplate::setWreckExplosionRadius(float v) { m_wreckExplosionRadius = v; }
-float ArmorGLCompTemplate::getWreckExplosionRadius()       { return m_wreckExplosionRadius; }
-void  ArmorGLCompTemplate::setWreckExplosionDamage(float v) { m_wreckExplosionDamage = v; }
-float ArmorGLCompTemplate::getWreckExplosionDamage()       { return m_wreckExplosionDamage; }
-void  ArmorGLCompTemplate::setWreckExplosionMaterial(int v) { m_wreckExplosionMaterial = v; }
-int   ArmorGLCompTemplate::getWreckExplosionMaterial()       { return m_wreckExplosionMaterial; }
-void  ArmorGLCompTemplate::setWreckExplosionForce(float v) { m_wreckExplosionForce = v; }
-float ArmorGLCompTemplate::getWreckExplosionForce()       { return m_wreckExplosionForce; }
-void  ArmorGLCompTemplate::setWreckExplosionForceMax(float v) { m_wreckExplosionForceMax = v; }
-float ArmorGLCompTemplate::getWreckExplosionForceMax()       { return m_wreckExplosionForceMax; }
-void  ArmorGLCompTemplate::setWreckExplosionForceMod(float v) { m_wreckExplosionForceMod = v; }
-float ArmorGLCompTemplate::getWreckExplosionForceMod()       { return m_wreckExplosionForceMod; }
-void  ArmorGLCompTemplate::setHpLostWhileCriticalDamage(float v) { m_hpLostWhileCriticalDamage = v; }
-float ArmorGLCompTemplate::getHpLostWhileCriticalDamage()       { return m_hpLostWhileCriticalDamage; }
-void  ArmorGLCompTemplate::setHpLostWhileUpSideDown(float v) { m_hpLostWhileUpSideDown = v; }
-float ArmorGLCompTemplate::getHpLostWhileUpSideDown()       { return m_hpLostWhileUpSideDown; }
-void  ArmorGLCompTemplate::setHpLostWhileInWater(float v) { m_hpLostWhileInWater = v; }
-float ArmorGLCompTemplate::getHpLostWhileInWater()       { return m_hpLostWhileInWater; }
-void  ArmorGLCompTemplate::setHpLostWhileInDeepWater(float v) { m_hpLostWhileInDeepWater = v; }
-float ArmorGLCompTemplate::getHpLostWhileInDeepWater()       { return m_hpLostWhileInDeepWater; }
-void  ArmorGLCompTemplate::setWaterDamageDelay(float v) { m_waterDamageDelay = v; }
-float ArmorGLCompTemplate::getWaterDamageDelay()       { return m_waterDamageDelay; }
-void  ArmorGLCompTemplate::setDeepWaterDamageDelay(float v) { m_deepWaterDamageDelay = v; }
-float ArmorGLCompTemplate::getDeepWaterDamageDelay()       { return m_deepWaterDamageDelay; }
-void  ArmorGLCompTemplate::setWaterLevel(float v) { m_waterLevel = v; }
-float ArmorGLCompTemplate::getWaterLevel()       { return m_waterLevel; }
-void  ArmorGLCompTemplate::setDeepWaterLevel(float v) { m_deepWaterLevel = v; }
-float ArmorGLCompTemplate::getDeepWaterLevel()       { return m_deepWaterLevel; }
-void  ArmorGLCompTemplate::setCanBeRepairedWhenWreck(bool v) { m_canBeRepairedWhenWreck = v; }
-bool  ArmorGLCompTemplate::getCanBeRepairedWhenWreck()       { return m_canBeRepairedWhenWreck; }
-void  ArmorGLCompTemplate::setCriticalDamage(float v) { m_criticalDamage = v; }
-float ArmorGLCompTemplate::getCriticalDamage()       { return m_criticalDamage; }
-void  ArmorGLCompTemplate::setTimeToStayAsWreck(float v) { m_timeToStayAsWreck = v; }
-float ArmorGLCompTemplate::getTimeToStayAsWreck()       { return m_timeToStayAsWreck; }
-void  ArmorGLCompTemplate::setTimeToStayAfterDestroyed(float v) { m_timeToStayAfterDestroyed = v; }
-float ArmorGLCompTemplate::getTimeToStayAfterDestroyed()       { return m_timeToStayAfterDestroyed; }
-void  ArmorGLCompTemplate::setAlignLastEffectToHitDirection(bool v) { m_alignLastEffectToHitDirection = v; }
-bool  ArmorGLCompTemplate::getAlignLastEffectToHitDirection()       { return m_alignLastEffectToHitDirection; }
-void  ArmorGLCompTemplate::setWreckDelay(float v) { m_wreckDelay = v; }
-float ArmorGLCompTemplate::getWreckDelay()       { return m_wreckDelay; }
-void  ArmorGLCompTemplate::setHideChildrenOnSpectacularDeath(bool v) { m_hideChildrenOnSpectacularDeath = v; }
-bool  ArmorGLCompTemplate::getHideChildrenOnSpectacularDeath()       { return m_hideChildrenOnSpectacularDeath; }
-void  ArmorGLCompTemplate::setDestroyOnSpectacularDeath(bool v) { m_destroyOnSpectacularDeath = v; }
-bool  ArmorGLCompTemplate::getDestroyOnSpectacularDeath()       { return m_destroyOnSpectacularDeath; }
-void  ArmorGLCompTemplate::setCanBeDestroyed(bool v) { m_canBeDestroyed = v; }
-bool  ArmorGLCompTemplate::getCanBeDestroyed()       { return m_canBeDestroyed; }
-void  ArmorGLCompTemplate::setUseMMOnDeath(bool v) { m_useMMOnDeath = v; }
-bool  ArmorGLCompTemplate::getUseMMOnDeath()       { return m_useMMOnDeath; }
-
-void ArmorGLCompTemplate::setDefaultMaterial(int v)     { m_defaultMaterial = v; }
-int  ArmorGLCompTemplate::getDefaultMaterial() const    { return m_defaultMaterial; }
-void ArmorGLCompTemplate::setShowDamageAsDirt(float v)  { m_showDamageAsDirt = v; }
-float ArmorGLCompTemplate::getShowDamageAsDirt() const  { return m_showDamageAsDirt; }
-
- 
- 
-
- 
- 
- 
-void ArmorGLCompTemplate::addEffect(std::string name, Vec3 position, Vec3 direction,
-                                    int damageState, bool spectacular)
-/* RECON: different 33:46341 */ {
-    if (compareIgnoreCase("none", name.c_str()) == 0)
-    {
-        m_damageEffects.insert(std::make_pair(damageState, static_cast<DamageEffects*>(0)));
-        return;
-    }
-
-    const IObjectTemplate* effectTemplate = objectTemplateManager->getTemplate(name);
-    if (!effectTemplate)
-        return;
-
-    DamageEffects* effects = 0;
-    std::map<int, DamageEffects*>::iterator it = m_damageEffects.find(damageState);
-    if (it == m_damageEffects.end())
-    {
-        effects = new DamageEffects();
-        if (!effects)
-            Debug(DEBUGTYPE_6, __FILE__, 358, "") << "Unable to allocate memory!";
-        m_damageEffects.insert(std::make_pair(damageState, effects));
-    }
-    else
-    {
-        effects = it->second;
-    }
-
-    if (spectacular)
-    {
-        effects->m_spectacularEffects.push_back(effectTemplate);
-        effects->m_spectacularPositions.push_back(position);
-        effects->m_spectacularDirections.push_back(direction);
-    }
-    else
-    {
-        effects->m_effects.push_back(effectTemplate);
-        effects->m_positions.push_back(position);
-        effects->m_directions.push_back(direction);
-    }
-}
-
- 
- 
- 
- 
- 
- 
-void ArmorGLCompTemplate::addWreckEffect(std::string name, Vec3 vec, int damageState)
-/* RECON: different 33:49331 */ {
-    if (compareIgnoreCase("none", name.c_str()) == 0)
-    {
-        m_wreckDamageEffects.insert(std::make_pair(damageState, static_cast<DamageEffects*>(0)));
-        return;
-    }
-
-    const IObjectTemplate* effectTemplate = objectTemplateManager->getTemplate(name);
-    if (!effectTemplate)
-        return;
-
-    DamageEffects* effects = 0;
-    std::map<int, DamageEffects*>::iterator it = m_wreckDamageEffects.find(damageState);
-    if (it == m_wreckDamageEffects.end())
-    {
-        effects = new DamageEffects();
-        if (!effects)
-            Debug(DEBUGTYPE_6, __FILE__, 401, "") << "Unable to allocate memory!";
-        m_wreckDamageEffects.insert(std::make_pair(damageState, effects));
-    }
-    else
-    {
-        effects = it->second;
-    }
-
-    effects->m_effects.push_back(effectTemplate);
-    effects->m_positions.push_back(vec);
-    effects->m_directions.push_back(vec);           
-}
-
- 
- 
-void ArmorGLCompTemplate::addArmorEffect(int damageState, const std::string& name,
-                                         const Vec3& position, const Vec3& direction)
-/* RECON: different 33:62568 */ {
-    IObjectTemplate* effectTemplate = objectTemplateManager->getTemplate(name);
-    if (effectTemplate)
-        turnOffPreCacheOnTemplateAndAllChildren(effectTemplate);
-
-    m_queuedEffectNames.push_back(name);
-    m_queuedEffectPos.push_back(position);
-    m_queuedEffectDir.push_back(direction);
-    m_queuedEffectStates.push_back(damageState);
-    m_queuedEffectFlags.push_back(false);           
-}
-
-void ArmorGLCompTemplate::addArmorEffectSpectacular(int damageState, const std::string& name,
-                                                    const Vec3& position, const Vec3& direction)
-/* RECON: different 33:68168 */ {
-    IObjectTemplate* effectTemplate = objectTemplateManager->getTemplate(name);
-    if (effectTemplate)
-        turnOffPreCacheOnTemplateAndAllChildren(effectTemplate);
-
-    m_queuedEffectNames.push_back(name);
-    m_queuedEffectPos.push_back(position);
-    m_queuedEffectDir.push_back(direction);
-    m_queuedEffectStates.push_back(damageState);
-    m_queuedEffectFlags.push_back(true);            
-}
-
- 
-void ArmorGLCompTemplate::addWreckArmorEffect(int damageState, const std::string& name,
-                                              const Vec3& vec, const Vec3& unused)
-/* RECON: different 33:55178 */ {
-    IObjectTemplate* effectTemplate = objectTemplateManager->getTemplate(name);
-    if (effectTemplate)
-        turnOffPreCacheOnTemplateAndAllChildren(effectTemplate);
-
-    m_queuedWreckNames.push_back(name);
-    m_queuedWreckVecs.push_back(vec);
-    m_queuedWreckDirs.push_back(unused);            
-    m_queuedWreckValues.push_back(damageState);
-}
-
- 
- 
- 
- 
-void ArmorGLCompTemplate::addRepairPoint(const Vec3& position, float radius)
-/* RECON: different 33:44942 */ {
-    RepairPoint point;
-    point.position = position;
-    point.radius   = radius;
-    m_repairPoints.push_back(point);
-}
-
- 
- 
- 
- 
 void ArmorGLCompTemplate::preCache()
 /* RECON: different 33:35527 */ {
     const bool wasPreCaching = ObjectTemplate::getIsPreCaching();
@@ -386,9 +111,6 @@ void ArmorGLCompTemplate::preCache()
 
     ObjectTemplate::setIsPreCaching(wasPreCaching);
 }
-
- 
- 
 IObjectComponent* ArmorGLCompTemplate::createComponent()
 /* RECON: different 33:22515 */ {
     if (m_needsBuild)
@@ -412,9 +134,12 @@ IObjectComponent* ArmorGLCompTemplate::createComponent()
     return new ArmorGLComp(this);                   
 }
 
+void ArmorGLCompTemplate::objectCreated(IObject*)          {}
 
  
  
+void ArmorGLCompTemplate::objectDestroyed(IObject*)        {}
+
 bool ArmorGLCompTemplate::makeScript(io::IStream* stream)
 /* RECON: different 33:13899 */ {
     std::ostringstream out;
@@ -470,10 +195,286 @@ bool ArmorGLCompTemplate::makeScript(io::IStream* stream)
     const std::string text = out.str();
     return stream->write(text.c_str(), static_cast<unsigned int>(text.size())) == text.size();
 }
+void ArmorGLCompTemplate::addEffect(std::string name, Vec3 position, Vec3 direction,
+                                    int damageState, bool spectacular)
+/* RECON: different 33:46341 */ {
+    if (compareIgnoreCase("none", name.c_str()) == 0)
+    {
+        m_damageEffects.insert(std::make_pair(damageState, static_cast<DamageEffects*>(0)));
+        return;
+    }
+
+    const IObjectTemplate* effectTemplate = objectTemplateManager->getTemplate(name);
+    if (!effectTemplate)
+        return;
+
+    DamageEffects* effects = 0;
+    std::map<int, DamageEffects*>::iterator it = m_damageEffects.find(damageState);
+    if (it == m_damageEffects.end())
+    {
+        effects = new DamageEffects();
+        if (!effects)
+            Debug(DEBUGTYPE_6, __FILE__, 358, "") << "Unable to allocate memory!";
+        m_damageEffects.insert(std::make_pair(damageState, effects));
+    }
+    else
+    {
+        effects = it->second;
+    }
+
+    if (spectacular)
+    {
+        effects->m_spectacularEffects.push_back(effectTemplate);
+        effects->m_spectacularPositions.push_back(position);
+        effects->m_spectacularDirections.push_back(direction);
+    }
+    else
+    {
+        effects->m_effects.push_back(effectTemplate);
+        effects->m_positions.push_back(position);
+        effects->m_directions.push_back(direction);
+    }
+}
+
+ 
+ 
+void ArmorGLCompTemplate::addWreckEffect(std::string name, Vec3 vec, int damageState)
+/* RECON: different 33:49331 */ {
+    if (compareIgnoreCase("none", name.c_str()) == 0)
+    {
+        m_wreckDamageEffects.insert(std::make_pair(damageState, static_cast<DamageEffects*>(0)));
+        return;
+    }
+
+    const IObjectTemplate* effectTemplate = objectTemplateManager->getTemplate(name);
+    if (!effectTemplate)
+        return;
+
+    DamageEffects* effects = 0;
+    std::map<int, DamageEffects*>::iterator it = m_wreckDamageEffects.find(damageState);
+    if (it == m_wreckDamageEffects.end())
+    {
+        effects = new DamageEffects();
+        if (!effects)
+            Debug(DEBUGTYPE_6, __FILE__, 401, "") << "Unable to allocate memory!";
+        m_wreckDamageEffects.insert(std::make_pair(damageState, effects));
+    }
+    else
+    {
+        effects = it->second;
+    }
+
+    effects->m_effects.push_back(effectTemplate);
+    effects->m_positions.push_back(vec);
+    effects->m_directions.push_back(vec);           
+}
+
+ 
+ 
+void ArmorGLCompTemplate::addArmorEffect(int damageState, const std::string& name,
+                                         const Vec3& position, const Vec3& direction)
+/* RECON: different 33:62568 */ {
+    IObjectTemplate* effectTemplate = objectTemplateManager->getTemplate(name);
+    if (effectTemplate)
+        turnOffPreCacheOnTemplateAndAllChildren(effectTemplate);
+
+    m_queuedEffectNames.push_back(name);
+    m_queuedEffectPos.push_back(position);
+    m_queuedEffectDir.push_back(direction);
+    m_queuedEffectStates.push_back(damageState);
+    m_queuedEffectFlags.push_back(false);           
+}
+void ArmorGLCompTemplate::addArmorEffectSpectacular(int damageState, const std::string& name,
+                                                    const Vec3& position, const Vec3& direction)
+/* RECON: different 33:68168 */ {
+    IObjectTemplate* effectTemplate = objectTemplateManager->getTemplate(name);
+    if (effectTemplate)
+        turnOffPreCacheOnTemplateAndAllChildren(effectTemplate);
+
+    m_queuedEffectNames.push_back(name);
+    m_queuedEffectPos.push_back(position);
+    m_queuedEffectDir.push_back(direction);
+    m_queuedEffectStates.push_back(damageState);
+    m_queuedEffectFlags.push_back(true);            
+}
+void ArmorGLCompTemplate::addWreckArmorEffect(int damageState, const std::string& name,
+                                              const Vec3& vec, const Vec3& unused)
+/* RECON: different 33:55178 */ {
+    IObjectTemplate* effectTemplate = objectTemplateManager->getTemplate(name);
+    if (effectTemplate)
+        turnOffPreCacheOnTemplateAndAllChildren(effectTemplate);
+
+    m_queuedWreckNames.push_back(name);
+    m_queuedWreckVecs.push_back(vec);
+    m_queuedWreckDirs.push_back(unused);            
+    m_queuedWreckValues.push_back(damageState);
+}
+
+ 
+ 
+ 
+ 
+ 
+void ArmorGLCompTemplate::addRepairPoint(const Vec3& position, float radius)
+/* RECON: different 33:44942 */ {
+    RepairPoint point;
+    point.position = position;
+    point.radius   = radius;
+    m_repairPoints.push_back(point);
+}
+void ArmorGLCompTemplate::addRef()  { ++m_refCount; }
+
+ 
+ 
+ 
+ 
+ 
+int  ArmorGLCompTemplate::getRef()  { return m_refCount; }
+int ArmorGLCompTemplate::release()
+/* RECON: different 33:11678 */ {
+    const int remaining = m_refCount - 1;
+    const bool last = (m_refCount == 1);
+    m_refCount = remaining;
+    if (last && this)
+        delete this;                              
+    return remaining;
+}
+void* ArmorGLCompTemplate::queryInterface(unsigned int iid) const
+/* RECON: different 33:21818 */ {
+    if (iid == IID_IBase || iid == IID_IObjectTemplateComponent || iid == IID_IArmorGLCompTemplate)
+        return const_cast<ArmorGLCompTemplate*>(this);
+    if (iid == io::IID_IConsoleSaveable)
+        return static_cast<io::IConsoleSaveable*>(const_cast<ArmorGLCompTemplate*>(this));
+    return 0;
+}
+unsigned int ArmorGLCompTemplate::getClassID() const  { return CID_ArmorGLCompTemplate; }
+unsigned int ArmorGLCompTemplate::getInterfaceID()    { return IID_IArmorGLCompTemplate; }
+void ArmorGLCompTemplate::setTemplate(IObjectTemplate*)    {}
+void* ArmorGLCompTemplate::queryImplementation(unsigned int classId)
+{
+    if (classId == getClassID())
+        return this;
+    return 0;
+}
+void  ArmorGLCompTemplate::setWreckHitPoints(float v) { m_wreckHitPoints = v; m_maxWreckHitPoints = v; }
+float ArmorGLCompTemplate::getWreckHitPoints()        { return m_wreckHitPoints; }
+void  ArmorGLCompTemplate::setHitPoints(float v) { m_hitPoints = v; }
+float ArmorGLCompTemplate::getHitPoints()       { return m_hitPoints; }
+void  ArmorGLCompTemplate::setMaxHitPoints(float v) { m_maxHitPoints = v; }
+float ArmorGLCompTemplate::getMaxHitPoints()       { return m_maxHitPoints; }
+void  ArmorGLCompTemplate::setAttackDamage(float v) { m_attackDamage = v; }
+float ArmorGLCompTemplate::getAttackDamage()       { return m_attackDamage; }
+void  ArmorGLCompTemplate::setAngleMod(float v) { m_angleMod = v; }
+float ArmorGLCompTemplate::getAngleMod()       { return m_angleMod; }
+void  ArmorGLCompTemplate::setSpeedMod(float v) { m_speedMod = v; }
+float ArmorGLCompTemplate::getSpeedMod()       { return m_speedMod; }
+void ArmorGLCompTemplate::setDefaultMaterial(int v)     { m_defaultMaterial = v; }
+int  ArmorGLCompTemplate::getDefaultMaterial() const    { return m_defaultMaterial; }
+void  ArmorGLCompTemplate::setExplosionRadius(float v) { m_explosionRadius = v; }
+float ArmorGLCompTemplate::getExplosionRadius()       { return m_explosionRadius; }
+void  ArmorGLCompTemplate::setExplosionDamage(float v) { m_explosionDamage = v; }
+float ArmorGLCompTemplate::getExplosionDamage()       { return m_explosionDamage; }
+void  ArmorGLCompTemplate::setExplosionMaterial(int v) { m_explosionMaterial = v; }
+int   ArmorGLCompTemplate::getExplosionMaterial()       { return m_explosionMaterial; }
+void  ArmorGLCompTemplate::setExplosionForce(float v) { m_explosionForce = v; }
+float ArmorGLCompTemplate::getExplosionForce()       { return m_explosionForce; }
+void  ArmorGLCompTemplate::setExplosionForceMax(float v) { m_explosionForceMax = v; }
+float ArmorGLCompTemplate::getExplosionForceMax()       { return m_explosionForceMax; }
+void  ArmorGLCompTemplate::setExplosionForceMod(float v) { m_explosionForceMod = v; }
+float ArmorGLCompTemplate::getExplosionForceMod()       { return m_explosionForceMod; }
+void  ArmorGLCompTemplate::setWreckExplosionRadius(float v) { m_wreckExplosionRadius = v; }
+float ArmorGLCompTemplate::getWreckExplosionRadius()       { return m_wreckExplosionRadius; }
+void  ArmorGLCompTemplate::setWreckExplosionDamage(float v) { m_wreckExplosionDamage = v; }
+float ArmorGLCompTemplate::getWreckExplosionDamage()       { return m_wreckExplosionDamage; }
+void  ArmorGLCompTemplate::setWreckExplosionMaterial(int v) { m_wreckExplosionMaterial = v; }
+int   ArmorGLCompTemplate::getWreckExplosionMaterial()       { return m_wreckExplosionMaterial; }
+void  ArmorGLCompTemplate::setWreckExplosionForce(float v) { m_wreckExplosionForce = v; }
+float ArmorGLCompTemplate::getWreckExplosionForce()       { return m_wreckExplosionForce; }
+void  ArmorGLCompTemplate::setWreckExplosionForceMax(float v) { m_wreckExplosionForceMax = v; }
+float ArmorGLCompTemplate::getWreckExplosionForceMax()       { return m_wreckExplosionForceMax; }
+void  ArmorGLCompTemplate::setWreckExplosionForceMod(float v) { m_wreckExplosionForceMod = v; }
+float ArmorGLCompTemplate::getWreckExplosionForceMod()       { return m_wreckExplosionForceMod; }
+void  ArmorGLCompTemplate::setHpLostWhileCriticalDamage(float v) { m_hpLostWhileCriticalDamage = v; }
+float ArmorGLCompTemplate::getHpLostWhileCriticalDamage()       { return m_hpLostWhileCriticalDamage; }
+void  ArmorGLCompTemplate::setHpLostWhileUpSideDown(float v) { m_hpLostWhileUpSideDown = v; }
+float ArmorGLCompTemplate::getHpLostWhileUpSideDown()       { return m_hpLostWhileUpSideDown; }
+void  ArmorGLCompTemplate::setHpLostWhileInWater(float v) { m_hpLostWhileInWater = v; }
+float ArmorGLCompTemplate::getHpLostWhileInWater()       { return m_hpLostWhileInWater; }
+void  ArmorGLCompTemplate::setHpLostWhileInDeepWater(float v) { m_hpLostWhileInDeepWater = v; }
+float ArmorGLCompTemplate::getHpLostWhileInDeepWater()       { return m_hpLostWhileInDeepWater; }
+void  ArmorGLCompTemplate::setWaterDamageDelay(float v) { m_waterDamageDelay = v; }
+float ArmorGLCompTemplate::getWaterDamageDelay()       { return m_waterDamageDelay; }
+void  ArmorGLCompTemplate::setDeepWaterDamageDelay(float v) { m_deepWaterDamageDelay = v; }
+float ArmorGLCompTemplate::getDeepWaterDamageDelay()       { return m_deepWaterDamageDelay; }
+void  ArmorGLCompTemplate::setWaterLevel(float v) { m_waterLevel = v; }
+float ArmorGLCompTemplate::getWaterLevel()       { return m_waterLevel; }
+void  ArmorGLCompTemplate::setDeepWaterLevel(float v) { m_deepWaterLevel = v; }
+float ArmorGLCompTemplate::getDeepWaterLevel()       { return m_deepWaterLevel; }
+void  ArmorGLCompTemplate::setCanBeRepairedWhenWreck(bool v) { m_canBeRepairedWhenWreck = v; }
+bool  ArmorGLCompTemplate::getCanBeRepairedWhenWreck()       { return m_canBeRepairedWhenWreck; }
+void  ArmorGLCompTemplate::setCriticalDamage(float v) { m_criticalDamage = v; }
+float ArmorGLCompTemplate::getCriticalDamage()       { return m_criticalDamage; }
+void  ArmorGLCompTemplate::setTimeToStayAsWreck(float v) { m_timeToStayAsWreck = v; }
+float ArmorGLCompTemplate::getTimeToStayAsWreck()       { return m_timeToStayAsWreck; }
+void  ArmorGLCompTemplate::setTimeToStayAfterDestroyed(float v) { m_timeToStayAfterDestroyed = v; }
+float ArmorGLCompTemplate::getTimeToStayAfterDestroyed()       { return m_timeToStayAfterDestroyed; }
+void  ArmorGLCompTemplate::setAlignLastEffectToHitDirection(bool v) { m_alignLastEffectToHitDirection = v; }
+
+bool  ArmorGLCompTemplate::getAlignLastEffectToHitDirection()       { return m_alignLastEffectToHitDirection; }
+void  ArmorGLCompTemplate::setWreckDelay(float v) { m_wreckDelay = v; }
+float ArmorGLCompTemplate::getWreckDelay()       { return m_wreckDelay; }
+void  ArmorGLCompTemplate::setHideChildrenOnSpectacularDeath(bool v) { m_hideChildrenOnSpectacularDeath = v; }
+
+ 
+ 
+
+ 
+ 
+ 
+bool  ArmorGLCompTemplate::getHideChildrenOnSpectacularDeath()       { return m_hideChildrenOnSpectacularDeath; }
+
+ 
+ 
+ 
+ 
+ 
+ 
+void  ArmorGLCompTemplate::setDestroyOnSpectacularDeath(bool v) { m_destroyOnSpectacularDeath = v; }
+
+ 
+ 
+bool  ArmorGLCompTemplate::getDestroyOnSpectacularDeath()       { return m_destroyOnSpectacularDeath; }
+
+void  ArmorGLCompTemplate::setCanBeDestroyed(bool v) { m_canBeDestroyed = v; }
+
+ 
+bool  ArmorGLCompTemplate::getCanBeDestroyed()       { return m_canBeDestroyed; }
+
+ 
+ 
+ 
+ 
+void ArmorGLCompTemplate::setShowDamageAsDirt(float v)  { m_showDamageAsDirt = v; }
+
+ 
+ 
+ 
+ 
+float ArmorGLCompTemplate::getShowDamageAsDirt() const  { return m_showDamageAsDirt; }
+
+ 
+ 
+void  ArmorGLCompTemplate::setUseMMOnDeath(bool v) { m_useMMOnDeath = v; }
+
+
+ 
+ 
+bool  ArmorGLCompTemplate::getUseMMOnDeath()       { return m_useMMOnDeath; }
 
 }  
 }  
 }  
+static int stub_end(int*) /* RECON: stub 33:2038 */ { int a[40]; a[0] = 0; a[1] = 0; stub_end(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_end(a); } return x+y+z; }
 /* RECON: missing 33:12722 _ZNSt6vectorIN4dice3hfe5world11RepairPointESaIS3_EE14_M_fill_insertEN9__gnu_cxx17__normal_iteratorIPS3_S5_EEjRKS3_ */
 /* RECON: missing 33:23519 _ZSt26__uninitialized_fill_n_auxIN9__gnu_cxx17__normal_iteratorIPN4dice3hfe5world11RepairPointESt6vectorIS5_SaIS5_EEEEjS5_ET_SB_T0_RKT1_12__false_type */
 /* RECON: missing 33:25912 _ZNSt6vectorIN4dice3hfe5world11RepairPointESaIS3_EE5eraseEN9__gnu_cxx17__normal_iteratorIPS3_S5_EES9_ */

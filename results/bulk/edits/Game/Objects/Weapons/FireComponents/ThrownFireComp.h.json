@@ -3,6 +3,10 @@
     {
       "new": "      volatile int          m_refCount;\n",
       "old": "      int          m_refCount;\n"
+    },
+    {
+      "new": "    virtual const Mat4& getProjectileOrigin() const;\n    virtual bool busy();\n    virtual void reset();\n",
+      "old": "    virtual void reset();\n    virtual const Mat4& getProjectileOrigin() const;\n    virtual bool busy();\n"
     }
   ],
   "version": 1

@@ -1,0 +1,33 @@
+{
+  "edits": [
+    {
+      "new": "#if DEDICATED\n    (void)geometry;\n    geom::IGeometryTemplate* const geometryTemplate = 0;\n#else\n    if (!::dice::hfe::g_geometryTemplateManager)\n        return false;\n",
+      "old": "#if DEDICATED\n     \n    (void)object;\n    (void)geometry;\n    return false;\n#else\n    if (!::dice::hfe::g_geometryTemplateManager)\n        return false;\n"
+    },
+    {
+      "new": "            (*reinterpret_cast<void***>(manager))[0x18 / 4]))(manager, geometry));\n#endif\n#endif\n    if (!geometryTemplate)\n",
+      "old": "            (*reinterpret_cast<void***>(manager))[0x18 / 4]))(manager, geometry));\n#endif\n    if (!geometryTemplate)\n"
+    },
+    {
+      "new": "    instance->release();\n    return true;\n}\n",
+      "old": "    instance->release();\n    return true;\n#endif\n}\n"
+    },
+    {
+      "new": "        if (hfe::ai::g_aiInstance &&\n            hfe::ai::aiInstance()->isBotsGame())\n        {\n            if (m_aiObject)\n                static_cast<hfe::ai::IAIObject*>(m_aiObject)->init();\n\n            if (!m_parent)\n            {\n                IBase* const portalMesh = getPortalMesh(this, 0);\n                if (portalMesh && static_cast<geom::IPortalMesh*>(portalMesh)->getPortalCount())\n                    reinterpret_cast<IPortalManager*>(portalManager)->registerSectorObject(this);\n            }\n        }\n",
+      "old": "        if (hfe::ai::g_aiInstance &&\n            hfe::ai::aiInstance()->isBotsGame())\n        {\n            enableAiObjectAndPortal();            \n        }\n"
+    },
+    {
+      "new": "    if ((flags & 0x01000000u) != 0)\n    {\n        if (m_responsePhysics)\n            static_cast<IResponsePhysics*>(m_responsePhysics)->updateEffect(deltaTime);\n    }\n",
+      "old": "    if ((flags & 0x01000000u) != 0 && m_responsePhysics)\n        static_cast<IResponsePhysics*>(m_responsePhysics)->updateEffect(deltaTime);\n"
+    },
+    {
+      "new": "    (void)geometry;\n    geom::IGeometryTemplate* geometryTemplate = 0;\n#else\n",
+      "old": "    (void)geometry;\n    geom::IGeometryTemplate* const geometryTemplate = 0;\n#else\n"
+    },
+    {
+      "new": "    if ((flags & 0x01000000u) != 0)\n    {\n        IResponsePhysics* const physics = static_cast<IResponsePhysics*>(m_responsePhysics);\n        if (physics)\n            physics->updateEffect(deltaTime);\n    }\n",
+      "old": "    if ((flags & 0x01000000u) != 0)\n    {\n        if (m_responsePhysics)\n            static_cast<IResponsePhysics*>(m_responsePhysics)->updateEffect(deltaTime);\n    }\n"
+    }
+  ],
+  "version": 1
+}

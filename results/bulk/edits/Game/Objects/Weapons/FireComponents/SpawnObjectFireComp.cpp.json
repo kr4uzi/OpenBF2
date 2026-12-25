@@ -1,0 +1,9 @@
+{
+  "edits": [
+    {
+      "new": "    if (classId == CID_SpawnObjectFireCompTemplate)\n        return this;\n    return classId == CID_FireCompTemplate ? static_cast<void*>(this) : 0;\n",
+      "old": "    if (classId == CID_SpawnObjectFireCompTemplate || classId == CID_FireCompTemplate)\n        return this;\n    return 0;\n"
+    }
+  ],
+  "version": 1
+}

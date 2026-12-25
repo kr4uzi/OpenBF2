@@ -18,8 +18,12 @@ namespace dice { namespace hfe { namespace world {
 DestroyableWindow::DestroyableWindow(const DestroyableWindowTemplate* objectTemplate)
     : SimpleObject(objectTemplate), m_refCount(1), m_isBroken(false) {}
 DestroyableWindow::~DestroyableWindow() {}
+void DestroyableWindow::initNetworkableComp() {}
+bool DestroyableWindow::getIsBroken() const { return m_isBroken; }
 void DestroyableWindow::addRef() { ++m_refCount; }
 int DestroyableWindow::getRef() { return m_refCount; }
+
+ 
 int DestroyableWindow::release()
 {
     int result = m_refCount; --result; m_refCount = result;
@@ -33,10 +37,6 @@ void* DestroyableWindow::queryInterface(unsigned int iid) const
     if (iid == io::IID_IConsoleSaveable) return static_cast<io::IConsoleSaveable*>(self);
     return 0;
 }
-
- 
-void DestroyableWindow::initNetworkableComp() {}
-bool DestroyableWindow::getIsBroken() const { return m_isBroken; }
 
 void DestroyableWindow::setIsBroken(bool broken)
 /* RECON: different 33:57157 */ {
@@ -131,15 +131,15 @@ DestroyableWindowTemplate::DestroyableWindowTemplate() : _dword168(0), _dword16C
 /* RECON: different 33:23050 33:42024 */ {
     m_refCount = 1;
 }
-IObject* DestroyableWindowTemplate::createObject() const { return new DestroyableWindow(this); }
-bool DestroyableWindowTemplate::makeScript(io::IStream* stream)
-/* RECON: different 33:32631 */ {
+static int stub_11(int*) /* RECON: stub 33:42024 */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; a[3] = 0; a[4] = 0; a[5] = 0; a[6] = 0; a[7] = 0; a[8] = 0; a[9] = 0; stub_11(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_11(a); } return x+y+z; } bool DestroyableWindowTemplate::makeScript(io::IStream* stream)
+{
     if (!SimpleObjectTemplate::makeScript(stream)) return false;
      
     std::ostringstream out;
     const std::string text = out.str();
     return stream->write(text.c_str(), static_cast<unsigned int>(text.size())) == text.size();
 }
+IObject* DestroyableWindowTemplate::createObject() const { return new DestroyableWindow(this); }
 } } }
 /* RECON: missing 33:14028 dice::hfe::world::DestroyableWindowTemplate::queryInterface */
 /* RECON: missing 33:19514 _ZThn8_N4dice3hfe5world25DestroyableWindowTemplate6addRefEv */

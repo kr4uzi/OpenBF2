@@ -16,9 +16,9 @@
 namespace dice {
 namespace hfe {
 
+int GEGrapplingHookContainerUpdateEvent = 61;
+
 namespace {
- 
-const int GEGrapplingHookContainerUpdateEvent = 61;
 
  
  
@@ -46,7 +46,7 @@ GrapplingHookContainerUpdateEvent::GrapplingHookContainerUpdateEvent(int playerI
 }
 
 int GrapplingHookContainerUpdateEvent::getType() const
-/* RECON: different 33:50210 */ {
+{
     return GEGrapplingHookContainerUpdateEvent;
 }
 
@@ -130,22 +130,21 @@ bool GrapplingHookContainerUpdateEvent::executeServer(int  )
  
  
 bool GrapplingHookContainerUpdateEvent::deSerialize(io::BitStream* stream)
-/* RECON: different 33:16908 */ {
-    int playerId = 0;
-    stream->readBits(&playerId, 8);
-    m_playerId = playerId;
-
-    int segmentIndex = 0;
-    stream->readBits(&segmentIndex, 8);
+{
+    m_playerId = stream->readUnsigned(8);
+    unsigned int segmentIndex = 0;
+    stream->readValue(segmentIndex, 8);
     m_segmentIndex = segmentIndex;
 
-    stream->readBits(&m_t, 32);
+    stream->readValue(m_t, 32);
     stream->readBits(&m_field18, 32);
 
-    if (!stream->hasError())
-        return true;
-    stream->clearError();
-    return false;
+    if (stream->hasError())
+    {
+        stream->clearError();
+        return false;
+    }
+    return true;
 }
 
  

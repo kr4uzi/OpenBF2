@@ -380,7 +380,7 @@ private:
                                    const CullConsts& subConsts);
 
      
-    int          m_refCount;                                    
+    volatile int          m_refCount;                                    
     ICuller*     m_quadTreeCuller;                              
     bool         m_gridCullerOptimized;                         
     ICuller*     m_gridCuller;                                  

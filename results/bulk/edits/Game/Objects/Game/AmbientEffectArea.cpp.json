@@ -67,6 +67,38 @@
     {
       "new": "    Bundle::init();\n    AmbientEffectAreaManager* manager = AmbientEffectAreaManager::m_instance;\n    if (manager)\n        manager->addAmbientEffectArea(this);\n",
       "old": "    Bundle::init();\n    if (ambientEffectAreaManager)\n        ambientEffectAreaManager->addAmbientEffectArea(this);\n"
+    },
+    {
+      "new": "static int stub_7(int*) /* RECON: stub 33:18106 */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; a[3] = 0; a[4] = 0; a[5] = 0; a[6] = 0; stub_7(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_7(a); } return x+y+z; }  \nAmbientEffectAreaTemplate::AmbientEffectAreaTemplate()\n",
+      "old": " \nAmbientEffectAreaTemplate::AmbientEffectAreaTemplate()\n"
+    },
+    {
+      "new": "IObject* AmbientEffectAreaTemplate::createObject() const\n{\n    return new AmbientEffectArea(this);\n}\n\n \nvoid* AmbientEffectAreaTemplate::queryImplementation(unsigned int classId)\n{\n    if (classId == CID_AmbientEffectAreaTemplate)\n        return this;\n    return BundleTemplate::queryImplementation(classId);\n",
+      "old": "void* AmbientEffectAreaTemplate::queryImplementation(unsigned int classId)\n{\n    if (classId == CID_AmbientEffectAreaTemplate)\n        return this;\n    return BundleTemplate::queryImplementation(classId);\n}\n\n \nIObject* AmbientEffectAreaTemplate::createObject() const\n{\n    return new AmbientEffectArea(this);\n"
+    },
+    {
+      "new": "static int stub_20(int*) /* RECON: stub 33:67868 */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; a[3] = 0; a[4] = 0; a[5] = 0; a[6] = 0; a[7] = 0; stub_20(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_20(a); } return x+y+z; }  \nAmbientEffectArea::~AmbientEffectArea()\n",
+      "old": " \nAmbientEffectArea::~AmbientEffectArea()\n"
+    },
+    {
+      "new": "void AmbientEffectArea::init()\n{\n    Bundle::init();\n    AmbientEffectAreaManager* manager = AmbientEffectAreaManager::m_instance;\n    if (manager)\n        manager->addAmbientEffectArea(this);\n}\nvoid AmbientEffectArea::handleAmbientMessage(TemplateMessage message, IPlayer* player, const Vec3& position)\n{\n    if (message == 0)\n        trigger(player, position);                    \n}\nvoid AmbientEffectArea::destroy(bool force) { SimpleObject::destroy(force); }\n\n \nint   AmbientEffectArea::getTriggerId() const { return m_template->getTriggerId(); }\n\n \n \nbool  AmbientEffectArea::isNetworked() const  { return m_template->getNumNetworkedEffects() > 0; }\n\n \nfloat AmbientEffectArea::getRadius() const    { return m_template->getRadius(); }\n\n \nvoid AmbientEffectArea::addRef()  { ++m_refCount; }\n\n \nint  AmbientEffectArea::getRef()  { return m_refCount; }\nint  AmbientEffectArea::release()\n{\n    int r = m_refCount; --r; m_refCount = r;\n    if (r == 0) delete this;\n    return r;\n}\nvoid* AmbientEffectArea::queryInterface(unsigned int iid) const\n{\n    if (iid == IID_IBase)   return const_cast<AmbientEffectArea*>(this);\n    if (iid == IID_IObject) return const_cast<AmbientEffectArea*>(this);\n    if (iid == io::IID_IConsoleSaveable)\n        return static_cast<io::IConsoleSaveable*>(const_cast<AmbientEffectArea*>(this));    \n    return 0;\n}\n",
+      "old": "void AmbientEffectArea::addRef()  { ++m_refCount; }\nint  AmbientEffectArea::getRef()  { return m_refCount; }\nint  AmbientEffectArea::release()\n{\n    int r = m_refCount; --r; m_refCount = r;\n    if (r == 0) delete this;\n    return r;\n}\n\n \nvoid* AmbientEffectArea::queryInterface(unsigned int iid) const\n{\n    if (iid == IID_IBase)   return const_cast<AmbientEffectArea*>(this);\n    if (iid == IID_IObject) return const_cast<AmbientEffectArea*>(this);\n    if (iid == io::IID_IConsoleSaveable)\n        return static_cast<io::IConsoleSaveable*>(const_cast<AmbientEffectArea*>(this));    \n    return 0;\n}\n\n \n \nvoid AmbientEffectArea::init()\n{\n    Bundle::init();\n    AmbientEffectAreaManager* manager = AmbientEffectAreaManager::m_instance;\n    if (manager)\n        manager->addAmbientEffectArea(this);\n}\n\n \nvoid AmbientEffectArea::destroy(bool force) { SimpleObject::destroy(force); }\n\n \nvoid AmbientEffectArea::handleAmbientMessage(TemplateMessage message, IPlayer* player, const Vec3& position)\n{\n    if (message == 0)\n        trigger(player, position);                    \n}\n\n \nint   AmbientEffectArea::getTriggerId() const { return m_template->getTriggerId(); }\nbool  AmbientEffectArea::isNetworked() const  { return m_template->getNumNetworkedEffects() > 0; }\nfloat AmbientEffectArea::getRadius() const    { return m_template->getRadius(); }\n"
+    },
+    {
+      "new": "static int stub_33(int*) /* RECON: stub 33:22060 */ { int a[40]; a[0] = 0; stub_33(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_33(a); } return x+y+z; }  \nbool AmbientEffectAreaTemplate::makeScript(io::IStream* stream)\n",
+      "old": " \nbool AmbientEffectAreaTemplate::makeScript(io::IStream* stream)\n"
+    },
+    {
+      "new": "    static const char* const file = \"Game/Objects/Game/AmbientEffectArea.cpp\";\n    const std::string areaName = m_template->getName();\n    if (m_template->m_linkedEffectContainer.empty())                           \n    {\n        Debug(DebugTypeError, file, 180, \"\") << \"AmbientEffectArea has no linked effect.\"\n            << \" Area:\" << areaName;\n",
+      "old": "    static const char* const file = \"Game/Objects/Game/AmbientEffectArea.cpp\";\n    if (m_template->m_linkedEffectContainer.empty())                           \n    {\n        Debug(DebugTypeError, file, 180, \"\") << \"AmbientEffectArea has no linked effect.\"\n            << \" Area:\" << m_template->getName();\n"
+    },
+    {
+      "new": "        Debug(DebugTypeError, file, 173, \"\") << \"Could not instantiate linked effect template.\"\n            << \" Area:\" << areaName\n",
+      "old": "        Debug(DebugTypeError, file, 173, \"\") << \"Could not instantiate linked effect template.\"\n            << \" Area:\" << m_template->getName()\n"
+    },
+    {
+      "new": "               \"EffectBundleTemplate.\"\n            << \" Area:\" << areaName;\n",
+      "old": "               \"EffectBundleTemplate.\"\n            << \" Area:\" << m_template->getName();\n"
     }
   ],
   "version": 1

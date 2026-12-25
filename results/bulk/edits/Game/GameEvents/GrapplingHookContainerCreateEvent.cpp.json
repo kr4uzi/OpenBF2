@@ -1,0 +1,13 @@
+{
+  "edits": [
+    {
+      "new": "extern int GEGrapplingHookContainerCreateEvent;\n\nnamespace {\n",
+      "old": "namespace {\n \nconst int GEGrapplingHookContainerCreateEvent = 60;\n"
+    },
+    {
+      "new": "    m_playerId = stream->readUnsigned(8);\n    m_ropeNetId = stream->readUnsigned(16);\n    m_field14 = stream->readUnsigned(8);\n    stream->readBits(&m_field18, 32);\n\n    if (stream->hasError())\n    {\n        stream->clearError();\n        return false;\n    }\n    return true;\n}\n",
+      "old": "    int playerId = 0;\n    stream->readBits(&playerId, 8);\n    m_playerId = playerId;\n\n    int ropeNetId = 0;\n    stream->readBits(&ropeNetId, 16);\n    m_ropeNetId = ropeNetId;\n\n    int field14 = 0;\n    stream->readBits(&field14, 8);\n    m_field14 = field14;\n\n    stream->readBits(&m_field18, 32);             \n\n    if (!stream->hasError())\n        return true;\n    stream->clearError();\n    return false;\n}\n"
+    }
+  ],
+  "version": 1
+}

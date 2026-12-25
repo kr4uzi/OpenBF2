@@ -3,6 +3,46 @@
     {
       "new": "        if (!world::g_pPersistentExplosionEffectManager)\n            world::g_pPersistentExplosionEffectManager = new world::CPersistentExplosionEffectManager();\n",
       "old": "        if (!world::explosionEffectManager)\n            world::explosionEffectManager = new world::CPersistentExplosionEffectManager();\n"
+    },
+    {
+      "new": "#if !defined(_WIN32)\n#include <unistd.h>\n#endif\n",
+      "old": "#include <thread>        \n#include <chrono>        \n"
+    },
+    {
+      "new": "    {\n#if defined(_WIN32)\n        Sleep(100);\n#else\n        usleep(100 * 1000);\n#endif\n    }\n",
+      "old": "        std::this_thread::sleep_for(std::chrono::milliseconds(100));    \n"
+    },
+    {
+      "new": "int BF2Engine::getTouchedServerCount()\n{\n    if (gameLogic && gameLogic->getGameStatus() != 1)\n        ++touchedServerCount;                            \n    return touchedServerCount;\n}\n\n \n \n \nvoid BF2Engine::markAsStillRunning()\n{\n    mutex2.lock();                                   \n    ++touchedServerCount;                            \n    mutex2.unlock();                                 \n}\n\n \n \n \nBF2Engine::~BF2Engine()\n{\n    if (checkServerAliveThread)\n    {\n        mutex1.lock();\n        byteC4 = true;                           \n        mutex1.unlock();\n\n        checkServerAliveThread->stop();\n        if (checkServerAliveThread)              \n            delete checkServerAliveThread;       \n                                                 \n\n        byteC4 = false;\n        checkServerAliveThread = 0;\n    }\n\n    closeLog();                                  \n\n    if (classManager)\n    {\n        delete classManager;                     \n        classManager = 0;\n    }\n\n    delete savedPauseState;                      \n    delete instanceGuard;                        \n                                                 \n\n     \n     \n}\n\n \n \n \nvoid BF2Engine::setLockFPS(int fps)\n{\n    if (fps > 0)\n        lockFPS = fps;\n    else if (!isDedicated())\n        lockFPS = 0;\n",
+      "old": "void BF2Engine::updateStatusMonitor(bool force)\n{\n    if (!statusMonitor)\n        return;\n\n    statusMonitor->update(force);\n}\n\n \n \n \nint BF2Engine::getTouchedServerCount()\n{\n    if (gameLogic && gameLogic->getGameStatus() != 1)\n        ++touchedServerCount;                            \n    return touchedServerCount;\n}\n\n \n \n \nvoid BF2Engine::markAsStillRunning()\n{\n    mutex2.lock();                                   \n    ++touchedServerCount;                            \n    mutex2.unlock();                                 \n}\n\n \n \n \nBF2Engine::~BF2Engine()\n{\n    if (checkServerAliveThread)\n    {\n        mutex1.lock();\n        byteC4 = true;                           \n        mutex1.unlock();\n\n        checkServerAliveThread->stop();\n        if (checkServerAliveThread)              \n            delete checkServerAliveThread;       \n                                                 \n\n        byteC4 = false;\n        checkServerAliveThread = 0;\n    }\n\n    closeLog();                                  \n\n    if (classManager)\n    {\n        delete classManager;                     \n        classManager = 0;\n    }\n\n    delete savedPauseState;                      \n    delete instanceGuard;                        \n                                                 \n\n     \n     \n"
+    },
+    {
+      "new": "int  BF2Engine::getLockFPS() const   { return lockFPS; }\n",
+      "old": "void BF2Engine::quitNextFrame()  { quitNextFrameFlag = true; }\n"
+    },
+    {
+      "new": "void BF2Engine::setMenuActive(bool active) { menuActive = active; }\n\nvoid BF2Engine::recordDemo(const std::string& name)\n{\n    if (gameLogic && gameLogic->isServer())\n    {\n        demo->recordDemo(game, name, bf2Console);\n\n        if (!demo->demoRecorder)\n            io::mainConsole->output(\"Failed to record demo. Maybe the demo '\" + name\n                                    + \"' already exists.\");\n    }\n    else if (io::mainConsole)\n    {\n        io::mainConsole->output(\"can't record demos as a client\\n\");\n    }\n}\nvoid BF2Engine::stopRecording()\n{\n    if (gameLogic && gameLogic->isServer())\n        demo->stop(game);\n}\n\n \n \n \n \nvoid BF2Engine::quitNextFrame()  { quitNextFrameFlag = true; }\n\n \nvoid BF2Engine::updateStatusMonitor(bool force)\n{\n    if (!statusMonitor)\n        return;\n\n    statusMonitor->update(force);\n",
+      "old": "void BF2Engine::setLockFPS(int fps)\n{\n    if (fps > 0)\n        lockFPS = fps;\n    else if (!isDedicated())\n        lockFPS = 0;\n}\n\nint  BF2Engine::getLockFPS() const   { return lockFPS; }\nvoid BF2Engine::setMenuActive(bool active) { menuActive = active; }\n\n \n \n \n \nvoid BF2Engine::recordDemo(const std::string& name)\n{\n    if (gameLogic && gameLogic->isServer())\n    {\n        demo->recordDemo(game, name, bf2Console);\n\n        if (!demo->demoRecorder)\n            io::mainConsole->output(\"Failed to record demo. Maybe the demo '\" + name\n                                    + \"' already exists.\");\n    }\n    else if (io::mainConsole)\n    {\n        io::mainConsole->output(\"can't record demos as a client\\n\");\n    }\n}\n\n \nvoid BF2Engine::stopRecording()\n{\n    if (gameLogic && gameLogic->isServer())\n        demo->stop(game);\n"
+    },
+    {
+      "new": "}  \n}  \nstatic int stub_end(int*) /* RECON: stub 33:1040 */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; stub_end(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_end(a); } return x+y+z; }\n",
+      "old": "}  \n}  \n"
+    },
+    {
+      "new": "     \n#if !DEDICATED\n    const bool ok = startGame(false, false);             \n    if (!ok)                                             \n        activateMenu(0);                                 \n    return ok;\n#else\n    return startGame(false, false);\n#endif\n}\n",
+      "old": "     \n    const bool ok = startGame(false, false);             \n#if !DEDICATED\n    if (!ok)                                             \n        activateMenu(0);                                 \n                                                         \n#endif\n    return ok;\n}\n"
+    },
+    {
+      "new": "    const bool skip = settings->boolGet(std::string(\"skipMovies\"), false);  \n",
+      "old": "    bool fallback = false;\n    const bool skip = settings->boolGet(std::string(\"skipMovies\"), fallback);  \n"
+    },
+    {
+      "new": "    if (average <= 1.1920929e-07f)\n",
+      "old": "    if (average <= 0.00000011920929)\n"
+    },
+    {
+      "new": "    settings->boolSet(\"GSIsServer\", true);\n",
+      "old": "    bool isServer = true;\n    settings->boolSet(std::string(\"GSIsServer\"), isServer);\n"
     }
   ],
   "version": 1

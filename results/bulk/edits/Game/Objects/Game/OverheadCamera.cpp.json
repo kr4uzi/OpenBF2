@@ -11,6 +11,10 @@
     {
       "new": "float OverheadCamera::getNormalizedUnderwaterTime() const { return 1.0f; }\n",
       "old": "float OverheadCamera::getNormalizedUnderwaterTime() const { return 0.0f; }\n"
+    },
+    {
+      "new": "void OverheadCamera::addRef()  { ++m_refCount; }\n",
+      "old": "OverheadCamera::~OverheadCamera() {}\n\nvoid OverheadCamera::addRef()  { ++m_refCount; }\n"
     }
   ],
   "version": 1

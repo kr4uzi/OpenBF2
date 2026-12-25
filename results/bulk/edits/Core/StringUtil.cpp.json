@@ -1,0 +1,21 @@
+{
+  "edits": [
+    {
+      "new": "    const std::size_t converted = std::wcstombs(&buffer[0], source.c_str(), capacity);\n",
+      "old": "    const std::size_t converted = std::wcstombs(buffer.data(), source.c_str(), capacity);\n"
+    },
+    {
+      "new": "    return std::string(&buffer[0], converted);\n",
+      "old": "    return std::string(buffer.data(), converted);\n"
+    },
+    {
+      "new": "    const int count = vswprintf(buffer, 0xFFF, fmt, args);\n",
+      "old": "    const int count = std::vswprintf(buffer, 0xFFF, fmt, args);\n"
+    },
+    {
+      "new": "        swprintf(buffer, 0x1000, L\"%s\",\n",
+      "old": "        std::swprintf(buffer, 0x1000, L\"%s\",\n"
+    }
+  ],
+  "version": 1
+}

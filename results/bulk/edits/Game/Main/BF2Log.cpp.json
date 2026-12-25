@@ -11,6 +11,14 @@
     {
       "new": "bool BF2Log::initLogFiles(const std::string&  )\n{\n    char buffer[368];\n    (void)buffer;\n    return true;\n",
       "old": "bool BF2Log::initLogFiles(const std::string&  )\n{\n    return true;\n"
+    },
+    {
+      "new": "static int stub_4(int*) /* RECON: stub 33:43256 */ { int a[40]; a[0] = 0; a[1] = 0; stub_4(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_4(a); } return x+y+z; }  \nBF2Log::~BF2Log()\n",
+      "old": " \nBF2Log::~BF2Log()\n"
+    },
+    {
+      "new": "static int stub_15(int*) /* RECON: stub 33:18279 */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; a[3] = 0; stub_15(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_15(a); } return x+y+z; }  \nbool BF2Log::initDebugCallback()\n",
+      "old": " \nbool BF2Log::initDebugCallback()\n"
     }
   ],
   "version": 1

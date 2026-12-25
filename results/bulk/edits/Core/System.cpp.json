@@ -11,6 +11,14 @@
     {
       "new": "\n}  \n\nnamespace dice {\nnamespace hfe {\n\n \n \n",
       "old": "\n}  \n\n \n \n"
+    },
+    {
+      "new": "        char buffer[256];\n        char message[336];\n        strerror_r(errno, buffer, 256);\n",
+      "old": "        char buffer[256];\n        strerror_r(errno, buffer, 256);\n"
+    },
+    {
+      "new": "    timespec* remaining = 0;\n    timespec requestedTime;\n    requestedTime.tv_sec  = milliSeconds / 1000;               \n    requestedTime.tv_nsec = (milliSeconds % 1000) * 1000000;\n    nanosleep(&requestedTime, remaining);\n",
+      "old": "    timespec requestedTime;\n    requestedTime.tv_sec  = milliSeconds / 1000;               \n    requestedTime.tv_nsec = (milliSeconds % 1000) * 1000000;\n    nanosleep(&requestedTime, 0);\n"
     }
   ],
   "version": 1

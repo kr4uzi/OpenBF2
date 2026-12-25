@@ -3,6 +3,10 @@
     {
       "new": "            ::dice::hfe::consoleBindingList(listTag).push_back(this);                               \\\n",
       "old": "            struct BindingListOwner                                                               \\\n            { static ::dice::hfe::ConsoleObjectList& list()                                         \\\n                { return ::dice::hfe::consoleBindingList(listTag); } };                             \\\n            ::dice::hfe::appendConsoleBinding<BindingListOwner>(this);                              \\\n"
+    },
+    {
+      "new": "#define BF2_CONSOLE_FIELD_RANGED(fnName, T, objExpr, member, minValue, maxValue, listTag) \\\n    BF2_CONSOLE_PROPERTY_FN_RANGED(fnName, T, (objExpr) != 0, (objExpr)->member, (objExpr)->member =, minValue, maxValue, listTag)\n",
+      "old": "#define BF2_CONSOLE_FIELD_RANGED(fnName, T, objExpr, member, minValue, maxValue, listTag) \\\n    BF2_CONSOLE_PROPERTY_FN_RANGED(fnName, T, (objExpr) != 0, (objExpr)->member, ([&](T value) { (objExpr)->member = value; }), minValue, maxValue, listTag)\n"
     }
   ],
   "version": 1

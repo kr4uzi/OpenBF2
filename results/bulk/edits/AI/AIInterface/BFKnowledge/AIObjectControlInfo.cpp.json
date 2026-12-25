@@ -27,6 +27,10 @@
     {
       "new": "asinf\n#else\nstd::asin\n#endif\n(static_cast<double>(clampSine((t[2] * z + t[1] * y) + t[0] * x)));\n",
       "old": "bf2x87::libAsinf  \n#else\nstd::asin\n#endif\n(static_cast<double>(clampSine((t[2] * z + t[1] * y) + t[0] * x)));\n"
+    },
+    {
+      "new": "    const Mat4& transformation = m_object->getTransformation();\n    const Mat4& cameraBase = m_template->m_cameraBaseTransformation;\n    out.mult(cameraBase, transformation);\n",
+      "old": "    out.mult(m_template->m_cameraBaseTransformation, m_object->getTransformation());\n"
     }
   ],
   "version": 1

@@ -11,6 +11,18 @@
     {
       "new": "#line 372\nGHTTPBool ghiAppendCharToBuffer\n",
       "old": "GHTTPBool ghiAppendCharToBuffer\n"
+    },
+    {
+      "new": "#line 283\nGHTTPBool ghiEncryptDataToBuffer\n",
+      "old": "#line 279\nGHTTPBool ghiEncryptDataToBuffer\n"
+    },
+    {
+      "new": "\t\tdataLen = (int)strlen(data);\n\tbufSpace = buffer->size - buffer->len;\n",
+      "old": "\t\tdataLen = (int)strlen(data);\n\tif (dataLen == 0)\n\t\treturn GHTTPTrue; // no data and strlen == 0\n\tbufSpace = buffer->size - buffer->len;\n"
+    },
+    {
+      "new": "\t\t\tif (ghiResizeBuffer(buffer, buffer->sizeIncrement) == GHTTPFalse)\n\t\t\t\treturn GHTTPFalse;\n\t\t}\n",
+      "old": "\t\t\tif (ghiResizeBuffer(buffer, buffer->sizeIncrement) == GHTTPFalse)\n\t\t\t\treturn GHTTPFalse;\n\t\t\tbufSpace = buffer->size - buffer->len;\n\t\t}\n"
     }
   ],
   "version": 1

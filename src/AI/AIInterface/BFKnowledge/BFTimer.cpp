@@ -37,9 +37,13 @@ IBFTimer::~IBFTimer()
 
  
 BFTimer::BFTimer()
-/* RECON: different 33:42047 33:65784 */ {
+/* RECON: different 33:65784 */ {
     BFTimerWallClock* const clock = new BFTimerWallClock;
+#if defined(_WIN32)
     bfTimerNow(clock);
+#else
+    ::gettimeofday(reinterpret_cast<struct timeval*>(clock), 0);
+#endif
     m_wallClock = clock;
     reset();
 }

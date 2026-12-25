@@ -86,7 +86,9 @@ FreeCameraNetworkable::~FreeCameraNetworkable()
  
 void FreeCameraNetworkable::addRef()
 /* RECON: different 33:26397 */ {
-    ++m_refCount;
+    int count = m_refCount;
+    ++count;
+    m_refCount = count;
 }
 
 int FreeCameraNetworkable::getRef()
@@ -365,19 +367,21 @@ void FreeCameraNetworkable::setNetUpdate(io::BitStream& stream, float updateTime
  
 bool FreeCameraNetworkable::findEmbracingIndices(float time, unsigned int* lo,
                                                 unsigned int* hi) const
-/* RECON: different 33:24980 */ {
+{
     if (static_cast<unsigned int>(m_count) <= 1u)
         return false;
     if (m_records[m_tail].time > time)
         return false;
-    *lo = static_cast<unsigned int>(m_tail);
-    *hi = static_cast<unsigned int>(m_tail);
+    const unsigned int tail = static_cast<unsigned int>(m_tail);
+    *lo = tail;
+    *hi = tail;
     for (unsigned int i = 1; i < static_cast<unsigned int>(m_count); ++i)
     {
-        *hi = (i + static_cast<unsigned int>(m_tail)) & 3u;
-        if (m_records[*hi].time >= time)
+        const unsigned int index = (static_cast<unsigned int>(m_tail) + i) & 3u;
+        *hi = index;
+        if (m_records[index].time >= time)
             return true;
-        *lo = *hi;
+        *lo = index;
     }
     return false;
 }

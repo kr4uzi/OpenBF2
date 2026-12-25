@@ -48,7 +48,26 @@ ResurrectCollisionComp::ResurrectCollisionComp(ResurrectCollisionCompTemplate* o
  
 ResurrectCollisionComp::~ResurrectCollisionComp() /* RECON: different 33:15894 33:27149 33:58507 */ {}
 
+bool ResurrectCollisionComp::hasCollisionEffect() const
+{
+    return m_template->getHasCollisionEffect();
+}
+int ResurrectCollisionComp::getDefaultCollisionType(int collisionType) const
+/* RECON: unverified 33:22064 */ {
+    if (!m_template->getIsBouncing())
+        return 0;
+    Material* const material =
+        materials()->getMaterialPtr(static_cast<unsigned int>(collisionType));
+    return material->getHasWaterPhysics() ? 0 : 1;
+}
+
+bool ResurrectCollisionComp::getIsBouncing() const
+{
+    return m_template->getIsBouncing();
+}
+
 void ResurrectCollisionComp::addRef() { ++m_refCount; }
+
 int ResurrectCollisionComp::getRef() { return m_refCount; }
 
 int ResurrectCollisionComp::release()
@@ -60,7 +79,6 @@ int ResurrectCollisionComp::release()
         delete this;
     return remaining;
 }
-
 void* ResurrectCollisionComp::queryInterface(unsigned int iid) const
 /* RECON: different 33:63447 */ {
     ResurrectCollisionComp* const self = const_cast<ResurrectCollisionComp*>(this);
@@ -70,49 +88,31 @@ void* ResurrectCollisionComp::queryInterface(unsigned int iid) const
         return static_cast<IProjectileCollisionComp*>(self);
     return 0;
 }
-
 unsigned int ResurrectCollisionComp::getInterfaceID() const
 {
     return IID_IProjectileCollisionComp;
 }
-
 bool ResurrectCollisionComp::hasUpdate() const { return false; }
 void ResurrectCollisionComp::updateComponent(float, unsigned int) {}
 void ResurrectCollisionComp::activate() {}
-void ResurrectCollisionComp::resetProjectile(bool) {}
 void ResurrectCollisionComp::preResetProjectile(bool) {}
-void ResurrectCollisionComp::stick(IObject*, const Mat4&) {}
-void ResurrectCollisionComp::stickAbsolute(const Mat4&) {}
-IObject* ResurrectCollisionComp::getHostObject() const { return 0; }
+void ResurrectCollisionComp::resetProjectile(bool) {}
 float ResurrectCollisionComp::getHealEffect(Vec3&) const { return 0.0f; }
-bool ResurrectCollisionComp::getDieAfterColl() { return false; }
+void ResurrectCollisionComp::stick(IObject*, const Mat4&) {}
 
-bool ResurrectCollisionComp::hasCollisionEffect() const
-{
-    return m_template->getHasCollisionEffect();
-}
+void ResurrectCollisionComp::stickAbsolute(const Mat4&) {}
 
-bool ResurrectCollisionComp::getIsBouncing() const
-{
-    return m_template->getIsBouncing();
-}
-
-int ResurrectCollisionComp::getDefaultCollisionType(int collisionType) const
-/* RECON: unverified 33:22064 */ {
-    if (!m_template->getIsBouncing())
-        return 0;
-    Material* const material =
-        materials()->getMaterialPtr(static_cast<unsigned int>(collisionType));
-    return material->getHasWaterPhysics() ? 0 : 1;
-}
-
+IObject* ResurrectCollisionComp::getHostObject() const { return 0; }
+static int stub_20(int*) /* RECON: stub 33:44903 */ { int a[40]; a[0] = 0; stub_20(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_20(a); } return x+y+z; }
 const Mat4& ResurrectCollisionComp::getStickTransformation() const
-/* RECON: different 33:25303 */ {
+{
     Debug(DEBUGTYPE_6,
           "Game/Objects/Projectiles/CollisionComponents/ResurrectCollisionComp.h", 71, "")
         << "Dummy mat";
     return Mat4::getIdentity();
 }
+
+bool ResurrectCollisionComp::getDieAfterColl() { return false; }
 
 bool ResurrectCollisionComp::handleCollision(IObject* target, const Vec3& velocity,
                                              const Vec3& normal, const Vec3& collisionOffset,
@@ -146,7 +146,7 @@ bool ResurrectCollisionComp::handleCollision(IObject* target, const Vec3& veloci
         projectile, target, m_template->getResurrectDamage(), m_template->getRestoreHP(),
         velocity, normal, collisionOffset, type, b);
 }
-
+static int stub_23(int*) /* RECON: stub 33:62596 */ { int a[40]; a[0] = 0; stub_23(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_23(a); } return x+y+z; }
 ResurrectCollisionCompTemplate::ResurrectCollisionCompTemplate()
     : m_refCount(1)
     , m_hasCollisionEffect(false)
@@ -156,7 +156,28 @@ ResurrectCollisionCompTemplate::ResurrectCollisionCompTemplate()
 {
 }
 
+IObjectComponent* ResurrectCollisionCompTemplate::createComponent()
+{
+    return new ResurrectCollisionComp(this);
+}
+bool ResurrectCollisionCompTemplate::makeScript(io::IStream* stream)
+{
+    std::ostringstream script;
+    if (m_hasCollisionEffect)
+        script << "ObjectTemplate.collision.hasCollisionEffect " << m_hasCollisionEffect << std::endl;
+    if (m_isBouncing)
+        script << "ObjectTemplate.collision.bouncing " << m_isBouncing << std::endl;
+    if (m_resurrectDamage != 0.0f)
+        script << "ObjectTemplate.collision.resurrectDamage " << m_resurrectDamage << std::endl;
+    if (m_restoreHP != 0.1f)
+        script << "ObjectTemplate.collision.restoreHP " << m_restoreHP << std::endl;
+
+    const std::string text = script.str();
+    return stream->write(text.c_str(), static_cast<unsigned int>(text.length())) == text.length();
+}
+
 void ResurrectCollisionCompTemplate::addRef() { ++m_refCount; }
+
 int ResurrectCollisionCompTemplate::getRef() { return m_refCount; }
 
 int ResurrectCollisionCompTemplate::release()
@@ -179,44 +200,23 @@ void* ResurrectCollisionCompTemplate::queryInterface(unsigned int iid) const
     return 0;
 }
 
-unsigned int ResurrectCollisionCompTemplate::getClassID() const
-{
-    return CID_ResurrectCollisionCompTemplate;
-}
-
 unsigned int ResurrectCollisionCompTemplate::getInterfaceID()
 {
     return IID_IProjectileCollisionCompTemplate;
-}
-
-IObjectComponent* ResurrectCollisionCompTemplate::createComponent()
-{
-    return new ResurrectCollisionComp(this);
 }
 
 void ResurrectCollisionCompTemplate::objectCreated(IObject*) {}
 void ResurrectCollisionCompTemplate::objectDestroyed(IObject*) {}
 void ResurrectCollisionCompTemplate::setTemplate(IObjectTemplate*) {}
 
+unsigned int ResurrectCollisionCompTemplate::getClassID() const
+{
+    return CID_ResurrectCollisionCompTemplate;
+}
+
 void* ResurrectCollisionCompTemplate::queryImplementation(unsigned int classId)
 {
     return classId == getClassID() ? this : 0;
-}
-
-bool ResurrectCollisionCompTemplate::makeScript(io::IStream* stream)
-/* RECON: different 33:42691 */ {
-    std::ostringstream script;
-    if (m_hasCollisionEffect)
-        script << "ObjectTemplate.collision.hasCollisionEffect " << m_hasCollisionEffect << std::endl;
-    if (m_isBouncing)
-        script << "ObjectTemplate.collision.bouncing " << m_isBouncing << std::endl;
-    if (m_resurrectDamage != 0.0f)
-        script << "ObjectTemplate.collision.resurrectDamage " << m_resurrectDamage << std::endl;
-    if (m_restoreHP != 0.1f)
-        script << "ObjectTemplate.collision.restoreHP " << m_restoreHP << std::endl;
-
-    const std::string text = script.str();
-    return stream->write(text.c_str(), static_cast<unsigned int>(text.length())) == text.length();
 }
 
 int ResurrectCollisionCompTemplate::getResurrectCollisionType() const
