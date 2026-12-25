@@ -35,6 +35,10 @@
     {
       "new": "    if (finished == true) playDeActivateSound();\n    return finished;\n",
       "old": "    if (finished) playDeActivateSound();\n    return finished;\n"
+    },
+    {
+      "new": "static int triggerId = 0;\n",
+      "old": "int triggerId = 0;\n"
     }
   ],
   "version": 1

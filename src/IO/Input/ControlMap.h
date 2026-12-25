@@ -76,7 +76,7 @@ struct AxisRemap {
     AxisRemap& operator=(const AxisRemap&);           
     AxisMapping primary;           
     AxisMapping alternate;         
-    int         isAnalogue;        
+    unsigned char isAnalogue;      
     float       value;             
 };
 struct TriggerRemap {              

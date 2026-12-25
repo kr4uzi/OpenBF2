@@ -1090,21 +1090,19 @@ float ControlMap::getAxisValue(int axisId) const
 bool ControlMap::isAxisValueAnalogue(int axisId) const
 /* RECON: different 33:43842 */ {
     std::map<int, AxisRemap*>::const_iterator it = m_axisMappings.find(axisId);
-    if (it == m_axisMappings.end())
-        return false;
-
-    return it->second->isAnalogue != 0;  
+    if (it != m_axisMappings.end())
+        return it->second->isAnalogue;
+    return false;
 }
 
 
  
 int ControlMap::getTriggerState(int triggerId) const
-/* RECON: different 33:45319 */ {
+{
     std::map<int, TriggerRemap*>::const_iterator it = m_triggerMappings.find(triggerId);
-    if (it == m_triggerMappings.end())
-        return 0;
-
-    return it->second->state;            
+    if (it != m_triggerMappings.end())
+        return it->second->state;
+    return 0;
 }
 
  
@@ -1113,18 +1111,21 @@ float ControlMap::getTriggerSampleLatency(int triggerId) const
     std::map<int, TriggerRemap*>::const_iterator it = m_triggerMappings.find(triggerId);
     if (it == m_triggerMappings.end())
         return 0.0f;
-    const TriggerRemap& remap = *it->second;
-    const TriggerMapping& mapping = remap.selector ? remap.primary : remap.alternate;
-    if (mapping.device != IDFMouse)
-        return 0.0f;
-    IAdvancedInputDevice* const mouse =
-        static_cast<IAdvancedInputDevice*>(deviceManager()->getInputDevice(IDFMouse));
-    return mouse->buttonPressedSampleLatency(static_cast<InputDeviceButtons>(mapping.button));
+    const TriggerRemap* remap = it->second;
+    const TriggerMapping* mapping = remap->selector ? &remap->primary : &remap->alternate;
+    if (mapping->device == IDFMouse)
+    {
+        IAdvancedInputDevice* const mouse =
+            static_cast<IAdvancedInputDevice*>(deviceManager()->getInputDevice(IDFMouse));
+        return mouse->buttonPressedSampleLatency(static_cast<InputDeviceButtons>(mapping->button));
+    }
+    return 0.0f;
 }
 
  
 bool ControlMap::validate()
-/* RECON: different 33:44580 */ {
+{
+    char buffer[336];
     return true;
 }
 
@@ -1354,8 +1355,8 @@ void ControlMap::save(std::ostream& out, bool playerMap)
  
 void ControlMap::dump(bool playerMap)
 /* RECON: different 33:23241 */ {
+    char buffer[336];
     std::ostringstream out;
-    char buffer[320];
     save(out, playerMap);
 }
 

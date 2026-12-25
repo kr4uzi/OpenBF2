@@ -1,0 +1,13 @@
+{
+  "edits": [
+    {
+      "new": "\nnamespace {\ndice::hfe::Registry rinstance;\n}\n\nnamespace dice { namespace hfe {\n",
+      "old": "\nnamespace dice { namespace hfe {\n"
+    },
+    {
+      "new": "namespace {\n\n",
+      "old": "namespace {\nRegistry rinstance;\n\n"
+    }
+  ],
+  "version": 1
+}

@@ -80,17 +80,15 @@ void RotationalBundleTemplate::setRegulateRoll(const Vec2& value)
  
  
 RotationalBundleTemplate::RotationalBundleTemplate()
+    : m_minRotation(0.0f, 0.0f, 0.0f)
+    , m_maxRotation(0.0f, 0.0f, 0.0f)
+    , m_pivotPosition(0.0f, 0.0f, 0.0f)
+    , m_maxSpeed(0.0f, 0.0f, 0.0f)
+    , m_maxResetSpeed(0.0f, 0.0f, 0.0f)
+    , m_acceleration(0.0f, 0.0f, 0.0f)
+    , m_deAcceleration(0.0f, 0.0f, 0.0f)
+    , m_continousRotationSpeed(0.0f, 0.0f, 0.0f)
 /* RECON: different 33:16958 33:58730 */ {
-    m_minRotation.x = 0.0f;  m_minRotation.y = 0.0f;  m_minRotation.z = 0.0f;
-    m_maxRotation.x = 0.0f;  m_maxRotation.y = 0.0f;  m_maxRotation.z = 0.0f;
-    m_pivotPosition.x = 0.0f; m_pivotPosition.y = 0.0f; m_pivotPosition.z = 0.0f;
-    m_maxSpeed.x = 0.0f;     m_maxSpeed.y = 0.0f;     m_maxSpeed.z = 0.0f;
-    m_maxResetSpeed.x = 0.0f; m_maxResetSpeed.y = 0.0f; m_maxResetSpeed.z = 0.0f;
-    m_acceleration.x = 0.0f; m_acceleration.y = 0.0f; m_acceleration.z = 0.0f;
-    m_deAcceleration.x = 0.0f; m_deAcceleration.y = 0.0f; m_deAcceleration.z = 0.0f;
-    m_continousRotationSpeed.x = 0.0f;    
-    m_continousRotationSpeed.y = 0.0f;
-    m_continousRotationSpeed.z = 0.0f;
 
      
     m_inputToYaw   = io::PINone;          

@@ -1,0 +1,13 @@
+{
+  "edits": [
+    {
+      "new": "    m_viewDistance = m_player->getViewDistance();\n\n    if (!identityMatrix)\n    {\n        Mat4* const matrix = new Mat4;\n",
+      "old": "    m_viewDistance = m_player->getViewDistance();\n\n    if (!identityMatrix)\n    {\n        Mat4* const matrix = new Mat4{{\n            1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f,\n            0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f\n        }};\n"
+    },
+    {
+      "new": "{\n    if (!identityMatrix)\n    {\n        Mat4* const matrix = new Mat4;\n",
+      "old": "{\n    if (!identityMatrix)\n    {\n        Mat4* const matrix = new Mat4{{\n            1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f,\n            0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f\n        }};\n"
+    }
+  ],
+  "version": 1
+}

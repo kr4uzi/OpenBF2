@@ -1,0 +1,9 @@
+{
+  "edits": [
+    {
+      "new": "    static std::string   m_sharedSecret;\n    static unsigned int  m_textCount;\n    static char          m_textBuffer[100];\n    static unsigned int  m_versionCount;\n    static char          m_versionBuffer[100];\n\n    static VoipServerConnection* _instance;\n",
+      "old": "    std::string   m_sharedSecret;                   \n                                                    \n    unsigned int  m_textCount;                      \n    char          m_textBuffer[100];                \n    unsigned int  m_versionCount;                   \n    char          m_versionBuffer[100];             \n"
+    }
+  ],
+  "version": 1
+}

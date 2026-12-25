@@ -69,8 +69,8 @@ PlayerManager::~PlayerManager()
     m_players.clear();
     m_playerNames.clear();
 
-    delete explosionEffectManager;            
-    explosionEffectManager = 0;
+    delete g_pPersistentExplosionEffectManager;            
+    g_pPersistentExplosionEffectManager = 0;
 }
 
  
@@ -443,12 +443,13 @@ void PlayerManager::setActivePlayer(IPlayer* player)
  
  
 class CPersistentExplosionEffectManager;
-extern CPersistentExplosionEffectManager* explosionEffectManager;
+extern CPersistentExplosionEffectManager* g_pPersistentExplosionEffectManager;
 
  
 IPlayer* PlayerManager::getPlayerFromId(int id)
-/* RECON: different 33:56991 */ {
-    std::map<int, IPlayer*>::const_iterator it = m_playersById.find(id);
+{
+    std::map<int, IPlayer*>::iterator it;
+    it = m_playersById.find(id);
     if (it == m_playersById.end())
         return 0;
     return it->second;
@@ -504,7 +505,8 @@ void PlayerManager::removePlayer(IPlayer* player)
  
 void PlayerManager::removePlayerId(int id)
 /* RECON: different 33:68166 */ {
-    std::map<int, IPlayer*>::iterator byId = m_playersById.find(id);
+    std::map<int, IPlayer*>::iterator byId;
+    byId = m_playersById.find(id);
     if (byId == m_playersById.end())
         return;
     m_playersById.erase(byId);
@@ -583,7 +585,7 @@ IPlayer* PlayerManager::createPlayer(unsigned int classId, const std::string& na
     }
 
      
-    Player* player = new Player(playerId, world::explosionEffectManager);
+    Player* player = new Player(playerId, world::g_pPersistentExplosionEffectManager);
     if (!player)
     {
         setActivePlayer(0);

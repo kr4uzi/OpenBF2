@@ -90,6 +90,12 @@
       "option_set": "cpp",
       "source": "src/AI/AIInterface/Module/BFConsole.cpp"
     },
+    "33:104": {
+      "kind": "source",
+      "name": "game.cpp",
+      "option_set": "cpp",
+      "source": "src/Game/Main/game.cpp"
+    },
     "33:1041": {
       "kind": "source",
       "name": "BF2EngineSetup.cpp",
@@ -106,6 +112,7 @@
       "kind": "source",
       "name": "BF2Log.cpp",
       "option_set": "cpp",
+      "seed": "49851556",
       "source": "src/Game/Main/BF2Log.cpp"
     },
     "33:1068": {
@@ -118,6 +125,7 @@
       "kind": "source",
       "name": "demo.cpp",
       "option_set": "cpp",
+      "seed": "0187106n",
       "source": "src/Game/Main/demo.cpp"
     },
     "33:1076": {
@@ -130,12 +138,14 @@
       "kind": "source",
       "name": "StatusMonitor.cpp",
       "option_set": "cpp",
+      "seed": "626017n1",
       "source": "src/Game/Main/StatusMonitor.cpp"
     },
     "33:1094": {
       "kind": "source",
       "name": "BuildNrUtil.cpp",
       "option_set": "cpp",
+      "seed": "50207756",
       "source": "src/Game/Utility/BuildNrUtil.cpp"
     },
     "33:1096": {
@@ -154,12 +164,14 @@
       "kind": "source",
       "name": "Vars.cpp",
       "option_set": "cpp",
+      "seed": "64494005",
       "source": "src/Game/Utility/Vars.cpp"
     },
     "33:1120": {
       "kind": "source",
       "name": "DemoConfig.cpp",
       "option_set": "cpp",
+      "seed": "83982440",
       "source": "src/Game/DemoRecorder/DemoConfig.cpp"
     },
     "33:1125": {
@@ -172,12 +184,14 @@
       "kind": "source",
       "name": "DemoRecorder.cpp",
       "option_set": "cpp",
+      "seed": "762333om",
       "source": "src/Game/DemoRecorder/DemoRecorder.cpp"
     },
     "33:1137": {
       "kind": "source",
       "name": "DemoSpectatorCamera.cpp",
       "option_set": "cpp",
+      "seed": "3346606k",
       "source": "src/Game/DemoRecorder/DemoSpectatorCamera.cpp"
     },
     "33:1186": {
@@ -244,6 +258,7 @@
       "kind": "source",
       "name": "MapList.cpp",
       "option_set": "cpp",
+      "seed": "43051430",
       "source": "src/Game/MapList.cpp"
     },
     "33:1253": {
@@ -263,6 +278,12 @@
       "name": "Item.cpp",
       "option_set": "cpp",
       "source": "src/Game/Objects/Item.cpp"
+    },
+    "33:1332": {
+      "kind": "source",
+      "name": "kit.cpp",
+      "option_set": "cpp",
+      "source": "src/Game/Objects/Game/kit.cpp"
     },
     "33:1340": {
       "kind": "source",
@@ -294,6 +315,12 @@
       "option_set": "cpp",
       "source": "src/Game/Objects/Game/ObjectSpawner.cpp"
     },
+    "33:1404": {
+      "kind": "source",
+      "name": "obstacle.cpp",
+      "option_set": "cpp",
+      "source": "src/Game/Objects/Game/obstacle.cpp"
+    },
     "33:1418": {
       "kind": "source",
       "name": "Parachute.cpp",
@@ -304,6 +331,7 @@
       "kind": "source",
       "name": "PlayerControlObject.cpp",
       "option_set": "cpp",
+      "seed": "18646143",
       "source": "src/Game/Objects/Game/PlayerControlObject.cpp"
     },
     "33:145": {
@@ -328,12 +356,14 @@
       "kind": "source",
       "name": "Soldier.cpp",
       "option_set": "cpp",
+      "seed": "48417251",
       "source": "src/Game/Objects/Game/Soldier.cpp"
     },
     "33:1584": {
       "kind": "source",
       "name": "SoldierAnimation.cpp",
       "option_set": "cpp",
+      "seed": "14078058",
       "source": "src/Game/Objects/Game/SoldierAnimation.cpp"
     },
     "33:159": {
@@ -349,19 +379,9 @@
       "source": "src/Game/Objects/Game/SoldierTemplate.cpp"
     },
     "33:1630": {
-      "bodies": {
-        "33:54270": "slot_33_54270",
-        "33:61646": "slot_33_61646",
-        "33:65777": "slot_33_65777"
-      },
       "kind": "source",
       "name": "supplydepot.cpp",
-      "option_set": "streams",
-      "partial": {
-        "33:61646": "different",
-        "33:65777": "different"
-      },
-      "runtime": "33:34",
+      "option_set": "cpp",
       "source": "src/Game/Objects/Game/supplydepot.cpp"
     },
     "33:1637": {
@@ -440,6 +460,7 @@
       "kind": "source",
       "name": "Camera.cpp",
       "option_set": "cpp",
+      "seed": "61081851",
       "source": "src/Game/Objects/Base/Camera.cpp"
     },
     "33:177": {
@@ -464,6 +485,7 @@
       "kind": "source",
       "name": "FreeCamera.cpp",
       "option_set": "cpp",
+      "seed": "16169420",
       "source": "src/Game/Objects/Base/FreeCamera.cpp"
     },
     "33:1808": {
@@ -494,6 +516,7 @@
       "kind": "source",
       "name": "SimpleObjectTemplate.cpp",
       "option_set": "cpp",
+      "seed": "4870356o",
       "source": "src/Game/Objects/Base/SimpleObjectTemplate.cpp"
     },
     "33:185": {
@@ -519,6 +542,12 @@
       "name": "EffectProperties.cpp",
       "option_set": "cpp",
       "source": "src/Game/Objects/Fx/EffectProperties.cpp"
+    },
+    "33:1890": {
+      "kind": "source",
+      "name": "Emitter.cpp",
+      "option_set": "cpp",
+      "source": "src/Game/Objects/Fx/Emitter.cpp"
     },
     "33:1896": {
       "kind": "source",
@@ -548,6 +577,7 @@
       "kind": "source",
       "name": "Particle.cpp",
       "option_set": "cpp",
+      "seed": "5084204o",
       "source": "src/Game/Objects/Fx/Particle.cpp"
     },
     "33:1945": {
@@ -608,6 +638,7 @@
       "kind": "source",
       "name": "ArmorGLComp.cpp",
       "option_set": "cpp",
+      "seed": "700036ll",
       "source": "src/Game/Objects/GameLogicComp/ArmorGLComp.cpp"
     },
     "33:2032": {
@@ -788,6 +819,7 @@
       "kind": "source",
       "name": "GenericFireArm.cpp",
       "option_set": "cpp",
+      "seed": "92569473",
       "source": "src/Game/Objects/Weapons/GenericFireArm.cpp"
     },
     "33:2286": {
@@ -872,6 +904,7 @@
       "kind": "source",
       "name": "SpawnObjectFireComp.cpp",
       "option_set": "cpp",
+      "seed": "105342j1",
       "source": "src/Game/Objects/Weapons/FireComponents/SpawnObjectFireComp.cpp"
     },
     "33:2397": {
@@ -980,6 +1013,7 @@
       "kind": "source",
       "name": "StickyCollisionComp.cpp",
       "option_set": "cpp",
+      "seed": "78733559",
       "source": "src/Game/Objects/Projectiles/CollisionComponents/StickyCollisionComp.cpp"
     },
     "33:2545": {
@@ -1065,6 +1099,12 @@
       "name": "EngineTemplate.cpp",
       "option_set": "cpp",
       "source": "src/Game/Objects/EngineTemplate.cpp"
+    },
+    "33:2691": {
+      "kind": "source",
+      "name": "Floatingbundle.cpp",
+      "option_set": "cpp",
+      "source": "src/Game/Objects/Game/Floatingbundle.cpp"
     },
     "33:270": {
       "kind": "source",
@@ -1274,6 +1314,7 @@
       "kind": "source",
       "name": "SingletonServer.cpp",
       "option_set": "cpp",
+      "seed": "08906j3n",
       "source": "src/Game/SingletonServer.cpp"
     },
     "33:2972": {
@@ -1310,6 +1351,7 @@
       "kind": "source",
       "name": "Object.cpp",
       "option_set": "cpp",
+      "seed": "19601775",
       "source": "src/Scene/Object/Object.cpp"
     },
     "33:302": {
@@ -1354,6 +1396,12 @@
       "option_set": "cpp",
       "source": "src/Scene/Object/WorldObjTemplPortal/PortalEvent.cpp"
     },
+    "33:3099": {
+      "kind": "source",
+      "name": "PortalManager.cpp",
+      "option_set": "cpp",
+      "source": "src/Scene/Object/WorldObjTemplPortal/PortalManager.cpp"
+    },
     "33:3112": {
       "kind": "source",
       "name": "PortalPassing.cpp",
@@ -1388,6 +1436,7 @@
       "kind": "source",
       "name": "AnimationSystem.cpp",
       "option_set": "cpp",
+      "seed": "1666223j",
       "source": "src/Animation/BoneAnimation/AnimationSystem.cpp"
     },
     "33:3169": {
@@ -1406,6 +1455,7 @@
       "kind": "source",
       "name": "BundlePlayer.cpp",
       "option_set": "cpp",
+      "seed": "7554747l",
       "source": "src/Animation/BoneAnimation/BundlePlayer.cpp"
     },
     "33:3196": {
@@ -1424,6 +1474,7 @@
       "kind": "source",
       "name": "Trigger.cpp",
       "option_set": "cpp",
+      "seed": "80428600",
       "source": "src/Animation/BoneAnimation/Trigger.cpp"
     },
     "33:3273": {
@@ -1478,6 +1529,7 @@
       "kind": "source",
       "name": "PhysicsNode.cpp",
       "option_set": "cpp",
+      "seed": "63411178",
       "source": "src/Physics/PhysicsNode.cpp"
     },
     "33:34": {
@@ -1497,6 +1549,7 @@
       "kind": "source",
       "name": "PointPhysicsNode.cpp",
       "option_set": "cpp",
+      "seed": "70763340",
       "source": "src/Physics/PointPhysicsNode.cpp"
     },
     "33:343": {
@@ -1521,12 +1574,14 @@
       "kind": "source",
       "name": "SoldierPhysicsNode.cpp",
       "option_set": "cpp",
+      "seed": "1806077n",
       "source": "src/Physics/SoldierPhysicsNode.cpp"
     },
     "33:3605": {
       "kind": "source",
       "name": "SoldierResponse.cpp",
       "option_set": "cpp",
+      "seed": "93464731",
       "source": "src/Physics/SoldierResponse.cpp"
     },
     "33:3647": {
@@ -1539,6 +1594,7 @@
       "kind": "source",
       "name": "HeightmapCluster.cpp",
       "option_set": "cpp",
+      "seed": "9982694m",
       "source": "src/Physics/HeightmapCluster.cpp"
     },
     "33:3683": {
@@ -1569,12 +1625,14 @@
       "kind": "source",
       "name": "BspV8.cpp",
       "option_set": "cpp",
+      "seed": "1525965k",
       "source": "src/Physics/BspV8.cpp"
     },
     "33:3714": {
       "kind": "source",
       "name": "CollisionManager.cpp",
       "option_set": "cpp",
+      "seed": "54480mj9",
       "source": "src/Physics/CollisionManager.cpp"
     },
     "33:3732": {
@@ -1587,6 +1645,7 @@
       "kind": "source",
       "name": "CollisionMeshTemplate.cpp",
       "option_set": "cpp",
+      "seed": "85790202",
       "source": "src/Physics/CollisionMeshTemplate.cpp"
     },
     "33:3781": {
@@ -1595,17 +1654,41 @@
       "option_set": "cpp",
       "source": "src/Core/TrueRandom.cpp"
     },
+    "33:3784": {
+      "kind": "source",
+      "name": "BoundingBox.cpp",
+      "option_set": "cpp",
+      "source": "src/IO/Stream/BoundingBox.cpp"
+    },
+    "33:3794": {
+      "kind": "source",
+      "name": "Frustum.cpp",
+      "option_set": "cpp",
+      "source": "src/Math/Frustum.cpp"
+    },
     "33:3799": {
       "kind": "source",
       "name": "Intersect.cpp",
       "option_set": "cpp",
       "source": "src/Math/Intersect.cpp"
     },
+    "33:3804": {
+      "kind": "source",
+      "name": "LocalBoundingBox.cpp",
+      "option_set": "cpp",
+      "source": "src/Math/LocalBoundingBox.cpp"
+    },
     "33:3809": {
       "kind": "source",
       "name": "Mat3.cpp",
       "option_set": "cpp",
       "source": "src/Math/Mat3.cpp"
+    },
+    "33:3814": {
+      "kind": "source",
+      "name": "Mat4.cpp",
+      "option_set": "cpp",
+      "source": "src/Math/Mat4.cpp"
     },
     "33:3825": {
       "kind": "source",
@@ -1624,6 +1707,12 @@
       "name": "MissileInitEvent.cpp",
       "option_set": "cpp",
       "source": "src/Game/GameEvents/MissileInitEvent.cpp"
+    },
+    "33:3851": {
+      "kind": "source",
+      "name": "Vec3.cpp",
+      "option_set": "cpp",
+      "source": "src/Math/Vec3.cpp"
     },
     "33:3860": {
       "kind": "source",
@@ -1689,6 +1778,7 @@
       "kind": "source",
       "name": "Registry.cpp",
       "option_set": "cpp",
+      "seed": "5552533n",
       "source": "src/Core/Registry.cpp"
     },
     "33:3921": {
@@ -1703,10 +1793,17 @@
       "option_set": "cpp",
       "source": "src/Game/Main/StatsMonitor.cpp"
     },
+    "33:3937": {
+      "kind": "source",
+      "name": "StringToArray.cpp",
+      "option_set": "cpp",
+      "source": "src/Core/StringToArray.cpp"
+    },
     "33:3946": {
       "kind": "source",
       "name": "System.cpp",
       "option_set": "cpp",
+      "seed": "41643716",
       "source": "src/Core/System.cpp"
     },
     "33:3955": {
@@ -1743,6 +1840,7 @@
       "kind": "source",
       "name": "BfSound.cpp",
       "option_set": "cpp",
+      "seed": "91206638",
       "source": "src/Sound/BfSound.cpp"
     },
     "33:409": {
@@ -1793,6 +1891,12 @@
       "option_set": "cpp",
       "source": "src/Game/GameEvents/RadioMessageEvent.cpp"
     },
+    "33:4162": {
+      "kind": "source",
+      "name": "AIPlayer.cpp",
+      "option_set": "cpp",
+      "source": "src/AI/AIInterface/BFKnowledge/AIPlayer.cpp"
+    },
     "33:4170": {
       "kind": "source",
       "name": "BFCollisionHandler.cpp",
@@ -1829,6 +1933,12 @@
       "option_set": "cpp",
       "source": "src/AI/AIInterface/BFKnowledge/BFRadioComm.cpp"
     },
+    "33:4207": {
+      "kind": "source",
+      "name": "BFTerrain.cpp",
+      "option_set": "cpp",
+      "source": "src/AI/AIInterface/BFKnowledge/BFTerrain.cpp"
+    },
     "33:422": {
       "kind": "source",
       "name": "RankEvent.cpp",
@@ -1858,6 +1968,12 @@
       "name": "AITemplateArmament.cpp",
       "option_set": "cpp",
       "source": "src/AI/AIInterface/BFKnowledge/AITemplateArmament.cpp"
+    },
+    "33:4263": {
+      "kind": "source",
+      "name": "AIObjectControlInfo.cpp",
+      "option_set": "cpp",
+      "source": "src/AI/AIInterface/BFKnowledge/AIObjectControlInfo.cpp"
     },
     "33:4269": {
       "kind": "source",
@@ -1899,6 +2015,7 @@
       "kind": "source",
       "name": "AITemplateUnit.cpp",
       "option_set": "cpp",
+      "seed": "80007088",
       "source": "src/AI/AIInterface/BFKnowledge/AITemplateUnit.cpp"
     },
     "33:4321": {
@@ -2027,17 +2144,35 @@
       "option_set": "cpp",
       "source": "src/AI/AIInterface/BFKnowledge/AIPlayerFactory.cpp"
     },
+    "33:4459": {
+      "kind": "source",
+      "name": "DebugRenderer.cpp",
+      "option_set": "cpp",
+      "source": "src/AI/AIInterface/BFKnowledge/DebugRenderer.cpp"
+    },
     "33:4471": {
       "kind": "source",
       "name": "AIEventListener.cpp",
       "option_set": "cpp",
       "source": "src/AI/AIInterface/Main/AIEventListener.cpp"
     },
+    "33:4481": {
+      "kind": "source",
+      "name": "BitStream.cpp",
+      "option_set": "cpp",
+      "source": "src/IO/BitStream.cpp"
+    },
     "33:4486": {
       "kind": "source",
       "name": "ChecksumContext.cpp",
       "option_set": "cpp",
       "source": "src/IO/ChecksumContext.cpp"
+    },
+    "33:4489": {
+      "kind": "source",
+      "name": "Crc32.cpp",
+      "option_set": "cpp",
+      "source": "src/IO/File/Crc32.cpp"
     },
     "33:4499": {
       "kind": "source",
@@ -2141,6 +2276,12 @@
       "option_set": "cpp",
       "source": "src/IO/Console/Parser.cpp"
     },
+    "33:4569": {
+      "kind": "source",
+      "name": "Wrapper.cpp",
+      "option_set": "cpp",
+      "source": "src/IO/Console/Wrapper.cpp"
+    },
     "33:4574": {
       "kind": "source",
       "name": "ExcelLexicon.cpp",
@@ -2207,6 +2348,12 @@
       "option_set": "cpp",
       "source": "src/IO/Network/ProtocolLayer/PacketQueue.cpp"
     },
+    "33:4648": {
+      "kind": "source",
+      "name": "SWConnection.cpp",
+      "option_set": "cpp",
+      "source": "src/IO/Network/ProtocolLayer/SWConnection.cpp"
+    },
     "33:4654": {
       "kind": "source",
       "name": "SocketManager.cpp",
@@ -2241,6 +2388,7 @@
       "kind": "source",
       "name": "FileManager.cpp",
       "option_set": "cpp",
+      "seed": "55812176",
       "source": "src/IO/File/FileManager.cpp"
     },
     "33:4677": {
@@ -2301,6 +2449,7 @@
       "kind": "source",
       "name": "UnixFileSystem.cpp",
       "option_set": "cpp",
+      "seed": "00386451",
       "source": "src/IO/File/UnixFileSystem.cpp"
     },
     "33:4745": {
@@ -2381,6 +2530,12 @@
       "option_set": "c",
       "source": "src/External/GameSpy/ghttp/ghttpCommon.c"
     },
+    "33:5045": {
+      "kind": "source",
+      "name": "ghttpConnection.c",
+      "option_set": "c",
+      "source": "src/External/GameSpy/ghttp/ghttpConnection.c"
+    },
     "33:5054": {
       "kind": "source",
       "name": "ghttpMain.c",
@@ -2398,6 +2553,13 @@
       "name": "ghttpProcess.c",
       "option_set": "c",
       "source": "src/External/GameSpy/ghttp/ghttpProcess.c"
+    },
+    "33:51": {
+      "kind": "source",
+      "name": "CallStack.cpp",
+      "option_set": "cpp",
+      "seed": "90054001",
+      "source": "src/Memory/CallStack.cpp"
     },
     "33:5100": {
       "kind": "source",
@@ -2585,6 +2747,12 @@
       "option_set": "c",
       "source": "src/External/GameSpy/common/gsAssert.c"
     },
+    "33:5394": {
+      "kind": "source",
+      "name": "gsAvailable.c",
+      "option_set": "c",
+      "source": "src/External/GameSpy/common/gsAvailable.c"
+    },
     "33:5401": {
       "kind": "source",
       "name": "gsLargeInt.c",
@@ -2596,6 +2764,12 @@
       "name": "VerifyPlayerTeamEvent.cpp",
       "option_set": "cpp",
       "source": "src/Game/GameEvents/VerifyPlayerTeamEvent.cpp"
+    },
+    "33:5414": {
+      "kind": "source",
+      "name": "gsMemory.c",
+      "option_set": "c",
+      "source": "src/External/GameSpy/common/gsMemory.c"
     },
     "33:5417": {
       "kind": "source",
@@ -2661,6 +2835,7 @@
       "kind": "source",
       "name": "Memory.cpp",
       "option_set": "cpp",
+      "seed": "67170k61",
       "source": "src/Memory/Memory.cpp"
     },
     "33:571": {
@@ -2691,12 +2866,14 @@
       "kind": "source",
       "name": "ModuleScoreSystem.cpp",
       "option_set": "cpp",
+      "seed": "64714020",
       "source": "src/Game/GameLogic/ScoreSystem/ModuleScoreSystem.cpp"
     },
     "33:6053": {
       "kind": "source",
       "name": "ModuleMaterialSystem.cpp",
       "option_set": "cpp",
+      "seed": "2155815m",
       "source": "src/Game/GameLogic/MaterialSystem/ModuleMaterialSystem.cpp"
     },
     "33:608": {
@@ -2727,6 +2904,7 @@
       "kind": "source",
       "name": "GameEventManager.cpp",
       "option_set": "cpp",
+      "seed": "08471297",
       "source": "src/Game/Common/GameEventManager.cpp"
     },
     "33:651": {
@@ -2763,6 +2941,7 @@
       "kind": "source",
       "name": "GameServer.cpp",
       "option_set": "cpp",
+      "seed": "36633309",
       "source": "src/Game/GameServer/GameServer.cpp"
     },
     "33:701": {
@@ -2793,7 +2972,15 @@
       "kind": "source",
       "name": "ServerQueryCache.cpp",
       "option_set": "cpp",
+      "seed": "53680103",
       "source": "src/Game/MatchMaking/Server/ServerQueryCache.cpp"
+    },
+    "33:7456": {
+      "kind": "source",
+      "name": "ModuleWorldObjTemplBase.cpp",
+      "option_set": "cpp",
+      "seed": "68068732",
+      "source": "src/Game/Objects/Base/ModuleWorldObjTemplBase.cpp"
     },
     "33:755": {
       "kind": "source",
@@ -2812,6 +2999,13 @@
       "name": "GameLogic.cpp",
       "option_set": "cpp",
       "source": "src/Game/GameLogic/GameLogic.cpp"
+    },
+    "33:7872": {
+      "kind": "source",
+      "name": "ModuleWorldObjTemplFx.cpp",
+      "option_set": "cpp",
+      "seed": "05906570",
+      "source": "src/Game/Objects/Fx/ModuleWorldObjTemplFx.cpp"
     },
     "33:79": {
       "kind": "source",
@@ -2853,6 +3047,7 @@
       "kind": "source",
       "name": "ModuleGameLogicComp.cpp",
       "option_set": "cpp",
+      "seed": "80222542",
       "source": "src/Game/Objects/GameLogicComp/ModuleGameLogicComp.cpp"
     },
     "33:857": {
@@ -2865,6 +3060,7 @@
       "kind": "source",
       "name": "ModuleHudComp.cpp",
       "option_set": "cpp",
+      "seed": "0455861l",
       "source": "src/Game/Objects/HudComp/ModuleHudComp.cpp"
     },
     "33:866": {
@@ -2883,6 +3079,7 @@
       "kind": "source",
       "name": "ModuleWorldObjTemplVehicle.cpp",
       "option_set": "cpp",
+      "seed": "40436430",
       "source": "src/Game/Objects/Vehicle/ModuleWorldObjTemplVehicle.cpp"
     },
     "33:890": {
@@ -2955,6 +3152,7 @@
       "kind": "source",
       "name": "ModuleToolObject.cpp",
       "option_set": "cpp",
+      "seed": "14380782",
       "source": "src/Scene/Object/ToolObject/ModuleToolObject.cpp"
     },
     "33:958": {
@@ -2969,6 +3167,12 @@
       "option_set": "cpp",
       "source": "src/Game/GameServer/VoipServerConnection.cpp"
     },
+    "33:97": {
+      "kind": "source",
+      "name": "EndOfRoundInfo.cpp",
+      "option_set": "cpp",
+      "source": "src/Game/EndOfRoundInfo.cpp"
+    },
     "33:974": {
       "kind": "source",
       "name": "VoipServerInternal.cpp",
@@ -2979,6 +3183,7 @@
       "kind": "source",
       "name": "ModuleBoneAnimation.cpp",
       "option_set": "cpp",
+      "seed": "20397605",
       "source": "src/Animation/BoneAnimation/ModuleBoneAnimation.cpp"
     },
     "33:975": {

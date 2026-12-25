@@ -1,0 +1,13 @@
+{
+  "edits": [
+    {
+      "new": "int GEContentCheck = 46;\n",
+      "old": "namespace {\n \nconst int GEContentCheck = 46;\n\n \n}  \n"
+    },
+    {
+      "new": "    stream->readBits(m_levelHash,   HASH_SIZE * 8);\n\n    if (stream->hasError())\n    {\n        stream->clearError();\n        return false;\n    }\n    return true;\n}\n",
+      "old": "    stream->readBits(m_levelHash,   HASH_SIZE * 8);\n\n    if (!stream->hasError())\n        return true;\n    stream->clearError();\n    return false;\n}\n"
+    }
+  ],
+  "version": 1
+}

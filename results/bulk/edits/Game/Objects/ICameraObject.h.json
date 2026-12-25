@@ -1,0 +1,9 @@
+{
+  "edits": [
+    {
+      "new": "",
+      "old": "protected:\n    ~ICameraObject() {}\n"
+    }
+  ],
+  "version": 1
+}

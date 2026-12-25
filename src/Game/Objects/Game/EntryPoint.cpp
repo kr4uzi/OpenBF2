@@ -23,7 +23,7 @@ EntryPoint::EntryPoint(const EntryPointTemplate* objectTemplate)
 
  
 EntryPoint::~EntryPoint()
-/* RECON: different 33:28831 33:43046 33:66411 */ {
+{
 }
 
  

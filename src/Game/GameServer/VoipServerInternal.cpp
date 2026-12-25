@@ -30,11 +30,6 @@ void VoipServerInternalHookThread::init(BF2VoipServer::CBF2VoipServer* server, M
     m_mutex = mutex;
 }
 
-void VoipServerInternalHookThread::requestStop()
-/* RECON: unverified */ {
-    m_stopFlag = true;
-}
-
  
  
 void VoipServerInternalHookThread::run()
@@ -68,15 +63,15 @@ VoipServerInternal::~VoipServerInternal()
  
 void VoipServerInternal::Start(const std::string& password, unsigned int port)
 /* RECON: different 33:37074 */ {
-    int instanceId = -1;
     m_server.Initialize(false);
+    int instanceId = -1;
     m_server.CreateInstance(port, password, instanceId);
     m_hookThread.init(&m_server, &m_mutex);
     m_hookThread.start(0, Thread::Priority_AboveNormal);
 }
 
 void VoipServerInternal::Stop()
-/* RECON: different 33:58604 */ {
+{
     m_mutex.lock();
     m_hookThread.requestStop();
     m_mutex.unlock();

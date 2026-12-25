@@ -15,6 +15,14 @@
     {
       "new": "    std::map<uint64_t, Award>::iterator it;\n    for (it = m_awards.begin(); it != m_awards.end(); ++it)\n        if (id == it->second.id && compareIgnoreCase(it->second.mod.c_str(), mod.c_str()) == 0)\n",
       "old": "    for (__typeof__(m_awards.begin()) it = m_awards.begin(); it != m_awards.end(); ++it)\n        if (it->second.id == id && compareIgnoreCase(it->second.mod.c_str(), mod.c_str()) == 0)\n"
+    },
+    {
+      "new": "    std::map<uint64_t, Award>::const_iterator it;\n    for (it = m_awards.begin(); it != m_awards.end(); ++it)\n",
+      "old": "    std::map<uint64_t, Award>::iterator it;\n    for (it = m_awards.begin(); it != m_awards.end(); ++it)\n"
+    },
+    {
+      "new": "static uint64_t getId(const IPlayerAwards::Award& award)\n",
+      "old": "uint64_t getId(const IPlayerAwards::Award& award)\n"
     }
   ],
   "version": 1

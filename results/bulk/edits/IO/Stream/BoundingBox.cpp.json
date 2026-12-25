@@ -1,0 +1,13 @@
+{
+  "edits": [
+    {
+      "new": "        a[i] = Vec3((corner.x - m_corners[0].x) * 0.5f,\n                    (corner.y - m_corners[0].y) * 0.5f,\n                    (corner.z - m_corners[0].z) * 0.5f);\n",
+      "old": "        a[i] = {(corner.x - m_corners[0].x) * 0.5f,\n                (corner.y - m_corners[0].y) * 0.5f,\n                (corner.z - m_corners[0].z) * 0.5f};\n"
+    },
+    {
+      "new": "        b[i] = Vec3((corner.x - other.m_corners[0].x) * 0.5f,\n                    (corner.y - other.m_corners[0].y) * 0.5f,\n                    (corner.z - other.m_corners[0].z) * 0.5f);\n",
+      "old": "        b[i] = {(corner.x - other.m_corners[0].x) * 0.5f,\n                (corner.y - other.m_corners[0].y) * 0.5f,\n                (corner.z - other.m_corners[0].z) * 0.5f};\n"
+    }
+  ],
+  "version": 1
+}

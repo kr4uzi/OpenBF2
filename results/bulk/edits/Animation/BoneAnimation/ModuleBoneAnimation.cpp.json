@@ -1,0 +1,37 @@
+{
+  "edits": [
+    {
+      "new": "static anim::CameraSpring* getActiveCameraSpring()\n",
+      "old": "anim::CameraSpring* getActiveCameraSpring()\n"
+    },
+    {
+      "new": "static anim::BundleManager* getActiveBundleManager()\n",
+      "old": "anim::BundleManager* getActiveBundleManager()\n"
+    },
+    {
+      "new": "static anim::TriggerManager* getActiveTriggerManager()\n",
+      "old": "anim::TriggerManager* getActiveTriggerManager()\n"
+    },
+    {
+      "new": "static anim::ValueHolder* getActiveValueHolder()\n",
+      "old": "anim::ValueHolder* getActiveValueHolder()\n"
+    },
+    {
+      "new": "static anim::Bundle* getActiveBundle()\n",
+      "old": "anim::Bundle* getActiveBundle()\n"
+    },
+    {
+      "new": "static anim::Trigger* getActiveTrigger(anim::Trigger::TriggerType type)\n",
+      "old": "anim::Trigger* getActiveTrigger(anim::Trigger::TriggerType type)\n"
+    },
+    {
+      "new": "static anim::AnimationManager* getActiveAnimationManager()\n",
+      "old": "anim::AnimationManager* getActiveAnimationManager()\n"
+    },
+    {
+      "new": "static anim::BoneAnimation* getActiveAnimation()\n",
+      "old": "anim::BoneAnimation* getActiveAnimation()\n"
+    }
+  ],
+  "version": 1
+}

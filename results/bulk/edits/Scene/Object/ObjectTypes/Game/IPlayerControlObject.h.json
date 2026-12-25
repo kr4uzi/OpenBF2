@@ -1,0 +1,9 @@
+{
+  "edits": [
+    {
+      "new": "",
+      "old": "protected:\n    ~IPlayerControlObject() {}                        \n"
+    }
+  ],
+  "version": 1
+}

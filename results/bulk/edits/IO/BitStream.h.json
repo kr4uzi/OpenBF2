@@ -15,6 +15,14 @@
     {
       "new": "class BitStream\n{\npublic:\n    int getErrorStatus() const { return m_errorCode; }\n",
       "old": "class BitStream\n{\npublic:\n"
+    },
+    {
+      "new": "    template <class T>\n    void readValue(T& value, unsigned int bits)\n    {\n        readBits(&value, bits);\n    }\n\n    void readShort(unsigned short& value)\n    {\n",
+      "old": "    void readShort(unsigned short& value)\n    {\n"
+    },
+    {
+      "new": "#include <vector>\n#include <string>\n#include \"../Math/Quat.h\"\n",
+      "old": "#include <vector>\n#include \"../Math/Quat.h\"\n"
     }
   ],
   "version": 1

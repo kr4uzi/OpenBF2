@@ -1,4 +1,4 @@
-/* RECON: partial */ #line 1 "Game/Persistence/IPlayerStats.h"
+#line 1 "Game/Persistence/IPlayerStats.h"
  
  
  
@@ -26,8 +26,6 @@ public:
     virtual std::string getKeyValue(unsigned int mapIndex,
                                     const std::string& key) = 0;             
 
-protected:
-    ~IPlayerStats() /* RECON: unverified */ {}
 };
 
 }  

@@ -7,6 +7,10 @@
     {
       "new": "    friend class WarningHudComp;\n\n    volatile int m_refCount;\n",
       "old": "    friend class WarningHudComp;\n\n    int m_refCount;\n"
+    },
+    {
+      "new": "",
+      "old": "protected:\n    ~IWarningHudComp() {}\n"
     }
   ],
   "version": 1

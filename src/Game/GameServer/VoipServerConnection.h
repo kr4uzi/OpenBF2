@@ -60,12 +60,13 @@ public:
     int           m_infoDword4410;                  
     std::ofstream* m_routingLog4414;                
                                                     
-    std::string   m_sharedSecret;                   
-                                                    
-    unsigned int  m_textCount;                      
-    char          m_textBuffer[100];                
-    unsigned int  m_versionCount;                   
-    char          m_versionBuffer[100];             
+    static std::string   m_sharedSecret;
+    static unsigned int  m_textCount;
+    static char          m_textBuffer[100];
+    static unsigned int  m_versionCount;
+    static char          m_versionBuffer[100];
+
+    static VoipServerConnection* _instance;
 
      
      

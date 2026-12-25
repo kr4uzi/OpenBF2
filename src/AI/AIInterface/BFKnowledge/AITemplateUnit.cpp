@@ -34,7 +34,7 @@ inline IAISettings* settings()
  
  
 io::PlayerInputMap pcoIdToPositionSelect(int pcoId)
-/* RECON: unverified */ {
+/* RECON: different 33:59916 */ {
     switch (pcoId)
     {
     case 0: return io::PIPositionSelect1;
@@ -95,7 +95,7 @@ IAIObjectPlugIn* AITemplateUnit::createPlugIn(IAIObject* object, AITemplate*  )
 
  
 void AITemplateUnit::initFromObject(world::IObject* object)
-/* RECON: different 33:25827 */ {
+/* RECON: unverified 33:25827 */ {
     if (m_initialized)
         return;
 

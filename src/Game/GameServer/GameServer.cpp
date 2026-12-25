@@ -2164,12 +2164,12 @@ class RadioMessageEW : public GameServer::IEventWrapper
 public:
     explicit RadioMessageEW(RadioMessageReceivedEvent* event) : m_event(event) /* RECON: unverified */ {}
      
-    virtual ~RadioMessageEW() /* RECON: unverified */ {}
-    virtual int getSenderId() /* RECON: unverified */ { return m_event->m_connectionId; }              
-    virtual int getChannel()  /* RECON: unverified */ { return m_event->m_channel; }                   
-    virtual int getFlags()    /* RECON: unverified */ { return m_event->m_field0F; }                   
+    virtual ~RadioMessageEW() {}
+    virtual int getSenderId() { return m_event->m_connectionId; }              
+    virtual int getChannel()  { return m_event->m_channel; }                   
+    virtual int getFlags()    { return m_event->m_field0F; }                   
     virtual void sendMessage(ServerConnection* connection)
-    /* RECON: unverified */ {
+    /* RECON: different 33:10535 */ {
         if (!connection)
             return;
         world::IPlayer* const player = connection->getPlayer();
@@ -2198,9 +2198,9 @@ class ServerRadioMessageEW : public RadioMessageEW
 public:
     explicit ServerRadioMessageEW(RadioMessageReceivedEvent* event) : RadioMessageEW(event) /* RECON: unverified */ {}
      
-    virtual ~ServerRadioMessageEW() /* RECON: unverified */ {}
+    virtual ~ServerRadioMessageEW() {}
     virtual void sendMessage(ServerConnection*)
-    /* RECON: unverified */ {
+    /* RECON: different 33:65533 */ {
         IGameServer* const serverInterface = game
             ? static_cast<IGameServer*>(game->queryInterface(IID_IGameServer))
             : 0;
@@ -2220,13 +2220,13 @@ class StringMessageEW : public GameServer::IEventWrapper
 public:
     explicit StringMessageEW(StringReceivedEvent* event) : m_event(event) /* RECON: unverified */ {}
      
-    virtual ~StringMessageEW() /* RECON: unverified */ {}
-    virtual int  getSenderId() /* RECON: unverified */ { return m_event->m_senderId; }               
-    virtual int  getTargetId() /* RECON: unverified */ { return m_event->m_targetId; }               
-    virtual int  getChannel()  /* RECON: unverified */ { return m_event->m_channel; }                
-    virtual int  getFlags()    /* RECON: unverified */ { return m_event->m_flags; }                  
+    virtual ~StringMessageEW() {}
+    virtual int  getSenderId() { return m_event->m_senderId; }               
+    virtual int  getTargetId() { return m_event->m_targetId; }               
+    virtual int  getChannel()  { return m_event->m_channel; }                
+    virtual int  getFlags()    { return m_event->m_flags; }                  
     virtual void sendMessage(ServerConnection* connection)
-    /* RECON: unverified */ {
+    /* RECON: different 33:34667 */ {
         const std::string text(reinterpret_cast<const char*>(m_event->m_message),
                                m_event->m_messageLength);
         connection->getStringManager()->enqueueString(                        
@@ -2243,9 +2243,9 @@ class ServerStringMessageEW : public StringMessageEW
 public:
     explicit ServerStringMessageEW(StringReceivedEvent* event) : StringMessageEW(event) /* RECON: unverified */ {}
      
-    virtual ~ServerStringMessageEW() /* RECON: unverified */ {}
+    virtual ~ServerStringMessageEW() {}
     virtual void sendMessage(ServerConnection*)
-    /* RECON: unverified */ {
+    /* RECON: different 33:65799 */ {
         const std::string text(reinterpret_cast<const char*>(m_event->m_message),
                                m_event->m_messageLength);
         Game* const theGame = game ? static_cast<Game*>(game) : 0;          
@@ -4786,29 +4786,10 @@ bool GameServer::useContentChecking()
 
 }  
 }  
-/* RECON: missing 33:10535 dice::hfe::_GLOBAL__N_Game_GameServer_GameServer.cppYG8bga::RadioMessageEW::sendMessage */
-/* RECON: missing 33:11030 dice::hfe::_GLOBAL__N_Game_GameServer_GameServer.cppYG8bga::StringMessageEW::getTargetId */
-/* RECON: missing 33:13168 dice::hfe::_GLOBAL__N_Game_GameServer_GameServer.cppYG8bga::StringMessageEW::~StringMessageEW */
-/* RECON: missing 33:14452 dice::hfe::_GLOBAL__N_Game_GameServer_GameServer.cppYG8bga::RadioMessageEW::getSenderId */
-/* RECON: missing 33:15442 dice::hfe::_GLOBAL__N_Game_GameServer_GameServer.cppYG8bga::ServerRadioMessageEW::~ServerRadioMessageEW */
-/* RECON: missing 33:15630 dice::hfe::_GLOBAL__N_Game_GameServer_GameServer.cppYG8bga::RadioMessageEW::getFlags */
 /* RECON: missing 33:15675 dice::hfe::python::buildArgs */
-/* RECON: missing 33:19081 dice::hfe::_GLOBAL__N_Game_GameServer_GameServer.cppYG8bga::ServerStringMessageEW::~ServerStringMessageEW */
 /* RECON: missing 33:21665 dice::hfe::python::buildArgs */
-/* RECON: missing 33:24393 dice::hfe::_GLOBAL__N_Game_GameServer_GameServer.cppYG8bga::RadioMessageEW::~RadioMessageEW */
 /* RECON: missing 33:31577 dice::hfe::python::buildArgs */
 /* RECON: missing 33:34237 dice::hfe::python::buildArgs */
-/* RECON: missing 33:34667 dice::hfe::_GLOBAL__N_Game_GameServer_GameServer.cppYG8bga::StringMessageEW::sendMessage */
-/* RECON: missing 33:35219 dice::hfe::_GLOBAL__N_Game_GameServer_GameServer.cppYG8bga::RadioMessageEW::getChannel */
-/* RECON: missing 33:36575 dice::hfe::_GLOBAL__N_Game_GameServer_GameServer.cppYG8bga::StringMessageEW::getSenderId */
-/* RECON: missing 33:36804 dice::hfe::_GLOBAL__N_Game_GameServer_GameServer.cppYG8bga::StringMessageEW::getChannel */
 /* RECON: missing 33:40524 dice::hfe::python::buildArgs */
-/* RECON: missing 33:43341 dice::hfe::_GLOBAL__N_Game_GameServer_GameServer.cppYG8bga::StringMessageEW::~StringMessageEW */
 /* RECON: missing 33:43931 _ZNSt10_List_baseIN4dice3hfe2io12StoredPacketENS1_15MallocAllocatorIS3_EEE7__clearEv */
 /* RECON: missing 33:47016 dice::hfe::python::buildArgs */
-/* RECON: missing 33:51284 dice::hfe::_GLOBAL__N_Game_GameServer_GameServer.cppYG8bga::RadioMessageEW::~RadioMessageEW */
-/* RECON: missing 33:57175 dice::hfe::_GLOBAL__N_Game_GameServer_GameServer.cppYG8bga::ServerStringMessageEW::~ServerStringMessageEW */
-/* RECON: missing 33:63172 dice::hfe::_GLOBAL__N_Game_GameServer_GameServer.cppYG8bga::ServerRadioMessageEW::~ServerRadioMessageEW */
-/* RECON: missing 33:63804 dice::hfe::_GLOBAL__N_Game_GameServer_GameServer.cppYG8bga::StringMessageEW::getFlags */
-/* RECON: missing 33:65533 dice::hfe::_GLOBAL__N_Game_GameServer_GameServer.cppYG8bga::ServerRadioMessageEW::sendMessage */
-/* RECON: missing 33:65799 dice::hfe::_GLOBAL__N_Game_GameServer_GameServer.cppYG8bga::ServerStringMessageEW::sendMessage */

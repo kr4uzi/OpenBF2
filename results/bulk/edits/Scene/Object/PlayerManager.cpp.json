@@ -59,6 +59,26 @@
     {
       "new": "    for (std::list<IPlayer*>::iterator it = m_players.begin(); it != m_players.end(); ++it)\n    {\n        IPlayer* player = *it;\n        if (player->getProfileId() == profileId)                                      \n",
       "old": "    for (std::list<IPlayer*>::const_iterator it = m_players.begin(); it != m_players.end(); ++it)\n    {\n        IPlayer* player = *it;\n        if (player->getProfileId() == profileId)                                      \n"
+    },
+    {
+      "new": "    std::map<int, IPlayer*>::iterator it;\n    it = m_playersById.find(id);\n    if (it == m_playersById.end())\n        return 0;\n    return it->second;\n",
+      "old": "    std::map<int, IPlayer*>::const_iterator it = m_playersById.find(id);\n    if (it == m_playersById.end())\n        return 0;\n    return it->second;\n"
+    },
+    {
+      "new": "    std::map<int, IPlayer*>::iterator byId;\n    byId = m_playersById.find(id);\n    if (byId == m_playersById.end())\n        return;\n    m_playersById.erase(byId);\n}\n",
+      "old": "    std::map<int, IPlayer*>::iterator byId = m_playersById.find(id);\n    if (byId == m_playersById.end())\n        return;\n    m_playersById.erase(byId);\n}\n"
+    },
+    {
+      "new": "    delete g_pPersistentExplosionEffectManager;            \n    g_pPersistentExplosionEffectManager = 0;\n",
+      "old": "    delete explosionEffectManager;            \n    explosionEffectManager = 0;\n"
+    },
+    {
+      "new": "extern CPersistentExplosionEffectManager* g_pPersistentExplosionEffectManager;\n",
+      "old": "extern CPersistentExplosionEffectManager* explosionEffectManager;\n"
+    },
+    {
+      "new": "    Player* player = new Player(playerId, world::g_pPersistentExplosionEffectManager);\n",
+      "old": "    Player* player = new Player(playerId, world::explosionEffectManager);\n"
     }
   ],
   "version": 1

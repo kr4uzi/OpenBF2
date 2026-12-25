@@ -1,0 +1,9 @@
+{
+  "edits": [
+    {
+      "new": "",
+      "old": "protected:\n    ~ITerrainEditable() {}                     \n"
+    }
+  ],
+  "version": 1
+}

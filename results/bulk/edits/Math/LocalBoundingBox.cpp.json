@@ -1,0 +1,25 @@
+{
+  "edits": [
+    {
+      "new": "#endif\n    return result;\n}\n\nfloat add(float x, float y)\n{\n    return x + y;\n}\n\nfloat product(float x, float y)\n{\n    return x * y;\n}\n\nfloat worldLane(const float* m, const float* c, int lane)\n{\n    const float x = m[lane] * c[0];\n    const float y = m[lane + 4] * c[1];\n    const float z = m[lane + 8] * c[2];\n    return (lane == 1 ? (x + y) + z : add(z, y + x)) + m[lane + 12];\n}\n\nfloat dotLane(const float* m, const float* d, int column)\n{\n    return m[4 * column + 1] * d[1] + m[4 * column] * d[0] + m[4 * column + 2] * d[2];\n}\n\nfloat magnitude(float v, bool storedSigned)\n{\n#if defined(BF2_IMAGE_AIDLL)\n    if (!storedSigned) return fabsf(v);\n#endif\n    if (storedSigned) return (std::fabs(((float)(v))));\n#if defined(BF2X87_SOFT_EXTENDED)\n    const float absolute=fabsf(v);\n#else\n    volatile float absolute=fabsf(v);\n#endif\n    return (((float)(absolute)));\n}\n",
+      "old": "#endif\n    return result;\n}\n"
+    },
+    {
+      "new": "    float awx=((float)((((A[0]))*(ac[0]))));\n",
+      "old": "    const auto worldLane=[](const float* m,const float* c,int lane) {\n        const float x=(((m[lane]))*(c[0])),y=(((m[lane+4]))*(c[1])),z=(((m[lane+8]))*(c[2]));\n        return ((lane==1?((((x)+(y)))+(z)):add(z,((y)+(x))))+((m[lane+12])));\n    };\n    float awx=((float)((((A[0]))*(ac[0]))));\n"
+    },
+    {
+      "new": "    for (int i=0;i<3;++i) {\n",
+      "old": "    const auto dotLane=[&](const float* m,int column) {\n        return (((((((m[4*column+1]))*((d[1]))))+((((m[4*column]))*((d[0]))))))+((((m[4*column+2]))*((d[2])))));\n    };\n    const auto magnitude=[](float v,bool storedSigned) {\n#if defined(BF2_IMAGE_AIDLL)\n        if (!storedSigned) return fabsf(v);\n#endif\n        if (storedSigned) return (std::fabs(((float)(v))));\n#if defined(BF2X87_SOFT_EXTENDED)\n        const float absolute=fabsf(v);\n#else\n         \n        volatile float absolute=fabsf(v);\n#endif\n        return (((float)(absolute)));\n    };\n    for (int i=0;i<3;++i) {\n"
+    },
+    {
+      "new": "        const float value=dotLane(A,d,i); t[i]=((float)(value));\n",
+      "old": "        const float value=dotLane(A,i); t[i]=((float)(value));\n"
+    },
+    {
+      "new": "    for (int j=0;j<3;++j) {\n",
+      "old": "    const auto product=[](float x,float y) { return (((x))*((y))); };\n    for (int j=0;j<3;++j) {\n"
+    }
+  ],
+  "version": 1
+}

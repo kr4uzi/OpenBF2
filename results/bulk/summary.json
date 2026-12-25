@@ -1,27 +1,27 @@
 {
   "by_source": {
     "console": {
-      "bytes": 288571,
-      "functions": 4007
+      "bytes": 887478,
+      "functions": 8525
     },
     "landed": {
-      "bytes": 2622,
-      "functions": 20
+      "bytes": 103,
+      "functions": 2
     },
     "reference": {
-      "bytes": 619086,
-      "functions": 10536
+      "bytes": 675225,
+      "functions": 11258
     }
   },
-  "code_bytes_emitted": 4475612,
-  "code_bytes_equal_unverified": 210046,
-  "code_bytes_exact": 910279,
-  "code_bytes_near": 560475,
+  "code_bytes_emitted": 5396453,
+  "code_bytes_equal_unverified": 49029,
+  "code_bytes_exact": 1562806,
+  "code_bytes_near": 410040,
   "code_bytes_total": 8281113,
-  "functions_emitted": 23378,
-  "functions_equal_unverified": 855,
-  "functions_exact": 14563,
-  "functions_near": 2208,
+  "functions_emitted": 29158,
+  "functions_equal_unverified": 392,
+  "functions_exact": 19785,
+  "functions_near": 1818,
   "functions_total": 48726,
   "judge_sha256": "0ac4c504404d30e7492889fb0cf4cb8e68320286b1cb54c99082808e73aa188c",
   "profile_sha256": "b1ce54b3ba0bc5057df67f8998f3a4cd8a227b3e00dadea2a8ab0746704f962d",
@@ -30,14 +30,14 @@
   "stale_edits": {},
   "units": {
     "console": {
-      "ok": 4
+      "ok": 13
     },
     "landed": {
-      "ok": 2
+      "ok": 1
     },
     "reference": {
-      "failed": 29,
-      "ok": 550
+      "failed": 12,
+      "ok": 571
     }
   },
   "version": 1

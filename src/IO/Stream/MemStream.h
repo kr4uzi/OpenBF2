@@ -23,8 +23,6 @@ public:
     virtual bool isCompleted()                                          = 0;    
     virtual bool wait(int)                                              = 0;    
 
-protected:
-    ~IAsyncResult() /* RECON: unverified */ {}
 };
 
  
@@ -38,7 +36,7 @@ public:
     virtual void addRef()  /* RECON: different 33:36846 */ { ++m_refCount; }
     virtual int  getRef()  { return m_refCount; }
     virtual int  release()
-    /* RECON: different 33:60300 */ {
+    {
         const int remaining = --m_refCount;
         if (remaining == 0)
             delete this;
@@ -74,8 +72,6 @@ public:
                                      unsigned int n)                    = 0;    
     virtual unsigned int  endWrite(IAsyncResult*)                       = 0;    
 
-protected:
-    ~IAsyncStream() /* RECON: unverified */ {}
 };
 
  
@@ -84,8 +80,6 @@ class IMemMapStream : public INonlinearStream
 public:
     virtual void* getPtr()                                              = 0;    
 
-protected:
-    ~IMemMapStream() /* RECON: unverified */ {}
 };
 
 class IMemStream : public IMemMapStream
@@ -96,8 +90,6 @@ public:
     virtual void         setSizeLimit(unsigned int)                     = 0;    
     virtual unsigned int getSizeLimit()                                 = 0;    
 
-protected:
-    ~IMemStream() /* RECON: unverified */ {}
 };
 
  

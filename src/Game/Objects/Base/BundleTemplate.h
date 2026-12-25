@@ -31,8 +31,6 @@ public:
     virtual const Mat4& getTransformation(int) const = 0;                      
     virtual void renameChildTemplate(const std::string&, const std::string&) = 0;  
 
-protected:
-    ~IBundleTemplate() /* RECON: unverified */ {}
 };
 
 class BundleTemplate : public SimpleObjectTemplate, public IBundleTemplate

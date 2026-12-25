@@ -81,9 +81,9 @@ int designatedTargetGetPlayerId(IObject* target)
 }
 }  
 
-void fillKilledByData(KilledByData& data, IPlayer* killer, IPlayer* victim, IObject* weapon,
+static void fillKilledByData(KilledByData& data, IPlayer* killer, IPlayer* victim, IObject* weapon,
                       IObject* vehicle, IArmorGLComp* armor, int material, bool vehicleKill)
-/* RECON: unverified 33:817 */ {
+/* RECON: different 33:817 */ {
     data.victimPlayerId = static_cast<unsigned char>(victim->getId());             
     data.field04 = static_cast<unsigned short>(material);
     if (killer)

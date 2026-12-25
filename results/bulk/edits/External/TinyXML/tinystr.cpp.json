@@ -3,6 +3,10 @@
     {
       "new": "\t\treturn ( strcmp( cstring, compare.cstring ) == 0 );\n \t}\n\treturn false;\n",
       "old": "\t\treturn ( strcmp( cstring, compare.cstring ) == 0 );\n \t}\n\telse if ( length() == 0 && compare.length() == 0 )\n\t{\n\t\treturn true;\n\t}\n\treturn false;\n"
+    },
+    {
+      "new": "void TiXmlString::append( const char* str, int len )\n",
+      "old": "void TiXmlString::append( const char* str, size_t len )\n"
     }
   ],
   "version": 1

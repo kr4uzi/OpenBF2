@@ -61,7 +61,7 @@ IObject* getNextChild(IResponsePhysics* response);
 
  
 
-ObjectManager* Object::mObjectManager = 0;
+
 
 namespace {
 
@@ -74,7 +74,7 @@ Fn objectRawSlot(void* object, unsigned int byteOffset)
 #endif
 
 void setResponseCacheToDirty(IObject* object)
-/* RECON: unverified */ {
+/* RECON: different 33:60261 */ {
     if (!object_detail::LayoutAccess::responsePhysics(object))
         return;
 
@@ -88,7 +88,7 @@ void setResponseCacheToDirty(IObject* object)
 }
 
 void setTransformationIsDirty(IObject* object)
-/* RECON: unverified */ {
+/* RECON: different 33:53485 */ {
     if (!object)
         return;
 
@@ -105,7 +105,7 @@ void setTransformationIsDirty(IObject* object)
 
  
 void transformationWasUpdated(IObject* object)
-/* RECON: unverified */ {
+/* RECON: unverified 33:62594 */ {
     setTransformationIsDirty(object);
     if (!object_detail::LayoutAccess::parent(object))
         objectManager->refreshGridObject(object);
@@ -191,7 +191,7 @@ void mergeBoundingEndpoints(LocalBoundingBox*& box, const Vec3& minimum, const V
 
  
 void uf_recurseHelper(IObject* object, unsigned int set, unsigned int clear)
-/* RECON: unverified */ {
+{
     for (IObject* child = object->getChild(); child;
          child = object_detail::LayoutAccess::sibling(child))
     {
@@ -202,14 +202,14 @@ void uf_recurseHelper(IObject* object, unsigned int set, unsigned int clear)
 
  
 void uf_childrenHelper(IObject* object, unsigned int set, unsigned int clear)
-/* RECON: unverified */ {
+{
     for (IObject* child = object->getChild(); child;
          child = object_detail::LayoutAccess::sibling(child))
         child->updateFlags(set, clear);
 }
 
 void findAllChildren(IObject* object, std::vector<IObject*>& children)
-/* RECON: unverified */ {
+{
     if (!object)
         return;
     children.push_back(object);
@@ -218,7 +218,7 @@ void findAllChildren(IObject* object, std::vector<IObject*>& children)
 }
 
 void setDisableFlagHasChanged(IObject* object, bool disabled)
-/* RECON: unverified */ {
+/* RECON: unverified 33:55545 */ {
     if ((object_detail::LayoutAccess::flags(object) & 0x01000000u) != 0)
         objectManager->refreshGridObject(object);
     setBoundRadiusIsDirty(object);
@@ -241,6 +241,8 @@ void setDisableFlagHasChanged(IObject* object, bool disabled)
 }
 
 }  
+
+ObjectManager* Object::mObjectManager = 0;
 
 IObject* getRootParent(const IObject* object)
 {
@@ -1330,7 +1332,7 @@ float Object::getVisualBoundingRadius() const
 }
 
 float Object::getPhysicBoundingRadius() const
-/* RECON: different 33:29765 */ {
+{
 #if DEDICATED && !defined(_MSC_VER)
      
     using namespace world::moment_arithmetic;
@@ -1342,8 +1344,9 @@ float Object::getPhysicBoundingRadius() const
     }
     if (!(self->m_flags&0x20000000u)) return self->m_physicBoundingRadius;
     float candidate = 0.0f;
-    if (self->m_collisionMesh)
-        candidate = static_cast<ICollisionMesh*>(self->m_collisionMesh)->getMaxBoundingRadius();
+    ICollisionMesh* mesh = static_cast<ICollisionMesh*>(self->m_collisionMesh);
+    if (mesh != 0)
+        candidate = mesh->getMaxBoundingRadius();
     candidate += getBoundingRadiusModifier();
     for (IObject* child=getChild();child;child=object_detail::LayoutAccess::sibling(child)) {
         const float radius=child->getPhysicBoundingRadius();
@@ -1355,8 +1358,8 @@ float Object::getPhysicBoundingRadius() const
     }
     const float delta=((float)((((candidate))-((self->m_physicBoundingRadius)))));
     if (std::fabs(delta)>0.0001f) {
-        self->m_flags|=0x00100000u;
         self->m_physicBoundingRadius=candidate;
+        self->m_flags|=0x00100000u;
     }
     self->m_flags&=~0x20000000u;
     return self->m_physicBoundingRadius;
@@ -1554,22 +1557,26 @@ void Object::updateGeometry()
     }
 #else
      
-    const Mat4* transform = &getVisualAbsoluteTransformation();
-    world::geometry_part::setGeometryTransform(m_geometry, transform);
+    typedef void (*SetGeometryTransformationFn)(void*, const Mat4&);
+    typedef void* (*GetNextGeometryFn)(void*);
+    (*reinterpret_cast<SetGeometryTransformationFn* const*>(m_geometry))[0x50 / 4](
+        m_geometry, getVisualAbsoluteTransformation());
     m_flags &= ~0x40000000u;
-    for (void* geometry = world::geometry_part::getNextGeometry(m_geometry); geometry;
-         geometry = world::geometry_part::getNextGeometry(geometry))
+    for (void* geometry = (*reinterpret_cast<GetNextGeometryFn* const*>(m_geometry))[0xD0 / 4](m_geometry);
+         geometry;
+         geometry = (*reinterpret_cast<GetNextGeometryFn* const*>(geometry))[0xD0 / 4](geometry))
     {
-        const Mat4* childTransform = &getVisualAbsoluteTransformation();
-        world::geometry_part::setGeometryTransform(geometry, childTransform);
+        (*reinterpret_cast<SetGeometryTransformationFn* const*>(geometry))[0x50 / 4](
+            geometry, getVisualAbsoluteTransformation());
     }
 #endif
 }
 
 const Vec3& Object::getRelativePosition() const
 /* RECON: different 33:65554 */ {
-    const Mat4& transform = m_parent ? *m_relativeTransformation : m_absoluteTransformation;
-    return *reinterpret_cast<const Vec3*>(&transform.m[12]);
+    if (m_parent)
+        return *reinterpret_cast<const Vec3*>(&m_relativeTransformation->m[12]);
+    return *reinterpret_cast<const Vec3*>(&m_absoluteTransformation.m[12]);
 }
 void Object::setRelativePosition(const Vec3& position)
 /* RECON: different 33:40988 */ {
@@ -1699,7 +1706,8 @@ void Object::removeSibling(IObject* object)
 #else
         const std::string& name = object->getTemplate()->getName();
         Debug(DEBUGTYPE_7, "Scene/Object/Object.cpp", 1136)
-            << "RemoveChild/Sibling: The child or sibling can not be find:" << name;
+            << "RemoveChild/Sibling: The child or sibling can not be find:"
+            << name;
 #endif
     }
 }
@@ -1789,7 +1797,7 @@ void Object::setLightSourceMask(int mask)
 }
 
 int Object::getLightSourceMask() const
-/* RECON: different 33:39013 */ {
+{
     if (!m_geometry)
         return 7;
 #if defined(_MSC_VER)
@@ -1797,17 +1805,23 @@ int Object::getLightSourceMask() const
     typedef int (BF2_OBJECT_VCALL *GetLightSourceMaskFn)(void*);
     return objectRawSlot<GetLightSourceMaskFn>(m_geometry, slot)(m_geometry);
 #else
-    return world::geometry_part::getLightSourceMask(m_geometry);                  
+    typedef int (*GetLightSourceMaskFn)(void*);
+    return (*reinterpret_cast<GetLightSourceMaskFn* const*>(m_geometry))[0xE8 / 4](m_geometry);
 #endif
 }
 
 bool Object::getDisableChildren() { return m_disableChildren; }
 
 void Object::setDisableChildren(bool disable)
-/* RECON: different 33:57156 */ {
+{
     m_disableChildren = disable;
     for (IObject* child = getChild(); child; child = child->getSibling())
-        child->updateFlags(disable ? 1u : 0u, disable ? 0u : 1u);
+    {
+        if (disable)
+            child->updateFlags(1, 0);
+        else
+            child->updateFlags(0, 1);
+    }
 }
 
  
@@ -1859,7 +1873,7 @@ bool Object::makeScript(io::IStream* stream)
 }
 
 void Object::updateFlagsRecursive(unsigned int set, unsigned int clear)
-/* RECON: different 33:25414 */ {
+{
     uf_recurseHelper(this, set, clear);
 }
 

@@ -23,24 +23,31 @@
 #include <cstring>
 #include <string>
 
+namespace {
+float* g_freeCamSpeed      = dice::hfe::Vars::getFloat("demo-fspeed", 100.0f);
+int*   g_useOffset         = dice::hfe::Vars::getInt("demo-cam-offset", 1);
+float* g_offsetSpeed       = dice::hfe::Vars::getFloat("demo-cam-offset-speed", 1.0f);
+float* g_offsetMinDistance = dice::hfe::Vars::getFloat("demo-cam-offset-min", 0.2f);
+float* g_offsetSlowFactor  = dice::hfe::Vars::getFloat("demo-cam-offset-slow", 0.8f);
+float* g_mouseWheelFactor  = dice::hfe::Vars::getFloat("demo-cam-mouse-wheel-scale", 0.85f);
+int*   g_360capture        = dice::hfe::Vars::getInt("demo-cam-360-capture", 0);
+float* g_360captureAngle   = dice::hfe::Vars::getFloat("demo-cam-360-capture-move", 0.0f);
+
+const int g_slomoRatios[9] = { 0, 100, 5, 25, 50, 75, 150, 300, 1000 };
+}
+
 namespace dice {
 namespace hfe {
-static float* g_freeCamSpeed      = Vars::getFloat("demo-fspeed", 100.0f);
-static int*   g_useOffset         = Vars::getInt("demo-cam-offset", 1);
-static float* g_offsetSpeed       = Vars::getFloat("demo-cam-offset-speed", 1.0f);
-static float* g_offsetMinDistance = Vars::getFloat("demo-cam-offset-min", 0.2f);
-static float* g_offsetSlowFactor  = Vars::getFloat("demo-cam-offset-slow", 0.8f);
-static float* g_mouseWheelFactor  = Vars::getFloat("demo-cam-mouse-wheel-scale", 0.85f);
-static int*   g_360capture        = Vars::getInt("demo-cam-360-capture", 0);
-static float* g_360captureAngle   = Vars::getFloat("demo-cam-360-capture-move", 0.0f);
-
-static const int g_slomoRatios[9] = { 0, 100, 5, 25, 50, 75, 150, 300, 1000 };
-
 static inline float mappedInput(const io::PlayerInput& input, io::PlayerInputMap index)
 /* RECON: unverified */ {
     if ((input.mappingFlags >> (static_cast<unsigned int>(index) & 0x3Fu)) & 1ULL)
         return input.inputs[index];
     return 0.0f;
+}
+
+static inline float clampValue(float value, float low, float high)
+/* RECON: unverified */ {
+    return value < low ? low : (value > high ? high : value);
 }
 } }
 
@@ -216,10 +223,10 @@ void DemoSpectatorCamera::handlePlayerInput(const io::PlayerInput& input, float 
 
     if (checkSingleKey(input, io::PIAction, m_keyLatches->latched[1]))
     {
-        if (mappedInput(input, io::PISprint) == 0.0f)
-            nextPlayer();
-        else
+        if (mappedInput(input, io::PISprint) != 0.0f)
             previousPlayer();
+        else
+            nextPlayer();
     }
 
     if (checkSingleKey(input, io::PIReload, m_keyLatches->latched[2]))
@@ -322,9 +329,9 @@ void DemoSpectatorCamera::handleFollowInput(const io::PlayerInput& input, float 
     const float throttle = mappedInput(input, io::PIThrottle);
     const float lie      = mappedInput(input, io::PILie);
     const float crouch   = mappedInput(input, io::PICrouch);
-    const float sprint   = mappedInput(input, io::PISprint);
 
-    m_followDistance += -throttle * (1.0f - sprint * *g_offsetSlowFactor) * *g_offsetSpeed * deltaTime;
+    m_followDistance += -throttle * (1.0f - mappedInput(input, io::PISprint) * *g_offsetSlowFactor)
+                        * *g_offsetSpeed * deltaTime;
     m_pitch          += lookY * deltaTime * *g_freeCamSpeed;
     m_yaw            += lookX * deltaTime * *g_freeCamSpeed;
     m_heightOffset   += (lie - crouch) * 0.5f * *g_offsetSpeed * deltaTime;
@@ -334,21 +341,14 @@ void DemoSpectatorCamera::handleFollowInput(const io::PlayerInput& input, float 
     if (m_heightOffset > 10.0f)
         m_heightOffset = 10.0f;
 
-    if (m_pitch < -89.0f)
-        m_pitch = -89.0f;
-    else if (m_pitch > 89.0f)
-        m_pitch = 89.0f;
+    m_pitch = clampValue(m_pitch, -89.0f, 89.0f);
 
     if (mappedInput(input, io::PINextItem) != 0.0f)
-        m_followDistance = *g_mouseWheelFactor * m_followDistance;
+        m_followDistance *= *g_mouseWheelFactor;
     else if (mappedInput(input, io::PIPrevItem) != 0.0f)
         m_followDistance = m_followDistance / *g_mouseWheelFactor;
 
-    const float minDistance = *g_offsetMinDistance;
-    if (m_followDistance < minDistance)
-        m_followDistance = minDistance;
-    else if (m_followDistance > 1000.0f)
-        m_followDistance = 1000.0f;
+    m_followDistance = clampValue(m_followDistance, *g_offsetMinDistance, 1000.0f);
 } 
 
 bool DemoSpectatorCamera::ensureCamerasCreated()

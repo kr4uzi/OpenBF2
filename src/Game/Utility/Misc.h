@@ -7,7 +7,6 @@
 namespace dice { namespace hfe {
 #if DEDICATED && !defined(_WIN32)
 std::string getCDKey(std::string modName);
-bool isStringCrypted(const std::string& value);
 std::string cryptCDKey(const std::string& value);
 std::string getRegistryKeyNameFromModName(std::string modName);
 int getXPackProductID(std::string modName);

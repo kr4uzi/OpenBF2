@@ -1,0 +1,9 @@
+{
+  "edits": [
+    {
+      "new": "",
+      "old": "    virtual ~IVehicleHudComp() {}                            \n"
+    }
+  ],
+  "version": 1
+}

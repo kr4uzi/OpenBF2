@@ -1,0 +1,21 @@
+{
+  "edits": [
+    {
+      "new": "        GhostObject* const ghost = m_ghostObjects[i];\n        if (!ghost)\n            continue;\n        m_activeGhostVec.push_back(ghost);\n",
+      "old": "        GhostObject* const ghost = m_ghostObjects[i];\n        if (ghost)\n            m_activeGhostVec.push_back(ghost);\n"
+    },
+    {
+      "new": "                int* const mask = ghost->m_stateMask;\n                mask[0] = -1;\n                mask[1] = -1;\n                mask[2] = -1;\n                mask[3] = -1;\n                mask[4] = -1;\n                mask[5] = -1;\n                mask[6] = -1;\n                mask[7] = -1;\n                mask[8] = -1;\n                mask[9] = -1;\n                mask[10] = -1;\n                mask[11] = -1;\n",
+      "old": "                for (int i = 0; i < 12; ++i)\n                    ghost->m_stateMask[i] = -1;\n"
+    },
+    {
+      "new": "        if (!force && ghost->m_accumulatedPriority > 0.0f)\n            continue;\n",
+      "old": "        if (!force && !(ghost->m_accumulatedPriority <= 0.0f))   \n            continue;\n"
+    },
+    {
+      "new": "        unsigned short ghostId = stored->m_ghostId;\n        m_ghostIdPool.push_back(ghostId);\n",
+      "old": "        m_ghostIdPool.push_back(stored->m_ghostId);       \n"
+    }
+  ],
+  "version": 1
+}

@@ -1,0 +1,13 @@
+{
+  "edits": [
+    {
+      "new": "    std::memset(stats, 0, sizeof(*stats));\n",
+      "old": "    *stats = CONNSTATSENTRY{};\n"
+    },
+    {
+      "new": "    if (m_localPacketCounter != -1)\n    {\n        int haveSent = 1;\n        stream->writeBits(&haveSent, 1);\n    }\n    else\n    {\n        int nothingSentYet = 0;\n        stream->writeBits(&nothingSentYet, 1);\n    }\n",
+      "old": "    if (m_localPacketCounter == -1)                                  \n    {\n        int nothingSentYet = 0;\n        stream->writeBits(&nothingSentYet, 1);\n    }\n    else\n    {\n        int haveSent = 1;\n        stream->writeBits(&haveSent, 1);\n    }\n"
+    }
+  ],
+  "version": 1
+}

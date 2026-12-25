@@ -1,0 +1,9 @@
+{
+  "edits": [
+    {
+      "new": "",
+      "old": "protected:\n    ~IAnimatedBundle() {}\n"
+    }
+  ],
+  "version": 1
+}

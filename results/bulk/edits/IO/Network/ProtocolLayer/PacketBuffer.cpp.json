@@ -1,0 +1,9 @@
+{
+  "edits": [
+    {
+      "new": "    if (!m_count)\n        return 0;\n    return &m_packets[m_head];\n",
+      "old": "    return m_count ? &m_packets[m_head] : 0;\n"
+    }
+  ],
+  "version": 1
+}

@@ -2699,8 +2699,8 @@ void Player::disableFlashBangEffect()
 {
     if (this == world::playerManager->getLocalHumanPlayer())               
     {
-        if (world::explosionEffectManager)                                 
-            world::explosionEffectManager->killAllEffects();
+        if (world::g_pPersistentExplosionEffectManager)                                 
+            world::g_pPersistentExplosionEffectManager->killAllEffects();
     }
 }
 
@@ -4699,7 +4699,7 @@ void Player::emptyMineMap()
 void Player::update(float deltaTime)
 {
      
-    world::explosionEffectManager->handleObject(this);
+    world::g_pPersistentExplosionEffectManager->handleObject(this);
 
 #if !DEDICATED
      
@@ -4708,12 +4708,12 @@ void Player::update(float deltaTime)
     {
         if (m_voHelp)
             m_voHelp->update(deltaTime);
-        world::explosionEffectManager->updateExplosionEffects(deltaTime);
+        world::g_pPersistentExplosionEffectManager->updateExplosionEffects(deltaTime);
     }
 #else
      
     if (this == world::playerManager->getLocalHumanPlayer() && !getIsRemote())
-        world::explosionEffectManager->updateExplosionEffects(deltaTime);
+        world::g_pPersistentExplosionEffectManager->updateExplosionEffects(deltaTime);
 #endif
 
      

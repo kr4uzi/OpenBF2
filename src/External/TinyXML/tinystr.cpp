@@ -126,8 +126,8 @@ void TiXmlString ::operator = (const TiXmlString & copy)
 
 
  
-void TiXmlString::append( const char* str, size_t len )
-/* RECON: unverified */ {
+void TiXmlString::append( const char* str, int len )
+{
     char * new_string;
     size_t new_alloc, new_size, size_suffix;
 	

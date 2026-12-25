@@ -1,4 +1,4 @@
-/* RECON: partial */ #line 1 "Game/GameLogic/SquadManager/ISquadInfo.h"
+#line 1 "Game/GameLogic/SquadManager/ISquadInfo.h"
  
  
 
@@ -37,8 +37,6 @@ public:
     virtual void addSquadLeaderSpawnPoint(world::IPlayer*) = 0;           
     virtual void removeSquadLeaderSpawnPoint(world::IPlayer*) = 0;        
 
-protected:
-    ~ISquadInfo() /* RECON: unverified */ {}
 };
 
 }  

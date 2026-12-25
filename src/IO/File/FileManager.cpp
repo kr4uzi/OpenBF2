@@ -114,7 +114,7 @@ using namespace dice::hfe::io;
 
 void expandPath(std::string path, const std::string& base, std::string* out,
                 IFileSystem* fileSys)
-/* RECON: unverified */ {
+/* RECON: different 33:33818 */ {
 #if (defined(__APPLE__) || defined(BF2_LINUX_CLIENT)) && !DEDICATED
     if (isHostAbsolutePath(path))
 #else

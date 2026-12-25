@@ -16,7 +16,7 @@
 
 namespace dice { namespace hfe {
 PlayerStats::PlayerStats() : m_refCount(1), m_profileId(0) {}
-PlayerStats::~PlayerStats() /* RECON: different 33:12166 33:15318 33:64273 */ {}
+PlayerStats::~PlayerStats() {}
  
 IBase* PlayerStats::create(unsigned int iid, IBase* outer)
 /* RECON: different 33:12588 */ {

@@ -7,6 +7,10 @@
     {
       "new": "    virtual bool getPlayers(std::vector<Player>&) = 0;\n};\n",
       "old": "    virtual bool getPlayers(std::vector<Player>&) = 0;\nprotected:\n    ~ISearchForPlayer() {}\n};\n"
+    },
+    {
+      "new": "",
+      "old": "std::string encodeString(const std::string&);\n"
     }
   ],
   "version": 1

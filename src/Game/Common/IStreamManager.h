@@ -57,11 +57,6 @@ public:
      
     virtual int  getError()                                                       = 0;   
 
-protected:
-     
-     
-     
-    ~IStreamManager() /* RECON: unverified */ {}
 };
 
 #if defined(_WIN64) || defined(__LP64__)

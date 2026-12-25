@@ -22,7 +22,7 @@ class LandingGear : public RotationalBundle
 {
 public:
     explicit LandingGear(const LandingGearTemplate* objectTemplate);
-    virtual ~LandingGear();
+    virtual ~LandingGear() {}
 
     virtual void handleUpdate(float deltaTime, unsigned int updateFlags);
     virtual void handleMessage(TemplateMessage message, IPlayer* player,

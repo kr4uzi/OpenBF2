@@ -3,6 +3,10 @@
     {
       "new": "      volatile int m_refCount;\n",
       "old": "      int m_refCount;\n"
+    },
+    {
+      "new": "      std::vector<GhostObject*> m_ghostPrioHeap;    \n      int    m_dword1054;\n",
+      "old": "      std::vector<GhostObject*> m_ghostPrioHeap;    \n"
     }
   ],
   "version": 1

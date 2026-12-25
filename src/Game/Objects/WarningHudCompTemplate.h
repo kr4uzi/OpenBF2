@@ -1,4 +1,4 @@
-/* RECON: partial */ #line 1 "Game/Objects/WarningHudCompTemplate.h"
+#line 1 "Game/Objects/WarningHudCompTemplate.h"
  
  
  
@@ -42,8 +42,6 @@ public:
      
     virtual std::string* getHudIcons() = 0;
 
-protected:
-    ~IWarningHudComp() /* RECON: unverified */ {}
 };
 
 class WarningHudCompTemplate;

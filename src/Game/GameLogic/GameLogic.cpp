@@ -317,8 +317,8 @@ bool GameLogic::loadAllConFiles(const std::string& path)
  
  
  
-static void loadCallback()
-/* RECON: unverified 33:27485 */ {
+void loadCallback()
+/* RECON: different 33:27485 */ {
 #if !DEDICATED
      
      
@@ -1167,8 +1167,8 @@ void GameLogic::setDropVehicleDeviationRadius(int minRadius, int radius)
     *reinterpret_cast<int*>(base + 0x100) = radius;
 }
 
-int GameLogic::getDropVehicleDeviationRadius()    /* RECON: different 33:61411 */ { return m_dropVehicleDeviationRadius; }
-int GameLogic::getDropVehicleDeviationMinRadius() /* RECON: different 33:33974 */ { return m_dropVehicleDeviationMinRadius; }
+int GameLogic::getDropVehicleDeviationRadius()    { return *reinterpret_cast<int*>(reinterpret_cast<char*>(this) + 0x100); }
+int GameLogic::getDropVehicleDeviationMinRadius() { return *reinterpret_cast<int*>(reinterpret_cast<char*>(this) + 0x104); }
 
  
  
@@ -1299,14 +1299,14 @@ float GameLogic::getSatelliteScanVisibleTime() const /* RECON: different 33:3745
  
  
 void GameLogic::setSupplyDropHeight(float height) /* RECON: different 33:50526 */ { m_supplyDropHeight = height; }
-float GameLogic::getSupplyDropHeight() /* RECON: different 33:21162 */ { return m_supplyDropHeight; }
+float GameLogic::getSupplyDropHeight() { return *reinterpret_cast<float*>(reinterpret_cast<char*>(this) + 0x150); }
 void GameLogic::setVehicleDropHeight(float height) /* RECON: different 33:37341 */ { m_vehicleDropHeight = height; }
-float GameLogic::getVehicleDropHeight() /* RECON: different 33:40179 */ { return m_vehicleDropHeight; }
+float GameLogic::getVehicleDropHeight() { return *reinterpret_cast<float*>(reinterpret_cast<char*>(this) + 0x158); }
 void GameLogic::setSupplyDropNumSecsToLive(float seconds)
 /* RECON: different 33:13854 */ {
     m_supplyDropNumSecsToLive = seconds;
 }
-float GameLogic::getSupplyDropNumSecsToLive() /* RECON: different 33:31456 */ { return m_supplyDropNumSecsToLive; }
+float GameLogic::getSupplyDropNumSecsToLive() { return *reinterpret_cast<float*>(reinterpret_cast<char*>(this) + 0x154); }
 
  
  
@@ -1363,8 +1363,8 @@ void GameLogic::setTeamLanguage(int team, const std::string& language)
  
  
 VoiceMessages* GameLogic::getVoiceMessages() const
-/* RECON: different 33:37056 */ {
-    return m_voiceMessages;
+{
+    return *reinterpret_cast<VoiceMessages* const*>(reinterpret_cast<const char*>(this) + 0x108);
 }
 
  
@@ -1450,9 +1450,11 @@ void GameLogic::setNoVehiclesMode(bool enabled)
  
  
 void GameLogic::noVehiclesOmit(std::string name)
-/* RECON: different 33:25648 */ {
+{
     name = getLowerCase(name);
-    m_noVehiclesOmitList.insert(m_noVehiclesOmitList.end(), name);
+    std::list<std::string>& omitList =
+        *reinterpret_cast<std::list<std::string>*>(reinterpret_cast<char*>(this) + 0xd8);
+    omitList.insert(omitList.end(), name);
 }
 
 bool GameLogic::isOmitted(std::string name)
@@ -1872,14 +1874,14 @@ void GameLogic::setBeginRoundState(BeginRoundState state)
 }
 
 bool GameLogic::isLevelLoaded() const
-/* RECON: different 33:43224 */ {
-    return m_isLevelLoaded;
+{
+    return *reinterpret_cast<const bool*>(reinterpret_cast<const char*>(this) + 0x38);
 }
 
  
 bool GameLogic::isLevelLoadedXP()
-/* RECON: different 33:45703 */ {
-    return m_isLevelLoadedXP;                                   
+{
+    return *reinterpret_cast<bool*>(reinterpret_cast<char*>(this) + 0x39);
 }
 
  
@@ -3128,8 +3130,8 @@ std::string GameLogic::getSoldierSkin(int team, int kit)
  
  
 void* GameLogic::getKits() const
-/* RECON: different 33:56288 */ {
-    return const_cast<std::map<int, std::string>*>(&m_kits);
+{
+    return const_cast<char*>(reinterpret_cast<const char*>(this)) + 0x1c;
 }
 
 

@@ -1,0 +1,9 @@
+{
+  "edits": [
+    {
+      "new": "",
+      "old": "protected:\n    ~IDecalManager() {}\n"
+    }
+  ],
+  "version": 1
+}

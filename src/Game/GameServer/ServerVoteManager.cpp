@@ -48,7 +48,7 @@ const double kCommanderReapplyWait = 5.0;
 ServerVoteManager* ServerVoteManager::_instance = 0;    
 
 ServerVoteManager* ServerVoteManager::getInstance()
-/* RECON: unverified 33:16193 */ {
+{
     if (!_instance)
         _instance = new ServerVoteManager();
     return _instance;

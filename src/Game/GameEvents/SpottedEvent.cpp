@@ -108,26 +108,16 @@ bool SpottedEvent::executeServer(int connectionId)
  
 bool SpottedEvent::deSerialize(io::BitStream* stream)
 /* RECON: different 33:60325 */ {
-    int spotterVehicleNetId = 0;
-    stream->readBits(&spotterVehicleNetId, 16);
-    m_spotterVehicleNetId = static_cast<unsigned short>(spotterVehicleNetId);
+    m_spotterVehicleNetId = static_cast<unsigned short>(stream->readUnsigned(16));
+    m_targetNetId = static_cast<unsigned short>(stream->readUnsigned(16));
 
-    int targetNetId = 0;
-    stream->readBits(&targetNetId, 16);
-    m_targetNetId = static_cast<unsigned short>(targetNetId);
+    stream->readValue(m_position.x, 32);
+    stream->readValue(m_position.y, 32);
 
-    stream->readBits(&m_position.x, 32);
-    stream->readBits(&m_position.y, 32);
+    stream->readValue(m_team, 8);
 
-    stream->readBits(&m_team, 8);                 
-
-    int vehicleType = 0;
-    stream->readBits(&vehicleType, 32);
-    m_vehicleType = static_cast<world::VehicleType>(vehicleType);
-
-    int hudEventId = 0;
-    stream->readBits(&hudEventId, 32);
-    m_hudEventId = hudEventId;
+    m_vehicleType = static_cast<world::VehicleType>(stream->readUnsigned(32));
+    m_hudEventId = static_cast<int>(stream->readUnsigned(32));
 
     if (stream->hasError())
     {

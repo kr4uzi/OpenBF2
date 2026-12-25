@@ -1,0 +1,13 @@
+{
+  "edits": [
+    {
+      "new": "std::pair<const void*, const void*> Wrapper::getRange() const { return std::pair<const void*, const void*>(0, 0); }\n",
+      "old": "std::pair<const void*, const void*> Wrapper::getRange() const { return {0, 0}; }\n"
+    },
+    {
+      "new": "std::string Wrapper::getDeltaAsString() const { return std::string(); }\n",
+      "old": "std::string Wrapper::getDeltaAsString() const { return {}; }\n"
+    }
+  ],
+  "version": 1
+}

@@ -457,6 +457,7 @@ void ghiPostSetCallback
 	post->param = param;
 }
 
+#line 398
 const char * ghiPostGetContentType
 (
 	struct GHIConnection * connection
@@ -476,6 +477,7 @@ const char * ghiPostGetContentType
 	return "application/x-www-form-urlencoded";
 }
 
+#line 478
 static int ghiPostGetNoFilesContentLength
 (
 	struct GHIConnection * connection

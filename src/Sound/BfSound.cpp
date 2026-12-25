@@ -47,13 +47,13 @@
 namespace {
  
 float toMB(unsigned int bytes)
-/* RECON: unverified */ {
+{
     return static_cast<float>(bytes) * 0.00000095367431640625f;
 }
 
  
 const char* qualityToString(dice::hfe::SoundQuality quality)
-/* RECON: unverified */ {
+/* RECON: different 33:59145 */ {
     if (quality == 0) return "High";
     if (quality == 1) return "Medium";
     if (quality == 2) return "Low";

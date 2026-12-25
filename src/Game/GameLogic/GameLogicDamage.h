@@ -25,8 +25,6 @@ class IArmorGLComp;
  
  
  
-void fillKilledByData(KilledByData& data, IPlayer* killer, IPlayer* victim, IObject* weapon,
-                      IObject* vehicle, IArmorGLComp* armor, int material, bool vehicleKill);
 
 class GameLogicDamage
 {

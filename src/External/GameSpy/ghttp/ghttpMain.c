@@ -190,7 +190,7 @@ void ghttpStartup
 (
 	void
 )
-/* RECON: unverified 33:40113 */ {
+{
 	// This will just return if we haven't created the lock yet.
 	////////////////////////////////////////////////////////////
 	ghiLock();

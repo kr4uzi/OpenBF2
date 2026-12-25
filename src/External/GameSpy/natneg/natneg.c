@@ -84,7 +84,7 @@ static NATNegotiator AddNegotiator()
 }
 
 static void RemoveNegotiator(NATNegotiator neg)
-/* RECON: unverified 33:5152 */ {
+{
 	int i;
 	for (i = 0 ; i < ArrayLength(negotiateList) ; i++)
 	{

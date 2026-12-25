@@ -44,7 +44,12 @@ extern ClassManager* classManager;
 
  
  
-static VoipServerConnection* s_instance = 0;
+VoipServerConnection* VoipServerConnection::_instance = 0;
+std::string  VoipServerConnection::m_sharedSecret;
+unsigned int VoipServerConnection::m_textCount = 0;
+char         VoipServerConnection::m_textBuffer[100];
+unsigned int VoipServerConnection::m_versionCount = 0;
+char         VoipServerConnection::m_versionBuffer[100];
 
 namespace {
 void clearFailedVoipSocketError()
@@ -77,18 +82,18 @@ void storeNativeWord(unsigned char* destination, unsigned short value)
 
  
 VoipServerConnection* VoipServerConnection::GetInstance()
-/* RECON: different 33:32617 */ {
-    if (!s_instance)
-        s_instance = new VoipServerConnection();
-    return s_instance;
+/* RECON: unverified 33:32617 */ {
+    if (!_instance)
+        _instance = new VoipServerConnection();
+    return _instance;
 }
 
 void VoipServerConnection::ReleaseInstance()
-/* RECON: different 33:24763 */ {
-    if (s_instance)
+/* RECON: unverified 33:24763 */ {
+    if (_instance)
     {
-        delete s_instance;
-        s_instance = 0;
+        delete _instance;
+        _instance = 0;
     }
 }
 

@@ -58,7 +58,7 @@ static void RefStringFree(void *elem)
 #ifndef EXTERN_REFSTR_HASH
 
 HashTable SBRefStrHash(SBServerList *slist)
-/* RECON: unverified 33:55258 */ {
+{
 	if (g_SBRefStrList == NULL)
 		g_SBRefStrList = TableNew2(sizeof(SBRefString),LIST_NUMKEYBUCKETS,LIST_NUMKEYCHAINS,RefStringHash, RefStringCompare, RefStringFree);
 
@@ -67,7 +67,7 @@ HashTable SBRefStrHash(SBServerList *slist)
 }
 
 void SBRefStrHashCleanup(SBServerList *slist)
-/* RECON: unverified 33:32937 */ {
+{
 	if (g_SBRefStrList != NULL && TableCount(g_SBRefStrList) == 0)
 	{
 		TableFree(g_SBRefStrList);
@@ -882,7 +882,7 @@ unsigned char SBServerGetFlags(SBServer server)
 }
 
 int SBIsNullServer(SBServer server)
-/* RECON: unverified 33:19848 */ {
+{
 	return (server == SBNullServer) ? 1 : 0;
 }
 

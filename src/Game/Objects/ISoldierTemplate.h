@@ -1,4 +1,4 @@
-/* RECON: partial */ #line 1 "Game/Objects/ISoldierTemplate.h"
+#line 1 "Game/Objects/ISoldierTemplate.h"
  
 #ifndef GAME_OBJECTS_ISOLDIERTEMPLATE_H
 #define GAME_OBJECTS_ISOLDIERTEMPLATE_H
@@ -14,8 +14,6 @@ class ISoldierTemplate : public IBase
 public:
     virtual int getInventorySize() = 0;
 
-protected:
-    ~ISoldierTemplate() /* RECON: unverified */ {}
 };
 
 } } }

@@ -1,0 +1,910 @@
+/* RECON: partial 33:3814 */ #line 1 "Math/Mat4.cpp"
+ 
+
+ 
+#include <iostream>
+
+#include "Mat4.h"
+#include "MatrixArithmetic.h"
+#include "PortableX87.h"
+
+#include <cfloat>
+#include <istream>       
+#include <math.h>
+#include <ostream>
+
+namespace dice {
+namespace hfe {
+
+namespace {
+ 
+ 
+ 
+#if !DEDICATED || defined(_MSC_VER)
+void matrixSineCosine(float radians, float& sine, float& cosine)
+/* RECON: unverified */ {
+    bf2x87::trig(radians, sine, cosine);
+}
+#endif
+
+inline float eyeOffset(const Vec3& eye, const Vec3& axis)
+/* RECON: unverified */ {
+    const float sum = axis.x * eye.x + axis.y * eye.y + axis.z * eye.z;
+#if defined(BF2X87_NATIVE_EXTENDED)
+    volatile float value = -sum;
+    return float(value);
+#else
+    return -sum;
+#endif
+}
+}
+
+#if !DEDICATED
+ 
+void Mat4::transformPoint(Vec3& point) const /* RECON: unverified */ { transformPoint(point, point); }
+#endif
+
+ 
+ 
+void Mat4::transformPoint(const Vec3& point, Vec3& out) const
+/* RECON: unverified */ {
+    const float z = m[2] * point.x + m[10] * point.z + m[6] * point.y + m[14];
+    const float y = m[1] * point.x + m[9] * point.z + m[5] * point.y + m[13];
+    const float x = m[8] * point.z + m[4] * point.y + m[0] * point.x + m[12];
+    out.x = ((float)(x));
+    out.y = ((float)(y));
+    out.z = ((float)(z));
+}
+
+#if !DEDICATED
+ 
+void Mat4::operator*=(const Mat4& rhs)
+/* RECON: unverified */ {
+    const Mat4 copy = *this;
+    mult(copy, rhs);
+}
+
+ 
+ 
+void setObjectRotation(Mat4& m, const Vec3& rotation)
+/* RECON: unverified */ {
+    const float x = ((float)(-(rotation.x)));
+    const float y = ((float)(-(rotation.y)));
+    const float z = ((float)(-(rotation.z)));
+    setRotationZXY(m, z, y, x);
+}
+#endif
+
+ 
+ 
+const Mat4& Mat4::getZero()
+/* RECON: different 33:53784 */ {
+    static const Mat4 zero = {{ 0.0f, 0.0f, 0.0f, 0.0f,  0.0f, 0.0f, 0.0f, 0.0f,
+                                0.0f, 0.0f, 0.0f, 0.0f,  0.0f, 0.0f, 0.0f, 0.0f }};
+    return zero;
+}
+
+ 
+ 
+const Mat4& Mat4::getIdentity()
+/* RECON: different 33:40726 */ {
+    static const Mat4 identity = {{
+        1.0f, 0.0f, 0.0f, 0.0f,
+        0.0f, 1.0f, 0.0f, 0.0f,
+        0.0f, 0.0f, 1.0f, 0.0f,
+        0.0f, 0.0f, 0.0f, 1.0f
+    }};
+    return identity;
+}
+
+ 
+ 
+Mat4 Mat4::operator*(const Mat4& rhs) const
+/* RECON: different 33:40758 */ {
+    Mat4 result;
+#if DEDICATED && !defined(_MSC_VER)
+    for (int row = 0; row != 4; ++row)
+    {
+        for (int column = 0; column != 4; ++column)
+        {
+#if DEDICATED && !defined(_MSC_VER)
+             
+            
+            const float a=(((m[row*4]))*((rhs.m[column])));
+            const float b=(((m[row*4+1]))*((rhs.m[4+column])));
+            const float c=(((m[row*4+2]))*((rhs.m[8+column])));
+            const float d=(((m[row*4+3]))*((rhs.m[12+column])));
+            if (row==0 && column==3) {
+                 
+                const float first=((float)(a));
+                const float second=((float)(((b)+((first)))));
+                const float third=((float)(((c)+((second)))));
+                result.m[column*4+row]=((float)(((d)+((third)))));
+            } else {
+                const float first=row==1 ? ((a)+(b)) : ((b)+(a));
+                const float second=row==1 ? ((first)+(c)) : ((c)+(first));
+                result.m[column*4+row]=((float)(row==1 ? ((second)+(d)) : ((d)+(second))));
+            }
+#else
+            result.m[column * 4 + row] =
+                m[row * 4]     * rhs.m[column] +
+                m[row * 4 + 1] * rhs.m[4 + column] +
+                m[row * 4 + 2] * rhs.m[8 + column] +
+                m[row * 4 + 3] * rhs.m[12 + column];
+#endif
+        }
+    }
+#else
+    matrixarith::returned4(result.m, m, rhs.m);
+#endif
+    return result;
+}
+
+ 
+ 
+ 
+void Mat4::fullMult(const Mat4& lhs, const Mat4& rhs)
+/* RECON: different 33:15127 */ {
+#if DEDICATED && !defined(_MSC_VER)
+     
+    
+    for (int column=0;column<4;++column)
+        for (int row=0;row<4;++row)
+            m[row*4+column]=((float)((((((((((rhs.m[4+column]))*((lhs.m[row*4+1]))))+((((rhs.m[column]))*((lhs.m[row*4]))))))+((((rhs.m[8+column]))*((lhs.m[row*4+2]))))))+((((rhs.m[12+column]))*((lhs.m[row*4+3])))))));
+#else
+    matrixarith::full4(m, lhs.m, rhs.m);
+#endif
+}
+
+ 
+ 
+void Mat4::mult(const Mat4& lhs, const Mat4& rhs)
+/* RECON: different 33:49212 */ {
+#if DEDICATED && !defined(_MSC_VER)
+     
+    
+    for (int col=0; col<3; ++col)
+        for (int row=0; row<4; ++row) {
+            float value=(((((((rhs.m[col+4]))*((lhs.m[row*4+1]))))+((((rhs.m[col]))*((lhs.m[row*4]))))))+((((rhs.m[col+8]))*((lhs.m[row*4+2])))));
+            if (row==3) value=((value)+((rhs.m[col+12])));
+            m[row*4+col]=((float)(value));
+        }
+    m[3]=m[7]=m[11]=0; m[15]=1;
+#else
+    matrixarith::affine4(m, lhs.m, rhs.m, false);
+#endif
+}
+
+ 
+void Mat4::setInverse(const Mat4& source)
+/* RECON: different 33:18877 */ {
+#if DEDICATED && !defined(_MSC_VER)
+     
+    
+    const float a00 = source.m[0]; m[0] = a00;
+    const float a10 = source.m[4]; m[1] = a10;
+    const float a20 = source.m[8]; m[2] = a20;
+    const float a01 = source.m[1]; m[4] = a01;
+    const float a11 = source.m[5]; m[5] = a11;
+    const float a21 = source.m[9]; m[6] = a21;
+    const float a02 = source.m[2]; m[8] = a02;
+    const float a12 = source.m[6]; m[9] = a12;
+    const float a22 = source.m[10]; m[10] = a22;
+    m[12] = -(a00 * source.m[12] + a01 * source.m[13] + a02 * source.m[14]);
+    m[13] = -(a10 * source.m[12] + a11 * source.m[13] + a12 * source.m[14]);
+    m[14] = -(a20 * source.m[12] + a21 * source.m[13] + a22 * source.m[14]);
+    m[3] = m[7] = m[11] = 0; m[15] = 1;
+#else
+     
+    m[0] = source.m[0]; m[1] = source.m[4]; m[2] = source.m[8];
+    m[4] = source.m[1]; m[5] = source.m[5]; m[6] = source.m[9];
+    m[8] = source.m[2]; m[9] = source.m[6]; m[10] = source.m[10];
+    m[12] = -((source.m[12] * m[0] + m[4] * source.m[13]) + source.m[14] * m[8]);
+    m[13] = -((source.m[14] * m[9] + m[5] * source.m[13]) + source.m[12] * m[1]);
+    m[14] = -((source.m[14] * m[10] + source.m[13] * m[6]) + source.m[12] * m[2]);
+    m[11] = m[7] = m[3] = 0.0f;
+    m[15] = 1.0f;
+#endif
+}
+
+ 
+ 
+Mat4& Mat4::scale(const Vec3& factors)
+{
+    m[0] = m[0] * factors.x;
+    m[4] = m[4] * factors.x;
+    m[8] = m[8] * factors.x;
+    m[12] = m[12] * factors.x;
+    m[1] = m[1] * factors.y;
+    m[5] = m[5] * factors.y;
+    m[9] = m[9] * factors.y;
+    m[13] = m[13] * factors.y;
+    m[2] = m[2] * factors.z;
+    m[6] = m[6] * factors.z;
+    m[10] = m[10] * factors.z;
+    m[14] = m[14] * factors.z;
+    return *this;
+}
+
+ 
+ 
+Mat4& Mat4::rotScale(const Vec3& factors)
+{
+    m[0] = m[0] * factors.x;
+    m[4] = m[4] * factors.x;
+    m[8] = m[8] * factors.x;
+    m[1] = m[1] * factors.y;
+    m[5] = m[5] * factors.y;
+    m[9] = m[9] * factors.y;
+    m[2] = m[2] * factors.z;
+    m[6] = m[6] * factors.z;
+    m[10] = m[10] * factors.z;
+    return *this;
+}
+
+ 
+ 
+Mat4& Mat4::setTranspose(const Mat4& source)
+/* RECON: different 33:57990 */ {
+    for (int row = 0; row < 4; ++row)
+        for (int column = 0; column < 4; ++column)
+            m[row * 4 + column] = source.m[column * 4 + row];
+    return *this;
+}
+
+ 
+ 
+const Mat4& Mat4::getTexScaleBias()
+/* RECON: different 33:60059 */ {
+    static const Mat4 scalebias = {{
+        0.5f, 0.0f, 0.0f, 0.0f,
+        0.0f, -0.5f, 0.0f, 0.0f,
+        0.0f, 0.0f, 1.0f, 0.0f,
+        0.5f, 0.5f, 0.0f, 1.0f
+    }};
+    return scalebias;
+}
+
+ 
+ 
+int calcProjectionMatrix(Mat4& m, float fov, float aspectScale,
+                         float nearDistance, float farDistance)
+/* RECON: different 33:49906 */ {
+#if DEDICATED && !defined(_MSC_VER)
+     
+    
+    const float distance=((float)((((farDistance))-((nearDistance)))));
+    if ((((distance))<((FLT_EPSILON)))) return -20000;
+    const float half=((float)((((fov))*((0.5f)))));
+    const float sine=sinf(half);  
+    const float cosine=(cosf(half));  
+    const float depth=(((farDistance))/((distance)));
+    const float cotangent=((cosine)/((sine)));
+    const float x=((cotangent)*((aspectScale)));
+    const float z=depth==(1) ? -(nearDistance) : ((-depth)*((nearDistance)));
+    ((float)(x)); ((float)(cotangent)); ((float)(depth)); ((float)(z));
+    const Mat4 result = {{ x, 0, 0, 0,  0, cotangent, 0, 0,  0, 0, depth, 1,  0, 0, z, 0 }};
+    m = result;
+    return 0;
+#else
+    const float distance = farDistance - nearDistance;
+    if (distance < FLT_EPSILON)
+        return -20000;
+
+    const float halfAngle = fov * 0.5f;
+    float sine, cosine;
+    matrixSineCosine(halfAngle, sine, cosine);
+    const float cotangent = cosine / sine;
+    const float depth = farDistance / distance;
+    const float x = cotangent * aspectScale;
+    if (depth == 1.0f)
+    {
+        const Mat4 result = {{x, 0.0f, 0.0f, 0.0f,
+                              0.0f, cotangent, 0.0f, 0.0f,
+                              0.0f, 0.0f, 1.0f, 1.0f,
+                              0.0f, 0.0f, -nearDistance, 0.0f}};
+        m = result;
+    }
+    else
+    {
+        const Mat4 result = {{x, 0.0f, 0.0f, 0.0f,
+                              0.0f, cotangent, 0.0f, 0.0f,
+                              0.0f, 0.0f, depth, 1.0f,
+                              0.0f, 0.0f, -depth * nearDistance, 0.0f}};
+        m = result;
+    }
+    return 0;
+#endif
+}
+
+ 
+ 
+Mat4& calcRotationMatrixFromAllVectors(Mat4& m, const Vec3& forward, const Vec3& up,
+                                       const Vec3& right, const Vec3& eye)
+/* RECON: different 33:16464 */ {
+#if DEDICATED && !defined(_MSC_VER)
+     
+    
+    m.m[0]=right.x; m.m[4]=right.y; m.m[8]=right.z;
+    m.m[12]=eyeOffset(eye, right);
+    m.m[1]=up.x; m.m[5]=up.y; m.m[9]=up.z;
+    m.m[13]=eyeOffset(eye, up);
+    m.m[2]=forward.x; m.m[6]=forward.y; m.m[10]=forward.z;
+    const float z=eyeOffset(eye, forward);
+    m.m[11]=m.m[7]=m.m[3]=0;
+    m.m[15]=1;
+    m.m[14]=((float)(z));
+    return m;
+#else
+    m.m[0] = right.x;
+    m.m[4] = right.y;
+    m.m[8] = right.z;
+    m.m[12] = -(eye.x * right.x + eye.y * right.y + eye.z * right.z);
+    m.m[1] = up.x;
+    m.m[5] = up.y;
+    m.m[9] = up.z;
+    m.m[13] = -(eye.x * up.x + eye.y * up.y + eye.z * up.z);
+    m.m[2] = forward.x;
+    m.m[6] = forward.y;
+    m.m[10] = forward.z;
+    const float z = -(eye.x * forward.x + eye.y * forward.y + eye.z * forward.z);
+    m.m[3] = m.m[7] = m.m[11] = 0.0f;
+    m.m[15] = 1.0f;
+    m.m[14] = z;
+    return m;
+#endif
+}
+
+namespace {
+
+const float s_degreesToRadians = 0.0174532924f;  
+const float s_radiansToDegrees = 57.2957764f;    
+
+struct Rotation3
+{
+    float m[9];
+};
+
+Rotation3 identityRotation()
+/* RECON: unverified */ {
+    Rotation3 result = {
+        1.0f, 0.0f, 0.0f,
+        0.0f, 1.0f, 0.0f,
+        0.0f, 0.0f, 1.0f
+    };
+    return result;
+}
+
+Rotation3 multiply(const Rotation3& lhs, const Rotation3& rhs)
+/* RECON: unverified */ {
+    Rotation3 result;
+#if DEDICATED && !defined(_MSC_VER)
+    for (int row = 0; row != 3; ++row)
+    {
+        for (int column = 0; column != 3; ++column)
+        {
+#if DEDICATED && !defined(_MSC_VER)
+             
+            
+            result.m[row*3+column]=((float)((((((((lhs.m[row*3+1]))*((rhs.m[3+column]))))+((((lhs.m[row*3]))*((rhs.m[column]))))))+((((lhs.m[row*3+2]))*((rhs.m[6+column])))))));
+#else
+            result.m[row * 3 + column] =
+                lhs.m[row * 3 + 0] * rhs.m[0 * 3 + column] +
+                lhs.m[row * 3 + 1] * rhs.m[1 * 3 + column] +
+                lhs.m[row * 3 + 2] * rhs.m[2 * 3 + column];
+#endif
+        }
+    }
+#else
+     
+    matrixarith::full3(result.m, lhs.m, rhs.m, true);
+#endif
+    return result;
+}
+
+ 
+ 
+bool hasDirection(float first, float second)
+/* RECON: unverified */ {
+    return !(fabsf(first) < FLT_EPSILON) || !(fabsf(second) < FLT_EPSILON);
+}
+
+float rotationArcTangentDegrees(float y, float x)
+/* RECON: unverified */ {
+#if !DEDICATED || defined(_WIN32)
+     
+     
+    return ((float)(((bf2x87::arcTangentOperand((y), (x)))*(s_radiansToDegrees))));
+#else
+    return atan2f(y, x) * s_radiansToDegrees;
+#endif
+}
+
+inline bool hasAxisDirection(float a, float b)
+/* RECON: unverified */ {
+    return !(fabsf(a) < FLT_EPSILON) || !(fabsf(b) < FLT_EPSILON);
+}
+
+inline float axisAngleDegrees(float y, float x, bool negative)
+/* RECON: unverified */ {
+    float value = atan2f(y, x);
+    if (negative)
+        value = -value;
+    return value * s_radiansToDegrees;
+}
+
+float clampUnit(float value)
+/* RECON: unverified */ {
+    if (value < -1.0f)
+        return -1.0f;
+    if (value > 1.0f)
+        return 1.0f;
+    return value;
+}
+
+}  
+
+ 
+ 
+void setRotationZXY(Mat4& matrix, float zDegrees, float xDegrees, float yDegrees)
+/* RECON: different 33:55906 */ {
+    Rotation3 rotateZ = identityRotation();
+    Rotation3 rotateX = identityRotation();
+    Rotation3 rotateY = identityRotation();
+    unsigned int present = 0;
+
+    if (zDegrees != 0.0f)
+    {
+        const float radians = zDegrees * s_degreesToRadians;
+#if DEDICATED && !defined(_MSC_VER)
+        const float sine = sinf(radians);  
+        const float cosine = cosf(radians);  
+#else
+        float sine, cosine;
+        matrixSineCosine(radians, sine, cosine);
+#endif
+        rotateZ.m[0] = cosine;
+        rotateZ.m[1] = -sine;
+        rotateZ.m[3] = sine;
+        rotateZ.m[4] = cosine;
+        present |= 1;
+    }
+
+    if (xDegrees != 0.0f)
+    {
+        const float radians = xDegrees * s_degreesToRadians;
+#if DEDICATED && !defined(_MSC_VER)
+        const float sine = sinf(radians);  
+        const float cosine = cosf(radians);  
+#else
+        float sine, cosine;
+        matrixSineCosine(radians, sine, cosine);
+#endif
+        rotateX.m[4] = cosine;
+        rotateX.m[5] = -sine;
+        rotateX.m[7] = sine;
+        rotateX.m[8] = cosine;
+        present |= 2;
+    }
+
+    if (yDegrees != 0.0f)
+    {
+        const float radians = yDegrees * s_degreesToRadians;
+#if DEDICATED && !defined(_MSC_VER)
+        const float sine = sinf(radians);  
+        const float cosine = cosf(radians);  
+#else
+        float sine, cosine;
+        matrixSineCosine(radians, sine, cosine);
+#endif
+        rotateY.m[0] = cosine;
+        rotateY.m[2] = sine;
+        rotateY.m[6] = -sine;
+        rotateY.m[8] = cosine;
+        present |= 4;
+    }
+
+    Rotation3 rotation;
+    switch (present)
+    {
+    case 0: rotation = identityRotation(); break;
+    case 1: rotation = rotateZ; break;
+    case 2: rotation = rotateX; break;
+    case 3: rotation = multiply(rotateZ, rotateX); break;
+    case 4: rotation = rotateY; break;
+    case 5: rotation = multiply(rotateZ, rotateY); break;
+    case 6: rotation = multiply(rotateX, rotateY); break;
+    default: rotation = multiply(rotateZ, multiply(rotateX, rotateY)); break;
+    }
+
+    matrix.m[0] = rotation.m[0];
+    matrix.m[1] = rotation.m[1];
+    matrix.m[2] = rotation.m[2];
+    matrix.m[4] = rotation.m[3];
+    matrix.m[5] = rotation.m[4];
+    matrix.m[6] = rotation.m[5];
+    matrix.m[8] = rotation.m[6];
+    matrix.m[9] = rotation.m[7];
+    matrix.m[10] = rotation.m[8];
+}
+
+ 
+ 
+ 
+ 
+ 
+void getRotationZXY(const Mat4& matrix, float& zDegrees, float& xDegrees, float& yDegrees)
+/* RECON: different 33:20335 */ {
+#if DEDICATED && !defined(_MSC_VER)
+     
+    
+    const float sine=(matrix.m[9]);
+    if (!(((1))>(sine))) {
+        zDegrees=hasAxisDirection(matrix.m[2],matrix.m[0]) ? axisAngleDegrees(matrix.m[2],matrix.m[0],false) : 0;
+        xDegrees=90; yDegrees=0;
+    } else if (!((sine)>((-1)))) {
+        zDegrees=hasAxisDirection(matrix.m[2],matrix.m[0]) ? axisAngleDegrees(matrix.m[2],matrix.m[0],true) : 0;
+        xDegrees=-90; yDegrees=0;
+    } else {
+        zDegrees=hasAxisDirection(matrix.m[1],matrix.m[5]) ? axisAngleDegrees(-matrix.m[1],matrix.m[5],false) : 0;
+         
+        float argument=(matrix.m[9]);
+        if ((((-1))>(argument))) argument=(-1);
+        else if (((argument)>((1)))) argument=(1);
+        xDegrees=((float)((((asinf(((float)(argument)))))*((s_radiansToDegrees)))));  
+        yDegrees=hasAxisDirection(matrix.m[8],matrix.m[10]) ? axisAngleDegrees(-matrix.m[8],matrix.m[10],false) : 0;
+    }
+#else
+    const float sineX = matrix.m[9];
+
+     
+     
+    if (!(sineX < 1.0f))
+    {
+        zDegrees = hasDirection(matrix.m[2], matrix.m[0])
+            ? rotationArcTangentDegrees(matrix.m[2], matrix.m[0])
+            : 0.0f;
+        xDegrees = 90.0f;
+        yDegrees = 0.0f;
+        return;
+    }
+
+    if (sineX <= -1.0f)
+    {
+        zDegrees = hasDirection(matrix.m[2], matrix.m[0])
+            ? -rotationArcTangentDegrees(matrix.m[2], matrix.m[0])
+            : 0.0f;
+        xDegrees = -90.0f;
+        yDegrees = 0.0f;
+        return;
+    }
+
+    zDegrees = hasDirection(matrix.m[1], matrix.m[5])
+        ? rotationArcTangentDegrees(-matrix.m[1], matrix.m[5])
+        : 0.0f;
+#if !DEDICATED || defined(_WIN32)
+     
+    xDegrees = ((float)(((bf2x87::runtimeArcSine(clampUnit(sineX)))*(s_radiansToDegrees))));
+#else
+    xDegrees = asinf(clampUnit(sineX)) * s_radiansToDegrees;
+#endif
+    yDegrees = hasDirection(matrix.m[8], matrix.m[10])
+        ? rotationArcTangentDegrees(-matrix.m[8], matrix.m[10])
+        : 0.0f;
+#endif
+}
+
+
+ 
+
+ 
+ 
+void setRotateXDeg(Mat4& m, float degrees)
+/* RECON: different 33:51970 */ {
+    m = Mat4::getIdentity();
+
+    const float radians = degrees * s_degreesToRadians;
+#if DEDICATED && !defined(_MSC_VER)
+    const float sine = sinf(radians);  
+    const float cosine = cosf(radians);  
+#else
+    float sine, cosine;
+    matrixSineCosine(radians, sine, cosine);
+#endif
+
+    m.m[5] = cosine;
+    m.m[6] = sine;
+    m.m[9] = -sine;
+    m.m[10] = cosine;
+}
+
+
+ 
+
+ 
+ 
+void setRotateYDeg(Mat4& m, float degrees)
+/* RECON: different 33:35791 */ {
+    m = Mat4::getIdentity();
+
+    const float radians = degrees * s_degreesToRadians;
+#if DEDICATED && !defined(_MSC_VER)
+    const float sine = sinf(radians);  
+    const float cosine = cosf(radians);  
+#else
+    float sine, cosine;
+    matrixSineCosine(radians, sine, cosine);
+#endif
+
+    m.m[0] = cosine;
+    m.m[2] = -sine;
+    m.m[8] = sine;
+    m.m[10] = cosine;
+}
+
+ 
+ 
+ 
+void setRotateZDeg(Mat4& m, float degrees)
+/* RECON: different 33:37332 */ {
+    m = Mat4::getIdentity();
+
+    const float radians = degrees * s_degreesToRadians;
+#if DEDICATED && !defined(_MSC_VER)
+    const float sine = sinf(radians);  
+    const float cosine = cosf(radians);  
+#else
+    float sine, cosine;
+    matrixSineCosine(radians, sine, cosine);
+#endif
+
+    m.m[0] = cosine;
+    m.m[1] = -sine;
+    m.m[4] = sine;
+    m.m[5] = cosine;
+}
+
+ 
+ 
+ 
+ 
+void Mat4::rotMult(const Mat4& lhs, const Mat4& rhs)
+/* RECON: different 33:23473 */ {
+#if DEDICATED && !defined(_MSC_VER)
+     
+    
+    for (int col = 0; col < 3; ++col)
+        for (int row = 0; row < 3; ++row)
+            m[row * 4 + col] = ((float)((((((((rhs.m[col + 4]))*((lhs.m[row * 4 + 1]))))+((((rhs.m[col]))*((lhs.m[row * 4]))))))+((((rhs.m[col + 8]))*((lhs.m[row * 4 + 2])))))));
+#else
+    matrixarith::affine4(m, lhs.m, rhs.m, true);
+#endif
+}
+
+ 
+ 
+ 
+ 
+void setRotateAboutLine(Mat4& m, float degrees, const Vec3& axis)
+/* RECON: different 33:35566 */ {
+     
+    Vec3 up;
+    up.x = 0.0f; up.y = 0.0f; up.z = 1.0f;
+
+    Vec3 line = axis;
+    if (fabsf(line.x) < 0.1f && fabsf(line.y) < 0.1f)
+    {
+         
+        up.y = 1.0f;
+        up.z = 0.0f;
+    }
+
+    Vec3 right;
+    right.x = 0.0f; right.y = 0.0f; right.z = 0.0f;
+    right.makeOrthonormalBasis(line, up);             
+
+     
+    Mat4 basis;
+    for (int i = 0; i < 16; ++i) basis.m[i] = 0.0f;
+    basis.m[0] = right.x; basis.m[1] = right.y; basis.m[2]  = right.z; basis.m[3]  = 0.0f;
+    basis.m[4] = up.x;    basis.m[5] = up.y;    basis.m[6]  = up.z;    basis.m[7]  = 0.0f;
+    basis.m[8] = line.x;  basis.m[9] = line.y;  basis.m[10] = line.z;
+    basis.m[11] = basis.m[12] = basis.m[13] = basis.m[14] = 0.0f;
+    basis.m[15] = 1.0f;
+
+    m.setInverse(basis);
+
+    Mat4 rotation = Mat4::getIdentity();
+    setRotateZDeg(rotation, degrees);
+
+    Mat4 scratch = m;
+    m.rotMult(scratch, rotation);
+
+    scratch = m;
+    m.mult(scratch, basis);
+}
+
+ 
+ 
+ 
+std::istream& operator>>(std::istream& in, Mat4& m)
+/* RECON: unverified */ {
+#if !DEDICATED
+     
+    Vec4 value(0.0f, 0.0f, 0.0f, 0.0f);
+    char separator;
+    for (int row = 0; row < 4; ++row)
+    {
+        in >> separator >> value >> separator;
+        m.m[row * 4] = value.x;
+        m.m[row * 4 + 1] = value.y;
+        m.m[row * 4 + 2] = value.z;
+        m.m[row * 4 + 3] = value.w;
+    }
+#else
+    for (int row = 0; row < 4; ++row)
+    {
+        char sep = 0;
+        float f = 0.0f;
+        in >> sep;                           
+        in >> f; in >> sep; m.m[row * 4 + 0] = f;
+        in >> f; in >> sep; m.m[row * 4 + 1] = f;
+        in >> f; in >> sep; m.m[row * 4 + 2] = f;
+        in >> f;            m.m[row * 4 + 3] = f;
+        in >> sep;                           
+    }
+#endif
+    return in;
+}
+
+ 
+std::ostream& operator<<(std::ostream& out, const Mat4& m)
+/* RECON: unverified */ {
+    for (int row = 0; row < 4; ++row)
+    {
+        out << '[' << m.m[row * 4 + 0] << '/' << m.m[row * 4 + 1] << '/'
+            << m.m[row * 4 + 2] << '/' << m.m[row * 4 + 3] << ']';
+    }
+    return out;
+}
+
+
+ 
+ 
+void calcLookAtMatrix(Mat4& m, const Vec3& eye, const Vec3& target, const Vec3& up)
+/* RECON: different 33:19670 */ {
+#if DEDICATED && !defined(_MSC_VER)
+     
+     
+    
+    m=Mat4::getIdentity();
+    const float fy=(((target.y))-((eye.y))),fz=(((target.z))-((eye.z))),fx=(((target.x))-((eye.x)));
+    ((float)(fx)); ((float)(fy)); ((float)(fz));
+    m.m[8]=((float)(fx)); m.m[9]=((float)(fy)); m.m[10]=((float)(fz));
+    const float square=((((fz)*(fz)))+(((((fy)*(fy)))+(((fx)*(fx))))));
+    
+    const float length=sqrtf(square),epsilon=(FLT_EPSILON);
+    if (((epsilon)>(length))) { m=Mat4::getIdentity(); return; }
+    const float inverse=(((1))/(length));
+    float forwardX=(((m.m[8]))*(inverse));
+    const float forwardY=(((m.m[9]))*(inverse)),forwardZ=((inverse)*((m.m[10])));
+    m.m[8]=((float)(forwardX)); m.m[9]=((float)(forwardY)); m.m[10]=((float)(forwardZ));
+    const float dot=((((((forwardY)*((up.y))))+(((forwardX)*((up.x))))))+(((forwardZ)*((up.z)))));
+    if (((epsilon)>(fabsf(((dot)-((1)))))) ||
+        ((epsilon)>(fabsf(((dot)+((1))))))) return;
+    const float rx=(((((up.y))*(forwardZ)))-((((up.z))*(forwardY))));
+    m.m[0]=((float)(rx));
+    const float ry=(((((up.z))*(forwardX)))-(((forwardZ)*((up.x)))));
+    m.m[1]=((float)(ry));
+    const float rz=((((forwardY)*((up.x))))-((((up.y))*(forwardX))));
+    m.m[2]=((float)(rz));
+    const float rightSquare=((((((ry)*(ry)))+(((rx)*(rx)))))+(((rz)*(rz))));
+    if (!((epsilon)>(fabsf(((rightSquare)-((1))))))) {
+        if (((epsilon)>(fabsf(rightSquare)))) m.m[0]=m.m[1]=m.m[2]=0;
+        else {
+            float denominator=sqrtf(rightSquare);
+            if (((denominator)!=(denominator))) {
+                forwardX=(m.m[8]);
+                denominator=(::sqrtf(((float)(rightSquare))));
+            }
+            const float k=(((1))/(denominator));
+            m.m[0]=((float)((((m.m[0]))*(k))));
+            m.m[1]=((float)((((m.m[1]))*(k)))); m.m[2]=((float)(((k)*((m.m[2])))));
+        }
+    }
+    const float ux=(((((m.m[9]))*((m.m[2]))))-((((m.m[1]))*((m.m[10])))));
+    const float uy=(((((m.m[0]))*((m.m[10]))))-((((m.m[2]))*(forwardX))));
+    m.m[4]=((float)(ux)); m.m[5]=((float)(uy));
+    const float uz=((((forwardX)*((m.m[1]))))-((((m.m[9]))*((m.m[0])))));
+    m.m[6]=((float)(uz));
+    const float upSquare=((((((ux)*(ux)))+(((uy)*(uy)))))+(((uz)*(uz))));
+#if defined(BF2_IMAGE_AIDLL)
+     
+    const float difference=((upSquare)-((1)));
+    const float magnitude=(((float)(upSquare)));
+#else
+     
+    const float difference=(((float)(((upSquare)-((1))))));
+    const float magnitude=upSquare;
+#endif
+    if (!((epsilon)>(fabsf(difference)))) {
+        if (((epsilon)>(fabsf(magnitude)))) m.m[4]=m.m[5]=m.m[6]=0;
+        else {
+            const float k=(((1))/(sqrtf(upSquare)));
+            m.m[4]=((float)((((m.m[4]))*(k))));
+            m.m[5]=((float)((((m.m[5]))*(k)))); m.m[6]=((float)(((k)*((m.m[6])))));
+        }
+    }
+    m.m[12]=eye.x; m.m[13]=eye.y; m.m[14]=eye.z;
+#else
+    float* f = m.m;
+    for (int i = 0; i < 16; ++i)
+        f[i] = 0.0f;
+    f[0] = 1.0f; f[5] = 1.0f; f[10] = 1.0f; f[15] = 1.0f;
+
+    const float fy = target.y - eye.y;
+    const float fz = target.z - eye.z;
+    const float fx = target.x - eye.x;
+    f[8] = fx; f[9] = fy; f[10] = fz;
+    const float len = sqrtf(fz * fz + fy * fy + fx * fx);
+    if (len >= FLT_EPSILON)
+    {
+        const float inv = 1.0f / len;
+        f[8] = f[8] * inv;
+        f[9] = f[9] * inv;
+        f[10] = inv * f[10];
+        const float d = f[9] * up.y + f[8] * up.x + f[10] * up.z;
+        if (fabsf(d - 1.0f) >= FLT_EPSILON && fabsf(d + 1.0f) >= FLT_EPSILON)
+        {
+             
+            f[0] = up.y * f[10] - up.z * f[9];
+            f[1] = up.z * f[8] - f[10] * up.x;
+            f[2] = f[9] * up.x - up.y * f[8];
+            float lenSq = f[1] * f[1] + f[0] * f[0] + f[2] * f[2];
+            if (fabsf(lenSq - 1.0f) >= FLT_EPSILON)
+            {
+                if (fabsf(lenSq) >= FLT_EPSILON)
+                {
+                    const float k = 1.0f / sqrtf(lenSq);
+                    f[0] = f[0] * k;
+                    f[1] = f[1] * k;
+                    f[2] = k * f[2];
+                }
+                else
+                {
+                    f[0] = 0.0f; f[1] = 0.0f; f[2] = 0.0f;
+                }
+            }
+             
+            f[4] = f[9] * f[2] - f[1] * f[10];
+            f[5] = f[0] * f[10] - f[2] * f[8];
+            f[6] = f[8] * f[1] - f[9] * f[0];
+            lenSq = f[4] * f[4] + f[5] * f[5] + f[6] * f[6];
+            if (fabsf(lenSq - 1.0f) >= FLT_EPSILON)
+            {
+                if (fabsf(lenSq) >= FLT_EPSILON)
+                {
+                    const float k = 1.0f / sqrtf(lenSq);
+                    f[4] = f[4] * k;
+                    f[5] = f[5] * k;
+                    f[6] = k * f[6];
+                }
+                else
+                {
+                    f[4] = 0.0f; f[5] = 0.0f; f[6] = 0.0f;
+                }
+            }
+            f[12] = eye.x; f[13] = eye.y; f[14] = eye.z;
+        }
+    }
+    else
+    {
+        for (int i = 0; i < 16; ++i)
+            f[i] = 0.0f;
+        f[0] = 1.0f; f[5] = 1.0f; f[10] = 1.0f; f[15] = 1.0f;
+    }
+#endif
+}
+
+}  
+}  

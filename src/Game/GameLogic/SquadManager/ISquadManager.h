@@ -1,4 +1,4 @@
-/* RECON: partial */ #line 1 "Game/GameLogic/SquadManager/ISquadManager.h"
+#line 1 "Game/GameLogic/SquadManager/ISquadManager.h"
  
  
  
@@ -55,10 +55,6 @@ public:
     virtual void removeOrderMarker(int)                                           = 0;  
     virtual void updateOrderMarkers(world::IPlayer*)                              = 0;  
 
-protected:
-     
-     
-    ~ISquadManager() /* RECON: unverified */ {}
 };
 
 }  

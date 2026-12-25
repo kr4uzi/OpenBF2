@@ -1,0 +1,9 @@
+{
+  "edits": [
+    {
+      "new": "",
+      "old": "bool isStringCrypted(const std::string& value);\n"
+    }
+  ],
+  "version": 1
+}

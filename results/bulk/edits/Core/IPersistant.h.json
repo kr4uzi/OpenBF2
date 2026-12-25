@@ -1,0 +1,9 @@
+{
+  "edits": [
+    {
+      "new": "",
+      "old": "protected:\n    ~IPersistant() {}\n"
+    }
+  ],
+  "version": 1
+}

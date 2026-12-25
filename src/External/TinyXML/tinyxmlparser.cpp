@@ -560,7 +560,7 @@ const char* TiXmlBase::ReadText(	const char* p,
 									const char* endTag, 
 									bool caseInsensitive,
 									TiXmlEncoding encoding )
-/* RECON: different 33:32852 */ {
+{
     *text = "";
 	if (    !trimWhiteSpace			 
 		 || !condenseWhiteSpace )	 

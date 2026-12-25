@@ -15,6 +15,10 @@
     {
       "new": "    volatile int m_refCount;                            \n",
       "old": "    int m_refCount;                                     \n"
+    },
+    {
+      "new": "",
+      "old": "protected:\n    ~IGameEventMaker() {}                               \n"
     }
   ],
   "version": 1

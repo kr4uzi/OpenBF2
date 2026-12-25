@@ -1,0 +1,17 @@
+{
+  "edits": [
+    {
+      "new": "}\n}\n\nnamespace {\n",
+      "old": "namespace {\n"
+    },
+    {
+      "new": "float* const anim_test             = dice::hfe::Vars::getFloat(\"anim_test\", 0.25f);\nfloat* const anim_startLeftOffset  = dice::hfe::Vars::getFloat(\"anim_startLeftOffset\", 0.2f);\nfloat* const anim_startRightOffset = dice::hfe::Vars::getFloat(\"anim_startRightOffset\", 0.7f);\n",
+      "old": "float* const anim_test             = hfe::Vars::getFloat(\"anim_test\", 0.25f);\nfloat* const anim_startLeftOffset  = hfe::Vars::getFloat(\"anim_startLeftOffset\", 0.2f);\nfloat* const anim_startRightOffset = hfe::Vars::getFloat(\"anim_startRightOffset\", 0.7f);\n"
+    },
+    {
+      "new": "}  \n\nnamespace dice {\nnamespace anim {\n\n",
+      "old": "}  \n\n"
+    }
+  ],
+  "version": 1
+}

@@ -153,8 +153,10 @@ bool PacketBuffer::popFront()
 
  
 Packet* PacketBuffer::getFront()
-/* RECON: different 33:44784 */ {
-    return m_count ? &m_packets[m_head] : 0;
+{
+    if (!m_count)
+        return 0;
+    return &m_packets[m_head];
 }
 
 }  

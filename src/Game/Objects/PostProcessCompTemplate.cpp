@@ -51,7 +51,7 @@ PostProcessComp::PostProcessComp(PostProcessCompTemplate* componentTemplate)
 }
 
 PostProcessComp::~PostProcessComp()
-/* RECON: different 33:18639 33:20165 33:63485 */ {
+{
 }
 
 void PostProcessComp::addRef()

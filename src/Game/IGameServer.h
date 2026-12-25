@@ -1,4 +1,4 @@
-/* RECON: partial */ #line 1 "Game/IGameServer.h"
+#line 1 "Game/IGameServer.h"
  
  
  
@@ -113,8 +113,6 @@ public:
     virtual std::string getServerAddress() const = 0;                          
     virtual std::string getName() const = 0;                                   
 
-protected:
-    ~IGameServer() /* RECON: unverified */ {}
 };
 
 }  

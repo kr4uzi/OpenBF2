@@ -15,8 +15,6 @@ class ISoundEvaluator
 public:
     virtual float getValue(float value, int sample) = 0;      
 
-protected:
-    ~ISoundEvaluator() /* RECON: unverified */ {}
 };
 
 class ScaleEvaluator : public ISoundEvaluator

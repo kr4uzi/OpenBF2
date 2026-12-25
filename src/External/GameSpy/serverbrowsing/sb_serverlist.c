@@ -21,7 +21,7 @@ static SBServerList *g_sortserverlist; //global serverlist for sorting info!!
 
 //private function used to compare the key values based on a previously defined sortkey
 static int prevKeyCompare(SBServer server1, SBServer server2)
-/* RECON: unverified 33:5284 */ {
+{
 	const char *prevsortkey = (const char *)g_sortserverlist->prevsortinfo.sortkey;
 	int diff;
 	double f;
@@ -65,7 +65,7 @@ static int prevKeyCompare(SBServer server1, SBServer server2)
 Comparision Functions
 ***/
 static int GS_STATIC_CALLBACK IntKeyCompare(const void *entry1, const void *entry2)
-/* RECON: unverified 33:5280 */ {
+{
 	SBServer server1 = *(SBServer *)entry1, server2 = *(SBServer *)entry2;
 	int diff;
 	const char *currsortkey = (const char *)g_sortserverlist->currsortinfo.sortkey;
@@ -83,7 +83,7 @@ static int GS_STATIC_CALLBACK IntKeyCompare(const void *entry1, const void *entr
 }
 
 static int GS_STATIC_CALLBACK FloatKeyCompare(const void *entry1, const void *entry2)
-/* RECON: unverified 33:5279 */ {
+{
     SBServer server1 = *(SBServer *)entry1, server2 = *(SBServer *)entry2;
 	double f;
 	const char *currsortkey = (const char *)g_sortserverlist->currsortinfo.sortkey;
@@ -106,7 +106,7 @@ static int GS_STATIC_CALLBACK FloatKeyCompare(const void *entry1, const void *en
 }
 
 static int GS_STATIC_CALLBACK StrCaseKeyCompare(const void *entry1, const void *entry2)
-/* RECON: unverified 33:5282 */ {
+{
     SBServer server1 = *(SBServer *)entry1, server2 = *(SBServer *)entry2;
 	int diff;
 	const char *currsortkey = (const char *)g_sortserverlist->currsortinfo.sortkey;
@@ -123,7 +123,7 @@ static int GS_STATIC_CALLBACK StrCaseKeyCompare(const void *entry1, const void *
 }
 
 static int GS_STATIC_CALLBACK StrNoCaseKeyCompare(const void *entry1, const void *entry2)
-/* RECON: unverified 33:5283 */ {
+{
 	SBServer server1 = *(SBServer *)entry1, server2 = *(SBServer *)entry2;
 	int diff;
 	const char *currsortkey = (const char *)g_sortserverlist->currsortinfo.sortkey;
@@ -146,7 +146,7 @@ Sort the server list in either ascending or descending order using the
 specified comparemode.
 sortkey can be a normal server key, or "ping" or "hostaddr" */
 void SBServerListSort(SBServerList *slist, SBBool ascending, SortInfo sortinfo)
-/* RECON: unverified 33:44769 */ {
+{
 	ArrayCompareFn comparator;
 	switch (sortinfo.comparemode)
 	{

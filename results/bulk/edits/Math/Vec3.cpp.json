@@ -1,0 +1,33 @@
+{
+  "edits": [
+    {
+      "new": "void snapSmall(Vec3& v)\n{\n    if (std::fabs(v.x) < BASIS_EPS) v.x = 0.0f;\n    if (std::fabs(v.y) < BASIS_EPS) v.y = 0.0f;\n    if (std::fabs(v.z) < BASIS_EPS) v.z = 0.0f;\n}\n\n#if DEDICATED && !defined(_MSC_VER)\ninline float basisSquared(float x,float y,float z)\n{\n    return ((((((x)*(x)))+(((y)*(y)))))+(((z)*(z))));\n}\n\ninline float basisLength(const Vec3& v)\n{\n    return basisSquared((v.x),(v.y),(v.z));\n}\n\ninline float basisCrossLength(Vec3& out,const Vec3& a,const Vec3& b)\n{\n    const float x=(((((b.z))*((a.y))))-((((b.y))*((a.z))))); out.x=((float)(x));\n    const float y=(((((b.x))*((a.z))))-((((b.z))*((a.x))))); out.y=((float)(y));\n    const float z=(((((b.y))*((a.x))))-((((b.x))*((a.y))))); out.z=((float)(z));\n    return basisSquared(x,y,z);\n}\n\ninline bool basisNormalize(Vec3& v,float sq,bool liveDifference)\n{\n    float difference=((sq)-((1)));\n#if !defined(BF2_IMAGE_AIDLL)\n    if (!liveDifference) difference=(((float)(difference)));\n#endif\n    if (((fabsf(difference))<((BASIS_EPS)))) return true;\n#if defined(BF2_IMAGE_AIDLL)\n    const float magnitude=liveDifference ? sq : (((float)(sq)));\n#else\n    const float magnitude=sq;\n#endif\n    if (((fabsf(magnitude))<((BASIS_EPS)))) return false;\n    float root=sqrtf(sq);\n    if (((root)!=(root))) root=(std::sqrt(((float)(sq))));\n    const float inv=(((1))/(root));\n    v.x=((float)((((v.x))*(inv))));\n    v.y=((float)((((v.y))*(inv))));\n    v.z=((float)(((inv)*((v.z)))));\n    return true;\n}\n\ninline bool inRange(float t)\n{\n    return ((t)>=((0))) && (((1))>=(t));\n}\n#endif\n",
+      "old": "void snapSmall(Vec3& v)\n{\n    if (std::fabs(v.x) < BASIS_EPS) v.x = 0.0f;\n    if (std::fabs(v.y) < BASIS_EPS) v.y = 0.0f;\n    if (std::fabs(v.z) < BASIS_EPS) v.z = 0.0f;\n}\n"
+    },
+    {
+      "new": "",
+      "old": "    const auto squared=[](float x,float y,float z) { return ((((((x)*(x)))+(((y)*(y)))))+(((z)*(z)))); };\n    const auto length=[&](const Vec3& v) { return squared((v.x),(v.y),(v.z)); };\n    const auto crossLength=[&](Vec3& out,const Vec3& a,const Vec3& b) {\n        const float x=(((((b.z))*((a.y))))-((((b.y))*((a.z))))); out.x=((float)(x));\n        const float y=(((((b.x))*((a.z))))-((((b.z))*((a.x))))); out.y=((float)(y));\n        const float z=(((((b.y))*((a.x))))-((((b.x))*((a.y))))); out.z=((float)(z));\n        return squared(x,y,z);\n    };\n    const auto normalize=[&](Vec3& v,float sq,bool liveDifference) {\n        float difference=((sq)-((1)));\n#if !defined(BF2_IMAGE_AIDLL)\n        if (!liveDifference) difference=(((float)(difference)));\n#endif\n        if (((fabsf(difference))<((BASIS_EPS)))) return true;\n#if defined(BF2_IMAGE_AIDLL)\n"
+    },
+    {
+      "new": "    if (!basisNormalize(forward,basisLength(forward),false)) { zero(forward); return -20003; }\n    if (!basisNormalize(up,basisLength(up),false)) { zero(up); return -20003; }\n    if (!basisNormalize(*this,basisCrossLength(*this,forward,up),false)) { zero(*this); return -20003; }\n    if (!basisNormalize(up,basisCrossLength(up,*this,forward),true)) zero(up);\n    if (!basisNormalize(forward,basisCrossLength(forward,up,*this),false)) { zero(forward); return -20003; }\n",
+      "old": "        const float magnitude=liveDifference ? sq : (((float)(sq)));\n#else\n        const float magnitude=sq;\n#endif\n        if (((fabsf(magnitude))<((BASIS_EPS)))) return false;\n        float root=sqrtf(sq);\n        if (((root)!=(root))) root=(std::sqrt(((float)(sq))));\n        const float inv=(((1))/(root));\n        v.x=((float)((((v.x))*(inv))));\n        v.y=((float)((((v.y))*(inv))));\n        v.z=((float)(((inv)*((v.z)))));\n        return true;\n    };\n    if (!normalize(forward,length(forward),false)) { zero(forward); return -20003; }\n    if (!normalize(up,length(up),false)) { zero(up); return -20003; }\n    if (!normalize(*this,crossLength(*this,forward,up),false)) { zero(*this); return -20003; }\n    if (!normalize(up,crossLength(up,*this,forward),true)) zero(up);\n    if (!normalize(forward,crossLength(forward,up,*this),false)) { zero(forward); return -20003; }\n"
+    },
+    {
+      "new": "    const float savedMaximum=((float)(atMaximum));\n",
+      "old": "    const float savedMaximum=((float)(atMaximum));\n    const auto inRange=[](float t) { return ((t)>=((0))) && (((1))>=(t)); };\n"
+    },
+    {
+      "new": "    out.y = 0.0f;\n#if DEDICATED && !defined(_MSC_VER)\n    const float c = cosf(radians);\n#else\n    const float c = std::cos(radians);\n#endif\n",
+      "old": "    out.y = 0.0f;\n    const float c =\n#if DEDICATED && !defined(_MSC_VER)\nbf2x87::libCosfStored  \n#else\nstd::cos\n#endif\n(radians);\n"
+    },
+    {
+      "new": "    out.z = 0.0f;\n#if DEDICATED && !defined(_MSC_VER)\n    const float c = cosf(radians);\n#else\n    const float c = std::cos(radians);\n#endif\n",
+      "old": "    out.z = 0.0f;\n    const float c =\n#if DEDICATED && !defined(_MSC_VER)\nbf2x87::libCosfStored  \n#else\nstd::cos\n#endif\n(radians);\n"
+    },
+    {
+      "new": "    out.x = 0.0f;\n#if DEDICATED && !defined(_MSC_VER)\n    const float c = cosf(radians);\n#else\n    const float c = std::cos(radians);\n#endif\n",
+      "old": "    out.x = 0.0f;\n    const float c =\n#if DEDICATED && !defined(_MSC_VER)\nbf2x87::libCosfStored  \n#else\nstd::cos\n#endif\n(radians);\n"
+    }
+  ],
+  "version": 1
+}

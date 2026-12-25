@@ -22,7 +22,7 @@
 #include "../IGameServer.h"                  
 
  
-std::string getTimeString(unsigned int seconds);
+static std::string getTimeString(unsigned int seconds);
 extern "C" bool isPbSvEnabled();    
 
  
@@ -32,8 +32,8 @@ namespace dice { namespace hfe { std::string formatString(const char* fmt, ...);
 
  
  
-std::string getTimeString(unsigned int seconds)
-/* RECON: unverified 33:1087 */ {
+static std::string getTimeString(unsigned int seconds)
+{
     unsigned int hours   = seconds / 3600u;
     unsigned int rest    = seconds - hours * 3600u;
     unsigned int minutes = rest / 60u;

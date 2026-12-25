@@ -61,7 +61,7 @@ MemStream::MemStream()
  
  
 MemStream::~MemStream()
-/* RECON: different 33:41290 33:59974 33:65617 */ {
+{
     if (m_buffer)
         delete[] m_buffer;
 }

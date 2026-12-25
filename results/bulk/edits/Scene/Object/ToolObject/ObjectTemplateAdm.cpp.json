@@ -43,6 +43,30 @@
     {
       "new": "    bool result = false;\n    if (saveAllTemplates(templates) && saveAllObjects(objects, false, false, false))\n        result = true;\n    return result;\n",
       "old": "    return saveAllTemplates(templates) && saveAllObjects(objects, false, false, false);\n"
+    },
+    {
+      "new": "    if (name.empty())\n        return world::objectManager->getActiveObject();\n    return world::objectManager->getObjectFromNameHash(name);\n",
+      "old": "    if (!name.empty())\n        return world::objectManager->getObjectFromNameHash(name);\n    return world::objectManager->getActiveObject();\n"
+    },
+    {
+      "new": "    world::ObjectTemplateManager* manager = world::objectTemplateManager;\n    for (std::list<world::IObjectTemplate*>::iterator it = manager->m_globalTemplateList.begin();\n         it != manager->m_globalTemplateList.end(); it++)\n        if (compareIgnoreCase(prefix.c_str(), (*it)->getName().c_str(),\n",
+      "old": "    const __typeof__(*world::objectTemplateManager->world::ObjectTemplateManager::getGlobalTemplateList()) &templates = *world::objectTemplateManager->world::ObjectTemplateManager::getGlobalTemplateList();\n    for (__typeof__(templates.begin()) it = templates.begin(); it != templates.end(); it++)\n        if (compareIgnoreCase(prefix.c_str(), (*it)->getName().c_str(),\n"
+    },
+    {
+      "new": "void ObjectTemplateAdm::setActiveObject(world::IObject* object)\n{\n    activateObject(object, false);\n}\n",
+      "old": "bool ObjectTemplateAdm::setActiveObject(world::IObject* object)\n{\n    return activateObject(object, false);\n}\n"
+    },
+    {
+      "new": "    std::list<world::IObjectTemplate*>::iterator it;\n    world::ObjectTemplateManager* manager = world::objectTemplateManager;\n    for (it = manager->m_globalTemplateList.begin();\n         it != manager->m_globalTemplateList.end(); ++it)\n",
+      "old": "    world::ObjectTemplateManager* manager = world::objectTemplateManager;\n    for (std::list<world::IObjectTemplate*>::iterator it = manager->m_globalTemplateList.begin();\n         it != manager->m_globalTemplateList.end(); it++)\n"
+    },
+    {
+      "new": "         it != manager->m_globalTemplateList.end(); it++)\n",
+      "old": "         it != manager->m_globalTemplateList.end(); ++it)\n"
+    },
+    {
+      "new": "    Debug(DebugTypeError, \"Scene/Object/ToolObject/ObjectTemplateAdm.cpp\", 1696, \"\") << \"Tool removed\";\n",
+      "old": "    Debug(DebugTypeError, \"Scene/Object/ToolObject/ObjectTemplateAdm.cpp\", 1696) << \"Tool removed\";\n"
     }
   ],
   "version": 1

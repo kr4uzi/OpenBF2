@@ -33,7 +33,7 @@ ZStream::ZStream(IStream* source, ZStreamMode mode)
  
  
 ZStream::~ZStream()
-/* RECON: different 33:15639 33:39949 33:44184 */ {
+{
     if (m_writer) {
         m_writer->close();
         delete m_writer;

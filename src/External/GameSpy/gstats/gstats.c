@@ -447,7 +447,7 @@ int InitStatsConnection(int gameport)
 
 /****************************************************************************/
 void CloseStatsConnection()
-/* RECON: different 33:19469 */ {
+{
 	if (sock != INVALID_SOCKET)
 	{
 		shutdown(sock,2);
@@ -553,7 +553,7 @@ statsgame_t NewGame(int usebuckets)
 
 /****************************************************************************/
 void FreeGame(statsgame_t game)
-/* RECON: unverified 33:55468 */ {
+{
 	if (!game || game == g_statsgame)
 	{
 		game = g_statsgame;
@@ -602,10 +602,10 @@ int SendGameSnapShotA(statsgame_t game, const char *snapshot, int final)
 	{
 		// Updated response format to contain connid
 		//char respformat[] = "\xC\x7\x1F\xE\x2\x2\x19\x24\x2C\x34\x16\x1D\x23\x1\x4\xF\x1C\x3F\x51\x25\x2C\xC\xA\x16\x35\x2E\x4A\xE\x39\x4\x15\x2C\x15\xC\x4\xC\x31\x2E\x4A\x19";
-		char respformat[] = "\xC\x7\x1F\xE\x2\x2\x19\x24\x2C\x34\x16\x1D\x23\x1\x4\xF\x1C\x3F\x51\x25\x2C\xB\xA\x16\x3E\x1B\xB\x36\x40\x7\x28\x25\x1F\x6\x00\x24\x75\x16\x33\xD\x4\xE\x11\x25\x11\x1C\x4\x24\x75\x1";
+		char respformat[] = "\xC\x7\x1F\xE\x2\x2\x19\x24\x2C\x34\x16\x1D\x23\x1\x4\xF\x1C\x3F\x51\x25\x2C\xB\xA\x16\x3E\x1B\xB\x36\x40\x7\x28\x25\x1F\x6\x0\x24\x75\x16\x33\xD\x4\xE\x11\x25\x11\x1C\x4\x24\x75\x1\x33\xE\x9\x3F\x45";
 		//	"\updgame\\sesskey\%d\done\%d\gamedata\%s"
 		// The above string is now: 
-		// "\updgame\\sesskey\%d\connid\%d\done\%d\gamedata\%s"
+		// "\updgame\\sesskey\%d\connid\%d\done\%d\gamedata\%s\dl\1"
 		DOXCODE(respformat, sizeof(respformat)-1, enc3);
 		len = sprintf(data, respformat, game->sesskey, game->connid, final, snapcopy);
 		snaplen = DoSend(data, len);
@@ -644,7 +644,7 @@ int SendGameSnapShotW(statsgame_t game, const unsigned short*snapshot, int final
 
 /****************************************************************************/
 void NewPlayerA(statsgame_t game, int pnum, char *name)
-/* RECON: unverified 33:43316 */ {
+{
 	int i = -1;
 	FIXGAME(game, ;)
 	while (pnum >= ArrayLength(game->playernums))
@@ -667,14 +667,14 @@ void NewPlayerW(statsgame_t game, int pnum, unsigned short *name)
 
 /****************************************************************************/
 void RemovePlayer(statsgame_t game,int pnum)
-/* RECON: unverified 33:68081 */ {
+{
 	FIXGAME(game, ;);
 	BucketIntOp(game,"dtime",bo_set,(int)(current_time() - game->sttime) / 1000, bl_player, pnum);
 }
 
 /****************************************************************************/
 void NewTeamA(statsgame_t game,int tnum, char *name)
-/* RECON: unverified 33:18622 */ {
+{
 	int i = -1;
 	FIXGAME(game, ;)
 	while (tnum >= ArrayLength(game->teamnums))
@@ -696,7 +696,7 @@ void NewTeamW(statsgame_t game,int tnum, unsigned short *name)
 
 /****************************************************************************/
 void RemoveTeam(statsgame_t game, int tnum)
-/* RECON: unverified 33:44499 */ {
+{
 	FIXGAME(game, ;);
 	BucketIntOp(game,"dtime",bo_set,(int)(current_time() - game->sttime) / 1000, bl_team, tnum);
 }
@@ -707,7 +707,7 @@ void RemoveTeam(statsgame_t game, int tnum)
 
 /****************************************************************************/
 void PreAuthenticatePlayerPartner(int localid, const char * authtoken, const char *challengeresponse, PersAuthCallbackFn callback, void *instance)
-/* RECON: different 33:40210 */ {
+{
 	char respformat[] = "\xC\x13\x1A\x1E\xD\x13\x28\x1D\x11\x1D\x11\x10\x24\x1D\x04\x0F\x0B\x3F\x51\x32\x2C\x1A\x00\x0B\x20\x2E\x4A\x19\x39\x0F\x1D\x25\x2C\x4D\x01";
 	//\authp\\authtoken\%s\resp\%s\lid\%d";
 	int len;
@@ -722,7 +722,7 @@ void PreAuthenticatePlayerPartner(int localid, const char * authtoken, const cha
 								  
 /****************************************************************************/
 void PreAuthenticatePlayerPM(int localid, int profileid,  const char *challengeresponse, PersAuthCallbackFn callback, void *instance)
-/* RECON: different 33:29729 */ {
+{
 	char respformat[] = "\xC\x13\x1A\x1E\xD\x13\x28\x1D\x0\x1\x1\x24\x75\x16\x33\x18\x0\x10\x4\x1D\x55\x1B\x39\x14\x39\x16\x33\x4F\x1";
 	//\authp\\pid\%d\resp\%s\lid\%d
 	int len;
@@ -737,7 +737,7 @@ void PreAuthenticatePlayerPM(int localid, int profileid,  const char *challenger
 
 /****************************************************************************/
 void PreAuthenticatePlayerCDA(int localid, const char *nick, const char *keyhash, const char *challengeresponse, PersAuthCallbackFn callback, void *instance)
-/* RECON: different 33:54345 */ {
+{
 	char respformat[] = "\xC\x13\x1A\x1E\xD\x13\x28\x1D\x1E\x1\x6\x13\xC\x57\x1C\x36\xE\x6\xD\x29\x11\x1B\xD\x24\x75\x1\x33\x18\x0\x10\x4\x1D\x55\x1B\x39\x14\x39\x16\x33\x4F\x1";
 	//\authp\\nick\%s\keyhash\%s\resp\%s\lid\%d
 	int len;
@@ -810,7 +810,7 @@ void SetPersistData(int localid, int profileid, persisttype_t type, int index, c
 
 /****************************************************************************/
 void GetPersistDataValuesModifiedA(int localid, int profileid, persisttype_t type, int index, time_t modifiedsince, char *keys, PersDataCallbackFn callback, void *instance)
-/* RECON: different 33:67768 */ {
+{
 	char respformat[] = "\xC\x15\xA\x1E\x15\x7\x28\x1D\x0\x1\x1\x24\x75\x16\x33\x1A\x11\x1A\x4\x24\x2C\x4D\x1\x24\x34\x1B\x1\xE\x0\x1B\x28\x64\x14\x34\xE\x1D\x29\x1\x33\x4F\x16\x3F\x18\x28\x14\x34\x40\x1C";
 	char modformat[] = {'\\','m','o','d','\\','%','d','\0'}; //\\mod\\%d
 	//\getpd\\pid\%d\ptype\%d\dindex\%d\keys\%s\lid\%d
@@ -884,7 +884,7 @@ void SetPersistDataValuesW(int localid, int profileid, persisttype_t type, int i
 
 /****************************************************************************/
 int PersistThink()
-/* RECON: unverified 33:64372 */ {
+{
 	int len;
 	int processed;
 
@@ -1247,7 +1247,7 @@ static int get_sockaddrin(const char *host, int port, struct sockaddr_in *saddr,
 
 /* adds a request callback to the list */
 static void AddRequestCallback(reqtype_t reqtype, int localid, int profileid, persisttype_t pdtype, int pdindex, void *callback, void *instance)
-/* RECON: unverified 33:5209 */ {
+{
 	serverreq_t req;
 	
 	req.callback = callback;
@@ -1266,7 +1266,7 @@ static void AddRequestCallback(reqtype_t reqtype, int localid, int profileid, pe
 
 /* sends the player authentication request (GP or CD) */
 static void SendPlayerAuthRequest(char *data, int len, int localid, PersAuthCallbackFn callback, void *instance)
-/* RECON: different 33:5215 */ {
+{
 	int sentlen = 0;
 	char connerror[] = "\x13\x1D\x1\x4\x0\x0\x0\x28\x1F\x6\x45\x34\x3F\x1\x1B";
 	//"Connection Lost"
@@ -1296,7 +1296,7 @@ static void SendPlayerAuthRequest(char *data, int len, int localid, PersAuthCall
 
 /* send a set request, if kvset, then only those keys/values will bet updated */
 static void SetPersistDataHelper(int localid, int profileid, persisttype_t type, int index, const char *data, int len, PersDataSaveCallbackFn callback, void *instance, int kvset)
-/* RECON: different 33:5214 */ {
+{
 	char respformat[] = "\xC\x1\xA\x1E\x15\x7\x28\x1D\x0\x1\x1\x24\x75\x16\x33\x1A\x11\x1A\x4\x24\x2C\x4D\x1\x24\x34\x1B\x1\xE\x0\x1B\x28\x64\x14\x34\xE\xE\xC\x57\xB\x36\x9\xA\x10\x1D\x55\xC\x39\x14\x35\x1C\x8\x1E\xD\x3F\x51\x25\x2C\xC\x4\xC\x31\x2E";
 		//\setpd\\pid\%d\ptype\%d\dindex\%d\kv\%d\lid\%d\length\%d\data\ --
 	int tlen;
@@ -1388,7 +1388,7 @@ static char *FindFinal(char *buff, int len)
 /* find the request in the callback list */
 /* BF2.exe 0x00599D60; dedicated PE 0x00624000; ELF 0x084C71D0. */
 static int FindRequest(reqtype_t reqtype, int localid, int profileid)
-/* RECON: unverified 33:5204 */ {
+{
 	int i;
 	serverreq_t *req;
 
@@ -1426,7 +1426,7 @@ static void ProcessPlayerAuth(const char *buf, int len)
 
 /* process the get profileid result */
 static void ProcessGetPid(const char *buf, int len)
-/* RECON: unverified 33:5207 */ {
+{
 	// \\getpidr\\100000\\lid\\1
 	int reqindex;
 	int pid;
@@ -1544,7 +1544,7 @@ static int ProcessInBuffer(char *buff, int len)
 
 /* call a single callback function */
 static void CallReqCallback(int reqindex, int success, time_t modified, char *data, int length)
-/* RECON: unverified 33:5206 */ {
+{
 	serverreq_t *req;
 	if (reqindex < 0 || reqindex >= ArrayLength(serverreqs))
 		return;
@@ -1603,18 +1603,18 @@ static void ClosePendingCallbacks()
 /* BUCKET FUNCTIONS */
 /****************************************************************************/
 int GetTeamIndex(statsgame_t game, int tnum)
-/* RECON: unverified 33:58695 */ {
+{
 	FIXGAME(game, tnum);
 	return *(int *)ArrayNth(game->teamnums,tnum);
 }
 int GetPlayerIndex(statsgame_t game, int pnum)
-/* RECON: unverified 33:14875 */ {
+{
 	FIXGAME(game, pnum);
 	return *(int *)ArrayNth(game->playernums,pnum);
 }
 
 static int ServerOpInt(statsgame_t game,char *name, BucketFunc func,  int value, int index)
-/* RECON: unverified 33:5193 */ {
+{
 	int *ret;
 	DoFunc(func, game, name, &value, bt_int, ret);
 	
@@ -1622,7 +1622,7 @@ static int ServerOpInt(statsgame_t game,char *name, BucketFunc func,  int value,
 	return *(int *)ret;
 }
 static double ServerOpFloat(statsgame_t game,char *name, BucketFunc func,  double value, int index)
-/* RECON: unverified 33:5192 */ {
+{
 	double *ret;
 	DoFunc(func, game, name, &value, bt_float, ret);
 
@@ -1630,7 +1630,7 @@ static double ServerOpFloat(statsgame_t game,char *name, BucketFunc func,  doubl
 	return *(double *)ret;
 }
 static char *ServerOpString(statsgame_t game,char *name, BucketFunc func,  char *value, int index)
-/* RECON: unverified 33:5191 */ {
+{
 	char *ret;
 	DoFunc(func, game, name, value, bt_string, ret);
 

@@ -1,0 +1,9 @@
+{
+  "edits": [
+    {
+      "new": "",
+      "old": "protected:\n    ~IGeometryTemplateManager() {}\n"
+    }
+  ],
+  "version": 1
+}

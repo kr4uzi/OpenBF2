@@ -43,7 +43,7 @@ AIEventListener::AIEventListener()
  
  
 AIEventListener::~AIEventListener()
-/* RECON: different 33:22889 33:45460 33:64291 */ {
+/* RECON: unverified 33:22889 33:45460 33:64291 */ {
     for (int i = 0; i <= 23; ++i)
         eventManager->unregisterEvent(static_cast<EventCategory>(3), i);
 

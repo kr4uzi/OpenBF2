@@ -26,7 +26,7 @@ public:
 };
 
 extern const unsigned int CID_DebugCircleDrawer;
-IBase* __fastcall createDebugCircleDrawer(unsigned int iid, IBase* outer);
+IBase* createDebugCircleDrawer(unsigned int iid, IBase* outer);
 
 } } }
 #endif

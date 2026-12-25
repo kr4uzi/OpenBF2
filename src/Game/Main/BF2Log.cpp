@@ -25,7 +25,7 @@ namespace hfe {
 namespace {
  
 void convertToValidFilename(std::string* name)
-/* RECON: unverified */ {
+{
     for (unsigned int i = 0; i < name->size(); ++i)
     {
         const char c = (*name)[i];

@@ -3,6 +3,22 @@
     {
       "new": "    volatile int           m_refCount;      \n",
       "old": "    int           m_refCount;      \n"
+    },
+    {
+      "new": "",
+      "old": "protected:\n    ~IAsyncResult() {}\n"
+    },
+    {
+      "new": "",
+      "old": "protected:\n    ~IAsyncStream() {}\n"
+    },
+    {
+      "new": "",
+      "old": "protected:\n    ~IMemMapStream() {}\n"
+    },
+    {
+      "new": "",
+      "old": "protected:\n    ~IMemStream() {}\n"
     }
   ],
   "version": 1

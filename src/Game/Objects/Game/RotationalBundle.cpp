@@ -85,7 +85,7 @@ RotationalBundle::RotationalBundle(const RotationalBundleTemplate* objectTemplat
 
  
 RotationalBundle::~RotationalBundle()
-/* RECON: different 33:41412 33:42809 33:47171 */ {
+/* RECON: different 33:41412 */ {
     if (m_rotationSound)
         m_rotationSound->release();
 }

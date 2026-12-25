@@ -1,0 +1,9 @@
+{
+  "edits": [
+    {
+      "new": "extern CPersistentExplosionEffectManager* g_pPersistentExplosionEffectManager;\n",
+      "old": "extern CPersistentExplosionEffectManager* explosionEffectManager;\n"
+    }
+  ],
+  "version": 1
+}

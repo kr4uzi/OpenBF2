@@ -1,0 +1,9 @@
+{
+  "edits": [
+    {
+      "new": "\t// no built in system memalign\n\tvoid* _gsi_memalign(",
+      "old": "\t// no built in system memalign\n\tstatic void* _gsi_memalign("
+    }
+  ],
+  "version": 1
+}

@@ -76,7 +76,7 @@ AbilityHudComp::AbilityHudComp(AbilityHudCompTemplate* componentTemplate)
 }
 
 AbilityHudComp::~AbilityHudComp()
-/* RECON: different 33:38081 33:43945 33:50827 */ {
+{
 }
 
 void AbilityHudComp::addRef()

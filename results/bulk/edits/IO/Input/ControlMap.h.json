@@ -3,6 +3,10 @@
     {
       "new": "      volatile int         m_refCount;\n",
       "old": "      int         m_refCount;\n"
+    },
+    {
+      "new": "    unsigned char isAnalogue;      \n",
+      "old": "    int         isAnalogue;        \n"
     }
   ],
   "version": 1

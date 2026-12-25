@@ -15,7 +15,7 @@
 #include <cmath>
 
 namespace dice { namespace hfe { namespace world {
-int triggerId = 0;
+static int triggerId = 0;
 namespace {
 #if !DEDICATED || defined(_MSC_VER)
 float distance(const Vec3& a, const Vec3& b)
@@ -186,7 +186,7 @@ void Triggerable::updateOnTime(float deltaTime)
     }
 }
 bool Triggerable::handleTrigger(float deltaTime)
-/* RECON: different 33:13515 */ {
+/* RECON: unverified 33:13515 */ {
     bool finished = true;
     TriggerableManager* manager = TriggerableManager::m_instance;
     for (__typeof__(m_template->m_targetNames.begin()) it = m_template->m_targetNames.begin(); it != m_template->m_targetNames.end(); ++it)
@@ -202,7 +202,7 @@ bool Triggerable::handleTrigger(float deltaTime)
     return finished;
 }
 void Triggerable::resetTriggerTargets()
-/* RECON: different 33:34563 */ {
+/* RECON: unverified 33:34563 */ {
     TriggerableManager* manager = TriggerableManager::m_instance;
     for (__typeof__(m_template->m_targetNames.begin()) it = m_template->m_targetNames.begin(); it != m_template->m_targetNames.end(); ++it)
     {
@@ -211,7 +211,7 @@ void Triggerable::resetTriggerTargets()
     }
 }
 void Triggerable::refresh()
-/* RECON: different 33:32665 */ {
+/* RECON: unverified 33:32665 */ {
     TriggerableManager* manager = TriggerableManager::m_instance;
     for (__typeof__(m_template->m_targetNames.begin()) it = m_template->m_targetNames.begin(); it != m_template->m_targetNames.end(); ++it)
     {
@@ -220,7 +220,7 @@ void Triggerable::refresh()
     }
 }
 bool Triggerable::allTargetsStopped()
-/* RECON: different 33:20137 */ {
+/* RECON: unverified 33:20137 */ {
     bool stopped = true;
     TriggerableManager* manager = TriggerableManager::m_instance;
     for (__typeof__(m_template->m_targetNames.begin()) it = m_template->m_targetNames.begin(); it != m_template->m_targetNames.end(); ++it)

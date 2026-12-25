@@ -91,7 +91,7 @@ bool SeekClosestTargetComp::hasUpdate() const
  
  
 void SeekClosestTargetComp::updateComponent(float seconds, unsigned int)
-/* RECON: unverified 33:23990 */ {
+{
     const unsigned int launchTick = static_cast<unsigned int>(
         static_cast<GenericProjectile*>(m_initObject)->m_dword1BC);
     const unsigned int trackingDelay = static_cast<unsigned int>(

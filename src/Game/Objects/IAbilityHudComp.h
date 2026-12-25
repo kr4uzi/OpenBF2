@@ -1,4 +1,4 @@
-/* RECON: partial */ #line 1 "Game/Objects/IAbilityHudComp.h"
+#line 1 "Game/Objects/IAbilityHudComp.h"
  
  
  
@@ -20,10 +20,6 @@ public:
     virtual bool isPlayingRepairSound() const = 0;  
     virtual bool isPlayingAmmoSound() const = 0;  
     virtual void forceStopAllSound() = 0;  
-protected:
-     
-     
-    ~IAbilityHudComp() /* RECON: unverified */ {}
 };
 } } }
 #endif

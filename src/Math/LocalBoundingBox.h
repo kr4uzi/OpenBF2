@@ -139,7 +139,7 @@ struct LocalBoundingBox
 
      
     void expand(const Vec3& p)
-    /* RECON: unverified */ {
+    {
         if (p.x > m_max.x) m_max.x = p.x;
         if (m_min.x > p.x) m_min.x = p.x;
         if (p.y > m_max.y) m_max.y = p.y;

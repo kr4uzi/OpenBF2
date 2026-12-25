@@ -186,9 +186,9 @@ public:
         m_argTypes[0] = "bool";
         m_argNeedsConversion[0] = std::string(m_argTypes[0]) == "std::string" ? 0 : -1;
     }
-    virtual bool isObjectActive() const /* RECON: unverified 33:28358 */ { return portalManager != 0; }
+    virtual bool isObjectActive() const { return portalManager != 0; }
     virtual void* executeObjectMethod()
-    /* RECON: unverified 33:10942 */ {
+    {
         if (m_argCount == 0)
         {
             m_hasReturnValue = true;
@@ -258,9 +258,9 @@ public:
         m_argTypes[0] = "int";
         m_argNeedsConversion[0] = std::string(m_argTypes[0]) == "std::string" ? 0 : -1;
     }
-    virtual bool isObjectActive() const /* RECON: unverified 33:16412 */ { return portalManager != 0; }
+    virtual bool isObjectActive() const { return portalManager != 0; }
     virtual void* executeObjectMethod()
-    /* RECON: unverified 33:61878 */ {
+    {
         if (m_argCount == 0)
         {
             m_hasReturnValue = true;
@@ -341,18 +341,18 @@ void ObjTemplPortalModule::getClassList(std::vector<ClassRegInfo>& out)
 }
 
 void ObjTemplPortalModule::getSingletonList(std::vector<SingletonRegInfo>& out)
-/* RECON: unverified 33:32250 */ {
+{
     out.push_back(SingletonRegInfo("PortalManager", &portalManager, IID_IPortalManager, CID_PortalManager, 1));
 }
 
 bool ObjTemplPortalModule::init()
-/* RECON: unverified 33:17198 */ {
+{
     mainConsoleObjects->registerConsoleObjects(objTemplPortalList);
     return true;
 }
 
 bool ObjTemplPortalModule::close()
-/* RECON: unverified 33:23657 */ {
+{
     mainConsoleObjects->unregisterConsoleObjects(objTemplPortalList);
     return true;
 }

@@ -116,9 +116,9 @@ typedef struct
   GPIProfileList profileList;
   GPICallbackData * callbackList;
   GPICallbackData * lastCallback;
-  GPIPeer * peerList;
   GPIBuffer updateproBuffer;
   GPIBuffer updateuiBuffer;
+  GPIPeer * peerList;
   DArray transfers;
   unsigned int nextTransferID;
   int productID;

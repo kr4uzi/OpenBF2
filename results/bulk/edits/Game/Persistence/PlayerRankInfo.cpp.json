@@ -3,6 +3,10 @@
     {
       "new": "    int remaining = m_refCount; --remaining; m_refCount = remaining;\n",
       "old": "    const int remaining = --m_refCount;\n"
+    },
+    {
+      "new": "    if (!map || !map->findKey(name)) return \"\";\n    return map->findKey(name)->value;\n",
+      "old": "    if (map && map->findKey(name)) return map->findKey(name)->value;\n    return \"\";\n"
     }
   ],
   "version": 1

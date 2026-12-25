@@ -94,7 +94,7 @@ SoldierSound::SoldierSound(world::Soldier* soldier)
  
  
 SoldierSound::~SoldierSound()
-/* RECON: different 33:13468 33:18108 33:33108 */ {
+{
     for (int i = 0; i < 9; ++i)
     {
         if (m_sounds[i])

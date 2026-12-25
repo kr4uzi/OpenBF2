@@ -185,6 +185,7 @@ public:
       bool   m_updateActiveGhostVec;         
       std::vector<GhostObject*> m_activeGhostVec;
       std::vector<GhostObject*> m_ghostPrioHeap;    
+      int    m_dword1054;
       std::deque<unsigned short> m_ghostIdPool;     
       bool   m_ghostIdPoolSeeded;            
       bool   m_debugGhostManager;            

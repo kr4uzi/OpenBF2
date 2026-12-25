@@ -93,7 +93,7 @@ SpawnPoint::SpawnPoint(const SpawnPointTemplate* objectTemplate)
     s_scatterRandomSeed = (objectTemplate->getId() + 1) & 0x7FFFFFFF;
 }
 
-SpawnPoint::~SpawnPoint() /* RECON: different 33:40884 33:61669 */ {}
+SpawnPoint::~SpawnPoint() /* RECON: unverified */ {}
 
 void SpawnPoint::addRef()  { ++m_refCount; }
 int  SpawnPoint::getRef()  { return m_refCount; }
@@ -166,8 +166,10 @@ void SpawnPoint::updateFlags(unsigned int set, unsigned int clear)
 
  
 bool SpawnPoint::makeScript(io::IStream* stream)
-/* RECON: different 33:42768 */ {
-    return Object::makeScript(stream);
+{
+    if (Object::makeScript(stream))
+        return true;
+    return false;
 }
 
  

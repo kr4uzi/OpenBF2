@@ -54,11 +54,11 @@ IBase* HeightmapCluster::create(unsigned int iid, IBase* outer)
     if (outer != 0)                                        
         return 0;
 
-    HeightmapCluster* self = new HeightmapCluster();       
-    outer = static_cast<IBase*>(self->queryInterface(iid));
-    if (outer == 0)
-        self->release();                                   
-    return outer;
+    HeightmapCluster* self = new HeightmapCluster();
+    IBase* result = static_cast<IBase*>(self->queryInterface(iid));
+    if (result == 0)
+        self->release();
+    return result;
 }
 
  

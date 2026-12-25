@@ -118,9 +118,6 @@ public:
     virtual const std::string& getHomeSubstitution() const                  = 0;   
     virtual const std::string& getRootSubstitution() const                  = 0;   
 
-protected:
-     
-    ~IFileSystem() /* RECON: unverified */ {}
 };
 
 class IArchiveHandler;       
@@ -129,7 +126,7 @@ class IArchiveHandler;
 class IArchive : public IFileSystem
 {
 public:
-    virtual ~IArchive() /* RECON: unverified */ {}                                                         
+    virtual ~IArchive() {}                                                         
 
     virtual IArchiveHandler*   getHandler()                                 = 0;   
     virtual const std::string& getFilename() const                          = 0;   

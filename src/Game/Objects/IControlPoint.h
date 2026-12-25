@@ -1,4 +1,4 @@
-/* RECON: partial */ #line 1 "Game/Objects/IControlPoint.h"
+#line 1 "Game/Objects/IControlPoint.h"
  
  
 
@@ -39,8 +39,6 @@ public:
     virtual int   getCapturingState() const = 0;                              
     virtual float getTakeOverCounter() = 0;                                   
 
-protected:
-    ~IControlPoint() /* RECON: unverified */ {}
 };
 
 }  

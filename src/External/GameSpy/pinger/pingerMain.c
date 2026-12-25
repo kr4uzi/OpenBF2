@@ -102,7 +102,7 @@ static DArray           piCallbacks;
 ** FUNCTIONS **
 **************/
 static uint16 piGetNextID(void)
-/* RECON: unverified 33:5101 */ {
+{
 	// Store the next ID.
 	/////////////////////
 	uint16 ID = piNextID;
@@ -504,7 +504,7 @@ PINGERBool pingerInit(const char * localAddress,
 }
 
 void pingerShutdown(void)
-/* RECON: unverified 33:52648 */ {
+{
 	if(!piInitialized)
 		return;
 
@@ -552,7 +552,7 @@ static int GS_STATIC_CALLBACK piFindActivePingCompareFn(const void *elem1, const
 }
 
 static piActivePing * piFindActivePing(uint16 ID, int * index)
-/* RECON: unverified 33:5109 */ {
+{
 	piActivePing key;
 	int n;
 

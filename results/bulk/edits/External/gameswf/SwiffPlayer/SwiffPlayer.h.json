@@ -1,0 +1,9 @@
+{
+  "edits": [
+    {
+      "new": "",
+      "old": "protected:\n    ~ISwiffPlayer() {}\n"
+    }
+  ],
+  "version": 1
+}

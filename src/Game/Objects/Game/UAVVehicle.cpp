@@ -35,14 +35,12 @@ namespace world {
  
 UAVVehicle::UAVVehicle(const UAVVehicleTemplate* objectTemplate)
     : Bundle(objectTemplate)
-    , m_turnRate(0.0f)
-    , m_team(0)
-/* RECON: different 33:26220 33:46143 */ {
+{
     m_template = objectTemplate;                   
 }
 
  
-UAVVehicle::~UAVVehicle() /* RECON: different 33:24025 33:29289 33:63800 */ {}
+UAVVehicle::~UAVVehicle() {}
 
  
 void UAVVehicle::destroy(bool force)
@@ -147,21 +145,24 @@ void UAVVehicle::update(float)
     const RemoteControlledObjectTemplate* const controlTemplate =
         static_cast<const RemoteControlledObjectTemplate*>(
             objectTemplateManager->getTemplate(std::string("UAVControlObject")));
+    Vec3 speed;
+    speed.x = 0.0f;
+    speed.y = m_turnRate;
+    speed.z = 0.0f;
+
     IPhysicsNode* const physicsNode = static_cast<IPhysicsNode*>(
         object_detail::LayoutAccess::physicsNode(this));
-
-    Vec3 rotationalSpeed;
-    rotationalSpeed.x = 0.0f;
-    rotationalSpeed.y = m_turnRate;
-    rotationalSpeed.z = 0.0f;
-    physicsNode->setRotationalSpeed(rotationalSpeed);
+    physicsNode->setRotationalSpeed(speed);
 
     const Mat4& transform = physicsNode->getAbsoluteTransformation();
-    Vec3 positionalSpeed;
-    positionalSpeed.x = transform.m[8] * controlTemplate->uavVehicleSpeed;
-    positionalSpeed.y = transform.m[9] * controlTemplate->uavVehicleSpeed;
-    positionalSpeed.z = transform.m[10] * controlTemplate->uavVehicleSpeed;
-    physicsNode->setPositionalSpeed(positionalSpeed);
+    speed.x = transform.m[8];
+    speed.y = transform.m[9];
+    speed.z = transform.m[10];
+    const float s = controlTemplate->uavVehicleSpeed;
+    speed.x *= s;
+    speed.y *= s;
+    speed.z *= s;
+    physicsNode->setPositionalSpeed(speed);
 }
 
 }  

@@ -59,7 +59,7 @@ ObjectTemplateManager::ObjectTemplateManager()
  
  
 ObjectTemplateManager::~ObjectTemplateManager()
-/* RECON: different 33:13702 33:15865 33:39645 */ {
+/* RECON: unverified 33:13702 33:15865 33:39645 */ {
     eventManager->unregisterEventHandler(ECCore, this);
 }
 

@@ -3,6 +3,14 @@
     {
       "new": "    int refs = m_refCount; --refs; m_refCount = refs;\n",
       "old": "    int refs = --m_refCount;\n"
+    },
+    {
+      "new": "\n}\n}\n\nnamespace {\n \n",
+      "old": "\nnamespace {\n\n \n"
+    },
+    {
+      "new": "\n}  \n\nnamespace dice {\nnamespace hfe {\n\n \n \n",
+      "old": "\n}  \n\n \n \n"
     }
   ],
   "version": 1

@@ -1,4 +1,4 @@
-/* RECON: partial */ #line 1 "Core/IProfilerClient.h"
+#line 1 "Core/IProfilerClient.h"
  
  
  
@@ -32,10 +32,6 @@ public:
     virtual bool  reportToFile(const std::string& fileName)                     = 0;   
 
 
-protected:
-     
-     
-    ~IProfilerClient() /* RECON: unverified */ {}
 };
 
 extern IProfilerClient* profilerClient;      

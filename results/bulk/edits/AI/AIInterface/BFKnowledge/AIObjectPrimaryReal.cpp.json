@@ -3,6 +3,34 @@
     {
       "new": "    int refCount = m_refCount; --refCount; m_refCount = refCount;\n",
       "old": "    const int refCount = --m_refCount;\n"
+    },
+    {
+      "new": "    const int count = static_cast<IAISettings*>(CommonSingletonServer::m_iaiSettings)->getNSides() + 1;\n    for (int side = 0; side < count; ++side)\n    {\n        if (m_handles[side] == 0xFFFFFFFFu)\n            continue;\n\n        IAIInformationCourier* courier =\n            static_cast<IAIInformationCourier*>(CommonSingletonServer::m_iaiInformationCourier);\n        const void* const info = courier->getInformation(m_handles[side]);\n        if (side != m_side || m_ownSideInGrid)\n        {\n            IAIInformationEnvironmentModifiers* modifiers =\n                static_cast<IAIInformationEnvironmentModifiers*>(\n                    CommonSingletonServer::m_iaiInformationEnvironmentModifiers);\n            modifiers->destroyRemoveInfo(side, m_plugIns[AIOFUnit] != 0, m_handles[side]);\n        }\n        if (info)\n            static_cast<IAIInformationCourier*>(CommonSingletonServer::m_iaiInformationCourier)\n                ->freeInformation(m_handles[side]);\n    }\n}\n",
+      "old": "    const int count = settings()->getNSides() + 1;                                   \n    for (int side = 0; side < count; ++side)\n    {\n        if (m_handles[side] != 0xFFFFFFFFu)\n        {\n            const bool known = informationCourier()->getInformation(m_handles[side]) != 0;    \n            if (side != m_side || m_ownSideInGrid)\n                informationModifiers()->destroyRemoveInfo(side, AIObject::isUnit(), m_handles[side]);   \n            if (known)\n                informationCourier()->freeInformation(m_handles[side]);              \n        }\n    }\n}\n"
+    },
+    {
+      "new": "bool AIObjectPrimaryReal::hasSecondaryPosition() const\n{\n    return m_secondaryObjects.size() != 0;\n}\n",
+      "old": "bool AIObjectPrimaryReal::hasSecondaryPosition() const\n{\n    return !m_secondaryObjects.empty();\n}\n"
+    },
+    {
+      "new": "IAIObject* AIObjectPrimaryReal::getSecondaryObject(int& iterator)\n{\n    const int index = iterator;\n    if (index < 0 || static_cast<int>(m_secondaryObjects.size()) <= index)\n    {\n        iterator = -1;\n        return 0;\n    }\n    iterator = index + 1;\n    return m_secondaryObjects[index];\n}\n",
+      "old": "IAIObject* AIObjectPrimaryReal::getSecondaryObject(int& iterator)\n{\n    const int index = iterator;\n    if (index >= 0 && static_cast<int>(m_secondaryObjects.size()) > index)\n    {\n        iterator = index + 1;\n        return m_secondaryObjects[index];\n    }\n    iterator = -1;\n    return 0;\n}\n"
+    },
+    {
+      "new": "const IAIObject* AIObjectPrimaryReal::getSecondaryObject(int& iterator) const\n{\n    const int index = iterator;\n    if (index < 0 || static_cast<int>(m_secondaryObjects.size()) <= index)\n    {\n        iterator = -1;\n        return 0;\n    }\n    iterator = index + 1;\n    return m_secondaryObjects[index];\n}\n",
+      "old": "const IAIObject* AIObjectPrimaryReal::getSecondaryObject(int& iterator) const\n{\n    const int index = iterator;\n    if (index >= 0 && static_cast<int>(m_secondaryObjects.size()) > index)\n    {\n        iterator = index + 1;\n        return m_secondaryObjects[index];\n    }\n    iterator = -1;\n    return 0;\n}\n"
+    },
+    {
+      "new": "void AIObjectPrimaryReal::reInsertInGrid()\n{\n    const int count = static_cast<IAISettings*>(CommonSingletonServer::m_iaiSettings)->getNSides() + 1;\n    for (int side = 0; side < count; ++side)\n    {\n        if (m_handles[side] == 0xFFFFFFFFu)\n            continue;\n        addInformationToGrid(side);\n    }\n}\n",
+      "old": "void AIObjectPrimaryReal::reInsertInGrid()\n{\n    const int count = settings()->getNSides() + 1;\n    for (int side = 0; side < count; ++side)\n    {\n        if (m_handles[side] != 0xFFFFFFFFu)\n            addInformationToGrid(side);                                              \n    }\n}\n"
+    },
+    {
+      "new": "        Information* info = courier->getInformation(m_handles[side]);\n",
+      "old": "        const void* const info = courier->getInformation(m_handles[side]);\n"
+    },
+    {
+      "new": "            const bool unit = m_plugIns[AIOFUnit] != 0;\n            modifiers->destroyRemoveInfo(side, unit, m_handles[side]);\n",
+      "old": "            modifiers->destroyRemoveInfo(side, m_plugIns[AIOFUnit] != 0, m_handles[side]);\n"
     }
   ],
   "version": 1

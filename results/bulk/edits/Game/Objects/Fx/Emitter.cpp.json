@@ -1,0 +1,33 @@
+{
+  "edits": [
+    {
+      "new": "        result = -distribution.value * std::log(unitDraw(random));\n",
+      "old": "        result = -distribution.value *\n#if DEDICATED && !defined(_MSC_VER)\nbf2x87::libLogStoredFloat  \n#else\nstd::log\n#endif\n(unitDraw(random));\n"
+    },
+    {
+      "new": "    clipParams(value, variation);\n    RandomDistribution& intensity = m_intensity;\n    intensity.distribution = distribution;\n    intensity.value = value;\n    intensity.relative = false;\n    intensity.variation = variation;\n",
+      "old": "    clipParams(value, variation);\n    m_intensity.distribution = distribution;\n    m_intensity.value = value;\n    m_intensity.relative = false;\n    m_intensity.variation = variation;\n"
+    },
+    {
+      "new": "    clipParams(value, variation);\n    RandomDistribution& delay = m_delay;\n    delay.distribution = distribution;\n    delay.value = value;\n    delay.relative = false;\n    delay.variation = variation;\n",
+      "old": "    clipParams(value, variation);\n    m_delay.distribution = distribution;\n    m_delay.value = value;\n    m_delay.relative = false;\n    m_delay.variation = variation;\n"
+    },
+    {
+      "new": "    : SimpleObject(objectTemplate),\n      m_particleTemplate(0),\n      m_unknown13C(-1.0f),\n      m_age(0.0f),\n      m_nextEmitTime(0.0f),\n      m_lastPosition(0.0f, 0.0f, 0.0f),\n      m_visibleFrame(0),\n      m_lodDistance(300.0f),\n      m_hasFrameUpdate(false),\n      m_startTime(-1.0f)\n{\n    updateFlags(1, 0);\n",
+      "old": "    : SimpleObject(objectTemplate)\n{\n    m_particleTemplate = 0;\n    m_unknown13C = -1.0f;\n    m_age = 0.0f;\n    m_nextEmitTime = 0.0f;\n    m_lastPosition.x = 0.0f;\n    m_lastPosition.y = 0.0f;\n    m_lastPosition.z = 0.0f;\n    m_visibleFrame = 0;\n    m_lodDistance = 300.0f;\n    m_startTime = -1.0f;\n    m_hasFrameUpdate = false;\n    updateFlags(1, 0);\n"
+    },
+    {
+      "new": "    RandomDistribution& intensity = m_intensity;\n    intensity.distribution = distribution;\n    intensity.value = value;\n    intensity.variation = variation;\n    intensity.relative = false;\n",
+      "old": "    RandomDistribution& intensity = m_intensity;\n    intensity.distribution = distribution;\n    intensity.value = value;\n    intensity.relative = false;\n    intensity.variation = variation;\n"
+    },
+    {
+      "new": "    RandomDistribution& delay = m_delay;\n    delay.distribution = distribution;\n    delay.value = value;\n    delay.variation = variation;\n    delay.relative = false;\n",
+      "old": "    RandomDistribution& delay = m_delay;\n    delay.distribution = distribution;\n    delay.value = value;\n    delay.relative = false;\n    delay.variation = variation;\n"
+    },
+    {
+      "new": "        child->updateGeometry();\n#if DEDICATED\n    (void)distance;\n    m_visibleFrame = 0;\n#else\n    m_visibleFrame = getCurrentFrame();\n    if (distance > m_lodDistance)\n        m_visibleFrame = 0;\n#endif\n}\n",
+      "old": "        child->updateGeometry();\n    m_visibleFrame = getCurrentFrame();\n    if (distance > m_lodDistance)\n        m_visibleFrame = 0;\n}\n"
+    }
+  ],
+  "version": 1
+}

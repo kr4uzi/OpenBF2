@@ -121,7 +121,9 @@ public:
             return false;
         world::IPhysicsNode* const node = static_cast<world::IPhysicsNode*>(
             world::object_detail::LayoutAccess::physicsNode(object));
-        return !node || !node->getIsMobile();
+        if (node && node->getIsMobile())
+            return false;
+        return true;
     }
     virtual unsigned int getFlags() const { return 0x1000000; }
     virtual bool performCulling(world::IObject*) { return true; }
@@ -283,14 +285,15 @@ public:
     }
 
     virtual bool predicate(world::IObject* object)
-    /* RECON: different 33:33699 */ {
+    {
         IAIObject* const aiObject = getIAIObject(object);
-        if (!aiObject)
-            return true;
-        for (std::vector<IAIObject*>::const_iterator it = m_ignore->begin(); it != m_ignore->end(); ++it)
+        if (aiObject)
         {
-            if (*it && (*it)->getPrimaryObject() == aiObject)
-                return false;
+            for (std::vector<IAIObject*>::const_iterator it = m_ignore->begin(); it != m_ignore->end(); ++it)
+            {
+                if (*it && aiObject == (*it)->getPrimaryObject())
+                    return false;
+            }
         }
         return true;
     }
@@ -351,10 +354,12 @@ public:
     virtual unsigned int getFlags() const { return 0x1000000; }
     virtual bool performCulling(world::IObject*) { return true; }
     virtual bool predicateSurface(int surface)
-    /* RECON: different 33:17925 */ {
+    /* RECON: unverified 33:17925 */ {
         world::Material* const material = static_cast<world::MaterialManager*>(world::materialManager)
             ->getMaterialPtr(static_cast<unsigned int>(surface));                        
-        return !material->getIsSeeThrough();                                              
+        if (material->getIsSeeThrough())
+            return false;
+        return true;
     }
 
       AIObjectPredicate* m_filter;
@@ -421,7 +426,7 @@ IAIObjectEnvironment::~IAIObjectEnvironment()
     if (CommonSingletonServer::m_iaiObjectEnvironment == this)
     {
          
-        classManager->unregisterSimpleSingleton(std::string("IAIObjectEnvironment"));
+        classManager->unregisterSimpleSingleton("IAIObjectEnvironment");
         BFSingletonServer::updateStaticMethods();
     }
 }
@@ -643,9 +648,7 @@ bool BFObjectEnvironment::getLocalPlayerPosition(Vec3& position) const
         return false;
     world::IObject* const object = static_cast<world::IObject*>(camera->queryInterface(world::IID_IObject));
     const Mat4& transform = object->getAbsoluteTransformation();
-    position.x = transform.m[12];
-    position.y = transform.m[13];
-    position.z = transform.m[14];
+    position = Vec3(transform.m[12], transform.m[13], transform.m[14]);
     return true;
 }
 
@@ -696,17 +699,17 @@ bool BFObjectEnvironment::isValidPlayerId(int id) const
  
 int BFObjectEnvironment::getNextPlayerId(int id) const
 /* RECON: different 33:62900 */ {
-    world::IPlayer* const first = world::playerManager->getNextPlayerFromId(id);
-    if (!first)
-        return -1;
-    world::IPlayer* player = first;
-    do
+    world::IPlayer* player = world::playerManager->getNextPlayerFromId(id);
+    world::IPlayer* const first = player;
+    if (player)
     {
-        if (!player->getIsAIPlayer() && player->getIsConnected())
-            return player->getId();
-        player = world::playerManager->getNextPlayerFromId(id);
+        do
+        {
+            if (!player->getIsAIPlayer() && player->getIsConnected())
+                return player->getId();
+            player = world::playerManager->getNextPlayerFromId(id);
+        } while (player != first);
     }
-    while (player != first);
     return -1;
 }
 
@@ -1272,9 +1275,11 @@ bool BFObjectEnvironment::initAiCombatAreas() const
 }
 
 bool BFObjectEnvironment::isAiPositionInsideCombatArea(const Vec3& position) const
-/* RECON: different 33:56804 */ {
+/* RECON: unverified 33:56804 */ {
      
-    return CombatAreaManager::getInstance()->isAiPositionInside(position, m_combatAreas);
+    if (CombatAreaManager::getInstance()->isAiPositionInside(position, m_combatAreas))
+        return true;
+    return false;
 }
 
  
@@ -1289,16 +1294,17 @@ int BFObjectEnvironment::getAiCombatAreaLayer() const
 
  
 void BFObjectEnvironment::getAICombatArea(std::list<Vec2>& out) const
-/* RECON: different 33:53268 */ {
+{
     out.clear();
     if (m_combatAreas.empty())
         return;
     const CombatArea* const area = m_combatAreas[0];
+    const std::vector<Vec2>& points = area->m_points;
     if (area->isClockwise())
-        for (std::vector<Vec2>::const_iterator it = area->m_points.begin(); it != area->m_points.end(); ++it)
+        for (std::vector<Vec2>::const_iterator it = points.begin(); it != points.end(); ++it)
             out.push_back(*it);
     else
-        for (std::vector<Vec2>::const_reverse_iterator it = area->m_points.rbegin(); it != area->m_points.rend(); ++it)
+        for (std::vector<Vec2>::const_reverse_iterator it = points.rbegin(); it != points.rend(); ++it)
             out.push_back(*it);
 }
 

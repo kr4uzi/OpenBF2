@@ -1,0 +1,9 @@
+{
+  "edits": [
+    {
+      "new": "",
+      "old": "protected:\n    ~IControlPoint() {}\n"
+    }
+  ],
+  "version": 1
+}

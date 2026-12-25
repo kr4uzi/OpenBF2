@@ -42,7 +42,7 @@ int areaId = 0;
 AmbientEffectAreaManager* AmbientEffectAreaManager::m_instance = 0;
 
 AmbientEffectAreaManager::AmbientEffectAreaManager()
-/* RECON: unverified 33:21403 33:23106 */ {
+{
     if (!m_instance)
         m_instance = this;
 }
@@ -51,7 +51,7 @@ AmbientEffectAreaManager::AmbientEffectAreaManager()
  
  
 AmbientEffectAreaManager::~AmbientEffectAreaManager()
-/* RECON: unverified 33:12055 33:13221 */ {
+{
     if (m_instance == this)
         m_instance = 0;
 }
@@ -298,7 +298,7 @@ AmbientEffectArea::AmbientEffectArea(const AmbientEffectAreaTemplate* objectTemp
  
  
 AmbientEffectArea::~AmbientEffectArea()
-/* RECON: different 33:31715 33:44199 33:53524 */ {
+/* RECON: different 33:31715 */ {
     for (std::list<WeakPtr<IObject> >::iterator it = m_effects.begin(); it != m_effects.end(); ++it)
     {
         IObject* effect = it->get();
@@ -334,7 +334,7 @@ void* AmbientEffectArea::queryInterface(unsigned int iid) const
  
  
 void AmbientEffectArea::init()
-/* RECON: unverified 33:28470 */ {
+{
     Bundle::init();
     AmbientEffectAreaManager* manager = AmbientEffectAreaManager::m_instance;
     if (manager)

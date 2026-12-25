@@ -171,9 +171,9 @@ bool ObjectTemplateAdm::activateObject(world::IObject* object, bool toggle)
 }
 
 
-bool ObjectTemplateAdm::setActiveObject(world::IObject* object)
+void ObjectTemplateAdm::setActiveObject(world::IObject* object)
 /* RECON: different 33:37855 */ {
-    return activateObject(object, false);
+    activateObject(object, false);
 }
 
  
@@ -228,10 +228,10 @@ void ObjectTemplateAdm::setActiveObjectTemplate(const std::string& className,
 
 
 world::IObject* ObjectTemplateAdm::getObjectFromName(const std::string& name)
-/* RECON: different 33:55687 */ {
-    if (!name.empty())
-        return world::objectManager->getObjectFromNameHash(name);
-    return world::objectManager->getActiveObject();
+/* RECON: unverified 33:55687 */ {
+    if (name.empty())
+        return world::objectManager->getActiveObject();
+    return world::objectManager->getObjectFromNameHash(name);
 }
 
  
@@ -448,8 +448,10 @@ std::string ObjectTemplateAdm::listTemplates(const std::string& prefix)
 /* RECON: different 33:25278 */ {
     std::stringstream out;
      
-    const __typeof__(*world::objectTemplateManager->world::ObjectTemplateManager::getGlobalTemplateList()) &templates = *world::objectTemplateManager->world::ObjectTemplateManager::getGlobalTemplateList();
-    for (__typeof__(templates.begin()) it = templates.begin(); it != templates.end(); it++)
+    std::list<world::IObjectTemplate*>::iterator it;
+    world::ObjectTemplateManager* manager = world::objectTemplateManager;
+    for (it = manager->m_globalTemplateList.begin();
+         it != manager->m_globalTemplateList.end(); it++)
         if (compareIgnoreCase(prefix.c_str(), (*it)->getName().c_str(),
                               static_cast<int>(prefix.size())) == 0)
             out << (*it)->getName() << "\n";
@@ -880,7 +882,7 @@ bool ObjectTemplateAdm::getLayerName(int id, std::string& name)
 
  
 void ObjectTemplateAdm::setActiveLayer(const std::string& name)
-/* RECON: unverified 33:42600 */ {
+{
     int id = getLayerId(name);
     if (id >= 0)
     {
@@ -891,7 +893,7 @@ void ObjectTemplateAdm::setActiveLayer(const std::string& name)
 
  
 void ObjectTemplateAdm::setActiveLayerId(int id)
-/* RECON: unverified 33:59024 */ {
+{
     if (static_cast<unsigned int>(id) < 128 && !m_layers[id].name.empty())
     {
         mActiveLayer = m_layers[id].name;
@@ -988,7 +990,7 @@ bool ObjectTemplateAdm::isLayerHidden(int id)
  
 void ObjectTemplateAdm::quickReloadTemplate(const world::IObjectTemplate*)
 /* RECON: different 33:35758 */ {
-    Debug(DebugTypeError, "Scene/Object/ToolObject/ObjectTemplateAdm.cpp", 1696) << "Tool removed";
+    Debug(DebugTypeError, "Scene/Object/ToolObject/ObjectTemplateAdm.cpp", 1696, "") << "Tool removed";
 }
 
  

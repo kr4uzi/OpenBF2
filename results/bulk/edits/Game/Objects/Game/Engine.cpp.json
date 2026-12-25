@@ -7,6 +7,26 @@
     {
       "new": "        TrackTurnReload reload = { &m_template->m_trackTurnAcceleration, &m_dword210, &m_dword214 };\n        applyTrackTurn(xRotationRatio,m_dword210,m_dword214,m_template->m_trackTurnSpeed,\n            ((float)(nextInput)),*physicsNode,reload);\n",
       "old": "        applyTrackTurn(xRotationRatio,m_dword210,m_dword214,m_template->m_trackTurnSpeed,\n            ((float)(nextInput)),*physicsNode,[this] {\n                return TrackTurnFields{m_template->m_trackTurnAcceleration,m_dword210,m_dword214};\n            });\n"
+    },
+    {
+      "new": "namespace {\n    int*   const g_debugEngine          = dice::hfe::Vars::getInt(\"debug-engine\", 0);\n    int*   const g_showEngine           = dice::hfe::Vars::getInt(\"show-engine\", 0);\n    float* const g_forceRegLimit        = dice::hfe::Vars::getFloat(\"force-reg-limit\", 20.0f);\n    float* const g_phyGas               = dice::hfe::Vars::getFloat(\"phy-gas\", 1.0f);\n    float* const g_phyTurn              = dice::hfe::Vars::getFloat(\"phy-turn\", 0.1f);\n    float* const g_feedbackModifier     = dice::hfe::Vars::getFloat(\"fb-mod\", 1.0f);\n    float* const g_phyBrakeMod          = dice::hfe::Vars::getFloat(\"phy-break-mod\", 0.95f);\n    float* const g_phyHandBrakeRpm      = dice::hfe::Vars::getFloat(\"phy-hand-break-rpm\", 0.1f);\n    float* const g_phyHandBrakeAdjust   = dice::hfe::Vars::getFloat(\"phy-hand-break-adjust\", 0.05f);\n    int*   const g_phyHandBrakeRelease  = dice::hfe::Vars::getInt(\"phy-hand-break-release\", 10);\n    float* const g_phyEngineSlope       = dice::hfe::Vars::getFloat(\"phy-engine-slope\", 1.0f);\n    float* const g_phyEngineInertia     = dice::hfe::Vars::getFloat(\"phy-engine-inertia\", 0.05f);\n    float* const g_phyTankEngineInertia = dice::hfe::Vars::getFloat(\"phy-tank-engine-inertia\", 0.07f);\n}\n\nnamespace dice {\nnamespace hfe {\nnamespace world {\n\nextern IBase* basicPhysicsSystem;                             \n",
+      "old": "namespace dice {\nnamespace hfe {\nnamespace world {\n\nextern IBase* basicPhysicsSystem;                             \n"
+    },
+    {
+      "new": "    inline float clampFloat(float value, float low, float high)\n",
+      "old": "    int*   const g_debugEngine          = hfe::Vars::getInt(\"debug-engine\", 0);\n    int*   const g_showEngine           = hfe::Vars::getInt(\"show-engine\", 0);\n    float* const g_forceRegLimit        = hfe::Vars::getFloat(\"force-reg-limit\", 20.0f);\n    float* const g_phyGas               = hfe::Vars::getFloat(\"phy-gas\", 1.0f);\n    float* const g_phyTurn              = hfe::Vars::getFloat(\"phy-turn\", 0.1f);\n    float* const g_feedbackModifier     = hfe::Vars::getFloat(\"fb-mod\", 1.0f);\n    float* const g_phyBrakeMod          = hfe::Vars::getFloat(\"phy-break-mod\", 0.95f);\n    float* const g_phyHandBrakeRpm      = hfe::Vars::getFloat(\"phy-hand-break-rpm\", 0.1f);\n    float* const g_phyHandBrakeAdjust   = hfe::Vars::getFloat(\"phy-hand-break-adjust\", 0.05f);\n    int*   const g_phyHandBrakeRelease  = hfe::Vars::getInt(\"phy-hand-break-release\", 10);\n    float* const g_phyEngineSlope       = hfe::Vars::getFloat(\"phy-engine-slope\", 1.0f);\n    float* const g_phyEngineInertia     = hfe::Vars::getFloat(\"phy-engine-inertia\", 0.05f);\n    float* const g_phyTankEngineInertia = hfe::Vars::getFloat(\"phy-tank-engine-inertia\", 0.07f);\n\n    inline float clampFloat(float value, float low, float high)\n"
+    },
+    {
+      "new": "    m_dword210 = 0.0f;\n    m_dword214 = 0;\n    m_trackContact = 0;\n    m_slope = 0.0f;\n    EngineBase::reset();\n",
+      "old": "    m_dword214 = 0;\n    m_dword210 = 0;\n    m_trackContact = 0;\n    m_slope = 0.0f;\n    EngineBase::reset();\n"
+    },
+    {
+      "new": "    const float zeroAt = static_cast<IPhysicsSystem*>(basicPhysicsSystem)->getAirDensityZeroAtHeight();\n    const float ratio = height / zeroAt;\n    if (ratio < 0.0f)\n        return 1.0f;\n    return 1.0f - (ratio <= 1.0f ? ratio : 1.0f);\n",
+      "old": "#if DEDICATED && !defined(_MSC_VER)\n    return engine_arithmetic::airDensity(height,\n        (static_cast<IPhysicsSystem*>(basicPhysicsSystem)->getAirDensityZeroAtHeight()));\n#else\n    const float zeroAt = static_cast<IPhysicsSystem*>(basicPhysicsSystem)->getAirDensityZeroAtHeight();    \n    const float ratio = height / zeroAt;\n    if (ratio < 0.0f)\n        return 1.0f;\n    return 1.0f - (ratio <= 1.0f ? ratio : 1.0f);\n#endif\n"
+    },
+    {
+      "new": "    const float ratio = height / zeroAt;\n    return 1.0f - clampFloat(ratio, 0.0f, 1.0f);\n",
+      "old": "    const float ratio = height / zeroAt;\n    if (ratio < 0.0f)\n        return 1.0f;\n    return 1.0f - (ratio <= 1.0f ? ratio : 1.0f);\n"
     }
   ],
   "version": 1

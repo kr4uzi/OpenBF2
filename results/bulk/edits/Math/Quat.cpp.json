@@ -1,0 +1,21 @@
+{
+  "edits": [
+    {
+      "new": "    return ((root)!=(root)) ? (::sqrtf(((float)(value)))) : root;\n}\n\ninline float slerpBlend(float first, float second, float scale0, float scale1)\n{\n    return ((((first)*(scale0)))+(((second)*(scale1))));\n}\n\ninline float lerpBlend(float first, float second, float scale, float amount, bool negative)\n{\n    const float left=((first)*(scale)),right=((second)*(amount));\n    return negative ? ((left)-(right)) : ((left)+(right));\n}\n#endif\n",
+      "old": "    return ((root)!=(root)) ? (::sqrtf(((float)(value)))) : root;\n}\n#endif\n"
+    },
+    {
+      "new": "",
+      "old": "    const auto blend=[&](float first,float second) {\n        return ((((first)*(scale0)))+(((second)*(signedScale))));\n    };\n"
+    },
+    {
+      "new": "    const float rx=slerpBlend(ax,bx,scale0,signedScale);\n    const float ry=slerpBlend(ay,by,scale0,signedScale);\n    const float rz=slerpBlend(az,bz,scale0,signedScale);\n",
+      "old": "    const float rx=blend(ax,bx),ry=blend(ay,by),rz=blend(az,bz);\n"
+    },
+    {
+      "new": "    const float xx=lerpBlend(ax,bx,scale,amount,negative);\n    const float yy=lerpBlend(ay,by,scale,amount,negative);\n    const float zz=lerpBlend(az,bz,scale,amount,negative);\n",
+      "old": "    const auto blend=[&](float first,float second) {\n        const float left=((first)*(scale)),right=((second)*(amount));\n        ((float)(left)); ((float)(right));\n        return negative ? ((left)-(right)) : ((left)+(right));\n    };\n    const float xx=blend(ax,bx),yy=blend(ay,by),zz=blend(az,bz);\n"
+    }
+  ],
+  "version": 1
+}

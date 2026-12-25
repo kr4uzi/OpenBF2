@@ -1,0 +1,9 @@
+{
+  "edits": [
+    {
+      "new": "        if (!world::g_pPersistentExplosionEffectManager)\n            world::g_pPersistentExplosionEffectManager = new world::CPersistentExplosionEffectManager();\n",
+      "old": "        if (!world::explosionEffectManager)\n            world::explosionEffectManager = new world::CPersistentExplosionEffectManager();\n"
+    }
+  ],
+  "version": 1
+}

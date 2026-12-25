@@ -1,0 +1,29 @@
+{
+  "edits": [
+    {
+      "new": "    return Vec3(portalStore(portalWide(direction.x) * portalWide(0.01f) + portalWide(point.x)),\n                portalStore(portalWide(direction.y) * portalWide(0.01f) + portalWide(point.y)),\n                portalStore(portalWide(direction.z) * portalWide(0.01f) + portalWide(point.z)));\n",
+      "old": "    return Vec3{portalStore(portalWide(direction.x) * portalWide(0.01f) + portalWide(point.x)),\n                portalStore(portalWide(direction.y) * portalWide(0.01f) + portalWide(point.y)),\n                portalStore(portalWide(direction.z) * portalWide(0.01f) + portalWide(point.z))};\n"
+    },
+    {
+      "new": "    Intersect* functions = reinterpret_cast<Intersect*>(table);\n    return functions[4](collider, &portalId, &normal, &position, &distance,\n                        &transform, &from, &to, twoSided);\n",
+      "old": "    return reinterpret_cast<Intersect>(table[4])(collider, &portalId, &normal, &position, &distance,\n                                                &transform, &from, &to, twoSided);\n"
+    },
+    {
+      "new": "                from = Vec3(offset.x + collision->intersectionPosition.x,\n                            offset.y + collision->intersectionPosition.y,\n                            offset.z + collision->intersectionPosition.z);\n",
+      "old": "                from = Vec3{offset.x + collision->intersectionPosition.x,\n                            offset.y + collision->intersectionPosition.y,\n                            offset.z + collision->intersectionPosition.z};\n"
+    },
+    {
+      "new": "                    nextFrom = Vec3(offset.x + collision->intersectionPosition.x,\n                                    offset.y + collision->intersectionPosition.y,\n                                    offset.z + collision->intersectionPosition.z);\n",
+      "old": "                    nextFrom = Vec3{offset.x + collision->intersectionPosition.x,\n                                    offset.y + collision->intersectionPosition.y,\n                                    offset.z + collision->intersectionPosition.z};\n"
+    },
+    {
+      "new": "    int remaining = m_refCount; --remaining; m_refCount = remaining;\n",
+      "old": "    int remaining = --m_refCount;\n"
+    },
+    {
+      "new": "    const Vec3& position = object->getAbsolutePosition();\n    const float x = position.x;\n    const float y = position.y;\n    const float z = position.z;\n    data->lastPosition.x = x;\n    data->lastPosition.y = y;\n    data->lastPosition.z = z;\n    data->portalPassing = passing;\n",
+      "old": "    data->lastPosition = object->getAbsolutePosition();\n    data->portalPassing = passing;\n"
+    }
+  ],
+  "version": 1
+}

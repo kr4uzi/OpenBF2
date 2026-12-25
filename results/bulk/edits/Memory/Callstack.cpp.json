@@ -1,0 +1,21 @@
+{
+  "edits": [
+    {
+      "new": "}\n}\n}\n\nnamespace {\n",
+      "old": "namespace {\n"
+    },
+    {
+      "new": "bool initialized;\ndice::hfe::memory::Mutex callStackMutex;\n",
+      "old": "\nbool s_callstackActive;\nMutex s_callstackLock;\n"
+    },
+    {
+      "new": "}  \n\nnamespace dice {\nnamespace hfe {\nnamespace memory {\n\n",
+      "old": "}  \n\n"
+    },
+    {
+      "new": "    return initialized;\n",
+      "old": "    return s_callstackActive;\n"
+    }
+  ],
+  "version": 1
+}

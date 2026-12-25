@@ -124,8 +124,6 @@ class IGameEventMaker
 {
 public:
     virtual GameEvent* createEvent() = 0;               
-protected:
-    ~IGameEventMaker() /* RECON: unverified */ {}                               
 };
 
  
@@ -136,7 +134,7 @@ class GameEventMakerMaker : public IGameEventMaker
 {
 public:
      
-    virtual GameEvent* createEvent() /* RECON: unverified */ { return new T; }  
+    virtual GameEvent* createEvent() /* RECON: different 33:12297 33:12443 33:13497 and 50 more */ { return new T; }  
 };
 
  

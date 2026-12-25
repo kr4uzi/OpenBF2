@@ -43,6 +43,58 @@
     {
       "new": "            const Vec3& pos = child->getRelativePosition();\n            const float extent = std::sqrt(pos.x * pos.x + pos.y * pos.y + pos.z * pos.z) + radius;\n",
       "old": "            const float extent=((root(squaredXYZ(load(child->getRelativePosition()))))+((radius)));\n"
+    },
+    {
+      "new": "    ICollisionMesh* mesh = static_cast<ICollisionMesh*>(self->m_collisionMesh);\n    float candidate = 0.0f;\n    if (mesh != 0)\n        candidate = mesh->getMaxBoundingRadius();\n    candidate += getBoundingRadiusModifier();\n    for (IObject* child=getChild();child;child=object_detail::LayoutAccess::sibling(child)) {\n",
+      "old": "    float candidate = 0.0f;\n    if (self->m_collisionMesh)\n        candidate = static_cast<ICollisionMesh*>(self->m_collisionMesh)->getMaxBoundingRadius();\n    candidate += getBoundingRadiusModifier();\n    for (IObject* child=getChild();child;child=object_detail::LayoutAccess::sibling(child)) {\n"
+    },
+    {
+      "new": "    if (std::fabs(delta)>0.0001f) {\n        self->m_physicBoundingRadius=candidate;\n        self->m_flags|=0x00100000u;\n    }\n",
+      "old": "    if (std::fabs(delta)>0.0001f) {\n        self->m_flags|=0x00100000u;\n        self->m_physicBoundingRadius=candidate;\n    }\n"
+    },
+    {
+      "new": "    Object* object = new Object(0);\n    IBase* result = static_cast<IBase*>(object->queryInterface(iid));\n    if (result) return result;\n    object->release();\n    return 0;\n",
+      "old": "    Object* object = new Object(0);\n    IBase* result = static_cast<IBase*>(object->queryInterface(iid));\n    if (!result) object->release();\n    return result;\n"
+    },
+    {
+      "new": "    float candidate = 0.0f;\n    ICollisionMesh* mesh = static_cast<ICollisionMesh*>(self->m_collisionMesh);\n    if (mesh != 0)\n",
+      "old": "    ICollisionMesh* mesh = static_cast<ICollisionMesh*>(self->m_collisionMesh);\n    float candidate = 0.0f;\n    if (mesh != 0)\n"
+    },
+    {
+      "new": "    for (IObject* child = getChild(); child; child = child->getSibling())\n    {\n        if (disable)\n            child->updateFlags(1, 0);\n        else\n            child->updateFlags(0, 1);\n    }\n",
+      "old": "    for (IObject* child = getChild(); child; child = child->getSibling())\n        child->updateFlags(disable ? 1u : 0u, disable ? 0u : 1u);\n"
+    },
+    {
+      "new": "        Debug(DEBUGTYPE_7, \"Scene/Object/Object.cpp\", 1136)\n            << \"RemoveChild/Sibling: The child or sibling can not be find:\"\n            << object->getTemplate()->getName();\n",
+      "old": "        const std::string& name = object->getTemplate()->getName();\n        Debug(DEBUGTYPE_7, \"Scene/Object/Object.cpp\", 1136)\n            << \"RemoveChild/Sibling: The child or sibling can not be find:\" << name;\n"
+    },
+    {
+      "new": "    if (m_parent)\n        return *reinterpret_cast<const Vec3*>(&m_relativeTransformation->m[12]);\n    return *reinterpret_cast<const Vec3*>(&m_absoluteTransformation.m[12]);\n",
+      "old": "    const Mat4& transform = m_parent ? *m_relativeTransformation : m_absoluteTransformation;\n    return *reinterpret_cast<const Vec3*>(&transform.m[12]);\n"
+    },
+    {
+      "new": "    typedef void (*SetGeometryTransformationFn)(void*, const Mat4&);\n    typedef void* (*GetNextGeometryFn)(void*);\n    (*reinterpret_cast<SetGeometryTransformationFn* const*>(m_geometry))[0x50 / 4](\n        m_geometry, getVisualAbsoluteTransformation());\n    m_flags &= ~0x40000000u;\n    for (void* geometry = (*reinterpret_cast<GetNextGeometryFn* const*>(m_geometry))[0xD0 / 4](m_geometry);\n         geometry;\n         geometry = (*reinterpret_cast<GetNextGeometryFn* const*>(geometry))[0xD0 / 4](geometry))\n    {\n        (*reinterpret_cast<SetGeometryTransformationFn* const*>(geometry))[0x50 / 4](\n            geometry, getVisualAbsoluteTransformation());\n    }\n",
+      "old": "    const Mat4* transform = &getVisualAbsoluteTransformation();\n    world::geometry_part::setGeometryTransform(m_geometry, transform);\n    m_flags &= ~0x40000000u;\n    for (void* geometry = world::geometry_part::getNextGeometry(m_geometry); geometry;\n         geometry = world::geometry_part::getNextGeometry(geometry))\n    {\n        const Mat4* childTransform = &getVisualAbsoluteTransformation();\n        world::geometry_part::setGeometryTransform(geometry, childTransform);\n    }\n"
+    },
+    {
+      "new": "    typedef int (*GetLightSourceMaskFn)(void*);\n    return (*reinterpret_cast<GetLightSourceMaskFn* const*>(m_geometry))[0xE8 / 4](m_geometry);\n",
+      "old": "    return world::geometry_part::getLightSourceMask(m_geometry);                  \n"
+    },
+    {
+      "new": "    IBase* result = static_cast<IBase*>(object->queryInterface(iid));\n    if (!result) object->release();\n    return result;\n",
+      "old": "    IBase* result = static_cast<IBase*>(object->queryInterface(iid));\n    if (result) return result;\n    object->release();\n    return 0;\n"
+    },
+    {
+      "new": "        const std::string& name = object->getTemplate()->getName();\n        Debug(DEBUGTYPE_7, \"Scene/Object/Object.cpp\", 1136)\n            << \"RemoveChild/Sibling: The child or sibling can not be find:\"\n            << name;\n#endif\n",
+      "old": "        Debug(DEBUGTYPE_7, \"Scene/Object/Object.cpp\", 1136)\n            << \"RemoveChild/Sibling: The child or sibling can not be find:\"\n            << object->getTemplate()->getName();\n#endif\n"
+    },
+    {
+      "new": "\n",
+      "old": "ObjectManager* Object::mObjectManager = 0;\n"
+    },
+    {
+      "new": "}  \n\nObjectManager* Object::mObjectManager = 0;\n\n",
+      "old": "}  \n\n"
     }
   ],
   "version": 1

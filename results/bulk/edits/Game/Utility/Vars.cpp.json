@@ -1,0 +1,21 @@
+{
+  "edits": [
+    {
+      "new": "}\n}\n\nnamespace {\nusing namespace dice::hfe;\n",
+      "old": "namespace {\n\n"
+    },
+    {
+      "new": "bool g_enableProfiling = false;    \n",
+      "old": "bool g_profilingEnabled = false;    \n"
+    },
+    {
+      "new": "}  \n\nnamespace dice {\nnamespace hfe {\n\n",
+      "old": "}  \n\n"
+    },
+    {
+      "new": "    g_enableProfiling = enable;\n",
+      "old": "    g_profilingEnabled = enable;\n"
+    }
+  ],
+  "version": 1
+}

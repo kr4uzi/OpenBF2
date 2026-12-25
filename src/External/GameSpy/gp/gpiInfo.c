@@ -568,7 +568,7 @@ gpiSendLocalInfo(
   const char * info,
   const char * value
 )
-/* RECON: different 33:5314 */ {
+{
 	GPIConnection * iconnection = (GPIConnection*)*connection;
 
 	CHECK_RESULT(gpiAppendStringToBuffer(connection, &iconnection->updateproBuffer, info));
@@ -583,7 +583,7 @@ gpiSendUserInfo(
   const char * info,
   const char * value
 )
-/* RECON: different 33:5313 */ {
+{
 	GPIConnection * iconnection = (GPIConnection*)*connection;
 
 	CHECK_RESULT(gpiAppendStringToBuffer(connection, &iconnection->updateuiBuffer, info));

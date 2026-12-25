@@ -1,0 +1,13 @@
+{
+  "edits": [
+    {
+      "new": "",
+      "old": "protected:\n    ~IStream() {}\n"
+    },
+    {
+      "new": "",
+      "old": "protected:\n    ~INonlinearStream() {}\n"
+    }
+  ],
+  "version": 1
+}

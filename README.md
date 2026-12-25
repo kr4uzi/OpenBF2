@@ -7,13 +7,13 @@ original machine code byte for byte. `PLAN.md` describes the method, the tools a
 <!-- progress:start -->
 ## Reconstruction progress
 
-As of 2026-12-25, the matcher has verified **1.34%** of the executable bytes across **43 binaries** (988,046 of 73,524,203). Source matches account for 988,046 bytes and verified libraries for 0 bytes.
+As of 2026-12-25, the matcher has verified **1.98%** of the executable bytes across **43 binaries** (1,459,086 of 73,524,203). Source matches account for 1,459,086 bytes and verified libraries for 0 bytes.
 
-Function measurements cover **1 of 43 binaries**. **13,328 of 48,734 measured function symbols** match exactly. The remaining 64,913,599 executable bytes are unmeasured. The percentage is a lower bound. Each target counts separately, including shared code.
+Function measurements cover **1 of 43 binaries**. **17,810 of 48,734 measured function symbols** match exactly. The remaining 64,913,599 executable bytes are unmeasured. The percentage is a lower bound. Each target counts separately, including shared code.
 
 | Target set | Binaries measured | Verified bytes | Executable bytes | Verified share | Windows object estimate |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Retail | 1 / 23 | 988,046 | 39,588,246 | 2.50% | 3,607 |
+| Retail | 1 / 23 | 1,459,086 | 39,588,246 | 3.69% | 3,607 |
 | Editor and plugins | 0 / 20 | 0 | 33,935,957 | 0.00% | 4,050 |
 
 The `_r` reference builds contribute no targets, bytes or objects to these totals.
@@ -22,7 +22,7 @@ The `_r` reference builds contribute no targets, bytes or objects to these total
 
 **Complete translation units** · 5 of 1,269 known file scopes. The project-wide translation unit total is unknown.
 
-**Measured partial units** · 454. A partial unit has at least one exact function from mapped production source. Partial units receive no completion credit.
+**Measured partial units** · 485. A partial unit has at least one exact function from mapped production source. Partial units receive no completion credit.
 
 [![Translation unit verdicts and unknown counts](docs/progress/progress_units.svg)](docs/progress/README.md#translation-units)
 

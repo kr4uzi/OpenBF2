@@ -12,6 +12,7 @@
  
 #include "../Math/Vec3.h"
 #include <vector>
+#include <string>
 #include "../Math/Quat.h"
 
 namespace dice {
@@ -52,6 +53,12 @@ public:
     /* RECON: unverified */ {
         value = readUnsigned(1) == 1 ? -static_cast<int>(readUnsigned(31))
                                      : static_cast<int>(readUnsigned(31));
+    }
+
+    template <class T>
+    void readValue(T& value, unsigned int bits)
+    /* RECON: unverified */ {
+        readBits(&value, bits);
     }
 
     void readShort(unsigned short& value)

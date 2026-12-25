@@ -1,0 +1,9 @@
+{
+  "edits": [
+    {
+      "new": "    virtual ~LandingGear() {}\n",
+      "old": "    virtual ~LandingGear();\n"
+    }
+  ],
+  "version": 1
+}

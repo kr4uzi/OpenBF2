@@ -164,10 +164,10 @@ GhostManager::~GhostManager()
 }
 
  
-int GhostManager::getStreamManagerId() const /* RECON: different 33:55837 */ { return m_streamManagerId; }    
+int GhostManager::getStreamManagerId() const { return m_streamManagerId; }    
 
 void GhostManager::setStreamManagerId(int id)
-/* RECON: different 33:45179 */ {
+{
     if (m_streamManagerId == -1)                          
         m_streamManagerId = id;
 }
@@ -175,7 +175,7 @@ void GhostManager::setStreamManagerId(int id)
  
  
 void GhostManager::updateActiveGhostVec()
-/* RECON: different 33:55021 */ {
+{
     if (!m_updateActiveGhostVec)
         return;
 
@@ -184,8 +184,9 @@ void GhostManager::updateActiveGhostVec()
     for (int i = 0; i <= 1023; ++i)                       
     {
         GhostObject* const ghost = m_ghostObjects[i];
-        if (ghost)
-            m_activeGhostVec.push_back(ghost);
+        if (!ghost)
+            continue;
+        m_activeGhostVec.push_back(ghost);
     }
 
     m_updateActiveGhostVec = false;
@@ -220,8 +221,19 @@ void GhostManager::resetGhostStates(bool full)
             if (full)
             {
                  
-                for (int i = 0; i < 12; ++i)
-                    ghost->m_stateMask[i] = -1;
+                int* const mask = ghost->m_stateMask;
+                mask[0] = -1;
+                mask[1] = -1;
+                mask[2] = -1;
+                mask[3] = -1;
+                mask[4] = -1;
+                mask[5] = -1;
+                mask[6] = -1;
+                mask[7] = -1;
+                mask[8] = -1;
+                mask[9] = -1;
+                mask[10] = -1;
+                mask[11] = -1;
             }
         }
     }
@@ -238,7 +250,7 @@ void GhostManager::removeOldGhosts(bool force)
 
         if (ghost->m_ghostableState != 3)                 
             continue;
-        if (!force && !(ghost->m_accumulatedPriority <= 0.0f))   
+        if (!force && ghost->m_accumulatedPriority > 0.0f)
             continue;
 
          
@@ -246,7 +258,8 @@ void GhostManager::removeOldGhosts(bool force)
         if (!stored)
             continue;
 
-        m_ghostIdPool.push_back(stored->m_ghostId);       
+        unsigned short ghostId = stored->m_ghostId;
+        m_ghostIdPool.push_back(ghostId);
         removeGhostObjectFromHash(stored->m_networkableId);   
         m_updateActiveGhostVec = true;                    
         m_ghostObjects[stored->m_ghostId] = 0;            
@@ -2340,7 +2353,7 @@ int  GhostManager::getError()              { return m_error; }
  
  
 void GhostManager::setPlayer(world::IPlayer* player)
-/* RECON: different 33:34427 */ {
+{
     m_player = player;                                    
 }
 

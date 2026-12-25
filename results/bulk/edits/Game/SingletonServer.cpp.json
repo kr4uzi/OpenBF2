@@ -1,0 +1,13 @@
+{
+  "edits": [
+    {
+      "new": "}\n}\n\nnamespace {\nusing namespace dice::hfe;\n",
+      "old": "namespace {\n\n"
+    },
+    {
+      "new": "}  \n\nnamespace dice {\nnamespace hfe {\n\n \n \n",
+      "old": "}  \n\n \n \n"
+    }
+  ],
+  "version": 1
+}

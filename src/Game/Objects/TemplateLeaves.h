@@ -86,10 +86,10 @@ class EmitterTemplate : public SimpleObjectTemplate
 
            
            
-          bool m_looping;                       
-          bool m_addEmitterSpeed;               
           float m_emitterSpeedScale;            
           bool m_startAtCreation;               
+          bool m_looping;                       
+          bool m_addEmitterSpeed;               
           float m_startProbability;             
           float m_intensityAtSpeed;             
           float m_lodDistance;                  

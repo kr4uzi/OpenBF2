@@ -11,12 +11,7 @@
 namespace dice {
 namespace hfe {
 
-namespace {
- 
-const int GEContentCheck = 46;
-
- 
-}  
+int GEContentCheck = 46;
 
  
  
@@ -40,7 +35,7 @@ ContentCheckEvent::ContentCheckEvent()
 }
 
 int ContentCheckEvent::getType() const
-/* RECON: different 33:21144 */ {
+{
     return GEContentCheck;
 }
 
@@ -60,15 +55,17 @@ bool ContentCheckEvent::executeServer(int connectionId)
  
  
 bool ContentCheckEvent::deSerialize(io::BitStream* stream)
-/* RECON: different 33:11013 */ {
+{
     stream->readBits(m_miscHash,    HASH_SIZE * 8);
     stream->readBits(m_archiveHash, HASH_SIZE * 8);
     stream->readBits(m_levelHash,   HASH_SIZE * 8);
 
-    if (!stream->hasError())
-        return true;
-    stream->clearError();
-    return false;
+    if (stream->hasError())
+    {
+        stream->clearError();
+        return false;
+    }
+    return true;
 }
 
 bool ContentCheckEvent::serialize(io::BitStream* stream)

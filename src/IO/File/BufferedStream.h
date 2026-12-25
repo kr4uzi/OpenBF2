@@ -1,4 +1,4 @@
-/* RECON: partial */ #line 1 "IO/File/BufferedStream.h"
+#line 1 "IO/File/BufferedStream.h"
  
 #ifndef IO_FILE_BUFFEREDSTREAM_H
 #define IO_FILE_BUFFEREDSTREAM_H
@@ -14,8 +14,6 @@ public:
     virtual IStream* getStream() = 0;
     virtual void setBufferSize(unsigned int) = 0;
     virtual unsigned int getBufferSize() = 0;
-protected:
-    ~IBufferedStream() /* RECON: unverified */ {}
 };
 
 class BufferedStream : public IBufferedStream, public INonlinearStream, public IAsyncStream

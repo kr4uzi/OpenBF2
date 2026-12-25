@@ -1,0 +1,9 @@
+{
+  "edits": [
+    {
+      "new": "",
+      "old": "protected:\n    ~ISoundNode() {}\n"
+    }
+  ],
+  "version": 1
+}

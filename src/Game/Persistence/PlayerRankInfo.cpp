@@ -8,7 +8,7 @@
 #include <ctime>
 namespace dice { namespace hfe {
 PlayerRankInfo::PlayerRankInfo() : m_refCount(1) {}
-PlayerRankInfo::~PlayerRankInfo() /* RECON: different 33:38778 33:43895 33:48251 */ {}
+PlayerRankInfo::~PlayerRankInfo() {}
 IBase* PlayerRankInfo::create(unsigned int iid, IBase* outer)
 {
     if (outer) return 0;
@@ -69,8 +69,8 @@ KeyMap* PlayerRankInfo::getKeyMap(unsigned int index) { return m_parser.getKeyMa
 std::string PlayerRankInfo::getKeyValue(unsigned int index, const std::string& name)
 /* RECON: different 33:38197 */ {
     KeyMap* map = getKeyMap(index);
-    if (map && map->findKey(name)) return map->findKey(name)->value;
-    return "";
+    if (!map || !map->findKey(name)) return "";
+    return map->findKey(name)->value;
 }
  
 bool PlayerRankInfo::getKey(unsigned int index, int keyIndex, std::string& key, std::string& value)

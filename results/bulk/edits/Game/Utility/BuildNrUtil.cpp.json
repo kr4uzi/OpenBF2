@@ -1,0 +1,17 @@
+{
+  "edits": [
+    {
+      "new": "}\n}\n\nnamespace {\n",
+      "old": "namespace {\n"
+    },
+    {
+      "new": "char buildNr[256] = \"\";\n}\n\nnamespace dice {\nnamespace hfe {\n\n \n",
+      "old": "char buildNr[32];\n}\n\n \n"
+    },
+    {
+      "new": "    return \"linux\";\n",
+      "old": "    return \"linux-64\";\n"
+    }
+  ],
+  "version": 1
+}

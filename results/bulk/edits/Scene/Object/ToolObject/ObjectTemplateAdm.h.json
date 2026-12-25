@@ -3,6 +3,14 @@
     {
       "new": "#include <string>\n#include <vector>\n\nnamespace dice {\nnamespace hfe {\nnamespace io {\nextern const unsigned int IID_IMemStream;\n}\n}\n}\n\n#include \"../../../Core/Ids.h\"\n",
       "old": "#include <string>\n#include <vector>\n\n#include \"../../../Core/Ids.h\"\n"
+    },
+    {
+      "new": "#include <iostream>\n#include <string>\n#include <vector>\n\nnamespace dice {\nnamespace hfe {\nnamespace io {\nextern const unsigned int IID_IMemStream;\n",
+      "old": "#include <string>\n#include <vector>\n\nnamespace dice {\nnamespace hfe {\nnamespace io {\nextern const unsigned int IID_IMemStream;\n"
+    },
+    {
+      "new": "    void setActiveObject(world::IObject* object);     \n",
+      "old": "    bool setActiveObject(world::IObject* object);     \n"
     }
   ],
   "version": 1

@@ -1,4 +1,4 @@
-/* RECON: partial */ #line 1 "Sound/ISoundTrace.h"
+#line 1 "Sound/ISoundTrace.h"
  
 
  
@@ -21,8 +21,6 @@ public:
     virtual void assertFailed(const char* msg, const char* file, int line) = 0;   
     virtual void debug(const char* msg, const char* file, int line) = 0;          
 
-protected:
-    ~ISoundTrace() /* RECON: unverified */ {}
 };
 
 }  

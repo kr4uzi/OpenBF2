@@ -69,7 +69,7 @@ void DestroyableWindowsBundleNetworkable::updateStateMask(unsigned int* stateMas
 }
 bool DestroyableWindowsBundleNetworkable::getNetUpdate(
     io::BitStream& stream, io::BaseLineData*, unsigned int, int)
-/* RECON: unverified 33:65058 */ {
+{
     m_updateStartBitPos = stream.getBitPosition();
     m_next = m_head;
     const unsigned int states = m_baselines[m_head].paneState;

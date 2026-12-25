@@ -28,6 +28,10 @@
 #endif
 #endif
 
+namespace {
+dice::hfe::Registry rinstance;
+}
+
 namespace dice { namespace hfe {
 
  
@@ -43,7 +47,6 @@ bool Registry::getStringErrorCheck(RegKeyCategory, const std::string&, std::stri
 #endif
 
 namespace {
-Registry rinstance;
 
 #ifdef _WIN32
  

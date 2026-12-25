@@ -1,4 +1,4 @@
-/* RECON: partial */ #line 1 "Scene/Object/WorldObjTemplPortal/PortalManager.h"
+#line 1 "Scene/Object/WorldObjTemplPortal/PortalManager.h"
  
  
  
@@ -55,7 +55,7 @@ class IPortalManager : public IBase
 {
 public:
      
-    virtual ~IPortalManager() /* RECON: unverified */ {}
+    virtual ~IPortalManager() {}
 
      
      
@@ -187,7 +187,7 @@ public:
 private:
      
      
-      int m_refCount;                      
+      volatile int m_refCount;                      
                                                      
                                                      
 

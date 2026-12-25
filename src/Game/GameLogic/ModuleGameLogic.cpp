@@ -147,7 +147,7 @@ public:
         m_argTypes[0] = "float";
         m_argNeedsConversion[0] = std::string(m_argTypes[0]) == "std::string" ? 0 : -1;
     }
-    virtual bool isObjectActive() const /* RECON: unverified 33:36818 */ { return gameLogic != 0; }
+    virtual bool isObjectActive() const { return gameLogic != 0; }
 
     virtual std::string getReturnValueAsString() const
     /* RECON: different 33:46558 */ {
@@ -160,7 +160,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    /* RECON: unverified 33:48181 */ {
+    {
         if (index == 1)
         {
             static float arg;
@@ -202,7 +202,7 @@ public:
         m_argTypes[0] = "float";
         m_argNeedsConversion[0] = std::string(m_argTypes[0]) == "std::string" ? 0 : -1;
     }
-    virtual bool isObjectActive() const /* RECON: unverified 33:32216 */ { return gameLogic != 0; }
+    virtual bool isObjectActive() const { return gameLogic != 0; }
 
     virtual std::string getReturnValueAsString() const
     {
@@ -215,7 +215,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    /* RECON: unverified 33:47410 */ {
+    {
         if (index == 1)
         {
             static float arg;
@@ -257,7 +257,7 @@ public:
         m_argTypes[0] = "bool";
         m_argNeedsConversion[0] = std::string(m_argTypes[0]) == "std::string" ? 0 : -1;
     }
-    virtual bool isObjectActive() const /* RECON: unverified 33:42369 */ { return gameLogic != 0; }
+    virtual bool isObjectActive() const { return gameLogic != 0; }
 
     virtual std::string getReturnValueAsString() const
     {
@@ -270,7 +270,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    /* RECON: unverified 33:17249 */ {
+    {
         if (index == 1)
         {
             static bool arg;
@@ -312,7 +312,7 @@ public:
         m_argTypes[0] = "float";
         m_argNeedsConversion[0] = std::string(m_argTypes[0]) == "std::string" ? 0 : -1;
     }
-    virtual bool isObjectActive() const /* RECON: unverified 33:19711 */ { return gameLogic != 0; }
+    virtual bool isObjectActive() const { return gameLogic != 0; }
 
     virtual std::string getReturnValueAsString() const
     {
@@ -325,7 +325,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    /* RECON: unverified 33:26415 */ {
+    {
         if (index == 1)
         {
             static float arg;
@@ -367,7 +367,7 @@ public:
         m_argTypes[0] = "float";
         m_argNeedsConversion[0] = std::string(m_argTypes[0]) == "std::string" ? 0 : -1;
     }
-    virtual bool isObjectActive() const /* RECON: unverified 33:64534 */ { return gameLogic != 0; }
+    virtual bool isObjectActive() const { return gameLogic != 0; }
 
     virtual std::string getReturnValueAsString() const
     {
@@ -380,7 +380,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    /* RECON: unverified 33:14574 */ {
+    {
         if (index == 1)
         {
             static float arg;
@@ -422,7 +422,7 @@ public:
         m_argTypes[0] = "float";
         m_argNeedsConversion[0] = std::string(m_argTypes[0]) == "std::string" ? 0 : -1;
     }
-    virtual bool isObjectActive() const /* RECON: unverified 33:40770 */ { return gameLogic != 0; }
+    virtual bool isObjectActive() const { return gameLogic != 0; }
 
     virtual std::string getReturnValueAsString() const
     {
@@ -435,7 +435,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    /* RECON: unverified 33:47529 */ {
+    {
         if (index == 1)
         {
             static float arg;
@@ -477,7 +477,7 @@ public:
         m_argTypes[0] = "float";
         m_argNeedsConversion[0] = std::string(m_argTypes[0]) == "std::string" ? 0 : -1;
     }
-    virtual bool isObjectActive() const /* RECON: unverified 33:43904 */ { return gameLogic != 0; }
+    virtual bool isObjectActive() const { return gameLogic != 0; }
 
     virtual std::string getReturnValueAsString() const
     {
@@ -490,7 +490,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    /* RECON: unverified 33:24836 */ {
+    {
         if (index == 1)
         {
             static float arg;
@@ -532,7 +532,7 @@ public:
         m_argTypes[0] = "int";
         m_argNeedsConversion[0] = std::string(m_argTypes[0]) == "std::string" ? 0 : -1;
     }
-    virtual bool isObjectActive() const /* RECON: unverified 33:59724 */ { return gameLogic != 0; }
+    virtual bool isObjectActive() const { return gameLogic != 0; }
 
     virtual std::string getReturnValueAsString() const
     {
@@ -545,7 +545,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    /* RECON: unverified 33:23604 */ {
+    {
         if (index == 1)
         {
             static int arg;
@@ -587,7 +587,7 @@ public:
         m_argTypes[0] = "float";
         m_argNeedsConversion[0] = std::string(m_argTypes[0]) == "std::string" ? 0 : -1;
     }
-    virtual bool isObjectActive() const /* RECON: unverified 33:60903 */ { return gameLogic != 0; }
+    virtual bool isObjectActive() const { return gameLogic != 0; }
 
     virtual std::string getReturnValueAsString() const
     /* RECON: different 33:34811 */ {
@@ -600,7 +600,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    /* RECON: unverified 33:49798 */ {
+    {
         if (index == 1)
         {
             static float arg;
@@ -804,7 +804,7 @@ public:
         m_argTypes[0] = "float";
         m_argNeedsConversion[0] = std::string(m_argTypes[0]) == "std::string" ? 0 : -1;
     }
-    virtual bool isObjectActive() const /* RECON: unverified 33:23864 */ { return gameLogic != 0; }
+    virtual bool isObjectActive() const { return gameLogic != 0; }
 
     virtual std::string getReturnValueAsString() const
     /* RECON: different 33:57473 */ {
@@ -817,7 +817,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    /* RECON: unverified 33:58794 */ {
+    {
         if (index == 1)
         {
             static float arg;
@@ -1142,7 +1142,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    /* RECON: unverified 33:56561 */ {
+    {
         if (index == 1)
         {
             static bool arg;
@@ -1196,7 +1196,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    /* RECON: unverified 33:66450 */ {
+    {
         if (index == 1)
         {
             static int arg;
@@ -1359,7 +1359,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    /* RECON: unverified 33:30113 */ {
+    {
         if (index == 1)
         {
             static float arg;
@@ -1413,7 +1413,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    /* RECON: unverified 33:12491 */ {
+    {
         if (index == 1)
         {
             static float arg;
@@ -1522,7 +1522,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    /* RECON: unverified 33:41219 */ {
+    {
         if (index == 1)
         {
             static int arg;
@@ -1684,7 +1684,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    /* RECON: unverified 33:68270 */ {
+    {
         if (index == 1)
         {
             static bool arg;
@@ -1739,7 +1739,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    /* RECON: unverified 33:60478 */ {
+    {
         if (index == 1)
         {
             static float arg;
@@ -1793,7 +1793,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    /* RECON: unverified 33:24482 */ {
+    {
         if (index == 1)
         {
             static float arg;

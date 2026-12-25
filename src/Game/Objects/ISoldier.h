@@ -1,4 +1,4 @@
-/* RECON: partial */ #line 1 "Game/Objects/ISoldier.h"
+#line 1 "Game/Objects/ISoldier.h"
  
  
  
@@ -94,8 +94,6 @@ public:
     virtual const Vec3& getNameTagOffset() = 0;                               
     virtual float getFireDelayAfterJump() const = 0;                          
     virtual bool getCanFireWeapon() const = 0;                                
-protected:
-    ~ISoldier() /* RECON: unverified */ {}
 };
 
 }  

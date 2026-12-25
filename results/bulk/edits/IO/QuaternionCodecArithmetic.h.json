@@ -1,0 +1,9 @@
+{
+  "edits": [
+    {
+      "new": "    else\n    {\n        value.x=0;value.y=0;value.z=0;value.w=1;\n    }\n",
+      "old": "    else value=Quat{0,0,0,1};\n"
+    }
+  ],
+  "version": 1
+}

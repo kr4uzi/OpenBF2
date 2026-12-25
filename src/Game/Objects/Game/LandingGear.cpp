@@ -62,8 +62,6 @@ LandingGear::LandingGear(const LandingGearTemplate* objectTemplate)
     updateFlags(0u, 0x800u);
 }
 
-LandingGear::~LandingGear() /* RECON: different 33:51673 33:62230 */ {}
-
  
  
  

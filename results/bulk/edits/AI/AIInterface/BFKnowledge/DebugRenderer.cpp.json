@@ -1,0 +1,25 @@
+{
+  "edits": [
+    {
+      "new": "    lineDrawer()->drawRibbon(reinterpret_cast<const std::vector<D3DXVECTOR3>&>(points), colour, width, true);\n",
+      "old": "    lineDrawer()->drawRibbon(reinterpret_cast<const std::vector<D3DXVECTOR3>&>(points), colour, width, true);\n    return 0;\n"
+    },
+    {
+      "new": "    circleDrawer()->drawCircle(normal, centre, radius, colour, terrain, static_cast<unsigned int>(segments));\n",
+      "old": "    circleDrawer()->drawCircle(normal, centre, radius, colour, terrain, static_cast<unsigned int>(segments));\n    return 0;\n"
+    },
+    {
+      "new": "    textWriter()->queueWorldGroupColoured(position, colour, lines, size, ax == 1, ay != 0);\n",
+      "old": "    textWriter()->queueWorldGroupColoured(position, colour, lines, size, ax == 1, ay != 0);\n    return 0;\n"
+    },
+    {
+      "new": "    lineDrawer()->drawTriangles(vertices, colours, depth);\n",
+      "old": "    lineDrawer()->drawTriangles(vertices, colours, depth);\n    return 0;\n"
+    },
+    {
+      "new": "    lineDrawer()->drawMesh(vertices, indices, count, colours, depth);\n",
+      "old": "    lineDrawer()->drawMesh(vertices, indices, count, colours, depth);\n    return 0;\n"
+    }
+  ],
+  "version": 1
+}

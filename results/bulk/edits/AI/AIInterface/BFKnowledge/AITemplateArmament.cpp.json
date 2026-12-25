@@ -3,6 +3,10 @@
     {
       "new": "        const std::vector<world::IObject*>& weapons =\n            *static_cast<const std::vector<world::IObject*>*>(pco->getWeapons());\n        int primaryCount[3] = { 0, 0, 0 };\n        int secondaryCount[3] = { 0, 0, 0 };\n        int otherCount[3] = { 0, 0, 0 };\n        for (std::vector<world::IObject*>::const_iterator it = weapons.begin(); it != weapons.end(); ++it)\n",
       "old": "        const std::vector<world::IObject*>& weapons =\n            *static_cast<const std::vector<world::IObject*>*>(pco->getWeapons());\n        for (std::vector<world::IObject*>::const_iterator it = weapons.begin(); it != weapons.end(); ++it)\n"
+    },
+    {
+      "new": "        float primaryCount[3];\n        float secondaryCount[3];\n        float otherCount[3];\n        primaryCount[0] = 0.0f;\n        primaryCount[1] = 0.0f;\n        primaryCount[2] = 0.0f;\n        secondaryCount[0] = 0.0f;\n        secondaryCount[1] = 0.0f;\n        secondaryCount[2] = 0.0f;\n        otherCount[0] = 0.0f;\n        otherCount[1] = 0.0f;\n        otherCount[2] = 0.0f;\n",
+      "old": "        int primaryCount[3] = { 0, 0, 0 };\n        int secondaryCount[3] = { 0, 0, 0 };\n        int otherCount[3] = { 0, 0, 0 };\n"
     }
   ],
   "version": 1

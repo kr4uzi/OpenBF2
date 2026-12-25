@@ -23,6 +23,18 @@
     {
       "new": "bool BundlePlayer::applyAnimationsOnSkeleton(Skeleton* skeleton, BoneAnimation* animationA,\n                                             BoneAnimation* animationB, float blend, float offset)\n{\n    const float factor = getSlerpFactor();\n    if (factor <= 0.001f)\n        return true;\n\n    float time = m_time;\n    const Bundle* const bundle = m_bundle;\n    if (bundle->playBackward)\n        time = bundle->length - time;\n\n    skeleton->applyAnimations(animationA, animationB, time, offset + time, blend, factor,\n                              m_blendTransition);\n    return true;\n} ",
       "old": "bool BundlePlayer::applyAnimationsOnSkeleton(Skeleton* skeleton, BoneAnimation* animationA,\n                                             BoneAnimation* animationB, float blend, float offset)\n{\n    const float factor = getSlerpFactor();\n    if (factor > 0.001f)\n    {\n        float time = m_time;\n        const Bundle* const bundle = m_bundle;\n        if (bundle->playBackward)\n            time = bundle->length - time;\n        skeleton->applyAnimations(animationA, animationB, time, offset + time, blend, factor,\n                                  m_blendTransition);\n    }\n    return true;\n}"
+    },
+    {
+      "new": "}\n}\n\nnamespace {\n",
+      "old": "namespace {\n"
+    },
+    {
+      "new": "float* const anim_offsetBackwardTime = dice::hfe::Vars::getFloat(\"anim_offsetBackwardTime\", 0.5f);\n",
+      "old": "float* const anim_offsetBackwardTime = hfe::Vars::getFloat(\"anim_offsetBackwardTime\", 0.5f);\n"
+    },
+    {
+      "new": "}\n\nnamespace dice {\nnamespace anim {\n \n",
+      "old": "}\n \n"
     }
   ],
   "version": 1

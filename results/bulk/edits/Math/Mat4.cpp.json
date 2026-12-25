@@ -1,0 +1,81 @@
+{
+  "edits": [
+    {
+      "new": "    bf2x87::trig(radians, sine, cosine);\n}\n#endif\n\ninline float eyeOffset(const Vec3& eye, const Vec3& axis)\n{\n    const float sum = eye.y * axis.y + eye.x * axis.x + eye.z * axis.z;\n#if defined(BF2X87_NATIVE_EXTENDED)\n    volatile float value = -sum;\n    return float(value);\n#else\n    return -sum;\n#endif\n}\n}\n",
+      "old": "    bf2x87::trig(radians, sine, cosine);\n}\n#endif\n}\n"
+    },
+    {
+      "new": "    const float z = m[2] * point.x + m[10] * point.z + m[6] * point.y + m[14];\n    const float y = m[1] * point.x + m[9] * point.z + m[5] * point.y + m[13];\n    const float x = m[8] * point.z + m[4] * point.y + m[0] * point.x + m[12];\n",
+      "old": "    const auto product = [&](int index, float value) {\n        return (((m[index]))*((value)));\n    };\n    const __typeof__(((((((product(2, point.x))+(product(10, point.z))))+(product(6, point.y))))+((m[14])))) z = ((((((product(2, point.x))+(product(10, point.z))))+(product(6, point.y))))+((m[14])));\n    const __typeof__(((((((product(1, point.x))+(product(9, point.z))))+(product(5, point.y))))+((m[13])))) y = ((((((product(1, point.x))+(product(9, point.z))))+(product(5, point.y))))+((m[13])));\n    const __typeof__(((((((product(8, point.z))+(product(4, point.y))))+(product(0, point.x))))+((m[12])))) x = ((((((product(8, point.z))+(product(4, point.y))))+(product(0, point.x))))+((m[12])));\n"
+    },
+    {
+      "new": "    m[12] = -(a02 * source.m[14] + (a01 * source.m[13] + a00 * source.m[12]));\n    m[13] = -(a12 * source.m[14] + (a11 * source.m[13] + a10 * source.m[12]));\n    m[14] = -(a22 * source.m[14] + (a21 * source.m[13] + a20 * source.m[12]));\n",
+      "old": "    const auto translation=[&](float x,float y,float z) {\n        return ((float)(-((((z)*((source.m[14]))))+(((((y)*((source.m[13]))))+(((x)*((source.m[12])))))))));\n    };\n    m[12]=translation(a00,a01,a02);\n    m[13]=translation(a10,a11,a12);\n    m[14]=translation(a20,(a21),a22);\n"
+    },
+    {
+      "new": "    const Mat4 result = {{ x, 0, 0, 0,  0, cotangent, 0, 0,  0, 0, depth, 1,  0, 0, z, 0 }};\n    m = result;\n",
+      "old": "    m=Mat4{{((float)(x)),0,0,0,0,((float)(cotangent)),0,0,0,0,((float)(depth)),1,0,0,((float)(z)),0}};\n"
+    },
+    {
+      "new": "        const Mat4 result = {{x, 0.0f, 0.0f, 0.0f,\n                              0.0f, cotangent, 0.0f, 0.0f,\n                              0.0f, 0.0f, 1.0f, 1.0f,\n                              0.0f, 0.0f, -nearDistance, 0.0f}};\n        m = result;\n",
+      "old": "        m = Mat4{{x, 0.0f, 0.0f, 0.0f,\n                  0.0f, cotangent, 0.0f, 0.0f,\n                  0.0f, 0.0f, 1.0f, 1.0f,\n                  0.0f, 0.0f, -nearDistance, 0.0f}};\n"
+    },
+    {
+      "new": "        const Mat4 result = {{x, 0.0f, 0.0f, 0.0f,\n                              0.0f, cotangent, 0.0f, 0.0f,\n                              0.0f, 0.0f, depth, 1.0f,\n                              0.0f, 0.0f, -depth * nearDistance, 0.0f}};\n        m = result;\n",
+      "old": "        m = Mat4{{x, 0.0f, 0.0f, 0.0f,\n                  0.0f, cotangent, 0.0f, 0.0f,\n                  0.0f, 0.0f, depth, 1.0f,\n                  0.0f, 0.0f, -depth * nearDistance, 0.0f}};\n"
+    },
+    {
+      "new": "    m.m[0]=right.x; m.m[4]=right.y; m.m[8]=right.z;\n    m.m[12]=eyeOffset(eye, right);\n    m.m[1]=up.x; m.m[5]=up.y; m.m[9]=up.z;\n    m.m[13]=eyeOffset(eye, up);\n    m.m[2]=forward.x; m.m[6]=forward.y; m.m[10]=forward.z;\n    const float z=eyeOffset(eye, forward);\n",
+      "old": "    const auto offset=[&](const Vec3& axis) {\n        const float sum=(((((((eye.y))*((axis.y))))+((((eye.x))*((axis.x))))))+((((eye.z))*((axis.z)))));\n#if defined(BF2X87_NATIVE_EXTENDED)\n        volatile float value=-sum;\n        return float(value);\n#else\n        return -sum;\n#endif\n    };\n    m.m[0]=right.x; m.m[4]=right.y; m.m[8]=right.z;\n    m.m[12]=((float)(offset(right)));\n    m.m[1]=up.x; m.m[5]=up.y; m.m[9]=up.z;\n    m.m[13]=((float)(offset(up)));\n    m.m[2]=forward.x; m.m[6]=forward.y; m.m[10]=forward.z;\n    const float z=offset(forward);\n"
+    },
+    {
+      "new": "inline bool hasAxisDirection(float a, float b)\n{\n    return !(fabsf(a) < FLT_EPSILON) || !(fabsf(b) < FLT_EPSILON);\n}\n\ninline float axisAngleDegrees(float y, float x, bool negative)\n{\n    float value = atan2f(y, x);\n    if (negative)\n        value = -value;\n    return value * s_radiansToDegrees;\n}\n\nfloat clampUnit(float value)\n{\n",
+      "old": "float clampUnit(float value)\n{\n"
+    },
+    {
+      "new": "",
+      "old": "    const auto direction=[](float a,float b) {\n        return !(((std::fabs(a)))<((FLT_EPSILON)))\n            || !(((std::fabs(b)))<((FLT_EPSILON)));\n    };\n"
+    },
+    {
+      "new": "",
+      "old": "    const auto angle=[](float y,float x,bool negative) {\n        float value=(atan2f(y,x));  \n        if (negative) value=-value;\n        return ((float)(((value)*((s_radiansToDegrees)))));\n    };\n"
+    },
+    {
+      "new": "        zDegrees=hasAxisDirection(matrix.m[2],matrix.m[0]) ? axisAngleDegrees(matrix.m[2],matrix.m[0],false) : 0;\n",
+      "old": "        zDegrees=direction(matrix.m[2],matrix.m[0]) ? angle(matrix.m[2],matrix.m[0],false) : 0;\n"
+    },
+    {
+      "new": "        zDegrees=hasAxisDirection(matrix.m[2],matrix.m[0]) ? axisAngleDegrees(matrix.m[2],matrix.m[0],true) : 0;\n",
+      "old": "        zDegrees=direction(matrix.m[2],matrix.m[0]) ? angle(matrix.m[2],matrix.m[0],true) : 0;\n"
+    },
+    {
+      "new": "        zDegrees=hasAxisDirection(matrix.m[1],matrix.m[5]) ? axisAngleDegrees(-matrix.m[1],matrix.m[5],false) : 0;\n",
+      "old": "        zDegrees=direction(matrix.m[1],matrix.m[5]) ? angle(-matrix.m[1],matrix.m[5],false) : 0;\n"
+    },
+    {
+      "new": "        yDegrees=hasAxisDirection(matrix.m[8],matrix.m[10]) ? axisAngleDegrees(-matrix.m[8],matrix.m[10],false) : 0;\n",
+      "old": "        yDegrees=direction(matrix.m[8],matrix.m[10]) ? angle(-matrix.m[8],matrix.m[10],false) : 0;\n"
+    },
+    {
+      "new": "    const float sum = axis.x * eye.x + axis.y * eye.y + axis.z * eye.z;\n",
+      "old": "    const float sum = eye.y * axis.y + eye.x * axis.x + eye.z * axis.z;\n"
+    },
+    {
+      "new": "    const float z=eyeOffset(eye, forward);\n    m.m[11]=m.m[7]=m.m[3]=0;\n",
+      "old": "    const float z=eyeOffset(eye, forward);\n    m.m[3]=m.m[7]=m.m[11]=0;\n"
+    },
+    {
+      "new": "    const float a00 = source.m[0]; m[0] = a00;\n    const float a10 = source.m[4]; m[1] = a10;\n    const float a20 = source.m[8]; m[2] = a20;\n    const float a01 = source.m[1]; m[4] = a01;\n    const float a11 = source.m[5]; m[5] = a11;\n    const float a21 = source.m[9]; m[6] = a21;\n    const float a02 = source.m[2]; m[8] = a02;\n    const float a12 = source.m[6]; m[9] = a12;\n    const float a22 = source.m[10]; m[10] = a22;\n    m[12] = -(a00 * source.m[12] + a01 * source.m[13] + a02 * source.m[14]);\n    m[13] = -(a10 * source.m[12] + a11 * source.m[13] + a12 * source.m[14]);\n    m[14] = -(a20 * source.m[12] + a21 * source.m[13] + a22 * source.m[14]);\n    m[3] = m[7] = m[11] = 0; m[15] = 1;\n",
+      "old": "    const float a00=(source.m[0]); m[0]=((float)(a00));\n    const float a10=(source.m[4]); m[1]=((float)(a10));\n    const float a20=(source.m[8]); m[2]=((float)(a20));\n    const float a01=(source.m[1]); m[4]=((float)(a01));\n    const float a11=(source.m[5]); m[5]=((float)(a11));\n    const float a21=source.m[9]; m[6]=a21;\n    const float a02=(source.m[2]); m[8]=((float)(a02));\n    const float a12=(source.m[6]); m[9]=((float)(a12));\n    const float a22=(source.m[10]); m[10]=((float)(a22));\n    m[12] = -(a02 * source.m[14] + (a01 * source.m[13] + a00 * source.m[12]));\n    m[13] = -(a12 * source.m[14] + (a11 * source.m[13] + a10 * source.m[12]));\n    m[14] = -(a22 * source.m[14] + (a21 * source.m[13] + a20 * source.m[12]));\n    m[11]=m[7]=m[3]=0; m[15]=1;\n"
+    },
+    {
+      "new": "    m[0] = m[0] * factors.x;\n    m[4] = m[4] * factors.x;\n    m[8] = m[8] * factors.x;\n    m[12] = m[12] * factors.x;\n    m[1] = m[1] * factors.y;\n    m[5] = m[5] * factors.y;\n    m[9] = m[9] * factors.y;\n    m[13] = m[13] * factors.y;\n    m[2] = m[2] * factors.z;\n    m[6] = m[6] * factors.z;\n    m[10] = m[10] * factors.z;\n    m[14] = m[14] * factors.z;\n",
+      "old": "    m[0] = factors.x * m[0];\n    m[4] = factors.x * m[4];\n    m[8] = factors.x * m[8];\n    m[12] = factors.x * m[12];\n    m[1] = factors.y * m[1];\n    m[5] = factors.y * m[5];\n    m[9] = factors.y * m[9];\n    m[13] = factors.y * m[13];\n    m[2] = factors.z * m[2];\n    m[6] = factors.z * m[6];\n    m[10] = factors.z * m[10];\n    m[14] = factors.z * m[14];\n"
+    },
+    {
+      "new": "Mat4& Mat4::rotScale(const Vec3& factors)\n{\n    m[0] = m[0] * factors.x;\n    m[4] = m[4] * factors.x;\n    m[8] = m[8] * factors.x;\n    m[1] = m[1] * factors.y;\n    m[5] = m[5] * factors.y;\n    m[9] = m[9] * factors.y;\n    m[2] = m[2] * factors.z;\n    m[6] = m[6] * factors.z;\n    m[10] = m[10] * factors.z;\n",
+      "old": "Mat4& Mat4::rotScale(const Vec3& factors)\n{\n    m[0] = factors.x * m[0];\n    m[4] = factors.x * m[4];\n    m[8] = factors.x * m[8];\n    m[1] = factors.y * m[1];\n    m[5] = factors.y * m[5];\n    m[9] = factors.y * m[9];\n    m[2] = factors.z * m[2];\n    m[6] = factors.z * m[6];\n    m[10] = factors.z * m[10];\n"
+    }
+  ],
+  "version": 1
+}

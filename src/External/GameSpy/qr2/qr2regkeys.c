@@ -94,7 +94,7 @@ void qr2_internal_key_list_append(char* theKey)
 }
 
 void qr2_internal_key_list_free()
-/* RECON: unverified 33:49428 */ {
+{
 	QR2KeyListNode* aNodeToFree;
 	QR2KeyListNode* aNextNode;
 

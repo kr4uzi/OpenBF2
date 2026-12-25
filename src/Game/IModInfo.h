@@ -43,6 +43,11 @@ public:
     {
          
         Map() : gameSpyId(0), plasma(false) /* RECON: unverified */ {}       
+        Map(const Map& other)
+            : path(other.path), name(other.name), briefing(other.briefing),
+              briefingLocId(other.briefingLocId), music(other.music),
+              gameModes(other.gameModes), gameSpyId(other.gameSpyId),
+              plasma(other.plasma), isNightMap(other.isNightMap) {}
                                                      
 
         std::string            path;         
@@ -101,11 +106,6 @@ public:
                                                 const std::string& name)     = 0;   
     virtual std::string      getNameFromGameMode(const std::string& gameMode) = 0;  
 
-protected:
-     
-     
-     
-    ~IModInfo() /* RECON: unverified */ {}
 };
 
 }  

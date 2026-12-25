@@ -54,7 +54,7 @@ void implicitEulerSpring(float& position, float& velocity, float dt, float stiff
  
  
  
-const float& g_explosionShakeTime = 0.6f;
+static const float& g_explosionShakeTime = 0.6f;
 
  
  
@@ -392,7 +392,7 @@ void Camera::addRecoilImpulse(float speed, float size)
  
  
 void Camera::handleExplosion(float amount)
-/* RECON: different 33:23439 */ {
+/* RECON: unverified 33:23439 */ {
     m_explosionShakeTimeRemaining = g_explosionShakeTime;
     m_explosionShakeMagnitude = amount;
 

@@ -1,4 +1,4 @@
-/* RECON: partial */ #line 1 "Game/Objects/IPostProcessComp.h"
+#line 1 "Game/Objects/IPostProcessComp.h"
  
  
 #ifndef GAME_OBJECTS_IPOSTPROCESSCOMP_H
@@ -14,7 +14,6 @@ struct PostProcessInfo {
 class IPostProcessComp : public IObjectComponent {
 public:
     virtual PostProcessInfo* getInfo() = 0;  
-    virtual ~IPostProcessComp() /* RECON: unverified */ {}          
 };
 } } }
 #endif

@@ -42,12 +42,12 @@ IInformationFactory* informationFactory()
     return static_cast<IInformationFactory*>(BFSingletonServer::m_iInformationFactory);
 }
 
-world::ICollisionMesh* collisionMesh(world::IObject* object)
+inline world::ICollisionMesh* collisionMesh(world::IObject* object)
 /* RECON: unverified */ {
     return static_cast<world::ICollisionMesh*>(world::object_detail::LayoutAccess::collisionMesh(object));
 }
 
-world::IResponsePhysics* responsePhysics(world::IObject* object)
+inline world::IResponsePhysics* responsePhysics(world::IObject* object)
 /* RECON: unverified */ {
     return static_cast<world::IResponsePhysics*>(
         world::object_detail::LayoutAccess::responsePhysics(object));
@@ -208,7 +208,7 @@ BoundingBox* AIObjectPhysical::getBoundingBox(const Mat4& transformation)
  
  
 float AIObjectPhysical::getRadius() const
-/* RECON: different 33:11107 */ {
+{
     if (!m_object->getObject()->hasCollisionLod(1))                                  
         return 0.0f;
     return collisionMesh(m_object->getObject())->getBoundingRadius(1);               
@@ -218,11 +218,11 @@ float AIObjectPhysical::getRadius() const
  
  
 Vec3 AIObjectPhysical::getSphereLocalOffset() const
-/* RECON: different 33:56324 */ {
+{
     LocalBoundingBox* const box = const_cast<LocalBoundingBox*>(getLocalBoundingBox());    
     if (box->m_derivedDataDirty)
         box->calcRadius();
-    return box->m_centre;
+    return Vec3(box->m_centre.x, box->m_centre.y, box->m_centre.z);
 }
 
  
@@ -286,7 +286,7 @@ float AIObjectPhysical::getSubSpheres2d(std::vector<Vec2>& out) const
 
  
 bool AIObjectPhysical::isTouchingTerrain(Vec3& out) const
-/* RECON: different 33:54872 */ {
+{
     return responsePhysics(m_object->getObject())->getIsIntersectingTerrain(out);    
 }
 

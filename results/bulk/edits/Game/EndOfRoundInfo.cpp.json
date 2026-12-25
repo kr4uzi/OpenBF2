@@ -1,0 +1,9 @@
+{
+  "edits": [
+    {
+      "new": "    return &m_netBuffer[0];\n",
+      "old": "    return m_netBuffer.data();\n"
+    }
+  ],
+  "version": 1
+}

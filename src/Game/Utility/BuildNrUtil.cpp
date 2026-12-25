@@ -13,12 +13,18 @@
 namespace dice {
 namespace hfe {
 
+}
+}
+
 namespace {
  
  
  
-char buildNr[32];
+char buildNr[256] = "";
 }
+
+namespace dice {
+namespace hfe {
 
  
  
@@ -26,7 +32,7 @@ char buildNr[32];
 namespace BuildNrUtil {
 
 const char* getBuildNrString()
-/* RECON: different 33:26605 */ {
+{
     if (!buildNr[0])
         sprintf(buildNr, "%i.%i.%i-%i.%i", 1, 5, 3153, 802, 0);
 
@@ -75,12 +81,12 @@ std::string getServerName()
 }
 
 std::string getOS()
-/* RECON: different 33:14924 */ {
+{
      
 #ifdef _WIN32
     return "win32";
 #else
-    return "linux-64";
+    return "linux";
 #endif
 }
 

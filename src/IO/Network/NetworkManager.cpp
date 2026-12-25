@@ -69,7 +69,7 @@ NetworkManager::NetworkManager()
 
  
 NetworkManager::~NetworkManager()
-/* RECON: different 33:39515 33:49079 33:63145 */ {
+/* RECON: unverified 33:39515 33:49079 33:63145 */ {
     clear();
     eventManager->unregisterEventHandler(static_cast<EventCategory>(5), this);    
 }

@@ -19,68 +19,71 @@ namespace geom { class NametagItem; }
  
  
  
-namespace {
+}
+}
 
+namespace {
+using namespace dice::hfe;
 class NullNametagManager : public INametagManager
 {
 public:
     NullNametagManager() /* RECON: unverified */ {}
 
      
-    virtual void  addRef()                                  /* RECON: unverified */ {}
-    virtual int   getRef()                                  /* RECON: unverified */ { return 1; }
-    virtual int   release()                                 /* RECON: unverified */ { return 1; }
-    virtual void* queryInterface(unsigned int) const        /* RECON: unverified */ { return 0; }    
+    virtual void  addRef()                                  /* RECON: different 33:53262 */ {}
+    virtual int   getRef()                                  { return 1; }
+    virtual int   release()                                 { return 1; }
+    virtual void* queryInterface(unsigned int) const        { return 0; }    
 
      
-    virtual void  init(const std::string&, const std::string&)      /* RECON: unverified */ {}
-    virtual void  update()                                          /* RECON: unverified */ {}
-    virtual void  draw()                                            /* RECON: unverified */ {}
+    virtual void  init(const std::string&, const std::string&)      /* RECON: different 33:55646 */ {}
+    virtual void  update()                                          {}
+    virtual void  draw()                                            {}
      
-    virtual bool  addTouchItem(world::IPlayer*)                     /* RECON: unverified */ { return false; }
-    virtual void  addTouchItem(world::ControlPoint*)                /* RECON: unverified */ {}
-    virtual void  addTouchItem(world::IObject*)                     /* RECON: unverified */ {}
-    virtual void  addTouchItem(SquadOrder*, int, const Vec3&)       /* RECON: unverified */ {}
-    virtual void  addTouchItem(SquadOrder*, int, world::IObject*)   /* RECON: unverified */ {}
-    virtual void  addTouchItem(world::IObject*, int)                /* RECON: unverified */ {}
-    virtual void* getColors(int)                                    /* RECON: unverified */ { return 0; }
-    virtual void* getTransformations(int)                           /* RECON: unverified */ { return 0; }
-    virtual void* getAlphaArray(int)                                /* RECON: unverified */ { return 0; }
-    virtual void  rebufferAll()                                     /* RECON: unverified */ {}
-    virtual void  enableBuffering()                                 /* RECON: unverified */ {}
-    virtual void  clearAll()                                        /* RECON: unverified */ {}
-    virtual void  removeItem(int, void*)                            /* RECON: unverified */ {}
-    virtual void  removeItem(int, void*, int)                       /* RECON: unverified */ {}
+    virtual bool  addTouchItem(world::IPlayer*)                     { return false; }
+    virtual void  addTouchItem(world::ControlPoint*)                /* RECON: different 33:20901 */ {}
+    virtual void  addTouchItem(world::IObject*)                     /* RECON: different 33:46569 */ {}
+    virtual void  addTouchItem(SquadOrder*, int, const Vec3&)       /* RECON: different 33:13793 */ {}
+    virtual void  addTouchItem(SquadOrder*, int, world::IObject*)   /* RECON: different 33:21316 */ {}
+    virtual void  addTouchItem(world::IObject*, int)                /* RECON: different 33:32166 */ {}
+    virtual void* getColors(int)                                    { return 0; }
+    virtual void* getTransformations(int)                           { return 0; }
+    virtual void* getAlphaArray(int)                                { return 0; }
+    virtual void  rebufferAll()                                     {}
+    virtual void  enableBuffering()                                 {}
+    virtual void  clearAll()                                        {}
+    virtual void  removeItem(int, void*)                            {}
+    virtual void  removeItem(int, void*, int)                       {}
      
      
-    virtual const void* getItems() const                            /* RECON: unverified */ { return &m_nametags; }
-    virtual bool  get3dMapOn() const                                /* RECON: unverified */ { return false; }
-    virtual void  set3dMapOn(bool)                                  /* RECON: unverified */ {}
+    virtual const void* getItems() const                            { return &m_nametags; }
+    virtual bool  get3dMapOn() const                                { return false; }
+    virtual void  set3dMapOn(bool)                                  {}
      
-    virtual void  setSpectatedPlayer(world::IPlayer*)               /* RECON: unverified */ {}
+    virtual void  setSpectatedPlayer(world::IPlayer*)               {}
      
-    virtual world::IPlayer* getSpectatedPlayer() const              /* RECON: unverified */ { return 0; }
+    virtual world::IPlayer* getSpectatedPlayer() const              { return 0; }
      
-    virtual bool  isDemoPlayback() const                            /* RECON: unverified */ { return false; }
+    virtual bool  isDemoPlayback() const                            { return false; }
 
      
      
      
-    virtual ~NullNametagManager() /* RECON: unverified */ {}
+    virtual ~NullNametagManager() /* RECON: different 33:35997 */ {}
      
      
      
-    virtual bool addTouchItem(world::TargetObject*) /* RECON: unverified */ { return false; }
+    virtual bool addTouchItem(world::TargetObject*) { return false; }
      
      
      
      
-    virtual void* getNametagRenderer() /* RECON: unverified */ { return 0; }
-    virtual void* getOrderMarkertagRenderer() /* RECON: unverified */ { return 0; }
+    virtual void* getNametagRenderer() { return 0; }
+    virtual void* getOrderMarkertagRenderer() { return 0; }
      
      
      
-    virtual bool testAngleToCrosshair(world::IObject*, float) const /* RECON: unverified */ { return false; }
+    virtual bool testAngleToCrosshair(world::IObject*, float) const { return false; }
 
 private:
      
@@ -89,12 +92,15 @@ private:
 
 }  
 
+namespace dice {
+namespace hfe {
+
  
  
 INametagManager* SingletonServer::m_iNametagManager = 0;      
 
 void SingletonServer::init()
-/* RECON: different 33:40801 */ {
+/* RECON: unverified 33:40801 */ {
     m_iNametagManager = static_cast<INametagManager*>(
         classManager->getSingleton("NametagManager"));
 

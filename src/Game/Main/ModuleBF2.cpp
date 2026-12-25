@@ -295,7 +295,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    /* RECON: unverified 33:10426 */ {
+    {
         if (index == 1)
         {
             static bool arg;

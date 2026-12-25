@@ -25,12 +25,12 @@
 namespace {
  
 dice::hfe::memory::ThreadId get_current_thread_id()
-/* RECON: unverified */ {
+/* RECON: different 33:67981 */ {
     return dice::hfe::memory::currentThreadId();
 }
 #if defined(__linux__)
  
-void internal_memoryDebugCallback(bool, const char*) /* RECON: unverified */ { std::abort(); }
+void internal_memoryDebugCallback(bool, const char*) { std::abort(); }
 #endif
 }
 

@@ -1,0 +1,13 @@
+{
+  "edits": [
+    {
+      "new": "        Map() : gameSpyId(0), plasma(false) {}       \n        Map(const Map& other)\n            : path(other.path), name(other.name), briefing(other.briefing),\n              briefingLocId(other.briefingLocId), music(other.music),\n              gameModes(other.gameModes), gameSpyId(other.gameSpyId),\n              plasma(other.plasma), isNightMap(other.isNightMap) {}\n",
+      "old": "        Map() : gameSpyId(0), plasma(false) {}       \n"
+    },
+    {
+      "new": "",
+      "old": "protected:\n     \n     \n     \n    ~IModInfo() {}\n"
+    }
+  ],
+  "version": 1
+}

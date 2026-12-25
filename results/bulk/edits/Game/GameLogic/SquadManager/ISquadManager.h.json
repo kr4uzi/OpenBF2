@@ -1,0 +1,9 @@
+{
+  "edits": [
+    {
+      "new": "",
+      "old": "protected:\n     \n     \n    ~ISquadManager() {}\n"
+    }
+  ],
+  "version": 1
+}

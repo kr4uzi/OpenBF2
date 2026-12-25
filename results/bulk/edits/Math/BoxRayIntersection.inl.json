@@ -1,0 +1,61 @@
+{
+  "edits": [
+    {
+      "new": "    struct BoxRay {\n        static float product(float ax,float ay,float az,float bx,float by,float bz) {\n            return ((((((ay)*(by)))+(((ax)*(bx)))))+(((az)*(bz))));\n        }\n        static float transformLane(const float* m,const Vec3& p,int lane,bool minimum) {\n            const float x=(((m[lane]))*((p.x)));\n            const float y=(((m[4+lane]))*((p.y)));\n            const float z=(((m[8+lane]))*((p.z)));\n            if (minimum && lane==1) {\n                const float first=((float)(x)),sum=((float)(((y)+((first)))));\n                const float xyz=((z)+((sum))); ((float)(xyz));\n                return (((float)(((xyz)+((m[12+lane]))))));\n            }\n            float sum=minimum ? ((x)+(y)) : ((y)+(x));\n            sum=((sum)+(z));\n            return ((sum)+((m[12+lane])));\n        }\n        static float distance(const Vec3& origin,const Vec3& p) {\n            const float x=(((p.x))-((origin.x))),y=(((p.y))-((origin.y))),z=(((p.z))-((origin.z)));\n            ((float)(x)); ((float)(y)); ((float)(z));\n            const float square=((((((x)*(x)))+(((y)*(y)))))+(((z)*(z))));\n            const float answer=sqrtf(square);\n            return ((answer)!=(answer)) ? (sqrtf(((float)(square)))) : answer;\n        }\n        static float along(const Vec3& origin,const Vec3& direction,const Vec3& p) {\n            return product((((p.x))-((origin.x))),(((p.y))-((origin.y))),\n                (((p.z))-((origin.z))),(direction.x),(direction.y),(direction.z));\n        }\n        static float side(const Vec3& origin,const Plane3& p,bool spilled) {\n            if (spilled) {\n                const float first=((float)((((origin.x))*((p.normal.x)))));\n                const float sum=((float)((((first))+((((origin.y))*((p.normal.y)))))));\n                const float xyz=(((((origin.z))*((p.normal.z))))+((sum))); ((float)(xyz));\n                return (((float)(((xyz)+((p.d))))));\n            }\n            return ((product((p.normal.x),(p.normal.y),(p.normal.z),\n                (origin.x),(origin.y),(origin.z)))+((p.d)));\n        }\n    };\n",
+      "old": "    const auto product=[](float ax,float ay,float az,float bx,float by,float bz) {\n        return ((((((ay)*(by)))+(((ax)*(bx)))))+(((az)*(bz))));\n    };\n    const auto transformLane=[&](const Vec3& p,int lane,bool minimum) {\n        const float x=(((transform.m[lane]))*((p.x)));\n        const float y=(((transform.m[4+lane]))*((p.y)));\n        const float z=(((transform.m[8+lane]))*((p.z)));\n        if (minimum && lane==1) {\n            const float first=((float)(x)),sum=((float)(((y)+((first)))));\n            const float xyz=((z)+((sum))); ((float)(xyz));\n            return (((float)(((xyz)+((transform.m[12+lane]))))));\n        }\n        float sum=minimum ? ((x)+(y)) : ((y)+(x));\n        sum=((sum)+(z));\n        return ((sum)+((transform.m[12+lane])));\n    };\n"
+    },
+    {
+      "new": "    const float minX=BoxRay::transformLane(transform.m,m_min,0,true);\n    const float minY=((float)(BoxRay::transformLane(transform.m,m_min,1,true))),minZ=((float)(BoxRay::transformLane(transform.m,m_min,2,true)));\n",
+      "old": "    const float minX=transformLane(m_min,0,true);\n    const float minY=((float)(transformLane(m_min,1,true))),minZ=((float)(transformLane(m_min,2,true)));\n"
+    },
+    {
+      "new": "    const float maxX=BoxRay::transformLane(transform.m,m_max,0,false),maxY=BoxRay::transformLane(transform.m,m_max,1,false),maxZ=BoxRay::transformLane(transform.m,m_max,2,false);\n",
+      "old": "    const float maxX=transformLane(m_max,0,false),maxY=transformLane(m_max,1,false),maxZ=transformLane(m_max,2,false);\n"
+    },
+    {
+      "new": "    Plane3 planes[6];\n",
+      "old": "    Plane3 planes[6]{};\n"
+    },
+    {
+      "new": "        planes[pair*2].d=((float)(-BoxRay::product((n.x),(n.y),(n.z),maxX,maxY,maxZ)));\n        planes[pair*2+1].normal=Vec3(-n.x,-n.y,-n.z);\n        planes[pair*2+1].d=((float)(-BoxRay::product(-(n.x),-(n.y),-(n.z),minX,(minY),(minZ))));\n",
+      "old": "        planes[pair*2].d=((float)(-product((n.x),(n.y),(n.z),maxX,maxY,maxZ)));\n        planes[pair*2+1].normal={-n.x,-n.y,-n.z};\n        planes[pair*2+1].d=((float)(-product(-(n.x),-(n.y),-(n.z),minX,(minY),(minZ))));\n"
+    },
+    {
+      "new": "    float entry=-FLT_MAX,exit=FLT_MAX;\n",
+      "old": "    const auto distance=[&](const Vec3& p) {\n        const float x=(((p.x))-((ray.origin.x))),y=(((p.y))-((ray.origin.y))),z=(((p.z))-((ray.origin.z)));\n        ((float)(x)); ((float)(y)); ((float)(z));\n        const float square=((((((x)*(x)))+(((y)*(y)))))+(((z)*(z))));\n        const float answer=sqrtf(square);\n        return ((answer)!=(answer)) ? (sqrtf(((float)(square)))) : answer;  \n    };\n    const auto along=[&](const Vec3& p) {\n        return product((((p.x))-((ray.origin.x))),(((p.y))-((ray.origin.y))),\n            (((p.z))-((ray.origin.z))),(ray.direction.x),(ray.direction.y),(ray.direction.z));\n    };\n    const auto side=[&](const Plane3& p,bool spilled) {\n        if (spilled) {\n            const float first=((float)((((ray.origin.x))*((p.normal.x)))));\n            const float sum=((float)((((first))+((((ray.origin.y))*((p.normal.y)))))));\n            const float xyz=(((((ray.origin.z))*((p.normal.z))))+((sum))); ((float)(xyz));\n            return (((float)(((xyz)+((p.d))))));\n        }\n        return ((product((p.normal.x),(p.normal.y),(p.normal.z),\n            (ray.origin.x),(ray.origin.y),(ray.origin.z)))+((p.d)));\n    };\n    float entry=-FLT_MAX,exit=FLT_MAX;\n"
+    },
+    {
+      "new": "        Vec3 positive,negative;\n",
+      "old": "        Vec3 positive{},negative{};\n"
+    },
+    {
+      "new": "            if (((BoxRay::side(ray.origin,planes[i],false))>=((0))) || ((BoxRay::side(ray.origin,planes[i+1],false))>=((0)))) return false;\n",
+      "old": "            if (((side(planes[i],false))>=((0))) || ((side(planes[i+1],false))>=((0)))) return false;\n"
+    },
+    {
+      "new": "        const float positiveDistance=((float)(BoxRay::distance(ray.origin,positive)));\n",
+      "old": "        const float positiveDistance=((float)(distance(positive)));\n"
+    },
+    {
+      "new": "        const float negativeDistance=BoxRay::distance(ray.origin,negative);\n",
+      "old": "        const float negativeDistance=distance(negative);\n"
+    },
+    {
+      "new": "        const bool positiveBehind=(((0))>(BoxRay::along(ray.origin,ray.direction,positive))),negativeBehind=(((0))>(BoxRay::along(ray.origin,ray.direction,negative)));\n",
+      "old": "        const bool positiveBehind=(((0))>(along(positive))),negativeBehind=(((0))>(along(negative)));\n"
+    },
+    {
+      "new": "        const float orientation=BoxRay::product((n.x),(n.y),(n.z),(ray.direction.x),(ray.direction.y),(ray.direction.z));\n",
+      "old": "        const float orientation=product((n.x),(n.y),(n.z),(ray.direction.x),(ray.direction.y),(ray.direction.z));\n"
+    },
+    {
+      "new": "            if (!((BoxRay::side(ray.origin,planes[i],false))<((0)))) return false;\n",
+      "old": "            if (!((side(planes[i],false))<((0)))) return false;\n"
+    },
+    {
+      "new": "            if (!((BoxRay::side(ray.origin,planes[i+1],true))<((0)))) return false;\n",
+      "old": "            if (!((side(planes[i+1],true))<((0)))) return false;\n"
+    }
+  ],
+  "version": 1
+}

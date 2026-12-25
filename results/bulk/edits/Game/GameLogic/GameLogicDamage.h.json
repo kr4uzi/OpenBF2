@@ -1,0 +1,9 @@
+{
+  "edits": [
+    {
+      "new": "",
+      "old": "void fillKilledByData(KilledByData& data, IPlayer* killer, IPlayer* victim, IObject* weapon,\n                      IObject* vehicle, IArmorGLComp* armor, int material, bool vehicleKill);\n"
+    }
+  ],
+  "version": 1
+}

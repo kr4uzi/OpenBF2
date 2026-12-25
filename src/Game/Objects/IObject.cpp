@@ -78,7 +78,7 @@ unsigned int IObject::getObjectCacheID() const /* RECON: unverified */ { return 
 void IObject::setObjectCacheID(unsigned int id) { m_objectCacheId = id; }
 
 void IObject::forceDestroy()
-/* RECON: unverified 33:52382 */ {
+{
     useForceDestroy = true;
     destroy(true);
     useForceDestroy = false;
@@ -106,7 +106,7 @@ std::string IObject::getArmorInfo() /* RECON: different 33:38835 */ { return std
 bool IObject::isCreatedByLocalPlayer() const { return false; }
 
 void IObject::internal_assignNewObjectID()
-/* RECON: different 33:42676 */ {
+/* RECON: unverified 33:42676 */ {
     objectManager->unregisterObject(this);
     m_objectId = objectManager->getNewID();
     objectManager->registerObject(this);
@@ -122,8 +122,8 @@ void IObject::internal_assignNewObjectID()
 
     if (getChild())
         getChild()->internal_assignNewObjectID();
-    if (m_sibling)
-        m_sibling->internal_assignNewObjectID();
+    if (getSibling())
+        getSibling()->internal_assignNewObjectID();
 }
 
 void IObject::destroyObject() { Object::internalDestroyObject(this); }

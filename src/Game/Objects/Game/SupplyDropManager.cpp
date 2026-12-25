@@ -45,7 +45,7 @@ SupplyDropManager::~SupplyDropManager()
 }
 
 SupplyDropManager* SupplyDropManager::Instance()
-/* RECON: unverified 33:45589 */ {
+{
     if (!m_pInstance)
         m_pInstance = new SupplyDropManager();                
     return m_pInstance;

@@ -162,7 +162,7 @@ class TiXmlString
     enum {	notfound = 0xffffffff,
             npos = notfound };
 
-    void append (const char *str, size_t len );
+    void append (const char *str, int len );
 
   protected :
 

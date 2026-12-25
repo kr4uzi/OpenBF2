@@ -1,0 +1,13 @@
+{
+  "edits": [
+    {
+      "new": "",
+      "old": "protected:\n    ~ITeamObject() {}\n"
+    },
+    {
+      "new": "",
+      "old": "protected:\n    ~IObjectSpawner() {}\n"
+    }
+  ],
+  "version": 1
+}

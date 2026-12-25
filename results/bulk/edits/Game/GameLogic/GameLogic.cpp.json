@@ -51,6 +51,50 @@
     {
       "new": "bool GameLogic::setCreatedOnLoadFlag()\n{\n    const std::map<unsigned int, world::IObject*>& objects = world::objectManager->getAllRegisteredObjects();    \n    std::map<unsigned int, world::IObject*>::const_iterator it(0);\n    for (it = objects.begin(); it != objects.end(); ++it)\n    {\n        if (*(reinterpret_cast<const bool*>(this) + 0x1b0))\n            return false;\n",
       "old": "bool GameLogic::setCreatedOnLoadFlag()\n{\n    const std::map<unsigned int, world::IObject*>& objects = world::objectManager->getAllRegisteredObjects();    \n    std::map<unsigned int, world::IObject*>::const_iterator it(0);\n    for (it = objects.begin(); it != objects.end(); ++it)\n    {\n        if (m_byte1B0)\n            return false;\n"
+    },
+    {
+      "new": "int GameLogic::getDropVehicleDeviationMinRadius() { return *reinterpret_cast<int*>(reinterpret_cast<char*>(this) + 0x104); }\n",
+      "old": "int GameLogic::getDropVehicleDeviationMinRadius() { return m_dropVehicleDeviationMinRadius; }\n"
+    },
+    {
+      "new": "VoiceMessages* GameLogic::getVoiceMessages() const\n{\n    return *reinterpret_cast<VoiceMessages* const*>(reinterpret_cast<const char*>(this) + 0x108);\n}\n",
+      "old": "VoiceMessages* GameLogic::getVoiceMessages() const\n{\n    return m_voiceMessages;\n}\n"
+    },
+    {
+      "new": "    name = getLowerCase(name);\n    std::list<std::string>& omitList =\n        *reinterpret_cast<std::list<std::string>*>(reinterpret_cast<char*>(this) + 0xd8);\n    omitList.insert(omitList.end(), name);\n",
+      "old": "    name = getLowerCase(name);\n    m_noVehiclesOmitList.insert(m_noVehiclesOmitList.end(), name);\n"
+    },
+    {
+      "new": "bool GameLogic::isLevelLoaded() const\n{\n    return *reinterpret_cast<const bool*>(reinterpret_cast<const char*>(this) + 0x38);\n}\n",
+      "old": "bool GameLogic::isLevelLoaded() const\n{\n    return m_isLevelLoaded;\n}\n"
+    },
+    {
+      "new": "    return *reinterpret_cast<bool*>(reinterpret_cast<char*>(this) + 0x39);\n",
+      "old": "    return m_isLevelLoadedXP;                                   \n"
+    },
+    {
+      "new": "int GameLogic::getDropVehicleDeviationRadius()    { return *reinterpret_cast<int*>(reinterpret_cast<char*>(this) + 0x100); }\n",
+      "old": "int GameLogic::getDropVehicleDeviationRadius()    { return m_dropVehicleDeviationRadius; }\n"
+    },
+    {
+      "new": "float GameLogic::getSupplyDropHeight() { return *reinterpret_cast<float*>(reinterpret_cast<char*>(this) + 0x150); }\n",
+      "old": "float GameLogic::getSupplyDropHeight() { return m_supplyDropHeight; }\n"
+    },
+    {
+      "new": "float GameLogic::getVehicleDropHeight() { return *reinterpret_cast<float*>(reinterpret_cast<char*>(this) + 0x158); }\n",
+      "old": "float GameLogic::getVehicleDropHeight() { return m_vehicleDropHeight; }\n"
+    },
+    {
+      "new": "float GameLogic::getSupplyDropNumSecsToLive() { return *reinterpret_cast<float*>(reinterpret_cast<char*>(this) + 0x154); }\n",
+      "old": "float GameLogic::getSupplyDropNumSecsToLive() { return m_supplyDropNumSecsToLive; }\n"
+    },
+    {
+      "new": "    return const_cast<char*>(reinterpret_cast<const char*>(this)) + 0x1c;\n",
+      "old": "    return const_cast<std::map<int, std::string>*>(&m_kits);\n"
+    },
+    {
+      "new": "void loadCallback()\n",
+      "old": "static void loadCallback()\n"
     }
   ],
   "version": 1

@@ -1,0 +1,25 @@
+{
+  "edits": [
+    {
+      "new": "    float value;\n",
+      "old": "    Operand value;\n"
+    },
+    {
+      "new": "        volatile float loaded = (raw);\n",
+      "old": "        volatile Operand loaded = (raw);\n"
+    },
+    {
+      "new": "#endif\n        if (((quantum)>=(fabsf(value)))) value = (0);\n",
+      "old": "        compare(quantum, value);\n#endif\n        if (((quantum)>=(fabsf(value)))) value = (0);\n"
+    },
+    {
+      "new": "    const float azimuth = atan2f(v.y, v.x);\n",
+      "old": "    const float azimuth =\n#if DEDICATED && !defined(_MSC_VER)\nbf2x87::libAtan2fStored  \n#else\natan2f\n#endif\n(v.y, v.x);\n"
+    },
+    {
+      "new": "    const float elevation = acosf(z);\n",
+      "old": "    const float elevation =\n#if DEDICATED && !defined(_MSC_VER)\nbf2x87::libAcosfStored  \n#else\nacosf\n#endif\n(z);\n"
+    }
+  ],
+  "version": 1
+}

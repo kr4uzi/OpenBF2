@@ -1,4 +1,4 @@
-/* RECON: partial */ #line 1 "Geom/DecalSystem/IDecalManager.h"
+#line 1 "Geom/DecalSystem/IDecalManager.h"
  
  
 #ifndef BF2_GEOM_DECALSYSTEM_IDECALMANAGER_H
@@ -51,8 +51,6 @@ public:
     virtual float getFadeOutAtPercentageOfTimeToLive() const = 0;       
     virtual void  reserved54() = 0;                                     
 
-protected:
-    ~IDecalManager() /* RECON: unverified */ {}
 };
 
 }  

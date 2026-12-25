@@ -3,6 +3,14 @@
     {
       "new": "/* resolve stats server names with the plain system resolver */\n#define gsiGetHostByName gethostbyname\n\nstruct statsgame_s \n{\n\tint connid;\n",
       "old": "struct statsgame_s \n{\n\tint connid;\n"
+    },
+    {
+      "new": "\t\tchar respformat[] = \"\\xC\\x7\\x1F\\xE\\x2\\x2\\x19\\x24\\x2C\\x34\\x16\\x1D\\x23\\x1\\x4\\xF\\x1C\\x3F\\x51\\x25\\x2C\\xB\\xA\\x16\\x3E\\x1B\\xB\\x36\\x40\\x7\\x28\\x25\\x1F\\x6\\x0\\x24\\x75\\x16\\x33\\xD\\x4\\xE\\x11\\x25\\x11\\x1C\\x4\\x24\\x75\\x1\\x33\\xE\\x9\\x3F\\x45\";\n",
+      "old": "\t\tchar respformat[] = \"\\xC\\x7\\x1F\\xE\\x2\\x2\\x19\\x24\\x2C\\x34\\x16\\x1D\\x23\\x1\\x4\\xF\\x1C\\x3F\\x51\\x25\\x2C\\xB\\xA\\x16\\x3E\\x1B\\xB\\x36\\x40\\x7\\x28\\x25\\x1F\\x6\\x00\\x24\\x75\\x16\\x33\\xD\\x4\\xE\\x11\\x25\\x11\\x1C\\x4\\x24\\x75\\x1\";\n"
+    },
+    {
+      "new": "\t\t// \"\\updgame\\\\sesskey\\%d\\connid\\%d\\done\\%d\\gamedata\\%s\\dl\\1\"\n",
+      "old": "\t\t// \"\\updgame\\\\sesskey\\%d\\connid\\%d\\done\\%d\\gamedata\\%s\"\n"
     }
   ],
   "version": 1

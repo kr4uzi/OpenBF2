@@ -7,6 +7,10 @@
     {
       "new": "    m_hudEventId = hudEventId;\n\n    if (stream->hasError())\n    {\n        stream->clearError();\n        return false;\n    }\n    return true;\n}\n",
       "old": "    m_hudEventId = hudEventId;\n\n    if (!stream->hasError())\n        return true;\n    stream->clearError();\n    return false;\n}\n"
+    },
+    {
+      "new": "    m_spotterVehicleNetId = static_cast<unsigned short>(stream->readUnsigned(16));\n    m_targetNetId = static_cast<unsigned short>(stream->readUnsigned(16));\n\n    stream->readValue(m_position.x, 32);\n    stream->readValue(m_position.y, 32);\n\n    stream->readValue(m_team, 8);\n\n    m_vehicleType = static_cast<world::VehicleType>(stream->readUnsigned(32));\n    m_hudEventId = static_cast<int>(stream->readUnsigned(32));\n",
+      "old": "    int spotterVehicleNetId = 0;\n    stream->readBits(&spotterVehicleNetId, 16);\n    m_spotterVehicleNetId = static_cast<unsigned short>(spotterVehicleNetId);\n\n    int targetNetId = 0;\n    stream->readBits(&targetNetId, 16);\n    m_targetNetId = static_cast<unsigned short>(targetNetId);\n\n    stream->readBits(&m_position.x, 32);\n    stream->readBits(&m_position.y, 32);\n\n    stream->readBits(&m_team, 8);                 \n\n    int vehicleType = 0;\n    stream->readBits(&vehicleType, 32);\n    m_vehicleType = static_cast<world::VehicleType>(vehicleType);\n\n    int hudEventId = 0;\n    stream->readBits(&hudEventId, 32);\n    m_hudEventId = hudEventId;\n"
     }
   ],
   "version": 1

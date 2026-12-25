@@ -15,6 +15,10 @@
     {
       "new": "  GPICallbackData * callbackList;\n  GPICallbackData * lastCallback;\n  GPIPeer * peerList;\n",
       "old": "  GPIPeer * peerList;\n  GPICallbackData * callbackList;\n  GPICallbackData * lastCallback;\n"
+    },
+    {
+      "new": "  GPICallbackData * lastCallback;\n  GPIBuffer updateproBuffer;\n  GPIBuffer updateuiBuffer;\n  GPIPeer * peerList;\n  DArray transfers;\n",
+      "old": "  GPICallbackData * lastCallback;\n  GPIPeer * peerList;\n  GPIBuffer updateproBuffer;\n  GPIBuffer updateuiBuffer;\n  DArray transfers;\n"
     }
   ],
   "version": 1

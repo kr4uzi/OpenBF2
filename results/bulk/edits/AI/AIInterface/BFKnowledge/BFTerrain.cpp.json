@@ -1,0 +1,37 @@
+{
+  "edits": [
+    {
+      "new": "    return std::acos(y);\n",
+      "old": "    return\n#if DEDICATED && !defined(_MSC_VER)\nbf2x87::libAcosf  \n#else\nstd::acos\n#endif\n(y);\n"
+    },
+    {
+      "new": "    m_worldSizeX = static_cast<world::IHeightmapCluster*>(m_heightmapCluster)->getHeightmapSize();\n    m_worldSizeZ = static_cast<world::IHeightmapCluster*>(m_heightmapCluster)->getHeightmapSize();\n\n    m_worldMinX = static_cast<int>(0.0f - static_cast<float>(m_worldSizeX) * 0.5f);\n    m_worldMaxX = m_worldMinX + m_worldSizeX;\n    m_worldMinZ = static_cast<int>(0.0f - 0.5f * static_cast<float>(m_worldSizeZ));\n    m_worldMaxZ = m_worldMinZ + m_worldSizeZ;\n",
+      "old": "     \n    world::IHeightmapCluster* const cluster =\n        static_cast<world::IHeightmapCluster*>(m_heightmapCluster);\n\n     \n    m_worldSizeX = cluster->getHeightmapSize();\n    m_worldSizeZ = cluster->getHeightmapSize();\n\n    m_worldMinX = static_cast<int>(0.0f - static_cast<float>(m_worldSizeX) * 0.5f);\n    m_worldMaxX = m_worldSizeX + m_worldMinX;\n    m_worldMinZ = static_cast<int>(0.0f - 0.5f * static_cast<float>(m_worldSizeZ));\n    m_worldMaxZ = m_worldSizeZ + m_worldMinZ;\n"
+    },
+    {
+      "new": "    return water > height ? water : height;\n",
+      "old": "     \n#if DEDICATED && !defined(_MSC_VER)\n    if (!(water > height))\n#else\n    if (water <= height)\n#endif\n        return height;\n\n    return water;\n"
+    },
+    {
+      "new": "    const float y = normal.y;\n    return std::acos(y < -1.0f ? -1.0f : (y > 1.0f ? 1.0f : y));\n",
+      "old": "    float y = normal.y;\n    if (-1.0f > y)\n        y = -1.0f;\n    else if (y > 1.0f)\n        y = 1.0f;\n    return std::acos(y);\n"
+    },
+    {
+      "new": "    return (x - 1) * z + (z - 1) * x + (x - 1) * (z - 1);\n}\n\ninline float clampValue(float value, float low, float high)\n{\n    return value < low ? low : (value > high ? high : value);\n}\n}\n",
+      "old": "    return (x - 1) * z + (z - 1) * x + (x - 1) * (z - 1);\n}\n}\n"
+    },
+    {
+      "new": "    m_worldMinX = static_cast<int>(0.0f - static_cast<float>(m_worldSizeX) * 0.5f);\n    m_worldMinZ = static_cast<int>(0.0f - 0.5f * static_cast<float>(m_worldSizeZ));\n    m_worldMaxX = m_worldMinX + m_worldSizeX;\n    m_worldMaxZ = m_worldMinZ + m_worldSizeZ;\n",
+      "old": "    m_worldMinX = static_cast<int>(0.0f - static_cast<float>(m_worldSizeX) * 0.5f);\n    m_worldMaxX = m_worldMinX + m_worldSizeX;\n    m_worldMinZ = static_cast<int>(0.0f - 0.5f * static_cast<float>(m_worldSizeZ));\n    m_worldMaxZ = m_worldMinZ + m_worldSizeZ;\n"
+    },
+    {
+      "new": "    Debug(DebugTypeError, std::string(\"AI/AIInterface/BFKnowledge/BFTerrain.cpp\"), 111, std::string(\"\")) << \"Not implemented\";\n",
+      "old": "    Debug(DebugTypeError, \"AI/AIInterface/BFKnowledge/BFTerrain.cpp\", 111) << \"Not implemented\";\n"
+    },
+    {
+      "new": "    return std::acos(clampValue(normal.y, -1.0f, 1.0f));\n",
+      "old": "    const float y = normal.y;\n    return std::acos(y < -1.0f ? -1.0f : (y > 1.0f ? 1.0f : y));\n"
+    }
+  ],
+  "version": 1
+}

@@ -17,11 +17,14 @@
 namespace dice {
 namespace hfe {
 
-namespace {
+}
+}
 
+namespace {
+using namespace dice::hfe;
  
 std::ostream& operator<<(std::ostream& os, DemoConfig::DemoMode m)
-/* RECON: unverified */ {
+/* RECON: different 33:11697 */ {
     switch (m) {
     case DemoConfig::PLAYBACK:    os << "playback";    break;
     case DemoConfig::RECORD:      os << "record";      break;
@@ -35,7 +38,7 @@ std::ostream& operator<<(std::ostream& os, DemoConfig::DemoMode m)
 }
 
 std::ostream& operator<<(std::ostream& os, DemoConfig::CameraMode m)
-/* RECON: unverified */ {
+/* RECON: different 33:55919 */ {
     switch (m) {
     case DemoConfig::USER:            os << "user";     break;
     case DemoConfig::CAMERA_RECORD:   os << "record";   break;
@@ -49,7 +52,7 @@ std::ostream& operator<<(std::ostream& os, DemoConfig::CameraMode m)
 
  
 std::string demoGetString(std::istream& is)
-/* RECON: unverified */ {
+/* RECON: different 33:37551 */ {
     is >> std::ws;
     std::string s;
     std::getline(is, s, is.widen('\n'));
@@ -60,16 +63,16 @@ std::string demoGetString(std::istream& is)
 }
 
 std::string demoGetPath(std::istream& is)
-/* RECON: unverified */ {
+{
     return getFixPathDelimiters(demoGetString(is), '/');
 }
 
-int   demoGetInt(std::istream& is)   /* RECON: unverified */ { int v = 0;      is >> std::ws >> v; return v; }
-bool  demoGetBool(std::istream& is)  /* RECON: unverified */ { bool v = false; is >> std::ws >> v; return v; }
-float demoGetFloat(std::istream& is) /* RECON: unverified */ { float v = 0.0f; is >> std::ws >> v; return v; }
+int   demoGetInt(std::istream& is)   { int v = 0;      is >> std::ws >> v; return v; }
+bool  demoGetBool(std::istream& is)  { bool v = false; is >> std::ws >> v; return v; }
+float demoGetFloat(std::istream& is) { float v = 0.0f; is >> std::ws >> v; return v; }
 
 DemoConfig::DemoMode demoGetDemoMode(std::istream& is)
-/* RECON: unverified */ {
+/* RECON: different 33:30318 */ {
     std::string s = demoGetString(is);
     for (std::string::size_type i = 0; i < s.size(); ++i) s[i] = (char)tolower((unsigned char)s[i]);
     if (s == "playback")    return DemoConfig::PLAYBACK;
@@ -82,7 +85,7 @@ DemoConfig::DemoMode demoGetDemoMode(std::istream& is)
 }
 
 DemoConfig::CameraMode demoGetCameraMode(std::istream& is)
-/* RECON: unverified */ {
+/* RECON: different 33:44998 */ {
     std::string s = demoGetString(is);
     for (std::string::size_type i = 0; i < s.size(); ++i) s[i] = (char)tolower((unsigned char)s[i]);
     if (s == "playback") return DemoConfig::CAMERA_PLAYBACK;
@@ -94,6 +97,9 @@ DemoConfig::CameraMode demoGetCameraMode(std::istream& is)
 }
 
 }  
+
+namespace dice {
+namespace hfe {
 
  
  

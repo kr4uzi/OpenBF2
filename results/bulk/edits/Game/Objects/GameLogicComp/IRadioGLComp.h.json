@@ -1,0 +1,9 @@
+{
+  "edits": [
+    {
+      "new": "",
+      "old": "    virtual ~IRadioGLComp() {}                               \n"
+    }
+  ],
+  "version": 1
+}

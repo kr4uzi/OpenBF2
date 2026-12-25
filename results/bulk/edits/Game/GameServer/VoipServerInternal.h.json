@@ -7,6 +7,10 @@
     {
       "new": "    VoipServerInternalHookThread m_hookThread;    \n",
       "old": "    BF2VoipServer::CBF2VoipServer m_facade;       \n    VoipServerInternalHookThread m_hookThread;    \n"
+    },
+    {
+      "new": "    void requestStop() { m_stopFlag = true; }\n",
+      "old": "    void requestStop();\n"
     }
   ],
   "version": 1

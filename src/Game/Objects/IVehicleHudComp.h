@@ -1,4 +1,4 @@
-/* RECON: partial */ #line 1 "Game/Objects/IVehicleHudComp.h"
+#line 1 "Game/Objects/IVehicleHudComp.h"
  
  
 #ifndef GAME_OBJECTS_IVEHICLEHUDCOMP_H         
@@ -33,7 +33,6 @@ public:
     virtual void playInjurySound() = 0;                      
     virtual VehicleHudIcons* getHudIcons() = 0;              
     virtual VehicleHudInfo*  getHudInfo() = 0;               
-    virtual ~IVehicleHudComp() /* RECON: unverified */ {}                            
 };
 
 }  

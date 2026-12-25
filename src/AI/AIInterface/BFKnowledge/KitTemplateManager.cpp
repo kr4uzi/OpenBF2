@@ -51,7 +51,7 @@ KitTemplateManager::KitTemplateManager()
 }
 
 KitTemplateManager::~KitTemplateManager()
-/* RECON: unverified 33:51534 33:56654 33:60129 */ {
+{
      
     m_instance = 0;
     m_active = m_byName.begin();

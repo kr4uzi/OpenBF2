@@ -1,4 +1,4 @@
-/* RECON: partial */ #line 1 "Sound/ISoundObstructionEvaluator.h"
+#line 1 "Sound/ISoundObstructionEvaluator.h"
  
 
 #ifndef SOUND_ISOUNDOBSTRUCTIONEVALUATOR_H      
@@ -15,8 +15,6 @@ class ISoundObstructionEvaluator
 public:
     virtual float evaluate(ISound* sound, const Vec3* position) = 0;     
 
-protected:
-    ~ISoundObstructionEvaluator() /* RECON: unverified */ {}
 };
 
 }  

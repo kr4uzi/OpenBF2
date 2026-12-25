@@ -1,0 +1,9 @@
+{
+  "edits": [
+    {
+      "new": "",
+      "old": "protected:\n    ~ISoundFileIO() {}\n"
+    }
+  ],
+  "version": 1
+}

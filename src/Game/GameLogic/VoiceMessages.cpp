@@ -63,7 +63,7 @@ VoiceMessages::VoiceMessages(const std::string& team1RadioPath, const std::strin
  
  
 VoiceMessages::~VoiceMessages()
-/* RECON: different 33:12593 33:61485 */ {
+{
     for (int team = 0; team < 2; ++team)
     {
         if (m_radioSound[team])

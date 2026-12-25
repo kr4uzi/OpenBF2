@@ -55,7 +55,7 @@ AnimatedBundle::AnimatedBundle(const AnimatedBundleTemplate* objectTemplate)
 }
 
 AnimatedBundle::~AnimatedBundle()
-/* RECON: different 33:19878 33:22845 33:57775 */ {
+{
     if (m_skeleton)
         delete m_skeleton;                                        
     delete m_animationSystems[0];

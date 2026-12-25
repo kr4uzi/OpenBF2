@@ -27,6 +27,10 @@
     {
       "new": "    if (!getParent())\n        return;\n    m_rotatesContinuously = true;\n    updateFlags(0u, 2048u);\n",
       "old": "    if (!getParent())\n        return;\n    updateFlags(0u, 2048u);\n"
+    },
+    {
+      "new": "static const float& g_explosionShakeTime = 0.6f;\n",
+      "old": "const float& g_explosionShakeTime = 0.6f;\n"
     }
   ],
   "version": 1

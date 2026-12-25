@@ -3,6 +3,14 @@
     {
       "new": "    if (demoMode == PLAYBACK)\n    {\n        if (!io::fileManager->fileExists(demoFile))\n            return fail(demoFile + \" does not exist\");\n        if (cameraMode == CAMERA_PLAYBACK && !io::fileManager->fileExists(cameraFile))\n            return fail(cameraFile + \" does not exist\");\n    }\n    return true;\n",
       "old": "    if (demoMode != PLAYBACK)\n        return true;\n    if (!io::fileManager->fileExists(demoFile))\n        return fail(demoFile + \" does not exist\");\n    if (cameraMode == CAMERA_PLAYBACK && !io::fileManager->fileExists(cameraFile))\n        return fail(cameraFile + \" does not exist\");\n    return true;\n"
+    },
+    {
+      "new": "}\n}\n\nnamespace {\nusing namespace dice::hfe;\n",
+      "old": "namespace {\n\n"
+    },
+    {
+      "new": "}  \n\nnamespace dice {\nnamespace hfe {\n\n",
+      "old": "}  \n\n"
     }
   ],
   "version": 1

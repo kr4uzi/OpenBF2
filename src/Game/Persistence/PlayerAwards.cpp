@@ -140,8 +140,8 @@ void PlayerAwards::onPostComplete(const std::string& response) { HTTPRequest::on
 void PlayerAwards::onPostFailure(const std::string& error) { HTTPRequest::onPostFailure(error); }
 
  
-uint64_t getId(const IPlayerAwards::Award& award)
-/* RECON: unverified 33:2884 */ {
+static uint64_t getId(const IPlayerAwards::Award& award)
+/* RECON: different 33:2884 */ {
     const uint64_t id = static_cast<uint32_t>(award.id);
     return award.type == 1
         ? id | (static_cast<uint64_t>(static_cast<uint32_t>(award.level)) << 32)
@@ -211,8 +211,8 @@ void PlayerAwards::addAward(int, int id, int level, int priority, std::string mo
     m_awards[getId(award)] = award;
 }
 bool PlayerAwards::matchModAward(int id, std::string mod)
-/* RECON: different 33:11402 */ {
-    std::map<uint64_t, Award>::iterator it;
+{
+    std::map<uint64_t, Award>::const_iterator it;
     for (it = m_awards.begin(); it != m_awards.end(); ++it)
         if (id == it->second.id && compareIgnoreCase(it->second.mod.c_str(), mod.c_str()) == 0)
             return true;

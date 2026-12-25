@@ -1,0 +1,9 @@
+{
+  "edits": [
+    {
+      "new": "",
+      "old": "protected:\n     \n     \n     \n    ~IStreamManager() {}\n"
+    }
+  ],
+  "version": 1
+}

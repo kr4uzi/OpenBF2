@@ -42,7 +42,7 @@ using dice::hfe::io::FileInfo;
  
  
 void buildFileInfo(FileInfo* info, const struct stat* st)
-/* RECON: unverified */ {
+/* RECON: different 33:67188 */ {
     info->isDirectory = (st->st_mode & S_IFMT) == S_IFDIR;    
     info->size        = st->st_size;
 

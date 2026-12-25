@@ -11,6 +11,50 @@
     {
       "new": "    Vec3 boxMin(0.0f, 0.0f, 0.0f), boxMax(0.0f, 0.0f, 0.0f);\n",
       "old": "    Vec3 boxMin(0.0f, 0.0f, 0.0f), boxMax = {0.0f, 0.0f, 0.0f};\n"
+    },
+    {
+      "new": "            if (*it && aiObject == (*it)->getPrimaryObject())\n                return false;\n",
+      "old": "            if (*it && (*it)->getPrimaryObject() == aiObject)\n                return false;\n"
+    },
+    {
+      "new": "    world::IPlayer* player = world::playerManager->getNextPlayerFromId(id);\n    world::IPlayer* const first = player;\n    if (!player)\n        return -1;\n    do\n",
+      "old": "    world::IPlayer* const first = world::playerManager->getNextPlayerFromId(id);\n    if (!first)\n        return -1;\n    world::IPlayer* player = first;\n    do\n"
+    },
+    {
+      "new": "    const CombatArea* const area = m_combatAreas[0];\n    const std::vector<Vec2>& points = area->m_points;\n    if (area->isClockwise())\n        for (std::vector<Vec2>::const_iterator it = points.begin(); it != points.end(); ++it)\n            out.push_back(*it);\n    else\n        for (std::vector<Vec2>::const_reverse_iterator it = points.rbegin(); it != points.rend(); ++it)\n            out.push_back(*it);\n",
+      "old": "    const CombatArea* const area = m_combatAreas[0];\n    if (area->isClockwise())\n        for (std::vector<Vec2>::const_iterator it = area->m_points.begin(); it != area->m_points.end(); ++it)\n            out.push_back(*it);\n    else\n        for (std::vector<Vec2>::const_reverse_iterator it = area->m_points.rbegin(); it != area->m_points.rend(); ++it)\n            out.push_back(*it);\n"
+    },
+    {
+      "new": "        IAIObject* const aiObject = getIAIObject(object);\n        if (aiObject)\n        {\n            for (std::vector<IAIObject*>::const_iterator it = m_ignore->begin(); it != m_ignore->end(); ++it)\n            {\n                if (*it && aiObject == (*it)->getPrimaryObject())\n                    return false;\n            }\n        }\n        return true;\n",
+      "old": "        IAIObject* const aiObject = getIAIObject(object);\n        if (!aiObject)\n            return true;\n        for (std::vector<IAIObject*>::const_iterator it = m_ignore->begin(); it != m_ignore->end(); ++it)\n        {\n            if (*it && aiObject == (*it)->getPrimaryObject())\n                return false;\n        }\n        return true;\n"
+    },
+    {
+      "new": "        if (material->getIsSeeThrough())\n            return false;\n        return true;\n",
+      "old": "        return !material->getIsSeeThrough();                                              \n"
+    },
+    {
+      "new": "    world::IPlayer* player = world::playerManager->getNextPlayerFromId(id);\n    world::IPlayer* const first = player;\n    int result = -1;\n    while (player)\n    {\n        if (!player->getIsAIPlayer() && player->getIsConnected())\n            return player->getId();\n        player = world::playerManager->getNextPlayerFromId(id);\n        if (player == first)\n            break;\n    }\n    return result;\n",
+      "old": "    world::IPlayer* player = world::playerManager->getNextPlayerFromId(id);\n    world::IPlayer* const first = player;\n    if (!player)\n        return -1;\n    do\n    {\n        if (!player->getIsAIPlayer() && player->getIsConnected())\n            return player->getId();\n        player = world::playerManager->getNextPlayerFromId(id);\n    }\n    while (player != first);\n    return -1;\n"
+    },
+    {
+      "new": "    if (CombatAreaManager::getInstance()->isAiPositionInside(position, m_combatAreas))\n        return true;\n    return false;\n",
+      "old": "    return CombatAreaManager::getInstance()->isAiPositionInside(position, m_combatAreas);\n"
+    },
+    {
+      "new": "        if (node && node->getIsMobile())\n            return false;\n        return true;\n",
+      "old": "        return !node || !node->getIsMobile();\n"
+    },
+    {
+      "new": "        classManager->unregisterSimpleSingleton(\"IAIObjectEnvironment\");\n",
+      "old": "        classManager->unregisterSimpleSingleton(std::string(\"IAIObjectEnvironment\"));\n"
+    },
+    {
+      "new": "    position = Vec3(transform.m[12], transform.m[13], transform.m[14]);\n    return true;\n",
+      "old": "    position.x = transform.m[12];\n    position.y = transform.m[13];\n    position.z = transform.m[14];\n    return true;\n"
+    },
+    {
+      "new": "    world::IPlayer* const first = player;\n    if (player)\n    {\n        do\n        {\n            if (!player->getIsAIPlayer() && player->getIsConnected())\n                return player->getId();\n            player = world::playerManager->getNextPlayerFromId(id);\n        } while (player != first);\n    }\n    return -1;\n",
+      "old": "    world::IPlayer* const first = player;\n    int result = -1;\n    while (player)\n    {\n        if (!player->getIsAIPlayer() && player->getIsConnected())\n            return player->getId();\n        player = world::playerManager->getNextPlayerFromId(id);\n        if (player == first)\n            break;\n    }\n    return result;\n"
     }
   ],
   "version": 1

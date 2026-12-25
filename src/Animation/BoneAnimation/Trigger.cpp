@@ -24,11 +24,17 @@ namespace anim {
 
  
 
+}
+}
+
 namespace {
-float* const anim_test             = hfe::Vars::getFloat("anim_test", 0.25f);
-float* const anim_startLeftOffset  = hfe::Vars::getFloat("anim_startLeftOffset", 0.2f);
-float* const anim_startRightOffset = hfe::Vars::getFloat("anim_startRightOffset", 0.7f);
+float* const anim_test             = dice::hfe::Vars::getFloat("anim_test", 0.25f);
+float* const anim_startLeftOffset  = dice::hfe::Vars::getFloat("anim_startLeftOffset", 0.2f);
+float* const anim_startRightOffset = dice::hfe::Vars::getFloat("anim_startRightOffset", 0.7f);
 }  
+
+namespace dice {
+namespace anim {
 
 
  

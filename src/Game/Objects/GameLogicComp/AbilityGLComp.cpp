@@ -21,7 +21,7 @@ AbilityGLComp::AbilityGLComp(AbilityGLCompTemplate* objectTemplate)
 
  
 AbilityGLComp::~AbilityGLComp()
-/* RECON: different 33:25775 33:33357 33:51305 */ {
+{
 }
 
  

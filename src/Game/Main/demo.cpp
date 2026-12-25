@@ -68,7 +68,7 @@ Demo::Demo()
 }
 
 Demo::~Demo()                                    
-/* RECON: different 33:15324 33:64289 */ {
+{
     killDemoRecorder();                          
 }
 
@@ -296,7 +296,12 @@ void Demo::visualUpdate(float a, float b, float c, int useSlomo)
         && (demoRecorder->isRenderingToFile()
             || (demoRecorder && demoRecorder->isOpenForPlayback())))     
     {
-        demoRecorder->demoVisualUpdate((*g_demo_useSlomoCam > 0.0f && useSlomo) ? a : b, c);
+        float t;
+        if (*g_demo_useSlomoCam > 0.0f && useSlomo)
+            t = a;
+        else
+            t = b;
+        demoRecorder->demoVisualUpdate(t, c);
     }
 }
 
@@ -328,7 +333,7 @@ void Demo::updateTicks(float* timeStep, int* tickCount, int* playbackTicks, floa
 }
 
 void Demo::handlePlayerInput(int simulationRate)
-/* RECON: different 33:17308 */ {
+{
     if (!demoRecorder)
         return;
     if (demoRecorder->isRenderingToFile()

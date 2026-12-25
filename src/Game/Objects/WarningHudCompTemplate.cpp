@@ -25,7 +25,7 @@ WarningHudComp::WarningHudComp(WarningHudCompTemplate* componentTemplate)
 }
 
 WarningHudComp::~WarningHudComp()
-/* RECON: different 33:21108 33:26343 33:30496 */ {
+{
 }
 
 void WarningHudComp::addRef()

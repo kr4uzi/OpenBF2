@@ -51,8 +51,6 @@ public:
      
     virtual void flushWrite() {}                                               
 
-protected:
-    ~IStream() /* RECON: unverified */ {}
 };
 
  
@@ -65,8 +63,6 @@ public:
     virtual int getPosition()                                          = 0;    
     virtual int getSize()                                              = 0;    
 
-protected:
-    ~INonlinearStream() /* RECON: unverified */ {}
 };
 
  

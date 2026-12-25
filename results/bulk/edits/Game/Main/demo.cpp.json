@@ -15,6 +15,10 @@
     {
       "new": "        demoRecorder->demoVisualUpdate((*g_demo_useSlomoCam > 0.0f && useSlomo) ? a : b, c);\n",
       "old": "        if (*g_demo_useSlomoCam <= 0.0f || !useSlomo)\n            a = b;\n        demoRecorder->demoVisualUpdate(a, c);\n"
+    },
+    {
+      "new": "        float t;\n        if (*g_demo_useSlomoCam > 0.0f && useSlomo)\n            t = a;\n        else\n            t = b;\n        demoRecorder->demoVisualUpdate(t, c);\n",
+      "old": "        demoRecorder->demoVisualUpdate((*g_demo_useSlomoCam > 0.0f && useSlomo) ? a : b, c);\n"
     }
   ],
   "version": 1

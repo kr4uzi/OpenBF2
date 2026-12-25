@@ -1,0 +1,9 @@
+{
+  "edits": [
+    {
+      "new": "#define ZLIB_VERSION \"1.2.3.3\"\n",
+      "old": "#define ZLIB_VERSION \"1.2.3\"\n"
+    }
+  ],
+  "version": 1
+}

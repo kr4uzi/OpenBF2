@@ -64,7 +64,7 @@ typedef struct GSLintTimer
 static struct GSLintTimer gTimers[GSLintTimerCount];
 
 static void gsiLargeIntTimerEnter(GSLintTimerID id)
-/* RECON: unverified 33:5408 */ {
+{
 	if (gTimers[id].running==0)
 	{
 		gTimers[id].entries++;
@@ -73,7 +73,7 @@ static void gsiLargeIntTimerEnter(GSLintTimerID id)
 	}
 }
 static void gsiLargeIntTimerExit(GSLintTimerID id)
-/* RECON: unverified 33:5406 */ {
+{
 	if (gTimers[id].running==1)
 	{
 		gTimers[id].total += current_time_hires()-gTimers[id].started;

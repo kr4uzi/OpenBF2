@@ -39,6 +39,10 @@
     {
       "new": "        from = g_freezedPlayerPosition;\n        direction = g_freezedPlayerDirection;\n",
       "old": "        from = gFrozenRayFrom;\n        direction = gFrozenRayDirection;\n"
+    },
+    {
+      "new": "    HeightmapCluster* self = new HeightmapCluster();\n    IBase* result = static_cast<IBase*>(self->queryInterface(iid));\n    if (result == 0)\n        self->release();\n    return result;\n",
+      "old": "    HeightmapCluster* self = new HeightmapCluster();       \n    outer = static_cast<IBase*>(self->queryInterface(iid));\n    if (outer == 0)\n        self->release();                                   \n    return outer;\n"
     }
   ],
   "version": 1

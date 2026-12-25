@@ -29,7 +29,7 @@ AITemplateManager::AITemplateManager()
 
  
 AITemplateManager::~AITemplateManager()
-/* RECON: unverified 33:27304 33:36620 */ {
+{
     reset();
     m_instance = 0;
 }

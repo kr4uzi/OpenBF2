@@ -11,6 +11,14 @@
     {
       "new": "    int instanceId = -1;\n    m_server.Initialize(false);\n",
       "old": "    m_server.Initialize(false);\n    int instanceId = -1;\n"
+    },
+    {
+      "new": "",
+      "old": "void VoipServerInternalHookThread::requestStop()\n{\n    m_stopFlag = true;\n}\n\n"
+    },
+    {
+      "new": "    m_server.Initialize(false);\n    int instanceId = -1;\n",
+      "old": "    int instanceId = -1;\n    m_server.Initialize(false);\n"
     }
   ],
   "version": 1

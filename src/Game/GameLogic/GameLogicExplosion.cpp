@@ -190,8 +190,8 @@ GenericProjectile* projectileFromObject(IObject* object)
  
  
  
-bool isObjectWithinCone(IObject* object, IObject* sourceProjectile)
-/* RECON: unverified 33:826 */ {
+static bool isObjectWithinCone(IObject* object, IObject* sourceProjectile)
+/* RECON: different 33:826 */ {
     IProjectileObject* const projectile = static_cast<IProjectileObject*>(
         sourceProjectile->queryInterface(IID_IProjectileObject));
     const float angle = projectile ? projectile->getExplosionConeAngle() : 0.0f;
@@ -298,7 +298,7 @@ void GameLogicExplosion::handleExplosion(const Vec3& position, float radius, int
 
     if (localPlayer->getIsCommander() && localPlayer->getOverheadCameraEnabled())
     {
-        explosionEffectManager->handleExplosionEffect(localPlayer, position, sourceProjectile);
+        g_pPersistentExplosionEffectManager->handleExplosionEffect(localPlayer, position, sourceProjectile);
         return;
     }
 
@@ -349,7 +349,7 @@ void GameLogicExplosion::handleExplosion(const Vec3& position, float radius, int
     if (shake > 0.0f)
         localPlayer->getCamera()->handleExplosion(shake);
 
-    explosionEffectManager->handleExplosionEffect(localPlayer, position, sourceProjectile);
+    g_pPersistentExplosionEffectManager->handleExplosionEffect(localPlayer, position, sourceProjectile);
 
     if (controlledObject->getTemplate()->getClassID() == CID_SoldierTemplate
         && distance < radius * *g_soundTinnitusRange)

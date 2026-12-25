@@ -11,6 +11,10 @@
     {
       "new": "    m_parser.parse(response, KeyParser::Stats, NULL);\n",
       "old": "    m_parser.parse(response, KeyParser::Stats, 0);  \n"
+    },
+    {
+      "new": "static std::string encodeString(const std::string& text)\n",
+      "old": "std::string encodeString(const std::string& text)\n"
     }
   ],
   "version": 1

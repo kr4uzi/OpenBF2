@@ -67,7 +67,7 @@ OverheadCamera::OverheadCamera(const OverheadCameraTemplate* objectTemplate)
 
  
  
-OverheadCamera::~OverheadCamera() /* RECON: different 33:32539 33:55206 */ {}
+OverheadCamera::~OverheadCamera() /* RECON: different 33:32539 */ {}
 
 void OverheadCamera::addRef()  { ++m_refCount; }
 int  OverheadCamera::getRef()  { return m_refCount; }

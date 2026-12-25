@@ -63,7 +63,7 @@ bool StrategicObjectComp::isPartOfDestroyedHolder() const
     return m_holder && m_holder->getNrDestroyedObjects() > 0;
 }
 const Vec3& StrategicObjectComp::getHolderPosition() const
-/* RECON: unverified 33:63378 */ {
+{
     if (!m_holder)
         return Vec3::getZero();
      

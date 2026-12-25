@@ -199,7 +199,7 @@ int gcd_init_qr2(qr2_t qrec, int gameid)
 
 
 void gcd_shutdown(void)
-/* RECON: unverified 33:43190 */ {
+{
 	int i;
 	/* Make sure everyone is disconnected */
 	for (i = 0 ; i < numproducts ; i++)
@@ -618,7 +618,7 @@ static int gcd_init_common(int gameid)
 	return 0;
 }
 static gsclient_t *find_client(char *keyhash, int sesskey, int* productid)
-/* RECON: unverified 33:4989 */ {
+{
 	gsnode_t *node;
 	int i;
 
@@ -875,7 +875,7 @@ static char *value_for_key(const char *s, const char *key)
 
 /* simple xor encoding */
 static void xcode_buf(char *buf, int len)
-/* RECON: unverified 33:4981 */ {
+{
 	int i;
 	char *pos = enc;
 
@@ -915,7 +915,7 @@ static int get_sockaddrin(char *host, int port, struct sockaddr_in *saddr, struc
 } 
 
 static gsproduct_t *find_product(int gameid)
-/* RECON: unverified 33:4983 */ {
+{
 	int i;
 	for (i = 0 ; i < numproducts ; i++)
 		if (products[i].pid == gameid)

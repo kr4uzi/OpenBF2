@@ -88,7 +88,7 @@ EngineSound::EngineSound(const world::EngineTemplate* engineTemplate, world::Eng
 
  
 EngineSound::~EngineSound()
-/* RECON: different 33:26963 33:37449 33:46961 */ {
+{
     for (int i = 0; i <= 3; ++i)
         if (m_sounds[i])
             m_sounds[i]->release();                                                    

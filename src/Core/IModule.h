@@ -1,4 +1,4 @@
-/* RECON: partial */ #line 1 "Core/IModule.h"
+#line 1 "Core/IModule.h"
  
  
  
@@ -22,10 +22,6 @@ public:
      
     virtual bool  close() = 0;                                       
 
-protected:
-     
-     
-    ~IModule() /* RECON: unverified */ {}
 };
 
 }  

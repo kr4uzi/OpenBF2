@@ -43,6 +43,26 @@
     {
       "new": "bool ControlMap::triggerExists(int triggerId) const\n{\n    std::map<int, TriggerRemap*>::const_iterator it = m_triggerMappings.find(triggerId);\n    if (it == m_triggerMappings.end())\n        return false;\n    return true;\n}\n",
       "old": "bool ControlMap::triggerExists(int triggerId) const\n{\n    return m_triggerMappings.find(triggerId) != m_triggerMappings.end();\n}\n"
+    },
+    {
+      "new": "    std::map<int, AxisRemap*>::const_iterator it = m_axisMappings.find(axisId);\n    if (it != m_axisMappings.end())\n        return it->second->isAnalogue;\n    return false;\n",
+      "old": "    std::map<int, AxisRemap*>::const_iterator it = m_axisMappings.find(axisId);\n    if (it == m_axisMappings.end())\n        return false;\n\n    return it->second->isAnalogue != 0;  \n"
+    },
+    {
+      "new": "    if (it != m_triggerMappings.end())\n        return it->second->state;\n    return 0;\n",
+      "old": "    if (it == m_triggerMappings.end())\n        return 0;\n\n    return it->second->state;            \n"
+    },
+    {
+      "new": "    const TriggerRemap* remap = it->second;\n    const TriggerMapping* mapping = remap->selector ? &remap->primary : &remap->alternate;\n    if (mapping->device == IDFMouse)\n    {\n        IAdvancedInputDevice* const mouse =\n            static_cast<IAdvancedInputDevice*>(deviceManager()->getInputDevice(IDFMouse));\n        return mouse->buttonPressedSampleLatency(static_cast<InputDeviceButtons>(mapping->button));\n    }\n    return 0.0f;\n",
+      "old": "    const TriggerRemap& remap = *it->second;\n    const TriggerMapping& mapping = remap.selector ? remap.primary : remap.alternate;\n    if (mapping.device != IDFMouse)\n        return 0.0f;\n    IAdvancedInputDevice* const mouse =\n        static_cast<IAdvancedInputDevice*>(deviceManager()->getInputDevice(IDFMouse));\n    return mouse->buttonPressedSampleLatency(static_cast<InputDeviceButtons>(mapping.button));\n"
+    },
+    {
+      "new": "bool ControlMap::validate()\n{\n    char buffer[336];\n    return true;\n",
+      "old": "bool ControlMap::validate()\n{\n    return true;\n"
+    },
+    {
+      "new": "    char buffer[336];\n    std::ostringstream out;\n    save(out, playerMap);\n",
+      "old": "    std::ostringstream out;\n    char buffer[320];\n    save(out, playerMap);\n"
     }
   ],
   "version": 1

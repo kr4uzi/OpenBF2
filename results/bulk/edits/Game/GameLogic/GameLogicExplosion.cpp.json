@@ -35,6 +35,18 @@
     {
       "new": "        if (materials()->getMaterialPtr(surface)->getHasWaterPhysics())\n            return false;\n        return true;\n",
       "old": "        return !materials()->getMaterialPtr(surface)->getHasWaterPhysics();\n"
+    },
+    {
+      "new": "        g_pPersistentExplosionEffectManager->handleExplosionEffect(localPlayer, position, sourceProjectile);\n",
+      "old": "        explosionEffectManager->handleExplosionEffect(localPlayer, position, sourceProjectile);\n"
+    },
+    {
+      "new": "\n    g_pPersistentExplosionEffectManager->handleExplosionEffect(localPlayer, position, sourceProjectile);\n",
+      "old": "\n    explosionEffectManager->handleExplosionEffect(localPlayer, position, sourceProjectile);\n"
+    },
+    {
+      "new": "static bool isObjectWithinCone(IObject* object, IObject* sourceProjectile)\n",
+      "old": "bool isObjectWithinCone(IObject* object, IObject* sourceProjectile)\n"
     }
   ],
   "version": 1

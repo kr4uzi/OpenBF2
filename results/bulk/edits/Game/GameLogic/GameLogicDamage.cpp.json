@@ -1,0 +1,9 @@
+{
+  "edits": [
+    {
+      "new": "static void fillKilledByData(KilledByData& data, IPlayer* killer, IPlayer* victim, IObject* weapon,\n",
+      "old": "void fillKilledByData(KilledByData& data, IPlayer* killer, IPlayer* victim, IObject* weapon,\n"
+    }
+  ],
+  "version": 1
+}

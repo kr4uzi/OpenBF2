@@ -15,7 +15,7 @@ void BufferedStream::Buffer::allocate()
 }
 BufferedStream::BufferedStream() : m_refCount(1) {}
 BufferedStream::~BufferedStream()
-/* RECON: different 33:16915 33:39632 33:65609 */ {
+{
     BufferedStream::flushWrite();
      
 }

@@ -103,7 +103,7 @@ void GSServerSideNameValidation::onGetComplete(const std::string& response)
     python::pythonHost()->handleEvent(static_cast<ScriptEvent>(40), args.get());
 }
 void GSServerSideNameValidation::onGetFailure(const std::string& error)
-/* RECON: unverified 33:20117 */ {
+{
     HTTPRequest::onGetFailure(error);
     --outstandingRequests;
     if (outstandingRequests < 0) outstandingRequests = 0;

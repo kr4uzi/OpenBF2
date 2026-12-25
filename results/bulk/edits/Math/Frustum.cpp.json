@@ -1,0 +1,57 @@
+{
+  "edits": [
+    {
+      "new": "            n.x = 0.0f; n.y = 0.0f; n.z = 0.0f;\n        }\n    }\n#endif\n}\n\ninline float pairLength(const Plane3& p, const Plane3& q)\n{\n    const float x = p.d * p.normal.x + q.d * q.normal.x;\n    const float y = p.d * p.normal.y + q.d * q.normal.y;\n    const float z = p.d * p.normal.z + q.d * q.normal.z;\n    return std::sqrt(x * x + y * y + z * z);\n}\n}  \n",
+      "old": "            n.x = 0.0f; n.y = 0.0f; n.z = 0.0f;\n        }\n    }\n#endif\n}\n}  \n"
+    },
+    {
+      "new": "    m_planes[0].normal.x = -1.0f; m_planes[0].normal.y = 0.0f; m_planes[0].normal.z = 0.0f;\n",
+      "old": "    m_planes[0].normal = {-1.0f, 0.0f, 0.0f};\n"
+    },
+    {
+      "new": "    m_planes[1].normal.x = 1.0f; m_planes[1].normal.y = 0.0f; m_planes[1].normal.z = 0.0f;\n",
+      "old": "    m_planes[1].normal = {1.0f, 0.0f, 0.0f};\n"
+    },
+    {
+      "new": "    m_planes[3].normal.x = 0.0f; m_planes[3].normal.y = -1.0f; m_planes[3].normal.z = 0.0f;\n",
+      "old": "    m_planes[3].normal = {0.0f, -1.0f, 0.0f};\n"
+    },
+    {
+      "new": "    m_planes[2].normal.x = 0.0f; m_planes[2].normal.y = 1.0f; m_planes[2].normal.z = 0.0f;\n",
+      "old": "    m_planes[2].normal = {0.0f, 1.0f, 0.0f};\n"
+    },
+    {
+      "new": "    m_planes[4].normal.x = 0.0f; m_planes[4].normal.y = 0.0f; m_planes[4].normal.z = -1.0f;\n",
+      "old": "    m_planes[4].normal = {0.0f, 0.0f, -1.0f};\n"
+    },
+    {
+      "new": "    m_planes[5].normal.x = 0.0f; m_planes[5].normal.y = 0.0f; m_planes[5].normal.z = 1.0f;\n",
+      "old": "    m_planes[5].normal = {0.0f, 0.0f, 1.0f};\n"
+    },
+    {
+      "new": "    m_dword1D4 = pairLength(m_planes[0], m_planes[1]);\n    m_dword1D8 = pairLength(m_planes[2], m_planes[3]);\n    m_farDist = pairLength(m_planes[5], m_planes[4]);\n",
+      "old": "    const auto pairLength = [this](int a, int b) {\n        const Plane3& p = m_planes[a];\n        const Plane3& q = m_planes[b];\n        const float x = p.d * p.normal.x + q.d * q.normal.x;\n        const float y = p.d * p.normal.y + q.d * q.normal.y;\n        const float z = p.d * p.normal.z + q.d * q.normal.z;\n        return std::sqrt(x * x + y * y + z * z);\n    };\n    m_dword1D4 = pairLength(0, 1);\n    m_dword1D8 = pairLength(2, 3);\n    m_farDist = pairLength(5, 4);\n"
+    },
+    {
+      "new": "void Frustum::reSetup()\n{\n    switch (m_type)\n    {\n    case 0:\n        setPerspective(m_fov, m_aspect, m_nearDist, m_farDist, m_transformation);\n        break;\n    case 1:\n        setOrtho(m_dword1D4, m_dword1D8, m_nearDist, m_farDist, m_transformation);\n        break;\n    }\n}\n",
+      "old": "void Frustum::reSetup()\n{\n    if (m_type == 0)\n        setPerspective(m_fov, m_aspect, m_nearDist, m_farDist, m_transformation);\n    else if (m_type == 1)\n        setOrtho(m_dword1D4, m_dword1D8, m_nearDist, m_farDist, m_transformation);\n}\n"
+    },
+    {
+      "new": "bool Frustum::inside(const Vec3& p) const\n{\n    const Plane3& p5 = m_planes[5];\n    if (p5.normal.x * p.x + p5.normal.y * p.y + p5.normal.z * p.z + p5.d > 0.0f)\n        return false;\n    const Plane3& p4 = m_planes[4];\n    if (p4.normal.x * p.x + p4.normal.y * p.y + p4.normal.z * p.z + p4.d > 0.0f)\n        return false;\n    const Plane3& p1 = m_planes[1];\n    if (p1.normal.x * p.x + p1.normal.y * p.y + p1.normal.z * p.z + p1.d > 0.0f)\n        return false;\n    const Plane3& p0 = m_planes[0];\n    if (p0.normal.x * p.x + p0.normal.y * p.y + p0.normal.z * p.z + p0.d > 0.0f)\n        return false;\n    const Plane3& p2 = m_planes[2];\n    if (p2.normal.x * p.x + p2.normal.y * p.y + p2.normal.z * p.z + p2.d > 0.0f)\n        return false;\n    const Plane3& p3 = m_planes[3];\n    return p3.normal.x * p.x + p3.normal.y * p.y + p3.normal.z * p.z + p3.d <= 0.0f;\n}\n",
+      "old": "bool Frustum::inside(const Vec3& p) const\n{\n    const Plane3& p5 = m_planes[5];\n    if (p5.normal.z * p.z + p5.normal.y * p.y + p5.normal.x * p.x + p5.d > 0.0f)\n        return false;\n    const Plane3& p4 = m_planes[4];\n    if (p4.normal.z * p.z + p4.normal.y * p.y + p4.normal.x * p.x + p4.d > 0.0f)\n        return false;\n    const Plane3& p1 = m_planes[1];\n    if (p1.normal.z * p.z + p1.normal.y * p.y + p1.normal.x * p.x + p1.d > 0.0f)\n        return false;\n    const Plane3& p0 = m_planes[0];\n    if (p0.normal.z * p.z + p0.normal.y * p.y + p0.normal.x * p.x + p0.d > 0.0f)\n        return false;\n    const Plane3& p2 = m_planes[2];\n    if (p2.normal.z * p.z + p2.normal.y * p.y + p2.normal.x * p.x + p2.d > 0.0f)\n        return false;\n    const Plane3& p3 = m_planes[3];\n    return !(p.z * p3.normal.z + p.y * p3.normal.y + p.x * p3.normal.x + p3.d > 0.0f);\n}\n"
+    },
+    {
+      "new": "    const Plane3& p5 = m_planes[5];\n    if (p5.normal.x * p.x + p5.normal.y * p.y + p5.normal.z * p.z + p5.d > radius)\n        return false;\n    const Plane3& p4 = m_planes[4];\n    if (p4.normal.x * p.x + p4.normal.y * p.y + p4.normal.z * p.z + p4.d > radius)\n        return false;\n    const Plane3& p1 = m_planes[1];\n    if (p1.normal.x * p.x + p1.normal.y * p.y + p1.normal.z * p.z + p1.d > radius)\n        return false;\n    const Plane3& p0 = m_planes[0];\n    if (p0.normal.x * p.x + p0.normal.y * p.y + p0.normal.z * p.z + p0.d > radius)\n        return false;\n    const Plane3& p2 = m_planes[2];\n    if (p2.normal.x * p.x + p2.normal.y * p.y + p2.normal.z * p.z + p2.d > radius)\n        return false;\n    const Plane3& p3 = m_planes[3];\n    return p3.normal.x * p.x + p3.normal.y * p.y + p3.normal.z * p.z + p3.d <= radius;\n",
+      "old": "    const Plane3& p5 = m_planes[5];\n    if (p5.normal.z * p.z + p5.normal.y * p.y + p5.normal.x * p.x + p5.d > radius)\n        return false;\n    const Plane3& p4 = m_planes[4];\n    if (p4.normal.z * p.z + p4.normal.y * p.y + p4.normal.x * p.x + p4.d > radius)\n        return false;\n    const Plane3& p1 = m_planes[1];\n    if (p1.normal.z * p.z + p1.normal.y * p.y + p1.normal.x * p.x + p1.d > radius)\n        return false;\n    const Plane3& p0 = m_planes[0];\n    if (p0.normal.z * p.z + p0.normal.y * p.y + p0.normal.x * p.x + p0.d > radius)\n        return false;\n    const Plane3& p2 = m_planes[2];\n    if (p2.normal.z * p.z + p2.normal.y * p.y + p2.normal.x * p.x + p2.d > radius)\n        return false;\n    const Plane3& p3 = m_planes[3];\n    return p3.normal.z * p.z + p3.normal.y * p.y + p3.normal.x * p.x + p3.d <= radius;\n"
+    },
+    {
+      "new": "    return !(p3.normal.x * p.x + p3.normal.y * p.y + p3.normal.z * p.z + p3.d > 0.0f);\n",
+      "old": "    return p3.normal.x * p.x + p3.normal.y * p.y + p3.normal.z * p.z + p3.d <= 0.0f;\n"
+    },
+    {
+      "new": "    return !(p3.normal.x * p.x + p3.normal.y * p.y + p3.normal.z * p.z + p3.d > radius);\n",
+      "old": "    return p3.normal.x * p.x + p3.normal.y * p.y + p3.normal.z * p.z + p3.d <= radius;\n"
+    }
+  ],
+  "version": 1
+}

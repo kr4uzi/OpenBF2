@@ -1,0 +1,13 @@
+{
+  "edits": [
+    {
+      "new": "static std::string getTimeString(unsigned int seconds);\n",
+      "old": "std::string getTimeString(unsigned int seconds);\n"
+    },
+    {
+      "new": "static std::string getTimeString(unsigned int seconds)\n",
+      "old": "std::string getTimeString(unsigned int seconds)\n"
+    }
+  ],
+  "version": 1
+}

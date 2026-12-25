@@ -16,10 +16,16 @@
 namespace dice {
 namespace anim {
 
+}
+}
+
 namespace {
  
-float* const anim_offsetBackwardTime = hfe::Vars::getFloat("anim_offsetBackwardTime", 0.5f);
+float* const anim_offsetBackwardTime = dice::hfe::Vars::getFloat("anim_offsetBackwardTime", 0.5f);
 }
+
+namespace dice {
+namespace anim {
  
 
 BundlePlayer::BundlePlayer(Bundle& bundle, Trigger& trigger)

@@ -1,4 +1,4 @@
-/* RECON: partial */ #line 1 "Game/Objects/IPlayerControlObjectTemplate.h"
+#line 1 "Game/Objects/IPlayerControlObjectTemplate.h"
  
  
  
@@ -126,8 +126,6 @@ public:
     virtual void setNeverDrawAs1p(bool) = 0;                                   
     virtual bool getNeverDrawAs1p() const = 0;                                 
 
-protected:
-    ~IPlayerControlObjectTemplate() /* RECON: unverified */ {}
 };
 
 }  

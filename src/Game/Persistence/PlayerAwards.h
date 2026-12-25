@@ -69,6 +69,5 @@ private:
     bool m_notifyPython;                
     int m_profileId;                    
 };
-uint64_t getId(const IPlayerAwards::Award&);
 } }
 #endif

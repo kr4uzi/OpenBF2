@@ -1,4 +1,4 @@
-#line 1 "Game/GameServer/VoipServerInternal.h"
+/* RECON: partial */ #line 1 "Game/GameServer/VoipServerInternal.h"
  
  
  
@@ -31,7 +31,7 @@ public:
     void init(BF2VoipServer::CBF2VoipServer* server, Mutex* mutex);
 
      
-    void requestStop();
+    void requestStop() /* RECON: unverified */ { m_stopFlag = true; }
 
     virtual void run();
 

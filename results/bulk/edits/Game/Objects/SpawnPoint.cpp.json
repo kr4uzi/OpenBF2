@@ -7,6 +7,10 @@
     {
       "new": "    int r = m_refCount; --r; m_refCount = r;\n",
       "old": "    const int r = --m_refCount;\n"
+    },
+    {
+      "new": "bool SpawnPoint::makeScript(io::IStream* stream)\n{\n    if (Object::makeScript(stream))\n        return true;\n    return false;\n}\n",
+      "old": "bool SpawnPoint::makeScript(io::IStream* stream)\n{\n    return Object::makeScript(stream);\n}\n"
     }
   ],
   "version": 1

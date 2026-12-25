@@ -3,6 +3,18 @@
     {
       "new": "    out.push_back(Vec2(x, z));\n",
       "old": "    out.push_back(Vec2{ x, z });\n"
+    },
+    {
+      "new": "inline world::ICollisionMesh* collisionMesh(world::IObject* object)\n",
+      "old": "world::ICollisionMesh* collisionMesh(world::IObject* object)\n"
+    },
+    {
+      "new": "inline world::IResponsePhysics* responsePhysics(world::IObject* object)\n",
+      "old": "world::IResponsePhysics* responsePhysics(world::IObject* object)\n"
+    },
+    {
+      "new": "    LocalBoundingBox* const box = const_cast<LocalBoundingBox*>(getLocalBoundingBox());    \n    if (box->m_derivedDataDirty)\n        box->calcRadius();\n    return Vec3(box->m_centre.x, box->m_centre.y, box->m_centre.z);\n",
+      "old": "    LocalBoundingBox* const box = const_cast<LocalBoundingBox*>(getLocalBoundingBox());    \n    if (box->m_derivedDataDirty)\n        box->calcRadius();\n    return box->m_centre;\n"
     }
   ],
   "version": 1

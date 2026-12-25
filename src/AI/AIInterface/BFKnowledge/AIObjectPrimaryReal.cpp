@@ -64,17 +64,26 @@ AIObjectPrimaryReal::~AIObjectPrimaryReal()
         (*it)->getObject()->setComponent(IID_IAIObject, 0);                          
     }
 
-    const int count = settings()->getNSides() + 1;                                   
+    const int count = static_cast<IAISettings*>(CommonSingletonServer::m_iaiSettings)->getNSides() + 1;
     for (int side = 0; side < count; ++side)
     {
-        if (m_handles[side] != 0xFFFFFFFFu)
+        if (m_handles[side] == 0xFFFFFFFFu)
+            continue;
+
+        IAIInformationCourier* courier =
+            static_cast<IAIInformationCourier*>(CommonSingletonServer::m_iaiInformationCourier);
+        Information* info = courier->getInformation(m_handles[side]);
+        if (side != m_side || m_ownSideInGrid)
         {
-            const bool known = informationCourier()->getInformation(m_handles[side]) != 0;    
-            if (side != m_side || m_ownSideInGrid)
-                informationModifiers()->destroyRemoveInfo(side, AIObject::isUnit(), m_handles[side]);   
-            if (known)
-                informationCourier()->freeInformation(m_handles[side]);              
+            IAIInformationEnvironmentModifiers* modifiers =
+                static_cast<IAIInformationEnvironmentModifiers*>(
+                    CommonSingletonServer::m_iaiInformationEnvironmentModifiers);
+            const bool unit = m_plugIns[AIOFUnit] != 0;
+            modifiers->destroyRemoveInfo(side, unit, m_handles[side]);
         }
+        if (info)
+            static_cast<IAIInformationCourier*>(CommonSingletonServer::m_iaiInformationCourier)
+                ->freeInformation(m_handles[side]);
     }
 }
 
@@ -138,8 +147,8 @@ bool AIObjectPrimaryReal::isPrimary() const
 }
 
 bool AIObjectPrimaryReal::hasSecondaryPosition() const
-/* RECON: different 33:44141 */ {
-    return !m_secondaryObjects.empty();
+{
+    return m_secondaryObjects.size() != 0;
 }
 
  
@@ -185,27 +194,27 @@ void AIObjectPrimaryReal::traverseObject(world::IObject* object)
  
  
 IAIObject* AIObjectPrimaryReal::getSecondaryObject(int& iterator)
-/* RECON: different 33:23641 */ {
+{
     const int index = iterator;
-    if (index >= 0 && static_cast<int>(m_secondaryObjects.size()) > index)
+    if (index < 0 || static_cast<int>(m_secondaryObjects.size()) <= index)
     {
-        iterator = index + 1;
-        return m_secondaryObjects[index];
+        iterator = -1;
+        return 0;
     }
-    iterator = -1;
-    return 0;
+    iterator = index + 1;
+    return m_secondaryObjects[index];
 }
 
 const IAIObject* AIObjectPrimaryReal::getSecondaryObject(int& iterator) const
-/* RECON: different 33:21443 */ {
+{
     const int index = iterator;
-    if (index >= 0 && static_cast<int>(m_secondaryObjects.size()) > index)
+    if (index < 0 || static_cast<int>(m_secondaryObjects.size()) <= index)
     {
-        iterator = index + 1;
-        return m_secondaryObjects[index];
+        iterator = -1;
+        return 0;
     }
-    iterator = -1;
-    return 0;
+    iterator = index + 1;
+    return m_secondaryObjects[index];
 }
 
  
@@ -275,12 +284,13 @@ void AIObjectPrimaryReal::removeFromGrid()
 
  
 void AIObjectPrimaryReal::reInsertInGrid()
-/* RECON: different 33:58538 */ {
-    const int count = settings()->getNSides() + 1;
+/* RECON: unverified 33:58538 */ {
+    const int count = static_cast<IAISettings*>(CommonSingletonServer::m_iaiSettings)->getNSides() + 1;
     for (int side = 0; side < count; ++side)
     {
-        if (m_handles[side] != 0xFFFFFFFFu)
-            addInformationToGrid(side);                                              
+        if (m_handles[side] == 0xFFFFFFFFu)
+            continue;
+        addInformationToGrid(side);
     }
 }
 

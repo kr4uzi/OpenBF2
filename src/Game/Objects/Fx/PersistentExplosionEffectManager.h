@@ -64,7 +64,7 @@ extern float blindingLightDamageAlpha;
 
  
  
-extern CPersistentExplosionEffectManager* explosionEffectManager;
+extern CPersistentExplosionEffectManager* g_pPersistentExplosionEffectManager;
 
 }  
 }  

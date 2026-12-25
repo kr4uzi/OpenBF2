@@ -297,7 +297,7 @@ EffectBundle::EffectBundle(const EffectBundleTemplate* objectTemplate)
     }
 }
 EffectBundle::~EffectBundle()
-/* RECON: different 33:21556 33:45204 33:55897 */ {
+{
     removeInstances();
     if (m_startSound)
     {

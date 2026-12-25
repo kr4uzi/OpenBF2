@@ -43,7 +43,7 @@ RadioGLComp::RadioGLComp(RadioGLCompTemplate* objectTemplate)
 
  
 RadioGLComp::~RadioGLComp()
-/* RECON: different 33:19289 33:23382 33:61022 */ {
+{
 }
 
  

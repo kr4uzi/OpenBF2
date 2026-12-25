@@ -35,7 +35,7 @@ AITemplatePlugInManager::AITemplatePlugInManager()
  
  
 AITemplatePlugInManager::~AITemplatePlugInManager()
-/* RECON: unverified 33:29090 33:39295 */ {
+{
     reset();
     m_instance = 0;
 }

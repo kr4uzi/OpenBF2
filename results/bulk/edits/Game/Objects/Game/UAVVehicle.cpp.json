@@ -1,0 +1,13 @@
+{
+  "edits": [
+    {
+      "new": "    : Bundle(objectTemplate)\n{\n",
+      "old": "    : Bundle(objectTemplate)\n    , m_turnRate(0.0f)\n    , m_team(0)\n{\n"
+    },
+    {
+      "new": "    Vec3 speed;\n    speed.x = 0.0f;\n    speed.y = m_turnRate;\n    speed.z = 0.0f;\n\n    IPhysicsNode* const physicsNode = static_cast<IPhysicsNode*>(\n        object_detail::LayoutAccess::physicsNode(this));\n    physicsNode->setRotationalSpeed(speed);\n\n    const Mat4& transform = physicsNode->getAbsoluteTransformation();\n    speed.x = transform.m[8];\n    speed.y = transform.m[9];\n    speed.z = transform.m[10];\n    const float s = controlTemplate->uavVehicleSpeed;\n    speed.x *= s;\n    speed.y *= s;\n    speed.z *= s;\n    physicsNode->setPositionalSpeed(speed);\n",
+      "old": "    IPhysicsNode* const physicsNode = static_cast<IPhysicsNode*>(\n        object_detail::LayoutAccess::physicsNode(this));\n\n    Vec3 rotationalSpeed;\n    rotationalSpeed.x = 0.0f;\n    rotationalSpeed.y = m_turnRate;\n    rotationalSpeed.z = 0.0f;\n    physicsNode->setRotationalSpeed(rotationalSpeed);\n\n    const Mat4& transform = physicsNode->getAbsoluteTransformation();\n    Vec3 positionalSpeed;\n    positionalSpeed.x = transform.m[8] * controlTemplate->uavVehicleSpeed;\n    positionalSpeed.y = transform.m[9] * controlTemplate->uavVehicleSpeed;\n    positionalSpeed.z = transform.m[10] * controlTemplate->uavVehicleSpeed;\n    physicsNode->setPositionalSpeed(positionalSpeed);\n"
+    }
+  ],
+  "version": 1
+}

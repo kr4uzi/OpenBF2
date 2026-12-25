@@ -28,7 +28,7 @@ namespace {
  
  
 dice::hfe::io::IStream* openCompressedDemoFile(const std::string& path, bool forWrite, bool secondFlag = false)
-/* RECON: unverified */ {
+/* RECON: unverified 33:23654 */ {
     using namespace dice::hfe;
 
     io::IStream* const file = forWrite

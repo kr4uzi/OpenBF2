@@ -1,4 +1,4 @@
-/* RECON: partial */ #line 1 "Game/Objects/IObjectSpawner.h"
+#line 1 "Game/Objects/IObjectSpawner.h"
  
  
 
@@ -18,8 +18,6 @@ class ITeamObject : public IBase
 public:
     virtual void setTeam(int team) = 0;               
     virtual int  getTeam() = 0;                       
-protected:
-    ~ITeamObject() /* RECON: unverified */ {}
 };
 
  
@@ -38,8 +36,6 @@ public:
     virtual int  getVisibleTeam() = 0;                
     virtual void setSpawnOffset(Vec3 offset) = 0;     
     virtual Vec3 getSpawnOffset() = 0;                
-protected:
-    ~IObjectSpawner() /* RECON: unverified */ {}
 };
 
 }  

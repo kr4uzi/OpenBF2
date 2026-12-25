@@ -16,8 +16,11 @@
 namespace dice {
 namespace hfe {
 
-namespace {
+}
+}
 
+namespace {
+using namespace dice::hfe;
  
 enum ConfigType
 {
@@ -44,7 +47,7 @@ struct ConfigValue
 
      
     std::string& GetValue()
-    /* RECON: unverified */ {
+    /* RECON: different 33:60437 */ {
         char s[76];
         if ( myType == CONFIG_VEC3 )       { sprintf(s, "%f/%f/%f", myVec3.x, myVec3.y, myVec3.z); myValue.assign(s, strlen(s)); }
         else if ( myType == CONFIG_FLOAT ) { sprintf(s, "%f", myFloat); myValue.assign(s, strlen(s)); }
@@ -56,7 +59,7 @@ struct ConfigValue
      
      
     bool SetValue(const char* s)
-    /* RECON: unverified */ {
+    /* RECON: different 33:36314 */ {
         if ( s )
             myValue.assign(s, strlen(s));
         if ( myType == CONFIG_VEC3 )
@@ -115,11 +118,11 @@ inline ConfigValueList& configValues()
 }
 
  
-bool g_profilingEnabled = false;    
+bool g_enableProfiling = false;    
 
  
 ConfigValueList::iterator FindConfigValue(const char* name)
-/* RECON: unverified */ {
+/* RECON: different 33:27685 */ {
     ConfigValueList& cfg = configValues();
     for ( ConfigValueList::iterator it = cfg.begin(); it != cfg.end(); ++it )
     {
@@ -132,7 +135,7 @@ ConfigValueList::iterator FindConfigValue(const char* name)
  
  
 char* DumpConfigValues(const std::string& filter)
-/* RECON: unverified */ {
+/* RECON: different 33:15112 */ {
     ConfigValueList& cfg = configValues();
     std::string out;
     cfg.sort();
@@ -150,6 +153,9 @@ char* DumpConfigValues(const std::string& filter)
 }
 
 }  
+
+namespace dice {
+namespace hfe {
 
  
 int* Vars::getInt(const char* name, int defaultValue)
@@ -329,7 +335,7 @@ bool Vars::set(std::string name, std::string value)
 
  
 std::string Vars::list(const std::string& filter)
-/* RECON: different 33:37914 */ {
+{
     char* dump = DumpConfigValues(filter);
     std::string result(dump);
     if ( dump )
@@ -340,15 +346,9 @@ std::string Vars::list(const std::string& filter)
  
 void Vars::enableProfiling(bool enable)
 /* RECON: different 33:33964 */ {
-    g_profilingEnabled = enable;
+    g_enableProfiling = enable;
 }
 
 }  
 }  
-/* RECON: missing 33:36314 _GLOBAL__N_Game_Utility_Vars.cppg4euLb::ConfigValue::SetValue */
-/* RECON: missing 33:44630 _ZNSt4listIN38_GLOBAL__N_Game_Utility_Vars.cppg4euLb11ConfigValueESaIS1_EE4sortEv */
-/* RECON: missing 33:47794 _ZNSt4listIN38_GLOBAL__N_Game_Utility_Vars.cppg4euLb11ConfigValueESaIS1_EE6insertESt14_List_iteratorIS1_RS1_PS1_ERKS1_ */
-/* RECON: missing 33:50007 _ZNSt4listIN38_GLOBAL__N_Game_Utility_Vars.cppg4euLb11ConfigValueESaIS1_EE5mergeERS3_ */
-/* RECON: missing 33:55293 _ZNSt10_List_baseIN38_GLOBAL__N_Game_Utility_Vars.cppg4euLb11ConfigValueESaIS1_EE7__clearEv */
-/* RECON: missing 33:60437 _GLOBAL__N_Game_Utility_Vars.cppg4euLb::ConfigValue::GetValue */
 /* RECON: missing 33:66337 _GLOBAL__N_Game_Utility_Vars.cppg4euLb::ConfigValue::CastTo */

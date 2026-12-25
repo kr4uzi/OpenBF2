@@ -1,4 +1,4 @@
-/* RECON: partial */ #line 1 "Sound/ISoundNode.h"
+#line 1 "Sound/ISoundNode.h"
  
 
 
@@ -17,8 +17,6 @@ public:
     virtual const Mat4& getTransform() = 0;                   
     virtual const Vec3* getVelocity() = 0;              
 
-protected:
-    ~ISoundNode() /* RECON: unverified */ {}
 };
 
 }  

@@ -1,0 +1,21 @@
+{
+  "edits": [
+    {
+      "new": "    volatile float result=-value; return result;\n#endif\n}\n\nfloat distanceAt(const float* normal, const float* corner, float distance)\n{\n    return normal[0]*corner[0] + normal[1]*corner[1] + normal[2]*corner[2] + distance;\n}\n#endif\n\nbool overlaps(float first, float second, float radius)\n{\n    const bool ascending = first < second;\n    const float minimum = ascending ? first : second, maximum = ascending ? second : first;\n    return !(minimum > radius) && !(-radius > maximum);\n}\n",
+      "old": "    volatile float result=-value; return result;\n#endif\n}\n#endif\n"
+    },
+    {
+      "new": "    if (distanceAt(normal, vmin, distance) > 0) return 0;\n    return distanceAt(normal, vmax, distance) >= 0;\n",
+      "old": "    const auto distanceAt=[&](const float* corner) {\n        return (((((((((normal[0]))*((corner[0]))))+((((normal[1]))*((corner[1]))))))+((((normal[2]))*((corner[2]))))))+((distance)));\n    };\n    if (((distanceAt(vmin))>((0)))) return 0;\n    return ((distanceAt(vmax))>=((0)));\n"
+    },
+    {
+      "new": "    float absZ=fabsf(edgeZ);\n",
+      "old": "    const auto overlaps=[](float first,float second,float radius) {\n        const bool ascending=((first)<(second));\n        const float minimum=ascending?first:second,maximum=ascending?second:first;\n        return !((minimum)>(radius)) && !((-radius)>(maximum));\n    };\n    float absZ=fabsf(edgeZ);\n"
+    },
+    {
+      "new": "    float fex = std::fabs(e0[0]);\n",
+      "old": "    const auto overlaps = [](float first, float second, float radius) {\n        float minimum, maximum;\n        if (first < second) { minimum = first; maximum = second; }\n        else { minimum = second; maximum = first; }\n        return !(minimum > radius || -radius > maximum);\n    };\n\n    float fex = std::fabs(e0[0]);\n"
+    }
+  ],
+  "version": 1
+}

@@ -1,0 +1,9 @@
+{
+  "edits": [
+    {
+      "new": "          float m_emitterSpeedScale;            \n          bool m_startAtCreation;               \n          bool m_looping;                       \n          bool m_addEmitterSpeed;               \n",
+      "old": "          bool m_looping;                       \n          bool m_addEmitterSpeed;               \n          float m_emitterSpeedScale;            \n          bool m_startAtCreation;               \n"
+    }
+  ],
+  "version": 1
+}

@@ -30,8 +30,10 @@
 namespace dice {
 namespace hfe {
 
-namespace {
+}
+}
 
+namespace {
  
 unsigned long long g_startTime;
 unsigned long long g_frequency;
@@ -62,7 +64,7 @@ inline unsigned long long rdtsc()
  
  
 long long getCurrentTime()
-/* RECON: unverified */ {
+/* RECON: different 33:40196 */ {
 #if defined(_WIN32)
      
      
@@ -87,6 +89,9 @@ long long getCurrentTime()
 }
 
 }  
+
+namespace dice {
+namespace hfe {
 
  
  
@@ -450,9 +455,9 @@ int getWorldMapIntSizeX() { return mWorldMapIntSizeX; }
 int getWorldMapIntSizeZ() { return mWorldMapIntSizeZ; }
 
  
-double getFrameTime() /* RECON: unverified 33:37877 */ { return mFrameTime; }
+double getFrameTime() { return mFrameTime; }
 void advanceTime(double time)
-/* RECON: unverified 33:29686 */ {
+{
     if (time < 0.0)
         return;
     mFrameTime = time;
@@ -460,7 +465,7 @@ void advanceTime(double time)
 }
 
 double getWorldTime()
-/* RECON: unverified 33:34903 */ {
+{
      
      
     return mWorldTime;
@@ -471,7 +476,7 @@ unsigned int mTickCount = 0;
 
  
 int getTickCount()
-/* RECON: unverified 33:59520 */ {
+{
     return static_cast<int>(mTickCount);
 }
 
@@ -495,7 +500,7 @@ void incTickCount(unsigned int count)
 
  
 void resetWorldTime(double time)
-/* RECON: unverified 33:66238 */ {
+{
     mWorldTime = time;
 }
 

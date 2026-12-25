@@ -535,7 +535,7 @@ GHTTPBool ghiSetProxy
 (
 	const char * server
 )
-/* RECON: unverified 33:40349 */ {
+{
 	// Free any existing proxy address.
 	///////////////////////////////////
 	if(ghiProxyAddress)

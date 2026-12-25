@@ -1,0 +1,9 @@
+{
+  "edits": [
+    {
+      "new": "",
+      "old": "protected:\n     \n     \n    ~IAbilityHudComp() {}\n"
+    }
+  ],
+  "version": 1
+}

@@ -19,6 +19,22 @@
     {
       "new": "    return 2 * !getNightVision();\n",
       "old": "    return getNightVision() ? 0 : 2;     \n"
+    },
+    {
+      "new": "        if (world::g_pPersistentExplosionEffectManager)                                 \n            world::g_pPersistentExplosionEffectManager->killAllEffects();\n",
+      "old": "        if (world::explosionEffectManager)                                 \n            world::explosionEffectManager->killAllEffects();\n"
+    },
+    {
+      "new": "    world::g_pPersistentExplosionEffectManager->handleObject(this);\n",
+      "old": "    world::explosionEffectManager->handleObject(this);\n"
+    },
+    {
+      "new": "            m_voHelp->update(deltaTime);\n        world::g_pPersistentExplosionEffectManager->updateExplosionEffects(deltaTime);\n",
+      "old": "            m_voHelp->update(deltaTime);\n        world::explosionEffectManager->updateExplosionEffects(deltaTime);\n"
+    },
+    {
+      "new": "    if (this == world::playerManager->getLocalHumanPlayer() && !getIsRemote())\n        world::g_pPersistentExplosionEffectManager->updateExplosionEffects(deltaTime);\n",
+      "old": "    if (this == world::playerManager->getLocalHumanPlayer() && !getIsRemote())\n        world::explosionEffectManager->updateExplosionEffects(deltaTime);\n"
     }
   ],
   "version": 1

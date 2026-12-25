@@ -28,7 +28,7 @@ WeaponTemplateManager::WeaponTemplateManager(int kind)
  
  
 WeaponTemplateManager::~WeaponTemplateManager()
-/* RECON: unverified 33:22846 33:61883 */ {
+{
     reset();
     m_instance = 0;
 }

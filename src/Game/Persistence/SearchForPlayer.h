@@ -8,7 +8,6 @@
 #include "KeyParser.h"
 #include <vector>
 namespace dice { namespace hfe {
-std::string encodeString(const std::string&);
 class ISearchForPlayer : public IBase
 {
 public:

@@ -7,6 +7,10 @@
     {
       "new": "    virtual bool matchModAward(int, std::string) = 0;\n};\n",
       "old": "    virtual bool matchModAward(int, std::string) = 0;\nprotected:\n    ~IPlayerAwards() {}\n};\n"
+    },
+    {
+      "new": "",
+      "old": "uint64_t getId(const IPlayerAwards::Award&);\n"
     }
   ],
   "version": 1

@@ -95,6 +95,14 @@
     {
       "new": "\tif(connection->post->hasFiles)\n\t{\n\t\t// send MIME boundary end\n",
       "old": "\tif(connection->post->hasFiles && !connection->post->useDIME)\n\t{\n\t\tGS_ASSERT(!connection->post->hasSoap);\n\n\t\t// send MIME boundary end\n"
+    },
+    {
+      "new": "#line 398\nconst char * ghiPostGetContentType\n",
+      "old": "const char * ghiPostGetContentType\n"
+    },
+    {
+      "new": "#line 478\nstatic int ghiPostGetNoFilesContentLength\n",
+      "old": "static int ghiPostGetNoFilesContentLength\n"
     }
   ],
   "version": 1

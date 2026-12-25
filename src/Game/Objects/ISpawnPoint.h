@@ -1,4 +1,4 @@
-/* RECON: partial */ #line 1 "Game/Objects/ISpawnPoint.h"
+#line 1 "Game/Objects/ISpawnPoint.h"
  
  
 
@@ -34,8 +34,6 @@ public:
     virtual bool  getProneOnSpawn() = 0;                              
     virtual bool  getOnlyForAI() const = 0;                           
     virtual bool  getOnlyForHuman() const = 0;                        
-protected:
-    ~ISpawnPoint() /* RECON: unverified */ {}
 };
 
 }  

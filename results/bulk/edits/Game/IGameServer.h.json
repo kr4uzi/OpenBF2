@@ -1,0 +1,9 @@
+{
+  "edits": [
+    {
+      "new": "",
+      "old": "protected:\n    ~IGameServer() {}\n"
+    }
+  ],
+  "version": 1
+}

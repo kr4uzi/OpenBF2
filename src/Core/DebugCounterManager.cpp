@@ -147,7 +147,7 @@ DebugCounterManager::DebugCounterManager()
 
  
 DebugCounterManager::~DebugCounterManager()
-/* RECON: different 33:18801 33:28596 33:60879 */ {
+/* RECON: unverified 33:18801 33:28596 33:60879 */ {
      
     eventManager->unregisterEvent(ECCore, 5);
     eventManager->unregisterEventHandler(ECCore, this);
@@ -240,7 +240,7 @@ IDebugCounter* DebugCounterManager::get(int index)
 
  
 void DebugCounterManager::reset()
-/* RECON: unverified 33:59240 */ {
+{
     m_physicsUpdates = 0;
 
     const int n = static_cast<int>(m_counterVec.size());
@@ -545,7 +545,7 @@ void* DebugCounterManager::queryInterface(unsigned int iid) const
 
  
 void DebugCounterManager::update()
-/* RECON: unverified 33:15191 */ {
+{
     ++m_physicsUpdates;
 }
 

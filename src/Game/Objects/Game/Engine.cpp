@@ -32,6 +32,22 @@
 #include "../Visual/LightSource.h"
 #include "../Visual/LightSourceTemplate.h"
 
+namespace {
+    int*   const g_debugEngine          = dice::hfe::Vars::getInt("debug-engine", 0);
+    int*   const g_showEngine           = dice::hfe::Vars::getInt("show-engine", 0);
+    float* const g_forceRegLimit        = dice::hfe::Vars::getFloat("force-reg-limit", 20.0f);
+    float* const g_phyGas               = dice::hfe::Vars::getFloat("phy-gas", 1.0f);
+    float* const g_phyTurn              = dice::hfe::Vars::getFloat("phy-turn", 0.1f);
+    float* const g_feedbackModifier     = dice::hfe::Vars::getFloat("fb-mod", 1.0f);
+    float* const g_phyBrakeMod          = dice::hfe::Vars::getFloat("phy-break-mod", 0.95f);
+    float* const g_phyHandBrakeRpm      = dice::hfe::Vars::getFloat("phy-hand-break-rpm", 0.1f);
+    float* const g_phyHandBrakeAdjust   = dice::hfe::Vars::getFloat("phy-hand-break-adjust", 0.05f);
+    int*   const g_phyHandBrakeRelease  = dice::hfe::Vars::getInt("phy-hand-break-release", 10);
+    float* const g_phyEngineSlope       = dice::hfe::Vars::getFloat("phy-engine-slope", 1.0f);
+    float* const g_phyEngineInertia     = dice::hfe::Vars::getFloat("phy-engine-inertia", 0.05f);
+    float* const g_phyTankEngineInertia = dice::hfe::Vars::getFloat("phy-tank-engine-inertia", 0.07f);
+}
+
 namespace dice {
 namespace hfe {
 namespace world {
@@ -109,20 +125,6 @@ namespace {
 #endif
      
      
-    int*   const g_debugEngine          = hfe::Vars::getInt("debug-engine", 0);
-    int*   const g_showEngine           = hfe::Vars::getInt("show-engine", 0);
-    float* const g_forceRegLimit        = hfe::Vars::getFloat("force-reg-limit", 20.0f);
-    float* const g_phyGas               = hfe::Vars::getFloat("phy-gas", 1.0f);
-    float* const g_phyTurn              = hfe::Vars::getFloat("phy-turn", 0.1f);
-    float* const g_feedbackModifier     = hfe::Vars::getFloat("fb-mod", 1.0f);
-    float* const g_phyBrakeMod          = hfe::Vars::getFloat("phy-break-mod", 0.95f);
-    float* const g_phyHandBrakeRpm      = hfe::Vars::getFloat("phy-hand-break-rpm", 0.1f);
-    float* const g_phyHandBrakeAdjust   = hfe::Vars::getFloat("phy-hand-break-adjust", 0.05f);
-    int*   const g_phyHandBrakeRelease  = hfe::Vars::getInt("phy-hand-break-release", 10);
-    float* const g_phyEngineSlope       = hfe::Vars::getFloat("phy-engine-slope", 1.0f);
-    float* const g_phyEngineInertia     = hfe::Vars::getFloat("phy-engine-inertia", 0.05f);
-    float* const g_phyTankEngineInertia = hfe::Vars::getFloat("phy-tank-engine-inertia", 0.07f);
-
     inline float clampFloat(float value, float low, float high)
     /* RECON: unverified */ {
         return value < low ? low : (value > high ? high : value);
@@ -172,9 +174,9 @@ Engine::~Engine() {}
 
  
 void Engine::reset()
-/* RECON: different 33:30795 */ {
+{
+    m_dword210 = 0.0f;
     m_dword214 = 0;
-    m_dword210 = 0;
     m_trackContact = 0;
     m_slope = 0.0f;
     EngineBase::reset();
@@ -774,17 +776,10 @@ void Engine::updatePhysics(float dt)
 
  
 LiveScalar Engine::getAirDensity(float height) const
-/* RECON: different 33:21538 */ {
-#if DEDICATED && !defined(_MSC_VER)
-    return engine_arithmetic::airDensity(height,
-        (static_cast<IPhysicsSystem*>(basicPhysicsSystem)->getAirDensityZeroAtHeight()));
-#else
-    const float zeroAt = static_cast<IPhysicsSystem*>(basicPhysicsSystem)->getAirDensityZeroAtHeight();    
+/* RECON: unverified 33:21538 */ {
+    const float zeroAt = static_cast<IPhysicsSystem*>(basicPhysicsSystem)->getAirDensityZeroAtHeight();
     const float ratio = height / zeroAt;
-    if (ratio < 0.0f)
-        return 1.0f;
-    return 1.0f - (ratio <= 1.0f ? ratio : 1.0f);
-#endif
+    return 1.0f - clampFloat(ratio, 0.0f, 1.0f);
 }
 
  

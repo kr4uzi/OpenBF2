@@ -1,0 +1,9 @@
+{
+  "edits": [
+    {
+      "new": "",
+      "old": "protected:\n    ~IListBoxCellResource() {}\n"
+    }
+  ],
+  "version": 1
+}

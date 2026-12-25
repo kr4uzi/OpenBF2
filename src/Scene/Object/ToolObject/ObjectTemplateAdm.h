@@ -7,6 +7,7 @@
 #ifndef SCENE_OBJECT_TOOLOBJECT_OBJECTTEMPLATEADM_H      
 #define SCENE_OBJECT_TOOLOBJECT_OBJECTTEMPLATEADM_H
 
+#include <iostream>
 #include <string>
 #include <vector>
 
@@ -62,7 +63,7 @@ public:
      
      
     bool activateObject(world::IObject* object, bool toggle);
-    bool setActiveObject(world::IObject* object);     
+    void setActiveObject(world::IObject* object);     
 
      
      

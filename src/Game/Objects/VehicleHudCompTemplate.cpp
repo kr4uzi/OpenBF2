@@ -271,7 +271,7 @@ public:
     virtual VehicleHudIcons* getHudIcons() { return &m_template->m_vehicleHudIcons; }
  
     virtual VehicleHudInfo* getHudInfo() { return &m_template->m_vehicleHudInfo; }
-    virtual ~VehicleHudComp() /* RECON: different 33:41999 33:53240 */ {}
+    virtual ~VehicleHudComp() {}
 
 private:
     int ownGuiIndex(int cameraMode)

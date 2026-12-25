@@ -1,638 +1,264 @@
 /* RECON: partial 33:9558 */ #line 1 "Scene/Object/ToolObject/ModuleToolObject.cpp"
- 
- 
- 
-#include "../../../Core/ConsoleObjectMacro.h"
-#include "../ObjectTemplateUtil.h"                         
-#include "../ObjectTypes/Base/ObjectTemplateManager.h"     
-#include "../ObjectManager.h"                              
-#include "ObjectTemplateAdm.h"
-#include "../../../Game/Objects/IObject.h"                 
-
-#include <sstream>
 #include <string>
+#include <utility>
+#include <sstream>
+#include <iostream>
+#include <list>
+#include <vector>
+namespace dice { namespace hfe {
+class ConsoleObject
+{
+public:
+    static const char* mDefaultStaticObjectName;
+    static const char* mDefaultDynamicObjectName;
+    static unsigned int mDefaultAccess;
+    static unsigned char mDefaultCategory;
+    virtual ~ConsoleObject() {}
+    virtual void*         getObject() const = 0;
+    virtual const char*   getObjectName() const = 0;
+    virtual const char*   getFunctionName() const = 0;
+    virtual int           getType() const = 0;
+    virtual int           getAccess() const = 0;
+    virtual unsigned char getCategory() const = 0;
+    virtual const char*   getReturnType() const = 0;
+    virtual const char*   getArgType(int index) const = 0;
+    virtual int           getMinNoArgs() const = 0;
+    virtual int           getMaxNoArgs() const = 0;
+    virtual bool          isActive() const = 0;
+    virtual bool          hasRange() const = 0;
+    virtual std::pair<const void*, const void*> getRange() const = 0;
+    virtual std::pair<std::string, std::string> getRangeAsString() const = 0;
+    virtual std::string   getDeltaAsString() const = 0;
+    virtual bool          hasReturnValue() const = 0;
+    virtual bool          isDynamic() const = 0;
+    virtual bool          isSetGet() const = 0;
+    virtual bool          hasBundledType() const = 0;
+    virtual std::string   getTypeDescription() const = 0;
+    virtual std::string   execute(std::string* args, int argCount) = 0;
+};
 
-namespace dice {
-namespace hfe {
+class ConsoleObjectBaseImpl : public ConsoleObject
+{
+public:
+    virtual ~ConsoleObjectBaseImpl() /* RECON: unverified */ {}
+    virtual void*         getObject() const;
+    virtual const char*   getObjectName() const;
+    virtual const char*   getFunctionName() const;
+    virtual int           getType() const;
+    virtual int           getAccess() const;
+    virtual unsigned char getCategory() const;
+    virtual const char*   getReturnType() const;
+    virtual const char*   getArgType(int index) const;
+    virtual int           getMinNoArgs() const;
+    virtual int           getMaxNoArgs() const;
+    virtual bool          isActive() const;
+    virtual bool          hasRange() const;
+    virtual std::pair<const void*, const void*> getRange() const;
+    virtual std::pair<std::string, std::string> getRangeAsString() const;
+    virtual std::string   getDeltaAsString() const;
+    virtual bool          hasReturnValue() const;
+    virtual bool          isDynamic() const;
+    virtual bool          isSetGet() const;
+    virtual bool          hasBundledType() const;
+    virtual std::string   getTypeDescription() const;
+    virtual std::string   execute(std::string* args, int argCount);
+    virtual bool        isObjectActive() const;
+    virtual void* executeObjectMethod();
+    virtual std::string getReturnValueAsString() const;
+    virtual void        setArgFromString(int index,
+                                         const std::string&);
+    virtual bool        objectHasRange() const;
+    virtual std::pair<const void*, const void*> getObjectRange() const;
+    virtual std::string getObjectDeltaAsString() const;
+    virtual std::pair<std::string, std::string> getObjectRangeAsString() const;
+    virtual bool checkObjectRange(bool);
+    virtual bool        objectHasBundledType() const;
+    virtual std::string getObjectTypeDescription() const;
+protected:
+     int           m_type;
+     const char*   m_objectName;
+     const char*   m_functionName;
+     int           m_access;
+     unsigned char m_category;
+     int           m_minNoArgs;
+     int           m_maxNoArgs;
+     int           m_argCount;
+     std::string*  m_args[10];
+     const char*   m_returnType;
+     const char*   m_argTypes[10];
+     int           m_argNeedsConversion[10];
+     bool          m_hasReturnValue;
+     bool          m_isDynamic;
+};
+class SetConsoleClassDefaults
+{
+public:
+    SetConsoleClassDefaults(const char* objectName, unsigned int access, unsigned char category);
+};
+struct ClassRegInfo;
+struct SingletonRegInfo;
+class IClassServer
+{
+public:
+    virtual void addRef() = 0;
+    virtual int  getRef() = 0;
+    virtual int  release() = 0;
+    virtual void* queryInterface(unsigned int iid) const = 0;
+    virtual void getClassList(std::vector<ClassRegInfo>&) = 0;
+    virtual void getSingletonList(std::vector<SingletonRegInfo>&) = 0;
+};
+class IModule : public IClassServer
+{
+public:
+    virtual bool  init() = 0;
+    virtual bool  close() = 0;
+protected:
+    ~IModule() /* RECON: unverified */ {}
+};
+class ConsoleObjects
+{
+public:
+    bool registerConsoleObjects(std::list<ConsoleObject*>&);
+    bool unregisterConsoleObjects(std::list<ConsoleObject*>&);
+};
+extern ConsoleObjects* mainConsoleObjects;
 namespace tool {
 
-namespace {
- 
-const char* const kToolObjectConsoleTag = "tool.moduleToolObject";
-bool consoleSaveAllObjects(std::string path)
-/* RECON: unverified */ { return objectTemplateAdm.saveAllObjects(path, false, false, false); }
-bool consoleLoadAllObjects(std::string file)
-/* RECON: unverified */ { return objectTemplateAdm.loadAllObjects(file, "level/"); }
-Vec3 consoleSetObjectToGround(world::IObject_ptrproxy object)
-/* RECON: unverified */ { return objectTemplateAdm.setObjectToGround(object.ptr); }
-bool consoleSaveTemplate(const world::IObjectTemplate* objectTemplate)
-/* RECON: unverified */ { return objectTemplateAdm.saveTemplate(objectTemplate, "object/"); }
-bool consoleSaveAllTemplates()
-/* RECON: unverified */ { return objectTemplateAdm.saveAllTemplates(ObjectTemplateAdm::mDefaultSaveObjectTemplateFile); }
-bool consoleLoadAllTemplates()
-/* RECON: unverified */ { return objectTemplateAdm.loadAllTemplates("ObjectTemplates.con", "object/"); }
-bool consoleSaveAllTemplatesAndObjects()
-/* RECON: unverified */ {
-    return objectTemplateAdm.saveAllTemplatesAndObjects(ObjectTemplateAdm::mDefaultSaveObjectFile,
-                                                       ObjectTemplateAdm::mDefaultSaveObjectTemplateFile);
-}
-bool consoleLoadAllTemplatesAndObjects()
-/* RECON: unverified */ { return objectTemplateAdm.loadAllTemplatesAndObjects("Objects.con", "level/", "ObjectTemplates.con", "object/"); }
-void consoleQuickReloadTemplate(world::IObjectTemplate_ptrproxy objectTemplate)
-/* RECON: unverified */ { objectTemplateAdm.quickReloadTemplate(objectTemplate.ptr); }
-void consoleQuickReloadActiveTemplate()
-/* RECON: unverified */ { objectTemplateAdm.quickReloadActiveTemplate(world::objectTemplateManager->getActiveObjectTemplate()); }
-std::string consoleGetActiveLayer() /* RECON: unverified */ { return ObjectTemplateAdm::mActiveLayer; }
-int consoleGetActiveLayerId() /* RECON: unverified */ { return ObjectTemplateAdm::mActiveLayerId; }
-void consoleRenameLayer(std::string name, std::string existing = ObjectTemplateAdm::mActiveLayer)
-/* RECON: unverified */ { objectTemplateAdm.renameLayer(name, existing); }
-int consoleSaveTemplateTreeStructure(std::string name, std::string path)
-/* RECON: unverified */ { return objectTemplateAdm.saveTemplateTreeStructure(name, path); }
-int consoleSaveFolderToArchive(std::string path, bool first, bool second)
-/* RECON: unverified */ { return objectTemplateAdm.saveFolderToArchive(path, first, second); }
-world::IObjectTemplate_ptrproxy consoleGetActiveObjectTemplate()
-/* RECON: unverified */ {
-    world::IObjectTemplate_ptrproxy result;
-    result.ptr = world::objectTemplateManager->getActiveObjectTemplate();
-    return result;
-}
-world::IObject_ptrproxy consoleGetActiveObject()
-/* RECON: unverified */ { return world::IObject_ptrproxy(world::objectManager->getActiveObject()); }
-}  
-
-BF2_CONSOLE_OBJECT("Object", 2, 0)
-
- 
- 
- 
-namespace /* RECON: unverified */ {
- 
- 
- 
-class ConsoleClass125 : public ::dice::hfe::ConsoleObjectBaseImpl
-{
-public:
-    ConsoleClass125()
-    {
-        m_objectName     = ::dice::hfe::consoleDefaultName();
-        m_access         = ::dice::hfe::consoleDefaultAccess();
-        m_category       = ::dice::hfe::consoleDefaultCategory();
-        m_functionName   = "create";
-        m_type           = 0;
-        m_minNoArgs      = 0;
-        m_maxNoArgs      = 3;
-        m_returnType     = "world::IObject_ptrproxy";
-        m_hasReturnValue = false;
-        m_isDynamic      = false;                                     
-        m_argTypes[0]    = "world::IObjectTemplate_ptrproxy";
-        m_argTypes[1]    = "Vec3";
-        m_argTypes[2]    = "Vec3";
-        for (int i = 0; i < 3; ++i)
-            m_argNeedsConversion[i] = (std::string(m_argTypes[i]) == "std::string") ? 0 : -1;
-        ::dice::hfe::consoleBindingList(kToolObjectConsoleTag).push_back(this);
-    }
-    virtual bool isObjectActive() const { return true; }
-     
-     
-    virtual void executeObjectMethod()
-    {
-        world::IObject* object;
-        switch (m_argCount)
-        {
-        case 0:
-            m_hasReturnValue = true;
-            object = objectTemplateAdm.createObject(world::objectTemplateManager->getActiveObjectTemplate());
-            break;
-        case 1: {
-            const world::IObjectTemplate_ptrproxy objectTemplate = BF2_CC_ARG(world::IObjectTemplate_ptrproxy, 0);
-            m_hasReturnValue = true;
-            object = objectTemplateAdm.createObject(objectTemplate.ptr);
-            break;
-        }
-        case 2: {
-            const world::IObjectTemplate_ptrproxy objectTemplate = BF2_CC_ARG(world::IObjectTemplate_ptrproxy, 0);
-            const Vec3 position = BF2_CC_ARG(Vec3, 1);
-            m_hasReturnValue = true;
-            object = objectTemplateAdm.createObject(objectTemplate.ptr, position);
-            break;
-        }
-        case 3: {
-            const world::IObjectTemplate_ptrproxy objectTemplate = BF2_CC_ARG(world::IObjectTemplate_ptrproxy, 0);
-            const Vec3 position = BF2_CC_ARG(Vec3, 1);
-            const Vec3 rotation = BF2_CC_ARG(Vec3, 2);
-            m_hasReturnValue = true;
-            object = objectTemplateAdm.createObject(objectTemplate.ptr, position, rotation);
-            break;
-        }
-        default:
-            return;
-        }
-        m_returnValue.ptr = object;
-    }
-    virtual void setArgFromString(int index, const std::string& value)
-    {
-        BF2_CC_CONVERT(world::IObjectTemplate_ptrproxy, 1)
-        BF2_CC_CONVERT(Vec3, 2)
-        BF2_CC_CONVERT(Vec3, 3)
-    }
-    BF2_CC_RETURN_AS_STRING
-    BF2_CC_COMMON_HOOKS
-private:
-    world::IObject_ptrproxy m_returnValue;                
-};
-static ConsoleClass125 s_consoleClass125;
-}  
-
- 
- 
- 
- 
-namespace {
-class ConsoleClassObjectActive : public ::dice::hfe::ConsoleObjectBaseImpl
-{
-public:
-    ConsoleClassObjectActive()
-    /* RECON: unverified */ {
-        m_objectName     = ::dice::hfe::consoleDefaultName();
-        m_access         = ::dice::hfe::consoleDefaultAccess();
-        m_category       = ::dice::hfe::consoleDefaultCategory();
-        m_functionName   = "active";
-        m_type           = 1;
-        m_minNoArgs      = 0;
-        m_maxNoArgs      = 1;
-        m_returnType     = "world::IObject_ptrproxy";
-        m_hasReturnValue = false;
-        m_isDynamic      = false;
-        m_argTypes[0]    = "world::IObject_ptrproxy";
-        m_argNeedsConversion[0] = (std::string(m_argTypes[0]) == "std::string") ? 0 : -1;
-        ::dice::hfe::consoleBindingList(kToolObjectConsoleTag).push_back(this);
-    }
-    virtual bool isObjectActive() const /* RECON: unverified */ { return true; }
-    virtual void executeObjectMethod()
-    /* RECON: unverified */ {
-        if (m_argCount == 1)
-        {
-            m_hasReturnValue = false;
-            objectTemplateAdm.setActiveObject(BF2_CC_ARG(world::IObject_ptrproxy, 0).ptr);
-        }
-        else if (m_argCount == 0)
-        {
-            m_hasReturnValue = true;
-            m_returnValue.ptr = world::objectManager->getActiveObject();
-        }
-    }
-    virtual void setArgFromString(int index, const std::string& value)
-    /* RECON: unverified */ {
-        if (index == 1)
-        {
-            static world::IObject_ptrproxy s;
-            std::istringstream in(value);
-            in >> s;
-            m_args[0] = reinterpret_cast<std::string*>(&s);
-        }
-    }
-    BF2_CC_RETURN_AS_STRING
-    BF2_CC_COMMON_HOOKS
-private:
-    world::IObject_ptrproxy m_returnValue;
-};
-static ConsoleClassObjectActive s_consoleClassObjectActive;
-}  
-
- 
- 
- 
-BF2_CONSOLE_METHOD_0_1_RET_STATIC_ACTIVE(info, objectTemplateAdm.getObjectInfo, std::string, true,
-                                         world::IObject_ptrproxy,
-                                         world::objectManager->getActiveObject(), kToolObjectConsoleTag)
-
- 
- 
-namespace /* RECON: unverified */ {
-class ConsoleClassObjectDelete : public ::dice::hfe::ConsoleObjectBaseImpl
-{
-public:
-    ConsoleClassObjectDelete()
-    {
-        m_objectName     = ::dice::hfe::consoleDefaultName();
-        m_access         = ::dice::hfe::consoleDefaultAccess();
-        m_category       = ::dice::hfe::consoleDefaultCategory();
-        m_functionName   = "delete";
-        m_type           = 0;
-        m_minNoArgs      = 0;
-        m_maxNoArgs      = 1;
-        m_returnType     = "void";
-        m_hasReturnValue = false;
-        m_isDynamic      = false;
-        m_argTypes[0]    = "world::IObject_ptrproxy";
-        m_argNeedsConversion[0] = (std::string(m_argTypes[0]) == "std::string") ? 0 : -1;
-        ::dice::hfe::consoleBindingList(kToolObjectConsoleTag).push_back(this);
-    }
-    virtual bool isObjectActive() const { return true; }
-    virtual void executeObjectMethod()
-    {
-        m_hasReturnValue = false;
-        world::IObject* object = (m_argCount == 1)
-            ? BF2_CC_ARG(world::IObject_ptrproxy, 0).ptr
-            : world::objectManager->getActiveObject();
-        objectTemplateAdm.deleteObject(object);
-    }
-    virtual void setArgFromString(int index, const std::string& value)
-    {
-        if (index == 1)
-        {
-            static world::IObject_ptrproxy s;
-            std::istringstream in(value);
-            in >> s;
-            m_args[0] = reinterpret_cast<std::string*>(&s);
-        }
-    }
-    BF2_CC_NO_RETURN_AS_STRING
-    BF2_CC_COMMON_HOOKS
-};
-static ConsoleClassObjectDelete s_consoleClassObjectDelete;
-}  
-
- 
- 
-BF2_CONSOLE_METHOD_0_DISCARD_STATIC_ACTIVE(deleteAll, objectTemplateAdm.deleteAllObjects,
-                                          std::string, true, kToolObjectConsoleTag)
-BF2_CONSOLE_METHOD_0_RET_STATIC_ACTIVE(list, objectTemplateAdm.listObjects,
-                                       std::string, true, kToolObjectConsoleTag)
-
- 
- 
-BF2_CONSOLE_METHOD_0_1_RET_STATIC_ACTIVE(printScript, objectTemplateAdm.printObjectCreationScript,
-                                         std::string, true, world::IObject_ptrproxy,
-                                         world::objectManager->getActiveObject(), kToolObjectConsoleTag)
-
- 
- 
- 
-BF2_CONSOLE_METHOD_0_1_RET_STATIC_ACTIVE(listObjectsOfTemplate, objectTemplateAdm.listObjectsOfTemplate,
-                                         std::string, true, world::IObjectTemplate_ptrproxy,
-                                         world::objectTemplateManager->getActiveObjectTemplate(),
-                                         kToolObjectConsoleTag)
-
- 
- 
- 
- 
- 
-#define BF2_TOOL_OBJECT_MESSAGE_ROW(ClassName, fnLiteral, admTarget)                               \
-namespace {                                                                                        \
-class ClassName : public ::dice::hfe::ConsoleObjectBaseImpl                                        \
-{                                                                                                  \
-public:                                                                                            \
-    ClassName()                                                                                    \
-    {                                                                                              \
-        m_objectName     = ::dice::hfe::consoleDefaultName();                                      \
-        m_access         = ::dice::hfe::consoleDefaultAccess();                                    \
-        m_category       = ::dice::hfe::consoleDefaultCategory();                                  \
-        m_functionName   = (fnLiteral);                                                            \
-        m_type           = 0;                                                                      \
-        m_minNoArgs      = 0;                                                                      \
-        m_maxNoArgs      = 1;                                                                      \
-        m_returnType     = "void";                                                                 \
-        m_hasReturnValue = false;                                                                  \
-        m_isDynamic      = false;                                         \
-        m_argTypes[0]    = "world::IObject_ptrproxy";                                              \
-        m_argNeedsConversion[0] = (std::string(m_argTypes[0]) == "std::string") ? 0 : -1;         \
-        ::dice::hfe::consoleBindingList(kToolObjectConsoleTag).push_back(this);                    \
-    }                                                                                              \
-    virtual bool isObjectActive() const { return true; }                                           \
-    virtual void executeObjectMethod()                                                             \
-    {                                                                                              \
-        if (m_argCount == 0)                                                                       \
-        {                                                                                          \
-            m_hasReturnValue = false;                                                              \
-            objectTemplateAdm.admTarget(world::objectManager->getActiveObject());                  \
-        }                                                                                          \
-        else if (m_argCount == 1)                                                                  \
-        {                                                                                          \
-            m_hasReturnValue = false;                                                              \
-            objectTemplateAdm.admTarget(BF2_CC_ARG(world::IObject_ptrproxy, 0).ptr);               \
-        }                                                                                          \
-    }                                                                                              \
-    virtual void setArgFromString(int index, const std::string& value)                             \
-    {                                                                                              \
-        if (index == 1)                                                                            \
-        {                                                                                          \
-            static world::IObject_ptrproxy s;                                                      \
-            std::istringstream in(value);                                                          \
-            in >> s;                                                                               \
-            m_args[0] = reinterpret_cast<std::string*>(&s);                                        \
-        }                                                                                          \
-    }                                                                                              \
-    BF2_CC_NO_RETURN_AS_STRING                                                                     \
-    BF2_CC_COMMON_HOOKS                                                                            \
-};                                                                                                 \
-static ClassName s_##ClassName;                                                                    \
-}
-
-BF2_TOOL_OBJECT_MESSAGE_ROW(ConsoleClass138, "start",      start)
-BF2_TOOL_OBJECT_MESSAGE_ROW(ConsoleClass139, "stop",       stop)
-BF2_TOOL_OBJECT_MESSAGE_ROW(ConsoleClass140, "forceStart", forceStart)
-BF2_TOOL_OBJECT_MESSAGE_ROW(ConsoleClass141, "forceStop",  forceStop)
-#undef BF2_TOOL_OBJECT_MESSAGE_ROW
-
- 
- 
-BF2_CONSOLE_METHOD_0_1_RET_STATIC_VALUE(saveAll, consoleSaveAllObjects, bool, true, std::string,
-                                        ObjectTemplateAdm::mDefaultSaveObjectFile, kToolObjectConsoleTag)
-BF2_CONSOLE_METHOD_0_1_RET_STATIC_VALUE(loadAll, consoleLoadAllObjects, bool, true, std::string,
-                                        std::string("Objects.con"), kToolObjectConsoleTag)
- 
-BF2_CONSOLE_METHOD_1_RET_STATIC_ACTIVE(setObjectToGround, consoleSetObjectToGround, Vec3, true,
-                                       world::IObject_ptrproxy, kToolObjectConsoleTag)
-BF2_CONSOLE_METHOD_1_RET_STATIC_ACTIVE(getGroundPos, objectTemplateAdm.getGroundPos, Vec3, true,
-                                       Vec3, kToolObjectConsoleTag)
-
- 
- 
-BF2_CONSOLE_OBJECT("ObjectTemplate", 2, 0)
-
- 
- 
- 
-namespace /* RECON: unverified */ {
-class ConsoleClass150 : public ::dice::hfe::ConsoleObjectBaseImpl
-{
-public:
-    ConsoleClass150()
-    {
-        m_objectName     = ::dice::hfe::consoleDefaultName();
-        m_access         = ::dice::hfe::consoleDefaultAccess();
-        m_category       = ::dice::hfe::consoleDefaultCategory();
-        m_functionName   = "active";
-        m_type           = 1;
-        m_minNoArgs      = 0;
-        m_maxNoArgs      = 1;
-        m_returnType     = "world::IObjectTemplate_ptrproxy";
-        m_hasReturnValue = false;
-        m_isDynamic      = false;                                     
-        m_argTypes[0]    = "world::IObjectTemplate_ptrproxy";
-        m_argNeedsConversion[0] = (std::string(m_argTypes[0]) == "std::string") ? 0 : -1;
-        ::dice::hfe::consoleBindingList(kToolObjectConsoleTag).push_back(this);
-    }
-    virtual bool isObjectActive() const { return true; }
-    virtual void executeObjectMethod()
-    {
-        if (m_argCount == 0)
-        {
-            m_hasReturnValue = true;
-            m_returnValue.ptr = world::objectTemplateManager->getActiveObjectTemplate();
-        }
-        else if (m_argCount == 1)
-        {
-            m_hasReturnValue = false;
-            objectTemplateAdm.setActiveObjectTemplate(BF2_CC_ARG(world::IObjectTemplate_ptrproxy, 0).ptr);
-        }
-    }
-    virtual void setArgFromString(int index, const std::string& value)
-    {
-        if (index == 1)
-        {
-            static world::IObjectTemplate_ptrproxy s;
-            std::istringstream in(value);
-            in >> s;
-            m_args[0] = reinterpret_cast<std::string*>(&s);
-        }
-    }
-    BF2_CC_RETURN_AS_STRING
-    BF2_CC_COMMON_HOOKS
-private:
-    world::IObjectTemplate_ptrproxy m_returnValue;        
-};
-static ConsoleClass150 s_consoleClass150;
-}  
 
 namespace {
-void consoleObjectTemplateActiveSafe(const std::string& className, world::IObjectTemplate_ptrproxy tmpl)
-/* RECON: unverified */ {
-    objectTemplateAdm.setActiveObjectTemplate(className, tmpl.ptr);
-}
-}  
-BF2_CONSOLE_METHOD_2(activeSafe, consoleObjectTemplateActiveSafe, std::string, world::IObjectTemplate_ptrproxy, kToolObjectConsoleTag)
-
- 
-BF2_CONSOLE_METHOD_0_1_RET_STATIC_ACTIVE(info, objectTemplateAdm.getObjectTemplateInfo, std::string, true,
-                                         world::IObjectTemplate_ptrproxy,
-                                         world::objectTemplateManager->getActiveObjectTemplate(), kToolObjectConsoleTag)
-
- 
- 
-namespace /* RECON: unverified */ {
-class ConsoleClassObjectTemplateDelete : public ::dice::hfe::ConsoleObjectBaseImpl
+static std::list<ConsoleObject*> myList;
+static SetConsoleClassDefaults EditorfullAccessSetConsoleClassDefaults("Editor", 2, 0);
+class ConsoleClass204 : public ConsoleObjectBaseImpl
 {
 public:
-    ConsoleClassObjectTemplateDelete()
-    {
-        m_objectName     = ::dice::hfe::consoleDefaultName();
-        m_access         = ::dice::hfe::consoleDefaultAccess();
-        m_category       = ::dice::hfe::consoleDefaultCategory();
-        m_functionName   = "delete";
-        m_type           = 0;
-        m_minNoArgs      = 0;
-        m_maxNoArgs      = 1;
-        m_returnType     = "void";
+    ConsoleClass204()
+    /* RECON: unverified */ {
+        m_type = 1;
+        m_objectName = mDefaultStaticObjectName;
+        m_functionName = "saveVehicles";
+        m_access = mDefaultAccess;
+        m_category = mDefaultCategory;
+        m_minNoArgs = 0;
+        m_maxNoArgs = 1;
+        m_returnType = "bool";
         m_hasReturnValue = false;
-        m_isDynamic      = false;
-        m_argTypes[0]    = "world::IObjectTemplate_ptrproxy";
-        m_argNeedsConversion[0] = (std::string(m_argTypes[0]) == "std::string") ? 0 : -1;
-        ::dice::hfe::consoleBindingList(kToolObjectConsoleTag).push_back(this);
+        m_isDynamic = false;
+        myList.push_back(this);
+        m_argTypes[0] = "bool";
+        m_argNeedsConversion[0] = std::string(m_argTypes[0]) == "std::string" ? 0 : -1;
     }
-    virtual bool isObjectActive() const { return true; }
-    virtual void executeObjectMethod()
-    {
-        m_hasReturnValue = false;
-        const world::IObjectTemplate* objectTemplate = (m_argCount == 1)
-            ? BF2_CC_ARG(world::IObjectTemplate_ptrproxy, 0).ptr
-            : world::objectTemplateManager->getActiveObjectTemplate();
-        objectTemplateAdm.deleteTemplate(objectTemplate);
+
+    virtual std::string getReturnValueAsString() const
+    /* RECON: different 33:38889 */ {
+        if (m_hasReturnValue)
+        {
+            std::ostringstream out;
+            out << m_returnValue;
+            return out.str();
+        }
+        return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
     {
         if (index == 1)
         {
-            static world::IObjectTemplate_ptrproxy s;
-            std::istringstream in(value);
-            in >> s;
-            m_args[0] = reinterpret_cast<std::string*>(&s);
+            static bool arg;
+            std::istringstream input(value);
+            input >> arg;
+            m_args[0] = reinterpret_cast<std::string*>(&arg);
         }
     }
-    BF2_CC_NO_RETURN_AS_STRING
-    BF2_CC_COMMON_HOOKS
+    virtual bool objectHasRange() const { return false; }
+    virtual std::pair<const void*, const void*> getObjectRange() const
+    {
+        return std::pair<const void*, const void*>(0, 0);
+    }
+    virtual std::pair<std::string, std::string> getObjectRangeAsString() const
+    {
+        return std::pair<std::string, std::string>(std::string(), std::string());
+    }
+    virtual bool checkObjectRange(bool) { return false; }
+private:
+    bool m_returnValue;
 };
-static ConsoleClassObjectTemplateDelete s_consoleClassObjectTemplateDelete;
-}  
+static ConsoleClass204 consoleObject204;
+class ConsoleClass227 : public ConsoleObjectBaseImpl
+{
+public:
+    ConsoleClass227()
+    /* RECON: unverified */ {
+        m_type = 1;
+        m_objectName = mDefaultStaticObjectName;
+        m_functionName = "ShowEntryPoints";
+        m_access = mDefaultAccess;
+        m_category = mDefaultCategory;
+        m_minNoArgs = 0;
+        m_maxNoArgs = 1;
+        m_returnType = "bool";
+        m_hasReturnValue = false;
+        m_isDynamic = false;
+        myList.push_back(this);
+        m_argTypes[0] = "bool";
+        m_argNeedsConversion[0] = std::string(m_argTypes[0]) == "std::string" ? 0 : -1;
+    }
 
- 
-BF2_CONSOLE_METHOD_0_1_DISCARD_STATIC_ACTIVE(update, objectTemplateAdm.updateTemplate, void, true,
-                                             world::IObjectTemplate_ptrproxy,
-                                             world::objectTemplateManager->getActiveObjectTemplate(), kToolObjectConsoleTag)
-BF2_CONSOLE_METHOD_0_STATIC_ACTIVE(updateAll, objectTemplateAdm.updateAllTemplates, true, kToolObjectConsoleTag)
- 
- 
- 
- 
- 
-BF2_CONSOLE_METHOD_0_1_RET_STATIC_VALUE(list, objectTemplateAdm.listTemplates, std::string, true,
-                                        std::string, std::string(), kToolObjectConsoleTag)
- 
- 
- 
-BF2_CONSOLE_METHOD_0_1_RET_STATIC_ACTIVE(printScript, objectTemplateAdm.printTemplateCreationScript,
-                                         std::string, true, world::IObjectTemplate_ptrproxy,
-                                         world::objectTemplateManager->getActiveObjectTemplate(),
-                                         kToolObjectConsoleTag)
-
- 
-BF2_CONSOLE_METHOD_0_RET_STATIC_ACTIVE(saveAll, consoleSaveAllTemplates, bool, true, kToolObjectConsoleTag)
-BF2_CONSOLE_METHOD_0_1_RET_STATIC_ACTIVE(save, consoleSaveTemplate, bool, true,
-                                         world::IObjectTemplate_ptrproxy,
-                                         world::objectTemplateManager->getActiveObjectTemplate(), kToolObjectConsoleTag)
-BF2_CONSOLE_METHOD_0_RET_STATIC_ACTIVE(loadAll, consoleLoadAllTemplates, bool, true, kToolObjectConsoleTag)
-
- 
- 
-BF2_CONSOLE_METHOD_0_1_RET_STATIC_ACTIVE(type, objectTemplateAdm.getTemplateType, std::string, true,
-                                         world::IObjectTemplate_ptrproxy,
-                                         world::objectTemplateManager->getActiveObjectTemplate(),
-                                         kToolObjectConsoleTag)
-
-BF2_CONSOLE_OBJECT("Editor", 2, 0)
- 
-BF2_CONSOLE_METHOD_1_RET_STATIC_ACTIVE(saveAllUsedTemplates, objectTemplateAdm.saveAllUsedTemplates,
-                                       bool, true, std::string, kToolObjectConsoleTag)
- 
-BF2_CONSOLE_METHOD_0_DISCARD_STATIC_ACTIVE(deleteAllObjects, objectTemplateAdm.deleteAllObjects,
-                                          std::string, true, kToolObjectConsoleTag)
-BF2_CONSOLE_METHOD_0_RET_STATIC_ACTIVE(listObjects, objectTemplateAdm.listObjects,
-                                       std::string, true, kToolObjectConsoleTag)
- 
-BF2_CONSOLE_METHOD_0_RET_STATIC_ACTIVE(getActiveObjectTemplate, consoleGetActiveObjectTemplate,
-                                       world::IObjectTemplate_ptrproxy, true, kToolObjectConsoleTag)
-BF2_CONSOLE_METHOD_0_RET_STATIC_ACTIVE(getActiveObject, consoleGetActiveObject,
-                                       world::IObject_ptrproxy, true, kToolObjectConsoleTag)
- 
-BF2_CONSOLE_METHOD_0_RET_STATIC_ACTIVE(saveAllTemplates, consoleSaveAllTemplates, bool, true, kToolObjectConsoleTag)
-BF2_CONSOLE_METHOD_0_1_RET_STATIC_VALUE(saveAllObjects, consoleSaveAllObjects, bool, true, std::string,
-                                        ObjectTemplateAdm::mDefaultSaveObjectFile, kToolObjectConsoleTag)
-BF2_CONSOLE_METHOD_0_RET_STATIC_ACTIVE(saveAllSpawners, objectTemplateAdm.saveAllSpawners,
-                                       bool, true, kToolObjectConsoleTag)
- 
-BF2_CONSOLE_METHOD_3_STATIC_ACTIVE(saveSpawners, objectTemplateAdm.saveSpawners, true,
-                                   bool, bool, bool, kToolObjectConsoleTag)
-BF2_CONSOLE_METHOD_0_RET_STATIC_ACTIVE(saveAllTemplatesAndObjects, consoleSaveAllTemplatesAndObjects,
-                                       bool, true, kToolObjectConsoleTag)
- 
-BF2_CONSOLE_METHOD_0_1_RET_STATIC_VALUE(loadAllObjects, consoleLoadAllObjects, bool, true, std::string,
-                                        std::string("Objects.con"), kToolObjectConsoleTag)
-BF2_CONSOLE_METHOD_0_RET_STATIC_ACTIVE(loadAllTemplatesAndObjects, consoleLoadAllTemplatesAndObjects,
-                                       bool, true, kToolObjectConsoleTag)
- 
-BF2_CONSOLE_METHOD_0_RET_STATIC_ACTIVE(listAllVehicles, objectTemplateAdm.listAllVehicles,
-                                       std::string, true, kToolObjectConsoleTag)
-BF2_CONSOLE_METHOD_0_STATIC_ACTIVE(updateAllTemplates, objectTemplateAdm.updateAllTemplates, true, kToolObjectConsoleTag)
-BF2_CONSOLE_METHOD_0_1_RET_STATIC_VALUE(listTemplates, objectTemplateAdm.listTemplates, std::string, true,
-                                        std::string, std::string(), kToolObjectConsoleTag)
- 
-BF2_CONSOLE_METHOD_0_1_DISCARD_STATIC_ACTIVE(setActiveObject, objectTemplateAdm.setActiveObject,
-                                             world::IObject_ptrproxy, true, world::IObject_ptrproxy,
-                                             world::objectManager->getActiveObject(), kToolObjectConsoleTag)
-BF2_CONSOLE_METHOD_0_1_DISCARD_STATIC_ACTIVE(setActiveObjectTemplate, objectTemplateAdm.setActiveObjectTemplate,
-                                             world::IObjectTemplate_ptrproxy, true, world::IObjectTemplate_ptrproxy,
-                                             world::objectTemplateManager->getActiveObjectTemplate(), kToolObjectConsoleTag)
- 
-BF2_CONSOLE_METHOD_0_1_DISCARD_STATIC_ACTIVE(deleteTemplate, objectTemplateAdm.deleteTemplate, void, true,
-                                             world::IObjectTemplate_ptrproxy,
-                                             world::objectTemplateManager->getActiveObjectTemplate(), kToolObjectConsoleTag)
-BF2_CONSOLE_METHOD_0_1_DISCARD_STATIC_ACTIVE(updateTemplate, objectTemplateAdm.updateTemplate, void, true,
-                                             world::IObjectTemplate_ptrproxy,
-                                             world::objectTemplateManager->getActiveObjectTemplate(), kToolObjectConsoleTag)
-BF2_CONSOLE_METHOD_0_1_DISCARD_STATIC_ACTIVE(deleteObject, objectTemplateAdm.deleteObject, void, true,
-                                             world::IObject_ptrproxy,
-                                             world::objectManager->getActiveObject(), kToolObjectConsoleTag)
- 
-BF2_CONSOLE_METHOD_0_1_RET_STATIC_ACTIVE(printTemplateCreationScript, objectTemplateAdm.printTemplateCreationScript,
-                                         std::string, true, world::IObjectTemplate_ptrproxy,
-                                         world::objectTemplateManager->getActiveObjectTemplate(), kToolObjectConsoleTag)
-BF2_CONSOLE_METHOD_0_1_RET_STATIC_ACTIVE(printObjectCreationScript, objectTemplateAdm.printObjectCreationScript,
-                                         std::string, true, world::IObject_ptrproxy,
-                                         world::objectManager->getActiveObject(), kToolObjectConsoleTag)
-BF2_CONSOLE_METHOD_0_1_RET_STATIC_ACTIVE(listObjectsOfTemplate, objectTemplateAdm.listObjectsOfTemplate,
-                                         std::string, true, world::IObjectTemplate_ptrproxy,
-                                         world::objectTemplateManager->getActiveObjectTemplate(), kToolObjectConsoleTag)
- 
-BF2_CONSOLE_METHOD_0_1_DISCARD_STATIC_ACTIVE(start, objectTemplateAdm.start, void, true, world::IObject_ptrproxy,
-                                             world::objectManager->getActiveObject(), kToolObjectConsoleTag)
-BF2_CONSOLE_METHOD_0_1_DISCARD_STATIC_ACTIVE(stop, objectTemplateAdm.stop, void, true, world::IObject_ptrproxy,
-                                             world::objectManager->getActiveObject(), kToolObjectConsoleTag)
- 
-BF2_CONSOLE_METHOD_1_STATIC_ACTIVE(quickReloadTemplate, consoleQuickReloadTemplate, true,
-                                   world::IObjectTemplate_ptrproxy, kToolObjectConsoleTag)
-BF2_CONSOLE_METHOD_0_STATIC_ACTIVE(quickReloadActiveTemplate, consoleQuickReloadActiveTemplate, true, kToolObjectConsoleTag)
- 
-BF2_CONSOLE_METHOD_2_DISCARD_STATIC_ACTIVE(saveTemplateToFile, objectTemplateAdm.saveTemplateToFile,
-                                          bool, true, std::string, std::string, kToolObjectConsoleTag)
-BF2_CONSOLE_METHOD_0_STATIC_ACTIVE(saveAllEffects, objectTemplateAdm.saveAllEffects, true, kToolObjectConsoleTag)
- 
-BF2_CONSOLE_METHOD_3_RET_ACTIVE(saveFolderToArchive, consoleSaveFolderToArchive, int, true,
-                                std::string, bool, bool, kToolObjectConsoleTag)
-
- 
- 
-struct ObjectTemplateAdmConsoleAccess
-/* RECON: unverified */ {
-    static bool saveVehicles() { return objectTemplateAdm.m_flag1; }
-    static void saveVehicles(bool value) { objectTemplateAdm.m_flag1 = value; }
-    static bool showEntryPoints() { return objectTemplateAdm.m_flag0; }
+    virtual std::string getReturnValueAsString() const
+    /* RECON: different 33:54716 */ {
+        if (m_hasReturnValue)
+        {
+            std::ostringstream out;
+            out << m_returnValue;
+            return out.str();
+        }
+        return std::string();
+    }
+    virtual void setArgFromString(int index, const std::string& value)
+    /* RECON: different 33:48211 */ {
+        if (index == 1)
+        {
+            static bool arg;
+            std::istringstream input(value);
+            input >> arg;
+            m_args[0] = reinterpret_cast<std::string*>(&arg);
+        }
+    }
+    virtual bool objectHasRange() const { return false; }
+    virtual std::pair<const void*, const void*> getObjectRange() const
+    {
+        return std::pair<const void*, const void*>(0, 0);
+    }
+    virtual std::pair<std::string, std::string> getObjectRangeAsString() const
+    {
+        return std::pair<std::string, std::string>(std::string(), std::string());
+    }
+    virtual bool checkObjectRange(bool) { return false; }
+private:
+    bool m_returnValue;
 };
- 
-BF2_CONSOLE_PROPERTY_STATIC(saveVehicles, bool, ObjectTemplateAdmConsoleAccess::saveVehicles(),
-                             ObjectTemplateAdmConsoleAccess::saveVehicles, kToolObjectConsoleTag)
- 
-BF2_CONSOLE_METHOD_2_RET(saveTemplateTreeStructure, consoleSaveTemplateTreeStructure, int,
-                         std::string, std::string, kToolObjectConsoleTag)
- 
-BF2_CONSOLE_METHOD_0_RET_STATIC_ACTIVE(listMeshes, objectTemplateAdm.listMeshes, std::string, true, kToolObjectConsoleTag)
-BF2_CONSOLE_METHOD_0_RET_STATIC_ACTIVE(listTextures, objectTemplateAdm.listTextures, std::string, true, kToolObjectConsoleTag)
- 
-BF2_CONSOLE_METHOD_0_STATIC_ACTIVE(deleteAllLayers, objectTemplateAdm.deleteAllLayers, true, kToolObjectConsoleTag)
-BF2_CONSOLE_METHOD_0_RET_STATIC_ACTIVE(getActiveLayer, consoleGetActiveLayer, std::string, true, kToolObjectConsoleTag)
-BF2_CONSOLE_METHOD_0_RET_STATIC_ACTIVE(getActiveLayerId, consoleGetActiveLayerId, int, true, kToolObjectConsoleTag)
-BF2_CONSOLE_METHOD_0_RET_STATIC_ACTIVE(listLayers, objectTemplateAdm.listLayers, std::string, true, kToolObjectConsoleTag)
- 
-BF2_CONSOLE_METHOD_0_1_STATIC_VALUE(setActiveLayer, objectTemplateAdm.setActiveLayer, true,
-                                    std::string, std::string(DefaultLayer), kToolObjectConsoleTag)
-BF2_CONSOLE_METHOD_0_1_STATIC_VALUE(setActiveLayerId, objectTemplateAdm.setActiveLayerId, true, int, 0, kToolObjectConsoleTag)
- 
-BF2_CONSOLE_METHOD_0_1_STATIC_VALUE(removeLayer, objectTemplateAdm.removeLayer, true,
-                                    std::string, ObjectTemplateAdm::mActiveLayer, kToolObjectConsoleTag)
-BF2_CONSOLE_METHOD_0_1_STATIC_VALUE(hideLayer, objectTemplateAdm.hideLayer, true,
-                                    std::string, ObjectTemplateAdm::mActiveLayer, kToolObjectConsoleTag)
-BF2_CONSOLE_METHOD_0_1_STATIC_VALUE(showLayer, objectTemplateAdm.showLayer, true,
-                                    std::string, ObjectTemplateAdm::mActiveLayer, kToolObjectConsoleTag)
-BF2_CONSOLE_METHOD_1_2_STATIC_ACTIVE(renameLayer, consoleRenameLayer, true,
-                                     std::string, std::string, kToolObjectConsoleTag)
- 
-BF2_CONSOLE_METHOD_1_STATIC_ACTIVE(createNewLayer, objectTemplateAdm.createNewLayer, true, std::string, kToolObjectConsoleTag)
- 
-BF2_CONSOLE_METHOD_1_STATIC_ACTIVE(createNewLayer, objectTemplateAdm.createNewLayer, true, std::string, kToolObjectConsoleTag)
- 
-BF2_CONSOLE_PROPERTY_STATIC(ShowEntryPoints, bool, ObjectTemplateAdmConsoleAccess::showEntryPoints(),
-                             objectTemplateAdm.setShowEntryPoints, kToolObjectConsoleTag)
-
- 
-ConsoleObjectList& toolObjectConsoleObjects()
-/* RECON: unverified */ {
-    return consoleBindingList(kToolObjectConsoleTag);
+static ConsoleClass227 consoleObject227;
 }
+class ModuleToolObject : public IModule
+{
+public:
+    virtual void addRef();
+    virtual int  getRef();
+    virtual int  release();
+    virtual void* queryInterface(unsigned int iid) const;
+    virtual void getClassList(std::vector<ClassRegInfo>&);
+    virtual void getSingletonList(std::vector<SingletonRegInfo>&);
+    virtual bool  init();
+    virtual bool  close();
+private:
+    int m_refCount;
+};
 
-}  
-}  
-}  
+bool ModuleToolObject::init()
+/* RECON: unverified 33:32070 */ {
+    mainConsoleObjects->registerConsoleObjects(myList);
+    return true;
+}
+}
+} }
 /* RECON: missing 33:10502 dice::hfe::tool::_GLOBAL__N_Scene_Object_ToolObject_ModuleToolObject.cpp9uFuSa::ConsoleClass225::setArgFromString */
 /* RECON: missing 33:10527 dice::hfe::tool::_GLOBAL__N_Scene_Object_ToolObject_ModuleToolObject.cpp9uFuSa::ConsoleClass156::getObjectRange */
 /* RECON: missing 33:10593 dice::hfe::tool::_GLOBAL__N_Scene_Object_ToolObject_ModuleToolObject.cpp9uFuSa::ConsoleClass215::checkObjectRange */
@@ -740,7 +366,6 @@ ConsoleObjectList& toolObjectConsoleObjects()
 /* RECON: missing 33:18688 dice::hfe::tool::_GLOBAL__N_Scene_Object_ToolObject_ModuleToolObject.cpp9uFuSa::ConsoleClass206::~ConsoleClass206 */
 /* RECON: missing 33:18737 dice::hfe::tool::_GLOBAL__N_Scene_Object_ToolObject_ModuleToolObject.cpp9uFuSa::ConsoleClass192::getObjectRangeAsString */
 /* RECON: missing 33:18782 dice::hfe::tool::_GLOBAL__N_Scene_Object_ToolObject_ModuleToolObject.cpp9uFuSa::ConsoleClass132::~ConsoleClass132 */
-/* RECON: missing 33:18813 dice::hfe::tool::_GLOBAL__N_Scene_Object_ToolObject_ModuleToolObject.cpp9uFuSa::ConsoleClass227::~ConsoleClass227 */
 /* RECON: missing 33:18824 dice::hfe::tool::_GLOBAL__N_Scene_Object_ToolObject_ModuleToolObject.cpp9uFuSa::ConsoleClass132::setArgFromString */
 /* RECON: missing 33:18875 dice::hfe::tool::_GLOBAL__N_Scene_Object_ToolObject_ModuleToolObject.cpp9uFuSa::ConsoleClass199::~ConsoleClass199 */
 /* RECON: missing 33:18936 dice::hfe::tool::_GLOBAL__N_Scene_Object_ToolObject_ModuleToolObject.cpp9uFuSa::ConsoleClass221::~ConsoleClass221 */
@@ -749,7 +374,6 @@ ConsoleObjectList& toolObjectConsoleObjects()
 /* RECON: missing 33:19135 dice::hfe::tool::_GLOBAL__N_Scene_Object_ToolObject_ModuleToolObject.cpp9uFuSa::ConsoleClass159::getReturnValueAsString */
 /* RECON: missing 33:19182 dice::hfe::tool::_GLOBAL__N_Scene_Object_ToolObject_ModuleToolObject.cpp9uFuSa::ConsoleClass171::getObjectRangeAsString */
 /* RECON: missing 33:19202 dice::hfe::tool::_GLOBAL__N_Scene_Object_ToolObject_ModuleToolObject.cpp9uFuSa::ConsoleClass212::getObjectRange */
-/* RECON: missing 33:19267 dice::hfe::tool::_GLOBAL__N_Scene_Object_ToolObject_ModuleToolObject.cpp9uFuSa::ConsoleClass204::objectHasRange */
 /* RECON: missing 33:19319 dice::hfe::tool::_GLOBAL__N_Scene_Object_ToolObject_ModuleToolObject.cpp9uFuSa::ConsoleClass192::~ConsoleClass192 */
 /* RECON: missing 33:19395 dice::hfe::tool::_GLOBAL__N_Scene_Object_ToolObject_ModuleToolObject.cpp9uFuSa::ConsoleClass157::~ConsoleClass157 */
 /* RECON: missing 33:19400 dice::hfe::tool::_GLOBAL__N_Scene_Object_ToolObject_ModuleToolObject.cpp9uFuSa::ConsoleClass222::isObjectActive */
@@ -781,7 +405,6 @@ ConsoleObjectList& toolObjectConsoleObjects()
 /* RECON: missing 33:21381 dice::hfe::tool::_GLOBAL__N_Scene_Object_ToolObject_ModuleToolObject.cpp9uFuSa::ConsoleClass180::~ConsoleClass180 */
 /* RECON: missing 33:21405 dice::hfe::tool::_GLOBAL__N_Scene_Object_ToolObject_ModuleToolObject.cpp9uFuSa::ConsoleClass212::~ConsoleClass212 */
 /* RECON: missing 33:21536 dice::hfe::tool::_GLOBAL__N_Scene_Object_ToolObject_ModuleToolObject.cpp9uFuSa::ConsoleClass225::getObjectRangeAsString */
-/* RECON: missing 33:21554 dice::hfe::tool::_GLOBAL__N_Scene_Object_ToolObject_ModuleToolObject.cpp9uFuSa::ConsoleClass204::checkObjectRange */
 /* RECON: missing 33:21608 dice::hfe::tool::_GLOBAL__N_Scene_Object_ToolObject_ModuleToolObject.cpp9uFuSa::ConsoleClass154::checkObjectRange */
 /* RECON: missing 33:21746 dice::hfe::tool::_GLOBAL__N_Scene_Object_ToolObject_ModuleToolObject.cpp9uFuSa::ConsoleClass221::checkObjectRange */
 /* RECON: missing 33:21851 dice::hfe::tool::_GLOBAL__N_Scene_Object_ToolObject_ModuleToolObject.cpp9uFuSa::ConsoleClass134::objectHasRange */
@@ -792,7 +415,6 @@ ConsoleObjectList& toolObjectConsoleObjects()
 /* RECON: missing 33:21992 dice::hfe::tool::_GLOBAL__N_Scene_Object_ToolObject_ModuleToolObject.cpp9uFuSa::ConsoleClass219::~ConsoleClass219 */
 /* RECON: missing 33:22007 dice::hfe::tool::_GLOBAL__N_Scene_Object_ToolObject_ModuleToolObject.cpp9uFuSa::ConsoleClass138::setArgFromString */
 /* RECON: missing 33:22081 dice::hfe::tool::_GLOBAL__N_Scene_Object_ToolObject_ModuleToolObject.cpp9uFuSa::ConsoleClass216::~ConsoleClass216 */
-/* RECON: missing 33:22098 dice::hfe::tool::_GLOBAL__N_Scene_Object_ToolObject_ModuleToolObject.cpp9uFuSa::ConsoleClass227::getObjectRangeAsString */
 /* RECON: missing 33:22123 dice::hfe::tool::_GLOBAL__N_Scene_Object_ToolObject_ModuleToolObject.cpp9uFuSa::ConsoleClass219::isObjectActive */
 /* RECON: missing 33:22263 dice::hfe::tool::_GLOBAL__N_Scene_Object_ToolObject_ModuleToolObject.cpp9uFuSa::ConsoleClass177::checkObjectRange */
 /* RECON: missing 33:22388 dice::hfe::tool::_GLOBAL__N_Scene_Object_ToolObject_ModuleToolObject.cpp9uFuSa::ConsoleClass142::isObjectActive */
@@ -852,7 +474,6 @@ ConsoleObjectList& toolObjectConsoleObjects()
 /* RECON: missing 33:25418 dice::hfe::tool::_GLOBAL__N_Scene_Object_ToolObject_ModuleToolObject.cpp9uFuSa::ConsoleClass172::~ConsoleClass172 */
 /* RECON: missing 33:25570 dice::hfe::tool::_GLOBAL__N_Scene_Object_ToolObject_ModuleToolObject.cpp9uFuSa::ConsoleClass194::getObjectRangeAsString */
 /* RECON: missing 33:25950 dice::hfe::tool::_GLOBAL__N_Scene_Object_ToolObject_ModuleToolObject.cpp9uFuSa::ConsoleClass153::executeObjectMethod */
-/* RECON: missing 33:26000 dice::hfe::tool::_GLOBAL__N_Scene_Object_ToolObject_ModuleToolObject.cpp9uFuSa::ConsoleClass204::setArgFromString */
 /* RECON: missing 33:26297 dice::hfe::tool::_GLOBAL__N_Scene_Object_ToolObject_ModuleToolObject.cpp9uFuSa::ConsoleClass150::~ConsoleClass150 */
 /* RECON: missing 33:26298 dice::hfe::tool::_GLOBAL__N_Scene_Object_ToolObject_ModuleToolObject.cpp9uFuSa::ConsoleClass140::isObjectActive */
 /* RECON: missing 33:26422 dice::hfe::tool::_GLOBAL__N_Scene_Object_ToolObject_ModuleToolObject.cpp9uFuSa::ConsoleClass226::getObjectRangeAsString */
@@ -965,12 +586,10 @@ ConsoleObjectList& toolObjectConsoleObjects()
 /* RECON: missing 33:34906 dice::hfe::tool::_GLOBAL__N_Scene_Object_ToolObject_ModuleToolObject.cpp9uFuSa::ConsoleClass223::getObjectRange */
 /* RECON: missing 33:34936 dice::hfe::tool::_GLOBAL__N_Scene_Object_ToolObject_ModuleToolObject.cpp9uFuSa::ConsoleClass178::getObjectRangeAsString */
 /* RECON: missing 33:34956 dice::hfe::tool::_GLOBAL__N_Scene_Object_ToolObject_ModuleToolObject.cpp9uFuSa::ConsoleClass199::objectHasRange */
-/* RECON: missing 33:34978 dice::hfe::tool::_GLOBAL__N_Scene_Object_ToolObject_ModuleToolObject.cpp9uFuSa::ConsoleClass227::~ConsoleClass227 */
 /* RECON: missing 33:34985 dice::hfe::tool::_GLOBAL__N_Scene_Object_ToolObject_ModuleToolObject.cpp9uFuSa::ConsoleClass145::objectHasRange */
 /* RECON: missing 33:35151 dice::hfe::tool::_GLOBAL__N_Scene_Object_ToolObject_ModuleToolObject.cpp9uFuSa::ConsoleClass145::~ConsoleClass145 */
 /* RECON: missing 33:35163 dice::hfe::tool::_GLOBAL__N_Scene_Object_ToolObject_ModuleToolObject.cpp9uFuSa::ConsoleClass187::~ConsoleClass187 */
 /* RECON: missing 33:35298 dice::hfe::tool::_GLOBAL__N_Scene_Object_ToolObject_ModuleToolObject.cpp9uFuSa::ConsoleClass190::getObjectRange */
-/* RECON: missing 33:35384 dice::hfe::tool::_GLOBAL__N_Scene_Object_ToolObject_ModuleToolObject.cpp9uFuSa::ConsoleClass204::~ConsoleClass204 */
 /* RECON: missing 33:35386 dice::hfe::tool::_GLOBAL__N_Scene_Object_ToolObject_ModuleToolObject.cpp9uFuSa::ConsoleClass201::isObjectActive */
 /* RECON: missing 33:35388 dice::hfe::tool::_GLOBAL__N_Scene_Object_ToolObject_ModuleToolObject.cpp9uFuSa::ConsoleClass125::getObjectRangeAsString */
 /* RECON: missing 33:35501 dice::hfe::tool::_GLOBAL__N_Scene_Object_ToolObject_ModuleToolObject.cpp9uFuSa::ConsoleClass182::checkObjectRange */
@@ -994,7 +613,6 @@ ConsoleObjectList& toolObjectConsoleObjects()
 /* RECON: missing 33:36721 dice::hfe::tool::_GLOBAL__N_Scene_Object_ToolObject_ModuleToolObject.cpp9uFuSa::ConsoleClass172::setArgFromString */
 /* RECON: missing 33:36961 dice::hfe::tool::_GLOBAL__N_Scene_Object_ToolObject_ModuleToolObject.cpp9uFuSa::ConsoleClass156::objectHasRange */
 /* RECON: missing 33:36997 dice::hfe::tool::ModuleToolObject::getRef */
-/* RECON: missing 33:36999 dice::hfe::tool::_GLOBAL__N_Scene_Object_ToolObject_ModuleToolObject.cpp9uFuSa::ConsoleClass227::objectHasRange */
 /* RECON: missing 33:37217 dice::hfe::tool::_GLOBAL__N_Scene_Object_ToolObject_ModuleToolObject.cpp9uFuSa::ConsoleClass161::setArgFromString */
 /* RECON: missing 33:37271 dice::hfe::tool::_GLOBAL__N_Scene_Object_ToolObject_ModuleToolObject.cpp9uFuSa::ConsoleClass216::getObjectRangeAsString */
 /* RECON: missing 33:37312 dice::hfe::tool::_GLOBAL__N_Scene_Object_ToolObject_ModuleToolObject.cpp9uFuSa::ConsoleClass131::isObjectActive */
@@ -1014,7 +632,6 @@ ConsoleObjectList& toolObjectConsoleObjects()
 /* RECON: missing 33:38510 dice::hfe::tool::_GLOBAL__N_Scene_Object_ToolObject_ModuleToolObject.cpp9uFuSa::ConsoleClass143::getReturnValueAsString */
 /* RECON: missing 33:38559 dice::hfe::tool::_GLOBAL__N_Scene_Object_ToolObject_ModuleToolObject.cpp9uFuSa::ConsoleClass160::getReturnValueAsString */
 /* RECON: missing 33:38830 dice::hfe::tool::_GLOBAL__N_Scene_Object_ToolObject_ModuleToolObject.cpp9uFuSa::ConsoleClass180::getReturnValueAsString */
-/* RECON: missing 33:38889 dice::hfe::tool::_GLOBAL__N_Scene_Object_ToolObject_ModuleToolObject.cpp9uFuSa::ConsoleClass204::getReturnValueAsString */
 /* RECON: missing 33:39014 dice::hfe::tool::_GLOBAL__N_Scene_Object_ToolObject_ModuleToolObject.cpp9uFuSa::ConsoleClass226::~ConsoleClass226 */
 /* RECON: missing 33:39021 dice::hfe::tool::_GLOBAL__N_Scene_Object_ToolObject_ModuleToolObject.cpp9uFuSa::ConsoleClass183::~ConsoleClass183 */
 /* RECON: missing 33:39075 dice::hfe::tool::_GLOBAL__N_Scene_Object_ToolObject_ModuleToolObject.cpp9uFuSa::ConsoleClass155::~ConsoleClass155 */
@@ -1075,7 +692,6 @@ ConsoleObjectList& toolObjectConsoleObjects()
 /* RECON: missing 33:43599 dice::hfe::tool::_GLOBAL__N_Scene_Object_ToolObject_ModuleToolObject.cpp9uFuSa::ConsoleClass172::getReturnValueAsString */
 /* RECON: missing 33:43689 dice::hfe::tool::_GLOBAL__N_Scene_Object_ToolObject_ModuleToolObject.cpp9uFuSa::ConsoleClass140::executeObjectMethod */
 /* RECON: missing 33:43879 dice::hfe::tool::_GLOBAL__N_Scene_Object_ToolObject_ModuleToolObject.cpp9uFuSa::ConsoleClass145::getObjectRange */
-/* RECON: missing 33:43900 dice::hfe::tool::_GLOBAL__N_Scene_Object_ToolObject_ModuleToolObject.cpp9uFuSa::ConsoleClass227::getObjectRange */
 /* RECON: missing 33:43960 dice::hfe::tool::_GLOBAL__N_Scene_Object_ToolObject_ModuleToolObject.cpp9uFuSa::ConsoleClass226::setArgFromString */
 /* RECON: missing 33:43992 dice::hfe::tool::_GLOBAL__N_Scene_Object_ToolObject_ModuleToolObject.cpp9uFuSa::ConsoleClass144::executeObjectMethod */
 /* RECON: missing 33:44429 dice::hfe::tool::_GLOBAL__N_Scene_Object_ToolObject_ModuleToolObject.cpp9uFuSa::ConsoleClass140::getReturnValueAsString */
@@ -1093,7 +709,6 @@ ConsoleObjectList& toolObjectConsoleObjects()
 /* RECON: missing 33:45216 dice::hfe::tool::_GLOBAL__N_Scene_Object_ToolObject_ModuleToolObject.cpp9uFuSa::ConsoleClass180::executeObjectMethod */
 /* RECON: missing 33:45217 dice::hfe::tool::_GLOBAL__N_Scene_Object_ToolObject_ModuleToolObject.cpp9uFuSa::ConsoleClass194::objectHasRange */
 /* RECON: missing 33:45235 dice::hfe::tool::_GLOBAL__N_Scene_Object_ToolObject_ModuleToolObject.cpp9uFuSa::ConsoleClass157::~ConsoleClass157 */
-/* RECON: missing 33:45401 dice::hfe::tool::_GLOBAL__N_Scene_Object_ToolObject_ModuleToolObject.cpp9uFuSa::ConsoleClass204::~ConsoleClass204 */
 /* RECON: missing 33:45456 dice::hfe::tool::_GLOBAL__N_Scene_Object_ToolObject_ModuleToolObject.cpp9uFuSa::ConsoleClass217::getObjectRange */
 /* RECON: missing 33:45680 dice::hfe::tool::_GLOBAL__N_Scene_Object_ToolObject_ModuleToolObject.cpp9uFuSa::ConsoleClass211::getObjectRangeAsString */
 /* RECON: missing 33:45862 dice::hfe::tool::_GLOBAL__N_Scene_Object_ToolObject_ModuleToolObject.cpp9uFuSa::ConsoleClass203::isObjectActive */
@@ -1124,7 +739,6 @@ ConsoleObjectList& toolObjectConsoleObjects()
 /* RECON: missing 33:48015 dice::hfe::tool::_GLOBAL__N_Scene_Object_ToolObject_ModuleToolObject.cpp9uFuSa::ConsoleClass153::getObjectRangeAsString */
 /* RECON: missing 33:48152 dice::hfe::tool::_GLOBAL__N_Scene_Object_ToolObject_ModuleToolObject.cpp9uFuSa::ConsoleClass195::checkObjectRange */
 /* RECON: missing 33:48203 dice::hfe::tool::_GLOBAL__N_Scene_Object_ToolObject_ModuleToolObject.cpp9uFuSa::ConsoleClass211::getObjectRange */
-/* RECON: missing 33:48211 dice::hfe::tool::_GLOBAL__N_Scene_Object_ToolObject_ModuleToolObject.cpp9uFuSa::ConsoleClass227::setArgFromString */
 /* RECON: missing 33:48258 dice::hfe::tool::_GLOBAL__N_Scene_Object_ToolObject_ModuleToolObject.cpp9uFuSa::ConsoleClass219::getObjectRange */
 /* RECON: missing 33:48298 dice::hfe::tool::_GLOBAL__N_Scene_Object_ToolObject_ModuleToolObject.cpp9uFuSa::ConsoleClass182::~ConsoleClass182 */
 /* RECON: missing 33:48505 dice::hfe::tool::_GLOBAL__N_Scene_Object_ToolObject_ModuleToolObject.cpp9uFuSa::ConsoleClass226::~ConsoleClass226 */
@@ -1224,7 +838,6 @@ ConsoleObjectList& toolObjectConsoleObjects()
 /* RECON: missing 33:54647 dice::hfe::tool::_GLOBAL__N_Scene_Object_ToolObject_ModuleToolObject.cpp9uFuSa::ConsoleClass216::checkObjectRange */
 /* RECON: missing 33:54686 dice::hfe::tool::_GLOBAL__N_Scene_Object_ToolObject_ModuleToolObject.cpp9uFuSa::ConsoleClass138::getObjectRange */
 /* RECON: missing 33:54710 dice::hfe::tool::_GLOBAL__N_Scene_Object_ToolObject_ModuleToolObject.cpp9uFuSa::ConsoleClass202::~ConsoleClass202 */
-/* RECON: missing 33:54716 dice::hfe::tool::_GLOBAL__N_Scene_Object_ToolObject_ModuleToolObject.cpp9uFuSa::ConsoleClass227::getReturnValueAsString */
 /* RECON: missing 33:54736 dice::hfe::tool::_GLOBAL__N_Scene_Object_ToolObject_ModuleToolObject.cpp9uFuSa::ConsoleClass226::checkObjectRange */
 /* RECON: missing 33:54903 dice::hfe::tool::_GLOBAL__N_Scene_Object_ToolObject_ModuleToolObject.cpp9uFuSa::ConsoleClass223::checkObjectRange */
 /* RECON: missing 33:55063 dice::hfe::tool::_GLOBAL__N_Scene_Object_ToolObject_ModuleToolObject.cpp9uFuSa::ConsoleClass138::~ConsoleClass138 */
@@ -1292,8 +905,6 @@ ConsoleObjectList& toolObjectConsoleObjects()
 /* RECON: missing 33:60210 dice::hfe::tool::_GLOBAL__N_Scene_Object_ToolObject_ModuleToolObject.cpp9uFuSa::ConsoleClass152::~ConsoleClass152 */
 /* RECON: missing 33:60293 dice::hfe::tool::_GLOBAL__N_Scene_Object_ToolObject_ModuleToolObject.cpp9uFuSa::ConsoleClass220::setArgFromString */
 /* RECON: missing 33:60492 dice::hfe::tool::_GLOBAL__N_Scene_Object_ToolObject_ModuleToolObject.cpp9uFuSa::ConsoleClass222::setArgFromString */
-/* RECON: missing 33:60697 dice::hfe::tool::_GLOBAL__N_Scene_Object_ToolObject_ModuleToolObject.cpp9uFuSa::ConsoleClass204::getObjectRange */
-/* RECON: missing 33:60711 dice::hfe::tool::_GLOBAL__N_Scene_Object_ToolObject_ModuleToolObject.cpp9uFuSa::ConsoleClass204::getObjectRangeAsString */
 /* RECON: missing 33:60772 dice::hfe::tool::_GLOBAL__N_Scene_Object_ToolObject_ModuleToolObject.cpp9uFuSa::ConsoleClass172::objectHasRange */
 /* RECON: missing 33:60784 dice::hfe::tool::_GLOBAL__N_Scene_Object_ToolObject_ModuleToolObject.cpp9uFuSa::ConsoleClass206::objectHasRange */
 /* RECON: missing 33:60865 dice::hfe::tool::_GLOBAL__N_Scene_Object_ToolObject_ModuleToolObject.cpp9uFuSa::ConsoleClass178::setArgFromString */
@@ -1358,7 +969,6 @@ ConsoleObjectList& toolObjectConsoleObjects()
 /* RECON: missing 33:66224 dice::hfe::tool::_GLOBAL__N_Scene_Object_ToolObject_ModuleToolObject.cpp9uFuSa::ConsoleClass156::executeObjectMethod */
 /* RECON: missing 33:66290 dice::hfe::tool::_GLOBAL__N_Scene_Object_ToolObject_ModuleToolObject.cpp9uFuSa::ConsoleClass145::getObjectRangeAsString */
 /* RECON: missing 33:66295 dice::hfe::tool::_GLOBAL__N_Scene_Object_ToolObject_ModuleToolObject.cpp9uFuSa::ConsoleClass135::setArgFromString */
-/* RECON: missing 33:66331 dice::hfe::tool::_GLOBAL__N_Scene_Object_ToolObject_ModuleToolObject.cpp9uFuSa::ConsoleClass227::checkObjectRange */
 /* RECON: missing 33:66401 dice::hfe::tool::_GLOBAL__N_Scene_Object_ToolObject_ModuleToolObject.cpp9uFuSa::ConsoleClass182::objectHasRange */
 /* RECON: missing 33:66541 dice::hfe::tool::_GLOBAL__N_Scene_Object_ToolObject_ModuleToolObject.cpp9uFuSa::ConsoleClass179::objectHasRange */
 /* RECON: missing 33:66637 dice::hfe::tool::_GLOBAL__N_Scene_Object_ToolObject_ModuleToolObject.cpp9uFuSa::ConsoleClass190::executeObjectMethod */

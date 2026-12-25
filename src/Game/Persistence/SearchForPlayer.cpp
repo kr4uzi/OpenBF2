@@ -32,8 +32,8 @@ void* SearchForPlayer::queryInterface(unsigned int iid) const
 }
  
  
-std::string encodeString(const std::string& text)
-/* RECON: unverified 33:2917 */ {
+static std::string encodeString(const std::string& text)
+/* RECON: different 33:2917 */ {
     std::string result;
     for (unsigned int i = 0; i < text.size(); ++i)
     {

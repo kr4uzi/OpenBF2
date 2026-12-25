@@ -1,0 +1,9 @@
+{
+  "edits": [
+    {
+      "new": "    void append (const char *str, int len );\n",
+      "old": "    void append (const char *str, size_t len );\n"
+    }
+  ],
+  "version": 1
+}

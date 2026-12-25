@@ -1,4 +1,4 @@
-/* RECON: partial */ #line 1 "Game/Objects/IAnimatedBundle.h"
+#line 1 "Game/Objects/IAnimatedBundle.h"
  
  
 
@@ -19,8 +19,6 @@ public:
     virtual void  setActiveAnimationSystem(int index) = 0;    
     virtual void* getActiveAnimationSystem() = 0;             
 
-protected:
-    ~IAnimatedBundle() /* RECON: unverified */ {}
 };
 
 }  

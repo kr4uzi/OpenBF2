@@ -1,0 +1,33 @@
+{
+  "edits": [
+    {
+      "new": "asinf\n#else\nstd::asin\n#endif\n(static_cast<double>(clampSine(\n        (b[2] * static_cast<double>(c[10]) + b[1] * static_cast<double>(c[9])) +\n",
+      "old": "bf2x87::libAsinf  \n#else\nstd::asin\n#endif\n(static_cast<double>(clampSine(\n        (b[2] * static_cast<double>(c[10]) + b[1] * static_cast<double>(c[9])) +\n"
+    },
+    {
+      "new": "asinf\n#else\nstd::asin\n#endif\n(static_cast<double>(clampSine((b[6] * z + b[5] * y) + b[4] * x)));\n",
+      "old": "bf2x87::libAsinf  \n#else\nstd::asin\n#endif\n(static_cast<double>(clampSine((b[6] * z + b[5] * y) + b[4] * x)));\n"
+    },
+    {
+      "new": "        const double arcsine =\n#endif\n#if DEDICATED && !defined(_MSC_VER)\nasinf\n#else\nstd::asin\n#endif\n(static_cast<double>(clampSine((b[0] * x + b[2] * z) + b[1] * y)));\n",
+      "old": "        const double arcsine =\n#endif\n#if DEDICATED && !defined(_MSC_VER)\nbf2x87::libAsinf  \n#else\nstd::asin\n#endif\n(static_cast<double>(clampSine((b[0] * x + b[2] * z) + b[1] * y)));\n"
+    },
+    {
+      "new": "    const double z = direction.z;\n#if DEDICATED && !defined(_MSC_VER)\n    const CameraAngle arcsine =\n#else\n    const double arcsine =\n#endif\n#if DEDICATED && !defined(_MSC_VER)\nasinf\n",
+      "old": "    const double z = direction.z;\n#if DEDICATED && !defined(_MSC_VER)\n    const CameraAngle arcsine =\n#else\n    const double arcsine =\n#endif\n#if DEDICATED && !defined(_MSC_VER)\nbf2x87::libAsinf  \n"
+    },
+    {
+      "new": "asinf\n#else\nstd::asin\n#endif\n(static_cast<double>(clampSine(\n        (b[6] * static_cast<double>(direction.z) + b[5] * static_cast<double>(direction.y)) +\n",
+      "old": "bf2x87::libAsinf  \n#else\nstd::asin\n#endif\n(static_cast<double>(clampSine(\n        (b[6] * static_cast<double>(direction.z) + b[5] * static_cast<double>(direction.y)) +\n"
+    },
+    {
+      "new": "asinf\n#else\nstd::asin\n#endif\n(static_cast<double>(clampSine((t[6] * z + t[5] * y) + t[4] * x)));\n",
+      "old": "bf2x87::libAsinf  \n#else\nstd::asin\n#endif\n(static_cast<double>(clampSine((t[6] * z + t[5] * y) + t[4] * x)));\n"
+    },
+    {
+      "new": "asinf\n#else\nstd::asin\n#endif\n(static_cast<double>(clampSine((t[2] * z + t[1] * y) + t[0] * x)));\n",
+      "old": "bf2x87::libAsinf  \n#else\nstd::asin\n#endif\n(static_cast<double>(clampSine((t[2] * z + t[1] * y) + t[0] * x)));\n"
+    }
+  ],
+  "version": 1
+}

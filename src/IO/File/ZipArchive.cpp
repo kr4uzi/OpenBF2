@@ -467,7 +467,7 @@ ZipReadStream::ZipReadStream(const ZipReadStream& other)
 
  
 ZipReadStream::~ZipReadStream()
-/* RECON: different 33:50294 33:53503 */ {
+{
     m_archive->closeFileHandle(m_handle);
     m_archive->release();
 }
