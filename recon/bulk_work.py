@@ -14,7 +14,8 @@ import time
 import uuid
 
 from match import ELF, Unusable
-from . import auto_advance, build, bulk, bulk_convert, bulk_counters, bulk_lines, bulk_listing, http_chat, usage, workers
+from . import (auto_advance, build, bulk, bulk_convert, bulk_counters, bulk_lines, bulk_listing, chat, http_batch,
+               http_chat, remote, usage, workers)
 from .config import ReconError
 from .output import status as log
 from .util import atomic_json, digest
@@ -54,8 +55,15 @@ FILE_LIMIT = 40000
 ATTEMPTS = 3
 # A pass waits for its slowest request. Replies of this size arrive well within this many seconds.
 REPLY_SECONDS = 300
+# Reasons of a request that no model took: the first ends by itself, the second ends the round.
+PAUSED = 'model route paused'
+STOPPED = 'worker interrupted'
 # A cut connection loses its answer but can still be charged, so only a few wait at the same time.
 OPEN_REQUESTS = 6
+# A batch needs no open connection, so its round can be larger. All its answers are tried before the next one.
+BATCH_JOBS = 96
+# A round over open connections keeps the size of a pass without batches.
+OPEN_JOBS = 24
 # Instances of library templates follow from the types they are used with. No project line defines them.
 _LIBRARY = re.compile(r'_ZNK?S[tabsiod]|_ZNK?9__gnu_cxx|_ZSt')
 
@@ -167,8 +175,10 @@ class Planner:
             return False
         return len(rows) < 4*ATTEMPTS and sum(r['stamp'] == stamp for r in rows) < ATTEMPTS
 
-    def note(self, target, stamp, outcome, answer='', final=False):
+    def note(self, target, stamp, outcome, answer='', final=False, request=None):
         row = dict(stamp=stamp, outcome=outcome[:600], answer=answer[:4000], **(dict(final=True) if final else {}))
+        if request:
+            row['request'] = request
         self.history.setdefault(target, []).append(row)
         atomic_json(self.path, self.history)
 
@@ -382,12 +392,16 @@ def recover(config):
     """Account for answers received before an interruption. The key's policy decides about unknown deliveries."""
     base = config.root/JOBS
     with usage.accounting:
+        held = usage.batch_holds(config)
         recorded = {r['id'] for r in usage.rows(config)}
         for path in base.glob('bulk-*/request.json'):
             if path.parent.name+'/0' in recorded:
                 continue
             data = json.loads(path.read_bytes())
             saved = path.parent/'answer.json'
+            if 'chat_pending' in data and path.parent.name in held:
+                # The open batch still delivers this answer.
+                continue
             if 'chat_pending' in data:
                 pending, reply = data['chat_pending'], None
                 if saved.is_file():
@@ -395,6 +409,9 @@ def recover(config):
                     if answer['receipt'] == pending['receipt']:
                         reply = answer['reply']
                 received = reply is not None
+                if not received and 'key_name' not in data['runs'][0]:
+                    # A command request has no key and no cost. It counts as started on its day.
+                    received, reply = True, dict(status='interrupted', tokens=None)
                 if not received:
                     # The process ended while the request ran. No other process can own it.
                     lost = dict(status='interrupted', key_name=data['runs'][0]['key_name'], tokens=None, cost=None)
@@ -406,8 +423,65 @@ def recover(config):
 
 
 def ask(config, tier, text):
-    """One accounted request. Return (answer, None) or (None, reason)."""
-    name = config.data['tiers'][tier]['models'][0]
+    """One accounted request to the first model of the tier that takes one now. Return (answer, None) or (None, reason)."""
+    models = config.data['models']
+    refused = []
+    for name in config.data['tiers'][tier]['models']:
+        route = _command if models[name].get('transport', 'http') == 'command' else _http
+        answer, reason, final = route(config, tier, name, text)
+        if final:
+            return answer, reason
+        refused.append(reason)
+    # A pause and the bound of a day end by themselves, so the round waits for them.
+    return None, PAUSED if PAUSED in refused else refused[0]
+
+
+def _command(config, tier, name, text):
+    """The request through the command of a text model: no key and no cost, counted on the day it starts.
+
+    The third value says whether the request is settled. Otherwise the next model of the tier can take it.
+    """
+    settings = config.data['models'][name]
+    workers.resolved(config, name, config.root)
+    path = build.tree_path(config.root, JOBS+'/bulk-'+uuid.uuid4().hex)
+    with usage.reservation(config, path) as slot:
+        with usage.accounting:
+            reason = usage.budget_reason(config, name)
+            if reason == STOPPED:
+                return None, reason, True
+            if reason or workers.scheduling(config)['pauses'].get(name, {}).get('until', 0) > time.time():
+                return None, PAUSED, False
+            data = dict(tier=tier, trial=False, runs=[])
+            reserve = usage.check_capacity(config, path, data, name, [])
+            started = time.time()
+            run = dict(model=name, model_value=settings['model'], kind='chat', started=started, day=usage.day(started),
+                       status='running', functions=[], exact_functions=0, seconds=0)
+            pending = dict(run=0, receipt=uuid.uuid4().hex)
+            data.update(chat_pending=pending, runs=[run])
+            # Open, the request counts toward the bound of its day. It is recorded once its command starts.
+            slot.start(pending, run, reserve)
+
+        def begin():
+            atomic_json(path/'request.json', data)
+
+        def save(reply):
+            atomic_json(path/'answer.json', dict(receipt=pending['receipt'], reply=reply))
+        result, interrupted = chat.command(config, name, SYSTEM+'\n\n'+text, begin=begin, receive=save)
+        with usage.accounting:
+            if result['status'] == 'budget' and result.get('sends') == 0:
+                # No command was started, so nothing was recorded: the model was paused meanwhile, or the work is ending.
+                paused = result['reason'] != STOPPED
+                return None, PAUSED if paused else STOPPED, not paused
+            _settle(config, path, data, result)
+        if interrupted:
+            raise interrupted
+    if result['status'] != 'completed':
+        return None, 'response '+result['status'], True
+    return result['answer'], None, True
+
+
+def _http(config, tier, name, text):
+    """The request through the HTTP endpoint of a text model, within the spending rules of its key."""
     settings = config.data['models'][name]
     workers.resolved(config, name, config.root)
     path = build.tree_path(config.root, JOBS+'/bulk-'+uuid.uuid4().hex)
@@ -415,9 +489,9 @@ def ask(config, tier, text):
     with usage.reservation(config, path) as slot:
         with usage.accounting:
             if reason := usage.budget_reason(config, name, reserve=hold):
-                return None, reason
+                return None, reason, reason == STOPPED
             if workers.scheduling(config)['pauses'].get(name, {}).get('until', 0) > time.time():
-                return None, 'model route paused'
+                return None, PAUSED, False
             data = dict(tier=tier, trial=False, runs=[])
             reserve = usage.check_capacity(config, path, data, name, [])
             run = dict(model=name, model_value=settings['model'], kind='chat', started=time.time(),
@@ -436,10 +510,10 @@ def ask(config, tier, text):
             raise interrupted
     if result.get('status') == 'truncated':
         # Paid for and unusable. It consumes an attempt like any other rejected reply.
-        return '', None
+        return '', None, True
     if result.get('status') != 'completed':
-        return None, 'response '+str(result.get('status'))
-    return result['answer'], None
+        return None, 'response '+str(result.get('status')), True
+    return result['answer'], None, True
 
 
 # --- evaluation --------------------------------------------------------------------------------
@@ -494,8 +568,120 @@ def _views(config):
     return view
 
 
+def _targets(job):
+    """[(target, stamp)] whose attempts a job consumes."""
+    return ([(job['target'], job['stamp'])] if job['kind'] == 'build' else
+            [('match:'+r[1], r[5]) for r in job['functions']])
+
+
+def _current(planner, job):
+    """The part of an earlier job which the corpus still contains, or None."""
+    snapshot = planner.snapshot
+    if job['kind'] == 'build':
+        units = [k for k in job['units'] if snapshot.builds.get(k, {}).get('status') == 'failed']
+        return dict(job, units=units) if units else None
+    known = {r[0] for r in snapshot.scores.get(job['unit'], ())}
+    functions = [r for r in job['functions'] if r[1] in known]
+    return dict(job, functions=functions) if functions else None
+
+
+class Round:
+    """Answers of one pass. Each one is tried in isolation, then the survivors pass the gate together."""
+
+    def __init__(self, config, planner, before):
+        self.config, self.planner, self.before = config, planner, before
+        self.lock, self.proposals = threading.Lock(), []
+        self.result = dict(status='idle', jobs=0, accepted=0, remaining=0,
+                           functions_exact=before['functions_exact'], code_bytes_exact=before['code_bytes_exact'],
+                           gained_bytes=0)
+
+    def reject(self, job, detail, answer='', request=None):
+        for target, stamp in _targets(job):
+            self.planner.note(target, stamp, detail, answer, request=request)
+
+    def evaluate(self, number, job, answer, request=None):
+        with self.lock:
+            self.result['jobs'] += 1
+        changes = parse(answer)
+        try:
+            good, detail = (judge(self.planner, job, changes, bulk.folder(self.config, f'trial/{number}'))
+                            if changes else (False, 'no replacement in the reply' if answer else
+                                          'the reply exceeded the output limit, send fewer and smaller blocks'))
+        except (ReconError, Unusable) as error:
+            if 'build_host' in str(error):
+                raise
+            good, detail = False, str(error)[:400]
+        with self.lock:
+            log('Bulk job', job['target'][:90], 'improved' if good else 'rejected', detail[:140], flush=True)
+            if good:
+                self.proposals.append((job['value'], dict(id=number, changes=changes), job, answer, request))
+            else:
+                self.reject(job, detail, answer, request)
+
+    def accept(self):
+        self.proposals.sort(key=lambda p: -p[0])
+        accepted, rejected = bulk.accept(self.planner.snapshot, [p[1] for p in self.proposals])
+        for _, item, job, answer, request in self.proposals:
+            if item['id'] in rejected:
+                self.reject(job, rejected[item['id']], answer, request)
+        self.result.update(accepted=len(accepted),
+                           status='progress' if accepted else 'measured' if self.result['jobs'] else 'idle')
+
+    def measure(self):
+        if self.result['accepted']:
+            _, after = bulk.measure(self.config)
+            self.result.update(functions_exact=after['functions_exact'], code_bytes_exact=after['code_bytes_exact'],
+                               gained_bytes=after['code_bytes_exact']-self.before['code_bytes_exact'])
+
+
+def _stopped(config):
+    """The pause marker or the caller ends the pass."""
+    cancelled = getattr(config, 'automatic_cancelled', None)
+    return auto_advance._paused(config) or cancelled is not None and cancelled.is_set()
+
+
+def _conclude(config, result, stop):
+    """stop: reasons why requests got no answer."""
+    if stop:
+        result['reason'] = stop[0]
+        if not result['jobs'] and re.search('spending|^the service refuses', stop[0]):
+            # Work remains, but the accounting or the service admits no request. Only the operator can change that.
+            result['status'] = 'unfunded'
+        elif not result['jobs'] and re.match(
+                r'model route paused|response (?:limited|failed|timeout)|batch still open', stop[0]):
+            # A rate limit ends by itself. Spending limits and cutoffs do not.
+            result['status'] = 'waiting'
+            for _ in range(30):
+                if _stopped(config):
+                    break
+                time.sleep(2)
+    return result
+
+
+def _pool(config):
+    return ThreadPoolExecutor(max(1, min(OPEN_REQUESTS, config.parallel_jobs)))
+
+
+def _route(config, job):
+    return http_batch.route(config.data['models'][config.data['tiers'][job['tier']]['models'][0]])
+
+
+def _held(config, job):
+    """Every entry which a round would use for the tier of the job is paused or at its bound of the day.
+
+    A batch uses the first entry of its tier only.
+    """
+    names = config.data['tiers'][job['tier']]['models']
+    pauses = workers.scheduling(config)['pauses']
+    return all(pauses.get(name, {}).get('until', 0) > time.time() or usage.bound_reason(config, name)
+               for name in (names[:1] if _route(config, job) else names))
+
+
 def advance(config):
     """One bounded pass: measure, ask, try every reply in isolation, then gate the survivors together."""
+    if (config.root/usage.BATCH).is_file():
+        # An earlier pass was interrupted. Its answers come before new requests and need no new reservation.
+        return _receive(config)
     snapshot, before = bulk.measure(config)
     planner = Planner(snapshot)
     # Local corrections cost nothing, so they come before any request.
@@ -503,101 +689,156 @@ def advance(config):
         if not auto_advance._paused(config) and step.align(snapshot, planner):
             snapshot, before = bulk.measure(config)
             planner = Planner(snapshot)
-    result = dict(status='idle', jobs=0, accepted=0, remaining=0,
-                  functions_exact=before['functions_exact'], code_bytes_exact=before['code_bytes_exact'],
-                  gained_bytes=0)
+    current = Round(config, planner, before)
+    result = current.result
     remaining = getattr(config, 'automatic_remaining', None)
     count = remaining() if remaining else 0
     if count < 1 or auto_advance._paused(config):
         return result
     available = planner.select(10**6)
-    jobs, examined = [], 0
+    jobs, examined, route, held = [], 0, None, {}
     for job in available:
         if len(jobs) == count:
             break
+        if job['tier'] not in held:
+            held[job['tier']] = _held(config, job)
+        if held[job['tier']] or jobs and _route(config, job) != route:
+            # A held tier would send nothing, so its jobs leave their places to the other tiers. One round is one
+            # batch or a set of open connections. Other routes have their own rounds.
+            continue
         examined += 1
         job = planner.prune(job)
         if job:
             jobs.append(job)
+            if len(jobs) == 1:
+                route = _route(config, job)
+                count = min(count, BATCH_JOBS if route else OPEN_JOBS)
     result['remaining'] = len(available)-examined
-    if not jobs:
+    if not jobs and not any(held.values()):
         return result
     recover(config)
     view = _views(config)
     if not getattr(view, 'automatic_models', None):
         return dict(result, reason='no accounted parallel route')
-    lock, stop = threading.Lock(), []
-    proposals = []
+    if not jobs:
+        # Only held tiers have work. A pause and the bound of a day end by themselves.
+        return _conclude(config, result, [PAUSED])
+    return (_send_batch if route else _ask_all)(view, current, jobs)
+
+
+def _ask_all(view, current, jobs):
+    """One open connection for each job. Every answer is evaluated as soon as it arrives."""
+    config, planner, stop = current.config, current.planner, []
 
     def work(number, job):
-        if stop or auto_advance._paused(config):
+        # A paused route sent nothing, so the jobs of other tiers go on. Every other reason ends the round.
+        if stop and stop[0] != PAUSED or auto_advance._paused(config):
             view.automatic_cancelled.set()
             return
         try:
-            with lock:
+            with current.lock:
                 text = planner.prompt(job)
             if not config.reserve_automatic_job(dict(bulk=digest(text)), job['target']):
                 return
             answer, reason = ask(view, job['tier'], text)
         except (Unusable, UnicodeError, ValueError) as error:
-            answer, reason = None, 'packet: '+str(error)[:200]
-            planner_only = True
-        else:
-            planner_only = False
-        targets = ([(job['target'], job['stamp'])] if job['kind'] == 'build' else
-                   [('match:'+r[1], r[5]) for r in job['functions']])
-        if answer is None:
-            with lock:
-                if planner_only:
-                    for target, stamp in targets:
-                        planner.note(target, stamp, reason)
-                elif reason not in stop:
-                    stop.append(reason)
+            with current.lock:
+                current.reject(job, 'packet: '+str(error)[:200])
             return
-        with lock:
-            result['jobs'] += 1
-        changes = parse(answer)
-        try:
-            good, detail = (judge(planner, job, changes, bulk.folder(config, f'trial/{number}'))
-                            if changes else (False, 'no replacement in the reply' if answer else
-                                          'the reply exceeded the output limit, send fewer and smaller blocks'))
-        except (ReconError, Unusable) as error:
-            if 'build_host' in str(error):
-                raise
-            good, detail = False, str(error)[:400]
-        with lock:
-            log('Bulk job', job['target'][:90], 'improved' if good else 'rejected', detail[:140], flush=True)
-            if good:
-                proposals.append((job['value'], dict(id=number, changes=changes), targets, detail, answer))
-            else:
-                for target, stamp in targets:
-                    planner.note(target, stamp, detail, answer)
+        if answer is None:
+            with current.lock:
+                if reason not in stop:
+                    stop.append(reason)
+                    stop.sort(key=lambda r: r == PAUSED)
+            return
+        current.evaluate(number, job, answer)
 
-    with bulk.scoring(config), ThreadPoolExecutor(max(1, min(OPEN_REQUESTS, config.parallel_jobs))) as pool:
+    with bulk.scoring(config), _pool(config) as pool:
         for future in [pool.submit(work, n, job) for n, job in enumerate(jobs)]:
             future.result()
-        proposals.sort(key=lambda p: -p[0])
-        accepted, rejected = bulk.accept(snapshot, [p[1] for p in proposals])
-        for _, item, targets, detail, answer in proposals:
-            if item['id'] in rejected:
-                for target, stamp in targets:
-                    planner.note(target, stamp, rejected[item['id']], answer)
-        result['accepted'] = len(accepted)
-        if accepted:
-            _, after = bulk.measure(config)
-            result.update(functions_exact=after['functions_exact'], code_bytes_exact=after['code_bytes_exact'],
-                          gained_bytes=after['code_bytes_exact']-before['code_bytes_exact'])
-    result['status'] = 'progress' if accepted else 'measured' if result['jobs'] else 'idle'
-    if stop:
-        result['reason'] = stop[0]
-        if not result['jobs'] and 'spending' in stop[0]:
-            # Work remains, but the accounting admits no request. Only the operator can change that.
-            result['status'] = 'unfunded'
-        elif not result['jobs'] and re.match(r'model route paused|response (?:limited|failed|timeout)', stop[0]):
-            # A rate limit ends by itself. Spending limits and cutoffs do not.
-            result['status'] = 'waiting'
-            for _ in range(30):
-                if auto_advance._paused(config):
-                    break
-                time.sleep(2)
-    return result
+        current.accept()
+        current.measure()
+    return _conclude(config, current.result, stop)
+
+
+def _send_batch(view, current, jobs):
+    """One batch for all jobs which the spending limit admits."""
+    from . import bulk_batch
+    config, items = current.config, []
+    for job in jobs:
+        if _stopped(config):
+            return current.result
+        try:
+            text = current.planner.prompt(job)
+        except (Unusable, UnicodeError, ValueError) as error:
+            current.reject(job, 'packet: '+str(error)[:200])
+            continue
+        items.append(dict(model=config.data['tiers'][job['tier']]['models'][0], system=SYSTEM, text=text,
+                          tier=job['tier'], job=job))
+    if not items:
+        return current.result
+    opened, reason = bulk_batch.send(view, items, lambda item: config.reserve_automatic_job(
+        dict(bulk=digest(item['text'])), item['job']['target']))
+    if not opened:
+        return _conclude(config, current.result, [reason] if reason else [])
+    return dict(_receive(config), remaining=current.result['remaining'])
+
+
+def _receive(config):
+    """Wait for the open batch and evaluate its answers against the current corpus.
+
+    The record of the batch is removed after the last answer was used. An interruption before that repeats
+    only evaluations without a noted outcome.
+    """
+    from . import bulk_batch
+    remote.release(config)
+    if reason := bulk_batch.collect(config, lambda: _stopped(config)) or _stopped(config) and 'batch still open':
+        return _conclude(config, dict(status='idle', jobs=0, accepted=0, remaining=0, gained_bytes=0), [reason])
+    requests = bulk_batch.read(config)['requests']
+    snapshot, before = bulk.measure(config)
+    planner = Planner(snapshot)
+    current = Round(config, planner, before)
+    left, invalid, stop = [], [], []
+
+    def work(number, request):
+        if _stopped(config):
+            left.append(number)
+            return
+        original, identity = request['job'], request['id']
+        reply = bulk_batch.answer(config, request) or dict(status='lost')
+        with current.lock:
+            if any(row.get('request') == identity for target, _ in _targets(original)
+                   for row in planner.history.get(target, [])):
+                return
+            job = _current(planner, original)
+            if reply.get('service_error') == 'invalid_request_error':
+                invalid.append(reply['reason'])
+                current.result['jobs'] += 1
+                current.reject(original, 'the service rejected this request as invalid: '+reply['reason'],
+                               request=identity)
+                return
+            if reply['status'] not in ('completed', 'truncated'):
+                if reply.get('cost'):
+                    # Paid for and unusable. It consumes an attempt like any other rejected reply.
+                    current.reject(original, reply['reason'], request=identity)
+                stop.append(f'response failed: {reply["status"]}, {reply.get("reason", "no answer")}')
+                return
+            if not job:
+                current.result['jobs'] += 1
+                current.reject(original, 'the source changed before this reply arrived', reply['answer'], identity)
+                return
+        current.evaluate(number, job, reply['answer'], identity)
+
+    with bulk.scoring(config), _pool(config) as pool:
+        for future in [pool.submit(work, n, request) for n, request in enumerate(requests)]:
+            future.result()
+        if left:
+            return dict(current.result, status='waiting', reason='batch still open')
+        current.accept()
+        bulk_batch.close(config)
+        recover(config)
+        current.measure()
+    if len(invalid) == len(requests) > 1:
+        # A fault common to several requests lies in the settings. A single one can have a bad packet.
+        return dict(current.result, status='unfunded', reason='the service rejects every request: '+invalid[0])
+    return _conclude(config, current.result, stop)

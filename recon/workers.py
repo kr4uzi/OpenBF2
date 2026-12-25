@@ -38,8 +38,15 @@ MAX_ENTRIES = 10000
 # Cleanup has a separate safety envelope, including trees rejected by inspection.
 MAX_TMP_CLEANUP_DEPTH = 512
 MAX_PATTERN_BYTES = 1024
+# Members of a JSON answer, and the two local bounds of a command text route.
+JSON_KEYS = {'answer_key', 'error_key', 'tokens_keys'}
+ROUTE_BOUNDS = dict(parallel=12, daily_requests=100000)
 MODEL_KEYS = {'kind', 'argv', 'time_limit', 'enabled', 'efforts', 'model', 'effort',
-              'limit_pattern', 'tokens_pattern', 'transport', 'stdin', 'answer'} | HTTP_KEYS
+              'limit_pattern', 'tokens_pattern', 'transport', 'stdin', 'answer',
+              'environment', *JSON_KEYS, *ROUTE_BOUNDS} | HTTP_KEYS
+MEMBER = r'[A-Za-z_][A-Za-z0-9_-]{0,63}'
+MAX_MEMBERS = 16
+MAX_VARIABLES = 64
 TIER_KEYS = {'models', 'max_code_bytes', 'attempts', 'batch'}
 
 
@@ -83,13 +90,21 @@ def validate(models, tiers, local):
         transport = model.get('transport', 'http') if kind == 'chat' else 'command'
         if transport not in ('command', 'http'):
             raise ReconError(f'{key}.transport: expected command or http')
-        if kind == 'command' and set(model) & {'transport', 'stdin', 'answer'}:
+        if kind == 'command' and set(model) & ({'transport', 'stdin', 'answer'} | JSON_KEYS | set(ROUTE_BOUNDS)):
             raise ReconError(f'{key}: chat transport keys on command model')
         if transport == 'command':
             if set(model) & HTTP_KEYS:
                 raise ReconError(f'{key}: chat keys on command model')
-            if kind == 'chat' and (type(model.get('stdin')) is not bool or model.get('answer') not in ('file', 'stdout')):
-                raise ReconError(f'{key}: chat command requires stdin boolean and answer file or stdout')
+            if kind == 'chat' and (type(model.get('stdin')) is not bool or
+                                   model.get('answer') not in ('file', 'stdout', 'json')):
+                raise ReconError(f'{key}: chat command requires stdin boolean and answer file, stdout or json')
+            if kind == 'chat':
+                validate_answer(model, key)
+            names = model.get('environment', [])
+            if (not isinstance(names, list) or len(names) > MAX_VARIABLES or len(set(map(str, names))) != len(names) or
+                    any(not isinstance(n, str) or not re.fullmatch(r'[A-Za-z_][A-Za-z0-9_]{0,127}', n) or n == 'TMPDIR'
+                        for n in names)):
+                raise ReconError(f'{key}.environment: expected unique variable names; TMPDIR is always the run folder')
             argv = model.get('argv')
             if not isinstance(argv, list) or not argv or any(not isinstance(v, str) or '\0' in v for v in argv) or not argv[0]:
                 raise ReconError(f'{key}.argv: expected non-empty string list')
@@ -105,7 +120,7 @@ def validate(models, tiers, local):
             if not isinstance(efforts, list) or not efforts or any(not isinstance(e, str) or not e for e in efforts) or len(set(efforts)) != len(efforts):
                 raise ReconError(f'{key}.efforts: expected unique allowed effort strings')
         else:
-            if set(model) & {'argv', 'efforts', 'stdin', 'answer'}:
+            if set(model) & ({'argv', 'efforts', 'stdin', 'answer', 'environment'} | JSON_KEYS | set(ROUTE_BOUNDS)):
                 raise ReconError(f'{key}: command keys on chat model')
             for field in ('protocol', 'endpoint', 'key'):
                 if not isinstance(model.get(field), str) or not model[field]:
@@ -119,6 +134,10 @@ def validate(models, tiers, local):
         if 'effort' in model and (model['effort'] != local_model.get('effort') or
                 (transport == 'command' and model['effort'] not in model.get('efforts', []))):
             raise ReconError(f'{key}.effort: local value must be in efforts')
+        for field, limit in ROUTE_BOUNDS.items():
+            if field in model and (type(model[field]) is not int or not 1 <= model[field] <= limit or
+                                   type(local_model.get(field)) is not int or model[field] != local_model[field]):
+                raise ReconError(f'{key}.{field}: set an integer in 1..{limit} in the local file only')
     previous = 0
     unbounded = False
     for name, tier in tiers.items():
@@ -146,6 +165,40 @@ def validate(models, tiers, local):
             previous = bound
 
 
+def validate_answer(model, key):
+    """A JSON answer names its members. The other answer forms have none."""
+    if model['answer'] != 'json':
+        if set(model) & JSON_KEYS:
+            raise ReconError(f'{key}: answer_key, error_key and tokens_keys require answer json')
+        return
+    for field in ('answer_key', 'error_key'):
+        if (field in model or field == 'answer_key') and (
+                not isinstance(model.get(field), str) or not re.fullmatch(MEMBER, model[field])):
+            raise ReconError(f'{key}.{field}: expected a member name')
+    if model.get('error_key') == model['answer_key']:
+        raise ReconError(f'{key}.error_key: expected a member other than the answer')
+    if 'tokens_keys' in model:
+        paths = model['tokens_keys']
+        if (not isinstance(paths, list) or not 0 < len(paths) <= MAX_MEMBERS or len(set(map(str, paths))) != len(paths) or
+                any(not isinstance(p, str) or not re.fullmatch(rf'{MEMBER}(?:\.{MEMBER}){{0,3}}', p) for p in paths)):
+            raise ReconError(f'{key}.tokens_keys: expected unique member paths')
+        if 'tokens_pattern' in model:
+            raise ReconError(f'{key}: tokens_keys and tokens_pattern exclude each other')
+
+
+def bounded_command(model):
+    """A command text route that can take part in parallel work: its limit is recognised and both bounds are set."""
+    return (model['kind'] == 'chat' and model.get('transport', 'http') == 'command' and
+            bool(model.get('limit_pattern')) and all(field in model for field in ROUTE_BOUNDS))
+
+
+def environment(settings, tmp):
+    """The listed variables of this process, or all of them without a list. TMPDIR is the run's own folder."""
+    names = settings.get('environment')
+    values = os.environ if names is None else {name: os.environ[name] for name in names if name in os.environ}
+    return dict(values, TMPDIR=str(tmp))
+
+
 def tier_for(config, size):
     if type(size) is not int or size < 0:
         raise ReconError('function size: expected nonnegative integer')
@@ -162,7 +215,7 @@ def require_transport(config, name):
             model['kind'] != 'chat' or model.get('transport', 'http') != 'http'):
         raise ReconError(f'models.{name}: command workers forbidden by run.http_only')
     if hasattr(config, 'automatic_cancelled') and name not in config.automatic_models:
-        raise ReconError(f'models.{name}: parallel workers require an approved HTTP route')
+        raise ReconError(f'models.{name}: parallel workers require an approved HTTP route or a bounded command route')
 
 
 def resolved(config, name, job, *, trial=False):
@@ -275,14 +328,19 @@ def choose(config, tier):
 
 
 @serialized
-def pause(config, name, retry_after=None):
+def pause(config, name, retry_after=None, *, started=None):
+    """Lengthen the wait once per limit: requests started before the last pause was set met the same one,
+    also when they report it after that pause ran out."""
     data = scheduling(config)
-    count = data['pauses'].get(name, {}).get('count', 0) + 1
+    previous = data['pauses'].get(name, {})
+    now = time.time()
+    if started is not None and previous and previous['until']-previous['seconds'] >= started:
+        return
+    count = previous.get('count', 0) + 1
     wait = min(86400, 60 * 2 ** min(count-1, 11))
     if retry_after is not None:
         wait = min(86400, max(wait, retry_after))
-    now = time.time()
-    wait = max(wait, data['pauses'].get(name, {}).get('until', 0)-now)
+    wait = max(wait, previous.get('until', 0)-now)
     data['pauses'][name] = dict(count=count, until=now+wait, seconds=wait)
     atomic_json(schedule_path(config), data)
 
@@ -1260,7 +1318,7 @@ def _run_owned(config, tier, model, folder, compare, area):
             pass
         proc = subprocess.Popen(argv, cwd=folder, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
                                 stderr=subprocess.STDOUT, start_new_session=True,
-                                env=dict(os.environ, TMPDIR=str(folder/'work/tmp')))
+                                env=environment(config.data['models'][model], folder/'work/tmp'))
         capture.start(proc.stdout)
         try:
             while True:

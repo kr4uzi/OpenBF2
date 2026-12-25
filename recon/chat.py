@@ -1,4 +1,6 @@
 """Bounded chat requests, durable responses and engine-owned retries."""
+from contextlib import contextmanager
+import fcntl
 import hashlib
 import json
 import os
@@ -6,14 +8,16 @@ from pathlib import Path
 import re
 import signal
 import subprocess
+import sys
 import tempfile
+import threading
 import time
 import uuid
 
 from .config import ReconError
-from .lifetime import CommandInterrupted
+from .lifetime import CommandInterrupted, stopping
 from . import auto_experiment, workers as w
-from .usage import (accounting, reservation, tokens, record_usage, check_capacity,
+from .usage import (accounting, day, reservation, tokens, record_usage, check_capacity,
                     budget_reason, request_bound, require_budget)
 from .packets import fenced
 
@@ -36,6 +40,21 @@ TRUNCATED = 'automatic worker reached the output limit without a complete answer
 REPEATED = 'automatic worker repeated a candidate with the same comparison in this tier'
 DEFAULTS = dict(request_bytes=4*1024*1024, context_bytes=256*1024, packet_bytes=256*1024,
                 feedback_bytes=64*1024, answer_bytes=4*1024*1024)
+JSON_OVERHEAD = 1024 * 1024
+MAX_MEMBER_TOKENS = 10**15
+REPORTED_BYTES = 1024
+# The bounds of open commands of each model in this process.
+_slots = {}
+_slots_lock = threading.Lock()
+# A separate process ends the group of a command whose coordinator ended without ending it.
+# It is told the end of the group by one byte; the closed pipe of a dead coordinator carries none.
+GUARD = '''import os, signal, sys
+if not os.read(0, 1):
+    try:
+        os.killpg(int(sys.argv[1]), signal.SIGKILL)
+    except OSError:
+        pass
+'''
 
 
 def bounded_text(value, limit, label):
@@ -156,15 +175,53 @@ def parse(answer, functions, limit, diagnostics=None):
     return candidates, unknown
 
 
-def request_leftovers(config):
-    base = config.root/'state/requests'
-    if base.is_symlink():
-        return ['requests (link forbidden)']
-    if not base.exists():
-        return []
-    with w.job_directory(base, base) as fd:
-        with os.scandir(fd) as scan:
-            return [entry.name for _, entry in zip(range(w.MAX_ENTRIES+1), scan)]
+@contextmanager
+def requests_folder(config, operation):
+    """The folder of all requests, locked: exclusively to create a request folder, shared to read the list."""
+    fd = os.open(config.root/'state/requests', os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
+    try:
+        fcntl.flock(fd, operation)
+        yield fd
+    finally:
+        os.close(fd)
+
+
+def running(fd, name):
+    """A running request holds the lock of its folder until the folder is removed."""
+    try:
+        folder = os.open(name, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW, dir_fd=fd)
+    except FileNotFoundError:
+        return True
+    except OSError:
+        return False
+    try:
+        fcntl.flock(folder, fcntl.LOCK_SH | fcntl.LOCK_NB)
+        return False
+    except BlockingIOError:
+        return True
+    finally:
+        os.close(folder)
+
+
+def request_leftovers(config, fd=None):
+    """Request folders which no running request holds, of this process or of another one.
+
+    A request which creates its folder passes the folder of all requests, locked exclusively.
+    """
+    if fd is None:
+        base = config.root/'state/requests'
+        if base.is_symlink():
+            return ['requests (link forbidden)']
+        if not base.exists():
+            return []
+        try:
+            with requests_folder(config, fcntl.LOCK_SH) as fd:
+                return request_leftovers(config, fd)
+        except OSError as error:
+            raise ReconError(f'worker path: unsafe directory: {error}') from error
+    with os.scandir(fd) as scan:
+        names = [entry.name for _, entry in zip(range(w.MAX_ENTRIES+1), scan)]
+    return [name for name in names if not running(fd, name)]
 
 
 def sweep_request(config, path):
@@ -172,28 +229,127 @@ def sweep_request(config, path):
                   **{key: config.data['run'][key] for key in ('tmp_entries', 'tmp_depth')})
 
 
-def command(config, model, request, *, trial=False, receive=None):
-    """The process sees only the fresh work folder, never a job or compare path."""
+def stopped(config):
+    """A cancelled round and a stopping coordinator end their commands. The signal reaches the main thread only."""
+    cancelled = getattr(config, 'automatic_cancelled', None)
+    return stopping.is_set() or cancelled is not None and cancelled.is_set()
+
+
+def open_slot(config, model):
+    """The model's own bound on commands that are open at the same time, if it has one."""
+    bound = config.data['models'][model].get('parallel')
+    if bound is None:
+        return None
+    with _slots_lock:
+        return _slots.setdefault((config.root, model, bound), threading.BoundedSemaphore(bound))
+
+
+def release(guard, ended):
+    """Tell the guard that the group has ended. Told nothing, it ends the group. A guard that
+    does not leave is ended itself: the number of an ended group can be used again."""
+    try:
+        if ended:
+            guard.stdin.write(b'.')
+        guard.stdin.close()
+        guard.wait(timeout=w.GROUP_END_SECONDS)
+    except (OSError, ValueError, subprocess.TimeoutExpired):
+        guard.kill()
+        guard.wait()
+
+
+def json_answer(settings, data, limit, answer_bytes):
+    """Read the members of a JSON answer. A reason means that the output holds no usable answer."""
+    reply = dict(reason=None, reported=False, tokens=None, answer=None)
+    if len(data) > limit:
+        return dict(reply, reason='chat answer: stdout byte limit exceeded')
+    try:
+        value = json.loads(data.decode('utf-8'))
+    except (ValueError, RecursionError):
+        value = None
+    if not isinstance(value, dict):
+        return dict(reply, reason='chat answer: expected one JSON object')
+    if 'error_key' in settings:
+        reply['reported'] = value.get(settings['error_key'])
+        if type(reply['reported']) is not bool:
+            return dict(reply, reported=False, reason='chat answer: error member missing or not a boolean')
+    counts = []
+    for path in settings.get('tokens_keys', ()):
+        item = value
+        for part in path.split('.'):
+            item = item.get(part) if isinstance(item, dict) else None
+        counts.append(item if type(item) is int and 0 <= item <= MAX_MEMBER_TOKENS else None)
+    if counts and None not in counts:
+        reply['tokens'] = sum(counts)
+    answer = value.get(settings['answer_key'])
+    try:
+        size = len(answer.encode()) if isinstance(answer, str) else None
+    except UnicodeError:
+        size = None
+    if reply['reported']:
+        # The text of a reported error is the only trace of its cause.
+        text = ': '+shorten(answer, REPORTED_BYTES) if size else ''
+        return dict(reply, reason='chat answer: the command reported an error'+text)
+    if size is None:
+        return dict(reply, reason='chat answer: answer member missing or not text')
+    if size > answer_bytes:
+        return dict(reply, reason='chat answer: byte limit exceeded')
+    if 'tokens_keys' in settings and reply['tokens'] is None:
+        return dict(reply, reason='chat answer: token member missing or not a count')
+    return dict(reply, answer=answer)
+
+
+def command(config, model, request, *, trial=False, receive=None, begin=None):
+    """The process sees only the fresh work folder, never a job or compare path.
+
+    begin is called once the command may start: its model has a free place and is not paused.
+    """
     base = config.root/'state/requests'
     if base.is_symlink():
         raise ReconError('chat requests: links forbidden')
     base.mkdir(parents=True, exist_ok=True)
     work = None
+    owner = None
     capture = None
     proc = None
+    guard = None
+    began = None
     started = time.monotonic()
     result = dict(status='failed', exit_status=None, seconds=0, tokens=None, limit_message='', log_truncated=False)
     settings = config.data['models'][model]
+    answer_bytes = config.data['chat']['answer_bytes']
+    # A JSON answer escapes its text and carries other members, as an HTTP response does.
+    stdout_limit = dict(file=0, stdout=answer_bytes, json=answer_bytes*6+JSON_OVERHEAD)[settings['answer']]
     interrupted = None
+    slot = open_slot(config, model)
+    held = slot is None
     try:
-        # One run per root: leftovers can only be from an interrupted coordinator.
-        for name in request_leftovers(config):
-            try:
-                sweep_request(config, base/name)
-            except (ReconError, OSError):
-                # worker check reports leftovers; a fresh name isolates later runs.
-                pass
-        work = Path(tempfile.mkdtemp(prefix='request-', dir=base))
+        while not held and not stopped(config):
+            held = slot.acquire(timeout=.05)
+        with accounting:
+            # Requests which pass here before a limit is reported belong to one round of that limit.
+            began = time.time()
+            refused = ('worker interrupted' if not held or stopped(config) else
+                       f'models.{model}: paused' if w.scheduling(config)['pauses'].get(model, {}).get('until', 0) > began
+                       else None)
+        if refused:
+            # No command starts for a paused model or a cancelled round. Nothing was sent.
+            result.update(status='budget', sends=0, reason=refused)
+            return result, None
+        if begin is not None:
+            begin()
+        started = time.monotonic()
+        with requests_folder(config, fcntl.LOCK_EX) as fd:
+            # A request holds the lock of its folder from its creation here until the folder is removed.
+            # A folder without that lock is left over from a process that ended, so no request runs in it.
+            for name in request_leftovers(config, fd):
+                try:
+                    sweep_request(config, base/name)
+                except (ReconError, OSError):
+                    # worker check reports leftovers; a fresh name isolates later runs.
+                    pass
+            work = Path(tempfile.mkdtemp(prefix='request-', dir=base))
+            owner = os.open(work, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
+            fcntl.flock(owner, fcntl.LOCK_EX)
         argv = w.resolved(config, model, work, trial=trial)
         request_file = work/'request.txt'
         # stdin comes from a regular file, avoiding a blocked writer or inherited pipe.
@@ -202,13 +358,18 @@ def command(config, model, request, *, trial=False, receive=None):
         with request_file.open('rb') as stream:
             proc = subprocess.Popen(argv, cwd=work, stdin=stream if settings['stdin'] else subprocess.DEVNULL,
                                     stdout=subprocess.PIPE, stderr=subprocess.PIPE, start_new_session=True,
-                                    env=dict(os.environ, TMPDIR=str(work)))
-            capture.start(proc.stdout, proc.stderr, stdout_limit=config.data['chat']['answer_bytes'] if settings['answer'] == 'stdout' else 0)
+                                    env=w.environment(settings, work))
+            capture.start(proc.stdout, proc.stderr, stdout_limit=stdout_limit)
+            guard = subprocess.Popen([sys.executable, '-I', '-S', '-c', GUARD, str(proc.pid)], stdin=subprocess.PIPE,
+                                     stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
             while proc.poll() is None:
                 if capture.error:
                     raise ReconError(f'worker log: {capture.error}')
                 if time.monotonic()-started >= settings['time_limit']:
                     result['status'] = 'timeout'
+                    break
+                if stopped(config):
+                    result['status'] = 'interrupted'
                     break
                 time.sleep(.02)
             else:
@@ -220,13 +381,20 @@ def command(config, model, request, *, trial=False, receive=None):
         result.update(status='failed', reason=str(error))
     finally:
         try:
-            if proc:
-                reason = w.end_group(proc)
-                if reason:
-                    result.update(status='failed', reason=reason)
-                result['exit_status'] = proc.returncode
-                if proc.returncode is not None and proc.returncode < 0:
-                    result['signal'] = signal.Signals(-proc.returncode).name
+            ended = False
+            try:
+                if proc:
+                    reason = w.end_group(proc)
+                    ended = reason is None
+                    if reason:
+                        result.update(status='failed', reason=reason)
+                    result['exit_status'] = proc.returncode
+                    if proc.returncode is not None and proc.returncode < 0:
+                        result['signal'] = signal.Signals(-proc.returncode).name
+            finally:
+                if guard:
+                    release(guard, ended)
+            reply = None
             if capture:
                 capture.finish()
                 result.update(log_truncated=capture.truncated, tokens=tokens(settings, capture.token_tail))
@@ -234,20 +402,30 @@ def command(config, model, request, *, trial=False, receive=None):
                     raise ReconError(f'worker log: {capture.error}')
                 if capture.thread is not None and not capture.eof:
                     result.update(status='escaped', reason='worker pipe did not reach EOF at drain deadline; create a new job')
+                if settings['answer'] == 'json' and capture.thread is not None and result['status'] in ('completed', 'failed'):
+                    reply = json_answer(settings, capture.stdout_data, stdout_limit, answer_bytes)
+                    if 'tokens_keys' in settings:
+                        result['tokens'] = reply['tokens']
+                    if reply['reason'] and (result['status'] == 'completed' or reply['reported']):
+                        # The exit status alone does not make an answer.
+                        result.update(status='failed', reason=result.get('reason') or reply['reason'])
                 match = (re.search(settings.get('limit_pattern', ''), capture.kept.decode(errors='replace'))
                          if settings.get('limit_pattern') and result['status'] in ('completed', 'failed') and
-                         result['exit_status'] is not None and result['exit_status'] > 0 else None)
+                         (result['exit_status'] is not None and result['exit_status'] > 0 or reply and reply['reported'])
+                         else None)
                 if match:
                     result.update(status='limited', limit_message=shorten(match[0], 8192))
-                    w.pause(config, model)
+                    w.pause(config, model, started=began)
                 else:
                     w.clear_pause(config, model)
             result['seconds'] = round(time.monotonic()-started, 6)
             if result['status'] == 'completed':
                 if settings['answer'] == 'file':
-                    answer = w.job_read(work, work/'answer.txt', config.data['chat']['answer_bytes']).decode('utf-8')
+                    answer = w.job_read(work, work/'answer.txt', answer_bytes).decode('utf-8')
+                elif settings['answer'] == 'json':
+                    answer = reply['answer']
                 else:
-                    if len(capture.stdout_data) > config.data['chat']['answer_bytes']:
+                    if len(capture.stdout_data) > answer_bytes:
                         raise ReconError('chat answer: stdout byte limit exceeded')
                     answer = capture.stdout_data.decode('utf-8')
                 result['answer'] = answer
@@ -261,6 +439,12 @@ def command(config, model, request, *, trial=False, receive=None):
                     sweep_request(config, work)
             except (ReconError, OSError) as error:
                 result.update(status='failed', reason=f'chat request cleanup: {work.name if work else "requests"}: {error}')
+            finally:
+                # A folder that could not be removed is a leftover from here on.
+                if owner is not None:
+                    os.close(owner)
+                if slot is not None and held:
+                    slot.release()
             if result['status'] != 'completed':
                 result.pop('answer', None)
     return result, interrupted
@@ -460,6 +644,9 @@ def _run_chat(config, tier, model, folder, compare, metadata, slot):
                     if bounded and (experiment := metadata['task'].get('prompt_experiment')):
                         record['prompt'] = auto_experiment.observation(
                             experiment, settings, RULES+AUTO_RULE, request, capture['packet'])
+                elif 'daily_requests' in config.data['models'][model]:
+                    # The request counts toward the bound of the day on which it starts.
+                    record['day'] = day(record['started'])
                 if bounded:
                     record['output_limit'] = output_limit
                 metadata['chat_pending'] = pending

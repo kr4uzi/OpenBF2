@@ -5,7 +5,7 @@ import threading
 import time
 import uuid
 
-from . import auto, auto_advance, auto_commit, auto_dashboard, auto_discover, auto_pilot, build, journal
+from . import auto, auto_advance, auto_commit, auto_dashboard, auto_discover, auto_pilot, build, journal, usage, workers
 from .config import ReconError
 from .output import status as log
 from .util import atomic_json, digest, file_hash
@@ -158,13 +158,13 @@ def _windows(config, state):
 
 
 def _configure(view):
-    """Only guarded HTTP routes can overlap independent requests."""
+    """Only guarded HTTP routes and bounded command text routes can overlap independent requests."""
     data = getattr(view, 'data', {})
     run = data.get('run', {})
     view.build_locks = {}
     view.parallel_jobs = 1
     view.automatic_models = frozenset()
-    if run.get('parallel_jobs', 1) > 1 and run.get('http_only'):
+    if run.get('parallel_jobs', 1) > 1:
         policy = data.get('spending', {})
         managed = policy.get('provider_managed', ())
         limits = policy.get('daily_limits', {})
@@ -173,10 +173,25 @@ def _configure(view):
                   if m['kind'] == 'chat' and m.get('transport', 'http') == 'http' and
                   (m.get('key') in managed or
                    limits.get(m.get('key'), 0) > 0 and m.get('max_output_tokens', 0) > 0)}
+        if not run.get('http_only'):
+            routes |= {name for name, m in data.get('models', {}).items() if workers.bounded_command(m)}
         if selected and selected <= routes:
             view.automatic_models = frozenset(selected)
             view.parallel_jobs = run['parallel_jobs']
     return run.get('compile_workers', 0)
+
+
+def _held(view, bulk):
+    """The bulk stage sent nothing because a selected command text route is paused by its limit or has
+    reached its bound of the day."""
+    from .bulk_work import PAUSED
+    if bulk.get('reason') != PAUSED:
+        return False
+    models = getattr(view, 'data', {}).get('models', {})
+    names = [name for name in view.automatic_models if workers.bounded_command(models[name])]
+    pauses = workers.scheduling(view)['pauses'] if names else {}
+    return any(pauses.get(name, {}).get('until', 0) > time.time() or usage.bound_reason(view, name)
+               for name in names)
 
 
 def run(config, units=1, limit=0, *, passes=None, retries=1, publish=False, windows=False, resume=False):
@@ -423,9 +438,10 @@ def _supervise(view, units, limit, passes, retries, publish, windows, resume):
         more_console = (row['console'].get('status') in ('measured', 'compile_failed', 'recovered')
                         and row['console'].get('remaining', 0) > 0)
         # Every bulk job consumes one of its target's finite attempts. A paused
-        # request route is waited for a bounded number of times.
+        # request route is waited for a bounded number of times. The limit or the
+        # daily bound of a command text route ends by itself and is waited out.
         lane = row['bulk'].get('status')
-        state['bulk_waits'] = state.get('bulk_waits', 0)+1 if lane == 'waiting' else 0
+        state['bulk_waits'] = state.get('bulk_waits', 0)+1 if lane == 'waiting' and not _held(view, row['bulk']) else 0
         more_bulk = lane in ('progress', 'measured') or lane == 'waiting' and state['bulk_waits'] <= 20
         if not changed and not more_console and not more_bulk:
             if pending() and limit:

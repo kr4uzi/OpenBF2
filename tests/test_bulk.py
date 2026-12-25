@@ -1,4 +1,4 @@
-"""Bulk corpus: conversion rules, edits, line numbers, packets and the acceptance gate."""
+"""Bulk corpus: conversion rules, edits, totals, line numbers, packets and the acceptance gate."""
 import json
 from pathlib import Path
 import tempfile
@@ -155,6 +155,42 @@ class Gate(unittest.TestCase):
         self.items[1]['changes'] = dict(a=[dict(old='one', new='uno')])
         accepted, rejected = self.run_gate(dict(a=('ok', [['f', 1, 10, 'exact', 100]])))
         self.assertEqual((accepted, list(rejected)), ([0], [1]))
+
+
+class Totals(unittest.TestCase):
+    """The program imports functions and names one address twice."""
+
+    def setUp(self):
+        def symbol(name, value, size, section=12, kind=2):
+            return SimpleNamespace(name=name, value=value, size=size, section=section, kind=kind)
+        program = SimpleNamespace(symtab=[
+            symbol('f', 0x100, 16), symbol('alias', 0x100, 16), symbol('g', 0x110, 5), symbol('start', 0x120, 0),
+            symbol('called', 0x80, 9, section=0), symbol('unused', 0, 7, section=0), symbol('table', 0x200, 8, kind=1)])
+        candidate = SimpleNamespace(symtab=[symbol('f', 0, 16, section=1), symbol('called', 16, 9, section=1)])
+        self.enterContext(patch.object(bulk.ELF, 'read',
+                                       side_effect=lambda path: candidate if str(path).endswith('.o') else program))
+
+    def test_only_code_of_the_program_is_counted_and_an_address_once(self):
+        self.assertEqual(bulk.totals(SimpleNamespace(original=lambda name: name)), (2, 21))
+
+    def test_an_imported_name_is_never_scored(self):
+        class Judge:
+            """Finds an original function as the judge does, among the defined ones."""
+            def __init__(self, program, candidate, record):
+                self.functions = {s.name: s for s in program.symtab if s.kind == 2 and s.section}
+
+            def compare(self, name):
+                s = self.functions.get(name)
+                if s is None:
+                    return dict(state='unusable', original_size=None, reason='function missing from .symtab')
+                return dict(state='exact', original=dict(address=s.value), original_size=s.size, percentage=100.0)
+        self.enterContext(patch.multiple(bulk, _original=None, _names=None))
+        self.enterContext(patch('match.function.Judge', Judge))
+        folder = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        bulk._load('program')
+        rows = bulk._score((str(folder/'unit.o'), 7, 'stamp'))
+        self.assertEqual(rows, [['f', 0x100, 16, 'exact', 100.0]])
+        self.assertEqual(json.loads((folder/'score.json').read_text()), dict(stamp='stamp', rows=rows))
 
 
 class Lines(unittest.TestCase):

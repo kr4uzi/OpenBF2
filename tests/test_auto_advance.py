@@ -63,6 +63,19 @@ class Advance(unittest.TestCase):
         self.assertEqual((result['status'], result['reason'], result['dispatched']), ('blocked', reason, 0))
         self.pool.assert_not_called()
 
+    def test_a_waiting_bulk_stage_ends_the_pass_before_the_queues_without_a_block(self):
+        self.study.return_value = dict(status='validated', winner='2')
+        self.config.data = {}
+        self.config.publication_pilot = False
+        waiting = dict(status='waiting', jobs=0, reason='model route paused')
+        with patch('recon.bulk.available', return_value=True), \
+                patch('recon.bulk_work.advance', return_value=waiting), \
+                patch.object(advance, '_shared_ready', side_effect=AssertionError):
+            result = advance.run(self.config, 1, 3, publish=True, require_validated=True)
+        self.assertEqual((result['bulk'], result['dispatched']), (waiting, 0))
+        self.assertNotEqual(result.get('status'), 'blocked')
+        self.pool.assert_not_called()
+
     def test_bounded_console_trial_is_private_only_after_pilot(self):
         self.study.return_value = dict(status='validated', winner='2')
         self.config.data = dict(run=dict(workers_first=True))

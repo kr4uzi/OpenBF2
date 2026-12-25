@@ -284,6 +284,11 @@ class _Pool:
                     self.busy -= 1
                     self.ready.notify_all()
 
+    def release(self):
+        with self.ready:
+            idle, self.idle = self.idle, []
+        _shutdown(idle, check=False)
+
     def close(self):
         with self.ready:
             self.closed = True

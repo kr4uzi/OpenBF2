@@ -35,15 +35,35 @@ of all inputs, options, kit, original and judge.
 `results/bulk/functions.csv` has one row for each exact original address.
 Landed source is preferred over the reference, and the reference over generated
 code. `results/bulk/summary.json` holds the totals. Both are rewritten from
-measurements in each pass.
+measurements in each pass. `functions_total` and `code_bytes_total` count the
+sized functions which the original defines, each address once. Imported
+functions have no code in the program and are left out.
 
-These counts are separate from the verified progress in `README.md`:
+These counts are not the verified progress in `README.md`. A row here says
+that some object contains a function with the code of the original. The
+progress pages count a function only in the object of one file, the file
+which emits it in the original where the original settles that, and they
+compare each file as a whole. For the same source the two results differ in
+both directions:
 
-- An exact function here belongs to the corpus. The progress pages count it
-  after installation and a production measurement.
-- `functions_equal_unverified` counts functions with equal instructions which
-  refer to uninitialised data. The judge accepts them only in a complete unit
-  comparison, so they are not exact.
+- The corpus counts functions which the progress pages do not. A header
+  function is exact here if any file compiles an equal copy. There it needs
+  the copy of the emitting file, which can have no object, lack the function
+  or compile it differently. Any other function is exact here in whichever
+  object defines it. There the functions which an object defines between the
+  local symbols of two files must be one run without a hole which adjoins its
+  own symbols. If the object lacks a function inside the run or at the
+  adjoining end, none of them is compared. A landed file is compiled here
+  with the C++ options of the corpus and there with the option set of its
+  build description, so its functions can be exact here and differ there.
+- The progress pages count functions which the corpus does not. The function
+  judge compares one function and cannot prove what depends on the rest of the
+  file: a reference to uninitialised data, to the runtime object or to a
+  file-local symbol whose name or binding differs, a function whose own
+  binding differs, and a startup function, which has no fixed name. The unit
+  judge proves these, also in an unfinished file.
+  `functions_equal_unverified` counts the functions with equal instructions
+  which refer to uninitialised data. They are not exact here.
 
 ## One pass
 
@@ -66,11 +86,88 @@ These counts are separate from the verified progress in `README.md`:
 A target has three attempts for one state of its source and twelve in total.
 Rejected replies are kept in `state/bulk/attempts.json` and shown in the next
 request. Functions with equal instructions and instances of library templates
-are never sent. A request ends after five minutes. Requests use the
-reservations, receipts, cutoffs and limits of the
-[worker accounting](workers.md). A rate limit makes the supervisor wait. If a
-spending limit or an unknown charge blocks all requests while work remains,
-the supervisor stops as `blocked` and states the reason.
+are never sent. A request over an open connection ends after five minutes. It
+goes to the first entry of its tier which can take it now. Requests to HTTP
+entries use the reservations, receipts, cutoffs and limits of the
+[worker accounting](workers.md). If every entry of a tier is paused or at its
+daily bound, the pass selects no job of that tier, and the jobs of the other
+tiers take their places. A request of a tier whose entries become paused or
+reach their bound after the selection sends nothing, and the other requests go
+on. Every other request without an answer stops the remaining requests of the
+pass. A rate limit makes the supervisor wait. If a spending limit or an unknown
+charge blocks all requests while work remains, the supervisor stops as
+`blocked` and states the reason.
+
+A [command text entry](workers.md#text-requests-through-a-command) receives the
+instructions and the text as one request on stdin. Its requests have no key and
+no cost. The usage row keeps the status, the UTC day and the reported tokens.
+Its limit pauses the entry once per round. Its `parallel` value bounds its open
+requests and `daily_requests` the requests started per UTC day. While it is
+paused or at its daily bound, no command starts. A pass without answers then
+reports `waiting`, and the supervisor waits as long as that lasts.
+
+## Batches
+
+A model with [batch settings](workers.md#batch-requests) receives the requests
+of a pass as one message batch. No connection stays open while the service
+works, and an interrupted wait loses no answer. The first entry of a tier
+decides for the jobs of the tier: with batch settings they go into a batch of
+that entry and no later entry takes them. While that entry is paused, the pass
+selects no job of the tier. If a spending limit or cutoff of its key refuses the
+batch, the supervisor stops as `blocked`. Without batch settings the jobs go
+over open connections as described above. A round of a batch holds up to 96
+jobs. The jobs left to the pass and the spending limit bound it further:
+`run.jobs_per_pass` must be 96 for a full round, and values above 24 are
+accepted only while the first model of a tier has batch settings. A round over
+open connections still holds at most 24 jobs. If only the first requests fit
+under the limit or under the cap of job folders, only those are sent. Jobs whose
+models use another endpoint, key, network interface or open connections follow
+in rounds of their own.
+
+`state/bulk/batch.json` records the open batch from its reservation until the
+last answer was used: the jobs, request ids, receipts and reservations, and
+the batch id once it is known. Every request of a batch which the service
+created has one usage row with its reported cost. Its job folder under
+`state/auto-classes/jobs/` stays unless the service did not charge it. A batch
+which was not created leaves no job folder and no usage row. Its requests cost
+nothing and consume no attempt, and a later pass sends new ones.
+
+1. The list of batches is read first. If the service does not answer, nothing
+   is reserved. Then the record and the job folders are written, and the batch
+   is sent. It was not created if its connection never opened, if the service
+   refused it with a redirect or an HTTP 4xx status, or if the process ended
+   before it was sent.
+2. If the reply to the creation is lost, the batch is looked for in the list
+   of the service. Batches of equal size created since the day before are
+   candidates. The request ids in the results of an ended batch identify it.
+   The batch counts as not created if a complete list shows no unexplained
+   candidate 15 minutes after the connection was lost.
+3. The state is read every 30 seconds for at most 25 hours after sending.
+   Network errors do not end the wait. The log shows changes only.
+4. The results are stored and charged one by one. Then the corpus is measured
+   again, and the answers are tried on it as described above. Functions and
+   files which disappeared in the meantime consume an attempt of the state
+   they were sent for.
+
+A pause file, the cancel event of the caller or the end of the process leaves
+the batch open. The next bulk pass receives it before it sends anything, also
+without unused jobs. A supervisor which already reached its function limit does
+not start that pass. The service keeps results for 29 days.
+
+Expired and canceled requests and server errors cost nothing and consume no
+attempt. A request which the service rejects as invalid consumes one. If it
+rejects all of several requests in a batch, the supervisor stops as `blocked`
+and states the first rejection, because a fault common to all requests lies
+in the settings. A single rejected request does not stop it. It also stops if
+the service refuses the list or the creation with a redirect or an HTTP 4xx
+status, and 25 hours before the spending cutoff of the key, because the service
+can run a batch for 24 hours. Statuses 408, 409 and 429 are waited for. Results
+on another host than the configured endpoint are refused and the batch stays
+open.
+
+To give up an open batch, stop the supervisor and delete
+`state/bulk/batch.json`. Its unanswered requests then count as lost under the
+policy of their key.
 
 ## Installation
 
@@ -90,7 +187,8 @@ ones.
   the body was compared. A body without a mark is exact in every compared copy.
   Lines `/* RECON: missing 33:66062 ... */` at the end name original functions
   which the file does not define. Compiler-generated functions have no body and
-  no mark.
+  no mark. The marks state the results of the corpus, so they differ from the
+  progress pages as its counts do.
 - A second private compilation with debug information gives the source line of
   each function. The marks share existing lines. The objects of the marked files
   must equal the measured ones.

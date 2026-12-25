@@ -136,6 +136,16 @@ class Pool(RootCase):
         self.assertFalse(list((self.host/'cache/work').iterdir()))
         self.assertEqual([p.poll() for p in self.processes], [0])
 
+    def test_released_channels_are_replaced_by_the_next_command(self):
+        (self.sources/'a.cpp').write_text('input fixture')
+        remote.release(self.config)
+        with remote.pool(self.config, 1) as pool:
+            for number in (1, 2):
+                build.compile_step(SimpleNamespace(root=self.sources, kit_config=self.config), self.kit, ['one'], self.work)
+                self.assertEqual((pool.stats['ssh_starts'], len(pool.idle)), (number, 1))
+                remote.release(self.config)
+                self.assertEqual(([p.poll() for p in self.processes], pool.idle), ([0]*number, []))
+
     def test_concurrent_requests_are_bounded_and_isolated(self):
         barrier = threading.Barrier(2, timeout=10)
         exchange = remote_pool._Channel.exchange

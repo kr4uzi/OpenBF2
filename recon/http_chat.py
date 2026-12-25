@@ -35,7 +35,8 @@ WIRE = dict(model='model', messages='messages', role='role', content='content', 
             user='user', usage='usage', temperature='temperature', type='type', text='text',
             cache='cache_control', ephemeral='ephemeral', error='error', message='message')
 HTTP_KEYS = {'protocol', 'endpoint', 'key', 'key_env', 'max_output_tokens', 'temperature',
-             'headers', 'cache', 'price_input', 'price_output', 'price_cached', 'interface'}
+             'headers', 'cache', 'price_input', 'price_output', 'price_cached', 'interface',
+             'batch', 'batch_price'}
 MAX_RESPONSE_OVERHEAD = 1024 * 1024
 MAX_ERROR_BYTES = 8192
 MAX_SENDS = 3
@@ -105,6 +106,14 @@ def validate(settings, local, label):
         if (type(value) not in (int, float) or not math.isfinite(value) or value < 0 or
                 local.get(field) != value):
             raise ReconError(label+'.'+field+': expected nonnegative finite local price per million tokens')
+    if 'batch' in settings and (type(settings['batch']) is not bool or settings['protocol'] != 'messages' or
+                                local.get('batch') is not settings['batch']):
+        raise ReconError(label+'.batch: expected local boolean for messages protocol')
+    if 'batch_price' in settings or settings.get('batch'):
+        value = settings.get('batch_price')
+        if (type(value) not in (int, float) or not math.isfinite(value) or not 0 < value <= 1 or
+                local.get('batch_price') != value):
+            raise ReconError(label+'.batch_price: expected local fraction of the normal prices, above 0 and at most 1')
 
 
 def credentials(config, settings):
@@ -310,17 +319,21 @@ def retry_after(value):
     return min(86400, max(0, seconds))
 
 
+def read_chunk(response, limit, deadline):
+    remaining = deadline-time.monotonic()
+    if remaining <= 0:
+        raise TimeoutError()
+    # A read deadline also covers a peer sending small chunks indefinitely.
+    sock = getattr(getattr(getattr(response, 'fp', None), 'raw', None), '_sock', None)
+    if sock is not None:
+        sock.settimeout(remaining)
+    return getattr(response, 'read1', response.read)(limit)
+
+
 def read_response(response, bound, deadline, *, truncate=False):
     chunks, size = [], 0
     while size <= bound:
-        remaining = deadline-time.monotonic()
-        if remaining <= 0:
-            raise TimeoutError()
-        # A read deadline also covers a peer sending small chunks indefinitely.
-        sock = getattr(getattr(getattr(response, 'fp', None), 'raw', None), '_sock', None)
-        if sock is not None:
-            sock.settimeout(remaining)
-        chunk = getattr(response, 'read1', response.read)(min(65536, bound+1-size))
+        chunk = read_chunk(response, min(65536, bound+1-size), deadline)
         if not chunk:
             return b''.join(chunks)
         size += len(chunk)
@@ -328,6 +341,24 @@ def read_response(response, bound, deadline, *, truncate=False):
     if truncate:
         return b''.join(chunks)[:bound]
     raise ValueError('response byte limit exceeded')
+
+
+def error_detail(response, secrets, deadline):
+    """Bounded and redacted (message, error type) of a refused request. The type is None if not reported."""
+    try:
+        raw = read_response(response, MAX_ERROR_BYTES+max(map(len, secrets), default=0), deadline, truncate=True)
+    except (OSError, error.URLError, HTTPException):
+        raw = b'response body unavailable'
+    message, kind = raw.decode('utf-8', errors='replace'), None
+    try:
+        parsed = json.loads(message)
+        detail = parsed.get(WIRE['error'], parsed)
+        message = detail.get(WIRE['message'], message) if isinstance(detail, dict) else str(detail)
+        if isinstance(detail, dict) and isinstance(detail.get(WIRE['type']), str):
+            kind = redact(detail[WIRE['type']], secrets)[:128]
+    except (ValueError, AttributeError):
+        pass
+    return redact(str(message), secrets).encode()[:MAX_ERROR_BYTES].decode('utf-8', errors='ignore'), kind
 
 
 def send(config, name, fixed, text, *, opener=None, trial=False, receive=None, slot=None, output_limit=None):
@@ -400,20 +431,9 @@ def _send(config, name, fixed, text, *, opener, trial, receive, slot, output_lim
                     if limited:
                         result['status'] = 'limited'
                         w.pause(config, name, retry_after(response.headers.get('Retry-After')))
-                    try:
-                        raw = read_response(response, MAX_ERROR_BYTES+max(map(len, secrets), default=0), deadline, truncate=True)
-                    except (OSError, error.URLError, HTTPException):
-                        raw = b'response body unavailable'
-                    message = raw.decode('utf-8', errors='replace')
-                    try:
-                        parsed = json.loads(message)
-                        detail = parsed.get(WIRE['error'], parsed)
-                        message = detail.get(WIRE['message'], message) if isinstance(detail, dict) else str(detail)
-                        if isinstance(detail, dict) and isinstance(detail.get(WIRE['type']), str):
-                            result['service_error'] = redact(detail[WIRE['type']], secrets)[:128]
-                    except (ValueError, AttributeError):
-                        pass
-                    message = redact(str(message), secrets).encode()[:MAX_ERROR_BYTES].decode('utf-8', errors='ignore')
+                    message, kind = error_detail(response, secrets, deadline)
+                    if kind is not None:
+                        result['service_error'] = kind
                     result.update(error_class='http', reason=f'HTTP {status}: '+message)
                     if limited:
                         break

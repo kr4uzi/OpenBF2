@@ -221,6 +221,15 @@ def pool(config, workers):
     return remote_pool.pool(getattr(config, 'kit_config', config), workers)
 
 
+def release(config):
+    """Close idle channels before a long wait, which they might not survive. The next command opens new ones."""
+    from . import remote_pool
+    config = getattr(config, 'kit_config', config)
+    active = remote_pool.current(config) if enabled(config) else None
+    if active is not None:
+        active.release()
+
+
 def exchange(config, kit, request, files, work=None):
     config = getattr(config, 'kit_config', config)
     if not enabled(config):

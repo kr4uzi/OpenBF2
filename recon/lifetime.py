@@ -22,6 +22,10 @@ class CommandInterrupted(BaseException):
         self.repeated = repeated
 
 
+# The signal is raised in the main thread only. Other threads end their commands when this is set.
+stopping = threading.Event()
+
+
 @contextmanager
 def command_signals():
     interrupted = False
@@ -30,6 +34,7 @@ def command_signals():
         nonlocal interrupted
         repeated = interrupted
         interrupted = True
+        stopping.set()
         raise CommandInterrupted(repeated=repeated)
 
     previous = {sig: signal.signal(sig, stop) for sig in (signal.SIGINT, signal.SIGTERM, signal.SIGHUP)}
@@ -38,3 +43,4 @@ def command_signals():
     finally:
         for sig, handler in previous.items():
             signal.signal(sig, handler)
+        stopping.clear()

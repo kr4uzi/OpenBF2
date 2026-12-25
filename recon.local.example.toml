@@ -80,6 +80,10 @@ max_output_tokens = 4096
 price_input = 0.0
 price_output = 0.0
 price_cached = 0.0
+# Optional for protocol "messages": send bulk requests as batches at this
+# fraction of the prices above. See docs/workers.md.
+# batch = true
+# batch_price = 0.5
 
 [spending.daily_limits]
 routine = 0.0
@@ -115,3 +119,41 @@ effort = "high"
 model = "replace-with-command-chat-model"
 effort = "medium"
 enabled = false
+
+# To send the text requests of tiers through a command instead of an HTTP
+# endpoint, select a command text entry for them. Parallel work then needs
+# both bounds on each such entry: parallel is the number of its requests
+# that are open at the same time, daily_requests the number it starts per
+# UTC day. Entries which use one sign-in add up their bounds and are paused
+# one by one. Every tier, small and design included, must select a guarded
+# HTTP entry or such a bounded entry. In [run] keep parallel_jobs above
+# one, leave http_only off and remove class_jobs and class_budget: they
+# require HTTP. Replace the tier lists
+# above. An entry listed after the command entry of a tier takes its
+# requests while the command entry is paused or at its bound; with one
+# entry the work waits. See docs/workers.md.
+# [models.chat-json-medium]
+# model = "replace-with-command-chat-model"
+# effort = "medium"
+# parallel = 4
+# daily_requests = 800
+# enabled = true
+#
+# [models.chat-json-high]
+# model = "replace-with-command-chat-model"
+# effort = "high"
+# parallel = 4
+# daily_requests = 800
+# enabled = true
+#
+# [tiers.small]
+# models = ["chat-json-medium"]
+#
+# [tiers.medium]
+# models = ["chat-json-medium"]
+#
+# [tiers.large]
+# models = ["chat-json-high"]
+#
+# [tiers.design]
+# models = ["chat-json-high"]

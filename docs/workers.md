@@ -36,7 +36,9 @@ also checks unused and disabled entries.
 retries. HTTP is the default transport. To explicitly choose the command
 transport, set a local model and effort for `chat-low`, enable that entry and
 replace the desired tier's `models` list with `["chat-low"]`. This command
-receives one text request in a private folder. A `kind="command"` agent instead
+receives one text request in a private folder. The entries `chat-json-low`
+through `chat-json-xhigh` run a client which prints one JSON object. They can
+take [parallel work](#text-requests-through-a-command). A `kind="command"` agent instead
 works in its job folder with the packet, drafts and `try.sh`. Both submit
 candidate bodies to the engine. The independent matcher decides exactness.
 
@@ -65,12 +67,15 @@ and optional `limit_pattern`. Set its local values and add its name to a tier's
 `models` list. The dispatch helper selects round-robin within a tier and keeps
 its cursor in `state/workers.json`. A nonempty `limit_pattern` is tested only
 when the command exited with a positive status and the run is `completed` or
-`failed`, with no engine failure. Timeouts, interruptions, signal exits and
+`failed`, with no engine failure. A JSON answer whose error member is true
+counts like a positive status. Timeouts, interruptions, signal exits and
 escaped runs never match. It searches the current run's last 1 MiB of stdout
 and stderr, independent of the job log's remaining budget. Earlier runs,
 older output and the truncation marker are excluded. A match pauses the model
 for 60 seconds, doubling on each consecutive limit report up to 86400 seconds.
-A run without a match resets the pause count. Other configured members of the
+A text request which started before the last pause of its entry was set does
+not lengthen it, also when it reports the limit after that pause ran out. A run
+without a match resets the pause count. Other configured members of the
 same tier can take the job. Expired pauses permit selection again.
 
 ## Text requests
@@ -130,14 +135,19 @@ Chat command arguments support `{model}`, `{effort}`, `{work}`, `{answer}` and
 optional `{request}` with one-pass substitution and no shell. Agent-only `{job}`
 and `{prompt}` are refused. `stdin=true` feeds the entire request; `stdin=false`
 uses the request file. `answer="file"` reads the answer path; `answer="stdout"`
-collects bounded stdout independently of stderr. Both streams feed the bounded
+collects bounded stdout independently of stderr; `answer="json"` reads one
+[JSON object](#text-requests-through-a-command) from stdout. All streams feed the bounded
 diagnostic tail used for limit patterns; token patterns search only stderr when
 stdout is the answer. Each invocation runs in a fresh mode-0700 folder under
 `state/requests/`, containing the request and
 transport log. It receives no job folder, source tree or compare command. The
 command supplies its sandbox. The engine removes the folder afterwards, including
 on timeout or interruption, and sweeps stale request folders before another
-invocation. Cleanup uses the same bounded, iterative directory-descriptor sweep
+invocation. A running request holds a lock on its own folder until the folder
+is removed. A new request takes the lock of `state/requests/` and then removes
+only folders whose lock nobody holds. The system releases the locks of a process
+that ends, so such a folder belongs to no running request, in this process or
+another one. `worker check` reports only these folders. Cleanup uses the same bounded, iterative directory-descriptor sweep
 as `work/tmp`, with `run.tmp_entries` and `run.tmp_depth` limits (all request-folder
 entries count, including transport files). Owned directories regain owner access
 before removal. An entry or depth violation fails the request even if removal
@@ -146,6 +156,9 @@ described below. A removal failure records `failed` with its reason; `worker che
 reports any leftover. Later requests use fresh folder names and can proceed even
 if a stale entry still cannot be removed. Timeouts, process-group shutdown,
 output bounds, limit detection and model pauses follow the agent rules below.
+A separate guard process watches each text command. If the coordinator ends
+without ending the command's process group, for example because it was
+killed, the guard kills the group.
 
 ### Saved answers
 
@@ -177,8 +190,8 @@ addresses and `localhost` allow HTTP for local tests. Certificates and hostnames
 are verified, redirects are refused, and environment proxy settings are not used.
 The HTTP sender accepts an injectable opener for offline tests. Each job
 sends its attempts in order. The [automatic supervisor](automatic.md)
-can overlap independent jobs when all selected routes use guarded
-HTTP keys and `run.http_only` is enabled.
+can overlap independent jobs when every model selected by a tier is a guarded
+HTTP entry or a [bounded command text route](#text-requests-through-a-command).
 
 Each entry names `key`, `model`, `time_limit` and local `price_input`, `price_output`
 and `price_cached` amounts per million tokens. Pilot and production tasks require
@@ -275,7 +288,8 @@ For expiring credit, add a quoted ISO timestamp with a time zone offset
 for the same key label under `[spending.stop_at]` in `recon.local.toml`.
 For example, `routine = "2030-04-01T00:00:00+02:00"` stops new requests
 for that key from that instant, even after a daily reset. Requests already
-sent can finish. Local comparisons can still run.
+sent can finish. No [batch](#batch-requests) is sent in the last 25 hours
+before it. Local comparisons can still run.
 
 Before a request the engine replays usage, including paid answers pending
 comparison. Uncertain delivery or unknown cost blocks further requests for
@@ -295,7 +309,8 @@ exceed the limit, the request waits for a later resume without consuming
 an attempt. The reported cost replaces the reservation on receipt.
 
 A pending request can overlap another request
-only while the same supervisor holds its matching in-memory reservation.
+only while the same supervisor holds its matching in-memory reservation or
+while it belongs to the recorded open batch.
 An interrupted process loses that reservation. Uncertain delivery or a
 missing cost then blocks new requests as usual. A peer's rate limit
 survives a successful response from an earlier request.
@@ -310,6 +325,149 @@ and records the check under `state/model-checks/` and `state/usage.jsonl`.
 It accepts a disabled chat entry for explicit testing. A good response has
 `status="completed"`, `reached=true`, answer `ready`, known input/output counts
 and cost. This tests connectivity and framing only.
+
+### Batch requests
+
+An entry of the `messages` protocol can opt into the batch endpoint of its
+service in the ignored `recon.local.toml`:
+
+```toml
+[models.chat-example]
+batch = true
+batch_price = 0.5
+```
+
+`batch_price` is the fraction of the normal prices which the service charges
+in a batch. It is required with `batch` and lies above 0 and at most at 1. Only
+the [bulk comparison](bulk.md#batches) sends batches. Its reservations and
+costs are scaled by the fraction. Every other request of the same entry uses an
+open connection at the normal prices. The calls of a batch use the network
+interface of the entry, and entries with different interfaces share no batch.
+
+The requests of an open batch count as `reserved_cost` of their key, also after
+the process ended, because their answers stay available. They never count as
+unknown. The usage row of each request follows when its answer arrives. A
+request which the service does not charge, because it ended with an error, was
+canceled or expired, keeps its usage row but no job folder. A batch which the
+service did not create leaves no usage row and no job folder. Keep the entry,
+its credential and its `batch_price` until an open batch has been received.
+Another account or workspace does not list the batch.
+
+The service can run and charge a batch until 24 hours after it was sent. A
+batch is therefore sent only while the `stop_at` of its key lies more than 25
+hours ahead. A batch can also go slightly over a spend limit which the provider
+sets for its workspace.
+
+## Text requests through a command
+
+A `kind="chat"` entry with `transport="command"` can serve the requests of the
+[bulk stage](bulk.md) and other parallel work instead of an HTTP entry. The
+switch is made in the ignored `recon.local.toml` alone. `recon.toml` prepares
+the disabled entries `chat-json-low`, `chat-json-medium`, `chat-json-high` and
+`chat-json-xhigh`, one per effort. They start a client without tools, project
+instructions, memory or saved session, feed the request on stdin and read one
+JSON object from stdout. The bulk stage sends its instructions and its text as
+one request text.
+
+```toml
+[models.chat-json-medium]
+model = "replace-with-command-chat-model"
+effort = "medium"
+parallel = 4
+daily_requests = 800
+enabled = true
+
+[tiers.medium]
+models = ["chat-json-medium"]
+```
+
+`model`, `effort`, `parallel` and `daily_requests` are local values. The
+committed table refuses all four.
+
+- `parallel`, 1 through 12, bounds the open requests of the entry in one
+  coordinator. It applies in addition to `run.parallel_jobs` and the six open
+  requests of a bulk pass. A request waits for a free place.
+- `daily_requests`, 1 through 100000, bounds the requests started per UTC day.
+  It counts the usage rows of the entry with the current day and the requests
+  open now, so it holds across restarts. At the bound the entry takes no
+  request until the next UTC day. 100000 sets no practical bound. A
+  `model check` of the entry is refused at the bound and does not count
+  toward it. Each entry has its own bounds and its own pause, also when
+  several entries run the same client sign-in.
+- `environment` lists the variables of the coordinator's environment which the
+  command receives, if they exist, plus `TMPDIR` set to its request folder.
+  Without the list the command receives the whole environment. The prepared
+  entries and `chat-low` pass `HOME`, `USER`, `LOGNAME`, `PATH` and `LANG`, so
+  a coordinator started inside a session of a command-line client does not hand
+  that session's control variables on. Agent commands accept the list too and
+  receive their `work/tmp/` as `TMPDIR`. Up to 64 unique names of letters,
+  digits and underscores are allowed. `TMPDIR` cannot be listed.
+- `answer="json"` expects one JSON object on stdout. `answer_key` names the
+  member which holds the answer text. Optional `error_key` names a boolean
+  member which is true when the request failed: the request then fails whatever
+  its exit status, and `limit_pattern` applies to its output. Optional
+  `tokens_keys` lists up to 16 unique members, nested ones written with dots up
+  to four levels such as `usage.output_tokens`. Their non-negative integers add
+  up to the token count of the run. These three keys require `answer="json"`,
+  and `tokens_keys` excludes `tokens_pattern`. Stdout is bounded like an HTTP
+  response, to six times `chat.answer_bytes` plus 1 MiB, and the answer text to
+  `chat.answer_bytes`. Output which is not one object, a missing member and a
+  member of the wrong type fail the request. The reason of a reported error
+  keeps the first 1 KiB of its text.
+
+The supervisor overlaps independent requests when `run.parallel_jobs` is above
+one and every model selected by a tier, `design` included, is an approved
+route: a guarded HTTP entry, or a text command entry with a `limit_pattern`,
+`parallel` and `daily_requests`. `run.http_only = true` refuses every command
+entry, and with it the supervisor behaves as before. Agent commands keep parallel
+work off. `run.class_jobs` still requires `run.http_only`.
+
+A tier lists its entries in order of preference. A request goes to the first
+entry which can take it now: not paused, below its daily bound and, for a
+guarded HTTP entry, with budget. If none can, the request ends with `model route
+paused` when one of them is only paused or at its daily bound, so that the pass
+waits. Otherwise it ends with the reason of the first entry. A full `parallel`
+bound is waited for and does not pass a request on. A tier whose first entry
+has [batch settings](#batch-requests) sends its bulk jobs only in batches of
+that entry. While it is paused, a bulk pass selects none of them, and a
+spending limit or cutoff which refuses their batch stops the supervisor as
+`blocked`.
+
+Each request whose command starts has the job folder
+`state/auto-classes/jobs/bulk-HEX/` with `request.json` and one usage row:
+entry, model id, tier, seconds, status, UTC `day` and tokens when the client
+reports them. It has no key and no cost,
+because command billing cannot be inferred from a token count. It reserves no
+cost and uses no budget and no network slot of an HTTP key. The spending of a
+key never counts it as a request of unknown cost, also not after the
+coordinator was killed while it ran. `recon status` lists it among the runs of
+its entry without a known cost, like every command run. The spending replay
+reads at most 10000 records of jobs, checks and requests. Recorded command
+requests are not among them. A request which waited for a free place and
+started no command leaves nothing. The answer is saved in `answer.json` before the request folder is
+removed. After a restart the bulk stage records a saved answer as completed and
+a request without one as interrupted. A request without an answer consumes no
+attempt of its job.
+
+A failed request whose output matches `limit_pattern` pauses the entry as for
+other commands. All open requests of a round which meet one limit lengthen the
+pause once. While the pause runs or the daily bound is reached, no command
+starts for the entry, also not for a request which waited for a free place. A
+bulk pass selects no job of a tier whose entries are all paused or at their
+daily bound, so the jobs of the other tiers take their places. A request of a
+tier whose entries become paused or reach their bound during the round ends at
+once with `model route paused`. It sends nothing, and the other requests go on.
+Every other request that ends without an answer ends the round, and that reason
+is the reason of the pass. A bulk pass without answers reports `waiting` and
+sleeps for one minute. The file queues do not run in such a pass. The
+supervisor repeats waiting passes with the reason `model route paused` for as
+long as a selected command entry is paused or at its daily bound. Other waiting
+passes end the supervisor after 20 repeats, as for HTTP.
+
+A cancelled round and a signal to the coordinator end the open commands at
+once: TERM and then KILL go to each process group. A request ended this way
+records `interrupted`. The guard of a command ends its group when the
+coordinator is killed.
 
 ## Protocol trial and token accounting
 
@@ -331,7 +489,8 @@ The adapter tests use offline replies and command stand-ins.
 A model's optional `tokens_pattern` is a regular expression of at most 1024
 UTF-8 bytes with one capturing group. It takes the last match in the current
 run's 1 MiB output tail, including on failures and interruptions. With
-`answer="stdout"` only stderr is searched. Answer files are also excluded.
+`answer="stdout"` or `answer="json"` only stderr is searched. Answer files are
+also excluded. A JSON answer can name its counts with `tokens_keys` instead.
 The capture must be decimal digits, optionally grouped in thousands with
 commas, spaces or underscores. A missing or invalid count stays `null`.
 Command output cannot establish a match.

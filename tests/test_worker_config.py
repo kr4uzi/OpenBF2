@@ -110,7 +110,8 @@ class WorkerConfigTests(RootCase):
         # The checkout may already have additional HTTP models in its local overlay.
         (self.root/'recon.toml').write_bytes((PACKAGE_ROOT/'recon.toml').read_bytes())
         c = Config(self.root)
-        self.assertEqual([m['time_limit'] for m in c.data['models'].values()], [600, 1800, 3600, 7200, 600])
+        self.assertEqual([m['time_limit'] for m in c.data['models'].values()],
+                         [600, 1800, 3600, 7200, 600, 600, 600, 1800, 1800])
         self.assertEqual(list(c.data['tiers']), ['small', 'medium', 'large', 'design'])
         self.assertEqual([(t.get('max_code_bytes'), t['batch']) for t in c.data['tiers'].values()], [(128,8), (512,3), (None,1), (None,1)])
         self.assertNotIn('executor', c.data['run'])

@@ -61,8 +61,8 @@ class Config:
             committed_models = self.data.get('models', {})
             expect(committed_models, dict, 'models')
             for entry in committed_models.values():
-                if isinstance(entry, dict) and set(entry) & {'model', 'effort'}:
-                    raise ReconError('models: model and effort belong in the local file only')
+                if isinstance(entry, dict) and set(entry) & {'model', 'effort', 'parallel', 'daily_requests'}:
+                    raise ReconError('models: model, effort, parallel and daily_requests belong in the local file only')
             self.local = {}
             local = self.root / 'recon.local.toml'
             if local.exists():
@@ -185,7 +185,7 @@ class Config:
         if 'http_only' in run:
             expect(run['http_only'], bool, 'run.http_only')
         for key, lower, upper in (('compile_workers', 0, 4), ('parallel_jobs', 1, 12),
-                                  ('jobs_per_pass', 1, 24), ('near_match_attempts', 0, 8),
+                                  ('near_match_attempts', 0, 8),
                                   ('class_jobs', 0, 3), ('class_budget', 0, 10000),
                                   ('random_seed', 0, 2**63-1), ('prompt_experiment_percent', 0, 50)):
             if key in run:
@@ -257,6 +257,13 @@ class Config:
         for tier in self.data.get('tiers', {}).values():
             for name in tier['models']:
                 require_transport(self, name)
+        if 'jobs_per_pass' in run:
+            expect(run['jobs_per_pass'], int, 'run.jobs_per_pass')
+            # Wider passes exist for the batches which a tier sends. The first entry of a tier decides about them.
+            upper = 96 if any(self.data['models'][tier['models'][0]].get('batch')
+                              for tier in self.data.get('tiers', {}).values()) else 24
+            if not 1 <= run['jobs_per_pass'] <= upper:
+                raise ReconError(f'run.jobs_per_pass: expected 1..{upper}')
         from .inventory import validate as validate_inventory
         validate_inventory(self.data.get('inventory', {}))
         from .inventory import name_key

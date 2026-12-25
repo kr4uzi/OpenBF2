@@ -340,13 +340,17 @@ def compile_all(corpus, units, overlay=None, area=None):
 _original = _names = None
 
 
+def _functions(image):
+    """The sized functions which the program defines. An imported function has no code in it."""
+    return [s for s in image.symtab if s.kind == 2 and s.section and s.size]
+
+
 def _load(path):
     global _original, _names
     _original = ELF.read(path)
     _names = defaultdict(list)
-    for s in _original.symtab:
-        if s.kind == 2 and s.size:
-            _names[s.name].append(s)
+    for s in _functions(_original):
+        _names[s.name].append(s)
 
 
 def _score(item):
@@ -435,10 +439,10 @@ def exact(scores):
 # --- ledger ------------------------------------------------------------------------------------
 
 def totals(config):
+    """Addresses and bytes of the functions which can be exact. Aliases of one address count once."""
     sizes = {}
-    for s in ELF.read(config.original(PROGRAM)).symtab:
-        if s.kind == 2 and s.size:
-            sizes[s.value] = max(s.size, sizes.get(s.value, 0))
+    for s in _functions(ELF.read(config.original(PROGRAM))):
+        sizes[s.value] = max(s.size, sizes.get(s.value, 0))
     return len(sizes), sum(sizes.values())
 
 

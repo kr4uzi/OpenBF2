@@ -245,16 +245,21 @@ compile_workers = 4
 
 `parallel_jobs` defaults to one and accepts one through twelve. The
 supervisor can dispatch one function from each of several isolated queues
-together when every tier uses [guarded HTTP keys](workers.md#direct-text-requests).
+together when every tier uses [guarded HTTP keys](workers.md#direct-text-requests)
+or [bounded command text routes](workers.md#text-requests-through-a-command).
 Each key needs either provider-managed spending or a positive daily limit
 and bounded outputs. Jobs sharing a local cap reserve estimated costs
-before sending. Command routes keep the job sequence serial.
+before sending. A command text route needs a limit pattern and its local
+`parallel` and `daily_requests` values, and `http_only` refuses it. Agent
+commands keep the job sequence serial.
 The admission and total job limits still apply. An interrupted batch
 replays alone before fresh work. The supervisor waits for each group to
 finish before reranking, verifying production or publishing. A pause file
 prevents new work and allows the current jobs to checkpoint.
 
-`jobs_per_pass` accepts one through 24. The supervisor saves each pass's
+`jobs_per_pass` accepts one through 24, and up to 96 while the first model of
+a tier has [batch settings](workers.md#batch-requests). The larger value also
+applies to every stage after the bulk stage. The supervisor saves each pass's
 allowance before reserving jobs. Resuming keeps the current allowance and
 all previous debits. The publication pilot still admits one function at
 a time. With `workers_first = true`, a validated applying supervisor can

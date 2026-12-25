@@ -11,6 +11,8 @@ from datetime import datetime, timezone
 from .config import ReconError
 
 MAX_USAGE_BYTES = 64 * 1024 * 1024
+# Requests of an open batch, written before it is sent. They outlive the process which waits for them.
+BATCH = 'state/bulk/batch.json'
 HTTP_USAGE = ('key_name', 'input_tokens', 'output_tokens', 'cached_tokens', 'cache_write_tokens', 'cost')
 
 
@@ -36,12 +38,15 @@ class Request:
         self.reserved_cost = None
         self.identity = None
         self.outcome = None
+        self.route = None
 
     def start(self, pending, record, reserve, reserved_cost=None):
         self.reserved = reserve
         self.reserved_cost = reserved_cost
         self.identity = (pending['run'], pending['receipt'], record['started'], record.get('key_name'))
         self.outcome = None
+        # A request of a command text route counts toward the bound of its day while it is open.
+        self.route = record['model'], record.get('day')
 
     @serialized
     def settled(self, result):
@@ -105,8 +110,33 @@ def request_bound(settings, request):
     return estimate
 
 
+def batch_holds(config):
+    """{job: (receipt, reserved cost)} of the open batch. Its answers stay available, so no cost is unknown."""
+    path = config.root/BATCH
+    if not path.is_file():
+        return {}
+    try:
+        return {r['id']: (r['receipt'], r['hold']) for r in json.loads(path.read_bytes())['requests']}
+    except (ValueError, KeyError, TypeError, OSError):
+        raise ReconError('worker spending: invalid batch record') from None
+
+
 def spending(config):
     return _spending(config)[0]
+
+
+def entries(config, recorded=None):
+    """The records which the spending view reads. Their number is capped.
+
+    A recorded request of a command text route has no key, so nothing of it is accounted and it is no such record.
+    recorded: the usage rows by id, if the caller has read them.
+    """
+    if recorded is None:
+        recorded = {row['id']: row for row in rows(config)}
+    return (list((config.root/'state/manifests').glob('*.json'))
+            + list((config.root/'state/model-checks').glob('*/check.json'))
+            + [path for path in (config.root/'state/auto-classes/jobs').glob('*/request.json')
+               if (row := recorded.get(path.parent.name+'/0')) is None or 'key_name' in row])
 
 
 @serialized
@@ -122,11 +152,10 @@ def _spending(config, sending=None):
     paths = []
     if any('key' in entry for entry in config.data.get('models', {}).values()) or any(
             'key_name' in row for row in recorded.values()):
-        paths = list((config.root/'state/manifests').glob('*.json'))
-        paths += list((config.root/'state/model-checks').glob('*/check.json'))
-        paths += list((config.root/'state/auto-classes/jobs').glob('*/request.json'))
+        paths = entries(config, recorded)
     if len(paths) > w.MAX_ENTRIES:
         raise ReconError('worker spending: manifest cap reached; archive state before continuing')
+    held = batch_holds(config)
     for path in paths:
         if path.name in ('check.json', 'request.json'):
             try:
@@ -145,6 +174,12 @@ def _spending(config, sending=None):
                 key = run['key_name']
                 capped = key in policy.get('daily_limits', {})
                 managed = key in policy.get('provider_managed', ())
+                receipt, hold = held.get(identity, (None, None))
+                if receipt and receipt == pending.get('receipt'):
+                    if in_period(config, key, day(run['started']), today):
+                        value = result.setdefault(key, dict(cost=0, unknown_cost_requests=0))
+                        value['reserved_cost'] = math.fsum((value.get('reserved_cost', 0), hold))
+                    continue
                 if (slot and (slot.parallel or slot is sending)
                         and (capped and slot.reserved_cost is not None or managed)
                         and run['status'] == 'running' and not run.get('delivery_uncertain')
@@ -198,10 +233,31 @@ def require_budget(config, name):
         raise ReconError(f'models.{name}: replace the zero price placeholders with account prices')
 
 
-def cutoff_reason(config, key):
+def cutoff_reason(config, key, *, ahead=0):
+    """ahead: how long the service can still run a request after it was sent. It must end before the cutoff."""
     cutoff = config.data.get('spending', {}).get('stop_at', {}).get(key)
-    if cutoff and time.time() >= datetime.fromisoformat(cutoff).timestamp():
+    if cutoff and time.time()+ahead >= datetime.fromisoformat(cutoff).timestamp():
+        if ahead:
+            return f'spending cutoff for key {key} comes before a batch could end'
         return 'spending cutoff reached for key '+key
+
+
+@serialized
+def requests_today(config, name):
+    """Requests of a command text route started on the current day: recorded rows and open requests."""
+    today = day()
+    started = {row['id'] for row in rows(config)
+               if row['model'] == name and row.get('day') == today and 'key_name' not in row}
+    started |= {f'{job}/{slot.identity[0]}' for (root, job), slot in _active.items()
+                if root == config.root and slot.identity is not None and slot.route == (name, today)}
+    return len(started)
+
+
+def bound_reason(config, name):
+    """A command text route takes no request on a day on which its bound of started requests is reached."""
+    bound = config.data['models'][name].get('daily_requests')
+    if bound is not None and requests_today(config, name) >= bound:
+        return f'daily request bound reached for model {name}; next day continues'
 
 
 def budget_reason(config, name, *, reserve=0, slot=None):
@@ -211,7 +267,7 @@ def budget_reason(config, name, *, reserve=0, slot=None):
     settings = config.data['models'][name]
     key = settings.get('key')
     if not guarded(config, key):
-        return None
+        return bound_reason(config, name)
     if reason := cutoff_reason(config, key):
         return reason
     snapshot, live_hold = _spending(config, slot)
@@ -257,8 +313,8 @@ def rows(config):
 
 
 @serialized
-def check_capacity(config, folder, metadata, model, functions):
-    """Reserve room for the next bounded usage row before spending a request."""
+def check_capacity(config, folder, metadata, model, functions, *, extra=0):
+    """Reserve room for the next bounded usage row before spending a request, beside extra bytes of its batch."""
     rows(config)  # Refuse malformed or already oversized state before launch.
     row = dict(id=f'{folder.name}/{len(metadata["runs"])}', model=model,
                model_value=config.local['models'][model]['model'], tier=metadata['tier'],
@@ -268,7 +324,7 @@ def check_capacity(config, folder, metadata, model, functions):
     path = config.root/'state/usage.jsonl'
     others = sum(slot.reserved for (root, job), slot in _active.items()
                  if root == config.root and job != folder.name)
-    if (path.stat().st_size if path.exists() else 0)+others+reserve > MAX_USAGE_BYTES:
+    if (path.stat().st_size if path.exists() else 0)+others+extra+reserve > MAX_USAGE_BYTES:
         raise ReconError('worker usage: state cap reached; archive state before continuing')
     return reserve
 
@@ -289,6 +345,9 @@ def record_usage(config, folder, metadata):
         if 'key_name' in run:
             row.update({key: run.get(key) for key in HTTP_USAGE})
             row['day'] = day(run['started'])
+        elif 'day' in run:
+            # A counted request of a command text route: its day and outcome, no key and no cost.
+            row.update(day=run['day'], status=run['status'])
         for field in ('delivery_uncertain', 'cost_basis'):
             if run.get(field):
                 row[field] = run[field]

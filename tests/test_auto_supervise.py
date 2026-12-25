@@ -236,7 +236,7 @@ class Supervisor(unittest.TestCase):
         data['models']['b'] = managed
         data['run']['http_only'] = False
         supervisor._configure(self.config)
-        self.assertEqual(self.config.parallel_jobs, 1)
+        self.assertEqual(self.config.parallel_jobs, 3)
 
     def test_concurrent_debits_durable_and_shared_after_interruption(self):
         def wave(view, *args, **kwargs):
