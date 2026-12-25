@@ -114,17 +114,70 @@ def save_edits(config, accepted):
 
 # --- corpus ------------------------------------------------------------------------------------
 
+# The selection of _reference. Another value rebuilds the tree.
+_SELECTION = 3
+_BRANCH = re.compile(r'[ \t]*#[ \t]*(if|ifdef|ifndef|elif|else|endif)\b(.*)')
+
+
+def _included(text, macros):
+    """The include names of a text which a build with the given macros reads.
+
+    In a chain of alternatives in which a branch tests that one of the macros is defined, the build reads the
+    first such branch only. Other conditions are not decided.
+    """
+    chains, stack, found = [], [], []
+    for row in bulk_convert.MASK.sub(lambda m: re.sub(r'[^\n]', ' ', m[0]) if m[0][0] == '/' else m[0],
+                                     text).split('\n'):
+        if m := _BRANCH.match(row):
+            if m[1] in ('if', 'ifdef', 'ifndef'):
+                stack.append(len(chains))
+                chains.append([])
+            if m[1] == 'endif':
+                stack = stack[:-1]
+            elif stack:
+                test = re.fullmatch(r'\s*(?:defined\s*\(?\s*)?(\w+)\s*\)?\s*', m[2])
+                chains[stack[-1]].append(bool(test and test[1] in macros and m[1] != 'ifndef' and
+                                              (m[1] == 'ifdef' or m[2].lstrip().startswith('defined'))))
+        elif m := _INCLUDE.match(row):
+            found.append((m[1], [(c, len(chains[c])-1) for c in stack]))
+    return [name for name, places in found
+            if all(True not in chains[c] or chains[c].index(True) == branch for c, branch in places)]
+
+
+def _macros(value):
+    """The macros which the option sets of a profile define. They select the sources of the corpus."""
+    return {o[2:].partition('=')[0] for row in value['sets'].values() for o in row['options'] if o.startswith('-D')}
+
+
 def _reference(config, sources):
-    """Read headers and the selected translation units from the pinned reference."""
+    """Read headers, the selected translation units and the sources which they include from the pinned reference."""
     root = config.root/'ref/Code/BF2'
     if not root.is_dir():
         raise ReconError('bulk: missing reference checkout')
+    paths = {p.relative_to(root).as_posix(): p for p in root.rglob('*') if p.suffix in SUFFIXES and p.is_file()}
+    macros = _macros(profile(config))
     files = {}
-    for path in root.rglob('*'):
-        if path.suffix in SUFFIXES and path.is_file():
-            name = path.relative_to(root).as_posix()
-            if path.suffix not in ('.cpp', '.c') or name in sources:
-                files[name] = path.read_text(encoding='utf-8', errors='replace')
+
+    def read(name):
+        if name not in files:
+            files[name] = paths[name].read_text(encoding='utf-8', errors='replace')
+        return files[name]
+    seen, pending = set(), [n for n in sorted(sources) if n in paths]
+    while pending:
+        name = pending.pop()
+        if name in seen:
+            continue
+        seen.add(name)
+        # A source can include another source. The include folders of the corpus decide which one.
+        for target in _included(read(name), macros):
+            for base in (os.path.dirname(name), '', 'External/GameSpy'):
+                other = os.path.normpath(os.path.join(base, target))
+                if other in paths:
+                    pending.append(other)
+                    break
+    for name in paths:
+        if Path(name).suffix not in ('.cpp', '.c'):
+            read(name)
     return files
 
 
@@ -183,7 +236,8 @@ class Corpus:
                         bulk_convert.version(), self.config.data['reference']['commit'], sorted(sources), changes,
                         sorted(self.modules.items()),
                         [[k, file_hash(p)] for k, p in sorted(support.items())],
-                        [file_hash(self.config.root/'src'/n) for n in _LANDED]])
+                        [file_hash(self.config.root/'src'/n) for n in _LANDED], _SELECTION,
+                        sorted(_macros(self.profile))])
         record = folder(self.config)/'tree.json'
         saved = read(record, {})
         if saved.get('stamp') == stamp and (self.root/'src').is_dir():
@@ -384,6 +438,9 @@ def compile_all(corpus, units, overlay=None, area=None):
 
 # --- score -------------------------------------------------------------------------------------
 
+# The number stands for the rule of _score: saved scores of another rule, and results derived from them, are not
+# reused.
+SCORING = 4
 _original = _names = _measurement = None
 
 
@@ -478,8 +535,7 @@ def _processes(original=None):
 def score(corpus, units, builds):
     """Function results for every successful object, reusing scores of identical objects."""
     program = corpus.config.original(PROGRAM)
-    # The number stands for the rule of _score: saved scores of another rule are not reused.
-    pins = [4, file_hash(program), build.judge_hash()]
+    pins = [SCORING, file_hash(program), build.judge_hash()]
     result, pending = {}, {}
     for key, row in builds.items():
         if row['status'] != 'ok' or (row['folder']/'unit.o').stat().st_size > _MAX_OBJECT:

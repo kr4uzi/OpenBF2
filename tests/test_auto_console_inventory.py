@@ -21,7 +21,8 @@ def assign(address, value):
 
 
 class ConsoleInventory(unittest.TestCase):
-    def fixture(self, *, deterministic=True, wrong_scope=False, duplicate=False):
+    def fixture(self, *, deterministic=True, wrong_scope=False, duplicate=False, between=False, twice=False):
+        """With between, the hooks follow the constructor and precede a function of a third file record."""
         anchor = '_ZN4dice3hfe6configE' if deterministic else 'Engine_Module.cppABcd12'
         token = '_GLOBAL__N_'+anchor
         prefix = '4dice3hfe'+str(len(token))+token
@@ -30,7 +31,7 @@ class ConsoleInventory(unittest.TestCase):
             blocks.extend(assign(0x400+offset, value))
         code = b''.join(blocks)
         obj = Writer(2)
-        obj.section('.text', code+bytes(11), address=0x100, flags=6)
+        obj.section('.text', code+bytes(12), address=0x100, flags=6)
         obj.section('.rodata', b'option\0bool\0', address=0x300)
         bss = obj.section('.bss', kind=8, address=0x400, size=200, flags=3)
         if wrong_scope:
@@ -41,12 +42,18 @@ class ConsoleInventory(unittest.TestCase):
         if wrong_scope:
             obj.symbol('Module.cpp', binding=0, kind=4, section=0xfff1)
         obj.symbol(console._INIT, 0x100, len(code), binding=0)
-        obj.symbol('_GLOBAL__I_'+anchor, 0x100+len(code)+10, 1, binding=0)
+        obj.symbol('_GLOBAL__I_'+anchor, 0x100+len(code)+(0 if between else 10), 1, binding=0)
+        if between:
+            obj.symbol('Other.cpp', binding=0, kind=4, section=0xfff1)
+            obj.symbol('Last.cpp', binding=0, kind=4, section=0xfff1)
+            obj.symbol('last', 0x100+len(code)+11, 1, binding=0)
         obj.symbol(anchor, 0x400+164, 4, kind=1, section=bss)
+        if twice:
+            obj.symbol(anchor, 0x400+168, 4, kind=1, section=bss)
         for i, (tail, name) in enumerate(console._METHODS.items()):
             if name in console._REQUIRED:
                 obj.symbol(('_ZNK' if name in console._CONST else '_ZN')+prefix+'14ConsoleClass30'+tail,
-                           0x100+len(code)+i, 1, binding=2)
+                           0x100+len(code)+i+(1 if between else 0), 1, binding=2)
         if duplicate:
             obj.symbol('other', 0x100+len(code), 1, binding=2)
         image = ELF(obj.build())
@@ -81,6 +88,30 @@ class ConsoleInventory(unittest.TestCase):
     def test_decline_cross_scope_and_alias(self):
         self.assertEqual(self.inventory(self.fixture(wrong_scope=True)), {})
         self.assertEqual(self.inventory(self.fixture(duplicate=True)), {})
+
+    def test_hooks_between_files_belong_to_the_file_whose_constructor_names_their_namespace(self):
+        image = self.fixture(between=True)
+        rows = [r for r in derive(image)[0] if 'ConsoleClass30' in r['name']]
+        self.assertEqual({r['unit_basis'] for r in rows}, {'ambiguous'})
+        owner, = self.inventory(image).values()
+        self.assertEqual((owner['unit'], owner['anchor'], owner['deterministic']),
+                         ('5:1', '_ZN4dice3hfe6configE', True))
+        self.assertEqual(set(owner['classes'][30]['hooks']), console._REQUIRED)
+        # A name which is not a unique global names no file.
+        self.assertEqual(self.inventory(self.fixture(between=True, twice=True)), {})
+        self.assertEqual(self.inventory(self.fixture(between=True, deterministic=False)), {})
+
+    def test_a_named_namespace_assigns_only_hooks_whose_candidates_hold_its_file(self):
+        candidates = '[{"table":5,"index":1,"file":"A.cpp"},{"table":5,"index":3,"file":"B.cpp"}]'
+        row = dict(unit_basis='ambiguous', unit_candidates=candidates, symbol_table=5, emitted_index='')
+        named = {'_GLOBAL__N_x': (5, 3)}
+        self.assertEqual(console._emitted(row, '_GLOBAL__N_x', named), (5, 3))
+        self.assertIsNone(console._emitted(row, '_GLOBAL__N_x', {'_GLOBAL__N_x': (5, 2)}))
+        self.assertIsNone(console._emitted(row, '_GLOBAL__N_y', named))
+        self.assertIsNone(console._emitted(dict(row, unit_basis='', unit_candidates=''), '_GLOBAL__N_x', named))
+        # The layout's own assignment stands.
+        bound = dict(row, unit_basis='bounded', unit_candidates='', emitted_index=7)
+        self.assertEqual(console._emitted(bound, '_GLOBAL__N_x', named), (5, 7))
 
     def test_untrusted_listing_supplies_no_names_or_types(self):
         for field in ('bytes', 'scope', 'coverage', 'branch'):

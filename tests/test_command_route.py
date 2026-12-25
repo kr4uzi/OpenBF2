@@ -536,6 +536,7 @@ class Pass(RouteCase):
                 patch.object(bulk_work, 'Planner', return_value=plan), \
                 patch.object(bulk_work.bulk_lines, 'align', return_value=False), \
                 patch.object(bulk_work.bulk_counters, 'align', return_value=False), \
+                patch.object(bulk_work.bulk_context, 'align', return_value=False), \
                 patch.object(auto_advance, '_paused', return_value=False), \
                 patch.object(bulk, 'scoring', return_value=nullcontext()), \
                 patch.object(bulk, 'accept', return_value=([], {})), patch.object(bulk_work, 'log'), \

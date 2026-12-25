@@ -10,7 +10,8 @@ from unittest.mock import patch
 from urllib.error import URLError
 from urllib.parse import urlsplit
 
-from recon import auto_advance, bulk, bulk_batch, bulk_counters, bulk_lines, bulk_work, http_batch, http_chat, remote, usage, workers
+from recon import (auto_advance, bulk, bulk_batch, bulk_context, bulk_counters, bulk_lines, bulk_work, http_batch,
+                   http_chat, remote, usage, workers)
 from recon.config import ReconError
 from recon.lifetime import CommandInterrupted
 from recon.util import atomic_json
@@ -145,7 +146,8 @@ class BatchCase(RootCase):
                 (bulk, 'scoring', lambda config: nullcontext()), (bulk_work, 'Planner', Planner),
                 (bulk_work, 'judge', lambda *args: self.judge(*args)), (bulk_work, 'log', self.log),
                 (bulk_batch, 'log', self.log), (bulk_lines, 'align', lambda *a: False),
-                (bulk_counters, 'align', lambda *a: False), (auto_advance, '_paused', lambda config: self.paused),
+                (bulk_counters, 'align', lambda *a: False), (bulk_context, 'align', lambda *a: False),
+                (auto_advance, '_paused', lambda config: self.paused),
                 (http_chat, 'make_opener', lambda: self.service), (time, 'sleep', self.sleep)):
             self.enterContext(patch.object(module, name, value))
         self.logged, self.measured = [], 0

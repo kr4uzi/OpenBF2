@@ -10,7 +10,8 @@ from unittest.mock import patch
 from match import ELF, Unusable
 from match.function import Judge
 from match.unit import compare_unit
-from recon import build, bulk, bulk_console, bulk_convert, bulk_counters, bulk_lines, bulk_listing, bulk_work
+from recon import (build, bulk, bulk_build, bulk_console, bulk_convert, bulk_counters, bulk_lines, bulk_listing,
+                   bulk_work)
 from recon.config import ReconError
 from recon.util import atomic_json, digest, file_hash
 from test_match_unit_data import data_pair
@@ -360,6 +361,18 @@ class Tree(unittest.TestCase):
         self.assertTrue(self.corpus.refresh())
         self.assertEqual(self.text('src/Game/SupplyDepot.cpp'), '#line 1 "Game/Supplydepot.cpp"\nint a;\n')
 
+    def test_another_selection_of_sources_renews_the_tree(self):
+        self.assertTrue(self.corpus.refresh())
+        self.assertFalse(self.corpus.refresh())
+        with patch.object(bulk, '_SELECTION', bulk._SELECTION+1):
+            self.assertTrue(self.corpus.refresh())
+        self.assertTrue(self.corpus.refresh())
+        # The macros of the option sets decide which platform sources the corpus holds.
+        self.corpus.profile['sets']['cpp']['options'].append('-O2')
+        self.assertFalse(self.corpus.refresh())
+        self.corpus.profile['sets']['cpp']['options'].append('-D_LINUX')
+        self.assertTrue(self.corpus.refresh())
+
 
 class Lines(unittest.TestCase):
     TEXT = ('#include <assert.h>\n'
@@ -507,15 +520,17 @@ class Packets(unittest.TestCase):
     def test_headers_defining_failing_macros_are_part_of_the_packet(self):
         texts = {'m.cpp': 'int a;\nMAKE_IT(x)\n', 'A.h': '#pragma once\n#define MAKE_IT(x) int x;\n', 'B.h': 'int b;\n'}
         corpus = SimpleNamespace(text=texts.get, closure=lambda name: {'src/'+n for n in texts})
-        planner = SimpleNamespace(corpus=corpus, snapshot=SimpleNamespace(units=dict(u=dict(name='src/m.cpp'))))
-        self.assertEqual(bulk_work.Planner._macros(planner, dict(units=['u']), 'm.cpp', [2]), [('A.h', [2])])
+        planner = SimpleNamespace(corpus=corpus, snapshot=SimpleNamespace(units=dict(u=dict(name='src/m.cpp')),
+                                                                          builds=dict(u=dict(errors=''))))
+        self.assertEqual(bulk_work.Planner._macros(planner, dict(units=['u']), 'm.cpp', [2]), [('A.h', [(2, 2)])])
         self.assertEqual(bulk_work.Planner._macros(planner, dict(units=['u']), 'm.cpp', [1]), [])
 
 
 class Judgement(unittest.TestCase):
     def judge(self, new, status='ok'):
         old = [['f', 1, 100, 'exact', 100], ['g', 2, 100, 'different', 80]]
-        planner = SimpleNamespace(snapshot=SimpleNamespace(scores=dict(u=old), builds=dict(u=dict(status='ok'))))
+        planner = SimpleNamespace(snapshot=SimpleNamespace(scores=dict(u=old), builds=dict(u=dict(status='ok')),
+                                                           corpus=SimpleNamespace(printed={})))
         job = dict(kind='match', unit='u', functions=[(1, 'g', 2, 100, 80, 's')])
         with patch.object(bulk, 'trial', return_value=(dict(u={}), dict(u=dict(status=status)), dict(u=new))):
             return bulk_work.judge(planner, job, {}, None)[0]
@@ -582,6 +597,308 @@ class Proof(unittest.TestCase):
             with self.subTest(check=check), \
                     patch('match.unit.run_unit', return_value=(None, dict(checks=[], header_copies=[check]), 1)):
                 self.assertEqual(self.score(bss=True, named=True)['read'][0], expected)
+
+
+class BuildJobs(unittest.TestCase):
+    """Files which do not compile: what they hold back, where their errors are and when a reply got past them."""
+
+    # Output of the corpus compilers: g++ 3.3.6 and gcc 4.2.4 write a column for some messages.
+    GXX = ('Game/Main/BF2Engine.cpp:77:26: thread: No such file or directory\n'
+           'Game/Main/BF2Engine.cpp:78:26: chrono: No such file or directory\n'
+           "Game/Main/BF2Engine.cpp: In member function `bool \n   dice::hfe::BF2Engine::mainLoop()':\n"
+           "Game/Main/BF2Engine.cpp:2204: error: no class template named `this_thread' in `\n   std'\n"
+           "Game/Main/BF2Engine.cpp:2204: error: no class template named `chrono' in `std'\n")
+    GCC = ('External/GameSpy/common/gsPlatformUtil.c:14:32: error: linux/gsUtilLinux.c: No such file or directory\n'
+           'In file included from External/GameSpy/common/gsPlatformThread.c:17:\n'
+           "External/GameSpy/common/linux/gsThreadLinux.c: In function 'gsiInterlockedIncrement':\n"
+           "External/GameSpy/common/linux/gsThreadLinux.c:26: error: '__ATOMIC_SEQ_CST' undeclared (first use in "
+           'this function)\n')
+    TEXT = 'int f()\n{\n    auto x = 1;\n    return x;\n}\nint g()\n{\n    auto y = 2;\n    return y;\n}\n'
+    BEFORE = ("a.cpp:3: error: ISO C++ forbids declaration of `x' with no type\n"
+              "a.cpp:8: error: ISO C++ forbids declaration of `y' with no type\n")
+
+    def test_messages_with_and_without_a_column_are_errors(self):
+        self.assertEqual(bulk_work.errors(self.GXX), [
+            ('Game/Main/BF2Engine.cpp', 77, 'thread: No such file or directory'),
+            ('Game/Main/BF2Engine.cpp', 78, 'chrono: No such file or directory'),
+            ('Game/Main/BF2Engine.cpp', 2204, "error: no class template named `this_thread' in ` std'"),
+            ('Game/Main/BF2Engine.cpp', 2204, "error: no class template named `chrono' in `std'")])
+        self.assertEqual(bulk_work.errors(self.GCC), [
+            ('External/GameSpy/common/gsPlatformUtil.c', 14, 'error: linux/gsUtilLinux.c: No such file or directory'),
+            ('External/GameSpy/common/linux/gsThreadLinux.c', 26,
+             "error: '__ATOMIC_SEQ_CST' undeclared (first use in this function)")])
+
+    def test_a_record_holds_back_what_no_unit_emits_and_shares_it_with_failing_candidates(self):
+        def row(address, size, record=None, candidates=(), weak=False):
+            index = int(record[3:]) if record else ''
+            return dict(address=address, size=size, symbol_table=33, unit_table=33 if record and not weak else '',
+                        unit_index='' if weak else index, emitted_index=index if weak else '',
+                        unit_candidates=json.dumps([dict(table=33, index=int(c[3:]), file='x') for c in candidates])
+                        if candidates else '')
+        rows = [row(16, 100, '33:1'), row(16, 100, '33:1'), row(32, 40, candidates=['33:1', '33:2']),
+                row(48, 30, candidates=['33:1', '33:3']), row(64, 8, '33:4', weak=True), row(80, 500, '33:1'),
+                row(96, 3, candidates=['33:1', '33:3', '33:5', '33:6']), row(112, 0, '33:1'), row(128, 50, '33:2')]
+        snapshot = SimpleNamespace(units=dict(a=dict(record='33:1'), b=dict(record='33:2')),
+                                   builds=dict(a=dict(status='failed'), b=dict(status='ok')),
+                                   scores=dict(b=[['h', 80, 500, 'exact', 100]]))
+        with patch.object(bulk_build, 'derive', return_value=(rows, [], {})):
+            self.assertEqual(dict(bulk_build.held(None, snapshot)), {'33:1': 155, '33:3': 15, '33:4': 8})
+
+    def test_a_compiling_module_leaves_to_the_failing_reference_source_of_its_record_what_it_holds_back(self):
+        rows = [dict(address=16, size=100, symbol_table=33, unit_table=33, unit_index=1, emitted_index='',
+                     unit_candidates=''),
+                dict(address=32, size=40, symbol_table=33, unit_table='', unit_index='', emitted_index='',
+                     unit_candidates=json.dumps([dict(table=33, index=n, file='x') for n in (1, 2)]))]
+        units = {'console:33:1': dict(record='33:1'), 'reference:33:1': dict(record='33:1'),
+                 'console:33:2': dict(record='33:2'), 'reference:33:2': dict(record='33:2')}
+        for failed, expected in (('reference:33:1', {'33:1': 140}), (None, {})):
+            with self.subTest(failed=failed):
+                snapshot = SimpleNamespace(units=units, scores={}, builds={
+                    k: dict(status='failed' if k == failed else 'ok') for k in units})
+                with patch.object(bulk_build, 'derive', return_value=(rows, [], {})):
+                    self.assertEqual(dict(bulk_build.held(None, snapshot)), expected)
+
+    def planner(self, weights, history=None):
+        texts = {'a.cpp': self.TEXT, 'c.cpp': 'int c;\n'}
+        planner = SimpleNamespace(history=history or {}, weights=weights,
+                                  corpus=SimpleNamespace(text=texts.get, printed={}), snapshot=SimpleNamespace(
+                                      units=dict(a=dict(record='33:1', origin='reference', name='src/a.cpp'),
+                                                 c=dict(record='33:3', origin='reference', name='src/c.cpp')),
+                                      builds=dict(a=dict(status='failed', errors=self.BEFORE),
+                                                  c=dict(status='failed', errors='c.cpp:1: error: x\n'))))
+        planner.allowed = lambda target, stamp: bulk_work.Planner.allowed(planner, target, stamp)
+        return planner
+
+    def test_a_build_job_weighs_what_it_holds_back_and_a_unit_which_holds_nothing_has_none(self):
+        job, = bulk_work.Planner.blockers(self.planner({'33:1': 155}))
+        self.assertEqual((job['name'], job['units'], job['value']), ('a.cpp', ['a'], 155*.25))
+        self.assertEqual(job['stamp'], digest([self.TEXT, 'build', bulk_build.RULE]))
+
+    def test_a_target_which_the_earlier_rule_closed_is_offered_once_more(self):
+        old = [dict(stamp=digest([self.TEXT, 'build']), outcome='0 of 1 files progressed.', answer='')]*3
+        match = [dict(stamp='m', outcome='no better', answer='')]
+        history = {'build:a.cpp': list(old), 'match:f': list(match)}
+        planner = self.planner({'33:1': 155}, history)
+        job, = bulk_work.Planner.blockers(planner)
+        for _ in range(bulk_work.ATTEMPTS):
+            self.assertEqual(len(bulk_work.Planner.blockers(planner)), 1)
+            history['build:a.cpp'].append(dict(stamp=job['stamp'], outcome='0 of 1 files progressed.', answer=''))
+        self.assertEqual(bulk_work.Planner.blockers(planner), [])
+        self.assertEqual((history['build:a.cpp'][:3], history['match:f']), (old, match))
+
+    def judge(self, changes, after, status='failed', before=None, reads=('a.cpp', 'b.h'), original=('f', 'g'),
+              printed=None):
+        texts = {'a.cpp': self.TEXT, 'b.h': 'int h;\n',
+                 'g.h': '// guarded\n#ifndef G_H\n#define G_H\nint k;\n#endif\n'}
+        corpus = SimpleNamespace(text=texts.get, closure=lambda name, files: {'src/'+n for n in reads},
+                                 printed=printed or {})
+        planner = SimpleNamespace(
+            image=SimpleNamespace(symtab=[SimpleNamespace(name=n, kind=2, section=1) for n in original]),
+            snapshot=SimpleNamespace(builds=dict(u=dict(status='failed', errors=before or self.BEFORE)),
+                                     units=dict(u=dict(name='src/a.cpp')), corpus=corpus))
+        job = dict(kind='build', units=['u'])
+        area = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        with patch.object(bulk, 'trial', return_value=(dict(u={}), dict(u=dict(status=status, errors=after)), {})):
+            return bulk_work.judge(planner, job, changes, area)
+
+    def replace(self, old, new, name='a.cpp'):
+        return {name: [dict(old=old, new=new)]}
+
+    def test_a_unit_progresses_when_no_error_is_left_at_or_before_its_old_first_error(self):
+        fixed = self.replace('    auto x = 1;\n', '    int x = 1;\n')
+        later = ''.join(f"a.cpp:{n}: error: `z{n}' undeclared\n" for n in range(8, 15))
+        # More errors than before, which the compiler shows once it gets further, are progress.
+        self.assertEqual(self.judge(fixed, later), (True, '1 of 1 files progressed. '))
+        self.assertTrue(self.judge(fixed, '', status='ok')[0])
+        accepted, reason = self.judge(fixed, self.BEFORE)
+        self.assertFalse(accepted)
+        self.assertIn("an error remains at or before the old first error: a.cpp:3: error: ISO C++", reason)
+        self.assertFalse(self.judge(fixed, "a.cpp:2: error: syntax error before `{' token\n")[0])
+        self.assertIn('names no error place', self.judge(fixed, 'cc1plus: internal error\n')[1])
+
+    def test_lines_which_the_reply_adds_or_removes_above_the_old_error_move_it(self):
+        added = self.replace('int f()\n', '// one\n// two\nint f()\n')
+        self.assertFalse(self.judge(added, "a.cpp:5: error: ISO C++ forbids declaration of `x' with no type\n")[0])
+        self.assertTrue(self.judge(added, "a.cpp:6: error: `x' undeclared\n")[0])
+        rewritten = self.replace('    auto x = 1;\n', '    int x;\n    x = one;\n')
+        self.assertFalse(self.judge(rewritten, "a.cpp:4: error: `one' undeclared\n")[0])
+        self.assertTrue(self.judge(rewritten, "a.cpp:5: error: `x' undeclared\n")[0])
+        self.assertEqual([bulk_build.follow(self.TEXT, added['a.cpp'], n) for n in (1, 3, 8)], [3, 5, 10])
+        removed = [dict(old='int f()\n{\n', new='int f() {\n')]
+        self.assertEqual([bulk_build.follow(self.TEXT, removed, n) for n in (1, 2, 3)], [1, 1, 2])
+
+    def test_a_first_error_in_another_file_is_progress_only_if_none_is_left_before_the_old_place(self):
+        fixed = self.replace('    auto x = 1;\n', '    int x = 1;\n')
+        self.assertTrue(self.judge(fixed, "b.h:1: error: `h' redeclared\n")[0])
+        self.assertFalse(self.judge(fixed, "b.h:1: error: `h' redeclared\n"+self.BEFORE)[0])
+
+    def test_a_reply_cannot_progress_by_deleting_the_failing_code(self):
+        body = '{\n    auto x = 1;\n    return x;\n}\n'
+        for changes, reason in (
+                (self.replace('int f()\n'+body, ''), 'the reply removes the definition of f'),
+                (self.replace(body, '{\n}\n'), 'the reply empties f'),
+                (self.replace('int f()\n'+body, '/*int f()\n'+body+'*/\n'), 'the reply removes the definition of f'),
+                (self.replace('int f()\n'+body, '#if 0\nint f()\n'+body+'#endif\n'),
+                 'the reply puts f under a preprocessor condition'),
+                (self.replace(body, '{\n#if 0\n    auto x = 1;\n    return x;\n#endif\n}\n'),
+                 'the reply puts code of f under a preprocessor condition')):
+            with self.subTest(reason=reason):
+                self.assertEqual(self.judge(changes, '', status='ok'), (False, reason))
+        moved = dict(self.replace('int f()\n'+body, ''), **self.replace('int h;\n', 'int h;\ninline int f()\n'+body,
+                                                                         'b.h'))
+        self.assertTrue(self.judge(moved, "a.cpp:3: error: `y' undeclared\n")[0])
+        self.assertTrue(self.judge(self.replace('    auto x = 1;\n', '    int x = 1;\n'), '', status='ok')[0])
+        # A condition around new lines excludes nothing, and a lambda is no definition.
+        macro = self.replace('int f()\n', '#if DEDICATED\n#define FASTCALL\n#endif\nint f()\n')
+        self.assertTrue(self.judge(macro, '', status='ok')[0])
+        lambdas = {'m.cpp': 'BIND(a)\nBIND_FN(b, [](int v) { set(v); })\nBIND(c)\n'}
+        changed = {'m.cpp': [dict(old='[](int v) { set(v); }', new='setB')]}
+        self.assertEqual(bulk_build.deletion(changed, lambdas.get, {'m.cpp'}), '')
+        self.assertEqual([r[0] for r in bulk_build._bodies('Foo::Foo(int a) : m_a(a) {}\nbool Foo::operator()(int a) '
+                                                            'const { return a; }\n')], ['Foo::Foo', 'Foo::operator()'])
+
+    def test_a_reply_which_moves_the_failing_code_moves_its_place(self):
+        f, g = 'int f()\n{\n    auto x = 1;\n    return x;\n}\n', '    return y;\n}\n'
+        below = {'a.cpp': [dict(old=f, new=''), dict(old=g, new=g+f)]}
+        stays = ("a.cpp:3: error: ISO C++ forbids declaration of `y' with no type\n"
+                 "a.cpp:8: error: ISO C++ forbids declaration of `x' with no type\n")
+        accepted, reason = self.judge(below, stays)
+        self.assertFalse(accepted)
+        self.assertIn('a.cpp:3:', reason)
+        fixed = {'a.cpp': [dict(old=f, new=''), dict(old=g, new=g+f.replace('auto', 'int'))]}
+        self.assertTrue(self.judge(fixed, "a.cpp:3: error: ISO C++ forbids declaration of `y' with no type\n")[0])
+        new = bulk.apply(self.TEXT, below['a.cpp'])[0]
+        self.assertEqual((bulk_build.moved(self.TEXT, new, 3), bulk_build.moved(self.TEXT, new, 2)), (8, 7))
+        self.assertEqual(bulk_build.moved(self.TEXT, bulk.apply(self.TEXT, fixed['a.cpp'])[0], 3), 0)
+
+    def test_errors_count_in_the_order_in_which_the_compiler_reads_the_unit(self):
+        output = ("In file included from b.h:3,\n                 from /checkout/src/a.cpp:1:\nc.h:7: error: one\n"
+                  "c.h:9: error: two\nIn file included from a.cpp:1:\nb.h: In function `int k()':\n"
+                  "b.h:5: error: three\n/usr/include/x.h:1: error: previous declaration\nb.h:6: error: four\n"
+                  "a.cpp:4: error: five\nb.h:7: error: six\n")
+        self.assertEqual([r[3] for r in bulk_build.located(output, 'a.cpp')], [
+            [('a.cpp', 1), ('b.h', 3), ('c.h', 7)], [('a.cpp', 1), ('b.h', 3), ('c.h', 9)], [('a.cpp', 1), ('b.h', 5)],
+            None, [('a.cpp', 1), ('b.h', 6)], [('a.cpp', 4)], None])
+        fixed = self.replace('    auto x = 1;\n', '    int x = 1;\n')
+        # A file which the unit reads before the old first error, here at line 1, is earlier: g++ gave up in it.
+        early = "In file included from a.cpp:1:\nb.h:1: error: syntax error\nb.h:1: confused by earlier errors\n"
+        self.assertIn('b.h:1: error: syntax error', self.judge(dict(fixed, **self.replace('int h;', 'int h', 'b.h')),
+                                                               early)[1])
+        self.assertTrue(self.judge(fixed, "In file included from a.cpp:9:\nb.h:1: error: syntax error\n")[0])
+        # The old first error in a header: the main file after its include line is later, before it earlier.
+        header = "In file included from a.cpp:2:\nb.h:1: error: `h' redeclared\n"+self.BEFORE
+        unguarded = self.replace('int h;\n', 'extern int h;\n', 'b.h')
+        self.assertTrue(self.judge(unguarded, self.BEFORE, before=header)[0])
+        self.assertFalse(self.judge(unguarded, "a.cpp:1: error: one\n"+self.BEFORE, before=header)[0])
+        self.assertEqual(self.judge(self.replace('int f()\n', 'int f();\nint f()\n'), self.BEFORE, before=header,
+                                    reads=('a.cpp',))[1],
+                         '0 of 1 files progressed. the reply stops the unit from reading b.h')
+        # A first error outside the corpus: the lines of the job's file before its include count.
+        system = "In file included from a.cpp:2:\n/usr/include/x.h:5: error: `size_t' undeclared\n"+self.BEFORE
+        broken = self.replace('int f()\n', 'int int;\nint f()\n')
+        self.assertFalse(self.judge(broken, "a.cpp:1: error: multiple types\n"+self.BEFORE, before=system)[0])
+        self.assertTrue(self.judge(broken, self.BEFORE.replace(':3:', ':4:'), before=system)[0])
+        renamed = self.replace('int f()\n', '#line 1 "a_impl.cpp"\nint f()\n')
+        self.assertIn('line directive', self.judge(renamed, "a_impl.cpp:3: error: `x' undeclared\n")[1])
+
+    def test_a_source_which_the_compiler_names_by_its_record_keeps_its_corpus_name(self):
+        # The first line of a.cpp names the file of its record, A.cpp. The corpus here reads names in any case.
+        printed, before = {'a.cpp': 'A.cpp', 'c.cpp': 'c.cpp'}, self.BEFORE.replace('a.cpp', 'A.cpp')
+        self.assertEqual(bulk_work.spelled(SimpleNamespace(printed=printed)), {'A.cpp': 'a.cpp'})
+        self.assertEqual(bulk_work.errors(before, {'A.cpp': 'a.cpp'}), bulk_work.errors(self.BEFORE))
+        output = "In file included from A.cpp:1:\nb.h:1: error: one\nA.cpp:4: error: two\n"
+        self.assertEqual([r[3] for r in bulk_build.located(output, 'a.cpp', {'A.cpp': 'a.cpp'})],
+                         [[('a.cpp', 1), ('b.h', 1)], [('a.cpp', 4)]])
+        planner = self.planner({'33:1': 155})
+        texts = {name.casefold(): planner.corpus.text(name) for name in ('a.cpp', 'c.cpp')}
+        planner.corpus = SimpleNamespace(text=lambda name: texts.get(name.casefold()), printed=printed)
+        planner.snapshot.builds['a']['errors'] = before
+        job, = bulk_work.Planner.blockers(planner)
+        self.assertEqual(job['name'], 'a.cpp')
+        # The old first error two lines further down is no progress.
+        added = self.replace('int f()\n', '// one\n// two\nint f()\n')
+        self.assertFalse(self.judge(added, "A.cpp:5: error: ISO C++ forbids declaration of `x' with no type\n",
+                                    before=before, printed=printed)[0])
+        self.assertTrue(self.judge(added, "A.cpp:6: error: `x' undeclared\n", before=before, printed=printed)[0])
+
+    def test_a_reply_cannot_progress_by_hiding_or_stubbing_the_failing_code(self):
+        for changes, reason in (
+                (self.replace('    auto x = 1;\n', '    // auto x = 1;\n'), 'the reply puts code of f into a comment'),
+                (self.replace('    auto x = 1;\n', '#if 0\n    auto x = 1;\n#endif\n'),
+                 'the reply puts code of f under a preprocessor condition'),
+                ({'a.cpp': [dict(old='{\n    auto x', new='{\n#ifdef NEVER\n    auto x'),
+                            dict(old='    return x;\n', new='#endif\n    return x;\n')]},
+                 'the reply puts code of f under a preprocessor condition'),
+                (self.replace('    auto x = 1;\n    return x;\n', '    return 0;\n'), 'the reply empties f'),
+                (dict(self.replace('int f()\n{\n    auto x = 1;\n    return x;\n}\n', ''),
+                      **self.replace('', 'int f()\n{\n    return 1;\n}\n', 'unread.h')),
+                 'the reply removes the definition of f'),
+                (self.replace('int f()\n', '#define G_H\nint f()\n'), 'the reply defines the include guard of g.h')):
+            with self.subTest(reason=reason):
+                self.assertEqual(self.judge(changes, '', status='ok', reads=('a.cpp', 'b.h', 'g.h')), (False, reason))
+        rewritten = self.replace('    auto x = 1;\n    return x;\n', '    // C++98\n    int x = 1;\n    return x;\n')
+        self.assertTrue(self.judge(rewritten, '', status='ok')[0])
+        own = self.replace('int h;\n', '#ifndef H_H\n#define H_H\nint h;\n#endif\n', 'b.h')
+        fixed = self.replace('    auto x = 1;\n', '    int x = 1;\n')
+        self.assertTrue(self.judge(dict(own, **fixed), '', status='ok')[0])
+
+    def test_a_function_which_the_original_lacks_may_move_under_a_platform_condition(self):
+        g = 'int g()\n{\n    auto y = 2;\n    return y;\n}\n'
+        changes = {'a.cpp': [dict(old=g, new='#if !DEDICATED\n'+g+'#endif\n'),
+                             dict(old='    auto x = 1;\n', new='    int x = 1;\n')]}
+        self.assertTrue(self.judge(changes, '', status='ok', original=('f', '_ZN3Foo1hEv'))[0])
+        self.assertEqual(self.judge(changes, '', status='ok', original=('f', '_ZN3Foo1gEv'))[1],
+                         'the reply puts g under a preprocessor condition')
+        self.assertEqual(self.judge(changes, "a.cpp:20: error: `g' undeclared\n", original=('f',))[1],
+                         'the reply puts g under a preprocessor condition')
+
+    def test_equal_messages_are_shown_once_with_their_count(self):
+        found = [('a.cpp', n, 'error: e') for n in (3, 5, 9)]+[('a.cpp', 4, 'error: other'), ('b.h', 1, 'error: e')]
+        self.assertEqual(bulk_build.grouped(found, 2), 'a.cpp:3: error: e [3 times, lines 3, 5, 9]\n'
+                                                       'a.cpp:4: error: other\n... 1 more messages, 1 errors')
+
+    def test_the_packet_shows_the_whole_macros_which_failing_lines_and_messages_name(self):
+        texts = {'m.cpp': 'int a;\nOUTER(x)\n', 'A.h': '#define OUTER(x) \\\n    INNER(x)\n#define INNER(x) int x;\n',
+                 'B.h': '// #define NAMED 0\nint b;\n#define NAMED 1\n'}
+        corpus = SimpleNamespace(text=texts.get, closure=lambda name: {'src/'+n for n in texts})
+        planner = SimpleNamespace(corpus=corpus, snapshot=SimpleNamespace(
+            units=dict(u=dict(name='src/m.cpp')), builds=dict(u=dict(errors="m.cpp:2: error: `NAMED' undeclared\n"))))
+        self.assertEqual(bulk_work.Planner._macros(planner, dict(units=['u']), 'm.cpp', [2]),
+                         [('A.h', [(1, 2), (3, 3)]), ('B.h', [(3, 3)])])
+
+    def reference(self, files):
+        root = Path(self.enterContext(tempfile.TemporaryDirectory())).resolve()
+        for name, text in files.items():
+            path = root/'ref/Code/BF2'/name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(text)
+        sets = {name: dict(kit='k', compiler='cc', options=['-O2', option], includes=['src'])
+                for name, option in (('c', '-D_LINUX'), ('cpp', '-DDEDICATED=1'))}
+        atomic_json(root/bulk.PROFILE, dict(version=1, program=bulk.PROGRAM, sets=sets,
+                                            units={'33:1': dict(set='c', source='a.c')}))
+        return root
+
+    def test_the_corpus_keeps_the_sources_which_its_sources_include(self):
+        files = {'a.c': '#include "sub/b.c"\n#include "x.h"\n', 'sub/b.c': '  #include "c.c"\n', 'sub/c.c': 'int c;\n',
+                 'd.c': 'int d;\n', 'x.h': '#include "x.cpp"\n', 'x.cpp': 'int x;\n', 'y.h': '#include "y.cpp"\n',
+                 'y.cpp': 'int y;\n', 'External/GameSpy/common/g.c': '#include "common/linux/l.c"\n',
+                 'External/GameSpy/common/linux/l.c': 'int l;\n'}
+        result = bulk._reference(SimpleNamespace(root=self.reference(files)), {'a.c', 'External/GameSpy/common/g.c'})
+        self.assertEqual(sorted(result), sorted(set(files)-{'d.c', 'y.cpp'}))
+        self.assertEqual(result['sub/c.c'], 'int c;\n')
+
+    def test_a_source_which_only_another_platform_includes_stays_out_of_the_corpus(self):
+        # The platform alternatives of the GameSpy sources: the build defines _LINUX and DEDICATED.
+        chain = ('#if defined(_X360)\n\t#include "x360/t.c"\n#elif defined(_WIN32)\n\t#include "win32/t.c"\n'
+                 '#elif defined (_LINUX) // the build\n\t#include "linux/t.c"\n#elif defined(_PS2)\n'
+                 '\t#include "ps2/t.c"\n#else\n\t#include "other/t.c"\n#endif\n')
+        files = {'a.c': '#if !defined(NO_THREADS)\n'+chain+'#ifdef DEDICATED\n#include "d.c"\n#else\n#include "e.c"\n'
+                        '#endif\n#if X > 1\n#include "f.c"\n#endif\n/*\n#endif\n*/\n#include "g.c"\n#endif\n'}
+        files.update({n: 'int x;\n' for n in ('x360/t.c', 'win32/t.c', 'linux/t.c', 'ps2/t.c', 'other/t.c', 'd.c',
+                                              'e.c', 'f.c', 'g.c')})
+        result = bulk._reference(SimpleNamespace(root=self.reference(files)), {'a.c'})
+        self.assertEqual(sorted(result), ['a.c', 'd.c', 'f.c', 'g.c', 'linux/t.c'])
+        self.assertEqual(bulk._included(files['a.c'], {'_PS2'}), ['ps2/t.c', 'd.c', 'e.c', 'f.c', 'g.c'])
 
 
 if __name__ == '__main__':

@@ -4,6 +4,9 @@ The marks share existing lines, so no assertion, include or __LINE__ moves. The 
 function comes from the debug information of a second, private compilation. A body without an exact
 comparison is always marked: `different` or `unverified` with the original symbol if one was compared,
 `unverified` alone if no code of it was compared. Marks describe a result. They never establish one.
+
+A stub of the corpus comes with its own mark, `stub` with the original function it stands for where that is
+known. The mark stays through every installation. A stub is compared with nothing and gets no other mark.
 """
 from bisect import bisect_right
 from collections import defaultdict
@@ -19,6 +22,8 @@ from .config import ReconError
 
 
 _MARK = re.compile(r'/\* RECON: (?:partial|different|unverified)(?: [0-9]+:[0-9]+)*(?: and [0-9]+ more)? \*/ ')
+# Part of the source, unlike the other marks. Its body has no original to be compared with.
+_STUB = re.compile(r'/\* RECON: stub(?: [0-9]+:[0-9]+)? \*/ $')
 _MISSING = re.compile(r'^/\* RECON: missing [^\n]*\*/\n', re.M)
 _NUMBERED = re.compile(r'^[ \t]*#[ \t]*line\b[^\n]*', re.M)
 _GENERATED = re.compile(r'_GLOBAL__|__tcf_|_Z41__static_initialization_and_destruction_0')
@@ -26,7 +31,7 @@ _SHOWN = 3
 
 
 def strip(text):
-    """The source without any mark."""
+    """The source without the marks of an installation."""
     return _MISSING.sub('', _MARK.sub('', text))
 
 
@@ -184,7 +189,7 @@ def bodies(text):
 
 def annotate(text, labels, partial=None, missing=()):
     """Add marks. `labels` holds {offset of a brace: mark}."""
-    if '/* RECON: ' in text:
+    if strip(text) != text:
         raise ReconError('bulk: source is marked already')
     parts, at = [], 0
     for offset in sorted(labels):
@@ -260,6 +265,9 @@ def source(snapshot, keys, names):
     for key, row in builds.items():
         unit = snapshot.units[key]
         for name, (path, line) in positions(ELF.read(row['folder']/'unit.o')).items():
+            if bulk_listing.qualified(name)[-1].startswith('stub_') and name not in compared[key]:
+                # A stub can share the line of the next function.
+                continue
             if unit.get('seed'):
                 # A seeded compilation runs in the source folder and names its own files from there.
                 path = os.path.normpath(os.path.join('/checkout/src', path))
@@ -271,6 +279,8 @@ def source(snapshot, keys, names):
     for name in names:
         text, marks = (snapshot.corpus.root/name).read_text(encoding='utf-8'), {}
         for first, last, brace in bodies(text):
+            if _STUB.search(text, max(0, brace-60), brace):
+                continue
             own = set().union(*(places[name][n] for n in range(first, last+1) if n in places[name]))
             known = {sid: states[sid] for sid in own if sid}
             if known and None in own and all(s == 'exact' for s in known.values()):

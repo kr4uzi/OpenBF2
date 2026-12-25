@@ -8,7 +8,10 @@ from .util import atomic_json, digest, file_hash
 
 
 def _rules():
-    return {p.name: file_hash(p) for p in sorted(Path(__file__).parent.glob('auto_console*.py'))}
+    """The generator and the helpers through which it reads the reference and the listing."""
+    folder = Path(__file__).parent
+    helpers = [folder/n for n in ('comparison.py', 'disasm.py', 'source.py', 'type_inventory.py')]
+    return {p.name: file_hash(p) for p in sorted([*folder.glob('auto_console*.py'), *helpers])}
 
 
 def _named(owner, path, suffixes):
@@ -35,6 +38,7 @@ def modules(config, image, sources):
                     file_hash(config.original(auto_plan.PROGRAM))])
     path = bulk.folder(config)/'console.json'
     saved = bulk.read(path, {})
+    stamp = _stamp(config, stamp, saved.get('stamp'))
     if saved.get('stamp') == stamp:
         return {k: tuple(v) for k, v in saved['modules'].items()}
     suffixes = bulk_names.suffixes(image)
@@ -54,3 +58,17 @@ def modules(config, image, sources):
         result[key] = str(PurePosixPath(origin).with_name(owner['file'])), data.decode()
     atomic_json(path, dict(stamp=stamp, modules=result))
     return result
+
+
+def _stamp(config, stamp, saved):
+    """The stamp of the other inputs with the judge and the indexed disassembly.
+
+    The layout of the judge assigns the classes and the listing gives their fields. Without the listing the
+    inventory cannot run, so the stored modules of the same other inputs stay in use.
+    """
+    from . import build, disasm
+    stamp = digest([stamp, build.judge_hash()])
+    listing = disasm.index_path(config, auto_plan.PROGRAM)
+    if listing.is_file():
+        return [stamp, file_hash(listing)]
+    return saved if isinstance(saved, list) and saved[:1] == [stamp] else [stamp, None]

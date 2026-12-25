@@ -27,12 +27,20 @@ _ANCHORS = {
 }'''),
     '_ZN4dice3hfe9gameLogicE': ('', 'class IGameLogic;\nIGameLogic* gameLogic;'),
     '_ZN4dice3hfe4gameE': ('', 'class IGame;\nIGame* game;'),
+    # The reference spells this one g_hudInformationLayer and registers its address as IBase**.
+    '_ZN4dice3hfe19hudInformationLayerE': ('', 'class IBase;\nIBase* hudInformationLayer;'),
+    '_ZN4dice3hfe5world13objectManagerE': ('world', 'class ObjectManager;\nObjectManager* objectManager;'),
 }
+# The reference source which holds the registrations. Its folder is the folder of the module. An installation
+# can take a module in place of the reference unit of its file record, so that unit is this source or the record
+# has none.
 _SOURCES = {
     _PORTAL: 'Scene/Object/WorldObjTemplPortal/ModuleWorldObjTemplPortal.cpp',
     _CONSTANT: 'Game/Objects/Game/ModuleWorldObjTemplGame.cpp',
     '_ZN4dice3hfe9gameLogicE': 'Game/GameLogic/GameLogicConsole.cpp',
     '_ZN4dice3hfe4gameE': 'Game/Main/GameConsole.cpp',
+    '_ZN4dice3hfe19hudInformationLayerE': 'Game/Module.cpp',
+    '_ZN4dice3hfe5world13objectManagerE': 'Scene/Object/ObjectManagerConsole.cpp',
 }
 _TYPES = {'int': 'int', 'bool': 'bool', 'float': 'float', 'U32': 'unsigned int'}
 _RANGE = dict(objectHasRange=7, getObjectRange=23, getObjectRangeAsString=174, checkObjectRange=7)

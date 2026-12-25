@@ -14,8 +14,8 @@ import time
 import uuid
 
 from match import ELF, Unusable
-from . import (auto_advance, build, bulk, bulk_convert, bulk_counters, bulk_lines, bulk_listing, chat, http_batch,
-               http_chat, remote, usage, workers)
+from . import (auto_advance, build, bulk, bulk_context, bulk_convert, bulk_counters, bulk_lines, bulk_listing, chat,
+               http_batch, http_chat, remote, usage, workers)
 from .config import ReconError
 from .output import status as log
 from .util import atomic_json, digest
@@ -50,7 +50,8 @@ SEARCH text must match the shown file character for character. Use several small
 Outside the blocks write at most three sentences.'''
 _BLOCK = re.compile(r'^<<<<<<< SEARCH[ \t]*\n(.*?)^=======[ \t]*\n(.*?)^>>>>>>> REPLACE', re.M | re.S)
 _FILE = re.compile(r'^\W*FILE:\s*`?([\w./+-]+?)`?\s*$', re.M)
-_ERROR = re.compile(r'^(?!In file|\s+from)(?:/checkout/(?:src/)?)?([\w./+-]+):(\d+): (.*(?:\n   .*)*)', re.M)
+# A message starts with file:line: or file:line:column:.
+_ERROR = re.compile(r'^(?!In file|\s+from)(?:/checkout/(?:src/)?)?([\w./+-]+):(\d+):(?:\d+:)? (.*(?:\n   .*)*)', re.M)
 FILE_LIMIT = 40000
 ATTEMPTS = 3
 # A pass waits for its slowest request. Replies of this size arrive well within this many seconds.
@@ -80,15 +81,28 @@ def parse(answer):
     return dict(result)
 
 
-def errors(text):
-    """Compiler errors in order, without include traces, warnings and instantiation notes."""
-    result = []
+def errors(text, names=None):
+    """Compiler errors in order, without include traces, warnings and instantiation notes.
+
+    names: {file name in the messages: corpus name}, see `spelled`.
+    """
+    names, result = names or {}, []
     for m in _ERROR.finditer(text or ''):
         detail = re.sub(r'\s+', ' ', m[3]).strip()
         if detail and not detail.startswith('warning') and 'instantiated from' not in detail and not re.match(
                 r'In (?:function|member|constructor|static|instantiation|destructor|copy)', detail):
-            result.append((m[1], int(m[2]), detail[:240]))
+            result.append((names.get(m[1], m[1]), int(m[2]), detail[:240]))
     return result
+
+
+def spelled(corpus):
+    """{file name in compiler messages: corpus name} of the sources which the messages name otherwise.
+
+    The first line of a listed source names the file of its record, so the compiler reports the source under
+    that name.
+    """
+    return {printed: name for name, printed in corpus.printed.items()
+            if printed != name and printed not in corpus.printed}
 
 
 def _window(text, lines, limit=FILE_LIMIT, around=70):
@@ -161,13 +175,10 @@ class Planner:
         self.weights = self._weights()
 
     def _weights(self):
-        """Original code bytes attributed to each file record by the symbol table and the owner map."""
-        result = defaultdict(int)
-        saved = bulk.read(self.corpus.config.root/'state/auto-evidence/linux-symbols.json', {})
-        for row in saved.get('symbols', {}).values():
-            if row.get('owner'):
-                result[row['owner']] += row['size']
-        return result
+        """Original code bytes which each file record holds back: no unit emits them, and the layout of the
+        original binds them to the record or names it among their candidates."""
+        from . import bulk_build
+        return bulk_build.held(self.image, self.snapshot)
 
     def allowed(self, target, stamp):
         rows = self.history.get(target, [])
@@ -190,26 +201,28 @@ class Planner:
                 + rows[-1]['answer']+'\nTake a different approach.\n')
 
     def blockers(self):
-        """One job per file which is the first obstacle of its units."""
-        groups = defaultdict(list)
+        """One job per file which is the first obstacle of its units. A unit which holds back nothing has none."""
+        from . import bulk_build
+        groups, names = defaultdict(list), spelled(self.corpus)
         for key, row in self.snapshot.builds.items():
             unit = self.snapshot.units[key]
-            if row['status'] != 'failed' or unit['origin'] != 'reference':
+            weight = self.weights.get(unit['record'], 0)
+            if row['status'] != 'failed' or unit['origin'] != 'reference' or not weight:
                 continue
-            found = errors(row['errors'])
+            found = errors(row['errors'], names)
             if not found:
                 continue
             first = found[0][0]
             if self.corpus.text(first) is None:
                 first = unit['name'].removeprefix('src/')
-            groups[first].append((self.weights[unit['record']] or 1000, key))
+            groups[first].append((weight, key))
         jobs = []
         for name, members in groups.items():
             text = self.corpus.text(name)
             if text is None:
                 continue
             members.sort(reverse=True)
-            stamp = digest([text, 'build'])
+            stamp = digest([text, 'build', bulk_build.RULE])
             target = 'build:'+name
             if self.allowed(target, stamp):
                 jobs.append(dict(kind='build', target=target, name=name, stamp=stamp, tier='large',
@@ -314,19 +327,21 @@ class Planner:
         return found
 
     def prompt(self, job):
-        return self._build_prompt(job) if job['kind'] == 'build' else self._match_prompt(job)
+        text = self._build_prompt(job) if job['kind'] == 'build' else self._match_prompt(job)
+        return text+bulk_context.note(text)
 
     def _build_prompt(self, job):
-        name = job['name']
+        from . import bulk_build
+        name, names = job['name'], spelled(self.corpus)
         lines, report = [], []
         for key in job['units']:
-            found = errors(self.snapshot.builds[key]['errors'])
+            found = errors(self.snapshot.builds[key]['errors'], names)
             lines += [_place(self.corpus.text(name), line) for path, line, _ in found if path == name]
             report.append('Compiling '+self.snapshot.units[key]['name'].removeprefix('src/')+':\n'
-                          + '\n'.join(f'{p}:{n}: {d}' for p, n, d in found[:14]))
+                          + bulk_build.grouped(found, 14))
         others = []
         for key in job['units'][:2]:
-            for path, line, _ in errors(self.snapshot.builds[key]['errors'])[:4]:
+            for path, line, _ in errors(self.snapshot.builds[key]['errors'], names)[:4]:
                 if path != name and self.corpus.text(path) is not None and path not in others:
                     others.append(path)
         return ('These files do not compile. The first error is in '+name+'. Correct that file so that it '
@@ -338,18 +353,30 @@ class Planner:
                 + self._previous(job['target'], job['stamp']))
 
     def _macros(self, job, name, lines):
-        """Headers defining the macros on the failing lines. An error can come from their expansion."""
+        """Headers with the whole definitions of the macros which the failing lines or the messages name, and of
+        the macros these use, the first named first. An error can come from their expansion."""
+        from . import bulk_build
         rows = self.corpus.text(name).split('\n')
-        used = {m for n in lines if 0 < n <= len(rows) for m in re.findall(r'\b[A-Z][A-Z0-9_]{3,}\b', rows[n-1])}
-        found = {}
-        for path in sorted(self.corpus.closure(self.snapshot.units[job['units'][0]]['name'])) if used else ():
+        named = [rows[n-1] for n in lines if 0 < n <= len(rows)]
+        named += [d for key in job['units'] for _, _, d in errors(self.snapshot.builds[key]['errors'])]
+        pending = list(dict.fromkeys(m for text in named for m in bulk_build.MACRO.findall(text)))
+        defined = defaultdict(list)
+        for path in sorted(self.corpus.closure(self.snapshot.units[job['units'][0]]['name'])) if pending else ():
             other = path.removeprefix('src/')
             text = self.corpus.text(other) if path.startswith('src/') and other != name else None
-            places = [text.count('\n', 0, m.start())+1 for m in re.finditer(
-                r'^[ \t]*#[ \t]*define[ \t]+(\w+)', text, re.M) if m[1] in used] if text else []
-            if places:
-                found[other] = places
-        return sorted(found.items(), key=lambda item: -len(item[1]))[:2]
+            header = (text or '').split('\n')
+            for macro, places in bulk_build.definitions(text or '').items():
+                defined[macro] += [(other, header[first-1:last], first, last) for first, last in places]
+        found, seen = defaultdict(list), set()
+        while pending:
+            macro = pending.pop(0)
+            if macro in seen:
+                continue
+            seen.add(macro)
+            for other, body, first, last in defined.get(macro, ()):
+                found[other].append((first, last))
+                pending += bulk_build.MACRO.findall('\n'.join(body))
+        return list(found.items())[:2]
 
     def _match_prompt(self, job):
         unit = self.snapshot.units[job['unit']]
@@ -524,23 +551,33 @@ def judge(planner, job, changes, area):
     keys = set(job['units']) if job['kind'] == 'build' else {job['unit']}
     affected, builds, scores = bulk.trial(snapshot, changes, area, keys)
     if job['kind'] == 'build':
+        from . import bulk_build
+        # The sources which each unit reads with the reply, from the files which the trial wrote.
+        files, _ = bulk.overlay(snapshot.corpus, changes, area)
+        reads = {key: {n.removeprefix('src/') for n in snapshot.corpus.closure(snapshot.units[key]['name'], files)}
+                 for key in affected}
+        compiled = bool(affected) and all(builds[key]['status'] == 'ok' for key in affected)
+        # A file which does not compile has no exact function to lose, so the gate cannot see deleted code.
+        if reason := bulk_build.deletion(changes, snapshot.corpus.text, set().union(*reads.values()),
+                                         planner.image if compiled else None):
+            return False, reason
         better, notes = 0, []
         for key in affected:
-            before = errors(snapshot.builds[key]['errors'])
             if builds[key]['status'] == 'ok':
                 better += 1
                 continue
-            after = errors(builds[key].get('errors'))
-            # The parser reports in order: progress means that the first obstacle is gone.
-            messages = {(p, d) for p, _, d in after}
-            if before and after and (before[0][0], before[0][2]) not in messages and len(after) <= max(4, len(before)):
-                better += 1
+            # The compiler reports in order: progress means that it got past the old first error.
+            reason = bulk_build.progress(snapshot.builds[key]['errors'], builds[key].get('errors'), changes,
+                                         snapshot.corpus.text, snapshot.units[key]['name'].removeprefix('src/'),
+                                         reads[key], spelled(snapshot.corpus))
+            if reason:
+                notes.append(reason)
             else:
-                notes += [f'{p}:{n}: {d}' for p, n, d in after[:4]]
+                better += 1
         return better > 0, f'{better} of {len(affected)} files progressed. '+' | '.join(notes[:6])
     key = job['unit']
     if key not in builds or builds[key]['status'] != 'ok':
-        found = errors(builds.get(key, {}).get('errors', ''))
+        found = errors(builds.get(key, {}).get('errors', ''), spelled(snapshot.corpus))
         return False, 'does not compile: '+' | '.join(f'{p}:{n}: {d}' for p, n, d in found[:5])
     old = {r[0]: r for r in snapshot.scores[key]}
     new = {r[0]: r for r in scores[key]}
@@ -685,7 +722,7 @@ def advance(config):
     snapshot, before = bulk.measure(config)
     planner = Planner(snapshot)
     # Local corrections cost nothing, so they come before any request.
-    for step in (bulk_lines, bulk_counters):
+    for step in (bulk_lines, bulk_counters, bulk_context):
         if not auto_advance._paused(config) and step.align(snapshot, planner):
             snapshot, before = bulk.measure(config)
             planner = Planner(snapshot)
