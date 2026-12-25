@@ -195,7 +195,8 @@ def plan(config, image, owner, selected):
         result['unsupported'] = dict.fromkeys(numbers, why)
         return result
 
-    if not owner['deterministic'] or owner['anonymous'] != '_GLOBAL__N_'+owner['anchor']:
+    anchor = owner['anchor']
+    if not owner['deterministic'] or anchor and owner['anonymous'] != '_GLOBAL__N_'+anchor:
         return blocked('unresolved anonymous namespace')
     scope = tuple(map(int, owner['unit'].split(':')))
     scoped = [s for s in image.symtab if s.scope == scope]
@@ -215,7 +216,8 @@ def plan(config, image, owner, selected):
     lists = [(n, s) for n, s in instances.items() if n.endswith('List') and s.size == 4]
     init = [r for r in derive(image)[0] if r['unit_index'] == scope[1] and r['unit_table'] == scope[0]
             and r['name'] == inventory._INIT and r['unit_basis'] == 'record' and r['unit'] == owner['file']]
-    entry = [s for s in scoped if s.kind == 2 and s.name == '_GLOBAL__I_'+owner['anchor']]
+    entry = [s for s in scoped if s.kind == 2 and s.name.startswith('_GLOBAL__I_')
+             and anchor in (None, s.name.removeprefix('_GLOBAL__I_'))]
     if len(init) != 1 or len(entry) != 1 or len(lists) != 1:
         return blocked('missing or ambiguous owner initializer or binding list')
     init, = init

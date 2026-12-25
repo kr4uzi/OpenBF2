@@ -38,11 +38,23 @@ _TYPES = {'int': 'int', 'bool': 'bool', 'float': 'float', 'U32': 'unsigned int'}
 _RANGE = dict(objectHasRange=7, getObjectRange=23, getObjectRangeAsString=174, checkObjectRange=7)
 
 
+def _frame(owner):
+    """The namespace inside dice::hfe and the definition which names the anonymous namespace.
+
+    An owner without an anchor takes that name from its source path, so no definition may precede it.
+    Its bindings lie at most one namespace below dice::hfe.
+    """
+    if owner['anchor'] is None:
+        inner = owner['namespace'].removeprefix('dice::hfe').removeprefix('::')
+        return None if '::' in inner else (inner, '')
+    return _ANCHORS.get(owner['anchor'])
+
+
 def eligible(owner):
     """Classify a proposal by independent constructor fields, never count a size as a win."""
-    anchor = _ANCHORS.get(owner['anchor'])
-    if (not anchor or not owner['deterministic'] or owner['namespace'] !=
-            ('dice::hfe::world' if anchor[0] else 'dice::hfe')):
+    frame = _frame(owner)
+    if (not frame or not owner['deterministic'] or owner['namespace'] !=
+            'dice::hfe'+('::'+frame[0] if frame[0] else '')):
         return []
     chosen = []
     for n, row in sorted(owner['classes'].items()):
@@ -124,7 +136,7 @@ def source(owner, selected, base, *, registration=None, dispatch=('', {}), lifec
     if (not 1 <= len(selected) <= bound or len({r['number'] for r in selected}) != len(selected)
             or not all(row in allowed for row in selected)):
         raise ReconError('invalid console binding selection')
-    world, anchor = _ANCHORS[owner['anchor']]
+    inner, anchor = _frame(owner)
     reg = registration or {}
     preamble, methods = dispatch
     declarations, modules = lifecycle
@@ -139,22 +151,22 @@ def source(owner, selected, base, *, registration=None, dispatch=('', {}), lifec
         text += 'class IBase;\n'
     if owner['anchor'] == _CONSTANT:
         text += 'namespace io { void addConstantToAllConsoles(const std::string&, const std::string&); }\n'
-    if world:
-        text += 'namespace world {\n'
+    if inner:
+        text += 'namespace '+inner+' {\n'
     text += preamble+'\n'+anchor+'\nnamespace {\n'+reg.get('preamble', '')
     for row in selected:
         n = row['number']
         text += reg.get('before', {}).get(n, '')
         body = reg.get('constructors', {}).get(n, '')+methods.get(n, '')
         text += _property(n, _TYPES[row['result']], body+'\n' if body else '')
-    text += '}\n'+modules+('}\n' if world else '')+'} }\n'
+    text += '}\n'+modules+('}\n' if inner else '')+'} }\n'
     comparison.style(text, header=True)
     return text.encode()
 
 
 def expand(config, image, owner, selected, headers, *, bound=MAX_CLASSES):
     from . import auto_console_dispatch, auto_console_module, auto_console_registration
-    ref = headers[_SOURCES[owner['anchor']]]
+    ref = headers[owner.get('source') or _SOURCES[owner['anchor']]]
     reg = auto_console_registration.plan(config, image, owner, selected)
     preamble, methods, gaps = auto_console_dispatch.generate(image, owner, selected, headers, ref)
     decl, modules, ordinary = auto_console_module.lifecycle(image, owner, headers, reg['list_name'])

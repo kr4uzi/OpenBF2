@@ -258,9 +258,15 @@ def source(snapshot, keys, names):
     if failed:
         raise ReconError('bulk: cannot locate functions of '+', '.join(failed[:4]))
     for key, row in builds.items():
+        unit = snapshot.units[key]
         for name, (path, line) in positions(ELF.read(row['folder']/'unit.o')).items():
+            if unit.get('seed'):
+                # A seeded compilation runs in the source folder and names its own files from there.
+                path = os.path.normpath(os.path.join('/checkout/src', path))
             if path.startswith('/checkout/') and not _GENERATED.match(name):
-                places[path.removeprefix('/checkout/')][line].add(compared[key].get(name))
+                path = path.removeprefix('/checkout/')
+                # The compiler saw the unit under the file name of its record.
+                places[unit['name'] if path == unit['path'] else path][line].add(compared[key].get(name))
     result = {}
     for name in names:
         text, marks = (snapshot.corpus.root/name).read_text(encoding='utf-8'), {}

@@ -38,6 +38,22 @@ class Expansion(unittest.TestCase):
         with self.assertRaises(ReconError):
             console.source(self.owner, [self.row]*2, '')
 
+    def test_an_owner_without_an_anchor_opens_its_own_namespace_before_any_definition(self):
+        for space, opening in (('dice::hfe::tool', b'namespace tool {\n'), ('dice::hfe', None)):
+            owner = dict(self.owner, anchor=None, namespace=space)
+            with self.subTest(space=space):
+                self.assertEqual(console.eligible(owner), [self.row])
+                data = console.source(owner, [self.row], 'class ConsoleObjectBaseImpl {};')
+                # The anonymous namespace is the first definition, so the compiler names it after the source path.
+                inner = data[data.index(b'class ConsoleObjectBaseImpl {};'):data.index(b'namespace {\n')]
+                self.assertEqual(inner.count(b'namespace '), 1 if opening else 0)
+                self.assertTrue(opening is None or opening in inner)
+                self.assertNotIn(b'addConstantHelper', data)
+                self.assertEqual(data.count(b'{'), data.count(b'}'))
+        for changes in (dict(namespace='dice::hfe::tool::inner'), dict(namespace='dice::hfetool'), dict(namespace='other'),
+                        dict(deterministic=False)):
+            self.assertEqual(console.eligible(dict(self.owner, anchor=None, **changes)), [])
+
     def test_match_requires_supported_function_without_pending_evidence(self):
         facts = dict(functions={'3:2': dict(name='getObjectRange', state='exact', pending=None)}, binding_conflicts=[])
         self.assertEqual(console._score([self.row], facts)['exact_bytes'], 23)

@@ -42,7 +42,9 @@ class _Evidence:
                 for key in (symbol.value, symbol.name):
                     self.unique[key] = None if key in self.unique else symbol
         self.ids = {}
-        if owner['anchor'] == _OBJECTS:
+        # The template lookups and their identifiers belong to the world namespace.
+        self.lookups = owner['anchor'] in (_OBJECTS, None) and owner['namespace'] == 'dice::hfe::world'
+        if self.lookups:
             source = _clean(headers.get('Core/Ids.h', b''))
             for name, value in re.findall(
                     r'\bconst\s+unsigned\s+int\s+([CI]ID_\w+)\s*=\s*([0-9]{1,10})\s*;', source, re.ASCII):
@@ -393,7 +395,7 @@ def generate(image, owner, selected, headers, reference=None):
         if row['result'] not in _TYPES:
             continue
         origin, code = ev.hook(row, 'isObjectActive')
-        if owner['anchor'] != _OBJECTS:
+        if not ev.lookups:
             body = _pointer(ev, row, code)
         elif code == bytes.fromhex('55 b801000000 89e5 5d c3'):
             body = _active('true')+_static(ev, row)

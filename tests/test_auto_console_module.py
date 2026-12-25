@@ -44,9 +44,9 @@ public:
         self.owner = dict(namespace='dice::hfe::world', anonymous='_GLOBAL__N_x', unit='4:1')
 
     def image(self, *, skip='', duplicate='', other_module=False, bad_call=False,
-              unscoped=False, flags=6, list_binding=0, **kwargs):
+              unscoped=False, flags=6, list_binding=0, space='5world', **kwargs):
         writer = Writer(2)
-        prefix = '_ZN4dice3hfe5world'
+        prefix = '_ZN4dice3hfe'+space
         target = '_ZN4dice3hfe14ConsoleObjects'
         tail = 'ERSt4listIPNS0_13ConsoleObjectESaIS4_EE'
         code = (bytes(16)+routine(0x1010, 0x1002 if bad_call else 0x1000, **kwargs)
@@ -115,6 +115,20 @@ public:
                 self.owner[field] = value
                 self.assertEqual(self.recover(), EMPTY)
                 self.owner[field] = original
+
+    def test_the_module_is_sought_in_the_namespace_of_its_owner(self):
+        for space, mangled in (('dice::hfe::animationTools', '14animationTools'), ('dice::hfe', '')):
+            with self.subTest(space=space):
+                self.assertEqual(self.recover(space=mangled), EMPTY)
+                self.owner['namespace'] = space
+                _, body, ids = self.recover(space=mangled)
+                self.assertIn('mainConsoleObjects->registerConsoleObjects(myList);', body)
+                self.assertEqual(ids, {'4:6': space+'::DemoModule::init()', '4:7': space+'::DemoModule::close()'})
+                self.assertEqual(self.recover(), EMPTY)
+                self.owner['namespace'] = 'dice::hfe::world'
+        for space in ('dice', 'dice::hfex', 'hfe::dice', ''):
+            self.owner['namespace'] = space
+            self.assertEqual(self.recover(), EMPTY)
 
     def test_partial_pair_does_not_invent_absent_or_ambiguous_methods(self):
         for case in (dict(skip='register'), dict(duplicate='register'), dict(duplicate='init')):

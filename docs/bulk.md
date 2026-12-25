@@ -13,7 +13,28 @@ sends no worker requests.
 `targets/bf2-linux-ia32/bulk.json` lists the source and original file record
 of each unit with one of two option sets. The corpus also contains files which
 other stages landed under `src/`, and one generated console module per original
-file with every binding the generator supports.
+file with every binding the generator supports. The modules lie under
+`console/` in the tree. The original file of a module also holds ordinary
+source, which the module does not reproduce, so the reference source of the
+same record stays a unit beside it.
+
+The compiler receives each translation unit under the file name of its
+original record, for example `Game/Objects/Game/supplydepot.cpp` for the
+reference source `SupplyDepot.cpp`. The object then carries the record name,
+which the judge requires for local functions. Edits, closures and the ledger
+keep the corpus name. Only the main source is sent under the record name; the
+build host distinguishes case, and included headers keep their spelling. The
+first line of each translation unit, a `#line` directive, names the folder of
+the reference and the file name of the record; assertions print this path. The
+original kept six of these files in another folder. Their reference text spells
+that folder where it prints a path.
+
+An anonymous namespace without a preceding global definition is named after
+the path given to the compiler and six characters which the compiler draws at
+random. Where the original name shows both, the compiler runs in `src/`,
+receives the path below `src/` and the `-frandom-seed` which gives the same
+six characters (`recon/bulk_names.py`). An installation writes this seed into
+`build.json`, and the production build uses the same command.
 
 `recon/bulk_convert.py` turns the reference into C++98 with text rules. It
 keeps line numbers and does not change third-party sources. Header constants
@@ -30,7 +51,17 @@ study. The production build description and the study keep their own options.
 
 Every object is compared function by function with the match judge, including
 weak functions, constructors and destructors. Results are cached by the hashes
-of all inputs, options, kit, original and judge.
+of all inputs, options, seed, kit, original, judge and scoring rule.
+
+The function judge leaves a function `unverified` when every byte and every
+compared target agrees but a target has no identity it can establish alone:
+uninitialised data, anonymous writable data or a local name of several files.
+For such a function the unit judge compares the whole object. It pairs the
+functions and data objects with the original, checks size, alignment and
+section of each uninitialised object and locates each data contribution, and
+then compares every function again with the same rules. The function counts
+as exact if the unit judge finds it exact against the same original function.
+These are the function rows which the measurement of installed source counts.
 
 `results/bulk/functions.csv` has one row for each exact original address.
 Landed source is preferred over the reference, and the reference over generated
@@ -43,8 +74,8 @@ These counts are not the verified progress in `README.md`. A row here says
 that some object contains a function with the code of the original. The
 progress pages count a function only in the object of one file, the file
 which emits it in the original where the original settles that, and they
-compare each file as a whole. For the same source the two results differ in
-both directions:
+compare each file as a whole after installation. For the same source the two
+results differ in both directions:
 
 - The corpus counts functions which the progress pages do not. A header
   function is exact here if any file compiles an equal copy. There it needs
@@ -56,14 +87,17 @@ both directions:
   adjoining end, none of them is compared. A landed file is compiled here
   with the C++ options of the corpus and there with the option set of its
   build description, so its functions can be exact here and differ there.
-- The progress pages count functions which the corpus does not. The function
-  judge compares one function and cannot prove what depends on the rest of the
-  file: a reference to uninitialised data, to the runtime object or to a
-  file-local symbol whose name or binding differs, a function whose own
-  binding differs, and a startup function, which has no fixed name. The unit
-  judge proves these, also in an unfinished file.
-  `functions_equal_unverified` counts the functions with equal instructions
-  which refer to uninitialised data. They are not exact here.
+  A record with a generated module and a reference source counts the exact
+  functions of both. An installation takes one of them.
+- The progress pages count functions which the corpus does not. The unit
+  judge is asked here only about a function which the function judge leaves
+  `unverified`. A function which the function judge finds different, or does
+  not find under a name of the original, is not exact here, also where the
+  comparison of the whole file proves it.
+  `functions_equal_unverified` counts functions which neither judge proves
+  although every byte and every relocation target agrees. Most refer to
+  uninitialised data which another file defines, which no comparison of this
+  object can place.
 
 ## One pass
 
@@ -175,10 +209,13 @@ policy of their key.
 file is installed if it is a translation unit with at least one exact function
 or one of its headers. Support headers go to `include/`. Then all mapped files
 are built in the ordinary way, and the objects are compared with the measured
-ones.
+ones. The comparison ignores the six random characters of anonymous namespace
+names only in an object compiled without a seed.
 
-- A translation unit takes the file name of its original record. Its first
-  line keeps the path printed by the original assertions.
+- A translation unit takes the file name of its original record and keeps its
+  first line, the path which its assertions print.
+  A record whose generated module has more exact bytes than its reference
+  source installs the module in its place.
 - An installed file can be unfinished. It then starts with
   `/* RECON: partial 33:1670 */` and its original file record. Every function
   body which is not proven exact has a mark before its opening brace:

@@ -13,13 +13,13 @@ import io
 import json
 import multiprocessing
 import os
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 import re
 import shutil
 import threading
 
 from match import ELF, Unusable
-from . import build, bulk_convert, remote
+from . import build, bulk_convert, bulk_names, remote
 from .config import ReconError
 from .output import status as log
 from .util import atomic_bytes, atomic_json, digest, file_hash
@@ -33,6 +33,8 @@ FIELDS = ('name', 'address', 'size', 'unit', 'source', 'object_sha256')
 SUFFIXES = ('.h', '.hpp', '.inl', '.cpp', '.c')
 _INCLUDE = re.compile(r'^\s*(?:/\*[^\n]*?\*/\s*)*#\s*include\s*["<]([^">]+)[">]', re.M)
 _LANDED = ('Platform/X87Compat.h',)
+# Generated modules have their own folder beside src/, because the reference can hold a source of the same name.
+MODULES = 'console/'
 _MAX_OBJECT = 8 << 20
 
 
@@ -159,6 +161,9 @@ class Corpus:
         self.root = folder(config, 'tree')
         self.stale = {}
         self.modules = {}
+        self.records = {}
+        self.suffixes = {}
+        self.printed = {}
         self._closures = {}
         self._hashes = {}
         self._lock = threading.Lock()
@@ -169,8 +174,13 @@ class Corpus:
         support = _support(self.config)
         from . import bulk_console, bulk_marks
         image = ELF.read(self.config.original(PROGRAM))
-        self.modules = bulk_console.modules(self.config, image)
-        stamp = digest([bulk_convert.version(), self.config.data['reference']['commit'], sorted(sources), changes,
+        self.modules = bulk_console.modules(self.config, image,
+                                            {k: u['source'] for k, u in self.profile['units'].items()})
+        self.records = {build.record_key(s): s.name for s in image.symtab if s.kind == 4}
+        self.suffixes = bulk_names.suffixes(image)
+        self.printed = {u['source']: self._record(k, u['source']) for k, u in self.profile['units'].items()}
+        stamp = digest([MODULES, sorted(self.printed.items()),
+                        bulk_convert.version(), self.config.data['reference']['commit'], sorted(sources), changes,
                         sorted(self.modules.items()),
                         [[k, file_hash(p)] for k, p in sorted(support.items())],
                         [file_hash(self.config.root/'src'/n) for n in _LANDED]])
@@ -192,9 +202,10 @@ class Corpus:
                 self.stale[name] = len(stale)
             if text[name] is None:
                 del text[name]
-        text.update(self.modules.values())
-        # Assertions record the spelling the original build used, relative to the source root.
-        wanted = {'src/'+k: (f'#line 1 "{k}"\n'+v).encode() for k, v in text.items()}
+        # Assertions print the path of the first line, relative to the source root. A translation unit takes
+        # the file name of its record, the spelling of the original build, in the folder of the reference.
+        wanted = {'src/'+k: (f'#line 1 "{self.printed.get(k, k)}"\n'+v).encode() for k, v in text.items()}
+        wanted.update({MODULES+k: (f'#line 1 "{k}"\n'+v).encode() for k, v in self.modules.values()})
         wanted.update({k: p.read_bytes() for k, p in support.items()})
         present = {p.relative_to(self.root).as_posix() for p in self.root.rglob('*') if p.is_file()}
         for name in present-wanted.keys():
@@ -224,15 +235,35 @@ class Corpus:
             cached = []
             folders = [os.path.dirname(name), 'src', 'include', 'include/python', 'include/zlib',
                        'src/External/GameSpy']
+            listed = {}
             for target in _INCLUDE.findall(path.read_text(encoding='utf-8', errors='replace')):
                 for base in folders:
                     other = os.path.normpath(os.path.join(base, target))
-                    if not other.startswith('..') and self.path(other, overlay).is_file():
+                    if not other.startswith('..') and self._holds(other, overlay, listed):
                         cached.append(other)
                         break
             if not (overlay and name in overlay):
                 self._closures[name] = cached
         return cached
+
+    def _holds(self, name, overlay, listed):
+        """Whether an included name is a file of the tree in exactly this spelling.
+
+        The compiler host tells names apart by case. Where the file system of the tree does not, the
+        system header <math.h> would pass for Math/Math.h beside the including file.
+        """
+        if overlay and name in overlay:
+            return overlay[name].is_file()
+        if not (self.root/name).is_file():
+            return False
+        folder = self.root
+        for part in PurePosixPath(name).parts:
+            if folder not in listed:
+                listed[folder] = frozenset(os.listdir(folder))
+            if part not in listed[folder]:
+                return False
+            folder = folder/part
+        return True
 
     def closure(self, name, overlay=None):
         with self._lock:
@@ -252,21 +283,40 @@ class Corpus:
             value = self._hashes[name] = file_hash(self.root/name)
         return value
 
+    def _record(self, record, name):
+        """A source path with the file name of its original record."""
+        return str(PurePosixPath(name).with_name(self.records.get(record, PurePosixPath(name).name)))
+
+    def _unit(self, record, name, options, origin):
+        """The compiler receives the source under the file name of its original record.
+
+        The file record of an object is the name of its main source, and the original spells some names
+        differently. The corpus keeps its own spelling in `name`, because edits use it. A seed repeats the
+        original name of the anonymous namespace, which contains the path below src/.
+        """
+        path = self._record(record, name)
+        unit = dict(record=record, name=(MODULES if origin == 'console' else 'src/')+name, path='src/'+path,
+                    set=options, origin=origin)
+        suffix = self.suffixes.get(bulk_names.label(path))
+        return dict(unit, seed=bulk_names.seed(suffix)) if suffix else unit
+
     def units(self):
-        """Every compilable unit, keyed by origin and original file record."""
+        """Every compilable unit, keyed by origin and original file record.
+
+        A record with a generated module keeps its reference source as a unit of its own: the module holds
+        the console bindings and the reference holds the other functions of the file.
+        """
         result = {}
         for record, (name, _) in self.modules.items():
-            result['console:'+record] = dict(record=record, name='src/'+name, set='cpp', origin='console')
+            result['console:'+record] = self._unit(record, name, 'cpp', 'console')
         for record, row in self.profile['units'].items():
-            if record in self.modules:
-                continue
-            result['reference:'+record] = dict(record=record, name='src/'+row['source'], set=row['set'],
-                                               origin='reference')
+            result['reference:'+record] = self._unit(record, row['source'], row['set'], 'reference')
         live = json.loads(build.description_path(self.config, PROGRAM).read_bytes())['units']
         for record, row in live.items():
             # Files of the corpus itself use its option sets after installation.
             if row['kind'] == 'source' and row.get('option_set') not in self.profile['sets']:
-                result['landed:'+record] = dict(record=record, name=row['source'], set='cpp', origin='landed')
+                result['landed:'+record] = dict(record=record, name=row['source'], path=row['source'], set='cpp',
+                                                origin='landed')
         return result
 
     def inputs(self, unit, overlay=None):
@@ -288,12 +338,6 @@ class Corpus:
 
 # --- compile -----------------------------------------------------------------------------------
 
-def _command(options, name):
-    includes = [a for f in options['includes'] for a in ('-I', '/checkout/'+f)]
-    return [options['compiler'], *options['options'], *includes, '-MD', '-MF', 'unit.d', '-MT', 'unit.o',
-            '-c', '/checkout/'+name, '-o', 'unit.o']
-
-
 def compile_unit(corpus, key, unit, overlay=None, area=None):
     """Reuse an object only for identical inputs, options and kit. Failures are cached too."""
     options = corpus.profile['sets'][unit['set']]
@@ -302,7 +346,9 @@ def compile_unit(corpus, key, unit, overlay=None, area=None):
     files = corpus.inputs(unit, overlay)
     hashes = {n: file_hash(p) if unit['origin'] != 'reference' else corpus.hash(n, overlay)
               for n, p in files.items()}
-    stamp = digest([sorted(hashes.items()), options, unit['name'], remote.pins(corpus.config, options['kit'])])
+    seed = unit.get('seed', '')
+    stamp = digest([sorted(hashes.items()), options, unit['path'], remote.pins(corpus.config, options['kit']),
+                    *([seed] if seed else [])])
     work = (area or folder(corpus.config, 'objects'))/key.replace(':', '-')
     record = work/'build.json'
     saved = read(record, {})
@@ -312,8 +358,9 @@ def compile_unit(corpus, key, unit, overlay=None, area=None):
         shutil.rmtree(work)
     work.mkdir(parents=True)
     response = remote.exchange(corpus.config, options['kit'],
-                               dict(action='run', command=_command(options, unit['name']), sources=True),
-                               {'sources/'+n: p for n, p in files.items()}, work)
+                               dict(action='run', command=build.command(options, unit['path'], seed), sources=True),
+                               {'sources/'+(unit['path'] if n == unit['name'] else n): p for n, p in files.items()},
+                               work)
     row = dict(stamp=stamp, status='ok' if response['returncode'] == 0 else 'failed')
     if row['status'] == 'failed':
         row['errors'] = (response['stdout']+response['stderr'])[:24000]
@@ -337,7 +384,7 @@ def compile_all(corpus, units, overlay=None, area=None):
 
 # --- score -------------------------------------------------------------------------------------
 
-_original = _names = None
+_original = _names = _measurement = None
 
 
 def _functions(image):
@@ -346,11 +393,31 @@ def _functions(image):
 
 
 def _load(path):
-    global _original, _names
+    global _original, _names, _measurement
+    from match.measurement import Measurement
     _original = ELF.read(path)
+    _measurement = Measurement(_original)
     _names = defaultdict(list)
     for s in _functions(_original):
         _names[s.name].append(s)
+
+
+def _proved(candidate, record):
+    """{(name, original address)} of the functions which the unit judge finds exact in one object.
+
+    The function judge compares one function. It leaves a function unverified when every byte agrees and a
+    reference leads to something whose identity it cannot establish alone: an uninitialised object, writable
+    data without a name, a symbol which its name does not tell apart. The unit judge first pairs the functions
+    and the data of the whole object with the original and then compares each function by the same rules.
+    Its function rows are the ones which the measurement of installed source counts.
+    """
+    from match.unit import run_unit
+    try:
+        _, report, _ = run_unit(_original, candidate, record, _measurement=_measurement)
+    except Unusable:
+        return set()
+    rows = [r.get('function') or {} for r in report['checks']+report['header_copies']]
+    return {(r['name'], r['original']['address']) for r in rows if r.get('state') == 'exact' and 'original' in r}
 
 
 def _score(item):
@@ -373,6 +440,13 @@ def _score(item):
                 rows.append([name, original['address'], row['original_size'], row['state'], row.get('percentage') or 0])
             elif len(_names[name]) == 1:
                 rows.append([name, _names[name][0].value, _names[name][0].size, row['state'], 0])
+        # A function in which the function judge found no difference is exact if the unit judge proves it
+        # against the same original function.
+        waiting = [r for r in rows if r[3] == 'unverified']
+        proved = _proved(candidate, record) if waiting else ()
+        for row in waiting:
+            if (row[0], row[1]) in proved:
+                row[3:] = 'exact', 100.0
     atomic_json(target, dict(stamp=stamp, rows=rows))
     return rows
 
@@ -404,7 +478,8 @@ def _processes(original=None):
 def score(corpus, units, builds):
     """Function results for every successful object, reusing scores of identical objects."""
     program = corpus.config.original(PROGRAM)
-    pins = [file_hash(program), build.judge_hash()]
+    # The number stands for the rule of _score: saved scores of another rule are not reused.
+    pins = [4, file_hash(program), build.judge_hash()]
     result, pending = {}, {}
     for key, row in builds.items():
         if row['status'] != 'ok' or (row['folder']/'unit.o').stat().st_size > _MAX_OBJECT:
@@ -541,7 +616,7 @@ def overlay(corpus, changes, area):
             continue
         path = area/'overlay/src'/name
         path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(f'#line 1 "{name}"\n'+text, encoding='utf-8')
+        path.write_text(f'#line 1 "{corpus.printed.get(name, name)}"\n'+text, encoding='utf-8')
         result['src/'+name] = path
     return result, failed
 

@@ -124,13 +124,10 @@ def _object(root, cache, description, unit, row, directory):
         path = build.tree_path(root, source)
         _require(path.resolve() == path and path.is_file())
         source_hash = file_hash(path)
-        includes = []
         for folder in spec['includes']:
             include = build.tree_path(root, folder)
             _require(include.resolve() == include and include.relative_to(root).parts[0] in _TREES)
-            includes.extend(('-I', '/checkout/'+folder))
-        command = [spec['compiler'], *spec['options'], *includes, '-MD', '-MF', 'unit.d',
-                   '-MT', 'unit.o', '-c', '/checkout/'+source, '-o', 'unit.o']
+        command = build.command(spec, source, unit.get('seed', ''))
         dependencies = row['dependencies']
         _require(dependencies['/checkout/'+source]['sha256'] == source_hash)
         for name, detail in dependencies.items():

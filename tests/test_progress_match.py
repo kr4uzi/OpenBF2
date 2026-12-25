@@ -39,7 +39,7 @@ class ProgressTests(unittest.TestCase):
     def snapshot(self, **kwargs):
         return progress_match.measure(self.config, 'mini', **kwargs)
 
-    def fixture(self):
+    def fixture(self, **unit):
         (self.root/'src').mkdir()
         (self.root/'src/secret.cpp').write_text('source')
         (self.root/'src/shared.h').write_text('header')
@@ -47,14 +47,17 @@ class ProgressTests(unittest.TestCase):
         desc['option_sets']['fixture'] = dict(kit='fixture', compiler='cc', options=['-O2'], includes=['src'])
         desc['defaults'] = {'c++': 'fixture', 'c': 'fixture'}
         source, library = desc['units'].values()
-        source['source'] = 'src/secret.cpp'
+        source.update(unit, source='src/secret.cpp')
         library.update(kind='library', input='/lib/secret.a', member='runtime.o')
         atomic_json(self.description, desc)
 
         def fake_compile(config, kit, command, work):
-            name = 'runtime.c' if command[0] == 'sh' else 'secret.cpp'
+            # A seeded compilation runs in the source folder and names its files from there.
+            seeded = command[3:4] == ['compile']
+            name = 'runtime.c' if command[0] == 'sh' and not seeded else 'secret.cpp'
             (work/'unit.o').write_bytes(self.objects[name].build())
-            (work/'unit.d').write_text('unit.o: /checkout/src/secret.cpp /checkout/src/shared.h\n')
+            (work/'unit.d').write_text('unit.o: secret.cpp shared.h\n' if seeded else
+                                       'unit.o: /checkout/src/secret.cpp /checkout/src/shared.h\n')
             return SimpleNamespace(returncode=0, stdout='secret compiler output')
 
         with patch.object(build, 'compile_step', fake_compile):
@@ -179,6 +182,20 @@ class ProgressTests(unittest.TestCase):
         self.assertEqual(result, json.loads(payload))
         for value in ('secret', 'runtime.c', str(self.root), 'fixture', '/checkout', '0x1000'):
             self.assertNotIn(value, payload)
+
+    def test_a_seeded_object_is_evidence_only_for_the_seed_of_its_description(self):
+        rows = self.fixture(seed='90054001')['units']
+        self.assertEqual(rows[0]['status'], 'built')
+        self.assertEqual(self.snapshot()['functions'], dict(total=2, exact=1, near=0, todo=0, library=1))
+        description = json.loads(self.description.read_bytes())
+        for change in (dict(seed='90054002'), {}):
+            with self.subTest(change=change):
+                units = dict(description['units'])
+                key = next(k for k, u in units.items() if u.get('seed'))
+                units[key] = dict({k: v for k, v in units[key].items() if k != 'seed'}, **change)
+                atomic_json(self.description, dict(description, units=units))
+                with self.assertRaises(ReconError):
+                    self.snapshot()
 
     def test_incomplete_library_and_near_source_do_not_inflate_coverage(self):
         self.objects['runtime.c'].sections[1]['data'] = b'xxxx'

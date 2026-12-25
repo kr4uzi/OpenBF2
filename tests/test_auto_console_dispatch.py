@@ -48,10 +48,7 @@ void* getActiveTemplateComponent(unsigned int iid, unsigned int cid);''',
 
     def hook(self, method, address, data):
         prefix = '_ZNK' if method == 'isObjectActive' else '_ZN'
-        if self.owner['namespace'].endswith('world'):
-            prefix += '4dice3hfe5world'
-        else:
-            prefix += '4dice3hfe'
+        prefix += ''.join(str(len(part))+part for part in self.owner['namespace'].split('::'))
         name = prefix+'15_GLOBAL__N_demo14ConsoleClass18'+str(len(method))+method+'Ev'
         self.row['sizes'][method] = len(data)
         self.row['hooks'][method] = self.image.add(name, address, data)
@@ -99,6 +96,19 @@ void* getActiveTemplateComponent(unsigned int iid, unsigned int cid);''',
         self.image.blocks[80] = word(75)
         self.image.add('other', 800, b'\xc3')
         self.assertFalse(self.generate()[1])
+
+    def test_an_owner_without_an_anchor_looks_templates_up_only_in_the_world_namespace(self):
+        for space, anchor, found in (('dice::hfe::world', None, True), ('dice::hfe::tool', None, False),
+                                     ('dice::hfe::tool', dispatch._OBJECTS, False)):
+            with self.subTest(space=space, anchor=anchor):
+                self.setUp()
+                self.owner.update(namespace=space, anchor=anchor)
+                self.query(component=False)
+                evidence = dispatch._Evidence(self.image, self.owner, self.headers, self.ref)
+                self.assertEqual(evidence.hook(self.row, 'isObjectActive')[0], 100)
+                methods = self.generate()[1]
+                self.assertEqual('getActiveTemplate(CID_ProbeTemplate) != 0' in methods.get(18, ''), found)
+                self.assertEqual(bool(methods), found)
 
     def test_component_gate_rejects_reversed_ids_and_stale_identity(self):
         self.query()

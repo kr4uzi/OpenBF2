@@ -320,6 +320,58 @@ class BuildLedgerTests(unittest.TestCase):
                          ['/checkout/a b.h', '/kit/$x', '/kit/one#two'])
         with self.assertRaises(ReconError): build.dependencies('nothing')
 
+    def test_a_seeded_command_runs_in_the_source_folder_and_names_the_source_from_there(self):
+        spec = dict(compiler='cc', options=['-O2'], includes=['src', 'include'])
+        self.assertEqual(build.command(spec, 'src/a/u0.cpp'),
+                         ['cc', '-O2', '-I', '/checkout/src', '-I', '/checkout/include', '-MD', '-MF', 'unit.d',
+                          '-MT', 'unit.o', '-c', '/checkout/src/a/u0.cpp', '-o', 'unit.o'])
+        self.assertEqual(build.command(spec, 'src/a/u0.cpp', '12345678'),
+                         ['sh', '-c', 'cd /checkout/src && exec "$@"', 'compile', 'cc', '-O2',
+                          '-frandom-seed=12345678', '-I', '/checkout/src', '-I', '/checkout/include', '-MD', '-MF',
+                          '/work/unit.d', '-MT', 'unit.o', '-c', 'a/u0.cpp', '-o', '/work/unit.o'])
+        with self.assertRaises(ReconError):
+            build.command(spec, 'landed/a/u0.cpp', '12345678')
+        self.assertEqual(build.dependencies('unit.o: a/u0.cpp /checkout/a.h ../b.h\n', '/checkout/src/'),
+                         ['/checkout/a.h', '/checkout/src/../b.h', '/checkout/src/a/u0.cpp'])
+
+    def test_a_seeded_unit_is_built_cached_and_rebuilt_for_another_seed(self):
+        key = next(iter(self.desc['units']))
+        (self.root/'src/a').mkdir(parents=True)
+        (self.root/'src/a/u0.cpp').write_text('base')
+        (self.root/'src/a/near.h').write_text('near')
+        self.desc['units'][key].update(source='src/a/u0.cpp', seed='12345678')
+        commands = []
+
+        def compile_step(config, kit, command, work):
+            commands.append(command)
+            (work/'unit.o').write_bytes(self.objects['u0.cpp'])
+            (work/'unit.d').write_text('unit.o: a/u0.cpp a/near.h /checkout/header.h\n')
+            return SimpleNamespace(returncode=0, stdout='')
+
+        def run():
+            atomic_json(self.description, self.desc)
+            with patch.object(build, 'compile_step', compile_step):
+                return build.build(self.config, 'mini', units=[key], description=self.description,
+                                   identity_fn=lambda *_: self.identity)['units'][0]
+        row = run()
+        self.assertEqual(row['status'], 'built')
+        self.assertEqual(commands, [build.command(self.desc['option_sets']['default'], 'src/a/u0.cpp', '12345678')[:-4]
+                                    + [step, 'a/u0.cpp', '-o', '/work/unit.'+suffix]
+                                    for step, suffix in (('-E', 'i'), ('-c', 'o'))])
+        self.assertEqual({k: v['path'] for k, v in row['dependencies'].items()},
+                         {'/checkout/'+n: '/checkout/'+n for n in ('src/a/u0.cpp', 'src/a/near.h', 'header.h')})
+        self.assertEqual(run()['status'], 'cached')
+        (self.root/'src/a/near.h').write_text('changed')
+        self.assertEqual(run()['status'], 'built')
+        self.desc['units'][key]['seed'] = '87654321'
+        self.assertEqual(run()['status'], 'built')
+        del self.desc['units'][key]['seed']
+        commands.clear()
+        # Without a seed the compiler is not started in the source folder, so a relative name has no origin.
+        self.assertEqual(run()['status'], 'failed')
+        self.assertEqual(commands, [['cc', '-O2', '-MD', '-MF', 'unit.d', '-MT', 'unit.o', '-E',
+                                     '/checkout/src/a/u0.cpp', '-o', 'unit.i']])
+
     def test_header_shadowing_and_removal_in_each_search_location(self):
         selection = [next(iter(self.desc['units']))]
         unit = self.desc['units'][selection[0]]
@@ -499,6 +551,17 @@ class BuildLedgerTests(unittest.TestCase):
             with self.subTest(defaults=bad):
                 desc = copy.deepcopy(self.desc); desc['defaults'] = bad
                 with self.assertRaises(ReconError): build.validate_description(desc)
+
+    def test_a_seed_is_a_short_word_of_letters_and_digits(self):
+        key = next(iter(self.desc['units']))
+        for seed, valid in (('12345678', True), ('0llllllj8', True), ('', False), ('a b', False), ('1'*17, False),
+                            ('1\n', False), ('-x', False), (1, False), (None, False), (['1'], False)):
+            with self.subTest(seed=seed):
+                desc = copy.deepcopy(self.desc); desc['units'][key]['seed'] = seed
+                if valid:
+                    self.assertIs(build.validate_description(desc), desc)
+                else:
+                    with self.assertRaises(ReconError): build.validate_description(desc)
 
     def test_gate_reports_library_kind_and_other_unsupported_states(self):
         measured = self.measure(self.build())

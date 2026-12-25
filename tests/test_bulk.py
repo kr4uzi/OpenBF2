@@ -1,4 +1,5 @@
 """Bulk corpus: conversion rules, edits, totals, line numbers, packets and the acceptance gate."""
+import contextlib
 import json
 from pathlib import Path
 import tempfile
@@ -6,9 +7,13 @@ from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 
-from recon import bulk, bulk_convert, bulk_counters, bulk_lines, bulk_listing, bulk_work
+from match import ELF, Unusable
+from match.function import Judge
+from match.unit import compare_unit
+from recon import build, bulk, bulk_console, bulk_convert, bulk_counters, bulk_lines, bulk_listing, bulk_work
 from recon.config import ReconError
-from recon.util import atomic_json
+from recon.util import atomic_json, digest, file_hash
+from test_match_unit_data import data_pair
 
 
 class Conversion(unittest.TestCase):
@@ -84,6 +89,25 @@ class Edits(unittest.TestCase):
     def test_includes_behind_a_leading_comment_are_inputs(self):
         self.assertEqual(bulk._INCLUDE.findall('/* x */ #include "a.h"\n#include <b.h>\n// #include "c.h"\n'),
                          ['a.h', 'b.h'])
+
+    def test_an_included_name_is_an_input_only_in_the_spelling_of_its_file(self):
+        root = Path(self.enterContext(tempfile.TemporaryDirectory())).resolve()
+        corpus = bulk.Corpus.__new__(bulk.Corpus)
+        corpus.root, corpus._closures, corpus._lock = root, {}, contextlib.nullcontext()
+        texts = {'src/Math/Mat4.cpp': '#include <math.h>\n#include "Vec3.h"\n#include "../math/Vec3.h"\n',
+                 'src/Math/Math.h': '#include "Quat.h"\n', 'src/Math/Vec3.h': '', 'src/Math/Quat.h': '',
+                 'src/Math/Math.cpp': '#include "Math.h"\n'}
+        for name, text in texts.items():
+            (root/name).parent.mkdir(parents=True, exist_ok=True)
+            (root/name).write_text(text)
+        # The system header is not the header beside the source, and a folder is spelled as it is.
+        self.assertEqual(corpus.closure('src/Math/Mat4.cpp'), {'src/Math/Mat4.cpp', 'src/Math/Vec3.h'})
+        self.assertEqual(corpus.closure('src/Math/Math.cpp'),
+                         {'src/Math/Math.cpp', 'src/Math/Math.h', 'src/Math/Quat.h'})
+        changed = root/'changed.h'
+        changed.write_text('#include <math.h>\n#include "Math.h"\n')
+        self.assertEqual(corpus.closure('src/Math/Mat4.cpp', {'src/Math/Vec3.h': changed}),
+                         {'src/Math/Mat4.cpp', 'src/Math/Vec3.h', 'src/Math/Math.h', 'src/Math/Quat.h'})
 
 
 class Gate(unittest.TestCase):
@@ -176,6 +200,8 @@ class Totals(unittest.TestCase):
     def test_an_imported_name_is_never_scored(self):
         class Judge:
             """Finds an original function as the judge does, among the defined ones."""
+            state = 'exact'
+
             def __init__(self, program, candidate, record):
                 self.functions = {s.name: s for s in program.symtab if s.kind == 2 and s.section}
 
@@ -183,14 +209,156 @@ class Totals(unittest.TestCase):
                 s = self.functions.get(name)
                 if s is None:
                     return dict(state='unusable', original_size=None, reason='function missing from .symtab')
-                return dict(state='exact', original=dict(address=s.value), original_size=s.size, percentage=100.0)
-        self.enterContext(patch.multiple(bulk, _original=None, _names=None))
+                return dict(state=self.state, original=dict(address=s.value), original_size=s.size, percentage=100.0)
+
+        def run_unit(program, candidate, record, _measurement):
+            # A proof which also names the imported function adds no row for it.
+            rows = [dict(function=dict(name=name, state='exact', original=dict(address=address)))
+                    for name, address in (('f', 0x100), ('called', 0x80))]
+            return None, dict(checks=rows, header_copies=[]), 0
+        self.enterContext(patch.multiple(bulk, _original=None, _names=None, _measurement=None))
         self.enterContext(patch('match.function.Judge', Judge))
+        measurement = self.enterContext(patch('match.measurement.Measurement'))
+        unit = self.enterContext(patch('match.unit.run_unit', side_effect=run_unit))
         folder = Path(self.enterContext(tempfile.TemporaryDirectory()))
         bulk._load('program')
-        rows = bulk._score((str(folder/'unit.o'), 7, 'stamp'))
-        self.assertEqual(rows, [['f', 0x100, 16, 'exact', 100.0]])
-        self.assertEqual(json.loads((folder/'score.json').read_text()), dict(stamp='stamp', rows=rows))
+        # The function judge proves f alone, or it leaves f to the unit judge.
+        for state, proofs in (('exact', 0), ('unverified', 1)):
+            with self.subTest(state=state):
+                Judge.state = state
+                rows = bulk._score((str(folder/'unit.o'), 7, 'stamp'))
+                self.assertEqual(rows, [['f', 0x100, 16, 'exact', 100.0]])
+                self.assertEqual(json.loads((folder/'score.json').read_text()), dict(stamp='stamp', rows=rows))
+                self.assertEqual(unit.call_count, proofs)
+        self.assertIs(unit.call_args.kwargs['_measurement'], measurement.return_value)
+
+
+class Units(unittest.TestCase):
+    """A unit is compiled under the file name of its original record and keeps its corpus name."""
+
+    def setUp(self):
+        self.root = Path(self.enterContext(tempfile.TemporaryDirectory())).resolve()
+        self.options = dict(kit='k', compiler='g++', options=['-O2'], includes=['src'])
+        corpus = self.corpus = bulk.Corpus.__new__(bulk.Corpus)
+        corpus.config = SimpleNamespace(root=self.root)
+        corpus.profile = dict(sets=dict(cpp=self.options, c=self.options), units={
+            '33:1': dict(source='Game/SupplyDepot.cpp', set='cpp'),
+            '33:2': dict(source='Game/Tool/ToolConsole.cpp', set='cpp'), '33:3': dict(source='Lib/plain.c', set='c')})
+        corpus.modules = {'33:2': ('Game/Tool/ModuleTool.cpp', 'text')}
+        corpus.records = {'33:1': 'supplydepot.cpp', '33:2': 'ModuleTool.cpp'}
+        corpus.suffixes = {'Game_Tool_ModuleTool.cpp': 'ChBt9c'}
+
+    def test_a_module_lies_beside_the_reference_source_of_its_record(self):
+        atomic_json(self.root/'build.json', dict(units={
+            '33:1': dict(kind='source', source='src/Game/SupplyDepot.cpp', option_set='cpp'),
+            '33:8': dict(kind='library', source=''),
+            '33:9': dict(kind='source', source='src/Landed.cpp', option_set='production')}))
+        with patch.object(bulk.build, 'description_path', return_value=self.root/'build.json'):
+            units = self.corpus.units()
+        tool = dict(record='33:2', path='src/Game/Tool/ModuleTool.cpp', set='cpp', seed='90054001')
+        self.assertEqual(units, {
+            'console:33:2': dict(tool, name='console/Game/Tool/ModuleTool.cpp', origin='console'),
+            'reference:33:1': dict(record='33:1', name='src/Game/SupplyDepot.cpp', path='src/Game/supplydepot.cpp',
+                                   set='cpp', origin='reference'),
+            'reference:33:2': dict(tool, name='src/Game/Tool/ToolConsole.cpp', origin='reference'),
+            'reference:33:3': dict(record='33:3', name='src/Lib/plain.c', path='src/Lib/plain.c', set='c',
+                                   origin='reference'),
+            'landed:33:9': dict(record='33:9', name='src/Landed.cpp', path='src/Landed.cpp', set='cpp',
+                                origin='landed')})
+
+    def compile(self, unit, sent):
+        files = {unit['name']: self.root/'unit.cpp', 'src/Game/SupplyDepot.h': self.root/'unit.h'}
+        for path in files.values():
+            path.write_text('int a;\n')
+        self.corpus.path = lambda name, overlay=None: files[name]
+        self.corpus.inputs = lambda unit, overlay=None: files
+        self.corpus.hash = lambda name, overlay=None: file_hash(files[name])
+
+        def exchange(config, kit, request, sources, work):
+            sent.append((request, sorted(sources)))
+            (work/'unit.o').write_bytes(b'object')
+            return dict(returncode=0, stdout='', stderr='')
+        with (patch.object(bulk.remote, 'pins', return_value=dict(lock='p')),
+              patch.object(bulk.remote, 'exchange', exchange)):
+            return bulk.compile_unit(self.corpus, 'reference:33:1', unit, area=self.root/'objects')
+
+    def test_the_compiler_receives_the_source_under_the_record_name(self):
+        unit, sent = self.corpus._unit('33:1', 'Game/SupplyDepot.cpp', 'cpp', 'reference'), []
+        row = self.compile(unit, sent)
+        self.assertEqual((row['status'], row['folder']), ('ok', self.root/'objects/reference-33-1'))
+        self.assertEqual(sent, [(dict(action='run', sources=True,
+                                      command=build.command(self.options, 'src/Game/supplydepot.cpp')),
+                                 ['sources/src/Game/SupplyDepot.h', 'sources/src/Game/supplydepot.cpp'])])
+        self.assertEqual(self.compile(unit, sent)['stamp'], row['stamp'])
+        self.assertEqual(len(sent), 1)
+        self.compile(dict(unit, seed='90054001'), sent)
+        self.assertEqual(sent[1][0]['command'], build.command(self.options, 'src/Game/supplydepot.cpp', '90054001'))
+
+    def test_a_unit_which_keeps_its_name_keeps_the_stamp_of_its_object(self):
+        row = self.compile(self.corpus._unit('33:3', 'Lib/plain.c', 'c', 'reference'), [])
+        hashes = {name: file_hash(self.root/'unit.cpp') for name in ('src/Lib/plain.c', 'src/Game/SupplyDepot.h')}
+        self.assertEqual(row['stamp'], digest([sorted(hashes.items()), self.options, 'src/Lib/plain.c', dict(lock='p')]))
+
+    def test_a_tried_source_prints_the_path_of_its_record_in_the_first_line(self):
+        corpus = SimpleNamespace(printed={'Game/SupplyDepot.cpp': 'Game/supplydepot.cpp'},
+                                 text=lambda name: 'int a;\n')
+        change = [dict(old='a', new='b')]
+        files, failed = bulk.overlay(corpus, {'Game/SupplyDepot.cpp': change, 'Game/Other.cpp': change}, self.root)
+        self.assertEqual((sorted(files), failed), (['src/Game/Other.cpp', 'src/Game/SupplyDepot.cpp'], []))
+        self.assertEqual(files['src/Game/SupplyDepot.cpp'].read_text(), '#line 1 "Game/supplydepot.cpp"\nint b;\n')
+        self.assertEqual(files['src/Game/Other.cpp'].read_text(), '#line 1 "Game/Other.cpp"\nint b;\n')
+
+
+class Tree(unittest.TestCase):
+    """The converted tree names each source in its first line and keeps generated modules apart."""
+
+    def setUp(self):
+        self.root = Path(self.enterContext(tempfile.TemporaryDirectory())).resolve()
+        for name, text in {'ref/Code/BF2/Game/SupplyDepot.cpp': 'int a;\n', 'ref/Code/BF2/Game/SupplyDepot.h': 'int b;\n',
+                           'ref/Code/BF2/Game/Tool/ModuleTool.cpp': 'int tool;\n',
+                           'ref/Code/BF2/Game/Gun/GunConsole.cpp': 'int gun;\n', 'src/Platform/X87Compat.h': '',
+                           # A module which an earlier tree held below src/.
+                           'state/bulk/tree/src/Game/Gun/ModuleGun.cpp': 'int old;\n'}.items():
+            (self.root/name).parent.mkdir(parents=True, exist_ok=True)
+            (self.root/name).write_text(text)
+        options = dict(kit='k', compiler='g++', options=[], includes=['src'])
+        units = {'33:1': dict(source='Game/SupplyDepot.cpp', set='cpp'), '33:2': dict(source='Game/Tool/ModuleTool.cpp', set='cpp'),
+                 '33:3': dict(source='Game/Gun/GunConsole.cpp', set='cpp')}
+        self.records = {1: 'supplydepot.cpp', 2: 'ModuleTool.cpp', 3: 'GunConsole.cpp'}
+        modules = {'33:2': ('Game/Tool/ModuleTool.cpp', 'int module;\n'), '33:3': ('Game/Gun/ModuleGun.cpp', 'int bound;\n')}
+        pool = SimpleNamespace(map=lambda function, items, chunksize=1: list(map(function, items)))
+        for target in (patch.object(bulk, 'profile', return_value=dict(sets=dict(cpp=options), units=units)),
+                       patch.object(bulk, '_support', return_value={}),
+                       patch.object(bulk, '_processes', side_effect=lambda original=None: contextlib.nullcontext(pool)),
+                       patch.object(bulk.ELF, 'read', side_effect=lambda path: SimpleNamespace(symtab=[
+                           SimpleNamespace(kind=4, table=33, index=n, name=name) for n, name in self.records.items()])),
+                       patch.object(bulk_console, 'modules', return_value=modules)):
+            self.enterContext(target)
+        config = SimpleNamespace(root=self.root, data=dict(reference=dict(commit='c')), original=lambda name: self.root/'program')
+        self.corpus = bulk.Corpus(config)
+
+    def text(self, name):
+        return (self.root/'state/bulk/tree'/name).read_text()
+
+    def test_a_unit_names_the_file_of_its_record_and_a_header_keeps_its_own_name(self):
+        self.assertTrue(self.corpus.refresh())
+        self.assertEqual(self.text('src/Game/SupplyDepot.cpp'), '#line 1 "Game/supplydepot.cpp"\nint a;\n')
+        self.assertEqual(self.text('src/Game/SupplyDepot.h'), '#line 1 "Game/SupplyDepot.h"\nint b;\n')
+        self.assertEqual(self.corpus.text('Game/SupplyDepot.cpp'), 'int a;\n')
+
+    def test_a_module_lies_in_its_own_folder_beside_a_source_of_the_same_name(self):
+        self.corpus.refresh()
+        self.assertEqual(self.text('src/Game/Tool/ModuleTool.cpp'), '#line 1 "Game/Tool/ModuleTool.cpp"\nint tool;\n')
+        self.assertEqual(self.text('console/Game/Tool/ModuleTool.cpp'), '#line 1 "Game/Tool/ModuleTool.cpp"\nint module;\n')
+        self.assertEqual(self.text('console/Game/Gun/ModuleGun.cpp'), '#line 1 "Game/Gun/ModuleGun.cpp"\nint bound;\n')
+        self.assertFalse((self.root/'state/bulk/tree/src/Game/Gun/ModuleGun.cpp').exists())
+
+    def test_another_record_name_renews_the_tree(self):
+        self.assertTrue(self.corpus.refresh())
+        self.assertFalse(self.corpus.refresh())
+        self.records[1] = 'Supplydepot.cpp'
+        self.assertTrue(self.corpus.refresh())
+        self.assertEqual(self.text('src/Game/SupplyDepot.cpp'), '#line 1 "Game/Supplydepot.cpp"\nint a;\n')
 
 
 class Lines(unittest.TestCase):
@@ -357,6 +525,63 @@ class Judgement(unittest.TestCase):
         self.assertFalse(self.judge([['f', 1, 100, 'exact', 100], ['g', 2, 100, 'different', 80]]))
         self.assertFalse(self.judge([['f', 1, 100, 'different', 99], ['g', 2, 100, 'exact', 100]]))
         self.assertFalse(self.judge([], status='failed'))
+
+
+class Proof(unittest.TestCase):
+    """Both judges on one small object: a function reads eight bytes of data, a second one follows it."""
+
+    def score(self, size=None, **kinds):
+        program, candidate, _ = data_pair(**kinds)
+        if size is not None:
+            index = next(n for n, s in enumerate(candidate.symbols) if s[0] == 'object')
+            candidate.symbols[index] = (*candidate.symbols[index][:2], size, *candidate.symbols[index][3:])
+        self.images = ELF(program.build()), ELF(candidate.build())
+        root = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        (root/'program').write_bytes(program.build())
+        (root/'unit.o').write_bytes(candidate.build())
+        self.enterContext(patch.multiple(bulk, _original=None, _names=None, _measurement=None))
+        bulk._load(root/'program')
+        rows = bulk._score((root/'unit.o', 1, 'stamp'))
+        self.assertEqual(json.loads((root/'score.json').read_bytes()), dict(stamp='stamp', rows=rows))
+        return {r[0]: r[3:] for r in rows}
+
+    def test_data_which_only_the_unit_judge_can_place_makes_the_function_exact(self):
+        for kinds in (dict(bss=True, named=True), dict(bss=True, named=True, common=True), dict(bss=True),
+                      dict(writable=True)):
+            with self.subTest(kinds=kinds):
+                scores = self.score(**kinds)
+                self.assertEqual(Judge(*self.images, 1).compare('read')['state'], 'unverified')
+                rows = [c['function'] for c in compare_unit(*self.images, file_record=1)[0]['checks'] if c.get('function')]
+                self.assertEqual({r['name']: r['state'] for r in rows}, dict(read='exact', tail='exact'))
+                self.assertEqual(scores, dict(read=['exact', 100.0], tail=['exact', 100.0]))
+
+    def test_a_difference_found_by_the_function_judge_stays(self):
+        scores = self.score(bss=True, named=True, wrong=True)
+        self.assertEqual((scores['read'][0], scores['tail']), ('different', ['exact', 100.0]))
+
+    def test_an_object_of_another_size_proves_nothing(self):
+        self.assertEqual(self.score(size=4, bss=True, named=True)['read'], ['unverified', 100.0])
+        self.assertEqual(Judge(*self.images, 1).compare('read')['reason'], 'uninitialised data: requires unit verification')
+
+    def test_the_unit_judge_runs_only_for_a_function_which_waits_for_it(self):
+        with patch('match.unit.run_unit') as run:
+            self.assertEqual(self.score(), dict(read=['exact', 100.0], tail=['exact', 100.0]))
+        run.assert_not_called()
+
+    def test_an_object_which_the_unit_judge_cannot_use_proves_nothing(self):
+        with patch('match.unit.run_unit', side_effect=Unusable('bound')):
+            self.assertEqual(self.score(bss=True, named=True)['read'], ['unverified', 100.0])
+
+    def test_only_an_exact_function_row_of_the_same_name_and_address_is_a_proof(self):
+        def row(name, address, state='exact'):
+            return dict(function=dict(name=name, state=state, original=dict(address=address)))
+        for check, expected in ((row('read', 0x1000), 'exact'), (row('read', 0x1008), 'unverified'),
+                                (row('tail', 0x1000), 'unverified'), (row('read', 0x1000, 'unverified'), 'unverified'),
+                                (dict(name='read', state='exact'), 'unverified'),
+                                (dict(function=dict(name='read', state='exact')), 'unverified')):
+            with self.subTest(check=check), \
+                    patch('match.unit.run_unit', return_value=(None, dict(checks=[], header_copies=[check]), 1)):
+                self.assertEqual(self.score(bss=True, named=True)['read'][0], expected)
 
 
 if __name__ == '__main__':

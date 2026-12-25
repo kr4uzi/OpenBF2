@@ -57,24 +57,41 @@ def examine(config, objects):
     return {r: known[k] for r, k in keys.items()}
 
 
+def selected(snapshot):
+    """{file record: key of the unit which an installation takes}.
+
+    A record has one translation unit. Where the corpus holds a generated module beside the reference
+    source, the one with more exact bytes is taken, and the reference if both have as many.
+    """
+    best = {}
+    for key, unit in snapshot.units.items():
+        if unit['origin'] == 'landed':
+            continue
+        value = (sum(r[2] for r in snapshot.scores.get(key, ()) if r[3] == 'exact'), unit['origin'] == 'reference')
+        if unit['record'] not in best or value > best[unit['record']][0]:
+            best[unit['record']] = value, key
+    return {record: key for record, (_, key) in best.items()}
+
+
 def plan(config, snapshot):
     """Unmarked files, their corpus names and the file records of every unit with an exact function.
 
-    A translation unit takes the file name of the original record. Its first line keeps the path which
-    the original assertions print.
+    A translation unit takes the file name of the original record and the seed of its compilation. Its
+    first line names the folder of the reference and the file name of the record.
     """
     corpus = snapshot.corpus
-    records = {build.record_key(s): s.name for s in ELF.read(config.original(bulk.PROGRAM)).symtab if s.kind == 4}
+    taken = set(selected(snapshot).values())
     files, units, keys = {}, {}, []
     for key, unit in snapshot.units.items():
-        if unit['origin'] == 'landed' or not any(r[3] == 'exact' for r in snapshot.scores.get(key, ())):
+        if key not in taken or not any(r[3] == 'exact' for r in snapshot.scores.get(key, ())):
             continue
-        record = unit['record']
-        source = str(PurePosixPath(unit['name']).with_name(records[record]))
         for name in corpus.closure(unit['name']):
-            files[source if name == unit['name'] else name] = name
+            target = unit['path'] if name == unit['name'] else name
+            if files.setdefault(target, name) != name:
+                raise ReconError('bulk: two sources would be installed as '+target)
         keys.append(key)
-        units[record] = dict(kind='source', name=records[record], source=source, option_set=unit['set'])
+        units[unit['record']] = dict(kind='source', name=PurePosixPath(unit['path']).name, source=unit['path'],
+                                     option_set=unit['set'], **({'seed': unit['seed']} if 'seed' in unit else {}))
     if len({n.casefold() for n in files}) != len(files):
         raise ReconError('bulk: installed files differ only in case')
     return files, units, keys
@@ -82,7 +99,7 @@ def plan(config, snapshot):
 
 def _marked(snapshot, files, units, keys, results):
     """{installed name: source with marks}. Files without a source function stay as they are."""
-    marks = bulk_marks.source(snapshot, keys, sorted({n for n in files.values() if n.startswith('src/')}))
+    marks = bulk_marks.source(snapshot, keys, sorted({n for n in files.values() if n.startswith(('src/', bulk.MODULES))}))
     records = {row['source']: record for record, row in units.items()}
     result = {}
     for name, origin in files.items():
@@ -116,8 +133,7 @@ def install(config, snapshot):
         edited = [n for n, h in previous.items() if (root/n).is_file() and file_hash(root/n) != h]
         if edited:
             raise ReconError('bulk: installed files were edited: '+', '.join(sorted(edited)[:8]))
-    objects = {u['record']: snapshot.builds[k]['folder']/'unit.o' for k, u in snapshot.units.items()
-               if u['origin'] != 'landed' and u['record'] in units}
+    objects = {snapshot.units[k]['record']: snapshot.builds[k]['folder']/'unit.o' for k in keys}
     results = examine(config, objects)
     skipped = {k: r['reason'] for k, r in results.items() if r['reason']}
     files = _marked(snapshot, origins, units, keys, results)
@@ -151,14 +167,16 @@ def compile_installed(config, snapshot):
     manifest = auto_build.installed(config, bulk.PROGRAM, unchanged=lambda: inputs == comparison.source_inputs(config.root))
     rows = {r['unit']: r for r in manifest['units']}
     failed = sorted(k for k, r in rows.items() if r['status'] == 'failed')
-    measured = {u['record']: snapshot.builds[k] for k, u in snapshot.units.items() if u['origin'] != 'landed'}
+    measured = selected(snapshot)
     differ = []
     for record, row in rows.items():
+        key = measured.get(record)
         # A file landed by another stage can remain where the corpus has no exact function.
         if (row['object'] and row['option_set'] in snapshot.corpus.profile['sets']
-                and measured.get(record, {}).get('status') == 'ok'):
-            objects = ELF.read(row['object']), ELF.read(measured[record]['folder']/'unit.o')
-            if _content(objects[0]) != _content(objects[1]):
+                and key and snapshot.builds[key].get('status') == 'ok'):
+            seeded = bool(snapshot.units[key].get('seed'))
+            objects = ELF.read(row['object']), ELF.read(snapshot.builds[key]['folder']/'unit.o')
+            if _content(objects[0], seeded) != _content(objects[1], seeded):
                 differ.append(record)
     return dict(built=sum(bool(r['object']) for r in rows.values()), failed=failed, different=sorted(differ))
 
@@ -166,11 +184,15 @@ def compile_installed(config, snapshot):
 _ANONYMOUS = re.compile(rb'(_GLOBAL__N_[\w.]*?\.(?:cpp|c))\w{6}')
 
 
-def _content(image):
-    """Everything but the name of the source file and the random part of anonymous namespace names."""
-    def plain(name):
-        return _ANONYMOUS.sub(rb'\1', name.encode())
-    return ([(plain(s.name), s.kind, s.flags, s.size,
-              _ANONYMOUS.sub(rb'\1', bytes(image.data[s.offset:s.offset+s.size])) if s.kind != 8 else b'')
+def _content(image, seeded=False):
+    """Everything but the name of the source file and, without a seed, the random part of anonymous namespace names.
+
+    A seed gives that part its original value, so a seeded object keeps it.
+    """
+    def plain(data):
+        return data if seeded else _ANONYMOUS.sub(rb'\1', data)
+    return ([(plain(s.name.encode()), s.kind, s.flags, s.size,
+              plain(bytes(image.data[s.offset:s.offset+s.size])) if s.kind != 8 else b'')
              for s in image.sections if s.kind not in (2, 3)],
-            [(plain(s.name), s.value, s.size, s.kind, s.binding, s.section) for s in image.symtab if s.kind != 4])
+            [(plain(s.name.encode()), s.value, s.size, s.kind, s.binding, s.section)
+             for s in image.symtab if s.kind != 4])
