@@ -1,0 +1,9 @@
+{
+  "edits": [
+    {
+      "new": "private:\n    ArtilleryHandler* m_handlers[2];\n\n    static ArtilleryManager* m_instance;\n};\n",
+      "old": "private:\n    ArtilleryHandler* m_handlers[2];\n};\n"
+    }
+  ],
+  "version": 1
+}

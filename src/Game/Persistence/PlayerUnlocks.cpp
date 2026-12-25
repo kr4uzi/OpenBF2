@@ -14,6 +14,10 @@
 #include <map>
 #include <set>
 namespace dice { namespace hfe {
+namespace python {
+template <class A, class B, class C>
+PyRef buildArgs(const A& a, const B& b, const C& c);
+}
 namespace {
  
 int getStatus(std::string status)
@@ -30,7 +34,7 @@ int unlockKits[14] = {0,1,2,3,4,5,6,1,2,3,4,5,0,6};
 PlayerUnlocks::PlayerUnlocks()
     : m_refCount(1), m_unlocks(0), m_cache(0),
       m_asynchronous(false), m_profileId(0), m_cacheMode(false) {}
-PlayerUnlocks::~PlayerUnlocks() /* RECON: different 33:12095 33:33989 33:43530 */ {}
+PlayerUnlocks::~PlayerUnlocks() {}
  
 IBase* PlayerUnlocks::create(unsigned int iid, IBase* outer)
 /* RECON: different 33:51668 */ {
@@ -148,9 +152,12 @@ void PlayerUnlocks::onGetComplete(const std::string& response)
 void PlayerUnlocks::onGetFailure(const std::string& error)
 /* RECON: different 33:55205 */ {
     HTTPRequest::onGetFailure(error);
-    world::IPlayer* player = world::playerManager->getPlayerFromProfileId(m_profileId);
-    python::PyRef args = python::buildArgs(0, player, error);
-    python::pythonHost()->handleEvent(static_cast<ScriptEvent>(18), args.get());
+    {
+        world::IPlayer* player = world::playerManager->getPlayerFromProfileId(m_profileId);
+        int success = 0;
+        python::PyRef args = python::buildArgs<int, world::IPlayer*, std::string>(success, player, error);
+        python::pythonHost()->handleEvent(static_cast<ScriptEvent>(18), args.get());
+    }
     if (m_asynchronous)
         delete m_unlocks;
 }
@@ -164,12 +171,13 @@ void PlayerUnlocks::setPlayerUnlocks(world::IPlayer* player, std::vector<int>* u
     std::set<int> selected;
     for (std::vector<int>::const_iterator it = unlocks->begin(); it != unlocks->end(); ++it)
         selected.insert(*it);
-    for (int i = 0; i < 14; ++i)
+    int i;
+    for (i = 0; i < 14; ++i)
     {
         kits[0][unlockKits[i]] = 0;
         kits[1][unlockKits[i]] = 0;
     }
-    for (int i = 0; i < 14; ++i)
+    for (i = 0; i < 14; ++i)
     {
         if (selected.find(unlockItems[i]) != selected.end())
         {

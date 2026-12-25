@@ -1,0 +1,1534 @@
+/* RECON: partial 33:3126 */ #line 1 "Scene/Object/ToolObject/ObjectTemplateAdm.cpp"
+#if defined(_MSC_VER) && !defined(_M_IX86)
+#include "../../../Platform/NumericPolicyCheck.h"
+#endif
+
+ 
+ 
+
+#include "ObjectTemplateAdm.h"
+#include "../../../Platform/X87Compat.h"
+#if defined(_WIN32)
+#include <windows.h>
+#elif !DEDICATED
+#include <dirent.h>
+#include <sys/stat.h>
+#endif
+
+#include "../../../Core/Ids.h"                           
+#include "../../../Game/IGame.h"                         
+#include "../../../Game/Objects/IObject.h"
+#include "../../../Game/Objects/IObjectTemplate.h"
+#include "../../../IO/Console/IConsoleSaveable.h"
+#include "../../../IO/Stream/MemStream.h"
+#include "../../../Math/Mat4.h"
+#include "../ObjectManager.h"
+#include "../ObjectUtil.h"
+#include "../ObjectTypes/Base/ObjectTemplateManager.h"
+#include "../../../Game/Objects/Base/BundleTemplate.h"
+#include "../../../Core/Debug.h"
+#include "../../../Core/Hash.h"
+#include "../../../Core/StringUtil.h"
+#include "../../../IO/File/File.h"
+#include "../../../IO/File/FileManager.h"
+#include "../../../IO/Network/NetworkableInfo.h"
+#if !DEDICATED
+#include "../../../Geom/GeometryTemplateManager.h"
+#endif
+#include "../../../IO/Console/Console.h"
+#include "../../../Game/Objects/ObjectLayoutAccess.h"
+#include "../../../Game/Objects/TemplateLeaves.h"
+#include "../../../Game/Objects/IEntryPointObject.h"
+#include "../../../Geom/IScaleable.h"
+#include "../../../Platform/X87Compat.h"
+
+#include <cstdio>
+#include <cstdlib>
+#include <list>
+#include <map>
+#include <sstream>
+
+namespace dice {
+namespace hfe {
+
+#if !DEDICATED
+extern IBase* g_geometryTemplateManager;  
+#endif
+namespace io {
+extern IBase* networkableInfoManager;
+}
+
+ 
+ 
+template <typename T> class StringHash : public Hash<std::string, T, StringHashFunc> {};
+
+namespace tool {
+
+const char* const DefaultLayer = "main";              
+
+ObjectTemplateAdm objectTemplateAdm;                  
+
+ 
+ObjectTemplateAdm::ObjectTemplateAdm()
+/* RECON: different 33:34488 33:65265 */ {
+    m_flag0 = 0;
+    m_flag1 = 0;
+    for (int i = 0; i < 128; ++i)
+        m_layers[i].hidden = false;
+    std::string defaultLayer(DefaultLayer);
+    Layer first;
+    first.name = defaultLayer;
+    first.hidden = false;
+    m_layers[0].name.assign(first.name);
+    m_layers[0].hidden = first.hidden;
+}
+
+ 
+ObjectTemplateAdm::~ObjectTemplateAdm()
+/* RECON: unverified */ {
+    if (m_memStream)
+        m_memStream->release();
+}
+
+ 
+ 
+world::IObject* ObjectTemplateAdm::createObject(const world::IObjectTemplate* objectTemplate,
+                                                const Vec3& position, const Vec3& rotation)
+/* RECON: different 33:28567 */ {
+    std::string unused;                               
+    world::IObject* object = 0;
+    if (objectTemplate)
+    {
+        world::objectTemplateManager->setActiveObjectTemplate(objectTemplate);            
+        if (world::objectTemplateManager->getActiveObjectTemplate())                      
+        {
+            object = world::objectTemplateManager->getActiveObjectTemplate()->createObject();    
+            if (object)
+            {
+                object->setAbsolutePosition(position);                                     
+                Mat4 m = object->getParent() ? object->getRelativeTransformation()         
+                                             : object->getAbsoluteTransformation();        
+                 
+                 
+                setRotationZXY(m, -rotation.z, -rotation.y, -rotation.x);
+                if (object->getParent())
+                    object->setRelativeTransformation(m);                                  
+                else
+                    object->setAbsoluteTransformation(m);                                  
+                object->updateFlags(0x20000u, 0u);                                         
+                object->init();                                                            
+            }
+            activateObject(object, false);
+            return object;
+        }
+    }
+    activateObject(0, false);
+    return 0;
+}
+
+
+world::IObject* ObjectTemplateAdm::createObject(const world::IObjectTemplate* objectTemplate,
+                                                const Vec3& position)
+{
+    Vec3 rotation;
+    rotation.x = 0.0f;
+    rotation.y = 0.0f;
+    rotation.z = 0.0f;
+    return createObject(objectTemplate, position, rotation);
+}
+
+
+world::IObject* ObjectTemplateAdm::createObject(const world::IObjectTemplate* objectTemplate)
+{
+    Vec3 rotation;
+    rotation.x = 0.0f;
+    rotation.y = 0.0f;
+    rotation.z = 0.0f;
+    Vec3 position;
+    position.x = 0.0f;
+    position.y = 0.0f;
+    position.z = 0.0f;
+    return createObject(objectTemplate, position, rotation);
+}
+
+
+bool ObjectTemplateAdm::activateObject(world::IObject* object, bool toggle)
+/* RECON: unverified 33:64419 */ {
+    if (object && !object->getTemplate())
+        return false;
+    if (toggle && world::objectManager->getActiveObject()
+        && world::objectManager->getActiveObject() == object)
+    {
+        world::objectManager->setActiveObject(0);
+    }
+    else
+    {
+        world::objectManager->setActiveObject(object);
+        if (object)
+            world::objectTemplateManager->setActiveObjectTemplate(object->getTemplate());
+    }
+    return true;
+}
+
+
+bool ObjectTemplateAdm::setActiveObject(world::IObject* object)
+/* RECON: different 33:37855 */ {
+    return activateObject(object, false);
+}
+
+ 
+ 
+
+void ObjectTemplateAdm::start(world::IObject* object)
+{
+    if (object)
+        object->handleMessage(static_cast<world::TemplateMessage>(0), 0, false);
+}
+
+
+void ObjectTemplateAdm::stop(world::IObject* object)
+{
+    if (object)
+        object->handleMessage(static_cast<world::TemplateMessage>(1), 0, false);
+}
+
+
+void ObjectTemplateAdm::forceStart(world::IObject* object)
+{
+    if (object)
+        object->handleMessage(static_cast<world::TemplateMessage>(0x40), 0, false);
+}
+
+
+void ObjectTemplateAdm::forceStop(world::IObject* object)
+{
+    if (object)
+        object->handleMessage(static_cast<world::TemplateMessage>(0x41), 0, false);
+}
+
+ 
+world::IObjectTemplate* ObjectTemplateAdm::setActiveObjectTemplate(const world::IObjectTemplate* objectTemplate)
+/* RECON: unverified 33:43484 */ {
+    world::objectTemplateManager->setActiveObjectTemplate(objectTemplate);        
+    return world::objectTemplateManager->getActiveObjectTemplate();               
+}
+
+void ObjectTemplateAdm::setActiveObjectTemplate(const std::string& className,
+                                                const world::IObjectTemplate* objectTemplate)
+/* RECON: different 33:61563 */ {
+    world::objectTemplateManager->getClassIDFromTemplateClassName(className);     
+    if (objectTemplate)
+    {
+        std::string resolvedName =                                                
+            world::objectTemplateManager->getClassNameFromTemplateClassID(objectTemplate->getClassID());
+        (void)resolvedName;
+    }
+    world::objectTemplateManager->setActiveObjectTemplate(objectTemplate);        
+}
+
+
+world::IObject* ObjectTemplateAdm::getObjectFromName(const std::string& name)
+/* RECON: different 33:55687 */ {
+    if (!name.empty())
+        return world::objectManager->getObjectFromNameHash(name);
+    return world::objectManager->getActiveObject();
+}
+
+ 
+const world::IObjectTemplate* ObjectTemplateAdm::getTemplateFromName(const std::string& name)
+/* RECON: unverified 33:67219 */ {
+    if (name.empty())
+        return world::objectTemplateManager->getActiveObjectTemplate();
+    return world::objectTemplateManager->getTemplate(name);
+}
+
+ 
+ 
+bool makeConsoleScript(const IBase* object, io::IStream* stream)
+{
+    if (!object || !stream)
+        return false;
+    io::IConsoleSaveable* saveable = static_cast<io::IConsoleSaveable*>(
+        object->queryInterface(io::IID_IConsoleSaveable));
+    if (!saveable)
+        return false;
+    return saveable->makeScript(stream);
+}
+
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+std::string getAsString(io::IMemStream* stream)
+/* RECON: different 33:53498 */ {
+    const unsigned int size = static_cast<unsigned int>(stream->getSize());
+    if (!size)
+        return std::string();
+    return std::string(static_cast<const char*>(stream->getPtr()), size);
+}
+
+ 
+ 
+std::string ObjectTemplateAdm::getTemplateType(const world::IObjectTemplate* objectTemplate)
+/* RECON: different 33:42848 */ {
+    std::ostringstream out;
+    if (objectTemplate)
+        out << world::objectTemplateManager->getClassNameFromTemplateClassID(objectTemplate->getClassID());
+    else
+        out << "No object template";
+    return out.str();
+}
+
+ 
+std::string ObjectTemplateAdm::getObjectTemplateInfo(const world::IObjectTemplate* objectTemplate)
+/* RECON: different 33:47060 */ {
+    std::ostringstream out;
+    if (objectTemplate)
+        out << "\"" << objectTemplate->getName() << "\" of primitive "
+            << world::objectTemplateManager->getClassNameFromTemplateClassID(objectTemplate->getClassID());
+    else
+        out << "No object template";
+    return out.str();
+}
+
+ 
+ 
+std::string ObjectTemplateAdm::getObjectInfo(const world::IObject* object)
+/* RECON: different 33:33845 */ {
+    std::ostringstream out;
+    if (object)
+    {
+        const std::string& name = object->getName();
+        if (!name.empty())
+            out << "\"" << name << "\"";
+        else
+            out << "\"Untitled\"";
+        out << " with ID " << object->getObjectId()
+            << " of template " << getObjectTemplateInfo(object->getTemplate());
+    }
+    else
+        out << "No object";
+    return out.str();
+}
+
+ 
+ 
+std::string ObjectTemplateAdm::listObjectsOfTemplate(const world::IObjectTemplate* objectTemplate)
+/* RECON: different 33:58629 */ {
+    std::string result;
+    const std::map<unsigned int, world::IObject*>& objects =
+        world::objectManager->getAllObjectsFromGrid();
+    for (std::map<unsigned int, world::IObject*>::const_iterator it = objects.begin();
+         it != objects.end(); ++it)
+    {
+        world::IObject* object = it->second;
+        if (object->getTemplate() == objectTemplate)
+            result += getObjectInfo(object) + "\n";
+    }
+    return result;
+}
+
+ 
+ 
+void ObjectTemplateAdm::initMemStream()
+/* RECON: different 33:19165 */ {
+    if (m_memStream)
+        m_memStream->clear();
+    else
+        m_memStream.create(io::CID_MemStream);
+}
+
+ 
+ 
+ 
+std::string ObjectTemplateAdm::printObjectCreationScript(world::IObject* object)
+{
+    initMemStream();
+    makeConsoleScript(object, m_memStream);
+    return getAsString(m_memStream);
+}
+
+ 
+ 
+std::string ObjectTemplateAdm::printTemplateCreationScript(const world::IObjectTemplate* objectTemplate)
+{
+    initMemStream();
+    makeConsoleScript(objectTemplate, m_memStream);
+    return getAsString(m_memStream);
+}
+
+ 
+ 
+ 
+void ObjectTemplateAdm::deleteObject(world::IObject* object)
+/* RECON: different 33:51086 */ {
+    if (!object)
+        return;
+    world::objectManager->getActiveObject();
+    if (game)
+        game->destroyObject(object);                                         
+    if (object == world::objectManager->getActiveObject())
+        world::objectManager->setActiveObject(0);                            
+}
+
+ 
+ 
+void ObjectTemplateAdm::deleteTemplate(const world::IObjectTemplate* objectTemplate)
+/* RECON: different 33:18104 */ {
+    if (!objectTemplate)
+        return;
+    const std::map<unsigned int, world::IObject*>& objects =
+        world::objectManager->getAllObjectsFromGrid();
+    for (std::map<unsigned int, world::IObject*>::const_iterator it = objects.begin();
+         it != objects.end(); ++it)
+    {
+        if (it->second->getTemplate() == objectTemplate && game)
+            game->destroyObject(it->second);                                 
+    }
+    world::objectTemplateManager->deleteTemplate(                             
+        const_cast<world::IObjectTemplate*>(objectTemplate));
+    if (objectTemplate == world::objectTemplateManager->getActiveObjectTemplate())
+        world::objectTemplateManager->setActiveObjectTemplate(0);             
+}
+
+ 
+std::string ObjectTemplateAdm::mActiveLayer = "None";
+int ObjectTemplateAdm::mActiveLayerId = -1;
+std::string ObjectTemplateAdm::mDefaultSaveObjectFile = "level/Objects.con";
+std::string ObjectTemplateAdm::mDefaultSaveObjectTemplateFile = "object/ObjectTemplates.con";
+
+ 
+std::string ObjectTemplateAdm::listMeshes()
+/* RECON: different 33:51126 */ {
+    std::string result;
+    std::list<io::FileInfo> files;
+    io::fileManager->findFiles("mesh/", true, files);
+    for (__typeof__(files.begin()) it = files.begin(); it != files.end(); ++it)
+    {
+        result += it->name.substr(0, static_cast<unsigned int>(it->name.size()) - 4);
+        result += "\n";
+    }
+    return result;
+}
+
+ 
+std::string ObjectTemplateAdm::listTextures()
+/* RECON: different 33:23016 */ {
+    std::string result;
+    std::list<io::FileInfo> files;
+    io::fileManager->findFiles("texture/", true, files);
+    for (__typeof__(files.begin()) it = files.begin(); it != files.end(); ++it)
+    {
+        result += it->name;
+        result += "\n";
+    }
+    return result;
+}
+
+ 
+std::string ObjectTemplateAdm::listObjects()
+/* RECON: different 33:46498 */ {
+    std::stringstream out;
+    const __typeof__(world::objectManager->getAllObjectsFromGrid()) &objects = world::objectManager->getAllObjectsFromGrid();
+    for (__typeof__(objects.begin()) it = objects.begin(); it != objects.end(); ++it)
+        if (it->second->getTemplate())
+            out << static_cast<const void*>(it->second) << "\n";
+    return out.str();
+}
+
+ 
+ 
+ 
+std::string ObjectTemplateAdm::listTemplates(const std::string& prefix)
+/* RECON: different 33:25278 */ {
+    std::stringstream out;
+     
+    const __typeof__(*world::objectTemplateManager->world::ObjectTemplateManager::getGlobalTemplateList()) &templates = *world::objectTemplateManager->world::ObjectTemplateManager::getGlobalTemplateList();
+    for (__typeof__(templates.begin()) it = templates.begin(); it != templates.end(); it++)
+        if (compareIgnoreCase(prefix.c_str(), (*it)->getName().c_str(),
+                              static_cast<int>(prefix.size())) == 0)
+            out << (*it)->getName() << "\n";
+    return out.str();
+}
+
+ 
+ 
+void ObjectTemplateAdm::deleteAllTemplates()
+/* RECON: unverified 33:60292 */ {
+    world::ObjectTemplateManager* manager = world::objectTemplateManager;
+    std::list<world::IObjectTemplate*>::iterator it;
+    for (it = manager->m_globalTemplateList.begin(); it != manager->m_globalTemplateList.end(); it++)
+        (*it)->release();
+    manager->m_globalTemplateList.clear();
+    manager->m_objTemplateNameHashes.clear();
+}
+
+ 
+void ObjectTemplateAdm::deleteAllObjects()
+/* RECON: different 33:22916 */ {
+    setActiveObject(0);
+    const __typeof__(world::objectManager->getAllObjectsFromGrid()) &objects = world::objectManager->getAllObjectsFromGrid();
+    for (__typeof__(objects.begin()) it = objects.begin(); it != objects.end(); )
+    {
+        world::IObject* object = it->second;
+        ++it;
+        if (game)
+            game->destroyObject(object);
+    }
+}
+
+ 
+ 
+void makeDirectory(std::string path)
+/* RECON: different 33:49755 */ {
+    Debug(DebugTypeError, "Scene/Object/ToolObject/ObjectTemplateAdm.cpp", 375, "")
+        << "dep: this a broken function--don't use it";
+    std::string::size_type separator = path.find('\\');
+    if (separator == std::string::npos)
+        separator = path.find('/');
+    if (separator != std::string::npos)
+    {
+        std::string directory = path.substr(0, separator + 1);
+        if (!directory.empty())
+            makeDirectory(path.substr(separator + 1));
+    }
+}
+
+ 
+bool ObjectTemplateAdm::saveTemplate(const world::IObjectTemplate* objectTemplate,
+                                     const std::string&)
+/* RECON: different 33:54444 */ {
+    StringHash<std::string> saved;
+    std::string name = objectTemplate->getName();
+    std::string path = world::objectTemplateManager->getWorkingFolderAndFile(name);
+    if (path.empty())
+    {
+        if (objectTemplate->getClassID() == 0x9474 || objectTemplate->getClassID() == 0x9484 ||
+            objectTemplate->getClassID() == 0x9485 || objectTemplate->getClassID() == 0x9486)
+            path = "Objects/Effects/" + objectTemplate->getName() + "/Effects.con";
+        else
+            path = "Objects/" + objectTemplate->getName() + ".con";
+    }
+    if (!(objectTemplate->getFlags() & 1))
+        return false;
+    const std::string& key = objectTemplate->getName();
+    const unsigned int bucket = saved.bucketOf(key);
+    if (saved.exists(key, bucket))
+        return false;
+    saved.insert(key, std::string(), bucket);
+    io::File file;
+    __typeof__(path.rfind('\\')) separator = path.rfind('\\');
+    if (separator == std::string::npos)
+        separator = path.rfind('/');
+    std::string directory = path.substr(0, separator + 1);
+    makeDirectory(directory);
+    if (!file.open(path, static_cast<io::FileMode>(0), static_cast<io::FileAccess>(2), 0))
+        return false;
+    saveTemplateHierarchy(file.getStream(), objectTemplate, saved);
+    return true;
+}
+
+ 
+void addFile(const std::string& path, io::File& destination)
+/* RECON: different 33:28391 */ {
+    if (path.empty())
+        return;
+    io::File source;
+    if (!source.open(path, static_cast<io::FileMode>(2), static_cast<io::FileAccess>(0), 0))
+        return;
+    __typeof__(path.rfind('\\')) separator = path.rfind('\\');
+    if (separator == std::string::npos)
+        separator = path.rfind('/');
+    std::string directory = path.substr(0, separator + 1);
+    destination.write("console.workingPath " + directory + "\r\n");
+    int failures = 0;
+    for (;;)
+    {
+        std::string line;
+        if (!source.read(line, '\n'))
+        {
+            if (failures++ > 3)
+                break;
+        }
+        else
+        {
+            failures = 0;
+            if (compareIgnoreCase(std::string("rem"), line, 3) != 0 &&
+                line != "\r\n" && line != "\r" && line != "\n")
+            {
+                if (compareIgnoreCase(std::string("include"), line, 7) == 0)
+                {
+                    addFile(directory + line.substr(8, static_cast<unsigned int>(line.size()) - 9), destination);
+                    destination.write("console.workingPath " + directory + "\r\n");
+                }
+                else
+                    destination.write(line + "\r\n");
+            }
+        }
+    }
+}
+
+ 
+bool ObjectTemplateAdm::saveVehicleTemplate(const world::IObjectTemplate* objectTemplate,
+                                            const std::string&)
+/* RECON: different 33:36441 */ {
+    StringHash<std::string> saved;
+    std::string name = objectTemplate->getName();
+    if (!(objectTemplate->getFlags() & 1))
+        return false;
+    const std::string& key = objectTemplate->getName();
+    const unsigned int bucket = saved.bucketOf(key);
+    if (saved.exists(key, bucket))
+        return false;
+    saved.insert(key, std::string(), bucket);
+    io::File file;
+    if (file.open("Objects/Vehicles/Assembly/" + objectTemplate->getName() + "/Objects.con",
+                  static_cast<io::FileMode>(0), static_cast<io::FileAccess>(2), 0) != true)
+        return false;
+    saveVehiclesTemplateHierarchy(file.getStream(), objectTemplate, saved);
+    return true;
+}
+
+ 
+bool ObjectTemplateAdm::saveTemporaryVehicleTemplate(const world::IObjectTemplate* objectTemplate,
+                                                     const std::string&)
+/* RECON: different 33:34949 */ {
+    StringHash<std::string> saved;
+    if (!objectTemplate)
+        return false;
+    std::string name = objectTemplate->getName();
+    if (!(objectTemplate->getFlags() & 1))
+        return false;
+    const std::string& key = objectTemplate->getName();
+    const unsigned int bucket = saved.bucketOf(key);
+    if (saved.exists(key, bucket))
+        return false;
+    saved.insert(key, std::string(), bucket);
+    io::File file;
+    if (file.open("Objects/Assembly/" + objectTemplate->getName() + "/Temporary.txt",
+                  static_cast<io::FileMode>(0), static_cast<io::FileAccess>(2), 0) != true)
+        return false;
+    saveVehiclesTemplateHierarchy(file.getStream(), objectTemplate, saved);
+    return true;
+}
+
+ 
+void ObjectTemplateAdm::saveTemplateHierarchy(io::IStream* stream,
+    const world::IObjectTemplate* objectTemplate, StringHash<std::string>& saved)
+/* RECON: different 33:59528 */ {
+    if (!(objectTemplate->getFlags() & 0x10))
+    {
+        std::ostringstream out;
+        out << "\n\nrem *** " << static_cast<const void*>(objectTemplate) << " ***\n";
+        std::string text = out.str();
+        stream->write(text.c_str(), static_cast<unsigned int>(text.size()));
+        makeConsoleScript(objectTemplate, stream);
+    }
+    std::string name;
+    __typeof__(static_cast<world::IBundleTemplate*>(objectTemplate->queryInterface(world::IID_IBundleTemplate))) bundle = static_cast<world::IBundleTemplate*>(objectTemplate->queryInterface(world::IID_IBundleTemplate));
+    if (bundle)
+    {
+        for (int index = 0; !(name = bundle->getTemplate(index)).empty(); ++index)
+        {
+            const world::IObjectTemplate* child = getTemplateFromName(name);
+            if (child && !(child->getFlags() & 1))
+            {
+                const std::string& key = child->getName();
+                const unsigned int bucket = saved.bucketOf(key);
+                if (!saved.exists(key, bucket))
+                {
+                    saved.insert(key, std::string(), bucket);
+                    saveTemplateHierarchy(stream, child, saved);
+                }
+            }
+        }
+    }
+}
+
+ 
+int ObjectTemplateAdm::getTemplateCategory(const world::IObjectTemplate* objectTemplate)
+/* RECON: different 33:28381 */ {
+    if (objectTemplate->getClassID() == 0x9481) return 1;
+    if (objectTemplate->getClassID() == 0x9478) return 1;
+    if (objectTemplate->getClassID() == 0x9476) return 1;
+    if (objectTemplate->getClassID() == 0x9474) return 0;
+    if (objectTemplate->getClassID() == 0x9484) return 0;
+    if (objectTemplate->getClassID() == 0x9485) return 0;
+    if (objectTemplate->getClassID() == 0x9486) return 0;
+    if (objectTemplate->getClassID() == 0x9483) return 1;
+    objectTemplate->getClassID();
+    return 0;
+}
+
+ 
+void ObjectTemplateAdm::saveTemplateHierarchy2(io::IStream* objects, io::IStream* physics,
+    io::IStream* weapons, const world::IObjectTemplate* objectTemplate, StringHash<std::string>& saved)
+/* RECON: different 33:64070 */ {
+    const int category = getTemplateCategory(objectTemplate);
+    if (!(objectTemplate->getFlags() & 0x10))
+    {
+        std::ostringstream out;
+        out << "\n\nrem *** " << static_cast<const void*>(objectTemplate) << " ***\n";
+        std::string text = out.str();
+        io::IStream* stream = category == 0 ? objects : category == 1 ? physics : weapons;
+        stream->write(text.c_str(), static_cast<unsigned int>(text.size()));
+        makeConsoleScript(objectTemplate, stream);
+    }
+    std::string name;
+    __typeof__(static_cast<world::IBundleTemplate*>(objectTemplate->queryInterface(world::IID_IBundleTemplate))) bundle = static_cast<world::IBundleTemplate*>(objectTemplate->queryInterface(world::IID_IBundleTemplate));
+    if (bundle)
+    {
+        for (int index = 0; !(name = bundle->getTemplate(index)).empty(); ++index)
+        {
+            const world::IObjectTemplate* child = getTemplateFromName(name);
+            if (child && !(child->getFlags() & 1))
+            {
+                const std::string& key = child->getName();
+                const unsigned int bucket = saved.bucketOf(key);
+                if (!saved.exists(key, bucket))
+                {
+                    saved.insert(key, std::string(), bucket);
+                    saveTemplateHierarchy2(objects, physics, weapons, child, saved);
+                }
+            }
+        }
+    }
+}
+
+ 
+void ObjectTemplateAdm::saveVehiclesTemplateHierarchy(io::IStream* stream,
+    const world::IObjectTemplate* objectTemplate, StringHash<std::string>&)
+{
+    if (!(objectTemplate->getFlags() & 0x10))
+    {
+        std::ostringstream out;
+        out << "rem\nrem *** " << static_cast<const void*>(objectTemplate) << " ***\nrem\n";
+        std::string text = out.str();
+        stream->write(text.c_str(), static_cast<unsigned int>(text.size()));
+        makeConsoleScript(objectTemplate, stream);
+    }
+    std::string name;
+    __typeof__(static_cast<world::IBundleTemplate*>(objectTemplate->queryInterface(world::IID_IBundleTemplate))) bundle = static_cast<world::IBundleTemplate*>(objectTemplate->queryInterface(world::IID_IBundleTemplate));
+    if (bundle)
+        for (int index = 0; !(name = bundle->getTemplate(index)).empty(); ++index)
+            getTemplateFromName(name);
+}
+
+ 
+bool ObjectTemplateAdm::saveTemplateToFile(const std::string& templateName, const std::string&)
+/* RECON: different 33:51215 */ {
+    StringHash<std::string> saved;
+    const world::IObjectTemplate* objectTemplate = world::objectTemplateManager->getTemplate(templateName);
+    if (!objectTemplate)
+        return false;
+    std::string name = objectTemplate->getName();
+    std::string path = "SavedObjects";
+    path += "/";
+    path += name;
+    path += "/";
+    if (!(objectTemplate->getFlags() & 1))
+        return false;
+    const std::string& key = objectTemplate->getName();
+    const unsigned int bucket = saved.bucketOf(key);
+    if (saved.exists(key, bucket))
+        return false;
+    saved.insert(key, std::string(), bucket);
+    io::File objects, physics, weapons;
+    if (objects.open(path + "Objects.con", static_cast<io::FileMode>(0), static_cast<io::FileAccess>(2), 0) != true)
+        return false;
+    if (physics.open(path + "Physics.con", static_cast<io::FileMode>(0), static_cast<io::FileAccess>(2), 0) != true)
+        return false;
+    if (weapons.open(path + "Weapons.con", static_cast<io::FileMode>(0), static_cast<io::FileAccess>(2), 0) != true)
+        return false;
+    io::IStream* weaponsStream = weapons.getStream();
+    io::IStream* physicsStream = physics.getStream();
+    io::IStream* objectsStream = objects.getStream();
+    saveTemplateHierarchy2(objectsStream, physicsStream, weaponsStream, objectTemplate, saved);
+    objects.close();
+    physics.close();
+    weapons.close();
+    return true;
+}
+
+ 
+std::string ObjectTemplateAdm::listAllVehicles()
+/* RECON: different 33:37514 */ {
+    std::string result;
+    const __typeof__(*world::objectTemplateManager->world::ObjectTemplateManager::getGlobalTemplateList()) &templates = *world::objectTemplateManager->world::ObjectTemplateManager::getGlobalTemplateList();
+    for (__typeof__(templates.begin()) it = templates.begin(); it != templates.end(); ++it)
+        if (*it && (*it)->queryInterface(world::IID_IPlayerControlObjectTemplate))
+        {
+            result += (*it)->getName();
+            result += "\n";
+        }
+    return result;
+}
+
+ 
+Vec3 ObjectTemplateAdm::setObjectToGround(world::IObject* object)
+/* RECON: different 33:63792 */ {
+    if (!object)
+        return Vec3(0.0f, 0.0f, 0.0f);
+    Vec3 position = object->getAbsolutePosition();
+    Vec3 unused(0.0f, 0.0f, 0.0f), up(0.0f, 1.0f, 0.0f);
+    return position;
+}
+
+ 
+Vec3 ObjectTemplateAdm::getGroundPos(const Vec3& position)
+/* RECON: different 33:13470 */ {
+    return position;
+}
+
+ 
+bool ObjectTemplateAdm::saveAllTemplatesAndObjects(const std::string& objects, const std::string& templates)
+/* RECON: different 33:21552 */ {
+    bool result = false;
+    if (saveAllTemplates(templates) && saveAllObjects(objects, false, false, false))
+        result = true;
+    return result;
+}
+
+ 
+bool ObjectTemplateAdm::loadAllObjects(const std::string& file, const std::string& path)
+/* RECON: different 33:35935 */ {
+    deleteAllObjects();
+    io::mainConsole->run(path + file, "", "", "", "", "", "", "", "", io::Console::ignoredString_);
+    world::objectManager->setActiveObject(0);
+    return true;
+}
+
+ 
+bool ObjectTemplateAdm::loadAllTemplates(const std::string& file, const std::string& path)
+/* RECON: unverified 33:39179 */ {
+    deleteAllTemplates();
+    io::mainConsole->run(path + file, "", "", "", "", "", "", "", "", io::Console::ignoredString_);
+    world::objectTemplateManager->setActiveObjectTemplate(0);
+    return true;
+}
+
+ 
+bool ObjectTemplateAdm::loadAllTemplatesAndObjects(const std::string& objects, const std::string& objectPath,
+    const std::string& templates, const std::string& templatePath)
+{
+    return loadAllTemplates(templates, templatePath) && loadAllObjects(objects, objectPath);
+}
+
+ 
+void ObjectTemplateAdm::updateTemplate(const world::IObjectTemplate* objectTemplate)
+/* RECON: different 33:15725 */ {
+    Vec3 unused[4] = {};
+    if (objectTemplate)
+    {
+        initMemStream();
+        const __typeof__(world::objectManager->getAllObjectsFromGrid()) &objects = world::objectManager->getAllObjectsFromGrid();
+        for (__typeof__(objects.begin()) it = objects.begin(); it != objects.end(); ++it)
+            if (it->second->getTemplate() == objectTemplate)
+            {
+                makeConsoleScript(it->second, m_memStream);
+                io::mainConsole->executeLine(getAsString(m_memStream), io::Console::ignoredString_,
+                                             false, false, false, false, false);
+            }
+        activateObject(0, false);
+    }
+}
+
+ 
+void ObjectTemplateAdm::updateAllTemplates()
+/* RECON: different 33:59739 */ {
+    Vec3 unused[4] = {};
+    const __typeof__(world::objectManager->getAllObjectsFromGrid()) &objects = world::objectManager->getAllObjectsFromGrid();
+    for (__typeof__(objects.begin()) it = objects.begin(); it != objects.end(); ++it)
+        if (it->second->getTemplate() && it->second->getParent())
+        {
+            makeConsoleScript(it->second, m_memStream);
+            io::mainConsole->executeLine(getAsString(m_memStream), io::Console::ignoredString_,
+                                         false, false, false, false, false);
+        }
+    activateObject(0, false);
+}
+
+ 
+void ObjectTemplateAdm::deleteAllLayers()
+{
+    for (int i = 0; i < 128; ++i)
+        m_layers[i].name.erase();
+}
+
+ 
+int ObjectTemplateAdm::getLayerId(const std::string& name)
+{
+    for (int i = 0; i < 128; ++i)
+        if (m_layers[i].name == name)
+            return i;
+    return -1;
+}
+
+ 
+bool ObjectTemplateAdm::getLayerName(int id, std::string& name)
+{
+    if (static_cast<unsigned int>(id) >= 128)
+        return false;
+    name = m_layers[id].name;
+    return true;
+}
+
+ 
+void ObjectTemplateAdm::setActiveLayer(const std::string& name)
+/* RECON: unverified 33:42600 */ {
+    int id = getLayerId(name);
+    if (id >= 0)
+    {
+        mActiveLayer = name;
+        mActiveLayerId = id;
+    }
+}
+
+ 
+void ObjectTemplateAdm::setActiveLayerId(int id)
+/* RECON: unverified 33:59024 */ {
+    if (static_cast<unsigned int>(id) < 128 && !m_layers[id].name.empty())
+    {
+        mActiveLayer = m_layers[id].name;
+        mActiveLayerId = id;
+    }
+}
+
+ 
+std::string ObjectTemplateAdm::listLayers()
+/* RECON: different 33:21719 */ {
+    std::string result;
+    for (unsigned int i = 0; i < 128; ++i)
+    {
+        std::ostringstream out;
+        if (!m_layers[i].name.empty())
+        {
+            out << i << ' ' << m_layers[i].name << (m_layers[i].hidden ? " is hidden " : " ")
+                << (static_cast<int>(i) == mActiveLayerId ? "is active" : "") << std::endl;
+            result += out.str();
+        }
+    }
+    return result;
+}
+
+ 
+void ObjectTemplateAdm::createNewLayer(const std::string& name)
+{
+    if (getLayerId(name) < 1)
+        for (int i = 0; i < 128; ++i)
+            if (m_layers[i].name.empty())
+            {
+                m_layers[i].name = name;
+                m_layers[i].hidden = false;
+                setActiveLayerId(i);
+                return;
+            }
+}
+
+ 
+void ObjectTemplateAdm::removeLayer(const std::string& name)
+{
+    int id = getLayerId(name);
+    if (id > 0)
+        m_layers[id].name.erase();
+}
+
+ 
+void ObjectTemplateAdm::renameLayer(const std::string& name, const std::string& existing)
+{
+    int id = getLayerId(existing);
+    if (id > 0)
+        m_layers[id].name = name;
+}
+
+ 
+void ObjectTemplateAdm::hideLayer(const std::string& name)
+{
+    int id = getLayerId(name);
+    if (id >= 0)
+        m_layers[id].hidden = true;
+}
+
+ 
+void ObjectTemplateAdm::showLayer(const std::string& name)
+{
+    int id = getLayerId(name);
+    if (id >= 0)
+        m_layers[id].hidden = false;
+}
+
+ 
+void ObjectTemplateAdm::activateNextLayer()
+/* RECON: different 33:24150 */ {
+    for (int i = mActiveLayerId + 1; i < 128; ++i)
+        if (!m_layers[i].name.empty())
+        {
+            setActiveLayerId(i);
+            return;
+        }
+    for (int i = 0; i < mActiveLayerId; ++i)
+        if (!m_layers[i].name.empty())
+        {
+            setActiveLayerId(i);
+            return;
+        }
+}
+
+ 
+bool ObjectTemplateAdm::isLayerHidden(int id)
+{
+    return static_cast<unsigned int>(id) < 128 ? m_layers[id].hidden : false;
+}
+
+ 
+void ObjectTemplateAdm::quickReloadTemplate(const world::IObjectTemplate*)
+/* RECON: different 33:35758 */ {
+    Debug(DebugTypeError, "Scene/Object/ToolObject/ObjectTemplateAdm.cpp", 1696) << "Tool removed";
+}
+
+ 
+void ObjectTemplateAdm::quickReloadActiveTemplate(const world::IObjectTemplate*)
+/* RECON: different 33:59714 */ {
+    Debug(DebugTypeError, "Scene/Object/ToolObject/ObjectTemplateAdm.cpp", 1702) << "Tool removed";
+}
+
+ 
+void ObjectTemplateAdm::saveAllEffects()
+{
+}
+
+ 
+void ObjectTemplateAdm::saveTreeStructure(io::IStream* stream,
+    const world::IObjectTemplate* objectTemplate, int depth)
+/* RECON: different 33:44192 */ {
+    std::ostringstream out;
+    for (int i = 0; i < depth * 4; ++i)
+        out << " ";
+    out << world::objectTemplateManager->getClassNameFromTemplateClassID(objectTemplate->getClassID())
+        << " : " << static_cast<const void*>(objectTemplate) << "\n";
+    std::string text = out.str();
+    stream->write(text.c_str(), static_cast<unsigned int>(text.size()));
+    world::IBundleTemplate* bundle = static_cast<world::IBundleTemplate*>(objectTemplate->queryInterface(world::IID_IBundleTemplate));
+    std::string name;
+    if (bundle)
+        for (int index = 0; !(name = bundle->getTemplate(index)).empty(); ++index)
+        {
+            const world::IObjectTemplate* child = getTemplateFromName(name);
+            if (child)
+                saveTreeStructure(stream, child, depth + 1);
+        }
+}
+
+ 
+ 
+int ObjectTemplateAdm::saveTemplateTreeStructure(const std::string& templateName, const std::string& path)
+/* RECON: unverified 33:64233 */ {
+    const world::IObjectTemplate* objectTemplate = world::objectTemplateManager->getTemplate(templateName);
+    if (!objectTemplate)
+        return 0;
+    io::File file;
+    if (!file.open(path, static_cast<io::FileMode>(0), static_cast<io::FileAccess>(2), 0))
+        return 0;
+    saveTreeStructure(file.getStream(), objectTemplate, 0);
+    return 1;
+}
+
+ 
+ 
+ 
+int ObjectTemplateAdm::addArchiveFiles(const std::string& folder,
+                                      std::vector<std::string>& files, bool recursive)
+{
+#if defined(_WIN32)
+    std::string filename;
+    WIN32_FIND_DATAA data;
+    const HANDLE search = FindFirstFileA((folder + "*").c_str(), &data);
+    if (search != INVALID_HANDLE_VALUE)
+    {
+        do
+        {
+            if (data.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY)
+            {
+                if (data.cFileName[0] != '.' && recursive)
+                    addArchiveFiles(folder + data.cFileName + "/", files, true);
+            }
+            else
+            {
+                filename = data.cFileName;
+                files.push_back(folder + filename);
+            }
+        } while (FindNextFileA(search, &data));
+    }
+    return static_cast<int>(files.size());
+#elif !DEDICATED
+     
+     
+     
+    DIR* const directory = opendir(folder.c_str());
+    if (directory)
+    {
+        while (dirent* entry = readdir(directory))
+        {
+            const std::string path = folder + entry->d_name;
+            struct stat info;
+            if (stat(path.c_str(), &info) != 0)
+                continue;
+            if (S_ISDIR(info.st_mode))
+            {
+                if (entry->d_name[0] != '.' && recursive)
+                    addArchiveFiles(path + "/", files, true);
+            }
+            else
+                files.push_back(path);
+        }
+        closedir(directory);
+    }
+    return static_cast<int>(files.size());
+#else
+    return 0;
+#endif
+}
+
+ 
+bool isSpawnPoint(world::IObject* object)
+/* RECON: different 33:56053 */ {
+    return object && object->queryInterface(IID_ISpawnPoint);
+}
+
+bool isControlPoint(world::IObject* object)
+/* RECON: different 33:58203 */ {
+    return object && object->getTemplate() && object->getTemplate()->getClassID() == world::CID_ControlPointTemplate;
+}
+
+bool isObjectSpawner(world::IObject* object)
+/* RECON: different 33:26441 */ {
+    return object && object->getTemplate() && object->getTemplate()->getClassID() == world::CID_ObjectSpawnerTemplate;
+}
+
+bool isSpawnPointTemplate(const world::IObjectTemplate* objectTemplate)
+/* RECON: different 33:52930 */ {
+    return objectTemplate && objectTemplate->getClassID() == CID_SpawnPointTemplate;
+}
+
+bool isControlPointTemplate(const world::IObjectTemplate* objectTemplate)
+/* RECON: different 33:21574 */ {
+    return objectTemplate && objectTemplate->getClassID() == world::CID_ControlPointTemplate;
+}
+
+bool isObjectSpawnerTemplate(const world::IObjectTemplate* objectTemplate)
+/* RECON: different 33:29043 */ {
+    return objectTemplate && objectTemplate->getClassID() == world::CID_ObjectSpawnerTemplate;
+}
+
+ 
+bool ObjectTemplateAdm::saveAllSpawnTemplates(const std::string& path, bool spawnPoints,
+                                              bool objectSpawners, bool controlPoints)
+/* RECON: different 33:46029 */ {
+    StringHash<std::string> saved;
+    std::string filename;
+    filename += path;
+    io::File file;
+    if (!file.open(filename, static_cast<io::FileMode>(0), static_cast<io::FileAccess>(2), 0))
+        return false;
+    const __typeof__(*world::objectTemplateManager->world::ObjectTemplateManager::getGlobalTemplateList()) &templates = *world::objectTemplateManager->world::ObjectTemplateManager::getGlobalTemplateList();
+    for (__typeof__(templates.begin()) it = templates.begin(); it != templates.end(); ++it)
+    {
+        const world::IObjectTemplate* objectTemplate = *it;
+        const std::string& key = objectTemplate->getName();
+        const unsigned int bucket = saved.bucketOf(key);
+        if (!saved.exists(key, bucket))
+        {
+            saved.insert(key, std::string(), bucket);
+            if ((spawnPoints && isSpawnPointTemplate(objectTemplate)) ||
+                (objectSpawners && isObjectSpawnerTemplate(objectTemplate)) ||
+                (controlPoints && isControlPointTemplate(objectTemplate)))
+                saveTemplateHierarchy(file.getStream(), objectTemplate, saved);
+        }
+    }
+    return true;
+}
+
+ 
+bool ObjectTemplateAdm::saveAllTemplates(const std::string& path)
+/* RECON: different 33:14381 */ {
+    StringHash<std::string> saved;
+    std::ostringstream separate;
+    separate << "rem\nrem *** Templates in separate files ***\nrem\n";
+    const __typeof__(*world::objectTemplateManager->world::ObjectTemplateManager::getGlobalTemplateList()) &templates = *world::objectTemplateManager->world::ObjectTemplateManager::getGlobalTemplateList();
+    for (__typeof__(templates.begin()) it = templates.begin(); it != templates.end(); ++it)
+    {
+        const world::IObjectTemplate* objectTemplate = *it;
+        if (objectTemplate && (objectTemplate->getFlags() & 1))
+        {
+            const std::string& key = objectTemplate->getName();
+            const unsigned int bucket = saved.bucketOf(key);
+            if (!saved.exists(key, bucket))
+            {
+                saved.insert(key, std::string(), bucket);
+                io::File file;
+                if (file.open("object/" + objectTemplate->getName() + ".con",
+                              static_cast<io::FileMode>(0), static_cast<io::FileAccess>(2), 0) == true)
+                {
+                    saveTemplateHierarchy(file.getStream(), objectTemplate, saved);
+                    separate << "run object/" << objectTemplate->getName() + ".con" << std::endl;
+                }
+            }
+        }
+    }
+    io::File file;
+    if (!file.open(path, static_cast<io::FileMode>(0), static_cast<io::FileAccess>(2), 0))
+        return false;
+    file.write(separate.str());
+    for (__typeof__(templates.begin()) it = templates.begin(); it != templates.end(); ++it)
+    {
+        const world::IObjectTemplate* objectTemplate = *it;
+        if (objectTemplate)
+        {
+            const std::string& key = objectTemplate->getName();
+            const unsigned int bucket = saved.bucketOf(key);
+            if (!saved.exists(key, bucket))
+            {
+                saved.insert(key, std::string(), bucket);
+                if (!(objectTemplate->getFlags() & 0x10))
+                {
+                    std::ostringstream out;
+                    out << "rem\nrem *** " << static_cast<const void*>(objectTemplate) << " ***\nrem\n";
+                    file.write(out.str());
+                    makeConsoleScript(objectTemplate, file.getStream());
+                }
+            }
+        }
+    }
+    return true;
+}
+
+ 
+ 
+bool ObjectTemplateAdm::saveAllObjects(const std::string& path, bool spawnPoints,
+                                       bool objectSpawners, bool controlPoints)
+/* RECON: different 33:66641 */ {
+    const __typeof__(world::objectManager->getAllObjectsFromGrid()) &initialObjects = world::objectManager->getAllObjectsFromGrid();
+    for (__typeof__(initialObjects.begin()) it = initialObjects.begin(); it != initialObjects.end(); ++it)
+    {
+        world::IObject* object = it->second;
+        __typeof__(it) otherIt = it;
+        ++otherIt;
+        for (; otherIt != initialObjects.end(); ++otherIt)
+        {
+            world::IObject* other = otherIt->second;
+            if (object != other && object->getTemplate() == other->getTemplate())
+            {
+                const Mat4& first = object->getAbsoluteTransformation();
+                const Mat4& second = other->getAbsoluteTransformation();
+                 
+                 
+                const float x = static_cast<float>(first.m[12]) - second.m[12];
+                const float y = static_cast<float>(first.m[13]) - second.m[13];
+                const float z = static_cast<float>(first.m[14]) - second.m[14];
+                const Vec3 delta(static_cast<float>(x), static_cast<float>(y), static_cast<float>(z));
+                (void)delta;
+                if ((x * x + y * y) + z * z < 0.09f)
+                    other->destroy(true);
+            }
+        }
+    }
+    world::objectManager->destroyObjects();
+    std::string filename;
+    filename += path;
+    io::File file;
+    if (!file.open(filename, static_cast<io::FileMode>(0), static_cast<io::FileAccess>(2), 0))
+        return false;
+    const __typeof__(world::objectManager->getAllObjectsFromGrid()) &objects = world::objectManager->getAllObjectsFromGrid();
+    for (__typeof__(objects.begin()) it = objects.begin(); it != objects.end(); ++it)
+    {
+        world::IObject* object = it->second;
+        std::string name = object->getTemplate()->getName();
+        if (object && (object->getFlags() & 0x20000) &&
+            spawnPoints == isSpawnPoint(object) && objectSpawners == isObjectSpawner(object) &&
+            controlPoints == isControlPoint(object) && !object->getParent() &&
+            !object->queryInterface(0xc367))
+        {
+            std::ostringstream out;
+            const std::string& objectName = object->getName();
+            out << "rem\nrem *** " << objectName << " ***\nrem\n";
+            file.write(out);
+            makeConsoleScript(object, file.getStream());
+        }
+    }
+    const __typeof__(world::objectManager->getAllObjectsFromGrid()) &objectsAgain = world::objectManager->getAllObjectsFromGrid();
+    for (__typeof__(objectsAgain.begin()) it = objectsAgain.begin(); it != objectsAgain.end(); ++it)
+    {
+        world::IObject* object = it->second;
+        std::string name = object->getTemplate()->getName();
+        if (object && (object->getFlags() & 0x20000) &&
+            spawnPoints == isSpawnPoint(object) && objectSpawners == isObjectSpawner(object) &&
+            controlPoints == isControlPoint(object) && !object->getParent() &&
+            !object->queryInterface(0xc367) && (m_flag1 || !object->queryInterface(0xc4c5)))
+        {
+            std::ostringstream out;
+            const std::string& objectName = object->getName();
+            out << "rem\nrem *** " << objectName << " ***\nrem\n";
+            file.write(out);
+            makeConsoleScript(object, file.getStream());
+        }
+    }
+    return true;
+}
+
+ 
+bool ObjectTemplateAdm::saveAllSpawners()
+/* RECON: different 33:15369 */ {
+    saveAllObjects("temp/SoldierSpawns.con", true, false, false);
+    saveAllObjects("temp/ObjectSpawns.con", false, true, false);
+    saveAllObjects("temp/ControlPoints.con", false, false, true);
+    saveAllSpawnTemplates("temp/SoldierSpawnTemplates.con", true, false, false);
+    saveAllSpawnTemplates("temp/ObjectSpawnTemplates.con", false, true, false);
+    saveAllSpawnTemplates("temp/ControlPointTemplates.con", false, false, true);
+    return true;
+}
+
+ 
+void ObjectTemplateAdm::saveSpawners(bool spawnPoints, bool objectSpawners, bool controlPoints)
+/* RECON: different 33:27478 */ {
+    if (spawnPoints)
+    {
+        saveAllObjects("temp/SoldierSpawns.con", true, false, false);
+        saveAllSpawnTemplates("temp/SoldierSpawnTemplates.con", true, false, false);
+    }
+    if (objectSpawners)
+    {
+        saveAllObjects("temp/ObjectSpawns.con", false, true, false);
+        saveAllSpawnTemplates("temp/ObjectSpawnTemplates.con", false, true, false);
+    }
+    if (controlPoints)
+    {
+        saveAllObjects("temp/ControlPoints.con", false, false, true);
+        saveAllSpawnTemplates("temp/ControlPointTemplates.con", false, false, true);
+    }
+}
+
+ 
+ 
+ 
+bool ObjectTemplateAdm::saveAllUsedTemplates(const std::string& path) const
+/* RECON: different 33:40183 */ {
+    io::File file;
+    if (!file.open(path, static_cast<io::FileMode>(0), static_cast<io::FileAccess>(2), 0))
+        return false;
+    __typeof__(world::objectTemplateManager) objectTemplates = world::objectTemplateManager;
+    std::vector<const world::IObjectTemplate*> templates;
+    templates.reserve(2000);
+    objectTemplates->getAllUsedTemplates(templates);
+    std::vector<std::string> paths;
+    for (__typeof__(templates.begin()) it = templates.begin(); it != templates.end(); ++it)
+    {
+        const std::string& filename = objectTemplates->getWorkingFolderAndFile((*it)->getName());
+        if (!filename.empty() && compareIgnoreCase(std::string("objects/"), filename, 8) == 0)
+        {
+            __typeof__(paths.begin()) found = paths.begin();
+            for (; found != paths.end(); ++found)
+                if (equalsIgnoreCase(*found, filename))
+                    break;
+            if (found == paths.end())
+                paths.push_back(filename);
+        }
+    }
+     
+#if DEDICATED
+     
+    (void)*static_cast<void* volatile*>(0);
+#else
+    geom::IGeometryTemplateManager* geometry =
+        static_cast<geom::IGeometryTemplateManager*>(g_geometryTemplateManager);
+    const __typeof__(geometry->slot_0x2C()) &geometryTemplates = geometry->slot_0x2C();
+    for (__typeof__(geometryTemplates.begin()) it = geometryTemplates.begin(); it != geometryTemplates.end(); ++it)
+    {
+        if (!*it)
+            continue;
+        const std::string& filename = static_cast<geom::IGeometryTemplateManager*>(
+            g_geometryTemplateManager)->slot_0x30(*it);
+        if (!filename.empty() && compareIgnoreCase(std::string("objects/"), filename, 8) == 0)
+        {
+            __typeof__(paths.begin()) found = paths.begin();
+            for (; found != paths.end(); ++found)
+                if (equalsIgnoreCase(*found, filename))
+                    break;
+            if (found == paths.end())
+                paths.push_back(filename);
+        }
+    }
+#endif
+    const __typeof__(static_cast<io::INetworkableInfoManager*>(
+        io::networkableInfoManager)->getAllUsedTemplates()) &usedInfos = static_cast<io::INetworkableInfoManager*>(
+        io::networkableInfoManager)->getAllUsedTemplates();
+    for (__typeof__(usedInfos.begin()) it = usedInfos.begin(); it != usedInfos.end(); ++it)
+    {
+        if (!*it)
+            continue;
+        const std::string& filename = static_cast<io::INetworkableInfoManager*>(
+            io::networkableInfoManager)->getWorkingFolderAndFile((*it)->getName());
+        if (!filename.empty() && compareIgnoreCase(std::string("objects/"), filename, 8) == 0)
+        {
+            __typeof__(paths.begin()) found = paths.begin();
+            for (; found != paths.end(); ++found)
+                if (equalsIgnoreCase(*found, filename))
+                    break;
+            if (found == paths.end())
+                paths.push_back(filename);
+        }
+    }
+    for (__typeof__(paths.begin()) it = paths.begin(); it != paths.end(); ++it)
+    {
+        addFile(*it, file);
+        __typeof__(it->rfind('\\')) separator = it->rfind('\\');
+        if (separator == std::string::npos)
+            separator = it->rfind('/');
+         
+        std::string directory = it->substr(0, separator + 1);
+    }
+    file.write(std::string("console.workingPath \"\"") + "\r\n");
+    return true;
+}
+
+ 
+Mat4 ObjectTemplateAdm::getMoveObjectToCameraMatrix(world::IObject* object)
+/* RECON: different 33:31911 */ {
+    Mat4 camera = {{1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1}};
+    Mat4 result = {{1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1}};
+    Vec3 position(camera.m[12], camera.m[13], camera.m[14]);
+    Vec3 forward(camera.m[8], camera.m[9], camera.m[10]);
+    if (!object->queryComponent(geom::IID_IGeometry, geom::IID_IGeometry))
+    {
+        world::IObject* face = static_cast<world::IObject*>(object->queryInterface(world::IID_IObject));
+        if (face && face->getChild() && world::object_detail::LayoutAccess::geometry(face))
+            object = 0;
+    }
+    const float distance = static_cast<float>(object->getVisualBoundingRadius()) * 3.0f;
+    forward.x = static_cast<float>(forward.x * distance);
+    forward.y = static_cast<float>(forward.y * distance);
+    forward.z = static_cast<float>(forward.z * distance);
+    const Mat4 identity = {{1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1}};
+    result = identity;
+    result.m[12] = forward.x + position.x;
+    result.m[13] = forward.y + position.y;
+    result.m[14] = forward.z + position.z;
+    return result;
+}
+
+ 
+ 
+ 
+ 
+ 
+int ObjectTemplateAdm::restoreFolderFromArchive(const std::string&)
+/* RECON: different 33:12623 */ {
+    std::fprintf(stderr, "[FRONTIER] dice::hfe::tool::ObjectTemplateAdm::restoreFolderFromArchive: IFlatArchive\n");
+    std::fflush(stderr);
+    std::abort();
+}
+
+ 
+ 
+ 
+ 
+ 
+int ObjectTemplateAdm::saveFolderToArchive(const std::string& folder, bool recursive, bool compress)
+/* RECON: different 33:65012 */ {
+    std::vector<std::string> files;
+    std::string archiveName = folder + ".rfa";
+    std::string filename;
+    io::FileInfo info;
+    void* buffer = 0;
+    unsigned int capacity = 0;
+    int count = 0;
+    if (addArchiveFiles(folder + "/", files, recursive) < 1)
+        return 0;
+    (void)archiveName;
+    (void)filename;
+    (void)buffer;
+    (void)capacity;
+    (void)count;
+    (void)compress;
+    std::fprintf(stderr, "[FRONTIER] dice::hfe::tool::ObjectTemplateAdm::saveFolderToArchive: IFlatArchive writer\n");
+    std::fflush(stderr);
+    std::abort();
+}
+
+ 
+ 
+bool ObjectTemplateAdm::setShowEntryPoints(bool show)
+/* RECON: different 33:31574 */ {
+    const __typeof__(world::objectManager->getAllRegisteredObjects()) &objects = world::objectManager->getAllRegisteredObjects();
+    for (__typeof__(objects.begin()) it = objects.begin(); it != objects.end(); ++it)
+    {
+        world::IObject* object = it->second;
+        __typeof__(static_cast<world::IEntryPointObject*>(object->queryInterface(world::IID_IEntryPointObject))) entry = static_cast<world::IEntryPointObject*>(object->queryInterface(world::IID_IEntryPointObject));
+        if (entry)
+        {
+            __typeof__(static_cast<world::IObject*>(entry->queryInterface(world::IID_IObject))) face = static_cast<world::IObject*>(entry->queryInterface(world::IID_IObject));
+            const float radius = static_cast<const world::EntryPointTemplate*>(face->getTemplate())->m_entryRadius;
+#if !defined(_MSC_VER) || defined(BF2X87_CLIENT_FLOAT)
+            const float expansion = ((float)((((((radius))+((radius))))-((0.6f)))));
+#else
+            const float expansion = static_cast<float>((static_cast<long double>(radius) + radius) - 0.6f);
+#endif
+            std::string geometryName = "dummySphere";
+            world::setGeometry(static_cast<world::IObject*>(entry->queryInterface(world::IID_IObject)), geometryName);
+            __typeof__(static_cast<geom::IScaleable*>(object->queryComponent(geom::IID_IGeometry, geom::IID_IScaleable))) scaleable = static_cast<geom::IScaleable*>(object->queryComponent(geom::IID_IGeometry, geom::IID_IScaleable));
+            if (scaleable)
+            {
+                const Vec3 scale = scaleable->getScale();
+#if !defined(_MSC_VER)
+                 
+                 
+                const __typeof__((((expansion))+((scale.x)))) expandedX = (((expansion))+((scale.x)));
+                const __typeof__((((expansion))+((scale.y)))) expandedY = (((expansion))+((scale.y)));
+                const __typeof__((((expansion))+((scale.z)))) expandedZ = (((expansion))+((scale.z)));
+                 
+                ((float)(expandedX));
+                __typeof__(((expandedX)/((scale.x)))) x = ((expandedX)/((scale.x)));
+                ((float)(expandedY));
+                __typeof__(((expandedY)/((scale.y)))) y = ((expandedY)/((scale.y)));
+                ((float)(expandedZ));
+                __typeof__(((expandedZ)/((scale.z)))) z = ((expandedZ)/((scale.z)));
+                if (x < (0.05f)) x = (0.05f);
+                if (y < (0.05f)) y = (0.05f);
+                if (z < (0.05f)) z = (0.05f);
+                Vec3 factors(((float)(x)), ((float)(y)), ((float)(z)));
+#else
+                const Vec3 expanded(expansion + scale.x, expansion + scale.y, expansion + scale.z);
+                Vec3 factors(expanded.x / scale.x, expanded.y / scale.y, expanded.z / scale.z);
+                if (factors.x < 0.05f) factors.x = 0.05f;
+                if (factors.y < 0.05f) factors.y = 0.05f;
+                 
+                 
+                if (factors.z < 0.05f) factors.z = 0.05f;
+#endif
+                const Vec3& current = scaleable->getScale();
+#if !defined(_MSC_VER)
+                const Vec3 resized(
+                    ((float)((((factors.x))*((current.x))))),
+                    ((float)((((factors.y))*((current.y))))),
+                    ((float)((((factors.z))*((current.z))))));
+#else
+                const Vec3 resized(factors.x * current.x, factors.y * current.y, factors.z * current.z);
+#endif
+                scaleable->setScale(resized);
+            }
+            world::getGeometry(static_cast<world::IObject*>(entry->queryInterface(world::IID_IObject)), 0);
+            static_cast<world::IObject*>(entry->queryInterface(world::IID_IObject))->updateFlags(2, 0);
+        }
+    }
+    return show;
+}
+
+}  
+}  
+}  
+/* RECON: missing 33:11958 dice::hfe::Hash */
+/* RECON: missing 33:18701 dice::hfe::SmartItf */

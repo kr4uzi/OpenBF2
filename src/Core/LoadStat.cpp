@@ -13,7 +13,7 @@ namespace hfe {
 
 LoadStat* loadStat = new LoadStat();
 
-int internalDummyCount = 0;
+float internalDummyCount = 0;
 
 LoadStat::LoadStat()
     : m_loadCallback(0)          
@@ -100,13 +100,13 @@ void LoadStat::executeLoadCallback()
         m_atIncCallback();
 
      
-    if (g_system->getWallClockTime() >= nextCallTime)
-    {
-        m_inCallback = true;
-        nextCallTime = g_system->getWallClockTime() + secondsBetweenUpdate;
-        m_loadCallback();
-        m_inCallback = false;
-    }
+    if (g_system->getWallClockTime() < nextCallTime)
+        return;
+
+    m_inCallback = true;
+    nextCallTime = g_system->getWallClockTime() + secondsBetweenUpdate;
+    m_loadCallback();
+    m_inCallback = false;
 }
 
  

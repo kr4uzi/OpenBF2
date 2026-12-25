@@ -15,6 +15,26 @@
     {
       "new": "        Debug(DEBUGTYPE_6, \"IO/Network/NetworkManager.cpp\", 512)\n",
       "old": "        Debug(DEBUGTYPE_6, \"IO/Network/NetworkManager.cpp\", 512, __FUNCTION__)\n"
+    },
+    {
+      "new": "NetworkManager::NetworkManager()\n    : m_descriptorHash(4096),\n      m_interpolationTime(100),\n      m_extrapolationTime(1200),\n      m_globalPredictionMode(1),\n      m_byte5C(false),\n      m_dword6C(0),\n      m_ghostNetworkableUpdatesMissing(0)\n{\n    m_networkableObjects.clear();\n    m_word12 = 1;\n    m_idCounter = 642;\n    eventManager->registerEventHandler(static_cast<EventCategory>(5), this, 0);\n}\n",
+      "old": "NetworkManager::NetworkManager()\n    : m_descriptorHash(4096)\n{\n    m_idCounter = 642;                            \n    m_word12 = 1;                                 \n    m_interpolationTime = 100;                    \n    m_extrapolationTime = 1200;                   \n    m_globalPredictionMode = 1;                   \n    m_byte5C = false;                             \n    m_dword6C = 0;                                \n    m_ghostNetworkableUpdatesMissing = 0;         \n    eventManager->registerEventHandler(static_cast<EventCategory>(5), this, 0);    \n}\n"
+    },
+    {
+      "new": "void NetworkManager::removeActiveDescriptor(NetworkableDescriptor* descriptor)\n{\n    if (descriptor)\n        removeActiveDescriptor(descriptor->descId);\n    else\n        Debug(DEBUGTYPE_6, \"IO/Network/NetworkManager.cpp\", 512)\n            << \"Trying to deactivate nonexisting desc\";\n}\n",
+      "old": "void NetworkManager::removeActiveDescriptor(NetworkableDescriptor* descriptor)\n{\n    if (!descriptor)\n    {\n        Debug(DEBUGTYPE_6, \"IO/Network/NetworkManager.cpp\", 512)\n            << \"Trying to deactivate nonexisting desc\";\n        return;\n    }\n    removeActiveDescriptor(descriptor->descId);\n}\n"
+    },
+    {
+      "new": "void NetworkManager::handleEvent(EventCategory category, unsigned int id, EventNode*  , void* userData)\n{\n    if (category != static_cast<EventCategory>(5) || id != 1)\n        return;\n    const int which = *static_cast<int*>(userData);\n    if (which == 1005)\n        m_interpolationTime = static_cast<int>(settings->U32Get(\"GSInterpolationTime\", 100));\n    else if (which == 1006)\n        m_extrapolationTime = static_cast<int>(settings->U32Get(\"GSExtrapolationTime\", 1200));\n}\n",
+      "old": "void NetworkManager::handleEvent(EventCategory category, unsigned int id, EventNode* node, void*  )\n{\n    if (category != static_cast<EventCategory>(5) || id != 1)\n        return;\n    const int which = *reinterpret_cast<int*>(node);\n    if (which == 1005)\n    {\n        unsigned int value = 100;\n        m_interpolationTime = static_cast<int>(settings->U32Get(\"GSInterpolationTime\", value));\n    }\n    else if (which == 1006)\n    {\n        unsigned int value = 1200;\n        m_extrapolationTime = static_cast<int>(settings->U32Get(\"GSExtrapolationTime\", value));\n    }\n}\n"
+    },
+    {
+      "new": "    switch (*static_cast<int*>(userData))\n    {\n    case 1005:\n        m_interpolationTime = settings->U32Get(\"GSInterpolationTime\", 100);\n        break;\n    case 1006:\n        m_extrapolationTime = settings->U32Get(\"GSExtrapolationTime\", 1200);\n        break;\n    }\n",
+      "old": "    const int which = *static_cast<int*>(userData);\n    if (which == 1005)\n        m_interpolationTime = static_cast<int>(settings->U32Get(\"GSInterpolationTime\", 100));\n    else if (which == 1006)\n        m_extrapolationTime = static_cast<int>(settings->U32Get(\"GSExtrapolationTime\", 1200));\n"
+    },
+    {
+      "new": "    NetworkableDescriptor* descriptor = 0;\n    if (!m_descriptorHash.get(netId, descriptor))\n        return 0;\n    return descriptor;\n",
+      "old": "    NetworkableDescriptor* descriptor = 0;\n    if (m_descriptorHash.get(netId, descriptor))\n        return descriptor;\n    return 0;\n"
     }
   ],
   "version": 1

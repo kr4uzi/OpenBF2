@@ -1,4 +1,4 @@
-/* RECON: partial */ #line 1 "Physics/HeightmapEditable.h"
+#line 1 "Physics/HeightmapEditable.h"
  
  
  
@@ -24,7 +24,7 @@ namespace world {
 class IHeightmapEditable : public IBase
 {
 public:
-    virtual ~IHeightmapEditable() /* RECON: unverified */ {}
+    virtual ~IHeightmapEditable() {}
 
     virtual bool  createHeightData(int height)                            = 0;
     virtual bool  createMaterialData(int material)                        = 0;

@@ -63,7 +63,7 @@ public:
     BoneAnimation* getActiveAnimation() const /* RECON: unverified */ { return m_activeAnimation; }
 
     void setActiveAnimationFile(const std::string& name);
-    const std::string& getActiveAnimationFile();
+    const std::string& getActiveAnimationFile() const;
     const std::string& getName(BoneAnimation* animation);
 
      

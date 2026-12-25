@@ -1,0 +1,17 @@
+{
+  "edits": [
+    {
+      "new": "namespace world {\n",
+      "old": "namespace world {\nnamespace {\n \nRend::EnvMapObject* createWorldEnvMap(IBase* manager, EditableEnvMapObject* owner)\n{\n    return static_cast<Rend::IEnvMapManager*>(manager)->createObject(owner);\n}\n}\n"
+    },
+    {
+      "new": "    if (manager)\n        m_envMapObject = static_cast<Rend::IEnvMapManager*>(manager)->createObject(this);\n",
+      "old": "    if (manager) m_envMapObject = createWorldEnvMap(manager, this);\n"
+    },
+    {
+      "new": "bool EditableEnvMapObject::makeScript(io::IStream* stream) { return Object::makeScript(stream) ? true : false; }\n",
+      "old": "bool EditableEnvMapObject::makeScript(io::IStream* stream) { return Object::makeScript(stream); }\n"
+    }
+  ],
+  "version": 1
+}

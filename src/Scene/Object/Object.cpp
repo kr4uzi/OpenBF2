@@ -620,11 +620,11 @@ Object::~Object()
     ::operator delete(m_invertedAbsoluteTransformation);
 }
 
-void Object::addRef() /* RECON: different 33:19158 */ { ++m_refCount; }
+void Object::addRef() { ++m_refCount; }
 int Object::getRef() { return m_refCount; }
 int Object::release()
 {
-    const int refs = --m_refCount;
+    int refs = m_refCount; --refs; m_refCount = refs;
     if (refs == 0)
         delete this;
     return refs;
@@ -642,7 +642,7 @@ void* Object::queryInterface(unsigned int iid) const
 unsigned int Object::getClassID() const { return CID_Object; }
 
 void Object::init()
-/* RECON: different 33:59296 */ {
+/* RECON: unverified 33:59296 */ {
     m_isObjectDestroyed = false;
     if (!m_template)
         return;
@@ -654,8 +654,7 @@ void Object::init()
     const_cast<IObjectTemplate*>(m_template)->updateFlags(0x20u, 0);
     initNetworkableComp();
 
-    IGameLogic* logic = gameLogic;
-    if (logic && logic->isServer())
+    if (gameLogic && gameLogic->isServer())
     {
         IPhysicsNode* physicsNode = static_cast<IPhysicsNode*>(m_physicsNode);
         if (getNetworkable() && physicsNode && physicsNode->getIsMobile() && !m_parent)
@@ -1203,7 +1202,21 @@ const Mat4& Object::getInvAbsoluteTransformation() const
 /* RECON: different 33:15656 */ {
     Object* self = const_cast<Object*>(this);
     if (!self->m_invertedAbsoluteTransformation)
-        self->m_invertedAbsoluteTransformation = new Mat4(Mat4::getIdentity());
+    {
+        Mat4* inv = new Mat4;
+        float* row = inv->m;
+        int i = 4;
+        while (i--)
+        {
+            row[0] = 0.0f;
+            row[1] = 0.0f;
+            row[2] = 0.0f;
+            row[3] = 0.0f;
+            row += 4;
+        }
+        inv->m[0] = inv->m[5] = inv->m[10] = inv->m[15] = 1.0f;
+        self->m_invertedAbsoluteTransformation = inv;
+    }
     if ((self->m_flags & 0x10000000u) != 0)
     {
         self->m_invertedAbsoluteTransformation->setInverse(getAbsoluteTransformation());
@@ -1328,12 +1341,15 @@ float Object::getPhysicBoundingRadius() const
         return 0;
     }
     if (!(self->m_flags&0x20000000u)) return self->m_physicBoundingRadius;
-    float candidate=self->m_collisionMesh ? static_cast<ICollisionMesh*>(self->m_collisionMesh)->getMaxBoundingRadius() : 0;
-    candidate=((float)((((getBoundingRadiusModifier()))+((candidate)))));
+    float candidate = 0.0f;
+    if (self->m_collisionMesh)
+        candidate = static_cast<ICollisionMesh*>(self->m_collisionMesh)->getMaxBoundingRadius();
+    candidate += getBoundingRadiusModifier();
     for (IObject* child=getChild();child;child=object_detail::LayoutAccess::sibling(child)) {
         const float radius=child->getPhysicBoundingRadius();
         if (radius>0) {
-            const float extent=((root(squaredXYZ(load(child->getRelativePosition()))))+((radius)));
+            const Vec3& pos = child->getRelativePosition();
+            const float extent = std::sqrt(pos.x * pos.x + pos.y * pos.y + pos.z * pos.z) + radius;
             candidate=((float)(((extent)>((candidate))) ? extent : (candidate)));
         }
     }
@@ -1538,11 +1554,15 @@ void Object::updateGeometry()
     }
 #else
      
-    world::geometry_part::setGeometryTransform(m_geometry, &getVisualAbsoluteTransformation());
+    const Mat4* transform = &getVisualAbsoluteTransformation();
+    world::geometry_part::setGeometryTransform(m_geometry, transform);
     m_flags &= ~0x40000000u;
     for (void* geometry = world::geometry_part::getNextGeometry(m_geometry); geometry;
          geometry = world::geometry_part::getNextGeometry(geometry))
-        world::geometry_part::setGeometryTransform(geometry, &getVisualAbsoluteTransformation());
+    {
+        const Mat4* childTransform = &getVisualAbsoluteTransformation();
+        world::geometry_part::setGeometryTransform(geometry, childTransform);
+    }
 #endif
 }
 

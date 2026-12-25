@@ -7,6 +7,38 @@
     {
       "new": "    volatile int m_refCount;                            \n",
       "old": "    int m_refCount;                            \n"
+    },
+    {
+      "new": "struct ObjectHolder;\n\nclass QuadTreeCuller : public ICuller\n{\n",
+      "old": "class QuadTreeCuller : public ICuller\n{\n"
+    },
+    {
+      "new": "private:\n    friend struct ObjectHolder;\n",
+      "old": "private:\n    struct ObjectHolder;\n"
+    },
+    {
+      "new": "",
+      "old": "    struct ObjectHolder : public CullerObject\n    {\n        ObjectHolder(QuadTreeCuller* owner, const Vec3& p, float r, IObject* o);\n\n        Vec3 position;                            \n        IObject* object;                          \n        float radius;                             \n         \n         \n        unsigned int generation;                  \n        std::vector<NodeObject> nodes;            \n    };\n"
+    },
+    {
+      "new": "    ObjectHolder* m_insertingObject;\n    float m_horizontalHalfLength;\n",
+      "old": "    ObjectHolder* m_insertingObject;           \n"
+    },
+    {
+      "new": "    std::vector<IObject*>* m_queryAllVisible;\n    ObjectPredicator* m_queryPredicator;\n    std::vector<std::pair<float, IObject*> >* m_directionOut;\n",
+      "old": "    ObjectPredicator* m_queryPredicator;       \n    unsigned int m_queryGeneration;            \n    Node* m_root;                             \n"
+    },
+    {
+      "new": "",
+      "old": "    std::vector<IObject*>* m_queryAllVisible;    \n    const Frustum*         m_queryFrustum;       \n"
+    },
+    {
+      "new": "    Vec3 m_directionStart;\n    Vec3 m_directionEnd;\n",
+      "old": "    Vec3 m_directionStart;\n    Vec3 m_boxMinimum;\n    Vec3 m_directionEnd;\n    Vec3 m_boxMaximum;\n"
+    },
+    {
+      "new": "    Vec3 m_horizontalCentre;\n    Node* m_root;\n    unsigned int m_queryGeneration;\n};\n\nstruct ObjectHolder : public CullerObject\n{\n    ObjectHolder(QuadTreeCuller* owner, const Vec3& p, float r, IObject* o);\n\n    Vec3 position;\n    IObject* object;\n    float radius;\n    unsigned int generation;\n    std::vector<QuadTreeCuller::NodeObject> nodes;\n};\n",
+      "old": "    Vec3 m_horizontalCentre;\n    float m_horizontalHalfLength;             \n    std::vector<std::pair<float, IObject*> >* m_directionOut;  \n};\n"
     }
   ],
   "version": 1

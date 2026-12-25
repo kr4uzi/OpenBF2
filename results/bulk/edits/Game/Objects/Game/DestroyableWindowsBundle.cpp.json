@@ -3,6 +3,18 @@
     {
       "new": "    int result = m_refCount; --result; m_refCount = result;\n",
       "old": "    const int result = --m_refCount;\n"
+    },
+    {
+      "new": "namespace dice { namespace hfe {\n#if !DEDICATED\nextern IBase* g_geometryTemplateManager;\n#endif\nfloat DWB_DEFAULT_EFFECT_SIZES[3] = { 0.2f, 1.0f, 1.8f };\n",
+      "old": "namespace dice { namespace hfe {\n#if !DEDICATED\nextern IBase* g_geometryTemplateManager;\n#endif\n"
+    },
+    {
+      "new": "    if (part != -1) m_states &= ~(1u << part);\n",
+      "old": "    if (part != -1) m_states &= ~(1u << (static_cast<unsigned int>(part) & 31));\n"
+    },
+    {
+      "new": "    const float* sizes = &windowSizeVector.x;\n    const bool isDefault = std::fabs(DWB_DEFAULT_EFFECT_SIZES[0] - sizes[0]) <= 1.1920929e-7f &&\n                           std::fabs(DWB_DEFAULT_EFFECT_SIZES[1] - sizes[1]) <= 1.1920929e-7f &&\n                           std::fabs(DWB_DEFAULT_EFFECT_SIZES[2] - sizes[2]) <= 1.1920929e-7f;\n    if (!isDefault)\n",
+      "old": "    if (!(std::fabs(windowSizeVector.x - 0.2f) <= 1.1920929e-7f &&\n          std::fabs(windowSizeVector.y - 1.0f) <= 1.1920929e-7f &&\n          std::fabs(windowSizeVector.z - 1.8f) <= 1.1920929e-7f))\n"
     }
   ],
   "version": 1

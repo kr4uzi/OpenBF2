@@ -23,6 +23,26 @@
     {
       "new": "    const float smoothing = (((1))-(expf(-0.06666667f)));  \n",
       "old": "    const float smoothing = (((1))-(libExpf(-0.06666667f)));  \n"
+    },
+    {
+      "new": "    m_traceObjectId = 0xFFFFFFFFu;\n    m_followedPlayerId = -1;\n    _bool1F0 = true;\n    Vec3& offset = *reinterpret_cast<Vec3*>(_vec260);\n    offset.x = 0.0f;\n    offset.y = 0.0f;\n    offset.z = 0.0f;\n    _dword25C = 0;\n",
+      "old": "    m_followedPlayerId = -1;\n    m_traceObjectId = 0xFFFFFFFFu;\n    _bool1F0 = true;\n    _vec260[0] = 0.0f;\n    _vec260[1] = 0.0f;\n    _vec260[2] = 0.0f;\n    _dword25C = 0;\n"
+    },
+    {
+      "new": "    int left = m_refCount; --left; m_refCount = left;\n",
+      "old": "    const int left = --m_refCount;\n"
+    },
+    {
+      "new": "    m_followedPlayerId = -1;\n    m_traceObjectId = 0xFFFFFFFFu;\n    _bool1F0 = true;\n",
+      "old": "    m_traceObjectId = 0xFFFFFFFFu;\n    m_followedPlayerId = -1;\n    _bool1F0 = true;\n"
+    },
+    {
+      "new": "    IPlayer* player = (m_followedPlayerId != -1)\n        ? playerManager->getPlayerFromId(m_followedPlayerId) : 0;\n    if (!player)\n        return;\n\n    if (!player->getVehicle())                        \n        return;\n",
+      "old": "    IPlayer* player = 0;\n    if (m_followedPlayerId != -1)\n        player = playerManager->getPlayerFromId(m_followedPlayerId);\n    if (!player)\n        return;\n\n    if (!player->getVehicle())                        \n        return;\n"
+    },
+    {
+      "new": "bool FreeCamera::enter(IPlayer* player)\n{\n    if (player)\n    {\n        updateFlags(0x800u, 0u);\n        m_occupingPlayer = player->getWeakPtr();\n        player->setVehicle(this, getPcoId());\n        updateFlags(0x800u, 0u);\n        return true;\n    }\n    return false;\n}\n",
+      "old": "bool FreeCamera::enter(IPlayer* player)\n{\n    if (!player)\n        return false;\n\n    updateFlags(0x800u, 0u);\n\n    m_occupingPlayer = player->getWeakPtr();\n\n    player->setVehicle(this, getPcoId());             \n\n    updateFlags(0x800u, 0u);                          \n    return true;\n}\n"
     }
   ],
   "version": 1

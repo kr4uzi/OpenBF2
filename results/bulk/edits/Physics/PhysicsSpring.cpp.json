@@ -1,0 +1,25 @@
+{
+  "edits": [
+    {
+      "new": "    : PhysicsNode()\n    , m_refCount(1)\n    , m_relationToParentPosition(0.0f, 0.0f, 0.0f)\n    , m_deflection(0.0f, 0.0f, 0.0f)\n{\n    m_float24C = 0.0f;\n",
+      "old": "    : PhysicsNode()\n{\n    m_refCount = 1;                                                                   \n    m_relationToParentPosition.x = m_relationToParentPosition.y = m_relationToParentPosition.z = 0.0f;    \n    m_deflection.x = m_deflection.y = m_deflection.z = 0.0f;          \n    m_float24C = 0.0f;\n"
+    },
+    {
+      "new": "static inline void setVec3(Vec3& v, float x, float y, float z)\n{\n    v.x = x;\n    v.y = y;\n    v.z = z;\n}\n\nvoid PhysicsSpring::reset()\n{\n",
+      "old": "void PhysicsSpring::reset()\n{\n"
+    },
+    {
+      "new": "    PhysicsNode::reset(true);\n    setVec3(m_deflection, 0.0f, 0.0f, 0.0f);\n",
+      "old": "    PhysicsNode::reset(true);\n    m_deflection.x = m_deflection.y = m_deflection.z = 0.0f;\n"
+    },
+    {
+      "new": "    PhysicsNode::reset(true);\n    m_deflection.x = 0.0f;\n    m_deflection.y = 0.0f;\n    m_deflection.z = 0.0f;\n",
+      "old": "    PhysicsNode::reset(true);\n    setVec3(m_deflection, 0.0f, 0.0f, 0.0f);\n"
+    },
+    {
+      "new": "    if (*g_phyForceSleeping == 1)\n        return;\n    if (m_sleepiness > 0)\n    {\n        m_sleepiness = m_sleepTimeout;\n        return;\n    }\n    m_object->updateFlags(0x800u, 0u);\n    m_sleepiness = m_sleepTimeout;\n",
+      "old": "    if (*g_phyForceSleeping == 1)\n        return;\n    if (m_sleepiness <= 0)\n        m_object->updateFlags(0x800u, 0u);\n    m_sleepiness = m_sleepTimeout;\n"
+    }
+  ],
+  "version": 1
+}

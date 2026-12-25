@@ -1,0 +1,9 @@
+{
+  "edits": [
+    {
+      "new": "        const Vec3& position = getAbsolutePosition();\n        const Vec3& offset = m_contactOffset;\n        const Vec3 effectPosition(position.x + offset.x,\n            position.y + offset.y, position.z + offset.z);\n",
+      "old": "        const Vec3& position = getAbsolutePosition();\n        const Vec3 effectPosition(m_contactOffset.x + position.x,\n            m_contactOffset.y + position.y, m_contactOffset.z + position.z);\n"
+    }
+  ],
+  "version": 1
+}

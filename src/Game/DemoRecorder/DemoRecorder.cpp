@@ -20,8 +20,6 @@
 #include "../../IO/Stream/ZStream.h"           
 
 
-namespace dice {
-namespace hfe {
 
 namespace {
 
@@ -29,8 +27,10 @@ namespace {
  
  
  
-io::IStream* openCompressedDemoFile(const std::string& path, bool forWrite, bool secondFlag)
+dice::hfe::io::IStream* openCompressedDemoFile(const std::string& path, bool forWrite, bool secondFlag = false)
 /* RECON: unverified */ {
+    using namespace dice::hfe;
+
     io::IStream* const file = forWrite
         ? io::fileManager->open(path, static_cast<io::FileMode>(secondFlag ? 0 : 1),
                                 static_cast<io::FileAccess>(2), 0)
@@ -52,6 +52,9 @@ io::IStream* openCompressedDemoFile(const std::string& path, bool forWrite, bool
 
  
  
+namespace dice {
+namespace hfe {
+
 DemoRecorder::DemoRecorder(const DemoConfig& config)
 /* RECON: different 33:19098 */ {
     init(config);
@@ -288,7 +291,7 @@ bool DemoRecorder::recordCameraToStream(const std::string& path)
  
 bool DemoRecorder::playCameraFromStream(const std::string& path)
 /* RECON: different 33:46572 */ {
-    cameraStreamFile = openCompressedDemoFile(path, false, false);
+    cameraStreamFile = openCompressedDemoFile(path, false);
     if (!cameraStreamFile)
         return false;
     byte56           = false;
@@ -302,7 +305,8 @@ bool DemoRecorder::playCameraFromStream(const std::string& path)
  
  
 bool DemoRecorder::readData(int tick, io::BitStream* stream)
-/* RECON: different 33:13494 */ {
+{
+    BF_ASSERT(stream);
     const bool read = internalReadData(tick, stream);
     if (!read && cameraStreamFile && demoConfig.syncCameraAndDemo)
     {
@@ -394,14 +398,14 @@ bool DemoRecorder::readNextFrameHeader()
  
 void DemoRecorder::handleSpecialPacket(DemoRecorderSpecialPacket packet)
 /* RECON: different 33:13229 */ {
-    if (packet == DemoRecorderSpecialPacket_InitialState)
+    if (packet != DemoRecorderSpecialPacket_InitialState)
     {
-        if (renderType == 1)
-            renderType = 2;
+        Debug(DEBUGTYPE_6, "Game/DemoRecorder/DemoRecorder.cpp", 563, "")
+            << "Invalid special packet " << static_cast<int>(packet);
         return;
     }
-    Debug(DEBUGTYPE_6, "Game/DemoRecorder/DemoRecorder.cpp", 563, "")
-        << "Invalid special packet " << static_cast<int>(packet);
+    if (renderType == 1)
+        renderType = 2;
 }
 
  

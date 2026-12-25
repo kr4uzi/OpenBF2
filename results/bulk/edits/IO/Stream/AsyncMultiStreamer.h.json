@@ -7,6 +7,14 @@
     {
       "new": "      volatile int                            m_refCount;\n",
       "old": "      int                            m_refCount;\n"
+    },
+    {
+      "new": "    virtual bool isOpCompleted(int) = 0;\n    virtual unsigned int getBytesTransferred(int) = 0;\n};\n",
+      "old": "    virtual bool isOpCompleted(int) = 0;\n    virtual unsigned int getBytesTransferred(int) = 0;\nprotected:\n    ~IAsyncMultiStream() {}\n};\n"
+    },
+    {
+      "new": "    virtual void               update()                                    = 0;    \n};\n",
+      "old": "    virtual void               update()                                    = 0;    \n\n    virtual ~IAsyncMultiStreamer() {}                                              \n};\n"
     }
   ],
   "version": 1

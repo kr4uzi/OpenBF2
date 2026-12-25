@@ -15,6 +15,17 @@ namespace hfe {
 class IBase;
 static inline ConsoleObjects* consoleObjects() /* RECON: unverified */ { return mainConsoleObjects; }
 
+struct ConsoleObjectRegistry
+{
+    int                        header;
+    std::list<ConsoleObject*>  objects;
+};
+
+static inline const ConsoleObjectRegistry& consoleRegistry()
+/* RECON: unverified */ {
+    return *reinterpret_cast<const ConsoleObjectRegistry*>(&consoleObjects()->getConsoleObjects());
+}
+
  
  
 char consoleCharBuffer[256];                                  
@@ -72,7 +83,7 @@ void BF2Console::runConsoleCommand(const std::string& command)
  
  
 void BF2Console::runConsoleFile(const std::string& filePath)
-/* RECON: different 33:53547 */ {
+/* RECON: unverified 33:53547 */ {
     int access = io::mainConsole->getAccess();
     io::mainConsole->setAccess(1);
      
@@ -80,9 +91,7 @@ void BF2Console::runConsoleFile(const std::string& filePath)
      
     if (filePath.find(".con") == std::string::npos)           
     {
-        std::string path(filePath);
-        path.append(".con", strlen(".con"));
-        io::mainConsole->run(path, "", "", "", "", "", "", "", "",        
+        io::mainConsole->run(filePath + ".con", "", "", "", "", "", "", "", "",
                              io::Console::ignoredString_);    
     }
     else
@@ -103,10 +112,10 @@ void BF2Console::registerConsoleObjects(std::list<ConsoleObject*>& objects)
  
  
 std::list<std::string>& BF2Console::getConsoleCommands(const std::string& command)
-/* RECON: different 33:66915 */ {
+{
     m_commands.clear();
-    const std::list<ConsoleObject*>& objs = consoleObjects()->getConsoleObjects();
-    for (std::list<ConsoleObject*>::const_iterator it = objs.begin(); it != objs.end(); ++it)
+    const ConsoleObjectRegistry& reg = consoleRegistry();
+    for (std::list<ConsoleObject*>::const_iterator it = reg.objects.begin(); it != reg.objects.end(); ++it)
     {
         ConsoleObject* co = *it;                              
          
@@ -116,7 +125,7 @@ std::list<std::string>& BF2Console::getConsoleCommands(const std::string& comman
         {
              
              
-            m_commands.insert(m_commands.begin(), std::string(co->getFunctionName()));
+            m_commands.push_front(co->getFunctionName());
         }
     }
     return m_commands;
@@ -126,10 +135,10 @@ std::list<std::string>& BF2Console::getConsoleCommands(const std::string& comman
  
  
 std::list<std::string>& BF2Console::getVoidConsoleCommands(const std::string& command)
-/* RECON: different 33:25235 */ {
+{
     m_commands.clear();
-    const std::list<ConsoleObject*>& objs = consoleObjects()->getConsoleObjects();
-    for (std::list<ConsoleObject*>::const_iterator it = objs.begin(); it != objs.end(); ++it)
+    const ConsoleObjectRegistry& reg = consoleRegistry();
+    for (std::list<ConsoleObject*>::const_iterator it = reg.objects.begin(); it != reg.objects.end(); ++it)
     {
         ConsoleObject* co = *it;
         if (compareIgnoreCase(co->getObjectName(), command.c_str()) == 0
@@ -137,7 +146,7 @@ std::list<std::string>& BF2Console::getVoidConsoleCommands(const std::string& co
             && co->getMaxNoArgs() == 0
             && co->isActive())
         {
-            m_commands.insert(m_commands.begin(), std::string(co->getFunctionName()));
+            m_commands.push_front(co->getFunctionName());
         }
     }
     return m_commands;

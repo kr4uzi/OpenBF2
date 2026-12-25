@@ -28,7 +28,7 @@ IResponsePhysics::IResponsePhysics()
  
  
  
-IResponsePhysics::~IResponsePhysics() /* RECON: different 33:30295 33:30523 33:54532 */ {}
+IResponsePhysics::~IResponsePhysics() {}
 
  
 unsigned char IResponsePhysics::isInList() const

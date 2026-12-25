@@ -7,6 +7,38 @@
     {
       "new": "    int count = m_refCount; --count; m_refCount = count;\n",
       "old": "    int count = --m_refCount;\n"
+    },
+    {
+      "new": "namespace {\n\nint* hc_freeze = dice::hfe::Vars::getInt(\"hc_freeze\", 0);\n\n}\n\nnamespace dice {\nnamespace hfe {\n\nextern ClassManager* classManager;       \n",
+      "old": "namespace dice {\nnamespace hfe {\n\nextern ClassManager* classManager;       \n"
+    },
+    {
+      "new": "namespace {\n\nint gVerticalRayCount = 0;\n\n}\n\nVec3 g_freezedPlayerPosition;\nVec3 g_freezedPlayerDirection;\n",
+      "old": "namespace {\n\n \n \n \n \nint* hc_freeze = Vars::getInt(\"hc_freeze\", 0);\n\n \nint gVerticalRayCount = 0;\n\n \n \nVec3 gFrozenRayFrom;\nVec3 gFrozenRayDirection;\n\n}  \n"
+    },
+    {
+      "new": "    HeightmapCluster* self = new HeightmapCluster();       \n    outer = static_cast<IBase*>(self->queryInterface(iid));\n    if (outer == 0)\n        self->release();                                   \n    return outer;\n",
+      "old": "    HeightmapCluster* self = new HeightmapCluster();       \n    void* itf = self->queryInterface(iid);                 \n    if (itf == 0)\n        self->release();                                   \n    return static_cast<IBase*>(itf);\n"
+    },
+    {
+      "new": "    if (isSectorValid(sectorX, sectorZ))\n    {\n        IHeightmap* heightmap = m_heightmaps[getGridIndex(sectorX, sectorZ)];\n        if (heightmap != 0)\n            return heightmap;\n    }\n    return 0;\n",
+      "old": "    if (!isSectorValid(sectorX, sectorZ))                  \n        return 0;\n    return m_heightmaps[getGridIndex(sectorX, sectorZ)];\n"
+    },
+    {
+      "new": "    ++collisionStatsData->unknown30;\n",
+      "old": "    ++collisionStatsData->heightAndNormalQueries;\n"
+    },
+    {
+      "new": "unsigned char HeightmapCluster::getMaterialInWorldCoords(float x, float z) const\n{\n    unsigned char material = 0;\n    if (isInsideHeightmapCluster(x, z) == true)\n    {\n        IHeightmap* heightmap = getHeightmapInWorldCoords(x, z);\n        if (heightmap != 0)\n            material = heightmap->getMaterialInWorldCoords(x, z);\n    }\n    return material;\n}\n",
+      "old": "unsigned char HeightmapCluster::getMaterialInWorldCoords(float x, float z) const\n{\n    if (isInsideHeightmapCluster(x, z) == true)\n    {\n        IHeightmap* heightmap = getHeightmapInWorldCoords(x, z);\n        if (heightmap != 0)\n            return heightmap->getMaterialInWorldCoords(x, z);             \n    }\n    return 0;\n}\n"
+    },
+    {
+      "new": "                    g_freezedPlayerPosition = from;\n                    g_freezedPlayerDirection = direction;\n",
+      "old": "                    gFrozenRayFrom = from;\n                    gFrozenRayDirection = direction;\n"
+    },
+    {
+      "new": "        from = g_freezedPlayerPosition;\n        direction = g_freezedPlayerDirection;\n",
+      "old": "        from = gFrozenRayFrom;\n        direction = gFrozenRayDirection;\n"
     }
   ],
   "version": 1

@@ -1,0 +1,13 @@
+{
+  "edits": [
+    {
+      "new": "    volatile int m_baseRefCount;           \n",
+      "old": "    int m_baseRefCount;           \n"
+    },
+    {
+      "new": "        int refs = m_baseRefCount; --refs; m_baseRefCount = refs;\n",
+      "old": "        const int refs = --m_baseRefCount;\n"
+    }
+  ],
+  "version": 1
+}

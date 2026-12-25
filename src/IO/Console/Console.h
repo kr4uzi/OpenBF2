@@ -39,7 +39,7 @@ public:
      
     static std::string ignoredString_;
 
-    virtual ~Console() /* RECON: unverified */ {}
+    virtual ~Console() {}
 
      
      
@@ -293,9 +293,6 @@ public:
         std::map<std::string, std::string, NoCaseStringCompare> m_constants;
 
          
-        int  m_unknown14;
-
-         
          
         bool m_unknown18;
 
@@ -332,12 +329,15 @@ private:
      
       void*            pVMT;
       ConsoleCompiler* m_consoleCompiler;    
+      int              m_unknownA;
+      int              m_unknownB;
 
      
       std::deque<std::string> m_lines;
       int              m_maxHistorySize;
      
       int              m_linesWritten;
+      std::deque<std::string> m_commandHistory;     
       int              m_maxCommandHistorySize;
       char             m_currentLineBuffer[132];    
       int              m_maxLineSize;
@@ -369,6 +369,7 @@ private:
 
      
       int              m_autoComplLength;
+      int              m_unknown15C;
      
      
      
@@ -408,9 +409,6 @@ private:
                                                              
                                                              
       bool           (*m_handleCommandHook)(const char*, int);
-
-     
-      std::deque<std::string> m_commandHistory;     
      
 };
 

@@ -15,6 +15,42 @@
     {
       "new": "    int count = m_refCount; --count; m_refCount = count;\n",
       "old": "    const int count = --m_refCount;\n"
+    },
+    {
+      "new": "std::vector<IDebugCounter*> DebugCounterManager::m_counterVec;\nint DebugCounterManager::m_physicsUpdates = 0;\n",
+      "old": "std::vector<IDebugCounter*> DebugCounterManager::m_counterVec;\n"
+    },
+    {
+      "new": "    virtual void removeGraph(void* graph) = 0;\n};\n\nclass IDebugCounterCalls\n{\npublic:\n    virtual const char* getName() = 0;\n    virtual void reset() = 0;\n    virtual void resetAverage() = 0;\n};\n\ninline IDebugCounterCalls* counterCalls(IDebugCounter* counter)\n{\n    return reinterpret_cast<IDebugCounterCalls*>(counter);\n}\n",
+      "old": "    virtual void removeGraph(void* graph) = 0;\n};\n"
+    },
+    {
+      "new": "    m_physicsUpdates = 0;\n\n    const int n = static_cast<int>(m_counterVec.size());\n    for (int i = 0; i < n; ++i)\n    {\n        if (m_counterVec[i])\n        {\n            counterCalls(m_counterVec[i])->reset();\n            counterCalls(m_counterVec[i])->resetAverage();\n        }\n    }\n",
+      "old": "    s_updateCount = 0;\n\n    const int n = static_cast<int>(m_counterVec.size());\n    for (int i = 0; i < n; ++i)\n    {\n        IDebugCounter* c = m_counterVec[i];\n        if (c)\n        {\n            vslot<VFn_v>(c, 0x04)(c);\n             \n            vslot<VFn_v>(m_counterVec[i], 0x08)(m_counterVec[i]);\n        }\n    }\n"
+    },
+    {
+      "new": "    if (m_graph)\n        static_cast<IDebugGraphRenderer*>(m_graphRenderer)->removeGraph(m_graph);\n",
+      "old": "    if (m_graph)\n        vslot<VFn_ptr>(m_graphRenderer, 0x14)(m_graphRenderer, m_graph);\n"
+    },
+    {
+      "new": "inline IDebugCounterCalls* counterCalls(IDebugCounter* counter)\n{\n    return reinterpret_cast<IDebugCounterCalls*>(counter);\n}\n\nclass IDebugGraph\n{\npublic:\n    virtual void slot0() = 0;\n    virtual void slot1() = 0;\n    virtual void slot2() = 0;\n    virtual void slot3() = 0;\n    virtual void slot4() = 0;\n    virtual void slot5() = 0;\n    virtual void slot6() = 0;\n    virtual void setRange(float min, float max) = 0;\n};\n",
+      "old": "inline IDebugCounterCalls* counterCalls(IDebugCounter* counter)\n{\n    return reinterpret_cast<IDebugCounterCalls*>(counter);\n}\n"
+    },
+    {
+      "new": "    if (m_graph)\n        static_cast<IDebugGraph*>(m_graph)->setRange(static_cast<float>(m_graphMin),\n                                                     static_cast<float>(max));\n",
+      "old": "    if (m_graph)\n        vslot<VFn_range>(m_graph, 0x1C)(m_graph, static_cast<float>(m_graphMin),\n                                                 static_cast<float>(max));\n"
+    },
+    {
+      "new": "    if (iid == IID_IBase)\n        return const_cast<DebugCounterManager*>(this);\n    if (iid == IID_IDebugCounterManager)\n        return const_cast<DebugCounterManager*>(this);\n    return 0;\n",
+      "old": "    if (iid == IID_IBase || iid == IID_IDebugCounterManager)\n        return const_cast<DebugCounterManager*>(this);\n    return 0;\n"
+    },
+    {
+      "new": "void DebugCounterManager::update()\n{\n    ++m_physicsUpdates;\n}\n",
+      "old": "void DebugCounterManager::update()\n{\n    ++s_updateCount;\n}\n"
+    },
+    {
+      "new": "    m_graphMin = min;\n    m_graphMax = max;\n",
+      "old": "    m_graphMax = max;\n    m_graphMin = min;\n"
     }
   ],
   "version": 1

@@ -1,0 +1,13 @@
+{
+  "edits": [
+    {
+      "new": "    m_targetActive = active;\n    m_emptySinceTick = 0;\n}\n",
+      "old": "    m_emptySinceTick = 0;\n    m_targetActive = active;\n}\n"
+    },
+    {
+      "new": "    Debug(DebugTypeError, \"Game/Objects/Game/TargetObject.cpp\", 331)\n",
+      "old": "    Debug(DebugTypeError, \"Game/Objects/Game/TargetObject.cpp\", 331, \"\")\n"
+    }
+  ],
+  "version": 1
+}

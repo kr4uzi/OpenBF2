@@ -311,7 +311,6 @@ public:
     virtual void setMaxShots(int, int);
     virtual void setAllowEffects(bool);
     virtual const Mat4& getProjectileOrigin() const;
-    virtual FireState getFireState() const;
     virtual FireRate getFireRate() const;
     virtual void setFireRate(FireRate);
     virtual void setFireAtTick(unsigned int);
@@ -328,6 +327,7 @@ public:
     virtual io::PlayerInputMap getFireInput() const;
     virtual io::PlayerInputMap getAltFireInput() const;
     virtual int getRoundsPerMinute() const;
+    virtual FireState getFireState() const;
     virtual bool isFireLaunchDelay() const;
 
     int getFireStartDelayInTicks();

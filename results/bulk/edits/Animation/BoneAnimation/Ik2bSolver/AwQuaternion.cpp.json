@@ -1,0 +1,21 @@
+{
+  "edits": [
+    {
+      "new": "        const double angle = acos(clamp(dot, -1.0, 1.0));\n",
+      "old": "        const double angle =\n#if DEDICATED && !defined(_MSC_VER)\nbf2x87::libAcosStored  \n#else\nacos\n#endif\n(clamp(dot, -1.0, 1.0));\n"
+    },
+    {
+      "new": "        w = cos(angle);\n",
+      "old": "        w =\n#if DEDICATED && !defined(_MSC_VER)\nbf2x87::libCosStored  \n#else\ncos\n#endif\n(angle);\n"
+    },
+    {
+      "new": "        float factor = sin(angle);\n",
+      "old": "        float factor = libSin(angle);  \n"
+    },
+    {
+      "new": "        const float inverseSin = 1.0 / sin((double)halfAngle);\n",
+      "old": "        const float inverseSin = (((1))/(libSin(((double)(halfAngle)))));  \n"
+    }
+  ],
+  "version": 1
+}

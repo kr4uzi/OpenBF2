@@ -879,7 +879,7 @@ void GameServer::sendClientMapInfo(int connectionId)
         const void* data = m_mapInfo.getNetBuffer();
         sendDataBlockToAll(2, data, (unsigned int)size, false);
         for (std::map<unsigned char, IClientConnection*>::iterator it = m_connections.begin();
-             it != m_connections.end(); ++it)
+             it != m_connections.end(); it++)
         {
             ClientConnection* conn = (ClientConnection*)it->second;
             ++asServerConnection(it->second)->m_loadUnload;   
@@ -917,7 +917,7 @@ void GameServer::sendDataBlockToAll(unsigned int blockId, const void* data, unsi
 
 void GameServer::sendDataBlock(int connectionId, unsigned int blockId, const void* data,
                                unsigned int size, bool onlyStarted)
-/* RECON: different 33:55880 */ {
+{
     IClientConnection* c = getClient(connectionId);
     if (!c)
         return;
@@ -1399,7 +1399,7 @@ IClientConnection* GameServer::getConnection(int connectionId) const
  
  
 int GameServer::getConnectionState(int connectionId) const
-/* RECON: different 33:66656 */ {
+{
     IClientConnection* const connection = getClient(connectionId);
     if (!connection)
         return 0;
@@ -3745,7 +3745,7 @@ bool GameServer::getPlayerConnectionIp(world::IPlayer* player, std::string& out)
 
  
 void GameServer::clientSendPlayerDatabase(int connectionId)
-/* RECON: different 33:11929 */ {
+{
     ServerConnection* const conn = asServerConnection(getClient(connectionId));
     conn->clientSendPlayerDatabase();
     conn->m_connectionState = 1;

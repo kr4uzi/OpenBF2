@@ -1,0 +1,29 @@
+{
+  "edits": [
+    {
+      "new": "ArtilleryManager* ArtilleryManager::m_instance = 0;\n\nArtilleryManager::ArtilleryManager()\n{\n    m_handlers[0] = 0;\n    m_handlers[1] = 0;\n    if (!m_instance)\n        m_instance = this;\n}\n",
+      "old": " \nArtilleryManager::ArtilleryManager()\n{\n    m_handlers[0] = 0;\n    m_handlers[1] = 0;\n    if (!artilleryManager)\n        artilleryManager = this;\n}\n"
+    },
+    {
+      "new": "    if (m_instance == this)\n        m_instance = 0;\n",
+      "old": "    if (artilleryManager == this)\n        artilleryManager = 0;\n"
+    },
+    {
+      "new": "struct ArtilleryHudPayload\n{\n    ArtilleryHudPayload(const Vec3& p, bool a) : position(p), accepted(a) {}\n\n    Vec3 position;\n    bool accepted;\n};\n",
+      "old": "struct ArtilleryHudPayload\n{\n    Vec3 position;\n    bool accepted;\n};\n"
+    },
+    {
+      "new": "    m_fireAtTick = m_fireDelayTicks + WorldPref::getTickCount();\n",
+      "old": "    m_fireAtTick = WorldPref::getTickCount() + m_fireDelayTicks;\n"
+    },
+    {
+      "new": "    ArtilleryHudPayload payload(position, accepted);\n",
+      "old": "    ArtilleryHudPayload payload;\n    payload.position = position;\n    payload.accepted = accepted;\n"
+    },
+    {
+      "new": "            new PostRemoteEvent(ECHud, 42u, false, &payload, 16u, 0.0f);\n",
+      "old": "            new PostRemoteEvent(ECHud, 42u, 0, &payload, 16u, 0.0f);\n"
+    }
+  ],
+  "version": 1
+}

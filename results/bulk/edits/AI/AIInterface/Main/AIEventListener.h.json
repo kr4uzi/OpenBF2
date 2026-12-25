@@ -1,0 +1,9 @@
+{
+  "edits": [
+    {
+      "new": "    void registerEvents();        \n",
+      "old": "    static void registerEvents();        \n"
+    }
+  ],
+  "version": 1
+}

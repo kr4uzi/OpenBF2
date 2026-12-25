@@ -1,0 +1,45 @@
+{
+  "edits": [
+    {
+      "new": "",
+      "old": "     \n     \n    const float g_gearRatios[6] = { 0.0f, 4.0f, 2.0f, 1.5f, 1.25f, 1.0f };\n\n"
+    },
+    {
+      "new": "    m_lightSource = 0;                                                                \n    m_dword204 = 0;                                                                   \n    m_runningTimer = 0.0f;                                                            \n",
+      "old": "    m_engineSound = 0;                                                                \n    m_lightSource = 0;                                                                \n    m_dword204 = 0;                                                                   \n    m_runningTimer = 0.0f;                                                            \n"
+    },
+    {
+      "new": "EngineBase::~EngineBase()\n{\n}\n",
+      "old": "EngineBase::~EngineBase()\n{\n    if (m_engineSound)\n        delete m_engineSound;\n}\n"
+    },
+    {
+      "new": "    if (m_windAffector)\n        static_cast<IWindAffector*>(m_windAffector)->setIsActive(false);\n    findDriveWheels(&m_driveWheel, 0, this);\n}\n",
+      "old": "    if (m_windAffector)                                                               \n        windAffectorSetActive(m_windAffector, false);                                 \n    findDriveWheels(&m_driveWheel, 0, this);                                          \n}\n"
+    },
+    {
+      "new": "    m_engineSound.reset(new EngineSound(m_template, this, root, &m_template->m_engineSound, &m_soundRpm));\n",
+      "old": "    EngineSound* sound = new EngineSound(m_template, this, root, &m_template->m_engineSound, &m_soundRpm);\n    if (sound != m_engineSound)\n    {\n        if (m_engineSound)\n            delete m_engineSound;                                                     \n        m_engineSound = sound;\n    }\n"
+    },
+    {
+      "new": "    const float step = 0.017453292f * speed * dt;\n    if (angle <= wantedAngle)\n    {\n        const float advanced = angle + step;\n        return wantedAngle > advanced ? advanced : wantedAngle;\n    }\n\n    const float advanced = angle - step;\n    return wantedAngle > advanced ? wantedAngle : advanced;\n",
+      "old": "#if DEDICATED && !defined(_MSC_VER)\n    return engine_arithmetic::approachAngle(wantedAngle,dt,angle,speed);\n#else\n    const float step = 0.01745329251994329577f * speed * dt;\n    if (angle <= wantedAngle)\n    {\n        const float advanced = angle + step;\n        return wantedAngle > advanced ? advanced : wantedAngle;\n    }\n\n    const float advanced = angle - step;\n    return wantedAngle <= advanced ? advanced : wantedAngle;\n#endif\n"
+    },
+    {
+      "new": "    const float ratios[6] = { 0.0f, 4.0f, 2.0f, 1.5f, 1.25f, 1.0f };\n    int i = 1;\n    if (gear > 0)\n        i = gear >= 6 ? 5 : gear;\n    return ratios[i];\n",
+      "old": "    int i = 1;\n    if (gear > 0)\n        i = gear >= 6 ? 5 : gear;\n    return g_gearRatios[i];\n"
+    },
+    {
+      "new": "    if (m_windAffector)\n        windAffectorSetActive(m_windAffector, false);\n    findDriveWheels(&m_driveWheel, 0, this);\n}\n\n \n \n \nvoid EngineBase::initSound()\n",
+      "old": "    if (m_windAffector)\n        static_cast<IWindAffector*>(m_windAffector)->setIsActive(false);\n    findDriveWheels(&m_driveWheel, 0, this);\n}\n\n \n \n \nvoid EngineBase::initSound()\n"
+    },
+    {
+      "new": "    static const float degToRad = 0.017453292f;\n    const float step = degToRad * speed * dt;\n    if (angle > wantedAngle)\n    {\n        const float advanced = angle - step;\n        return wantedAngle > advanced ? wantedAngle : advanced;\n    }\n\n    const float advanced = angle + step;\n    return wantedAngle > advanced ? advanced : wantedAngle;\n",
+      "old": "    const float step = 0.017453292f * speed * dt;\n    if (angle <= wantedAngle)\n    {\n        const float advanced = angle + step;\n        return wantedAngle > advanced ? advanced : wantedAngle;\n    }\n\n    const float advanced = angle - step;\n    return wantedAngle > advanced ? wantedAngle : advanced;\n"
+    },
+    {
+      "new": "        m_lightSource = light;                                                        \n    if (IWindAffector* windAffector = static_cast<IWindAffector*>(m_windAffector))\n        windAffector->setIsActive(false);\n    findDriveWheels(&m_driveWheel, 0, this);\n}\n",
+      "old": "        m_lightSource = light;                                                        \n    if (m_windAffector)\n        windAffectorSetActive(m_windAffector, false);\n    findDriveWheels(&m_driveWheel, 0, this);\n}\n"
+    }
+  ],
+  "version": 1
+}

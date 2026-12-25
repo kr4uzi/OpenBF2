@@ -524,7 +524,7 @@ CHATBool ciSocketSend(ciSocket * sock,
 	return CHATTrue;
 }
 
-#line 519
+#line 523
 CHATBool ciSocketSendf(ciSocket * sock,
 				   const char * format,
 				   ...)

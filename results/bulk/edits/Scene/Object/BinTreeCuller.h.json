@@ -1,0 +1,29 @@
+{
+  "edits": [
+    {
+      "new": "    static unsigned short nodeWeight(const Node* node);\n    static unsigned short nodeMaxDepth(const Node* node);\n\n    Vec3& directionMidpoint() { return m_queryOrigin; }\n    Vec3& boxMinimum() { return m_directionStart; }\n    Vec3& boxMaximum() { return m_directionEnd; }\n",
+      "old": "    static unsigned short nodeWeight(const Node* node);\n    static unsigned short nodeMaxDepth(const Node* node);\n"
+    },
+    {
+      "new": "    Vec3                   m_queryOrigin;\n    float                  m_queryRadius;      \n",
+      "old": "    union\n    {\n        Vec3 m_queryOrigin;\n        Vec3 m_directionMidpoint;\n    };\n    float                  m_queryRadius;      \n"
+    },
+    {
+      "new": "    Vec3 m_directionStart;\n",
+      "old": "    union\n    {\n        Vec3 m_directionStart;\n        Vec3 m_boxMinimum;\n    };\n"
+    },
+    {
+      "new": "    Vec3 m_directionEnd;\n",
+      "old": "    union\n    {\n        Vec3 m_directionEnd;\n        Vec3 m_boxMaximum;\n    };\n"
+    },
+    {
+      "new": "    volatile int   m_refCount;                          \n",
+      "old": "    int   m_refCount;                          \n"
+    },
+    {
+      "new": "    int m_traversalChild[256];                   \n",
+      "old": "    int m_traversalChild[257];                   \n"
+    }
+  ],
+  "version": 1
+}

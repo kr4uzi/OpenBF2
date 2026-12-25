@@ -620,7 +620,7 @@ void SBServerParseQR2FullKeysSingle(SBServer server, char *data, int len)
 #define QR2_SPLITPACKET_MAX	      7      // -xxxxxxx
 #define QR2_SPLITPACKET_FINAL     (1<<7) // x-------
 void SBServerParseQR2FullKeysSplit(SBServer server, char *data, int len)
-/* RECON: different 33:52830 */ {
+{
 	int dlen;
 	char *k;
 	char *v;
@@ -710,11 +710,7 @@ void SBServerParseQR2FullKeysSplit(SBServer server, char *data, int len)
 				data += dlen;
 				len -= dlen;
 
-				//add the value if its not a Query-From-Master-Only key
-				if (!qr2_internal_is_master_only_key(k))
-				{
-					SBServerAddKeyValue(server, k, v);
-				}	
+				SBServerAddKeyValue(server, k, v);
 			}
 			else
 			{

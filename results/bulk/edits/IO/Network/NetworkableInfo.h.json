@@ -1,0 +1,21 @@
+{
+  "edits": [
+    {
+      "new": "      volatile int         m_refCount;              \n",
+      "old": "      int         m_refCount;              \n"
+    },
+    {
+      "new": "      volatile int                                   m_refCount;               \n",
+      "old": "      int                                   m_refCount;               \n"
+    },
+    {
+      "new": "",
+      "old": "    virtual ~INetworkableInfo() {}                                    \n\n    virtual int  getIsControlledBy() const                    = 0;    \n    virtual void setIsControlledBy(int who)                   = 0;    \n    virtual bool getHasOrientation() const                    = 0;    \n    virtual void setHasOrientation(bool has)                  = 0;    \n    virtual bool getHasYaw() const                            = 0;    \n    virtual bool getHasPitch() const                          = 0;    \n    virtual bool getHasRoll() const                           = 0;    \n    virtual void setHasYaw(bool has)                          = 0;    \n    virtual void setHasPitch(bool has)                        = 0;    \n    virtual void setHasRoll(bool has)                         = 0;    \n"
+    },
+    {
+      "new": "",
+      "old": "    virtual ~INetworkableInfoManager() {}                                           \n"
+    }
+  ],
+  "version": 1
+}

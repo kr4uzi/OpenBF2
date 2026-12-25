@@ -3,6 +3,46 @@
     {
       "new": "      volatile int   m_refCount;                  \n",
       "old": "      int   m_refCount;                  \n"
+    },
+    {
+      "new": "    virtual void  initNetworkableComp();\n\n    virtual void  setAmmoInMag(unsigned int, int);\n    virtual void  setFireRate(FireRate);\n    virtual void  setZoom(int);\n    virtual void  setWeaponState(unsigned int);\n    virtual void  setStateSync(const WeaponState&);\n    virtual void  handlePickup(IPlayer* player, IObject* container);\n    virtual void  handleDrop(IPlayer* player, IObject* container);\n    virtual void  setOwnerId(int ownerId);\n    virtual int   getOwnerId();\n    virtual void  setItemType(int type);\n    virtual int   getItemType() const;\n    virtual bool  enableItem();\n    virtual IPlayer* getPlayer();\n    virtual void  setPlayer(IPlayer*);\n    virtual const Mat4& getProjectileOrigin();\n    virtual void  detonateProjectiles();\n    virtual bool  canBeRefilled();\n    virtual bool  shouldReload() const;\n    virtual void  disableItem();\n    virtual int   getItemIndex();\n",
+      "old": "    virtual void  initNetworkableComp();\n"
+    },
+    {
+      "new": "",
+      "old": "    virtual void  handlePickup(IPlayer* player, IObject* container);\n    virtual void  handleDrop(IPlayer* player, IObject* container);\n    virtual void  setOwnerId(int ownerId);                              \n    virtual int   getOwnerId();\n    virtual void  setItemType(int type);\n    virtual int   getItemType() const;\n    virtual bool  enableItem();\n    virtual void  disableItem();\n"
+    },
+    {
+      "new": "    virtual void  setCurrentNrOfMags(int);\n    virtual int   getAmmoInMag(unsigned int) const;\n    virtual int   getMaxNrOfMags() const;\n    virtual unsigned int reloadAmmo(unsigned int, bool);\n    virtual int   getCurrentNrOfMags() const;\n    virtual float reloadAmmoPercent(float, bool);\n    virtual int   getTotalAmmo() const;\n    virtual bool  isReadyToUse();\n    virtual float getReloadTimeLeftInPercent() const;\n    virtual float getTotalReloadTimeLeftInPercent() const;\n",
+      "old": "    virtual void  setAmmoInMag(unsigned int, int);\n    virtual void  setFireRate(FireRate);\n    virtual void  setZoom(int);\n    virtual void  setWeaponState(unsigned int);\n    virtual void  setStateSync(const WeaponState&);\n    virtual IPlayer* getPlayer();\n    virtual void  setPlayer(IPlayer*);\n    virtual const Mat4& getProjectileOrigin();\n    virtual void  detonateProjectiles();\n    virtual bool  canBeRefilled();\n    virtual bool  shouldReload() const;\n    virtual unsigned int reloadAmmo(unsigned int, bool);\n    virtual float reloadAmmoPercent(float, bool);\n    virtual int   getTotalAmmo() const;\n    virtual bool  isReadyToUse();\n    virtual float getReloadTimeLeftInPercent() const;\n    virtual float getTotalReloadTimeLeftInPercent() const;\n    virtual int   getAmmoInMag(unsigned int) const;\n    virtual int   getMaxNrOfMags() const;\n    virtual void  setCurrentNrOfMags(int);\n    virtual int   getCurrentNrOfMags() const;\n"
+    },
+    {
+      "new": "    virtual bool  getWorksInWater() const;\n",
+      "old": "    virtual bool  getWorksInWater() const;\n    virtual int   getItemIndex();\n"
+    },
+    {
+      "new": "    virtual void  setHeat(float);\n    virtual bool  getUsesHeat() const;\n    virtual bool  getShowHudIcon() const;\n    virtual io::PlayerInputMap getFireInput() const;\n    virtual io::PlayerInputMap getAltFireInput() const;\n    virtual bool  getHasHeat() const;\n",
+      "old": "    virtual void  setHeat(float);\n    virtual bool  getHasHeat() const;\n    virtual bool  getUsesHeat() const;\n    virtual bool  getShowHudIcon() const;\n    virtual io::PlayerInputMap getFireInput() const;\n    virtual io::PlayerInputMap getAltFireInput() const;\n"
+    },
+    {
+      "new": "    virtual bool  getUsesHeat() const;\n    virtual bool  getShowHudIcon() const;\n    virtual io::PlayerInputMap getFireInput() const;\n    virtual io::PlayerInputMap getAltFireInput() const;\n    virtual float getHeat() const;\n    virtual void  setHeat(float);\n    virtual bool  getHasHeat() const;\n",
+      "old": "    virtual float getHeat() const;\n    virtual void  setHeat(float);\n    virtual bool  getUsesHeat() const;\n    virtual bool  getShowHudIcon() const;\n    virtual io::PlayerInputMap getFireInput() const;\n    virtual io::PlayerInputMap getAltFireInput() const;\n    virtual bool  getHasHeat() const;\n"
+    },
+    {
+      "new": "    virtual const RandomDistribution& getRecoilForceUp();\n    virtual void  disableWeapon();\n    virtual bool  getGoBackOnRecoil();\n",
+      "old": "    virtual const RandomDistribution& getRecoilForceUp();\n    virtual bool  getGoBackOnRecoil();\n"
+    },
+    {
+      "new": "    virtual void  enableWeapon();\n    virtual bool  getDisableOnFire();\n",
+      "old": "    virtual void  enableWeapon();\n    virtual void  disableWeapon();\n    virtual bool  getDisableOnFire();\n"
+    },
+    {
+      "new": "    virtual bool  ownsProjectile(IObject*) const;\n    virtual IObjectTemplate* getProjectileTemplate() const;\n    virtual void  releaseProjectile(IObject*);\n",
+      "old": "    virtual bool  ownsProjectile(IObject*) const;\n    virtual void  releaseProjectile(IObject*);\n"
+    },
+    {
+      "new": "    virtual float getVelocity() const;\n    virtual void  addNetworkableParts();\n",
+      "old": "    virtual float getVelocity() const;\n    virtual IObjectTemplate* getProjectileTemplate() const;\n    virtual void  addNetworkableParts();\n"
     }
   ],
   "version": 1

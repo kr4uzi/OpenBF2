@@ -55,6 +55,54 @@
     {
       "new": "            start, down, &pred, false, false, true, false, 0) == true)\n    {\n        hitPoint.y += extent;\n        if (std::fabs(position.y - hitPoint.y) < 1.0f)\n            object->setAbsolutePosition(hitPoint);\n",
       "old": "            start, down, &pred, false, false, true, false, 0))\n    {\n#if DEDICATED && !defined(_MSC_VER)\n        if (soldier_input_arithmetic::snapWheel(position.y,extent,hitPoint.y))\n#else\n        hitPoint.y += extent;\n        if (std::fabs(position.y - hitPoint.y) < 1.0f)\n#endif\n            object->setAbsolutePosition(hitPoint);\n"
+    },
+    {
+      "new": "    const PlayerControlObjectTemplate* objectTemplate =\n        static_cast<const PlayerControlObjectTemplate*>(object_detail::LayoutAccess::objectTemplate(this));\n    if (m_parent)                                                               \n    {\n        if (objectTemplate && objectTemplate->getNetworkableInfo().compare(\"\") != 0)    \n",
+      "old": "    if (m_parent)                                                               \n    {\n        const PlayerControlObjectTemplate* objectTemplate =\n            static_cast<const PlayerControlObjectTemplate*>(m_template);         \n        if (objectTemplate && objectTemplate->getNetworkableInfo().compare(\"\") != 0)    \n"
+    },
+    {
+      "new": "        for (IObject* object = occupant; object;\n             object = object_detail::LayoutAccess::parent(object))\n        {\n            IPlayerControlObject* found =\n                static_cast<IPlayerControlObject*>(object->queryInterface(IID_IPlayerControlObject));\n            if (found)\n            {\n                pco = found;\n                break;\n            }\n        }\n",
+      "old": "        for (IObject* object = occupant; object;\n             object = object_detail::LayoutAccess::parent(object))\n        {\n            pco = static_cast<IPlayerControlObject*>(object->queryInterface(IID_IPlayerControlObject));\n            if (pco)\n                break;\n        }\n"
+    },
+    {
+      "new": "        if (!useDefault)\n        {\n            if (kit->m_geomIndex != m_template->m_crewKitIndex)\n                kit->setGeomIndex(m_template->m_crewKitIndex);\n        }\n        else if (kit->m_geomIndex == m_template->m_crewKitIndex)\n            kit->setGeomIndex(-1);\n",
+      "old": "        if (useDefault)\n        {\n            if (kit->m_geomIndex == m_template->m_crewKitIndex)\n                kit->setGeomIndex(-1);\n        }\n        else if (kit->m_geomIndex != m_template->m_crewKitIndex)\n            kit->setGeomIndex(m_template->m_crewKitIndex);\n"
+    },
+    {
+      "new": "    const PlayerControlObjectTemplate* const objectTemplate =\n        static_cast<const PlayerControlObjectTemplate*>(object_detail::LayoutAccess::objectTemplate(this));\n    if (!objectTemplate->m_disableSpawnPointsOnEnter)                         \n        return;\n    for (int i = 0; i < (int)m_spawnPoints.size(); ++i)               \n",
+      "old": "    if (!m_template->m_disableSpawnPointsOnEnter)                         \n        return;\n    for (unsigned int i = 0; i < m_spawnPoints.size(); ++i)               \n"
+    },
+    {
+      "new": "    for (std::map<unsigned int, IObject*>::iterator it = targets.begin();\n",
+      "old": "    for (std::map<unsigned int, IObject*>::const_iterator it = targets.begin();\n"
+    },
+    {
+      "new": "    Vec3 start(position.x, position.y + extent, position.z);\n",
+      "old": "    Vec3 start(position);\n    start.y += extent;\n"
+    },
+    {
+      "new": "    for (int i = 0; i < 3; ++i)\n        m_activeWeapons[i] = 0;\n",
+      "old": "    m_activeWeapons[0] = m_activeWeapons[1] = m_activeWeapons[2] = 0;\n"
+    },
+    {
+      "new": "void PlayerControlObject::removePlayerInputObject(IObject* object)\n{\n    std::list<IObject*>::iterator it;\n    for (it = m_playerInputObjects.begin(); it != m_playerInputObjects.end(); ++it)\n",
+      "old": "void PlayerControlObject::removePlayerInputObject(IObject* object)\n{\n    for (std::list<IObject*>::iterator it = m_playerInputObjects.begin();\n         it != m_playerInputObjects.end(); ++it)\n"
+    },
+    {
+      "new": "    if (occupant != playerManager->getLocalHumanPlayer())\n        return;\n    if (!m_ambientDamagedSoundFromTemplate)\n        return;\n",
+      "old": "    if (occupant != playerManager->getLocalHumanPlayer() || !m_ambientDamagedSoundFromTemplate)\n        return;\n"
+    },
+    {
+      "new": "    std::map<unsigned int, IObject*> targets(*live);\n\n    std::map<unsigned int, IObject*>::iterator it;\n    for (it = targets.begin(); it != targets.end(); ++it)\n",
+      "old": "    std::map<unsigned int, IObject*> targets(*live);\n\n    for (std::map<unsigned int, IObject*>::iterator it = targets.begin();\n         it != targets.end(); ++it)\n"
+    },
+    {
+      "new": "    Vec3 start(position.x, extent + position.y, position.z);\n",
+      "old": "    Vec3 start(position.x, position.y + extent, position.z);\n"
+    },
+    {
+      "new": "            start, down, &pred, false, false, true, false, 0) != true)\n        return;\n    hitPoint.y += extent;\n    if (std::fabs(position.y - hitPoint.y) < 1.0f)\n        object->setAbsolutePosition(hitPoint);\n}\n",
+      "old": "            start, down, &pred, false, false, true, false, 0) == true)\n    {\n        hitPoint.y += extent;\n        if (std::fabs(position.y - hitPoint.y) < 1.0f)\n            object->setAbsolutePosition(hitPoint);\n    }\n}\n"
     }
   ],
   "version": 1

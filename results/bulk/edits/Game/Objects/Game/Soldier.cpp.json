@@ -7,6 +7,58 @@
     {
       "new": "    m_itemObjects[index] = item;\n",
       "old": "    m_itemObjects[itemIndex] = item;\n"
+    },
+    {
+      "new": "    for (int i = 0; i < static_cast<int>(spawnPoints.size()); ++i)\n    {\n        ISpawnPoint* point = static_cast<ISpawnPoint*>(\n",
+      "old": "    for (size_t i = 0; i < spawnPoints.size(); ++i)\n    {\n        ISpawnPoint* point = static_cast<ISpawnPoint*>(\n"
+    },
+    {
+      "new": "extern float fromStateToState[];\n\nvoid Soldier::executePoseChange()\n{\n",
+      "old": "void Soldier::executePoseChange()\n{\n"
+    },
+    {
+      "new": "    m_poseChangeDuration = fromStateToState[7 * fromIndex + m_soldierSpeedIndex];\n",
+      "old": "    m_poseChangeDuration = g_poseTransitionTable[7 * fromIndex + m_soldierSpeedIndex];\n"
+    },
+    {
+      "new": "    const bool enabled = !(item->getFlags() & 1u);\n    if (enabled)\n        item->handleMessage(message, player, flag);\n",
+      "old": "    if (item->getFlags() & 1u)\n        return;\n    item->handleMessage(message, player, flag);               \n"
+    },
+    {
+      "new": "        if (m_collisionSkeleton)\n            m_collisionSkeleton->clearAllIk();\n",
+      "old": "        if (m_collisionSkeleton)\n            skeletonClearAllIk(m_collisionSkeleton);          \n"
+    },
+    {
+      "new": "    m_poseChangeDuration = fromStateToState[fromIndex * 7 + m_soldierSpeedIndex];\n",
+      "old": "    m_poseChangeDuration = fromStateToState[7 * fromIndex + m_soldierSpeedIndex];\n"
+    },
+    {
+      "new": "    if (commander)\n        return commander;\n    return m_ownCameras.begin()->second;\n",
+      "old": "    if (commander)\n        return commander;\n    return getSoldierCamera();\n"
+    },
+    {
+      "new": "    static std::vector<int> dummy(0u, 0);\n",
+      "old": "    static std::vector<int> dummy(0, 0);\n"
+    },
+    {
+      "new": "extern float fromStateToState[7][7];\n",
+      "old": "extern float fromStateToState[];\n"
+    },
+    {
+      "new": "    m_poseChangeDuration = fromStateToState[fromIndex][m_soldierSpeedIndex];\n",
+      "old": "    m_poseChangeDuration = fromStateToState[fromIndex * 7 + m_soldierSpeedIndex];\n"
+    },
+    {
+      "new": "}\n}\n}\n\nnamespace {\nconst float& g_soldierLookAroundX = dice::hfe::world::g_lookFactorX;\nconst float& g_soldierLookAroundY = dice::hfe::world::g_lookFactorY;\n}\n\nnamespace dice {\nnamespace hfe {\nnamespace world {\n\nvoid Soldier::increaseSoldierCameraTransformation(float dx, float dy)\n{\n    const float mod = getMouseSpeedMod();\n",
+      "old": "void Soldier::increaseSoldierCameraTransformation(float dx, float dy)\n{\n    const float mod = getMouseSpeedMod();\n"
+    },
+    {
+      "new": "    m_cameraYaw=soldier_arithmetic::cameraAngle(dx,mod,g_soldierLookAroundX,m_cameraYaw);\n    m_cameraPitch=soldier_arithmetic::cameraAngle(mod,dy,g_soldierLookAroundY,m_cameraPitch);\n#else\n    m_cameraYaw   += dx * mod * g_soldierLookAroundX;\n    m_cameraPitch += mod * dy * g_soldierLookAroundY;\n#endif\n",
+      "old": "    m_cameraYaw=soldier_arithmetic::cameraAngle(dx,mod,g_lookFactorX,m_cameraYaw);\n    m_cameraPitch=soldier_arithmetic::cameraAngle(mod,dy,g_lookFactorY,m_cameraPitch);\n#else\n    m_cameraYaw   += dx * mod * g_lookFactorX;\n    m_cameraPitch += mod * dy * g_lookFactorY;\n#endif\n"
+    },
+    {
+      "new": "    m_ladderId = id;\n    m_isSwimming = false;\n    updateWeaponIsActiveState();\n",
+      "old": "    m_isSwimming = false;\n    m_ladderId = id;\n    updateWeaponIsActiveState();\n"
     }
   ],
   "version": 1

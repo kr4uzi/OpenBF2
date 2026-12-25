@@ -85,7 +85,7 @@ void FixedTargetComp::updateComponent(float, unsigned int)
 }
 
 void FixedTargetComp::activate()
-/* RECON: different 33:49607 */ {
+{
     m_targetObject = WeakPtr<IObject>();
 }
 
@@ -123,7 +123,7 @@ TargetType FixedTargetComp::getTargetType() const
 
  
 void FixedTargetComp::checkTarget()
-/* RECON: different 33:14003 */ {
+{
     TargetObject* const target = static_cast<TargetObject*>(m_targetObject.get());
     if (target && !target->getTargetActive())
         m_targetObject = WeakPtr<IObject>();

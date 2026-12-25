@@ -3,6 +3,22 @@
     {
       "new": "    int r = m_refCount; --r; m_refCount = r;\n",
       "old": "    const int r = --m_refCount;\n"
+    },
+    {
+      "new": "        m_weakControl->target = 0;\n        WeakPtr<ICollisionMesh>::Ctrl* ctrl = m_weakControl;\n        if (--ctrl->refCount == 0)\n            ::operator delete(ctrl);\n",
+      "old": "        m_weakControl->target = 0;\n        if (--m_weakControl->refCount == 0)\n            ::operator delete(m_weakControl);\n"
+    },
+    {
+      "new": "    Debug(DEBUGTYPE_6, \"Physics/CollisionMesh.cpp\", 31)\n",
+      "old": "    Debug(DEBUGTYPE_6, \"Physics/CollisionMesh.cpp\", 31, __FUNCTION__)\n"
+    },
+    {
+      "new": "    return (unsigned short)m_template->getMaterialForVertex(m_geometry, lod, vertex);\n",
+      "old": "    return m_template->getMaterialForVertex(m_geometry, lod, vertex);\n"
+    },
+    {
+      "new": "    bool hit = false;\n    if (m_template->isLodValid(m_requestedGeometry, lod))\n    {\n        hit = m_template->getDistance(m_requestedGeometry, lod, noFacingFilter,\n                                      objectToWorld, worldToObject, rayStart, rayEnd,\n                                      outNormal, outPosition, outPlaneDist, outAlong,\n                                      outMaterial, faceInfo, frontFaces, firstHit);\n        if (faceInfo)\n        {\n            reinterpret_cast<unsigned char*>(faceInfo)[0] = static_cast<unsigned char>(lod);\n            reinterpret_cast<unsigned char*>(faceInfo)[1] = static_cast<unsigned char>(m_geometry);\n        }\n    }\n    return hit;\n",
+      "old": "    if (!m_template->isLodValid(m_requestedGeometry, lod))\n        return false;\n\n    const bool hit = m_template->getDistance(m_requestedGeometry, lod, noFacingFilter,\n                                             objectToWorld, worldToObject, rayStart, rayEnd,\n                                             outNormal, outPosition, outPlaneDist, outAlong,\n                                             outMaterial, faceInfo, frontFaces, firstHit);\n    if (faceInfo)\n    {\n        reinterpret_cast<unsigned char*>(faceInfo)[0] = static_cast<unsigned char>(lod);\n        reinterpret_cast<unsigned char*>(faceInfo)[1] = static_cast<unsigned char>(m_geometry);\n    }\n    return hit;\n"
     }
   ],
   "version": 1

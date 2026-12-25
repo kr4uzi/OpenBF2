@@ -1,0 +1,17 @@
+{
+  "edits": [
+    {
+      "new": "    virtual void setLauncherWeapon(IObject*);\n    virtual IObject* getLauncherWeapon() const;\n",
+      "old": "    virtual void setLauncherWeapon(IObject*)\n    {\n        Debug(DebugTypeError, \"Scene/Object/ObjectTypes/Game/Weapons/IProjectileObject.h\", 86, \"\") << \"Virtual impl\";\n    }\n    virtual IObject* getLauncherWeapon() const\n    {\n        Debug(DebugTypeError, \"Scene/Object/ObjectTypes/Game/Weapons/IProjectileObject.h\", 87, \"\") << \"Virtual impl\";\n        return 0;\n    }\n"
+    },
+    {
+      "new": "    virtual void setAssociatedTracer(IProjectileObject*);\n    virtual float getMaxTargetDistance() const;\n    virtual float getMaxTargetAngle() const;\n",
+      "old": "    virtual void setAssociatedTracer(IProjectileObject*)\n    {\n        Debug(DebugTypeError, \"Scene/Object/ObjectTypes/Game/Weapons/IProjectileObject.h\", 144, \"\") << \"Virtual impl\";\n    }\n    virtual float getMaxTargetDistance() const\n    {\n        Debug(DebugTypeError, \"Scene/Object/ObjectTypes/Game/Weapons/IProjectileObject.h\", 146, \"\") << \"Virtual impl\";\n        return 0.0f;\n    }\n    virtual float getMaxTargetAngle() const\n    {\n        Debug(DebugTypeError, \"Scene/Object/ObjectTypes/Game/Weapons/IProjectileObject.h\", 147, \"\") << \"Virtual impl\";\n        return 0.0f;\n    }\n"
+    },
+    {
+      "new": "      WeakPtr<IProjectileObject>::Ctrl* m_weakControl;\n};\n\ninline float IProjectileObject::getMaxTargetAngle() const\n{\n    Debug(DebugTypeError, \"Scene/Object/ObjectTypes/Game/Weapons/IProjectileObject.h\", 147, \"\") << \"Virtual impl\";\n    return 0.0f;\n}\n\ninline float IProjectileObject::getMaxTargetDistance() const\n{\n    Debug(DebugTypeError, \"Scene/Object/ObjectTypes/Game/Weapons/IProjectileObject.h\", 146, \"\") << \"Virtual impl\";\n    return 0.0f;\n}\n\ninline void IProjectileObject::setAssociatedTracer(IProjectileObject*)\n{\n    Debug(DebugTypeError, \"Scene/Object/ObjectTypes/Game/Weapons/IProjectileObject.h\", 144, \"\") << \"Virtual impl\";\n}\n\ninline IObject* IProjectileObject::getLauncherWeapon() const\n{\n    Debug(DebugTypeError, \"Scene/Object/ObjectTypes/Game/Weapons/IProjectileObject.h\", 87, \"\") << \"Virtual impl\";\n    return 0;\n}\n\ninline void IProjectileObject::setLauncherWeapon(IObject*)\n{\n    Debug(DebugTypeError, \"Scene/Object/ObjectTypes/Game/Weapons/IProjectileObject.h\", 86, \"\") << \"Virtual impl\";\n}\n",
+      "old": "      WeakPtr<IProjectileObject>::Ctrl* m_weakControl;\n};\n"
+    }
+  ],
+  "version": 1
+}

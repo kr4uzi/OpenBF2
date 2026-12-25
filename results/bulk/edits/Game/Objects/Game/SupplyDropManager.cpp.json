@@ -1,0 +1,17 @@
+{
+  "edits": [
+    {
+      "new": "void SupplyDropManager::reset()\n{\n    m_dropTimers.clear();                                     \n    m_lastDropTimes[1] = 0.0f;                                \n    m_lastDropTimes[0] = 0.0f;                                \n}\n",
+      "old": "int SupplyDropManager::reset()\n{\n    m_dropTimers.clear();                                     \n    m_lastDropTimes[1] = 0.0f;                                \n    m_lastDropTimes[0] = 0.0f;                                \n    return 0;\n}\n"
+    },
+    {
+      "new": "    const float now = static_cast<float>(g_system->getExactTime());\n    m_dropTimers.insert(std::make_pair(id, now));\n    return true;\n",
+      "old": "    m_dropTimers.insert(std::make_pair(id, static_cast<float>(g_system->getExactTime())));\n    return true;\n"
+    },
+    {
+      "new": "    std::map<int, float>::iterator it;\n    it = m_dropTimers.find(id);\n    if (it == m_dropTimers.end())\n        return false;\n    m_dropTimers.erase(it);\n",
+      "old": "    std::map<int, float>::iterator it = m_dropTimers.find(id);\n    if (it == m_dropTimers.end())\n        return false;\n    m_dropTimers.erase(it);\n"
+    }
+  ],
+  "version": 1
+}

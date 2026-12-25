@@ -26,7 +26,7 @@ namespace ai {
 
 namespace {
 
-IAISettings* settings() /* RECON: unverified */ { return static_cast<IAISettings*>(CommonSingletonServer::m_iaiSettings); }
+inline IAISettings* settings() /* RECON: unverified */ { return static_cast<IAISettings*>(CommonSingletonServer::m_iaiSettings); }
 
 IAIInformationCourier* informationCourier()
 /* RECON: unverified */ {
@@ -39,7 +39,7 @@ IAIInformationEnvironmentModifiers* informationModifiers()
         CommonSingletonServer::m_iaiInformationEnvironmentModifiers);
 }
 
-IBFTimer* timer() /* RECON: unverified */ { return static_cast<IBFTimer*>(CommonSingletonServer::m_iBFTimer); }
+inline IBFTimer* timer() /* RECON: unverified */ { return static_cast<IBFTimer*>(CommonSingletonServer::m_iBFTimer); }
 
  
  
@@ -61,7 +61,7 @@ world::IPlayerControlObject* findPlayerControlObject(world::IObject* object)
  
 AIObjectReal::AIObjectReal(AITemplate* aiTemplate, int side, world::IObject* object)
     : AIObject(aiTemplate), m_refCount(1)
-/* RECON: different 33:24596 33:51336 */ {
+/* RECON: unverified 33:24596 33:51336 */ {
     m_side = side;
     m_object = object;
     const int count = settings()->getNSides() + 1;                                   
@@ -165,7 +165,7 @@ void AIObjectReal::deleteInformation(int side)
 
  
 void AIObjectReal::deleteAllInformation()
-/* RECON: different 33:27579 */ {
+/* RECON: unverified 33:27579 */ {
     const int count = settings()->getNSides() + 1;
     for (int side = 0; side < count; ++side)
         deleteInformation(side);                                                     
@@ -178,7 +178,7 @@ void AIObjectReal::addPlugIn(IAIObjectPlugIn* plugIn)
 
  
 unsigned int AIObjectReal::createInformation(int side, bool addToGrid)
-/* RECON: different 33:25448 */ {
+/* RECON: unverified 33:25448 */ {
     return createInformation(timer()->getGameTime(), side, addToGrid);              
 }
 

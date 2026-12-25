@@ -1,0 +1,9 @@
+{
+  "edits": [
+    {
+      "new": "GPResult\ngpiSendOrBufferStringLen(\n  GPConnection * connection,\n  GPIPeer_st peer,\n  const char * string,\n  int stringLen\n);\n",
+      "old": "/*\nGPResult\ngpiSendOrBufferStringLen(\n  GPConnection * connection,\n  GPIPeer_st peer,\n  const char * string,\n  int stringLen\n);\n*/\n"
+    }
+  ],
+  "version": 1
+}

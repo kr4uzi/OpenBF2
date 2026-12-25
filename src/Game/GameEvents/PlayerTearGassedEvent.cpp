@@ -10,10 +10,7 @@
 namespace dice {
 namespace hfe {
 
-namespace {
- 
-const int GEPlayerTearGassedEvent = 65;
-}  
+int GEPlayerTearGassedEvent = 65;
 
 
 PlayerTearGassedEvent::PlayerTearGassedEvent(int playerId, float gasDamage, float f14, float f18)
@@ -26,7 +23,7 @@ PlayerTearGassedEvent::PlayerTearGassedEvent(int playerId, float gasDamage, floa
 }
 
 int PlayerTearGassedEvent::getType() const
-/* RECON: different 33:30992 */ {
+{
     return GEPlayerTearGassedEvent;
 }
 
@@ -57,7 +54,7 @@ bool PlayerTearGassedEvent::executeServer(int  )
  
  
 bool PlayerTearGassedEvent::deSerialize(io::BitStream* stream)
-/* RECON: different 33:15456 */ {
+{
     int playerId = 0;
     stream->readBits(&playerId, 8);
     m_playerId = playerId;                                    
@@ -66,10 +63,12 @@ bool PlayerTearGassedEvent::deSerialize(io::BitStream* stream)
     stream->readBits(&m_field14, 32);
     stream->readBits(&m_field18, 32);
 
-    if (!stream->hasError())
-        return true;
-    stream->clearError();
-    return false;
+    if (stream->hasError())
+    {
+        stream->clearError();
+        return false;
+    }
+    return true;
 }
 
 bool PlayerTearGassedEvent::serialize(io::BitStream* stream)

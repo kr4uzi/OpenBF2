@@ -99,11 +99,11 @@ unsigned short networkableNetId(io::INetworkable* networkable)
  
 ServerConnection::ServerConnection(ConnectionDemoMode demoMode)
     : ClientConnection(demoMode)
-    , m_dword17C(0)                                       
-    , m_loadUnload(0)                                     
-    , m_gameId(-1)                                        
-/* RECON: different 33:39995 33:45365 */ {
-    m_executeServer = true;                               
+{
+    m_executeServer = true;
+    m_loadUnload = 0;
+    m_dword17C = 0;
+    m_gameId = -1;
 }
 
  
@@ -230,10 +230,10 @@ void ServerConnection::getSpecialCommanderObjects(int team)
  
  
 void ServerConnection::updateGhostable(world::IObject* object, bool add)
-/* RECON: different 33:18933 */ {
+{
     if (object->getNetworkable())                                         
     {
-        const unsigned short netId = networkableNetId(object->getNetworkable());    
+        const unsigned short netId = object->getNetworkable()->m_networkableId;
         if (netId)
         {
             if (add)
@@ -565,7 +565,7 @@ bool ServerConnection::updatePlayerControlObject(int frameCount)
 
     world::IObject* const vehicle = player->getVehicle();    
     io::NetworkableDescriptor* const descriptor =
-        io::networkManager->getDescriptor(networkableNetId(vehicle->getNetworkable()));
+        io::networkManager->getDescriptor(vehicle->getNetworkable()->m_networkableId);
     if (!descriptor)
     {
         Debug(DEBUGTYPE_6, "Game/Common/ServerConnection.cpp", 98)
@@ -581,11 +581,10 @@ bool ServerConnection::updatePlayerControlObject(int frameCount)
         m_ghostManager->setCompressionVector(root->getAbsolutePosition());    
     }
 
-    if (player->getOverheadCameraTopDownView())               
+    if (player->getOverheadCameraTopDownView())
     {
-        ISquadManager* const squads = static_cast<ISquadManager*>(squadManager);
         world::IObject* const cam = static_cast<world::IObject*>(
-            squads->getCommanderCam(player->getTeam()));      
+            static_cast<ISquadManager*>(squadManager)->getCommanderCam(player->getTeam()));
         if (cam)
         {
             world::ICameraObject* const cameraObject = static_cast<world::ICameraObject*>(

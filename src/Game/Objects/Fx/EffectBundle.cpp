@@ -307,11 +307,11 @@ EffectBundle::~EffectBundle()
     }
 }
 void EffectBundle::enableCachedObject()
-/* RECON: different 33:23444 */ {
+{
     Bundle::enableCachedObject();
-    m_numEmittersPlaying = 0;
     m_effectsPlaying = false;
     const EffectBundleTemplate* t = static_cast<const EffectBundleTemplate*>(L::objectTemplate(this));
+    m_numEmittersPlaying = 0;
     if (t->m_byte314)
     {
         updateFlags(0, 1);
@@ -333,7 +333,7 @@ const std::vector<unsigned int>& EffectBundle::getWorkOnMaterials()
 }
 
 void EffectBundle::init()
-/* RECON: different 33:36368 */ {
+{
     Bundle::init();
     const EffectBundleTemplate* t = static_cast<const EffectBundleTemplate*>(L::objectTemplate(this));
     if (!m_overrideTimeToLive && m_timeToLive < 0.0f && !getParent())
@@ -347,7 +347,8 @@ void EffectBundle::init()
      
     for (IObject* child = getChild(); child; child = child->getSibling())
         if (L::objectTemplate(child)->getClassID() == CID_EmitterTemplate &&
-            static_cast<const EmitterTemplate*>(L::objectTemplate(child))->m_lodDistance > t->m_field308)
+            *reinterpret_cast<const float*>(reinterpret_cast<const char*>(
+                static_cast<const EmitterTemplate*>(L::objectTemplate(child))) + 0x174) > t->m_field308)
             static_cast<Emitter*>(child)->m_lodDistance = t->m_field308;
     if (t->m_byte314)
     {
@@ -358,19 +359,18 @@ void EffectBundle::init()
     else m_startOnNextUpdate = false;
 }
 void EffectBundle::addNumEmittersPlaying()
-/* RECON: different 33:60011 */ {
+{
     if (!m_keepUpdating)
     {
         if (m_numEmittersPlaying == 0)
             updateFlags(0, 1);
         ++m_numEmittersPlaying;
-        IObject* parent = getParent();
-        if (parent && L::objectTemplate(parent)->getClassID() == CID_EffectBundleTemplate)
-            static_cast<EffectBundle*>(parent)->addNumEmittersPlaying();
+        if (getParent() && L::objectTemplate(getParent())->getClassID() == CID_EffectBundleTemplate)
+            static_cast<EffectBundle*>(getParent())->addNumEmittersPlaying();
     }
 }
 void EffectBundle::decNumEmittersPlaying()
-/* RECON: different 33:18405 */ {
+{
     if (!m_keepUpdating)
     {
         if (--m_numEmittersPlaying <= 0)
@@ -378,12 +378,15 @@ void EffectBundle::decNumEmittersPlaying()
             m_numEmittersPlaying = 0;
             updateFlags(1, 0);
         }
-        IObject* parent = getParent();
-        if (parent && L::objectTemplate(parent)->getClassID() == CID_EffectBundleTemplate)
-            static_cast<EffectBundle*>(parent)->decNumEmittersPlaying();
+        if (getParent() && L::objectTemplate(getParent())->getClassID() == CID_EffectBundleTemplate)
+            static_cast<EffectBundle*>(getParent())->decNumEmittersPlaying();
     }
 }
-const Mat4& EffectBundle::getTransform() /* RECON: different 33:50322 */ { return getAbsoluteTransformation(); }
+const Mat4& EffectBundle::getTransform()
+{
+    typedef const Mat4& (*Function)(EffectBundle*);
+    return (*reinterpret_cast<Function**>(this))[0x90 / sizeof(Function)](this);
+}
 const Vec3* EffectBundle::getVelocity() { return 0; }  
 void EffectBundle::addParticleSystemInstance(geom::IParticleSystemInstance* instance, unsigned char viewMask)
 {

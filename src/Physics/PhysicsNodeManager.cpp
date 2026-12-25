@@ -17,8 +17,10 @@ namespace dice {
 namespace hfe {
 namespace world {
 
- 
- 
+IPhysicsNodeManager::~IPhysicsNodeManager()
+{
+}
+
 PhysicsNodeManager::PhysicsNodeManager()
     : m_refCount(1)           
     , m_physicsNodeList()
@@ -29,7 +31,7 @@ PhysicsNodeManager::PhysicsNodeManager()
  
  
 PhysicsNodeManager::~PhysicsNodeManager()
-/* RECON: different 33:11106 33:16290 33:48634 */ {
+{
 }
 
  

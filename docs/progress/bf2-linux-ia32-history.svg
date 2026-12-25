@@ -1,34 +1,35 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 300" width="1080" height="300" role="img" aria-labelledby="heading description">
 <title id="heading">Exact code history for bf2-linux-ia32</title>
-<desc id="description">10 recorded dates. Latest coverage 5.57%.</desc>
+<desc id="description">11 recorded dates. Latest coverage 11.93%.</desc>
 <rect width="1080" height="300" rx="18" fill="#101c29"/>
 <rect x="38" y="40" width="4" height="9" rx="1" fill="#53dfb6"/>
 <rect x="45" y="34" width="4" height="15" rx="1" fill="#53dfb6"/>
 <rect x="52" y="28" width="4" height="21" rx="1" fill="#53dfb6"/>
 <text x="69" y="47" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="16" font-weight="700" fill="#53dfb6" text-anchor="start" letter-spacing="1.7">EXACT CODE HISTORY</text>
 <text x="1040" y="47" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="16" font-weight="500" fill="#abc0cf" text-anchor="end" letter-spacing="0">Unique bytes   /   Linux IA-32</text>
-<text x="100" y="98" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="15" font-weight="500" fill="#abc0cf" text-anchor="end" letter-spacing="0">7%</text>
+<text x="100" y="98" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="15" font-weight="500" fill="#abc0cf" text-anchor="end" letter-spacing="0">14%</text>
 <rect x="118" y="93" width="580" height="1" rx="0" fill="#2b4052"/>
-<text x="100" y="165" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="15" font-weight="500" fill="#abc0cf" text-anchor="end" letter-spacing="0">3.5%</text>
+<text x="100" y="165" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="15" font-weight="500" fill="#abc0cf" text-anchor="end" letter-spacing="0">7%</text>
 <rect x="118" y="160" width="580" height="1" rx="0" fill="#2b4052"/>
 <text x="100" y="232" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="15" font-weight="500" fill="#abc0cf" text-anchor="end" letter-spacing="0">0%</text>
 <rect x="118" y="227" width="580" height="1" rx="0" fill="#2b4052"/>
-<polyline points="118.000,227.000 182.444,223.674 246.889,223.357 311.333,221.859 375.778,221.627 440.222,219.531 504.667,219.350 569.111,218.147 633.556,216.895 698.000,120.420" fill="none" stroke="#53dfb6" stroke-width="3"/>
+<polyline points="118.000,227.000 166.333,225.337 214.667,225.179 263.000,224.429 311.333,224.313 359.667,223.266 408.000,223.175 456.333,222.573 504.667,221.947 553.000,173.710 698.000,112.800" fill="none" stroke="#53dfb6" stroke-width="3"/>
 <text x="118" y="266" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="16" font-weight="500" fill="#abc0cf" text-anchor="start" letter-spacing="0">13 Dec 2026</text>
-<text x="698" y="266" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="16" font-weight="500" fill="#abc0cf" text-anchor="end" letter-spacing="0">22 Dec 2026</text>
+<text x="698" y="266" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="16" font-weight="500" fill="#abc0cf" text-anchor="end" letter-spacing="0">25 Dec 2026</text>
 <circle cx="118.000" cy="227.000" r="5" fill="#53dfb6"><title>13 Dec 2026 · 0 bytes</title></circle>
-<circle cx="182.444" cy="223.674" r="5" fill="#53dfb6"><title>14 Dec 2026 · 14,388 bytes</title></circle>
-<circle cx="246.889" cy="223.357" r="5" fill="#53dfb6"><title>15 Dec 2026 · 15,759 bytes</title></circle>
-<circle cx="311.333" cy="221.859" r="5" fill="#53dfb6"><title>16 Dec 2026 · 22,241 bytes</title></circle>
-<circle cx="375.778" cy="221.627" r="5" fill="#53dfb6"><title>17 Dec 2026 · 23,244 bytes</title></circle>
-<circle cx="440.222" cy="219.531" r="5" fill="#53dfb6"><title>18 Dec 2026 · 32,310 bytes</title></circle>
-<circle cx="504.667" cy="219.350" r="5" fill="#53dfb6"><title>19 Dec 2026 · 33,093 bytes</title></circle>
-<circle cx="569.111" cy="218.147" r="5" fill="#53dfb6"><title>20 Dec 2026 · 38,298 bytes</title></circle>
-<circle cx="633.556" cy="216.895" r="5" fill="#53dfb6"><title>21 Dec 2026 · 43,715 bytes</title></circle>
-<circle cx="698.000" cy="120.420" r="5" fill="#53dfb6"><title>22 Dec 2026 · 461,060 bytes</title></circle>
+<circle cx="166.333" cy="225.337" r="5" fill="#53dfb6"><title>14 Dec 2026 · 14,388 bytes</title></circle>
+<circle cx="214.667" cy="225.179" r="5" fill="#53dfb6"><title>15 Dec 2026 · 15,759 bytes</title></circle>
+<circle cx="263.000" cy="224.429" r="5" fill="#53dfb6"><title>16 Dec 2026 · 22,241 bytes</title></circle>
+<circle cx="311.333" cy="224.313" r="5" fill="#53dfb6"><title>17 Dec 2026 · 23,244 bytes</title></circle>
+<circle cx="359.667" cy="223.266" r="5" fill="#53dfb6"><title>18 Dec 2026 · 32,310 bytes</title></circle>
+<circle cx="408.000" cy="223.175" r="5" fill="#53dfb6"><title>19 Dec 2026 · 33,093 bytes</title></circle>
+<circle cx="456.333" cy="222.573" r="5" fill="#53dfb6"><title>20 Dec 2026 · 38,298 bytes</title></circle>
+<circle cx="504.667" cy="221.947" r="5" fill="#53dfb6"><title>21 Dec 2026 · 43,715 bytes</title></circle>
+<circle cx="553.000" cy="173.710" r="5" fill="#53dfb6"><title>22 Dec 2026 · 461,060 bytes</title></circle>
+<circle cx="698.000" cy="112.800" r="5" fill="#53dfb6"><title>25 Dec 2026 · 988,046 bytes</title></circle>
 <rect x="747" y="82" width="1" height="184" rx="0" fill="#2b4052"/>
 <text x="786" y="110" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="15" font-weight="700" fill="#abc0cf" text-anchor="start" letter-spacing="1.5">LATEST</text>
-<text x="784" y="168" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="45" font-weight="700" fill="#f1f6fa" text-anchor="start" letter-spacing="0">5.57%</text>
-<text x="786" y="211" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="19" font-weight="500" fill="#53dfb6" text-anchor="start" letter-spacing="0">+461,060 bytes</text>
-<text x="786" y="245" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="16" font-weight="500" fill="#abc0cf" text-anchor="start" letter-spacing="0">10 measured days</text>
+<text x="784" y="168" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="45" font-weight="700" fill="#f1f6fa" text-anchor="start" letter-spacing="0">11.93%</text>
+<text x="786" y="211" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="19" font-weight="500" fill="#53dfb6" text-anchor="start" letter-spacing="0">+988,046 bytes</text>
+<text x="786" y="245" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="16" font-weight="500" fill="#abc0cf" text-anchor="start" letter-spacing="0">11 measured days</text>
 </svg>

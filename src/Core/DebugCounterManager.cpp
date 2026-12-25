@@ -24,6 +24,7 @@ extern ClassManager* classManager;
 
  
 std::vector<IDebugCounter*> DebugCounterManager::m_counterVec;
+int DebugCounterManager::m_physicsUpdates = 0;
 
 namespace {
 
@@ -76,6 +77,32 @@ public:
     virtual void slot3() = 0;
     virtual void addGraph(void* graph) = 0;
     virtual void removeGraph(void* graph) = 0;
+};
+
+class IDebugCounterCalls
+{
+public:
+    virtual const char* getName() = 0;
+    virtual void reset() = 0;
+    virtual void resetAverage() = 0;
+};
+
+inline IDebugCounterCalls* counterCalls(IDebugCounter* counter)
+/* RECON: unverified */ {
+    return reinterpret_cast<IDebugCounterCalls*>(counter);
+}
+
+class IDebugGraph
+{
+public:
+    virtual void slot0() = 0;
+    virtual void slot1() = 0;
+    virtual void slot2() = 0;
+    virtual void slot3() = 0;
+    virtual void slot4() = 0;
+    virtual void slot5() = 0;
+    virtual void slot6() = 0;
+    virtual void setRange(float min, float max) = 0;
 };
 
 }  
@@ -213,18 +240,16 @@ IDebugCounter* DebugCounterManager::get(int index)
 
  
 void DebugCounterManager::reset()
-/* RECON: different 33:59240 */ {
-    s_updateCount = 0;
+/* RECON: unverified 33:59240 */ {
+    m_physicsUpdates = 0;
 
     const int n = static_cast<int>(m_counterVec.size());
     for (int i = 0; i < n; ++i)
     {
-        IDebugCounter* c = m_counterVec[i];
-        if (c)
+        if (m_counterVec[i])
         {
-            vslot<VFn_v>(c, 0x04)(c);
-             
-            vslot<VFn_v>(m_counterVec[i], 0x08)(m_counterVec[i]);
+            counterCalls(m_counterVec[i])->reset();
+            counterCalls(m_counterVec[i])->resetAverage();
         }
     }
 }
@@ -382,11 +407,11 @@ void DebugCounterManager::graphEnable(const std::string& counterName)
  
  
 void DebugCounterManager::graphDisable()
-/* RECON: different 33:36193 */ {
+{
     m_graphCounterName = "";
 
     if (m_graph)
-        vslot<VFn_ptr>(m_graphRenderer, 0x14)(m_graphRenderer, m_graph);
+        static_cast<IDebugGraphRenderer*>(m_graphRenderer)->removeGraph(m_graph);
 }
 
  
@@ -423,13 +448,13 @@ void DebugCounterManager::graphSize(int width, int height)
  
  
 void DebugCounterManager::graphMinMax(int min, int max)
-/* RECON: different 33:39090 */ {
-    m_graphMax = max;
+{
     m_graphMin = min;
+    m_graphMax = max;
 
     if (m_graph)
-        vslot<VFn_range>(m_graph, 0x1C)(m_graph, static_cast<float>(m_graphMin),
-                                                 static_cast<float>(max));
+        static_cast<IDebugGraph*>(m_graph)->setRange(static_cast<float>(m_graphMin),
+                                                     static_cast<float>(max));
 }
 
 
@@ -510,16 +535,18 @@ int DebugCounterManager::release()
  
  
 void* DebugCounterManager::queryInterface(unsigned int iid) const
-/* RECON: different 33:11650 */ {
-    if (iid == IID_IBase || iid == IID_IDebugCounterManager)
+{
+    if (iid == IID_IBase)
+        return const_cast<DebugCounterManager*>(this);
+    if (iid == IID_IDebugCounterManager)
         return const_cast<DebugCounterManager*>(this);
     return 0;
 }
 
  
 void DebugCounterManager::update()
-/* RECON: different 33:15191 */ {
-    ++s_updateCount;
+/* RECON: unverified 33:15191 */ {
+    ++m_physicsUpdates;
 }
 
  

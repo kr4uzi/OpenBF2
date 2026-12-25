@@ -3,6 +3,26 @@
     {
       "new": "    int r = m_refCount; --r; m_refCount = r;\n",
       "old": "    const int r = --m_refCount;\n"
+    },
+    {
+      "new": "bool LightSourceTemplate::getProjectorApplyMask() const          { return m_projectorApplyMask; }\n",
+      "old": "bool LightSourceTemplate::getProjectorApplyMask() const          { return m_projectorApplyMask != 0; }\n"
+    },
+    {
+      "new": "bool LightSourceTemplate::getObjectShadows() const               { return m_objectShadows; }\n",
+      "old": "bool LightSourceTemplate::getObjectShadows() const               { return m_objectShadows != 0; }\n"
+    },
+    {
+      "new": "bool LightSourceTemplate::getEnabled() const                     { return m_enabled; }\n",
+      "old": "bool LightSourceTemplate::getEnabled() const                     { return m_enabled != 0; }\n"
+    },
+    {
+      "new": "    if (classId == CID_LightSourceTemplate)\n        return this;\n    return classId == CID_ObjectTemplate ? this : 0;\n",
+      "old": "    if (classId == CID_LightSourceTemplate || classId == CID_ObjectTemplate)\n        return this;\n    return 0;\n"
+    },
+    {
+      "new": "    for (int type = 0; type <= 3; ++type)\n    {\n        if (compareIgnoreCase(name.c_str(), LightSourceTypeNames[type]) == 0)\n        {\n            m_lightTypeEnum = type;\n            m_lightType = name;\n\n            if (m_projectorGeometry)\n            {\n                m_projectorGeometry->release();\n                m_projectorGeometry = 0;\n            }\n\n            if (m_lightTypeEnum == 3)\n            {\n                m_projectorGeometry = static_cast<geom::ILightGeometry*>(\n                    classManager->createInstance(geom::CID_LightGeometry, geom::IID_ILightGeometry, 0));\n                if (m_projectorGeometry)\n                    m_projectorGeometry->setTexture(m_projectorTexture);\n            }\n            return;\n        }\n    }\n}\n",
+      "old": "    int type = 0;\n    for (;;)\n    {\n        if (compareIgnoreCase(name.c_str(), LightSourceTypeNames[type]) == 0)\n            break;\n        if (++type > 3)\n            return;                                \n    }\n\n    m_lightTypeEnum = type;\n    m_lightType = name;\n\n    if (m_projectorGeometry)\n    {\n        m_projectorGeometry->release();\n        m_projectorGeometry = 0;\n    }\n\n    if (m_lightTypeEnum == 3)                      \n    {\n        m_projectorGeometry = static_cast<geom::ILightGeometry*>(\n            classManager->createInstance(geom::CID_LightGeometry, geom::IID_ILightGeometry, 0));\n        if (m_projectorGeometry)\n            m_projectorGeometry->setTexture(m_projectorTexture);\n    }\n}\n"
     }
   ],
   "version": 1

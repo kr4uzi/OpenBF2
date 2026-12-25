@@ -1,0 +1,121 @@
+{
+  "edits": [
+    {
+      "new": "    if (m_hitPoints > 0.0f)\n        return 0;\n    return (-m_template->m_wreckHitPoints >= m_hitPoints) + 1;\n",
+      "old": "    if (m_hitPoints <= 0.0f)\n        return (m_hitPoints <= -m_template->m_wreckHitPoints) + 1;\n    return 0;\n"
+    },
+    {
+      "new": "        if (useDestroyed == true)\n            wakeUpObjects(object->getAbsolutePosition(), object->getPhysicBoundingRadius(), object, true);\n",
+      "old": "        if (useDestroyed)\n            wakeUpObjects(object->getAbsolutePosition(), object->getPhysicBoundingRadius(), object, true);\n"
+    },
+    {
+      "new": "    updateStatus(m_template->m_maxHitPoints, true);\n    m_hitPoints = m_template->m_maxHitPoints;\n    m_wreckTime = 0.0f;\n    m_destroyedTime = -1.0f;\n    m_healAccumulated = 0;\n",
+      "old": "    updateStatus(m_template->m_maxHitPoints, true);\n    m_wreckTime = 0.0f;\n    m_destroyedTime = -1.0f;\n    m_hitPoints = m_template->m_maxHitPoints;\n    m_healAccumulated = 0;\n"
+    },
+    {
+      "new": "    m_byte25C = true;\n    m_invulnerableUntilTick = WorldPref::getTickCount()\n                            + static_cast<int>(30.0f * *g_armorInvunerableTime);\n    m_lastWaterCheckTime = 0.0f;\n",
+      "old": "    m_byte25C = true;\n    m_lastWaterCheckTime = 0.0f;\n    m_invulnerableUntilTick = WorldPref::getTickCount()\n                            + static_cast<int>(30.0f * *g_armorInvunerableTime);\n"
+    },
+    {
+      "new": "    std::map<int, DamageEffects*>::reverse_iterator it;\n    std::map<int, DamageEffects*>::reverse_iterator found;\n    for (found = it = m_wreckEffects->rbegin(); it != m_wreckEffects->rend(); ++it)\n",
+      "old": "    std::map<int, DamageEffects*>::reverse_iterator found = m_wreckEffects->rbegin();\n    for (std::map<int, DamageEffects*>::reverse_iterator it = m_wreckEffects->rbegin();\n         it != m_wreckEffects->rend(); ++it)\n"
+    },
+    {
+      "new": "    if (!m_template->m_canBeRepairedWhenWreck && m_destroyed == true)\n        return;\n",
+      "old": "    if (!(m_template->m_canBeRepairedWhenWreck || !m_destroyed))           \n        return;\n"
+    },
+    {
+      "new": "                            + static_cast<int>(30.0f * *g_invunerableTime);\n",
+      "old": "                            + static_cast<int>(30.0f * *g_armorInvunerableTime);\n"
+    },
+    {
+      "new": "    if (m_hitPoints <= -m_template->m_wreckHitPoints)\n        return 2;\n    return 1;\n",
+      "old": "    return (-m_template->m_wreckHitPoints >= m_hitPoints) + 1;\n"
+    },
+    {
+      "new": "void      ArmorGLComp::clearColObjectList(){ m_colTail = 0; m_colHead = 0; }    \n",
+      "old": "void      ArmorGLComp::clearColObjectList(){ m_colHead = 0; m_colTail = 0; }    \n"
+    },
+    {
+      "new": "float ArmorGLComp::getExplosionForceMod()  { return m_destroyed != true ? m_template->m_explosionForceMod : m_template->m_wreckExplosionForceMod; }\nfloat ArmorGLComp::getExplosionForceMax()  { return m_destroyed != true ? m_template->m_explosionForceMax : m_template->m_wreckExplosionForceMax; }\n",
+      "old": "float ArmorGLComp::getExplosionForceMod()  { return m_destroyed ? m_template->m_wreckExplosionForceMod : m_template->m_explosionForceMod; }\nfloat ArmorGLComp::getExplosionForceMax()  { return m_destroyed ? m_template->m_wreckExplosionForceMax : m_template->m_explosionForceMax; }\n"
+    },
+    {
+      "new": "    for (found = it = m_wreckEffects->rbegin(); it != m_wreckEffects->rend(); found = it++)\n    {\n        if (it->first < state)\n            break;\n    }\n",
+      "old": "    for (found = it = m_wreckEffects->rbegin(); it != m_wreckEffects->rend(); ++it)\n    {\n        if (it->first < state)\n            break;\n        found = it;\n    }\n"
+    },
+    {
+      "new": "void ArmorGLComp::setUseDestroyedLodRecursive(IObject* object, bool useDestroyed)\n{\n    typedef void (*DecalClearFn)(void*);\n    typedef int  (*GeomCountFn)(void*);\n    typedef void (*SetPartTransformFn)(void*, const Mat4*, int);\n\n    if (!object)\n",
+      "old": "void ArmorGLComp::setUseDestroyedLodRecursive(IObject* object, bool useDestroyed)\n{\n    if (!object)\n"
+    },
+    {
+      "new": "        if (object->getDecalObject())\n        {\n            void* decal = object->getDecalObject();\n            (*static_cast<DecalClearFn**>(decal))[6](decal);\n        }\n",
+      "old": "        if (object->getDecalObject())\n            geom::decal_object::clear(object->getDecalObject());\n"
+    },
+    {
+      "new": "            if ((*static_cast<GeomCountFn**>(geometry))[30](geometry) > 1) object->SetActiveLod(static_cast<ObjectLodType>(1));\n",
+      "old": "            if (geometryGetGeomCount(geometry) > 1) object->SetActiveLod(static_cast<ObjectLodType>(1));\n"
+    },
+    {
+      "new": "            if ((*static_cast<GeomCountFn**>(geometry))[30](geometry) > 1) object->SetActiveLod(static_cast<ObjectLodType>(0));\n",
+      "old": "            if (geometryGetGeomCount(geometry) > 1) object->SetActiveLod(static_cast<ObjectLodType>(0));\n"
+    },
+    {
+      "new": "        for (int i = 1; i < (*static_cast<GeomCountFn**>(geometry))[24](geometry); ++i)\n            (*static_cast<SetPartTransformFn**>(geometry))[21](geometry, &Mat4::getZero(), i);\n",
+      "old": "        for (int i = 1; i < geometryGetPartCount(geometry); ++i)\n            geometrySetPartTransform(geometry, &Mat4::getZero(), i);\n"
+    },
+    {
+      "new": "    if (m_hitPoints > -m_template->m_wreckHitPoints)\n        return 1;\n    return 2;\n",
+      "old": "    if (m_hitPoints <= -m_template->m_wreckHitPoints)\n        return 2;\n    return 1;\n"
+    },
+    {
+      "new": "    for (found = it = m_wreckEffects->rbegin(); it != m_wreckEffects->rend(); ++it)\n    {\n        if (it->first < state)\n            break;\n        found = it;\n    }\n",
+      "old": "    for (found = it = m_wreckEffects->rbegin(); it != m_wreckEffects->rend(); found = it++)\n    {\n        if (it->first < state)\n            break;\n    }\n"
+    },
+    {
+      "new": "bool ArmorGLComp::collision()              { m_byte57 = true; }            \n",
+      "old": "bool ArmorGLComp::collision()              { return m_byte57; }            \n"
+    },
+    {
+      "new": "    if (remaining < 0.0f)\n        remaining = 0.0f;\n    m_colObjects[m_colTail] = object;\n    m_colValues[m_colTail] = remaining;\n",
+      "old": "     \n#if DEDICATED && !defined(_MSC_VER)\n     \n    if (!((remaining)!=(remaining)) && remaining < (0.0f))\n#else\n    if (((remaining)<((0.0f))))\n#endif\n        remaining = (0.0f);\n    m_colObjects[m_colTail] = object;\n    m_colValues[m_colTail] = ((float)(remaining));\n"
+    },
+    {
+      "new": "    if ((m_healAccumulated += hp) > 50.0f || getHitPoints() >= m_template->getMaxHitPoints())    \n",
+      "old": "    m_healAccumulated += hp;                                              \n    if (m_healAccumulated > 50.0f || getHitPoints() >= m_template->getMaxHitPoints())    \n"
+    },
+    {
+      "new": "    m_healAccumulated += hp;\n    if (m_healAccumulated > 50.0f || getHitPoints() >= m_template->getMaxHitPoints())    \n",
+      "old": "    if ((m_healAccumulated += hp) > 50.0f || getHitPoints() >= m_template->getMaxHitPoints())    \n"
+    },
+    {
+      "new": "    m_lastHitMaterialIndex = -1;\n    m_lastCollisionHeight = -1.0f;\n    m_criticalDamageTimer = 0.0f;\n    m_waterDamageTimer = 0.0f;\n    m_deepWaterDamageTimer = 0.0f;\n    m_effectCount = 0;\n",
+      "old": "    m_lastHitMaterialIndex = -1;\n    m_effectCount = 0;\n    m_lastCollisionHeight = -1.0f;\n    m_criticalDamageTimer = 0.0f;\n    m_waterDamageTimer = 0.0f;\n    m_deepWaterDamageTimer = 0.0f;\n"
+    },
+    {
+      "new": "    for (found = it = m_wreckEffects->rbegin(); it != m_wreckEffects->rend(); it++)\n",
+      "old": "    for (found = it = m_wreckEffects->rbegin(); it != m_wreckEffects->rend(); ++it)\n"
+    },
+    {
+      "new": "    m_lastHitMaterialIndex = -1;\n    m_effectCount = 0;\n    m_lastCollisionHeight = -1.0f;\n    m_criticalDamageTimer = 0.0f;\n    m_waterDamageTimer = 0.0f;\n    m_deepWaterDamageTimer = 0.0f;\n    m_lastGroundHitMaterialIndex = -1;\n",
+      "old": "    m_lastHitMaterialIndex = -1;\n    m_lastCollisionHeight = -1.0f;\n    m_criticalDamageTimer = 0.0f;\n    m_waterDamageTimer = 0.0f;\n    m_deepWaterDamageTimer = 0.0f;\n    m_effectCount = 0;\n    m_lastGroundHitMaterialIndex = -1;\n"
+    },
+    {
+      "new": "static float s_maxHealAccumulated = 50.0f;\n\nvoid ArmorGLComp::heal(float amount)\n{\n",
+      "old": "void ArmorGLComp::heal(float amount)\n{\n"
+    },
+    {
+      "new": "    if (m_healAccumulated > s_maxHealAccumulated || getHitPoints() >= m_template->getMaxHitPoints())    \n",
+      "old": "    if (m_healAccumulated > 50.0f || getHitPoints() >= m_template->getMaxHitPoints())    \n"
+    },
+    {
+      "new": "void ArmorGLComp::heal(float amount)\n",
+      "old": "static float s_maxHealAccumulated = 50.0f;\n\nvoid ArmorGLComp::heal(float amount)\n"
+    },
+    {
+      "new": "    const float accumulated = m_healAccumulated + hp;\n    m_healAccumulated = accumulated;\n    if (accumulated > 50.0f || getHitPoints() >= m_template->getMaxHitPoints())\n",
+      "old": "    m_healAccumulated += hp;\n    if (m_healAccumulated > s_maxHealAccumulated || getHitPoints() >= m_template->getMaxHitPoints())    \n"
+    }
+  ],
+  "version": 1
+}

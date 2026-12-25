@@ -3,6 +3,14 @@
     {
       "new": "    int remaining = m_refCount; --remaining; m_refCount = remaining;\n",
       "old": "    const int remaining = --m_refCount;\n"
+    },
+    {
+      "new": "    int metadata[2];\n    metadata[1] = 0;\n    metadata[0] = 0;\n",
+      "old": "    int metadata[2] = {};\n"
+    },
+    {
+      "new": "                if (j == 0)\n                    item.id = std::atoi(map->getKey(0)->value.c_str());\n                else if (j == 1)\n                    item.kit = std::atoi(map->getKey(1)->value.c_str());\n                else if (j == 2)\n                    item.name = map->getKey(2)->value;\n                else if (j == 3)\n                    item.description = map->getKey(3)->value;\n",
+      "old": "                switch (j)\n                {\n                case 0: item.id = std::atoi(map->getKey(0)->value.c_str()); break;\n                case 1: item.kit = std::atoi(map->getKey(1)->value.c_str()); break;\n                case 2: item.name = map->getKey(2)->value; break;\n                case 3: item.description = map->getKey(3)->value; break;\n                }\n"
     }
   ],
   "version": 1

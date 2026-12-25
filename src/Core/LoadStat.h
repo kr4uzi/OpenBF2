@@ -63,7 +63,7 @@ public:
     std::string m_string0C;          
     std::string m_string10;          
     int   m_unknown14;               
-    int   m_unknown18;               
+    float m_unknown18;               
     float m_unknown1C;               
     int   m_loadCounter;             
     int   m_unknown24;               

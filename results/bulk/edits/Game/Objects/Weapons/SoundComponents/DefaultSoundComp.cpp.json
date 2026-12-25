@@ -7,6 +7,10 @@
     {
       "new": "int DefaultSoundCompTemplate::release()\n{\n    int remaining = m_refCount; --remaining; m_refCount = remaining;\n",
       "old": "int DefaultSoundCompTemplate::release()\n{\n    const int remaining = --m_refCount;\n"
+    },
+    {
+      "new": "            m_sounds[i]->release();\n    }\n    ::operator delete(m_soundNode);\n}\n",
+      "old": "            m_sounds[i]->release();\n    }\n    delete m_soundNode;\n}\n"
     }
   ],
   "version": 1

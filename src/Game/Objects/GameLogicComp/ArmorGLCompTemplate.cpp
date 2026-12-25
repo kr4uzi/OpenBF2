@@ -64,7 +64,7 @@ ArmorGLCompTemplate::ArmorGLCompTemplate()
     , m_destroyOnSpectacularDeath(false)         
     , m_canBeDestroyed(true)                     
     , m_useMMOnDeath(true)                       
-/* RECON: different 33:22821 33:57497 */ {
+{
      
      
      
@@ -72,8 +72,6 @@ ArmorGLCompTemplate::ArmorGLCompTemplate()
      
      
      
-    _byteE = false;  _byteF = false;
-    _dword118 = 0;   _byte111 = false;  _byte112 = false;  _byte113 = false;
 }
 
  

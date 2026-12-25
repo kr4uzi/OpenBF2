@@ -528,7 +528,7 @@ void ClientGameLogic::handleCollision(world::IObject*, world::IObject*, const Ve
  
 const std::vector<world::IObject*>& ClientGameLogic::spawnMultipleObjects(const world::IObjectTemplate*, int)
 /* RECON: different 33:20069 */ {
-    static std::vector<world::IObject*> dummy;
+    static const std::vector<world::IObject*> dummy;
     return dummy;
 }
 
@@ -597,7 +597,7 @@ void ClientGameLogic::checkPlayerTriggers(world::IPlayer* player, world::IObject
 
  
 bool ClientGameLogic::getHasPendingExit()
-/* RECON: different 33:45965 */ {
+{
     return m_pendingExitTick + 60 > WorldPref::getTickCount();
 }
 

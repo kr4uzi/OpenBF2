@@ -68,12 +68,13 @@ void SimpleTargetComp::setTargetObject(IObject* target)
 }
 
 void SimpleTargetComp::postFire(WeaponFireEvent& event)
-/* RECON: different 33:60522 */ {
+{
     TargetComp::postFire(event);
     if (event.projectile)
     {
-        event.projectile->queryInterface(IID_IProjectileObject);
-        static_cast<GenericProjectile*>(event.projectile)->setTargetObject(getTargetObject());
+        IProjectileObject* projectile =
+            static_cast<IProjectileObject*>(event.projectile->queryInterface(IID_IProjectileObject));
+        projectile->setTargetObject(m_targetObject.get());
     }
 }
 
@@ -145,7 +146,7 @@ int SimpleTargetCompTemplate::getRef() { return m_leafRefCount; }
 int SimpleTargetCompTemplate::release()
 /* RECON: different 33:59489 */ {
     int remaining = m_leafRefCount; --remaining; m_leafRefCount = remaining;
-    if (remaining == 0)
+    if (remaining == 0 && this)
         delete this;
     return remaining;
 }
@@ -171,10 +172,10 @@ IObjectComponent* SimpleTargetCompTemplate::createComponent()
 }
 
 void* SimpleTargetCompTemplate::queryImplementation(unsigned int classId)
-/* RECON: different 33:62750 */ {
-    if (classId == CID_SimpleTargetCompTemplate || classId == CID_TargetCompTemplate)
+{
+    if (classId == CID_SimpleTargetCompTemplate)
         return this;
-    return 0;
+    return classId == CID_TargetCompTemplate ? this : 0;
 }
 
 bool SimpleTargetCompTemplate::makeScript(io::IStream* stream)

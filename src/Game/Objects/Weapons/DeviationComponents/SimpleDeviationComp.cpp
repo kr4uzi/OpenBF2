@@ -71,7 +71,8 @@ void SimpleDeviationComp::updateDeviation(io::PlayerInput, bool, bool firing)
 
     if (!firing)
     {
-        m_fireDeviation -= m_simpleTemplate->getFireDevSub();
+        const float sub = m_simpleTemplate->getFireDevSub();
+        m_fireDeviation = m_fireDeviation - sub;
         if (m_fireDeviation < 0.0f)
             m_fireDeviation = 0.0f;
     }
@@ -86,8 +87,8 @@ void SimpleDeviationComp::updateDeviation(io::PlayerInput, bool, bool firing)
 }
 
 float SimpleDeviationComp::getMaxDeviation() const
-/* RECON: different 33:17544 */ {
-    return m_simpleTemplate->getFireDevMax() + m_simpleTemplate->getMinDev();
+{
+    return m_simpleTemplate->getMinDev() + m_simpleTemplate->getFireDevMax();
 }
 
 void SimpleDeviationComp::setAIDeviation(float deviation)
@@ -144,10 +145,10 @@ void SimpleDeviationCompTemplate::objectDestroyed(IObject*) {}
 void SimpleDeviationCompTemplate::setTemplate(IObjectTemplate*) {}
 
 void* SimpleDeviationCompTemplate::queryImplementation(unsigned int classId)
-/* RECON: different 33:26886 */ {
-    if (classId == CID_SimpleDeviationCompTemplate || classId == CID_DeviationCompTemplate)
+{
+    if (classId == CID_SimpleDeviationCompTemplate)
         return this;
-    return 0;
+    return classId == CID_DeviationCompTemplate ? this : 0;
 }
 
  

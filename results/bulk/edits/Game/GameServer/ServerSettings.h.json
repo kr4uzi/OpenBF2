@@ -1,0 +1,17 @@
+{
+  "edits": [
+    {
+      "new": "    std::string m_serverName;\n    std::string m_configFile;\n    std::string m_password;\n    bool  m_internet;\n    int   m_bandwidthChoke;\n    int   m_maxConnectionType;\n    std::string m_welcomeMessage;\n    std::string m_serverIP;\n    int   m_serverPort;\n    bool  m_votingEnabled;\n",
+      "old": "    std::string m_serverName;        \n     \n    std::string m_serverIP;          \n    int         m_serverPort;        \n                                     \n    bool  m_internet;                \n    bool  m_allowFreeCam;            \n    bool  m_allowExternalViews;      \n    int   m_maxPlayers;              \n     \n     \n     \n    int   m_endDelay;                \n    float m_spawnTime;               \n    float m_manDownTime;             \n    int   m_ticketRatio;             \n    int   m_roundsPerMap;            \n\n     \n     \n    int   m_soldierFriendlyFire;         \n    int   m_vehicleFriendlyFire;         \n    int   m_soldierSplashFriendlyFire;   \n    int   m_vehicleSplashFriendlyFire;   \n\n    bool  m_ranked;                  \n    int   m_numReservedSlots;        \n    bool  m_friendlyFireWithMines;   \n    bool  m_noVehicles;              \n\n     \n     \n    std::string m_configFile;             \n                                          \n                                          \n     \n    std::string m_password;               \n     \n    int   m_bandwidthChoke;               \n     \n     \n    int   m_maxConnectionType;            \n    std::string m_welcomeMessage;         \n     \n    bool  m_votingEnabled;                \n"
+    },
+    {
+      "new": "    bool  m_allowFreeCam;\n    bool  m_allowExternalViews;\n    bool  m_allowNoseCam;\n    bool  m_hitIndicator;\n    int   m_maxPlayers;\n    int   m_playersNeededToStart;\n    float m_notEnoughPlayersRestartDelay;\n    int   m_startDelay;\n    int   m_endDelay;\n    float m_spawnTime;\n    float m_manDownTime;\n    int   m_ticketRatio;\n    int   m_roundsPerMap;\n    int   m_timeLimit;\n    int   m_scoreLimit;\n    int   m_soldierFriendlyFire;\n    int   m_vehicleFriendlyFire;\n    int   m_soldierSplashFriendlyFire;\n    int   m_vehicleSplashFriendlyFire;\n    char  m_gap90[8];\n",
+      "old": "    bool  m_allowNoseCam;                 \n    bool  m_hitIndicator;                 \n     \n     \n    int   m_playersNeededToStart;         \n    float m_notEnoughPlayersRestartDelay; \n    int   m_startDelay;                   \n     \n     \n    int   m_timeLimit;                    \n    int   m_scoreLimit;                   \n     \n    char  m_gap90[8];                     \n"
+    },
+    {
+      "new": "    bool  m_punkBuster;\n    bool  m_ranked;\n    bool  m_useGlobalRank;\n    bool  m_useGlobalUnlocks;\n    int   m_endOfRoundDelay;\n    int   m_numReservedSlots;\n    bool  m_friendlyFireWithMines;\n    bool  m_noVehicles;\n",
+      "old": "    bool  m_punkBuster;                   \n     \n    bool  m_useGlobalRank;                \n    bool  m_useGlobalUnlocks;             \n    int   m_endOfRoundDelay;              \n"
+    }
+  ],
+  "version": 1
+}

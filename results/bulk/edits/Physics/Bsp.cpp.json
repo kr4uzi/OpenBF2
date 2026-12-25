@@ -19,6 +19,106 @@
     {
       "new": "    const float x0=s_legacyP0->x-planePoint.x,y0=s_legacyP0->y-planePoint.y,z0=s_legacyP0->z-planePoint.z;\n    const float x1=s_legacyP1->x-planePoint.x,y1=s_legacyP1->y-planePoint.y,z1=s_legacyP1->z-planePoint.z;\n    const int first=!(0>y0*planeNormal.y+x0*planeNormal.x+z0*planeNormal.z)+1;\n    const int second=!(0>y1*planeNormal.y+x1*planeNormal.x+z1*planeNormal.z)+1;\n",
       "old": "    const auto side=[&](const Vec3& p) {\n        const float x=(((p.x))-((planePoint.x))),y=(((p.y))-((planePoint.y))),z=(((p.z))-((planePoint.z)));\n        ((float)(x)); ((float)(y)); ((float)(z));\n        return !(((0))>(((((((y)*((planeNormal.y))))+(((x)*((planeNormal.x))))))+(((z)*((planeNormal.z)))))));\n    };\n    const int first=side(*s_legacyP0)+1,second=side(*s_legacyP1)+1;\n"
+    },
+    {
+      "new": "",
+      "old": "std::vector<const BspNode::Face*>* s_legacyResult = 0;\nconst Vec3* s_legacyP0     = 0;\nVec3        s_legacyDir( 0.0f, 0.0f, 0.0f );          \nconst Vec3* s_legacyP1     = 0;\nfloat       s_legacyRadius = 0.0f;\nint         s_legacyStamp  = 0;                             \n"
+    },
+    {
+      "new": "int Bsp::m_totalCheckedFaces = 0;\nstd::vector<const BspNode::Face*>* Bsp::m_argFaces = 0;\nconst Vec3* Bsp::m_argPosition = 0;\nVec3 Bsp::m_argDirection(0.0f, 0.0f, 0.0f);\nconst Vec3* Bsp::m_argPositionAndDirection = 0;\nfloat Bsp::m_argRadius = 0.0f;\nint globalCheckCounter = 0;\n",
+      "old": "int Bsp::m_totalCheckedFaces = 0;                           \n"
+    },
+    {
+      "new": "            Face* f = faces[i];\n            if (f->lastQueryStamp == globalCheckCounter)\n                continue;\n            f->lastQueryStamp = globalCheckCounter;\n",
+      "old": "            Face* f = faces[i];\n            if (f->lastQueryStamp == s_legacyStamp)\n                continue;\n            f->lastQueryStamp = s_legacyStamp;\n"
+    },
+    {
+      "new": "            const float dot=(((((((Bsp::m_argDirection.y))*((f->normal.y))))+((((Bsp::m_argDirection.x))*((f->normal.x))))))+((((Bsp::m_argDirection.z))*((f->normal.z)))));\n",
+      "old": "            const float dot=(((((((s_legacyDir.y))*((f->normal.y))))+((((s_legacyDir.x))*((f->normal.x))))))+((((s_legacyDir.z))*((f->normal.z)))));\n"
+    },
+    {
+      "new": "                if (frontFaces!=((dot)>((0)))) Bsp::m_argFaces->push_back(f);\n",
+      "old": "                if (frontFaces!=((dot)>((0)))) s_legacyResult->push_back(f);\n"
+    },
+    {
+      "new": "            const float dot = Bsp::m_argDirection.y * f->normal.y + Bsp::m_argDirection.x * f->normal.x\n                            + Bsp::m_argDirection.z * f->normal.z;\n            if (dot != 0.0f && frontFaces != (dot > 0.0f))\n                Bsp::m_argFaces->push_back(f);\n",
+      "old": "            const float dot = s_legacyDir.y * f->normal.y + s_legacyDir.x * f->normal.x\n                            + s_legacyDir.z * f->normal.z;\n            if (dot != 0.0f && frontFaces != (dot > 0.0f))\n                s_legacyResult->push_back(f);\n"
+    },
+    {
+      "new": "    const Vec3* p0=Bsp::m_argPosition;\n    const Vec3* p1=Bsp::m_argPositionAndDirection;\n    const float x0=p0->x-planePoint.x,y0=p0->y-planePoint.y,z0=p0->z-planePoint.z;\n    const float x1=p1->x-planePoint.x,y1=p1->y-planePoint.y,z1=p1->z-planePoint.z;\n",
+      "old": "    const float x0=s_legacyP0->x-planePoint.x,y0=s_legacyP0->y-planePoint.y,z0=s_legacyP0->z-planePoint.z;\n    const float x1=s_legacyP1->x-planePoint.x,y1=s_legacyP1->y-planePoint.y,z1=s_legacyP1->z-planePoint.z;\n"
+    },
+    {
+      "new": "    const Vec3* p0 = Bsp::m_argPosition;\n    const Vec3* p1 = Bsp::m_argPositionAndDirection;\n    const float s0 = (p0->y - planePoint.y) * planeNormal.y\n                   + (p0->x - planePoint.x) * planeNormal.x\n                   + (p0->z - planePoint.z) * planeNormal.z;\n    const float s1 = (p1->y - planePoint.y) * planeNormal.y\n                   + (p1->x - planePoint.x) * planeNormal.x\n                   + (p1->z - planePoint.z) * planeNormal.z;\n    int sides = 3;\n",
+      "old": "    const float s0 = (s_legacyP0->y - planePoint.y) * planeNormal.y\n                   + (s_legacyP0->x - planePoint.x) * planeNormal.x\n                   + (s_legacyP0->z - planePoint.z) * planeNormal.z;\n    const float s1 = (s_legacyP1->y - planePoint.y) * planeNormal.y\n                   + (s_legacyP1->x - planePoint.x) * planeNormal.x\n                   + (s_legacyP1->z - planePoint.z) * planeNormal.z;\n    int sides = 3;\n"
+    },
+    {
+      "new": "bool BspNode::getCollidingFacesInsideCapsule() const\n{\n    if (faceCount)\n    {\n        for (unsigned int i = 0; i < static_cast<unsigned int>(faceCount); ++i)\n        {\n            Face* face = faces[i];\n            if (face->lastQueryStamp == globalCheckCounter)\n                continue;\n            face->lastQueryStamp = globalCheckCounter;\n",
+      "old": "bool BspNode::getCollidingFacesInsideCapsule() const\n{\n    if (faceCount)\n    {\n        for (unsigned int i = 0; i < static_cast<unsigned int>(faceCount); ++i)\n        {\n            Face* face = faces[i];\n            if (face->lastQueryStamp == s_legacyStamp)\n                continue;\n            face->lastQueryStamp = s_legacyStamp;\n"
+    },
+    {
+      "new": "            if (!((dot(response_arithmetic::load(Bsp::m_argDirection),response_arithmetic::load(face->normal)))>=((0))))\n                Bsp::m_argFaces->push_back(face);\n#else\n            const float dot = Bsp::m_argDirection.y * face->normal.y + Bsp::m_argDirection.x * face->normal.x\n                            + Bsp::m_argDirection.z * face->normal.z;\n            if (dot < 0.0f)\n                Bsp::m_argFaces->push_back(face);\n",
+      "old": "            if (!((dot(response_arithmetic::load(s_legacyDir),response_arithmetic::load(face->normal)))>=((0))))\n                s_legacyResult->push_back(face);\n#else\n            const float dot = s_legacyDir.y * face->normal.y + s_legacyDir.x * face->normal.x\n                            + s_legacyDir.z * face->normal.z;\n            if (dot < 0.0f)\n                s_legacyResult->push_back(face);\n"
+    },
+    {
+      "new": "    const Vector first=difference(*Bsp::m_argPosition,planePoint),second=difference(*Bsp::m_argPositionAndDirection,planePoint);\n",
+      "old": "    const Vector first=difference(*s_legacyP0,planePoint),second=difference(*s_legacyP1,planePoint);\n"
+    },
+    {
+      "new": "    const bool overlaps=(((Bsp::m_argRadius))>=((std::fabs(((float)(s0)))))) ||\n        (((Bsp::m_argRadius))>=(fabsf(s1)));\n",
+      "old": "    const bool overlaps=(((s_legacyRadius))>=((std::fabs(((float)(s0)))))) ||\n        (((s_legacyRadius))>=(fabsf(s1)));\n"
+    },
+    {
+      "new": "    const Vec3* p0 = Bsp::m_argPosition;\n    const Vec3* p1 = Bsp::m_argPositionAndDirection;\n    const float s0 = (p0->y - planePoint.y) * planeNormal.y\n                   + (p0->x - planePoint.x) * planeNormal.x\n                   + (p0->z - planePoint.z) * planeNormal.z;\n    const float s1 = (p1->y - planePoint.y) * planeNormal.y\n                   + (p1->x - planePoint.x) * planeNormal.x\n                   + (p1->z - planePoint.z) * planeNormal.z;\n    if (std::fabs(s0) <= Bsp::m_argRadius || std::fabs(s1) <= Bsp::m_argRadius)\n",
+      "old": "    const float s0 = (s_legacyP0->y - planePoint.y) * planeNormal.y\n                   + (s_legacyP0->x - planePoint.x) * planeNormal.x\n                   + (s_legacyP0->z - planePoint.z) * planeNormal.z;\n    const float s1 = (s_legacyP1->y - planePoint.y) * planeNormal.y\n                   + (s_legacyP1->x - planePoint.x) * planeNormal.x\n                   + (s_legacyP1->z - planePoint.z) * planeNormal.z;\n    if (std::fabs(s0) <= s_legacyRadius || std::fabs(s1) <= s_legacyRadius)\n"
+    },
+    {
+      "new": "bool BspNode::getCollidingFacesInsideSphere() const\n{\n    if (faceCount)\n    {\n        for (unsigned int i = 0; i < static_cast<unsigned int>(faceCount); ++i)\n        {\n            Face* face = faces[i];\n            if (face->lastQueryStamp == globalCheckCounter)\n                continue;\n            face->lastQueryStamp = globalCheckCounter;\n",
+      "old": "bool BspNode::getCollidingFacesInsideSphere() const\n{\n    if (faceCount)\n    {\n        for (unsigned int i = 0; i < static_cast<unsigned int>(faceCount); ++i)\n        {\n            Face* face = faces[i];\n            if (face->lastQueryStamp == s_legacyStamp)\n                continue;\n            face->lastQueryStamp = s_legacyStamp;\n"
+    },
+    {
+      "new": "            if (!((dot(response_arithmetic::load(Bsp::m_argDirection),response_arithmetic::load(face->normal)))>=((0))))\n                Bsp::m_argFaces->push_back(face);\n#else\n            const float dot = Bsp::m_argDirection.y * face->normal.y + Bsp::m_argDirection.x * face->normal.x\n                            + Bsp::m_argDirection.z * face->normal.z;\n            if (!(dot >= 0.0f))\n                Bsp::m_argFaces->push_back(face);\n#endif\n        }\n        return true;\n    }\n\n#if DEDICATED && !defined(_MSC_VER)\n",
+      "old": "            if (!((dot(response_arithmetic::load(s_legacyDir),response_arithmetic::load(face->normal)))>=((0))))\n                s_legacyResult->push_back(face);\n#else\n            const float dot = s_legacyDir.y * face->normal.y + s_legacyDir.x * face->normal.x\n                            + s_legacyDir.z * face->normal.z;\n            if (!(dot >= 0.0f))\n                s_legacyResult->push_back(face);\n#endif\n        }\n        return true;\n    }\n\n#if DEDICATED && !defined(_MSC_VER)\n"
+    },
+    {
+      "new": "    const Vector delta=difference(*Bsp::m_argPosition,planePoint);\n",
+      "old": "    const Vector delta=difference(*s_legacyP0,planePoint);\n"
+    },
+    {
+      "new": "    if (!(((Bsp::m_argRadius))>=((std::fabs(((float)(distance)))))))\n",
+      "old": "    if (!(((s_legacyRadius))>=((std::fabs(((float)(distance)))))))\n"
+    },
+    {
+      "new": "    const Vec3* p0 = Bsp::m_argPosition;\n    const float distance = (p0->y - planePoint.y) * planeNormal.y\n                         + (p0->x - planePoint.x) * planeNormal.x\n                         + (p0->z - planePoint.z) * planeNormal.z;\n    if (!(Bsp::m_argRadius >= std::fabs(distance)))\n",
+      "old": "    const float distance = (s_legacyP0->y - planePoint.y) * planeNormal.y\n                         + (s_legacyP0->x - planePoint.x) * planeNormal.x\n                         + (s_legacyP0->z - planePoint.z) * planeNormal.z;\n    if (!(s_legacyRadius >= std::fabs(distance)))\n"
+    },
+    {
+      "new": "bool BspNode::getAllFaces(bool frontFaces) const\n{\n    if (faceCount)\n    {\n        for (unsigned int i = 0; i < static_cast<unsigned int>(faceCount); ++i)\n        {\n            Face* face = faces[i];\n            if (face->lastQueryStamp == globalCheckCounter)\n                continue;\n            face->lastQueryStamp = globalCheckCounter;\n",
+      "old": "bool BspNode::getAllFaces(bool frontFaces) const\n{\n    if (faceCount)\n    {\n        for (unsigned int i = 0; i < static_cast<unsigned int>(faceCount); ++i)\n        {\n            Face* face = faces[i];\n            if (face->lastQueryStamp == s_legacyStamp)\n                continue;\n            face->lastQueryStamp = s_legacyStamp;\n"
+    },
+    {
+      "new": "            if (!((dot(response_arithmetic::load(Bsp::m_argDirection),response_arithmetic::load(face->normal)))>=((0))))\n                Bsp::m_argFaces->push_back(face);\n#else\n            const float dot = Bsp::m_argDirection.y * face->normal.y + Bsp::m_argDirection.x * face->normal.x\n                            + Bsp::m_argDirection.z * face->normal.z;\n            if (!(dot >= 0.0f))\n                Bsp::m_argFaces->push_back(face);\n#endif\n        }\n        return true;\n    }\n    bool found = false;\n",
+      "old": "            if (!((dot(response_arithmetic::load(s_legacyDir),response_arithmetic::load(face->normal)))>=((0))))\n                s_legacyResult->push_back(face);\n#else\n            const float dot = s_legacyDir.y * face->normal.y + s_legacyDir.x * face->normal.x\n                            + s_legacyDir.z * face->normal.z;\n            if (!(dot >= 0.0f))\n                s_legacyResult->push_back(face);\n#endif\n        }\n        return true;\n    }\n    bool found = false;\n"
+    },
+    {
+      "new": "Bsp::Bsp()\n    : m_flag0(0)\n{\n    m_numFaces = 0; m_numNodes = 0;\n",
+      "old": "Bsp::Bsp()\n{\n    m_flag0 = 0;\n    m_numFaces = 0; m_numNodes = 0;\n"
+    },
+    {
+      "new": "    if (bspV8)\n        return true;\n    bspV8 = new BspV8();\n    return bspV8->build(vertices, faces, a4);\n",
+      "old": "    if (bspV8)\n        return true;\n    BspV8* tree = new BspV8();\n    bspV8 = tree;\n    return tree->build(vertices, faces, a4);\n"
+    },
+    {
+      "new": "    ++globalCheckCounter;\n    m_argFaces = &out;\n    m_argPosition = &p0;\n    m_argPositionAndDirection = &p1;\n    m_argDirection = Vec3(p1.x - p0.x, p1.y - p0.y, p1.z - p0.z);\n    bspNode.getCollidingFaces(frontFaces);\n",
+      "old": "    ++s_legacyStamp;\n    s_legacyResult = &out;\n    s_legacyP0 = &p0;\n    s_legacyP1 = &p1;\n    s_legacyDir.x = p1.x - p0.x;\n    s_legacyDir.y = p1.y - p0.y;\n    s_legacyDir.z = p1.z - p0.z;\n    bspNode.getCollidingFaces(frontFaces);\n"
+    },
+    {
+      "new": "    ++globalCheckCounter;\n    m_argPosition = &p0;\n    m_argPositionAndDirection = &p1;\n    m_argFaces = &out;\n    m_argDirection.x = p1.x - p0.x;\n    m_argDirection.y = p1.y - p0.y;\n    m_argDirection.z = p1.z - p0.z;\n    m_argRadius = radius;\n",
+      "old": "    ++s_legacyStamp;\n    s_legacyP0 = &p0;\n    s_legacyP1 = &p1;\n    s_legacyResult = &out;\n    s_legacyDir.x = p1.x - p0.x;\n    s_legacyDir.y = p1.y - p0.y;\n    s_legacyDir.z = p1.z - p0.z;\n    s_legacyRadius = radius;\n"
+    },
+    {
+      "new": "    return 4 * (m_totalFaceRefs + 10 * m_numNodes + 6 * m_numFaces) + 84;\n",
+      "old": "    return 4 * (m_totalFaceRefs + 6 * m_numFaces + 10 * m_numNodes) + 84;\n"
     }
   ],
   "version": 1

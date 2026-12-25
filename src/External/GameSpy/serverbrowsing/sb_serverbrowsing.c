@@ -141,16 +141,15 @@ ServerBrowser ServerBrowserNewW(const unsigned short *queryForGamename, const un
 #endif
 
 void ServerBrowserFree(ServerBrowser sb)
-/* RECON: different 33:25923 */ {
+{
 	SBServerListCleanup(&sb->list);
 	SBEngineCleanup(&sb->engine);
-    NNFreeNegotiateList();
 	gsifree(sb);
 }
 
 //internal version that allows passing of additional options
 SBError ServerBrowserBeginUpdate2(ServerBrowser sb, SBBool async, SBBool disconnectOnComplete, const unsigned char *basicFields, int numBasicFields, const char *serverFilter, int updateOptions, int maxServers)
-/* RECON: different 33:65813 */ {
+{
 	char keyList[MAX_FIELD_LIST_LEN] = "";	
 	int listLen = 0;
 	int i;
@@ -251,7 +250,7 @@ int ServerBrowserLANSendError(ServerBrowser sb)
 #endif
 
 static SBError WaitForTriggerUpdate(ServerBrowser sb, SBBool viaMaster)
-/* RECON: different 33:5259 */ {
+{
 	SBError err = sbe_noerror;
 	//wait until info is received for the triggerIP
 	while (sb->triggerIP != 0 && err == sbe_noerror)
@@ -349,7 +348,7 @@ SBError ServerBrowserConnectToServer(ServerBrowser sb, SBServer server, SBConnec
 }
 
 SBError ServerBrowserAuxUpdateIPA(ServerBrowser sb, const char *ip, unsigned short port, SBBool viaMaster, SBBool async, SBBool fullUpdate)
-/* RECON: different 33:35192 */ {
+{
 	
 	SBError err = sbe_noerror;
 	sb->dontUpdate = SBTrue;
@@ -394,7 +393,7 @@ SBError ServerBrowserAuxUpdateIPW(ServerBrowser sb, const unsigned short *ip, un
 #endif
 
 SBError ServerBrowserAuxUpdateServer(ServerBrowser sb, SBServer server, SBBool async, SBBool fullUpdate)
-/* RECON: different 33:42862 */ {
+{
 	SBBool viaMaster;
 	SBError err = sbe_noerror;
 	SBBool usequerychallenge = (sb->list.backendgameflags & QR2_USE_QUERY_CHALLENGE) > 0 ? SBTrue:SBFalse;
@@ -641,7 +640,7 @@ void ServerBrowserDisconnect(ServerBrowser sb)
 
 // Allows the user to specify a broadcast address for LAN hosting
 void ServerBrowserLANSetLocalAddr(ServerBrowser sb, const char* theAddr)
-/* RECON: different 33:62428 */ {
+{
 	sb->list.mLanAdapterOverride = theAddr;
 }
 

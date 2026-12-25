@@ -1,0 +1,9 @@
+{
+  "edits": [
+    {
+      "new": "    virtual Parser* getParser() = 0;\n};\n",
+      "old": "    virtual Parser* getParser() = 0;\n    virtual ~Console() {}\n};\n"
+    }
+  ],
+  "version": 1
+}

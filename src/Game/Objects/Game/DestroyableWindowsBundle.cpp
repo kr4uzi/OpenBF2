@@ -26,6 +26,7 @@ namespace dice { namespace hfe {
 #if !DEDICATED
 extern IBase* g_geometryTemplateManager;
 #endif
+float DWB_DEFAULT_EFFECT_SIZES[3] = { 0.2f, 1.0f, 1.8f };
 namespace world {
 #if !DEDICATED
  
@@ -190,9 +191,9 @@ unsigned int DestroyableWindowsBundle::getNumStates() const
     return static_cast<const DestroyableWindowsBundleTemplate*>(m_template)->numWindows;
 }
 void DestroyableWindowsBundle::handleChildCollision(DestroyableWindow* child)
-/* RECON: different 33:45545 */ {
+{
     const int part = child->getGeometryPart();
-    if (part != -1) m_states &= ~(1u << (static_cast<unsigned int>(part) & 31));
+    if (part != -1) m_states &= ~(1u << part);
     updateStates(m_states);
 }
 
@@ -252,9 +253,11 @@ bool DestroyableWindowsBundleTemplate::makeScript(io::IStream* stream)
     out << "ObjectTemplate.setNumWindows " << numWindows << std::endl;
     if (!equalsIgnoreCase(effectTemplateBaseName, "e_destroyableWindow_"))
         out << "ObjectTemplate.effectTemplateBaseName " << effectTemplateBaseName << std::endl;
-    if (!(std::fabs(windowSizeVector.x - 0.2f) <= 1.1920929e-7f &&
-          std::fabs(windowSizeVector.y - 1.0f) <= 1.1920929e-7f &&
-          std::fabs(windowSizeVector.z - 1.8f) <= 1.1920929e-7f))
+    const float* sizes = &windowSizeVector.x;
+    const bool isDefault = std::fabs(DWB_DEFAULT_EFFECT_SIZES[0] - sizes[0]) <= 1.1920929e-7f &&
+                           std::fabs(DWB_DEFAULT_EFFECT_SIZES[1] - sizes[1]) <= 1.1920929e-7f &&
+                           std::fabs(DWB_DEFAULT_EFFECT_SIZES[2] - sizes[2]) <= 1.1920929e-7f;
+    if (!isDefault)
         out << "ObjectTemplate.setWindowSizeVector " << windowSizeVector.x << '/'
             << windowSizeVector.y << '/' << windowSizeVector.z << std::endl;
     const std::string text = out.str();

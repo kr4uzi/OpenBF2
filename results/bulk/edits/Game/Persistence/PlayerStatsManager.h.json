@@ -3,6 +3,14 @@
     {
       "new": "    volatile int m_refCount;\n",
       "old": "    int m_refCount;\n"
+    },
+    {
+      "new": "    virtual std::vector<PlayerStatKey>& getKeys() = 0;\n};\n",
+      "old": "    virtual std::vector<PlayerStatKey>& getKeys() = 0;\n    virtual ~IPlayerStatsManager() {}\n};\n"
+    },
+    {
+      "new": "    virtual ~PlayerStatsManager() ;\n",
+      "old": "    ~PlayerStatsManager() ;\n"
     }
   ],
   "version": 1

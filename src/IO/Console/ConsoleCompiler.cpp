@@ -24,10 +24,10 @@ ConsoleCompiler::~ConsoleCompiler()
  
 void ConsoleCompiler::setWorkingDir(const std::string& directory)
 /* RECON: different 33:17660 */ {
-    const int size = static_cast<int>(directory.size());
+    const unsigned int size = static_cast<unsigned int>(directory.size());
     m_file->write("W", 1);
-    m_file->write(size);
-    m_file->write(directory.c_str(), static_cast<unsigned int>(size));
+    m_file->write(static_cast<int>(size));
+    m_file->write(directory.c_str(), size);
 }
 
  
@@ -61,10 +61,16 @@ void ConsoleCompiler::executeCompiled()
         m_file->read(buffer, static_cast<unsigned int>(size));
         buffer[size] = '\0';
         if (tag == 'W')
-            mainConsole->setWorkingPath(std::string(buffer));
+        {
+            std::string path(buffer);
+            mainConsole->setWorkingPath(path);
+        }
         else
-            mainConsole->executeLine(std::string(buffer), Console::ignoredString_,
+        {
+            std::string line(buffer);
+            mainConsole->executeLine(line, Console::ignoredString_,
                                      false, false, false, false, false);
+        }
     }
 }
 

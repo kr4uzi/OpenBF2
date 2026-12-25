@@ -1,0 +1,17 @@
+{
+  "edits": [
+    {
+      "new": "    bool inside = false;\n    bool anyInclusion = false;\n    for (unsigned int i = 0; i < areas.size(); ++i)\n        if (!areas[i]->m_isExclusion)\n            anyInclusion = true;\n",
+      "old": "    bool anyInclusion = false;\n    bool inside = false;\n    for (unsigned int i = 0; i < areas.size(); ++i)\n        if (!areas[i]->m_isExclusion)\n            anyInclusion = true;\n"
+    },
+    {
+      "new": "        if (!area->m_isExclusion)\n        {\n            const int hit = static_cast<unsigned char>(area->m_isPolygon)\n                ? area->checkPositionPolygon(position) : area->checkPositionRect(position);\n            if (hit)\n                inside = true;\n        }\n",
+      "old": "        if (!area->m_isExclusion)\n        {\n            const bool hit = static_cast<unsigned char>(area->m_isPolygon)\n                ? area->checkPositionPolygon(position) : area->checkPositionRect(position);\n            if (hit)\n                inside = true;\n        }\n"
+    },
+    {
+      "new": "        if (area->m_isExclusion)\n        {\n            const int hit = static_cast<unsigned char>(area->m_isPolygon)\n                ? area->checkPositionPolygon(position) : area->checkPositionRect(position);\n            if (hit)\n                inside = false;\n        }\n",
+      "old": "        if (area->m_isExclusion)\n        {\n            const bool hit = static_cast<unsigned char>(area->m_isPolygon)\n                ? area->checkPositionPolygon(position) : area->checkPositionRect(position);\n            if (hit)\n                inside = false;\n        }\n"
+    }
+  ],
+  "version": 1
+}

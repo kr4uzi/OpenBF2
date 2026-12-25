@@ -114,9 +114,9 @@ typedef struct
   FILE * diskCache;
   GPIOperation * operationList;
   GPIProfileList profileList;
-  GPIPeer * peerList;
   GPICallbackData * callbackList;
   GPICallbackData * lastCallback;
+  GPIPeer * peerList;
   GPIBuffer updateproBuffer;
   GPIBuffer updateuiBuffer;
   DArray transfers;

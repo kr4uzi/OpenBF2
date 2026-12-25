@@ -23,6 +23,14 @@
     {
       "new": "        AxisSort sorter;\n        sorter.axis = axis;\n        std::sort(node.faces.begin(), node.faces.end(), sorter);\n",
       "old": "        std::sort(node.faces.begin(), node.faces.end(), AxisSort{axis});\n"
+    },
+    {
+      "new": "        for (unsigned int side = 0; side < 2; ++side) deleteNode(node->children[side]);\n",
+      "old": "        for (int side = 0; side < 2; ++side) deleteNode(node->children[side]);\n"
+    },
+    {
+      "new": "    if (!clipTriToAABB(polygon, &count, triangle, bounds.mins, bounds.maxs))\n        return false;\n    output->fitPointSet(polygon, count);\n    return true;\n",
+      "old": "    const bool intersects = clipTriToAABB(polygon, &count, triangle, bounds.mins, bounds.maxs);\n    if (intersects) output->fitPointSet(polygon, count);\n    return intersects;\n"
     }
   ],
   "version": 1

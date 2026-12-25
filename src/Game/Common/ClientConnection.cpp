@@ -248,7 +248,7 @@ const char* ClientConnection::initChallengeString(const char* fixed)
     }
     return m_challengeString;
 }
-world::IPlayer*   ClientConnection::getPlayer()           /* RECON: different 33:35799 */ { return m_player; }
+world::IPlayer*   ClientConnection::getPlayer()           { return m_player; }
 int  ClientConnection::getDemoMode() const                { return m_demoMode; }
 bool ClientConnection::getContentValid() const            { return m_contentValid; }
 void ClientConnection::setContentValid(bool valid)        { m_contentValid = valid; }
@@ -265,7 +265,7 @@ bool ClientConnection::getIsRecordingConnection() const { return false; }
  
  
 void ClientConnection::setPlayer(world::IPlayer* player)
-/* RECON: different 33:59428 */ {
+{
     m_player = player;
     if (m_playerActionManager)
         m_playerActionManager->setPlayer(player);
@@ -297,14 +297,14 @@ void ClientConnection::setConnectionId(int connectionId)
 
  
 void ClientConnection::newPacket(int sizeBytes)
-/* RECON: different 33:55128 */ {
+{
     m_bitStream->clear();                                 
     m_bitStream->setWriteMode();                          
 
      
      
     const unsigned int limitBits = static_cast<unsigned int>(sizeBytes) * 8;
-    if (m_bitStream->m_bitLimit != limitBits)             
+    if (limitBits != m_bitStream->m_bitLimit)             
         m_bitStream->m_bitLimit = limitBits;
 }
 

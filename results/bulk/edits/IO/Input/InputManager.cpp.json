@@ -1,0 +1,17 @@
+{
+  "edits": [
+    {
+      "new": "    InputFilterNode* node = new InputFilterNode;\n    node->next = 0;\n    node->filter = filter;\n",
+      "old": "    InputFilterNode* node = new InputFilterNode;\n    node->filter = filter;\n    node->next = 0;\n"
+    },
+    {
+      "new": "        Debug(DebugTypeError, \"IO/Input/InputManager.cpp\", 247) << \"no buffer\";\n",
+      "old": "        Debug(DebugTypeError, \"IO/Input/InputManager.cpp\", 247, \"\") << \"no buffer\";\n"
+    },
+    {
+      "new": "    return hasFocus ? deviceManager()->activateDevices(deviceMask)\n                    : deviceManager()->deActivateDevices(deviceMask);\n",
+      "old": "    if (hasFocus)\n        return deviceManager()->activateDevices(deviceMask);         \n\n    return deviceManager()->deActivateDevices(deviceMask);           \n"
+    }
+  ],
+  "version": 1
+}

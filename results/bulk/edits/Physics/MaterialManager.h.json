@@ -3,6 +3,26 @@
     {
       "new": "      volatile int m_refCount;                        \n",
       "old": "      int m_refCount;                        \n"
+    },
+    {
+      "new": "",
+      "old": "      int m_unknown10;     \n\n"
+    },
+    {
+      "new": "class IMMCell;\nclass IMaterial;\nclass Material;\n",
+      "old": "class IMMCell;\nclass Material;\n"
+    },
+    {
+      "new": "class IMaterialManager : public IBase\n{\n};\n",
+      "old": "class IMaterialManager : public IBase\n{\nprotected:\n    ~IMaterialManager() {}\n};\n"
+    },
+    {
+      "new": "    virtual const std::map<unsigned int, IMaterial*>& getMaterialMap();\n",
+      "old": "    virtual const std::map<unsigned int, Material*>& getMaterialMap();   \n"
+    },
+    {
+      "new": "      std::map<unsigned int, IMaterial*> m_materials;\n",
+      "old": "      std::map<unsigned int, Material*> m_materials;    \n"
     }
   ],
   "version": 1

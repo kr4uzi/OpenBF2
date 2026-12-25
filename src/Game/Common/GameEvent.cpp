@@ -18,7 +18,7 @@ namespace hfe {
 
 namespace world { extern PlayerManager* playerManager; }     
 
-const int GEPostRemote = 11;         
+int GEPostRemote = 11;
 
  
 GameEvent::GameEvent()
@@ -31,7 +31,7 @@ GameEvent::GameEvent()
 void GameEvent::executeClient()       /* RECON: different 33:57451 */ {}
 bool GameEvent::executeServer(int)    { return true; }
 
-void  GameEvent::addRef()                       /* RECON: different 33:29132 */ { ++m_refCount; }
+void  GameEvent::addRef()                       { m_refCount = m_refCount + 1; }
 int   GameEvent::getRef()                       { return m_refCount; }
 int   GameEvent::release()
 /* RECON: different 33:64553 */ {
@@ -66,26 +66,25 @@ PostRemoteEvent::PostRemoteEvent(EventCategory category, unsigned int eventId, i
     bool isLocal = false;
     if (player && player->getId() == playerId)   
         isLocal = true;
-    ConstructorHelper(category, eventId, isLocal, payload, payloadBitSize);
+    ConstructorHelper(category, eventId, isLocal, payload, payloadBitSize, f);
 }
 
  
 PostRemoteEvent::PostRemoteEvent(EventCategory category, unsigned int eventId, bool isLocal,
                                  void* payload, unsigned int payloadBitSize, float f)
-/* RECON: different 33:43561 33:44515 */ {
-    m_eventCategory  = (int)category;               
-    m_field4C        = f;                           
-    m_eventId        = eventId;                     
-    m_payloadBitSize = (unsigned char)payloadBitSize;    
-    m_unknown50      = 0;                           
-    ConstructorHelper(category, eventId, isLocal, payload, payloadBitSize);
+{
+    m_eventCategory  = (int)category;
+    m_eventId        = eventId;
+    m_field4C        = f;
+    m_payloadBitSize = (unsigned char)payloadBitSize;
+    ConstructorHelper(category, eventId, isLocal, payload, payloadBitSize, f);
 }
 
  
  
 void PostRemoteEvent::ConstructorHelper(EventCategory, unsigned int, bool isLocal,
-                                        void* payload, unsigned int payloadBitSize)
-/* RECON: unverified */ {
+                                        void* payload, unsigned int payloadBitSize, float)
+{
     if (payload)
         memcpy(m_payload, payload, payloadBitSize);
     if (isLocal)
@@ -94,8 +93,9 @@ void PostRemoteEvent::ConstructorHelper(EventCategory, unsigned int, bool isLoca
 
  
  
+StaticRemoteEvent* PostRemoteEvent::m_event = new StaticRemoteEvent();
+
 namespace {
-StaticRemoteEvent* g_staticRemoteEvent = new StaticRemoteEvent();    
 
 inline EventNode* remoteEventNodeFor(PostRemoteEvent* event, unsigned int eventId, void* payload,
                                      float delay, int connectionId)
@@ -104,7 +104,7 @@ inline EventNode* remoteEventNodeFor(PostRemoteEvent* event, unsigned int eventI
     if (delay > 0.0f)
         node = new RemoteEvent();                   
     else
-        node = g_staticRemoteEvent;                 
+        node = PostRemoteEvent::m_event;
     node->m_id           = eventId;                 
     node->m_data         = payload;                 
     node->m_connectionId = connectionId;            
@@ -124,7 +124,7 @@ PostRemoteEvent::PostRemoteEvent()
     std::memset(m_payload, 0, sizeof(m_payload));
 }
 
-int  PostRemoteEvent::getType() const /* RECON: different 33:26782 */ { return GEPostRemote; }
+int  PostRemoteEvent::getType() const { return GEPostRemote; }
 void PostRemoteEvent::logInfo(bool, int) {}
 
 void PostRemoteEvent::executeClient()
@@ -141,22 +141,19 @@ bool PostRemoteEvent::executeServer(int connectionId)
 }
 
 void PostRemoteEvent::eventReceivedByRemote(void* arg)
-/* RECON: different 33:37024 */ {
+/* RECON: unverified 33:37024 */ {
     const int connectionId = *static_cast<int*>(arg);
     if (m_eventCategory == 6 && m_eventId == 20)                                        
     {
-        g_staticRemoteEvent->m_id           = 20;                                       
-        g_staticRemoteEvent->m_connectionId = connectionId;                             
-        g_staticRemoteEvent->m_data         = m_payload;                                
-        eventManager->postEvent(static_cast<EventCategory>(m_eventCategory), g_staticRemoteEvent, 0.0f);
+        m_event->m_id           = 20;
+        m_event->m_connectionId = connectionId;
+        m_event->m_data         = m_payload;
+        eventManager->postEvent(static_cast<EventCategory>(m_eventCategory), m_event, 0.0f);
     }
 }
 
 
-namespace {
- 
-const std::string g_unknownEventName("Unknown event");
-}  
+const std::string UnknownEventName("Unknown event");
 
  
 GameEventRegistry* gameEventRegistry = new GameEventRegistry();
@@ -193,11 +190,11 @@ GameEventRegistry::GameEventRegistry()
  
  
 GameEventRegistry::~GameEventRegistry()
-/* RECON: different 33:25721 33:44592 33:49824 */ {
+{
 }
 
 void GameEventRegistry::addRef()
-/* RECON: different 33:51703 */ {
+{
     ++m_refCount;
 }
 
@@ -208,7 +205,7 @@ int GameEventRegistry::getRef()
 
 int GameEventRegistry::release()
 {
-    const int refs = --m_refCount;
+    int refs = m_refCount; --refs; m_refCount = refs;
     if (refs == 0)
         delete this;
     return refs;
@@ -257,11 +254,11 @@ IGameEventMaker* GameEventRegistry::getEventMaker(unsigned int id) const
  
  
 const std::string& GameEventRegistry::getEventName(unsigned int id) const
-/* RECON: different 33:46453 */ {
+/* RECON: unverified 33:46453 */ {
     std::map<unsigned int, std::string>::const_iterator it = m_eventNames.find(id);
-    if (it == m_eventNames.end())
-        return g_unknownEventName;
-    return it->second;
+    if (it != m_eventNames.end())
+        return it->second;
+    return UnknownEventName;
 }
 
 

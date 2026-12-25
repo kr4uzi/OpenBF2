@@ -110,13 +110,13 @@ CollisionManager::CollisionManager()
 
     if (!eventManager->registerEventHandler(ECPhysics, this, 0))
     {
-        Debug(DEBUGTYPE_6, "Physics/CollisionManager.cpp", 91, "")
+        Debug(DEBUGTYPE_6, "Physics/CollisionManager.cpp", 91)
             << "Failed to register CollisionManager as event handler for ECPhysics.";
     }
 
     if (!eventManager->registerEventHandler(ECCore, this, 0))
     {
-        Debug(DEBUGTYPE_6, "Physics/CollisionManager.cpp", 95, "")
+        Debug(DEBUGTYPE_6, "Physics/CollisionManager.cpp", 95)
             << "Failed to register CollisionManager as event handler for ECCore.";
     }
 }
@@ -432,9 +432,9 @@ void CollisionManager::drawDebugCollisionMeshes()
         return;
 
     Vec3 centre( 0.0f, 0.0f, 0.0f );
-    IObject* excludedVehicle = 0;
 
     IBase* const base = classManager->getSingleton(std::string("PlayerManager"));
+    IObject* excludedVehicle = 0;
     if (base)
     {
         PlayerManager* const manager =
@@ -449,9 +449,7 @@ void CollisionManager::drawDebugCollisionMeshes()
             if (camera)
             {
                 const Mat4& transform = camera->getTransformation(0.0f);
-                centre.x = transform.m[12];
-                centre.y = transform.m[13];
-                centre.z = transform.m[14];
+                centre = *reinterpret_cast<const Vec3*>(&transform.m[12]);
             }
         }
     }

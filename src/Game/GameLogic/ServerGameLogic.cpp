@@ -319,12 +319,12 @@ bool ServerGameLogic::getPause() const
 
  
 void ServerGameLogic::setOutputPlayerStats(bool output)
-/* RECON: different 33:10767 */ {
+{
     m_outputPlayerStats = output;
 }
 
 bool ServerGameLogic::getOutputPlayerStats()
-/* RECON: different 33:67664 */ {
+{
     return m_outputPlayerStats;
 }
 
@@ -911,7 +911,7 @@ void ServerGameLogic::uFirstPreGame()
 }
 
 void ServerGameLogic::uFirstPlaying()
-/* RECON: different 33:62021 */ {
+{
     m_firstPlaying = false;                                                     
 }
 
@@ -1007,7 +1007,7 @@ void ServerGameLogic::setNextLevel(int index)
 }
 
 int ServerGameLogic::calcNextMapIndex() const
-/* RECON: different 33:46621 */ {
+/* RECON: unverified 33:46621 */ {
     int next = m_currentLevel + 1;
     if (m_nextLevel >= 0)
         next = m_nextLevel;
@@ -1051,12 +1051,12 @@ void ServerGameLogic::endGame(unsigned int winnerTeam, int victoryType)
  
  
 TicketHistory& ServerGameLogic::getTicketHistory()
-/* RECON: different 33:25663 */ {
+{
     return m_ticketHistory;                                                               
 }
 
 void ServerGameLogic::setTicketHistory(const TicketHistory& history)
-/* RECON: different 33:52714 */ {
+{
     m_ticketHistory = history;                                                            
 }
 
@@ -1179,7 +1179,7 @@ void ServerGameLogic::createObject(std::string name)
 
  
 int ServerGameLogic::getCurrentLevel() const
-/* RECON: different 33:42775 */ {
+{
     return m_currentLevel;                                
 }
 
@@ -2353,14 +2353,14 @@ void ServerGameLogic::spawnPlayer(world::IPlayer* playerArg, std::pair<Vec3, Vec
 }
 
  
-void ServerGameLogic::addRef()                /* RECON: different 33:27466 */ { ++m_refCount; }           
+void ServerGameLogic::addRef()                { ++m_refCount; }           
 
-int ServerGameLogic::getRef()                 /* RECON: different 33:68300 */ { return m_refCount; }
+int ServerGameLogic::getRef()                 { return m_refCount; }
 
  
  
 int ServerGameLogic::release()
-/* RECON: different 33:54051 */ {
+{
     int r = m_refCount; --r; m_refCount = r;                        
     if (r == 0 && this)                                
         delete this;                                   
@@ -2429,7 +2429,7 @@ unsigned int ServerGameLogic::getNumberOfTickets(unsigned int team) const
 
  
 void ServerGameLogic::setDefaultNumberOfTickets(unsigned int team, unsigned int tickets)
-/* RECON: different 33:18608 */ {
+{
     if (team - 1 <= 1)
         m_defaultNumberOfTickets[team - 1] = tickets;
 }
@@ -2491,7 +2491,7 @@ unsigned int ServerGameLogic::getDefaultNumberOfTickets(unsigned int team)
  
  
 void ServerGameLogic::setTicketChangePerSecond(unsigned int team, float rate)
-/* RECON: different 33:36064 */ {
+/* RECON: unverified 33:36064 */ {
     if (team - 1 <= 1)
     {
         m_ticketChangePerSecond[team - 1] = rate;
@@ -2502,7 +2502,7 @@ void ServerGameLogic::setTicketChangePerSecond(unsigned int team, float rate)
 
  
 float ServerGameLogic::getTicketChangePerSecond(unsigned int team)
-/* RECON: different 33:57201 */ {
+{
     if (team - 1 > 1)
         return -1.0f;
     return m_ticketChangePerSecond[team - 1];
@@ -2533,13 +2533,13 @@ int ServerGameLogic::getTicketState(unsigned int team)
  
  
 void ServerGameLogic::setTicketLimit(unsigned int team, int id, int limit)
-/* RECON: different 33:28382 */ {
+{
     if (team - 1 <= 1)
         m_ticketLimits[team - 1].insert(std::make_pair(id, limit));
 }
 
 int ServerGameLogic::getTicketLimit(unsigned int team, int key)
-/* RECON: different 33:48703 */ {
+{
     if (team - 1 > 1)
         return -1;
     std::map<int, int>::const_iterator it = m_ticketLimits[team - 1].find(key);
@@ -2550,13 +2550,13 @@ int ServerGameLogic::getTicketLimit(unsigned int team, int key)
 
  
 void ServerGameLogic::setTicketLossPerMin(unsigned int team, float rate)
-/* RECON: different 33:34325 */ {
+{
     if (team - 1 <= 1)
         m_ticketLossPerMin[team - 1] = rate;
 }
 
 float ServerGameLogic::getTicketLossPerMin(unsigned int team)
-/* RECON: different 33:54912 */ {
+{
     if (team - 1 > 1)
         return -1.0f;
     return m_ticketLossPerMin[team - 1];
@@ -2564,12 +2564,12 @@ float ServerGameLogic::getTicketLossPerMin(unsigned int team)
 
  
 float ServerGameLogic::getTicketLossAtEndPerMin()
-/* RECON: different 33:46527 */ {
+{
     return m_ticketLossAtEndPerMin;
 }
 
 void ServerGameLogic::setTicketLossAtEndPerMin(float rate)
-/* RECON: different 33:25641 */ {
+{
     m_ticketLossAtEndPerMin = rate;
 }
 
@@ -2610,8 +2610,9 @@ void ServerGameLogic::setUnlockAll(bool enabled)
         for (std::list<world::IPlayer*>::const_iterator it = players.begin();
              it != players.end(); ++it)
         {
+            world::IPlayer* player = *it;
             std::map<int, int> unlocks[2];
-            setUnlocks(*it, unlocks);
+            setUnlocks(player, unlocks);
         }
     }
 }
@@ -3076,18 +3077,18 @@ void ServerGameLogic::handleCollision(world::IObject* other, world::IObject* sel
 }
 
  
-void  ServerGameLogic::setHitIndicationThreshold(float v) /* RECON: different 33:39373 */ { m_hitIndicationThreshold = v; }
-float ServerGameLogic::getHitIndicationThreshold()        /* RECON: different 33:56360 */ { return m_hitIndicationThreshold; }
+void  ServerGameLogic::setHitIndicationThreshold(float v) { m_hitIndicationThreshold = v; }
+float ServerGameLogic::getHitIndicationThreshold()        { return m_hitIndicationThreshold; }
 
  
  
 void ServerGameLogic::setDefaultTimeToNextAIWave(float value)
-/* RECON: different 33:64530 */ {
+{
     m_defaultTimeToNextAIWave = value;
 }
 
 float ServerGameLogic::getDefaultTimeToNextAIWave()
-/* RECON: different 33:56051 */ {
+{
     return m_defaultTimeToNextAIWave;
 }
 
@@ -3474,7 +3475,7 @@ int ServerGameLogic::_destroyPlayer(world::IPlayer* player)
  
  
 void ServerGameLogic::triggerSpecialGameEvent(SpecialGameEventType type, void* payload)
-/* RECON: different 33:24291 */ {
+/* RECON: unverified 33:24291 */ {
     if (type == SGE_HitIndicator && payload)
     {
         if (serverSettings->m_hitIndicator)                                    

@@ -90,51 +90,16 @@ public:
      
      
      
-    std::string m_serverName;        
-     
-    std::string m_serverIP;          
-    int         m_serverPort;        
-                                     
-    bool  m_internet;                
-    bool  m_allowFreeCam;            
-    bool  m_allowExternalViews;      
-    int   m_maxPlayers;              
-     
-     
-     
-    int   m_endDelay;                
-    float m_spawnTime;               
-    float m_manDownTime;             
-    int   m_ticketRatio;             
-    int   m_roundsPerMap;            
-
-     
-     
-    int   m_soldierFriendlyFire;         
-    int   m_vehicleFriendlyFire;         
-    int   m_soldierSplashFriendlyFire;   
-    int   m_vehicleSplashFriendlyFire;   
-
-    bool  m_ranked;                  
-    int   m_numReservedSlots;        
-    bool  m_friendlyFireWithMines;   
-    bool  m_noVehicles;              
-
-     
-     
-    std::string m_configFile;             
-                                          
-                                          
-     
-    std::string m_password;               
-     
-    int   m_bandwidthChoke;               
-     
-     
-    int   m_maxConnectionType;            
-    std::string m_welcomeMessage;         
-     
-    bool  m_votingEnabled;                
+    std::string m_serverName;
+    std::string m_configFile;
+    std::string m_password;
+    bool  m_internet;
+    int   m_bandwidthChoke;
+    int   m_maxConnectionType;
+    std::string m_welcomeMessage;
+    std::string m_serverIP;
+    int   m_serverPort;
+    bool  m_votingEnabled;
     int   m_voteTime;                     
     int   m_minPlayersForVoting;          
     bool  m_teamVoteOnly;                 
@@ -150,19 +115,26 @@ public:
      
     std::string m_voipSharedPassword;     
      
-    bool  m_allowNoseCam;                 
-    bool  m_hitIndicator;                 
-     
-     
-    int   m_playersNeededToStart;         
-    float m_notEnoughPlayersRestartDelay; 
-    int   m_startDelay;                   
-     
-     
-    int   m_timeLimit;                    
-    int   m_scoreLimit;                   
-     
-    char  m_gap90[8];                     
+    bool  m_allowFreeCam;
+    bool  m_allowExternalViews;
+    bool  m_allowNoseCam;
+    bool  m_hitIndicator;
+    int   m_maxPlayers;
+    int   m_playersNeededToStart;
+    float m_notEnoughPlayersRestartDelay;
+    int   m_startDelay;
+    int   m_endDelay;
+    float m_spawnTime;
+    float m_manDownTime;
+    int   m_ticketRatio;
+    int   m_roundsPerMap;
+    int   m_timeLimit;
+    int   m_scoreLimit;
+    int   m_soldierFriendlyFire;
+    int   m_vehicleFriendlyFire;
+    int   m_soldierSplashFriendlyFire;
+    int   m_vehicleSplashFriendlyFire;
+    char  m_gap90[8];
                                           
     bool  m_tkPunishEnabled;              
     int   m_tkNumPunishToKick;            
@@ -191,11 +163,14 @@ public:
     int   m_radioMaxSpamFlagCount;        
     int   m_radioBlockedDuration;         
      
-    bool  m_punkBuster;                   
-     
-    bool  m_useGlobalRank;                
-    bool  m_useGlobalUnlocks;             
-    int   m_endOfRoundDelay;              
+    bool  m_punkBuster;
+    bool  m_ranked;
+    bool  m_useGlobalRank;
+    bool  m_useGlobalUnlocks;
+    int   m_endOfRoundDelay;
+    int   m_numReservedSlots;
+    bool  m_friendlyFireWithMines;
+    bool  m_noVehicles;
      
 };
 

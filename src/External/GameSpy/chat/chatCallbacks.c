@@ -1552,6 +1552,7 @@ static void ciCallCallback(CHAT chat, ciCallbackData * data)
 	ciFreeCallbackData(data);
 }
 
+#line 1523
 void ciCallCallbacks(CHAT chat, int ID)
 /* RECON: different 33:57032 */ {
 	ciCallbackData * data;

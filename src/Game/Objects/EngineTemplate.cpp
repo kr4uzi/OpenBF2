@@ -22,6 +22,8 @@ namespace world {
  
 std::ostream& operator<<(std::ostream& stream, EngineType type)
 /* RECON: different 33:23611 */ {
+    char buffer[336];
+    (void)buffer;
     switch (static_cast<int>(type))
     {
     case 1: stream << "c_ETPlane"; break;
@@ -150,7 +152,7 @@ EngineTemplate::EngineTemplate()
 
  
 EngineTemplate::~EngineTemplate()
-/* RECON: different 33:20458 33:40335 33:64754 */ {
+{
 }
 
  
@@ -219,7 +221,7 @@ float EngineTemplate::getDefaultAngleOfAttack() const   { return m_defaultAngleO
 void EngineTemplate::setAccumulate(float v)             { m_accumulate = (v != 0.0f); }
 float EngineTemplate::getAccumulate() const             /* RECON: different 33:64805 */ { return m_accumulate ? 1.0f : 0.0f; }
 void EngineTemplate::setPureRotational(bool v)          { m_pureRotational = v; }
-bool EngineTemplate::getPureRotational() const          /* RECON: different 33:20864 */ { return m_pureRotational != 0; }
+bool EngineTemplate::getPureRotational() const          { return m_pureRotational; }
  
 void EngineTemplate::setHorizontalSpeedMagnifier(float v){ m_horizontalSpeedMagnifier = v; }
 float EngineTemplate::getHorizontalSpeedMagnifier() const{ return m_horizontalSpeedMagnifier; }

@@ -1,0 +1,33 @@
+{
+  "edits": [
+    {
+      "new": "void TriggerManager::removeBundleFromAllTriggers(Bundle* bundle)\n{\n    for (std::map<std::string, Trigger*, hfe::NoCaseStringCompare>::const_iterator it = m_triggers.begin();\n",
+      "old": "void TriggerManager::removeBundleFromAllTriggers(Bundle* bundle)\n{\n    for (std::map<std::string, Trigger*, hfe::NoCaseStringCompare>::iterator it = m_triggers.begin();\n"
+    },
+    {
+      "new": "    for (std::size_t i = 0; i < trigger->getChildren().size(); ++i)\n        listTriggers(trigger->getChildren()[i], output, indent + 4);\n",
+      "old": "    for (std::size_t i = 0; i < trigger->m_children.size(); ++i)\n        listTriggers(trigger->m_children[i], output, indent + 4);\n"
+    },
+    {
+      "new": "    std::stringstream output;\n    std::map<std::string, Trigger*, hfe::NoCaseStringCompare>::const_iterator it;\n    for (it = m_triggers.begin(); it != m_triggers.end(); ++it)\n    {\n        Trigger* trigger = it->second;\n        if (!trigger->m_isChild)\n            listTriggers(trigger, output, 0);\n    }\n    return output.str();\n",
+      "old": "    std::stringstream output;\n    for (__typeof__(m_triggers.begin()) it = m_triggers.begin(); it != m_triggers.end(); ++it)\n        if (!it->second->m_isChild) listTriggers(it->second, output, 0);\n    return output.str();\n"
+    },
+    {
+      "new": "    for (std::map<std::string, Trigger*, hfe::NoCaseStringCompare>::iterator it = m_triggers.begin();\n         it != m_triggers.end(); ++it)\n    {\n        it->second->removeBundleByPtr(bundle);      \n",
+      "old": "    for (std::map<std::string, Trigger*, hfe::NoCaseStringCompare>::const_iterator it = m_triggers.begin();\n         it != m_triggers.end(); ++it)\n    {\n        it->second->removeBundleByPtr(bundle);      \n"
+    },
+    {
+      "new": "    for (unsigned int i = 0; i < trigger->m_children.size(); ++i)\n        listTriggers(trigger->m_children[i], output, indent + 4);\n",
+      "old": "    for (std::size_t i = 0; i < trigger->getChildren().size(); ++i)\n        listTriggers(trigger->getChildren()[i], output, indent + 4);\n"
+    },
+    {
+      "new": "void TriggerManager::removeBundleFromAllTriggers(Bundle* bundle)\n{\n    for (std::map<std::string, Trigger*, hfe::NoCaseStringCompare>::const_iterator it = m_triggers.begin();\n",
+      "old": "void TriggerManager::removeBundleFromAllTriggers(Bundle* bundle)\n{\n    for (std::map<std::string, Trigger*, hfe::NoCaseStringCompare>::iterator it = m_triggers.begin();\n"
+    },
+    {
+      "new": "    output << getName(trigger) << \"\\n\";\n    const std::vector<Trigger*>& children = trigger->m_children;\n    for (unsigned int i = 0; i < children.size(); ++i)\n        listTriggers(children[i], output, indent + 4);\n",
+      "old": "    output << getName(trigger) << \"\\n\";\n    for (unsigned int i = 0; i < trigger->m_children.size(); ++i)\n        listTriggers(trigger->m_children[i], output, indent + 4);\n"
+    }
+  ],
+  "version": 1
+}

@@ -257,7 +257,8 @@ protected:
 	// Get a character, while interpreting entities.
 	// The length can be from 0 to 4 bytes.
 	inline static const char* GetChar( const char* p, char* _value, int* length, TiXmlEncoding encoding )
-	/* RECON: different 33:61644 */ {
+	{
+#line 239
 		assert( p );
 		if ( encoding == TIXML_ENCODING_UTF8 )
 		{

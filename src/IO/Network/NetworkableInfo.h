@@ -1,4 +1,4 @@
-/* RECON: partial */ #line 1 "IO/Network/NetworkableInfo.h"
+#line 1 "IO/Network/NetworkableInfo.h"
  
  
  
@@ -52,18 +52,6 @@ public:
     virtual void           setForceNetworkableId(bool force)  = 0;    
     virtual bool           getForceNetworkableId() const      = 0;    
 
-    virtual ~INetworkableInfo() /* RECON: unverified */ {}                                    
-
-    virtual int  getIsControlledBy() const                    = 0;    
-    virtual void setIsControlledBy(int who)                   = 0;    
-    virtual bool getHasOrientation() const                    = 0;    
-    virtual void setHasOrientation(bool has)                  = 0;    
-    virtual bool getHasYaw() const                            = 0;    
-    virtual bool getHasPitch() const                          = 0;    
-    virtual bool getHasRoll() const                           = 0;    
-    virtual void setHasYaw(bool has)                          = 0;    
-    virtual void setHasPitch(bool has)                        = 0;    
-    virtual void setHasRoll(bool has)                         = 0;    
 
      
      
@@ -110,7 +98,7 @@ public:
     virtual void  setHasRoll(bool has);                        
 
 private:
-      int         m_refCount;              
+      volatile int         m_refCount;              
       int         m_isControlledBy;        
       bool        m_hasOrientation;
       bool        m_hasYaw;
@@ -141,7 +129,6 @@ public:
     virtual const std::string& getWorkingFolderAndFile(const std::string& n) const = 0;   
     virtual std::vector<INetworkableInfo*>& getAllUsedTemplates() const = 0;        
 
-    virtual ~INetworkableInfoManager() /* RECON: unverified */ {}                                           
 };
 
  
@@ -174,7 +161,7 @@ public:
     static IBase* create(unsigned int iid, IBase* outer);
 
 private:
-      int                                   m_refCount;               
+      volatile int                                   m_refCount;               
       std::list<std::string>                m_networkableInfoList;
       std::map<int, INetworkableInfo*>      m_infoById;
       int                                   m_networkInfoIdCounter;   

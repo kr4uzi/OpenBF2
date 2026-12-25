@@ -1,0 +1,9 @@
+{
+  "edits": [
+    {
+      "new": "    void appendSlash(std::string* path);\n",
+      "old": "    void appendSlash(std::string& path);\n"
+    }
+  ],
+  "version": 1
+}

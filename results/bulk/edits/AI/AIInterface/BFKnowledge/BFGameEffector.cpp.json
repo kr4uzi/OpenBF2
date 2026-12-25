@@ -1,0 +1,13 @@
+{
+  "edits": [
+    {
+      "new": "    std::pair<Vec3, Vec3> at;\n    at.first = position;\n    at.second = rotation;\n",
+      "old": "    std::pair<Vec3, Vec3> at(position, rotation);\n"
+    },
+    {
+      "new": "        a = target->createPlayer(name, true);\n        return a;\n    }\n\n    a = -1;\n}\n",
+      "old": "        a = target->createPlayer(name, true);\n        return a;\n    }\n\n    a = -1;\n    return 0;\n}\n"
+    }
+  ],
+  "version": 1
+}

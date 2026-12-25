@@ -1,0 +1,41 @@
+{
+  "edits": [
+    {
+      "new": "#include <map>\n#include <iostream>\n",
+      "old": "#include <map>\n"
+    },
+    {
+      "new": "extern IBase* materialManager;\n\nconst Vec3 zeroVec(0.0f, 0.0f, 0.0f);\n",
+      "old": "extern IBase* materialManager;\n"
+    },
+    {
+      "new": "float* const g_ownVehicleExpMod = Vars::getFloat(\"explosion-camshake-ownvehicle-mod\", 0.1f);\nfloat* const g_expShakeMod = Vars::getFloat(\"explosion-camshake-mod\", 4.0f);\nfloat* const g_maxForceExpShake = Vars::getFloat(\"explosion-camshake-maxforce\", 20.0f);\nfloat* const g_maxDamageExpShake = Vars::getFloat(\"explosion-camshake-maxdamage\", 150.0f);\nfloat* const g_insideVehicleExpMod =\n    Vars::getFloat(\"explosion-camshake-insidevehicle-mod\", 0.2f);\nfloat* const g_soundTinnitusRange = Vars::getFloat(\"sound-tinnitus-range\", 0.6f);\nfloat* const g_explosionHotSpot = Vars::getFloat(\"explosion-hotspot\", 0.2f);\nfloat* const g_explosionHotSpotRay = Vars::getFloat(\"explosion-hotspot-ray\", 0.02f);\nfloat* const g_explosionHotSpotRayMax = Vars::getFloat(\"explosion-hotspot-ray-max\", 0.5f);\nfloat* const g_soldierExpForceYMod =\n    Vars::getFloat(\"explosion-soldier-expforce-ymod\", 5.0f);\nint* const g_explosionLatencyComp = Vars::getInt(\"explosion-latencyComp\", 1);\n\nnamespace {\n",
+      "old": "namespace {\n\nfloat* const g_ownVehicleExpMod = Vars::getFloat(\"explosion-camshake-ownvehicle-mod\", 0.1f);\nfloat* const g_expShakeMod = Vars::getFloat(\"explosion-camshake-mod\", 4.0f);\nfloat* const g_expShakeMaxForce = Vars::getFloat(\"explosion-camshake-maxforce\", 20.0f);\nfloat* const g_expShakeMaxDamage = Vars::getFloat(\"explosion-camshake-maxdamage\", 150.0f);\nfloat* const g_expShakeInsideVehicleMod =\n    Vars::getFloat(\"explosion-camshake-insidevehicle-mod\", 0.2f);\nfloat* const g_soundTinnitusRange = Vars::getFloat(\"sound-tinnitus-range\", 0.6f);\nfloat* const g_explosionHotspot = Vars::getFloat(\"explosion-hotspot\", 0.2f);\nfloat* const g_explosionHotspotRay = Vars::getFloat(\"explosion-hotspot-ray\", 0.02f);\nfloat* const g_explosionHotspotRayMax = Vars::getFloat(\"explosion-hotspot-ray-max\", 0.5f);\nfloat* const g_explosionSoldierForceYMod =\n    Vars::getFloat(\"explosion-soldier-expforce-ymod\", 5.0f);\nint* const g_explosionLatencyComp = Vars::getInt(\"explosion-latencyComp\", 1);\n"
+    },
+    {
+      "new": "            const float forceRatio = force / *g_maxForceExpShake;\n            const float damageRatio = damage / *g_maxDamageExpShake;\n            const float shake = *g_expShakeMod\n",
+      "old": "            const float forceRatio = force / *g_expShakeMaxForce;\n            const float damageRatio = damage / *g_expShakeMaxDamage;\n            const float shake = *g_expShakeMod\n"
+    },
+    {
+      "new": "        shake *= *g_insideVehicleExpMod;\n\n    const float forceRatio = force / *g_maxForceExpShake;\n    const float damageRatio = damage / *g_maxDamageExpShake;\n",
+      "old": "        shake *= *g_expShakeInsideVehicleMod;\n\n    const float forceRatio = force / *g_expShakeMaxForce;\n    const float damageRatio = damage / *g_expShakeMaxDamage;\n"
+    },
+    {
+      "new": "    const float innerRadius = radius * *g_explosionHotSpot;\n",
+      "old": "    const float innerRadius = radius * *g_explosionHotspot;\n"
+    },
+    {
+      "new": "        radial.y += *g_soldierExpForceYMod;\n",
+      "old": "        radial.y += *g_explosionSoldierForceYMod;\n"
+    },
+    {
+      "new": "        const float requestedOffset = radius * *g_explosionHotSpotRay;\n        const float rayOffset = requestedOffset > *g_explosionHotSpotRayMax\n                              ? *g_explosionHotSpotRayMax : requestedOffset;\n",
+      "old": "        const float requestedOffset = radius * *g_explosionHotspotRay;\n        const float rayOffset = requestedOffset > *g_explosionHotspotRayMax\n                              ? *g_explosionHotspotRayMax : requestedOffset;\n"
+    },
+    {
+      "new": "        if (materials()->getMaterialPtr(surface)->getHasWaterPhysics())\n            return false;\n        return true;\n",
+      "old": "        return !materials()->getMaterialPtr(surface)->getHasWaterPhysics();\n"
+    }
+  ],
+  "version": 1
+}

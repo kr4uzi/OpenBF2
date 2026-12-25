@@ -106,7 +106,7 @@ public:
     bool readEntries(FileHandle* handle);
 
     FileHandle* openFileHandle();                            
-    FileHandle* closeFileHandle(FileHandle* handle);
+    void        closeFileHandle(FileHandle* handle);
 
      
      

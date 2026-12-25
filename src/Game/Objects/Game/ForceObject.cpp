@@ -33,9 +33,8 @@ ForceObject::ForceObject(const ForceObjectTemplate* objectTemplate)
     : SimpleObject(objectTemplate)
     , m_template(objectTemplate)                                                      
     , m_input(0.0f)                                                                   
-    , m_dword140(0)                                                                   
     , m_dword144(-1)                                                                  
-/* RECON: different 33:32815 33:68307 */ {
+{
     updateFlags(0x800u, 0u);
 }
 

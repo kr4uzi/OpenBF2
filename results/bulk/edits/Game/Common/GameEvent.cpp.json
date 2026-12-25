@@ -1,0 +1,53 @@
+{
+  "edits": [
+    {
+      "new": "int GEPostRemote = 11;\n",
+      "old": "const int GEPostRemote = 11;         \n"
+    },
+    {
+      "new": "void  GameEvent::addRef()                       { m_refCount = m_refCount + 1; }\n",
+      "old": "void  GameEvent::addRef()                       { ++m_refCount; }\n"
+    },
+    {
+      "new": "        isLocal = true;\n    ConstructorHelper(category, eventId, isLocal, payload, payloadBitSize, f);\n",
+      "old": "        isLocal = true;\n    ConstructorHelper(category, eventId, isLocal, payload, payloadBitSize);\n"
+    },
+    {
+      "new": "PostRemoteEvent::PostRemoteEvent(EventCategory category, unsigned int eventId, bool isLocal,\n                                 void* payload, unsigned int payloadBitSize, float f)\n{\n    m_eventCategory  = (int)category;\n    m_field4C        = f;\n    m_eventId        = eventId;\n    m_payloadBitSize = (unsigned char)payloadBitSize;\n    ConstructorHelper(category, eventId, isLocal, payload, payloadBitSize, f);\n}\n",
+      "old": "PostRemoteEvent::PostRemoteEvent(EventCategory category, unsigned int eventId, bool isLocal,\n                                 void* payload, unsigned int payloadBitSize, float f)\n{\n    m_eventCategory  = (int)category;               \n    m_field4C        = f;                           \n    m_eventId        = eventId;                     \n    m_payloadBitSize = (unsigned char)payloadBitSize;    \n    m_unknown50      = 0;                           \n    ConstructorHelper(category, eventId, isLocal, payload, payloadBitSize);\n}\n"
+    },
+    {
+      "new": "void PostRemoteEvent::ConstructorHelper(EventCategory, unsigned int, bool isLocal,\n                                        void* payload, unsigned int payloadBitSize, float)\n",
+      "old": "void PostRemoteEvent::ConstructorHelper(EventCategory, unsigned int, bool isLocal,\n                                        void* payload, unsigned int payloadBitSize)\n"
+    },
+    {
+      "new": "StaticRemoteEvent* PostRemoteEvent::m_event = new StaticRemoteEvent();\n\nnamespace {\n",
+      "old": "namespace {\nStaticRemoteEvent* g_staticRemoteEvent = new StaticRemoteEvent();    \n"
+    },
+    {
+      "new": "        node = PostRemoteEvent::m_event;\n",
+      "old": "        node = g_staticRemoteEvent;                 \n"
+    },
+    {
+      "new": "        m_event->m_id           = 20;\n        m_event->m_connectionId = connectionId;\n        m_event->m_data         = m_payload;\n        eventManager->postEvent(static_cast<EventCategory>(m_eventCategory), m_event, 0.0f);\n",
+      "old": "        g_staticRemoteEvent->m_id           = 20;                                       \n        g_staticRemoteEvent->m_connectionId = connectionId;                             \n        g_staticRemoteEvent->m_data         = m_payload;                                \n        eventManager->postEvent(static_cast<EventCategory>(m_eventCategory), g_staticRemoteEvent, 0.0f);\n"
+    },
+    {
+      "new": "const std::string UnknownEventName(\"Unknown event\");\n",
+      "old": "namespace {\n \nconst std::string g_unknownEventName(\"Unknown event\");\n}  \n"
+    },
+    {
+      "new": "    std::map<unsigned int, std::string>::const_iterator it = m_eventNames.find(id);\n    if (it != m_eventNames.end())\n        return it->second;\n    return UnknownEventName;\n",
+      "old": "    std::map<unsigned int, std::string>::const_iterator it = m_eventNames.find(id);\n    if (it == m_eventNames.end())\n        return g_unknownEventName;\n    return it->second;\n"
+    },
+    {
+      "new": "    int refs = m_refCount; --refs; m_refCount = refs;\n",
+      "old": "    const int refs = --m_refCount;\n"
+    },
+    {
+      "new": "    m_eventCategory  = (int)category;\n    m_eventId        = eventId;\n    m_field4C        = f;\n    m_payloadBitSize = (unsigned char)payloadBitSize;\n    ConstructorHelper(category, eventId, isLocal, payload, payloadBitSize, f);\n",
+      "old": "    m_eventCategory  = (int)category;\n    m_field4C        = f;\n    m_eventId        = eventId;\n    m_payloadBitSize = (unsigned char)payloadBitSize;\n    ConstructorHelper(category, eventId, isLocal, payload, payloadBitSize, f);\n"
+    }
+  ],
+  "version": 1
+}

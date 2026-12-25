@@ -78,7 +78,7 @@ public:
     EventManager();
 
      
-    virtual void  addRef();                                                      
+    virtual int   addRef();                                                      
     virtual int   getRef();                                                      
     virtual int   release();                                                     
     virtual void* queryInterface(unsigned int) const;                            

@@ -1,0 +1,21 @@
+{
+  "edits": [
+    {
+      "new": "        bytes += args[i].length() + 1;\n",
+      "old": "        bytes += static_cast<int>(args[i].size()) + 1;\n"
+    },
+    {
+      "new": "    switch (type)\n    {\n    case 0:\n        break;\n    case 1:\n        flags |= 0x1a;\n        break;\n    case 2:\n        flags |= 0x0a;\n        break;\n    case 3:\n        flags |= 0x12;\n        break;\n    }\n    return flags;\n",
+      "old": "    if (type == 1) flags |= 0x1a;\n    else if (type == 2) flags |= 0x0a;\n    else if (type == 3) flags |= 0x12;\n    return flags;\n"
+    },
+    {
+      "new": "        const int length = static_cast<int>(args[i].length()) + 1;\n        bytes += length;\n",
+      "old": "        bytes += args[i].length() + 1;\n"
+    },
+    {
+      "new": "    switch (m_binding->getType())\n    {\n    case 0:\n        return flags;\n    case 1:\n        return flags | 0x1a;\n    case 2:\n        return flags | 0x0a;\n    case 3:\n        return flags | 0x12;\n    }\n    return flags;\n",
+      "old": "    const int type = m_binding->getType();\n    switch (type)\n    {\n    case 0:\n        break;\n    case 1:\n        flags |= 0x1a;\n        break;\n    case 2:\n        flags |= 0x0a;\n        break;\n    case 3:\n        flags |= 0x12;\n        break;\n    }\n    return flags;\n"
+    }
+  ],
+  "version": 1
+}

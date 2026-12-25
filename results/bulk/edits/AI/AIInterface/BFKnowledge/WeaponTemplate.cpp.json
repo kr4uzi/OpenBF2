@@ -1,0 +1,25 @@
+{
+  "edits": [
+    {
+      "new": "      m_deviationCorrectionTime(15.0f), m_deviationCorrectionRate(0.06666667f),\n      m_weaponGuidingSystem(WGSNone)\n{\n    m_strengths = checkPointer(new int[strengthCount]);\n    m_firingPose = SPStanding;\n    m_allowedDeviation = 0.5f;\n    m_optimalRangePercentage = 0.35f;\n    m_firesThroughTransparent = true;\n    for (int i = 0; i < strengthCount; ++i)\n",
+      "old": "      m_deviationCorrectionTime(15.0f), m_deviationCorrectionRate(0.06666667f),\n      m_strengths(checkPointer(new int[strengthCount])), m_firingPose(SPStanding),\n      m_allowedDeviation(0.5f), m_optimalRangePercentage(0.35f), m_firesThroughTransparent(true),\n      m_weaponGuidingSystem(WGSNone)\n{\n    for (int i = 0; i < strengthCount; ++i)\n"
+    },
+    {
+      "new": "    m_strengths = checkPointer(new int[strengthCount]);\n    m_firesThroughTransparent = true;\n    m_optimalRangePercentage = 0.35f;\n    m_firingPose = SPStanding;\n    m_allowedDeviation = 0.5f;\n",
+      "old": "    m_strengths = checkPointer(new int[strengthCount]);\n    m_firingPose = SPStanding;\n    m_allowedDeviation = 0.5f;\n    m_optimalRangePercentage = 0.35f;\n    m_firesThroughTransparent = true;\n"
+    },
+    {
+      "new": "namespace dice {\nnamespace hfe {\nnamespace ai {\n\ntemplate <class T>\ninline T* checkAllocation(T* pointer)\n{\n    if (!pointer)\n        Debug(static_cast<DebugType>(6), std::string(\"AI/AIDLL/AI/AIUtils/checkPointer.h\"), 46,\n              std::string(\"\")) << \"AI::Allocation failed\";\n    return pointer;\n}\n\n \n \nWeaponTemplate::WeaponTemplate(int strengthCount)\n",
+      "old": "namespace dice {\nnamespace hfe {\nnamespace ai {\n\n \n \nWeaponTemplate::WeaponTemplate(int strengthCount)\n"
+    },
+    {
+      "new": "    m_strengths = checkAllocation(new int[strengthCount]);\n",
+      "old": "    m_strengths = checkPointer(new int[strengthCount]);\n"
+    },
+    {
+      "new": "    return checkAllocation(new WeaponObject(this));\n",
+      "old": "    return checkPointer(new WeaponObject(this));\n"
+    }
+  ],
+  "version": 1
+}

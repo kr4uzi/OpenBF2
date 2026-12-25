@@ -1,0 +1,29 @@
+{
+  "edits": [
+    {
+      "new": "inline IAISettings* settings()\n{\n",
+      "old": "IAISettings* settings()\n{\n"
+    },
+    {
+      "new": "        if (!weapon)\n            continue;\n        const int ammo = weapon->getAmmo();\n        if (!ammo)\n            continue;\n        if (ammo >= 0)\n            m_maxAmmo += ammo;\n        for (int j = 0; j < battleCount; ++j)\n        {\n            int* const strengths = m_battleStrengths;\n            const int mine = strengths[j];\n            const int theirs = weapon->getStrength(j);\n            strengths[j] = (mine >= theirs) ? mine : theirs;\n        }\n    }\n",
+      "old": "        if (!weapon)\n            continue;\n        const int ammo = weapon->getAmmo();                                          \n        if (ammo)\n        {\n            if (ammo >= 0)\n                m_maxAmmo += ammo;\n            for (int j = 0; j < battleCount; ++j)\n            {\n                const int mine = m_battleStrengths[j];\n                const int theirs = weapon->getStrength(j);                           \n                m_battleStrengths[j] = (mine >= theirs) ? mine : theirs;\n            }\n        }\n    }\n"
+    },
+    {
+      "new": "    m_initialized = true;\n    std::vector<world::IObject*>::const_iterator it;\n",
+      "old": "    m_initialized = true;\n"
+    },
+    {
+      "new": "    IWeapon* weapon;\n    const int battleCount = settings()->getNBattleStrengths();\n    for (it = weapons->begin(); it != weapons->end(); ++it)\n",
+      "old": "    const int battleCount = settings()->getNBattleStrengths();\n    for (std::vector<world::IObject*>::const_iterator it = weapons->begin(); it != weapons->end(); ++it)\n"
+    },
+    {
+      "new": "        weapon = static_cast<IWeapon*>((*it)->queryComponent(IID_IWeapon, IID_IWeapon));\n",
+      "old": "        IWeapon* const weapon =\n            static_cast<IWeapon*>((*it)->queryComponent(IID_IWeapon, IID_IWeapon));   \n"
+    },
+    {
+      "new": "        weapon = static_cast<IWeapon*>((*it)->queryComponent(IID_IWeapon, IID_IWeapon));\n        if (weapon)\n        {\n            const int ammo = weapon->getAmmo();\n            if (ammo)\n            {\n                if (ammo >= 0)\n                    m_maxAmmo += ammo;\n                for (int j = 0; j < battleCount; ++j)\n                {\n                    int* const strengths = m_battleStrengths;\n                    const int mine = strengths[j];\n                    const int theirs = weapon->getStrength(j);\n                    strengths[j] = (mine >= theirs) ? mine : theirs;\n                }\n            }\n        }\n    }\n",
+      "old": "        weapon = static_cast<IWeapon*>((*it)->queryComponent(IID_IWeapon, IID_IWeapon));\n        if (!weapon)\n            continue;\n        const int ammo = weapon->getAmmo();\n        if (!ammo)\n            continue;\n        if (ammo >= 0)\n            m_maxAmmo += ammo;\n        for (int j = 0; j < battleCount; ++j)\n        {\n            int* const strengths = m_battleStrengths;\n            const int mine = strengths[j];\n            const int theirs = weapon->getStrength(j);\n            strengths[j] = (mine >= theirs) ? mine : theirs;\n        }\n    }\n"
+    }
+  ],
+  "version": 1
+}

@@ -3,6 +3,14 @@
     {
       "new": "      volatile int                  m_refCount;              \n",
       "old": "      int                  m_refCount;              \n"
+    },
+    {
+      "new": "      bool  m_byte25C;                             \n",
+      "old": "      int   m_dword258;                            \n      bool  m_byte25C;                             \n"
+    },
+    {
+      "new": "#include \"../../../Math/Vec3.h\"\n\nextern float* g_invunerableTime;\n\nnamespace dice {\n",
+      "old": "#include \"../../../Math/Vec3.h\"\n\nnamespace dice {\n"
     }
   ],
   "version": 1

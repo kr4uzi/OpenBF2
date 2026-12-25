@@ -11,6 +11,26 @@
     {
       "new": "        result = -distribution.value * logf(unitRandom());\n",
       "old": "        result = ((-(distribution.value))*((bf2x87::libLogf(unitRandom()))));\n"
+    },
+    {
+      "new": "    Bundle::enableCachedObject();\n    m_effectsPlaying = false;\n    const EffectBundleTemplate* t = static_cast<const EffectBundleTemplate*>(L::objectTemplate(this));\n    m_numEmittersPlaying = 0;\n",
+      "old": "    Bundle::enableCachedObject();\n    m_numEmittersPlaying = 0;\n    m_effectsPlaying = false;\n    const EffectBundleTemplate* t = static_cast<const EffectBundleTemplate*>(L::objectTemplate(this));\n"
+    },
+    {
+      "new": "        ++m_numEmittersPlaying;\n        if (getParent() && L::objectTemplate(getParent())->getClassID() == CID_EffectBundleTemplate)\n            static_cast<EffectBundle*>(getParent())->addNumEmittersPlaying();\n",
+      "old": "        ++m_numEmittersPlaying;\n        IObject* parent = getParent();\n        if (parent && L::objectTemplate(parent)->getClassID() == CID_EffectBundleTemplate)\n            static_cast<EffectBundle*>(parent)->addNumEmittersPlaying();\n"
+    },
+    {
+      "new": "            updateFlags(1, 0);\n        }\n        if (getParent() && L::objectTemplate(getParent())->getClassID() == CID_EffectBundleTemplate)\n            static_cast<EffectBundle*>(getParent())->decNumEmittersPlaying();\n",
+      "old": "            updateFlags(1, 0);\n        }\n        IObject* parent = getParent();\n        if (parent && L::objectTemplate(parent)->getClassID() == CID_EffectBundleTemplate)\n            static_cast<EffectBundle*>(parent)->decNumEmittersPlaying();\n"
+    },
+    {
+      "new": "            *reinterpret_cast<const float*>(reinterpret_cast<const char*>(\n                static_cast<const EmitterTemplate*>(L::objectTemplate(child))) + 0x174) > t->m_field308)\n",
+      "old": "            static_cast<const EmitterTemplate*>(L::objectTemplate(child))->m_lodDistance > t->m_field308)\n"
+    },
+    {
+      "new": "const Mat4& EffectBundle::getTransform()\n{\n    typedef const Mat4& (*Function)(EffectBundle*);\n    return (*reinterpret_cast<Function**>(this))[0x90 / sizeof(Function)](this);\n}\n",
+      "old": "const Mat4& EffectBundle::getTransform() { return getAbsoluteTransformation(); }\n"
     }
   ],
   "version": 1

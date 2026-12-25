@@ -1,0 +1,21 @@
+{
+  "edits": [
+    {
+      "new": "#include <list>\n#include <string>\n\nnamespace {\n    float* g_demo_useSlomoCam = dice::hfe::Vars::getFloat(\"demo-slomo-cam\", 0);\n}\n\nnamespace dice {\nnamespace hfe {\n",
+      "old": "#include <list>\n#include <string>\n\nnamespace dice {\nnamespace hfe {\n"
+    },
+    {
+      "new": "",
+      "old": "namespace {\n     \n     \n    float* g_demo_useSlomoCam = Vars::getFloat(\"demo-slomo-cam\", 0);\n}\n"
+    },
+    {
+      "new": "        TimeDemoStats* stats = new TimeDemoStats;\n        stats->frameCount     = -10;\n        stats->totalTime      = 0.0;\n        stats->shortestTime   = 1.7976931348623157e308;\n        stats->shortestFrame  = 0;\n        stats->longestTime    = -1.0;\n        stats->longestFrame   = 0;\n        stats->frameStartTime = 0.0;\n        timeDemoStats = stats;\n",
+      "old": "        timeDemoStats = new TimeDemoStats;                   \n        timeDemoStats->frameCount     = -10;                 \n        timeDemoStats->totalTime      = 0.0;\n        timeDemoStats->shortestTime   = 1.7976931348623157e308;      \n        timeDemoStats->shortestFrame  = 0;\n        timeDemoStats->longestTime    = -1.0;                \n        timeDemoStats->longestFrame   = 0;\n        timeDemoStats->frameStartTime = 0.0;\n"
+    },
+    {
+      "new": "        demoRecorder->demoVisualUpdate((*g_demo_useSlomoCam > 0.0f && useSlomo) ? a : b, c);\n",
+      "old": "        if (*g_demo_useSlomoCam <= 0.0f || !useSlomo)\n            a = b;\n        demoRecorder->demoVisualUpdate(a, c);\n"
+    }
+  ],
+  "version": 1
+}

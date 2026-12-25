@@ -19,7 +19,7 @@ public:
     bool executeLines(const std::list<std::string>&) ;
     int autoComplete(const char*, const char*, std::list<std::string>&) ;
     Parser* getParser() ;
-    ~LocalConsole() ;
+    virtual ~LocalConsole() ;
 private:
     Parser m_parser;
 };

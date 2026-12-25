@@ -1,0 +1,9 @@
+{
+  "edits": [
+    {
+      "new": "\t\treturn ( strcmp( cstring, compare.cstring ) == 0 );\n \t}\n\treturn false;\n",
+      "old": "\t\treturn ( strcmp( cstring, compare.cstring ) == 0 );\n \t}\n\telse if ( length() == 0 && compare.length() == 0 )\n\t{\n\t\treturn true;\n\t}\n\treturn false;\n"
+    }
+  ],
+  "version": 1
+}

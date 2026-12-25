@@ -1,0 +1,13 @@
+{
+  "edits": [
+    {
+      "new": "            child->getChildId() <\n                static_cast<int>(objectTemplate->m_templateInfos.size()))\n",
+      "old": "            static_cast<std::size_t>(child->getChildId()) <\n                objectTemplate->m_templateInfos.size())\n"
+    },
+    {
+      "new": "            if (mapped >= 0)\n                child->setInputId(static_cast<char>(mapped));\n            else\n                child->setInputId(inputId);\n",
+      "old": "            child->setInputId(static_cast<char>(mapped < 0 ? inputId : mapped));\n"
+    }
+  ],
+  "version": 1
+}

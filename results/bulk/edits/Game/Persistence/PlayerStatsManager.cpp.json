@@ -3,6 +3,14 @@
     {
       "new": "    int remaining = m_refCount; --remaining; m_refCount = remaining;\n",
       "old": "    const int remaining = --m_refCount;\n"
+    },
+    {
+      "new": "const std::string fetchUrlPrefix(\"http://stage-net.gamespy.com/bf2/getplayerinfo.aspx?pid=\");\n",
+      "old": "namespace {\nconst std::string playerInfoUrl = \"http://stage-net.gamespy.com/bf2/getplayerinfo.aspx?pid=\";\n}\n"
+    },
+    {
+      "new": "    const std::string url = fetchUrlPrefix + m_profile + m_query;\n",
+      "old": "    const std::string url = playerInfoUrl + m_profile + m_query;\n"
     }
   ],
   "version": 1

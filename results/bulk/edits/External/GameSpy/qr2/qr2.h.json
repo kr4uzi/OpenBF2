@@ -1,0 +1,13 @@
+{
+  "edits": [
+    {
+      "new": "\tqr2_publicaddresscallback_t pa_callback;\n",
+      "old": "\tqr2_publicaddresscallback_t pa_callback;\n\tqr2_clientconnectedcallback_t cc_callback;\n//#if defined(QR2_IP_FILTER)\n\tqr2_denyqr2responsetoipcallback_t denyresp2_ip_callback;\n//#endif //#if defined(QR2_IP_FILTER)\n"
+    },
+    {
+      "new": "\tstruct qr2_ipverify_info_s ipverify[QR2_IPVERIFY_ARRAY_SIZE];\n\tqr2_clientconnectedcallback_t cc_callback;\n//#if defined(QR2_IP_FILTER)\n\tqr2_denyqr2responsetoipcallback_t denyresp2_ip_callback;\n//#endif //#if defined(QR2_IP_FILTER)\n};\n",
+      "old": "\tstruct qr2_ipverify_info_s ipverify[QR2_IPVERIFY_ARRAY_SIZE];\n};\n"
+    }
+  ],
+  "version": 1
+}

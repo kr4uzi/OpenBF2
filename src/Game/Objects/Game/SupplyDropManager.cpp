@@ -60,12 +60,11 @@ void SupplyDropManager::Release()
     }
 }
 
-int SupplyDropManager::reset()
-/* RECON: different 33:66178 */ {
+void SupplyDropManager::reset()
+{
     m_dropTimers.clear();                                     
     m_lastDropTimes[1] = 0.0f;                                
     m_lastDropTimes[0] = 0.0f;                                
-    return 0;
 }
 
  
@@ -243,16 +242,18 @@ bool SupplyDropManager::destroyCrate(IObject* crate)
 }
 
 bool SupplyDropManager::addCrate(int id)
-/* RECON: different 33:38428 */ {
+/* RECON: unverified 33:38428 */ {
     if (m_dropTimers.find(id) != m_dropTimers.end())
         return false;
-    m_dropTimers.insert(std::make_pair(id, static_cast<float>(g_system->getExactTime())));
+    const float now = static_cast<float>(g_system->getExactTime());
+    m_dropTimers.insert(std::make_pair(id, now));
     return true;
 }
 
 bool SupplyDropManager::removeCrate(int id)
 /* RECON: different 33:39026 */ {
-    std::map<int, float>::iterator it = m_dropTimers.find(id);
+    std::map<int, float>::iterator it;
+    it = m_dropTimers.find(id);
     if (it == m_dropTimers.end())
         return false;
     m_dropTimers.erase(it);

@@ -23,9 +23,9 @@ VerifyPlayerTeamEvent::VerifyPlayerTeamEvent(world::IPlayer* localPlayer, world:
     : GameEvent()
     , m_playerTeamId(static_cast<unsigned char>(player->getTeam()))
     , m_localPlayerTeamId(static_cast<unsigned char>(localPlayer->getTeam()))
-    , m_playerId(static_cast<unsigned char>(player->getId()))
-    , m_localPlayerId(static_cast<unsigned char>(localPlayer->getId()))
-/* RECON: different 33:42465 33:53192 */ {
+{
+    m_localPlayerId = static_cast<unsigned char>(localPlayer->getId());
+    m_playerId = static_cast<unsigned char>(player->getId());
 }
 
 void VerifyPlayerTeamEvent::logInfo(bool, int) {} 

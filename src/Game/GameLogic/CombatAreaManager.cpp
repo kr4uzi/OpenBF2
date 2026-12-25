@@ -315,8 +315,8 @@ bool CombatAreaManager::getAiCombatAreas(std::vector<CombatArea*>& areas) const
 bool CombatAreaManager::isAiPositionInside(const Vec3& position,
                                          const std::vector<CombatArea*>& areas) const
 /* RECON: different 33:62885 */ {
-    bool anyInclusion = false;
     bool inside = false;
+    bool anyInclusion = false;
     for (unsigned int i = 0; i < areas.size(); ++i)
         if (!areas[i]->m_isExclusion)
             anyInclusion = true;
@@ -336,7 +336,7 @@ bool CombatAreaManager::isAiPositionInside(const Vec3& position,
         CombatArea* area = areas[i];
         if (!area->m_isExclusion)
         {
-            const bool hit = static_cast<unsigned char>(area->m_isPolygon)
+            const int hit = static_cast<unsigned char>(area->m_isPolygon)
                 ? area->checkPositionPolygon(position) : area->checkPositionRect(position);
             if (hit)
                 inside = true;
@@ -347,7 +347,7 @@ bool CombatAreaManager::isAiPositionInside(const Vec3& position,
         CombatArea* area = areas[i];
         if (area->m_isExclusion)
         {
-            const bool hit = static_cast<unsigned char>(area->m_isPolygon)
+            const int hit = static_cast<unsigned char>(area->m_isPolygon)
                 ? area->checkPositionPolygon(position) : area->checkPositionRect(position);
             if (hit)
                 inside = false;

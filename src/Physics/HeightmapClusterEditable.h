@@ -1,4 +1,4 @@
-/* RECON: partial */ #line 1 "Physics/HeightmapClusterEditable.h"
+#line 1 "Physics/HeightmapClusterEditable.h"
  
  
  
@@ -27,7 +27,7 @@ class IHeightmap;
 class IHeightmapClusterEditable : public IBase
 {
 public:
-    virtual ~IHeightmapClusterEditable() /* RECON: different 33:18898 33:50227 */ {}
+    virtual ~IHeightmapClusterEditable() {}
 
     virtual bool  save(const std::string& path)                                    = 0;
     virtual void  disable(bool disabled)                                           = 0;

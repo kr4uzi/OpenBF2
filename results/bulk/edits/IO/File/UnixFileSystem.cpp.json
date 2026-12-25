@@ -27,6 +27,26 @@
     {
       "new": "    int remaining = m_refCount; --remaining; m_refCount = remaining;\n",
       "old": "    int remaining = --m_refCount;\n"
+    },
+    {
+      "new": "    if (outer)\n        return 0;\n\n    UnixFileSystem* p = new UnixFileSystem;\n    IBase* result = (IBase*)p->queryInterface(iid);\n    if (!result)\n        p->release();\n    return result;\n",
+      "old": "    if (!outer)\n    {\n        UnixFileSystem* p = new UnixFileSystem;\n\n        IBase* result = (IBase*)p->queryInterface(iid);\n        if (result)\n            return result;\n        p->release();\n    }\n    return 0;\n"
+    },
+    {
+      "new": "bool UnixFileSystem::fileExists(const std::string& name)\n{\n    struct stat st;\n    std::string path(name);\n    fixUnixPath(path);\n\n    int r = stat(path.c_str(), &st);\n",
+      "old": "bool UnixFileSystem::fileExists(const std::string& name)\n{\n    std::string path(name);\n    fixUnixPath(path);\n\n    struct stat st;\n    int r = stat(path.c_str(), &st);\n"
+    },
+    {
+      "new": "    if (stream.open(path, (FileMode)2, (FileAccess)0))\n    {\n        unsigned int n = stream.getSize();\n        if (n > size)\n            n = size;\n\n        bytesRead = stream.read(buffer, n);\n        return true;\n    }\n\n    bytesRead = 0;\n    return false;\n",
+      "old": "    if (!stream.open(path, (FileMode)2, (FileAccess)0))  \n    {\n        bytesRead = 0;\n        return false;\n    }\n\n    unsigned int n = stream.getSize();\n    if (n > size)\n        n = size;\n\n    bytesRead = stream.read(buffer, n);\n    return true;\n"
+    },
+    {
+      "new": "    if (stream.open(path, append ? (FileMode)0 : (FileMode)1, (FileAccess)2))\n    {\n        stream.write(buffer, size);\n        return true;\n    }\n    return false;\n",
+      "old": "    if (!stream.open(path, (FileMode)(!append), (FileAccess)2))\n        return false;\n\n    stream.write(buffer, size);\n    return true;\n"
+    },
+    {
+      "new": "    static const std::string cwd(\".\");\n    return cwd;\n",
+      "old": "    static const std::string root(\".\");\n    return root;\n"
     }
   ],
   "version": 1

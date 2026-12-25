@@ -8,10 +8,12 @@ namespace dice { namespace hfe { namespace world {
 
  
  
+TriggerManager* TriggerManager::m_instance = 0;
+
 TriggerManager::TriggerManager()
-/* RECON: different 33:59000 33:64238 */ {
-    if (!triggerManager)
-        triggerManager = this;
+/* RECON: unverified 33:59000 33:64238 */ {
+    if (!m_instance)
+        m_instance = this;
     m_nextTrigger = m_triggers.begin();
 }
 
@@ -20,8 +22,8 @@ TriggerManager::TriggerManager()
  
 TriggerManager::~TriggerManager()
 /* RECON: different 33:49627 33:55850 */ {
-    if (triggerManager == this)
-        triggerManager = 0;
+    if (m_instance == this)
+        m_instance = 0;
     eventManager->unregisterEventHandler(ECCore, this);
 }
 

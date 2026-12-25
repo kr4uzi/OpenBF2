@@ -45,7 +45,7 @@ SpawnPointTemplate::SpawnPointTemplate()
 
  
 SpawnPointTemplate::~SpawnPointTemplate()
-/* RECON: different 33:38853 33:58802 */ {
+/* RECON: unverified */ {
 }
 
  

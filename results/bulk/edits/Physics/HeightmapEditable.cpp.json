@@ -1,0 +1,37 @@
+{
+  "edits": [
+    {
+      "new": "    m_editBuffer = new unsigned char[m_sizeX * m_sizeZ * m_bitResolution / 8];\n",
+      "old": "    m_editBuffer = new unsigned char[m_bitResolution * m_sizeX * m_sizeZ / 8];\n    return true;     \n"
+    },
+    {
+      "new": "    if (!stream)\n        return false;\n\n    const unsigned int bytes = m_sizeX * m_sizeZ * m_bitResolution / 8;\n    const unsigned int written = stream->write(m_heightData, bytes);\n",
+      "old": "    if (!stream)\n        return false;\n\n    const unsigned int bytes = m_bitResolution * m_sizeX * m_sizeZ / 8;\n    const unsigned int written = stream->write(m_heightData, bytes);\n"
+    },
+    {
+      "new": "    if (!stream)\n        return false;\n\n    const unsigned int bytes = m_sizeX * m_sizeZ * m_materialScale;\n",
+      "old": "    if (!stream)\n        return false;\n\n    const unsigned int bytes = m_materialScale * m_sizeX * m_sizeZ;\n"
+    },
+    {
+      "new": "    const unsigned int bytes = m_sizeX * m_sizeZ * m_bitResolution / 8;\n    m_heightData = new unsigned char[bytes];\n    m_editBuffer = new unsigned char[bytes];\n    if (!m_heightData || !m_editBuffer)\n        return false;\n\n    height = static_cast<int>(static_cast<float>(height) / m_scale.y);\n    for (int i = 0; i < m_sizeX * m_sizeZ; ++i)\n    {\n        if (m_bitResolution == 8)\n            static_cast<unsigned char*>(m_heightData)[i] = static_cast<unsigned char>(height);\n        else if (m_bitResolution == 16)\n            static_cast<unsigned short*>(m_heightData)[i] = static_cast<unsigned short>(height);\n        else\n            Debug(DEBUGTYPE_6, \"Physics/HeightmapEditable.cpp\", 90, \"\")\n",
+      "old": "    const unsigned int bytes = m_bitResolution * m_sizeX * m_sizeZ / 8;\n    m_heightData = new unsigned char[bytes];\n    m_editBuffer = new unsigned char[bytes];\n    if (!m_heightData || !m_editBuffer)\n        return false;\n\n#if DEDICATED && !defined(_MSC_VER)\n     \n    const unsigned short value = static_cast<unsigned short>(\n        ((int)((static_cast<float>(height) / m_scale.y))));\n#else\n    const unsigned short value =\n        static_cast<unsigned short>(static_cast<int>(static_cast<float>(height) / m_scale.y));\n#endif\n    for (int i = 0; i < m_sizeX * m_sizeZ; ++i)\n    {\n        if (m_bitResolution == 8)\n             \n             \n            static_cast<unsigned char*>(m_heightData)[i] = static_cast<unsigned char>(value);\n        else if (m_bitResolution == 16)\n            static_cast<unsigned short*>(m_heightData)[i] = value;\n        else\n            Debug(DEBUGTYPE_6, \"Physics/HeightmapEditable.cpp\", 90, __FUNCTION__)\n"
+    },
+    {
+      "new": "    const unsigned int bytes = m_sizeX * m_sizeZ * m_materialScale;\n    m_materialData = new unsigned char[bytes];\n",
+      "old": "    const unsigned int bytes = m_materialScale * m_sizeX * m_sizeZ;\n    m_materialData = new unsigned char[bytes];\n"
+    },
+    {
+      "new": "void HeightmapEditable::addRef() { m_refCount = m_refCount + 1; }\n",
+      "old": "void HeightmapEditable::addRef() { ++m_refCount; }\n"
+    },
+    {
+      "new": "    const int bytes = m_sizeX * m_sizeZ * m_materialScale;\n    const int written = stream->write(m_materialData, bytes);\n    stream->release();\n    return written == bytes;\n}\n\n \n \n \n \nbool HeightmapEditable::createHeightData(int height)\n",
+      "old": "    const unsigned int bytes = m_sizeX * m_sizeZ * m_materialScale;\n    const unsigned int written = stream->write(m_materialData, bytes);\n    stream->release();\n    return written == bytes;\n}\n\n \n \n \n \nbool HeightmapEditable::createHeightData(int height)\n"
+    },
+    {
+      "new": "        switch (m_bitResolution)\n        {\n        case 8:\n            static_cast<unsigned char*>(m_heightData)[i] = static_cast<unsigned char>(height);\n            break;\n        case 16:\n            static_cast<unsigned short*>(m_heightData)[i] = static_cast<unsigned short>(height);\n            break;\n        default:\n            Debug(DEBUGTYPE_6, \"Physics/HeightmapEditable.cpp\", 90, \"\")\n                << \"Heightmap bit depth of \" << m_bitResolution << \" is not supported.\";\n            break;\n        }\n        m_editBuffer[i] = 0;\n",
+      "old": "        if (m_bitResolution == 8)\n            static_cast<unsigned char*>(m_heightData)[i] = static_cast<unsigned char>(height);\n        else if (m_bitResolution == 16)\n            static_cast<unsigned short*>(m_heightData)[i] = static_cast<unsigned short>(height);\n        else\n            Debug(DEBUGTYPE_6, \"Physics/HeightmapEditable.cpp\", 90, \"\")\n                << \"Heightmap bit depth of \" << m_bitResolution << \" is not supported.\";\n        m_editBuffer[i] = 0;\n"
+    }
+  ],
+  "version": 1
+}

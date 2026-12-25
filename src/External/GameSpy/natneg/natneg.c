@@ -14,7 +14,7 @@ struct _NATNegotiator
 	int cookie;
 	int clientindex;
 	NegotiateState state;
-	int initAckRecv[4];
+	int initAckRecv[3];
 	int retryCount;
 	int maxRetryCount;
 	unsigned long retryTime;
@@ -219,8 +219,8 @@ static void SendInitPackets(NATNegotiator neg)
 	memcpy(p->magic, NNMagicData, NATNEG_MAGIC_LEN);
 	p->version = NN_PROTVER;
 	p->packettype = NN_INIT;
-	p->cookie = (int)htonl((unsigned int)neg->cookie);
 	p->Packet.Init.clientindex = (unsigned char)neg->clientindex;
+	p->cookie = (int)htonl((unsigned int)neg->cookie);
 	p->Packet.Init.usegameport = (unsigned char)((neg->gameSock == INVALID_SOCKET) ? 0 : 1);
 	localip = ntohl(GetLocalIP());
 	//ip
@@ -265,15 +265,6 @@ static void SendInitPackets(NATNegotiator neg)
 			"Sending INIT (NN2) to %s:%d...\n", inet_ntoa(*(struct in_addr *)&matchup2ip), MATCHUP_PORT2);
 
 		SendPacket(neg->negotiateSock, matchup2ip, MATCHUP_PORT2, p, packetlen);
-	}
-
-	if (!neg->initAckRecv[NN_PT_NN3])
-	{
-		p->Packet.Init.porttype = NN_PT_NN3;
-		gsDebugFormat(GSIDebugCat_NatNeg, GSIDebugType_Network, GSIDebugLevel_Notice,
-			"Sending INIT (NN3) to %s:%d...\n", inet_ntoa(*(struct in_addr *)&matchup3ip), MATCHUP_PORT3);
-
-		SendPacket(neg->negotiateSock, matchup3ip, MATCHUP_PORT3, p, packetlen);
 	}
 
 	neg->retryTime = current_time() + INIT_RETRY_TIME;
@@ -354,7 +345,7 @@ static unsigned int NameToIp(const char *name)
 	
 	if (ret == INADDR_NONE)
 	{
-		hent = gsiGetHostByName(name); // [CHOSEN, not recovered] OpenBF2 resolver seam
+		hent = gethostbyname(name);
 		if (!hent)
 			return 0;
 		ret = *(unsigned int *)hent->h_addr_list[0];
@@ -726,14 +717,14 @@ static void ProcessInitPacket(NATNegotiator neg, NatNegPacket *p, struct sockadd
 	{
 	case NN_INITACK:
 		//mark our init as ack'd
-		if (p->Packet.Init.porttype > NN_PT_NN3)
+		if (p->Packet.Init.porttype > NN_PT_NN2)
 			return; //invalid port
 		gsDebugFormat(GSIDebugCat_NatNeg, GSIDebugType_Network, GSIDebugLevel_Notice,
 			"Got init ack for port %d\n", p->Packet.Init.porttype);
 		neg->initAckRecv[p->Packet.Init.porttype] = 1;
 		if (neg->state == ns_initsent) //see if we can advance to negack
 		{
-			if (neg->initAckRecv[NN_PT_NN1] != 0 && neg->initAckRecv[NN_PT_NN2] != 0 && neg->initAckRecv[NN_PT_NN3] != 0 &&
+			if (neg->initAckRecv[NN_PT_NN1] != 0 && neg->initAckRecv[NN_PT_NN2] != 0 &&
 				(neg->gameSock == INVALID_SOCKET ||  neg->initAckRecv[NN_PT_GP] != 0))
 			{
 				neg->state = ns_initack;

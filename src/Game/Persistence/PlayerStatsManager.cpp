@@ -11,9 +11,7 @@ namespace dice { namespace hfe {
  
  
  
-namespace {
-const std::string playerInfoUrl = "http://stage-net.gamespy.com/bf2/getplayerinfo.aspx?pid=";
-}
+const std::string fetchUrlPrefix("http://stage-net.gamespy.com/bf2/getplayerinfo.aspx?pid=");
 GHTTPBool cbCompleted(GHTTPRequest, GHTTPResult result, char* body, GHTTPByteCount, void* data)
 /* RECON: different 33:12254 */ {
     IPlayerStatsManager* manager = static_cast<IPlayerStatsManager*>(data);
@@ -210,7 +208,7 @@ PlayerStatsManager::PlayerStatsManager() : m_refCount(1), m_connected(false), m_
     }
     m_query += m_keys[m_keys.size() - 1].wireCode;
 }
-PlayerStatsManager::~PlayerStatsManager() /* RECON: different 33:14580 33:45896 33:56214 */ { disconnect(); }
+PlayerStatsManager::~PlayerStatsManager() { disconnect(); }
 IBase* PlayerStatsManager::create(unsigned int iid, IBase* outer)
 {
     if (outer) return 0;
@@ -250,7 +248,7 @@ bool PlayerStatsManager::isUpdating() { return m_updating; }
 bool PlayerStatsManager::update()
 /* RECON: different 33:35406 */ {
     if (!isConnected() || isUpdating()) return false;
-    const std::string url = playerInfoUrl + m_profile + m_query;
+    const std::string url = fetchUrlPrefix + m_profile + m_query;
     if (ghttpGetA(url.c_str(), GHTTPFalse, cbCompleted, this) < 0) return false;
     m_updating = true;
     return true;

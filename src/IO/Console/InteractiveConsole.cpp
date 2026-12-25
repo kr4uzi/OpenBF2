@@ -244,14 +244,15 @@ void InteractiveConsole::updateKeyMacros(const io::GameInput&) {}
 
  
 void InteractiveConsole::getLines(int requested, std::vector<std::string>& out) const
-/* RECON: different 33:62987 */ {
+{
     int start = 0;
-    int count = static_cast<int>(m_lines.size());
+    int lines = static_cast<int>(m_lines.size());
+    int count = lines;
     std::string current(m_prompt);
-    if (requested - 1 < count)
+    if (lines > requested - 1)
     {
-        start = count - (requested - 1) - m_scrollPage * m_scrollPageSize;
         count = requested - 1;
+        start = lines - count - m_scrollPage * m_scrollPageSize;
         if (start < 0)
             start = 0;
     }
@@ -296,7 +297,7 @@ void InteractiveConsole::update(char key, std::string& current, std::vector<std:
         updateAsciiKey(key);
         current.assign(m_currentLineBuffer);
         int start = static_cast<int>(m_lines.size()) - m_linesWritten;
-        if (start < 1)
+        if (start < 0)
             start = 0;
         for (unsigned int i = static_cast<unsigned int>(start); i < m_lines.size(); ++i)
             out.push_back(m_lines[i]);

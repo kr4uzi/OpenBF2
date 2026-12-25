@@ -75,20 +75,19 @@ void AITemplate::initFromObject(world::IObject* object)
 IAIObject* AITemplate::createObject(int side, world::IObject* object)
 /* RECON: different 33:17898 */ {
     IAIObject* aiObject;
-    if (m_secondary)
+    if (!m_secondary)
+    {
+        if (m_commonKnowledge)
+            aiObject = checkPointer(new AIObjectPrimaryShared(this, side, object));
+        else
+            aiObject = checkPointer(new AIObjectPrimaryReal(this, side, object));
+    }
+    else
     {
         if (m_commonKnowledge)
             aiObject = checkPointer(new AIObjectSecondaryShared(this, side, object));
         else
             aiObject = checkPointer(new AIObjectSecondaryReal(this, side, object));
-    }
-    else if (m_commonKnowledge)
-    {
-        aiObject = checkPointer(new AIObjectPrimaryShared(this, side, object));
-    }
-    else
-    {
-        aiObject = checkPointer(new AIObjectPrimaryReal(this, side, object));
     }
 
     if (m_plugIns)

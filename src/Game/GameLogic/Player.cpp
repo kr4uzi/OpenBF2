@@ -1800,12 +1800,13 @@ int Player::getTeam() const
  
  
 unsigned char Player::getKitAndUnlockLevelNetworkValue() const
-/* RECON: different 33:54233 */ {
+{
     const int kit    = getKit() & 0x0F;                                   
     const int team   = getTeam();                                         
     const int unlock = getChosenUnlockLevel(getKit(), team);              
 
-    return (unsigned char)(kit | ((unlock << 4) & 0xF0));
+    const int value = kit | ((unlock << 4) & 0xF0);
+    return value;
 }
 
  
@@ -1813,7 +1814,7 @@ int Player::getMaskSetting() const
 /* RECON: different 33:39581 */ {
     if (getIsGasMaskOn())                
         return 1;
-    return getNightVision() ? 0 : 2;     
+    return 2 * !getNightVision();
 }
 
  

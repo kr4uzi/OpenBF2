@@ -15,6 +15,26 @@
     {
       "new": "int ZipReadStream::release()\n{\n    int remaining = m_refCount; --remaining; m_refCount = remaining;\n",
       "old": "int ZipReadStream::release()\n{\n    const int remaining = --m_refCount;\n"
+    },
+    {
+      "new": "        m_handles.push_front(FileHandle());\n        FileHandle& fresh = m_handles.front();\n\n        if (!fresh.init(m_filename))\n        {\n            m_handles.pop_front();\n            return 0;\n        }\n\n        m_freeHandles.push_front(&fresh);\n",
+      "old": "        m_handles.push_front(FileHandle());\n        FileHandle* fresh = &m_handles.front();\n\n        if (!fresh->init(m_filename))\n        {\n            m_handles.pop_front();\n            return 0;\n        }\n\n        m_freeHandles.push_front(fresh);\n"
+    },
+    {
+      "new": "void ZipArchive::closeFileHandle(FileHandle* handle)\n{\n    if (handle)\n    {\n        unzCloseCurrentFile(handle->fileHandle);\n        m_freeHandles.push_front(handle);\n    }\n}\n",
+      "old": "ZipArchive::FileHandle* ZipArchive::closeFileHandle(FileHandle* handle)\n{\n    if (handle)\n    {\n        unzCloseCurrentFile(handle->fileHandle);\n        m_freeHandles.push_front(handle);\n    }\n    return handle;\n}\n"
+    },
+    {
+      "new": "    out.isDirectory = false;\n    out.size = entry->info.uncompressed_size;\n    out.creationTimeLow    = 0;\n    out.creationTimeHigh   = 0;\n    out.lastWriteTimeLow   = 0;\n    out.lastWriteTimeHigh  = 0;\n    out.lastAccessTimeLow  = 0;\n    out.lastAccessTimeHigh = 0;\n    return true;\n",
+      "old": "    out.size = entry->info.uncompressed_size;\n    out.creationTimeLow    = 0;\n    out.creationTimeHigh   = 0;\n    out.lastAccessTimeLow  = 0;\n    out.lastAccessTimeHigh = 0;\n    out.lastWriteTimeLow   = 0;\n    out.lastWriteTimeHigh  = 0;\n    return true;\n"
+    },
+    {
+      "new": "    out.name = name;\n    out.size = entry->info.uncompressed_size;\n    out.isDirectory = false;\n",
+      "old": "    out.name = name;\n    out.isDirectory = false;\n    out.size = entry->info.uncompressed_size;\n"
+    },
+    {
+      "new": "#include <cstring>                   \n#include <iostream>\n",
+      "old": "#include <cstring>                   \n"
     }
   ],
   "version": 1

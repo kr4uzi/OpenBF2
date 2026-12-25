@@ -179,23 +179,23 @@ void RadioGLComp::playUseMessage(bool warn)
  
  
  
-void RadioGLComp::playDestroyedMessage()
-/* RECON: different 33:54752 */ {
-    if (m_playDestroyedLatch)
-    {
-        game->localRadioMessage(TCCommander, m_template->getDestroyedMessage());    
-        m_playDestroyedLatch = false;
-        m_playRepairedLatch = true;
-    }
-}
-
 void RadioGLComp::playRepairedMessage()
-/* RECON: different 33:60030 */ {
+/* RECON: unverified 33:60030 */ {
     if (m_playRepairedLatch)
     {
         game->localRadioMessage(TCCommander, m_template->getRepairedMessage());     
         m_playRepairedLatch = false;
         m_playDestroyedLatch = true;
+    }
+}
+
+void RadioGLComp::playDestroyedMessage()
+/* RECON: unverified 33:54752 */ {
+    if (m_playDestroyedLatch)
+    {
+        game->localRadioMessage(TCCommander, m_template->getDestroyedMessage());    
+        m_playDestroyedLatch = false;
+        m_playRepairedLatch = true;
     }
 }
 

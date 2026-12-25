@@ -3,6 +3,10 @@
     {
       "new": "    volatile int          m_refCount;                           \n",
       "old": "    int          m_refCount;                           \n"
+    },
+    {
+      "new": "    int          m_unknown1A4[17];\n    volatile int          m_refCount;                           \n",
+      "old": "    volatile int          m_refCount;                           \n"
     }
   ],
   "version": 1

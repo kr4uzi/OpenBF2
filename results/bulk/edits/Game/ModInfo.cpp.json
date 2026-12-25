@@ -3,6 +3,10 @@
     {
       "new": "    int remaining = m_refCount; --remaining; m_refCount = remaining;\n",
       "old": "    const int remaining = --m_refCount;\n"
+    },
+    {
+      "new": "    XMLDocument doc;\n    char buffer[300];\n    if (!doc.parse(file))\n        return false;                        \n",
+      "old": "    XMLDocument doc;\n    if (!doc.parse(file))\n        return false;                        \n"
     }
   ],
   "version": 1

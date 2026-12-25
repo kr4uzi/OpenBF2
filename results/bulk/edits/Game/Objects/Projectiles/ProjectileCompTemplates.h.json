@@ -35,6 +35,14 @@
     {
       "new": "     \n    volatile int m_refCount;\n",
       "old": "     \n    int m_refCount;\n"
+    },
+    {
+      "new": "          void setIsBouncing(bool value)         { m_isBouncing = value; }\n\n  protected:\n            volatile int  m_refCount;\n",
+      "old": "          void setIsBouncing(bool value)         { m_isBouncing = value; }\n\n  protected:\n            int  m_refCount;\n"
+    },
+    {
+      "new": "    float getMaxAngleLock() const;\n",
+      "old": "    float getMaxAngleLock() const { return m_maxAngleLock * 57.2957763671875f; }\n"
     }
   ],
   "version": 1

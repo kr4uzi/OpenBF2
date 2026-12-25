@@ -3,6 +3,14 @@
     {
       "new": "      volatile int   m_refCount;                     \n",
       "old": "      int   m_refCount;                     \n"
+    },
+    {
+      "new": "    static int globalLadderId;\n    static std::map<int, Ladder*> m_ladders;\n",
+      "old": "    static int globalLadderId;\n"
+    },
+    {
+      "new": "#define ladderMap Ladder::m_ladders\n",
+      "old": "extern std::map<int, Ladder*> ladderMap;\n"
     }
   ],
   "version": 1

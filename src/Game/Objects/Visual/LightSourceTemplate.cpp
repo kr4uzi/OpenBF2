@@ -119,10 +119,10 @@ bool LightSourceTemplate::readBinary(io::IStream*)        { return false; }
 
  
 void* LightSourceTemplate::queryImplementation(unsigned int classId)
-/* RECON: different 33:38745 */ {
-    if (classId == CID_LightSourceTemplate || classId == CID_ObjectTemplate)
+{
+    if (classId == CID_LightSourceTemplate)
         return this;
-    return 0;
+    return classId == CID_ObjectTemplate ? this : 0;
 }
 
  
@@ -136,30 +136,28 @@ IObject* LightSourceTemplate::createObject() const { return new LightSource(this
  
 void LightSourceTemplate::setLightType(const std::string& name)
 /* RECON: different 33:17551 */ {
-    int type = 0;
-    for (;;)
+    for (int type = 0; type <= 3; ++type)
     {
         if (compareIgnoreCase(name.c_str(), LightSourceTypeNames[type]) == 0)
-            break;
-        if (++type > 3)
-            return;                                
-    }
+        {
+            m_lightTypeEnum = type;
+            m_lightType = name;
 
-    m_lightTypeEnum = type;
-    m_lightType = name;
+            if (m_projectorGeometry)
+            {
+                m_projectorGeometry->release();
+                m_projectorGeometry = 0;
+            }
 
-    if (m_projectorGeometry)
-    {
-        m_projectorGeometry->release();
-        m_projectorGeometry = 0;
-    }
-
-    if (m_lightTypeEnum == 3)                      
-    {
-        m_projectorGeometry = static_cast<geom::ILightGeometry*>(
-            classManager->createInstance(geom::CID_LightGeometry, geom::IID_ILightGeometry, 0));
-        if (m_projectorGeometry)
-            m_projectorGeometry->setTexture(m_projectorTexture);
+            if (m_lightTypeEnum == 3)
+            {
+                m_projectorGeometry = static_cast<geom::ILightGeometry*>(
+                    classManager->createInstance(geom::CID_LightGeometry, geom::IID_ILightGeometry, 0));
+                if (m_projectorGeometry)
+                    m_projectorGeometry->setTexture(m_projectorTexture);
+            }
+            return;
+        }
     }
 }
 
@@ -316,11 +314,11 @@ float LightSourceTemplate::getProjectorNear() const              { return m_proj
 void LightSourceTemplate::setProjectorFar(float v)               { m_projectorFar = v; }
 float LightSourceTemplate::getProjectorFar() const               { return m_projectorFar; }
 void LightSourceTemplate::setProjectorApplyMask(bool v)          { m_projectorApplyMask = v; }
-bool LightSourceTemplate::getProjectorApplyMask() const          /* RECON: different 33:50623 */ { return m_projectorApplyMask != 0; }
+bool LightSourceTemplate::getProjectorApplyMask() const          { return m_projectorApplyMask; }
 void LightSourceTemplate::setProjectorExplicitMask(const Vec3& v)/* RECON: different 33:63202 */ { m_projectorExplicitMask = v; }
 const Vec3& LightSourceTemplate::getProjectorExplicitMask() const{ return m_projectorExplicitMask; }
 void LightSourceTemplate::setObjectShadows(bool v)               { m_objectShadows = v; }
-bool LightSourceTemplate::getObjectShadows() const               /* RECON: different 33:21553 */ { return m_objectShadows != 0; }
+bool LightSourceTemplate::getObjectShadows() const               { return m_objectShadows; }
 void LightSourceTemplate::setShadowIntensity(float v)            { m_shadowIntensity = v; }
 float LightSourceTemplate::getShadowIntensity() const            { return m_shadowIntensity; }
 void LightSourceTemplate::setSoftness(float v)                   { m_softness = v; }
@@ -349,7 +347,7 @@ void LightSourceTemplate::setFlicker(float v)
 
 float LightSourceTemplate::getFlicker() const                    { return m_flicker; }
 void LightSourceTemplate::setEnabled(bool v)                     { m_enabled = v; }
-bool LightSourceTemplate::getEnabled() const                     /* RECON: different 33:67895 */ { return m_enabled != 0; }
+bool LightSourceTemplate::getEnabled() const                     { return m_enabled; }
 
 geom::ILightGeometry* LightSourceTemplate::getProjectorGeometry() const { return m_projectorGeometry; }
 

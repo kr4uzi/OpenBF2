@@ -1,0 +1,17 @@
+{
+  "edits": [
+    {
+      "new": "#include \"AIAdapterTypes.h\"\n#include \"../../../Game/GameLogic/SquadManager/ISquadInfo.h\"\n",
+      "old": "#include \"AIAdapterTypes.h\"\n"
+    },
+    {
+      "new": "    int acceptCommanderOrder(int squad, IAIPlayer* player, SquadOrderType orderType);\n    int declineCommanderOrder(int squad, IAIPlayer* player, SquadOrderType orderType);\n",
+      "old": "    int acceptCommanderOrder(int squad, IAIPlayer* player, int orderType);\n    int declineCommanderOrder(int squad, IAIPlayer* player, int orderType);\n"
+    },
+    {
+      "new": "    int issueOrder(const Vec3& position, int a, int b, IAIObject* target, SquadOrderType orderType);\n",
+      "old": "    int issueOrder(const Vec3& position, int a, int b, IAIObject* target, int orderType);\n"
+    }
+  ],
+  "version": 1
+}

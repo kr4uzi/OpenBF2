@@ -1,0 +1,25 @@
+{
+  "edits": [
+    {
+      "new": "        unregisterSingleton(m_normalSingletons.rbegin()->first);\n",
+      "old": "        unregisterSingleton((--m_normalSingletons.end())->first);\n"
+    },
+    {
+      "new": "            << (unsigned long)m_classServerTree.size()\n            << \" Server(s) not released, please run DEBUG build and check result again to find out location!\";\n",
+      "old": "            << m_classServerTree.size()\n            << \" Server(s) not released, please run DEBUG build and check result again to find out location!\";\n"
+    },
+    {
+      "new": "    std::map<IClassServer*, std::string>::iterator it = m_classServerTree.find(server);\n    if (it == m_classServerTree.end())\n        return false;\n    return true;\n",
+      "old": "    return m_classServerTree.find(server) != m_classServerTree.end();\n"
+    },
+    {
+      "new": "void ClassManager::addRef()\n{\n    m_refCount++;\n}\n",
+      "old": "void ClassManager::addRef()\n{\n    ++m_refCount;\n}\n"
+    },
+    {
+      "new": "            << m_classServerTree.size()\n",
+      "old": "            << (unsigned long)m_classServerTree.size()\n"
+    }
+  ],
+  "version": 1
+}

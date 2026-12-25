@@ -1,0 +1,13 @@
+{
+  "edits": [
+    {
+      "new": "//DEFINES\n/////////\n// Uncomment to dump all sent and received\n// network traffic to the debug output.\n///////////////////////////////////////////\n#define GPI_DUMP_NET_TRAFFIC\n\n",
+      "old": "//DEFINES\n/////////\n#define GPI_DUMP_NET_TRAFFIC\n"
+    },
+    {
+      "new": "\treturn gpiSendOrBufferStringLen(connection, peer, string, (int)strlen(string));\n",
+      "old": "\treturn gpiSendOrBufferStringLenToPeer(connection, peer, string, (int)strlen(string));\n"
+    }
+  ],
+  "version": 1
+}

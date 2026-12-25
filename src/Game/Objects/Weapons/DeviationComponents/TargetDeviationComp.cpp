@@ -184,8 +184,8 @@ void TargetDeviationComp::postFire(WeaponFireEvent& event)
 }
 
 float TargetDeviationComp::getMaxDeviation() const
-/* RECON: different 33:40920 */ {
-    return m_targetTemplate->getFireDevMax() + m_targetTemplate->getMinDev();
+{
+    return m_targetTemplate->getMinDev() + m_targetTemplate->getFireDevMax();
 }
 
 void TargetDeviationComp::setAIDeviation(float deviation)
@@ -243,8 +243,10 @@ void TargetDeviationCompTemplate::objectDestroyed(IObject*) {}
 void TargetDeviationCompTemplate::setTemplate(IObjectTemplate*) {}
 
 void* TargetDeviationCompTemplate::queryImplementation(unsigned int classId)
-/* RECON: different 33:27379 */ {
-    if (classId == CID_TargetDeviationCompTemplate || classId == CID_DeviationCompTemplate)
+{
+    if (classId == CID_TargetDeviationCompTemplate)
+        return this;
+    if (classId == CID_DeviationCompTemplate)
         return this;
     return 0;
 }

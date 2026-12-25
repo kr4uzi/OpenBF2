@@ -1,0 +1,13 @@
+{
+  "edits": [
+    {
+      "new": "    virtual const Mat4& getProjectileOrigin() const;\n    virtual FireRate getFireRate() const;\n",
+      "old": "    virtual const Mat4& getProjectileOrigin() const;\n    virtual FireState getFireState() const;\n    virtual FireRate getFireRate() const;\n"
+    },
+    {
+      "new": "    virtual int getRoundsPerMinute() const;\n    virtual FireState getFireState() const;\n    virtual bool isFireLaunchDelay() const;\n\n    int getFireStartDelayInTicks();\n",
+      "old": "    virtual int getRoundsPerMinute() const;\n    virtual bool isFireLaunchDelay() const;\n\n    int getFireStartDelayInTicks();\n"
+    }
+  ],
+  "version": 1
+}

@@ -1,0 +1,57 @@
+{
+  "edits": [
+    {
+      "new": "        const unsigned int launchAt =\n            static_cast<unsigned int>(m_explosivesTemplate->getFireLaunchDelayInTicks())\n            + m_fireLaunchDelayStartedAtTick;\n",
+      "old": "        const unsigned int launchAt =\n            m_fireLaunchDelayStartedAtTick\n            + static_cast<unsigned int>(m_explosivesTemplate->getFireLaunchDelayInTicks());\n"
+    },
+    {
+      "new": "                 && m_cachedMagazineCount + m_maxShots > 1)\n",
+      "old": "                 && m_maxShots + m_cachedMagazineCount > 1)\n"
+    },
+    {
+      "new": "    if (m_fireLaunchDelayPending && !m_fireStartDelay\n        && m_explosivesTemplate->getFireStartDelay().value != 0.0f)\n    {\n        m_fireStartDelay = true;\n        m_fireAtTick = static_cast<unsigned int>(WorldPref::getTickCount());\n        m_fireStartDelayTicks = getFireStartDelayInTicks();\n        setFireState(static_cast<FireState>(1));\n        return false;\n    }\n",
+      "old": "    if (m_fireLaunchDelayPending)\n    {\n        if (m_fireStartDelay)\n            return false;\n\n        if (m_explosivesTemplate->getFireStartDelay().value != 0.0f)\n        {\n            m_fireStartDelay = true;\n            m_fireAtTick = static_cast<unsigned int>(WorldPref::getTickCount());\n            m_fireStartDelayTicks = getFireStartDelayInTicks();\n            setFireState(static_cast<FireState>(1));\n            return false;\n        }\n    }\n"
+    },
+    {
+      "new": "        m_destroyingPlantedCharges = true;\n        std::set<IObject*>::iterator it;\n        for (it = m_plantedProjectiles.begin();\n             it != m_plantedProjectiles.end(); ++it)\n",
+      "old": "        m_destroyingPlantedCharges = true;\n        for (std::set<IObject*>::iterator it = m_plantedProjectiles.begin();\n             it != m_plantedProjectiles.end(); ++it)\n"
+    },
+    {
+      "new": "        if (m_triggerChargesPending\n            && m_triggerChargesAtTick <= static_cast<int>(WorldPref::getTickCount()))\n",
+      "old": "        if (m_triggerChargesPending\n            && m_triggerChargesAtTick <= static_cast<unsigned int>(WorldPref::getTickCount()))\n"
+    },
+    {
+      "new": "    else if (m_toggleCompleteAtTick <= static_cast<int>(WorldPref::getTickCount()))\n",
+      "old": "    else if (m_toggleCompleteAtTick <= static_cast<unsigned int>(WorldPref::getTickCount()))\n"
+    },
+    {
+      "new": "            WeaponInitEvent initEvent;\n            initEvent.firearmTemplate = 0;\n            initComponent(initEvent);\n",
+      "old": "            WeaponInitEvent initEvent = {0, 0};\n            initComponent(initEvent);\n"
+    },
+    {
+      "new": "            showDetonator(static_cast<int>(m_pendingWeaponState) == 2);\n            reinterpret_cast<GenericFireArm*>(m_initObject)->updateFlags(2, 0);\n",
+      "old": "            showDetonator(static_cast<int>(m_pendingWeaponState) == 2);\n            firearm()->updateFlags(2, 0);\n"
+    },
+    {
+      "new": "            reinterpret_cast<GenericFireArm*>(m_initObject)->updateFlags(2, 0);\n            m_reloading = false;\n",
+      "old": "            firearm()->updateFlags(2, 0);\n            m_reloading = false;\n"
+    },
+    {
+      "new": "        reinterpret_cast<GenericFireArm*>(m_initObject)->updateFlags(0, 2);\n",
+      "old": "        firearm()->updateFlags(0, 2);\n"
+    },
+    {
+      "new": "        IProjectileObject* const projectileInterface = static_cast<IProjectileObject*>(\n            projectile->queryInterface(IID_IProjectileObject));\n        if (!projectileInterface || !projectileInterface->getLocalPredict())\n        {\n",
+      "old": "        void* const projectileInterface = projectile->queryInterface(IID_IProjectileObject);\n        if (!projectileInterface\n            || !static_cast<GenericProjectile*>(\n                    static_cast<IProjectileObject*>(projectileInterface))->getLocalPredict())\n        {\n"
+    },
+    {
+      "new": "        m_weaponState = next;\n        m_toggleCompleteAtTick = 0;\n        if (static_cast<int>(next) == 2)\n            showDetonator(true);\n        else\n            showDetonator(false);\n",
+      "old": "        m_weaponState = next;\n        m_toggleCompleteAtTick = 0;\n        showDetonator(static_cast<int>(next) == 2);\n"
+    },
+    {
+      "new": "    if (classId == CID_ExplosivesFireCompTemplate)\n        return this;\n    return classId == CID_FireCompTemplate ? this : 0;\n",
+      "old": "    if (classId == CID_ExplosivesFireCompTemplate || classId == CID_FireCompTemplate)\n        return this;\n    return 0;\n"
+    }
+  ],
+  "version": 1
+}

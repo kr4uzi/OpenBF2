@@ -1,0 +1,9 @@
+{
+  "edits": [
+    {
+      "new": "    virtual void addNumEmittersPlaying();\n    virtual void decNumEmittersPlaying();\n    virtual const Mat4& getTransform();\n    virtual const Vec3* getVelocity();\n",
+      "old": "    virtual const Mat4& getTransform();\n    virtual const Vec3* getVelocity();\n    virtual void addNumEmittersPlaying();\n    virtual void decNumEmittersPlaying();\n"
+    }
+  ],
+  "version": 1
+}

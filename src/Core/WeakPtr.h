@@ -38,11 +38,10 @@ public:
     /* RECON: unverified */ {
          
          
-        Ctrl* incoming = other.m_ctrl;
-        if (incoming)
-            ++incoming->refCount;
+        if (other.m_ctrl)
+            ++other.m_ctrl->refCount;
         releaseControl(m_ctrl);
-        m_ctrl = incoming;
+        m_ctrl = other.m_ctrl;
         return *this;
     }
 

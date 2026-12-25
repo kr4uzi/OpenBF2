@@ -1,0 +1,21 @@
+{
+  "edits": [
+    {
+      "new": "    , m_specialMaterials(0)\n{\n     \n     \n}\n\nObjectTemplate::~ObjectTemplate()\n{\n}\n",
+      "old": "    , m_specialMaterials(0)\n{\n     \n     \n}\n"
+    },
+    {
+      "new": "",
+      "old": " \nObjectTemplate::~ObjectTemplate()\n{\n}\n\n"
+    },
+    {
+      "new": "    ComponentMap::const_iterator it;\n    for (it = m_componentMap.begin(); it != m_componentMap.end(); ++it)\n    {\n        IObjectTemplateComponent* comp = static_cast<IObjectTemplateComponent*>(\n",
+      "old": "    for (ComponentMap::const_iterator it = m_componentMap.begin(); it != m_componentMap.end(); ++it)\n    {\n        IObjectTemplateComponent* comp = static_cast<IObjectTemplateComponent*>(\n"
+    },
+    {
+      "new": "Vec3 ObjectTemplate::getAnchorPos() const\n{\n    const Vec3& zero = Vec3::getZero();\n    return Vec3(zero.x, zero.y, zero.z);\n}\n",
+      "old": "Vec3 ObjectTemplate::getAnchorPos() const            { return Vec3::getZero(); }\n"
+    }
+  ],
+  "version": 1
+}

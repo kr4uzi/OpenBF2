@@ -99,7 +99,7 @@ void PreDestinedFollowComp::updateComponent(float seconds, unsigned int)
  
  
 void PreDestinedFollowComp::activate()
-/* RECON: different 33:60524 */ {
+{
     m_targetObject = WeakPtr<IObject>();
     m_firstFollow = true;
 }

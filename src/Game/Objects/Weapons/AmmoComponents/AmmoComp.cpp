@@ -53,8 +53,6 @@ const unsigned int kRefillCarryTicks = 30;
 
 }  
 
-IWeaponAmmoComp::~IWeaponAmmoComp() /* RECON: different 33:19981 33:52707 */ {}
-
 void IWeaponAmmoComp::reload(ReloadState) {}
 void IWeaponAmmoComp::postReload() {}
 void IWeaponAmmoComp::outOfAmmo(bool) {}
@@ -187,19 +185,17 @@ void AmmoComp::updateComponent(float, unsigned int)
  
  
 bool AmmoComp::isSelectable() const
-/* RECON: different 33:63049 */ {
-    if (!m_template->getToggleWhenNoAmmo())
-        return true;
-    if (!needsReload())
-        return true;
-    return canReload();
+{
+    if (m_template->getToggleWhenNoAmmo() && needsReload() && !canReload())
+        return false;
+    return true;
 }
 
  
  
 float AmmoComp::getAcceptDelay(bool) const
-/* RECON: different 33:56930 */ {
-    return m_template->getMinimumTimeUntilReload() + m_template->getReloadTime();
+{
+    return m_template->getReloadTime() + m_template->getMinimumTimeUntilReload();
 }
 
 void AmmoComp::fireStop(bool) {}
@@ -219,7 +215,7 @@ void AmmoComp::reset() {}
  
  
 bool AmmoComp::requestFire(bool, bool)
-/* RECON: different 33:45569 */ {
+{
     if (needsReload())
         return false;
     return m_reloadState != kReloadRequested;
@@ -288,8 +284,10 @@ void AmmoComp::fireComplete(unsigned int tick)
         }
     }
 
+    const unsigned int minimumTicks = m_template->getMinimumTimeToReloadTimes30();
     m_reloadState = kReloadCooldown;
-    m_acceptFireAtTick = m_template->getMinimumTimeToReloadTimes30() + tick;
+    tick += minimumTicks;
+    m_acceptFireAtTick = tick;
 
     if (m_outOfAmmoNotified && needsReload() && canReload())
         m_autoReloadStartTick = m_acceptFireAtTick;
@@ -315,7 +313,7 @@ void AmmoComp::fireComplete(unsigned int tick)
  
  
 bool AmmoComp::requestReload(bool automatic)
-/* RECON: different 33:32597 */ {
+{
     if (automatic && m_template->getAutoReload())
         return false;
 
@@ -502,7 +500,7 @@ bool AmmoComp::shouldReload() const
 
  
  
-bool AmmoComp::needsReload() const /* RECON: different 33:48016 */ { return getMag0Size() == 0; }
+bool AmmoComp::needsReload() const { return getMag0Size() == 0; }
 
  
  
@@ -778,15 +776,17 @@ bool AmmoComp::busy()
  
  
 float AmmoComp::getReloadTimeLeftInPercent() const
-/* RECON: different 33:31702 */ {
+{
     if (!getIsReloading())
         return 0.0f;
 
 #if DEDICATED && !defined(_MSC_VER)
      
      
-    return ((float)((((m_reloadDoneAtTick -
-        static_cast<unsigned int>(WorldPref::getTickCount())))/((static_cast<unsigned int>(m_template->getReloadTimeTimes30()))))));
+    const unsigned int remaining = m_reloadDoneAtTick -
+        static_cast<unsigned int>(WorldPref::getTickCount());
+    return static_cast<float>(remaining) /
+           static_cast<float>(static_cast<unsigned int>(m_template->getReloadTimeTimes30()));
 #elif DEDICATED
      
      
@@ -862,9 +862,9 @@ int AmmoComp::getMagVectorSize() const { return static_cast<int>(m_magazines.siz
  
  
 float AmmoComp::getReloadTime() const
-/* RECON: different 33:48994 */ {
-    const float minimum = m_template->getMinimumTimeUntilReload();
+{
     const float reload = m_template->getReloadTime();
+    const float minimum = m_template->getMinimumTimeUntilReload();
     return minimum > reload ? minimum : reload;
 }
 

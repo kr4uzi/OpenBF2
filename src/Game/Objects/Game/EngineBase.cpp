@@ -43,10 +43,6 @@ namespace {
     float* const g_oldTurnLimit       = hfe::Vars::getFloat("old-turn-limit", 1.0f);      
     float* const g_engineRunningTimer = hfe::Vars::getFloat("EngineRunningTimer", 5.0f);  
 
-     
-     
-    const float g_gearRatios[6] = { 0.0f, 4.0f, 2.0f, 1.5f, 1.25f, 1.0f };
-
     inline float readEngineMappedInput(const io::PlayerInput& input, io::PlayerInputMap map)
     /* RECON: unverified */ {
         const int index = static_cast<int>(map);
@@ -83,7 +79,6 @@ EngineBase::EngineBase(const EngineTemplate* objectTemplate)
     m_float1D0 = 0.0f; m_float1D4 = 0.0f; m_currentAngle = 0.0f;
     m_soundInput = 0.0f;                                                              
     m_dword1EC = 0.0f;                                                                   
-    m_engineSound = 0;                                                                
     m_lightSource = 0;                                                                
     m_dword204 = 0;                                                                   
     m_runningTimer = 0.0f;                                                            
@@ -97,20 +92,18 @@ EngineBase::EngineBase(const EngineTemplate* objectTemplate)
  
  
 EngineBase::~EngineBase()
-/* RECON: different 33:18018 33:41986 33:64411 */ {
-    if (m_engineSound)
-        delete m_engineSound;
+/* RECON: different 33:41986 33:64411 */ {
 }
 
 void EngineBase::init()
-/* RECON: different 33:15712 */ {
+{
     RotationalBundle::init();
     initSound();
     if (IObject* light = findFirstMatchingChild(this, CID_LightSource))
         m_lightSource = light;                                                        
-    if (m_windAffector)                                                               
-        windAffectorSetActive(m_windAffector, false);                                 
-    findDriveWheels(&m_driveWheel, 0, this);                                          
+    if (IWindAffector* windAffector = static_cast<IWindAffector*>(m_windAffector))
+        windAffector->setIsActive(false);
+    findDriveWheels(&m_driveWheel, 0, this);
 }
 
  
@@ -119,13 +112,7 @@ void EngineBase::init()
 void EngineBase::initSound()
 /* RECON: different 33:50023 */ {
     IObject* root = m_template->m_engineSound.m_byte01 ? getRootParent(this) : this;
-    EngineSound* sound = new EngineSound(m_template, this, root, &m_template->m_engineSound, &m_soundRpm);
-    if (sound != m_engineSound)
-    {
-        if (m_engineSound)
-            delete m_engineSound;                                                     
-        m_engineSound = sound;
-    }
+    m_engineSound.reset(new EngineSound(m_template, this, root, &m_template->m_engineSound, &m_soundRpm));
 }
 
  
@@ -233,20 +220,17 @@ float EngineBase::mapInputToWantedAngle(float input, float maxAngle, float defau
 
  
 LiveScalar EngineBase::mapWantedAngleToAngle(float wantedAngle, float dt, float angle, float speed)
-/* RECON: different 33:34324 */ {
-#if DEDICATED && !defined(_MSC_VER)
-    return engine_arithmetic::approachAngle(wantedAngle,dt,angle,speed);
-#else
-    const float step = 0.01745329251994329577f * speed * dt;
-    if (angle <= wantedAngle)
+{
+    static const float degToRad = 0.017453292f;
+    const float step = degToRad * speed * dt;
+    if (angle > wantedAngle)
     {
-        const float advanced = angle + step;
-        return wantedAngle > advanced ? advanced : wantedAngle;
+        const float advanced = angle - step;
+        return wantedAngle > advanced ? wantedAngle : advanced;
     }
 
-    const float advanced = angle - step;
-    return wantedAngle <= advanced ? advanced : wantedAngle;
-#endif
+    const float advanced = angle + step;
+    return wantedAngle > advanced ? advanced : wantedAngle;
 }
 
  
@@ -554,10 +538,11 @@ float EngineBase::getCurrentTorque() const { return (m_template->m_torque); }
 int   EngineBase::getEngineType()              { return m_template->getEngineType(); }        
 float EngineBase::getGearRatio(int gear) const
 /* RECON: different 33:32201 */ {
+    const float ratios[6] = { 0.0f, 4.0f, 2.0f, 1.5f, 1.25f, 1.0f };
     int i = 1;
     if (gear > 0)
         i = gear >= 6 ? 5 : gear;
-    return g_gearRatios[i];
+    return ratios[i];
 }
 int   EngineBase::getGearChange() const        { return 0; }
 void  EngineBase::setGearChange(int)           {}

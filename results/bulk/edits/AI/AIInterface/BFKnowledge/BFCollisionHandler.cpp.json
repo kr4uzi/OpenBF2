@@ -3,6 +3,18 @@
     {
       "new": "void BFCollisionHandler::botProjectilePrePostPoints(int id, Vec3& pre, Vec3& post)\n{\n    const float preX = m_projectiles[id]->m_prePoint.x;\n    const float preY = m_projectiles[id]->m_prePoint.y;\n    const float preZ = m_projectiles[id]->m_prePoint.z;\n    pre.x = preX;\n    pre.y = preY;\n    pre.z = preZ;\n\n    const float postX = m_projectiles[id]->m_postPoint.x;\n    const float postY = m_projectiles[id]->m_postPoint.y;\n    const float postZ = m_projectiles[id]->m_postPoint.z;\n    post.x = postX;\n    post.y = postY;\n    post.z = postZ;\n} ",
       "old": "void BFCollisionHandler::botProjectilePrePostPoints(int id, Vec3& pre, Vec3& post)\n{\n    pre = m_projectiles[id]->m_prePoint;\n    post = m_projectiles[id]->m_postPoint;\n}"
+    },
+    {
+      "new": "    IAIObject* const shooter = vehicle ? aiObjectOf(vehicle) : 0;\n    if (shooter)\n    {\n        world::IObject* const shooterObject = shooter->getObject();\n        const int team = player->getTeam();\n        const int playerId = player->getId();\n        IAIObject* const root = aiObjectOf(world::getRootParent(shooterObject));\n        const unsigned int objectId = object->getObjectId();\n        const Mat4& transformation = object->getAbsoluteTransformation();\n        static_cast<IAICollisionHandler*>(checkPointer(CommonSingletonServer::m_iAICollisionHandler))\n            ->handleProjectileFire(from, object, transformation, static_cast<int>(objectId), root,\n                                   playerId, team);\n        if (IAIObjectArmament* const armament = shooter->getArmament())\n            armament->setLastFiredWeapon();\n    }\n}\n",
+      "old": "    IAIObject* const shooter = vehicle ? aiObjectOf(vehicle) : 0;\n    if (!shooter)\n        return 0;\n    world::IObject* const shooterObject = shooter->getObject();                                 \n    const int team = player->getTeam();                                                         \n    const int playerId = player->getId();                                                       \n    IAIObject* const root = aiObjectOf(world::getRootParent(shooterObject));\n    const unsigned int objectId = object->getObjectId();\n    const Mat4& transformation = object->getAbsoluteTransformation();                           \n    checkPointer(static_cast<IAICollisionHandler*>(CommonSingletonServer::m_iAICollisionHandler))\n        ->handleProjectileFire(from, object, transformation, static_cast<int>(objectId), root,\n                               playerId, team);                                                 \n    if (IAIObjectArmament* const armament = shooter->getArmament())                             \n        armament->setLastFiredWeapon();                                                         \n    return 0;\n}\n"
+    },
+    {
+      "new": "    return static_cast<IAICollisionHandler*>(checkPointer(CommonSingletonServer::m_iAICollisionHandler))\n        ->handleIndirectProjectileHit(team, object, at, a);                                     \n",
+      "old": "    return checkPointer(static_cast<IAICollisionHandler*>(CommonSingletonServer::m_iAICollisionHandler))\n        ->handleIndirectProjectileHit(team, object, at, a);                                     \n"
+    },
+    {
+      "new": "    return static_cast<IAICollisionHandler*>(checkPointer(CommonSingletonServer::m_iAICollisionHandler))\n        ->handleIndirectProjectileHit(team, object, a, at, b);                                  \n",
+      "old": "    return checkPointer(static_cast<IAICollisionHandler*>(CommonSingletonServer::m_iAICollisionHandler))\n        ->handleIndirectProjectileHit(team, object, a, at, b);                                  \n"
     }
   ],
   "version": 1

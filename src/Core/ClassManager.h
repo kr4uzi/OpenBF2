@@ -59,11 +59,14 @@ public:
 
  
  
-class IClassManager : public IBase
+class IClassManager
 {
 public:
-     
-    virtual ~IClassManager() /* RECON: unverified */ {}
+    virtual void  addRef() = 0;
+    virtual int   getRef() = 0;
+    virtual int   release() = 0;
+    virtual void* queryInterface(unsigned int iid) const = 0;
+    virtual ~IClassManager() {}
     virtual void registerServer(IClassServer*) = 0;
     virtual void unregisterServer(IClassServer*) = 0;
     virtual void setDefaultClass(unsigned int, unsigned int) = 0;
@@ -187,7 +190,6 @@ public:
 private:
      
      
-      void*         pVMT;
       int           m_refCount;
      
      

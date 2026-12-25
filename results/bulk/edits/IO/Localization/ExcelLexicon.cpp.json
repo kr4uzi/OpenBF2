@@ -7,6 +7,10 @@
     {
       "new": "        unsigned short character;\n        while (platform::readUtf16LE(file, character)\n               && (character == '\\n' || character == '\\r' || character == ' ' || character == '\\t'))\n        {}\n        if (file.getAvailableBytes())\n            file.seek(static_cast<SeekOrigin>(1), -static_cast<int>(sizeof(unsigned short)));\n",
       "old": "        char16_t character;\n        while (platform::readUtf16LE(file, character)\n               && (character == u'\\n' || character == u'\\r' || character == u' ' || character == u'\\t'))\n        {}\n        if (file.getAvailableBytes())\n            file.seek(static_cast<SeekOrigin>(1), -static_cast<int>(sizeof(char16_t)));\n"
+    },
+    {
+      "new": "    if (outer == 0)\n    {\n        ExcelLexicon* self = new ExcelLexicon();\n        IBase* itf = static_cast<IBase*>(self->queryInterface(iid));\n        if (itf != 0)\n            return itf;\n        self->release();\n    }\n    return 0;\n",
+      "old": "    if (outer != 0)\n        return 0;\n\n    ExcelLexicon* self = new ExcelLexicon();             \n    void* itf = self->queryInterface(iid);               \n    if (itf == 0)\n        self->release();                                 \n    return static_cast<IBase*>(itf);\n"
     }
   ],
   "version": 1

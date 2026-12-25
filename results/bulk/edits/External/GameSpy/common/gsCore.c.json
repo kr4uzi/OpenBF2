@@ -1,0 +1,9 @@
+{
+  "edits": [
+    {
+      "new": "#define GSI_CORE_LOAD(word) (word)\n#define GSI_CORE_STORE(word, value) ((word) = (value))\n",
+      "old": "#define GSI_CORE_LOAD(word) __atomic_load_n(&(word), __ATOMIC_SEQ_CST)\n#define GSI_CORE_STORE(word, value) __atomic_store_n(&(word), (value), __ATOMIC_SEQ_CST)\n"
+    }
+  ],
+  "version": 1
+}

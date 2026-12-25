@@ -1,0 +1,17 @@
+{
+  "edits": [
+    {
+      "new": "    m_fireLaunchDelayPending = !released;\n    return true;\n",
+      "old": "    m_fireStartDelay = !released;\n    return true;\n"
+    },
+    {
+      "new": "    if (m_fireLaunchDelayPending)\n    {\n        m_radioMessagePending = true;\n",
+      "old": "    if (m_fireStartDelay)\n    {\n        m_radioMessagePending = true;\n"
+    },
+    {
+      "new": "    if (classId == CID_LPFireCompTemplate)\n        return this;\n    return classId == CID_FireCompTemplate ? this : 0;\n",
+      "old": "    if (classId == CID_LPFireCompTemplate || classId == CID_FireCompTemplate)\n        return this;\n    return 0;\n"
+    }
+  ],
+  "version": 1
+}

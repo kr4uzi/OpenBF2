@@ -116,7 +116,7 @@ long long Tokenizer::getInt64Number(Token& token)
     return _atoi64(number.c_str());
 #else
      
-    Debug(DebugTypeError, "IO/Tokenizer.cpp", 373, "") << "64-bit token conversion is unavailable in this image";
+    Debug(DebugTypeError, "IO/Tokenizer.cpp", 373, "") << "we need atoi64 or similar";
     return 0;
 #endif
 }
@@ -150,7 +150,8 @@ int Tokenizer::getIntNumber(Token& token)
         number += token.text.c_str();
         ++token;
     }
-    return std::atoi(number.c_str());
+    int value = std::atoi(number.c_str());
+    return value;
 }
 
  

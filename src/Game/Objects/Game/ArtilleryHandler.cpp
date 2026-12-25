@@ -126,29 +126,32 @@ ParabolicDistance calcParabellicXDistance(float gravity, float velocity, float a
 
 struct ArtilleryHudPayload
 {
+    ArtilleryHudPayload(const Vec3& p, bool a) : position(p), accepted(a) /* RECON: unverified */ {}
+
     Vec3 position;
     bool accepted;
 };
 
 }  
 
- 
+ArtilleryManager* ArtilleryManager::m_instance = 0;
+
 ArtilleryManager::ArtilleryManager()
-/* RECON: different 33:13962 33:51956 */ {
+/* RECON: unverified 33:13962 33:51956 */ {
     m_handlers[0] = 0;
     m_handlers[1] = 0;
-    if (!artilleryManager)
-        artilleryManager = this;
+    if (!m_instance)
+        m_instance = this;
 }
 
 ArtilleryManager::~ArtilleryManager()
-/* RECON: different 33:53538 33:66315 */ {
+/* RECON: unverified 33:53538 33:66315 */ {
     if (m_handlers[0])
         delete m_handlers[0];
     if (m_handlers[1])
         delete m_handlers[1];
-    if (artilleryManager == this)
-        artilleryManager = 0;
+    if (m_instance == this)
+        m_instance = 0;
 }
 
 void ArtilleryManager::update(float deltaTime)
@@ -563,7 +566,7 @@ void ArtilleryHandler::requestFire()
     }
 
     m_firePending = true;
-    m_fireAtTick = WorldPref::getTickCount() + m_fireDelayTicks;
+    m_fireAtTick = m_fireDelayTicks + WorldPref::getTickCount();
     IObject* target = m_targetObject.get();
     if (target)
         reportFire(target->getAbsolutePosition(), true);
@@ -580,9 +583,7 @@ void ArtilleryHandler::reportFire(const Vec3& position, bool accepted)
     IPlayer* const localHuman = playerManager->getLocalHumanPlayer();
     const std::list<IPlayer*>& players = playerManager->getPlayers(m_team);
 
-    ArtilleryHudPayload payload;
-    payload.position = position;
-    payload.accepted = accepted;
+    ArtilleryHudPayload payload(position, accepted);
     for (std::list<IPlayer*>::const_iterator it = players.begin(); it != players.end(); ++it)
     {
 #if !DEDICATED
@@ -596,7 +597,7 @@ void ArtilleryHandler::reportFire(const Vec3& position, bool accepted)
         }
 #endif
         PostRemoteEvent* event =
-            new PostRemoteEvent(ECHud, 42u, 0, &payload, 16u, 0.0f);
+            new PostRemoteEvent(ECHud, 42u, false, &payload, 16u, 0.0f);
         game->sendGameEventIfConnected((*it)->getId(), event);
     }
 }

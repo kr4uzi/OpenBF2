@@ -146,8 +146,8 @@ void ciHandleDisconnect(CHAT chat, const char * reason)
 
 static void ciThink(CHAT chat, int ID)
 /* RECON: different 33:4909 */ {
-	ciServerMessage * message;
 	CONNECTION;
+	ciServerMessage * message;
 
 	// Is the socket connected?
 	///////////////////////////
@@ -1523,7 +1523,7 @@ void chatLeaveChannelW(CHAT chat,
 }
 #endif
 
-#line 1521
+#line 1524
 void chatSendChannelMessageA(CHAT chat,
 							const char * channel,
 							const char * message,
@@ -2179,7 +2179,7 @@ void chatEnumJoinedChannels(CHAT chat,
 	ciEnumJoinedChannels(chat, callback, param);
 }
 
-#line 2175
+#line 2178
 void chatSendUserMessageA(CHAT chat,
 						 const char * user,
 						 const char * message,
@@ -2399,7 +2399,7 @@ void chatInviteUserW(CHAT chat,
 }
 #endif
 
-#line 2393
+#line 2396
 void chatKickUserA(CHAT chat,
 				  const char * channel,
 				  const char * user,
@@ -2459,6 +2459,7 @@ void chatBanUserW(CHAT chat,
 }
 #endif
 
+#line 2455
 void chatSetUserModeA(CHAT chat,
 					 const char * channel,
 					 const char * user,

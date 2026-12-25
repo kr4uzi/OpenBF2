@@ -1,0 +1,49 @@
+{
+  "edits": [
+    {
+      "new": "    Vec3 unused(0.0f, 0.0f, 0.0f), up(0.0f, 1.0f, 0.0f);\n",
+      "old": "    Vec3 unused(0.0f, 0.0f, 0.0f), up = {0.0f, 1.0f, 0.0f};\n"
+    },
+    {
+      "new": "    const Mat4 identity = {{1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1}};\n    result = identity;\n",
+      "old": "    result = Mat4{{1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1}};\n"
+    },
+    {
+      "new": "    for (int i = 0; i < depth * 4; ++i)\n        out << \" \";\n",
+      "old": "    for (int i = depth * 4; i > 0; --i)\n        out << \" \";\n"
+    },
+    {
+      "new": "    world::IBundleTemplate* bundle = static_cast<world::IBundleTemplate*>(objectTemplate->queryInterface(world::IID_IBundleTemplate));\n    std::string name;\n    if (bundle)\n        for (int index = 0; !(name = bundle->getTemplate(index)).empty(); ++index)\n        {\n            const world::IObjectTemplate* child = getTemplateFromName(name);\n            if (child)\n                saveTreeStructure(stream, child, depth + 1);\n",
+      "old": "    __typeof__(static_cast<world::IBundleTemplate*>(objectTemplate->queryInterface(world::IID_IBundleTemplate))) bundle = static_cast<world::IBundleTemplate*>(objectTemplate->queryInterface(world::IID_IBundleTemplate));\n    std::string name;\n    if (bundle)\n        for (int index = 0; !(name = bundle->getTemplate(index)).empty(); ++index)\n        {\n            const world::IObjectTemplate* child = getTemplateFromName(name);\n            if (child)\n                saveTreeStructure(stream, child, depth + 1);\n"
+    },
+    {
+      "new": "    world::ObjectTemplateManager* manager = world::objectTemplateManager;\n    std::list<world::IObjectTemplate*>::iterator it;\n    for (it = manager->m_globalTemplateList.begin(); it != manager->m_globalTemplateList.end(); it++)\n        (*it)->release();\n    manager->m_globalTemplateList.clear();\n    manager->m_objTemplateNameHashes.clear();\n",
+      "old": "    world::ObjectTemplateManager* manager = world::objectTemplateManager;\n    __typeof__(manager->m_globalTemplateList) &templates = manager->m_globalTemplateList;\n    for (__typeof__(templates.begin()) it = templates.begin(); it != templates.end(); ++it)\n        (*it)->release();\n    templates.clear();\n    manager->m_objTemplateNameHashes.clear();\n"
+    },
+    {
+      "new": "    Debug(DebugTypeError, \"Scene/Object/ToolObject/ObjectTemplateAdm.cpp\", 1696) << \"Tool removed\";\n",
+      "old": "    Debug(DebugTypeError, \"Scene/Object/ToolObject/ObjectTemplateAdm.cpp\", 1696, \"\") << \"Tool removed\";\n"
+    },
+    {
+      "new": "    Debug(DebugTypeError, \"Scene/Object/ToolObject/ObjectTemplateAdm.cpp\", 1702) << \"Tool removed\";\n",
+      "old": "    Debug(DebugTypeError, \"Scene/Object/ToolObject/ObjectTemplateAdm.cpp\", 1702, \"\") << \"Tool removed\";\n"
+    },
+    {
+      "new": "                                                const Vec3& position)\n{\n    Vec3 rotation;\n    rotation.x = 0.0f;\n    rotation.y = 0.0f;\n    rotation.z = 0.0f;\n",
+      "old": "                                                const Vec3& position)\n{\n    Vec3 rotation; rotation.x = rotation.y = rotation.z = 0.0f;\n"
+    },
+    {
+      "new": "    Vec3 rotation;\n    rotation.x = 0.0f;\n    rotation.y = 0.0f;\n    rotation.z = 0.0f;\n    Vec3 position;\n    position.x = 0.0f;\n    position.y = 0.0f;\n    position.z = 0.0f;\n",
+      "old": "    Vec3 position; position.x = position.y = position.z = 0.0f;\n    Vec3 rotation; rotation.x = rotation.y = rotation.z = 0.0f;\n"
+    },
+    {
+      "new": "    for (__typeof__(templates.begin()) it = templates.begin(); it != templates.end(); it++)\n        if (compareIgnoreCase(prefix.c_str(), (*it)->getName().c_str(),\n",
+      "old": "    for (__typeof__(templates.begin()) it = templates.begin(); it != templates.end(); ++it)\n        if (compareIgnoreCase(prefix.c_str(), (*it)->getName().c_str(),\n"
+    },
+    {
+      "new": "    bool result = false;\n    if (saveAllTemplates(templates) && saveAllObjects(objects, false, false, false))\n        result = true;\n    return result;\n",
+      "old": "    return saveAllTemplates(templates) && saveAllObjects(objects, false, false, false);\n"
+    }
+  ],
+  "version": 1
+}

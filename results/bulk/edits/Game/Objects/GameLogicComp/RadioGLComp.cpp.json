@@ -1,0 +1,9 @@
+{
+  "edits": [
+    {
+      "new": "void RadioGLComp::playRepairedMessage()\n{\n    if (m_playRepairedLatch)\n    {\n        game->localRadioMessage(TCCommander, m_template->getRepairedMessage());     \n        m_playRepairedLatch = false;\n        m_playDestroyedLatch = true;\n    }\n}\n\nvoid RadioGLComp::playDestroyedMessage()\n{\n    if (m_playDestroyedLatch)\n    {\n        game->localRadioMessage(TCCommander, m_template->getDestroyedMessage());    \n        m_playDestroyedLatch = false;\n        m_playRepairedLatch = true;\n    }\n}\n",
+      "old": "void RadioGLComp::playDestroyedMessage()\n{\n    if (m_playDestroyedLatch)\n    {\n        game->localRadioMessage(TCCommander, m_template->getDestroyedMessage());    \n        m_playDestroyedLatch = false;\n        m_playRepairedLatch = true;\n    }\n}\n\nvoid RadioGLComp::playRepairedMessage()\n{\n    if (m_playRepairedLatch)\n    {\n        game->localRadioMessage(TCCommander, m_template->getRepairedMessage());     \n        m_playRepairedLatch = false;\n        m_playDestroyedLatch = true;\n    }\n}\n"
+    }
+  ],
+  "version": 1
+}

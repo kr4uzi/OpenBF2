@@ -46,8 +46,8 @@ public:
      
      
     virtual IPlayer* getLocalHumanPlayer();                                  
-    virtual void  setLocalHumanPlayer(IPlayer* player);                      
-    virtual void  setLocalHumanPlayer(int id);                               
+    virtual IPlayer* setLocalHumanPlayer(IPlayer* player);                   
+    virtual IPlayer* setLocalHumanPlayer(int id);                            
 
      
      
@@ -140,7 +140,7 @@ private:
     const std::list<IPlayer*>& sortByRank(std::list<IPlayer*> players);
     const std::list<IPlayer*>& sortByScore(std::list<IPlayer*> players);
 
-      int      m_refCount;
+      volatile int      m_refCount;
       IPlayer* m_activePlayer;
 
       std::list<IPlayer*> m_players;

@@ -19,6 +19,8 @@ namespace world {
 class IObjectComponent;
 class WindAffector;
 
+extern const char* WindAffectorTypeNames[4];
+
  
  
 class WindAffectorTemplate : public IWindAffectorTemplate, public io::IConsoleSaveable

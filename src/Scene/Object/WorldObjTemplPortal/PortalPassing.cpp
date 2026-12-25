@@ -23,7 +23,7 @@ PortalPassing::PortalPassing(const Vec3& coordinate, IObject* sector)
 
  
 PortalPassing::~PortalPassing()
-/* RECON: different 33:10804 33:19887 33:66792 */ {
+{
     for (std::vector<std::set<IPortalEventCallback*>*>::iterator it = m_callbacks.begin();
          it != m_callbacks.end(); ++it)
         delete *it;

@@ -1,0 +1,9 @@
+{
+  "edits": [
+    {
+      "new": "    float m_unknown18;               \n",
+      "old": "    int   m_unknown18;               \n"
+    }
+  ],
+  "version": 1
+}

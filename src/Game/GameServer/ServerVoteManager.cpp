@@ -134,9 +134,9 @@ int ServerVoteManager::getNumberOfPotentialVoters(Vote::VoteType type, int team,
 
  
 int ServerVoteManager::calcVotesNeeded(Vote::VoteType type, Vote& vote, int team, int item)
-/* RECON: different 33:23643 */ {
+{
     const float voters = (float)getNumberOfPotentialVoters(type, team, item);
-    const float needed = (float)std::ceil((double)vote.getMajority() * (double)voters);
+    const float needed = (float)ceil(vote.getMajority() * voters);
     return (int)needed;
 }
 
@@ -489,11 +489,10 @@ void ServerVoteManager::receiveMutinyVote(int playerId, const VoteEvent& event)
         if (caster->getTeam() != target->getTeam())
             return;
     }
-    int option = 0;
-    if (event.m_voteStatus)
-        option = event.m_voteOption;
+    const int item = event.m_voteItem;
+    const int option = event.m_voteStatus ? event.m_voteOption : 0;
     getInstance()->castVote((Vote::VoteType)event.m_voteType, (Vote::VoteStatus)event.m_voteStatus,
-                            playerId, event.m_voteItem, (Vote::VoteOption)option, 0);
+                            playerId, item, (Vote::VoteOption)option, 0);
 }
 
  

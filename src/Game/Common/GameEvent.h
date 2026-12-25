@@ -50,15 +50,19 @@ public:
     virtual bool deSerialize(io::BitStream* stream) = 0;    
     virtual bool serialize(io::BitStream* stream) = 0;      
 
-    int m_refCount;                                     
+    volatile int m_refCount;                            
      
      
     int m_sendSequence;                                 
 };
 
+class StaticRemoteEvent;
+
 class PostRemoteEvent : public GameEvent
 {
 public:
+    static StaticRemoteEvent* m_event;
+
      
     PostRemoteEvent();
 
@@ -89,7 +93,7 @@ public:
 
 private:
     void ConstructorHelper(EventCategory, unsigned int, bool isLocal,
-                           void* payload, unsigned int payloadBitSize);
+                           void* payload, unsigned int payloadBitSize, float f);
 };
 
 
@@ -163,7 +167,7 @@ public:
                                                         
 
 private:
-      int                                       m_refCount;
+      volatile int                                       m_refCount;
       std::map<unsigned int, IGameEventMaker*>  m_eventMakers;
       std::map<unsigned int, std::string>       m_eventNames;
       unsigned int                              m_highestEventId;

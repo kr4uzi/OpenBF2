@@ -1,0 +1,25 @@
+{
+  "edits": [
+    {
+      "new": "    const float lenSq = unitNormal.x * unitNormal.x\n                      + unitNormal.y * unitNormal.y\n                      + unitNormal.z * unitNormal.z;\n    projectile_frame::normalise(unitNormal, lenSq, true);\n",
+      "old": "    const __typeof__(projectile_frame::load(unitNormal)) n = projectile_frame::load(unitNormal);\n    projectile_frame::normalise(unitNormal,projectile_frame::add(\n        projectile_frame::add(projectile_frame::mul(n.x,n.x),projectile_frame::mul(n.y,n.y)),\n        projectile_frame::mul(n.z,n.z)),true);\n"
+    },
+    {
+      "new": "    int remaining = m_refCount; --remaining; m_refCount = remaining;\n",
+      "old": "    const int remaining = --m_refCount;\n"
+    },
+    {
+      "new": "inline const Mat4& DefaultCollisionComp::getStickTransformation() const\n{\n",
+      "old": "const Mat4& DefaultCollisionComp::getStickTransformation() const\n{\n"
+    },
+    {
+      "new": "",
+      "old": "inline const Mat4& DefaultCollisionComp::getStickTransformation() const\n{\n    Debug(DEBUGTYPE_6,\n          \"Game/Objects/Projectiles/CollisionComponents/DefaultCollisionComp.h\", 70, \"\")\n        << \"Dummy mat\";\n    return Mat4::getIdentity();\n}\n"
+    },
+    {
+      "new": "int DefaultCollisionCompTemplate::getDefaultCollisionType() const\n{\n    return 0;\n}\n\nconst Mat4& DefaultCollisionComp::getStickTransformation() const\n{\n    Debug(DEBUGTYPE_6,\n          \"Game/Objects/Projectiles/CollisionComponents/DefaultCollisionComp.h\", 70, \"\")\n        << \"Dummy mat\";\n    return Mat4::getIdentity();\n}\n",
+      "old": "int DefaultCollisionCompTemplate::getDefaultCollisionType() const\n{\n    return 0;\n}\n"
+    }
+  ],
+  "version": 1
+}

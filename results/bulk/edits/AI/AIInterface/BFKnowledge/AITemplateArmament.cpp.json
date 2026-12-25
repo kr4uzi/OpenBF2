@@ -1,0 +1,9 @@
+{
+  "edits": [
+    {
+      "new": "        const std::vector<world::IObject*>& weapons =\n            *static_cast<const std::vector<world::IObject*>*>(pco->getWeapons());\n        int primaryCount[3] = { 0, 0, 0 };\n        int secondaryCount[3] = { 0, 0, 0 };\n        int otherCount[3] = { 0, 0, 0 };\n        for (std::vector<world::IObject*>::const_iterator it = weapons.begin(); it != weapons.end(); ++it)\n",
+      "old": "        const std::vector<world::IObject*>& weapons =\n            *static_cast<const std::vector<world::IObject*>*>(pco->getWeapons());\n        for (std::vector<world::IObject*>::const_iterator it = weapons.begin(); it != weapons.end(); ++it)\n"
+    }
+  ],
+  "version": 1
+}

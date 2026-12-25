@@ -13,7 +13,7 @@
 namespace dice { namespace hfe {
 int GSServerSideNameValidation::outstandingRequests = 0;
 GSServerSideNameValidation::GSServerSideNameValidation() : m_refCount(1) {}
-GSServerSideNameValidation::~GSServerSideNameValidation() /* RECON: different 33:16718 33:51694 33:66472 */ {}
+GSServerSideNameValidation::~GSServerSideNameValidation() {}
 void GSServerSideNameValidation::addRef() { ++m_refCount; }
 int GSServerSideNameValidation::getRef() { return m_refCount; }
 int GSServerSideNameValidation::release()
@@ -74,8 +74,8 @@ bool GSServerSideNameValidation::getKey(unsigned int mapIndex, int keyIndex,
 std::string GSServerSideNameValidation::getKeyValue(unsigned int index, const std::string& name)
 /* RECON: different 33:66096 */ {
     KeyMap* map = getKeyMap(index);
-    if (map && map->findKey(name)) return map->findKey(name)->value;
-    return "";
+    if (!map || !map->findKey(name)) return "";
+    return map->findKey(name)->value;
 }
  
  

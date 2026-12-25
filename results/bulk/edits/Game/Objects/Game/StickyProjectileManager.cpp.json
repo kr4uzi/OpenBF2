@@ -1,0 +1,9 @@
+{
+  "edits": [
+    {
+      "new": "StickyProjectileManager* stickyProjectileManager = 0;  \nStickyProjectileManager* StickyProjectileManager::m_instance = 0;\n\nStickyProjectileManager::StickyProjectileManager()\n{\n    if (!m_instance)\n        m_instance = this;\n}\n\nStickyProjectileManager::~StickyProjectileManager()\n{\n    if (m_instance == this)\n        m_instance = 0;\n}\n",
+      "old": "StickyProjectileManager* stickyProjectileManager = 0;  \n\nStickyProjectileManager::StickyProjectileManager()\n{\n    if (!stickyProjectileManager)\n        stickyProjectileManager = this;\n}\n\nStickyProjectileManager::~StickyProjectileManager()\n{\n    if (stickyProjectileManager == this)\n        stickyProjectileManager = 0;\n}\n"
+    }
+  ],
+  "version": 1
+}

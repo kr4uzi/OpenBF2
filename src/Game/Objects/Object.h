@@ -173,7 +173,7 @@ protected:
     typedef std::map<unsigned int, SmartPtr<IBase> > BaseMap;
     typedef std::map<unsigned int, SmartPtr<IObjectComponent> > ComponentMap;
 
-    int m_refCount;                               
+    volatile int m_refCount;                               
     Mat4 m_absoluteTransformation;                
     Mat4* m_invertedAbsoluteTransformation;       
     Mat4* m_relativeTransformation;               

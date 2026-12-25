@@ -38,7 +38,7 @@ ControlMapManager::ControlMapManager()
  
  
 ControlMapManager::~ControlMapManager()
-/* RECON: different 33:37150 33:51596 33:60761 */ {
+{
      
 }
 
@@ -186,9 +186,6 @@ IControlMap* ControlMapManager::getActive() const
     return m_active;
 }
 
-namespace {
- 
- 
 const int playerInputAllowDuplicate[] = {
     PICameraX, PICameraY, PIMouseLookX, PIMouseLookY, PINextItem, PIPrevItem, PINone
 };
@@ -199,11 +196,10 @@ const int gameInputAllowDuplicate[] = {
     GIMenuSelect3, GIMenuSelect4, GIMenuSelect5, GIMenuSelect6, GIMenuSelect7, GIMenuSelect8,
     GIMenuSelect9, GIToggleFreeCamera, GIDelete, GINone
 };
-}
 
  
 bool ControlMapManager::allowDuplicate(int id, bool playerMap)
-/* RECON: different 33:28324 */ {
+{
     if (playerMap)
     {
         for (int i = 0; playerInputAllowDuplicate[i] != PINone; ++i)
@@ -390,7 +386,6 @@ int ControlMapManager::mapNextInput(IControlMap* map, int id, bool alternate, bo
 }
 
  
-namespace {
 const int playerInputPushAndHold[] = {
     PIFire, PIUse, PIMouseLook, PIAltSprint, PISprint, PIAltFire, PILie, PICrouch,
     PIFlareFire, PIShowScoreBoard, PINone
@@ -399,12 +394,11 @@ const int gameInputPushAndHold[] = {
     GIVoipPushToTalk, GIVoipUseLeaderChannel, GIOk, GIAltOk, GIShowScoreboard,
     GIRightShift, GILeftShift, GILeftCtrl, GIRightAlt, GITacticalComm, GIRadioComm, GINone
 };
-}
 
  
  
 float ControlMapManager::getRepeatRate(int id, bool playerMap)
-/* RECON: different 33:42769 */ {
+{
     float rate = 10000.0f;                                   
 
     if (playerMap)
@@ -450,13 +444,13 @@ void ControlMapManager::applyActive()
  
 IBase* ControlMapManager::create(unsigned int iid, IBase* outer)
 /* RECON: different 33:27618 */ {
-    if (outer != 0)
+    if (outer)
         return 0;
 
-    ControlMapManager* self = new ControlMapManager();       
-    void* itf = self->queryInterface(iid);                   
+    ControlMapManager* self = new ControlMapManager();
+    void* itf = self->queryInterface(iid);
     if (itf == 0)
-        self->release();                                     
+        self->release();
     return static_cast<IBase*>(itf);
 }
 

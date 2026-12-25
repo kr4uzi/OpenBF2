@@ -1,0 +1,9 @@
+{
+  "edits": [
+    {
+      "new": "    virtual ~LocalConsole() ;\n",
+      "old": "    ~LocalConsole() ;\n"
+    }
+  ],
+  "version": 1
+}

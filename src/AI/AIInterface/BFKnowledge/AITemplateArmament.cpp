@@ -71,6 +71,9 @@ void AITemplateArmament::traverseObjects(world::IObject* object)
          
         const std::vector<world::IObject*>& weapons =
             *static_cast<const std::vector<world::IObject*>*>(pco->getWeapons());
+        int primaryCount[3] = { 0, 0, 0 };
+        int secondaryCount[3] = { 0, 0, 0 };
+        int otherCount[3] = { 0, 0, 0 };
         for (std::vector<world::IObject*>::const_iterator it = weapons.begin(); it != weapons.end(); ++it)
             (*it)->queryComponent(IID_IWeapon, IID_IWeapon);                            
     }

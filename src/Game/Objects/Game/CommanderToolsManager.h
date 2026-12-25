@@ -112,6 +112,8 @@ public:
         return static_cast<unsigned int>(team - 1) <= 1u ? &m_teamStates[team - 1] : 0;
     }
 
+    static CommanderToolsManager* m_instance;
+
 private:
       CommanderToolState m_teamStates[2];
      

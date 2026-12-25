@@ -10,11 +10,7 @@ namespace hfe {
 
 extern IBase* squadManager;                       
 
-namespace {
- 
-const int GESetAcceptOrder = 27;
-
-}  
+extern int GESetAcceptOrder;
 
  
  
@@ -22,15 +18,15 @@ const int GESetAcceptOrder = 27;
 SetAcceptOrderEvent::SetAcceptOrderEvent(int team, int squadId, bool isAccepted,
                                          OrderType orderType, SquadOrderType squadOrderType)
     : GameEvent()
-    , m_team(static_cast<unsigned char>(team))                                     
-    , m_squadId(static_cast<unsigned char>(squadId))                               
-    , m_isAccepted(isAccepted)                                                     
-    , m_orderType(static_cast<unsigned char>(static_cast<int>(orderType)))         
-    , m_squadOrderType(static_cast<unsigned char>(static_cast<int>(squadOrderType)))   
-/* RECON: different 33:62245 33:67930 */ {
+{
+    m_squadId = static_cast<unsigned char>(squadId);
+    m_team = static_cast<unsigned char>(team);
+    m_isAccepted = isAccepted;
+    m_orderType = static_cast<unsigned char>(orderType);
+    m_squadOrderType = static_cast<unsigned char>(squadOrderType);
 }
 
-int  SetAcceptOrderEvent::getType() const /* RECON: different 33:58466 */ { return GESetAcceptOrder; }
+int  SetAcceptOrderEvent::getType() const { return GESetAcceptOrder; }
 void SetAcceptOrderEvent::logInfo(bool, int) {}
 
  

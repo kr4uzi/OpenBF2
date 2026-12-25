@@ -1,0 +1,33 @@
+{
+  "edits": [
+    {
+      "new": "",
+      "old": "IWeaponAmmoComp::~IWeaponAmmoComp() {}\n\n"
+    },
+    {
+      "new": "    if (m_template->getToggleWhenNoAmmo() && needsReload() && !canReload())\n        return false;\n    return true;\n",
+      "old": "    if (!m_template->getToggleWhenNoAmmo())\n        return true;\n    if (!needsReload())\n        return true;\n    return canReload();\n"
+    },
+    {
+      "new": "    return m_template->getReloadTime() + m_template->getMinimumTimeUntilReload();\n",
+      "old": "    return m_template->getMinimumTimeUntilReload() + m_template->getReloadTime();\n"
+    },
+    {
+      "new": "    const unsigned int minimumTicks = m_template->getMinimumTimeToReloadTimes30();\n    m_reloadState = kReloadCooldown;\n    m_acceptFireAtTick = minimumTicks + tick;\n",
+      "old": "    m_reloadState = kReloadCooldown;\n    m_acceptFireAtTick = m_template->getMinimumTimeToReloadTimes30() + tick;\n"
+    },
+    {
+      "new": "    const unsigned int remaining = m_reloadDoneAtTick -\n        static_cast<unsigned int>(WorldPref::getTickCount());\n    return static_cast<float>(remaining) /\n           static_cast<float>(static_cast<unsigned int>(m_template->getReloadTimeTimes30()));\n#elif DEDICATED\n",
+      "old": "    return ((float)((((m_reloadDoneAtTick -\n        static_cast<unsigned int>(WorldPref::getTickCount())))/((static_cast<unsigned int>(m_template->getReloadTimeTimes30()))))));\n#elif DEDICATED\n"
+    },
+    {
+      "new": "    const unsigned int minimumTicks = m_template->getMinimumTimeToReloadTimes30();\n    m_reloadState = kReloadCooldown;\n    tick += minimumTicks;\n    m_acceptFireAtTick = tick;\n",
+      "old": "    const unsigned int minimumTicks = m_template->getMinimumTimeToReloadTimes30();\n    m_reloadState = kReloadCooldown;\n    m_acceptFireAtTick = minimumTicks + tick;\n"
+    },
+    {
+      "new": "    const float reload = m_template->getReloadTime();\n    const float minimum = m_template->getMinimumTimeUntilReload();\n    return minimum > reload ? minimum : reload;\n",
+      "old": "    const float minimum = m_template->getMinimumTimeUntilReload();\n    const float reload = m_template->getReloadTime();\n    return minimum > reload ? minimum : reload;\n"
+    }
+  ],
+  "version": 1
+}

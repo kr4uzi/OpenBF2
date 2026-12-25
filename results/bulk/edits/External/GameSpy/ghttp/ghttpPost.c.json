@@ -1,0 +1,101 @@
+{
+  "edits": [
+    {
+      "new": "\tGHTTPBool hasFiles;\n\tGHTTPBool autoFree;\n\tGHTTPBool hasSoap;\n\tGHTTPBool useDIME;\n} GHIPost;\n",
+      "old": "\tGHTTPBool hasFiles;\n\tGHTTPBool hasSoap;\n\tGHTTPBool useDIME;\n\tGHTTPBool autoFree;\n} GHIPost;\n"
+    },
+    {
+      "new": "\tGHIPostData data;\n\n\t// Copy the strings.\n",
+      "old": "\tGHIPostData data;\n\tint len;\n\tint rcode;\n\n\t// Copy the strings.\n"
+    },
+    {
+      "new": "\tdata.data.string.len = (int)strlen(string);\n\tdata.data.string.invalidChars = GHTTPFalse;\n\n\t// Are there any invalid characters?\n\t////////////////////////////////////\n\tif((int)strspn(string, GHI_LEGAL_URLENCODED_CHARS) != data.data.string.len)\n",
+      "old": "\tlen = (int)strlen(string);\n\tdata.data.string.len = len;\n\tdata.data.string.invalidChars = GHTTPFalse;\n\n\t// Are there any invalid characters?\n\t////////////////////////////////////\n\trcode = (int)strspn(string, GHI_LEGAL_URLENCODED_CHARS);\n\tif(rcode != len)\n"
+    },
+    {
+      "new": "\t// We have files.\n\t/////////////////\n\tpost->hasFiles = GHTTPTrue;\n\n\treturn GHTTPTrue;\n",
+      "old": "\t// We have files.\n\t/////////////////\n\tpost->hasFiles = GHTTPTrue;\n\n\t// if we have both soap and a file we MUST use DIME\n\tif (post->hasSoap == GHTTPTrue)\n\t\tpost->useDIME = GHTTPTrue;\n\n\treturn GHTTPTrue;\n"
+    },
+    {
+      "new": "\t// We have a file.\n\t//////////////////\n\tpost->hasFiles = GHTTPTrue;\n\n\treturn GHTTPTrue;\n",
+      "old": "\t// We have a file.\n\t//////////////////\n\tpost->hasFiles = GHTTPTrue;\n\n\t// if we have both soap and a file we MUST use DIME\n\tif (post->hasSoap == GHTTPTrue)\n\t\tpost->useDIME = GHTTPTrue;\n\n\treturn GHTTPTrue;\n"
+    },
+    {
+      "new": "\tGHTTPBool autoFree;\n} GHIPost;\n",
+      "old": "\tGHTTPBool autoFree;\n\tGHTTPBool hasSoap;\n\tGHTTPBool useDIME;\n} GHIPost;\n"
+    },
+    {
+      "new": "\tif(strspn(string, GHI_LEGAL_URLENCODED_CHARS) != strlen(string))\n",
+      "old": "\tif((int)strspn(string, GHI_LEGAL_URLENCODED_CHARS) != data.data.string.len)\n"
+    },
+    {
+      "new": "\tArrayAppend(post->data, &data);\n\n\treturn GHTTPTrue;\n",
+      "old": "\tArrayAppend(post->data, &data);\n\tpost->hasSoap = GHTTPTrue;\n\n\t// if we have both soap and a file we MUST use DIME\n\tif (post->hasFiles == GHTTPTrue)\n\t\tpost->useDIME = GHTTPTrue;\n\n\treturn GHTTPTrue;\n"
+    },
+    {
+      "new": "\tif(post->hasFiles)\n\t\treturn (\"multipart/form-data; boundary=\" GHI_MULTIPART_BOUNDARY);\n\n\treturn \"application/x-www-form-urlencoded\";\n",
+      "old": "\tif(post->useDIME)\n\t\treturn (\"application/dime\");\n\telse if (post->hasFiles)\n\t{\n\t\tGS_ASSERT(!post->hasSoap);\n\t\treturn (\"multipart/form-data; boundary=\" GHI_MULTIPART_BOUNDARY);\n\t}\n\telse if (post->hasSoap)\n\t{\n\t\tGS_ASSERT(!post->hasFiles);\n\t\treturn (\"text/xml\");\n\t}\n\telse\n\t{\n\t\tGS_ASSERT(!post->hasSoap);\n\t\tGS_ASSERT(!post->hasFiles);\n\t\treturn \"application/x-www-form-urlencoded\";\n\t}\n"
+    },
+    {
+      "new": "\t\tboundaryLen = (int)strlen(GHI_MULTIPART_BOUNDARY_BASE);\n\t\tstringBaseLen = (boundaryLen + 47);  // + name + string\n\t\tfileBaseLen = (boundaryLen + 76);  // + name + filename + content-type + file\n\t\txmlBaseLen = 0; // no boundaries for text/xml type soap\n\t\tendLen = (boundaryLen + 4);\n",
+      "old": "\t\tif (post->useDIME)\n\t\t{\n\t\t\tGS_ASSERT(post->hasSoap);\n\t\t\tGS_ASSERT(post->hasFiles);\n\t\t\tboundaryLen = sizeof(GHIDimeHeader);\n\t\t\tstringBaseLen = boundaryLen;\n\t\t\tfileBaseLen = boundaryLen;\n\t\t\txmlBaseLen = boundaryLen;\n\t\t\tendLen = 0;\n\t\t}\n\t\telse\n\t\t{\n\t\t\tGS_ASSERT(!post->hasSoap);\n\t\t\tboundaryLen = (int)strlen(GHI_MULTIPART_BOUNDARY_BASE);\n\t\t\tstringBaseLen = (boundaryLen + 47);  // + name + string\n\t\t\tfileBaseLen = (boundaryLen + 76);  // + name + filename + content-type + file\n\t\t\txmlBaseLen = 0; // no boundaries for text/xml type soap\n\t\t\tendLen = (boundaryLen + 4);\n\t\t}\n"
+    },
+    {
+      "new": "\t\t\ttotal += (int)state->state.fileDisk.len;\n\t\t\ttotal += (int)strlen(data->data.fileDisk.reportFilename);\n",
+      "old": "\t\t\ttotal += (int)state->state.fileDisk.len;\n\n\t\t\tif (!post->useDIME)\n\t\t\t\ttotal += (int)strlen(data->data.fileDisk.reportFilename);\n\n\t\t\tif (post->useDIME)\n\t\t\t{\n\t\t\t\t// have to include padding bytes!\n\t\t\t\tint padBytes = 0;\n\n\t\t\t\tpadBytes = 4-(int)strlen(data->name)%4;\n\t\t\t\tif (padBytes != 4)\n\t\t\t\t\ttotal += padBytes;\n\t\t\t\tpadBytes = 4-(int)strlen(data->data.fileDisk.contentType)%4;\n\t\t\t\tif (padBytes != 4)\n\t\t\t\t\ttotal += padBytes;\n\t\t\t\tpadBytes = 4-(int)state->state.fileDisk.len%4;\n\t\t\t\tif (padBytes != 4)\n\t\t\t\t\ttotal += padBytes;\n\t\t\t}\n"
+    },
+    {
+      "new": "\t\t\ttotal += data->data.fileMemory.len;\n\t\t\ttotal += (int)strlen(data->data.fileMemory.reportFilename);\n",
+      "old": "\t\t\ttotal += data->data.fileMemory.len;\n\n\t\t\tif (!post->useDIME)\n\t\t\t\ttotal += (int)strlen(data->data.fileMemory.reportFilename);\n\n\t\t\tif (post->useDIME)\n\t\t\t{\n\t\t\t\t// have to include padding bytes!\n\t\t\t\tint padBytes = 0;\n\n\t\t\t\tpadBytes = 4-(int)strlen(data->name)%4;\n\t\t\t\tif (padBytes != 4)\n\t\t\t\t\ttotal += padBytes;\n\t\t\t\tpadBytes = 4-(int)strlen(data->data.fileMemory.contentType)%4;\n\t\t\t\tif (padBytes != 4)\n\t\t\t\t\ttotal += padBytes;\n\t\t\t\tpadBytes = 4-(int)data->data.fileMemory.len%4;\n\t\t\t\tif (padBytes != 4)\n\t\t\t\t\ttotal += padBytes;\n\t\t\t}\n"
+    },
+    {
+      "new": "\t\t\tGS_ASSERT(foundSoapAlready == 0); // only one soap envelope per request\n\t\t\tfoundSoapAlready = 1;\n",
+      "old": "\t\t\tGS_ASSERT(foundSoapAlready == 0); // only one soap envelope per request\n\t\t\tGS_ASSERT(post->useDIME); // soap+file = use DIME\n\t\t\tfoundSoapAlready = 1;\n"
+    },
+    {
+      "new": "\tconnection->postingState.waitPostContinue = GHTTPFalse;\n",
+      "old": "\tif (connection->post->hasSoap == GHTTPTrue)\n\t\tconnection->postingState.waitPostContinue = GHTTPTrue;\n\telse\n\t\tconnection->postingState.waitPostContinue = GHTTPFalse;\n"
+    },
+    {
+      "new": "\tif(!connection->post->hasFiles && state->data->data.string.invalidChars)\n",
+      "old": "\tif(!connection->post->hasFiles && !connection->post->hasSoap && state->data->data.string.invalidChars)\n"
+    },
+    {
+      "new": "\tchar pad[3] = { '\\0', '\\0', '\\0' };\n\tint padlen = 0;\n\t\n\t// make sure state is valid\n\tGS_ASSERT(state->pos >= 0);\n\tGS_ASSERT(connection->post != NULL);\n",
+      "old": "\tchar pad[3] = { '\\0', '\\0', '\\0' };\n\tint padlen = 0;\n\t\n\t// make sure state is valid\n\tGS_ASSERT(state->pos >= 0);\n\tGS_ASSERT(connection->post != NULL);\n\n\t// when using a DIME, we have to pad to multiple of 4\n\tif (connection->post->useDIME)\n\t{\n\t\tpadlen = 4-(gsXmlWriterGetDataLength(xml)%4);\n\t\tif (padlen == 4)\n\t\t\tpadlen = 0;\n\t}\n"
+    },
+    {
+      "new": "\t\tif(state->pos == state->state.fileDisk.len)\n\t\t\treturn GHIPostingDone;\n",
+      "old": "\t\tif(state->pos == state->state.fileDisk.len)\n\t\t{\n\t\t\t// when using a DIME, we have to pad to multiple of 4\n\t\t\tif (connection->post->useDIME)\n\t\t\t{\n\t\t\t\tchar pad[3] = { '\\0', '\\0', '\\0' };\n\t\t\t\tint padlen = 4-state->state.fileDisk.len%4;\n\t\t\t\tif (padlen != 4 && padlen > 0)\n\t\t\t\t{\n\t\t\t\t\tif (GHITrySendError == ghiTrySendThenBuffer(connection, pad, padlen))\n\t\t\t\t\t\treturn GHIPostingError;\n\t\t\t\t}\n\t\t\t}\n\t\t\treturn GHIPostingDone;\n\t\t}\n"
+    },
+    {
+      "new": "\t\t\tstate->pos += rcode;\n\n\t\t\t// Did we send it all?\n\t\t\t//////////////////////\n\t\t\tif(state->data->data.fileMemory.len == state->pos)\n\t\t\t\treturn GHIPostingDone;\n",
+      "old": "\t\t\tstate->pos += rcode;\n\n\t\t\t// Did we send it all?\n\t\t\t//////////////////////\n\t\t\tif(state->data->data.fileMemory.len == state->pos)\n\t\t\t{\n\t\t\t\t// when using a DIME, we have to pad to multiple of 4\n\t\t\t\tif (connection->post->useDIME)\n\t\t\t\t{\n\t\t\t\t\tchar pad[3] = { '\\0', '\\0', '\\0' };\n\t\t\t\t\tint padlen = 4-state->data->data.fileMemory.len%4;\n\t\t\t\t\tif (padlen != 4 && padlen > 0)\n\t\t\t\t\t{\n\t\t\t\t\t\tif (GHITrySendError == ghiTrySendThenBuffer(connection, pad, padlen))\n\t\t\t\t\t\t\treturn GHIPostingError;\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t\treturn GHIPostingDone;\n\t\t\t}\n"
+    },
+    {
+      "new": "\t\t\tstate->pos += len;\n\n\t\t\t// Did we send it all?\n\t\t\t//////////////////////\n\t\t\tif(state->data->data.fileMemory.len == state->pos)\n\t\t\t\treturn GHIPostingDone;\n",
+      "old": "\t\t\tstate->pos += len;\n\n\t\t\t// Did we send it all?\n\t\t\t//////////////////////\n\t\t\tif(state->data->data.fileMemory.len == state->pos)\n\t\t\t{\n\t\t\t\t// when using a DIME, we have to pad to multiple of 4\n\t\t\t\tif (connection->post->useDIME)\n\t\t\t\t{\n\t\t\t\t\tchar pad[3] = { '\\0', '\\0', '\\0' };\n\t\t\t\t\tint padlen = 4-state->data->data.fileMemory.len%4;\n\t\t\t\t\tif (padlen != 4 && padlen > 0)\n\t\t\t\t\t{\n\t\t\t\t\t\tif (GHITrySendError == ghiTrySendThenBuffer(connection, pad, padlen))\n\t\t\t\t\t\t\treturn GHIPostingError;\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t\treturn GHIPostingDone;\n\t\t\t}\n"
+    },
+    {
+      "new": "\t\tif(!connection->post->hasFiles)\n\t\t{\n\t\t\t// Simple post only supports strings.\n",
+      "old": "\t\tif(!connection->post->hasFiles && !connection->post->hasSoap)\n\t\t{\n\t\t\t// Simple post only supports strings.\n"
+    },
+    {
+      "new": "\t\t\telse if(state->data->type == GHIXmlData)\n\t\t\t{\n\t\t\t\tbuffer[0] = '\\0';\n\t\t\t}\n",
+      "old": "\t\t\telse if(state->data->type == GHIXmlData)\n\t\t\t{\n\t\t\t\tif (connection->post->useDIME)\n\t\t\t\t{\n\t\t\t\t\t// use DIME header\n\t\t\t\t\t//    Copy from a temp struct to circumvent alignment issues\n\t\t\t\t\tint writePos = 0;\n\t\t\t\t\tint padBytes = 0;\n\t\t\t\t\tGHIDimeHeader header;\n\n\t\t\t\t\theader.mVersionAndFlags = GHI_DIME_VERSION;\n\t\t\t\t\tif (first)\n\t\t\t\t\t\theader.mVersionAndFlags |= GHI_DIMEFLAG_FIRSTRECORD;\n\t\t\t\t\tif (last)\n\t\t\t\t\t\theader.mVersionAndFlags |= GHI_DIMEFLAG_LASTRECORD;\n\t\t\t\t\theader.mTypeT = GHI_DIMETYPE_T_URI;\n\t\t\t\t\theader.mOptionsLength = 0;\n\t\t\t\t\theader.mIdLength = htons((short)strlen(GHI_DIME_SOAPID));\n\t\t\t\t\theader.mTypeLength = htons((short)strlen(GHI_DIME_SOAPTYPE));\n\t\t\t\t\theader.mDataLength = htonl(gsXmlWriterGetDataLength(state->data->data.xml.xml));\n\n\t\t\t\t\tmemcpy(&buffer[writePos], &header, sizeof(GHIDimeHeader));\n\t\t\t\t\twritePos += sizeof(GHIDimeHeader);\n\n\t\t\t\t\t// id\n\t\t\t\t\tstrcpy(&buffer[writePos], GHI_DIME_SOAPID);\n\t\t\t\t\twritePos += strlen(GHI_DIME_SOAPID);\n\t\t\t\t\tpadBytes = (int)(4-strlen(GHI_DIME_SOAPID)%4);\n\t\t\t\t\tif (padBytes != 4)\n\t\t\t\t\t{\n\t\t\t\t\t\twhile(padBytes-- > 0)\n\t\t\t\t\t\t\tbuffer[writePos++] = '\\0';\n\t\t\t\t\t}\n\n\t\t\t\t\t// type\n\t\t\t\t\tstrcpy(&buffer[writePos], GHI_DIME_SOAPTYPE);\n\t\t\t\t\twritePos += strlen(GHI_DIME_SOAPTYPE);\n\t\t\t\t\tpadBytes = (int)(4-strlen(GHI_DIME_SOAPTYPE)%4);\n\t\t\t\t\tif (padBytes != 4)\n\t\t\t\t\t{\n\t\t\t\t\t\twhile(padBytes-- > 0)\n\t\t\t\t\t\t\tbuffer[writePos++] = '\\0';\n\t\t\t\t\t}\n\n\t\t\t\t\tlen = writePos;\n\t\t\t\t}\n\t\t\t\telse\n\t\t\t\t\tbuffer[0] = '\\0';\n\t\t\t}\n"
+    },
+    {
+      "new": "\t\t\t\tGSI_UNUSED(filelen);\n\t\t\t\tGSI_UNUSED(last);\n\n\t\t\t\t// use MIME header\n\t\t\t\tsprintf(buffer,\n\t\t\t\t\t\"%s\"\n\t\t\t\t\t\"Content-Disposition: form-data; \"\n\t\t\t\t\t\"name=\\\"%s\\\"; \"\n\t\t\t\t\t\"filename=\\\"%s\\\"\" CRLF\n\t\t\t\t\t\"Content-Type: %s\" CRLF CRLF,\n\t\t\t\t\tfirst?GHI_MULTIPART_BOUNDARY_FIRST:GHI_MULTIPART_BOUNDARY_NORMAL,\n\t\t\t\t\tstate->data->name,\n\t\t\t\t\tfilename,\n\t\t\t\t\tcontentType);\n",
+      "old": "\t\t\t\tif (connection->post->useDIME)\n\t\t\t\t{\n\t\t\t\t\t// use DIME header\n\t\t\t\t\t//    Copy from a temp struct to circumvent alignment issues\n\t\t\t\t\tint writePos = 0;\n\t\t\t\t\tint padBytes = 0;\n\t\t\t\t\tGHIDimeHeader header;\n\n\t\t\t\t\theader.mVersionAndFlags = GHI_DIME_VERSION;\n\t\t\t\t\tif (first)\n\t\t\t\t\t\theader.mVersionAndFlags |= GHI_DIMEFLAG_FIRSTRECORD;\n\t\t\t\t\tif (last)\n\t\t\t\t\t\theader.mVersionAndFlags |= GHI_DIMEFLAG_LASTRECORD;\n\t\t\t\t\theader.mTypeT = GHI_DIMETYPE_T_MEDIA;\n\t\t\t\t\theader.mOptionsLength = 0;\n\t\t\t\t\theader.mIdLength = htons((short)strlen(state->data->name));\n\t\t\t\t\theader.mTypeLength = htons((short)strlen(contentType));\n\t\t\t\t\theader.mDataLength = htonl(filelen);\n\n\t\t\t\t\tmemcpy(&buffer[writePos], &header, sizeof(GHIDimeHeader));\n\t\t\t\t\twritePos += sizeof(GHIDimeHeader);\n\n\t\t\t\t\t// id\n\t\t\t\t\tstrcpy(&buffer[writePos], state->data->name);\n\t\t\t\t\twritePos += strlen(state->data->name);\n\t\t\t\t\tpadBytes = (int)(4-strlen(state->data->name)%4);\n\t\t\t\t\tif (padBytes != 4)\n\t\t\t\t\t{\n\t\t\t\t\t\twhile(padBytes-- > 0)\n\t\t\t\t\t\t\tbuffer[writePos++] = '\\0';\n\t\t\t\t\t}\n\n\t\t\t\t\t// type\n\t\t\t\t\tstrcpy(&buffer[writePos], contentType);\n\t\t\t\t\twritePos += strlen(contentType);\n\t\t\t\t\tpadBytes = (int)(4-strlen(contentType)%4);\n\t\t\t\t\tif (padBytes != 4)\n\t\t\t\t\t{\n\t\t\t\t\t\twhile(padBytes-- > 0)\n\t\t\t\t\t\t\tbuffer[writePos++] = '\\0';\n\t\t\t\t\t}\n\n\t\t\t\t\tlen = writePos;\n\t\t\t\t}\n\t\t\t\telse\n\t\t\t\t{\n\t\t\t\t\t// use MIME header\n\t\t\t\t\tsprintf(buffer,\n\t\t\t\t\t\t\"%s\"\n\t\t\t\t\t\t\"Content-Disposition: form-data; \"\n\t\t\t\t\t\t\"name=\\\"%s\\\"; \"\n\t\t\t\t\t\t\"filename=\\\"%s\\\"\" CRLF\n\t\t\t\t\t\t\"Content-Type: %s\" CRLF CRLF,\n\t\t\t\t\t\tfirst?GHI_MULTIPART_BOUNDARY_FIRST:GHI_MULTIPART_BOUNDARY_NORMAL,\n\t\t\t\t\t\tstate->data->name,\n\t\t\t\t\t\tfilename,\n\t\t\t\t\t\tcontentType);\n\t\t\t\t}\n"
+    },
+    {
+      "new": "\t\tif (connection->post->hasFiles)\n\t\t{\n",
+      "old": "\t\tif (connection->post->hasFiles || connection->post->hasSoap)\n\t\t{\n"
+    },
+    {
+      "new": "\tif(connection->post->hasFiles)\n\t{\n\t\t// send MIME boundary end\n",
+      "old": "\tif(connection->post->hasFiles && !connection->post->useDIME)\n\t{\n\t\tGS_ASSERT(!connection->post->hasSoap);\n\n\t\t// send MIME boundary end\n"
+    }
+  ],
+  "version": 1
+}

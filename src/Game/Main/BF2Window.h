@@ -9,7 +9,7 @@
 
 #if defined(_WIN32)
 #include <windows.h>
-#elif (defined(__APPLE__) || defined(BF2_PLATFORM_POSIX))
+#else
  
  
 #include "../../Platform/Host/HostWindowTypes.h"

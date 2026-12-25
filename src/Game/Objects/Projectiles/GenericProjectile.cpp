@@ -497,11 +497,12 @@ void GenericProjectile::disableCachedObject()
     SimpleObject::disableCachedObject();
 
      
-    GenericProjectileTemplate* tpl = const_cast<GenericProjectileTemplate*>(m_template);
-    if (!tpl->m_field210 && tpl->m_string208.length())
-        tpl->m_field210 = world::objectTemplateManager->getTemplate(tpl->m_string208);
-    if (!tpl->m_field214 && tpl->m_string20C.length())
-        tpl->m_field214 = world::objectTemplateManager->getTemplate(tpl->m_string20C);
+    if (!m_template->m_field210 && m_template->m_string208.length())
+        const_cast<GenericProjectileTemplate*>(m_template)->m_field210 =
+            world::objectTemplateManager->getTemplate(m_template->m_string208);
+    if (!m_template->m_field214 && m_template->m_string20C.length())
+        const_cast<GenericProjectileTemplate*>(m_template)->m_field214 =
+            world::objectTemplateManager->getTemplate(m_template->m_string20C);
 
      
      
@@ -1821,7 +1822,7 @@ float GenericProjectile::getFlashbangBillboardMinAlpha() const
 
 float GenericProjectile::getFlashbangBillboardMaxAlpha() const
 /* RECON: different 33:48008 */ {
-    return m_detonationComp ? m_detonationComp->getFlashbangBillboardMaxAlpha() : 0.0f;
+    return m_detonationComp ? m_detonationComp->getFlashbangBillboardMaxAlpha() : 1.0f;
 }
 
 float GenericProjectile::getFlashbangBillboardMaxRampTime() const
@@ -1856,7 +1857,7 @@ float GenericProjectile::getFlashbangAdditiveGlowMinAlpha() const
 
 float GenericProjectile::getFlashbangAdditiveGlowMaxAlpha() const
 /* RECON: different 33:27784 */ {
-    return m_detonationComp ? m_detonationComp->getFlashbangAdditiveGlowMaxAlpha() : 0.0f;
+    return m_detonationComp ? m_detonationComp->getFlashbangAdditiveGlowMaxAlpha() : 1.0f;
 }
 
 float GenericProjectile::getFlashbangAdditiveGlowMaxRampTime() const
@@ -1866,7 +1867,7 @@ float GenericProjectile::getFlashbangAdditiveGlowMaxRampTime() const
 
 float GenericProjectile::getFlashbangAdditiveGlowMinHoldTime() const
 /* RECON: different 33:24696 */ {
-    return m_detonationComp ? m_detonationComp->getFlashbangAdditiveGlowMinHoldTime() : 0.0f;
+    return m_detonationComp ? m_detonationComp->getFlashbangAdditiveGlowMinHoldTime() : 1.0f;
 }
 
 float GenericProjectile::getFlashbangAdditiveGlowMaxHoldTime() const
@@ -1876,7 +1877,7 @@ float GenericProjectile::getFlashbangAdditiveGlowMaxHoldTime() const
 
 float GenericProjectile::getFlashbangAdditiveGlowMinHealTime() const
 /* RECON: different 33:56831 */ {
-    return m_detonationComp ? m_detonationComp->getFlashbangAdditiveGlowMinHealTime() : 0.0f;
+    return m_detonationComp ? m_detonationComp->getFlashbangAdditiveGlowMinHealTime() : 1.0f;
 }
 
 float GenericProjectile::getFlashbangAdditiveGlowMaxHealTime() const
@@ -1891,7 +1892,7 @@ float GenericProjectile::getFlashbangMotionBlurMinAlpha() const
 
 float GenericProjectile::getFlashbangMotionBlurMaxAlpha() const
 /* RECON: different 33:54837 */ {
-    return m_detonationComp ? m_detonationComp->getFlashbangMotionBlurMaxAlpha() : 0.0f;
+    return m_detonationComp ? m_detonationComp->getFlashbangMotionBlurMaxAlpha() : 1.0f;
 }
 
 float GenericProjectile::getFlashbangMotionBlurMaxRampTime() const
@@ -1987,7 +1988,7 @@ IObject* GenericProjectile::getLauncherWeapon() const
  
  
 void GenericProjectile::setLauncherVehicle(IObject* vehicle)
-/* RECON: different 33:57901 */ {
+{
     if (vehicle)
         m_launcherVehicle = vehicle->getWeakPtr();
     else

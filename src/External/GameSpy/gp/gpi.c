@@ -67,7 +67,6 @@ gpiInitialize(
 	iconnection->firewall = GPIFalse;
 	iconnection->productID = productID;
 	iconnection->namespaceID = namespaceID;
-	iconnection->partnerID = partnerID;
 
 #ifdef GSI_UNICODE
 	iconnection->errorString_W[0] = '\0';
@@ -187,17 +186,14 @@ gpiResetProfile(
   GPIProfile * profile,
   void * data
 )
-/* RECON: different 33:5288 */ {
+{
 	GSI_UNUSED(connection);
 	GSI_UNUSED(data);
     
 	profile->buddyStatus = NULL;
-	profile->buddyStatusInfo = NULL;
 	profile->authSig = NULL;
 	profile->requestCount = 0;
 	profile->peerSig = NULL;
-    profile->blocked = gsi_false;
-    profile->buddyOrBlockCache = gsi_false;
 
 	return GPITrue;
 }

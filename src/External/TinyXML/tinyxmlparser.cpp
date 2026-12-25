@@ -776,8 +776,9 @@ const char* TiXmlDocument::Parse( const char* p, TiXmlParsingData* prevData, TiX
 	return p;
 }
 
+#line 759
 void TiXmlDocument::SetError( int err, const char* pError, TiXmlParsingData* data, TiXmlEncoding encoding )
-/* RECON: different 33:67767 */ {	
+{	
 	 
 	if ( error )
 		return;
@@ -1225,8 +1226,9 @@ void TiXmlUnknown::StreamIn( TIXML_ISTREAM * in, TIXML_STRING * tag )
 
 
 const char* TiXmlUnknown::Parse( const char* p, TiXmlParsingData* data, TiXmlEncoding encoding )
-/* RECON: different 33:45437 */ {
-	TiXmlDocument* document = GetDocument();
+{
+	const TiXmlNode* constThis = this;
+	TiXmlDocument* document = (TiXmlDocument*)constThis->GetDocument();
 	p = SkipWhiteSpace( p, encoding );
 
  
@@ -1287,8 +1289,9 @@ void TiXmlComment::StreamIn( TIXML_ISTREAM * in, TIXML_STRING * tag )
 
 
 const char* TiXmlComment::Parse( const char* p, TiXmlParsingData* data, TiXmlEncoding encoding )
-/* RECON: different 33:56123 */ {
-	TiXmlDocument* document = GetDocument();
+{
+	const TiXmlNode* constThis = this;
+	TiXmlDocument* document = (TiXmlDocument*)constThis->GetDocument();
 	value = "";
 
 	p = SkipWhiteSpace( p, encoding );

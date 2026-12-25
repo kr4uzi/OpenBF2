@@ -3,6 +3,14 @@
     {
       "new": "      bool                 m_bReset;\n      int                  m_dword10;\n      int                  m_dword14;\n",
       "old": "      bool                 m_bReset;\n      int                  m_dword14;\n"
+    },
+    {
+      "new": "      int                  m_dword10;\n      int                  m_connectionState;\n      bool                 m_bReset;\n",
+      "old": "      int                  m_connectionState;\n      bool                 m_bReset;\n      int                  m_dword10;\n"
+    },
+    {
+      "new": "      int                  m_dword10;\n      world::IPlayer*      m_player;\n",
+      "old": "      world::IPlayer*      m_player;\n      int                  m_dword10;\n"
     }
   ],
   "version": 1

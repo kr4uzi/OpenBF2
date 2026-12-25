@@ -3,6 +3,10 @@
     {
       "new": "\treturn ((profile && !profile->cache && !profile->buddyStatus && !profile->peerSig && !profile->authSig)) ? GPITrue:GPIFalse;\n",
       "old": "\treturn ((profile && !profile->cache && !profile->buddyStatus && !profile->buddyStatusInfo && !profile->peerSig && !profile->authSig && !profile->blocked)) ? GPITrue:GPIFalse;\n"
+    },
+    {
+      "new": "\tGPIProfile * profile;\n\tGPIConnection * iconnection = (GPIConnection*)*connection;\n\tint profileTemp[7];\n\n\tprofileTemp[0] = profileid;\n\tprofile = (GPIProfile *)TableLookup(iconnection->profileList.profileTable, profileTemp);\n",
+      "old": "\tGPIProfile * profile;\n\tGPIConnection * iconnection = (GPIConnection*)*connection;\n\tGPIProfile profileTemp;\n\n\tprofileTemp.profileId = profileid;\n\tprofile = (GPIProfile *)TableLookup(iconnection->profileList.profileTable, &profileTemp);\n"
     }
   ],
   "version": 1

@@ -35,6 +35,18 @@
     {
       "new": "\tconst TiXmlNode* constThis = this;\n\tTiXmlDocument* document = (TiXmlDocument*)constThis->GetDocument();\n\n\tconst char* pWithWhiteSpace = p;\n",
       "old": "\tTiXmlDocument* document = GetDocument();\n\n\tconst char* pWithWhiteSpace = p;\n"
+    },
+    {
+      "new": "#line 759\nvoid TiXmlDocument::SetError( int err, const char* pError, TiXmlParsingData* data, TiXmlEncoding encoding )\n",
+      "old": "void TiXmlDocument::SetError( int err, const char* pError, TiXmlParsingData* data, TiXmlEncoding encoding )\n"
+    },
+    {
+      "new": "const char* TiXmlUnknown::Parse( const char* p, TiXmlParsingData* data, TiXmlEncoding encoding )\n{\n\tconst TiXmlNode* constThis = this;\n\tTiXmlDocument* document = (TiXmlDocument*)constThis->GetDocument();\n",
+      "old": "const char* TiXmlUnknown::Parse( const char* p, TiXmlParsingData* data, TiXmlEncoding encoding )\n{\n\tTiXmlDocument* document = GetDocument();\n"
+    },
+    {
+      "new": "const char* TiXmlComment::Parse( const char* p, TiXmlParsingData* data, TiXmlEncoding encoding )\n{\n\tconst TiXmlNode* constThis = this;\n\tTiXmlDocument* document = (TiXmlDocument*)constThis->GetDocument();\n",
+      "old": "const char* TiXmlComment::Parse( const char* p, TiXmlParsingData* data, TiXmlEncoding encoding )\n{\n\tTiXmlDocument* document = GetDocument();\n"
     }
   ],
   "version": 1

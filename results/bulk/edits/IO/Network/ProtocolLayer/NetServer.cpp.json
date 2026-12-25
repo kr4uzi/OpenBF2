@@ -1,0 +1,21 @@
+{
+  "edits": [
+    {
+      "new": "namespace {\nstruct NetServerLock\n{\n    NetServerLock(Mutex* mutex) : m_mutex(mutex) { m_mutex->lock(); }\n    ~NetServerLock() { m_mutex->unlock(); }\n    Mutex* m_mutex;\n};\n}\n\nunsigned int NetServer::closeConnection(int connectionId, unsigned int reason, const std::string& text)\n{\n    NetServerLock lock(&m_mutex);\n    return _closeConnection(connectionId, reason, text);\n}\n",
+      "old": "unsigned int NetServer::closeConnection(int connectionId, unsigned int reason, const std::string& text)\n{\n    m_mutex.lock();\n    const unsigned int result = _closeConnection(connectionId, reason, text);\n    m_mutex.unlock();\n    return result;\n}\n"
+    },
+    {
+      "new": "    if (m_password.compare(\"\") == 0)                     \n        return true;\n    if (password.compare(m_password) == 0)\n        return true;\n    return false;\n",
+      "old": "    if (m_password.compare(\"\") == 0)                     \n        return true;\n    return password.compare(m_password) == 0;\n"
+    },
+    {
+      "new": "    if (m_reservedPassword.compare(\"\") == 0)\n        return true;\n    if (password.compare(m_reservedPassword) == 0)\n        return true;\n    return false;\n",
+      "old": "    if (m_reservedPassword.compare(\"\") == 0)\n        return true;\n    return password.compare(m_reservedPassword) == 0;\n"
+    },
+    {
+      "new": "    if (iid == IID_IBase)\n        return const_cast<NetServer*>(this);\n    return iid == IID_INetServer ? const_cast<NetServer*>(this) : 0;\n",
+      "old": "    if (iid == IID_IBase || iid == IID_INetServer)\n        return const_cast<NetServer*>(this);\n    return 0;\n"
+    }
+  ],
+  "version": 1
+}

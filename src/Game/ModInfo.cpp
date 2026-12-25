@@ -183,7 +183,7 @@ bool ModInfo::init()
  
  
 bool ModInfo::parseModDesc(Mod* mod)
-/* RECON: different 33:61790 */ {
+{
     if (!mod)
         return false;
 
@@ -201,6 +201,7 @@ bool ModInfo::parseModDesc(Mod* mod)
     mod->spStartupMap = "gulf_of_oman";                                  
 
     XMLDocument doc;
+    char buffer[300];
     if (!doc.parse(file))
         return false;                        
 

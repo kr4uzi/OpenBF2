@@ -1487,12 +1487,13 @@ TiXmlHandle TiXmlHandle::FirstChild( const char * value ) const
 
 
 TiXmlHandle TiXmlHandle::FirstChildElement() const
-/* RECON: different 33:29978 */ {
+{
 	if ( node )
 	{
-		TiXmlElement* child = node->FirstChildElement();
+		const TiXmlNode* constNode = node;
+		const TiXmlElement* child = constNode->FirstChildElement();
 		if ( child )
-			return TiXmlHandle( child );
+			return TiXmlHandle( const_cast<TiXmlElement*>( child ) );
 	}
 	return TiXmlHandle( 0 );
 }

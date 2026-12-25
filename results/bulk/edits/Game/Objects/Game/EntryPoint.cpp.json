@@ -1,0 +1,21 @@
+{
+  "edits": [
+    {
+      "new": "",
+      "old": "namespace {\n     \n     \n    unsigned int g_entryPointLastUpdateFlags = 0;\n}\n"
+    },
+    {
+      "new": "    SimpleObject::init();\n    for (IObject* p = m_parent; p; p = p->getParent())\n    {\n        void* pco = p->queryInterface(IID_IPlayerControlObject);\n        if (pco)\n        {\n            m_linkedPlayerControlObject = static_cast<IPlayerControlObject*>(pco);\n            return;\n        }\n    }\n    m_linkedPlayerControlObject = 0;\n}\n",
+      "old": "    SimpleObject::init();\n    if (m_parent)\n    {\n        IObject* p = m_parent;\n        void* pco = 0;\n        for (;;)\n        {\n            pco = p->queryInterface(IID_IPlayerControlObject);\n            if (pco)\n                break;\n            p = p->getParent();                                                         \n            if (!p)\n                break;\n        }\n        m_linkedPlayerControlObject = static_cast<IPlayerControlObject*>(pco);         \n    }\n}\n"
+    },
+    {
+      "new": "void EntryPoint::handleUpdate(float, unsigned int flags)\n{\n    static unsigned int mats;\n    mats = flags;\n}\n",
+      "old": "void EntryPoint::handleUpdate(float, unsigned int flags)\n{\n    g_entryPointLastUpdateFlags = flags;\n}\n"
+    },
+    {
+      "new": "    if (m_linkedPlayerControlObject && m_linkedPlayerControlObject->isOccupied())\n        return false;\n    return true;\n",
+      "old": "    if (!m_linkedPlayerControlObject)\n        return true;\n    return !m_linkedPlayerControlObject->isOccupied();\n"
+    }
+  ],
+  "version": 1
+}

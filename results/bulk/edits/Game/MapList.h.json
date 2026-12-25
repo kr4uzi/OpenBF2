@@ -1,0 +1,13 @@
+{
+  "edits": [
+    {
+      "new": "namespace dice {\nnamespace hfe {\n\nstruct MapListEntry\n{\n    std::string name;                                   \n    std::string gameMode;                               \n    unsigned short mapSize;                            \n};\n\nclass MapList\n{\n",
+      "old": "namespace dice {\nnamespace hfe {\n\nclass MapList\n{\n"
+    },
+    {
+      "new": "    typedef MapListEntry Entry;\n",
+      "old": "    struct Entry\n    {\n        std::string name;                                   \n        std::string gameMode;                               \n        unsigned short mapSize;                            \n    };\n"
+    }
+  ],
+  "version": 1
+}

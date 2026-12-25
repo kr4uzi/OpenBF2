@@ -8,11 +8,11 @@ IProjectileObject::IProjectileObject() : m_weakControl(0) {}
 
  
 IProjectileObject::~IProjectileObject()
-/* RECON: different 33:22364 33:55099 33:60941 */ {
-    WeakPtr<IProjectileObject>::Ctrl* control = m_weakControl;
-    if (control)
+{
+    if (m_weakControl)
     {
-        control->target = 0;
+        m_weakControl->target = 0;
+        WeakPtr<IProjectileObject>::Ctrl* control = m_weakControl;
         if (--control->refCount == 0)
             ::operator delete(control);
     }

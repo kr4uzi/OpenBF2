@@ -113,10 +113,10 @@ public:
 public:
      
      
+      int                  m_dword10;
       world::IPlayer*      m_player;
       int                  m_connectionState;
       bool                 m_bReset;
-      int                  m_dword10;
       int                  m_dword14;
       int                  m_packetSizeOverride;
       float                m_timer1C;

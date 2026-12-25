@@ -3,6 +3,38 @@
     {
       "new": "    int r = m_refCount; --r; m_refCount = r;\n",
       "old": "    const int r = --m_refCount;\n"
+    },
+    {
+      "new": "    gameLogic->addObjectSpawner(this);\n}\n\nnamespace {\ninline IPlayerControlObject* pcoOf(IObject* object)\n{\n    for (IObject* o = object; o; o = o->getParent())\n    {\n        if (void* pco = o->queryInterface(IID_IPlayerControlObject))\n            return static_cast<IPlayerControlObject*>(pco);\n    }\n    return 0;\n}\n}\n",
+      "old": "    gameLogic->addObjectSpawner(this);\n}\n"
+    },
+    {
+      "new": "        const int id = m_spawnedObjectIds[i];\n        if (id != -1)\n        {\n            IObject* spawned = objectManager->getObjectFromGrid(static_cast<unsigned int>(id));    \n            if (spawned)\n            {\n                IPhysicsNode* node = static_cast<IPhysicsNode*>(\n                    object_detail::LayoutAccess::physicsNode(spawned));\n                if (node)\n                    node->setIsAwake();\n            }\n        }\n    }\n",
+      "old": "        const int id = m_spawnedObjectIds[i];\n        if (id == -1)\n            continue;\n        IObject* spawned = objectManager->getObjectFromGrid(static_cast<unsigned int>(id));    \n        if (spawned)\n        {\n            IPhysicsNode* node = static_cast<IPhysicsNode*>(\n                object_detail::LayoutAccess::physicsNode(spawned));\n            if (node)\n                node->setIsAwake();\n        }\n    }\n"
+    },
+    {
+      "new": "        IPlayerControlObject* pco = pcoOf(held);\n        if (pco)\n            pco->setObjectSpawnerHolding(false);    \n",
+      "old": "        void* pco = 0;\n        for (IObject* o = held; o; o = o->getParent())\n        {\n            pco = o->queryInterface(IID_IPlayerControlObject);\n            if (pco)\n                break;\n        }\n        if (pco)\n            static_cast<IPlayerControlObject*>(pco)->setObjectSpawnerHolding(false);    \n"
+    },
+    {
+      "new": "",
+      "old": "inline IPlayerControlObject* pcoOf(IObject* object)\n{\n    for (IObject* o = object; o; o = o->getParent())\n        if (void* pco = o->queryInterface(IID_IPlayerControlObject))\n            return static_cast<IPlayerControlObject*>(pco);\n    return 0;\n}\n"
+    },
+    {
+      "new": "        m_timeToLive[i] = m_template->m_timeToLive;   \n    }\n    if (m_active == true)\n",
+      "old": "        m_timeToLive[i] = m_template->m_timeToLive;   \n    }\n    if (m_active)\n"
+    },
+    {
+      "new": "    {\n        std::string key(\"GSMaxNrOfPlayers\");\n        int maxPlayers = 16;\n        settings->intGet(key, maxPlayers);    \n    }\n",
+      "old": "    int maxPlayers = 16;\n    settings->intGet(\"GSMaxNrOfPlayers\", maxPlayers);    \n"
+    },
+    {
+      "new": "        getEngineFromChildsAndSiblings(object->getSibling(), out);    \n        if (out)\n            return;\n        object = object->getChild();                              \n",
+      "old": "        getEngineFromChildsAndSiblings(object->getChild(), out);    \n        if (out)\n            return;\n        object = object->getSibling();                              \n"
+    },
+    {
+      "new": "float ObjectSpawner::getUseButtonRadius()\n{\n    return static_cast<const ObjectSpawnerTemplate*>(getTemplate())->m_useButtonRadius;\n}\n",
+      "old": "float ObjectSpawner::getUseButtonRadius() { return m_template->m_useButtonRadius; }\n"
     }
   ],
   "version": 1

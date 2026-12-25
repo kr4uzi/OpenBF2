@@ -66,25 +66,11 @@ public:
     virtual void prevViewMode();                      
     virtual void setTraceObjectId(unsigned int);      
     virtual unsigned int getTraceObjectId();
-    virtual void setExternCameraTrans(Mat4);          
-    virtual Mat4* getExternCameraTrans();             
-    virtual bool getToggleMouseLook();                
-    virtual int  getPcoId();                          
-    virtual void handleExplosion(float);              
     virtual void resetCameraView(bool);
-    virtual void updateCameraView(bool);              
-    virtual float getActiveFOV() const;               
-    virtual const Vec3& getStaticSunDirection() const;    
-    virtual const Vec3& getStaticSunColor() const;        
-    virtual const Vec3& getStaticSunDamageColor() const;  
-    virtual const Vec3& getStaticSunAmbientColor() const; 
-    virtual bool allowCameraModeCycle();              
+    virtual void updateCameraView(bool);
+    virtual float getActiveFOV() const;
 
      
-    virtual bool enter(IPlayer* player, int& seat);
-    virtual bool exit(IPlayer* player);
-    virtual IPlayer* getPlayer() const;
-    virtual IPlayerControlObject* getLinkedPlayerControlObject();
 
      
     virtual IPlayer* getOccupingPlayer() const;       
@@ -132,7 +118,8 @@ public:
     virtual bool getIsSprintingPossible() const;      
     virtual float getSprintStamina() const;           
     virtual void setSprintStamina(float);             
-    virtual void setSprintStaminaDissipationFactor(float);    
+    virtual void setSprintStaminaDissipationFactor(float);
+    virtual int  getPcoId();
     virtual float getSprintFactor();                  
     virtual bool getIsUnderwater() const;             
     virtual float getNormalizedUnderwaterTime() const;    
@@ -145,6 +132,21 @@ public:
     virtual std::string getVehicleIcon();             
 
      
+    virtual void setExternCameraTrans(Mat4);
+    virtual Mat4* getExternCameraTrans();
+    virtual bool getToggleMouseLook();
+    virtual void handleExplosion(float);
+    virtual const Vec3& getStaticSunDirection() const;
+    virtual const Vec3& getStaticSunColor() const;
+    virtual const Vec3& getStaticSunDamageColor() const;
+    virtual const Vec3& getStaticSunAmbientColor() const;
+    virtual bool allowCameraModeCycle();
+
+    virtual bool enter(IPlayer* player, int& seat);
+    virtual bool exit(IPlayer* player);
+    virtual IPlayer* getPlayer() const;
+    virtual IPlayerControlObject* getLinkedPlayerControlObject();
+
     void handlePlayerInputDefault(IPlayer*, const io::PlayerInput&, float,
                                   unsigned int);
     void handlePlayerInputCVMTrace(IPlayer*, const io::PlayerInput&, float,
@@ -167,7 +169,7 @@ private:
        
        
        
-      int   m_refCount;                     
+      volatile int   m_refCount;                     
       std::vector<IObject*> m_weapons;      
       std::list<std::string> m_primWeaponIcons;    
       std::list<std::string> m_secWeaponIcons;     

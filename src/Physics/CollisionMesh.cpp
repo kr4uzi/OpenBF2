@@ -26,12 +26,13 @@ ICollisionMesh::ICollisionMesh()
  
  
 ICollisionMesh::~ICollisionMesh()
-/* RECON: different 33:17615 33:25505 33:52567 */ {
+{
     if (m_weakControl)
     {
         m_weakControl->target = 0;
-        if (--m_weakControl->refCount == 0)
-            ::operator delete(m_weakControl);
+        WeakPtr<ICollisionMesh>::Ctrl* ctrl = m_weakControl;
+        if (--ctrl->refCount == 0)
+            ::operator delete(ctrl);
     }
 }
 
@@ -71,9 +72,9 @@ CollisionMesh::CollisionMesh(CollisionMeshTemplate* meshTemplate)
  
  
 CollisionMesh::CollisionMesh()
-/* RECON: different 33:35387 33:60000 */ {
+/* RECON: different 33:60000 */ {
     m_refCount = 1;
-    Debug(DEBUGTYPE_6, "Physics/CollisionMesh.cpp", 31, __FUNCTION__)
+    Debug(DEBUGTYPE_6, "Physics/CollisionMesh.cpp", 31)
         << "Need collsion mesh template as argument";
 }
 
@@ -199,7 +200,7 @@ const void* CollisionMesh::getVertexVector(int lod)
 int CollisionMesh::getMaterialForVertex(int lod, int vertex)
 /* RECON: different 33:36075 */ {
     if (m_geometrySelectionPending == 1) setGeometry(false);
-    return m_template->getMaterialForVertex(m_geometry, lod, vertex);
+    return (unsigned short)m_template->getMaterialForVertex(m_geometry, lod, vertex);
 }
 
 int CollisionMesh::getFaceCount(int lod)
@@ -252,17 +253,18 @@ bool CollisionMesh::getDistancePeek(int lod, bool noFacingFilter, const Mat4& ob
     Vec3& outNormal, Vec3& outPosition, float& outPlaneDist, float& outAlong,
     int* outMaterial, CollisionFaceInfo* faceInfo, bool frontFaces, bool firstHit) const
 /* RECON: different 33:51594 */ {
-    if (!m_template->isLodValid(m_requestedGeometry, lod))
-        return false;
-
-    const bool hit = m_template->getDistance(m_requestedGeometry, lod, noFacingFilter,
-                                             objectToWorld, worldToObject, rayStart, rayEnd,
-                                             outNormal, outPosition, outPlaneDist, outAlong,
-                                             outMaterial, faceInfo, frontFaces, firstHit);
-    if (faceInfo)
+    bool hit = false;
+    if (m_template->isLodValid(m_requestedGeometry, lod))
     {
-        reinterpret_cast<unsigned char*>(faceInfo)[0] = static_cast<unsigned char>(lod);
-        reinterpret_cast<unsigned char*>(faceInfo)[1] = static_cast<unsigned char>(m_geometry);
+        hit = m_template->getDistance(m_requestedGeometry, lod, noFacingFilter,
+                                      objectToWorld, worldToObject, rayStart, rayEnd,
+                                      outNormal, outPosition, outPlaneDist, outAlong,
+                                      outMaterial, faceInfo, frontFaces, firstHit);
+        if (faceInfo)
+        {
+            reinterpret_cast<unsigned char*>(faceInfo)[0] = static_cast<unsigned char>(lod);
+            reinterpret_cast<unsigned char*>(faceInfo)[1] = static_cast<unsigned char>(m_geometry);
+        }
     }
     return hit;
 }

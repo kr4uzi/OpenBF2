@@ -869,7 +869,7 @@ void Camera::setExternCameraTrans(Mat4 transform)
 
  
 void Camera::prevViewMode()
-/* RECON: different 33:47687 */ {
+{
     setViewMode(static_cast<CameraViewMode>(m_previousViewMode), 0, false);
 }
 
@@ -878,30 +878,39 @@ void Camera::prevViewMode()
  
  
  
+static inline IPlayerControlObject* findPlayerControlObject(IObject* node)
+/* RECON: unverified */ {
+    for (; node; node = node->getParent())
+    {
+        IPlayerControlObject* pco =
+            static_cast<IPlayerControlObject*>(node->queryInterface(IID_IPlayerControlObject));
+        if (pco)
+            return pco;
+    }
+    return 0;
+}
+
 int Camera::getPcoId()
 /* RECON: different 33:52984 */ {
-    if (m_pcoId != -1)
-        return m_pcoId;
-
-    IPlayerControlObject* pco = 0;
-    for (IObject* node = this; node; node = node->getParent())
+    if (m_pcoId == -1)
     {
-        pco = static_cast<IPlayerControlObject*>(node->queryInterface(IID_IPlayerControlObject));
+        IPlayerControlObject* pco = findPlayerControlObject(this);
         if (pco)
-            break;
+            m_pcoId = pco->getPcoId();
+        else
+            m_pcoId = 0;
     }
-
-    m_pcoId = pco ? pco->getPcoId() : 0;    
     return m_pcoId;
 }
 
  
  
 void Camera::init()
-/* RECON: different 33:15235 */ {
+{
     RotationalBundle::init();
     if (!getParent())
         return;
+    m_rotatesContinuously = true;
     updateFlags(0u, 2048u);
 }
 
@@ -1703,7 +1712,7 @@ void Camera::resetChaseCamera()
  
  
 void Camera::disableCachedObject()
-/* RECON: different 33:23612 */ {
+{
     resetCameraView(true);
     RotationalBundle::disableCachedObject();
 }

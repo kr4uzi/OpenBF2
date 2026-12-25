@@ -103,25 +103,19 @@ void EnvMapObject::release()
 namespace dice { namespace hfe {
 extern ClassManager* classManager;
 namespace world {
-namespace {
- 
-Rend::EnvMapObject* createWorldEnvMap(IBase* manager, EditableEnvMapObject* owner)
-/* RECON: unverified */ {
-    return static_cast<Rend::IEnvMapManager*>(manager)->createObject(owner);
-}
-}
 
  
 EditableEnvMapObject::EditableEnvMapObject(const EnvMapTemplate* objectTemplate)
     : SimpleObject(objectTemplate), m_envMapObject(0)
-/* RECON: different 33:10962 33:20848 */ {
+/* RECON: unverified 33:10962 33:20848 */ {
     Object::updateFlags(0x1802, 0);
     IBase* manager = classManager->getSingleton(std::string("EnvMapManager"));
-    if (manager) m_envMapObject = createWorldEnvMap(manager, this);
+    if (manager)
+        m_envMapObject = static_cast<Rend::IEnvMapManager*>(manager)->createObject(this);
 }
 
  
-EditableEnvMapObject::~EditableEnvMapObject() /* RECON: different 33:12198 33:21313 33:35470 */ {}
+EditableEnvMapObject::~EditableEnvMapObject() {}
 
  
 void EditableEnvMapObject::init()
@@ -144,7 +138,7 @@ void EditableEnvMapObject::destroy(bool force)
 }
 
  
-bool EditableEnvMapObject::makeScript(io::IStream* stream) /* RECON: different 33:45956 */ { return Object::makeScript(stream); }
+bool EditableEnvMapObject::makeScript(io::IStream* stream) /* RECON: different 33:45956 */ { return Object::makeScript(stream) ? true : false; }
 
  
 void EditableEnvMapObject::handleUpdate(float, unsigned int)

@@ -1,0 +1,21 @@
+{
+  "edits": [
+    {
+      "new": "    const double log2SizeX = std::log(static_cast<double>(worldSizeX)) / std::log(2.0);\n    const double log2SizeZ = std::log(static_cast<double>(worldSizeZ)) / std::log(2.0);\n",
+      "old": "    const double log2SizeX =\n#if DEDICATED && !defined(_MSC_VER)\nbf2x87::libLogStored  \n#else\nstd::log\n#endif\n(static_cast<double>(worldSizeX)) /\n#if DEDICATED && !defined(_MSC_VER)\nbf2x87::libLogStored  \n#else\nstd::log\n#endif\n(2.0);\n    const double log2SizeZ =\n#if DEDICATED && !defined(_MSC_VER)\nbf2x87::libLogStored  \n#else\nstd::log\n#endif\n(static_cast<double>(worldSizeZ)) /\n#if DEDICATED && !defined(_MSC_VER)\nbf2x87::libLogStored  \n#else\nstd::log\n#endif\n(2.0);\n"
+    },
+    {
+      "new": "    std::map<unsigned char, AIRadioMessageSettings>::iterator it = m_messageSettings.find(static_cast<unsigned char>(voiceId));\n",
+      "old": "     \n    const unsigned char key = static_cast<unsigned char>(voiceId);\n\n    std::map<unsigned char, AIRadioMessageSettings>::const_iterator it = m_messageSettings.find(key);\n"
+    },
+    {
+      "new": "    std::map<AIRadioMessageType, unsigned char>::iterator it = m_messageVoices.find(type);\n",
+      "old": "    std::map<AIRadioMessageType, unsigned char>::const_iterator it = m_messageVoices.find(type);\n"
+    },
+    {
+      "new": "        classManager->unregisterSimpleSingleton(\"IBFModuleCourier\");\n",
+      "old": "        classManager->unregisterSimpleSingleton(std::string(\"IBFModuleCourier\"));\n"
+    }
+  ],
+  "version": 1
+}

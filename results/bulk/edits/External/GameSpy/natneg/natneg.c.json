@@ -1,0 +1,29 @@
+{
+  "edits": [
+    {
+      "new": "\tint initAckRecv[3];\n",
+      "old": "\tint initAckRecv[4];\n"
+    },
+    {
+      "new": "\tp->packettype = NN_INIT;\n\tp->Packet.Init.clientindex = (unsigned char)neg->clientindex;\n\tp->cookie = (int)htonl((unsigned int)neg->cookie);\n",
+      "old": "\tp->packettype = NN_INIT;\n\tp->cookie = (int)htonl((unsigned int)neg->cookie);\n\tp->Packet.Init.clientindex = (unsigned char)neg->clientindex;\n"
+    },
+    {
+      "new": "\t\tSendPacket(neg->negotiateSock, matchup2ip, MATCHUP_PORT2, p, packetlen);\n\t}\n",
+      "old": "\t\tSendPacket(neg->negotiateSock, matchup2ip, MATCHUP_PORT2, p, packetlen);\n\t}\n\n\tif (!neg->initAckRecv[NN_PT_NN3])\n\t{\n\t\tp->Packet.Init.porttype = NN_PT_NN3;\n\t\tgsDebugFormat(GSIDebugCat_NatNeg, GSIDebugType_Network, GSIDebugLevel_Notice,\n\t\t\t\"Sending INIT (NN3) to %s:%d...\\n\", inet_ntoa(*(struct in_addr *)&matchup3ip), MATCHUP_PORT3);\n\n\t\tSendPacket(neg->negotiateSock, matchup3ip, MATCHUP_PORT3, p, packetlen);\n\t}\n"
+    },
+    {
+      "new": "\t\thent = gethostbyname(name);\n",
+      "old": "\t\thent = gsiGetHostByName(name); // [CHOSEN, not recovered] OpenBF2 resolver seam\n"
+    },
+    {
+      "new": "\t\tif (p->Packet.Init.porttype > NN_PT_NN2)\n",
+      "old": "\t\tif (p->Packet.Init.porttype > NN_PT_NN3)\n"
+    },
+    {
+      "new": "\t\t\tif (neg->initAckRecv[NN_PT_NN1] != 0 && neg->initAckRecv[NN_PT_NN2] != 0 &&\n",
+      "old": "\t\t\tif (neg->initAckRecv[NN_PT_NN1] != 0 && neg->initAckRecv[NN_PT_NN2] != 0 && neg->initAckRecv[NN_PT_NN3] != 0 &&\n"
+    }
+  ],
+  "version": 1
+}

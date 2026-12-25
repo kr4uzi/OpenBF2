@@ -84,7 +84,21 @@ void* geometryGetTemplate(void* geometry)
     return ((GeometryGetTemplateFn)(
         geometryVtable(geometry)[kGeometryGetTemplateSlot]))(geometry);
 }
+
+inline int geometryCallGetSubgeom(void* geometry) /* RECON: unverified */ { return geometryGetSubgeom(geometry); }
+inline int geometryCallGetLod(void* geometry) /* RECON: unverified */ { return geometryGetLod(geometry); }
 #else
+typedef int (*GeometryVirtualIntFn)(void*);
+
+inline int geometryCallGetSubgeom(void* geometry)
+/* RECON: unverified */ {
+    return ((GeometryVirtualIntFn)((*reinterpret_cast<void***>(geometry))[0x74 / 4]))(geometry);
+}
+
+inline int geometryCallGetLod(void* geometry)
+/* RECON: unverified */ {
+    return ((GeometryVirtualIntFn)((*reinterpret_cast<void***>(geometry))[0x80 / 4]))(geometry);
+}
  
 int geometryGetSubgeom(void* geometry) /* RECON: unverified */ { return geometry_part::getSubgeom(geometry); }
 void geometrySetLod(void* geometry, int lod) /* RECON: unverified */ { geometry_part::setLod(geometry, lod); }
@@ -196,9 +210,7 @@ void DefaultZoomComp::updateComponent(float, unsigned int)
 
     if (m_waitingForBusy)
     {
-        IWeaponComp* const self =
-            static_cast<IWeaponComp*>(static_cast<IWeaponZoomComp*>(this));
-        if (!firearm()->busyExcept(self, false))
+        if (!firearm()->busyExcept(static_cast<IWeaponZoomComp*>(this), false))
         {
             m_signalToggle = true;
             m_waitingForBusy = false;
@@ -296,17 +308,19 @@ int DefaultZoomComp::getCameraNr() const
 
 void DefaultZoomComp::changeViewMode()
 /* RECON: different 33:31587 */ {
-    if (m_currentZoom != 0 && !is1P())
-        changeZoom(0, false);
+    if (m_currentZoom == 0)
+        return;
+    if (is1P())
+        return;
+    changeZoom(0, false);
 }
 
 bool DefaultZoomComp::allowEffects() const
 /* RECON: different 33:30321 */ {
-    if (m_defaultTemplate->getDisableMuzzleWhenZoomed() != true)
-        return true;
-    if (m_currentZoom == 0)
-        return true;
-    return is1P() != true;
+    if (m_defaultTemplate->getDisableMuzzleWhenZoomed() == true
+        && m_currentZoom != 0 && is1P() == true)
+        return false;
+    return true;
 }
 
 void DefaultZoomComp::setZoomLod(int lod)
@@ -343,7 +357,9 @@ float DefaultZoomComp::getMouseSpeedMod()
 float DefaultZoomComp::getZoomFactor(unsigned int index) const
 /* RECON: different 33:31471 */ {
     const std::vector<float>& factors = m_defaultTemplate->getZoomFactors();
-    return index < factors.size() ? factors[index] : -1.0f;
+    if (index < factors.size())
+        return factors[index];
+    return -1.0f;
 }
 
 void DefaultZoomComp::changeZoom(int camera, bool immediate)
@@ -398,12 +414,12 @@ void DefaultZoomComp::changeZoom(int camera, bool immediate)
         eventManager->postEvent(ECHud, 31, this, 0.0f);
 }
 
-int DefaultZoomComp::getZoomLod() const
-/* RECON: unverified */ {
+int DefaultZoomComp::getZoomLod()
+{
     void* const geometry = object_detail::LayoutAccess::geometry(
         static_cast<IObject*>(firearm()));
-    if (geometry && geometryGetSubgeom(geometry) == 0)
-        return geometryGetLod(geometry);
+    if (geometry && geometryCallGetSubgeom(geometry) == 0)
+        return geometryCallGetLod(geometry);
     return -1;
 }
 
@@ -431,7 +447,7 @@ DefaultZoomCompTemplate::DefaultZoomCompTemplate()
 }
 
 DefaultZoomCompTemplate::~DefaultZoomCompTemplate()
-/* RECON: different 33:48185 33:53435 */ {
+/* RECON: unverified */ {
 }
 
 void DefaultZoomCompTemplate::addRef()
@@ -477,10 +493,10 @@ IObjectComponent* DefaultZoomCompTemplate::createComponent()
 }
 
 void* DefaultZoomCompTemplate::queryImplementation(unsigned int classId)
-/* RECON: different 33:50762 */ {
-    if (classId == CID_DefaultZoomCompTemplate || classId == CID_ZoomCompTemplate)
+{
+    if (classId == CID_DefaultZoomCompTemplate)
         return this;
-    return 0;
+    return classId == CID_ZoomCompTemplate ? static_cast<void*>(this) : 0;
 }
 
 void DefaultZoomCompTemplate::addZoomFactor(float value)

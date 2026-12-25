@@ -1,4 +1,4 @@
-#line 1 "Game/Objects/Networkables/Networkables.h"
+/* RECON: partial */ #line 1 "Game/Objects/Networkables/Networkables.h"
  
  
 
@@ -282,6 +282,8 @@ class PlayerControlObjectNetworkable : public io::NetworkableBase, public io::Ne
          
           bool  isDucking;                 
           char  _pad21[3];
+
+          Record() : time(0.0f), byte04(false) /* RECON: unverified */ {}
     };
       volatile int     m_refCount;
       Record* m_records;                   

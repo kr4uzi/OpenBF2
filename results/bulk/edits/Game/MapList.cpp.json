@@ -1,0 +1,17 @@
+{
+  "edits": [
+    {
+      "new": "MapList::MapList()\n    : m_currentMap(-1)\n{\n    m_dirty = false;             \n",
+      "old": "MapList::MapList()\n{\n    m_currentMap = -1;           \n    m_dirty = false;             \n"
+    },
+    {
+      "new": "    static MapList obj;\n    return &obj;\n",
+      "old": "    static MapList s;\n    return &s;\n"
+    },
+    {
+      "new": "    return idx >= 0 && static_cast<unsigned int>(idx) < m_entries.size();\n",
+      "old": "    return idx >= 0 && idx < (int)m_entries.size();\n"
+    }
+  ],
+  "version": 1
+}

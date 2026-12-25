@@ -128,11 +128,14 @@ int BufferedStream::skip(unsigned int size)
     if (available > size)
     {
         m_read.position += size;
-        return 1;
     }
-    m_read.position = 0;
-    m_read.size = 0;
-    return m_stream->skip(size - available) ? 1 : 0;
+    else
+    {
+        m_read.position = 0;
+        m_read.size = 0;
+        if (!m_stream->skip(size - available)) return 0;
+    }
+    return 1;
 }
 int BufferedStream::getAvailableBytes()
 /* RECON: different 33:66631 */ {
@@ -178,9 +181,9 @@ int BufferedStream::seek(SeekOrigin origin, int offset)
     return m_nonlinear->seek(origin, offset);
 }
 int BufferedStream::getPosition()
-/* RECON: different 33:50627 */ {
+{
     flushWrite();
-    return m_nonlinear.get() ? m_read.position + m_nonlinear->getPosition() - m_read.size : 0;
+    return m_nonlinear.get() ? m_nonlinear->getPosition() - m_read.size + m_read.position : 0;
 }
 int BufferedStream::getSize()
 {

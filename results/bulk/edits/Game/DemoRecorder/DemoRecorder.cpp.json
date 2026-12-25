@@ -7,6 +7,34 @@
     {
       "new": "        Debug(DEBUGTYPE_6, \"Game/DemoRecorder/DemoRecorder.cpp\", 123, \"\")\n",
       "old": "        Debug(DEBUGTYPE_6, \"Game/DemoRecorder/DemoRecorder.cpp\", 123, __FUNCTION__)\n"
+    },
+    {
+      "new": "",
+      "old": "namespace dice {\n"
+    },
+    {
+      "new": "",
+      "old": "namespace hfe {\n"
+    },
+    {
+      "new": "dice::hfe::io::IStream* openCompressedDemoFile(const std::string& path, bool forWrite, bool secondFlag = false)\n{\n    using namespace dice::hfe;\n\n    io::IStream* const file = forWrite\n",
+      "old": "io::IStream* openCompressedDemoFile(const std::string& path, bool forWrite, bool secondFlag)\n{\n    io::IStream* const file = forWrite\n"
+    },
+    {
+      "new": "namespace dice {\nnamespace hfe {\n\nDemoRecorder::DemoRecorder(const DemoConfig& config)\n{\n    init(config);\n}\n",
+      "old": "DemoRecorder::DemoRecorder(const DemoConfig& config)\n{\n    init(config);\n}\n"
+    },
+    {
+      "new": "    cameraStreamFile = openCompressedDemoFile(path, false);\n",
+      "old": "    cameraStreamFile = openCompressedDemoFile(path, false, false);\n"
+    },
+    {
+      "new": "bool DemoRecorder::readData(int tick, io::BitStream* stream)\n{\n    BF_ASSERT(stream);\n    const bool read = internalReadData(tick, stream);\n",
+      "old": "bool DemoRecorder::readData(int tick, io::BitStream* stream)\n{\n    const bool read = internalReadData(tick, stream);\n"
+    },
+    {
+      "new": "    if (packet != DemoRecorderSpecialPacket_InitialState)\n    {\n        Debug(DEBUGTYPE_6, \"Game/DemoRecorder/DemoRecorder.cpp\", 563, \"\")\n            << \"Invalid special packet \" << static_cast<int>(packet);\n        return;\n    }\n    if (renderType == 1)\n        renderType = 2;\n",
+      "old": "    if (packet == DemoRecorderSpecialPacket_InitialState)\n    {\n        if (renderType == 1)\n            renderType = 2;\n        return;\n    }\n    Debug(DEBUGTYPE_6, \"Game/DemoRecorder/DemoRecorder.cpp\", 563, \"\")\n        << \"Invalid special packet \" << static_cast<int>(packet);\n"
     }
   ],
   "version": 1

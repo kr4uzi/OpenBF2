@@ -112,7 +112,7 @@ ISocket* SocketManager::createSocket()
 std::string SocketManager::getHostName()
 /* RECON: different 33:17227 */ {
     char name[256];
-    ::gethostname(name, sizeof(name));
+    ::gethostname(name, 256);
     return std::string(name);
 }
 
@@ -141,15 +141,14 @@ void shutdownSocketManager()
  
  
 ISocket* SocketManager::listen(const std::string& addressAndPort, bool b)
-/* RECON: different 33:57552 */ {
+{
     UDPSocket* socket = new UDPSocket();                     
 
-    if (!socket->listen(addressAndPort, b))                  
-    {
-        delete socket;                                       
-        return 0;
-    }
-    return socket;
+    if (socket->listen(addressAndPort, b))
+        return socket;
+
+    delete socket;
+    return 0;
 }
 
  

@@ -79,7 +79,7 @@ public:
     };
 
 private:
-    void appendSlash(std::string& path);
+    void appendSlash(std::string* path);
 
     std::string m_radioPath[2];                              
     std::string m_voPath;                                    

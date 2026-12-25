@@ -1,0 +1,9 @@
+{
+  "edits": [
+    {
+      "new": "    const std::string& getBoneName(short index);\n    const std::string& getBoneName(short index) const;\n",
+      "old": "    const std::string& getBoneName(short index) const;\n"
+    }
+  ],
+  "version": 1
+}

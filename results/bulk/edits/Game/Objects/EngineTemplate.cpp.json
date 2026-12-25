@@ -11,6 +11,14 @@
     {
       "new": "    int r = m_refCount; --r; m_refCount = r;\n",
       "old": "    const int r = --m_refCount;\n"
+    },
+    {
+      "new": "bool EngineTemplate::getPureRotational() const          { return m_pureRotational; }\n",
+      "old": "bool EngineTemplate::getPureRotational() const          { return m_pureRotational != 0; }\n"
+    },
+    {
+      "new": "std::ostream& operator<<(std::ostream& stream, EngineType type)\n{\n    char buffer[336];\n    (void)buffer;\n    switch (static_cast<int>(type))\n",
+      "old": "std::ostream& operator<<(std::ostream& stream, EngineType type)\n{\n    switch (static_cast<int>(type))\n"
     }
   ],
   "version": 1

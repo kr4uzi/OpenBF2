@@ -11,6 +11,18 @@
     {
       "new": "    int r = m_refCount; --r; m_refCount = r;\n",
       "old": "    const int r = --m_refCount;\n"
+    },
+    {
+      "new": "std::map<int, Ladder*> Ladder::m_ladders;\n",
+      "old": "std::map<int, Ladder*> ladderMap;\n"
+    },
+    {
+      "new": "    m_refCount = 1;                                   \n    m_ladderHeight = 2.0f;                            \n",
+      "old": "    m_ladderHeight = 2.0f;                            \n    m_refCount = 1;                                   \n"
+    },
+    {
+      "new": "    if (!soldier->getOccupingPlayer() ||\n        soldier->getOccupingPlayer()->getDefaultVehicle() !=\n",
+      "old": "    IPlayer* player = soldier->getOccupingPlayer();\n    if (!player)\n        return;\n\n    if (soldier->getOccupingPlayer()->getDefaultVehicle() !=\n"
     }
   ],
   "version": 1

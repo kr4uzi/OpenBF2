@@ -288,18 +288,21 @@ void Bundle::handleMessage(TemplateMessage message, IPlayer* player, bool flag)
 void Bundle::handlePlayerInput(IPlayer*, const io::PlayerInput&, float, unsigned int) {}
 
 void Bundle::setInputId(char inputId)
-/* RECON: different 33:34437 */ {
+{
     Object::setInputId(inputId);
     const BundleTemplate* objectTemplate = static_cast<const BundleTemplate*>(m_template);
     for (IObject* child = getChild(); child; child = child->getSibling())
     {
         if (child->getChildId() >= 0 &&
-            static_cast<std::size_t>(child->getChildId()) <
-                objectTemplate->m_templateInfos.size())
+            child->getChildId() <
+                static_cast<int>(objectTemplate->m_templateInfos.size()))
         {
             const int mapped = objectTemplate
                 ->m_templateInfos[child->getChildId()]->m_inputId;
-            child->setInputId(static_cast<char>(mapped < 0 ? inputId : mapped));
+            if (mapped >= 0)
+                child->setInputId(static_cast<char>(mapped));
+            else
+                child->setInputId(inputId);
         }
     }
 }

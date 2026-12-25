@@ -1,0 +1,25 @@
+{
+  "edits": [
+    {
+      "new": "\n",
+      "old": "\tunsigned int mask = (unsigned int)1<<(GS_LARGEINT_DIGIT_SIZE_BITS-1);\n\n"
+    },
+    {
+      "new": "\t\tnewShiftBit = (int)(otherSums[i] >> (GS_LARGEINT_DIGIT_SIZE_BITS-1)); // calc next carry 1 or 0\n",
+      "old": "\t\tnewShiftBit = (otherSums[i] & mask)==mask?1:0; // calc next carry 1 or 0\n"
+    },
+    {
+      "new": "\tint len = (int)lint->mLength; // signed version\n\tint i = 0;\n\tint k = 0;\n\tl_dword carry = 0;\n\tint oldShiftBit = 0;\n",
+      "old": "\tint i = 0;\n\tint k = 0;\n\tint len = (int)lint->mLength; // signed version\n\tl_dword carry = 0;\n\tint oldShiftBit = 0;\n"
+    },
+    {
+      "new": "\t\tif ((check & ((x<<1)-1)) > x)\n\t\t\ty += x;\n",
+      "old": "\t\tif (x < (check & ((x<<1)-1)))\n\t\t\ty += x;\n"
+    },
+    {
+      "new": "\tsquareLen = (l_word)len*2;\n\totherLen = (l_word)len*2;\n",
+      "old": "\tsquareLen = (l_word)(2*len);\n\totherLen = (l_word)(2*len); \n"
+    }
+  ],
+  "version": 1
+}

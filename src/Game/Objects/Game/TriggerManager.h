@@ -24,6 +24,8 @@ public:
     void handleUpdate(float deltaTime, unsigned int tick);
     virtual void handleEvent(EventCategory, unsigned int, EventNode*, void*);
 
+    static TriggerManager* m_instance;
+
 private:
     std::list<Trigger*> m_triggers;               
     std::set<Trigger*> m_activeTriggers;          

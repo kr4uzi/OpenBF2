@@ -3,6 +3,18 @@
     {
       "new": "    int r = m_refCount; --r; m_refCount = r;\n",
       "old": "    const int  r    = --m_refCount;\n"
+    },
+    {
+      "new": "    *lo = tail;\n    *hi = tail;\n    for (unsigned int step = 1; step < static_cast<unsigned int>(m_count); ++step)\n    {\n        const unsigned int idx = (static_cast<unsigned int>(m_tail) + step) & 3;\n        *hi = idx;\n        if (m_updates[idx].time >= t)\n            return true;\n        *lo = idx;\n    }\n    return false;\n}\n",
+      "old": "    *lo = tail;\n    *hi = tail;\n    if (static_cast<unsigned int>(m_count) <= 1u)\n        return false;\n    for (unsigned int step = 1;;)\n    {\n        const unsigned int idx = (step + static_cast<unsigned int>(m_tail)) & 3;\n        *hi = idx;\n        if (m_updates[idx].time >= t)\n            return true;\n        ++step;\n        *lo = idx;\n        if (step >= static_cast<unsigned int>(m_count))\n            return false;\n    }\n}\n"
+    },
+    {
+      "new": "    std::vector<world::IObject*>::iterator it = weapons->begin();\n    while (it != weapons->end())\n    {\n        world::IObject* const weapon = *it;\n",
+      "old": "    for (std::vector<world::IObject*>::iterator it = weapons->begin(); it != weapons->end(); ++it)\n    {\n        world::IObject* const weapon = *it;\n"
+    },
+    {
+      "new": "            if (obj)\n                obj->setOwnerID(ownerId);\n        }\n        ++it;\n    }\n}\n",
+      "old": "            if (obj)\n                obj->setOwnerID(ownerId);\n        }\n    }\n}\n"
     }
   ],
   "version": 1

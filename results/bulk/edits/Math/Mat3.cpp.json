@@ -1,0 +1,17 @@
+{
+  "edits": [
+    {
+      "new": "    const float tx = -(r00 * source.m[6] + r01 * source.m[7]);\n",
+      "old": "    const auto negative=[](float value) {\n#if defined(BF2X87_NATIVE_EXTENDED)\n        volatile float result=-value;\n        return float(result);\n#else\n        return -value;\n#endif\n    };\n    const float tx=negative((((((r00))*((source.m[6]))))+((((r01))*((source.m[7]))))));\n"
+    },
+    {
+      "new": "    const float ty = -(r10 * source.m[6] + r11 * source.m[7]);\n",
+      "old": "    const float ty=negative((((((r10))*((source.m[6]))))+((((r11))*((source.m[7]))))));\n"
+    },
+    {
+      "new": "    m[2]=m[5]=0;\n    m[7]=((float)(ty));\n",
+      "old": "    m[5]=m[2]=0;\n    m[7]=((float)(ty));\n"
+    }
+  ],
+  "version": 1
+}

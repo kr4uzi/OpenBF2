@@ -23,6 +23,18 @@
     {
       "new": "    bool stopped = true;\n    TriggerableManager* manager = TriggerableManager::m_instance;\n",
       "old": "    bool stopped = true;\n    TriggerableManager* manager = triggerableManager;\n"
+    },
+    {
+      "new": "    m_createdOnLoad = true;\n    TriggerableManager* manager = TriggerableManager::m_instance;\n    if (!manager) return;\n    manager->addTriggerable(this);\n",
+      "old": "    m_createdOnLoad = true;\n    if (triggerableManager) triggerableManager->addTriggerable(this);\n"
+    },
+    {
+      "new": "    bool finished = true;\n    TriggerableManager* manager = TriggerableManager::m_instance;\n",
+      "old": "    bool finished = true;\n    TriggerableManager* manager = triggerableManager;\n"
+    },
+    {
+      "new": "    if (finished == true) playDeActivateSound();\n    return finished;\n",
+      "old": "    if (finished) playDeActivateSound();\n    return finished;\n"
     }
   ],
   "version": 1

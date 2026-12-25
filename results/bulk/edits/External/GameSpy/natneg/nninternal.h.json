@@ -1,0 +1,9 @@
+{
+  "edits": [
+    {
+      "new": "//#define NN_PROTVER 3\n#define NN_PROTVER 2\n",
+      "old": "#define NN_PROTVER 3\n//#define NN_PROTVER 2\n"
+    }
+  ],
+  "version": 1
+}

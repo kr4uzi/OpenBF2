@@ -3,6 +3,10 @@
     {
       "new": "    volatile int                      m_refCount;                                 \n",
       "old": "    int                      m_refCount;                                 \n"
+    },
+    {
+      "new": "    virtual ~IPhysicsNodeManager();\n",
+      "old": "    virtual ~IPhysicsNodeManager() {}\n"
     }
   ],
   "version": 1

@@ -1,0 +1,13 @@
+{
+  "edits": [
+    {
+      "new": "extern int GESetAcceptOrder;\n",
+      "old": "namespace {\n \nconst int GESetAcceptOrder = 27;\n\n}  \n"
+    },
+    {
+      "new": "    : GameEvent()\n{\n    m_squadId = static_cast<unsigned char>(squadId);\n    m_team = static_cast<unsigned char>(team);\n    m_isAccepted = isAccepted;\n    m_orderType = static_cast<unsigned char>(orderType);\n    m_squadOrderType = static_cast<unsigned char>(squadOrderType);\n}\n",
+      "old": "    : GameEvent()\n    , m_team(static_cast<unsigned char>(team))                                     \n    , m_squadId(static_cast<unsigned char>(squadId))                               \n    , m_isAccepted(isAccepted)                                                     \n    , m_orderType(static_cast<unsigned char>(static_cast<int>(orderType)))         \n    , m_squadOrderType(static_cast<unsigned char>(static_cast<int>(squadOrderType)))   \n{\n}\n"
+    }
+  ],
+  "version": 1
+}

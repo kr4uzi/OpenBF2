@@ -37,27 +37,27 @@ bool VoiceMessages::isHelpVOPlaying() const
  
 VoiceMessages::VoiceMessages(const std::string& team1RadioPath, const std::string& team2RadioPath,
                              const std::string& voPath)
-    : m_voVolume(1.0f),                                       
-      m_radioVolume(1.0f),                                    
-      m_filterSound(0),                                       
-      m_helpSound(0),                                         
-      m_voRange(15.0f)                                        
-/* RECON: different 33:28969 33:39402 */ {
-    m_radioSound[0] = 0;                                      
-    m_radioSound[1] = 0;
-    for (int team = 0; team < 2; ++team)                      
+    : m_voVolume(1.0f),
+      m_radioVolume(1.0f)
+{
+    m_radioPath[0] = team1RadioPath;
+    m_radioPath[1] = team2RadioPath;
+    for (int i = 0; i < 2; ++i)
+        appendSlash(&m_radioPath[i]);
+    m_voPath = voPath;
+    appendSlash(&m_voPath);
+
+    std::memset(m_speech, 0xFF, sizeof(m_speech));
+
+    m_filterSound = 0;
+    for (int team = 0; team < 2; ++team)
+    {
+        m_radioSound[team] = 0;
         for (int k = 0; k < 2; ++k)
             m_localVOSound[team][k] = 0;
-
-    m_radioPath[0] = team1RadioPath;                          
-    m_radioPath[1] = team2RadioPath;                          
-    appendSlash(m_radioPath[0]);                              
-    appendSlash(m_radioPath[1]);
-    m_voPath = voPath;                                        
-    appendSlash(m_voPath);
-
-    std::memset(m_speech, 0xFF, sizeof(m_speech));            
-                                                              
+    }
+    m_helpSound = 0;
+    m_voRange = 15.0f;
 }
 
  
@@ -80,10 +80,10 @@ VoiceMessages::~VoiceMessages()
 
  
  
-void VoiceMessages::appendSlash(std::string& path)
-/* RECON: unverified */ {
-    if (!path.empty() && path[path.size() - 1] != '/')
-        path.append(1, '/');
+void VoiceMessages::appendSlash(std::string* path)
+{
+    if (!path->empty() && (*path)[path->size() - 1] != '/')
+        path->append(1, '/');
 }
 
  
@@ -190,9 +190,9 @@ int VoiceMessages::addHelpMessage(const std::string& name, const std::string& sa
     const int index = static_cast<int>(m_helpSamples.size());          
     m_helpMessages[getLowerCase(name)] = index;                        
     if (!sample.empty())
-        m_helpSamples.push_back(m_voPath + sample);                    
+        m_helpSamples.push_back(m_voPath + sample);
     else
-        m_helpSamples.push_back(std::string());
+        m_helpSamples.push_back(std::string(""));
     return index;
 }
 

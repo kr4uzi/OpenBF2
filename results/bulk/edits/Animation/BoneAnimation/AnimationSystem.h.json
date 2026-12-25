@@ -1,0 +1,17 @@
+{
+  "edits": [
+    {
+      "new": "    virtual ~IAnimationSystemTemplate();\n",
+      "old": "    virtual ~IAnimationSystemTemplate() {}                         \n"
+    },
+    {
+      "new": "    void reloadScript();\n",
+      "old": "    bool reloadScript();\n"
+    },
+    {
+      "new": "class IAnimationSystemTemplateManager\n{\npublic:\n    IAnimationSystemTemplateManager();\n",
+      "old": "class IAnimationSystemTemplateManager\n{\npublic:\n"
+    }
+  ],
+  "version": 1
+}

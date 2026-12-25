@@ -1,4 +1,4 @@
-/* RECON: partial */ #line 1 "IO/Network/ProtocolLayer/NetServer.h"
+#line 1 "IO/Network/ProtocolLayer/NetServer.h"
  
  
 
@@ -101,11 +101,6 @@ public:
     virtual bool        getConnectionIp(int, std::string&)                        = 0;   
     virtual unsigned int getChallengeIp(int) const                                = 0;   
     virtual std::string getServerAddress() const                                  = 0;   
-
-protected:
-     
-     
-    ~INetServer() /* RECON: unverified */ {}
 };
 
  
@@ -268,6 +263,8 @@ public:
                   
       unsigned int m_time;                      
       unsigned int m_processedPacketCount;      
+      unsigned int m_dword4A8;
+      unsigned int m_dword4AC;
       unsigned int m_dword4B0;                  
       unsigned int m_reconnectPasswordSize;     
       unsigned int m_reservedPasswordSize;      

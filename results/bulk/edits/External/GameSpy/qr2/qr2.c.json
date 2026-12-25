@@ -1,0 +1,13 @@
+{
+  "edits": [
+    {
+      "new": "\t\thent = gethostbyname(host);\n",
+      "old": "\t\thent = gsiGetHostByName(host); // [CHOSEN, not recovered] OpenBF2 resolver seam\n"
+    },
+    {
+      "new": "    //NNFreeNegotiateList(); //comment out if ACE is not being used\n",
+      "old": "    NNFreeNegotiateList(); //comment out if ACE is not being used\n"
+    }
+  ],
+  "version": 1
+}

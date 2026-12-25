@@ -16,13 +16,14 @@ ObjectWrapper::ObjectWrapper(ConsoleObject* binding)
 ObjectWrapper::~ObjectWrapper() /* RECON: different 33:20753 33:39811 33:59423 */ { delete m_binding; }
  
 int ObjectWrapper::executeBinary(unsigned char* data, int count, std::string* result, void*) const
-/* RECON: different 33:44800 */ {
+{
     std::string args[10];
     int bytes = 0;
     for (int i = 0; i < count; ++i)
     {
         args[i].assign(reinterpret_cast<char*>(data + bytes));
-        bytes += static_cast<int>(args[i].size()) + 1;
+        const int length = static_cast<int>(args[i].length()) + 1;
+        bytes += length;
     }
     *result = m_binding->execute(args, count);
     return bytes;
@@ -44,12 +45,19 @@ int ObjectWrapper::getMaxNumArgs() const { return m_binding->getMaxNoArgs(); }
 int ObjectWrapper::getMinNumArgs() const { return m_binding->getMinNoArgs(); }
  
 unsigned int ObjectWrapper::getFlags() const
-/* RECON: different 33:34114 */ {
+{
     unsigned int flags = m_binding->hasReturnValue() ? 0x40 : 0x60;
-    const int type = m_binding->getType();
-    if (type == 1) flags |= 0x1a;
-    else if (type == 2) flags |= 0x0a;
-    else if (type == 3) flags |= 0x12;
+    switch (m_binding->getType())
+    {
+    case 0:
+        return flags;
+    case 1:
+        return flags | 0x1a;
+    case 2:
+        return flags | 0x0a;
+    case 3:
+        return flags | 0x12;
+    }
     return flags;
 }
  

@@ -1,0 +1,57 @@
+{
+  "edits": [
+    {
+      "new": "        typedef void (*SetStateVec4Fn)(void* self, const Vec4* value);\n",
+      "old": "        typedef void (__thiscall* SetStateVec4Fn)(void* self, const Vec4* value);\n"
+    },
+    {
+      "new": "        const float angle = std::acos(cosine);\n",
+      "old": "        const float angle =\n#if DEDICATED && !defined(_MSC_VER)\nbf2x87::libAcosfStored  \n#else\nstd::acos\n#endif\n(cosine);\n"
+    },
+    {
+      "new": "        ((SetStateVec4Fn)(vtbl[0x28 / 4]))(framework, &value);\n",
+      "old": "        ((SetStateVec4Fn)(vtbl[0x24 / 4]))(framework, &value);\n"
+    },
+    {
+      "new": "    std::map<unsigned int, world::IObject*>::const_iterator it = m_remoteControlledObjectMap.find(id);\n    if (it != m_remoteControlledObjectMap.end())\n        return it->second;\n    return 0;\n",
+      "old": "    std::map<unsigned int, world::IObject*>::const_iterator it = m_remoteControlledObjectMap.find(id);\n    return it == m_remoteControlledObjectMap.end() ? 0 : it->second;\n"
+    },
+    {
+      "new": "    if ((L::flags(object) & m_flags) == 0)\n        return false;\n    world::IObject* const root = world::getRootParent(object);\n    if (root && (L::flags(root) & m_rootExcludeFlags) != 0)\n        return false;\n    return true;\n",
+      "old": "    if ((m_flags & L::flags(object)) == 0)                                \n        return false;\n    world::IObject* const root = world::getRootParent(object);\n    return !root || (m_rootExcludeFlags & L::flags(root)) == 0;\n"
+    },
+    {
+      "new": "    if (material->getIsSeeThrough())\n        return false;\n    return true;\n",
+      "old": "    return !material->getIsSeeThrough();                                  \n"
+    },
+    {
+      "new": "bool GameLogic::setCreatedOnLoadFlag()\n{\n    const std::map<unsigned int, world::IObject*>& objects = world::objectManager->getAllRegisteredObjects();    \n    std::map<unsigned int, world::IObject*>::const_iterator it(0);\n    for (it = objects.begin(); it != objects.end(); ++it)\n",
+      "old": "bool GameLogic::setCreatedOnLoadFlag()\n{\n    const std::map<unsigned int, world::IObject*>& objects = world::objectManager->getAllRegisteredObjects();    \n    for (std::map<unsigned int, world::IObject*>::const_iterator it = objects.begin(); it != objects.end(); ++it)\n"
+    },
+    {
+      "new": "",
+      "old": "const std::vector<world::IObject*>& GameLogic::spawnMultipleObjects(const world::IObjectTemplate*, int)\n{\n    static std::vector<world::IObject*> dummy;\n    return dummy;\n}\n"
+    },
+    {
+      "new": "const std::vector<world::IObject*>& GameLogic::spawnMultipleObjects(const world::IObjectTemplate*, int)\n{\n    static std::vector<world::IObject*> dummy;\n    return dummy;\n}\n\nworld::IObject* GameLogic::getTargetObject(unsigned int id) const\n{\n",
+      "old": "world::IObject* GameLogic::getTargetObject(unsigned int id) const\n{\n"
+    },
+    {
+      "new": "    char* base = reinterpret_cast<char*>(this);\n    *reinterpret_cast<int*>(base + 0x104) = minRadius;\n    *reinterpret_cast<int*>(base + 0x100) = radius;\n",
+      "old": "    m_dropVehicleDeviationMinRadius = minRadius;              \n    m_dropVehicleDeviationRadius    = radius;                 \n"
+    },
+    {
+      "new": "void GameLogic::setDefaultLevel(const std::string& level)\n{\n    reinterpret_cast<std::string*>(reinterpret_cast<char*>(this) + 0x1e4)->assign(level);\n}\n",
+      "old": "void GameLogic::setDefaultLevel(const std::string& level)\n{\n    m_defaultLevel = level;\n}\n"
+    },
+    {
+      "new": "    typedef std::map<unsigned int, world::IObject*> ObjectMap;\n    const ObjectMap& remoteObjects =\n        *reinterpret_cast<const ObjectMap*>(reinterpret_cast<const char*>(this) + 0xb4);\n    ObjectMap::const_iterator it = remoteObjects.find(id);\n    if (it != remoteObjects.end())\n        return it->second;\n    return 0;\n",
+      "old": "    std::map<unsigned int, world::IObject*>::const_iterator it = m_remoteControlledObjectMap.find(id);\n    if (it != m_remoteControlledObjectMap.end())\n        return it->second;\n    return 0;\n"
+    },
+    {
+      "new": "bool GameLogic::setCreatedOnLoadFlag()\n{\n    const std::map<unsigned int, world::IObject*>& objects = world::objectManager->getAllRegisteredObjects();    \n    std::map<unsigned int, world::IObject*>::const_iterator it(0);\n    for (it = objects.begin(); it != objects.end(); ++it)\n    {\n        if (*(reinterpret_cast<const bool*>(this) + 0x1b0))\n            return false;\n",
+      "old": "bool GameLogic::setCreatedOnLoadFlag()\n{\n    const std::map<unsigned int, world::IObject*>& objects = world::objectManager->getAllRegisteredObjects();    \n    std::map<unsigned int, world::IObject*>::const_iterator it(0);\n    for (it = objects.begin(); it != objects.end(); ++it)\n    {\n        if (m_byte1B0)\n            return false;\n"
+    }
+  ],
+  "version": 1
+}

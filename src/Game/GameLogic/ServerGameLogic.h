@@ -237,6 +237,7 @@ public:
 
 protected:
      
+    int          m_unknown1A4[17];
     volatile int          m_refCount;                           
     bool         m_preGame;                            
     bool         m_firstPlaying;                       

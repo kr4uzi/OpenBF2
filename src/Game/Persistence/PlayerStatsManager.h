@@ -33,7 +33,6 @@ public:
     virtual PlayerStatKey* findKey(const std::string&) = 0;
      
     virtual std::vector<PlayerStatKey>& getKeys() = 0;
-    virtual ~IPlayerStatsManager() /* RECON: unverified */ {}
 };
 class PlayerStatsManager : public IPlayerStatsManager
 {
@@ -53,7 +52,7 @@ public:
     void downloadFailed() ;
     PlayerStatKey* findKey(const std::string&) ;
     std::vector<PlayerStatKey>& getKeys() ;
-    ~PlayerStatsManager() ;
+    virtual ~PlayerStatsManager() ;
 private:
     volatile int m_refCount;
     bool m_connected;

@@ -1,0 +1,29 @@
+{
+  "edits": [
+    {
+      "new": "\tchar buffer[256];\n\tchar sex;\n\tchar password[GP_PASSWORD_LEN];\n\t\n\t//password encryption stuff\n\tchar passwordenc[GP_PASSWORDENC_LEN];\n",
+      "old": "\tchar buffer[256];\n\tchar sex;\n\t\n\t//password encryption stuff\n\tchar passwordenc[GP_PASSWORDENC_LEN];\n"
+    },
+    {
+      "new": "\t\tstrzcpy(password, value, GP_PASSWORD_LEN);\n\t\tstrzcpy(iconnection->password, password, GP_PASSWORD_LEN);\n",
+      "old": "\t\tstrzcpy(buffer, value, GP_PASSWORD_LEN);\n\t\tstrzcpy(iconnection->password, buffer, GP_PASSWORD_LEN);\n"
+    },
+    {
+      "new": "\t\tgpiEncodeString(iconnection->password, passwordenc);\n\t\tassert(strlen(passwordenc) < GP_PASSWORDENC_LEN);\n",
+      "old": "\t\tgpiEncodeString(iconnection->password, passwordenc);\n"
+    },
+    {
+      "new": "\t\tgpiEncodeString(password, passwordenc);\n",
+      "old": "\t\tgpiEncodeString(iconnection->password, passwordenc);\n"
+    },
+    {
+      "new": "\tcase GP_CPUSPEED:\n",
+      "old": "\tcase GP_ICQUIN:\n\t\tstrzcpy(buffer, value, sizeof(buffer));\n\t\tCHECK_RESULT(gpiSendLocalInfo(connection, \"\\\\icquin\\\\\", buffer));\n\t\tbreak;\n\n\tcase GP_CPUSPEED:\n"
+    },
+    {
+      "new": "\t\tCHECK_RESULT(gpiSendLocalInfo(connection, \"\\\\lastname\\\\\", buffer));\n\t\tbreak;\n\n\tcase GP_ICQUIN:\n\t\tstrzcpy(buffer, value, sizeof(buffer));\n\t\tCHECK_RESULT(gpiSendLocalInfo(connection, \"\\\\icquin\\\\\", buffer));\n\t\tbreak;\n\n\tcase GP_HOMEPAGE:\n",
+      "old": "\t\tCHECK_RESULT(gpiSendLocalInfo(connection, \"\\\\lastname\\\\\", buffer));\n\t\tbreak;\n\n\tcase GP_HOMEPAGE:\n"
+    }
+  ],
+  "version": 1
+}

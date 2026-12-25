@@ -18,7 +18,7 @@ StrategicObjectComp::StrategicObjectComp(StrategicObjectCompTemplate* componentT
     : m_refCount(1), m_template(componentTemplate), m_object(0), m_index(0), m_holder(0)
 {
 }
-StrategicObjectComp::~StrategicObjectComp() /* RECON: different 33:19949 33:40764 33:46055 */ {}  
+StrategicObjectComp::~StrategicObjectComp() {}  
 void StrategicObjectComp::addRef() { ++m_refCount; }
 int StrategicObjectComp::getRef() { return m_refCount; }
 int StrategicObjectComp::release()

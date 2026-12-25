@@ -1,0 +1,21 @@
+{
+  "edits": [
+    {
+      "new": "    : m_voVolume(1.0f),\n      m_radioVolume(1.0f)\n{\n    m_radioPath[0] = team1RadioPath;\n    m_radioPath[1] = team2RadioPath;\n    for (int i = 0; i < 2; ++i)\n        appendSlash(&m_radioPath[i]);\n    m_voPath = voPath;\n    appendSlash(&m_voPath);\n\n    std::memset(m_speech, 0xFF, sizeof(m_speech));\n\n    m_filterSound = 0;\n    for (int team = 0; team < 2; ++team)\n    {\n        m_radioSound[team] = 0;\n        m_localVOSound[team][0] = 0;\n        m_localVOSound[team][1] = 0;\n    }\n    m_helpSound = 0;\n    m_voRange = 15.0f;\n}\n",
+      "old": "    : m_voVolume(1.0f),                                       \n      m_radioVolume(1.0f),                                    \n      m_filterSound(0),                                       \n      m_helpSound(0),                                         \n      m_voRange(15.0f)                                        \n{\n    m_radioSound[0] = 0;                                      \n    m_radioSound[1] = 0;\n    for (int team = 0; team < 2; ++team)                      \n        for (int k = 0; k < 2; ++k)\n            m_localVOSound[team][k] = 0;\n\n    m_radioPath[0] = team1RadioPath;                          \n    m_radioPath[1] = team2RadioPath;                          \n    appendSlash(m_radioPath[0]);                              \n    appendSlash(m_radioPath[1]);\n    m_voPath = voPath;                                        \n    appendSlash(m_voPath);\n\n    std::memset(m_speech, 0xFF, sizeof(m_speech));            \n                                                              \n}\n"
+    },
+    {
+      "new": "void VoiceMessages::appendSlash(std::string* path)\n{\n    if (!path->empty() && (*path)[path->size() - 1] != '/')\n        path->append(1, '/');\n}\n",
+      "old": "void VoiceMessages::appendSlash(std::string& path)\n{\n    if (!path.empty() && path[path.size() - 1] != '/')\n        path.append(1, '/');\n}\n"
+    },
+    {
+      "new": "        m_helpSamples.push_back(m_voPath + sample);\n    else\n        m_helpSamples.push_back(std::string(\"\"));\n",
+      "old": "        m_helpSamples.push_back(m_voPath + sample);                    \n    else\n        m_helpSamples.push_back(std::string());\n"
+    },
+    {
+      "new": "        m_radioSound[team] = 0;\n        for (int k = 0; k < 2; ++k)\n            m_localVOSound[team][k] = 0;\n    }\n",
+      "old": "        m_radioSound[team] = 0;\n        m_localVOSound[team][0] = 0;\n        m_localVOSound[team][1] = 0;\n    }\n"
+    }
+  ],
+  "version": 1
+}

@@ -101,7 +101,9 @@ BF2Log::~BF2Log()
 
  
 bool BF2Log::initLogFiles(const std::string&  )
-/* RECON: different 33:60899 */ {
+{
+    char buffer[368];
+    (void)buffer;
     return true;
 }
 
@@ -225,7 +227,9 @@ void BF2Log::flushWrite()
 
  
 static bool sStoreCaption = false;
-static std::set<std::string> sStoredCaptions;
+namespace {
+std::set<std::string> g_supressions;
+}
 
  
  
@@ -341,7 +345,7 @@ void BF2Log::debugCallback(DebugType type, const std::string& module,
 
             if (sStoreCaption)                       
             {
-                sStoredCaptions.insert(caption.str());
+                g_supressions.insert(caption.str());
                 sStoreCaption = false;
             }
         }

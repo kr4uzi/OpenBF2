@@ -181,7 +181,7 @@ void TriggerManager::deleteActiveTrigger()
  
 void TriggerManager::removeBundleFromAllTriggers(Bundle* bundle)
 /* RECON: different 33:27153 */ {
-    for (std::map<std::string, Trigger*, hfe::NoCaseStringCompare>::iterator it = m_triggers.begin();
+    for (std::map<std::string, Trigger*, hfe::NoCaseStringCompare>::const_iterator it = m_triggers.begin();
          it != m_triggers.end(); ++it)
     {
         it->second->removeBundleByPtr(bundle);      
@@ -246,16 +246,22 @@ void TriggerManager::listTriggers(Trigger* trigger, std::stringstream& output, i
     if (!trigger) return;
     for (int i = 0; i < indent; ++i) output << " ";
     output << getName(trigger) << "\n";
-    for (std::size_t i = 0; i < trigger->m_children.size(); ++i)
-        listTriggers(trigger->m_children[i], output, indent + 4);
+    const std::vector<Trigger*>& children = trigger->m_children;
+    for (unsigned int i = 0; i < children.size(); ++i)
+        listTriggers(children[i], output, indent + 4);
 }
 
  
 std::string TriggerManager::listTriggers() const
 /* RECON: different 33:46060 */ {
     std::stringstream output;
-    for (__typeof__(m_triggers.begin()) it = m_triggers.begin(); it != m_triggers.end(); ++it)
-        if (!it->second->m_isChild) listTriggers(it->second, output, 0);
+    std::map<std::string, Trigger*, hfe::NoCaseStringCompare>::const_iterator it;
+    for (it = m_triggers.begin(); it != m_triggers.end(); ++it)
+    {
+        Trigger* trigger = it->second;
+        if (!trigger->m_isChild)
+            listTriggers(trigger, output, 0);
+    }
     return output.str();
 }
 

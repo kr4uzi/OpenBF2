@@ -96,14 +96,14 @@ void LPFireComp::updateComponent(float, unsigned int flags)
 }
 
 bool LPFireComp::requestFire(bool released, bool)
-/* RECON: different 33:37789 */ {
-    m_fireStartDelay = !released;
+{
+    m_fireLaunchDelayPending = !released;
     return true;
 }
 
 int LPFireComp::fire(bool, int)
 /* RECON: different 33:31584 */ {
-    if (m_fireStartDelay)
+    if (m_fireLaunchDelayPending)
     {
         m_radioMessagePending = true;
         m_radioMessageStartedAtTick = static_cast<unsigned int>(WorldPref::getTickCount());
@@ -197,10 +197,10 @@ IObjectComponent* LPFireCompTemplate::createComponent()
 }
 
 void* LPFireCompTemplate::queryImplementation(unsigned int classId)
-/* RECON: different 33:30491 */ {
-    if (classId == CID_LPFireCompTemplate || classId == CID_FireCompTemplate)
+{
+    if (classId == CID_LPFireCompTemplate)
         return this;
-    return 0;
+    return classId == CID_FireCompTemplate ? this : 0;
 }
 
 void LPFireCompTemplate::setRadioMessageDelay(float seconds)

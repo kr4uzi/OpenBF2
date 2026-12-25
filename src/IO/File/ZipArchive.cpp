@@ -12,6 +12,7 @@
 #include "../Stream/MemStream.h"     
 
 #include <cstring>                   
+#include <iostream>
 #if defined(BF2_LINUX_CLIENT) && !DEDICATED
 #include "../../Platform/Linux/ClientFilePaths.h"
 #endif
@@ -111,19 +112,19 @@ bool ZipArchive::FileHandle::init(const std::string& archiveName)
  
  
 ZipArchive::FileHandle* ZipArchive::openFileHandle()
-/* RECON: different 33:37246 */ {
+{
     if (m_freeHandles.empty())
     {
         m_handles.push_front(FileHandle());
-        FileHandle* fresh = &m_handles.front();
+        FileHandle& fresh = m_handles.front();
 
-        if (!fresh->init(m_filename))
+        if (!fresh.init(m_filename))
         {
             m_handles.pop_front();
             return 0;
         }
 
-        m_freeHandles.push_front(fresh);
+        m_freeHandles.push_front(&fresh);
     }
 
     FileHandle* handle = m_freeHandles.front();
@@ -133,14 +134,13 @@ ZipArchive::FileHandle* ZipArchive::openFileHandle()
 
  
  
-ZipArchive::FileHandle* ZipArchive::closeFileHandle(FileHandle* handle)
-/* RECON: different 33:33388 */ {
+void ZipArchive::closeFileHandle(FileHandle* handle)
+{
     if (handle)
     {
         unzCloseCurrentFile(handle->fileHandle);
         m_freeHandles.push_front(handle);
     }
-    return handle;
 }
 
  
@@ -397,7 +397,7 @@ int ZipArchive::findFiles(const std::string& pattern, bool recursive, std::list<
 
  
 bool ZipArchive::getFileInfo(const std::string& name, FileInfo& out)
-/* RECON: different 33:40607 */ {
+{
     std::string fixed(name);
     if (!checkAndFixPathToFitZip(fixed))
         return false;
@@ -408,12 +408,13 @@ bool ZipArchive::getFileInfo(const std::string& name, FileInfo& out)
 
     out.name = name;
     out.size = entry->info.uncompressed_size;
+    out.isDirectory = false;
     out.creationTimeLow    = 0;
     out.creationTimeHigh   = 0;
-    out.lastAccessTimeLow  = 0;
-    out.lastAccessTimeHigh = 0;
     out.lastWriteTimeLow   = 0;
     out.lastWriteTimeHigh  = 0;
+    out.lastAccessTimeLow  = 0;
+    out.lastAccessTimeHigh = 0;
     return true;
 }
 

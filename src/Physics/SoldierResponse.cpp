@@ -843,7 +843,7 @@ bool SoldierResponsePhysics::testIfValidTransformation(const Mat4& transformatio
  
 bool SoldierResponsePhysics::expandSoldierCollision(const Vec3& a, const Vec3& b, float f,
                                                     IObject* other, float g)
-/* RECON: different 33:64685 */ {
+{
     if (!m_enabled)
         return true;
     IResponsePhysics* response = static_cast<IResponsePhysics*>(L::responsePhysics(other));
@@ -852,9 +852,7 @@ bool SoldierResponsePhysics::expandSoldierCollision(const Vec3& a, const Vec3& b
     const unsigned int cid = response->getClassID();
     if (cid == CID_SoldierResponsePhysics)
         return soldierPoseChangeCheckVsSoldier(a, b, f, other, g);
-    if (cid == CID_ResponsePhysics)
-        return soldierPoseChangeCheckVsMesh(a, b, f, other, g);
-    if (cid == CID_StaticResponsePhysics)
+    if (cid == CID_ResponsePhysics || cid == CID_StaticResponsePhysics)
         return soldierPoseChangeCheckVsMesh(a, b, f, other, g);
     return true;
 }

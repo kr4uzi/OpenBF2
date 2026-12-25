@@ -43,7 +43,7 @@ private:
 };
 
  
-class VoipServerInternal
+class VoipServerInternal : public BF2VoipServer::CBF2VoipServer
 {
 public:
     VoipServerInternal();
@@ -56,7 +56,6 @@ public:
     void Stop();
 
 private:
-    BF2VoipServer::CBF2VoipServer m_facade;       
     VoipServerInternalHookThread m_hookThread;    
     BF2VoipServer::CBF2VoipServer m_server;       
     Mutex m_mutex;                                

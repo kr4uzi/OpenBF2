@@ -90,9 +90,9 @@ EventManager::~EventManager()
 
  
  
-void EventManager::addRef()
-/* RECON: different 33:58873 */ {
-    ++m_refCount;
+int EventManager::addRef()
+{
+    return ++m_refCount;
 }
 
 
@@ -319,7 +319,7 @@ bool EventManager::processEvents(float deltaTime)
             if (node == 0)
                 break;
         }
-        while (m_time >= node->m_time);
+        while (node->m_time <= m_time);
     }
 
     return true;
@@ -374,7 +374,7 @@ bool EventManager::removeEvent(unsigned int eventId)
  
  
 void EventManager::dispatchEvent(EventNode* node)
-/* RECON: different 33:50193 */ {
+{
     ++m_dispatchDepth;
 
     unsigned int id;
@@ -395,10 +395,9 @@ void EventManager::dispatchEvent(EventNode* node)
 
      
      
+    Handler* h = m_handlers[node->m_category];
     node->m_time = m_time;
 
-     
-    Handler* h = m_handlers[node->m_category];
     while (h != 0)
     {
         h->m_listener->handleEvent(node->m_category, id, node, userData);

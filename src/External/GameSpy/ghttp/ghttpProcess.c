@@ -833,25 +833,33 @@ void ghiDoWaiting
 	// We're waiting to receive something.
 	//////////////////////////////////////
 	rcode = GSISocketSelect(connection->socket, &readFlag, NULL, &exceptFlag);
-	if((gsiSocketIsError(rcode)) || ((rcode == 1) && exceptFlag))
+	if(gsiSocketIsError(rcode))
 	{
 		connection->completed = GHTTPTrue;
 		connection->result = GHTTPSocketFailed;
-		if(gsiSocketIsError(rcode))
-			connection->socketError = GOAGetLastError(connection->socket);
-		else
-			connection->socketError = 0;
+		connection->socketError = GOAGetLastError(connection->socket);
 		return;
 	}
 
-	// Check for waiting data.
-	//////////////////////////
-	if((rcode == 1) && readFlag)
+	if(rcode == 1)
 	{
-		// Ready to receive.
-		////////////////////
-		connection->state = (GHTTPState)6;
-		ghiCallProgressCallback(connection, NULL, 0);
+		if(exceptFlag)
+		{
+			connection->completed = GHTTPTrue;
+			connection->result = GHTTPSocketFailed;
+			connection->socketError = 0;
+			return;
+		}
+
+		// Check for waiting data.
+		//////////////////////////
+		if(readFlag)
+		{
+			// Ready to receive.
+			////////////////////
+			connection->state = (GHTTPState)6;
+			ghiCallProgressCallback(connection, NULL, 0);
+		}
 	}
 }
 
@@ -1126,7 +1134,9 @@ static int ghiParseChunkSize
 	header = connection->chunkHeader;
 	len = connection->chunkHeaderLen;
 
+#line 852
 	assert(len);
+#line 1137
 	GSI_UNUSED(len);
 
 	rcode = sscanf(header, "%x", &num);

@@ -1,0 +1,17 @@
+{
+  "edits": [
+    {
+      "new": "    static const int edges[18][2] = {\n",
+      "old": "    static const std::pair<int, int> edges[] = {\n"
+    },
+    {
+      "new": "        mesh.edges.push_back(std::make_pair(edges[i][0], edges[i][1]));\n",
+      "old": "        mesh.edges.push_back(edges[i]);\n"
+    },
+    {
+      "new": "    Vec3 boxMin(0.0f, 0.0f, 0.0f), boxMax(0.0f, 0.0f, 0.0f);\n",
+      "old": "    Vec3 boxMin(0.0f, 0.0f, 0.0f), boxMax = {0.0f, 0.0f, 0.0f};\n"
+    }
+  ],
+  "version": 1
+}

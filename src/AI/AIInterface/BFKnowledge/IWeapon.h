@@ -1,4 +1,4 @@
-/* RECON: partial */ #line 1 "AI/AIInterface/BFKnowledge/IWeapon.h"
+#line 1 "AI/AIInterface/BFKnowledge/IWeapon.h"
  
  
  
@@ -22,7 +22,7 @@ class IAIObject;
 class IWeapon : public world::IObjectComponent
 {
 public:
-    virtual ~IWeapon() /* RECON: unverified */ {}                                                        
+    virtual ~IWeapon() {}                                                        
 
     virtual bool update() = 0;                                                   
     virtual unsigned int getInformation(int side, int ownSide) = 0;              

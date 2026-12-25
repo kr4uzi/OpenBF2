@@ -277,7 +277,7 @@ int MultiFireArmTargetCompTemplate::getRef() { return m_leafRefCount; }
 int MultiFireArmTargetCompTemplate::release()
 /* RECON: different 33:58618 */ {
     int remaining = m_leafRefCount; --remaining; m_leafRefCount = remaining;
-    if (remaining == 0)
+    if (remaining == 0 && this)
         delete this;
     return remaining;
 }
@@ -304,10 +304,10 @@ IObjectComponent* MultiFireArmTargetCompTemplate::createComponent()
 }
 
 void* MultiFireArmTargetCompTemplate::queryImplementation(unsigned int classId)
-/* RECON: different 33:21923 */ {
-    if (classId == CID_MultiFireArmTargetCompTemplate || classId == CID_TargetCompTemplate)
+{
+    if (classId == CID_MultiFireArmTargetCompTemplate)
         return this;
-    return 0;
+    return classId == CID_TargetCompTemplate ? this : 0;
 }
 
  

@@ -1,0 +1,9 @@
+{
+  "edits": [
+    {
+      "new": "    for (std::list<IExplosionEffect*>::iterator it = m_effects.begin(); it != m_effects.end(); ++it)\n    {\n        delete *it;\n        m_effects.erase(it--);\n    }\n",
+      "old": "    for (std::list<IExplosionEffect*>::iterator it = m_effects.begin(); it != m_effects.end(); )\n    {\n        delete *it;\n        it = m_effects.erase(it);\n    }\n"
+    }
+  ],
+  "version": 1
+}

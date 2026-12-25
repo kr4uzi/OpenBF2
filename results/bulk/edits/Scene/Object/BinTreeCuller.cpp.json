@@ -1,0 +1,41 @@
+{
+  "edits": [
+    {
+      "new": "    m_queryOrigin.x = m_queryOrigin.y = m_queryOrigin.z = 0.0f;\n",
+      "old": "    m_queryOrigin.x = m_queryOrigin.y = m_queryOrigin.z = 0.0f;\n    m_directionMidpoint.x = m_directionMidpoint.y = m_directionMidpoint.z = 0.0f;\n"
+    },
+    {
+      "new": "    const float midpointDistanceSquared = distanceSquared(node->position, m_queryOrigin);\n",
+      "old": "    const float midpointDistanceSquared = distanceSquared(node->position, m_directionMidpoint);\n"
+    },
+    {
+      "new": "    m_queryOrigin.x = from.x + direction.x * 0.5f;\n    m_queryOrigin.y = from.y + direction.y * 0.5f;\n    m_queryOrigin.z = from.z + direction.z * 0.5f;\n",
+      "old": "    m_directionMidpoint.x = from.x + direction.x * 0.5f;\n    m_directionMidpoint.y = from.y + direction.y * 0.5f;\n    m_directionMidpoint.z = from.z + direction.z * 0.5f;\n"
+    },
+    {
+      "new": "    m_directionStart = minimum;\n    m_directionEnd = maximum;\n",
+      "old": "    m_boxMinimum = minimum;\n    m_boxMaximum = maximum;\n"
+    },
+    {
+      "new": "    if (m_directionStart.x > node->position.x)\n    {\n        const float delta = m_directionStart.x - node->position.x;\n        distance = delta * delta;\n    }\n    else if (node->position.x > m_directionEnd.x)\n    {\n        const float delta = m_directionEnd.x - node->position.x;\n",
+      "old": "    if (m_boxMinimum.x > node->position.x)\n    {\n        const float delta = m_boxMinimum.x - node->position.x;\n        distance = delta * delta;\n    }\n    else if (node->position.x > m_boxMaximum.x)\n    {\n        const float delta = m_boxMaximum.x - node->position.x;\n"
+    },
+    {
+      "new": "    if (m_directionStart.z > node->position.z)\n    {\n        const float delta = m_directionStart.z - node->position.z;\n        distance = delta * delta;\n    }\n    else if (node->position.z > m_directionEnd.z)\n    {\n        const float delta = m_directionEnd.z - node->position.z;\n",
+      "old": "    if (m_boxMinimum.z > node->position.z)\n    {\n        const float delta = m_boxMinimum.z - node->position.z;\n        distance = delta * delta;\n    }\n    else if (node->position.z > m_boxMaximum.z)\n    {\n        const float delta = m_boxMaximum.z - node->position.z;\n"
+    },
+    {
+      "new": "    int result = m_refCount; --result; m_refCount = result;\n",
+      "old": "    const int result = --m_refCount;\n"
+    },
+    {
+      "new": "    if (iid == IID_IBase)\n        return const_cast<BinTreeCuller*>(this);\n    if (iid == IID_ICuller)\n        return const_cast<BinTreeCuller*>(this);\n    return 0;\n",
+      "old": "    if (iid == IID_IBase || iid == IID_ICuller)\n        return const_cast<BinTreeCuller*>(this);\n    return 0;\n"
+    },
+    {
+      "new": "        Node* parent = node->parent;\n        Node* left = parent->left;\n        Node* grandParent = parent->parent;\n        Node* sibling = left == node ? parent->right : left;\n",
+      "old": "        Node* parent = node->parent;\n        Node* sibling = parent->left == node ? parent->right : parent->left;\n        Node* grandParent = parent->parent;\n"
+    }
+  ],
+  "version": 1
+}

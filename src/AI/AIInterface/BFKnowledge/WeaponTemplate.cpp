@@ -13,6 +13,15 @@ namespace dice {
 namespace hfe {
 namespace ai {
 
+template <class T>
+inline T* checkAllocation(T* pointer)
+/* RECON: unverified */ {
+    if (!pointer)
+        Debug(static_cast<DebugType>(6), std::string("AI/AIDLL/AI/AIUtils/checkPointer.h"), 46,
+              std::string("")) << "AI::Allocation failed";
+    return pointer;
+}
+
  
  
 WeaponTemplate::WeaponTemplate(int strengthCount)
@@ -21,10 +30,13 @@ WeaponTemplate::WeaponTemplate(int strengthCount)
       m_minRange(0.0f), m_maxRange(0.0f), m_explosionRadius(0.0f), m_soundSphereRadius(50.0f),
       m_exitVelocity(0.0f), m_gravityModifier(0.0f), m_deviation(14.0f),
       m_deviationCorrectionTime(15.0f), m_deviationCorrectionRate(0.06666667f),
-      m_strengths(checkPointer(new int[strengthCount])), m_firingPose(SPStanding),
-      m_allowedDeviation(0.5f), m_optimalRangePercentage(0.35f), m_firesThroughTransparent(true),
       m_weaponGuidingSystem(WGSNone)
 /* RECON: different 33:52350 33:68278 */ {
+    m_strengths = checkAllocation(new int[strengthCount]);
+    m_firesThroughTransparent = true;
+    m_optimalRangePercentage = 0.35f;
+    m_firingPose = SPStanding;
+    m_allowedDeviation = 0.5f;
     for (int i = 0; i < strengthCount; ++i)
         m_strengths[i] = 0;
 }
@@ -39,8 +51,8 @@ WeaponTemplate::~WeaponTemplate()
  
  
 IWeapon* WeaponTemplate::createWeapon(world::IObject*  )
-/* RECON: different 33:11412 */ {
-    return checkPointer(new WeaponObject(this));
+{
+    return checkAllocation(new WeaponObject(this));
 }
 
  

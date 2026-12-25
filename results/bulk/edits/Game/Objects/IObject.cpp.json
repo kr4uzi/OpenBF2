@@ -1,0 +1,9 @@
+{
+  "edits": [
+    {
+      "new": "        m_weakControl->target = 0;\n        WeakPtr<IObject>::Ctrl* ctrl = m_weakControl;\n        if (--ctrl->refCount == 0)\n            ::operator delete(ctrl);\n        m_weakControl = 0;\n",
+      "old": "        m_weakControl->target = 0;\n        if (m_weakControl->refCount-- == 1)\n            ::operator delete(m_weakControl);\n        m_weakControl = 0;\n"
+    }
+  ],
+  "version": 1
+}

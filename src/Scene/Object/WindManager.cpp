@@ -24,19 +24,14 @@ WindManager::WindManager()
     , m_unknown14()                      
     , m_affectorsInRange()               
     , m_globalWindSpeed(0.0f)            
+    , m_globalWindDirection(0.0f, 0.0f, 1.0f)
+    , m_globalWind(0.0f, 0.0f, 0.0f)
 /* RECON: different 33:32562 33:41459 */ {
-    m_globalWindDirection.x = 0.0f;
-    m_globalWindDirection.z = 1.0f;      
-    m_globalWindDirection.y = 0.0f;
-
-    m_globalWind.x = 0.0f;
-    m_globalWind.y = 0.0f;
-    m_globalWind.z = 0.0f;
 }
 
  
 WindManager::~WindManager()
-/* RECON: different 33:21895 33:25094 33:60057 */ {
+{
 }
 
  
@@ -301,10 +296,10 @@ IBase* WindManager::create(unsigned int iid, IBase* outer)
         return 0;
 
     WindManager* self = new WindManager();               
-    void* itf = self->queryInterface(iid);               
-    if (itf == 0)
+    outer = static_cast<IBase*>(self->queryInterface(iid));
+    if (outer == 0)
         self->release();                                 
-    return static_cast<IBase*>(itf);
+    return outer;
 }
 
  

@@ -8,6 +8,7 @@
 #include <cstdio>
 #include <cstdlib>
 #include <map>
+#include <iostream>
 
 #include "GameLogicDamage.h"
 #include "../IGameLogic.h"
@@ -50,6 +51,8 @@ namespace world {
 
 extern IBase* materialManager;
 
+const Vec3 zeroVec(0.0f, 0.0f, 0.0f);
+
  
  
 std::vector<WeakPtr<IObject> > GameLogicExplosion::m_explosionObject[2];
@@ -62,21 +65,21 @@ std::vector<WeakPtr<IObject> > GameLogicExplosion::m_explosionVehicle[2];
 std::vector<Vec3>              GameLogicExplosion::m_explosionPos[2];
 int                            GameLogicExplosion::m_currentExplosion = 0;
 
-namespace {
-
 float* const g_ownVehicleExpMod = Vars::getFloat("explosion-camshake-ownvehicle-mod", 0.1f);
 float* const g_expShakeMod = Vars::getFloat("explosion-camshake-mod", 4.0f);
-float* const g_expShakeMaxForce = Vars::getFloat("explosion-camshake-maxforce", 20.0f);
-float* const g_expShakeMaxDamage = Vars::getFloat("explosion-camshake-maxdamage", 150.0f);
-float* const g_expShakeInsideVehicleMod =
+float* const g_maxForceExpShake = Vars::getFloat("explosion-camshake-maxforce", 20.0f);
+float* const g_maxDamageExpShake = Vars::getFloat("explosion-camshake-maxdamage", 150.0f);
+float* const g_insideVehicleExpMod =
     Vars::getFloat("explosion-camshake-insidevehicle-mod", 0.2f);
 float* const g_soundTinnitusRange = Vars::getFloat("sound-tinnitus-range", 0.6f);
-float* const g_explosionHotspot = Vars::getFloat("explosion-hotspot", 0.2f);
-float* const g_explosionHotspotRay = Vars::getFloat("explosion-hotspot-ray", 0.02f);
-float* const g_explosionHotspotRayMax = Vars::getFloat("explosion-hotspot-ray-max", 0.5f);
-float* const g_explosionSoldierForceYMod =
+float* const g_explosionHotSpot = Vars::getFloat("explosion-hotspot", 0.2f);
+float* const g_explosionHotSpotRay = Vars::getFloat("explosion-hotspot-ray", 0.02f);
+float* const g_explosionHotSpotRayMax = Vars::getFloat("explosion-hotspot-ray-max", 0.5f);
+float* const g_soldierExpForceYMod =
     Vars::getFloat("explosion-soldier-expforce-ymod", 5.0f);
 int* const g_explosionLatencyComp = Vars::getInt("explosion-latencyComp", 1);
+
+namespace {
 
 inline MaterialManager* materials()
 /* RECON: unverified */ {
@@ -164,8 +167,10 @@ public:
     explicit FlagIgnoreWaterPredicator(unsigned int flags) : ObjectFlagPredicator(flags) /* RECON: unverified */ {}
 
     virtual bool predicateSurface(int surface)
-    /* RECON: different 33:48865 */ {
-        return !materials()->getMaterialPtr(surface)->getHasWaterPhysics();
+    /* RECON: unverified 33:48865 */ {
+        if (materials()->getMaterialPtr(surface)->getHasWaterPhysics())
+            return false;
+        return true;
     }
 };
 
@@ -266,8 +271,8 @@ void GameLogicExplosion::handleExplosion(const Vec3& position, float radius, int
         IPlayerControlObject* const pco = findPco(getRootParent(affectedObject));
         if (pco)
         {
-            const float forceRatio = force / *g_expShakeMaxForce;
-            const float damageRatio = damage / *g_expShakeMaxDamage;
+            const float forceRatio = force / *g_maxForceExpShake;
+            const float damageRatio = damage / *g_maxDamageExpShake;
             const float shake = *g_expShakeMod
                               * (forceRatio < 1.0f ? forceRatio : 1.0f)
                               * (damageRatio < 1.0f ? damageRatio : 1.0f);
@@ -326,10 +331,10 @@ void GameLogicExplosion::handleExplosion(const Vec3& position, float radius, int
 
     float shake = *g_expShakeMod;
     if (!isSoldier && !ownObject)
-        shake *= *g_expShakeInsideVehicleMod;
+        shake *= *g_insideVehicleExpMod;
 
-    const float forceRatio = force / *g_expShakeMaxForce;
-    const float damageRatio = damage / *g_expShakeMaxDamage;
+    const float forceRatio = force / *g_maxForceExpShake;
+    const float damageRatio = damage / *g_maxDamageExpShake;
     shake *= forceRatio < 1.0f ? forceRatio : 1.0f;
     shake *= damageRatio < 1.0f ? damageRatio : 1.0f;
     if (!weapon)
@@ -405,7 +410,7 @@ void GameLogicExplosion::clientHandleExplosion(
  
 float GameLogicExplosion::getExplosionRadiusMod(float radius, float distance)
 /* RECON: different 33:40621 */ {
-    const float innerRadius = radius * *g_explosionHotspot;
+    const float innerRadius = radius * *g_explosionHotSpot;
     float result = 1.0f;
     if (innerRadius <= distance)
         result = 1.0f - (distance - innerRadius) / (radius - innerRadius);
@@ -588,7 +593,7 @@ bool GameLogicExplosion::handleExplosionForceOnObject(
     const bool isSoldier = object->getTemplate()->getClassID() == CID_SoldierTemplate;
     if (isSoldier)
     {
-        radial.y += *g_explosionSoldierForceYMod;
+        radial.y += *g_soldierExpForceYMod;
         strength *= static_cast<float>(bf2crt::rand() % 100) / 200.0f + 0.8f;
     }
 
@@ -916,9 +921,9 @@ bool GameLogicExplosion::serverHandleExplosion(
         if (!isObjectWithinCone(soldierObject, sourceProjectile))
             continue;
 
-        const float requestedOffset = radius * *g_explosionHotspotRay;
-        const float rayOffset = requestedOffset > *g_explosionHotspotRayMax
-                              ? *g_explosionHotspotRayMax : requestedOffset;
+        const float requestedOffset = radius * *g_explosionHotSpotRay;
+        const float rayOffset = requestedOffset > *g_explosionHotSpotRayMax
+                              ? *g_explosionHotSpotRayMax : requestedOffset;
         float visibility = checkExplosionOnSoldier(position, soldierObject, rayOffset,
                                                    sourceProjectile);
         const Vec3 soldierPosition = soldierObject->getAbsolutePosition();

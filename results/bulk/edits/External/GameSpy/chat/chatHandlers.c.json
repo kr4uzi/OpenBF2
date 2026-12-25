@@ -67,6 +67,62 @@
     {
       "new": "\t\t\tdata->numChannels++;\n\t\t}\n\t}\n}\n#line 3709\n\nvoid ciRplListEndHandler(CHAT chat, const ciServerMessage * message)\n",
       "old": "\t\t\tdata->numChannels++;\n\t\t}\n\t}\n}\n\nvoid ciRplListEndHandler(CHAT chat, const ciServerMessage * message)\n"
+    },
+    {
+      "new": "#line 2183\nvoid ciModeHandler(CHAT chat, const ciServerMessage * message)\n{\n",
+      "old": "void ciModeHandler(CHAT chat, const ciServerMessage * message)\n{\n"
+    },
+    {
+      "new": "\t\tcase MODE_VOICE:\n\t\t\tif(change->param)\n\t\t\t\tciUserChangedMode(chat, change->param, channel, CHAT_VOICE, change->enable);\n\t\t\tbreak;\n\n\t\tcase MODE_OP:\n\t\t\tif(change->param)\n\t\t\t\tciUserChangedMode(chat, change->param, channel, CHAT_OP, change->enable);\n\t\t\tbreak;\n",
+      "old": "\t\tcase MODE_OP:\n\t\t\tif(change->param)\n\t\t\t\tciUserChangedMode(chat, change->param, channel, CHAT_OP, change->enable);\n\t\t\tbreak;\n\n\t\tcase MODE_VOICE:\n\t\t\tif(change->param)\n\t\t\t\tciUserChangedMode(chat, change->param, channel, CHAT_VOICE, change->enable);\n\t\t\tbreak;\n"
+    },
+    {
+      "new": "#line 2334\nvoid ciNameReplyHandler(CHAT chat, const ciServerMessage * message)\n",
+      "old": "#line 2355\nvoid ciNameReplyHandler(CHAT chat, const ciServerMessage * message)\n"
+    },
+    {
+      "new": "#line 1161\nstatic ciModeChange * ciParseMode(char * mode, char ** params, int numParams)\n",
+      "old": "#line 1182\nstatic ciModeChange * ciParseMode(char * mode, char ** params, int numParams)\n"
+    },
+    {
+      "new": "#line 1742\nvoid ciJoinHandler(CHAT chat, const ciServerMessage * message)\n{\n",
+      "old": "void ciJoinHandler(CHAT chat, const ciServerMessage * message)\n{\n"
+    },
+    {
+      "new": "#line 1889\nvoid ciPartHandler(CHAT chat, const ciServerMessage * message)\n",
+      "old": "void ciPartHandler(CHAT chat, const ciServerMessage * message)\n"
+    },
+    {
+      "new": "\telse if(filter->type == TYPE_BAN)\n",
+      "old": "\telse if(filter->type == TYPE_GETUDPRELAY)\n\t{\n\t\tif(filter->callback)\n\t\t\tciAddCallback_(chat, CALLBACK_GET_UDPRELAY, filter->callback, params, filter->param, filter->ID, NULL, sizeof(ciCallbackGetUdpRelayParams));\n\t}\n\telse if(filter->type == TYPE_BAN)\n"
+    },
+    {
+      "new": "#line 1868\nvoid ciPartHandler(CHAT chat, const ciServerMessage * message)\n",
+      "old": "#line 1889\nvoid ciPartHandler(CHAT chat, const ciServerMessage * message)\n"
+    },
+    {
+      "new": "\tint modeChange;\n\tCHATBool addParam;\n\tvoid * tempPtr;\n",
+      "old": "\tint modeChange;\n\tCHATBool addParam = CHATFalse;\n\tvoid * tempPtr;\n"
+    },
+    {
+      "new": "#line 1680\nvoid ciNickHandler(CHAT chat, const ciServerMessage * message)\n",
+      "old": "#line 1701\nvoid ciNickHandler(CHAT chat, const ciServerMessage * message)\n"
+    },
+    {
+      "new": "#line 4199\nvoid ciRplLoginHandler(CHAT chat, const ciServerMessage * message)\n",
+      "old": "#line 4220\nvoid ciRplLoginHandler(CHAT chat, const ciServerMessage * message)\n"
+    },
+    {
+      "new": "\t\t\t\tciCallbackUserJoinedParams params;\n\t\t\t\tparams.user = nick;\n\t\t\t\tparams.channel = channel;\n\t\t\t\tparams.mode = mode;\n",
+      "old": "\t\t\t\tciCallbackUserJoinedParams params;\n\t\t\t\tparams.channel = channel;\n\t\t\t\tparams.user = nick;\n\t\t\t\tparams.mode = mode;\n"
+    },
+    {
+      "new": "\t\tassert(strlen(newNick) < MAX_NICK);\n\t\tstrncpy(connection->nick, newNick, MAX_NICK);\n\t\tconnection->nick[MAX_NICK - 1] = '\\0';\n",
+      "old": "\t\tassert(strlen(newNick) < MAX_NICK);\n\t\tstrzcpy(connection->nick, newNick, MAX_NICK);\n"
+    },
+    {
+      "new": "\tNUM_TYPES,\n\tTYPE_GETUDPRELAY = NUM_TYPES\n",
+      "old": "\tTYPE_GETUDPRELAY,\n\tNUM_TYPES\n"
     }
   ],
   "version": 1

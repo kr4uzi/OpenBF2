@@ -1,0 +1,17 @@
+{
+  "edits": [
+    {
+      "new": "    PlainReportFormatter() { m_depth = 0; }\n",
+      "old": "    PlainReportFormatter() : m_depth(0) {}  \n"
+    },
+    {
+      "new": "        for (int i = 0; i < m_depth; ++i)\n            indent.append(\"| \");\n        {\n        const std::string row = formatString(\n",
+      "old": "        for (int i = 0; i < m_depth; ++i)\n            indent.append(\"| \");\n        const std::string row = formatString(\n"
+    },
+    {
+      "new": "        const std::string id = formatString(\"%-3d \", info.id);\n        m_report << id << indent << row << std::endl;\n        }\n        ++m_depth;\n",
+      "old": "        const std::string id = formatString(\"%-3d \", info.id);\n        m_report << id << indent << row << std::endl;\n        ++m_depth;\n"
+    }
+  ],
+  "version": 1
+}

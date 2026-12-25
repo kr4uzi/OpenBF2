@@ -7,6 +7,14 @@
     {
       "new": "#line 315\nvoid ghiRedirectConnection\n",
       "old": "void ghiRedirectConnection\n"
+    },
+    {
+      "new": "\tconnection->encryptor.mInterface = NULL;\n//handle used for asynch DNS lookups\n",
+      "old": "\tconnection->encryptor.mInterface = NULL;\n\n//handle used for asynch DNS lookups\n"
+    },
+    {
+      "new": "\tif(connection->postingState.states)\n\t\tghiPostCleanupState(connection);\n\n\t// Check for an auto-free post.\n",
+      "old": "\tif(connection->postingState.states)\n\t\tghiPostCleanupState(connection);\n   \n#if !defined(GSI_NO_THREADS)\n    // Cancel and free asychronous lookup if it has not already been done\n    /////////////////////////////////////////////////////////////////////\n    if (connection->handle)\n    {\n        gsDebugFormat(GSIDebugCat_HTTP, GSIDebugType_State, GSIDebugLevel_Comment, \n            \"Cancelling Thread and freeing memory\\n\");\n        gsiCancelResolvingHostname(connection->handle);\n    }\n#endif\n\n\t// Check for an auto-free post.\n"
     }
   ],
   "version": 1

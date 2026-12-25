@@ -23,13 +23,11 @@ namespace dice {
 namespace hfe {
 namespace world {
 
-namespace {
-
- 
- 
-const char* const kWindTypeNames[4] = {
+const char* WindAffectorTypeNames[4] = {
     "Directional", "Point", "RadialDir", "TurbulenceField"
 };
+
+namespace {
 
 enum WindType
 {
@@ -39,7 +37,7 @@ enum WindType
     WindType_TurbulenceField = 3
 };
 
-WindManager* activeWindManager()
+inline WindManager* activeWindManager()
 /* RECON: unverified */ {
      
      
@@ -147,12 +145,11 @@ unsigned int WindAffector::getInterfaceID() const { return IID_IWindAffector; }
 unsigned int WindAffector::getClassID() const { return CID_WindAffector; }
 
 void WindAffector::init(IObject* object)
-/* RECON: different 33:37550 */ {
+/* RECON: unverified 33:37550 */ {
     m_object = object;
     m_remainingBlowTime = m_template->getWindBlowTime();
-    WindManager* const manager = activeWindManager();
-    if (manager)
-        manager->addWindAffector(this);
+    if (windManager != 0)
+        static_cast<WindManager*>(windManager)->addWindAffector(this);
 }
 
 void WindAffector::destroy()
@@ -166,7 +163,7 @@ void WindAffector::setObject(IObject* object) { m_object = object; }
 IObject* WindAffector::getObject() const { return m_object; }
 
 void WindAffector::update(float deltaTime)
-/* RECON: different 33:26552 */ {
+/* RECON: unverified 33:26552 */ {
     if (m_active && m_remainingBlowTime > 0.0f)
     {
 #if DEDICATED && !defined(_MSC_VER)
@@ -179,9 +176,8 @@ void WindAffector::update(float deltaTime)
         if (m_remainingBlowTime <= 0.0f)
 #endif
         {
-            WindManager* const manager = activeWindManager();
-            if (manager)
-                manager->removeWindAffector(this);
+            if (windManager != 0)
+                static_cast<WindManager*>(windManager)->removeWindAffector(this);
             m_active = false;
         }
     }
@@ -358,7 +354,7 @@ WindAffectorTemplate::WindAffectorTemplate()
 }
 
  
-WindAffectorTemplate::~WindAffectorTemplate() /* RECON: different 33:24829 33:30689 33:62682 */ {}
+WindAffectorTemplate::~WindAffectorTemplate() {}
 
 void WindAffectorTemplate::addRef() { ++m_refCount; }
 int WindAffectorTemplate::getRef() { return m_refCount; }
@@ -405,7 +401,7 @@ void WindAffectorTemplate::setWindType(const std::string& name)
 /* RECON: different 33:20043 */ {
     for (int type = 0; type < 4; ++type)
     {
-        if (compareIgnoreCase(name.c_str(), kWindTypeNames[type]) == 0)
+        if (compareIgnoreCase(name.c_str(), WindAffectorTypeNames[type]) == 0)
         {
             m_windTypeEnum = type;
             m_windType = name;              
@@ -439,7 +435,7 @@ float WindAffectorTemplate::getWindBlowTime() const { return m_windBlowTime; }
 bool WindAffectorTemplate::makeScript(io::IStream* stream)
 /* RECON: different 33:36248 */ {
     std::ostringstream script;
-    script << "ObjectTemplate.windType " << kWindTypeNames[m_windTypeEnum] << std::endl;
+    script << "ObjectTemplate.windType " << WindAffectorTypeNames[m_windTypeEnum] << std::endl;
     script << "ObjectTemplate.windIsDynamic " << m_windIsDynamic << std::endl;
     script << "ObjectTemplate.windDirection "
            << m_windDirection.x << '/' << m_windDirection.y << '/' << m_windDirection.z

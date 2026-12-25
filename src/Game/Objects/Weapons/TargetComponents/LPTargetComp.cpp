@@ -256,8 +256,8 @@ void LPTargetComp::enableTargetObject()
 }
 
 void LPTargetComp::disableTargetObject()
-/* RECON: different 33:25553 */ {
-    TargetObject* const target = static_cast<TargetObject*>(getTargetObject());
+{
+    TargetObject* const target = static_cast<TargetObject*>(m_targetObject.get());
     if (target && target->getTargetActive())
         target->setTargetActive(false, true);
 }
@@ -672,7 +672,7 @@ int LPTargetCompTemplate::getRef() { return m_leafRefCount; }
 int LPTargetCompTemplate::release()
 /* RECON: different 33:42436 */ {
     int remaining = m_leafRefCount; --remaining; m_leafRefCount = remaining;
-    if (remaining == 0)
+    if (remaining == 0 && this)
         delete this;
     return remaining;
 }
@@ -695,10 +695,10 @@ void LPTargetCompTemplate::objectDestroyed(IObject*) {}
 void LPTargetCompTemplate::setTemplate(IObjectTemplate*) {}
 
 void* LPTargetCompTemplate::queryImplementation(unsigned int classId)
-/* RECON: different 33:23929 */ {
-    if (classId == CID_LPTargetCompTemplate || classId == CID_TargetCompTemplate)
+{
+    if (classId == CID_LPTargetCompTemplate)
         return this;
-    return 0;
+    return classId == CID_TargetCompTemplate ? this : 0;
 }
 
 void LPTargetCompTemplate::preCache() const

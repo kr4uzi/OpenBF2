@@ -182,7 +182,7 @@ RotationalBundleNetworkable::RotationalBundleNetworkable()
 
  
 RotationalBundleNetworkable::~RotationalBundleNetworkable()
-/* RECON: different 33:32586 33:36852 33:51475 */ {
+{
     if (m_records)
     {
         delete[] m_records;

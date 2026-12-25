@@ -3,6 +3,30 @@
     {
       "new": "    int r = m_refCount; --r; m_refCount = r;\n",
       "old": "    const int r = --m_refCount;\n"
+    },
+    {
+      "new": "extern IBase* heightmapCluster;                       \n\nint* g_debugParachuteMode = Vars::getInt(\"parachute-debug\", 0);\nfloat* g_startLandingHeight = Vars::getFloat(\"parachute-start-landing-height\", 8.0f);\n",
+      "old": "extern IBase* heightmapCluster;                       \n"
+    },
+    {
+      "new": "",
+      "old": "int* const g_parachuteDebug = Vars::getInt(\"parachute-debug\", 0);\nconst float kOpenAnimationHeight = 8.0f;               \n"
+    },
+    {
+      "new": "    PlayerControlObject::init();\n    if (*g_debugParachuteMode == 1)\n",
+      "old": "    PlayerControlObject::init();\n    if (*g_parachuteDebug == 1)\n"
+    },
+    {
+      "new": "        *g_debugParachuteMode != 1 &&\n",
+      "old": "        *g_parachuteDebug != 1 &&\n"
+    },
+    {
+      "new": "        const Vec3 p = getAbsolutePosition();\n        const float clearance = p.y - static_cast<IHeightmapCluster*>(heightmapCluster)\n                                            ->getHeightInWorldCoords(p.x, p.z);\n        if (m_disableTimer > 0.0f)\n            setTriggerMessage(4);\n        else if (clearance < *g_startLandingHeight)\n            setTriggerMessage(2);\n        else\n            setTriggerMessage(1);\n",
+      "old": "#if DEDICATED && !defined(_MSC_VER)\n        const Vec3 p = getAbsolutePosition();\n        const float height=static_cast<IHeightmapCluster*>(heightmapCluster)\n            ->getHeightInWorldCoords(p.x,p.z);\n        setTriggerMessage(exit_arithmetic::parachuteTrigger(p.y,height,m_disableTimer,kOpenAnimationHeight));\n#else\n        const Vec3& p = getAbsolutePosition();\n        const float clearance = p.y - static_cast<IHeightmapCluster*>(heightmapCluster)\n                                            ->getHeightInWorldCoords(p.x, p.z);\n        if (m_disableTimer > 0.0f)\n            setTriggerMessage(4);\n        else if (clearance >= kOpenAnimationHeight)\n            setTriggerMessage(1);\n        else\n            setTriggerMessage(2);\n#endif\n"
+    },
+    {
+      "new": "        const Vec3& position = getAbsolutePosition();\n        const Vec3 p(position.x, position.y, position.z);\n",
+      "old": "        const Vec3 p = getAbsolutePosition();\n"
     }
   ],
   "version": 1

@@ -79,8 +79,6 @@ typedef struct GHIPost
 	ghttpPostCallback callback;
 	void * param;
 	GHTTPBool hasFiles;
-	GHTTPBool hasSoap;
-	GHTTPBool useDIME;
 	GHTTPBool autoFree;
 } GHIPost;
 
@@ -214,7 +212,7 @@ GHTTPPost ghiNewPost
 (
 	void
 )
-/* RECON: different 33:46591 */ {
+{
 	GHIPost * post;
 
 	// Allocate the post object.
@@ -245,7 +243,7 @@ void ghiPostSetAutoFree
 	GHTTPPost _post,
 	GHTTPBool autoFree
 )
-/* RECON: different 33:38879 */ {
+{
 	GHIPost * post = (GHIPost *)_post;
 
 	post->autoFree = autoFree;
@@ -255,7 +253,7 @@ GHTTPBool ghiIsPostAutoFree
 (
 	GHTTPPost _post
 )
-/* RECON: different 33:58688 */ {
+{
 	GHIPost * post = (GHIPost *)_post;
 
 	return post->autoFree;
@@ -286,8 +284,6 @@ GHTTPBool ghiPostAddString
 /* RECON: different 33:55328 */ {
 	GHIPost * post = (GHIPost *)_post;
 	GHIPostData data;
-	int len;
-	int rcode;
 
 	// Copy the strings.
 	////////////////////
@@ -306,14 +302,12 @@ GHTTPBool ghiPostAddString
 	data.type = GHIString;
 	data.name = (char *)name;
 	data.data.string.string = (char *)string;
-	len = (int)strlen(string);
-	data.data.string.len = len;
+	data.data.string.len = (int)strlen(string);
 	data.data.string.invalidChars = GHTTPFalse;
 
 	// Are there any invalid characters?
 	////////////////////////////////////
-	rcode = (int)strspn(string, GHI_LEGAL_URLENCODED_CHARS);
-	if(rcode != len)
+	if(strspn(string, GHI_LEGAL_URLENCODED_CHARS) != strlen(string))
 	{
 		int i;
 		int count = 0;
@@ -344,7 +338,7 @@ GHTTPBool ghiPostAddFileFromDisk
 	const char * reportFilename,
 	const char * contentType
 )
-/* RECON: different 33:53019 */ {
+{
 	GHIPost * post = (GHIPost *)_post;
 	GHIPostData data;
 
@@ -380,10 +374,6 @@ GHTTPBool ghiPostAddFileFromDisk
 	/////////////////
 	post->hasFiles = GHTTPTrue;
 
-	// if we have both soap and a file we MUST use DIME
-	if (post->hasSoap == GHTTPTrue)
-		post->useDIME = GHTTPTrue;
-
 	return GHTTPTrue;
 }
 
@@ -396,7 +386,7 @@ GHTTPBool ghiPostAddFileFromMemory
 	const char * reportFilename,
 	const char * contentType
 )
-/* RECON: different 33:61217 */ {
+{
 	GHIPost * post = (GHIPost *)_post;
 	GHIPostData data;
 
@@ -431,10 +421,6 @@ GHTTPBool ghiPostAddFileFromMemory
 	//////////////////
 	post->hasFiles = GHTTPTrue;
 
-	// if we have both soap and a file we MUST use DIME
-	if (post->hasSoap == GHTTPTrue)
-		post->useDIME = GHTTPTrue;
-
 	return GHTTPTrue;
 }
 
@@ -452,11 +438,6 @@ GHTTPBool ghiPostAddXml
 	data.type = GHIXmlData;
 	data.data.xml.xml = xml;
 	ArrayAppend(post->data, &data);
-	post->hasSoap = GHTTPTrue;
-
-	// if we have both soap and a file we MUST use DIME
-	if (post->hasFiles == GHTTPTrue)
-		post->useDIME = GHTTPTrue;
 
 	return GHTTPTrue;
 }
@@ -489,24 +470,10 @@ const char * ghiPostGetContentType
 
 	// Report content-type based on if we are sending files or not.
 	///////////////////////////////////////////////////////////////
-	if(post->useDIME)
-		return ("application/dime");
-	else if (post->hasFiles)
-	{
-		GS_ASSERT(!post->hasSoap);
+	if(post->hasFiles)
 		return ("multipart/form-data; boundary=" GHI_MULTIPART_BOUNDARY);
-	}
-	else if (post->hasSoap)
-	{
-		GS_ASSERT(!post->hasFiles);
-		return ("text/xml");
-	}
-	else
-	{
-		GS_ASSERT(!post->hasSoap);
-		GS_ASSERT(!post->hasFiles);
-		return "application/x-www-form-urlencoded";
-	}
+
+	return "application/x-www-form-urlencoded";
 }
 
 static int ghiPostGetNoFilesContentLength
@@ -571,25 +538,11 @@ static int ghiPostGetHasFilesContentLength
 	
 	if(!boundaryLen)
 	{
-		if (post->useDIME)
-		{
-			GS_ASSERT(post->hasSoap);
-			GS_ASSERT(post->hasFiles);
-			boundaryLen = sizeof(GHIDimeHeader);
-			stringBaseLen = boundaryLen;
-			fileBaseLen = boundaryLen;
-			xmlBaseLen = boundaryLen;
-			endLen = 0;
-		}
-		else
-		{
-			GS_ASSERT(!post->hasSoap);
-			boundaryLen = (int)strlen(GHI_MULTIPART_BOUNDARY_BASE);
-			stringBaseLen = (boundaryLen + 47);  // + name + string
-			fileBaseLen = (boundaryLen + 76);  // + name + filename + content-type + file
-			xmlBaseLen = 0; // no boundaries for text/xml type soap
-			endLen = (boundaryLen + 4);
-		}
+		boundaryLen = (int)strlen(GHI_MULTIPART_BOUNDARY_BASE);
+		stringBaseLen = (boundaryLen + 47);  // + name + string
+		fileBaseLen = (boundaryLen + 76);  // + name + filename + content-type + file
+		xmlBaseLen = 0; // no boundaries for text/xml type soap
+		endLen = (boundaryLen + 4);
 	}
 
 	num = ArrayLength(post->data);
@@ -614,25 +567,7 @@ static int ghiPostGetHasFilesContentLength
 			state = (GHIPostState *)ArrayNth(connection->postingState.states, i);
 			assert(state);
 			total += (int)state->state.fileDisk.len;
-
-			if (!post->useDIME)
-				total += (int)strlen(data->data.fileDisk.reportFilename);
-
-			if (post->useDIME)
-			{
-				// have to include padding bytes!
-				int padBytes = 0;
-
-				padBytes = 4-(int)strlen(data->name)%4;
-				if (padBytes != 4)
-					total += padBytes;
-				padBytes = 4-(int)strlen(data->data.fileDisk.contentType)%4;
-				if (padBytes != 4)
-					total += padBytes;
-				padBytes = 4-(int)state->state.fileDisk.len%4;
-				if (padBytes != 4)
-					total += padBytes;
-			}
+			total += (int)strlen(data->data.fileDisk.reportFilename);
 		}
 		else if(data->type == GHIFileMemory)
 		{
@@ -640,32 +575,13 @@ static int ghiPostGetHasFilesContentLength
 			total += (int)strlen(data->name);
 			total += (int)strlen(data->data.fileMemory.contentType);
 			total += data->data.fileMemory.len;
-
-			if (!post->useDIME)
-				total += (int)strlen(data->data.fileMemory.reportFilename);
-
-			if (post->useDIME)
-			{
-				// have to include padding bytes!
-				int padBytes = 0;
-
-				padBytes = 4-(int)strlen(data->name)%4;
-				if (padBytes != 4)
-					total += padBytes;
-				padBytes = 4-(int)strlen(data->data.fileMemory.contentType)%4;
-				if (padBytes != 4)
-					total += padBytes;
-				padBytes = 4-(int)data->data.fileMemory.len%4;
-				if (padBytes != 4)
-					total += padBytes;
-			}
+			total += (int)strlen(data->data.fileMemory.reportFilename);
 		}
 		else if(data->type == GHIXmlData)
 		{
 			int padBytes = 0;
 
 			GS_ASSERT(foundSoapAlready == 0); // only one soap envelope per request
-			GS_ASSERT(post->useDIME); // soap+file = use DIME
 			foundSoapAlready = 1;
 			total += xmlBaseLen;
 			total += gsXmlWriterGetDataLength(data->data.xml.xml);
@@ -887,10 +803,7 @@ GHTTPBool ghiPostInitState
 	//	  -- Enabled for Soap messages only
 	//    -- Disabled for all other content because many web servers do not support it
 	//////////////////////////////////////////////////////
-	if (connection->post->hasSoap == GHTTPTrue)
-		connection->postingState.waitPostContinue = GHTTPTrue;
-	else
-		connection->postingState.waitPostContinue = GHTTPFalse;
+	connection->postingState.waitPostContinue = GHTTPFalse;
 
 	return GHTTPTrue;
 }
@@ -950,7 +863,7 @@ static GHIPostingResult ghiPostStringStateDoPosting
 	// If we're doing a simple post, we need to fix invalid characters.
 	//   - only applies to simple posts
 	///////////////////////////////////////////////////////////////////
-	if(!connection->post->hasFiles && !connection->post->hasSoap && state->data->data.string.invalidChars)
+	if(!connection->post->hasFiles && state->data->data.string.invalidChars)
 	{
 		int i;
 		int c;
@@ -1038,14 +951,6 @@ static GHIPostingResult ghiPostXmlStateDoPosting
 	// make sure state is valid
 	GS_ASSERT(state->pos >= 0);
 	GS_ASSERT(connection->post != NULL);
-
-	// when using a DIME, we have to pad to multiple of 4
-	if (connection->post->useDIME)
-	{
-		padlen = 4-(gsXmlWriterGetDataLength(xml)%4);
-		if (padlen == 4)
-			padlen = 0;
-	}
 
 	if (connection->encryptor.mEngine != GHTTPEncryptionEngine_None &&
 		connection->encryptor.mEncryptOnBuffer == GHTTPTrue)
@@ -1138,20 +1043,7 @@ static GHIPostingResult ghiPostFileDiskStateDoPosting
 		// Check if we've handled everything.
 		/////////////////////////////////////
 		if(state->pos == state->state.fileDisk.len)
-		{
-			// when using a DIME, we have to pad to multiple of 4
-			if (connection->post->useDIME)
-			{
-				char pad[3] = { '\0', '\0', '\0' };
-				int padlen = 4-state->state.fileDisk.len%4;
-				if (padlen != 4 && padlen > 0)
-				{
-					if (GHITrySendError == ghiTrySendThenBuffer(connection, pad, padlen))
-						return GHIPostingError;
-				}
-			}
 			return GHIPostingDone;
-		}
 	}
 	while(result == GHITrySendSent);
 
@@ -1195,20 +1087,7 @@ static GHIPostingResult ghiPostFileMemoryStateDoPosting
 			// Did we send it all?
 			//////////////////////
 			if(state->data->data.fileMemory.len == state->pos)
-			{
-				// when using a DIME, we have to pad to multiple of 4
-				if (connection->post->useDIME)
-				{
-					char pad[3] = { '\0', '\0', '\0' };
-					int padlen = 4-state->data->data.fileMemory.len%4;
-					if (padlen != 4 && padlen > 0)
-					{
-						if (GHITrySendError == ghiTrySendThenBuffer(connection, pad, padlen))
-							return GHIPostingError;
-					}
-				}
 				return GHIPostingDone;
-			}
 		}
 		while(rcode);
 		return GHIPostingPosting; // (rcode == 0) ?
@@ -1232,20 +1111,7 @@ static GHIPostingResult ghiPostFileMemoryStateDoPosting
 			// Did we send it all?
 			//////////////////////
 			if(state->data->data.fileMemory.len == state->pos)
-			{
-				// when using a DIME, we have to pad to multiple of 4
-				if (connection->post->useDIME)
-				{
-					char pad[3] = { '\0', '\0', '\0' };
-					int padlen = 4-state->data->data.fileMemory.len%4;
-					if (padlen != 4 && padlen > 0)
-					{
-						if (GHITrySendError == ghiTrySendThenBuffer(connection, pad, padlen))
-							return GHIPostingError;
-					}
-				}
 				return GHIPostingDone;
-			}
 		} 
 		while(result == GHITrySendSent);
 		return GHIPostingPosting;
@@ -1275,7 +1141,7 @@ static GHIPostingResult ghiPostStateDoPosting
 
 		// Check if this is a simple post.
 		//////////////////////////////////
-		if(!connection->post->hasFiles && !connection->post->hasSoap)
+		if(!connection->post->hasFiles)
 		{
 			// Simple post only supports strings.
 			/////////////////////////////////////
@@ -1304,52 +1170,7 @@ static GHIPostingResult ghiPostStateDoPosting
 			}
 			else if(state->data->type == GHIXmlData)
 			{
-				if (connection->post->useDIME)
-				{
-					// use DIME header
-					//    Copy from a temp struct to circumvent alignment issues
-					int writePos = 0;
-					int padBytes = 0;
-					GHIDimeHeader header;
-
-					header.mVersionAndFlags = GHI_DIME_VERSION;
-					if (first)
-						header.mVersionAndFlags |= GHI_DIMEFLAG_FIRSTRECORD;
-					if (last)
-						header.mVersionAndFlags |= GHI_DIMEFLAG_LASTRECORD;
-					header.mTypeT = GHI_DIMETYPE_T_URI;
-					header.mOptionsLength = 0;
-					header.mIdLength = htons((short)strlen(GHI_DIME_SOAPID));
-					header.mTypeLength = htons((short)strlen(GHI_DIME_SOAPTYPE));
-					header.mDataLength = htonl(gsXmlWriterGetDataLength(state->data->data.xml.xml));
-
-					memcpy(&buffer[writePos], &header, sizeof(GHIDimeHeader));
-					writePos += sizeof(GHIDimeHeader);
-
-					// id
-					strcpy(&buffer[writePos], GHI_DIME_SOAPID);
-					writePos += strlen(GHI_DIME_SOAPID);
-					padBytes = (int)(4-strlen(GHI_DIME_SOAPID)%4);
-					if (padBytes != 4)
-					{
-						while(padBytes-- > 0)
-							buffer[writePos++] = '\0';
-					}
-
-					// type
-					strcpy(&buffer[writePos], GHI_DIME_SOAPTYPE);
-					writePos += strlen(GHI_DIME_SOAPTYPE);
-					padBytes = (int)(4-strlen(GHI_DIME_SOAPTYPE)%4);
-					if (padBytes != 4)
-					{
-						while(padBytes-- > 0)
-							buffer[writePos++] = '\0';
-					}
-
-					len = writePos;
-				}
-				else
-					buffer[0] = '\0';
+				buffer[0] = '\0';
 			}
 			else if((state->data->type == GHIFileDisk) || (state->data->type == GHIFileMemory))
 			{
@@ -1370,64 +1191,20 @@ static GHIPostingResult ghiPostStateDoPosting
 					contentType = state->data->data.fileMemory.contentType;
 				}
 
-				if (connection->post->useDIME)
-				{
-					// use DIME header
-					//    Copy from a temp struct to circumvent alignment issues
-					int writePos = 0;
-					int padBytes = 0;
-					GHIDimeHeader header;
+				GSI_UNUSED(filelen);
+				GSI_UNUSED(last);
 
-					header.mVersionAndFlags = GHI_DIME_VERSION;
-					if (first)
-						header.mVersionAndFlags |= GHI_DIMEFLAG_FIRSTRECORD;
-					if (last)
-						header.mVersionAndFlags |= GHI_DIMEFLAG_LASTRECORD;
-					header.mTypeT = GHI_DIMETYPE_T_MEDIA;
-					header.mOptionsLength = 0;
-					header.mIdLength = htons((short)strlen(state->data->name));
-					header.mTypeLength = htons((short)strlen(contentType));
-					header.mDataLength = htonl(filelen);
-
-					memcpy(&buffer[writePos], &header, sizeof(GHIDimeHeader));
-					writePos += sizeof(GHIDimeHeader);
-
-					// id
-					strcpy(&buffer[writePos], state->data->name);
-					writePos += strlen(state->data->name);
-					padBytes = (int)(4-strlen(state->data->name)%4);
-					if (padBytes != 4)
-					{
-						while(padBytes-- > 0)
-							buffer[writePos++] = '\0';
-					}
-
-					// type
-					strcpy(&buffer[writePos], contentType);
-					writePos += strlen(contentType);
-					padBytes = (int)(4-strlen(contentType)%4);
-					if (padBytes != 4)
-					{
-						while(padBytes-- > 0)
-							buffer[writePos++] = '\0';
-					}
-
-					len = writePos;
-				}
-				else
-				{
-					// use MIME header
-					sprintf(buffer,
-						"%s"
-						"Content-Disposition: form-data; "
-						"name=\"%s\"; "
-						"filename=\"%s\"" CRLF
-						"Content-Type: %s" CRLF CRLF,
-						first?GHI_MULTIPART_BOUNDARY_FIRST:GHI_MULTIPART_BOUNDARY_NORMAL,
-						state->data->name,
-						filename,
-						contentType);
-				}
+				// use MIME header
+				sprintf(buffer,
+					"%s"
+					"Content-Disposition: form-data; "
+					"name=\"%s\"; "
+					"filename=\"%s\"" CRLF
+					"Content-Type: %s" CRLF CRLF,
+					first?GHI_MULTIPART_BOUNDARY_FIRST:GHI_MULTIPART_BOUNDARY_NORMAL,
+					state->data->name,
+					filename,
+					contentType);
 			}
 			else
 			{
@@ -1546,7 +1323,7 @@ GHIPostingResult ghiPostDoPosting
 	// a server error.
 	if (connection->postingState.waitPostContinue)
 	{
-		if (connection->post->hasFiles || connection->post->hasSoap)
+		if (connection->post->hasFiles)
 		{
 			// terminate the header and wait for a response
 		  	GS_ASSERT(connection->encodeBuffer.len == 0);
@@ -1625,10 +1402,8 @@ GHIPostingResult ghiPostDoPosting
 
 	// Send or buffer the end marker.
 	/////////////////////////////////
-	if(connection->post->hasFiles && !connection->post->useDIME)
+	if(connection->post->hasFiles)
 	{
-		GS_ASSERT(!connection->post->hasSoap);
-
 		// send MIME boundary end
 		trySendResult = ghiTrySendThenBuffer(connection, GHI_MULTIPART_BOUNDARY_END, (int)strlen(GHI_MULTIPART_BOUNDARY_END));
 		if(trySendResult == GHITrySendError)

@@ -266,15 +266,31 @@ void ObjectTemplateManager::getTemplateClasses(
 
  
  
+const std::string& ObjectTemplateManager::getWorkingFolderAndFile(
+    const std::string& templateName) const
+/* RECON: different 33:27921 */ {
+    static const std::string emptyString;
+
+    IObjectTemplate* temp = getTemplate(templateName);
+    if (!temp)
+        return emptyString;
+
+    typedef std::map<unsigned int, std::string>::const_iterator Iter;
+    Iter it = m_workingFolders.find(temp->getId());
+    if (it == m_workingFolders.end())
+        return emptyString;
+    return it->second;
+}
+
 const std::string& ObjectTemplateManager::getClassNameFromTemplateClassID(unsigned int classId) const
 /* RECON: different 33:37802 */ {
     static const std::string noClass("UnknownTemplateClass");
 
     typedef std::map<unsigned int, std::string>::const_iterator Iter;
     Iter it = m_tempClasses.find(classId);
-    if (it == m_tempClasses.end())
-        return noClass;
-    return it->second;
+    if (it != m_tempClasses.end())
+        return it->second;
+    return noClass;
 }
 
  
@@ -314,13 +330,11 @@ IObjectTemplate* ObjectTemplateManager::getTemplate(const std::string& name) con
  
 IObjectTemplate* ObjectTemplateManager::getTemplate(const std::string& name,
                                                     unsigned int classId) const
-/* RECON: different 33:26503 */ {
-    IObjectTemplate* t = getTemplate(name);                          
-    if (!t)
-        return 0;
-    if (asObjectTemplate(t)->getClassID() != classId)    
-        return 0;
-    return t;
+{
+    IObjectTemplate* t = getTemplate(name);
+    if (t && t->getClassID() == classId)
+        return t;
+    return 0;
 }
 
 
@@ -462,8 +476,8 @@ void ObjectTemplateManager::deleteAllNotUsed()
  
  
 bool ObjectTemplateManager::deleteTemplate(const std::string& name)
-/* RECON: different 33:53424 */ {
-    return deleteTemplate(getTemplate(name));
+{
+    deleteTemplate(getTemplate(name));
 }
 
  
@@ -519,21 +533,6 @@ bool ObjectTemplateManager::setWorkingFolderAndFile(const std::string& templateN
 
  
  
-const std::string& ObjectTemplateManager::getWorkingFolderAndFile(
-    const std::string& templateName) const
-/* RECON: different 33:27921 */ {
-    static const std::string emptyString;
-
-    IObjectTemplate* temp = getTemplate(templateName);         
-    if (!temp)
-        return emptyString;
-
-    typedef std::map<unsigned int, std::string>::const_iterator Iter;
-    Iter it = m_workingFolders.find(temp->getId());
-    if (it == m_workingFolders.end())
-        return emptyString;
-    return it->second;
-}
 
 
  

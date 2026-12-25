@@ -1,0 +1,13 @@
+{
+  "edits": [
+    {
+      "new": "    Debug(DebugTypeError, \"IO/Tokenizer.cpp\", 373, \"\") << \"we need atoi64 or similar\";\n",
+      "old": "    Debug(DebugTypeError, \"IO/Tokenizer.cpp\", 373, \"\") << \"64-bit token conversion is unavailable in this image\";\n"
+    },
+    {
+      "new": "    int value = std::atoi(number.c_str());\n    return value;\n}\n",
+      "old": "    return std::atoi(number.c_str());\n}\n"
+    }
+  ],
+  "version": 1
+}

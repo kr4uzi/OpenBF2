@@ -51,7 +51,7 @@ ControlPointNetworkable::ControlPointNetworkable()
 
  
 ControlPointNetworkable::~ControlPointNetworkable()
-/* RECON: different 33:28556 33:58169 33:63364 */ {
+{
     if (m_baselines)
     {
         delete[] m_baselines;

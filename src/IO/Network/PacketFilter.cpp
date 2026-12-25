@@ -10,6 +10,20 @@ namespace dice {
 namespace hfe {
 namespace io {
 
+namespace {
+
+class PacketFilterLock
+{
+public:
+    explicit PacketFilterLock(Mutex& mutex) : m_mutex(&mutex) /* RECON: unverified */ { m_mutex->lock(); }
+    ~PacketFilterLock() /* RECON: unverified */ { m_mutex->unlock(); }
+
+private:
+    Mutex* m_mutex;
+};
+
+}
+
  
 FilteringAgent::~FilteringAgent()
 {
@@ -17,8 +31,8 @@ FilteringAgent::~FilteringAgent()
 
  
 PacketFilter::PacketFilter()
-    : m_agents(1, static_cast<AgentData*>(0))        
-/* RECON: different 33:13376 33:37020 */ {
+    : m_agents(1)
+{
 }
 
  
@@ -104,14 +118,12 @@ bool PacketFilter::processPacket(const unsigned char* data, unsigned int size)
  
 void PacketFilter::storePacket(const unsigned char* data, unsigned int size,
                                FilteredPacketType type, const char* name)
-/* RECON: different 33:54372 */ {
-    m_processMutex.lock();
+{
+    PacketFilterLock lock(m_processMutex);
 
     AgentData* const d = m_agents[type];                 
     if (d)
         d->bufferPacket(data, size, name);
-
-    m_processMutex.unlock();
 }
 
  

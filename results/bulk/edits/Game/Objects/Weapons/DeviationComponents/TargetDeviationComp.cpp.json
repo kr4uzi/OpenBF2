@@ -15,6 +15,14 @@
     {
       "new": "int TargetDeviationCompTemplate::release()\n{\n    int remaining = m_targetRefCount; --remaining; m_targetRefCount = remaining;\n",
       "old": "int TargetDeviationCompTemplate::release()\n{\n    const int remaining = --m_targetRefCount;\n"
+    },
+    {
+      "new": "    return m_targetTemplate->getMinDev() + m_targetTemplate->getFireDevMax();\n",
+      "old": "    return m_targetTemplate->getFireDevMax() + m_targetTemplate->getMinDev();\n"
+    },
+    {
+      "new": "    if (classId == CID_TargetDeviationCompTemplate)\n        return this;\n    if (classId == CID_DeviationCompTemplate)\n        return this;\n    return 0;\n",
+      "old": "    if (classId == CID_TargetDeviationCompTemplate || classId == CID_DeviationCompTemplate)\n        return this;\n    return 0;\n"
     }
   ],
   "version": 1

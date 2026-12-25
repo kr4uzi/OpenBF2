@@ -7,6 +7,26 @@
     {
       "new": "    , m_explosionShakeRoll(0.0f)\n{\n    m_chaseRotation.x = 0.0f;\n    m_chaseRotation.y = 0.0f;\n    m_chaseRotation.z = 0.0f;\n    m_chaseRotation.w = 1.0f;\n}\n",
       "old": "    , m_explosionShakeRoll(0.0f)\n{\n     \n     \n}\n"
+    },
+    {
+      "new": "    if (pco)\n        m_pcoId = pco->getPcoId();\n    else\n        m_pcoId = 0;\n    return m_pcoId;\n",
+      "old": "    m_pcoId = pco ? pco->getPcoId() : 0;    \n    return m_pcoId;\n"
+    },
+    {
+      "new": "    if (pco)\n    {\n        m_pcoId = pco->getPcoId();\n        return m_pcoId;\n    }\n\n    m_pcoId = 0;\n    return 0;\n",
+      "old": "    if (pco)\n        m_pcoId = pco->getPcoId();\n    else\n        m_pcoId = 0;\n    return m_pcoId;\n"
+    },
+    {
+      "new": "static inline IPlayerControlObject* findPlayerControlObject(IObject* node)\n{\n    for (; node; node = node->getParent())\n    {\n        IPlayerControlObject* pco =\n            static_cast<IPlayerControlObject*>(node->queryInterface(IID_IPlayerControlObject));\n        if (pco)\n            return pco;\n    }\n    return 0;\n}\n\nint Camera::getPcoId()\n{\n    if (m_pcoId != -1)\n        return m_pcoId;\n\n    IPlayerControlObject* pco = findPlayerControlObject(this);\n    if (pco)\n",
+      "old": "int Camera::getPcoId()\n{\n    if (m_pcoId != -1)\n        return m_pcoId;\n\n    IPlayerControlObject* pco = 0;\n    for (IObject* node = this; node; node = node->getParent())\n    {\n        pco = static_cast<IPlayerControlObject*>(node->queryInterface(IID_IPlayerControlObject));\n        if (pco)\n            break;\n    }\n\n    if (pco)\n"
+    },
+    {
+      "new": "    if (m_pcoId == -1)\n    {\n        IPlayerControlObject* pco = findPlayerControlObject(this);\n        if (pco)\n            m_pcoId = pco->getPcoId();\n        else\n            m_pcoId = 0;\n    }\n    return m_pcoId;\n}\n",
+      "old": "    if (m_pcoId != -1)\n        return m_pcoId;\n\n    IPlayerControlObject* pco = findPlayerControlObject(this);\n    if (pco)\n    {\n        m_pcoId = pco->getPcoId();\n        return m_pcoId;\n    }\n\n    m_pcoId = 0;\n    return 0;\n}\n"
+    },
+    {
+      "new": "    if (!getParent())\n        return;\n    m_rotatesContinuously = true;\n    updateFlags(0u, 2048u);\n",
+      "old": "    if (!getParent())\n        return;\n    updateFlags(0u, 2048u);\n"
     }
   ],
   "version": 1

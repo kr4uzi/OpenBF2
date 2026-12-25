@@ -46,10 +46,10 @@ namespace {
  
 PhysicsSpring::PhysicsSpring(const SpringTemplate* springTemplate, const IObject*)
     : PhysicsNode()
+    , m_refCount(1)
+    , m_relationToParentPosition(0.0f, 0.0f, 0.0f)
+    , m_deflection(0.0f, 0.0f, 0.0f)
 /* RECON: different 33:45226 33:66180 */ {
-    m_refCount = 1;                                                                   
-    m_relationToParentPosition.x = m_relationToParentPosition.y = m_relationToParentPosition.z = 0.0f;    
-    m_deflection.x = m_deflection.y = m_deflection.z = 0.0f;          
     m_float24C = 0.0f;
     m_wheelSpin = 0.0f;
     m_wheelAngle = 0.0f;
@@ -87,10 +87,19 @@ void PhysicsSpring::setRelationToParentPosition(const Vec3& position)
 }
 
  
+static inline void setVec3(Vec3& v, float x, float y, float z)
+/* RECON: unverified */ {
+    v.x = x;
+    v.y = y;
+    v.z = z;
+}
+
 void PhysicsSpring::reset()
 /* RECON: different 33:29855 */ {
     PhysicsNode::reset(true);
-    m_deflection.x = m_deflection.y = m_deflection.z = 0.0f;
+    m_deflection.x = 0.0f;
+    m_deflection.y = 0.0f;
+    m_deflection.z = 0.0f;
     m_float24C = 0.0f;
     m_wheelSpin = 0.0f;
     m_wheelAngle = 0.0f;
@@ -181,8 +190,12 @@ void PhysicsSpring::setIsAwake()
 /* RECON: different 33:10870 */ {
     if (*g_phyForceSleeping == 1)
         return;
-    if (m_sleepiness <= 0)
-        m_object->updateFlags(0x800u, 0u);
+    if (m_sleepiness > 0)
+    {
+        m_sleepiness = m_sleepTimeout;
+        return;
+    }
+    m_object->updateFlags(0x800u, 0u);
     m_sleepiness = m_sleepTimeout;
 }
 

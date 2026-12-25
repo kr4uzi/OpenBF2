@@ -1,4 +1,4 @@
-/* RECON: partial */ #line 1 "Game/Persistence/GSServerSideNameValidation.h"
+#line 1 "Game/Persistence/GSServerSideNameValidation.h"
  
  
  
@@ -18,8 +18,6 @@ public:
     virtual int getNumKeys() = 0;
     virtual bool getKey(unsigned int, int, std::string&, std::string&) = 0;
     virtual std::string getKeyValue(unsigned int, const std::string&) = 0;
-protected:
-    ~IGSServerSideNameValidation() /* RECON: unverified */ {}
 };
 class GSServerSideNameValidation : public IGSServerSideNameValidation, public HTTPRequest
 {

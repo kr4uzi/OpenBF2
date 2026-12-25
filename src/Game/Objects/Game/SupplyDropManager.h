@@ -27,7 +27,7 @@ public:
 
     static SupplyDropManager* Instance();
     static void               Release();
-    int  reset();                                             
+    void reset();                                             
 
     bool requestSupplyDrop(unsigned char team, Vec2& where);
     bool spawnSupplyDrop(unsigned char team, const Vec2& where);

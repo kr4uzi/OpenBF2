@@ -1,4 +1,4 @@
-/* RECON: partial */ #line 1 "Core/DebugCounterManager.h"
+#line 1 "Core/DebugCounterManager.h"
  
  
  
@@ -45,8 +45,6 @@ public:
     virtual void graphSize(int width, int height)   = 0;    
     virtual void graphMinMax(int min, int max)      = 0;    
 
-     
-    virtual ~IDebugCounterManager() /* RECON: unverified */ {}
 };
 
 class DebugCounterManager : public IDebugCounterManager, public IEventListener
@@ -98,6 +96,7 @@ public:
 
      
     static std::vector<IDebugCounter*> m_counterVec;
+    static int m_physicsUpdates;
 
 private:
      

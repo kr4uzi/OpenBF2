@@ -1,0 +1,13 @@
+{
+  "edits": [
+    {
+      "new": "    gameSpyPort = 0;\n    votingEnabled = 0;\n",
+      "old": "    gameSpyPort = 0;\n    useContentChecking = 0;                           \n    votingEnabled = 0;\n"
+    },
+    {
+      "new": "    static ServerInfo obj;\n    return &obj;\n",
+      "old": "    static ServerInfo s_instance;\n    return &s_instance;\n"
+    }
+  ],
+  "version": 1
+}

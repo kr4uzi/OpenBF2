@@ -7,6 +7,18 @@
     {
       "new": "int SimpleTargetCompTemplate::release()\n{\n    int remaining = m_leafRefCount; --remaining; m_leafRefCount = remaining;\n",
       "old": "int SimpleTargetCompTemplate::release()\n{\n    const int remaining = --m_leafRefCount;\n"
+    },
+    {
+      "new": "    if (event.projectile)\n    {\n        IProjectileObject* projectile =\n            static_cast<IProjectileObject*>(event.projectile->queryInterface(IID_IProjectileObject));\n        projectile->setTargetObject(m_targetObject.get());\n    }\n",
+      "old": "    if (event.projectile)\n    {\n        event.projectile->queryInterface(IID_IProjectileObject);\n        static_cast<GenericProjectile*>(event.projectile)->setTargetObject(getTargetObject());\n    }\n"
+    },
+    {
+      "new": "    int remaining = m_leafRefCount; --remaining; m_leafRefCount = remaining;\n    if (remaining == 0 && this)\n        delete this;\n    return remaining;\n",
+      "old": "    int remaining = m_leafRefCount; --remaining; m_leafRefCount = remaining;\n    if (remaining == 0)\n        delete this;\n    return remaining;\n"
+    },
+    {
+      "new": "    if (classId == CID_SimpleTargetCompTemplate)\n        return this;\n    return classId == CID_TargetCompTemplate ? this : 0;\n",
+      "old": "    if (classId == CID_SimpleTargetCompTemplate || classId == CID_TargetCompTemplate)\n        return this;\n    return 0;\n"
     }
   ],
   "version": 1

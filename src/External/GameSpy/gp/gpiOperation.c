@@ -330,30 +330,19 @@ gpiProcessOperation(
 	case GPI_CONNECT:
 		result = gpiProcessConnect(connection, operation, input);
 		break;
-
 	case GPI_NEW_PROFILE:
 		result = gpiProcessNewProfile(connection, operation, input);
 		break;
-	
-	case GPI_DELETE_PROFILE:
-		result = gpiProcessDeleteProfle(connection, operation, input);
-		break;
-
 	case GPI_GET_INFO:
 		result = gpiProcessGetInfo(connection, operation, input);
 		break;
-
 	case GPI_REGISTER_UNIQUENICK:
 		result = gpiProcessRegisterUniqueNick(connection, operation, input);
 		break;
-
-	case GPI_REGISTER_CDKEY:
-		result = gpiProcessRegisterCdKey(connection, operation, input);
+	case GPI_DELETE_PROFILE:
+		result = gpiProcessDeleteProfle(connection, operation, input);
 		break;
-
 	default:
-		gsDebugFormat(GSIDebugCat_GP, GSIDebugType_Misc, GSIDebugLevel_HotError,
-			"gpiProcessOperation was passed an operation with an invalid type (%d)\n", operation->type);
 		assert(0);
 		break;
 	}

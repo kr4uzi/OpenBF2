@@ -1,0 +1,21 @@
+{
+  "edits": [
+    {
+      "new": "#include \"gsMemory.h\"\n#include <assert.h>\n",
+      "old": "#include \"gsMemory.h\"\n"
+    },
+    {
+      "new": "\t\tstruct timeval aTimeout;\n\n\t\taTimeout.tv_sec = 0;\n\t\taTimeout.tv_usec = 0;\n\n\t\tassert(theSocket != INVALID_SOCKET);\n",
+      "old": "\t\tstruct timeval aTimeout = { 0, 0 };\n\n\t\tif (theSocket == INVALID_SOCKET)\n\t\t\treturn -1;\n"
+    },
+    {
+      "new": "#line 195\n\tint GSISocketSelect(SOCKET theSocket, int* theReadFlag, int* theWriteFlag, int* theExceptFlag)\n",
+      "old": "\tint GSISocketSelect(SOCKET theSocket, int* theReadFlag, int* theWriteFlag, int* theExceptFlag)\n"
+    },
+    {
+      "new": "\trcode = setsockopt(sock, IPPROTO_TCP, TCP_NODELAY, (char *)&noDelay, sizeof(int));\n\treturn gsiSocketIsNotError(rcode);\t\n",
+      "old": "\trcode = setsockopt(sock, IPPROTO_TCP, TCP_NODELAY, (char *)&noDelay, sizeof(int));\n\treturn gsiSocketIsError(rcode);\t\n"
+    }
+  ],
+  "version": 1
+}

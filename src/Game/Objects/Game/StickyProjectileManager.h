@@ -27,6 +27,8 @@ public:
     const std::set<GenericProjectile*>& getAllStickyProjectiles() const;
     void reset();
 
+    static StickyProjectileManager* m_instance;
+
 private:
     std::set<GenericProjectile*> m_projectiles;
 };

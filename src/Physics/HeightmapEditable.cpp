@@ -57,7 +57,7 @@ IBase* HeightmapEditable::create(unsigned int iid, IBase* outer)
 
  
 
-void HeightmapEditable::addRef() /* RECON: different 33:43501 */ { ++m_refCount; }
+void HeightmapEditable::addRef() /* RECON: different 33:43501 */ { m_refCount = m_refCount + 1; }
 int  HeightmapEditable::getRef() { return m_refCount; }
 
  
@@ -91,13 +91,12 @@ void* HeightmapEditable::queryInterface(unsigned int iid) const
  
  
 bool HeightmapEditable::loadHeightData(const std::string& name)
-/* RECON: different 33:66469 */ {
+{
     Heightmap::loadHeightData(name);
 
     if (m_editBuffer)
         delete[] m_editBuffer;
-    m_editBuffer = new unsigned char[m_bitResolution * m_sizeX * m_sizeZ / 8];
-    return true;     
+    m_editBuffer = new unsigned char[m_sizeX * m_sizeZ * m_bitResolution / 8];
                      
 }
 
@@ -106,7 +105,7 @@ bool HeightmapEditable::loadHeightData(const std::string& name)
  
  
 bool HeightmapEditable::saveHeightData(const std::string& name) const
-/* RECON: different 33:50189 */ {
+/* RECON: unverified 33:50189 */ {
     if (!m_heightData)
         return false;
 
@@ -119,7 +118,7 @@ bool HeightmapEditable::saveHeightData(const std::string& name) const
     if (!stream)
         return false;
 
-    const unsigned int bytes = m_bitResolution * m_sizeX * m_sizeZ / 8;
+    const unsigned int bytes = m_sizeX * m_sizeZ * m_bitResolution / 8;
     const unsigned int written = stream->write(m_heightData, bytes);
     stream->release();
     return written == bytes;
@@ -139,8 +138,8 @@ bool HeightmapEditable::saveMaterialData(const std::string& name) const
     if (!stream)
         return false;
 
-    const unsigned int bytes = m_materialScale * m_sizeX * m_sizeZ;
-    const unsigned int written = stream->write(m_materialData, bytes);
+    const int bytes = m_sizeX * m_sizeZ * m_materialScale;
+    const int written = stream->write(m_materialData, bytes);
     stream->release();
     return written == bytes;
 }
@@ -150,37 +149,34 @@ bool HeightmapEditable::saveMaterialData(const std::string& name) const
  
  
 bool HeightmapEditable::createHeightData(int height)
-/* RECON: different 33:13909 */ {
+{
     if (m_heightData)
         delete[] static_cast<unsigned char*>(m_heightData);
     if (m_editBuffer)
         delete[] m_editBuffer;
 
-    const unsigned int bytes = m_bitResolution * m_sizeX * m_sizeZ / 8;
+    const unsigned int bytes = m_sizeX * m_sizeZ * m_bitResolution / 8;
     m_heightData = new unsigned char[bytes];
     m_editBuffer = new unsigned char[bytes];
     if (!m_heightData || !m_editBuffer)
         return false;
 
-#if DEDICATED && !defined(_MSC_VER)
-     
-    const unsigned short value = static_cast<unsigned short>(
-        ((int)((static_cast<float>(height) / m_scale.y))));
-#else
-    const unsigned short value =
-        static_cast<unsigned short>(static_cast<int>(static_cast<float>(height) / m_scale.y));
-#endif
+    height = static_cast<int>(static_cast<float>(height) / m_scale.y);
     for (int i = 0; i < m_sizeX * m_sizeZ; ++i)
     {
-        if (m_bitResolution == 8)
-             
-             
-            static_cast<unsigned char*>(m_heightData)[i] = static_cast<unsigned char>(value);
-        else if (m_bitResolution == 16)
-            static_cast<unsigned short*>(m_heightData)[i] = value;
-        else
-            Debug(DEBUGTYPE_6, "Physics/HeightmapEditable.cpp", 90, __FUNCTION__)
+        switch (m_bitResolution)
+        {
+        case 8:
+            static_cast<unsigned char*>(m_heightData)[i] = static_cast<unsigned char>(height);
+            break;
+        case 16:
+            static_cast<unsigned short*>(m_heightData)[i] = static_cast<unsigned short>(height);
+            break;
+        default:
+            Debug(DEBUGTYPE_6, "Physics/HeightmapEditable.cpp", 90, "")
                 << "Heightmap bit depth of " << m_bitResolution << " is not supported.";
+            break;
+        }
         m_editBuffer[i] = 0;
     }
     createQuadTree(m_sizeX);
@@ -190,11 +186,11 @@ bool HeightmapEditable::createHeightData(int height)
  
  
 bool HeightmapEditable::createMaterialData(int material)
-/* RECON: different 33:21898 */ {
+{
     if (m_materialData)
         delete[] m_materialData;
 
-    const unsigned int bytes = m_materialScale * m_sizeX * m_sizeZ;
+    const unsigned int bytes = m_sizeX * m_sizeZ * m_materialScale;
     m_materialData = new unsigned char[bytes];
     memset(m_materialData, material, bytes);
     return true;

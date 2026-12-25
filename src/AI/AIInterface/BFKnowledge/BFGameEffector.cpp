@@ -96,7 +96,7 @@ int BFGameEffector::terminatePlayer(IAIPlayer* player)
  
  
 int BFGameEffector::addBot(int& a, int& b, std::string& name)
-/* RECON: different 33:16557 */ {
+/* RECON: unverified 33:16557 */ {
     if (name.empty())
     {
         const IAISettings* const settings =
@@ -122,7 +122,6 @@ int BFGameEffector::addBot(int& a, int& b, std::string& name)
     }
 
     a = -1;
-    return 0;
 }
 
  
@@ -139,7 +138,9 @@ void BFGameEffector::forceSpawnBot(IAIPlayer* player, const Vec3& position, cons
 /* RECON: different 33:37977 */ {
     if (!settings->boolGet(std::string("GSIsServer"), false))
         return;
-    std::pair<Vec3, Vec3> at(position, rotation);
+    std::pair<Vec3, Vec3> at;
+    at.first = position;
+    at.second = rotation;
     static_cast<ServerGameLogic*>(gameLogic)->spawnPlayer(player->getPlayer(), &at);
 }
 

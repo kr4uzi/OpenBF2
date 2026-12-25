@@ -1,0 +1,9 @@
+{
+  "edits": [
+    {
+      "new": "\tSBEngineCleanup(&sb->engine);\n\tgsifree(sb);\n",
+      "old": "\tSBEngineCleanup(&sb->engine);\n    NNFreeNegotiateList();\n\tgsifree(sb);\n"
+    }
+  ],
+  "version": 1
+}

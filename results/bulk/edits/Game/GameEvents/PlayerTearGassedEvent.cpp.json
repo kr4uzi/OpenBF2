@@ -1,0 +1,13 @@
+{
+  "edits": [
+    {
+      "new": "int GEPlayerTearGassedEvent = 65;\n",
+      "old": "namespace {\n \nconst int GEPlayerTearGassedEvent = 65;\n}  \n"
+    },
+    {
+      "new": "    stream->readBits(&m_field18, 32);\n\n    if (stream->hasError())\n    {\n        stream->clearError();\n        return false;\n    }\n    return true;\n}\n\nbool PlayerTearGassedEvent::serialize(io::BitStream* stream)\n",
+      "old": "    stream->readBits(&m_field18, 32);\n\n    if (!stream->hasError())\n        return true;\n    stream->clearError();\n    return false;\n}\n\nbool PlayerTearGassedEvent::serialize(io::BitStream* stream)\n"
+    }
+  ],
+  "version": 1
+}

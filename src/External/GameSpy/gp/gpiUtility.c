@@ -68,7 +68,7 @@ gpiCheckForError(
 		
 		// Get the error string.
 		////////////////////////
-		if(!gpiValueForKey(input, "\\errmsg\\", iconnection->errorString, sizeof(iconnection->errorString)))
+		if(!gpiValueForKey(input, "\\errmsg\\", iconnection->errorString, GP_ERROR_STRING_LEN))
 			iconnection->errorString[0] = '\0';
 
 #ifdef GSI_UNICODE
@@ -170,7 +170,7 @@ gpiValueForKey(
 	// Find the key.
 	////////////////
 	start = strstr(command, key);
-	if(start == NULL)
+	if(!start)
 		return GPIFalse;
 
 	// Get to the start of the value.
@@ -179,11 +179,8 @@ gpiValueForKey(
 
 	// Copy in the value.
 	/////////////////////
-	len--;
-	for(i = 0 ; (i < len) && ((c = start[i]) != '\0') && (c != delimiter) ; i++)
-	{
+	for(i = 0 ; (i < (len - 1)) && ((c = start[i]) != '\0') && (c != delimiter) ; i++)
 		value[i] = c;
-	}
 	value[i] = '\0';
 
 	return GPITrue;
@@ -200,6 +197,7 @@ gpiValueForKeyAlloc(
 	char c;
 	char * value;
 	int len;
+	int i;
 
 	// Check for NULL.
 	//////////////////
@@ -222,18 +220,21 @@ gpiValueForKeyAlloc(
 
 	// Find the key length.
 	///////////////////////
-	for(len = 0 ; ((c = start[len]) != '\0') && (c != delimiter) ; len++)  { };
+	for(i = 0 ; ((c = start[i]) != '\0') && (c != delimiter) ; i++)
+		len = i + 1;
+	if(i == 0)
+		len = 0;
 
 	// Allocate the value.
 	//////////////////////
-	value = (char *)gsimalloc((unsigned int)len + 1);
+	value = (char *)gsimalloc((unsigned int)i + 1);
 	if(!value)
 		return NULL;
 
 	// Copy in the value.
 	/////////////////////
 	memcpy(value, start, (unsigned int)len);
-	value[len] = '\0';
+	value[i] = '\0';
 
 	return value;
 }

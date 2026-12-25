@@ -3,6 +3,18 @@
     {
       "new": "    int remaining = m_refCount; --remaining; m_refCount = remaining;\n",
       "old": "    const int remaining = --m_refCount;\n"
+    },
+    {
+      "new": "#include <set>\nnamespace dice { namespace hfe {\nnamespace python {\ntemplate <class A, class B, class C>\nPyRef buildArgs(const A& a, const B& b, const C& c);\n}\n",
+      "old": "#include <set>\nnamespace dice { namespace hfe {\n"
+    },
+    {
+      "new": "    {\n        world::IPlayer* player = world::playerManager->getPlayerFromProfileId(m_profileId);\n        int success = 0;\n        python::PyRef args = python::buildArgs<int, world::IPlayer*, std::string>(success, player, error);\n        python::pythonHost()->handleEvent(static_cast<ScriptEvent>(18), args.get());\n    }\n    if (m_asynchronous)\n",
+      "old": "    world::IPlayer* player = world::playerManager->getPlayerFromProfileId(m_profileId);\n    python::PyRef args = python::buildArgs(0, player, error);\n    python::pythonHost()->handleEvent(static_cast<ScriptEvent>(18), args.get());\n    if (m_asynchronous)\n"
+    },
+    {
+      "new": "    int i;\n    for (i = 0; i < 14; ++i)\n    {\n        kits[0][unlockKits[i]] = 0;\n        kits[1][unlockKits[i]] = 0;\n    }\n    for (i = 0; i < 14; ++i)\n",
+      "old": "    for (int i = 0; i < 14; ++i)\n    {\n        kits[0][unlockKits[i]] = 0;\n        kits[1][unlockKits[i]] = 0;\n    }\n    for (int i = 0; i < 14; ++i)\n"
     }
   ],
   "version": 1

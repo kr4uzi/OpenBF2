@@ -149,19 +149,20 @@ bool SingleFireComp::preUpdate()
     if (FireComp::preUpdate())
         return true;
 
-    if (!m_waitingForFireLaunchDelay)
-        return false;
-
-    const unsigned int completesAt =
-        m_fireLaunchDelayStartedAtTick
-        + static_cast<unsigned int>(m_singleFireTemplate->getFireLaunchDelayInTicks());
-    if (completesAt >= static_cast<unsigned int>(WorldPref::getTickCount()))
-        return false;
-
-    m_fireLaunchDelayPending = false;
-    m_waitingForFireLaunchDelay = false;
-    setFireState(static_cast<FireState>(4));
-    return true;
+    if (m_waitingForFireLaunchDelay)
+    {
+        const unsigned int startedAt = m_fireLaunchDelayStartedAtTick;
+        const unsigned int completesAt = startedAt
+            + static_cast<unsigned int>(m_singleFireTemplate->getFireLaunchDelayInTicks());
+        if (completesAt < static_cast<unsigned int>(WorldPref::getTickCount()))
+        {
+            m_fireLaunchDelayPending = false;
+            m_waitingForFireLaunchDelay = false;
+            setFireState(static_cast<FireState>(4));
+            return true;
+        }
+    }
+    return false;
 }
 
  
@@ -332,7 +333,7 @@ void SingleFireComp::handleTimeEventAction(const WEventStruct& event)
 }
 
 bool SingleFireComp::requestFire(bool first, bool second)
-/* RECON: different 33:48443 */ {
+{
     bool accepted = FireComp::requestFire(first, second);
 
     if (m_singleFireTemplate->getOnlyFireWhenProne())
@@ -388,7 +389,11 @@ void SingleFireComp::enable()
     m_dropWeaponFxPending = false;
     disableTimeEvents();
 
-    WEventStruct event = { WAShow, WTReload, 0.0f, 0 };
+    WEventStruct event;
+    event.action = WAShow;
+    event.trigger = WTReload;
+    event.seconds = 0.0f;
+    event.ticks = 0;
     handleTimeEventAction(event);
 }
 
@@ -396,25 +401,19 @@ int SingleFireComp::fire(bool, int)
 /* RECON: different 33:62727 */ {
     m_signalFire = false;
     m_signalComplete = false;
-    m_firedProjectiles.clear();
+    m_firedProjectiles.erase(m_firedProjectiles.begin(), m_firedProjectiles.end());
 
-    bool startDelay = m_fireStartDelay;
-    if (m_fireLaunchDelayPending)
+    if (m_fireLaunchDelayPending && !m_fireStartDelay && m_sequenceNumber == 0
+        && m_singleFireTemplate->getFireStartDelay().value != 0.0f)
     {
-        if (startDelay)
-            return false;
-
-        if (m_sequenceNumber == 0 && m_template->getFireStartDelay().value != 0.0f)
-        {
-            m_fireStartDelay = true;
-            m_fireAtTick = static_cast<unsigned int>(WorldPref::getTickCount());
-            m_fireStartDelayTicks = static_cast<unsigned int>(getFireStartDelayInTicks());
-            setFireState(static_cast<FireState>(1));
-            return false;
-        }
+        m_fireStartDelay = true;
+        m_fireAtTick = static_cast<unsigned int>(WorldPref::getTickCount());
+        m_fireStartDelayTicks = static_cast<unsigned int>(getFireStartDelayInTicks());
+        setFireState(static_cast<FireState>(1));
+        return false;
     }
 
-    if (startDelay)
+    if (m_fireStartDelay)
         return false;
 
     m_fireStartDelay = false;
@@ -436,8 +435,9 @@ int SingleFireComp::fire(bool, int)
 
     m_fireAtTick = static_cast<unsigned int>(WorldPref::getTickCount());
     enableTimeEvents(WTPostFire);
-    m_fireCompleteAtTick =
-        m_fireAtTick + static_cast<unsigned int>(m_singleFireTemplate->getTimePerRound());
+    const unsigned int fireAtTick = m_fireAtTick;
+    m_fireCompleteAtTick = fireAtTick
+        + static_cast<unsigned int>(m_singleFireTemplate->getTimePerRound());
     setFireState(static_cast<FireState>(4));
     launchProjectile(-1);
     return m_singleFireTemplate->getFireLaunchDelayInTicks() == 0;
@@ -461,7 +461,7 @@ void SingleFireComp::disableTimeEvents()
 }
 
 void SingleFireComp::fireComplete(unsigned int tick)
-/* RECON: different 33:25171 */ {
+{
     firearm()->getPlayer();
     FireComp::fireComplete(tick);
     fireCompleteUpdateStates();
@@ -500,15 +500,19 @@ void SingleFireComp::fireStop(bool value)
 }
 
 bool SingleFireComp::busy()
-/* RECON: different 33:13150 */ {
+{
     return static_cast<int>(getFireState()) > 1;
 }
 
 bool SingleFireComp::isFireLaunchDelay() const
 /* RECON: different 33:18134 */ {
-    return static_cast<int>(getFireState()) <= 2
-        && !m_waitingForFireLaunchDelay
-        && m_singleFireTemplate->getFireLaunchDelayInTicks() != 0;
+    bool result = false;
+    if (static_cast<int>(getFireState()) <= 2 && !m_waitingForFireLaunchDelay)
+    {
+        if (m_singleFireTemplate->getFireLaunchDelayInTicks() != 0)
+            result = true;
+    }
+    return result;
 }
 
  

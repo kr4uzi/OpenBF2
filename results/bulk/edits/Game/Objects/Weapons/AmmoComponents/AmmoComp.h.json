@@ -1,0 +1,17 @@
+{
+  "edits": [
+    {
+      "new": "    virtual bool shouldReload() const;\n    virtual float refillPercent(float percent, bool testOnly);\n",
+      "old": "    virtual bool shouldReload() const;\n    virtual bool needsReload() const;\n    virtual float refillPercent(float percent, bool testOnly);\n"
+    },
+    {
+      "new": "    virtual bool getBulletInChamber() const;\n    virtual float getReloadTime() const;\n    virtual int getMag0Size() const;\n    virtual ReloadState getReloadState() const;\n    virtual bool getIsReloading() const;\n    virtual int getMagSize() const;\n    virtual int getMaxNrOfMags() const;\n    virtual bool getAutoReload() const;\n    virtual int getMagVectorSize() const;\n    virtual bool needsReload() const;\n    virtual std::vector<int>* getAmmo();\n",
+      "old": "    virtual bool getBulletInChamber() const;\n    virtual bool getIsReloading() const;\n    virtual float getReloadTime() const;\n    virtual ReloadState getReloadState() const;\n    virtual int getMagSize() const;\n    virtual int getMaxNrOfMags() const;\n    virtual bool getAutoReload() const;\n    virtual int getMagVectorSize() const;\n    virtual int getMag0Size() const;\n    virtual std::vector<int>* getAmmo();\n"
+    },
+    {
+      "new": "    virtual ~IWeaponAmmoComp() {}\n",
+      "old": "    virtual ~IWeaponAmmoComp();\n"
+    }
+  ],
+  "version": 1
+}

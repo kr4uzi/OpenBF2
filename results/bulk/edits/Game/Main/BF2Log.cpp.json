@@ -1,0 +1,17 @@
+{
+  "edits": [
+    {
+      "new": "static bool sStoreCaption = false;\nnamespace {\nstd::set<std::string> g_supressions;\n}\n",
+      "old": "static bool sStoreCaption = false;\nstatic std::set<std::string> sStoredCaptions;\n"
+    },
+    {
+      "new": "                g_supressions.insert(caption.str());\n",
+      "old": "                sStoredCaptions.insert(caption.str());\n"
+    },
+    {
+      "new": "bool BF2Log::initLogFiles(const std::string&  )\n{\n    char buffer[368];\n    (void)buffer;\n    return true;\n",
+      "old": "bool BF2Log::initLogFiles(const std::string&  )\n{\n    return true;\n"
+    }
+  ],
+  "version": 1
+}

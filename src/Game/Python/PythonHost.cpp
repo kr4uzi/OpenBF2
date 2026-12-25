@@ -702,7 +702,7 @@ int PythonComp::getRef()
 
  
 int PythonComp::release()
-/* RECON: different 33:62871 */ {
+{
     int remaining = m_refCount; --remaining; m_refCount = remaining;
 
     if (remaining == 0)
@@ -2624,7 +2624,7 @@ bool PCOPredicator::predicate(world::IObject* object)
 
     std::list<world::IPlayer*> players;
     getAllPlayers(object, players);
-    return !players.empty();                  
+    return players.size() != 0;
 }
 
 unsigned int PCOPredicator::getFlags() const          { return 0; }

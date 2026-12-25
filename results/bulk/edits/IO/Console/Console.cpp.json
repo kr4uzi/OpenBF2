@@ -1,0 +1,61 @@
+{
+  "edits": [
+    {
+      "new": "",
+      "old": "    const auto captureResult = [&](int& count, const std::string* raw, std::string& destination) {\n        for (int i = 0; i < count; ++i)\n        {\n            if (raw[i] != \"->\")\n                continue;\n            if (count < i + 2)\n            {\n                result = \"Result capture needs a destination\";\n                return false;\n            }\n            if (count > i + 3)\n            {\n                result = \"Too many tokens after result capture\";\n                return false;\n            }\n            if (compareIgnoreCase(raw[i + 1].c_str(), \"v_\", 2) != 0)\n            {\n                result = \"Result destination must begin with v_\";\n                return false;\n            }\n            destination = raw[i + 1];\n            count = i;\n            break;\n        }\n        return true;\n    };\n    const auto storeResult = [&](const std::string& destination) {\n         \n        if (!destination.empty() && !setVariable(destination, result))\n            addVariable(destination, result);\n    };\n\n"
+    },
+    {
+      "new": "",
+      "old": "    bool extracted = false;\n     \n     \n    const auto extractArguments = [&]() {\n        if (!extracted)\n        {\n            const bool declaration = compareIgnoreCase(kw, \"var\") == 0 ||\n                compareIgnoreCase(kw, \"const\") == 0;\n            count = getArgs(kin, args, raw, 13, result,\n                (declaration ? 1 : 0) + (m_currentLevel->m_unknown18 ? 10 : 0));\n            extracted = true;\n        }\n        return count >= 0;\n    };\n"
+    },
+    {
+      "new": "        {\n            const bool declaration = compareIgnoreCase(kw, \"var\") == 0 ||\n                compareIgnoreCase(kw, \"const\") == 0;\n            count = getArgs(kin, args, raw, 13, result,\n                (declaration ? 1 : 0) + (m_currentLevel->m_unknown18 ? 10 : 0));\n        }\n        if (count < 0)\n            return 2;\n",
+      "old": "        if (!extractArguments())\n            return 2;\n"
+    },
+    {
+      "new": "            std::string destination;\n            for (int i = 0; i < count; ++i)\n            {\n                if (raw[i] != \"->\")\n                    continue;\n                if (count < i + 2)\n                {\n                    result = \"Result capture needs a destination\";\n                    return 2;\n                }\n                if (count > i + 3)\n                {\n                    result = \"Too many tokens after result capture\";\n                    return 2;\n                }\n                if (compareIgnoreCase(raw[i + 1].c_str(), \"v_\", 2) != 0)\n                {\n                    result = \"Result destination must begin with v_\";\n                    return 2;\n                }\n                destination = raw[i + 1];\n                count = i;\n                break;\n            }\n            if (m_currentLevel->m_beginNoExecutionDepth > 0)\n                return 1;\n",
+      "old": "            std::string destination;\n            if (!captureResult(count, raw, destination))\n                return 2;\n            if (m_currentLevel->m_beginNoExecutionDepth > 0)\n                return 1;\n"
+    },
+    {
+      "new": "            if (!destination.empty() && !setVariable(destination, result))\n                addVariable(destination, result);\n            return destination.empty() ? 3 : 0;\n",
+      "old": "            storeResult(destination);\n            return destination.empty() ? 3 : 0;\n"
+    },
+    {
+      "new": "            for (int i = 0; i < count; ++i)\n            {\n                if (raw[i] != \"->\")\n                    continue;\n                if (count < i + 2)\n                {\n                    result = \"Result capture needs a destination\";\n                    return 2;\n                }\n                if (count > i + 3)\n                {\n                    result = \"Too many tokens after result capture\";\n                    return 2;\n                }\n                if (compareIgnoreCase(raw[i + 1].c_str(), \"v_\", 2) != 0)\n                {\n                    result = \"Result destination must begin with v_\";\n                    return 2;\n                }\n                destination = raw[i + 1];\n                count = i;\n                break;\n            }\n",
+      "old": "            if (!captureResult(count, raw, destination)) return 2;\n"
+    },
+    {
+      "new": "            if (!ok) return 2;\n            if (!destination.empty() && !setVariable(destination, result))\n                addVariable(destination, result);\n",
+      "old": "            if (!ok) return 2;\n            storeResult(destination);\n"
+    },
+    {
+      "new": "                for (int i = 0; i < argc; ++i)\n                {\n                    if (raw[i] != \"->\")\n                        continue;\n                    if (argc < i + 2)\n                    {\n                        result = \"Result capture needs a destination\";\n                        return 2;\n                    }\n                    if (argc > i + 3)\n                    {\n                        result = \"Too many tokens after result capture\";\n                        return 2;\n                    }\n                    if (compareIgnoreCase(raw[i + 1].c_str(), \"v_\", 2) != 0)\n                    {\n                        result = \"Result destination must begin with v_\";\n                        return 2;\n                    }\n                    destination = raw[i + 1];\n                    argc = i;\n                    break;\n                }\n",
+      "old": "                if (!captureResult(argc, raw, destination))\n                    return 2;\n"
+    },
+    {
+      "new": "                if (!destination.empty() && !setVariable(destination, result))\n                    addVariable(destination, result);\n                return 0;\n",
+      "old": "                storeResult(destination);\n                return 0;\n"
+    },
+    {
+      "new": "    m_executing   = false;\n    m_ifOpen      = false;\n    m_elseSeen    = false;\n    m_branchTaken = false;\n",
+      "old": "    m_executing   = false;\n    m_branchTaken = false;\n    m_ifOpen      = false;\n    m_elseSeen    = false;\n"
+    },
+    {
+      "new": "    while (m_lines.size() > (unsigned int)m_maxHistorySize)\n",
+      "old": "    while (static_cast<int>(m_lines.size()) > m_maxHistorySize)\n"
+    },
+    {
+      "new": "    const int total = static_cast<int>(m_lines.size());\n    int scrollOffset = 0;\n\n     \n    std::string currentLine = m_prompt;\n\n    int count        = total;\n\n    if (total > rows - 1)\n    {\n        count        = rows - 1;\n        scrollOffset = total - count - m_scrollPage * m_scrollPageSize;\n",
+      "old": "    const int total = static_cast<int>(m_lines.size());\n\n     \n    std::string currentLine = m_prompt;\n\n    int scrollOffset = 0;\n    int count        = total;\n\n    if (total > rows - 1)\n    {\n        count        = rows - 1;\n        scrollOffset = total - (rows - 1) - m_scrollPageSize * m_scrollPage;\n"
+    },
+    {
+      "new": "    while (m_commandHistory.size() > static_cast<unsigned int>(m_maxHistorySize))\n",
+      "old": "    while (static_cast<int>(m_commandHistory.size()) > m_maxHistorySize)\n"
+    },
+    {
+      "new": "    int scrollOffset = 0;\n    const int total = static_cast<int>(m_lines.size());\n",
+      "old": "    const int total = static_cast<int>(m_lines.size());\n    int scrollOffset = 0;\n"
+    }
+  ],
+  "version": 1
+}

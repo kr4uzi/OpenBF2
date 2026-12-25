@@ -125,7 +125,7 @@ InputManager::InputManager()
  
  
 InputManager::~InputManager()
-/* RECON: different 33:13989 33:34290 33:44741 */ {
+{
      
      
      
@@ -195,10 +195,8 @@ bool InputManager::shutdown()
  
 bool InputManager::setHasFocus(bool hasFocus, unsigned int deviceMask)
 /* RECON: different 33:24242 */ {
-    if (hasFocus)
-        return deviceManager()->activateDevices(deviceMask);         
-
-    return deviceManager()->deActivateDevices(deviceMask);           
+    return hasFocus ? deviceManager()->activateDevices(deviceMask)
+                    : deviceManager()->deActivateDevices(deviceMask);
 }
 
  
@@ -345,13 +343,13 @@ void InputManager::update(int tick, float deltaTime)
  
 
 bool InputManager::registerInputFilter(IInputFilter* filter)
-/* RECON: different 33:64505 */ {
+{
     if (filter == 0)
         return false;
 
     InputFilterNode* node = new InputFilterNode;
-    node->filter = filter;
     node->next = 0;
+    node->filter = filter;
 
     if (m_filterHead == 0)
     {
@@ -440,7 +438,7 @@ PlayerInput* InputManager::getNewPlayerInputSample()
 GameInput* InputManager::getNewGameInputSample()
 /* RECON: different 33:67959 */ {
     if (m_gameSamples == 0)
-        Debug(DebugTypeError, "IO/Input/InputManager.cpp", 247, "") << "no buffer";
+        Debug(DebugTypeError, "IO/Input/InputManager.cpp", 247) << "no buffer";
 
     GameInput* sample = &m_gameSamples[m_nextUnread % m_maxEntries];
     InputFilterNode* node = m_filterHead;

@@ -36,7 +36,7 @@ extern IBase* heightmapCluster;
 
  
  
-int ambientEffectAreaNextId = 0;
+int areaId = 0;
 
  
 AmbientEffectAreaManager* AmbientEffectAreaManager::m_instance = 0;
@@ -61,15 +61,16 @@ void AmbientEffectAreaManager::removeAll()
 /* RECON: different 33:31634 */ {
     m_areas.clear();
     m_areasById.clear();
-    ambientEffectAreaNextId = 0;
+    areaId = 0;
 }
 
  
  
 void AmbientEffectAreaManager::addAmbientEffectArea(AmbientEffectArea* area)
-/* RECON: different 33:19793 */ {
+{
     m_areas.insert(area);
-    m_areasById[area->m_id] = area;
+    int id = area->m_id;
+    m_areasById[id] = area;
 }
 
  
@@ -77,15 +78,16 @@ void AmbientEffectAreaManager::addAmbientEffectArea(AmbientEffectArea* area)
  
  
 void AmbientEffectAreaManager::removeAmbientEffectArea(AmbientEffectArea* area)
-/* RECON: different 33:55254 */ {
+{
     m_areas.erase(m_areas.find(area));
     typedef std::map<int, AmbientEffectArea*>::iterator AreaIterator;
     std::list<AreaIterator> remove;
-    for (AreaIterator it = m_areasById.begin(); it != m_areasById.end(); ++it)
+    AreaIterator it = AreaIterator();
+    for (it = m_areasById.begin(); it != m_areasById.end(); it++)
         if (it->second == area)
             remove.push_back(it);
-    for (std::list<AreaIterator>::iterator it = remove.begin(); it != remove.end(); ++it)
-        m_areasById.erase(*it);
+    for (std::list<AreaIterator>::iterator rit = remove.begin(); rit != remove.end(); rit++)
+        m_areasById.erase(*rit);
 }
 
  
@@ -111,16 +113,9 @@ AmbientEffectArea* AmbientEffectAreaManager::getAreaFromId(int id)
  
  
 AmbientEffectAreaTemplate::AmbientEffectAreaTemplate()
-/* RECON: different 33:28944 33:52596 */ {
-    m_refCount = 1;                                   
-    m_radius = 0.0f;                                  
-    m_triggerId = -1;                                 
-    m_playAtEventPosition = false;                    
-    m_numNetworkedEffects = 0;                        
-     
-     
-    m_projectOnHeightmap = true;                      
-    m_attachToEventObject = true;                     
+    : m_refCount(1), m_radius(0.0f), m_triggerId(-1), m_playAtEventPosition(false),
+      m_numNetworkedEffects(0), m_projectOnHeightmap(true), m_attachToEventObject(true)
+/* RECON: different 33:28944 */ {
 }
 
  
@@ -238,15 +233,10 @@ double ambientLifetimeSample(const RandomDistribution& distribution)
  
  
 AmbientEffectArea::AmbientEffectArea(const AmbientEffectAreaTemplate* objectTemplate)
-    : Bundle(objectTemplate)
+    : Bundle(objectTemplate), m_refCount(1), m_template(objectTemplate),
+      m_lastRandom(0x759DC150), m_effectContainer(0), m_effectTemplate(0)
 /* RECON: different 33:21692 33:67868 */ {
-    m_refCount = 1;                                   
-    m_template = objectTemplate;                      
-     
-    m_lastRandom = 0x759DC150;                        
-    m_effectContainer = 0;                            
-    m_effectTemplate = 0;                             
-    m_id = ambientEffectAreaNextId++;                 
+    m_id = areaId++;                 
 
      
      
@@ -316,9 +306,9 @@ AmbientEffectArea::~AmbientEffectArea()
             effect->destroy(true);
     }
     m_effects.clear();
-    if (ambientEffectAreaManager)
-        ambientEffectAreaManager->removeAmbientEffectArea(this);
-    m_effects.clear();
+    AmbientEffectAreaManager* manager = AmbientEffectAreaManager::m_instance;
+    if (manager)
+        manager->removeAmbientEffectArea(this);
 }
 
  
@@ -344,10 +334,11 @@ void* AmbientEffectArea::queryInterface(unsigned int iid) const
  
  
 void AmbientEffectArea::init()
-/* RECON: different 33:28470 */ {
+/* RECON: unverified 33:28470 */ {
     Bundle::init();
-    if (ambientEffectAreaManager)
-        ambientEffectAreaManager->addAmbientEffectArea(this);
+    AmbientEffectAreaManager* manager = AmbientEffectAreaManager::m_instance;
+    if (manager)
+        manager->addAmbientEffectArea(this);
 }
 
  

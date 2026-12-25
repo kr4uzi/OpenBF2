@@ -21,6 +21,10 @@
 #include <list>
 #include <string>
 
+namespace {
+    float* g_demo_useSlomoCam = dice::hfe::Vars::getFloat("demo-slomo-cam", 0);
+}
+
 namespace dice {
 namespace hfe {
 
@@ -50,11 +54,6 @@ struct TimeDemoStats
 };
 
  
-namespace {
-     
-     
-    float* g_demo_useSlomoCam = Vars::getFloat("demo-slomo-cam", 0);
-}
  
  
 static bool g_hudFrameSeen = false;                                      
@@ -74,7 +73,7 @@ Demo::~Demo()
 }
 
 bool Demo::playDemo(IGameClient* client, const DemoConfig& config)
-/* RECON: different 33:55435 */ {
+{
     killDemoRecorder();
     tickCalculator = new TickCalculator(10, 30.0f);          
     demoRecorder   = new DemoRecorder(config);               
@@ -87,14 +86,15 @@ bool Demo::playDemo(IGameClient* client, const DemoConfig& config)
     }
     if (demoRecorder->demoConfig.timeDemo)                   
     {
-        timeDemoStats = new TimeDemoStats;                   
-        timeDemoStats->frameCount     = -10;                 
-        timeDemoStats->totalTime      = 0.0;
-        timeDemoStats->shortestTime   = 1.7976931348623157e308;      
-        timeDemoStats->shortestFrame  = 0;
-        timeDemoStats->longestTime    = -1.0;                
-        timeDemoStats->longestFrame   = 0;
-        timeDemoStats->frameStartTime = 0.0;
+        TimeDemoStats* stats = new TimeDemoStats;
+        stats->frameCount     = -10;
+        stats->totalTime      = 0.0;
+        stats->shortestTime   = 1.7976931348623157e308;
+        stats->shortestFrame  = 0;
+        stats->longestTime    = -1.0;
+        stats->longestFrame   = 0;
+        stats->frameStartTime = 0.0;
+        timeDemoStats = stats;
     }
     isPlayback = true;                                       
      
@@ -296,9 +296,7 @@ void Demo::visualUpdate(float a, float b, float c, int useSlomo)
         && (demoRecorder->isRenderingToFile()
             || (demoRecorder && demoRecorder->isOpenForPlayback())))     
     {
-        if (*g_demo_useSlomoCam <= 0.0f || !useSlomo)
-            a = b;
-        demoRecorder->demoVisualUpdate(a, c);
+        demoRecorder->demoVisualUpdate((*g_demo_useSlomoCam > 0.0f && useSlomo) ? a : b, c);
     }
 }
 

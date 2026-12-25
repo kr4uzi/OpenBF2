@@ -17,11 +17,11 @@ Vote::Vote()
     , m_endTime(-1.0f)
     , m_minOption(0)
     , m_maxOption(1)
-    , m_majority(0.6666667f)
+    , m_majority(0.666666f)
     , m_voteItem(0)
     , m_issuer(0)
     , m_type(VTMap)
-/* RECON: different 33:55785 33:61367 */ {
+{
 }
 
  
@@ -56,10 +56,10 @@ void Vote::update(float)
  
  
 bool Vote::layVote(int playerId, int option)
-/* RECON: different 33:13954 */ {
+{
     if (!m_inProgress || option > m_maxOption || option < m_minOption)
         return false;
-    m_playerVotes.insert(std::pair<const int, int>(playerId, option));
+    m_playerVotes.insert(std::make_pair(playerId, option));
     m_countsValid = false;
     return true;
 }

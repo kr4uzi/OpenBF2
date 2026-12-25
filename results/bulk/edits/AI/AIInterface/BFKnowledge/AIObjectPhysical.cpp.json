@@ -1,0 +1,9 @@
+{
+  "edits": [
+    {
+      "new": "    out.push_back(Vec2(x, z));\n",
+      "old": "    out.push_back(Vec2{ x, z });\n"
+    }
+  ],
+  "version": 1
+}

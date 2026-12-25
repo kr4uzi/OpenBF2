@@ -28,7 +28,7 @@ IBase* DestroyableWindowsBundleNetworkable::create(unsigned int iid, IBase* oute
 }
  
 DestroyableWindowsBundleNetworkable::~DestroyableWindowsBundleNetworkable()
-/* RECON: different 33:18600 33:29962 33:50331 */ {
+{
     if (m_baselines) { delete[] m_baselines; m_baselines = 0; }
 }
 void DestroyableWindowsBundleNetworkable::addRef() { ++m_refCount; }

@@ -3,6 +3,10 @@
     {
       "new": "    int r = m_refCount; --r; m_refCount = r;\n",
       "old": "    const int r = --m_refCount;\n"
+    },
+    {
+      "new": "    static const std::vector<world::IObject*> dummy;\n",
+      "old": "    static std::vector<world::IObject*> dummy;\n"
     }
   ],
   "version": 1

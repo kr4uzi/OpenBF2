@@ -1,0 +1,29 @@
+{
+  "edits": [
+    {
+      "new": "    return std::sqrt(speed.x * speed.x + speed.y * speed.y + speed.z * speed.z);\n",
+      "old": "    return static_cast<float>(std::sqrt(static_cast<double>(speed.x) * speed.x +\n                                        static_cast<double>(speed.y) * speed.y +\n                                        static_cast<double>(speed.z) * speed.z));\n"
+    },
+    {
+      "new": "    IAIObject* result = 0;\n    if (passing)\n    {\n        world::IObject* const sector = passing->getSector();\n        if (sector)\n            result = static_cast<IAIObject*>(sector->getAIComponent());\n    }\n    return result;\n",
+      "old": "    if (passing)\n    {\n        world::IObject* const sector = passing->getSector();                         \n        if (sector)\n            return static_cast<IAIObject*>(sector->getAIComponent());\n    }\n    return 0;\n"
+    },
+    {
+      "new": "    float speed = std::sqrt(velocity.x * velocity.x + velocity.y * velocity.y +\n                            velocity.z * velocity.z);\n    float maxSpeed = m_template->m_maxSpeed;\n    if (speed >= maxSpeed)\n        return m_template->m_soundSphereRadius2;\n    float ratio = speed / maxSpeed;\n    return ratio * m_template->m_soundSphereRadius2 +\n           (1.0f - ratio) * m_template->m_soundSphereRadius1;\n",
+      "old": "    const double speed = std::sqrt((static_cast<double>(velocity.x) * velocity.x +\n                                    static_cast<double>(velocity.y) * velocity.y) +\n                                   static_cast<double>(velocity.z) * velocity.z);\n    const double maxSpeed = m_template->m_maxSpeed;\n    if (!(speed >= maxSpeed))\n    {\n        const double ratio = speed / maxSpeed;\n        return static_cast<float>(ratio * m_template->m_soundSphereRadius2 +\n                                  (1.0 - ratio) * m_template->m_soundSphereRadius1);\n    }\n    return m_template->m_soundSphereRadius2;\n"
+    },
+    {
+      "new": "    return ratio * m_template->m_soundSphereRadius2 +\n           (1.0 - ratio) * m_template->m_soundSphereRadius1;\n",
+      "old": "    return ratio * m_template->m_soundSphereRadius2 +\n           (1.0f - ratio) * m_template->m_soundSphereRadius1;\n"
+    },
+    {
+      "new": "    : IAIObjectMobile(object), m_unknown08(),\n      m_template(aiTemplate), m_worldObject(object->getObject())\n",
+      "old": "    : IAIObjectMobile(object), m_unknown08(0), m_unknown0C(0), m_unknown10(0),\n      m_template(aiTemplate), m_worldObject(object->getObject())\n"
+    },
+    {
+      "new": "    return (1.0f - ratio) * m_template->m_soundSphereRadius1 +\n           ratio * m_template->m_soundSphereRadius2;\n",
+      "old": "    return ratio * m_template->m_soundSphereRadius2 +\n           (1.0 - ratio) * m_template->m_soundSphereRadius1;\n"
+    }
+  ],
+  "version": 1
+}

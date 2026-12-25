@@ -7,6 +7,14 @@
     {
       "new": "#line 314\nGPResult\ngpiProcessOperation(\n",
       "old": "GPResult\ngpiProcessOperation(\n"
+    },
+    {
+      "new": "\tGPResult result = GP_NO_ERROR;\n\t// Check the operation type.\n\t////////////////////////////\n\tswitch(operation->type)\n\t{\n\tcase GPI_CONNECT:\n\t\tresult = gpiProcessConnect(connection, operation, input);\n\t\tbreak;\n\tcase GPI_NEW_PROFILE:\n\t\tresult = gpiProcessNewProfile(connection, operation, input);\n\t\tbreak;\n\tcase GPI_GET_INFO:\n\t\tresult = gpiProcessGetInfo(connection, operation, input);\n\t\tbreak;\n\tcase GPI_REGISTER_UNIQUENICK:\n\t\tresult = gpiProcessRegisterUniqueNick(connection, operation, input);\n\t\tbreak;\n\tcase GPI_DELETE_PROFILE:\n\t\tresult = gpiProcessDeleteProfle(connection, operation, input);\n\t\tbreak;\n\tdefault:\n\t\tassert(0);\n",
+      "old": "\tGPResult result = GP_NO_ERROR;\n\n\t// Check the operation type.\n\t////////////////////////////\n\tswitch(operation->type)\n\t{\n\tcase GPI_CONNECT:\n\t\tresult = gpiProcessConnect(connection, operation, input);\n\t\tbreak;\n\n\tcase GPI_NEW_PROFILE:\n\t\tresult = gpiProcessNewProfile(connection, operation, input);\n\t\tbreak;\n\t\n\tcase GPI_DELETE_PROFILE:\n\t\tresult = gpiProcessDeleteProfle(connection, operation, input);\n\t\tbreak;\n\n\tcase GPI_GET_INFO:\n\t\tresult = gpiProcessGetInfo(connection, operation, input);\n\t\tbreak;\n\n\tcase GPI_REGISTER_UNIQUENICK:\n\t\tresult = gpiProcessRegisterUniqueNick(connection, operation, input);\n\t\tbreak;\n\n\tcase GPI_REGISTER_CDKEY:\n\t\tresult = gpiProcessRegisterCdKey(connection, operation, input);\n\t\tbreak;\n\n\tdefault:\n\t\tgsDebugFormat(GSIDebugCat_GP, GSIDebugType_Misc, GSIDebugLevel_HotError,\n\t\t\t\"gpiProcessOperation was passed an operation with an invalid type (%d)\\n\", operation->type);\n\t\tassert(0);\n"
+    },
+    {
+      "new": "\tGPResult result = GP_NO_ERROR;\n\n\t// Check the operation type.\n",
+      "old": "\tGPResult result = GP_NO_ERROR;\n\t// Check the operation type.\n"
     }
   ],
   "version": 1

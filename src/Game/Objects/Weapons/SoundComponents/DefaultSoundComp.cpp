@@ -84,7 +84,7 @@ DefaultSoundComp::~DefaultSoundComp()
         if (m_sounds[i])
             m_sounds[i]->release();
     }
-    delete m_soundNode;
+    ::operator delete(m_soundNode);
 }
 
 void DefaultSoundComp::addRef() { ++m_refCount; }

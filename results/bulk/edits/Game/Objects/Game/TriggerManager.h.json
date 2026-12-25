@@ -1,0 +1,9 @@
+{
+  "edits": [
+    {
+      "new": "    virtual void handleEvent(EventCategory, unsigned int, EventNode*, void*);\n\n    static TriggerManager* m_instance;\n\nprivate:\n",
+      "old": "    virtual void handleEvent(EventCategory, unsigned int, EventNode*, void*);\n\nprivate:\n"
+    }
+  ],
+  "version": 1
+}

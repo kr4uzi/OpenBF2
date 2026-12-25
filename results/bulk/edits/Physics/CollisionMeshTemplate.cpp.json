@@ -83,6 +83,46 @@
     {
       "new": "    return response_arithmetic::load(Vec3(m[4] * v.y + m[0] * v.x + m[8] * v.z,\n                                          m[9] * v.z + (m[5] * v.y + m[1] * v.x),\n                                          v.z * m[10] + (v.y * m[6] + v.x * m[2])));\n",
       "old": "    return Vec3(m[4] * v.y + m[0] * v.x + m[8] * v.z,\n                m[9] * v.z + (m[5] * v.y + m[1] * v.x),\n                v.z * m[10] + (v.y * m[6] + v.x * m[2]));\n"
+    },
+    {
+      "new": "std::vector<Vec3> collisionIntersectFaces;\nstd::vector<Vec3> testedFaces;\n",
+      "old": "std::vector<Vec3> collisionTestedFaces;\nstd::vector<Vec3> collisionIntersectFaces;\n"
+    },
+    {
+      "new": "CollisionMeshTemplate::CollisionMeshTemplate()\n    : m_field10(0), m_materialIndex(0), m_materialCount(0), m_field1C(0)\n{\n    m_ownerTemplate = 0;\n",
+      "old": "CollisionMeshTemplate::CollisionMeshTemplate()\n{\n     \n    m_field10 = 0;\n    m_materialIndex = 0;\n    m_materialCount = 0;\n    m_field1C = 0;\n    m_ownerTemplate = 0;\n"
+    },
+    {
+      "new": "                reinterpret_cast<IBase*>(data->debugMesh)->release();\n                data->debugMesh = 0;\n                if (data->dwordB0)\n                    reinterpret_cast<IBase*>(data->dwordB0)->release();\n                data->dwordB0 = 0;\n                if (data->dwordB4)\n                    reinterpret_cast<IBase*>(data->dwordB4)->release();\n",
+      "old": "                releaseCollisionDebugGeometry(data->debugMesh);\n                data->debugMesh = 0;\n                if (data->dwordB0)\n                    releaseCollisionDebugGeometry(data->dwordB0);\n                data->dwordB0 = 0;\n                if (data->dwordB4)\n                    releaseCollisionDebugGeometry(data->dwordB4);\n"
+    },
+    {
+      "new": "    const CollisionGeom& g = m_lods[geom];\n    if (lod >= 0 && lod < static_cast<int>(g.lods.size()))\n        return g.lods[lod];\n    return 0;\n}\nCollisionLod* CollisionMeshTemplate::getValidLodRaw(int geom, int lod)\n",
+      "old": "    const CollisionGeom& g = m_lods[geom];\n    return (lod >= 0 && static_cast<unsigned int>(lod) < g.lods.size()) ? g.lods[lod] : 0;\n}\nCollisionLod* CollisionMeshTemplate::getValidLodRaw(int geom, int lod)\n"
+    },
+    {
+      "new": "    for (unsigned int i = 0; i < 3; ++i)\n        o[i] = l->faceAdjacency[3 * face + i];\n",
+      "old": "    for (int i = 0; i < 3; ++i)\n        o[i] = l->faceAdjacency[3 * face + i];\n"
+    },
+    {
+      "new": "    return &getValidLod(geom, lod)->vertices[0];\n",
+      "old": "    const CollisionLod* l = getValidLod(geom, lod);\n    return l->vertices.empty() ? 0 : &l->vertices[0];\n"
+    },
+    {
+      "new": "    return &getValidLod(geom, lod)->faces[0];\n",
+      "old": "    const CollisionLod* l = getValidLod(geom, lod);\n    return l->faces.empty() ? 0 : &l->faces[0];\n"
+    },
+    {
+      "new": "    return &getValidLod(geom, lod)->edgeIndices[0];\n",
+      "old": "    const CollisionLod* l = getValidLod(geom, lod);\n    return l->edgeIndices.empty() ? 0 : &l->edgeIndices[0];\n"
+    },
+    {
+      "new": "    const CollisionGeom& g = m_lods[geom];\n    if (lod < 0 || lod >= static_cast<int>(g.lods.size()))\n        return 0;\n    return g.lods[lod];\n",
+      "old": "    const CollisionGeom& g = m_lods[geom];\n    if (lod >= 0 && lod < static_cast<int>(g.lods.size()))\n        return g.lods[lod];\n    return 0;\n"
+    },
+    {
+      "new": "    CollisionGeom& g = m_lods[geom];\n    if (lod < 0 || lod >= static_cast<int>(g.lods.size()))\n        return 0;\n    return g.lods[lod];\n",
+      "old": "    CollisionGeom& g = m_lods[geom];\n    return (lod >= 0 && static_cast<unsigned int>(lod) < g.lods.size()) ? g.lods[lod] : 0;\n"
     }
   ],
   "version": 1

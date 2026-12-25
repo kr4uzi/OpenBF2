@@ -1,0 +1,25 @@
+{
+  "edits": [
+    {
+      "new": "    if (inflateInit_(m_zstream, \"1.2.3.3\", sizeof(z_stream)) != Z_OK)\n",
+      "old": "    if (inflateInit(m_zstream) != Z_OK)\n"
+    },
+    {
+      "new": "    if (deflateInit_(m_zstream, 3, \"1.2.3.3\", sizeof(z_stream)) != Z_OK)\n",
+      "old": "    if (deflateInit(m_zstream, 3) != Z_OK)\n"
+    },
+    {
+      "new": "    while (m_zstream->avail_out) {\n        if (!m_zstream->avail_in && !m_inputExhausted)\n            m_inputExhausted = fill_zinput();\n        const int result = inflate(m_zstream, Z_NO_FLUSH);\n        if (result == Z_STREAM_END)\n            m_eof = true;\n        else if (result != Z_OK)\n            break;\n        if (m_eof)\n            break;\n    }\n",
+      "old": "    if (m_zstream->avail_out) {\n        for (;;) {\n            if (!m_zstream->avail_in && !m_inputExhausted)\n                m_inputExhausted = fill_zinput();\n            const int result = inflate(m_zstream, Z_NO_FLUSH);\n            if (result == Z_STREAM_END)\n                m_eof = true;\n            if (result != Z_OK || m_eof)\n                break;\n            if (!m_zstream->avail_out)\n                break;\n        }\n    }\n"
+    },
+    {
+      "new": "void ZWriter::flushData()\n{\n    int result;\n    do {\n        m_zstream->avail_in = 0;\n        m_zstream->next_in = m_buffer;\n        m_zstream->avail_out = m_bufferSize;\n        m_zstream->next_out = m_buffer;\n        result = deflate(m_zstream, Z_FINISH);\n",
+      "old": "void ZWriter::flushData()\n{\n    for (;;) {\n        m_zstream->avail_in = 0;\n        m_zstream->next_in = m_buffer;\n        m_zstream->avail_out = m_bufferSize;\n        m_zstream->next_out = m_buffer;\n        const int result = deflate(m_zstream, Z_FINISH);\n"
+    },
+    {
+      "new": "        m_stream->write(m_buffer, m_bufferSize - m_zstream->avail_out);\n    } while (result != Z_STREAM_END);\n    deflateEnd(m_zstream);\n}\n",
+      "old": "        m_stream->write(m_buffer, m_bufferSize - m_zstream->avail_out);\n        if (result == Z_STREAM_END) {\n            deflateEnd(m_zstream);\n            return;\n        }\n    }\n}\n"
+    }
+  ],
+  "version": 1
+}

@@ -36,6 +36,7 @@ public:
      
     virtual void setCameraId(int id);                        
     virtual int  getCameraId();                              
+    virtual bool setViewMode(CameraViewMode mode, IObject* object, bool force);    
     virtual int  getPcoId();                                 
     virtual bool isActive() const;                           
     virtual void setIsActive(bool active);                   
@@ -45,8 +46,6 @@ public:
     virtual void setTraceObjectId(unsigned int id);          
     virtual unsigned int getTraceObjectId();                 
 
-     
-    virtual bool setViewMode(CameraViewMode mode, IObject* object, bool force);    
 
     virtual void init();
 
@@ -91,8 +90,6 @@ public:
      
      
     virtual void disableCachedObject();                      
-    virtual void resetCameraView(bool);                      
-    virtual void updateCameraView(bool);                     
      
     virtual const Mat4& getTransformation(float);            
     virtual float getActiveFOV() const;                      
@@ -110,6 +107,8 @@ public:
      
     virtual bool  getAllowDynamicLights() const;             
     virtual bool  getAllowDynamicSun() const;                
+    virtual void resetCameraView(bool);                      
+    virtual void updateCameraView(bool);                     
 
      
      

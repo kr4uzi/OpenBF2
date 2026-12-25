@@ -1074,7 +1074,7 @@ const char * ghttpGetResponseStatus
 	GHTTPRequest request,
 	int * statusCode
 )
-/* RECON: different 33:55609 */ {
+{
 	GHIConnection * connection;
 
 	// Get the connection object for this request.
@@ -1085,7 +1085,7 @@ const char * ghttpGetResponseStatus
 
 	// Check if we don't have the status yet.
 	/////////////////////////////////////////
-	if(connection->state <= GHTTPReceivingStatus)
+	if(connection->state <= GHTTPPosting)
 		return NULL;
 
 	// Set the status code.
@@ -1100,7 +1100,7 @@ const char * ghttpGetHeaders
 (
 	GHTTPRequest request
 )
-/* RECON: different 33:50673 */ {
+{
 	GHIConnection * connection;
 
 	// Get the connection object for this request.
@@ -1111,7 +1111,7 @@ const char * ghttpGetHeaders
 
 	// Check if we don't have the headers yet.
 	//////////////////////////////////////////
-	if(connection->state < GHTTPReceivingHeaders)
+	if(connection->state <= GHTTPPosting)
 		return NULL;
 
 	// Verify we have headers.
@@ -1320,6 +1320,7 @@ GHTTPBool ghttpPostAddStringA
 	const char * string
 )
 /* RECON: different 33:58811 */ {
+#line 1288
 	assert(post);
 	assert(name && name[0]);
 

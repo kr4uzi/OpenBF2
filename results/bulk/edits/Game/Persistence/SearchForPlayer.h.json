@@ -3,6 +3,10 @@
     {
       "new": "    volatile int m_refCount;\n",
       "old": "    int m_refCount;\n"
+    },
+    {
+      "new": "    virtual bool getPlayers(std::vector<Player>&) = 0;\n};\n",
+      "old": "    virtual bool getPlayers(std::vector<Player>&) = 0;\nprotected:\n    ~ISearchForPlayer() {}\n};\n"
     }
   ],
   "version": 1

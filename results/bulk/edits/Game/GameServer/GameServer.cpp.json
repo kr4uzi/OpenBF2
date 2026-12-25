@@ -11,6 +11,10 @@
     {
       "new": "    int r = m_refCount; --r; m_refCount = r;\n",
       "old": "    const int r = --m_refCount;\n"
+    },
+    {
+      "new": "        sendDataBlockToAll(2, data, (unsigned int)size, false);\n        for (std::map<unsigned char, IClientConnection*>::iterator it = m_connections.begin();\n             it != m_connections.end(); it++)\n",
+      "old": "        sendDataBlockToAll(2, data, (unsigned int)size, false);\n        for (std::map<unsigned char, IClientConnection*>::iterator it = m_connections.begin();\n             it != m_connections.end(); ++it)\n"
     }
   ],
   "version": 1

@@ -66,7 +66,7 @@ SpringNetworkable::SpringNetworkable()
  
  
 SpringNetworkable::~SpringNetworkable()
-/* RECON: different 33:13730 33:62944 33:67076 */ {
+{
     if (m_baselines)
     {
         delete[] m_baselines;

@@ -95,7 +95,7 @@ class DefaultCollisionCompTemplate : public IProjectileCompTemplate, public io::
           void setIsBouncing(bool value)         /* RECON: unverified */ { m_isBouncing = value; }
 
   protected:
-            int  m_refCount;
+            volatile int  m_refCount;
             bool m_hasCollisionEffect;
             bool m_isBouncing;
 };
@@ -564,7 +564,7 @@ public:
 
      
      
-    float getMaxAngleLock() const /* RECON: unverified */ { return m_maxAngleLock * 57.2957763671875f; }
+    float getMaxAngleLock() const;
      
     float getMaxTargetAngle() const /* RECON: unverified */ { return m_maxAngleLock; }
 

@@ -22,8 +22,8 @@ namespace hfe {
 extern ClassManager* classManager;      
                                         
 MapList::MapList()
-/* RECON: different 33:29410 33:64830 */ {
-    m_currentMap = -1;           
+    : m_currentMap(-1)
+/* RECON: different 33:29410 */ {
     m_dirty = false;             
     m_dataBlockValid = false;    
     m_dataBlockSize = 0;         
@@ -37,8 +37,8 @@ MapList::MapList()
  
 MapList* MapList::instance()
 /* RECON: different 33:46860 */ {
-    static MapList s;
-    return &s;
+    static MapList obj;
+    return &obj;
 }
 
  
@@ -214,8 +214,8 @@ const unsigned char* MapList::getDataBlock() const
  
  
 bool MapList::validateIndex(int idx) const
-/* RECON: different 33:58425 */ {
-    return idx >= 0 && idx < (int)m_entries.size();
+{
+    return idx >= 0 && static_cast<unsigned int>(idx) < m_entries.size();
 }
 
  
@@ -499,7 +499,7 @@ MapList* MapList::consoleWriteAccess()
 
  
 bool MapList::clear(bool modifiableOverride)
-/* RECON: different 33:30807 */ {
+{
     const bool saved = m_modifiableOverride;               
     if (modifiableOverride)
         m_modifiableOverride = modifiableOverride;         
@@ -547,16 +547,3 @@ bool MapList::load(bool modifiableOverride)
 
 }  
 }  
-/* RECON: missing 33:10723 _ZNSt5dequeIN4dice3hfe12MapListEntryESaIS2_EE15_M_pop_back_auxEv */
-/* RECON: missing 33:12101 _ZNSt5dequeIN4dice3hfe12MapListEntryESaIS2_EE5eraseESt15_Deque_iteratorIS2_RS2_PS2_E */
-/* RECON: missing 33:17506 _ZNSt5dequeIN4dice3hfe12MapListEntryESaIS2_EE13_M_insert_auxESt15_Deque_iteratorIS2_RS2_PS2_ERKS2_ */
-/* RECON: missing 33:21976 _ZNSt11_Deque_baseIN4dice3hfe12MapListEntryESaIS2_EE17_M_initialize_mapEj */
-/* RECON: missing 33:25784 _ZNSt11_Deque_baseIN4dice3hfe12MapListEntryESaIS2_EE15_M_create_nodesEPPS2_S6_ */
-/* RECON: missing 33:31378 _ZNSt5dequeIN4dice3hfe12MapListEntryESaIS2_EE17_M_reallocate_mapEjb */
-/* RECON: missing 33:41142 _ZNSt5dequeIN4dice3hfe12MapListEntryESaIS2_EE17_M_push_front_auxERKS2_ */
-/* RECON: missing 33:42322 _ZNSt5dequeIN4dice3hfe12MapListEntryESaIS2_EE16_M_push_back_auxERKS2_ */
-/* RECON: missing 33:42943 _ZNSt5dequeIN4dice3hfe12MapListEntryESaIS2_EE5clearEv */
-/* RECON: missing 33:58781 _ZNSt11_Deque_baseIN4dice3hfe12MapListEntryESaIS2_EE16_M_destroy_nodesEPPS2_S6_ */
-/* RECON: missing 33:60759 _ZNSt5dequeIN4dice3hfe12MapListEntryESaIS2_EE16_M_pop_front_auxEv */
-/* RECON: missing 33:64668 _ZNSt5dequeIN4dice3hfe12MapListEntryESaIS2_EE6insertESt15_Deque_iteratorIS2_RS2_PS2_ERKS2_ */
-/* RECON: missing 33:68333 _ZNSt11_Deque_baseIN4dice3hfe12MapListEntryESaIS2_EED2Ev */

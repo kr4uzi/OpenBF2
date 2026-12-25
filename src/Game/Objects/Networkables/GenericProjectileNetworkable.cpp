@@ -166,7 +166,7 @@ GenericProjectileNetworkable::GenericProjectileNetworkable()
 
  
 GenericProjectileNetworkable::~GenericProjectileNetworkable()
-/* RECON: different 33:28717 33:59546 33:63698 */ {
+{
     if (m_records)
     {
         delete[] m_records;
@@ -331,7 +331,7 @@ io::UpdateInterval GenericProjectileNetworkable::getAverageUpdateDeltaTime() con
  
 bool GenericProjectileNetworkable::findEmbracingIndices(float t, unsigned int* lo,
                                                         unsigned int* hi) const
-/* RECON: different 33:41903 */ {
+{
     if (static_cast<unsigned int>(m_count) <= 1u)
         return false;
     const unsigned int tail = static_cast<unsigned int>(m_tail);
@@ -339,19 +339,15 @@ bool GenericProjectileNetworkable::findEmbracingIndices(float t, unsigned int* l
         return false;
     *lo = tail;
     *hi = tail;
-    if (static_cast<unsigned int>(m_count) <= 1u)
-        return false;
-    for (unsigned int step = 1;;)
+    for (unsigned int step = 1; step < static_cast<unsigned int>(m_count); ++step)
     {
-        const unsigned int idx = (step + static_cast<unsigned int>(m_tail)) & 3;
+        const unsigned int idx = (static_cast<unsigned int>(m_tail) + step) & 3;
         *hi = idx;
         if (m_records[idx].time >= t)
             return true;
-        ++step;
         *lo = idx;
-        if (step >= static_cast<unsigned int>(m_count))
-            return false;
     }
+    return false;
 }
 
  
@@ -1166,20 +1162,20 @@ world::GenericProjectile* GenericProjectileNetworkable::createInterpolationProxy
         static_cast<world::GenericProjectile*>(projectile->getTemplate()->createObject());    
     proxy->setLocalPredict(true);                                                   
     proxy->init();                                                                  
-    if (world::IPhysicsNode* const node = static_cast<world::IPhysicsNode*>(L::physicsNode(proxy)))
+    world::IPhysicsNode* node = static_cast<world::IPhysicsNode*>(L::physicsNode(proxy));
+    if (node)
         node->setIsAwake();                                                         
     proxy->setTeam(projectile->getTeam());                                          
     proxy->activate();                                                              
     proxy->stopEffects();
 
-    world::IPhysicsNode* const proxyNode =
-        static_cast<world::IPhysicsNode*>(L::physicsNode(proxy));
-    world::IPhysicsNode* const sourceNode =
+    node = static_cast<world::IPhysicsNode*>(L::physicsNode(proxy));
+    world::IPhysicsNode* sourceNode =
         static_cast<world::IPhysicsNode*>(L::physicsNode(projectile));
-    if (proxyNode && sourceNode)
+    if (node && sourceNode)
     {
-        proxyNode->reset(true);                                                     
-        proxyNode->setPositionalSpeed(sourceNode->getPositionalSpeed());            
+        node->reset(true);
+        node->setPositionalSpeed(sourceNode->getPositionalSpeed());
     }
 
     proxy->setAbsoluteTransformation(projectile->getAbsoluteTransformation());      

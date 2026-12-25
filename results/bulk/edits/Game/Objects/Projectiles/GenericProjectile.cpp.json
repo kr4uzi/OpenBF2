@@ -11,6 +11,30 @@
     {
       "new": "    int r = m_refCount; --r; m_refCount = r;\n",
       "old": "    const int  r    = --m_refCount;\n"
+    },
+    {
+      "new": "    if (!m_template->m_field210 && m_template->m_string208.length())\n        const_cast<GenericProjectileTemplate*>(m_template)->m_field210 =\n            world::objectTemplateManager->getTemplate(m_template->m_string208);\n    if (!m_template->m_field214 && m_template->m_string20C.length())\n        const_cast<GenericProjectileTemplate*>(m_template)->m_field214 =\n            world::objectTemplateManager->getTemplate(m_template->m_string20C);\n",
+      "old": "    GenericProjectileTemplate* tpl = const_cast<GenericProjectileTemplate*>(m_template);\n    if (!tpl->m_field210 && tpl->m_string208.length())\n        tpl->m_field210 = world::objectTemplateManager->getTemplate(tpl->m_string208);\n    if (!tpl->m_field214 && tpl->m_string20C.length())\n        tpl->m_field214 = world::objectTemplateManager->getTemplate(tpl->m_string20C);\n"
+    },
+    {
+      "new": "    return m_detonationComp ? m_detonationComp->getFlashbangAdditiveGlowMaxAlpha() : 1.0f;\n",
+      "old": "    return m_detonationComp ? m_detonationComp->getFlashbangAdditiveGlowMaxAlpha() : 0.0f;\n"
+    },
+    {
+      "new": "    return m_detonationComp ? m_detonationComp->getFlashbangAdditiveGlowMinHoldTime() : 1.0f;\n",
+      "old": "    return m_detonationComp ? m_detonationComp->getFlashbangAdditiveGlowMinHoldTime() : 0.0f;\n"
+    },
+    {
+      "new": "    return m_detonationComp ? m_detonationComp->getFlashbangAdditiveGlowMinHealTime() : 1.0f;\n",
+      "old": "    return m_detonationComp ? m_detonationComp->getFlashbangAdditiveGlowMinHealTime() : 0.0f;\n"
+    },
+    {
+      "new": "    return m_detonationComp ? m_detonationComp->getFlashbangMotionBlurMaxAlpha() : 1.0f;\n",
+      "old": "    return m_detonationComp ? m_detonationComp->getFlashbangMotionBlurMaxAlpha() : 0.0f;\n"
+    },
+    {
+      "new": "    return m_detonationComp ? m_detonationComp->getFlashbangBillboardMaxAlpha() : 1.0f;\n",
+      "old": "    return m_detonationComp ? m_detonationComp->getFlashbangBillboardMaxAlpha() : 0.0f;\n"
     }
   ],
   "version": 1

@@ -214,7 +214,7 @@ float ThrownFireComp::getAcceptDelay(bool) const
 }
 
 bool ThrownFireComp::launchesProjectiles(int) const
-/* RECON: different 33:12738 */ {
+{
     return static_cast<int>(getFireState()) == 0;
 }
 
@@ -269,7 +269,7 @@ void ThrownFireComp::fireUpdateStrength()
 }
 
 bool ThrownFireComp::setThrowState(FireState state, bool simulate)
-/* RECON: different 33:42158 */ {
+{
     bool valid = false;
     if (static_cast<int>(state) == static_cast<int>(getFireState()) + 1
         || (static_cast<int>(getFireState()) == 4 && static_cast<int>(state) == 0)
@@ -304,7 +304,7 @@ void ThrownFireComp::disable()
 }
 
 void ThrownFireComp::fireStop(bool value)
-/* RECON: different 33:51853 */ {
+{
     IPlayer* const player = firearm()->getPlayer();
     if (player && player->getSprintState())
     {
@@ -528,7 +528,7 @@ const Mat4& ThrownFireComp::getProjectileOrigin() const
  
  
 bool ThrownFireComp::busy()
-/* RECON: different 33:41941 */ {
+{
     return static_cast<int>(getFireState()) != 0;
 }
 

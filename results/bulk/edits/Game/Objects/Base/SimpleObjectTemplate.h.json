@@ -1,0 +1,13 @@
+{
+  "edits": [
+    {
+      "new": "      volatile int          m_refCount;\n",
+      "old": "      int          m_refCount;\n"
+    },
+    {
+      "new": "    virtual bool getHasMobilePhysics() const = 0;\n};\n",
+      "old": "    virtual bool getHasMobilePhysics() const = 0;\n\nprotected:\n    ~ISimpleObjectTemplate() {}\n};\n"
+    }
+  ],
+  "version": 1
+}

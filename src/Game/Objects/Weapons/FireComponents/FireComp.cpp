@@ -108,7 +108,7 @@ FireCompTemplate::FireCompTemplate()
  
  
 FireCompTemplate::~FireCompTemplate()
-/* RECON: different 33:25926 33:35361 */ {
+/* RECON: unverified */ {
 }
 
  
@@ -304,7 +304,7 @@ extern IBase* heightmapCluster;
 
  
  
-IWeaponFireComp::~IWeaponFireComp() /* RECON: different 33:29441 33:61517 */ {}
+inline IWeaponFireComp::~IWeaponFireComp() {}
 void IWeaponFireComp::postFire(WeaponFireEvent&) {}
 void IWeaponFireComp::fireComplete(unsigned int) {}
 void IWeaponFireComp::postSwitchFireRate(FireRate) {}
@@ -312,11 +312,11 @@ void IWeaponFireComp::postSwitchFireRate(FireRate) {}
  
  
  
-IWeaponSoundComp::~IWeaponSoundComp() /* RECON: different 33:19324 33:46523 */ {}
-IWeaponTargetComp::~IWeaponTargetComp() /* RECON: different 33:12813 33:21492 */ {}
+IWeaponSoundComp::~IWeaponSoundComp() /* RECON: unverified */ {}
+IWeaponTargetComp::~IWeaponTargetComp() /* RECON: unverified */ {}
 void IWeaponTargetComp::stoppedTracking() {}
 void IWeaponTargetComp::postChangeTarget(IObject*) {}
-IWeaponDeviationComp::~IWeaponDeviationComp() /* RECON: different 33:36300 33:56764 */ {}
+IWeaponDeviationComp::~IWeaponDeviationComp() /* RECON: unverified */ {}
 
  
 FireComp::FireComp(FireCompTemplate* objectTemplate)
@@ -457,10 +457,12 @@ void FireComp::enable()
     m_fireStartDelay = false;
 }
 
+extern int* g_localPredictionConfirmationTime;
+
 bool FireComp::isWaitingForMissileConfirm() const
-/* RECON: different 33:19040 */ {
+/* RECON: unverified 33:19040 */ {
     const unsigned int deadline = m_currentProjectile
-        + static_cast<unsigned int>(*localPredictionConfirmTime);
+        + static_cast<unsigned int>(*g_localPredictionConfirmationTime);
     return deadline > static_cast<unsigned int>(WorldPref::getTickCount());
 }
 
@@ -595,10 +597,10 @@ bool FireComp::isFireRateValid(FireRate rate)
     if (rate == m_fireRate)
         return true;
 
-    const std::vector<FireRate>& rates = m_template->getFireRates();
-    for (unsigned int i = 0; i < rates.size(); ++i)
+    const unsigned int count = m_template->getFireRates().size();
+    for (unsigned int i = 0; i < count; ++i)
     {
-        if (rates[i] == rate)
+        if (m_template->getFireRates()[i] == rate)
             return true;
     }
     return false;

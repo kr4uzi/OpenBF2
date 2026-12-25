@@ -3,6 +3,18 @@
     {
       "new": "    volatile int             m_refCount;                                \n",
       "old": "    int             m_refCount;                                \n"
+    },
+    {
+      "new": "    bool            m_enabled;                                 \n",
+      "old": "    unsigned char   m_enabled;                                 \n"
+    },
+    {
+      "new": "    bool            m_projectorApplyMask;                      \n",
+      "old": "    unsigned char   m_projectorApplyMask;                      \n"
+    },
+    {
+      "new": "    bool            m_objectShadows;                           \n",
+      "old": "    unsigned char   m_objectShadows;                           \n"
     }
   ],
   "version": 1

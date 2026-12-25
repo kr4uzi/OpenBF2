@@ -1,0 +1,65 @@
+{
+  "edits": [
+    {
+      "new": "int DefaultZoomComp::getZoomLod()\n",
+      "old": "int DefaultZoomComp::getZoomLod() const\n"
+    },
+    {
+      "new": "        const unsigned int completesAt =\n            static_cast<unsigned int>(m_defaultTemplate->getZoomDelayInTicks()) + m_changeTick;\n        if (completesAt <= static_cast<unsigned int>(WorldPref::getTickCount()))\n        {\n            setZoomLod(m_defaultTemplate->getZoomLod());\n            m_pendingZoomLod = false;\n",
+      "old": "        const unsigned int completesAt =\n            m_changeTick + static_cast<unsigned int>(m_defaultTemplate->getZoomDelayInTicks());\n        if (completesAt <= static_cast<unsigned int>(WorldPref::getTickCount()))\n        {\n            setZoomLod(m_defaultTemplate->getZoomLod());\n            m_pendingZoomLod = false;\n"
+    },
+    {
+      "new": "        const unsigned int completesAt =\n            static_cast<unsigned int>(m_defaultTemplate->getChangeFovDelayInTicks()) + m_changeTick;\n",
+      "old": "        const unsigned int completesAt =\n            m_changeTick + static_cast<unsigned int>(m_defaultTemplate->getChangeFovDelayInTicks());\n"
+    },
+    {
+      "new": "    m_currentZoom = 0;\n    const float fov = m_defaultTemplate->getZoomFactors()[0];\n    player->setFov(fov, m_defaultTemplate->getZoomDelay());\n",
+      "old": "    m_currentZoom = 0;\n    player->setFov(m_defaultTemplate->getZoomFactors()[0], m_defaultTemplate->getZoomDelay());\n"
+    },
+    {
+      "new": "    if (m_defaultTemplate->getDisableMuzzleWhenZoomed() == true\n        && m_currentZoom != 0 && is1P() == true)\n        return false;\n    return true;\n",
+      "old": "    if (m_defaultTemplate->getDisableMuzzleWhenZoomed() != true)\n        return true;\n    if (m_currentZoom == 0)\n        return true;\n    return is1P() != true;\n"
+    },
+    {
+      "new": "    if (index >= factors.size())\n        return -1.0f;\n    return factors[index];\n",
+      "old": "    return index < factors.size() ? factors[index] : -1.0f;\n"
+    },
+    {
+      "new": "void* geometryGetTemplate(void* geometry)\n{\n    return ((GeometryGetTemplateFn)(\n        geometryVtable(geometry)[kGeometryGetTemplateSlot]))(geometry);\n}\n\ninline int geometryCallGetSubgeom(void* geometry) { return geometryGetSubgeom(geometry); }\ninline int geometryCallGetLod(void* geometry) { return geometryGetLod(geometry); }\n#else\ntypedef int (*GeometryVirtualIntFn)(void*);\n\ninline int geometryCallGetSubgeom(void* geometry)\n{\n    return ((GeometryVirtualIntFn)((*reinterpret_cast<void***>(geometry))[0x74 / 4]))(geometry);\n}\n\ninline int geometryCallGetLod(void* geometry)\n{\n    return ((GeometryVirtualIntFn)((*reinterpret_cast<void***>(geometry))[0x80 / 4]))(geometry);\n}\n",
+      "old": "void* geometryGetTemplate(void* geometry)\n{\n    return ((GeometryGetTemplateFn)(\n        geometryVtable(geometry)[kGeometryGetTemplateSlot]))(geometry);\n}\n#else\n"
+    },
+    {
+      "new": "            m_changeTick + static_cast<unsigned int>(m_defaultTemplate->getZoomDelayInTicks());\n",
+      "old": "            static_cast<unsigned int>(m_defaultTemplate->getZoomDelayInTicks()) + m_changeTick;\n"
+    },
+    {
+      "new": "            m_changeTick + static_cast<unsigned int>(m_defaultTemplate->getChangeFovDelayInTicks());\n",
+      "old": "            static_cast<unsigned int>(m_defaultTemplate->getChangeFovDelayInTicks()) + m_changeTick;\n"
+    },
+    {
+      "new": "        if (!firearm()->busyExcept(static_cast<IWeaponZoomComp*>(this), false))\n",
+      "old": "        IWeaponComp* const self =\n            static_cast<IWeaponComp*>(static_cast<IWeaponZoomComp*>(this));\n        if (!firearm()->busyExcept(self, false))\n"
+    },
+    {
+      "new": "    m_currentZoom = 0;\n    player->setFov(m_defaultTemplate->getZoomFactors()[0], m_defaultTemplate->getZoomDelay());\n",
+      "old": "    m_currentZoom = 0;\n    const float fov = m_defaultTemplate->getZoomFactors()[0];\n    player->setFov(fov, m_defaultTemplate->getZoomDelay());\n"
+    },
+    {
+      "new": "void DefaultZoomComp::changeViewMode()\n{\n    if (m_currentZoom == 0)\n        return;\n    if (is1P())\n        return;\n    changeZoom(0, false);\n}\n",
+      "old": "void DefaultZoomComp::changeViewMode()\n{\n    if (m_currentZoom != 0 && !is1P())\n        changeZoom(0, false);\n}\n"
+    },
+    {
+      "new": "    if (index < factors.size())\n        return factors[index];\n    return -1.0f;\n",
+      "old": "    if (index >= factors.size())\n        return -1.0f;\n    return factors[index];\n"
+    },
+    {
+      "new": "    if (geometry && geometryCallGetSubgeom(geometry) == 0)\n        return geometryCallGetLod(geometry);\n    return -1;\n",
+      "old": "    if (geometry && geometryGetSubgeom(geometry) == 0)\n        return geometryGetLod(geometry);\n    return -1;\n"
+    },
+    {
+      "new": "    if (classId == CID_DefaultZoomCompTemplate)\n        return this;\n    return classId == CID_ZoomCompTemplate ? static_cast<void*>(this) : 0;\n",
+      "old": "    if (classId == CID_DefaultZoomCompTemplate || classId == CID_ZoomCompTemplate)\n        return this;\n    return 0;\n"
+    }
+  ],
+  "version": 1
+}

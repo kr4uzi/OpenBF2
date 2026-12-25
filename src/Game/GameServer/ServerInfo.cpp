@@ -14,7 +14,7 @@ namespace hfe {
  
 ServerInfoBlock::ServerInfoBlock()
     : gameName("bf2")
-/* RECON: different 33:33634 33:59011 */ {
+{
     requestResponse = 0;
     voipEnabled = 0;
     allowNoseCam = 0;
@@ -30,7 +30,6 @@ ServerInfoBlock::ServerInfoBlock()
     radioMaxSpamFlagCount = 6;
     radioBlockedDuration = 30;
     gameSpyPort = 0;
-    useContentChecking = 0;                           
     votingEnabled = 0;
     numPlayersNeededToStart = 0;
     friendlyFireWithMines = 0;
@@ -53,8 +52,8 @@ ServerInfoBlock::ServerInfoBlock()
  
 ServerInfo* ServerInfo::instance()
 /* RECON: different 33:16556 */ {
-    static ServerInfo s_instance;
-    return &s_instance;
+    static ServerInfo obj;
+    return &obj;
 }
 
 ServerInfo::ServerInfo()
@@ -65,7 +64,7 @@ ServerInfo::ServerInfo()
  
  
 ServerInfo::~ServerInfo()
-/* RECON: unverified */ {
+{
 }
 
 const std::string& ServerInfo::getWelcomeMsg(int index) const

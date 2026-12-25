@@ -1,0 +1,13 @@
+{
+  "edits": [
+    {
+      "new": "    int start = 0;\n    int lines = static_cast<int>(m_lines.size());\n    int count = lines;\n    std::string current(m_prompt);\n    if (lines > requested - 1)\n    {\n        count = requested - 1;\n        start = lines - count - m_scrollPage * m_scrollPageSize;\n        if (start < 0)\n            start = 0;\n    }\n",
+      "old": "    int start = 0;\n    int count = static_cast<int>(m_lines.size());\n    std::string current(m_prompt);\n    if (requested - 1 < count)\n    {\n        start = count - (requested - 1) - m_scrollPage * m_scrollPageSize;\n        count = requested - 1;\n        if (start < 0)\n            start = 0;\n    }\n"
+    },
+    {
+      "new": "        if (start < 0)\n            start = 0;\n",
+      "old": "        if (start < 1)\n            start = 0;\n"
+    }
+  ],
+  "version": 1
+}

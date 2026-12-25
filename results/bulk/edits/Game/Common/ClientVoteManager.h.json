@@ -1,0 +1,9 @@
+{
+  "edits": [
+    {
+      "new": "    static ClientVoteManager* _instance;      \n",
+      "old": "    static ClientVoteManager* s_instance;      \n"
+    }
+  ],
+  "version": 1
+}

@@ -7,6 +7,10 @@
     {
       "new": "    int result = m_refCount; --result; m_refCount = result;\n",
       "old": "    const int result=--m_refCount;\n"
+    },
+    {
+      "new": "    if (!m_records || slot > 3)\n        return 0;\n    return m_records + slot;\n",
+      "old": "    if (m_records && slot <= 3)\n        return m_records + slot;\n    return 0;\n"
     }
   ],
   "version": 1

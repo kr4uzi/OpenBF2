@@ -22,6 +22,12 @@
 #include "../Scene/Object/PlayerManager.h"
 #include "CollisionStats.h"           
 
+namespace {
+
+int* hc_freeze = dice::hfe::Vars::getInt("hc_freeze", 0);
+
+}
+
 namespace dice {
 namespace hfe {
 
@@ -34,21 +40,12 @@ namespace world {
  
 namespace {
 
- 
- 
- 
- 
-int* hc_freeze = Vars::getInt("hc_freeze", 0);
-
- 
 int gVerticalRayCount = 0;
 
- 
- 
-Vec3 gFrozenRayFrom;
-Vec3 gFrozenRayDirection;
+}
 
-}  
+Vec3 g_freezedPlayerPosition;
+Vec3 g_freezedPlayerDirection;
 
  
  
@@ -58,10 +55,10 @@ IBase* HeightmapCluster::create(unsigned int iid, IBase* outer)
         return 0;
 
     HeightmapCluster* self = new HeightmapCluster();       
-    void* itf = self->queryInterface(iid);                 
-    if (itf == 0)
+    outer = static_cast<IBase*>(self->queryInterface(iid));
+    if (outer == 0)
         self->release();                                   
-    return static_cast<IBase*>(itf);
+    return outer;
 }
 
  
@@ -286,10 +283,14 @@ IHeightmap* HeightmapCluster::getPrimaryHeightmap() const
  
  
 IHeightmap* HeightmapCluster::getHeightmapInSector(int sectorX, int sectorZ) const
-/* RECON: different 33:46814 */ {
-    if (!isSectorValid(sectorX, sectorZ))                  
-        return 0;
-    return m_heightmaps[getGridIndex(sectorX, sectorZ)];
+{
+    if (isSectorValid(sectorX, sectorZ))
+    {
+        IHeightmap* heightmap = m_heightmaps[getGridIndex(sectorX, sectorZ)];
+        if (heightmap != 0)
+            return heightmap;
+    }
+    return 0;
 }
 
 
@@ -559,8 +560,8 @@ void HeightmapCluster::getNormalInWorldCoords(const Vec3& p, Vec3& normal) const
  
 TerrainContactHeight HeightmapCluster::getHeightAndNormalInWorldCoords(float x, float z, Vec3& normal,
                                                         unsigned char& material) const
-/* RECON: different 33:16379 */ {
-    ++collisionStatsData->heightAndNormalQueries;
+{
+    ++collisionStatsData->unknown30;
 
     if (isInsideHeightmapCluster(x, z) == true)
     {
@@ -829,13 +830,14 @@ bool HeightmapCluster::intersectRayInWorldCoords(const Vec3& from, const Vec3& t
 
 unsigned char HeightmapCluster::getMaterialInWorldCoords(float x, float z) const
 /* RECON: different 33:30361 */ {
+    unsigned char material = 0;
     if (isInsideHeightmapCluster(x, z) == true)
     {
         IHeightmap* heightmap = getHeightmapInWorldCoords(x, z);
         if (heightmap != 0)
-            return heightmap->getMaterialInWorldCoords(x, z);             
+            material = heightmap->getMaterialInWorldCoords(x, z);
     }
-    return 0;
+    return material;
 }
 
  
@@ -898,16 +900,16 @@ void HeightmapCluster::intersectCameraRay()
                     const Mat4& transform = camera->getTransformation(0.0f);
                     from = Vec3(transform.m[12], transform.m[13], transform.m[14]);
                     direction = Vec3(transform.m[8], transform.m[9], transform.m[10]);
-                    gFrozenRayFrom = from;
-                    gFrozenRayDirection = direction;
+                    g_freezedPlayerPosition = from;
+                    g_freezedPlayerDirection = direction;
                 }
             }
         }
     }
     else
     {
-        from = gFrozenRayFrom;
-        direction = gFrozenRayDirection;
+        from = g_freezedPlayerPosition;
+        direction = g_freezedPlayerDirection;
     }
     const float length = *Vars::getFloat("coll-ray-len", 10.0f);
     Vec3 to(from.x + direction.x * length, from.y + direction.y * length,

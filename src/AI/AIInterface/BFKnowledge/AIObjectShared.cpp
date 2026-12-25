@@ -26,7 +26,7 @@ namespace ai {
 
 namespace {
 
-IAIGame* game() /* RECON: unverified */ { return static_cast<IAIGame*>(CommonSingletonServer::m_iaiGame); }
+inline IAIGame* game() /* RECON: unverified */ { return static_cast<IAIGame*>(CommonSingletonServer::m_iaiGame); }
 
 IAIInformationCourier* informationCourier()
 /* RECON: unverified */ {
@@ -39,7 +39,7 @@ IAIInformationEnvironmentModifiers* informationModifiers()
         CommonSingletonServer::m_iaiInformationEnvironmentModifiers);
 }
 
-IBFTimer* timer() /* RECON: unverified */ { return static_cast<IBFTimer*>(CommonSingletonServer::m_iBFTimer); }
+inline IBFTimer* timer() /* RECON: unverified */ { return static_cast<IBFTimer*>(CommonSingletonServer::m_iBFTimer); }
 
 world::IPlayerControlObject* findPlayerControlObject(world::IObject* object)
 /* RECON: unverified */ {
@@ -69,7 +69,7 @@ AIObjectShared::~AIObjectShared()
  
  
 void AIObjectShared::init()
-/* RECON: different 33:21043 */ {
+/* RECON: unverified 33:21043 */ {
     IAIObjectInit();
     if (!game()->getIsPrecaching())                                                  
     {
@@ -169,7 +169,7 @@ void AIObjectShared::addPlugIn(IAIObjectPlugIn* plugIn)
 }
 
 unsigned int AIObjectShared::createInformation(int side, bool addToGrid)
-/* RECON: different 33:65963 */ {
+/* RECON: unverified 33:65963 */ {
     return createInformation(timer()->getGameTime(), side, addToGrid);              
 }
 

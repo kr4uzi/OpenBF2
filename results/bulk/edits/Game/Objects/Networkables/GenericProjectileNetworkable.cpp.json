@@ -19,6 +19,26 @@
     {
       "new": "    int r = m_refCount; --r; m_refCount = r;\n",
       "old": "    const int  r    = --m_refCount;\n"
+    },
+    {
+      "new": "    if (world::IPhysicsNode* const proxyNode =\n            static_cast<world::IPhysicsNode*>(L::physicsNode(proxy)))\n    {\n        if (world::IPhysicsNode* const sourceNode =\n                static_cast<world::IPhysicsNode*>(L::physicsNode(projectile)))\n        {\n            proxyNode->reset(true);\n            proxyNode->setPositionalSpeed(sourceNode->getPositionalSpeed());\n        }\n    }\n",
+      "old": "    world::IPhysicsNode* const proxyNode =\n        static_cast<world::IPhysicsNode*>(L::physicsNode(proxy));\n    world::IPhysicsNode* const sourceNode =\n        static_cast<world::IPhysicsNode*>(L::physicsNode(projectile));\n    if (proxyNode && sourceNode)\n    {\n        proxyNode->reset(true);                                                     \n        proxyNode->setPositionalSpeed(sourceNode->getPositionalSpeed());            \n    }\n"
+    },
+    {
+      "new": "    *lo = tail;\n    *hi = tail;\n    for (unsigned int step = 1; step < static_cast<unsigned int>(m_count); ++step)\n    {\n        const unsigned int idx = (static_cast<unsigned int>(m_tail) + step) & 3;\n        *hi = idx;\n        if (m_records[idx].time >= t)\n            return true;\n        *lo = idx;\n    }\n    return false;\n}\n",
+      "old": "    *lo = tail;\n    *hi = tail;\n    if (static_cast<unsigned int>(m_count) <= 1u)\n        return false;\n    for (unsigned int step = 1;;)\n    {\n        const unsigned int idx = (step + static_cast<unsigned int>(m_tail)) & 3;\n        *hi = idx;\n        if (m_records[idx].time >= t)\n            return true;\n        ++step;\n        *lo = idx;\n        if (step >= static_cast<unsigned int>(m_count))\n            return false;\n    }\n}\n"
+    },
+    {
+      "new": "    world::IPhysicsNode* const proxyNode =\n        static_cast<world::IPhysicsNode*>(L::physicsNode(proxy));\n    world::IPhysicsNode* const sourceNode =\n        static_cast<world::IPhysicsNode*>(L::physicsNode(projectile));\n    if (proxyNode && sourceNode)\n    {\n        proxyNode->reset(true);\n        proxyNode->setPositionalSpeed(sourceNode->getPositionalSpeed());\n    }\n",
+      "old": "    if (world::IPhysicsNode* const proxyNode =\n            static_cast<world::IPhysicsNode*>(L::physicsNode(proxy)))\n    {\n        if (world::IPhysicsNode* const sourceNode =\n                static_cast<world::IPhysicsNode*>(L::physicsNode(projectile)))\n        {\n            proxyNode->reset(true);\n            proxyNode->setPositionalSpeed(sourceNode->getPositionalSpeed());\n        }\n    }\n"
+    },
+    {
+      "new": "    world::IPhysicsNode* node = static_cast<world::IPhysicsNode*>(L::physicsNode(proxy));\n    if (node)\n        node->setIsAwake();                                                         \n",
+      "old": "    if (world::IPhysicsNode* const node = static_cast<world::IPhysicsNode*>(L::physicsNode(proxy)))\n        node->setIsAwake();                                                         \n"
+    },
+    {
+      "new": "    node = static_cast<world::IPhysicsNode*>(L::physicsNode(proxy));\n    world::IPhysicsNode* sourceNode =\n        static_cast<world::IPhysicsNode*>(L::physicsNode(projectile));\n    if (node && sourceNode)\n    {\n        node->reset(true);\n        node->setPositionalSpeed(sourceNode->getPositionalSpeed());\n    }\n",
+      "old": "    world::IPhysicsNode* const proxyNode =\n        static_cast<world::IPhysicsNode*>(L::physicsNode(proxy));\n    world::IPhysicsNode* const sourceNode =\n        static_cast<world::IPhysicsNode*>(L::physicsNode(projectile));\n    if (proxyNode && sourceNode)\n    {\n        proxyNode->reset(true);\n        proxyNode->setPositionalSpeed(sourceNode->getPositionalSpeed());\n    }\n"
     }
   ],
   "version": 1

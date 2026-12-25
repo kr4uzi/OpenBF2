@@ -5,6 +5,7 @@
 #ifndef GAME_OBJECTS_GAME_ENGINEBASE_H      
 #define GAME_OBJECTS_GAME_ENGINEBASE_H
 
+#include <memory>
 #include "RotationalBundle.h"
 #include "../../../Core/WeakPtr.h"
 #include "../EngineValue.h"
@@ -89,7 +90,7 @@ protected:
       float m_dword1EC;                 
       int   m_dword1F0;                 
       float m_float1F4;
-      EngineSound* m_engineSound;
+      std::auto_ptr<EngineSound> m_engineSound;
       IObject* m_lightSource;
       WeakPtr<IObject> m_driveWheel;
       int   m_dword204;

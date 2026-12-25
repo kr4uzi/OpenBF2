@@ -110,7 +110,7 @@ public:
      
 
 private:
-    static ClientVoteManager* s_instance;      
+    static ClientVoteManager* _instance;      
 };
 
 }  

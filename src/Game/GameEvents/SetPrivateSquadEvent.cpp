@@ -30,10 +30,10 @@ const int GESetPrivateSquad = 23;
 
 SetPrivateSquadEvent::SetPrivateSquadEvent(int team, int squadId, bool isPrivate)
     : GameEvent()
-    , m_team(static_cast<unsigned char>(team))
-    , m_squadId(static_cast<unsigned char>(squadId))
-    , m_isPrivate(isPrivate)
-/* RECON: different 33:26700 33:30589 */ {
+{
+    m_squadId = static_cast<unsigned char>(squadId);
+    m_team = static_cast<unsigned char>(team);
+    m_isPrivate = isPrivate;
 }
 
 void SetPrivateSquadEvent::logInfo(bool, int) {} 

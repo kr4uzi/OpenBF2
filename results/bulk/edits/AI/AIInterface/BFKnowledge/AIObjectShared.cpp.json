@@ -3,6 +3,14 @@
     {
       "new": "    int refCount = m_refCount; --refCount; m_refCount = refCount;\n",
       "old": "    const int refCount = --m_refCount;\n"
+    },
+    {
+      "new": "inline IAIGame* game() { return static_cast<IAIGame*>(CommonSingletonServer::m_iaiGame); }\n",
+      "old": "IAIGame* game() { return static_cast<IAIGame*>(CommonSingletonServer::m_iaiGame); }\n"
+    },
+    {
+      "new": "inline IBFTimer* timer() { return static_cast<IBFTimer*>(CommonSingletonServer::m_iBFTimer); }\n",
+      "old": "IBFTimer* timer() { return static_cast<IBFTimer*>(CommonSingletonServer::m_iBFTimer); }\n"
     }
   ],
   "version": 1

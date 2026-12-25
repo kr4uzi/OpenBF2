@@ -1,0 +1,21 @@
+{
+  "edits": [
+    {
+      "new": "        m_activeAnimation = it->second.animation;\n        it->second.wanted = true;\n        return m_activeAnimation;\n",
+      "old": "        it->second.wanted = true;                   \n        m_activeAnimation = it->second.animation;\n        return m_activeAnimation;\n"
+    },
+    {
+      "new": "    hfe::io::fileChangeManager->removeListener(this);\n\n    AnimationMap::iterator it;\n    for (it = m_animations.begin(); it != m_animations.end(); ++it)\n    {\n",
+      "old": "    hfe::io::fileChangeManager->removeListener(this);\n\n    for (AnimationMap::iterator it = m_animations.begin(); it != m_animations.end(); ++it)\n    {\n"
+    },
+    {
+      "new": "    int count = 0;\n    AnimationMap::iterator it;\n    for (it = m_animations.begin(); it != m_animations.end(); ++it)\n",
+      "old": "    int count = 0;\n    for (AnimationMap::iterator it = m_animations.begin(); it != m_animations.end(); ++it)\n"
+    },
+    {
+      "new": "const std::string& AnimationManager::getActiveAnimationFile() const\n{\n    static const std::string notFound(\"no active animation\");\n\n    for (AnimationMap::const_iterator it = m_animations.begin(); it != m_animations.end(); ++it)\n    {\n        if (it->second.animation == m_activeAnimation)\n            return it->first;\n    }\n    return notFound;\n}\n",
+      "old": "const std::string& AnimationManager::getActiveAnimationFile()\n{\n    static const std::string s_none(\"no active animation\");\n\n    for (AnimationMap::iterator it = m_animations.begin(); it != m_animations.end(); ++it)\n    {\n        if (it->second.animation == m_activeAnimation)\n            return it->first;\n    }\n    return s_none;\n}\n"
+    }
+  ],
+  "version": 1
+}

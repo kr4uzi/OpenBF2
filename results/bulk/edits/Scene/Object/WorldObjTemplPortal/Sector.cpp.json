@@ -3,6 +3,10 @@
     {
       "new": "    int remaining = m_refCount; --remaining; m_refCount = remaining;\n",
       "old": "    int remaining = --m_refCount;\n"
+    },
+    {
+      "new": "    if (iid == IID_IBase)\n        return const_cast<Sector*>(this);\n    return iid == IID_ISector ? const_cast<Sector*>(this) : 0;\n",
+      "old": "    if (iid == IID_IBase || iid == IID_ISector)\n        return const_cast<Sector*>(this);\n    return 0;\n"
     }
   ],
   "version": 1

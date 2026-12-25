@@ -7,6 +7,10 @@
     {
       "new": "private:\n      volatile int m_refCount;\n",
       "old": "private:\n      int m_refCount;\n"
+    },
+    {
+      "new": "    int getZoomLod();\n",
+      "old": "    int getZoomLod() const;\n"
     }
   ],
   "version": 1

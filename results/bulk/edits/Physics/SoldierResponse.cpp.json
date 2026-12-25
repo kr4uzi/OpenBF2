@@ -3,6 +3,10 @@
     {
       "new": "    int r = m_refCount; --r; m_refCount = r;\n",
       "old": "    const int r = --m_refCount;\n"
+    },
+    {
+      "new": "    if (cid == CID_ResponsePhysics || cid == CID_StaticResponsePhysics)\n        return soldierPoseChangeCheckVsMesh(a, b, f, other, g);\n    return true;\n",
+      "old": "    if (cid == CID_ResponsePhysics)\n        return soldierPoseChangeCheckVsMesh(a, b, f, other, g);\n    if (cid == CID_StaticResponsePhysics)\n        return soldierPoseChangeCheckVsMesh(a, b, f, other, g);\n    return true;\n"
     }
   ],
   "version": 1

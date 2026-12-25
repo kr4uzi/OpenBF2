@@ -66,10 +66,12 @@ void* Triggerable::queryInterface(unsigned int iid) const
     return 0;
 }
 void Triggerable::init()
-/* RECON: different 33:48759 */ {
+/* RECON: unverified 33:48759 */ {
     Bundle::init();
     m_createdOnLoad = true;
-    if (triggerableManager) triggerableManager->addTriggerable(this);
+    TriggerableManager* manager = TriggerableManager::m_instance;
+    if (!manager) return;
+    manager->addTriggerable(this);
 }
 void Triggerable::destroy(bool value) { SimpleObject::destroy(value); }
 void Triggerable::handleMessage(TemplateMessage message, IPlayer* player, bool recursive)
@@ -186,7 +188,7 @@ void Triggerable::updateOnTime(float deltaTime)
 bool Triggerable::handleTrigger(float deltaTime)
 /* RECON: different 33:13515 */ {
     bool finished = true;
-    TriggerableManager* manager = triggerableManager;
+    TriggerableManager* manager = TriggerableManager::m_instance;
     for (__typeof__(m_template->m_targetNames.begin()) it = m_template->m_targetNames.begin(); it != m_template->m_targetNames.end(); ++it)
     {
         TriggerableTarget* target = manager->getTriggerableTargetByName(std::string(it->c_str()));
@@ -196,7 +198,7 @@ bool Triggerable::handleTrigger(float deltaTime)
             if (target->m_state != 5) finished = false;
         }
     }
-    if (finished) playDeActivateSound();
+    if (finished == true) playDeActivateSound();
     return finished;
 }
 void Triggerable::resetTriggerTargets()

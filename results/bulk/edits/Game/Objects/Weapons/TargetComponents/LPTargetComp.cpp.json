@@ -75,6 +75,18 @@
     {
       "new": "int LPTargetCompTemplate::release()\n{\n    int remaining = m_leafRefCount; --remaining; m_leafRefCount = remaining;\n",
       "old": "int LPTargetCompTemplate::release()\n{\n    const int remaining = --m_leafRefCount;\n"
+    },
+    {
+      "new": "    int remaining = m_leafRefCount; --remaining; m_leafRefCount = remaining;\n    if (remaining == 0 && this)\n        delete this;\n    return remaining;\n",
+      "old": "    int remaining = m_leafRefCount; --remaining; m_leafRefCount = remaining;\n    if (remaining == 0)\n        delete this;\n    return remaining;\n"
+    },
+    {
+      "new": "void LPTargetComp::disableTargetObject()\n{\n    TargetObject* const target = static_cast<TargetObject*>(m_targetObject.get());\n",
+      "old": "void LPTargetComp::disableTargetObject()\n{\n    TargetObject* const target = static_cast<TargetObject*>(getTargetObject());\n"
+    },
+    {
+      "new": "    if (classId == CID_LPTargetCompTemplate)\n        return this;\n    return classId == CID_TargetCompTemplate ? this : 0;\n",
+      "old": "    if (classId == CID_LPTargetCompTemplate || classId == CID_TargetCompTemplate)\n        return this;\n    return 0;\n"
     }
   ],
   "version": 1

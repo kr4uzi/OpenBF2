@@ -7,6 +7,66 @@
     {
       "new": "    int result = m_refCount; --result; m_refCount = result;\n",
       "old": "    const int result = --m_refCount;\n"
+    },
+    {
+      "new": "ObjectHolder::ObjectHolder(QuadTreeCuller* owner,\n",
+      "old": "QuadTreeCuller::ObjectHolder::ObjectHolder(QuadTreeCuller* owner,\n"
+    },
+    {
+      "new": "    , m_insertingObject(0)\n    , m_horizontalHalfLength(0.0f)\n    , m_queryOrigin(0)\n    , m_queryRadius(0.0f)\n    , m_queryOut(0)\n    , m_queryAllVisible(0)\n    , m_queryPredicator(0)\n    , m_directionOut(0)\n    , m_root(0)\n    , m_queryGeneration(0)\n{\n",
+      "old": "    , m_insertingObject(0)\n    , m_queryOrigin(0)\n    , m_queryRadius(0.0f)\n    , m_queryOut(0)\n    , m_queryPredicator(0)\n    , m_queryGeneration(0)\n    , m_root(0)\n    , m_horizontalHalfLength(0.0f)\n    , m_directionOut(0)\n{\n"
+    },
+    {
+      "new": "    if (!node)\n        return;\n    for (int i = 0; i < 4; ++i)\n        freeNode(node->children[i]);\n",
+      "old": "    if (!node)\n        return;\n    for (unsigned int i = 0; i != 4; ++i)\n        freeNode(node->children[i]);\n"
+    },
+    {
+      "new": "    m_directionStart = minimum;\n    m_directionEnd = maximum;\n",
+      "old": "    m_boxMinimum = minimum;\n    m_boxMaximum = maximum;\n"
+    },
+    {
+      "new": "    if (m_directionStart.x > node->position.x)\n    {\n        const float delta = m_directionStart.x - node->position.x;\n        distance = delta * delta;\n    }\n    else if (node->position.x > m_directionEnd.x)\n    {\n        const float delta = m_directionEnd.x - node->position.x;\n",
+      "old": "    if (m_boxMinimum.x > node->position.x)\n    {\n        const float delta = m_boxMinimum.x - node->position.x;\n        distance = delta * delta;\n    }\n    else if (node->position.x > m_boxMaximum.x)\n    {\n        const float delta = m_boxMaximum.x - node->position.x;\n"
+    },
+    {
+      "new": "    if (m_directionStart.z > node->position.z)\n    {\n        const float delta = m_directionStart.z - node->position.z;\n        distance = delta * delta;\n    }\n    else if (node->position.z > m_directionEnd.z)\n    {\n        const float delta = m_directionEnd.z - node->position.z;\n",
+      "old": "    if (m_boxMinimum.z > node->position.z)\n    {\n        const float delta = m_boxMinimum.z - node->position.z;\n        distance = delta * delta;\n    }\n    else if (node->position.z > m_boxMaximum.z)\n    {\n        const float delta = m_boxMaximum.z - node->position.z;\n"
+    },
+    {
+      "new": "        if (m_directionStart.x > object->getAbsoluteTransformation().m[12])\n        {\n            const float delta = m_directionStart.x - object->getAbsoluteTransformation().m[12];\n            distance = delta * delta;\n        }\n        else if (object->getAbsoluteTransformation().m[12] > m_directionEnd.x)\n        {\n            const float delta = m_directionEnd.x - object->getAbsoluteTransformation().m[12];\n            distance = delta * delta;\n        }\n        if (m_directionStart.z > object->getAbsoluteTransformation().m[14])\n        {\n            const float delta = m_directionStart.z - object->getAbsoluteTransformation().m[14];\n            distance = delta * delta;\n        }\n        else if (object->getAbsoluteTransformation().m[14] > m_directionEnd.z)\n        {\n            const float delta = m_directionEnd.z - object->getAbsoluteTransformation().m[14];\n",
+      "old": "        if (m_boxMinimum.x > object->getAbsoluteTransformation().m[12])\n        {\n            const float delta = m_boxMinimum.x - object->getAbsoluteTransformation().m[12];\n            distance = delta * delta;\n        }\n        else if (object->getAbsoluteTransformation().m[12] > m_boxMaximum.x)\n        {\n            const float delta = m_boxMaximum.x - object->getAbsoluteTransformation().m[12];\n            distance = delta * delta;\n        }\n        if (m_boxMinimum.z > object->getAbsoluteTransformation().m[14])\n        {\n            const float delta = m_boxMinimum.z - object->getAbsoluteTransformation().m[14];\n            distance = delta * delta;\n        }\n        else if (object->getAbsoluteTransformation().m[14] > m_boxMaximum.z)\n        {\n            const float delta = m_boxMaximum.z - object->getAbsoluteTransformation().m[14];\n"
+    },
+    {
+      "new": "void QuadTreeCuller::getFrustumObjects(Node* node)\n{\n    bool fullyInside;\n",
+      "old": "void QuadTreeCuller::getFrustumObjects(Node* node)\n{\n    bool fullyInside = false;\n"
+    },
+    {
+      "new": "void QuadTreeCuller::getFrustumVisibleObjects(Node* node)\n{\n    bool fullyInside;\n",
+      "old": "void QuadTreeCuller::getFrustumVisibleObjects(Node* node)\n{\n    bool fullyInside = false;\n"
+    },
+    {
+      "new": "",
+      "old": "    m_queryFrustum    = &frustum;\n"
+    },
+    {
+      "new": "    if (iid == IID_IBase)\n        return const_cast<QuadTreeCuller*>(this);\n    if (iid == IID_ICuller)\n        return const_cast<QuadTreeCuller*>(this);\n    return 0;\n",
+      "old": "    if (iid == IID_IBase || iid == IID_ICuller)\n        return const_cast<QuadTreeCuller*>(this);\n    return 0;\n"
+    },
+    {
+      "new": "        ObjectHolder* holder = *it;\n        if (holder->generation == m_queryGeneration)\n            continue;\n        holder->generation = m_queryGeneration;\n\n        IObject* object = holder->object;\n        if (m_queryPredicator && !m_queryPredicator->predicate(object))\n            continue;\n\n        m_queryAllVisible->push_back(object);\n",
+      "old": "        ObjectHolder* const holder = *it;\n        if (holder->generation == m_queryGeneration)\n            continue;\n        holder->generation = m_queryGeneration;\n\n        IObject* const object = holder->object;\n        if (m_queryPredicator && !m_queryPredicator->predicate(object))\n            continue;\n\n        m_queryAllVisible->push_back(object);\n"
+    },
+    {
+      "new": "        ObjectHolder* holder = *it;\n        IObject* object = holder->object;\n\n        if ((object->getFlags() & IObject::OFIsVisible) == 0)\n            continue;\n        if (holder->generation == m_queryGeneration)\n            continue;\n        holder->generation = m_queryGeneration;\n\n        m_queryAllVisible->push_back(object);\n",
+      "old": "        ObjectHolder* const holder = *it;\n        IObject* const object = holder->object;\n\n        if ((object->getFlags() & IObject::OFIsVisible) == 0)\n            continue;\n        if (holder->generation == m_queryGeneration)\n            continue;\n        holder->generation = m_queryGeneration;\n\n        m_queryAllVisible->push_back(object);\n"
+    },
+    {
+      "new": "    for (std::list<ObjectHolder*>::const_iterator it = node->objects.begin();\n         it != node->objects.end(); ++it)\n    {\n        ObjectHolder* const holder = *it;\n        if (holder->generation == m_queryGeneration)\n            continue;\n        holder->generation = m_queryGeneration;\n\n        IObject* const object = holder->object;\n        if (m_queryPredicator && !m_queryPredicator->predicate(object))\n            continue;\n\n        m_queryAllVisible->push_back(object);\n",
+      "old": "    for (std::list<ObjectHolder*>::iterator it = node->objects.begin();\n         it != node->objects.end(); ++it)\n    {\n        ObjectHolder* holder = *it;\n        if (holder->generation == m_queryGeneration)\n            continue;\n        holder->generation = m_queryGeneration;\n\n        IObject* object = holder->object;\n        if (m_queryPredicator && !m_queryPredicator->predicate(object))\n            continue;\n\n        m_queryAllVisible->push_back(object);\n"
+    },
+    {
+      "new": "    for (std::list<ObjectHolder*>::const_iterator it = node->objects.begin();\n         it != node->objects.end(); ++it)\n    {\n        ObjectHolder* const holder = *it;\n        IObject* const object = holder->object;\n\n        if ((object->getFlags() & IObject::OFIsVisible) == 0)\n",
+      "old": "    for (std::list<ObjectHolder*>::iterator it = node->objects.begin();\n         it != node->objects.end(); ++it)\n    {\n        ObjectHolder* holder = *it;\n        IObject* object = holder->object;\n\n        if ((object->getFlags() & IObject::OFIsVisible) == 0)\n"
     }
   ],
   "version": 1

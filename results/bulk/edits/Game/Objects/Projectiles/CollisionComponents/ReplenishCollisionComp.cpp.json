@@ -3,6 +3,14 @@
     {
       "new": "    int remaining = m_refCount; --remaining; m_refCount = remaining;\n",
       "old": "    const int remaining = --m_refCount;\n"
+    },
+    {
+      "new": "    script << \"ObjectTemplate.collision.replenishingType \" << static_cast<int>(m_replenishingType) << std::endl;\n",
+      "old": "    script << \"ObjectTemplate.collision.replenishingType \" << m_replenishingType << std::endl;\n"
+    },
+    {
+      "new": "          \"Game/Objects/Projectiles/CollisionComponents/ReplenishCollisionComp.h\", 71)\n",
+      "old": "          \"Game/Objects/Projectiles/CollisionComponents/ReplenishCollisionComp.h\", 71, \"\")\n"
     }
   ],
   "version": 1

@@ -1,0 +1,9 @@
+{
+  "edits": [
+    {
+      "new": "extern const int GERank;\n\nnamespace {\n",
+      "old": "namespace {\n \nconst int GERank = 26;\n"
+    }
+  ],
+  "version": 1
+}

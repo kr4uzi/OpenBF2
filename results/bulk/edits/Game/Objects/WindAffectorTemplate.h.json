@@ -3,6 +3,10 @@
     {
       "new": "      volatile int   m_refCount;\n",
       "old": "      int   m_refCount;\n"
+    },
+    {
+      "new": "class IObjectComponent;\nclass WindAffector;\n\nextern const char* WindAffectorTypeNames[4];\n",
+      "old": "class IObjectComponent;\nclass WindAffector;\n"
     }
   ],
   "version": 1

@@ -19,6 +19,14 @@
     {
       "new": "\n",
       "old": " \nLoadStat* loadStat = new LoadStat();       \n\n"
+    },
+    {
+      "new": "float internalDummyCount = 0;\n",
+      "old": "int internalDummyCount = 0;\n"
+    },
+    {
+      "new": "    if (g_system->getWallClockTime() < nextCallTime)\n        return;\n\n    m_inCallback = true;\n    nextCallTime = g_system->getWallClockTime() + secondsBetweenUpdate;\n    m_loadCallback();\n    m_inCallback = false;\n",
+      "old": "    if (g_system->getWallClockTime() >= nextCallTime)\n    {\n        m_inCallback = true;\n        nextCallTime = g_system->getWallClockTime() + secondsBetweenUpdate;\n        m_loadCallback();\n        m_inCallback = false;\n    }\n"
     }
   ],
   "version": 1

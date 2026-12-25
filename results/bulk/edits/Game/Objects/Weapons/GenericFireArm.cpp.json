@@ -3,6 +3,78 @@
     {
       "new": "        || (m_fireComp->getFireInput() != input && m_fireComp->getAltFireInput() != input))\n        return;\n\n    const bool alternate = m_fireComp->getAltFireInput() == input;\n",
       "old": "        || (input != m_fireComp->getFireInput() && input != m_fireComp->getAltFireInput()))\n        return;\n\n    const bool alternate = input == m_fireComp->getAltFireInput();\n"
+    },
+    {
+      "new": "            IWeaponFireComp* fireComp = m_fireComp;\n            fireStop(alternate ? fireComp->getAltFireInput() : fireComp->getFireInput());\n",
+      "old": "            fireStop(alternate ? m_fireComp->getAltFireInput() : m_fireComp->getFireInput());\n"
+    },
+    {
+      "new": "    if (m_animationComp) m_animationComp->enable();\n\n     \n     \n    if (m_template->m_blockInputOnRotBundle != \"\")\n        setBlockRotBundleInput(true);\n\n    m_itemEnabled = true;\n",
+      "old": "    if (m_animationComp) m_animationComp->enable();\n\n     \n     \n    if (m_template->m_blockInputOnRotBundle.compare(\"\") != 0)\n        setBlockRotBundleInput(true);\n\n    m_itemEnabled = true;\n"
+    },
+    {
+      "new": "    if (!excluded && getHasHeat())\n        return true;\n    return false;\n",
+      "old": "    if (excluded)\n        return false;\n    return getHasHeat();\n"
+    },
+    {
+      "new": "                << \" not found in object hierarchy.\"\n                << \" RootObject:\"\n",
+      "old": "                << \" not found in object hierarchy. RootObject:\"\n"
+    },
+    {
+      "new": "    if (m_fireComp)\n        m_fireComp->destroy();\n    if (m_targetComp)\n        m_targetComp->destroy();\n",
+      "old": "    if (m_fireComp)\n        m_fireComp->stoppedTracking();\n    if (m_targetComp)\n        m_targetComp->reset();\n"
+    },
+    {
+      "new": "    m_deviationComp = 0;\n    m_recoilComp = 0;\n    m_fireComp = 0;\n    m_ammoComp = 0;\n    m_soundComp = 0;\n    m_zoomComp = 0;\n    m_targetComp = 0;\n",
+      "old": "    m_deviationComp = 0;\n    m_recoilComp = 0;\n    m_soundComp = 0;\n    m_zoomComp = 0;\n    m_fireComp = 0;\n    m_ammoComp = 0;\n    m_targetComp = 0;\n"
+    },
+    {
+      "new": "    if (!projectile)\n        return;\n    m_projectiles.push_back(projectile->getWeakPtr());\n}\n",
+      "old": "    if (projectile)\n        m_projectiles.push_back(projectile->getWeakPtr());\n}\n"
+    },
+    {
+      "new": "    if (static_cast<int>(mag) < 0)\n        mag = 0;\n\n    const std::vector<int>* const ammo = m_ammoComp->getAmmo();\n    if (mag < ammo->size())\n        return (*ammo)[mag];\n    return 0;\n",
+      "old": "    int index = static_cast<int>(mag);\n    if (index < 0)\n        index = 0;\n\n    const std::vector<int>* const ammo = m_ammoComp->getAmmo();\n    if (static_cast<unsigned int>(index) < ammo->size())\n        return (*ammo)[index];\n    return 0;\n"
+    },
+    {
+      "new": "    const float heat = m_float1A4\n                     - (elapsedTicks / kTicksPerSecond) * m_template->m_coolDownPerSec;\n    m_heat = heat;\n    if (heat < 0.0f)\n        m_heat = 0.0f;\n#else\n",
+      "old": "    const float heat = (((m_float1A4))-((((((elapsedTicks))/((kTicksPerSecond))))*((m_template->m_coolDownPerSec)))));\n    m_heat = ((float)((((0))>(heat)) ? (0) : heat));\n#else\n"
+    },
+    {
+      "new": "extern std::vector<float> dummyVec;\n\nconst std::vector<float>& GenericFireArm::getRecoilVector() const\n{\n    return m_recoilComp ? m_recoilComp->getRecoilVector() : dummyVec;\n}\n",
+      "old": "const std::vector<float>& GenericFireArm::getRecoilVector() const\n{\n    return m_recoilComp ? m_recoilComp->getRecoilVector() : g_emptyRecoilVector;\n}\n"
+    },
+    {
+      "new": "    if (!seek)\n        return 0.0f;\n    return seek->getMaxAngleLock();\n}\n",
+      "old": "    if (seek)\n        return seek->getMaxAngleLock();\n    return 0.0f;\n}\n"
+    },
+    {
+      "new": "    IObjectTemplate* projectile = getProjectileTemplate();\n    if (projectile)\n    {\n        SeekClosestTargetCompTemplate* seek = static_cast<SeekClosestTargetCompTemplate*>(\n            projectile->getComponentFromClassID(CID_SeekClosestTargetCompTemplate));\n        if (seek)\n            return seek->getMaxAngleLock();\n    }\n    return 0.0f;\n",
+      "old": "    IObjectTemplate* projectile = getProjectileTemplate();\n    if (!projectile)\n        return 0.0f;\n\n    SeekClosestTargetCompTemplate* seek = static_cast<SeekClosestTargetCompTemplate*>(\n        projectile->getComponentFromClassID(CID_SeekClosestTargetCompTemplate));\n    if (!seek)\n        return 0.0f;\n    return seek->getMaxAngleLock();\n"
+    },
+    {
+      "new": "    if (projectile)\n        m_projectiles.push_back(projectile->getWeakPtr());\n",
+      "old": "    if (!projectile)\n        return;\n    m_projectiles.push_back(projectile->getWeakPtr());\n"
+    },
+    {
+      "new": "        m_fireComp->setFireStartDelay(flags & 1);\n",
+      "old": "        m_fireComp->setFireStartDelay((flags & 1u) != 0);\n"
+    },
+    {
+      "new": "        const Mat4& zero = Mat4::getZero();\n        geometry_part::setGeometryTransform(m_geometry, &zero);\n",
+      "old": "        geometry_part::setGeometryTransform(m_geometry, &Mat4::getZero());        \n"
+    },
+    {
+      "new": "    if (!projectile)\n        return;\n    m_projectiles.push_back(projectile->getWeakPtr());\n",
+      "old": "    if (projectile)\n        m_projectiles.push_back(projectile->getWeakPtr());\n"
+    },
+    {
+      "new": "    if (m_itemEnabled)\n    {\n        m_pendingActiveWeapon = 0;\n        disableWeapon();\n        m_itemEnabled = false;\n    }\n",
+      "old": "    if (!m_itemEnabled)\n        return;\n    m_pendingActiveWeapon = 0;\n    disableWeapon();                                          \n    m_itemEnabled = false;\n"
+    },
+    {
+      "new": "        m_fireComp->setFireStartDelay((flags & 1) != 0);\n",
+      "old": "        m_fireComp->setFireStartDelay(flags & 1);\n"
     }
   ],
   "version": 1

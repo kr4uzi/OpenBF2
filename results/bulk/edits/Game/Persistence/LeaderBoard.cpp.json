@@ -3,6 +3,14 @@
     {
       "new": "    int remaining = m_refCount; --remaining; m_refCount = remaining;\n",
       "old": "    const int remaining = --m_refCount;\n"
+    },
+    {
+      "new": "    if (outer) return 0;\n    LeaderBoard* object = new LeaderBoard();\n    outer = static_cast<IBase*>(object->queryInterface(iid));\n    if (!outer) object->release();\n    return outer;\n",
+      "old": "    if (outer) return 0;\n    LeaderBoard* object = new LeaderBoard();\n    IBase* result = static_cast<IBase*>(object->queryInterface(iid));\n    if (!result) object->release();\n    return result;\n"
+    },
+    {
+      "new": "    int metadata[2];\n    metadata[1] = 0;\n    metadata[0] = 0;\n",
+      "old": "    int metadata[2] = {};\n"
     }
   ],
   "version": 1

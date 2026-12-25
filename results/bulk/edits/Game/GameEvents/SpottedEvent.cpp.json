@@ -1,0 +1,13 @@
+{
+  "edits": [
+    {
+      "new": "extern const int GESpotted;\n\nnamespace {\n",
+      "old": "namespace {\n \nconst int GESpotted = 29;\n"
+    },
+    {
+      "new": "    m_hudEventId = hudEventId;\n\n    if (stream->hasError())\n    {\n        stream->clearError();\n        return false;\n    }\n    return true;\n}\n",
+      "old": "    m_hudEventId = hudEventId;\n\n    if (!stream->hasError())\n        return true;\n    stream->clearError();\n    return false;\n}\n"
+    }
+  ],
+  "version": 1
+}

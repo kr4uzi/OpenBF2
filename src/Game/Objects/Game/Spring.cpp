@@ -97,7 +97,7 @@ void Spring::init()
  
  
 IObject* Spring::getEngine() const
-/* RECON: different 33:65568 */ {
+{
     IObject* engine = m_engine.get();                                                 
     if (engine)
         return engine;

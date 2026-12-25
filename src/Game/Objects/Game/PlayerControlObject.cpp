@@ -293,10 +293,10 @@ void* PlayerControlObject::queryInterface(unsigned int iid) const
  
 void PlayerControlObject::initNetworkableComp()
 /* RECON: different 33:45379 */ {
+    const PlayerControlObjectTemplate* objectTemplate =
+        static_cast<const PlayerControlObjectTemplate*>(object_detail::LayoutAccess::objectTemplate(this));
     if (m_parent)                                                               
     {
-        const PlayerControlObjectTemplate* objectTemplate =
-            static_cast<const PlayerControlObjectTemplate*>(m_template);         
         if (objectTemplate && objectTemplate->getNetworkableInfo().compare("") != 0)    
             setNetworkableComp(this, CID_PlayerControlObjectNetworkable);       
     }
@@ -574,7 +574,8 @@ void PlayerControlObject::disableWeapons()
             weaponObjectDisableWeapon(weapon);            
         }
     }
-    m_activeWeapons[0] = m_activeWeapons[1] = m_activeWeapons[2] = 0;
+    for (int i = 0; i < 3; ++i)
+        m_activeWeapons[i] = 0;
 }
 
  
@@ -679,9 +680,9 @@ void PlayerControlObject::addPlayerInputObject(IObject* object)
 
  
 void PlayerControlObject::removePlayerInputObject(IObject* object)
-/* RECON: different 33:36553 */ {
-    for (std::list<IObject*>::iterator it = m_playerInputObjects.begin();
-         it != m_playerInputObjects.end(); ++it)
+{
+    std::list<IObject*>::iterator it;
+    for (it = m_playerInputObjects.begin(); it != m_playerInputObjects.end(); ++it)
     {
         if (*it == object)
         {
@@ -1000,9 +1001,13 @@ ICameraObject* PlayerControlObject::getNonCommanderCamera()
         for (IObject* object = occupant; object;
              object = object_detail::LayoutAccess::parent(object))
         {
-            pco = static_cast<IPlayerControlObject*>(object->queryInterface(IID_IPlayerControlObject));
-            if (pco)
+            IPlayerControlObject* found =
+                static_cast<IPlayerControlObject*>(object->queryInterface(IID_IPlayerControlObject));
+            if (found)
+            {
+                pco = found;
                 break;
+            }
         }
         ICameraObject* const camera = pco->getActiveCamera();
         if (camera)
@@ -1397,7 +1402,9 @@ void PlayerControlObject::updateAmbientSound()
     if (!pcoWeakTarget<IPlayer>(m_occupyingPlayer))
         return;
     IPlayer* const occupant = pcoWeakTarget<IPlayer>(m_occupyingPlayer);
-    if (occupant != playerManager->getLocalHumanPlayer() || !m_ambientDamagedSoundFromTemplate)
+    if (occupant != playerManager->getLocalHumanPlayer())
+        return;
+    if (!m_ambientDamagedSoundFromTemplate)
         return;
 
     IArmorGLComp* const armor = static_cast<IArmorGLComp*>(
@@ -1444,13 +1451,13 @@ void PlayerControlObject::setProperKitGeometry()
     Kit* const kit = soldier->getKit();
     if (kit)
     {
-        if (useDefault)
+        if (!useDefault)
         {
-            if (kit->m_geomIndex == m_template->m_crewKitIndex)
-                kit->setGeomIndex(-1);
+            if (kit->m_geomIndex != m_template->m_crewKitIndex)
+                kit->setGeomIndex(m_template->m_crewKitIndex);
         }
-        else if (kit->m_geomIndex != m_template->m_crewKitIndex)
-            kit->setGeomIndex(m_template->m_crewKitIndex);
+        else if (kit->m_geomIndex == m_template->m_crewKitIndex)
+            kit->setGeomIndex(-1);
     }
 }
 
@@ -2377,10 +2384,12 @@ void PlayerControlObject::setPlayerOnWeapons(IPlayer* player)
  
  
 void PlayerControlObject::enableSpawnPoints(bool enable)
-/* RECON: different 33:35754 */ {
-    if (!m_template->m_disableSpawnPointsOnEnter)                         
+{
+    const PlayerControlObjectTemplate* const objectTemplate =
+        static_cast<const PlayerControlObjectTemplate*>(object_detail::LayoutAccess::objectTemplate(this));
+    if (!objectTemplate->m_disableSpawnPointsOnEnter)                         
         return;
-    for (unsigned int i = 0; i < m_spawnPoints.size(); ++i)               
+    for (int i = 0; i < (int)m_spawnPoints.size(); ++i)               
         getSpawnPoint(m_spawnPoints[i])->setActive(enable);               
 }
 
@@ -2435,8 +2444,8 @@ void PlayerControlObject::enableTargetNametags(bool  )
         static_cast<const std::map<unsigned int, IObject*>*>(gameLogic->getTargetObjectMap());
     std::map<unsigned int, IObject*> targets(*live);
 
-    for (std::map<unsigned int, IObject*>::const_iterator it = targets.begin();
-         it != targets.end(); ++it)
+    std::map<unsigned int, IObject*>::iterator it;
+    for (it = targets.begin(); it != targets.end(); ++it)
     {
          
     }
@@ -3015,20 +3024,18 @@ void PlayerControlObject::snapWheel(IObject* object)
     ICollisionMesh* mesh = static_cast<ICollisionMesh*>(object_detail::LayoutAccess::collisionMesh(object));
     const float extent = std::fabs(static_cast<const Vec3*>(mesh->getVertexVector(1))->y);
     const Vec3& position = object->getAbsolutePosition();
-    Vec3 start(position);
-    start.y += extent;
+    Vec3 start(position.x, extent + position.y, position.z);
     const Vec3 down(0.0f, extent * -2.0f, 0.0f);
     RootObjectIgnorePredicator pred(0x100u, object);
     IObject* hitObject = 0;
     Vec3 hitPoint, hitNormal;
     int hitPart;
     if (objectManager->intersectLine(hitObject, hitPoint, hitNormal, hitPart,
-            start, down, &pred, false, false, true, false, 0) == true)
-    {
-        hitPoint.y += extent;
-        if (std::fabs(position.y - hitPoint.y) < 1.0f)
-            object->setAbsolutePosition(hitPoint);
-    }
+            start, down, &pred, false, false, true, false, 0) != true)
+        return;
+    hitPoint.y += extent;
+    if (std::fabs(position.y - hitPoint.y) < 1.0f)
+        object->setAbsolutePosition(hitPoint);
 }
 
  

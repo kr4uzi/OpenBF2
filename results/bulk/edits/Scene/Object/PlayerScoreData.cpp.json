@@ -1,0 +1,29 @@
+{
+  "edits": [
+    {
+      "new": "    m_field04           = 0;               \n    m_field0C           = 0;               \n    m_field08           = 0;               \n    m_field10           = 0;               \n    m_field14           = 0;               \n    m_field18           = 0;               \n    m_healScoreAmount   = 0.0f;            \n    m_repairScoreAmount = 0.0f;            \n    m_ammoScoreAmount   = 0.0f;            \n    m_fractionalScore   = 0.0f;            \n",
+      "old": "    m_field04           = 0;               \n    m_field08           = 0;               \n    m_field0C           = 0;               \n    m_field10           = 0;               \n    m_field14           = 0;               \n    m_field18           = 0;               \n    m_fractionalScore   = 0.0f;            \n     \n    m_healScoreAmount   = 0.0f;            \n    m_repairScoreAmount = 0.0f;            \n    m_ammoScoreAmount   = 0.0f;            \n"
+    },
+    {
+      "new": "        m_destroyedVehicles.insert(std::make_pair(id, 1));\n",
+      "old": "        m_destroyedVehicles.insert(std::make_pair(id, static_cast<unsigned short>(1)));\n"
+    },
+    {
+      "new": "        m_bulletsFired.insert(std::make_pair(id, 1));\n",
+      "old": "        m_bulletsFired.insert(\n            std::make_pair(id, static_cast<unsigned short>(1)));\n"
+    },
+    {
+      "new": "    if (limit > m_healScoreAmount)\n        return false;\n    m_healScoreAmount -= limit;\n    return true;\n",
+      "old": "    if (limit <= m_healScoreAmount)\n    {\n        m_healScoreAmount -= limit;\n        return true;\n    }\n    return false;\n"
+    },
+    {
+      "new": "    if (limit > m_repairScoreAmount)\n        return false;\n    m_repairScoreAmount -= limit;\n    return true;\n",
+      "old": "    if (limit <= m_repairScoreAmount)\n    {\n        m_repairScoreAmount -= limit;\n        return true;\n    }\n    return false;\n"
+    },
+    {
+      "new": "    if (limit > m_ammoScoreAmount)\n        return false;\n    m_ammoScoreAmount -= limit;\n    return true;\n",
+      "old": "    if (limit <= m_ammoScoreAmount)\n    {\n        m_ammoScoreAmount -= limit;\n        return true;\n    }\n    return false;\n"
+    }
+  ],
+  "version": 1
+}

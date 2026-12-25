@@ -131,11 +131,11 @@ void CPersistentExplosionEffectManager::updateExplosionEffects(float deltaTime)
 
  
 void CPersistentExplosionEffectManager::killAllEffects()
-/* RECON: different 33:66822 */ {
-    for (std::list<IExplosionEffect*>::iterator it = m_effects.begin(); it != m_effects.end(); )
+{
+    for (std::list<IExplosionEffect*>::iterator it = m_effects.begin(); it != m_effects.end(); ++it)
     {
         delete *it;
-        it = m_effects.erase(it);
+        m_effects.erase(it--);
     }
 }
 

@@ -1,0 +1,9 @@
+{
+  "edits": [
+    {
+      "new": "    if (!m_secondary)\n    {\n        if (m_commonKnowledge)\n            aiObject = checkPointer(new AIObjectPrimaryShared(this, side, object));\n        else\n            aiObject = checkPointer(new AIObjectPrimaryReal(this, side, object));\n    }\n    else\n    {\n        if (m_commonKnowledge)\n            aiObject = checkPointer(new AIObjectSecondaryShared(this, side, object));\n        else\n            aiObject = checkPointer(new AIObjectSecondaryReal(this, side, object));\n    }\n",
+      "old": "    if (m_secondary)\n    {\n        if (m_commonKnowledge)\n            aiObject = checkPointer(new AIObjectSecondaryShared(this, side, object));\n        else\n            aiObject = checkPointer(new AIObjectSecondaryReal(this, side, object));\n    }\n    else if (m_commonKnowledge)\n    {\n        aiObject = checkPointer(new AIObjectPrimaryShared(this, side, object));\n    }\n    else\n    {\n        aiObject = checkPointer(new AIObjectPrimaryReal(this, side, object));\n    }\n"
+    }
+  ],
+  "version": 1
+}

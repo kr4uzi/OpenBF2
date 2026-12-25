@@ -1,0 +1,9 @@
+{
+  "edits": [
+    {
+      "new": "#else\n",
+      "old": "#elif (defined(__APPLE__) || defined(BF2_PLATFORM_POSIX))\n"
+    }
+  ],
+  "version": 1
+}

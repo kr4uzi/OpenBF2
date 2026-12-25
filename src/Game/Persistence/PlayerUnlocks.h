@@ -1,4 +1,4 @@
-/* RECON: partial */ #line 1 "Game/Persistence/PlayerUnlocks.h"
+#line 1 "Game/Persistence/PlayerUnlocks.h"
  
  
 #ifndef GAME_PERSISTENCE_PLAYERUNLOCKS_H
@@ -24,8 +24,6 @@ public:
     virtual bool getUnlocks(int, bool, std::vector<int>&) = 0;
     virtual bool setUnlocks(int, int) = 0;
     virtual bool getUnlocks(int, UnlockCache&) = 0;
-protected:
-    ~IPlayerUnlocks() /* RECON: unverified */ {}
 };
 class PlayerUnlocks : public IPlayerUnlocks, public HTTPRequest
 {

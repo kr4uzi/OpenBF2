@@ -28,10 +28,11 @@ void* AnimationManager::queryInterface(unsigned int) const { return 0; }
  
 
 AnimationManager::~AnimationManager()
-/* RECON: different 33:19252 33:39118 33:66203 */ {
+/* RECON: unverified 33:19252 33:39118 33:66203 */ {
     hfe::io::fileChangeManager->removeListener(this);
 
-    for (AnimationMap::iterator it = m_animations.begin(); it != m_animations.end(); ++it)
+    AnimationMap::iterator it;
+    for (it = m_animations.begin(); it != m_animations.end(); ++it)
     {
         if (it->second.animation)
             delete it->second.animation;
@@ -43,12 +44,12 @@ AnimationManager::~AnimationManager()
  
 
 BoneAnimation* AnimationManager::getAnimation(const std::string& name)
-/* RECON: different 33:37268 */ {
+{
     AnimationMap::iterator it = m_animations.find(name);
     if (it != m_animations.end())
     {
-        it->second.wanted = true;                   
         m_activeAnimation = it->second.animation;
+        it->second.wanted = true;
         return m_activeAnimation;
     }
 
@@ -65,12 +66,13 @@ BoneAnimation* AnimationManager::getAnimation(const std::string& name)
  
 
 int AnimationManager::getNumAnimationsToLoad()
-/* RECON: different 33:61105 */ {
+{
     if (!m_deferLoading)
         return 0;
 
     int count = 0;
-    for (AnimationMap::iterator it = m_animations.begin(); it != m_animations.end(); ++it)
+    AnimationMap::iterator it;
+    for (it = m_animations.begin(); it != m_animations.end(); ++it)
     {
         if (it->second.wanted)
             ++count;
@@ -132,16 +134,16 @@ void AnimationManager::setActiveAnimationFile(const std::string& name)
 
  
 
-const std::string& AnimationManager::getActiveAnimationFile()
-/* RECON: unverified */ {
-    static const std::string s_none("no active animation");
+const std::string& AnimationManager::getActiveAnimationFile() const
+/* RECON: different 33:19961 */ {
+    static const std::string notFound("no active animation");
 
-    for (AnimationMap::iterator it = m_animations.begin(); it != m_animations.end(); ++it)
+    for (AnimationMap::const_iterator it = m_animations.begin(); it != m_animations.end(); ++it)
     {
         if (it->second.animation == m_activeAnimation)
             return it->first;
     }
-    return s_none;
+    return notFound;
 }
 
 const std::string& AnimationManager::getName(BoneAnimation* animation)

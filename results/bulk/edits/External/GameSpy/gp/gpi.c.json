@@ -1,0 +1,17 @@
+{
+  "edits": [
+    {
+      "new": "\tprofile->peerSig = NULL;\n",
+      "old": "\tprofile->peerSig = NULL;\n    profile->blocked = gsi_false;\n    profile->buddyOrBlockCache = gsi_false;\n"
+    },
+    {
+      "new": "\tprofile->buddyStatus = NULL;\n\tprofile->authSig = NULL;\n",
+      "old": "\tprofile->buddyStatus = NULL;\n\tprofile->buddyStatusInfo = NULL;\n\tprofile->authSig = NULL;\n"
+    },
+    {
+      "new": "\ticonnection->namespaceID = namespaceID;\n",
+      "old": "\ticonnection->namespaceID = namespaceID;\n\ticonnection->partnerID = partnerID;\n"
+    }
+  ],
+  "version": 1
+}

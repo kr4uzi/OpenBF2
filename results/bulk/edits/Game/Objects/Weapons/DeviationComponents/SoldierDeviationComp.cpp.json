@@ -51,6 +51,10 @@
     {
       "new": "int SoldierDeviationCompTemplate::release()\n{\n    int remaining = m_soldierRefCount; --remaining; m_soldierRefCount = remaining;\n",
       "old": "int SoldierDeviationCompTemplate::release()\n{\n    const int remaining = --m_soldierRefCount;\n"
+    },
+    {
+      "new": "    if (classId == CID_SoldierDeviationCompTemplate)\n        return this;\n    return (classId == CID_DeviationCompTemplate) ? this : 0;\n",
+      "old": "    if (classId == CID_SoldierDeviationCompTemplate || classId == CID_DeviationCompTemplate)\n        return this;\n    return 0;\n"
     }
   ],
   "version": 1

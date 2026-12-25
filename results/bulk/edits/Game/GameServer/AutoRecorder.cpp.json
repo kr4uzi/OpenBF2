@@ -1,0 +1,29 @@
+{
+  "edits": [
+    {
+      "new": "        m_state = 1;                                           \n\n        while (!m_quit && m_pendingFile.empty())\n        {\n            m_mutex->unlock();\n            g_system->sleep(500);\n            m_mutex->lock();\n        }\n",
+      "old": "        m_state = 1;                                           \n\n        if (m_pendingFile.empty())\n        {\n            do\n            {\n                m_mutex->unlock();\n                g_system->sleep(500);\n                m_mutex->lock();\n            }\n            while (!m_quit && m_pendingFile.empty());\n        }\n"
+    },
+    {
+      "new": "        m_pendingFile.clear();                                 \n        m_owner->hookCompleted(error);                         \n    }\n",
+      "old": "        m_pendingFile.erase();                                 \n        m_owner->hookCompleted(error);                         \n        if (m_quit)\n            break;\n    }\n"
+    },
+    {
+      "new": "    if (!error)\n        m_hookError.clear();\n",
+      "old": "    if (!error)\n        m_hookError.erase();\n"
+    },
+    {
+      "new": "            Debug(DEBUGTYPE_1, \"Game/GameServer/AutoRecorder.cpp\", 87)\n",
+      "old": "            Debug(DEBUGTYPE_1, \"Game/GameServer/AutoRecorder.cpp\", 87, __FUNCTION__)\n"
+    },
+    {
+      "new": "class AutoRecorderLock\n{\npublic:\n    explicit AutoRecorderLock(Mutex& mutex) : m_mutex(mutex) { m_mutex.lock(); }\n    ~AutoRecorderLock() { m_mutex.unlock(); }\n\nprivate:\n    Mutex& m_mutex;\n};\n\nvoid AutoRecorder::update()\n{\n    bool completed = false;\n    bool failed    = false;\n    std::string fileName;\n\n    {\n    AutoRecorderLock lock(m_mutex);\n\n    if (m_hookDone)\n",
+      "old": "void AutoRecorder::update()\n{\n    bool completed = false;\n    bool failed    = false;\n    std::string fileName;\n\n    m_mutex.lock();\n\n    if (m_hookDone)\n"
+    },
+    {
+      "new": "            failed = true;\n        }\n    }\n    }\n\n    if (completed && !failed)\n",
+      "old": "            failed = true;\n        }\n    }\n\n    m_mutex.unlock();\n\n    if (completed && !failed)\n"
+    }
+  ],
+  "version": 1
+}

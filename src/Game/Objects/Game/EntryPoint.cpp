@@ -11,11 +11,6 @@ namespace dice {
 namespace hfe {
 namespace world {
 
-namespace {
-     
-     
-    unsigned int g_entryPointLastUpdateFlags = 0;
-}
 
  
  
@@ -63,36 +58,32 @@ void* EntryPoint::queryInterface(unsigned int iid) const
 void EntryPoint::init()
 /* RECON: different 33:12557 */ {
     SimpleObject::init();
-    if (m_parent)
+    for (IObject* p = m_parent; p; p = p->getParent())
     {
-        IObject* p = m_parent;
-        void* pco = 0;
-        for (;;)
+        void* pco = p->queryInterface(IID_IPlayerControlObject);
+        if (pco)
         {
-            pco = p->queryInterface(IID_IPlayerControlObject);
-            if (pco)
-                break;
-            p = p->getParent();                                                         
-            if (!p)
-                break;
+            m_linkedPlayerControlObject = static_cast<IPlayerControlObject*>(pco);
+            return;
         }
-        m_linkedPlayerControlObject = static_cast<IPlayerControlObject*>(pco);         
     }
+    m_linkedPlayerControlObject = 0;
 }
 
  
 void EntryPoint::handleUpdate(float, unsigned int flags)
-/* RECON: different 33:24859 */ {
-    g_entryPointLastUpdateFlags = flags;
+/* RECON: unverified 33:24859 */ {
+    static unsigned int mats;
+    mats = flags;
 }
 
  
  
 bool EntryPoint::enter(IPlayer*, int&)
-/* RECON: different 33:48468 */ {
-    if (!m_linkedPlayerControlObject)
-        return true;
-    return !m_linkedPlayerControlObject->isOccupied();
+{
+    if (m_linkedPlayerControlObject && m_linkedPlayerControlObject->isOccupied())
+        return false;
+    return true;
 }
 
 

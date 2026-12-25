@@ -1,0 +1,9 @@
+{
+  "edits": [
+    {
+      "new": "\tciFreeCallbackData(data);\n}\n\n#line 1523\nvoid ciCallCallbacks(CHAT chat, int ID)\n",
+      "old": "\tciFreeCallbackData(data);\n}\n\nvoid ciCallCallbacks(CHAT chat, int ID)\n"
+    }
+  ],
+  "version": 1
+}

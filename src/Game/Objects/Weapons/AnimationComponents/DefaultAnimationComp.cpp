@@ -72,8 +72,8 @@ bool DefaultAnimationComp::requestFire(bool, bool)
 }
 
 void DefaultAnimationComp::updateComponent(float, unsigned int)
-/* RECON: different 33:44620 */ {
-    if (m_shiftPending && !firearm()->busy(false))
+{
+    if (m_shiftPending && !reinterpret_cast<GenericFireArm*>(m_initObject)->busy(false))
     {
         shift();
         m_shiftPending = false;
@@ -176,10 +176,8 @@ DefaultAnimationCompTemplate::DefaultAnimationCompTemplate()
     : AnimationCompTemplate()
     , m_refCount(1)
     , m_useShiftAnimation(false)
-    , m_shiftDelay(0.0f)
-    , m_shiftDelayInTicks(0)
     , m_loopingFire(false)
-/* RECON: different 33:15895 33:36211 */ {
+{
     setShiftDelay(0.0f);
 }
 
@@ -216,10 +214,10 @@ IObjectComponent* DefaultAnimationCompTemplate::createComponent()
 }
 
 void* DefaultAnimationCompTemplate::queryImplementation(unsigned int classId)
-/* RECON: different 33:12899 */ {
-    if (classId == CID_DefaultAnimationCompTemplate || classId == CID_AnimationCompTemplate)
+{
+    if (classId == CID_DefaultAnimationCompTemplate)
         return this;
-    return 0;
+    return classId == CID_AnimationCompTemplate ? this : 0;
 }
 
 bool DefaultAnimationCompTemplate::makeScript(io::IStream* stream)

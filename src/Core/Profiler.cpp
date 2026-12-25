@@ -608,8 +608,8 @@ Profiler::Timer::Timer()
     , m_id(0)
     , m_guardTime(0.0f)
     , m_field68(10.0f)
-/* RECON: different 33:13824 33:37405 */ {
-    for (int i = 0; i <= 511; ++i)                       
+{
+    for (unsigned int i = 0; i < 512; ++i)
         m_children[i] = 0;
 
     clear();                                             
@@ -634,8 +634,8 @@ Profiler::Timer::Timer(unsigned int id, float guardTime)
     , m_field38(0)
     , m_field3C(0)
     , m_field68(10.0f)
-/* RECON: different 33:17751 33:57009 */ {
-    for (int i = 0; i <= 511; ++i)
+{
+    for (unsigned int i = 0; i < 512; ++i)
         m_children[i] = 0;
 
     clear();
@@ -644,8 +644,8 @@ Profiler::Timer::Timer(unsigned int id, float guardTime)
  
  
 Profiler::Timer::~Timer()
-/* RECON: different 33:17636 33:22805 */ {
-    for (int i = 0; i <= 511; ++i)
+{
+    for (unsigned int i = 0; i < 512; ++i)
     {
         if (m_children[i])
             delete m_children[i];
@@ -655,7 +655,7 @@ Profiler::Timer::~Timer()
  
  
 void Profiler::Timer::clear()
-/* RECON: different 33:52030 */ {
+{
     m_field3C = 0;
     m_field08 = 0;
     m_field0C = 0;
@@ -672,7 +672,7 @@ void Profiler::Timer::clear()
     m_totalCallsDelta = 0;
     m_accumulatedCallsDelta = 0;
 
-    for (int i = 0; i <= 511; ++i)                       
+    for (unsigned int i = 0; i < 512; ++i)
     {
         if (m_children[i])
             m_children[i]->clear();
@@ -949,12 +949,11 @@ void Profiler::internalReportPerTimer()
 
  
 bool Profiler::reportFileGuards()
-/* RECON: different 33:43858 */ {
+/* RECON: unverified 33:43858 */ {
     std::string fileName;
     int index = 1;
     do {
-        fileName = formatString("ProfilerGuard%02d.txt", index);
-        ++index;
+        fileName = formatString("ProfilerGuard%02d.txt", index++);
     } while (io::fileManager->fileExists(fileName));
     const std::string report = reportGuards();
     return io::fileManager->writeFile(fileName, report.c_str(),

@@ -14,6 +14,8 @@
 #include "../../../Core/WeakPtr.h"
 #include "../../../Math/Vec3.h"
 
+extern float* g_invunerableTime;
+
 namespace dice {
 namespace hfe {
 
@@ -260,7 +262,6 @@ protected:
                                                               
                                                               
       std::map<int, std::vector<HandledCollision*>*> m_handledCollisions;    
-      int   m_dword258;                            
       bool  m_byte25C;                             
                                                               
                                                               

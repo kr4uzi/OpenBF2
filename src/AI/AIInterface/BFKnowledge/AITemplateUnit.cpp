@@ -26,7 +26,7 @@ namespace {
  
  
  
-IAISettings* settings()
+inline IAISettings* settings()
 /* RECON: unverified */ {
     return static_cast<IAISettings*>(CommonSingletonServer::m_iaiSettings);
 }
@@ -139,25 +139,28 @@ void AITemplateUnit::traverseObjects(world::IObject* object)
         return;
 
     m_initialized = true;
+    std::vector<world::IObject*>::const_iterator it;
     const std::vector<world::IObject*>* const weapons =
         static_cast<const std::vector<world::IObject*>*>(pco->getWeapons());        
+    IWeapon* weapon;
     const int battleCount = settings()->getNBattleStrengths();
-    for (std::vector<world::IObject*>::const_iterator it = weapons->begin(); it != weapons->end(); ++it)
+    for (it = weapons->begin(); it != weapons->end(); ++it)
     {
-        IWeapon* const weapon =
-            static_cast<IWeapon*>((*it)->queryComponent(IID_IWeapon, IID_IWeapon));   
-        if (!weapon)
-            continue;
-        const int ammo = weapon->getAmmo();                                          
-        if (ammo)
+        weapon = static_cast<IWeapon*>((*it)->queryComponent(IID_IWeapon, IID_IWeapon));
+        if (weapon)
         {
-            if (ammo >= 0)
-                m_maxAmmo += ammo;
-            for (int j = 0; j < battleCount; ++j)
+            const int ammo = weapon->getAmmo();
+            if (ammo)
             {
-                const int mine = m_battleStrengths[j];
-                const int theirs = weapon->getStrength(j);                           
-                m_battleStrengths[j] = (mine >= theirs) ? mine : theirs;
+                if (ammo >= 0)
+                    m_maxAmmo += ammo;
+                for (int j = 0; j < battleCount; ++j)
+                {
+                    int* const strengths = m_battleStrengths;
+                    const int mine = strengths[j];
+                    const int theirs = weapon->getStrength(j);
+                    strengths[j] = (mine >= theirs) ? mine : theirs;
+                }
             }
         }
     }
@@ -174,13 +177,13 @@ int AITemplateUnit::getId()
  
  
 const std::string& AITemplateUnit::getEquipmentTypeName()
-/* RECON: different 33:64135 */ {
+/* RECON: unverified 33:64135 */ {
     return settings()->getVehicle(m_equipmentType);
 }
 
  
 void AITemplateUnit::setEquipmentTypeName(const std::string& name)
-/* RECON: different 33:66888 */ {
+/* RECON: unverified 33:66888 */ {
     m_equipmentType = settings()->getVehicle(name);
 }
 

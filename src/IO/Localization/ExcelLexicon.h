@@ -1,4 +1,4 @@
-/* RECON: partial */ #line 1 "IO/Localization/ExcelLexicon.h"
+#line 1 "IO/Localization/ExcelLexicon.h"
  
  
  
@@ -24,8 +24,6 @@ class ILexicon : public IBase
 public:
     virtual bool         load(const std::string& filename)          = 0;    
     virtual std::wstring getString(const std::string& key) const    = 0;    
-
-    virtual ~ILexicon() /* RECON: unverified */ {}                                                  
 };
 
  

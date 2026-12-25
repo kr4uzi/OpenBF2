@@ -51,16 +51,8 @@ namespace dice {
 namespace hfe {
 namespace io {
 
-#if !defined(_WIN32)
  
  
-bool UDPSocket::getNonLocalInterfaceList(std::vector<Address>& addresses)
-/* RECON: different 33:46358 */ {
-    Debug(DebugTypeError, "IO/Network/NetworkLayer/Socket/UDPSocket.cpp", 623, "")
-        << "getNonLocalInterfaceList";
-    return !addresses.empty();
-}
-#endif
 
  
  
@@ -222,13 +214,16 @@ bool UDPSocket::setBlockingMode(bool blocking)
 
  
 bool UDPSocket::equalAddressAndPort(const Address* a, const Address* b)
-/* RECON: different 33:59050 */ {
+{
     const struct sockaddr_in* const sa = reinterpret_cast<const struct sockaddr_in*>(a->sockaddr);
     const struct sockaddr_in* const sb = reinterpret_cast<const struct sockaddr_in*>(b->sockaddr);
 
-    if (sa->sin_addr.s_addr != sb->sin_addr.s_addr)      
-        return false;
-    return sa->sin_port == sb->sin_port;                 
+    if (sa->sin_addr.s_addr == sb->sin_addr.s_addr)
+    {
+        if (sa->sin_port == sb->sin_port)
+            return true;
+    }
+    return false;
 }
 
  
@@ -438,7 +433,7 @@ bool UDPSocket::listen(std::string addressAndPort, bool blocking)
         return false;                                    
 
      
-    if (reinterpret_cast<const unsigned char*>(&addr)[2] != 0)
+    if (addr.sin_port != 0)
     {
         int optval = 1;
         if (::setsockopt(static_cast<NativeSocket>(m_socket), SOL_SOCKET, SO_REUSEADDR,
@@ -495,10 +490,15 @@ bool UDPSocket::create(bool blocking)
     }
 
     if (::bind(static_cast<NativeSocket>(m_socket),
-               reinterpret_cast<const struct sockaddr*>(&addr), 16) == -1    
-        || !setBlockingMode(blocking))
+               reinterpret_cast<const struct sockaddr*>(&addr), 16) == -1)
     {
         closeSocketHandle(m_socket);                     
+        return false;
+    }
+
+    if (!setBlockingMode(blocking))
+    {
+        closeSocketHandle(m_socket);
         return false;
     }
     return true;
@@ -554,6 +554,15 @@ void UDPSocket::setPacketDropRatio(float ratio)
     m_float2C = (1.0f - ratio) * 100.0f;
 #endif
 }
+
+#if !defined(_WIN32)
+bool UDPSocket::getNonLocalInterfaceList(std::vector<Address>& addresses)
+{
+    Debug(DebugTypeError, "IO/Network/NetworkLayer/Socket/UDPSocket.cpp", 623, "")
+        << "getNonLocalInterfaceList";
+    return addresses.size() != 0;
+}
+#endif
 
 }  
 }  

@@ -219,7 +219,7 @@ int SBServerListFindServerByIP(SBServerList *slist, goa_uint32 ip, unsigned shor
 
 //add to the singly linked list of dead servers
 static void AddServerToDeadlist(SBServerList *slist, SBServer server)
-/* RECON: different 33:5275 */ {
+{
 	if (slist->deadlist == NULL)
 	{
 		SBServerSetNext(server, NULL);
@@ -281,7 +281,7 @@ void SBServerListClear(SBServerList *slist)
 }
 
 void SBAllocateServerList(SBServerList *slist)
-/* RECON: different 33:16371 */ {
+{
 	slist->servers = ArrayNew(sizeof(SBServer ), SERVER_GROWBY, NULL); //don't free the server automatically - it goes into the dead list
 	slist->deadlist = NULL;
 }

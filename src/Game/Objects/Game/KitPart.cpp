@@ -22,7 +22,7 @@ void KitPartTemplate::setBoneName(std::string name)
     m_boneNameIndex = static_cast<short>(anim::BoneManager::getInstance().addBoneName(name));
 }
 const std::string& KitPartTemplate::getBoneName()
-/* RECON: different 33:46415 */ {
+{
     return anim::BoneManager::getInstance().getBoneName(m_boneNameIndex);
 }
 short KitPartTemplate::getBoneNameIndex() { return m_boneNameIndex; }
@@ -39,7 +39,7 @@ void KitPartTemplate::setTeamGeometry(int team, std::string geometry)
 }
 
 KitPart::KitPart(const KitPartTemplate* objectTemplate) : Bundle(objectTemplate), m_refCount(1) /* RECON: different 33:57935 */ {}
-KitPart::~KitPart() /* RECON: different 33:24936 33:63115 */ {}
+KitPart::~KitPart() /* RECON: unverified */ {}
 void KitPart::addRef() { ++m_refCount; }
 int KitPart::getRef() { return m_refCount; }
 int KitPart::release()

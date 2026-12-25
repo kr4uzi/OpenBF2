@@ -174,7 +174,7 @@ int gcd_init(int gameid)
 #ifdef QR2CDKEY_INTEGRATION
 extern struct qr2_implementation_s static_qr2_rec;
 int gcd_init_qr2(qr2_t qrec, int gameid)
-/* RECON: different 33:65769 */ {
+/* RECON: unverified 33:65769 */ {
 	// check if the backend is available
 	if(__GSIACResult != GSIACAvailable)
 		return -1;
@@ -600,6 +600,7 @@ static int init_incoming_socket()
 	return 0;
 }
 
+#line 609
 static int gcd_init_common(int gameid)
 /* RECON: different 33:5021 */ {
 	gsproduct_t *prod;
@@ -741,15 +742,6 @@ static int get_queue_size(gsnode_t* node)
 	return count;
 }
 
-/*******
-process_ison
-
-The keymaster asks if a client is still on the server.
-If the client is connected (cs_done), we store the reauth
-request and reply with a uon; the developer then supplies
-the proof via gcd_process_reauth.
-Otherwise we reply with a uoff.
-*******/
 static void process_ison(char *buf, struct sockaddr_in *fromaddr)
 /* RECON: unverified */ {
 	int sesskey;
@@ -898,8 +890,8 @@ static void xcode_buf(char *buf, int len)
 /* Return a sockaddrin for the given host (numeric or DNS) and port)
 Returns the hostent in savehent if it is not NULL */
 static int get_sockaddrin(char *host, int port, struct sockaddr_in *saddr, struct hostent **savehent)
-/* RECON: different 33:5023 */ {
-	struct hostent *hent = NULL;
+{
+	struct hostent *hent;
 	char broadcast_t[] = {'2','5','5','.','2','5','5','.','2','5','5','.','2','5','5','\0'}; //255.255.255.255
 
 	memset(saddr,0,sizeof(struct sockaddr_in));
@@ -912,7 +904,7 @@ static int get_sockaddrin(char *host, int port, struct sockaddr_in *saddr, struc
 	
 	if (saddr->sin_addr.s_addr == INADDR_NONE && strcmp(host,broadcast_t) != 0)
 	{
-		hent = gsiGetHostByName(host); // [CHOSEN, not recovered] OpenBF2 resolver seam
+		hent = gethostbyname(host);
 		if (!hent)
 			return 0;
 		saddr->sin_addr.s_addr = *(u_long *)hent->h_addr_list[0];

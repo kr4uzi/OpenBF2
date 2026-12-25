@@ -19,6 +19,18 @@
     {
       "new": "#endif\nstatic GHTTPRequest _ghttpSaveEx\n",
       "old": "#endif\n\nstatic GHTTPRequest _ghttpSaveEx\n"
+    },
+    {
+      "new": "\tconst char * string\n)\n{\n#line 1288\n\tassert(post);\n\tassert(name && name[0]);\n",
+      "old": "\tconst char * string\n)\n{\n\tassert(post);\n\tassert(name && name[0]);\n"
+    },
+    {
+      "new": "\tif(connection->state <= GHTTPPosting)\n\t\treturn NULL;\n",
+      "old": "\tif(connection->state <= GHTTPReceivingStatus)\n\t\treturn NULL;\n"
+    },
+    {
+      "new": "\tif(connection->state <= GHTTPPosting)\n\t\treturn NULL;\n",
+      "old": "\tif(connection->state < GHTTPReceivingHeaders)\n\t\treturn NULL;\n"
     }
   ],
   "version": 1

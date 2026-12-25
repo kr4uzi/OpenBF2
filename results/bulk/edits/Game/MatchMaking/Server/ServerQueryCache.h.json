@@ -1,0 +1,9 @@
+{
+  "edits": [
+    {
+      "new": "    virtual ~IServerQueryCache();\n",
+      "old": "    virtual ~IServerQueryCache() {}\n"
+    }
+  ],
+  "version": 1
+}

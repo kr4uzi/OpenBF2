@@ -4,6 +4,7 @@
 #include "gsPlatformSocket.h"
 #include "gsPlatformUtil.h"
 #include "gsMemory.h"
+#include <assert.h>
 
 // mj-ToDo: remove these and include the files int the linker instead. 
 // removing reference to other platforms.
@@ -49,7 +50,7 @@
 ///////////////////////////////////////////////////////////////////////////////
 ///////////////////////////////////////////////////////////////////////////////
 int SetSockBlocking(SOCKET sock, int isblocking)
-/* RECON: different 33:32620 */ {
+{
 	int rcode;
 
 #if defined(_REVOLUTION)
@@ -132,7 +133,7 @@ int SetSockBlocking(SOCKET sock, int isblocking)
 }
 
 int SetSockBroadcast(SOCKET sock)
-/* RECON: different 33:41449 */ {
+{
 #if !defined(INSOCK) && !defined(_NITRO) && !defined(_REVOLUTION)
 	int optval = 1;
 	if(setsockopt(sock, SOL_SOCKET, SO_BROADCAST, (char *)&optval, sizeof(optval)) != 0)
@@ -145,13 +146,13 @@ int SetSockBroadcast(SOCKET sock)
 }
 
 int DisableNagle(SOCKET sock)
-/* RECON: different 33:29340 */ {
+{
 #if defined(_WIN32) || defined(_UNIX)
 	int rcode;
 	int noDelay = 1;
 
 	rcode = setsockopt(sock, IPPROTO_TCP, TCP_NODELAY, (char *)&noDelay, sizeof(int));
-	return gsiSocketIsError(rcode);	
+	return gsiSocketIsNotError(rcode);	
 #else
 	GSI_UNUSED(sock);
 
@@ -163,14 +164,14 @@ int DisableNagle(SOCKET sock)
 
 #ifndef INSOCK
 	int SetReceiveBufferSize(SOCKET sock, int size)
-	/* RECON: different 33:45387 */ {
+	{
 		int rcode;
 		rcode = setsockopt(sock, SOL_SOCKET, SO_RCVBUF, (const char *)&size, sizeof(int));
 		return gsiSocketIsNotError(rcode);
 	}
 
 	int SetSendBufferSize(SOCKET sock, int size)
-	/* RECON: different 33:14885 */ {
+	{
 		int rcode;
 		rcode = setsockopt(sock, SOL_SOCKET, SO_SNDBUF, (const char *)&size, sizeof(int));
 		return gsiSocketIsNotError(rcode);
@@ -193,7 +194,7 @@ int DisableNagle(SOCKET sock)
 	}
 
 	int GetSendBufferSize(SOCKET sock)
-	/* RECON: different 33:58429 */ {
+	{
 		int rcode;
 		int size;
 		int len;
@@ -218,6 +219,7 @@ int DisableNagle(SOCKET sock)
 #endif
 
 #if !defined(_NITRO) && !defined(INSOCK) && !defined(_REVOLUTION)
+#line 195
 	int GSISocketSelect(SOCKET theSocket, int* theReadFlag, int* theWriteFlag, int* theExceptFlag)
 	/* RECON: different 33:15957 */ {
 		fd_set aReadSet;
@@ -234,10 +236,12 @@ int DisableNagle(SOCKET sock)
 		int aOut, aOutLen = sizeof(aOut);
 #endif
 		
-		struct timeval aTimeout = { 0, 0 };
+		struct timeval aTimeout;
 
-		if (theSocket == INVALID_SOCKET)
-			return -1;
+		aTimeout.tv_sec = 0;
+		aTimeout.tv_usec = 0;
+
+		assert(theSocket != INVALID_SOCKET);
 
 		// Setup the parameters.
 		////////////////////////
@@ -310,7 +314,7 @@ int DisableNagle(SOCKET sock)
 
 // Return 1 for immediate recv, otherwise 0
 int CanReceiveOnSocket(SOCKET sock)
-/* RECON: different 33:38222 */ {
+{
 	int aReadFlag = 0;
 	if (1 == GSISocketSelect(sock, &aReadFlag, NULL, NULL))
 		return aReadFlag;
@@ -321,7 +325,7 @@ int CanReceiveOnSocket(SOCKET sock)
 
 // Return 1 for immediate send, otherwise 0
 int CanSendOnSocket(SOCKET sock)
-/* RECON: different 33:58656 */ {
+{
 	int aWriteFlag = 0;
 	if (1 == GSISocketSelect(sock, NULL, &aWriteFlag, NULL))
 		return aWriteFlag;

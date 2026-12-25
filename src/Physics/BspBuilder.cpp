@@ -123,12 +123,13 @@ bool clipTriToAABB(Vec3* output, unsigned int* count, const Vec3* triangle,
 
  
 bool getMinimalTriAABBInAABB(AABB* output, const Vec3* triangle, const AABB& bounds)
-/* RECON: different 33:12333 */ {
+{
     Vec3 polygon[9] = {};
     unsigned int count = 0;
-    const bool intersects = clipTriToAABB(polygon, &count, triangle, bounds.mins, bounds.maxs);
-    if (intersects) output->fitPointSet(polygon, count);
-    return intersects;
+    if (!clipTriToAABB(polygon, &count, triangle, bounds.mins, bounds.maxs))
+        return false;
+    output->fitPointSet(polygon, count);
+    return true;
 }
 
  
@@ -664,10 +665,10 @@ void BspBuilder::createLeaf(const BspBuilderNode& node, unsigned int depth)
  
  
 void BspBuilder::deleteNode(BspBuilderNode* node)
-/* RECON: different 33:54682 */ {
+{
     if (node)
     {
-        for (int side = 0; side < 2; ++side) deleteNode(node->children[side]);
+        for (unsigned int side = 0; side < 2; ++side) deleteNode(node->children[side]);
         delete node;
     }
 }

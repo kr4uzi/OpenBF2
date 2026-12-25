@@ -7,6 +7,10 @@
     {
       "new": "    volatile int                     m_refCount;      \n",
       "old": "    int                     m_refCount;      \n"
+    },
+    {
+      "new": "    void        closeFileHandle(FileHandle* handle);\n",
+      "old": "    FileHandle* closeFileHandle(FileHandle* handle);\n"
     }
   ],
   "version": 1

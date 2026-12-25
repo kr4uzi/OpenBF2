@@ -1,0 +1,9 @@
+{
+  "edits": [
+    {
+      "new": "\t\t\t\tv = data;\n\t\t\t\tdata += dlen;\n\t\t\t\tlen -= dlen;\n\n\t\t\t\tSBServerAddKeyValue(server, k, v);\n\t\t\t}\n\t\t\telse\n",
+      "old": "\t\t\t\tv = data;\n\t\t\t\tdata += dlen;\n\t\t\t\tlen -= dlen;\n\n\t\t\t\t//add the value if its not a Query-From-Master-Only key\n\t\t\t\tif (!qr2_internal_is_master_only_key(k))\n\t\t\t\t{\n\t\t\t\t\tSBServerAddKeyValue(server, k, v);\n\t\t\t\t}\t\n\t\t\t}\n\t\t\telse\n"
+    }
+  ],
+  "version": 1
+}

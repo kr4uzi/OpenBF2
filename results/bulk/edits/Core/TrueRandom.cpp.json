@@ -1,0 +1,13 @@
+{
+  "edits": [
+    {
+      "new": "bool trueRandom_initialized = false;\n",
+      "old": "static bool trueRandom_initialized = false;\n"
+    },
+    {
+      "new": "    const float difference = static_cast<float>(maximum - minimum);\n    return minimum + static_cast<int>(random() * difference);\n",
+      "old": "    const float difference = static_cast<float>(maximum - minimum);\n    return static_cast<int>(random() * difference) + minimum;\n"
+    }
+  ],
+  "version": 1
+}

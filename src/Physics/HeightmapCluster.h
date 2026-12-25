@@ -1,4 +1,4 @@
-/* RECON: partial */ #line 1 "Physics/HeightmapCluster.h"
+#line 1 "Physics/HeightmapCluster.h"
  
  
  
@@ -24,7 +24,7 @@ class IHeightmapCluster : public IBase
 public:
      
      
-    virtual ~IHeightmapCluster() /* RECON: unverified */ {}
+    virtual ~IHeightmapCluster() {}
 
      
     virtual void  init()                                            = 0;

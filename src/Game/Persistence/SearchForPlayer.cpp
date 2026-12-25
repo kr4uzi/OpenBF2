@@ -6,9 +6,10 @@
 #include "../../Core/StringUtil.h"
 #include <cassert>
 #include <cstdlib>
+#include <cstddef>
 namespace dice { namespace hfe {
 SearchForPlayer::SearchForPlayer() : m_refCount(1) {}
-SearchForPlayer::~SearchForPlayer() /* RECON: different 33:13446 33:21691 33:65841 */ {}
+SearchForPlayer::~SearchForPlayer() {}
 IBase* SearchForPlayer::create(unsigned int iid, IBase* outer)
 /* RECON: different 33:50474 */ {
     if (outer) return 0;
@@ -80,7 +81,7 @@ bool SearchForPlayer::getPlayers(std::vector<Player>& players)
 void SearchForPlayer::onGetComplete(const std::string& response)
 /* RECON: different 33:65099 */ {
     HTTPRequest::onGetComplete(response);
-    m_parser.parse(response, KeyParser::Stats, 0);  
+    m_parser.parse(response, KeyParser::Stats, NULL);
 }
 void SearchForPlayer::onGetFailure(const std::string& error) { HTTPRequest::onGetFailure(error); }
 void SearchForPlayer::onPostComplete(const std::string& response) { HTTPRequest::onPostComplete(response); }

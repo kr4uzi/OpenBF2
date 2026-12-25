@@ -73,6 +73,7 @@ public:
      
      
     static int globalLadderId;
+    static std::map<int, Ladder*> m_ladders;
 
 protected:
     friend class PlayerControlObject;                  
@@ -96,7 +97,7 @@ protected:
  
  
  
-extern std::map<int, Ladder*> ladderMap;
+#define ladderMap Ladder::m_ladders
 
  
  

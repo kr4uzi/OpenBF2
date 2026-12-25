@@ -1,0 +1,17 @@
+{
+  "edits": [
+    {
+      "new": "int EventManager::addRef()\n{\n    return ++m_refCount;\n}\n",
+      "old": "void EventManager::addRef()\n{\n    ++m_refCount;\n}\n"
+    },
+    {
+      "new": "    Handler* h = m_handlers[node->m_category];\n    node->m_time = m_time;\n\n    while (h != 0)\n",
+      "old": "    node->m_time = m_time;\n\n     \n    Handler* h = m_handlers[node->m_category];\n    while (h != 0)\n"
+    },
+    {
+      "new": "        while (node->m_time <= m_time);\n",
+      "old": "        while (m_time >= node->m_time);\n"
+    }
+  ],
+  "version": 1
+}

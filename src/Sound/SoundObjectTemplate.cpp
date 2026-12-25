@@ -75,8 +75,13 @@ std::istream& operator>>(std::istream& stream, SoundEnvelopePoint& value)
 }
 
 std::ostream& operator<<(std::ostream& stream, const SoundEnvelopePoint& value)
-/* RECON: different 33:33467 */ {
-    stream << value.time << '/' << value.value << '/' << value.tangent << '/';
+{
+    stream << value.time;
+    stream << '/';
+    stream << value.value;
+    stream << '/';
+    stream << value.tangent;
+    stream << '/';
     return stream;
 }
 
@@ -119,7 +124,7 @@ SoundObjectTemplate::SoundObjectTemplate()
  
  
 SoundObjectTemplate::~SoundObjectTemplate()
-/* RECON: different 33:17087 33:37259 33:42569 */ {
+{
     if (m_impl)
         m_impl->release();
 }
@@ -195,10 +200,10 @@ bool SoundObjectTemplate::readBinary(io::IStream*)        /* RECON: different 33
 
  
 void* SoundObjectTemplate::queryImplementation(unsigned int classId)
-/* RECON: different 33:40697 */ {
-    if (classId == 9986001u || classId == world::CID_ObjectTemplate)
+{
+    if (classId == 9986001u)
         return this;
-    return 0;
+    return classId == world::CID_ObjectTemplate ? this : 0;
 }
 
  
@@ -395,15 +400,14 @@ std::string SoundObjectTemplate::getVolumeEnvelope() const
         &header.attack, &header.sustain, &header.release, &header.scale,
         &header.loop, &header.pointCount);
 
-    if (points)
-    {
-        std::ostringstream text;
-        text << header;
-        for (unsigned int index = 0; index < header.pointCount; ++index)
-            text << points[index];
-        return text.str();
-    }
-    return "0/1/0/1/0/0/";
+    if (!points)
+        return "0/1/0/1/0/0/";
+
+    std::ostringstream text(std::ios_base::out);
+    text << header;
+    for (unsigned int index = 0; index < header.pointCount; ++index)
+        text << points[index];
+    return text.str();
 }
 
 void SoundObjectTemplate::setPitchEnvelope(const std::string& text)
@@ -437,15 +441,14 @@ std::string SoundObjectTemplate::getPitchEnvelope() const
         &header.attack, &header.sustain, &header.release, &header.scale,
         &header.loop, &header.pointCount);
 
-    if (points)
-    {
-        std::ostringstream text;
-        text << header;
-        for (unsigned int index = 0; index < header.pointCount; ++index)
-            text << points[index];
-        return text.str();
-    }
-    return "0/1/0.1/3.0/0/0/";
+    if (!points)
+        return "0/1/0.1/3.0/0/0/";
+
+    std::ostringstream text(std::ios_base::out);
+    text << header;
+    for (unsigned int index = 0; index < header.pointCount; ++index)
+        text << points[index];
+    return text.str();
 }
 
 void SoundObjectTemplate::setLoopCount(int count) { m_impl->setLoopCount(count); }   
@@ -475,33 +478,14 @@ float SoundObjectTemplate::getMinDistance() const { return m_minDistance; }
  
  
 void SoundObjectTemplate::setHalfVolumeDistance(float v)
-/* RECON: different 33:12053 */ {
+{
     m_halfVolumeDistance = v;
-#if DEDICATED && !defined(_MSC_VER)
-     
-    __typeof__((v)) forwarded = (v);
     if (std::fabs(v) <= 0.00000011920929f)
     {
-        const __typeof__((getMinDistance())) minimum = (getMinDistance());
-        forwarded = ((((minimum)+(minimum)))*((m_minDistanceMultiplier)));
-    }
-    m_impl->setHalfVolumeDistance(((float)(((forwarded)*((m_halfVolumeDistanceMultiplier))))));
-#else
-    float forwarded = v;
-    float av = v < 0.0f ? -v : v;                 
-    if (av <= 0.00000011920929f)                  
-    {
-         
         const float minimum = getMinDistance();
-         
-#if !DEDICATED || defined(_WIN32)
-        forwarded = (minimum * m_minDistanceMultiplier) * 2.0f;
-#else
-        forwarded = (minimum + minimum) * m_minDistanceMultiplier;
-#endif
+        v = (minimum + minimum) * m_minDistanceMultiplier;
     }
-    m_impl->setHalfVolumeDistance(forwarded * m_halfVolumeDistanceMultiplier);
-#endif
+    m_impl->setHalfVolumeDistance(v * m_halfVolumeDistanceMultiplier);
 }
 float SoundObjectTemplate::getHalfVolumeDistance() const { return m_halfVolumeDistance; }
 
@@ -528,11 +512,13 @@ int  SoundObjectTemplate::getMediumSamples() const{ return m_impl->getMaxSamples
  
  
 void SoundObjectTemplate::setRelativeTransformation(const Mat4* m)
-/* RECON: different 33:55882 */ {
+{
     if (!m)
         return;
-    m_impl->setPosition(*reinterpret_cast<const Vec3*>(&m->m[12]));
-    m_impl->setDirection(*reinterpret_cast<const Vec3*>(&m->m[8]));
+    const Vec3& position = *reinterpret_cast<const Vec3*>(&m->m[12]);
+    m_impl->setPosition(position);
+    const Vec3& direction = *reinterpret_cast<const Vec3*>(&m->m[8]);
+    m_impl->setDirection(direction);
 }
 
 ISoundTemplate* SoundObjectTemplate::impl() const { return m_impl; }         

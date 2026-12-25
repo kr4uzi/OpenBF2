@@ -8,20 +8,22 @@
 #include <cstring>
 namespace dice { namespace hfe { namespace console {
  
-LocalConsole::~LocalConsole() /* RECON: different 33:12214 33:59090 33:61111 */ {}
+LocalConsole::~LocalConsole() {}
  
 bool LocalConsole::connect(const std::string&, int, void (*)(const std::string&)) { return true; }
 bool LocalConsole::disconnect() { return true; }
 bool LocalConsole::isConnected() { return true; }
  
 Console::ResultType LocalConsole::executeLine(const std::string& line, std::string& result)
-/* RECON: different 33:63197 */ {
-    return static_cast<ResultType>(m_parser.handleCommand(line, result, static_cast<AccessType>(2)));
+{
+    Parser* parser = &m_parser;
+    return static_cast<ResultType>(parser->handleCommand(line, result, static_cast<AccessType>(2)));
 }
 Console::ResultType LocalConsole::executeLine(const std::string& line)
 /* RECON: different 33:46346 */ {
+    Parser* parser = &m_parser;
     std::string result;
-    return static_cast<ResultType>(m_parser.handleCommand(line, result, static_cast<AccessType>(2)));
+    return static_cast<ResultType>(parser->handleCommand(line, result, static_cast<AccessType>(2)));
 }
  
 bool LocalConsole::executeLines(const std::list<std::string>& lines,

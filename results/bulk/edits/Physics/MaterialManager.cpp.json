@@ -7,6 +7,86 @@
     {
       "new": "Material* MaterialManager::getMaterialById(unsigned int id)\n{\n    std::map<unsigned int, Material*>::iterator it;\n    for (it = m_materials.begin(); it != m_materials.end(); it++)\n    {\n        if (id == (*it).first)\n            return (*it).second;\n    }\n    return 0;\n} ",
       "old": "Material* MaterialManager::getMaterialById(unsigned int id)\n{\n    for (std::map<unsigned int, Material*>::iterator it = m_materials.begin();\n         it != m_materials.end(); ++it)\n    {\n        if (it->first == id)\n            return it->second;\n    }\n    return 0;\n}"
+    },
+    {
+      "new": "    : m_refCount(1)\n    , m_attMaterial(10001)\n",
+      "old": "    : m_refCount(1)\n    , m_unknown10(0)\n    , m_attMaterial(10001)\n"
+    },
+    {
+      "new": "unsigned int MaterialManager::getMaterialId(const std::string& name)\n{\n    std::map<unsigned int, Material*>::iterator it;\n    for (it = m_materials.begin(); it != m_materials.end(); ++it)\n        if (compareIgnoreCase(it->second->getName(), name) == 0)\n",
+      "old": "unsigned int MaterialManager::getMaterialId(const std::string& name)\n{\n    for (std::map<unsigned int, Material*>::iterator it = m_materials.begin(); it != m_materials.end(); ++it)\n        if (compareIgnoreCase(it->second->getName(), name) == 0)\n"
+    },
+    {
+      "new": "    std::map<unsigned int, IMaterial*>::iterator it = m_materials.find(id);\n    if (it != m_materials.end())\n    {\n        delete it->second;\n",
+      "old": "    std::map<unsigned int, Material*>::iterator it = m_materials.find(id);\n    if (it != m_materials.end())\n    {\n        delete it->second;\n"
+    },
+    {
+      "new": "    std::map<unsigned int, IMaterial*>::iterator it;\n    for (it = m_materials.begin(); it != m_materials.end(); ++it)\n        if (compareIgnoreCase(static_cast<Material*>(it->second)->getName(), name) == 0)\n",
+      "old": "    std::map<unsigned int, Material*>::iterator it;\n    for (it = m_materials.begin(); it != m_materials.end(); ++it)\n        if (compareIgnoreCase(it->second->getName(), name) == 0)\n"
+    },
+    {
+      "new": "    for (std::map<unsigned int, IMaterial*>::iterator it = m_materials.begin(); it != m_materials.end(); ++it)\n    {\n        Material* material = static_cast<Material*>(it->second);\n        if (compareIgnoreCase(material->getName(), name) == 0)\n",
+      "old": "    for (std::map<unsigned int, Material*>::iterator it = m_materials.begin(); it != m_materials.end(); ++it)\n    {\n        Material* material = it->second;\n        if (compareIgnoreCase(material->getName(), name) == 0)\n"
+    },
+    {
+      "new": "    for (std::map<unsigned int, IMaterial*>::iterator it = m_materials.begin(); it != m_materials.end(); ++it)\n    {\n        Material* material = static_cast<Material*>(it->second);\n        if (material->getName().empty())\n",
+      "old": "    for (std::map<unsigned int, Material*>::iterator it = m_materials.begin(); it != m_materials.end(); ++it)\n    {\n        Material* material = it->second;\n        if (material->getName().empty())\n"
+    },
+    {
+      "new": "    for (std::map<unsigned int, IMaterial*>::const_iterator a = getMaterialMap().begin(); a != getMaterialMap().end(); ++a)\n",
+      "old": "    for (std::map<unsigned int, Material*>::const_iterator a = getMaterialMap().begin(); a != getMaterialMap().end(); ++a)\n"
+    },
+    {
+      "new": "        for (std::map<unsigned int, IMaterial*>::const_iterator b = getMaterialMap().begin(); b != getMaterialMap().end(); ++b)\n",
+      "old": "        for (std::map<unsigned int, Material*>::const_iterator b = getMaterialMap().begin(); b != getMaterialMap().end(); ++b)\n"
+    },
+    {
+      "new": "const std::map<unsigned int, IMaterial*>& MaterialManager::getMaterialMap()\n",
+      "old": "const std::map<unsigned int, Material*>& MaterialManager::getMaterialMap()\n"
+    },
+    {
+      "new": "    std::map<unsigned int, IMaterial*>::iterator it = m_materials.find(id);\n    if (it != m_materials.end())\n        return static_cast<Material*>(it->second);\n",
+      "old": "    std::map<unsigned int, Material*>::iterator it = m_materials.find(id);\n    if (it != m_materials.end())\n        return it->second;\n"
+    },
+    {
+      "new": "    std::map<unsigned int, IMaterial*>::iterator it;\n    for (it = m_materials.begin(); it != m_materials.end(); it++)\n    {\n        if (id == (*it).first)\n            return static_cast<Material*>((*it).second);\n",
+      "old": "    std::map<unsigned int, Material*>::iterator it;\n    for (it = m_materials.begin(); it != m_materials.end(); it++)\n    {\n        if (id == (*it).first)\n            return (*it).second;\n"
+    },
+    {
+      "new": "    for (std::map<unsigned int, IMaterial*>::iterator i = m_materials.begin();\n",
+      "old": "    for (std::map<unsigned int, Material*>::iterator i = m_materials.begin();\n"
+    },
+    {
+      "new": "    IMMCell* cell = getCell(a, b);\n    if (cell)\n    {\n        IObjectTemplate* t = cell->getEffectTemplate(index, true);\n        if (t)\n            return t;\n    }\n    cell = getCell(a, 0u);\n    if (cell)\n    {\n        IObjectTemplate* t = cell->getEffectTemplate(index, true);\n        if (t)\n            return t;\n    }\n    return 0;\n",
+      "old": "    IMMCell* cell = getCell(a, b);\n    void* result;\n    if (!cell || (result = cell->getEffectTemplate(index, true)) == 0)    \n    {\n        cell = getCell(a, 0u);\n        if (!cell)\n            return 0;\n        result = cell->getEffectTemplate(index, true);\n        if (!result)\n            return 0;\n    }\n    return result;\n"
+    },
+    {
+      "new": "    IMMCell* cell = getCell(a, b);\n    if (cell)\n    {\n        IObjectTemplate* t = cell->getDecalTemplate(index, true);\n        if (t)\n            return t;\n    }\n    cell = getCell(a, 0u);\n    if (cell)\n    {\n        IObjectTemplate* t = cell->getDecalTemplate(index, true);\n        if (t)\n            return t;\n    }\n    return 0;\n",
+      "old": "    IMMCell* cell = getCell(a, b);\n    IObjectTemplate* result = 0;\n    if (cell)\n        result = cell->getDecalTemplate(index, true);\n    if (!result)\n    {\n        cell = getCell(a, 0u);\n        if (!cell)\n            return 0;\n        result = cell->getDecalTemplate(index, true);\n        if (!result)\n            return 0;\n    }\n    return result;\n"
+    },
+    {
+      "new": "namespace world {\n\nIMaterial::~IMaterial()\n{\n}\n\nvoid MaterialManager::addRef()\n",
+      "old": "namespace world {\n\n \n \n \n \n \nvoid MaterialManager::addRef()\n"
+    },
+    {
+      "new": "    IMMCell* cell = getCell(a, b);\n    if (cell)\n    {\n        IObjectTemplate* t = cell->getSoundTemplate(index, true);\n        if (t)\n            return t;\n    }\n    cell = getCell(a, 0u);\n    if (cell)\n    {\n        IObjectTemplate* t = cell->getSoundTemplate(index, true);\n        if (t)\n            return t;\n    }\n    return 0;\n",
+      "old": "    IMMCell* cell = getCell(a, b);\n    IObjectTemplate* result = 0;\n    if (cell)\n        result = cell->getSoundTemplate(index, true);\n    if (!result)\n    {\n        cell = getCell(a, 0u);\n        if (!cell)\n            return 0;\n        result = cell->getSoundTemplate(index, true);\n        if (!result)\n            return 0;\n    }\n    return result;\n"
+    },
+    {
+      "new": "    IMMCell* cell;\n    if (m_cells.get(key, cell))\n        return cell;\n    cell = new MMCell();\n    m_cells.insert(key, cell);\n    return cell;\n",
+      "old": "    IMMCell* cell;\n    if (!m_cells.get(key, cell))\n    {\n        cell = new MMCell();\n        m_cells.insert(key, cell);\n    }\n    return cell;\n"
+    },
+    {
+      "new": "    std::map<unsigned int, IMaterial*>::iterator it;\n    for (it = m_materials.begin(); it != m_materials.end(); it++)\n    {\n        Material* material = static_cast<Material*>(it->second);\n        if (compareIgnoreCase(material->getName(), name) == 0)\n            return material;\n    }\n",
+      "old": "    for (std::map<unsigned int, IMaterial*>::iterator it = m_materials.begin(); it != m_materials.end(); ++it)\n    {\n        Material* material = static_cast<Material*>(it->second);\n        if (compareIgnoreCase(material->getName(), name) == 0)\n            return material;\n    }\n"
+    },
+    {
+      "new": "    IMMCell* cell = getCell(a, b);\n    if (cell)\n    {\n        float mod = cell->getDamageMod();\n        if (mod != -1.0f)\n            return mod;\n    }\n    cell = getCell(a, 0u);\n    if (cell)\n    {\n        float mod = cell->getDamageMod();\n        if (mod != -1.0f)\n            return mod;\n    }\n    return m_defaultDamage;\n",
+      "old": "    IMMCell* cell = getCell(a, b);                                \n    float mod;\n    if (!cell || (mod = cell->getDamageMod()) == -1.0f)\n    {\n        cell = getCell(a, 0u);\n        if (!cell)\n            return m_defaultDamage;\n        mod = cell->getDamageMod();\n        if (mod == -1.0f)\n            return m_defaultDamage;\n    }\n    return mod;\n"
+    },
+    {
+      "new": "    IMMCell* cell = getCell(a, b);\n    if (cell)\n    {\n        void* s = cell->getSound(index, flag);\n        if (s)\n            return s;\n    }\n    cell = getCell(a, 0u);\n    if (cell)\n    {\n        void* s = cell->getSound(index, flag);\n        if (s)\n            return s;\n    }\n    return 0;\n",
+      "old": "    IMMCell* cell = getCell(a, b);\n    void* result;\n    if (!cell || (result = cell->getSound(index, flag)) == 0)\n    {\n        cell = getCell(a, 0u);\n        if (!cell)\n            return 0;\n        result = cell->getSound(index, flag);\n        if (!result)\n            return 0;\n    }\n    return result;\n"
     }
   ],
   "version": 1

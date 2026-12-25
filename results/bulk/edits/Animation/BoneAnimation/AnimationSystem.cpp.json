@@ -11,6 +11,54 @@
     {
       "new": "        hfe::eventManager->postEvent(hfe::ECCore, 4, &part, 0.0f);\n        hfe::eventManager->postEvent(hfe::ECHud, 7,\n                                const_cast<char*>(\"Loading Animations..\"), 0.0f);\n",
       "old": "        hfe::eventManager->postEvent(hfe::EventCategory::ECCore, 4, &part, 0.0f);\n        hfe::eventManager->postEvent(hfe::EventCategory::ECHud, 7,\n                                const_cast<char*>(\"Loading Animations..\"), 0.0f);\n"
+    },
+    {
+      "new": "IAnimationSystemTemplate::~IAnimationSystemTemplate()\n{\n}\n\nAnimationSystemTemplate::AnimationSystemTemplate()\n    : m_triggerManager(0)\n",
+      "old": "AnimationSystemTemplate::AnimationSystemTemplate()\n    : m_triggerManager(0)\n"
+    },
+    {
+      "new": "void AnimationSystemTemplate::reloadScript()\n{\n    delete m_triggerManager;\n    delete m_bundleManager;\n\n    m_bundleManager  = new BundleManager(this);\n    m_triggerManager = new TriggerManager(this);\n\n    const std::string& path = getPath();\n    if (!path.empty())\n        loadScript(path);\n}\n",
+      "old": "bool AnimationSystemTemplate::reloadScript()\n{\n    delete m_triggerManager;                   \n    delete m_bundleManager;\n\n    m_bundleManager  = new BundleManager(this);\n    m_triggerManager = new TriggerManager(this);\n\n    const std::string& path = getPath();       \n    if (path.empty())\n        return false;\n\n    return loadScript(path);                   \n}\n"
+    },
+    {
+      "new": "IAnimationSystemTemplateManager::IAnimationSystemTemplateManager()\n{\n}\n\nAnimationSystemTemplateManager::AnimationSystemTemplateManager()\n",
+      "old": "AnimationSystemTemplateManager::AnimationSystemTemplateManager()\n"
+    },
+    {
+      "new": "namespace {\nint*   const anim_skipSync  = dice::hfe::Vars::getInt(\"anim_skipSync\", 0);\nfloat* const anim_smoothSet = dice::hfe::Vars::getFloat(\"anim_smoothSet\", 10.0f);\n}\n\nnamespace dice {\nnamespace anim {\n",
+      "old": "namespace dice {\nnamespace anim {\n"
+    },
+    {
+      "new": "",
+      "old": "int*   const anim_skipSync  = hfe::Vars::getInt(\"anim_skipSync\", 0);\nfloat* const anim_smoothSet = hfe::Vars::getFloat(\"anim_smoothSet\", 10.0f);\n"
+    },
+    {
+      "new": "void AnimationSystem::setTriggerOnceMessage(unsigned int mask) { m_triggerOnceMessages = mask | m_triggerOnceMessages; }\n",
+      "old": "void AnimationSystem::setTriggerOnceMessage(unsigned int mask) { m_triggerOnceMessages |= mask; }\n"
+    },
+    {
+      "new": "    if (time < 0.0f)\n        return;\n\n    for (; mine != m_players.end(); ++mine)\n    {\n        if ((*mine)->m_isMovement)\n            (*mine)->m_time = time;\n    }\n",
+      "old": "    if (time >= 0.0f)\n    {\n        for (; mine != m_players.end(); ++mine)\n        {\n            if ((*mine)->m_isMovement)\n                (*mine)->m_time = time;\n        }\n    }\n"
+    },
+    {
+      "new": "        && !hfe::eventManager->registerEventHandler(hfe::ECCore, this, 0))\n",
+      "old": "        && !hfe::eventManager->registerEventHandler(static_cast<hfe::EventCategory>(5), this, 0))\n"
+    },
+    {
+      "new": "        hfe::Debug(hfe::DEBUGTYPE_6, \"Animation/BoneAnimation/AnimationSystem.cpp\", 85)\n",
+      "old": "        hfe::Debug(hfe::DEBUGTYPE_6, \"Animation/BoneAnimation/AnimationSystem.cpp\", 85, \"\")\n"
+    },
+    {
+      "new": "void AnimationSystem::setTriggerMessage(unsigned int mask)     { m_triggerMessages = m_triggerMessages | mask; }\n",
+      "old": "void AnimationSystem::setTriggerMessage(unsigned int mask)     { m_triggerMessages |= mask; }\n"
+    },
+    {
+      "new": "void  AnimationSystem::setForceTime(float t) { m_forceTime = t; m_forceTimeSet = true; }\n",
+      "old": "void  AnimationSystem::setForceTime(float t) { m_forceTimeSet = true; m_forceTime = t; }\n"
+    },
+    {
+      "new": "    for (; mine != m_players.end(); ++mine)\n    {\n        if (!(*mine)->m_isMovement)\n            continue;\n        (*mine)->m_time = time;\n    }\n",
+      "old": "    for (; mine != m_players.end(); ++mine)\n    {\n        if ((*mine)->m_isMovement)\n            (*mine)->m_time = time;\n    }\n"
     }
   ],
   "version": 1

@@ -19,6 +19,78 @@
     {
       "new": "    int remaining = m_refCount; --remaining; m_refCount = remaining;\n",
       "old": "    int remaining = --m_refCount;\n"
+    },
+    {
+      "new": "bool FileManager::deleteFile(const std::string& name)\n{\n    std::string wp;\n    getWritePath(name, wp);\n    IFileSystem* fs = m_fileSystem;\n    return fs->deleteFile(wp);\n}\n",
+      "old": "bool FileManager::deleteFile(const std::string& name)\n{\n    std::string wp;\n    getWritePath(name, wp);\n    return m_fileSystem->deleteFile(wp);\n}\n"
+    },
+    {
+      "new": "    if (ia.lastWriteTimeHigh > ib.lastWriteTimeHigh)\n        return true;\n    if (ia.lastWriteTimeHigh < ib.lastWriteTimeHigh)\n        return false;\n    return ia.lastWriteTimeLow >= ib.lastWriteTimeLow;\n",
+      "old": "    const unsigned long long ta =\n        ((unsigned long long)ia.lastWriteTimeHigh << 32) | (unsigned int)ia.lastWriteTimeLow;\n    const unsigned long long tb =\n        ((unsigned long long)ib.lastWriteTimeHigh << 32) | (unsigned int)ib.lastWriteTimeLow;\n    return ta >= tb;\n"
+    },
+    {
+      "new": "    IFileSystem* fs = m_fileSystem;\n    return fs->copyFile(wpFrom, wpTo, overwrite);\n",
+      "old": "    return m_fileSystem->copyFile(wpFrom, wpTo, overwrite);\n"
+    },
+    {
+      "new": "    getWritePath(to,   wpTo);\n    IFileSystem* fs = m_fileSystem;\n    return fs->moveFile(wpFrom, wpTo);\n",
+      "old": "    getWritePath(to,   wpTo);\n    return m_fileSystem->moveFile(wpFrom, wpTo);\n"
+    },
+    {
+      "new": "#include <string>\n\nnamespace {\nvoid expandPath(std::string path, const std::string& base, std::string* out,\n                dice::hfe::io::IFileSystem* fileSys);\n}\n",
+      "old": "#include <string>\n"
+    },
+    {
+      "new": "static const char* const kRootOverloadReplacement = \"\";\n\n}\n}\n}\n",
+      "old": "static const char* const kRootOverloadReplacement = \"\";\n"
+    },
+    {
+      "new": "using namespace dice::hfe;\nusing namespace dice::hfe::io;\n\nvoid expandPath(std::string path, const std::string& base, std::string* out,\n                IFileSystem* fileSys)\n{\n",
+      "old": "void expandPath(std::string path, const std::string& base, std::string* out,\n                IFileSystem* fileSys)\n{\n"
+    },
+    {
+      "new": "namespace dice {\nnamespace hfe {\nnamespace io {\n\nvoid removeBf2ContentPart(std::string& path)\n",
+      "old": "void removeBf2ContentPart(std::string& path)\n"
+    },
+    {
+      "new": "    switch (mode)\n    {\n    case FRM_Any:\n        out << \"FRM_Any\";\n        break;\n    case FRM_ArchivesOnly:\n        out << \"FRM_ArchivesOnly\";\n        break;\n    }\n    return out;\n",
+      "old": "    if (mode == FRM_Any)\n        out << \"FRM_Any\";\n    else if (mode == FRM_ArchivesOnly)\n        out << \"FRM_ArchivesOnly\";\n    return out;\n"
+    },
+    {
+      "new": "    m_pathList.push_front(getFixPath(path, '/'));\n",
+      "old": "    m_pathList.insert(m_pathList.begin(), getFixPath(path, '/'));\n"
+    },
+    {
+      "new": "    unsigned long long ta = ((unsigned long long)ia.lastWriteTimeHigh << 32) | ia.lastWriteTimeLow;\n    unsigned long long tb = ((unsigned long long)ib.lastWriteTimeHigh << 32) | ib.lastWriteTimeLow;\n    return ta >= tb;\n",
+      "old": "    if (ia.lastWriteTimeHigh > ib.lastWriteTimeHigh)\n        return true;\n    if (ia.lastWriteTimeHigh < ib.lastWriteTimeHigh)\n        return false;\n    return ia.lastWriteTimeLow >= ib.lastWriteTimeLow;\n"
+    },
+    {
+      "new": "    loadStat->incLoadCounter(1);\n    IFileSystem* fs = m_fileSystem;\n    return fs->writeFile(wp, buffer, size, append);\n",
+      "old": "    loadStat->incLoadCounter(1);\n    return m_fileSystem->writeFile(wp, buffer, size, append);\n"
+    },
+    {
+      "new": "    m_pathList.insert(m_pathList.begin(), getFixPath(path, '/'));\n",
+      "old": "    m_pathList.push_front(getFixPath(path, '/'));\n"
+    },
+    {
+      "new": "    const unsigned long long ta = *(const unsigned long long*)&ia.lastWriteTimeLow;\n    const unsigned long long tb = *(const unsigned long long*)&ib.lastWriteTimeLow;\n    return ta >= tb;\n",
+      "old": "    unsigned long long ta = ((unsigned long long)ia.lastWriteTimeHigh << 32) | ia.lastWriteTimeLow;\n    unsigned long long tb = ((unsigned long long)ib.lastWriteTimeHigh << 32) | ib.lastWriteTimeLow;\n    return ta >= tb;\n"
+    },
+    {
+      "new": "    case FRM_ArchivesOnly:\n        out << \"FRM_ArchivesOnly\";\n        break;\n    case FRM_Any:\n        out << \"FRM_Any\";\n        break;\n",
+      "old": "    case FRM_Any:\n        out << \"FRM_Any\";\n        break;\n    case FRM_ArchivesOnly:\n        out << \"FRM_ArchivesOnly\";\n        break;\n"
+    },
+    {
+      "new": "    return m_archives.size() != 0;\n",
+      "old": "    return !m_archives.empty();             \n"
+    },
+    {
+      "new": "    const char* name;\n    switch (mode)\n    {\n    case FRM_ArchivesOnly:\n        name = \"FRM_ArchivesOnly\";\n        break;\n    case FRM_Any:\n        name = \"FRM_Any\";\n        break;\n    default:\n        return out;\n    }\n    out << name;\n    return out;\n",
+      "old": "    switch (mode)\n    {\n    case FRM_ArchivesOnly:\n        out << \"FRM_ArchivesOnly\";\n        break;\n    case FRM_Any:\n        out << \"FRM_Any\";\n        break;\n    }\n    return out;\n"
+    },
+    {
+      "new": "    m_pathList.push_front(getFixPath(path, '/'));\n",
+      "old": "    m_pathList.insert(m_pathList.begin(), getFixPath(path, '/'));\n"
     }
   ],
   "version": 1

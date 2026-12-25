@@ -1,0 +1,13 @@
+{
+  "edits": [
+    {
+      "new": "      volatile int      m_refCount;\n",
+      "old": "      int      m_refCount;\n"
+    },
+    {
+      "new": "    virtual IPlayer* setLocalHumanPlayer(IPlayer* player);                   \n    virtual IPlayer* setLocalHumanPlayer(int id);                            \n",
+      "old": "    virtual void  setLocalHumanPlayer(IPlayer* player);                      \n    virtual void  setLocalHumanPlayer(int id);                               \n"
+    }
+  ],
+  "version": 1
+}

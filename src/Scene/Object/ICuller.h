@@ -32,7 +32,7 @@ public:
 
      
      
-    virtual int getNumberOfObjects() /* RECON: unverified */ { return 0; }                        
+    virtual int getNumberOfObjects() { return 0; }                        
 
     virtual void initQuadTree(const Vec3& centre, float childOffset,
                               float minimumWidth, float width) = 0;       

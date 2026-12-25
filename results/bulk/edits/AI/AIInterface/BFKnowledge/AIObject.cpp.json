@@ -3,6 +3,14 @@
     {
       "new": "    int refCount = m_refCount; --refCount; m_refCount = refCount;\n",
       "old": "    const int refCount = --m_refCount;\n"
+    },
+    {
+      "new": "inline IAIInformationEnvironmentModifiers* informationModifiers()\n{\n",
+      "old": "IAIInformationEnvironmentModifiers* informationModifiers()\n{\n"
+    },
+    {
+      "new": "    int id = -1;\n    if (pco)\n    {\n        world::IPlayer* const player = pco->getOccupingPlayer();\n        if (player)\n            id = player->getId();\n    }\n    return id;\n}\n",
+      "old": "    if (pco)\n    {\n        world::IPlayer* const player = pco->getOccupingPlayer();                      \n        if (player)\n            return player->getId();                                                  \n    }\n    return -1;\n}\n"
     }
   ],
   "version": 1

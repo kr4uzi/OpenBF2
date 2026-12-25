@@ -111,7 +111,7 @@ int ReplenishCollisionComp::getDefaultCollisionType(int collisionType) const
 const Mat4& ReplenishCollisionComp::getStickTransformation() const
 /* RECON: different 33:13103 */ {
     Debug(DEBUGTYPE_6,
-          "Game/Objects/Projectiles/CollisionComponents/ReplenishCollisionComp.h", 71, "")
+          "Game/Objects/Projectiles/CollisionComponents/ReplenishCollisionComp.h", 71)
         << "Dummy mat";
     return Mat4::getIdentity();
 }
@@ -219,7 +219,7 @@ bool ReplenishCollisionCompTemplate::makeScript(io::IStream* stream)
         script << "ObjectTemplate.collision.bouncing " << m_isBouncing << std::endl;
 
      
-    script << "ObjectTemplate.collision.replenishingType " << m_replenishingType << std::endl;
+    script << "ObjectTemplate.collision.replenishingType " << static_cast<int>(m_replenishingType) << std::endl;
     if (m_replenishingStrength != 0.0f)
         script << "ObjectTemplate.collision.replenishingStrength "
                << m_replenishingStrength << std::endl;

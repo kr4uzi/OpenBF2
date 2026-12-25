@@ -1,0 +1,9 @@
+{
+  "edits": [
+    {
+      "new": "/* resolve stats server names with the plain system resolver */\n#define gsiGetHostByName gethostbyname\n\nstruct statsgame_s \n{\n\tint connid;\n",
+      "old": "struct statsgame_s \n{\n\tint connid;\n"
+    }
+  ],
+  "version": 1
+}

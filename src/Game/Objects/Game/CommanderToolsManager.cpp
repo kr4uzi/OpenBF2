@@ -54,11 +54,7 @@ struct DropVehicleHudPayload
 }  
 
 CommanderToolState::CommanderToolState()
-/* RECON: different 33:34456 33:59149 */ {
-     
-    m_uavPosition.x = 0.0f;
-    m_uavPosition.y = 0.0f;
-    m_uavPosition.z = 0.0f;
+{
     reset();
 }
 
@@ -411,12 +407,14 @@ bool CommanderToolState::getScanActive() const
     return m_scanActiveTime > 0.0f;
 }
 
+CommanderToolsManager* CommanderToolsManager::m_instance = 0;
+
 CommanderToolsManager::CommanderToolsManager()
 /* RECON: different 33:19031 33:64788 */ {
-    if (!commanderToolsManager)
+    if (!m_instance)
     {
         eventManager->registerEventHandler(ECGameLogic, this, 0);
-        commanderToolsManager = this;
+        m_instance = this;
     }
 
     m_lastDropVehicleTimes[0] = 0.0;
@@ -463,23 +461,28 @@ void CommanderToolsManager::reset()
 }
 
 void CommanderToolsManager::handleUAVEvent(const Vec3& position, int team)
-/* RECON: different 33:13618 */ {
+/* RECON: unverified 33:13618 */ {
      
     if (!m_teamStates[team - 1].launchUAV(position))
         return;
 
      
-    Vec3 payload = position;
+    float x = position.x;
+    float y = position.y;
+    float z = position.z;
+    Vec3 payload;
+    payload.x = x;
+    payload.y = y;
+    payload.z = z;
     const std::list<IPlayer*>& players = playerManager->getPlayers(team);
     for (std::list<IPlayer*>::const_iterator it = players.begin(); it != players.end(); ++it)
     {
-        IPlayer* const player = *it;
-        if (player->getId() != 255)
+        if ((*it)->getId() != 255)
         {
             PostRemoteEvent* const event =
                 new PostRemoteEvent(ECHud, 40u, false,
                                     &payload, 12u, 0.0f);
-            game->sendGameEventIfPlaying(player->getId(), event);
+            game->sendGameEventIfPlaying((*it)->getId(), event);
         }
     }
 

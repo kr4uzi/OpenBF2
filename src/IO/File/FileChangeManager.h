@@ -1,4 +1,4 @@
-/* RECON: partial */ #line 1 "IO/File/FileChangeManager.h"
+#line 1 "IO/File/FileChangeManager.h"
  
  
  
@@ -29,8 +29,6 @@ public:
      
     virtual void onFileChange(const std::string& fullName, unsigned int userData) = 0;   
 
-protected:
-    ~IFileChangeListener() /* RECON: unverified */ {}
 };
 
  
@@ -42,8 +40,6 @@ public:
                                    bool               unknownB,       
                                    unsigned int       unknownJ) = 0;  
 
-protected:
-    ~IDirectoryChangeListener() /* RECON: unverified */ {}
 };
 
  
@@ -58,8 +54,6 @@ public:
                              unsigned int              unknown16) = 0;    
     virtual void removeListener(IDirectoryChangeListener* listener) = 0;  
 
-protected:
-    ~IDirectoryChangeNotifier() /* RECON: unverified */ {}
 };
 
  
@@ -78,8 +72,6 @@ public:
     virtual float       getDelayTime()                                  = 0;   
     virtual void        update()                                        = 0;   
 
-protected:
-    ~IFileChangeManager() /* RECON: unverified */ {}
 };
 
  

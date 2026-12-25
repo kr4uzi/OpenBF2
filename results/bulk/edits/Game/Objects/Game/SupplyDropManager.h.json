@@ -1,0 +1,9 @@
+{
+  "edits": [
+    {
+      "new": "    void reset();                                             \n",
+      "old": "    int  reset();                                             \n"
+    }
+  ],
+  "version": 1
+}

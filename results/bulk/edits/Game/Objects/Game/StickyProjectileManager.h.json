@@ -1,0 +1,9 @@
+{
+  "edits": [
+    {
+      "new": "    void reset();\n\n    static StickyProjectileManager* m_instance;\n\nprivate:\n    std::set<GenericProjectile*> m_projectiles;\n",
+      "old": "    void reset();\n\nprivate:\n    std::set<GenericProjectile*> m_projectiles;\n"
+    }
+  ],
+  "version": 1
+}

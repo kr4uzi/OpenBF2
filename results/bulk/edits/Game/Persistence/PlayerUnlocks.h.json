@@ -3,6 +3,10 @@
     {
       "new": "    volatile int m_refCount;                  \n",
       "old": "    int m_refCount;                  \n"
+    },
+    {
+      "new": "    virtual bool getUnlocks(int, UnlockCache&) = 0;\n};\n",
+      "old": "    virtual bool getUnlocks(int, UnlockCache&) = 0;\nprotected:\n    ~IPlayerUnlocks() {}\n};\n"
     }
   ],
   "version": 1

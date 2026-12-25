@@ -1,0 +1,9 @@
+{
+  "edits": [
+    {
+      "new": "    if (limitBits != m_bitStream->m_bitLimit)             \n",
+      "old": "    if (m_bitStream->m_bitLimit != limitBits)             \n"
+    }
+  ],
+  "version": 1
+}

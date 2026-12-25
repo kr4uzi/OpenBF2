@@ -1,0 +1,9 @@
+{
+  "edits": [
+    {
+      "new": "}\n",
+      "old": "    _byteE = false;  _byteF = false;\n    _dword118 = 0;   _byte111 = false;  _byte112 = false;  _byte113 = false;\n}\n"
+    }
+  ],
+  "version": 1
+}

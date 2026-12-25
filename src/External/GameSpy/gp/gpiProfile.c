@@ -753,13 +753,13 @@ gpiGetProfile(
   GPProfile profileid,
   GPIProfile ** pProfile
 )
-/* RECON: different 33:16221 */ {
+{
 	GPIProfile * profile;
 	GPIConnection * iconnection = (GPIConnection*)*connection;
-	GPIProfile profileTemp;
+	int profileTemp[7];
 
-	profileTemp.profileId = profileid;
-	profile = (GPIProfile *)TableLookup(iconnection->profileList.profileTable, &profileTemp);
+	profileTemp[0] = profileid;
+	profile = (GPIProfile *)TableLookup(iconnection->profileList.profileTable, profileTemp);
 	if(pProfile)
 		*pProfile = profile;
 

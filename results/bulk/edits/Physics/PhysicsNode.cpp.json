@@ -1,0 +1,77 @@
+{
+  "edits": [
+    {
+      "new": "    radius.x=((radius.x)-((m_centerOfMassOffset.x)));\n    radius.y=((radius.y)-((m_centerOfMassOffset.y)));\n    radius.z=((radius.z)-((m_centerOfMassOffset.z)));\n    addMoment(m_rotationalAcceleration,cross(radius,acceleration),true);\n",
+      "old": "    radius=Vec3(((radius.x)-((m_centerOfMassOffset.x))),((radius.y)-((m_centerOfMassOffset.y))),\n        ((radius.z)-((m_centerOfMassOffset.z))));\n    addMoment(m_rotationalAcceleration,cross(radius,acceleration),true);\n"
+    },
+    {
+      "new": "    radius.x=((radius.x)-((m_centerOfMassOffset.x)));\n    radius.y=((radius.y)-((m_centerOfMassOffset.y)));\n    radius.z=((radius.z)-((m_centerOfMassOffset.z)));\n    addMoment(m_rotationalAcceleration,cross(radius,acceleration),false);\n",
+      "old": "    radius=Vec3(((radius.x)-((m_centerOfMassOffset.x))),((radius.y)-((m_centerOfMassOffset.y))),\n        ((radius.z)-((m_centerOfMassOffset.z))));\n    addMoment(m_rotationalAcceleration,cross(radius,acceleration),false);\n"
+    },
+    {
+      "new": "    return Vec3(((float)((((row[0]))*(scale)))),\n                ((float)((((row[1]))*(scale)))),\n                ((float)((((row[2]))*(scale)))));\n",
+      "old": "    return Vec3{((float)((((row[0]))*(scale)))),\n                ((float)((((row[1]))*(scale)))),\n                ((float)((((row[2]))*(scale))))};\n"
+    },
+    {
+      "new": "    const float dragX = (((((((((((scaled.x)-(wind.x))*((3.1415927f))))*((radius))))*((radius))))*((m_drag))))*(inv));\n    const float dragY = (((((((((((scaled.y)-(wind.y))*((3.1415927f))))*((radius))))*((radius))))*((m_drag))))*(inv));\n    const float dragZ = (((((((((((scaled.z)-(wind.z))*((3.1415927f))))*((radius))))*((radius))))*((m_drag))))*(inv));\n    m_positionalAcceleration.x = ((float)((((m_positionalAcceleration.x))-(dragX))));\n    m_positionalAcceleration.y = ((float)((((m_positionalAcceleration.y))-(dragY))));\n    m_positionalAcceleration.z = ((float)((((m_positionalAcceleration.z))-(dragZ))));\n",
+      "old": "    const auto drag = [&](float v, float w) {\n        return (((((((((((((v))-((w))))*((3.1415927f))))*((radius))))*((radius))))*((m_drag))))*(inv));\n    };\n    m_positionalAcceleration.x = ((float)((((m_positionalAcceleration.x))-(drag(scaled.x, wind.x)))));\n    m_positionalAcceleration.y = ((float)((((m_positionalAcceleration.y))-(drag(scaled.y, wind.y)))));\n    m_positionalAcceleration.z = ((float)((((m_positionalAcceleration.z))-(drag(scaled.z, wind.z)))));\n"
+    },
+    {
+      "new": "    const float laneX=((float)((((((((transformation.m[0]))*(x)))+((((transformation.m[4]))*((0))))))+((((transformation.m[8]))*(z))))));\n    const float laneY=((float)((((((((transformation.m[1]))*(x)))+((((transformation.m[5]))*((0))))))+((((transformation.m[9]))*(z))))));\n    const float laneZ=((float)((((((((transformation.m[2]))*(x)))+((((transformation.m[6]))*((0))))))+((((transformation.m[10]))*(z))))));\n    const Vec3 position(laneX,laneY,laneZ);\n",
+      "old": "    const auto lane=[&](int i) { return ((float)((((((((transformation.m[i]))*(x)))+((((transformation.m[i+4]))*((0))))))+((((transformation.m[i+8]))*(z)))))); };\n    const Vec3 position(lane(0),lane(1),lane(2));\n"
+    },
+    {
+      "new": "    const float scale=((float)(((((root(squared(speed)))*((coefficient))))/((m_mass)))));\n",
+      "old": "    const float scale=((float)(((((root(squared({(speed.x),(speed.y),(speed.z)})))*((coefficient))))/((m_mass)))));\n"
+    },
+    {
+      "new": "static inline float vectorComponent(const Vec3& value, int axis)\n{\n    return axis == 0 ? value.x : axis == 1 ? value.y : value.z;\n}\n\nvoid PhysicsNode::updateRotationalPhysics(float dt)\n{\n",
+      "old": "void PhysicsNode::updateRotationalPhysics(float dt)\n{\n"
+    },
+    {
+      "new": "    Vec3 delta;\n",
+      "old": "    const auto component = [](const Vec3& value, int axis) {\n        return axis == 0 ? value.x : axis == 1 ? value.y : value.z;\n    };\n    Vec3 delta;\n"
+    },
+    {
+      "new": "        const float scale = (((vectorComponent(inverse, axis)))/((vectorComponent(m_inertiaModifier, axis))));\n",
+      "old": "        const float scale = (((component(inverse, axis)))/((component(m_inertiaModifier, axis))));\n"
+    },
+    {
+      "new": "            delta = Vec3(((float)(((x)+((delta.x))))), ((float)(((y)+((delta.y))))),\n                         ((float)(((z)+((delta.z))))));\n",
+      "old": "            delta = Vec3{((float)(((x)+((delta.x))))), ((float)(((y)+((delta.y))))),\n                         ((float)(((z)+((delta.z)))))};\n"
+    },
+    {
+      "new": "        const float scale = (((((dt))*((vectorComponent(inverse, axis)))))/((vectorComponent(m_inertiaModifier, axis))));\n",
+      "old": "        const float scale = (((((dt))*((component(inverse, axis)))))/((component(m_inertiaModifier, axis))));\n"
+    },
+    {
+      "new": "            delta = Vec3(((float)(((dx)+((delta.x))))), ((float)(((dy)+((delta.y))))),\n                         ((float)(((dz)+((delta.z))))));\n",
+      "old": "            delta = Vec3{((float)(((dx)+((delta.x))))), ((float)(((dy)+((delta.y))))),\n                         ((float)(((dz)+((delta.z)))))};\n"
+    },
+    {
+      "new": "    m_angularIntegrationVelocity = Vec3(\n        ((float)(((((sx)+((previous.x))))*((0.5f))))),\n        ((float)(((((sy)+((previous.y))))*((0.5f))))),\n        ((float)((((0.5f))*((((previous.z))+(sz)))))));\n",
+      "old": "    m_angularIntegrationVelocity = Vec3{\n        ((float)(((((sx)+((previous.x))))*((0.5f))))),\n        ((float)(((((sy)+((previous.y))))*((0.5f))))),\n        ((float)((((0.5f))*((((previous.z))+(sz))))))};\n"
+    },
+    {
+      "new": "    const Vec3 speed=m_rotationalSpeed;\n    Vector speedVector;\n    speedVector.x=speed.x;\n    speedVector.y=speed.y;\n    speedVector.z=speed.z;\n    const float scale=((float)(((((root(squared(speedVector)))*((coefficient))))/((m_mass)))));\n",
+      "old": "    const Vec3 speed=m_rotationalSpeed;\n    const float scale=((float)(((((root(squared(speed)))*((coefficient))))/((m_mass)))));\n"
+    },
+    {
+      "new": "    int r = m_refCount; --r; m_refCount = r;\n",
+      "old": "    const int r = --m_refCount;\n"
+    },
+    {
+      "new": "}\n}\n}\n\nnamespace {\nfloat* g_phyGravityCompensationSize = &dice::hfe::world::g_gravityCompSizeValue;\n}\n\nnamespace dice {\nnamespace hfe {\nnamespace world {\n\nbool PhysicsNode::getShouldGravityCompensateOnContact() const\n{\n#if DEDICATED && !defined(_MSC_VER)\n",
+      "old": "bool PhysicsNode::getShouldGravityCompensateOnContact() const\n{\n#if DEDICATED && !defined(_MSC_VER)\n"
+    },
+    {
+      "new": "            if (box->m_derivedDataDirty) box->calcRadius();\n            if (box->m_size.x<*g_phyGravityCompensationSize\n                && box->m_size.y<*g_phyGravityCompensationSize\n                && box->m_size.z<*g_phyGravityCompensationSize) {\n                self->m_gravityCompensateOnContact=1;\n                return true;\n            }\n",
+      "old": "            if (box->m_derivedDataDirty) box->calcRadius();\n            const float cap=*g_gravityCompSize;\n            if (cap>box->m_size.x && cap>box->m_size.y && cap>box->m_size.z)\n                self->m_gravityCompensateOnContact=1;\n"
+    },
+    {
+      "new": "                && box->m_size.z<*g_phyGravityCompensationSize) {\n                self->m_gravityCompensateOnContact=1;\n            }\n",
+      "old": "                && box->m_size.z<*g_phyGravityCompensationSize) {\n                self->m_gravityCompensateOnContact=1;\n                return true;\n            }\n"
+    }
+  ],
+  "version": 1
+}

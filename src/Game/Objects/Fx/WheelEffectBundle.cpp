@@ -107,7 +107,7 @@ void WheelEffectBundle::handleUpdate(float, unsigned int)
  
  
 void WheelEffectBundle::updateCurrentState()
-/* RECON: different 33:19326 */ {
+{
     if (m_material == -1)
     {
         if (m_playing) stopEffect();
@@ -117,8 +117,9 @@ void WheelEffectBundle::updateCurrentState()
     {
         if (m_rotationMatrix) m_currentEffect->setAbsoluteTransformation(*m_rotationMatrix);
         const Vec3& position = getAbsolutePosition();
-        const Vec3 effectPosition(m_contactOffset.x + position.x,
-            m_contactOffset.y + position.y, m_contactOffset.z + position.z);
+        const Vec3& offset = m_contactOffset;
+        const Vec3 effectPosition(position.x + offset.x,
+            position.y + offset.y, position.z + offset.z);
         m_currentEffect->setAbsolutePosition(effectPosition);
         updateEffectProperties();
     }

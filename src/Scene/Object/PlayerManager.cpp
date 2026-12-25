@@ -42,10 +42,8 @@ namespace dice {
 namespace hfe {
 namespace world {
 
- 
+extern CPersistentExplosionEffectManager* g_pPersistentExplosionEffectManager;
 
- 
- 
 PlayerManager::PlayerManager()
     : m_refCount(1)
     , m_activePlayer(0)
@@ -60,7 +58,7 @@ PlayerManager::PlayerManager()
     , m_unknown4C(0)
 /* RECON: different 33:17535 33:26350 */ {
      
-    explosionEffectManager = new CPersistentExplosionEffectManager();    
+    g_pPersistentExplosionEffectManager = new CPersistentExplosionEffectManager();
 }
 
  
@@ -80,7 +78,7 @@ PlayerManager::~PlayerManager()
  
  
 void PlayerManager::addRef()
-/* RECON: different 33:14126 */ {
+{
     ++m_refCount;
 }
 
@@ -97,7 +95,7 @@ int PlayerManager::getRef()
 int PlayerManager::release()
 {
      
-    const int remaining = --m_refCount;  
+    int remaining = m_refCount; --remaining; m_refCount = remaining;  
 
     if (remaining == 0)
         delete this;                     
@@ -507,8 +505,9 @@ void PlayerManager::removePlayer(IPlayer* player)
 void PlayerManager::removePlayerId(int id)
 /* RECON: different 33:68166 */ {
     std::map<int, IPlayer*>::iterator byId = m_playersById.find(id);
-    if (byId != m_playersById.end())
-        m_playersById.erase(byId);
+    if (byId == m_playersById.end())
+        return;
+    m_playersById.erase(byId);
 }
 
  
@@ -600,9 +599,9 @@ IPlayer* PlayerManager::createPlayer(unsigned int classId, const std::string& na
  
  
 IPlayer* PlayerManager::createPlayer(const std::string& className, const std::string& name, int id)
-/* RECON: different 33:62899 */ {
-    for (std::map<unsigned int, std::string>::iterator it = m_playerClasses.begin();
-         it != m_playerClasses.end(); ++it)
+{
+    std::map<unsigned int, std::string>::const_iterator it;
+    for (it = m_playerClasses.begin(); it != m_playerClasses.end(); ++it)
     {
         if (compareIgnoreCase(className.c_str(), it->second.c_str(),
                               static_cast<int>(className.size())) == 0)
@@ -620,12 +619,16 @@ bool PlayerManager::saveAllPlayers(const std::string& fileName)
                     static_cast<io::IFileSystem::FileAccess>(2), 0))
         return false;
 
-    for (std::list<IPlayer*>::iterator it = m_players.begin(); it != m_players.end(); ++it)
+    std::list<IPlayer*>::iterator it;
+    for (it = m_players.begin(); it != m_players.end(); ++it)
     {
         io::IConsoleSaveable* saveable = static_cast<io::IConsoleSaveable*>(
             (*it)->queryInterface(io::IID_IConsoleSaveable));
-        if (saveable && !saveable->makeScript(file.getStream()))
-            return false;
+        if (saveable)
+        {
+            if (!saveable->makeScript(file.getStream()))
+                return false;
+        }
     }
     return true;
 }
@@ -656,20 +659,20 @@ bool PlayerManager::renamePlayer(IPlayer* player, std::string name)
 
  
  
-void PlayerManager::setLocalHumanPlayer(int id)
-/* RECON: different 33:56890 */ {
+IPlayer* PlayerManager::setLocalHumanPlayer(int id)
+{
     m_localHumanPlayer = getPlayerFromId(id);         
     if (m_localHumanPlayer)
         m_localHumanPlayer->updateClientSettings();
+    return m_localHumanPlayer;
 }
 
  
 IPlayer* PlayerManager::getPlayerFromName(const std::string& name)
 /* RECON: different 33:65721 */ {
     IPlayer* found = 0;
-    if (m_playerNames.get(name, found))
-        return found;
-    return 0;
+    m_playerNames.get(name, found);
+    return found;
 }
 
 namespace {
@@ -863,12 +866,13 @@ int PlayerManager::getNumberOfPlayers() const
 
  
  
-void PlayerManager::setLocalHumanPlayer(IPlayer* player)
-/* RECON: different 33:38330 */ {
+IPlayer* PlayerManager::setLocalHumanPlayer(IPlayer* player)
+{
     if (player)
         player->updateClientSettings();
 
     m_localHumanPlayer = player;
+    return player;
 }
 
  
@@ -923,23 +927,23 @@ void PlayerManager::getPlayerClasses(std::list<std::pair<unsigned int, std::stri
  
 const std::string& PlayerManager::getClassNameFromPlayerClassID(unsigned int classId) const
 /* RECON: different 33:34491 */ {
-    static const std::string unknownPlayerClass("UnknownPlayerClass");    
+    static const std::string noClass("UnknownPlayerClass");
 
     std::map<unsigned int, std::string>::const_iterator it = m_playerClasses.find(classId);
 
-    if (it == m_playerClasses.end())
-        return unknownPlayerClass;
+    if (it != m_playerClasses.end())
+        return it->second;
 
-    return it->second;
+    return noClass;
 }
 
 
  
  
 void PlayerManager::updatePlayers(float deltaTime)
-/* RECON: different 33:34119 */ {
+{
     for (std::list<IPlayer*>::iterator it = m_players.begin(); it != m_players.end(); ++it)
-        static_cast<Player*>(*it)->update(deltaTime);
+        static_cast<Player*>(getPlayer(*it))->update(deltaTime);
 }
 
  
@@ -977,8 +981,8 @@ int PlayerManager::getNumberOfHumanPlayers() const
  
  
 IPlayer* PlayerManager::getPlayerFromProfileId(int profileId)
-/* RECON: different 33:30732 */ {
-    for (std::list<IPlayer*>::const_iterator it = m_players.begin(); it != m_players.end(); ++it)
+{
+    for (std::list<IPlayer*>::iterator it = m_players.begin(); it != m_players.end(); ++it)
     {
         IPlayer* player = *it;
         if (player->getProfileId() == profileId)                                      

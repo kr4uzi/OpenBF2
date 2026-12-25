@@ -39,9 +39,6 @@ public:
     virtual Vec3 getRelativePositionOffset() = 0;
     virtual void setHasMobilePhysics(bool) = 0;
     virtual bool getHasMobilePhysics() const = 0;
-
-protected:
-    ~ISimpleObjectTemplate() /* RECON: unverified */ {}
 };
 
  
@@ -193,7 +190,7 @@ protected:
                                             const std::string&);
      
      
-      int          m_refCount;
+      volatile int          m_refCount;
 
      
      

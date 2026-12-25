@@ -104,15 +104,28 @@ public:
      
     virtual void  initNetworkableComp();
 
-     
+    virtual void  setAmmoInMag(unsigned int, int);
+    virtual void  setFireRate(FireRate);
+    virtual void  setZoom(int);
+    virtual void  setWeaponState(unsigned int);
+    virtual void  setStateSync(const WeaponState&);
     virtual void  handlePickup(IPlayer* player, IObject* container);
     virtual void  handleDrop(IPlayer* player, IObject* container);
-    virtual void  setOwnerId(int ownerId);                              
+    virtual void  setOwnerId(int ownerId);
     virtual int   getOwnerId();
     virtual void  setItemType(int type);
     virtual int   getItemType() const;
     virtual bool  enableItem();
+    virtual IPlayer* getPlayer();
+    virtual void  setPlayer(IPlayer*);
+    virtual const Mat4& getProjectileOrigin();
+    virtual void  detonateProjectiles();
+    virtual bool  canBeRefilled();
+    virtual bool  shouldReload() const;
     virtual void  disableItem();
+    virtual int   getItemIndex();
+
+     
      
 
      
@@ -126,38 +139,27 @@ public:
     virtual int   getFireAtTick() const;
     virtual bool  isFiring() const;
     virtual bool  isReadyToUseFire();
-    virtual float getHeat() const;
-    virtual void  setHeat(float);
-    virtual bool  getHasHeat() const;
     virtual bool  getUsesHeat() const;
     virtual bool  getShowHudIcon() const;
     virtual io::PlayerInputMap getFireInput() const;
     virtual io::PlayerInputMap getAltFireInput() const;
+    virtual float getHeat() const;
+    virtual void  setHeat(float);
+    virtual bool  getHasHeat() const;
     virtual bool  launchesProjectile(int) const;
     virtual void* getAbilityObjectList() const;
     virtual bool  getAbilityWorking() const;
     virtual float getAbility() const;
-    virtual void  setAmmoInMag(unsigned int, int);
-    virtual void  setFireRate(FireRate);
-    virtual void  setZoom(int);
-    virtual void  setWeaponState(unsigned int);
-    virtual void  setStateSync(const WeaponState&);
-    virtual IPlayer* getPlayer();
-    virtual void  setPlayer(IPlayer*);
-    virtual const Mat4& getProjectileOrigin();
-    virtual void  detonateProjectiles();
-    virtual bool  canBeRefilled();
-    virtual bool  shouldReload() const;
+    virtual void  setCurrentNrOfMags(int);
+    virtual int   getAmmoInMag(unsigned int) const;
+    virtual int   getMaxNrOfMags() const;
     virtual unsigned int reloadAmmo(unsigned int, bool);
+    virtual int   getCurrentNrOfMags() const;
     virtual float reloadAmmoPercent(float, bool);
     virtual int   getTotalAmmo() const;
     virtual bool  isReadyToUse();
     virtual float getReloadTimeLeftInPercent() const;
     virtual float getTotalReloadTimeLeftInPercent() const;
-    virtual int   getAmmoInMag(unsigned int) const;
-    virtual int   getMaxNrOfMags() const;
-    virtual void  setCurrentNrOfMags(int);
-    virtual int   getCurrentNrOfMags() const;
     virtual int   getAmmoType();
     virtual int   getMagSize();
     virtual int   getMag0Size();
@@ -175,6 +177,7 @@ public:
     virtual bool  getHasRecoilForce();
     virtual const RandomDistribution& getRecoilForceLeftRight();
     virtual const RandomDistribution& getRecoilForceUp();
+    virtual void  disableWeapon();
     virtual bool  getGoBackOnRecoil();
     virtual float getDevMod();
     virtual float getRecoilForceModifier() const;
@@ -207,21 +210,19 @@ public:
     virtual bool  isSelectable() const;
     virtual bool  isUnselectable() const;
     virtual bool  getWorksInWater() const;
-    virtual int   getItemIndex();
     virtual IObject* getProjectile() const;
     virtual void* getActiveWeaponGeometry() const;
     virtual int   getWeaponState() const;
     virtual bool  hasMissileConnection() const;
     virtual bool  isWaitingForMissileConfirm() const;
     virtual bool  ownsProjectile(IObject*) const;
+    virtual IObjectTemplate* getProjectileTemplate() const;
     virtual void  releaseProjectile(IObject*);
     virtual int   getNetworkSafeItemIndex() const;
     virtual void  setNetworkSafeItemIndex(int);
     virtual void  enableWeapon();
-    virtual void  disableWeapon();
     virtual bool  getDisableOnFire();
     virtual float getVelocity() const;
-    virtual IObjectTemplate* getProjectileTemplate() const;
     virtual void  addNetworkableParts();
     virtual void  removeNetworkableParts();
 

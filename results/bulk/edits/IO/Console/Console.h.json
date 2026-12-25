@@ -1,0 +1,29 @@
+{
+  "edits": [
+    {
+      "new": "         \n         \n        bool m_unknown18;\n",
+      "old": "         \n        int  m_unknown14;\n\n         \n         \n        bool m_unknown18;\n"
+    },
+    {
+      "new": "      ConsoleCompiler* m_consoleCompiler;    \n      int              m_unknownA;\n      int              m_unknownB;\n\n     \n      std::deque<std::string> m_lines;\n",
+      "old": "      ConsoleCompiler* m_consoleCompiler;    \n\n     \n      std::deque<std::string> m_lines;\n"
+    },
+    {
+      "new": "      int              m_maxCommandHistorySize;\n      std::deque<std::string> m_commandHistory;     \n      char             m_currentLineBuffer[132];    \n",
+      "old": "      int              m_maxCommandHistorySize;\n      char             m_currentLineBuffer[132];    \n"
+    },
+    {
+      "new": "      bool           (*m_handleCommandHook)(const char*, int);\n     \n};\n",
+      "old": "      bool           (*m_handleCommandHook)(const char*, int);\n\n     \n      std::deque<std::string> m_commandHistory;     \n     \n};\n"
+    },
+    {
+      "new": "      int              m_linesWritten;\n      std::deque<std::string> m_commandHistory;     \n      int              m_maxCommandHistorySize;\n",
+      "old": "      int              m_linesWritten;\n      int              m_maxCommandHistorySize;\n      std::deque<std::string> m_commandHistory;     \n"
+    },
+    {
+      "new": "      int              m_autoComplLength;\n      int              m_unknown15C;\n",
+      "old": "      int              m_autoComplLength;\n"
+    }
+  ],
+  "version": 1
+}

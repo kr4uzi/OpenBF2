@@ -1,0 +1,13 @@
+{
+  "edits": [
+    {
+      "new": "    const unsigned int size = static_cast<unsigned int>(directory.size());\n    m_file->write(\"W\", 1);\n    m_file->write(static_cast<int>(size));\n    m_file->write(directory.c_str(), size);\n",
+      "old": "    const int size = static_cast<int>(directory.size());\n    m_file->write(\"W\", 1);\n    m_file->write(size);\n    m_file->write(directory.c_str(), static_cast<unsigned int>(size));\n"
+    },
+    {
+      "new": "        if (tag == 'W')\n        {\n            std::string path(buffer);\n            mainConsole->setWorkingPath(path);\n        }\n        else\n        {\n            std::string line(buffer);\n            mainConsole->executeLine(line, Console::ignoredString_,\n                                     false, false, false, false, false);\n        }\n",
+      "old": "        if (tag == 'W')\n            mainConsole->setWorkingPath(std::string(buffer));\n        else\n            mainConsole->executeLine(std::string(buffer), Console::ignoredString_,\n                                     false, false, false, false, false);\n"
+    }
+  ],
+  "version": 1
+}

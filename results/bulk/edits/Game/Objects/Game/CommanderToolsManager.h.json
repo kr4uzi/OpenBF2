@@ -1,0 +1,9 @@
+{
+  "edits": [
+    {
+      "new": "    static CommanderToolsManager* m_instance;\n\nprivate:\n      CommanderToolState m_teamStates[2];\n",
+      "old": "private:\n      CommanderToolState m_teamStates[2];\n"
+    }
+  ],
+  "version": 1
+}

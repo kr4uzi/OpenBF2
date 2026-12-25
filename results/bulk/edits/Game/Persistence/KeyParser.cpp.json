@@ -1,0 +1,9 @@
+{
+  "edits": [
+    {
+      "new": "KeyMap::Key* KeyMap::findKey(const std::string& name)\n{\n    char buffer[336];\n    for (unsigned int i = 0; i < m_keys.size(); ++i)\n",
+      "old": "KeyMap::Key* KeyMap::findKey(const std::string& name)\n{\n    for (unsigned int i = 0; i < m_keys.size(); ++i)\n"
+    }
+  ],
+  "version": 1
+}

@@ -1,0 +1,9 @@
+{
+  "edits": [
+    {
+      "new": "    virtual Rend::EnvMapObject* getEnvMapObject() const;\n",
+      "old": "    Rend::EnvMapObject* getEnvMapObject() const;\n"
+    }
+  ],
+  "version": 1
+}

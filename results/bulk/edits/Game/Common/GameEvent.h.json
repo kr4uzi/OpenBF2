@@ -1,0 +1,21 @@
+{
+  "edits": [
+    {
+      "new": "class StaticRemoteEvent;\n\nclass PostRemoteEvent : public GameEvent\n{\npublic:\n    static StaticRemoteEvent* m_event;\n\n",
+      "old": "class PostRemoteEvent : public GameEvent\n{\npublic:\n"
+    },
+    {
+      "new": "    void ConstructorHelper(EventCategory, unsigned int, bool isLocal,\n                           void* payload, unsigned int payloadBitSize, float f);\n",
+      "old": "    void ConstructorHelper(EventCategory, unsigned int, bool isLocal,\n                           void* payload, unsigned int payloadBitSize);\n"
+    },
+    {
+      "new": "      volatile int                                       m_refCount;\n",
+      "old": "      int                                       m_refCount;\n"
+    },
+    {
+      "new": "    volatile int m_refCount;                            \n",
+      "old": "    int m_refCount;                                     \n"
+    }
+  ],
+  "version": 1
+}

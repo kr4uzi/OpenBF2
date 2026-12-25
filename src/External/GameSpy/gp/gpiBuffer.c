@@ -20,7 +20,11 @@ Please see the GameSpy Presence SDK documentation for more information
 
 //DEFINES
 /////////
+// Uncomment to dump all sent and received
+// network traffic to the debug output.
+///////////////////////////////////////////
 #define GPI_DUMP_NET_TRAFFIC
+
 
 //FUNCTIONS
 ///////////
@@ -152,7 +156,7 @@ gpiAppendIntToBuffer(
   GPIBuffer * outputBuffer,
   int num
 )
-/* RECON: different 33:27951 */ {
+{
 	char intValue[16];
 	sprintf(intValue,"%d",num);
 	return gpiAppendStringToBuffer(connection, outputBuffer, intValue);
@@ -164,7 +168,7 @@ gpiAppendUIntToBuffer(
   GPIBuffer * outputBuffer,
   unsigned int num
 )
-/* RECON: different 33:46688 */ {
+{
 	char intValue[16];
 	sprintf(intValue,"%u",num);
 	return gpiAppendStringToBuffer(connection, outputBuffer, intValue);
@@ -384,8 +388,8 @@ gpiSendOrBufferString(
   GPIPeer_st peer,
   char * string
 )
-/* RECON: different 33:53566 */ {
-	return gpiSendOrBufferStringLenToPeer(connection, peer, string, (int)strlen(string));
+{
+	return gpiSendOrBufferStringLen(connection, peer, string, (int)strlen(string));
 }
 
 GPResult
@@ -406,7 +410,7 @@ gpiSendOrBufferUInt(
   GPIPeer_st peer,
   unsigned int num
 )
-/* RECON: different 33:54367 */ {
+{
 	char intValue[16];
 	sprintf(intValue,"%u",num);
 	return gpiSendOrBufferString(connection, peer, intValue);

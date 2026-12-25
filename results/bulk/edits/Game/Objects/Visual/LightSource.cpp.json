@@ -1,0 +1,13 @@
+{
+  "edits": [
+    {
+      "new": "bool LightSource::makeScript(io::IStream* stream)\n{\n    if (!Object::makeScript(stream))\n        return false;\n    return true;\n}\n",
+      "old": "bool LightSource::makeScript(io::IStream* stream) { return Object::makeScript(stream); }\n"
+    },
+    {
+      "new": "    geom::LightManager* manager =\n        geom::asLightManager(classManager->getSingleton(std::string(\"LightManager\")));\n    if (manager)\n        manager->setSkyLight(this);\n",
+      "old": "    geom::LightManager* manager = lightManagerSingleton();\n    if (manager)\n        manager->setSkyLight(this);\n"
+    }
+  ],
+  "version": 1
+}

@@ -209,6 +209,7 @@ void gpiFreeTransfer
 	// Find the transfer.
 	/////////////////////
 	pos = ArraySearch(iconnection->transfers, transfer, gpiTransferCompare, 0, 0);
+#line 215
 	assert(pos != NOT_FOUND);
 	if(pos == NOT_FOUND)
 		return;
@@ -217,6 +218,7 @@ void gpiFreeTransfer
 	/////////////
 	ArrayDeleteAt(iconnection->transfers, pos);
 }
+#line 219
 
 void gpiCancelTransfer
 (
@@ -413,7 +415,7 @@ GPITransfer * gpiFindTransferByLocalID
 	return NULL;
 }
 
-#line 414
+#line 418
 int gpiGetTransferLocalIDByIndex
 (
   GPConnection * connection,
@@ -437,6 +439,7 @@ int gpiGetTransferLocalIDByIndex
 
 	return transfer->localID;
 }
+#line 437
 
 void gpiSkipFile
 (
@@ -1363,6 +1366,10 @@ static GPResult gpiSendFileData
 	return GP_NO_ERROR;
 }
 
+
+// Size of the buffer files are read into.
+#define GPI_FILE_READ_SIZE (8 * 1024)
+
 GPResult gpiProcessCurrentFile
 (
   GPConnection * connection,
@@ -1438,7 +1445,7 @@ GPResult gpiProcessCurrentFile
 		}
 		else
 		{
-			static char buffer[GPI_DATA_SIZE];
+			static char buffer[GPI_FILE_READ_SIZE];
 
 			// Open the file if we need to.
 			///////////////////////////////
@@ -1499,7 +1506,7 @@ GPResult gpiProcessCurrentFile
 			// Send until done, and while messages are actually being sent.
 			///////////////////////////////////////////////////////////////
 			total = 0;
-			for(i = 0 ; (file->progress < file->size) && !transfer->peer->outputBuffer.len /*&& (i < 20)*/ ; i++)
+			for(i = 0 ; (file->progress < file->size) && !transfer->peer->outputBuffer.size /*&& (i < 20)*/ ; i++)
 			{
 #ifdef GPI_ACKNOWLEDGED_WINDOW
 				// Don't get too far ahead.
@@ -1608,7 +1615,7 @@ GPResult gpiProcessTransfer
   GPConnection * connection,
   GPITransfer * transfer
 )
-/* RECON: different 33:12057 */ {
+{
 	GPIConnection * iconnection = (GPIConnection*)*connection;
 	int currentFile;
 	int len;
@@ -1682,7 +1689,7 @@ GPResult gpiProcessTransfer
 
 	// Don't send files if we have regular messages pending.
 	////////////////////////////////////////////////////////
-	if(ArrayLength(transfer->peer->messages))
+	if(ArrayLength((DArray)transfer->peer->outputBuffer.pos))
 		return GP_NO_ERROR;
 
 	// Process the current file.

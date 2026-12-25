@@ -32,7 +32,7 @@ MemoryPool::MemoryPool()
 MemoryPool::MemoryPool(int elementSize, int poolSize, bool flag, bool flag11)
     : m_refCount(1)
     , m_flag11(flag11)
-/* RECON: different 33:32029 33:62995 */ {
+{
     init(elementSize, poolSize, flag);    
 }
 

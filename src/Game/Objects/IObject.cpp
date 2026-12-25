@@ -114,8 +114,9 @@ void IObject::internal_assignNewObjectID()
     if (m_weakControl)
     {
         m_weakControl->target = 0;
-        if (m_weakControl->refCount-- == 1)
-            ::operator delete(m_weakControl);
+        WeakPtr<IObject>::Ctrl* ctrl = m_weakControl;
+        if (--ctrl->refCount == 0)
+            ::operator delete(ctrl);
         m_weakControl = 0;
     }
 

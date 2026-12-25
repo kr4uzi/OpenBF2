@@ -1,0 +1,33 @@
+{
+  "edits": [
+    {
+      "new": "ClientVoteManager* ClientVoteManager::_instance = 0;      \n",
+      "old": "ClientVoteManager* ClientVoteManager::s_instance = 0;      \n"
+    },
+    {
+      "new": "    if (!_instance)\n        _instance = new ClientVoteManager();      \n    return _instance;\n",
+      "old": "    if (!s_instance)\n        s_instance = new ClientVoteManager();      \n    return s_instance;\n"
+    },
+    {
+      "new": "    if (_instance)\n    {\n        delete _instance;\n        _instance = 0;                                \n    }\n",
+      "old": "    if (s_instance)\n    {\n        delete s_instance;\n        s_instance = 0;                                \n    }\n"
+    },
+    {
+      "new": "bool ClientVoteManager::sendMutinyIssue()\n{\n    bool result = false;\n    if (!participatesInVoting() || !world::playerManager || m_dword04) return result;\n    if (getDisallowedForTimePeriod()) {\n        displayMessage(static_cast<ClientVoteMessage>(0), false);\n        result = false;\n        return result;\n    }\n    const int team = world::playerManager->getLocalHumanPlayer()->getTeam();\n",
+      "old": "bool ClientVoteManager::sendMutinyIssue()\n{\n    if (!participatesInVoting() || !world::playerManager || m_dword04) return false;\n    if (getDisallowedForTimePeriod()) {\n        displayMessage(static_cast<ClientVoteMessage>(0), false);\n        return false;\n    }\n    const int team = world::playerManager->getLocalHumanPlayer()->getTeam();\n"
+    },
+    {
+      "new": "    event->setVoteItem(commander);\n    event->setVoteCaster(world::playerManager->getLocalHumanPlayer()->getId());\n    if (!gameLogic->isServer()) {\n        const int playerId = world::playerManager->getLocalHumanPlayer()->getId();\n        game->sendGameEvent(playerId, event);\n    } else {\n        eventManager->postEventNextUpdate(ECGameLogic, 15, event);\n    }\n    result = true;\n    return result;\n}\n",
+      "old": "    event->setVoteItem(commander);\n    event->setVoteCaster(world::playerManager->getLocalHumanPlayer()->getId());\n    if (gameLogic->isServer()) {\n        eventManager->postEventNextUpdate(ECGameLogic, 15, event);\n    } else {\n        const int playerId = world::playerManager->getLocalHumanPlayer()->getId();\n        game->sendGameEvent(playerId, event);\n    }\n    return true;\n}\n"
+    },
+    {
+      "new": "bool ClientVoteManager::sendKickIssue(int playerId)\n{\n    bool result = false;\n    if (!participatesInVoting() || !world::playerManager || m_dword04) return result;\n    if (playerId == world::playerManager->getLocalHumanPlayer()->getId()) {\n        displayMessage(static_cast<ClientVoteMessage>(2), false);\n        result = false;\n        return result;\n    }\n    if (playerId == 255 || playerId == -1) {\n        displayMessage(static_cast<ClientVoteMessage>(4), false);\n        result = false;\n        return result;\n    }\n    if (world::playerManager) {\n        world::IPlayer* const target = world::playerManager->getPlayerFromId(playerId);\n        if (target) {\n            result = false;\n            if (target->getIsAIPlayer()) return result;\n        }\n    }\n    if (getDisallowedForTimePeriod()) {\n        displayMessage(static_cast<ClientVoteMessage>(0), false);\n        result = false;\n        return result;\n    }\n",
+      "old": "bool ClientVoteManager::sendKickIssue(int playerId)\n{\n    if (!participatesInVoting() || !world::playerManager || m_dword04) return false;\n    if (playerId == world::playerManager->getLocalHumanPlayer()->getId()) {\n        displayMessage(static_cast<ClientVoteMessage>(2), false);\n        return false;\n    }\n    if (playerId == 255 || playerId == -1) {\n        displayMessage(static_cast<ClientVoteMessage>(4), false);\n        return false;\n    }\n    if (world::playerManager) {\n        world::IPlayer* const target = world::playerManager->getPlayerFromId(playerId);\n        if (target && target->getIsAIPlayer()) return false;\n    }\n    if (getDisallowedForTimePeriod()) {\n        displayMessage(static_cast<ClientVoteMessage>(0), false);\n        return false;\n    }\n"
+    },
+    {
+      "new": "    event->setVoteItem(playerId);\n    event->setVoteCaster(world::playerManager->getLocalHumanPlayer()->getId());\n    if (!gameLogic->isServer()) {\n        const int localId = world::playerManager->getLocalHumanPlayer()->getId();\n        game->sendGameEvent(localId, event);\n    } else {\n        eventManager->postEventNextUpdate(ECGameLogic, 15, event);\n    }\n    m_messageDisplayed = false;\n    result = true;\n    return result;\n}\n",
+      "old": "    event->setVoteItem(playerId);\n    event->setVoteCaster(world::playerManager->getLocalHumanPlayer()->getId());\n    if (gameLogic->isServer()) {\n        eventManager->postEventNextUpdate(ECGameLogic, 15, event);\n    } else {\n        const int localId = world::playerManager->getLocalHumanPlayer()->getId();\n        game->sendGameEvent(localId, event);\n    }\n    m_messageDisplayed = false;\n    return true;\n}\n"
+    }
+  ],
+  "version": 1
+}

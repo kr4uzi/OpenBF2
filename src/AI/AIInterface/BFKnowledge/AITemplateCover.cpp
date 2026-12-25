@@ -24,6 +24,17 @@ static PlayerInputMap playerInputAxes[] = {
 };
 }
 namespace ai {
+template <class T>
+inline T* checkAllocation(T* pointer)
+/* RECON: unverified */ {
+    if (!pointer)
+    {
+        (Debug(static_cast<DebugType>(6), std::string("AI/AIDLL/AI/AIUtils/checkPointer.h"), 46,
+               std::string("")) << "AI::Allocation failed");
+    }
+    return pointer;
+}
+
 AITemplateCover::AITemplateCover(float coverValue)
     : m_polygon(0), m_coverValue(coverValue), m_height(0.0f), m_initialized(false),
       m_transparency(0.0f), m_portals(0), m_pathfindingPlaneCount(0), m_pathfindingPlaneCorners(0)
@@ -40,7 +51,7 @@ AITemplateCover::AITemplateCover(float coverValue, BoundingBox* box, Mat4& trans
     : m_polygon(0), m_coverValue(coverValue), m_height(0.0f), m_initialized(false),
       m_transparency(0.0f), m_portals(0), m_pathfindingPlaneCount(0), m_pathfindingPlaneCorners(0)
 /* RECON: different 33:25220 33:58359 */ {
-    m_polygon = checkPointer(new PlanePolygon(box, transformation));
+    m_polygon = checkAllocation(new PlanePolygon(box, transformation));
 }
 
 AITemplateCover::AITemplateCover()
@@ -64,8 +75,8 @@ AITemplateCover::~AITemplateCover()
 }
 /* RECON_SIMILAR 33:55621 -> 33:47379 dice::hfe::ai::AITemplateControlInfo::createPlugIn(dice::hfe::ai::IAIObject*, dice::hfe::ai::AITemplate*) [67/75] */
 IAIObjectPlugIn* AITemplateCover::createPlugIn(IAIObject* object, AITemplate*  )
-/* RECON: different 33:55621 */ {
-    return checkPointer(new AIObjectCover(object, this));
+{
+    return checkAllocation(new AIObjectCover(object, this));
 } 
 
 void AITemplateCover::initFromObject(IAIObject* object)

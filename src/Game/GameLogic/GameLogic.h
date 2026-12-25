@@ -31,17 +31,17 @@ class GameLogic : public IGameLogic, public IEventListener
 {
 public:
      
-    virtual void addRef() /* RECON: unverified */ { ++m_baseRefCount; }
-    virtual int getRef() /* RECON: unverified */ { return m_baseRefCount; }
+    virtual void addRef() /* RECON: different 33:30800 */ { ++m_baseRefCount; }
+    virtual int getRef() /* RECON: different 33:28771 */ { return m_baseRefCount; }
     virtual int release()
-    /* RECON: unverified */ {
-        const int refs = --m_baseRefCount;
+    /* RECON: different 33:19577 */ {
+        int refs = m_baseRefCount; --refs; m_baseRefCount = refs;
         if (refs == 0)
             delete this;
         return refs;
     }
     virtual void* queryInterface(unsigned int iid) const
-    /* RECON: unverified */ {
+    /* RECON: different 33:43185 */ {
         if (iid == IID_IBase || iid == IID_IGameLogic)
             return static_cast<IGameLogic*>(const_cast<GameLogic*>(this));
         return 0;
@@ -357,7 +357,7 @@ public:
     virtual void  triggerSpecialGameEvent(SpecialGameEventType, void*);      
 
 protected:
-    int m_baseRefCount;           
+    volatile int m_baseRefCount;           
      
     bool        m_isLevelLoaded;       
      

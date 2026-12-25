@@ -97,7 +97,7 @@ void setObjectRotation(IObject* object, const Vec3& rotation)
 int Ladder::globalLadderId = 1;
 
  
-std::map<int, Ladder*> ladderMap;
+std::map<int, Ladder*> Ladder::m_ladders;
 
 namespace ladder_detail {
  
@@ -133,8 +133,8 @@ Ladder::Ladder(const LadderTemplate* objectTemplate)
     : SimpleObject(objectTemplate)
 /* RECON: different 33:30594 33:42452 */ {
     m_template = objectTemplate;                      
-    m_ladderHeight = 2.0f;                            
     m_refCount = 1;                                   
+    m_ladderHeight = 2.0f;                            
     m_boundsDirty = true;                             
     m_absoluteTop = 0.0f;                             
     m_absoluteBottom = 0.0f;                          
@@ -230,12 +230,9 @@ void Ladder::setCurrentState(ISoldier* soldier, float state)
  
  
 void Ladder::attachSoldier(ISoldier* soldier)
-/* RECON: different 33:31744 */ {
-    IPlayer* player = soldier->getOccupingPlayer();
-    if (!player)
-        return;
-
-    if (soldier->getOccupingPlayer()->getDefaultVehicle() !=
+/* RECON: unverified 33:31744 */ {
+    if (!soldier->getOccupingPlayer() ||
+        soldier->getOccupingPlayer()->getDefaultVehicle() !=
         soldier->getOccupingPlayer()->getVehicle())
         return;
 

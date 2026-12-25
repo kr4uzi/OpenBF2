@@ -155,12 +155,13 @@ bool DemoConfig::sanityCheck() const
         if (!io::fileManager->fileExists(cameraFile))
             return fail(cameraFile + " does not exist");
     }
-    if (demoMode != PLAYBACK)
-        return true;
-    if (!io::fileManager->fileExists(demoFile))
-        return fail(demoFile + " does not exist");
-    if (cameraMode == CAMERA_PLAYBACK && !io::fileManager->fileExists(cameraFile))
-        return fail(cameraFile + " does not exist");
+    if (demoMode == PLAYBACK)
+    {
+        if (!io::fileManager->fileExists(demoFile))
+            return fail(demoFile + " does not exist");
+        if (cameraMode == CAMERA_PLAYBACK && !io::fileManager->fileExists(cameraFile))
+            return fail(cameraFile + " does not exist");
+    }
     return true;
 }
 

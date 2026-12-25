@@ -1,4 +1,4 @@
-/* RECON: partial */ #line 1 "Scene/Object/WindManager.h"
+#line 1 "Scene/Object/WindManager.h"
  
  
  
@@ -20,8 +20,6 @@ namespace world {
  
 class IWindManager : public IBase
 {
-protected:
-    ~IWindManager() /* RECON: unverified */ {}
 };
 
  

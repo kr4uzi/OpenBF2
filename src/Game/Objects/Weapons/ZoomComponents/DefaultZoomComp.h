@@ -99,7 +99,7 @@ public:
 
 private:
     void changeZoom(int camera, bool immediate);
-    int getZoomLod() const;
+    int getZoomLod();
     bool is1P() const;
 
       volatile int m_refCount;

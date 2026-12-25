@@ -81,6 +81,8 @@ public:
 
 private:
     ArtilleryHandler* m_handlers[2];
+
+    static ArtilleryManager* m_instance;
 };
 
 extern ArtilleryManager* artilleryManager;                         

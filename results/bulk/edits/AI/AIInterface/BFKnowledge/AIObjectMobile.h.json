@@ -1,0 +1,9 @@
+{
+  "edits": [
+    {
+      "new": "    struct Unknown08\n    {\n        Unknown08() : m_a(0), m_b(0), m_c(0) {}\n        int m_a;\n        int m_b;\n        int m_c;\n    };\n\n      Unknown08 m_unknown08;                           \n",
+      "old": "      int m_unknown08;                                 \n      int m_unknown0C;                                 \n      int m_unknown10;                                 \n"
+    }
+  ],
+  "version": 1
+}

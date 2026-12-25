@@ -1,0 +1,17 @@
+{
+  "edits": [
+    {
+      "new": "\tgsi_time lanstarttime;\n\tint fromgamever;\n",
+      "old": "\tgsi_time lanstarttime;\n#if !defined(_WIN32)\n\t// [CHOSEN, not recovered] errno of the first failed broadcast sendto of the last LAN browse\n\t// (0 when every send went out); read through ServerBrowserLANSendError.\n\tint lansenderror;\n#endif\n\tint fromgamever;\n"
+    },
+    {
+      "new": "\tgsi_u16 backendgameflags;\n#if !defined(_WIN32)\n\t// errno of the first failed broadcast sendto of the last LAN browse (0 when ok),\n\t// kept in the alignment padding so the original layout is preserved\n\tgsi_i16 lansenderror;\n#endif\n\n\tconst char* mLanAdapterOverride;\n",
+      "old": "\tgsi_u16 backendgameflags;\n\n\tconst char* mLanAdapterOverride;\n"
+    },
+    {
+      "new": "\tServerBrowserCallback BrowserCallback;\n\tvoid *instance;\n\tSBConnectToServerCallback ConnectCallback;\n};\n",
+      "old": "\tServerBrowserCallback BrowserCallback;\n\tSBConnectToServerCallback ConnectCallback;\n\tvoid *instance;\n};\n"
+    }
+  ],
+  "version": 1
+}

@@ -132,7 +132,7 @@ PlayerControlObjectNetworkable::PlayerControlObjectNetworkable()
  
  
 PlayerControlObjectNetworkable::~PlayerControlObjectNetworkable()
-/* RECON: different 33:15103 33:27907 33:61946 */ {
+{
     if (m_records)
         delete[] m_records;
 }
@@ -165,24 +165,13 @@ void* PlayerControlObjectNetworkable::queryInterface(unsigned int iid) const
  
  
 bool PlayerControlObjectNetworkable::init(void* object)
-/* RECON: different 33:15358 */ {
+{
     m_object = static_cast<world::IObject*>(object);                              
     m_networkableObject =
         static_cast<io::INetworkableObject*>(queryInterface(io::IID_INetworkableObject));    
 
-    Record* ring = new Record[4];                                                 
-    for (int i = 0; i < 4; ++i)
-    {
-        ring[i].time   = 0.0f;
-        ring[i].byte04 = false;
-         
-         
-         
-        ring[i].weaponIndex[0] = ring[i].weaponIndex[1] = ring[i].weaponIndex[2] = 0;
-        ring[i].isDucking = false;
-         
-    }
-    m_records = ring;                                                             
+    Record* ring = new Record[4];
+    m_records = ring;
     if (!ring)
         return false;
     m_next = 0;                                                                   

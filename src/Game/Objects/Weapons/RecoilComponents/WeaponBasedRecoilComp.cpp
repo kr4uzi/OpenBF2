@@ -48,7 +48,7 @@ float recoilDisplacement(float lane, float size)
 }  
 
 IWeaponRecoilComp::~IWeaponRecoilComp()
-/* RECON: different 33:12538 33:21620 */ {
+/* RECON: unverified */ {
 }
 
 RecoilComp::RecoilComp(RecoilCompTemplate* objectTemplate)
@@ -362,7 +362,7 @@ RecoilCompTemplate::RecoilCompTemplate()
 }
 
 RecoilCompTemplate::~RecoilCompTemplate()
-/* RECON: different 33:30898 33:53044 */ {
+/* RECON: unverified */ {
 }
 
 unsigned int RecoilCompTemplate::getClassID() const { return CID_RecoilCompTemplate; }

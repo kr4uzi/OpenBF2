@@ -1,0 +1,21 @@
+{
+  "edits": [
+    {
+      "new": "    GetCamera* renderVtable = *reinterpret_cast<GetCamera* volatile*>(0);\n    dx9rend::IRenderView* camera = renderVtable[0x48 / 4](0);\n    const float radius = 2.0f * camera->getFarPlane();\n    renderVtable = *reinterpret_cast<GetCamera* volatile*>(0);\n    camera = renderVtable[0x48 / 4](0);\n",
+      "old": "    void** renderVtable = *reinterpret_cast<void** volatile*>(0);\n    dx9rend::IRenderView* camera = reinterpret_cast<GetCamera>(renderVtable[0x48 / 4])(0);\n    const float radius = 2.0f * camera->getFarPlane();\n    renderVtable = *reinterpret_cast<void** volatile*>(0);\n    camera = reinterpret_cast<GetCamera>(renderVtable[0x48 / 4])(0);\n"
+    },
+    {
+      "new": "            (*reinterpret_cast<SetPriority**>(priority))[0x10 / 4](priority, radius / distance);\n    }\n}\n#else\n",
+      "old": "            reinterpret_cast<SetPriority>((*reinterpret_cast<void***>(priority))[0x10 / 4])(\n                priority, radius / distance);\n    }\n}\n#else\n"
+    },
+    {
+      "new": "            (*reinterpret_cast<SetPriority**>(priority))[0x10 / 4](priority, radius / distance);\n    }\n}\n#endif\n",
+      "old": "            reinterpret_cast<SetPriority>((*reinterpret_cast<void***>(priority))[0x10 / 4])(\n                priority, radius / distance);\n    }\n}\n#endif\n"
+    },
+    {
+      "new": "    int result = m_refCount; --result; m_refCount = result;\n",
+      "old": "    const int result = --m_refCount;\n"
+    }
+  ],
+  "version": 1
+}

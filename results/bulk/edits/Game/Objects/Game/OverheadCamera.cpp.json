@@ -3,6 +3,14 @@
     {
       "new": "    int r = m_refCount; --r; m_refCount = r;\n",
       "old": "    const int r = --m_refCount;\n"
+    },
+    {
+      "new": "{ return static_cast<const OverheadCameraTemplate*>(m_template)->m_speed * m_speedScale; }\n",
+      "old": "{ return m_speedScale * static_cast<const OverheadCameraTemplate*>(m_template)->m_speed; }\n"
+    },
+    {
+      "new": "float OverheadCamera::getNormalizedUnderwaterTime() const { return 1.0f; }\n",
+      "old": "float OverheadCamera::getNormalizedUnderwaterTime() const { return 0.0f; }\n"
     }
   ],
   "version": 1

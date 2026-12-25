@@ -1,0 +1,17 @@
+{
+  "edits": [
+    {
+      "new": "    if (error == e_qrconnerror)\n    {\n        Debug(DEBUGTYPE_8, \"Game/MatchMaking/Server/GameSpyBackend.cpp\", 196)\n            << \"GameSpy query failed: Please check your firewall configuration.\";\n    }\n    else\n    {\n        Debug(DEBUGTYPE_8, \"Game/MatchMaking/Server/GameSpyBackend.cpp\", 201)\n            << \"dep: gamespy QR2 failed: add_error_cb: \" << static_cast<int>(error)\n            << \": \" << (errmsg ? errmsg : \"(unknown)\");\n    }\n",
+      "old": "    if (error == e_qrnochallengeerror)\n        Debug(DEBUGTYPE_8, \"Game/MatchMaking/Server/GameSpyBackend.cpp\", 196)\n            << \"GameSpy query failed: Please check your firewall configuration.\";\n    else\n        Debug(DEBUGTYPE_8, \"Game/MatchMaking/Server/GameSpyBackend.cpp\", 201)\n            << \"dep: gamespy QR2 failed: add_error_cb: \" << static_cast<int>(error)\n            << \": \" << (errmsg ? errmsg : \"(unknown)\");\n"
+    },
+    {
+      "new": "void GameSpyBackend::registerKeys()\n{\n    static bool regged = false;\n    if (regged)\n        return;\n",
+      "old": "namespace { bool s_keysRegistered = false; }    \n\nvoid GameSpyBackend::registerKeys()\n{\n    if (s_keysRegistered)\n        return;\n"
+    },
+    {
+      "new": "    regged = true;\n",
+      "old": "    s_keysRegistered = true;\n"
+    }
+  ],
+  "version": 1
+}

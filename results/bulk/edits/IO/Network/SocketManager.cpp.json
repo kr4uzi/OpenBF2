@@ -1,0 +1,13 @@
+{
+  "edits": [
+    {
+      "new": "    if (socket->listen(addressAndPort, b))\n        return socket;\n\n    delete socket;\n    return 0;\n",
+      "old": "    if (!socket->listen(addressAndPort, b))                  \n    {\n        delete socket;                                       \n        return 0;\n    }\n    return socket;\n"
+    },
+    {
+      "new": "    ::gethostname(name, 256);\n",
+      "old": "    ::gethostname(name, sizeof(name));\n"
+    }
+  ],
+  "version": 1
+}

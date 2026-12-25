@@ -480,7 +480,7 @@ void ReplenishingAmmoComp::fireStop(bool)
 }
 
 bool ReplenishingAmmoComp::requestReload(bool automatic)
-/* RECON: different 33:17556 */ {
+{
     if (automatic && m_replenishingTemplate->getAutoReload())
         return false;
     if (!getIsReloading())
@@ -628,7 +628,7 @@ ReplenishingAmmoCompTemplate::ReplenishingAmmoCompTemplate()
 }
 
  
-ReplenishingAmmoCompTemplate::~ReplenishingAmmoCompTemplate() /* RECON: different 33:10442 33:41673 33:65563 */ {}
+ReplenishingAmmoCompTemplate::~ReplenishingAmmoCompTemplate() {}
 
 void ReplenishingAmmoCompTemplate::addRef() { ++m_refCount; }
 int ReplenishingAmmoCompTemplate::getRef() { return m_refCount; }

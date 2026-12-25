@@ -113,7 +113,7 @@ private:
       bool m_continuousFirePlaying;
       bool m_hadFourSampleStart;
       bool m_enabled;
-      int m_lastEnableTick;
+      unsigned int m_lastEnableTick;
 };
 
 class DefaultSoundCompTemplate : public IWeaponCompTemplate, public io::IConsoleSaveable

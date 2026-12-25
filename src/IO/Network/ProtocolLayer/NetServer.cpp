@@ -113,10 +113,10 @@ int NetServer::release()
 
  
 void* NetServer::queryInterface(unsigned int iid) const
-/* RECON: different 33:51229 */ {
-    if (iid == IID_IBase || iid == IID_INetServer)
+{
+    if (iid == IID_IBase)
         return const_cast<NetServer*>(this);
-    return 0;
+    return iid == IID_INetServer ? const_cast<NetServer*>(this) : 0;
 }
 
  
@@ -140,7 +140,7 @@ unsigned int NetServer::getMaxPacketSize() const { return 1472; }
 
  
 bool NetServer::setReservedPassword(const std::string& password, int slots)
-/* RECON: different 33:56602 */ {
+{
     if (password.length() > 32)
         return false;
     m_reservedPassword.assign(password);
@@ -152,7 +152,7 @@ bool NetServer::setReservedPassword(const std::string& password, int slots)
  
  
 bool NetServer::setReconnectPassword(const std::string& password, int slots)
-/* RECON: different 33:51706 */ {
+{
     if (password.length() > 4)
         return false;
     m_reconnectPassword.assign(password);
@@ -1067,12 +1067,19 @@ void NetServer::sendDisconnect(unsigned int reason, const std::string& text)
 
  
  
+namespace {
+struct NetServerLock
+{
+    NetServerLock(Mutex* mutex) : m_mutex(mutex) /* RECON: unverified */ { m_mutex->lock(); }
+    ~NetServerLock() /* RECON: unverified */ { m_mutex->unlock(); }
+    Mutex* m_mutex;
+};
+}
+
 unsigned int NetServer::closeConnection(int connectionId, unsigned int reason, const std::string& text)
-/* RECON: different 33:46176 */ {
-    m_mutex.lock();
-    const unsigned int result = _closeConnection(connectionId, reason, text);
-    m_mutex.unlock();
-    return result;
+{
+    NetServerLock lock(&m_mutex);
+    return _closeConnection(connectionId, reason, text);
 }
 
 unsigned int NetServer::_closeConnection(int connectionId, unsigned int reason, const std::string& text)
@@ -1133,19 +1140,23 @@ unsigned int NetServer::checkVersion(unsigned int protocolVersion, unsigned int 
 
  
 bool NetServer::checkPassword(std::string password)
-/* RECON: different 33:11986 */ {
+{
     if (m_password.compare("") == 0)                     
         return true;
-    return password.compare(m_password) == 0;
+    if (password.compare(m_password) == 0)
+        return true;
+    return false;
 }
 
  
  
 bool NetServer::checkReservedPassword(std::string password)
-/* RECON: different 33:45536 */ {
+{
     if (m_reservedPassword.compare("") == 0)
         return true;
-    return password.compare(m_reservedPassword) == 0;
+    if (password.compare(m_reservedPassword) == 0)
+        return true;
+    return false;
 }
 
  

@@ -1,0 +1,69 @@
+{
+  "edits": [
+    {
+      "new": "    return static_cast<ISquadManager*>(squadManager)->setSquadLeader(player->getSide(), squad, -1, false);\n",
+      "old": "    static_cast<ISquadManager*>(squadManager)->setSquadLeader(player->getSide(), squad, -1, false);\n    return 0;\n"
+    },
+    {
+      "new": "    return acceptCommanderOrder(squad, player, static_cast<SquadOrderType>(5));\n",
+      "old": "    return acceptCommanderOrder(squad, player, 5);\n"
+    },
+    {
+      "new": "    return acceptCommanderOrder(squad, player, static_cast<SquadOrderType>(6));\n",
+      "old": "    return acceptCommanderOrder(squad, player, 6);\n"
+    },
+    {
+      "new": "    return acceptCommanderOrder(squad, player, static_cast<SquadOrderType>(4));\n",
+      "old": "    return acceptCommanderOrder(squad, player, 4);\n"
+    },
+    {
+      "new": "    return declineCommanderOrder(squad, player, static_cast<SquadOrderType>(5));\n",
+      "old": "    return declineCommanderOrder(squad, player, 5);\n"
+    },
+    {
+      "new": "    return declineCommanderOrder(squad, player, static_cast<SquadOrderType>(6));\n",
+      "old": "    return declineCommanderOrder(squad, player, 6);\n"
+    },
+    {
+      "new": "    return declineCommanderOrder(squad, player, static_cast<SquadOrderType>(4));\n",
+      "old": "    return declineCommanderOrder(squad, player, 4);\n"
+    },
+    {
+      "new": "int BFSquad::acceptCommanderOrder(int squad, IAIPlayer* player, SquadOrderType orderType)\n{\n    static_cast<ISquadManager*>(squadManager)->setIsAccepted(player->getSide(), squad, true, static_cast<OrderType>(1),\n                      orderType, false);\n",
+      "old": "int BFSquad::acceptCommanderOrder(int squad, IAIPlayer* player, int orderType)\n{\n    static_cast<ISquadManager*>(squadManager)->setIsAccepted(player->getSide(), squad, true, static_cast<OrderType>(1),\n                      static_cast<SquadOrderType>(orderType), false);\n"
+    },
+    {
+      "new": "int BFSquad::declineCommanderOrder(int squad, IAIPlayer* player, SquadOrderType orderType)\n{\n    static_cast<ISquadManager*>(squadManager)->setIsAccepted(player->getSide(), squad, false, static_cast<OrderType>(1),\n                      orderType, false);\n",
+      "old": "int BFSquad::declineCommanderOrder(int squad, IAIPlayer* player, int orderType)\n{\n    static_cast<ISquadManager*>(squadManager)->setIsAccepted(player->getSide(), squad, false, static_cast<OrderType>(1),\n                      static_cast<SquadOrderType>(orderType), false);\n"
+    },
+    {
+      "new": "int BFSquad::issueOrder(const Vec3& position, int a, int b, IAIObject* target, SquadOrderType orderType)\n",
+      "old": "int BFSquad::issueOrder(const Vec3& position, int a, int b, IAIObject* target, int orderType)\n"
+    },
+    {
+      "new": "    return issueOrder(position, a, b, target, static_cast<SquadOrderType>(5));\n",
+      "old": "    return issueOrder(position, a, b, target, 5);\n"
+    },
+    {
+      "new": "    return issueOrder(position, a, b, target, static_cast<SquadOrderType>(4));\n",
+      "old": "    return issueOrder(position, a, b, target, 4);\n"
+    },
+    {
+      "new": "    return issueOrder(position, a, b, target, static_cast<SquadOrderType>(6));\n",
+      "old": "    return issueOrder(position, a, b, target, 6);\n"
+    },
+    {
+      "new": "                      orderType, false);\n    if (player->getIsAIPlayer())\n    {\n        RequestEvent* const event =\n            new RequestEvent(player->getSide(), squad, static_cast<RequestEvent::RequestTypes>(2));\n        event->executeServer(player->getId());\n        event->release();\n    }\n}\n",
+      "old": "                      orderType, false);\n    if (player->getIsAIPlayer())\n        return 0;\n    RequestEvent* const event =\n        new RequestEvent(player->getSide(), squad, static_cast<RequestEvent::RequestTypes>(2));\n    event->executeServer(player->getId());\n    event->release();\n    return 0;\n}\n"
+    },
+    {
+      "new": "                      orderType, false);\n    if (player->getIsAIPlayer())\n    {\n        RequestEvent* const event =\n            new RequestEvent(player->getSide(), squad, static_cast<RequestEvent::RequestTypes>(3));\n        event->executeServer(player->getId());\n        event->release();\n    }\n}\n",
+      "old": "                      orderType, false);\n    if (player->getIsAIPlayer())\n        return 0;\n    RequestEvent* const event =\n        new RequestEvent(player->getSide(), squad, static_cast<RequestEvent::RequestTypes>(3));\n    event->executeServer(player->getId());\n    event->release();\n    return 0;\n}\n"
+    },
+    {
+      "new": "    return static_cast<ISquadManager*>(squadManager)->setSquadLeader(side, squad, playerId, false);\n",
+      "old": "    static_cast<ISquadManager*>(squadManager)->setSquadLeader(side, squad, playerId, false);\n    return 0;\n"
+    }
+  ],
+  "version": 1
+}

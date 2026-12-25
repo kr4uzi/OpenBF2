@@ -14,8 +14,10 @@
 #include <cstdlib>
 #include <ctime>
 namespace dice { namespace hfe {
- 
- 
+namespace python {
+template<class A, class B, class C>
+PyRef buildArgs(const A& a, const B& b, const C& c);
+}
  
 struct AscendingPrioritySort {
     bool operator()(const IPlayerAwards::Award& a, const IPlayerAwards::Award& b) const
@@ -31,7 +33,7 @@ struct DescendingDateSort {
 };
 PlayerAwards::PlayerAwards()
     : m_refCount(1), m_result(0), m_notifyPython(false), m_profileId(0) {}
-PlayerAwards::~PlayerAwards() /* RECON: different 33:52217 33:67003 33:68229 */ {}  
+PlayerAwards::~PlayerAwards() {}  
  
 IBase* PlayerAwards::create(unsigned int iid, IBase* outer)
 {
@@ -130,7 +132,7 @@ void PlayerAwards::onGetFailure(const std::string& error)
     if (m_notifyPython)
     {
         world::IPlayer* player = world::playerManager->getPlayerFromProfileId(m_profileId);
-        python::PyRef args = python::buildArgs(0, player, error);
+        python::PyRef args = python::buildArgs<int, world::IPlayer*, std::string>(0, player, error);
         python::pythonHost()->handleEvent(static_cast<ScriptEvent>(20), args.get());
     }
 }
@@ -210,8 +212,9 @@ void PlayerAwards::addAward(int, int id, int level, int priority, std::string mo
 }
 bool PlayerAwards::matchModAward(int id, std::string mod)
 /* RECON: different 33:11402 */ {
-    for (__typeof__(m_awards.begin()) it = m_awards.begin(); it != m_awards.end(); ++it)
-        if (it->second.id == id && compareIgnoreCase(it->second.mod.c_str(), mod.c_str()) == 0)
+    std::map<uint64_t, Award>::iterator it;
+    for (it = m_awards.begin(); it != m_awards.end(); ++it)
+        if (id == it->second.id && compareIgnoreCase(it->second.mod.c_str(), mod.c_str()) == 0)
             return true;
     return false;
 }

@@ -15,6 +15,14 @@
     {
       "new": "\t\tconnection->state = (GHTTPState)6;\n\t\tghiCallProgressCallback(connection, NULL, 0);\n\t}\n}\n",
       "old": "\t\tconnection->state = GHTTPReceivingStatus;\n\t\tghiCallProgressCallback(connection, NULL, 0);\n\t}\n}\n"
+    },
+    {
+      "new": "\trcode = GSISocketSelect(connection->socket, &readFlag, NULL, &exceptFlag);\n\tif(gsiSocketIsError(rcode))\n\t{\n\t\tconnection->completed = GHTTPTrue;\n\t\tconnection->result = GHTTPSocketFailed;\n\t\tconnection->socketError = GOAGetLastError(connection->socket);\n\t\treturn;\n\t}\n\n\tif(rcode == 1)\n\t{\n\t\tif(exceptFlag)\n\t\t{\n\t\t\tconnection->completed = GHTTPTrue;\n\t\t\tconnection->result = GHTTPSocketFailed;\n\t\t\tconnection->socketError = 0;\n\t\t\treturn;\n\t\t}\n\n\t\t// Check for waiting data.\n\t\t//////////////////////////\n\t\tif(readFlag)\n\t\t{\n\t\t\t// Ready to receive.\n\t\t\t////////////////////\n\t\t\tconnection->state = (GHTTPState)6;\n\t\t\tghiCallProgressCallback(connection, NULL, 0);\n\t\t}\n\t}\n}\n",
+      "old": "\trcode = GSISocketSelect(connection->socket, &readFlag, NULL, &exceptFlag);\n\tif((gsiSocketIsError(rcode)) || ((rcode == 1) && exceptFlag))\n\t{\n\t\tconnection->completed = GHTTPTrue;\n\t\tconnection->result = GHTTPSocketFailed;\n\t\tif(gsiSocketIsError(rcode))\n\t\t\tconnection->socketError = GOAGetLastError(connection->socket);\n\t\telse\n\t\t\tconnection->socketError = 0;\n\t\treturn;\n\t}\n\n\t// Check for waiting data.\n\t//////////////////////////\n\tif((rcode == 1) && readFlag)\n\t{\n\t\t// Ready to receive.\n\t\t////////////////////\n\t\tconnection->state = (GHTTPState)6;\n\t\tghiCallProgressCallback(connection, NULL, 0);\n\t}\n}\n"
+    },
+    {
+      "new": "#line 852\n\tassert(len);\n#line 1137\n",
+      "old": "\tassert(len);\n"
     }
   ],
   "version": 1

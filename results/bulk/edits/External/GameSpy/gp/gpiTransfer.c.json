@@ -7,6 +7,42 @@
     {
       "new": "#line 414\nint gpiGetTransferLocalIDByIndex\n",
       "old": "int gpiGetTransferLocalIDByIndex\n"
+    },
+    {
+      "new": "\treturn GP_NO_ERROR;\n}\n\n// Size of the buffer files are read into.\n#define GPI_FILE_READ_SIZE (8 * 1024)\n\nGPResult gpiProcessCurrentFile\n",
+      "old": "\treturn GP_NO_ERROR;\n}\n\nGPResult gpiProcessCurrentFile\n"
+    },
+    {
+      "new": "\t\t\tstatic char buffer[GPI_FILE_READ_SIZE];\n",
+      "old": "\t\t\tstatic char buffer[GPI_DATA_SIZE];\n"
+    },
+    {
+      "new": "\n\n// Size of the buffer files are read into.\n#define GPI_FILE_READ_SIZE (8 * 1024)\n",
+      "old": "\n// Size of the buffer files are read into.\n#define GPI_FILE_READ_SIZE (8 * 1024)\n"
+    },
+    {
+      "new": "\t\t\tfor(i = 0 ; (file->progress < file->size) && !transfer->peer->outputBuffer.size /*&& (i < 20)*/ ; i++)\n",
+      "old": "\t\t\tfor(i = 0 ; (file->progress < file->size) && !transfer->peer->outputBuffer.len /*&& (i < 20)*/ ; i++)\n"
+    },
+    {
+      "new": "\tif(ArrayLength((DArray)transfer->peer->outputBuffer.pos))\n\t\treturn GP_NO_ERROR;\n",
+      "old": "\tif(ArrayLength(transfer->peer->messages))\n\t\treturn GP_NO_ERROR;\n"
+    },
+    {
+      "new": "\tpos = ArraySearch(iconnection->transfers, transfer, gpiTransferCompare, 0, 0);\n#line 215\n\tassert(pos != NOT_FOUND);\n",
+      "old": "\tpos = ArraySearch(iconnection->transfers, transfer, gpiTransferCompare, 0, 0);\n\tassert(pos != NOT_FOUND);\n"
+    },
+    {
+      "new": "\tArrayDeleteAt(iconnection->transfers, pos);\n}\n#line 219\n\nvoid gpiCancelTransfer\n",
+      "old": "\tArrayDeleteAt(iconnection->transfers, pos);\n}\n\nvoid gpiCancelTransfer\n"
+    },
+    {
+      "new": "#line 418\nint gpiGetTransferLocalIDByIndex\n",
+      "old": "#line 414\nint gpiGetTransferLocalIDByIndex\n"
+    },
+    {
+      "new": "\treturn transfer->localID;\n}\n#line 437\n\nvoid gpiSkipFile\n",
+      "old": "\treturn transfer->localID;\n}\n\nvoid gpiSkipFile\n"
     }
   ],
   "version": 1

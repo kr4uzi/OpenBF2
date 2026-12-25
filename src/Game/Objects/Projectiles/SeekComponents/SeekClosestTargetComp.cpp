@@ -23,13 +23,7 @@ namespace dice {
 namespace hfe {
 namespace world {
 
-namespace {
-
- 
- 
 float* const g_ignoreFriendlyTimer = Vars::getFloat("ignoreFriendlyTimer", 1.0f);
-
-}  
 
  
  
@@ -97,7 +91,7 @@ bool SeekClosestTargetComp::hasUpdate() const
  
  
 void SeekClosestTargetComp::updateComponent(float seconds, unsigned int)
-/* RECON: different 33:23990 */ {
+/* RECON: unverified 33:23990 */ {
     const unsigned int launchTick = static_cast<unsigned int>(
         static_cast<GenericProjectile*>(m_initObject)->m_dword1BC);
     const unsigned int trackingDelay = static_cast<unsigned int>(
@@ -114,7 +108,7 @@ void SeekClosestTargetComp::updateComponent(float seconds, unsigned int)
  
  
 void SeekClosestTargetComp::activate()
-/* RECON: different 33:45767 */ {
+{
     m_targetObject = WeakPtr<IObject>();
     m_reLockPending = false;
     m_pendingVehicle = WeakPtr<IObject>();
@@ -161,9 +155,10 @@ TargetType SeekClosestTargetComp::getTargetType() const
 }
 
 int SeekClosestTargetComp::getTargetObjectNetworkId() const
-/* RECON: different 33:17434 */ {
-    TargetObject* const target = static_cast<TargetObject*>(m_targetObject.get());
-    return target ? target->getTargetObjectId() : -1;
+{
+    if (!m_targetObject.get())
+        return -1;
+    return static_cast<TargetObject*>(m_targetObject.get())->getTargetObjectId();
 }
 
  
@@ -276,7 +271,7 @@ void SeekClosestTargetComp::seekForBestTarget()
 
  
 void SeekClosestTargetComp::checkTarget()
-/* RECON: different 33:33696 */ {
+{
     TargetObject* const target = static_cast<TargetObject*>(m_targetObject.get());
     if (target && !target->getTargetActive())
         m_targetObject = WeakPtr<IObject>();
@@ -360,13 +355,18 @@ void SeekClosestTargetCompTemplate::setReLockDelay(float seconds)
     m_reLockDelayTick = tick_conversion::unspilled(seconds);
 }
 
+float SeekClosestTargetCompTemplate::getMaxAngleLock() const
+{
+    return m_maxAngleLock * 57.2957763671875f;
+}
+
 void SeekClosestTargetCompTemplate::setMaxAngleLock(float degrees)
 {
     m_maxAngleLock = degrees * 0.01745329238474369049f;
 }
 
 bool SeekClosestTargetCompTemplate::makeScript(io::IStream* stream)
-/* RECON: different 33:11119 */ {
+{
     std::ostringstream script;
     script << "ObjectTemplate.seek.targetType " << m_targetType << std::endl;
     script << "ObjectTemplate.seek.trackingDelay " << m_trackingDelay << std::endl;

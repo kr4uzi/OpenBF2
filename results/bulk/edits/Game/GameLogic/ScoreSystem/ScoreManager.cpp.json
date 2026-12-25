@@ -1,0 +1,25 @@
+{
+  "edits": [
+    {
+      "new": "void writeSigned3(io::BitStream* stream, int value)\n{\n    const unsigned int sign = value < 0 ? 1u : 0u;\n    stream->writeBits(&sign, 1);\n    const unsigned int magnitude = value < 0\n        ? 0u - static_cast<unsigned int>(value) : static_cast<unsigned int>(value);\n    stream->writeBits(&magnitude, 3);\n}\n\nint scoreRecordInt(const unsigned char* record, unsigned int offset)\n{\n",
+      "old": "int scoreRecordInt(const unsigned char* record, unsigned int offset)\n{\n"
+    },
+    {
+      "new": "    writeSigned3(stream, m_block[0]);\n    writeSigned3(stream, m_block[1]);\n    writeSigned3(stream, m_block[2]);\n    writeSigned3(stream, m_block[3]);\n    writeSigned3(stream, m_block[4]);\n    writeSigned3(stream, m_block[5]);\n    writeSigned3(stream, m_block[6]);\n    writeSigned3(stream, m_block[7]);\n    writeSigned3(stream, m_block[8]);\n    writeSigned3(stream, m_block[9]);\n    writeSigned3(stream, m_block[10]);\n    writeSigned3(stream, m_block[11]);\n    writeSigned3(stream, m_block[12]);\n    writeSigned3(stream, m_tickets);\n    writeSigned3(stream, m_block[13]);\n    writeSigned3(stream, m_block[14]);\n    writeSigned3(stream, m_block[15]);\n    writeSigned3(stream, m_ticketState);\n",
+      "old": "    const auto writeScore = [stream](int value) {\n        const unsigned int sign = value < 0 ? 1u : 0u;\n        stream->writeBits(&sign, 1);\n        const unsigned int magnitude = value < 0\n            ? 0u - static_cast<unsigned int>(value) : static_cast<unsigned int>(value);\n        stream->writeBits(&magnitude, 3);\n    };\n    writeScore(m_block[0]);\n    writeScore(m_block[1]);\n    writeScore(m_block[2]);\n    writeScore(m_block[3]);\n    writeScore(m_block[4]);\n    writeScore(m_block[5]);\n    writeScore(m_block[6]);\n    writeScore(m_block[7]);\n    writeScore(m_block[8]);\n    writeScore(m_block[9]);\n    writeScore(m_block[10]);\n    writeScore(m_block[11]);\n    writeScore(m_block[12]);\n    writeScore(m_tickets);\n    writeScore(m_block[13]);\n    writeScore(m_block[14]);\n    writeScore(m_block[15]);\n    writeScore(m_ticketState);\n"
+    },
+    {
+      "new": "    int remaining = m_refCount; --remaining; m_refCount = remaining;\n",
+      "old": "    const int remaining = --m_refCount;\n"
+    },
+    {
+      "new": "        Debug(DEBUGTYPE_7, \"Game/GameLogic/ScoreSystem/ScoreManager.cpp\", 222, \"\")\n",
+      "old": "        Debug(DEBUGTYPE_7, \"Game/GameLogic/ScoreSystem/ScoreManager.cpp\", 222, __FILE__)\n"
+    },
+    {
+      "new": "        TeamScore* teams = &m_teamScore1;\n        ++teams[w - 1].m_roundsWon;\n",
+      "old": "        TeamScore& team = (w == 1) ? m_teamScore1 : m_teamScore2;           \n        ++team.m_roundsWon;                                                 \n"
+    }
+  ],
+  "version": 1
+}

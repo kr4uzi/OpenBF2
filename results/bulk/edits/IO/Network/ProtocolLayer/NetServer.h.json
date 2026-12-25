@@ -1,0 +1,13 @@
+{
+  "edits": [
+    {
+      "new": "      unsigned int m_processedPacketCount;      \n      unsigned int m_dword4A8;\n      unsigned int m_dword4AC;\n      unsigned int m_dword4B0;                  \n",
+      "old": "      unsigned int m_processedPacketCount;      \n      unsigned int m_dword4B0;                  \n"
+    },
+    {
+      "new": "    virtual std::string getServerAddress() const                                  = 0;   \n};\n",
+      "old": "    virtual std::string getServerAddress() const                                  = 0;   \n\nprotected:\n     \n     \n    ~INetServer() {}\n};\n"
+    }
+  ],
+  "version": 1
+}

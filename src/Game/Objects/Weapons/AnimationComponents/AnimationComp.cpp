@@ -17,7 +17,7 @@ namespace hfe {
 namespace world {
 
 IWeaponAnimationComp::~IWeaponAnimationComp()
-/* RECON: different 33:22852 33:23330 */ {
+/* RECON: unverified */ {
 }
 
 AnimationComp::AnimationComp(AnimationCompTemplate* objectTemplate)

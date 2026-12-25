@@ -39,19 +39,18 @@ PlayerScoreData::PlayerScoreData()
 
  
 void PlayerScoreData::reset()
-/* RECON: different 33:20009 */ {
+{
     m_score             = 0;               
     m_field04           = 0;               
-    m_field08           = 0;               
     m_field0C           = 0;               
+    m_field08           = 0;               
     m_field10           = 0;               
     m_field14           = 0;               
     m_field18           = 0;               
-    m_fractionalScore   = 0.0f;            
-     
     m_healScoreAmount   = 0.0f;            
     m_repairScoreAmount = 0.0f;            
     m_ammoScoreAmount   = 0.0f;            
+    m_fractionalScore   = 0.0f;            
 
     m_destroyedVehicles.clear();           
     m_bulletsFired.clear();                
@@ -73,10 +72,10 @@ void PlayerScoreData::setRank(unsigned int rank, IPlayer* player)
 
  
 void PlayerScoreData::addVehicleDestroyed(unsigned int id)
-/* RECON: different 33:20504 */ {
+{
     std::map<unsigned int, unsigned short>::iterator it = m_destroyedVehicles.find(id);
     if (it == m_destroyedVehicles.end())
-        m_destroyedVehicles.insert(std::make_pair(id, static_cast<unsigned short>(1)));
+        m_destroyedVehicles.insert(std::make_pair(id, 1));
     else
         it->second = static_cast<unsigned short>(it->second + 1);
 }
@@ -84,12 +83,11 @@ void PlayerScoreData::addVehicleDestroyed(unsigned int id)
  
  
 void PlayerScoreData::addBulletsFired(unsigned int id, int count)
-/* RECON: different 33:14428 */ {
+{
     std::map<unsigned int, unsigned short>::iterator it = m_bulletsFired.find(id);
     if (it == m_bulletsFired.end())
     {
-        m_bulletsFired.insert(
-            std::make_pair(id, static_cast<unsigned short>(1)));
+        m_bulletsFired.insert(std::make_pair(id, 1));
     }
     else
     {
@@ -173,13 +171,11 @@ void PlayerScoreData::addToHealScoreAmount(float amount, IObject*  )
 }
 
 bool PlayerScoreData::receiveHealScore(float limit)
-/* RECON: different 33:47356 */ {
-    if (limit <= m_healScoreAmount)
-    {
-        m_healScoreAmount -= limit;
-        return true;
-    }
-    return false;
+{
+    if (limit > m_healScoreAmount)
+        return false;
+    m_healScoreAmount -= limit;
+    return true;
 }
 
  
@@ -207,13 +203,11 @@ void PlayerScoreData::addToRepairScoreAmount(float amount, IObject*  )
 }
 
 bool PlayerScoreData::receiveRepairScore(float limit)
-/* RECON: different 33:34181 */ {
-    if (limit <= m_repairScoreAmount)
-    {
-        m_repairScoreAmount -= limit;
-        return true;
-    }
-    return false;
+{
+    if (limit > m_repairScoreAmount)
+        return false;
+    m_repairScoreAmount -= limit;
+    return true;
 }
 
 void PlayerScoreData::addToAmmoScoreAmount(float amount, IObject*  )
@@ -222,13 +216,11 @@ void PlayerScoreData::addToAmmoScoreAmount(float amount, IObject*  )
 }
 
 bool PlayerScoreData::receiveAmmoScore(float limit)
-/* RECON: different 33:22084 */ {
-    if (limit <= m_ammoScoreAmount)
-    {
-        m_ammoScoreAmount -= limit;
-        return true;
-    }
-    return false;
+{
+    if (limit > m_ammoScoreAmount)
+        return false;
+    m_ammoScoreAmount -= limit;
+    return true;
 }
 
 }  

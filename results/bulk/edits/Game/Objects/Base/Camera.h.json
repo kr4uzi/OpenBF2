@@ -3,6 +3,22 @@
     {
       "new": "      volatile int  m_refCount;                     \n",
       "old": "      int  m_refCount;                     \n"
+    },
+    {
+      "new": "    virtual int  getCameraId();                              \n    virtual bool setViewMode(CameraViewMode mode, IObject* object, bool force);    \n    virtual int  getPcoId();                                 \n",
+      "old": "    virtual int  getCameraId();                              \n    virtual int  getPcoId();                                 \n"
+    },
+    {
+      "new": "\n    virtual void init();\n",
+      "old": "     \n    virtual bool setViewMode(CameraViewMode mode, IObject* object, bool force);    \n\n    virtual void init();\n"
+    },
+    {
+      "new": "    virtual void disableCachedObject();                      \n",
+      "old": "    virtual void disableCachedObject();                      \n    virtual void resetCameraView(bool);                      \n    virtual void updateCameraView(bool);                     \n"
+    },
+    {
+      "new": "    virtual bool  getAllowDynamicSun() const;                \n    virtual void resetCameraView(bool);                      \n    virtual void updateCameraView(bool);                     \n",
+      "old": "    virtual bool  getAllowDynamicSun() const;                \n"
     }
   ],
   "version": 1

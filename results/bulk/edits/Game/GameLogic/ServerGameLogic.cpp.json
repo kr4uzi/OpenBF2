@@ -11,6 +11,10 @@
     {
       "new": "    int r = m_refCount; --r; m_refCount = r;                        \n",
       "old": "    const int r = --m_refCount;                        \n"
+    },
+    {
+      "new": "            world::IPlayer* player = *it;\n            std::map<int, int> unlocks[2];\n            setUnlocks(player, unlocks);\n",
+      "old": "            std::map<int, int> unlocks[2];\n            setUnlocks(*it, unlocks);\n"
     }
   ],
   "version": 1

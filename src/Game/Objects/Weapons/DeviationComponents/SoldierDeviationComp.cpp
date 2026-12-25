@@ -414,10 +414,10 @@ void SoldierDeviationCompTemplate::objectDestroyed(IObject*) {}
 void SoldierDeviationCompTemplate::setTemplate(IObjectTemplate*) {}
 
 void* SoldierDeviationCompTemplate::queryImplementation(unsigned int classId)
-/* RECON: different 33:64790 */ {
-    if (classId == CID_SoldierDeviationCompTemplate || classId == CID_DeviationCompTemplate)
+{
+    if (classId == CID_SoldierDeviationCompTemplate)
         return this;
-    return 0;
+    return (classId == CID_DeviationCompTemplate) ? this : 0;
 }
 
  

@@ -1,0 +1,29 @@
+{
+  "edits": [
+    {
+      "new": "        io::mainConsole->run(filePath + \".con\", \"\", \"\", \"\", \"\", \"\", \"\", \"\", \"\",\n                             io::Console::ignoredString_);    \n",
+      "old": "        std::string path(filePath);\n        path.append(\".con\", strlen(\".con\"));\n        io::mainConsole->run(path, \"\", \"\", \"\", \"\", \"\", \"\", \"\", \"\",        \n                             io::Console::ignoredString_);    \n"
+    },
+    {
+      "new": "             \n             \n            m_commands.push_front(co->getFunctionName());\n",
+      "old": "             \n             \n            m_commands.insert(m_commands.begin(), std::string(co->getFunctionName()));\n"
+    },
+    {
+      "new": "            && co->isActive())\n        {\n            m_commands.push_front(co->getFunctionName());\n",
+      "old": "            && co->isActive())\n        {\n            m_commands.insert(m_commands.begin(), std::string(co->getFunctionName()));\n"
+    },
+    {
+      "new": "class IBase;\nstatic inline ConsoleObjects* consoleObjects() { return mainConsoleObjects; }\n\nstruct ConsoleObjectRegistry\n{\n    int                        header;\n    std::list<ConsoleObject*>  objects;\n};\n\nstatic inline const ConsoleObjectRegistry& consoleRegistry()\n{\n    return *reinterpret_cast<const ConsoleObjectRegistry*>(&consoleObjects()->getConsoleObjects());\n}\n",
+      "old": "class IBase;\nstatic inline ConsoleObjects* consoleObjects() { return mainConsoleObjects; }\n"
+    },
+    {
+      "new": "    m_commands.clear();\n    const ConsoleObjectRegistry& reg = consoleRegistry();\n    for (std::list<ConsoleObject*>::const_iterator it = reg.objects.begin(); it != reg.objects.end(); ++it)\n    {\n        ConsoleObject* co = *it;                              \n",
+      "old": "    m_commands.clear();\n    const std::list<ConsoleObject*>& objs = consoleObjects()->getConsoleObjects();\n    for (std::list<ConsoleObject*>::const_iterator it = objs.begin(); it != objs.end(); ++it)\n    {\n        ConsoleObject* co = *it;                              \n"
+    },
+    {
+      "new": "    m_commands.clear();\n    const ConsoleObjectRegistry& reg = consoleRegistry();\n    for (std::list<ConsoleObject*>::const_iterator it = reg.objects.begin(); it != reg.objects.end(); ++it)\n    {\n        ConsoleObject* co = *it;\n        if (compareIgnoreCase(co->getObjectName(), command.c_str()) == 0\n            && compareIgnoreCase(co->getReturnType(), \"Void\") == 0          \n",
+      "old": "    m_commands.clear();\n    const std::list<ConsoleObject*>& objs = consoleObjects()->getConsoleObjects();\n    for (std::list<ConsoleObject*>::const_iterator it = objs.begin(); it != objs.end(); ++it)\n    {\n        ConsoleObject* co = *it;\n        if (compareIgnoreCase(co->getObjectName(), command.c_str()) == 0\n            && compareIgnoreCase(co->getReturnType(), \"Void\") == 0          \n"
+    }
+  ],
+  "version": 1
+}

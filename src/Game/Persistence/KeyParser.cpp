@@ -13,6 +13,7 @@ KeyMap::KeyMap() {}
 KeyMap::~KeyMap() {}
 KeyMap::Key* KeyMap::findKey(const std::string& name)
 /* RECON: different 33:15791 */ {
+    char buffer[336];
     for (unsigned int i = 0; i < m_keys.size(); ++i)
         if (compareIgnoreCase(m_keys[i].key, name) == 0)
             return &m_keys[i];
@@ -35,7 +36,7 @@ KeyMap* KeyParser::getKeyMap(unsigned int index)
     return index < m_keyMaps.size() ? &m_keyMaps[index] : 0;
 }
 unsigned int KeyParser::getNumKeyMaps() const
-{
+/* RECON: unverified */ {
     return static_cast<unsigned int>(m_keyMaps.size());
 }
 

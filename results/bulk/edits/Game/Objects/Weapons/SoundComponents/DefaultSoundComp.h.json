@@ -7,6 +7,10 @@
     {
       "new": "private:\n      volatile int m_refCount;\n",
       "old": "private:\n      int m_refCount;\n"
+    },
+    {
+      "new": "      bool m_enabled;\n      unsigned int m_lastEnableTick;\n",
+      "old": "      bool m_enabled;\n      int m_lastEnableTick;\n"
     }
   ],
   "version": 1

@@ -1,4 +1,4 @@
-/* RECON: partial */ #line 1 "Game/Persistence/SearchForPlayer.h"
+#line 1 "Game/Persistence/SearchForPlayer.h"
  
  
 #ifndef GAME_PERSISTENCE_SEARCHFORPLAYER_H
@@ -16,8 +16,6 @@ public:
     virtual bool search(const std::string&, bool, bool) = 0;
     virtual void tick() = 0;
     virtual bool getPlayers(std::vector<Player>&) = 0;
-protected:
-    ~ISearchForPlayer() /* RECON: unverified */ {}
 };
 class SearchForPlayer : public ISearchForPlayer, public HTTPRequest
 {

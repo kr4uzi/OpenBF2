@@ -90,7 +90,6 @@ gpiSendOrBufferChar(
   char c
 );
 
-/*
 GPResult
 gpiSendOrBufferStringLen(
   GPConnection * connection,
@@ -98,7 +97,6 @@ gpiSendOrBufferStringLen(
   const char * string,
   int stringLen
 );
-*/
 GPResult
 gpiSendOrBufferStringLenToPeer(
 	GPConnection * connection,

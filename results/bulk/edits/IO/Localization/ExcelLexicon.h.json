@@ -3,6 +3,10 @@
     {
       "new": "      volatile int          m_refCount;\n",
       "old": "      int          m_refCount;\n"
+    },
+    {
+      "new": "    virtual std::wstring getString(const std::string& key) const    = 0;    \n};\n",
+      "old": "    virtual std::wstring getString(const std::string& key) const    = 0;    \n\n    virtual ~ILexicon() {}                                                  \n};\n"
     }
   ],
   "version": 1

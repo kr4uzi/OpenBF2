@@ -1,0 +1,9 @@
+{
+  "edits": [
+    {
+      "new": "    virtual int   addRef();                                                      \n",
+      "old": "    virtual void  addRef();                                                      \n"
+    }
+  ],
+  "version": 1
+}

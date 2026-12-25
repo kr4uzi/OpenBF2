@@ -13,6 +13,7 @@
 #include <vector>
 
 #include "AIAdapterTypes.h"
+#include "../../../Game/GameLogic/SquadManager/ISquadInfo.h"
 
 namespace dice {
 namespace hfe {
@@ -78,9 +79,9 @@ public:
 
 private:
      
-    int issueOrder(const Vec3& position, int a, int b, IAIObject* target, int orderType);
-    int acceptCommanderOrder(int squad, IAIPlayer* player, int orderType);
-    int declineCommanderOrder(int squad, IAIPlayer* player, int orderType);
+    int issueOrder(const Vec3& position, int a, int b, IAIObject* target, SquadOrderType orderType);
+    int acceptCommanderOrder(int squad, IAIPlayer* player, SquadOrderType orderType);
+    int declineCommanderOrder(int squad, IAIPlayer* player, SquadOrderType orderType);
 };
 
 }  

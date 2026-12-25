@@ -1,0 +1,97 @@
+{
+  "edits": [
+    {
+      "new": "    static ServerSettings obj;\n    return &obj;\n",
+      "old": "    static ServerSettings s;\n    return &s;\n"
+    },
+    {
+      "new": "    if (value != m_internet)\n    {\n        if (server != 0 && server->getInitComplete())\n            return std::string(\"Cannot change sv.internet while running.\");\n",
+      "old": "    if (m_internet != value)             \n    {\n         \n        if (server != 0 && server->getInitComplete())\n            return std::string(\"Cannot change sv.internet while running\");\n"
+    },
+    {
+      "new": "    std::string mode = settings->stringGet(std::string(\"GSGameMode\"), std::string(\"gpm_cq\"));\n",
+      "old": "    std::string mode = settings->stringGet(\"GSGameMode\", \"gpm_cq\");    \n"
+    },
+    {
+      "new": "bool ServerSettings::getNoVehicles()\n{\n    const char* key = \"GSGameMode\";\n    const char* defaultMode = \"gpm_cq\";\n    std::string mode = settings->stringGet(std::string(key), std::string(defaultMode));\n",
+      "old": "bool ServerSettings::getNoVehicles()\n{\n    std::string mode = settings->stringGet(std::string(\"GSGameMode\"), std::string(\"gpm_cq\"));\n"
+    },
+    {
+      "new": "float ServerSettings::getCoopBotDifficulty() const\n{\n    if (!m_ranked)\n        return m_coopBotDifficulty;\n    return RANKED_FIXED_COOP_50;\n}\n",
+      "old": "float ServerSettings::getCoopBotDifficulty() const\n{\n    if (m_ranked)\n        return RANKED_FIXED_COOP_50;     \n    return m_coopBotDifficulty;          \n}\n"
+    },
+    {
+      "new": "void ServerSettings::setTimeLimit(int value)\n{\n    char message[336];\n    const int requested = (value < 0) ? 0 : value;\n",
+      "old": "void ServerSettings::setTimeLimit(int value)\n{\n    const int requested = (value < 0) ? 0 : value;\n"
+    },
+    {
+      "new": "    std::string mode = settings->stringGet(\"GSGameMode\", \"gpm_cq\");\n\n    if (compareIgnoreCase(mode, \"gpm_coop\") == 0)\n        m_noVehicles = false;            \n",
+      "old": "    const char* key = \"GSGameMode\";\n    const char* defaultMode = \"gpm_cq\";\n    std::string mode = settings->stringGet(std::string(key), std::string(defaultMode));\n                                                                       \n\n    if (compareIgnoreCase(mode, std::string(\"gpm_coop\")) == 0)\n        m_noVehicles = false;            \n"
+    },
+    {
+      "new": "float ServerSettings::getCoopBotRatio() const\n{\n    return m_ranked ? RANKED_FIXED_COOP_50 : m_coopBotRatio;\n}\n",
+      "old": "float ServerSettings::getCoopBotRatio() const\n{\n    if (m_ranked)\n        return RANKED_FIXED_COOP_50;     \n    return m_coopBotRatio;               \n}\n"
+    },
+    {
+      "new": "    return m_ranked ? RANKED_FIXED_COOP_50 : m_coopBotDifficulty;\n",
+      "old": "    if (!m_ranked)\n        return m_coopBotDifficulty;\n    return RANKED_FIXED_COOP_50;\n"
+    },
+    {
+      "new": "    return m_ranked ? RANKED_FIXED_TEAM_RATIO : m_teamRatioPercent;\n",
+      "old": "    if (m_ranked)\n        return RANKED_FIXED_TEAM_RATIO;  \n    return m_teamRatioPercent;           \n"
+    },
+    {
+      "new": "    m_votingEnabled = value;                             \n    ServerInfo* info = serverInfo;\n    info->m_block.votingEnabled = (value != 0) ? 1 : 0;\n    info->internalSetDirty();\n",
+      "old": "    m_votingEnabled = value;                             \n    serverInfo->m_block.votingEnabled = (value != 0) ? 1 : 0;\n    serverInfo->internalSetDirty();\n"
+    },
+    {
+      "new": "    char message[320];\n",
+      "old": "    char message[336];\n"
+    },
+    {
+      "new": "    std::string mode = settings->stringGet(std::string(\"GSGameMode\"), std::string(\"gpm_cq\"));\n\n    if (compareIgnoreCase(mode, std::string(\"gpm_coop\")) == 0)\n        m_noVehicles = false;            \n",
+      "old": "    std::string mode = settings->stringGet(\"GSGameMode\", \"gpm_cq\");\n\n    if (compareIgnoreCase(mode, \"gpm_coop\") == 0)\n        m_noVehicles = false;            \n"
+    },
+    {
+      "new": "    return m_ranked ? 50.0f : m_coopBotRatio;\n",
+      "old": "    return m_ranked ? RANKED_FIXED_COOP_50 : m_coopBotRatio;\n"
+    },
+    {
+      "new": "    return m_ranked ? 16 : m_coopBotCount;\n",
+      "old": "    if (m_ranked)\n        return 16;\n    return m_coopBotCount;               \n"
+    },
+    {
+      "new": "    return m_ranked ? 50.0f : m_coopBotDifficulty;\n",
+      "old": "    return m_ranked ? RANKED_FIXED_COOP_50 : m_coopBotDifficulty;\n"
+    },
+    {
+      "new": "    return m_ranked ? 100.0f : m_teamRatioPercent;\n",
+      "old": "    return m_ranked ? RANKED_FIXED_TEAM_RATIO : m_teamRatioPercent;\n"
+    },
+    {
+      "new": "        return std::max(16, m_maxPlayers);\n",
+      "old": "        return (m_maxPlayers > 16) ? m_maxPlayers : 16;\n"
+    },
+    {
+      "new": "    return m_ranked ? 100 : m_ticketRatio;\n",
+      "old": "    if (m_ranked)                        \n        return 100;\n    return m_ticketRatio;                \n"
+    },
+    {
+      "new": "    return m_ranked ? RANKED_FIXED_SPAWN_TIME : m_manDownTime;\n",
+      "old": "    if (m_ranked)                        \n        return RANKED_FIXED_SPAWN_TIME;  \n    return m_manDownTime;                \n"
+    },
+    {
+      "new": "    m_endDelay = std::max(10, value);\n",
+      "old": "    m_endDelay = (value > 10) ? value : 10;      \n"
+    },
+    {
+      "new": "    return m_ranked ? 15.0f : m_manDownTime;\n",
+      "old": "    return m_ranked ? RANKED_FIXED_SPAWN_TIME : m_manDownTime;\n"
+    },
+    {
+      "new": "bool ServerSettings::getNoVehicles()\n{\n    std::string mode = settings->stringGet(\"GSGameMode\", \"gpm_cq\");\n\n    if (compareIgnoreCase(mode, \"gpm_coop\") == 0)\n",
+      "old": "bool ServerSettings::getNoVehicles()\n{\n    std::string mode = settings->stringGet(std::string(\"GSGameMode\"), std::string(\"gpm_cq\"));\n\n    if (compareIgnoreCase(mode, std::string(\"gpm_coop\")) == 0)\n"
+    }
+  ],
+  "version": 1
+}

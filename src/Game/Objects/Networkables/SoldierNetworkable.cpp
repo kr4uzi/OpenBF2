@@ -187,7 +187,7 @@ IBase* SoldierNetworkable::create(unsigned int iid, IBase* outer)
  
  
 SoldierNetworkable::~SoldierNetworkable()
-/* RECON: different 33:29532 33:49330 33:53183 */ {
+{
     if (m_updates)
         delete[] m_updates;
 }
@@ -301,7 +301,7 @@ bool SoldierNetworkable::getIsUpdateValid(unsigned int slot)
  
  
 bool SoldierNetworkable::findEmbracingIndices(float t, unsigned int* lo, unsigned int* hi) const
-/* RECON: different 33:39855 */ {
+{
     if (static_cast<unsigned int>(m_count) <= 1u)
         return false;
     const unsigned int tail = static_cast<unsigned int>(m_tail);
@@ -309,19 +309,15 @@ bool SoldierNetworkable::findEmbracingIndices(float t, unsigned int* lo, unsigne
         return false;
     *lo = tail;
     *hi = tail;
-    if (static_cast<unsigned int>(m_count) <= 1u)
-        return false;
-    for (unsigned int step = 1;;)
+    for (unsigned int step = 1; step < static_cast<unsigned int>(m_count); ++step)
     {
-        const unsigned int idx = (step + static_cast<unsigned int>(m_tail)) & 3;
+        const unsigned int idx = (static_cast<unsigned int>(m_tail) + step) & 3;
         *hi = idx;
         if (m_updates[idx].time >= t)
             return true;
-        ++step;
         *lo = idx;
-        if (step >= static_cast<unsigned int>(m_count))
-            return false;
     }
+    return false;
 }
 
  
@@ -340,7 +336,8 @@ void SoldierNetworkable::setOwnerID(int ownerId)
     world::Soldier* const soldier = static_cast<world::Soldier*>(m_object);
     std::vector<world::IObject*>* const weapons =
         static_cast<std::vector<world::IObject*>*>(soldier->getWeapons());
-    for (std::vector<world::IObject*>::iterator it = weapons->begin(); it != weapons->end(); ++it)
+    std::vector<world::IObject*>::iterator it = weapons->begin();
+    while (it != weapons->end())
     {
         world::IObject* const weapon = *it;
         if (weapon->getNetworkable())                                              
@@ -350,6 +347,7 @@ void SoldierNetworkable::setOwnerID(int ownerId)
             if (obj)
                 obj->setOwnerID(ownerId);
         }
+        ++it;
     }
 }
 

@@ -1,0 +1,13 @@
+{
+  "edits": [
+    {
+      "new": "      int           m_refCount;\n",
+      "old": "      void*         pVMT;\n      int           m_refCount;\n"
+    },
+    {
+      "new": "class IClassManager\n{\npublic:\n    virtual void  addRef() = 0;\n    virtual int   getRef() = 0;\n    virtual int   release() = 0;\n    virtual void* queryInterface(unsigned int iid) const = 0;\n    virtual ~IClassManager() {}\n",
+      "old": "class IClassManager : public IBase\n{\npublic:\n     \n    virtual ~IClassManager() {}\n"
+    }
+  ],
+  "version": 1
+}

@@ -3,6 +3,14 @@
     {
       "new": "      volatile int         m_refCount;           \n",
       "old": "      int         m_refCount;           \n"
+    },
+    {
+      "new": "};\n",
+      "old": "     \n    virtual ~IDebugCounterManager() {}\n};\n"
+    },
+    {
+      "new": "    static std::vector<IDebugCounter*> m_counterVec;\n    static int m_physicsUpdates;\n\nprivate:\n",
+      "old": "    static std::vector<IDebugCounter*> m_counterVec;\n\nprivate:\n"
     }
   ],
   "version": 1

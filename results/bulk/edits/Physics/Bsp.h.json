@@ -1,0 +1,9 @@
+{
+  "edits": [
+    {
+      "new": "    static int m_totalCheckedFaces;\n    static std::vector<const BspNode::Face*>* m_argFaces;\n    static const Vec3* m_argPosition;\n    static Vec3 m_argDirection;\n    static const Vec3* m_argPositionAndDirection;\n    static float m_argRadius;\n",
+      "old": "    static int m_totalCheckedFaces;               \n"
+    }
+  ],
+  "version": 1
+}

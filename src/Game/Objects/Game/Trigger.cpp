@@ -197,23 +197,6 @@ bool Trigger::isValid()
 
  
  
-namespace {
-inline unsigned int lehmerStep(unsigned int x, unsigned int factor)
-/* RECON: unverified */ {
-     
-    const unsigned int lo = (x & 0xFFFFu) * factor;              
-     
-     
-    const int hi = (static_cast<int>(x) >> 16) * static_cast<int>(factor);
-    const int carry = static_cast<int>(lo >> 16) + hi;            
-    unsigned int r = (lo & 0xFFFFu)
-                   + ((static_cast<unsigned int>(carry) & 0x7FFFu) << 16)
-                   + static_cast<unsigned int>(carry >> 15);
-    const int reduced = static_cast<int>(r - 0x7FFFFFFFu);       
-    return reduced < 0 ? r : static_cast<unsigned int>(reduced);
-}
-}  
-
 bool Trigger::tryRandomTrigger(float chance)
 /* RECON: different 33:30136 */ {
 #if DEDICATED && !defined(_MSC_VER)
@@ -222,11 +205,23 @@ bool Trigger::tryRandomTrigger(float chance)
     if (!(chance < 1.0f))
 #endif
         return true;
-    unsigned int x = (static_cast<unsigned int>(WorldPref::getTickCount()) & 0x3FFu) + 3793797u;
-    x = lehmerStep(x, 24112u);
-    x = lehmerStep(x, 26143u);
-    m_lastRandom = static_cast<int>(x);               
-    const int value = ((static_cast<int>(x) >> 7) | 1) + 1;
+    const unsigned int seed = (static_cast<unsigned int>(WorldPref::getTickCount()) & 0x3FFu) + 3793797u;
+    int lo = static_cast<int>(seed & 0xFFFFu) * 24112;
+    int hi = static_cast<int>(seed >> 16) * 24112;
+    int carry = (lo >> 16) + hi;
+    int r = (lo & 0xFFFF) + ((carry & 0x7FFF) << 16) + (carry >> 15);
+    int x = r - 0x7FFFFFFF;
+    if (x < 0)
+        x = r;
+    lo = (x & 0xFFFF) * 26143;
+    hi = (x >> 16) * 26143;
+    carry = (lo >> 16) + hi;
+    r = (lo & 0xFFFF) + ((carry & 0x7FFF) << 16) + (carry >> 15);
+    x = r - 0x7FFFFFFF;
+    if (x < 0)
+        x = r;
+    m_lastRandom = x;
+    const int value = ((x >> 7) | 1) + 1;
     const float f = static_cast<float>(value) * 5.9604645e-08f + 0.0f;    
     return chance > f;
 }

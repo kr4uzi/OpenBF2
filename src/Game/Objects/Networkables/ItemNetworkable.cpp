@@ -62,7 +62,7 @@ ItemNetworkable::ItemNetworkable()
 
  
 ItemNetworkable::~ItemNetworkable()
-/* RECON: different 33:21125 33:32578 33:52977 */ {
+{
     if (m_records)
     {
         delete[] m_records;

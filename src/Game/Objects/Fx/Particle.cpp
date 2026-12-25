@@ -289,7 +289,7 @@ Particle::Particle(const ParticleTemplate* objectTemplate)
  
  
 Particle::~Particle()
-/* RECON: different 33:25140 33:29785 33:45137 */ {
+/* RECON: unverified 33:25140 33:29785 33:45137 */ {
     if (m_lightSource)
         m_lightSource->destroy(true);                                    
     --mNoParticlesDebug;

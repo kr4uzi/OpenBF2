@@ -1,0 +1,13 @@
+{
+  "edits": [
+    {
+      "new": "namespace io { extern NetworkManager* networkManager; }       \n\nextern const int GEMissileInit;\n\nnamespace {\n",
+      "old": "namespace io { extern NetworkManager* networkManager; }       \n\nnamespace {\n \nconst int GEMissileInit = 43;\n"
+    },
+    {
+      "new": "        << \"This should only be sent FROM the server.\" << std::endl;\n",
+      "old": "        << \"This should only be sent FROM the server.\" << \"\\n\";\n"
+    }
+  ],
+  "version": 1
+}

@@ -36,7 +36,7 @@ IAIInformationCourier* informationCourier()
     return static_cast<IAIInformationCourier*>(CommonSingletonServer::m_iaiInformationCourier);
 }
 
-IAIInformationEnvironmentModifiers* informationModifiers()
+inline IAIInformationEnvironmentModifiers* informationModifiers()
 /* RECON: unverified */ {
     return static_cast<IAIInformationEnvironmentModifiers*>(
         CommonSingletonServer::m_iaiInformationEnvironmentModifiers);
@@ -75,7 +75,7 @@ AIObject::AIObject(AITemplate* aiTemplate)
 
  
 AIObject::~AIObject()
-/* RECON: different 33:20909 33:26311 33:47059 */ {
+{
     if (m_plugIns[0]) delete m_plugIns[0];
     if (m_plugIns[1]) delete m_plugIns[1];
     if (m_plugIns[2]) delete m_plugIns[2];
@@ -204,7 +204,7 @@ unsigned int AIObject::createInformationInternal(bool real, double time, int sid
 
  
 void AIObject::addInfoToGrid(unsigned int handle, int side)
-/* RECON: different 33:17861 */ {
+/* RECON: unverified 33:17861 */ {
     if (isPrimary())
         informationModifiers()->addInfo(side, isUnit(), handle);                  
 }
@@ -418,13 +418,14 @@ int AIObject::getPlayerId() const
         if (pco)
             break;
     }
+    int id = -1;
     if (pco)
     {
-        world::IPlayer* const player = pco->getOccupingPlayer();                      
+        world::IPlayer* const player = pco->getOccupingPlayer();
         if (player)
-            return player->getId();                                                  
+            id = player->getId();
     }
-    return -1;
+    return id;
 }
 
  
@@ -544,5 +545,3 @@ world::IObject* AIObject::getObject() const
 }  
 }  
 }  
-/* RECON: missing 33:14110 dice::hfe::ai::IAIObject::~IAIObject */
-/* RECON: missing 33:66475 dice::hfe::ai::IAIObject::~IAIObject */

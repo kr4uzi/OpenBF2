@@ -1,0 +1,9 @@
+{
+  "edits": [
+    {
+      "new": "\t\tgpiAppendStringToBuffer(connection, &iconnection->outputBuffer, cdkey);\n\t}\n\tgpiAppendStringToBuffer(connection, &iconnection->outputBuffer, \"\\\\id\\\\\");\n",
+      "old": "\t\tgpiAppendStringToBuffer(connection, &iconnection->outputBuffer, cdkey);\n\t}\n\tgpiAppendStringToBuffer(connection, &iconnection->outputBuffer, \"\\\\partnerid\\\\\");\n\tgpiAppendIntToBuffer(connection, &iconnection->outputBuffer, iconnection->partnerID);\n\tgpiAppendStringToBuffer(connection, &iconnection->outputBuffer, \"\\\\id\\\\\");\n"
+    }
+  ],
+  "version": 1
+}

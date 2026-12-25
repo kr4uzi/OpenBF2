@@ -127,7 +127,7 @@ FreeCamera::~FreeCamera()
 
  
 void FreeCamera::addRef()
-/* RECON: different 33:60944 */ {
+{
     ++m_refCount;
 }
 
@@ -138,7 +138,7 @@ int FreeCamera::getRef()
 
 int FreeCamera::release()
 {
-    const int left = --m_refCount;
+    int left = m_refCount; --left; m_refCount = left;
     if (left == 0 && this != 0)
         delete this;                                  
     return left;
@@ -192,7 +192,7 @@ void FreeCamera::destroy(bool force)
  
  
 void FreeCamera::handleUpdate(float deltaTime, unsigned int  )
-/* RECON: different 33:24995 */ {
+/* RECON: unverified 33:24995 */ {
     if (!game->queryInterface(IID_IGameServer))
         return;
     if (m_viewMode != 6)
@@ -201,9 +201,8 @@ void FreeCamera::handleUpdate(float deltaTime, unsigned int  )
     if (_float194 != -1.0f)
         _float194 = _float194 + deltaTime;
 
-    IPlayer* player = 0;
-    if (m_followedPlayerId != -1)
-        player = playerManager->getPlayerFromId(m_followedPlayerId);
+    IPlayer* player = (m_followedPlayerId != -1)
+        ? playerManager->getPlayerFromId(m_followedPlayerId) : 0;
     if (!player)
         return;
 
@@ -235,7 +234,7 @@ bool FreeCamera::enter(IPlayer* player, int&  )
  
  
 bool FreeCamera::exit(IPlayer*  )
-/* RECON: different 33:54801 */ {
+{
     if (!m_occupingPlayer.get())
         return false;
     exit();
@@ -246,17 +245,15 @@ bool FreeCamera::exit(IPlayer*  )
  
 bool FreeCamera::enter(IPlayer* player)
 /* RECON: different 33:62630 */ {
-    if (!player)
-        return false;
-
-    updateFlags(0x800u, 0u);
-
-    m_occupingPlayer = player->getWeakPtr();
-
-    player->setVehicle(this, getPcoId());             
-
-    updateFlags(0x800u, 0u);                          
-    return true;
+    if (player)
+    {
+        updateFlags(0x800u, 0u);
+        m_occupingPlayer = player->getWeakPtr();
+        player->setVehicle(this, getPcoId());
+        updateFlags(0x800u, 0u);
+        return true;
+    }
+    return false;
 }
 
  
@@ -422,9 +419,10 @@ void FreeCamera::resetTraceCamera()
     m_followedPlayerId = -1;
     m_traceObjectId = 0xFFFFFFFFu;
     _bool1F0 = true;
-    _vec260[0] = 0.0f;
-    _vec260[1] = 0.0f;
-    _vec260[2] = 0.0f;
+    Vec3& offset = *reinterpret_cast<Vec3*>(_vec260);
+    offset.x = 0.0f;
+    offset.y = 0.0f;
+    offset.z = 0.0f;
     _dword25C = 0;
     _float194 = 0.0f;
 }
@@ -538,7 +536,7 @@ void FreeCamera::resetCameraView(bool update)
  
  
 void FreeCamera::updateCameraView(bool flag)
-/* RECON: different 33:35921 */ {
+{
     this->resetCameraView(flag);
 }
 

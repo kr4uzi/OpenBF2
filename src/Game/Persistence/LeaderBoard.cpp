@@ -5,14 +5,14 @@
 #include "../../Core/StringUtil.h"
 namespace dice { namespace hfe {
 LeaderBoard::LeaderBoard() : m_refCount(1), m_updated(0), m_numPlayers(0) {}
-LeaderBoard::~LeaderBoard() /* RECON: different 33:20278 33:30009 33:46383 */ {}
+LeaderBoard::~LeaderBoard() {}
 IBase* LeaderBoard::create(unsigned int iid, IBase* outer)
 /* RECON: different 33:60821 */ {
     if (outer) return 0;
     LeaderBoard* object = new LeaderBoard();
-    IBase* result = static_cast<IBase*>(object->queryInterface(iid));
-    if (!result) object->release();
-    return result;
+    outer = static_cast<IBase*>(object->queryInterface(iid));
+    if (!outer) object->release();
+    return outer;
 }
 void LeaderBoard::addRef() { ++m_refCount; }
 int LeaderBoard::getRef() { return m_refCount; }
@@ -53,9 +53,11 @@ int LeaderBoard::getNumKeyMaps() { return m_parser.getNumKeyMaps(); }
  
 KeyMap* LeaderBoard::getKeyMap(unsigned int index) /* RECON: different 33:65535 */ { return m_parser.getKeyMap(index); }
 void LeaderBoard::onGetComplete(const std::string& response)
-/* RECON: different 33:14251 */ {
+{
     HTTPRequest::onGetComplete(response);
-    int metadata[2] = {};
+    int metadata[2];
+    metadata[1] = 0;
+    metadata[0] = 0;
     m_parser.parse(response, KeyParser::Type2, metadata);
     m_numPlayers = metadata[0];
     m_updated = metadata[1];

@@ -101,7 +101,7 @@ public:
 protected:
      
      
-      int     m_refCount;                  
+      volatile int     m_refCount;                  
       Vec3    m_rotationalSpeed;
       Vec3    m_rotationalAcceleration;
       Vec3    m_localAngularSpeed;

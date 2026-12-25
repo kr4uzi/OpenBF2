@@ -30,6 +30,9 @@ extern "C" {
 /********
 TYPEDEFS
 ********/
+/* resolve stats server names with the plain system resolver */
+#define gsiGetHostByName gethostbyname
+
 struct statsgame_s 
 {
 	int connid;

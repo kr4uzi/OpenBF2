@@ -46,11 +46,12 @@ void Manager::addObjectToObjectVecMap(Object* object)
 
  
 Object* Manager::getObject(const char* name, const char* type) const
-/* RECON: different 33:39865 */ {
-    __typeof__(getObjects(type)) objects = getObjects(type);
-    if (objects)
-        for (__typeof__(objects->begin()) it = objects->begin(); it != objects->end(); ++it)
-            if (compareIgnoreCase(name, (*it)->m_name) == 0) return *it;
+{
+    const std::vector<Object*>* objects = getObjects(type);
+    if (!objects)
+        return 0;
+    for (std::vector<Object*>::const_iterator it = objects->begin(); it != objects->end(); ++it)
+        if (compareIgnoreCase(name, (*it)->m_name) == 0) return *it;
     return 0;
 }
 
@@ -65,20 +66,19 @@ Object* Manager::getObjectOfId(unsigned int id) const
 /* RECON: different 33:50026 */ {
     const unsigned int group = id << 16;
     const unsigned int index = id & 0xffff;
-    if (group < m_objectsInfo.size())
-    {
-        __typeof__(m_objectsInfo[group]->objects) objects = m_objectsInfo[group]->objects;
-        if (index < objects->size())
-            return (*objects)[index];
-    }
-    return 0;
+    if (group >= m_objectsInfo.size())
+        return 0;
+    std::vector<Object*>* objects = m_objectsInfo[group]->objects;
+    if (index >= objects->size())
+        return 0;
+    return (*objects)[index];
 }
 
  
 Object* Manager::getFunctionObjectProperty(const char* name) const
-/* RECON: different 33:58042 */ {
-    const __typeof__(m_objectProperties.find(std::string(name))) entry = m_objectProperties.find(std::string(name));
-    return entry == m_objectProperties.end() ? 0 : entry->second;
+{
+    std::map<std::string, Object*, NoCaseStringCompare>::const_iterator entry = m_objectProperties.find(std::string(name));
+    return entry != m_objectProperties.end() ? entry->second : 0;
 }
 
  
@@ -89,15 +89,18 @@ Object* Manager::getObjectProperty(const char* name) const
 
  
 const std::vector<Object*>* Manager::getObjects(const char* type) const
-/* RECON: different 33:16700 */ {
-    const __typeof__(m_objectsByType.find(type)) entry = m_objectsByType.find(type);
-    return entry == m_objectsByType.end() ? 0 : &entry->second;
+{
+    std::map<const char*, std::vector<Object*>, NoCaseCharPtrCompare>::const_iterator entry = m_objectsByType.find(type);
+    if (entry == m_objectsByType.end())
+        return 0;
+    return &entry->second;
 }
 
  
 void Manager::registerNameForType(const char* type, const char* displayName)
 /* RECON: different 33:50364 */ {
-    m_namesForTypes[std::string(type)] = displayName;
+    std::string key(type);
+    m_namesForTypes[key] = displayName;
 }
 
  
@@ -105,9 +108,9 @@ void Manager::registerNameForType(const char* type, const char* displayName)
  
  
 const char* Manager::getNameForType(const char* type) const
-/* RECON: different 33:45174 */ {
-    const __typeof__(m_namesForTypes.find(std::string(type))) entry = m_namesForTypes.find(std::string(type));
-    return entry == m_namesForTypes.end() ? 0 : entry->second;
+{
+    std::map<std::string, const char*, NoCaseStringCompare>::const_iterator entry = m_namesForTypes.find(std::string(type));
+    return entry != m_namesForTypes.end() ? entry->second : 0;
 }
 
  

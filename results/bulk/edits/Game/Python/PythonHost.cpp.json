@@ -3,6 +3,10 @@
     {
       "new": "    int remaining = m_refCount; --remaining; m_refCount = remaining;\n",
       "old": "    int remaining = --m_refCount;\n"
+    },
+    {
+      "new": "    getAllPlayers(object, players);\n    return players.size() != 0;\n",
+      "old": "    getAllPlayers(object, players);\n    return !players.empty();                  \n"
     }
   ],
   "version": 1

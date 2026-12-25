@@ -33,7 +33,7 @@ Item::Item(const ItemTemplate* objectTemplate)
 
  
 Item::~Item()
-/* RECON: different 33:24320 33:62937 */ {
+/* RECON: unverified */ {
 }
 
  

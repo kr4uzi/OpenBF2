@@ -1063,11 +1063,11 @@ ICameraObject* Soldier::getSoldierCamera()
 
  
 ICameraObject* Soldier::getActiveCamera()
-/* RECON: different 33:34519 */ {
+{
     ICameraObject* commander = getCommanderCameraForPlayer(getOccupingPlayer());
     if (commander)
         return commander;
-    return getSoldierCamera();
+    return m_ownCameras.begin()->second;
 }
 
 std::map<int, IPlayerControlObject*>* Soldier::getPcos()  { return &m_playerControlObjects; }
@@ -1077,7 +1077,7 @@ std::map<int, IPlayerControlObject*>* Soldier::getPcos()  { return &m_playerCont
  
 const std::vector<int>* Soldier::getPcoPosId()
 /* RECON: different 33:37542 */ {
-    static std::vector<int> dummy(0, 0);
+    static std::vector<int> dummy(0u, 0);
     return &dummy;
 }
 
@@ -1187,17 +1187,30 @@ void Soldier::stopDrowningSound()
 }
 
  
+}
+}
+}
+
+namespace {
+const float& g_soldierLookAroundX = dice::hfe::world::g_lookFactorX;
+const float& g_soldierLookAroundY = dice::hfe::world::g_lookFactorY;
+}
+
+namespace dice {
+namespace hfe {
+namespace world {
+
 void Soldier::increaseSoldierCameraTransformation(float dx, float dy)
 /* RECON: different 33:67864 */ {
     const float mod = getMouseSpeedMod();
 #if DEDICATED && !defined(_MSC_VER)
     
      
-    m_cameraYaw=soldier_arithmetic::cameraAngle(dx,mod,g_lookFactorX,m_cameraYaw);
-    m_cameraPitch=soldier_arithmetic::cameraAngle(mod,dy,g_lookFactorY,m_cameraPitch);
+    m_cameraYaw=soldier_arithmetic::cameraAngle(dx,mod,g_soldierLookAroundX,m_cameraYaw);
+    m_cameraPitch=soldier_arithmetic::cameraAngle(mod,dy,g_soldierLookAroundY,m_cameraPitch);
 #else
-    m_cameraYaw   += dx * mod * g_lookFactorX;
-    m_cameraPitch += mod * dy * g_lookFactorY;
+    m_cameraYaw   += dx * mod * g_soldierLookAroundX;
+    m_cameraPitch += mod * dy * g_soldierLookAroundY;
 #endif
     updateCameraTransformation();
 }
@@ -1333,9 +1346,9 @@ float Soldier::getStandingHeight() const         /* RECON: different 33:13308 */
 
  
 void Soldier::setLadderId(unsigned int id)
-/* RECON: different 33:48980 */ {
-    m_isSwimming = false;
+{
     m_ladderId = id;
+    m_isSwimming = false;
     updateWeaponIsActiveState();
 }
 
@@ -1453,12 +1466,12 @@ void Soldier::resetHeadMovements()
  
  
 void Soldier::disableInverseKinematic(bool disable)
-/* RECON: different 33:31966 */ {
+{
     if (disable)
     {
         m_inverseKinematicDisabled = true;
         if (m_collisionSkeleton)
-            skeletonClearAllIk(m_collisionSkeleton);          
+            m_collisionSkeleton->clearAllIk();
     }
     else
     {
@@ -1605,13 +1618,13 @@ IObject* Soldier::getPreviousWeapon() const
  
  
 void Soldier::sendMessageToItem(int index, TemplateMessage message, IPlayer* player, bool flag)
-/* RECON: different 33:11009 */ {
+{
     IObject* item = getItem(index);
     if (!item)
         return;
-    if (item->getFlags() & 1u)
-        return;
-    item->handleMessage(message, player, flag);               
+    const bool enabled = !(item->getFlags() & 1u);
+    if (enabled)
+        item->handleMessage(message, player, flag);
 }
 
  
@@ -3779,11 +3792,11 @@ void Soldier::updateSpeedState()
  
  
 void Soldier::updateSoldierSpawnPoint(SoldierPose pose)
-/* RECON: different 33:56544 */ {
+{
     std::vector<IObject*> spawnPoints;
     findSpawnPoints(this, spawnPoints);
 
-    for (size_t i = 0; i < spawnPoints.size(); ++i)
+    for (int i = 0; i < static_cast<int>(spawnPoints.size()); ++i)
     {
         ISpawnPoint* point = static_cast<ISpawnPoint*>(
                                  spawnPoints[i]->queryInterface(IID_ISpawnPoint));
@@ -3793,6 +3806,8 @@ void Soldier::updateSoldierSpawnPoint(SoldierPose pose)
 
  
  
+extern float fromStateToState[7][7];
+
 void Soldier::executePoseChange()
 /* RECON: different 33:22584 */ {
      
@@ -3812,7 +3827,7 @@ void Soldier::executePoseChange()
     updateSpeedState();                                          
 
      
-    m_poseChangeDuration = g_poseTransitionTable[7 * fromIndex + m_soldierSpeedIndex];
+    m_poseChangeDuration = fromStateToState[fromIndex][m_soldierSpeedIndex];
 }
 
 

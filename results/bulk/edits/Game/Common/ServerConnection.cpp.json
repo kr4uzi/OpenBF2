@@ -1,0 +1,21 @@
+{
+  "edits": [
+    {
+      "new": "    : ClientConnection(demoMode)\n{\n    m_executeServer = true;\n    m_loadUnload = 0;\n    m_dword17C = 0;\n    m_gameId = -1;\n}\n",
+      "old": "    : ClientConnection(demoMode)\n    , m_dword17C(0)                                       \n    , m_loadUnload(0)                                     \n    , m_gameId(-1)                                        \n{\n    m_executeServer = true;                               \n}\n"
+    },
+    {
+      "new": "        const unsigned short netId = object->getNetworkable()->m_networkableId;\n",
+      "old": "        const unsigned short netId = networkableNetId(object->getNetworkable());    \n"
+    },
+    {
+      "new": "        io::networkManager->getDescriptor(vehicle->getNetworkable()->m_networkableId);\n",
+      "old": "        io::networkManager->getDescriptor(networkableNetId(vehicle->getNetworkable()));\n"
+    },
+    {
+      "new": "    if (player->getOverheadCameraTopDownView())\n    {\n        world::IObject* const cam = static_cast<world::IObject*>(\n            static_cast<ISquadManager*>(squadManager)->getCommanderCam(player->getTeam()));\n",
+      "old": "    if (player->getOverheadCameraTopDownView())               \n    {\n        ISquadManager* const squads = static_cast<ISquadManager*>(squadManager);\n        world::IObject* const cam = static_cast<world::IObject*>(\n            squads->getCommanderCam(player->getTeam()));      \n"
+    }
+  ],
+  "version": 1
+}

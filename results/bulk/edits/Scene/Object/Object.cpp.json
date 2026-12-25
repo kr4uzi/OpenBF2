@@ -1,0 +1,49 @@
+{
+  "edits": [
+    {
+      "new": "    IGameLogic* logic = gameLogic;\n    if (logic)\n    {\n        if (logic->isServer())\n        {\n            IPhysicsNode* physicsNode = static_cast<IPhysicsNode*>(m_physicsNode);\n            if (getNetworkable() && physicsNode && physicsNode->getIsMobile() && !m_parent)\n                physicsNode->initLatencyCompensation();\n        }\n    }\n",
+      "old": "    IGameLogic* logic = gameLogic;\n    if (logic && logic->isServer())\n    {\n        IPhysicsNode* physicsNode = static_cast<IPhysicsNode*>(m_physicsNode);\n        if (getNetworkable() && physicsNode && physicsNode->getIsMobile() && !m_parent)\n            physicsNode->initLatencyCompensation();\n    }\n"
+    },
+    {
+      "new": "    if (!self->m_invertedAbsoluteTransformation)\n    {\n        Mat4* inv = new Mat4;\n        float* row = inv->m;\n        for (int i = 0; i < 4; ++i, row += 4)\n        {\n            row[0] = 0.0f;\n            row[1] = 0.0f;\n            row[2] = 0.0f;\n            row[3] = 0.0f;\n        }\n        inv->m[0] = inv->m[5] = inv->m[10] = inv->m[15] = 1.0f;\n        self->m_invertedAbsoluteTransformation = inv;\n    }\n",
+      "old": "    if (!self->m_invertedAbsoluteTransformation)\n        self->m_invertedAbsoluteTransformation = new Mat4(Mat4::getIdentity());\n"
+    },
+    {
+      "new": "    const Mat4* transform = &getVisualAbsoluteTransformation();\n    world::geometry_part::setGeometryTransform(m_geometry, transform);\n    m_flags &= ~0x40000000u;\n    for (void* geometry = world::geometry_part::getNextGeometry(m_geometry); geometry;\n         geometry = world::geometry_part::getNextGeometry(geometry))\n    {\n        const Mat4* childTransform = &getVisualAbsoluteTransformation();\n        world::geometry_part::setGeometryTransform(geometry, childTransform);\n    }\n",
+      "old": "    world::geometry_part::setGeometryTransform(m_geometry, &getVisualAbsoluteTransformation());\n    m_flags &= ~0x40000000u;\n    for (void* geometry = world::geometry_part::getNextGeometry(m_geometry); geometry;\n         geometry = world::geometry_part::getNextGeometry(geometry))\n        world::geometry_part::setGeometryTransform(geometry, &getVisualAbsoluteTransformation());\n"
+    },
+    {
+      "new": "        Debug(DEBUGTYPE_7, \"Scene/Object/Object.cpp\", 1136)\n            << \"RemoveChild/Sibling: The child or sibling can not be find:\"\n            << object->getTemplate()->getName();\n",
+      "old": "        const std::string& name = object->getTemplate()->getName();\n        Debug(DEBUGTYPE_7, \"Scene/Object/Object.cpp\", 1136)\n            << \"RemoveChild/Sibling: The child or sibling can not be find:\" << name;\n"
+    },
+    {
+      "new": "    int refs = m_refCount; --refs; m_refCount = refs;\n",
+      "old": "    const int refs = --m_refCount;\n"
+    },
+    {
+      "new": "    if (gameLogic && gameLogic->isServer())\n    {\n        IPhysicsNode* physicsNode = static_cast<IPhysicsNode*>(m_physicsNode);\n        if (getNetworkable() && physicsNode && physicsNode->getIsMobile() && !m_parent)\n            physicsNode->initLatencyCompensation();\n    }\n",
+      "old": "    IGameLogic* logic = gameLogic;\n    if (logic)\n    {\n        if (logic->isServer())\n        {\n            IPhysicsNode* physicsNode = static_cast<IPhysicsNode*>(m_physicsNode);\n            if (getNetworkable() && physicsNode && physicsNode->getIsMobile() && !m_parent)\n                physicsNode->initLatencyCompensation();\n        }\n    }\n"
+    },
+    {
+      "new": "        float* row = inv->m;\n        int i = 4;\n        while (i--)\n        {\n            row[0] = 0.0f;\n            row[1] = 0.0f;\n            row[2] = 0.0f;\n            row[3] = 0.0f;\n            row += 4;\n        }\n",
+      "old": "        float* row = inv->m;\n        for (int i = 0; i < 4; ++i, row += 4)\n        {\n            row[0] = 0.0f;\n            row[1] = 0.0f;\n            row[2] = 0.0f;\n            row[3] = 0.0f;\n        }\n"
+    },
+    {
+      "new": "#else\n        const std::string& name = object->getTemplate()->getName();\n        Debug diagnostic(DEBUGTYPE_7, \"Scene/Object/Object.cpp\", 1136);\n        diagnostic << \"RemoveChild/Sibling: The child or sibling can not be find:\" << name;\n#endif\n",
+      "old": "#else\n        Debug(DEBUGTYPE_7, \"Scene/Object/Object.cpp\", 1136)\n            << \"RemoveChild/Sibling: The child or sibling can not be find:\"\n            << object->getTemplate()->getName();\n#endif\n"
+    },
+    {
+      "new": "        const std::string& name = object->getTemplate()->getName();\n        Debug(DEBUGTYPE_7, \"Scene/Object/Object.cpp\", 1136)\n            << \"RemoveChild/Sibling: The child or sibling can not be find:\" << name;\n#endif\n",
+      "old": "        const std::string& name = object->getTemplate()->getName();\n        Debug diagnostic(DEBUGTYPE_7, \"Scene/Object/Object.cpp\", 1136);\n        diagnostic << \"RemoveChild/Sibling: The child or sibling can not be find:\" << name;\n#endif\n"
+    },
+    {
+      "new": "    float candidate = 0.0f;\n    if (self->m_collisionMesh)\n        candidate = static_cast<ICollisionMesh*>(self->m_collisionMesh)->getMaxBoundingRadius();\n    candidate += getBoundingRadiusModifier();\n",
+      "old": "    float candidate=self->m_collisionMesh ? static_cast<ICollisionMesh*>(self->m_collisionMesh)->getMaxBoundingRadius() : 0;\n    candidate=((float)((((getBoundingRadiusModifier()))+((candidate)))));\n"
+    },
+    {
+      "new": "            const Vec3& pos = child->getRelativePosition();\n            const float extent = std::sqrt(pos.x * pos.x + pos.y * pos.y + pos.z * pos.z) + radius;\n",
+      "old": "            const float extent=((root(squaredXYZ(load(child->getRelativePosition()))))+((radius)));\n"
+    }
+  ],
+  "version": 1
+}

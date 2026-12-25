@@ -1,0 +1,49 @@
+{
+  "edits": [
+    {
+      "new": "    std::map<int, AxisRemap*>::iterator axisIt;\n    std::map<int, TriggerRemap*>::iterator triggerIt;\n    for (axisIt = m_axisMappings.begin(); axisIt != m_axisMappings.end(); ++axisIt)\n        delete axisIt->second;\n    for (triggerIt = m_triggerMappings.begin(); triggerIt != m_triggerMappings.end(); ++triggerIt)\n        delete triggerIt->second;\n",
+      "old": "    for (std::map<int, AxisRemap*>::iterator it = m_axisMappings.begin(); it != m_axisMappings.end(); ++it)\n        delete it->second;\n    for (std::map<int, TriggerRemap*>::iterator it = m_triggerMappings.begin(); it != m_triggerMappings.end(); ++it)\n        delete it->second;\n"
+    },
+    {
+      "new": "                                   InputDeviceAxes axis, bool alternate, float f, float g)\n{\n    bool first = true;\n    if (triggerId != -1)\n        first = addTriggerMapping(ATAPositiveHalf, triggerId, device, axis, alternate, f);\n    bool second = true;\n    if (secondaryId != -1)\n        second = addTriggerMapping(ATANegativeHalf, secondaryId, device, axis, alternate, g);\n",
+      "old": "                                   InputDeviceAxes axis, bool alternate, float f, float  )\n{\n    bool first = true;\n    if (triggerId != -1)\n        first = addTriggerMapping(ATAPositiveHalf, triggerId, device, axis, alternate, f);\n    bool second = true;\n    if (secondaryId != -1)\n        second = addTriggerMapping(ATANegativeHalf, secondaryId, device, axis, alternate, f);\n"
+    },
+    {
+      "new": "    std::map<int, AxisRemap*>::const_iterator it = m_axisMappings.find(axisId);\n    if (it != m_axisMappings.end())\n        return true;\n    return false;\n",
+      "old": "    return m_axisMappings.find(axisId) != m_axisMappings.end();\n"
+    },
+    {
+      "new": "        mapping.value = mapping.value * m_mouseSensitivity;\n",
+      "old": "        mapping.value = m_mouseSensitivity * mapping.value;\n"
+    },
+    {
+      "new": "    switch (mapping.axisOptions)\n    {\n    case ATAPositiveHalf:\n        mapping.value = (mapping.value < 0.0f) ? 0.0f : mapping.value;\n        break;\n    case ATANegativeHalf:\n        mapping.value = (mapping.value > 0.0f) ? 0.0f : -mapping.value;\n        break;\n    }\n",
+      "old": "    if (mapping.axisOptions == ATAPositiveHalf)\n    {\n        mapping.value = (mapping.value >= 0.0f) ? mapping.value : 0.0f;\n    }\n    else if (mapping.axisOptions == ATANegativeHalf)\n    {\n        mapping.value = (mapping.value <= 0.0f) ? -mapping.value : 0.0f;\n    }\n"
+    },
+    {
+      "new": "    std::map<int, AxisRemap*>::const_iterator axisIt;\n    std::map<int, TriggerRemap*>::const_iterator triggerIt;\n    for (axisIt = m_axisMappings.begin(); axisIt != m_axisMappings.end(); ++axisIt)\n",
+      "old": "    std::map<int, AxisRemap*>::iterator axisIt;\n    std::map<int, TriggerRemap*>::iterator triggerIt;\n    for (axisIt = m_axisMappings.begin(); axisIt != m_axisMappings.end(); ++axisIt)\n"
+    },
+    {
+      "new": "    case ATANegativeHalf:\n        mapping.value = (mapping.value > 0.0f) ? 0.0f : -mapping.value;\n        break;\n    case 3:\n        break;\n    }\n",
+      "old": "    case ATANegativeHalf:\n        mapping.value = (mapping.value > 0.0f) ? 0.0f : -mapping.value;\n        break;\n    }\n"
+    },
+    {
+      "new": "    case ATANegativeHalf:\n        mapping.value = (mapping.value > 0.0f) ? 0.0f : -mapping.value;\n        break;\n    }\n",
+      "old": "    case ATANegativeHalf:\n        mapping.value = (mapping.value > 0.0f) ? 0.0f : -mapping.value;\n        break;\n    case 3:\n        break;\n    }\n"
+    },
+    {
+      "new": "    std::ostringstream out;\n    char buffer[320];\n    save(out, playerMap);\n",
+      "old": "    std::ostringstream out;\n    save(out, playerMap);\n"
+    },
+    {
+      "new": "    switch (mapping.axisOptions)\n    {\n    case 0:\n        break;\n    case ATAPositiveHalf:\n        mapping.value = (mapping.value < 0.0f) ? 0.0f : mapping.value;\n        return mapping.value;\n    case ATANegativeHalf:\n        mapping.value = (mapping.value > 0.0f) ? 0.0f : -mapping.value;\n        return mapping.value;\n    }\n",
+      "old": "    switch (mapping.axisOptions)\n    {\n    case ATAPositiveHalf:\n        mapping.value = (mapping.value < 0.0f) ? 0.0f : mapping.value;\n        break;\n    case ATANegativeHalf:\n        mapping.value = (mapping.value > 0.0f) ? 0.0f : -mapping.value;\n        break;\n    }\n"
+    },
+    {
+      "new": "bool ControlMap::triggerExists(int triggerId) const\n{\n    std::map<int, TriggerRemap*>::const_iterator it = m_triggerMappings.find(triggerId);\n    if (it == m_triggerMappings.end())\n        return false;\n    return true;\n}\n",
+      "old": "bool ControlMap::triggerExists(int triggerId) const\n{\n    return m_triggerMappings.find(triggerId) != m_triggerMappings.end();\n}\n"
+    }
+  ],
+  "version": 1
+}

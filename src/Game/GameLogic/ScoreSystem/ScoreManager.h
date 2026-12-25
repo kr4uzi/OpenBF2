@@ -1,4 +1,4 @@
-/* RECON: partial */ #line 1 "Game/GameLogic/ScoreSystem/ScoreManager.h"
+#line 1 "Game/GameLogic/ScoreSystem/ScoreManager.h"
  
  
 
@@ -40,9 +40,6 @@ public:
     virtual void  setTeamVehicleDamageLimit(float v) = 0;
     virtual float getTeamVehicleDamageLimit() = 0;
     virtual void  reset() = 0;
-
-protected:
-    ~IScoreManager() /* RECON: unverified */ {}
 };
 
 class ScoreManager : public IScoreManager, public io::NetworkableBase
@@ -116,7 +113,7 @@ public:
 protected:
      
      
-      int   m_refCount;                  
+      volatile int   m_refCount;                  
 
      
       int   m_death;                     

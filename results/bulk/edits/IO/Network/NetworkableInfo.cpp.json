@@ -1,0 +1,17 @@
+{
+  "edits": [
+    {
+      "new": "    m_infoByName.remove(info->getName());\n",
+      "old": "    const std::string& name = info->getName();\n    m_infoByName.remove(name);\n"
+    },
+    {
+      "new": "     \n     \n    int remaining = m_refCount; --remaining; m_refCount = remaining;\n",
+      "old": "     \n     \n    const int remaining = --m_refCount;\n"
+    },
+    {
+      "new": "{\n     \n    int remaining = m_refCount; --remaining; m_refCount = remaining;\n",
+      "old": "{\n     \n    const int remaining = --m_refCount;\n"
+    }
+  ],
+  "version": 1
+}

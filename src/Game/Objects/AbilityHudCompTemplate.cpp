@@ -293,7 +293,7 @@ AbilityHudCompTemplate::AbilityHudCompTemplate()
 }
 
 AbilityHudCompTemplate::~AbilityHudCompTemplate()
-/* RECON: different 33:13708 33:18765 33:33822 */ {
+{
 }
 
 void AbilityHudCompTemplate::addRef()

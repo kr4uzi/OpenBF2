@@ -54,6 +54,10 @@ ObjectTemplate::ObjectTemplate()
      
 }
 
+ObjectTemplate::~ObjectTemplate()
+{
+}
+
  
  
  
@@ -154,8 +158,9 @@ void* ObjectTemplate::queryImplementation(unsigned int classId)
  
  
 IObjectTemplateComponent* ObjectTemplate::getComponentFromClassID(unsigned int classId) const
-/* RECON: different 33:19187 */ {
-    for (ComponentMap::const_iterator it = m_componentMap.begin(); it != m_componentMap.end(); ++it)
+{
+    ComponentMap::const_iterator it;
+    for (it = m_componentMap.begin(); it != m_componentMap.end(); ++it)
     {
         IObjectTemplateComponent* comp = static_cast<IObjectTemplateComponent*>(
             it->second->queryInterface(IID_IObjectTemplateComponent));    
@@ -268,18 +273,17 @@ const Vec3& ObjectTemplate::getAnchor() const        { return Vec3::getZero(); }
 const Vec3& ObjectTemplate::getAnchorOffset() const  { return Vec3::getZero(); }
  
  
-Vec3 ObjectTemplate::getAnchorPos() const            /* RECON: different 33:16900 */ { return Vec3::getZero(); }
+Vec3 ObjectTemplate::getAnchorPos() const
+{
+    const Vec3& zero = Vec3::getZero();
+    return Vec3(zero.x, zero.y, zero.z);
+}
 
 bool ObjectTemplate::getIsOvergrowth() const         { return false; }
 int  ObjectTemplate::getMaterial() const             { return 0; }
 std::vector<std::pair<std::string, unsigned int> >* ObjectTemplate::getMaterialVector()
 {
     return 0;
-}
-
- 
-ObjectTemplate::~ObjectTemplate()
-/* RECON: different 33:19216 33:39443 33:54595 */ {
 }
 
  

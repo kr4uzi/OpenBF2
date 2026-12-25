@@ -1,0 +1,13 @@
+{
+  "edits": [
+    {
+      "new": "        if (now > it->time + m_delayTime)\n        {\n            processChange(it->dir);\n            m_dirChanges.erase(it);\n            return;\n        }\n    }\n",
+      "old": "         \n        if (now <= it->time + m_delayTime)\n            continue;\n\n        processChange(it->dir);\n        m_dirChanges.erase(it);\n        return;\n    }\n"
+    },
+    {
+      "new": "    if (fileManager->getFileInfo(name, info))\n        return *(long long*)&info.lastWriteTimeLow;\n\n    return 0;\n",
+      "old": "    if (!fileManager->getFileInfo(name, info))\n        return 0;\n\n    return (long long)info.lastWriteTimeLow | ((long long)info.lastWriteTimeHigh << 32);\n"
+    }
+  ],
+  "version": 1
+}

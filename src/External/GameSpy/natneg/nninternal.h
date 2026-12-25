@@ -24,8 +24,8 @@
 #define REPORT_RETRY_TIME 1000
 #define REPORT_RETRY_COUNT 5
 
-#define NN_PROTVER 3
-//#define NN_PROTVER 2
+//#define NN_PROTVER 3
+#define NN_PROTVER 2
 
 #define NN_PT_GP  0
 #define NN_PT_NN1 1

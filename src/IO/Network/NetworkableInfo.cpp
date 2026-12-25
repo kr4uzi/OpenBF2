@@ -37,12 +37,12 @@ NetworkableInfo::NetworkableInfo()
  
  
 NetworkableInfo::~NetworkableInfo()
-/* RECON: different 33:18862 33:20419 33:37703 */ {
+{
 }
 
  
 void NetworkableInfo::addRef()
-/* RECON: different 33:15472 */ {
+{
     ++m_refCount;                
 }
 
@@ -55,7 +55,7 @@ int NetworkableInfo::release()
 {
      
      
-    const int remaining = --m_refCount;
+    int remaining = m_refCount; --remaining; m_refCount = remaining;
     if (remaining == 0 && this != 0)    
         delete this;                     
     return remaining;
@@ -213,12 +213,12 @@ NetworkableInfoManager::NetworkableInfoManager()
 
  
 NetworkableInfoManager::~NetworkableInfoManager()
-/* RECON: different 33:25492 33:40646 33:49542 */ {
+{
 }
 
  
 void NetworkableInfoManager::addRef()
-/* RECON: different 33:39410 */ {
+{
     ++m_refCount;
 }
 
@@ -230,7 +230,7 @@ int NetworkableInfoManager::getRef()
 int NetworkableInfoManager::release()
 {
      
-    const int remaining = --m_refCount;
+    int remaining = m_refCount; --remaining; m_refCount = remaining;
     if (remaining == 0 && this != 0)    
         delete this;                     
     return remaining;
@@ -294,8 +294,7 @@ void NetworkableInfoManager::deleteInfo(const INetworkableInfo* info)
     if (info == 0)
         return;
 
-    const std::string& name = info->getName();
-    m_infoByName.remove(name);
+    m_infoByName.remove(info->getName());
 
     m_infoById.erase(info->getID());
     m_workingFoldersAndFiles.erase(info->getID());

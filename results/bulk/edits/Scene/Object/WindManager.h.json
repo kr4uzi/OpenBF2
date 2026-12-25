@@ -3,6 +3,10 @@
     {
       "new": "      volatile int m_refCount;\n",
       "old": "      int m_refCount;\n"
+    },
+    {
+      "new": "class IWindManager : public IBase\n{\n};\n",
+      "old": "class IWindManager : public IBase\n{\nprotected:\n    ~IWindManager() {}\n};\n"
     }
   ],
   "version": 1

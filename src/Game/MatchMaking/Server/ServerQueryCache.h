@@ -52,7 +52,7 @@ enum { NUM_PLAYERS = 64 };
 class IServerQueryCache
 {
 public:
-    virtual ~IServerQueryCache() {}
+    virtual ~IServerQueryCache();
     virtual const char* getServerKey(ServerQueryKey) const = 0;
     virtual int getNumPlayers() const = 0;
     virtual const char* getPlayerKey(int, PlayerQueryKey) const = 0;

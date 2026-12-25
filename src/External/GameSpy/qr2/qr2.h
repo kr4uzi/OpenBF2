@@ -397,10 +397,6 @@ struct qr2_implementation_s
 	qr2_natnegcallback_t nn_callback;
 	qr2_clientmessagecallback_t cm_callback;
 	qr2_publicaddresscallback_t pa_callback;
-	qr2_clientconnectedcallback_t cc_callback;
-//#if defined(QR2_IP_FILTER)
-	qr2_denyqr2responsetoipcallback_t denyresp2_ip_callback;
-//#endif //#if defined(QR2_IP_FILTER)
 
 
 	gsi_time lastheartbeat;
@@ -421,6 +417,10 @@ struct qr2_implementation_s
 
 	gsi_u8 backendoptions; // received from server inside challenge packet 
 	struct qr2_ipverify_info_s ipverify[QR2_IPVERIFY_ARRAY_SIZE];
+	qr2_clientconnectedcallback_t cc_callback;
+//#if defined(QR2_IP_FILTER)
+	qr2_denyqr2responsetoipcallback_t denyresp2_ip_callback;
+//#endif //#if defined(QR2_IP_FILTER)
 };
 
 // These need to be defined, even in GSI_UNICODE MODE

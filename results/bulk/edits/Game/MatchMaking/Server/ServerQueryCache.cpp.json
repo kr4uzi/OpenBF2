@@ -1,0 +1,9 @@
+{
+  "edits": [
+    {
+      "new": "IServerQueryCache::~IServerQueryCache()\n{\n}\n\nServerQueryCache::~ServerQueryCache()\n{\n}\n",
+      "old": "ServerQueryCache::~ServerQueryCache()\n{\n}\n"
+    }
+  ],
+  "version": 1
+}

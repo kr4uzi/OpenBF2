@@ -7,6 +7,18 @@
     {
       "new": "int SimpleDeviationCompTemplate::release()\n{\n    int remaining = m_simpleRefCount; --remaining; m_simpleRefCount = remaining;\n",
       "old": "int SimpleDeviationCompTemplate::release()\n{\n    const int remaining = --m_simpleRefCount;\n"
+    },
+    {
+      "new": "        const float sub = m_simpleTemplate->getFireDevSub();\n        m_fireDeviation = m_fireDeviation - sub;\n",
+      "old": "        m_fireDeviation -= m_simpleTemplate->getFireDevSub();\n"
+    },
+    {
+      "new": "    return m_simpleTemplate->getMinDev() + m_simpleTemplate->getFireDevMax();\n",
+      "old": "    return m_simpleTemplate->getFireDevMax() + m_simpleTemplate->getMinDev();\n"
+    },
+    {
+      "new": "    if (classId == CID_SimpleDeviationCompTemplate)\n        return this;\n    return classId == CID_DeviationCompTemplate ? this : 0;\n",
+      "old": "    if (classId == CID_SimpleDeviationCompTemplate || classId == CID_DeviationCompTemplate)\n        return this;\n    return 0;\n"
     }
   ],
   "version": 1

@@ -3,6 +3,10 @@
     {
       "new": "    int left = m_refCount; --left; m_refCount = left;\n",
       "old": "    const int left = --m_refCount;\n"
+    },
+    {
+      "new": "    *lo = index;\n    *hi = index;\n    for (unsigned int i = 1; i < static_cast<unsigned int>(m_count); ++i)\n    {\n        index = (static_cast<unsigned int>(m_tail) + i) & 3;\n        *hi = index;\n        if (m_records[index].time >= time)\n            return true;\n        *lo = index;\n    }\n    return false;\n}\n",
+      "old": "    *lo = index;\n    *hi = index;\n    if (static_cast<unsigned int>(m_count) <= 1)\n        return false;\n\n    unsigned int i = 1;\n    for (;;)\n    {\n        index = (static_cast<unsigned int>(m_tail) + i) & 3;\n        *hi = index;\n        if (m_records[index].time >= time)\n            return true;\n        ++i;\n        *lo = index;\n        if (i >= static_cast<unsigned int>(m_count))\n            return false;\n    }\n}\n"
     }
   ],
   "version": 1

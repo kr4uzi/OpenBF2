@@ -36,10 +36,10 @@ public:
      
     virtual void overRideTimeToLive(bool enabled) { m_overrideTimeToLive = enabled; }
     virtual void togglePause();
-    virtual const Mat4& getTransform();
-    virtual const Vec3* getVelocity();
     virtual void addNumEmittersPlaying();
     virtual void decNumEmittersPlaying();
+    virtual const Mat4& getTransform();
+    virtual const Vec3* getVelocity();
      
     virtual IObject* getObject() const { return const_cast<EffectBundle*>(this); }
 

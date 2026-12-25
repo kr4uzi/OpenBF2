@@ -233,7 +233,7 @@ WeaponHudCompTemplate::WeaponHudCompTemplate()
     m_hudInfo.overheatSound = "";
 }
 
-WeaponHudCompTemplate::~WeaponHudCompTemplate() /* RECON: different 33:21399 33:50486 33:60043 */ {}
+WeaponHudCompTemplate::~WeaponHudCompTemplate() {}
 void WeaponHudCompTemplate::addRef() { ++m_refCount; }
 int WeaponHudCompTemplate::getRef() { return m_refCount; }
 int WeaponHudCompTemplate::release()

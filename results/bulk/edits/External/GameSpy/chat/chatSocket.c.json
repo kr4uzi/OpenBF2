@@ -35,6 +35,10 @@
     {
       "new": "\t\tciBufferClipFront(&sock->outputQueue, rcode);\n\t}\n}\n\n/*\n** Read any data waiting on the socket\n** into the input queue.\n*/\nstatic void ciSocketThinkRecv(ciSocket * sock)\n",
       "old": "\t\tciBufferClipFront(&sock->outputQueue, rcode);\n\t}\n}\n\nstatic void ciSocketThinkRecv(ciSocket * sock)\n"
+    },
+    {
+      "new": "#line 523\nCHATBool ciSocketSendf(ciSocket * sock,\n",
+      "old": "#line 519\nCHATBool ciSocketSendf(ciSocket * sock,\n"
     }
   ],
   "version": 1

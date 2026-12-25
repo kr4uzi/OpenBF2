@@ -318,7 +318,7 @@ bool OverheadCamera::requestNewPosition(const Vec3& pos)
 }
 
 float OverheadCamera::getMaxSpeed() const
-/* RECON: different 33:63589 */ { return m_speedScale * static_cast<const OverheadCameraTemplate*>(m_template)->m_speed; }
+{ return static_cast<const OverheadCameraTemplate*>(m_template)->m_speed * m_speedScale; }
 #if DEDICATED && !defined(_MSC_VER)
 float OverheadCamera::getMaxSpeedExtended() const
 /* RECON: unverified */ {
@@ -360,7 +360,7 @@ int  OverheadCamera::getPcoId() { return 0; }
 void OverheadCamera::handleExplosion(float) {}
 float OverheadCamera::getShakeFactor() const { return 0.0f; }
 bool OverheadCamera::getIsUnderwater() const { return false; }
-float OverheadCamera::getNormalizedUnderwaterTime() const /* RECON: different 33:31894 */ { return 0.0f; }
+float OverheadCamera::getNormalizedUnderwaterTime() const { return 1.0f; }
 float OverheadCamera::getActiveFOV() const
 {
     const OverheadCameraTemplate* t = static_cast<const OverheadCameraTemplate*>(m_template);

@@ -30,7 +30,7 @@ public:
     IPhysicsNodeManager() /* RECON: unverified */ {}
      
      
-    virtual ~IPhysicsNodeManager() /* RECON: unverified */ {}
+    virtual ~IPhysicsNodeManager();
 
     virtual std::list<IPhysicsNode*>& getPhysicsNodeList()          = 0;    
     virtual void addPhysicsNode(IPhysicsNode* node)                 = 0;    

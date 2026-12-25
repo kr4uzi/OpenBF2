@@ -3,6 +3,18 @@
     {
       "new": "    int remaining = m_refCount; --remaining; m_refCount = remaining;\n",
       "old": "    const int remaining = --m_refCount;\n"
+    },
+    {
+      "new": "float SeekClosestTargetCompTemplate::getMaxAngleLock() const\n{\n    return m_maxAngleLock * 57.2957763671875f;\n}\n\nvoid SeekClosestTargetCompTemplate::setMaxAngleLock(float degrees)\n",
+      "old": "void SeekClosestTargetCompTemplate::setMaxAngleLock(float degrees)\n"
+    },
+    {
+      "new": "float* const g_ignoreFriendlyTimer = Vars::getFloat(\"ignoreFriendlyTimer\", 1.0f);\n",
+      "old": "namespace {\n\n \n \nfloat* const g_ignoreFriendlyTimer = Vars::getFloat(\"ignoreFriendlyTimer\", 1.0f);\n\n}  \n"
+    },
+    {
+      "new": "    if (!m_targetObject.get())\n        return -1;\n    return static_cast<TargetObject*>(m_targetObject.get())->getTargetObjectId();\n",
+      "old": "    TargetObject* const target = static_cast<TargetObject*>(m_targetObject.get());\n    return target ? target->getTargetObjectId() : -1;\n"
     }
   ],
   "version": 1

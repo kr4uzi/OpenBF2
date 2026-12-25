@@ -22,7 +22,7 @@ namespace hfe {
 namespace world {
 
 IWeaponZoomComp::~IWeaponZoomComp()
-/* RECON: different 33:29051 33:53604 */ {
+/* RECON: unverified */ {
 }
 
  

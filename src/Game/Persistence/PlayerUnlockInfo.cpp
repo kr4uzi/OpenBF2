@@ -5,7 +5,7 @@
 #include <cstdlib>
 namespace dice { namespace hfe {
 PlayerUnlockInfo::PlayerUnlockInfo() : m_refCount(1) {}
-PlayerUnlockInfo::~PlayerUnlockInfo() /* RECON: different 33:13384 33:32556 33:65774 */ {}
+PlayerUnlockInfo::~PlayerUnlockInfo() {}
 IBase* PlayerUnlockInfo::create(unsigned int iid, IBase* outer)
 {
     if (outer) return 0;
@@ -64,7 +64,9 @@ void PlayerUnlockInfo::onGetComplete(const std::string& response)
 /* RECON: different 33:38851 */ {
     HTTPRequest::onGetComplete(response);
     const std::string text(response);
-    int metadata[2] = {};
+    int metadata[2];
+    metadata[1] = 0;
+    metadata[0] = 0;
     m_parser.parse(text, KeyParser::Search, metadata);
     setVersion(static_cast<float>(metadata[0]));
     setRanked(metadata[1] != 0);
@@ -77,13 +79,14 @@ void PlayerUnlockInfo::onGetComplete(const std::string& response)
             Item item;
             for (unsigned int j = 0; j < map->getNumKeys(); ++j)
             {
-                switch (j)
-                {
-                case 0: item.id = std::atoi(map->getKey(0)->value.c_str()); break;
-                case 1: item.kit = std::atoi(map->getKey(1)->value.c_str()); break;
-                case 2: item.name = map->getKey(2)->value; break;
-                case 3: item.description = map->getKey(3)->value; break;
-                }
+                if (j == 0)
+                    item.id = std::atoi(map->getKey(0)->value.c_str());
+                else if (j == 1)
+                    item.kit = std::atoi(map->getKey(1)->value.c_str());
+                else if (j == 2)
+                    item.name = map->getKey(2)->value;
+                else if (j == 3)
+                    item.description = map->getKey(3)->value;
             }
             m_items.push_back(item);
         }

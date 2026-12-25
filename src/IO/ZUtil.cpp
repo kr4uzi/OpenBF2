@@ -33,11 +33,11 @@ ZReader::~ZReader()
  
  
 bool ZReader::open(IStream* stream)
-/* RECON: different 33:22791 */ {
+{
     close();
     if (!stream)
         return false;
-    if (inflateInit(m_zstream) != Z_OK)
+    if (inflateInit_(m_zstream, "1.2.3.3", sizeof(z_stream)) != Z_OK)
         return false;
     m_zstream->next_in = m_buffer;
     m_zstream->avail_in = 0;
@@ -80,18 +80,16 @@ unsigned int ZReader::read(void* buffer, unsigned int size)
         return 0;
     m_zstream->next_out = static_cast<Bytef*>(buffer);
     m_zstream->avail_out = size;
-    if (m_zstream->avail_out) {
-        for (;;) {
-            if (!m_zstream->avail_in && !m_inputExhausted)
-                m_inputExhausted = fill_zinput();
-            const int result = inflate(m_zstream, Z_NO_FLUSH);
-            if (result == Z_STREAM_END)
-                m_eof = true;
-            if (result != Z_OK || m_eof)
-                break;
-            if (!m_zstream->avail_out)
-                break;
-        }
+    while (m_zstream->avail_out) {
+        if (!m_zstream->avail_in && !m_inputExhausted)
+            m_inputExhausted = fill_zinput();
+        const int result = inflate(m_zstream, Z_NO_FLUSH);
+        if (result == Z_STREAM_END)
+            m_eof = true;
+        else if (result != Z_OK)
+            break;
+        if (m_eof)
+            break;
     }
     return static_cast<unsigned int>(m_zstream->next_out - static_cast<Bytef*>(buffer));
 }
@@ -124,11 +122,11 @@ ZWriter::~ZWriter()
  
  
 bool ZWriter::open(IStream* stream)
-/* RECON: different 33:49735 */ {
+{
     close();
     if (!stream)
         return false;
-    if (deflateInit(m_zstream, 3) != Z_OK)
+    if (deflateInit_(m_zstream, 3, "1.2.3.3", sizeof(z_stream)) != Z_OK)
         return false;
     m_stream = stream;
     stream->addRef();
@@ -180,12 +178,13 @@ unsigned int ZWriter::write(const void* buffer, unsigned int size)
  
 void ZWriter::flushData()
 /* RECON: different 33:64414 */ {
-    for (;;) {
+    int result;
+    do {
         m_zstream->avail_in = 0;
         m_zstream->next_in = m_buffer;
         m_zstream->avail_out = m_bufferSize;
         m_zstream->next_out = m_buffer;
-        const int result = deflate(m_zstream, Z_FINISH);
+        result = deflate(m_zstream, Z_FINISH);
         if (result == Z_BUF_ERROR) {
             Debug(DEBUGTYPE_6, "IO/ZUtil.cpp", 196, "") << "zlib buffer error, compression failed";
             return;
@@ -195,11 +194,8 @@ void ZWriter::flushData()
             return;
         }
         m_stream->write(m_buffer, m_bufferSize - m_zstream->avail_out);
-        if (result == Z_STREAM_END) {
-            deflateEnd(m_zstream);
-            return;
-        }
-    }
+    } while (result != Z_STREAM_END);
+    deflateEnd(m_zstream);
 }
 
 } } }

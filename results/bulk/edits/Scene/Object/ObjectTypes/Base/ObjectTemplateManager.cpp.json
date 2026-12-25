@@ -1,0 +1,33 @@
+{
+  "edits": [
+    {
+      "new": "bool ObjectTemplateManager::deleteTemplate(const std::string& name)\n{\n    deleteTemplate(getTemplate(name));\n}\n",
+      "old": "bool ObjectTemplateManager::deleteTemplate(const std::string& name)\n{\n    return deleteTemplate(getTemplate(name));\n}\n"
+    },
+    {
+      "new": "",
+      "old": "const std::string& ObjectTemplateManager::getWorkingFolderAndFile(\n    const std::string& templateName) const\n{\n    static const std::string emptyString;\n\n    IObjectTemplate* temp = getTemplate(templateName);         \n    if (!temp)\n        return emptyString;\n\n    typedef std::map<unsigned int, std::string>::const_iterator Iter;\n    Iter it = m_workingFolders.find(temp->getId());\n    if (it == m_workingFolders.end())\n        return emptyString;\n    return it->second;\n}\n"
+    },
+    {
+      "new": "const std::string& ObjectTemplateManager::getWorkingFolderAndFile(\n    const std::string& templateName) const\n{\n    static const std::string emptyString;\n\n    IObjectTemplate* temp = getTemplate(templateName);\n    if (!temp)\n        return emptyString;\n\n    typedef std::map<unsigned int, std::string>::const_iterator Iter;\n    Iter it = m_workingFolders.find(temp->getId());\n    if (it == m_workingFolders.end())\n        return emptyString;\n    return it->second;\n}\n\nconst std::string& ObjectTemplateManager::getClassNameFromTemplateClassID(unsigned int classId) const\n{\n",
+      "old": "const std::string& ObjectTemplateManager::getClassNameFromTemplateClassID(unsigned int classId) const\n{\n"
+    },
+    {
+      "new": "    Iter it = m_tempClasses.find(classId);\n    if (it != m_tempClasses.end())\n        return it->second;\n    return noClass;\n",
+      "old": "    Iter it = m_tempClasses.find(classId);\n    if (it == m_tempClasses.end())\n        return noClass;\n    return it->second;\n"
+    },
+    {
+      "new": "    IObjectTemplate* t = getTemplate(name);\n    if (!t)\n        return 0;\n    if (t->getClassID() == classId)\n        return t;\n    return 0;\n",
+      "old": "    IObjectTemplate* t = getTemplate(name);                          \n    if (!t)\n        return 0;\n    if (asObjectTemplate(t)->getClassID() != classId)    \n        return 0;\n    return t;\n"
+    },
+    {
+      "new": "    IObjectTemplate* t = getTemplate(name);\n    if (t && t->getClassID() != classId)\n        t = 0;\n    return t;\n",
+      "old": "    IObjectTemplate* t = getTemplate(name);\n    if (!t)\n        return 0;\n    if (t->getClassID() == classId)\n        return t;\n    return 0;\n"
+    },
+    {
+      "new": "    IObjectTemplate* t = getTemplate(name);\n    if (t && t->getClassID() == classId)\n        return t;\n    return 0;\n",
+      "old": "    IObjectTemplate* t = getTemplate(name);\n    if (t && t->getClassID() != classId)\n        t = 0;\n    return t;\n"
+    }
+  ],
+  "version": 1
+}

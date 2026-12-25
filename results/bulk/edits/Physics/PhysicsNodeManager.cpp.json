@@ -3,6 +3,10 @@
     {
       "new": "    int count = m_refCount; --count; m_refCount = count;\n",
       "old": "    int count = --m_refCount;\n"
+    },
+    {
+      "new": "IPhysicsNodeManager::~IPhysicsNodeManager()\n{\n}\n\nPhysicsNodeManager::PhysicsNodeManager()\n",
+      "old": " \n \nPhysicsNodeManager::PhysicsNodeManager()\n"
     }
   ],
   "version": 1

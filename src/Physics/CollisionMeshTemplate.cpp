@@ -54,17 +54,13 @@ std::vector<const BspNode::Face*> CollisionMeshTemplate::m_temporaryFaces;
  
  
  
-std::vector<Vec3> collisionTestedFaces;
 std::vector<Vec3> collisionIntersectFaces;
+std::vector<Vec3> testedFaces;
 
  
 CollisionMeshTemplate::CollisionMeshTemplate()
-/* RECON: different 33:32612 33:41091 */ {
-     
-    m_field10 = 0;
-    m_materialIndex = 0;
-    m_materialCount = 0;
-    m_field1C = 0;
+    : m_field10(0), m_materialIndex(0), m_materialCount(0), m_field1C(0)
+{
     m_ownerTemplate = 0;
     m_loaded = 0;
     m_loadRequested = 0;
@@ -861,13 +857,13 @@ void CollisionMeshTemplate::destroyDebugMeshes(bool)
             CollisionLod* const data = getValidLod(static_cast<int>(geom), static_cast<int>(lod));
             if (data->debugMesh)
             {
-                releaseCollisionDebugGeometry(data->debugMesh);
+                reinterpret_cast<IBase*>(data->debugMesh)->release();
                 data->debugMesh = 0;
                 if (data->dwordB0)
-                    releaseCollisionDebugGeometry(data->dwordB0);
+                    reinterpret_cast<IBase*>(data->dwordB0)->release();
                 data->dwordB0 = 0;
                 if (data->dwordB4)
-                    releaseCollisionDebugGeometry(data->dwordB4);
+                    reinterpret_cast<IBase*>(data->dwordB4)->release();
                 data->dwordB4 = 0;
             }
         }
@@ -999,9 +995,8 @@ unsigned int CollisionMeshTemplate::getVertexCount(int geom, int lod) const
     return static_cast<unsigned int>(getValidLod(geom, lod)->vertices.size());
 }
 const Vec3* CollisionMeshTemplate::getVertexVector(int geom, int lod) const
-/* RECON: different 33:67136 */ {
-    const CollisionLod* l = getValidLod(geom, lod);
-    return l->vertices.empty() ? 0 : &l->vertices[0];
+{
+    return &getValidLod(geom, lod)->vertices[0];
 }
  
 int CollisionMeshTemplate::getMaterialForVertex(int geom, int lod, int vertex) const
@@ -1015,9 +1010,8 @@ int CollisionMeshTemplate::getFaceCount(int geom, int lod) const
     return static_cast<int>(getValidLod(geom, lod)->faces.size());
 }
 const CollisionFace* CollisionMeshTemplate::getFaceVector(int geom, int lod) const
-/* RECON: different 33:16530 */ {
-    const CollisionLod* l = getValidLod(geom, lod);
-    return l->faces.empty() ? 0 : &l->faces[0];
+{
+    return &getValidLod(geom, lod)->faces[0];
 }
  
 float CollisionMeshTemplate::getBoundingRadius(int geom, int lod) const
@@ -1036,20 +1030,23 @@ int CollisionMeshTemplate::getEdgeIndexVectorSize(int geom, int lod) const
     return static_cast<int>(getValidLod(geom, lod)->edgeIndices.size());
 }
 const unsigned short* CollisionMeshTemplate::getEdgeIndexVector(int geom, int lod) const
-/* RECON: different 33:20432 */ {
-    const CollisionLod* l = getValidLod(geom, lod);
-    return l->edgeIndices.empty() ? 0 : &l->edgeIndices[0];
+{
+    return &getValidLod(geom, lod)->edgeIndices[0];
 }
  
 const CollisionLod* CollisionMeshTemplate::getValidLodRaw(int geom, int lod) const
-/* RECON: different 33:27798 */ {
+{
     const CollisionGeom& g = m_lods[geom];
-    return (lod >= 0 && static_cast<unsigned int>(lod) < g.lods.size()) ? g.lods[lod] : 0;
+    if (lod < 0 || lod >= static_cast<int>(g.lods.size()))
+        return 0;
+    return g.lods[lod];
 }
 CollisionLod* CollisionMeshTemplate::getValidLodRaw(int geom, int lod)
-/* RECON: different 33:45429 */ {
+{
     CollisionGeom& g = m_lods[geom];
-    return (lod >= 0 && static_cast<unsigned int>(lod) < g.lods.size()) ? g.lods[lod] : 0;
+    if (lod < 0 || lod >= static_cast<int>(g.lods.size()))
+        return 0;
+    return g.lods[lod];
 }
  
  
@@ -1118,12 +1115,12 @@ bool CollisionMeshTemplate::sameInstance(int geomA, int lodA, int geomB, int lod
  
 bool CollisionMeshTemplate::getAdjacentCollisionFaceIndices(int geom, int lod, unsigned int face,
         BaseVector3<unsigned short, VectorTraits3<unsigned short> >& out) const
-/* RECON: different 33:43097 */ {
+{
     const CollisionLod* l = getValidLod(geom, lod);
     if (!l->faceAdjacency)
         return false;
     unsigned short* o = reinterpret_cast<unsigned short*>(&out);
-    for (int i = 0; i < 3; ++i)
+    for (unsigned int i = 0; i < 3; ++i)
         o[i] = l->faceAdjacency[3 * face + i];
     return true;
 }

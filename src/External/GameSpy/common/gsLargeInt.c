@@ -860,14 +860,13 @@ static gsi_bool gsiLargeIntKMult(const l_word *data1, const l_word *data2, l_wor
 ///////////////////////////////////////////////////////////////////////////////
 gsi_bool gsLargeIntSquareMod(const gsLargeInt_t *lint, const gsLargeInt_t *mod, gsLargeInt_t *dest)
 /* RECON: different 33:10653 */ {
+	int len = (int)lint->mLength; // signed version
 	int i = 0;
 	int k = 0;
-	int len = (int)lint->mLength; // signed version
 	l_dword carry = 0;
 	int oldShiftBit = 0;
 	int newShiftBit = 0;
 	gsi_bool result = gsi_false;
-	unsigned int mask = (unsigned int)1<<(GS_LARGEINT_DIGIT_SIZE_BITS-1);
 
 	l_word squareSums[GS_LARGEINT_MAX_DIGITS*2];   // temp dest for square sums
 	l_word otherSums[GS_LARGEINT_MAX_DIGITS*2];    // temp dest for other sums
@@ -900,7 +899,7 @@ gsi_bool gsLargeIntSquareMod(const gsLargeInt_t *lint, const gsLargeInt_t *mod, 
 	// Multiply by 2 (because each internal pair appears twice)
 	for (i=0; i < (2*len); i++)
 	{
-		newShiftBit = (otherSums[i] & mask)==mask?1:0; // calc next carry 1 or 0
+		newShiftBit = (int)(otherSums[i] >> (GS_LARGEINT_DIGIT_SIZE_BITS-1)); // calc next carry 1 or 0
 		otherSums[i] = (l_word)((otherSums[i] << 1) + oldShiftBit); // do the shift
 		oldShiftBit = newShiftBit;
 	}
@@ -914,8 +913,8 @@ gsi_bool gsLargeIntSquareMod(const gsLargeInt_t *lint, const gsLargeInt_t *mod, 
 		squareSums[i*2] = (l_word)carry;
 		squareSums[i*2+1] = (l_word)(carry >> GS_LARGEINT_DIGIT_SIZE_BITS);
 	}
-	squareLen = (l_word)(2*len);
-	otherLen = (l_word)(2*len); 
+	squareLen = (l_word)len*2;
+	otherLen = (l_word)len*2;
 
 	// Add the two together
 	result = gsiLargeIntAdd(otherSums, otherLen, squareSums, squareLen, squareSums, &squareLen, GS_LARGEINT_MAX_DIGITS*2);
@@ -1696,7 +1695,7 @@ gsi_bool gsiLargeIntInverseMod(const gsLargeInt_t *mod, l_word *dest)
 	for (i = 2; i <= GS_LARGEINT_DIGIT_SIZE_BITS; i++)
 	{
 		check = (l_dword)mod->mData[0] * (l_dword)y;
-		if (x < (check & ((x<<1)-1)))
+		if ((check & ((x<<1)-1)) > x)
 			y += x;
 		x = x << 1;
 	}

@@ -22,6 +22,11 @@
 
 #include <string>
 
+namespace {
+void expandPath(std::string path, const std::string& base, std::string* out,
+                dice::hfe::io::IFileSystem* fileSys);
+}
+
 namespace dice {
 namespace hfe {
 
@@ -43,10 +48,19 @@ const wchar_t* FileManager::createMiniDumpDirectory()
  
 std::ostream& operator<<(std::ostream& out, FileResolveMode mode)
 /* RECON: different 33:43374 */ {
-    if (mode == FRM_Any)
-        out << "FRM_Any";
-    else if (mode == FRM_ArchivesOnly)
-        out << "FRM_ArchivesOnly";
+    const char* name;
+    switch (mode)
+    {
+    case FRM_ArchivesOnly:
+        name = "FRM_ArchivesOnly";
+        break;
+    case FRM_Any:
+        name = "FRM_Any";
+        break;
+    default:
+        return out;
+    }
+    out << name;
     return out;
 }
 
@@ -82,6 +96,10 @@ bool FileManager::findMergeDir(const std::string& path, std::string& remainder,
  
 static const char* const kRootOverloadReplacement = "";
 
+}
+}
+}
+
  
  
 namespace {
@@ -91,6 +109,9 @@ namespace {
 
  
  
+using namespace dice::hfe;
+using namespace dice::hfe::io;
+
 void expandPath(std::string path, const std::string& base, std::string* out,
                 IFileSystem* fileSys)
 /* RECON: unverified */ {
@@ -164,6 +185,10 @@ inline void goUpInExpandedPath(std::string& full) /* RECON: unverified */ { goUp
 }  
 
  
+namespace dice {
+namespace hfe {
+namespace io {
+
 void removeBf2ContentPart(std::string& path)
 /* RECON: different 33:10633 */ {
     const std::string::size_type p = getLowerCase(path).find("bf2/content/");
@@ -424,7 +449,7 @@ bool FileManager::removePathOverload(const std::string& from, const std::string&
  
 void FileManager::addPath(const std::string& path)
 /* RECON: different 33:39679 */ {
-    m_pathList.insert(m_pathList.begin(), getFixPath(path, '/'));
+    m_pathList.push_front(getFixPath(path, '/'));
 }
 
  
@@ -859,10 +884,8 @@ bool FileManager::compareFileTime(const std::string& a, const std::string& b)
     if (!getFileInfo(a, ia) || !getFileInfo(b, ib))
         return false;
 
-    const unsigned long long ta =
-        ((unsigned long long)ia.lastWriteTimeHigh << 32) | (unsigned int)ia.lastWriteTimeLow;
-    const unsigned long long tb =
-        ((unsigned long long)ib.lastWriteTimeHigh << 32) | (unsigned int)ib.lastWriteTimeLow;
+    const unsigned long long ta = *(const unsigned long long*)&ia.lastWriteTimeLow;
+    const unsigned long long tb = *(const unsigned long long*)&ib.lastWriteTimeLow;
     return ta >= tb;
 }
 
@@ -876,35 +899,39 @@ bool FileManager::getFullFileName(std::string&  )
 
  
 bool FileManager::deleteFile(const std::string& name)
-/* RECON: different 33:32713 */ {
+{
     std::string wp;
     getWritePath(name, wp);
-    return m_fileSystem->deleteFile(wp);
+    IFileSystem* fs = m_fileSystem;
+    return fs->deleteFile(wp);
 }
 
 bool FileManager::moveFile(const std::string& from, const std::string& to)
-/* RECON: different 33:28341 */ {
+{
     std::string wpFrom, wpTo;
     getWritePath(from, wpFrom);
     getWritePath(to,   wpTo);
-    return m_fileSystem->moveFile(wpFrom, wpTo);
+    IFileSystem* fs = m_fileSystem;
+    return fs->moveFile(wpFrom, wpTo);
 }
 
 bool FileManager::copyFile(const std::string& from, const std::string& to, bool overwrite)
-/* RECON: different 33:14787 */ {
+{
     std::string wpFrom, wpTo;
     getWritePath(from, wpFrom);
     getWritePath(to,   wpTo);
-    return m_fileSystem->copyFile(wpFrom, wpTo, overwrite);
+    IFileSystem* fs = m_fileSystem;
+    return fs->copyFile(wpFrom, wpTo, overwrite);
 }
 
 bool FileManager::writeFile(const std::string& name, const void* buffer, unsigned int size,
                             bool append)
-/* RECON: different 33:37881 */ {
+/* RECON: unverified 33:37881 */ {
     std::string wp;
     getWritePath(name, wp);
     loadStat->incLoadCounter(1);
-    return m_fileSystem->writeFile(wp, buffer, size, append);
+    IFileSystem* fs = m_fileSystem;
+    return fs->writeFile(wp, buffer, size, append);
 }
 
  
@@ -1126,8 +1153,8 @@ void FileManager::permitMountArchives(bool permit)
  
  
 bool FileManager::hasMountedArchives() const
-/* RECON: different 33:68189 */ {
-    return !m_archives.empty();             
+{
+    return m_archives.size() != 0;
 }
 
  

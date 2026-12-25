@@ -15,6 +15,22 @@
     {
       "new": "    return GPITrue;\n}\n\n#line 130\nGPIBool\ngpiValueForKey(\n",
       "old": "    return GPITrue;\n}\n\nGPIBool\ngpiValueForKey(\n"
+    },
+    {
+      "new": "\tchar c;\n\tchar * value;\n\tint len;\n\tint i;\n\n\t// Check for NULL.\n\t//////////////////\n\tassert(command != NULL);\n\tassert(key != NULL);\n",
+      "old": "\tchar c;\n\tchar * value;\n\tint len;\n\n\t// Check for NULL.\n\t//////////////////\n\tassert(command != NULL);\n\tassert(key != NULL);\n"
+    },
+    {
+      "new": "\tfor(i = 0 ; ((c = start[i]) != '\\0') && (c != delimiter) ; i++)\n\t\tlen = i + 1;\n\tif(i == 0)\n\t\tlen = 0;\n\n\t// Allocate the value.\n\t//////////////////////\n\tvalue = (char *)gsimalloc((unsigned int)i + 1);\n\tif(!value)\n\t\treturn NULL;\n\n\t// Copy in the value.\n\t/////////////////////\n\tmemcpy(value, start, (unsigned int)len);\n\tvalue[i] = '\\0';\n",
+      "old": "\tfor(len = 0 ; ((c = start[len]) != '\\0') && (c != delimiter) ; len++)  { };\n\n\t// Allocate the value.\n\t//////////////////////\n\tvalue = (char *)gsimalloc((unsigned int)len + 1);\n\tif(!value)\n\t\treturn NULL;\n\n\t// Copy in the value.\n\t/////////////////////\n\tmemcpy(value, start, (unsigned int)len);\n\tvalue[len] = '\\0';\n"
+    },
+    {
+      "new": "\t\tif(!gpiValueForKey(input, \"\\\\errmsg\\\\\", iconnection->errorString, GP_ERROR_STRING_LEN))\n",
+      "old": "\t\tif(!gpiValueForKey(input, \"\\\\errmsg\\\\\", iconnection->errorString, sizeof(iconnection->errorString)))\n"
+    },
+    {
+      "new": "\t// Find the key.\n\t////////////////\n\tstart = strstr(command, key);\n\tif(!start)\n\t\treturn GPIFalse;\n\n\t// Get to the start of the value.\n\t/////////////////////////////////\n\tstart += strlen(key);\n\n\t// Copy in the value.\n\t/////////////////////\n\tfor(i = 0 ; (i < (len - 1)) && ((c = start[i]) != '\\0') && (c != delimiter) ; i++)\n\t\tvalue[i] = c;\n\tvalue[i] = '\\0';\n\n\treturn GPITrue;\n}\n\nchar *\n",
+      "old": "\t// Find the key.\n\t////////////////\n\tstart = strstr(command, key);\n\tif(start == NULL)\n\t\treturn GPIFalse;\n\n\t// Get to the start of the value.\n\t/////////////////////////////////\n\tstart += strlen(key);\n\n\t// Copy in the value.\n\t/////////////////////\n\tlen--;\n\tfor(i = 0 ; (i < len) && ((c = start[i]) != '\\0') && (c != delimiter) ; i++)\n\t{\n\t\tvalue[i] = c;\n\t}\n\tvalue[i] = '\\0';\n\n\treturn GPITrue;\n}\n\nchar *\n"
     }
   ],
   "version": 1

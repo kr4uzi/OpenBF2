@@ -70,7 +70,7 @@ public:
 class PlainReportFormatter : public ReportFormatter
 {
 public:
-    PlainReportFormatter() : m_depth(0) /* RECON: unverified */ {}  
+    PlainReportFormatter() /* RECON: unverified */ { m_depth = 0; }
      
     virtual ~PlainReportFormatter() {}  
 
@@ -84,6 +84,7 @@ public:
         std::string indent;
         for (int i = 0; i < m_depth; ++i)
             indent.append("| ");
+        {
         const std::string row = formatString(
             "%-35s PF:%u {%3.4f ms/tick %3.2f c/tick} {%3.4f ms/f %3.2f c/f} %3.7f ms/call [%3.4f, %3.4f] guardTime %.1f ms %3.2f%% (%3.2f%%) MEM/f alloc %3.1f (%3.1f), calls %3.1f (%3.1f) ",
             info.name, info.pageFaults, info.timePerTick, info.callsPerTick,
@@ -93,6 +94,7 @@ public:
             info.allocationCalls, info.allocationCallIncrease);
         const std::string id = formatString("%-3d ", info.id);
         m_report << id << indent << row << std::endl;
+        }
         ++m_depth;
     }
 

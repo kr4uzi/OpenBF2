@@ -27,7 +27,7 @@ FileChangeManager::FileChangeManager()
  
  
 FileChangeManager::~FileChangeManager()
-/* RECON: different 33:19537 33:50491 33:59348 */ {
+{
     removeAll();
 }
 
@@ -102,7 +102,7 @@ float FileChangeManager::getDelayTime()
 
  
 void FileChangeManager::update()
-/* RECON: different 33:58367 */ {
+/* RECON: unverified 33:58367 */ {
     if (!m_enable)
         return;
 
@@ -110,13 +110,12 @@ void FileChangeManager::update()
 
     for (std::vector<DirChange>::iterator it = m_dirChanges.begin(); it != m_dirChanges.end(); ++it)
     {
-         
-        if (now <= it->time + m_delayTime)
-            continue;
-
-        processChange(it->dir);
-        m_dirChanges.erase(it);
-        return;
+        if (now > it->time + m_delayTime)
+        {
+            processChange(it->dir);
+            m_dirChanges.erase(it);
+            return;
+        }
     }
 }
 
@@ -316,13 +315,13 @@ bool FileChangeManager::addPath(const std::string& path)
 
  
 long long FileChangeManager::getFileTime(const std::string& name)
-/* RECON: different 33:49959 */ {
+/* RECON: unverified 33:49959 */ {
     FileInfo info;
 
-    if (!fileManager->getFileInfo(name, info))
-        return 0;
+    if (fileManager->getFileInfo(name, info))
+        return *(long long*)&info.lastWriteTimeLow;
 
-    return (long long)info.lastWriteTimeLow | ((long long)info.lastWriteTimeHigh << 32);
+    return 0;
 }
 
  

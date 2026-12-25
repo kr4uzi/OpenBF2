@@ -1,0 +1,9 @@
+{
+  "edits": [
+    {
+      "new": "    const std::string& getActiveAnimationFile() const;\n",
+      "old": "    const std::string& getActiveAnimationFile();\n"
+    }
+  ],
+  "version": 1
+}

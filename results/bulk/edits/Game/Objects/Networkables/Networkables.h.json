@@ -55,6 +55,10 @@
     {
       "new": "    Record* getUpdateAndMarkUsed(unsigned int slot);\n      volatile int     m_refCount;\n",
       "old": "    Record* getUpdateAndMarkUsed(unsigned int slot);\n      int     m_refCount;\n"
+    },
+    {
+      "new": "          char  _pad21[3];\n\n          Record() : time(0.0f), byte04(false) {}\n    };\n",
+      "old": "          char  _pad21[3];\n    };\n"
     }
   ],
   "version": 1

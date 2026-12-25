@@ -1,0 +1,17 @@
+{
+  "edits": [
+    {
+      "new": "    : m_agents(1)\n",
+      "old": "    : m_agents(1, static_cast<AgentData*>(0))        \n"
+    },
+    {
+      "new": "namespace dice {\nnamespace hfe {\nnamespace io {\n\nnamespace {\n\nclass PacketFilterLock\n{\npublic:\n    explicit PacketFilterLock(Mutex& mutex) : m_mutex(&mutex) { m_mutex->lock(); }\n    ~PacketFilterLock() { m_mutex->unlock(); }\n\nprivate:\n    Mutex* m_mutex;\n};\n\n}\n\n \nFilteringAgent::~FilteringAgent()\n",
+      "old": "namespace dice {\nnamespace hfe {\nnamespace io {\n\n \nFilteringAgent::~FilteringAgent()\n"
+    },
+    {
+      "new": "    PacketFilterLock lock(m_processMutex);\n\n    AgentData* const d = m_agents[type];                 \n    if (d)\n        d->bufferPacket(data, size, name);\n}\n",
+      "old": "    m_processMutex.lock();\n\n    AgentData* const d = m_agents[type];                 \n    if (d)\n        d->bufferPacket(data, size, name);\n\n    m_processMutex.unlock();\n}\n"
+    }
+  ],
+  "version": 1
+}

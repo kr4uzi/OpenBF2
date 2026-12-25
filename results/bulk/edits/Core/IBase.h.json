@@ -1,0 +1,9 @@
+{
+  "edits": [
+    {
+      "new": "};\n",
+      "old": "protected:\n     \n     \n     \n     \n    ~IBase() {}\n};\n"
+    }
+  ],
+  "version": 1
+}

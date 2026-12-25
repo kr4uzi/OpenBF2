@@ -84,6 +84,12 @@
       "option_set": "cpp",
       "source": "src/Game/Main/BF2Console.cpp"
     },
+    "33:10349": {
+      "kind": "source",
+      "name": "BFConsole.cpp",
+      "option_set": "cpp",
+      "source": "src/AI/AIInterface/Module/BFConsole.cpp"
+    },
     "33:1041": {
       "kind": "source",
       "name": "BF2EngineSetup.cpp",
@@ -101,6 +107,12 @@
       "name": "BF2Log.cpp",
       "option_set": "cpp",
       "source": "src/Game/Main/BF2Log.cpp"
+    },
+    "33:1068": {
+      "kind": "source",
+      "name": "BF2Window.cpp",
+      "option_set": "cpp",
+      "source": "src/Game/Main/BF2Window.cpp"
     },
     "33:1069": {
       "kind": "source",
@@ -477,6 +489,12 @@
       "name": "SimpleObject.cpp",
       "option_set": "cpp",
       "source": "src/Game/Objects/Base/SimpleObject.cpp"
+    },
+    "33:1844": {
+      "kind": "source",
+      "name": "SimpleObjectTemplate.cpp",
+      "option_set": "cpp",
+      "source": "src/Game/Objects/Base/SimpleObjectTemplate.cpp"
     },
     "33:185": {
       "kind": "source",
@@ -940,6 +958,12 @@
       "option_set": "cpp",
       "source": "src/Game/Objects/Game/StickyProjectileManager.cpp"
     },
+    "33:2497": {
+      "kind": "source",
+      "name": "DefaultCollisionComp.cpp",
+      "option_set": "cpp",
+      "source": "src/Game/Objects/Projectiles/CollisionComponents/DefaultCollisionComp.cpp"
+    },
     "33:2506": {
       "kind": "source",
       "name": "ReplenishCollisionComp.cpp",
@@ -1162,6 +1186,12 @@
       "option_set": "cpp",
       "source": "src/Game/Persistence/GSServerSideNameValidation.cpp"
     },
+    "33:2868": {
+      "kind": "source",
+      "name": "HTTPRequest.cpp",
+      "option_set": "cpp",
+      "source": "src/Game/Persistence/HTTPRequest.cpp"
+    },
     "33:2874": {
       "kind": "source",
       "name": "KeyParser.cpp",
@@ -1197,6 +1227,12 @@
       "name": "PlayerStats.cpp",
       "option_set": "cpp",
       "source": "src/Game/Persistence/PlayerStats.cpp"
+    },
+    "33:2896": {
+      "kind": "source",
+      "name": "PlayerStatsManager.cpp",
+      "option_set": "cpp",
+      "source": "src/Game/Persistence/PlayerStatsManager.cpp"
     },
     "33:2902": {
       "kind": "source",
@@ -1240,6 +1276,12 @@
       "option_set": "cpp",
       "source": "src/Game/SingletonServer.cpp"
     },
+    "33:2972": {
+      "kind": "source",
+      "name": "BinTreeCuller.cpp",
+      "option_set": "cpp",
+      "source": "src/Scene/Object/BinTreeCuller.cpp"
+    },
     "33:2983": {
       "kind": "source",
       "name": "FrequencyManager.cpp",
@@ -1275,6 +1317,12 @@
       "name": "GrapplingHookContainerUpdateEvent.cpp",
       "option_set": "cpp",
       "source": "src/Game/GameEvents/GrapplingHookContainerUpdateEvent.cpp"
+    },
+    "33:3032": {
+      "kind": "source",
+      "name": "ObjectPriorityCalculator.cpp",
+      "option_set": "cpp",
+      "source": "src/Scene/Object/ObjectPriorityCalculator.cpp"
     },
     "33:3044": {
       "kind": "source",
@@ -1323,6 +1371,12 @@
       "name": "IProjectileObject.cpp",
       "option_set": "cpp",
       "source": "src/Game/Objects/Projectiles/IProjectileObject.cpp"
+    },
+    "33:3126": {
+      "kind": "source",
+      "name": "ObjectTemplateAdm.cpp",
+      "option_set": "cpp",
+      "source": "src/Scene/Object/ToolObject/ObjectTemplateAdm.cpp"
     },
     "33:3142": {
       "kind": "source",
@@ -1396,6 +1450,12 @@
       "option_set": "cpp",
       "source": "src/Animation/BoneAnimation/Ik2bSolver/AwPoint.cpp"
     },
+    "33:3307": {
+      "kind": "source",
+      "name": "AwQuaternion.cpp",
+      "option_set": "cpp",
+      "source": "src/Animation/BoneAnimation/Ik2bSolver/AwQuaternion.cpp"
+    },
     "33:3314": {
       "kind": "source",
       "name": "AwVector.cpp",
@@ -1413,6 +1473,12 @@
       "name": "BasicPhysicsSystem.cpp",
       "option_set": "cpp",
       "source": "src/Physics/BasicPhysicsSystem.cpp"
+    },
+    "33:3374": {
+      "kind": "source",
+      "name": "PhysicsNode.cpp",
+      "option_set": "cpp",
+      "source": "src/Physics/PhysicsNode.cpp"
     },
     "33:34": {
       "input": "/usr/lib/gcc-lib/i486-linux-gnu/3.3.6/crtbegin.o",
@@ -1534,6 +1600,12 @@
       "name": "Intersect.cpp",
       "option_set": "cpp",
       "source": "src/Math/Intersect.cpp"
+    },
+    "33:3809": {
+      "kind": "source",
+      "name": "Mat3.cpp",
+      "option_set": "cpp",
+      "source": "src/Math/Mat3.cpp"
     },
     "33:3825": {
       "kind": "source",
@@ -1739,6 +1811,12 @@
       "option_set": "cpp",
       "source": "src/AI/AIInterface/BFKnowledge/BFGameEffector.cpp"
     },
+    "33:4190": {
+      "kind": "source",
+      "name": "BFObjectEnvironment.cpp",
+      "option_set": "cpp",
+      "source": "src/AI/AIInterface/BFKnowledge/BFObjectEnvironment.cpp"
+    },
     "33:4200": {
       "kind": "source",
       "name": "BFPhysics.cpp",
@@ -1750,6 +1828,12 @@
       "name": "BFRadioComm.cpp",
       "option_set": "cpp",
       "source": "src/AI/AIInterface/BFKnowledge/BFRadioComm.cpp"
+    },
+    "33:422": {
+      "kind": "source",
+      "name": "RankEvent.cpp",
+      "option_set": "cpp",
+      "source": "src/Game/GameEvents/RankEvent.cpp"
     },
     "33:4230": {
       "kind": "source",
@@ -1816,6 +1900,12 @@
       "name": "AITemplateUnit.cpp",
       "option_set": "cpp",
       "source": "src/AI/AIInterface/BFKnowledge/AITemplateUnit.cpp"
+    },
+    "33:4321": {
+      "kind": "source",
+      "name": "AIObjectPhysical.cpp",
+      "option_set": "cpp",
+      "source": "src/AI/AIInterface/BFKnowledge/AIObjectPhysical.cpp"
     },
     "33:4329": {
       "kind": "source",
@@ -1937,6 +2027,12 @@
       "option_set": "cpp",
       "source": "src/AI/AIInterface/BFKnowledge/AIPlayerFactory.cpp"
     },
+    "33:4471": {
+      "kind": "source",
+      "name": "AIEventListener.cpp",
+      "option_set": "cpp",
+      "source": "src/AI/AIInterface/Main/AIEventListener.cpp"
+    },
     "33:4486": {
       "kind": "source",
       "name": "ChecksumContext.cpp",
@@ -1997,6 +2093,12 @@
       "option_set": "cpp",
       "source": "src/IO/ZUtil.cpp"
     },
+    "33:4518": {
+      "kind": "source",
+      "name": "Console.cpp",
+      "option_set": "cpp",
+      "source": "src/IO/Console/Console.cpp"
+    },
     "33:4528": {
       "kind": "source",
       "name": "ConsoleCompiler.cpp",
@@ -2032,6 +2134,12 @@
       "name": "SetPrivateSquadEvent.cpp",
       "option_set": "cpp",
       "source": "src/Game/GameEvents/SetPrivateSquadEvent.cpp"
+    },
+    "33:4562": {
+      "kind": "source",
+      "name": "Parser.cpp",
+      "option_set": "cpp",
+      "source": "src/IO/Console/Parser.cpp"
     },
     "33:4574": {
       "kind": "source",
@@ -2170,6 +2278,12 @@
       "name": "InputHandler.cpp",
       "option_set": "cpp",
       "source": "src/IO/Input/InputHandler.cpp"
+    },
+    "33:472": {
+      "kind": "source",
+      "name": "SpottedEvent.cpp",
+      "option_set": "cpp",
+      "source": "src/Game/GameEvents/SpottedEvent.cpp"
     },
     "33:4721": {
       "kind": "source",
@@ -2387,6 +2501,12 @@
       "option_set": "c",
       "source": "src/External/GameSpy/gp/gpiBuffer.c"
     },
+    "33:5302": {
+      "kind": "source",
+      "name": "gpiCallback.c",
+      "option_set": "c",
+      "source": "src/External/GameSpy/gp/gpiCallback.c"
+    },
     "33:5311": {
       "kind": "source",
       "name": "gpiInfo.c",
@@ -2591,6 +2711,12 @@
       "option_set": "cpp",
       "source": "src/Game/Main/ModuleBF2.cpp"
     },
+    "33:6213": {
+      "kind": "source",
+      "name": "ModuleWorldObjTemplBF.cpp",
+      "option_set": "cpp",
+      "source": "src/Game/Objects/Game/ModuleWorldObjTemplBF.cpp"
+    },
     "33:637": {
       "kind": "source",
       "name": "DataBlockManager.cpp",
@@ -2681,6 +2807,12 @@
       "option_set": "cpp",
       "source": "src/Game/Objects/Game/CommanderToolsManager.cpp"
     },
+    "33:777": {
+      "kind": "source",
+      "name": "GameLogic.cpp",
+      "option_set": "cpp",
+      "source": "src/Game/GameLogic/GameLogic.cpp"
+    },
     "33:79": {
       "kind": "source",
       "name": "BF2.cpp",
@@ -2740,6 +2872,12 @@
       "name": "ServerGameLogic.cpp",
       "option_set": "cpp",
       "source": "src/Game/GameLogic/ServerGameLogic.cpp"
+    },
+    "33:883": {
+      "kind": "source",
+      "name": "ScoreManager.cpp",
+      "option_set": "cpp",
+      "source": "src/Game/GameLogic/ScoreSystem/ScoreManager.cpp"
     },
     "33:8889": {
       "kind": "source",

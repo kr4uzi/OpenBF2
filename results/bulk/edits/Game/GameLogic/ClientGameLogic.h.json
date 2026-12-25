@@ -7,6 +7,10 @@
     {
       "new": "    volatile int           m_refCount;                  \n",
       "old": "    int           m_refCount;                  \n"
+    },
+    {
+      "new": "    unsigned int  m_pendingExitTick;           \n",
+      "old": "    int           m_pendingExitTick;           \n"
     }
   ],
   "version": 1

@@ -1,0 +1,13 @@
+{
+  "edits": [
+    {
+      "new": "IAIInformationCourier* informationCourier()\n{\n    return static_cast<IAIInformationCourier*>(CommonSingletonServer::m_iaiInformationCourier);\n}\n\nIAIEventCourier* eventCourier()\n{\n    return BFSingletonServer::m_iaiEventCourier;\n}\n",
+      "old": "IAIInformationCourier* informationCourier()\n{\n    return static_cast<IAIInformationCourier*>(CommonSingletonServer::m_iaiInformationCourier);\n}\n"
+    },
+    {
+      "new": "    IAIEventCourier* const courier = BFSingletonServer::m_iaiEventCourier;\n",
+      "old": "    IAIEventCourier* const courier = BFSingletonServer::m_iaiEventCourier;\n    const auto eventCourier=[courier]() -> IAIEventCourier* {\n#if DEDICATED && !defined(_MSC_VER)\n        return BFSingletonServer::m_iaiEventCourier;  \n#else\n        return courier;\n#endif\n    };\n"
+    }
+  ],
+  "version": 1
+}

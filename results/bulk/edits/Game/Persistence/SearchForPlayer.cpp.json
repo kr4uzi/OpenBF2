@@ -3,6 +3,14 @@
     {
       "new": "    int remaining = m_refCount; --remaining; m_refCount = remaining;\n",
       "old": "    const int remaining = --m_refCount;\n"
+    },
+    {
+      "new": "#include <cstdlib>\n#include <cstddef>\n",
+      "old": "#include <cstdlib>\n"
+    },
+    {
+      "new": "    m_parser.parse(response, KeyParser::Stats, NULL);\n",
+      "old": "    m_parser.parse(response, KeyParser::Stats, 0);  \n"
     }
   ],
   "version": 1

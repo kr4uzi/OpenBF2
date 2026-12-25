@@ -63,6 +63,34 @@
     {
       "new": "    int refs = m_refCount; --refs; m_refCount = refs;\n",
       "old": "    const int refs = --m_refCount;\n"
+    },
+    {
+      "new": "    Vec3 centre( 0.0f, 0.0f, 0.0f );\n\n    IBase* const base = classManager->getSingleton(std::string(\"PlayerManager\"));\n    IObject* excludedVehicle = 0;\n    if (base)\n",
+      "old": "    Vec3 centre( 0.0f, 0.0f, 0.0f );\n    IObject* excludedVehicle = 0;\n\n    IBase* const base = classManager->getSingleton(std::string(\"PlayerManager\"));\n    if (base)\n"
+    },
+    {
+      "new": "                const Mat4& transform = camera->getTransformation(0.0f);\n                centre = Vec3(transform.m[12], transform.m[13], transform.m[14]);\n",
+      "old": "                const Mat4& transform = camera->getTransformation(0.0f);\n                centre.x = transform.m[12];\n                centre.y = transform.m[13];\n                centre.z = transform.m[14];\n"
+    },
+    {
+      "new": "    for (std::vector<IObject*>::iterator it = objects.begin(); objects.end() != it; ++it)\n    {\n        if (*it != excludedVehicle)\n",
+      "old": "    for (std::vector<IObject*>::iterator it = objects.begin(); it != objects.end(); ++it)\n    {\n        if (*it != excludedVehicle)\n"
+    },
+    {
+      "new": "        Debug(DEBUGTYPE_6, \"Physics/CollisionManager.cpp\", 91)\n",
+      "old": "        Debug(DEBUGTYPE_6, \"Physics/CollisionManager.cpp\", 91, \"\")\n"
+    },
+    {
+      "new": "        Debug(DEBUGTYPE_6, \"Physics/CollisionManager.cpp\", 95)\n",
+      "old": "        Debug(DEBUGTYPE_6, \"Physics/CollisionManager.cpp\", 95, \"\")\n"
+    },
+    {
+      "new": "                centre = *reinterpret_cast<const Vec3*>(&transform.m[12]);\n",
+      "old": "                centre = Vec3(transform.m[12], transform.m[13], transform.m[14]);\n"
+    },
+    {
+      "new": "    for (std::vector<IObject*>::iterator it = objects.begin(); it != objects.end(); ++it)\n",
+      "old": "    for (std::vector<IObject*>::iterator it = objects.begin(); objects.end() != it; ++it)\n"
     }
   ],
   "version": 1

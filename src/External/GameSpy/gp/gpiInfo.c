@@ -855,6 +855,7 @@ gpiSetInfos(
 	GPIConnection * iconnection = (GPIConnection*)*connection;
 	char buffer[256];
 	char sex;
+	char password[GP_PASSWORD_LEN];
 	
 	//password encryption stuff
 	char passwordenc[GP_PASSWORDENC_LEN];
@@ -905,12 +906,13 @@ gpiSetInfos(
 	case GP_PASSWORD:
 		if(!value[0])
 			Error(connection, GP_PARAMETER_ERROR, "Invalid value.");
-		strzcpy(buffer, value, GP_PASSWORD_LEN);
-		strzcpy(iconnection->password, buffer, GP_PASSWORD_LEN);
+		strzcpy(password, value, GP_PASSWORD_LEN);
+		strzcpy(iconnection->password, password, GP_PASSWORD_LEN);
 #ifdef GSI_UNICODE
 		UTF8ToUCS2StringLen(iconnection->password, iconnection->password_W, GP_PASSWORD_LEN);
 #endif
-		gpiEncodeString(iconnection->password, passwordenc);
+		gpiEncodeString(password, passwordenc);
+		assert(strlen(passwordenc) < GP_PASSWORDENC_LEN);
 		CHECK_RESULT(gpiSendUserInfo(connection, "\\passwordenc\\", passwordenc));
 		break;
 
@@ -922,6 +924,11 @@ gpiSetInfos(
 	case GP_LASTNAME:
 		strzcpy(buffer, value, GP_LASTNAME_LEN);
 		CHECK_RESULT(gpiSendLocalInfo(connection, "\\lastname\\", buffer));
+		break;
+
+	case GP_ICQUIN:
+		strzcpy(buffer, value, sizeof(buffer));
+		CHECK_RESULT(gpiSendLocalInfo(connection, "\\icquin\\", buffer));
 		break;
 
 	case GP_HOMEPAGE:
@@ -954,11 +961,6 @@ gpiSetInfos(
 			strcpy(buffer, "2");
 
 		CHECK_RESULT(gpiSendLocalInfo(connection, "\\sex\\", buffer));
-		break;
-
-	case GP_ICQUIN:
-		strzcpy(buffer, value, sizeof(buffer));
-		CHECK_RESULT(gpiSendLocalInfo(connection, "\\icquin\\", buffer));
 		break;
 
 	case GP_CPUSPEED:

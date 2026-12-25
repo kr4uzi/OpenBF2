@@ -1,4 +1,4 @@
-/* RECON: partial */ #line 1 "Core/IBase.h"
+#line 1 "Core/IBase.h"
  
  
  
@@ -23,12 +23,6 @@ public:
     virtual int   release()                               = 0;    
     virtual void* queryInterface(unsigned int iid) const  = 0;    
 
-protected:
-     
-     
-     
-     
-    ~IBase() /* RECON: unverified */ {}
 };
 #endif
 

@@ -3,6 +3,18 @@
     {
       "new": "    int remaining = m_refCount; --remaining; m_refCount = remaining;\n",
       "old": "    const int remaining = --m_refCount;\n"
+    },
+    {
+      "new": "    if (m_shiftPending && !reinterpret_cast<GenericFireArm*>(m_initObject)->busy(false))\n",
+      "old": "    if (m_shiftPending && !firearm()->busy(false))\n"
+    },
+    {
+      "new": "    , m_useShiftAnimation(false)\n    , m_loopingFire(false)\n",
+      "old": "    , m_useShiftAnimation(false)\n    , m_shiftDelay(0.0f)\n    , m_shiftDelayInTicks(0)\n    , m_loopingFire(false)\n"
+    },
+    {
+      "new": "    if (classId == CID_DefaultAnimationCompTemplate)\n        return this;\n    return classId == CID_AnimationCompTemplate ? this : 0;\n",
+      "old": "    if (classId == CID_DefaultAnimationCompTemplate || classId == CID_AnimationCompTemplate)\n        return this;\n    return 0;\n"
     }
   ],
   "version": 1

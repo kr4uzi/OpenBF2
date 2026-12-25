@@ -22,9 +22,9 @@ namespace dice {
 namespace hfe {
 namespace io { extern NetworkManager* networkManager; }       
 
+extern const int GEMissileInit;
+
 namespace {
- 
-const int GEMissileInit = 43;
 
  
  
@@ -57,7 +57,7 @@ MissileInitEvent::MissileInitEvent(unsigned short projectileNetId, int playerId,
 }
 
 int MissileInitEvent::getType() const
-/* RECON: different 33:36490 */ {
+{
     return GEMissileInit;
 }
 
@@ -169,9 +169,9 @@ void MissileInitEvent::executeClient()
  
  
 bool MissileInitEvent::executeServer(int  )
-/* RECON: different 33:43281 */ {
+{
     Debug(DEBUGTYPE_6, "Game/GameEvents/MissileInitEvent.cpp", 200, "")
-        << "This should only be sent FROM the server." << "\n";
+        << "This should only be sent FROM the server." << std::endl;
     return true;
 }
 

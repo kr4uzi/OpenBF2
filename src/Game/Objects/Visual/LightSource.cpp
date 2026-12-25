@@ -193,7 +193,12 @@ void LightSource::destroy(bool force)
     Object::destroy(force);
 }
 
-bool LightSource::makeScript(io::IStream* stream) /* RECON: different 33:60339 */ { return Object::makeScript(stream); }
+bool LightSource::makeScript(io::IStream* stream)
+{
+    if (!Object::makeScript(stream))
+        return false;
+    return true;
+}
 
  
  
@@ -511,7 +516,8 @@ void LightSource::setScale(const Vec3& scale)
  
 void LightSource::setAsSkyLight()
 /* RECON: different 33:33206 */ {
-    geom::LightManager* manager = lightManagerSingleton();
+    geom::LightManager* manager =
+        geom::asLightManager(classManager->getSingleton(std::string("LightManager")));
     if (manager)
         manager->setSkyLight(this);
 }

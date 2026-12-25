@@ -122,8 +122,8 @@ enum
 	TYPE_GETCHANKEY,
 	TYPE_UNQUIET,
 	TYPE_CDKEY,
-	TYPE_GETUDPRELAY,
-	NUM_TYPES
+	NUM_TYPES,
+	TYPE_GETUDPRELAY = NUM_TYPES
 };
 
 /**********
@@ -525,11 +525,6 @@ static void ciFinishFilter(CHAT chat, ciServerMessageFilter * filter, void * par
 	{
 		if(filter->callback)
 			ciAddCallback_(chat, CALLBACK_GET_USER_MODE, filter->callback, params, filter->param, filter->ID, NULL, sizeof(ciCallbackGetUserModeParams));
-	}
-	else if(filter->type == TYPE_GETUDPRELAY)
-	{
-		if(filter->callback)
-			ciAddCallback_(chat, CALLBACK_GET_UDPRELAY, filter->callback, params, filter->param, filter->ID, NULL, sizeof(ciCallbackGetUdpRelayParams));
 	}
 	else if(filter->type == TYPE_BAN)
 	{
@@ -1181,7 +1176,7 @@ int ciAddCDKEYFilter(CHAT chat, chatAuthenticateCDKeyCallback callback, void * p
 /*****************
 ** MODE PARSING **
 *****************/
-#line 1182
+#line 1161
 static ciModeChange * ciParseMode(char * mode, char ** params, int numParams)
 /* RECON: different 33:4857 */ {
 	CHATBool enable;
@@ -1190,7 +1185,7 @@ static ciModeChange * ciParseMode(char * mode, char ** params, int numParams)
 	int numChanges = 0;
 	ciModeChange * change;
 	int modeChange;
-	CHATBool addParam = CHATFalse;
+	CHATBool addParam;
 	void * tempPtr;
 
 	assert(mode != NULL);
@@ -1704,7 +1699,7 @@ void ciPingHandler(CHAT chat, const ciServerMessage * message)
 	ciSocketSendf(&connection->chatSocket, "PONG %s", message->param);
 }
 
-#line 1701
+#line 1680
 void ciNickHandler(CHAT chat, const ciServerMessage * message)
 /* RECON: different 33:63749 */ {
 	char * oldNick;
@@ -1732,7 +1727,8 @@ void ciNickHandler(CHAT chat, const ciServerMessage * message)
 		// Copy the new nick.
 		/////////////////////
 		assert(strlen(newNick) < MAX_NICK);
-		strzcpy(connection->nick, newNick, MAX_NICK);
+		strncpy(connection->nick, newNick, MAX_NICK);
+		connection->nick[MAX_NICK - 1] = '\0';
 
 		// Copy to the unicode version
 #ifdef GSI_UNICODE
@@ -1767,6 +1763,7 @@ void ciNickHandler(CHAT chat, const ciServerMessage * message)
 	ciUserChangedNick(chat, oldNick, newNick);
 }
 
+#line 1742
 void ciJoinHandler(CHAT chat, const ciServerMessage * message)
 /* RECON: different 33:32846 */ {
 	char * channel;
@@ -1875,8 +1872,8 @@ void ciJoinHandler(CHAT chat, const ciServerMessage * message)
 			if(callbacks->userJoined != NULL)
 			{
 				ciCallbackUserJoinedParams params;
-				params.channel = channel;
 				params.user = nick;
+				params.channel = channel;
 				params.mode = mode;
 				ciAddCallback(chat, CALLBACK_USER_JOINED, (void*)callbacks->userJoined, &params, callbacks->param, 0, channel);
 			}
@@ -1893,6 +1890,7 @@ void ciJoinHandler(CHAT chat, const ciServerMessage * message)
 	}
 }
 
+#line 1868
 void ciPartHandler(CHAT chat, const ciServerMessage * message)
 /* RECON: different 33:17635 */ {
 	char * nick;
@@ -2208,6 +2206,7 @@ void ciTopicHandler(CHAT chat, const ciServerMessage * message)
 	}
 }
 
+#line 2183
 void ciModeHandler(CHAT chat, const ciServerMessage * message)
 /* RECON: different 33:50454 */ {
 	ciModeChange * changes;
@@ -2281,14 +2280,14 @@ void ciModeHandler(CHAT chat, const ciServerMessage * message)
 		case MODE_RECEIVE_WALLOPS:
 			break;
 
-		case MODE_OP:
-			if(change->param)
-				ciUserChangedMode(chat, change->param, channel, CHAT_OP, change->enable);
-			break;
-
 		case MODE_VOICE:
 			if(change->param)
 				ciUserChangedMode(chat, change->param, channel, CHAT_VOICE, change->enable);
+			break;
+
+		case MODE_OP:
+			if(change->param)
+				ciUserChangedMode(chat, change->param, channel, CHAT_OP, change->enable);
 			break;
 		case MODE_OPS_OBEY_CHANNEL_LIMIT:
 			break;
@@ -2360,7 +2359,7 @@ void ciInviteHandler(CHAT chat, const ciServerMessage * message)
 	}
 }
 
-#line 2355
+#line 2334
 void ciNameReplyHandler(CHAT chat, const ciServerMessage * message)
 /* RECON: different 33:15009 */ {
 	ciFilterMatch matches[4];
@@ -3720,7 +3719,7 @@ void ciRplListHandler(CHAT chat, const ciServerMessage * message)
 #line 3709
 
 void ciRplListEndHandler(CHAT chat, const ciServerMessage * message)
-/* RECON: different 33:37748 */ {
+{
 	ciFilterMatch match;
 	ciServerMessageFilter * filter;
 
@@ -4232,7 +4231,7 @@ void ciRplCDKeyHandler(CHAT chat, const ciServerMessage * message)
 	}
 }
 
-#line 4220
+#line 4199
 void ciRplLoginHandler(CHAT chat, const ciServerMessage * message)
 /* RECON: different 33:42969 */ {
 	CONNECTION;

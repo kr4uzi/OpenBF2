@@ -7,6 +7,14 @@
     {
       "new": "int MultiFireArmTargetCompTemplate::release()\n{\n    int remaining = m_leafRefCount; --remaining; m_leafRefCount = remaining;\n",
       "old": "int MultiFireArmTargetCompTemplate::release()\n{\n    const int remaining = --m_leafRefCount;\n"
+    },
+    {
+      "new": "    int remaining = m_leafRefCount; --remaining; m_leafRefCount = remaining;\n    if (remaining == 0 && this)\n        delete this;\n    return remaining;\n",
+      "old": "    int remaining = m_leafRefCount; --remaining; m_leafRefCount = remaining;\n    if (remaining == 0)\n        delete this;\n    return remaining;\n"
+    },
+    {
+      "new": "    if (classId == CID_MultiFireArmTargetCompTemplate)\n        return this;\n    return classId == CID_TargetCompTemplate ? this : 0;\n",
+      "old": "    if (classId == CID_MultiFireArmTargetCompTemplate || classId == CID_TargetCompTemplate)\n        return this;\n    return 0;\n"
     }
   ],
   "version": 1

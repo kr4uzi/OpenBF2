@@ -43,7 +43,7 @@ class IAIObjectArmament : public IAIObjectPlugIn
 {
 public:
      
-    explicit IAIObjectArmament(IAIObject* object) : m_object(object) /* RECON: unverified */ {}
+    explicit IAIObjectArmament(IAIObject* object);
     virtual ~IAIObjectArmament() = 0;
 
     virtual int isAntiAircraft() const = 0;                                      

@@ -38,9 +38,9 @@ namespace ai {
 
 namespace {
 
-IAIGame* game() /* RECON: unverified */ { return static_cast<IAIGame*>(CommonSingletonServer::m_iaiGame); }
-const IBFTimer* timer() /* RECON: unverified */ { return static_cast<const IBFTimer*>(CommonSingletonServer::m_iBFTimer); }
-IInformationFactory* factory()
+inline IAIGame* game() /* RECON: unverified */ { return static_cast<IAIGame*>(CommonSingletonServer::m_iaiGame); }
+inline const IBFTimer* timer() /* RECON: unverified */ { return static_cast<const IBFTimer*>(CommonSingletonServer::m_iBFTimer); }
+inline IInformationFactory* factory()
 /* RECON: unverified */ {
     return static_cast<IInformationFactory*>(BFSingletonServer::m_iInformationFactory);
 }
@@ -62,7 +62,7 @@ WeaponObject::WeaponObject(WeaponTemplate* weaponTemplate)
 
  
 WeaponObject::~WeaponObject()
-/* RECON: different 33:22612 33:60781 */ {
+/* RECON: unverified */ {
 }
 
  
@@ -239,7 +239,7 @@ unsigned int WeaponObject::getInformation(int side, int ownSide)
 
  
 unsigned int WeaponObject::createInformation(int side, int ownSide)
-/* RECON: different 33:26942 */ {
+/* RECON: unverified 33:26942 */ {
     return createInformation(timer()->getGameTime(), side, ownSide);
 }
 
@@ -438,7 +438,7 @@ float WeaponObject::calculateDeviation(float skill, double since)
 
  
 bool WeaponObject::checkIfInfoExists(unsigned int handle)
-/* RECON: different 33:40193 */ {
+/* RECON: unverified 33:40193 */ {
     return factory()->checkIfWeaponInfoExists(handle);                                  
 }
 
@@ -504,5 +504,3 @@ const std::string& WeaponObject::getName() const
 }  
 }  
 }  
-/* RECON: missing 33:46806 dice::hfe::ai::IWeapon::~IWeapon */
-/* RECON: missing 33:48502 dice::hfe::ai::IWeapon::~IWeapon */

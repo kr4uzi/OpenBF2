@@ -37,7 +37,7 @@ IAIInformationCourier* informationCourier()
  
  
 AIObjectMobile::AIObjectMobile(IAIObject* object, AITemplateMobile* aiTemplate)
-    : IAIObjectMobile(object), m_unknown08(0), m_unknown0C(0), m_unknown10(0),
+    : IAIObjectMobile(object), m_unknown08(),
       m_template(aiTemplate), m_worldObject(object->getObject())
 /* RECON: different 33:19491 33:43678 */ {
     m_portalCallback = checkPointer(new PortalEventCallback(this));
@@ -96,11 +96,9 @@ const Vec3& AIObjectMobile::getRotationalSpeed()
 
  
 float AIObjectMobile::getSpeedMagnitude()
-/* RECON: different 33:55320 */ {
+{
     const Vec3& speed = getSpeed();                                                  
-    return static_cast<float>(std::sqrt(static_cast<double>(speed.x) * speed.x +
-                                        static_cast<double>(speed.y) * speed.y +
-                                        static_cast<double>(speed.z) * speed.z));
+    return std::sqrt(speed.x * speed.x + speed.y * speed.y + speed.z * speed.z);
 }
 
  
@@ -170,19 +168,16 @@ float AIObjectMobile::getHearingProbabilityMin() const
  
  
 float AIObjectMobile::getSoundSphereRadius() const
-/* RECON: different 33:21775 */ {
+{
     const Vec3& velocity = m_physicsNode->getPositionalSpeed();                      
-    const double speed = std::sqrt((static_cast<double>(velocity.x) * velocity.x +
-                                    static_cast<double>(velocity.y) * velocity.y) +
-                                   static_cast<double>(velocity.z) * velocity.z);
-    const double maxSpeed = m_template->m_maxSpeed;
-    if (!(speed >= maxSpeed))
-    {
-        const double ratio = speed / maxSpeed;
-        return static_cast<float>(ratio * m_template->m_soundSphereRadius2 +
-                                  (1.0 - ratio) * m_template->m_soundSphereRadius1);
-    }
-    return m_template->m_soundSphereRadius2;
+    float speed = std::sqrt(velocity.x * velocity.x + velocity.y * velocity.y +
+                            velocity.z * velocity.z);
+    float maxSpeed = m_template->m_maxSpeed;
+    if (speed >= maxSpeed)
+        return m_template->m_soundSphereRadius2;
+    float ratio = speed / maxSpeed;
+    return (1.0f - ratio) * m_template->m_soundSphereRadius1 +
+           ratio * m_template->m_soundSphereRadius2;
 }
 
  
@@ -191,13 +186,14 @@ IAIObject* AIObjectMobile::getSector() const
 /* RECON: different 33:44546 */ {
     world::IPortalPassing* const passing = static_cast<world::IPortalPassing*>(
         m_worldObject->queryComponent(world::IID_IPortalPassing, world::IID_IPortalPassing));
+    IAIObject* result = 0;
     if (passing)
     {
-        world::IObject* const sector = passing->getSector();                         
+        world::IObject* const sector = passing->getSector();
         if (sector)
-            return static_cast<IAIObject*>(sector->getAIComponent());
+            result = static_cast<IAIObject*>(sector->getAIComponent());
     }
-    return 0;
+    return result;
 }
 
 int AIObjectMobile::getLastPassedPortal() const

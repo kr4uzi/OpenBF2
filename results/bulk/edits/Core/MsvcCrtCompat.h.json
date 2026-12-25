@@ -1,0 +1,21 @@
+{
+  "edits": [
+    {
+      "new": "        const int n = vswprintf(&out[0], capacity, format.c_str(), copy);\n",
+      "old": "        const int n = std::vswprintf(out.data(), capacity, format.c_str(), copy);\n"
+    },
+    {
+      "new": "        wmemcpy(buffer, &full[0], len + 1);\n        return length;\n    }\n    wmemcpy(buffer, &full[0], count);\n",
+      "old": "        std::wmemcpy(buffer, full.data(), len + 1);\n        return length;\n    }\n    std::wmemcpy(buffer, full.data(), count);\n"
+    },
+    {
+      "new": "    wmemcpy(buffer, &full[0], static_cast<std::size_t>(length) + 1);\n",
+      "old": "    std::wmemcpy(buffer, full.data(), static_cast<std::size_t>(length) + 1);\n"
+    },
+    {
+      "new": "    const __time32_t value = (now < 0 || now > static_cast<std::time_t>(0x7fffffff))\n",
+      "old": "    const __time32_t value = (now < 0 || now > static_cast<std::time_t>(INT32_MAX))\n"
+    }
+  ],
+  "version": 1
+}

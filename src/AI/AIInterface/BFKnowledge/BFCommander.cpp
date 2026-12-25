@@ -84,10 +84,9 @@ BFCommander::~BFCommander()
  
  
 int BFCommander::applyAsCommander(IAIPlayer* player)
-/* RECON: different 33:67070 */ {
+/* RECON: unverified 33:67070 */ {
     const int id = player->getId();
     static_cast<ISquadManager*>(squadManager)->applyForCommander(player->getSide(), id);
-    return 0;
 }
 
  
@@ -100,21 +99,18 @@ int BFCommander::retireAsCommander(IAIPlayer* player)
  
  
 int BFCommander::giveAttackOrder(const Vec3& position, int a, int b, IAIObject* target)
-/* RECON: different 33:33310 */ {
+{
     giveOrder(position, a, b, target, static_cast<SquadOrderType>(5));
-    return 0;
 }
 
 int BFCommander::giveMoveOrder(const Vec3& position, int a, int b, IAIObject* target)
-/* RECON: different 33:21546 */ {
+{
     giveOrder(position, a, b, target, static_cast<SquadOrderType>(4));
-    return 0;
 }
 
 int BFCommander::giveDefendOrder(const Vec3& position, int a, int b, IAIObject* target)
-/* RECON: different 33:23736 */ {
+{
     giveOrder(position, a, b, target, static_cast<SquadOrderType>(6));
-    return 0;
 }
 
  

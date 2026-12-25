@@ -106,7 +106,7 @@ protected:
 
  
  
-extern int ambientEffectAreaNextId;                   
+extern int areaId;                   
 
 }  
 }  

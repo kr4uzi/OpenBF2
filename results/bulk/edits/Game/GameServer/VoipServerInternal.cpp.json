@@ -1,0 +1,17 @@
+{
+  "edits": [
+    {
+      "new": "    : BF2VoipServer::CBF2VoipServer()\n    , m_hookThread()\n",
+      "old": "    : m_facade()\n    , m_hookThread()\n"
+    },
+    {
+      "new": "    m_mutex->lock();\n    while (!m_stopFlag)\n    {\n        m_server->Update();\n        m_state = 1;\n        m_mutex->unlock();\n        g_system->sleep(10);\n        m_mutex->lock();\n        m_state = 2;\n    }\n    m_mutex->unlock();\n",
+      "old": "    m_mutex->lock();\n    if (!m_stopFlag)\n    {\n        bool keepGoing;\n        do\n        {\n            m_server->Update();\n            m_state = 1;\n            m_mutex->unlock();\n            g_system->sleep(10);\n            m_mutex->lock();\n            keepGoing = (m_stopFlag == 0);\n            m_state = 2;\n        }\n        while (keepGoing);\n    }\n    m_mutex->unlock();\n"
+    },
+    {
+      "new": "    int instanceId = -1;\n    m_server.Initialize(false);\n",
+      "old": "    m_server.Initialize(false);\n    int instanceId = -1;\n"
+    }
+  ],
+  "version": 1
+}

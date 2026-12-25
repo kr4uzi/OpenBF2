@@ -19,7 +19,7 @@ namespace hfe {
 ClassManager::ClassManager()
     : m_refCount(1)              
     , m_singletonsInit(false)    
-/* RECON: different 33:51806 33:57397 */ {
+{
      
      
      
@@ -38,7 +38,7 @@ ClassManager::~ClassManager()
     }
 
     while (!m_normalSingletons.empty())
-        unregisterSingleton((--m_normalSingletons.end())->first);
+        unregisterSingleton(m_normalSingletons.rbegin()->first);
 }
 
  
@@ -200,7 +200,7 @@ void ClassManager::registerSingleton(const SingletonRegInfo& info)
  
  
 bool ClassManager::getClassInfo(unsigned int classId, ClassInfo& out)
-/* RECON: different 33:42604 */ {
+{
     for (std::vector<ClassInfo>::iterator it = m_classInfos.begin(); it != m_classInfos.end(); ++it)
         if (it->classId == classId) { out = *it; return true; }
     return false;
@@ -208,7 +208,7 @@ bool ClassManager::getClassInfo(unsigned int classId, ClassInfo& out)
 
  
 bool ClassManager::getClassInfo(const std::string& name, ClassInfo& out)
-/* RECON: different 33:21597 */ {
+{
     for (std::vector<ClassInfo>::iterator it = m_classInfos.begin(); it != m_classInfos.end(); ++it)
         if (equalsIgnoreCase(it->name, name)) { out = *it; return true; }
     return false;
@@ -217,7 +217,7 @@ bool ClassManager::getClassInfo(const std::string& name, ClassInfo& out)
  
  
 bool ClassManager::getDefaultClass(unsigned int iid, unsigned int& cid)
-/* RECON: different 33:34050 */ {
+{
     std::map<unsigned int, unsigned int>::iterator it = m_defaultClasses.find(iid);
     if (it == m_defaultClasses.end())
         return false;
@@ -230,19 +230,19 @@ bool ClassManager::getDefaultClass(unsigned int iid, unsigned int& cid)
  
 void ClassManager::addRef()
 /* RECON: different 33:17957 */ {
-    ++m_refCount;
+    m_refCount++;
 }
 
  
 int ClassManager::getRef()
-/* RECON: different 33:66103 */ {
+{
     return m_refCount;
 }
 
  
  
 int ClassManager::release()
-/* RECON: different 33:35867 */ {
+{
     --m_refCount;
     int count = m_refCount;              
     if (count == 0 && this)
@@ -277,8 +277,11 @@ void ClassManager::addServer(IClassServer* server)
 
  
 bool ClassManager::findServer(IClassServer* server)
-/* RECON: different 33:66362 */ {
-    return m_classServerTree.find(server) != m_classServerTree.end();
+{
+    std::map<IClassServer*, std::string>::iterator it = m_classServerTree.find(server);
+    if (it == m_classServerTree.end())
+        return false;
+    return true;
 }
 
  
@@ -322,7 +325,7 @@ void ClassManager::unregisterServer(IClassServer* server)
  
  
 void ClassManager::setDefaultClass(unsigned int iid, unsigned int classId)
-/* RECON: different 33:33954 */ {
+{
     m_defaultClasses[iid] = classId;
 }
 
@@ -428,14 +431,14 @@ void ClassManager::registerSimpleSingleton(const std::string& name, void* p)
  
  
 void ClassManager::unregisterSimpleSingleton(const std::string& name)
-/* RECON: different 33:58714 */ {
+{
     m_simpleSingletons.erase(name);
 }
 
  
  
 void* ClassManager::getSimpleSingleton(const std::string& name) const
-/* RECON: different 33:22553 */ {
+{
     std::map<std::string, void*>::const_iterator it = m_simpleSingletons.find(name);
     if (it == m_simpleSingletons.end())
         return 0;
@@ -467,7 +470,7 @@ std::string ClassManager::getPrintableSingletonList() const
  
 void ClassManager::getAllClassIncludingSubstring(const std::string& sub,
                                                  std::vector<std::string>& out) const
-/* RECON: different 33:33340 */ {
+{
     for (std::vector<ClassInfo>::const_iterator it = m_classInfos.begin();
          it != m_classInfos.end(); ++it)
     {

@@ -15,6 +15,22 @@
     {
       "new": "bool CommanderToolState::getUAVActive(Vec3* position) const\n{\n    if (!(m_uavActiveTime > 0.0f))\n        return false;\n    float x = m_uavPosition.x;\n    float y = m_uavPosition.y;\n    float z = m_uavPosition.z;\n    position->x = x;\n    position->y = y;\n    position->z = z;\n    return true;\n} ",
       "old": "bool CommanderToolState::getUAVActive(Vec3* position) const\n{\n    if (!(m_uavActiveTime > 0.0f))\n        return false;\n    *position = m_uavPosition;\n    return true;\n}"
+    },
+    {
+      "new": "CommanderToolState::CommanderToolState()\n{\n    reset();\n}\n",
+      "old": "CommanderToolState::CommanderToolState()\n{\n     \n    m_uavPosition.x = 0.0f;\n    m_uavPosition.y = 0.0f;\n    m_uavPosition.z = 0.0f;\n    reset();\n}\n"
+    },
+    {
+      "new": "CommanderToolsManager* CommanderToolsManager::m_instance = 0;\n\nCommanderToolsManager::CommanderToolsManager()\n{\n    if (!m_instance)\n    {\n        eventManager->registerEventHandler(ECGameLogic, this, 0);\n        m_instance = this;\n    }\n",
+      "old": "CommanderToolsManager::CommanderToolsManager()\n{\n    if (!commanderToolsManager)\n    {\n        eventManager->registerEventHandler(ECGameLogic, this, 0);\n        commanderToolsManager = this;\n    }\n"
+    },
+    {
+      "new": "        if ((*it)->getId() != 255)\n        {\n            PostRemoteEvent* const event =\n                new PostRemoteEvent(ECHud, 40u, false,\n                                    &payload, 12u, 0.0f);\n            game->sendGameEventIfPlaying((*it)->getId(), event);\n        }\n",
+      "old": "        IPlayer* const player = *it;\n        if (player->getId() != 255)\n        {\n            PostRemoteEvent* const event =\n                new PostRemoteEvent(ECHud, 40u, false,\n                                    &payload, 12u, 0.0f);\n            game->sendGameEventIfPlaying(player->getId(), event);\n        }\n"
+    },
+    {
+      "new": "    float x = position.x;\n    float y = position.y;\n    float z = position.z;\n    Vec3 payload;\n    payload.x = x;\n    payload.y = y;\n    payload.z = z;\n    const std::list<IPlayer*>& players = playerManager->getPlayers(team);\n",
+      "old": "    Vec3 payload = position;\n    const std::list<IPlayer*>& players = playerManager->getPlayers(team);\n"
     }
   ],
   "version": 1

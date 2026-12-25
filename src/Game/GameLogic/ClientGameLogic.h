@@ -126,7 +126,7 @@ private:
     int           m_dword200;                  
     int           m_dword204;                  
     TicketHistory m_ticketHistory;             
-    int           m_pendingExitTick;           
+    unsigned int  m_pendingExitTick;           
                                                
     int           m_exitKeyDownTick;           
     int           m_lastExitClearedTick;       

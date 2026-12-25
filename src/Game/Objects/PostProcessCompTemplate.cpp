@@ -133,7 +133,7 @@ PostProcessCompTemplate::PostProcessCompTemplate()
 
  
 PostProcessCompTemplate::~PostProcessCompTemplate()
-/* RECON: different 33:11291 33:31396 33:36129 */ {
+{
 }
 
 void PostProcessCompTemplate::addRef()

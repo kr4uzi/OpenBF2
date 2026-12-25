@@ -1,0 +1,13 @@
+{
+  "edits": [
+    {
+      "new": "      volatile int   m_refCount;                  \n",
+      "old": "      int   m_refCount;                  \n"
+    },
+    {
+      "new": "    virtual void  reset() = 0;\n};\n",
+      "old": "    virtual void  reset() = 0;\n\nprotected:\n    ~IScoreManager() {}\n};\n"
+    }
+  ],
+  "version": 1
+}

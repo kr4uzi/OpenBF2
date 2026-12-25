@@ -33,6 +33,9 @@ namespace world {
 extern IBase* materialManager;                        
 extern IBase* heightmapCluster;                       
 
+int* g_debugParachuteMode = Vars::getInt("parachute-debug", 0);
+float* g_startLandingHeight = Vars::getFloat("parachute-start-landing-height", 8.0f);
+
  
  
 void reenablePhysicsOnSoldier(IObject* object);
@@ -44,8 +47,6 @@ namespace {
  
  
  
-int* const g_parachuteDebug = Vars::getInt("parachute-debug", 0);
-const float kOpenAnimationHeight = 8.0f;               
 const float kExitDisableDelay = 0.05f;                 
 const float kCollisionDisableDelay = 0.05f;            
 const float kCollisionUpThreshold = 0.3f;              
@@ -135,7 +136,7 @@ void Parachute::init()
 /* RECON: different 33:37685 */ {
     objectManager->postMessage(this, static_cast<TemplateMessage>(32), 0.33333334f);    
     PlayerControlObject::init();
-    if (*g_parachuteDebug == 1)
+    if (*g_debugParachuteMode == 1)
         turnPhysicsOff(this, true);
 }
 
@@ -241,7 +242,7 @@ bool Parachute::handleCollision(IObject* other, const Vec3& position, const Vec3
 
     if (game->queryInterface(IID_IGameServer) &&
         m_disableTimer < 0.0f &&
-        *g_parachuteDebug != 1 &&
+        *g_debugParachuteMode != 1 &&
          
          
 #if DEDICATED && !defined(_MSC_VER)
@@ -405,22 +406,16 @@ void Parachute::updateAnimationState()
 /* RECON: different 33:30937 */ {
     if (game->queryInterface(IID_IGameServer))
     {
-#if DEDICATED && !defined(_MSC_VER)
-        const Vec3 p = getAbsolutePosition();
-        const float height=static_cast<IHeightmapCluster*>(heightmapCluster)
-            ->getHeightInWorldCoords(p.x,p.z);
-        setTriggerMessage(exit_arithmetic::parachuteTrigger(p.y,height,m_disableTimer,kOpenAnimationHeight));
-#else
-        const Vec3& p = getAbsolutePosition();
+        const Vec3& position = getAbsolutePosition();
+        const Vec3 p(position.x, position.y, position.z);
         const float clearance = p.y - static_cast<IHeightmapCluster*>(heightmapCluster)
                                             ->getHeightInWorldCoords(p.x, p.z);
         if (m_disableTimer > 0.0f)
             setTriggerMessage(4);
-        else if (clearance >= kOpenAnimationHeight)
-            setTriggerMessage(1);
-        else
+        else if (clearance < *g_startLandingHeight)
             setTriggerMessage(2);
-#endif
+        else
+            setTriggerMessage(1);
     }
 
 #if DEDICATED && !defined(_MSC_VER)

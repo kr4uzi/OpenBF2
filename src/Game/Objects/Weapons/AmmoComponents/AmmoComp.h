@@ -27,7 +27,7 @@ class IWeaponAmmoComp : public IWeaponComp
 {
 public:
      
-    virtual ~IWeaponAmmoComp();
+    virtual ~IWeaponAmmoComp() {}
 
      
      
@@ -96,7 +96,6 @@ public:
     virtual void reload();
     virtual void queueReload();
     virtual bool shouldReload() const;
-    virtual bool needsReload() const;
     virtual float refillPercent(float percent, bool testOnly);
     virtual unsigned int refillAbsolute(unsigned int amount,
                                         bool testOnly);
@@ -105,14 +104,15 @@ public:
     virtual bool getSignalReloadComplete();
     virtual bool getSignalReload();
     virtual bool getBulletInChamber() const;
-    virtual bool getIsReloading() const;
     virtual float getReloadTime() const;
+    virtual int getMag0Size() const;
     virtual ReloadState getReloadState() const;
+    virtual bool getIsReloading() const;
     virtual int getMagSize() const;
     virtual int getMaxNrOfMags() const;
     virtual bool getAutoReload() const;
     virtual int getMagVectorSize() const;
-    virtual int getMag0Size() const;
+    virtual bool needsReload() const;
     virtual std::vector<int>* getAmmo();
 
      

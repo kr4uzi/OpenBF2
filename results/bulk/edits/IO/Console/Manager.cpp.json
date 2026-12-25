@@ -3,6 +3,30 @@
     {
       "new": "    ObjectsInfo init = { metadata0, metadata4, objects };\n    ObjectsInfo* info = new ObjectsInfo(init);\n",
       "old": "    ObjectsInfo* info = new ObjectsInfo{metadata0, metadata4, objects};\n"
+    },
+    {
+      "new": "    const std::vector<Object*>* objects = getObjects(type);\n    if (!objects)\n        return 0;\n    for (std::vector<Object*>::const_iterator it = objects->begin(); it != objects->end(); ++it)\n        if (compareIgnoreCase(name, (*it)->m_name) == 0) return *it;\n    return 0;\n",
+      "old": "    __typeof__(getObjects(type)) objects = getObjects(type);\n    if (objects)\n        for (__typeof__(objects->begin()) it = objects->begin(); it != objects->end(); ++it)\n            if (compareIgnoreCase(name, (*it)->m_name) == 0) return *it;\n    return 0;\n"
+    },
+    {
+      "new": "    if (group >= m_objectsInfo.size())\n        return 0;\n    std::vector<Object*>* objects = m_objectsInfo[group]->objects;\n    if (index >= objects->size())\n        return 0;\n    return (*objects)[index];\n",
+      "old": "    if (group < m_objectsInfo.size())\n    {\n        __typeof__(m_objectsInfo[group]->objects) objects = m_objectsInfo[group]->objects;\n        if (index < objects->size())\n            return (*objects)[index];\n    }\n    return 0;\n"
+    },
+    {
+      "new": "    std::map<std::string, Object*, NoCaseStringCompare>::const_iterator entry = m_objectProperties.find(std::string(name));\n    return entry != m_objectProperties.end() ? entry->second : 0;\n",
+      "old": "    const __typeof__(m_objectProperties.find(std::string(name))) entry = m_objectProperties.find(std::string(name));\n    return entry == m_objectProperties.end() ? 0 : entry->second;\n"
+    },
+    {
+      "new": "    std::map<const char*, std::vector<Object*>, NoCaseCharPtrCompare>::const_iterator entry = m_objectsByType.find(type);\n    if (entry == m_objectsByType.end())\n        return 0;\n    return &entry->second;\n",
+      "old": "    const __typeof__(m_objectsByType.find(type)) entry = m_objectsByType.find(type);\n    return entry == m_objectsByType.end() ? 0 : &entry->second;\n"
+    },
+    {
+      "new": "    std::string key(type);\n    m_namesForTypes[key] = displayName;\n",
+      "old": "    m_namesForTypes[std::string(type)] = displayName;\n"
+    },
+    {
+      "new": "    std::map<std::string, const char*, NoCaseStringCompare>::const_iterator entry = m_namesForTypes.find(std::string(type));\n    return entry != m_namesForTypes.end() ? entry->second : 0;\n",
+      "old": "    const __typeof__(m_namesForTypes.find(std::string(type))) entry = m_namesForTypes.find(std::string(type));\n    return entry == m_namesForTypes.end() ? 0 : entry->second;\n"
     }
   ],
   "version": 1

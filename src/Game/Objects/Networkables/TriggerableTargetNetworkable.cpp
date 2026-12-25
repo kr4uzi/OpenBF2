@@ -62,7 +62,7 @@ TriggerableTargetNetworkable::UPDATE::UPDATE()
 }
 TriggerableTargetNetworkable::TriggerableTargetNetworkable() : m_refCount(1),m_records(0) /* RECON: different 33:19157 33:24769 */ {}
 TriggerableTargetNetworkable::~TriggerableTargetNetworkable()
-/* RECON: different 33:39009 33:43724 33:64004 */ {
+{
     if (m_records) delete[] m_records;
 }
 IBase* TriggerableTargetNetworkable::create(unsigned int iid,IBase* outer)
@@ -102,10 +102,10 @@ void TriggerableTargetNetworkable::predict(float) {}
 
  
 TriggerableTargetNetworkable::Record* TriggerableTargetNetworkable::getUpdate(unsigned int slot)
-/* RECON: different 33:65426 */ {
-    if (m_records && slot <= 3)
-        return m_records + slot;
-    return 0;
+{
+    if (!m_records || slot > 3)
+        return 0;
+    return m_records + slot;
 }
 
 TriggerableTargetNetworkable::Record*

@@ -3,6 +3,10 @@
     {
       "new": "\tTiXmlAttribute*\tFind( const char * name ) const;\n",
       "old": "\tconst TiXmlAttribute*\tFind( const char * name ) const;\n\tTiXmlAttribute*\tFind( const char * name );\n"
+    },
+    {
+      "new": "\tinline static const char* GetChar( const char* p, char* _value, int* length, TiXmlEncoding encoding )\n\t{\n#line 239\n\t\tassert( p );\n",
+      "old": "\tinline static const char* GetChar( const char* p, char* _value, int* length, TiXmlEncoding encoding )\n\t{\n\t\tassert( p );\n"
     }
   ],
   "version": 1

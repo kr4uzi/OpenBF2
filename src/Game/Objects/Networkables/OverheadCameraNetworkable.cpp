@@ -68,7 +68,7 @@ OverheadCameraNetworkable::OverheadCameraNetworkable()
  
  
 OverheadCameraNetworkable::~OverheadCameraNetworkable()
-/* RECON: different 33:26980 33:41189 33:51068 */ {
+{
     if (m_records)
     {
         delete[] m_records;
@@ -407,7 +407,7 @@ unsigned int OverheadCameraNetworkable::getMinimumBitSize() const
  
 bool OverheadCameraNetworkable::findEmbracingIndices(float time, unsigned int* lo,
                                                       unsigned int* hi) const
-/* RECON: different 33:29375 */ {
+{
     if (static_cast<unsigned int>(m_count) <= 1)
         return false;
 
@@ -417,21 +417,15 @@ bool OverheadCameraNetworkable::findEmbracingIndices(float time, unsigned int* l
 
     *lo = index;
     *hi = index;
-    if (static_cast<unsigned int>(m_count) <= 1)
-        return false;
-
-    unsigned int i = 1;
-    for (;;)
+    for (unsigned int i = 1; i < static_cast<unsigned int>(m_count); ++i)
     {
         index = (static_cast<unsigned int>(m_tail) + i) & 3;
         *hi = index;
         if (m_records[index].time >= time)
             return true;
-        ++i;
         *lo = index;
-        if (i >= static_cast<unsigned int>(m_count))
-            return false;
     }
+    return false;
 }
 
  

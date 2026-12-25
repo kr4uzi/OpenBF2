@@ -63,6 +63,26 @@
     {
       "new": "#line 2841\n\tassert(channel && channel[0]);\n\tassert(cookie && cookie[0]);\n#line 2874\n",
       "old": "\tassert(channel && channel[0]);\n\tassert(cookie && cookie[0]);\n"
+    },
+    {
+      "new": "#line 1524\nvoid chatSendChannelMessageA(CHAT chat,\n",
+      "old": "#line 1521\nvoid chatSendChannelMessageA(CHAT chat,\n"
+    },
+    {
+      "new": "\tCONNECTION;\n\tciServerMessage * message;\n\n\t// Is the socket connected?\n",
+      "old": "\tciServerMessage * message;\n\tCONNECTION;\n\n\t// Is the socket connected?\n"
+    },
+    {
+      "new": "#line 2178\nvoid chatSendUserMessageA(CHAT chat,\n",
+      "old": "#line 2175\nvoid chatSendUserMessageA(CHAT chat,\n"
+    },
+    {
+      "new": "#line 2396\nvoid chatKickUserA(CHAT chat,\n",
+      "old": "#line 2393\nvoid chatKickUserA(CHAT chat,\n"
+    },
+    {
+      "new": "#line 2455\nvoid chatSetUserModeA(CHAT chat,\n",
+      "old": "void chatSetUserModeA(CHAT chat,\n"
     }
   ],
   "version": 1

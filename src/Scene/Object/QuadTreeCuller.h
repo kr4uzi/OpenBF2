@@ -14,6 +14,8 @@ namespace dice {
 namespace hfe {
 namespace world {
 
+struct ObjectHolder;
+
 class QuadTreeCuller : public ICuller
 {
 public:
@@ -52,7 +54,7 @@ public:
     virtual ~QuadTreeCuller();
 
 private:
-    struct ObjectHolder;
+    friend struct ObjectHolder;
 
     struct Node
     {
@@ -72,18 +74,6 @@ private:
         std::list<ObjectHolder*>::iterator iterator;
     };
 
-    struct ObjectHolder : public CullerObject
-    {
-        ObjectHolder(QuadTreeCuller* owner, const Vec3& p, float r, IObject* o);
-
-        Vec3 position;                            
-        IObject* object;                          
-        float radius;                             
-         
-         
-        unsigned int generation;                  
-        std::vector<NodeObject> nodes;            
-    };
 
     void initNode(Node* node, const Vec3& centre, float childOffset,
                   float minimumWidth, float width);
@@ -111,19 +101,18 @@ private:
     bool m_initialized;
 
      
-    ObjectHolder* m_insertingObject;           
+    ObjectHolder* m_insertingObject;
+    float m_horizontalHalfLength;
     const Vec3* m_queryOrigin;                 
     float m_queryRadius;                      
     std::vector<IObject*>* m_queryOut;         
-    ObjectPredicator* m_queryPredicator;       
-    unsigned int m_queryGeneration;            
-    Node* m_root;                             
+    std::vector<IObject*>* m_queryAllVisible;
+    ObjectPredicator* m_queryPredicator;
+    std::vector<std::pair<float, IObject*> >* m_directionOut;
 
      
      
      
-    std::vector<IObject*>* m_queryAllVisible;    
-    const Frustum*         m_queryFrustum;       
                                                  
     Plane3                 m_queryPlanes[6];     
     int                    m_queryPlaneCount;    
@@ -131,16 +120,25 @@ private:
      
      
     Vec3 m_directionStart;
-    Vec3 m_boxMinimum;
     Vec3 m_directionEnd;
-    Vec3 m_boxMaximum;
     Vec3 m_directionNormalized;               
      
      
     Vec3 m_horizontalDirectionNormalized;
     Vec3 m_horizontalCentre;
-    float m_horizontalHalfLength;             
-    std::vector<std::pair<float, IObject*> >* m_directionOut;  
+    Node* m_root;
+    unsigned int m_queryGeneration;
+};
+
+struct ObjectHolder : public CullerObject
+{
+    ObjectHolder(QuadTreeCuller* owner, const Vec3& p, float r, IObject* o);
+
+    Vec3 position;
+    IObject* object;
+    float radius;
+    unsigned int generation;
+    std::vector<QuadTreeCuller::NodeObject> nodes;
 };
 
 }  

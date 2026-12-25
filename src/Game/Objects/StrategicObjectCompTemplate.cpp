@@ -28,7 +28,7 @@ StrategicObjectCompTemplate::StrategicObjectCompTemplate()
     m_destroyedIconPtr = 0;
     m_intactIconPtr = 0;
 }
-StrategicObjectCompTemplate::~StrategicObjectCompTemplate() /* RECON: different 33:22291 33:27964 33:56542 */ {}
+StrategicObjectCompTemplate::~StrategicObjectCompTemplate() {}
 void StrategicObjectCompTemplate::addRef() { ++m_refCount; }
 int StrategicObjectCompTemplate::getRef() { return m_refCount; }
 int StrategicObjectCompTemplate::release()

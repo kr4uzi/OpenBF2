@@ -92,7 +92,7 @@ DestroyableObjectNetworkable::DestroyableObjectNetworkable()
  
  
 DestroyableObjectNetworkable::~DestroyableObjectNetworkable()
-/* RECON: different 33:21983 33:31354 33:56562 */ {
+{
     if (m_baselines)
     {
         delete[] m_baselines;

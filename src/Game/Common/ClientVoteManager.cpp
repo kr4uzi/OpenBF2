@@ -34,7 +34,7 @@ extern IBase* squadManager;
 extern ClassManager* classManager;              
 #endif
 
-ClientVoteManager* ClientVoteManager::s_instance = 0;      
+ClientVoteManager* ClientVoteManager::_instance = 0;      
  
 int ClientVoteManager::getNumYesVotesCasted()
 /* RECON: different 33:45934 */ {
@@ -87,19 +87,19 @@ ClientVoteManager::ClientVoteManager()
  
  
 ClientVoteManager* ClientVoteManager::getInstance()
-/* RECON: different 33:11230 */ {
-    if (!s_instance)
-        s_instance = new ClientVoteManager();      
-    return s_instance;
+/* RECON: unverified 33:11230 */ {
+    if (!_instance)
+        _instance = new ClientVoteManager();      
+    return _instance;
 }
 
  
 void ClientVoteManager::release()
-/* RECON: different 33:64581 */ {
-    if (s_instance)
+/* RECON: unverified 33:64581 */ {
+    if (_instance)
     {
-        delete s_instance;
-        s_instance = 0;                                
+        delete _instance;
+        _instance = 0;                                
     }
 }
 
@@ -655,10 +655,12 @@ void ClientVoteManager::displayMessage(ClientVoteMessage message, bool evenIfNot
  
 bool ClientVoteManager::sendMutinyIssue()
 /* RECON: different 33:49704 */ {
-    if (!participatesInVoting() || !world::playerManager || m_dword04) return false;
+    bool result = false;
+    if (!participatesInVoting() || !world::playerManager || m_dword04) return result;
     if (getDisallowedForTimePeriod()) {
         displayMessage(static_cast<ClientVoteMessage>(0), false);
-        return false;
+        result = false;
+        return result;
     }
     const int team = world::playerManager->getLocalHumanPlayer()->getTeam();
     const int commander = static_cast<ISquadManager*>(squadManager)->getCommander(team);
@@ -668,13 +670,14 @@ bool ClientVoteManager::sendMutinyIssue()
     event->m_voteCaster = 254;
     event->setVoteItem(commander);
     event->setVoteCaster(world::playerManager->getLocalHumanPlayer()->getId());
-    if (gameLogic->isServer()) {
-        eventManager->postEventNextUpdate(ECGameLogic, 15, event);
-    } else {
+    if (!gameLogic->isServer()) {
         const int playerId = world::playerManager->getLocalHumanPlayer()->getId();
         game->sendGameEvent(playerId, event);
+    } else {
+        eventManager->postEventNextUpdate(ECGameLogic, 15, event);
     }
-    return true;
+    result = true;
+    return result;
 }
 
  
@@ -682,22 +685,29 @@ bool ClientVoteManager::sendMutinyIssue()
  
 bool ClientVoteManager::sendKickIssue(int playerId)
 /* RECON: different 33:66253 */ {
-    if (!participatesInVoting() || !world::playerManager || m_dword04) return false;
+    bool result = false;
+    if (!participatesInVoting() || !world::playerManager || m_dword04) return result;
     if (playerId == world::playerManager->getLocalHumanPlayer()->getId()) {
         displayMessage(static_cast<ClientVoteMessage>(2), false);
-        return false;
+        result = false;
+        return result;
     }
     if (playerId == 255 || playerId == -1) {
         displayMessage(static_cast<ClientVoteMessage>(4), false);
-        return false;
+        result = false;
+        return result;
     }
     if (world::playerManager) {
         world::IPlayer* const target = world::playerManager->getPlayerFromId(playerId);
-        if (target && target->getIsAIPlayer()) return false;
+        if (target) {
+            result = false;
+            if (target->getIsAIPlayer()) return result;
+        }
     }
     if (getDisallowedForTimePeriod()) {
         displayMessage(static_cast<ClientVoteMessage>(0), false);
-        return false;
+        result = false;
+        return result;
     }
     VoteEvent* event = new VoteEvent;
     event->m_voteType = 2;
@@ -705,14 +715,15 @@ bool ClientVoteManager::sendKickIssue(int playerId)
     event->m_voteCaster = 254;
     event->setVoteItem(playerId);
     event->setVoteCaster(world::playerManager->getLocalHumanPlayer()->getId());
-    if (gameLogic->isServer()) {
-        eventManager->postEventNextUpdate(ECGameLogic, 15, event);
-    } else {
+    if (!gameLogic->isServer()) {
         const int localId = world::playerManager->getLocalHumanPlayer()->getId();
         game->sendGameEvent(localId, event);
+    } else {
+        eventManager->postEventNextUpdate(ECGameLogic, 15, event);
     }
     m_messageDisplayed = false;
-    return true;
+    result = true;
+    return result;
 }
 
  

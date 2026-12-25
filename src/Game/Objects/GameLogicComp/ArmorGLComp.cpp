@@ -444,7 +444,7 @@ void ArmorGLComp::handleMessage(TemplateMessage message, IPlayer*, bool)
  
  
 void ArmorGLComp::setHitPoints(float hitPoints)
-/* RECON: different 33:35816 */ {
+{
     _setHitPoints(hitPoints);                             
     m_byte25C = false;
 }
@@ -457,38 +457,34 @@ bool  ArmorGLComp::isSendingMessage()      { return m_sendingMessage; }
  
  
 int ArmorGLComp::getStatus() const
-/* RECON: different 33:13445 */ {
-    if (m_hitPoints <= 0.0f)
-        return (m_hitPoints <= -m_template->m_wreckHitPoints) + 1;
-    return 0;
+{
+    if (m_hitPoints > 0.0f)
+        return 0;
+    if (m_hitPoints > -m_template->m_wreckHitPoints)
+        return 1;
+    return 2;
 }
 
-bool ArmorGLComp::collision()              /* RECON: different 33:55239 */ { return m_byte57; }            
+bool ArmorGLComp::collision()              { m_byte57 = true; }            
                                                                            
 
  
  
 void ArmorGLComp::addColObject(IObject* object)
-/* RECON: different 33:56721 */ {
+{
     float remaining = (1.0f);
     for (int i = m_colHead; i != m_colTail; i = (i + 1) & 0xF)
         remaining = ((remaining)-((m_colValues[i])));
-     
-#if DEDICATED && !defined(_MSC_VER)
-     
-    if (!((remaining)!=(remaining)) && remaining < (0.0f))
-#else
-    if (((remaining)<((0.0f))))
-#endif
-        remaining = (0.0f);
+    if (remaining < 0.0f)
+        remaining = 0.0f;
     m_colObjects[m_colTail] = object;
-    m_colValues[m_colTail] = ((float)(remaining));
+    m_colValues[m_colTail] = remaining;
     m_colTail = (m_colTail + 1) & 0xF;
     if (m_colTail == m_colHead)
         m_colHead = (m_colTail + 1) & 0xF;
 }
 IObject** ArmorGLComp::getColObjectList()  { return m_colObjects; }         
-void      ArmorGLComp::clearColObjectList()/* RECON: different 33:47331 */ { m_colHead = 0; m_colTail = 0; }    
+void      ArmorGLComp::clearColObjectList()/* RECON: different 33:47331 */ { m_colTail = 0; m_colHead = 0; }    
 bool ArmorGLComp::isInColList(IObject* object)
 {
     for (int i = m_colHead; i != m_colTail; i = (i + 1) & 0xF)
@@ -504,8 +500,8 @@ bool  ArmorGLComp::getDamageFromWater()    { return m_template->m_hpLostWhileInW
 float ArmorGLComp::getMaxHitPoints()       { return m_template->m_maxHitPoints; }
 float ArmorGLComp::getMaxWreckHitPoints()  { return m_template->m_maxWreckHitPoints; }
 float ArmorGLComp::getSpeedMod()           { return m_template->m_speedMod; }
-float ArmorGLComp::getExplosionForceMod()  /* RECON: different 33:35626 */ { return m_destroyed ? m_template->m_wreckExplosionForceMod : m_template->m_explosionForceMod; }
-float ArmorGLComp::getExplosionForceMax()  /* RECON: different 33:23950 */ { return m_destroyed ? m_template->m_wreckExplosionForceMax : m_template->m_explosionForceMax; }
+float ArmorGLComp::getExplosionForceMod()  { return m_destroyed != true ? m_template->m_explosionForceMod : m_template->m_wreckExplosionForceMod; }
+float ArmorGLComp::getExplosionForceMax()  { return m_destroyed != true ? m_template->m_explosionForceMax : m_template->m_wreckExplosionForceMax; }
 bool  ArmorGLComp::getCollisionWithWater() { return m_collisionWithWater; }
 int   ArmorGLComp::getDefaultMaterial() const { return m_template->m_defaultMaterial; }
 
@@ -814,14 +810,21 @@ void ArmorGLComp::setUseDestroyedLod(bool useDestroyed, bool fromInit)
  
 void ArmorGLComp::setUseDestroyedLodRecursive(IObject* object, bool useDestroyed)
 /* RECON: different 33:33148 */ {
+    typedef void (*DecalClearFn)(void*);
+    typedef int  (*GeomCountFn)(void*);
+    typedef void (*SetPartTransformFn)(void*, const Mat4*, int);
+
     if (!object)
         return;
 
     if (getObject() == object)
     {
         if (object->getDecalObject())
-            geom::decal_object::clear(object->getDecalObject());
-        if (useDestroyed)
+        {
+            void* decal = object->getDecalObject();
+            (*static_cast<DecalClearFn**>(decal))[6](decal);
+        }
+        if (useDestroyed == true)
             wakeUpObjects(object->getAbsolutePosition(), object->getPhysicBoundingRadius(), object, true);
     }
 
@@ -830,20 +833,20 @@ void ArmorGLComp::setUseDestroyedLodRecursive(IObject* object, bool useDestroyed
     {
         if (useDestroyed)
         {
-            if (geometryGetGeomCount(geometry) > 1) object->SetActiveLod(static_cast<ObjectLodType>(1));
+            if ((*static_cast<GeomCountFn**>(geometry))[30](geometry) > 1) object->SetActiveLod(static_cast<ObjectLodType>(1));
             else                                   object->updateFlags(0, 2);
         }
         else
         {
-            if (geometryGetGeomCount(geometry) > 1) object->SetActiveLod(static_cast<ObjectLodType>(0));
+            if ((*static_cast<GeomCountFn**>(geometry))[30](geometry) > 1) object->SetActiveLod(static_cast<ObjectLodType>(0));
             else                                   object->updateFlags(2, 0);
         }
     }
 
     if (useDestroyed && geometry && m_byte238 && m_template->m_hideChildrenOnSpectacularDeath)
     {
-        for (int i = 1; i < geometryGetPartCount(geometry); ++i)
-            geometrySetPartTransform(geometry, &Mat4::getZero(), i);
+        for (int i = 1; i < (*static_cast<GeomCountFn**>(geometry))[24](geometry); ++i)
+            (*static_cast<SetPartTransformFn**>(geometry))[21](geometry, &Mat4::getZero(), i);
     }
 
     for (IObject* child = object->getChild(); child; child = child->getSibling())
@@ -1006,16 +1009,16 @@ void ArmorGLComp::reset()
     m_inDeepWater = false;
     m_lastHitCanTK = true;
     updateStatus(m_template->m_maxHitPoints, true);
+    m_hitPoints = m_template->m_maxHitPoints;
     m_wreckTime = 0.0f;
     m_destroyedTime = -1.0f;
-    m_hitPoints = m_template->m_maxHitPoints;
     m_healAccumulated = 0;
     m_damageFromPlayers.clear();
     m_teamDamagePlayers.clear();
     m_byte25C = true;
-    m_lastWaterCheckTime = 0.0f;
     m_invulnerableUntilTick = WorldPref::getTickCount()
-                            + static_cast<int>(30.0f * *g_armorInvunerableTime);
+                            + static_cast<int>(30.0f * *g_invunerableTime);
+    m_lastWaterCheckTime = 0.0f;
 }
 
 
@@ -1804,7 +1807,7 @@ void ArmorGLComp::setLastHitPlayer(IPlayer* player)
 }
 
 void ArmorGLComp::setLastHitWeapon(IObject* weapon)
-/* RECON: different 33:33143 */ {
+{
     if (weapon)
         m_lastHitWeapon = weapon->getWeakPtr();                                 
     else
@@ -1812,7 +1815,7 @@ void ArmorGLComp::setLastHitWeapon(IObject* weapon)
 }
 
 void ArmorGLComp::setLastHitVehicle(IObject* vehicle)
-/* RECON: different 33:21264 */ {
+{
     if (vehicle)
         m_lastHitVehicle = vehicle->getWeakPtr();
     else
@@ -1900,9 +1903,9 @@ DamageEffects* ArmorGLComp::getWreckEffect(int state)
     if (m_wreckEffects->rbegin()->first < state)
         return 0;
 
-    std::map<int, DamageEffects*>::reverse_iterator found = m_wreckEffects->rbegin();
-    for (std::map<int, DamageEffects*>::reverse_iterator it = m_wreckEffects->rbegin();
-         it != m_wreckEffects->rend(); ++it)
+    std::map<int, DamageEffects*>::reverse_iterator it;
+    std::map<int, DamageEffects*>::reverse_iterator found;
+    for (found = it = m_wreckEffects->rbegin(); it != m_wreckEffects->rend(); it++)
     {
         if (it->first < state)
             break;
@@ -2062,12 +2065,13 @@ void ArmorGLComp::heal(float amount)
 /* RECON: different 33:54397 */ {
     if (!gameLogic->isServer())                                           
         return;
-    if (!(m_template->m_canBeRepairedWhenWreck || !m_destroyed))           
+    if (!m_template->m_canBeRepairedWhenWreck && m_destroyed == true)
         return;
 
     const float hp = amount / 100.0f * m_template->m_maxHitPoints;        
-    m_healAccumulated += hp;                                              
-    if (m_healAccumulated > 50.0f || getHitPoints() >= m_template->getMaxHitPoints())    
+    const float accumulated = m_healAccumulated + hp;
+    m_healAccumulated = accumulated;
+    if (accumulated > 50.0f || getHitPoints() >= m_template->getMaxHitPoints())
     {
         m_damageFromPlayers.clear();                                      
         m_healAccumulated = 0.0f;

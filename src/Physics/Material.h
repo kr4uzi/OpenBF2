@@ -15,7 +15,7 @@ namespace world {
 class IMaterial
 {
 public:
-    virtual ~IMaterial() {}                                             
+    virtual ~IMaterial();
     virtual int   getType() const = 0;                                  
     virtual void  setType(int type) = 0;                                
     virtual void  setName(const std::string& name) = 0;                 
@@ -59,7 +59,7 @@ public:
           m_isOneSided(false), m_isSeeThrough(false)
     /* RECON: unverified */ {}
      
-    virtual ~Material() /* RECON: different 33:43221 33:67037 */ {}
+    virtual ~Material() {}
 
     virtual int   getType() const                       { return m_type; }
     virtual void  setType(int type)                     { m_type = type; }

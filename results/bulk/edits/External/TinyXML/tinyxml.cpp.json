@@ -67,6 +67,10 @@
     {
       "new": "\tif ( node )\n\t{\n\t\tconst TiXmlNode* constNode = node;\n\t\tconst TiXmlElement* child = constNode->FirstChildElement( value );\n\t\tif ( child )\n\t\t\treturn TiXmlHandle( const_cast<TiXmlElement*>( child ) );\n\t}\n",
       "old": "\tif ( node )\n\t{\n\t\tTiXmlElement* child = node->FirstChildElement( value );\n\t\tif ( child )\n\t\t\treturn TiXmlHandle( child );\n\t}\n"
+    },
+    {
+      "new": "\t\tconst TiXmlNode* constNode = node;\n\t\tconst TiXmlElement* child = constNode->FirstChildElement();\n\t\tif ( child )\n\t\t\treturn TiXmlHandle( const_cast<TiXmlElement*>( child ) );\n\t}\n\treturn TiXmlHandle( 0 );\n}\n",
+      "old": "\t\tTiXmlElement* child = node->FirstChildElement();\n\t\tif ( child )\n\t\t\treturn TiXmlHandle( child );\n\t}\n\treturn TiXmlHandle( 0 );\n}\n"
     }
   ],
   "version": 1

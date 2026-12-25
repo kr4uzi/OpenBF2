@@ -144,8 +144,8 @@ bool ExplosivesFireComp::preUpdate()
     if (m_waitingForFireLaunchDelay)
     {
         const unsigned int launchAt =
-            m_fireLaunchDelayStartedAtTick
-            + static_cast<unsigned int>(m_explosivesTemplate->getFireLaunchDelayInTicks());
+            static_cast<unsigned int>(m_explosivesTemplate->getFireLaunchDelayInTicks())
+            + m_fireLaunchDelayStartedAtTick;
         if (launchAt < static_cast<unsigned int>(WorldPref::getTickCount()))
         {
             m_fireLaunchDelayPending = false;
@@ -170,18 +170,19 @@ void ExplosivesFireComp::updateComponent(float, unsigned int)
     if (static_cast<int>(m_pendingWeaponState) == 0)
     {
         if (m_triggerChargesPending
-            && m_triggerChargesAtTick <= static_cast<unsigned int>(WorldPref::getTickCount()))
+            && m_triggerChargesAtTick <= static_cast<int>(WorldPref::getTickCount()))
         {
             m_triggerChargesPending = false;
             destroyPlantedCharges(true);
             toggleWeaponState(static_cast<WeaponState>(1));
         }
     }
-    else if (m_toggleCompleteAtTick <= static_cast<unsigned int>(WorldPref::getTickCount()))
+    else if (m_toggleCompleteAtTick <= static_cast<int>(WorldPref::getTickCount()))
     {
         if (!m_explosivesTemplate->getDetonatorObject().empty() && !m_alternateObject)
         {
-            WeaponInitEvent initEvent = {0, 0};
+            WeaponInitEvent initEvent;
+            initEvent.firearmTemplate = 0;
             initComponent(initEvent);
         }
 
@@ -189,7 +190,7 @@ void ExplosivesFireComp::updateComponent(float, unsigned int)
         {
             m_weaponState = m_pendingWeaponState;
             showDetonator(static_cast<int>(m_pendingWeaponState) == 2);
-            firearm()->updateFlags(2, 0);
+            reinterpret_cast<GenericFireArm*>(m_initObject)->updateFlags(2, 0);
         }
         m_pendingWeaponState = static_cast<WeaponState>(0);
     }
@@ -202,7 +203,7 @@ void ExplosivesFireComp::updateComponent(float, unsigned int)
                 m_explosivesTemplate->getShowWeaponAfterReloadDelayInTicks());
         if (showAt < static_cast<unsigned int>(WorldPref::getTickCount()))
         {
-            firearm()->updateFlags(2, 0);
+            reinterpret_cast<GenericFireArm*>(m_initObject)->updateFlags(2, 0);
             m_reloading = false;
         }
     }
@@ -248,7 +249,7 @@ void ExplosivesFireComp::pickup()
 }
 
 bool ExplosivesFireComp::requestFire(bool first, bool second)
-/* RECON: different 33:21948 */ {
+{
     bool result = FireComp::requestFire(first, second);
     if (m_lastBusyAtTick == static_cast<unsigned int>(WorldPref::getTickCount())
         && static_cast<int>(getFireState()) != 0
@@ -270,7 +271,7 @@ bool ExplosivesFireComp::requestFire(bool first, bool second)
             toggleWeaponState(static_cast<WeaponState>(2));
         }
         else if (static_cast<int>(m_weaponState) == 2
-                 && m_maxShots + m_cachedMagazineCount > 1)
+                 && m_cachedMagazineCount + m_maxShots > 1)
         {
              
             toggleWeaponState(static_cast<WeaponState>(1));
@@ -290,7 +291,7 @@ bool ExplosivesFireComp::launchesProjectiles(int index) const
 }
 
 int ExplosivesFireComp::fire(bool, int)
-/* RECON: different 33:28483 */ {
+{
     m_signalFire = false;
     m_signalComplete = false;
     m_firedProjectiles.clear();
@@ -302,19 +303,14 @@ int ExplosivesFireComp::fire(bool, int)
         return false;
     }
 
-    if (m_fireLaunchDelayPending)
+    if (m_fireLaunchDelayPending && !m_fireStartDelay
+        && m_explosivesTemplate->getFireStartDelay().value != 0.0f)
     {
-        if (m_fireStartDelay)
-            return false;
-
-        if (m_explosivesTemplate->getFireStartDelay().value != 0.0f)
-        {
-            m_fireStartDelay = true;
-            m_fireAtTick = static_cast<unsigned int>(WorldPref::getTickCount());
-            m_fireStartDelayTicks = getFireStartDelayInTicks();
-            setFireState(static_cast<FireState>(1));
-            return false;
-        }
+        m_fireStartDelay = true;
+        m_fireAtTick = static_cast<unsigned int>(WorldPref::getTickCount());
+        m_fireStartDelayTicks = getFireStartDelayInTicks();
+        setFireState(static_cast<FireState>(1));
+        return false;
     }
 
     if (m_fireStartDelay)
@@ -344,7 +340,7 @@ int ExplosivesFireComp::fire(bool, int)
         m_fireAtTick + static_cast<unsigned int>(m_explosivesTemplate->getTimePerRound());
     setFireState(static_cast<FireState>(4));
     if (static_cast<int>(m_weaponState) != 2)
-        firearm()->updateFlags(0, 2);
+        reinterpret_cast<GenericFireArm*>(m_initObject)->updateFlags(0, 2);
     launchProjectile(-1);
 
     if (m_maxShots == 0 && m_cachedMagazineCount == 1)
@@ -386,10 +382,9 @@ IObject* ExplosivesFireComp::createProjectile(const IObjectTemplate* objectTempl
 
     if (projectile)
     {
-        void* const projectileInterface = projectile->queryInterface(IID_IProjectileObject);
-        if (!projectileInterface
-            || !static_cast<GenericProjectile*>(
-                    static_cast<IProjectileObject*>(projectileInterface))->getLocalPredict())
+        IProjectileObject* const projectileInterface = static_cast<IProjectileObject*>(
+            projectile->queryInterface(IID_IProjectileObject));
+        if (!projectileInterface || !projectileInterface->getLocalPredict())
         {
             m_plantedProjectiles.insert(projectile);
         }
@@ -398,13 +393,16 @@ IObject* ExplosivesFireComp::createProjectile(const IObjectTemplate* objectTempl
 }
 
 void ExplosivesFireComp::setWeaponState(unsigned int state)
-/* RECON: different 33:35085 */ {
+{
     const WeaponState next = static_cast<WeaponState>((state == 1) + 1);
     if (next != m_weaponState)
     {
         m_weaponState = next;
         m_toggleCompleteAtTick = 0;
-        showDetonator(static_cast<int>(next) == 2);
+        if (static_cast<int>(next) == 2)
+            showDetonator(true);
+        else
+            showDetonator(false);
     }
 }
 
@@ -426,7 +424,8 @@ void ExplosivesFireComp::destroyPlantedCharges(bool trigger)
     if (gameLogic->isServer())
     {
         m_destroyingPlantedCharges = true;
-        for (std::set<IObject*>::iterator it = m_plantedProjectiles.begin();
+        std::set<IObject*>::iterator it;
+        for (it = m_plantedProjectiles.begin();
              it != m_plantedProjectiles.end(); ++it)
         {
             (*it)->handleMessage(
@@ -504,7 +503,7 @@ bool ExplosivesFireComp::busy()
 }
 
 bool ExplosivesFireComp::requestReload(bool)
-/* RECON: different 33:17621 */ {
+{
     return static_cast<int>(getFireState()) == 0;
 }
 
@@ -575,10 +574,10 @@ unsigned int ExplosivesFireCompTemplate::getClassID() const
 }
 
 void* ExplosivesFireCompTemplate::queryImplementation(unsigned int classId)
-/* RECON: different 33:16025 */ {
-    if (classId == CID_ExplosivesFireCompTemplate || classId == CID_FireCompTemplate)
+{
+    if (classId == CID_ExplosivesFireCompTemplate)
         return this;
-    return 0;
+    return classId == CID_FireCompTemplate ? this : 0;
 }
 
 IObjectComponent* ExplosivesFireCompTemplate::createComponent()

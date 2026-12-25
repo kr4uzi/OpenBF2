@@ -9,6 +9,13 @@
 namespace dice {
 namespace hfe {
 
+struct MapListEntry
+{
+    std::string name;                                   
+    std::string gameMode;                               
+    unsigned short mapSize;                            
+};
+
 class MapList
 {
 public:
@@ -31,12 +38,7 @@ public:
 
      
      
-    struct Entry
-    {
-        std::string name;                                   
-        std::string gameMode;                               
-        unsigned short mapSize;                            
-    };
+    typedef MapListEntry Entry;
 
     const Entry* getEntry(int) const;
      

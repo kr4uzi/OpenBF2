@@ -11,6 +11,18 @@
     {
       "new": "            projectile_frame::Registers scaled;\n            scaled.x = lanes.x * underwaterSpeed;\n            scaled.y = lanes.y * underwaterSpeed;\n            scaled.z = lanes.z * underwaterSpeed;\n            velocity = projectile_frame::stored(scaled);\n",
       "old": "            velocity=projectile_frame::stored({((lanes.x)*((underwaterSpeed))),\n                ((lanes.y)*((underwaterSpeed))),((lanes.z)*((underwaterSpeed)))});\n"
+    },
+    {
+      "new": "extern int* g_localPredictionConfirmationTime;\n\nbool FireComp::isWaitingForMissileConfirm() const\n{\n    const unsigned int deadline = m_currentProjectile\n        + static_cast<unsigned int>(*g_localPredictionConfirmationTime);\n",
+      "old": "bool FireComp::isWaitingForMissileConfirm() const\n{\n    const unsigned int deadline = m_currentProjectile\n        + static_cast<unsigned int>(*localPredictionConfirmTime);\n"
+    },
+    {
+      "new": "inline IWeaponFireComp::~IWeaponFireComp() {}\n",
+      "old": "IWeaponFireComp::~IWeaponFireComp() {}\n"
+    },
+    {
+      "new": "    const unsigned int count = m_template->getFireRates().size();\n    for (unsigned int i = 0; i < count; ++i)\n    {\n        if (m_template->getFireRates()[i] == rate)\n            return true;\n    }\n    return false;\n",
+      "old": "    const std::vector<FireRate>& rates = m_template->getFireRates();\n    for (unsigned int i = 0; i < rates.size(); ++i)\n    {\n        if (rates[i] == rate)\n            return true;\n    }\n    return false;\n"
     }
   ],
   "version": 1

@@ -1,4 +1,4 @@
-/* RECON: partial */ #line 1 "Physics/MaterialManager.h"
+#line 1 "Physics/MaterialManager.h"
  
  
  
@@ -21,6 +21,7 @@ namespace io { class IStream; }
 namespace world {
 
 class IMMCell;
+class IMaterial;
 class Material;
 class IObjectTemplate;
 
@@ -28,8 +29,6 @@ class IObjectTemplate;
  
 class IMaterialManager : public IBase
 {
-protected:
-    ~IMaterialManager() /* RECON: unverified */ {}
 };
 
 class MaterialManager : public IMaterialManager
@@ -60,7 +59,7 @@ public:
     virtual Material* getMaterialPtr();                          
 
      
-    virtual const std::map<unsigned int, Material*>& getMaterialMap();   
+    virtual const std::map<unsigned int, IMaterial*>& getMaterialMap();
 
     virtual void  setSpeedDamage(float v);                       
     virtual float getSpeedDamage() const;                        
@@ -111,10 +110,8 @@ private:
 
      
      
-      std::map<unsigned int, Material*> m_materials;    
+      std::map<unsigned int, IMaterial*> m_materials;
                                                                   
-
-      int m_unknown10;     
 
       unsigned int m_attMaterial;     
       unsigned int m_defMaterial;     

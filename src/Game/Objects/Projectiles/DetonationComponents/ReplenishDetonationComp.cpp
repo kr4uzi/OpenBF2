@@ -66,7 +66,7 @@ unsigned int ReplenishDetonationComp::getInterfaceID() const
  
  
 void ReplenishDetonationComp::activate()
-/* RECON: different 33:29323 */ {
+{
     DefaultDetonationComp::activate();
     m_replenishTarget = WeakPtr<IObject>();
     m_replenishTick = 0u;
@@ -82,15 +82,14 @@ void ReplenishDetonationComp::updateComponent(float seconds, unsigned int flags)
  
  
 bool ReplenishDetonationComp::checkIfObjectCanTrigger(IObject* candidate)
-/* RECON: different 33:13325 */ {
+{
     if (!DefaultDetonationComp::checkIfObjectCanTrigger(candidate))
         return false;
     if (!doReplenish(candidate, true))
         return false;
 
      
-    WeakPtr<IObject> target = candidate->getWeakPtr();
-    m_replenishTarget = target;
+    m_replenishTarget = candidate->getWeakPtr();
     m_replenishTick = static_cast<unsigned int>(WorldPref::getTickCount());
     return true;
 }

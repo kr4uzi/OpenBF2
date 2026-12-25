@@ -230,7 +230,7 @@ void TargetObject::updateActiveStatus(TemplateMessage message, IPlayer* player)
 }
 
 void TargetObject::setTargetActive(bool active, bool notify)
-/* RECON: different 33:67452 */ {
+/* RECON: unverified 33:67452 */ {
     if (m_targetObjectId == -1)
         initTargetId();
     m_notifyOnDeactivate = notify;                                                    
@@ -258,8 +258,8 @@ void TargetObject::setTargetActive(bool active, bool notify)
         if (m_template->disableWhenEmptyVehicle || m_template->disableWhenWreck)
             updateFlags(0u, 0x800u);
     }
-    m_emptySinceTick = 0;
     m_targetActive = active;
+    m_emptySinceTick = 0;
 }
 
 #if DEDICATED
@@ -290,7 +290,7 @@ void TargetObject::addToNametagManager()
  
 void TargetObject::removeFromNametagManager()
 /* RECON: different 33:34056 */ {
-    Debug(DebugTypeError, "Game/Objects/Game/TargetObject.cpp", 331, "")
+    Debug(DebugTypeError, "Game/Objects/Game/TargetObject.cpp", 331)
         << "SingletonServer::getINametagManager()->removeItem(geom::TTTarget, this);";
 }
 #endif

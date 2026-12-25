@@ -18,7 +18,7 @@ public:
     virtual bool makeScript(io::IStream* stream);
     virtual void handleUpdate(float deltaTime, unsigned int flags);
     virtual void handleVisualUpdate(float deltaTime, float interpolation);
-    Rend::EnvMapObject* getEnvMapObject() const;
+    virtual Rend::EnvMapObject* getEnvMapObject() const;
 protected:
      
      

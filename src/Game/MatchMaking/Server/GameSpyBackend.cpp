@@ -148,21 +148,24 @@ int qr2_count_callback(qr2_key_type keytype, void*  )
 void qr2_add_error_callback(qr2_error_t error, gsi_char* errmsg, void*  )
 /* RECON: different 33:34846 */ {
      
-    if (error == e_qrnochallengeerror)
+    if (error == e_qrconnerror)
+    {
         Debug(DEBUGTYPE_8, "Game/MatchMaking/Server/GameSpyBackend.cpp", 196)
             << "GameSpy query failed: Please check your firewall configuration.";
+    }
     else
+    {
         Debug(DEBUGTYPE_8, "Game/MatchMaking/Server/GameSpyBackend.cpp", 201)
             << "dep: gamespy QR2 failed: add_error_cb: " << static_cast<int>(error)
             << ": " << (errmsg ? errmsg : "(unknown)");
+    }
 }
 
  
-namespace { bool s_keysRegistered = false; }    
-
 void GameSpyBackend::registerKeys()
 /* RECON: different 33:32858 */ {
-    if (s_keysRegistered)
+    static bool regged = false;
+    if (regged)
         return;
     qr2_register_keyA(51, "bf2_dedicated");       qr2_register_keyA(52, "bf2_ranked");
     qr2_register_keyA(53, "bf2_anticheat");       qr2_register_keyA(54, "bf2_os");
@@ -180,7 +183,7 @@ void GameSpyBackend::registerKeys()
     qr2_register_keyA(73, "bf2_mapsize");         qr2_register_keyA(74, "bf2_globalunlocks");
     qr2_register_keyA(75, "bf2_fps");             qr2_register_keyA(76, "bf2_communitylogo_url");
     qr2_register_keyA(77, "bf2_plasma");          qr2_register_keyA(78, "bf2_reservedslots");
-    s_keysRegistered = true;
+    regged = true;
 }
 
 #if !defined(_WIN32)

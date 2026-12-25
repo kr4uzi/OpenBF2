@@ -419,7 +419,7 @@ void MultiFireComp::postReload()
  
  
 bool MultiFireComp::busy()
-/* RECON: different 33:35974 */ {
+{
     return static_cast<int>(getFireState()) != 0;
 }
 
@@ -660,8 +660,8 @@ bool MultiFireCompTemplate::makeScript(io::IStream* stream)
         script << "ObjectTemplate.fire.fireLaunchDelay " << getFireLaunchDelay() << std::endl;
     if (m_useDummyProjectiles)
         script << "ObjectTemplate.fire.useDummyProjectiles 1" << std::endl;
-    for (std::list<std::string>::const_iterator it = m_barrelNames.begin();
-         it != m_barrelNames.end(); ++it)
+    std::list<std::string>::const_iterator it;
+    for (it = m_barrelNames.begin(); it != m_barrelNames.end(); ++it)
     {
         script << "ObjectTemplate.fire.addBarrelName " << *it << std::endl;
     }

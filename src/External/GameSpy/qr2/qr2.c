@@ -543,7 +543,7 @@ void qr2_check_send_heartbeat(qr2_t qrec)
 /* qr2_send_statechanged: Sends a statechanged heartbeat, call when
 your gamemode changes */
 void qr2_send_statechanged(qr2_t qrec)
-/* RECON: different 33:46108 */ {
+{
 	gsDebugFormat(GSIDebugCat_QR2, GSIDebugType_Misc, GSIDebugLevel_StackTrace,
 		"qr2_send_statechanged()\r\n");
 
@@ -572,7 +572,7 @@ void qr2_send_statechanged(qr2_t qrec)
 
 /* qr2_shutdown: Cleans up the sockets and shuts down */
 void qr2_shutdown(qr2_t qrec)
-/* RECON: different 33:58664 */ {
+{
 	gsDebugFormat(GSIDebugCat_QR2, GSIDebugType_Network, GSIDebugLevel_StackTrace,
 		"qr2_shutdown()\r\n");
 
@@ -596,7 +596,7 @@ void qr2_shutdown(qr2_t qrec)
 	}
 
     // free ACE negotiate list
-    NNFreeNegotiateList(); //comment out if ACE is not being used
+    //NNFreeNegotiateList(); //comment out if ACE is not being used
 
 	// BD: Removed - Peer SDK repeatedly calls qr2_shutdown, but
 	//               keys should only be deallocated once.
@@ -672,7 +672,7 @@ static void enum_local_ips()
 /* Return a sockaddrin for the given host (numeric or DNS) and port)
 Returns the hostent in savehent if it is not NULL */
 static int get_sockaddrin(const char *host, int port, struct sockaddr_in *saddr, struct hostent **savehent)
-/* RECON: different 33:5234 */ {
+{
 	struct hostent *hent = NULL;
 
 	saddr->sin_family = AF_INET;
@@ -684,7 +684,7 @@ static int get_sockaddrin(const char *host, int port, struct sockaddr_in *saddr,
 	
 	if (saddr->sin_addr.s_addr == INADDR_NONE && strcmp(host,"255.255.255.255") != 0)
 	{
-		hent = gsiGetHostByName(host); // [CHOSEN, not recovered] OpenBF2 resolver seam
+		hent = gethostbyname(host);
 		if (!hent)
 			return 0;
 		saddr->sin_addr.s_addr = *(unsigned int *)hent->h_addr_list[0];
@@ -854,7 +854,7 @@ static void handle_public_address(qr2_t qrec, char * buffer)
 }
 
 static void qr_build_partial_query_reply(qr2_t qrec, qr2_buffer_t buf, qr2_key_type keytype, int keycount, uchar *keys)
-/* RECON: different 33:5228 */ {
+{
 	struct qr2_keybuffer_s kb;
 	int playerteamcount;
 	unsigned short cttemp;

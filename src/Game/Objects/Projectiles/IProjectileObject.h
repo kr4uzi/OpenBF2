@@ -30,15 +30,8 @@ public:
     virtual void postInit() = 0;
     virtual bool getIsActive() const = 0;
      
-    virtual void setLauncherWeapon(IObject*)
-    /* RECON: different 33:37694 */ {
-        Debug(DebugTypeError, "Scene/Object/ObjectTypes/Game/Weapons/IProjectileObject.h", 86, "") << "Virtual impl";
-    }
-    virtual IObject* getLauncherWeapon() const
-    /* RECON: different 33:28765 */ {
-        Debug(DebugTypeError, "Scene/Object/ObjectTypes/Game/Weapons/IProjectileObject.h", 87, "") << "Virtual impl";
-        return 0;
-    }
+    virtual void setLauncherWeapon(IObject*);
+    virtual IObject* getLauncherWeapon() const;
     virtual void useProjectileCamera() = 0;                  
     virtual bool isInProjectileCamera() = 0;
     virtual void disableProjectileCamera() = 0;
@@ -82,20 +75,9 @@ public:
     virtual bool hasTracer() const = 0;
     virtual void turnIntoTracer(bool) = 0;
      
-    virtual void setAssociatedTracer(IProjectileObject*)
-    /* RECON: different 33:43228 */ {
-        Debug(DebugTypeError, "Scene/Object/ObjectTypes/Game/Weapons/IProjectileObject.h", 144, "") << "Virtual impl";
-    }
-    virtual float getMaxTargetDistance() const
-    /* RECON: different 33:15908 */ {
-        Debug(DebugTypeError, "Scene/Object/ObjectTypes/Game/Weapons/IProjectileObject.h", 146, "") << "Virtual impl";
-        return 0.0f;
-    }
-    virtual float getMaxTargetAngle() const
-    /* RECON: different 33:46273 */ {
-        Debug(DebugTypeError, "Scene/Object/ObjectTypes/Game/Weapons/IProjectileObject.h", 147, "") << "Virtual impl";
-        return 0.0f;
-    }
+    virtual void setAssociatedTracer(IProjectileObject*);
+    virtual float getMaxTargetDistance() const;
+    virtual float getMaxTargetAngle() const;
     virtual int getDefaultCollisionType(int) const = 0;       
     virtual bool ricochet(const Vec3&, const Vec3&, const Vec3&, float) = 0;
     virtual float getMinDetonationSpeed() const = 0;
@@ -138,5 +120,33 @@ public:
 
       WeakPtr<IProjectileObject>::Ctrl* m_weakControl;
 };
+
+inline float IProjectileObject::getMaxTargetAngle() const
+{
+    Debug(DebugTypeError, "Scene/Object/ObjectTypes/Game/Weapons/IProjectileObject.h", 147, "") << "Virtual impl";
+    return 0.0f;
+}
+
+inline float IProjectileObject::getMaxTargetDistance() const
+/* RECON: different 33:15908 */ {
+    Debug(DebugTypeError, "Scene/Object/ObjectTypes/Game/Weapons/IProjectileObject.h", 146, "") << "Virtual impl";
+    return 0.0f;
+}
+
+inline void IProjectileObject::setAssociatedTracer(IProjectileObject*)
+/* RECON: different 33:43228 */ {
+    Debug(DebugTypeError, "Scene/Object/ObjectTypes/Game/Weapons/IProjectileObject.h", 144, "") << "Virtual impl";
+}
+
+inline IObject* IProjectileObject::getLauncherWeapon() const
+/* RECON: different 33:28765 */ {
+    Debug(DebugTypeError, "Scene/Object/ObjectTypes/Game/Weapons/IProjectileObject.h", 87, "") << "Virtual impl";
+    return 0;
+}
+
+inline void IProjectileObject::setLauncherWeapon(IObject*)
+{
+    Debug(DebugTypeError, "Scene/Object/ObjectTypes/Game/Weapons/IProjectileObject.h", 86, "") << "Virtual impl";
+}
 } } }
 #endif

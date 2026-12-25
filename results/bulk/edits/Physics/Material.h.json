@@ -1,0 +1,9 @@
+{
+  "edits": [
+    {
+      "new": "    virtual ~IMaterial();\n",
+      "old": "    virtual ~IMaterial() {}                                             \n"
+    }
+  ],
+  "version": 1
+}

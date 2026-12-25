@@ -38,7 +38,6 @@ void dispatchToStringManager(IClientConnection* connection, bool newString,
 
 StringBlockEvent::StringBlockEvent(void* data, unsigned char size)
     : GameEvent()
-    , m_stringSize(0)
 /* RECON: different 33:42293 33:50424 */ {
     if (size > MAX_CHUNK_SIZE)
     {

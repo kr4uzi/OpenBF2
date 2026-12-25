@@ -1,0 +1,9 @@
+{
+  "edits": [
+    {
+      "new": "    explicit IAIObjectArmament(IAIObject* object);\n",
+      "old": "    explicit IAIObjectArmament(IAIObject* object) : m_object(object) {}\n"
+    }
+  ],
+  "version": 1
+}

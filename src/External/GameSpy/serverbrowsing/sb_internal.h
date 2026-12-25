@@ -247,16 +247,16 @@ struct _SBServerList
 
 	SOCKET slsocket;
 	gsi_time lanstarttime;
-#if !defined(_WIN32)
-	// [CHOSEN, not recovered] errno of the first failed broadcast sendto of the last LAN browse
-	// (0 when every send went out); read through ServerBrowserLANSendError.
-	int lansenderror;
-#endif
 	int fromgamever;
 	GOACryptState cryptkey;
 	int queryoptions;
 	SBListParseState pstate;
 	gsi_u16 backendgameflags;
+#if !defined(_WIN32)
+	// errno of the first failed broadcast sendto of the last LAN browse (0 when ok),
+	// kept in the alignment padding so the original layout is preserved
+	gsi_i16 lansenderror;
+#endif
 
 	const char* mLanAdapterOverride;
 
@@ -327,8 +327,8 @@ struct _ServerBrowser
 	goa_uint32 triggerIP;
 	unsigned short triggerPort;
 	ServerBrowserCallback BrowserCallback;
-	SBConnectToServerCallback ConnectCallback;
 	void *instance;
+	SBConnectToServerCallback ConnectCallback;
 };
 
 #define SB_ICMP_ECHO 8

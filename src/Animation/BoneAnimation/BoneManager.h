@@ -30,6 +30,7 @@ public:
 
      
 
+    const std::string& getBoneName(short index);
     const std::string& getBoneName(short index) const;
 
      

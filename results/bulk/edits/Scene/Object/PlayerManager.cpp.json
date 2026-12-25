@@ -1,0 +1,65 @@
+{
+  "edits": [
+    {
+      "new": "namespace dice {\nnamespace hfe {\nnamespace world {\n\nextern CPersistentExplosionEffectManager* g_pPersistentExplosionEffectManager;\n\nPlayerManager::PlayerManager()\n",
+      "old": "namespace dice {\nnamespace hfe {\nnamespace world {\n\n \n\n \n \nPlayerManager::PlayerManager()\n"
+    },
+    {
+      "new": "    g_pPersistentExplosionEffectManager = new CPersistentExplosionEffectManager();\n}\n",
+      "old": "    explosionEffectManager = new CPersistentExplosionEffectManager();    \n}\n"
+    },
+    {
+      "new": "    int remaining = m_refCount; --remaining; m_refCount = remaining;  \n",
+      "old": "    const int remaining = --m_refCount;  \n"
+    },
+    {
+      "new": "    static const std::string noClass(\"UnknownPlayerClass\");\n\n    std::map<unsigned int, std::string>::const_iterator it = m_playerClasses.find(classId);\n\n    if (it != m_playerClasses.end())\n        return it->second;\n\n    return noClass;\n",
+      "old": "    static const std::string unknownPlayerClass(\"UnknownPlayerClass\");    \n\n    std::map<unsigned int, std::string>::const_iterator it = m_playerClasses.find(classId);\n\n    if (it == m_playerClasses.end())\n        return unknownPlayerClass;\n\n    return it->second;\n"
+    },
+    {
+      "new": "    std::map<unsigned int, std::string>::iterator it;\n    for (it = m_playerClasses.begin(); it != m_playerClasses.end(); ++it)\n    {\n",
+      "old": "    for (std::map<unsigned int, std::string>::iterator it = m_playerClasses.begin();\n         it != m_playerClasses.end(); ++it)\n    {\n"
+    },
+    {
+      "new": "void PlayerManager::removePlayerId(int id)\n{\n    std::map<int, IPlayer*>::iterator byId = m_playersById.find(id);\n    if (byId == m_playersById.end())\n        return;\n    m_playersById.erase(byId);\n}\n",
+      "old": "void PlayerManager::removePlayerId(int id)\n{\n    std::map<int, IPlayer*>::iterator byId = m_playersById.find(id);\n    if (byId != m_playersById.end())\n        m_playersById.erase(byId);\n}\n"
+    },
+    {
+      "new": "    std::map<unsigned int, std::string>::const_iterator it;\n    for (it = m_playerClasses.begin(); it != m_playerClasses.end(); ++it)\n    {\n",
+      "old": "    std::map<unsigned int, std::string>::iterator it;\n    for (it = m_playerClasses.begin(); it != m_playerClasses.end(); ++it)\n    {\n"
+    },
+    {
+      "new": "IPlayer* PlayerManager::setLocalHumanPlayer(int id)\n{\n    m_localHumanPlayer = getPlayerFromId(id);         \n    if (m_localHumanPlayer)\n        m_localHumanPlayer->updateClientSettings();\n    return m_localHumanPlayer;\n}\n",
+      "old": "void PlayerManager::setLocalHumanPlayer(int id)\n{\n    m_localHumanPlayer = getPlayerFromId(id);         \n    if (m_localHumanPlayer)\n        m_localHumanPlayer->updateClientSettings();\n}\n"
+    },
+    {
+      "new": "IPlayer* PlayerManager::setLocalHumanPlayer(IPlayer* player)\n{\n    if (player)\n        player->updateClientSettings();\n\n    m_localHumanPlayer = player;\n    return player;\n}\n",
+      "old": "void PlayerManager::setLocalHumanPlayer(IPlayer* player)\n{\n    if (player)\n        player->updateClientSettings();\n\n    m_localHumanPlayer = player;\n}\n"
+    },
+    {
+      "new": "    IPlayer* found = 0;\n    m_playerNames.get(name, found);\n    return found;\n",
+      "old": "    IPlayer* found = 0;\n    if (m_playerNames.get(name, found))\n        return found;\n    return 0;\n"
+    },
+    {
+      "new": "    std::map<int, IPlayer*>::iterator byId = m_playersById.find(id);\n    if (byId != m_playersById.end())\n        m_playersById.erase(byId);\n}\n",
+      "old": "    std::map<int, IPlayer*>::iterator byId = m_playersById.find(id);\n    if (byId == m_playersById.end())\n        return;\n    m_playersById.erase(byId);\n}\n"
+    },
+    {
+      "new": "void PlayerManager::removePlayerId(int id)\n{\n    std::map<int, IPlayer*>::iterator byId = m_playersById.find(id);\n    if (byId == m_playersById.end())\n        return;\n    m_playersById.erase(byId);\n}\n",
+      "old": "void PlayerManager::removePlayerId(int id)\n{\n    std::map<int, IPlayer*>::iterator byId = m_playersById.find(id);\n    if (byId != m_playersById.end())\n        m_playersById.erase(byId);\n}\n"
+    },
+    {
+      "new": "    std::list<IPlayer*>::iterator it;\n    for (it = m_players.begin(); it != m_players.end(); ++it)\n    {\n        io::IConsoleSaveable* saveable = static_cast<io::IConsoleSaveable*>(\n            (*it)->queryInterface(io::IID_IConsoleSaveable));\n        if (saveable)\n        {\n            if (!saveable->makeScript(file.getStream()))\n                return false;\n        }\n    }\n    return true;\n",
+      "old": "    for (std::list<IPlayer*>::iterator it = m_players.begin(); it != m_players.end(); ++it)\n    {\n        io::IConsoleSaveable* saveable = static_cast<io::IConsoleSaveable*>(\n            (*it)->queryInterface(io::IID_IConsoleSaveable));\n        if (saveable && !saveable->makeScript(file.getStream()))\n            return false;\n    }\n    return true;\n"
+    },
+    {
+      "new": "        static_cast<Player*>(getPlayer(*it))->update(deltaTime);\n",
+      "old": "        static_cast<Player*>(*it)->update(deltaTime);\n"
+    },
+    {
+      "new": "    for (std::list<IPlayer*>::iterator it = m_players.begin(); it != m_players.end(); ++it)\n    {\n        IPlayer* player = *it;\n        if (player->getProfileId() == profileId)                                      \n",
+      "old": "    for (std::list<IPlayer*>::const_iterator it = m_players.begin(); it != m_players.end(); ++it)\n    {\n        IPlayer* player = *it;\n        if (player->getProfileId() == profileId)                                      \n"
+    }
+  ],
+  "version": 1
+}

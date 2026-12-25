@@ -25,6 +25,11 @@
 #include "AnimationManager.h"
 #include "ValueHolder.h"                   
 
+namespace {
+int*   const anim_skipSync  = dice::hfe::Vars::getInt("anim_skipSync", 0);
+float* const anim_smoothSet = dice::hfe::Vars::getFloat("anim_smoothSet", 10.0f);
+}
+
 namespace dice {
 namespace anim {
 
@@ -57,6 +62,10 @@ namespace {
 
  
 
+IAnimationSystemTemplate::~IAnimationSystemTemplate()
+{
+}
+
 AnimationSystemTemplate::AnimationSystemTemplate()
     : m_triggerManager(0)
     , m_bundleManager(0)
@@ -70,7 +79,7 @@ AnimationSystemTemplate::AnimationSystemTemplate()
  
 
 AnimationSystemTemplate::~AnimationSystemTemplate()
-/* RECON: different 33:22149 33:38507 33:42052 */ {
+{
     delete m_triggerManager;                   
     delete m_bundleManager;
      
@@ -197,23 +206,25 @@ void AnimationSystemTemplate::save(const std::string& path)
  
  
 
-bool AnimationSystemTemplate::reloadScript()
-/* RECON: different 33:67108 */ {
-    delete m_triggerManager;                   
+void AnimationSystemTemplate::reloadScript()
+{
+    delete m_triggerManager;
     delete m_bundleManager;
 
     m_bundleManager  = new BundleManager(this);
     m_triggerManager = new TriggerManager(this);
 
-    const std::string& path = getPath();       
-    if (path.empty())
-        return false;
-
-    return loadScript(path);                   
+    const std::string& path = getPath();
+    if (!path.empty())
+        loadScript(path);
 }
 
 
  
+
+IAnimationSystemTemplateManager::IAnimationSystemTemplateManager()
+{
+}
 
 AnimationSystemTemplateManager::AnimationSystemTemplateManager()
     : m_deferLoading(true)                     
@@ -221,9 +232,9 @@ AnimationSystemTemplateManager::AnimationSystemTemplateManager()
     , m_playbackModifier(1.0f)                 
 /* RECON: different 33:59708 33:63063 */ {
     if (m_deferLoading
-        && !hfe::eventManager->registerEventHandler(static_cast<hfe::EventCategory>(5), this, 0))
+        && !hfe::eventManager->registerEventHandler(hfe::ECCore, this, 0))
     {
-        hfe::Debug(hfe::DEBUGTYPE_6, "Animation/BoneAnimation/AnimationSystem.cpp", 85, "")
+        hfe::Debug(hfe::DEBUGTYPE_6, "Animation/BoneAnimation/AnimationSystem.cpp", 85)
             << "Failed to register AnimationSystemTemplateManager as event handler for ECCore.";
     }
 }
@@ -424,8 +435,6 @@ void AnimationSystemTemplateManager::handleEvent(hfe::EventCategory category, un
  
 
 namespace {
-int*   const anim_skipSync  = hfe::Vars::getInt("anim_skipSync", 0);
-float* const anim_smoothSet = hfe::Vars::getFloat("anim_smoothSet", 10.0f);
 
  
  
@@ -587,13 +596,13 @@ float AnimationSystem::getIdleTime()
 }
 
  
-void AnimationSystem::setTriggerMessage(unsigned int mask)     /* RECON: different 33:61481 */ { m_triggerMessages |= mask; }
-void AnimationSystem::setTriggerOnceMessage(unsigned int mask) /* RECON: different 33:40273 */ { m_triggerOnceMessages |= mask; }
+void AnimationSystem::setTriggerMessage(unsigned int mask)     /* RECON: different 33:61481 */ { m_triggerMessages = m_triggerMessages | mask; }
+void AnimationSystem::setTriggerOnceMessage(unsigned int mask) /* RECON: different 33:40273 */ { m_triggerOnceMessages = mask | m_triggerOnceMessages; }
 void AnimationSystem::clearTriggerMessage(unsigned int mask)   /* RECON: different 33:18638 */ { m_triggerMessages &= ~mask; }
 
  
  
-void  AnimationSystem::setForceTime(float t) /* RECON: different 33:51299 */ { m_forceTimeSet = true; m_forceTime = t; }
+void  AnimationSystem::setForceTime(float t) { m_forceTime = t; m_forceTimeSet = true; }
 float AnimationSystem::getForceTime()        /* RECON: unverified */ { return m_forceTime; }
 
 
@@ -1029,13 +1038,14 @@ void AnimationSystem::syncMovementAnimations(const IAnimationSystem* other)
         }
     }
 
-    if (time >= 0.0f)
+    if (time < 0.0f)
+        return;
+
+    for (; mine != m_players.end(); ++mine)
     {
-        for (; mine != m_players.end(); ++mine)
-        {
-            if ((*mine)->m_isMovement)
-                (*mine)->m_time = time;
-        }
+        if (!(*mine)->m_isMovement)
+            continue;
+        (*mine)->m_time = time;
     }
 }
 

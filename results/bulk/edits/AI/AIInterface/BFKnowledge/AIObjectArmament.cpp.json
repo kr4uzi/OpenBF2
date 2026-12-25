@@ -1,0 +1,29 @@
+{
+  "edits": [
+    {
+      "new": "namespace ai {\n\nIAIObjectArmament::IAIObjectArmament(IAIObject* object) : m_object(object)\n{\n}\n\nAIObjectArmament::AIObjectArmament(IAIObject* object, AITemplateArmament* aiTemplate)\n",
+      "old": "namespace ai {\n\n \n \n \nAIObjectArmament::AIObjectArmament(IAIObject* object, AITemplateArmament* aiTemplate)\n"
+    },
+    {
+      "new": "    for (std::vector<IWeapon*>::iterator it = m_weapons.begin(); it != m_weapons.end(); ++it)\n    {\n        if (*it && (*it)->getAmmo() && !(*it)->getWeaponType())\n        {\n            for (int i = 0; i < settings->getNBattleStrengths(); ++i)\n            {\n                const int current = unit->getBattleStrength(i);\n                const int strength = (*it)->getStrength(i);\n                unit->setBattleStrength(i, current >= strength ? current : strength);\n            }\n        }\n    }\n",
+      "old": "    for (std::vector<IWeapon*>::iterator it = m_weapons.begin(); it != m_weapons.end(); ++it)\n    {\n        IWeapon* const weapon = *it;\n        if (weapon && weapon->getAmmo() && !weapon->getWeaponType())\n        {\n            for (int i = 0; i < settings->getNBattleStrengths(); ++i)\n                unit->setBattleStrength(i, std::max(unit->getBattleStrength(i), weapon->getStrength(i)));\n        }\n    }\n"
+    },
+    {
+      "new": "            lastTime = weapon->getTimeOfFiring();\n            lastFired = weapon;\n",
+      "old": "            lastFired = weapon;\n            lastTime = weapon->getTimeOfFiring();\n"
+    },
+    {
+      "new": "IAIObjectArmament::IAIObjectArmament(IAIObject* object)\n{\n    m_object = object;\n}\n\nIAIObjectArmament::~IAIObjectArmament()\n{\n}\n",
+      "old": "IAIObjectArmament::IAIObjectArmament(IAIObject* object) : m_object(object)\n{\n}\n"
+    },
+    {
+      "new": "    int i;\n    for (i = 0; i < settings->getNBattleStrengths(); ++i)\n        unit->setBattleStrength(i, 0);\n",
+      "old": "    for (int i = 0; i < settings->getNBattleStrengths(); ++i)                        \n        unit->setBattleStrength(i, 0);\n"
+    },
+    {
+      "new": "            for (i = 0; i < settings->getNBattleStrengths(); ++i)\n            {\n",
+      "old": "            for (int i = 0; i < settings->getNBattleStrengths(); ++i)\n            {\n"
+    }
+  ],
+  "version": 1
+}

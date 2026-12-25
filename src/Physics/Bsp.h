@@ -156,7 +156,12 @@ struct Bsp
     BspNode* allocateNewBspNode(std::vector<BspNode::Face*>& faces);
     BspNode::Face** allocateNewFaceList(int count);
 
-    static int m_totalCheckedFaces;               
+    static int m_totalCheckedFaces;
+    static std::vector<const BspNode::Face*>* m_argFaces;
+    static const Vec3* m_argPosition;
+    static Vec3 m_argDirection;
+    static const Vec3* m_argPositionAndDirection;
+    static float m_argRadius;
                                                   
                                                   
 };

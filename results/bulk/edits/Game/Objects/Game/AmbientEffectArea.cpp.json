@@ -27,6 +27,46 @@
     {
       "new": "int  AmbientEffectAreaTemplate::release()\n{\n    int r = m_refCount; --r; m_refCount = r;\n",
       "old": "int  AmbientEffectAreaTemplate::release()\n{\n    const int r = --m_refCount;\n"
+    },
+    {
+      "new": "int areaId = 0;\n",
+      "old": "int ambientEffectAreaNextId = 0;\n"
+    },
+    {
+      "new": "    m_areasById.clear();\n    areaId = 0;\n",
+      "old": "    m_areasById.clear();\n    ambientEffectAreaNextId = 0;\n"
+    },
+    {
+      "new": "    std::list<AreaIterator> remove;\n    AreaIterator it = AreaIterator();\n    for (it = m_areasById.begin(); it != m_areasById.end(); it++)\n        if (it->second == area)\n            remove.push_back(it);\n    for (std::list<AreaIterator>::iterator rit = remove.begin(); rit != remove.end(); rit++)\n        m_areasById.erase(*rit);\n",
+      "old": "    std::list<AreaIterator> remove;\n    for (AreaIterator it = m_areasById.begin(); it != m_areasById.end(); ++it)\n        if (it->second == area)\n            remove.push_back(it);\n    for (std::list<AreaIterator>::iterator it = remove.begin(); it != remove.end(); ++it)\n        m_areasById.erase(*it);\n"
+    },
+    {
+      "new": "    : Bundle(objectTemplate), m_refCount(1), m_template(objectTemplate)\n{\n    m_lastRandom = 0x759DC150;                        \n    m_effectContainer = 0;                            \n    m_effectTemplate = 0;                             \n    m_id = areaId++;                 \n",
+      "old": "    : Bundle(objectTemplate)\n{\n    m_refCount = 1;                                   \n    m_template = objectTemplate;                      \n     \n    m_lastRandom = 0x759DC150;                        \n    m_effectContainer = 0;                            \n    m_effectTemplate = 0;                             \n    m_id = ambientEffectAreaNextId++;                 \n"
+    },
+    {
+      "new": "    m_effects.clear();\n    if (AmbientEffectAreaManager::m_instance)\n        AmbientEffectAreaManager::m_instance->removeAmbientEffectArea(this);\n}\n",
+      "old": "    m_effects.clear();\n    if (ambientEffectAreaManager)\n        ambientEffectAreaManager->removeAmbientEffectArea(this);\n    m_effects.clear();\n}\n"
+    },
+    {
+      "new": "    : Bundle(objectTemplate), m_refCount(1), m_template(objectTemplate),\n      m_lastRandom(0x759DC150), m_effectContainer(0), m_effectTemplate(0)\n{\n    m_id = areaId++;                 \n",
+      "old": "    : Bundle(objectTemplate), m_refCount(1), m_template(objectTemplate)\n{\n    m_lastRandom = 0x759DC150;                        \n    m_effectContainer = 0;                            \n    m_effectTemplate = 0;                             \n    m_id = areaId++;                 \n"
+    },
+    {
+      "new": "    m_effects.clear();\n    AmbientEffectAreaManager* manager = AmbientEffectAreaManager::m_instance;\n    if (manager)\n        manager->removeAmbientEffectArea(this);\n",
+      "old": "    m_effects.clear();\n    if (AmbientEffectAreaManager::m_instance)\n        AmbientEffectAreaManager::m_instance->removeAmbientEffectArea(this);\n"
+    },
+    {
+      "new": "void AmbientEffectAreaManager::addAmbientEffectArea(AmbientEffectArea* area)\n{\n    m_areas.insert(area);\n    int id = area->m_id;\n    m_areasById[id] = area;\n}\n",
+      "old": "void AmbientEffectAreaManager::addAmbientEffectArea(AmbientEffectArea* area)\n{\n    m_areas.insert(area);\n    m_areasById[area->m_id] = area;\n}\n"
+    },
+    {
+      "new": "AmbientEffectAreaTemplate::AmbientEffectAreaTemplate()\n    : m_refCount(1), m_radius(0.0f), m_triggerId(-1), m_playAtEventPosition(false),\n      m_numNetworkedEffects(0), m_projectOnHeightmap(true), m_attachToEventObject(true)\n{\n}\n",
+      "old": "AmbientEffectAreaTemplate::AmbientEffectAreaTemplate()\n{\n    m_refCount = 1;                                   \n    m_radius = 0.0f;                                  \n    m_triggerId = -1;                                 \n    m_playAtEventPosition = false;                    \n    m_numNetworkedEffects = 0;                        \n     \n     \n    m_projectOnHeightmap = true;                      \n    m_attachToEventObject = true;                     \n}\n"
+    },
+    {
+      "new": "    Bundle::init();\n    AmbientEffectAreaManager* manager = AmbientEffectAreaManager::m_instance;\n    if (manager)\n        manager->addAmbientEffectArea(this);\n",
+      "old": "    Bundle::init();\n    if (ambientEffectAreaManager)\n        ambientEffectAreaManager->addAmbientEffectArea(this);\n"
     }
   ],
   "version": 1

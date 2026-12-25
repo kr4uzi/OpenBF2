@@ -7,6 +7,30 @@
     {
       "new": "int WindAffectorTemplate::release()\n{\n    int remaining = m_refCount; --remaining; m_refCount = remaining;\n",
       "old": "int WindAffectorTemplate::release()\n{\n    const int remaining = --m_refCount;\n"
+    },
+    {
+      "new": "const char* WindAffectorTypeNames[4] = {\n    \"Directional\", \"Point\", \"RadialDir\", \"TurbulenceField\"\n};\n\nnamespace {\n",
+      "old": "namespace {\n\n \n \nconst char* const kWindTypeNames[4] = {\n    \"Directional\", \"Point\", \"RadialDir\", \"TurbulenceField\"\n};\n"
+    },
+    {
+      "new": "inline WindManager* activeWindManager()\n",
+      "old": "WindManager* activeWindManager()\n"
+    },
+    {
+      "new": "        if (compareIgnoreCase(name.c_str(), WindAffectorTypeNames[type]) == 0)\n",
+      "old": "        if (compareIgnoreCase(name.c_str(), kWindTypeNames[type]) == 0)\n"
+    },
+    {
+      "new": "    script << \"ObjectTemplate.windType \" << WindAffectorTypeNames[m_windTypeEnum] << std::endl;\n",
+      "old": "    script << \"ObjectTemplate.windType \" << kWindTypeNames[m_windTypeEnum] << std::endl;\n"
+    },
+    {
+      "new": "    m_remainingBlowTime = m_template->getWindBlowTime();\n    if (windManager != 0)\n        static_cast<WindManager*>(windManager)->addWindAffector(this);\n}\n",
+      "old": "    m_remainingBlowTime = m_template->getWindBlowTime();\n    WindManager* const manager = activeWindManager();\n    if (manager)\n        manager->addWindAffector(this);\n}\n"
+    },
+    {
+      "new": "        {\n            if (windManager != 0)\n                static_cast<WindManager*>(windManager)->removeWindAffector(this);\n            m_active = false;\n        }\n",
+      "old": "        {\n            WindManager* const manager = activeWindManager();\n            if (manager)\n                manager->removeWindAffector(this);\n            m_active = false;\n        }\n"
     }
   ],
   "version": 1

@@ -22,7 +22,7 @@ Sector::Sector() : m_refCount(1)
 
  
 Sector::~Sector()
-/* RECON: different 33:22143 33:51156 33:56708 */ {
+{
     for (std::vector<std::set<IPortalEventCallback*>*>::iterator it = m_callbacks.begin();
          it != m_callbacks.end(); ++it)
         delete *it;
@@ -45,10 +45,10 @@ int Sector::release()
 
  
 void* Sector::queryInterface(unsigned int iid) const
-/* RECON: different 33:36324 */ {
-    if (iid == IID_IBase || iid == IID_ISector)
+{
+    if (iid == IID_IBase)
         return const_cast<Sector*>(this);
-    return 0;
+    return iid == IID_ISector ? const_cast<Sector*>(this) : 0;
 }
 
  

@@ -11,6 +11,26 @@
     {
       "new": "    m_timerInfo[0].name = globalTimerName;\n    ++m_numTimers;\n",
       "old": "    ++m_numTimers;\n    m_timerInfo[0].name = globalTimerName;\n"
+    },
+    {
+      "new": "        fileName = formatString(\"ProfilerGuard%02d.txt\", index++);\n    } while (io::fileManager->fileExists(fileName));\n",
+      "old": "        fileName = formatString(\"ProfilerGuard%02d.txt\", index);\n        ++index;\n    } while (io::fileManager->fileExists(fileName));\n"
+    },
+    {
+      "new": "    , m_field68(10.0f)\n{\n    for (unsigned int i = 0; i < 512; ++i)\n        m_children[i] = 0;\n\n    clear();                                             \n}\n",
+      "old": "    , m_field68(10.0f)\n{\n    for (int i = 0; i <= 511; ++i)                       \n        m_children[i] = 0;\n\n    clear();                                             \n}\n"
+    },
+    {
+      "new": "    , m_field68(10.0f)\n{\n    for (unsigned int i = 0; i < 512; ++i)\n        m_children[i] = 0;\n\n    clear();\n}\n",
+      "old": "    , m_field68(10.0f)\n{\n    for (int i = 0; i <= 511; ++i)\n        m_children[i] = 0;\n\n    clear();\n}\n"
+    },
+    {
+      "new": "    for (unsigned int i = 0; i < 512; ++i)\n    {\n        if (m_children[i])\n            m_children[i]->clear();\n    }\n",
+      "old": "    for (int i = 0; i <= 511; ++i)                       \n    {\n        if (m_children[i])\n            m_children[i]->clear();\n    }\n"
+    },
+    {
+      "new": "Profiler::Timer::~Timer()\n{\n    for (unsigned int i = 0; i < 512; ++i)\n",
+      "old": "Profiler::Timer::~Timer()\n{\n    for (int i = 0; i <= 511; ++i)\n"
     }
   ],
   "version": 1

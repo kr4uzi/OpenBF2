@@ -3,6 +3,14 @@
     {
       "new": "      volatile int          m_refCount;\n",
       "old": "      int          m_refCount;\n"
+    },
+    {
+      "new": "      int          m_toggleCompleteAtTick;\n",
+      "old": "      unsigned int m_toggleCompleteAtTick;\n"
+    },
+    {
+      "new": "      int          m_triggerChargesAtTick;\n",
+      "old": "      unsigned int m_triggerChargesAtTick;\n"
     }
   ],
   "version": 1

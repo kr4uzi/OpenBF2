@@ -172,16 +172,14 @@ void* UnixFileSystem::queryInterface(unsigned int iid) const
  
 IBase* UnixFileSystem::create(unsigned int iid, IBase* outer)
 /* RECON: different 33:39084 */ {
-    if (!outer)
-    {
-        UnixFileSystem* p = new UnixFileSystem;
+    if (outer)
+        return 0;
 
-        IBase* result = (IBase*)p->queryInterface(iid);
-        if (result)
-            return result;
+    UnixFileSystem* p = new UnixFileSystem;
+    IBase* result = (IBase*)p->queryInterface(iid);
+    if (!result)
         p->release();
-    }
-    return 0;
+    return result;
 }
 
  
@@ -258,10 +256,10 @@ IStream* UnixFileSystem::open(const std::string& name, FileMode mode, FileAccess
  
 bool UnixFileSystem::fileExists(const std::string& name)
 /* RECON: different 33:40360 */ {
+    struct stat st;
     std::string path(name);
     fixUnixPath(path);
 
-    struct stat st;
     int r = stat(path.c_str(), &st);
     if (r)
         logError("fileExists", path);
@@ -377,41 +375,42 @@ bool UnixFileSystem::copyFile(const std::string& from, const std::string& to, bo
  
 bool UnixFileSystem::readFile(const std::string& name, void* buffer, unsigned int size,
                               unsigned int& bytesRead)
-/* RECON: different 33:28481 */ {
+{
     std::string path(name);
     fixUnixPath(path);
 
     UnixFileStream stream(*this);                        
-    if (!stream.open(path, (FileMode)2, (FileAccess)0))  
+    if (stream.open(path, (FileMode)2, (FileAccess)0))
     {
-        bytesRead = 0;
-        return false;
+        unsigned int n = stream.getSize();
+        if (n > size)
+            n = size;
+
+        bytesRead = stream.read(buffer, n);
+        return true;
     }
 
-    unsigned int n = stream.getSize();
-    if (n > size)
-        n = size;
-
-    bytesRead = stream.read(buffer, n);
-    return true;
+    bytesRead = 0;
+    return false;
 }
 
 
  
 bool UnixFileSystem::writeFile(const std::string& name, const void* buffer, unsigned int size,
                                bool append)
-/* RECON: different 33:22186 */ {
+{
     std::string path(name);
     fixUnixPath(path);
 
     createDirectory(extractFilePath(path, '/'));
 
     UnixFileStream stream(*this);
-    if (!stream.open(path, (FileMode)(!append), (FileAccess)2))
-        return false;
-
-    stream.write(buffer, size);
-    return true;
+    if (stream.open(path, append ? (FileMode)0 : (FileMode)1, (FileAccess)2))
+    {
+        stream.write(buffer, size);
+        return true;
+    }
+    return false;
 }
 
  
@@ -521,8 +520,8 @@ const std::string& UnixFileSystem::getHomeSubstitution() const
  
 const std::string& UnixFileSystem::getRootSubstitution() const
 /* RECON: different 33:53514 */ {
-    static const std::string root(".");
-    return root;
+    static const std::string cwd(".");
+    return cwd;
 }
 
  

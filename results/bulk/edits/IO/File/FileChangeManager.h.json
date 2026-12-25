@@ -3,6 +3,22 @@
     {
       "new": "    volatile int                      m_refCount;       \n",
       "old": "    int                      m_refCount;       \n"
+    },
+    {
+      "new": "",
+      "old": "protected:\n    ~IFileChangeListener() {}\n"
+    },
+    {
+      "new": "",
+      "old": "protected:\n    ~IDirectoryChangeListener() {}\n"
+    },
+    {
+      "new": "",
+      "old": "protected:\n    ~IDirectoryChangeNotifier() {}\n"
+    },
+    {
+      "new": "",
+      "old": "protected:\n    ~IFileChangeManager() {}\n"
     }
   ],
   "version": 1

@@ -1,0 +1,25 @@
+{
+  "edits": [
+    {
+      "new": "      volatile int   m_refCount;                     \n",
+      "old": "      int   m_refCount;                     \n"
+    },
+    {
+      "new": "    virtual void resetCameraView(bool);\n    virtual void updateCameraView(bool);\n    virtual float getActiveFOV() const;\n",
+      "old": "    virtual void setExternCameraTrans(Mat4);          \n    virtual Mat4* getExternCameraTrans();             \n    virtual bool getToggleMouseLook();                \n    virtual int  getPcoId();                          \n    virtual void handleExplosion(float);              \n    virtual void resetCameraView(bool);\n    virtual void updateCameraView(bool);              \n    virtual float getActiveFOV() const;               \n    virtual const Vec3& getStaticSunDirection() const;    \n    virtual const Vec3& getStaticSunColor() const;        \n    virtual const Vec3& getStaticSunDamageColor() const;  \n    virtual const Vec3& getStaticSunAmbientColor() const; \n    virtual bool allowCameraModeCycle();              \n"
+    },
+    {
+      "new": "",
+      "old": "    virtual bool enter(IPlayer* player, int& seat);\n    virtual bool exit(IPlayer* player);\n    virtual IPlayer* getPlayer() const;\n    virtual IPlayerControlObject* getLinkedPlayerControlObject();\n"
+    },
+    {
+      "new": "    virtual void setSprintStaminaDissipationFactor(float);\n    virtual int  getPcoId();\n",
+      "old": "    virtual void setSprintStaminaDissipationFactor(float);    \n"
+    },
+    {
+      "new": "    virtual void setExternCameraTrans(Mat4);\n    virtual Mat4* getExternCameraTrans();\n    virtual bool getToggleMouseLook();\n    virtual void handleExplosion(float);\n    virtual const Vec3& getStaticSunDirection() const;\n    virtual const Vec3& getStaticSunColor() const;\n    virtual const Vec3& getStaticSunDamageColor() const;\n    virtual const Vec3& getStaticSunAmbientColor() const;\n    virtual bool allowCameraModeCycle();\n\n    virtual bool enter(IPlayer* player, int& seat);\n    virtual bool exit(IPlayer* player);\n    virtual IPlayer* getPlayer() const;\n    virtual IPlayerControlObject* getLinkedPlayerControlObject();\n\n    void handlePlayerInputDefault(IPlayer*, const io::PlayerInput&, float,\n",
+      "old": "    void handlePlayerInputDefault(IPlayer*, const io::PlayerInput&, float,\n"
+    }
+  ],
+  "version": 1
+}

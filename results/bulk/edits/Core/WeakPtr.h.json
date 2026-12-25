@@ -1,0 +1,9 @@
+{
+  "edits": [
+    {
+      "new": "        if (other.m_ctrl)\n            ++other.m_ctrl->refCount;\n        releaseControl(m_ctrl);\n        m_ctrl = other.m_ctrl;\n        return *this;\n",
+      "old": "        Ctrl* incoming = other.m_ctrl;\n        if (incoming)\n            ++incoming->refCount;\n        releaseControl(m_ctrl);\n        m_ctrl = incoming;\n        return *this;\n"
+    }
+  ],
+  "version": 1
+}

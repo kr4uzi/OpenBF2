@@ -44,7 +44,7 @@ class Bundle;
 class IAnimationSystemTemplate
 {
 public:
-    virtual ~IAnimationSystemTemplate() {}                         
+    virtual ~IAnimationSystemTemplate();
     virtual void addRef() = 0;                                     
     virtual int  release() = 0;                                    
     virtual bool loadScript(const std::string& path) = 0;          
@@ -85,7 +85,7 @@ public:
     void saveActive();
     void save(const std::string& path);
      
-    bool reloadScript();
+    void reloadScript();
 
      
     static float globalTimeModifier;
@@ -112,6 +112,7 @@ private:
 class IAnimationSystemTemplateManager
 {
 public:
+    IAnimationSystemTemplateManager();
     virtual ~IAnimationSystemTemplateManager() {}                               
     virtual void create(const std::string& path) = 0;                           
     virtual AnimationSystemTemplate* load(const std::string& name) = 0;         

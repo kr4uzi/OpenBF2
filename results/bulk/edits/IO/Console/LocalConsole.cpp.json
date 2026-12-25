@@ -1,0 +1,13 @@
+{
+  "edits": [
+    {
+      "new": "Console::ResultType LocalConsole::executeLine(const std::string& line, std::string& result)\n{\n    Parser* parser = &m_parser;\n    return static_cast<ResultType>(parser->handleCommand(line, result, static_cast<AccessType>(2)));\n}\n",
+      "old": "Console::ResultType LocalConsole::executeLine(const std::string& line, std::string& result)\n{\n    return static_cast<ResultType>(m_parser.handleCommand(line, result, static_cast<AccessType>(2)));\n}\n"
+    },
+    {
+      "new": "Console::ResultType LocalConsole::executeLine(const std::string& line)\n{\n    Parser* parser = &m_parser;\n    std::string result;\n    return static_cast<ResultType>(parser->handleCommand(line, result, static_cast<AccessType>(2)));\n}\n",
+      "old": "Console::ResultType LocalConsole::executeLine(const std::string& line)\n{\n    std::string result;\n    return static_cast<ResultType>(m_parser.handleCommand(line, result, static_cast<AccessType>(2)));\n}\n"
+    }
+  ],
+  "version": 1
+}

@@ -1,0 +1,13 @@
+{
+  "edits": [
+    {
+      "new": "#include <memory>\n#include \"RotationalBundle.h\"\n",
+      "old": "#include \"RotationalBundle.h\"\n"
+    },
+    {
+      "new": "      std::auto_ptr<EngineSound> m_engineSound;\n",
+      "old": "      EngineSound* m_engineSound;\n"
+    }
+  ],
+  "version": 1
+}

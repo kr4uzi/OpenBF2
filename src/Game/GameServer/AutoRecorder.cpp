@@ -115,22 +115,18 @@ void AutoRecorderHookThread::processFile(const std::string& file)
  
  
 void AutoRecorderHookThread::run()
-/* RECON: different 33:44478 */ {
+/* RECON: unverified 33:44478 */ {
     m_mutex->lock();
 
     while (!m_quit)
     {
         m_state = 1;                                           
 
-        if (m_pendingFile.empty())
+        while (!m_quit && m_pendingFile.empty())
         {
-            do
-            {
-                m_mutex->unlock();
-                g_system->sleep(500);
-                m_mutex->lock();
-            }
-            while (!m_quit && m_pendingFile.empty());
+            m_mutex->unlock();
+            g_system->sleep(500);
+            m_mutex->lock();
         }
 
         m_state = 2;                                           
@@ -142,10 +138,8 @@ void AutoRecorderHookThread::run()
             error = process_autodemo_synchronized_(m_hookCommand.c_str(), m_pendingFile.c_str());
 
         m_mutex->lock();
-        m_pendingFile.erase();                                 
+        m_pendingFile.clear();                                 
         m_owner->hookCompleted(error);                         
-        if (m_quit)
-            break;
     }
 
     m_mutex->unlock();
@@ -194,10 +188,10 @@ void AutoRecorder::handleEvent(EventCategory category, unsigned int id, EventNod
 
  
 void AutoRecorder::hookCompleted(const char* error)
-/* RECON: different 33:24894 */ {
+{
     m_hookDone = true;
     if (!error)
-        m_hookError.erase();
+        m_hookError.clear();
     else
         m_hookError = error;
 }
@@ -283,13 +277,24 @@ void AutoRecorder::roundFinished()
  
  
  
+class AutoRecorderLock
+{
+public:
+    explicit AutoRecorderLock(Mutex& mutex) : m_mutex(mutex) /* RECON: unverified */ { m_mutex.lock(); }
+    ~AutoRecorderLock() /* RECON: unverified */ { m_mutex.unlock(); }
+
+private:
+    Mutex& m_mutex;
+};
+
 void AutoRecorder::update()
 /* RECON: different 33:33076 */ {
     bool completed = false;
     bool failed    = false;
     std::string fileName;
 
-    m_mutex.lock();
+    {
+    AutoRecorderLock lock(m_mutex);
 
     if (m_hookDone)
     {
@@ -299,13 +304,12 @@ void AutoRecorder::update()
 
         if (!m_hookError.empty())
         {
-            Debug(DEBUGTYPE_1, "Game/GameServer/AutoRecorder.cpp", 87, __FUNCTION__)
+            Debug(DEBUGTYPE_1, "Game/GameServer/AutoRecorder.cpp", 87)
                 << "Demo upload failed. Check 'rotate_demo_err.txt' for more info.";
             failed = true;
         }
     }
-
-    m_mutex.unlock();
+    }
 
     if (completed && !failed)
         m_gameServer->onAutoRecordingAvailable(fileName, m_mapName);

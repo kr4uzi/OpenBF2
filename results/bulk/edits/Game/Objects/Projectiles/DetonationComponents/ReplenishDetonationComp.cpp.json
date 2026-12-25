@@ -35,6 +35,10 @@
     {
       "new": "    int remaining = m_refCount; --remaining; m_refCount = remaining;\n",
       "old": "    const int remaining = --m_refCount;\n"
+    },
+    {
+      "new": "    m_replenishTarget = candidate->getWeakPtr();\n    m_replenishTick = static_cast<unsigned int>(WorldPref::getTickCount());\n",
+      "old": "    WeakPtr<IObject> target = candidate->getWeakPtr();\n    m_replenishTarget = target;\n    m_replenishTick = static_cast<unsigned int>(WorldPref::getTickCount());\n"
     }
   ],
   "version": 1

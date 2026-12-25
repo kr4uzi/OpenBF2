@@ -1,0 +1,13 @@
+{
+  "edits": [
+    {
+      "new": "    , m_majority(0.666666f)\n",
+      "old": "    , m_majority(0.6666667f)\n"
+    },
+    {
+      "new": "    m_playerVotes.insert(std::make_pair(playerId, option));\n",
+      "old": "    m_playerVotes.insert(std::pair<const int, int>(playerId, option));\n"
+    }
+  ],
+  "version": 1
+}

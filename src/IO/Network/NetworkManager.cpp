@@ -53,17 +53,18 @@ bool networkableInfoForcesId(world::IObject* object)
 
  
 NetworkManager::NetworkManager()
-    : m_descriptorHash(4096)
+    : m_descriptorHash(4096),
+      m_interpolationTime(100),
+      m_extrapolationTime(1200),
+      m_globalPredictionMode(1),
+      m_byte5C(false),
+      m_dword6C(0),
+      m_ghostNetworkableUpdatesMissing(0)
 /* RECON: different 33:43758 33:63541 */ {
-    m_idCounter = 642;                            
-    m_word12 = 1;                                 
-    m_interpolationTime = 100;                    
-    m_extrapolationTime = 1200;                   
-    m_globalPredictionMode = 1;                   
-    m_byte5C = false;                             
-    m_dword6C = 0;                                
-    m_ghostNetworkableUpdatesMissing = 0;         
-    eventManager->registerEventHandler(static_cast<EventCategory>(5), this, 0);    
+    m_networkableObjects.clear();
+    m_word12 = 1;
+    m_idCounter = 642;
+    eventManager->registerEventHandler(static_cast<EventCategory>(5), this, 0);
 }
 
  
@@ -74,20 +75,18 @@ NetworkManager::~NetworkManager()
 }
 
 
-void NetworkManager::handleEvent(EventCategory category, unsigned int id, EventNode* node, void*  )
+void NetworkManager::handleEvent(EventCategory category, unsigned int id, EventNode*  , void* userData)
 /* RECON: different 33:10609 */ {
     if (category != static_cast<EventCategory>(5) || id != 1)
         return;
-    const int which = *reinterpret_cast<int*>(node);
-    if (which == 1005)
+    switch (*static_cast<int*>(userData))
     {
-        unsigned int value = 100;
-        m_interpolationTime = static_cast<int>(settings->U32Get("GSInterpolationTime", value));
-    }
-    else if (which == 1006)
-    {
-        unsigned int value = 1200;
-        m_extrapolationTime = static_cast<int>(settings->U32Get("GSExtrapolationTime", value));
+    case 1005:
+        m_interpolationTime = settings->U32Get("GSInterpolationTime", 100);
+        break;
+    case 1006:
+        m_extrapolationTime = settings->U32Get("GSExtrapolationTime", 1200);
+        break;
     }
 }
 
@@ -638,13 +637,11 @@ void NetworkManager::removeActiveDescriptor(unsigned short netId)
 }
 void NetworkManager::removeActiveDescriptor(NetworkableDescriptor* descriptor)
 /* RECON: different 33:38471 */ {
-    if (!descriptor)
-    {
+    if (descriptor)
+        removeActiveDescriptor(descriptor->descId);
+    else
         Debug(DEBUGTYPE_6, "IO/Network/NetworkManager.cpp", 512)
             << "Trying to deactivate nonexisting desc";
-        return;
-    }
-    removeActiveDescriptor(descriptor->descId);
 }
 
  
@@ -670,9 +667,9 @@ std::map<unsigned short, NetworkableDescriptor*>& NetworkManager::getStaticDescr
 NetworkableDescriptor* NetworkManager::getDescriptor(unsigned short netId)
 /* RECON: different 33:18223 */ {
     NetworkableDescriptor* descriptor = 0;
-    if (m_descriptorHash.get(netId, descriptor))
-        return descriptor;
-    return 0;
+    if (!m_descriptorHash.get(netId, descriptor))
+        return 0;
+    return descriptor;
 }
 
 void NetworkManager::setGlobalPredictionMode(int mode) /* RECON: unverified */ { m_globalPredictionMode = mode; }

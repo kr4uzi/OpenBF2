@@ -27,7 +27,7 @@ HelpHudComp::HelpHudComp(HelpHudCompTemplate* componentTemplate)
 }
 
 HelpHudComp::~HelpHudComp()
-/* RECON: different 33:42006 33:61643 33:66769 */ {
+{
 }
 
 void HelpHudComp::addRef()

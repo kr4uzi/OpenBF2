@@ -64,9 +64,15 @@ public:
 private:
     friend class PortalEventCallback;
 
-      int m_unknown08;                                 
-      int m_unknown0C;                                 
-      int m_unknown10;                                 
+    struct Unknown08
+    {
+        Unknown08() : m_a(0), m_b(0), m_c(0) /* RECON: unverified */ {}
+        int m_a;
+        int m_b;
+        int m_c;
+    };
+
+      Unknown08 m_unknown08;                           
       AITemplateMobile* m_template;
       int m_lastPassedPortal;
       PortalEventCallback* m_portalCallback;

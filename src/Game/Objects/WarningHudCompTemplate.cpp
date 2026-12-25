@@ -141,7 +141,7 @@ WarningHudCompTemplate::WarningHudCompTemplate()
 }
 
 WarningHudCompTemplate::~WarningHudCompTemplate()
-/* RECON: different 33:33000 33:34591 33:58316 */ {
+{
 }
 
 void WarningHudCompTemplate::addRef()

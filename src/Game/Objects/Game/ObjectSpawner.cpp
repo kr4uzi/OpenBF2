@@ -146,40 +146,47 @@ void ObjectSpawner::init()
     gameLogic->addObjectSpawner(this);
 }
 
+namespace {
+inline IPlayerControlObject* pcoOf(IObject* object)
+/* RECON: unverified */ {
+    for (IObject* o = object; o; o = o->getParent())
+    {
+        if (void* pco = o->queryInterface(IID_IPlayerControlObject))
+            return static_cast<IPlayerControlObject*>(pco);
+    }
+    return 0;
+}
+}
+
  
  
  
  
  
 void ObjectSpawner::destroy(bool force)
-/* RECON: different 33:67109 */ {
+/* RECON: unverified 33:67109 */ {
     gameLogic->removeObjectSpawner(this);
     for (unsigned int i = 0; i < m_spawnedObjectIds.size(); ++i)    
     {
         const int id = m_spawnedObjectIds[i];
-        if (id == -1)
-            continue;
-        IObject* spawned = objectManager->getObjectFromGrid(static_cast<unsigned int>(id));    
-        if (spawned)
+        if (id != -1)
         {
-            IPhysicsNode* node = static_cast<IPhysicsNode*>(
-                object_detail::LayoutAccess::physicsNode(spawned));
-            if (node)
-                node->setIsAwake();
+            IObject* spawned = objectManager->getObjectFromGrid(static_cast<unsigned int>(id));    
+            if (spawned)
+            {
+                IPhysicsNode* node = static_cast<IPhysicsNode*>(
+                    object_detail::LayoutAccess::physicsNode(spawned));
+                if (node)
+                    node->setIsAwake();
+            }
         }
     }
     IObject* held = objectManager->getObjectFromGrid(static_cast<unsigned int>(m_lastSpawnedId));
     if (held)
     {
-        void* pco = 0;
-        for (IObject* o = held; o; o = o->getParent())
-        {
-            pco = o->queryInterface(IID_IPlayerControlObject);
-            if (pco)
-                break;
-        }
+        IPlayerControlObject* pco = pcoOf(held);
         if (pco)
-            static_cast<IPlayerControlObject*>(pco)->setObjectSpawnerHolding(false);    
+            pco->setObjectSpawnerHolding(false);    
     }
     SimpleObject::destroy(force);
 }
@@ -234,7 +241,7 @@ Vec3 ObjectSpawner::getSpawnOffset()    /* RECON: different 33:39564 */ { return
  
  
 void ObjectSpawner::reset()
-/* RECON: different 33:51353 */ {
+{
     m_active = m_template->m_activeOnStart;           
     m_lastSpawnedId = -1;
     m_nrOfObjectToSpawn = m_template->m_nrOfObjectToSpawn;    
@@ -246,7 +253,7 @@ void ObjectSpawner::reset()
         m_spawnedObjectIds[i] = -1;
         m_timeToLive[i] = m_template->m_timeToLive;   
     }
-    if (m_active)
+    if (m_active == true)
     {
         if (m_template->m_spawnDelayAtStart)          
             calcSpawnDelay();
@@ -259,8 +266,11 @@ void ObjectSpawner::reset()
 void ObjectSpawner::calcSpawnDelay()
 /* RECON: different 33:66318 */ {
     playerManager->getNumberOfPlayers();              
-    int maxPlayers = 16;
-    settings->intGet("GSMaxNrOfPlayers", maxPlayers);    
+    {
+        std::string key("GSMaxNrOfPlayers");
+        int maxPlayers = 16;
+        settings->intGet(key, maxPlayers);    
+    }
 #if DEDICATED && !defined(_MSC_VER)
     m_spawnDelay = tick_arithmetic::spawnDelay(m_template->m_minSpawnDelay, m_template->m_maxSpawnDelay);
 #else
@@ -298,7 +308,10 @@ ICollisionMesh* ObjectSpawner::getCollisionMesh(int  )
 
  
 bool  ObjectSpawner::getHasUseButton()    /* RECON: different 33:19702 */ { return m_template->m_useButtonRadius > 0.0f; }
-float ObjectSpawner::getUseButtonRadius() /* RECON: different 33:14127 */ { return m_template->m_useButtonRadius; }
+float ObjectSpawner::getUseButtonRadius()
+{
+    return static_cast<const ObjectSpawnerTemplate*>(getTemplate())->m_useButtonRadius;
+}
 int   ObjectSpawner::getLastSpawned() const { return m_lastSpawnedId; }
 void  ObjectSpawner::dropSpawnedObject()  { m_holdObject = false; }
 int   ObjectSpawner::getHoldObjectId()    { return m_holdObject ? m_lastSpawnedId : -1; }
@@ -326,13 +339,6 @@ inline IArmorGLComp* armorOf(IObject* object)
 }
 
  
-inline IPlayerControlObject* pcoOf(IObject* object)
-/* RECON: unverified */ {
-    for (IObject* o = object; o; o = o->getParent())
-        if (void* pco = o->queryInterface(IID_IPlayerControlObject))
-            return static_cast<IPlayerControlObject*>(pco);
-    return 0;
-}
 
 inline Vec3 V3(float x, float y, float z) /* RECON: unverified */ { Vec3 v; v.x = x; v.y = y; v.z = z; return v; }    
 
@@ -351,7 +357,7 @@ int count = 0;
  
  
 void getEngineFromChildsAndSiblings(IObject* object, IObject*& out)
-/* RECON: different 33:32123 */ {
+{
     while (object)
     {
         if (object->getTemplate()->getClassID() == CID_EngineTemplate)
@@ -359,10 +365,10 @@ void getEngineFromChildsAndSiblings(IObject* object, IObject*& out)
             out = object;
             return;
         }
-        getEngineFromChildsAndSiblings(object->getChild(), out);    
+        getEngineFromChildsAndSiblings(object->getSibling(), out);    
         if (out)
             return;
-        object = object->getSibling();                              
+        object = object->getChild();                              
     }
 }
 

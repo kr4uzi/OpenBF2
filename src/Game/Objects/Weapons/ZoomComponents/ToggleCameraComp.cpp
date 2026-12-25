@@ -210,7 +210,7 @@ bool ToggleCameraComp::requestFire(bool, bool)
 }
 
 void ToggleCameraComp::reset()
-/* RECON: different 33:22674 */ {
+{
     m_projectile = WeakPtr<IProjectileObject>();
 }
 

@@ -1,0 +1,9 @@
+{
+  "edits": [
+    {
+      "new": "#include \"HTTPRequest.h\"\n#include \"../../Core/Debug.h\"\n#include <cstdio>\n#include <cstdlib>\n#include <cstring>\n#if defined(_WIN32)\n#include <windows.h>\n#endif\n#include \"../../External/GameSpy/ghttp/ghttp.h\"\n",
+      "old": "#include \"HTTPRequest.h\"\n#include \"../../External/GameSpy/ghttp/ghttp.h\"\n#include \"../../Core/Debug.h\"\n#include <cstdio>\n#include <cstdlib>\n#include <cstring>\n#if defined(_WIN32)\n#include <windows.h>\n#endif\n"
+    }
+  ],
+  "version": 1
+}

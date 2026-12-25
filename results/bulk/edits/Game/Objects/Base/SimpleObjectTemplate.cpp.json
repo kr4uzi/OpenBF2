@@ -1,0 +1,45 @@
+{
+  "edits": [
+    {
+      "new": "    bool (* const differsFromAll)(float, float, float, float) = template_arithmetic::differs;\n",
+      "old": "    const __typeof__(template_arithmetic::differs) differsFromAll = template_arithmetic::differs;\n"
+    },
+    {
+      "new": "    typedef void (*VirtualFn)();\n    VirtualFn* managerVtable = *reinterpret_cast<VirtualFn* volatile*>(0);\n",
+      "old": "    void** managerVtable = *reinterpret_cast<void** volatile*>(0);\n"
+    },
+    {
+      "new": "#else\n        const Vec3 anchor = reinterpret_cast<TransformAnchor>(\n            (*reinterpret_cast<VirtualFn**>(geometry))[0xA8 / 4])(geometry, getAnchor());\n",
+      "old": "#else\n        const Vec3 anchor = reinterpret_cast<TransformAnchor>(\n            (*reinterpret_cast<void***>(geometry))[0xA8 / 4])(geometry, getAnchor());\n"
+    },
+    {
+      "new": "    int refs = m_refCount; --refs; m_refCount = refs;\n",
+      "old": "    const int refs = --m_refCount;\n"
+    },
+    {
+      "new": "bool SimpleObjectTemplate::writeBinary(io::IStream* stream) const\n{\n    if (!ObjectTemplate::writeBinary(stream))\n        return false;\n    return true;\n}\n",
+      "old": "bool SimpleObjectTemplate::writeBinary(io::IStream* stream) const\n{\n    return ObjectTemplate::writeBinary(stream);\n}\n"
+    },
+    {
+      "new": "    if (classId == CID_SimpleObjectTemplate)\n        return this;\n    if (classId == CID_ObjectTemplate)\n        return this;\n    return 0;\n",
+      "old": "    if (classId == CID_SimpleObjectTemplate)\n        return this;\n    return ObjectTemplate::queryImplementation(classId);\n"
+    },
+    {
+      "new": "bool SimpleObjectTemplate::readBinary(io::IStream* stream)\n{\n    if (!ObjectTemplate::readBinary(stream))\n        return false;\n    return true;\n}\n",
+      "old": "bool SimpleObjectTemplate::readBinary(io::IStream* stream)\n{\n    return ObjectTemplate::readBinary(stream);\n}\n"
+    },
+    {
+      "new": "    return (static_cast<unsigned char>(m_physicsFlags >> 1) & 1) != 0;\n",
+      "old": "    return ((m_physicsFlags >> 1) & 1) != 0;\n"
+    },
+    {
+      "new": "bool SimpleObjectTemplate::getHasMobilePhysics() const\n{\n    const unsigned char mobile = (m_physicsFlags >> 1) & 1;\n    return mobile != 0;\n}\n",
+      "old": "bool SimpleObjectTemplate::getHasMobilePhysics() const\n{\n    return (static_cast<unsigned char>(m_physicsFlags >> 1) & 1) != 0;\n}\n"
+    },
+    {
+      "new": "#if DEDICATED\n    if (DEDICATED)\n        return 0;\n    const std::string templateName = makeSoundTemplateName(name);\n    return objectTemplateManager->getTemplate(templateName, 9986001u);\n#else\n    if (isDedicated() || !g_bfSound)\n",
+      "old": "#if DEDICATED\n    return 0;\n#else\n    if (isDedicated() || !g_bfSound)\n"
+    }
+  ],
+  "version": 1
+}

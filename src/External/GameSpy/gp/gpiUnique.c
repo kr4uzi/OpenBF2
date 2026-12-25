@@ -37,8 +37,6 @@ gpiSendRegisterUniqueNick(
 		gpiAppendStringToBuffer(connection, &iconnection->outputBuffer, "\\cdkey\\");
 		gpiAppendStringToBuffer(connection, &iconnection->outputBuffer, cdkey);
 	}
-	gpiAppendStringToBuffer(connection, &iconnection->outputBuffer, "\\partnerid\\");
-	gpiAppendIntToBuffer(connection, &iconnection->outputBuffer, iconnection->partnerID);
 	gpiAppendStringToBuffer(connection, &iconnection->outputBuffer, "\\id\\");
 	gpiAppendIntToBuffer(connection, &iconnection->outputBuffer, operationid);
 	gpiAppendStringToBuffer(connection, &iconnection->outputBuffer, "\\final\\");

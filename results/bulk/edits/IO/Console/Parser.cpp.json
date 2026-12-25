@@ -1,0 +1,9 @@
+{
+  "edits": [
+    {
+      "new": "        std::istringstream stream((std::string(buffer)));\n",
+      "old": "        std::istringstream stream{std::string(buffer)};\n"
+    }
+  ],
+  "version": 1
+}

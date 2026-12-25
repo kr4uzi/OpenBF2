@@ -1,0 +1,13 @@
+{
+  "edits": [
+    {
+      "new": "    const float voters = (float)getNumberOfPotentialVoters(type, team, item);\n    const float needed = (float)ceil(vote.getMajority() * voters);\n    return (int)needed;\n",
+      "old": "    const float voters = (float)getNumberOfPotentialVoters(type, team, item);\n    const float needed = (float)std::ceil((double)vote.getMajority() * (double)voters);\n    return (int)needed;\n"
+    },
+    {
+      "new": "        if (caster->getTeam() != target->getTeam())\n            return;\n    }\n    const int item = event.m_voteItem;\n    const int option = event.m_voteStatus ? event.m_voteOption : 0;\n    getInstance()->castVote((Vote::VoteType)event.m_voteType, (Vote::VoteStatus)event.m_voteStatus,\n                            playerId, item, (Vote::VoteOption)option, 0);\n}\n",
+      "old": "        if (caster->getTeam() != target->getTeam())\n            return;\n    }\n    int option = 0;\n    if (event.m_voteStatus)\n        option = event.m_voteOption;\n    getInstance()->castVote((Vote::VoteType)event.m_voteType, (Vote::VoteStatus)event.m_voteStatus,\n                            playerId, event.m_voteItem, (Vote::VoteOption)option, 0);\n}\n"
+    }
+  ],
+  "version": 1
+}

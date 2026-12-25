@@ -29,12 +29,18 @@ namespace dice {
 namespace hfe {
 namespace ai {
 
- 
- 
- 
+IAIObjectArmament::IAIObjectArmament(IAIObject* object)
+/* RECON: different 33:25344 33:31640 */ {
+    m_object = object;
+}
+
+IAIObjectArmament::~IAIObjectArmament()
+/* RECON: unverified */ {
+}
+
 AIObjectArmament::AIObjectArmament(IAIObject* object, AITemplateArmament* aiTemplate)
     : IAIObjectArmament(object), m_template(aiTemplate), m_activeWeapon(0)
-/* RECON: different 33:44796 33:49698 */ {
+{
     m_weapons.resize(8);
     for (unsigned int i = 0; i < m_weapons.size(); ++i)
         m_weapons[i] = 0;
@@ -74,16 +80,20 @@ void AIObjectArmament::init()
 
     IAIObjectUnit* const unit = m_object->getUnit();                                 
     IAISettings* const settings = static_cast<IAISettings*>(CommonSingletonServer::m_iaiSettings);
-    for (int i = 0; i < settings->getNBattleStrengths(); ++i)                        
+    int i;
+    for (i = 0; i < settings->getNBattleStrengths(); ++i)
         unit->setBattleStrength(i, 0);
 
     for (std::vector<IWeapon*>::iterator it = m_weapons.begin(); it != m_weapons.end(); ++it)
     {
-        IWeapon* const weapon = *it;
-        if (weapon && weapon->getAmmo() && !weapon->getWeaponType())
+        if (*it && (*it)->getAmmo() && !(*it)->getWeaponType())
         {
-            for (int i = 0; i < settings->getNBattleStrengths(); ++i)
-                unit->setBattleStrength(i, std::max(unit->getBattleStrength(i), weapon->getStrength(i)));
+            for (i = 0; i < settings->getNBattleStrengths(); ++i)
+            {
+                const int current = unit->getBattleStrength(i);
+                const int strength = (*it)->getStrength(i);
+                unit->setBattleStrength(i, current >= strength ? current : strength);
+            }
         }
     }
 }
@@ -177,7 +187,7 @@ void AIObjectArmament::setLastFiredWeapon()
  
  
 IWeapon* AIObjectArmament::getLastFiredWeapon() const
-/* RECON: different 33:60357 */ {
+{
     IWeapon* lastFired = 0;
     double lastTime = -1.0;
     for (std::vector<IWeapon*>::const_iterator it = m_weapons.begin(); it != m_weapons.end(); ++it)
@@ -185,8 +195,8 @@ IWeapon* AIObjectArmament::getLastFiredWeapon() const
         IWeapon* const weapon = *it;
         if (weapon && weapon->getTimeOfFiring() > lastTime)
         {
-            lastFired = weapon;
             lastTime = weapon->getTimeOfFiring();
+            lastFired = weapon;
         }
     }
     return lastFired;

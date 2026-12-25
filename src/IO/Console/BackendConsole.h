@@ -1,4 +1,4 @@
-/* RECON: partial */ #line 1 "IO/Console/BackendConsole.h"
+#line 1 "IO/Console/BackendConsole.h"
  
 #ifndef IO_CONSOLE_BACKENDCONSOLE_H
 #define IO_CONSOLE_BACKENDCONSOLE_H
@@ -28,7 +28,6 @@ enum ResultType { Result = 0, Silent = 1, Error = 2, Echo = 3 };
     virtual bool executeLines(const std::list<std::string>&) = 0;
     virtual int autoComplete(const char*, const char*, std::list<std::string>&) = 0;
     virtual Parser* getParser() = 0;
-    virtual ~Console() /* RECON: unverified */ {}
 };
 } } }
 #endif

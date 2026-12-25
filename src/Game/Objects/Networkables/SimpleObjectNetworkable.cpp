@@ -148,7 +148,7 @@ SimpleObjectNetworkable::SimpleObjectNetworkable()
 
  
 SimpleObjectNetworkable::~SimpleObjectNetworkable()
-/* RECON: different 33:10631 33:34783 33:43759 */ {
+{
     if (m_records)
     {
         delete[] m_records;

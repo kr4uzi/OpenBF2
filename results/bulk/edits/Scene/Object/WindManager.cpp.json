@@ -3,6 +3,14 @@
     {
       "new": "    int remaining = m_refCount; --remaining; m_refCount = remaining;  \n",
       "old": "    const int remaining = --m_refCount;  \n"
+    },
+    {
+      "new": "    , m_globalWindSpeed(0.0f)            \n    , m_globalWindDirection(0.0f, 0.0f, 1.0f)\n    , m_globalWind(0.0f, 0.0f, 0.0f)\n{\n}\n",
+      "old": "    , m_globalWindSpeed(0.0f)            \n{\n    m_globalWindDirection.x = 0.0f;\n    m_globalWindDirection.z = 1.0f;      \n    m_globalWindDirection.y = 0.0f;\n\n    m_globalWind.x = 0.0f;\n    m_globalWind.y = 0.0f;\n    m_globalWind.z = 0.0f;\n}\n"
+    },
+    {
+      "new": "    WindManager* self = new WindManager();               \n    outer = static_cast<IBase*>(self->queryInterface(iid));\n    if (outer == 0)\n        self->release();                                 \n    return outer;\n",
+      "old": "    WindManager* self = new WindManager();               \n    void* itf = self->queryInterface(iid);               \n    if (itf == 0)\n        self->release();                                 \n    return static_cast<IBase*>(itf);\n"
     }
   ],
   "version": 1

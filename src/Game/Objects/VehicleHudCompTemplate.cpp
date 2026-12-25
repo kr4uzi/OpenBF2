@@ -330,7 +330,7 @@ VehicleHudCompTemplate::VehicleHudCompTemplate()
     m_vehicleHudInfo.injurySound = "";
 }
 
-VehicleHudCompTemplate::~VehicleHudCompTemplate() /* RECON: different 33:45173 33:60187 33:65295 */ {}
+VehicleHudCompTemplate::~VehicleHudCompTemplate() {}
 void VehicleHudCompTemplate::addRef() { ++m_refCount; }
 int VehicleHudCompTemplate::getRef() { return m_refCount; }
 int VehicleHudCompTemplate::release()

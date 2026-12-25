@@ -40,8 +40,12 @@ ServerQueryCache::ServerQueryCache()
     m_serverKeys[SQK_os]      = getOS();
 }
 
+IServerQueryCache::~IServerQueryCache()
+{
+}
+
 ServerQueryCache::~ServerQueryCache()
-/* RECON: different 33:12329 33:28295 33:45349 */ {
+{
 }
 
 const char* ServerQueryCache::getServerKey(ServerQueryKey serverQueryKey) const

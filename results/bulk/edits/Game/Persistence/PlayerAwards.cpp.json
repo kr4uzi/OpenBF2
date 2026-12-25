@@ -3,6 +3,18 @@
     {
       "new": "    int remaining = m_refCount; --remaining; m_refCount = remaining;\n",
       "old": "    const int remaining = --m_refCount;\n"
+    },
+    {
+      "new": "namespace dice { namespace hfe {\nnamespace python {\ntemplate<class A, class B, class C>\nPyRef buildArgs(const A& a, const B& b, const C& c);\n}\n \nstruct AscendingPrioritySort {\n",
+      "old": "namespace dice { namespace hfe {\n \n \n \nstruct AscendingPrioritySort {\n"
+    },
+    {
+      "new": "        python::PyRef args = python::buildArgs<int, world::IPlayer*, std::string>(0, player, error);\n",
+      "old": "        python::PyRef args = python::buildArgs(0, player, error);\n"
+    },
+    {
+      "new": "    std::map<uint64_t, Award>::iterator it;\n    for (it = m_awards.begin(); it != m_awards.end(); ++it)\n        if (id == it->second.id && compareIgnoreCase(it->second.mod.c_str(), mod.c_str()) == 0)\n",
+      "old": "    for (__typeof__(m_awards.begin()) it = m_awards.begin(); it != m_awards.end(); ++it)\n        if (it->second.id == id && compareIgnoreCase(it->second.mod.c_str(), mod.c_str()) == 0)\n"
     }
   ],
   "version": 1
