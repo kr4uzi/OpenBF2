@@ -211,8 +211,9 @@ def _idle(config):
     headers.refuse_pending_header(config.root)
     require(not (config.root/'state/journal.json').exists(), 'unfinished source transaction')
     checkpoint = auto_supervise._read(auto_supervise._path(config))
-    require(not checkpoint or (checkpoint['status'] == 'idle' and 'before' not in checkpoint),
-            'supervisor must be idle')
+    # A supervisor paused between two passes has no more pending work than an idle one.
+    require(not checkpoint or (checkpoint['status'] in ('idle', 'paused') and 'before' not in checkpoint),
+            'supervisor must be idle or paused between passes')
     require(not auto_advance._resume(config) and not auto_advance._paused(config), 'pending or paused automation')
     journal.refuse_dirty(config.root)
 

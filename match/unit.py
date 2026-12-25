@@ -14,7 +14,7 @@ from .ownership import Ownership, identity, public, entry
 from .runtime import HANDLE, runtime_proof
 
 VERDICTS = ('exact', 'different', 'missing', 'extra', 'unverified', 'boundary')
-MAX_REPORT = 16*1024*1024
+MAX_REPORT = 64*1024*1024
 MAX_ROWS = 100000
 STARTUP = re.compile(r'(?:_GLOBAL_[.$_].*|(?:_Z\d+)?__static_initialization_and_destruction_.*|(?:_Z\d+)?__tcf_\d+.*|_?GLOBAL__sub_[ID]_.*)')
 TYPE_DATA = ('_ZTV', '_ZTI', '_ZTS', '_ZTT', '_ZTC')

@@ -8,7 +8,7 @@ KINDS = {1: 'R_386_32', 2: 'R_386_PC32', 3: 'R_386_GOT32', 4: 'R_386_PLT32',
 PIC = {3, 4, 9, 10}
 MAX_DEPTH = 8
 MAX_DATA_BYTES = 16*1024*1024
-MAX_FIELDS = 10000
+MAX_FIELDS = 200000
 
 
 class Unsupported(Unusable):

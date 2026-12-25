@@ -61,9 +61,16 @@ class ReplayTests(unittest.TestCase):
         with self.assertRaisesRegex(ReconError, 'unfinished source'):
             migration._idle(self.config)
         (self.live/'journal.json').unlink()
-        with patch.object(migration.auto_supervise, '_read', return_value=dict(status='running')):
-            with self.assertRaisesRegex(ReconError, 'must be idle'):
-                migration._idle(self.config)
+        for state in (dict(status='running'), dict(status='paused', before='a'), dict(status='idle', before='a'),
+                      dict(status='blocked')):
+            with patch.object(migration.auto_supervise, '_read', return_value=state):
+                with self.assertRaisesRegex(ReconError, 'must be idle'):
+                    migration._idle(self.config)
+        with patch.object(migration.auto_advance, '_resume', return_value=False), \
+                patch.object(migration.journal, 'refuse_dirty'):
+            for status in ('idle', 'paused'):
+                with patch.object(migration.auto_supervise, '_read', return_value=dict(status=status)):
+                    migration._idle(self.config)
 
     def test_pool_snapshot_keeps_its_own_startup_provider(self):
         self.config.pool_unit = '2:3'

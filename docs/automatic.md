@@ -62,7 +62,7 @@ configured spending policy.
 ### Replaying queues after a matcher change
 
 Ordinary commands reject a queue from another matcher. With the supervisor
-idle and the new studies prepared, a maintainer can use
+idle or paused between two passes and the new studies prepared, a maintainer can use
 `recon.auto_migrate` under `journal.run_lock(config.root)`. Call
 `stage(config, work)`, `finalize(config, work)` and `install(config, work)`
 in that order, using a fresh absolute directory under `cache/` for
