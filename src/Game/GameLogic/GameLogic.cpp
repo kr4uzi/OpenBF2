@@ -3579,4 +3579,5 @@ bool world::ProjectileVsTargetPredicator::predicateSurface(int surface)
 
 }  
 }  
+static int stub_end(int*) /* RECON: stub 33:796 */ { int a[40]; a[0] = 0; a[1] = 0; stub_end(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_end(a); } return x+y+z; }
 /* RECON: missing 33:53672 _ZStplIcSt11char_traitsIcESaIcEESbIT_T0_T1_EPKS3_RKS6_ */

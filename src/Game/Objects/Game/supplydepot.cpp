@@ -93,7 +93,7 @@ bool SupplyDepotTemplate::hasAmmoType(int type)
     return false;
 }
 bool SupplyDepotTemplate::makeScript(io::IStream* stream)
-/* RECON: different 33:65777 */ {
+{
     if (!SimpleObjectTemplate::makeScript(stream)) return false;
     std::ostringstream script;
     if (m_radius != 2.0f) script << "ObjectTemplate.radius " << m_radius << std::endl;
@@ -101,13 +101,13 @@ bool SupplyDepotTemplate::makeScript(io::IStream* stream)
     if (!m_workOnSoldiers) script << "ObjectTemplate.workOnSoldiers " << m_workOnSoldiers << std::endl;
     if (m_workOnVehicles) script << "ObjectTemplate.workOnVehicles " << m_workOnVehicles << std::endl;
     for (std::size_t i = 0; i < m_ammoTypes.size(); ++i)
-        script << "ObjectTemplate.addAmmoType " << m_ammoTypes[i] << ' ' << m_initialAmmo[i]
-               << ' ' << m_ammoRate[i] << ' ' << m_ammoRegeneration[i] << std::endl;
+        script << "ObjectTemplate.addAmmoType " << m_ammoTypes[i] << " " << m_initialAmmo[i]
+               << " " << m_ammoRate[i] << " " << m_ammoRegeneration[i] << std::endl;
     for (std::size_t i = 0; i < m_vehicleNames.size(); ++i)
-        script << "ObjectTemplate.addVehicleType " << m_vehicleNames[i] << ' ' << m_initialRepair[i]
-               << ' ' << m_repairRate[i] << ' ' << m_repairRegeneration[i] << std::endl;
-    script << "ObjectTemplate.setHealth " << m_initialHealth << ' ' << m_healRate
-           << ' ' << m_healthRegeneration << std::endl;
+        script << "ObjectTemplate.addVehicleType " << m_vehicleNames[i] << " " << m_initialRepair[i]
+               << " " << m_repairRate[i] << " " << m_repairRegeneration[i] << std::endl;
+    script << "ObjectTemplate.setHealth " << m_initialHealth << " " << m_healRate
+           << " " << m_healthRegeneration << std::endl;
     const std::string text = script.str();
     return stream->write(text.c_str(), static_cast<unsigned int>(text.size())) == text.size();
 }

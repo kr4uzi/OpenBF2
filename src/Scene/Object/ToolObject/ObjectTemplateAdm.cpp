@@ -69,6 +69,35 @@ const char* const DefaultLayer = "main";
 ObjectTemplateAdm objectTemplateAdm;                  
 
  
+bool makeConsoleScript(const IBase* object, io::IStream* stream)
+{
+    if (!object || !stream)
+        return false;
+    io::IConsoleSaveable* saveable = static_cast<io::IConsoleSaveable*>(
+        object->queryInterface(io::IID_IConsoleSaveable));
+    if (!saveable)
+        return false;
+    return saveable->makeScript(stream);
+}
+
+ 
+ObjectTemplateAdm::~ObjectTemplateAdm()
+/* RECON: unverified */ {
+    if (m_memStream)
+        m_memStream->release();
+}
+
+ 
+ 
+std::string getAsString(io::IMemStream* stream)
+/* RECON: different 33:53498 */ {
+    const unsigned int size = static_cast<unsigned int>(stream->getSize());
+    if (!size)
+        return std::string();
+    return std::string(static_cast<const char*>(stream->getPtr()), size);
+}
+
+
 ObjectTemplateAdm::ObjectTemplateAdm()
 /* RECON: different 33:34488 33:65265 */ {
     m_flag0 = 0;
@@ -83,15 +112,62 @@ ObjectTemplateAdm::ObjectTemplateAdm()
     m_layers[0].hidden = first.hidden;
 }
 
- 
-ObjectTemplateAdm::~ObjectTemplateAdm()
-/* RECON: unverified */ {
-    if (m_memStream)
-        m_memStream->release();
+
+world::IObject* ObjectTemplateAdm::getObjectFromName(const std::string& name)
+/* RECON: unverified 33:55687 */ {
+    if (name.empty())
+        return world::objectManager->getActiveObject();
+    return world::objectManager->getObjectFromNameHash(name);
+}
+
+
+const world::IObjectTemplate* ObjectTemplateAdm::getTemplateFromName(const std::string& name)
+/* RECON: unverified 33:67219 */ {
+    if (name.empty())
+        return world::objectTemplateManager->getActiveObjectTemplate();
+    return world::objectTemplateManager->getTemplate(name);
+}
+
+
+void ObjectTemplateAdm::deleteObject(world::IObject* object)
+/* RECON: different 33:51086 */ {
+    if (!object)
+        return;
+    world::objectManager->getActiveObject();
+    if (game)
+        game->destroyObject(object);                                         
+    if (object == world::objectManager->getActiveObject())
+        world::objectManager->setActiveObject(0);                            
 }
 
  
  
+
+world::IObject* ObjectTemplateAdm::createObject(const world::IObjectTemplate* objectTemplate)
+{
+    Vec3 rotation;
+    rotation.x = 0.0f;
+    rotation.y = 0.0f;
+    rotation.z = 0.0f;
+    Vec3 position;
+    position.x = 0.0f;
+    position.y = 0.0f;
+    position.z = 0.0f;
+    return createObject(objectTemplate, position, rotation);
+}
+
+
+world::IObject* ObjectTemplateAdm::createObject(const world::IObjectTemplate* objectTemplate,
+                                                const Vec3& position)
+{
+    Vec3 rotation;
+    rotation.x = 0.0f;
+    rotation.y = 0.0f;
+    rotation.z = 0.0f;
+    return createObject(objectTemplate, position, rotation);
+}
+
+
 world::IObject* ObjectTemplateAdm::createObject(const world::IObjectTemplate* objectTemplate,
                                                 const Vec3& position, const Vec3& rotation)
 /* RECON: different 33:28567 */ {
@@ -127,31 +203,102 @@ world::IObject* ObjectTemplateAdm::createObject(const world::IObjectTemplate* ob
 }
 
 
-world::IObject* ObjectTemplateAdm::createObject(const world::IObjectTemplate* objectTemplate,
-                                                const Vec3& position)
+void ObjectTemplateAdm::initMemStream()
+/* RECON: different 33:19165 */ {
+    if (m_memStream)
+        m_memStream->clear();
+    else
+        m_memStream.create(io::CID_MemStream);
+}
+
+ 
+std::string ObjectTemplateAdm::printTemplateCreationScript(const world::IObjectTemplate* objectTemplate)
 {
-    Vec3 rotation;
-    rotation.x = 0.0f;
-    rotation.y = 0.0f;
-    rotation.z = 0.0f;
-    return createObject(objectTemplate, position, rotation);
+    initMemStream();
+    makeConsoleScript(objectTemplate, m_memStream);
+    return getAsString(m_memStream);
+}
+
+world::IObjectTemplate* ObjectTemplateAdm::setActiveObjectTemplate(const world::IObjectTemplate* objectTemplate)
+/* RECON: unverified 33:43484 */ {
+    world::objectTemplateManager->setActiveObjectTemplate(objectTemplate);        
+    return world::objectTemplateManager->getActiveObjectTemplate();               
 }
 
 
-world::IObject* ObjectTemplateAdm::createObject(const world::IObjectTemplate* objectTemplate)
-{
-    Vec3 rotation;
-    rotation.x = 0.0f;
-    rotation.y = 0.0f;
-    rotation.z = 0.0f;
-    Vec3 position;
-    position.x = 0.0f;
-    position.y = 0.0f;
-    position.z = 0.0f;
-    return createObject(objectTemplate, position, rotation);
+void ObjectTemplateAdm::setActiveObjectTemplate(const std::string& className,
+                                                const world::IObjectTemplate* objectTemplate)
+/* RECON: different 33:61563 */ {
+    world::objectTemplateManager->getClassIDFromTemplateClassName(className);     
+    if (objectTemplate)
+    {
+        std::string resolvedName =                                                
+            world::objectTemplateManager->getClassNameFromTemplateClassID(objectTemplate->getClassID());
+        (void)resolvedName;
+    }
+    world::objectTemplateManager->setActiveObjectTemplate(objectTemplate);        
 }
 
+ 
+void ObjectTemplateAdm::deleteTemplate(const world::IObjectTemplate* objectTemplate)
+/* RECON: different 33:18104 */ {
+    if (!objectTemplate)
+        return;
+    const std::map<unsigned int, world::IObject*>& objects =
+        world::objectManager->getAllObjectsFromGrid();
+    for (std::map<unsigned int, world::IObject*>::const_iterator it = objects.begin();
+         it != objects.end(); ++it)
+    {
+        if (it->second->getTemplate() == objectTemplate && game)
+            game->destroyObject(it->second);                                 
+    }
+    world::objectTemplateManager->deleteTemplate(                             
+        const_cast<world::IObjectTemplate*>(objectTemplate));
+    if (objectTemplate == world::objectTemplateManager->getActiveObjectTemplate())
+        world::objectTemplateManager->setActiveObjectTemplate(0);             
+}
 
+ 
+ 
+std::string ObjectTemplateAdm::listObjectsOfTemplate(const world::IObjectTemplate* objectTemplate)
+/* RECON: different 33:58629 */ {
+    std::string result;
+    const std::map<unsigned int, world::IObject*>& objects =
+        world::objectManager->getAllObjectsFromGrid();
+    for (std::map<unsigned int, world::IObject*>::const_iterator it = objects.begin();
+         it != objects.end(); ++it)
+    {
+        world::IObject* object = it->second;
+        if (object->getTemplate() == objectTemplate)
+            result += getObjectInfo(object) + "\n";
+    }
+    return result;
+}
+
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+std::string ObjectTemplateAdm::printObjectCreationScript(world::IObject* object)
+{
+    initMemStream();
+    makeConsoleScript(object, m_memStream);
+    return getAsString(m_memStream);
+}
+
+ 
+ 
+void ObjectTemplateAdm::setActiveObject(world::IObject* object)
+{
+    activateObject(object, false);
+}
+
+ 
 bool ObjectTemplateAdm::activateObject(world::IObject* object, bool toggle)
 /* RECON: unverified 33:64419 */ {
     if (object && !object->getTemplate())
@@ -170,130 +317,37 @@ bool ObjectTemplateAdm::activateObject(world::IObject* object, bool toggle)
     return true;
 }
 
-
-void ObjectTemplateAdm::setActiveObject(world::IObject* object)
-/* RECON: different 33:37855 */ {
-    activateObject(object, false);
-}
-
  
  
-
 void ObjectTemplateAdm::start(world::IObject* object)
 {
     if (object)
         object->handleMessage(static_cast<world::TemplateMessage>(0), 0, false);
 }
 
-
+ 
+ 
 void ObjectTemplateAdm::stop(world::IObject* object)
 {
     if (object)
         object->handleMessage(static_cast<world::TemplateMessage>(1), 0, false);
 }
 
-
+ 
+ 
 void ObjectTemplateAdm::forceStart(world::IObject* object)
 {
     if (object)
         object->handleMessage(static_cast<world::TemplateMessage>(0x40), 0, false);
 }
 
-
+ 
+ 
+ 
 void ObjectTemplateAdm::forceStop(world::IObject* object)
 {
     if (object)
         object->handleMessage(static_cast<world::TemplateMessage>(0x41), 0, false);
-}
-
- 
-world::IObjectTemplate* ObjectTemplateAdm::setActiveObjectTemplate(const world::IObjectTemplate* objectTemplate)
-/* RECON: unverified 33:43484 */ {
-    world::objectTemplateManager->setActiveObjectTemplate(objectTemplate);        
-    return world::objectTemplateManager->getActiveObjectTemplate();               
-}
-
-void ObjectTemplateAdm::setActiveObjectTemplate(const std::string& className,
-                                                const world::IObjectTemplate* objectTemplate)
-/* RECON: different 33:61563 */ {
-    world::objectTemplateManager->getClassIDFromTemplateClassName(className);     
-    if (objectTemplate)
-    {
-        std::string resolvedName =                                                
-            world::objectTemplateManager->getClassNameFromTemplateClassID(objectTemplate->getClassID());
-        (void)resolvedName;
-    }
-    world::objectTemplateManager->setActiveObjectTemplate(objectTemplate);        
-}
-
-
-world::IObject* ObjectTemplateAdm::getObjectFromName(const std::string& name)
-/* RECON: unverified 33:55687 */ {
-    if (name.empty())
-        return world::objectManager->getActiveObject();
-    return world::objectManager->getObjectFromNameHash(name);
-}
-
- 
-const world::IObjectTemplate* ObjectTemplateAdm::getTemplateFromName(const std::string& name)
-/* RECON: unverified 33:67219 */ {
-    if (name.empty())
-        return world::objectTemplateManager->getActiveObjectTemplate();
-    return world::objectTemplateManager->getTemplate(name);
-}
-
- 
- 
-bool makeConsoleScript(const IBase* object, io::IStream* stream)
-{
-    if (!object || !stream)
-        return false;
-    io::IConsoleSaveable* saveable = static_cast<io::IConsoleSaveable*>(
-        object->queryInterface(io::IID_IConsoleSaveable));
-    if (!saveable)
-        return false;
-    return saveable->makeScript(stream);
-}
-
- 
- 
- 
- 
- 
- 
- 
- 
- 
-std::string getAsString(io::IMemStream* stream)
-/* RECON: different 33:53498 */ {
-    const unsigned int size = static_cast<unsigned int>(stream->getSize());
-    if (!size)
-        return std::string();
-    return std::string(static_cast<const char*>(stream->getPtr()), size);
-}
-
- 
- 
-std::string ObjectTemplateAdm::getTemplateType(const world::IObjectTemplate* objectTemplate)
-/* RECON: different 33:42848 */ {
-    std::ostringstream out;
-    if (objectTemplate)
-        out << world::objectTemplateManager->getClassNameFromTemplateClassID(objectTemplate->getClassID());
-    else
-        out << "No object template";
-    return out.str();
-}
-
- 
-std::string ObjectTemplateAdm::getObjectTemplateInfo(const world::IObjectTemplate* objectTemplate)
-/* RECON: different 33:47060 */ {
-    std::ostringstream out;
-    if (objectTemplate)
-        out << "\"" << objectTemplate->getName() << "\" of primitive "
-            << world::objectTemplateManager->getClassNameFromTemplateClassID(objectTemplate->getClassID());
-    else
-        out << "No object template";
-    return out.str();
 }
 
  
@@ -318,82 +372,28 @@ std::string ObjectTemplateAdm::getObjectInfo(const world::IObject* object)
 
  
  
-std::string ObjectTemplateAdm::listObjectsOfTemplate(const world::IObjectTemplate* objectTemplate)
-/* RECON: different 33:58629 */ {
-    std::string result;
-    const std::map<unsigned int, world::IObject*>& objects =
-        world::objectManager->getAllObjectsFromGrid();
-    for (std::map<unsigned int, world::IObject*>::const_iterator it = objects.begin();
-         it != objects.end(); ++it)
-    {
-        world::IObject* object = it->second;
-        if (object->getTemplate() == objectTemplate)
-            result += getObjectInfo(object) + "\n";
-    }
-    return result;
-}
-
  
- 
-void ObjectTemplateAdm::initMemStream()
-/* RECON: different 33:19165 */ {
-    if (m_memStream)
-        m_memStream->clear();
+std::string ObjectTemplateAdm::getObjectTemplateInfo(const world::IObjectTemplate* objectTemplate)
+/* RECON: different 33:47060 */ {
+    std::ostringstream out;
+    if (objectTemplate)
+        out << "\"" << objectTemplate->getName() << "\" of primitive "
+            << world::objectTemplateManager->getClassNameFromTemplateClassID(objectTemplate->getClassID());
     else
-        m_memStream.create(io::CID_MemStream);
+        out << "No object template";
+    return out.str();
 }
 
  
  
- 
-std::string ObjectTemplateAdm::printObjectCreationScript(world::IObject* object)
-{
-    initMemStream();
-    makeConsoleScript(object, m_memStream);
-    return getAsString(m_memStream);
-}
-
- 
- 
-std::string ObjectTemplateAdm::printTemplateCreationScript(const world::IObjectTemplate* objectTemplate)
-{
-    initMemStream();
-    makeConsoleScript(objectTemplate, m_memStream);
-    return getAsString(m_memStream);
-}
-
- 
- 
- 
-void ObjectTemplateAdm::deleteObject(world::IObject* object)
-/* RECON: different 33:51086 */ {
-    if (!object)
-        return;
-    world::objectManager->getActiveObject();
-    if (game)
-        game->destroyObject(object);                                         
-    if (object == world::objectManager->getActiveObject())
-        world::objectManager->setActiveObject(0);                            
-}
-
- 
- 
-void ObjectTemplateAdm::deleteTemplate(const world::IObjectTemplate* objectTemplate)
-/* RECON: different 33:18104 */ {
-    if (!objectTemplate)
-        return;
-    const std::map<unsigned int, world::IObject*>& objects =
-        world::objectManager->getAllObjectsFromGrid();
-    for (std::map<unsigned int, world::IObject*>::const_iterator it = objects.begin();
-         it != objects.end(); ++it)
-    {
-        if (it->second->getTemplate() == objectTemplate && game)
-            game->destroyObject(it->second);                                 
-    }
-    world::objectTemplateManager->deleteTemplate(                             
-        const_cast<world::IObjectTemplate*>(objectTemplate));
-    if (objectTemplate == world::objectTemplateManager->getActiveObjectTemplate())
-        world::objectTemplateManager->setActiveObjectTemplate(0);             
+std::string ObjectTemplateAdm::getTemplateType(const world::IObjectTemplate* objectTemplate)
+/* RECON: different 33:42848 */ {
+    std::ostringstream out;
+    if (objectTemplate)
+        out << world::objectTemplateManager->getClassNameFromTemplateClassID(objectTemplate->getClassID());
+    else
+        out << "No object template";
+    return out.str();
 }
 
  
@@ -993,9 +993,9 @@ void ObjectTemplateAdm::quickReloadTemplate(const world::IObjectTemplate*)
     Debug(DebugTypeError, "Scene/Object/ToolObject/ObjectTemplateAdm.cpp", 1696, "") << "Tool removed";
 }
 
- 
+static int stub_65(int*) /* RECON: stub 33:35758 */ { int a[40]; a[0] = 0; stub_65(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_65(a); } return x+y+z; }  
 void ObjectTemplateAdm::quickReloadActiveTemplate(const world::IObjectTemplate*)
-/* RECON: different 33:59714 */ {
+{
     Debug(DebugTypeError, "Scene/Object/ToolObject/ObjectTemplateAdm.cpp", 1702) << "Tool removed";
 }
 
@@ -1282,9 +1282,9 @@ bool ObjectTemplateAdm::saveAllObjects(const std::string& path, bool spawnPoints
     return true;
 }
 
- 
+static int stub_79(int*) /* RECON: stub 33:66641 */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; stub_79(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_79(a); } return x+y+z; }  
 bool ObjectTemplateAdm::saveAllSpawners()
-/* RECON: different 33:15369 */ {
+{
     saveAllObjects("temp/SoldierSpawns.con", true, false, false);
     saveAllObjects("temp/ObjectSpawns.con", false, true, false);
     saveAllObjects("temp/ControlPoints.con", false, false, true);
@@ -1296,7 +1296,7 @@ bool ObjectTemplateAdm::saveAllSpawners()
 
  
 void ObjectTemplateAdm::saveSpawners(bool spawnPoints, bool objectSpawners, bool controlPoints)
-/* RECON: different 33:27478 */ {
+{
     if (spawnPoints)
     {
         saveAllObjects("temp/SoldierSpawns.con", true, false, false);

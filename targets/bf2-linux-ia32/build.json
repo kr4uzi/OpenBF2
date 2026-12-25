@@ -2777,6 +2777,12 @@
       "option_set": "c",
       "source": "src/External/GameSpy/common/gsPlatformSocket.c"
     },
+    "33:5420": {
+      "kind": "source",
+      "name": "gsPlatformUtil.c",
+      "option_set": "c",
+      "source": "src/External/GameSpy/common/gsPlatformUtil.c"
+    },
     "33:5424": {
       "kind": "source",
       "name": "gsRC4.c",
@@ -3106,6 +3112,12 @@
       "option_set": "cpp",
       "source": "src/Game/DemoAvailableInfo.cpp"
     },
+    "33:9128": {
+      "kind": "source",
+      "name": "Module.cpp",
+      "option_set": "cpp",
+      "source": "src/Game/Module.cpp"
+    },
     "33:920": {
       "kind": "source",
       "name": "SpawnPointTemplate.cpp",
@@ -3123,6 +3135,12 @@
       "name": "SquadManager.cpp",
       "option_set": "cpp",
       "source": "src/Game/GameLogic/SquadManager/SquadManager.cpp"
+    },
+    "33:9364": {
+      "kind": "source",
+      "name": "ModuleWorld.cpp",
+      "option_set": "cpp",
+      "source": "src/Scene/Object/ModuleWorld.cpp"
     },
     "33:944": {
       "kind": "source",

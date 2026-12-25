@@ -22,9 +22,9 @@ namespace hfe {
 
 namespace {
 using namespace dice::hfe;
- 
+static int stub_0(int*) /* RECON: stub 33:38688 */ { int a[40]; a[0] = 0; stub_0(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_0(a); } return x+y+z; }  
 std::ostream& operator<<(std::ostream& os, DemoConfig::DemoMode m)
-/* RECON: different 33:11697 */ {
+{
     switch (m) {
     case DemoConfig::PLAYBACK:    os << "playback";    break;
     case DemoConfig::RECORD:      os << "record";      break;
@@ -38,7 +38,7 @@ std::ostream& operator<<(std::ostream& os, DemoConfig::DemoMode m)
 }
 
 std::ostream& operator<<(std::ostream& os, DemoConfig::CameraMode m)
-/* RECON: different 33:55919 */ {
+{
     switch (m) {
     case DemoConfig::USER:            os << "user";     break;
     case DemoConfig::CAMERA_RECORD:   os << "record";   break;

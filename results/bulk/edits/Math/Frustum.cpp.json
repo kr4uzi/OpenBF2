@@ -51,6 +51,14 @@
     {
       "new": "    return !(p3.normal.x * p.x + p3.normal.y * p.y + p3.normal.z * p.z + p3.d > radius);\n",
       "old": "    return p3.normal.x * p.x + p3.normal.y * p.y + p3.normal.z * p.z + p3.d <= radius;\n"
+    },
+    {
+      "new": "    if (p3.normal.x * p.x + p3.normal.y * p.y + p3.normal.z * p.z + p3.d > 0.0f)\n        return false;\n    return true;\n",
+      "old": "    return !(p3.normal.x * p.x + p3.normal.y * p.y + p3.normal.z * p.z + p3.d > 0.0f);\n"
+    },
+    {
+      "new": "    if (p3.normal.x * p.x + p3.normal.y * p.y + p3.normal.z * p.z + p3.d > radius)\n        return false;\n    return true;\n",
+      "old": "    return !(p3.normal.x * p.x + p3.normal.y * p.y + p3.normal.z * p.z + p3.d > radius);\n"
     }
   ],
   "version": 1

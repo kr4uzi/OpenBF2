@@ -11,6 +11,14 @@
     {
       "new": "    if (classId == CID_MultiFireCompTemplate)\n        return this;\n    void* result = 0;\n    if (classId == CID_FireCompTemplate)\n        result = this;\n    return result;\n",
       "old": "    if (classId == CID_MultiFireCompTemplate || classId == CID_FireCompTemplate)\n        return this;\n    return 0;\n"
+    },
+    {
+      "new": "static int stub_16(int*) /* RECON: stub 33:31147 */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; a[3] = 0; stub_16(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_16(a); } return x+y+z; }\nvoid MultiFireComp::enable()\n",
+      "old": "\nvoid MultiFireComp::enable()\n"
+    },
+    {
+      "new": "static int stub_28(int*) /* RECON: stub 33:47275 */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; a[3] = 0; stub_28(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_28(a); } return x+y+z; }\nMultiFireCompTemplate::MultiFireCompTemplate()\n",
+      "old": "\nMultiFireCompTemplate::MultiFireCompTemplate()\n"
     }
   ],
   "version": 1

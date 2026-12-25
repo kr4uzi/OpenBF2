@@ -1,27 +1,27 @@
 {
   "by_source": {
     "console": {
-      "bytes": 887478,
-      "functions": 8525
+      "bytes": 956364,
+      "functions": 9120
     },
     "landed": {
       "bytes": 103,
       "functions": 2
     },
     "reference": {
-      "bytes": 675225,
-      "functions": 11258
+      "bytes": 700106,
+      "functions": 11341
     }
   },
-  "code_bytes_emitted": 5396453,
-  "code_bytes_equal_unverified": 49029,
-  "code_bytes_exact": 1562806,
-  "code_bytes_near": 410040,
+  "code_bytes_emitted": 5556852,
+  "code_bytes_equal_unverified": 52145,
+  "code_bytes_exact": 1656573,
+  "code_bytes_near": 398671,
   "code_bytes_total": 8281113,
-  "functions_emitted": 29158,
-  "functions_equal_unverified": 392,
-  "functions_exact": 19785,
-  "functions_near": 1818,
+  "functions_emitted": 29927,
+  "functions_equal_unverified": 396,
+  "functions_exact": 20463,
+  "functions_near": 1788,
   "functions_total": 48726,
   "judge_sha256": "0ac4c504404d30e7492889fb0cf4cb8e68320286b1cb54c99082808e73aa188c",
   "profile_sha256": "b1ce54b3ba0bc5057df67f8998f3a4cd8a227b3e00dadea2a8ab0746704f962d",
@@ -30,14 +30,14 @@
   "stale_edits": {},
   "units": {
     "console": {
-      "ok": 13
+      "ok": 15
     },
     "landed": {
       "ok": 1
     },
     "reference": {
-      "failed": 12,
-      "ok": 571
+      "failed": 11,
+      "ok": 572
     }
   },
   "version": 1

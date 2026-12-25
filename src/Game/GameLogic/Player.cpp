@@ -803,6 +803,244 @@ int netReadSigned(io::BitStream& stream, unsigned int bits)
  
  
  
+bool Player::getNetUpdate(io::BitStream& stream, io::BaseLineData*  ,
+                          unsigned int stateMask, int precision)
+/* RECON: different 33:53025 */ {
+    m_updateStartBitPos = stream.getBitPosition();
+    NetUpdateSlot* const c = &m_netUpdateBuffer[m_head];
+
+    unsigned int mask = stateMask;
+    stream.writeBits(&mask, 28);
+
+    if (stateMask & 0x1)
+        netWriteBit(stream, c->isAlive != 0);
+
+    if (stateMask & 0x2)
+        netWriteRanged(stream, slotDword(c, 36), 0, 255);                    
+
+    if (stateMask & 0x8)                                                     
+    {
+        const int totalScore = slotDword(c, 12);
+        if (totalScore < 0)
+        {
+            netWriteBit(stream, true);
+            unsigned int magnitude = static_cast<unsigned int>(-totalScore);
+            stream.writeBits(&magnitude, 11);
+        }
+        else
+        {
+            netWriteBit(stream, false);
+            unsigned int magnitude = static_cast<unsigned int>(totalScore);
+            stream.writeBits(&magnitude, 11);
+        }
+    }
+    if (stateMask & 0x8)
+        netWriteRanged(stream, c->someScore2, 0, 2047);
+    if (stateMask & 0x8)
+        netWriteRanged(stream, slotDword(c, 0), 0, 2047);
+    if (stateMask & 0x8)
+    {
+        const int score4 = slotDword(c, 4);
+        if (score4 < 0)
+        {
+            netWriteBit(stream, true);
+            unsigned int magnitude = static_cast<unsigned int>(-score4);
+            stream.writeBits(&magnitude, 11);
+        }
+        else
+        {
+            netWriteBit(stream, false);
+            unsigned int magnitude = static_cast<unsigned int>(score4);
+            stream.writeBits(&magnitude, 11);
+        }
+    }
+    if (stateMask & 0x8)
+        netWriteRanged(stream, slotDword(c, 8), 0, 2047);
+
+    if (stateMask & 0x200000)
+        netWriteBit(stream, c->buff[68] != 0);                               
+    if (stateMask & 0x10)
+        netWriteBit(stream, c->buff[69] != 0);
+
+     
+    if (io::StatePrecisionGhost == precision)
+    {
+        world::IPlayerControlObject* pco = 0;
+        if (getVehicle())                                 
+            pco = getWeaponVehicle();
+
+        static const unsigned int firingBits[3] = { 0x40u, 0x80u, 0x20000u };
+
+        if (stateMask & 0x2000000)
+        {
+            unsigned int presses = static_cast<unsigned int>(slotDword(c, 72)) & 3u;
+            stream.writeBits(&presses, 2);
+        }
+
+        for (int w = 0; w <= 2; ++w)
+        {
+            if ((firingBits[w] & stateMask) == 0 && (stateMask & 0x10000) == 0)
+                continue;
+
+            const bool firing = c->buff[24 * w + 76] != 0;
+            netWriteBit(stream, firing);
+
+            if (!firing && (stateMask & 0x10000) == 0)
+                continue;
+
+            netWriteRanged(stream, slotDword(c, 24 * w + 80) + 1, 0, 63);    
+            {
+                unsigned int scratch = static_cast<unsigned int>(slotDword(c, 24 * w + 84));
+                stream.writeBits(&scratch, 2);
+            }
+            netWriteBit(stream, c->buff[24 * w + 88] != 0);
+
+             
+            bool hot = false;
+            if (pco)
+            {
+                world::IObject* const weapon = pco->getActiveWeapon(w);      
+                if (weapon)
+                {
+                    world::IWeaponObject* const weaponInterface =
+                        static_cast<world::IWeaponObject*>(
+                            weapon->queryInterface(world::IID_IWeaponObject));
+                    if (weaponInterface && weaponInterface->getUsesHeat())
+                        hot = slotFloat(c, 24 * w + 92) >= 1.0f;
+                }
+            }
+            netWriteBit(stream, hot);
+            if (hot)
+            {
+                double scaled = slotFloat(c, 24 * w + 92) / 10.0;
+                if (scaled < 0.0)
+                    scaled = 0.0;
+                else if (scaled > 1.0)
+                    scaled = 1.0;
+                unsigned int quantised = static_cast<unsigned int>(scaled * 255.0);
+                stream.writeBits(&quantised, 8);
+            }
+            else
+            {
+                double scaled = slotFloat(c, 24 * w + 92);
+                if (scaled < 0.0)
+                    scaled = 0.0;
+                else if (scaled > 1.0)
+                    scaled = 1.0;
+                unsigned int quantised = static_cast<unsigned int>(scaled * 63.0);
+                stream.writeBits(&quantised, 6);
+            }
+
+            {
+                unsigned int scratch = static_cast<unsigned int>(slotDword(c, 24 * w + 96));
+                stream.writeBits(&scratch, 4);
+            }
+        }
+    }
+
+    if (stateMask & 0x40000)
+        netWriteBit(stream, c->buff[148] != 0);                              
+    if (stateMask & 0x40000)
+        netWriteBit(stream, c->buff[149] != 0);                              
+
+    if (stateMask & 0x100)
+        netWriteRanged(stream, slotWord(c, 158), 0, 1023);                   
+
+    if (stateMask & 0x20)
+    {
+        unsigned int spawnTick = static_cast<unsigned int>(slotDword(c, 152));
+        stream.writeBits(&spawnTick, 32);
+    }
+    if (stateMask & 0x20)
+        netWriteBit(stream, c->buff[156] != 0);                              
+
+    if (stateMask & 0x200)
+        netWriteRanged(stream, slotDword(c, 16) + 1, 0, 3);                  
+
+    if (stateMask & 0x400)
+        netWriteRanged(stream, slotDword(c, 32), 0, 8);                      
+    if (stateMask & 0x400)
+        netWriteBit(stream, c->buff[162] != 0);
+
+     
+     
+    if (stateMask & 0x800)
+    {
+        unsigned int timeOutside = c->buff[160];                             
+        stream.writeBits(&timeOutside, 9);
+    }
+    if (stateMask & 0x1000)
+    {
+        unsigned int kitByte = c->buff[161];                                 
+        stream.writeBits(&kitByte, 9);
+    }
+
+    if (stateMask & 0x2000)
+        netWriteRanged(stream, slotDword(c, 40), 0, 15);                     
+    if (stateMask & 0x4000)
+        netWriteRanged(stream, slotDword(c, 44) + 1, 0, 31);                 
+    if (stateMask & 0x4000)
+        netWriteRanged(stream, slotDword(c, 20), 0, 255);
+    if (stateMask & 0x4000)
+        netWriteRanged(stream, slotDword(c, 24), 0, 255);
+    if (stateMask & 0x4000)
+        netWriteRanged(stream, slotDword(c, 28), 0, 255);
+
+    if (stateMask & 0x8000)
+        netWriteBit(stream, c->buff[163] != 0);                              
+    if (stateMask & 0x400000)
+        netWriteBit(stream, c->buff[164] != 0);                              
+    if (stateMask & 0x800000)
+    {
+        unsigned int inviteMask = c->buff[165];
+        stream.writeBits(&inviteMask, 8);
+    }
+    if (stateMask & 0x1000000)
+        netWriteRanged(stream, slotDword(c, 168) + 1, 0, 65536);             
+
+    netWriteBit(stream, c->buff[48] != 0);           
+
+    if (stateMask & 0x4000000)                                               
+    {
+        const bool commander = c->buff[49] != 0;
+        netWriteBit(stream, commander);
+        if (commander)
+        {
+            netWriteBit(stream, c->buff[50] != 0);                           
+            netWriteBit(stream, c->buff[51] != 0);                           
+            netWriteBit(stream, c->buff[52] != 0);
+            netWriteBit(stream, c->buff[53] != 0);
+            netWriteBit(stream, c->buff[54] != 0);
+
+            for (int f = 0; f < 3; ++f)
+            {
+                double scaled = slotFloat(c, 56 + 4 * f);
+                if (scaled < 0.0)
+                    scaled = 0.0;
+                else if (scaled > 1.0)
+                    scaled = 1.0;
+                unsigned int quantised = static_cast<unsigned int>(scaled * 255.0);
+                stream.writeBits(&quantised, 8);
+            }
+        }
+    }
+
+    netWriteBit(stream, m_isConnected);              
+
+    if (stateMask & 0x8000000)
+        netWriteRanged(stream, slotDword(c, 172), 0, 3);                     
+
+    if (stream.hasError())
+    {
+        stream.clearError();
+        return false;
+    }
+    g_playerStats.m_writeBits +=
+        static_cast<int>(stream.getBitPosition() - m_updateStartBitPos);
+
+    return true;
+}
+
 void Player::setNetUpdate(io::BitStream& stream, float updateTime, bool ghostActive,
                           io::BaseLineData*  , int  )
 /* RECON: different 33:14411 */ {
@@ -1181,244 +1419,6 @@ void Player::setNetUpdate(io::BitStream& stream, float updateTime, bool ghostAct
     }
 }
 
-bool Player::getNetUpdate(io::BitStream& stream, io::BaseLineData*  ,
-                          unsigned int stateMask, int precision)
-/* RECON: different 33:53025 */ {
-    m_updateStartBitPos = stream.getBitPosition();
-    NetUpdateSlot* const c = &m_netUpdateBuffer[m_head];
-
-    unsigned int mask = stateMask;
-    stream.writeBits(&mask, 28);
-
-    if (stateMask & 0x1)
-        netWriteBit(stream, c->isAlive != 0);
-
-    if (stateMask & 0x2)
-        netWriteRanged(stream, slotDword(c, 36), 0, 255);                    
-
-    if (stateMask & 0x8)                                                     
-    {
-        const int totalScore = slotDword(c, 12);
-        if (totalScore < 0)
-        {
-            netWriteBit(stream, true);
-            unsigned int magnitude = static_cast<unsigned int>(-totalScore);
-            stream.writeBits(&magnitude, 11);
-        }
-        else
-        {
-            netWriteBit(stream, false);
-            unsigned int magnitude = static_cast<unsigned int>(totalScore);
-            stream.writeBits(&magnitude, 11);
-        }
-    }
-    if (stateMask & 0x8)
-        netWriteRanged(stream, c->someScore2, 0, 2047);
-    if (stateMask & 0x8)
-        netWriteRanged(stream, slotDword(c, 0), 0, 2047);
-    if (stateMask & 0x8)
-    {
-        const int score4 = slotDword(c, 4);
-        if (score4 < 0)
-        {
-            netWriteBit(stream, true);
-            unsigned int magnitude = static_cast<unsigned int>(-score4);
-            stream.writeBits(&magnitude, 11);
-        }
-        else
-        {
-            netWriteBit(stream, false);
-            unsigned int magnitude = static_cast<unsigned int>(score4);
-            stream.writeBits(&magnitude, 11);
-        }
-    }
-    if (stateMask & 0x8)
-        netWriteRanged(stream, slotDword(c, 8), 0, 2047);
-
-    if (stateMask & 0x200000)
-        netWriteBit(stream, c->buff[68] != 0);                               
-    if (stateMask & 0x10)
-        netWriteBit(stream, c->buff[69] != 0);
-
-     
-    if (io::StatePrecisionGhost == precision)
-    {
-        world::IPlayerControlObject* pco = 0;
-        if (getVehicle())                                 
-            pco = getWeaponVehicle();
-
-        static const unsigned int firingBits[3] = { 0x40u, 0x80u, 0x20000u };
-
-        if (stateMask & 0x2000000)
-        {
-            unsigned int presses = static_cast<unsigned int>(slotDword(c, 72)) & 3u;
-            stream.writeBits(&presses, 2);
-        }
-
-        for (int w = 0; w <= 2; ++w)
-        {
-            if ((firingBits[w] & stateMask) == 0 && (stateMask & 0x10000) == 0)
-                continue;
-
-            const bool firing = c->buff[24 * w + 76] != 0;
-            netWriteBit(stream, firing);
-
-            if (!firing && (stateMask & 0x10000) == 0)
-                continue;
-
-            netWriteRanged(stream, slotDword(c, 24 * w + 80) + 1, 0, 63);    
-            {
-                unsigned int scratch = static_cast<unsigned int>(slotDword(c, 24 * w + 84));
-                stream.writeBits(&scratch, 2);
-            }
-            netWriteBit(stream, c->buff[24 * w + 88] != 0);
-
-             
-            bool hot = false;
-            if (pco)
-            {
-                world::IObject* const weapon = pco->getActiveWeapon(w);      
-                if (weapon)
-                {
-                    world::IWeaponObject* const weaponInterface =
-                        static_cast<world::IWeaponObject*>(
-                            weapon->queryInterface(world::IID_IWeaponObject));
-                    if (weaponInterface && weaponInterface->getUsesHeat())
-                        hot = slotFloat(c, 24 * w + 92) >= 1.0f;
-                }
-            }
-            netWriteBit(stream, hot);
-            if (hot)
-            {
-                double scaled = slotFloat(c, 24 * w + 92) / 10.0;
-                if (scaled < 0.0)
-                    scaled = 0.0;
-                else if (scaled > 1.0)
-                    scaled = 1.0;
-                unsigned int quantised = static_cast<unsigned int>(scaled * 255.0);
-                stream.writeBits(&quantised, 8);
-            }
-            else
-            {
-                double scaled = slotFloat(c, 24 * w + 92);
-                if (scaled < 0.0)
-                    scaled = 0.0;
-                else if (scaled > 1.0)
-                    scaled = 1.0;
-                unsigned int quantised = static_cast<unsigned int>(scaled * 63.0);
-                stream.writeBits(&quantised, 6);
-            }
-
-            {
-                unsigned int scratch = static_cast<unsigned int>(slotDword(c, 24 * w + 96));
-                stream.writeBits(&scratch, 4);
-            }
-        }
-    }
-
-    if (stateMask & 0x40000)
-        netWriteBit(stream, c->buff[148] != 0);                              
-    if (stateMask & 0x40000)
-        netWriteBit(stream, c->buff[149] != 0);                              
-
-    if (stateMask & 0x100)
-        netWriteRanged(stream, slotWord(c, 158), 0, 1023);                   
-
-    if (stateMask & 0x20)
-    {
-        unsigned int spawnTick = static_cast<unsigned int>(slotDword(c, 152));
-        stream.writeBits(&spawnTick, 32);
-    }
-    if (stateMask & 0x20)
-        netWriteBit(stream, c->buff[156] != 0);                              
-
-    if (stateMask & 0x200)
-        netWriteRanged(stream, slotDword(c, 16) + 1, 0, 3);                  
-
-    if (stateMask & 0x400)
-        netWriteRanged(stream, slotDword(c, 32), 0, 8);                      
-    if (stateMask & 0x400)
-        netWriteBit(stream, c->buff[162] != 0);
-
-     
-     
-    if (stateMask & 0x800)
-    {
-        unsigned int timeOutside = c->buff[160];                             
-        stream.writeBits(&timeOutside, 9);
-    }
-    if (stateMask & 0x1000)
-    {
-        unsigned int kitByte = c->buff[161];                                 
-        stream.writeBits(&kitByte, 9);
-    }
-
-    if (stateMask & 0x2000)
-        netWriteRanged(stream, slotDword(c, 40), 0, 15);                     
-    if (stateMask & 0x4000)
-        netWriteRanged(stream, slotDword(c, 44) + 1, 0, 31);                 
-    if (stateMask & 0x4000)
-        netWriteRanged(stream, slotDword(c, 20), 0, 255);
-    if (stateMask & 0x4000)
-        netWriteRanged(stream, slotDword(c, 24), 0, 255);
-    if (stateMask & 0x4000)
-        netWriteRanged(stream, slotDword(c, 28), 0, 255);
-
-    if (stateMask & 0x8000)
-        netWriteBit(stream, c->buff[163] != 0);                              
-    if (stateMask & 0x400000)
-        netWriteBit(stream, c->buff[164] != 0);                              
-    if (stateMask & 0x800000)
-    {
-        unsigned int inviteMask = c->buff[165];
-        stream.writeBits(&inviteMask, 8);
-    }
-    if (stateMask & 0x1000000)
-        netWriteRanged(stream, slotDword(c, 168) + 1, 0, 65536);             
-
-    netWriteBit(stream, c->buff[48] != 0);           
-
-    if (stateMask & 0x4000000)                                               
-    {
-        const bool commander = c->buff[49] != 0;
-        netWriteBit(stream, commander);
-        if (commander)
-        {
-            netWriteBit(stream, c->buff[50] != 0);                           
-            netWriteBit(stream, c->buff[51] != 0);                           
-            netWriteBit(stream, c->buff[52] != 0);
-            netWriteBit(stream, c->buff[53] != 0);
-            netWriteBit(stream, c->buff[54] != 0);
-
-            for (int f = 0; f < 3; ++f)
-            {
-                double scaled = slotFloat(c, 56 + 4 * f);
-                if (scaled < 0.0)
-                    scaled = 0.0;
-                else if (scaled > 1.0)
-                    scaled = 1.0;
-                unsigned int quantised = static_cast<unsigned int>(scaled * 255.0);
-                stream.writeBits(&quantised, 8);
-            }
-        }
-    }
-
-    netWriteBit(stream, m_isConnected);              
-
-    if (stateMask & 0x8000000)
-        netWriteRanged(stream, slotDword(c, 172), 0, 3);                     
-
-    if (stream.hasError())
-    {
-        stream.clearError();
-        return false;
-    }
-    g_playerStats.m_writeBits +=
-        static_cast<int>(stream.getBitPosition() - m_updateStartBitPos);
-
-    return true;
-}
-
  
  
  
@@ -1498,11 +1498,6 @@ ICameraObject* getCommanderCameraForPlayer(const IPlayer* player)
 
  
  
-void Player::setCamera(world::ICameraObject* camera)
-{
-    m_camera = camera;                                                         
-}
-
 world::ICameraObject* Player::getCamera() const
 /* RECON: different 33:51938 */ {
     world::ICameraObject* camera = world::getCommanderCameraForPlayer(this);
@@ -1531,8 +1526,6 @@ world::ICameraObject* Player::getCamera() const
     return cameraFromControlObjectChain(vehicle);
 }
 
- 
- 
 bool Player::hasFirstPersonView() const
 /* RECON: different 33:58237 */ {
     world::IPlayer* const localPlayer = world::playerManager->getLocalHumanPlayer();
@@ -1552,6 +1545,13 @@ bool Player::hasFirstPersonView() const
 
  
  
+void Player::setCamera(world::ICameraObject* camera)
+{
+    m_camera = camera;                                                         
+}
+
+ 
+ 
 bool Player::getFreeCameraEnabled() const
 {
     return m_freeCameraEnabled;
@@ -1559,17 +1559,17 @@ bool Player::getFreeCameraEnabled() const
 
  
  
-void Player::toggleFreeCameraEnabled()
-{
-    setFreeCameraEnabled(!m_freeCameraEnabled);
-}
-
- 
 bool Player::getOverheadCameraTopDownView() const
 /* RECON: different 33:28635 */ {
     if (m_isCommander && m_overheadCameraEnabled)                     
         return m_overheadCameraTopDownView != 0;                      
     return false;
+}
+
+ 
+void Player::toggleFreeCameraEnabled()
+{
+    setFreeCameraEnabled(!m_freeCameraEnabled);
 }
 
  
@@ -1629,17 +1629,6 @@ void Player::setOverheadCameraTopDownView(bool topDown)
 }
 
  
-void Player::setCommanderCamOverhead(bool overhead)
-{
-    m_commanderCamOverhead = overhead;
-}
-
-bool Player::getCommanderCamOverhead() const
-{
-    return m_commanderCamOverhead;
-}
-
- 
 world::IObject* Player::getFreeCamera() const
 {
     unsigned char* block = static_cast<unsigned char*>(m_freeCameraWeak);
@@ -1648,9 +1637,6 @@ world::IObject* Player::getFreeCamera() const
     return reinterpret_cast<WeakPtr<world::IObject>::Ctrl*>(block)->target;
 }
 
- 
- 
- 
 void Player::setFreeCameraEnabled(bool enabled)
 /* RECON: different 33:18144 */ {
      
@@ -1674,6 +1660,20 @@ void Player::setFreeCameraEnabled(bool enabled)
 }
 
  
+void Player::setCommanderCamOverhead(bool overhead)
+{
+    m_commanderCamOverhead = overhead;
+}
+
+ 
+ 
+ 
+bool Player::getCommanderCamOverhead() const
+{
+    return m_commanderCamOverhead;
+}
+
+ 
  
 void Player::setOverheadCameraEnabled(bool enabled)
 {
@@ -1694,15 +1694,23 @@ bool Player::getOverheadCameraEnabled() const
     return m_overheadCameraEnabled;                        
 }
 
+void Player::setSpawnAtTick(unsigned int tick)
+{
+    m_spawnAtTick = static_cast<int>(tick);                
+}
+
+ 
 unsigned int Player::getSpawnAtTick() const
 {
     return static_cast<unsigned int>(m_spawnAtTick);       
 }
 
  
-void Player::setSpawnAtTick(unsigned int tick)
+float Player::getManDownTimeLeft() const
 {
-    m_spawnAtTick = static_cast<int>(tick);                
+    if (!m_isManDown)
+        return 0.0f;
+    return getTimeToSpawn();                               
 }
 
  
@@ -1717,14 +1725,6 @@ unsigned int Player::getManDownAtTick()
     if (!m_isManDown)                                      
         return 0;
     return static_cast<unsigned int>(m_manDownAtTick);     
-}
-
- 
-float Player::getManDownTimeLeft() const
-{
-    if (!m_isManDown)
-        return 0.0f;
-    return getTimeToSpawn();                               
 }
 
  
@@ -1778,75 +1778,6 @@ world::IObject* Player::getVehicle() const
 }
 
  
-int Player::getKit() const
-{
-    return m_kit;
-}
-
- 
- 
-void Player::setKit(int kit)
-{
-    m_kit = kit;                                          
-}
-
- 
- 
-int Player::getTeam() const
-{
-    return m_team;
-}
-
- 
- 
-unsigned char Player::getKitAndUnlockLevelNetworkValue() const
-{
-    const int kit    = getKit() & 0x0F;                                   
-    const int team   = getTeam();                                         
-    const int unlock = getChosenUnlockLevel(getKit(), team);              
-
-    const int value = kit | ((unlock << 4) & 0xF0);
-    return value;
-}
-
- 
-int Player::getMaskSetting() const
-/* RECON: different 33:39581 */ {
-    if (getIsGasMaskOn())                
-        return 1;
-    return 2 * !getNightVision();
-}
-
- 
- 
-void Player::setMaskSetting(int setting)
-/* RECON: unverified */ {
-    if (setting == 0)                                    
-    {
-        m_playerGasMaskChangeTimer     = 0.0f;           
-        m_playerNightVisionChangeTimer = 0.0f;           
-        setIsGasMaskOn(false, false);                    
-        setNightVision(true, false);                     
-    }
-    else if (setting == 1)                               
-    {
-        m_playerGasMaskChangeTimer     = 0.0f;
-        m_playerNightVisionChangeTimer = 0.0f;
-        setIsGasMaskOn(true, false);
-        setNightVision(false, false);
-    }
-    else if (setting == 2)                               
-    {
-        m_playerGasMaskChangeTimer     = 0.0f;
-        m_playerNightVisionChangeTimer = 0.0f;
-        setIsGasMaskOn(false, false);
-        setNightVision(false, false);
-    }
-}
-
- 
- 
- 
 void Player::setCallForMedic(bool state)
 /* RECON: different 33:57011 */ {
     if (!state)
@@ -1868,6 +1799,24 @@ void Player::setCallForMedic(bool state)
 
  
  
+void Player::setCallForEngineer(bool  )
+{
+}
+
+ 
+ 
+unsigned char Player::getKitAndUnlockLevelNetworkValue() const
+{
+    const int kit    = getKit() & 0x0F;                                   
+    const int team   = getTeam();                                         
+    const int unlock = getChosenUnlockLevel(getKit(), team);              
+
+    const int value = kit | ((unlock << 4) & 0xF0);
+    return value;
+}
+
+ 
+ 
 int Player::getChosenUnlockLevel(int kit, int slot) const
 /* RECON: different 33:58341 */ {
     const std::map<int,int>& m = m_unlockMaps[1 + slot];      
@@ -1878,20 +1827,6 @@ int Player::getChosenUnlockLevel(int kit, int slot) const
     return it->second;
 }
 
-float Player::getBlurValue() const
-/* RECON: different 33:37768 */ {
-    return m_blurValue;                                     
-}
-
- 
-bool Player::getIsGasMaskOn() const
-/* RECON: different 33:54170 */ {
-    return m_isGasMaskOn;
-}
-
- 
- 
- 
  
 void Player::setIsGasMaskOn(bool enabled, bool force)
 /* RECON: different 33:61516 */ {
@@ -1956,11 +1891,43 @@ void Player::setIsGasMaskOn(bool enabled, bool force)
 }
 
  
-bool Player::getNightVision() const
-/* RECON: different 33:16779 */ {
-    return m_nightVision;
+ 
+void Player::setMaskSetting(int setting)
+/* RECON: unverified */ {
+    if (setting == 0)                                    
+    {
+        m_playerGasMaskChangeTimer     = 0.0f;           
+        m_playerNightVisionChangeTimer = 0.0f;           
+        setIsGasMaskOn(false, false);                    
+        setNightVision(true, false);                     
+    }
+    else if (setting == 1)                               
+    {
+        m_playerGasMaskChangeTimer     = 0.0f;
+        m_playerNightVisionChangeTimer = 0.0f;
+        setIsGasMaskOn(true, false);
+        setNightVision(false, false);
+    }
+    else if (setting == 2)                               
+    {
+        m_playerGasMaskChangeTimer     = 0.0f;
+        m_playerNightVisionChangeTimer = 0.0f;
+        setIsGasMaskOn(false, false);
+        setNightVision(false, false);
+    }
 }
 
+ 
+ 
+ 
+int Player::getMaskSetting() const
+/* RECON: different 33:39581 */ {
+    if (getIsGasMaskOn())                
+        return 1;
+    return 2 * !getNightVision();
+}
+
+ 
  
 void Player::toggleNightVision()
 /* RECON: different 33:59701 */ {
@@ -1968,9 +1935,42 @@ void Player::toggleNightVision()
     setNightVision(m_nightVision, false);
 }
 
+bool Player::getNightVision() const
+/* RECON: different 33:16779 */ {
+    return m_nightVision;
+}
+
  
-void Player::setCallForEngineer(bool  )
+int Player::getTeam() const
 {
+    return m_team;
+}
+
+ 
+ 
+ 
+ 
+void Player::setKit(int kit)
+{
+    m_kit = kit;                                          
+}
+
+ 
+int Player::getKit() const
+{
+    return m_kit;
+}
+
+ 
+float Player::getBlurValue() const
+/* RECON: different 33:37768 */ {
+    return m_blurValue;                                     
+}
+
+ 
+bool Player::getIsGasMaskOn() const
+/* RECON: different 33:54170 */ {
+    return m_isGasMaskOn;
 }
 
 #if !DEDICATED
@@ -5776,6 +5776,7 @@ world::IPlayer* getPlayer(world::IPlayer* player)
 
 }  
 }  
+static int stub_end(int*) /* RECON: stub 33:856 */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; a[3] = 0; a[4] = 0; a[5] = 0; a[6] = 0; a[7] = 0; a[8] = 0; stub_end(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_end(a); } return x+y+z; }
 /* RECON: missing 33:13634 dice::hfe::io::NetworkableBase::getBaseLine */
 /* RECON: missing 33:15373 _ZNSt8_Rb_treeIiSt4pairIKiiESt10_Select1stIS2_ESt4lessIiESaIS2_EE4findERS1_ */
 /* RECON: missing 33:27956 dice::hfe::io::INetworkable::setGhostActive */

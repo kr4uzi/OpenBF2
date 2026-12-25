@@ -20,10 +20,10 @@ namespace dice {
 namespace hfe {
 
 extern ClassManager* classManager;      
-                                        
+static int stub_0(int*) /* RECON: stub 33:35027 */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; stub_0(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_0(a); } return x+y+z; }                                         
 MapList::MapList()
     : m_currentMap(-1)
-/* RECON: different 33:29410 */ {
+{
     m_dirty = false;             
     m_dataBlockValid = false;    
     m_dataBlockSize = 0;         

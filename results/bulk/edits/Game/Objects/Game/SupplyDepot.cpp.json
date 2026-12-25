@@ -1,0 +1,13 @@
+{
+  "edits": [
+    {
+      "new": "        script << \"ObjectTemplate.addAmmoType \" << m_ammoTypes[i] << \" \" << m_initialAmmo[i]\n               << \" \" << m_ammoRate[i] << \" \" << m_ammoRegeneration[i] << std::endl;\n",
+      "old": "        script << \"ObjectTemplate.addAmmoType \" << m_ammoTypes[i] << ' ' << m_initialAmmo[i]\n               << ' ' << m_ammoRate[i] << ' ' << m_ammoRegeneration[i] << std::endl;\n"
+    },
+    {
+      "new": "        script << \"ObjectTemplate.addVehicleType \" << m_vehicleNames[i] << \" \" << m_initialRepair[i]\n               << \" \" << m_repairRate[i] << \" \" << m_repairRegeneration[i] << std::endl;\n    script << \"ObjectTemplate.setHealth \" << m_initialHealth << \" \" << m_healRate\n           << \" \" << m_healthRegeneration << std::endl;\n",
+      "old": "        script << \"ObjectTemplate.addVehicleType \" << m_vehicleNames[i] << ' ' << m_initialRepair[i]\n               << ' ' << m_repairRate[i] << ' ' << m_repairRegeneration[i] << std::endl;\n    script << \"ObjectTemplate.setHealth \" << m_initialHealth << ' ' << m_healRate\n           << ' ' << m_healthRegeneration << std::endl;\n"
+    }
+  ],
+  "version": 1
+}

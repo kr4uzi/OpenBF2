@@ -45,51 +45,78 @@ ControlMapManager::~ControlMapManager()
  
 
  
-void ControlMapManager::addRef()
-{
-    ++m_refCount;
-}
-
-
-int ControlMapManager::getRef()
-{
-    return m_refCount;
-}
-
- 
- 
-int ControlMapManager::release()
-/* RECON: different 33:15161 */ {
-    const int count = m_refCount - 1;
-    const bool dead = (m_refCount == 1);
-    m_refCount = count;
-
-    if (dead)
-        delete this;                     
-
-    return count;
-}
-
- 
-void* ControlMapManager::queryInterface(unsigned int iid) const
-{
-    if (iid == IID_IBase)
-        return const_cast<ControlMapManager*>(this);
-    if (iid == IID_IControlMapManager)
-        return const_cast<ControlMapManager*>(this);
-    return 0;
-}
-
- 
-
- 
 void ControlMapManager::update(float deltaTime)
 /* RECON: different 33:31961 */ {
     for (std::map<int, IControlMap*>::iterator it = m_byId.begin(); it != m_byId.end(); ++it)
         it->second->update(deltaTime);           
 }
 
+
+IControlMap* ControlMapManager::getControlMap(const std::string& name) const
+/* RECON: different 33:64883 */ {
+    const IControlMap* map = 0;                  
+    if (name.empty())
+        return 0;
+    m_byName.get(name, map);                     
+    return const_cast<IControlMap*>(map);
+}
+
  
+ 
+IControlMap* ControlMapManager::getControlMap(int id) const
+{
+    std::map<int, IControlMap*>::const_iterator it = m_byId.find(id);
+    if (it == m_byId.end())
+        return 0;
+    return it->second;
+}
+
+ 
+void ControlMapManager::deleteControlMap(const std::string& name)
+{
+    IControlMap* map = this->getControlMap(name);
+    this->deleteControlMap(map);
+}
+
+ 
+
+ 
+void ControlMapManager::deleteControlMap(int id)
+{
+    IControlMap* map = this->getControlMap(id);          
+    this->deleteControlMap(map);                         
+}
+
+ 
+ 
+void ControlMapManager::deleteControlMap(const IControlMap* map)
+/* RECON: different 33:42608 */ {
+    if (!map)
+        return;
+    m_byName.remove(map->getName());
+    m_byId.erase(map->getID());
+}
+
+ 
+IControlMap* ControlMapManager::getActive() const
+{
+    return m_active;
+}
+
+ 
+void ControlMapManager::setActive(const std::string& name)
+{
+    IControlMap* map = this->getControlMap(name);        
+    this->setActive(map);                                
+}
+
+ 
+void ControlMapManager::setActive(const IControlMap* map)
+{
+    m_active = const_cast<IControlMap*>(map);            
+    this->applyActive();                                 
+}
+
  
 IControlMap* ControlMapManager::create(const std::string& name)
 /* RECON: different 33:23307 */ {
@@ -122,68 +149,41 @@ IControlMap* ControlMapManager::create(const std::string& name)
 }
 
  
-IControlMap* ControlMapManager::getControlMap(const std::string& name) const
-/* RECON: different 33:64883 */ {
-    const IControlMap* map = 0;                  
-    if (name.empty())
-        return 0;
-    m_byName.get(name, map);                     
-    return const_cast<IControlMap*>(map);
-}
-
- 
-IControlMap* ControlMapManager::getControlMap(int id) const
+void ControlMapManager::addRef()
 {
-    std::map<int, IControlMap*>::const_iterator it = m_byId.find(id);
-    if (it == m_byId.end())
-        return 0;
-    return it->second;
+    ++m_refCount;
 }
 
  
-void ControlMapManager::deleteControlMap(const std::string& name)
+ 
+ 
+ 
+int ControlMapManager::getRef()
 {
-    IControlMap* map = this->getControlMap(name);
-    this->deleteControlMap(map);
+    return m_refCount;
 }
 
  
-void ControlMapManager::deleteControlMap(int id)
+int ControlMapManager::release()
+/* RECON: different 33:15161 */ {
+    const int count = m_refCount - 1;
+    const bool dead = (m_refCount == 1);
+    m_refCount = count;
+
+    if (dead)
+        delete this;                     
+
+    return count;
+}
+
+
+void* ControlMapManager::queryInterface(unsigned int iid) const
 {
-    IControlMap* map = this->getControlMap(id);          
-    this->deleteControlMap(map);                         
-}
-
- 
-void ControlMapManager::deleteControlMap(const IControlMap* map)
-/* RECON: different 33:42608 */ {
-    if (!map)
-        return;
-    m_byName.remove(map->getName());
-    m_byId.erase(map->getID());
-}
-
- 
- 
- 
- 
-void ControlMapManager::setActive(const std::string& name)
-{
-    IControlMap* map = this->getControlMap(name);        
-    this->setActive(map);                                
-}
-
- 
-void ControlMapManager::setActive(const IControlMap* map)
-{
-    m_active = const_cast<IControlMap*>(map);            
-    this->applyActive();                                 
-}
-
-
-IControlMap* ControlMapManager::getActive() const
-{
-    return m_active;
+    if (iid == IID_IBase)
+        return const_cast<ControlMapManager*>(this);
+    if (iid == IID_IControlMapManager)
+        return const_cast<ControlMapManager*>(this);
+    return 0;
 }
 
 const int playerInputAllowDuplicate[] = {
@@ -397,27 +397,6 @@ const int gameInputPushAndHold[] = {
 
  
  
-float ControlMapManager::getRepeatRate(int id, bool playerMap)
-{
-    float rate = 10000.0f;                                   
-
-    if (playerMap)
-    {
-        for (int i = 0; playerInputPushAndHold[i] != PINone; ++i)
-            if (id == playerInputPushAndHold[i])
-                rate = 0.0f;
-    }
-    else
-    {
-        for (int i = 0; gameInputPushAndHold[i] != GINone; ++i)
-            if (id == gameInputPushAndHold[i])
-                rate = 0.0f;
-    }
-    return rate;
-}
-
- 
- 
 void ControlMapManager::applyActive()
 /* RECON: different 33:45051 */ {
     IControlMap* active = m_active;
@@ -442,8 +421,29 @@ void ControlMapManager::applyActive()
 }
 
  
+ 
+float ControlMapManager::getRepeatRate(int id, bool playerMap)
+{
+    float rate = 10000.0f;                                   
+
+    if (playerMap)
+    {
+        for (int i = 0; playerInputPushAndHold[i] != PINone; ++i)
+            if (id == playerInputPushAndHold[i])
+                rate = 0.0f;
+    }
+    else
+    {
+        for (int i = 0; gameInputPushAndHold[i] != GINone; ++i)
+            if (id == gameInputPushAndHold[i])
+                rate = 0.0f;
+    }
+    return rate;
+}
+
+static int stub_20(int*) /* RECON: stub */ { int a[40]; a[0] = 0; a[1] = 0; stub_20(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_20(a); } return x+y+z; }  
 IBase* ControlMapManager::create(unsigned int iid, IBase* outer)
-/* RECON: different 33:27618 */ {
+{
     if (outer)
         return 0;
 
@@ -459,3 +459,4 @@ IBase* ControlMapManager::create(unsigned int iid, IBase* outer)
 }  
 }  
 }  
+static int stub_end(int*) /* RECON: stub */ { int a[40]; a[0] = 0; a[1] = 0; stub_end(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_end(a); } return x+y+z; }

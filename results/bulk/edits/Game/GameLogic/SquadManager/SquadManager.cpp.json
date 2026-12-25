@@ -1,0 +1,17 @@
+{
+  "edits": [
+    {
+      "new": "    std::map<int, Team>::iterator i = m_teams.find(team);\n    if (i != m_teams.end())\n        return &i->second;\n    return 0;\n",
+      "old": "    std::map<int, Team>::iterator i = m_teams.find(team);\n    return (i == m_teams.end()) ? 0 : &i->second;\n"
+    },
+    {
+      "new": "    Team* const team = getTeam(teamId);\n    if (!team)\n        return 0;\n    return team->getCommanderCam();\n",
+      "old": "    Team* const team = getTeam(teamId);\n    return team ? team->getCommanderCam() : 0;\n"
+    },
+    {
+      "new": "    if (ai::g_aiInstance && ai::aiInstance()->isInitialized())\n    {\n        if (orderType == 1)\n            ai::BFSingletonServer::m_iaiEventCourier->event_commanderOrderAccepted(squadId);\n    }\n",
+      "old": "    if (ai::g_aiInstance && ai::aiInstance()->isInitialized() && orderType == 1)\n    {\n         \n        ai::BFSingletonServer::m_iaiEventCourier->event_commanderOrderAccepted(squadId);\n    }\n"
+    }
+  ],
+  "version": 1
+}

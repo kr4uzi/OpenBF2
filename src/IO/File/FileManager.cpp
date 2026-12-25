@@ -292,7 +292,7 @@ std::vector<IArchive*>* FileManager::findArchives(const std::string& dir)
 }
 
  
- 
+static int stub_10(int*) /* RECON: stub 33:10633 */ { int a[40]; stub_10(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_10(a); } return x+y+z; }  
 FileManager::FileManager()
     : m_refCount(1)
     , m_fileSystem(0)
@@ -300,7 +300,7 @@ FileManager::FileManager()
     , m_fileResolveMode(0)
     , m_isLastFileOpenedFromArchive(false)
     , m_permitMountArchives(false)
-/* RECON: different 33:37907 33:46926 */ {
+{
      
      
     addPath(kRootOverloadReplacement);
@@ -448,8 +448,9 @@ bool FileManager::removePathOverload(const std::string& from, const std::string&
 
  
 void FileManager::addPath(const std::string& path)
-/* RECON: different 33:39679 */ {
-    m_pathList.push_front(getFixPath(path, '/'));
+{
+    const std::string fixed = getFixPath(path, '/');
+    m_pathList.push_front(fixed);
 }
 
  
@@ -466,9 +467,9 @@ bool FileManager::addPathOverload(const std::string& from, const std::string& to
     return true;
 }
 
- 
+static int stub_20(int*) /* RECON: stub 33:29764 */ { int a[40]; a[0] = 0; stub_20(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_20(a); } return x+y+z; }  
 bool FileManager::addMergeDirectory(const std::string&, const std::string&)
-/* RECON: different 33:51287 */ {
+{
     Debug(DEBUGTYPE_6, "IO/File/FileManager.cpp", 873) << "Not used";
     return true;
 }

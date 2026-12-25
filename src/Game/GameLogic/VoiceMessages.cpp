@@ -27,14 +27,6 @@ world::Soldier* iobjectToSoldier(world::IObject* object)
 }  
 
  
-bool VoiceMessages::isHelpVOPlaying() const
-{
-    return m_helpSound && m_helpSound->isPlaying();
-}
-
- 
- 
- 
 VoiceMessages::VoiceMessages(const std::string& team1RadioPath, const std::string& team2RadioPath,
                              const std::string& voPath)
     : m_voVolume(1.0f),
@@ -62,6 +54,7 @@ VoiceMessages::VoiceMessages(const std::string& team1RadioPath, const std::strin
 
  
  
+ 
 VoiceMessages::~VoiceMessages()
 {
     for (int team = 0; team < 2; ++team)
@@ -78,15 +71,6 @@ VoiceMessages::~VoiceMessages()
         m_helpSound->release();
 }
 
- 
- 
-void VoiceMessages::appendSlash(std::string* path)
-{
-    if (!path->empty() && (*path)[path->size() - 1] != '/')
-        path->append(1, '/');
-}
-
- 
  
  
 void VoiceMessages::setVolumes(float voVolume, float radioVolume)
@@ -108,10 +92,8 @@ void VoiceMessages::setVolumes(float voVolume, float radioVolume)
 
  
  
- 
- 
 int VoiceMessages::addMessage(const std::string& name)
-/* RECON: different 33:19296 */ {
+{
     const unsigned int id = static_cast<unsigned int>(m_messages.size());    
     if (id > 0xFF)
         return -1;
@@ -119,7 +101,6 @@ int VoiceMessages::addMessage(const std::string& name)
     return static_cast<int>(id);
 }
 
- 
  
  
  
@@ -175,8 +156,9 @@ int VoiceMessages::addRadioVoice(const std::string& voice, const std::string& ra
  
  
  
+ 
 int VoiceMessages::addRadioFilter(const std::string& name, const std::string& sample)
-/* RECON: different 33:11227 */ {
+{
     const int index = static_cast<int>(m_filterSamples.size());        
     m_radioFilters[name] = index;                                      
     m_filterSamples.push_back(sample);                                 
@@ -185,8 +167,10 @@ int VoiceMessages::addRadioFilter(const std::string& name, const std::string& sa
 
  
  
+ 
+ 
 int VoiceMessages::addHelpMessage(const std::string& name, const std::string& sample)
-/* RECON: different 33:16913 */ {
+{
     const int index = static_cast<int>(m_helpSamples.size());          
     m_helpMessages[getLowerCase(name)] = index;                        
     if (!sample.empty())
@@ -196,7 +180,6 @@ int VoiceMessages::addHelpMessage(const std::string& name, const std::string& sa
     return index;
 }
 
- 
  
  
  
@@ -302,7 +285,6 @@ bool VoiceMessages::finalize(ISoundEngine* engine)
 
  
  
- 
 bool VoiceMessages::namesToIds(int* messageId, int* voiceId, int* filterId,
                                const std::string& message, const std::string& voice,
                                const std::string& filter)
@@ -334,6 +316,8 @@ bool VoiceMessages::namesToIds(int* messageId, int* voiceId, int* filterId,
         && (!filterId  || *filterId  != -1);
 }
 
+ 
+ 
  
  
 int VoiceMessages::getDefaultFilter() const
@@ -372,6 +356,8 @@ int VoiceMessages::playRadioMessage(int team, int message, int voice, int filter
     return speechId;
 }
 
+ 
+ 
 int VoiceMessages::playRadioMessage(int team, const std::string& message,
                                     const std::string& voice, const std::string& filter)
 {
@@ -381,53 +367,6 @@ int VoiceMessages::playRadioMessage(int team, const std::string& message,
     if (!namesToIds(&messageId, &voiceId, &filterId, message, voice, filter))
         return -1;
     return playRadioMessage(team, messageId, voiceId, filterId);
-}
-
- 
- 
-int VoiceMessages::playHelpMessage(const std::string& key)
-/* RECON: different 33:32141 */ {
-    const __typeof__(m_helpMessages.find(getLowerCase(key))) message = m_helpMessages.find(getLowerCase(key));
-    if (message == m_helpMessages.end())
-        return -1;
-    const int id = message->second;
-    ISoundTemplate* soundTemplate = m_helpSound->getTemplate();
-    if (g_bfSound->getVolumeForGroup(soundTemplate->getVolumeGroup()) > 0.05f)
-    {
-        m_helpSound->stop();
-        m_helpSound->playSample(id, 1);
-    }
-    return id;
-}
-
- 
-std::string VoiceMessages::getSpeech(int speechId)
-/* RECON: different 33:64504 */ {
-    if (speechId >= 0 && static_cast<unsigned int>(speechId) < m_speechTexts.size())
-        return m_speechTexts[speechId];
-    return std::string();
-}
-
-int VoiceMessages::getSpeechId(int message, int voice)
-/* RECON: different 33:43867 */ {
-    const SpeechRange& cell = m_speech[messageVoiceIndex(message, voice)];
-    if (cell.first < 0 || cell.count <= 0)
-        return -1;
-    if (cell.count > 1)
-        return cell.first + bf2crt::rand() % cell.count;
-    return cell.first;
-}
-
-int VoiceMessages::messageVoiceIndex(int message, int voice)
-{
-    return voice | (8 * message);
-}
-
-int VoiceMessages::teamToIndex(int team)
-/* RECON: different 33:36653 */ {
-    if (static_cast<unsigned int>(team - 1) < 2)
-        return team - 1;
-    return -1;
 }
 
  
@@ -471,7 +410,58 @@ int VoiceMessages::playSoldierVO(int team, int message, int voice, const Vec3& l
     return speechId;
 }
 
+int VoiceMessages::playHelpMessage(const std::string& key)
+/* RECON: unverified 33:32141 */ {
+    const __typeof__(m_helpMessages.find(getLowerCase(key))) message = m_helpMessages.find(getLowerCase(key));
+    if (message == m_helpMessages.end())
+        return -1;
+    const int id = message->second;
+    ISoundTemplate* soundTemplate = m_helpSound->getTemplate();
+    if (g_bfSound->getVolumeForGroup(soundTemplate->getVolumeGroup()) > 0.05f)
+    {
+        m_helpSound->stop();
+        m_helpSound->playSample(id, 1);
+    }
+    return id;
+}
+
  
+ 
+bool VoiceMessages::isHelpVOPlaying() const
+{
+    return m_helpSound && m_helpSound->isPlaying();
+}
+
+ 
+std::string VoiceMessages::getSpeech(int speechId)
+/* RECON: different 33:64504 */ {
+    if (speechId >= 0 && static_cast<unsigned int>(speechId) < m_speechTexts.size())
+        return m_speechTexts[speechId];
+    return std::string();
+}
+
+int VoiceMessages::messageVoiceIndex(int message, int voice)
+{
+    return voice | (8 * message);
+}
+
+int VoiceMessages::teamToIndex(int team)
+/* RECON: different 33:36653 */ {
+    if (static_cast<unsigned int>(team - 1) < 2)
+        return team - 1;
+    return -1;
+}
+
+int VoiceMessages::getSpeechId(int message, int voice)
+/* RECON: different 33:43867 */ {
+    const SpeechRange& cell = m_speech[messageVoiceIndex(message, voice)];
+    if (cell.first < 0 || cell.count <= 0)
+        return -1;
+    if (cell.count > 1)
+        return cell.first + bf2crt::rand() % cell.count;
+    return cell.first;
+}
+
  
  
  
@@ -524,6 +514,16 @@ int VoiceMessages::getFreeVOSoundIndex(const Vec3& listener, world::Soldier* sol
     iobjectToSoldier(m_voSpeaker[farthestSlot].get())->say(0, 0);
     m_voSpeaker[farthestSlot] = WeakPtr<world::IObject>();
     return farthestSlot;
+}
+
+ 
+ 
+ 
+ 
+void VoiceMessages::appendSlash(std::string* path)
+{
+    if (!path->empty() && (*path)[path->size() - 1] != '/')
+        path->append(1, '/');
 }
 
 }  

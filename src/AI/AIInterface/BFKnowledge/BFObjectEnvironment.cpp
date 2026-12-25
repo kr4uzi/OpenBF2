@@ -72,7 +72,7 @@ template<class T> void insert_in_triple(triple<T, T, T>& value, int index, const
     }
 }
 
- 
+static int stub_1(int*) /* RECON: stub */ { int a[40]; a[0] = 0; stub_1(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_1(a); } return x+y+z; }  
 TargetData::TargetData(unsigned int idValue, const Vec3& positionValue, IAIObject* objectValue)
     : id(idValue), position(positionValue), object(objectValue)
 {
@@ -86,7 +86,7 @@ TargetData::TargetData(const TargetData& other)
 
  
 TargetData& TargetData::operator=(const TargetData& other)
-/* RECON: different 33:58891 */ {
+{
     Debug(DebugTypeError, "AI/AIInterface/BFKnowledge/BFObjectEnvironment.cpp", 75)
         << "This does not work!";
     id = other.id;
@@ -411,35 +411,12 @@ void appendBoxTopology(IAIObjectEnvironment::Mesh& mesh)
 }  
 
  
-IAIObjectEnvironment::IAIObjectEnvironment()
-/* RECON: different 33:36504 33:45553 */ {
-    if (!CommonSingletonServer::m_iaiObjectEnvironment)
-    {
-         
-        classManager->registerSimpleSingleton(std::string("IAIObjectEnvironment"), this);
-        BFSingletonServer::updateStaticMethods();
-    }
-}
-
-IAIObjectEnvironment::~IAIObjectEnvironment()
-/* RECON: different 33:11680 33:21995 33:47844 */ {
-    if (CommonSingletonServer::m_iaiObjectEnvironment == this)
-    {
-         
-        classManager->unregisterSimpleSingleton("IAIObjectEnvironment");
-        BFSingletonServer::updateStaticMethods();
-    }
-}
-
- 
- 
 BFObjectEnvironment::BFObjectEnvironment()
 {
     m_byte28 = 0;                                 
     m_lastSevereDamageTime = 0.0;                 
 }
 
- 
 BFObjectEnvironment::~BFObjectEnvironment()
 {
 }
@@ -466,6 +443,7 @@ void BFObjectEnvironment::getWorldSphereObjects(std::vector<IAIObject*>& out, co
 }
 
  
+ 
 void BFObjectEnvironment::getAllWorldObjects(std::vector<IAIObject*>& out, AIObjectPredicate* filter) const
 /* RECON: different 33:12312 */ {
     std::vector<world::IObject*>& objects = const_cast<std::vector<world::IObject*>&>(m_senseObjects);
@@ -475,6 +453,7 @@ void BFObjectEnvironment::getAllWorldObjects(std::vector<IAIObject*>& out, AIObj
     pushAIObjects(out, objects);
 }
 
+ 
 void BFObjectEnvironment::getAllDestroyableObjects(std::vector<DestroyableObject>& out) const
 /* RECON: different 33:30559 */ {
      
@@ -503,12 +482,6 @@ void BFObjectEnvironment::getWorldPlayerIds(std::vector<int>& out) const
         out.push_back((*it)->getId());
 }
 
- 
- 
- 
- 
- 
- 
 void BFObjectEnvironment::getWorldPlayerOccupiedObjects(std::vector<IAIObject*>& out, AIObjectPredicate* filter) const
 /* RECON: different 33:16369 */ {
     const std::list<world::IPlayer*>& players = world::playerManager->getPlayers();
@@ -625,94 +598,7 @@ void BFObjectEnvironment::getWorldPlayerOccupiedObjectsWithIds(std::vector<std::
 }
 
  
-IAIObject* BFObjectEnvironment::getLocalPlayerObject() const
-/* RECON: different 33:50441 */ {
-    world::IPlayer* const player = world::playerManager->getLocalHumanPlayer();           
-    if (!player)
-        return 0;
-    world::IObject* const vehicle = player->getVehicle();                                 
-    return vehicle ? static_cast<IAIObject*>(vehicle->getAIComponent()) : 0;
-}
-
  
- 
-bool BFObjectEnvironment::getLocalPlayerPosition(Vec3& position) const
-/* RECON: different 33:32547 */ {
-    if (!world::playerManager)
-        return false;
-    world::IPlayer* const player = world::playerManager->getLocalHumanPlayer();
-    if (!player)
-        return false;
-    world::ICameraObject* const camera = player->getCamera();                             
-    if (!camera)
-        return false;
-    world::IObject* const object = static_cast<world::IObject*>(camera->queryInterface(world::IID_IObject));
-    const Mat4& transform = object->getAbsoluteTransformation();
-    position = Vec3(transform.m[12], transform.m[13], transform.m[14]);
-    return true;
-}
-
- 
- 
-bool BFObjectEnvironment::getLocalPlayerCameraTransformation(Mat4& transform) const
-/* RECON: different 33:46026 */ {
-    world::IPlayer* const player = world::playerManager->getLocalHumanPlayer();
-    if (!player)
-        return false;
-    world::ICameraObject* const camera = player->getCamera();
-    if (!camera)
-        return false;
-    world::IObject* const object = static_cast<world::IObject*>(camera->queryInterface(world::IID_IObject));
-    transform = object->getAbsoluteTransformation();
-    return true;
-}
-
- 
-int BFObjectEnvironment::getLocalPlayerId() const
-/* RECON: unverified 33:50593 */ {
-    world::IPlayer* const player = world::playerManager->getLocalHumanPlayer();
-    return player ? player->getId() : 0;
-}
-
- 
-const std::vector<int>& BFObjectEnvironment::getActivePlayerIds() const
-/* RECON: different 33:28474 */ {
-    const std::list<world::IPlayer*>& players = world::playerManager->getPlayers();       
-    std::vector<int>& ids = const_cast<std::vector<int>&>(m_activePlayerIds);
-    ids.resize(0);
-    for (std::list<world::IPlayer*>::const_iterator it = players.begin(); it != players.end(); ++it)
-    {
-        if (!(*it)->getIsAIPlayer() && (*it)->getIsConnected())                           
-            ids.push_back((*it)->getId());
-    }
-    return m_activePlayerIds;
-}
-
- 
-bool BFObjectEnvironment::isValidPlayerId(int id) const
-/* RECON: unverified 33:68128 */ {
-    return world::playerManager->getPlayerFromId(id) != 0;
-}
-
- 
- 
- 
-int BFObjectEnvironment::getNextPlayerId(int id) const
-/* RECON: different 33:62900 */ {
-    world::IPlayer* player = world::playerManager->getNextPlayerFromId(id);
-    world::IPlayer* const first = player;
-    if (player)
-    {
-        do
-        {
-            if (!player->getIsAIPlayer() && player->getIsConnected())
-                return player->getId();
-            player = world::playerManager->getNextPlayerFromId(id);
-        } while (player != first);
-    }
-    return -1;
-}
-
  
  
  
@@ -734,37 +620,6 @@ bool BFObjectEnvironment::collideLineWithWorld(const Vec3& from, const Vec3& to,
     return collideLineWithObjects(from, to, ignore, a, b, c, hit) != 0;                   
 }
 
- 
- 
- 
-bool BFObjectEnvironment::collideLineWithWorld(const Vec3& from, const Vec3& to, AIObjectPredicate* filter, Vec3* hit)
-/* RECON: different 33:30179 */ {
-    Vec3 localHit;
-    localHit.x = 0.0f;
-    localHit.y = 0.0f;
-    localHit.z = 0.0f;
-    Vec3& hitPoint = hit ? *hit : localHit;
-    Vec3 normal;
-    normal.x = 0.0f;
-    normal.y = 0.0f;
-    normal.z = 0.0f;
-    Vec3 direction;
-    direction.x = to.x - from.x;
-    direction.y = to.y - from.y;
-    direction.z = to.z - from.z;
-    AISeeingPredWrapper wrapper(filter, true);
-    world::IObject* hitObject;
-    int hitPart;
-    if (world::objectManager->intersectLine(hitObject, hitPoint, normal, hitPart, from, direction,
-                                            filter ? &wrapper : 0, true, false, false, true, 0))    
-        return true;
-    float distance;
-    return static_cast<IAITerrain*>(CommonSingletonServer::m_iaiTerrain)
-               ->intersectTerrain(from, to, hitPoint, distance, normal) != 0;             
-}
-
- 
- 
  
 bool BFObjectEnvironment::getMaxHeight(const Vec3& from, const Vec3& to, AIObjectPredicate* filter, float& height)
 /* RECON: different 33:11083 */ {
@@ -796,6 +651,80 @@ bool BFObjectEnvironment::getMaxHeight(const Vec3& from, const Vec3& to, AIObjec
 }
 
  
+bool BFObjectEnvironment::collideLineWithWorld(const Vec3& from, const Vec3& to, AIObjectPredicate* filter, Vec3* hit)
+/* RECON: different 33:30179 */ {
+    Vec3 localHit;
+    localHit.x = 0.0f;
+    localHit.y = 0.0f;
+    localHit.z = 0.0f;
+    Vec3& hitPoint = hit ? *hit : localHit;
+    Vec3 normal;
+    normal.x = 0.0f;
+    normal.y = 0.0f;
+    normal.z = 0.0f;
+    Vec3 direction;
+    direction.x = to.x - from.x;
+    direction.y = to.y - from.y;
+    direction.z = to.z - from.z;
+    AISeeingPredWrapper wrapper(filter, true);
+    world::IObject* hitObject;
+    int hitPart;
+    if (world::objectManager->intersectLine(hitObject, hitPoint, normal, hitPart, from, direction,
+                                            filter ? &wrapper : 0, true, false, false, true, 0))    
+        return true;
+    float distance;
+    return static_cast<IAITerrain*>(CommonSingletonServer::m_iaiTerrain)
+               ->intersectTerrain(from, to, hitPoint, distance, normal) != 0;             
+}
+
+ 
+ 
+int BFObjectEnvironment::collideLineWithObjects(const Vec3& from, const Vec3& to, const std::vector<IAIObject*>& ignore, bool useSpheres, float sphereRadius, bool seeThroughStops, bool& hitBeyondSeeThrough)
+/* RECON: different 33:34529 */ {
+    Vec3 hitPoint;
+    hitPoint.x = 0.0f;
+    hitPoint.y = 0.0f;
+    hitPoint.z = 0.0f;
+    Vec3 hitNormal;
+    hitNormal.x = 0.0f;
+    hitNormal.y = 0.0f;
+    hitNormal.z = 0.0f;
+    Vec3 unused;                                    
+    unused.x = 0.0f;
+    unused.y = 0.0f;
+    unused.z = 0.0f;
+    (void)unused;
+    RayCastStopPredicate stop(ignore, seeThroughStops, from);
+    world::IObject* hitObject;
+    int hitPart;
+    bool result;
+    if (useSpheres)
+    {
+        SphereExcludeFilter exclude(ignore, seeThroughStops);
+        Vec3 direction;
+        direction.x = to.x - from.x;
+        direction.y = to.y - from.y;
+        direction.z = to.z - from.z;
+        result = world::objectManager->intersectLineWithSpheres(hitObject, hitPoint, hitNormal, hitPart,
+                                                                from, direction, &exclude, &stop,
+                                                                sphereRadius);               
+    }
+    else
+    {
+        Vec3 direction;
+        direction.x = to.x - from.x;
+        direction.y = to.y - from.y;
+        direction.z = to.z - from.z;
+        result = world::objectManager->intersectLine(hitObject, hitPoint, hitNormal, hitPart, from,
+                                                     direction, &stop, true, false, false, true, 0);    
+    }
+    const float dx = hitPoint.x - from.x;
+    const float dy = hitPoint.y - from.y;
+    const float dz = hitPoint.z - from.z;
+    hitBeyondSeeThrough = dx * dx + dy * dy + dz * dz > stop.m_nearestSeeThroughSq;
+    return result;
+}
+
  
  
 bool BFObjectEnvironment::hasIndirectLineOfFire(IWeapon* weapon, const Vec3& from, const Vec3& to, const std::vector<IAIObject*>& ignore)
@@ -822,13 +751,6 @@ bool BFObjectEnvironment::hasIndirectLineOfFire(IWeapon* weapon, const Vec3& fro
         && !collideLineWithWorld(apex, to, ignore, false, 0.0f, false, hit);
 }
 
- 
- 
- 
- 
- 
- 
- 
  
 void BFObjectEnvironment::pickRandomSensePosition(Vec3& position, Vec3& localPosition, Vec3 hint, IAIObject* object)
 /* RECON: different 33:55693 */ {
@@ -918,10 +840,6 @@ void BFObjectEnvironment::pickRandomSensePosition(Vec3& position, Vec3& localPos
 }
 
  
- 
- 
- 
- 
 bool BFObjectEnvironment::pickSoldierRandomSensePosition(Vec3& position, Vec3& localPosition, IAIObject* object, unsigned int& part)
 /* RECON: different 33:31905 */ {
     if (!object->getObject() || !object || !object->isOfType(ITSoldier))                  
@@ -942,7 +860,6 @@ bool BFObjectEnvironment::pickSoldierRandomSensePosition(Vec3& position, Vec3& l
 }
 
  
- 
 bool BFObjectEnvironment::getSoldierSensePosition(Vec3& position, Vec3& localPosition, IAIObject* object, unsigned int part)
 /* RECON: different 33:29960 */ {
     if (!object->getObject() || !object || !object->isOfType(ITSoldier))                  
@@ -962,7 +879,6 @@ bool BFObjectEnvironment::getSoldierSensePosition(Vec3& position, Vec3& localPos
     return true;
 }
 
- 
  
  
  
@@ -991,6 +907,135 @@ int BFObjectEnvironment::getHeightAndNormalForObject(IAIObject* object, const Ve
                  ->getHeightAndNormal(position.x, position.z, terrainNormal, material);    
     normal = terrainNormal;
     return 0;
+}
+
+ 
+ 
+ 
+ 
+IAIObject* BFObjectEnvironment::getLocalPlayerObject() const
+/* RECON: different 33:50441 */ {
+    world::IPlayer* const player = world::playerManager->getLocalHumanPlayer();           
+    if (!player)
+        return 0;
+    world::IObject* const vehicle = player->getVehicle();                                 
+    return vehicle ? static_cast<IAIObject*>(vehicle->getAIComponent()) : 0;
+}
+
+ 
+ 
+ 
+bool BFObjectEnvironment::getLocalPlayerPosition(Vec3& position) const
+/* RECON: different 33:32547 */ {
+    if (!world::playerManager)
+        return false;
+    world::IPlayer* const player = world::playerManager->getLocalHumanPlayer();
+    if (!player)
+        return false;
+    world::ICameraObject* const camera = player->getCamera();                             
+    if (!camera)
+        return false;
+    world::IObject* const object = static_cast<world::IObject*>(camera->queryInterface(world::IID_IObject));
+    const Mat4& transform = object->getAbsoluteTransformation();
+    position = Vec3(transform.m[12], transform.m[13], transform.m[14]);
+    return true;
+}
+
+ 
+ 
+ 
+bool BFObjectEnvironment::getLocalPlayerCameraTransformation(Mat4& transform) const
+/* RECON: different 33:46026 */ {
+    world::IPlayer* const player = world::playerManager->getLocalHumanPlayer();
+    if (!player)
+        return false;
+    world::ICameraObject* const camera = player->getCamera();
+    if (!camera)
+        return false;
+    world::IObject* const object = static_cast<world::IObject*>(camera->queryInterface(world::IID_IObject));
+    transform = object->getAbsoluteTransformation();
+    return true;
+}
+
+ 
+ 
+ 
+int BFObjectEnvironment::getLocalPlayerId() const
+/* RECON: unverified 33:50593 */ {
+    world::IPlayer* const player = world::playerManager->getLocalHumanPlayer();
+    return player ? player->getId() : 0;
+}
+
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+const std::vector<int>& BFObjectEnvironment::getActivePlayerIds() const
+/* RECON: different 33:28474 */ {
+    const std::list<world::IPlayer*>& players = world::playerManager->getPlayers();       
+    std::vector<int>& ids = const_cast<std::vector<int>&>(m_activePlayerIds);
+    ids.resize(0);
+    for (std::list<world::IPlayer*>::const_iterator it = players.begin(); it != players.end(); ++it)
+    {
+        if (!(*it)->getIsAIPlayer() && (*it)->getIsConnected())                           
+            ids.push_back((*it)->getId());
+    }
+    return m_activePlayerIds;
+}
+
+ 
+ 
+ 
+ 
+ 
+bool BFObjectEnvironment::isValidPlayerId(int id) const
+/* RECON: unverified 33:68128 */ {
+    return world::playerManager->getPlayerFromId(id) != 0;
+}
+
+ 
+ 
+int BFObjectEnvironment::getNextPlayerId(int id) const
+/* RECON: different 33:62900 */ {
+    world::IPlayer* player = world::playerManager->getNextPlayerFromId(id);
+    world::IPlayer* const first = player;
+    if (player)
+    {
+        do
+        {
+            if (!player->getIsAIPlayer() && player->getIsConnected())
+                return player->getId();
+            player = world::playerManager->getNextPlayerFromId(id);
+        } while (player != first);
+    }
+    return -1;
+}
+
+ 
+ 
+ 
+ 
+IAIObject* BFObjectEnvironment::getObjectFromName(const std::string& name)
+/* RECON: unverified 33:40779 */ {
+    world::IObject* const object = world::objectManager->getObjectFromNameHash(name);
+    return object ? static_cast<IAIObject*>(object->getAIComponent()) : 0;
+}
+
+ 
+bool BFObjectEnvironment::getAllStaticCollisionMeshes(std::list<MeshAndBoundingBox>& meshes, std::list<WaterMesh>& water, std::map<const IAIObject*, DestroyableAddOnMesh>& addOns, std::list<MeshAndBoundingBox>& more, std::pair<Vec2, Vec2>& bounds, unsigned char team) const
+/* RECON: different 33:62113 */ {
+    IAITerrain* const terrain = static_cast<IAITerrain*>(CommonSingletonServer::m_iaiTerrain);
+    Vec2 min;
+    min.x = static_cast<float>(terrain->getPrimaryWorldMinX());
+    min.y = static_cast<float>(terrain->getPrimaryWorldMinZ());
+    Vec2 max;
+    max.x = static_cast<float>(terrain->getPrimaryWorldMaxX());
+    max.y = static_cast<float>(terrain->getPrimaryWorldMaxZ());
+    return getAllStaticCollisionMeshesWithinBoundary(min, max, meshes, water, addOns, more, bounds, team);
 }
 
  
@@ -1027,26 +1072,7 @@ void BFObjectEnvironment::getVehicleSpawnerPositions(std::vector<Vec3>& out, uns
 }
 
  
-IAIObject* BFObjectEnvironment::getObjectFromName(const std::string& name)
-/* RECON: unverified 33:40779 */ {
-    world::IObject* const object = world::objectManager->getObjectFromNameHash(name);
-    return object ? static_cast<IAIObject*>(object->getAIComponent()) : 0;
-}
-
  
- 
-bool BFObjectEnvironment::getAllStaticCollisionMeshes(std::list<MeshAndBoundingBox>& meshes, std::list<WaterMesh>& water, std::map<const IAIObject*, DestroyableAddOnMesh>& addOns, std::list<MeshAndBoundingBox>& more, std::pair<Vec2, Vec2>& bounds, unsigned char team) const
-/* RECON: different 33:62113 */ {
-    IAITerrain* const terrain = static_cast<IAITerrain*>(CommonSingletonServer::m_iaiTerrain);
-    Vec2 min;
-    min.x = static_cast<float>(terrain->getPrimaryWorldMinX());
-    min.y = static_cast<float>(terrain->getPrimaryWorldMinZ());
-    Vec2 max;
-    max.x = static_cast<float>(terrain->getPrimaryWorldMaxX());
-    max.y = static_cast<float>(terrain->getPrimaryWorldMaxZ());
-    return getAllStaticCollisionMeshesWithinBoundary(min, max, meshes, water, addOns, more, bounds, team);
-}
-
 bool BFObjectEnvironment::getAllStaticCollisionMeshesWithinBoundary(const Vec2& min, const Vec2& max, std::list<MeshAndBoundingBox>& meshes, std::list<WaterMesh>& water, std::map<const IAIObject*, DestroyableAddOnMesh>& addOns, std::list<MeshAndBoundingBox>& more, std::pair<Vec2, Vec2>& bounds, unsigned char team) const
 /* RECON: different 33:67161 */ {
      
@@ -1227,19 +1253,6 @@ bool BFObjectEnvironment::getAllStaticCollisionMeshesWithinBoundary(const Vec2& 
     return true;
 }
 
- 
- 
-bool BFObjectEnvironment::isAsleep(unsigned int id) const
-/* RECON: unverified 33:48338 */ {
-    world::IObject* const object = world::objectManager->getObjectFromGrid(id);
-    if (!object)
-        return false;
-    world::IPhysicsNode* const node =
-        static_cast<world::IPhysicsNode*>(world::object_detail::LayoutAccess::physicsNode(object));    
-    return !node || node->getIsSleeping();
-}
-
- 
 void BFObjectEnvironment::getTargetObjects(std::vector<TargetData>& out, int team) const
 /* RECON: different 33:47658 */ {
     const std::map<unsigned int, world::IObject*>* const objects =
@@ -1260,11 +1273,24 @@ void BFObjectEnvironment::getTargetObjects(std::vector<TargetData>& out, int tea
 
  
  
+bool BFObjectEnvironment::isAsleep(unsigned int id) const
+/* RECON: unverified 33:48338 */ {
+    world::IObject* const object = world::objectManager->getObjectFromGrid(id);
+    if (!object)
+        return false;
+    world::IPhysicsNode* const node =
+        static_cast<world::IPhysicsNode*>(world::object_detail::LayoutAccess::physicsNode(object));    
+    return !node || node->getIsSleeping();
+}
+
+ 
 bool BFObjectEnvironment::loadOvergrowthCollision(const std::string& path) const
 {
     return true;
 }
 
+ 
+ 
 bool BFObjectEnvironment::initAiCombatAreas() const
 /* RECON: unverified 33:41503 */ {
      
@@ -1282,8 +1308,6 @@ bool BFObjectEnvironment::isAiPositionInsideCombatArea(const Vec3& position) con
     return false;
 }
 
- 
- 
 int BFObjectEnvironment::getAiCombatAreaLayer() const
 /* RECON: different 33:60658 */ {
     int layer = 255;
@@ -1292,6 +1316,7 @@ int BFObjectEnvironment::getAiCombatAreaLayer() const
     return layer;
 }
 
+ 
  
 void BFObjectEnvironment::getAICombatArea(std::list<Vec2>& out) const
 {
@@ -1367,71 +1392,6 @@ void BFObjectEnvironment::damageSeverelyDamagedVehicles()
 }
 
  
- 
- 
- 
- 
- 
- 
- 
-void BFObjectEnvironment::pushAIObjects(std::vector<IAIObject*>& out, std::vector<world::IObject*> objects) const
-/* RECON: different 33:13610 */ {
-    out.reserve(objects.size() + out.size());
-    for (std::vector<world::IObject*>::iterator it = objects.begin(); it != objects.end(); ++it)
-    {
-        IAIObject* const aiObject = getIAIObject(*it);
-        if (aiObject)
-            out.push_back(aiObject);
-    }
-}
-
-int BFObjectEnvironment::collideLineWithObjects(const Vec3& from, const Vec3& to, const std::vector<IAIObject*>& ignore, bool useSpheres, float sphereRadius, bool seeThroughStops, bool& hitBeyondSeeThrough)
-/* RECON: different 33:34529 */ {
-    Vec3 hitPoint;
-    hitPoint.x = 0.0f;
-    hitPoint.y = 0.0f;
-    hitPoint.z = 0.0f;
-    Vec3 hitNormal;
-    hitNormal.x = 0.0f;
-    hitNormal.y = 0.0f;
-    hitNormal.z = 0.0f;
-    Vec3 unused;                                    
-    unused.x = 0.0f;
-    unused.y = 0.0f;
-    unused.z = 0.0f;
-    (void)unused;
-    RayCastStopPredicate stop(ignore, seeThroughStops, from);
-    world::IObject* hitObject;
-    int hitPart;
-    bool result;
-    if (useSpheres)
-    {
-        SphereExcludeFilter exclude(ignore, seeThroughStops);
-        Vec3 direction;
-        direction.x = to.x - from.x;
-        direction.y = to.y - from.y;
-        direction.z = to.z - from.z;
-        result = world::objectManager->intersectLineWithSpheres(hitObject, hitPoint, hitNormal, hitPart,
-                                                                from, direction, &exclude, &stop,
-                                                                sphereRadius);               
-    }
-    else
-    {
-        Vec3 direction;
-        direction.x = to.x - from.x;
-        direction.y = to.y - from.y;
-        direction.z = to.z - from.z;
-        result = world::objectManager->intersectLine(hitObject, hitPoint, hitNormal, hitPart, from,
-                                                     direction, &stop, true, false, false, true, 0);    
-    }
-    const float dx = hitPoint.x - from.x;
-    const float dy = hitPoint.y - from.y;
-    const float dz = hitPoint.z - from.z;
-    hitBeyondSeeThrough = dx * dx + dy * dy + dz * dz > stop.m_nearestSeeThroughSq;
-    return result;
-}
-
- 
 void BFObjectEnvironment::createMeshFromObject(world::ICollisionMesh* collision, int lod,
                                                const Mat4& transform, Mesh& mesh) const
 /* RECON: different 33:30279 */ {
@@ -1467,6 +1427,13 @@ void BFObjectEnvironment::createMeshFromObject(world::ICollisionMesh* collision,
 }
 
  
+ 
+ 
+ 
+ 
+ 
+ 
+ 
 void BFObjectEnvironment::createBoundingBoxFromLocalCoordinates(const Vec3& min, const Vec3& max,
                                                                const Mat4& transform, Mesh& mesh) const
 /* RECON: different 33:29264 */ {
@@ -1479,8 +1446,6 @@ void BFObjectEnvironment::createBoundingBoxFromLocalCoordinates(const Vec3& min,
     appendBoxTopology(mesh);
 }
 
- 
- 
 void BFObjectEnvironment::createBoundingBoxFromWorldCoordinates(const Vec3& min, const Vec3& max, Mesh& mesh) const
 /* RECON: different 33:27991 */ {
     mesh.vertices.reserve(8);
@@ -1490,6 +1455,18 @@ void BFObjectEnvironment::createBoundingBoxFromWorldCoordinates(const Vec3& min,
         mesh.vertices.push_back(corner);
     }
     appendBoxTopology(mesh);
+}
+
+ 
+void BFObjectEnvironment::pushAIObjects(std::vector<IAIObject*>& out, std::vector<world::IObject*> objects) const
+/* RECON: different 33:13610 */ {
+    out.reserve(objects.size() + out.size());
+    for (std::vector<world::IObject*>::iterator it = objects.begin(); it != objects.end(); ++it)
+    {
+        IAIObject* const aiObject = getIAIObject(*it);
+        if (aiObject)
+            out.push_back(aiObject);
+    }
 }
 
  
@@ -1512,6 +1489,7 @@ void BFObjectEnvironment::createBoundingBoxFromCombatAreas(std::pair<Vec2, Vec2>
     bounds.second = high;
 }
 
+ 
  
 bool BFObjectEnvironment::objectOverlapsCombatAreas(const world::IObject* object,
                                                    std::pair<Vec2, Vec2>& bounds) const
@@ -1584,6 +1562,29 @@ bool BFObjectEnvironment::hasOnlyInfantryCollMesh(world::IObject* object) const
     return !collision->sameInstance(0, 2, 0, 3);
 }
 
+ 
+IAIObjectEnvironment::IAIObjectEnvironment()
+/* RECON: different 33:36504 33:45553 */ {
+    if (!CommonSingletonServer::m_iaiObjectEnvironment)
+    {
+         
+        classManager->registerSimpleSingleton(std::string("IAIObjectEnvironment"), this);
+        BFSingletonServer::updateStaticMethods();
+    }
+}
+
+ 
+IAIObjectEnvironment::~IAIObjectEnvironment()
+/* RECON: unverified 33:11680 33:21995 33:47844 */ {
+    if (CommonSingletonServer::m_iaiObjectEnvironment == this)
+    {
+         
+        classManager->unregisterSimpleSingleton("IAIObjectEnvironment");
+        BFSingletonServer::updateStaticMethods();
+    }
+}
+
 }  
 }  
 }  
+static int stub_end(int*) /* RECON: stub 33:4199 */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; stub_end(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_end(a); } return x+y+z; }

@@ -87,34 +87,6 @@ ReplenishingAmmoComp::ReplenishingAmmoComp(ReplenishingAmmoCompTemplate* objectT
 
 ReplenishingAmmoComp::~ReplenishingAmmoComp() {}
 
-void ReplenishingAmmoComp::addRef() { ++m_refCount; }
-int ReplenishingAmmoComp::getRef() { return m_refCount; }
-
-int ReplenishingAmmoComp::release()
-/* RECON: different 33:55317 */ {
-    const int remaining = m_refCount - 1;
-    const bool last = m_refCount == 1;
-    m_refCount = remaining;
-    if (last && this)
-        delete this;
-    return remaining;
-}
-
-void* ReplenishingAmmoComp::queryInterface(unsigned int iid) const
-/* RECON: different 33:14026 */ {
-    ReplenishingAmmoComp* const self = const_cast<ReplenishingAmmoComp*>(this);
-    if (iid == IID_IBase || iid == IID_IObjectComponent)
-        return static_cast<IObjectComponent*>(self);
-    if (iid == IID_IWeaponComp || iid == IID_IWeaponAmmoComp)
-        return static_cast<IWeaponAmmoComp*>(self);
-    return 0;
-}
-
-unsigned int ReplenishingAmmoComp::getInterfaceID() const
-{
-    return IID_IWeaponAmmoComp;
-}
-
 void ReplenishingAmmoComp::enable()
 /* RECON: different 33:21009 */ {
     AmmoComp::enable();
@@ -122,9 +94,6 @@ void ReplenishingAmmoComp::enable()
     if (m_replenishingTemplate->getOnlyActiveWhileFiring())
         m_abilityStopped = true;
 }
-
- 
- 
 bool checkObjectTeam(IObject* object, IPlayer* player)
 /* RECON: different 33:36273 */ {
     if (*replenishIgnoreTeam > 0)
@@ -140,7 +109,6 @@ bool checkObjectTeam(IObject* object, IPlayer* player)
     return true;
 }
 
- 
 IWeaponObject* getPrimWeapon(IPlayer* player)
 /* RECON: different 33:28841 */ {
     IObject* const vehicle = player->getVehicle();
@@ -162,6 +130,38 @@ bool ReplenishingAmmoComp::canReload() const
     if (getBulletInChamber())
         return false;
     return m_replenishingTemplate->getAbilityCost() <= getAbility();
+}
+
+void ReplenishingAmmoComp::addRef() { ++m_refCount; }
+
+int ReplenishingAmmoComp::getRef() { return m_refCount; }
+
+ 
+ 
+int ReplenishingAmmoComp::release()
+/* RECON: different 33:55317 */ {
+    const int remaining = m_refCount - 1;
+    const bool last = m_refCount == 1;
+    m_refCount = remaining;
+    if (last && this)
+        delete this;
+    return remaining;
+}
+
+ 
+void* ReplenishingAmmoComp::queryInterface(unsigned int iid) const
+/* RECON: different 33:14026 */ {
+    ReplenishingAmmoComp* const self = const_cast<ReplenishingAmmoComp*>(this);
+    if (iid == IID_IBase || iid == IID_IObjectComponent)
+        return static_cast<IObjectComponent*>(self);
+    if (iid == IID_IWeaponComp || iid == IID_IWeaponAmmoComp)
+        return static_cast<IWeaponAmmoComp*>(self);
+    return 0;
+}
+
+unsigned int ReplenishingAmmoComp::getInterfaceID() const
+{
+    return IID_IWeaponAmmoComp;
 }
 
  
@@ -488,15 +488,15 @@ bool ReplenishingAmmoComp::requestReload(bool automatic)
     return false;
 }
 
-void ReplenishingAmmoComp::queueReload() {}
-bool ReplenishingAmmoComp::canBeRefilled() { return false; }
-float ReplenishingAmmoComp::refillPercent(float percent, bool) { return percent; }
-unsigned int ReplenishingAmmoComp::refillAbsolute(unsigned int amount, bool) { return amount; }
-
 float ReplenishingAmmoComp::getReloadTimeLeftInPercent() const
 {
     return getAbility();
 }
+void ReplenishingAmmoComp::queueReload() {}
+bool ReplenishingAmmoComp::canBeRefilled() { return false; }
+unsigned int ReplenishingAmmoComp::refillAbsolute(unsigned int amount, bool) { return amount; }
+
+float ReplenishingAmmoComp::refillPercent(float percent, bool) { return percent; }
 
 int ReplenishingAmmoComp::getMaxNrOfMags() const
 /* RECON: different 33:18531 */ {
@@ -611,7 +611,7 @@ std::vector<int>* ReplenishingAmmoComp::getAmmo()
 }
 
  
-
+static int stub_34(int*) /* RECON: stub 33:52284 */ { int a[40]; a[0] = 0; a[1] = 0; stub_34(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_34(a); } return x+y+z; }
 ReplenishingAmmoCompTemplate::ReplenishingAmmoCompTemplate()
     : AmmoCompTemplate()
     , m_refCount(1)
@@ -630,7 +630,49 @@ ReplenishingAmmoCompTemplate::ReplenishingAmmoCompTemplate()
  
 ReplenishingAmmoCompTemplate::~ReplenishingAmmoCompTemplate() {}
 
+IObjectComponent* ReplenishingAmmoCompTemplate::createComponent()
+{
+    return new ReplenishingAmmoComp(this);
+}
+void ReplenishingAmmoCompTemplate::setAbilityDrain(float value)
+{
+    m_abilityDrain = value;
+    m_abilityDrainPerTick = value / 30.0f;
+}
+
+void ReplenishingAmmoCompTemplate::setAbilityStrength(float value)
+{
+    m_abilityStrength = value;
+    m_abilityStrengthPerTick = value / 30.0f;
+}
+
+bool ReplenishingAmmoCompTemplate::makeScript(io::IStream* stream)
+{
+    std::ostringstream script;
+    if (!AmmoCompTemplate::makeScript(stream))
+        return false;
+
+    if (m_abilityDrain != -1.0f)
+        script << "ObjectTemplate.ammo.abilityDrain " << m_abilityDrain << std::endl;
+    if (m_abilityRadius != 1.0f)
+        script << "ObjectTemplate.ammo.abilityRadius " << m_abilityRadius << std::endl;
+    if (m_abilityStrength != 1.0f)
+        script << "ObjectTemplate.ammo.abilityStrength " << m_abilityStrength << std::endl;
+    if (m_abilityCost != 0.0f)
+        script << "ObjectTemplate.ammo.abilityCost " << m_abilityCost << std::endl;
+    if (m_abilityMaterial != -1)
+        script << "ObjectTemplate.ammo.abilityMaterial " << m_abilityMaterial << std::endl;
+    script << "ObjectTemplate.ammo.replenishingType " << m_replenishingType << std::endl;
+    if (m_onlyActiveWhileFiring)
+        script << "ObjectTemplate.ammo.onlyActiveWhileFiring "
+               << m_onlyActiveWhileFiring << std::endl;
+
+    const std::string text = script.str();
+    return stream->write(text.c_str(), static_cast<unsigned int>(text.length())) == text.length();
+}
+
 void ReplenishingAmmoCompTemplate::addRef() { ++m_refCount; }
+
 int ReplenishingAmmoCompTemplate::getRef() { return m_refCount; }
 
 int ReplenishingAmmoCompTemplate::release()
@@ -654,16 +696,6 @@ void* ReplenishingAmmoCompTemplate::queryInterface(unsigned int iid) const
     return 0;
 }
 
-unsigned int ReplenishingAmmoCompTemplate::getClassID() const
-{
-    return CID_ReplenishingAmmoCompTemplate;
-}
-
-IObjectComponent* ReplenishingAmmoCompTemplate::createComponent()
-{
-    return new ReplenishingAmmoComp(this);
-}
-
 void* ReplenishingAmmoCompTemplate::queryImplementation(unsigned int classId)
 /* RECON: different 33:66072 */ {
     if (classId == CID_ReplenishingAmmoCompTemplate || classId == CID_AmmoCompTemplate)
@@ -671,43 +703,11 @@ void* ReplenishingAmmoCompTemplate::queryImplementation(unsigned int classId)
     return 0;
 }
 
-void ReplenishingAmmoCompTemplate::setAbilityDrain(float value)
-{
-    m_abilityDrain = value;
-    m_abilityDrainPerTick = value / 30.0f;
-}
-
-void ReplenishingAmmoCompTemplate::setAbilityStrength(float value)
-{
-    m_abilityStrength = value;
-    m_abilityStrengthPerTick = value / 30.0f;
-}
-
  
  
-bool ReplenishingAmmoCompTemplate::makeScript(io::IStream* stream)
-/* RECON: different 33:17740 */ {
-    std::ostringstream script;
-    if (!AmmoCompTemplate::makeScript(stream))
-        return false;
-
-    if (m_abilityDrain != -1.0f)
-        script << "ObjectTemplate.ammo.abilityDrain " << m_abilityDrain << std::endl;
-    if (m_abilityRadius != 1.0f)
-        script << "ObjectTemplate.ammo.abilityRadius " << m_abilityRadius << std::endl;
-    if (m_abilityStrength != 1.0f)
-        script << "ObjectTemplate.ammo.abilityStrength " << m_abilityStrength << std::endl;
-    if (m_abilityCost != 0.0f)
-        script << "ObjectTemplate.ammo.abilityCost " << m_abilityCost << std::endl;
-    if (m_abilityMaterial != -1)
-        script << "ObjectTemplate.ammo.abilityMaterial " << m_abilityMaterial << std::endl;
-    script << "ObjectTemplate.ammo.replenishingType " << m_replenishingType << std::endl;
-    if (m_onlyActiveWhileFiring)
-        script << "ObjectTemplate.ammo.onlyActiveWhileFiring "
-               << m_onlyActiveWhileFiring << std::endl;
-
-    const std::string text = script.str();
-    return stream->write(text.c_str(), static_cast<unsigned int>(text.length())) == text.length();
+unsigned int ReplenishingAmmoCompTemplate::getClassID() const
+{
+    return CID_ReplenishingAmmoCompTemplate;
 }
 
 }  

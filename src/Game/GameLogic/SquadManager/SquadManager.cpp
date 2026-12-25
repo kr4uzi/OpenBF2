@@ -173,9 +173,11 @@ void* SquadManager::queryInterface(unsigned int iid) const
 
  
 Team* SquadManager::getTeam(int team)
-/* RECON: different 33:25557 */ {
+{
     std::map<int, Team>::iterator i = m_teams.find(team);
-    return (i == m_teams.end()) ? 0 : &i->second;
+    if (i != m_teams.end())
+        return &i->second;
+    return 0;
 }
 
 const Team* SquadManager::getTeam(int team) const
@@ -699,10 +701,10 @@ bool SquadManager::setIsAccepted(int teamId, int squadId, bool accepted,
 
     squad->setIsAccepted(accepted, orderType, squadOrderType);
 
-    if (ai::g_aiInstance && ai::aiInstance()->isInitialized() && orderType == 1)
+    if (ai::g_aiInstance && ai::aiInstance()->isInitialized())
     {
-         
-        ai::BFSingletonServer::m_iaiEventCourier->event_commanderOrderAccepted(squadId);
+        if (orderType == 1)
+            ai::BFSingletonServer::m_iaiEventCourier->event_commanderOrderAccepted(squadId);
     }
 
      
@@ -767,9 +769,11 @@ void SquadManager::setCommander(int teamId, int playerId)
 }
 
 void* SquadManager::getCommanderCam(int teamId)
-/* RECON: different 33:57917 */ {
+{
     Team* const team = getTeam(teamId);
-    return team ? team->getCommanderCam() : 0;
+    if (!team)
+        return 0;
+    return team->getCommanderCam();
 }
 
 void SquadManager::applyForCommander(int teamId, int playerId)

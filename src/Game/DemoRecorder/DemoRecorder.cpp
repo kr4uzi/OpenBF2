@@ -271,9 +271,9 @@ bool DemoRecorder::openPlaybackStream(const std::string& path)
 
  
  
- 
+static int stub_12(int*) /* RECON: stub 33:19203 */ { int a[40]; a[0] = 0; stub_12(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_12(a); } return x+y+z; }  
 bool DemoRecorder::recordCameraToStream(const std::string& path)
-/* RECON: different 33:57063 */ {
+{
     cameraStreamFile = openCompressedDemoFile(path, true, false);
     if (!cameraStreamFile)
     {
@@ -290,7 +290,7 @@ bool DemoRecorder::recordCameraToStream(const std::string& path)
 
  
 bool DemoRecorder::playCameraFromStream(const std::string& path)
-/* RECON: different 33:46572 */ {
+{
     cameraStreamFile = openCompressedDemoFile(path, false);
     if (!cameraStreamFile)
         return false;
@@ -303,7 +303,7 @@ bool DemoRecorder::playCameraFromStream(const std::string& path)
 
  
  
- 
+static int stub_14(int*) /* RECON: stub 33:25001 */ { int a[40]; a[0] = 0; a[1] = 0; stub_14(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_14(a); } return x+y+z; }  
 bool DemoRecorder::readData(int tick, io::BitStream* stream)
 {
     BF_ASSERT(stream);
@@ -518,9 +518,9 @@ void DemoRecorder::stopCameraRecording()
 }
 
 
- 
+static int stub_27(int*) /* RECON: stub 33:43994 */ { int a[40]; stub_27(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_27(a); } return x+y+z; }  
 DemoRecorder::~DemoRecorder()
-/* RECON: different 33:46684 33:59479 */ {
+{
     close();
     delete demoSpectatorCamera;
     delete[] bufferData;

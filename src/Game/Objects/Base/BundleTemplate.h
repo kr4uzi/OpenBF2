@@ -126,7 +126,7 @@ protected:
     friend class Bundle;
      
      
-      int m_refCount2;
+      volatile int m_refCount2;
 
      
       std::vector<TemplateInfo*> m_templateInfos;

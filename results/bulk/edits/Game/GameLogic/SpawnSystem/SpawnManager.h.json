@@ -3,6 +3,10 @@
     {
       "new": "",
       "old": "protected:\n    ~ISpawnManager() {}\n"
+    },
+    {
+      "new": "      volatile int m_refCount;\n",
+      "old": "      int m_refCount;\n"
     }
   ],
   "version": 1

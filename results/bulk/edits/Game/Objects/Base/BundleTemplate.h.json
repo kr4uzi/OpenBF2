@@ -3,6 +3,10 @@
     {
       "new": "",
       "old": "protected:\n    ~IBundleTemplate() {}\n"
+    },
+    {
+      "new": "      volatile int m_refCount2;\n",
+      "old": "      int m_refCount2;\n"
     }
   ],
   "version": 1

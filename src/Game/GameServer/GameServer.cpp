@@ -1859,9 +1859,9 @@ void GameServer::onAutoRecordingAvailable(const std::string& fileName,
     const void* const data = info.getNetBuffer();
     static_cast<GameServer*>(game)->sendDataBlockToAll(9, data, size, true);
 }
-
+static int stub_60(int*) /* RECON: stub 33:50656 */ { int a[40]; a[0] = 0; a[1] = 0; stub_60(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_60(a); } return x+y+z; }
 void GameServer::recordDemo(DemoRecorder* recorder)
-/* RECON: different 33:51584 */ {
+{
     io::mainConsole->output(std::string("recording demo...\n"));
     m_demoRecorder = recorder;
 
@@ -2043,9 +2043,9 @@ GameServer::~GameServer()
     }
     delete m_statsMonitor;
 }
-
+static int stub_70(int*) /* RECON: stub */ { int a[40]; stub_70(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_70(a); } return x+y+z; }
 IBase* GameServer::create(unsigned int iid, IBase* outer)
-/* RECON: different 33:46368 */ {
+{
     if (outer)
         return 0;
 
@@ -2329,9 +2329,9 @@ world::IObject* GameServer::createObjectOnAllClients(const world::IObjectTemplat
         sendGameEventToAllConnected(event);                                                
     return object;
 }
-
-void GameServer::sendGameEventToAllPlaying(GameEvent* event)   /* RECON: different 33:15381 */ { _sendGameEventToAll(event, true, true); }
-void GameServer::sendGameEventToAll(GameEvent* event)          { _sendGameEventToAll(event, false, false); }
+static int stub_87(int*) /* RECON: stub 33:43738 */ { int a[40]; a[0] = 0; stub_87(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_87(a); } return x+y+z; }
+void GameServer::sendGameEventToAllPlaying(GameEvent* event)   { _sendGameEventToAll(event, true, true); }
+static int stub_88(int*) /* RECON: stub 33:54785 */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; a[3] = 0; a[4] = 0; a[5] = 0; a[6] = 0; a[7] = 0; stub_88(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_88(a); } return x+y+z; } void GameServer::sendGameEventToAll(GameEvent* event)          { _sendGameEventToAll(event, false, false); }
 void GameServer::sendGameEvent(unsigned int connectionId, GameEvent* event) { _sendGameEvent(connectionId, event, false, false); }
 void GameServer::sendGameEventToAllConnected(GameEvent* event) { _sendGameEventToAll(event, true, false); }
 
@@ -3668,9 +3668,9 @@ namespace {
 
 
 }  
-
+static int stub_133(int*) /* RECON: stub 33:28941 */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; stub_133(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_133(a); } return x+y+z; }
 bool GameServer::simulatePlayerPhysics(world::IPlayer* player, float dt)
-/* RECON: different 33:34968 */ {
+{
     if (player && player->getHasSimulatedFrame())
     {
         if (world::IObject* vehicle = player->getVehicle())
@@ -3680,7 +3680,7 @@ bool GameServer::simulatePlayerPhysics(world::IPlayer* player, float dt)
 }
 
 void GameServer::simulatePlayerCollisions(world::IPlayer* player, float dt)
-/* RECON: different 33:58830 */ {
+{
     if (!player || !player->getHasSimulatedFrame())
         return;
 
@@ -4786,6 +4786,7 @@ bool GameServer::useContentChecking()
 
 }  
 }  
+static int stub_end(int*) /* RECON: stub 33:700 */ { int a[40]; stub_end(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_end(a); } return x+y+z; }
 /* RECON: missing 33:15675 dice::hfe::python::buildArgs */
 /* RECON: missing 33:21665 dice::hfe::python::buildArgs */
 /* RECON: missing 33:31577 dice::hfe::python::buildArgs */

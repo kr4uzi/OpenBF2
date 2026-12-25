@@ -11,6 +11,10 @@
     {
       "new": "}  \n\nnamespace dice {\nnamespace hfe {\n\n",
       "old": "}  \n\n"
+    },
+    {
+      "new": "static int stub_0(int*) /* RECON: stub 33:38688 */ { int a[40]; a[0] = 0; stub_0(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_0(a); } return x+y+z; }  \nstd::ostream& operator<<(std::ostream& os, DemoConfig::DemoMode m)\n",
+      "old": " \nstd::ostream& operator<<(std::ostream& os, DemoConfig::DemoMode m)\n"
     }
   ],
   "version": 1

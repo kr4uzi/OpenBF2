@@ -75,22 +75,6 @@ NetworkManager::~NetworkManager()
 }
 
 
-void NetworkManager::handleEvent(EventCategory category, unsigned int id, EventNode*  , void* userData)
-/* RECON: different 33:10609 */ {
-    if (category != static_cast<EventCategory>(5) || id != 1)
-        return;
-    switch (*static_cast<int*>(userData))
-    {
-    case 1005:
-        m_interpolationTime = settings->U32Get("GSInterpolationTime", 100);
-        break;
-    case 1006:
-        m_extrapolationTime = settings->U32Get("GSExtrapolationTime", 1200);
-        break;
-    }
-}
-
- 
 void NetworkManager::clear()
 /* RECON: different 33:64841 */ {
     if (!m_networkableObjects.empty())
@@ -116,7 +100,6 @@ void NetworkManager::clear()
 }
 
  
- 
 unsigned short NetworkManager::assignId(unsigned short requested)
 /* RECON: different 33:56176 */ {
     unsigned short newId = requested;
@@ -139,6 +122,7 @@ unsigned short NetworkManager::assignId(unsigned short requested)
 }
 
  
+ 
 void NetworkManager::releaseId() {}
 
  
@@ -146,9 +130,25 @@ unsigned short NetworkManager::addObject(world::IObject* object)
 {
     return addObject(object, 0);
 }
+
+ 
 unsigned short NetworkManager::addObject(world::IObject* object, unsigned short netId)
 {
     return analyseObject(object, netId);
+}
+void NetworkManager::handleEvent(EventCategory category, unsigned int id, EventNode*  , void* userData)
+/* RECON: different 33:10609 */ {
+    if (category != static_cast<EventCategory>(5) || id != 1)
+        return;
+    switch (*static_cast<int*>(userData))
+    {
+    case 1005:
+        m_interpolationTime = settings->U32Get("GSInterpolationTime", 100);
+        break;
+    case 1006:
+        m_extrapolationTime = settings->U32Get("GSExtrapolationTime", 1200);
+        break;
+    }
 }
 
  
@@ -165,248 +165,6 @@ world::IPlayerControlObject* pcoInterfaceOf(world::IObject* object)
 
  
  
-void NetworkManager::getAllPlayerControlObjects(world::IObject* object,
-                                                std::vector<world::IPlayerControlObject*>& out)
-/* RECON: different 33:39730 */ {
-    world::IPlayerControlObject* pco = pcoInterfaceOf(object);
-    if (pco)
-        out.push_back(pco);
-    for (world::IObject* child = const_cast<world::IObject*>(object->getChild()); child;
-         child = const_cast<world::IObject*>(child->getSibling()))
-        getAllPlayerControlObjects(child, out);
-}
-
- 
-void NetworkManager::_analyseObject(world::IObject* object, std::vector<OBJECTINFO>& out)
-/* RECON: different 33:50583 */ {
-    const world::IObjectTemplate* objTemplate = world::object_detail::LayoutAccess::objectTemplate(object);
-    if (object->getNetworkable())
-    {
-        OBJECTINFO info;
-        info.classId = objTemplate->getClassID();
-        info.object  = object;
-        out.push_back(info);
-    }
-    for (world::IObject* child = const_cast<world::IObject*>(object->getChild()); child;
-         child = const_cast<world::IObject*>(child->getSibling()))
-    {
-        if (!child->queryInterface(world::IID_IPlayerControlObject))
-            _analyseObject(child, out);
-    }
-}
-
- 
- 
-bool NetworkManager::compareProperties(OBJECTINFO& a, OBJECTINFO& b)
-/* RECON: different 33:36631 */ {
-    typedef world::object_detail::LayoutAccess L;
-    const world::IObjectTemplate* ta = L::objectTemplate(a.object);
-    const world::IObjectTemplate* tb = L::objectTemplate(b.object);
-    if (ta == tb)
-        return true;
-    if (a.classId != b.classId)
-    {
-        const bool rotThenCamera = a.classId == world::CID_RotationalBundleTemplate && b.classId == world::CID_CameraTemplate;
-        const bool cameraThenRot = a.classId == world::CID_CameraTemplate && b.classId == world::CID_RotationalBundleTemplate;
-        if (!rotThenCamera && !cameraThenRot)
-            return false;
-    }
-    if (!const_cast<world::IObjectTemplate*>(ta)->queryImplementation(world::CID_RotationalBundleTemplate))    
-        return false;
-    const world::RotationalBundleTemplate* ra = static_cast<const world::RotationalBundleTemplate*>(ta);
-    const world::RotationalBundleTemplate* rb = static_cast<const world::RotationalBundleTemplate*>(tb);
-    if (rb->m_automaticReset != ra->m_automaticReset)     return false;
-    if (ra->getInputToYaw()   != rb->getInputToYaw())     return false;
-    if (ra->getInputToPitch() != rb->getInputToPitch())   return false;
-    if (ra->getInputToRoll()  != rb->getInputToRoll())    return false;
-    const float eps = 1.1920929e-07f;                        
-    if (std::fabs(ra->m_maxRotation.x  - rb->m_maxRotation.x)  > eps) return false;
-    if (std::fabs(ra->m_maxRotation.y  - rb->m_maxRotation.y)  > eps) return false;
-    if (std::fabs(ra->m_maxRotation.z  - rb->m_maxRotation.z)  > eps) return false;
-    if (std::fabs(ra->m_minRotation.x  - rb->m_minRotation.x)  > eps) return false;
-    if (std::fabs(ra->m_minRotation.y  - rb->m_minRotation.y)  > eps) return false;
-    if (std::fabs(ra->m_minRotation.z  - rb->m_minRotation.z)  > eps) return false;
-    if (std::fabs(ra->m_maxSpeed.x     - rb->m_maxSpeed.x)     > eps) return false;
-    if (std::fabs(ra->m_maxSpeed.y     - rb->m_maxSpeed.y)     > eps) return false;
-    if (std::fabs(ra->m_maxSpeed.z     - rb->m_maxSpeed.z)     > eps) return false;
-    if (std::fabs(ra->m_acceleration.x - rb->m_acceleration.x) > eps) return false;
-    if (std::fabs(ra->m_acceleration.y - rb->m_acceleration.y) > eps) return false;
-    if (std::fabs(ra->m_acceleration.z - rb->m_acceleration.z) > eps) return false;
-    return true;
-}
-
- 
- 
-unsigned short NetworkManager::analyseObject(world::IObject* object, unsigned short netId)
-/* RECON: different 33:21671 */ {
-    typedef world::object_detail::LayoutAccess L;
-    std::vector<world::IPlayerControlObject*> controlObjs;
-    std::vector<OBJECTINFO> objInfos;
-
-    if (!object->getNetworkable())
-        return 0;
-
-    const int templateId = static_cast<int>(L::objectTemplate(object)->getId());
-    std::map<int, ObjectDescriptor>::iterator planIt = m_networkedTemplates.find(templateId);
-    if (planIt == m_networkedTemplates.end())
-    {
-         
-        std::vector<DescDescriptor> plan;
-        controlObjs.clear();
-        objInfos.clear();
-        getAllPlayerControlObjects(object, controlObjs);
-        if (controlObjs.empty())
-            controlObjs.push_back(0);                                    
-
-        for (unsigned int p = 0; p < controlObjs.size(); ++p)
-        {
-            world::IObject* pcoObject = controlObjs[p]
-                ? pcoInterfaceToObject(controlObjs[p])                   
-                : static_cast<world::IObject*>(object->queryInterface(world::IID_IObject));
-            objInfos.clear();
-            if (pcoObject->getNetworkable())
-            {
-                _analyseObject(pcoObject, objInfos);
-                std::vector<std::vector<int> > groups;
-                for (unsigned int i = 0; i < objInfos.size(); ++i)
-                {
-                    world::IObject* o = objInfos[i].object;
-                     
-                    if (o && o->queryInterface(world::IID_IProjectileObject) && o->getParent())
-                        continue;
-                    INetworkable* net = o->getNetworkable();
-                    if (net->m_networkableInfo->getForceNetworkableId())           
-                    {
-                        if (o != object && o->getParent())
-                            continue;                                     
-                    }
-                    bool joined = false;
-                    if (!net->m_networkableInfo->getIsUnique())                    
-                    {
-                        for (unsigned int g = 0; g < groups.size(); ++g)
-                        {
-                            if (compareProperties(objInfos[i], objInfos[groups[g][0]]))
-                            {
-                                groups[g].push_back(static_cast<int>(i));
-                                joined = true;
-                                break;
-                            }
-                        }
-                    }
-                    if (!joined)
-                    {
-                        std::vector<int> single;
-                        single.push_back(static_cast<int>(i));
-                        groups.push_back(single);
-                    }
-                }
-                DescDescriptor desc;
-                desc.dword0 = 0;                                          
-                desc.groups = groups;
-                plan.push_back(desc);
-            }
-            else
-            {
-                Debug(DEBUGTYPE_6, "IO/Network/NetworkManager.cpp", 706, __FUNCTION__)
-                    << "PCO of template " << L::objectTemplate(pcoObject)->getName() << " is not networkable.";
-            }
-        }
-        ObjectDescriptor objectDescriptor;
-        objectDescriptor.pcoDescriptors = plan;
-        m_networkedTemplates.insert(std::make_pair(templateId, objectDescriptor));
-        planIt = m_networkedTemplates.find(templateId);
-    }
-
-     
-    controlObjs.clear();
-    objInfos.clear();
-    getAllPlayerControlObjects(object, controlObjs);
-    if (controlObjs.empty())
-        controlObjs.push_back(0);
-    unsigned short requestedId = netId;
-    for (unsigned int p = 0; p < controlObjs.size(); ++p)
-    {
-        world::IObject* pcoObject = controlObjs[p]
-            ? pcoInterfaceToObject(controlObjs[p])
-            : static_cast<world::IObject*>(object->queryInterface(world::IID_IObject));
-        objInfos.clear();
-        _analyseObject(pcoObject, objInfos);
-        const DescDescriptor& desc = planIt->second.pcoDescriptors[p];    
-
-        NetworkableDescriptor* descriptor = new NetworkableDescriptor;
-        descriptor->controlObjId = 0;                                     
-        descriptor->descId = 0;                                           
-        descriptor->dword8 = 0;                                           
-        descriptor->addedToNetwork = false;
-        descriptor->byte19 = descriptor->byte1A = descriptor->byte1B = false;
-        descriptor->minimumBitSize = 0;
-        for (unsigned int g = 0; g < desc.groups.size(); ++g)
-        {
-            UniqueNetProperty property;
-            const std::vector<int>& members = desc.groups[g];
-            for (unsigned int m = 0; m < members.size(); ++m)
-                property.networkables.push_back(objInfos[members[m]].object->getNetworkable());
-            descriptor->properties.push_back(property);
-        }
-        const unsigned int propertyCount = static_cast<unsigned int>(descriptor->properties.size());
-        if (propertyCount != 0)
-        {
-            if (propertyCount > 12)
-            {
-                std::ostringstream text;
-                text << "Object " << L::objectTemplate(pcoObject)->getName()
-                     << " has to many statemasks (" << propertyCount
-                     << ") and will crash the network. Please fix!";
-                for (unsigned int g = 0; g < desc.groups.size(); ++g)
-                {
-                    text << std::endl;
-                    world::IObject* first = objInfos[desc.groups[g][0]].object;
-                    text << g << " unique networkableObject:" << L::objectTemplate(first)->getName();
-                }
-                text << std::endl;
-                Debug(DEBUGTYPE_7, "IO/Network/NetworkManager.cpp", 842, __FUNCTION__) << text.str();
-            }
-            const unsigned short assigned = assignId(requestedId);
-            if (assigned == 0)
-            {
-                Debug(DEBUGTYPE_7, "IO/Network/NetworkManager.cpp", 847, __FUNCTION__)
-                    << "Failed to assign networkID:" << requestedId;
-            }
-            addDescriptor(descriptor, assigned);
-            if (pcoObject == object)
-                descriptor->addedToNetwork = true;
-            requestedId = static_cast<unsigned short>(assigned + 1);
-        }
-         
-    }
-    return object->getNetworkable()->m_networkableId;
-}
-
- 
-void NetworkManager::removeDescriptors(world::IObject* object)
-/* RECON: different 33:62970 */ {
-    std::vector<world::IPlayerControlObject*> controlObjs;
-    getAllPlayerControlObjects(object, controlObjs);
-    if (controlObjs.empty())
-    {
-        INetworkable* networkable = object->getNetworkable();
-        if (networkable)
-            deleteDescriptorForId(networkable->m_networkableId);
-    }
-    for (unsigned int p = 0; p < controlObjs.size(); ++p)
-    {
-        if (!controlObjs[p])
-            continue;
-        world::IObject* pcoObject = pcoInterfaceToObject(controlObjs[p]);
-        if (!pcoObject)
-            continue;
-        INetworkable* networkable = pcoObject->getNetworkable();
-        if (networkable)
-            deleteDescriptorForId(networkable->m_networkableId);
-    }
-}
-
- 
 unsigned short NetworkManager::addNetworkable(INetworkable* networkable)
 /* RECON: different 33:44669 */ {
     const unsigned short netId = networkable->m_networkableId;
@@ -418,8 +176,6 @@ unsigned short NetworkManager::addNetworkable(INetworkable* networkable)
 }
 
  
- 
-
 unsigned short NetworkManager::addNetworkable(INetworkable* networkable, unsigned short netId)
 /* RECON: different 33:37612 */ {
     if (networkable->m_networkableId != 0 || getObject(netId))
@@ -570,8 +326,6 @@ unsigned short NetworkManager::regressNetworkableIds()
 }
 
  
- 
- 
 int NetworkManager::getHighestUsedNetID()
 /* RECON: different 33:50221 */ {
     int highest = -1;
@@ -594,6 +348,33 @@ int NetworkManager::getHighestUsedNetID()
     return highest;
 }
 
+ 
+ 
+
+void NetworkManager::removeDescriptors(world::IObject* object)
+/* RECON: different 33:62970 */ {
+    std::vector<world::IPlayerControlObject*> controlObjs;
+    getAllPlayerControlObjects(object, controlObjs);
+    if (controlObjs.empty())
+    {
+        INetworkable* networkable = object->getNetworkable();
+        if (networkable)
+            deleteDescriptorForId(networkable->m_networkableId);
+    }
+    for (unsigned int p = 0; p < controlObjs.size(); ++p)
+    {
+        if (!controlObjs[p])
+            continue;
+        world::IObject* pcoObject = pcoInterfaceToObject(controlObjs[p]);
+        if (!pcoObject)
+            continue;
+        INetworkable* networkable = pcoObject->getNetworkable();
+        if (networkable)
+            deleteDescriptorForId(networkable->m_networkableId);
+    }
+}
+
+ 
  
 void NetworkManager::deleteDescriptorForId(unsigned short netId)
 /* RECON: different 33:62278 */ {
@@ -618,8 +399,9 @@ void NetworkManager::deleteDescriptorForId(unsigned short netId)
 }
 
  
+static int stub_20(int*) /* RECON: stub 33:62278 */ { int a[40]; a[0] = 0; stub_20(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_20(a); } return x+y+z; }  
 void NetworkManager::addActiveDescriptor(NetworkableDescriptor* descriptor)
-/* RECON: different 33:10660 */ {
+{
     if (!descriptor)
     {
         Debug(DEBUGTYPE_6, "IO/Network/NetworkManager.cpp", 490)
@@ -635,6 +417,10 @@ void NetworkManager::removeActiveDescriptor(unsigned short netId)
 {
     m_activeDescriptors.erase(netId);
 }
+
+ 
+ 
+ 
 void NetworkManager::removeActiveDescriptor(NetworkableDescriptor* descriptor)
 /* RECON: different 33:38471 */ {
     if (descriptor)
@@ -657,19 +443,233 @@ world::IObject* NetworkManager::getObject(unsigned short netId)
     return networkableObject ? objectOfNetworkableObject(networkableObject) : 0;
 }
 
+ 
 std::map<unsigned short, world::IObject*>& NetworkManager::getObjectMap()               { return m_networkableObjects; }
+
+ 
 std::map<unsigned short, NetworkableDescriptor*>& NetworkManager::getDescriptorMap()    { return m_descriptors; }
 std::list<std::list<std::pair<INetworkableObject*, NetworkableDescriptor*> > >&
                                                   NetworkManager::getScopableRootDescriptors() { return m_scopableRootDescriptors; }
-std::map<unsigned short, NetworkableDescriptor*>& NetworkManager::getStaticDescriptors() { return m_staticDescriptors; }
 
  
+std::map<unsigned short, NetworkableDescriptor*>& NetworkManager::getStaticDescriptors() { return m_staticDescriptors; }
+
 NetworkableDescriptor* NetworkManager::getDescriptor(unsigned short netId)
 /* RECON: different 33:18223 */ {
     NetworkableDescriptor* descriptor = 0;
     if (!m_descriptorHash.get(netId, descriptor))
         return 0;
     return descriptor;
+}
+void NetworkManager::_analyseObject(world::IObject* object, std::vector<OBJECTINFO>& out)
+/* RECON: different 33:50583 */ {
+    const world::IObjectTemplate* objTemplate = world::object_detail::LayoutAccess::objectTemplate(object);
+    if (object->getNetworkable())
+    {
+        OBJECTINFO info;
+        info.classId = objTemplate->getClassID();
+        info.object  = object;
+        out.push_back(info);
+    }
+    for (world::IObject* child = const_cast<world::IObject*>(object->getChild()); child;
+         child = const_cast<world::IObject*>(child->getSibling()))
+    {
+        if (!child->queryInterface(world::IID_IPlayerControlObject))
+            _analyseObject(child, out);
+    }
+}
+bool NetworkManager::compareProperties(OBJECTINFO& a, OBJECTINFO& b)
+/* RECON: different 33:36631 */ {
+    typedef world::object_detail::LayoutAccess L;
+    const world::IObjectTemplate* ta = L::objectTemplate(a.object);
+    const world::IObjectTemplate* tb = L::objectTemplate(b.object);
+    if (ta == tb)
+        return true;
+    if (a.classId != b.classId)
+    {
+        const bool rotThenCamera = a.classId == world::CID_RotationalBundleTemplate && b.classId == world::CID_CameraTemplate;
+        const bool cameraThenRot = a.classId == world::CID_CameraTemplate && b.classId == world::CID_RotationalBundleTemplate;
+        if (!rotThenCamera && !cameraThenRot)
+            return false;
+    }
+    if (!const_cast<world::IObjectTemplate*>(ta)->queryImplementation(world::CID_RotationalBundleTemplate))    
+        return false;
+    const world::RotationalBundleTemplate* ra = static_cast<const world::RotationalBundleTemplate*>(ta);
+    const world::RotationalBundleTemplate* rb = static_cast<const world::RotationalBundleTemplate*>(tb);
+    if (rb->m_automaticReset != ra->m_automaticReset)     return false;
+    if (ra->getInputToYaw()   != rb->getInputToYaw())     return false;
+    if (ra->getInputToPitch() != rb->getInputToPitch())   return false;
+    if (ra->getInputToRoll()  != rb->getInputToRoll())    return false;
+    const float eps = 1.1920929e-07f;                        
+    if (std::fabs(ra->m_maxRotation.x  - rb->m_maxRotation.x)  > eps) return false;
+    if (std::fabs(ra->m_maxRotation.y  - rb->m_maxRotation.y)  > eps) return false;
+    if (std::fabs(ra->m_maxRotation.z  - rb->m_maxRotation.z)  > eps) return false;
+    if (std::fabs(ra->m_minRotation.x  - rb->m_minRotation.x)  > eps) return false;
+    if (std::fabs(ra->m_minRotation.y  - rb->m_minRotation.y)  > eps) return false;
+    if (std::fabs(ra->m_minRotation.z  - rb->m_minRotation.z)  > eps) return false;
+    if (std::fabs(ra->m_maxSpeed.x     - rb->m_maxSpeed.x)     > eps) return false;
+    if (std::fabs(ra->m_maxSpeed.y     - rb->m_maxSpeed.y)     > eps) return false;
+    if (std::fabs(ra->m_maxSpeed.z     - rb->m_maxSpeed.z)     > eps) return false;
+    if (std::fabs(ra->m_acceleration.x - rb->m_acceleration.x) > eps) return false;
+    if (std::fabs(ra->m_acceleration.y - rb->m_acceleration.y) > eps) return false;
+    if (std::fabs(ra->m_acceleration.z - rb->m_acceleration.z) > eps) return false;
+    return true;
+}
+unsigned short NetworkManager::analyseObject(world::IObject* object, unsigned short netId)
+/* RECON: different 33:21671 */ {
+    typedef world::object_detail::LayoutAccess L;
+    std::vector<world::IPlayerControlObject*> controlObjs;
+    std::vector<OBJECTINFO> objInfos;
+
+    if (!object->getNetworkable())
+        return 0;
+
+    const int templateId = static_cast<int>(L::objectTemplate(object)->getId());
+    std::map<int, ObjectDescriptor>::iterator planIt = m_networkedTemplates.find(templateId);
+    if (planIt == m_networkedTemplates.end())
+    {
+         
+        std::vector<DescDescriptor> plan;
+        controlObjs.clear();
+        objInfos.clear();
+        getAllPlayerControlObjects(object, controlObjs);
+        if (controlObjs.empty())
+            controlObjs.push_back(0);                                    
+
+        for (unsigned int p = 0; p < controlObjs.size(); ++p)
+        {
+            world::IObject* pcoObject = controlObjs[p]
+                ? pcoInterfaceToObject(controlObjs[p])                   
+                : static_cast<world::IObject*>(object->queryInterface(world::IID_IObject));
+            objInfos.clear();
+            if (pcoObject->getNetworkable())
+            {
+                _analyseObject(pcoObject, objInfos);
+                std::vector<std::vector<int> > groups;
+                for (unsigned int i = 0; i < objInfos.size(); ++i)
+                {
+                    world::IObject* o = objInfos[i].object;
+                     
+                    if (o && o->queryInterface(world::IID_IProjectileObject) && o->getParent())
+                        continue;
+                    INetworkable* net = o->getNetworkable();
+                    if (net->m_networkableInfo->getForceNetworkableId())           
+                    {
+                        if (o != object && o->getParent())
+                            continue;                                     
+                    }
+                    bool joined = false;
+                    if (!net->m_networkableInfo->getIsUnique())                    
+                    {
+                        for (unsigned int g = 0; g < groups.size(); ++g)
+                        {
+                            if (compareProperties(objInfos[i], objInfos[groups[g][0]]))
+                            {
+                                groups[g].push_back(static_cast<int>(i));
+                                joined = true;
+                                break;
+                            }
+                        }
+                    }
+                    if (!joined)
+                    {
+                        std::vector<int> single;
+                        single.push_back(static_cast<int>(i));
+                        groups.push_back(single);
+                    }
+                }
+                DescDescriptor desc;
+                desc.dword0 = 0;                                          
+                desc.groups = groups;
+                plan.push_back(desc);
+            }
+            else
+            {
+                Debug(DEBUGTYPE_6, "IO/Network/NetworkManager.cpp", 706, __FUNCTION__)
+                    << "PCO of template " << L::objectTemplate(pcoObject)->getName() << " is not networkable.";
+            }
+        }
+        ObjectDescriptor objectDescriptor;
+        objectDescriptor.pcoDescriptors = plan;
+        m_networkedTemplates.insert(std::make_pair(templateId, objectDescriptor));
+        planIt = m_networkedTemplates.find(templateId);
+    }
+
+     
+    controlObjs.clear();
+    objInfos.clear();
+    getAllPlayerControlObjects(object, controlObjs);
+    if (controlObjs.empty())
+        controlObjs.push_back(0);
+    unsigned short requestedId = netId;
+    for (unsigned int p = 0; p < controlObjs.size(); ++p)
+    {
+        world::IObject* pcoObject = controlObjs[p]
+            ? pcoInterfaceToObject(controlObjs[p])
+            : static_cast<world::IObject*>(object->queryInterface(world::IID_IObject));
+        objInfos.clear();
+        _analyseObject(pcoObject, objInfos);
+        const DescDescriptor& desc = planIt->second.pcoDescriptors[p];    
+
+        NetworkableDescriptor* descriptor = new NetworkableDescriptor;
+        descriptor->controlObjId = 0;                                     
+        descriptor->descId = 0;                                           
+        descriptor->dword8 = 0;                                           
+        descriptor->addedToNetwork = false;
+        descriptor->byte19 = descriptor->byte1A = descriptor->byte1B = false;
+        descriptor->minimumBitSize = 0;
+        for (unsigned int g = 0; g < desc.groups.size(); ++g)
+        {
+            UniqueNetProperty property;
+            const std::vector<int>& members = desc.groups[g];
+            for (unsigned int m = 0; m < members.size(); ++m)
+                property.networkables.push_back(objInfos[members[m]].object->getNetworkable());
+            descriptor->properties.push_back(property);
+        }
+        const unsigned int propertyCount = static_cast<unsigned int>(descriptor->properties.size());
+        if (propertyCount != 0)
+        {
+            if (propertyCount > 12)
+            {
+                std::ostringstream text;
+                text << "Object " << L::objectTemplate(pcoObject)->getName()
+                     << " has to many statemasks (" << propertyCount
+                     << ") and will crash the network. Please fix!";
+                for (unsigned int g = 0; g < desc.groups.size(); ++g)
+                {
+                    text << std::endl;
+                    world::IObject* first = objInfos[desc.groups[g][0]].object;
+                    text << g << " unique networkableObject:" << L::objectTemplate(first)->getName();
+                }
+                text << std::endl;
+                Debug(DEBUGTYPE_7, "IO/Network/NetworkManager.cpp", 842, __FUNCTION__) << text.str();
+            }
+            const unsigned short assigned = assignId(requestedId);
+            if (assigned == 0)
+            {
+                Debug(DEBUGTYPE_7, "IO/Network/NetworkManager.cpp", 847, __FUNCTION__)
+                    << "Failed to assign networkID:" << requestedId;
+            }
+            addDescriptor(descriptor, assigned);
+            if (pcoObject == object)
+                descriptor->addedToNetwork = true;
+            requestedId = static_cast<unsigned short>(assigned + 1);
+        }
+         
+    }
+    return object->getNetworkable()->m_networkableId;
+}
+
+ 
+void NetworkManager::getAllPlayerControlObjects(world::IObject* object,
+                                                std::vector<world::IPlayerControlObject*>& out)
+/* RECON: different 33:39730 */ {
+    world::IPlayerControlObject* pco = pcoInterfaceOf(object);
+    if (pco)
+        out.push_back(pco);
+    for (world::IObject* child = const_cast<world::IObject*>(object->getChild()); child;
+         child = const_cast<world::IObject*>(child->getSibling()))
+        getAllPlayerControlObjects(child, out);
 }
 
 void NetworkManager::setGlobalPredictionMode(int mode) /* RECON: unverified */ { m_globalPredictionMode = mode; }

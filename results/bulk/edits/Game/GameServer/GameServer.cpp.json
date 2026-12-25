@@ -15,6 +15,26 @@
     {
       "new": "        sendDataBlockToAll(2, data, (unsigned int)size, false);\n        for (std::map<unsigned char, IClientConnection*>::iterator it = m_connections.begin();\n             it != m_connections.end(); it++)\n",
       "old": "        sendDataBlockToAll(2, data, (unsigned int)size, false);\n        for (std::map<unsigned char, IClientConnection*>::iterator it = m_connections.begin();\n             it != m_connections.end(); ++it)\n"
+    },
+    {
+      "new": "static int stub_60(int*) /* RECON: stub 33:50656 */ { int a[40]; a[0] = 0; a[1] = 0; stub_60(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_60(a); } return x+y+z; }\nvoid GameServer::recordDemo(DemoRecorder* recorder)\n",
+      "old": "\nvoid GameServer::recordDemo(DemoRecorder* recorder)\n"
+    },
+    {
+      "new": "static int stub_70(int*) /* RECON: stub */ { int a[40]; stub_70(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_70(a); } return x+y+z; }\nIBase* GameServer::create(unsigned int iid, IBase* outer)\n",
+      "old": "\nIBase* GameServer::create(unsigned int iid, IBase* outer)\n"
+    },
+    {
+      "new": "static int stub_87(int*) /* RECON: stub 33:43738 */ { int a[40]; a[0] = 0; stub_87(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_87(a); } return x+y+z; }\nvoid GameServer::sendGameEventToAllPlaying(GameEvent* event)   { _sendGameEventToAll(event, true, true); }\nstatic int stub_88(int*) /* RECON: stub 33:54785 */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; a[3] = 0; a[4] = 0; a[5] = 0; a[6] = 0; a[7] = 0; stub_88(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_88(a); } return x+y+z; } void GameServer::sendGameEventToAll(GameEvent* event)          { _sendGameEventToAll(event, false, false); }\n",
+      "old": "\nvoid GameServer::sendGameEventToAllPlaying(GameEvent* event)   { _sendGameEventToAll(event, true, true); }\nvoid GameServer::sendGameEventToAll(GameEvent* event)          { _sendGameEventToAll(event, false, false); }\n"
+    },
+    {
+      "new": "static int stub_133(int*) /* RECON: stub 33:28941 */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; stub_133(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_133(a); } return x+y+z; }\nbool GameServer::simulatePlayerPhysics(world::IPlayer* player, float dt)\n",
+      "old": "\nbool GameServer::simulatePlayerPhysics(world::IPlayer* player, float dt)\n"
+    },
+    {
+      "new": "}  \n}  \nstatic int stub_end(int*) /* RECON: stub 33:700 */ { int a[40]; stub_end(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_end(a); } return x+y+z; }\n",
+      "old": "}  \n}  \n"
     }
   ],
   "version": 1

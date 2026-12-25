@@ -26,7 +26,7 @@ namespace hfe {
 
  
 void SpawnManager::addRef()
-/* RECON: different 33:57171 */ {
+{
     ++m_refCount;
 }
 
@@ -37,7 +37,7 @@ int SpawnManager::getRef()
 
 int SpawnManager::release()
 {
-    const int remaining = --m_refCount;
+    int remaining = m_refCount; --remaining; m_refCount = remaining;
 
     if (remaining == 0)
         delete this;                  

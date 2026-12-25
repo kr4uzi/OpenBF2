@@ -61,49 +61,8 @@ void* CommonSingletonServer::m_iAIMineManager                      = 0;
  
  
  
-void CommonSingletonServer::updateStaticMethods()
-{
-}
-
- 
- 
- 
-void CommonSingletonServer::updateStaticMethodsInternal()
-/* RECON: different 33:44925 */ {
-    m_iAimerHelper                       = classManager->getSimpleSingleton("AimerHelper");
-    m_iBFTimer                           = classManager->getSimpleSingleton("IBFTimer");
-    m_iaiInformationCourier              = classManager->getSimpleSingleton("IAIInformationCourier");
-    m_iaiInformationEnvironmentModifiers = classManager->getSimpleSingleton("IAIInformationEnvironmentModifiers");
-    m_iaiPathfindingCourier              = classManager->getSimpleSingleton("IAIPathfindingCourier");
-    m_iaiTerrain                         = classManager->getSimpleSingleton("IAITerrain");
-    m_iaiGame                            = classManager->getSimpleSingleton("IAIGame");
-    m_iaiGameEffector                    = classManager->getSimpleSingleton("IAIGameEffector");
-    m_iaiObjectEnvironment               = classManager->getSimpleSingleton("IAIObjectEnvironment");
-    m_iaiPhysics                         = classManager->getSimpleSingleton("IAIPhysics");
-    m_iDPManager                         = classManager->getSimpleSingleton("IDPManager");
-    m_iDPStaticCreator                   = classManager->getSimpleSingleton("IDPStaticCreator");
-    m_iDPAIObjectCreator                 = classManager->getSimpleSingleton("IDPAIObjectCreator");
-    m_iaiSettings                        = classManager->getSimpleSingleton("IAISettings");
-    m_iaiSettingsModifier                = classManager->getSimpleSingleton("IAISettingsModifier");
-    m_iAICollisionHandler                = classManager->getSimpleSingleton("IAICollisionHandler");
-    m_iBFCollisionHandler                = classManager->getSimpleSingleton("IBFCollisionHandler");
-    m_iKitTemplateManager                = classManager->getSimpleSingleton("IKitTemplateManager");
-    m_iaiPlayerFactory                   = classManager->getSimpleSingleton("IAIPlayerFactory");
-    m_iInformationFactory                = classManager->getSimpleSingleton("IInformationFactory");
-    m_iMapRenderer                       = classManager->getSimpleSingleton("IMapRenderer");
-    m_iDebugRenderer                     = classManager->getSimpleSingleton("IDebugRenderer");
-    m_iBFModuleCourier                   = classManager->getSimpleSingleton("IBFModuleCourier");
-    m_iBFCommander                       = classManager->getSimpleSingleton("IBFCommander");
-    m_iBFSquad                           = classManager->getSimpleSingleton("IBFSquad");
-    m_iBFRadioComm                       = classManager->getSimpleSingleton("IBFRadioComm");
-    m_iBFGraphCreator                    = classManager->getSimpleSingleton("IBFGraphCreator");
-    m_iAIMineManager                     = classManager->getSimpleSingleton("IAIMineManager");
-}
-
- 
- 
 void CommonSingletonServer::clearAllStaticMethods()
-/* RECON: different 33:57189 */ {
+{
     m_iAimerHelper                       = 0;
     m_iBFTimer                           = 0;
     m_iaiInformationCourier              = 0;
@@ -132,6 +91,47 @@ void CommonSingletonServer::clearAllStaticMethods()
     m_iBFRadioComm                       = 0;
     m_iBFGraphCreator                    = 0;
     m_iAIMineManager                     = 0;
+}
+
+ 
+ 
+ 
+void CommonSingletonServer::updateStaticMethods()
+{
+}
+
+ 
+ 
+void CommonSingletonServer::updateStaticMethodsInternal()
+/* RECON: unverified 33:44925 */ {
+    m_iAimerHelper                       = classManager->getSimpleSingleton("AimerHelper");
+    m_iBFTimer                           = classManager->getSimpleSingleton("IBFTimer");
+    m_iaiInformationCourier              = classManager->getSimpleSingleton("IAIInformationCourier");
+    m_iaiInformationEnvironmentModifiers = classManager->getSimpleSingleton("IAIInformationEnvironmentModifiers");
+    m_iaiPathfindingCourier              = classManager->getSimpleSingleton("IAIPathfindingCourier");
+    m_iaiTerrain                         = classManager->getSimpleSingleton("IAITerrain");
+    m_iaiGame                            = classManager->getSimpleSingleton("IAIGame");
+    m_iaiGameEffector                    = classManager->getSimpleSingleton("IAIGameEffector");
+    m_iaiObjectEnvironment               = classManager->getSimpleSingleton("IAIObjectEnvironment");
+    m_iaiPhysics                         = classManager->getSimpleSingleton("IAIPhysics");
+    m_iDPManager                         = classManager->getSimpleSingleton("IDPManager");
+    m_iDPStaticCreator                   = classManager->getSimpleSingleton("IDPStaticCreator");
+    m_iDPAIObjectCreator                 = classManager->getSimpleSingleton("IDPAIObjectCreator");
+    m_iaiSettings                        = classManager->getSimpleSingleton("IAISettings");
+    m_iaiSettingsModifier                = classManager->getSimpleSingleton("IAISettingsModifier");
+    m_iAICollisionHandler                = classManager->getSimpleSingleton("IAICollisionHandler");
+    m_iBFCollisionHandler                = classManager->getSimpleSingleton("IBFCollisionHandler");
+    m_iKitTemplateManager                = classManager->getSimpleSingleton("IKitTemplateManager");
+    m_iaiPlayerFactory                   = classManager->getSimpleSingleton("IAIPlayerFactory");
+    m_iInformationFactory                = classManager->getSimpleSingleton("IInformationFactory");
+    m_iMapRenderer                       = classManager->getSimpleSingleton("IMapRenderer");
+    m_iDebugRenderer                     = classManager->getSimpleSingleton("IDebugRenderer");
+    m_iBFModuleCourier                   = classManager->getSimpleSingleton("IBFModuleCourier");
+    m_iBFCommander                       = classManager->getSimpleSingleton("IBFCommander");
+    m_iBFSquad                           = classManager->getSimpleSingleton("IBFSquad");
+    m_iBFRadioComm                       = classManager->getSimpleSingleton("IBFRadioComm");
+    m_iBFGraphCreator                    = classManager->getSimpleSingleton("IBFGraphCreator");
+    m_iAIMineManager                     = classManager->getSimpleSingleton("IAIMineManager");
 }
 
 }  

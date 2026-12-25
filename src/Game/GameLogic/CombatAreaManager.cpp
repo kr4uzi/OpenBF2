@@ -38,9 +38,9 @@ CombatAreaManager::CombatAreaManager()
         m_instance = this;
 }
 
- 
+static int stub_1(int*) /* RECON: stub 33:41655 */ { int a[40]; stub_1(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_1(a); } return x+y+z; }  
 CombatAreaManager::~CombatAreaManager()
-/* RECON: different 33:13609 33:61905 */ {
+{
     for (unsigned int i = 0; i < m_areas.size(); ++i)
     {
         CombatArea* area = m_areas[i];
@@ -57,7 +57,7 @@ CombatAreaManager::~CombatAreaManager()
  
  
 void CombatAreaManager::reset()
-/* RECON: different 33:37978 */ {
+{
     for (unsigned int i = 0; i < m_areas.size(); ++i)
     {
         CombatArea* area = m_areas[i];
@@ -78,6 +78,84 @@ void CombatAreaManager::reset()
 }
 
  
+ 
+ 
+CombatArea* CombatAreaManager::createCombatArea(const std::string& name)
+/* RECON: different 33:44223 */ {
+    for (unsigned int i = 0; i < m_areas.size(); ++i)
+    {
+        if (compareIgnoreCase(name, m_areas[i]->m_name) == 0)
+        {
+            m_activeArea = m_areas[i];                  
+            return m_activeArea;
+        }
+    }
+
+    CombatArea* area = new CombatArea();                
+    area->m_isPolygon        = 0;
+    area->m_minX             = 0.0f;
+    area->m_minZ             = 0.0f;
+    area->m_maxX             = 0.0f;
+    area->m_maxZ             = 0.0f;
+    area->m_vehicleCategory  = 4;                       
+    area->m_team             = 0;
+    area->m_isExclusion      = false;
+    area->m_usedByPathFinding = false;
+    area->m_layer            = 1;                       
+    area->m_name             = name;
+
+    m_areas.push_back(area);
+    m_activeArea = area;
+    return area;
+}
+
+ 
+ 
+ 
+void CombatAreaManager::deleteActiveCombatArea()
+/* RECON: different 33:15036 */ {
+    if (!m_activeArea)
+        return;
+
+    for (unsigned int i = 0; i < m_areas.size(); ++i)
+    {
+        if (m_areas[i] == m_activeArea)
+        {
+            m_areas.erase(m_areas.begin() + i);
+            delete m_activeArea;                        
+            m_activeArea = 0;
+            return;
+        }
+    }
+     
+}
+
+ 
+ 
+CombatArea* CombatAreaManager::setActiveCombatArea(const std::string& name)
+/* RECON: different 33:44698 */ {
+    for (unsigned int i = 0; i < m_areas.size(); ++i)
+    {
+        if (compareIgnoreCase(name, m_areas[i]->m_name) == 0)
+        {
+            m_activeArea = m_areas[i];
+            return m_activeArea;
+        }
+    }
+
+    m_activeArea = 0;                                   
+    return 0;
+}
+
+ 
+ 
+std::string CombatAreaManager::getActiveCombatAreaName()
+{
+    if (m_activeArea)
+        return m_activeArea->m_name;
+    return std::string("");
+}
+
  
  
 bool CombatAreaManager::isPlayerInside(world::IPlayer* player)
@@ -150,6 +228,27 @@ bool CombatAreaManager::isPlayerInside(world::IPlayer* player)
 
  
  
+void CombatAreaManager::addVehicleTimer(world::VehicleCategory vehicleCategory, float seconds)
+{
+    std::map<world::VehicleCategory, float>::iterator entry = m_vehicleTimers.find(vehicleCategory);  
+    if (entry == m_vehicleTimers.end())
+        m_vehicleTimers.insert(std::make_pair(vehicleCategory, seconds));
+    else
+        entry->second = seconds;
+}
+
+ 
+ 
+void CombatAreaManager::addVehicleDamage(world::VehicleCategory vehicleCategory, float damage)
+{
+    std::map<world::VehicleCategory, float>::iterator entry = m_vehicleDamage.find(vehicleCategory);  
+    if (entry == m_vehicleDamage.end())
+        m_vehicleDamage.insert(std::make_pair(vehicleCategory, damage));
+    else
+        entry->second = damage;
+}
+
+ 
  
 float CombatAreaManager::getTimeAllowedOutside(world::IObject* object)
 /* RECON: different 33:14484 */ {
@@ -204,114 +303,6 @@ float CombatAreaManager::getDamage(world::IObject* object)
 
  
  
-CombatArea* CombatAreaManager::createCombatArea(const std::string& name)
-/* RECON: different 33:44223 */ {
-    for (unsigned int i = 0; i < m_areas.size(); ++i)
-    {
-        if (compareIgnoreCase(name, m_areas[i]->m_name) == 0)
-        {
-            m_activeArea = m_areas[i];                  
-            return m_activeArea;
-        }
-    }
-
-    CombatArea* area = new CombatArea();                
-    area->m_isPolygon        = 0;
-    area->m_minX             = 0.0f;
-    area->m_minZ             = 0.0f;
-    area->m_maxX             = 0.0f;
-    area->m_maxZ             = 0.0f;
-    area->m_vehicleCategory  = 4;                       
-    area->m_team             = 0;
-    area->m_isExclusion      = false;
-    area->m_usedByPathFinding = false;
-    area->m_layer            = 1;                       
-    area->m_name             = name;
-
-    m_areas.push_back(area);
-    m_activeArea = area;
-    return area;
-}
-
- 
- 
-CombatArea* CombatAreaManager::setActiveCombatArea(const std::string& name)
-/* RECON: different 33:44698 */ {
-    for (unsigned int i = 0; i < m_areas.size(); ++i)
-    {
-        if (compareIgnoreCase(name, m_areas[i]->m_name) == 0)
-        {
-            m_activeArea = m_areas[i];
-            return m_activeArea;
-        }
-    }
-
-    m_activeArea = 0;                                   
-    return 0;
-}
-
- 
- 
-void CombatAreaManager::deleteActiveCombatArea()
-/* RECON: different 33:15036 */ {
-    if (!m_activeArea)
-        return;
-
-    for (unsigned int i = 0; i < m_areas.size(); ++i)
-    {
-        if (m_areas[i] == m_activeArea)
-        {
-            m_areas.erase(m_areas.begin() + i);
-            delete m_activeArea;                        
-            m_activeArea = 0;
-            return;
-        }
-    }
-     
-}
-
- 
- 
-std::string CombatAreaManager::getActiveCombatAreaName()
-{
-    if (m_activeArea)
-        return m_activeArea->m_name;
-    return std::string("");
-}
-
- 
- 
-void CombatAreaManager::addVehicleDamage(world::VehicleCategory vehicleCategory, float damage)
-{
-    std::map<world::VehicleCategory, float>::iterator entry = m_vehicleDamage.find(vehicleCategory);  
-    if (entry == m_vehicleDamage.end())
-        m_vehicleDamage.insert(std::make_pair(vehicleCategory, damage));
-    else
-        entry->second = damage;
-}
-
- 
- 
-void CombatAreaManager::addVehicleTimer(world::VehicleCategory vehicleCategory, float seconds)
-{
-    std::map<world::VehicleCategory, float>::iterator entry = m_vehicleTimers.find(vehicleCategory);  
-    if (entry == m_vehicleTimers.end())
-        m_vehicleTimers.insert(std::make_pair(vehicleCategory, seconds));
-    else
-        entry->second = seconds;
-}
-
- 
- 
-bool CombatAreaManager::getAiCombatAreas(std::vector<CombatArea*>& areas) const
-/* RECON: different 33:60671 */ {
-    for (unsigned int i = 0; i < m_areas.size(); ++i)
-        if (m_areas[i]->m_usedByPathFinding)
-            areas.push_back(m_areas[i]);
-    return areas.size() == 1;
-}
-
- 
 bool CombatAreaManager::isAiPositionInside(const Vec3& position,
                                          const std::vector<CombatArea*>& areas) const
 /* RECON: different 33:62885 */ {
@@ -357,6 +348,15 @@ bool CombatAreaManager::isAiPositionInside(const Vec3& position,
 }
 
  
+bool CombatAreaManager::getAiCombatAreas(std::vector<CombatArea*>& areas) const
+/* RECON: different 33:60671 */ {
+    for (unsigned int i = 0; i < m_areas.size(); ++i)
+        if (m_areas[i]->m_usedByPathFinding)
+            areas.push_back(m_areas[i]);
+    return areas.size() == 1;
+}
+
+ 
 float CombatAreaManager::calculateCircumferenceSqrs(CombatArea* area) const
 /* RECON: different 33:67287 */ {
     if (area->m_points.empty())
@@ -373,3 +373,4 @@ float CombatAreaManager::calculateCircumferenceSqrs(CombatArea* area) const
 
 }  
 }  
+static int stub_end(int*) /* RECON: stub 33:964 */ { int a[40]; a[0] = 0; a[1] = 0; stub_end(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_end(a); } return x+y+z; }

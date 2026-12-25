@@ -1,0 +1,13 @@
+{
+  "edits": [
+    {
+      "new": "            static world::IObject_ptrproxy arg;                                                    \\\n            std::istringstream in(value);                                                          \\\n            in >> arg;                                                                             \\\n            m_args[0] = reinterpret_cast<std::string*>(&arg);                                      \\\n",
+      "old": "            static world::IObject_ptrproxy s;                                                      \\\n            std::istringstream in(value);                                                          \\\n            in >> s;                                                                               \\\n            m_args[0] = reinterpret_cast<std::string*>(&s);                                        \\\n"
+    },
+    {
+      "new": "            static world::IObjectTemplate_ptrproxy arg;\n            std::istringstream in(value);\n            in >> arg;\n            m_args[0] = reinterpret_cast<std::string*>(&arg);\n        }\n    }\n    BF2_CC_RETURN_AS_STRING\n    BF2_CC_COMMON_HOOKS\nprivate:\n    world::IObjectTemplate_ptrproxy m_returnValue;        \n};\nstatic ConsoleClass150 s_consoleClass150;\n",
+      "old": "            static world::IObjectTemplate_ptrproxy s;\n            std::istringstream in(value);\n            in >> s;\n            m_args[0] = reinterpret_cast<std::string*>(&s);\n        }\n    }\n    BF2_CC_RETURN_AS_STRING\n    BF2_CC_COMMON_HOOKS\nprivate:\n    world::IObjectTemplate_ptrproxy m_returnValue;        \n};\nstatic ConsoleClass150 s_consoleClass150;\n"
+    }
+  ],
+  "version": 1
+}

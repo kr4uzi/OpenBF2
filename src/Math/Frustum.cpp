@@ -403,7 +403,7 @@ unsigned int Frustum::getOutcode(const Vec3& p) const
 
  
 bool Frustum::inside(const Vec3& p) const
-/* RECON: different 33:56588 */ {
+{
     const Plane3& p5 = m_planes[5];
     if (p5.normal.x * p.x + p5.normal.y * p.y + p5.normal.z * p.z + p5.d > 0.0f)
         return false;
@@ -420,14 +420,16 @@ bool Frustum::inside(const Vec3& p) const
     if (p2.normal.x * p.x + p2.normal.y * p.y + p2.normal.z * p.z + p2.d > 0.0f)
         return false;
     const Plane3& p3 = m_planes[3];
-    return !(p3.normal.x * p.x + p3.normal.y * p.y + p3.normal.z * p.z + p3.d > 0.0f);
+    if (p3.normal.x * p.x + p3.normal.y * p.y + p3.normal.z * p.z + p3.d > 0.0f)
+        return false;
+    return true;
 }
 
 
  
  
 bool Frustum::inside(const Vec3& p, float radius) const
-/* RECON: different 33:56723 */ {
+{
     const Plane3& p5 = m_planes[5];
     if (p5.normal.x * p.x + p5.normal.y * p.y + p5.normal.z * p.z + p5.d > radius)
         return false;
@@ -444,7 +446,9 @@ bool Frustum::inside(const Vec3& p, float radius) const
     if (p2.normal.x * p.x + p2.normal.y * p.y + p2.normal.z * p.z + p2.d > radius)
         return false;
     const Plane3& p3 = m_planes[3];
-    return !(p3.normal.x * p.x + p3.normal.y * p.y + p3.normal.z * p.z + p3.d > radius);
+    if (p3.normal.x * p.x + p3.normal.y * p.y + p3.normal.z * p.z + p3.d > radius)
+        return false;
+    return true;
 }
 
 

@@ -263,9 +263,9 @@ int MultiFireComp::fire(bool, int)
         return m_multiTemplate->getUseSequentialBarrels() ? 1 : barrelCount;
     return result;
 }
-
+static int stub_16(int*) /* RECON: stub 33:31147 */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; a[3] = 0; stub_16(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_16(a); } return x+y+z; }
 void MultiFireComp::enable()
-/* RECON: different 33:22472 */ {
+{
     if (m_fireCompleteAtTick != 0)
     {
         const unsigned int currentTick = static_cast<unsigned int>(WorldPref::getTickCount());
@@ -560,14 +560,14 @@ const Mat4& MultiFireComp::getProjectileOriginFromCamera() const
 bool MultiFireComp::launchesProjectiles(int) const { return true; }
 
  
-
+static int stub_28(int*) /* RECON: stub 33:47275 */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; a[3] = 0; stub_28(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_28(a); } return x+y+z; }
 MultiFireCompTemplate::MultiFireCompTemplate()
     : FireCompTemplate()
     , m_refCount(1)
     , m_useDummyProjectiles(false)
     , m_barrelNames()
     , m_useSequentialBarrels(true)
-/* RECON: different 33:21203 */ {
+{
 }
 
  

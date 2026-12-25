@@ -82,7 +82,7 @@ BundleTemplate::~BundleTemplate()
 }
 
 void BundleTemplate::addRef()
-/* RECON: different 33:44575 */ {
+{
     ++m_refCount2;
 }
 
@@ -93,7 +93,7 @@ int BundleTemplate::getRef()
 
 int BundleTemplate::release()
 {
-    const int refs = --m_refCount2;
+    int refs = m_refCount2; --refs; m_refCount2 = refs;
     if (refs == 0)
         delete this;
     return refs;

@@ -35,6 +35,18 @@
     {
       "new": "    if (packet != DemoRecorderSpecialPacket_InitialState)\n    {\n        Debug(DEBUGTYPE_6, \"Game/DemoRecorder/DemoRecorder.cpp\", 563, \"\")\n            << \"Invalid special packet \" << static_cast<int>(packet);\n        return;\n    }\n    if (renderType == 1)\n        renderType = 2;\n",
       "old": "    if (packet == DemoRecorderSpecialPacket_InitialState)\n    {\n        if (renderType == 1)\n            renderType = 2;\n        return;\n    }\n    Debug(DEBUGTYPE_6, \"Game/DemoRecorder/DemoRecorder.cpp\", 563, \"\")\n        << \"Invalid special packet \" << static_cast<int>(packet);\n"
+    },
+    {
+      "new": "static int stub_12(int*) /* RECON: stub 33:19203 */ { int a[40]; a[0] = 0; stub_12(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_12(a); } return x+y+z; }  \nbool DemoRecorder::recordCameraToStream(const std::string& path)\n",
+      "old": " \nbool DemoRecorder::recordCameraToStream(const std::string& path)\n"
+    },
+    {
+      "new": "static int stub_14(int*) /* RECON: stub 33:25001 */ { int a[40]; a[0] = 0; a[1] = 0; stub_14(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_14(a); } return x+y+z; }  \nbool DemoRecorder::readData(int tick, io::BitStream* stream)\n",
+      "old": " \nbool DemoRecorder::readData(int tick, io::BitStream* stream)\n"
+    },
+    {
+      "new": "static int stub_27(int*) /* RECON: stub 33:43994 */ { int a[40]; stub_27(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_27(a); } return x+y+z; }  \nDemoRecorder::~DemoRecorder()\n",
+      "old": " \nDemoRecorder::~DemoRecorder()\n"
     }
   ],
   "version": 1

@@ -127,44 +127,6 @@ DefaultZoomComp::~DefaultZoomComp()
 {
 }
 
-void DefaultZoomComp::addRef()
-{
-    ++m_refCount;
-}
-
-int DefaultZoomComp::getRef()
-{
-    return m_refCount;
-}
-
-int DefaultZoomComp::release()
-/* RECON: different 33:39412 */ {
-    const int remaining = m_refCount - 1;
-    const bool last = m_refCount == 1;
-    m_refCount = remaining;
-    if (last && this)
-        delete this;
-    return remaining;
-}
-
-void* DefaultZoomComp::queryInterface(unsigned int iid) const
-/* RECON: different 33:40966 */ {
-    if (iid == IID_IBase || iid == IID_IObjectComponent)
-        return const_cast<DefaultZoomComp*>(this);
-    if (iid == IID_IWeaponComp || iid == IID_IWeaponZoomComp)
-    {
-        return static_cast<IWeaponZoomComp*>(
-            const_cast<DefaultZoomComp*>(this));
-    }
-    return 0;
-}
-
-unsigned int DefaultZoomComp::getInterfaceID() const
-{
-    return IID_IWeaponZoomComp;
-}
-
- 
 void DefaultZoomComp::updateComponent(float, unsigned int)
 /* RECON: different 33:37622 */ {
     IPlayer* const player = firearm()->getPlayer();
@@ -218,57 +180,6 @@ void DefaultZoomComp::updateComponent(float, unsigned int)
     }
 }
 
-bool DefaultZoomComp::requestFire(bool, bool)
-{
-    return true;
-}
-
-void DefaultZoomComp::postFire(WeaponFireEvent&)
-{
-}
-
-void DefaultZoomComp::fireComplete(unsigned int)
-{
-    if (m_defaultTemplate->getZoomOutAfterFire() && m_currentZoom != 0)
-        m_waitingForBusy = true;
-}
-
-void DefaultZoomComp::reload(ReloadState)
-{
-    if (m_currentZoom != 0)
-        changeZoom(0, false);
-}
-
-bool DefaultZoomComp::busy()
-/* RECON: different 33:17387 */ {
-    if (m_pendingZoomLod || m_waitingForBusy)
-        return true;
-    return m_changeTick + static_cast<unsigned int>(m_defaultTemplate->getZoomDelayInTicks())
-        > static_cast<unsigned int>(WorldPref::getTickCount());
-}
-
-void DefaultZoomComp::reset()
-/* RECON: different 33:61832 */ {
-    m_pendingZoomLod = false;
-    IPlayer* const player = firearm()->getPlayer();
-    if (!player || m_currentZoom == 0)
-        return;
-
-    m_currentZoom = 0;
-    player->setFov(m_defaultTemplate->getZoomFactors()[0], m_defaultTemplate->getZoomDelay());
-    if (m_defaultTemplate->getZoomLod() > 0)
-        setZoomLod(0);
-    if (is1P())
-        eventManager->postEvent(ECHud, 31, this, 0.0f);
-}
-
-bool DefaultZoomComp::getSignalToggle()
-{
-    const bool result = m_signalToggle;
-    m_signalToggle = false;
-    return result;
-}
-
 void DefaultZoomComp::toggle(TemplateMessage message)
 /* RECON: different 33:20410 */ {
     if (message != static_cast<TemplateMessage>(7))
@@ -292,74 +203,12 @@ void DefaultZoomComp::toggle(TemplateMessage message)
     }
 }
 
-void DefaultZoomComp::changeTarget(int)
-{
-}
-
-void DefaultZoomComp::setCameraNr(int camera)
-{
-    changeZoom(camera, true);
-}
-
-int DefaultZoomComp::getCameraNr() const
-{
-    return m_currentZoom;
-}
-
-void DefaultZoomComp::changeViewMode()
-/* RECON: different 33:31587 */ {
-    if (m_currentZoom == 0)
-        return;
-    if (is1P())
-        return;
-    changeZoom(0, false);
-}
-
-bool DefaultZoomComp::allowEffects() const
-/* RECON: different 33:30321 */ {
-    if (m_defaultTemplate->getDisableMuzzleWhenZoomed() == true
-        && m_currentZoom != 0 && is1P() == true)
-        return false;
-    return true;
-}
-
-void DefaultZoomComp::setZoomLod(int lod)
-/* RECON: different 33:31819 */ {
-    if (lod != 0 && !is1P())
-        return;
-
-    void* const geometry = object_detail::LayoutAccess::geometry(
-        static_cast<IObject*>(firearm()));
-    if (!geometry || geometryGetSubgeom(geometry) != 0)
-        return;
-    if (lod >= geometryGetLodCount(geometry))
-        return;
-
-    if (lod == 0
-        && geometryGetTemplate(geometry)
-        && geometryGetLodCount(geometry) > 2
-        && firearm()->getWeaponState() <= 0
-        && geometry_part::templateNameEquals(geometryGetTemplate(geometry), "insgr_rpg"))
-    {
-        geometrySetLod(geometry, 2);
-    }
-    else
-    {
-        geometrySetLod(geometry, lod);
-    }
-}
-
-float DefaultZoomComp::getMouseSpeedMod()
-/* RECON: different 33:56722 */ {
-    return m_currentZoom > 0 ? m_defaultTemplate->getMouseSpeedMod() : 1.0f;
-}
-
-float DefaultZoomComp::getZoomFactor(unsigned int index) const
-/* RECON: different 33:31471 */ {
-    const std::vector<float>& factors = m_defaultTemplate->getZoomFactors();
-    if (index < factors.size())
-        return factors[index];
-    return -1.0f;
+bool DefaultZoomComp::busy()
+/* RECON: different 33:17387 */ {
+    if (m_pendingZoomLod || m_waitingForBusy)
+        return true;
+    return m_changeTick + static_cast<unsigned int>(m_defaultTemplate->getZoomDelayInTicks())
+        > static_cast<unsigned int>(WorldPref::getTickCount());
 }
 
 void DefaultZoomComp::changeZoom(int camera, bool immediate)
@@ -414,6 +263,63 @@ void DefaultZoomComp::changeZoom(int camera, bool immediate)
         eventManager->postEvent(ECHud, 31, this, 0.0f);
 }
 
+void DefaultZoomComp::reset()
+/* RECON: different 33:61832 */ {
+    m_pendingZoomLod = false;
+    IPlayer* const player = firearm()->getPlayer();
+    if (!player || m_currentZoom == 0)
+        return;
+
+    m_currentZoom = 0;
+    player->setFov(m_defaultTemplate->getZoomFactors()[0], m_defaultTemplate->getZoomDelay());
+    if (m_defaultTemplate->getZoomLod() > 0)
+        setZoomLod(0);
+    if (is1P())
+        eventManager->postEvent(ECHud, 31, this, 0.0f);
+}
+
+ 
+void DefaultZoomComp::postFire(WeaponFireEvent&)
+{
+}
+
+void DefaultZoomComp::fireComplete(unsigned int)
+{
+    if (m_defaultTemplate->getZoomOutAfterFire() && m_currentZoom != 0)
+        m_waitingForBusy = true;
+}
+
+float DefaultZoomComp::getMouseSpeedMod()
+{
+    return m_currentZoom > 0 ? m_defaultTemplate->getMouseSpeedMod() : 1.0f;
+}
+
+void DefaultZoomComp::setZoomLod(int lod)
+/* RECON: different 33:31819 */ {
+    if (lod != 0 && !is1P())
+        return;
+
+    void* const geometry = object_detail::LayoutAccess::geometry(
+        static_cast<IObject*>(firearm()));
+    if (!geometry || geometryGetSubgeom(geometry) != 0)
+        return;
+    if (lod >= geometryGetLodCount(geometry))
+        return;
+
+    if (lod == 0
+        && geometryGetTemplate(geometry)
+        && geometryGetLodCount(geometry) > 2
+        && firearm()->getWeaponState() <= 0
+        && geometry_part::templateNameEquals(geometryGetTemplate(geometry), "insgr_rpg"))
+    {
+        geometrySetLod(geometry, 2);
+    }
+    else
+    {
+        geometrySetLod(geometry, lod);
+    }
+}
+
 int DefaultZoomComp::getZoomLod()
 {
     void* const geometry = object_detail::LayoutAccess::geometry(
@@ -421,6 +327,26 @@ int DefaultZoomComp::getZoomLod()
     if (geometry && geometryCallGetSubgeom(geometry) == 0)
         return geometryCallGetLod(geometry);
     return -1;
+}
+
+void DefaultZoomComp::changeViewMode()
+{
+    if (m_currentZoom == 0)
+        return;
+    if (is1P())
+        return;
+    changeZoom(0, false);
+}
+
+void DefaultZoomComp::setCameraNr(int camera)
+{
+    changeZoom(camera, true);
+}
+
+void DefaultZoomComp::reload(ReloadState)
+{
+    if (m_currentZoom != 0)
+        changeZoom(0, false);
 }
 
 bool DefaultZoomComp::is1P() const
@@ -431,6 +357,22 @@ bool DefaultZoomComp::is1P() const
     if (player != playerManager->getLocalHumanPlayer())
         return false;
     return player->hasFirstPersonView();
+}
+
+float DefaultZoomComp::getZoomFactor(unsigned int index) const
+/* RECON: different 33:31471 */ {
+    const std::vector<float>& factors = m_defaultTemplate->getZoomFactors();
+    if (index < factors.size())
+        return factors[index];
+    return -1.0f;
+}
+
+bool DefaultZoomComp::allowEffects() const
+{
+    if (m_defaultTemplate->getDisableMuzzleWhenZoomed() == true
+        && m_currentZoom != 0 && is1P() == true)
+        return false;
+    return true;
 }
 
 DefaultZoomCompTemplate::DefaultZoomCompTemplate()
@@ -445,58 +387,10 @@ DefaultZoomCompTemplate::DefaultZoomCompTemplate()
     setZoomDelay(0.5f);
     setChangeFovDelay(-1.0f);
 }
-
-DefaultZoomCompTemplate::~DefaultZoomCompTemplate()
-/* RECON: unverified */ {
-}
-
-void DefaultZoomCompTemplate::addRef()
-{
-    ++m_refCount;
-}
-
-int DefaultZoomCompTemplate::getRef()
-{
-    return m_refCount;
-}
-
-int DefaultZoomCompTemplate::release()
-/* RECON: different 33:25267 */ {
-    const int remaining = m_refCount - 1;
-    const bool last = m_refCount == 1;
-    m_refCount = remaining;
-    if (last && this)
-        delete this;
-    return remaining;
-}
-
-void* DefaultZoomCompTemplate::queryInterface(unsigned int iid) const
-/* RECON: different 33:20589 */ {
-    if (iid == IID_IBase || iid == IID_IObjectTemplateComponent || iid == IID_IWeaponCompTemplate)
-        return const_cast<DefaultZoomCompTemplate*>(this);
-    if (iid == io::IID_IConsoleSaveable)
-    {
-        return static_cast<io::IConsoleSaveable*>(
-            const_cast<DefaultZoomCompTemplate*>(this));
-    }
-    return 0;
-}
-
-unsigned int DefaultZoomCompTemplate::getClassID() const
-{
-    return CID_DefaultZoomCompTemplate;
-}
-
+static int stub_34(int*) /* RECON: stub 33:67727 */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; stub_34(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_34(a); } return x+y+z; }
 IObjectComponent* DefaultZoomCompTemplate::createComponent()
 {
     return new DefaultZoomComp(this);
-}
-
-void* DefaultZoomCompTemplate::queryImplementation(unsigned int classId)
-{
-    if (classId == CID_DefaultZoomCompTemplate)
-        return this;
-    return classId == CID_ZoomCompTemplate ? static_cast<void*>(this) : 0;
 }
 
 void DefaultZoomCompTemplate::addZoomFactor(float value)
@@ -509,7 +403,6 @@ void DefaultZoomCompTemplate::addZoomFactor(float value)
     m_zoomFactors.push_back(value);
 }
 
- 
 void DefaultZoomCompTemplate::setZoomDelay(float value)
 {
      
@@ -517,7 +410,6 @@ void DefaultZoomCompTemplate::setZoomDelay(float value)
     m_zoomDelayInTicks = tick_conversion::stored(value);
 }
 
- 
 void DefaultZoomCompTemplate::setChangeFovDelay(float value)
 {
      
@@ -526,7 +418,7 @@ void DefaultZoomCompTemplate::setChangeFovDelay(float value)
 }
 
 bool DefaultZoomCompTemplate::makeScript(io::IStream* stream)
-/* RECON: different 33:65386 */ {
+{
     if (!ZoomCompTemplate::makeScript(stream))
         return false;
 
@@ -548,6 +440,114 @@ bool DefaultZoomCompTemplate::makeScript(io::IStream* stream)
 
     const std::string text = script.str();
     return stream->write(text.c_str(), static_cast<unsigned int>(text.length())) == text.length();
+}
+
+void DefaultZoomComp::addRef()
+{
+    ++m_refCount;
+}
+
+int DefaultZoomComp::getRef()
+{
+    return m_refCount;
+}
+
+int DefaultZoomComp::release()
+/* RECON: different 33:39412 */ {
+    const int remaining = m_refCount - 1;
+    const bool last = m_refCount == 1;
+    m_refCount = remaining;
+    if (last && this)
+        delete this;
+    return remaining;
+}
+
+void* DefaultZoomComp::queryInterface(unsigned int iid) const
+/* RECON: different 33:40966 */ {
+    if (iid == IID_IBase || iid == IID_IObjectComponent)
+        return const_cast<DefaultZoomComp*>(this);
+    if (iid == IID_IWeaponComp || iid == IID_IWeaponZoomComp)
+    {
+        return static_cast<IWeaponZoomComp*>(
+            const_cast<DefaultZoomComp*>(this));
+    }
+    return 0;
+}
+
+unsigned int DefaultZoomComp::getInterfaceID() const
+{
+    return IID_IWeaponZoomComp;
+}
+
+bool DefaultZoomComp::requestFire(bool, bool)
+{
+    return true;
+}
+
+bool DefaultZoomComp::getSignalToggle()
+{
+    const bool result = m_signalToggle;
+    m_signalToggle = false;
+    return result;
+}
+
+int DefaultZoomComp::getCameraNr() const
+{
+    return m_currentZoom;
+}
+
+void DefaultZoomComp::changeTarget(int)
+{
+}
+
+void DefaultZoomCompTemplate::addRef()
+{
+    ++m_refCount;
+}
+
+int DefaultZoomCompTemplate::getRef()
+{
+    return m_refCount;
+}
+
+DefaultZoomCompTemplate::~DefaultZoomCompTemplate()
+/* RECON: unverified */ {
+}
+
+int DefaultZoomCompTemplate::release()
+/* RECON: different 33:25267 */ {
+    const int remaining = m_refCount - 1;
+    const bool last = m_refCount == 1;
+    m_refCount = remaining;
+    if (last && this)
+        delete this;
+    return remaining;
+}
+
+ 
+void* DefaultZoomCompTemplate::queryInterface(unsigned int iid) const
+/* RECON: different 33:20589 */ {
+    if (iid == IID_IBase || iid == IID_IObjectTemplateComponent || iid == IID_IWeaponCompTemplate)
+        return const_cast<DefaultZoomCompTemplate*>(this);
+    if (iid == io::IID_IConsoleSaveable)
+    {
+        return static_cast<io::IConsoleSaveable*>(
+            const_cast<DefaultZoomCompTemplate*>(this));
+    }
+    return 0;
+}
+
+ 
+void* DefaultZoomCompTemplate::queryImplementation(unsigned int classId)
+{
+    if (classId == CID_DefaultZoomCompTemplate)
+        return this;
+    return classId == CID_ZoomCompTemplate ? static_cast<void*>(this) : 0;
+}
+
+unsigned int DefaultZoomCompTemplate::getClassID() const
+{
+    return CID_DefaultZoomCompTemplate;
 }
 
 }  
