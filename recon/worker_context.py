@@ -51,6 +51,9 @@ def pinned_body(unit, function):
 
 def reference(compare, function):
     """Test local candidates before routing a new job to a model."""
+    if getattr(compare.unit, 'instruction_retry', False):
+        # The retry is for the current body and its verified, saved alternative.
+        return _reference(compare, function) if hasattr(compare.unit, 'prior_body') else None
     existing = _reference(compare, function)
     prior = (existing or {}).get('evidence')
     if not getattr(compare.unit, 'automatic_worker', False) or prior and prior['state'] == 'exact':
@@ -81,7 +84,11 @@ def _reference(compare, function):
         return dict(skipped=str(error))
     if not found:
         return None
-    return measure_reference(compare, *found)
+    info, body = found
+    result = measure_reference(compare, info, body)
+    if result.get('skipped') == 'identical to current body':
+        result['pinned_current'] = sha256(body).hexdigest()
+    return result
 
 
 def measure_reference(compare, info, body):
@@ -102,12 +109,30 @@ def measured(title, body, result):
             +packets.fenced(body.decode(), 'cpp')+packets.fenced(diagnostics))
 
 
-def enrich(compare, packet, reference=None, *, function=None):
+def _instructions(label, advice):
+    return '## Instruction differences for '+label+'\n'+packets.fenced(advice.strip())
+
+
+def enrich(compare, packet, reference=None, *, function=None, required=None):
     """Keep the complete listing and declarations. Only add whole optional sections."""
     unit = compare.unit
     limit = unit.config.data['chat']['packet_bytes']
-    slots = virtual_context.render(unit.original, unit.target, function or listing(compare))
-    sections = [slots, measured('Measured current body', unit.body(), compare.baseline)]
+    function = function or listing(compare)
+    slots = virtual_context.render(unit.original, unit.target, function)
+    body = unit.body()
+    current, examples = unit.class_examples() if hasattr(unit, 'class_examples') else (False, [])
+    pinned = (reference or {}).get('earlier') or reference or {}
+    if pinned.get('pinned_current') == sha256(body).hexdigest():
+        current = True
+    title = 'Measured current body from pinned reference' if current else 'Measured current body'
+    sections = [measured(title, body, compare.baseline)]
+    guide = getattr(compare, 'instruction_guide', None)
+    if required:
+        # Keep each measured body together with its advice. Optional context
+        # can use the remaining space only after these sections are placed.
+        sections[0] += _instructions('current body', required.text)
+        if len((packet+sections[0]).encode()) > limit:
+            return None
     evidence = (reference or {}).get('evidence')
     if evidence:
         body = (compare.base/evidence['candidate']/'body').read_bytes()
@@ -117,6 +142,21 @@ def enrich(compare, packet, reference=None, *, function=None):
         if 'observation' in reference:
             title = 'Measured expression from the decompiler'
         sections.append(measured(title, body, evidence))
+        if required and (advice := guide.feedback(evidence)):
+            sections[-1] += _instructions('earlier candidate', advice)
+    previous = getattr(unit, 'measured_objects', {})
+    if previous:
+        samples = [text for old in previous.values() if len(old) <= 512 and old != body
+                   and (text := old.decode(errors='replace'))][:2]
+        if samples:
+            sections.append('## Previously measured alternatives\n'
+                            'These expressions already missed. Try a different operation or evaluation order '
+                            'only if behavior is preserved.\n'+''.join(packets.fenced(s, 'cpp') for s in samples))
+    if examples:
+        from . import auto_class_examples
+        available = limit-len(packet.encode())-sum(len(s.encode()) for s in sections)
+        sections.append(auto_class_examples.section(examples, available))
+    sections.append(slots)
     if hasattr(unit, 'cross_context'):
         sections.append(unit.cross_context())
     for section in sections:
@@ -128,4 +168,15 @@ def enrich(compare, packet, reference=None, *, function=None):
                 note = section.splitlines()[0]+'\nOmitted due to the packet byte limit.\n'
                 if len(note.encode()) <= available:
                     packet += note
+    if guide and not required:
+        for label, advice in [('current body', guide.current(compare.baseline)),
+                              ('earlier candidate', guide.feedback(evidence))]:
+            if advice:
+                section = _instructions(label, advice)
+                if len(section.encode()) <= limit-len(packet.encode()):
+                    packet += section
+    if getattr(unit, 'automatic_worker', False):
+        from . import auto_similarity, auto_similarity_notes
+        available = limit-len(packet.encode())
+        packet += auto_similarity.section(unit, function, available) or auto_similarity_notes.hint(unit, available)
     return packet

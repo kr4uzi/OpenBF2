@@ -2,7 +2,7 @@
 from unittest.mock import patch
 
 from match import ELF
-from recon import auto, auto_plan, auto_publish, build, comparison, journal, loop
+from recon import auto, auto_analysis, auto_plan, auto_publish, build, comparison, journal, loop
 from recon.config import ReconError
 from recon.util import atomic_json, digest
 from support import git
@@ -62,6 +62,19 @@ class AutoPublish(LoopFixture):
         self.assertEqual(hint['object_sha256'], rows[self.sid]['object_sha256'])
         self.assertIn('different', hint['counts'])
         self.assertEqual(self.promote()['published'], 1)
+
+    def test_queue_rechecks_both_pins_after_an_identical_original(self):
+        with auto_analysis.batch():
+            auto_publish._queue(self.config, self.queue, self.state)
+            with patch.object(build, 'judge_hash', return_value='different'):
+                with self.assertRaisesRegex(ReconError, 'changed automatic queue original or judge'):
+                    auto_publish._queue(self.config, self.queue, self.state)
+            plan = dict(self.plan, profile=dict(self.plan['profile'], program_sha256='0'*64))
+            base = dict(plan=digest(plan), results=self.rows)
+            atomic_json(self.queue/'plan.json', plan)
+            atomic_json(self.queue/'baseline.json', base)
+            with self.assertRaisesRegex(ReconError, 'changed automatic queue original or judge'):
+                auto_publish._queue(self.config, self.queue, dict(baseline=digest(base)))
 
     def test_preflight_and_promotion(self):
         self.config.extended_queue = True

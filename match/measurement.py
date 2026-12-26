@@ -79,3 +79,12 @@ class Measurement:
             self._others[key], _ = unit.compare_other(self.program, obj, file_record=index,
                                                       appended=appended, _measurement=self)
         return deepcopy(self._others[key])
+
+    def supply(self, obj, index, appended, runtime, report, witness):
+        # Only for match.plain: the result of source() for this object, judged by another
+        # process with the same judge. A result in the table stays. A report given to
+        # check_boundaries never comes here.
+        self._sources.setdefault((obj, index, frozenset(appended), runtime), (report, witness))
+
+    def supply_other(self, obj, index, appended, report):
+        self._others.setdefault((obj, index, frozenset(appended)), report)

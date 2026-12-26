@@ -5,6 +5,7 @@ import re
 
 from . import auto, auto_published, auto_slots, build, loop
 from .config import ReconError
+from .output import status as log
 
 
 def _declaration(data, slot, key, sid):
@@ -156,7 +157,87 @@ def _candidate(policy, q, item, parked):
         return (not close, not simple, not near, sites, graph['callees'], -percent, item['size'], sid)
 
 
-def replenish(policy, queues):
+def _caller(policy, queues, parked):
+    """Try one fresh caller when only the implementation of its callee is parked.
+
+    The caller has already compiled against the declaration. Leave that declaration,
+    the failed body and its retry history alone. A header or data issue still blocks.
+    """
+    if getattr(policy.config, 'publication_pilot', False) or any(q.eligible() for q in queues):
+        return {}
+    bodies = set()
+    for q in queues:
+        for sid in parked.intersection(q.rows):
+            job = q.state['finished'].get(sid, {})
+            if (job.get('status') == 'parked' and job.get('symbol') == sid and not job.get('header_request')
+                    and q.rows[sid]['state'] == 'different' and sid not in q.deferred
+                    and q.blockers.get(sid, {}).get('kind') == 'body'):
+                bodies.add(sid)
+    candidates = []
+    for q in queues:
+        for item in q.plan['pilot'] + q.plan['remainder']:
+            sid, key = item['symbol'], item['unit']
+            graph = policy.graph.get(sid)
+            direct = policy.direct.get(sid, ())
+            if (not graph or graph['truncated'] or graph['callees'] != 1
+                    or len(direct) != 1 or bodies.isdisjoint(direct) or not 0 < item['size'] <= 512
+                    or not q.deferred.get(sid, '').startswith('waiting for parked functions ')):
+                continue
+            percent = q.rows[sid].get('percentage') or 0
+            sites = max(graph['unresolved'], graph['indirect'])
+            near = 80 <= percent < 100 and sites <= 1
+            if not near and not (item['size'] <= 128 and 20 <= percent < 100 and sites == 0):
+                continue
+            if _candidate(policy, q, item, parked - direct):
+                candidates.append(((not near, sites, -percent, item['size'], sid), q))
+    return _one(policy, candidates)
+
+
+def _one(policy, candidates):
+    """Stop at the best admissible sibling when a single slot is open."""
+    for score, q in sorted(candidates, key=lambda pair: pair[0]):
+        sid = score[-1]
+        policy.refill = {sid}
+        q.refresh()
+        for row in q.ready:
+            if row['symbol'] == sid and row.get('refill'):
+                return {sid: row['unit']}
+    policy.refill = set()
+    return {}
+
+
+def replenish(policy, queues, *, image=None):
+    """Retain the pass report so a withdrawn offer and its replacement are both visible."""
+    policy.refill_offers = _offers(policy, queues, image)
+    return policy.refill_offers
+
+
+def replace(queues, image):
+    """Refill a wave withdrawn by local checks before a worker was reserved."""
+    policy = queues[0].policy
+    previous = getattr(policy, 'refill_offers', None)
+    budget = getattr(policy, 'emission_budget', None)
+    if (not previous or not budget or not budget.replacements or image is None
+            or getattr(policy.config, 'publication_pilot', False)
+            or getattr(getattr(policy, 'recompilations', None), 'pending', False)
+            or any(q.settling or auto.paused(q.view) for q in queues)):
+        return False
+    remaining = getattr(queues[0].view, 'automatic_remaining', None)
+    if remaining and remaining() <= 0:
+        return False
+    offers = _offers(policy, queues, image, set(previous.values()))
+    if not offers:
+        return False
+    # The replacement must go through the ordinary selection and emission
+    # checks, even when the previous wave consumed its position sweep.
+    budget.replacements -= 1
+    budget.probes = max(1, budget.probes)
+    previous.update(offers)
+    log('Replacing withdrawn offer with', *offers, flush=True)
+    return True
+
+
+def _offers(policy, queues, image, excluded=()):
     """Offer one unattempted sibling per stalled file as a last resort."""
     if (not getattr(policy, 'direct', None) or policy.scope is None or policy.owners is not None
             or any(q.eligible() for q in queues)):
@@ -164,20 +245,37 @@ def replenish(policy, queues):
     parked = {sid for q in queues for sid, job in q.state['finished'].items()
               if job.get('status') == 'parked' and q.rows[sid]['state'] != 'exact'
               and sid not in policy.covered}
+    # Keep parked dependencies from the entire population. Only independent
+    # queues can replace withdrawn offers, and each can be selected once.
+    if excluded:
+        queues = [q for q in queues if excluded.isdisjoint(q.plan['units'])]
+    from . import auto_predecessors
     candidates = defaultdict(list)
     for q in queues:
+        predecessors = auto_predecessors.demand(q)
         for item in q.plan['pilot']+q.plan['remainder']:
             if score := _candidate(policy, q, item, parked):
-                candidates[item['unit']].append(score)
-    policy.refill = {min(scores)[-1] for scores in candidates.values()}
-    offers = {}
-    for q in queues:
-        if not policy.refill.isdisjoint(q.rows):
-            q.refresh()
-            for row in q.ready:
-                if row['symbol'] in policy.refill:
-                    offers[row['symbol']] = row['unit']
+                # Preserve near-match and independence safeguards before breaking ties by file order.
+                weight = -predecessors.get(item['symbol'], 0)
+                candidates[item['unit']].append((*score[:3], weight, *score[3:]))
+    # A replacement has a single position sweep. Never authorize a second
+    # fallback on the strength of the first one's local check.
+    if excluded:
+        by_unit = {k: q for q in queues for k in q.plan['units']}
+        offers = _one(policy, [(min(scores), by_unit[key]) for key, scores in candidates.items()])
+    else:
+        policy.refill = {min(scores)[-1] for scores in candidates.values()}
+        offers = {}
+        for q in queues:
+            if not policy.refill.isdisjoint(q.rows):
+                q.refresh()
+                for row in q.ready:
+                    if row['symbol'] in policy.refill:
+                        offers[row['symbol']] = row['unit']
     if not offers:
         from . import auto_retained
-        return auto_retained.replenish(policy, queues)
-    return offers
+        offers = auto_retained.replenish(policy, queues, single=bool(excluded))
+    if not offers and image is not None:
+        from . import auto_guided
+        offers = auto_guided.replenish(policy, queues, image, single=bool(excluded))
+    return offers or _caller(policy, queues, parked)

@@ -91,7 +91,8 @@ def evidence(packet):
                 flags['assembly'] = True
             if section == 'Unverified decompiler observations':
                 flags['ghidra'] = True
-            if section in ('Reference', 'Unverified reference hint', 'Unverified reference body'):
+            if section in ('Reference', 'Unverified reference hint', 'Unverified reference body',
+                           'Measured current body from pinned reference'):
                 flags['reference'] = True
             if section == 'Declarations':
                 flags['types'] = True

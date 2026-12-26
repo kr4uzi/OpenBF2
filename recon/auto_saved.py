@@ -4,7 +4,7 @@ from dataclasses import dataclass
 from pathlib import PurePosixPath
 import re
 
-from . import auto, auto_plan, auto_repair
+from . import auto, auto_plan, auto_repair, auto_retries
 from .config import ReconError
 from .util import digest
 
@@ -60,7 +60,7 @@ def _dependencies(inputs, source, baseline, report):
     return observed
 
 
-def _read(view, plan, item, evidence, reference, *, pilot=None):
+def _read(view, plan, item, evidence, reference, *, pilot=None, guidance=False):
     key, sid = item['unit'], item['symbol']
     profile, source = plan['profile'], plan['units'][key]
     if ('type_retry' in evidence or not all(_HASH.fullmatch(evidence[k])
@@ -79,8 +79,14 @@ def _read(view, plan, item, evidence, reference, *, pilot=None):
     identity = record['identity']
     score = result['percentage']
     entry = plan['description']['units'][key]
+    description = digest((pilot or plan)['description'])
+    if not pilot and 'extension_retry' in plan and identity['description'] != description:
+        from . import auto_reindex
+        if not (prior := auto_reindex.original(view, plan, item, identity)):
+            return
+        description = digest(prior[1]['description'])
     if (digest([identity, inputs, baseline]) != evidence['context'] or identity['source'] != source
-            or identity['description'] != digest((pilot or plan)['description'])
+            or identity['description'] != description
             or identity['profile'] != old['fingerprint'] or identity['judge'] != old['judge_sha256']
             or any(old[k] != profile[k] for k in ('program', 'program_sha256', 'identity', 'kit', 'language'))
             or old['spec'] != plan.get('experiments', {}).get(key, profile['spec'])
@@ -95,7 +101,7 @@ def _read(view, plan, item, evidence, reference, *, pilot=None):
         if not missing and not _DECLARATION.search(' '.join(diagnostic.split())):
             return
     elif (result['state'] != 'different' or baseline['state'] != 'different'
-          or score <= baseline['percentage']):
+          or (not guidance and score <= baseline['percentage'])):
         return
     deps = _dependencies(inputs, source, baseline, result)
     return Saved(body, evidence, reference, inputs, deps, missing, score, result, pilot is not None)
@@ -108,7 +114,8 @@ def _attempts(view, plan, item, job):
     ref = (job.get('reference') or {}).get('evidence')
     if isinstance(ref, dict):
         options.append((ref, True))
-    # Keep one improvement per origin and one actionable failure per job.
+    # Keep distinct compiler outputs, including alternatives with different
+    # dependency sets. A spelling that produced the same object adds no replay.
     # The reports already bound the population. Never search the cache.
     measured = [(e, r) for e, r in options if e.get('state') == 'different'
                 and type(e.get('percentage')) in (int, float) and e['percentage'] > job['baseline_percentage']]
@@ -116,15 +123,18 @@ def _attempts(view, plan, item, job):
     seen = set()
     for evidence, reference in sorted(measured, key=lambda x: -x[0]['percentage']) + failed:
         kind = ('reference' if reference else 'worker') if evidence['state'] == 'different' else 'failure'
-        if kind in seen:
+        if sum(k[0] == kind for k in seen) >= (3 if kind == 'worker' else 1):
             continue
         try:
             candidate = _read(view, plan, item, evidence, reference)
         except _INVALID:
             continue
         if candidate:
-            seen.add(kind)
-            yield candidate
+            identity = (kind, candidate.report.get('object_sha256'),
+                        digest(candidate.dependencies))
+            if identity not in seen:
+                seen.add(identity)
+                yield candidate
 
 
 def _pinned(view, plan, item):
@@ -158,8 +168,7 @@ def candidates(view, plan, state, item):
     """Return unique checked alternatives for a fresh local build, strongest first."""
     sid = item['symbol']
     found = {}
-    retry = state.get('retried', {}).get(sid)
-    for job in (state['finished'].get(sid), retry.get('report') if isinstance(retry, dict) else None):
+    for job in auto_retries.reports(state, sid):
         try:
             for candidate in _attempts(view, plan, item, job):
                 found.setdefault(candidate.evidence['candidate'], candidate)

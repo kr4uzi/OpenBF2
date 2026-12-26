@@ -52,6 +52,24 @@ class Includes(unittest.TestCase):
         self.assertNotIn('src/Scene/Unused.h', inputs)
         self.assertNotIn('src/Scene/Private.h', inputs)
 
+    def test_header_scan_is_private_to_the_bytes_and_filters_each_request(self):
+        self.files['Item.h'] = b'class Item {}; void first(); void other(); // void hidden();\n'
+        graph = type_inventory.graph(self.files)
+
+        def direct(names=None):
+            return {header: found for _, header, found in
+                    retry._direct(self.path, self.files, graph, declarations=names)}
+
+        self.assertEqual(direct()['Item.h'], {'Item'})
+        first = direct({'first', 'hidden'})['Item.h']
+        self.assertEqual(first, {'Item', 'first'})
+        first.add('injected')
+        self.assertEqual(direct({'other'})['Item.h'], {'Item', 'other'})
+        self.files['Item.h'] = self.files['Item.h'].replace(b'Item', b'Next')
+        self.assertEqual(direct({'first'})['Item.h'], {'Next', 'first'})
+        graph['edges'][self.path].remove('Item.h')
+        self.assertNotIn('Item.h', direct({'first'}))
+
     def test_literal_closure_and_shifted_lines_are_replayed_without_changing_parent(self):
         draft, values = self.derive()
         self.assertEqual(draft['include_retry']['added'], ['<sstream>', '"../Item.h"'])

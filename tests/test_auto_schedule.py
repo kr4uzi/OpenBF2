@@ -233,6 +233,53 @@ class Schedule(unittest.TestCase):
             self.assertEqual(self.calls, ['3:11', '3:13'])
             self.assertEqual((result['dispatched'], result['continuation']['dispatched']), (1, 1))
 
+    def test_verified_repairs_do_not_starve_unrelated_workers(self):
+        self.config.publication_pilot = False
+        self.config.class_service = SimpleNamespace(start=lambda: self.fail('unexpected class worker'))
+        a = self.queue([('3:1', {}, [('3:11', 10)])])
+        b = self.queue([('3:2', {}, [('3:12', 20)])], pool=True)
+        catalog = dict(revision='pinned', parent='test', order=['3:2'], units={'3:2': dict(path='F2.cpp')}, summary={})
+        drafts = {'3:2': (b.plan, {})}
+        atomic_json(auto_discover.pool(self.config)/'catalog.json', catalog)
+        self.enterContext(patch.object(auto_discover, 'discover', return_value=(catalog, drafts, None)))
+        self.enterContext(patch.object(auto_promote, '_registered', return_value=a.plan['units'] | b.plan['units']))
+        self.enterContext(patch('recon.auto_ledger.index', return_value={}))
+        self.enterContext(patch('recon.auto_ledger.snapshot', return_value={}))
+        self.enterContext(patch.object(auto_discover, '_providers'))
+        self.enterContext(patch.object(auto_discover, '_family_replays',
+                                       side_effect=lambda *args: [dict(status='accepted', unit='3:2')]))
+        refill = self.enterContext(patch.object(auto_refill, 'replenish'))
+        for step in ('auto_emission', 'auto_stream_header', 'auto_permute'):
+            self.enterContext(patch('recon.' + step + '.run', return_value=[]))
+        local = auto_discover.run(self.config, 1, 2, continuation=True, production=True, before_workers=lambda: True)
+        self.assertTrue(local['local_only'])
+        self.job.assert_not_called()
+        result = auto_discover.run(self.config, 1, 2, continuation=True, production=True)
+        self.assertEqual(self.calls, ['3:11'])
+        self.assertEqual(result['continuation']['dispatched'], 1)
+        self.assertIn('production comparison', result['deferred']['3:12'])
+        refill.assert_not_called()
+
+    def test_private_repair_holds_shared_files_and_callers_across_refresh(self):
+        header = {'src/Shared.h': b'struct S {};'}
+        changed = self.queue([('3:1', header, [('3:11', 10)])], pool=True)
+        reader = self.queue([('3:2', header, [('3:12', 20)])], pool=True)
+        caller = self.queue([('3:3', {}, [('3:13', 30)])], pool=True)
+        other = self.queue([('3:4', {}, [('3:14', 40)])], pool=True)
+        self.policy.direct = {'3:13': {'3:19'}}
+        trial = dict(status='accepted', unit='3:1', members=['3:19'], headers=['src/Shared.h'])
+        queues = [changed, reader, caller, other]
+        self.assertTrue(schedule.hold_repairs(queues, [trial]))
+        for q in queues:
+            q.refresh()
+        self.assertEqual([q.eligible() for q in queues], [False, False, False, True])
+        with patch.object(auto, 'paused', return_value=True):
+            self.assertEqual(schedule.dispatch(queues, None, 2), (0, 'pause file'))
+        self.job.assert_not_called()
+        self.assertEqual(schedule.dispatch(queues, None, 2), (1, None))
+        self.assertEqual(self.calls, ['3:14'])
+        self.assertTrue(schedule.Queue(changed.view, changed.plan, changed.state, self.policy).eligible())
+
     def test_recompile_backlog_precedes_fresh_reservations(self):
         a = self.queue([('3:1', {}, [('3:11', 80)])])
         catalog = dict(revision='pinned', parent='test', order=[], units={}, summary={})
@@ -289,6 +336,20 @@ class Schedule(unittest.TestCase):
         self.assertLess(schedule.rank(first), schedule.rank(dict(first, remaining=2, headers=1)))
         self.assertEqual(schedule.dispatch([q], None, 1), (1, None))
         self.assertEqual(self.calls, ['3:11'])
+
+    def test_shared_bytes_precede_waiter_count_within_dependency_groups(self):
+        self.production('3:1', '3:2')
+        queue = self.queue([('3:1', {}, [('3:11', 19)]), ('3:2', {}, [('3:12', 37)])])
+        queue.view.issue_priority = {'3:11': 6, '3:12': 2}
+        queue.view.issue_bytes = {'3:11': 100, '3:12': 500}
+        for seed in (None, 42):
+            self.policy.random_seed = seed
+            queue.refresh()
+            larger, smaller = queue.ready
+            self.assertEqual((larger['symbol'], larger['issue_impact'], larger['issue_bytes']), ('3:12', 2, 500))
+            self.assertLess(schedule.rank(smaller), schedule.rank(dict(larger, issue_bytes=100)))
+        simpler = dict(smaller, sample=dict(smaller['sample'], group=0))
+        self.assertLess(schedule.rank(simpler), schedule.rank(larger))
 
     def test_independence_needs_complete_graph_and_every_proven_neighbour(self):
         leaf = dict(truncated=False, callees=0, unresolved=0, indirect=0, callers=0, ghidra=False)
@@ -433,6 +494,54 @@ class Schedule(unittest.TestCase):
         self.assertFalse(q.eligible())
         self.assertEqual(self.job.call_count, 2)
 
+    def test_new_callees_reopen_bounded_retries_with_stable_queues_after_interruptions(self):
+        from recon import auto_blockers, auto_retries
+        q = self.queue([('3:1', {}, [('3:11', 19)])])
+        sid = '3:11'
+        q.view.exact_callees = {sid: []}
+        q.view.issue_owners = {}
+        reservations = []
+        def reserve(plan, symbol, key):
+            reservations.append(key)
+            if len(reservations) == 2:
+                raise KeyboardInterrupt
+            return True
+        q.view.reserve_automatic_job = reserve
+
+        def worker(*_):
+            item = q.plan['remainder'][0]
+            inputs = auto_blockers.evidence(q.view, q.plan, item, q.rows[sid], {})
+            job = dict(attempts=1, tier='small', tokens=8, cost=1, unknown_token_runs=0, unknown_cost_runs=0)
+            return dict(symbol=sid, status='parked', runs=[job], worker_inputs=inputs)
+        q.state['finished'][sid] = worker()
+        atomic_json(q.root/'run.json', q.state)
+        self.job.side_effect = worker
+        for i in range(auto_retries.LIMIT + 1):
+            q.view.exact_callees[sid].append(dict(symbol=f'4:{i+1}', declaration='int f();'))
+            with patch('recon.auto_emission.held', return_value={sid: 0}):
+                q.refresh()
+                self.assertFalse(q.ready)
+                self.assertEqual(schedule.dispatch([q], None, 1), (0, None))
+            q.refresh()
+            if i == auto_retries.LIMIT:
+                self.assertFalse(q.eligible())
+                break
+            self.assertEqual(q.ready[0]['retry'], 'new exact direct callee declaration')
+            if i == 1:
+                with self.assertRaises(KeyboardInterrupt):
+                    schedule.dispatch([q], None, 1)
+                q = schedule.Queue(q.view, q.plan, auto.read(q.root/'run.json'), q.policy)
+                self.job.side_effect = [dict(status='budget', symbol=sid, reason='budget', runs=[])]
+                self.assertEqual(schedule.dispatch([q], None, 1), (0, 'budget'))
+                self.job.side_effect = worker
+                q = schedule.Queue(q.view, q.plan, auto.read(q.root/'run.json'), q.policy)
+            self.assertEqual(schedule.dispatch([q], None, 1), (1, None))
+            self.assertFalse(q.eligible())
+            self.assertEqual(auto.status(q.view)['remainder']['known_cost'], i+2)
+        self.assertEqual(len(set(reservations)), auto_retries.LIMIT)
+        self.assertEqual(reservations[1:4], [reservations[1]]*3)
+        self.assertEqual(len(list(auto_retries.reports(q.state, sid))), auto_retries.LIMIT+1)
+
     def test_provider_precedes_ordinary_cost_and_replay_precedes_provider(self):
         self.policy.providers = {'3:1': ['src/Consumer.cpp']}
         provider = self.queue([('3:1', {'src/H.h': b'h'}, [('3:10', 100)])], pool=True)
@@ -509,6 +618,18 @@ class Schedule(unittest.TestCase):
         self.assertFalse(q.eligible())
         self.assertEqual(q.state['finished']['3:11'], before['finished']['3:11'])
         self.assertNotIn('retried', q.state)
+
+    def test_replacing_a_withdrawn_offer_keeps_its_parked_dependencies(self):
+        from recon import auto_emission
+        q = self.stalled()
+        other = self.queue([('3:2', {}, [('3:21', 12)])], pool=True,
+                           finished={'3:21': dict(status='parked', runs=[])})
+        self.policy.emission_budget = auto_emission.Budget(probes=0)
+        self.policy.refill_offers = {'3:21': '3:2'}
+        self.policy.direct['3:14'] = {'3:21'}
+        self.assertTrue(auto_refill.replace([q, other], object()))
+        self.assertEqual(self.policy.refill_offers, {'3:21': '3:2', '3:13': '3:1'})
+        self.assertEqual([r['symbol'] for r in q.ready], ['3:13'])
 
     def test_sampled_refill_broadens_only_the_complexity_cutoff(self):
         q = self.stalled()
@@ -724,6 +845,70 @@ class Schedule(unittest.TestCase):
             self.assertIsNone(eligible())
         self.assertEqual(auto_refill.replenish(self.policy, [q]), {'3:13': '3:1'})
 
+    def parked_caller(self):
+        q = self.stalled()
+        q.state['finished']['3:11'] = dict(status='parked', symbol='3:11', runs=[])
+        atomic_json(q.root/'run.json', q.state)
+        q.refresh()
+        self.policy.direct.update({'3:13': {'3:11'}, '3:14': {'3:11'}})
+        for sid in ('3:13', '3:14'):
+            self.policy.graph[sid].update(callees=1, unresolved=1, indirect=1)
+            q.rows[sid]['percentage'] = 85
+        return q
+
+    def test_last_resort_caller_dispatches_once_and_leaves_parked_sibling_alone(self):
+        q = self.parked_caller()
+        before = auto.read(q.root/'run.json')
+        self.assertEqual(auto_refill.replenish(self.policy, [q]), {'3:14': '3:1'})
+        self.assertEqual(q.ready[0]['symbol'], '3:14')
+        self.assertFalse(q.ready[0]['independent'])
+        self.assertEqual(schedule.dispatch([q], None, 2), (1, None))
+        self.assertEqual(self.calls, ['3:14'])
+        self.assertEqual(q.state['finished']['3:11'], before['finished']['3:11'])
+        self.assertNotIn('retried', q.state)
+        self.assertFalse(auto_refill.replenish(self.policy, [q]))
+
+    def test_last_resort_caller_honours_content_owner_and_graph_constraints(self):
+        q = self.parked_caller()
+        self.policy.graph['3:13']['truncated'] = True
+        graph = self.policy.graph['3:14']
+        for field in (dict(truncated=True), dict(unresolved=2), dict(callees=2)):
+            with patch.dict(graph, field):
+                self.assertFalse(auto_refill.replenish(self.policy, [q]))
+        with patch.dict(q.rows['3:14'], percentage=70):
+            self.assertFalse(auto_refill.replenish(self.policy, [q]))
+        for kind in ('type', 'dependency', 'data', 'dispatch'):
+            with patch.dict(q.blockers['3:11'], kind=kind):
+                self.assertFalse(auto_refill.replenish(self.policy, [q]))
+        with patch.dict(q.state['finished']['3:11'], header_request='declaration needed'):
+            self.assertFalse(auto_refill.replenish(self.policy, [q]))
+        with patch.object(self.policy, 'owner', return_value=({}, 'header conflicts')):
+            self.assertFalse(auto_refill.replenish(self.policy, [q]))
+        self.assertEqual(q.deferred['3:14'], 'header conflicts')
+        self.assertFalse(self.policy.refill)
+
+    def test_short_caller_needs_resolved_sites_and_non_stalled_file(self):
+        q = self.parked_caller()
+        self.policy.graph['3:13']['truncated'] = True
+        self.policy.graph['3:14'].update(unresolved=0, indirect=0)
+        q.rows['3:14']['percentage'] = 25
+        with patch.object(auto_refill, '_low_yield', return_value=True):
+            self.assertFalse(auto_refill.replenish(self.policy, [q]))
+        q.refresh()
+        self.assertEqual(auto_refill.replenish(self.policy, [q]), {'3:14': '3:1'})
+
+    def test_ordinary_refill_precedes_a_caller_of_another_stalled_file(self):
+        q = self.parked_caller()
+        other = self.queue([('3:2', {}, [('3:23', 50)])], pool=True,
+                           finished={'3:23': dict(symbol='3:23', status='parked', runs=[])})
+        self.policy.direct['3:13'] = {'3:23'}
+        self.policy.direct['3:14'] = set()
+        self.assertEqual(auto_refill.replenish(self.policy, [q, other]), {'3:14': '3:1'})
+        self.policy.graph['3:14']['truncated'] = True
+        self.policy.refill.clear()
+        q.refresh()
+        self.assertEqual(auto_refill.replenish(self.policy, [q, other]), {'3:13': '3:1'})
+
     def test_refill_dispatches_short_body_once_and_preserves_earlier_attempts(self):
         q = self.stalled()
         self.policy.graph['3:13']['truncated'] = True
@@ -922,6 +1107,23 @@ class Schedule(unittest.TestCase):
         self.assertEqual(claims, {(digest(q.plan), '3:12')})
         self.assertEqual(set(q.state['finished']), {'3:11', '3:12', '3:21'})
         self.assertNotIn('retried', q.state)
+
+    def test_weak_yield_orders_existing_local_repairs_and_preserves_recovery(self):
+        self.production('3:1', '3:2', '3:3')
+        self.policy.providers = {'3:1': ['src/M.cpp', 'src/N.cpp'], '3:2': ['src/B.cpp']}
+        self.policy.weak_yields = {'3:1': 40, '3:2': 200}
+        measured = {k: self.queue([(k, {}, [(s, 2)])], pool=True)
+                    for k, s in [('3:1', '3:11'), ('3:2', '3:12')]}
+        self.assertLess(measured['3:2'].priority(), measured['3:1'].priority())
+        earlier = self.queue([('3:3', {}, [('3:13', 4)])], pool=True, batch=['3:13'])
+        self.assertLess(earlier.priority(), measured['3:2'].priority())
+        tasks = auto_discover._prerequisites(measured, self.policy)
+        self.assertEqual([task['unit'] for task in tasks], ['3:2', '3:1'])
+        with patch('recon.auto_repair.prerequisite', return_value=dict(status='rejected')) as attempt:
+            trials = auto_discover._repair(measured, tasks, object(), 1)
+        self.assertEqual(trials, [dict(unit='3:2', status='rejected')])
+        attempt.assert_called_once()
+        self.job.assert_not_called()
 
     def test_parked_provider_gets_a_declaration_trial_without_a_paid_job(self):
         self.production('3:1', '3:2')

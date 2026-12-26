@@ -1,11 +1,13 @@
 """Unit completeness from symbol evidence and compared allocated contributions."""
+from bisect import bisect_left, bisect_right
 from collections import Counter, defaultdict
 from copy import copy
+from itertools import accumulate
 import json
 import re
 import hashlib
 
-from .elf import Unusable
+from .elf import Unusable, keyed
 from .function import Judge, MAX_DATA_BYTES, MAX_FIELDS
 from .layout import derive, derive_objects
 from .linker import linker_sections, appended_symbols, localized_symbols, symbol_basis, report_appended
@@ -14,7 +16,7 @@ from .ownership import Ownership, identity, public, entry
 from .runtime import HANDLE, runtime_proof
 
 VERDICTS = ('exact', 'different', 'missing', 'extra', 'unverified', 'boundary')
-MAX_REPORT = 16*1024*1024
+MAX_REPORT = 64*1024*1024
 MAX_ROWS = 100000
 STARTUP = re.compile(r'(?:_GLOBAL_[.$_].*|(?:_Z\d+)?__static_initialization_and_destruction_.*|(?:_Z\d+)?__tcf_\d+.*|_?GLOBAL__sub_[ID]_.*)')
 TYPE_DATA = ('_ZTV', '_ZTI', '_ZTS', '_ZTT', '_ZTC')
@@ -26,9 +28,44 @@ def thread_local(section):
                                             for name in ('.tdata', '.tbss'))
 
 
+def _definitions(image):
+    """The symbols of defined() for every kind, for every kind and name and for every kind and section,
+    in table order."""
+    kinds, names, sections = defaultdict(list), defaultdict(list), defaultdict(list)
+    for s in image.symtab:
+        if s.name and (0 < s.section < len(image.sections) or s.section == 0xfff2):
+            kinds[s.kind].append(s)
+            names[s.kind, s.name].append(s)
+            sections[s.kind, s.section].append(s)
+    return tuple({key: tuple(symbols) for key, symbols in found.items()} for found in (kinds, names, sections))
+
+
 def defined(image, kind):
-    return [s for s in image.symtab if s.kind == kind and s.name and
-            (0 < s.section < len(image.sections) or s.section == 0xfff2)]
+    return list(keyed(image.lookup(_definitions)[0], kind))
+
+
+def defined_named(image, kind, name):
+    """The symbols of defined(image, kind) with this name, in the same order."""
+    return image.lookup(_definitions)[1].get((kind, name), ())
+
+
+def defined_in(image, kind, section):
+    """The symbols of defined(image, kind) in this section, in the same order."""
+    return image.lookup(_definitions)[2].get((kind, section), ())
+
+
+class _Runs:
+    """Half-open runs (start, end), asked whether one of them crosses a span."""
+
+    def __init__(self, runs):
+        runs = sorted(runs)
+        self.starts = [a for a, _ in runs]
+        self.reach = list(accumulate((b for _, b in runs), max))
+
+    def cross(self, lo, hi):
+        """Whether a run a, b has a < hi and b > lo: the largest end among the runs before hi passes lo."""
+        n = bisect_left(self.starts, hi)
+        return bool(n) and self.reach[n-1] > lo
 
 
 def span_gaps(start, end, ranges):
@@ -125,7 +162,7 @@ class Unit:
         for s in candidate.symtab:
             if s.binding != 1 or s.kind not in (1, 2) or not s.section:
                 continue
-            matches = [p for p in defined(program, s.kind) if p.name == s.name and p.binding in (1, 2)]
+            matches = [p for p in defined_named(program, s.kind, s.name) if p.binding in (1, 2)]
             if len(matches) == 1:
                 definitions.add(identity(matches[0]))
         self.claims = self.ownership.claim(self.key, definitions) if self.key else []
@@ -198,16 +235,16 @@ class Unit:
         if self.other:
             own = []
             for s in candidates:
-                matches = [p for p in defined(self.p, 2) if p.name == s.name and
+                matches = [p for p in defined_named(self.p, 2, s.name) if
                            (p.binding in (1, 2) or self.localized.get(s.index) is p if s.binding else
                             self.key is not None and p.scope == self.key)]
                 if len(matches) == 1 and matches[0] not in own:
                     own.append(matches[0])
         for original in own:
-            matches = [s for s in candidates if s.index not in used and s.name == original.name and
-                       (s.binding == 0) == (original.binding == 0)]
+            named = defined_named(self.o, 2, original.name)
+            matches = [s for s in named if s.index not in used and (s.binding == 0) == (original.binding == 0)]
             if not matches:
-                matches = [s for s in candidates if s.index not in used and s.name == original.name]
+                matches = [s for s in named if s.index not in used]
             if not matches and STARTUP.fullmatch(original.name):
                 left = sorted([s for s in own if family(s) == family(original)], key=lambda s: (s.section, s.value))
                 right = sorted([s for s in candidates if family(s) == family(original)], key=lambda s: (s.section, s.value))
@@ -226,18 +263,18 @@ class Unit:
             if s.index in used:
                 continue
             if s.binding != 2:
-                matches = [p for p in defined(self.p, 2) if p.name == s.name and p.binding != s.binding
+                matches = [p for p in defined_named(self.p, 2, s.name) if p.binding != s.binding
                            and (p.binding != 0 or p.scope == self.key)]
                 if len(matches) == 1:
                     self.pairs[s.index] = matches[0]
                     self.binding(s, matches[0], 'functions')
                     continue
-                exists = any(p.name == s.name and p.binding in (1, 2) for p in defined(self.p, 2))
+                exists = any(p.binding in (1, 2) for p in defined_named(self.p, 2, s.name))
                 self.add('functions', s.name, 'different' if exists else 'extra',
                          'misplaced function: claim is not an adjoining prefix, suffix or contiguous run' if exists else
                          'no program function for candidate definition')
                 continue
-            matches = [p for p in defined(self.p, 2) if p.name == s.name and p.binding in (1, 2)]
+            matches = [p for p in defined_named(self.p, 2, s.name) if p.binding in (1, 2)]
             if len(matches) != 1:
                 self.add('headers', s.name, 'unverified', 'no unique kept header copy')
                 continue
@@ -256,6 +293,11 @@ class Unit:
         self.judge.fields = self.judge.data_bytes = 0
         self.judge.candidate_function = None
 
+    def named_storage(self):
+        """The references of the last data comparison which the judge established by name, for its row."""
+        named = self.judge.result.get('by_name')
+        return dict(by_name=list(named)) if named else {}
+
     def charge(self):
         self.used_bytes += self.judge.data_bytes
         self.used_fields += self.judge.fields
@@ -265,10 +307,10 @@ class Unit:
     def resolve_object(self, s):
         if s.index in self.localized:
             return self.localized[s.index]
-        matches = [p for p in defined(self.p, 1) if p.name == s.name and
+        matches = [p for p in defined_named(self.p, 1, s.name) if
                    (p.binding == 0 and p.scope == self.key if s.binding == 0 else p.binding in (1, 2))]
         if not matches:
-            matches = [p for p in defined(self.p, 1) if p.name == s.name and
+            matches = [p for p in defined_named(self.p, 1, s.name) if
                        (p.binding != 0 or p.scope == self.key)]
         unique = {(p.section, p.value, p.size): p for p in matches}
         return next(iter(unique.values())) if len(unique) == 1 else None
@@ -280,7 +322,7 @@ class Unit:
             p = self.resolve_object(s)
             check = 'types' if s.name.startswith(TYPE_DATA) else 'bss' if s.section == 0xfff2 or self.o.section(s.section).kind == 8 else 'data'
             if p is None:
-                ambiguous = any(p.name == s.name and (p.binding == 0 and p.scope == self.key if s.binding == 0 else p.binding in (1, 2)) for p in defined(self.p, 1))
+                ambiguous = any((p.binding == 0 and p.scope == self.key if s.binding == 0 else p.binding in (1, 2)) for p in defined_named(self.p, 1, s.name))
                 state = 'unverified' if ambiguous or s.binding == 2 else 'extra'
                 self.add(check, s.name, state, 'no unique program object')
                 self.account(s)
@@ -314,7 +356,7 @@ class Unit:
             elif not self.other and s.binding != 2 and identity(p) not in self.owned:
                 self.add(check, s.name, 'different', 'misplaced object outside certain extent and adjoining gaps')
             state, reason = 'exact', ''
-            ranges = []
+            ranges, named = [], {}
             alignment = s.value if sec is None else min(max(1, sec.alignment), (s.value & -s.value) if s.value else max(1, sec.alignment))
             if (sec is not None and thread_local(sec)) or thread_local(ps):
                 state, reason = 'unverified', 'thread-local data layout is unsupported'
@@ -341,16 +383,17 @@ class Unit:
                 except Unusable as error:
                     state, reason = 'unverified', str(error)
                 self.charge()
-                ranges = self.judge.result['data_ranges']
+                ranges, named = self.judge.result['data_ranges'], self.named_storage()
             if foreign:
                 self.foreign_objects.add(s.index)
             self.kept_weak(s, p, state)
             if s.index in self.localized:
                 self.localized_comparisons[s.index] = dict(symbol=entry(p), state=state)
             if undecided and state != 'exact':
-                self.add(check, s.name, state, reason, header=True, size=s.size, data_ranges=ranges)
+                self.add(check, s.name, state, reason, header=True, size=s.size, data_ranges=ranges, **named)
                 state, reason = 'unverified', 'kept weak data differs with undecided ownership'
-            row = self.add(check, s.name, state, reason, header=foreign, size=s.size, alignment=alignment, data_ranges=ranges)
+            row = self.add(check, s.name, state, reason, header=foreign, size=s.size, alignment=alignment,
+                           data_ranges=ranges, **named)
             if s.index in self.localized:
                 self.localized_data_rows[s.index] = row
             self.account(s)
@@ -429,7 +472,7 @@ class Unit:
                 continue
             # A writable anonymous operand can be the only unresolved field;
             # every plain instruction byte and every other target must agree.
-            for rel in self.o.relocations.get(s.section, []):
+            for rel in self.o.relocations_at(s.section, s.value, s.value+s.size-3):
                 if not s.value <= rel.offset <= s.value+s.size-4 or rel.kind not in (1, 2):
                     continue
                 target = rel.symbol
@@ -460,9 +503,8 @@ class Unit:
                 target = self.pairs.get(rel.symbol.index)
                 addend = int.from_bytes(self.o.bytes(i, rel.offset, 4), 'little', signed=True)
                 if target is None and rel.symbol.kind == 3:
-                    matches = [self.pairs[f.index] for f in defined(self.o, 2)
-                               if f.section == rel.symbol.section and f.value == rel.symbol.value+addend
-                               and f.index in self.pairs]
+                    matches = [self.pairs[f.index] for f in defined_in(self.o, 2, rel.symbol.section)
+                               if f.value == rel.symbol.value+addend and f.index in self.pairs]
                     if len(matches) == 1:
                         target, addend = matches[0], 0
                 if target is None or rel.kind != 1:
@@ -489,7 +531,7 @@ class Unit:
                 continue
             if thread_local(s):
                 continue
-            anchors = sorted([x for x in defined(self.o, 1) if x.section == i and x.index in self.pairs],
+            anchors = sorted([x for x in defined_in(self.o, 1, i) if x.index in self.pairs],
                              key=lambda x: (x.value, x.index))
             foreign = bool(anchors) and all(x.index in self.foreign_objects for x in anchors)
             if anchors:
@@ -518,7 +560,7 @@ class Unit:
                 self.covered[i].append((0, s.size))
                 continue
             ps = self.p.section(pi)
-            if not self.other and not foreign and any(x.section == pi and x.scope and x.scope != self.key and identity(x) not in self.owned and identity(x) not in self.excluded and x.value < base+s.size and x.value+x.size > base for x in self.p.symtab if x.kind in (1, 2)):
+            if not self.other and not foreign and any(x.section == pi and x.scope and x.scope != self.key and identity(x) not in self.owned and identity(x) not in self.excluded and x.value < base+s.size and x.value+x.size > base for x in self.p.section_range(pi, base, base+s.size) if x.kind in (1, 2)):
                 self.add('data', s.name, 'unverified', 'contribution overlaps another file record', size=s.size)
                 self.data_bases[i] = (base, pi, 'unverified',
                                       'named object' if anchors else
@@ -556,6 +598,7 @@ class Unit:
             if tentative:
                 self.neighbour_sections.add(i)
                 details = dict(input_section=i, confirmation='neighbours required')
+            details.update(self.named_storage())
             self.add('data', s.name, 'unverified' if tentative else state,
                      'zero-initialized contribution has only one reference place' if tentative else reason,
                      size=s.size, extent='whole contribution', header=foreign, **details)
@@ -569,12 +612,37 @@ class Unit:
                 else:
                     self.judge.contributions[i] = previous
 
+    def referencing_places(self, sections):
+        """(function or object, its original, relocation, target offset) of every place which refers to one of
+        the sections, per section in the order of defined(o, 2)+defined(o, 1) and of the relocations; and the
+        error of the first place of a section whose bytes cannot be read, after which none of its places is
+        taken."""
+        places, unreadable = defaultdict(list), {}
+        for f in defined(self.o, 2)+defined(self.o, 1):
+            p = self.pairs.get(f.index)
+            if p is None:
+                continue
+            for rel in self.o.relocations_at(f.section, f.value, f.value+f.size-3):
+                i = rel.symbol.section
+                if (i not in sections or i in unreadable or rel.kind not in (1, 2)
+                        or not f.value <= rel.offset <= f.value+f.size-4):
+                    continue
+                try:
+                    a = int.from_bytes(self.o.bytes(f.section, rel.offset, 4), 'little', signed=True)
+                except Unusable as error:
+                    unreadable[i] = error
+                    continue
+                places[i].append((f, p, rel, rel.symbol.value+a+(4 if rel.kind == 2 else 0)))
+        return places, unreadable
+
     def mergeable(self):
-        for i, sec in enumerate(self.o.sections):
-            if not sec.flags & 2 or not sec.flags & 16 or not sec.size:
-                continue
-            if sec.kind == 8 or sec.flags & 32 and sec.entry != 1:
-                continue
+        sections = [(i, sec) for i, sec in enumerate(self.o.sections)
+                    if sec.flags & 2 and sec.flags & 16 and sec.size
+                    and not (sec.kind == 8 or sec.flags & 32 and sec.entry != 1)]
+        if not sections:
+            return
+        places, unreadable = self.referencing_places({i for i, _ in sections})
+        for i, sec in sections:
             entries, pos = [], 0
             while pos < sec.size:
                 if sec.flags & 32:
@@ -587,43 +655,46 @@ class Unit:
                     size = sec.entry
                 entries.append((pos, pos+size))
                 pos += size
-            for start, end in entries:
+            # The entries are adjoining spans from 0, so a target offset lies in at most one of them.
+            starts = [start for start, _ in entries]
+            visits = defaultdict(list)
+            for place in places[i]:
+                n = bisect_right(starts, place[3])-1
+                if n >= 0 and place[3] < entries[n][1]:
+                    visits[n].append(place)
+            for n, (start, end) in enumerate(entries):
                 found, failed, unresolved = False, False, False
                 foreign_only = True
                 locations = set()
+                named = []
                 # All referencing places must land on this same entry, including
                 # interior offsets; one equal use cannot conceal a redirected use.
-                for f in defined(self.o, 2)+defined(self.o, 1):
-                    p = self.pairs.get(f.index)
-                    if p is None:
+                for f, p, rel, offset in visits[n]:
+                    found = True
+                    foreign_only &= f.index in self.foreign or f.index in self.foreign_objects
+                    self.reset_data()
+                    if rel.offset-f.value+4 > p.size:
+                        failed = True
                         continue
-                    for rel in self.o.relocations.get(f.section, []):
-                        if rel.symbol.section != i or rel.kind not in (1, 2) or not f.value <= rel.offset <= f.value+f.size-4:
-                            continue
-                        a = int.from_bytes(self.o.bytes(f.section, rel.offset, 4), 'little', signed=True)
-                        offset = rel.symbol.value+a+(4 if rel.kind == 2 else 0)
-                        if not start <= offset < end:
-                            continue
-                        found = True
-                        foreign_only &= f.index in self.foreign or f.index in self.foreign_objects
-                        self.reset_data()
-                        if rel.offset-f.value+4 > p.size:
-                            failed = True
-                            continue
-                        try:
-                            old = self.p.bytes(p.section, p.value-self.p.section(p.section).address+rel.offset-f.value, 4)
-                            place = p.value+rel.offset-f.value
-                            field = self.judge.field(rel, f.section, old, place, (), 0)
-                            target = (int.from_bytes(old, 'little')+(place+4 if rel.kind == 2 else 0)) & 0xffffffff
-                            locations.add(target-(offset-start))
-                        except Unusable:
-                            unresolved = True
-                            continue
-                        failed |= field['state'] == 'different'
-                        unresolved |= field['state'] != 'equal'
-                        self.charge()
+                    try:
+                        old = self.p.bytes(p.section, p.value-self.p.section(p.section).address+rel.offset-f.value, 4)
+                        place = p.value+rel.offset-f.value
+                        field = self.judge.field(rel, f.section, old, place, (), 0)
+                        target = (int.from_bytes(old, 'little')+(place+4 if rel.kind == 2 else 0)) & 0xffffffff
+                        locations.add(target-(offset-start))
+                    except Unusable:
+                        unresolved = True
+                        continue
+                    failed |= field['state'] == 'different'
+                    unresolved |= field['state'] != 'equal'
+                    named += self.named_storage().get('by_name', [])
+                    self.charge()
+                if i in unreadable:
+                    # Every entry reads every place; the first entry meets the unreadable one first.
+                    raise unreadable[i]
                 state = 'different' if failed else 'unverified' if unresolved or not found else 'exact'
-                self.add('rodata', sec.name+f'+0x{start:x}', state, '' if found else 'mergeable entry has no verified referencing place', size=end-start, header=found and foreign_only)
+                self.add('rodata', sec.name+f'+0x{start:x}', state, '' if found else 'mergeable entry has no verified referencing place', size=end-start, header=found and foreign_only,
+                         **(dict(by_name=named) if named else {}))
                 self.covered[i].append((start, end))
                 if state == 'exact':
                     for address in sorted(locations):
@@ -652,8 +723,8 @@ class Unit:
                 addend = int.from_bytes(self.o.bytes(i, pos, 4), 'little', signed=True)
                 target = self.pairs.get(rel.symbol.index)
                 if target is None and rel.symbol.kind == 3:
-                    matches = [self.pairs[f.index] for f in defined(self.o, 2)
-                               if f.section == rel.symbol.section and f.value == rel.symbol.value+addend and f.index in self.pairs]
+                    matches = [self.pairs[f.index] for f in defined_in(self.o, 2, rel.symbol.section)
+                               if f.value == rel.symbol.value+addend and f.index in self.pairs]
                     if len({(s.section, s.value) for s in matches}) == 1:
                         target = matches[0]
                         addend = 0
@@ -673,7 +744,7 @@ class Unit:
 
     def record_contribution(self, i, pi, base, size, basis, state, *, offset=0, sharing=''):
         sec = self.o.section(i)
-        symbols = [s for s in defined(self.o, 1)+defined(self.o, 2) if s.section == i]
+        symbols = [*defined_in(self.o, 1, i), *defined_in(self.o, 2, i)]
         shared = sorted([list(identity(self.pairs[s.index])) for s in symbols
                          if s.index in self.pairs])
         if not sharing and symbols and all(s.binding == 2 and s.index in self.pairs and
@@ -699,7 +770,7 @@ class Unit:
                 continue
             if not sec.flags & 4 or thread_local(sec):
                 continue
-            anchors = [s for s in defined(self.o, 2) if s.section == i and s.index in self.pairs]
+            anchors = [s for s in defined_in(self.o, 2, i) if s.index in self.pairs]
             locations = {(self.pairs[s.index].section, self.pairs[s.index].value-s.value) for s in anchors}
             if len(locations) != 1:
                 self.add('coverage', sec.name, 'unverified', 'code contribution has no unique base')
@@ -749,9 +820,10 @@ class Unit:
                     continue
                 start = min(r['address'] for r in rows)
                 end = max(r['address']+r['size'] for r in rows)
-                foreign = [(r['address'], r['address']+r['size']) for r in self.layout if r['section'] == name and self.owner(r) != self.key]
+                foreign = _Runs((r['address'], r['address']+r['size']) for r in self.layout
+                                if r['section'] == name and self.owner(r) != self.key)
                 for lo, hi in span_gaps(start, end, self.program_covered[sec]):
-                    if any(a < hi and b > lo for a, b in foreign):
+                    if foreign.cross(lo, hi):
                         self.add('coverage', name+f'+0x{lo-ps.address:x}', 'unverified', 'unit code extent crosses another or undecided function', size=hi-lo)
                     else:
                         state = 'exact' if filler_only(self.p.bytes(sec, lo-ps.address, hi-lo)) else 'unverified'

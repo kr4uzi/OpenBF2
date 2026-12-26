@@ -13,6 +13,7 @@ import tomllib
 from unittest.mock import patch
 
 from recon import journal, toolchains
+from recon import programs
 from recon.config import Config, ReconError
 from recon.identify import ELFFile
 from recon.packages import unpack_deb
@@ -199,7 +200,7 @@ class IndexTests(RootCase):
         journal.generated(self.root, 'targets/conflict', b'owned')
         git(self.root, 'add', 'targets'); git(self.root, 'commit', '-qm', 'owned')
         oid = git(self.root, 'rev-parse', 'HEAD:targets/conflict')
-        subprocess.run(['git', '-C', str(self.root), 'update-index', '--index-info'],
+        subprocess.run([programs.path('git'), '-C', str(self.root), 'update-index', '--index-info'],
                        input=f'0 {"0"*40}\ttargets/conflict\n100644 {oid} 1\ttargets/conflict\n100644 {oid} 2\ttargets/conflict\n',
                        text=True, check=True)
         (self.root/'targets/conflict').unlink()

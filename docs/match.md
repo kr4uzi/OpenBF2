@@ -88,7 +88,7 @@ The relocation row records the addend, a reason and a `copy` object containing
 the two symbol identities, copy location and extent, relocation index, library
 and version evidence. A suffix alone cannot resolve a reference. This checks
 the imported object's identity only. Its runtime contents remain external.
-Ordinary uninitialized objects still require unit verification.
+Other uninitialized objects follow the rules for uninitialised data below.
 
 Section-symbol targets establish identity before comparing content:
 
@@ -132,12 +132,50 @@ end of the field before applying these rules (the ia-32 relative operand bias).
 This preserves negative REL addends without instruction decoding.
 
 Uninitialised sections and COMMON symbols provide only a candidate symbol/range
-size and alignment. Any such reference carries `data: unverified` and cannot be
-function-exact without unit verification. A percentage of 100 alone is never an
-exact verdict. Named initialized data references prove the symbol target, not
-the object's contents. Section-relative data additionally checks the referenced
-range. Anonymous content checks do not establish whole-unit layout, order or
-ownership.
+size and alignment. A reference to them, or to a name whose program symbol at
+the target lies in an uninitialised section, carries `data: unverified` and
+cannot be function-exact without unit verification, with one exception.
+
+A reference to a name which the candidate leaves undefined (section index 0) is
+established by its name, because the candidate object provides no storage for it
+and no comparison of the object could verify any. In an executable such a
+reference binds to the one global or weak definition of its name. All of the
+following must hold:
+
+- The program is an executable (`ET_EXEC`).
+- The candidate symbol is undefined, global or weak, default-visible, of object
+  or unspecified type, with value zero and a size of zero or the program
+  object's size. It is the sole nonlocal candidate symbol of its name, and the
+  name holds no `@`.
+- The program has exactly one global or weak symbol of that name. It is a
+  default-visible object or unspecified symbol in an uninitialised, not
+  thread-local section, and the linked field equals its address plus the
+  candidate addend.
+- The addend lies inside the object or one past its end (from zero to the
+  object size), counted from the end of the field for `R_386_PC32`, as for
+  section-relative targets.
+- No dynamic relocation writes into the object or the field. A copy of a library
+  object is storage of the dynamic linker; only the copy rules above establish
+  it.
+
+The name and the operand are then the whole proof, as for initialized data and
+calls. This establishes the reference, not which file defines the storage, and
+not the storage's contents or layout. If the candidate's own original file
+defines the object and the candidate leaves it out, the function is still exact;
+the unit check reports the object as `missing` only where layout evidence assigns
+it to the unit, as for an initialized object which the candidate leaves out.
+Each such reference is listed in `by_name` with its name, relocation kind,
+original place, symbol address, addend, symbol size and output section, and adds
+no data range: in the function result, and in the unit check's data rows when a
+data comparison establishes it. Objects which the candidate defines in an
+uninitialised section or as COMMON, names which fail any condition above, names
+which the program holds only as local symbols and section-relative targets in
+uninitialised sections keep their rules.
+
+A percentage of 100 alone is never an exact verdict. Named initialized data
+references prove the symbol target, not the object's contents. Section-relative
+data additionally checks the referenced range. Anonymous content checks do not
+establish whole-unit layout, order or ownership.
 
 For calibration, `ProbeJudge` retries an otherwise unverified function when it
 needs data evidence. It runs the unit checks once per candidate and uses only
@@ -152,8 +190,8 @@ their own checks.
 
 `unverified` means that no concrete difference was found but some target or data
 could not be established: missing/ambiguous local scope, anonymous code or writable
-data identity, cyclic or overly deep data references, and uninitialised/COMMON data remain in
-this category. Such fields are reported as `unresolved`. A proven byte or target
+data identity, cyclic or overly deep data references, and uninitialised/COMMON data which no
+name establishes remain in this category. Such fields are reported as `unresolved`. A proven byte or target
 difference still yields `different` when another field is unresolved. Ambiguous
 function selection and unknown object extents are `unusable`, never `exact`.
 
@@ -391,7 +429,8 @@ The checks are:
    location from references and no overlap with another
    record. Once all of it compares, function references into it must land at the
    same distance. Only that established identity resolves anonymous writable
-   references; named BSS/COMMON references are resolved by their verified objects.
+   references; named BSS/COMMON references are resolved by their verified objects,
+   and undefined names by the name rule of the function judge.
    Bytes before and after the established contribution are outside the unit's
    coverage. They cannot by themselves make a unit unverified; the joint boundary
    check settles them from the neighbouring contributions' program addresses.

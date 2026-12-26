@@ -7,7 +7,7 @@ from unittest.mock import patch
 from match.pe import PE
 from match_fixtures import u32
 from recon.retail_event import Cursor
-import stream_debug_sites as debug
+from recon import stream_debug_sites as debug
 from test_retail_event import windows_fixture
 from test_retail_stream_interface import fixture
 

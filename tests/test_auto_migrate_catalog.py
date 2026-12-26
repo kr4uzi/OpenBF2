@@ -1,11 +1,12 @@
 """Migration must reproduce the original choices from untrimmed discovery drafts."""
 from pathlib import Path
+import shutil
 import tempfile
 from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 
-from recon import auto, auto_discover, auto_fragments, auto_migrate_catalog as catalog
+from recon import auto, auto_dependency_retry, auto_discover, auto_fragments, auto_migrate_catalog as catalog
 from recon.config import ReconError
 from recon.util import atomic_json, digest
 
@@ -125,3 +126,30 @@ class CatalogMigration(unittest.TestCase):
         atomic_json(target/'blocked.json', blocked)
         changes = self.migrate()
         self.assertEqual(auto.read(target/'blocked.json'), dict(blocked, plan=changes[self.name]['after']))
+
+    def test_dependency_chain_rebinds_only_after_each_failed_predecessor(self):
+        # The existing selected include fixture has a checkpoint. Start a
+        # separate dependency chain at the failed original in this test.
+        names = [self.key+s for s in auto_dependency_retry.SUFFIXES]
+        for folder in (self.old, self.new):
+            shutil.rmtree(self.retry(folder))
+        for i, name in enumerate(names):
+            old_parent = self.base(self.old).with_name(names[i-1]) if i else self.base(self.old)
+            record = dict(stage=i+1, parent=old_parent.name, plan=digest(auto.read(old_parent/'plan.json')),
+                          failure=digest(auto.read(old_parent/'blocked.json')), additions=[])
+            for folder in (self.old, self.new):
+                plan = dict(auto.read(self.base(folder)/'plan.json'), dependency_retry=record)
+                child = self.base(folder).with_name(name)
+                atomic_json(child/'plan.json', plan)
+                atomic_json(child/'blocked.json', dict(status='blocked', plan=digest(plan), reason='error '+str(i)))
+        with patch.object(auto_discover, 'refresh'):
+            changes = catalog.migrate(self.config, self.old, self.new)
+        self.assertEqual(list(changes), names)
+        parent = self.base(self.new)
+        for name in names:
+            folder = parent.with_name(name)
+            receipt = auto.read(folder/'plan.json')['dependency_retry']
+            self.assertEqual(receipt['parent'], parent.name)
+            self.assertEqual(receipt['plan'], digest(auto.read(parent/'plan.json')))
+            self.assertEqual(receipt['failure'], digest(auto.read(parent/'blocked.json')))
+            parent = folder

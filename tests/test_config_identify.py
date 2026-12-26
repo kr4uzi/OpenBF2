@@ -54,6 +54,10 @@ class ConfigTests(RootCase):
                          ('[run]\nparallel_jobs=13','run.parallel_jobs'),('[run]\nparallel_jobs=0','run.parallel_jobs'),
                          ('[run]\njobs_per_pass=25','run.jobs_per_pass'),('[run]\njobs_per_pass=0','run.jobs_per_pass'),
                          ('[run]\nnear_match_attempts=9','run.near_match_attempts'),
+                         ('[run]\nbulk_floor_percent=101','run.bulk_floor_percent'),('[run]\nbulk_floor_percent=1.5','run.bulk_floor_percent'),
+                         ('[run]\nbulk_least_value=-1','run.bulk_least_value'),('[run]\nbulk_least_value="1"','run.bulk_least_value'),
+                         ('[run]\nbulk_explore_percent=101','run.bulk_explore_percent'),
+                         ('[run]\nbulk_explore_percent=1.5','run.bulk_explore_percent'),
                          ('[run]\nworkers_first=1','run.workers_first'),
                          ('[run]\nclass_jobs=1','run.class_jobs'),('[run]\nclass_budget=-1','run.class_budget'),
                          ('[run]\nrandom_seed=true','run.random_seed'),('[run]\nrandom_seed=-1','run.random_seed'),
@@ -68,6 +72,9 @@ class ConfigTests(RootCase):
             with self.subTest(key=key):
                 (self.root/'recon.local.toml').write_text(body)
                 with self.assertRaisesRegex(ReconError,key):Config(self.root)
+        # The floor of the bulk stage is no longer used, but a local file which still sets it stays valid.
+        (self.root/'recon.local.toml').write_text('[run]\nbulk_floor_percent=40')
+        self.assertEqual(Config(self.root).data['run']['bulk_floor_percent'],40)
         (self.root/'recon.local.toml').write_text('run=4')
         with self.assertRaisesRegex(ReconError,'run'):Config(self.root)
 

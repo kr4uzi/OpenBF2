@@ -130,7 +130,7 @@ def _call(config, payload):
     # cannot run this workload. Reuse the existing local proof runner.
     if not remote.enabled(config):
         raise ReconError('configured build host required')
-    host = config.local['build_host']
+    host = remote.hosts(config)[0]
     script = '\n'.join(['import sys, json, re', 'from pathlib import Path', 'from recon import toolchains',
                         f'KIT={KIT!r}', f'ROOTFS={ROOTFS!r}', inspect.getsource(compile_command),
                         inspect.getsource(local_identity), inspect.getsource(_serve),

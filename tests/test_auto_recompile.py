@@ -167,3 +167,177 @@ class RecompileTests(unittest.TestCase):
         self.candidate.inputs[self.header] = sha(b'new')
         replay.seed(self.unit, self.queue().state)
         self.assertFalse(hasattr(self.unit, 'prior_body'))
+
+    def test_only_a_new_header_and_better_current_replay_reopen_a_second_paid_retry(self):
+        from recon import auto_blockers
+        self.measure.return_value['3:2']['percentage'] = 95
+        self.sweep()
+        q = self.queue()
+        sid = self.item['symbol']
+        row = dict(q.rows[sid], judge_state='different')
+        current = auto_blockers.evidence(self.view, self.plan, self.item, row, {})
+        latest = q.state['finished'][sid]
+        previous = q.state['retried'][sid]
+        previous.update(reason='changed compiler-observed headers')
+        latest.update(strongest=dict(percentage=92), worker_inputs=dict(current, headers='1'*64))
+        previous['report'].update(strongest=dict(percentage=83), worker_inputs=dict(current, headers='2'*64))
+        args = (self.view, self.plan, self.item, row, q.state, {})
+        self.assertIn('improved saved body', auto_blockers.retry(*args))
+        trial, = q.state['type_trials'].values()
+        for owner, changes in [(latest, dict(worker_inputs=current)),
+                               (previous['report'], dict(worker_inputs=current)),
+                               (previous['report'], dict(strongest=dict(percentage=95))),
+                               (trial, dict(preserved=False)), (trial, dict(percentage=92)),
+                               (trial, dict(candidate=sha(b'unrelated'))),
+                               (row, dict(source_sha256=sha(b'stale'))),
+                               (row, dict(regressions=['lost prior function']))]:
+            with self.subTest(changes=changes), patch.dict(owner, changes):
+                self.assertIsNone(auto_blockers.retry(*args))
+        q.state['type_trials'] = {}
+        self.assertIsNone(auto_blockers.retry(*args))
+        self.reserve.assert_not_called()
+
+    def file_queue(self, *, measured=26):
+        """Install two editable peers alongside a parked candidate and measure it once."""
+        self.view.attribution_run = 'run'
+        self.view.attribution_pass = 4
+        self.plan['remainder'].append(dict(self.item, symbol='3:4', prototype='h()'))
+        slots = {i['symbol']: 'slot_'+i['symbol'].replace(':', '_') for i in self.plan['remainder']}
+        self.plan['description'] = {'units': {'3:1': dict(bodies=slots)}}
+        source = b'\n'.join(f'int {n}() /* recon:slot_3_{i} */ {{ return {i}; }} /* end:slot_3_{i} */'.encode()
+                            for i, n in enumerate('fgh', 2))
+        source = source.replace(b'return 2;', b'return 1;')
+        atomic_bytes(self.folder/'current'/self.source, source)
+        self.rows['3:3'] = dict(self.rows['3:2'], state='unverified')
+        self.rows['3:4'] = dict(self.rows['3:3'])
+        self.state['files'][self.source] = sha(source)
+        self.candidate.inputs[self.source] = sha(source)
+        self.unit.inputs = self.state['files']
+        for row in self.rows.values():
+            row['source_sha256'] = sha(source)
+            row['dependencies']['/checkout/'+self.source]['sha256'] = sha(source)
+        base = dict(plan=digest(self.plan), results=self.rows)
+        self.state.update(baseline=digest(base), snapshot=digest(base))
+        atomic_json(self.folder/'plan.json', self.plan)
+        atomic_json(self.folder/'baseline.json', base)
+        atomic_json(self.folder/'checks'/(digest(base)+'.json'), base)
+        self.save()
+        self.measure.return_value = deepcopy(self.rows)
+        self.measure.return_value['3:2']['percentage'] = measured
+        self.sweep()
+        return self.queue()
+
+    def edit(self, q, replay_pass, index, *, header=False, declaration=False):
+        item = self.plan['remainder'][index-2]
+        replay_pass.capture([(q, q.rows, ('batch', [item]), 1)])
+        file = self.folder/'current'/self.source
+        text = file.read_bytes().replace(f'return {index};'.encode(), b'return 42;')
+        if declaration:
+            text = b'int helper();\n'+text
+        atomic_bytes(file, text)
+        if header:
+            atomic_bytes(self.folder/'current'/self.header, b'newest')
+        q.state['files'] = comparison.source_inputs(self.folder/'current')
+        self.unit.inputs = q.state['files']
+        rows = deepcopy(q.rows)
+        rows[item['symbol']].update(state='exact', percentage=100)
+        for row in rows.values():
+            row['source_sha256'] = sha(text)
+            for name in (self.source, self.header):
+                row['dependencies']['/checkout/'+name]['sha256'] = q.state['files'][name]
+        data = dict(plan=digest(self.plan), results=rows)
+        stamp = q.state['snapshot'] = digest(data)
+        atomic_json(self.folder/'checks'/(stamp+'.json'), data)
+        atomic_json(self.folder/'run.json', q.state)
+        q.refresh()
+        self.measure.return_value = deepcopy(rows)
+        replay_pass.run([q], self.image)
+
+    def test_sibling_edits_collapse_to_latest_and_flush_before_idle(self):
+        q = self.file_queue()
+        first = replay.Replays(1, self.view)
+        self.edit(q, first, 3)
+        self.assertEqual(first.summary(), dict(attempted=0, accepted=0, pending=False, deferred=1))
+        self.view.attribution_pass += 1
+        second = replay.Replays(1, self.view)
+        second.run([q], self.image)
+        self.edit(q, second, 4)
+        self.assertEqual(self.measure.call_count, 1)
+        self.assertEqual(len(q.state['type_trials']), 1)
+        key = next(replay._pending(q))[0][-1]
+        second.flush([q], self.image)
+        self.assertFalse(second.deferred)
+        self.assertIn(key, q.state['type_trials'])
+        self.assertEqual(self.measure.call_count, 2)
+        self.assertEqual(self.measure.call_args.args[4], self.plan['remainder'])
+        self.assertFalse(list(replay._pending(q)))
+        self.reserve.assert_not_called()
+
+    def test_deadline_cannot_be_renewed_by_another_sibling(self):
+        q = self.file_queue()
+        self.edit(q, replay.Replays(1, self.view), 3)
+        self.view.attribution_pass += 1
+        self.edit(q, replay.Replays(1, self.view), 4)
+        self.view.attribution_pass += 1
+        replay.Replays(1, self.view).run([q], self.image)
+        self.assertEqual(self.measure.call_count, 2)
+        self.assertFalse(list(replay._pending(q)))
+
+    def test_new_header_is_immediate_even_after_a_sibling_edit(self):
+        q = self.file_queue()
+        current = replay.Replays(1, self.view)
+        self.edit(q, current, 3)
+        self.assertTrue(current.deferred)
+        self.edit(q, current, 4, header=True)
+        self.assertFalse(current.deferred)
+        self.assertEqual(self.measure.call_count, 2)
+
+    def test_declaration_change_is_immediate(self):
+        q = self.file_queue()
+        self.edit(q, replay.Replays(1, self.view), 3, declaration=True)
+        self.assertEqual(self.measure.call_count, 2)
+
+    def test_close_replay_is_immediate(self):
+        q = self.file_queue(measured=90)
+        self.edit(q, replay.Replays(1, self.view), 3)
+        self.assertEqual(self.measure.call_count, 2)
+
+    def test_new_candidate_skips_hold(self):
+        q = self.file_queue()
+        self.candidate.body = b'{ return 3; }'
+        self.candidate.evidence['candidate'] = sha(self.candidate.body)
+        self.edit(q, replay.Replays(1, self.view), 3)
+        self.assertEqual(self.measure.call_count, 2)
+
+    def test_budget_and_restart_do_not_consume_deferred_work(self):
+        q = self.file_queue()
+        current = replay.Replays(0, self.view)
+        self.edit(q, current, 3)
+        current.flush([q], self.image)
+        self.assertTrue(current.pending)
+        self.assertEqual(self.measure.call_count, 1)
+        del self.view._sibling_replays
+        replay.Replays(1, self.view).run([q], self.image)
+        self.assertEqual(self.measure.call_count, 2)
+
+    def test_refill_cannot_reserve_a_worker_before_held_replay(self):
+        q = self.file_queue()
+        current = self.policy.recompilations = replay.Replays(0, self.view)
+        self.edit(q, current, 3)
+        q.ready = [dict(self.item, retry='fresh evidence', unresolved=0, calls=0, headers=0)]
+        self.assertEqual(auto_schedule.dispatch([q], self.image, 1), (0, None))
+        self.assertTrue(current.pending)
+        self.reserve.assert_not_called()
+
+    def test_coalesced_replay_must_reproduce_a_win_before_acceptance(self):
+        q = self.file_queue()
+        current = replay.Replays(1, self.view)
+        self.edit(q, current, 3)
+        original = (self.folder/'current'/self.source).read_bytes()
+        self.unit.body = lambda body: original.replace(b'{ return 1; }', body)
+        self.measure.return_value['3:2'].update(state='exact', percentage=100)
+        current.flush([q], self.image)
+        self.assertEqual(self.measure.call_count, 3)
+        self.assertEqual(current.summary()['accepted'], 1)
+        self.assertEqual(self.queue().rows['3:2']['state'], 'exact')
+        self.reserve.assert_not_called()

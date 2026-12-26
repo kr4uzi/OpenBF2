@@ -21,6 +21,30 @@ def _baseline(record, profile, row):
     return old.keys()-ignored == row.keys()-ignored and all(old[k] == row[k] for k in old.keys()-ignored)
 
 
+def _prior_context(view, plan, state, item, row, record):
+    """Only added slot comments may differ from the worker's actual compiler inputs."""
+    from . import auto_reindex
+    prior = auto_reindex.original(view, plan, item, record['identity'])
+    if not prior:
+        return False
+    _, old, before = prior
+    key = item['unit']
+    source = old['units'][key]
+    original = before['files'][source]
+    if before['files'] != record['inputs'] or state['files'] != before['files'] | {source: row['source_sha256']}:
+        return False
+    data = (auto_plan.folder(view)/'current'/source).read_bytes()
+    if sha256(auto_reindex.strip_extra(data, plan, key)).hexdigest() != original:
+        return False
+    deps = dict(row['dependencies'])
+    path = '/checkout/'+source
+    if path in deps:
+        if deps[path] != dict(path=path, sha256=row['source_sha256']):
+            return False
+        deps[path] = dict(path=path, sha256=original)
+    return _baseline(record, plan['profile'], dict(row, source_sha256=original, dependencies=deps))
+
+
 def _read(view, plan, state, item, row, job):
     """Old scores guide selection only. Never transfer a result to the current judge."""
     sid, key = item['symbol'], item['unit']
@@ -45,14 +69,16 @@ def _read(view, plan, state, item, row, job):
     identity = record['identity']
     # A checker upgrade may change the profile fingerprint. Retain the source
     # only if the original, compiler inputs and baseline observation agree.
-    if (identity['source'] != source or identity['description'] != digest(plan['description'])
-            or record['inputs'] != state['files'] or not _baseline(record, plan['profile'], row)
+    prior = identity['description'] != digest(plan['description'])
+    if (identity['source'] != source
+            or prior and not _prior_context(view, plan, state, item, row, record)
+            or not prior and (record['inputs'] != state['files'] or not _baseline(record, plan['profile'], row))
             or any(record['profile'][k] != plan['profile'][k] for k in ('kit', 'language', 'spec'))
             or result['percentage'] != score or not result['diagnostics'].startswith('Original ')
             or re.search(rb'\bvolatile\b', body)
             or comparison.source_inputs(auto_plan.folder(view)/'current') != state['files']):
         return
-    return body, result
+    return body, result, prior
 
 
 def eligible(q, item):
@@ -68,14 +94,18 @@ def seed(unit, state, previous):
     result = _read(unit.config, unit.plan, state, unit.item, unit.before, previous)
     if not result or hasattr(unit, 'prior_body'):
         raise ReconError('changed retained worker inputs')
-    body, measured = result
-    if sha256(unit.body(body)).hexdigest() != measured['source_sha256']:
+    body, measured, prior = result
+    data = unit.body(body)
+    if prior:
+        from . import auto_reindex
+        data = auto_reindex.strip_extra(data, unit.plan, unit.item['unit'])
+    if sha256(data).hexdigest() != measured['source_sha256']:
         raise ReconError('changed retained worker source')
     best = previous['strongest']
     unit.prior_body = (dict(prior=best['context'], sha256=best['candidate']), body)
 
 
-def replenish(policy, queues):
+def replenish(policy, queues, *, single=False):
     """One bounded retry per symbol, one body per owner, least open dependencies first."""
     from . import auto_schedule
     if (getattr(policy, 'profile', {}).get('program') != auto_plan.PROGRAM
@@ -110,6 +140,8 @@ def replenish(policy, queues):
             q.refresh()
             if any(row['symbol'] == sid for row in q.ready):
                 offered[sid] = key
+                if single:
+                    return offered
         if offered:
             return offered
     return {}

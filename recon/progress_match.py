@@ -124,13 +124,10 @@ def _object(root, cache, description, unit, row, directory):
         path = build.tree_path(root, source)
         _require(path.resolve() == path and path.is_file())
         source_hash = file_hash(path)
-        includes = []
         for folder in spec['includes']:
             include = build.tree_path(root, folder)
             _require(include.resolve() == include and include.relative_to(root).parts[0] in _TREES)
-            includes.extend(('-I', '/checkout/'+folder))
-        command = [spec['compiler'], *spec['options'], *includes, '-MD', '-MF', 'unit.d',
-                   '-MT', 'unit.o', '-c', '/checkout/'+source, '-o', 'unit.o']
+        command = build.command(spec, source, unit.get('seed', ''))
         dependencies = row['dependencies']
         _require(dependencies['/checkout/'+source]['sha256'] == source_hash)
         for name, detail in dependencies.items():
@@ -308,7 +305,8 @@ def measure(config, program, manifest=None, cells=256):
             key = _key(program, original_hash, rows, source_inputs(config.root), mapping)
             result = pending.pop(key, None)
         if result is None:
-            result = judge.measure(image, rows, manifest_directory=directory)
+            from . import progress_parallel
+            result = progress_parallel.measure(config, original, image, rows, directory)
         reason = 'inputs changed during measurement'
         _require(file_hash(original) == original_hash and
                  inputs == _inputs(config.root, program, image, original_hash, manifest))

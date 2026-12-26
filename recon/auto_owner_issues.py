@@ -5,7 +5,7 @@ from hashlib import sha256
 import re
 
 from match import ELF, Unusable
-from . import auto, auto_plan, auto_storage, build, comparison, headers
+from . import auto, auto_plan, auto_storage, build, calibration, comparison, headers
 from .config import ReconError
 from .util import digest
 
@@ -90,7 +90,7 @@ def _local(image, symbols, owner, name):
     return (kind, name, data.name, symbol.size, pin), build.record_key(symbol)
 
 
-def groups(config, observations, ready):
+def groups(config, observations, ready, *, installed=None):
     """Rank only independently eligible local trials with a current, named dependency."""
     if not observations:
         return [], {}
@@ -100,12 +100,21 @@ def groups(config, observations, ready):
         image, symbols = _index(data)
     except _ERRORS:
         return [], {}
-    groups = {}
+    groups, spans = {}, defaultdict(list)
     for owner, stamp, trial in observations:
         profile = owner.plan['profile']
         if profile['program'] != auto_plan.PROGRAM or profile['program_sha256'] != program:
             continue
         try:
+            record = (installed or {}).get(owner.key, {})
+            # Only measured private matches that would add coverage count.
+            for item in owner.plan['pilot']+owner.plan['remainder']:
+                sid = item['symbol']
+                addr, size = item.get('address'), item.get('size')
+                if (item['unit'] == owner.key and owner.rows[sid]['state'] == 'exact'
+                        and not (sid in record.get('bodies', {}) and sid not in record.get('partial', {}))
+                        and type(addr) is int and addr >= 0 and type(size) is int and size > 0):
+                    spans[owner.key].append((addr, size))
             tasks = trial['tasks']
             names = Counter(t['name'] for t in tasks)
             entries = [(_local(image, symbols, owner, task['name']), task) for task in tasks
@@ -134,6 +143,7 @@ def groups(config, observations, ready):
         members.sort(key=lambda row: row['unit'])
         units = {row['unit'] for row in members}
         group['impact'] = len(units)
+        group['blocked_bytes'] = calibration.unique_bytes(span for k in units for span in spans[k])
         group['next'] = 'rebuild the local definition and verify the complete file'
         group['owner'] = None
         if group['label'] not in _SUPPORTED:
@@ -156,7 +166,9 @@ def groups(config, observations, ready):
                     continue
         if group['owner'] and len(units) > 1:
             impact[group['owner']].update(units)
-    return sorted(groups.values(), key=lambda g: (-g['impact'], g['id'])), {k: len(v) for k, v in impact.items()}
+    weights = {k: (calibration.unique_bytes(span for unit in units for span in spans[unit]), len(units))
+               for k, units in impact.items()}
+    return sorted(groups.values(), key=lambda g: (-g['blocked_bytes'], -g['impact'], g['id'])), weights
 
 
 # Reuse older rejections only for this specific change to startup and data
@@ -179,7 +191,9 @@ def ordinary_rules(policy):
     # before it could create a receipt or contribute a production file.
     # Provisional units have no earlier trials. Existing units with a
     # supported member projection carry a separate rule pin in _inputs.
-    if policy[0] in ('bbf2d445a2c5cd69597901f8abcc0118975bbd673b85f527892d245150c27b7e',
+    # Console-only stream alternatives have a separate input pin.
+    if policy[0] in ('5c4aa3fcfd3cd56b4451f82de166669b2add961359059a87e886a82d59b593f5',
+                     'bbf2d445a2c5cd69597901f8abcc0118975bbd673b85f527892d245150c27b7e',
                      'e16c832181dcd67a986a73d36a4e8ad3e2ddd427a530c5adfe4ca195d7ea6f63',
                      'cc3b2b133896413202d58384f69405a12e719e48b6d86018159da5166e2a086c'):
         return ['271e096c81bb9dcc5a5119b7851fce1a0acef6837687f0356d0143b8286751fd', *policy[1:]]

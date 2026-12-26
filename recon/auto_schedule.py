@@ -7,8 +7,8 @@ from dataclasses import dataclass
 import math
 import threading
 
-from . import (auto, auto_blockers, auto_evidence, auto_plan, auto_published, auto_reconcile, build,
-               comparison, disasm, loop)
+from . import (auto, auto_blockers, auto_evidence, auto_plan, auto_published, auto_reconcile,
+               auto_retries, build, comparison, disasm, loop)
 from .config import ReconError
 from .output import status as log
 from .util import digest
@@ -49,7 +49,7 @@ def call_cost(db, item):
 
 class Policy:
     """One pass uses a fixed production tree. Re-evaluate the queue after every checkpoint."""
-    def __init__(self, config, profile, *, production=False, owners=None):
+    def __init__(self, config, profile, *, production=False, owners=None, drafts=None):
         self.config = config
         self.profile = profile
         self.owners = None if owners is None else frozenset(owners)
@@ -66,7 +66,7 @@ class Policy:
         if production:
             from . import auto_coverage, auto_promote
             self.providers = auto_coverage.providers(config)
-            self.scope = auto_promote._registered(config)
+            self.scope = auto_promote._registered(config, scheduling_drafts=drafts)
             self.sources = {p: (config.root/p).read_bytes() for p in self.live}
             mapping = build.description_path(config, auto_plan.PROGRAM)
             records = build.validate_description(auto.read(mapping))['units'] if mapping.exists() else {}
@@ -226,7 +226,8 @@ def sample_body(policy, item, notes=()):
     sid = item['symbol']
     pending = _pending(policy, item, notes)
     group = 2 if pending is None else int(pending > 0)
-    cost = (1+(pending or 0)) * (1+item['size']/512)
+    weight = item.get('yield_estimate', {}).get('weight', 1)
+    cost = (1+(pending or 0)) * (1+item['size']/512) / weight
     sample = dict(group=group, pending=pending, cost=cost,
                   body=cost*_draw(policy.random_seed, 'body', item['unit'], sid))
     if family := _family(policy, item, pending):
@@ -250,13 +251,22 @@ def sample_files(policy, rows, hints, finished):
             item['sample']['file'] = draw
 
 
+def provider_yield(policy, unit):
+    """Potential queue bytes per remaining weak dependency, never production credit."""
+    return getattr(policy, 'weak_yields', {}).get(unit, 0)
+
+
 def rank(row):
     # A close measurement never takes a fallback slot ahead of ordinary work.
     fallback = bool(row.get('parked_siblings'))
     ordinary = not row.get('near_match_attempts')
+    demand = row.get('needed_by') or ()
+    issue = (-row.get('issue_bytes', 0), -row.get('issue_impact', 0))
+    provider = (not demand, -row.get('weak_yield', 0), -len(demand))
+    predecessor = -row.get('predecessor_bytes', 0)
     if sample := row.get('sample'):
         return (bool(sample.get('parked_owners')), fallback, sample['group'], ordinary,
-                -len(row.get('needed_by') or ()), sample['file'],
+                *issue, *provider, predecessor, sample['file'],
                 row['unit'], sample['body'], row['symbol'])
     missing, calls = row['unresolved'], row['calls']
     evidence = (-auto_evidence.LEVELS.get(row.get('correspondence'), 0), not row.get('type_evidence'))
@@ -268,8 +278,9 @@ def rank(row):
     # work. Among independent bodies prefer the cheapest headers first.
     finish = row.get('unit_gaps') == 0 and row.get('remaining', 0) <= 1
     dependency = ((0,) if finish else (1, headers) if row.get('independent') else (2,))
-    return (fallback, ordinary, -row.get('issue_impact', 0), -len(row.get('needed_by') or ()), not row.get('retry'),
-            () if fallback else dependency, row.get('remaining', 0),
+    return (fallback, ordinary, *issue, *provider, not row.get('retry'),
+            () if fallback else dependency, predecessor, -row.get('yield_estimate', {}).get('weight', 1),
+            row.get('remaining', 0),
             row.get('unverified', 0), gap_rank(row), priority, -row.get('type_consumers', 0),
             graph_rank(row.get('graph')), calls is None, calls, row['size'], row['symbol'])
 
@@ -329,6 +340,30 @@ def compiler_only(plan):
     return bool(plan.get('provisional_owner') or plan.get('console_family'))
 
 
+def hold_repairs(queues, trials):
+    """Keep fresh reservations off private edits and their readers until the next production check."""
+    accepted = [t for t in trials if t['status'] == 'accepted']
+    if not accepted:
+        return False
+    owners = {t['unit'] for t in accepted}
+    owners.update(key for t in accepted for key in t.get('owners', ()))
+    paths = {path for t in accepted for path in t.get('headers', ())}
+    symbols = {sid for t in accepted for sid in t.get('members', ())}
+    for q in queues:
+        paths.update(path for key, path in q.plan['units'].items() if key in owners)
+        symbols.update(i['symbol'] for i in q.plan['pilot'] + q.plan['remainder'] if i['unit'] in owners)
+    for q in queues:
+        # A queue has a single snapshot and writer, even for a multi-file continuation.
+        # Hold the queue through refreshes by the issue board and callee hint updates.
+        direct = getattr(q.policy, 'direct', {})
+        if (not owners.isdisjoint(q.plan['units']) or not paths.isdisjoint(q.state['files'])
+                or not symbols.isdisjoint(q.rows)
+                or any(not symbols.isdisjoint(direct.get(sid, ())) for sid in q.rows)):
+            q.settling = True
+            q.refresh()
+    return True
+
+
 @dataclass
 class Queue:
     view: object
@@ -336,6 +371,7 @@ class Queue:
     state: dict
     policy: Policy
     dispatched: int = 0
+    settling: bool = False
 
     def __post_init__(self):
         self.root = auto_plan.folder(self.view)
@@ -345,14 +381,20 @@ class Queue:
             raise ReconError('inconsistent scheduling inputs')
         self.worked = set()
         self.retained = set()
+        self.guided = {}
         self.refresh()
 
     def refresh(self):
         state, plan = self.state, self.plan
         self.rows = auto.latest(self.root, self.base, state)
+        from . import auto_emission
+        held = auto_emission.held(self)
         batch = state.get('batch')
         self.replay = batch['symbols'] if batch and batch['phase'] not in state.get('checked', []) else []
         self.interrupted = bool(INTERRUPTED.intersection(state))
+        reserved = batch.get('guided', {}) if self.replay else {}
+        if reserved and (len(self.replay) != 1 or set(reserved) != set(self.replay)):
+            raise ReconError('invalid saved instruction retry')
         if compiler_only(plan) and (self.replay or self.interrupted):
             raise ReconError('unexpected worker history in local compiler trial')
         self.blockers, self.retries, self.runnable_retries = {}, {}, set()
@@ -372,6 +414,11 @@ class Queue:
             if sid not in active and self.policy.covered.get(sid) == item['unit']:
                 self.deferred[sid] = 'verified in production'
                 continue
+            if sid in held and sid not in active and sid not in self.replay:
+                self.deferred[sid] = auto_emission.HELD
+                if job:
+                    self.blockers[sid] = dict(auto_blockers.classify(row=row, report=job), unit=item['unit'])
+                continue
             if row['state'] != 'different' or job:
                 blocker = auto_blockers.classify(row=row, report=job)
                 self.blockers[sid] = dict(blocker, unit=item['unit'])
@@ -380,6 +427,14 @@ class Queue:
                     from . import auto_retained
                     if auto_retained.eligible(self, item):
                         why = auto_retained.REASON
+                if sid in reserved or (not why and sid in self.guided):
+                    from . import auto_guided
+                    if sid not in state.get('retried', {}):
+                        saved = reserved.get(sid, self.guided.get(sid))
+                        if auto_guided.eligible(self, item) and saved == auto_guided.stamp(self, sid):
+                            why = auto_guided.REASON
+                        elif sid in reserved:
+                            raise ReconError('changed saved instruction retry')
                 if not why:
                     continue
                 self.retries[sid] = why
@@ -397,6 +452,8 @@ class Queue:
                 if self.policy.covered.get(sid) == key:
                     continue
                 grouped[key].append(self.rows[sid])
+                if sid in held:
+                    continue
                 if (key not in self.policy.mapped and self.rows[sid]['state'] != 'exact'
                         and state['finished'].get(sid, {}).get('status') == 'parked'):
                     self.holds[key].append(sid)
@@ -409,6 +466,9 @@ class Queue:
                 self.deferred[sid] = 'compiler variants require full source comparison'
                 continue
             fresh = sid not in active and sid not in self.replay
+            if fresh and self.settling:
+                self.deferred[sid] = 'waiting for production comparison of local repair'
+                continue
             if fresh and self.policy.owners is not None and key not in self.policy.owners:
                 self.deferred[sid] = 'outside selected owners'
                 continue
@@ -437,21 +497,34 @@ class Queue:
             attempts = getattr(self.policy, 'near_match_attempts', 0)
             if fresh and attempts and loop.near_match(self.rows[sid]):
                 support['near_match_attempts'] = attempts
+            if sid in self.guided and self.retries.get(sid):
+                support['guided'] = self.guided[sid]
             if fallback:
                 support = dict(support, parked_siblings=self.holds[key],
                                baseline_percentage=self.rows[sid].get('percentage', 0))
             if refill:
                 support['refill'] = True
+            if fresh and (history := getattr(self.policy, 'yields', None)):
+                support['yield_estimate'] = history.estimate(item['size'], sid in self.retries,
+                                                             self.rows[sid].get('percentage', 0))
             if 'compiled_headers' in cost:
                 support['compiled_headers'] = cost['compiled_headers']
+            if self.policy.providers.get(key) and (score := provider_yield(self.policy, key)):
+                support['weak_yield'] = score
             self.ready.append(dict(item, source=plan['units'][key], unresolved=cost.get('unresolved'),
                                    headers=cost.get('headers'), needed_by=self.policy.providers.get(key, []),
                                    retry=self.retries.get(sid), **progress.get(key, {}), **support))
         self.policy.index(self.ready)
+        from . import auto_predecessors
+        predecessors = auto_predecessors.demand(self) if self.ready else {}
         for item in self.ready:
+            if size := predecessors.get(item['symbol']):
+                item['predecessor_bytes'] = size
             impact = getattr(self.view, 'issue_priority', {}).get(item['symbol'])
             if impact:
                 item['issue_impact'] = impact
+            if unlocked := getattr(self.view, 'issue_bytes', {}).get(item['symbol']):
+                item['issue_bytes'] = unlocked
             if item['symbol'] in self.policy.graph:
                 item['graph'] = self.policy.graph[item['symbol']]
                 notes = getattr(self.view, 'exact_callees', {}).get(item['symbol'], ())
@@ -540,7 +613,7 @@ def _process(work, image, cancelled=None):
         view.automatic_dependencies = dependencies
     if cancelled is not None:
         view.automatic_cancelled = cancelled
-    before = len(q.state['finished'])+len(q.state.get('retried', {}))
+    before = auto_retries.completed(q.state)
     try:
         result = auto.process(view, q.plan, image, rows, q.state, [group], limit,
                               deferred=q.deferred, retries=q.retries)
@@ -548,7 +621,7 @@ def _process(work, image, cancelled=None):
         if cancelled is not None:
             cancelled.set()
         raise
-    completed = len(q.state['finished'])+len(q.state.get('retried', {}))-before
+    completed = auto_retries.completed(q.state)-before
     if completed:
         q.worked.update(item['unit'] for item in group[1] if item['symbol'] in q.state['finished'])
     q.dispatched += completed
@@ -572,13 +645,20 @@ def _run_batch(batch, image):
 
 def dispatch(queues, image, limit, *, resume_only=False):
     """One writer per isolated queue. Ranking and production stay on the coordinator."""
-    from . import auto_extend
+    from . import auto_emission, auto_extend, auto_refill
+    if (queues and not resume_only and not hasattr(queues[0].policy, 'emission_budget')
+            and (getattr(queues[0].policy, 'refill_offers', None)
+                 or any(auto_emission.enabled(queues[0].view, k) for k in ('repair', 'positions')))):
+        queues[0].policy.emission_budget = auto_emission._budget(queues[0].policy, 8)
     count = 0
     while limit is None or count < limit:
         if queues:
             family_history(queues[0].policy, queues)
         available = sorted((q for q in queues if q.eligible()), key=Queue.priority)
         if not available:
+            # Only replace an exhausted wave that spent no paid slot.
+            if queues and not count and not resume_only and auto_refill.replace(queues, image):
+                continue
             break
         remaining = None if limit is None else limit-count
         capacity = getattr(available[0].view, 'automatic_remaining', None)
@@ -591,6 +671,22 @@ def dispatch(queues, image, limit, *, resume_only=False):
         first = selected[0]
         exploring = (not first.interrupted and not first.replay
                      and first.ready[0].get('sample', {}).get('parked_owners'))
+        if not resume_only and auto_emission.settle(queues, selected, image):
+            if getattr(getattr(queues[0].policy, 'recompilations', None), 'pending', False):
+                break
+            continue
+        replays = getattr(queues[0].policy, 'recompilations', None)
+        if (not resume_only and not first.interrupted and not first.replay and getattr(replays, 'deferred', None)
+                and any(q.ready[0]['symbol'] in replays.deferred.get(q.root, {}).values() for q in selected)):
+            # An independently earned retry can become ready after refill. Its
+            # local comparison still has priority over the paid reservation.
+            replays.flush(selected, image)
+            if replays.pending:
+                break
+            auto_refill.bind(queues[0].policy, queues)
+            if board := getattr(queues[0].policy, 'board', None):
+                board.refresh()
+            continue
         if any(auto.paused(q.view) for q in selected):
             return count, 'pause file'
         batch = []
@@ -627,6 +723,8 @@ def dispatch(queues, image, limit, *, resume_only=False):
         rea_queue.before_workers(batch)
         if any(auto.paused(q.view) for q in selected):
             return count, 'pause file'
+        if not resume_only and getattr(replays, 'capture', None):
+            replays.capture(batch)
         results = _run_batch(batch, image)
         count += sum(n for n, _ in results)
         stopped = next((why for _, why in results if why), None)
@@ -642,7 +740,6 @@ def dispatch(queues, image, limit, *, resume_only=False):
             previous = len(replays.trials)
             replays.run([q for q, *_ in batch], image)
             if any(t['status'] == 'accepted' for t in replays.trials[previous:]):
-                from . import auto_refill
                 auto_refill.bind(queues[0].policy, queues)
                 if board:
                     board.refresh()

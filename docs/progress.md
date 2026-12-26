@@ -132,6 +132,40 @@ source or library. Only the build reruns include resolution and checks the
 active compiler kit. The progress command reruns `match.all` on the original
 and submitted objects. It does not compile, publish source or edit ledgers.
 
+### Parallel judging of the units
+
+`match.all` judges the units of the manifest one after the other in one
+process and then checks them jointly. With `run.measure_workers` above 1
+(`recon.toml` or `recon.local.toml`, 1 to 16; default: the number of
+processors less two, at most five), that many local judge processes judge
+the units before, the biggest first. With a `judge_hosts` table in
+`recon.local.toml` the [judge hosts](bulk.md#judge-hosts) take part as for
+the corpus, with the same rules for hosts which fail, for objects which a
+host holds long and for the audit. `measure_workers = 1` keeps the
+measurement serial in the command's own process, as before, and uses no
+host.
+
+Each unit is judged with the same code and the same inputs as in the serial
+measurement: the original, the unit's object, the symbols appended after
+the last unit and the runtime provider of the manifest
+(`recon/unit_results.py`). Its result travels as plain data
+(`match/plain.py`): the report as it is, and the witness of the joint check
+with the identities of the program symbols in place of the symbols. The
+measurement binds the witness to its own object and symbols and enters both
+into its tables; the serial loop then finds every unit there and judges
+none again. A result which JSON cannot carry unchanged (a tuple, a key
+which is no string, a number which is not finite, a container which occurs
+twice) is not sent. The measurement judges such a unit itself, as it does
+every unit whose judging failed elsewhere and every unit whose result from a
+local process is no valid plain result of its object, so that a failure is
+raised where the serial measurement raises it. A host which gives such a
+result is dropped, and its units are judged elsewhere. When the manifest has
+an object for the last file record, the measurement judges that unit itself
+first, because the appended symbols come from it. The joint check, the
+ledger and the unit table stay serial.
+
+The check before a promotion (`progress_match.proposal`) measures serially.
+
 A refresh records one reading per UTC day for that program. A second refresh
 on the same day replaces the sample. No readings are inferred for days
 without measurements. Adding `--check` reuses the published date and compares

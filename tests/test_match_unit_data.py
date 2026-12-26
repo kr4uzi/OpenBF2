@@ -74,6 +74,83 @@ class UnitDataTests(unittest.TestCase):
             self.assertEqual(code,1)
             self.assertTrue(any(x['check']=='bss' and x['state']=='different' for x in r['checks']))
 
+    def test_own_bss_and_common_objects_need_the_unit_check_and_no_name_proves_them(self):
+        from match.function import Judge
+        for common in (False,True):
+            with self.subTest(common=common):
+                p,o,od=data_pair(bss=True,named=True,common=common)
+                program,candidate=ELF(p.build()),ELF(o.build())
+                alone=Judge(program,candidate,1).compare('read')
+                self.assertEqual((alone['state'],alone['data']),('unverified','unverified'))
+                self.assertNotIn('by_name',alone)
+                self.assertEqual(alone['data_ranges'][0]['section'],'COMMON' if common else '.bss')
+                r,code=self.judge(p,o)
+                row=next(x['function'] for x in r['checks'] if x['name']=='read')
+                self.assertEqual((code,row['state'],row['data']),(0,'exact','verified'),r)
+                self.assertNotIn('by_name',row)
+
+    def test_bss_of_another_file_is_established_by_name_in_the_unit(self):
+        for operand,state in ((0x4000,'exact'),(0x4004,'different')):
+            with self.subTest(operand=operand):
+                p,o=Writer(2),Writer(1)
+                for w in (p,o): w.symbol('a.cpp',kind=4,binding=0,section=0xfff1)
+                p.section('.text',b'\xa1'+u32(operand)+b'\xc3',flags=6,address=0x1000)
+                o.section('.text',b'\xa1'+u32(0)+b'\xc3',flags=6)
+                pb=p.section('.bss',kind=8,size=8,flags=3,address=0x4000,align=4)
+                p.symbol('b.cpp',kind=4,binding=0,section=0xfff1)
+                p.symbol('read',0x1000,6,section=1); o.symbol('read',0,6,section=1)
+                p.symbol('game',0x4000,8,kind=1,section=pb)
+                o.relocation(1,[(1,o.symbol('game',kind=0,section=0),1)])
+                r,code=self.judge(p,o)
+                row=next(x['function'] for x in r['checks'] if x['name']=='read')
+                self.assertEqual((code,row['state']),(0 if state=='exact' else 1,state),r)
+                self.assertEqual([n['name'] for n in row.get('by_name',[])],['game'] if state=='exact' else [])
+
+    def test_a_data_row_lists_the_references_which_it_establishes_by_name(self):
+        p,o=Writer(2),Writer(1)
+        for w in (p,o): w.symbol('a.cpp',kind=4,binding=0,section=0xfff1)
+        p.section('.text',b'\xa1'+u32(0x5000)+b'\xc3',flags=6,address=0x1000)
+        o.section('.text',b'\xa1'+u32(0)+b'\xc3',flags=6)
+        pd=p.section('.data',u32(0x4000),flags=3,address=0x5000,align=4)
+        od=o.section('.data',u32(0),flags=3,align=4)
+        pb=p.section('.bss',kind=8,size=8,flags=3,address=0x4000,align=4)
+        p.symbol('table',0x5000,4,binding=0,kind=1,section=pd); o.symbol('table',0,4,binding=0,kind=1,section=od)
+        p.symbol('b.cpp',kind=4,binding=0,section=0xfff1)
+        p.symbol('f',0x1000,6,section=1); o.symbol('f',0,6,section=1)
+        p.symbol('game',0x4000,8,kind=1,section=pb)
+        game=o.symbol('game',kind=0,section=0)
+        o.relocation(1,[(1,o.symbols.index(next(x for x in o.symbols if x[0]=='table')),1)])
+        o.relocation(od,[(0,game,1)])
+        r,code=self.judge(p,o)
+        row=next(x for x in r['checks'] if x['name']=='table')
+        self.assertEqual((code,row['state'],[n['name'] for n in row['by_name']]),(0,'exact',['game']),r)
+        self.assertEqual(row['by_name'][0]['place'],0x5000)
+        self.assertNotIn('by_name',next(x for x in r['checks'] if x['name']=='f')['function'])
+
+    def test_an_object_of_the_own_file_which_the_candidate_leaves_out_is_missing_in_the_unit(self):
+        # The name establishes the reference only; the layout gives game to a.cpp, between its two statics.
+        p,o=Writer(2),Writer(1)
+        for w in (p,o): w.symbol('a.cpp',kind=4,binding=0,section=0xfff1)
+        p.section('.text',b'\xa1'+u32(0x4008)+b'\xc3'+b'\xa1'+u32(0x4000)+b'\xc3',flags=6,address=0x1000)
+        o.section('.text',b'\xa1'+u32(0)+b'\xc3'+b'\xa1'+u32(0)+b'\xc3',flags=6)
+        pb=p.section('.bss',kind=8,size=0x40,flags=3,address=0x4000,align=4)
+        ob=o.section('.bss',kind=8,size=8,flags=3,align=4)
+        p.symbol('lo',0x4000,8,binding=0,kind=1,section=pb)
+        p.symbol('hi',0x4010,8,binding=0,kind=1,section=pb)
+        p.symbol('b.cpp',kind=4,binding=0,section=0xfff1)
+        p.symbol('other',0x4020,8,binding=0,kind=1,section=pb)
+        p.symbol('f',0x1000,6,section=1); p.symbol('g',0x1006,6,section=1)
+        p.symbol('game',0x4008,8,binding=1,kind=1,section=pb)
+        lo=o.symbol('lo',0,8,binding=0,kind=1,section=ob)
+        o.symbol('f',0,6,section=1); o.symbol('g',6,6,section=1)
+        game=o.symbol('game',binding=1,kind=0,section=0)
+        o.relocation(1,[(1,game,1),(7,lo,1)])
+        r,code=self.judge(p,o)
+        row=next(x['function'] for x in r['checks'] if x['name']=='f')
+        self.assertEqual((row['state'],[n['name'] for n in row['by_name']]),('exact',['game']))
+        self.assertIn(('bss','game','missing'),[(x['check'],x['name'],x['state']) for x in r['checks']])
+        self.assertEqual((code,r['state']),(1,'incomplete'))
+
     def test_named_constant_content_is_read_even_when_function_target_matches(self):
         p,o,od=data_pair(named=True)
         o.sections[od]['data']=u32(9)+u32(7)

@@ -454,11 +454,74 @@ transport = "command"
 argv = ["codex", "exec", "-m", "{model}", "-c", "model_reasoning_effort={effort}", "-c", 'project_root_markers=["request.txt"]', "-s", "read-only", "--skip-git-repo-check", "--ephemeral", "-C", "{work}", "-o", "{answer}", "-"]
 stdin = true
 answer = "file"
+environment = ["HOME", "USER", "LOGNAME", "PATH", "LANG"]
 time_limit = 600
 enabled = false
 efforts = ["low", "medium", "high", "xhigh"]
 limit_pattern = "(?im)^.*(?:usage limit|rate limit|quota exceeded).*$"
 tokens_pattern = '(?im)^tokens used\s*\n([0-9][0-9,]*)\s*$'
+
+# Text request transport whose command prints one JSON object. One entry for each effort
+# of a tier, each with its own local model, effort, parallel and daily_requests.
+[models.chat-json-low]
+kind = "chat"
+transport = "command"
+argv = ["claude", "-p", "--model", "{model}", "--effort", "{effort}", "--safe-mode", "--strict-mcp-config", "--no-session-persistence", "--disable-slash-commands", "--tools", "", "--system-prompt", "You are a text service. Follow the request exactly.", "--output-format", "json"]
+stdin = true
+answer = "json"
+answer_key = "result"
+error_key = "is_error"
+tokens_keys = ["usage.input_tokens", "usage.cache_creation_input_tokens", "usage.cache_read_input_tokens", "usage.output_tokens"]
+environment = ["HOME", "USER", "LOGNAME", "PATH", "LANG"]
+time_limit = 600
+enabled = false
+efforts = ["low", "medium", "high", "xhigh", "max"]
+limit_pattern = '(?im)^.*(?:usage limit|rate limit|spend limit|limit reached|hit your (?:[a-z0-9.-]+ ){0,3}limit|out of (?:extra )?usage|quota exceeded|"api_error_status":\s*(?:429|529)).*$'
+
+[models.chat-json-medium]
+kind = "chat"
+transport = "command"
+argv = ["claude", "-p", "--model", "{model}", "--effort", "{effort}", "--safe-mode", "--strict-mcp-config", "--no-session-persistence", "--disable-slash-commands", "--tools", "", "--system-prompt", "You are a text service. Follow the request exactly.", "--output-format", "json"]
+stdin = true
+answer = "json"
+answer_key = "result"
+error_key = "is_error"
+tokens_keys = ["usage.input_tokens", "usage.cache_creation_input_tokens", "usage.cache_read_input_tokens", "usage.output_tokens"]
+environment = ["HOME", "USER", "LOGNAME", "PATH", "LANG"]
+time_limit = 600
+enabled = false
+efforts = ["low", "medium", "high", "xhigh", "max"]
+limit_pattern = '(?im)^.*(?:usage limit|rate limit|spend limit|limit reached|hit your (?:[a-z0-9.-]+ ){0,3}limit|out of (?:extra )?usage|quota exceeded|"api_error_status":\s*(?:429|529)).*$'
+
+[models.chat-json-high]
+kind = "chat"
+transport = "command"
+argv = ["claude", "-p", "--model", "{model}", "--effort", "{effort}", "--safe-mode", "--strict-mcp-config", "--no-session-persistence", "--disable-slash-commands", "--tools", "", "--system-prompt", "You are a text service. Follow the request exactly.", "--output-format", "json"]
+stdin = true
+answer = "json"
+answer_key = "result"
+error_key = "is_error"
+tokens_keys = ["usage.input_tokens", "usage.cache_creation_input_tokens", "usage.cache_read_input_tokens", "usage.output_tokens"]
+environment = ["HOME", "USER", "LOGNAME", "PATH", "LANG"]
+time_limit = 1800
+enabled = false
+efforts = ["low", "medium", "high", "xhigh", "max"]
+limit_pattern = '(?im)^.*(?:usage limit|rate limit|spend limit|limit reached|hit your (?:[a-z0-9.-]+ ){0,3}limit|out of (?:extra )?usage|quota exceeded|"api_error_status":\s*(?:429|529)).*$'
+
+[models.chat-json-xhigh]
+kind = "chat"
+transport = "command"
+argv = ["claude", "-p", "--model", "{model}", "--effort", "{effort}", "--safe-mode", "--strict-mcp-config", "--no-session-persistence", "--disable-slash-commands", "--tools", "", "--system-prompt", "You are a text service. Follow the request exactly.", "--output-format", "json"]
+stdin = true
+answer = "json"
+answer_key = "result"
+error_key = "is_error"
+tokens_keys = ["usage.input_tokens", "usage.cache_creation_input_tokens", "usage.cache_read_input_tokens", "usage.output_tokens"]
+environment = ["HOME", "USER", "LOGNAME", "PATH", "LANG"]
+time_limit = 1800
+enabled = false
+efforts = ["low", "medium", "high", "xhigh", "max"]
+limit_pattern = '(?im)^.*(?:usage limit|rate limit|spend limit|limit reached|hit your (?:[a-z0-9.-]+ ){0,3}limit|out of (?:extra )?usage|quota exceeded|"api_error_status":\s*(?:429|529)).*$'
 
 [tiers.small]
 models = ["agent-low"]

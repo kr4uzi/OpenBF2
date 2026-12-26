@@ -16,7 +16,7 @@ def argument(offset, value):
 
 class Registration(unittest.TestCase):
     def fixture(self, *, category=16, insert=0x304, list_value=0x500, dynamic=1, flag=0x600+120,
-                wrong_scope=False, repeat=False, stale=False, object_name=0x704):
+                wrong_scope=False, repeat=False, stale=False, object_name=0x704, second=False):
         anchor = '_ZN4dice3hfe6configE'
         anonymous = '_GLOBAL__N_'+anchor
         prefix = '_ZN4dice3hfe'+str(len(anonymous))+anonymous
@@ -59,6 +59,8 @@ class Registration(unittest.TestCase):
         index = obj.symbol(prefix+'15consoleObject30E', 0x600, 164, binding=0, kind=1, section=bss)
         obj.symbol(inventory._INIT, 0x100, len(code), binding=0)
         obj.symbol('_GLOBAL__I_'+anchor, 0x2f0, 1, binding=0)
+        if second:
+            obj.symbol('_GLOBAL__I_other', 0x2f8, 1, binding=0)
         obj.symbol(anchor, 0x710, 4, kind=1, section=bss)
         for i, tail in enumerate(('24mDefaultStaticObjectName', '25mDefaultDynamicObjectName',
                                   '14mDefaultAccess', '16mDefaultCategory')):
@@ -112,6 +114,18 @@ class Registration(unittest.TestCase):
                 self.assertEqual(result['constructors'], {})
                 self.assertEqual(result['list_name'], '')
                 self.assertEqual(result['registration'], {})
+
+    def test_an_owner_without_an_anchor_has_one_initializer_of_any_name(self):
+        self.fixture(second=True)
+        self.assertEqual(self.compile_plan()['list_name'], 'myList')
+        self.owner['anchor'] = None
+        self.assertIn(30, self.compile_plan()['unsupported'])
+        self.fixture()
+        self.owner['anchor'] = None
+        result = self.compile_plan()
+        self.assertEqual((result['unsupported'], result['list_name']), ({}, 'myList'))
+        self.owner['deterministic'] = False
+        self.assertIn(30, self.compile_plan()['unsupported'])
 
     def test_untrusted_input_does_not_change_source(self):
         self.fixture()

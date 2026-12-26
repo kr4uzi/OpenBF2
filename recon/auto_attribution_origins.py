@@ -302,10 +302,12 @@ def classify(config, production, workers):
             if row.get('claim') is not None:
                 claims[unit, symbol, pin, method].add(row['claim'])
     owners = _receipts(config.root, wanted)
+    from . import auto_dependency_retry
     folders = ['state/auto', 'state/auto-next']
     for unit in wanted:
         folders.extend('state/auto-pool/units/'+unit+suffix for suffix in
-                       ('', '-includes', '-cxx98', '-headers', '-boundary'))
+                       ('', '-includes', '-cxx98', '-headers', '-boundary', '-declarations', '-sources',
+                        *auto_dependency_retry.SUFFIXES, '-expanded'))
     for folder in folders:
         try:
             _queue(config, folder, wanted, owners, index)

@@ -35,6 +35,37 @@ class Design(RootCase):
         folder = self.folder.with_name(self.folder.name+suffix)
         return work._request(self.service.config, folder, 'direct', self.text, hold, opener=self.opener)
 
+    def test_dependency_share_stays_inside_the_key_limit_and_accounts_for_pending_holds(self):
+        debit = dict(limit=150, cost=40, reserved_cost=5)
+        self.assertEqual(work._allowance(15, 0, debit, 14), 15)
+        self.assertAlmostEqual(work._allowance(15, 15, debit, 14), 30.6)
+        self.assertEqual(work._allowance(15, 15, dict(debit, unknown_cost_requests=1), 14), 15)
+        self.assertEqual(work._allowance(15, 15, dict(debit, cost=150), 14), 15)
+        self.config.data['run']['dependency_share_percent'] = 15
+        with self.assertRaisesRegex(ReconError, 'dependency_share_percent'):
+            self.config.validate()
+        self.config.local.setdefault('run', {})['dependency_share_percent'] = 15
+        self.config.validate()
+
+    def test_only_a_measured_uncovered_dependency_can_borrow(self):
+        from recon.util import digest
+        functions = [dict(symbol='3:'+str(i), state='different', covered=False, blocker=b)
+                     for i, b in enumerate(('type', 'dispatch', 'dependency', 'body', 'type'), 1)]
+        functions[1]['context'] = dict(position=0)
+        functions[2]['covered'] = True
+        functions[4]['state'] = 'exact'
+        ledger = dict(program_sha256='p', units={'3:1':dict(measured=True, checkpoint='c', functions=functions)})
+        ledger['checksum'] = digest(ledger)
+        self.service.demand = work._demand(ledger, 'p')
+        self.assertEqual(self.service.demand, {'3:1'})
+        self.assertFalse(work._demand(ledger, 'q'))
+        self.assertFalse(work._demand(dict(ledger, changed=True), 'p'))
+        from hashlib import sha256
+        self.service.consumers = {'3:1': {'Test.h': sha256(b'draft').hexdigest()}}
+        self.assertTrue(self.service._targeted(sample(), dict(headers={'Test.h':'draft'})))
+        self.assertFalse(self.service._targeted(sample(), dict(headers={'Test.h':'different'})))
+        self.assertFalse(self.service._targeted(sample(), dict(headers={})))
+
     def test_midnight_preserves_class_reservation_and_review_budget_after_restart(self):
         config = self.config
         config.data['spending']['daily_limits']['fixture-key'] = 2
@@ -139,6 +170,22 @@ class Design(RootCase):
         with self.assertRaisesRegex(ReconError, 'capped parallel'):
             with work.service(self.config):
                 self.fail('no fallback to unguarded spending')
+
+    def test_idle_service_only_waits_for_enabled_dependency_work(self):
+        from unittest.mock import Mock
+        service = self.service
+        service.thread = Mock()
+        service.thread.is_alive.return_value = True
+        self.assertEqual(service.wait_for_offer(), {})
+        service.thread.join.assert_not_called()
+        service.config.data['run']['dependency_share_percent'] = 15
+        self.assertEqual(service.wait_for_offer(seconds=0), {})
+        service.thread.join.assert_not_called()
+        def deliver(seconds):
+            service.offers['3:1'] = ('Test.h', 'old', 'new')
+        service.thread.join.side_effect = deliver
+        self.assertIn('3:1', service.wait_for_offer())
+        service.thread.join.assert_called_once()
 
     def test_advisory_result_is_scoped_to_the_declaring_class(self):
         packet = dict(target='example::Test', classes=[dict(name='example::Test')], headers={})

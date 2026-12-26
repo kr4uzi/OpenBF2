@@ -4,7 +4,9 @@ from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 
-from recon import auto_type_events as events, auto_type_plan as plan
+from match import ELF
+from match_fixtures import Writer
+from recon import auto_analysis, auto_type_events as events, auto_type_plan as plan
 
 
 HEADER = 'src/B.h'
@@ -60,6 +62,31 @@ class LinkedTypeTests(unittest.TestCase):
         current['3:4']['dependencies'] = receipts({HEADER: SOURCE+'\n'})
         self.assertEqual(plan.rank(dict(pilot=items[:2], remainder=items[2:]), current),
                          {'3:1': 1, '3:2': 1, '3:3': 1, '3:4': 0})
+
+    def test_shared_index_still_checks_declarations_and_linked_evidence_per_unit(self):
+        image = ELF(Writer(2).build())
+        profile = dict(program=plan.auto_plan.PROGRAM, program_sha256=sha256(image.data).hexdigest())
+
+        def proposals(item, path, header=SOURCE):
+            unit = item['unit']
+            doc = dict(profile=profile, pilot=[], remainder=[item], units={unit: path})
+            files = {path: 'body', HEADER: SOURCE}
+            row = dict(state='different', source_sha256=sha256(b'body').hexdigest(), dependencies=receipts(files))
+            return list(plan.proposals(None, doc, image, {item['symbol']: row}, files | {HEADER: header}))
+
+        with (auto_analysis.batch(), patch.object(plan.auto_serialization, 'PROGRAM_SHA', profile['program_sha256']),
+              patch.object(plan.type_evidence, 'TypeEvidence', wraps=plan.type_evidence.TypeEvidence) as index,
+              patch.object(plan, '_linked', return_value=(None, [], {})) as linked,
+              patch.object(plan, '_evidence', return_value=self.observed) as observed):
+            other = dict(unit='3:21', symbol='3:2', prototype='n::B::reset()')
+            self.assertFalse(proposals(ITEM, INPUT, SOURCE+' '))
+            index.assert_not_called()
+            self.assertTrue(proposals(ITEM, INPUT))
+            self.assertTrue(proposals(other, 'src/Other.cpp'))
+            self.assertFalse(proposals(other, 'src/Other.cpp', SOURCE+' '))
+            self.assertEqual(linked.call_count, 2)
+            self.assertEqual(observed.call_count, 2)
+            self.assertEqual(index.call_count, 1)
 
     def test_stale_or_ambiguous_declaration_and_changed_source_abstain(self):
         doc = dict(units={'3:20': INPUT})

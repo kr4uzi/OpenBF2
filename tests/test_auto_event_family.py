@@ -6,13 +6,51 @@ from unittest.mock import patch
 
 from match import ELF
 from match_fixtures import Writer, u32
-from recon import (auto_event_family as family, auto_issue_tasks as tasks, auto_returns,
+from recon import (auto_analysis, auto_event_family as family, auto_issue_tasks as tasks, auto_returns,
                    auto_type_shared as shared, stream_tree)
 from recon.util import digest
 import test_auto_issue_tasks
 
 
 class Headers(unittest.TestCase):
+    def test_related_overrides_share_one_index_but_check_each_target(self):
+        writer = Writer(2)
+        code = writer.section('.text', b'\xc3\xc3', flags=6, address=0x1000)
+
+        def data(name, address, value):
+            section = writer.section('.rodata', value, address=address)
+            writer.symbol(name, address, len(value), kind=1, section=section)
+
+        data('_ZTVN10__cxxabiv117__class_type_infoE', 0x2000, bytes(16))
+        data('_ZTVN10__cxxabiv120__si_class_type_infoE', 0x2010, bytes(16))
+        data('_ZTSN4dice3hfe9GameEventE', 0x2020, b'N4dice3hfe9GameEventE\0')
+        data('_ZTIN4dice3hfe9GameEventE', 0x2040, u32(0x2008)+u32(0x2020))
+        methods = []
+        for i, cls in enumerate(('TestEvent', 'PeerEvent')):
+            base = 0x2100+0x100*i
+            name = 'N4dice3hfe9'+cls+'E'
+            methods.append('_Z'+name[:-1]+'13executeClientEv')
+            writer.symbol(methods[-1], 0x1000+i, 1, section=code)
+            data('_ZTS'+name, base, name.encode()+b'\0')
+            data('_ZTI'+name, base+32, u32(0x2018)+u32(base)+u32(0x2040))
+            data('_ZTV'+name, base+48, u32(0)+u32(base+32)+bytes(36)+u32(0x1000+i)+bytes(12))
+        image = ELF(writer.build())
+        first, peer = map(image.function, methods)
+        with patch.object(family.type_evidence, 'TypeEvidence', wraps=family.type_evidence.TypeEvidence) as index:
+            with auto_analysis.batch():
+                slots = family.slot(image, 'TestEvent', 9, first)
+                self.assertIsNone(family.slot(image, 'PeerEvent', 9, first))
+                self.assertTrue(family.slot(image, 'PeerEvent', 9, peer))
+                slots[9]['targets'].clear()
+                self.assertTrue(family.slot(image, 'TestEvent', 9, first))
+                self.assertEqual(index.call_count, 1)
+            with auto_analysis.batch():
+                self.assertTrue(family.slot(image, 'TestEvent', 9, first))
+                self.assertEqual(index.call_count, 2)
+                writer.symbol('alias', 0x1001, 1, section=code)
+                self.assertIsNone(family.slot(ELF(writer.build()), 'PeerEvent', 9, peer))
+                self.assertEqual(index.call_count, 3)
+
     def test_open_constructor_and_checked_peer_are_edited_together(self):
         parent = 'class GameEvent { virtual void executeClient(); };\n'
         template = 'class NAME : public GameEvent { NAME() { init(); } virtual void executeClient(); };'

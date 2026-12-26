@@ -66,6 +66,24 @@ class DashboardUpdate(unittest.TestCase):
         self.build.assert_not_called()
         self.measure.assert_not_called()
 
+    def test_parallel_installation_still_blocks_measurement_on_failed_group(self):
+        self.config.compile_workers = 3
+
+        def installed(config, program, *, unchanged):
+            self.assertIs(config, self.config)
+            self.assertEqual(program, PROGRAM)
+            self.assertTrue(unchanged())
+            self.source.write_text('int changed;')
+            self.assertFalse(unchanged())
+            return dict(units=[dict(unit='33:42', status='failed')])
+
+        with patch.object(dashboard.auto_build, 'installed', side_effect=installed):
+            result = dashboard.run(self.config, self.apply)
+        self.assertEqual(result['dashboard']['status'], 'blocked')
+        self.assertTrue(self.intent.exists())
+        self.build.assert_not_called()
+        self.measure.assert_not_called()
+
     def test_complete_ordinary_build_and_measure_for_production_change(self):
         result = dashboard.run(self.config, self.apply)
         self.assertEqual(result['status'], 'published')

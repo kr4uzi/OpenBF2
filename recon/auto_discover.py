@@ -1,8 +1,9 @@
 """Find additional isolated C++ owners from linked addresses and pinned source blobs."""
 from collections import defaultdict
 from contextlib import closing
-from copy import copy
+from copy import copy, deepcopy
 from hashlib import sha256
+import json
 from pathlib import Path
 import re
 import sqlite3
@@ -22,17 +23,33 @@ PREFIX = 'Code/BF2/'
 
 
 def owner_view(config, unit, plan=None):
-    from . import auto_boundary, auto_header_retry, auto_include_retry, auto_iterator
+    from . import auto_boundary, auto_declaration_retry, auto_header_retry, auto_include_retry, auto_iterator
+    from . import auto_dependency_retry, auto_reindex, auto_source_retry
     view = copy(config)
     view.pool_unit = unit
-    view.iterator_retry = view.header_retry = view.boundary_retry = view.include_retry = None
+    view.iterator_retry = view.header_retry = view.boundary_retry = view.include_retry = view.declaration_retry = None
+    view.source_retry = view.extension_retry = view.dependency_retry = None
     base = auto_plan.folder(view)
     view.iterator_retry = auto_iterator.retry(base, unit)
     view.header_retry = auto_header_retry.retry(base, unit)
     view.boundary_retry = auto_boundary.retry(base, unit)
     sibling = base.with_name(unit+auto_include_retry.SUFFIX)
     view.include_retry = sibling.exists() or sibling.is_symlink() or 'include_retry' in (plan or {})
-    if sum(map(bool, (view.header_retry, view.iterator_retry, view.boundary_retry, view.include_retry))) > 1:
+    declarations = base.with_name(unit+auto_declaration_retry.SUFFIX)
+    if declarations.resolve() != declarations:
+        raise ReconError('linked declaration queue '+unit)
+    view.declaration_retry = declarations.exists() or 'declaration_retry' in (plan or {})
+    sources = base.with_name(unit+auto_source_retry.SUFFIX)
+    if sources.resolve() != sources:
+        raise ReconError('linked source retry '+unit)
+    view.source_retry = sources.exists() or 'source_retry' in (plan or {})
+    view.dependency_retry = auto_dependency_retry.active(base, plan)
+    expanded = base.with_name(unit+auto_reindex.SUFFIX)
+    if expanded.is_symlink():
+        raise ReconError('linked expanded queue '+unit)
+    view.extension_retry = expanded.exists() or 'extension_retry' in (plan or {})
+    if sum(map(bool, (view.header_retry, view.iterator_retry, view.boundary_retry,
+                      view.include_retry or view.declaration_retry))) > 1:
         raise ReconError('ambiguous compiler retry '+unit)
     return view
 
@@ -154,41 +171,43 @@ def _values(path, marked, inputs, pinned, drafts_cache, profile, source_files, s
     return values
 
 
-def discover(config):
-    """Read pinned inputs once per invocation. No builds or worker requests."""
-    from . import auto_dedicated, auto_destructors, auto_storage, auto_fragments, auto_iterator, auto_header_retry
-    from . import auto_boundary, auto_gaps, auto_include_retry
-    parent = auto_plan.folder(auto_extend.extended(config))
-    if not (parent/'baseline.json').exists():
-        raise ReconError('prepare the measured continuation with auto recheck first')
-    plan = auto.read(parent/'plan.json')
+def _drafts(config, plan, image, records, population, rows, units, extra, provisional, revision, files, pinned,
+            *, gaps=None):
+    """Reuse only the pure reference conversion within one coordinator.
+
+    Discovery has already re-read the parent, original, judge, listing,
+    reference index and verified blobs. Preserve listing order because it can
+    affect method selection. No queue, build, evidence or enrollment verdict
+    belongs in this snapshot. Only the read-only ELF layout stays private.
+    """
+    inputs = (digest(plan), revision, records, units, extra, provisional, population, gaps,
+              [(address, name, sorted(paths)) for (address, name), paths in rows.items()],
+              [(name, sha256(data).hexdigest()) for name, data in files.items()], sorted(pinned))
+    stamp = sha256(json.dumps(inputs, separators=(',', ':')).encode()).digest()
+    snapshot = getattr(config, '_reference_drafts', None)
+    if snapshot is not None and snapshot[0] == stamp:
+        return deepcopy(snapshot[1]), snapshot[2]
+    drafts, ownership = _project(plan, image, records, population, rows, units, extra, provisional,
+                                 revision, files, pinned)
+    from . import auto_spelling
+    supplements = auto_spelling.expand(plan, image, records, population, rows, units, extra, gaps or {},
+                                       revision, files, pinned, drafts)
+    from . import auto_declaring_header
+    ownership = auto_declaring_header.recover(plan['profile'], image, ownership, records, population, rows,
+                                               units, provisional, files, pinned, drafts)
+    drafts = (*drafts, supplements)
+    # Detach the snapshot from both input and output aliases. Restoring a
+    # fragment or editing a returned draft must never alter another pass.
+    config._reference_drafts = stamp, deepcopy(drafts), ownership
+    return drafts, ownership
+
+
+def _project(plan, image, records, population, rows, units, extra, provisional, revision, files, pinned,
+             *, available=None, graph=None, preserve_lines=False):
+    from . import auto_dedicated, auto_destructors, auto_storage, auto_fragments, auto_iterator
+    from . import auto_gaps, auto_include_retry
     profile = plan['profile']
-    image = ELF.read(config.original(auto_plan.PROGRAM))
-    if (auto.read(parent/'baseline.json')['plan'] != digest(plan)
-            or comparison.source_inputs(parent/'baseline') != plan['files']
-            or profile['status'] != 'candidate' or profile['program'] != auto_plan.PROGRAM
-            or sha256(image.data).hexdigest() != profile['program_sha256']
-            or profile['judge_sha256'] != build.judge_hash()):
-        raise ReconError('changed source or compiler study')
-    rows = index(config)
-    excluded = set(plan['units']) | RESERVED
-    units = owners(image, excluded, rows)
-    records = {build.record_key(r): r.name for r in image.symtab if r.kind == 4 and r.name.endswith('.cpp')}
-    gaps = {}
-    population = auto_plan.population(config, dict(program_sha256=profile['program_sha256'], units=records), image,
-                                      gaps=gaps)
-    provisional = auto_gaps.proposals(image, units, gaps, rows, PREFIX)
-    extra = indexed_paths(records, population, rows, units, excluded)
-    units.update(extra)
-    revision, files = type_inventory.headers(config, sources=units.values())
-    # Reuse existing compatible header definitions, including their own dependencies.
-    pinned = {k[4:]: (parent/'baseline'/k).read_bytes() for k in plan['files']
-              if k.startswith('src/') and not k.endswith('.cpp')}
-    if any(sha256(data).hexdigest() != plan['files']['src/'+k] for k, data in pinned.items()):
-        raise ReconError('changed pinned header')
-    files.update(pinned)
-    files.update(auto_storage.declarations(files, pinned))
-    graph = type_inventory.graph(files)
+    graph = graph or type_inventory.graph(files)
     inventory = dict(revision=revision, parent=digest(plan), units={}, skipped={})
     drafts, cache = {}, {}
     ownership = None
@@ -197,7 +216,7 @@ def discover(config):
     # New paths cannot take a byte range from a previously eligible file.
     for key, path in sorted(units.items(), key=lambda pair: (pair[0] in extra, pair[0])):
         spans_by_method = None
-        pool_ = population[key]
+        pool_ = population.get(key, {})
         selected = {s: item['prototype'] for s, item in pool_.items()
                     if rows.get((item['address'], item['prototype'])) == {PREFIX+path}}
         trial = not selected and key in provisional
@@ -255,9 +274,34 @@ def discover(config):
                 if not selected or sibling not in files or not auto_dedicated._enabled(profile):
                     raise ValueError('no matching header or strong owner')
                 inputs = dependencies(sibling, graph)
-                marked, slots, rejected, spans_by_method = auto_fragments.extract(path, files[path], selected)
+                raw, private, drafts_cache, projected = files[path], files, cache, False
+                expanded = False
+                if ownership is None:
+                    ownership = auto_fragments.Ownership(image)
                 try:
-                    values = _values(path, marked, inputs, pinned, cache, profile, files, graph, {})
+                    marked, slots, rejected, spans_by_method = auto_fragments.extract(
+                        path, raw, selected, preserve_lines=preserve_lines)
+                except ValueError as failure:
+                    if (str(failure) != 'conditional scope'
+                            and not (str(failure) == 'no isolated methods' and b'#if' in raw)):
+                        raise
+                    projected = True
+                    expanded = trial or str(failure) == 'no isolated methods'
+                else:
+                    # A literal guard in the method adjoining an ELF anchor can
+                    # hide the entire run. Preserve any usable first extraction.
+                    expanded = projected = b'#if' in raw and not auto_fragments.owned_run(ownership, key, slots)
+                if projected:
+                    compat = 'Platform/X87Compat.h'
+                    raw = auto_dedicated.fragment_source(
+                        profile, raw, pinned.get(compat) if compat in graph['edges'][path] else None)
+                    private, drafts_cache = files | {path: raw}, {}
+                    marked, slots, rejected, spans_by_method = auto_fragments.extract(
+                        path, raw, selected, preserve_lines=True)
+                    if sibling not in pinned:
+                        private[sibling] = auto_dedicated.fragment_header(files[sibling])
+                try:
+                    values = _values(path, marked, inputs, pinned, drafts_cache, profile, private, graph, {})
                 except ValueError as usage:
                     from . import auto_enum_projection
                     if str(usage) != 'unreviewed enum use in src/'+path:
@@ -267,21 +311,24 @@ def discover(config):
                     if not omitted or not retained:
                         raise
                     subset = {s: proto for s, proto in selected.items() if s not in omitted}
-                    marked, slots, rejected, spans_by_method = auto_fragments.extract(path, files[path], subset)
+                    marked, slots, rejected, spans_by_method = auto_fragments.extract(
+                        path, raw, subset, preserve_lines=projected or preserve_lines)
                     if slots.keys() != retained:
                         raise ValueError('changed isolated enum method identity')
                     rejected.update(omitted)
-                    values = _values(path, marked, inputs, pinned, cache, profile, files, graph, {})
-                # The new boundary projections have no earlier queue to
-                # preserve. Keep the referenced direct includes they use
-                # before the compiler can discard an entire method.
-                if trial and (restored := auto_include_retry._recover(
-                        path, 'src/'+path, values, files, graph, pinned, cache, profile, None)):
-                    added, values = restored
-                    spans_by_method = {s: [n+len(added) for n in span]
-                                       for s, span in spans_by_method.items()}
-                if ownership is None:
-                    ownership = auto_fragments.Ownership(image)
+                    values = _values(path, marked, inputs, pinned, drafts_cache, profile, private, graph, {})
+                # Retain required direct includes before compiler failures can
+                # remove methods. New target projections already have blank lines.
+                if (trial or projected or preserve_lines) and (restored := auto_include_retry._recover(
+                        path, 'src/'+path, values, private, graph, pinned, drafts_cache, profile, None,
+                        expanded=expanded)):
+                    added, candidate = restored
+                    if projected or preserve_lines:
+                        values = auto_fragments.place_includes('src/'+path, values, candidate, len(added))
+                    else:
+                        values = candidate
+                        spans_by_method = {s: [n+len(added) for n in span]
+                                           for s, span in spans_by_method.items()}
                 keep = auto_fragments.owned_run(ownership, key, slots)
                 if trial:
                     keep &= auto_gaps.adjoining(ownership, key, keep)
@@ -322,9 +369,70 @@ def discover(config):
             if keep != slots.keys():
                 draft, values = auto_fragments.reduce_methods(draft, values, slots.keys()-keep)
             inventory['units'][key]['bodies'] = len(keep)
-            draft, values = auto_fragments.restore(pool(config)/'units'/key, draft, values)
         if family:
             draft['destructor_family'] = family
+        drafts[key] = draft, values
+    from . import auto_split_sources
+    options = {(key, path): symbols
+               for (key, path), symbols in auto_split_sources.groups(available or units, population, rows, PREFIX).items()
+               if key in inventory['skipped'] and path in files and records[key] == Path(units[key]).name}
+    if options and auto_dedicated._enabled(profile):
+        if ownership is None:
+            ownership = auto_fragments.Ownership(image)
+        auto_split_sources.recover(inventory, drafts, spans, ownership, profile, units, population,
+                                   options, files, graph, pinned, cache)
+    return (inventory, drafts, graph, cache, spans), ownership
+
+
+def discover(config):
+    """Read pinned inputs once per invocation. No builds or worker requests."""
+    from . import auto_boundary, auto_fragments, auto_gaps, auto_header_retry, auto_include_retry, auto_storage
+    parent = auto_plan.folder(auto_extend.extended(config))
+    if not (parent/'baseline.json').exists():
+        raise ReconError('prepare the measured continuation with auto recheck first')
+    plan = auto.read(parent/'plan.json')
+    profile = plan['profile']
+    image = ELF.read(config.original(auto_plan.PROGRAM))
+    if (auto.read(parent/'baseline.json')['plan'] != digest(plan)
+            or comparison.source_inputs(parent/'baseline') != plan['files']
+            or profile['status'] != 'candidate' or profile['program'] != auto_plan.PROGRAM
+            or sha256(image.data).hexdigest() != profile['program_sha256']
+            or profile['judge_sha256'] != build.judge_hash()):
+        raise ReconError('changed source or compiler study')
+    rows = index(config)
+    excluded = set(plan['units']) | RESERVED
+    units = owners(image, excluded, rows)
+    records = {build.record_key(r): r.name for r in image.symtab if r.kind == 4 and r.name.endswith('.cpp')}
+    gaps = {}
+    population = auto_plan.population(config, dict(program_sha256=profile['program_sha256'], units=records), image,
+                                      gaps=gaps)
+    provisional = auto_gaps.proposals(image, units, gaps, rows, PREFIX)
+    extra = indexed_paths(records, population, rows, units, excluded)
+    units.update(extra)
+    from . import auto_split_sources
+    secondary = {name for _, name in auto_split_sources.groups(units, population, rows, PREFIX)}
+    revision, files = type_inventory.headers(config, sources=sorted(set(units.values()) | secondary))
+    # Reuse existing compatible header definitions, including their own dependencies.
+    pinned = {k[4:]: (parent/'baseline'/k).read_bytes() for k in plan['files']
+              if k.startswith('src/') and not k.endswith('.cpp')}
+    if any(sha256(data).hexdigest() != plan['files']['src/'+k] for k, data in pinned.items()):
+        raise ReconError('changed pinned header')
+    files.update(pinned)
+    files.update(auto_storage.declarations(files, pinned))
+    projected, ownership = _drafts(config, plan, image, records, population, rows, units, extra,
+                                    provisional, revision, files, pinned, gaps=gaps)
+    from . import auto_declaration_retry, auto_dependency_retry, auto_reindex, auto_source_retry
+    declarations = auto_declaration_retry.Evidence(config, image)
+    inventory, drafts, graph, cache, spans, supplements = projected
+    config._spelling_offers = supplements
+    # Compiler failures, changed plans and selected fragments are live inputs
+    # even when every byte of the original reference projection is unchanged.
+    for key, (draft, values) in drafts.items():
+        path = units[key]
+        code = draft['units'][key]
+        fragments = 'fragments' in draft
+        if fragments:
+            draft, values = auto_fragments.restore(pool(config)/'units'/key, draft, values)
         view = owner_view(config, key)
         if retry := view.iterator_retry:
             if retry[0]['iterator_retry']['plan'] != digest(draft):
@@ -340,22 +448,64 @@ def discover(config):
             if retry[0]['boundary_retry']['plan'] != digest(draft):
                 raise ReconError('changed discovery inputs for boundary retry '+key)
             draft, updates = retry
-            auto_boundary.validate(image, draft)
+            auto_boundary.validate(image, draft, ownership=ownership)
             values.update(updates)
             inventory.setdefault('boundary_retries', {})[key] = len(draft['remainder'])
-        elif not view.iterator_retry and spans_by_method:
+        elif not view.iterator_retry and fragments:
             base = pool(config)/'units'/key
-            if retry := auto_include_retry.retry(base, key, draft, values, path, files, graph, pinned, cache):
+            # Split sources already tried their direct includes at projection.
+            # Only a measured declaration can justify an additional provider.
+            # A dependency retry freezes its route. Newly installed providers
+            # cannot insert an unrecorded stage before a checked descendant.
+            if ('split_source' not in draft and (not view.dependency_retry or view.include_retry) and
+                    (retry := auto_include_retry.retry(base, key, draft, values, path, files, graph, pinned, cache))):
                 draft, values = retry
                 inventory.setdefault('include_retries', {})[key] = draft['include_retry']['added']
-        if view.include_retry and 'include_retry' not in draft:
+            if view.include_retry and 'include_retry' not in draft:
+                raise ReconError('orphaned include retry '+key)
+            parent = base.with_name(key+auto_include_retry.SUFFIX) if 'include_retry' in draft else base
+            if ((not view.dependency_retry or view.declaration_retry) and (retry := auto_declaration_retry.retry(
+                    declarations, parent, key, draft, values, path, files, graph))):
+                draft, values = retry
+                inventory.setdefault('declaration_retries', {})[key] = draft['declaration_retry']['providers']
+        if view.include_retry and not ('include_retry' in draft or 'declaration_retry' in draft):
             raise ReconError('orphaned include retry '+key)
+        if view.declaration_retry and 'declaration_retry' not in draft:
+            raise ReconError('orphaned declaration retry '+key)
+        if fragments:
+            prior = owner_view(config, key, draft) if ('include_retry' in draft or
+                                                       'declaration_retry' in draft) else copy(view)
+            prior.source_retry = prior.extension_retry = prior.dependency_retry = False
+            if ((not view.dependency_retry or view.source_retry) and
+                    (retry := auto_source_retry.retry(auto_plan.folder(prior), key, draft, values, path, files,
+                                                      graph, pinned, cache, supplements.get(key)))):
+                draft, values = retry
+                prior.source_retry = True
+                inventory.setdefault('source_retries', {})[key] = draft['source_retry']
+                if 'provisional_owner' in draft:
+                    for field in ('projected', 'contiguous'):
+                        methods = inventory['methods'][key]
+                        methods[field] = sorted(set(methods[field]) | draft['fragments'].keys())
+            elif view.source_retry:
+                raise ReconError('orphaned source retry '+key)
+            if retry := auto_dependency_retry.retry(auto_plan.folder(prior), key, draft, values, path,
+                                                    files, graph, pinned, cache):
+                draft, values, history = retry
+                inventory.setdefault('dependency_retries', {})[key] = history
+        if view.dependency_retry and 'dependency_retry' not in draft:
+            raise ReconError('orphaned dependency retry '+key)
+        if view.extension_retry:
+            view.extension_retry = False
+            draft, values = auto_reindex.restore(auto_plan.folder(view), key, draft, values, supplements.get(key))
+            inventory.setdefault('expanded_methods', {})[key] = draft['extension_retry']['added']
         drafts[key] = draft, values
-    from . import auto_console_enroll
+    from . import auto_binding_boundary, auto_console_enroll
     auto_console_enroll.discover(config, image, records, population, rows, excluded, inventory, drafts, profile, spans)
+    live = comparison.source_inputs(config.root)
+    auto_binding_boundary.discover(config, image, records, gaps, rows, excluded, inventory, drafts, profile,
+                                   spans, ownership, live)
     inventory['summary'] = dict(candidates=len(drafts), functions=sum(
         len(plan['remainder']) for plan, _ in drafts.values()), skipped=len(inventory['skipped']))
-    live = comparison.source_inputs(config.root)
     evidence = auto_evidence.current(config, profile)
 
     def priority(key):
@@ -510,6 +660,31 @@ def refresh(config):
     return catalog, drafts, image
 
 
+def _family(item):
+    """Match method spelling in one namespace, ignoring only the declaring class."""
+    prototype = item.get('prototype', '')
+    match = auto_slots._PROTOTYPE.fullmatch(prototype.strip()) if isinstance(prototype, str) else None
+    if not match:
+        return
+    name, args, const = match.groups()
+    path = name.rsplit('::', 2)
+    if len(path) == 3 and path[-1] != path[-2] and not path[-1].startswith('__'):
+        return path[0], path[-1], args, const
+
+
+def _supported_leaves(policy, drafts, fresh):
+    """A verified sibling is a tiebreaker only for a closed graph in a new draft."""
+    covered = getattr(policy, 'covered', {})
+    if not fresh or not covered or not getattr(policy, 'direct', None):
+        return set()
+    known = {_family(i) for key, (plan, _) in drafts.items() for i in plan['remainder']
+             if covered.get(i['symbol']) == key}
+    known.discard(None)
+    return {key for key in fresh if not auto_schedule.compiler_only(drafts[key][0])
+            and any(_family(i) in known and auto_schedule.independent(policy, i['symbol'])
+                    for i in drafts[key][0]['remainder'])}
+
+
 def _queues(config, catalog, drafts, policy):
     """Rank untouched drafts and measured owners, preserving recovery before new work."""
     ranked, measured = [], {}
@@ -531,6 +706,7 @@ def _queues(config, catalog, drafts, policy):
         else:
             ranked.append(((2,), key))
     auto_schedule.rank_types(measured.values())
+    supported = _supported_leaves(policy, drafts, [key for _, key in ranked])
     ranked.extend((q.priority(), key) for key, q in measured.items() if q.eligible())
     # Use the same order for preview, the scheduling ledger and admission.
     # Interrupted jobs and replays keep their priority over new builds.
@@ -540,7 +716,10 @@ def _queues(config, catalog, drafts, policy):
             for key in group['retries']:
                 if key not in measured:
                     impact[key] = max(impact.get(key, 0), group['functions'])
-    ranked.sort(key=lambda pair: (pair[0][0], -impact.get(pair[1], 0), pair[0][1:]))
+    # A reproducible console projection needs only a compiler trial. Preserve
+    # interrupted work and replays ahead of every fresh admission.
+    ranked.sort(key=lambda pair: (pair[0][0], not drafts[pair[1]][0].get('console_family'),
+                                  -impact.get(pair[1], 0), pair[1] not in supported, pair[0][1:]))
     return [key for _, key in ranked], measured
 
 
@@ -550,23 +729,47 @@ def _continuation(config, policy):
     return auto_schedule.Queue(view, auto.read(root/'plan.json'), auto.read(root/'run.json'), policy)
 
 
-def _providers(config, queues, policy, image):
+def _providers(config, queues, policy, image, order=(), measured=None, drafts=None):
     """Share current consumer demand across local repairs, sampling and promotion."""
-    from . import auto_weak
+    from . import auto_weak, auto_weak_tasks
+    if policy is not None:
+        policy.weak_drafts = {}
+    if policy is not None and drafts:
+        for key in order:
+            if key in measured:
+                continue
+            plan = drafts[key][0]
+            if (key not in RESERVED and not plan.get('experiments')
+                    and not auto_schedule.compiler_only(plan) and plan.get('profile') == policy.profile
+                    and set(plan['units']) == {key} and not plan.get('pilot') and plan.get('remainder')
+                    and policy.scope is not None and policy.scope.get(key, plan['units'][key]) == plan['units'][key]):
+                policy.weak_drafts[key] = plan['units'][key]
     leads = auto_weak.plan(config, queues, policy, image)
     config.weak_providers = leads
-    if not leads:
+    config.weak_yields = getattr(policy, 'weak_yields', {})
+    previous = getattr(policy, 'weak_additions', {})
+    if not (leads or previous):
         return
+    if drafts:
+        auto_weak_tasks.prioritize(policy, order, measured)
+    for key, paths in previous.items():
+        remaining = set(policy.providers.pop(key, ())) - paths
+        if remaining:
+            policy.providers[key] = sorted(remaining)
+    policy.weak_additions = {}
     for key, paths in leads.items():
-        policy.providers[key] = sorted(set(policy.providers.get(key, ())).union(paths))
+        other = set(policy.providers.get(key, ()))
+        policy.weak_additions[key] = set(paths) - other
+        policy.providers[key] = sorted(other.union(paths))
+    changed = leads.keys() | previous.keys()
     for q in queues:
-        if not (q.interrupted or q.replay) and q.plan['units'].keys() & leads.keys():
+        if not (q.interrupted or q.replay) and q.plan['units'].keys() & changed:
             q.refresh()
 
 
 def _prerequisites(measured, policy):
     """Plan compiler work even for owners with no eligible paid request."""
-    from . import auto_accessors, auto_issue_replay, auto_linkage, auto_returns, auto_stream_retry
+    from . import auto_accessors, auto_inline_retry, auto_issue_replay, auto_linkage, auto_returns, auto_stream_retry
     tasks = []
     for key, queue in measured.items():
         if (queue.interrupted or queue.replay or key in policy.mapped or key not in policy.scope
@@ -581,6 +784,8 @@ def _prerequisites(measured, policy):
             kinds.add('linkage')
         if auto_stream_retry.candidate(queue):
             kinds.add('stream')
+        if auto_inline_retry.candidate(queue):
+            kinds.add('inline-getter')
         if policy.providers.get(key):
             kinds.add('provider')
         if not kinds:
@@ -589,33 +794,66 @@ def _prerequisites(measured, policy):
         providers = [k for k, sources in policy.providers.items() if path in sources]
         priority = getattr(queue.view, 'issue_priority', {})
         impact = max((priority.get(sid, 0) for sid in queue.blockers), default=0)
+        weights = getattr(queue.view, 'issue_bytes', {})
+        waiting = max((weights.get(sid, 0) for sid in queue.blockers), default=0)
         tasks.append(dict(unit=key, source=path, blockers=sorted(kinds), providers=sorted(providers),
-                          issue_impact=impact,
+                          issue_impact=impact, issue_bytes=waiting,
                           declarations=bool(kinds & {'type', 'dispatch', 'dependency'}),
                           storage='data' in kinds, needed_by=policy.providers.get(key, []),
                           **auto_schedule.completion(list(queue.rows.values()),
                                                      hint=queue.state.get('unit_counts', {}).get(key))))
-    return sorted(tasks, key=lambda task: (-task['issue_impact'], -len(task['needed_by']), task['remaining'],
+    return sorted(tasks, key=lambda task: (-task['issue_bytes'], -task['issue_impact'], not task['needed_by'],
+                                           -auto_schedule.provider_yield(policy, task['unit']),
+                                           -len(task['needed_by']), task['remaining'],
                                            auto_schedule.gap_rank(task), task['unit']))
+
+
+def _family_replays(measured, image, limit):
+    """Measure changed class patterns before any fresh model reservation."""
+    from . import auto_diagnostic_family, auto_ref_family, auto_sibling_replay, auto_weak_tasks
+    trials = []
+    for replay in (auto_ref_family.replay, auto_diagnostic_family.replay, auto_sibling_replay.replay):
+        # Recovery queues cannot offer a repair or supply scheduling evidence.
+        eligible = ((key, q) for key, q in measured.items()
+                    if q.state.get('snapshot') and not q.interrupted and not q.replay)
+        ordered = auto_weak_tasks.repair_order(eligible) if replay is auto_ref_family.replay else eligible
+        for key, q in ordered:
+            if len(trials) >= limit:
+                return trials
+            if (auto_schedule.compiler_only(q.plan) or key in getattr(q.policy, 'mapped', {})
+                    or q.policy.owners is not None and key not in q.policy.owners):
+                continue
+            if replay is auto_sibling_replay.replay:
+                # A useful pattern requires a newer exact body and at least one remaining target.
+                prior = q.base.get('results', {})
+                if not any(row.get('state') == 'exact' and prior.get(sid, {}).get('state') != 'exact'
+                           for sid, row in q.rows.items()):
+                    continue
+            if trial := replay(q, image):
+                trials.append(dict(unit=key, **trial))
+    return trials
 
 
 def _repair(measured, tasks, image, limit, *, board=None):
     """Bound actual trials, not inspections. A rejected proposal is memoized by its inputs."""
-    from . import auto_issue_replay, auto_stream_retry
+    from . import auto_inline_retry, auto_issue_replay, auto_stream_retry
     trials = []
     pending = [t['unit'] for t in tasks]
     by_unit = {t['unit']: t for t in tasks}
     while pending and len(trials) < limit:
         if board:
-            pending.sort(key=lambda key: -max((board.priorities.get(s, 0) for s in measured[key].blockers),
-                                              default=0))
+            weights = getattr(board, 'byte_priorities', {})
+            pending.sort(key=lambda key: (
+                -max((weights.get(s, 0) for s in measured[key].blockers), default=0),
+                -max((board.priorities.get(s, 0) for s in measured[key].blockers), default=0)))
         task = by_unit[pending.pop(0)]
         replay = None
         if 'linkage' in task['blockers']:
             replay = auto_repair.linkage
         elif 'stream' in task['blockers']:
             replay = auto_stream_retry.replay
-        if not replay and not task['declarations'] and not task['needed_by']:
+        ordinary = task['declarations'] or task['needed_by']
+        if not replay and 'inline-getter' not in task['blockers'] and not ordinary:
             continue
         q = measured[task['unit']]
         if auto.paused(q.view):
@@ -623,6 +861,11 @@ def _repair(measured, tasks, image, limit, *, board=None):
         if replay:
             if trial := replay(q, image):
                 trials.append(dict(unit=task['unit'], **trial))
+            continue
+        if 'inline-getter' in task['blockers'] and (trial := auto_inline_retry.replay(q, image)):
+            trials.append(dict(unit=task['unit'], **trial))
+            continue
+        if not ordinary:
             continue
         if board and (trial := board.replay(q, image)):
             trials.append(dict(unit=task['unit'], **trial))
@@ -653,16 +896,16 @@ def preview(config, *, ledger=False, blockers=False):
     catalog, drafts, image = discover(config)
     plan = auto.read(auto_plan.folder(auto_extend.extended(config))/'plan.json')
     profile = plan['profile']
-    policy = auto_schedule.Policy(config, profile, production=True)
+    policy = auto_schedule.Policy(config, profile, production=True, drafts=drafts)
     index = auto_ledger.index(policy, _graph_plans(plan, drafts), prepare=ledger)
     order, measured = _queues(config, catalog, drafts, policy)
     queues = [_continuation(config, policy), *measured.values()]
-    _providers(config, queues, policy, image)
+    _providers(config, queues, policy, image, order, measured, drafts)
     auto_schedule.rank_types(queues)
     auto_refill.bind(policy, queues)
     board = auto_issues.Board(policy, queues)
     if not any(k not in measured for k in order):
-        auto_refill.replenish(policy, queues)
+        auto_refill.replenish(policy, queues, image=image)
     if blockers:
         return board.save()
     if ledger:
@@ -685,11 +928,29 @@ def preview(config, *, ledger=False, blockers=False):
             blocked[key] = dict(classify(auto.read(path)['reason']), path=catalog['units'][key]['path'])
     return dict(ready=ready, deferred=deferred, measured_pending=len(ready)+len(deferred), issues=board.summary(),
                 blockers={sid: info for q in queues for sid, info in q.blockers.items()},
-                blocked_files=blocked, providers=policy.providers, windows=auto_targets.plan(config)[0],
+                blocked_files=blocked, weak_tasks=getattr(policy, 'weak_tasks', []),
+                providers=policy.providers, windows=auto_targets.plan(config)[0],
                 prerequisites=_prerequisites(measured, policy),
                 replay=[dict(queue=q.root.name, symbols=q.replay) for q in
                         sorted((q for q in queues if q.replay), key=auto_schedule.Queue.priority)],
                 admissions=admissions)
+
+
+def _top_up(config, image, drafts, order, queues, units):
+    """Fill unused admission slots before the last independent work drains.
+
+    Admission and paid dispatch have independent capacities. Even a full
+    worker batch or a single speculative fallback can leave room to check
+    other files. Keep interrupted or paused checkpoints intact.
+    """
+    from . import auto_boundary
+    if len(order) >= units or not queues:
+        return []
+    if (any(q.interrupted or q.replay for q in queues)
+            or any(auto.paused(q.view) for q in queues)
+            or any(auto.paused(owner_view(config, key, drafts[key][0])) for key in order)):
+        return []
+    return auto_boundary.enroll(config, image, drafts, units-len(order))
 
 
 def run(config, units, limit=0, *, continuation=False, production=False, before_workers=None,
@@ -704,10 +965,15 @@ def run(config, units, limit=0, *, continuation=False, production=False, before_
             profile = auto.read(auto_plan.folder(auto_extend.extended(config))/'plan.json')['profile']
         else:
             profile = next(iter(drafts.values()))[0]['profile']
-        policy = auto_schedule.Policy(config, profile, production=production)
+        policy = auto_schedule.Policy(config, profile, production=production, drafts=drafts)
     ledger = production and continuation and policy is not None and hasattr(config, 'publication_pilot')
+    selection = {}
     if ledger:
         from . import auto_ledger
+        if not config.publication_pilot and not _expanded and getattr(config, 'attribution_pass', None):
+            from . import auto_advance, auto_header_pool
+            if not auto_advance._paused(config) and auto_advance._shared_ready(config):
+                selection['header_probes'] = auto_header_pool.refresh(config, drafts, units)
         parent = auto.read(auto_plan.folder(auto_extend.extended(config))/'plan.json')
         index = auto_ledger.index(policy, _graph_plans(parent, drafts), prepare=True)
     order, measured = _queues(config, catalog, drafts, policy)
@@ -716,14 +982,36 @@ def run(config, units, limit=0, *, continuation=False, production=False, before_
     # In production the file bound controls new baseline builds. Already
     # measured owners compete with the continuation for the same jobs.
     combined = production and policy is not None
-    trials, selection = [], {}
+    trials = []
+    choices = {}
     board = None
     if combined:
         recovering = any(q.interrupted or q.replay for q in [*queues, *measured.values()])
         order = [] if recovering else [k for k in order if k not in measured]
         if not recovering:
+            if (ledger and not _expanded and not config.publication_pilot and len(order) < units
+                    and getattr(config, '_spelling_offers', None)):
+                from . import auto_advance, auto_reindex
+                if not auto_advance._paused(config) and auto_advance._shared_ready(config):
+                    extensions = auto_reindex.advance(config, image, drafts, measured, policy, units-len(order))
+                    if extensions:
+                        selection['extension_trials'] = extensions
+                    if any(r['status'] == 'measured' for r in extensions.values()):
+                        return dict(run(config, units, limit, continuation=continuation, production=production,
+                                        before_workers=before_workers, repair_continuation=repair_continuation,
+                                        _expanded=True), **selection)
+            if (ledger and not _expanded and not config.publication_pilot and limit and not selection.get('extension_trials')
+                    and (added := _top_up(config, image, drafts, order, [*queues, *measured.values()], units))):
+                log('Admitting additional method groups', len(added), flush=True)
+                return dict(run(config, units, limit, continuation=continuation, production=production,
+                                before_workers=before_workers, repair_continuation=repair_continuation,
+                                _expanded=True), **selection)
             if ledger:
-                _providers(config, [*queues, *measured.values()], policy, image)
+                _providers(config, [*queues, *measured.values()], policy, image, order, measured, drafts)
+                from . import auto_explore
+                choices = auto_explore.select(config, policy, order, drafts, units)
+                if choices:
+                    selection['file_choices'] = choices
             if continuation:
                 board = policy.board = auto_issues.Board(policy, [*queues, *measured.values()])
                 trials.extend(board.escalate(image, units))
@@ -754,6 +1042,8 @@ def run(config, units, limit=0, *, continuation=False, production=False, before_
         log('Checking owner', key, plan['units'][key], flush=True)
         outcome = prepare(view, plan, files, image)
         if outcome.get('status') == 'blocked':
+            if key in choices:
+                auto_explore.record(config, key, choices[key], plan, None)
             continue
         rows, state = auto.initialize(view, plan)
         if not state.get('checked'):
@@ -761,6 +1051,8 @@ def run(config, units, limit=0, *, continuation=False, production=False, before_
                 rows = auto.checkpoint(view, plan, image, state, rows)
             state['checked'] = ['baseline']
             atomic_json(root/'run.json', state)
+        if key in choices:
+            auto_explore.record(config, key, choices[key], plan, rows)
         trial = None if auto_schedule.compiler_only(plan) else auto_repair.prerequisite(view, plan, image, state, rows)
         if trial:
             trials.append(dict(unit=key, **trial))
@@ -777,49 +1069,74 @@ def run(config, units, limit=0, *, continuation=False, production=False, before_
     if combined:
         queues.extend(measured.values())
     if queues and not stopped:
+        families = []
+        if ledger and not recovering and not config.publication_pilot:
+            families = _family_replays(measured, image, max(0, units-len(trials)))
+            from . import auto_emission
+            families.extend(auto_emission.run(queues, image, min(8, 2*units)))
+            from . import auto_stream_header
+            families.extend(auto_stream_header.run(queues, image, 1))
+            from . import auto_permute
+            families.extend(auto_permute.run(queues, image, min(8, 2*units)))
+            trials.extend(families)
         replays = None
         if (not (combined and recovering) and not getattr(config, 'publication_pilot', False)
                 and (combined or limit)):
             from . import auto_recompile
-            replays = policy.recompilations = auto_recompile.Replays(3*units)
+            replays = policy.recompilations = auto_recompile.Replays(3*units, config)
             replays.run(queues, image)
+        if (board and ledger and not recovering and limit and not config.publication_pilot
+                and not (replays and (replays.pending or replays.trials))):
+            from . import auto_specialist
+            board.queues = queues
+            extra = auto_specialist.run(board, image, trials, limit=min(8, 2*units))
+            families.extend(extra)
+            trials.extend(extra)
+        settling = auto_schedule.hold_repairs(queues, families)
         auto_schedule.rank_types([*measured.values(), *(queues[:1] if continuation else [])])
         if ledger and not recovering:
             from . import auto_refill
+            if (not config.publication_pilot and not trials and not (replays and replays.trials)
+                    and not getattr(policy, 'owners', None)):
+                from . import auto_options
+                if control := auto_options.survey(list(measured.values()), image):
+                    selection['compiler_observation'] = control
             auto_refill.bind(policy, queues)
         if board:
             board.queues = queues
             board.refresh()
             selection['issues'] = board.save()
         if ledger and not recovering:
-            if limit and not config.publication_pilot and not order and not (replays and replays.pending):
-                selection['refill'] = auto_refill.replenish(policy, queues)
+            if (limit and not settling and not config.publication_pilot and not order
+                    and not (replays and replays.pending)):
+                selection['refill'] = auto_refill.replenish(policy, queues, image=image)
                 if selection['refill']:
-                    log('Additional sibling offers', len(selection['refill']), flush=True)
-                elif (not _expanded and not trials and not (replays and replays.trials)
-                      and not any(q.eligible() for q in queues)
-                      and not any(auto.paused(q.view) for q in queues)
-                      and not selection.get('continuation_repair', {}).get('trials')):
-                    from . import auto_boundary
-                    if enrolled := auto_boundary.enroll(config, image, drafts, units):
-                        log('Retrying unbound owners', len(enrolled), flush=True)
-                        # Rebuild the scope, queue snapshots and ordering before
-                        # any worker or promotion can see a retired parent.
-                        return run(config, units, limit, continuation=continuation, production=production,
-                                   before_workers=before_workers, repair_continuation=repair_continuation,
-                                   _expanded=True)
+                    log('Additional function offers', len(selection['refill']), flush=True)
             policy.inventory_inputs = image, catalog
             selection['ledger'] = auto_ledger.snapshot(config, policy, queues, drafts,
                                                       [k for k in order if k not in admitted], index)
+            if not config.publication_pilot:
+                from . import auto_receipts
+                auto_receipts.backfill(queues, image, selection['ledger'].get('summary', {}).get('inventory', {}))
         # A local production transaction must finish before the next paid
         # batch. Never change the selection of an interrupted transaction.
         local = combined and not recovering and before_workers and before_workers()
-        if local or replays and replays.pending:
+        # Newly measured ordinary bodies from a generated family get their
+        # first owner comparison before spending a worker reservation.
+        console_ready = combined and not recovering and any(
+            key in measured and drafts[key][0].get('console_family')
+            and any(row['state'] == 'exact' for row in measured[key].rows.values()) for key in admitted)
+        if console_ready:
+            selection['console_integration'] = True
+        # Only already eligible independent workers may share a pass with verified private edits.
+        # Class work and last-resort refill reconsider the full population after production settles.
+        if (local or console_ready or replays and replays.pending
+                or settling and not (limit and any(q.eligible() for q in queues))):
             selection['local_only'] = True
         else:
-            if (ledger and not recovering and limit and not config.publication_pilot
+            if (ledger and not recovering and not settling and limit and not config.publication_pilot
                     and (service := getattr(config, 'class_service', None))):
-                service.start()
+                service.start(queues)
             if combined and getattr(config, 'publication_pilot', False):
                 from . import auto_pilot
                 selection['pilot_owner'] = auto_pilot.restrict(queues, policy, config.pilot_remaining)
@@ -827,9 +1144,24 @@ def run(config, units, limit=0, *, continuation=False, production=False, before_
                 dispatched, stopped = auto_schedule.dispatch(queues, image, limit, resume_only=True)
             else:
                 dispatched, stopped = auto_schedule.dispatch(queues, image, limit)
+            if replays and not stopped and (not dispatched or dispatched >= limit):
+                replays.flush(queues, image)
+            if (board and ledger and not recovering and not stopped and not dispatched and not settling
+                    and not trials and not admitted and not (replays and replays.trials)
+                    and limit and not config.publication_pilot
+                    and getattr(config, 'data', {}).get('run', {}).get('dependency_share_percent')
+                    and (service := getattr(config, 'class_service', None))):
+                from . import auto_issue_tasks
+                offers = service.wait_for_offer()
+                if offers and not auto.paused(queues[0].view):
+                    extra = auto_issue_tasks.declarations(board, image, offers, units)
+                    if extra:
+                        trials.extend(extra)
+                        board.refresh()
+                        selection['issues'] = board.save()
             if board and not stopped and dispatched:
                 selection['issues'] = board.save()
-        if replays and replays.trials:
+        if replays and (replays.trials or replays.deferred):
             selection['recompiles'] = replays.summary()
             trials.extend(replays.trials)
     result = dict(status(config), selected=admitted, dispatched=dispatched, repairs=trials,

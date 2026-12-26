@@ -92,11 +92,14 @@ def _choose(draft, changes, keep, pins):
     return draft, changes
 
 
-def validate(image, draft):
+def validate(image, draft, *, ownership=None):
     """Recheck the original ELF forecast. This never approves a candidate."""
     unit, = draft['units']
     record = draft['boundary_retry']
-    ownership = _ownership(image)
+    if ownership is None:
+        ownership = _ownership(image)
+    else:
+        _check(ownership.digest == sha256(image.data).hexdigest(), 'different original boundary inputs')
     keep = auto_fragments.owned_run(ownership, unit, record['offered'])
     actual = draft['fragments'].keys()
     _check(record['keep'] == sorted(keep) and actual <= keep
@@ -152,7 +155,7 @@ def _untouched(base, unit, plan):
     """Only retire the scheduler view of a file with no usable bindings or edits."""
     if (plan.get('version') != 3 or plan.get('pilot') or plan['units'].keys() != {unit}
             or any(k in plan for k in ('experiments', 'fragments', 'destructor_family', 'boundary_retry',
-                                       'iterator_retry', 'header_retry'))
+                                       'iterator_retry', 'header_retry', 'source_retry', 'extension_retry'))
             or not auto_dedicated._enabled(plan['profile'])):
         return
     if (base/'blocked.json').exists():
@@ -212,7 +215,7 @@ def retry(base, unit):
 
 
 def enroll(config, image, drafts, limit):
-    """Offer bounded, disjoint projections after normal admission is exhausted."""
+    """Offer bounded, disjoint projections when ordinary admissions run low."""
     from . import auto_discover, auto_schedule
     if limit <= 0:
         return []

@@ -2,8 +2,8 @@
 from hashlib import sha256
 import re
 
-from . import (auto, auto_dedicated, auto_filemanager, auto_headers, auto_issue_replay, auto_owners,
-               auto_plan, auto_reconcile, auto_schedule, auto_storage, build, headers, source,
+from . import (auto, auto_filemanager, auto_headers, auto_issue_replay, auto_owners,
+               auto_reconcile, auto_storage, build, headers, source,
                stream_stage, stream_tree)
 from .config import ReconError
 from .util import digest
@@ -68,25 +68,6 @@ def _edits(owner, files, policy):
     return {_STREAM: live[_STREAM], _FILES: (text[:pos]+'#include <vector>\n'+text[pos:]).encode()}
 
 
-def _inputs(q, owner):
-    """Require one checked object with the same project dependencies for every sibling."""
-    deps = owner.dependencies
-    paths = auto_owners.project(deps)
-    if _STREAM not in paths or paths.isdisjoint({_MEMORY, _FILES}):
-        return
-    owner.verify()
-    tree = q.root/'current'
-    current = q.state['files']
-    row = next(iter(q.rows.values()))
-    if (build.dependency_hashes(tree, deps) != deps or owner.path not in paths
-            or any(r['source_sha256'] != current[owner.path] or r['dependencies'] != deps
-                   or r['object_sha256'] != row['object_sha256'] for r in q.rows.values())):
-        return
-    files = {p: build.tree_path(tree, p).read_bytes() for p in paths}
-    if auto_owners.hashes(files).items() <= current.items():
-        return files
-
-
 def candidate(q):
     """Only reopen an unpublished file with a current exact body and a changed header proposal."""
     current = q.state.get('files', {})
@@ -95,24 +76,14 @@ def candidate(q):
     try:
         plan, policy, unit = q.plan, q.policy, q.view.pool_unit
         if ((current[_STREAM], policy.live.get(_STREAM)) != auto_reconcile._NARROW[_STREAM]
-                or not unit or q.interrupted or q.replay or auto_schedule.INTERRUPTED.intersection(q.state)
-                or not q.state.get('snapshot') or plan['units'].keys() != {unit}
-                or plan.get('pilot') or plan.get('experiments') or plan.get('destructor_family')
-                or auto_schedule.compiler_only(plan) or plan['profile'] != policy.profile
-                or not auto_dedicated._enabled(policy.profile) or not policy.scope
-                or policy.scope.get(unit) != plan['units'][unit] or unit in policy.mapped or unit in policy.partial
-                or policy.owners is not None and unit not in policy.owners):
+                or unit in policy.partial or plan['units'][unit] in policy.live
+                or not q.rows.keys().isdisjoint(policy.covered)):
             return
-        items = {i['symbol']: i for i in plan['remainder']}
-        owner = auto_owners.Owner(q.view, q.state, plan, unit, items, q.rows)
-        record = plan['description']['units'][unit]
-        if (not owner.exact or owner.path in policy.live or record['kind'] != 'source'
-                or record['source'] != owner.path or record['bodies'].keys() != items.keys()
-                or items.keys() != q.rows.keys() or any(i['unit'] != unit for i in items.values())
-                or not items.keys().isdisjoint(policy.covered) or q.root != auto_plan.folder(q.view)):
+        checked = auto_issue_replay.checked_owner(q)
+        if not checked:
             return
-        files = _inputs(q, owner)
-        if not files:
+        owner, files = checked
+        if _STREAM not in files or files.keys().isdisjoint({_MEMORY, _FILES}):
             return
         edits = _edits(owner, files, policy)
         if not edits or any(plan['files'][p] != current[p] or '/checkout/'+p not in owner.dependencies for p in edits):
@@ -133,7 +104,7 @@ def candidate(q):
             return
         key = digest(['stream-consumer', digest(plan), owner.dependencies, auto_owners.hashes(edits)])
         if key not in q.state.get('type_trials', {}):
-            item = next(i for s, i in items.items() if q.rows[s]['state'] == 'exact')
+            item = next(i for s, i in owner.items.items() if q.rows[s]['state'] == 'exact')
             return key, item, dict(kind='stream-consumer', type='dice::hfe::io::IStream',
                                    changes={p: data.decode() for p, data in edits.items()})
     except (OSError, ValueError, LookupError, TypeError, AttributeError, ReconError):

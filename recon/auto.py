@@ -5,7 +5,7 @@ import json
 import os
 from pathlib import Path
 
-from . import assessment, auto_camera, auto_checks, auto_plan, auto_slots, build, comparison, loop, rea, workers
+from . import assessment, auto_camera, auto_checks, auto_plan, auto_retries, auto_slots, build, comparison, loop, rea, workers
 from .config import ReconError
 from .output import status as log
 from .util import atomic_bytes, atomic_json, digest, file_hash
@@ -52,9 +52,13 @@ class Candidate(comparison.Unit):
         self.task['declarations'] += (
             '// Use the declared types and ordinary C++98 expressions. Avoid raw offset or vtable calls.\n'
             '// Request missing declarations. Do not invent unreachable debug code or padding.\n'
-            '// Prefer typed accessors. Do not introduce volatile casts to force loads or spills.\n')
+            '// Prefer typed accessors. Do not add unused buffers or volatile casts to force stack layout.\n')
         if self.description_hash != digest(plan['description']):
             raise ReconError('changed queue build description')
+
+    def class_examples(self):
+        from . import auto_class_examples
+        return auto_class_examples.context(self)
 
     def cross_context(self):
         from . import auto_evidence, auto_header_pool, auto_issue_notes, auto_refill, auto_type_plan
@@ -308,13 +312,21 @@ def dispatch(config, plan, state, item, before):
         unit = Candidate(config, plan, item, before)
         if unit.inputs != state['files']:
             raise ReconError('changed inputs between queue jobs')
-        from . import auto_retained
+        from . import auto_guided, auto_retained
         retry = state.get('retried', {}).get(item['symbol'], {})
         if retry.get('reason') == auto_retained.REASON:
             auto_retained.seed(unit, state, retry['report'])
+        elif retry.get('reason') == auto_guided.REASON:
+            auto_guided.seed(unit, retry['report'])
         elif retry:
             from . import auto_recompile
             auto_recompile.seed(unit, state)
+        if getattr(config, 'publication_pilot', None) is False:
+            from . import auto_outcomes, auto_permute
+            unit.measured_objects = {}
+            for record in auto_retries.history(state, item['symbol']):
+                unit.measured_objects.update(auto_outcomes.prior(unit, record['report']))
+            auto_permute.seed(unit, state)
         report = loop._solve(config, unit.task, unit, pilot=True, both=False, approval=None, queue=queue)
         if report['status'] == 'exact' and report.get('best'):
             integrate(unit, state, report)
@@ -348,6 +360,17 @@ def paused(config):
         folders.extend([config.root/'state/auto-next', config.root/'state/auto-pool'])
         if folders[0].name != config.pool_unit:
             folders.append(folders[0].with_name(config.pool_unit))
+        if getattr(config, 'declaration_retry', None):
+            from . import auto_include_retry
+            folders.append(folders[0].with_name(config.pool_unit+auto_include_retry.SUFFIX))
+        if getattr(config, 'source_retry', None):
+            from . import auto_declaration_retry, auto_header_retry, auto_include_retry
+            folders.extend(folders[0].with_name(config.pool_unit+suffix)
+                           for suffix in (auto_header_retry.SUFFIX, auto_include_retry.SUFFIX,
+                                          auto_declaration_retry.SUFFIX))
+        if getattr(config, 'extension_retry', None) or getattr(config, 'dependency_retry', None):
+            from . import auto_migrate_catalog
+            folders.extend(folders[0].with_name(config.pool_unit+suffix) for suffix in auto_migrate_catalog._RETRIES)
     return any((folder/'pause').exists() for folder in folders)
 
 
@@ -372,12 +395,12 @@ def process(config, plan, image, baseline, state, groups, limit, *, deferred=(),
             # A retry has a separate debit and attempt history. Preserve its
             # identity across interruption and budget pauses.
             retry = state.get('retried', {}).get(sid)
+            if retry:
+                from . import auto_efficiency
+                auto_retries.validate(auto_retries.history(state, sid), sid,
+                                      auto_efficiency._plan_keys(root, digest(plan)))
             if sid in retries:
-                old = state['finished'][sid]
-                if retry or old['status'] != 'parked' or not old.get('worker_inputs'):
-                    raise ReconError('invalid automatic retry')
-                retry = dict(report=old, reason=retries[sid],
-                             queue=digest([digest(plan), sid, old['worker_inputs'], retries[sid]]))
+                retry = auto_retries.prepare(plan, state, sid, retries[sid])
             if reserve and not (reserve(plan, sid, retry['queue']) if retry else reserve(plan, sid)):
                 return dict(status(config), stopped='supervisor function limit')
             log(phase, sid, item['prototype'], flush=True)
@@ -420,8 +443,7 @@ def process(config, plan, image, baseline, state, groups, limit, *, deferred=(),
 def summary(items, base, current, state):
     symbols = [r['symbol'] for r in items]
     done = state['finished']
-    completed = [done[s] for s in symbols if s in done]
-    completed.extend(v['report'] for s, v in state.get('retried', {}).items() if s in symbols)
+    completed = [job for sid in symbols for job in auto_retries.reports(state, sid)]
     partial = state.get('paused', {})
     if partial.get('symbol') in symbols and partial['symbol'] not in done:
         completed.append(partial)

@@ -2,7 +2,7 @@
 from collections import Counter, defaultdict
 import re
 
-from . import auto, auto_blockers, auto_evidence, auto_issue_keys, auto_issue_notes, build
+from . import auto, auto_blockers, auto_evidence, auto_issue_keys, auto_issue_notes, auto_retries, build, calibration
 from .config import ReconError
 from .util import atomic_json, digest, file_hash
 
@@ -60,10 +60,12 @@ def _entries(q, policy):
     for item in q.plan['pilot']+q.plan['remainder']:
         sid = item['symbol']
         report = q.state['finished'].get(sid, {})
-        previous = q.state.get('retried', {}).get(sid, {}).get('report', {})
-        if previous.get('status') == 'parked' and (report.get('status') != 'parked'
-                                                  or not report.get('header_request')):
-            report = previous
+        for retry in auto_retries.history(q.state, sid):
+            if report.get('status') == 'parked' and report.get('header_request'):
+                break
+            previous = retry.get('report', {})
+            if previous.get('status') == 'parked':
+                report = previous
         blocker = q.blockers.get(sid)
         if not blocker and report.get('status') != 'parked':
             continue
@@ -113,8 +115,14 @@ class Board:
 
     def refresh(self):
         groups = {}
+        spans = {}
         lookup = self.lookup = {}
         for q in self.queues:
+            for item in q.plan['pilot']+q.plan['remainder']:
+                address, size = item.get('address'), item.get('size')
+                if (type(address) is int and address >= 0 and type(size) is int and size > 0
+                        and item['symbol'] not in self.policy.covered):
+                    spans[item['symbol']] = (address, size)
             for key, label, kind, header, member, proofs in _entries(q, self.policy):
                 sid = member['symbol']
                 if sid in lookup:
@@ -130,6 +138,9 @@ class Board:
             members.sort(key=lambda m: m['symbol'])
             waiting = [m for m in members if m['state'] == 'waiting']
             issue['impact'] = len(waiting)
+            # Original ranges overlap for aliases. Sum each byte only once per dependency.
+            issue['blocked_bytes'] = calibration.unique_bytes(
+                spans[m['symbol']] for m in waiting if m['symbol'] in spans)
             issue['owner'] = None
             issue['status'] = 'open' if waiting else 'closed'
             findings = issue['findings']
@@ -162,7 +173,9 @@ class Board:
             if len(waiting) > 1 and issue['status'] != 'rechecking':
                 priorities[chosen] = len(waiting)
                 owners.update((m['symbol'], chosen) for m in waiting)
-        self.issues = sorted(groups.values(), key=lambda g: (-g['impact'], g['id']))
+        self.issues = sorted(groups.values(), key=lambda g: (-g['blocked_bytes'], -g['impact'], g['id']))
+        self.byte_priorities = {m['symbol']: g['blocked_bytes'] for g in self.issues
+                                for m in g['members'] if m['symbol'] in priorities}
         self.notes = notes
         self.owners = owners
         self.priorities = priorities
@@ -171,7 +184,8 @@ class Board:
     def _bind(self):
         for q in self.queues:
             view = q.view
-            changes = dict(issue_owners=self.owners, issue_priority=self.priorities, issue_notes=self.notes)
+            changes = dict(issue_owners=self.owners, issue_priority=self.priorities,
+                           issue_bytes=self.byte_priorities, issue_notes=self.notes)
             changed = any(getattr(view, k, {}).get(sid) != v.get(sid) for k, v in changes.items()
                           for sid in q.rows)
             for name, value in changes.items():
@@ -202,7 +216,7 @@ class Board:
                    program_sha256=self.policy.profile['program_sha256'], summary=self.summary(owner_issues),
                    checkpoints={q.root.name: q.state.get('snapshot') for q in self.queues},
                    issues=self.issues, owner_issues=owner_issues)
-        tasks = [task for task, *_ in auto_issue_tasks.tasks(self)]
+        tasks = [task for task, *_ in auto_issue_tasks.tasks(self, report_skips=True)]
         if tasks:
             doc['repair_tasks'] = tasks
             doc['summary']['repair_tasks'] = dict(Counter(t['status'] for t in tasks))
@@ -220,6 +234,8 @@ class Board:
             if choices:
                 chosen = min(choices, key=lambda sid: (remaining.index(self.lookup[sid].view.pool_unit), sid))
                 self.priorities[chosen] = self.priorities.pop(owner)
+                if owner in self.byte_priorities:
+                    self.byte_priorities[chosen] = self.byte_priorities.pop(owner)
                 self.owners.update(dict.fromkeys(members, chosen))
 
     def replay(self, q, image):
@@ -233,7 +249,14 @@ class Board:
     def escalate(self, image, limit):
         """Check repeated declaration blockers before reserving further worker jobs."""
         from . import auto_issue_tasks
-        return auto_issue_tasks.run(self, image, limit)
+        trials = auto_issue_tasks.run(self, image, limit)
+        service = getattr(self.policy.config, 'class_service', None)
+        if service and len(trials) < limit and image is not None:
+            extra = auto_issue_tasks.declarations(self, image, service.proposals(), limit-len(trials))
+            if extra:
+                self.refresh()
+                trials.extend(extra)
+        return trials
 
     def after_batch(self, batch, image):
         """Combine parallel worker reports before spending a local trial on a parked batch."""

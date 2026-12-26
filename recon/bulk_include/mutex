@@ -1,0 +1,7 @@
+#ifndef BULK_MUTEX
+#define BULK_MUTEX
+namespace std {
+struct mutex { void lock() {} void unlock() {} };
+template<class T> struct lock_guard { explicit lock_guard(T&) {} };
+}
+#endif

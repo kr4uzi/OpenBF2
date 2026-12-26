@@ -6,6 +6,7 @@ source ownership, a matching definition or a valid registration on its own.
 from collections import Counter, defaultdict
 from contextlib import closing
 from hashlib import sha256
+import json
 import re
 
 from match import ELF
@@ -196,6 +197,21 @@ def inventory(config, image=None, *, units=None):
         return _collect(image, db, derive(image)[0], units=units)
 
 
+def _emitted(row, anonymous, named):
+    """The file record which emitted a weak hook, or None.
+
+    The layout places most hooks between functions of one file. A hook between several candidate files
+    belongs to the candidate whose static constructor carries the name of the hook's anonymous namespace:
+    the compiler names both after the first global definition of the file.
+    """
+    if row['unit_basis'] in ('anchored', 'bounded') and row['emitted_index'] and not row['unit_candidates']:
+        return row['symbol_table'], row['emitted_index']
+    scope = named.get(anonymous)
+    if scope and row['unit_candidates'] and scope in {
+            (c['table'], c['index']) for c in json.loads(row['unit_candidates'])}:
+        return scope
+
+
 def _collect(image, db, layout, *, units=None):
     names = Counter(s.name for s in image.symtab if 0 < s.section < len(image.sections))
     starts = Counter(r['address'] for r in layout)
@@ -216,16 +232,18 @@ def _collect(image, db, layout, *, units=None):
                 continue
             if parsed := _parse(symbol.name, instance=True):
                 objects[symbol.scope, *parsed[:3]].append(symbol)
+    # Anonymous namespaces named by a global whose constructor exists in exactly one file record.
+    files = Counter(name for _, name in constructors)
+    named = {'_GLOBAL__N_'+name: scope for scope, name in constructors
+             if files[name] == 1 and name in globals_ and re.fullmatch('_Z[a-zA-Z0-9_]+', name)}
     for row in layout:
         if row['name'] == _INIT and row['binding'] == 'local' and row['unit_basis'] == 'record':
             initializers[row['unit_table'], row['unit_index']].append(row)
         if ('ConsoleClass' not in row['name'] or row['binding'] != 'weak'
-                or row['unit_basis'] not in ('anchored', 'bounded') or not row['emitted_index']
-                or row['unit_candidates'] or starts[row['address']] != 1 or names[row['name']] != 1):
+                or starts[row['address']] != 1 or names[row['name']] != 1):
             continue
         parsed = _parse(row['name'])
-        if parsed:
-            scope = row['symbol_table'], row['emitted_index']
+        if parsed and (scope := _emitted(row, parsed[1], named)):
             symbol = image.symtab[row['symbol_index']]
             section = image.section(symbol.section)
             if (symbol.size and section.kind == 1 and section.flags & 6 == 6

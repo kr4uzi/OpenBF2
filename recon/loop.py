@@ -30,6 +30,7 @@ class Comparison:
     """Keep large judge reports and source snapshots outside the writable job."""
     stall_reason = 'unchanged object and comparison across worker tiers'
     open_dependencies = None
+    instruction_guide = None
 
     def __init__(self, unit, baseline, function):
         self.unit, self.baseline, self.function = unit, baseline, function
@@ -67,6 +68,11 @@ class Comparison:
         if self.prior_attempts is None or metadata['task']['context'] != self.context:
             return None
         current = _attempts(metadata)
+        if chat.automatic(metadata) and hasattr(self.unit, 'measured_objects'):
+            from . import auto_outcomes
+            if equivalent := auto_outcomes.repeated(self, self.prior_attempts + current):
+                self.stall_reason = auto_outcomes.REASON
+                return equivalent
         heavy = self.open_dependencies is not None and chat.automatic(metadata)
         count = 2 if heavy else _REPEATS
         tail = (self.prior_attempts + current)[-count:]
@@ -116,6 +122,8 @@ class Comparison:
         atomic_bytes(folder/'body', content)
         evidence = dict(context=self.context, candidate=key)
         try:
+            from . import auto_source_quality
+            auto_source_quality.check(content.decode())
             source = self.unit.body(content)
         except (ReconError, UnicodeError) as error:
             measured = dict(state='refused', percentage=0.0, diagnostics=str(error))
@@ -148,6 +156,8 @@ class Comparison:
         atomic_json(folder/'comparison.json', measured)
         evidence.update(state=measured['state'], percentage=measured['percentage'],
                         report=digest(measured), diagnostics=(measured['diagnostics']+('\n'+note if note else ''))[:4096])
+        if self.instruction_guide:
+            self.instruction_guide.observe(evidence, measured)
         return evidence
 
 
@@ -168,6 +178,109 @@ def tier_packet(config, unit, session, path, tier, packet):
         session[key] = section if len(section.encode()) <= limit else ''
         atomic_json(path, session)
     return packet+session[key]
+
+
+def _least(config, name):
+    """What the key of an entry must still fund, see workers.takes: the bound of the smallest request which the
+    entry sends where its requests hold one, as in chat._run_chat (an automatic entry on a key with a daily limit),
+    else 0, the check of a request which holds none. Like the hold it is at the normal prices, also for an entry with
+    a reduced-price tier."""
+    settings = config.data['models'][name]
+    if (name not in getattr(config, 'automatic_models', ()) or not _http_chat(config, name)
+            or not settings.get('max_output_tokens')
+            or settings.get('key') not in config.data.get('spending', {}).get('daily_limits', {})):
+        return 0
+    try:
+        return usage.request_bound(
+            dict(settings, max_output_tokens=min(chat.AUTO_OUTPUT_LIMIT, settings['max_output_tokens'])), '')
+    except ReconError:
+        # Prices without a positive estimate. The request refuses itself, as it does without this choice.
+        return 0
+
+
+def _usable(config, name):
+    """Whether the settings of an entry let it send, as preflight checks them."""
+    try:
+        usage.require_budget(config, name)
+    except ReconError:
+        return False
+    return workers.check(config, name)[name]['exists']
+
+
+def _member(config, tier, model, *, http=False, refused=(), taken=()):
+    """The entry of the tier which takes the request of a job without requests, or None if none does.
+
+    model, the entry which the pair prefers, while it takes a request now and its key can fund one (workers.takes),
+    else the first other entry of the tier, in its order, which can and whose settings let it send. An entry fits the
+    place: it has the kind of model, or it is an HTTP chat entry where the place needs one. The entries in refused,
+    which refused a request of this visit, and in taken, the entries of the other pairs of the route, are left out.
+    """
+    models = config.data['models']
+    fitting = [n for n in config.data['tiers'][tier]['models'] if n not in refused and (
+        _http_chat(config, n) if http else models[n]['kind'] == models[model]['kind'])]
+    if model in fitting and workers.takes(config, model, _least(config, model)):
+        return model
+    return next((n for n in fitting if n != model and n not in taken and workers.takes(config, n, _least(config, n))
+                 and _usable(config, n)), None)
+
+
+def _taken(session, tier):
+    """The entries of the other pairs of the route, so that the route escalates to distinct entries."""
+    return () if tier == 'design' else {m for t, m in session['route'] if t != tier}
+
+
+def _first(config, session, tier, model):
+    """The first entry of the tier which fits the place of model, the entry of the pair without this choice."""
+    models = config.data['models']
+    return next((n for n in config.data['tiers'][tier]['models'] if (
+        _http_chat(config, n) if 'instruction_retry' in session else models[n]['kind'] == models[model]['kind'])), model)
+
+
+def _other(config, session, tier, model, refused, taken=()):
+    """Another entry of the tier which takes a request now, after model refused one before sending it, see _member.
+    None for an entry which refused before in this visit or left its tier, in a cancelled round and for a stopping
+    coordinator."""
+    if model in refused or model not in config.data['tiers'].get(tier, {}).get('models', ()) or chat.stopped(config):
+        return None
+    return _member(config, tier, model, http='instruction_retry' in session, refused={*refused, model}, taken=taken)
+
+
+def _back(config, session, tier, model, refused):
+    """Whether a stand-in which refused the request of a job without requests, while no other entry takes one,
+    returns its pair to the first entry of the tier, whose refusal then stops the visit as without this choice."""
+    return (model not in refused and model != _first(config, session, tier, model)
+            and model in config.data['tiers'].get(tier, {}).get('models', ()) and not chat.stopped(config))
+
+
+def _settle(config, session, path, key, tier, model, refused):
+    """The entry of a pair of the route on this visit.
+
+    A job which has sent a request keeps its entry to its end. Otherwise the pair takes the first entry of its tier
+    which takes the request (see _member), the design pair the entry which it holds while that one does. If none
+    does, the first entry of the tier which fits the place, as without this choice. The session keeps the entry; a
+    job of a former entry, without a request, stays as it is and is taken up again when the pair returns to it. An
+    entry which left its tier, a cancelled round and a stopping coordinator keep the entry.
+    """
+    handle = digest([key, tier, model])
+    folder = workers.job_path(config, config.root/'state/jobs'/handle)
+    if (session.get('initializing') == handle or session['jobs'].get(tier, handle) != handle
+            or model not in config.data['tiers'].get(tier, {}).get('models', ()) or chat.stopped(config)):
+        return model
+    if workers.manifest_path(folder).exists():
+        metadata = workers.read_job(folder)
+        if metadata['runs'] or 'chat_pending' in metadata or 'agent_pending' in metadata:
+            return model
+    first = _first(config, session, tier, model)
+    chosen = _member(config, tier, model if tier == 'design' else first, http='instruction_retry' in session,
+                     refused=refused, taken=_taken(session, tier)) or first
+    if chosen != model:
+        if tier == 'design':
+            session['design'] = chosen
+        else:
+            next(pair for pair in session['route'] if pair[0] == tier)[1] = chosen
+        session['jobs'].pop(tier, None)
+        atomic_json(path, session)
+    return chosen
 
 
 def routes(config, size, both):
@@ -295,6 +408,8 @@ def handoff(compare, best, request):
             raise ReconError('changed best candidate')
         text = ('Best earlier submission\n'+packets.fenced(body.decode(errors='replace'), 'cpp')
                 +str(best['percentage'])+'% '+best['state']+'\n'+best['diagnostics'])
+        if guide := getattr(compare, 'instruction_guide', None):
+            text += guide.feedback(best)
     if request:
         text += '\nHeader request for review\n'+packets.fenced(request)
     return text
@@ -406,9 +521,50 @@ def _near_config(config, session):
     if (type(attempts) is not int or not 1 <= attempts <= 8 or 'large' not in tiers
             or len(session['route']) != 1 or session['route'][0][0] != 'large'):
         raise ReconError('invalid saved near-match route or attempt limit')
+    return _attempt_limit(config, 'large', attempts)
+
+
+def _attempt_limit(config, tier, attempts):
+    tiers = config.data['tiers']
     view = copy(config)
-    view.data = dict(config.data, tiers=dict(tiers, large=dict(tiers['large'], attempts=attempts)))
+    view.data = dict(config.data, tiers={**tiers, tier: dict(tiers[tier], attempts=attempts)})
     return view
+
+
+def _http_chat(config, model):
+    settings = config.data['models'][model]
+    return settings['kind'] == 'chat' and settings.get('transport', 'http') == 'http'
+
+
+def _instruction_route(config, size, near):
+    tiers = config.data['tiers']
+    order = ['large', *(name for name in tiers if name != 'large')] if near else tiers
+    for tier in order:
+        if tier != 'design' and size <= tiers[tier].get('max_code_bytes', 0xffffffff):
+            for model in tiers[tier]['models']:
+                if _http_chat(config, model):
+                    return [[tier, model]]
+    return []
+
+
+def _instruction_config(config, session):
+    route = session['route']
+    attempts = session.get('instruction_attempts')
+    if (len(route) != 1 or route[0][0] == 'design' or not _http_chat(config, route[0][1])
+            or type(attempts) is not int or not 1 <= attempts <= 2 or 'near_match_attempts' in session
+            or session.get('automatic_chat') != 1):
+        raise ReconError('invalid saved instruction retry')
+    return _attempt_limit(config, route[0][0], attempts)
+
+
+def _seed_percentage(compare, seed):
+    if seed and seed['state'] == 'different':
+        result = json.loads((compare.base/seed['candidate']/'reference.json').read_bytes())
+        if digest(result) != seed['report']:
+            raise ReconError('changed instruction retry seed')
+        if not result.get('regressions'):
+            return float(result['percentage'])
+    return 0.0
 
 
 def _solve(config, task, unit, pilot, both, approval, *, queue=None):
@@ -457,6 +613,17 @@ def _solve(config, task, unit, pilot, both, approval, *, queue=None):
                        json.dumps(dict(type=approval[1], reason='missing declaration')), 'json'))
     compare = Comparison(unit, baseline, function)
     listing = worker_context.listing(compare)
+    automatic_worker = queue and not both and not approval and getattr(unit, 'automatic_worker', False)
+    guided = getattr(unit, 'instruction_retry', False)
+    if guided and (not automatic_worker or unit.program != auto_experiment.PROGRAM):
+        raise ReconError('instruction retry outside automatic Linux work')
+    if session and guided != ('instruction_retry' in session):
+        raise ReconError('changed instruction retry mode')
+    if automatic_worker:
+        from . import auto_instruction_feedback
+        compare.instruction_guide = auto_instruction_feedback.start(compare, listing)
+        if compare.instruction_guide or (session or {}).get('instruction_feedback'):
+            report['instruction_feedback'] = True
     # Resume the original bounded jobs even if a new reference becomes available.
     reference = (worker_context.reference(compare, listing) if not session else session.get('reference'))
     seed = (reference or {}).get('evidence')
@@ -469,14 +636,31 @@ def _solve(config, task, unit, pilot, both, approval, *, queue=None):
         unit.check_inputs()
         return dict(report, status='parked', reason=baseline['diagnostics'], best=None)
     saved_packet = (session or {}).get('packet', {})
-    if not seeded and saved_packet.get('context') != compare.context:
+    if guided and session and saved_packet.get('context') != compare.context:
+        raise ReconError('changed instruction retry context')
+    if not seeded and not guided and saved_packet.get('context') != compare.context:
         packet = worker_context.enrich(compare, packet, reference, function=listing)
-    automatic_worker = queue and not both and not approval and getattr(unit, 'automatic_worker', False)
     if not session:
         attempts = config.data['run'].get('near_match_attempts', 0)
         near = (not seeded and automatic_worker and getattr(config, 'publication_pilot', None) is False
                 and attempts and 'large' in config.data['tiers'] and near_match(baseline))
-        if near:
+        if guided and not seeded:
+            from . import auto_guided
+            route = _instruction_route(config, unit.target.size, near)
+            guide = compare.instruction_guide
+            advice = guide.advice(baseline) if guide else None
+            if not route:
+                reason = 'no HTTP chat tier for instruction retry'
+            elif not auto_guided.actionable(advice):
+                reason = 'no actionable instruction differences'
+            else:
+                packet = worker_context.enrich(compare, packet, reference, function=listing, required=advice)
+                reason = 'instruction retry exceeds packet limit' if packet is None else ''
+            if reason:
+                unit.check_inputs()
+                report['retained'], report['strongest'] = retained(compare, [], seed)
+                return dict(report, status='parked', reason=reason, best=None)
+        elif near:
             route = [['large', config.data['tiers']['large']['models'][0]]]
         else:
             route = [] if seeded else routes(config, unit.target.size, both)
@@ -493,7 +677,15 @@ def _solve(config, task, unit, pilot, both, approval, *, queue=None):
             pending = getattr(config, 'automatic_dependencies', {}).get(task['symbol'])
             if pending is not None and getattr(config, 'publication_pilot', None) is False:
                 session['open_dependencies'] = pending
-        if near:
+        if report.get('instruction_feedback'):
+            session['instruction_feedback'] = True
+        if guided and route:
+            tier = route[0][0]
+            session['instruction_attempts'] = min(2, config.data['tiers'][tier]['attempts'], attempts if near else 2)
+            session['instruction_retry'] = dict(baseline_percentage=float(baseline['percentage']),
+                                                seed_percentage=_seed_percentage(compare, seed),
+                                                alignment=advice.score)
+        elif near:
             session['near_match_attempts'] = attempts
         if reference:
             session['reference'] = reference
@@ -521,6 +713,9 @@ def _solve(config, task, unit, pilot, both, approval, *, queue=None):
             raise ReconError('invalid automatic dependency count')
         compare.open_dependencies = pending
         compare.stall_reason = 'unchanged object and comparison with open dependencies'
+    if 'instruction_retry' in session:
+        config = _instruction_config(config, session)
+        report['instruction_retry'] = session['instruction_retry']
     if 'near_match_attempts' in session:
         if not automatic_worker or session.get('automatic_chat') != 1:
             raise ReconError('near-match route outside automatic work')
@@ -538,9 +733,15 @@ def _solve(config, task, unit, pilot, both, approval, *, queue=None):
     saved_jobs = set(session['jobs'].values())
     if session.get('initializing'):
         saved_jobs.add(session['initializing'])
-    for tier, model in route:
+    # The entries which refused a request of this visit before sending it.
+    refused = set()
+    for position, (tier, model) in enumerate(route):
         if request and tier != 'design':
             continue
+        if (chosen := _settle(config, session, path, key, tier, model, refused)) != model:
+            # The job of the former entry has sent no request: there is nothing of it to replay.
+            saved_jobs.discard(digest([key, tier, model]))
+            model = chosen
         handle = digest([key, tier, model])
         folder = workers.job_path(config, config.root/'state/jobs'/handle)
         binding = dict(request=task, model=model, both=both, context=compare.context,
@@ -561,7 +762,10 @@ def _solve(config, task, unit, pilot, both, approval, *, queue=None):
                     raise ReconError('changed saved function packet')
                 packet = content.decode()
             preflight(config, [(tier, model)])
-            earlier = '' if both else handoff(compare, best, request)
+            example = best
+            if compare.instruction_guide and tier != 'design':
+                example = compare.instruction_guide.choose(best, submissions_seen)
+            earlier = '' if both else handoff(compare, example, request)
             # An interrupt during packet construction cannot consume a request.
             # Keep the incomplete directory for inspection. Never use the job's
             # writable copy as a substitute for a dispatched engine manifest.
@@ -589,7 +793,7 @@ def _solve(config, task, unit, pilot, both, approval, *, queue=None):
         compare.prior_attempts = prior if automatic and not saved_jobs else None
         agent = bool(metadata.get('agent_pending') or
                      (not metadata.get('chat_pending') and config.data['models'][model]['kind'] == 'command'))
-        budget = None
+        budget = waits = None
         # A completed answer on a retired route is still evidence. Finish
         # the paused claim from those results without opening another send
         # or giving the replacement model a fresh attempt allowance.
@@ -610,10 +814,35 @@ def _solve(config, task, unit, pilot, both, approval, *, queue=None):
                 recover_agent(config, folder, metadata, compare)
         elif (metadata.get('chat_pending') or not metadata['runs'] or
               metadata['status'] in ('interrupted', 'running', 'budget')):
-            result = workers.run(config, tier, model, folder, compare, trial=pilot)
+            try:
+                result = workers.run(config, tier, model, folder, compare, trial=pilot)
+            except ReconError as error:
+                # Another request paused the entry before this job's next request. Nothing was sent.
+                if str(error) != f'models.{model}: paused' or not (
+                        _other(config, session, tier, model, refused)
+                        or not metadata['runs'] and _back(config, session, tier, model, refused)):
+                    raise
+                result = dict(status='budget', reason=str(error))
             if result['status'] == 'budget':
                 budget = result['reason']
             metadata = workers.read_job(folder)
+        if budget and 'chat_pending' not in metadata and 'agent_pending' not in metadata:
+            # The entry refused the job's next request before sending it. Each entry stands back once in a visit, so
+            # a visit ends.
+            other, taken = _other(config, session, tier, model, refused), _taken(session, tier)
+            if not metadata['runs'] and (
+                    (other not in taken or _other(config, session, tier, model, refused, taken)) if other
+                    else _back(config, session, tier, model, refused)):
+                # The job has sent no request. The pair takes the next entry of its tier which takes one, or, if none
+                # does, its first entry, whose refusal stops the visit as without a choice, see _settle.
+                refused.add(model)
+                route.insert(position+1, [tier, model])
+                continue
+            if other:
+                # The job keeps its entry and what it has left, as the refusal left it, for a later visit of the
+                # session. The other entries take the requests of other jobs, so the visit goes on with the next tier.
+                refused.add(model)
+                waits, budget = True, None
         workers.flush_rows(config, folder, metadata)
         usage.record_usage(config, folder, metadata)
         measured = list(submissions(folder, metadata, compare))
@@ -641,12 +870,15 @@ def _solve(config, task, unit, pilot, both, approval, *, queue=None):
         for evidence in measured:
             if not best or ranking(evidence) > ranking(best):
                 best = evidence
+        if guided and header:
+            report['header_request'] = header
         if budget:
             report.update(status='budget', reason=budget, best=best)
             report['retained'], report['strongest'] = retained(compare, submissions_seen, seed)
             atomic_json(path.with_suffix('.report.json'), report)
             return report
-        workers.finish_recovered(config, folder, metadata)
+        if not waits:
+            workers.finish_recovered(config, folder, metadata)
         if retired:
             report['reason'] = 'budget-paused route retired after saved comparisons'
             break
@@ -679,7 +911,7 @@ def _solve(config, task, unit, pilot, both, approval, *, queue=None):
             prior.extend(_attempts(metadata))
         if not both and tier != 'design':
             request = header
-            if request and 'design' in config.data['tiers']:
+            if request and not guided and 'design' in config.data['tiers']:
                 if 'design' not in session:
                     session['design'] = config.data['tiers']['design']['models'][0]
                     atomic_json(path, session)

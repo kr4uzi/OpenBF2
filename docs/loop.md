@@ -154,7 +154,9 @@ any `blocked` reason. Also check `pauses` and `spending`. The separate
 
 Start with the first tier that fits the original byte size. The coordinator
 uses the first entry of each eligible tier in order, skipping repeated entries
-and reserving `design` for explicit header requests. With the local example
+and reserving `design` for explicit header requests. A later entry of a tier
+stands in while the first one cannot take a request, see the
+[order of a tier](workers.md#text-requests-through-a-command). With the local example
 a function through 512 bytes starts in HTTP chat and can advance to the large
 agent. Larger functions start with that agent. For separate small and
 medium models, define two local HTTP entries and select a distinct entry

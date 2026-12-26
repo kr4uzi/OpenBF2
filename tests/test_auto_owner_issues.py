@@ -114,6 +114,20 @@ class OwnerIssues(unittest.TestCase):
         self.assertEqual([g['impact'] for g in groups], [1, 1, 1])
         self.assertEqual(len({g['data_sha256'] for g in groups}), 3)
 
+    def test_priority_uses_union_of_uncovered_exact_consumer_ranges(self):
+        observations = []
+        for o in (self.a, self.b):
+            o.plan['remainder'][0].update(address=400 if o is self.a else 405, size=20)
+            observations.append((o, 'hash', dict(object_sha256='a'*64, tasks=[self.task(o)])))
+        ready = [(self.a, None)]
+        groups, priorities = issues.groups(self.config, observations, ready)
+        self.assertEqual(groups[0]['blocked_bytes'], 25)
+        self.assertEqual(priorities, {self.a.key: (25, 2)})
+        installed = {self.b.key: dict(bodies={'3:12': {}}, partial={})}
+        groups, priorities = issues.groups(self.config, observations, ready, installed=installed)
+        self.assertEqual(groups[0]['blocked_bytes'], 20)
+        self.assertEqual(priorities, {self.a.key: (20, 2)})
+
     def test_only_affected_units_reenter_after_rule_change_and_high_impact_comes_first(self):
         self.record(self.b)
         self.record(self.c)

@@ -1,7 +1,7 @@
 """One bounded pass across independent compiler, type, worker and production gates."""
 import re
 
-from . import (auto, auto_bootstrap, auto_discover, auto_evidence, auto_extend, auto_plan, auto_schedule,
+from . import (auto, auto_analysis, auto_bootstrap, auto_discover, auto_evidence, auto_extend, auto_plan, auto_schedule,
                auto_owners, auto_promote, auto_publish, auto_published, auto_repair, build, headers, ownership_profile, source)
 from .config import ReconError
 from .util import digest
@@ -155,6 +155,7 @@ def production(config, study, apply, resume=None, *, units=1):
     return dict(status=result, queues=reports)
 
 
+@auto_analysis.batch()
 def run(config, units, limit=0, *, publish=False, require_validated=False):
     """Share a dispatch bound between queues. Never infer a worker budget from file count."""
     if type(units) is not int or units < 1 or type(limit) is not int or limit < 0:
@@ -174,22 +175,65 @@ def run(config, units, limit=0, *, publish=False, require_validated=False):
     general = (not resume and limit and publish and study['status'] == 'validated'
                and getattr(config, 'publication_pilot', None) is False)
     workers_first = general and getattr(config, 'data', {}).get('run', {}).get('workers_first')
+    priority = dict(shared_first=True) if general else dict(shared_only=True)
     if general and getattr(config, 'production_objects', None) is not None:
         auto_published.refresh(config, study)
+        from . import auto_similarity_notes
+        auto_similarity_notes.refresh(config)
+    if general and require_validated and not _paused(config):
+        # The bulk corpus is independent of every queue. While it has work,
+        # it yields far more exact code per compile and per request.
+        from . import bulk
+        if bulk.available(config):
+            from . import bulk_work
+            _phase(config, 'bulk reconstruction')
+            try:
+                result['bulk'] = bulk_work.advance(config)
+            except auto_owners.ERRORS as error:
+                if 'build_host' in str(error):
+                    raise
+                result['bulk'] = dict(status='blocked', reason=str(error)[:384])
+            result['dispatched'] += result['bulk'].get('jobs', 0)
+            if result['bulk']['status'] in bulk.ACTIVE:
+                return result
+            if result['bulk']['status'] == 'unfunded':
+                return dict(result, status='blocked', reason=result['bulk']['reason'])
+            if _paused(config):
+                return dict(result, stopped='pause file')
     if general and require_validated and not _paused(config) and _shared_ready(config):
         # One local build, outside model dispatch and never during recovery.
         from . import auto_console_queue
         _phase(config, 'console binding comparisons')
         try:
             result['console'] = auto_console_queue.run(config)
+            if result['console'].get('receipt'):
+                from . import experimental
+                try:
+                    experimental.dashboard(config)
+                except auto_owners.ERRORS as error:
+                    result['console']['dashboard_error'] = str(error)[:384]
         except auto_owners.ERRORS as error:
             result['console'] = dict(status='blocked', scope='private', reason=str(error)[:384])
+        if result['console'].get('status') == 'idle' and not _paused(config):
+            from . import auto_receiver
+            _phase(config, 'console receiver layouts')
+            try:
+                result['receiver'] = auto_receiver.advance(config)
+            except auto_owners.ERRORS as error:
+                result['receiver'] = dict(status='blocked', scope='private', reason=str(error)[:384])
+        if result.get('receiver', {}).get('status') == 'idle' and not _paused(config):
+            from . import auto_module_run
+            _phase(config, 'ordinary module comparison')
+            try:
+                result['module'] = auto_module_run.run(config)
+            except auto_owners.ERRORS as error:
+                result['module'] = dict(status='blocked', scope='private', reason=str(error)[:384])
         if _paused(config):
             return dict(result, stopped='pause file')
     if not workers_first and not resume and publish and study['status'] == 'validated' and _shared_ready(config):
         _phase(config, 'shared header comparisons')
         outcome = auto_promote.run(config, units, limit=COMPLETION_TRIALS, publish=True,
-                                   study=study, shared_only=True)
+                                   study=study, **priority)
         if outcome['status'] != 'current':
             result.update(production=outcome, pool=dict(local_only=True))
             if outcome['status'] in ('blocked', 'partial'):
@@ -254,7 +298,7 @@ def run(config, units, limit=0, *, publish=False, require_validated=False):
     if workers_first and _shared_ready(config):
         _phase(config, 'shared header comparisons')
         outcome = auto_promote.run(config, units, limit=COMPLETION_TRIALS, publish=True,
-                                   study=study, shared_only=True)
+                                   study=study, **priority)
         if outcome['status'] != 'current':
             result['production'] = outcome
     # A rejected batch used this pass's local file allowance. Changed queue

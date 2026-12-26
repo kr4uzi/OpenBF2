@@ -123,6 +123,32 @@ class Efficiency(unittest.TestCase):
         result = auto_efficiency.report(self.config)
         self.assertEqual((result['parked_claims'], result['retry_claims'], result['cost_usd']), (2, 1, 3))
 
+    def test_multiple_retry_claims_and_interrupted_final_attempt_across_plan_migrations(self):
+        from recon import auto_retries
+        self.claim(self.parent, [dict(cost=1)])
+        self.snapshot()
+        for i in range(3):
+            self.replay(str(i+4)*64)
+            plan = json.loads((self.queue/'plan.json').read_text())
+            entry = auto_retries.prepare(plan, self.run, self.sid, 'headers')
+            self.run.setdefault('retried', {})[self.sid] = entry
+            self.run['finished'].pop(self.sid)
+            self.claim(entry['queue'], [dict(cost=i+2)], outcome='parked' if i < 2 else None)
+            self.snapshot()
+        # Identical human-readable reasons still produce unique claims and sessions.
+        self.assertEqual(len(self.claims), 4)
+        report = auto_efficiency.report(self.config)
+        self.assertEqual((report['claims'], report['retry_claims'], report['parked_claims'],
+                          report['cost_usd']), (4, 3, 3, 10))
+        self.claim(entry['queue'], [dict(cost=4)], outcome='exact')
+        self.snapshot()
+        report = auto_efficiency.report(self.config)
+        self.assertEqual((report['exact_functions'], report['cost_usd']), (1, 10))
+        entry['previous']['previous']['queue'] = digest('changed')
+        self.snapshot()
+        with self.assertRaisesRegex(ReconError, 'inconsistent supervisor retry'):
+            auto_efficiency.report(self.config)
+
     def test_absent_and_unresolved_never_invent_denominators_or_spend(self):
         self.assertEqual(auto_efficiency.report(self.config)['status'], 'absent')
         self.assertFalse((self.state/'loops').exists())

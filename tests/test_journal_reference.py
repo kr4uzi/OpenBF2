@@ -5,6 +5,7 @@ import json
 from pathlib import Path
 from recon.config import Config, ReconError
 from recon import journal
+from recon import programs
 from recon.reference import setup, ensure_index, query
 from recon.source import definitions, locate
 from recon.state import State
@@ -60,7 +61,7 @@ class ReferenceTests(RootCase):
         self.cli('setup','--only','ref',check=True)
         first=git(self.root/'ref','rev-parse','HEAD')
         self.assertEqual(first,self.commit)
-        r=__import__('subprocess').run(['git','-C',str(self.root/'ref'),'symbolic-ref','-q','HEAD'],capture_output=True)
+        r=__import__('subprocess').run([programs.path('git'),'-C',str(self.root/'ref'),'symbolic-ref','-q','HEAD'],capture_output=True)
         self.assertNotEqual(r.returncode,0)
         (self.root/'seed').write_text('second')
         git(self.root,'add','seed');git(self.root,'commit','-qm','second')

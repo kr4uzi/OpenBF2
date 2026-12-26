@@ -4,6 +4,7 @@ import io
 import json
 import os
 import re
+import socket
 import ssl
 import threading
 import time
@@ -240,6 +241,165 @@ class HttpTests(RootCase):
         self.assertTrue(self.secret not in json.dumps(result), 'network diagnostic leaked credential')
         with self.assertRaises(TimeoutError):
             h.read_response(Response(b'x'), 100, time.monotonic()-1)
+
+    def test_a_connection_which_never_opened_costs_nothing_and_is_retried(self):
+        c = self.fixture()
+        sender = Opener(*(URLError(h.NotSent('gaierror')) for _ in range(3)))
+        with patch.object(h.time, 'sleep') as sleep:
+            result = self.send(c, sender)
+        self.assertEqual((result['status'], result['cost'], result['tokens'], result['sends']), ('failed', 0, 0, 3))
+        self.assertNotIn('delivery_uncertain', result)
+        self.assertEqual(sleep.call_count, 2)
+        # An earlier attempt whose response was lost keeps the whole request uncertain.
+        sender = Opener(URLError('reset'), URLError(h.NotSent('gaierror')), URLError(h.NotSent('gaierror')))
+        with patch.object(h.time, 'sleep'):
+            result = self.send(c, sender)
+        self.assertIsNone(result['cost'])
+        self.assertTrue(result['delivery_uncertain'])
+
+    def test_the_real_opener_tells_a_refused_connection_from_a_lost_response(self):
+        with patch.object(h.HTTPSConnection, 'connect', side_effect=ConnectionRefusedError()) as connect, \
+                patch.object(h.time, 'sleep'):
+            with self.assertRaises(URLError) as raised:
+                h.make_opener().open('https://service.invalid/', timeout=60)
+        self.assertEqual(connect.call_count, h.MAX_CONNECTS)
+        self.assertIsInstance(raised.exception.reason, h.NotSent)
+        self.assertEqual(str(raised.exception.reason), 'ConnectionRefusedError')
+
+    def test_a_stalled_setup_is_repeated_and_leaves_the_whole_time_for_the_answer(self):
+        limits, outcomes = [], [TimeoutError(), ConnectionResetError(), None]
+        connection = h._Connection('service.invalid', timeout=300)
+
+        def connect(self):
+            limits.append(self.timeout)
+            if error := outcomes.pop(0):
+                raise error
+            self.sock = socket.socket()
+        self.addCleanup(connection.close)
+        with patch.object(h.HTTPSConnection, 'connect', connect), patch.object(h.time, 'sleep'):
+            connection.connect()
+        self.assertEqual(limits, [h.CONNECT_SECONDS]*3)
+        self.assertGreater(connection.sock.gettimeout(), 290)
+        # A request never waits longer for its connection than its own time limit allows.
+        connection = h._Connection('service.invalid', timeout=2)
+        with patch.object(h.HTTPSConnection, 'connect', side_effect=TimeoutError()) as tried, self.assertRaises(h.NotSent):
+            connection.connect()
+        self.assertEqual(tried.call_count, 1)
+
+    def test_the_answer_arrives_after_a_repeated_setup(self):
+        received = []
+
+        class Answering(BaseHTTPRequestHandler):
+            def do_POST(self):
+                received.append(self.rfile.read(int(self.headers['Content-Length'])))
+                self.send_response(200)
+                self.send_header('Content-Length', '6')
+                self.end_headers()
+                self.wfile.write(b'answer')
+
+            def log_message(self, *_):
+                pass
+        server = HTTPServer(('127.0.0.1', 0), Answering)
+        thread = threading.Thread(target=server.serve_forever, daemon=True)
+        thread.start()
+        self.addCleanup(server.server_close)
+        self.addCleanup(server.shutdown)
+        outcomes = [TimeoutError(), 'slow', None]
+        clock = [0.0]
+
+        def connect(self):
+            outcome = outcomes.pop(0)
+            if isinstance(outcome, OSError):
+                raise outcome
+            self.sock = socket.create_connection(('127.0.0.1', server.server_port), 5)
+            clock[0] += h.SLOW_CONNECT_SECONDS+1 if outcome == 'slow' else 0
+        with patch.object(h.HTTPSConnection, 'connect', connect), patch.object(h.time, 'sleep'), \
+                patch.object(h.time, 'monotonic', lambda: clock[0]):
+            with h.make_opener().open(h.request.Request('https://service.invalid/', b'question'), timeout=60) as reply:
+                self.assertEqual(reply.read(), b'answer')
+        self.assertEqual((received, outcomes), ([b'question'], []))
+
+    def test_nothing_is_sent_over_a_connection_that_opened_slowly(self):
+        clock, sockets = [0.0], []
+        slow = [h.SLOW_CONNECT_SECONDS+1, .1]
+
+        def connect(self):
+            clock[0] += slow.pop(0) if slow else h.SLOW_CONNECT_SECONDS+1
+            self.sock = socket.socket()
+            sockets.append(self.sock)
+        with patch.object(h.HTTPSConnection, 'connect', connect), patch.object(h.time, 'sleep') as wait, \
+                patch.object(h.time, 'monotonic', lambda: clock[0]):
+            connection = h._Connection('service.invalid', timeout=300)
+            self.addCleanup(connection.close)
+            connection.connect()
+            self.assertEqual([s.fileno() == -1 for s in sockets], [True, False])
+            wait.assert_called_once_with(h.CONNECT_WAIT_SECONDS)
+            # A line that stays slow ends without a request.
+            connection.close()
+            sockets.clear()
+            with self.assertRaises(h.NotSent):
+                connection.connect()
+            self.assertEqual([s.fileno() for s in sockets], [-1]*h.MAX_CONNECTS)
+
+    def test_a_model_can_be_kept_on_one_network_interface(self):
+        server = HTTPServer(('127.0.0.1', 0), BaseHTTPRequestHandler)
+        self.addCleanup(server.server_close)
+        loopback = next(n for _, n in socket.if_nameindex() if n in ('lo', 'lo0'))
+        with h._through(loopback)(('127.0.0.1', server.server_port), 5) as sock:
+            self.assertEqual(sock.getpeername()[1], server.server_port)
+        # Without that interface nothing is sent. The default route is no substitute.
+        with patch.object(h.time, 'sleep'), self.assertRaises(URLError) as raised:
+            h.make_opener('absent0').open(f'https://127.0.0.1:{server.server_port}/', timeout=60)
+        self.assertIsInstance(raised.exception.reason, h.NotSent)
+
+        c = self.fixture()
+        for value, local in (('en0', 'en0'), ('en 0', 'en 0'), ('', ''), (7, 7), ('en0', None)):
+            c.data['models']['direct']['interface'] = value
+            c.local['models']['direct']['interface'] = local
+            if (value, local) == ('en0', 'en0'):
+                c.validate()
+                with patch.object(h, 'make_opener', return_value=Opener(Response(completion()))) as opener:
+                    self.assertEqual(self.send(c, None)['status'], 'completed')
+                opener.assert_called_once_with('en0')
+            else:
+                with self.assertRaisesRegex(ReconError, 'interface'):
+                    c.validate()
+
+    def test_a_waiting_connection_sends_keepalive_probes(self):
+        class Waiting(BaseHTTPRequestHandler):
+            pass
+        server = HTTPServer(('127.0.0.1', 0), Waiting)
+        self.addCleanup(server.server_close)
+        connection = h._Connection('127.0.0.1', server.server_port)
+        self.addCleanup(connection.close)
+        with patch.object(h.HTTPSConnection, 'connect', lambda self: setattr(
+                self, 'sock', socket.create_connection((self.host, self.port)))):
+            connection.connect()
+        self.assertTrue(connection.sock.getsockopt(socket.SOL_SOCKET, socket.SO_KEEPALIVE))
+        self.assertEqual(connection.sock.getsockopt(socket.IPPROTO_TCP, socket.TCP_KEEPINTVL), h.KEEPALIVE_SECONDS)
+
+    def test_a_lost_response_counts_at_its_maximum_only_for_a_listed_key(self):
+        for listed in (False, True):
+            c = self.fixture()
+            c.data['spending'] = dict(daily_limits={'fixture-key': 5.}, lost_at_maximum=['fixture-key'] if listed else [])
+            c.local['spending'] = copy.deepcopy(c.data['spending'])
+            c.validate()
+            slot = usage.Request(parallel=False)
+            slot.reserved_cost = .25
+            with patch.object(usage, 'budget_reason', return_value=None):
+                result = h.send(c, 'direct', 'rules', 'packet', opener=Opener(URLError('reset')), slot=slot)[0]
+            self.assertEqual(result['cost'], .25 if listed else None)
+            self.assertEqual(bool(result.get('delivery_uncertain')), not listed)
+            self.assertEqual(slot.outcome['cost'], result['cost'])
+            self.assertEqual(result.get('cost_basis'), 'maximum, delivery unknown' if listed else None)
+
+    def test_lost_cost_policy_is_local_and_needs_a_positive_cap(self):
+        for data, local in ((['fixture-key'], []), (['other'], ['other'])):
+            c = self.fixture()
+            c.data['spending'] = dict(daily_limits={'fixture-key': 5.}, lost_at_maximum=data)
+            c.local['spending'] = dict(lost_at_maximum=local)
+            with self.assertRaisesRegex(ReconError, 'lost_at_maximum'):
+                c.validate()
 
     def test_client_errors_are_not_retried_and_all_written_state_is_redacted(self):
         c = self.fixture()

@@ -1,4 +1,5 @@
 """Joint unit evidence, independent of the symbol stage's layout hypotheses."""
+from bisect import bisect_left, bisect_right
 from collections import defaultdict
 import hashlib
 import json
@@ -16,7 +17,11 @@ from .runtime import select_runtime
 def public(value):
     """Binary names are untrusted text; reports contain no embedded host paths."""
     if isinstance(value, str):
-        value = re.sub(r'(?:[A-Za-z]:[\\/]|/)[^\s|;]*', '<path>', value)
+        # Every path which the pattern takes holds a slash or a backslash.
+        if '/' in value or '\\' in value:
+            value = re.sub(r'(?:[A-Za-z]:[\\/]|/)[^\s|;]*', '<path>', value)
+        if value.isprintable():
+            return value
         return ''.join(ch if ch.isprintable() else f'\\x{ord(ch):02x}' if ord(ch) <= 255 else
                        f'\\u{ord(ch):04x}' if ord(ch) <= 65535 else f'\\U{ord(ch):08x}' for ch in value)
     if isinstance(value, list):
@@ -32,6 +37,32 @@ def identity(symbol):
 def entry(symbol):
     return dict(table=symbol.table, index=symbol.index, name=public(symbol.name),
                 address=symbol.value)
+
+
+class _Holders:
+    """Sorted spans (lo, hi, key), asked how many of them hold a range."""
+
+    def __init__(self, spans):
+        self.starts = [lo for lo, _, _ in spans]
+        # For the first n spans: the largest hi, the second largest (equal to it on a tie) and the key of
+        # the span with the largest.
+        self.best = [(None, None, None)]
+        top = second = owner = None
+        for _, hi, key in spans:
+            if top is None or hi > top:
+                top, second, owner = hi, top, key
+            elif second is None or hi > second:
+                second = hi
+            self.best.append((top, second, owner))
+
+    def owners(self, start, end):
+        """The keys of the spans with lo <= start and end <= hi: [] or [key], or None for more than one.
+        A span holds the range when its hi reaches end, so one span does exactly when the largest hi
+        among those starting at or before start reaches end and the second largest does not."""
+        top, second, owner = self.best[bisect_right(self.starts, start)]
+        if top is None or end > top:
+            return []
+        return None if second is not None and end <= second else [owner]
 
 
 class Ownership:
@@ -65,18 +96,24 @@ class Ownership:
                               key=lambda s: (s.value, s.name, s.index))
             remaining = []
             in_gaps = set()
+            holders = _Holders(spans)
             for s in globals_:
-                owners = [key for lo, hi, key in spans if lo <= s.value and s.value+s.size <= hi]
-                if len(owners) == 1:
+                owners = holders.owners(s.value, s.value+s.size)
+                if owners:
                     self.certain[identity(s)] = owners[0]
-                elif not owners:
+                elif owners == []:
                     remaining.append(s)
+            # remaining is in value order; an entry starts at or after the left end and at or before the
+            # right start.
+            values = [s.value for s in remaining]
             for n in range(len(spans)+1):
                 left = spans[n-1] if n else None
                 right = spans[n] if n < len(spans) else None
                 if left and right and (left[1] > right[0] or order[left[2]] >= order[right[2]]):
                     continue
-                entries = [s for s in remaining if (not left or s.value >= left[1]) and
+                low = bisect_left(values, left[1]) if left else 0
+                high = bisect_right(values, right[0]) if right else len(values)
+                entries = [s for s in remaining[low:high] if (not left or s.value >= left[1]) and
                            (not right or s.value+s.size <= right[0])]
                 if not entries:
                     continue

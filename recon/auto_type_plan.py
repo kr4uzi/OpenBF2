@@ -8,7 +8,7 @@ import sqlite3
 from types import SimpleNamespace
 
 from match import ELF, Unusable
-from . import (auto_plan, auto_returns, auto_serialization, auto_slots, auto_types, build,
+from . import (auto_analysis, auto_plan, auto_returns, auto_serialization, auto_slots, auto_types, build,
                comparison, disasm, retail_calls, type_camera, type_evidence, type_layout,
                type_reconcile, type_signatures, type_variants)
 from .config import ReconError
@@ -178,7 +178,7 @@ def hints(config, plan, item, row, *, limit=1400, image=None):
         _identity(plan, image)
         _, _, listing = _linked(config, image, item)
         owner = _owner(item)
-        evidence = (_evidence(config, image, type_evidence.TypeEvidence(image), owner)
+        evidence = (_evidence(config, image, auto_analysis.declaration_index(image), owner)
                     if classes[owner]['virtuals'] or classes[owner]['bases'] else None)
         return _format(owner, item, classes, evidence, listing.get('callee_prototypes', {}), min(limit, 4096))
     except _UNSUPPORTED:
@@ -254,9 +254,9 @@ def proposals(config, plan, image, current, files):
     from . import auto_type_events
     try:
         _identity(plan, image)
-        records = type_evidence.TypeEvidence(image)
     except _UNSUPPORTED:
         return
+    records = None
     weights = rank(plan, current)
     seen = set()
     items = []
@@ -284,6 +284,8 @@ def proposals(config, plan, image, current, files):
                 continue
             symbol, calls, _ = _linked(config, image, item)
             seen.add(key)
+            if records is None:
+                records = auto_analysis.declaration_index(image)
             evidence = _evidence(config, image, records, owner)
             original = type_reconcile.compare(classes[owner], classes, evidence)
             if not any(s.get('symbol') == item['symbol'] for g in original['groups'] for s in g['slots']):

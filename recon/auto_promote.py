@@ -5,11 +5,14 @@ from functools import cache
 from hashlib import sha256
 from itertools import zip_longest
 import json
+import os
 from pathlib import Path
 
 from match import ELF, all as whole
 from . import (assessment, auto, auto_completion, auto_coverage, auto_headers, auto_owner_issues, auto_owners as owners,
-               auto_partial, auto_reconcile, auto_serialization, build, calibration, comparison, headers, journal, ownership_profile)
+               auto_owner_cache, auto_partial, auto_reconcile, auto_registry_batch, auto_serialization, auto_source_quality,
+               build, calibration, comparison, headers, journal, ownership_profile)
+from .auto_owner_measurement import Measurement
 from .auto_owners import PROGRAM, MAPPING, RUNTIME, require, hashes
 from .config import ReconError
 from .util import atomic_bytes, atomic_json, digest, dumps, file_hash
@@ -78,12 +81,23 @@ def install(root, prior, baseline, outputs, proof):
     return name
 
 
-def _registered(config):
+def _registered(config, *, scheduling_drafts=None):
     registration, inputs, _ = ownership_profile.declaration(config)
     require(auto.read(config.root/ownership_profile.PATH) == registration, 'changed profile registration')
     doc = json.loads(inputs[registration['study']['discovery']['path']])
     paths = {key: 'src/'+name.removeprefix(ownership_profile.ROOT) for key, name in doc['units'].items()}
-    enrolled = ownership_profile.enrolled(config)
+    if scheduling_drafts is None:
+        # Production comparisons and standalone policies always rediscover.
+        enrolled = ownership_profile.enrolled(config)
+    else:
+        # Ranking already has a fresh discovery for this exact queue selection.
+        # Recheck each measured enrollment here. Admissions, retries and later
+        # production checks must never inherit these scheduling decisions.
+        from . import auto_discover
+        enrolled = {}
+        if any((auto_discover.pool(config)/'units').glob('*/baseline.json')):
+            enrolled = {key: plan['units'][key] for key, (plan, _) in scheduling_drafts.items()
+                        if auto_discover.reproducible(config, key, plan)}
     require(paths.keys().isdisjoint(enrolled), 'overlapping discovery and enrollment')
     return paths | enrolled
 
@@ -108,6 +122,8 @@ def _foreign_mappings(detail, desc):
     """A retry hint only. Joint evidence is always recomputed from fresh objects."""
     keys = {entry['owner'] for trial in detail.get('trials', ())
             for entry in trial.get('foreign_literals', ())}
+    keys.update(t[field] for t in detail.get('trials', ()) for field in ('missing_provider', 'requires_joint_owner')
+                if t.get(field))
     return {key: digest(desc['units'][key]) for key in keys & desc['units'].keys()}
 
 
@@ -118,16 +134,44 @@ def _dependency_inputs(paths, live):
     return {p: pin for p, pin in live.items() if p.rsplit('/', 1)[-1] in names}
 
 
+def _observed(detail, desc, live):
+    paths = {detail['source'], *detail.get('headers', ()), *detail.get('reused', ())}
+    for key in detail.get('foreign_mappings', {}):
+        if source := desc['units'].get(key, {}).get('source'):
+            paths.add(source)
+    return _dependency_inputs(paths, live)
+
+
+def _rejection(owner, detail, desc, live, root):
+    """Track the inputs introduced by production reconciliation and the attempted repairs."""
+    data = dict(detail, foreign_mappings=_foreign_mappings(detail, desc))
+    data['observed_inputs'] = _observed(data, desc, hashes(live))
+    if any('object_sha256' in t for t in detail.get('trials', ())):
+        data['build_mappings'] = {key: digest(desc['units'].get(key)) for key in (owner.key, RUNTIME)}
+    weak = {symbol for t in detail.get('trials', ()) for symbol in t.get('weak_differences', ())}
+    if weak:
+        data['weak_providers'] = sorted(weak & auto_partial.providers(root))
+    return data
+
+
 def _unchanged(path, desc, root, live, providers=None):
     try:
         detail = auto.read(path)
+        if 'observed_inputs' in detail and detail['observed_inputs'] != _observed(detail, desc, live):
+            return False
+        if any(pin != digest(desc['units'].get(key)) for key, pin in detail.get('build_mappings', {}).items()):
+            return False
         if 'dependency_mismatch' in detail:
             mismatch = detail['dependency_mismatch']
             if mismatch['inputs'] != _dependency_inputs(mismatch['paths'], live):
                 return False
+        if 'weak_providers' in detail:
+            weak = {symbol for t in detail['trials'] for symbol in t.get('weak_differences', ())}
+            if sorted(weak & (providers or auto_partial.providers)(root)) != detail['weak_providers']:
+                return False
         # Legacy trials had no mapping pins. Retry when a provider is now present.
-        if (root and detail.get('missing_weak')
-                and (providers or auto_partial.providers)(root).intersection(detail['missing_weak'])):
+        elif (root and detail.get('missing_weak')
+              and (providers or auto_partial.providers)(root).intersection(detail['missing_weak'])):
             return False
         if detail.get('joint_inputs') and detail['joint_inputs'] != digest(desc):
             return False
@@ -197,11 +241,12 @@ def preserve_joint(unit, replacements, expected):
     unit.check_inputs()
 
 
-def _body_check(image, by_id, rows, key, record):
+def _body_check(image, by_id, rows, key, record, *, measurement=None):
     slots = record.get('bodies', {})
     require(slots, 'missing mapped bodies '+key)
     items = {s: dict(address=by_id[s].value, size=by_id[s].size) for s in slots}
-    judge, report, results, complete = owners.compare(image, rows, key, items)
+    shared = {} if measurement is None else dict(measurement=measurement)
+    judge, report, results, complete = owners.compare(image, rows, key, items, **shared)
     pending = provider = None
     if 'partial' in record:
         pending = auto_partial.classify(judge, report, results)
@@ -214,7 +259,9 @@ def _body_checks(data, rows, records):
     """Check proposed objects without any access to saved receipts."""
     image = ELF(data)
     by_id = {build.record_key(s): s for s in image.symtab if s.kind == 2}
-    return {key: _body_check(image, by_id, rows, key, record)[1] for key, record in records.items()}
+    measurement = Measurement(image)
+    return {key: _body_check(image, by_id, rows, key, record, measurement=measurement)[1]
+            for key, record in records.items()}
 
 
 def _records(config, image, desc, rows, accepted, profile, files, trials, current, checked=None):
@@ -228,6 +275,7 @@ def _records(config, image, desc, rows, accepted, profile, files, trials, curren
                 and i['unit'] in rows and (i['unit'] not in accepted or 'partial' in i) for _, i, _ in obligations),
             'removed or changed production identity')
     by_id = {build.record_key(s): s for s in image.symtab if s.kind == 2}
+    measurement = None
     for key, record in sorted(desc['units'].items()):
         if key == RUNTIME:
             continue
@@ -239,7 +287,9 @@ def _records(config, image, desc, rows, accepted, profile, files, trials, curren
         else:
             # A possible literal relocation needs the actual unit judge to
             # compare the freshly rebuilt frozen input with this object.
-            judge, facts = _body_check(image, by_id, rows, key, record)
+            if measurement is None:
+                measurement = Measurement(image)
+            judge, facts = _body_check(image, by_id, rows, key, record, measurement=measurement)
             if checked is not None:
                 checked[key] = facts
         results, complete, pending, provider, runtime = facts
@@ -305,7 +355,8 @@ def _measure_pair(config, image, before, after, records, files=None, desc=None, 
     def proposed():
         return progress_match.proposal(PROGRAM, image, list(after.values()), files, desc)
 
-    workers = getattr(config, 'compile_workers', 1)
+    # Local processes: at most the connections of one build host, whatever the number of hosts.
+    workers = min(4, getattr(config, 'compile_workers', 1))
     if workers < 2:
         return previous if previous is not None else whole.measure(image, before), proposed(), {}
     from concurrent.futures import ProcessPoolExecutor
@@ -315,7 +366,10 @@ def _measure_pair(config, image, before, after, records, files=None, desc=None, 
     # than inheriting open compiler channels or the coordinator lock.
     try:
         baseline = int(previous is None)
-        width = min(len(records), workers-1-baseline)
+        # Compiler connections bound the independent groups. On larger
+        # coordinators the two whole-program checks can occupy separate cores.
+        cpus = getattr(os, 'process_cpu_count', os.cpu_count)() or workers
+        width = min(len(records), workers, max(workers, cpus)-1-baseline)
         if not width and not baseline:
             return previous, proposed(), {}
         with ProcessPoolExecutor(width+baseline, mp_context=get_context('spawn')) as pool:
@@ -476,7 +530,45 @@ def replay(config, image, baseline, files, desc, accepted, profile, trials):
         return units, counts
 
 
-def _select(config, candidates, scope, baseline, desc, units, unit, limit, pending_proof):
+def _reserve_completion(config, ready, desc, units):
+    """Offer one uninstalled, fully marked file a first whole-file comparison.
+
+    Only consider the already filtered queue. A newly finished set of slots
+    takes precedence over a file that was exact at baseline. The provider
+    grouping step below can still use the full batch for an indivisible set.
+    """
+    if len(ready) <= units:
+        return ready
+    from . import auto_plan, auto_published, auto_weak
+    first = next((i for i, (o, _) in enumerate(ready) if not _console_ready(o)), len(ready))
+    if first >= units:
+        return ready
+    covered = None
+    winner, best = None, (False, 0)
+    for index, (owner, _) in enumerate(ready[first:], first):
+        rows = getattr(owner, 'rows', {})
+        if (not rows or owner.exact != len(rows) or owner.key in desc['units']
+                or owner.plan.get('destructor_family') or owner.plan.get('console_family')
+                or owner.plan.get('provisional_owner') or not owner.state.get('snapshot')):
+            continue
+        if covered is None:
+            covered = auto_published.covered(config, owner.plan['profile'])
+        size = auto_weak._bytes(owner, {}, covered)
+        if not size:
+            continue
+        # The installed queue may still mark the old worker job as parked
+        # after a local comparison succeeded. Use measured rows for both ends.
+        base = auto.read(auto_plan.folder(owner.view)/'baseline.json')
+        require(digest(base) == owner.state['baseline'], 'changed completion baseline')
+        gained = any(sid not in covered and base['results'][sid]['state'] != 'exact' for sid in rows)
+        if (gained, size) > best:
+            winner, best = index, (gained, size)
+    if winner is None or winner == first:
+        return ready
+    return ready[:first] + [ready[winner]] + ready[first:winner] + ready[winner+1:]
+
+
+def _select(config, candidates, scope, baseline, desc, units, unit, limit, pending_proof, *, checks=None):
     if pending_proof:
         keys = pending_proof['owners']
         require(not unit or [unit] == list(keys), 'another owner integration is pending')
@@ -495,8 +587,29 @@ def _select(config, candidates, scope, baseline, desc, units, unit, limit, pendi
     requested = auto_coverage.providers(config)
     for key, paths in getattr(config, 'weak_providers', {}).items():
         requested[key] = sorted(set(requested.get(key, ())).union(paths))
-    ready, waiting, _ = _pool(config, candidates, scope, hashes(baseline), desc, limit, requested)
-    return ready[:units], waiting
+    ready, waiting, _ = _pool(config, candidates, scope, hashes(baseline), desc, limit, requested, checks=checks)
+    from . import auto_weak
+    ready = _reserve_completion(config, ready, desc, units)
+    if len(ready) > units:
+        from . import auto_promotion_repair, auto_weak_window
+        reserved = next((o.key for o, _ in ready if not _console_ready(o)), None)
+        remaining = {o.key: auto_weak_window.remaining(config, o) for o, _ in ready}
+
+        def proximity(entry):
+            # A fresh repair that cleared the last known gap merits a new
+            # measurement. Keep the existing order within each group.
+            owner = entry[0]
+            count = remaining[owner.key]
+            incomplete = bool(getattr(owner, 'rows', {})) and owner.exact < len(owner.rows)
+            return (not _console_ready(owner), incomplete, 0 if count == 0 else 1 if count is None else 2,
+                    count or 0)
+
+        ready = sorted(ready, key=proximity)
+        last = ready[units-1][0]
+        if not _console_ready(last) and last.key != reserved:
+            ready = auto_promotion_repair.reserve(ready, desc, units, remaining)
+        ready = auto_promotion_repair.balance(ready, desc, units, remaining, requested, reserved)
+    return auto_weak.together(config, ready, units)[:units], waiting
 
 
 def _rules():
@@ -507,7 +620,7 @@ def _rules():
     return policy, storage, auto_owner_issues.previous(auto_owner_issues.ordinary_rules(policy), storage)
 
 
-def _inputs(candidate, live, limit, policy, storage, parked):
+def _keys(candidate, live, limit, policy, storage, parked, *, partial=False):
     from . import auto_storage
     key = candidate.key
     # An unrelated new owner does not change the available header closure.
@@ -519,6 +632,22 @@ def _inputs(candidate, live, limit, policy, storage, parked):
     # dependency even when the original candidate did not include it.
     pins[auto_storage.INPUT] = live.get(auto_storage.INPUT)
     pins['storage'] = storage
+    if candidate.plan.get('console_family'):
+        from . import auto_binding_streams
+        conversions = file_hash(auto_binding_streams.__file__)
+        # This version adds only the separately pinned complete-module proposal.
+        # Preserve the conversion key of subsets and applied partial receipts.
+        if conversions == '0be9ccf22891e2a16c4a6ff23ec6a0a99d3ebe2dd87712c48eae77cea465dc9f':
+            conversions = 'a368d4c92baa1f2bafa008773fe6e45d223b6ad26a31d692054bdd947060b47b'
+        pins['conversions'] = conversions
+        if candidate.plan.get('console_interval'):
+            from . import auto_binding_owner
+            pins['console_interval'] = auto_binding_owner.rules(candidate.plan)
+        if (not partial and candidate.plan['console_family'] == key and 'console_subset' not in candidate.plan
+                and candidate.exact == len(candidate.items)):
+            from . import auto_binding_module
+            pins['console_module'] = digest([file_hash(auto_binding_module.__file__),
+                                             candidate.plan.get('revision'), candidate.plan.get('reference')])
     pins.update(auto_reconcile.pins(dependencies, live))
     if candidate.path in auto_serialization.PAIRS:
         pins[auto_serialization.DEBUG] = live.get(auto_serialization.DEBUG, sha256(b'').hexdigest())
@@ -527,47 +656,88 @@ def _inputs(candidate, live, limit, policy, storage, parked):
     if candidate.path.startswith('src/Game/GameEvents/'):
         from . import auto_type_events
         pins['reader'] = file_hash(auto_type_events.__file__)
-    # The queue snapshot also covers unrelated source files. Memoize
-    # this owner's actual compiler results, including its dependencies.
-    # Pending publication above still requires the complete checkpoint.
+    rules = policy if candidate.plan.get('destructor_family') else auto_owner_issues.ordinary_rules(policy)
+    rules = auto_owner_cache.order_rules(candidate, live, rules)
+    current = None
+    if not partial and 'description' in candidate.plan:
+        current = auto_owner_cache.inputs(candidate, live, RUNTIME, pins, rules, limit)
+        if headers._path(candidate.view.root, 'state/owners/blocked/'+current.stamp+'.json').is_file():
+            return current, current
+        if equivalent := auto_owner_cache.unaffected(candidate, current, rules, limit):
+            return current, equivalent
+    # Existing partial receipts and pending transactions must retain their
+    # original identifiers. Probe old rejections before scheduling work.
     checkpoint = candidate.checkpoint
     if isinstance(checkpoint, dict) and 'results' in checkpoint:
         checkpoint = {k: v for k, v in checkpoint.items() if k != 'snapshot'}
-    rules = policy if candidate.plan.get('destructor_family') else auto_owner_issues.ordinary_rules(policy)
     stamp = digest([key, checkpoint, pins, rules, limit])
     if auto_owner_issues.weak_binding(candidate, stamp):
         from . import auto_weak_inline
-        pins['weak_inline'] = file_hash(auto_weak_inline.__file__)
-        stamp = digest([key, checkpoint, pins, rules, limit])
+        rule = file_hash(auto_weak_inline.__file__)
+        if partial or not auto_owner_cache.prior_repair(candidate, stamp, 'binding', rule):
+            pins['weak_inline'] = rule
+            stamp = digest([key, checkpoint, pins, rules, limit])
     from . import auto_owner_slice
     if auto_owner_slice.applicable(candidate, stamp):
-        pins['weak_members'] = file_hash(auto_owner_slice.__file__)
-        stamp = digest([key, checkpoint, pins, rules, limit])
-    return checkpoint, pins, stamp
+        rule = file_hash(auto_owner_slice.__file__)
+        if partial or not auto_owner_cache.prior_repair(candidate, stamp, 'weak-members', rule):
+            pins['weak_members'] = rule
+            stamp = digest([key, checkpoint, pins, rules, limit])
+    legacy = auto_owner_cache.Key(checkpoint, pins, stamp)
+    return current or legacy, legacy
+
+
+def _inputs(candidate, live, limit, policy, storage, parked):
+    """Repair consumers must read the same active rejection as owner selection."""
+    current, old = _keys(candidate, live, limit, policy, storage, parked)
+    if current.stamp != old.stamp and headers._path(candidate.view.root, 'state/owners/blocked/'+old.stamp+'.json').is_file():
+        return old
+    return current
+
+
+def _partial_key(*args):
+    # Partial owner receipts predate private rejection reuse.
+    _, published = _keys(*args, partial=True)
+    return published.stamp
 
 
 def _partial_inputs(accepted, live, desc, limit):
     from . import auto_storage
     policy, storage, _ = _rules()
-    return {k: _inputs(o, live, limit, policy, storage, auto_storage.parked(o))[2]
+    return {k: _partial_key(o, live, limit, policy, storage, auto_storage.parked(o))
             for k, o in accepted.items() if 'partial' in desc['units'][k]}
 
 
-def _pool(config, candidates, scope, live, desc, limit, requested):
+class _SelectionChecks:
+    """Share only selection evidence between disjoint parts of one owner batch."""
+
+    def __init__(self):
+        self.providers = cache(auto_partial.providers)
+        self.observations = []
+        self.applied = None
+
+    def partials(self, root, desc):
+        if self.applied is None:
+            self.applied = set()
+            if any('partial' in r for r in desc['units'].values()):
+                for _, proof in headers._receipts(root):
+                    if proof['applied']:
+                        self.applied.update(proof.get('partial_inputs', {}).values())
+        return self.applied
+
+
+def _pool(config, candidates, scope, live, desc, limit, requested, *, defer=True, checks=None):
     """Use the same current rejection keys for local priority and the advisory ledger."""
     from . import auto_storage
     waiting = {}
     ready = []
-    observations = []
+    checks = checks or _SelectionChecks()
+    observations = checks.observations
     policy, storage, prior = _rules()
     # All candidates see the same receipt snapshot during selection.
     # The next selection, including after each installation, reads it anew.
-    providers = cache(auto_partial.providers)
-    applied = set()
-    if any('partial' in r for r in desc['units'].values()):
-        for _, proof in headers._receipts(config.root):
-            if proof['applied']:
-                applied.update(proof.get('partial_inputs', {}).values())
+    providers = checks.providers
+    applied = checks.partials(config.root, desc)
     for key, candidate in candidates.items():
         record = desc['units'].get(key, {})
         if key in desc['units'] and 'partial' not in record:
@@ -581,13 +751,15 @@ def _pool(config, candidates, scope, live, desc, limit, requested):
         if not candidate.exact and not parked:
             waiting[key] = 'no exact queue body'
             continue
-        checkpoint, pins, stamp = _inputs(candidate, live, limit, policy, storage, parked)
-        if 'partial' in record and stamp in applied:
+        args = candidate, live, limit, policy, storage, parked
+        if 'partial' in record and _partial_key(*args) in applied:
             waiting[key] = 'waiting for new partial file evidence'
             continue
-        path = headers._path(config.root, 'state/owners/blocked/'+stamp+'.json')
-        cached = path
-        if prior and not candidate.plan.get('destructor_family') and not path.exists():
+        current, (checkpoint, pins, legacy) = _keys(*args)
+        path = headers._path(config.root, 'state/owners/blocked/'+current.stamp+'.json')
+        direct = path if current.stamp == legacy else headers._path(config.root, 'state/owners/blocked/'+legacy+'.json')
+        cached = direct
+        if prior and not candidate.plan.get('destructor_family') and not cached.exists():
             rules, old = prior
             old_stamp = digest([key, checkpoint, dict(pins, storage=old), rules, limit])
             cached = headers._path(config.root, 'state/owners/blocked/'+old_stamp+'.json')
@@ -595,35 +767,72 @@ def _pool(config, candidates, scope, live, desc, limit, requested):
             trial = auto_owner_issues.observation(config.root, cached, candidate)
             if trial:
                 observations.append((candidate, cached.stem, trial))
-            if (cached == path or trial and not auto_storage.applicable(candidate.path, trial)
+            if (cached == direct or trial and not auto_storage.applicable(candidate.path, trial)
                     or not trial and auto_owner_issues.baseline_failed(cached, candidate)):
                 waiting[key] = 'unchanged blocked trial '+cached.stem
                 continue
         ready.append((candidate, path))
     # Finish files with every mapped body ready before exploring their
     # possible providers. Neither ranking nor coverage establishes a match.
+    from .auto_schedule import provider_yield
     ready.sort(key=lambda entry: (bool(getattr(entry[0], 'rows', {})) and entry[0].exact < len(entry[0].rows),
+                                   not requested.get(entry[0].key), -provider_yield(config, entry[0].key),
                                    -len(requested.get(entry[0].key, ())), _priority(entry[0], live)))
-    groups, priorities = auto_owner_issues.groups(config, observations, ready)
+    groups, priorities = auto_owner_issues.groups(config, observations, ready, installed=desc['units'])
     # Keep complete owners first. Among other eligible files, give the
     # first local trial to the largest set of recurring dependencies.
     if priorities:
         ready.sort(key=lambda entry: (entry[0].exact < len(entry[0].rows),
-                                      -priorities.get(entry[0].key, 0)))
+                                      -priorities.get(entry[0].key, (0, 0))[0],
+                                      -priorities.get(entry[0].key, (0, 0))[1]))
+    # A generated console family only gets compiler trials. Put it ahead
+    # of broader searches once an ordinary mapped body is independently exact.
+    ready.sort(key=lambda entry: not _console_ready(entry[0]))
+    if defer:
+        from . import auto_weak_window
+        ready = auto_weak_window.coalesce(config, ready, waiting, live, desc, requested, providers)
     return ready, waiting, groups
 
 
-def _shared(config, candidates, baseline, desc, limit):
-    """Try unmapped consumers of checked shared declarations before global discovery."""
+def _console_ready(owner):
+    return bool(owner.plan.get('console_family') and owner.exact)
+
+
+def _shared(config, candidates, baseline, desc, limit, *, checks=None):
+    """Try generated console files and consumers of checked shared declarations first."""
     live = hashes(baseline)
     local = {k: o for k, o in candidates.items() if k not in desc['units'] and o.exact
-             and auto_reconcile.shared_header(o.dependencies, live)}
+             and (_console_ready(o) or auto_reconcile.shared_header(o.dependencies, live))}
     if not local:
         return [], {}
     # The registered scope is checked again for every selected owner before
     # compilation. An advisory global storage search is unnecessary here.
-    ready, waiting, _ = _pool(config, local, local, live, desc, limit, {})
+    ready, waiting, _ = _pool(config, local, local, live, desc, limit, {}, defer=False, checks=checks)
     return ready, waiting
+
+
+def _preselect(config, candidates, baseline, desc, units, limit, *, fill):
+    """Keep the shared queue first. Without a registered lead, leave ordinary routing alone."""
+    checks = _SelectionChecks()
+    ready, waiting = _shared(config, candidates, baseline, desc, limit, checks=checks)
+    if not ready:
+        return [], waiting, None, 0
+    scope = _registered(config)
+    selected = [(o, p) for o, p in ready if scope.get(o.key) == o.path][:units]
+    prefix = len(selected)
+    if fill and 0 < prefix < units:
+        # Every shared candidate has already had its rejection keys checked.
+        # Rank the rest at the actual remaining width, including provider groups.
+        seen = waiting.keys() | {o.key for o, _ in ready}
+        others = {k: o for k, o in candidates.items() if k not in seen and scope.get(k) == o.path
+                  and (k not in desc['units'] or 'partial' in desc['units'][k])}
+        if others:
+            checks.observations = [t for t in checks.observations if scope.get(t[0].key) == t[0].path]
+            more, deferred = _select(config, others, scope, baseline, desc, units-prefix,
+                                     None, limit, None, checks=checks)
+            selected.extend(more)
+            waiting.update(deferred)
+    return selected, waiting, scope, prefix
 
 
 _REJECTIONS = (
@@ -635,25 +844,33 @@ _REJECTIONS = (
 )
 
 
-def _replay_batch(config, image, baseline, live, desc, accepted, profile, details, first):
+def _replay_batch(config, image, baseline, live, desc, accepted, profile, details, first, *, registry=()):
     """On a joint conflict make one independent attempt at the first staged file."""
-    try:
-        records, counts = replay(config, image, baseline, live, desc, accepted, profile, details)
-    except ReconError as error:
-        if not first or len(accepted) < 2 or str(error) not in _REJECTIONS:
-            raise
-        key = next(iter(accepted))
-        if details[key].get('unstable_objects'):
-            raise
-        live, desc = first
-        for other in accepted.keys()-{key}:
-            details[other].update(status='deferred', reason='separate partial replay')
-        accepted = {key: accepted[key]}
-        records, counts = replay(config, image, baseline, live, desc, accepted, profile, details)
+    from . import auto_diagnostics
+    live = auto_diagnostics.refresh(config, baseline, live, desc)
+    key = next(iter(accepted))
+    if registry and not auto_registry_batch.preserved(config, image, live, desc, accepted, profile, details, registry):
+        # A pending transaction must reproduce its entire recorded group.
+        require(first and len(accepted) > 1, 'changed pending identifier registry comparison')
+    else:
+        try:
+            records, counts = replay(config, image, baseline, live, desc, accepted, profile, details)
+        except ReconError as error:
+            if (not first or len(accepted) < 2 or str(error) not in _REJECTIONS
+                    or details[key].get('unstable_objects')):
+                raise
+        else:
+            return live, desc, accepted, records, counts
+    live, desc = first
+    live = auto_diagnostics.refresh(config, baseline, live, desc)
+    for other in accepted.keys()-{key}:
+        details[other].update(status='deferred', reason='separate partial replay')
+    accepted = {key: accepted[key]}
+    records, counts = replay(config, image, baseline, live, desc, accepted, profile, details)
     return live, desc, accepted, records, counts
 
 
-def run(config, units=1, *, unit=None, limit=1, publish=False, study=None, shared_only=False):
+def run(config, units=1, *, unit=None, limit=1, publish=False, study=None, shared_only=False, shared_first=False):
     """Called under the run lock. A dry run still compiles and compares, but never installs."""
     result = dict(status='blocked', owners={}, accepted=[])
     try:
@@ -672,14 +889,18 @@ def run(config, units=1, *, unit=None, limit=1, publish=False, study=None, share
         desc = build.validate_description(json.loads(baseline[MAPPING]))
         live = {k: v for k, v in baseline.items() if k != MAPPING}
         queue = list(owners.candidates(config))
+        from . import auto_binding_owner, auto_receiver
+        queue = [auto_receiver.prefer(o, proof) if getattr(o, 'plan', {}).get('console_subset') else o
+                 for o in queue]
+        queue = [auto_binding_owner.specialize(o) for o in queue]
         candidates = {o.key: o for o in queue}
         require(len(candidates) == len(queue), 'duplicate owner queue')
-        if shared_only:
+        prefix = 0
+        if shared_only or shared_first:
+            require(not (shared_only and shared_first), 'conflicting owner priorities')
             require(not unit and not proof, 'cannot preselect a pending or named owner')
-            selected, result['deferred'] = _shared(config, candidates, baseline, desc, limit)
-            if selected:
-                scope = _registered(config)
-                selected = [(o, p) for o, p in selected if scope.get(o.key) == o.path][:units]
+            selected, result['deferred'], scope, prefix = _preselect(
+                config, candidates, baseline, desc, units, limit, fill=shared_first)
         else:
             scope = _registered(config)
             selected, result['deferred'] = _select(config, candidates, scope, baseline, desc, units, unit, limit, proof)
@@ -694,23 +915,39 @@ def run(config, units=1, *, unit=None, limit=1, publish=False, study=None, share
         accepted = {}
         # New partials and improvements may share a full replay. Recovery
         # must reproduce exactly the recorded group and order.
-        group = shared_only or bool(proof and len(proof['order']) > 1)
+        group = bool(prefix or proof and len(proof['order']) > 1)
         staged_names = set()
+        registry = set()
         first = None
         first_trial = None
         recorded = 0
-        for owner, blocked in selected:
+        previews = {}
+        width = 1 if proof or unit else min(4, getattr(config, 'compile_workers', 1))
+        for index, (owner, blocked) in enumerate(selected):
             key = owner.key
+            # A staged header invalidates every later preview. Finish the
+            # priority group before spending compiles on ordinary owners.
+            end = prefix if index < prefix else len(selected)
+            if width > 1 and not accepted and not previews and index+1 < end:
+                from . import auto_owner_batch
+                batch = [o for o, _ in selected[index:min(index+width, end)]]
+                _phase(config, 'comparing '+str(len(batch))+' independent owners')
+                previews = auto_owner_batch.screen(config, image, batch, live, desc, profile, scope, limit, publish)
+                require(_live(root) == baseline, 'changed production inputs')
             _phase(config, 'comparing '+owner.path)
             detail = result['owners'][key] = dict(source=owner.path, exact=owner.exact, total=len(owner.rows))
             try:
                 owner.verify()
                 prior_desc = desc
-                changes, desc = owners.attempt(config, image, owner, live, desc, profile, scope, limit, detail,
-                                              retain=publish and not proof, allow_partial=True)
+                if key in previews:
+                    changes, desc = previews.pop(key).consume(config, owner, detail)
+                else:
+                    changes, desc = owners.attempt(config, image, owner, live, desc, profile, scope, limit, detail,
+                                                  retain=publish and not proof, allow_partial=True)
             except owners.ERRORS as error:
                 detail.update(status='blocked', reason=str(error))
-                deterministic = (str(error) == 'no complete, regression-free owner'
+                deterministic = (isinstance(error, auto_source_quality.Rejected)
+                                 or str(error) == 'no complete, regression-free owner'
                                  or str(error).startswith('owner: header conflicts')
                                  or isinstance(error, comparison.CompileError)
                                  and str(error).startswith(key+' compiler exit 1 ')
@@ -735,18 +972,25 @@ def run(config, units=1, *, unit=None, limit=1, publish=False, study=None, share
                 # After staging any owner the mappings and include search can
                 # differ from the production snapshot used for selection.
                 if publish and not proof and blocked and deterministic and not accepted:
-                    atomic_json(blocked, dict(detail, foreign_mappings=_foreign_mappings(detail, desc)))
+                    atomic_json(blocked, _rejection(owner, detail, desc, live, root))
                     recorded += 1
                 continue
             partial = 'partial' in desc['units'][key]
-            # A later upgrade can replace its own marked source, but never
-            # edit staged inputs or introduce a shadow of an earlier include.
+            # A partial upgrade can replace its own marked source. Only an
+            # identifier extension with a fresh consumer check may change a
+            # previously staged header. Keep all other overlaps separate.
             if accepted and (partial != bool(first) or first and (
                     (changes.keys() & live.keys()) - {owner.path}
                     or any(Path(p).name in staged_names for p in changes))):
-                desc = prior_desc
-                detail.update(status='deferred', reason='separate partial replay')
-                break
+                recheck = partial and first and auto_registry_batch.affected(
+                    baseline, live, changes, owner, accepted, result['owners'], staged_names)
+                if not recheck:
+                    desc = prior_desc
+                    detail.update(status='deferred', reason='separate partial replay')
+                    break
+                registry.update(recheck)
+            # The next proposal must see every staged include, even if its own source is unrelated.
+            previews.clear()
             detail.update(status='staged')
             live.update(changes)
             accepted[key] = owner
@@ -763,7 +1007,8 @@ def run(config, units=1, *, unit=None, limit=1, publish=False, study=None, share
         require(accepted, 'no complete owners passed')
         try:
             live, desc, accepted, records, counts = _replay_batch(
-                config, image, baseline, live, desc, accepted, profile, result['owners'], first if not proof else None)
+                config, image, baseline, live, desc, accepted, profile, result['owners'], first if not proof else None,
+                registry=registry)
         except ReconError as error:
             # Only a reproducible comparison failure on one isolated new
             # candidate can be deferred. Transport and integrity errors stop.
@@ -778,7 +1023,7 @@ def run(config, units=1, *, unit=None, limit=1, publish=False, study=None, share
                 else:
                     detail['joint_inputs'] = digest(prior_desc)
                 detail.update(status='blocked', reason=str(error))
-                atomic_json(blocked, dict(detail, foreign_mappings=_foreign_mappings(detail, prior_desc)))
+                atomic_json(blocked, _rejection(owner, detail, prior_desc, baseline, root))
                 if recorded == len(result['owners'])-1:
                     result['local_rejections'] = True
             raise

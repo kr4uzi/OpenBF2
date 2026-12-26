@@ -18,11 +18,30 @@ identity_file = "/absolute/path/to/ssh-identity"
 root = "/absolute/path/to/checkout"
 ```
 
+Several hosts with the same kits are an array of the same tables, in the
+order of preference. Each table holds exactly these three keys, the array
+one to eight tables, and no host appears twice. Messages name a host by its
+position and its `host` value, such as `build_host[1] user@second-host`.
+
+```toml
+[[build_host]]
+host = "user@first-host"
+identity_file = "/absolute/path/to/ssh-identity"
+root = "/absolute/path/to/checkout"
+
+[[build_host]]
+host = "user@second-host"
+identity_file = "/absolute/path/to/ssh-identity"
+root = "/absolute/path/to/checkout"
+```
+
 The host key must already be trusted. SSH runs in batch mode with strict host
 key checking, a ten-second connection timeout and forwarding disabled. The
 operation timeout is the coordinator's `container.timeout` plus one minute.
-Remove the table to return to local execution. A configured host failure
-stops the operation. Nested build hosts are refused.
+Remove the table to return to local execution. With one host, a host failure
+stops the operation. Several hosts pass a request on as described in
+[Several hosts](#several-hosts). Nested build hosts are refused. The Windows
+pilot uses the first host.
 
 The adapter supports `gcc336-i386` and `gcc424-i386` for disassembly, unit
 builds, calibration and candidate comparison. Setup, proofs and arbitrary
@@ -61,9 +80,14 @@ compile_workers = 2
 ```
 
 Zero disables reuse. Values from one through four bound the number of
-simultaneous compiler connections. A local build without a configured
-host opens none. The worker count controls build concurrency independently
-of model requests.
+simultaneous compiler connections to each host, so several hosts add their
+connections. The supervisor and the bulk commands size their compiler
+threads by the total, `remote.connections(config, workers)`. Local
+processes, such as the checks of a promotion, stay bounded as with one host.
+Each request also walks and hashes every source input on the coordinator,
+in one process. Where that work bounds the rate of requests, further hosts
+add no speed. A local build without a configured host opens none. The worker count
+controls build concurrency independently of model requests.
 
 The supervisor shares one pool across threads for its invocation. Python
 callers can scope the same behavior with
@@ -95,12 +119,57 @@ Only recognized GCC compile and dependency scans use the resident offline
 container. It runs with a read-only root and checkout, an isolated work
 directory and a finite lifetime. Version probes, extraction, disassembly
 and commands outside that subset use the ordinary disposable runner.
-A transport failure invalidates the channel. The transport never resends
-the failed request. Normal shutdown signals EOF to all helpers together,
-then bounds the wait before terminating unresponsive SSH processes.
+A transport failure invalidates the channel. With one host, the transport
+never resends the failed request. With several, it sends the request once
+to each other host which is up, as described in [Several hosts](#several-hosts).
+Normal shutdown signals EOF to all helpers together, then bounds the wait
+before terminating unresponsive SSH processes.
 
 When reuse is active, `channels.stats` counts SSH starts, completed
 requests, source files sent and reused, uncompressed source bytes sent,
 full and cached identity checks, warm commands and container starts.
-These counters describe transport activity only. Comparison and acceptance
-still use the ordinary compiler receipts and independent matcher.
+`channels.host_stats` holds, for each host in configured order, its
+completed requests (identity requests included), its requests without a
+reply (time-outs included) and the requests it took after a transport
+failure of another host. These counters describe transport
+activity only. Comparison and acceptance still use the ordinary compiler
+receipts and independent matcher.
+
+## Several hosts
+
+All hosts must report the same kit identity. The first host which answers
+for a kit and its lock and expectation hashes sets the reference identity,
+and `remote.identity` returns that reference whichever host answers. The
+reference is kept in `cache/build-hosts/` of the coordinator, so later
+processes compare with the same one; after a deliberate change of the kits
+on all hosts, remove that folder. A host answers an identity request before
+its first other request for a kit. A host with another identity stops the
+operation with an error that names it and the host which set the reference.
+Its outputs are never accepted. One host keeps no reference.
+
+Without reuse, each exchange goes to the first host in configured order
+which is not down. With reuse, each host has its own channels. A request
+takes a free channel of the host with the fewest busy channels, and ties go
+to the earlier host.
+
+A transport failure is a request without a reply: SSH could not connect or
+exited with status 255, a signal ended SSH or the helper, or the connection
+ended before the reply. An error on the coordinator's side, such as an input
+which vanished, is none. After a time-out the host is asked for its identity
+over a fresh connection, within one minute at most: if it answers, the
+time-out belongs to the request, as with one host, and is not passed on; if
+not, the time-out is a transport failure. A transport failure marks the
+host as down for ten seconds, doubled after each further failure in a row
+up to five minutes. A reply ends the series. The same request then goes
+once to each other host which is up, because a compile builds in a fresh
+directory below the host's `cache/work` and changes nothing else. A reply
+which a host produced is never sent again: compiler errors, refused pins,
+refused inputs and every other error exit of the helper. When no other host
+which is up remains, the request fails with its first transport failure.
+
+While another host is up, a host which is down takes no request before its
+waiting time ends; then it takes one request, after an identity request,
+and the others go elsewhere until it answers. When no host is up, a request
+goes to the host whose waiting time ends first, as with one host, and a
+failure there does not lengthen the wait. One line on standard error
+reports each host which goes down or answers again.

@@ -5,8 +5,11 @@ jumps and named import targets. Indirect is a site count. These three counts
 are lower bounds when the underlying samples are truncated. No edge or cached
 observation grants match credit.
 """
+from hashlib import sha256
+
 from . import rea_index, rea_queue
 from .config import ReconError
+from .util import digest
 
 
 def _counts(core, item):
@@ -60,15 +63,45 @@ def signals(config, profile, items, *, direct=None):
     return {}
 
 
-def prepare(config, profile, items, *, limit=1024):
-    """Explicit cache refresh under run_lock. Never collect new procedure observations.
+def _pending(config, profile, population):
+    """Match the index builder's cache pins. Missing edges take priority over refreshing hints."""
+    pins = rea_index._pins(config, profile)
+    revision = rea_index._revision(config)
+    try:
+        live = rea_index._production(config)
+        headers = digest({p: sha256(data).hexdigest() for p, data in live.items()})
+    except rea_index.ERRORS:
+        headers = None
+    missing, observations, declarations = [], [], []
+    for item in population:
+        try:
+            row = rea_index._read(rea_index._path(config, profile, item), pins, item)
+            if not row:
+                missing.append(item)
+            elif row['analysis_sha256'] != rea_index._analysis(config, profile, item):
+                observations.append(item)
+            elif row['revision'] != revision or row['headers_sha256'] != headers:
+                declarations.append(item)
+        except rea_index.ERRORS:
+            missing.append(item)
+    if pins != rea_index._pins(config, profile):
+        raise ValueError('changed graph inputs')
+    return missing + observations + declarations
 
-    Supply frozen queue items, including drafts if desired. The incremental
-    builder independently reuses current rows and detects late observations.
-    """
+
+def prepare(config, profile, items, *, limit=1024):
+    """Bound refreshes under run_lock. Existing up-to-date rows cost no slots."""
     if type(limit) is not int or not 0 <= limit <= 1024:
         raise ReconError('expected a graph index limit from 0 to 1024')
     population = rea_queue._items(items)
-    selected = population[:limit]
-    report = rea_index.build(config, profile, selected) if selected else dict(status='empty', indexed=0)
-    return dict(report, requested=len(population), selected=len(selected), deferred=len(population)-len(selected))
+    if not population or not limit:
+        return dict(status='empty', requested=len(population), selected=0, deferred=len(population), indexed=0)
+    try:
+        pending = _pending(config, profile, population)
+    except rea_index.ERRORS:
+        return dict(status='unavailable', requested=len(population), selected=0, deferred=len(population), indexed=0)
+    selected = pending[:limit]
+    report = rea_index.build(config, profile, selected) if selected else {}
+    reused = len(population) - len(pending)
+    return dict(report, requested=len(population), selected=len(selected), deferred=len(pending)-len(selected),
+                indexed=reused+report.get('indexed', 0), reused=reused+report.get('reused', 0))

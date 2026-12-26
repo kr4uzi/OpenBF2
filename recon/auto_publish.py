@@ -7,8 +7,9 @@ from hashlib import sha256
 from pathlib import Path
 
 from . import auto, auto_plan, ownership_profile, auto_slots, build, comparison, loop
+from .auto_analysis import original_hash as file_hash
 from .config import ReconError
-from .util import digest, file_hash
+from .util import digest
 
 
 
@@ -77,6 +78,8 @@ def _promote(config, root, plan, state, item, row, task, desc):
     # Candidate.measure() reuses its baseline for unchanged inputs. Explicitly
     # call the ordinary comparison here so the isolated checkpoint is replayed.
     body = candidate.body()
+    from . import auto_source_quality
+    auto_source_quality.check(body.decode())
     _require(comparison.Unit.measure(candidate) == row, 'isolated checkpoint did not replay')
     loop.single_owner(unit)
     unit.body()

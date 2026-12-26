@@ -69,7 +69,8 @@ def validate_description(value):
         if (not isinstance(key, str) or not re.fullmatch(r'[0-9]+:[0-9]+', key) or not isinstance(unit, dict) or
                 unit.get('kind') not in ('source', 'library') or not isinstance(unit.get('source'), str) or
                 not isinstance(unit.get('name'), str) or
-                any(k in unit and not isinstance(unit[k], str) for k in ('option_set', 'input', 'member'))):
+                any(k in unit and not isinstance(unit[k], str) for k in ('option_set', 'input', 'member', 'seed')) or
+                'seed' in unit and not re.fullmatch(r'[0-9A-Za-z]{1,16}', unit['seed'])):
             raise ReconError('build: invalid unit record')
     if any(not isinstance(k, str) or not isinstance(v, str) for k, v in value['defaults'].items()):
         raise ReconError('build: invalid defaults')
@@ -107,8 +108,28 @@ def compile_step(config, kit, command, work):
     return tc.run(config, kit, command, work=str(work), capture=True, merged=True)
 
 
-def dependencies(text):
-    """Read one GCC -MD make rule, including escaped spaces, #, $ and continuations."""
+def command(spec, source, seed=''):
+    """Compiler arguments of one source below the checkout.
+
+    With a seed the path given to the compiler is relative to src/, as in the original build. The compiler
+    writes both into the names of anonymous namespaces.
+    """
+    includes = [arg for folder in spec['includes'] for arg in ('-I', '/checkout/'+folder)]
+    if not seed:
+        return [spec['compiler'], *spec['options'], *includes, '-MD', '-MF', 'unit.d', '-MT', 'unit.o',
+                '-c', '/checkout/'+source, '-o', 'unit.o']
+    if not source.startswith('src/'):
+        raise ReconError('build: a seeded source must lie below src/')
+    return ['sh', '-c', 'cd /checkout/src && exec "$@"', 'compile', spec['compiler'], *spec['options'],
+            '-frandom-seed='+seed, *includes, '-MD', '-MF', '/work/unit.d', '-MT', 'unit.o',
+            '-c', source.removeprefix('src/'), '-o', '/work/unit.o']
+
+
+def dependencies(text, origin=''):
+    """Read one GCC -MD make rule, including escaped spaces, #, $ and continuations.
+
+    Relative names start at the origin, the folder in which the compiler ran.
+    """
     text = text.replace('\\\r\n', '').replace('\\\n', '')
     _, separator, text = text.partition(':')
     if not separator:
@@ -130,7 +151,7 @@ def dependencies(text):
     if token: result.append(token)
     if not result:
         raise ReconError('build: empty dependencies')
-    return sorted(set(result))
+    return sorted({name if name.startswith('/') else origin+name for name in result})
 
 
 def dependency_hashes(root, names):
@@ -197,8 +218,8 @@ def build(config, name, *, units=(), description=None, manifest=None, identity_f
             if kit not in identities:
                 identities[kit] = (identity_fn or kit_identity)(config, kit)
             row['identity'] = dict(identities[kit], options=spec)
-            includes = [arg for folder in spec['includes'] for arg in
-                        ('-I', '/checkout/'+str(tree_path(config.root, folder).relative_to(config.root)))]
+            for folder in spec['includes']:
+                tree_path(config.root, folder)
             if unit['kind'] == 'library':
                 library = unit.get('input', '')
                 if not library.startswith('/') or '..' in PurePosixPath(library).parts:
@@ -206,15 +227,15 @@ def build(config, name, *, units=(), description=None, manifest=None, identity_f
                 extraction = ['ar', 'p', library, unit['member']] if unit.get('member') else ['cat', library]
                 # The runner decodes diagnostic output. Keep object bytes in a
                 # file inside the kit; positional arguments preserve path bytes.
-                command = ['sh', '-c', 'exec "$@" > unit.o', 'extract', *extraction]
+                arguments = ['sh', '-c', 'exec "$@" > unit.o', 'extract', *extraction]
                 source_hash = ''
             else:
                 source = tree_path(config.root, unit['source'])
                 source_hash = file_hash(source)
                 source_key = '/checkout/'+unit['source']
-                command = [spec['compiler'], *spec['options'], *includes, '-MD', '-MF', 'unit.d',
-                           '-MT', 'unit.o', '-c', '/checkout/'+unit['source'], '-o', 'unit.o']
-            inputs = dict(identity=row['identity'], command=command, source=unit['source'])
+                arguments = command(spec, unit['source'], unit.get('seed', ''))
+                origin = '/checkout/src/' if unit.get('seed') else ''
+            inputs = dict(identity=row['identity'], command=arguments, source=unit['source'])
             if cache is not None:
                 inputs['snapshot'] = source_hash
             cache_key = digest(inputs)
@@ -226,16 +247,16 @@ def build(config, name, *, units=(), description=None, manifest=None, identity_f
                 if unit['kind'] == 'source':
                     # Re-resolve includes even on cache hits. Recorded hashes alone
                     # cannot notice a newly created earlier search-path candidate.
-                    scan = command.copy()
-                    scan[scan.index('-c')] = '-E'
-                    scan[-1] = 'unit.i'
+                    scan = arguments.copy()
+                    scan[-4] = '-E'
+                    scan[-1] = scan[-1].removesuffix('.o')+'.i'
                     result = compile_step(config, kit, scan, work)
                     output = getattr(result, 'stdout', '') or ''
                     atomic_bytes(directory/'compiler.log', output.encode() if isinstance(output, str) else output)
                     row['log'] = str((directory/'compiler.log').resolve())
                     if result.returncode:
                         raise ReconError('dependency scan exit '+str(result.returncode))
-                    before = dependency_hashes(config.root, dependencies((work/'unit.d').read_text()))
+                    before = dependency_hashes(config.root, dependencies((work/'unit.d').read_text(), origin))
                     row['dependencies'] = before
                     if before.get(source_key, {}).get('sha256') != source_hash:
                         raise ReconError('build: source missing from dependencies or changed during dependency scan')
@@ -251,7 +272,7 @@ def build(config, name, *, units=(), description=None, manifest=None, identity_f
                             continue
                     except (OSError, ValueError, KeyError, TypeError):
                         pass
-                result = compile_step(config, kit, command, work)
+                result = compile_step(config, kit, arguments, work)
                 output = getattr(result, 'stdout', '') or ''
                 if isinstance(output, str): output = output.encode()
                 atomic_bytes(directory/'compiler.log', output)
@@ -261,7 +282,7 @@ def build(config, name, *, units=(), description=None, manifest=None, identity_f
                 if unit['kind'] == 'library':
                     dep_hashes = {}
                 else:
-                    dep_hashes = dependency_hashes(config.root, dependencies((work/'unit.d').read_text()))
+                    dep_hashes = dependency_hashes(config.root, dependencies((work/'unit.d').read_text(), origin))
                     if source_key not in dep_hashes or file_hash(source) != source_hash:
                         raise ReconError('build: source missing from dependencies or changed during compile')
                     if dep_hashes != before:

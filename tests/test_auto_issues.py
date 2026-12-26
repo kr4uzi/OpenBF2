@@ -76,6 +76,8 @@ class Issues(unittest.TestCase):
         self.assertEqual(board.owners, dict.fromkeys(('3:11', '3:12', '3:13'), '3:11'))
         self.assertEqual(self.b.deferred['3:12'], 'shared blocker assigned to 3:11')
         self.assertEqual(board.priorities, {'3:11': 3})
+        self.assertEqual(board.byte_priorities, {'3:11': 6})
+        self.assertEqual(self.a.view.issue_bytes, board.byte_priorities)
         path = self.root/board.save()['path']
         saved = auto.read(path)
         self.assertEqual(saved.pop('checksum'), digest(saved))
@@ -154,6 +156,16 @@ class Issues(unittest.TestCase):
             with patch.dict(self.a.state['type_trials']['trial'], before_snapshot=value):
                 self.assertFalse(self.board().notes)
         self.assertTrue(self.board().notes)
+
+    def test_shared_ranges_count_overlapping_bytes_only_once_and_move_with_assignment(self):
+        for q in self.queues:
+            q.plan['remainder'][0]['address'] = 100
+        board = self.board()
+        self.assertEqual(board.issues[0]['blocked_bytes'], 3)
+        board.handoff({'3:11'}, ['3:2'])
+        self.assertEqual(self.b.view.issue_bytes, {'3:12': 3})
+        self.policy.covered['3:13'] = '3:3'
+        self.assertEqual(self.board().issues[0]['blocked_bytes'], 2)
 
     def test_verified_provider_notifies_consumers_and_replays_one_within_bound(self):
         board = self.board()

@@ -59,9 +59,9 @@ def lifecycle(image, owner, headers, name):
     if not name or not re.fullmatch(r'[A-Za-z_]\w*', name, re.ASCII):
         return '', '', {}
     space = owner['namespace']
-    if space not in ('dice::hfe', 'dice::hfe::world'):
+    if space.split('::')[:2] != ['dice', 'hfe']:
         return '', '', {}
-    prefix = '_ZN4dice3hfe'+('5world' if space.endswith('::world') else '')
+    prefix = '_ZN'+''.join(str(len(s))+s for s in space.split('::'))
     labels = defaultdict(list)
     candidates = []
     for s in image.symtab:

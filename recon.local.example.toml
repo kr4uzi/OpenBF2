@@ -40,8 +40,24 @@ path = ""
 # host = "user@host"
 # identity_file = "/absolute/path/to/ssh-identity"
 # root = "/absolute/path/to/checkout"
+# Several hosts with the same kits: one [[build_host]] table for each, in the
+# order of preference, in place of the table above.
+
+# Optional Linux machines which judge corpus objects beside the local
+# processes. Each needs Python 3.11 or newer and a known host key. root is a
+# private folder there, created if absent. audit_percent of the objects of
+# a host are judged again here. See docs/bulk.md.
+# [judge_hosts]
+# audit_percent = 3
+#
+# [[judge_hosts.hosts]]
+# host = "judge@first.example"
+# identity_file = "/absolute/path/to/ssh-identity"
+# root = "/home/judge/recon-judge"
+# workers = 4
 
 # Optional automatic supervisor concurrency. See docs/automatic.md.
+# compile_workers: SSH connections to each build host.
 # [run]
 # compile_workers = 4
 # http_only = true
@@ -49,10 +65,22 @@ path = ""
 # jobs_per_pass = 3
 # workers_first = false
 # near_match_attempts = 0
+# Local judge processes of a production measurement; 1 measures serially. See docs/progress.md.
+# measure_workers = 5
+# The bulk stage sends jobs in the order of their measured value, expected exact bytes per
+# million weighted tokens. A job below this value is not sent. See docs/bulk.md.
+# bulk_least_value = 0
+# Percentage of the places of a round which go to jobs of cells with few measured tries while
+# measured jobs compete for them. The places which those leave free go to such jobs too, each
+# cell up to the tries it lacks. 0 sends none of them. See docs/bulk.md.
+# bulk_explore_percent = 20
 # Optional design reviews share the daily HTTP cap and network slots.
 # Enable both a positive review count and a daily sublimit to run them.
 # class_jobs = 0
 # class_budget = 0
+# Optional share of the remaining key budget above the class allowance
+# for reviews tied to measured blockers. The shared spending cap still applies.
+# dependency_share_percent = 0
 # Optional reproducible file and function draws after the publication pilot.
 # random_seed = 42
 # Optional percentage per arm for fresh supervised Linux function jobs.
@@ -80,6 +108,16 @@ max_output_tokens = 4096
 price_input = 0.0
 price_output = 0.0
 price_cached = 0.0
+# Optional: send bulk requests as batches at this fraction of the prices above.
+# Protocol "chat-completions" uploads them as a file for one model and takes no
+# service_tier beside batch. See docs/workers.md.
+# batch = true
+# batch_price = 0.5
+# Optional for protocol "chat-completions": ask the slower tier "flex", which
+# costs this fraction of the prices above when the reply names it. Its requests
+# take longer: raise time_limit to 900. See docs/workers.md.
+# service_tier = "flex"
+# service_tier_price = 0.5
 
 [spending.daily_limits]
 routine = 0.0
@@ -115,3 +153,88 @@ effort = "high"
 model = "replace-with-command-chat-model"
 effort = "medium"
 enabled = false
+
+# To send the text requests of tiers through a command instead of an HTTP
+# endpoint, select a command text entry for them. Parallel work then needs
+# both bounds on each such entry: parallel is the number of its requests
+# that are open at the same time, daily_requests the number it starts per
+# UTC day. Entries which use one sign-in add up their bounds and are paused
+# one by one. Every tier, small and design included, must select a guarded
+# HTTP entry or such a bounded entry. In [run] keep parallel_jobs above
+# one, leave http_only off and remove class_jobs, class_budget and
+# dependency_share_percent: they require HTTP. Replace the tier lists
+# above. An entry listed after the command entry of a tier takes its
+# requests while the command entry is paused or at its bound; with one
+# entry the work waits. See docs/workers.md.
+# [models.chat-json-medium]
+# model = "replace-with-command-chat-model"
+# effort = "medium"
+# parallel = 4
+# daily_requests = 800
+# enabled = true
+#
+# [models.chat-json-high]
+# model = "replace-with-command-chat-model"
+# effort = "high"
+# parallel = 4
+# daily_requests = 800
+# enabled = true
+# The bulk stage chooses the entry of each job among the entries of its
+# tier which share one key, or one kind without a key, by their measured
+# yield; see docs/bulk.md. An entry without prices weighs a million input
+# and output tokens at these relative weights (default 1 and 5).
+# weight_input = 1
+# weight_output = 5
+#
+# [tiers.small]
+# models = ["chat-json-medium"]
+#
+# [tiers.medium]
+# models = ["chat-json-medium"]
+#
+# [tiers.large]
+# models = ["chat-json-high"]
+#
+# [tiers.design]
+# models = ["chat-json-high"]
+
+# Optional bulk sessions. An agent command works on one job in its own folder
+# outside the checkout and asks the stage to judge its tries; see the sessions
+# in docs/bulk.md and the session entries in docs/workers.md. A tier names it
+# under sessions and never under models, which keep the text entries. It needs
+# an environment list and both bounds, prints one JSON event per line, and
+# http_only refuses it. Its arguments carry the permissions of the client:
+# reading in the folder, writing below work/ and to answer.md, and ./try.sh as
+# its only command. Run python3 -m recon.bulk_probe ENTRY before the first
+# session and use the entry only if the client refuses every probe. tries
+# (1 to 100, default 8) bounds the tries of a session and try_seconds
+# (default 300) one compilation. The folder of the sessions defaults to the
+# system's temporary folder; an absolute path outside the checkout may be set.
+# [models.agent-session]
+# kind = "command"
+# argv = ["replace-with-agent-client", "--model", "{model}", "--effort", "{effort}",
+#         "replace-with-the-permission-arguments", "{prompt}"]
+# environment = ["HOME", "USER", "LOGNAME", "PATH", "LANG"]
+# efforts = ["high"]
+# time_limit = 900
+# model = "replace-with-session-model"
+# effort = "high"
+# parallel = 2
+# daily_requests = 40
+# enabled = true
+#
+# [tiers.medium]
+# models = ["chat-direct-low"]
+# sessions = ["agent-session"]
+# tries = 8
+# try_seconds = 300
+#
+# [sessions]
+# folder = "/absolute/path/outside/the/checkout"
+
+# Free local checks of whole files before a paid attempt. Both are off without this table.
+# repair tests function order and inline declarations against the original.
+# positions briefly defers attempts on bodies that matched in a temporary position probe.
+# [emission]
+# repair = true
+# positions = true

@@ -2,7 +2,7 @@
 from hashlib import sha256
 
 from match import Unusable
-from . import (auto, auto_blockers, auto_event_family as family, auto_issue_replay, auto_repair,
+from . import (auto, auto_blockers, auto_event_family as family, auto_issue_replay, auto_repair, auto_retries,
                auto_returns, auto_type_plan, auto_type_shared, build, comparison)
 from .config import ReconError
 from .util import atomic_json, digest
@@ -70,7 +70,7 @@ def _trials(q, item, kind):
         yield kind, key, trial
 
 
-def tasks(board):
+def tasks(board, *, report_skips=False):
     """Require a current compiler receipt and, for shared event methods, multiple owners."""
     policy = board.policy
     for group in board.issues:
@@ -113,26 +113,32 @@ def tasks(board):
                     continue
             for attempt, key, previous in _trials(q, item, kind):
                 task = dict(key=key, kind=attempt, unit=unit, symbol=sid, issue=group['id'],
-                            impact=group['impact'], status='pending')
+                            impact=group['impact'], blocked_bytes=group.get('blocked_bytes', 0), status='pending')
                 if previous:
                     task.update(status=previous['status'])
                     if previous.get('storage'):
                         task.update(status='storage', globals=previous['storage']['globals'])
+                elif report_skips:
+                    # A proposal can become valid with fresh evidence on the
+                    # same snapshot. A skip describes only the last check.
+                    skip = getattr(board, 'skipped', {}).get(key)
+                    if skip and skip[0] == q.state.get('snapshot'):
+                        task.update(status='waiting', reason=skip[1])
                 yield task, q, item, pin
 
 
 def _prepare(q, item, image, task, pin):
     sid, unit = item['symbol'], item['unit']
     if not auto_issue_replay._current(q, sid, unit, _header(task['kind']), pin):
-        return
+        return 'stale checkpoint or declaration'
     row = q.rows[sid]
     tree = q.root/'current'
     if build.dependency_hashes(tree, row['dependencies']) != row['dependencies']:
-        return
+        return 'compiler dependencies changed'
     files = {p: build.tree_path(tree, p).read_bytes().decode() for p in q.state['files']}
     proposal = auto_type_shared.propose(q.view, q.plan, image, files, row, item, task['kind'])
     if not proposal:
-        return
+        return 'no supported proposal for measured inputs'
     for text in proposal['changes'].values():
         comparison.style(text, header=True)
     body = proposal.get('body', '').encode() or None
@@ -141,13 +147,12 @@ def _prepare(q, item, image, task, pin):
     if task['kind'] in family.BODY_READERS:
         # A previous worker may have supplied this very body.
         if not body or (task['kind'], task['key'], None) not in _trials(q, item, family.READ):
-            return
+            return 'reader no longer eligible'
         candidate = sha256(body).hexdigest()
-        prior = q.state.get('retried', {}).get(sid, {}).get('report', {})
         if any(e.get('candidate') == candidate
-               for report in (q.state['finished'][sid], prior)
+               for report in auto_retries.reports(q.state, sid)
                for job in report.get('runs', ()) for e in job.get('evidence', ())):
-            return
+            return 'worker already compared this body'
     return proposal, body
 
 
@@ -156,7 +161,9 @@ def run(board, image, limit):
     if image is None or limit < 1 or any(q.interrupted or q.replay for q in board.queues):
         return []
     pending = [entry for entry in tasks(board) if entry[0]['status'] == 'pending']
-    pending.sort(key=lambda e: (e[2]['size'], -e[0]['impact'], e[0]['symbol']))
+    if not hasattr(board, 'skipped'):
+        board.skipped = {}
+    pending.sort(key=lambda e: (-e[0]['blocked_bytes'], -e[0]['impact'], e[2]['size'], e[0]['symbol']))
     results = []
     while pending and len(results) < limit:
         task, q, item, pin = pending.pop(0)
@@ -165,8 +172,9 @@ def run(board, image, limit):
         try:
             prepared = _prepare(q, item, image, task, pin)
         except auto_type_plan._UNSUPPORTED:
-            continue
-        if not prepared:
+            prepared = 'unsupported input or declaration'
+        if isinstance(prepared, str):
+            board.skipped[task['key']] = q.state.get('snapshot'), prepared
             continue
         proposal, body = prepared
         if task['kind'] in family.BODY_READERS:
@@ -252,3 +260,67 @@ def pending(plan, state, items, current):
             if info.get('comparison') == digest([item, candidate]):
                 result[sid] = candidate
     return result
+
+
+def declaration_inputs(q, sid):
+    """Freeze only compiler-observed drafts that a private consumer can test."""
+    from . import auto_schedule
+    unit = getattr(q.view, 'pool_unit', None)
+    policy = q.policy
+    if (unit is None or policy.scope is None or unit in policy.mapped or unit in policy.partial
+            or q.plan['units'].keys() != {unit} or policy.scope.get(unit) != q.plan['units'][unit]
+            or policy.owners is not None and unit not in policy.owners or sid in policy.covered
+            or q.plan.get('experiments') or q.plan.get('destructor_family') or q.plan.get('pilot')
+            or q.rows[sid]['state'] != 'different' or not q.state.get('snapshot')
+            or q.plan['profile'] != policy.profile or q.view.root != policy.config.root
+            or q.blockers.get(sid, {}).get('kind') not in ('type', 'dispatch', 'dependency')
+            or q.interrupted or q.replay or auto_schedule.compiler_only(q.plan)):
+        return {}
+    deps = q.rows[sid]['dependencies']
+    return {path[4:]: pin for path, pin in q.state['files'].items()
+            if path.startswith('src/') and path.endswith('.h')
+            and deps.get('/checkout/'+path) == dict(path='/checkout/'+path, sha256=pin)}
+
+
+def declarations(board, image, offers, limit):
+    """Test a parsed declaration only on the exact draft observed by its compiler."""
+    if not offers or limit <= 0 or any(q.interrupted or q.replay for q in board.queues):
+        return []
+    from . import emission
+    policy = board.policy
+    pending = []
+    for sid, (name, old, new) in offers.items():
+        q = board.lookup.get(sid)
+        if not q or auto.paused(q.view) or old == new:
+            continue
+        pin = sha256(old.encode()).hexdigest()
+        if (declaration_inputs(q, sid).get(name) != pin
+                or emission._DIAGNOSTIC.search(old) or emission._DIAGNOSTIC.search(new)):
+            continue
+        unit = q.view.pool_unit
+        path = 'src/'+name
+        key = digest(['class-declaration', policy.profile, unit, q.rows[sid]['dependencies'], path, new])
+        if key in q.state.get('type_trials', {}):
+            continue
+        item = next(i for i in q.plan['remainder'] if i['symbol'] == sid)
+        pending.append((-getattr(board, 'byte_priorities', {}).get(sid, 0), -board.priorities.get(sid, 0),
+                        -item['size'], sid, q, item, path, pin, new, key))
+    tried, results = set(), []
+    for _, _, _, sid, q, item, path, pin, new, key in sorted(pending):
+        unit = item['unit']
+        if unit in tried or auto.paused(q.view):
+            continue
+        if (not auto_issue_replay._current(q, sid, unit, path, pin)
+                or build.dependency_hashes(q.root/'current', q.rows[sid]['dependencies']) != q.rows[sid]['dependencies']):
+            continue
+        try:
+            comparison.style(new, header=True)
+        except ReconError:
+            continue
+        proposal = dict(kind='class-declaration', type=path, changes={path: new})
+        trial = auto_issue_replay._check(q, image, key, item, proposal)
+        results.append(dict(unit=unit, **trial))
+        tried.add(unit)
+        if len(results) >= limit:
+            break
+    return results

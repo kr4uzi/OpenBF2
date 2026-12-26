@@ -138,7 +138,7 @@ class EngineReviewTests(RootCase):
         calls = []
         real_run = subprocess.run
         def measured(*args, **kwargs):
-            if args[0][0] == 'git':
+            if Path(args[0][0]).name == 'git':
                 self.assertFalse(s.db.in_transaction, 'git held the write transaction')
                 calls.append(args[0])
             return real_run(*args, **kwargs)

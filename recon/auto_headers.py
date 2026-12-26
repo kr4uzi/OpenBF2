@@ -4,7 +4,7 @@ The caller verifies the queue receipt before selection. It must reject conflicts
 rebuild all consumers of changed files and check the complete match and existing
 facts before publishing anything. A reuse decision is also subject to that build.
 """
-from collections import defaultdict
+from itertools import groupby
 import re
 
 from . import comparison, source
@@ -149,7 +149,9 @@ def _reconcile(live, wanted):
     _require(current is not None and proposed is not None, 'incompatible existing header')
     for key in current.keys() & proposed.keys():
         _require(current[key][:2] == proposed[key][:2], 'conflicting constant '+key[1])
-    missing = sorted(proposed.keys()-current.keys())
+    # Keep the measured order of newly emitted constants, including a
+    # namespace that closes and reopens after intervening declarations.
+    missing = [key for key in proposed if key not in current]
     if not missing:
         return None
     # A broad registry should not be copied into a narrow production header.
@@ -157,13 +159,10 @@ def _reconcile(live, wanted):
     if len(missing) > 32:
         _require(current and current.keys() <= proposed.keys(), 'too many new constants')
         return None
-    groups = defaultdict(list)
-    for key in missing:
-        groups[key[0]].append(proposed[key][2])
     lines = []
-    for namespaces, additions in groups.items():
+    for namespaces, additions in groupby(missing, key=lambda key: key[0]):
         lines.extend('namespace '+n+' {' for n in namespaces)
-        lines.extend(additions)
+        lines.extend(proposed[key][2] for key in additions)
         lines.extend('} // namespace '+n for n in reversed(namespaces))
         lines.append('')
     text = live.decode('utf-8')
@@ -172,7 +171,7 @@ def _reconcile(live, wanted):
     changed = text[:end]+'\n\n'+'\n'.join(lines)+text[end:]
     comparison.style(changed, header=True)
     result = _constants(_clean(changed.encode()))
-    _require(result and result.keys() == current.keys() | proposed.keys(), 'ambiguous constant merge')
+    _require(result == proposed | current and list(result) == [*current, *missing], 'ambiguous constant merge')
     return changed.encode()
 
 
