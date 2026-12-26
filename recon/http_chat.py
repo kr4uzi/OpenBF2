@@ -22,19 +22,20 @@ from .lifetime import CommandInterrupted
 # Wire spelling and service-specific rules live here, separate from the worker loop.
 # tier names the field of request and reply which selects a service tier. tiers maps each tier an entry may
 # ask to the error code of a limit response which refuses it for capacity. Only tiers which cost at most the
-# normal prices are listed, so that the normal prices bound every charge.
+# normal prices are listed, so that the normal prices bound every charge. batches says how a batch of the protocol
+# takes its requests: in the call which creates it, or as an uploaded file of lines for one model.
 PROTOCOLS = {
     'chat-completions': dict(path='/v1/chat/completions', auth='Authorization', prefix='Bearer ',
                              bound='max_completion_tokens', reasoning='reasoning_effort',
                              answer='choices', message='message', text='content', stop='finish_reason',
                              truncated='length', input='prompt_tokens', output='completion_tokens',
                              details='prompt_tokens_details', cached='cached_tokens', limits=(429,),
-                             tier='service_tier', tiers=dict(flex='flex_unavailable')),
+                             tier='service_tier', tiers=dict(flex='flex_unavailable'), batches='file'),
     'messages': dict(path='/v1/messages', auth='x-api-key', prefix='', version='anthropic-version',
                      bound='max_tokens', reasoning='output_config', effort='effort', answer='content',
                      text='text', stop='stop_reason', truncated='max_tokens', input='input_tokens',
                      output='output_tokens', cached='cache_read_input_tokens', write='cache_creation_input_tokens',
-                     limits=(429, 529)),
+                     limits=(429, 529), batches='requests'),
 }
 WIRE = dict(model='model', messages='messages', role='role', content='content', system='system',
             user='user', usage='usage', temperature='temperature', type='type', text='text',
@@ -119,9 +120,12 @@ def validate(settings, local, label):
         if (type(value) not in (int, float) or not math.isfinite(value) or value < 0 or
                 local.get(field) != value):
             raise ReconError(label+'.'+field+': expected nonnegative finite local price per million tokens')
-    if 'batch' in settings and (type(settings['batch']) is not bool or settings['protocol'] != 'messages' or
+    if 'batch' in settings and (type(settings['batch']) is not bool or
+                                'batches' not in PROTOCOLS[settings['protocol']] or
                                 local.get('batch') is not settings['batch']):
-        raise ReconError(label+'.batch: expected local boolean for messages protocol')
+        raise ReconError(label+'.batch: expected local boolean for a protocol with batches')
+    if settings.get('batch') and 'max_output_tokens' not in settings:
+        raise ReconError(label+'.max_output_tokens: required for batches')
     if 'batch_price' in settings or settings.get('batch'):
         value = settings.get('batch_price')
         if (type(value) not in (int, float) or not math.isfinite(value) or not 0 < value <= 1 or

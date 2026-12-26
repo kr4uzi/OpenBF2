@@ -108,8 +108,9 @@ max_output_tokens = 4096
 price_input = 0.0
 price_output = 0.0
 price_cached = 0.0
-# Optional for protocol "messages": send bulk requests as batches at this
-# fraction of the prices above. See docs/workers.md.
+# Optional: send bulk requests as batches at this fraction of the prices above.
+# Protocol "chat-completions" uploads them as a file for one model and takes no
+# service_tier beside batch. See docs/workers.md.
 # batch = true
 # batch_price = 0.5
 # Optional for protocol "chat-completions": ask the slower tier "flex", which

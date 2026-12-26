@@ -839,7 +839,9 @@ of a pass as one message batch. No connection stays open while the service
 works, and an interrupted wait loses no answer. The entry of a job decides its
 route: an entry with batch settings sends it in a batch, and one batch holds
 the jobs of several entries of one endpoint, key, interface and kind, each
-request with its own entry. A job without an entry takes the first entry of its
+request with its own entry. Where the service takes the requests as an uploaded
+file, a batch also holds the jobs of one model only. A job without an entry
+takes the first entry of its
 tier which can take it now. While every entry of a tier is paused or at its
 daily bound, the pass selects no job of the tier. If a spending limit or cutoff
 of its key refuses the batch before anything is sent, its jobs go on as the
@@ -853,8 +855,8 @@ jobs. The jobs left to the pass and the spending limit bound it further:
 accepted only while the first model of a tier has batch settings. A round over
 open connections still holds at most 24 jobs. If only the first requests fit
 under the limit or under the cap of job folders, only those are sent. Jobs whose
-models use another endpoint, key, network interface or open connections follow
-in rounds of their own.
+models use another endpoint, key, network interface or open connections, or
+another model of a service with uploaded files, follow in rounds of their own.
 
 `state/bulk/batch.json` records the open batch from its reservation until the
 last answer was used: the jobs, request ids, receipts and reservations, and
@@ -868,10 +870,16 @@ nothing and consume no attempt, and a later pass sends new ones.
    is reserved. Then the record and the job folders are written, and the batch
    is sent. It was not created if its connection never opened, if the service
    refused it with a redirect or an HTTP 4xx status, or if the process ended
-   before it was sent.
+   before it was sent. Where the service takes the requests as an uploaded
+   file, the file is stored first and the record names it before the batch is
+   created from it. No batch exists while the file is stored: a refusal ends
+   the round, every other failure of the upload is tried again up to three
+   times, and a creation which is tried again uses the file already stored.
 2. If the reply to the creation is lost, the batch is looked for in the list
    of the service. Batches of equal size created since the day before are
    candidates. The request ids in the results of an ended batch identify it.
+   The batch of an uploaded file is the one which names the file of the
+   record, and no batch exists while the record names no file.
    The batch counts as not created if a complete list shows no unexplained
    candidate 15 minutes after the connection was lost.
 3. The state is read every 30 seconds for at most 25 hours after sending.
@@ -879,15 +887,23 @@ nothing and consume no attempt, and a later pass sends new ones.
 4. The results are stored and charged one by one. Then the corpus is measured
    again, and the answers are tried on it as described above. Functions and
    files which disappeared in the meantime consume an attempt of the state
-   they were sent for.
+   they were sent for. Results in files are read until every request of a
+   completed batch has its line. A download which ends early is repeated and
+   keeps the answers which arrived.
 
 A pause file, the cancel event of the caller or the end of the process leaves
 the batch open. The next bulk pass receives it before it sends anything, also
 without unused jobs. A supervisor which already reached its function limit does
-not start that pass. The service keeps results for 29 days.
+not start that pass. A service of the `messages` protocol keeps results for 29
+days.
 
 Expired and canceled requests and server errors cost nothing and consume no
-attempt. A request which the service rejects as invalid consumes one. If it
+attempt. A batch of an uploaded file which the service ends before every
+request ran charges its answers only: the requests without a result cost
+nothing and consume no attempt. A batch which fails the check of the service
+ran no request and leaves no usage row and no job folder, and the supervisor
+stops as `blocked` with the reason of the service. A request which the service
+rejects as invalid consumes one. If it
 rejects all of several requests in a batch, the supervisor stops as `blocked`
 and states the first rejection, because a fault common to all requests lies
 in the settings. A single rejected request does not stop it. It also stops if
@@ -895,7 +911,8 @@ the service refuses the list or the creation with a redirect or an HTTP 4xx
 status, and 25 hours before the spending cutoff of the key, because the service
 can run a batch for 24 hours. Statuses 408, 409 and 429 are waited for. Results
 on another host than the configured endpoint are refused and the batch stays
-open.
+open. The files of results of an uploaded batch are read from the configured
+endpoint only.
 
 To give up an open batch, stop the supervisor and delete
 `state/bulk/batch.json`. Its unanswered requests then count as lost under the

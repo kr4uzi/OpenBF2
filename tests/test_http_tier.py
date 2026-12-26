@@ -169,10 +169,11 @@ class Settings(Tier):
             with self.subTest(change=change), patch.dict(m.data['models'], direct=changed), \
                     patch.dict(m.local['models'], direct=dict(changed)), self.assertRaisesRegex(ReconError, message):
                 m.validate()
+        # A batch has its own reduced prices, so an entry takes one of the two.
         c = self.fixture()
-        changed = dict(c.data['models']['direct'], batch=False)
+        changed = dict(c.data['models']['direct'], service_tier='flex', service_tier_price=.5, batch=True, batch_price=.5)
         with patch.dict(c.data['models'], direct=changed), patch.dict(c.local['models'], direct=dict(changed)), \
-                self.assertRaisesRegex(ReconError, 'batch'):
+                self.assertRaisesRegex(ReconError, 'service_tier: not together with batch'):
             c.validate()
 
 

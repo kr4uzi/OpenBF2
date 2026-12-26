@@ -120,12 +120,16 @@ class Planner(bulk_work.Planner):
 
 
 class BatchCase(RootCase):
+    # The protocol of the two entries, what it needs beside the settings of a batch, what the second entry
+    # changes, and the service.
+    protocol, extra, deep, service_type = 'messages', dict(cache=False), dict(model='deep-model'), Service
+
     def setUp(self):
         super().setUp()
-        self.config = config = test_http_chat.HttpTests.fixture(self, 'messages')
+        self.config = config = test_http_chat.HttpTests.fixture(self, self.protocol)
         entry = config.data['models']['direct']
-        entry.update(batch=True, batch_price=.5, cache=False)
-        config.data['models']['deep'] = dict(entry, model='deep-model')
+        entry.update(batch=True, batch_price=.5, **self.extra)
+        config.data['models']['deep'] = dict(entry, **self.deep)
         config.local['models'] = {k: dict(v) for k, v in config.data['models'].items()}
         config.data['tiers'] = dict(small=dict(models=['direct'], attempts=3, batch=8, max_code_bytes=99),
                                     large=dict(models=['deep'], attempts=3, batch=8))
@@ -135,7 +139,7 @@ class BatchCase(RootCase):
         self.claims, self.capacity, self.paused, self.sleeps = [], 100, False, 0
         config.reserve_automatic_job = lambda plan, target: self.claims.append(target) or True
         config.automatic_remaining = lambda: self.capacity
-        self.service, self.on_sleep, self.edits = Service(), self.service_ends, []
+        self.service, self.on_sleep, self.edits = self.service_type(), self.service_ends, []
         units = {'u'+n: dict(name='src/'+n) for n in Planner.names} | dict(ub=dict(name='src/b.cpp'))
         self.snapshot = SimpleNamespace(
             corpus=SimpleNamespace(config=config, text={}.get, closure=lambda name: {name}), units=units, exact={},
@@ -823,8 +827,9 @@ class Settings(BatchCase):
             with self.subTest(committed=field), patch.dict(self.config.local['models'], direct=entry), \
                     self.assertRaisesRegex(ReconError, field+': expected local'):
                 self.config.validate()
-        entry = dict(self.config.data['models']['direct'], protocol='chat-completions')
-        with patch.dict(self.config.data['models'], direct=entry), self.assertRaisesRegex(ReconError, 'messages protocol'):
+        spec = {k: v for k, v in http_chat.PROTOCOLS['messages'].items() if k != 'batches'}
+        with patch.dict(http_chat.PROTOCOLS, messages=spec), \
+                self.assertRaisesRegex(ReconError, 'batch: expected local boolean for a protocol with batches'):
             self.config.validate()
 
     def test_only_a_batch_model_of_a_tier_admits_wide_passes(self):

@@ -94,7 +94,7 @@ def send(config, items, claim):
     names = list(dict.fromkeys(item['model'] for item in items))
     for name in names:
         workers.resolved(config, name, config.root)
-    client = http_batch.Client(config, names[0])
+    client = http_batch.client(config, names[0])
     pauses = workers.scheduling(config)['pauses']
     if any(pauses.get(name, {}).get('until', 0) > time.time() for name in names):
         return False, 'model route paused'
@@ -117,7 +117,10 @@ def send(config, items, claim):
         round(math.fsum(r['hold'] for r in record['requests']), 2), flush=True)
     for attempt in range(http_chat.MAX_SENDS):
         try:
-            identity = client.create(bodies)
+            if client.uploads and not record.get('source'):
+                # The record names the file before its batch can exist: a batch of unknown id is found by it.
+                _update(config, record, source=client.upload(bodies))
+            identity = client.create(bodies, record.get('source'))
         except http_batch.Unanswered as error:
             if error.uncertain:
                 log('Bulk batch', 'delivery unknown,', error.reason, flush=True)
@@ -210,7 +213,7 @@ def collect(config, stopped):
     for request in record['requests']:
         if 'batch_price' not in config.data['models'].get(request['model'], {}):
             raise ReconError(f'models.{request["model"]}: keep this batch entry until its open batch is received')
-    client = http_batch.Client(config, record['requests'][0]['model'])
+    client = http_batch.client(config, record['requests'][0]['model'])
     if not record['id'] and 'lost' not in record:
         # The process or the connection ended while the batch was sent.
         _update(config, record, lost=time.time())
@@ -220,6 +223,10 @@ def collect(config, stopped):
             state = _retrieve(config, client, record) if record['id'] else _find(config, client, record)
         except http_batch.Unanswered as error:
             state = 'service not available, '+error.reason
+        except http_batch.Refused as error:
+            log('Bulk batch', record['id'], 'refused,', error.reason, flush=True)
+            _release(config, record)
+            return 'the service refuses batches: '+error.reason
         if record['ended']:
             log('Bulk batch', record['id'], 'ended', flush=True)
             return None
@@ -241,9 +248,19 @@ def _find(config, client, record):
     """Look for a batch of unknown id. Return a state, or None if it is proven not to exist.
 
     Only the results of an ended batch show its request ids. Absence is proven by a complete listing without
-    an unexplained batch of this size, after the service had time to process the lost request.
+    an unexplained batch of this size, after the service had time to process the lost request. The batch of an
+    uploaded file is known by the id of its file instead.
     """
     settled = time.time() >= record['lost']+SETTLE_SECONDS
+    if client.uploads:
+        # The batch of an uploaded file names its file. No batch was created before the record named the file.
+        if not record.get('source'):
+            return None
+        for batch in client.since(record['sent']-CLOCK_SECONDS):
+            if batch['source'] == record['source']:
+                _update(config, record, id=batch['id'])
+                return 'found again as '+batch['id']
+        return None if settled else 'has no known id and is not listed yet'
     ids, unfinished = {r['id'] for r in record['requests']}, 0
     for batch in client.since(record['sent']-CLOCK_SECONDS):
         if batch['total'] != len(ids) or batch['id'] in record['foreign']:
@@ -270,6 +287,8 @@ def _retrieve(config, client, record):
     batch = client.retrieve(record['id'])
     if not batch['ended']:
         return record['id']+' is in progress'
+    if batch.get('refused'):
+        raise http_batch.Refused(batch['refused'])
     waiting = _waiting(config, record)
     if waiting and not batch['archived']:
         lines = 0
@@ -279,6 +298,9 @@ def _retrieve(config, client, record):
                 _receive(config, record, *waiting.pop(identity), result)
         if waiting and lines < batch['total']:
             raise http_batch.Unanswered('incomplete results')
+        # A batch which ended early did not run the requests without a result.
+        for request, data in waiting.values() if batch.get('rest') else ():
+            _receive(config, record, request, data, batch['rest'])
     _update(config, record, ended=True)
 
 

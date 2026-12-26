@@ -340,14 +340,20 @@ and cost. This tests connectivity and framing only.
 
 ### Batch requests
 
-An entry of the `messages` protocol can opt into the batch endpoint of its
-service in the ignored `recon.local.toml`:
+An entry can opt into the batch endpoint of its service in the ignored
+`recon.local.toml`:
 
 ```toml
 [models.chat-example]
 batch = true
 batch_price = 0.5
 ```
+
+The `messages` protocol takes the requests of a batch in the call which creates
+it. The `chat-completions` protocol takes them as an uploaded file of lines for
+one model and creates the batch from that file, so its entries share a batch
+only with the same model. An entry with `batch` needs `max_output_tokens`,
+because its reservation is computed from that bound.
 
 `batch_price` is the fraction of the normal prices which the service charges
 in a batch. It is required with `batch` and lies above 0 and at most at 1. Only
@@ -361,7 +367,9 @@ the process ended, because their answers stay available. They never count as
 unknown. The usage row of each request follows when its answer arrives. A
 request which the service does not charge, because it ended with an error, was
 canceled or expired, keeps its usage row but no job folder. A batch which the
-service did not create leaves no usage row and no job folder. Keep the entry,
+service did not create, or of which it ran no request because the batch failed
+its check, leaves no usage row and no job folder. An uploaded file without a
+batch can stay at the service. Keep the entry,
 its credential and its `batch_price` until an open batch has been received.
 Another account or workspace does not list the batch.
 
