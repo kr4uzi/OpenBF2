@@ -3,6 +3,10 @@
     {
       "new": "      volatile int             m_refCount;\n",
       "old": "      int             m_refCount;\n"
+    },
+    {
+      "new": "    bool add(dice::hfe::PlayerAction& action);\n",
+      "old": "    bool add(const PlayerAction& action);\n"
     }
   ],
   "version": 1

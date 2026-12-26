@@ -11,6 +11,38 @@
     {
       "new": "}  \n}  \nstatic int stub_end(int*) /* RECON: stub 33:650 */ { int a[40]; stub_end(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_end(a); } return x+y+z; }\n",
       "old": "}  \n}  \n"
+    },
+    {
+      "new": "SmartPtr<GameEvent> GameEventManager::getNextRcvdEvent()\n{\n    if (m_recvEvents.size() == 0)                         \n        return SmartPtr<GameEvent>(0);\n\n    SmartPtr<GameEvent> event = m_recvEvents.front();\n    m_recvEvents.erase(m_recvEvents.begin());\n    return event;\n}\n",
+      "old": "GameEvent* GameEventManager::getNextRcvdEvent()\n{\n    if (m_recvEvents.size() == 0)                         \n        return 0;\n\n    GameEvent* const event = m_recvEvents.front();\n    if (event)\n        event->addRef();                                  \n    m_recvEvents.erase(m_recvEvents.begin());\n    return event;\n}\n"
+    },
+    {
+      "new": "    if (budget)\n    {\n        unsigned int cap = startBits + budget;\n        if (savedLimit <= cap)\n            cap = savedLimit;\n        stream->m_bitLimit = cap;\n    }\n\n     \n    io::BSPosition mark;\n    if (stream->m_readWriteSwitch == 1)\n        mark.set(stream->m_readBitPos, 1);\n    else\n        mark.set(stream->m_bitPos, stream->m_readWriteSwitch);\n\n    stream->m_byte38 = true;\n    stream->m_positionCache = (stream->m_readWriteSwitch == 1) ? stream->m_readBitPos\n                                                               : stream->m_bitPos;\n    stream->m_rwSwitchCache = stream->m_readWriteSwitch;\n    stream->m_lengthCache   = stream->m_highWaterBits;\n",
+      "old": "    if (budget)\n    {\n        unsigned int cap = budget + stream->m_highWaterBits;\n        if (stream->m_bitLimit <= cap)\n            cap = stream->m_bitLimit;\n        stream->m_bitLimit = cap;\n    }\n\n     \n    io::BSPosition mark;\n    if (stream->m_readWriteSwitch == 1)\n    {\n        mark.m_readWriteSwitch = 1;                                 \n        mark.m_position        = stream->m_readBitPos;\n    }\n    else\n    {\n        mark.m_readWriteSwitch = stream->m_readWriteSwitch;\n        mark.m_position        = stream->m_bitPos;\n    }\n    stream->m_byte38        = true;\n    stream->m_positionCache = mark.m_position;\n    stream->m_rwSwitchCache = stream->m_readWriteSwitch;\n    stream->m_lengthCache   = stream->m_highWaterBits;\n"
+    },
+    {
+      "new": "        if (budget)\n            stream->m_bitLimit = savedLimit;\n        stream->writeUnsigned(0, 1);\n        return 1;                                                   \n",
+      "old": "        if (budget)\n            stream->m_bitLimit = savedLimit;\n        unsigned int nothing = 0;\n        stream->writeBits(&nothing, 1);\n        return 1;                                                   \n"
+    },
+    {
+      "new": "        stream->setWritePosition(mark);                             \n        stream->writeUnsigned(1, 1);\n        stream->writeUnsigned(status.m_eventCount, 8);\n        stream->writeUnsigned(status.m_blockIndex, 5);\n        stream->writeBool(isResend);\n\n        if (!stream->m_canResetWritePosition)                        \n        {\n            std::string msg = formatString(\"Call to resetWritePosition without prior call to setPosition\");\n            Debug(DEBUGTYPE_6, \"IO/BitStream.inl\", 341) << msg;\n        }\n        else\n        {\n            stream->m_canResetWritePosition = false;\n            stream->setPosition(*reinterpret_cast<io::BSPosition*>(&stream->m_dword24));\n        }\n",
+      "old": "        stream->setWritePosition(mark);                             \n        unsigned int one = 1;\n        stream->writeBits(&one, 1);\n        unsigned int count = status.m_eventCount;\n        stream->writeBits(&count, 8);\n        unsigned int block = status.m_blockIndex;\n        stream->writeBits(&block, 5);\n        unsigned int resendBit = isResend ? 1u : 0u;\n        stream->writeBits(&resendBit, 1);\n\n        if (stream->m_canResetWritePosition)                        \n        {\n            stream->m_canResetWritePosition = false;\n            stream->setPosition(*reinterpret_cast<io::BSPosition*>(&stream->m_dword24));\n        }\n        else\n        {\n            Debug(DEBUGTYPE_6, \"IO/BitStream.inl\", 341)\n                << formatString(\"Call to resetWritePosition without prior call to setPosition\");\n        }\n"
+    },
+    {
+      "new": "        stream->setPosition(mark);\n        stream->setBitSize(startBits);\n        stream->writeUnsigned(0, 1);\n",
+      "old": "        stream->setPosition(mark);\n        stream->setBitSize(startBits);\n        unsigned int nothing = 0;\n        stream->writeBits(&nothing, 1);\n"
+    },
+    {
+      "new": "    if (m_recvEvents.size() != 0)\n    {\n        SmartPtr<GameEvent> event = m_recvEvents.front();\n        m_recvEvents.erase(m_recvEvents.begin());\n        return event;\n    }\n    return SmartPtr<GameEvent>(0);\n}\n",
+      "old": "    if (m_recvEvents.size() == 0)                         \n        return SmartPtr<GameEvent>(0);\n\n    SmartPtr<GameEvent> event = m_recvEvents.front();\n    m_recvEvents.erase(m_recvEvents.begin());\n    return event;\n}\n"
+    },
+    {
+      "new": "    stream->m_byte38 = true;\n    io::BSPosition& cache = *reinterpret_cast<io::BSPosition*>(&stream->m_dword3C);\n    cache.m_position = (stream->m_readWriteSwitch == 1) ? stream->m_readBitPos\n                                                        : stream->m_bitPos;\n    cache.m_readWriteSwitch = stream->m_readWriteSwitch;\n    stream->m_lengthCache   = stream->m_highWaterBits;\n\n    if (!stream->skipBits(15))                                      \n    {\n        stream->setPosition(cache);\n",
+      "old": "    stream->m_byte38 = true;\n    stream->m_positionCache = (stream->m_readWriteSwitch == 1) ? stream->m_readBitPos\n                                                               : stream->m_bitPos;\n    stream->m_rwSwitchCache = stream->m_readWriteSwitch;\n    stream->m_lengthCache   = stream->m_highWaterBits;\n\n    if (!stream->skipBits(15))                                      \n    {\n        stream->setPosition(*reinterpret_cast<io::BSPosition*>(&stream->m_dword3C));\n"
+    },
+    {
+      "new": "            Debug(DEBUGTYPE_6, \"IO/BitStream.inl\", 341)\n                << formatString(\"Call to resetWritePosition without prior call to setPosition\");\n",
+      "old": "            std::string msg = formatString(\"Call to resetWritePosition without prior call to setPosition\");\n            Debug(DEBUGTYPE_6, \"IO/BitStream.inl\", 341) << msg;\n"
     }
   ],
   "version": 1

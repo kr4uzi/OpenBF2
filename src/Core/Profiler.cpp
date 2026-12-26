@@ -65,7 +65,7 @@ inline unsigned long long profilerValue(unsigned int low, unsigned int high)
 const char* globalTimerName = "GlobalTimer";         
 
  
- 
+static int stub_2(int*) /* RECON: stub 33:49904 */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; a[3] = 0; stub_2(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_2(a); } return x+y+z; }  
 Profiler::Profiler(bool enable)
     : m_refCount(1)                      
                                          
@@ -89,7 +89,7 @@ Profiler::Profiler(bool enable)
     , m_reportFormatter(0)               
     , m_xmlFormatter(new XmlReportFormatter())        
     , m_plainFormatter(new PlainReportFormatter())    
-/* RECON: different 33:21627 33:38271 */ {
+{
     m_rootTimer = new Timer();                           
 
     m_enable = enable;                                   
@@ -510,7 +510,7 @@ std::string Profiler::reportPerTimer()
 {
     return std::string("");
 }
-static int stub_45(int*) /* RECON: stub 33:38089 */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; a[3] = 0; a[4] = 0; a[5] = 0; a[6] = 0; a[7] = 0; a[8] = 0; a[9] = 0; stub_45(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_45(a); } return x+y+z; }
+static int stub_45(int*) /* RECON: stub 33:38089 */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; a[3] = 0; a[4] = 0; a[5] = 0; a[6] = 0; a[7] = 0; stub_45(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_45(a); } return x+y+z; }
 bool Profiler::getEnable()
 {
     return m_enable;
@@ -702,7 +702,7 @@ void Profiler::testCalibration(int iterations)
 
  
 bool Profiler::reportFileGuards()
-/* RECON: unverified 33:43858 */ {
+{
     std::string fileName;
     int index = 1;
     do {

@@ -43,6 +43,58 @@
     {
       "new": "    settings->boolSet(\"GSIsServer\", true);\n",
       "old": "    bool isServer = true;\n    settings->boolSet(std::string(\"GSIsServer\"), isServer);\n"
+    },
+    {
+      "new": "    const bool useAI = settings->boolGet(std::string(\"UseAI\"), false);\n\n    return useAI ? bf2EngineSetup->initAI() : false;\n",
+      "old": "    bool fallback = false;\n    const bool useAI = settings->boolGet(std::string(\"UseAI\"), fallback);    \n\n    if (!useAI)\n        return false;\n\n    return bf2EngineSetup->initAI();\n"
+    },
+    {
+      "new": "private:\n      BF2Engine* m_engine;\n      int        m_lastTouchedCount;       \n      bool       m_firstCheck;             \n};\n",
+      "old": "private:\n      int        m_lastTouchedCount;       \n      bool       m_firstCheck;             \n      BF2Engine* m_engine;\n};\n"
+    },
+    {
+      "new": "    : m_engine(engine)\n    , m_lastTouchedCount(0)\n    , m_firstCheck(true)\n{\n",
+      "old": "    : m_lastTouchedCount(0)\n    , m_firstCheck(true)\n    , m_engine(engine)\n{\n"
+    },
+    {
+      "new": "        Mutex* lock1 = &m_engine->mutex1;\n        lock1->lock();\n        if (m_engine->byteC4)\n        {\n            lock1->unlock();\n            return;\n        }\n        lock1->unlock();\n",
+      "old": "        m_engine->mutex1.lock();\n        if (m_engine->byteC4)\n            break;\n        m_engine->mutex1.unlock();\n"
+    },
+    {
+      "new": "        g_system->sleep(30000);\n    }\n}\n",
+      "old": "        g_system->sleep(30000);\n    }\n    m_engine->mutex1.unlock();\n}\n"
+    },
+    {
+      "new": "    if (performanceLogging)\n        delete performanceLogging;       \n    performanceLogging = 0;          \n\n    byte78 = false;\n    double7C = -1.0;\n    dword84 = 0;\n    dword88 = 0;\n    dword8C = 0;\n    dword90 = 0;\n    dword94 = 0;\n    dword98 = 0;\n    dword9C = 0;\n    dwordA0 = 0;\n",
+      "old": "    delete performanceLogging;       \n    performanceLogging = 0;          \n\n     \n     \n     \n    byte78 = false;\n     \n"
+    },
+    {
+      "new": "    if (window)                      \n        delete window;               \n    window = 0;\n\n    if (bf2Render)                   \n        delete bf2Render;            \n    bf2Render = 0;                   \n",
+      "old": "#if !DEDICATED\n     \n     \n     \n    if (window)                      \n        delete window;               \n#endif\n    window = 0;\n\n#if !DEDICATED\n    if (bf2Render)                   \n        delete bf2Render;            \n#endif\n    bf2Render = 0;                   \n"
+    },
+    {
+      "new": "    if (renderTicks >= 1)\n    {\n        static_cast<io::IInputManager*>(io::inputManager)->update(renderTicks, renderDt);\n        for (int n = static_cast<io::IInputManager*>(io::inputManager)->getNumEntries(); n > 0; --n)\n        {\n            static_cast<io::IInputManager*>(io::inputManager)->getNewGameInputSample();\n            io::PlayerInput input = *static_cast<io::IInputManager*>(io::inputManager)->getNewPlayerInputSample();\n            static_cast<io::IInputManager*>(io::inputManager)->advanceNextUnread();\n        }\n    }\n}\n",
+      "old": "#if !DEDICATED\n    if (renderTicks >= 1)\n    {\n        io::IInputManager* manager = static_cast<io::IInputManager*>(io::inputManager);\n        manager->update(renderTicks, renderDt);                                  \n        for (int n = manager->getNumEntries(); n > 0; --n)                       \n        {\n            manager->getNewGameInputSample();                                    \n            manager->getNewPlayerInputSample();                                  \n            manager->advanceNextUnread();                                        \n        }\n    }\n#else\n    (void)renderTicks; (void)renderDt;\n#endif\n}\n"
+    },
+    {
+      "new": "void CheckServerAliveThread::run()\n{\n    struct ScopedLock\n    {\n        Mutex* m_mutex;\n        explicit ScopedLock(Mutex& mutex) : m_mutex(&mutex) { m_mutex->lock(); }\n        ~ScopedLock() { m_mutex->unlock(); }\n    };\n\n    for (;;)\n    {\n        {\n            ScopedLock lock1(m_engine->mutex1);\n            if (m_engine->byteC4)\n                return;\n        }\n\n        m_engine->mutex2.lock();\n",
+      "old": "void CheckServerAliveThread::run()\n{\n    for (;;)\n    {\n        Mutex* lock1 = &m_engine->mutex1;\n        lock1->lock();\n        if (m_engine->byteC4)\n        {\n            lock1->unlock();\n            return;\n        }\n        lock1->unlock();\n\n        m_engine->mutex2.lock();\n"
+    },
+    {
+      "new": "        int n = static_cast<io::IInputManager*>(io::inputManager)->getNumEntries();\n        for (int i = 0; i < n; ++i)\n        {\n            static_cast<io::IInputManager*>(io::inputManager)->getNewGameInputSample();\n            io::PlayerInput input;\n            input = *static_cast<io::IInputManager*>(io::inputManager)->getNewPlayerInputSample();\n",
+      "old": "        for (int n = static_cast<io::IInputManager*>(io::inputManager)->getNumEntries(); n > 0; --n)\n        {\n            static_cast<io::IInputManager*>(io::inputManager)->getNewGameInputSample();\n            io::PlayerInput input = *static_cast<io::IInputManager*>(io::inputManager)->getNewPlayerInputSample();\n"
+    },
+    {
+      "new": "namespace io {\n\ninline void SettingsManagerBase::registerVar(const std::string& name, const int& defaultValue,\n                                             bool archive, VariableSet set)\n{\n    if (registerUserVar(name, archive, set))\n    {\n        if (!settings->intExists(name))\n            settings->intSet(name, defaultValue);\n        m_intDefaults.insert(std::make_pair(name, defaultValue));\n        m_intUnknown.insert(name);\n    }\n}\n\ninline void SettingsManagerBase::registerVar(const std::string& name, const bool& defaultValue,\n                                             bool archive, VariableSet set)\n{\n    if (registerUserVar(name, archive, set))\n    {\n        if (!settings->boolExists(name))\n            settings->boolSet(name, defaultValue);\n        m_boolDefaults.insert(std::make_pair(name, defaultValue));\n        m_boolUnknown.insert(name);\n    }\n}\n\ninline void SettingsManagerBase::registerVar(const std::string& name, const float& defaultValue,\n                                             bool archive, VariableSet set)\n{\n    if (registerUserVar(name, archive, set))\n    {\n        if (!settings->floatExists(name))\n            settings->floatSet(name, defaultValue);\n        m_floatDefaults.insert(std::make_pair(name, defaultValue));\n        m_floatUnknown.insert(name);\n    }\n}\n\ninline void SettingsManagerBase::registerVar(const std::string& name, const std::string& defaultValue,\n                                             bool archive, VariableSet set)\n{\n    if (registerUserVar(name, archive, set))\n    {\n        if (!settings->stringExists(name))\n            settings->stringSet(name, defaultValue);\n        m_stringDefaults.insert(std::make_pair(name, defaultValue));\n        m_stringUnknown.insert(name);\n    }\n}\n\n}\n\nvoid BF2Engine::initDefaultSettings()\n{\n",
+      "old": "void BF2Engine::initDefaultSettings()\n{\n    io::SettingsManagerBase* sm = io::settingsManager;\n"
+    },
+    {
+      "new": "    io::settingsManager->registerVar(\"GSPerfLogAtPlayerCount\",       30,    true,  io::VariableSet(0));\n    io::settingsManager->registerVar(\"GSUseObjectCache\",             true,  true,  io::VariableSet(0));\n    io::settingsManager->registerVar(\"GSInterpolationTime\",          100,   true,  io::VariableSet(0));\n    io::settingsManager->registerVar(\"GSExtrapolationTime\",          1200,  true,  io::VariableSet(0));\n    io::settingsManager->registerVar(\"GSDefaultLatencyCompensation\", 0.1f,  true,  io::VariableSet(0));\n    io::settingsManager->registerVar(\"GSUseLatencyCompensation\",     false, false, io::VariableSet(0));\n    io::settingsManager->registerVar(\"GSUseClientSidePrediction\",    true,  false, io::VariableSet(0));\n    io::settingsManager->registerVar(\"GSDebugBitStream\",             false, false, io::VariableSet(0));\n    io::settingsManager->registerVar(\"GSPlayerName\",                 std::string(\"\"), true, io::VariableSet(0));\n",
+      "old": "    sm->registerUserVar(\"GSPerfLogAtPlayerCount\",       true,  io::VariableSet(0));   \n    sm->registerUserVar(\"GSUseObjectCache\",             true,  io::VariableSet(0));   \n    sm->registerUserVar(\"GSInterpolationTime\",          true,  io::VariableSet(0));   \n    sm->registerUserVar(\"GSExtrapolationTime\",          true,  io::VariableSet(0));   \n    sm->registerUserVar(\"GSDefaultLatencyCompensation\", true,  io::VariableSet(0));   \n    sm->registerUserVar(\"GSUseLatencyCompensation\",     false, io::VariableSet(0));   \n    sm->registerUserVar(\"GSUseClientSidePrediction\",    false, io::VariableSet(0));   \n    sm->registerUserVar(\"GSDebugBitStream\",             false, io::VariableSet(0));   \n    sm->registerUserVar(\"GSPlayerName\",                 true,  io::VariableSet(0));   \n"
+    },
+    {
+      "new": "    io::settingsManager->registerVar(\"GSFullScreen\",                 true,  false, io::VariableSet(0));\n    io::settingsManager->registerVar(\"GSExtrapolateFrame\",           true,  true,  io::VariableSet(0));\n    io::settingsManager->registerVar(\"GSShowNetGraph\",               false, true,  io::VariableSet(0));\n    io::settingsManager->registerVar(\"GSClPunkBuster\",               true,  true,  io::VariableSet(0));\n",
+      "old": "    if (sm->registerUserVar(\"GSFullScreen\",             false, io::VariableSet(0)))   \n    {\n        const bool fullScreenDefault = true;\n        if (!settings->boolExists(\"GSFullScreen\"))\n            settings->boolSet(\"GSFullScreen\", fullScreenDefault);\n        sm->m_boolDefaults.insert(std::make_pair(std::string(\"GSFullScreen\"), fullScreenDefault));\n        sm->m_boolUnknown.insert(\"GSFullScreen\");\n    }\n    sm->registerUserVar(\"GSExtrapolateFrame\",           true,  io::VariableSet(0));   \n    sm->registerUserVar(\"GSShowNetGraph\",               true,  io::VariableSet(0));   \n    sm->registerUserVar(\"GSClPunkBuster\",              true,  io::VariableSet(0));   \n"
     }
   ],
   "version": 1

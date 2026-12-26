@@ -23,6 +23,10 @@
     {
       "new": "\t\t\tif (ghiResizeBuffer(buffer, buffer->sizeIncrement) == GHTTPFalse)\n\t\t\t\treturn GHTTPFalse;\n\t\t}\n",
       "old": "\t\t\tif (ghiResizeBuffer(buffer, buffer->sizeIncrement) == GHTTPFalse)\n\t\t\t\treturn GHTTPFalse;\n\t\t\tbufSpace = buffer->size - buffer->len;\n\t\t}\n"
+    },
+    {
+      "new": "\t} while(dataLen > pos);\n",
+      "old": "\t} while(pos < dataLen);\n"
     }
   ],
   "version": 1

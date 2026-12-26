@@ -7,6 +7,10 @@
     {
       "new": "      std::vector<GhostObject*> m_ghostPrioHeap;    \n      int    m_dword1054;\n",
       "old": "      std::vector<GhostObject*> m_ghostPrioHeap;    \n"
+    },
+    {
+      "new": "    struct GhostSaveBufferEntry\n    {\n        GhostSaveBufferEntry() {}\n\n        int            m_action;         \n",
+      "old": "    struct GhostSaveBufferEntry\n    {\n        int            m_action;         \n"
     }
   ],
   "version": 1

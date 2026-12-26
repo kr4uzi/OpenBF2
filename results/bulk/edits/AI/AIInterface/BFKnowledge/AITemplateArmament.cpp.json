@@ -7,6 +7,10 @@
     {
       "new": "        float primaryCount[3];\n        float secondaryCount[3];\n        float otherCount[3];\n        primaryCount[0] = 0.0f;\n        primaryCount[1] = 0.0f;\n        primaryCount[2] = 0.0f;\n        secondaryCount[0] = 0.0f;\n        secondaryCount[1] = 0.0f;\n        secondaryCount[2] = 0.0f;\n        otherCount[0] = 0.0f;\n        otherCount[1] = 0.0f;\n        otherCount[2] = 0.0f;\n",
       "old": "        int primaryCount[3] = { 0, 0, 0 };\n        int secondaryCount[3] = { 0, 0, 0 };\n        int otherCount[3] = { 0, 0, 0 };\n"
+    },
+    {
+      "new": "#include <iostream>\n#include \"AITemplateArmament.h\"\n",
+      "old": "\n#include \"AITemplateArmament.h\"\n"
     }
   ],
   "version": 1

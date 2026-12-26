@@ -379,6 +379,20 @@ protected:
     bool           m_isVoipClientRunning;    
     int            m_voipQuality;            
     std::string m_levelPath;           
+    VoiceMessages* m_voiceMessages;
+    std::map<unsigned int, world::IObject*> m_controlPointMap;
+    std::map<int, std::set<int> >           m_controlPointGroups;
+    std::map<unsigned int, world::IObject*> m_flagMap;
+    std::map<unsigned int, world::IObject*> m_playerControlObjectMap;
+    std::map<unsigned int, world::IObject*> m_objectSpawnerMap;
+    std::map<unsigned int, world::IObject*> m_supplyDepotMap;
+    std::map<unsigned int, world::IObject*> m_projectileMap;
+    std::map<unsigned int, world::IObject*> m_targetObjectMap;
+    std::map<unsigned int, world::IObject*> m_remoteControlledObjectMap;
+    std::map<std::string, world::StrategicObjectHolder*> m_strategicObjectMap;
+    void* m_groundDecalObject;
+    unsigned int m_startPreStoredNetID;
+    unsigned int m_endPreStoredNetID;
                                        
      
      
@@ -418,7 +432,6 @@ protected:
     std::list<std::pair<std::string, bool> > m_invalidVehicleDropObjects;
 
      
-    VoiceMessages* m_voiceMessages;             
 
      
      
@@ -428,41 +441,27 @@ protected:
 
      
      
-    std::map<unsigned int, unsigned int> m_preStoredObjects;    
      
      
      
-    void* m_groundDecalObject;                        
-    unsigned int m_startPreStoredNetID;     
-    unsigned int m_endPreStoredNetID;     
-
-     
-     
-     
-    std::map<unsigned int, world::IObject*> m_controlPointMap;     
-    std::map<int, std::set<int> >           m_controlPointGroups;  
-     
-     
-    std::map<unsigned int, world::IObject*> m_flagMap;             
 
      
      
      
      
-    std::map<unsigned int, world::IObject*> m_playerControlObjectMap;    
+     
+
      
      
      
-    std::map<unsigned int, world::IObject*> m_objectSpawnerMap;          
-     
-    std::map<unsigned int, world::IObject*> m_supplyDepotMap;            
-    std::map<unsigned int, world::IObject*> m_projectileMap;             
-    std::map<unsigned int, world::IObject*> m_targetObjectMap;            
      
      
-    std::map<unsigned int, world::IObject*> m_remoteControlledObjectMap;    
      
-    std::map<std::string, world::StrategicObjectHolder*> m_strategicObjectMap;    
+     
+     
+     
+     
+     
 
      
      
@@ -476,6 +475,7 @@ protected:
                                                     
     Vec3         m_beforeSpawnCameraPosition;   
     Vec3         m_beforeSpawnCameraDirection;    
+    std::map<unsigned int, unsigned int> m_preStoredObjects;
     bool         m_useActiveCombatArea;     
     float        m_activeCombatArea1;        
     float        m_activeCombatArea2;        

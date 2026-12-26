@@ -121,49 +121,6 @@ FreeCamera::FreeCamera(const FreeCameraTemplate* objectTemplate)
  
  
  
-FreeCamera::~FreeCamera()
-/* RECON: unverified */ {
-}
-
- 
-void FreeCamera::addRef()
-{
-    ++m_refCount;
-}
-
-int FreeCamera::getRef()
-{
-    return m_refCount;
-}
-
-int FreeCamera::release()
-{
-    int left = m_refCount; --left; m_refCount = left;
-    if (left == 0 && this != 0)
-        delete this;                                  
-    return left;
-}
-
- 
-void* FreeCamera::queryInterface(unsigned int iid) const
-/* RECON: different 33:55779 */ {
-    FreeCamera* self = const_cast<FreeCamera*>(this);
-
-    if (iid == IID_IBase || iid == IID_IObject)
-        return static_cast<IObject*>(self);
-    if (iid == IID_ICameraObject)
-        return static_cast<ICameraObject*>(self);
-    if (iid == IID_IEntryPointObject)
-        return static_cast<IEntryPointObject*>(self);
-    if (iid == IID_IPlayerControlObject)
-        return static_cast<IPlayerControlObject*>(self);
-    if (iid == io::IID_IConsoleSaveable)
-        return static_cast<io::IConsoleSaveable*>(self);
-    return 0;
-}
-
- 
- 
 void FreeCamera::init()
 /* RECON: different 33:49559 */ {
     Bundle::init();
@@ -181,7 +138,7 @@ void FreeCamera::init()
 
  
 void FreeCamera::destroy(bool force)
-/* RECON: unverified 33:62807 */ {
+{
     if (isObjectDestroyed())
         return;
 
@@ -189,50 +146,11 @@ void FreeCamera::destroy(bool force)
     SimpleObject::destroy(force);
 }
 
- 
- 
-void FreeCamera::handleUpdate(float deltaTime, unsigned int  )
-/* RECON: unverified 33:24995 */ {
-    if (!game->queryInterface(IID_IGameServer))
-        return;
-    if (m_viewMode != 6)
-        return;
-
-    if (_float194 != -1.0f)
-        _float194 = _float194 + deltaTime;
-
-    IPlayer* player = (m_followedPlayerId != -1)
-        ? playerManager->getPlayerFromId(m_followedPlayerId) : 0;
-    if (!player)
-        return;
-
-    if (!player->getVehicle())                        
-        return;
-
-    IObject* vehicle = player->getVehicle();
-    setAbsolutePosition(vehicle->getAbsolutePosition());
-}
-
- 
- 
-void FreeCamera::initNetworkableComp()
-/* RECON: different 33:52935 */ {
-    const IObjectTemplate* t = getTemplate();
-    if (!t)
-        return;
-    if (t->getNetworkableInfo() != "")
-        setNetworkableComp(this, CID_FreeCameraNetworkable);
-}
-
- 
- 
 bool FreeCamera::enter(IPlayer* player, int&  )
 /* RECON: different 33:55948 */ {
     return enter(player);
 }
 
- 
- 
 bool FreeCamera::exit(IPlayer*  )
 {
     if (!m_occupingPlayer.get())
@@ -242,9 +160,8 @@ bool FreeCamera::exit(IPlayer*  )
 }
 
  
- 
 bool FreeCamera::enter(IPlayer* player)
-/* RECON: different 33:62630 */ {
+{
     if (player)
     {
         updateFlags(0x800u, 0u);
@@ -279,143 +196,105 @@ void FreeCamera::exitPlayer()
 
  
  
-
-void FreeCamera::setInterpolatedMode(bool) {}                          
-void FreeCamera::setCameraId(int) {}                                   
-int  FreeCamera::getCameraId() { return 0; }
-void FreeCamera::prevViewMode() {}                                     
-void FreeCamera::setExternCameraTrans(Mat4) {}                         
-Mat4* FreeCamera::getExternCameraTrans() { return 0; }
-bool FreeCamera::getToggleMouseLook() { return false; }
-void FreeCamera::handleExplosion(float) {}                             
-void FreeCamera::onEnter(IObject*) {}                                  
-void FreeCamera::onExit() {}                                           
-void FreeCamera::setPcoId(int) {}                                      
-void FreeCamera::nextCamera() {}                                       
-void FreeCamera::setActiveCamera(int) {}                               
-void FreeCamera::addWeapon(IObject*) {}                                
-IObject* FreeCamera::getActiveWeapon(int) const { return 0; }
-void FreeCamera::setActiveWeapon(IObject*, int) {}                     
-void FreeCamera::toggleOnWeaponLock(IObject*) {}                       
-void FreeCamera::addPlayerInputObject(IObject*) {}                     
-void FreeCamera::removePlayerInputObject(IObject*) {}                  
-int  FreeCamera::getSubPos() { return 0; }
-int  FreeCamera::getSonarPos() { return 0; }
-int  FreeCamera::getArtPos() { return 0; }
-void FreeCamera::setTeam(int) {}                                       
-int  FreeCamera::getTeam() { return 0; }
-void FreeCamera::setDefaultTeam(int) {}                                
-void FreeCamera::setTimeToLiveUnused(float) {}                         
-void FreeCamera::setObjectSpawnerId(int) {}                            
-void FreeCamera::setObjectSpawnerHolding(bool) {}                      
-bool FreeCamera::getObjectSpawnerHolding() const { return false; }
-void FreeCamera::setMenuVisibleForTeam(unsigned char) {}               
-unsigned char FreeCamera::getMenuVisibleForTeam() { return 0; }
-int  FreeCamera::getPcoId() { return 0; }                              
-int  FreeCamera::getPcoId() const { return 0; }                        
-void FreeCamera::addVehicleMod(VehicleMod) {}                          
-void FreeCamera::removeVehicleMod(VehicleMod) {}                       
-int  FreeCamera::getVehicleMod(VehicleMod) { return 0; }
-float FreeCamera::getShakeFactor() const { return 0.0f; }
-bool FreeCamera::getIsSprinting() const { return false; }
-bool FreeCamera::getIsSprintingPossible() const { return false; }
-float FreeCamera::getSprintStamina() const { return 0.0f; }
-void FreeCamera::setSprintStamina(float) {}                            
-void FreeCamera::setSprintStaminaDissipationFactor(float) {}           
-float FreeCamera::getSprintFactor() /* RECON: unverified */ { return 0.0f; }
-bool FreeCamera::getIsUnderwater() const { return false; }
-void FreeCamera::setListenerObstruction(float) {}                      
-float FreeCamera::getListenerObstruction() const { return 0.0f; }
-
- 
- 
-int FreeCamera::getObjectSpawnerId() const { return -1; }
-
- 
-float FreeCamera::getNormalizedUnderwaterTime() const { return 1.0f; }
-
- 
- 
-bool FreeCamera::allowCameraModeCycle() { return false; }
-
- 
-bool FreeCamera::isOccupied() const { return true; }
-
- 
-const Vec3& FreeCamera::getStaticSunDirection() const    { return Vec3::getIdentity(); }
-const Vec3& FreeCamera::getStaticSunColor() const        { return Vec3::getIdentity(); }
-const Vec3& FreeCamera::getStaticSunDamageColor() const  { return Vec3::getIdentity(); }
-const Vec3& FreeCamera::getStaticSunAmbientColor() const { return Vec3::getIdentity(); }
-
- 
-
-CameraViewMode FreeCamera::getViewMode() const
+void FreeCamera::handleUpdate(float deltaTime, unsigned int  )
 {
-    return static_cast<CameraViewMode>(m_viewMode);    
-}
+    if (!game->queryInterface(IID_IGameServer))
+        return;
+    if (m_viewMode != 6)
+        return;
 
-bool FreeCamera::isActive() const                     { return m_isActive; }             
-void FreeCamera::setIsActive(bool active)             { m_isActive = active; }
-void FreeCamera::setTraceObjectId(unsigned int id)    { m_traceObjectId = id; }          
-unsigned int FreeCamera::getTraceObjectId()           { return m_traceObjectId; }
+    if (_float194 != -1.0f)
+        _float194 = _float194 + deltaTime;
 
-std::map<int, ICameraObject*>* FreeCamera::getCameras()    { return &m_ownCameras; }     
-std::map<int, ICameraObject*>* FreeCamera::getOwnCameras() { return &m_ownCameras; }     
-std::map<int, IPlayerControlObject*>* FreeCamera::getPcos() { return &m_playerControlObjs; }
-const std::vector<int>* FreeCamera::getPcoPosId()     { return &m_pcoPosIds; }           
-void* FreeCamera::getWeapons()                        { return &m_weapons; }             
-void* FreeCamera::getWeapons(int)                     { return &m_weapons; }             
-std::list<std::string>* FreeCamera::getPrimWeaponIcons() { return &m_primWeaponIcons; }  
-std::list<std::string>* FreeCamera::getSecWeaponIcons()  { return &m_secWeaponIcons; }   
-const std::string& FreeCamera::getSoundFilter() const { return m_soundFilter; }          
+    IPlayer* player = (m_followedPlayerId != -1)
+        ? playerManager->getPlayerFromId(m_followedPlayerId) : 0;
+    if (!player)
+        return;
 
- 
- 
-std::string FreeCamera::getVehicleIcon()              { return m_vehicleIcon; }
+    if (!player->getVehicle())                        
+        return;
 
- 
- 
-ICameraObject* FreeCamera::getActiveCamera()
-{
-    return static_cast<ICameraObject*>(this);          
-}
-
-IPlayerControlObject* FreeCamera::getLinkedPlayerControlObject()
-{
-    return static_cast<IPlayerControlObject*>(this);   
+    IObject* vehicle = player->getVehicle();
+    setAbsolutePosition(vehicle->getAbsolutePosition());
 }
 
  
-const Vec3& FreeCamera::getNameTagOffset()
-{
-    return *reinterpret_cast<const Vec3*>(m_nameTagOffset);
-}
+ 
+void FreeCamera::handlePlayerInput(IPlayer* player, const io::PlayerInput& input,
+                                   float deltaTime, unsigned int flags)
+/* RECON: different 33:21239 */ {
+    if (object_detail::LayoutAccess::parent(this))                      
+        return;
 
-const Vec3& FreeCamera::getRidingWithOffset()
-{
-    return *reinterpret_cast<const Vec3*>(m_nameTagOffset);
-}
+     
+     
 
-float FreeCamera::getRidingWithDistMod()
-{
-    return m_nameTagOffset[0];
+    IBase* gameServer = static_cast<IBase*>(game->queryInterface(IID_IGameServer));
+
+    bool toggleRequested = false;
+    if (gameServer && serverInfo->m_block.allowFreeCam && m_viewModeToggleArmed)    
+    {
+        if ((input.mappingFlags & (1ULL << io::PIAction)) &&
+            input.inputs[io::PIAction] > 0.5f)
+            toggleRequested = true;
+    }
+
+    if (toggleRequested)
+    {
+        int mode = m_viewMode;                                           
+
+        if (mode == 1)
+        {
+             
+            world::IObject* followed = m_traceObject.get();             
+            if (!followed)
+            {
+                followNextPlayer(false);
+                if (m_followedPlayerId == -1)                            
+                    return;
+                mode = m_viewMode;                                       
+            }
+        }
+
+        if (mode == 6)
+        {
+             
+            setAbsoluteTransformation(*reinterpret_cast<const Mat4*>(m_transformation));   
+            mode = m_viewMode;                                           
+        }
+
+        m_viewModeToggleArmed = false;
+        setViewMode(static_cast<CameraViewMode>(5 * (mode != 6) + 1), 0, false);    
+        return;
+    }
+
+    const bool inTrace = (m_viewMode == 6);
+    m_viewModeToggleArmed = true;
+
+    if (!inTrace)
+    {
+        handlePlayerInputDefault(player, input, deltaTime, flags);
+        return;
+    }
+    if (gameServer)                                                      
+        handlePlayerInputCVMTrace(player, input, deltaTime, flags);
 }
 
  
-IPlayer* FreeCamera::getPlayer() const
-{
-    return m_occupingPlayer.get();
-}
-
-IPlayer* FreeCamera::getOccupingPlayer() const
-{
-    return m_occupingPlayer.get();
+ 
+void FreeCamera::initNetworkableComp()
+/* RECON: different 33:52935 */ {
+    const IObjectTemplate* t = getTemplate();
+    if (!t)
+        return;
+    if (t->getNetworkableInfo() != "")
+        setNetworkableComp(this, CID_FreeCameraNetworkable);
 }
 
  
  
 void FreeCamera::resetTraceCamera()
-/* RECON: different 33:52636 */ {
+{
     m_followedPlayerId = -1;
     m_traceObjectId = 0xFFFFFFFFu;
     _bool1F0 = true;
@@ -479,20 +358,12 @@ bool FreeCamera::setViewMode(CameraViewMode mode, IObject* object, bool  )
 
  
  
- 
-void FreeCamera::setTraceObject(IObject* object)
-/* RECON: unverified */ {
-    m_traceObject = object ? object->getWeakPtr() : WeakPtr<IObject>();
-}
-
- 
 float FreeCamera::getActiveFOV() const
 {
     const FreeCameraTemplate* t = static_cast<const FreeCameraTemplate*>(m_template);
     return (m_viewMode == 1) ? t->m_activeFoV : t->m_defaultFoV;
 }
 
- 
  
 void FreeCamera::resetCameraView(bool update)
 /* RECON: different 33:55001 */ {
@@ -535,73 +406,202 @@ void FreeCamera::resetCameraView(bool update)
 
  
  
+
+FreeCamera::~FreeCamera()
+/* RECON: unverified */ {
+}
+void FreeCamera::addRef()
+{
+    ++m_refCount;
+}
+int FreeCamera::getRef()
+{
+    return m_refCount;
+}
+int FreeCamera::release()
+{
+    int left = m_refCount; --left; m_refCount = left;
+    if (left == 0 && this != 0)
+        delete this;                                  
+    return left;
+}
+void* FreeCamera::queryInterface(unsigned int iid) const
+/* RECON: different 33:55779 */ {
+    FreeCamera* self = const_cast<FreeCamera*>(this);
+
+    if (iid == IID_IBase || iid == IID_IObject)
+        return static_cast<IObject*>(self);
+    if (iid == IID_ICameraObject)
+        return static_cast<ICameraObject*>(self);
+    if (iid == IID_IEntryPointObject)
+        return static_cast<IEntryPointObject*>(self);
+    if (iid == IID_IPlayerControlObject)
+        return static_cast<IPlayerControlObject*>(self);
+    if (iid == io::IID_IConsoleSaveable)
+        return static_cast<io::IConsoleSaveable*>(self);
+    return 0;
+}
+void FreeCamera::setInterpolatedMode(bool) {}                          
+CameraViewMode FreeCamera::getViewMode() const
+{
+    return static_cast<CameraViewMode>(m_viewMode);    
+}
+bool FreeCamera::isActive() const                     { return m_isActive; }             
+void FreeCamera::setIsActive(bool active)             { m_isActive = active; }
+void FreeCamera::setCameraId(int) {}                                   
+int  FreeCamera::getCameraId() { return 0; }
+IPlayer* FreeCamera::getPlayer() const
+{
+    return m_occupingPlayer.get();
+}
+void FreeCamera::onEnter(IObject*) {}                                  
+void FreeCamera::onExit() {}                                           
 void FreeCamera::updateCameraView(bool flag)
 {
     this->resetCameraView(flag);
 }
-
-
- 
- 
-void FreeCamera::handlePlayerInput(IPlayer* player, const io::PlayerInput& input,
-                                   float deltaTime, unsigned int flags)
-/* RECON: different 33:21239 */ {
-    if (object_detail::LayoutAccess::parent(this))                      
-        return;
-
-     
-     
-
-    IBase* gameServer = static_cast<IBase*>(game->queryInterface(IID_IGameServer));
-
-    bool toggleRequested = false;
-    if (gameServer && serverInfo->m_block.allowFreeCam && m_viewModeToggleArmed)    
-    {
-        if ((input.mappingFlags & (1ULL << io::PIAction)) &&
-            input.inputs[io::PIAction] > 0.5f)
-            toggleRequested = true;
-    }
-
-    if (toggleRequested)
-    {
-        int mode = m_viewMode;                                           
-
-        if (mode == 1)
-        {
-             
-            world::IObject* followed = m_traceObject.get();             
-            if (!followed)
-            {
-                followNextPlayer(false);
-                if (m_followedPlayerId == -1)                            
-                    return;
-                mode = m_viewMode;                                       
-            }
-        }
-
-        if (mode == 6)
-        {
-             
-            setAbsoluteTransformation(*reinterpret_cast<const Mat4*>(m_transformation));   
-            mode = m_viewMode;                                           
-        }
-
-        m_viewModeToggleArmed = false;
-        setViewMode(static_cast<CameraViewMode>(5 * (mode != 6) + 1), 0, false);    
-        return;
-    }
-
-    const bool inTrace = (m_viewMode == 6);
-    m_viewModeToggleArmed = true;
-
-    if (!inTrace)
-    {
-        handlePlayerInputDefault(player, input, deltaTime, flags);
-        return;
-    }
-    if (gameServer)                                                      
-        handlePlayerInputCVMTrace(player, input, deltaTime, flags);
+void FreeCamera::prevViewMode() {}                                     
+IPlayer* FreeCamera::getOccupingPlayer() const
+{
+    return m_occupingPlayer.get();
 }
+bool FreeCamera::isOccupied() const { return true; }
+int  FreeCamera::getPcoId() const { return 0; }                        
+void FreeCamera::setPcoId(int) {}                                      
+std::map<int, ICameraObject*>* FreeCamera::getCameras()    { return &m_ownCameras; }     
+std::map<int, ICameraObject*>* FreeCamera::getOwnCameras() { return &m_ownCameras; }     
+void FreeCamera::nextCamera() {}                                       
+ICameraObject* FreeCamera::getActiveCamera()
+{
+    return static_cast<ICameraObject*>(this);          
+}
+void FreeCamera::setActiveCamera(int) {}                               
+std::map<int, IPlayerControlObject*>* FreeCamera::getPcos() { return &m_playerControlObjs; }
+const std::vector<int>* FreeCamera::getPcoPosId()     { return &m_pcoPosIds; }           
+void FreeCamera::addWeapon(IObject*) {}                                
+void* FreeCamera::getWeapons()                        { return &m_weapons; }             
+void* FreeCamera::getWeapons(int)                     { return &m_weapons; }             
+IObject* FreeCamera::getActiveWeapon(int) const { return 0; }
+void FreeCamera::setActiveWeapon(IObject*, int) {}                     
+std::list<std::string>* FreeCamera::getPrimWeaponIcons() { return &m_primWeaponIcons; }  
+std::list<std::string>* FreeCamera::getSecWeaponIcons()  { return &m_secWeaponIcons; }   
+void FreeCamera::toggleOnWeaponLock(IObject*) {}                       
+std::string FreeCamera::getVehicleIcon()              { return m_vehicleIcon; }
+void FreeCamera::addPlayerInputObject(IObject*) {}                     
+void FreeCamera::removePlayerInputObject(IObject*) {}                  
+int  FreeCamera::getSubPos() { return 0; }
+int  FreeCamera::getSonarPos() { return 0; }
+int  FreeCamera::getArtPos() { return 0; }
+void FreeCamera::setTraceObjectId(unsigned int id)    { m_traceObjectId = id; }          
+float FreeCamera::getSprintFactor() /* RECON: unverified */ { return 0.0f; }
+unsigned int FreeCamera::getTraceObjectId()           { return m_traceObjectId; }
+void FreeCamera::setExternCameraTrans(Mat4) {}                         
+Mat4* FreeCamera::getExternCameraTrans() { return 0; }
+
+ 
+ 
+void FreeCamera::setTeam(int) {}                                       
+
+ 
+int  FreeCamera::getTeam() { return 0; }
+
+ 
+ 
+void FreeCamera::setDefaultTeam(int) {}                                
+
+ 
+bool FreeCamera::getToggleMouseLook() { return false; }
+
+ 
+void FreeCamera::setTimeToLiveUnused(float) {}                         
+void FreeCamera::setObjectSpawnerId(int) {}                            
+int FreeCamera::getObjectSpawnerId() const { return -1; }
+void FreeCamera::setObjectSpawnerHolding(bool) {}                      
+
+ 
+
+bool FreeCamera::getObjectSpawnerHolding() const { return false; }
+
+const Vec3& FreeCamera::getNameTagOffset()
+{
+    return *reinterpret_cast<const Vec3*>(m_nameTagOffset);
+}
+const Vec3& FreeCamera::getRidingWithOffset()
+{
+    return *reinterpret_cast<const Vec3*>(m_nameTagOffset);
+}
+float FreeCamera::getRidingWithDistMod()
+{
+    return m_nameTagOffset[0];
+}
+void FreeCamera::setMenuVisibleForTeam(unsigned char) {}               
+
+unsigned char FreeCamera::getMenuVisibleForTeam() { return 0; }
+int  FreeCamera::getPcoId() { return 0; }                              
+IPlayerControlObject* FreeCamera::getLinkedPlayerControlObject()
+{
+    return static_cast<IPlayerControlObject*>(this);   
+}
+void FreeCamera::addVehicleMod(VehicleMod) {}                          
+void FreeCamera::removeVehicleMod(VehicleMod) {}                       
+int  FreeCamera::getVehicleMod(VehicleMod) { return 0; }
+const std::string& FreeCamera::getSoundFilter() const { return m_soundFilter; }          
+void FreeCamera::handleExplosion(float) {}                             
+float FreeCamera::getShakeFactor() const { return 0.0f; }
+
+ 
+ 
+bool FreeCamera::getIsSprinting() const { return false; }
+
+ 
+ 
+bool FreeCamera::getIsSprintingPossible() const { return false; }
+
+float FreeCamera::getSprintStamina() const { return 0.0f; }
+
+ 
+void FreeCamera::setSprintStamina(float) {}                            
+
+void FreeCamera::setSprintStaminaDissipationFactor(float) {}           
+
+bool FreeCamera::getIsUnderwater() const { return false; }
+
+ 
+float FreeCamera::getNormalizedUnderwaterTime() const { return 1.0f; }
+
+float FreeCamera::getListenerObstruction() const { return 0.0f; }
+
+ 
+ 
+void FreeCamera::setListenerObstruction(float) {}                      
+
+ 
+ 
+const Vec3& FreeCamera::getStaticSunDirection() const    { return Vec3::getIdentity(); }
+
+ 
+ 
+ 
+void FreeCamera::setTraceObject(IObject* object)
+/* RECON: unverified */ {
+    m_traceObject = object ? object->getWeakPtr() : WeakPtr<IObject>();
+}
+
+ 
+const Vec3& FreeCamera::getStaticSunColor() const        { return Vec3::getIdentity(); }
+
+ 
+ 
+const Vec3& FreeCamera::getStaticSunDamageColor() const  { return Vec3::getIdentity(); }
+
+ 
+ 
+const Vec3& FreeCamera::getStaticSunAmbientColor() const { return Vec3::getIdentity(); }
+
+
+ 
+ 
+bool FreeCamera::allowCameraModeCycle() { return false; }
 
 
  
@@ -1122,7 +1122,7 @@ const Mat4& FreeCamera::getTransformationFollowPlayer(float  )
  
  
 void FreeCamera::followNextPlayer(bool  )
-/* RECON: unverified 33:62247 */ {
+{
     const std::list<IPlayer*>& players = playerManager->getPlayers();
     int firstOtherId = -1;
     bool passedCurrent = false;

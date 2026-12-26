@@ -1,6 +1,6 @@
 /* RECON: partial 33:1644 */ #line 1 "Game/Objects/Game/SupplyObject.cpp"
  
-
+#include <iostream>
 #include "SupplyObject.h"
 #include "AreaDistanceArithmetic.h"
 #include "../../../Math/EventValueArithmetic.h"
@@ -43,7 +43,7 @@ namespace world {
  
 SupplyObject::SupplyObject(const SupplyObjectTemplate* objectTemplate)
     : Bundle(objectTemplate)
-/* RECON: unverified 33:29789 33:58212 */ {
+{
     m_template = objectTemplate;                  
     m_team = objectTemplate->team;                
     m_suppliesLanded = false;                     
@@ -68,7 +68,7 @@ SupplyObject::~SupplyObject() {}
  
  
 void SupplyObject::init()
-/* RECON: unverified 33:49797 */ {
+{
     Bundle::init();
     objectManager->postMessage(this, static_cast<TemplateMessage>(29), 1.0f);
 #if !DEDICATED
@@ -92,7 +92,7 @@ void SupplyObject::disableCachedObject()
  
  
 void SupplyObject::enableCachedObject()
-/* RECON: unverified 33:11943 */ {
+{
     reset();
     Bundle::enableCachedObject();
     objectManager->postMessage(this, static_cast<TemplateMessage>(29), 1.0f);
@@ -105,7 +105,7 @@ void SupplyObject::enableCachedObject()
 
  
 void SupplyObject::destroy(bool force)
-/* RECON: unverified 33:27720 */ {
+{
 #if !DEDICATED
      
     if (SingletonServer::m_iNametagManager)
@@ -214,7 +214,7 @@ void SupplyObject::update(float dt)
  
  
 void SupplyObject::workOnSoldiers()
-/* RECON: unverified 33:40400 */ {
+{
     const std::list<IPlayer*>& players = playerManager->getPlayers();    
 
     for (std::list<IPlayer*>::const_iterator it = players.begin(); it != players.end(); ++it)

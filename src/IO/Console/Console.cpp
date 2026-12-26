@@ -230,10 +230,10 @@ bool OldConsole::exchangeConstant(const std::string& name, std::string& out)
  
 bool OldConsole::exchangeVariable(const std::string& name, std::string& out)
 /* RECON: different 33:20466 */ {
+    std::map<std::string, std::string, NoCaseStringCompare>::const_iterator it;
     for (int i = m_depth; i >= 0; --i)            
     {
-        std::map<std::string, std::string, NoCaseStringCompare>::const_iterator it =
-            m_levels[i].m_variables.find(name);
+        it = m_levels[i].m_variables.find(name);
         if (it != m_levels[i].m_variables.end())
         {
             out.assign(it->second);
@@ -1269,10 +1269,11 @@ void OldConsole::updateAsciiKey(char key)
  
  
  
-void addConstantToAllConsoles(const std::string& name, const std::string& value)
-/* RECON: different 33:27691 */ {
-    if (compareIgnoreCase(name.c_str(), "c_", 2) == 0)
-        mainConsole->addConstant(name, value);
+bool addConstantToAllConsoles(const std::string& name, const std::string& value)
+{
+    if (compareIgnoreCase(name.c_str(), "c_", 2) != 0)
+        return false;
+    return mainConsole->addConstant(name, value);
 }
 
  
@@ -1318,20 +1319,19 @@ bool OldConsole::decDepth()
  
  
 bool OldConsole::addVariable(const std::string& name, const std::string& value)
-/* RECON: different 33:37722 */ {
-    Level& level = m_levels[m_depth];
+{
+    std::map<std::string, std::string, NoCaseStringCompare>::iterator it;
+    it = m_levels[m_depth].m_variables.find(name);
 
-    std::map<std::string, std::string, NoCaseStringCompare>::iterator it =
-        level.m_variables.find(name);
-
-    if (it == level.m_variables.end())
+    if (it != m_levels[m_depth].m_variables.end())
     {
-        level.m_variables.insert(std::make_pair(name, value));
-        return true;                                 
+        it->second.assign(value);                    
+        return false;                                
     }
 
-    it->second.assign(value);                        
-    return false;                                    
+    m_levels[m_depth].m_variables.insert(
+        std::map<std::string, std::string, NoCaseStringCompare>::value_type(name, value));
+    return true;                                     
 }
 
  
@@ -1339,13 +1339,16 @@ bool OldConsole::addVariable(const std::string& name, const std::string& value)
  
 bool OldConsole::addConstant(const std::string& name, const std::string& value)
 /* RECON: different 33:25620 */ {
-    Level& level = m_levels[m_depth];
+    std::map<std::string, std::string, NoCaseStringCompare>::iterator it;
+    it = m_levels[m_depth].m_constants.find(name);
 
-    if (level.m_constants.find(name) != level.m_constants.end())
-        return false;                                
-
-    level.m_constants.insert(std::make_pair(name, value));
-    return true;
+    if (it == m_levels[m_depth].m_constants.end())
+    {
+        m_levels[m_depth].m_constants.insert(
+            std::map<std::string, std::string, NoCaseStringCompare>::value_type(name, value));
+        return true;
+    }
+    return false;
 }
 
  
@@ -1659,18 +1662,31 @@ void OldConsole::setAccess(int v)                 { m_access = v; }
 
  
  
+static inline bool isInputMapped(const GameInput& input, GameInputMap index)
+/* RECON: unverified */ {
+    return (input.mappingFlags >> index) & 1;
+}
+
+static inline bool isInputPressed(const GameInput& input, GameInputMap index)
+/* RECON: unverified */ {
+    bool pressed = false;
+    if (isInputMapped(input, index))
+        pressed = input.inputs[index] > 0.5f;
+    return pressed;
+}
+
 void OldConsole::updateGameInput(const GameInput& input)
 /* RECON: different 33:32439 */ {
     const int savedAccess = mainConsole->getAccess();
     mainConsole->setAccess(1);                        
 
-    if ((input.mappingFlags & (1ULL << GIUp)) && input.inputs[GIUp] > 0.5f)
+    if (isInputPressed(input, GIUp))
         updateAsciiKey(16);
-    else if ((input.mappingFlags & (1ULL << GIDown)) && input.inputs[GIDown] > 0.5f)
+    else if (isInputPressed(input, GIDown))
         updateAsciiKey(14);
-    else if ((input.mappingFlags & (1ULL << GIPageUp)) && input.inputs[GIPageUp] > 0.5f)
+    else if (isInputPressed(input, GIPageUp))
         updateAsciiKey(2);
-    else if ((input.mappingFlags & (1ULL << GIPageDown)) && input.inputs[GIPageDown] > 0.5f)
+    else if (isInputPressed(input, GIPageDown))
         updateAsciiKey(6);
 
     mainConsole->setAccess(savedAccess);
@@ -2028,11 +2044,11 @@ bool OldConsole::include(const std::string& file,
  
  
 bool OldConsole::bindKeyToConsoleScript(int key, const std::string& script)
-/* RECON: different 33:47357 */ {
+{
     if (static_cast<unsigned int>(key - 1) > 11u)
         return false;
 
-    m_keyBindings[key - 1].assign(script);
+    m_keyBindings[key - 1] = script;
     return true;
 }
  
@@ -2110,7 +2126,7 @@ void OldConsole::removeAutoComplArgument(const std::string&) { }
  
  
 void OldConsole::setExitCallBack(void (*fn)(void*), void* userData)
-/* RECON: different 33:51448 */ {
+{
     m_exitCallBack     = fn;         
     m_exitCallBackData = userData;   
 }
@@ -2119,17 +2135,17 @@ void OldConsole::setExitCallBack(void (*fn)(void*), void* userData)
  
  
  
-void OldConsole::setEchoErrors(bool v)            /* RECON: different 33:51972 */ { m_echoErrors = v; }              
+void OldConsole::setEchoErrors(bool v)            { m_echoErrors = v; }              
  
  
-bool OldConsole::getEchoErrors() const            /* RECON: different 33:42476 */ { return m_echoErrors; }
+bool OldConsole::getEchoErrors() const            { return m_echoErrors; }
  
  
-void OldConsole::setEcho(bool v)                  /* RECON: different 33:61808 */ { m_echo = v; }                    
+void OldConsole::setEcho(bool v)                  { m_echo = v; }                    
 
  
  
-bool OldConsole::getEcho() const                  /* RECON: different 33:38881 */ { return m_echo; }
+bool OldConsole::getEcho() const                  { return m_echo; }
  
  
 void OldConsole::setMaxLineSize(int v)            { m_maxLineSize = v; }             
@@ -2150,32 +2166,32 @@ int  OldConsole::getMaxHistorySize() const        { return m_maxHistorySize; }
 int  OldConsole::getMaxCommandHistorySize() const { return m_maxCommandHistorySize; }  
 void OldConsole::setUseRelativePaths(bool v)      /* RECON: different 33:43580 */ { m_useRelativePaths = v; }        
 bool OldConsole::getUseRelativePaths() const      /* RECON: different 33:47368 */ { return m_useRelativePaths; }
-void OldConsole::setAllowMultipleFileLoad(bool v) /* RECON: different 33:35500 */ { m_allowMultipleFileLoad = v; }   
+void OldConsole::setAllowMultipleFileLoad(bool v) { m_allowMultipleFileLoad = v; }   
 
  
  
  
  
  
-bool OldConsole::getAllowMultipleFileLoad() const /* RECON: different 33:36948 */ { return m_allowMultipleFileLoad; }
+bool OldConsole::getAllowMultipleFileLoad() const { return m_allowMultipleFileLoad; }
 
  
  
-const std::string& OldConsole::getWorkingPath() const   /* RECON: different 33:59639 */ { return m_workingPath; }    
-
- 
- 
- 
- 
-void OldConsole::setWorkingPath(const std::string& p)   /* RECON: different 33:52749 */ { m_workingPath.assign(p); }
+const std::string& OldConsole::getWorkingPath() const   { return m_workingPath; }    
 
  
  
  
  
+void OldConsole::setWorkingPath(const std::string& p)   { m_workingPath.assign(p); }
+
  
  
-const std::string& OldConsole::getWorkingFile() const   /* RECON: different 33:61190 */ { return m_workingFile; }    
+ 
+ 
+ 
+ 
+const std::string& OldConsole::getWorkingFile() const   { return m_workingFile; }    
 
  
  
@@ -2191,7 +2207,7 @@ int  OldConsole::getAccess() const                { return m_access; }
 
  
 void OldConsole::setHandleCommandHook(bool (*hook)(const char*, int))
-/* RECON: different 33:56618 */ {
+{
     m_handleCommandHook = hook;      
 }
 
@@ -2232,8 +2248,8 @@ void OldConsole::executeLines(const std::list<std::string>& lines, std::list<std
 }  
 }  
 }  
-/* RECON: missing 33:15182 _ZNSt4listIPKN4dice3hfe13ConsoleObjectENS1_15DllStlAllocatorIS4_EEE6insertESt14_List_iteratorIS4_RS4_PS4_ERKS4_ */
-/* RECON: missing 33:20156 _ZNSt4listISsSaISsEEaSERKS1_ */
-/* RECON: missing 33:35893 dice::hfe::Hash */
-/* RECON: missing 33:38221 dice::hfe::Hash */
-/* RECON: missing 33:66884 _ZNSt10_List_baseIPKN4dice3hfe13ConsoleObjectENS1_15DllStlAllocatorIS4_EEE7__clearEv */
+/* RECON: missing 33:15182 std::list::insert */
+/* RECON: missing 33:20156 std::list::operator= */
+/* RECON: missing 33:35893 dice::hfe::Hash::clear */
+/* RECON: missing 33:38221 dice::hfe::Hash::clear */
+/* RECON: missing 33:66884 std::_List_base::__clear */

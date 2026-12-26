@@ -14,7 +14,7 @@ class DestroyPlayerEvent : public GameEvent
 public:
     explicit DestroyPlayerEvent(int playerId);                
     DestroyPlayerEvent() : m_playerId(0) /* RECON: unverified */ {}                   
-    virtual ~DestroyPlayerEvent() /* RECON: unverified */ {}
+    virtual ~DestroyPlayerEvent() /* RECON: different 33:43956 33:49205 */ {}
 
     virtual int  getType() const;                             
     virtual void executeClient();

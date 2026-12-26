@@ -11,6 +11,58 @@
     {
       "new": "\ticonnection->namespaceID = namespaceID;\n",
       "old": "\ticonnection->namespaceID = namespaceID;\n\ticonnection->partnerID = partnerID;\n"
+    },
+    {
+      "new": "//FUNCTIONS\n",
+      "old": "// DEFINES\n//////////\n#define KEEPALIVE_TIMEOUT (60 * 2000)\n\n// This is so VisualAssist will know about these functions.\n///////////////////////////////////////////////////////////\n#if 0\nvoid MD5Init(MD5_CTX *);\nvoid MD5Update(MD5_CTX *, unsigned char *, unsigned int);\nvoid MD5Final(unsigned char [16], MD5_CTX *);\nvoid MD5Print(unsigned char [16], char[33]);\nvoid MD5Digest(unsigned char *, unsigned int, char[33]);\n#endif\n\n//FUNCTIONS\n"
+    },
+    {
+      "new": "\t*connection = NULL;\n",
+      "old": "\t// Set the connection to NULL in case of error.\n\t///////////////////////////////////////////////\n\t*connection = NULL;\n"
+    },
+    {
+      "new": "",
+      "old": "#ifdef GSI_UNICODE\n\ticonnection->errorString_W[0] = '\\0';\n#endif\n\n"
+    },
+    {
+      "new": "",
+      "old": "#ifdef _PS3\n    // Destroy NP\n    /////////////\n    if (iconnection->npInitialized)\n        gpiDestroyNpBasic(connection);\n#endif\n\n"
+    },
+    {
+      "new": "\t*connection = NULL;\n",
+      "old": "\t// Set the connection pointer to NULL.\n\t//////////////////////////////////////\n\t*connection = NULL;\n"
+    },
+    {
+      "new": "",
+      "old": "\t//iconnection->peerSocket = INVALID_SOCKET;\n"
+    },
+    {
+      "new": "",
+      "old": "#ifdef GSI_UNICODE\n\ticonnection->nick_W[0] = '\\0';\n\ticonnection->uniquenick_W[0] = '\\0';\n\ticonnection->email_W[0] = '\\0';\n\ticonnection->lastStatusString_W[0] = '\\0';\n\ticonnection->lastLocationString_W[0] = '\\0';\n#endif\n\n"
+    },
+    {
+      "new": "",
+      "old": "\t\t\t// Received command. Connection is still valid\n"
+    },
+    {
+      "new": "",
+      "old": "                    // Process the buddy list - retrieved upon login before final login response\n                    // * Note: this only gets the list of your buddies so at least you'll know who\n                    // is a buddy while the status of each is asynchronously updated.\n"
+    },
+    {
+      "new": "",
+      "old": "                    // Process the block list - retrieved upon login before final login response\n"
+    },
+    {
+      "new": "",
+      "old": "\t\t\t// Let gpiDisconnect change the state to GPI_DISCONNECTED\n\t\t\t//iconnection->connectState = GPI_DISCONNECTED;\n"
+    },
+    {
+      "new": "\t\tloop = gpiOperationsAreBlocking(connection);\n",
+      "old": "\t\t//PANTS|05.23.00 - removed sleep\n\t\t//crt - added it back 6/13/00\n\t\t//PANTS|07.10.00 - only sleep if looping\n\t\tloop = gpiOperationsAreBlocking(connection);\n"
+    },
+    {
+      "new": "",
+      "old": "\t// No client keep-alive. This SDK revision sends \"\\ka\\\\final\\\" when the connection has been idle\n\t// for KEEPALIVE_TIMEOUT; the GP revision in retail BF2.exe 1.50 does not: its only \"\\ka\\\" string\n\t// (0x506354) is in the incoming-message table, and \"\\ka\\\\final\\\" does not occur in the image.\n\t// Servers written against retail answer the unknown command with a fatal error - BF2Hub's gpcm\n\t// replies \"\\error\\\\err\\0\\fatal\\\\errmsg\\Not implemented\", which logs the player out. The\n\t// server's own \"\\ka\\\" is still read above. kaTransmit is kept so the bookkeeping stays as is.\n\n"
     }
   ],
   "version": 1

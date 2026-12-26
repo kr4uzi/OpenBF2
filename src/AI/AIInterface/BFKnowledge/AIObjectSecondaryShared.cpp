@@ -1,6 +1,6 @@
 /* RECON: partial 33:4375 */ #line 1 "AI/AIInterface/BFKnowledge/AIObjectSecondaryShared.cpp"
  
-
+#include <iostream>
 #include "AIObjectSecondaryShared.h"
 
 #include "IAIObjectPlugIn.h"
@@ -55,7 +55,7 @@ AIObjectSecondaryShared::~AIObjectSecondaryShared()
 
  
 void AIObjectSecondaryShared::createInfoPlugins(unsigned int handle, bool real, int side)
-/* RECON: unverified 33:49020 */ {
+{
     IInformationFactory* const factory =
         static_cast<IInformationFactory*>(BFSingletonServer::m_iInformationFactory);
 

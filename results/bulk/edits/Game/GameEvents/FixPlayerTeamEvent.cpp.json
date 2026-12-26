@@ -1,0 +1,13 @@
+{
+  "edits": [
+    {
+      "new": "#include <iostream>\n#line 1\n#include \"FixPlayerTeamEvent.h\"\n",
+      "old": "#include \"FixPlayerTeamEvent.h\"\n"
+    },
+    {
+      "new": "}\nint GEFixPlayerTeam = 69;\nnamespace {\n",
+      "old": "const int GEFixPlayerTeam = 69;\n"
+    }
+  ],
+  "version": 1
+}

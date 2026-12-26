@@ -1,4 +1,6 @@
 /* RECON: partial 33:409 */ #line 1 "Game/GameEvents/PythonCommandEvent.cpp"
+#include <iostream>
+#line 1
 #include "PythonCommandEvent.h"
 
 #include <vector>

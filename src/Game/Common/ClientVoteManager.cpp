@@ -1,6 +1,6 @@
 /* RECON: partial 33:975 */ #line 1 "Game/Common/ClientVoteManager.cpp"
  
-
+#include <iostream>
 #include "ClientVoteManager.h"
 #include "VoteEvent.h"
 #include "../IGame.h"

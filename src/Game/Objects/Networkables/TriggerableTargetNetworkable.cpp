@@ -1,7 +1,7 @@
 /* RECON: partial 33:2265 */ #line 1 "Game/Objects/Networkables/TriggerableTargetNetworkable.cpp"
  
  
-
+#include <iostream>
 #include "Networkables.h"
 #include "../../../Physics/SoldierNetworkArithmetic.h"
 
@@ -65,14 +65,31 @@ TriggerableTargetNetworkable::~TriggerableTargetNetworkable()
 {
     if (m_records) delete[] m_records;
 }
-IBase* TriggerableTargetNetworkable::create(unsigned int iid,IBase* outer)
-/* RECON: different 33:18333 */ {
-    if (outer) return 0;
-    TriggerableTargetNetworkable* self=new TriggerableTargetNetworkable();
-    IBase* result=static_cast<IBase*>(self->queryInterface(iid));
-    if (!result) self->release();
-    return result;
+TriggerableTargetNetworkable::Record* TriggerableTargetNetworkable::getUpdate(unsigned int slot)
+{
+    if (!m_records || slot > 3)
+        return 0;
+    return m_records + slot;
 }
+TriggerableTargetNetworkable::Record*
+TriggerableTargetNetworkable::getUpdateAndMarkUsed(unsigned int slot)
+{
+    if (!m_records || slot > 3)
+        return 0;
+
+    Record* const record = m_records + slot;
+    record->used = 1;                                 
+    return record;
+}
+bool TriggerableTargetNetworkable::getIsUpdateValid(unsigned int slot) /* RECON: different 33:24792 */ { return m_records[slot].used!=0; }
+bool TriggerableTargetNetworkable::init(void* object)
+{
+    m_object=static_cast<world::IObject*>(object);
+    m_networkableObject=static_cast<io::INetworkableObject*>(queryInterface(io::IID_INetworkableObject));
+    m_records=new Record[4];
+    return true;  
+}
+unsigned int TriggerableTargetNetworkable::getGhostStateMask() const { return 15; }
 void TriggerableTargetNetworkable::addRef() { ++m_refCount; }
 int TriggerableTargetNetworkable::getRef() { return m_refCount; }
 int TriggerableTargetNetworkable::release()
@@ -88,35 +105,18 @@ void* TriggerableTargetNetworkable::queryInterface(unsigned int iid) const
     if (iid==io::IID_INetworkableObject) return static_cast<io::INetworkableObject*>(self);
     return 0;
 }
-bool TriggerableTargetNetworkable::init(void* object)
-{
-    m_object=static_cast<world::IObject*>(object);
-    m_networkableObject=static_cast<io::INetworkableObject*>(queryInterface(io::IID_INetworkableObject));
-    m_records=new Record[4];
-    return true;  
-}
-bool TriggerableTargetNetworkable::getIsUpdateValid(unsigned int slot) /* RECON: different 33:24792 */ { return m_records[slot].used!=0; }
-unsigned int TriggerableTargetNetworkable::getGhostStateMask() const { return 15; }
 unsigned int TriggerableTargetNetworkable::getMinimumBitSize() const { return 100; }
-void TriggerableTargetNetworkable::predict(float) {}  
 
  
-TriggerableTargetNetworkable::Record* TriggerableTargetNetworkable::getUpdate(unsigned int slot)
+void TriggerableTargetNetworkable::predict(float) {}  
+static int stub_18(int*) /* RECON: stub */ { int a[40]; stub_18(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_18(a); } return x+y+z; }
+IBase* TriggerableTargetNetworkable::create(unsigned int iid,IBase* outer)
 {
-    if (!m_records || slot > 3)
-        return 0;
-    return m_records + slot;
-}
-
-TriggerableTargetNetworkable::Record*
-TriggerableTargetNetworkable::getUpdateAndMarkUsed(unsigned int slot)
-{
-    if (!m_records || slot > 3)
-        return 0;
-
-    Record* const record = m_records + slot;
-    record->used = 1;                                 
-    return record;
+    if (outer) return 0;
+    TriggerableTargetNetworkable* self=new TriggerableTargetNetworkable();
+    IBase* result=static_cast<IBase*>(self->queryInterface(iid));
+    if (!result) self->release();
+    return result;
 }
 
  

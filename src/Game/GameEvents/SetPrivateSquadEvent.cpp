@@ -91,7 +91,7 @@ void SetPrivateSquadEvent::executeClient()
 } 
 
 bool SetPrivateSquadEvent::executeServer(int connectionId)
-/* RECON: unverified 33:35948 */ {
+{
     if (!squadManager)
         return true;
 

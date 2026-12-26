@@ -202,7 +202,7 @@ std::vector<IObjectTemplate*>* KitTemplate::getUnlockItems(int level)
 
  
  
- 
+static int stub_9(int*) /* RECON: stub */ { int a[40]; stub_9(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_9(a); } return x+y+z; }  
 Kit::Kit(const KitTemplate* objectTemplate)
     : Item(objectTemplate)
     , m_partOwners()
@@ -214,7 +214,7 @@ Kit::Kit(const KitTemplate* objectTemplate)
     , m_defaultGeomIndex(objectTemplate->m_defaultGeomIndex)
     , m_dropGeomIndex(objectTemplate->m_dropGeom)
     , m_kitTemplate(objectTemplate)
-/* RECON: different 33:18056 33:32990 */ {
+{
 }
 
  
@@ -476,7 +476,7 @@ bool Kit::enableItem()
 }
 
 void Kit::disableItem()
-/* RECON: unverified 33:19973 */ {
+{
     Item::disableItem();
     if (game->queryInterface(IID_IGameServer))
         objectManager->removeAllMessagesTo(this);                             
@@ -485,7 +485,7 @@ void Kit::disableItem()
  
  
 void Kit::handleMessage(TemplateMessage message, IPlayer*  , bool  )
-/* RECON: unverified 33:36889 */ {
+{
     if (message != static_cast<TemplateMessage>(24) && message != static_cast<TemplateMessage>(29))
         return;
     if (!getChild())
@@ -680,8 +680,8 @@ int Kit::getType() const
 /* RECON: missing 33:14388 dice::hfe::world::KitTemplate::~KitTemplate */
 /* RECON: missing 33:21102 dice::hfe::world::KitTemplate::getClassID */
 /* RECON: missing 33:38039 _ZThn8_N4dice3hfe5world11KitTemplate10makeScriptEPNS0_2io7IStreamE */
-/* RECON: missing 33:41971 _ZSt24__uninitialized_copy_auxIN9__gnu_cxx17__normal_iteratorIPN4dice3hfe5world13KitVehicleModESt6vectorIS5_SaIS5_EEEESA_ET0_T_SC_SB_12__false_type */
+/* RECON: missing 33:41971 std::__uninitialized_copy_aux */
 /* RECON: missing 33:45477 dice::hfe::world::KitTemplate::~KitTemplate */
 /* RECON: missing 33:51528 dice::hfe::world::KitTemplate::queryImplementation */
 /* RECON: missing 33:53170 _ZThn356_N4dice3hfe5world11KitTemplate11addTemplateERKSs */
-/* RECON: missing 33:63533 _ZNSt6vectorIN4dice3hfe5world13KitVehicleModESaIS3_EE13_M_insert_auxEN9__gnu_cxx17__normal_iteratorIPS3_S5_EERKS3_ */
+/* RECON: missing 33:63533 std::vector::_M_insert_aux */

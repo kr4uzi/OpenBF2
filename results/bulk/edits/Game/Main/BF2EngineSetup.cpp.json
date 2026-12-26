@@ -27,6 +27,54 @@
     {
       "new": " \n}  \n}  \nstatic int stub_end(int*) /* RECON: stub 33:1051 */ { int a[40]; a[0] = 0; stub_end(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_end(a); } return x+y+z; }\n",
       "old": " \n}  \n}  \n"
+    },
+    {
+      "new": "std::vector<IModule*> modules;\n",
+      "old": "static std::vector<IModule*> s_modules;          \n"
+    },
+    {
+      "new": "    modules.push_back(new Module());\n    modules.push_back(new ModuleBF2());\n    modules.push_back(new ModuleGame());\n    modules.push_back(new ModuleGameLogic());\n    modules.push_back(new MathModule());\n    modules.push_back(new io::ModuleIO());\n    modules.push_back(new io::FileModule());\n",
+      "old": "    s_modules.push_back(new Module());                                   \n    s_modules.push_back(new ModuleBF2());                                \n    s_modules.push_back(new ModuleGame());                               \n    s_modules.push_back(new ModuleGameLogic());                          \n    s_modules.push_back(new MathModule());                               \n    s_modules.push_back(new io::ModuleIO());                             \n    s_modules.push_back(new io::FileModule());                           \n"
+    },
+    {
+      "new": "        modules.push_back(new io::InputDX8Module());\n",
+      "old": "        s_modules.push_back(new io::InputDX8Module());                   \n"
+    },
+    {
+      "new": "    modules.push_back(new world::Module());\n    modules.push_back(new world::ObjectModule());\n    modules.push_back(new world::ObjTemplPortalModule());\n    modules.push_back(new ModuleNetworkables());\n    modules.push_back(new world::ObjTemplBaseModule());\n    modules.push_back(new tool::ModuleToolObject());\n    modules.push_back(new world::PhysicsModule());\n    modules.push_back(new animationTools::AnimModule());\n    modules.push_back(new io::NetworkModule());\n",
+      "old": "    s_modules.push_back(new world::Module());                            \n    s_modules.push_back(new world::ObjectModule());                      \n    s_modules.push_back(new world::ObjTemplPortalModule());              \n    s_modules.push_back(new ModuleNetworkables());                       \n    s_modules.push_back(new world::ObjTemplBaseModule());                \n    s_modules.push_back(new tool::ModuleToolObject());                   \n    s_modules.push_back(new world::PhysicsModule());                     \n    s_modules.push_back(new animationTools::AnimModule());               \n    s_modules.push_back(new io::NetworkModule());                        \n"
+    },
+    {
+      "new": "    modules.push_back(new BfSoundModule());\n    modules.push_back(new world::BFMaterialSystemModule());\n    modules.push_back(new world::ScoreSystemModule());\n    modules.push_back(new world::GameLogicObjTemplBaseModule());\n    modules.push_back(new world::GameLogicObjTemplFxModule());\n    modules.push_back(new world::GameLogicObjTemplVehicleModule());\n    modules.push_back(new world::GameLogicObjTemplBFModule());\n    modules.push_back(new world::GameLogicCompModule());\n    modules.push_back(new SpawnSystemModule());\n",
+      "old": "    s_modules.push_back(new BfSoundModule());                            \n    s_modules.push_back(new world::BFMaterialSystemModule());            \n    s_modules.push_back(new world::ScoreSystemModule());                 \n    s_modules.push_back(new world::GameLogicObjTemplBaseModule());       \n    s_modules.push_back(new world::GameLogicObjTemplFxModule());         \n    s_modules.push_back(new world::GameLogicObjTemplVehicleModule());    \n    s_modules.push_back(new world::GameLogicObjTemplBFModule());         \n    s_modules.push_back(new world::GameLogicCompModule());               \n    s_modules.push_back(new SpawnSystemModule());                        \n"
+    },
+    {
+      "new": "        modules.push_back(new world::HudCompModule());\n        modules.push_back(new hud::HudConsoleModule());\n        modules.push_back(new hud::ProfileConsoleModule());\n",
+      "old": "        s_modules.push_back(new world::HudCompModule());                 \n        s_modules.push_back(new hud::HudConsoleModule());                \n        s_modules.push_back(new hud::ProfileConsoleModule());            \n"
+    },
+    {
+      "new": "    if (s_editorHud)\n    {\n        modules.push_back(new world::HudCompModule());\n        modules.push_back(new hud::HudConsoleModule());\n    }\n",
+      "old": "    if (s_editorHud)\n    {\n        s_modules.push_back(new world::HudCompModule());\n        s_modules.push_back(new hud::HudConsoleModule());\n    }\n"
+    },
+    {
+      "new": "    for (int i = 0; i < (int)modules.size(); ++i)\n        classManager->registerServer(modules[i]);\n",
+      "old": "    for (size_t i = 0; i < s_modules.size(); ++i)\n        classManager->registerServer(s_modules[i]);\n"
+    },
+    {
+      "new": "    for (int i = 0; i < (int)modules.size(); ++i)\n    {\n        if (!modules[i]->init())\n        {\n            modules[i]->close();\n            classManager->unregisterServer(modules[i]);\n        }\n    }\n",
+      "old": "    for (size_t i = 0; i < s_modules.size(); ++i)\n    {\n        if (!s_modules[i]->init())\n        {\n            s_modules[i]->close();       \n            classManager->unregisterServer(s_modules[i]);\n        }\n    }\n"
+    },
+    {
+      "new": "    for (int i = (int)modules.size() - 1; i >= 0; --i)\n    {\n        if (!modules[i])\n            continue;\n\n        modules[i]->close();\n        modules[i]->release();\n        classManager->unregisterServer(modules[i]);\n        modules[i] = 0;\n    }\n",
+      "old": "    for (int i = (int)s_modules.size() - 1; i >= 0; --i)\n    {\n        if (!s_modules[i])\n            continue;\n\n        s_modules[i]->close();\n        s_modules[i]->release();\n        classManager->unregisterServer(s_modules[i]);\n        s_modules[i] = 0;\n    }\n"
+    },
+    {
+      "new": "    modules.clear();\n",
+      "old": "    s_modules.clear();\n"
+    },
+    {
+      "new": "#include <iostream>\n#include \"BF2EngineSetup.h\"\n",
+      "old": "\n#include \"BF2EngineSetup.h\"\n"
     }
   ],
   "version": 1

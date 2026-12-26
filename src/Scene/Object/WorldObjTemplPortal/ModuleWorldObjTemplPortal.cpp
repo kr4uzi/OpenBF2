@@ -359,7 +359,7 @@ bool ObjTemplPortalModule::close()
 }
 } }
 /* RECON: missing 33:20373 dice::hfe::world::ObjTemplPortalModule::release */
-/* RECON: missing 33:37529 dice::hfe::world::ClassFactory */
+/* RECON: missing 33:37529 dice::hfe::world::ClassFactory::create */
 /* RECON: missing 33:42126 dice::hfe::world::ObjTemplPortalModule::queryInterface */
 /* RECON: missing 33:47224 dice::hfe::world::ObjTemplPortalModule::addRef */
 /* RECON: missing 33:60548 dice::hfe::world::ObjTemplPortalModule::getRef */

@@ -716,7 +716,7 @@ void LPTargetCompTemplate::preCache() const
 }
 
 IObjectTemplate* LPTargetCompTemplate::getTargetObjectTemplate() const
-/* RECON: unverified 33:23690 */ {
+{
     if (!m_targetObjectTemplate)
         m_targetObjectTemplate = objectTemplateManager->getTemplate(m_targetObjectTemplateName);
     return m_targetObjectTemplate;

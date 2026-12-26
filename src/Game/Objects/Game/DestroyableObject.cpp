@@ -128,25 +128,5 @@ bool DestroyableObject::handleCollision(IObject* other, const Vec3& position, co
 }  
 }  
 }  
-/* RECON: missing 33:14958 _ZThn8_N4dice3hfe5world25DestroyableObjectTemplate6addRefEv */
-/* RECON: missing 33:14995 dice::hfe::world::DestroyableObjectTemplate::getRef */
-/* RECON: missing 33:16068 _ZThn356_N4dice3hfe5world25DestroyableObjectTemplate6addRefEv */
-/* RECON: missing 33:25206 dice::hfe::world::DestroyableObjectTemplate::getClassID */
-/* RECON: missing 33:27635 _ZThn356_NK4dice3hfe5world25DestroyableObjectTemplate14queryInterfaceEj */
-/* RECON: missing 33:33702 _ZThn48_N4dice3hfe5world25DestroyableObjectTemplate6getRefEv */
-/* RECON: missing 33:34793 _ZThn48_N4dice3hfe5world25DestroyableObjectTemplate6addRefEv */
-/* RECON: missing 33:39059 _ZThn8_N4dice3hfe5world25DestroyableObjectTemplate6getRefEv */
-/* RECON: missing 33:39931 _ZThn8_N4dice3hfe5world25DestroyableObjectTemplate7releaseEv */
-/* RECON: missing 33:40351 dice::hfe::world::DestroyableObjectTemplate::~DestroyableObjectTemplate */
-/* RECON: missing 33:41263 dice::hfe::world::DestroyableObjectTemplate::addRef */
-/* RECON: missing 33:44158 _ZThn48_N4dice3hfe5world25DestroyableObjectTemplate7releaseEv */
-/* RECON: missing 33:44941 dice::hfe::world::DestroyableObjectTemplate::queryInterface */
-/* RECON: missing 33:47133 _ZThn356_N4dice3hfe5world25DestroyableObjectTemplate7releaseEv */
-/* RECON: missing 33:48659 _ZThn8_N4dice3hfe5world25DestroyableObjectTemplate10makeScriptEPNS0_2io7IStreamE */
-/* RECON: missing 33:50914 dice::hfe::world::DestroyableObjectTemplate::createObject */
-/* RECON: missing 33:53251 _ZThn356_N4dice3hfe5world25DestroyableObjectTemplate6getRefEv */
-/* RECON: missing 33:53480 dice::hfe::world::DestroyableObjectTemplate::~DestroyableObjectTemplate */
-/* RECON: missing 33:54303 dice::hfe::world::DestroyableObjectTemplate::release */
-/* RECON: missing 33:54462 _ZThn8_NK4dice3hfe5world25DestroyableObjectTemplate14queryInterfaceEj */
-/* RECON: missing 33:55530 dice::hfe::world::DestroyableObjectTemplate::queryImplementation */
-/* RECON: missing 33:65077 _ZThn48_NK4dice3hfe5world25DestroyableObjectTemplate14queryInterfaceEj */
+
+/* RECON: second source of this file record */ #include "Game/Objects/DestroyableObjectTemplate.cpp"

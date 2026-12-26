@@ -231,6 +231,10 @@ public:
 class SpringTemplate
 {
 public:
+    float getDamping() const;
+    float getStrength() const;
+    void setDamping(float);
+    void setStrength(float);
     // unresolved layout: only the named fields have matching read and write offsets.
     unsigned char m_unresolved0[412];
     bool m_rotateUV;
@@ -4336,6 +4340,23 @@ public:
         m_argNeedsConversion[0] = std::string(m_argTypes[0]) == "std::string" ? 0 : -1;
     }
     virtual bool isObjectActive() const { return getActiveTemplate(CID_SpringTemplate) != 0; }
+    virtual void* executeObjectMethod()
+    {
+        if (m_argCount == 0)
+        {
+            m_hasReturnValue = true;
+            m_returnValue = reinterpret_cast<SpringTemplate*>(getActiveTemplate(CID_SpringTemplate))->getStrength();
+            return &m_returnValue;
+        }
+        if (m_argCount == 1)
+        {
+            const float argument = *reinterpret_cast<const float*>(m_args[0]);
+            m_hasReturnValue = false;
+            reinterpret_cast<SpringTemplate*>(getActiveTemplate(CID_SpringTemplate))->setStrength(argument);
+            return 0;
+        }
+        return 0;
+    }
 
     virtual std::string getReturnValueAsString() const
     /* RECON: different 33:68206 */ {
@@ -4391,6 +4412,23 @@ public:
         m_argNeedsConversion[0] = std::string(m_argTypes[0]) == "std::string" ? 0 : -1;
     }
     virtual bool isObjectActive() const { return getActiveTemplate(CID_SpringTemplate) != 0; }
+    virtual void* executeObjectMethod()
+    {
+        if (m_argCount == 0)
+        {
+            m_hasReturnValue = true;
+            m_returnValue = reinterpret_cast<SpringTemplate*>(getActiveTemplate(CID_SpringTemplate))->getDamping();
+            return &m_returnValue;
+        }
+        if (m_argCount == 1)
+        {
+            const float argument = *reinterpret_cast<const float*>(m_args[0]);
+            m_hasReturnValue = false;
+            reinterpret_cast<SpringTemplate*>(getActiveTemplate(CID_SpringTemplate))->setDamping(argument);
+            return 0;
+        }
+        return 0;
+    }
 
     virtual std::string getReturnValueAsString() const
     {
@@ -6870,7 +6908,7 @@ bool GameLogicObjTemplVehicleModule::close()
 /* RECON: missing 33:16392 dice::hfe::world::_GLOBAL__N_Game_Objects_Vehicle_ModuleWorldObjTemplVehicle.cppJgxehc::ConsoleClass138::objectHasRange */
 /* RECON: missing 33:16550 dice::hfe::world::_GLOBAL__N_Game_Objects_Vehicle_ModuleWorldObjTemplVehicle.cppJgxehc::ConsoleClass204::~ConsoleClass204 */
 /* RECON: missing 33:16736 dice::hfe::world::_GLOBAL__N_Game_Objects_Vehicle_ModuleWorldObjTemplVehicle.cppJgxehc::ConsoleClass139::executeObjectMethod */
-/* RECON: missing 33:17280 dice::hfe::world::ClassFactory */
+/* RECON: missing 33:17280 dice::hfe::world::ClassFactory::create */
 /* RECON: missing 33:17724 dice::hfe::world::_GLOBAL__N_Game_Objects_Vehicle_ModuleWorldObjTemplVehicle.cppJgxehc::ConsoleClass181::isObjectActive */
 /* RECON: missing 33:17773 dice::hfe::world::_GLOBAL__N_Game_Objects_Vehicle_ModuleWorldObjTemplVehicle.cppJgxehc::ConsoleClass192::getObjectRange */
 /* RECON: missing 33:18185 dice::hfe::world::_GLOBAL__N_Game_Objects_Vehicle_ModuleWorldObjTemplVehicle.cppJgxehc::ConsoleClass130::executeObjectMethod */
@@ -6890,7 +6928,7 @@ bool GameLogicObjTemplVehicleModule::close()
 /* RECON: missing 33:21970 dice::hfe::world::_GLOBAL__N_Game_Objects_Vehicle_ModuleWorldObjTemplVehicle.cppJgxehc::ConsoleClass192::isObjectActive */
 /* RECON: missing 33:22056 dice::hfe::world::_GLOBAL__N_Game_Objects_Vehicle_ModuleWorldObjTemplVehicle.cppJgxehc::ConsoleClass115::executeObjectMethod */
 /* RECON: missing 33:22187 dice::hfe::world::_GLOBAL__N_Game_Objects_Vehicle_ModuleWorldObjTemplVehicle.cppJgxehc::ConsoleClass117::executeObjectMethod */
-/* RECON: missing 33:23134 dice::hfe::world::ClassFactory */
+/* RECON: missing 33:23134 dice::hfe::world::ClassFactory::create */
 /* RECON: missing 33:23345 dice::hfe::world::GameLogicObjTemplVehicleModule::queryInterface */
 /* RECON: missing 33:23541 dice::hfe::world::_GLOBAL__N_Game_Objects_Vehicle_ModuleWorldObjTemplVehicle.cppJgxehc::ConsoleClass138::~ConsoleClass138 */
 /* RECON: missing 33:23719 dice::hfe::world::_GLOBAL__N_Game_Objects_Vehicle_ModuleWorldObjTemplVehicle.cppJgxehc::ConsoleClass57::executeObjectMethod */
@@ -6927,7 +6965,7 @@ bool GameLogicObjTemplVehicleModule::close()
 /* RECON: missing 33:31875 dice::hfe::world::_GLOBAL__N_Game_Objects_Vehicle_ModuleWorldObjTemplVehicle.cppJgxehc::ConsoleClass173::setArgFromString */
 /* RECON: missing 33:32379 dice::hfe::world::_GLOBAL__N_Game_Objects_Vehicle_ModuleWorldObjTemplVehicle.cppJgxehc::ConsoleClass72::executeObjectMethod */
 /* RECON: missing 33:32570 dice::hfe::world::_GLOBAL__N_Game_Objects_Vehicle_ModuleWorldObjTemplVehicle.cppJgxehc::ConsoleClass80::executeObjectMethod */
-/* RECON: missing 33:32582 dice::hfe::world::ClassFactory */
+/* RECON: missing 33:32582 dice::hfe::world::ClassFactory::create */
 /* RECON: missing 33:34022 dice::hfe::world::_GLOBAL__N_Game_Objects_Vehicle_ModuleWorldObjTemplVehicle.cppJgxehc::ConsoleClass69::getReturnValueAsString */
 /* RECON: missing 33:34210 dice::hfe::world::_GLOBAL__N_Game_Objects_Vehicle_ModuleWorldObjTemplVehicle.cppJgxehc::ConsoleClass69::executeObjectMethod */
 /* RECON: missing 33:34993 dice::hfe::world::_GLOBAL__N_Game_Objects_Vehicle_ModuleWorldObjTemplVehicle.cppJgxehc::ConsoleClass192::getReturnValueAsString */
@@ -6935,9 +6973,8 @@ bool GameLogicObjTemplVehicleModule::close()
 /* RECON: missing 33:35208 dice::hfe::world::_GLOBAL__N_Game_Objects_Vehicle_ModuleWorldObjTemplVehicle.cppJgxehc::ConsoleClass60::executeObjectMethod */
 /* RECON: missing 33:35447 dice::hfe::world::_GLOBAL__N_Game_Objects_Vehicle_ModuleWorldObjTemplVehicle.cppJgxehc::ConsoleClass181::executeObjectMethod */
 /* RECON: missing 33:35558 dice::hfe::world::_GLOBAL__N_Game_Objects_Vehicle_ModuleWorldObjTemplVehicle.cppJgxehc::ConsoleClass202::executeObjectMethod */
-/* RECON: missing 33:35563 dice::hfe::world::ClassFactory */
+/* RECON: missing 33:35563 dice::hfe::world::ClassFactory::create */
 /* RECON: missing 33:35746 dice::hfe::world::_GLOBAL__N_Game_Objects_Vehicle_ModuleWorldObjTemplVehicle.cppJgxehc::ConsoleClass69::setArgFromString */
-/* RECON: missing 33:36030 dice::hfe::world::_GLOBAL__N_Game_Objects_Vehicle_ModuleWorldObjTemplVehicle.cppJgxehc::ConsoleClass141::executeObjectMethod */
 /* RECON: missing 33:36435 dice::hfe::world::_GLOBAL__N_Game_Objects_Vehicle_ModuleWorldObjTemplVehicle.cppJgxehc::ConsoleClass197::executeObjectMethod */
 /* RECON: missing 33:36955 dice::hfe::world::_GLOBAL__N_Game_Objects_Vehicle_ModuleWorldObjTemplVehicle.cppJgxehc::ConsoleClass202::getReturnValueAsString */
 /* RECON: missing 33:37520 dice::hfe::world::_GLOBAL__N_Game_Objects_Vehicle_ModuleWorldObjTemplVehicle.cppJgxehc::ConsoleClass139::~ConsoleClass139 */
@@ -7002,7 +7039,7 @@ bool GameLogicObjTemplVehicleModule::close()
 /* RECON: missing 33:62348 dice::hfe::world::_GLOBAL__N_Game_Objects_Vehicle_ModuleWorldObjTemplVehicle.cppJgxehc::ConsoleClass192::setArgFromString */
 /* RECON: missing 33:62430 dice::hfe::world::_GLOBAL__N_Game_Objects_Vehicle_ModuleWorldObjTemplVehicle.cppJgxehc::ConsoleClass121::executeObjectMethod */
 /* RECON: missing 33:62887 dice::hfe::world::_GLOBAL__N_Game_Objects_Vehicle_ModuleWorldObjTemplVehicle.cppJgxehc::ConsoleClass138::checkObjectRange */
-/* RECON: missing 33:62891 dice::hfe::world::ClassFactory */
+/* RECON: missing 33:62891 dice::hfe::world::ClassFactory::create */
 /* RECON: missing 33:62914 dice::hfe::world::_GLOBAL__N_Game_Objects_Vehicle_ModuleWorldObjTemplVehicle.cppJgxehc::ConsoleClass70::getObjectRangeAsString */
 /* RECON: missing 33:63559 dice::hfe::world::_GLOBAL__N_Game_Objects_Vehicle_ModuleWorldObjTemplVehicle.cppJgxehc::ConsoleClass173::checkObjectRange */
 /* RECON: missing 33:64274 dice::hfe::world::_GLOBAL__N_Game_Objects_Vehicle_ModuleWorldObjTemplVehicle.cppJgxehc::ConsoleClass181::setArgFromString */
@@ -7014,12 +7051,11 @@ bool GameLogicObjTemplVehicleModule::close()
 /* RECON: missing 33:65477 dice::hfe::world::_GLOBAL__N_Game_Objects_Vehicle_ModuleWorldObjTemplVehicle.cppJgxehc::ConsoleClass103::checkObjectRange */
 /* RECON: missing 33:66901 dice::hfe::world::GameLogicObjTemplVehicleModule::addRef */
 /* RECON: missing 33:67036 dice::hfe::world::_GLOBAL__N_Game_Objects_Vehicle_ModuleWorldObjTemplVehicle.cppJgxehc::ConsoleClass102::~ConsoleClass102 */
-/* RECON: missing 33:67131 dice::hfe::world::ClassFactory */
+/* RECON: missing 33:67131 dice::hfe::world::ClassFactory::create */
 /* RECON: missing 33:67244 dice::hfe::world::_GLOBAL__N_Game_Objects_Vehicle_ModuleWorldObjTemplVehicle.cppJgxehc::ConsoleClass102::getObjectRange */
-/* RECON: missing 33:67498 dice::hfe::world::_GLOBAL__N_Game_Objects_Vehicle_ModuleWorldObjTemplVehicle.cppJgxehc::ConsoleClass140::executeObjectMethod */
 /* RECON: missing 33:67550 dice::hfe::world::_GLOBAL__N_Game_Objects_Vehicle_ModuleWorldObjTemplVehicle.cppJgxehc::ConsoleClass69::isObjectActive */
 /* RECON: missing 33:67582 dice::hfe::world::_GLOBAL__N_Game_Objects_Vehicle_ModuleWorldObjTemplVehicle.cppJgxehc::ConsoleClass181::getReturnValueAsString */
 /* RECON: missing 33:67585 dice::hfe::world::_GLOBAL__N_Game_Objects_Vehicle_ModuleWorldObjTemplVehicle.cppJgxehc::ConsoleClass69::~ConsoleClass69 */
 /* RECON: missing 33:67833 dice::hfe::world::_GLOBAL__N_Game_Objects_Vehicle_ModuleWorldObjTemplVehicle.cppJgxehc::ConsoleClass202::getObjectRange */
-/* RECON: missing 33:68230 dice::hfe::world::ClassFactory */
+/* RECON: missing 33:68230 dice::hfe::world::ClassFactory::create */
 /* RECON: missing 33:68311 dice::hfe::world::_GLOBAL__N_Game_Objects_Vehicle_ModuleWorldObjTemplVehicle.cppJgxehc::ConsoleClass202::objectHasRange */

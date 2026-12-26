@@ -100,7 +100,7 @@ public:
      
     int   getTypes() const;                           
     float getRadius() const;                          
-    bool  isInArea(const Vec3& point) const;          
+    bool  isInArea(dice::hfe::Vec3 const& point);          
     bool  isValid();                                  
     bool  tryRandomTrigger(float chance);             
 

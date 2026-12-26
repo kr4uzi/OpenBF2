@@ -19,6 +19,15 @@ public:
 #if !DEDICATED
     RadioMessageEvent(int channel, int type, unsigned char messageId,
                       unsigned char senderId, unsigned char team, unsigned char flags);
+#else
+    RadioMessageEvent(int channel, int type, unsigned char messageId,
+                      unsigned char senderId, unsigned char team, unsigned char flags)
+        : m_messageId(messageId)
+        , m_senderId(senderId)
+        , m_team(team)
+        , m_field0F(flags)
+        , m_channel(channel)
+        , m_type(type) /* RECON: unverified */ {}
 #endif
     virtual ~RadioMessageEvent() /* RECON: different 33:40536 33:45949 */ {}
 

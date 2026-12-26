@@ -1,4 +1,4 @@
-/* RECON: partial */ #line 1 "Game/Objects/GameLogicComp/IArmorGLComp.h"
+#line 1 "Game/Objects/GameLogicComp/IArmorGLComp.h"
  
  
  
@@ -120,7 +120,7 @@ public:
                                                                              
 
      
-    virtual ~IArmorGLComp() /* RECON: unverified */ {}
+    
 };
 
 }  

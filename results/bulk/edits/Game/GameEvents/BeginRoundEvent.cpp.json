@@ -1,0 +1,9 @@
+{
+  "edits": [
+    {
+      "new": "#include <iostream>\n#line 1\n#include \"BeginRoundEvent.h\"\n",
+      "old": "#include \"BeginRoundEvent.h\"\n"
+    }
+  ],
+  "version": 1
+}

@@ -1,4 +1,6 @@
 /* RECON: partial 33:4292 */ #line 1 "AI/AIInterface/BFKnowledge/AIObjectMobile.cpp"
+#include <iostream>
+#line 1
 #include "AIObjectMobile.h"
 
 #include <cmath>
@@ -46,6 +48,13 @@ AIObjectMobile::AIObjectMobile(IAIObject* object, AITemplateMobile* aiTemplate)
  
  
  
+void AIObjectMobile::init()
+/* RECON: different 33:45412 */ {
+    m_physicsNode = static_cast<world::IPhysicsNode*>(
+        world::object_detail::LayoutAccess::physicsNode(m_worldObject));            
+    informationCourier()->updateCurrentPolygon(m_object);                            
+}
+
 AIObjectMobile::~AIObjectMobile()
 /* RECON: different 33:18733 33:38324 33:43330 */ {
     if (m_worldObject->queryComponent(world::IID_IPortalPassing, world::IID_IPortalPassing))    
@@ -59,11 +68,6 @@ AIObjectMobile::~AIObjectMobile()
     delete m_portalCallback;
 }
 
-int AIObjectMobile::getId() const
-{
-    return AIOFMobile;
-}
-
 void AIObjectMobile::createInformationPlugIn(unsigned int handle, bool real)
 /* RECON: different 33:54268 */ {
     static_cast<IInformationFactory*>(BFSingletonServer::m_iInformationFactory)
@@ -71,30 +75,97 @@ void AIObjectMobile::createInformationPlugIn(unsigned int handle, bool real)
 }
 
  
-void AIObjectMobile::init()
-/* RECON: different 33:45412 */ {
-    m_physicsNode = static_cast<world::IPhysicsNode*>(
-        world::object_detail::LayoutAccess::physicsNode(m_worldObject));            
-    informationCourier()->updateCurrentPolygon(m_object);                            
+IAIObject* AIObjectMobile::getSector() const
+/* RECON: different 33:44546 */ {
+    world::IPortalPassing* const passing = static_cast<world::IPortalPassing*>(
+        m_worldObject->queryComponent(world::IID_IPortalPassing, world::IID_IPortalPassing));
+    IAIObject* result = 0;
+    if (passing)
+    {
+        world::IObject* const sector = passing->getSector();
+        if (sector)
+            result = static_cast<IAIObject*>(sector->getAIComponent());
+    }
+    return result;
 }
 
  
-void AIObjectMobile::update()
+int AIObjectMobile::getLastPassedPortal() const
 {
+    return m_lastPassedPortal;
 }
 
  
-const Vec3& AIObjectMobile::getSpeed()
-{
-    return m_physicsNode->getLinearIntegrationVelocity();
-}
-
 const Vec3& AIObjectMobile::getRotationalSpeed()
 {
     return m_physicsNode->getRotationalSpeed();
 }
 
+float AIObjectMobile::getSoundSphereRadius() const
+{
+    const Vec3& velocity = m_physicsNode->getPositionalSpeed();                      
+    float speed = std::sqrt(velocity.x * velocity.x + velocity.y * velocity.y +
+                            velocity.z * velocity.z);
+    float maxSpeed = m_template->m_maxSpeed;
+    if (speed >= maxSpeed)
+        return m_template->m_soundSphereRadius2;
+    float ratio = speed / maxSpeed;
+    return (1.0f - ratio) * m_template->m_soundSphereRadius1 +
+           ratio * m_template->m_soundSphereRadius2;
+}
+
  
+float AIObjectMobile::getSoundSphereRadiusMax() const
+{
+    return m_template->m_soundSphereRadius2;
+}
+
+ 
+float AIObjectMobile::getSoundSphereRadiusMin() const
+{
+    return m_template->m_soundSphereRadius1;
+}
+
+float AIObjectMobile::getHearingProbabilityMax() const
+{
+    return m_template->m_hearingProbability2;
+}
+
+float AIObjectMobile::getHearingProbabilityMin() const
+{
+    return m_template->m_hearingProbability1;
+}
+
+ 
+ 
+void AIObjectMobile::positionChanged()
+/* RECON: different 33:27211 */ {
+    informationCourier()->updateCurrentPolygon(m_object);                            
+}
+
+const Vec3& AIObjectMobile::getSpeed()
+{
+    return m_physicsNode->getLinearIntegrationVelocity();
+}
+
+float AIObjectMobile::getSprintStamina() const
+{
+    IBase* const soldier = static_cast<IBase*>(
+        m_object->getObject()->queryInterface(world::IID_ISoldier));
+    if (soldier)
+    {
+        world::IPlayerControlObject* const pco = static_cast<world::IPlayerControlObject*>(
+            soldier->queryInterface(world::IID_IPlayerControlObject));
+        if (pco)
+            return pco->getSprintStamina();                                          
+    }
+    return 0.0f;
+}
+static int stub_16(int*) /* RECON: stub 33:4298 */ { int a[40]; a[0] = 0; stub_16(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_16(a); } return x+y+z; }
+void AIObjectMobile::update()
+{
+}
+
 float AIObjectMobile::getSpeedMagnitude()
 {
     const Vec3& speed = getSpeed();                                                  
@@ -102,6 +173,11 @@ float AIObjectMobile::getSpeedMagnitude()
 }
 
  
+int AIObjectMobile::getId() const
+{
+    return AIOFMobile;
+}
+
 int AIObjectMobile::getVehicleNumber() const
 {
     return m_template->m_vehicleNumber;
@@ -124,6 +200,8 @@ float AIObjectMobile::getDrag() const
     return m_template->m_drag;
 }
 
+ 
+ 
 float AIObjectMobile::getCoverSearchRadius() const
 {
     return m_template->m_coverSearchRadius;
@@ -134,98 +212,22 @@ float AIObjectMobile::getLodHeight() const
     return m_template->m_lodHeight;
 }
 
+ 
 float AIObjectMobile::getAvoidCollisionLookAhead() const
 {
     return m_template->m_avoidCollisionLookAhead;
 }
 
+ 
+ 
 bool AIObjectMobile::isTurnable() const
 {
     return m_template->m_isTurnable;
 }
 
  
-float AIObjectMobile::getSoundSphereRadiusMax() const
-{
-    return m_template->m_soundSphereRadius2;
-}
-
-float AIObjectMobile::getSoundSphereRadiusMin() const
-{
-    return m_template->m_soundSphereRadius1;
-}
-
-float AIObjectMobile::getHearingProbabilityMax() const
-{
-    return m_template->m_hearingProbability2;
-}
-
-float AIObjectMobile::getHearingProbabilityMin() const
-{
-    return m_template->m_hearingProbability1;
-}
-
- 
- 
-float AIObjectMobile::getSoundSphereRadius() const
-{
-    const Vec3& velocity = m_physicsNode->getPositionalSpeed();                      
-    float speed = std::sqrt(velocity.x * velocity.x + velocity.y * velocity.y +
-                            velocity.z * velocity.z);
-    float maxSpeed = m_template->m_maxSpeed;
-    if (speed >= maxSpeed)
-        return m_template->m_soundSphereRadius2;
-    float ratio = speed / maxSpeed;
-    return (1.0f - ratio) * m_template->m_soundSphereRadius1 +
-           ratio * m_template->m_soundSphereRadius2;
-}
-
- 
- 
-IAIObject* AIObjectMobile::getSector() const
-/* RECON: different 33:44546 */ {
-    world::IPortalPassing* const passing = static_cast<world::IPortalPassing*>(
-        m_worldObject->queryComponent(world::IID_IPortalPassing, world::IID_IPortalPassing));
-    IAIObject* result = 0;
-    if (passing)
-    {
-        world::IObject* const sector = passing->getSector();
-        if (sector)
-            result = static_cast<IAIObject*>(sector->getAIComponent());
-    }
-    return result;
-}
-
-int AIObjectMobile::getLastPassedPortal() const
-{
-    return m_lastPassedPortal;
-}
-
- 
-void AIObjectMobile::positionChanged()
-/* RECON: different 33:27211 */ {
-    informationCourier()->updateCurrentPolygon(m_object);                            
-}
-
- 
- 
-float AIObjectMobile::getSprintStamina() const
-{
-    IBase* const soldier = static_cast<IBase*>(
-        m_object->getObject()->queryInterface(world::IID_ISoldier));
-    if (soldier)
-    {
-        world::IPlayerControlObject* const pco = static_cast<world::IPlayerControlObject*>(
-            soldier->queryInterface(world::IID_IPlayerControlObject));
-        if (pco)
-            return pco->getSprintStamina();                                          
-    }
-    return 0.0f;
-}
-
- 
 void AIObjectMobile::PortalEventCallback::handleEvent(world::PortalEvent* event)
-/* RECON: different 33:21449 */ {
+{
     if (event->getType() == world::PORTAL_EVENT_ENTER_SECTOR)
         m_owner->m_lastPassedPortal = static_cast<int>(event->getPortalId());
     else if (event->getType() == world::PORTAL_EVENT_LEAVE_SECTOR)

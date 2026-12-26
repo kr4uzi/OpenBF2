@@ -411,7 +411,7 @@ int VoiceMessages::playSoldierVO(int team, int message, int voice, const Vec3& l
 }
 
 int VoiceMessages::playHelpMessage(const std::string& key)
-/* RECON: unverified 33:32141 */ {
+{
     const __typeof__(m_helpMessages.find(getLowerCase(key))) message = m_helpMessages.find(getLowerCase(key));
     if (message == m_helpMessages.end())
         return -1;

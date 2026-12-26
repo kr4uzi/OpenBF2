@@ -7,6 +7,18 @@
     {
       "new": "    const float v = value, low = range.x, high = range.y;\n    if (high > low)\n    {\n        if (v >= high)\n            return 1.0f;\n        if (low > v)\n            return 0.0f;\n        return clampUnit((v - low) / (high - low));\n    }\n    if (v >= low)\n        return 0.0f;\n    if (high > v)\n        return 1.0f;\n    return 1.0f - clampUnit((v - high) / (low - high));\n",
       "old": "    const float v=(value),low=(range.x),high=(range.y);\n    const auto clamp=[](float ramp) {\n        if (((ramp)<((0)))) return (0);\n        if (((ramp)>((1)))) return (1);\n        return ramp;\n    };\n    if (((high)>(low)))\n    {\n        if (((v)>=(high))) return (1);\n        if (((low)>(v))) return (0);\n        return clamp(((((v)-(low)))/(((high)-(low)))));\n    }\n    if (((v)>=(low))) return (0);\n    if (((high)>(v))) return (1);\n    return (((1))-(clamp(((((v)-(high)))/(((low)-(high)))))));\n"
+    },
+    {
+      "new": "    for (unsigned int p = 0; p < 6; ++p)\n    {\n        for (unsigned int a = 0; a < 6; ++a)\n        {\n            m_property[p][a].x = 0.0f;\n            m_property[p][a].y = 0.0f;\n        }\n        m_used[p] = 0;\n    }\n    m_range[EP_AlphaIntensity].x = 1.0f;\n    m_range[EP_AlphaIntensity].y = 1.0f;\n    m_range[EP_AgeScaleFactor].x = 1.0f;\n    m_range[EP_AgeScaleFactor].y = 1.0f;\n    m_range[EP_EmitScaleFactor].x = 1.0f;\n    m_range[EP_EmitScaleFactor].y = 1.0f;\n    m_range[EP_EmitSpeedScale].x = 1.0f;\n    m_range[EP_EmitSpeedScale].y = 1.0f;\n    m_range[EP_StartAge].x = 0.0f;\n    m_range[EP_StartAge].y = 0.0f;\n    m_range[EP_SoundIntensity].x = 1.0f;\n    m_range[EP_SoundIntensity].y = 1.0f;\n",
+      "old": "    for (int p = 0; p < 6; ++p)\n    {\n        m_range[p].x = 1.0f;\n        m_range[p].y = 1.0f;\n        for (int a = 0; a < 6; ++a)\n        {\n            m_property[p][a].x = 0.0f;\n            m_property[p][a].y = 0.0f;\n        }\n        m_used[p] = 0;\n    }\n    m_range[EP_StartAge].x = 0.0f;\n    m_range[EP_StartAge].y = 0.0f;\n"
+    },
+    {
+      "new": "static inline float clampRange(float value, float low, float high)\n{\n    if (value < low)\n        return low;\n    if (value > high)\n        return high;\n    return value;\n}\n",
+      "old": "static inline float clampUnit(float ramp)\n{\n    if (ramp < 0.0f)\n        return 0.0f;\n    if (ramp > 1.0f)\n        return 1.0f;\n    return ramp;\n}\n"
+    },
+    {
+      "new": "        return clampRange((v - low) / (high - low), 0.0f, 1.0f);\n    }\n    if (v >= low)\n        return 0.0f;\n    if (high > v)\n        return 1.0f;\n    return 1.0f - clampRange((v - high) / (low - high), 0.0f, 1.0f);\n",
+      "old": "        return clampUnit((v - low) / (high - low));\n    }\n    if (v >= low)\n        return 0.0f;\n    if (high > v)\n        return 1.0f;\n    return 1.0f - clampUnit((v - high) / (low - high));\n"
     }
   ],
   "version": 1

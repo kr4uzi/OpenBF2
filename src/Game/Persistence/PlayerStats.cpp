@@ -2,7 +2,7 @@
  
  
  
-
+#include <iostream>
 #include "PlayerStats.h"
 #include "../../Core/Ids.h"
 #include "../../Core/StringUtil.h"

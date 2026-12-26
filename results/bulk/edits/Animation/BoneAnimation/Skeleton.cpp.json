@@ -39,6 +39,22 @@
     {
       "new": "            accPosition=bone_tick_arithmetic::blend(hfe::Vec3(bx,by,bz),accPosition,runningWeight);\n",
       "old": "            accPosition=bone_tick_arithmetic::blend({bx,by,bz},accPosition,runningWeight);\n"
+    },
+    {
+      "new": "}  \n}  \nnamespace dice { namespace anim { Skeleton::BoneTemplate::~BoneTemplate() /* RECON: placeholder */ { } } }\n",
+      "old": "}  \n}  \n"
+    },
+    {
+      "new": "namespace dice { namespace anim { Skeleton::BoneTemplate::~BoneTemplate() { } } }\n",
+      "old": "namespace dice { namespace anim { Skeleton::BoneTemplate::~BoneTemplate() /* RECON: placeholder */ { } } }\n"
+    },
+    {
+      "new": "{\n",
+      "old": "    , m_depth(0)\n    , m_float18(1.0f)\n    , m_float1C(-1.0f)\n{\n"
+    },
+    {
+      "new": "    m_collisionOffset.z = 0.0f;\n    m_float18 = 1.0f;\n    m_float1C = -1.0f;\n",
+      "old": "    m_collisionOffset.z = 0.0f;\n"
     }
   ],
   "version": 1

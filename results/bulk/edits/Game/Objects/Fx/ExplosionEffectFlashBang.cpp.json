@@ -3,6 +3,10 @@
     {
       "new": "    Vec3 hitPoint(0,0,0), hitNormal(0,0,0);\n",
       "old": "    Vec3 hitPoint(0,0,0), hitNormal = {0,0,0};\n"
+    },
+    {
+      "new": "#include <iostream>\n#include \"ExplosionEffectFlashBang.h\"\n",
+      "old": " \n#include \"ExplosionEffectFlashBang.h\"\n"
     }
   ],
   "version": 1

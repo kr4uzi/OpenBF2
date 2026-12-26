@@ -17,7 +17,7 @@ public:
      
     LeaveSquadEvent(int team, int playerId, int squadId, bool clearInvite);
     LeaveSquadEvent() : m_clearInvite(false) /* RECON: unverified */ {}               
-    virtual ~LeaveSquadEvent() /* RECON: unverified */ {}
+    virtual ~LeaveSquadEvent() /* RECON: different 33:16236 33:65121 */ {}
 
     virtual int  getType() const;                             
     virtual void executeClient();                             

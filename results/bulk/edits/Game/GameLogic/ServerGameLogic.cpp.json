@@ -67,6 +67,94 @@
     {
       "new": "}  \n}  \nstatic int stub_end(int*) /* RECON: stub 33:881 */ { int a[40]; stub_end(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_end(a); } return x+y+z; }\n",
       "old": "}  \n}  \n"
+    },
+    {
+      "new": "static int stub_6(int*) /* RECON: stub 33:45991 */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; a[3] = 0; stub_6(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_6(a); } return x+y+z; }  \nvoid ServerGameLogic::moveLocalHumanPlayerToPoint(const Vec3& position)\n",
+      "old": " \nvoid ServerGameLogic::moveLocalHumanPlayerToPoint(const Vec3& position)\n"
+    },
+    {
+      "new": "    return PyInt_FromLong(settings->boolGet(key, false) != 0);\n",
+      "old": "    const bool fallback = false;\n    return PyInt_FromLong(settings->boolGet(key, fallback) != 0);\n"
+    },
+    {
+      "new": "        world::artilleryManager->reset();\n    if (world::CommanderToolsManager::m_instance)",
+      "old": "        world::artilleryManager->reset();\n    if (world::commanderToolsManager)"
+    },
+    {
+      "new": "        world::CommanderToolsManager::m_instance->reset();",
+      "old": "        world::commanderToolsManager->reset();"
+    },
+    {
+      "new": "        world::artilleryManager->update(deltaTime);\n    if (world::CommanderToolsManager::m_instance)",
+      "old": "        world::artilleryManager->update(deltaTime);\n    if (world::commanderToolsManager)"
+    },
+    {
+      "new": "        world::CommanderToolsManager::m_instance->update(deltaTime);",
+      "old": "        world::commanderToolsManager->update(deltaTime);"
+    },
+    {
+      "new": "{\n    if (world::CommanderToolsManager::m_instance)",
+      "old": "{\n    if (world::commanderToolsManager)"
+    },
+    {
+      "new": "        delete world::CommanderToolsManager::m_instance;",
+      "old": "        delete world::commanderToolsManager;"
+    },
+    {
+      "new": "    m_preGame = false;                                                          \n    std::map<unsigned int, world::IObject*>::iterator it;\n    for (it = m_controlPointMap.begin(); it != m_controlPointMap.end(); ++it)\n        static_cast<world::ControlPoint*>(it->second)->reset();                 \n    for (it = m_supplyDepotMap.begin(); it != m_supplyDepotMap.end(); ++it)\n        static_cast<world::SupplyDepot*>(it->second)->reset();                  \n    for (it = m_objectSpawnerMap.begin(); it != m_objectSpawnerMap.end(); ++it)\n        static_cast<world::ObjectSpawner*>(it->second)->reset();\n",
+      "old": "    m_preGame = false;                                                          \n    for (std::map<unsigned int, world::IObject*>::iterator it = m_controlPointMap.begin();\n         it != m_controlPointMap.end(); ++it)\n        static_cast<world::ControlPoint*>(it->second)->reset();                 \n    for (std::map<unsigned int, world::IObject*>::iterator it = m_supplyDepotMap.begin();\n         it != m_supplyDepotMap.end(); ++it)\n         \n        static_cast<world::SupplyDepot*>(it->second)->reset();                  \n    for (std::map<unsigned int, world::IObject*>::iterator it = m_objectSpawnerMap.begin();\n         it != m_objectSpawnerMap.end(); ++it)\n        static_cast<world::ObjectSpawner*>(it->second)->reset();\n"
+    },
+    {
+      "new": "    if (container->getItemContainerType() ==\n        static_cast<world::IItemObject*>(kit->queryInterface(world::IID_IItemObject))->getItemType())\n",
+      "old": "    world::IItemObject* const kitItem =\n        static_cast<world::IItemObject*>(kit->queryInterface(world::IID_IItemObject));    \n    if (container->getItemContainerType() == kitItem->getItemType())         \n"
+    },
+    {
+      "new": "    int group;\n    if (py_arg<int>(args, 0, group))\n",
+      "old": "    int group = 0;\n    if (py_arg<int>(args, 0, group))\n"
+    },
+    {
+      "new": "    int i = 0;\n    for (std::vector<world::IObject*>::const_iterator it = controlPoints.begin();\n         it != controlPoints.end(); ++it, ++i)\n        PyTuple_SET_ITEM(result, i, wrapObject(*it));\n    return result;\n",
+      "old": "    for (std::vector<world::IObject*>::const_iterator it = controlPoints.begin();\n         it != controlPoints.end(); ++it)\n        PyTuple_SET_ITEM(result, static_cast<int>(it - controlPoints.begin()), wrapObject(*it));\n    return result;\n"
+    },
+    {
+      "new": "    for (it = m_objectSpawnerMap.begin(); it != m_objectSpawnerMap.end(); ++it)\n        static_cast<world::SupplyDepot*>(it->second)->reset();                  \n    for (it = m_playerControlObjectMap.begin(); it != m_playerControlObjectMap.end(); ++it)\n        static_cast<world::ObjectSpawner*>(it->second)->reset();\n",
+      "old": "    for (it = m_supplyDepotMap.begin(); it != m_supplyDepotMap.end(); ++it)\n        static_cast<world::SupplyDepot*>(it->second)->reset();                  \n    for (it = m_objectSpawnerMap.begin(); it != m_objectSpawnerMap.end(); ++it)\n        static_cast<world::ObjectSpawner*>(it->second)->reset();\n"
+    },
+    {
+      "new": "    world::IItemObject* item = 0;\n    world::IObject* const kit = findKitObject(soldier->getAbsolutePosition(), radius);    \n    if (kit)\n        item = static_cast<world::IItemObject*>(kit->queryInterface(world::IID_IItemObject));\n    if (!item)\n",
+      "old": "    world::IObject* const kit = findKitObject(soldier->getAbsolutePosition(), radius);    \n    world::IItemObject* const item =\n        kit ? static_cast<world::IItemObject*>(kit->queryInterface(world::IID_IItemObject)) : 0;\n    if (!item)\n"
+    },
+    {
+      "new": "static inline world::IScoreManager* scoreBoard()\n{\n    return static_cast<world::IScoreManager*>(world::scoreManager);\n}\n\nvoid ServerGameLogic::uPlayingWinner()\n{\n    if ((scoreBoard()->getTeamScore(1)->m_tickets > 0\n         || scoreBoard()->getTeamScore(2)->m_tickets > 0)\n        && scoreBoard()->getTeamScore(1)->m_tickets > 0)\n    {\n        scoreBoard()->getTeamScore(2);\n    }\n    const int first = scoreBoard()->getTeamScore(1)->m_tickets;\n    const int second = scoreBoard()->getTeamScore(2)->m_tickets;\n    int winner;\n",
+      "old": "void ServerGameLogic::uPlayingWinner()\n{\n    world::IScoreManager* const scores = static_cast<world::IScoreManager*>(world::scoreManager);\n    if ((scores->getTeamScore(1)->m_tickets > 0\n         || scores->getTeamScore(2)->m_tickets > 0)\n        && scores->getTeamScore(1)->m_tickets > 0)\n    {\n        scores->getTeamScore(2);\n    }\n    const int first = scores->getTeamScore(1)->m_tickets;\n    const int second = scores->getTeamScore(2)->m_tickets;\n    unsigned char winner;\n"
+    },
+    {
+      "new": "    scoreBoard()->setWinner(winner);\n    setGameStatus(static_cast<GameStatus>(2), false, 0.0f);\n    if (static_cast<unsigned char>(scoreBoard()->getWinner()))\n        scoreBoard()->setVictoryType(3);\n    else\n        scoreBoard()->setVictoryType(0);\n",
+      "old": "    scores->setWinner(winner);\n    setGameStatus(static_cast<GameStatus>(2), false, 0.0f);\n    if (static_cast<unsigned char>(scores->getWinner()))\n        scores->setVictoryType(3);\n    else\n        scores->setVictoryType(0);\n"
+    },
+    {
+      "new": "    setGameStatus(GameStatus_Playing, false, 0.0f);\n    const std::list<world::IPlayer*>& players = world::playerManager->getPlayers();    \n    const int spawnDelayTicks = static_cast<int>(30.0f * m_startDelay);\n    for (std::list<world::IPlayer*>::const_iterator it = players.begin(); it != players.end(); ++it)\n    {\n        resetPlayerFreeCameraPosition(*it);                                  \n        (*it)->setSpawnAtTick(WorldPref::getTickCount() + spawnDelayTicks);\n    }\n",
+      "old": "    setGameStatus(GameStatus_Playing, false, 0.0f);\n    const float spawnDelayTicks = 30.0f * m_startDelay;                         \n    const std::list<world::IPlayer*>& players = world::playerManager->getPlayers();    \n    for (std::list<world::IPlayer*>::const_iterator it = players.begin(); it != players.end(); ++it)\n    {\n        world::IPlayer* player = *it;\n        resetPlayerFreeCameraPosition(player);                                  \n        const int tick = WorldPref::getTickCount();\n        player->setSpawnAtTick(static_cast<unsigned int>(spawnDelayTicks + static_cast<float>(tick)));    \n    }\n"
+    },
+    {
+      "new": "    int status;\n    if (m_gameStatus == 4)\n        status = m_statusBeforePause;\n    else\n    {\n        m_statusBeforePause = m_gameStatus;\n        status = 4;\n    }\n    setGameStatus(static_cast<GameStatus>(status), true, 0.0f);\n",
+      "old": "    if (m_gameStatus == 4)\n        ServerGameLogic::setGameStatus(static_cast<GameStatus>(m_statusBeforePause), true, 0.0f);\n    else\n    {\n        m_statusBeforePause = m_gameStatus;\n        ServerGameLogic::setGameStatus(static_cast<GameStatus>(4), true, 0.0f);\n    }\n"
+    },
+    {
+      "new": "    std::map<int, int>::iterator it = m_ticketLimits[teamIndex].begin();\n    while (it != m_ticketLimits[teamIndex].end())\n    {\n        if (tickets <= it->second && it->second < m_previousTicketCount[teamIndex])\n            return -it->first;\n\n        std::map<int, int>::iterator positive = it;\n        if (tickets <= positive->second && positive->second < m_previousTicketCount[teamIndex])\n            return positive->first;\n\n        ++it;\n    }\n    return 0;\n",
+      "old": "    std::map<int, int>& limits = m_ticketLimits[teamIndex];\n    std::map<int, int>::iterator negative = limits.begin();\n    std::map<int, int>::iterator positive = negative;\n    while (negative != limits.end())\n    {\n        const int negativeLimit = negative->second;\n        if (tickets <= negativeLimit && negativeLimit < m_previousTicketCount[teamIndex])\n            return -negative->first;\n\n        const int positiveLimit = positive->second;\n        if (tickets <= positiveLimit && positiveLimit < m_previousTicketCount[teamIndex])\n            return positive->first;\n\n        ++negative;\n        positive = negative;\n    }\n    return 0;\n"
+    },
+    {
+      "new": "    unsigned char winner;\n    if (first > second)\n",
+      "old": "    int winner;\n    if (first > second)\n"
+    },
+    {
+      "new": "    PostRemoteEvent* event = new PostRemoteEvent(ECGameLogic, 1, false, reinterpret_cast<int*>(&status), 4, delay);\n    game->sendGameEventToAllConnected(event);                                   \n    eventManager->postEvent(ECGameLogic, 1, reinterpret_cast<int*>(&status), delay);\n",
+      "old": "    int payload = static_cast<int>(status);\n    PostRemoteEvent* event = new PostRemoteEvent(ECGameLogic, 1, false, &payload, 4, delay);    \n    game->sendGameEventToAllConnected(event);                                   \n    eventManager->postEvent(ECGameLogic, 1, &payload, delay);                   \n"
+    },
+    {
+      "new": "        std::map<unsigned int, unsigned int>::iterator it = m_startTicketsPerSetup[team - 1].find(maxPlayers);\n        if (it != m_startTicketsPerSetup[team - 1].end())\n            it->second = tickets;\n        else\n            m_startTicketsPerSetup[team - 1].insert(std::make_pair(maxPlayers, tickets));\n",
+      "old": "        std::pair<std::map<unsigned int, unsigned int>::iterator, bool> inserted =\n            m_startTicketsPerSetup[team - 1].insert(std::make_pair(maxPlayers, tickets));\n        if (!inserted.second)\n            inserted.first->second = tickets;\n"
     }
   ],
   "version": 1

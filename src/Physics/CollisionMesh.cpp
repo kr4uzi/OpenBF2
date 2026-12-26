@@ -225,8 +225,9 @@ void* CollisionMesh::queryInterface(unsigned int iid) const
 CollisionMeshTemplate* CollisionMesh::getTemplate() const { return m_template; }
 
 std::string CollisionMesh::getPathAndName() const
-/* RECON: different 33:31207 */ {
-    return m_template->m_directory + m_template->m_name;
+{
+    CollisionMeshTemplate* tmpl = m_template;
+    return tmpl->m_directory + tmpl->m_name;
 }
 
  

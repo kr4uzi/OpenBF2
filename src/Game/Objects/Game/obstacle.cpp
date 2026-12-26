@@ -1,5 +1,5 @@
 /* RECON: partial 33:1404 */ #line 1 "Game/Objects/Game/obstacle.cpp"
- 
+#include <iostream>
 #include "Obstacle.h"
 #include "../TemplateLeaves.h"
 

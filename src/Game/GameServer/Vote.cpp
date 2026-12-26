@@ -1,7 +1,7 @@
 /* RECON: partial 33:992 */ #line 1 "Game/GameServer/Vote.cpp"
  
  
-
+#include <iostream>
 #include "Vote.h"
 
 #include "../../Core/System.h"       
@@ -106,13 +106,13 @@ void Vote::cancelVote()
 
  
 bool Vote::voteInProgress()
-/* RECON: unverified 33:30073 */ {
+{
     const float now = static_cast<float>(g_system->getExactTime());
     return m_endTime > now;
 }
 
 float Vote::timeRemaining()
-/* RECON: unverified 33:18173 */ {
+{
     const float now = static_cast<float>(g_system->getExactTime());
     return m_endTime - now;
 }
@@ -131,4 +131,4 @@ float Vote::getMajority() const         { return m_majority; }
 
 }  
 }  
-/* RECON: missing 33:45646 _ZNSt6vectorIiSaIiEE14_M_fill_insertEN9__gnu_cxx17__normal_iteratorIPiS1_EEjRKi */
+/* RECON: missing 33:45646 std::vector::_M_fill_insert */

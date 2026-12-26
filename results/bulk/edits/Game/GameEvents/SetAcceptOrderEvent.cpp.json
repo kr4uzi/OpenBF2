@@ -7,6 +7,10 @@
     {
       "new": "    : GameEvent()\n{\n    m_squadId = static_cast<unsigned char>(squadId);\n    m_team = static_cast<unsigned char>(team);\n    m_isAccepted = isAccepted;\n    m_orderType = static_cast<unsigned char>(orderType);\n    m_squadOrderType = static_cast<unsigned char>(squadOrderType);\n}\n",
       "old": "    : GameEvent()\n    , m_team(static_cast<unsigned char>(team))                                     \n    , m_squadId(static_cast<unsigned char>(squadId))                               \n    , m_isAccepted(isAccepted)                                                     \n    , m_orderType(static_cast<unsigned char>(static_cast<int>(orderType)))         \n    , m_squadOrderType(static_cast<unsigned char>(static_cast<int>(squadOrderType)))   \n{\n}\n"
+    },
+    {
+      "new": "#include <iostream>\n#line 1\n#include \"SetAcceptOrderEvent.h\"\n",
+      "old": "#include \"SetAcceptOrderEvent.h\"\n"
     }
   ],
   "version": 1

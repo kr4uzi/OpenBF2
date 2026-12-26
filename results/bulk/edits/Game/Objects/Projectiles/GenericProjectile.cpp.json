@@ -67,6 +67,74 @@
     {
       "new": "bool GenericProjectile::isCreatedByLocalPlayer() const\n{\n    IPlayer* const owner = getPlayer();\n    return owner && owner == playerManager->getLocalHumanPlayer();\n}\n\n \nfloat GenericProjectile::getProjectileDamage() const\n{\n    return m_template->m_projectileDamage;                        \n}\n\nbool GenericProjectile::getDetonateAfterProjectileStopped() const\n{\n    return m_template->m_detonateAfterProjectileStopped != 0;\n}\n\n \nfloat GenericProjectile::getDetonateAfterProjectileStoppedMinSpeed() const\n{\n    return m_template->m_detonateAfterProjectileStoppedMinSpeed;\n}\n\n \nfloat GenericProjectile::getMinDetonationSpeed() const\n{\n    return 0.0f;\n",
       "old": "float GenericProjectile::getProjectileDamage() const\n{\n    return m_template->m_projectileDamage;                        \n}\n\n \nbool GenericProjectile::getDetonateAfterProjectileStopped() const\n{\n    return m_template->m_detonateAfterProjectileStopped != 0;\n}\n\nfloat GenericProjectile::getDetonateAfterProjectileStoppedMinSpeed() const\n{\n    return m_template->m_detonateAfterProjectileStoppedMinSpeed;\n}\n\n \nfloat GenericProjectile::getMinDetonationSpeed() const\n{\n    return 0.0f;\n}\n\n \nbool GenericProjectile::isCreatedByLocalPlayer() const\n{\n    IPlayer* const owner = getPlayer();\n    return owner && owner == playerManager->getLocalHumanPlayer();\n"
+    },
+    {
+      "new": "    return reinterpret_cast<const bool&>(m_template->m_damageMandownSoldiers);\n",
+      "old": "    return m_template->m_damageMandownSoldiers != 0;\n"
+    },
+    {
+      "new": "    return reinterpret_cast<const bool&>(m_template->m_detonateAfterProjectileStopped);\n",
+      "old": "    return m_template->m_detonateAfterProjectileStopped != 0;\n"
+    },
+    {
+      "new": "    Vec3 pos = getAbsolutePosition();\n    m_startPos = pos;\n    if (m_player.get() && gameLogic->isServer() && getNetworkable())\n",
+      "old": "    m_startPos = getAbsolutePosition();\n    if (getPlayer() && gameLogic->isServer() && getNetworkable())\n"
+    },
+    {
+      "new": "        IObject* child = const_cast<IObject*>(getChild());\n        if (child)\n        {\n            do\n            {\n                if (L::objectTemplate(child)->getClassID() == CID_CameraTemplate)\n                {\n                    m_projectileCamera = static_cast<ICameraObject*>(\n                        child->queryInterface(world::IID_ICameraObject));\n                    break;\n                }\n                child = L::sibling(child);\n            } while (child);\n        }\n",
+      "old": "        for (IObject* child = const_cast<IObject*>(getChild()); child;\n             child = L::sibling(child))\n        {\n            if (L::objectTemplate(child)->getClassID() == CID_CameraTemplate)\n            {\n                m_projectileCamera = static_cast<ICameraObject*>(\n                    child->queryInterface(world::IID_ICameraObject));\n                break;\n            }\n        }\n"
+    },
+    {
+      "new": "    if (m_damage > m_template->getMinDamage() && m_template->m_distToStartLoseDamage > 0.0f)\n    {\n#if DEDICATED && !defined(_MSC_VER)\n        const float dx = m_startPos.x - point.x;\n        const float dy = m_startPos.y - point.y;\n        const float dz = m_startPos.z - point.z;\n        float distance = sqrtf(dz * dz + (dy * dy + dx * dx));\n#else\n",
+      "old": "    if (damage > m_template->getMinDamage() && m_template->m_distToStartLoseDamage > 0.0f)\n    {\n#if DEDICATED && !defined(_MSC_VER)\n         \n         \n        const __typeof__((((m_startPos.x))-((point.x)))) dx = (((m_startPos.x))-((point.x)));\n        const __typeof__((((m_startPos.y))-((point.y)))) dy = (((m_startPos.y))-((point.y)));\n        const __typeof__((((m_startPos.z))-((point.z)))) dz = (((m_startPos.z))-((point.z)));\n        const __typeof__(((((dz)*(dz)))+(((((dy)*(dy)))+(((dx)*(dx))))))) length = ((((dz)*(dz)))+(((((dy)*(dy)))+(((dx)*(dx))))));\n        __typeof__(sqrtf(length)) root = sqrtf(length);\n        if (((root)!=(root)))\n            root = (std::sqrt(((float)(length))));\n        float distance = ((float)(root));\n#else\n"
+    },
+    {
+      "new": "            if (distance > m_template->m_distToMinDamage)\n                return m_template->getMinDamage();\n            {\n",
+      "old": "#if DEDICATED && !defined(_MSC_VER)\n             \n            if (!(distance > m_template->m_distToMinDamage))\n#else\n             \n             \n            if (!((distance)>(m_template->m_distToMinDamage)))\n#endif\n            {\n"
+    },
+    {
+      "new": "#endif\n            }\n        }\n    }\n    return damage;\n",
+      "old": "#endif\n            }\n            return m_template->getMinDamage();\n        }\n    }\n    return damage;\n"
+    },
+    {
+      "new": "static float s_flashbangDefaultTime = 0.0f;\n\nfloat GenericProjectile::getFlashbangBillboardMinHoldTime() const\n{\n    return m_detonationComp ? m_detonationComp->getFlashbangBillboardMinHoldTime() : s_flashbangDefaultTime;\n}\n",
+      "old": "float GenericProjectile::getFlashbangBillboardMinHoldTime() const\n{\n    return m_detonationComp ? m_detonationComp->getFlashbangBillboardMinHoldTime() : 0.0f;\n}\n"
+    },
+    {
+      "new": "    return m_detonationComp ? m_detonationComp->getFlashbangAdditiveGlowMaxHoldTime() : s_flashbangDefaultTime;\n",
+      "old": "    return m_detonationComp ? m_detonationComp->getFlashbangAdditiveGlowMaxHoldTime() : 0.0f;\n"
+    },
+    {
+      "new": "    return m_detonationComp ? m_detonationComp->getFlashbangAdditiveGlowMaxHealTime() : s_flashbangDefaultTime;\n",
+      "old": "    return m_detonationComp ? m_detonationComp->getFlashbangAdditiveGlowMaxHealTime() : 0.0f;\n"
+    },
+    {
+      "new": "    return m_detonationComp ? m_detonationComp->getFlashbangMotionBlurMaxRampTime() : s_flashbangDefaultTime;\n",
+      "old": "    return m_detonationComp ? m_detonationComp->getFlashbangMotionBlurMaxRampTime() : 0.0f;\n"
+    },
+    {
+      "new": "    return m_detonationComp ? m_detonationComp->getFlashbangMotionBlurMinHoldTime() : s_flashbangDefaultTime;\n",
+      "old": "    return m_detonationComp ? m_detonationComp->getFlashbangMotionBlurMinHoldTime() : 0.0f;\n"
+    },
+    {
+      "new": "    return m_detonationComp ? m_detonationComp->getFlashbangMotionBlurMaxHoldTime() : s_flashbangDefaultTime;\n",
+      "old": "    return m_detonationComp ? m_detonationComp->getFlashbangMotionBlurMaxHoldTime() : 0.0f;\n"
+    },
+    {
+      "new": "    return m_detonationComp ? m_detonationComp->getFlashbangMotionBlurMinHealTime() : s_flashbangDefaultTime;\n",
+      "old": "    return m_detonationComp ? m_detonationComp->getFlashbangMotionBlurMinHealTime() : 0.0f;\n"
+    },
+    {
+      "new": "    return m_detonationComp ? m_detonationComp->getFlashbangMotionBlurMaxHealTime() : s_flashbangDefaultTime;\n",
+      "old": "    return m_detonationComp ? m_detonationComp->getFlashbangMotionBlurMaxHealTime() : 0.0f;\n"
+    },
+    {
+      "new": "    if (iid == IID_IBase || iid == world::IID_IObject)\n        return const_cast<IObject*>(static_cast<const IObject*>(this));\n    if (iid == io::IID_IConsoleSaveable)\n        return const_cast<io::IConsoleSaveable*>(static_cast<const io::IConsoleSaveable*>(this));\n    if (iid == world::IID_IProjectileObject)\n        return const_cast<IProjectileObject*>(static_cast<const IProjectileObject*>(this));\n    return 0;\n",
+      "old": "    GenericProjectile* self = const_cast<GenericProjectile*>(this);\n    if (iid == IID_IBase || iid == world::IID_IObject)\n        return static_cast<IObject*>(self);\n    if (iid == io::IID_IConsoleSaveable)\n        return static_cast<io::IConsoleSaveable*>(self);\n    if (iid == world::IID_IProjectileObject)\n        return static_cast<IProjectileObject*>(self);\n    return 0;\n"
+    },
+    {
+      "new": "Vec3 GenericProjectile::getStartPos()\n{\n    Vec3 pos = m_startPos;\n    return pos;\n}\n",
+      "old": "Vec3 GenericProjectile::getStartPos()\n{\n    return m_startPos;\n}\n"
     }
   ],
   "version": 1

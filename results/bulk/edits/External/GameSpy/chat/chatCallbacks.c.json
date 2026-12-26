@@ -3,6 +3,26 @@
     {
       "new": "\tciFreeCallbackData(data);\n}\n\n#line 1523\nvoid ciCallCallbacks(CHAT chat, int ID)\n",
       "old": "\tciFreeCallbackData(data);\n}\n\nvoid ciCallCallbacks(CHAT chat, int ID)\n"
+    },
+    {
+      "new": "\t\t gsifree(VALUE);\n\t\t break;\n\t}\n\tcase CALLBACK_GET_GLOBAL_KEYS:\n",
+      "old": "\t\t gsifree(VALUE);\n\t\t break;\n\t}\n\n\tcase CALLBACK_GET_GLOBAL_KEYS:\n"
+    },
+    {
+      "new": "\t\tgsifree(VALUES);\n\t\tbreak;\n\t}\n\tcase CALLBACK_AUTHENTICATE_CDKEY:\n\t{\n\t\tciCallbackAuthenticateCDKeyParams * callbackParams = (ciCallbackAuthenticateCDKeyParams *)data->callbackParams;\n\t\tgsifree(MESSAGE);\n\t\tbreak;\n\t}\n\tdefault:\n",
+      "old": "\t\tgsifree(VALUES);\n\t\tbreak;\n\t}\n\n\tcase CALLBACK_AUTHENTICATE_CDKEY:\n\t{\n\t\tciCallbackAuthenticateCDKeyParams * callbackParams = (ciCallbackAuthenticateCDKeyParams *)data->callbackParams;\n\t\tgsifree(MESSAGE);\n\t\tbreak;\n\t}\n\n\tdefault:\n"
+    },
+    {
+      "new": "\t\tassert(0);\n\t}\n\t// gsifree the params structure.\n",
+      "old": "\t\tassert(0);\n\t}\n\n\t// gsifree the params structure.\n"
+    },
+    {
+      "new": "\t\tArrayFree(connection->callbackList);\n\t}\n}\n\n\n\n\n",
+      "old": "\t\tArrayFree(connection->callbackList);\n\t}\n}\n"
+    },
+    {
+      "new": "\tcase CALLBACK_GET_CHANNEL_PASSWORD:\n\t{\n\t\tciCallbackGetChannelPasswordParams * callbackParams = (ciCallbackGetChannelPasswordParams *)data->callbackParams;\n\t\tchatGetChannelPasswordCallback callback = (chatGetChannelPasswordCallback)data->callback;\n#ifndef GSI_UNICODE\n\t\tcallback(chat, SUCCESS, CHANNEL, ENABLED, PASSWORD, param);\n",
+      "old": "\tcase CALLBACK_GET_UDPRELAY:\n\t{\n\t\tciCallbackGetUdpRelayParams * callbackParams = (ciCallbackGetUdpRelayParams *)data->callbackParams;\n\t\tchatGetUdpRelayCallback callback = (chatGetUdpRelayCallback)data->callback;\n#ifndef GSI_UNICODE\n\t\tcallback(chat, CHANNEL, callbackParams->udpIp, callbackParams->udpPort, callbackParams->udpKey, param);\n\t\tbreak;\n#else\n\t\t// Copy all the params, call the callback, free the params\n\t\tunsigned short* channel_W = UTF8ToUCS2StringAlloc(CHANNEL);\n\t\tunsigned short* udpIp_W = UTF8ToUCS2StringAlloc(callbackParams->udpIp);\n\t\tcallback(chat, channel_W, udpIp_W, callbackParams->udpPort, callbackParams->udpKey, param);\n\t\tgsifree(channel_W);\n\t\tgsifree(udpIp_W);\n\t\tbreak;\n#endif\n\t}\n\n\tcase CALLBACK_GET_CHANNEL_PASSWORD:\n\t{\n\t\tciCallbackGetChannelPasswordParams * callbackParams = (ciCallbackGetChannelPasswordParams *)data->callbackParams;\n\t\tchatGetChannelPasswordCallback callback = (chatGetChannelPasswordCallback)data->callback;\n#ifndef GSI_UNICODE\n\t\tcallback(chat, SUCCESS, CHANNEL, ENABLED, PASSWORD, param);\n"
     }
   ],
   "version": 1

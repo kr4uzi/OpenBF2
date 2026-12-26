@@ -39,6 +39,42 @@
     {
       "new": "}  \n}  \n}  \nstatic int stub_end(int*) /* RECON: stub 33:3031 */ { int a[40]; stub_end(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_end(a); } return x+y+z; }\n",
       "old": "}  \n}  \n}  \n"
+    },
+    {
+      "new": "        Debug(DEBUGTYPE_6, \"Scene/Object/ObjectManager.cpp\", 1285, \"\")\n",
+      "old": "        Debug(DEBUGTYPE_6, \"Scene/Object/ObjectManager.cpp\", 1285, __FUNCTION__)\n"
+    },
+    {
+      "new": "        if (!latencyObjects)\n            m_quadTreeCuller->getObjects(centre, radius, out, predicator);\n        else\n            m_latencyCompensationCuller->getObjects(centre, radius, out, predicator);\n",
+      "old": "        if (latencyObjects)\n            m_latencyCompensationCuller->getObjects(centre, radius, out, predicator);\n        else\n            m_quadTreeCuller->getObjects(centre, radius, out, predicator);\n"
+    },
+    {
+      "new": "        m_noCollisionQuadTreeCuller->getObjects(centre, radius, out, predicator);\n    }\n\n    if (!predicator || (predicator->getFlags() & 0x01000000) == 0)\n    {\n        const std::size_t count = out.size();\n        for (std::size_t i = 0; i < count; ++i)\n",
+      "old": "        m_noCollisionQuadTreeCuller->getObjects(centre, radius, out, predicator);\n    }\n\n    if (!predicator || (predicator->getFlags() & 0x01000000) == 0)\n    {\n        for (std::size_t i = 0; i < out.size(); ++i)\n"
+    },
+    {
+      "new": "static inline IPlayerControlObject* findParentPlayerControlObject(IObject* object)\n{\n    for (IObject* o = object->getParent(); o; o = o->getParent())\n    {\n        IPlayerControlObject* pco =\n            static_cast<IPlayerControlObject*>(o->queryInterface(IID_IPlayerControlObject));\n        if (pco)\n            return pco;\n    }\n    return 0;\n}\n\nvoid ObjectManager::destroyObject(IObject* object)\n{\n    typedef object_detail::LayoutAccess L;\n",
+      "old": "void ObjectManager::destroyObject(IObject* object)\n{\n    typedef object_detail::LayoutAccess L;\n"
+    },
+    {
+      "new": "        IPlayerControlObject* pco = findParentPlayerControlObject(object);\n        if (pco)\n",
+      "old": "        IPlayerControlObject* pco = 0;\n        for (IObject* o = L::parent(object); o; o = L::parent(o))\n        {\n            pco = static_cast<IPlayerControlObject*>(o->queryInterface(IID_IPlayerControlObject));\n            if (pco)\n                break;\n        }\n        if (pco)\n"
+    },
+    {
+      "new": "    if (object->getParent())\n    {\n        if (object->getParent()->getObjectCacheID() == object->getObjectCacheID())\n            return;\n        object->getParent()->removeChild(object);\n    }\n",
+      "old": "    IObject* parent = L::parent(object);\n    if (parent)\n    {\n        if (parent->getObjectCacheID() == object->getObjectCacheID())\n            return;\n        parent->removeChild(object);                                         \n    }\n"
+    },
+    {
+      "new": "void ObjectManager::getObjectsFromGrid(std::vector<IObject*>& out, ObjectPredicator* predicator)\n{\n    std::map<unsigned int, IObject*>& objects = getAllObjectsFromGrid();\n    for (std::map<unsigned int, IObject*>::iterator it = objects.begin();\n         it != objects.end(); ++it)\n    {\n        if (!predicator || predicator->predicate(it->second))\n            out.push_back(it->second);\n    }\n}\n",
+      "old": "void ObjectManager::getObjectsFromGrid(std::vector<IObject*>&, ObjectPredicator*) {}\n"
+    },
+    {
+      "new": "        if ((sibling->getFlags() & flags) == flags)\n            out.push_back(sibling);\n",
+      "old": "        if ((flags & sibling->getFlags()) == flags)\n            out.push_back(sibling);\n"
+    },
+    {
+      "new": "        if ((child->getFlags() & flags) == flags)\n            out.push_back(child);\n",
+      "old": "        if ((flags & child->getFlags()) == flags)\n            out.push_back(child);\n"
     }
   ],
   "version": 1

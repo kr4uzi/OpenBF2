@@ -51,6 +51,62 @@
     {
       "new": "}  \n}  \n}  \nstatic int stub_end(int*) /* RECON: stub 33:1669 */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; a[3] = 0; a[4] = 0; a[5] = 0; a[6] = 0; a[7] = 0; a[8] = 0; a[9] = 0; stub_end(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_end(a); } return x+y+z; }\n",
       "old": "}  \n}  \n}  \n"
+    },
+    {
+      "new": "bool Trigger::isInArea(dice::hfe::Vec3 const& point)\n",
+      "old": "bool Trigger::isInArea(const Vec3& point) const\n"
+    },
+    {
+      "new": "{\n    if (TriggerManager::m_instance)",
+      "old": "{\n    if (triggerManager)"
+    },
+    {
+      "new": "        TriggerManager::m_instance->removeTrigger(this);",
+      "old": "        triggerManager->removeTrigger(this);"
+    },
+    {
+      "new": "    Bundle::init();\n    if (TriggerManager::m_instance)",
+      "old": "    Bundle::init();\n    if (triggerManager)"
+    },
+    {
+      "new": "        TriggerManager::m_instance->addTrigger(this);",
+      "old": "        triggerManager->addTrigger(this);"
+    },
+    {
+      "new": "    const Vec3 delta(position.x - point.x, position.y - point.y, position.z - point.z);\n    const float distance = sqrtf(delta.z * delta.z + (delta.y * delta.y + delta.x * delta.x));\n    return m_template->getRadius() > distance;\n",
+      "old": "    const __typeof__(trigger_arithmetic::distance(position,point)) distance = trigger_arithmetic::distance(position,point);\n    return (((m_template->getRadius()))>(distance));\n"
+    },
+    {
+      "new": "        const int events = m_template->m_events;\n        bool active = events != 0;\n        if (events & 4)\n        {\n",
+      "old": "        const int events = m_template->m_events;\n        if (events & 4)\n        {\n"
+    },
+    {
+      "new": "            active = length > 0.1f;\n        }\n        if (!active)\n            continue;\n",
+      "old": "            if (!(length > 0.1f))  \n                continue;\n        }\n        else if (!events)\n            continue;\n"
+    },
+    {
+      "new": "    if (!TriggerableManager::m_instance)",
+      "old": "    if (!triggerableManager)"
+    },
+    {
+      "new": "    if (TriggerableManager::m_instance)",
+      "old": "    if (triggerableManager)"
+    },
+    {
+      "new": "        TriggerableManager::m_instance->getTriggerablesWithTriggerId(m_template->m_triggerId, m_effectors);",
+      "old": "        triggerableManager->getTriggerablesWithTriggerId(m_template->m_triggerId, m_effectors);"
+    },
+    {
+      "new": "    : Bundle(objectTemplate),\n      m_refCount(1),\n      m_template(objectTemplate),\n      m_lastTestTick(0),\n      m_lastTriggerTick(0),\n      _bool158(false),\n      m_lastRandom(0x759DC150)\n{\n}\n",
+      "old": "    : Bundle(objectTemplate)\n{\n    m_refCount = 1;                                   \n    m_template = objectTemplate;                      \n    m_lastTestTick = 0;                               \n    m_lastTriggerTick = 0;                            \n     \n     \n    _bool158 = false;                                 \n    m_lastRandom = 0x759DC150;                        \n}\n"
+    },
+    {
+      "new": "        const int events = m_template->m_events;\n        if (events & 4)\n",
+      "old": "        const int events = m_template->m_events;\n        bool active = events != 0;\n        if (events & 4)\n"
+    },
+    {
+      "new": "            static float s_minimumSpeed = 0.1f;\n            if (!(length > s_minimumSpeed))\n                continue;\n        }\n        else if (!events)\n            continue;\n",
+      "old": "            active = length > 0.1f;\n        }\n        if (!active)\n            continue;\n"
     }
   ],
   "version": 1

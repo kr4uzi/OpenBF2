@@ -31,7 +31,7 @@ enum CommanderEventTypes
      
     CommanderEvent(CommanderEventTypes type, int teamId, int playerId);
     CommanderEvent() : m_commanderEventId(0), m_teamId(0), m_playerId(0) /* RECON: unverified */ {}
-    virtual ~CommanderEvent() /* RECON: unverified */ {}
+    virtual ~CommanderEvent() /* RECON: different 33:41195 33:46956 */ {}
 
     virtual int  getType() const;                             
     virtual void executeClient();

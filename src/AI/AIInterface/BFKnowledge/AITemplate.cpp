@@ -1,6 +1,6 @@
 /* RECON: partial 33:4387 */ #line 1 "AI/AIInterface/BFKnowledge/AITemplate.cpp"
  
-
+#include <iostream>
 #include "AITemplate.h"
 
 #include "AIObjectPrimaryReal.h"
@@ -58,7 +58,7 @@ AITemplate::~AITemplate()
 
  
 void AITemplate::initFromObject(world::IObject* object)
-/* RECON: unverified 33:15580 */ {
+{
     if (!m_initialized &&
         !static_cast<IAIGame*>(CommonSingletonServer::m_iaiGame)->getIsPrecaching())     
     {

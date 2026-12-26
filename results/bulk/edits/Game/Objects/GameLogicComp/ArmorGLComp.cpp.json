@@ -143,6 +143,14 @@
     {
       "new": "}  \n}  \n}  \nstatic int stub_end(int*) /* RECON: stub 33:2031 */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; stub_end(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_end(a); } return x+y+z; }\n",
       "old": "}  \n}  \n}  \n"
+    },
+    {
+      "new": "",
+      "old": "ArmorGLComp::~ArmorGLComp()\n{\n    StopAllEffects();\n    for (std::map<int, std::vector<HandledCollision*>*>::iterator it = m_handledCollisions.begin();\n         it != m_handledCollisions.end(); ++it)\n    {\n        std::vector<HandledCollision*>* list = it->second;\n        if (!list)\n            continue;\n        for (unsigned int i = 0; i < list->size(); ++i)\n            delete (*list)[i];\n        delete list;\n    }\n}\n"
+    },
+    {
+      "new": "void ArmorGLComp::StopAllEffects()\n{\n    for (int i = 0; i < m_effectCount; ++i)\n    {\n        const unsigned int id = m_effectIds[i];\n        IObject* found = 0;\n        for (IObject* child = m_object->getChild(); child; child = child->getSibling())\n        {\n            if (child->getObjectId() == id)                                   \n            {\n                found = child;\n                break;\n            }\n        }\n        if (found)\n            found->destroy(true);                                         \n    }\n}\n\nArmorGLComp::~ArmorGLComp()\n{\n    StopAllEffects();\n    std::map<int, std::vector<HandledCollision*>*>::iterator it;\n    for (it = m_handledCollisions.begin(); it != m_handledCollisions.end(); ++it)\n    {\n        std::vector<HandledCollision*>* list = it->second;\n        std::vector<HandledCollision*>::iterator vi;\n        for (vi = list->begin(); vi != list->end(); ++vi)\n            delete *vi;\n        delete list;\n    }\n}\n",
+      "old": "void ArmorGLComp::StopAllEffects()\n{\n    for (int i = 0; i < m_effectCount; ++i)\n    {\n        const unsigned int id = m_effectIds[i];\n        IObject* found = 0;\n        for (IObject* child = m_object->getChild(); child; child = child->getSibling())\n        {\n            if (child->getObjectId() == id)                                   \n            {\n                found = child;\n                break;\n            }\n        }\n        if (found)\n            found->destroy(true);                                         \n    }\n}\n"
     }
   ],
   "version": 1

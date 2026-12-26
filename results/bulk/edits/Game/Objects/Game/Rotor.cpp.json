@@ -1,0 +1,17 @@
+{
+  "edits": [
+    {
+      "new": "static int stub_6(int*) /* RECON: stub 33:55022 */ { int a[40]; stub_6(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_6(a); } return x+y+z; }\nRotor::~Rotor() {}                                                                    \n",
+      "old": "\nRotor::~Rotor() {}                                                                    \n"
+    },
+    {
+      "new": "void clipRotation(Vec3& rotation, int axis)\n{\n     \n     \n    float* const component = reinterpret_cast<float*>(&rotation) + axis;\n    if (*component > 180.0f)\n        *component -= 360.0f;\n    if (*component < -180.0f)\n        *component += 360.0f;\n}\n\n \n \nvoid Rotor::SetActiveLod(ObjectLodType lod)\n{\n    void* geometry = m_geometry;                                                      \n    if (!geometry)\n        return;\n    if (static_cast<int>(lod) == 1)\n    {\n        if (getGeometryGeomCount(geometry) <= 2)\n        {\n            updateFlags(1u, 0u);\n            return;\n        }\n        setGeometryGeom(geometry, 2);\n    }\n    else\n    {\n        if (getGeometryGeomCount(geometry) <= 2)\n        {\n            updateFlags(0u, 1u);\n            return;\n        }\n        setGeometryGeom(geometry, 0);\n    }\n",
+      "old": "void Rotor::SetActiveLod(ObjectLodType lod)\n{\n    void* geometry = m_geometry;                                                      \n    if (!geometry)\n        return;\n    if (static_cast<int>(lod) == 1)\n    {\n        if (getGeometryGeomCount(geometry) <= 2)\n        {\n            updateFlags(1u, 0u);\n            return;\n        }\n        setGeometryGeom(geometry, 2);\n    }\n    else\n    {\n        if (getGeometryGeomCount(geometry) <= 2)\n        {\n            updateFlags(0u, 1u);\n            return;\n        }\n        setGeometryGeom(geometry, 0);\n    }\n}\n\n \n \nvoid clipRotation(Vec3& rotation, int axis)\n{\n     \n     \n    float* const component = reinterpret_cast<float*>(&rotation) + axis;\n    if (*component > 180.0f)\n        *component -= 360.0f;\n    if (*component < -180.0f)\n        *component += 360.0f;\n"
+    },
+    {
+      "new": "#include <iostream>\n#include \"Rotor.h\"\n",
+      "old": "\n#include \"Rotor.h\"\n"
+    }
+  ],
+  "version": 1
+}

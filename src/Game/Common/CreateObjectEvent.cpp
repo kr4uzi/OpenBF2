@@ -1,5 +1,5 @@
 /* RECON: partial 33:219 */ #line 1 "Game/Common/CreateObjectEvent.cpp"
- 
+#include <iostream>
 #include "CreateObjectEvent.h"
 
 #include "GameEvent.h"                        

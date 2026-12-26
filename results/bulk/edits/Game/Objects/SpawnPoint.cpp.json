@@ -11,6 +11,42 @@
     {
       "new": "bool SpawnPoint::makeScript(io::IStream* stream)\n{\n    if (Object::makeScript(stream))\n        return true;\n    return false;\n}\n",
       "old": "bool SpawnPoint::makeScript(io::IStream* stream)\n{\n    return Object::makeScript(stream);\n}\n"
+    },
+    {
+      "new": "#include <cfloat>\n#include <cmath>\n#include <iostream>\n\nnamespace dice {\nnamespace hfe {\nnamespace world {\nstatic const Vec3 zeroVec(0.0f, 0.0f, 0.0f);\n}\n}\n}\n\nstatic float* g_terrainSpawnOffset = dice::hfe::Vars::getFloat(\"spawnpoint-terrain-offset\", 1.01f);\nstatic float* g_scatterMinDist = dice::hfe::Vars::getFloat(\"spawnpoint-scatter-mindist\", 3.0f);\nstatic float* g_scatterMaxDist = dice::hfe::Vars::getFloat(\"spawnpoint-scatter-maxdist\", 9.0f);\nstatic int* g_findSpawnPosTestLod = dice::hfe::Vars::getInt(\"spawnpoint-scatter-testlod\", 2);\n\nnamespace dice {\nnamespace hfe {\n\nextern IBase* spawnManager;             \n",
+      "old": "#include <cfloat>\n#include <cmath>\n\nnamespace dice {\nnamespace hfe {\n\nextern IBase* spawnManager;             \n"
+    },
+    {
+      "new": "struct SpawnRandomSeed\n{\n    SpawnRandomSeed(unsigned int s) : value(s) {}\n    unsigned int value;\n};\n\nstatic SpawnRandomSeed rand(1973272912u);\n\n \nstatic float randomUnitFloat()\n{\n    rand.value =\n        (unsigned int)(((unsigned long long)24112u * rand.value) % 0x7FFFFFFFu);\n    rand.value =\n        (unsigned int)(((unsigned long long)26143u * rand.value) % 0x7FFFFFFFu);\n    return (float)(((rand.value >> 7) | 1u) + 1u) * 0.000000059604645f;\n}\n\nSpawnPoint::SpawnPoint(const SpawnPointTemplate* objectTemplate)\n    : Object(objectTemplate),\n      m_refCount(1),\n      m_spawnTemplate(objectTemplate),\n      m_spawnPreventionDelay(objectTemplate->m_spawnPreventionDelay),\n      m_spawnGroupId(0),\n      m_lastSpawnTime(-objectTemplate->m_spawnPreventionDelay),\n      m_active(objectTemplate->m_active)\n{\n    m_overrideEnterOnSpawn = false;                   \n",
+      "old": "static unsigned int s_scatterRandomSeed = 1973272912u;\n\n \n \nstatic float* s_terrainOffset = Vars::getFloat(\"spawnpoint-terrain-offset\", 1.01f);\nstatic float* s_scatterMinRadius = Vars::getFloat(\"spawnpoint-scatter-mindist\", 3.0f);\nstatic float* s_scatterMaxRadius = Vars::getFloat(\"spawnpoint-scatter-maxdist\", 9.0f);\nstatic int* s_scatterTestLod = Vars::getInt(\"spawnpoint-scatter-testlod\", 2);\n\n \nstatic float randomUnitFloat()\n{\n    s_scatterRandomSeed =\n        (unsigned int)(((unsigned long long)24112u * s_scatterRandomSeed) % 0x7FFFFFFFu);\n    s_scatterRandomSeed =\n        (unsigned int)(((unsigned long long)26143u * s_scatterRandomSeed) % 0x7FFFFFFFu);\n    return (float)(((s_scatterRandomSeed >> 7) | 1u) + 1u) * 0.000000059604645f;\n}\n\nSpawnPoint::SpawnPoint(const SpawnPointTemplate* objectTemplate)\n    : Object(objectTemplate)\n{\n    m_spawnTemplate = objectTemplate;                 \n    m_refCount = 1;                                   \n    m_spawnGroupId = 0;                               \n\n    m_spawnPreventionDelay = objectTemplate->m_spawnPreventionDelay;    \n     \n     \n    m_lastSpawnTime = -objectTemplate->m_spawnPreventionDelay;          \n\n    m_active = objectTemplate->m_active;              \n\n    m_lastSpawnPosition.x = 0.0f;                                \n    m_lastSpawnPosition.y = 0.0f;\n    m_lastSpawnPosition.z = 0.0f;\n\n    m_overrideEnterOnSpawn = false;                   \n"
+    },
+    {
+      "new": "    rand.value = (objectTemplate->getId() + 1) & 0x7FFFFFFF;\n",
+      "old": "    s_scatterRandomSeed = (objectTemplate->getId() + 1) & 0x7FFFFFFF;\n"
+    },
+    {
+      "new": "    const float minRadius = *g_scatterMinDist;\n    const float span      = *g_scatterMaxDist - minRadius;\n",
+      "old": "    const float minRadius = *s_scatterMinRadius;\n    const float span      = *s_scatterMaxRadius - minRadius;\n"
+    },
+    {
+      "new": "    world::objectManager->setOverrideLineTestLod(*g_findSpawnPosTestLod);\n",
+      "old": "    world::objectManager->setOverrideLineTestLod(*s_scatterTestLod);\n"
+    },
+    {
+      "new": "        position.y = ground + *g_terrainSpawnOffset;\n",
+      "old": "        position.y = ground + *s_terrainOffset;\n"
+    },
+    {
+      "new": "        if (isAI)\n            entry = world::BFfindEntryPoint(getAbsolutePosition(), 15.0f,\n                                            team, 0, false, false, true);\n        else\n            entry = world::BFfindEntryPoint(getAbsolutePosition(), 5.0f,\n                                            team, 0, false, false, true);\n        if (!entry)\n",
+      "old": "        entry = world::BFfindEntryPoint(getAbsolutePosition(), isAI ? 15.0f : 5.0f,\n                                        team, 0, false, false, true);\n        if (!entry)\n"
+    },
+    {
+      "new": "      m_lastSpawnTime(-m_spawnPreventionDelay),\n",
+      "old": "      m_lastSpawnTime(-objectTemplate->m_spawnPreventionDelay),\n"
+    },
+    {
+      "new": "        if (!isAI)\n            entry = world::BFfindEntryPoint(getAbsolutePosition(), 5.0f,\n                                            team, 0, false, false, true);\n        else\n            entry = world::BFfindEntryPoint(getAbsolutePosition(), 15.0f,\n                                            team, 0, false, false, true);\n",
+      "old": "        if (isAI)\n            entry = world::BFfindEntryPoint(getAbsolutePosition(), 15.0f,\n                                            team, 0, false, false, true);\n        else\n            entry = world::BFfindEntryPoint(getAbsolutePosition(), 5.0f,\n                                            team, 0, false, false, true);\n"
     }
   ],
   "version": 1

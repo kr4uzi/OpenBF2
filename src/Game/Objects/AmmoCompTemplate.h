@@ -20,6 +20,7 @@ class IObjectComponent;
  
 class AmmoCompTemplate : public IWeaponCompTemplate, public io::IConsoleSaveable
 {
+    friend class AmmoComp;
 public:
     AmmoCompTemplate();
 

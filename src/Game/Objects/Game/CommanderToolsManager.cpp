@@ -1,6 +1,6 @@
 /* RECON: partial 33:769 */ #line 1 "Game/Objects/Game/CommanderToolsManager.cpp"
  
-
+#include <iostream>
 #include "CommanderToolsManager.h"
 #include "../../../Platform/X87Compat.h"
 #include "CommanderArithmetic.h"
@@ -111,12 +111,17 @@ bool CommanderToolState::launchUAV(const Vec3& position)
     m_uavActiveTime = gameLogic->getUAVActiveTime();
     const float activeTime = gameLogic->getUAVActiveTime();
     m_uavReloadTime = gameLogic->getUAVReloadTime() + activeTime;
-    m_uavPosition = position;
+    float x = position.x;
+    float y = position.y;
+    float z = position.z;
+    m_uavPosition.x = x;
+    m_uavPosition.y = y;
+    m_uavPosition.z = z;
     return true;
 }
 
 bool CommanderToolState::startScan()
-/* RECON: unverified 33:32481 */ {
+{
     if (!getScanIsReady())
         return false;
 
@@ -198,7 +203,10 @@ bool CommanderToolState::CheckForCollisionWithStrategicObjects(const Vec3& posit
  
 int CommanderToolState::dropVehicle(const Vec3& position, int team)
 /* RECON: different 33:62662 */ {
-    Vec3 landingPosition = position;
+    float x = position.x;
+    float y = position.y;
+    float z = position.z;
+    Vec3 landingPosition( x, y, z );
     findValidLandingPositionForDropVehicle(landingPosition);
 
     IObjectTemplate* const vehicleTemplate =
@@ -352,26 +360,27 @@ bool CommanderToolState::isXZIntersectionForVehicleVsDecalCloserThan(
 /* RECON: different 33:61408 */ {
     const Vec3 from( position.x, 2000.0f, position.z );
     ObjectFlagPredicator predicator(0x100u);
-    IObject* hitObject = 0;
     Vec3 hitPoint( 0.0f, 0.0f, 0.0f );
     Vec3 hitNormal( 0.0f, 0.0f, 0.0f );
-    int hitPart = 0;
+    int hitPart;
+    IObject* hitObject = 0;
 
+    float vehicleHeight = -9999.0f;
     objectManager->setOverrideLineTestLod(1);
-    Vec3 direction( 0.0f, -9999.0f, 0.0f );
-    const bool vehicleHit = objectManager->intersectLine(
-        hitObject, hitPoint, hitNormal, hitPart, from, direction, &predicator,
-        false, false, false, false, CID_SoldierTemplate);
-    const float vehicleHeight = vehicleHit ? hitPoint.y : -9999.0f;
+    if (objectManager->intersectLine(
+            hitObject, hitPoint, hitNormal, hitPart, from,
+            Vec3(0.0f, -2500.0f, 0.0f), &predicator,
+            false, false, false, false, CID_SoldierTemplate))
+        vehicleHeight = hitPoint.y;
 
+    float decalHeight = -9999.0f;
     objectManager->setOverrideLineTestLod(-1);
-    direction.x = 0.0f;
-    direction.y = -9999.0f;
-    direction.z = 0.0f;
-    const bool decalHit = objectManager->intersectLine(
-        hitObject, hitPoint, hitNormal, hitPart, from, direction, &predicator,
-        false, false, false, false, CID_SoldierTemplate);
-    height = decalHit ? hitPoint.y : -9999.0f;
+    if (objectManager->intersectLine(
+            hitObject, hitPoint, hitNormal, hitPart, from,
+            Vec3(0.0f, -2500.0f, 0.0f), &predicator,
+            false, false, false, false, CID_SoldierTemplate))
+        decalHeight = hitPoint.y;
+    height = decalHeight;
     return std::fabs(vehicleHeight - height) <= distance;
 }
 
@@ -410,7 +419,7 @@ bool CommanderToolState::getScanActive() const
 CommanderToolsManager* CommanderToolsManager::m_instance = 0;
 
 CommanderToolsManager::CommanderToolsManager()
-/* RECON: different 33:19031 33:64788 */ {
+/* RECON: different 33:19031 */ {
     if (!m_instance)
     {
         eventManager->registerEventHandler(ECGameLogic, this, 0);
@@ -423,7 +432,7 @@ CommanderToolsManager::CommanderToolsManager()
 }
 
 CommanderToolsManager::~CommanderToolsManager()
-/* RECON: unverified 33:27520 33:51223 */ {
+/* RECON: unverified */ {
     if (m_instance == this)
     {
         eventManager->unregisterEventHandler(ECGameLogic, this);
@@ -461,7 +470,7 @@ void CommanderToolsManager::reset()
 }
 
 void CommanderToolsManager::handleUAVEvent(const Vec3& position, int team)
-/* RECON: unverified 33:13618 */ {
+{
      
     if (!m_teamStates[team - 1].launchUAV(position))
         return;
@@ -585,14 +594,14 @@ bool CommanderToolsManager::getSatelliteScanActive(int team)
 }
 
 float CommanderToolsManager::getPercentOfDropVehicles(int team)
-/* RECON: unverified 33:63323 */ {
+{
      
     const float maximum = static_cast<float>(gameLogic->getNumDropVehiclesForTeam(team));
     return (maximum - static_cast<float>(m_teamStates[team - 1].m_dropVehicleCount)) / maximum;
 }
 
 void CommanderToolsManager::addDropVehicleToTeam(int team)
-/* RECON: unverified 33:54946 */ {
+{
     --m_teamStates[team - 1].m_dropVehicleCount;
     IPlayer* const local = playerManager->getLocalHumanPlayer();
 #if DEDICATED

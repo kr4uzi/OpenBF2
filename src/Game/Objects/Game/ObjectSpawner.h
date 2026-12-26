@@ -1,4 +1,4 @@
-#line 1 "Game/Objects/Game/ObjectSpawner.h"
+/* RECON: partial */ #line 1 "Game/Objects/Game/ObjectSpawner.h"
  
  
 
@@ -82,6 +82,7 @@ protected:
      
     struct CollisionMeshSlot
     {
+        CollisionMeshSlot() : mesh(0), valid(true) /* RECON: unverified */ {}
         ICollisionMesh* mesh;                         
         bool            valid;                        
     };

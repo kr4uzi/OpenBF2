@@ -87,6 +87,74 @@
     {
       "new": "void PhysicsNode::setHasContact(bool v)        { m_hasContact = v; }\nbool PhysicsNode::getHasContact() const        { return m_hasContact; }\n\nvoid PhysicsNode::setIsInAir(bool v)           { m_isInAir = v; }\nbool PhysicsNode::getIsInAir() const           { return m_isInAir; }\nvoid PhysicsNode::setIsPlatformPhysics(bool v) { m_isPlatformPhysics = v; }\nbool PhysicsNode::getIsPlatformPhysics() const { return m_isPlatformPhysics; }\nvoid PhysicsNode::setLocalAngularSpeed(const Vec3& v)          { m_localAngularSpeed = v; }\nconst Vec3& PhysicsNode::getLocalAngularSpeed() const          { return m_localAngularSpeed; }\n",
       "old": "void PhysicsNode::setLocalAngularSpeed(const Vec3& v)          { m_localAngularSpeed = v; }\nconst Vec3& PhysicsNode::getLocalAngularSpeed() const          { return m_localAngularSpeed; }\n\nvoid PhysicsNode::setHasContact(bool v)        { m_hasContact = v; }\nbool PhysicsNode::getHasContact() const        { return m_hasContact; }\nvoid PhysicsNode::setIsInAir(bool v)           { m_isInAir = v; }\nbool PhysicsNode::getIsInAir() const           { return m_isInAir; }\nvoid PhysicsNode::setIsPlatformPhysics(bool v) { m_isPlatformPhysics = v; }\nbool PhysicsNode::getIsPlatformPhysics() const { return m_isPlatformPhysics; }\n"
+    },
+    {
+      "new": "    Vec3* p = positions;\n    for (int i = 15; i != -1; --i)\n    {\n        p->x = p->y = p->z = 0.0f;\n        ++p;\n    }\n",
+      "old": "    for (int i = 0; i < 16; ++i)\n        positions[i].x = positions[i].y = positions[i].z = 0.0f;\n"
+    },
+    {
+      "new": "    Quat* r = rotations;\n    for (int i = 15; i != -1; --i)\n    {\n        r->w = 1.0f;\n        r->x = r->y = r->z = 0.0f;\n        ++r;\n    }\n",
+      "old": "    for (int i = 0; i < 16; ++i)\n    {\n        rotations[i].w = 1.0f;\n        rotations[i].x = rotations[i].y = rotations[i].z = 0.0f;\n    }\n"
+    },
+    {
+      "new": "{ Vec3 tmp = p; m_oldPosition = tmp; }\n",
+      "old": "{ m_oldPosition = p; }\n"
+    },
+    {
+      "new": "{ Vec3 tmp = v; m_centerOfMassOffset = tmp; }\n",
+      "old": "{ m_centerOfMassOffset = v; }\n"
+    },
+    {
+      "new": "{ Vec3 tmp = v; m_centerOfCollisionOffset = tmp; }\n",
+      "old": "{ m_centerOfCollisionOffset = v; }\n"
+    },
+    {
+      "new": "{ Vec3 tmp = v; m_inertiaModifier = tmp; }\n",
+      "old": "{ m_inertiaModifier = v; }\n"
+    },
+    {
+      "new": "{ Vec3 tmp = v; m_dragModifier = tmp; }\n",
+      "old": "{ m_dragModifier = v; }\n"
+    },
+    {
+      "new": "{ Vec3 tmp = v; m_localAngularSpeed = tmp; }\n",
+      "old": "{ m_localAngularSpeed = v; }\n"
+    },
+    {
+      "new": "{ Vec3 tmp = v; m_angularIntegrationVelocity = tmp; }\n",
+      "old": "{ m_angularIntegrationVelocity = v; }\n"
+    },
+    {
+      "new": "static inline void snapSmall(Vec3& v)\n{\n    if (fabsf(v.x) < EPS) v.x = 0.0f;\n    if (fabsf(v.y) < EPS) v.y = 0.0f;\n    if (fabsf(v.z) < EPS) v.z = 0.0f;\n}\n\nstatic inline Vec3 copyOf(const Vec3& v)\n{\n    return Vec3(v.x, v.y, v.z);\n}\n\nstatic inline Vec3 offsetBetween(const Vec3& to, const Vec3& from)\n{\n    Vec3 result;\n    result.x = to.x - from.x;\n    result.y = to.y - from.y;\n    result.z = to.z - from.z;\n    return result;\n}\n\nstatic inline Vec3 momentOf(const Vec3& arm, const Vec3& force)\n{\n    return Vec3(arm.y * force.z - arm.z * force.y,\n                arm.z * force.x - arm.x * force.z,\n                arm.x * force.y - arm.y * force.x);\n}\n\nstatic inline void accumulateVec3(Vec3& sum, const Vec3& v)\n{\n    sum.x += v.x;\n    sum.y += v.y;\n    sum.z += v.z;\n}\n",
+      "old": "static inline void snapSmall(Vec3& v)\n{\n    if (fabsf(v.x) < EPS) v.x = 0.0f;\n    if (fabsf(v.y) < EPS) v.y = 0.0f;\n    if (fabsf(v.z) < EPS) v.z = 0.0f;\n}\n"
+    },
+    {
+      "new": "    if (!m_enabled)\n        return;\n\n    if (getParent() && m_fixToParent)\n    {\n        getParent()->addRotationalAccelerationAtAbsolutePosition(absolutePosition, acceleration);\n        return;\n    }\n\n    Vec3 radius = offsetBetween(absolutePosition, copyOf(getAbsolutePosition()));\n    radius.x -= m_centerOfMassOffset.x;\n    radius.y -= m_centerOfMassOffset.y;\n    radius.z -= m_centerOfMassOffset.z;\n    accumulateVec3(m_rotationalAcceleration, momentOf(radius, acceleration));\n    snapSmall(m_rotationalAcceleration);\n}\n",
+      "old": "#if DEDICATED && !defined(_MSC_VER)\n     \n    using namespace moment_arithmetic;\n    if (!m_enabled) return;\n    if (getParent() && m_fixToParent) {\n        getParent()->addRotationalAccelerationAtAbsolutePosition(absolutePosition,acceleration); return;\n    }\n    Vector radius=difference(absolutePosition,getAbsolutePosition());\n    radius.x=((radius.x)-((m_centerOfMassOffset.x)));\n    radius.y=((radius.y)-((m_centerOfMassOffset.y)));\n    radius.z=((radius.z)-((m_centerOfMassOffset.z)));\n    addMoment(m_rotationalAcceleration,cross(radius,acceleration),false);\n#else\n    if (!m_enabled)\n        return;\n\n    if (getParent() && m_fixToParent)\n    {\n        getParent()->addRotationalAccelerationAtAbsolutePosition(absolutePosition, acceleration);\n        return;\n    }\n\n    const Vec3& origin = getAbsolutePosition();\n    const float rx = absolutePosition.x - origin.x - m_centerOfMassOffset.x;\n    const float ry = absolutePosition.y - origin.y - m_centerOfMassOffset.y;\n    const float rz = absolutePosition.z - origin.z - m_centerOfMassOffset.z;\n    m_rotationalAcceleration.x += ry * acceleration.z - rz * acceleration.y;\n    m_rotationalAcceleration.y += rz * acceleration.x - rx * acceleration.z;\n    m_rotationalAcceleration.z += rx * acceleration.y - ry * acceleration.x;\n    snapSmall(m_rotationalAcceleration);\n#endif\n}\n"
+    },
+    {
+      "new": "    if (!m_enabled)\n        return;\n\n    if (getParent() && m_fixToParent)\n    {\n        getParent()->addRelativeImpulse(relativePosition, impulse);\n        return;\n    }\n\n    accumulateVec3(m_localLinearSpeed, impulse);\n    snapSmall(m_localLinearSpeed);\n    accumulateVec3(m_localAngularSpeed, momentOf(relativePosition, impulse));\n    snapSmall(m_localAngularSpeed);\n}\n",
+      "old": "#if DEDICATED && !defined(_MSC_VER)\n     \n    using namespace moment_arithmetic;\n    if (!m_enabled) return;\n    if (getParent() && m_fixToParent) {\n        getParent()->addRelativeImpulse(relativePosition,impulse); return;\n    }\n    m_localLinearSpeed.x=((float)((((impulse.x))+((m_localLinearSpeed.x)))));\n    m_localLinearSpeed.y=((float)((((impulse.y))+((m_localLinearSpeed.y)))));\n    m_localLinearSpeed.z=((float)((((impulse.z))+((m_localLinearSpeed.z)))));\n    snapSmall(m_localLinearSpeed);\n    addMoment(m_localAngularSpeed,cross(load(relativePosition),impulse),true);\n#else\n    if (!m_enabled)                                                                   \n        return;\n\n    IPhysicsNode* parent = getParent();                                               \n    if (parent && m_fixToParent)                                                      \n    {\n        parent->addRelativeImpulse(relativePosition, impulse);                        \n        return;\n    }\n\n    m_localLinearSpeed.x = impulse.x + m_localLinearSpeed.x;                          \n    m_localLinearSpeed.y = impulse.y + m_localLinearSpeed.y;\n    m_localLinearSpeed.z = impulse.z + m_localLinearSpeed.z;\n    snapSmall(m_localLinearSpeed);\n\n    m_localAngularSpeed.x = impulse.z * relativePosition.y - impulse.y * relativePosition.z\n                          + m_localAngularSpeed.x;                                    \n    m_localAngularSpeed.y = relativePosition.z * impulse.x - relativePosition.x * impulse.z\n                          + m_localAngularSpeed.y;\n    m_localAngularSpeed.z = relativePosition.x * impulse.y - impulse.x * relativePosition.y\n                          + m_localAngularSpeed.z;\n    snapSmall(m_localAngularSpeed);\n#endif\n}\n"
+    },
+    {
+      "new": "    const float k = (((((((((((radius))*((radius))))*((-3.1415927f))))*((m_drag))))*((factor))))/((m_mass)));\n    accumulateVec3(m_rotationalAcceleration, vec3Scaled(m_rotationalSpeed, k));\n    snapSmall(m_rotationalAcceleration);\n",
+      "old": "    const float k = (((((((((((radius))*((radius))))*((-3.1415927f))))*((m_drag))))*((factor))))/((m_mass)));\n    m_rotationalAcceleration.x = ((float)((((((m_rotationalSpeed.x))*(k)))+((m_rotationalAcceleration.x)))));\n    m_rotationalAcceleration.y = ((float)((((((m_rotationalSpeed.y))*(k)))+((m_rotationalAcceleration.y)))));\n    m_rotationalAcceleration.z = ((float)(((((k)*((m_rotationalSpeed.z))))+((m_rotationalAcceleration.z)))));\n    snapSmall(m_rotationalAcceleration);\n"
+    },
+    {
+      "new": "void PhysicsNode::addSpeedAtRelativePosition(const Vec3& relativePosition, const Vec3& speed)\n{\n    if (!m_enabled)\n",
+      "old": "void PhysicsNode::addSpeedAtRelativePosition(const Vec3& relativePosition, const Vec3& speed)\n{\n#if DEDICATED && !defined(_MSC_VER)\n     \n    using namespace moment_arithmetic;\n    if (!m_enabled) return;\n    if (getParent() && m_fixToParent) {\n        getParent()->addSpeedAtRelativePosition(relativePosition,speed); return;\n    }\n    addPositionalSpeed(speed);\n    const Vec3 moment=stored(cross(load(relativePosition),speed));\n    addRotationalSpeed(moment);\n#else\n    if (!m_enabled)\n"
+    },
+    {
+      "new": "    moment.z = relativePosition.x * speed.y - relativePosition.y * speed.x;\n    addRotationalSpeed(moment);\n}\n",
+      "old": "    moment.z = relativePosition.x * speed.y - relativePosition.y * speed.x;\n    addRotationalSpeed(moment);\n#endif\n}\n"
+    },
+    {
+      "new": "    Vec3 radius;\n    Vec3 position = copyOf(getAbsolutePosition());\n    radius.x = absolutePosition.x - position.x - m_centerOfMassOffset.x;\n    radius.y = absolutePosition.y - position.y - m_centerOfMassOffset.y;\n    radius.z = absolutePosition.z - position.z - m_centerOfMassOffset.z;\n\n    Vec3 moment;\n    moment.x = radius.y * acceleration.z - radius.z * acceleration.y;\n    moment.y = radius.z * acceleration.x - radius.x * acceleration.z;\n    moment.z = radius.x * acceleration.y - radius.y * acceleration.x;\n\n    m_rotationalAcceleration.x += moment.x;\n    m_rotationalAcceleration.y += moment.y;\n    m_rotationalAcceleration.z += moment.z;\n    snapSmall(m_rotationalAcceleration);\n",
+      "old": "    Vec3 radius = offsetBetween(absolutePosition, copyOf(getAbsolutePosition()));\n    radius.x -= m_centerOfMassOffset.x;\n    radius.y -= m_centerOfMassOffset.y;\n    radius.z -= m_centerOfMassOffset.z;\n    accumulateVec3(m_rotationalAcceleration, momentOf(radius, acceleration));\n    snapSmall(m_rotationalAcceleration);\n"
+    },
+    {
+      "new": "    m_localLinearSpeed.x += impulse.x;\n    m_localLinearSpeed.y += impulse.y;\n    m_localLinearSpeed.z += impulse.z;\n    snapSmall(m_localLinearSpeed);\n\n    Vec3 moment;\n    moment.x = relativePosition.y * impulse.z - relativePosition.z * impulse.y;\n    moment.y = relativePosition.z * impulse.x - relativePosition.x * impulse.z;\n    moment.z = relativePosition.x * impulse.y - relativePosition.y * impulse.x;\n\n    m_localAngularSpeed.x += moment.x;\n    m_localAngularSpeed.y += moment.y;\n    m_localAngularSpeed.z += moment.z;\n    snapSmall(m_localAngularSpeed);\n",
+      "old": "    accumulateVec3(m_localLinearSpeed, impulse);\n    snapSmall(m_localLinearSpeed);\n    accumulateVec3(m_localAngularSpeed, momentOf(relativePosition, impulse));\n    snapSmall(m_localAngularSpeed);\n"
     }
   ],
   "version": 1

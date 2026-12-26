@@ -20,7 +20,7 @@ public:
     virtual bool         performCulling(IObject* object) = 0;        
     virtual bool         predicateSurface(int surface);              
 protected:
-    ~ObjectPredicator() /* RECON: unverified */ {}                                           
+                                               
 };
 
 class ObjectFlagPredicator : public ObjectPredicator

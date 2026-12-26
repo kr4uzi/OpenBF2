@@ -16,6 +16,17 @@ public:
     AwQuaternion(double xx, double yy, double zz, double ww)
         : x(xx), y(yy), z(zz), w(ww) /* RECON: unverified */ {}
     AwQuaternion(const AwVector& from, const AwVector& to);
+    ~AwQuaternion() /* RECON: unverified */ {}
+
+    AwQuaternion& operator=(const AwQuaternion& other)
+    /* RECON: unverified */ {
+        w = other.w;
+        x = other.x;
+        y = other.y;
+        z = other.z;
+        return *this;
+    }
+
     AwQuaternion(double angle, const AwVector& axis)
         : x(0.0), y(0.0), z(0.0), w(1.0)
     /* RECON: unverified */ {

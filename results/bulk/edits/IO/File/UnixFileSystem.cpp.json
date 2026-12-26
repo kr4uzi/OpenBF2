@@ -59,6 +59,66 @@
     {
       "new": "void IFileSystem::init()\n{\n}\n\n \n \nbool IFileSystem::isLastFileOpenedFromArchive() const\n{\n    return false;\n}\n\n \n \n \nvoid UnixFileSystem::update()\n{\n}\n\n \nvoid UnixFileSystem::logError(const char*, const std::string&)\n{\n}\n\n \nconst std::string& UnixFileSystem::getRootSubstitution() const\n{\n    static const std::string cwd(\".\");\n    return cwd;\n",
       "old": "const std::string& UnixFileSystem::getRootSubstitution() const\n{\n    static const std::string cwd(\".\");\n    return cwd;\n}\n\n \n \nvoid UnixFileSystem::logError(const char*, const std::string&)\n{\n}\n\n \n \n \nvoid UnixFileSystem::update()\n{\n}\n\n \nvoid IFileSystem::init()\n{\n}\n\n \nbool IFileSystem::isLastFileOpenedFromArchive() const\n{\n    return false;\n"
+    },
+    {
+      "new": "    std::string path(name);\n    fixUnixPath(path);\n\n    struct stat st;\n    int r = stat(path.c_str(), &st);\n    if (r)\n        logError(\"fileExists\", path);\n",
+      "old": "    struct stat st;\n    std::string path(name);\n    fixUnixPath(path);\n\n    int r = stat(path.c_str(), &st);\n    if (r)\n        logError(\"fileExists\", path);\n"
+    },
+    {
+      "new": "    if (iid == IID_IBase)\n        return const_cast<UnixFileSystem*>(this);\n    if (iid == IID_IFileSystem)\n        return const_cast<UnixFileSystem*>(this);\n    return 0;\n",
+      "old": "    if (iid == IID_IBase || iid == IID_IFileSystem)\n        return const_cast<UnixFileSystem*>(this);\n\n    return 0;\n"
+    },
+    {
+      "new": "IStream* UnixFileSystem::open(const std::string& name, FileMode mode, FileAccess access, unsigned int flags)\n",
+      "old": "IStream* UnixFileSystem::open(const std::string& name, FileMode mode, FileAccess access, unsigned int)\n"
+    },
+    {
+      "new": "    if (!stream->open(name, mode, access, flags))\n",
+      "old": "    if (!stream->open(name, mode, access))\n"
+    },
+    {
+      "new": "bool UnixFileSystem::compareFileTime(const std::string&, const std::string&)\n{\n    char buffer[320];\n    (void)buffer;\n    return true;\n}\n",
+      "old": "bool UnixFileSystem::compareFileTime(const std::string&, const std::string&)\n{\n    return true;\n}\n"
+    },
+    {
+      "new": "    if (realpath(path.c_str(), resolved))\n    {\n        path = resolved;\n        return true;\n    }\n\n    logError(\"getFullFileName/realpath\", path);\n    return false;\n",
+      "old": "    if (!realpath(path.c_str(), resolved))\n    {\n        logError(\"realpath\", path);\n        return false;\n    }\n\n    path.assign(resolved, strlen(resolved));\n    return true;\n"
+    },
+    {
+      "new": "    static const std::string hd(\"/tmp\");\n    return hd;\n",
+      "old": "    static const std::string home(\"/tmp\");\n    return home;\n"
+    },
+    {
+      "new": "void UnixFileSystem::logError(const char*, const std::string&)\n{\n    char buffer[320];\n    (void)buffer;\n}\n",
+      "old": "void UnixFileSystem::logError(const char*, const std::string&)\n{\n}\n"
+    },
+    {
+      "new": "    static std::string cwd(\".\");\n    return cwd;\n",
+      "old": "    static const std::string cwd(\".\");\n    return cwd;\n"
+    },
+    {
+      "new": "        int r;\n        {\n            std::string part(path, 0, i);\n            r = mkdir(part.c_str(), 0755);\n        }\n        if (r == -1 && errno != EEXIST)\n        {\n            logError(\"createDirectory/mkdir\", std::string(path, 0, i) + \" (towards \" + path + \")\");\n            return false;\n        }\n",
+      "old": "        std::string part(path, 0, i);\n        if (mkdir(part.c_str(), 0755) == -1 && errno != EEXIST)\n        {\n            logError(\"mkdir\", part + \" (towards \" + path + \")\");\n            return false;\n        }\n"
+    },
+    {
+      "new": "        logError(\"getFileInfo/stat\", name);\n        return false;\n    }\n\n    out.name = name;                     \n",
+      "old": "        logError(\"stat\", path);\n        return false;\n    }\n\n    out.name = name;                     \n"
+    },
+    {
+      "new": "    Debug(DEBUGTYPE_6, __FILE__, 435)\n        << \"dep: dedicated servers aren't allowed to write to @HOME@\";\n",
+      "old": "    Debug(DEBUGTYPE_6, __FILE__, 435, std::string())\n        << \"dep: dedicated servers aren't allowed to write to @HOME@\";\n"
+    },
+    {
+      "new": "    int count = 0;\n    DIR* dir = opendir(path.c_str());\n    if (!dir)\n    {\n        logError(\"findFiles/opendir\", path);\n        return 0;\n    }\n\n    struct dirent entry;\n    struct dirent* result = 0;\n    FileInfo info;                                   \n\n    while (readdir_r(dir, &entry, &result) == 0 && result)\n",
+      "old": "    DIR* dir = opendir(path.c_str());\n    if (!dir)\n    {\n        logError(\"opendir\", path);\n        return 0;\n    }\n\n    int count = 0;\n    FileInfo info;                                   \n    struct dirent entry;\n    struct dirent* result = 0;\n\n    while (readdir_r(dir, &entry, &result) == 0 && result)\n"
+    },
+    {
+      "new": "        if (stat(filename.c_str(), &st) == -1)\n        {\n            logError(\"findFiles/stat\", filename);\n            continue;                                \n        }\n",
+      "old": "        if (stat(filename.c_str(), &st) == -1)\n        {\n            logError(\"stat\", filename);\n            continue;                                \n        }\n"
+    },
+    {
+      "new": "    char resolved[4096];\n\n    if (realpath(path.c_str(), resolved) == 0)\n    {\n        logError(\"getFullFileName/realpath\", path);\n        return false;\n    }\n    else\n    {\n        path = resolved;\n        return true;\n    }\n",
+      "old": "    char resolved[4096];\n\n    if (realpath(path.c_str(), resolved))\n    {\n        path = resolved;\n        return true;\n    }\n\n    logError(\"getFullFileName/realpath\", path);\n    return false;\n"
     }
   ],
   "version": 1

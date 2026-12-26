@@ -16,11 +16,8 @@ public:
         : m_delimiters(), m_position(0)
     /* RECON: unverified */ {
     }
-    SimpleTokenizer(const std::string& text, const std::string& delimiters)
-        : m_delimiters(), m_position(0)
-    /* RECON: unverified */ {
-        init(text, delimiters);
-    }
+    SimpleTokenizer(const std::string& text, const std::string& delimiters);
+    ~SimpleTokenizer();
     void init(const std::string& text, const std::string& delimiters)
     /* RECON: unverified */ {
         m_position = 0;
@@ -31,19 +28,7 @@ public:
             m_delimiters[c >> 5] |= uint32_t(1) << (c & 31);
         }
     }
-    bool next(std::string& token)
-    /* RECON: unverified */ {
-        token.clear();
-        while (m_position < m_text.size() && isDelimiter(m_text[m_position]))
-            ++m_position;
-        const unsigned int start = m_position;
-        if (start >= m_text.size())
-            return false;
-        while (m_position < m_text.size() && !isDelimiter(m_text[m_position]))
-            ++m_position;
-        token = mid(m_text, start, m_position - start);
-        return true;
-    }
+    bool next(std::string& token);
      
     std::string mid(const std::string& text, unsigned long start, unsigned long count) const
     /* RECON: unverified */ {

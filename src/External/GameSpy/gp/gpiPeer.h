@@ -33,7 +33,7 @@ Please see the GameSpy Presence SDK documentation for more information
 
 // Timeout for a peer connection, in milliseconds.
 /////////////////////////////////////////////
-#define GPI_PEER_TIMEOUT               (10 * 1000)
+#define GPI_PEER_TIMEOUT               (5 * 60)
 
 // Timeout for a peer operation, in milliseconds
 ////////////////////////////////////////////
@@ -84,8 +84,8 @@ typedef struct GPIPeer_s
 	GPIBool initiated;
 	//SOCKET sock;
 	unsigned int ip;
-	unsigned short port;
 	GPProfile profile;
+	unsigned short port;
 	time_t timeout;
 	int nackCount;
 	GPIBuffer inputBuffer;
@@ -115,7 +115,7 @@ gpiPeerStartConnect(
 );
 
 // NOTE: use this function when in a gp function
-GPIPeer * gpiGetPeerByProfile(const GPConnection * connection,
+GPIPeer * gpiGetConnectedPeer(const GPConnection * connection,
 							  int profileid);
 
 // NOTE: use this function only when in a UDP layer callback

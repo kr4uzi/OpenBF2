@@ -11,6 +11,10 @@
     {
       "new": "    bool  m_punkBuster;\n    bool  m_ranked;\n    bool  m_useGlobalRank;\n    bool  m_useGlobalUnlocks;\n    int   m_endOfRoundDelay;\n    int   m_numReservedSlots;\n    bool  m_friendlyFireWithMines;\n    bool  m_noVehicles;\n",
       "old": "    bool  m_punkBuster;                   \n     \n    bool  m_useGlobalRank;                \n    bool  m_useGlobalUnlocks;             \n    int   m_endOfRoundDelay;              \n"
+    },
+    {
+      "new": "    int  getNumPlayersNeededToStart() const;\n    int  getGameSpyPort() const { return m_gameSpyPort; }\n",
+      "old": "    int  getNumPlayersNeededToStart() const;\n"
     }
   ],
   "version": 1

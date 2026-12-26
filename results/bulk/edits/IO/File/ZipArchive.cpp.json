@@ -47,6 +47,18 @@
     {
       "new": "static int stub_43(int*) /* RECON: stub 33:29943 */ { int a[40]; a[0] = 0; stub_43(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_43(a); } return x+y+z; }  \nunsigned int ZipReadStream::write(const void*  , unsigned int  )\n",
       "old": " \nunsigned int ZipReadStream::write(const void*  , unsigned int  )\n"
+    },
+    {
+      "new": "    , m_contentCheck(true)       \n{\n    BF_ASSERT(m_handler);\n    m_handler->addRef();\n}\n",
+      "old": "    , m_contentCheck(true)       \n{\n    m_handler->addRef();\n}\n"
+    },
+    {
+      "new": "    m_filename.assign(file);\n\n    FileHandle* handle = openFileHandle();\n    if (!handle)\n        return false;\n\n    BF_ASSERT(handle->fileHandle);\n    const bool ok = readEntries(handle);\n",
+      "old": "    m_filename.assign(file);\n\n    FileHandle* handle = openFileHandle();\n    if (!handle)\n        return false;\n\n    const bool ok = readEntries(handle);\n"
+    },
+    {
+      "new": "    char* scratch = new char[n];\n    if (read(scratch, n) == n)\n    {\n        delete[] scratch;\n        return 1;\n    }\n    delete[] scratch;\n    return 0;\n",
+      "old": "    char* scratch = new char[n];\n    const unsigned int got = read(scratch, n);       \n    const bool ok = (got == n);\n    delete[] scratch;\n    return ok ? 1 : 0;\n"
     }
   ],
   "version": 1

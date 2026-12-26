@@ -1428,21 +1428,23 @@ inline void normalizeHitDirection(Vec3& v)
  
  
  
+void Soldier::wakeUpRagdoll()
+{
+    if (m_ragDoll)
+        m_ragDoll->wakeUp();
+}
+
 void Soldier::applyExplosionForce(const Vec3& force)
 /* RECON: different 33:66785 */ {
     if (m_ragDoll && !m_ragDoll->m_awake)
         return;
     const float k = *rd_expForceMod;
-    m_explosionForce.x = force.x * k;
-    m_explosionForce.y = force.y * k;
-    m_explosionForce.z = k * force.z;
+    Vec3 scaled;
+    scaled.x = force.x * k;
+    scaled.y = force.y * k;
+    scaled.z = k * force.z;
+    m_explosionForce = scaled;
     m_explosionForceTime = 0.5f;                                              
-}
-
-void Soldier::wakeUpRagdoll()
-{
-    if (m_ragDoll)
-        m_ragDoll->wakeUp();
 }
 
  
@@ -1778,5 +1780,6 @@ Vec3 Soldier::getLowestVisiblePosition() const
 }  
 }  
 }  
+static int stub_end(int*) /* RECON: stub 33:1622 */ { int a[40]; a[0] = 0; stub_end(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_end(a); } return x+y+z; }
 /* RECON: missing 33:36969 _ZThn324_N4dice3hfe5world7Soldier12dropWeaponFxEbRNS0_4Vec3Ei */
 /* RECON: missing 33:45440 dice::hfe::world::_GLOBAL__N_Game_Objects_Game_SoldierAnimation.cppJW4FSa::JumpTestPredicator::predicate */

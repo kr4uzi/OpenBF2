@@ -540,7 +540,7 @@ static GHTTPBool ptaFilePlanetCompletedCallback
 	GHTTPByteCount bufferLen,
 	void * param
 )
-/* RECON: unverified 33:5133 */ {
+{
 	ptaFilePlanetInfoData * data = (ptaFilePlanetInfoData *)param;
 	int len;
 	char description[256];

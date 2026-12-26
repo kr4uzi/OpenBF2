@@ -439,7 +439,6 @@ static void ciFreeCallbackData(ciCallbackData * data)
 		 gsifree(VALUE);
 		 break;
 	}
-
 	case CALLBACK_GET_GLOBAL_KEYS:
 	{
 		int i;
@@ -472,20 +471,17 @@ static void ciFreeCallbackData(ciCallbackData * data)
 		gsifree(VALUES);
 		break;
 	}
-
 	case CALLBACK_AUTHENTICATE_CDKEY:
 	{
 		ciCallbackAuthenticateCDKeyParams * callbackParams = (ciCallbackAuthenticateCDKeyParams *)data->callbackParams;
 		gsifree(MESSAGE);
 		break;
 	}
-
 	default:
 		// The type for this callback is messed up.
 		///////////////////////////////////////////
 		assert(0);
 	}
-
 	// gsifree the params structure.
 	/////////////////////////////
 	gsifree(data->callbackParams);
@@ -535,6 +531,10 @@ void ciCleanupCallbacks(CHAT chat)
 		ArrayFree(connection->callbackList);
 	}
 }
+
+
+
+
 
 CHATBool ciAddCallback_(CHAT chat, int type, void * callback, void * callbackParams, void * param, int ID, const char * channel, size_t callbackParamsSize)
 /* RECON: different 33:29971 */ {
@@ -1253,24 +1253,6 @@ static void ciCallCallback(CHAT chat, ciCallbackData * data)
 		unsigned short* channel_W = UTF8ToUCS2StringAlloc(CHANNEL);
 		callback(chat, SUCCESS, channel_W, MODE, param);
 		gsifree(channel_W);
-		break;
-#endif
-	}
-
-	case CALLBACK_GET_UDPRELAY:
-	{
-		ciCallbackGetUdpRelayParams * callbackParams = (ciCallbackGetUdpRelayParams *)data->callbackParams;
-		chatGetUdpRelayCallback callback = (chatGetUdpRelayCallback)data->callback;
-#ifndef GSI_UNICODE
-		callback(chat, CHANNEL, callbackParams->udpIp, callbackParams->udpPort, callbackParams->udpKey, param);
-		break;
-#else
-		// Copy all the params, call the callback, free the params
-		unsigned short* channel_W = UTF8ToUCS2StringAlloc(CHANNEL);
-		unsigned short* udpIp_W = UTF8ToUCS2StringAlloc(callbackParams->udpIp);
-		callback(chat, channel_W, udpIp_W, callbackParams->udpPort, callbackParams->udpKey, param);
-		gsifree(channel_W);
-		gsifree(udpIp_W);
 		break;
 #endif
 	}

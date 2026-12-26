@@ -1,6 +1,6 @@
 /* RECON: partial 33:4631 */ #line 1 "IO/Network/ProtocolLayer/NetServerThread.cpp"
  
-
+#include <iostream>
 #include "NetServerThread.h"
 
 #include "NetServer.h"

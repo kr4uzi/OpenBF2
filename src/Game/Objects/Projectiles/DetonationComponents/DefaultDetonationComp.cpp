@@ -371,8 +371,11 @@ void DefaultDetonationComp::activate()
  
  
 void DefaultDetonationComp::setTargetObject(IObject* target)
-/* RECON: different 33:21312 */ {
-    m_targetHandle = target ? target->getWeakPtr() : WeakPtr<IObject>();
+{
+    if (target)
+        m_targetHandle = target->getWeakPtr();
+    else
+        m_targetHandle = WeakPtr<IObject>();
 }
 
  
@@ -954,22 +957,37 @@ DefaultDetonationCompTemplate::DefaultDetonationCompTemplate()
     , m_useCollisionNormal(true)
     , m_triggerAngle(0.0f)
     , m_triggerTime(0.0f)
-    , m_allowFriendlyFireDetonation(false)
-    , m_timeUntilCanDetonate(0.0f)
-/* RECON: different 33:31822 33:55404 */ {
-    m_effectRotation[0] = 0.0f;
-    m_effectRotation[1] = 0.0f;
-    m_effectRotation[2] = 0.0f;
+{
+    float* rot = m_effectRotation;
 
-     
-     
-    static const float kFlashbangDefaults[21] = {
-        0.5f, 1.0f, 0.12f, 2.0f,  6.0f, 2.0f,  6.0f,      
-        0.5f, 1.0f, 0.02f, 1.0f,  5.0f, 1.0f,  5.0f,      
-        0.96f, 1.0f, 0.02f, 2.0f, 10.0f, 2.0f, 10.0f      
-    };
-    for (int i = 0; i < 21; ++i)
-        m_flashbang[i] = kFlashbangDefaults[i];
+    m_flashbang[0] = 0.5f;
+    m_flashbang[1] = 1.0f;
+    m_flashbang[2] = 0.12f;
+    m_flashbang[3] = 2.0f;
+    m_flashbang[4] = 6.0f;
+    m_flashbang[5] = 2.0f;
+    m_flashbang[6] = 6.0f;
+    m_flashbang[7] = 0.5f;
+    m_flashbang[8] = 1.0f;
+    m_flashbang[9] = 0.02f;
+    m_flashbang[10] = 1.0f;
+    m_flashbang[11] = 5.0f;
+    m_flashbang[12] = 1.0f;
+    m_flashbang[13] = 5.0f;
+    m_flashbang[14] = 0.96f;
+    m_flashbang[15] = 1.0f;
+    m_flashbang[16] = 0.02f;
+    m_flashbang[17] = 2.0f;
+    m_flashbang[18] = 10.0f;
+    m_flashbang[19] = 2.0f;
+    m_flashbang[20] = 10.0f;
+
+    m_allowFriendlyFireDetonation = false;
+    m_timeUntilCanDetonate = 0.0f;
+
+    rot[0] = 0.0f;
+    rot[1] = 0.0f;
+    rot[2] = 0.0f;
 }
 
 void DefaultDetonationCompTemplate::addRef() { ++m_refCount; }
@@ -979,9 +997,11 @@ int  DefaultDetonationCompTemplate::getRef() { return m_refCount; }
  
 int DefaultDetonationCompTemplate::release()
 /* RECON: different 33:62850 */ {
-    int remaining = m_refCount; --remaining; m_refCount = remaining;
+    int remaining = m_refCount;
+    --remaining;
+    m_refCount = remaining;
     if (remaining == 0)
-        ::operator delete(this);
+        delete this;
     return remaining;
 }
 
@@ -1081,6 +1101,11 @@ void DefaultDetonationCompTemplate::setTriggerAngle(float degrees)
  
  
  
+static inline float vectorLength(const float* v)
+/* RECON: unverified */ {
+    return sqrtf(v[0] * v[0] + v[1] * v[1] + v[2] * v[2]);
+}
+
 bool DefaultDetonationCompTemplate::makeScript(io::IStream* stream)
 /* RECON: different 33:51837 */ {
     std::ostringstream script;
@@ -1134,27 +1159,13 @@ bool DefaultDetonationCompTemplate::makeScript(io::IStream* stream)
     }
 
      
-    if (fabsf(m_detectionRadius - 2.0f) > FLT_EPSILON)
+    if (!(fabsf(m_detectionRadius - 2.0f) <= FLT_EPSILON))
         script << "ObjectTemplate.detonation.detectionRadius " << m_detectionRadius << std::endl;
 
     if (m_showMineIndicationIcon)
         script << "ObjectTemplate.detonation.showMineIndicationIcon 1" << std::endl;
 
-#if DEDICATED && !defined(_MSC_VER)
-     
-     
-    const __typeof__((m_effectRotation[0])) x = (m_effectRotation[0]);
-    const __typeof__((m_effectRotation[1])) y = (m_effectRotation[1]);
-    const __typeof__((m_effectRotation[2])) z = (m_effectRotation[2]);
-    const __typeof__(((((z)*(z)))+(((((y)*(y)))+(((x)*(x))))))) length = ((((z)*(z)))+(((((y)*(y)))+(((x)*(x))))));
-    __typeof__(sqrtf(length)) root = sqrtf(length);
-    if (((root)!=(root))) root = (std::sqrt(((float)(length))));
-    if (((root)>((0))))
-#else
-    if (sqrtf(m_effectRotation[0] * m_effectRotation[0]
-            + m_effectRotation[1] * m_effectRotation[1]
-            + m_effectRotation[2] * m_effectRotation[2]) > 0.0f)
-#endif
+    if (vectorLength(m_effectRotation) > 0.0f)
     {
         script << "ObjectTemplate.detonation.effectRotation "
                << m_effectRotation[0] << '/' << m_effectRotation[1] << '/' << m_effectRotation[2]

@@ -2,7 +2,7 @@
  
  
  
-
+#include <iostream>
 #include "ClientGameLogic.h"
 #include "../Main/Game.h"                                   
 
@@ -93,6 +93,12 @@ void sendPlayerRequest(world::IPlayer* player, unsigned int eventId, void* paylo
 
 bool s_inReset = false;                                     
 
+template <class T>
+inline T& fieldAt(void* object, int offset)
+/* RECON: unverified */ {
+    return *reinterpret_cast<T*>(static_cast<char*>(object) + offset);
+}
+
 }  
 
  
@@ -100,17 +106,13 @@ bool s_inReset = false;
  
 ClientGameLogic::ClientGameLogic()
     : m_refCount(1)
-    , m_dword1F0(0)
-    , m_dword1F4(0)
-    , m_dword1F8(0)
-    , m_dword1FC(0)
-    , m_dword200(0)
-    , m_dword204(0)
+    , m_vector1F0(0.0f, 0.0f, 0.0f)
+    , m_vector1FC(0.0f, 0.0f, 0.0f)
     , m_pendingExitTick(0)
     , m_exitKeyDownTick(0)
     , m_lastExitClearedTick(0)
 /* RECON: different 33:60813 33:62893 */ {
-    m_isServer = false;                                     
+    fieldAt<bool>(this, 0x3a) = false;
     ClientGameLogic::reset();                               
 }
 
@@ -150,7 +152,7 @@ void ClientGameLogic::reset()
  
  
 void ClientGameLogic::restartDemoPlayback()
-/* RECON: unverified 33:62924 */ {
+{
     destroyAllControlPoints();
     reset();                                                
     world::objectManager->destroyObjects();                 
@@ -563,52 +565,59 @@ void ClientGameLogic::createObject(std::string)
 
  
 void ClientGameLogic::handleEvent(EventCategory category, unsigned int id, EventNode* node, void* data)
-/* RECON: different 33:53651 */ {
-    if (category == static_cast<EventCategory>(0))
+{
+    switch (category)
     {
-        if (id == 6)
+    case static_cast<EventCategory>(1):
+        switch (id)
         {
-            reset();                                                      
-            return;
+        case 1:
+        case 2:
+        case 3:
+        case 4:
+        case 6:
+        case 8:
+            break;
+        default:
+            GameLogic::handleEvent(category, id, node, data);
+            break;
         }
-        if (id <= 6)
+        break;
+    case static_cast<EventCategory>(0):
+        switch (id)
         {
-            if (id == 1)
+        case 1:
+            fieldAt<int>(this, 0x34) = *fieldAt<int*>(node, 0x20);
+            break;
+        case 14:
+        {
+            world::IObject* object = io::networkManager->getObject(*static_cast<unsigned short*>(data));
+            if (object)
             {
-                m_gameStatus = *static_cast<int*>(data);                  
-                return;
+                if (world::IObjectComponent* armor = object->getArmorComponent())
+                    static_cast<world::IArmorGLComp*>(armor)->setSoldierIsRevived();
             }
+            break;
+        }
+        case 6:
+            reset();
+            break;
+        default:
             GameLogic::handleEvent(category, id, node, data);
-            return;
+            break;
         }
-        if (id != 14)
-        {
-            GameLogic::handleEvent(category, id, node, data);
-            return;
-        }
-        world::IObject* object = io::networkManager->getObject(*static_cast<unsigned short*>(data));
-        if (object)
-        {
-            if (world::IObjectComponent* armor = object->getArmorComponent())           
-                static_cast<world::IArmorGLComp*>(armor)->setSoldierIsRevived();        
-        }
-        return;
-    }
-    if (category == static_cast<EventCategory>(1))
-    {
-        if (id == 6 || id == 8 || (id >= 1 && id <= 4))
-            return;                                                       
+        break;
+    default:
         GameLogic::handleEvent(category, id, node, data);
-        return;
+        break;
     }
-    GameLogic::handleEvent(category, id, node, data);
 }
 
  
  
  
 void ClientGameLogic::toggleLocalFreeCamera()
-/* RECON: unverified 33:50131 */ {
+{
     world::IPlayer* const local = world::playerManager->getLocalHumanPlayer();    
     if (!local)
         return;

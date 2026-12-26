@@ -2,7 +2,7 @@
  
  
  
-
+#include <iostream>
 #include "VoipServerConnection.h"
 #include "../../Platform/X87Compat.h"
 

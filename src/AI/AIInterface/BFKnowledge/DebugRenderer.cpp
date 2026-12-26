@@ -3,7 +3,7 @@
  
  
  
-
+#include <iostream>
 #include "DebugRenderer.h"
 
 #include "../../AIDLL/AI/Main/CommonSingletonServer.h"
@@ -26,13 +26,13 @@ namespace {
  
 inline geom::IDebugLineDrawer* lineDrawer()
 /* RECON: unverified */ {
-    return static_cast<geom::IDebugLineDrawer*>(RenderSingletonServer::m_debugLineDrawer);
+    return static_cast<geom::IDebugLineDrawer*>(RenderSingletonServer::m_BFDebugLineDrawer);
 }
 
  
 inline geom::IDebugCircleDrawer* circleDrawer()
 /* RECON: unverified */ {
-    return static_cast<geom::IDebugCircleDrawer*>(RenderSingletonServer::m_debugCircleDrawer);
+    return static_cast<geom::IDebugCircleDrawer*>(RenderSingletonServer::m_BFDebugCircleDrawer);
 }
 
  
@@ -55,7 +55,7 @@ IDebugRenderer::IDebugRenderer()
 
  
 IDebugRenderer::~IDebugRenderer()
-/* RECON: unverified 33:41723 33:44343 33:64120 */ {
+{
     if (BFSingletonServer::m_iDebugRenderer == this)
         classManager->unregisterSimpleSingleton(std::string("IDebugRenderer"));
 }
@@ -82,7 +82,7 @@ void DebugRenderer::reset()
  
  
 int DebugRenderer::drawLine(const std::vector<Vec3>& points, unsigned int colour, float width) const
-/* RECON: different 33:49907 */ {
+{
     lineDrawer()->drawRibbon(reinterpret_cast<const std::vector<D3DXVECTOR3>&>(points), colour, width, true);
 }
 
@@ -90,7 +90,7 @@ int DebugRenderer::drawLine(const std::vector<Vec3>& points, unsigned int colour
  
  
 int DebugRenderer::drawCircle(const Vec3& normal, const Vec3& centre, float radius, unsigned int colour, bool terrain, int segments) const
-/* RECON: different 33:12639 */ {
+{
     circleDrawer()->drawCircle(normal, centre, radius, colour, terrain, static_cast<unsigned int>(segments));
 }
 
@@ -116,14 +116,14 @@ int DebugRenderer::draw3dText(const Vec3& position, const std::vector<std::strin
  
  
 int DebugRenderer::drawTriangle(const std::vector<Vec3>& vertices, const std::vector<unsigned int>& colours, bool depth) const
-/* RECON: different 33:52942 */ {
+{
     lineDrawer()->drawTriangles(vertices, colours, depth);
 }
 
  
  
 int DebugRenderer::drawMesh(Vec3* vertices, unsigned int* indices, int count, unsigned int* colours, bool depth) const
-/* RECON: different 33:36957 */ {
+{
     lineDrawer()->drawMesh(vertices, indices, count, colours, depth);
 }
 

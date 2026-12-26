@@ -118,9 +118,9 @@ typedef struct
   GPICallbackData * lastCallback;
   GPIBuffer updateproBuffer;
   GPIBuffer updateuiBuffer;
-  GPIPeer * peerList;
   DArray transfers;
   unsigned int nextTransferID;
+  GPIPeer * peerList;
   int productID;
   int namespaceID;
   char loginTicket[GP_LOGIN_TICKET_LEN];

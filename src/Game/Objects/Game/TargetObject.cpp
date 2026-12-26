@@ -1,6 +1,6 @@
 /* RECON: partial 33:1652 */ #line 1 "Game/Objects/Game/TargetObject.cpp"
  
-
+#include <iostream>
 #include "TargetObject.h"
 #include "../ObjectTickArithmetic.h"
 
@@ -50,15 +50,8 @@ TargetObject::~TargetObject() {}
 
  
  
-void TargetObject::init()
-/* RECON: unverified 33:54585 */ {
-    Bundle::init();
-    objectManager->postMessage(this, static_cast<TemplateMessage>(29), 0.0f);
-}
-
- 
 void TargetObject::destroy(bool force)
-/* RECON: unverified 33:29862 */ {
+{
     if (m_registeredWithGameLogic)
     {
         m_registeredWithGameLogic = false;
@@ -68,31 +61,13 @@ void TargetObject::destroy(bool force)
 }
 
  
- 
- 
- 
- 
- 
-void TargetObject::handleUpdate(float, unsigned int)
+void TargetObject::init()
 {
-    if (m_template->timeToLive != -1.0f && m_targetActive && m_template->timeToLive > 0.0f)
-    {
-        if (m_activatedTick + m_template->timeToLiveTicks <
-            static_cast<unsigned int>(WorldPref::getTickCount()))
-        {
-            setTargetActive(false, true);
-        }
-    }
+    Bundle::init();
+    objectManager->postMessage(this, static_cast<TemplateMessage>(29), 0.0f);
 }
 
  
-void TargetObject::handleMessage(TemplateMessage message, IPlayer* player, bool)
-{
-    if (message == static_cast<TemplateMessage>(29))
-        initTargetId();
-    updateActiveStatus(message, player);
-}
-
  
  
  
@@ -108,7 +83,6 @@ void TargetObject::initNetworkableComp()
     }
 }
 
- 
  
 bool TargetObject::initTargetId()
 /* RECON: different 33:29054 */ {
@@ -132,6 +106,32 @@ bool TargetObject::initTargetId()
     const int c = static_cast<GameLogic*>(gameLogic)->m_targetObjectIdCounter++;
     m_targetObjectId = c - 10000;
     return c != 9999;
+}
+
+ 
+ 
+ 
+ 
+ 
+void TargetObject::handleMessage(TemplateMessage message, IPlayer* player, bool)
+{
+    if (message == static_cast<TemplateMessage>(29))
+        initTargetId();
+    updateActiveStatus(message, player);
+}
+
+ 
+ 
+void TargetObject::handleUpdate(float, unsigned int)
+{
+    if (m_template->timeToLive != -1.0f && m_targetActive && m_template->timeToLive > 0.0f)
+    {
+        if (m_activatedTick + m_template->timeToLiveTicks <
+            static_cast<unsigned int>(WorldPref::getTickCount()))
+        {
+            setTargetActive(false, true);
+        }
+    }
 }
 
  
@@ -230,7 +230,7 @@ void TargetObject::updateActiveStatus(TemplateMessage message, IPlayer* player)
 }
 
 void TargetObject::setTargetActive(bool active, bool notify)
-/* RECON: unverified 33:67452 */ {
+{
     if (m_targetObjectId == -1)
         initTargetId();
     m_notifyOnDeactivate = notify;                                                    
@@ -266,7 +266,7 @@ void TargetObject::setTargetActive(bool active, bool notify)
  
  
 void TargetObject::addToNametagManager()
-/* RECON: unverified 33:58899 */ {
+{
     IPlayer* player = playerManager->getLocalHumanPlayer();
     if (player)
     {
@@ -287,9 +287,9 @@ void TargetObject::addToNametagManager()
     }
 }
 
- 
+static int stub_16(int*) /* RECON: stub 33:58899 */ { int a[40]; a[0] = 0; stub_16(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_16(a); } return x+y+z; }  
 void TargetObject::removeFromNametagManager()
-/* RECON: different 33:34056 */ {
+{
     Debug(DebugTypeError, "Game/Objects/Game/TargetObject.cpp", 331)
         << "SingletonServer::getINametagManager()->removeItem(geom::TTTarget, this);";
 }

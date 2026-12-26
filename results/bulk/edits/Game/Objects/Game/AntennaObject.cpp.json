@@ -1,0 +1,13 @@
+{
+  "edits": [
+    {
+      "new": "int  AntennaObject::release()\n{\n    const int left = m_refCount - 1;\n    m_refCount = left;\n    if (left == 0)\n        delete this;\n    return left;\n}\n",
+      "old": "int  AntennaObject::release()\n{\n    const int left = m_refCount - 1;\n    const bool last = (m_refCount == 1);\n    m_refCount = left;\n    if (last)\n        delete this;                                                                  \n    return left;\n}\n"
+    },
+    {
+      "new": "void* AntennaObject::queryInterface(unsigned int iid) const\n{\n    if (iid == IID_IBase || iid == IID_IObject)\n        return const_cast<void*>(static_cast<const void*>(this));\n",
+      "old": "void* AntennaObject::queryInterface(unsigned int iid) const\n{\n    if (iid == IID_IBase || iid == IID_IObject)\n        return const_cast<AntennaObject*>(this);\n"
+    }
+  ],
+  "version": 1
+}

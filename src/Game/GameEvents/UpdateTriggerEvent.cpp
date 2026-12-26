@@ -1,4 +1,6 @@
 /* RECON: partial 33:535 */ #line 1 "Game/GameEvents/UpdateTriggerEvent.cpp"
+#include <iostream>
+#line 1
 #include "UpdateTriggerEvent.h"
 
 #include "../IGame.h"                             

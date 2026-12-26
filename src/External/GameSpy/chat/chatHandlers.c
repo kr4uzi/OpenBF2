@@ -781,16 +781,6 @@ static void ciFilterTimedout(CHAT chat, ciServerMessageFilter * filter)
 
 		FINISH_FILTER;
 	}
-	else if(filter->type == TYPE_GETUDPRELAY)
-	{
-		ciCallbackGetUdpRelayParams params;
-		params.channel = filter->name;
-		params.udpIp = NULL;
-		params.udpKey = 0;
-		params.udpPort = 0;
-
-		FINISH_FILTER;
-	}
 	else
 	{
 		assert(0);
@@ -2090,7 +2080,7 @@ static void ciQuitEnumChannelsCallback(CHAT chat, const char * user, const char 
 void ciQuitHandler(CHAT chat, const ciServerMessage * message)
 /* RECON: different 33:12979 */ {
 	char * reason;
-	//CONNECTION;
+	assert(chat != NULL);
 
 #ifdef FEEDBACK_HANDLERS
 	OutputDebugString("ciQuitHandler called\n");
@@ -2177,7 +2167,7 @@ void ciTopicHandler(CHAT chat, const ciServerMessage * message)
 	char * channel;
 	char * topic;
 	chatChannelCallbacks * callbacks;
-	//CONNECTION;
+	assert(chat != NULL);
 
 #ifdef FEEDBACK_HANDLERS
 	OutputDebugString("ciTopicHandler called\n");
@@ -2280,20 +2270,21 @@ void ciModeHandler(CHAT chat, const ciServerMessage * message)
 		case MODE_RECEIVE_WALLOPS:
 			break;
 
-		case MODE_VOICE:
-			if(change->param)
-				ciUserChangedMode(chat, change->param, channel, CHAT_VOICE, change->enable);
-			break;
-
 		case MODE_OP:
 			if(change->param)
 				ciUserChangedMode(chat, change->param, channel, CHAT_OP, change->enable);
+			break;
+
+		case MODE_VOICE:
+			if(change->param)
+				ciUserChangedMode(chat, change->param, channel, CHAT_VOICE, change->enable);
 			break;
 		case MODE_OPS_OBEY_CHANNEL_LIMIT:
 			break;
 		default:
 			assert(0);
 		}
+
 	}
 
 	// Apply the changes to the mode.
@@ -2311,9 +2302,10 @@ void ciModeHandler(CHAT chat, const ciServerMessage * message)
 	gsifree(changes);
 }
 
+#line 2287
 void ciErrorHandler(CHAT chat, const ciServerMessage * message)
 /* RECON: different 33:30236 */ {
-	//CONNECTION;
+	CONNECTION;
 
 #ifdef FEEDBACK_HANDLERS
 	OutputDebugString("ciErrorHandler called\n");
@@ -2328,6 +2320,7 @@ void ciErrorHandler(CHAT chat, const ciServerMessage * message)
 	ciHandleDisconnect(chat, message->params[0]);
 }
 
+#line 2304
 #line 2304
 void ciInviteHandler(CHAT chat, const ciServerMessage * message)
 /* RECON: different 33:42764 */ {
@@ -2489,7 +2482,7 @@ void ciEndOfNamesHandler(CHAT chat, const ciServerMessage * message)
 	ciFilterMatch matches[4];
 	ciServerMessageFilter * filter;
 	char * channel;
-	//CONNECTION;
+	CONNECTION;
 
 #ifdef FEEDBACK_HANDLERS
 	OutputDebugString("ciEndOfNamesHandler called\n");
@@ -4141,6 +4134,7 @@ void ciRplWelcomeHandler(CHAT chat, const ciServerMessage * message)
 }
 
 #line 4131
+#line 4110
 void ciRplSecureKeyHandler(CHAT chat, const ciServerMessage * message)
 /* RECON: different 33:67616 */ {
 	char * outKeyRand;
@@ -4194,6 +4188,7 @@ void ciRplSecureKeyHandler(CHAT chat, const ciServerMessage * message)
 	}
 }
 
+#line 4163
 #line 4163
 void ciRplCDKeyHandler(CHAT chat, const ciServerMessage * message)
 /* RECON: different 33:41883 */ {

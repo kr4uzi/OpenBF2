@@ -229,7 +229,7 @@ void shutdownSettingsManager()
 }  
 }  
 }  
-/* RECON: missing 33:26576 _ZNSt3mapISsjSt4lessISsESaISt4pairIKSsjEEED1Ev */
-/* RECON: missing 33:34173 _ZNSt3mapISsSsSt4lessISsESaISt4pairIKSsSsEEED1Ev */
-/* RECON: missing 33:47215 _ZNSt3mapISsbSt4lessISsESaISt4pairIKSsbEEED1Ev */
-/* RECON: missing 33:58198 _ZNKSt8_Rb_treeISsSsSt9_IdentityISsESt4lessISsESaISsEE4findERKSs */
+/* RECON: missing 33:26576 std::map::~map */
+/* RECON: missing 33:34173 std::map::~map */
+/* RECON: missing 33:47215 std::map::~map */
+/* RECON: missing 33:58198 std::_Rb_tree::find */

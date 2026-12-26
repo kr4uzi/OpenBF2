@@ -73,12 +73,16 @@ void SocketManager::close()
     ::WSACleanup();
 #endif
 }
-bool SocketManager::isInitialized() { return true; }    
-bool SocketManager::isLinkActive()  { return true; }    
+ISocket* SocketManager::listen(const std::string& addressAndPort, bool b)
+{
+    UDPSocket* socket = new UDPSocket();                     
 
- 
- 
- 
+    if (socket->listen(addressAndPort, b))
+        return socket;
+
+    delete socket;
+    return 0;
+}
 ISocket* SocketManager::connect(const std::string& address, bool blocking)
 /* RECON: different 33:39802 */ {
     UDPSocket* socket = new UDPSocket();
@@ -95,8 +99,9 @@ ISocket* SocketManager::connect(const std::string& address, bool blocking)
 
  
  
+static int stub_6(int*) /* RECON: stub 33:39802 */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; stub_6(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_6(a); } return x+y+z; }  
 ISocket* SocketManager::createSocket()
-/* RECON: different 33:18640 */ {
+{
     UDPSocket* socket = new UDPSocket();
     if (!socket->create(false))
     {
@@ -108,13 +113,21 @@ ISocket* SocketManager::createSocket()
 
  
  
- 
 std::string SocketManager::getHostName()
-/* RECON: different 33:17227 */ {
+{
     char name[256];
     ::gethostname(name, 256);
     return std::string(name);
 }
+
+ 
+ 
+ 
+bool SocketManager::isInitialized() { return true; }    
+
+ 
+ 
+bool SocketManager::isLinkActive()  { return true; }    
 
  
  
@@ -127,6 +140,7 @@ SocketManager* setSocketManager()
 
  
  
+ 
 void shutdownSocketManager()
 /* RECON: unverified 33:12490 */ {
     if (socketManager)                               
@@ -135,20 +149,6 @@ void shutdownSocketManager()
         ::operator delete(socketManager);
         socketManager = 0;
     }
-}
-
- 
- 
- 
-ISocket* SocketManager::listen(const std::string& addressAndPort, bool b)
-{
-    UDPSocket* socket = new UDPSocket();                     
-
-    if (socket->listen(addressAndPort, b))
-        return socket;
-
-    delete socket;
-    return 0;
 }
 
  

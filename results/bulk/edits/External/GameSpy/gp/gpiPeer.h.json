@@ -1,0 +1,17 @@
+{
+  "edits": [
+    {
+      "new": "GPIPeer * gpiGetConnectedPeer(const GPConnection * connection,",
+      "old": "GPIPeer * gpiGetPeerByProfile(const GPConnection * connection,"
+    },
+    {
+      "new": "\tGPProfile profile;\n\tunsigned short port;\n",
+      "old": "\tunsigned short port;\n\tGPProfile profile;\n"
+    },
+    {
+      "new": "#define GPI_PEER_TIMEOUT               (5 * 60)\n",
+      "old": "#define GPI_PEER_TIMEOUT               (10 * 1000)\n"
+    }
+  ],
+  "version": 1
+}

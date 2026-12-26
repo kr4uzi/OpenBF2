@@ -3,6 +3,10 @@
     {
       "new": "bool SupplyDropEvent::deSerialize(io::BitStream* stream)\n{\n    int team = 0;\n    stream->readBits(&team, 32);\n    int value = team;\n    *(char*)&m_team = (char)value;\n\n    stream->readBits(&m_position.x, 32);\n    stream->readBits(&m_position.y, 32);\n\n    if (stream->hasError())\n    {\n        stream->clearError();\n        return false;\n    }\n    return true;\n} ",
       "old": "bool SupplyDropEvent::deSerialize(io::BitStream* stream)\n{\n    int team = 0;\n    stream->readBits(&team, 32);\n    m_team = team;\n\n    stream->readBits(&m_position.x, 32);\n    stream->readBits(&m_position.y, 32);\n\n    if (!stream->hasError())\n        return true;\n    stream->clearError();\n    return false;\n}"
+    },
+    {
+      "new": "#include <iostream>\n#line 1\n#include \"SupplyDropEvent.h\"\n",
+      "old": "#include \"SupplyDropEvent.h\"\n"
     }
   ],
   "version": 1

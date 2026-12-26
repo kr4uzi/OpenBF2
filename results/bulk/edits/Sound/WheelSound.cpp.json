@@ -1,0 +1,25 @@
+{
+  "edits": [
+    {
+      "new": "    if (m_sound)\n        m_sound->setParent(m_node);                                                    \n    if (m_sound)\n        m_sound->setVolumeEvaluator(0, &m_value);                                      \n    if (m_sound)\n        m_sound->setPitchEvaluator(0, &m_value);                                       \n}\n",
+      "old": "    if (m_sound)\n    {\n        m_sound->setParent(m_node);                                                    \n        m_sound->setVolumeEvaluator(0, &m_value);                                      \n        m_sound->setPitchEvaluator(0, &m_value);                                       \n    }\n}\n"
+    },
+    {
+      "new": "    m_value = v < 0.0f ? 0.0f : (v > 1.0f ? 1.0f : v);\n",
+      "old": "    if (v < 0.0f)      v = 0.0f;\n    else if (v > 1.0f) v = 1.0f;\n    m_value = v;\n"
+    },
+    {
+      "new": "const Vec3* ObjectSoundNodeFixed::getVelocity()   { return 0; }\n\ninline float clamp(float value, float low, float high)\n{\n    return value < low ? low : (value > high ? high : value);\n}\n",
+      "old": "const Vec3* ObjectSoundNodeFixed::getVelocity()   { return 0; }\n"
+    },
+    {
+      "new": "    m_sound = static_cast<ISound*>(springTemplate->createSoundFromTemplate(std::string(\"Rotation\"), spring));    \n    const float* value = &m_value;\n    if (m_sound)\n        m_sound->setParent(m_node);                                                    \n    if (m_sound)\n        m_sound->setVolumeEvaluator(0, value);\n    if (m_sound)\n        m_sound->setPitchEvaluator(0, value);\n",
+      "old": "    m_sound = static_cast<ISound*>(springTemplate->createSoundFromTemplate(std::string(\"Rotation\"), spring));    \n    if (m_sound)\n        m_sound->setParent(m_node);                                                    \n    if (m_sound)\n        m_sound->setVolumeEvaluator(0, &m_value);                                      \n    if (m_sound)\n        m_sound->setPitchEvaluator(0, &m_value);                                       \n"
+    },
+    {
+      "new": "    m_value = clamp(std::fabs(0.057295777f * m_spring->m_rotationSpeed), 0.0f, 1.0f);\n",
+      "old": "    float v = std::fabs(0.057295777f * m_spring->m_rotationSpeed);                     \n    m_value = v < 0.0f ? 0.0f : (v > 1.0f ? 1.0f : v);\n"
+    }
+  ],
+  "version": 1
+}

@@ -7,6 +7,14 @@
     {
       "new": "void TiXmlString::append( const char* str, int len )\n",
       "old": "void TiXmlString::append( const char* str, size_t len )\n"
+    },
+    {
+      "new": "bool TiXmlString::operator < (const TiXmlString & compare) const\n",
+      "old": "bool TiXmlString::operator == (const char* compare) const\n{\n\tif ( allocated && compare && *compare )\n\t{\n\t\tassert( cstring );\n\t\treturn ( strcmp( cstring, compare ) == 0 );\n \t}\n\telse if ( length() == 0 && (!compare || !*compare ) )\t \n\t{\n\t\treturn true;\n\t}\n\treturn false;\t\n}\n\n\nbool TiXmlString::operator < (const TiXmlString & compare) const\n"
+    },
+    {
+      "new": "\t\treturn ( strcmp( cstring, compare.cstring ) < 0 );\n \t}\n\treturn false;\n}\n\n\nbool TiXmlString::operator == (const char* compare) const\n{\n\tif ( allocated && compare && *compare )\n\t{\n\t\tassert( cstring );\n\t\treturn ( strcmp( cstring, compare ) == 0 );\n \t}\n\telse if ( length() == 0 && (!compare || !*compare ) )\t \n\t{\n\t\treturn true;\n\t}\n\treturn false;\t\n}\n",
+      "old": "\t\treturn ( strcmp( cstring, compare.cstring ) < 0 );\n \t}\n\treturn false;\n}\n"
     }
   ],
   "version": 1

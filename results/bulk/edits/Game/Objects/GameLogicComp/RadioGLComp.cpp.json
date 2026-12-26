@@ -3,6 +3,18 @@
     {
       "new": "void RadioGLComp::playRepairedMessage()\n{\n    if (m_playRepairedLatch)\n    {\n        game->localRadioMessage(TCCommander, m_template->getRepairedMessage());     \n        m_playRepairedLatch = false;\n        m_playDestroyedLatch = true;\n    }\n}\n\nvoid RadioGLComp::playDestroyedMessage()\n{\n    if (m_playDestroyedLatch)\n    {\n        game->localRadioMessage(TCCommander, m_template->getDestroyedMessage());    \n        m_playDestroyedLatch = false;\n        m_playRepairedLatch = true;\n    }\n}\n",
       "old": "void RadioGLComp::playDestroyedMessage()\n{\n    if (m_playDestroyedLatch)\n    {\n        game->localRadioMessage(TCCommander, m_template->getDestroyedMessage());    \n        m_playDestroyedLatch = false;\n        m_playRepairedLatch = true;\n    }\n}\n\nvoid RadioGLComp::playRepairedMessage()\n{\n    if (m_playRepairedLatch)\n    {\n        game->localRadioMessage(TCCommander, m_template->getRepairedMessage());     \n        m_playRepairedLatch = false;\n        m_playDestroyedLatch = true;\n    }\n}\n"
+    },
+    {
+      "new": "#include <iostream>\n#include \"RadioGLComp.h\"\n",
+      "old": "\n#include \"RadioGLComp.h\"\n"
+    },
+    {
+      "new": "int RadioGLComp::release()\n{\n    const int remaining = m_refCount - 1;\n    m_refCount = remaining;\n    if (remaining == 0 && this)\n        delete this;\n    return remaining;\n}\n",
+      "old": "int RadioGLComp::release()\n{\n    const int remaining = m_refCount - 1;\n    const bool last = (m_refCount == 1);\n    m_refCount = remaining;\n    if (last && this)\n        delete this;\n    return remaining;\n}\n"
+    },
+    {
+      "new": "void* RadioGLComp::queryInterface(unsigned int iid) const\n{\n    RadioGLComp* self = const_cast<RadioGLComp*>(this);\n    if (iid == IID_IBase || iid == IID_IObjectComponent)\n        return self;\n    return iid == IID_IRadioGLComp ? self : 0;\n}\n",
+      "old": "void* RadioGLComp::queryInterface(unsigned int iid) const\n{\n    if (iid == IID_IBase || iid == IID_IObjectComponent || iid == IID_IRadioGLComp)\n        return const_cast<RadioGLComp*>(this);\n    return 0;\n}\n"
     }
   ],
   "version": 1

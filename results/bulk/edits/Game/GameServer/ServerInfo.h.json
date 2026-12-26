@@ -1,0 +1,13 @@
+{
+  "edits": [
+    {
+      "new": "    unsigned char getRequestResponse();\n",
+      "old": "    unsigned char getRequestResponse() const;\n"
+    },
+    {
+      "new": "      bool          voipEnabled;            \n",
+      "old": "      unsigned char voipEnabled;            \n"
+    }
+  ],
+  "version": 1
+}

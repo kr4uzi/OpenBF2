@@ -371,9 +371,6 @@ void SBServerListInit(SBServerList *slist, const char *queryForGamename, const c
 #endif
 	
 	slist->state = sl_disconnected;
-#if !defined(_WIN32)
-	slist->lansenderror = 0;
-#endif
 	SBAllocateServerList(slist);
 	SBRefStrHash(slist); //make sure it's initialized
 	strcpy(slist->queryforgamename, queryForGamename);
@@ -612,10 +609,7 @@ static SBError SendWithRetry(SBServerList *slist, char *data, int len)
         ret = send(slist->slsocket, data, len, 0);
 		if (ret <= 0 && retryCount >= 0) //error! try to reconnect
 		{
-			if (slist->inbufferlen > 0)
-				break;
-			else 
-				SBServerListDisconnect(slist);
+			SBServerListDisconnect(slist);
 			err = SBServerListConnectAndQuery(slist, NULL, NULL, NO_SERVER_LIST, 0);
 			if (err != sbe_noerror)
 			{
@@ -836,7 +830,7 @@ static void FreeKeyList(SBServerList *slist)
 }
 
 void SBServerListDisconnect(SBServerList *slist)
-/* RECON: different 33:42055 */ {
+{
 	if (slist->inbuffer != NULL)
 		gsifree(slist->inbuffer);
 	slist->inbuffer = NULL;

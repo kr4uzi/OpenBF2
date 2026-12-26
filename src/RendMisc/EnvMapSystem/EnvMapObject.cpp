@@ -1,6 +1,6 @@
 /* RECON: partial 33:1896 */ #line 1 "RendMisc/EnvMapSystem/EnvMapObject.cpp"
  
- 
+#include <iostream>
 #ifdef BF2_IMAGE_RENDDX9
 #include "EnvMapObject.h"
 #include "EnvMapManager.h"
@@ -107,7 +107,7 @@ namespace world {
  
 EditableEnvMapObject::EditableEnvMapObject(const EnvMapTemplate* objectTemplate)
     : SimpleObject(objectTemplate), m_envMapObject(0)
-/* RECON: unverified 33:10962 33:20848 */ {
+{
     Object::updateFlags(0x1802, 0);
     IBase* manager = classManager->getSingleton(std::string("EnvMapManager"));
     if (manager)

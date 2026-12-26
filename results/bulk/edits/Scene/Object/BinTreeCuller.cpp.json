@@ -43,6 +43,78 @@
     {
       "new": "            m_root = sibling;\n            sibling->parent = 0;\n        }\n        ::operator delete(parent);\n",
       "old": "            m_root = sibling;\n            sibling->parent = 0;\n        }\n        delete parent;\n"
+    },
+    {
+      "new": "    m_directionOut = &out;\n    const Vec3 half = vec3Scaled(direction, 0.5f);\n    const Vec3 start = from;\n    m_queryOrigin = vec3Sum(start, half);\n    m_queryRadius = std::sqrt(half.x * half.x + half.y * half.y + half.z * half.z);\n    if (m_queryRadius < 0.001f)\n        return;\n\n    m_directionStart = from;\n    m_directionEnd.x = from.x + direction.x;\n    m_directionEnd.y = from.y + direction.y;\n    m_directionEnd.z = from.z + direction.z;\n    m_direction = direction;\n\n    const Vec3 dir = direction;\n    const float inverseLengthSquared = 1.0f / (m_direction.x * m_direction.x\n                                             + m_direction.y * m_direction.y\n                                             + m_direction.z * m_direction.z);\n    m_directionOverLengthSquared = vec3Scaled(dir, inverseLengthSquared);\n    getDirectionObjects(m_root);\n",
+      "old": "    m_directionOut = &out;\n    m_queryOrigin.x = from.x + direction.x * 0.5f;\n    m_queryOrigin.y = from.y + direction.y * 0.5f;\n    m_queryOrigin.z = from.z + direction.z * 0.5f;\n\n    const float halfX = direction.x * 0.5f;\n    const float halfY = direction.y * 0.5f;\n    const float halfZ = direction.z * 0.5f;\n    m_queryRadius = std::sqrt(halfX * halfX + halfY * halfY + halfZ * halfZ);\n    if (!(m_queryRadius >= 0.001f))\n        return;\n\n    m_directionStart = from;\n    m_directionEnd.x = from.x + direction.x;\n    m_directionEnd.y = from.y + direction.y;\n    m_directionEnd.z = from.z + direction.z;\n    m_direction = direction;\n\n    const float lengthSquared = direction.x * direction.x\n                              + direction.y * direction.y\n                              + direction.z * direction.z;\n    const float inverseLengthSquared = 1.0f / lengthSquared;\n    m_directionOverLengthSquared.x = direction.x * inverseLengthSquared;\n    m_directionOverLengthSquared.y = direction.y * inverseLengthSquared;\n    m_directionOverLengthSquared.z = direction.z * inverseLengthSquared;\n    getDirectionObjects(m_root);\n"
+    },
+    {
+      "new": "    if (node->left)\n    {\n        getObjectsInBoxByStartAndEndPos(node->left);\n        getObjectsInBoxByStartAndEndPos(node->right);\n        return;\n    }\n    if (!m_queryPredicator)\n    {\n        m_queryOut->push_back(node->payload.object);\n        return;\n    }\n    IObject* object = node->payload.object;\n    if (m_queryPredicator->predicate(object))\n        m_queryOut->push_back(object);\n}\n",
+      "old": "    if (node->left)\n    {\n        getObjectsInBoxByStartAndEndPos(node->left);\n        getObjectsInBoxByStartAndEndPos(node->right);\n    }\n    else if (!m_queryPredicator || m_queryPredicator->predicate(node->payload.object))\n    {\n        m_queryOut->push_back(node->payload.object);\n    }\n}\n"
+    },
+    {
+      "new": "#include <iostream>\n#include \"BinTreeCuller.h\"\n",
+      "old": "\n#include \"BinTreeCuller.h\"\n"
+    },
+    {
+      "new": "    m_directionOut = &out;\n    const Vec3 half = vec3Scaled(direction, 0.5f);\n    m_queryOrigin.x = half.x + from.x;\n    m_queryOrigin.y = half.y + from.y;\n    m_queryOrigin.z = half.z + from.z;\n    m_queryRadius = std::sqrt(half.x * half.x + half.y * half.y + half.z * half.z);\n    if (m_queryRadius < 0.001f)\n        return;\n\n    const float fx = from.x;\n    const float fy = from.y;\n    const float fz = from.z;\n    m_directionStart.x = fx;\n    m_directionStart.y = fy;\n    m_directionStart.z = fz;\n    m_directionEnd.x = fx + direction.x;\n    m_directionEnd.y = fy + direction.y;\n    m_directionEnd.z = fz + direction.z;\n\n    const float dx = direction.x;\n    const float dy = direction.y;\n    const float dz = direction.z;\n    m_direction.x = dx;\n    m_direction.y = dy;\n    m_direction.z = dz;\n\n    const float inverseLengthSquared = 1.0f / (m_direction.x * m_direction.x\n                                             + m_direction.y * m_direction.y\n                                             + m_direction.z * m_direction.z);\n    m_directionOverLengthSquared.x = dx * inverseLengthSquared;\n    m_directionOverLengthSquared.y = dy * inverseLengthSquared;\n    m_directionOverLengthSquared.z = dz * inverseLengthSquared;\n    getDirectionObjects(m_root);\n",
+      "old": "    m_directionOut = &out;\n    const Vec3 half = vec3Scaled(direction, 0.5f);\n    const Vec3 start = from;\n    m_queryOrigin = vec3Sum(start, half);\n    m_queryRadius = std::sqrt(half.x * half.x + half.y * half.y + half.z * half.z);\n    if (m_queryRadius < 0.001f)\n        return;\n\n    m_directionStart = from;\n    m_directionEnd.x = from.x + direction.x;\n    m_directionEnd.y = from.y + direction.y;\n    m_directionEnd.z = from.z + direction.z;\n    m_direction = direction;\n\n    const Vec3 dir = direction;\n    const float inverseLengthSquared = 1.0f / (m_direction.x * m_direction.x\n                                             + m_direction.y * m_direction.y\n                                             + m_direction.z * m_direction.z);\n    m_directionOverLengthSquared = vec3Scaled(dir, inverseLengthSquared);\n    getDirectionObjects(m_root);\n"
+    },
+    {
+      "new": "    bool fullyInside;\n    if (!m_queryFrustum.inside(node->position, node->radius, fullyInside))\n        return;\n\n    if (!node->isInternal())\n    {\n        IObject* object = node->payload.object;\n        if (m_queryPredicator && !m_queryPredicator->predicate(object))\n            return;\n\n        if (fullyInside)\n            m_queryOut->push_back(node->payload.object);\n        else\n            m_queryAllVisible->push_back(node->payload.object);\n        return;\n    }\n\n    if (fullyInside)\n    {\n        getAllObjects(node);\n        return;\n    }\n    getObjectsByFrustum(node->left);\n    getObjectsByFrustum(node->right);\n}\n",
+      "old": "    bool fullyInside;\n    if (!m_queryFrustum.inside(node->position, node->radius, fullyInside))\n        return;\n\n    if (node->isInternal())\n    {\n        if (fullyInside)\n        {\n            getAllObjects(node);\n            return;\n        }\n        getObjectsByFrustum(node->left);\n        getObjectsByFrustum(node->right);\n        return;\n    }\n\n    if (m_queryPredicator && !m_queryPredicator->predicate(node->payload.object))\n        return;\n\n    if (fullyInside)\n        m_queryOut->push_back(node->payload.object);\n    else\n        m_queryAllVisible->push_back(node->payload.object);\n}\n"
+    },
+    {
+      "new": "    if (!node->isInternal())\n    {\n        if (fullyInside)\n            m_queryOut->push_back(node->payload.object);\n        else\n            m_queryAllVisible->push_back(node->payload.object);\n        return;\n    }\n\n    if (fullyInside)\n    {\n        getAllObjectsNonPred(node);\n        return;\n    }\n    getObjectsByFrustumNonPred(node->left);\n    getObjectsByFrustumNonPred(node->right);\n}\n",
+      "old": "    if (node->isInternal())\n    {\n        if (fullyInside)\n        {\n            getAllObjectsNonPred(node);\n            return;\n        }\n        getObjectsByFrustumNonPred(node->left);\n        getObjectsByFrustumNonPred(node->right);\n        return;\n    }\n\n    if (fullyInside)\n        m_queryOut->push_back(node->payload.object);\n    else\n        m_queryAllVisible->push_back(node->payload.object);\n}\n"
+    },
+    {
+      "new": "namespace dice {\nnamespace hfe {\nnamespace world {\n\nconst std::string versionStr = \"Ver 0.7\";\nconst std::string endOfFileStr = \"END OF FILE\";\n\nnamespace {\n",
+      "old": "namespace dice {\nnamespace hfe {\nnamespace world {\n\nnamespace {\n"
+    },
+    {
+      "new": "    m_directionOut = &out;\n    const Vec3 half = vec3Scaled(direction, 0.5f);\n    Vec3 start = from;\n    const Vec3 mid = vec3Sum(half, start);\n    m_queryOrigin = mid;\n    m_queryRadius = std::sqrt(half.x * half.x + half.y * half.y + half.z * half.z);\n    if (m_queryRadius < 0.001f)\n        return;\n\n    m_directionStart = from;\n    m_directionEnd = vec3Sum(direction, from);\n    m_direction = direction;\n    Vec3 dir = direction;\n\n    const float lengthSquared = m_direction.x * m_direction.x\n                              + m_direction.y * m_direction.y\n                              + m_direction.z * m_direction.z;\n    m_directionOverLengthSquared = vec3Scaled(dir, 1.0f / lengthSquared);\n    getDirectionObjects(m_root);\n",
+      "old": "    m_directionOut = &out;\n    const Vec3 half = vec3Scaled(direction, 0.5f);\n    m_queryOrigin.x = half.x + from.x;\n    m_queryOrigin.y = half.y + from.y;\n    m_queryOrigin.z = half.z + from.z;\n    m_queryRadius = std::sqrt(half.x * half.x + half.y * half.y + half.z * half.z);\n    if (m_queryRadius < 0.001f)\n        return;\n\n    const float fx = from.x;\n    const float fy = from.y;\n    const float fz = from.z;\n    m_directionStart.x = fx;\n    m_directionStart.y = fy;\n    m_directionStart.z = fz;\n    m_directionEnd.x = fx + direction.x;\n    m_directionEnd.y = fy + direction.y;\n    m_directionEnd.z = fz + direction.z;\n\n    const float dx = direction.x;\n    const float dy = direction.y;\n    const float dz = direction.z;\n    m_direction.x = dx;\n    m_direction.y = dy;\n    m_direction.z = dz;\n\n    const float inverseLengthSquared = 1.0f / (m_direction.x * m_direction.x\n                                             + m_direction.y * m_direction.y\n                                             + m_direction.z * m_direction.z);\n    m_directionOverLengthSquared.x = dx * inverseLengthSquared;\n    m_directionOverLengthSquared.y = dy * inverseLengthSquared;\n    m_directionOverLengthSquared.z = dz * inverseLengthSquared;\n    getDirectionObjects(m_root);\n"
+    },
+    {
+      "new": "    directionMidpoint() = m_queryFrustum.m_center;\n    m_queryRadius = m_queryFrustum.m_boundingRadius;\n",
+      "old": "    m_queryOrigin = m_queryFrustum.m_center;               \n    m_queryRadius = m_queryFrustum.m_boundingRadius;       \n"
+    },
+    {
+      "new": "    return x * x + y * y + z * z;\n}\n\ninline float vec3LengthSquared(const Vec3& v)\n{\n    return v.x * v.x + v.y * v.y + v.z * v.z;\n}\n\ninline void vec3Set(Vec3& self, float x, float y, float z)\n{\n    self.x = x;\n    self.y = y;\n    self.z = z;\n}\n\ninline void vec3Assign(Vec3& self, const Vec3& rhs)\n{\n    vec3Set(self, rhs.x, rhs.y, rhs.z);\n}\n\n}  \n",
+      "old": "    return x * x + y * y + z * z;\n}\n\n}  \n"
+    },
+    {
+      "new": "    m_traversalChild[depth] = 0;\n    m_traversalNode[depth] = node;\n",
+      "old": "    m_traversalChild[depth + 1] = 0;\n    m_traversalNode[depth] = node;\n"
+    },
+    {
+      "new": "        if (!entry || m_traversalChild[current] == 2)\n        {\n            --current;\n            ++m_traversalChild[current];\n        }\n        else if (!entry->left)\n        {\n            m_queryOut->push_back(entry->payload.object);\n            --current;\n            ++m_traversalChild[current];\n        }\n        else\n        {\n            m_traversalNode[current + 1] = (&entry->left)[m_traversalChild[current]];\n            ++current;\n            m_traversalChild[current] = 0;\n        }\n",
+      "old": "        if (!entry || m_traversalChild[current + 1] == 2)\n        {\n            --current;\n            ++m_traversalChild[current + 1];\n        }\n        else if (!entry->left)\n        {\n            m_queryOut->push_back(entry->payload.object);\n            --current;\n            ++m_traversalChild[current + 1];\n        }\n        else\n        {\n            m_traversalNode[current + 1] = m_traversalChild[current + 1] == 0\n                ? entry->left : entry->right;\n            ++current;\n            m_traversalChild[current + 1] = 0;\n        }\n"
+    },
+    {
+      "new": "    vec3Assign(m_queryOrigin, vec3Sum(half, Vec3(from.x, from.y, from.z)));\n    m_queryRadius = std::sqrt(half.x * half.x + half.y * half.y + half.z * half.z);\n",
+      "old": "    Vec3 start = from;\n    const Vec3 mid = vec3Sum(half, start);\n    m_queryOrigin = mid;\n    m_queryRadius = std::sqrt(half.x * half.x + half.y * half.y + half.z * half.z);\n"
+    },
+    {
+      "new": "    vec3Set(m_directionStart, from.x, from.y, from.z);\n    vec3Set(m_directionEnd,\n            m_directionStart.x + direction.x,\n            m_directionStart.y + direction.y,\n            m_directionStart.z + direction.z);\n    vec3Set(m_direction, direction.x, direction.y, direction.z);\n    const Vec3 dir(m_direction.x, m_direction.y, m_direction.z);\n\n    vec3Assign(m_directionOverLengthSquared,\n               vec3Scaled(dir, 1.0f / vec3LengthSquared(m_direction)));\n",
+      "old": "    m_directionStart = from;\n    m_directionEnd = vec3Sum(direction, from);\n    m_direction = direction;\n    Vec3 dir = direction;\n\n    const float lengthSquared = m_direction.x * m_direction.x\n                              + m_direction.y * m_direction.y\n                              + m_direction.z * m_direction.z;\n    m_directionOverLengthSquared = vec3Scaled(dir, 1.0f / lengthSquared);\n"
+    },
+    {
+      "new": "inline void vec3Assign(Vec3& self, const Vec3& rhs)\n{\n    vec3Set(self, rhs.x, rhs.y, rhs.z);\n}\n\ninline void vec3SetSum(Vec3& self, const Vec3& a, const Vec3& b)\n{\n    vec3Set(self, a.x + b.x, a.y + b.y, a.z + b.z);\n}\n\ninline Vec3 vec3Copy(const Vec3& v)\n{\n    return Vec3(v.x, v.y, v.z);\n}\n",
+      "old": "inline void vec3Assign(Vec3& self, const Vec3& rhs)\n{\n    vec3Set(self, rhs.x, rhs.y, rhs.z);\n}\n"
+    },
+    {
+      "new": "    int current = depth;\n    m_traversalChild[current] = 0;\n    m_traversalNode[depth] = node;\n    do\n",
+      "old": "    m_traversalChild[depth] = 0;\n    m_traversalNode[depth] = node;\n    int current = depth;\n    do\n"
+    },
+    {
+      "new": "    vec3SetSum(m_directionEnd, m_directionStart, direction);\n    vec3Set(m_direction, direction.x, direction.y, direction.z);\n    const Vec3 dir = vec3Copy(m_direction);\n",
+      "old": "    vec3Set(m_directionEnd,\n            m_directionStart.x + direction.x,\n            m_directionStart.y + direction.y,\n            m_directionStart.z + direction.z);\n    vec3Set(m_direction, direction.x, direction.y, direction.z);\n    const Vec3 dir(m_direction.x, m_direction.y, m_direction.z);\n"
+    },
+    {
+      "new": "    directionMidpoint() = m_queryFrustum.getCenter();\n    m_queryRadius = m_queryFrustum.getBoundingRadius();\n",
+      "old": "    directionMidpoint() = m_queryFrustum.m_center;\n    m_queryRadius = m_queryFrustum.m_boundingRadius;\n"
     }
   ],
   "version": 1

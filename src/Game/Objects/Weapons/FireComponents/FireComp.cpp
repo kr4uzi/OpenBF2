@@ -321,16 +321,11 @@ IWeaponDeviationComp::~IWeaponDeviationComp() /* RECON: unverified */ {}
  
 FireComp::FireComp(FireCompTemplate* objectTemplate)
     : m_projectiles()
-    , m_weaponState(0)
     , m_lastMagazineIndex(-1)
-    , m_fireRate(static_cast<FireRate>(2))
     , m_fireAtTick(0)
     , m_reloadAtTick(0)
     , m_sequenceNumber(0)
     , m_maxShots(0)
-     
-    , m_cachedMagazineCount(0)
-     
     , m_fireCompletionState(0)
     , m_lastFiredProjectileId(-1)
     , m_fireStartDelay(false)
@@ -352,13 +347,10 @@ FireComp::FireComp(FireCompTemplate* objectTemplate)
 /* RECON: different 33:18448 33:24524 */ {
      
      
-    m_refCount = 1;
-
-    m_projectileOrigin = Mat4::getIdentity();
-    m_lockedCameraTransform = Mat4::getIdentity();
-
     const std::vector<FireRate>& rates = objectTemplate->getFireRates();
-    if (!rates.empty())
+    if (rates.size() == 0)
+        m_fireRate = static_cast<FireRate>(2);
+    else
         m_fireRate = rates[0];
 
      
@@ -460,7 +452,7 @@ void FireComp::enable()
 extern int* g_localPredictionConfirmationTime;
 
 bool FireComp::isWaitingForMissileConfirm() const
-/* RECON: unverified 33:19040 */ {
+{
     const unsigned int deadline = m_currentProjectile
         + static_cast<unsigned int>(*g_localPredictionConfirmationTime);
     return deadline > static_cast<unsigned int>(WorldPref::getTickCount());
@@ -691,8 +683,10 @@ void FireComp::destroy()
 }
 
  
-bool FireComp::getUseLocalPrediction(const IObjectTemplate* objectTemplate) const
-/* RECON: unverified */ {
+bool FireComp::getUseLocalPrediction(dice::hfe::world::IObjectTemplate const* objectTemplate)
+{
+    extern int* g_localPrediction;
+
     IPlayer* const player = firearm()->getPlayerByForce();
     IProjectileObjectTemplate* const projectileTemplate =
         static_cast<IProjectileObjectTemplate*>(
@@ -702,14 +696,13 @@ bool FireComp::getUseLocalPrediction(const IObjectTemplate* objectTemplate) cons
         && player == playerManager->getLocalHumanPlayer()
         && projectileTemplate
         && !objectTemplate->getNetworkableInfo().empty()
-        && (static_cast<GenericProjectileTemplate*>(projectileTemplate)
-                ->getLocalPredictOnClient()
-            || *localPrediction == 1);
+        && (projectileTemplate->getLocalPredictOnClient()
+            || *g_localPrediction == 1);
 }
 
 
-bool FireComp::ignoreNetworkedProjectileOnClient(const IObjectTemplate* objectTemplate) const
-/* RECON: unverified */ {
+bool FireComp::ignoreNetworkedProjectileOnClient(dice::hfe::world::IObjectTemplate const* objectTemplate)
+/* RECON: different 33:52093 */ {
     if (!objectTemplate)
         return false;
     if (getUseLocalPrediction(objectTemplate))
@@ -798,21 +791,20 @@ IObject* FireComp::createProjectile(const IObjectTemplate* objectTemplate, const
 void FireComp::setProjectileParameters(IProjectileObject* projectileFace,
                                        IPlayerControlObject* pco)
 /* RECON: different 33:56309 */ {
-    GenericProjectile* const projectile = static_cast<GenericProjectile*>(projectileFace);
     IPlayer* const player = firearm()->getPlayer();
 
-    projectile->setPlayer(player);
+    projectileFace->setPlayer(player);
     if (player)
-        projectile->setTeam(player->getTeam());
+        projectileFace->setTeam(player->getTeam());
 
-    projectile->setLauncherWeapon(firearm());
+    projectileFace->setLauncherWeapon(firearm());
     if (!pco)
     {
-        projectile->setLauncherVehicle(0);
+        projectileFace->setLauncherVehicle(0);
     }
     else
     {
-        projectile->setLauncherVehicle(
+        projectileFace->setLauncherVehicle(
             static_cast<IObject*>(pco->queryInterface(IID_IObject)));
     }
 }

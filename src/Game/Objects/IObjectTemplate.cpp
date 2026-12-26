@@ -2,7 +2,7 @@
  
  
  
-
+#include <iostream>
 #include "IObjectTemplate.h"
 #include "../../Core/StringUtil.h"
 

@@ -75,7 +75,7 @@ void VoipOnOffEvent::executeClient()
 } 
 
 bool VoipOnOffEvent::executeServer(int  )
-/* RECON: unverified 33:64446 */ {
+{
     IGameServer* server = static_cast<IGameServer*>(game->queryInterface(IID_IGameServer));
     if (!server)
         return false;

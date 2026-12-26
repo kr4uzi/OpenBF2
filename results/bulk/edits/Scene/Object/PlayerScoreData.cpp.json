@@ -23,6 +23,10 @@
     {
       "new": "    if (limit > m_ammoScoreAmount)\n        return false;\n    m_ammoScoreAmount -= limit;\n    return true;\n",
       "old": "    if (limit <= m_ammoScoreAmount)\n    {\n        m_ammoScoreAmount -= limit;\n        return true;\n    }\n    return false;\n"
+    },
+    {
+      "new": "#include <iostream>\n#include \"PlayerScoreData.h\"\n",
+      "old": "\n#include \"PlayerScoreData.h\"\n"
     }
   ],
   "version": 1

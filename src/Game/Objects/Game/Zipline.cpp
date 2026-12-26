@@ -626,7 +626,7 @@ Vec3 Zipline::getNewSoldierPosition(const Vec3& start, const Vec3& fallback)
 
  
 void Zipline::destroyZipline()
-/* RECON: unverified 33:39772 */ {
+{
     objectManager->destroyObject(this);
 }
 

@@ -27,6 +27,10 @@
     {
       "new": "    int r = m_refCount; --r; m_refCount = r;\n",
       "old": "    const int  r    = --m_refCount;\n"
+    },
+    {
+      "new": "#include <iostream>\n#include \"Networkables.h\"\n",
+      "old": "\n#include \"Networkables.h\"\n"
     }
   ],
   "version": 1

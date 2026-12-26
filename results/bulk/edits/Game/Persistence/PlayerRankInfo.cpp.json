@@ -7,6 +7,14 @@
     {
       "new": "    if (!map || !map->findKey(name)) return \"\";\n    return map->findKey(name)->value;\n",
       "old": "    if (map && map->findKey(name)) return map->findKey(name)->value;\n    return \"\";\n"
+    },
+    {
+      "new": "    KeyMap* map = getKeyMap(index);\n    if (map)\n    {\n        if (map->findKey(name)) return map->findKey(name)->value;\n    }\n    return \"\";\n",
+      "old": "    KeyMap* map = getKeyMap(index);\n    if (!map || !map->findKey(name)) return \"\";\n    return map->findKey(name)->value;\n"
+    },
+    {
+      "new": "    m_notification = true;\n    std::string url = getGameSpyUrl() + \"ranknotification.aspx?pid=\";\n    url += formatString(\"%d\", profileId);\n    char buffer[256];\n    if (!get(url, false)) return false;\n    return true;\n",
+      "old": "    m_notification = true;\n    std::string url = getGameSpyUrl() + \"ranknotification.aspx?pid=\";\n    url += formatString(\"%d\", profileId);\n    return get(url, false);\n"
     }
   ],
   "version": 1

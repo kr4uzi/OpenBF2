@@ -141,11 +141,11 @@ void* AnimatedBundle::getActiveAnimationSystem()          { return m_animationSy
 /* RECON: missing 33:22028 _ZThn8_N4dice3hfe5world22AnimatedBundleTemplate6getRefEv */
 /* RECON: missing 33:26732 dice::hfe::world::AnimatedBundleTemplate::queryInterface */
 /* RECON: missing 33:27098 _ZThn48_N4dice3hfe5world22AnimatedBundleTemplate6getRefEv */
-/* RECON: missing 33:28655 dice::anim::Skeleton */
+/* RECON: missing 33:28655 dice::anim::Skeleton::operator= */
 /* RECON: missing 33:31794 _ZThn356_NK4dice3hfe5world22AnimatedBundleTemplate14queryInterfaceEj */
 /* RECON: missing 33:32880 dice::hfe::world::AnimatedBundleTemplate::getRef */
 /* RECON: missing 33:32950 dice::hfe::world::AnimatedBundleTemplate::queryImplementation */
-/* RECON: missing 33:36071 _ZNSt6vectorIiSaIiEEaSERKS1_ */
+/* RECON: missing 33:36071 std::vector::operator= */
 /* RECON: missing 33:44336 _ZThn48_N4dice3hfe5world22AnimatedBundleTemplate7releaseEv */
 /* RECON: missing 33:50614 _ZThn8_N4dice3hfe5world22AnimatedBundleTemplate10makeScriptEPNS0_2io7IStreamE */
 /* RECON: missing 33:51361 _ZThn356_N4dice3hfe5world22AnimatedBundleTemplate7releaseEv */

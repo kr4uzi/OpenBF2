@@ -3,6 +3,14 @@
     {
       "new": "    for (std::list<IExplosionEffect*>::iterator it = m_effects.begin(); it != m_effects.end(); ++it)\n    {\n        delete *it;\n        m_effects.erase(it--);\n    }\n",
       "old": "    for (std::list<IExplosionEffect*>::iterator it = m_effects.begin(); it != m_effects.end(); )\n    {\n        delete *it;\n        it = m_effects.erase(it);\n    }\n"
+    },
+    {
+      "new": "static int stub_3(int*) /* RECON: stub 33:10588 */ { int a[40]; stub_3(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_3(a); } return x+y+z; }  \nCPersistentExplosionEffectManager::~CPersistentExplosionEffectManager()\n",
+      "old": " \nCPersistentExplosionEffectManager::~CPersistentExplosionEffectManager()\n"
+    },
+    {
+      "new": "#include <iostream>\n#include \"PersistentExplosionEffectManager.h\"\n",
+      "old": "\n#include \"PersistentExplosionEffectManager.h\"\n"
     }
   ],
   "version": 1

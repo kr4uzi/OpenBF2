@@ -1,6 +1,6 @@
 /* RECON: partial 33:897 */ #line 1 "Game/GameLogic/SpawnSystem/SpawnManager.cpp"
  
-
+#include <iostream>
 #include "SpawnManager.h"
 
 #include <cstdio>                                       
@@ -25,43 +25,6 @@ namespace dice {
 namespace hfe {
 
  
-void SpawnManager::addRef()
-{
-    ++m_refCount;
-}
-
-int SpawnManager::getRef()
-{
-    return m_refCount;
-}
-
-int SpawnManager::release()
-{
-    int remaining = m_refCount; --remaining; m_refCount = remaining;
-
-    if (remaining == 0)
-        delete this;                  
-
-    return remaining;
-}
-
- 
- 
-void* SpawnManager::queryInterface(unsigned int iid) const
-{
-    if (iid == IID_IBase)
-        return const_cast<SpawnManager*>(this);
-
-    if (iid == IID_ISpawnManager)
-        return const_cast<SpawnManager*>(this);
-
-    return 0;
-}
-
- 
- 
- 
- 
 SpawnManager::SpawnManager()
     : m_refCount(1)                   
     , m_nextGroupId(1)
@@ -72,81 +35,11 @@ SpawnManager::SpawnManager()
      
 }
 
- 
- 
 SpawnManager::~SpawnManager()
 /* RECON: different 33:37465 33:64296 33:64902 */ {
     removeAll();
 }
 
- 
-const std::map<int, ISpawnGroup*>& SpawnManager::getSpawnGroups()
-{
-    return m_spawnGroups;
-}
-
- 
-IBase* SpawnManager::create(unsigned int iid, IBase* outer)
-/* RECON: different 33:34720 */ {
-    if (outer != 0)
-        return 0;
-
-    SpawnManager* self = new SpawnManager();                     
-
-    void* itf = self->queryInterface(iid);                       
-    if (itf == 0)
-        self->release();                                         
-
-    return static_cast<IBase*>(itf);
-}
-
- 
-ISpawnGroup* SpawnManager::getSpawnGroup(int groupId)
-/* RECON: different 33:35828 */ {
-    std::map<int, ISpawnGroup*>::iterator it = m_spawnGroups.find(groupId);
-    return it != m_spawnGroups.end() ? it->second : 0;
-}
-
- 
- 
- 
-int SpawnManager::getMappedSpawnGroupId(int groupId, int forWhom)
-/* RECON: different 33:36387 */ {
-    const std::pair<int, int> key(groupId, forWhom);
-
-    std::map<std::pair<int, int>, int>::iterator it = m_mappedGroupIds.find(key);
-    if (it != m_mappedGroupIds.end())
-        return it->second;
-
-    const int id = m_nextGroupId++;
-    m_mappedGroupIds.insert(std::make_pair(key, id));
-    return id;
-}
-
- 
- 
- 
- 
-void SpawnManager::makeAverageGroupPositionDirty(int groupId)
-/* RECON: different 33:53926 */ {
-    ISpawnGroup* group = getSpawnGroup(groupId);      
-    if (!group)
-        return;
-
-    ISpawnGroup*& slot = m_spawnGroups[groupId];      
-    (void)slot;                                       
-    markGroupDirty(group);                            
-}
-
- 
-void SpawnManager::markGroupDirty(ISpawnGroup* group)
-/* RECON: unverified */ {
-    static_cast<SpawnGroup*>(group)->m_positionDirty = true;
-}
-
- 
- 
- 
 ISpawnGroup* SpawnManager::getCreateSpawnGroup(unsigned int groupId, unsigned int netId, bool clientCreated)
 /* RECON: different 33:24931 */ {
     if (!game->queryInterface(IID_IGameServer) && !clientCreated)
@@ -198,13 +91,94 @@ ISpawnGroup* SpawnManager::getCreateSpawnGroup(unsigned int groupId, unsigned in
 
  
  
+void SpawnManager::createAllSpawnGroupsOnClient(int connectionId)
+/* RECON: different 33:66619 */ {
+    for (std::map<int, ISpawnGroup*>::iterator it = m_spawnGroups.begin(); it != m_spawnGroups.end(); ++it)
+        createSpawnGroupOnClients(connectionId, it->second);
+}
+
  
-void SpawnManager::addSpawnPoint(ISpawnPoint* point, int groupId)
+ 
+ 
+ 
+int SpawnManager::createClientSpawnGroup(unsigned char spawnGroupId, unsigned int netId, int team,
+                                         bool active, bool onlyForAI, bool hasSpawnPoints,
+                                         unsigned char quantisedX, unsigned char quantisedZ)
+/* RECON: different 33:56793 */ {
+    ISpawnGroup* const group = getCreateSpawnGroup(spawnGroupId, netId, true);
+
+    const int worldSizeX = settings->intGet("GLSWorldSizeX", 0);                    
+    const int worldSizeZ = settings->intGet("GLSWorldSizeZ", 0);
+
+    static_cast<SpawnGroup*>(group)->m_hasSpawnPoints = hasSpawnPoints;             
+    group->setTeam(team);                                                           
+    group->setActive(active);                                                       
+    static_cast<SpawnGroup*>(group)->m_onlyForAI = onlyForAI;                       
+
+    Vec3 position;
+    position.x = quantisedX / 255.0f * worldSizeX - (worldSizeX / 2);    
+    position.y = 0.0f;
+    position.z = quantisedZ / 255.0f * worldSizeZ - (worldSizeZ / 2);
+    group->setPos(position);                                                        
+
+     
+     
+     
+    {
+        static int s_trace = -1;
+        static int s_count = 0;
+        if (s_trace < 0)
+            s_trace = std::getenv("BF2_TRACE_OBJECTDB") ? 1 : 0;
+        if (s_trace)
+        {
+            std::fprintf(stderr,
+                "[SPAWNGRP] #%d id=%u netId=%u team=%d active=%d aiOnly=%d points=%d "
+                "q=(%u,%u) world=(%d,%d) pos=(%.1f, %.1f)\n",
+                ++s_count, static_cast<unsigned>(spawnGroupId), netId, team,
+                active ? 1 : 0, onlyForAI ? 1 : 0, hasSpawnPoints ? 1 : 0,
+                static_cast<unsigned>(quantisedX), static_cast<unsigned>(quantisedZ),
+                worldSizeX, worldSizeZ,
+                static_cast<double>(position.x), static_cast<double>(position.z));
+            std::fflush(stderr);
+        }
+    }
+
+    return static_cast<SpawnGroup*>(group)->m_spawnGroupId;                         
+}
+
+ 
+ 
+void SpawnManager::removeClientSpawnGroup(int groupId) { _removeGroup(groupId, true); }
+
+ 
+int SpawnManager::createDynamicSpawnGroup()
+/* RECON: different 33:12237 */ {
+    unsigned int id = 192;
+    while (getSpawnGroup(static_cast<int>(id)))
+    {
+        if (++id > 0xFFu)
+            return -1;
+    }
+    getCreateSpawnGroup(id, 0, false);
+    return static_cast<int>(id);
+}
+
+static int stub_7(int*) /* RECON: stub 33:12237 */ { int a[40]; stub_7(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_7(a); } return x+y+z; }  
+int SpawnManager::createExistingDynamicSpawnGroup(int groupId)
+{
+    if (getSpawnGroup(groupId))
+        return -1;                                    
+    getCreateSpawnGroup(static_cast<unsigned int>(groupId), 0, false);
+    return groupId;
+}
+
+ 
+bool SpawnManager::addSpawnPoint(ISpawnPoint* point, int groupId)
 /* RECON: different 33:37239 */ {
     if (!point)
-        return;
+        return false;
     if (!game->queryInterface(IID_IGameServer))
-        return;
+        return false;
     world::IObject* object = static_cast<world::IObject*>(point->queryInterface(world::IID_IObject));
     ISpawnPointTemplate* spawnTemplate = static_cast<ISpawnPointTemplate*>(
         world::object_detail::LayoutAccess::objectTemplate(object)->queryInterface(IID_ISpawnPointTemplate));
@@ -221,9 +195,90 @@ void SpawnManager::addSpawnPoint(ISpawnPoint* point, int groupId)
         point->setSpawnGroupId(groupId);                          
     }
     if (!group)
-        return;
+        return false;
     m_spawnPoints.push_back(point);
     static_cast<SpawnGroup*>(group)->addSpawnPoint(point);
+    return true;
+}
+
+ 
+ 
+ 
+const std::list<int>& SpawnManager::getGroupsForTeam(int team)
+{
+    std::map<int, ISpawnGroup*>::iterator it;
+    m_groupsForTeam.clear();
+    for (it = m_spawnGroups.begin(); it != m_spawnGroups.end(); ++it)
+    {
+        SpawnGroup* group = static_cast<SpawnGroup*>(it->second);
+        if (group->getTeam() == team && group->m_hasSpawnPoints)
+        {
+            int groupId = it->first;
+            m_groupsForTeam.push_back(groupId);
+        }
+    }
+    return m_groupsForTeam;
+}
+
+ 
+ 
+ 
+ 
+const std::list<int>& SpawnManager::getGroupsForPlayer(world::IPlayer* player)
+/* RECON: different 33:53346 */ {
+    m_groupsForTeam.clear();
+    if (!player)
+        return m_groupsForTeam;
+
+    for (std::map<int, ISpawnGroup*>::iterator it = m_spawnGroups.begin();
+         it != m_spawnGroups.end(); ++it)
+    {
+        SpawnGroup* group = static_cast<SpawnGroup*>(it->second);
+        if (group->getTeam() == player->getTeam() &&
+            (!group->m_onlyForAI || player->getIsAIPlayer()))
+        {
+            if (group->getSquad() == -1 ||
+                (group->getSquad() == player->getSquadId() && !player->getIsSquadLeader()))
+            {
+                if (group->m_hasSpawnPoints)
+                    m_groupsForTeam.push_back(it->first);
+            }
+        }
+    }
+    return m_groupsForTeam;
+}
+
+ 
+void SpawnManager::markGroupDirty(ISpawnGroup* group)
+/* RECON: unverified */ {
+    static_cast<SpawnGroup*>(group)->m_positionDirty = true;
+}
+
+ 
+ 
+ 
+void SpawnManager::listSpawnGroups()
+/* RECON: different 33:38417 */ {
+    for (std::map<int, ISpawnGroup*>::iterator it = m_spawnGroups.begin(); it != m_spawnGroups.end(); ++it)
+    {
+        std::vector<ISpawnPoint*>& points = it->second->getSpawnPoints();
+        if (points.size() == 1)
+            points[0]->getOverrideEnterOnSpawn();
+    }
+}
+
+ 
+ 
+ 
+bool SpawnManager::canTeamGetAnySpawnGroup(int team)
+/* RECON: different 33:59695 */ {
+    for (std::map<int, ISpawnGroup*>::iterator it = m_spawnGroups.begin(); it != m_spawnGroups.end(); ++it)
+    {
+        SpawnGroup* group = static_cast<SpawnGroup*>(it->second);
+        if (group->getTeam() != team && !group->m_spawnPoints.empty() && group->m_teamSettable)
+            return true;
+    }
+    return false;
 }
 
  
@@ -286,132 +341,78 @@ void SpawnManager::removeAll()
  
  
  
-const std::list<int>& SpawnManager::getGroupsForTeam(int team)
-/* RECON: different 33:63349 */ {
-    m_groupsForTeam.clear();
-    for (std::map<int, ISpawnGroup*>::iterator it = m_spawnGroups.begin(); it != m_spawnGroups.end(); ++it)
-    {
-        SpawnGroup* group = static_cast<SpawnGroup*>(it->second);
-        if (group->getTeam() == team && group->m_hasSpawnPoints)
-            m_groupsForTeam.push_back(it->first);
-    }
-    return m_groupsForTeam;
+ISpawnGroup* SpawnManager::getSpawnGroup(int groupId)
+/* RECON: different 33:35828 */ {
+    std::map<int, ISpawnGroup*>::iterator it = m_spawnGroups.find(groupId);
+    return it != m_spawnGroups.end() ? it->second : 0;
 }
 
  
  
  
  
-const std::list<int>& SpawnManager::getGroupsForPlayer(world::IPlayer* player)
-/* RECON: different 33:53346 */ {
-    m_groupsForTeam.clear();
-    if (!player)
-        return m_groupsForTeam;
+void SpawnManager::makeAverageGroupPositionDirty(int groupId)
+/* RECON: different 33:53926 */ {
+    ISpawnGroup* group = getSpawnGroup(groupId);      
+    if (!group)
+        return;
 
-    for (std::map<int, ISpawnGroup*>::iterator it = m_spawnGroups.begin();
-         it != m_spawnGroups.end(); ++it)
-    {
-        SpawnGroup* group = static_cast<SpawnGroup*>(it->second);
-        if (group->getTeam() == player->getTeam() &&
-            (!group->m_onlyForAI || player->getIsAIPlayer()))
-        {
-            if (group->getSquad() == -1 ||
-                (group->getSquad() == player->getSquadId() && !player->getIsSquadLeader()))
-            {
-                if (group->m_hasSpawnPoints)
-                    m_groupsForTeam.push_back(it->first);
-            }
-        }
-    }
-    return m_groupsForTeam;
+    ISpawnGroup*& slot = m_spawnGroups[groupId];      
+    (void)slot;                                       
+    markGroupDirty(group);                            
 }
 
-bool SpawnManager::canTeamGetAnySpawnGroup(int team)
-/* RECON: different 33:59695 */ {
-    for (std::map<int, ISpawnGroup*>::iterator it = m_spawnGroups.begin(); it != m_spawnGroups.end(); ++it)
-    {
-        SpawnGroup* group = static_cast<SpawnGroup*>(it->second);
-        if (group->getTeam() != team && !group->m_spawnPoints.empty() && group->m_teamSettable)
-            return true;
-    }
-    return false;
+int SpawnManager::getMappedSpawnGroupId(int groupId, int forWhom)
+/* RECON: different 33:36387 */ {
+    const std::pair<int, int> key(groupId, forWhom);
+
+    std::map<std::pair<int, int>, int>::iterator it = m_mappedGroupIds.find(key);
+    if (it != m_mappedGroupIds.end())
+        return it->second;
+
+    const int id = m_nextGroupId++;
+    m_mappedGroupIds.insert(std::make_pair(key, id));
+    return id;
 }
 
  
  
-int SpawnManager::createDynamicSpawnGroup()
-/* RECON: different 33:12237 */ {
-    unsigned int id = 192;
-    while (getSpawnGroup(static_cast<int>(id)))
-    {
-        if (++id > 0xFFu)
-            return -1;
-    }
-    getCreateSpawnGroup(id, 0, false);
-    return static_cast<int>(id);
+void SpawnManager::addRef()
+{
+    ++m_refCount;
 }
-int SpawnManager::createExistingDynamicSpawnGroup(int groupId)
-/* RECON: different 33:53579 */ {
-    if (getSpawnGroup(groupId))
-        return -1;                                    
-    getCreateSpawnGroup(static_cast<unsigned int>(groupId), 0, false);
-    return groupId;
+int SpawnManager::getRef()
+{
+    return m_refCount;
 }
 
  
  
  
-int SpawnManager::createClientSpawnGroup(unsigned char spawnGroupId, unsigned int netId, int team,
-                                         bool active, bool onlyForAI, bool hasSpawnPoints,
-                                         unsigned char quantisedX, unsigned char quantisedZ)
-/* RECON: different 33:56793 */ {
-    ISpawnGroup* const group = getCreateSpawnGroup(spawnGroupId, netId, true);
+int SpawnManager::release()
+{
+    int remaining = m_refCount; --remaining; m_refCount = remaining;
 
-    const int worldSizeX = settings->intGet("GLSWorldSizeX", 0);                    
-    const int worldSizeZ = settings->intGet("GLSWorldSizeZ", 0);
+    if (remaining == 0)
+        delete this;                  
 
-    static_cast<SpawnGroup*>(group)->m_hasSpawnPoints = hasSpawnPoints;             
-    group->setTeam(team);                                                           
-    group->setActive(active);                                                       
-    static_cast<SpawnGroup*>(group)->m_onlyForAI = onlyForAI;                       
-
-    Vec3 position;
-    position.x = quantisedX / 255.0f * worldSizeX - (worldSizeX / 2);    
-    position.y = 0.0f;
-    position.z = quantisedZ / 255.0f * worldSizeZ - (worldSizeZ / 2);
-    group->setPos(position);                                                        
-
-     
-     
-     
-    {
-        static int s_trace = -1;
-        static int s_count = 0;
-        if (s_trace < 0)
-            s_trace = std::getenv("BF2_TRACE_OBJECTDB") ? 1 : 0;
-        if (s_trace)
-        {
-            std::fprintf(stderr,
-                "[SPAWNGRP] #%d id=%u netId=%u team=%d active=%d aiOnly=%d points=%d "
-                "q=(%u,%u) world=(%d,%d) pos=(%.1f, %.1f)\n",
-                ++s_count, static_cast<unsigned>(spawnGroupId), netId, team,
-                active ? 1 : 0, onlyForAI ? 1 : 0, hasSpawnPoints ? 1 : 0,
-                static_cast<unsigned>(quantisedX), static_cast<unsigned>(quantisedZ),
-                worldSizeX, worldSizeZ,
-                static_cast<double>(position.x), static_cast<double>(position.z));
-            std::fflush(stderr);
-        }
-    }
-
-    return static_cast<SpawnGroup*>(group)->m_spawnGroupId;                         
+    return remaining;
 }
 
 
-void SpawnManager::removeClientSpawnGroup(int groupId) { _removeGroup(groupId, true); }
-void SpawnManager::createAllSpawnGroupsOnClient(int connectionId)
-/* RECON: different 33:66619 */ {
-    for (std::map<int, ISpawnGroup*>::iterator it = m_spawnGroups.begin(); it != m_spawnGroups.end(); ++it)
-        createSpawnGroupOnClients(connectionId, it->second);
+void* SpawnManager::queryInterface(unsigned int iid) const
+{
+    if (iid == IID_IBase)
+        return const_cast<SpawnManager*>(this);
+
+    if (iid == IID_ISpawnManager)
+        return const_cast<SpawnManager*>(this);
+
+    return 0;
+}
+const std::map<int, ISpawnGroup*>& SpawnManager::getSpawnGroups()
+{
+    return m_spawnGroups;
 }
 
  
@@ -444,50 +445,55 @@ void SpawnManager::removeSpawnGroupOnClients(int connectionId, ISpawnGroup* igro
  
  
  
-void SpawnManager::listSpawnGroups()
-/* RECON: different 33:38417 */ {
-    for (std::map<int, ISpawnGroup*>::iterator it = m_spawnGroups.begin(); it != m_spawnGroups.end(); ++it)
-    {
-        std::vector<ISpawnPoint*>& points = it->second->getSpawnPoints();
-        if (points.size() == 1)
-            points[0]->getOverrideEnterOnSpawn();
-    }
+IBase* SpawnManager::create(unsigned int iid, IBase* outer)
+{
+    if (outer != 0)
+        return 0;
+
+    SpawnManager* self = new SpawnManager();                     
+
+    void* itf = self->queryInterface(iid);                       
+    if (itf == 0)
+        self->release();                                         
+
+    return static_cast<IBase*>(itf);
 }
 
 }  
 }  
+static int stub_end(int*) /* RECON: stub 33:904 */ { int a[40]; a[0] = 0; a[1] = 0; stub_end(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_end(a); } return x+y+z; }
 /* RECON: missing 33:13592 dice::hfe::SpawnGroup::getRef */
-/* RECON: missing 33:14481 _ZNSt8_Rb_treeIjSt4pairIKjPN4dice3hfe11ISpawnGroupEESt10_Select1stIS6_ESt4lessIjESaIS6_EE4findERS1_ */
+/* RECON: missing 33:14481 std::_Rb_tree::find */
 /* RECON: missing 33:15166 dice::hfe::SpawnGroup::setControlPointId */
 /* RECON: missing 33:16151 dice::hfe::SpawnGroup::getSquad */
 /* RECON: missing 33:20681 dice::hfe::SpawnGroup::getOnlyForHuman */
 /* RECON: missing 33:22710 _ZThn4_NK4dice3hfe10SpawnGroup14queryInterfaceEj */
 /* RECON: missing 33:22867 dice::hfe::SpawnGroup::getControlPointId */
-/* RECON: missing 33:26928 _ZNSt6vectorIPN4dice3hfe11ISpawnPointESaIS3_EE5eraseEN9__gnu_cxx17__normal_iteratorIPS3_S5_EE */
+/* RECON: missing 33:26928 std::vector::erase */
 /* RECON: missing 33:27070 _ZThn4_N4dice3hfe10SpawnGroup12setNetUpdateERNS0_2io9BitStreamEfbPNS2_12BaseLineDataEi */
-/* RECON: missing 33:27479 _ZNSt8_Rb_treeIjSt4pairIKjPN4dice3hfe11ISpawnGroupEESt10_Select1stIS6_ESt4lessIjESaIS6_EE11lower_boundERS1_ */
+/* RECON: missing 33:27479 std::_Rb_tree::lower_bound */
 /* RECON: missing 33:29566 dice::hfe::SpawnGroup::setOnlyForHuman */
-/* RECON: missing 33:29995 _ZNSt8_Rb_treeIjSt4pairIKjPN4dice3hfe11ISpawnGroupEESt10_Select1stIS6_ESt4lessIjESaIS6_EE8_M_eraseEPSt13_Rb_tree_nodeIS6_E */
+/* RECON: missing 33:29995 std::_Rb_tree::_M_erase */
 /* RECON: missing 33:30487 _ZThn4_N4dice3hfe10SpawnGroup4initEPv */
 /* RECON: missing 33:31175 dice::hfe::SpawnGroup::queryInterface */
 /* RECON: missing 33:31285 _ZThn4_N4dice3hfe10SpawnGroup12getNetUpdateERNS0_2io9BitStreamEPNS2_12BaseLineDataEji */
 /* RECON: missing 33:31703 dice::hfe::SpawnGroup::getMinimumBitSize */
 /* RECON: missing 33:33624 _ZThn4_N4dice3hfe10SpawnGroup6getRefEv */
 /* RECON: missing 33:35305 dice::hfe::SpawnGroup::release */
-/* RECON: missing 33:36056 _ZNSt8_Rb_treeIjSt4pairIKjPN4dice3hfe11ISpawnGroupEESt10_Select1stIS6_ESt4lessIjESaIS6_EE9_M_insertEPSt18_Rb_tree_node_baseSE_RKS6_ */
+/* RECON: missing 33:36056 std::_Rb_tree::_M_insert */
 /* RECON: missing 33:36271 _ZThn4_N4dice3hfe10SpawnGroupD0Ev */
 /* RECON: missing 33:36705 _ZThn4_N4dice3hfe10SpawnGroup15updateStateMaskEPj */
 /* RECON: missing 33:39607 dice::hfe::SpawnGroup::setPos */
 /* RECON: missing 33:41259 dice::hfe::SpawnGroup::addRef */
 /* RECON: missing 33:42133 dice::hfe::SpawnGroup::setTeam */
 /* RECON: missing 33:45025 dice::hfe::SpawnGroup::setSquad */
-/* RECON: missing 33:45461 _ZNSt8_Rb_treeIjSt4pairIKjPN4dice3hfe11ISpawnGroupEESt10_Select1stIS6_ESt4lessIjESaIS6_EE13insert_uniqueESt17_Rb_tree_iteratorIS6_RS6_PS6_ERKS6_ */
+/* RECON: missing 33:45461 std::_Rb_tree::insert_unique */
 /* RECON: missing 33:48200 _ZThn4_N4dice3hfe10SpawnGroup6addRefEv */
 /* RECON: missing 33:48781 _ZThn4_N4dice3hfe10SpawnGroupD1Ev */
 /* RECON: missing 33:49218 dice::hfe::SpawnGroup::setActive */
-/* RECON: missing 33:50314 _ZNSt8_Rb_treeIjSt4pairIKjPN4dice3hfe11ISpawnGroupEESt10_Select1stIS6_ESt4lessIjESaIS6_EE13insert_uniqueERKS6_ */
+/* RECON: missing 33:50314 std::_Rb_tree::insert_unique */
 /* RECON: missing 33:50953 dice::hfe::SpawnGroup::getTeam */
-/* RECON: missing 33:52421 _ZNSt6vectorIPN4dice3hfe11ISpawnPointESaIS3_EE13_M_insert_auxEN9__gnu_cxx17__normal_iteratorIPS3_S5_EERKS3_ */
+/* RECON: missing 33:52421 std::vector::_M_insert_aux */
 /* RECON: missing 33:52900 _ZThn4_N4dice3hfe10SpawnGroup7releaseEv */
 /* RECON: missing 33:62991 _ZThn4_NK4dice3hfe10SpawnGroup17getMinimumBitSizeEv */
 /* RECON: missing 33:67815 dice::hfe::SpawnGroup::getSpawnPoints */

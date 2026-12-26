@@ -1,0 +1,13 @@
+{
+  "edits": [
+    {
+      "new": "\tslist->state = sl_disconnected;\n\tSBAllocateServerList(slist);\n",
+      "old": "\tslist->state = sl_disconnected;\n#if !defined(_WIN32)\n\tslist->lansenderror = 0;\n#endif\n\tSBAllocateServerList(slist);\n"
+    },
+    {
+      "new": "\t\t\tSBServerListDisconnect(slist);\n",
+      "old": "\t\t\tif (slist->inbufferlen > 0)\n\t\t\t\tbreak;\n\t\t\telse \n\t\t\t\tSBServerListDisconnect(slist);\n"
+    }
+  ],
+  "version": 1
+}

@@ -90,7 +90,7 @@ public:
                                             
       bool m_modifiableOverride;   
                                             
-};
+/* RECON: placeholder declaration */ public: ~MapList(); };
 
 extern MapList* mapList;       
 

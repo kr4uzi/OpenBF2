@@ -3,6 +3,14 @@
     {
       "new": "            angle = std::acos(cosine);\n",
       "old": "            angle =\n#if DEDICATED && !defined(_MSC_VER)\nbf2x87::libAcosfStored\n#else\nstd::acos\n#endif\n(cosine);\n"
+    },
+    {
+      "new": "#include <iostream>\n#include \"TurnableRemoteControlledObject.h\"\n",
+      "old": "\n#include \"TurnableRemoteControlledObject.h\"\n"
+    },
+    {
+      "new": "    m_refCount = left;\n    if (left == 0)\n",
+      "old": "    const bool last = (m_refCount == 1);\n    m_refCount = left;\n    if (last)\n"
     }
   ],
   "version": 1

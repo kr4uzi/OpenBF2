@@ -348,10 +348,12 @@ const std::list<IPlayer*>& PlayerManager::getPlayersSortedByRank()
 const std::list<IPlayer*>& PlayerManager::getPlayers(int team)
 /* RECON: different 33:15260 */ {
     m_playersByScore.resize(0);
-    for (std::list<IPlayer*>::iterator it = m_players.begin(); it != m_players.end(); ++it)
+    std::list<IPlayer*>::iterator it;
+    for (it = m_players.begin(); it != m_players.end(); ++it)
     {
-        if ((*it)->getTeam() == team)
-            m_playersByScore.insert(m_playersByScore.end(), *it);
+        IPlayer* player = *it;
+        if (player->getTeam() == team)
+            m_playersByScore.push_back(player);
     }
     return m_playersByScore;
 }
@@ -493,8 +495,7 @@ void PlayerManager::removePlayer(IPlayer* player)
  
 void PlayerManager::removePlayerId(int id)
 /* RECON: different 33:68166 */ {
-    std::map<int, IPlayer*>::iterator byId;
-    byId = m_playersById.find(id);
+    std::map<int, IPlayer*>::iterator byId = m_playersById.find(id);
     if (byId == m_playersById.end())
         return;
     m_playersById.erase(byId);
@@ -600,11 +601,8 @@ bool PlayerManager::saveAllPlayers(const std::string& fileName)
     {
         io::IConsoleSaveable* saveable = static_cast<io::IConsoleSaveable*>(
             (*it)->queryInterface(io::IID_IConsoleSaveable));
-        if (saveable)
-        {
-            if (!saveable->makeScript(file.getStream()))
-                return false;
-        }
+        if (saveable && !saveable->makeScript(file.getStream()))
+            return false;
     }
     return true;
 }
@@ -614,18 +612,20 @@ bool PlayerManager::saveAllPlayers(const std::string& fileName)
  
  
 bool PlayerManager::deactivatePlayer(int id)
-/* RECON: different 33:51128 */ {
+{
+    std::list<IPlayer*>::iterator inList;
+    std::map<int, IPlayer*>::iterator byId;
+
     IPlayer* player = getPlayerFromId(id);
     if (!player)
         return false;
 
-    std::list<IPlayer*>::iterator inList =
-        std::find(m_players.begin(), m_players.end(), player);
+    inList = std::find(m_players.begin(), m_players.end(), player);
     if (inList == m_players.end())
         return false;
 
     m_players.erase(inList);
-    std::map<int, IPlayer*>::iterator byId = m_playersById.find(id);
+    byId = m_playersById.find(id);
     if (byId == m_playersById.end())
         return false;
 
@@ -884,13 +884,8 @@ void PlayerManager::updatePlayers(float deltaTime)
  
  
 void PlayerManager::registerPlayerClass(unsigned int classId, const std::string& className)
-/* RECON: different 33:31840 */ {
-    std::map<unsigned int, std::string>::iterator it = m_playerClasses.lower_bound(classId);
-
-    if (it == m_playerClasses.end() || classId < it->first)
-        it = m_playerClasses.insert(it, std::make_pair(classId, std::string()));
-
-    it->second.assign(className);
+{
+    m_playerClasses[classId] = className;
 }
 
  
@@ -996,5 +991,5 @@ IBase* PlayerManager::create(unsigned int iid, IBase* outer)
 }  
 }  
 }  
-/* RECON: missing 33:35026 dice::hfe::Hash */
+/* RECON: missing 33:35026 dice::hfe::Hash::exists */
 /* RECON: missing 33:64141 dice::hfe::calcStringHashValueNoCase */

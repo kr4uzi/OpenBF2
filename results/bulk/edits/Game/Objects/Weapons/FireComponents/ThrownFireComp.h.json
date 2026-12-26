@@ -7,6 +7,10 @@
     {
       "new": "    virtual const Mat4& getProjectileOrigin() const;\n    virtual bool busy();\n    virtual void reset();\n",
       "old": "    virtual void reset();\n    virtual const Mat4& getProjectileOrigin() const;\n    virtual bool busy();\n"
+    },
+    {
+      "new": "    bool setThrowState(FireState state, bool simulate);\n    bool launchProjectile();\n    bool isRequestingFire() const { return m_requestingFire; }\n",
+      "old": "    bool setThrowState(FireState state, bool simulate);\n    bool launchProjectile();\n"
     }
   ],
   "version": 1

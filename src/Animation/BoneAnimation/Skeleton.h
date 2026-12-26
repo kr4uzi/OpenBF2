@@ -86,7 +86,7 @@ public:
           float m_float18;                            
           float m_float1C;                            
           int   m_dword20;                            
-    };
+    /* RECON: placeholder declaration */ public: ~BoneTemplate(); };
 
     Skeleton();                                                 
 

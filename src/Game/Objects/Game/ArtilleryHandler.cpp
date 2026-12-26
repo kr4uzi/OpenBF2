@@ -2,7 +2,7 @@
  
  
  
-
+#include <iostream>
 #include "ArtilleryHandler.h"
 #include "../../../Platform/X87Compat.h"
 #include "ArtilleryArithmetic.h"
@@ -34,6 +34,7 @@
 #include "../TargetObjectTemplate.h"
 #include "../Weapons/GenericFireArm.h"
 
+#include <algorithm>
 #include <cfloat>
 #include <cmath>
 #include <map>
@@ -126,7 +127,7 @@ ParabolicDistance calcParabellicXDistance(float gravity, float velocity, float a
 
 struct ArtilleryHudPayload
 {
-    ArtilleryHudPayload(const Vec3& p, bool a) : position(p), accepted(a) /* RECON: unverified */ {}
+    ArtilleryHudPayload(const Vec3& p, bool a) : position(p.x, p.y, p.z), accepted(a) /* RECON: unverified */ {}
 
     Vec3 position;
     bool accepted;
@@ -183,7 +184,7 @@ void ArtilleryManager::removeAll()
 }
 
 void ArtilleryManager::reset()
-/* RECON: unverified 33:53610 */ {
+{
     if (gameLogic)
     {
         removeAll();
@@ -241,10 +242,9 @@ ArtilleryHandler::ArtilleryHandler(int team)
 }
 
 ArtilleryHandler::~ArtilleryHandler()
-/* RECON: different 33:39720 33:49153 33:64187 */ {
-    IObject* target = m_targetObject.get();
-    if (target)
-        game->destroyObject(target);
+{
+    if (m_targetObject.get())
+        game->destroyObject(m_targetObject.get());
 }
 
 void ArtilleryHandler::findArtilleryPieces()
@@ -299,23 +299,26 @@ void ArtilleryHandler::update(float deltaTime)
     {
         bool stillTurning = false;
         for (std::list<ArtilleryObjectStruct>::iterator it = m_artillery.begin();
-             it != m_artillery.end(); ++it)
+             it != m_artillery.end(); it++)
         {
-            if (it->horizontalTurnObject)
+            ArtilleryObjectStruct& entry = *it;
+            RemoteControlledObject* horizontal = entry.horizontalTurnObject;
+            if (horizontal)
             {
-                const int status = it->horizontalTurnObject->updateMission(deltaTime);
+                const int status = horizontal->updateMission(deltaTime);
                 if (status == 1)
                     stillTurning = true;
                 else if (status == 3)
-                    it->missionFailed = true;
+                    entry.missionFailed = true;
             }
-            if (it->verticalTurnObject)
+            RemoteControlledObject* vertical = entry.verticalTurnObject;
+            if (vertical)
             {
-                const int status = it->verticalTurnObject->updateMission(deltaTime);
+                const int status = vertical->updateMission(deltaTime);
                 if (status == 1)
                     stillTurning = true;
                 else if (status == 3)
-                    it->missionFailed = true;
+                    entry.missionFailed = true;
             }
         }
         if (!stillTurning)
@@ -351,18 +354,17 @@ void ArtilleryHandler::findHelperObjects(ArtilleryObjectStruct& artillery)
 
 bool ArtilleryHandler::setTarget(Vec2& target)
 /* RECON: different 33:22138 */ {
-    IHeightmapCluster* cluster = static_cast<IHeightmapCluster*>(heightmapCluster);
 #if DEDICATED && !defined(_MSC_VER)
-    const float terrainHeight = ((float)(cluster->getHeightInWorldCoords(target.x, target.y)));  
+    const float terrainHeight = ((float)(static_cast<IHeightmapCluster*>(heightmapCluster)
+        ->getHeightInWorldCoords(target.x, target.y)));
 #else
-    const float terrainHeight = static_cast<float>(cluster->getHeightInWorldCoords(target.x, target.y));
+    const float terrainHeight = static_cast<float>(static_cast<IHeightmapCluster*>(heightmapCluster)
+        ->getHeightInWorldCoords(target.x, target.y));
 #endif
-    const float waterHeight = cluster->getWaterLevelInWorldCoords(target.x, target.y);
+    const float waterHeight = static_cast<IHeightmapCluster*>(heightmapCluster)
+        ->getWaterLevelInWorldCoords(target.x, target.y);
 
-    Vec3 position;
-    position.x = target.x;
-    position.y = waterHeight <= terrainHeight ? terrainHeight : waterHeight;
-    position.z = target.y;
+    Vec3 position(target.x, waterHeight > terrainHeight ? waterHeight : terrainHeight, target.y);
 
     TargetObject* targetObject = static_cast<TargetObject*>(m_targetObject.get());
     targetObject->setAbsolutePosition(position);
@@ -678,7 +680,7 @@ bool ArtilleryHandler::haveAnyArtillery()
 }  
 }  
 /* RECON: missing 33:17927 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world16ArtilleryManager10m_instanceE::RCPredicator::getFlags */
-/* RECON: missing 33:20136 _ZNSt4listIN4dice3hfe5world21ArtilleryObjectStructESaIS3_EE5eraseESt14_List_iteratorIS3_RS3_PS3_E */
+/* RECON: missing 33:20136 std::list::erase */
 /* RECON: missing 33:20689 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world16ArtilleryManager10m_instanceE::RCPredicator::performCulling */
 /* RECON: missing 33:33211 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world16ArtilleryManager10m_instanceE::RCPredicator::predicate */
-/* RECON: missing 33:50070 _ZNSt4listIN4dice3hfe5world21ArtilleryObjectStructESaIS3_EE6resizeEjRKS3_ */
+/* RECON: missing 33:50070 std::list::resize */

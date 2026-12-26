@@ -71,6 +71,118 @@
     {
       "new": "}  \n}  \n}  \nstatic int stub_end(int*) /* RECON: stub 33:4199 */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; stub_end(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_end(a); } return x+y+z; }\n",
       "old": "}  \n}  \n}  \n"
+    },
+    {
+      "new": "        , m_nearestSeeThroughSq(FLT_MAX)\n    {\n        m_from.x = from.x;\n        m_from.y = from.y;\n        m_from.z = from.z;\n    }\n",
+      "old": "        , m_nearestSeeThroughSq(FLT_MAX)\n        , m_from(from)\n    {\n    }\n"
+    },
+    {
+      "new": "    m_senseObjects.resize(0);\n    AIPredWrapper wrapper(filter, false);\n    world::objectManager->getObjectsFromGrid(frustum, m_senseObjects, &wrapper, true, 0.0f, 0.0f);    \n    pushAIObjects(out, m_senseObjects);\n",
+      "old": "    std::vector<world::IObject*>& objects = const_cast<std::vector<world::IObject*>&>(m_senseObjects);\n    objects.resize(0);\n    AIPredWrapper wrapper(filter, false);\n    world::objectManager->getObjectsFromGrid(frustum, objects, &wrapper, true, 0.0f, 0.0f);    \n    pushAIObjects(out, objects);\n"
+    },
+    {
+      "new": "    Vec3 hitPoint;\n    hitPoint.x = 0.0f;\n    hitPoint.y = 0.0f;\n    hitPoint.z = 0.0f;\n    Vec3 unused;                                    \n    unused.x = 0.0f;\n    unused.y = 0.0f;\n    unused.z = 0.0f;\n    (void)unused;\n    Vec3 hitNormal;\n    hitNormal.x = 0.0f;\n    hitNormal.y = 0.0f;\n    hitNormal.z = 0.0f;\n    RayCastStopPredicate stop(ignore, seeThroughStops, from);\n    Vec3 direction;\n    world::IObject* hitObject;\n    int hitPart;\n    bool result;\n    if (!useSpheres)\n    {\n        direction.x = to.x - from.x;\n        direction.y = to.y - from.y;\n        direction.z = to.z - from.z;\n        result = world::objectManager->intersectLine(hitObject, hitPoint, hitNormal, hitPart, from,\n                                                     direction, &stop, true, false, false, true, 0);    \n    }\n    else\n    {\n        SphereExcludeFilter exclude(ignore, seeThroughStops);\n        direction.x = to.x - from.x;\n        direction.y = to.y - from.y;\n        direction.z = to.z - from.z;\n        result = world::objectManager->intersectLineWithSpheres(hitObject, hitPoint, hitNormal, hitPart,\n                                                                from, direction, &exclude, &stop,\n                                                                sphereRadius);               \n    }\n    Vec3 d(hitPoint.x - from.x, hitPoint.y - from.y, hitPoint.z - from.z);\n    hitBeyondSeeThrough = d.x * d.x + d.y * d.y + d.z * d.z > stop.m_nearestSeeThroughSq;\n    return result;\n",
+      "old": "    Vec3 hitPoint;\n    hitPoint.x = 0.0f;\n    hitPoint.y = 0.0f;\n    hitPoint.z = 0.0f;\n    Vec3 hitNormal;\n    hitNormal.x = 0.0f;\n    hitNormal.y = 0.0f;\n    hitNormal.z = 0.0f;\n    Vec3 unused;                                    \n    unused.x = 0.0f;\n    unused.y = 0.0f;\n    unused.z = 0.0f;\n    (void)unused;\n    RayCastStopPredicate stop(ignore, seeThroughStops, from);\n    world::IObject* hitObject;\n    int hitPart;\n    bool result;\n    if (useSpheres)\n    {\n        SphereExcludeFilter exclude(ignore, seeThroughStops);\n        Vec3 direction;\n        direction.x = to.x - from.x;\n        direction.y = to.y - from.y;\n        direction.z = to.z - from.z;\n        result = world::objectManager->intersectLineWithSpheres(hitObject, hitPoint, hitNormal, hitPart,\n                                                                from, direction, &exclude, &stop,\n                                                                sphereRadius);               \n    }\n    else\n    {\n        Vec3 direction;\n        direction.x = to.x - from.x;\n        direction.y = to.y - from.y;\n        direction.z = to.z - from.z;\n        result = world::objectManager->intersectLine(hitObject, hitPoint, hitNormal, hitPart, from,\n                                                     direction, &stop, true, false, false, true, 0);    \n    }\n    const float dx = hitPoint.x - from.x;\n    const float dy = hitPoint.y - from.y;\n    const float dz = hitPoint.z - from.z;\n    hitBeyondSeeThrough = dx * dx + dy * dy + dz * dz > stop.m_nearestSeeThroughSq;\n    return result;\n"
+    },
+    {
+      "new": "    Vec3 delta(to.x - from.x, to.y - from.y, to.z - from.z);\n    const float scaledGravity",
+      "old": "    Vec3 delta;\n    delta.x = to.x - from.x;\n    delta.y = to.y - from.y;\n    delta.z = to.z - from.z;\n    const float scaledGravity"
+    },
+    {
+      "new": "    bool hit;\n    bool result = false;\n    if (!collideLineWithWorld(from, apex, ignore, false, 0.0f, false, hit))\n    {\n        if (!collideLineWithWorld(apex, to, ignore, false, 0.0f, false, hit))\n            result = true;\n    }\n    return result;\n",
+      "old": "    bool hit;\n    return !collideLineWithWorld(from, apex, ignore, false, 0.0f, false, hit)\n        && !collideLineWithWorld(apex, to, ignore, false, 0.0f, false, hit);\n"
+    },
+    {
+      "new": "static inline world::IPlayerControlObject* findPlayerControlObject(world::IObject* object)\n{\n    for (world::IObject* o = object; o; o = o->getParent())\n    {\n        world::IPlayerControlObject* const pco = static_cast<world::IPlayerControlObject*>(\n            o->queryInterface(world::IID_IPlayerControlObject));\n        if (pco)\n            return pco;\n    }\n    return 0;\n}\n\nvoid BFObjectEnvironment::damageSeverelyDamagedVehicles()\n{\n",
+      "old": "void BFObjectEnvironment::damageSeverelyDamagedVehicles()\n{\n"
+    },
+    {
+      "new": "        if (findPlayerControlObject(object)->isOccupied())\n",
+      "old": "        world::IPlayerControlObject* pco = 0;\n        for (world::IObject* o = object; o; o = o->getParent())\n        {\n            pco = static_cast<world::IPlayerControlObject*>(\n                o->queryInterface(world::IID_IPlayerControlObject));\n            if (pco)\n                break;\n        }\n\n        if (pco->isOccupied())                                                         \n"
+    },
+    {
+      "new": "            const Vec3 direction(0.0f, 1.0f, 0.0f);\n            const Vec3 position(0.0f, 0.0f, 0.0f);\n",
+      "old": "            Vec3 position;  position.x = 0.0f;  position.y = 0.0f; position.z = 0.0f;\n            Vec3 direction; direction.x = 0.0f; direction.y = 1.0f; direction.z = 0.0f;\n"
+    },
+    {
+      "new": "    RayCastStopPredicate stop(ignore, seeThroughStops, from);\n    world::IObject* hitObject;\n",
+      "old": "    RayCastStopPredicate stop(ignore, seeThroughStops, from);\n    Vec3 direction;\n    world::IObject* hitObject;\n"
+    },
+    {
+      "new": "    if (!useSpheres)\n    {\n        const Vec3 direction(to.x - from.x, to.y - from.y, to.z - from.z);\n        result = world::objectManager->intersectLine(",
+      "old": "    if (!useSpheres)\n    {\n        direction.x = to.x - from.x;\n        direction.y = to.y - from.y;\n        direction.z = to.z - from.z;\n        result = world::objectManager->intersectLine("
+    },
+    {
+      "new": "        const Vec3 direction(to.x - from.x, to.y - from.y, to.z - from.z);\n        SphereExcludeFilter exclude(ignore, seeThroughStops);\n",
+      "old": "        SphereExcludeFilter exclude(ignore, seeThroughStops);\n        direction.x = to.x - from.x;\n        direction.y = to.y - from.y;\n        direction.z = to.z - from.z;\n"
+    },
+    {
+      "new": "    const bool blocked = collideLineWithWorld(from, apex, ignore, false, 0.0f, false, hit);\n    bool result = false;\n    if (blocked != true)\n    {\n",
+      "old": "    bool result = false;\n    if (!collideLineWithWorld(from, apex, ignore, false, 0.0f, false, hit))\n    {\n"
+    },
+    {
+      "new": "inline Vec3 difference(const Vec3& a, const Vec3& b)\n{\n    Vec3 result;\n    const Vec3 lhs(a.x, a.y, a.z);\n    const Vec3 rhs(b.x, b.y, b.z);\n    result.x = lhs.x - rhs.x;\n    result.y = lhs.y - rhs.y;\n    result.z = lhs.z - rhs.z;\n    return result;\n}\n\nclass RayCastStopPredicate : public world::ObjectPredicator\n{\npublic:\n",
+      "old": "class RayCastStopPredicate : public world::ObjectPredicator\n{\npublic:\n"
+    },
+    {
+      "new": "        const Vec3 delta = difference(m_from, m_object->getAbsolutePosition());\n        const float distanceSq = delta.x * delta.x + delta.y * delta.y + delta.z * delta.z;\n",
+      "old": "        const Vec3& position = m_object->getAbsolutePosition();                           \n        Vec3 delta;\n        delta.x = m_from.x - position.x;\n        delta.y = m_from.y - position.y;\n        delta.z = m_from.z - position.z;\n        const float distanceSq = delta.x * delta.x + delta.y * delta.y + delta.z * delta.z;\n"
+    },
+    {
+      "new": "    const Vec3 delta(to.x - from.x, to.y - from.y, to.z - from.z);\n    Vec3 normal;\n    Vec3 localHit;\n    localHit.x = 0.0f;\n    localHit.y = 0.0f;\n    localHit.z = 0.0f;\n    normal.x = 0.0f;\n    normal.y = 0.0f;\n    normal.z = 0.0f;\n    Vec3& hitPoint = hit ? *hit : localHit;\n    AISeeingPredWrapper wrapper(filter, true);\n    const Vec3 direction(delta.x, delta.y, delta.z);\n    world::IObject* hitObject;\n",
+      "old": "    Vec3 localHit;\n    localHit.x = 0.0f;\n    localHit.y = 0.0f;\n    localHit.z = 0.0f;\n    Vec3& hitPoint = hit ? *hit : localHit;\n    Vec3 normal;\n    normal.x = 0.0f;\n    normal.y = 0.0f;\n    normal.z = 0.0f;\n    Vec3 direction;\n    direction.x = to.x - from.x;\n    direction.y = to.y - from.y;\n    direction.z = to.z - from.z;\n    AISeeingPredWrapper wrapper(filter, true);\n    world::IObject* hitObject;\n"
+    },
+    {
+      "new": "    const Vec3 d = difference(hitPoint, from);\n    hitBeyondSeeThrough = d.x * d.x + d.y * d.y + d.z * d.z > stop.m_nearestSeeThroughSq;\n",
+      "old": "    Vec3 d(hitPoint.x - from.x, hitPoint.y - from.y, hitPoint.z - from.z);\n    hitBeyondSeeThrough = d.x * d.x + d.y * d.y + d.z * d.z > stop.m_nearestSeeThroughSq;\n"
+    },
+    {
+      "new": "bool BFObjectEnvironment::collideLineWithObjects(const Vec3& from, const Vec3& to, const std::vector<IAIObject*>& ignore, bool useSpheres, float sphereRadius, bool seeThroughStops, bool& hitBeyondSeeThrough)\n",
+      "old": "int BFObjectEnvironment::collideLineWithObjects(const Vec3& from, const Vec3& to, const std::vector<IAIObject*>& ignore, bool useSpheres, float sphereRadius, bool seeThroughStops, bool& hitBeyondSeeThrough)\n"
+    },
+    {
+      "new": "bool BFObjectEnvironment::collideLineWithWorld(const Vec3& from, const Vec3& to, const std::vector<IAIObject*>& ignore, bool a, float b, bool c, bool& hit)\n{\n    Vec3 direction;\n    direction.x = to.x - from.x;\n    direction.y = to.y - from.y;\n    direction.z = to.z - from.z;\n    (void)direction;\n    Vec3 terrainNormal;\n    terrainNormal.x = 0.0f;\n    terrainNormal.y = 0.0f;\n    terrainNormal.z = 0.0f;\n    Vec3 terrainHit;\n    terrainHit.x = 0.0f;\n    terrainHit.y = 0.0f;\n    terrainHit.z = 0.0f;\n    float distance;\n",
+      "old": "bool BFObjectEnvironment::collideLineWithWorld(const Vec3& from, const Vec3& to, const std::vector<IAIObject*>& ignore, bool a, float b, bool c, bool& hit)\n{\n    Vec3 terrainHit;\n    terrainHit.x = 0.0f;\n    terrainHit.y = 0.0f;\n    terrainHit.z = 0.0f;\n    Vec3 terrainNormal;\n    terrainNormal.x = 0.0f;\n    terrainNormal.y = 0.0f;\n    terrainNormal.z = 0.0f;\n    float distance;\n"
+    },
+    {
+      "new": "    const Vec3& currentPosition = object->getPosition();\n    const Vec3 objectPosition(currentPosition.x, currentPosition.y, currentPosition.z);\n",
+      "old": "    const Vec3 objectPosition = object->getPosition();                                    \n"
+    },
+    {
+      "new": "    (void)probeFrom;\n    (void)probeDelta;\n    Vec3 hitPoint;\n    hitPoint.x = 0.0f;\n    hitPoint.y = 0.0f;\n    hitPoint.z = 0.0f;\n    (void)hitPoint;\n    Vec3 terrainNormal;\n",
+      "old": "    (void)probeFrom;\n    (void)probeDelta;\n    Vec3 terrainNormal;\n"
+    },
+    {
+      "new": "    m_senseObjects.resize(0);\n    AIPredWrapper wrapper(filter, false);\n    world::objectManager->getObjectsFromGrid(centre, radius, m_senseObjects, &wrapper);\n    pushAIObjects(out, m_senseObjects);\n",
+      "old": "    std::vector<world::IObject*>& objects = const_cast<std::vector<world::IObject*>&>(m_senseObjects);\n    objects.resize(0);\n    AIPredWrapper wrapper(filter, false);\n    world::objectManager->getObjectsFromGrid(centre, radius, objects, &wrapper);          \n    pushAIObjects(out, objects);\n"
+    },
+    {
+      "new": "    const Vec3 direction(to.x - from.x, to.y - from.y, to.z - from.z);\n    Vec3 terrainNormal;\n    Vec3 terrainHit;\n    terrainHit.x = 0.0f;\n    terrainHit.y = 0.0f;\n    terrainHit.z = 0.0f;\n    terrainNormal.x = 0.0f;\n    terrainNormal.y = 0.0f;\n    terrainNormal.z = 0.0f;\n    float distance;\n",
+      "old": "    Vec3 direction;\n    direction.x = to.x - from.x;\n    direction.y = to.y - from.y;\n    direction.z = to.z - from.z;\n    (void)direction;\n    Vec3 terrainNormal;\n    terrainNormal.x = 0.0f;\n    terrainNormal.y = 0.0f;\n    terrainNormal.z = 0.0f;\n    Vec3 terrainHit;\n    terrainHit.x = 0.0f;\n    terrainHit.y = 0.0f;\n    terrainHit.z = 0.0f;\n    float distance;\n"
+    },
+    {
+      "new": "    const Vec3 probeFrom(position.x, radius + objectPosition.y, position.z);\n    const Vec3 probeDelta(0.0f, radius * -2.0f, 0.0f);\n    Vec3 hitPoint;\n    Vec3 terrainNormal;\n    unsigned char material;\n",
+      "old": "    Vec3 probeFrom;\n    probeFrom.x = position.x;\n    probeFrom.y = radius + objectPosition.y;\n    probeFrom.z = position.z;\n    Vec3 probeDelta;\n    probeDelta.x = 0.0f;\n    probeDelta.y = radius * -2.0f;\n    probeDelta.z = 0.0f;\n    (void)probeFrom;\n    (void)probeDelta;\n    Vec3 hitPoint;\n    hitPoint.x = 0.0f;\n    hitPoint.y = 0.0f;\n    hitPoint.z = 0.0f;\n    (void)hitPoint;\n    Vec3 terrainNormal;\n    terrainNormal.x = 0.0f;\n    terrainNormal.y = 0.0f;\n    terrainNormal.z = 0.0f;\n    unsigned char material;\n"
+    },
+    {
+      "new": "    m_senseObjects.resize(0);\n    AIPredWrapper wrapper(filter, false);\n    world::objectManager->getObjectsFromGrid(m_senseObjects, &wrapper);\n    pushAIObjects(out, m_senseObjects);\n",
+      "old": "    std::vector<world::IObject*>& objects = const_cast<std::vector<world::IObject*>&>(m_senseObjects);\n    objects.resize(0);\n    AIPredWrapper wrapper(filter, false);\n    world::objectManager->getObjectsFromGrid(objects, &wrapper);                          \n    pushAIObjects(out, objects);\n"
+    },
+    {
+      "new": "    Vec3 terrainNormal;\n    Vec3 terrainHit(0.0f, 0.0f, 0.0f);\n    terrainNormal.x = 0.0f;\n",
+      "old": "    Vec3 terrainNormal;\n    Vec3 terrainHit;\n    terrainHit.x = 0.0f;\n    terrainHit.y = 0.0f;\n    terrainHit.z = 0.0f;\n    terrainNormal.x = 0.0f;\n"
+    },
+    {
+      "new": "    Vec3 hitPoint;\n    Vec3 terrainNormal;\n    hitPoint.x = 0.0f;\n    hitPoint.y = 0.0f;\n    hitPoint.z = 0.0f;\n    terrainNormal.x = 0.0f;\n    terrainNormal.y = 0.0f;\n    terrainNormal.z = 0.0f;\n    unsigned char material;\n    height = static_cast<IAITerrain*>(CommonSingletonServer::m_iaiTerrain)\n",
+      "old": "    Vec3 hitPoint;\n    Vec3 terrainNormal;\n    unsigned char material;\n    height = static_cast<IAITerrain*>(CommonSingletonServer::m_iaiTerrain)\n"
+    },
+    {
+      "new": "    Vec3 hitPoint;\n    Vec3 normal;\n    AIPredWrapper wrapper(filter, true);\n    const Vec3 direction(to.x - from.x, to.y - from.y, to.z - from.z);\n    world::IObject* hitObject;\n",
+      "old": "    AIPredWrapper wrapper(filter, true);\n    Vec3 hitPoint;\n    hitPoint.x = 0.0f;\n    hitPoint.y = 0.0f;\n    hitPoint.z = 0.0f;\n    Vec3 normal;\n    normal.x = 0.0f;\n    normal.y = 0.0f;\n    normal.z = 0.0f;\n    Vec3 direction;\n    direction.x = to.x - from.x;\n    direction.y = to.y - from.y;\n    direction.z = to.z - from.z;\n    world::IObject* hitObject;\n"
+    },
+    {
+      "new": "    Vec3 hitPoint;\n    Vec3 terrainNormal;\n    unsigned char material;\n",
+      "old": "    Vec3 hitPoint;\n    Vec3 terrainNormal;\n    hitPoint.x = 0.0f;\n    hitPoint.y = 0.0f;\n    hitPoint.z = 0.0f;\n    terrainNormal.x = 0.0f;\n    terrainNormal.y = 0.0f;\n    terrainNormal.z = 0.0f;\n    unsigned char material;\n"
     }
   ],
   "version": 1

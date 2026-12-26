@@ -1,6 +1,6 @@
 /* RECON: partial 33:608 */ #line 1 "Game/Common/ServerConnection.cpp"
  
-
+#include <iostream>
 #include "ServerConnection.h"
 
 #include "../../IO/Network/NetworkManager.h"      
@@ -59,12 +59,12 @@ namespace {
  
 bool commanderToolsSatelliteScanActive(int team)
 /* RECON: unverified */ {
-    return world::commanderToolsManager->getSatelliteScanActive(team);
+    return world::CommanderToolsManager::m_instance->getSatelliteScanActive(team);
 }
 
 bool commanderToolsUAVActive(int team, Vec3* centreOut)
 /* RECON: unverified */ {
-    return world::commanderToolsManager->getUAVActive(team, centreOut);
+    return world::CommanderToolsManager::m_instance->getUAVActive(team, centreOut);
 }
 
  
@@ -534,7 +534,7 @@ void ServerConnection::updateGhostManager(float dt)
     getRelevantObjects(view, dt);
 
      
-    if (world::commanderToolsManager)
+    if (world::CommanderToolsManager::m_instance)
     {
         Vec3 centre;
         centre.x = centre.y = centre.z = 0.0f;
@@ -870,7 +870,7 @@ void ServerConnection::addScopableGhost(io::NetworkableDescriptor* descriptor, f
 
 }  
 }  
-/* RECON: missing 33:11818 _ZNSt4listIPN4dice3hfe5world11TriggerableESaIS4_EE6insertESt14_List_iteratorIS4_RS4_PS4_ERKS4_ */
-/* RECON: missing 33:17188 _ZNSt10_List_baseIPN4dice3hfe5world17TriggerableTargetESaIS4_EE7__clearEv */
-/* RECON: missing 33:25164 _ZNSt10_List_baseIPN4dice3hfe5world11TriggerableESaIS4_EE7__clearEv */
-/* RECON: missing 33:62125 _ZNSt4listIPN4dice3hfe5world17TriggerableTargetESaIS4_EE6insertESt14_List_iteratorIS4_RS4_PS4_ERKS4_ */
+/* RECON: missing 33:11818 std::list::insert */
+/* RECON: missing 33:17188 std::_List_base::__clear */
+/* RECON: missing 33:25164 std::_List_base::__clear */
+/* RECON: missing 33:62125 std::list::insert */

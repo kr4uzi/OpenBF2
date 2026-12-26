@@ -18,23 +18,23 @@ BoneManager::BoneManager()
 
 BoneManager& BoneManager::getInstance()
 /* RECON: unverified */ {
-    static BoneManager instance;
-    return instance;
+    static BoneManager boneManager;
+    return boneManager;
 }
 
 
  
 
 int BoneManager::addBoneName(const std::string& name)
-/* RECON: different 33:59604 */ {
-    for (size_t i = 0; i < m_names.size(); ++i)
+{
+    for (short i = 0; i < static_cast<short>(m_names.size()); ++i)
     {
-        if (hfe::compareIgnoreCase(name.c_str(), m_names[i].c_str()) == 0)
-            return static_cast<int>(i);
+        if (hfe::compareIgnoreCase(name, m_names[i]) == 0)
+            return i;
     }
 
     m_names.push_back(name);
-    return static_cast<int>(m_names.size()) - 1;
+    return static_cast<short>(m_names.size() - 1);
 }
 
  

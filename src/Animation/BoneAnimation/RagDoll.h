@@ -80,7 +80,7 @@ public:
     void addHitImpact(Particle& particle, const hfe::Vec3& normal, int material);
     void checkCapsuleConstraints();
     void getCollidingObjects();
-    static void restoreCollidingObjects();
+    void restoreCollidingObjects();
     void checkCollisionCapsulesAgainstObjects();
     void checkCollisionConstraints();
     void checkDistanceConstraints();
@@ -111,7 +111,7 @@ public:
     Particle& getCenter();
     void applyOnSkeleton();
      
-    hfe::Vec3 getLowestVisiblePosition();
+    hfe::Vec3 getLowestVisiblePosition() const;
 
      
     static std::vector<hfe::world::IObject*> m_objects;

@@ -18,6 +18,7 @@ Please see the GameSpy Presence SDK documentation for more information
 //INCLUDES
 //////////
 #include "gpi.h"
+#include <stddef.h>
 
 //TYPES
 ///////
@@ -45,14 +46,11 @@ typedef struct
 	GPIBuffer outputBuffer;
 	char nick[GP_NICK_LEN];
 	char uniquenick[GP_UNIQUENICK_LEN];
-	int namespaceIDs[GP_MAX_NAMESPACEIDS];
-	int numNamespaces;
 	char email[GP_EMAIL_LEN];
 	char firstname[GP_FIRSTNAME_LEN];
 	char lastname[GP_LASTNAME_LEN];
 	char password[GP_PASSWORD_LEN];
 	char cdkey[GP_CDKEY_LEN];
-	int partnerID;
 	int icquin;
 	int skip;
 	int productID;
@@ -61,6 +59,9 @@ typedef struct
 	gsi_time searchStartTime;
 	int *revBuddyProfileIds;
 	int numOfRevBuddyProfiles;
+	int namespaceIDs[GP_MAX_NAMESPACEIDS];
+	int numNamespaces;
+	int partnerID;
 } GPISearchData;
 
 //FUNCTIONS

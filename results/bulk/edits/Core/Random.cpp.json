@@ -1,0 +1,9 @@
+{
+  "edits": [
+    {
+      "new": "    switch (distribution)\n    {\n    case CRD_NONE:\n    default:\n        stream << \"CRD_NONE\";\n        break;\n    case CRD_UNIFORM:\n        stream << \"CRD_UNIFORM\";\n        break;\n    case CRD_EXPONENTIAL:\n        stream << \"CRD_EXPONENTIAL\";\n        break;\n    case CRD_NORMAL:\n        stream << \"CRD_NORMAL\";\n        break;\n    }\n",
+      "old": "    switch (distribution)\n    {\n    case CRD_UNIFORM:\n        stream << \"CRD_UNIFORM\";\n        break;\n    case CRD_EXPONENTIAL:\n        stream << \"CRD_EXPONENTIAL\";\n        break;\n    case CRD_NORMAL:\n        stream << \"CRD_NORMAL\";\n        break;\n    default:\n        stream << \"CRD_NONE\";\n        break;\n    }\n"
+    }
+  ],
+  "version": 1
+}

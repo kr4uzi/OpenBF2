@@ -59,22 +59,16 @@ bool EndOfRoundEvent::executeServer(int)
 /* RECON_SIMILAR 33:23366 -> 33:32807 dice::hfe::MedalEvent::deSerialize(dice::hfe::io::BitStream*) [30/46] */
 bool EndOfRoundEvent::deSerialize(io::BitStream* stream)
 /* RECON: different 33:23366 */ {
-    int roundId = 0;
-    stream->readBits(&roundId, 32);
-    m_roundId = roundId;
+    m_roundId = stream->readUnsigned(32);
+    m_winnerTeamId = stream->readUnsigned(32);
+    m_victoryType = stream->readUnsigned(32);
 
-    int winnerTeamId = 0;
-    stream->readBits(&winnerTeamId, 32);
-    m_winnerTeamId = winnerTeamId;
-
-    int victoryType = 0;
-    stream->readBits(&victoryType, 32);
-    m_victoryType = victoryType;
-
-    if (!stream->hasError())
-        return true;
-    stream->clearError();
-    return false;
+    if (stream->hasError())
+    {
+        stream->clearError();
+        return false;
+    }
+    return true;
 } 
 /* RECON_SIMILAR 33:28816 -> 33:61851 dice::hfe::MedalEvent::serialize(dice::hfe::io::BitStream*) [53/65] */
 bool EndOfRoundEvent::serialize(io::BitStream* stream)

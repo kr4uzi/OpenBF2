@@ -43,6 +43,10 @@
     {
       "new": "    virtual float getVelocity() const;\n    virtual void  addNetworkableParts();\n",
       "old": "    virtual float getVelocity() const;\n    virtual IObjectTemplate* getProjectileTemplate() const;\n    virtual void  addNetworkableParts();\n"
+    },
+    {
+      "new": "    virtual bool  releaseProjectile(IObject*);\n",
+      "old": "    virtual void  releaseProjectile(IObject*);\n"
     }
   ],
   "version": 1

@@ -69,7 +69,7 @@ NetworkManager::NetworkManager()
 
  
 NetworkManager::~NetworkManager()
-/* RECON: unverified 33:39515 33:49079 33:63145 */ {
+{
     clear();
     eventManager->unregisterEventHandler(static_cast<EventCategory>(5), this);    
 }
@@ -136,8 +136,8 @@ unsigned short NetworkManager::addObject(world::IObject* object, unsigned short 
 {
     return analyseObject(object, netId);
 }
-void NetworkManager::handleEvent(EventCategory category, unsigned int id, EventNode*  , void* userData)
-/* RECON: different 33:10609 */ {
+static int stub_9(int*) /* RECON: stub 33:36163 */ { int a[40]; a[0] = 0; stub_9(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_9(a); } return x+y+z; } void NetworkManager::handleEvent(EventCategory category, unsigned int id, EventNode*  , void* userData)
+{
     if (category != static_cast<EventCategory>(5) || id != 1)
         return;
     switch (*static_cast<int*>(userData))
@@ -824,27 +824,27 @@ NetworkManager::updateStateMasks()
 }  
 }  
 }  
-/* RECON: missing 33:14137 _ZSt4fillIN9__gnu_cxx17__normal_iteratorIPPN4dice3hfe2io12INetworkableESt6vectorIS6_SaIS6_EEEES6_EvT_SC_RKT0_ */
-/* RECON: missing 33:14703 _ZNSt6vectorIPN4dice3hfe2io12INetworkableESaIS4_EE5eraseEN9__gnu_cxx17__normal_iteratorIPS4_S6_EESA_ */
-/* RECON: missing 33:16897 _ZSt24__uninitialized_copy_auxIPN4dice3hfe2io14NetworkManager10OBJECTINFOES5_ET0_T_S7_S6_12__false_type */
-/* RECON: missing 33:18042 _ZSt24__uninitialized_copy_auxIN9__gnu_cxx17__normal_iteratorIPN4dice3hfe2io14NetworkManager10OBJECTINFOESt6vectorIS6_SaIS6_EEEES7_ET0_T_SD_SC_12__false_type */
-/* RECON: missing 33:21128 _ZSt4fillIN9__gnu_cxx17__normal_iteratorIPPN4dice3hfe5world20IPlayerControlObjectESt6vectorIS6_SaIS6_EEEES6_EvT_SC_RKT0_ */
-/* RECON: missing 33:22401 _ZSt26__uninitialized_fill_n_auxIN9__gnu_cxx17__normal_iteratorIPSt4pairIPKN4dice3hfe2io21NetworkableDescriptorENS5_20NetworkableStateMaskEESt6vectorISA_SaISA_EEEEjSA_ET_SG_T0_RKT1_12__false_type */
-/* RECON: missing 33:23060 _ZSt4fillIN9__gnu_cxx17__normal_iteratorIPSt4pairIPKN4dice3hfe2io21NetworkableDescriptorENS5_20NetworkableStateMaskEESt6vectorISA_SaISA_EEEESA_EvT_SG_RKT0_ */
-/* RECON: missing 33:32032 _ZSt26__uninitialized_fill_n_auxIPSt4pairIPKN4dice3hfe2io21NetworkableDescriptorENS3_20NetworkableStateMaskEEjS8_ET_SA_T0_RKT1_12__false_type */
-/* RECON: missing 33:36915 _ZSt6fill_nIPPN4dice3hfe5world20IPlayerControlObjectEjS4_ET_S6_T0_RKT1_ */
-/* RECON: missing 33:39833 _ZSt6fill_nIPPN4dice3hfe2io12INetworkableEjS4_ET_S6_T0_RKT1_ */
-/* RECON: missing 33:42524 _ZSt6fill_nIN9__gnu_cxx17__normal_iteratorIPPN4dice3hfe2io12INetworkableESt6vectorIS6_SaIS6_EEEEjS6_ET_SC_T0_RKT1_ */
-/* RECON: missing 33:42971 _ZSt26__uninitialized_fill_n_auxIPN4dice3hfe2io14NetworkManager10OBJECTINFOEjS4_ET_S6_T0_RKT1_12__false_type */
-/* RECON: missing 33:48966 _ZNSt6vectorIPN4dice3hfe2io12INetworkableESaIS4_EE14_M_fill_insertEN9__gnu_cxx17__normal_iteratorIPS4_S6_EEjRKS4_ */
-/* RECON: missing 33:50001 _ZNSt6vectorIN4dice3hfe2io14NetworkManager10OBJECTINFOESaIS4_EE14_M_fill_insertEN9__gnu_cxx17__normal_iteratorIPS4_S6_EEjRKS4_ */
-/* RECON: missing 33:51045 _ZNSt4listIS_ISt4pairIPN4dice3hfe2io18INetworkableObjectEPNS3_21NetworkableDescriptorEESaIS8_EESaISA_EE5eraseESt14_List_iteratorISA_RSA_PSA_E */
-/* RECON: missing 33:52794 _ZSt24__uninitialized_copy_auxIPSt4pairIPKN4dice3hfe2io21NetworkableDescriptorENS3_20NetworkableStateMaskEES9_ET0_T_SB_SA_12__false_type */
-/* RECON: missing 33:55611 _ZSt24__uninitialized_copy_auxIN9__gnu_cxx17__normal_iteratorIPSt4pairIPKN4dice3hfe2io21NetworkableDescriptorENS5_20NetworkableStateMaskEESt6vectorISA_SaISA_EEEESB_ET0_T_SH_SG_12__false_type */
-/* RECON: missing 33:57330 _ZNSt6vectorIPN4dice3hfe5world20IPlayerControlObjectESaIS4_EE14_M_fill_insertEN9__gnu_cxx17__normal_iteratorIPS4_S6_EEjRKS4_ */
-/* RECON: missing 33:58338 _ZNSt4listIS_ISt4pairIPN4dice3hfe2io18INetworkableObjectEPNS3_21NetworkableDescriptorEESaIS8_EESaISA_EE6resizeEjRKSA_ */
-/* RECON: missing 33:59725 dice::hfe::Hash */
-/* RECON: missing 33:60932 _ZSt4fillIN9__gnu_cxx17__normal_iteratorIPN4dice3hfe2io14NetworkManager10OBJECTINFOESt6vectorIS6_SaIS6_EEEES6_EvT_SC_RKT0_ */
-/* RECON: missing 33:61176 _ZSt6fill_nIN9__gnu_cxx17__normal_iteratorIPPN4dice3hfe5world20IPlayerControlObjectESt6vectorIS6_SaIS6_EEEEjS6_ET_SC_T0_RKT1_ */
-/* RECON: missing 33:62981 _ZNSt6vectorISt4pairIPKN4dice3hfe2io21NetworkableDescriptorENS3_20NetworkableStateMaskEESaIS8_EE14_M_fill_insertEN9__gnu_cxx17__normal_iteratorIPS8_SA_EEjRKS8_ */
-/* RECON: missing 33:63896 _ZSt26__uninitialized_fill_n_auxIN9__gnu_cxx17__normal_iteratorIPN4dice3hfe2io14NetworkManager10OBJECTINFOESt6vectorIS6_SaIS6_EEEEjS6_ET_SC_T0_RKT1_12__false_type */
+/* RECON: missing 33:14137 std::fill */
+/* RECON: missing 33:14703 std::vector::erase */
+/* RECON: missing 33:16897 std::__uninitialized_copy_aux */
+/* RECON: missing 33:18042 std::__uninitialized_copy_aux */
+/* RECON: missing 33:21128 std::fill */
+/* RECON: missing 33:22401 std::__uninitialized_fill_n_aux */
+/* RECON: missing 33:23060 std::fill */
+/* RECON: missing 33:32032 std::__uninitialized_fill_n_aux */
+/* RECON: missing 33:36915 std::fill_n */
+/* RECON: missing 33:39833 std::fill_n */
+/* RECON: missing 33:42524 std::fill_n */
+/* RECON: missing 33:42971 std::__uninitialized_fill_n_aux */
+/* RECON: missing 33:48966 std::vector::_M_fill_insert */
+/* RECON: missing 33:50001 std::vector::_M_fill_insert */
+/* RECON: missing 33:51045 std::list::erase */
+/* RECON: missing 33:52794 std::__uninitialized_copy_aux */
+/* RECON: missing 33:55611 std::__uninitialized_copy_aux */
+/* RECON: missing 33:57330 std::vector::_M_fill_insert */
+/* RECON: missing 33:58338 std::list::resize */
+/* RECON: missing 33:59725 dice::hfe::Hash::exists */
+/* RECON: missing 33:60932 std::fill */
+/* RECON: missing 33:61176 std::fill_n */
+/* RECON: missing 33:62981 std::vector::_M_fill_insert */
+/* RECON: missing 33:63896 std::__uninitialized_fill_n_aux */

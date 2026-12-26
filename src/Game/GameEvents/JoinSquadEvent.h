@@ -17,7 +17,7 @@ public:
      
     JoinSquadEvent(int team, int playerId, int squadId);
     JoinSquadEvent() : m_team(0), m_playerId(0), m_squadId(0) /* RECON: unverified */ {}    
-    virtual ~JoinSquadEvent() /* RECON: unverified */ {}
+    virtual ~JoinSquadEvent() /* RECON: different 33:11663 33:60148 */ {}
 
     virtual int  getType() const;                            
     virtual void executeClient();                            

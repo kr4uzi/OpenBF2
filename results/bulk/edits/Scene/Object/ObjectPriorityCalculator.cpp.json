@@ -15,6 +15,10 @@
     {
       "new": "    int result = m_refCount; --result; m_refCount = result;\n",
       "old": "    const int result = --m_refCount;\n"
+    },
+    {
+      "new": "#include <iostream>\n#include \"ObjectPriorityCalculator.h\"\n",
+      "old": " \n#include \"ObjectPriorityCalculator.h\"\n"
     }
   ],
   "version": 1

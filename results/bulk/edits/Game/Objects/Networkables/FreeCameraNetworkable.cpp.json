@@ -39,6 +39,10 @@
     {
       "new": "    const unsigned int tail = static_cast<unsigned int>(m_tail);\n    *lo = tail;\n    *hi = tail;\n    for (unsigned int i = 1; i < static_cast<unsigned int>(m_count); ++i)\n    {\n        const unsigned int index = (static_cast<unsigned int>(m_tail) + i) & 3u;\n        *hi = index;\n        if (m_records[index].time >= time)\n            return true;\n        *lo = index;\n    }\n",
       "old": "    *lo = static_cast<unsigned int>(m_tail);\n    *hi = static_cast<unsigned int>(m_tail);\n    for (unsigned int i = 1; i < static_cast<unsigned int>(m_count); ++i)\n    {\n        *hi = (i + static_cast<unsigned int>(m_tail)) & 3u;\n        if (m_records[*hi].time >= time)\n            return true;\n        *lo = *hi;\n    }\n"
+    },
+    {
+      "new": "#include <iostream>\n#include \"FreeCameraNetworkable.h\"\n",
+      "old": "\n#include \"FreeCameraNetworkable.h\"\n"
     }
   ],
   "version": 1

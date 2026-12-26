@@ -1,5 +1,5 @@
 /* RECON: partial 33:1951 */ #line 1 "Game/Objects/Fx/ParticleSystemEmitter.cpp"
- 
+#include <iostream>
 #include "ParticleSystemEmitter.h"
 #include "ParticleSystemTemplates.h"
 #include "../../../Core/ClassManager.h"
@@ -13,7 +13,7 @@ namespace world {
  
 ParticleSystemEmitter::ParticleSystemEmitter(const ParticleSystemEmitterTemplate* objectTemplate)
     : ParticleSystemBase(objectTemplate)
-/* RECON: unverified 33:17597 33:32490 */ {
+{
     geom::IParticleSystemManager* manager = geom::asParticleSystemManager(
         classManager->getSingleton(std::string("ParticleSystemManager")));
     if (manager)

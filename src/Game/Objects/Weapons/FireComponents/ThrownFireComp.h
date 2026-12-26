@@ -1,4 +1,4 @@
-#line 1 "Game/Objects/Weapons/FireComponents/ThrownFireComp.h"
+/* RECON: partial */ #line 1 "Game/Objects/Weapons/FireComponents/ThrownFireComp.h"
  
  
  
@@ -47,6 +47,7 @@ private:
     void fireUpdateStrength();
     bool setThrowState(FireState state, bool simulate);
     bool launchProjectile();
+    bool isRequestingFire() const /* RECON: unverified */ { return m_requestingFire; }
 
      
      

@@ -27,19 +27,27 @@ const char* const EffectAffectorNames[6] =
  
 EffectProperties::EffectProperties()
 /* RECON: different 33:46405 33:66073 */ {
-    for (int p = 0; p < 6; ++p)
+    for (unsigned int p = 0; p < 6; ++p)
     {
-        m_range[p].x = 1.0f;
-        m_range[p].y = 1.0f;
-        for (int a = 0; a < 6; ++a)
+        for (unsigned int a = 0; a < 6; ++a)
         {
             m_property[p][a].x = 0.0f;
             m_property[p][a].y = 0.0f;
         }
         m_used[p] = 0;
     }
+    m_range[EP_AlphaIntensity].x = 1.0f;
+    m_range[EP_AlphaIntensity].y = 1.0f;
+    m_range[EP_AgeScaleFactor].x = 1.0f;
+    m_range[EP_AgeScaleFactor].y = 1.0f;
+    m_range[EP_EmitScaleFactor].x = 1.0f;
+    m_range[EP_EmitScaleFactor].y = 1.0f;
+    m_range[EP_EmitSpeedScale].x = 1.0f;
+    m_range[EP_EmitSpeedScale].y = 1.0f;
     m_range[EP_StartAge].x = 0.0f;
     m_range[EP_StartAge].y = 0.0f;
+    m_range[EP_SoundIntensity].x = 1.0f;
+    m_range[EP_SoundIntensity].y = 1.0f;
 }
 
 EffectProperties::~EffectProperties()
@@ -61,17 +69,17 @@ bool EffectProperties::effectPropertiesUsed() const
  
  
  
-static inline float clampUnit(float ramp)
+static inline float clampRange(float value, float low, float high)
 /* RECON: unverified */ {
-    if (ramp < 0.0f)
-        return 0.0f;
-    if (ramp > 1.0f)
-        return 1.0f;
-    return ramp;
+    if (value < low)
+        return low;
+    if (value > high)
+        return high;
+    return value;
 }
 
 EffectPropertyScalar EffectProperties::updateVar(float value, const Vec2& range)
-/* RECON: different 33:26470 */ {
+{
 #if DEDICATED && !defined(_MSC_VER)
      
     
@@ -82,13 +90,13 @@ EffectPropertyScalar EffectProperties::updateVar(float value, const Vec2& range)
             return 1.0f;
         if (low > v)
             return 0.0f;
-        return clampUnit((v - low) / (high - low));
+        return clampRange((v - low) / (high - low), 0.0f, 1.0f);
     }
     if (v >= low)
         return 0.0f;
     if (high > v)
         return 1.0f;
-    return 1.0f - clampUnit((v - high) / (low - high));
+    return 1.0f - clampRange((v - high) / (low - high), 0.0f, 1.0f);
 #else
     if (range.y > range.x)
     {

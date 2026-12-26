@@ -11,6 +11,30 @@
     {
       "new": "    int           getFlag() const;\n",
       "old": "    virtual int   getFlag() const;                    \n"
+    },
+    {
+      "new": "    void          updateFlagPosition();\n",
+      "old": "    virtual void  updateFlagPosition();\n"
+    },
+    {
+      "new": "    int           getControlerId();                   \n",
+      "old": "    virtual int   getControlerId();                   \n"
+    },
+    {
+      "new": "    virtual void  initNetworkableComp();\n\n     \n    virtual unsigned int getAreaValueTeam1();\n    virtual unsigned int getAreaValueTeam2();\n    virtual bool  getSupplyGroupsNeeded(int team, std::vector<SupplyGroup>& out);\n    virtual bool  getAllowCaptureByTeam(int);\n    virtual void  setAllowCaptureByTeam(int, bool);\n    virtual bool  getShowOnMinimap();\n\n     \n    virtual void  setTeam(unsigned int);              \n",
+      "old": "    virtual void  initNetworkableComp();\n\n     \n    virtual void  setTeam(unsigned int);              \n"
+    },
+    {
+      "new": "    virtual float getTimeUntilTakeOver();             \n                                                      \n    virtual void  setPlayer(int);                     \n",
+      "old": "    virtual float getTimeUntilTakeOver();             \n                                                      \n    virtual float getTakeOverCounter();               \n    virtual void  setCapturingState(int);             \n    virtual int   getCapturingState() const;          \n    virtual void  setPlayer(int);                     \n"
+    },
+    {
+      "new": "    virtual void  refreshFlags();\n    virtual void  setFlag(int, bool);\n    virtual int   getFlag() const;\n    virtual void  setCapturingState(int);\n    virtual int   getCapturingState() const;\n    virtual float getTakeOverCounter();\n",
+      "old": "    void          refreshFlags();\n    virtual void  setFlag(int, bool);\n    int           getFlag() const;\n"
+    },
+    {
+      "new": "     \n    int           getControlerId();                   \n    std::string   getName();                          \n",
+      "old": "     \n    virtual unsigned int getAreaValueTeam1();         \n                                                      \n    virtual unsigned int getAreaValueTeam2();         \n    int           getControlerId();                   \n                                                      \n                                                      \n    virtual bool  getSupplyGroupsNeeded(int team, std::vector<SupplyGroup>& out);\n                                                      \n                                                      \n                                                      \n                                                      \n                                                      \n    virtual bool  getAllowCaptureByTeam(int);         \n    virtual void  setAllowCaptureByTeam(int, bool);   \n    virtual bool  getShowOnMinimap();                 \n    std::string   getName();                          \n"
     }
   ],
   "version": 1

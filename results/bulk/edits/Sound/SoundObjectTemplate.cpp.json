@@ -87,6 +87,34 @@
     {
       "new": "static int stub_27(int*) /* RECON: stub 33:20860 */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; a[3] = 0; a[4] = 0; stub_27(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_27(a); } return x+y+z; }\nstd::string SoundObjectTemplate::getPitchEnvelope() const\n",
       "old": "\nstd::string SoundObjectTemplate::getPitchEnvelope() const\n"
+    },
+    {
+      "new": "    if (header.pointCount)\n    {\n        char buffer[256];\n        std::vector<SoundEnvelopePoint> points;\n        points.resize(header.pointCount);\n        for (unsigned int index = 0; index < points.size(); ++index)\n            input >> points[index];\n\n        if (input.good())\n        {\n            m_impl->setVolumeEnvelope(header.attack, header.sustain, header.release, header.scale,\n                                      header.loop, header.pointCount, &points[0]);\n        }\n",
+      "old": "    if (header.pointCount)\n    {\n        std::vector<SoundEnvelopePoint> points(header.pointCount);\n        for (unsigned int index = 0; index < points.size(); ++index)\n            input >> points[index];\n\n        if (!input.fail())\n        {\n            m_impl->setVolumeEnvelope(header.attack, header.sustain, header.release, header.scale,\n                                      header.loop, header.pointCount, &points[0]);\n        }\n"
+    },
+    {
+      "new": "void SoundObjectTemplate::setPitchEnvelope(const std::string& text)\n{\n    std::istringstream input(text);\n    SoundEnvelopeHeader header = {};\n    input >> header;\n\n    if (header.pointCount)\n    {\n        std::vector<SoundEnvelopePoint> points;\n        points.resize(header.pointCount);\n        for (unsigned int index = 0; index < points.size(); ++index)\n            input >> points[index];\n\n        if (input.good())\n        {\n            m_impl->setPitchEnvelope(header.attack, header.sustain, header.release, header.scale,\n                                     header.loop, header.pointCount, &points[0]);\n        }\n    }\n    else\n    {\n        m_impl->setPitchEnvelope(header.attack, header.sustain, header.release, header.scale,\n                                 header.loop, 0, 0);\n    }\n}\n",
+      "old": "void SoundObjectTemplate::setPitchEnvelope(const std::string& text)\n{\n    std::istringstream input(text);\n    SoundEnvelopeHeader header = {};\n    input >> header;\n\n    if (header.pointCount)\n    {\n        std::vector<SoundEnvelopePoint> points(header.pointCount);\n        for (unsigned int index = 0; index < points.size(); ++index)\n            input >> points[index];\n\n        if (!input.fail())\n        {\n            m_impl->setPitchEnvelope(header.attack, header.sustain, header.release, header.scale,\n                                     header.loop, header.pointCount, &points[0]);\n        }\n        return;\n    }\n\n    m_impl->setPitchEnvelope(header.attack, header.sustain, header.release, header.scale,\n                             header.loop, 0, 0);\n}\n"
+    },
+    {
+      "new": "    char buffer[332];\n    char separator;\n    char scratch[32];\n    stream >> value.attack;\n    stream >> separator;\n    stream >> value.sustain;\n    stream >> separator;\n    stream >> value.release;\n    stream >> separator;\n    stream >> value.scale;\n    stream >> separator;\n    stream >> value.loop;\n    stream >> separator;\n    stream >> value.pointCount;\n    stream >> separator;\n    return stream;\n",
+      "old": "    char separator;\n    stream >> value.attack >> separator\n           >> value.sustain >> separator\n           >> value.release >> separator\n           >> value.scale >> separator\n           >> value.loop >> separator\n           >> value.pointCount >> separator;\n    return stream;\n"
+    },
+    {
+      "new": "SoundObjectTemplate::SoundObjectTemplate()\n{\n    char buffer[332];\n    m_refCount = 1;                              \n",
+      "old": "SoundObjectTemplate::SoundObjectTemplate()\n{\n    m_refCount = 1;                              \n"
+    },
+    {
+      "new": "std::istream& operator>>(std::istream& stream, SoundEnvelopePoint& value)\n{\n    char buffer[332];\n    char separator;\n    char scratch[32];\n    stream >> value.time;\n    stream >> separator;\n    stream >> value.value;\n    stream >> separator;\n    stream >> value.tangent;\n    stream >> separator;\n    return stream;\n}\n",
+      "old": "std::istream& operator>>(std::istream& stream, SoundEnvelopePoint& value)\n{\n    char separator;\n    stream >> value.time >> separator\n           >> value.value >> separator\n           >> value.tangent >> separator;\n    return stream;\n}\n"
+    },
+    {
+      "new": "void* SoundObjectTemplate::queryInterface(unsigned int iid) const\n{\n    if (iid == IID_IBase || iid == world::IID_IObjectTemplate)\n        return static_cast<world::IObjectTemplate*>(const_cast<SoundObjectTemplate*>(this));\n    if (iid == io::IID_IConsoleSaveable)\n        return static_cast<io::IConsoleSaveable*>(const_cast<SoundObjectTemplate*>(this));\n    if (iid == 9986002u)\n        return static_cast<ISoundObjectTemplate*>(const_cast<SoundObjectTemplate*>(this));\n    return 0;\n}\n",
+      "old": "void* SoundObjectTemplate::queryInterface(unsigned int iid) const\n{\n    SoundObjectTemplate* self = const_cast<SoundObjectTemplate*>(this);\n    if (iid == IID_IBase || iid == world::IID_IObjectTemplate)\n        return static_cast<world::IObjectTemplate*>(self);\n    if (iid == io::IID_IConsoleSaveable)\n        return static_cast<io::IConsoleSaveable*>(self);\n    if (iid == 9986002u)                          \n        return static_cast<ISoundObjectTemplate*>(self);\n    return 0;\n}\n"
+    },
+    {
+      "new": "bool SoundObjectTemplate::writeBinary(io::IStream*) const { char buffer[332]; return false; }\nbool SoundObjectTemplate::readBinary(io::IStream*)        { char buffer[332]; return false; }\n",
+      "old": "bool SoundObjectTemplate::writeBinary(io::IStream*) const { return false; }\nbool SoundObjectTemplate::readBinary(io::IStream*)        { return false; }\n"
     }
   ],
   "version": 1

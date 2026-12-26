@@ -1,6 +1,6 @@
 /* RECON: partial 33:2151 */ #line 1 "Game/Objects/Networkables/ControlPointNetworkable.cpp"
  
-
+#include <iostream>
 #include "ControlPointNetworkable.h"
 #include "../../../Physics/StateHistoryArithmetic.h"
 #include "../../../Physics/ControlPointStateArithmetic.h"

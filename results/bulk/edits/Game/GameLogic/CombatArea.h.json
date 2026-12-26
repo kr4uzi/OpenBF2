@@ -1,0 +1,9 @@
+{
+  "edits": [
+    {
+      "new": "    bool isClockwise() const;\n\n    CombatArea()\n        : m_minX(0.0f)\n        , m_minZ(0.0f)\n        , m_maxX(0.0f)\n        , m_maxZ(0.0f)\n        , m_name()\n        , m_points()\n    {\n    }\n\n     \n      bool  m_isPolygon;                  \n",
+      "old": "    bool isClockwise() const;\n\n     \n      int   m_isPolygon;                  \n"
+    }
+  ],
+  "version": 1
+}

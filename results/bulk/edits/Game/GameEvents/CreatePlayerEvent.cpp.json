@@ -1,0 +1,21 @@
+{
+  "edits": [
+    {
+      "new": "#include <iostream>\n#line 1\n#include \"CreatePlayerEvent.h\"\n",
+      "old": "#include \"CreatePlayerEvent.h\"\n"
+    },
+    {
+      "new": "    int limit = 31;\n    int len = (int)player->getName().size();\n    if (len < limit)\n        limit = len;\n",
+      "old": "    int limit = 31;\n    if ((int)player->getName().size() < 31)\n        limit = (int)player->getName().size();\n"
+    },
+    {
+      "new": "    m_teamId = stream->readUnsigned(3);\n    m_spawnGroupId = stream->readUnsigned(4);\n    m_isRemote = stream->readBool();\n    m_playerId = stream->readUnsigned(8);\n",
+      "old": "    int teamId = 0;\n    stream->readBits(&teamId, 3);\n    m_teamId = static_cast<unsigned char>(teamId);\n\n    int spawnGroupId = 0;\n    stream->readBits(&spawnGroupId, 4);\n    m_spawnGroupId = static_cast<unsigned char>(spawnGroupId);\n\n    int isRemote = 0;\n    stream->readBits(&isRemote, 1);\n    m_isRemote = (isRemote == 1);\n\n    int playerId = 0;\n    stream->readBits(&playerId, 8);\n    m_playerId = static_cast<unsigned char>(playerId);\n"
+    },
+    {
+      "new": "    stream->readBits(m_playerName, 256);         \n\n    if (stream->hasError())\n    {\n        stream->clearError();\n        return false;\n    }\n    return true;\n}\n",
+      "old": "    stream->readBits(m_playerName, 256);         \n\n    if (!stream->hasError())\n        return true;\n    stream->clearError();\n    return false;\n}\n"
+    }
+  ],
+  "version": 1
+}

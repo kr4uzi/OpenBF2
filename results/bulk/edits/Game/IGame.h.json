@@ -1,0 +1,9 @@
+{
+  "edits": [
+    {
+      "new": "",
+      "old": "inline IGame::~IGame() {}\n\n"
+    }
+  ],
+  "version": 1
+}

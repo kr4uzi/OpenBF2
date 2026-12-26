@@ -1,4 +1,6 @@
 /* RECON: partial 33:422 */ #line 1 "Game/GameEvents/RankEvent.cpp"
+#include <iostream>
+#line 1
 #include "RankEvent.h"
 
 #include "../IGameLogic.h"                        
@@ -62,49 +64,11 @@ RankEvent::RankEvent(RankEventTypes type, unsigned int newRank,
     , m_newRank(newRank)                                      
     , m_field14(field14)                                      
     , m_playerId(playerId)                                    
-/* RECON: unverified 33:33592 33:62902 */ {
+{
     if (gameLogic->isServer() && world::playerManager->getLocalHumanPlayer())    
         executeClient();
 }
 
-int RankEvent::getType() const
-{
-    return GERank;
-}
-
- 
- 
-void RankEvent::executeClient()
-/* RECON: different 33:21137 */ {
-    if (m_rankType != RANK_TYPE_PROMOTION)
-    {
-        Debug(DEBUGTYPE_6, "Game/GameEvents/RankEvent.cpp", 102, "")
-            << m_rankType << " is an unknown type.";          
-        return;
-    }
-
-    world::IPlayer* player = world::playerManager->getPlayerFromId(m_playerId);    
-    if (!player)
-        return;
-
-    world::PlayerScoreData* scoreData = player->getScoreData();                    
-    scoreData->setRank(m_newRank, player);
-
-    eventManager->postEvent(ECHud, NOTIFY_RANK, player, 0.0f);                     
-}
-
- 
- 
- 
-bool RankEvent::executeServer(int  )
-/* RECON: different 33:45452 */ {
-    Debug(DEBUGTYPE_6, "Game/GameEvents/RankEvent.cpp", 112, "")
-        << "Server shouldnt get rankevents from outside.";
-    return true;
-}
-
- 
- 
 bool RankEvent::deSerialize(io::BitStream* stream)
 /* RECON: different 33:38134 */ {
     int rankType = 0;
@@ -131,7 +95,6 @@ bool RankEvent::deSerialize(io::BitStream* stream)
 
  
  
- 
 bool RankEvent::serialize(io::BitStream* stream)
 /* RECON: different 33:31712 */ {
     int type = getType();
@@ -152,6 +115,45 @@ bool RankEvent::serialize(io::BitStream* stream)
         return true;
     stream->clearError();
     return false;
+}
+
+ 
+ 
+ 
+void RankEvent::executeClient()
+/* RECON: different 33:21137 */ {
+    if (m_rankType != RANK_TYPE_PROMOTION)
+    {
+        Debug(DEBUGTYPE_6, "Game/GameEvents/RankEvent.cpp", 102, "")
+            << m_rankType << " is an unknown type.";          
+        return;
+    }
+
+    world::IPlayer* player = world::playerManager->getPlayerFromId(m_playerId);    
+    if (!player)
+        return;
+
+    world::PlayerScoreData* scoreData = player->getScoreData();                    
+    scoreData->setRank(m_newRank, player);
+
+    eventManager->postEvent(ECHud, NOTIFY_RANK, player, 0.0f);                     
+}
+
+ 
+static int stub_6(int*) /* RECON: stub 33:21137 */ { int a[40]; a[0] = 0; stub_6(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_6(a); } return x+y+z; }  
+bool RankEvent::executeServer(int  )
+{
+    Debug(DEBUGTYPE_6, "Game/GameEvents/RankEvent.cpp", 112, "")
+        << "Server shouldnt get rankevents from outside.";
+    return true;
+}
+
+ 
+ 
+ 
+int RankEvent::getType() const
+{
+    return GERank;
 }
 
 }  

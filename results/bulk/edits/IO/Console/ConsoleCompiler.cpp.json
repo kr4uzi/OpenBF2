@@ -7,6 +7,14 @@
     {
       "new": "        if (tag == 'W')\n        {\n            std::string path(buffer);\n            mainConsole->setWorkingPath(path);\n        }\n        else\n        {\n            std::string line(buffer);\n            mainConsole->executeLine(line, Console::ignoredString_,\n                                     false, false, false, false, false);\n        }\n",
       "old": "        if (tag == 'W')\n            mainConsole->setWorkingPath(std::string(buffer));\n        else\n            mainConsole->executeLine(std::string(buffer), Console::ignoredString_,\n                                     false, false, false, false, false);\n"
+    },
+    {
+      "new": "static int stub_1(int*) /* RECON: stub 33:64747 */ { int a[40]; stub_1(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_1(a); } return x+y+z; }\nConsoleCompiler::~ConsoleCompiler()\n",
+      "old": "\nConsoleCompiler::~ConsoleCompiler()\n"
+    },
+    {
+      "new": "#include <iostream>\n#include \"ConsoleCompiler.h\"\n",
+      "old": " \n#include \"ConsoleCompiler.h\"\n"
     }
   ],
   "version": 1

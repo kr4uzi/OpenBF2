@@ -73,7 +73,7 @@ public:
     void  setAnimationFrameCountX(unsigned int count);         
     unsigned int getAnimationFrameCountX() const;              
 
-    int    m_refCount;                                         
+    volatile int    m_refCount;                                         
      
      
      

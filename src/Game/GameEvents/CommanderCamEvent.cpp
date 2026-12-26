@@ -74,6 +74,22 @@ bool CommanderCamEvent::executeServer(int connectionId)
     return false;
 } 
 
+/* RECON_SIMILAR 33:59868 -> 33:46205 dice::hfe::GrapplingHookContainerDetachEvent::serialize(dice::hfe::io::BitStream*) [56/68] */
+bool CommanderCamEvent::serialize(io::BitStream* stream)
+/* RECON: different 33:59868 */ {
+    int type = getType();
+    stream->writeBits(&type, gameEventTypeIdBitCount());
+
+    stream->writeBits(&m_position.x, 32);
+    stream->writeBits(&m_position.y, 32);
+    stream->writeBits(&m_position.z, 32);
+
+    if (!stream->hasError())
+        return true;
+    stream->clearError();
+    return false;
+} 
+
 bool CommanderCamEvent::deSerialize(io::BitStream* stream)
 {
     struct Reader
@@ -104,21 +120,6 @@ bool CommanderCamEvent::deSerialize(io::BitStream* stream)
         return false;
     }
     return true;
-} 
-/* RECON_SIMILAR 33:59868 -> 33:46205 dice::hfe::GrapplingHookContainerDetachEvent::serialize(dice::hfe::io::BitStream*) [56/68] */
-bool CommanderCamEvent::serialize(io::BitStream* stream)
-/* RECON: different 33:59868 */ {
-    int type = getType();
-    stream->writeBits(&type, gameEventTypeIdBitCount());
-
-    stream->writeBits(&m_position.x, 32);
-    stream->writeBits(&m_position.y, 32);
-    stream->writeBits(&m_position.z, 32);
-
-    if (!stream->hasError())
-        return true;
-    stream->clearError();
-    return false;
 } 
 }
 }

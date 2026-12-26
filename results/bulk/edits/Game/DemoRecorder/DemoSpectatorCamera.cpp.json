@@ -23,6 +23,38 @@
     {
       "new": "    m_followDistance = clampValue(m_followDistance, *g_offsetMinDistance, 1000.0f);\n",
       "old": "    const float minDistance = *g_offsetMinDistance;\n    if (m_followDistance < minDistance)\n        m_followDistance = minDistance;\n    else if (m_followDistance > 1000.0f)\n        m_followDistance = 1000.0f;\n"
+    },
+    {
+      "new": "const int g_slomoRatios[9] = { 0, 100, 5, 25, 50, 75, 150, 300, 1000 };\n\nfloat g_maxPositionSq = 1.0e10f;\n",
+      "old": "const int g_slomoRatios[9] = { 0, 100, 5, 25, 50, 75, 150, 300, 1000 };\n"
+    },
+    {
+      "new": "        if (position.x * position.x + position.y * position.y + position.z * position.z > g_maxPositionSq)\n",
+      "old": "        if (position.x * position.x + position.y * position.y + position.z * position.z > 1.0e10f)\n"
+    },
+    {
+      "new": "    if (m_playbackMode)\n        calcCameraFromUpdates(time);\n    else if (getFreeCamera() && m_mode == Mode_FreeFlying)\n    {\n        world::ICameraObject* camera = getFreeCamera();\n        m_matrix = camera->getTransformation(m_visualTime);\n    }\n    else\n        updateLookAtMatrix();\n",
+      "old": "    if (m_playbackMode)\n        calcCameraFromUpdates(time);\n    else if (!getFreeCamera() || m_mode != Mode_FreeFlying)\n        updateLookAtMatrix();\n    else\n        m_matrix = getFreeCamera()->getTransformation(m_visualTime);\n"
+    },
+    {
+      "new": "#include <iostream>\n#line 1\n#include \"DemoSpectatorCamera.h\"\n",
+      "old": "#include \"DemoSpectatorCamera.h\"\n"
+    },
+    {
+      "new": "static inline void copyRow(float* dst, const float* src)\n{\n    dst[0] = src[0];\n    dst[1] = src[1];\n    dst[2] = src[2];\n    dst[3] = src[3];\n}\n\nstatic inline void copyMatrix(Mat4& dst, const Mat4& src)\n{\n    copyRow(&dst.m[0], &src.m[0]);\n    copyRow(&dst.m[4], &src.m[4]);\n    copyRow(&dst.m[8], &src.m[8]);\n    copyRow(&dst.m[12], &src.m[12]);\n}\n\nDemoSpectatorCamera::DemoSpectatorCamera(DemoRecorder* owner)\n    : m_owner(owner),\n      m_keyLatches(new KeyLatches),\n      m_currentPlayerId(-1),\n      m_mode(Mode_FreeFlying),\n      m_playbackMode(false),\n      m_eof(false)\n{\n    for (int i = 0; i < 4; ++i)\n    {\n        float* row = &m_matrix.m[i * 4];\n        row[0] = 0.0f;\n        row[1] = 0.0f;\n        row[2] = 0.0f;\n        row[3] = 0.0f;\n    }\n    m_matrix.m[15] = 1.0f;\n    m_matrix.m[10] = 1.0f;\n    m_matrix.m[5]  = 1.0f;\n    m_matrix.m[0]  = 1.0f;\n    m_yaw             = 0.0f;\n    m_pitch           = 0.0f;\n    m_numUpdates      = 0;\n    m_maxUpdates      = 4;\n    m_updates         = new CameraUpdate[m_maxUpdates];\n",
+      "old": "DemoSpectatorCamera::DemoSpectatorCamera(DemoRecorder* owner)\n{\n    m_owner           = owner;\n    m_keyLatches      = new KeyLatches;\n    m_currentPlayerId = -1;\n    m_mode            = Mode_FreeFlying;\n    m_playbackMode    = false;\n    m_eof             = false;\n    setIdentity(m_matrix);\n    m_yaw             = 0.0f;\n    m_pitch           = 0.0f;\n    m_numUpdates      = 0;\n    m_maxUpdates      = 4;\n    m_updates         = new CameraUpdate[4];\n"
+    },
+    {
+      "new": "    for (int i = 0; i < 256; ++i, candidate.advance())\n    {\n        world::IPlayer* player = world::playerManager->getPlayerFromId(candidate.id);\n        if (player && player->getIsAlive() && player->getVehicle())\n        {\n            m_currentPlayerId = candidate.id;\n            break;\n        }\n    }\n",
+      "old": "    for (int i = 0; i < 256; ++i)\n    {\n        world::IPlayer* player = world::playerManager->getPlayerFromId(candidate.id);\n        if (player && player->getIsAlive() && player->getVehicle())\n        {\n            m_currentPlayerId = candidate.id;\n            break;\n        }\n        candidate.advance();\n    }\n"
+    },
+    {
+      "new": "    else if (getFreeCamera() && m_mode == Mode_FreeFlying)\n        copyMatrix(m_matrix, getFreeCamera()->getTransformation(m_visualTime));\n    else\n        updateLookAtMatrix();\n\n    copyMatrix(*matrix, m_matrix);\n",
+      "old": "    else if (getFreeCamera() && m_mode == Mode_FreeFlying)\n    {\n        world::ICameraObject* camera = getFreeCamera();\n        m_matrix = camera->getTransformation(m_visualTime);\n    }\n    else\n        updateLookAtMatrix();\n\n    *matrix = m_matrix;\n"
+    },
+    {
+      "new": "    rotation.w = 1.0f;\n    mode       = DemoSpectatorCamera::Mode_FreeFlying;\n    tick       = 0;\n    playerId   = -1;\n    rotation.x = 0.0f;\n    rotation.y = 0.0f;\n    rotation.z = 0.0f;\n    position.x = 0.0f;\n",
+      "old": "    mode       = DemoSpectatorCamera::Mode_FreeFlying;\n    tick       = 0;\n    playerId   = -1;\n    rotation.x = 0.0f;\n    rotation.y = 0.0f;\n    rotation.z = 0.0f;\n    rotation.w = 1.0f;\n    position.x = 0.0f;\n"
     }
   ],
   "version": 1

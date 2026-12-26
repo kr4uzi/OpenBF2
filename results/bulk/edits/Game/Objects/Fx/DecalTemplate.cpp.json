@@ -1,0 +1,21 @@
+{
+  "edits": [
+    {
+      "new": "    int r = m_refCount; --r; m_refCount = r;\n",
+      "old": "    const int r = --m_refCount;\n"
+    },
+    {
+      "new": "#include <sstream>\n#include <string>\n#include <iostream>\n",
+      "old": "#include <sstream>\n#include <string>\n"
+    },
+    {
+      "new": "        ((SetVisible)(*static_cast<void***>(m_decalObject))[4])(m_decalObject, true);\n",
+      "old": "        geom::decal_object::slot<SetVisible>(m_decalObject, 3, 4)(m_decalObject, true);\n"
+    },
+    {
+      "new": "bool EditableDecal::makeScript(io::IStream* stream)\n{\n    return Object::makeScript(stream) ? true : false;\n}\n",
+      "old": "bool EditableDecal::makeScript(io::IStream* stream) { return Object::makeScript(stream); }\n"
+    }
+  ],
+  "version": 1
+}

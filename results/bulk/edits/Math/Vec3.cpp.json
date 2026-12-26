@@ -27,6 +27,90 @@
     {
       "new": "    out.x = 0.0f;\n#if DEDICATED && !defined(_MSC_VER)\n    const float c = cosf(radians);\n#else\n    const float c = std::cos(radians);\n#endif\n",
       "old": "    out.x = 0.0f;\n    const float c =\n#if DEDICATED && !defined(_MSC_VER)\nbf2x87::libCosfStored  \n#else\nstd::cos\n#endif\n(radians);\n"
+    },
+    {
+      "new": "void addVec3ToVec2XZ(const Vec3& in, Vec2& out)\n{\n    out.x += in.x;\n    out.y += in.z;\n}\n",
+      "old": "void addVec3ToVec2XZ(const Vec3& in, Vec2& out)\n{\n    out.x = in.x + out.x;\n    out.y = in.z + out.y;\n}\n"
+    },
+    {
+      "new": "void addVec2ToVec3XZ(const Vec2& in, Vec3& out)\n{\n    out.x += in.x;\n    out.z += in.y;\n}\n",
+      "old": "void addVec2ToVec3XZ(const Vec2& in, Vec3& out)\n{\n    out.x = in.x + out.x;\n    out.z = in.y + out.z;\n}\n"
+    },
+    {
+      "new": "void addVec2ToPos3XZ(const Vec2& in, Vec3& out)\n{\n    out.x += in.x;\n    out.z += in.y;\n}\n",
+      "old": "void addVec2ToPos3XZ(const Vec2& in, Vec3& out)\n{\n    out.x = in.x + out.x;\n    out.z = in.y + out.z;\n}\n"
+    },
+    {
+      "new": "    output.x = centre.x + (centre.x - minimum.x);\n    output.y = centre.y + (centre.y - minimum.y);\n",
+      "old": "    output.x=((float)((((((centre.x))-((minimum.x))))+((centre.x)))));\n    output.y=((float)((((((centre.y))-((minimum.y))))+((centre.y)))));\n"
+    },
+    {
+      "new": "    centre.x = (minimum.x + maximum.x) * 0.5f;\n    centre.y = (minimum.y + maximum.y) * 0.5f;\n",
+      "old": "    centre.x=((float)((((((maximum.x))+((minimum.x))))*((0.5f)))));\n    centre.y=((float)((((((maximum.y))+((minimum.y))))*((0.5f)))));\n"
+    },
+    {
+      "new": "    out.x = in.x * c - in.y * s;\n    out.y = in.y * c + in.x * s;\n",
+      "old": "    out.x=((float)((((((in.x))*((c))))-((((in.y))*(s))))));\n    out.y=((float)(((((s)*((in.x))))+((((c))*((in.y)))))));\n"
+    },
+    {
+      "new": "const Vec3& Vec3::getZero()\n{\n    static const Vec3 vec3zero( 0.0f, 0.0f, 0.0f );\n    return vec3zero;\n}\n",
+      "old": "namespace {\nconst Vec3 s_zero( 0.0f, 0.0f, 0.0f );\nconst Vec3 s_identity( 1.0f, 1.0f, 1.0f );\n}\n\nconst Vec3& Vec3::getZero()\n{\n    return s_zero;\n}\n"
+    },
+    {
+      "new": "const Vec3& Vec3::getIdentity()\n{\n    static const Vec3 vec3identity( 1.0f, 1.0f, 1.0f );\n    return vec3identity;\n}\n",
+      "old": "const Vec3& Vec3::getIdentity()\n{\n    return s_identity;\n}\n"
+    },
+    {
+      "new": "void rotateXZ(const Vec3& in, Vec3& out, float radians)\n{\n    out.y = 0.0f;\n    const float c = std::cos(radians);\n    const float s = std::sin(radians);\n    out.x = in.x * c - in.z * s;\n    out.z = s * in.x + c * in.z;\n}\n",
+      "old": "void rotateXZ(const Vec3& in, Vec3& out, float radians)\n{\n    out.y = 0.0f;\n#if DEDICATED && !defined(_MSC_VER)\n    const float c = cosf(radians);\n#else\n    const float c = std::cos(radians);\n#endif\n#if DEDICATED && !defined(_MSC_VER)\n     \n    \n    const float s=(sinf(radians));  \n    out.x=((float)((((((in.x))*((c))))-((((in.z))*(s))))));\n    out.z=((float)(((((s)*((in.x))))+((((c))*((in.z)))))));\n#else\n    const float s = std::sin(radians);\n    out.x = in.x * c - in.z * s;\n    out.z = s * in.x + c * in.z;\n#endif\n}\n"
+    },
+    {
+      "new": "    Vec2 maximum( 0.0f, 0.0f );\n    if (minimum.x > point.x || minimum.y > point.y)\n        return false;\n    getBoxMaxCorner(minimum, centre, maximum);\n    if (point.x > maximum.x || point.y > maximum.y)\n        return false;\n    return true;\n}\n",
+      "old": "    if (minimum.x > point.x || minimum.y > point.y)\n        return false;\n    Vec2 maximum;\n    maximum.x = 0.0f;\n    maximum.y = 0.0f;\n    getBoxMaxCorner(minimum, centre, maximum);\n    return !(point.x > maximum.x) && !(point.y > maximum.y);\n}\n"
+    },
+    {
+      "new": "    if (point.x < minimum.x)\n        return false;\n    if (point.y < minimum.y)\n        return false;\n    if (point.x > maximum.x)\n        return false;\n    if (point.y > maximum.y)\n        return false;\n    return true;\n}\n",
+      "old": "    if (minimum.x > point.x || minimum.y > point.y || point.x > maximum.x)\n        return false;\n    return !(point.y > maximum.y);\n}\n"
+    },
+    {
+      "new": "CoordinateScalar getSignedDiffAngleToDirYZ(const Vec3& a, const Vec3& b)\n{\n    return getSignedDiffAngleToDir(Vec2(a.y, a.z), Vec2(b.y, b.z));\n}\n",
+      "old": "CoordinateScalar getSignedDiffAngleToDirYZ(const Vec3& a, const Vec3& b)\n{\n    Vec2 a2;\n    a2.x = a.y;\n    a2.y = a.z;\n    Vec2 b2;\n    b2.x = b.y;\n    b2.y = b.z;\n    return getSignedDiffAngleToDir(a2, b2);\n}\n"
+    },
+    {
+      "new": "void rotateXY(const Vec3& in, Vec3& out, float radians)\n{\n    out.z = 0.0f;\n    const float c = std::cos(radians);\n    const float s = std::sin(radians);\n    out.x = in.x * c - in.y * s;\n    out.y = s * in.x + c * in.y;\n}\n",
+      "old": "void rotateXY(const Vec3& in, Vec3& out, float radians)\n{\n    out.z = 0.0f;\n#if DEDICATED && !defined(_MSC_VER)\n    const float c = cosf(radians);\n#else\n    const float c = std::cos(radians);\n#endif\n#if DEDICATED && !defined(_MSC_VER)\n     \n    \n    const float s=(sinf(radians));  \n    out.x = in.x * c - in.y * s;\n    out.y = in.y * c + in.x * s;\n#else\n    const float s = std::sin(radians);\n    out.x = in.x * c - in.y * s;\n    out.y = s * in.x + c * in.y;\n#endif\n}\n"
+    },
+    {
+      "new": "void rotateYZ(const Vec3& in, Vec3& out, float radians)\n{\n    out.x = 0.0f;\n    const float c = std::cos(radians);\n    const float s = std::sin(radians);\n    out.y = in.y * c - in.z * s;\n    out.z = s * in.y + c * in.z;\n}\n",
+      "old": "void rotateYZ(const Vec3& in, Vec3& out, float radians)\n{\n    out.x = 0.0f;\n#if DEDICATED && !defined(_MSC_VER)\n    const float c = cosf(radians);\n#else\n    const float c = std::cos(radians);\n#endif\n#if DEDICATED && !defined(_MSC_VER)\n     \n    \n    const float s=(sinf(radians));  \n    out.y=((float)((((((in.y))*((c))))-((((in.z))*(s))))));\n    out.z=((float)(((((s)*((in.y))))+((((c))*((in.z)))))));\n#else\n    const float s = std::sin(radians);\n    out.y = in.y * c - in.z * s;\n    out.z = s * in.y + c * in.z;\n#endif\n}\n"
+    },
+    {
+      "new": "    const float denominator = (b.x - a.x) * (d.y - c.y) - (b.y - a.y) * (d.x - c.x);\n    if (denominator == 0.0f)\n        return false;\n    t = ((a.y - c.y) * (d.x - c.x) - (d.y - c.y) * (a.x - c.x)) / denominator;\n    s = ((a.y - c.y) * (b.x - a.x) - (a.x - c.x) * (b.y - a.y)) / denominator;\n    return true;\n",
+      "old": "    const float denominator=(((((((b.x))-((a.x))))*((((d.y))-((c.y))))))-((((((d.x))-((c.x))))*((((b.y))-((a.y)))))));\n    if (!((denominator)!=(denominator)) && denominator==(0)) return false;\n    const float first=(((((a.y))-((c.y))))*((((d.x))-((c.x)))));\n    const float second=(((((d.y))-((c.y))))*((((a.x))-((c.x)))));\n    const float numerator=((first)-(second));\n    ((float)(second));\n    t=((float)(((numerator)/(denominator))));\n    s=((float)((((((((((a.y))-((c.y))))*((((b.x))-((a.x))))))-((((((a.x))-((c.x))))*((((b.y))-((a.y))))))))/(denominator))));\n    return true;\n"
+    },
+    {
+      "new": "    float c = normal.x * b.x + normal.y * b.y;\n    if (-1.0f > c) c = -1.0f;\n    else if (c > 1.0f) c = 1.0f;\n    if (-1.0f > c) c = -1.0f;\n    else if (c > 1.0f) c = 1.0f;\n    const float angle=(((1.57079637f))-((acosf(((float)(c))))));  \n    const float dot = a.x * b.x + a.y * b.y;\n",
+      "old": "    float c=(((((b.y))*((normal.y))))+((((b.x))*((normal.x)))));\n     \n    for (int i=0;i<2;++i) {\n        if ((((-1))>(c))) c=(-1);\n        else if (((c)>((1)))) c=(1);\n    }\n    const float angle=(((1.57079637f))-((acosf(((float)(c))))));  \n    const float dot=(((((b.y))*((a.y))))+((((b.x))*((a.x)))));\n"
+    },
+    {
+      "new": "    float c = normal.x * b.x + normal.y * b.y;\n    if (-1.0f > c) c = -1.0f;\n    else if (c > 1.0f) c = 1.0f;\n    if (-1.0f > c) c = -1.0f;\n    else if (c > 1.0f) c = 1.0f;\n    const float angle=(((1.57079637f))-((acosf(((float)(c))))));  \n    const float dot = a.x * b.x + a.y * b.y;\n",
+      "old": "    float c=(((((b.x))*((normal.x))))+((((b.y))*((normal.y)))));\n    for (int i=0;i<2;++i) {\n        if ((((-1))>(c))) c=(-1);\n        else if (((c)>((1)))) c=(1);\n    }\n    const float angle=(((1.57079637f))-((acosf(((float)(c))))));  \n    const float dot=(((((b.y))*((a.y))))+((((b.x))*((a.x)))));\n"
+    },
+    {
+      "new": "float coordinateMagnitudeSquare(float a,float b)\n{ return (((((a))*((a))))+((((b))*((b))))); }\n\ninline float clampValue(float value, float low, float high)\n{\n    return value < low ? low : (value > high ? high : value);\n}\n \n",
+      "old": "float coordinateMagnitudeSquare(float a,float b)\n{ return (((((a))*((a))))+((((b))*((b))))); }\n \n"
+    },
+    {
+      "new": "    const float denominator = (d.y - c.y) * (b.x - a.x) - (d.x - c.x) * (b.y - a.y);\n    if (denominator == 0.0f)\n        return false;\n    t = ((d.x - c.x) * (a.y - c.y) - (d.y - c.y) * (a.x - c.x)) / denominator;\n    s = ((b.x - a.x) * (a.y - c.y) - (b.y - a.y) * (a.x - c.x)) / denominator;\n    return true;\n#else\n",
+      "old": "    const float denominator = (b.x - a.x) * (d.y - c.y) - (b.y - a.y) * (d.x - c.x);\n    if (denominator == 0.0f)\n        return false;\n    t = ((a.y - c.y) * (d.x - c.x) - (d.y - c.y) * (a.x - c.x)) / denominator;\n    s = ((a.y - c.y) * (b.x - a.x) - (a.x - c.x) * (b.y - a.y)) / denominator;\n    return true;\n#else\n"
+    },
+    {
+      "new": "    getNormal(a, normal);\n#if DEDICATED && !defined(_MSC_VER)\n     \n    \n    const float c = clampValue(normal.x * b.x + normal.y * b.y, -1.0f, 1.0f);\n    const float angle = 1.57079637f - acosf(clampValue(c, -1.0f, 1.0f));\n",
+      "old": "    getNormal(a, normal);\n#if DEDICATED && !defined(_MSC_VER)\n     \n    \n    float c = normal.x * b.x + normal.y * b.y;\n    if (-1.0f > c) c = -1.0f;\n    else if (c > 1.0f) c = 1.0f;\n    if (-1.0f > c) c = -1.0f;\n    else if (c > 1.0f) c = 1.0f;\n    const float angle=(((1.57079637f))-((acosf(((float)(c))))));  \n"
+    },
+    {
+      "new": "CoordinateScalar getSignedDiffAngleToDirWithNormal(const Vec2& a, const Vec2& normal, const Vec2& b)\n{\n#if DEDICATED && !defined(_MSC_VER)\n     \n    \n    const float c = clampValue(normal.x * b.x + normal.y * b.y, -1.0f, 1.0f);\n    const float angle = 1.57079637f - acosf(clampValue(c, -1.0f, 1.0f));\n",
+      "old": "CoordinateScalar getSignedDiffAngleToDirWithNormal(const Vec2& a, const Vec2& normal, const Vec2& b)\n{\n#if DEDICATED && !defined(_MSC_VER)\n     \n    \n    float c = normal.x * b.x + normal.y * b.y;\n    if (-1.0f > c) c = -1.0f;\n    else if (c > 1.0f) c = 1.0f;\n    if (-1.0f > c) c = -1.0f;\n    else if (c > 1.0f) c = 1.0f;\n    const float angle=(((1.57079637f))-((acosf(((float)(c))))));  \n"
     }
   ],
   "version": 1

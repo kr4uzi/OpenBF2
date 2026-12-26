@@ -27,6 +27,29 @@
 namespace dice { namespace hfe {
 extern BF2Engine* bf2Engine;
 
+namespace io {
+extern IFileManager* fileManager;
+
+inline File::File(const std::string& name, FileMode mode, FileAccess access, unsigned int flags)
+/* RECON: unverified */ {
+    *reinterpret_cast<IStream**>(this) = fileManager->open(name, mode, access, flags);
+}
+
+inline File::~File()
+/* RECON: unverified */ {
+    // the stream pointer is the only member, at offset 0
+    IStream* stream = *reinterpret_cast<IStream**>(this);
+    if (stream)
+        stream->release();
+}
+}
+
+// io::File holds only its stream pointer, at offset 0.
+static inline io::IStream* logStream(io::File& file)
+/* RECON: unverified */ {
+    return *reinterpret_cast<io::IStream**>(&file);
+}
+
  
 HealthMonitor::HealthMonitor()
     : m_log("@ROOT@/health_log.txt", static_cast<io::FileMode>(0), io::FILEACCESS_2, 0),
@@ -35,14 +58,13 @@ HealthMonitor::HealthMonitor()
       m_soldiers("soldiers", 128), m_alive("alive", 128), m_objects("objects", 128),
       m_netwobj("netwobj", 128), m_dframe("dframe", 128), m_oframe("oframe", 128)
 /* RECON: different 33:22048 33:25908 */ {
-    if (!m_log.isOpen()) {
-        Debug(DebugTypeError, "Game/Main/HealthMonitor.cpp", 70, "")
-            << "failed to create health monitor log";
-    } else {
+    if (m_log.isOpen()) {
         std::ostringstream text;
         text << "# Health log generated at " << systemInfo()->getDateTimeString() << std::endl;
-        if (m_log.isOpen())
-            m_log.write(text);
+        m_log.write(text);
+    } else {
+        Debug(DebugTypeError, "Game/Main/HealthMonitor.cpp", 70, "")
+            << "failed to create health monitor log";
     }
 }
 
@@ -102,7 +124,7 @@ void HealthMonitor::sampleFrame()
  
 void HealthMonitor::flushAndClear()
 /* RECON: different 33:52320 */ {
-    io::IStream* stream = m_log.getStream();
+    io::IStream* stream = logStream(m_log);
     std::ostringstream text;
     text << static_cast<unsigned int>(WorldPref::getTickCount()) << " - ";
     text << m_fps << " " << m_players << " " << m_ghosts << " " << m_soldiers << " "

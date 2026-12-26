@@ -143,6 +143,102 @@
     {
       "new": "    typedef std::map<std::string, int, NoCaseStringCompare> TeamNameMap;\n    TeamNameMap* teamNameMap = reinterpret_cast<TeamNameMap*>(reinterpret_cast<char*>(this) + 0x3c);\n    return teamNameMap->find(name)->second;\n",
       "old": "    return m_teamNameMap.find(name)->second;\n"
+    },
+    {
+      "new": "static int stub_30(int*) /* RECON: stub 33:38227 */ { int a[40]; stub_30(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_30(a); } return x+y+z; }  \nbool GameLogic::remoteCommand(int command, int arg0, int arg1, int arg2, int arg3)\n",
+      "old": " \nbool GameLogic::remoteCommand(int command, int arg0, int arg1, int arg2, int arg3)\n"
+    },
+    {
+      "new": "static int stub_48(int*) /* RECON: stub 33:33254 */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; stub_48(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_48(a); } return x+y+z; }  \nfloat GameLogic::getMaximumLevelViewDistance() const\n",
+      "old": " \nfloat GameLogic::getMaximumLevelViewDistance() const\n"
+    },
+    {
+      "new": "static inline std::list<std::string>& omitListOf(GameLogic* logic)\n{\n    return *reinterpret_cast<std::list<std::string>*>(reinterpret_cast<char*>(logic) + 0xd8);\n}\n\nbool GameLogic::isOmitted(std::string name)\n{\n    name = getLowerCase(name);\n    std::list<std::string>::iterator it;\n    for (it = omitListOf(this).begin(); it != omitListOf(this).end(); it++)\n    {\n        std::string entry = *it;\n        if (name == entry)\n            return true;\n    }\n    return false;\n}\n",
+      "old": "bool GameLogic::isOmitted(std::string name)\n{\n    name = getLowerCase(name);\n    for (std::list<std::string>::const_iterator it = m_noVehiclesOmitList.begin();\n         it != m_noVehiclesOmitList.end(); ++it)\n    {\n        if (*it == name)\n            return true;\n    }\n    return false;\n}\n"
+    },
+    {
+      "new": "static inline std::map<unsigned int, unsigned int>& preStoredObjectsOf(GameLogic* logic)\n{\n    return *reinterpret_cast<std::map<unsigned int, unsigned int>*>(\n        reinterpret_cast<char*>(logic) + 0x164);\n}\n\nvoid GameLogic::addPreStoredTemplate(unsigned int templateId, unsigned int count, unsigned int limit)\n{\n    std::map<unsigned int, unsigned int>::iterator it = preStoredObjectsOf(this).find(templateId);\n    if (it == preStoredObjectsOf(this).end())\n    {\n        preStoredObjectsOf(this).insert(std::make_pair(templateId, 0u));\n        it = preStoredObjectsOf(this).find(templateId);\n    }\n",
+      "old": "void GameLogic::addPreStoredTemplate(unsigned int templateId, unsigned int count, unsigned int limit)\n{\n    std::map<unsigned int, unsigned int>::iterator it = m_preStoredObjects.find(templateId);\n    if (it == m_preStoredObjects.end())\n    {\n        m_preStoredObjects.insert(std::make_pair(templateId, 0u));\n        it = m_preStoredObjects.find(templateId);\n    }\n"
+    },
+    {
+      "new": "static inline std::map<unsigned int, world::IObject*>& supplyDepotsOf(GameLogic* logic)\n{\n    return *reinterpret_cast<std::map<unsigned int, world::IObject*>*>(\n        reinterpret_cast<char*>(logic) + 0x84);\n}\n\nvoid GameLogic::removeSupplyDepot(world::IObject* depot)\n{\n    std::map<unsigned int, world::IObject*>::iterator it =\n        supplyDepotsOf(this).find(depot->getObjectId());\n    if (it != supplyDepotsOf(this).end())\n        supplyDepotsOf(this).erase(it);\n}\n",
+      "old": "void GameLogic::removeSupplyDepot(world::IObject* depot)\n{\n    std::map<unsigned int, world::IObject*>::iterator it =\n        m_supplyDepotMap.find(depot->getObjectId());\n    if (it != m_supplyDepotMap.end())\n        m_supplyDepotMap.erase(it);\n}\n"
+    },
+    {
+      "new": "        world::ambientEffectAreaManager->removeAll();\n    if (world::TriggerManager::m_instance)",
+      "old": "        world::ambientEffectAreaManager->removeAll();\n    if (world::triggerManager)"
+    },
+    {
+      "new": "        world::TriggerManager::m_instance->removeAll();",
+      "old": "        world::triggerManager->removeAll();"
+    },
+    {
+      "new": "    }\n\n    if (world::TriggerManager::m_instance)",
+      "old": "    }\n\n    if (world::triggerManager)"
+    },
+    {
+      "new": "        world::TriggerManager::m_instance->setupTriggerLinks();",
+      "old": "        world::triggerManager->setupTriggerLinks();"
+    },
+    {
+      "new": "        delete world::ambientEffectAreaManager;\n    if (world::TriggerManager::m_instance)",
+      "old": "        delete world::ambientEffectAreaManager;\n    if (world::triggerManager)"
+    },
+    {
+      "new": "        delete world::TriggerManager::m_instance;",
+      "old": "        delete world::triggerManager;"
+    },
+    {
+      "new": "     \n    if (world::TriggerableManager::m_instance)",
+      "old": "     \n    if (world::triggerableManager)"
+    },
+    {
+      "new": "        world::TriggerableManager::m_instance->reset();",
+      "old": "        world::triggerableManager->reset();"
+    },
+    {
+      "new": "{\n    if (world::TriggerableManager::m_instance)\n        world::TriggerableManager::m_instance->refresh();",
+      "old": "{\n    if (world::triggerableManager)\n        world::triggerableManager->refresh();"
+    },
+    {
+      "new": "        if (world::TriggerableManager::m_instance)",
+      "old": "        if (world::triggerableManager)"
+    },
+    {
+      "new": "            world::TriggerableManager::m_instance->refresh();                               ",
+      "old": "            world::triggerableManager->refresh();                               "
+    },
+    {
+      "new": "    std::map<unsigned int, world::IObject*>::iterator it = m_controlPointMap.find(\n        static_cast<world::ControlPoint*>(cp)->world::ControlPoint::getControlerId());\n",
+      "old": "    const unsigned int id =\n        static_cast<world::ControlPoint*>(cp)->world::ControlPoint::getControlerId();\n\n    std::map<unsigned int, world::IObject*>::iterator it = m_controlPointMap.find(id);\n"
+    },
+    {
+      "new": "    m_controlPointGroups[group].erase(static_cast<int>(\n        static_cast<world::ControlPoint*>(cp)->world::ControlPoint::getControlerId()));\n",
+      "old": "    m_controlPointGroups[group].erase(static_cast<int>(id));\n"
+    },
+    {
+      "new": "    if (component != 0)\n    {\n        SingletonServer::m_iNametagManager->removeItem(2, object);\n        const std::string name = component->getStrategicObjectName();\n        const std::string key = name + static_cast<char>(static_cast<unsigned int>(component->getIndex()) + '0');\n        const __typeof__(m_strategicObjectMap.find(key)) it = m_strategicObjectMap.find(key);\n        if (it != m_strategicObjectMap.end())\n        {\n            it->second->removeObject(object);\n            if (it->second->m_nrObjects == 0)\n            {\n                delete it->second;\n                m_strategicObjectMap.erase(it);\n            }\n        }\n    }\n}\n",
+      "old": "    if (!component)\n        return;\n    SingletonServer::m_iNametagManager->removeItem(2, object);\n    const std::string name = component->getStrategicObjectName();\n    const std::string key = name + static_cast<char>(static_cast<unsigned int>(component->getIndex()) + '0');\n    const __typeof__(m_strategicObjectMap.find(key)) it = m_strategicObjectMap.find(key);\n    if (it != m_strategicObjectMap.end())\n    {\n        it->second->removeObject(object);\n        if (it->second->m_nrObjects == 0)\n        {\n            delete it->second;\n            m_strategicObjectMap.erase(it);\n        }\n    }\n}\n"
+    },
+    {
+      "new": "    bool useCache = true;\n    if (!settings->boolGet(std::string(\"GSUseObjectCache\"), true))\n        useCache = false;\n    if (useCache)\n    {\n",
+      "old": "    if (settings->boolGet(std::string(\"GSUseObjectCache\"), true))        \n    {\n"
+    },
+    {
+      "new": "            unsigned int count = it->second;\n            for (unsigned int n = 0; n < count; ++n)\n                game->createAndDestroyObject(tmpl);\n",
+      "old": "            for (unsigned int n = 0; n < it->second; ++n)\n                game->createAndDestroyObject(tmpl);                       \n"
+    },
+    {
+      "new": "    m_preStoredObjects.clear();\n",
+      "old": "    if (!m_preStoredObjects.empty())\n        m_preStoredObjects.clear();\n"
+    },
+    {
+      "new": "    for (std::map<unsigned int, world::IObject*>::const_iterator it = points.begin(),\n         end = points.end(); it != end; ++it)\n    {\n        game->destroyObject(it->second);\n    }\n",
+      "old": "    for (std::map<unsigned int, world::IObject*>::const_iterator it = points.begin();\n         it != points.end(); ++it)\n    {\n        game->destroyObject(it->second);\n    }\n"
+    },
+    {
+      "new": "        static_cast<world::ControlPoint*>(cp)->world::ControlPoint::getControlerId());\n    std::map<unsigned int, world::IObject*>::iterator end = m_controlPointMap.end();\n    if (it == end)\n        return;\n    m_controlPointMap.erase(it);\n",
+      "old": "        static_cast<world::ControlPoint*>(cp)->world::ControlPoint::getControlerId());\n    if (it == m_controlPointMap.end())\n        return;\n    m_controlPointMap.erase(it);\n"
     }
   ],
   "version": 1

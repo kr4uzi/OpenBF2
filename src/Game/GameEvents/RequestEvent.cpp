@@ -1,4 +1,6 @@
 /* RECON: partial 33:434 */ #line 1 "Game/GameEvents/RequestEvent.cpp"
+#include <iostream>
+#line 1
 #include "RequestEvent.h"
 
 #include <cstring>                                

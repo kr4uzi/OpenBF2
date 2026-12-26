@@ -1,6 +1,6 @@
 /* RECON: partial 33:4201 */ #line 1 "AI/AIInterface/BFKnowledge/BFRadioComm.cpp"
  
-
+#include <iostream>
 #include "BFRadioComm.h"
 
 #include "../../AIDLL/AI/Main/CommonSingletonServer.h"
@@ -27,7 +27,7 @@ IBFRadioComm::IBFRadioComm()
 
  
 IBFRadioComm::~IBFRadioComm()
-/* RECON: unverified 33:12767 33:17875 33:41365 */ {
+{
     if (CommonSingletonServer::m_iBFRadioComm == this)
         classManager->unregisterSimpleSingleton(std::string("IBFRadioComm"));
 }

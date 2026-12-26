@@ -1,6 +1,6 @@
 /* RECON: partial 33:4306 */ #line 1 "AI/AIInterface/BFKnowledge/AIObjectUnit.cpp"
  
-
+#include <iostream>
 #include "AIObjectUnit.h"
 
 #include <string>
@@ -71,7 +71,7 @@ AIObjectUnit::AIObjectUnit(IAIObject* object, AITemplateUnit* aiTemplate)
 }
 
 AIObjectUnit::~AIObjectUnit()
-/* RECON: different 33:19851 33:35607 33:39634 */ {
+{
     delete[] m_battleStrengths;
     delete[] m_strategicStrengths;
 }

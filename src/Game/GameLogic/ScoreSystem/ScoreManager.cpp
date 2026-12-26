@@ -149,134 +149,9 @@ bool TeamScore::readStateFromStream(io::BitStream* stream)
     return true;
 }
 
-int ScoreManager::getDeath()                  { return m_death; }                   
-int ScoreManager::getKill()                   { return m_kill; }                    
-int ScoreManager::getAssistKill()             { return m_assistKill; }              
-int ScoreManager::getInDirectKill()           { return m_inDirectKill; }            
-int ScoreManager::getTK()                     { return m_TK; }                      
-int ScoreManager::getHeal()                   { return m_heal; }                    
-int ScoreManager::getSoldierRevive()          { return m_soldierRevive; }           
-int ScoreManager::getRepair()                 { return m_repair; }                  
-int ScoreManager::getVehicleRevive()          { return m_vehicleRevive; }           
-int ScoreManager::getAmmo()                   { return m_ammo; }                    
-int ScoreManager::getFlagCapture()            { return m_flagCapture; }             
-int ScoreManager::getFlagReturn()             { return m_flagReturn; }              
-int ScoreManager::getControlPointCapture()    { return m_controlPointCapture; }     
-int ScoreManager::getObjective()              { return m_objective; }               
-int ScoreManager::getDriverPassenger()        { return m_driverPassenger; }         
-int ScoreManager::getTeamDamage()             { return m_teamDamage; }              
-int ScoreManager::getTeamVehicleDamage()      { return m_teamVehicleDamage; }       
-
- 
-float ScoreManager::getHealScoreLimit()          { return m_healScoreLimit; }           
-float ScoreManager::getRepairScoreLimit()        { return m_repairScoreLimit; }         
-float ScoreManager::getAmmoScoreLimit()          { return m_ammoScoreLimit; }           
-float ScoreManager::getTeamDamageLimit()         { return m_teamDamageLimit; }          
-float ScoreManager::getTeamVehicleDamageLimit()  { return m_teamVehicleDamageLimit; }   
-
- 
- 
-void ScoreManager::forceSetWinner(unsigned char winner)  { m_winner = winner; }            
-
- 
- 
- 
-void ScoreManager::updateStateMask(unsigned int* mask)
-/* RECON: different 33:66371 */ {
-     
-     
-    m_prev = m_head;
-    m_head = (m_head + 1) & 3;
-    m_next = m_head;
-
-    unsigned char* const next = m_scoreBuffer + 164 * m_next;
-    unsigned char* const prev = m_scoreBuffer + 164 * m_prev;
-
-     
-     
-    struct Field { unsigned int src; unsigned int rec; unsigned int bit; bool byte; };
-
-    static const Field TEAM1[] = {
-        { 0x04, 0x04, 0x00000001u, false }, { 0x08, 0x08, 0x00000002u, false },
-        { 0x0C, 0x0C, 0x01000000u, false }, { 0x40, 0x40, 0x01000000u, false },
-        { 0x10, 0x10, 0x04000000u, false }, { 0x14, 0x14, 0x10000000u, false },
-        { 0x18, 0x18, 0x00000004u, false }, { 0x1C, 0x1C, 0x00000008u, false },
-        { 0x20, 0x20, 0x00000010u, false }, { 0x3C, 0x3C, 0x00000010u, false },
-        { 0x24, 0x24, 0x00000020u, false }, { 0x28, 0x28, 0x00000040u, false },
-        { 0x2C, 0x2C, 0x00000080u, false }, { 0x30, 0x30, 0x00000100u, false },
-        { 0x34, 0x34, 0x00000200u, false },
-        { 0x84, 0x44, 0x00000400u, false },           
-        { 0x90, 0x50, 0x00000400u, true  },           
-        { 0x8C, 0x4C, 0x00000400u, false },           
-        { 0x88, 0x48, 0x00000800u, false }            
-    };
-    static const Field TEAM2[] = {
-        { 0x04, 0x54, 0x00001000u, false }, { 0x08, 0x58, 0x00002000u, false },
-        { 0x0C, 0x5C, 0x02000000u, false }, { 0x40, 0x90, 0x02000000u, false },
-        { 0x10, 0x60, 0x08000000u, false }, { 0x14, 0x64, 0x20000000u, false },
-        { 0x18, 0x68, 0x00004000u, false }, { 0x1C, 0x6C, 0x00008000u, false },
-        { 0x20, 0x70, 0x00010000u, false }, { 0x3C, 0x8C, 0x00010000u, false },
-        { 0x24, 0x74, 0x00020000u, false }, { 0x28, 0x78, 0x00040000u, false },
-        { 0x2C, 0x7C, 0x00080000u, false }, { 0x30, 0x80, 0x00100000u, false },
-        { 0x34, 0x84, 0x00200000u, false },
-        { 0x84, 0x94, 0x00400000u, false },
-        { 0x90, 0xA0, 0x00400000u, true  },           
-        { 0x8C, 0x9C, 0x00400000u, false },
-        { 0x88, 0x98, 0x00800000u, false }
-    };
-
-    const unsigned char* const team[2] = {
-        reinterpret_cast<const unsigned char*>(&m_teamScore1),
-        reinterpret_cast<const unsigned char*>(&m_teamScore2)
-    };
-    const Field* const table[2] = { TEAM1, TEAM2 };
-    const unsigned int counts[2] = { sizeof(TEAM1) / sizeof(TEAM1[0]),
-                                     sizeof(TEAM2) / sizeof(TEAM2[0]) };
-
-    for (int t = 0; t < 2; ++t)
-    {
-        for (unsigned int i = 0; i < counts[t]; ++i)
-        {
-            const Field& f = table[t][i];
-            if (f.byte)
-            {
-                next[f.rec] = team[t][f.src];
-                if (prev[f.rec] != next[f.rec])
-                    *mask |= f.bit;
-            }
-            else
-            {
-                *reinterpret_cast<int*>(next + f.rec) =
-                    *reinterpret_cast<const int*>(team[t] + f.src);
-                if (*reinterpret_cast<const int*>(prev + f.rec)
-                    != *reinterpret_cast<const int*>(next + f.rec))
-                    *mask |= f.bit;
-            }
-        }
-    }
-
-     
-     
-    next[0x00] = m_winner;                            
-    if (prev[0x00] != next[0x00])
-        *mask |= 0x40000000u;
-
-    next[0x01] = m_victoryType;                       
-    if (prev[0x01] != next[0x01])
-        *mask |= 0x80000000u;
-
-     
-    *reinterpret_cast<int*>(next + 0x38) = *reinterpret_cast<const int*>(team[0] + 0x38);
-    if (*reinterpret_cast<const int*>(prev + 0x38) != *reinterpret_cast<const int*>(next + 0x38))
-        *mask |= 0x80000000u;
-
-    *reinterpret_cast<int*>(next + 0x88) = *reinterpret_cast<const int*>(team[1] + 0x38);
-    if (*reinterpret_cast<const int*>(prev + 0x88) != *reinterpret_cast<const int*>(next + 0x88))
-        *mask |= 0x80000000u;
+void ScoreManager::removeAll()
+{
 }
-
- 
- 
 bool ScoreManager::init(void*  )
 /* RECON: different 33:27444 */ {
     if (!m_scoreBuffer)
@@ -287,11 +162,86 @@ bool ScoreManager::init(void*  )
     }
     return m_scoreBuffer != 0;
 }
+void ScoreManager::updateStateMask(unsigned int* mask)
+/* RECON: different 33:66371 */ {
+     
+     
+    m_prev = m_head;
+    m_next = (m_head + 1) & 3;
+    m_head = m_next;
 
- 
- 
- 
- 
+    const unsigned char* const t1 = reinterpret_cast<const unsigned char*>(&m_teamScore1);
+
+#define SCORE_INT(index, off)  (*reinterpret_cast<int*>(m_scoreBuffer + 164 * (index) + (off)))
+#define SCORE_BYTE(index, off) (m_scoreBuffer[164 * (index) + (off)])
+#define TEAM_INT(team, off)    (*reinterpret_cast<const int*>((team) + (off)))
+#define UPDATE_INT(team, src, rec, bit) \
+    SCORE_INT(m_next, rec) = TEAM_INT(team, src); \
+    if (SCORE_INT(m_prev, rec) != SCORE_INT(m_next, rec)) \
+        *mask |= (bit)
+#define UPDATE_BYTE(team, src, rec, bit) \
+    SCORE_BYTE(m_next, rec) = (team)[src]; \
+    if (SCORE_BYTE(m_next, rec) != SCORE_BYTE(m_prev, rec)) \
+        *mask |= (bit)
+
+    UPDATE_INT(t1, 0x04, 0x04, 0x00000001u);
+    UPDATE_INT(t1, 0x08, 0x08, 0x00000002u);
+    UPDATE_INT(t1, 0x0C, 0x0C, 0x01000000u);
+    UPDATE_INT(t1, 0x40, 0x40, 0x01000000u);
+    UPDATE_INT(t1, 0x10, 0x10, 0x04000000u);
+    UPDATE_INT(t1, 0x14, 0x14, 0x10000000u);
+    UPDATE_INT(t1, 0x18, 0x18, 0x00000004u);
+    UPDATE_INT(t1, 0x1C, 0x1C, 0x00000008u);
+    UPDATE_INT(t1, 0x20, 0x20, 0x00000010u);
+    UPDATE_INT(t1, 0x3C, 0x3C, 0x00000010u);
+    UPDATE_INT(t1, 0x24, 0x24, 0x00000020u);
+    UPDATE_INT(t1, 0x28, 0x28, 0x00000040u);
+    UPDATE_INT(t1, 0x2C, 0x2C, 0x00000080u);
+    UPDATE_INT(t1, 0x30, 0x30, 0x00000100u);
+    UPDATE_INT(t1, 0x34, 0x34, 0x00000200u);
+    UPDATE_INT(t1, 0x84, 0x44, 0x00000400u);
+    UPDATE_BYTE(t1, 0x90, 0x50, 0x00000400u);
+    UPDATE_INT(t1, 0x8C, 0x4C, 0x00000400u);
+    UPDATE_INT(t1, 0x88, 0x48, 0x00000800u);
+
+    const unsigned char* const t2 = reinterpret_cast<const unsigned char*>(&m_teamScore2);
+    UPDATE_INT(t2, 0x04, 0x54, 0x00001000u);
+    UPDATE_INT(t2, 0x08, 0x58, 0x00002000u);
+    UPDATE_INT(t2, 0x0C, 0x5C, 0x02000000u);
+    UPDATE_INT(t2, 0x40, 0x90, 0x02000000u);
+    UPDATE_INT(t2, 0x10, 0x60, 0x08000000u);
+    UPDATE_INT(t2, 0x14, 0x64, 0x20000000u);
+    UPDATE_INT(t2, 0x18, 0x68, 0x00004000u);
+    UPDATE_INT(t2, 0x1C, 0x6C, 0x00008000u);
+    UPDATE_INT(t2, 0x20, 0x70, 0x00010000u);
+    UPDATE_INT(t2, 0x3C, 0x8C, 0x00010000u);
+    UPDATE_INT(t2, 0x24, 0x74, 0x00020000u);
+    UPDATE_INT(t2, 0x28, 0x78, 0x00040000u);
+    UPDATE_INT(t2, 0x2C, 0x7C, 0x00080000u);
+    UPDATE_INT(t2, 0x30, 0x80, 0x00100000u);
+    UPDATE_INT(t2, 0x34, 0x84, 0x00200000u);
+    UPDATE_INT(t2, 0x84, 0x94, 0x00400000u);
+    UPDATE_BYTE(t2, 0x90, 0xA0, 0x00400000u);
+    UPDATE_INT(t2, 0x8C, 0x9C, 0x00400000u);
+    UPDATE_INT(t2, 0x88, 0x98, 0x00800000u);
+
+    SCORE_BYTE(m_next, 0x00) = m_winner;
+    if (SCORE_BYTE(m_prev, 0x00) != SCORE_BYTE(m_next, 0x00))
+        *mask |= 0x40000000u;
+
+    SCORE_BYTE(m_next, 0x01) = m_victoryType;
+    if (SCORE_BYTE(m_prev, 0x01) != SCORE_BYTE(m_next, 0x01))
+        *mask |= 0x80000000u;
+
+    UPDATE_INT(t1, 0x38, 0x38, 0x80000000u);
+    UPDATE_INT(t2, 0x38, 0x88, 0x80000000u);
+
+#undef UPDATE_BYTE
+#undef UPDATE_INT
+#undef TEAM_INT
+#undef SCORE_BYTE
+#undef SCORE_INT
+}
 bool ScoreManager::getNetUpdate(io::BitStream& stream, io::BaseLineData*  ,
                                 unsigned int stateMask, int  )
 /* RECON: different 33:48840 */ {
@@ -407,11 +357,6 @@ bool ScoreManager::getNetUpdate(io::BitStream& stream, io::BaseLineData*  ,
         static_cast<int>(stream.getBitPosition() - m_updateStartBitPos);
     return true;
 }
-
- 
- 
- 
- 
 void ScoreManager::setNetUpdate(io::BitStream& stream, float  , bool ghostActive,
                                 io::BaseLineData*  , int  )
 /* RECON: different 33:60819 */ {
@@ -599,16 +544,58 @@ void ScoreManager::setNetUpdate(io::BitStream& stream, float  , bool ghostActive
         teamInt(t2, 0x38) = scoreRecordInt(record, 0x88);    
     }
 }
-
+void ScoreManager::forceSetWinner(unsigned char winner)  { m_winner = winner; }            
 unsigned int ScoreManager::getMinimumBitSize() const
 {
     return 40;
 }
+int ScoreManager::getDeath()                  { return m_death; }                   
+int ScoreManager::getKill()                   { return m_kill; }                    
+int ScoreManager::getAssistKill()             { return m_assistKill; }              
+int ScoreManager::getInDirectKill()           { return m_inDirectKill; }            
+int ScoreManager::getTK()                     { return m_TK; }                      
+int ScoreManager::getHeal()                   { return m_heal; }                    
+int ScoreManager::getSoldierRevive()          { return m_soldierRevive; }           
+int ScoreManager::getRepair()                 { return m_repair; }                  
+int ScoreManager::getAmmo()                   { return m_ammo; }                    
+int ScoreManager::getVehicleRevive()          { return m_vehicleRevive; }           
 
  
-void ScoreManager::removeAll()
-{
-}
+int ScoreManager::getFlagCapture()            { return m_flagCapture; }             
+int ScoreManager::getFlagReturn()             { return m_flagReturn; }              
+int ScoreManager::getControlPointCapture()    { return m_controlPointCapture; }     
+int ScoreManager::getObjective()              { return m_objective; }               
+int ScoreManager::getDriverPassenger()        { return m_driverPassenger; }         
+
+ 
+ 
+int ScoreManager::getTeamDamage()             { return m_teamDamage; }              
+
+ 
+ 
+ 
+int ScoreManager::getTeamVehicleDamage()      { return m_teamVehicleDamage; }       
+
+ 
+ 
+float ScoreManager::getHealScoreLimit()          { return m_healScoreLimit; }           
+
+ 
+ 
+ 
+ 
+float ScoreManager::getRepairScoreLimit()        { return m_repairScoreLimit; }         
+
+ 
+ 
+ 
+ 
+float ScoreManager::getAmmoScoreLimit()          { return m_ammoScoreLimit; }           
+
+float ScoreManager::getTeamDamageLimit()         { return m_teamDamageLimit; }          
+
+ 
+float ScoreManager::getTeamVehicleDamageLimit()  { return m_teamVehicleDamageLimit; }   
 
 }  
 }  
@@ -699,6 +686,46 @@ ScoreManager::ScoreManager()
 
  
  
+ScoreManager::~ScoreManager()
+{
+    removeAll();
+    if (m_scoreBuffer)
+        delete[] m_scoreBuffer;
+}
+
+ 
+static int stub_44(int*) /* RECON: stub 33:45475 */ { int a[40]; a[0] = 0; stub_44(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_44(a); } return x+y+z; }  
+TeamScore* ScoreManager::getTeamScore(unsigned int teamId)
+{
+    if (teamId - 1 > 1)
+    {
+         
+        Debug(DEBUGTYPE_7, "Game/GameLogic/ScoreSystem/ScoreManager.cpp", 222, "")
+            << "TBM: Incorrect team number " << teamId;
+    }
+
+     
+     
+    return reinterpret_cast<TeamScore*>(
+        reinterpret_cast<char*>(&m_teamScore1) - 148 + 148 * static_cast<int>(teamId));
+}
+
+ 
+ 
+void ScoreManager::setWinner(unsigned char w)
+{
+    if (gameLogic->getGameStatus() == GameStatus_EndGame)
+        return;
+    if (gameLogic->getGameStatus() == GameStatus_Restart)
+        return;
+    m_winner = w;                                                           
+    if (static_cast<unsigned char>(w - 1) <= 1)                             
+    {
+        TeamScore* teams = &m_teamScore1;
+        ++teams[w - 1].m_roundsWon;
+    }
+}
+void ScoreManager::setVictoryType(unsigned char t) { m_victoryType = t; }
 void ScoreManager::reset()
 /* RECON: different 33:68102 */ {
     TeamScore* teams[2] = { &m_teamScore1, &m_teamScore2 };    
@@ -720,73 +747,51 @@ void ScoreManager::reset()
     m_victoryType = 4;                            
     m_winner      = 0;                            
 }
-
- 
- 
-ScoreManager::~ScoreManager()
-{
-    removeAll();
-    if (m_scoreBuffer)
-        delete[] m_scoreBuffer;
-}
-
- 
- 
+int ScoreManager::getWinner()      { return m_winner; }
+int ScoreManager::getVictoryType() { return m_victoryType; }
 void ScoreManager::setDeath(int v)               { m_death = v; }
 void ScoreManager::setKill(int v)                { m_kill = v; }
 void ScoreManager::setAssistKill(int v)          { m_assistKill = v; }
 void ScoreManager::setInDirectKill(int v)        { m_inDirectKill = v; }
 void ScoreManager::setTK(int v)                  { m_TK = v; }
+ 
+ 
 void ScoreManager::setHeal(int v)                { m_heal = v; }
 void ScoreManager::setSoldierRevive(int v)       { m_soldierRevive = v; }
 void ScoreManager::setRepair(int v)              { m_repair = v; }
 void ScoreManager::setAmmo(int v)                { m_ammo = v; }
 void ScoreManager::setVehicleRevive(int v)       { m_vehicleRevive = v; }
- 
- 
 void ScoreManager::setFlagCapture(int v)         { m_flagCapture = v; }
 void ScoreManager::setFlagReturn(int v)          { m_flagReturn = v; }
+
 void ScoreManager::setControlPointCapture(int v) { m_controlPointCapture = v; }
 void ScoreManager::setObjective(int v)           { m_objective = v; }
 void ScoreManager::setDriverPassenger(int v)     { m_driverPassenger = v; }
 void ScoreManager::setTeamDamage(int v)          { m_teamDamage = v; }
 void ScoreManager::setTeamVehicleDamage(int v)   { m_teamVehicleDamage = v; }
 
+ 
 void ScoreManager::setHealScoreLimit(float v)         { m_healScoreLimit = v; }
 void ScoreManager::setRepairScoreLimit(float v)       { m_repairScoreLimit = v; }
+
+ 
 void ScoreManager::setAmmoScoreLimit(float v)         { m_ammoScoreLimit = v; }
+
+ 
+ 
+ 
 void ScoreManager::setTeamDamageLimit(float v)        { m_teamDamageLimit = v; }
+
+ 
+ 
+ 
 void ScoreManager::setTeamVehicleDamageLimit(float v) { m_teamVehicleDamageLimit = v; }
 
- 
-int ScoreManager::getWinner()      { return m_winner; }
-int ScoreManager::getVictoryType() { return m_victoryType; }
 
  
-void ScoreManager::setVictoryType(unsigned char t) { m_victoryType = t; }
-
- 
- 
- 
-void ScoreManager::setWinner(unsigned char w)
-/* RECON: unverified 33:12646 */ {
-    if (gameLogic->getGameStatus() == GameStatus_EndGame)
-        return;
-    if (gameLogic->getGameStatus() == GameStatus_Restart)
-        return;
-    m_winner = w;                                                           
-    if (static_cast<unsigned char>(w - 1) <= 1)                             
-    {
-        TeamScore* teams = &m_teamScore1;
-        ++teams[w - 1].m_roundsWon;
-    }
-}
-
- 
- 
- 
+static int stub_72(int*) /* RECON: stub */ { int a[40]; a[0] = 0; stub_72(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_72(a); } return x+y+z; }  
 IBase* ScoreManager::create(unsigned int iid, IBase* outer)
-/* RECON: different 33:63625 */ {
+{
     if (outer != 0)
         return 0;
 
@@ -797,24 +802,6 @@ IBase* ScoreManager::create(unsigned int iid, IBase* outer)
         self->release();
 
     return static_cast<IBase*>(itf);
-}
-
-
- 
- 
-TeamScore* ScoreManager::getTeamScore(unsigned int teamId)
-/* RECON: different 33:49416 */ {
-    if (teamId - 1 > 1)
-    {
-         
-        Debug(DEBUGTYPE_7, "Game/GameLogic/ScoreSystem/ScoreManager.cpp", 222, "")
-            << "TBM: Incorrect team number " << teamId;
-    }
-
-     
-     
-    return reinterpret_cast<TeamScore*>(
-        reinterpret_cast<char*>(&m_teamScore1) - 148 + 148 * static_cast<int>(teamId));
 }
 
 }  

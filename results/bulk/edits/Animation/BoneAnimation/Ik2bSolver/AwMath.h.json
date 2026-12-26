@@ -1,0 +1,21 @@
+{
+  "edits": [
+    {
+      "new": "static double       kDoubleEpsilon    = 1.0e-10;\n",
+      "old": "static const double kDoubleEpsilon    = 1.0e-10;\n"
+    },
+    {
+      "new": "    const double difference = lhs > rhs ? lhs - rhs : rhs - lhs;\n    return difference <= tolerance;\n",
+      "old": "    return absoluteValue(lhs - rhs) <= tolerance;\n"
+    },
+    {
+      "new": "    return lhs > rhs ? lhs - rhs <= tolerance : rhs - lhs <= tolerance;\n",
+      "old": "    const double difference = lhs > rhs ? lhs - rhs : rhs - lhs;\n    return difference <= tolerance;\n"
+    },
+    {
+      "new": "static const double kDoubleEpsilon    = 1.0e-10;\n",
+      "old": "static double       kDoubleEpsilon    = 1.0e-10;\n"
+    }
+  ],
+  "version": 1
+}

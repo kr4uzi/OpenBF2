@@ -14,6 +14,16 @@ namespace io {
 
  
  
+PacketQueue::PacketQueue()
+/* RECON: unverified */ {
+    m_byte1C = false;                                    
+
+    PacketQueue temp(0x40);                              
+    (void)temp;
+}
+
+ 
+ 
 PacketQueue::PacketQueue(unsigned int capacity)
     : m_count(0)                                         
     , m_tail(0)                                          
@@ -59,16 +69,6 @@ PacketQueue::PacketQueue(unsigned int capacity)
 }
 
  
- 
-PacketQueue::PacketQueue()
-/* RECON: different 33:41064 */ {
-    m_byte1C = false;                                    
-
-    PacketQueue temp(0x40);                              
-    (void)temp;
-}
-
- 
 PacketQueue::~PacketQueue()
 {
     if (m_payload)
@@ -94,8 +94,8 @@ void PacketQueue::clear()
 
  
  
-bool PacketQueue::insert(const Packet& packet)
-/* RECON: unverified */ {
+bool PacketQueue::insert(dice::hfe::io::Packet& packet)
+/* RECON: different 33:20554 */ {
     const unsigned int count = m_count;
 
     if (count)

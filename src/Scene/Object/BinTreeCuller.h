@@ -134,36 +134,20 @@ private:
 
     volatile int   m_refCount;                          
     Node* m_root;                              
-    bool  m_locked;                            
-
-     
-     
-    std::vector<IObject*>* m_queryOut;           
     ObjectPredicator*      m_queryPredicator;   
-     
     Vec3                   m_queryOrigin;
-    float                  m_queryRadius;      
-
-     
-     
-    Frustum                m_queryFrustum;       
-    std::vector<IObject*>* m_queryAllVisible;    
-     
-     
-     
     Vec3 m_directionStart;
-     
     Vec3 m_directionEnd;
     Vec3 m_direction;                         
     Vec3 m_directionOverLengthSquared;        
-     
+    float                  m_queryRadius;      
+    Frustum                m_queryFrustum;       
+    std::vector<IObject*>* m_queryOut;           
+    std::vector<IObject*>* m_queryAllVisible;    
     std::vector<std::pair<float, IObject*> >* m_directionOut;  
-
-     
-     
-     
     int m_traversalChild[256];                   
     Node* m_traversalNode[256];                 
+    bool  m_locked;                            
 };
 
 }  

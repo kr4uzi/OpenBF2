@@ -45,6 +45,11 @@ inline IInformationFactory* factory()
     return static_cast<IInformationFactory*>(BFSingletonServer::m_iInformationFactory);
 }
 
+inline IAIInformationCourier* courier()
+/* RECON: unverified */ {
+    return static_cast<IAIInformationCourier*>(CommonSingletonServer::m_iaiInformationCourier);
+}
+
 const unsigned int kNoInformation = 0xFFFFFFFFu;
 
 }  
@@ -58,40 +63,6 @@ WeaponObject::WeaponObject(WeaponTemplate* weaponTemplate)
     m_information[0] = kNoInformation;
     m_information[1] = kNoInformation;
     m_information[2] = kNoInformation;
-}
-
- 
-WeaponObject::~WeaponObject()
-/* RECON: unverified */ {
-}
-
- 
-void WeaponObject::addRef()
-{
-    ++m_refCount;
-}
-
-int WeaponObject::getRef()
-{
-    return m_refCount;
-}
-
-int WeaponObject::release()
-{
-    int refCount = m_refCount; --refCount; m_refCount = refCount;
-    if (refCount == 0)
-        delete this;
-    return refCount;
-}
-
- 
-void* WeaponObject::queryInterface(unsigned int iid) const
-/* RECON: different 33:53893 */ {
-    if (iid == IID_IBase || iid == IID_IWeapon)
-        return const_cast<WeaponObject*>(this);
-    if (iid == world::IID_IObjectComponent)
-        return const_cast<WeaponObject*>(this);
-    return 0;
 }
 
  
@@ -198,16 +169,16 @@ void WeaponObject::init(world::IObject* object)
 }
 
  
- 
- 
 WeaponGuidingSystem WeaponObject::targetSystemToWeaponGuidingSystem(world::TargetSystem system) const
 /* RECON: different 33:35712 */ {
     switch (system)
     {
+    case world::TSNone:        return WGSNone;
     case world::TSHeatSeeking: return WGSHeatSeeking;
     case world::TSLaserGuided: return WGSLaserGuided;
     case world::TSWireGuided:  return WGSWireGuided;
     case world::TSTVGuided:    return WGSTVGuided;
+    case world::TSParabellic:  return WGSNone;
     default:                   return WGSNone;
     }
 }
@@ -223,79 +194,24 @@ world::IObject* WeaponObject::getObject() const
 }
 
  
-bool WeaponObject::update()
-{
-    return true;
-}
-
- 
-unsigned int WeaponObject::getInformation(int side, int ownSide)
-{
-    const unsigned int handle = m_information[side];
-    if (handle == kNoInformation)
-        return createInformation(side, ownSide);
-    return handle;
-}
-
- 
 unsigned int WeaponObject::createInformation(int side, int ownSide)
-/* RECON: unverified 33:26942 */ {
+{
     return createInformation(timer()->getGameTime(), side, ownSide);
 }
 
  
- 
 unsigned int WeaponObject::createInformation(double  , int side, int ownSide)
 /* RECON: different 33:44978 */ {
-    const unsigned int handle = m_information[side];
-    if (checkIfInfoExists(handle))
-        return handle;
-    const unsigned int created = static_cast<unsigned int>(
-        factory()->requestWeaponInfo(handle, this, side == ownSide));
-    m_information[side] = created;
-    return created;
-}
-
- 
-void WeaponObject::deleteInformation(int side)
-/* RECON: different 33:55943 */ {
-    if (m_information[side] != kNoInformation)
+    unsigned int handle = m_information[side];
+    if (checkIfInfoExists(handle) != true)
     {
-        IAIInformationCourier* const courier =
-            static_cast<IAIInformationCourier*>(CommonSingletonServer::m_iaiInformationCourier);
-        if (courier->getWeaponInfo(m_information[side]))
-            courier->freeWeaponInfo(m_information[side]);
-        m_information[side] = kNoInformation;
+        handle = static_cast<unsigned int>(
+            factory()->requestWeaponInfo(handle, this, side == ownSide));
+        m_information[side] = handle;
     }
+    return handle;
 }
 
- 
-void WeaponObject::deleteAllInformation()
-/* RECON: unverified 33:66876 */ {
-    const int sides = static_cast<IAISettings*>(CommonSingletonServer::m_iaiSettings)->getNSides() + 1;
-    for (int side = 0; side < sides; ++side)
-        deleteInformation(side);
-}
-
- 
- 
-const Mat4& WeaponObject::getAbsoluteTransformation() const
-/* RECON: different 33:34894 */ {
-    world::IObject* const object =
-        static_cast<world::IObject*>(m_weaponObject->queryInterface(world::IID_IObject));
-    if (object)
-        return object->getAbsoluteTransformation();
-    Debug(DebugTypeError, "AI/AIInterface/BFKnowledge/WeaponObject.cpp", 478, "") << "Cant get object";
-    return Mat4::getIdentity();
-}
-
- 
-const Vec3& WeaponObject::getPosition() const
-{
-    return *reinterpret_cast<const Vec3*>(&getAbsoluteTransformation().m[12]);
-}
-
- 
  
  
  
@@ -314,98 +230,23 @@ const Mat4& WeaponObject::getProjectileOrigin()
     return static_cast<world::MultiFireComp*>(fire)->getMediumProjectileOrigin();
 }
 
- 
-int WeaponObject::getWeaponActivate() const          { return m_template->m_weaponActivate; }
-int WeaponObject::getWeaponFire() const              { return m_template->m_weaponFire; }
-int WeaponObject::getWeaponZoom() const              { return m_template->m_weaponZoom; }
-int WeaponObject::getWeaponAltFire() const           { return m_template->m_altFire; }
-bool WeaponObject::isZoomed() const                  { return m_weaponObject->getZoom() != 0; }
-int WeaponObject::getWeaponState() const             { return m_weaponObject->getWeaponState(); }
-float WeaponObject::getDrag() const                  { return m_template->m_drag; }
-float WeaponObject::getGravityModifier() const       { return m_template->m_gravityModifier; }
-float WeaponObject::getExitVelocity() const          { return m_template->m_exitVelocity; }
-float WeaponObject::getMinRange() const              { return m_template->m_minRange; }
-float WeaponObject::getMaxRange() const              { return m_template->m_maxRange; }
-float WeaponObject::getOptimalRangePercentage() const{ return m_template->m_optimalRangePercentage; }
-SoldierPose WeaponObject::getFiringPose() const      { return m_template->m_firingPose; }
-float WeaponObject::getAllowedDeviation() const      { return m_template->m_allowedDeviation; }
-bool WeaponObject::getFiresThroughTransparent() const{ return m_template->m_firesThroughTransparent; }
-const int* WeaponObject::getStrengths() const        { return m_template->m_strengths; }
-int WeaponObject::getStrength(int index) const       { return m_template->m_strengths[index]; }
-float WeaponObject::getExplosionRadius() const       { return m_template->m_explosionRadius; }
-bool WeaponObject::getIsThrown() const               { return m_template->getIsThrown(); }
-bool WeaponObject::useAimerOnly() const              { return m_template->m_useAimerOnly; }
-int WeaponObject::getFireRate() const                { return m_template->m_fireRate; }
-int WeaponObject::getAmmo() const                    { return m_weaponObject->getTotalAmmo(); }
-int WeaponObject::getAmmoInMag(int mag) const
-{
-    return m_weaponObject->getAmmoInMag(static_cast<unsigned int>(mag));
-}
-int WeaponObject::getMaxAmmo() const                 { return m_template->m_maxAmmo; }
-int WeaponObject::getMaxAmmoInMag() const            { return m_template->m_maxAmmoInMag; }
-bool WeaponObject::hasAutoReload() const             { return m_weaponObject->getAutoReload(); }
 float WeaponObject::getReloadTime() const            { return m_weaponObject->getReloadTime(); }
+
+bool WeaponObject::hasAutoReload() const             { return m_weaponObject->getAutoReload(); }
+
+ 
 int WeaponObject::getWeaponType() const              { return m_template->m_weaponType; }
+
+ 
 int WeaponObject::getWeaponGuidingSystem() const     { return m_template->m_weaponGuidingSystem; }
+
+ 
 void WeaponObject::setTimeOfFiring(double time)      { m_timeOfFiring = time; }
+
+ 
+ 
 double WeaponObject::getTimeOfFiring() const         { return m_timeOfFiring; }
-bool WeaponObject::getIndirect() const               { return m_template->m_indirect; }
-float WeaponObject::getHeat() const                  { return m_weaponObject->getHeat(); }
-bool WeaponObject::hasHeat() const                   { return m_weaponObject->getHasHeat(); }
-bool WeaponObject::usesHeat() const                  { return m_weaponObject->getUsesHeat(); }
-bool WeaponObject::isReadyToFire() const             { return m_weaponObject->isReadyToUse(); }
-float WeaponObject::getSoundSphereRadius() const     { return m_template->m_soundSphereRadius; }
-int WeaponObject::getProjectileMaterial() const      { return m_template->m_projectileMaterial; }
-world::IObject* WeaponObject::getProjectile() const  { return m_weaponObject->getProjectile(); }
-bool WeaponObject::hasTargetLocked() const           { return m_weaponObject->hasTargetLock(); }
 
- 
-int WeaponObject::getCurrentAmmo() const
-{
-    int ammo = 0;
-    const int mags = m_weaponObject->getCurrentNrOfMags();                              
-    for (int mag = 0; mag < mags; ++mag)
-        ammo += m_weaponObject->getAmmoInMag(static_cast<unsigned int>(mag));
-    return ammo;
-}
-
- 
- 
-int WeaponObject::getCurrentMagSize() const
-{
-    return m_weaponObject->getCurrentNrOfMags();
-}
-
- 
-int WeaponObject::getNumberOfMags() const
-{
-    if (m_weaponObject->getTotalAmmo() >= 0)
-        return m_weaponObject->getMaxNrOfMags();                                        
-    return -1;
-}
-
- 
-bool WeaponObject::getBurst() const
-{
-    return static_cast<int>(m_weaponObject->getFireRate()) == 2;
-}
-
- 
- 
- 
- 
-bool WeaponObject::refillAmmo(float fraction)
-/* RECON: different 33:42318 */ {
-    const int magSize = m_weaponObject->getMagSize();                                   
-    const int mags = m_weaponObject->getMaxNrOfMags();                                  
-    const int amount = static_cast<int>(static_cast<double>(magSize * mags) * fraction);
-    if (amount == 0)
-        return false;
-    m_weaponObject->reloadAmmo(static_cast<unsigned int>(amount), false);               
-    return true;
-}
-
- 
  
 bool WeaponObject::setFakeFire(bool  )
 /* RECON: different 33:58503 */ {
@@ -414,8 +255,9 @@ bool WeaponObject::setFakeFire(bool  )
     return false;
 }
 
+static int stub_18(int*) /* RECON: stub 33:58503 */ { int a[40]; a[0] = 0; stub_18(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_18(a); } return x+y+z; }  
 bool WeaponObject::getFakeFire() const
-/* RECON: different 33:39096 */ {
+{
     Debug(DebugTypeError, "AI/AIInterface/BFKnowledge/WeaponObject.cpp", 410, "")
         << "Make weapon use fake fire.";
     return false;
@@ -423,22 +265,140 @@ bool WeaponObject::getFakeFire() const
 
  
  
+int WeaponObject::getFireRate() const                { return m_template->m_fireRate; }
+
  
-float WeaponObject::calculateDeviation(float skill, double since)
-/* RECON: different 33:19487 */ {
-    const float unskilled = static_cast<float>(1.0 - static_cast<double>(skill));
-    const float elapsed = static_cast<float>(timer()->getGameTime() - since);
-    double remaining = static_cast<double>(m_template->m_deviationCorrectionTime) * unskilled - elapsed;
-    if (remaining <= 0.0)
-        remaining = 0.0;
-    return static_cast<float>((static_cast<double>(unskilled) * 0.25 +
-                               remaining * m_template->m_deviationCorrectionRate) *
-                              m_template->m_deviation);
+bool WeaponObject::update()
+{
+    return true;
 }
 
  
+ 
+ 
+ 
+int WeaponObject::getAmmo() const                    { return m_weaponObject->getTotalAmmo(); }
+
+ 
+int WeaponObject::getCurrentMagSize() const
+{
+    return m_weaponObject->getCurrentNrOfMags();
+}
+int WeaponObject::getCurrentAmmo() const
+{
+    int ammo = 0;
+    const int mags = m_weaponObject->getCurrentNrOfMags();                              
+    for (int mag = 0; mag < mags; ++mag)
+        ammo += m_weaponObject->getAmmoInMag(static_cast<unsigned int>(mag));
+    return ammo;
+}
+int WeaponObject::getAmmoInMag(int mag) const
+{
+    return m_weaponObject->getAmmoInMag(static_cast<unsigned int>(mag));
+}
+int WeaponObject::getNumberOfMags() const
+{
+    if (m_weaponObject->getTotalAmmo() >= 0)
+        return m_weaponObject->getMaxNrOfMags();                                        
+    return -1;
+}
+const Mat4& WeaponObject::getAbsoluteTransformation() const
+/* RECON: different 33:34894 */ {
+    world::IObject* const object =
+        static_cast<world::IObject*>(m_weaponObject->queryInterface(world::IID_IObject));
+    if (!object)
+    {
+        Debug(DebugTypeError, "AI/AIInterface/BFKnowledge/WeaponObject.cpp", 478, "") << "Cant get object";
+        return Mat4::getIdentity();
+    }
+    return object->getAbsoluteTransformation();
+}
+const Vec3& WeaponObject::getPosition() const
+{
+    return *reinterpret_cast<const Vec3*>(&getAbsoluteTransformation().m[12]);
+}
+bool WeaponObject::isReadyToFire() const             { return m_weaponObject->isReadyToUse(); }
+float WeaponObject::getHeat() const                  { return m_weaponObject->getHeat(); }
+bool WeaponObject::usesHeat() const                  { return m_weaponObject->getUsesHeat(); }
+bool WeaponObject::hasHeat() const                   { return m_weaponObject->getHasHeat(); }
+bool WeaponObject::getBurst() const
+{
+    return static_cast<int>(m_weaponObject->getFireRate()) == 2;
+}
+bool WeaponObject::getIndirect() const               { return m_template->m_indirect; }
+int WeaponObject::getProjectileMaterial() const      { return m_template->m_projectileMaterial; }
+int WeaponObject::getMaxAmmoInMag() const            { return m_template->m_maxAmmoInMag; }
+float WeaponObject::getDrag() const                  { return m_template->m_drag; }
+float WeaponObject::getGravityModifier() const       { return m_template->m_gravityModifier; }
+float WeaponObject::getExitVelocity() const          { return m_template->m_exitVelocity; }
+float WeaponObject::getMinRange() const              { return m_template->m_minRange; }
+float WeaponObject::getMaxRange() const              { return m_template->m_maxRange; }
+SoldierPose WeaponObject::getFiringPose() const      { return m_template->m_firingPose; }
+float WeaponObject::getAllowedDeviation() const      { return m_template->m_allowedDeviation; }
+float WeaponObject::getOptimalRangePercentage() const{ return m_template->m_optimalRangePercentage; }
+bool WeaponObject::getFiresThroughTransparent() const{ return m_template->m_firesThroughTransparent; }
+float WeaponObject::getExplosionRadius() const       { return m_template->m_explosionRadius; }
+const int* WeaponObject::getStrengths() const        { return m_template->m_strengths; }
+int WeaponObject::getStrength(int index) const       { return m_template->m_strengths[index]; }
+int WeaponObject::getWeaponActivate() const          { return m_template->m_weaponActivate; }
+int WeaponObject::getWeaponFire() const              { return m_template->m_weaponFire; }
+int WeaponObject::getWeaponZoom() const              { return m_template->m_weaponZoom; }
+int WeaponObject::getWeaponAltFire() const           { return m_template->m_altFire; }
+bool WeaponObject::isZoomed() const                  { return m_weaponObject->getZoom() != 0; }
+int WeaponObject::getWeaponState() const             { return m_weaponObject->getWeaponState(); }
+int WeaponObject::getMaxAmmo() const                 { return m_template->m_maxAmmo; }
+bool WeaponObject::useAimerOnly() const              { return m_template->m_useAimerOnly; }
+bool WeaponObject::getIsThrown() const               { return m_template->getIsThrown(); }
+float WeaponObject::getSoundSphereRadius() const     { return m_template->m_soundSphereRadius; }
+float WeaponObject::calculateDeviation(float skill, double since)
+/* RECON: different 33:19487 */ {
+    const float unskilled = 1.0f - skill;
+    const float elapsed = static_cast<float>(timer()->getGameTime() - since);
+    float remaining = m_template->m_deviationCorrectionTime * unskilled - elapsed;
+    if (remaining <= 0.0f)
+        remaining = 0.0f;
+    return (unskilled * 0.25f + remaining * m_template->m_deviationCorrectionRate) *
+           m_template->m_deviation;
+}
+void WeaponObject::deleteInformation(int side)
+/* RECON: different 33:55943 */ {
+    if (m_information[side] != kNoInformation)
+    {
+        if (courier()->getWeaponInfo(m_information[side]))
+            courier()->freeWeaponInfo(m_information[side]);
+        m_information[side] = kNoInformation;
+    }
+}
+void WeaponObject::deleteAllInformation()
+{
+    const int sides = static_cast<IAISettings*>(CommonSingletonServer::m_iaiSettings)->getNSides() + 1;
+    for (int side = 0; side < sides; ++side)
+        deleteInformation(side);
+}
+bool WeaponObject::refillAmmo(float fraction)
+/* RECON: different 33:42318 */ {
+    const int mags = m_weaponObject->getMaxNrOfMags();
+    const int magSize = m_weaponObject->getMagSize();
+    const unsigned int amount = static_cast<unsigned int>(static_cast<float>(mags * magSize) * fraction);
+    if (amount == 0)
+        return false;
+    m_weaponObject->reloadAmmo(amount, false);
+    return true;
+}
+
+ 
+unsigned int WeaponObject::getInformation(int side, int ownSide)
+{
+    const unsigned int handle = m_information[side];
+    if (handle == kNoInformation)
+        return createInformation(side, ownSide);
+    return handle;
+}
+
+ 
+ 
 bool WeaponObject::checkIfInfoExists(unsigned int handle)
-/* RECON: unverified 33:40193 */ {
+{
     return factory()->checkIfWeaponInfoExists(handle);                                  
 }
 
@@ -449,6 +409,51 @@ float WeaponObject::getReplenishRadius() const
     if (type == WTHeal || type == WTAmmo)
         return m_template->m_replenishRadius;
     return 0.0f;
+}
+
+ 
+world::IObject* WeaponObject::getProjectile() const  { return m_weaponObject->getProjectile(); }
+
+ 
+ 
+ 
+ 
+bool WeaponObject::hasTargetLocked() const           { return m_weaponObject->hasTargetLock(); }
+
+ 
+ 
+void WeaponObject::addRef()
+{
+    ++m_refCount;
+}
+
+int WeaponObject::getRef()
+{
+    return m_refCount;
+}
+
+ 
+ 
+ 
+WeaponObject::~WeaponObject()
+/* RECON: unverified */ {
+}
+
+ 
+int WeaponObject::release()
+{
+    int refCount = m_refCount; --refCount; m_refCount = refCount;
+    if (refCount == 0)
+        delete this;
+    return refCount;
+}
+
+ 
+void* WeaponObject::queryInterface(unsigned int iid) const
+/* RECON: different 33:53893 */ {
+    if (iid == IID_IBase || iid == IID_IWeapon || iid == world::IID_IObjectComponent)
+        return const_cast<WeaponObject*>(this);
+    return 0;
 }
 
  
@@ -474,14 +479,17 @@ void WeaponObject::setBotSkill(float skill, double since, float scale)
 
  
 bool WeaponObject::setTarget(unsigned int targetId)
-/* RECON: different 33:51185 */ {
-    if (!m_weaponObject->queryInterface(world::IID_IObject))
-        return false;
-    world::IObject* const target = gameLogic->getTargetObject(targetId);                
-    if (!target)
-        return false;
-    static_cast<world::GenericFireArm*>(m_weaponObject)->setTargetObject(target);
-    return true;
+{
+    if (m_weaponObject->queryInterface(world::IID_IObject))
+    {
+        world::IObject* const target = gameLogic->getTargetObject(targetId);
+        if (target)
+        {
+            static_cast<world::GenericFireArm*>(m_weaponObject)->setTargetObject(target);
+            return true;
+        }
+    }
+    return false;
 }
 
  

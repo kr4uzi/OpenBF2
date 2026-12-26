@@ -1,0 +1,17 @@
+{
+  "edits": [
+    {
+      "new": "namespace io {\n\nstd::ostream& operator<<(std::ostream& os, PlayerInputMap map);\nstd::ostream& operator<<(std::ostream& os, GameInputMap map);\n\n#if !DEDICATED\n",
+      "old": "namespace io {\n\n#if !DEDICATED\n"
+    },
+    {
+      "new": "void Input<T, N>::setInput(T index, float value)\n{\n    if (static_cast<unsigned int>(index) > N - 1)\n    {\n        Debug(DEBUGTYPE_6, \"IO/Input/Input.h\", 191)\n            << \"1 setInput out of range: \" << index << \". Max is: \" << N;\n    }\n    if (static_cast<int>(index) <= static_cast<int>(N - 1))\n    {\n        if ((mappingFlags >> index) & 1)\n            inputs[index] = value;\n    }\n}\n",
+      "old": "void Input<T, N>::setInput(T index, float value)\n{\n     \n     \n    if (static_cast<int>(index) > static_cast<int>(N - 1)\n#if !DEDICATED\n        || (N == 64 && static_cast<int>(index) < 0)\n#endif\n        )\n    {\n        Debug(DEBUGTYPE_6, \"IO/Input/Input.h\", 191, __FILE__)\n            << \"1 setInput out of range: \" << static_cast<int>(index) << \". Max is: \" << N;\n    }\n    if (static_cast<int>(index) <= static_cast<int>(N - 1))\n    {\n        if ((mappingFlags >> (static_cast<unsigned int>(index) & 0x3F)) & 1ULL)\n            inputs[index] = value;\n    }\n}\n"
+    },
+    {
+      "new": "        Debug(DEBUGTYPE_6, \"IO/Input/Input.h\", 203)\n            << \"2 setInput out of range: \" << index << \". Max is: \" << N;\n    }\n    if (static_cast<int>(index) <= static_cast<int>(N - 1))\n    {\n        if ((mappingFlags >> index) & 1)\n            inputs[index] = value;\n    }\n",
+      "old": "        Debug(DEBUGTYPE_6, \"IO/Input/Input.h\", 203, __FILE__)\n            << \"2 setInput out of range: \" << static_cast<int>(index) << \". Max is: \" << N;\n    }\n    if (static_cast<int>(index) <= static_cast<int>(N - 1))\n    {\n        if ((mappingFlags >> (static_cast<unsigned int>(index) & 0x3F)) & 1ULL)\n            inputs[index] = value ? 1.0f : 0.0f;\n    }\n"
+    }
+  ],
+  "version": 1
+}

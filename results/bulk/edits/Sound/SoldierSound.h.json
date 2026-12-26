@@ -1,0 +1,9 @@
+{
+  "edits": [
+    {
+      "new": "    Vec3 getSwimStrokePos(bool leftStroke);\n",
+      "old": "    Vec3 getSwimStrokePos(bool leftStroke) const;\n"
+    }
+  ],
+  "version": 1
+}

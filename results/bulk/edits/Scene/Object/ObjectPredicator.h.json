@@ -1,0 +1,9 @@
+{
+  "edits": [
+    {
+      "new": "                                               ",
+      "old": "    ~ObjectPredicator() {}                                           "
+    }
+  ],
+  "version": 1
+}

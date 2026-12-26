@@ -1,0 +1,17 @@
+{
+  "edits": [
+    {
+      "new": "    float             m_field24;                    \n",
+      "old": "    int               m_field24;                    \n"
+    },
+    {
+      "new": "    void consoleAddAddressToBanList(const std::string& address, const std::string& time);\n",
+      "old": "    bool consoleAddAddressToBanList(const std::string& address, const std::string& time);\n"
+    },
+    {
+      "new": "    void consoleAddKeyToBanList(const std::string& key, const std::string& time);\n    void consoleRemoveAddressFromBanList(const std::string& address);\n    void consoleRemoveKeyFromBanList(const std::string& key);\n",
+      "old": "    bool consoleAddKeyToBanList(const std::string& key, const std::string& time);\n    bool consoleRemoveAddressFromBanList(const std::string& address);\n    bool consoleRemoveKeyFromBanList(const std::string& key);\n"
+    }
+  ],
+  "version": 1
+}

@@ -23,6 +23,10 @@
     {
       "new": "#include <vector>\n#include <string>\n#include \"../Math/Quat.h\"\n",
       "old": "#include <vector>\n#include \"../Math/Quat.h\"\n"
+    },
+    {
+      "new": "    int          m_readWriteSwitch;    \n\n    void set(unsigned int position, int readWriteSwitch)\n    {\n        m_readWriteSwitch = readWriteSwitch;\n        m_position = position;\n    }\n};\n",
+      "old": "    int          m_readWriteSwitch;    \n};\n"
     }
   ],
   "version": 1

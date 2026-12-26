@@ -3,6 +3,10 @@
     {
       "new": "      volatile int  m_refCount;\n",
       "old": "      int  m_refCount;\n"
+    },
+    {
+      "new": "    virtual SmartPtr<GameEvent> getNextRcvdEvent();               \n",
+      "old": "    virtual GameEvent* getNextRcvdEvent();                        \n"
     }
   ],
   "version": 1

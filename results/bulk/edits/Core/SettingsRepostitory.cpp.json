@@ -1,0 +1,41 @@
+{
+  "edits": [
+    {
+      "new": "SettingsRepostitory::~SettingsRepostitory()\n{\n}\n\n \n \nvoid initSettingsRepostitory()\n{\n    eventManager->registerEvent(static_cast<EventCategory>(5),    \n                                                                  \n                               1,                                 \n                               \"ECCoreCEChangedSetting\");\n}\n\n",
+      "old": "void ISettingsRepostitory::createSingleton()\n{\n    settings = new SettingsRepostitory();                   \n\n    std::string name(\"SettingsRepostitory\");\n\n     \n     \n     \n     \n    SingletonRegInfo info = { name, reinterpret_cast<IBase**>(&settings), 0, 0, 4 };\n\n    classManager->registerSingleton(info);                  \n}\n"
+    },
+    {
+      "new": "void shutdownSettingsRepostitory()\n{\n    eventManager->unregisterEvent(static_cast<EventCategory>(5), 1);\n}\n\n \n \nvoid ISettingsRepostitory::createSingleton()\n{\n    settings = new SettingsRepostitory();                   \n\n    std::string name(\"SettingsRepostitory\");\n\n     \n     \n     \n     \n    SingletonRegInfo info = { name, reinterpret_cast<IBase**>(&settings), 0, 0, 4 };\n\n    classManager->registerSingleton(info);                  \n}\n\n \n \nSettingsRepostitory::SettingsRepostitory()\n    : m_refCount(1)\n",
+      "old": "void initSettingsRepostitory()\n{\n    eventManager->registerEvent(static_cast<EventCategory>(5),    \n                                                                  \n                               1,                                 \n                               \"ECCoreCEChangedSetting\");\n}\n\n\n \n \nvoid shutdownSettingsRepostitory()\n{\n    eventManager->unregisterEvent(static_cast<EventCategory>(5), 1);\n}\n\n \n \nSettingsRepostitory::SettingsRepostitory()\n    : m_refCount(1)\n{\n}\n\n \n \nSettingsRepostitory::~SettingsRepostitory()\n"
+    },
+    {
+      "new": "}  \n}  \nstatic int stub_end(int*) /* RECON: stub 33:3926 */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; stub_end(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_end(a); } return x+y+z; }\n",
+      "old": "}  \n}  \n"
+    },
+    {
+      "new": "    int refCount = m_refCount; --refCount; m_refCount = refCount;\n",
+      "old": "    const int refCount = --m_refCount;\n"
+    },
+    {
+      "new": "{ m_int.erase(k); }\n\ntemplate <>\nvoid VariableStorage<std::string, int>::erase(const std::string& key)\n{\n    m_map.erase(key);\n}\n",
+      "old": "{ m_int.erase(k); }\n"
+    },
+    {
+      "new": "{ m_float.erase(k); }\n\ntemplate <>\nvoid VariableStorage<std::string, float>::erase(const std::string& key)\n{\n    m_map.erase(key);\n}\n",
+      "old": "{ m_float.erase(k); }\n"
+    },
+    {
+      "new": "{ m_U32.erase(k); }\n\ntemplate <>\nvoid VariableStorage<std::string, unsigned int>::erase(const std::string& key)\n{\n    m_map.erase(key);\n}\n",
+      "old": "{ m_U32.erase(k); }\n"
+    },
+    {
+      "new": "{ m_string.erase(k); }\n\ntemplate <>\nvoid VariableStorage<std::string, std::string>::erase(const std::string& key)\n{\n    m_map.erase(key);\n}\n",
+      "old": "{ m_string.erase(k); }\n"
+    },
+    {
+      "new": "{ m_bool.erase(k); }\n\ntemplate <>\nvoid VariableStorage<std::string, bool>::erase(const std::string& key)\n{\n    m_map.erase(key);\n}\n",
+      "old": "{ m_bool.erase(k); }\n"
+    }
+  ],
+  "version": 1
+}

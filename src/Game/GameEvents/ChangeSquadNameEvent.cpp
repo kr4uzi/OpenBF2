@@ -120,7 +120,7 @@ void ChangeSquadNameEvent::executeClient()
 } 
 
 bool ChangeSquadNameEvent::executeServer(int connectionId)
-/* RECON: unverified 33:18739 */ {
+{
     if (!squadManager)
         return true;
 

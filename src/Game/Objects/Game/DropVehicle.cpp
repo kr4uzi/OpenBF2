@@ -1,6 +1,6 @@
 /* RECON: partial 33:1260 */ #line 1 "Game/Objects/Game/DropVehicle.cpp"
  
-
+#include <iostream>
 #include "DropVehicle.h"
 #include "ObjectMotionArithmetic.h"
 
@@ -64,8 +64,8 @@ DropVehicle::~DropVehicle()
  
 void DropVehicle::destroy(bool force)
 /* RECON: different 33:20724 */ {
-    if (commanderToolsManager)
-        commanderToolsManager->addDropVehicleToTeam(m_team);
+    if (CommanderToolsManager::m_instance)
+        CommanderToolsManager::m_instance->addDropVehicleToTeam(m_team);
 #if !DEDICATED
     if (SingletonServer::m_iNametagManager)
         SingletonServer::m_iNametagManager->removeItem(2, this);
@@ -179,7 +179,7 @@ void DropVehicle::handleUpdate(float deltaTime, unsigned int)
  
  
 void DropVehicle::setVehicle(IObject* vehicle)
-/* RECON: unverified 33:26449 */ {
+{
     m_vehicle = vehicle;
     IObjectTemplate* const parachuteTemplate =
         objectTemplateManager->getTemplate(std::string("supply_parachute"));

@@ -19,6 +19,18 @@
     {
       "new": "            << m_classServerTree.size()\n",
       "old": "            << (unsigned long)m_classServerTree.size()\n"
+    },
+    {
+      "new": "void ClassManager::removeServer(IClassServer* server)\n{\n    char buffer[256];\n    m_classServerTree.erase(m_classServerTree.find(server));\n",
+      "old": "void ClassManager::removeServer(IClassServer* server)\n{\n    m_classServerTree.erase(m_classServerTree.find(server));\n"
+    },
+    {
+      "new": "void ClassManager::unregisterSingleton(const std::string& name)\n{\n    char buffer[256];\n    std::map<std::string, SingletonInfo>::iterator it = m_normalSingletons.find(name);\n    if (it != m_normalSingletons.end() && (it->second.flags & 3))\n    {\n",
+      "old": "void ClassManager::unregisterSingleton(const std::string& name)\n{\n    std::map<std::string, SingletonInfo>::iterator it = m_normalSingletons.find(name);\n    if (it == m_normalSingletons.end())\n        return;\n\n    if (it->second.flags & 3)\n    {\n"
+    },
+    {
+      "new": "void ClassManager::registerSimpleSingleton(const std::string& name, void* p)\n{\n    char buffer[256];\n    m_simpleSingletons.insert(std::make_pair(name, p));\n",
+      "old": "void ClassManager::registerSimpleSingleton(const std::string& name, void* p)\n{\n    m_simpleSingletons.insert(std::make_pair(name, p));\n"
     }
   ],
   "version": 1

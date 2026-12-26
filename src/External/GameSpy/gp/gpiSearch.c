@@ -111,15 +111,15 @@ gpiInitSearchData(
   GPISearchData ** searchData,
   int type
 )
-/* RECON: different 33:5344 */ {
+{
 	GPISearchData * data;
 
 	// Init the data.
 	/////////////////
-	data = (GPISearchData *)gsimalloc(sizeof(GPISearchData));
+	data = (GPISearchData *)gsimalloc(offsetof(GPISearchData, revBuddyProfileIds));
 	if(data == NULL)
 		Error(connection, GP_MEMORY_ERROR, "Out of memory.");
-	memset(data, 0, sizeof(GPISearchData));
+	memset(data, 0, offsetof(GPISearchData, revBuddyProfileIds));
 	data->type = type;
 	data->sock = INVALID_SOCKET;
 	data->inputBuffer.buffer = NULL;

@@ -2,7 +2,7 @@
  
  
  
-
+#include <iostream>
 #include "SimpleTargetComp.h"
 #include "../../../../Platform/X87Compat.h"
 
@@ -44,11 +44,12 @@ int SimpleTargetComp::release()
 
 void* SimpleTargetComp::queryInterface(unsigned int iid) const
 /* RECON: different 33:18335 */ {
-    SimpleTargetComp* const self = const_cast<SimpleTargetComp*>(this);
     if (iid == IID_IBase || iid == IID_IObjectComponent)
-        return self;
-    if (iid == IID_IWeaponComp || iid == IID_IWeaponTargetComp)
-        return static_cast<IWeaponTargetComp*>(self);
+        return const_cast<SimpleTargetComp*>(this);
+    if (iid == IID_IWeaponComp)
+        return static_cast<IWeaponTargetComp*>(const_cast<SimpleTargetComp*>(this));
+    if (iid == IID_IWeaponTargetComp)
+        return static_cast<IWeaponTargetComp*>(const_cast<SimpleTargetComp*>(this));
     return 0;
 }
 
@@ -63,8 +64,11 @@ bool SimpleTargetComp::busy()
 }
 
 void SimpleTargetComp::setTargetObject(IObject* target)
-/* RECON: different 33:28285 */ {
-    m_targetObject = target ? target->getWeakPtr() : WeakPtr<IObject>();
+{
+    if (target)
+        m_targetObject = target->getWeakPtr();
+    else
+        m_targetObject = WeakPtr<IObject>();
 }
 
 void SimpleTargetComp::postFire(WeaponFireEvent& event)
@@ -83,51 +87,22 @@ float SimpleTargetComp::getDynamicVelocity() const
     if (!m_simpleTemplate->getUseDynamicVelocity())
         return -1.0f;
 
-    IObject* const target = getTargetObject();
-    if (!target)
+    if (!m_targetObject.get())
         return -1.0f;
 
-    const Vec3& targetPosition = target->getAbsolutePosition();
+    const Vec3& targetPosition = m_targetObject.get()->getAbsolutePosition();
     const Vec3& weaponPosition = firearm()->getAbsolutePosition();
-#if DEDICATED && !defined(_MSC_VER)
-     
-     
-    
-    const float x = (((targetPosition.x))-((weaponPosition.x)));
-    const float y = (((targetPosition.y))-((weaponPosition.y)));
-    const float z = (((targetPosition.z))-((weaponPosition.z)));
-    const float squared = ((((((y)*(y)))+(((x)*(x)))))+(((z)*(z))));
-    float distance = sqrtf(squared);
-    if (((distance)!=(distance))) distance = (std::sqrt(((float)(squared))));
-    float root = sqrtf(distance);
-    if (((root)!=(root))) root = (std::sqrt(((float)(distance))));
-    const float value = ((root)*((m_simpleTemplate->getVelocityModifier())));
+    const Vec3 delta(targetPosition.x - weaponPosition.x,
+                     targetPosition.y - weaponPosition.y,
+                     targetPosition.z - weaponPosition.z);
+    const float distance = std::sqrt(delta.x * delta.x + delta.y * delta.y + delta.z * delta.z);
+    const float value = std::sqrt(distance) * m_simpleTemplate->getVelocityModifier();
     const float maximum = m_simpleTemplate->getMaxVelocity();
-    if (!((value)>((maximum))))
-    {
-        const float minimum = m_simpleTemplate->getMinVelocity();
-        return ((float)((((minimum))>(value)) ? (minimum) : value));
-    }
-    return maximum;
-#else
-    const float x = targetPosition.x - weaponPosition.x;
-    const float y = targetPosition.y - weaponPosition.y;
-    const float z = targetPosition.z - weaponPosition.z;
-    const float value = static_cast<float>(std::sqrt(std::sqrt(x * x + y * y + z * z)))
-        * m_simpleTemplate->getVelocityModifier();
+    if (value > maximum)
+        return maximum;
 
-     
-     
-    const float maximum = m_simpleTemplate->getMaxVelocity();
-    if (value <= maximum)
-    {
-        const float minimum = m_simpleTemplate->getMinVelocity();
-        if (minimum <= value)
-            return value;
-        return minimum;
-    }
-    return maximum;
-#endif
+    const float minimum = m_simpleTemplate->getMinVelocity();
+    return minimum > value ? minimum : value;
 }
 
 SimpleTargetCompTemplate::SimpleTargetCompTemplate()
@@ -145,7 +120,8 @@ int SimpleTargetCompTemplate::getRef() { return m_leafRefCount; }
 
 int SimpleTargetCompTemplate::release()
 /* RECON: different 33:59489 */ {
-    int remaining = m_leafRefCount; --remaining; m_leafRefCount = remaining;
+    const int remaining = m_leafRefCount - 1;
+    m_leafRefCount = remaining;
     if (remaining == 0 && this)
         delete this;
     return remaining;
@@ -153,11 +129,10 @@ int SimpleTargetCompTemplate::release()
 
 void* SimpleTargetCompTemplate::queryInterface(unsigned int iid) const
 /* RECON: different 33:63320 */ {
-    SimpleTargetCompTemplate* const self = const_cast<SimpleTargetCompTemplate*>(this);
     if (iid == IID_IBase || iid == IID_IObjectTemplateComponent || iid == IID_IWeaponCompTemplate)
-        return static_cast<IObjectTemplateComponent*>(self);
+        return static_cast<IObjectTemplateComponent*>(const_cast<SimpleTargetCompTemplate*>(this));
     if (iid == io::IID_IConsoleSaveable)
-        return static_cast<io::IConsoleSaveable*>(self);
+        return static_cast<io::IConsoleSaveable*>(const_cast<SimpleTargetCompTemplate*>(this));
     return 0;
 }
 

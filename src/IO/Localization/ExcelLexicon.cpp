@@ -1,6 +1,6 @@
 /* RECON: partial 33:4574 */ #line 1 "IO/Localization/ExcelLexicon.cpp"
  
-
+#include <iostream>
 #include "ExcelLexicon.h"
 #include "../../Core/Ids.h"                 
 #include "../../Core/StringUtil.h"          

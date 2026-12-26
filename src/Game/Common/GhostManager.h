@@ -92,6 +92,8 @@ public:
                                                                   
     struct GhostSaveBufferEntry
     {
+        GhostSaveBufferEntry() /* RECON: unverified */ {}
+
         int            m_action;         
         unsigned short m_ghostId;        
         unsigned short m_networkableId;  

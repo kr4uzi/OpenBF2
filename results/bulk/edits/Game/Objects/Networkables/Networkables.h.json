@@ -59,6 +59,10 @@
     {
       "new": "          char  _pad21[3];\n\n          Record() : time(0.0f), byte04(false) {}\n    };\n",
       "old": "          char  _pad21[3];\n    };\n"
+    },
+    {
+      "new": "    struct BaseLine\n    {\n          BaseLine() : time(0.0f), byte04(false) {}\n          float         time;              \n          bool          byte04;\n          Vec3          position;          \n",
+      "old": "    struct BaseLine\n    {\n          float         time;              \n          bool          byte04;\n          Vec3          position;          \n"
     }
   ],
   "version": 1

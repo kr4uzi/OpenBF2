@@ -1,0 +1,17 @@
+{
+  "edits": [
+    {
+      "new": "#include <iostream>\n#line 1\n#include \"SetNightVisionEvent.h\"\n",
+      "old": "#include \"SetNightVisionEvent.h\"\n"
+    },
+    {
+      "new": "    m_playerId = stream->readUnsigned(8);\n    m_nightVision = stream->readBool();\n\n    if (stream->hasError())\n    {\n        stream->clearError();\n        return false;\n    }\n    return true;\n}\n\nbool SetNightVisionEvent::serialize(io::BitStream* stream)\n",
+      "old": "    int playerId = 0;\n    stream->readBits(&playerId, 8);\n    m_playerId = playerId;                                    \n\n    int nightVision = 0;\n    stream->readBits(&nightVision, 1);\n    m_nightVision = (nightVision == 1);\n\n    if (!stream->hasError())\n        return true;\n    stream->clearError();\n    return false;\n}\n\nbool SetNightVisionEvent::serialize(io::BitStream* stream)\n"
+    },
+    {
+      "new": "int GESetNightVisionEvent = 66;\n",
+      "old": "namespace {\n \nconst int GESetNightVisionEvent = 66;\n}  \n"
+    }
+  ],
+  "version": 1
+}

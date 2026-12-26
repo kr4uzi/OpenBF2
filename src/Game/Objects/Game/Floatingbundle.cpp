@@ -22,15 +22,13 @@ FloatingBundle::FloatingBundle(const FloatingBundleTemplate* objectTemplate)
 {
 }
 
-FloatingBundle::~FloatingBundle() /* RECON: unverified */ {}                                                  
-
- 
 void FloatingBundle::init()
 {
     RotationalBundle::init();
     m_floaterAngle = 0.0f;
 }
 
+ 
 void FloatingBundle::enableCachedObject()
 {
     RotationalBundle::enableCachedObject();
@@ -43,8 +41,6 @@ void FloatingBundle::disableCachedObject()
     RotationalBundle::disableCachedObject();
 }
 
- 
- 
 void FloatingBundle::handleUpdate(float dt, unsigned int)
 /* RECON: different 33:23660 */ {
     PhysicsFloatingBundle* node = static_cast<PhysicsFloatingBundle*>(
@@ -77,11 +73,15 @@ void FloatingBundle::handleUpdate(float dt, unsigned int)
 }
 
  
+static int stub_5(int*) /* RECON: stub 33:23660 */ { int a[40]; a[0] = 0; stub_5(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_5(a); } return x+y+z; }  
 void FloatingBundle::handleMessage(TemplateMessage, IPlayer*, bool)
-/* RECON: different 33:41819 */ {
+{
     if (!object_detail::LayoutAccess::physicsNode(this))
         Debug(DEBUGTYPE_6, "Game/Objects/Vehicle/Floatingbundle.cpp", 129) << "No pshyicsNodeComp!";
 }
+
+ 
+FloatingBundle::~FloatingBundle() /* RECON: unverified */ {}                                                  
 
 }  
 }  

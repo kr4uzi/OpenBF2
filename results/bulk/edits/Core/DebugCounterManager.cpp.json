@@ -55,6 +55,46 @@
     {
       "new": "static int stub_28(int*) /* RECON: stub */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; a[3] = 0; a[4] = 0; stub_28(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_28(a); } return x+y+z; }  \nIBase* DebugCounterManager::create(unsigned int iid, IBase* outer)\n",
       "old": " \nIBase* DebugCounterManager::create(unsigned int iid, IBase* outer)\n"
+    },
+    {
+      "new": "#include <iostream>\n#include \"DebugCounterManager.h\"\n",
+      "old": "\n#include \"DebugCounterManager.h\"\n"
+    },
+    {
+      "new": "    virtual void resetAverage() = 0;\n    virtual void slot3() = 0;\n    virtual void format(char* buffer) = 0;\n    virtual float getValue(int index) = 0;\n    virtual int getCount() = 0;\n};\n",
+      "old": "    virtual void resetAverage() = 0;\n};\n"
+    },
+    {
+      "new": "        IDebugCounter* existing = m_counterVec[i];\n        if (existing)\n        {\n             \n            const char* existingName = counterCalls(existing)->getName();\n            const char* addedName    = counterCalls(counter)->getName();\n",
+      "old": "        IDebugCounter* existing = m_counterVec[i];\n        if (existing)\n        {\n             \n            const char* existingName = vslot<VFn_name>(existing, 0x00)(existing);\n            const char* addedName    = vslot<VFn_name>(counter,  0x00)(counter);\n"
+    },
+    {
+      "new": "        IDebugCounter* c = m_counterVec[i];\n        if (c)\n        {\n            const char* counterName = counterCalls(c)->getName();\n            if (compareIgnoreCase(name, counterName))           \n            {\n",
+      "old": "        IDebugCounter* c = m_counterVec[i];\n        if (c)\n        {\n            const char* counterName = vslot<VFn_name>(c, 0x00)(c);\n            if (compareIgnoreCase(name, counterName))           \n            {\n"
+    },
+    {
+      "new": "    if (compareIgnoreCase(m_graphFunction.c_str(), \"magnitude\"))      \n    {\n        float sumOfSquares = 0.0f;\n        const int count = counterCalls(counter)->getCount();\n        for (int i = 0; i < count; ++i)\n        {\n            const float v = counterCalls(counter)->getValue(i);\n            sumOfSquares = v * v + sumOfSquares;\n        }\n         \n        return sqrtf(sumOfSquares);\n    }\n\n     \n     \n    float value = 0.0f;\n    const char c = *m_graphFunction.c_str();\n    if (c >= '0' && c <= '9')\n        value += counterCalls(counter)->getValue(c - '0');\n    return value;\n",
+      "old": "    if (compareIgnoreCase(m_graphFunction.c_str(), \"magnitude\"))      \n    {\n        float sumOfSquares = 0.0f;\n        const int count = vslot<VFn_count>(counter, 0x18)(counter);\n        for (int i = 0; i < count; ++i)\n        {\n            const float v = vslot<VFn_sample>(counter, 0x14)(counter, i);\n            sumOfSquares = v * v + sumOfSquares;\n        }\n         \n        return static_cast<float>(sqrt(static_cast<double>(sumOfSquares)));\n    }\n\n     \n     \n    const char c = *m_graphFunction.c_str();\n    if (static_cast<unsigned int>(c - '0') <= 9u)\n        return vslot<VFn_sample>(counter, 0x14)(counter, c - '0');\n    return 0.0f;\n"
+    },
+    {
+      "new": "        if (m_counterVec[i])\n        {\n             \n            const char* existingName = counterCalls(m_counterVec[i])->getName();\n",
+      "old": "        IDebugCounter* existing = m_counterVec[i];\n        if (existing)\n        {\n             \n            const char* existingName = counterCalls(existing)->getName();\n"
+    },
+    {
+      "new": "        if (m_counterVec[i])\n        {\n            const char* counterName = counterCalls(m_counterVec[i])->getName();\n            if (compareIgnoreCase(name, counterName))           \n            {\n                ::operator delete(m_counterVec[i]);\n",
+      "old": "        IDebugCounter* c = m_counterVec[i];\n        if (c)\n        {\n            const char* counterName = counterCalls(c)->getName();\n            if (compareIgnoreCase(name, counterName))           \n            {\n                ::operator delete(m_counterVec[i]);\n"
+    },
+    {
+      "new": "    if (c >= '0' && c <= '9')\n    {\n        const int index = c - '0';\n        value += counterCalls(counter)->getValue(index);\n    }\n    return value;\n",
+      "old": "    if (c >= '0' && c <= '9')\n        value += counterCalls(counter)->getValue(c - '0');\n    return value;\n"
+    },
+    {
+      "new": "    virtual void setRange(float min, float max) = 0;\n    virtual void slot8() = 0;\n    virtual void slot9() = 0;\n    virtual void slot10() = 0;\n    virtual void slot11() = 0;\n    virtual void slot12() = 0;\n    virtual void slot13() = 0;\n    virtual void slot14() = 0;\n    virtual void slot15() = 0;\n    virtual void slot16() = 0;\n    virtual void setColor(int r, int g, int b) = 0;\n};\n",
+      "old": "    virtual void setRange(float min, float max) = 0;\n};\n"
+    },
+    {
+      "new": "    m_color = (static_cast<unsigned int>(color.x) << 16)\n            + (static_cast<unsigned int>(color.y) << 8)\n            +  static_cast<unsigned int>(color.z);\n\n    if (m_graph)\n    {\n        const int c = m_color - 0x1000000;\n        static_cast<IDebugGraph*>(m_graph)->setColor(c, c, c);\n    }\n",
+      "old": "    m_color = (static_cast<int>(color.x) << 16)\n            + (static_cast<int>(color.y) << 8)\n            +  static_cast<int>(color.z);\n\n    if (m_graph)\n    {\n        const int c = m_color - 0x1000000;\n        vslot<VFn_rgb>(m_graph, 0x44)(m_graph, c, c, c);\n    }\n"
     }
   ],
   "version": 1

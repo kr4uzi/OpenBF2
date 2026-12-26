@@ -149,7 +149,7 @@ void Parachute::disableCachedObject()
 
  
 void Parachute::enableCachedObject()
-/* RECON: unverified 33:60949 */ {
+{
     objectManager->postMessage(this, static_cast<TemplateMessage>(32), 0.33333334f);    
     PlayerControlObject::enableCachedObject();
 }

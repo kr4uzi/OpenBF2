@@ -1,6 +1,6 @@
 /* RECON: partial 33:1024 */ #line 1 "Game/Main/BF2Console.cpp"
  
-
+#include <iostream>
 #include "BF2Console.h"
 
 #include "../../IO/Console/Console.h"     
@@ -83,7 +83,7 @@ void BF2Console::runConsoleCommand(const std::string& command)
  
  
 void BF2Console::runConsoleFile(const std::string& filePath)
-/* RECON: unverified 33:53547 */ {
+{
     int access = io::mainConsole->getAccess();
     io::mainConsole->setAccess(1);
      

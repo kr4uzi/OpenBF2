@@ -1,0 +1,13 @@
+{
+  "edits": [
+    {
+      "new": "    virtual MapInfo getMapInfo() const { return m_mapInfo; }\n",
+      "old": "    virtual MapInfo getMapInfo() const;\n"
+    },
+    {
+      "new": "    double getDeltaTime();\n",
+      "old": "    float getDeltaTime();\n"
+    }
+  ],
+  "version": 1
+}

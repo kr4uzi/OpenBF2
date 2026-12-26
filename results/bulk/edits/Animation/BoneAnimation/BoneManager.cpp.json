@@ -1,0 +1,13 @@
+{
+  "edits": [
+    {
+      "new": "    static BoneManager boneManager;\n    return boneManager;\n",
+      "old": "    static BoneManager instance;\n    return instance;\n"
+    },
+    {
+      "new": "int BoneManager::addBoneName(const std::string& name)\n{\n    for (short i = 0; i < static_cast<short>(m_names.size()); ++i)\n    {\n        if (hfe::compareIgnoreCase(name, m_names[i]) == 0)\n            return i;\n    }\n\n    m_names.push_back(name);\n    return static_cast<short>(m_names.size() - 1);\n}\n",
+      "old": "int BoneManager::addBoneName(const std::string& name)\n{\n    for (size_t i = 0; i < m_names.size(); ++i)\n    {\n        if (hfe::compareIgnoreCase(name.c_str(), m_names[i].c_str()) == 0)\n            return static_cast<int>(i);\n    }\n\n    m_names.push_back(name);\n    return static_cast<int>(m_names.size()) - 1;\n}\n"
+    }
+  ],
+  "version": 1
+}

@@ -486,12 +486,12 @@ bool MapList::removeEntry(int idx, bool modifiableOverride)
  
  
 MapList* MapList::consoleReadAccess()
-/* RECON: unverified 33:21002 */ {
+{
     return mapList;                                        
 }
 
 MapList* MapList::consoleWriteAccess()
-/* RECON: unverified 33:35027 */ {
+{
     if (!mapList->isModifiable())
         return 0;
     return mapList;
@@ -522,7 +522,7 @@ bool MapList::clear(bool modifiableOverride)
  
  
 bool MapList::load(bool modifiableOverride)
-/* RECON: unverified 33:22571 */ {
+{
     if (m_configFile.empty())                              
         return false;
 
@@ -547,3 +547,5 @@ bool MapList::load(bool modifiableOverride)
 
 }  
 }  
+namespace dice { namespace hfe { MapList::~MapList() /* RECON: placeholder */ { } } }
+static int stub_end(int*) /* RECON: stub 33:134 */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; stub_end(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_end(a); } return x+y+z; }

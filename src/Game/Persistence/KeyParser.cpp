@@ -8,6 +8,25 @@
 
 namespace dice { namespace hfe {
 
+SimpleTokenizer::SimpleTokenizer(const std::string& text, const std::string& delimiters)
+    : m_delimiters(), m_position(0)
+/* RECON: different 33:22647 33:34100 */ {
+    init(text, delimiters);
+}
+SimpleTokenizer::~SimpleTokenizer() {}
+bool SimpleTokenizer::next(std::string& token)
+/* RECON: different 33:60280 */ {
+    token.clear();
+    while (m_position < m_text.size() && isDelimiter(m_text[m_position]))
+        ++m_position;
+    const unsigned int start = m_position;
+    if (start >= m_text.size())
+        return false;
+    while (m_position < m_text.size() && !isDelimiter(m_text[m_position]))
+        ++m_position;
+    token = mid(m_text, start, m_position - start);
+    return true;
+}
 
 KeyMap::KeyMap() {}
 KeyMap::~KeyMap() {}
@@ -38,10 +57,19 @@ bool KeyParser::parse(const std::string& text, Type type, void* metadata)
     if (token != "O")
         return false;
     int* numbers = static_cast<int*>(metadata);
-    if (type == Unlocks || type == Type2)
+    if (type == Unlocks)
     {
-        const int fields = type == Unlocks ? 13 : 5;
-        for (int i = 0; i < fields; ++i)
+        for (int i = 0; i < 13; ++i)
+            tokenizer.next(token);
+        if (numbers)
+            numbers[0] = std::atoi(token.c_str());
+        tokenizer.next(token);
+        if (numbers)
+            numbers[1] = std::atoi(token.c_str());
+    }
+    else if (type == Type2)
+    {
+        for (int i = 0; i < 5; ++i)
             tokenizer.next(token);
         if (numbers)
             numbers[0] = std::atoi(token.c_str());
@@ -69,27 +97,34 @@ bool KeyParser::parse(const std::string& text, Type type, void* metadata)
             tokenizer.next(token);
         }
     }
+    else if (type == Validation)
+    {
+        std::string* strings = static_cast<std::string*>(metadata);
+        tokenizer.next(token);
+        tokenizer.next(token);
+        tokenizer.next(token);
+        tokenizer.next(token);
+        tokenizer.next(token);
+        tokenizer.next(token);
+        tokenizer.next(token);
+        strings[0] = token;
+        tokenizer.next(token);
+        strings[1] = token;
+        tokenizer.next(token);
+        strings[2] = token;
+        for (int i = 0; i < 5; ++i)
+            tokenizer.next(token);
+        strings[3] = token;
+    }
     else
     {
-        for (int i = 0; i < 4; ++i)
-            tokenizer.next(token);
-        if (type == Validation)
-        {
-            std::string* strings = static_cast<std::string*>(metadata);
-            tokenizer.next(token);
-            tokenizer.next(token);
-            tokenizer.next(token);
-            strings[0] = token;
-            tokenizer.next(token);
-            strings[1] = token;
-            tokenizer.next(token);
-            strings[2] = token;
-            for (int i = 0; i < 5; ++i)
-                tokenizer.next(token);
-            strings[3] = token;
-        }
+        tokenizer.next(token);
+        tokenizer.next(token);
+        tokenizer.next(token);
+        tokenizer.next(token);
     }
 
+    bool hasData = false;
     while (true)
     {
         if (!tokenizer.next(token))
@@ -101,7 +136,6 @@ bool KeyParser::parse(const std::string& text, Type type, void* metadata)
     }
     KeyMap map;
     m_keyMaps.push_back(map);
-    bool hasData = false;
     while (tokenizer.next(token))
     {
         if (token == "D")
@@ -146,7 +180,8 @@ bool KeyParser::parse(const std::string& text, Type type, void* metadata)
         else
         {
             KeyMap::Key key;
-            key.key = token.c_str();
+            char name[272];
+            key.key = token;
             key.value = "";
             getKeyMap(getNumKeyMaps() - 1)->addKey(key);
         }

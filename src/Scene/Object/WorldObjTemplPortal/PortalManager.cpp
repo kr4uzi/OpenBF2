@@ -51,14 +51,15 @@ PortalManager::PortalManager()
  
  
 PortalManager::~PortalManager()
-/* RECON: different 33:15393 33:21395 33:24468 */ {
+{
      
      
      
     for (std::map<IObject*, PassingObjectData*>::iterator it = m_passingObjects.begin();
          it != m_passingObjects.end(); ++it)
     {
-        delete it->second;                           
+        if (it->second)
+            delete it->second;
     }
 
      
@@ -77,16 +78,30 @@ PortalManager::~PortalManager()
  
  
  
+void PortalManager::subscribeGlobalEvents(PortalEventType type, IPortalEventCallback* callback)
+{
+    m_globalCallbacks[type]->insert(callback);       
+}
+
+void PortalManager::unSubscribeGlobalEvents(PortalEventType type, IPortalEventCallback* callback)
+{
+    m_globalCallbacks[type]->erase(callback);        
+}
+
 void PortalManager::addRef()
 {
     ++m_refCount;
 }
 
+ 
+ 
 int PortalManager::getRef()
 {
     return m_refCount;
 }
 
+ 
+ 
 int PortalManager::release()
 {
     int remaining = m_refCount; --remaining; m_refCount = remaining;
@@ -104,20 +119,6 @@ void* PortalManager::queryInterface(unsigned int iid) const
     if (iid == IID_IPortalManager)
         return const_cast<PortalManager*>(this);
     return 0;
-}
-
- 
- 
-void PortalManager::subscribeGlobalEvents(PortalEventType type, IPortalEventCallback* callback)
-{
-    m_globalCallbacks[type]->insert(callback);       
-}
-
- 
- 
-void PortalManager::unSubscribeGlobalEvents(PortalEventType type, IPortalEventCallback* callback)
-{
-    m_globalCallbacks[type]->erase(callback);        
 }
 
  
@@ -198,9 +199,8 @@ void PortalManager::unRegisterPortalPassingObject(IObject* object)
         return;
 
     object->setComponent(IID_IPortalPassing, 0);
-    PassingObjectData* data = it->second;
-    data->portalPassing->release();
-    ::operator delete(data);
+    it->second->portalPassing->release();
+    delete it->second;
     m_passingObjects.erase(it);
 }
 
@@ -228,6 +228,15 @@ void PortalManager::unRegisterSectorObject(IObject* object)
     object->setComponent(IID_ISector, 0);
     sector->release();
     m_sectorObjects.erase(object);
+}
+
+ 
+void PortalManager::broadcastEvent(PortalEvent* event) const
+{
+    std::set<IPortalEventCallback*>* callbacks = m_globalCallbacks[event->getType()];
+    for (std::set<IPortalEventCallback*>::iterator it = callbacks->begin();
+         it != callbacks->end(); ++it)
+        (*it)->handleEvent(event);
 }
 
  
@@ -267,6 +276,7 @@ bool PortalManager::subscribeSectorEvents(PortalEventType type,
 }
 
  
+ 
 bool PortalManager::unSubscribeSectorEvents(PortalEventType type,
                                             IObject* object,
                                             IPortalEventCallback* callback)
@@ -276,16 +286,6 @@ bool PortalManager::unSubscribeSectorEvents(PortalEventType type,
         return false;
     sector->unSubscribeEvents(type, callback);
     return true;
-}
-
- 
- 
-void PortalManager::broadcastEvent(PortalEvent* event) const
-{
-    std::set<IPortalEventCallback*>* callbacks = m_globalCallbacks[event->getType()];
-    for (std::set<IPortalEventCallback*>::iterator it = callbacks->begin();
-         it != callbacks->end(); ++it)
-        (*it)->handleEvent(event);
 }
 
 namespace {
@@ -688,3 +688,4 @@ void PortalManager::update(float deltaTime)
 }  
 }  
 }  
+static int stub_end(int*) /* RECON: stub 33:3111 */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; stub_end(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_end(a); } return x+y+z; }

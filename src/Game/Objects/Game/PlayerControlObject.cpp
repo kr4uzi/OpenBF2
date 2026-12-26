@@ -570,7 +570,7 @@ int  PlayerControlObject::getDefaultTeam()           { return m_defaultTeam; }
  
  
 void PlayerControlObject::destroy(bool force)
-/* RECON: unverified 33:54274 */ {
+{
     reset();
     if (m_spawnGroupId != -1)
         static_cast<SpawnManager*>(spawnManager)->removeGroup(m_spawnGroupId);    
@@ -887,7 +887,7 @@ void PlayerControlObject::disableWeapons()
  
  
 void PlayerControlObject::onFirstGhost()
-/* RECON: unverified 33:55180 */ {
+{
     if (m_firstGhost == true)
     {
         m_firstGhost = false;
@@ -1297,16 +1297,14 @@ GroundContactSound::GroundContactSound(IObject* owner, float volume)
  
 void GroundContactSound::updateState()
 /* RECON: different 33:65821 */ {
-    if (m_state == 0)
+    switch (m_state)
     {
-        m_ticks = static_cast<int>(static_cast<unsigned int>(m_ticks) + 1u);
+    case 0:
+        ++m_ticks;
         if (m_ticks >= *pcoMinimumPlayingTicks)
             m_state = 1;
-        return;
-    }
-    if (m_state != 1)
-        return;
-
+        break;
+    case 1:
     if (m_controller.m_value > FLT_EPSILON && m_materialChanged)
     {
         m_materialChanged = false;
@@ -1315,27 +1313,14 @@ void GroundContactSound::updateState()
         SoundObjectTemplate* const soundTemplate = static_cast<SoundObjectTemplate*>(
             static_cast<MaterialManager*>(materialManager)->getSoundTemplate(static_cast<unsigned int>(m_otherMaterial),
                                              static_cast<unsigned int>(m_material), 0));
-        bool replace = !soundTemplate;
-        if (soundTemplate)
-        {
-             
-             
-#if defined(_WIN32)
-            ISoundTemplate* const wanted = static_cast<ISoundObjectTemplate*>(soundTemplate)->impl();
-            replace = m_sound->getTemplate() != wanted;
-#else
-            ISoundTemplate* const current = m_sound->getTemplate();
-            replace = current != soundTemplate->impl();
-#endif
-        }
-        if (replace)
+        if (!soundTemplate || m_sound->getTemplate() != soundTemplate->impl())
         {
             m_sound->stop();
             m_sound->release();
             if (soundTemplate)
             {
                 IObject* const owner = m_node.m_object;
-                ISoundTemplate* const impl = static_cast<ISoundObjectTemplate*>(soundTemplate)->impl();
+                ISoundTemplate* const impl = soundTemplate->impl();
                 m_sound = g_bfSound->createSound(impl, owner);
                 m_sound->setParent(&m_node);
                 m_sound->setVolumeEvaluator(0, &m_controller.m_value);
@@ -1353,6 +1338,8 @@ void GroundContactSound::updateState()
         m_sound->stop();
     else if (!m_sound->isPlaying())
         m_sound->play();  
+        break;
+    }
 }
 
  
@@ -1407,8 +1394,8 @@ void PlayerControlObject::updateAmbientSound()
     if (!m_ambientDamagedSoundFromTemplate)
         return;
 
-    IArmorGLComp* const armor = static_cast<IArmorGLComp*>(
-        object_detail::LayoutAccess::armorComponent(getRootParent(this)));
+    IArmorGLComp* armor =
+        reinterpret_cast<IArmorGLComp*>(getRootParent(this)->getArmorComponent());
     void* selected = m_ambientSoundFromTemplate;
     if (armor)
     {
@@ -1812,23 +1799,19 @@ void PlayerControlObject::enableHandleUpdate(bool enable)
  
 bool PlayerControlObject::isOccupied() const
 /* RECON: different 33:20246 */ {
-    if (m_entered)
-        return true;
-    IObject* occupying = getOccupingObject();
-    if (occupying)
+    if (!m_entered && pcoWeakTarget<IObject>(m_occupyingObject))
     {
         IPlayerControlObject* pco = 0;
-        for (IObject* o = occupying; o; o = o->getParent())
+        for (IObject* o = pcoWeakTarget<IObject>(m_occupyingObject); o; o = o->getParent())
         {
             pco = static_cast<IPlayerControlObject*>(o->queryInterface(IID_IPlayerControlObject));
             if (pco)
                 break;
         }
         if (pco)
-            pco->getOccupingPlayer();                                           
-        return m_entered;
+            pco->getOccupingPlayer();
     }
-    return false;
+    return m_entered;
 }
 
  
@@ -1887,7 +1870,7 @@ bool PlayerControlObject::vehicleIsUsed() const
  
  
 void PlayerControlObject::setTimeToLiveUnused(float timeToLive)
-/* RECON: unverified 33:56057 */ {
+{
     if (m_timeToLiveUnusedReset == -1.0f && !m_parent && gameLogic->isServer())
         objectManager->postMessage(this, static_cast<TemplateMessage>(29), 0.5f);    
     m_timeToLiveUnused = timeToLive;                                            
@@ -1902,13 +1885,12 @@ void PlayerControlObject::updateTeam()
     IObject* root = getRootParent(this);
     if (!root || root->getTemplate()->getClassID() != CID_PlayerControlObjectTemplate)
         return;
-    IPlayerControlObject* rootPco = static_cast<IPlayerControlObject*>(root->queryInterface(IID_IPlayerControlObject));
+    PlayerControlObject* rootPco = static_cast<PlayerControlObject*>(root);
      
      
     int team = m_defaultTeam;
     int occupants = 0;
-    std::map<int, IPlayerControlObject*>* pcos = rootPco->getPcos();
-    for (std::map<int, IPlayerControlObject*>::iterator it = pcos->begin(); it != pcos->end(); ++it)
+    for (std::map<int, IPlayerControlObject*>::iterator it = rootPco->getPcos()->begin(); it != rootPco->getPcos()->end(); ++it)
     {
         if (IPlayer* player = it->second->getOccupingPlayer())                  
         {
@@ -1921,7 +1903,7 @@ void PlayerControlObject::updateTeam()
     const PlayerControlObjectTemplate* t = static_cast<const PlayerControlObjectTemplate*>(m_template);
     if (!t->m_dontClearTeamOnExit || occupants > 0)                             
     {
-        for (std::map<int, IPlayerControlObject*>::iterator it = pcos->begin(); it != pcos->end(); ++it)
+        for (std::map<int, IPlayerControlObject*>::iterator it = rootPco->getPcos()->begin(); it != rootPco->getPcos()->end(); ++it)
             it->second->setTeam(team);                                          
     }
 }
@@ -2903,7 +2885,7 @@ void PlayerControlObject::onEnter(IObject*) {}
 void PlayerControlObject::onExit() {}
 
 void PlayerControlObject::setIsDucking(bool ducking)
-/* RECON: unverified 33:59277 */ {
+{
     if (m_isDucking == ducking)
         return;                                           
 
@@ -2951,7 +2933,7 @@ int PlayerControlObject::getTeam()
  
  
 void PlayerControlObject::setTeam(int team)
-/* RECON: different 33:39853 */ {
+{
     if (team != m_team)                                                         
     {
         m_team = team;
@@ -2959,8 +2941,9 @@ void PlayerControlObject::setTeam(int team)
         getChilds(this, objects, 0, 0);
         for (std::vector<IObject*>::iterator it = objects.begin(); it != objects.end(); ++it)
         {
-            if ((*it)->getTemplate()->getClassID() == CID_RemoteControlledObjectTemplate)    
-                static_cast<RemoteControlledObject*>(*it)->setTeam(team);        
+            IObject* obj = *it;
+            if (obj->getTemplate()->getClassID() == CID_RemoteControlledObjectTemplate)    
+                static_cast<RemoteControlledObject*>(obj)->setTeam(team);        
         }
     }
     if (m_spawnGroupId != -1)                                                   
@@ -3024,7 +3007,8 @@ void PlayerControlObject::snapWheel(IObject* object)
     ICollisionMesh* mesh = static_cast<ICollisionMesh*>(object_detail::LayoutAccess::collisionMesh(object));
     const float extent = std::fabs(static_cast<const Vec3*>(mesh->getVertexVector(1))->y);
     const Vec3& position = object->getAbsolutePosition();
-    Vec3 start(position.x, extent + position.y, position.z);
+    Vec3 start(position.x, position.y, position.z);
+    start.y += extent;
     const Vec3 down(0.0f, extent * -2.0f, 0.0f);
     RootObjectIgnorePredicator pred(0x100u, object);
     IObject* hitObject = 0;
@@ -3109,36 +3093,39 @@ ICameraObject* getCommanderCameraForPlayer(const IPlayer* player);
  
 
  
+static inline IPlayerControlObject* pcoFindParentPco(IObject* node)
+/* RECON: unverified */ {
+    for (; node; node = node->getParent())
+    {
+        IPlayerControlObject* pco = static_cast<IPlayerControlObject*>(
+                  node->queryInterface(IID_IPlayerControlObject));
+        if (pco)
+            return pco;
+    }
+    return 0;
+}
+
 void PlayerControlObject::setActiveCamera(int cameraId)
 /* RECON: different 33:20092 */ {
     IObject* occupant = pcoWeakTarget<IObject>(m_occupyingObject);  
 
-    if (!occupant && m_ownCameras.empty())
-    {
-         
-        Debug(DEBUGTYPE_6, "Game/Objects/Game/PlayerControlObject.cpp", 1377, __FILE__)
-            << "TBM: No camera!";
-        return;
-    }
-
     if (occupant && m_ownCameras.empty())
     {
-        IPlayerControlObject* pco = 0;
-        for (IObject* node = occupant; node; node = node->getParent())
-        {
-            pco = static_cast<IPlayerControlObject*>(
-                      node->queryInterface(IID_IPlayerControlObject));
-            if (pco)
-                break;
-        }
+        IPlayerControlObject* pco = pcoFindParentPco(pcoWeakTarget<IObject>(m_occupyingObject));
         pco->setActiveCamera(cameraId);                           
         return;
     }
 
-     
+    if (!occupant && m_ownCameras.empty())
+    {
+        Debug(DEBUGTYPE_6, "Game/Objects/Game/PlayerControlObject.cpp", 1377, "")
+            << "TBM: No camera!";
+        return;
+    }
+
     std::map<int, ICameraObject*>::iterator it = m_ownCameras.find(cameraId);
-    m_activeCamera = (it == m_ownCameras.end()) ? m_ownCameras.begin()->second    
-                                                : it->second;                     
+    m_activeCamera = (it != m_ownCameras.end()) ? it->second
+                                                : m_ownCameras.begin()->second;
 
     if (getOccupingPlayer())
         m_activeCamera->updateCameraView(true);                   
@@ -3146,6 +3133,18 @@ void PlayerControlObject::setActiveCamera(int cameraId)
 
  
  
+static inline IPlayerControlObject* findParentPlayerControlObject(IObject* object)
+/* RECON: unverified */ {
+    for (IObject* node = object; node; node = node->getParent())
+    {
+        IPlayerControlObject* pco = static_cast<IPlayerControlObject*>(
+            node->queryInterface(IID_IPlayerControlObject));
+        if (pco)
+            return pco;
+    }
+    return 0;
+}
+
 ICameraObject* PlayerControlObject::getActiveCamera()
 /* RECON: different 33:12099 */ {
     ICameraObject* camera = getCommanderCameraForPlayer(getOccupingPlayer());
@@ -3154,25 +3153,13 @@ ICameraObject* PlayerControlObject::getActiveCamera()
 
     IObject* occupant = pcoWeakTarget<IObject>(m_occupyingObject);  
 
-    if (occupant && m_ownCameras.empty())                         
+    if (occupant && m_ownCameras.empty())
     {
-        IPlayerControlObject* pco = 0;
-        for (IObject* node = occupant; node; node = node->getParent())    
-        {
-            pco = static_cast<IPlayerControlObject*>(
-                      node->queryInterface(IID_IPlayerControlObject));    
-            if (pco)
-                break;
-        }
-         
-         
-         
-        camera = pco->getActiveCamera();                          
+        ICameraObject* parentCamera = findParentPlayerControlObject(occupant)->getActiveCamera();
+        if (parentCamera)
+            return parentCamera;
     }
-
-    if (!camera)
-        return m_activeCamera;                                    
-    return camera;
+    return m_activeCamera;
 }
 
  
@@ -3209,15 +3196,15 @@ int PlayerControlObject::getVehicleMod(VehicleMod mod)
 /* RECON: missing 33:20940 dice::hfe::world::postInitCameras */
 /* RECON: missing 33:21088 _ZThn316_NK4dice3hfe5world19PlayerControlObject15getSprintFactorEv */
 /* RECON: missing 33:21584 _ZThn380_N4dice3hfe5world27PlayerControlObjectTemplate22getSeatAnimationSystemEv */
-/* RECON: missing 33:22076 _ZNSt10_List_baseIPN4dice3hfe5world20IPlayerControlObjectESaIS4_EE7__clearEv */
+/* RECON: missing 33:22076 std::_List_base::__clear */
 /* RECON: missing 33:22522 _ZThn380_NK4dice3hfe5world27PlayerControlObjectTemplate14getSoundFilterEv */
-/* RECON: missing 33:28390 _ZNSt4listIPN4dice3hfe5world20IPlayerControlObjectESaIS4_EE6insertESt14_List_iteratorIS4_RS4_PS4_ERKS4_ */
-/* RECON: missing 33:31858 _ZNSt8_Rb_treeIiSt4pairIKiPN4dice3hfe5world20IPlayerControlObjectEESt10_Select1stIS7_ESt4lessIiESaIS7_EE13insert_uniqueERKS7_ */
-/* RECON: missing 33:34651 _ZNSt8_Rb_treeIiSt4pairIKiPN4dice3hfe5world20IPlayerControlObjectEESt10_Select1stIS7_ESt4lessIiESaIS7_EE9_M_insertEPSt18_Rb_tree_node_baseSF_RKS7_ */
+/* RECON: missing 33:28390 std::list::insert */
+/* RECON: missing 33:31858 std::_Rb_tree::insert_unique */
+/* RECON: missing 33:34651 std::_Rb_tree::_M_insert */
 /* RECON: missing 33:36105 _ZThn380_NK4dice3hfe5world27PlayerControlObjectTemplate16getNeverDrawAs1pEv */
 /* RECON: missing 33:44562 _ZThn8_N4dice3hfe5world27PlayerControlObjectTemplate10makeScriptEPNS0_2io7IStreamE */
 /* RECON: missing 33:45338 dice::hfe::world::findPlayerControlObjects */
-/* RECON: missing 33:55953 _ZNSt8_Rb_treeIiSt4pairIKiPN4dice3hfe5world20IPlayerControlObjectEESt10_Select1stIS7_ESt4lessIiESaIS7_EE4findERS1_ */
+/* RECON: missing 33:55953 std::_Rb_tree::find */
 /* RECON: missing 33:56141 _ZThn380_N4dice3hfe5world27PlayerControlObjectTemplate15setSeatPositionERKNS0_4Vec3E */
 /* RECON: missing 33:58898 dice::hfe::world::findPlayerInputObjects */
 /* RECON: missing 33:59689 _ZThn380_N4dice3hfe5world27PlayerControlObjectTemplate15setSeatRotationERKNS0_4Vec3E */
@@ -3225,4 +3212,4 @@ int PlayerControlObject::getVehicleMod(VehicleMod mod)
 /* RECON: missing 33:61294 dice::hfe::world::IPlayerControlObject::allowEnterOtherVehicle */
 /* RECON: missing 33:61374 _ZThn380_NK4dice3hfe5world27PlayerControlObjectTemplate15getSeatRotationEv */
 /* RECON: missing 33:64732 _ZThn380_N4dice3hfe5world27PlayerControlObjectTemplate16setNeverDrawAs1pEb */
-/* RECON: missing 33:65122 _ZNSt4listIPN4dice3hfe5world20IPlayerControlObjectESaIS4_EE5eraseESt14_List_iteratorIS4_RS4_PS4_E */
+/* RECON: missing 33:65122 std::list::erase */

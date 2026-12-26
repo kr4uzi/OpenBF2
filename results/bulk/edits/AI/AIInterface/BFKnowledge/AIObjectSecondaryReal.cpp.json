@@ -3,6 +3,10 @@
     {
       "new": "    int refCount = m_refCount; --refCount; m_refCount = refCount;\n",
       "old": "    const int refCount = --m_refCount;\n"
+    },
+    {
+      "new": "#include <iostream>\n#include \"AIObjectSecondaryReal.h\"\n",
+      "old": "\n#include \"AIObjectSecondaryReal.h\"\n"
     }
   ],
   "version": 1

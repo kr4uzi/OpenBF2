@@ -1,4 +1,6 @@
 /* RECON: partial 33:493 */ #line 1 "Game/GameEvents/StringManagerEvent.cpp"
+#include <iostream>
+#line 1
 #include "StringManagerEvent.h"
 
 #include "../../Core/Ids.h"
@@ -25,7 +27,11 @@ StringManagerEvent::StringManagerEvent(const std::string& text, SayTarget target
                                      int recipient, bool flag5C, bool flag5D)
     : GameEvent(), m_target(target), m_recipient(recipient)
 /* RECON: different 33:19915 33:65101 */ {
-    m_length = static_cast<unsigned int>(std::min<std::size_t>(std::strlen(text.c_str()), 63));
+    char buffer[320];
+    unsigned int len = std::strlen(text.c_str());
+    if (len > 63)
+        len = 63;
+    m_length = len;
     std::strncpy(m_text, text.c_str(), m_length);
     m_text[m_length] = 0;
     m_flag5C = flag5C;
@@ -33,20 +39,14 @@ StringManagerEvent::StringManagerEvent(const std::string& text, SayTarget target
 }
 
  
-StringManagerEvent::~StringManagerEvent() /* RECON: different 33:37424 33:44174 */ {}
-
- 
-int StringManagerEvent::getType() const { return 0; }
-
- 
-void StringManagerEvent::executeClient() /* RECON: different 33:13917 */ {}
-
- 
 bool StringManagerEvent::deSerialize(io::BitStream* stream)
 /* RECON: different 33:47448 */ {
     int target = 0;
     stream->readBits(&target, 1);
-    m_target = target == 1 ? SayTargetTeam : SayTargetAll;
+    if (target == 1)
+        m_target = SayTargetTeam;
+    else
+        m_target = SayTargetAll;
     unsigned int length = 0;
     stream->readBits(&length, 6);
     m_length = length;
@@ -77,35 +77,26 @@ bool StringManagerEvent::deSerialize(io::BitStream* stream)
  
 bool StringManagerEvent::serialize(io::BitStream* stream)
 /* RECON: different 33:46509 */ {
+    io::BSPosition* cache = reinterpret_cast<io::BSPosition*>(&stream->m_dword3C);
     stream->m_byte38 = true;
-    stream->m_positionCache = stream->getBitPosition();
-    stream->m_rwSwitchCache = stream->m_readWriteSwitch;
+    cache->m_position = stream->getBitPosition();
+    cache->m_readWriteSwitch = stream->m_readWriteSwitch;
     stream->m_lengthCache = stream->m_highWaterBits;
-    int target = m_target == SayTargetTeam ? 1 : 0;
-    stream->writeBits(&target, 1);
-    unsigned int length = m_length;
-    stream->writeBits(&length, 6);
+    stream->writeBool(m_target == SayTargetTeam);
+    stream->writeUnsigned(m_length, 6);
     stream->writeBits(m_text, m_length * 8);
     const bool hasRecipient = m_recipient != -1;
-    int present = hasRecipient ? 1 : 0;
-    stream->writeBits(&present, 1);
-    if (hasRecipient) {
-        int recipient = m_recipient;
-        stream->writeBits(&recipient, 8);
-    }
-    int flag5C = m_flag5C ? 1 : 0;
-    stream->writeBits(&flag5C, 1);
-    int flag5D = m_flag5D ? 1 : 0;
-    stream->writeBits(&flag5D, 1);
+    stream->writeBool(hasRecipient);
+    if (hasRecipient)
+        stream->writeUnsigned(m_recipient, 8);
+    stream->writeBool(m_flag5C);
+    stream->writeBool(m_flag5D);
     if (!stream->m_error) {
         stream->m_byte38 = false;
         return true;
     }
     stream->clearError();
-    io::BSPosition saved;
-    saved.m_position = stream->m_positionCache;
-    saved.m_readWriteSwitch = stream->m_rwSwitchCache;
-    stream->setPosition(saved);
+    stream->setPosition(*cache);
     stream->m_byte38 = false;
     stream->clearError();
     stream->m_highWaterBits = stream->m_lengthCache;
@@ -152,5 +143,15 @@ bool StringManagerEvent::executeServer(int connectionId)
     return true;
 }
 
+ 
+void StringManagerEvent::executeClient() /* RECON: different 33:13917 */ {}
+
+ 
+StringManagerEvent::~StringManagerEvent() /* RECON: different 33:37424 33:44174 */ {}
+
+ 
+int StringManagerEvent::getType() const { return 0; }
+
 } }
+static int stub_end(int*) /* RECON: stub 33:498 */ { int a[40]; stub_end(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_end(a); } return x+y+z; }
 /* RECON: missing 33:37681 dice::hfe::io::BitStream::setPosition */

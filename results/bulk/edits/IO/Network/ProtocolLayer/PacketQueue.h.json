@@ -1,0 +1,9 @@
+{
+  "edits": [
+    {
+      "new": "    bool    insert(dice::hfe::io::Packet& packet);\n",
+      "old": "    bool    insert(const Packet& packet);\n"
+    }
+  ],
+  "version": 1
+}

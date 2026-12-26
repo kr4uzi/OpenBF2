@@ -113,7 +113,7 @@ class IAnimationSystemTemplateManager
 {
 public:
     IAnimationSystemTemplateManager();
-    virtual ~IAnimationSystemTemplateManager() {}                               
+    virtual ~IAnimationSystemTemplateManager();
     virtual void create(const std::string& path) = 0;                           
     virtual AnimationSystemTemplate* load(const std::string& name) = 0;         
     virtual int  release(IAnimationSystemTemplate* templ) = 0;                  
@@ -177,6 +177,7 @@ private:
 class IAnimationSystem
 {
 public:
+    IAnimationSystem();
     virtual ~IAnimationSystem() {}                                             
     virtual AnimationSystemTemplate* getTemplate() = 0;                        
     virtual void reset() = 0;                                                  

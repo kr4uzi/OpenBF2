@@ -15,7 +15,7 @@ class AwQuaternion;
 
 #if DEDICATED && !defined(_MSC_VER)
  
-typedef float VectorAngleScalar;
+typedef double VectorAngleScalar;
 #else
 typedef double VectorAngleScalar;
 #endif
@@ -25,6 +25,15 @@ class AwVector
 public:
     AwVector() : x(0.0), y(0.0), z(0.0) /* RECON: unverified */ {}
     AwVector(double xx, double yy, double zz) : x(xx), y(yy), z(zz) /* RECON: unverified */ {}
+    AwVector(const AwVector& other) : x(other.x), y(other.y), z(other.z) /* RECON: unverified */ {}
+
+    AwVector& operator=(const AwVector& other)
+    /* RECON: unverified */ {
+        x = other.x;
+        y = other.y;
+        z = other.z;
+        return *this;
+    }
 
     double& operator[](unsigned index) /* RECON: unverified */ { return (&x)[index]; }
     double operator[](unsigned index) const /* RECON: unverified */ { return (&x)[index]; }
@@ -61,6 +70,7 @@ public:
     double length() const /* RECON: unverified */ { return sqrt(norm()); }
 
     AwVector& normalize();
+    AwVector normal() const /* RECON: unverified */ { return AwVector(*this).normalize(); }
     AwVector rotateBy(const AwQuaternion& rotation) const;
     bool isParallel(const AwVector& rhs,
                     double tolerance = kDoubleEpsilon) const;

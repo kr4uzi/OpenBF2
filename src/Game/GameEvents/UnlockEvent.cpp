@@ -1,4 +1,6 @@
 /* RECON: partial 33:528 */ #line 1 "Game/GameEvents/UnlockEvent.cpp"
+#include <iostream>
+#line 1
 #include "UnlockEvent.h"
 
 #include "../Objects/IPlayer.h"                   

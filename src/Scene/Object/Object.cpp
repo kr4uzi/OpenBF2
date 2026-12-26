@@ -88,15 +88,14 @@ void setResponseCacheToDirty(IObject* object)
 }
 
 void setTransformationIsDirty(IObject* object)
-/* RECON: different 33:53485 */ {
+{
     if (!object)
         return;
 
-    const unsigned int oldFlags = object_detail::LayoutAccess::flags(object);
-    object_detail::LayoutAccess::flags(object) = oldFlags | 0x40200000u;
-    if ((oldFlags & 0x00080000u) == 0)
+    object_detail::LayoutAccess::flags(object) |= 0x40200000u;
+    if ((object_detail::LayoutAccess::flags(object) & 0x00080000u) == 0)
     {
-        object_detail::LayoutAccess::flags(object) = oldFlags | 0x50280000u;
+        object_detail::LayoutAccess::flags(object) |= 0x10080000u;
         for (IObject* child = object->getChild(); child;
              child = object_detail::LayoutAccess::sibling(child))
             setTransformationIsDirty(child);
@@ -105,7 +104,7 @@ void setTransformationIsDirty(IObject* object)
 
  
 void transformationWasUpdated(IObject* object)
-/* RECON: unverified 33:62594 */ {
+{
     setTransformationIsDirty(object);
     if (!object_detail::LayoutAccess::parent(object))
         objectManager->refreshGridObject(object);
@@ -201,7 +200,7 @@ void findAllChildren(IObject* object, std::vector<IObject*>& children)
 
  
 void setDisableFlagHasChanged(IObject* object, bool disabled)
-/* RECON: unverified 33:55545 */ {
+{
     if ((object_detail::LayoutAccess::flags(object) & 0x01000000u) != 0)
         objectManager->refreshGridObject(object);
     setBoundRadiusIsDirty(object);
@@ -360,11 +359,8 @@ float g_soldierRadius = 0.5f;
 bool _checkIfObjectIntersectsSoldier(IObject* object, IObject* soldier, bool extendToObjectHeight);
 
 bool checkIfObjectIntersectsSoldier(IObject* object, IObject* soldier, bool extendToObjectHeight)
-/* RECON: different 33:64186 */ {
-    if (!object)
-        return false;
-
-    for (;;)
+{
+    while (object)
     {
         IResponsePhysics* const response = static_cast<IResponsePhysics*>(
             object_detail::LayoutAccess::responsePhysics(object));               
@@ -373,9 +369,8 @@ bool checkIfObjectIntersectsSoldier(IObject* object, IObject* soldier, bool exte
         if (_checkIfObjectIntersectsSoldier(object, soldier, extendToObjectHeight))
             return true;
         object = getNextChild(response);
-        if (!object)
-            return false;
     }
+    return false;
 }
 
 bool _checkIfObjectIntersectsSoldier(IObject* object, IObject* soldier, bool extendToObjectHeight)
@@ -542,7 +537,7 @@ Object::~Object()
     ::operator delete(m_invertedAbsoluteTransformation);
 }
 void Object::init()
-/* RECON: unverified 33:59296 */ {
+{
     m_isObjectDestroyed = false;
     if (!m_template)
         return;
@@ -1783,17 +1778,34 @@ void Object::setNotInAI(bool notInAI)
  
 bool Object::getNotInAI() const { return m_notInAI; }
 
+struct ILightSourceGeometry
+{
+    virtual void slot00() = 0; virtual void slot01() = 0; virtual void slot02() = 0;
+    virtual void slot03() = 0; virtual void slot04() = 0; virtual void slot05() = 0;
+    virtual void slot06() = 0; virtual void slot07() = 0; virtual void slot08() = 0;
+    virtual void slot09() = 0; virtual void slot10() = 0; virtual void slot11() = 0;
+    virtual void slot12() = 0; virtual void slot13() = 0; virtual void slot14() = 0;
+    virtual void slot15() = 0; virtual void slot16() = 0; virtual void slot17() = 0;
+    virtual void slot18() = 0; virtual void slot19() = 0; virtual void slot20() = 0;
+    virtual void slot21() = 0; virtual void slot22() = 0; virtual void slot23() = 0;
+    virtual void slot24() = 0; virtual void slot25() = 0; virtual void slot26() = 0;
+    virtual void slot27() = 0; virtual void slot28() = 0; virtual void slot29() = 0;
+    virtual void slot30() = 0; virtual void slot31() = 0; virtual void slot32() = 0;
+    virtual void slot33() = 0; virtual void slot34() = 0; virtual void slot35() = 0;
+    virtual void slot36() = 0; virtual void slot37() = 0; virtual void slot38() = 0;
+    virtual void slot39() = 0; virtual void slot40() = 0; virtual void slot41() = 0;
+    virtual void slot42() = 0; virtual void slot43() = 0; virtual void slot44() = 0;
+    virtual void slot45() = 0; virtual void slot46() = 0; virtual void slot47() = 0;
+    virtual void slot48() = 0; virtual void slot49() = 0; virtual void slot50() = 0;
+    virtual void slot51() = 0; virtual void slot52() = 0; virtual void slot53() = 0;
+    virtual void slot54() = 0; virtual void slot55() = 0; virtual void slot56() = 0;
+    virtual void setLightSourceMask(int mask) = 0;
+};
+
 void Object::setLightSourceMask(int mask)
 /* RECON: different 33:38437 */ {
-    if (!m_geometry)
-        return;
-#if defined(_MSC_VER)
-    const unsigned int slot = 0xE0;
-    typedef void (BF2_OBJECT_VCALL *SetLightSourceMaskFn)(void*, int);
-    objectRawSlot<SetLightSourceMaskFn>(m_geometry, slot)(m_geometry, mask);
-#else
-    world::geometry_part::setLightSourceMask(m_geometry, mask);                   
-#endif
+    if (m_geometry)
+        static_cast<ILightSourceGeometry*>(m_geometry)->setLightSourceMask(mask);
 }
 
 int Object::getLightSourceMask() const

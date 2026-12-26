@@ -105,7 +105,7 @@ public:
     virtual int getAiCombatAreaLayer() const = 0;
     virtual void getAICombatArea(std::list<Vec2>& out) const = 0;
     virtual void damageSeverelyDamagedVehicles() = 0;
-    virtual int collideLineWithObjects(const Vec3& from, const Vec3& to, const std::vector<IAIObject*>& ignore, bool a, float b, bool c, bool& hit) = 0;
+    virtual bool collideLineWithObjects(const Vec3& from, const Vec3& to, const std::vector<IAIObject*>& ignore, bool a, float b, bool c, bool& hit) = 0;
 };
 
 class BFObjectEnvironment : public IAIObjectEnvironment
@@ -148,7 +148,7 @@ public:
     virtual int getAiCombatAreaLayer() const;
     virtual void getAICombatArea(std::list<Vec2>& out) const;
     virtual void damageSeverelyDamagedVehicles();
-    virtual int collideLineWithObjects(const Vec3& from, const Vec3& to, const std::vector<IAIObject*>& ignore, bool a, float b, bool c, bool& hit);
+    virtual bool collideLineWithObjects(const Vec3& from, const Vec3& to, const std::vector<IAIObject*>& ignore, bool a, float b, bool c, bool& hit);
 
 private:
     void createMeshFromObject(world::ICollisionMesh* collision, int lod, const Mat4& transform, Mesh& mesh) const;
@@ -164,7 +164,7 @@ private:
      
      
      
-      std::vector<world::IObject*> m_senseObjects;    
+      mutable std::vector<world::IObject*> m_senseObjects;    
       std::vector<int> m_activePlayerIds;             
       std::vector<CombatArea*> m_combatAreas;         
       unsigned char m_byte28;             

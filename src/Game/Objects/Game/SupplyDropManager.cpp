@@ -120,10 +120,10 @@ bool SupplyDropManager::spawnSupplyDrop(unsigned char team, const Vec2& where)
     return spawnSupplyDrop(team, position);
 }
 
-bool SupplyDropManager::spawnSupplyDrop(unsigned char team, const Vec3& where)
+bool SupplyDropManager::spawnSupplyDrop(const unsigned char team, const Vec3& where)
 /* RECON: different 33:35645 */ {
-    const std::string templateName("supply_crate");
-    IObjectTemplate* const objectTemplate = objectTemplateManager->getTemplate(templateName);
+    IObjectTemplate* const objectTemplate =
+        objectTemplateManager->getTemplate(std::string("supply_crate"));
     const Vec3 rotation( 0.0f, 0.0f, 0.0f );
 
     IObject* const crate =
@@ -135,7 +135,7 @@ bool SupplyDropManager::spawnSupplyDrop(unsigned char team, const Vec3& where)
     return true;
 }
 
-void SupplyDropManager::reportSupplyDrop(unsigned char team, const Vec3& where)
+void SupplyDropManager::reportSupplyDrop(const unsigned char team, const Vec3& where)
 /* RECON: different 33:22462 */ {
     IPlayer* const localHuman = playerManager->getLocalHumanPlayer();
     const std::list<IPlayer*>& players = playerManager->getPlayers(team);
@@ -175,22 +175,21 @@ bool SupplyDropManager::handleSuppliesLanding(IObject* supplyObject, IObject* co
         return true;
     }
 
+    const IObjectTemplate* chuteTemplate = 0;
+    IObject* chute = 0;
     std::vector<IObject*> children;
     getChilds(supplyObject, children, 0, 0);
 
-    IObject* chute = 0;
-    const IObjectTemplate* chuteTemplate = 0;
     for (std::vector<IObject*>::const_iterator it = children.begin(); it != children.end(); ++it)
     {
-        IObject* const candidate = *it;
-        const IObjectTemplate* const candidateTemplate =
-            candidate ? candidate->getTemplate() : 0;
-        if (candidateTemplate && candidateTemplate->getName() == "supply_parachute")
+        chute = *it;
+        if (chute)
         {
-            chute = candidate;
-            chuteTemplate = candidateTemplate;
-            break;
+            chuteTemplate = chute->getTemplate();
+            if (chuteTemplate && chuteTemplate->getName() == "supply_parachute")
+                break;
         }
+        chuteTemplate = 0;
     }
     if (!chute || !chuteTemplate)
         return false;
@@ -234,7 +233,7 @@ bool SupplyDropManager::disableChute(IObject*, IObject* chute)
 }
 
 bool SupplyDropManager::destroyCrate(IObject* crate)
-/* RECON: unverified 33:60660 */ {
+{
     if (!crate)
         return false;
     removeCrate(static_cast<int>(crate->getObjectId()));
@@ -242,7 +241,7 @@ bool SupplyDropManager::destroyCrate(IObject* crate)
 }
 
 bool SupplyDropManager::addCrate(int id)
-/* RECON: unverified 33:38428 */ {
+{
     if (m_dropTimers.find(id) != m_dropTimers.end())
         return false;
     const float now = static_cast<float>(g_system->getExactTime());
@@ -252,8 +251,7 @@ bool SupplyDropManager::addCrate(int id)
 
 bool SupplyDropManager::removeCrate(int id)
 /* RECON: different 33:39026 */ {
-    std::map<int, float>::iterator it;
-    it = m_dropTimers.find(id);
+    std::map<int, float>::iterator it = m_dropTimers.find(id);
     if (it == m_dropTimers.end())
         return false;
     m_dropTimers.erase(it);
@@ -261,29 +259,30 @@ bool SupplyDropManager::removeCrate(int id)
 }
 
 void SupplyDropManager::update()
-/* RECON: different 33:18628 */ {
+{
+    if (m_dropTimers.empty())
+        return;
+
     for (std::map<int, float>::iterator it = m_dropTimers.begin(); it != m_dropTimers.end();)
     {
-        std::map<int, float>::iterator current = it;
         IObject* const crate =
-            objectManager->getObjectFromGrid(static_cast<unsigned int>(current->first));
+            objectManager->getObjectFromGrid(static_cast<unsigned int>(it->first));
         if (!crate)
         {
-            ++it;
-            m_dropTimers.erase(current);
+            m_dropTimers.erase(it++);
             continue;
         }
 
-        const double elapsed = g_system->getExactTime() - static_cast<double>(current->second);
-        if (elapsed <= static_cast<double>(gameLogic->getSupplyDropNumSecsToLive()))
+        const double elapsed = g_system->getExactTime() - static_cast<double>(it->second);
+        if (elapsed > static_cast<double>(gameLogic->getSupplyDropNumSecsToLive()))
+        {
+            m_dropTimers.erase(it++);
+            destroyCrate(crate);
+        }
+        else
         {
             ++it;
-            continue;
         }
-
-        ++it;
-        m_dropTimers.erase(current);
-        destroyCrate(crate);                                  
     }
 }
 

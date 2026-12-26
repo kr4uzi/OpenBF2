@@ -3,6 +3,10 @@
     {
       "new": "    IPlanePolygon* const polygon = m_template->m_polygon;\n    return polygon->fromTransform(transformation);\n",
       "old": "    return m_template->m_polygon->fromTransform(transformation);                    \n"
+    },
+    {
+      "new": "#include <iostream>\n#include \"AIObjectCover.h\"\n",
+      "old": "\n#include \"AIObjectCover.h\"\n"
     }
   ],
   "version": 1

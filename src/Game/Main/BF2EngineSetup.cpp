@@ -1,7 +1,7 @@
 /* RECON: partial 33:1041 */ #line 1 "Game/Main/BF2EngineSetup.cpp"
  
  
-
+#include <iostream>
 #include "BF2EngineSetup.h"
 #include "Game.h"      
 #include "../../Core/PluginDll.h"
@@ -61,7 +61,7 @@ namespace hfe {
  
  
  
-static std::vector<IModule*> s_modules;          
+std::vector<IModule*> modules;
 
  
  
@@ -97,43 +97,43 @@ BF2EngineSetup::~BF2EngineSetup()
  
 bool BF2EngineSetup::initModules()
 /* RECON: different 33:56337 */ {
-    s_modules.push_back(new Module());                                   
-    s_modules.push_back(new ModuleBF2());                                
-    s_modules.push_back(new ModuleGame());                               
-    s_modules.push_back(new ModuleGameLogic());                          
-    s_modules.push_back(new MathModule());                               
-    s_modules.push_back(new io::ModuleIO());                             
-    s_modules.push_back(new io::FileModule());                           
+    modules.push_back(new Module());
+    modules.push_back(new ModuleBF2());
+    modules.push_back(new ModuleGame());
+    modules.push_back(new ModuleGameLogic());
+    modules.push_back(new MathModule());
+    modules.push_back(new io::ModuleIO());
+    modules.push_back(new io::FileModule());
 #if !DEDICATED
     if (!isDedicated())                                                  
     {
-        s_modules.push_back(new io::InputDX8Module());                   
+        modules.push_back(new io::InputDX8Module());
     }
 #endif
-    s_modules.push_back(new world::Module());                            
-    s_modules.push_back(new world::ObjectModule());                      
-    s_modules.push_back(new world::ObjTemplPortalModule());              
-    s_modules.push_back(new ModuleNetworkables());                       
-    s_modules.push_back(new world::ObjTemplBaseModule());                
-    s_modules.push_back(new tool::ModuleToolObject());                   
-    s_modules.push_back(new world::PhysicsModule());                     
-    s_modules.push_back(new animationTools::AnimModule());               
-    s_modules.push_back(new io::NetworkModule());                        
-    s_modules.push_back(new BfSoundModule());                            
-    s_modules.push_back(new world::BFMaterialSystemModule());            
-    s_modules.push_back(new world::ScoreSystemModule());                 
-    s_modules.push_back(new world::GameLogicObjTemplBaseModule());       
-    s_modules.push_back(new world::GameLogicObjTemplFxModule());         
-    s_modules.push_back(new world::GameLogicObjTemplVehicleModule());    
-    s_modules.push_back(new world::GameLogicObjTemplBFModule());         
-    s_modules.push_back(new world::GameLogicCompModule());               
-    s_modules.push_back(new SpawnSystemModule());                        
+    modules.push_back(new world::Module());
+    modules.push_back(new world::ObjectModule());
+    modules.push_back(new world::ObjTemplPortalModule());
+    modules.push_back(new ModuleNetworkables());
+    modules.push_back(new world::ObjTemplBaseModule());
+    modules.push_back(new tool::ModuleToolObject());
+    modules.push_back(new world::PhysicsModule());
+    modules.push_back(new animationTools::AnimModule());
+    modules.push_back(new io::NetworkModule());
+    modules.push_back(new BfSoundModule());
+    modules.push_back(new world::BFMaterialSystemModule());
+    modules.push_back(new world::ScoreSystemModule());
+    modules.push_back(new world::GameLogicObjTemplBaseModule());
+    modules.push_back(new world::GameLogicObjTemplFxModule());
+    modules.push_back(new world::GameLogicObjTemplVehicleModule());
+    modules.push_back(new world::GameLogicObjTemplBFModule());
+    modules.push_back(new world::GameLogicCompModule());
+    modules.push_back(new SpawnSystemModule());
 #if !DEDICATED && !(defined(BF2_IMAGE_EDITOR) && BF2_IMAGE_EDITOR)
     if (!isDedicated())                                                  
     {
-        s_modules.push_back(new world::HudCompModule());                 
-        s_modules.push_back(new hud::HudConsoleModule());                
-        s_modules.push_back(new hud::ProfileConsoleModule());            
+        modules.push_back(new world::HudCompModule());
+        modules.push_back(new hud::HudConsoleModule());
+        modules.push_back(new hud::ProfileConsoleModule());
     }
 #endif
 #if defined(BF2_IMAGE_EDITOR) && BF2_IMAGE_EDITOR
@@ -141,14 +141,14 @@ bool BF2EngineSetup::initModules()
      
     if (s_editorHud)
     {
-        s_modules.push_back(new world::HudCompModule());
-        s_modules.push_back(new hud::HudConsoleModule());
+        modules.push_back(new world::HudCompModule());
+        modules.push_back(new hud::HudConsoleModule());
     }
 #endif
      
      
-    for (size_t i = 0; i < s_modules.size(); ++i)
-        classManager->registerServer(s_modules[i]);
+    for (int i = 0; i < (int)modules.size(); ++i)
+        classManager->registerServer(modules[i]);
 
     classManager->setDefaultClass(IID_IMemoryPool, CID_MemoryPool);
 #if defined(BF2_IMAGE_EDITOR) && BF2_IMAGE_EDITOR
@@ -167,12 +167,12 @@ bool BF2EngineSetup::initModules()
 
      
      
-    for (size_t i = 0; i < s_modules.size(); ++i)
+    for (int i = 0; i < (int)modules.size(); ++i)
     {
-        if (!s_modules[i]->init())
+        if (!modules[i]->init())
         {
-            s_modules[i]->close();       
-            classManager->unregisterServer(s_modules[i]);
+            modules[i]->close();
+            classManager->unregisterServer(modules[i]);
         }
     }
 
@@ -202,7 +202,7 @@ bool BF2EngineSetup::initFileSystem()
 }
 
 bool BF2EngineSetup::initNetwork()
-/* RECON: unverified 33:63150 */ {
+{
     io::NetworkManager* nm = new io::NetworkManager();    
     io::networkManager = nm;                              
     if (!nm)
@@ -344,21 +344,21 @@ bool BF2EngineSetup::shutdownModules()
         s_lateModules[i] = 0;
     }
 
-    for (int i = (int)s_modules.size() - 1; i >= 0; --i)
+    for (int i = (int)modules.size() - 1; i >= 0; --i)
     {
-        if (!s_modules[i])
+        if (!modules[i])
             continue;
 
-        s_modules[i]->close();
-        s_modules[i]->release();
-        classManager->unregisterServer(s_modules[i]);
-        s_modules[i] = 0;
+        modules[i]->close();
+        modules[i]->release();
+        classManager->unregisterServer(modules[i]);
+        modules[i] = 0;
     }
 
      
      
      
-    s_modules.clear();
+    modules.clear();
 
     return true;
 }
@@ -367,7 +367,7 @@ bool BF2EngineSetup::shutdownModules()
  
  
 void BF2EngineSetup::shutdownNetwork()
-/* RECON: unverified 33:12076 */ {
+{
     io::shutdownSocketManager();
 
     if (io::networkManager)
@@ -381,5 +381,5 @@ void BF2EngineSetup::shutdownNetwork()
 }  
 }  
 static int stub_end(int*) /* RECON: stub 33:1051 */ { int a[40]; a[0] = 0; stub_end(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_end(a); } return x+y+z; }
-/* RECON: missing 33:22906 dice::hfe::SmartItf */
-/* RECON: missing 33:37606 dice::hfe::SmartItf */
+/* RECON: missing 33:22906 dice::hfe::SmartItf::create */
+/* RECON: missing 33:37606 dice::hfe::SmartItf::create */

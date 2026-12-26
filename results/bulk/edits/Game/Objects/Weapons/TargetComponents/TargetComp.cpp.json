@@ -27,6 +27,50 @@
     {
       "new": "    if (m_targetTemplate->getTargetSystem() == TSWireGuided && m_targetLock)\n        return 1;\n    return 0;\n",
       "old": "    if (m_targetTemplate->getTargetSystem() == TSWireGuided)\n        return m_targetLock ? 1u : 0u;\n    return 0;\n"
+    },
+    {
+      "new": "    : m_targetRefCount(1)\n    , m_targetPoint(0.0f, 0.0f, 0.0f)\n",
+      "old": "    : m_targetRefCount(1)\n    , m_targetPoint()\n"
+    },
+    {
+      "new": "    m_refCount = 1;\n}\n",
+      "old": "    m_refCount = 1;\n    m_targetPoint.x = 0.0f;\n    m_targetPoint.y = 0.0f;\n    m_targetPoint.z = 0.0f;\n}\n"
+    },
+    {
+      "new": "    if (iid == IID_IBase)\n        return const_cast<TargetComp*>(this);\n    if (iid == IID_IObjectComponent)\n        return const_cast<TargetComp*>(this);\n    if (iid == IID_IWeaponComp)\n        return const_cast<IWeaponTargetComp*>(static_cast<const IWeaponTargetComp*>(this));\n    if (iid == IID_IWeaponTargetComp)\n        return const_cast<IWeaponTargetComp*>(static_cast<const IWeaponTargetComp*>(this));\n    return 0;\n",
+      "old": "    TargetComp* const self = const_cast<TargetComp*>(this);\n    if (iid == IID_IBase || iid == IID_IObjectComponent)\n        return self;\n    if (iid == IID_IWeaponComp || iid == IID_IWeaponTargetComp)\n        return static_cast<IWeaponTargetComp*>(self);\n    return 0;\n"
+    },
+    {
+      "new": "    if (m_targetObject.get())\n        return static_cast<TargetObject*>(m_targetObject.get())->getTargetObjectId();\n    return 0;\n}\n",
+      "old": "    IObject* const target = getTargetObject();\n    return target ? static_cast<TargetObject*>(target)->getTargetObjectId() : 0;\n}\n"
+    },
+    {
+      "new": "    IObjectTemplate* const projectileTemplate = firearm()->getProjectileTemplate();\n    if (projectileTemplate)\n    {\n        SeekClosestTargetCompTemplate* const seek =\n            static_cast<SeekClosestTargetCompTemplate*>(\n                projectileTemplate->getComponentFromClassID(CID_SeekClosestTargetCompTemplate));\n        if (seek)\n            return static_cast<int>(seek->getTargetType());\n    }\n    return 0;\n}\n",
+      "old": "    IObjectTemplate* const projectileTemplate = firearm()->getProjectileTemplate();\n    if (!projectileTemplate)\n        return 0;\n    SeekClosestTargetCompTemplate* const seek =\n        static_cast<SeekClosestTargetCompTemplate*>(\n            projectileTemplate->getComponentFromClassID(CID_SeekClosestTargetCompTemplate));\n    return seek ? static_cast<int>(seek->getTargetType()) : 0;\n}\n"
+    },
+    {
+      "new": "    IObjectTemplate* const projectileTemplate = firearm()->getProjectileTemplate();\n    if (!projectileTemplate)\n        return m_targetTemplate->getMaxDistance();\n    SeekClosestTargetCompTemplate* const seek =\n        static_cast<SeekClosestTargetCompTemplate*>(\n            projectileTemplate->getComponentFromClassID(CID_SeekClosestTargetCompTemplate));\n    if (!seek)\n        return m_targetTemplate->getMaxDistance();\n    const float seekDistance = seek->getMaxTargetDistance();\n    const float authored = m_targetTemplate->getMaxDistance();\n    return authored > seekDistance ? seekDistance : authored;\n",
+      "old": "    const float authored = m_targetTemplate->getMaxDistance();\n    IObjectTemplate* const projectileTemplate = firearm()->getProjectileTemplate();\n    if (!projectileTemplate)\n        return authored;\n    SeekClosestTargetCompTemplate* const seek =\n        static_cast<SeekClosestTargetCompTemplate*>(\n            projectileTemplate->getComponentFromClassID(CID_SeekClosestTargetCompTemplate));\n    return seek ? std::min(authored, seek->getMaxTargetDistance()) : authored;\n"
+    },
+    {
+      "new": "    if (iid == IID_IBase)\n        return const_cast<TargetCompTemplate*>(this);\n    if (iid == IID_IObjectTemplateComponent)\n        return const_cast<TargetCompTemplate*>(this);\n    if (iid == IID_IWeaponCompTemplate)\n        return const_cast<TargetCompTemplate*>(this);\n    if (iid == io::IID_IConsoleSaveable)\n        return const_cast<io::IConsoleSaveable*>(static_cast<const io::IConsoleSaveable*>(this));\n    return 0;\n",
+      "old": "    TargetCompTemplate* const self = const_cast<TargetCompTemplate*>(this);\n    if (iid == IID_IBase || iid == IID_IObjectTemplateComponent || iid == IID_IWeaponCompTemplate)\n        return static_cast<IObjectTemplateComponent*>(self);\n    if (iid == io::IID_IConsoleSaveable)\n        return static_cast<io::IConsoleSaveable*>(self);\n    return 0;\n"
+    },
+    {
+      "new": "    const char* name;\n    switch (value)\n    {\n    case TSNone:        name = \"TSNone\";        break;\n    case TSHeatSeeking: name = \"TSHeatSeeking\"; break;\n    case TSLaserGuided: name = \"TSLaserGuided\"; break;\n    case TSWireGuided:  name = \"TSWireGuided\";  break;\n    case TSTVGuided:    name = \"TSTVGuided\";    break;\n    case TSParabellic:  name = \"TSParabellic\";  break;\n    default: return stream;\n    }\n    stream << name;\n    return stream;\n",
+      "old": "    switch (value)\n    {\n    case TSNone:        stream << \"TSNone\";        break;\n    case TSHeatSeeking: stream << \"TSHeatSeeking\"; break;\n    case TSLaserGuided: stream << \"TSLaserGuided\"; break;\n    case TSWireGuided:  stream << \"TSWireGuided\";  break;\n    case TSTVGuided:    stream << \"TSTVGuided\";    break;\n    case TSParabellic:  stream << \"TSParabellic\";  break;\n    default: break;\n    }\n    return stream;\n"
+    },
+    {
+      "new": "    , m_targetTemplate(objectTemplate)\n{\n}\n",
+      "old": "    , m_targetTemplate(objectTemplate)\n{\n    m_refCount = 1;\n}\n"
+    },
+    {
+      "new": "io::PlayerInputMap TargetComp::getTargetInput() const\n{\n    return io::PINone;\n}\n",
+      "old": "io::PlayerInputMap TargetComp::getTargetInput() const\n{\n    return m_targetTemplate->getTargetInput();\n}\n"
+    },
+    {
+      "new": "int TargetComp::getTargetType() const\n{\n    IObjectTemplate* const projectileTemplate = firearm()->getProjectileTemplate();\n    if (!projectileTemplate)\n        return 0;\n    SeekClosestTargetCompTemplate* const seek =\n        static_cast<SeekClosestTargetCompTemplate*>(\n            projectileTemplate->getComponentFromClassID(CID_SeekClosestTargetCompTemplate));\n    if (!seek)\n        return 0;\n    return static_cast<int>(seek->getTargetType());\n}\n",
+      "old": "int TargetComp::getTargetType() const\n{\n    IObjectTemplate* const projectileTemplate = firearm()->getProjectileTemplate();\n    if (projectileTemplate)\n    {\n        SeekClosestTargetCompTemplate* const seek =\n            static_cast<SeekClosestTargetCompTemplate*>(\n                projectileTemplate->getComponentFromClassID(CID_SeekClosestTargetCompTemplate));\n        if (seek)\n            return static_cast<int>(seek->getTargetType());\n    }\n    return 0;\n}\n"
     }
   ],
   "version": 1

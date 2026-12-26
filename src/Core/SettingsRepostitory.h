@@ -156,7 +156,7 @@ public:
 
 private:
      
-    int m_refCount;                                           
+    volatile int m_refCount;                                           
 
     VariableStorage<std::string, int>          m_int;         
     VariableStorage<std::string, float>        m_float;       
@@ -168,6 +168,21 @@ private:
 };
 
  
+template <>
+void VariableStorage<std::string, int>::erase(const std::string& key);
+
+template <>
+void VariableStorage<std::string, float>::erase(const std::string& key);
+
+template <>
+void VariableStorage<std::string, unsigned int>::erase(const std::string& key);
+
+template <>
+void VariableStorage<std::string, std::string>::erase(const std::string& key);
+
+template <>
+void VariableStorage<std::string, bool>::erase(const std::string& key);
+
 void initSettingsRepostitory();
 void shutdownSettingsRepostitory();
 

@@ -1,7 +1,7 @@
 /* RECON: partial 33:2158 */ #line 1 "Game/Objects/Networkables/DestroyableObjectNetworkable.cpp"
  
  
-
+#include <iostream>
 #include "Networkables.h"
 #include "../../../Physics/StateHistoryArithmetic.h"
 
@@ -103,10 +103,11 @@ DestroyableObjectNetworkable::~DestroyableObjectNetworkable()
 void  DestroyableObjectNetworkable::addRef() { ++m_refCount; }
 int   DestroyableObjectNetworkable::getRef() { return m_refCount; }
 int   DestroyableObjectNetworkable::release()
-/* RECON: different 33:14590 */ {
-    const bool last = (m_refCount == 1);
-    int r = m_refCount; --r; m_refCount = r;
-    if (last)
+{
+    int r = m_refCount;
+    --r;
+    m_refCount = r;
+    if (r == 0)
         delete this;
     return r;
 }
@@ -116,9 +117,7 @@ void* DestroyableObjectNetworkable::queryInterface(unsigned int iid) const
     DestroyableObjectNetworkable* self = const_cast<DestroyableObjectNetworkable*>(this);
     if (iid == IID_IBase || iid == io::IID_INetworkable)
         return static_cast<io::INetworkable*>(self);
-    if (iid == io::IID_INetworkableObject)
-        return static_cast<io::INetworkableObject*>(self);
-    return 0;
+    return iid == io::IID_INetworkableObject ? static_cast<io::INetworkableObject*>(self) : 0;
 }
 
  
@@ -321,14 +320,9 @@ void DestroyableObjectNetworkable::predict(float)
  
 io::UpdateInterval DestroyableObjectNetworkable::getAverageUpdateDeltaTime() const
 /* RECON: different 33:24406 */ {
-#if DEDICATED && !defined(_MSC_VER)
-    if (!m_count) return (0);
-    return state_history_arithmetic::interval(m_baselines[m_head].time,m_baselines[m_tail].time,static_cast<unsigned>(m_count));
-#else
     if (m_count == 0)
         return 0.0f;
     return (m_baselines[m_head].time - m_baselines[m_tail].time) / static_cast<float>(m_count);
-#endif
 }
 
  

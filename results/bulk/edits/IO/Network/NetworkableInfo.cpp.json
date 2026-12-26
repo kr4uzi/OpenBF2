@@ -11,6 +11,26 @@
     {
       "new": "{\n     \n    int remaining = m_refCount; --remaining; m_refCount = remaining;\n",
       "old": "{\n     \n    const int remaining = --m_refCount;\n"
+    },
+    {
+      "new": "    const INetworkableInfo* info = 0;\n    if (name.length() == 0)\n        return 0;\n\n    m_infoByName.get(name, info);\n\n    if (info != 0)\n        const_cast<INetworkableInfo*>(info)->m_isUsed = true;\n\n    return const_cast<INetworkableInfo*>(info);\n",
+      "old": "    if (name.length() == 0)\n        return 0;\n\n    const INetworkableInfo* info = 0;\n    m_infoByName.get(name, info);\n\n    INetworkableInfo* result = const_cast<INetworkableInfo*>(info);\n    if (result != 0)\n        result->m_isUsed = true;\n\n    return result;\n"
+    },
+    {
+      "new": "    std::map<int, INetworkableInfo*>::iterator i(0);\n    for (i = m_infoById.begin(); i != m_infoById.end(); ++i)\n    {\n",
+      "old": "    for (std::map<int, INetworkableInfo*>::iterator i = m_infoById.begin(); i != m_infoById.end(); ++i)\n    {\n"
+    },
+    {
+      "new": "    std::map<int, INetworkableInfo*>::iterator i(0);\n    for (i = m_infoById.begin(); i != m_infoById.end(); ++i)\n        m_networkableInfoList.push_back(i->second->getName());\n",
+      "old": "    for (std::map<int, INetworkableInfo*>::iterator i = m_infoById.begin(); i != m_infoById.end(); ++i)\n        m_networkableInfoList.push_back(i->second->getName());\n"
+    },
+    {
+      "new": "NetworkableInfoManager::NetworkableInfoManager()\n    : m_refCount(1),\n      m_networkInfoIdCounter(0),\n      m_activeNetworkableInfo(0)\n{\n    m_infoById.clear();\n",
+      "old": "NetworkableInfoManager::NetworkableInfoManager()\n{\n    m_refCount             = 1;      \n    m_networkInfoIdCounter = 0;      \n    m_activeNetworkableInfo = 0;     \n\n     \n    m_infoById.clear();\n"
+    },
+    {
+      "new": "    const INetworkableInfo* info = 0;\n    if (name.empty())\n        return 0;\n",
+      "old": "    const INetworkableInfo* info = 0;\n    if (name.length() == 0)\n        return 0;\n"
     }
   ],
   "version": 1

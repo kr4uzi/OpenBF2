@@ -22,7 +22,7 @@ public:
     UAVEvent(int team, Vec2 position, bool isScan);
 #endif
     UAVEvent() : m_positionX(0.0f), m_positionZ(0.0f), m_team(0), m_isScan(false) /* RECON: unverified */ {}
-    virtual ~UAVEvent() /* RECON: unverified */ {}
+    virtual ~UAVEvent() /* RECON: different 33:35870 33:52264 */ {}
 
     virtual int  getType() const;                             
     virtual void executeClient();                             

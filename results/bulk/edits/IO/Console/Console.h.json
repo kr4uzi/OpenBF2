@@ -23,6 +23,30 @@
     {
       "new": "      int              m_autoComplLength;\n      int              m_unknown15C;\n",
       "old": "      int              m_autoComplLength;\n"
+    },
+    {
+      "new": "      bool             m_useRelativePaths;\n      int              m_historyCursor;\n      std::string      m_workingPath;\n",
+      "old": "      bool             m_useRelativePaths;\n      std::string      m_workingPath;\n"
+    },
+    {
+      "new": "      int              m_access;                    \n",
+      "old": "      int              m_historyCursor;\n      int              m_access;                    \n"
+    },
+    {
+      "new": "      void           (*m_exitCallBack)(void*);\n      void*            m_exitCallBackData;\n      int              m_autoComplLength;\n      int              m_unknown15C;\n      int              m_autoComplPresses;\n",
+      "old": "      int              m_autoComplLength;\n      int              m_unknown15C;\n"
+    },
+    {
+      "new": "      bool             m_autoComplNoDot;\n      bool             m_echoErrors;\n      bool             m_echo;\n      bool             m_pendingExtendedKey;\n\n      std::string      m_currentScript;             \n      int              m_currentScriptLine;         \n",
+      "old": "      bool             m_autoComplNoDot;\n     \n     \n      int              m_autoComplPresses;\n\n     \n     \n      bool             m_pendingExtendedKey;\n      void           (*m_exitCallBack)(void*);\n      void*            m_exitCallBackData;\n      bool             m_echoErrors;\n      bool             m_echo;\n"
+    },
+    {
+      "new": "      int              m_depth;         \n\n",
+      "old": "      int              m_depth;         \n     \n      std::string      m_currentScript;             \n      int              m_currentScriptLine;         \n\n"
+    },
+    {
+      "new": "      int              m_unknown44C[4];\n      bool           (*m_handleCommandHook)(const char*, int);\n",
+      "old": "      bool           (*m_handleCommandHook)(const char*, int);\n"
     }
   ],
   "version": 1

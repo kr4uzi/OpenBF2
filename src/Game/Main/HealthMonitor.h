@@ -16,7 +16,7 @@ namespace dice { namespace hfe {
 template<class T> struct running_average
 {
     running_average(const std::string& name, unsigned int capacity)
-        : name(name), capacity(capacity), next(0), count(0), samples(capacity, T()) /* RECON: unverified */ {}
+        : name(name), capacity(capacity), next(0), count(0), samples(capacity) /* RECON: unverified */ {}
 
     void sample(T value)
     /* RECON: unverified */ {

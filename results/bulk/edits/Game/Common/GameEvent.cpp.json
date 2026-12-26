@@ -47,6 +47,10 @@
     {
       "new": "    m_eventCategory  = (int)category;\n    m_eventId        = eventId;\n    m_field4C        = f;\n    m_payloadBitSize = (unsigned char)payloadBitSize;\n    ConstructorHelper(category, eventId, isLocal, payload, payloadBitSize, f);\n",
       "old": "    m_eventCategory  = (int)category;\n    m_field4C        = f;\n    m_eventId        = eventId;\n    m_payloadBitSize = (unsigned char)payloadBitSize;\n    ConstructorHelper(category, eventId, isLocal, payload, payloadBitSize, f);\n"
+    },
+    {
+      "new": "#include <iostream>\n#include \"GameEvent.h\"\n",
+      "old": "\n#include \"GameEvent.h\"\n"
     }
   ],
   "version": 1

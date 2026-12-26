@@ -1,4 +1,6 @@
 /* RECON: partial 33:159 */ #line 1 "Game/GameEvents/BeginRoundEvent.cpp"
+#include <iostream>
+#line 1
 #include "BeginRoundEvent.h"
 
 #include "../../Core/Debug.h"                     
@@ -21,7 +23,7 @@ BeginRoundEvent::BeginRoundEvent(BeginRoundState state, unsigned int nextStateCh
     : GameEvent()
     , m_beginRoundState(static_cast<int>(state))                                  
     , m_nextStateChangeAtTick(nextStateChangeAtTick)                              
-/* RECON: unverified 33:28674 33:59907 */ {
+{
      
     if (executeLocally && world::playerManager->getLocalHumanPlayer())             
         executeClient();

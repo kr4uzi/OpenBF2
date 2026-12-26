@@ -92,7 +92,7 @@ void EndOfRoundInfo::clear()
     m_data = getEmptyString();
     m_delay = 0;
 }
-
+static int stub_6(int*) /* RECON: stub 33:16939 */ { int a[40]; a[0] = 0; a[1] = 0; stub_6(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_6(a); } return x+y+z; }
 const std::string& EndOfRoundInfo::getData() const
 {
     return m_data;
@@ -123,7 +123,7 @@ const void* EndOfRoundInfo::getNetBuffer()
 }
 
 unsigned int EndOfRoundInfo::getNetBufferSize()
-/* RECON: different 33:65483 */ {
+{
     if (m_dirty)
         updateNetBuffer();
     return static_cast<unsigned int>(m_netBuffer.size());

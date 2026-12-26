@@ -1,4 +1,6 @@
 /* RECON: partial 33:282 */ #line 1 "Game/GameEvents/FixPlayerTeamEvent.cpp"
+#include <iostream>
+#line 1
 #include "FixPlayerTeamEvent.h"
 
 #include "../Objects/IPlayer.h"                   
@@ -10,7 +12,9 @@ namespace hfe {
 
 namespace {
  
-const int GEFixPlayerTeam = 69;
+}
+int GEFixPlayerTeam = 69;
+namespace {
 }  
 
  
@@ -24,7 +28,7 @@ FixPlayerTeamEvent::FixPlayerTeamEvent(world::IPlayer* localPlayer, world::IPlay
     m_playerId = static_cast<unsigned char>(player->getId());
 }
 
-int  FixPlayerTeamEvent::getType() const /* RECON: different 33:20720 */ { return GEFixPlayerTeam; }
+int  FixPlayerTeamEvent::getType() const { return GEFixPlayerTeam; }
 void FixPlayerTeamEvent::logInfo(bool, int) {}
 
  

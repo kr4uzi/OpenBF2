@@ -123,6 +123,288 @@ public:
 };
 extern ConsoleObjects* mainConsoleObjects;
 namespace world {
+class IObjectTemplateComponent;
+IObjectTemplateComponent* getActiveTemplateComponent(unsigned int);
+extern const unsigned int IID_IHelpHudCompTemplate;
+extern const unsigned int IID_IPostProcessCompTemplate;
+extern const unsigned int IID_IStrategicObjectCompTemplate;
+extern const unsigned int IID_IVehicleHudCompTemplate;
+extern const unsigned int IID_IWarningHudCompTemplate;
+extern const unsigned int IID_IWeaponHudCompTemplate;
+class IHelpHudCompTemplate
+{
+public:
+    // unresolved virtual table: only the named slots are read from the original.
+    virtual void unresolvedSlot0();
+    virtual void unresolvedSlot1();
+    virtual void unresolvedSlot2();
+    virtual void unresolvedSlot3();
+    virtual void unresolvedSlot4();
+    virtual void unresolvedSlot5();
+    virtual void unresolvedSlot6();
+    virtual void unresolvedSlot7();
+    virtual void unresolvedSlot8();
+    virtual void unresolvedSlot9();
+    virtual void unresolvedSlot10();
+    virtual void unresolvedSlot11();
+    virtual void unresolvedSlot12();
+    virtual void unresolvedSlot13();
+    virtual void unresolvedSlot14();
+    virtual void unresolvedSlot15();
+    virtual void unresolvedSlot16();
+    virtual void unresolvedSlot17();
+    virtual void unresolvedSlot18();
+    virtual void unresolvedSlot19();
+    virtual void unresolvedSlot20();
+    virtual void unresolvedSlot21();
+    virtual void unresolvedSlot22();
+    virtual void unresolvedSlot23();
+    virtual void unresolvedSlot24();
+    virtual void unresolvedSlot25();
+    virtual void unresolvedSlot26();
+    virtual void unresolvedSlot27();
+    virtual void unresolvedSlot28();
+    virtual void unresolvedSlot29();
+    virtual void unresolvedSlot30();
+    virtual void unresolvedSlot31();
+    virtual void unresolvedSlot32();
+    virtual void unresolvedSlot33();
+    virtual void unresolvedSlot34();
+    virtual void unresolvedSlot35();
+    virtual void unresolvedSlot36();
+    virtual void unresolvedSlot37();
+    virtual void unresolvedSlot38();
+    virtual void setCloseToDistance(int);
+    virtual int getCloseToDistance();
+};
+class IPostProcessCompTemplate
+{
+public:
+    // unresolved virtual table: only the named slots are read from the original.
+    virtual void unresolvedSlot0();
+    virtual void unresolvedSlot1();
+    virtual void unresolvedSlot2();
+    virtual void unresolvedSlot3();
+    virtual void unresolvedSlot4();
+    virtual void unresolvedSlot5();
+    virtual void unresolvedSlot6();
+    virtual void unresolvedSlot7();
+    virtual void unresolvedSlot8();
+    virtual void unresolvedSlot9();
+    virtual void unresolvedSlot10();
+    virtual void setTvInterference(float);
+    virtual float getTvInterference();
+    virtual void setTvDistortionRoll(float);
+    virtual float getTvDistortionRoll();
+    virtual void setTvDistortionFreq(float);
+    virtual float getTvDistortionFreq();
+    virtual void setTvDistortionScale(float);
+    virtual float getTvDistortionScale();
+};
+class IStrategicObjectCompTemplate
+{
+public:
+    // unresolved virtual table: only the named slots are read from the original.
+    virtual void unresolvedSlot0();
+    virtual void unresolvedSlot1();
+    virtual void unresolvedSlot2();
+    virtual void unresolvedSlot3();
+    virtual void unresolvedSlot4();
+    virtual void unresolvedSlot5();
+    virtual void unresolvedSlot6();
+    virtual void unresolvedSlot7();
+    virtual void unresolvedSlot8();
+    virtual void unresolvedSlot9();
+    virtual void unresolvedSlot10();
+    virtual void unresolvedSlot11();
+    virtual void unresolvedSlot12();
+    virtual void unresolvedSlot13();
+    virtual void unresolvedSlot14();
+    virtual void unresolvedSlot15();
+    virtual void unresolvedSlot16();
+    virtual void unresolvedSlot17();
+    virtual void unresolvedSlot18();
+    virtual void setPart(int);
+    virtual int getPart();
+    virtual void set3dMapIcon(int);
+    virtual int get3dMapIcon() const;
+};
+class IVehicleHudCompTemplate
+{
+public:
+    // unresolved virtual table: only the named slots are read from the original.
+    virtual void unresolvedSlot0();
+    virtual void unresolvedSlot1();
+    virtual void unresolvedSlot2();
+    virtual void unresolvedSlot3();
+    virtual void unresolvedSlot4();
+    virtual void unresolvedSlot5();
+    virtual void unresolvedSlot6();
+    virtual void unresolvedSlot7();
+    virtual void unresolvedSlot8();
+    virtual void unresolvedSlot9();
+    virtual void unresolvedSlot10();
+    virtual void setGuiIndex(int);
+    virtual int getGuiIndex();
+    virtual void unresolvedSlot13();
+    virtual void unresolvedSlot14();
+    virtual void unresolvedSlot15();
+    virtual void unresolvedSlot16();
+    virtual void unresolvedSlot17();
+    virtual void unresolvedSlot18();
+    virtual void unresolvedSlot19();
+    virtual void unresolvedSlot20();
+    virtual void unresolvedSlot21();
+    virtual void unresolvedSlot22();
+    virtual void unresolvedSlot23();
+    virtual void unresolvedSlot24();
+    virtual void setShowCrossHair(bool);
+    virtual bool getShowCrossHair();
+    virtual void setUsePlayerIcon(bool);
+    virtual bool getUsePlayerIcon();
+    virtual void setDisableOnSprint(bool);
+    virtual bool getDisableOnSprint();
+    virtual void setUseChildHud(bool);
+    virtual bool getUseChildHud();
+    virtual void setStandardHelpEnabled(bool);
+    virtual bool getStandardHelpEnabled();
+    virtual void unresolvedSlot35();
+    virtual void unresolvedSlot36();
+    virtual void setHasTurretIcon(bool);
+    virtual bool getHasTurretIcon();
+    virtual void setShowInfo(bool);
+    virtual bool getShowInfo();
+    virtual void setIsCoDriver(bool);
+    virtual bool getIsCoDriver();
+    virtual void unresolvedSlot43();
+    virtual void unresolvedSlot44();
+    virtual void unresolvedSlot45();
+    virtual void unresolvedSlot46();
+    virtual void unresolvedSlot47();
+    virtual void unresolvedSlot48();
+    virtual void unresolvedSlot49();
+    virtual void setMiniMapIconSize(int);
+    virtual int getMiniMapIconSize();
+    virtual void unresolvedSlot52();
+    virtual void unresolvedSlot53();
+    virtual void unresolvedSlot54();
+    virtual void unresolvedSlot55();
+    virtual void setSpottedIconSize(int);
+    virtual int getSpottedIconSize();
+    virtual void setMaxClimbSpeed(int);
+    virtual int getMaxClimbSpeed();
+    virtual void unresolvedSlot60();
+    virtual void unresolvedSlot61();
+    virtual void setVehicleType(int);
+    virtual int getVehicleType();
+    virtual void setUseSelectionIcons(bool);
+    virtual bool getUseSelectionIcons();
+    virtual void setDisplaySelectionOnEnter(bool);
+    virtual bool getDisplaySelectionOnEnter();
+    virtual void setUseVehicleCommRose(bool);
+    virtual bool getUseVehicleCommRose();
+};
+class IWarningHudCompTemplate
+{
+public:
+    // unresolved virtual table: only the named slots are read from the original.
+    virtual void unresolvedSlot0();
+    virtual void unresolvedSlot1();
+    virtual void unresolvedSlot2();
+    virtual void unresolvedSlot3();
+    virtual void unresolvedSlot4();
+    virtual void unresolvedSlot5();
+    virtual void unresolvedSlot6();
+    virtual void unresolvedSlot7();
+    virtual void unresolvedSlot8();
+    virtual void unresolvedSlot9();
+    virtual void unresolvedSlot10();
+    virtual void setWarningType(int);
+    virtual int getWarningType();
+};
+class IWeaponHudCompTemplate
+{
+public:
+    // unresolved virtual table: only the named slots are read from the original.
+    virtual void unresolvedSlot0();
+    virtual void unresolvedSlot1();
+    virtual void unresolvedSlot2();
+    virtual void unresolvedSlot3();
+    virtual void unresolvedSlot4();
+    virtual void unresolvedSlot5();
+    virtual void unresolvedSlot6();
+    virtual void unresolvedSlot7();
+    virtual void unresolvedSlot8();
+    virtual void unresolvedSlot9();
+    virtual void unresolvedSlot10();
+    virtual void setGuiIndex(int);
+    virtual int getGuiIndex();
+    virtual void setAltGuiIndex(int);
+    virtual int getAltGuiIndex();
+    virtual void unresolvedSlot15();
+    virtual void unresolvedSlot16();
+    virtual void unresolvedSlot17();
+    virtual void unresolvedSlot18();
+    virtual void setEnableMouse(bool);
+    virtual bool getEnableMouse();
+    virtual void unresolvedSlot21();
+    virtual void unresolvedSlot22();
+    virtual void unresolvedSlot23();
+    virtual void unresolvedSlot24();
+    virtual void unresolvedSlot25();
+    virtual void unresolvedSlot26();
+    virtual void unresolvedSlot27();
+    virtual void unresolvedSlot28();
+    virtual void unresolvedSlot29();
+    virtual void unresolvedSlot30();
+    virtual void setCrosshairIconSize(int);
+    virtual int getCrosshairIconSize();
+    virtual void unresolvedSlot33();
+    virtual void unresolvedSlot34();
+    virtual void unresolvedSlot35();
+    virtual void unresolvedSlot36();
+    virtual void unresolvedSlot37();
+    virtual void unresolvedSlot38();
+    virtual void unresolvedSlot39();
+    virtual void unresolvedSlot40();
+    virtual void unresolvedSlot41();
+    virtual void unresolvedSlot42();
+    virtual void setHasFireRate(bool);
+    virtual bool getHasFireRate();
+    virtual void setHasMag(bool);
+    virtual bool getHasMag();
+    virtual void setHasRangeFinder(bool);
+    virtual bool getHasRangeFinder();
+    virtual void setSwitchGuiOnCamera(bool);
+    virtual bool getSwitchGuiOnCamera();
+    virtual void unresolvedSlot51();
+    virtual void unresolvedSlot52();
+    virtual void unresolvedSlot53();
+    virtual void setShowAmmo(bool);
+    virtual bool getShowAmmo();
+    virtual void setShowClips(bool);
+    virtual bool getShowClips();
+    virtual void setDeviationFactor(int);
+    virtual int getDeviationFactor();
+    virtual void setMaxVisualDeviation(int);
+    virtual int getMaxVisualDeviation();
+    virtual void setMinVisualDeviation(int);
+    virtual int getMinVisualDeviation();
+    virtual void setEnablePostProcessingOnGuiIndex(int);
+    virtual int getEnablePostProcessingOnGuiIndex();
+    virtual void unresolvedSlot66();
+    virtual void unresolvedSlot67();
+    virtual void unresolvedSlot68();
+    virtual void unresolvedSlot69();
+    virtual void unresolvedSlot70();
+    virtual void unresolvedSlot71();
+    virtual void setShowInfo(bool);
+    virtual bool getShowInfo();
+    virtual void setDisableOnSprint(bool);
+    virtual bool getDisableOnSprint();
+    virtual void setDisplaySelectOnActivation(bool);
+    virtual bool getDisplaySelectOnActivation();
+};
 
 
 namespace {
@@ -146,6 +428,24 @@ public:
         hudCompTemplList.push_back(this);
         m_argTypes[0] = "float";
         m_argNeedsConversion[0] = std::string(m_argTypes[0]) == "std::string" ? 0 : -1;
+    }
+    virtual bool isObjectActive() const { return getActiveTemplateComponent(IID_IPostProcessCompTemplate) != 0; }
+    virtual void* executeObjectMethod()
+    {
+        if (m_argCount == 0)
+        {
+            m_hasReturnValue = true;
+            m_returnValue = reinterpret_cast<IPostProcessCompTemplate*>(getActiveTemplateComponent(IID_IPostProcessCompTemplate))->getTvInterference();
+            return &m_returnValue;
+        }
+        if (m_argCount == 1)
+        {
+            const float argument = *reinterpret_cast<const float*>(m_args[0]);
+            m_hasReturnValue = false;
+            reinterpret_cast<IPostProcessCompTemplate*>(getActiveTemplateComponent(IID_IPostProcessCompTemplate))->setTvInterference(argument);
+            return 0;
+        }
+        return 0;
     }
 
     virtual std::string getReturnValueAsString() const
@@ -201,6 +501,24 @@ public:
         m_argTypes[0] = "float";
         m_argNeedsConversion[0] = std::string(m_argTypes[0]) == "std::string" ? 0 : -1;
     }
+    virtual bool isObjectActive() const { return getActiveTemplateComponent(IID_IPostProcessCompTemplate) != 0; }
+    virtual void* executeObjectMethod()
+    {
+        if (m_argCount == 0)
+        {
+            m_hasReturnValue = true;
+            m_returnValue = reinterpret_cast<IPostProcessCompTemplate*>(getActiveTemplateComponent(IID_IPostProcessCompTemplate))->getTvDistortionRoll();
+            return &m_returnValue;
+        }
+        if (m_argCount == 1)
+        {
+            const float argument = *reinterpret_cast<const float*>(m_args[0]);
+            m_hasReturnValue = false;
+            reinterpret_cast<IPostProcessCompTemplate*>(getActiveTemplateComponent(IID_IPostProcessCompTemplate))->setTvDistortionRoll(argument);
+            return 0;
+        }
+        return 0;
+    }
 
     virtual std::string getReturnValueAsString() const
     /* RECON: different 33:46899 */ {
@@ -254,6 +572,24 @@ public:
         hudCompTemplList.push_back(this);
         m_argTypes[0] = "float";
         m_argNeedsConversion[0] = std::string(m_argTypes[0]) == "std::string" ? 0 : -1;
+    }
+    virtual bool isObjectActive() const { return getActiveTemplateComponent(IID_IPostProcessCompTemplate) != 0; }
+    virtual void* executeObjectMethod()
+    {
+        if (m_argCount == 0)
+        {
+            m_hasReturnValue = true;
+            m_returnValue = reinterpret_cast<IPostProcessCompTemplate*>(getActiveTemplateComponent(IID_IPostProcessCompTemplate))->getTvDistortionFreq();
+            return &m_returnValue;
+        }
+        if (m_argCount == 1)
+        {
+            const float argument = *reinterpret_cast<const float*>(m_args[0]);
+            m_hasReturnValue = false;
+            reinterpret_cast<IPostProcessCompTemplate*>(getActiveTemplateComponent(IID_IPostProcessCompTemplate))->setTvDistortionFreq(argument);
+            return 0;
+        }
+        return 0;
     }
 
     virtual std::string getReturnValueAsString() const
@@ -309,6 +645,24 @@ public:
         m_argTypes[0] = "float";
         m_argNeedsConversion[0] = std::string(m_argTypes[0]) == "std::string" ? 0 : -1;
     }
+    virtual bool isObjectActive() const { return getActiveTemplateComponent(IID_IPostProcessCompTemplate) != 0; }
+    virtual void* executeObjectMethod()
+    {
+        if (m_argCount == 0)
+        {
+            m_hasReturnValue = true;
+            m_returnValue = reinterpret_cast<IPostProcessCompTemplate*>(getActiveTemplateComponent(IID_IPostProcessCompTemplate))->getTvDistortionScale();
+            return &m_returnValue;
+        }
+        if (m_argCount == 1)
+        {
+            const float argument = *reinterpret_cast<const float*>(m_args[0]);
+            m_hasReturnValue = false;
+            reinterpret_cast<IPostProcessCompTemplate*>(getActiveTemplateComponent(IID_IPostProcessCompTemplate))->setTvDistortionScale(argument);
+            return 0;
+        }
+        return 0;
+    }
 
     virtual std::string getReturnValueAsString() const
     {
@@ -362,6 +716,24 @@ public:
         hudCompTemplList.push_back(this);
         m_argTypes[0] = "int";
         m_argNeedsConversion[0] = std::string(m_argTypes[0]) == "std::string" ? 0 : -1;
+    }
+    virtual bool isObjectActive() const { return getActiveTemplateComponent(IID_IVehicleHudCompTemplate) != 0; }
+    virtual void* executeObjectMethod()
+    {
+        if (m_argCount == 0)
+        {
+            m_hasReturnValue = true;
+            m_returnValue = reinterpret_cast<IVehicleHudCompTemplate*>(getActiveTemplateComponent(IID_IVehicleHudCompTemplate))->getGuiIndex();
+            return &m_returnValue;
+        }
+        if (m_argCount == 1)
+        {
+            const int argument = *reinterpret_cast<const int*>(m_args[0]);
+            m_hasReturnValue = false;
+            reinterpret_cast<IVehicleHudCompTemplate*>(getActiveTemplateComponent(IID_IVehicleHudCompTemplate))->setGuiIndex(argument);
+            return 0;
+        }
+        return 0;
     }
 
     virtual std::string getReturnValueAsString() const
@@ -417,6 +789,24 @@ public:
         m_argTypes[0] = "bool";
         m_argNeedsConversion[0] = std::string(m_argTypes[0]) == "std::string" ? 0 : -1;
     }
+    virtual bool isObjectActive() const { return getActiveTemplateComponent(IID_IVehicleHudCompTemplate) != 0; }
+    virtual void* executeObjectMethod()
+    {
+        if (m_argCount == 0)
+        {
+            m_hasReturnValue = true;
+            m_returnValue = reinterpret_cast<IVehicleHudCompTemplate*>(getActiveTemplateComponent(IID_IVehicleHudCompTemplate))->getUsePlayerIcon();
+            return &m_returnValue;
+        }
+        if (m_argCount == 1)
+        {
+            const bool argument = *reinterpret_cast<const bool*>(m_args[0]);
+            m_hasReturnValue = false;
+            reinterpret_cast<IVehicleHudCompTemplate*>(getActiveTemplateComponent(IID_IVehicleHudCompTemplate))->setUsePlayerIcon(argument);
+            return 0;
+        }
+        return 0;
+    }
 
     virtual std::string getReturnValueAsString() const
     /* RECON: different 33:12795 */ {
@@ -470,6 +860,24 @@ public:
         hudCompTemplList.push_back(this);
         m_argTypes[0] = "bool";
         m_argNeedsConversion[0] = std::string(m_argTypes[0]) == "std::string" ? 0 : -1;
+    }
+    virtual bool isObjectActive() const { return getActiveTemplateComponent(IID_IVehicleHudCompTemplate) != 0; }
+    virtual void* executeObjectMethod()
+    {
+        if (m_argCount == 0)
+        {
+            m_hasReturnValue = true;
+            m_returnValue = reinterpret_cast<IVehicleHudCompTemplate*>(getActiveTemplateComponent(IID_IVehicleHudCompTemplate))->getUseChildHud();
+            return &m_returnValue;
+        }
+        if (m_argCount == 1)
+        {
+            const bool argument = *reinterpret_cast<const bool*>(m_args[0]);
+            m_hasReturnValue = false;
+            reinterpret_cast<IVehicleHudCompTemplate*>(getActiveTemplateComponent(IID_IVehicleHudCompTemplate))->setUseChildHud(argument);
+            return 0;
+        }
+        return 0;
     }
 
     virtual std::string getReturnValueAsString() const
@@ -525,6 +933,24 @@ public:
         m_argTypes[0] = "bool";
         m_argNeedsConversion[0] = std::string(m_argTypes[0]) == "std::string" ? 0 : -1;
     }
+    virtual bool isObjectActive() const { return getActiveTemplateComponent(IID_IVehicleHudCompTemplate) != 0; }
+    virtual void* executeObjectMethod()
+    {
+        if (m_argCount == 0)
+        {
+            m_hasReturnValue = true;
+            m_returnValue = reinterpret_cast<IVehicleHudCompTemplate*>(getActiveTemplateComponent(IID_IVehicleHudCompTemplate))->getStandardHelpEnabled();
+            return &m_returnValue;
+        }
+        if (m_argCount == 1)
+        {
+            const bool argument = *reinterpret_cast<const bool*>(m_args[0]);
+            m_hasReturnValue = false;
+            reinterpret_cast<IVehicleHudCompTemplate*>(getActiveTemplateComponent(IID_IVehicleHudCompTemplate))->setStandardHelpEnabled(argument);
+            return 0;
+        }
+        return 0;
+    }
 
     virtual std::string getReturnValueAsString() const
     {
@@ -578,6 +1004,24 @@ public:
         hudCompTemplList.push_back(this);
         m_argTypes[0] = "bool";
         m_argNeedsConversion[0] = std::string(m_argTypes[0]) == "std::string" ? 0 : -1;
+    }
+    virtual bool isObjectActive() const { return getActiveTemplateComponent(IID_IVehicleHudCompTemplate) != 0; }
+    virtual void* executeObjectMethod()
+    {
+        if (m_argCount == 0)
+        {
+            m_hasReturnValue = true;
+            m_returnValue = reinterpret_cast<IVehicleHudCompTemplate*>(getActiveTemplateComponent(IID_IVehicleHudCompTemplate))->getHasTurretIcon();
+            return &m_returnValue;
+        }
+        if (m_argCount == 1)
+        {
+            const bool argument = *reinterpret_cast<const bool*>(m_args[0]);
+            m_hasReturnValue = false;
+            reinterpret_cast<IVehicleHudCompTemplate*>(getActiveTemplateComponent(IID_IVehicleHudCompTemplate))->setHasTurretIcon(argument);
+            return 0;
+        }
+        return 0;
     }
 
     virtual std::string getReturnValueAsString() const
@@ -633,6 +1077,24 @@ public:
         m_argTypes[0] = "bool";
         m_argNeedsConversion[0] = std::string(m_argTypes[0]) == "std::string" ? 0 : -1;
     }
+    virtual bool isObjectActive() const { return getActiveTemplateComponent(IID_IVehicleHudCompTemplate) != 0; }
+    virtual void* executeObjectMethod()
+    {
+        if (m_argCount == 0)
+        {
+            m_hasReturnValue = true;
+            m_returnValue = reinterpret_cast<IVehicleHudCompTemplate*>(getActiveTemplateComponent(IID_IVehicleHudCompTemplate))->getShowCrossHair();
+            return &m_returnValue;
+        }
+        if (m_argCount == 1)
+        {
+            const bool argument = *reinterpret_cast<const bool*>(m_args[0]);
+            m_hasReturnValue = false;
+            reinterpret_cast<IVehicleHudCompTemplate*>(getActiveTemplateComponent(IID_IVehicleHudCompTemplate))->setShowCrossHair(argument);
+            return 0;
+        }
+        return 0;
+    }
 
     virtual std::string getReturnValueAsString() const
     {
@@ -686,6 +1148,24 @@ public:
         hudCompTemplList.push_back(this);
         m_argTypes[0] = "bool";
         m_argNeedsConversion[0] = std::string(m_argTypes[0]) == "std::string" ? 0 : -1;
+    }
+    virtual bool isObjectActive() const { return getActiveTemplateComponent(IID_IVehicleHudCompTemplate) != 0; }
+    virtual void* executeObjectMethod()
+    {
+        if (m_argCount == 0)
+        {
+            m_hasReturnValue = true;
+            m_returnValue = reinterpret_cast<IVehicleHudCompTemplate*>(getActiveTemplateComponent(IID_IVehicleHudCompTemplate))->getIsCoDriver();
+            return &m_returnValue;
+        }
+        if (m_argCount == 1)
+        {
+            const bool argument = *reinterpret_cast<const bool*>(m_args[0]);
+            m_hasReturnValue = false;
+            reinterpret_cast<IVehicleHudCompTemplate*>(getActiveTemplateComponent(IID_IVehicleHudCompTemplate))->setIsCoDriver(argument);
+            return 0;
+        }
+        return 0;
     }
 
     virtual std::string getReturnValueAsString() const
@@ -741,6 +1221,24 @@ public:
         m_argTypes[0] = "bool";
         m_argNeedsConversion[0] = std::string(m_argTypes[0]) == "std::string" ? 0 : -1;
     }
+    virtual bool isObjectActive() const { return getActiveTemplateComponent(IID_IVehicleHudCompTemplate) != 0; }
+    virtual void* executeObjectMethod()
+    {
+        if (m_argCount == 0)
+        {
+            m_hasReturnValue = true;
+            m_returnValue = reinterpret_cast<IVehicleHudCompTemplate*>(getActiveTemplateComponent(IID_IVehicleHudCompTemplate))->getShowInfo();
+            return &m_returnValue;
+        }
+        if (m_argCount == 1)
+        {
+            const bool argument = *reinterpret_cast<const bool*>(m_args[0]);
+            m_hasReturnValue = false;
+            reinterpret_cast<IVehicleHudCompTemplate*>(getActiveTemplateComponent(IID_IVehicleHudCompTemplate))->setShowInfo(argument);
+            return 0;
+        }
+        return 0;
+    }
 
     virtual std::string getReturnValueAsString() const
     {
@@ -794,6 +1292,24 @@ public:
         hudCompTemplList.push_back(this);
         m_argTypes[0] = "bool";
         m_argNeedsConversion[0] = std::string(m_argTypes[0]) == "std::string" ? 0 : -1;
+    }
+    virtual bool isObjectActive() const { return getActiveTemplateComponent(IID_IVehicleHudCompTemplate) != 0; }
+    virtual void* executeObjectMethod()
+    {
+        if (m_argCount == 0)
+        {
+            m_hasReturnValue = true;
+            m_returnValue = reinterpret_cast<IVehicleHudCompTemplate*>(getActiveTemplateComponent(IID_IVehicleHudCompTemplate))->getDisableOnSprint();
+            return &m_returnValue;
+        }
+        if (m_argCount == 1)
+        {
+            const bool argument = *reinterpret_cast<const bool*>(m_args[0]);
+            m_hasReturnValue = false;
+            reinterpret_cast<IVehicleHudCompTemplate*>(getActiveTemplateComponent(IID_IVehicleHudCompTemplate))->setDisableOnSprint(argument);
+            return 0;
+        }
+        return 0;
     }
 
     virtual std::string getReturnValueAsString() const
@@ -849,6 +1365,7 @@ public:
         m_argTypes[0] = "bool";
         m_argNeedsConversion[0] = std::string(m_argTypes[0]) == "std::string" ? 0 : -1;
     }
+    virtual bool isObjectActive() const { return getActiveTemplateComponent(IID_IVehicleHudCompTemplate) != 0; }
 
     virtual std::string getReturnValueAsString() const
     {
@@ -902,6 +1419,24 @@ public:
         hudCompTemplList.push_back(this);
         m_argTypes[0] = "int";
         m_argNeedsConversion[0] = std::string(m_argTypes[0]) == "std::string" ? 0 : -1;
+    }
+    virtual bool isObjectActive() const { return getActiveTemplateComponent(IID_IVehicleHudCompTemplate) != 0; }
+    virtual void* executeObjectMethod()
+    {
+        if (m_argCount == 0)
+        {
+            m_hasReturnValue = true;
+            m_returnValue = reinterpret_cast<IVehicleHudCompTemplate*>(getActiveTemplateComponent(IID_IVehicleHudCompTemplate))->getMiniMapIconSize();
+            return &m_returnValue;
+        }
+        if (m_argCount == 1)
+        {
+            const int argument = *reinterpret_cast<const int*>(m_args[0]);
+            m_hasReturnValue = false;
+            reinterpret_cast<IVehicleHudCompTemplate*>(getActiveTemplateComponent(IID_IVehicleHudCompTemplate))->setMiniMapIconSize(argument);
+            return 0;
+        }
+        return 0;
     }
 
     virtual std::string getReturnValueAsString() const
@@ -957,6 +1492,24 @@ public:
         m_argTypes[0] = "int";
         m_argNeedsConversion[0] = std::string(m_argTypes[0]) == "std::string" ? 0 : -1;
     }
+    virtual bool isObjectActive() const { return getActiveTemplateComponent(IID_IVehicleHudCompTemplate) != 0; }
+    virtual void* executeObjectMethod()
+    {
+        if (m_argCount == 0)
+        {
+            m_hasReturnValue = true;
+            m_returnValue = reinterpret_cast<IVehicleHudCompTemplate*>(getActiveTemplateComponent(IID_IVehicleHudCompTemplate))->getSpottedIconSize();
+            return &m_returnValue;
+        }
+        if (m_argCount == 1)
+        {
+            const int argument = *reinterpret_cast<const int*>(m_args[0]);
+            m_hasReturnValue = false;
+            reinterpret_cast<IVehicleHudCompTemplate*>(getActiveTemplateComponent(IID_IVehicleHudCompTemplate))->setSpottedIconSize(argument);
+            return 0;
+        }
+        return 0;
+    }
 
     virtual std::string getReturnValueAsString() const
     /* RECON: different 33:66408 */ {
@@ -1010,6 +1563,24 @@ public:
         hudCompTemplList.push_back(this);
         m_argTypes[0] = "int";
         m_argNeedsConversion[0] = std::string(m_argTypes[0]) == "std::string" ? 0 : -1;
+    }
+    virtual bool isObjectActive() const { return getActiveTemplateComponent(IID_IVehicleHudCompTemplate) != 0; }
+    virtual void* executeObjectMethod()
+    {
+        if (m_argCount == 0)
+        {
+            m_hasReturnValue = true;
+            m_returnValue = reinterpret_cast<IVehicleHudCompTemplate*>(getActiveTemplateComponent(IID_IVehicleHudCompTemplate))->getMaxClimbSpeed();
+            return &m_returnValue;
+        }
+        if (m_argCount == 1)
+        {
+            const int argument = *reinterpret_cast<const int*>(m_args[0]);
+            m_hasReturnValue = false;
+            reinterpret_cast<IVehicleHudCompTemplate*>(getActiveTemplateComponent(IID_IVehicleHudCompTemplate))->setMaxClimbSpeed(argument);
+            return 0;
+        }
+        return 0;
     }
 
     virtual std::string getReturnValueAsString() const
@@ -1065,6 +1636,24 @@ public:
         m_argTypes[0] = "int";
         m_argNeedsConversion[0] = std::string(m_argTypes[0]) == "std::string" ? 0 : -1;
     }
+    virtual bool isObjectActive() const { return getActiveTemplateComponent(IID_IVehicleHudCompTemplate) != 0; }
+    virtual void* executeObjectMethod()
+    {
+        if (m_argCount == 0)
+        {
+            m_hasReturnValue = true;
+            m_returnValue = reinterpret_cast<IVehicleHudCompTemplate*>(getActiveTemplateComponent(IID_IVehicleHudCompTemplate))->getVehicleType();
+            return &m_returnValue;
+        }
+        if (m_argCount == 1)
+        {
+            const int argument = *reinterpret_cast<const int*>(m_args[0]);
+            m_hasReturnValue = false;
+            reinterpret_cast<IVehicleHudCompTemplate*>(getActiveTemplateComponent(IID_IVehicleHudCompTemplate))->setVehicleType(argument);
+            return 0;
+        }
+        return 0;
+    }
 
     virtual std::string getReturnValueAsString() const
     /* RECON: different 33:41519 */ {
@@ -1118,6 +1707,24 @@ public:
         hudCompTemplList.push_back(this);
         m_argTypes[0] = "bool";
         m_argNeedsConversion[0] = std::string(m_argTypes[0]) == "std::string" ? 0 : -1;
+    }
+    virtual bool isObjectActive() const { return getActiveTemplateComponent(IID_IVehicleHudCompTemplate) != 0; }
+    virtual void* executeObjectMethod()
+    {
+        if (m_argCount == 0)
+        {
+            m_hasReturnValue = true;
+            m_returnValue = reinterpret_cast<IVehicleHudCompTemplate*>(getActiveTemplateComponent(IID_IVehicleHudCompTemplate))->getUseSelectionIcons();
+            return &m_returnValue;
+        }
+        if (m_argCount == 1)
+        {
+            const bool argument = *reinterpret_cast<const bool*>(m_args[0]);
+            m_hasReturnValue = false;
+            reinterpret_cast<IVehicleHudCompTemplate*>(getActiveTemplateComponent(IID_IVehicleHudCompTemplate))->setUseSelectionIcons(argument);
+            return 0;
+        }
+        return 0;
     }
 
     virtual std::string getReturnValueAsString() const
@@ -1173,6 +1780,24 @@ public:
         m_argTypes[0] = "bool";
         m_argNeedsConversion[0] = std::string(m_argTypes[0]) == "std::string" ? 0 : -1;
     }
+    virtual bool isObjectActive() const { return getActiveTemplateComponent(IID_IVehicleHudCompTemplate) != 0; }
+    virtual void* executeObjectMethod()
+    {
+        if (m_argCount == 0)
+        {
+            m_hasReturnValue = true;
+            m_returnValue = reinterpret_cast<IVehicleHudCompTemplate*>(getActiveTemplateComponent(IID_IVehicleHudCompTemplate))->getDisplaySelectionOnEnter();
+            return &m_returnValue;
+        }
+        if (m_argCount == 1)
+        {
+            const bool argument = *reinterpret_cast<const bool*>(m_args[0]);
+            m_hasReturnValue = false;
+            reinterpret_cast<IVehicleHudCompTemplate*>(getActiveTemplateComponent(IID_IVehicleHudCompTemplate))->setDisplaySelectionOnEnter(argument);
+            return 0;
+        }
+        return 0;
+    }
 
     virtual std::string getReturnValueAsString() const
     {
@@ -1226,6 +1851,24 @@ public:
         hudCompTemplList.push_back(this);
         m_argTypes[0] = "bool";
         m_argNeedsConversion[0] = std::string(m_argTypes[0]) == "std::string" ? 0 : -1;
+    }
+    virtual bool isObjectActive() const { return getActiveTemplateComponent(IID_IVehicleHudCompTemplate) != 0; }
+    virtual void* executeObjectMethod()
+    {
+        if (m_argCount == 0)
+        {
+            m_hasReturnValue = true;
+            m_returnValue = reinterpret_cast<IVehicleHudCompTemplate*>(getActiveTemplateComponent(IID_IVehicleHudCompTemplate))->getUseVehicleCommRose();
+            return &m_returnValue;
+        }
+        if (m_argCount == 1)
+        {
+            const bool argument = *reinterpret_cast<const bool*>(m_args[0]);
+            m_hasReturnValue = false;
+            reinterpret_cast<IVehicleHudCompTemplate*>(getActiveTemplateComponent(IID_IVehicleHudCompTemplate))->setUseVehicleCommRose(argument);
+            return 0;
+        }
+        return 0;
     }
 
     virtual std::string getReturnValueAsString() const
@@ -1281,6 +1924,24 @@ public:
         m_argTypes[0] = "int";
         m_argNeedsConversion[0] = std::string(m_argTypes[0]) == "std::string" ? 0 : -1;
     }
+    virtual bool isObjectActive() const { return getActiveTemplateComponent(IID_IWeaponHudCompTemplate) != 0; }
+    virtual void* executeObjectMethod()
+    {
+        if (m_argCount == 0)
+        {
+            m_hasReturnValue = true;
+            m_returnValue = reinterpret_cast<IWeaponHudCompTemplate*>(getActiveTemplateComponent(IID_IWeaponHudCompTemplate))->getGuiIndex();
+            return &m_returnValue;
+        }
+        if (m_argCount == 1)
+        {
+            const int argument = *reinterpret_cast<const int*>(m_args[0]);
+            m_hasReturnValue = false;
+            reinterpret_cast<IWeaponHudCompTemplate*>(getActiveTemplateComponent(IID_IWeaponHudCompTemplate))->setGuiIndex(argument);
+            return 0;
+        }
+        return 0;
+    }
 
     virtual std::string getReturnValueAsString() const
     /* RECON: different 33:48951 */ {
@@ -1334,6 +1995,24 @@ public:
         hudCompTemplList.push_back(this);
         m_argTypes[0] = "int";
         m_argNeedsConversion[0] = std::string(m_argTypes[0]) == "std::string" ? 0 : -1;
+    }
+    virtual bool isObjectActive() const { return getActiveTemplateComponent(IID_IWeaponHudCompTemplate) != 0; }
+    virtual void* executeObjectMethod()
+    {
+        if (m_argCount == 0)
+        {
+            m_hasReturnValue = true;
+            m_returnValue = reinterpret_cast<IWeaponHudCompTemplate*>(getActiveTemplateComponent(IID_IWeaponHudCompTemplate))->getAltGuiIndex();
+            return &m_returnValue;
+        }
+        if (m_argCount == 1)
+        {
+            const int argument = *reinterpret_cast<const int*>(m_args[0]);
+            m_hasReturnValue = false;
+            reinterpret_cast<IWeaponHudCompTemplate*>(getActiveTemplateComponent(IID_IWeaponHudCompTemplate))->setAltGuiIndex(argument);
+            return 0;
+        }
+        return 0;
     }
 
     virtual std::string getReturnValueAsString() const
@@ -1389,6 +2068,24 @@ public:
         m_argTypes[0] = "bool";
         m_argNeedsConversion[0] = std::string(m_argTypes[0]) == "std::string" ? 0 : -1;
     }
+    virtual bool isObjectActive() const { return getActiveTemplateComponent(IID_IWeaponHudCompTemplate) != 0; }
+    virtual void* executeObjectMethod()
+    {
+        if (m_argCount == 0)
+        {
+            m_hasReturnValue = true;
+            m_returnValue = reinterpret_cast<IWeaponHudCompTemplate*>(getActiveTemplateComponent(IID_IWeaponHudCompTemplate))->getEnableMouse();
+            return &m_returnValue;
+        }
+        if (m_argCount == 1)
+        {
+            const bool argument = *reinterpret_cast<const bool*>(m_args[0]);
+            m_hasReturnValue = false;
+            reinterpret_cast<IWeaponHudCompTemplate*>(getActiveTemplateComponent(IID_IWeaponHudCompTemplate))->setEnableMouse(argument);
+            return 0;
+        }
+        return 0;
+    }
 
     virtual std::string getReturnValueAsString() const
     /* RECON: different 33:18371 */ {
@@ -1442,6 +2139,24 @@ public:
         hudCompTemplList.push_back(this);
         m_argTypes[0] = "int";
         m_argNeedsConversion[0] = std::string(m_argTypes[0]) == "std::string" ? 0 : -1;
+    }
+    virtual bool isObjectActive() const { return getActiveTemplateComponent(IID_IWeaponHudCompTemplate) != 0; }
+    virtual void* executeObjectMethod()
+    {
+        if (m_argCount == 0)
+        {
+            m_hasReturnValue = true;
+            m_returnValue = reinterpret_cast<IWeaponHudCompTemplate*>(getActiveTemplateComponent(IID_IWeaponHudCompTemplate))->getCrosshairIconSize();
+            return &m_returnValue;
+        }
+        if (m_argCount == 1)
+        {
+            const int argument = *reinterpret_cast<const int*>(m_args[0]);
+            m_hasReturnValue = false;
+            reinterpret_cast<IWeaponHudCompTemplate*>(getActiveTemplateComponent(IID_IWeaponHudCompTemplate))->setCrosshairIconSize(argument);
+            return 0;
+        }
+        return 0;
     }
 
     virtual std::string getReturnValueAsString() const
@@ -1497,6 +2212,24 @@ public:
         m_argTypes[0] = "bool";
         m_argNeedsConversion[0] = std::string(m_argTypes[0]) == "std::string" ? 0 : -1;
     }
+    virtual bool isObjectActive() const { return getActiveTemplateComponent(IID_IWeaponHudCompTemplate) != 0; }
+    virtual void* executeObjectMethod()
+    {
+        if (m_argCount == 0)
+        {
+            m_hasReturnValue = true;
+            m_returnValue = reinterpret_cast<IWeaponHudCompTemplate*>(getActiveTemplateComponent(IID_IWeaponHudCompTemplate))->getHasMag();
+            return &m_returnValue;
+        }
+        if (m_argCount == 1)
+        {
+            const bool argument = *reinterpret_cast<const bool*>(m_args[0]);
+            m_hasReturnValue = false;
+            reinterpret_cast<IWeaponHudCompTemplate*>(getActiveTemplateComponent(IID_IWeaponHudCompTemplate))->setHasMag(argument);
+            return 0;
+        }
+        return 0;
+    }
 
     virtual std::string getReturnValueAsString() const
     /* RECON: different 33:43686 */ {
@@ -1550,6 +2283,24 @@ public:
         hudCompTemplList.push_back(this);
         m_argTypes[0] = "bool";
         m_argNeedsConversion[0] = std::string(m_argTypes[0]) == "std::string" ? 0 : -1;
+    }
+    virtual bool isObjectActive() const { return getActiveTemplateComponent(IID_IWeaponHudCompTemplate) != 0; }
+    virtual void* executeObjectMethod()
+    {
+        if (m_argCount == 0)
+        {
+            m_hasReturnValue = true;
+            m_returnValue = reinterpret_cast<IWeaponHudCompTemplate*>(getActiveTemplateComponent(IID_IWeaponHudCompTemplate))->getShowAmmo();
+            return &m_returnValue;
+        }
+        if (m_argCount == 1)
+        {
+            const bool argument = *reinterpret_cast<const bool*>(m_args[0]);
+            m_hasReturnValue = false;
+            reinterpret_cast<IWeaponHudCompTemplate*>(getActiveTemplateComponent(IID_IWeaponHudCompTemplate))->setShowAmmo(argument);
+            return 0;
+        }
+        return 0;
     }
 
     virtual std::string getReturnValueAsString() const
@@ -1605,6 +2356,24 @@ public:
         m_argTypes[0] = "bool";
         m_argNeedsConversion[0] = std::string(m_argTypes[0]) == "std::string" ? 0 : -1;
     }
+    virtual bool isObjectActive() const { return getActiveTemplateComponent(IID_IWeaponHudCompTemplate) != 0; }
+    virtual void* executeObjectMethod()
+    {
+        if (m_argCount == 0)
+        {
+            m_hasReturnValue = true;
+            m_returnValue = reinterpret_cast<IWeaponHudCompTemplate*>(getActiveTemplateComponent(IID_IWeaponHudCompTemplate))->getShowClips();
+            return &m_returnValue;
+        }
+        if (m_argCount == 1)
+        {
+            const bool argument = *reinterpret_cast<const bool*>(m_args[0]);
+            m_hasReturnValue = false;
+            reinterpret_cast<IWeaponHudCompTemplate*>(getActiveTemplateComponent(IID_IWeaponHudCompTemplate))->setShowClips(argument);
+            return 0;
+        }
+        return 0;
+    }
 
     virtual std::string getReturnValueAsString() const
     {
@@ -1658,6 +2427,24 @@ public:
         hudCompTemplList.push_back(this);
         m_argTypes[0] = "bool";
         m_argNeedsConversion[0] = std::string(m_argTypes[0]) == "std::string" ? 0 : -1;
+    }
+    virtual bool isObjectActive() const { return getActiveTemplateComponent(IID_IWeaponHudCompTemplate) != 0; }
+    virtual void* executeObjectMethod()
+    {
+        if (m_argCount == 0)
+        {
+            m_hasReturnValue = true;
+            m_returnValue = reinterpret_cast<IWeaponHudCompTemplate*>(getActiveTemplateComponent(IID_IWeaponHudCompTemplate))->getHasFireRate();
+            return &m_returnValue;
+        }
+        if (m_argCount == 1)
+        {
+            const bool argument = *reinterpret_cast<const bool*>(m_args[0]);
+            m_hasReturnValue = false;
+            reinterpret_cast<IWeaponHudCompTemplate*>(getActiveTemplateComponent(IID_IWeaponHudCompTemplate))->setHasFireRate(argument);
+            return 0;
+        }
+        return 0;
     }
 
     virtual std::string getReturnValueAsString() const
@@ -1713,6 +2500,24 @@ public:
         m_argTypes[0] = "bool";
         m_argNeedsConversion[0] = std::string(m_argTypes[0]) == "std::string" ? 0 : -1;
     }
+    virtual bool isObjectActive() const { return getActiveTemplateComponent(IID_IWeaponHudCompTemplate) != 0; }
+    virtual void* executeObjectMethod()
+    {
+        if (m_argCount == 0)
+        {
+            m_hasReturnValue = true;
+            m_returnValue = reinterpret_cast<IWeaponHudCompTemplate*>(getActiveTemplateComponent(IID_IWeaponHudCompTemplate))->getHasRangeFinder();
+            return &m_returnValue;
+        }
+        if (m_argCount == 1)
+        {
+            const bool argument = *reinterpret_cast<const bool*>(m_args[0]);
+            m_hasReturnValue = false;
+            reinterpret_cast<IWeaponHudCompTemplate*>(getActiveTemplateComponent(IID_IWeaponHudCompTemplate))->setHasRangeFinder(argument);
+            return 0;
+        }
+        return 0;
+    }
 
     virtual std::string getReturnValueAsString() const
     {
@@ -1766,6 +2571,24 @@ public:
         hudCompTemplList.push_back(this);
         m_argTypes[0] = "bool";
         m_argNeedsConversion[0] = std::string(m_argTypes[0]) == "std::string" ? 0 : -1;
+    }
+    virtual bool isObjectActive() const { return getActiveTemplateComponent(IID_IWeaponHudCompTemplate) != 0; }
+    virtual void* executeObjectMethod()
+    {
+        if (m_argCount == 0)
+        {
+            m_hasReturnValue = true;
+            m_returnValue = reinterpret_cast<IWeaponHudCompTemplate*>(getActiveTemplateComponent(IID_IWeaponHudCompTemplate))->getSwitchGuiOnCamera();
+            return &m_returnValue;
+        }
+        if (m_argCount == 1)
+        {
+            const bool argument = *reinterpret_cast<const bool*>(m_args[0]);
+            m_hasReturnValue = false;
+            reinterpret_cast<IWeaponHudCompTemplate*>(getActiveTemplateComponent(IID_IWeaponHudCompTemplate))->setSwitchGuiOnCamera(argument);
+            return 0;
+        }
+        return 0;
     }
 
     virtual std::string getReturnValueAsString() const
@@ -1821,6 +2644,24 @@ public:
         m_argTypes[0] = "bool";
         m_argNeedsConversion[0] = std::string(m_argTypes[0]) == "std::string" ? 0 : -1;
     }
+    virtual bool isObjectActive() const { return getActiveTemplateComponent(IID_IWeaponHudCompTemplate) != 0; }
+    virtual void* executeObjectMethod()
+    {
+        if (m_argCount == 0)
+        {
+            m_hasReturnValue = true;
+            m_returnValue = reinterpret_cast<IWeaponHudCompTemplate*>(getActiveTemplateComponent(IID_IWeaponHudCompTemplate))->getShowInfo();
+            return &m_returnValue;
+        }
+        if (m_argCount == 1)
+        {
+            const bool argument = *reinterpret_cast<const bool*>(m_args[0]);
+            m_hasReturnValue = false;
+            reinterpret_cast<IWeaponHudCompTemplate*>(getActiveTemplateComponent(IID_IWeaponHudCompTemplate))->setShowInfo(argument);
+            return 0;
+        }
+        return 0;
+    }
 
     virtual std::string getReturnValueAsString() const
     {
@@ -1874,6 +2715,24 @@ public:
         hudCompTemplList.push_back(this);
         m_argTypes[0] = "bool";
         m_argNeedsConversion[0] = std::string(m_argTypes[0]) == "std::string" ? 0 : -1;
+    }
+    virtual bool isObjectActive() const { return getActiveTemplateComponent(IID_IWeaponHudCompTemplate) != 0; }
+    virtual void* executeObjectMethod()
+    {
+        if (m_argCount == 0)
+        {
+            m_hasReturnValue = true;
+            m_returnValue = reinterpret_cast<IWeaponHudCompTemplate*>(getActiveTemplateComponent(IID_IWeaponHudCompTemplate))->getDisableOnSprint();
+            return &m_returnValue;
+        }
+        if (m_argCount == 1)
+        {
+            const bool argument = *reinterpret_cast<const bool*>(m_args[0]);
+            m_hasReturnValue = false;
+            reinterpret_cast<IWeaponHudCompTemplate*>(getActiveTemplateComponent(IID_IWeaponHudCompTemplate))->setDisableOnSprint(argument);
+            return 0;
+        }
+        return 0;
     }
 
     virtual std::string getReturnValueAsString() const
@@ -1929,6 +2788,24 @@ public:
         m_argTypes[0] = "bool";
         m_argNeedsConversion[0] = std::string(m_argTypes[0]) == "std::string" ? 0 : -1;
     }
+    virtual bool isObjectActive() const { return getActiveTemplateComponent(IID_IWeaponHudCompTemplate) != 0; }
+    virtual void* executeObjectMethod()
+    {
+        if (m_argCount == 0)
+        {
+            m_hasReturnValue = true;
+            m_returnValue = reinterpret_cast<IWeaponHudCompTemplate*>(getActiveTemplateComponent(IID_IWeaponHudCompTemplate))->getDisplaySelectOnActivation();
+            return &m_returnValue;
+        }
+        if (m_argCount == 1)
+        {
+            const bool argument = *reinterpret_cast<const bool*>(m_args[0]);
+            m_hasReturnValue = false;
+            reinterpret_cast<IWeaponHudCompTemplate*>(getActiveTemplateComponent(IID_IWeaponHudCompTemplate))->setDisplaySelectOnActivation(argument);
+            return 0;
+        }
+        return 0;
+    }
 
     virtual std::string getReturnValueAsString() const
     {
@@ -1982,6 +2859,24 @@ public:
         hudCompTemplList.push_back(this);
         m_argTypes[0] = "int";
         m_argNeedsConversion[0] = std::string(m_argTypes[0]) == "std::string" ? 0 : -1;
+    }
+    virtual bool isObjectActive() const { return getActiveTemplateComponent(IID_IWeaponHudCompTemplate) != 0; }
+    virtual void* executeObjectMethod()
+    {
+        if (m_argCount == 0)
+        {
+            m_hasReturnValue = true;
+            m_returnValue = reinterpret_cast<IWeaponHudCompTemplate*>(getActiveTemplateComponent(IID_IWeaponHudCompTemplate))->getDeviationFactor();
+            return &m_returnValue;
+        }
+        if (m_argCount == 1)
+        {
+            const int argument = *reinterpret_cast<const int*>(m_args[0]);
+            m_hasReturnValue = false;
+            reinterpret_cast<IWeaponHudCompTemplate*>(getActiveTemplateComponent(IID_IWeaponHudCompTemplate))->setDeviationFactor(argument);
+            return 0;
+        }
+        return 0;
     }
 
     virtual std::string getReturnValueAsString() const
@@ -2037,6 +2932,24 @@ public:
         m_argTypes[0] = "int";
         m_argNeedsConversion[0] = std::string(m_argTypes[0]) == "std::string" ? 0 : -1;
     }
+    virtual bool isObjectActive() const { return getActiveTemplateComponent(IID_IWeaponHudCompTemplate) != 0; }
+    virtual void* executeObjectMethod()
+    {
+        if (m_argCount == 0)
+        {
+            m_hasReturnValue = true;
+            m_returnValue = reinterpret_cast<IWeaponHudCompTemplate*>(getActiveTemplateComponent(IID_IWeaponHudCompTemplate))->getMaxVisualDeviation();
+            return &m_returnValue;
+        }
+        if (m_argCount == 1)
+        {
+            const int argument = *reinterpret_cast<const int*>(m_args[0]);
+            m_hasReturnValue = false;
+            reinterpret_cast<IWeaponHudCompTemplate*>(getActiveTemplateComponent(IID_IWeaponHudCompTemplate))->setMaxVisualDeviation(argument);
+            return 0;
+        }
+        return 0;
+    }
 
     virtual std::string getReturnValueAsString() const
     {
@@ -2090,6 +3003,24 @@ public:
         hudCompTemplList.push_back(this);
         m_argTypes[0] = "int";
         m_argNeedsConversion[0] = std::string(m_argTypes[0]) == "std::string" ? 0 : -1;
+    }
+    virtual bool isObjectActive() const { return getActiveTemplateComponent(IID_IWeaponHudCompTemplate) != 0; }
+    virtual void* executeObjectMethod()
+    {
+        if (m_argCount == 0)
+        {
+            m_hasReturnValue = true;
+            m_returnValue = reinterpret_cast<IWeaponHudCompTemplate*>(getActiveTemplateComponent(IID_IWeaponHudCompTemplate))->getMinVisualDeviation();
+            return &m_returnValue;
+        }
+        if (m_argCount == 1)
+        {
+            const int argument = *reinterpret_cast<const int*>(m_args[0]);
+            m_hasReturnValue = false;
+            reinterpret_cast<IWeaponHudCompTemplate*>(getActiveTemplateComponent(IID_IWeaponHudCompTemplate))->setMinVisualDeviation(argument);
+            return 0;
+        }
+        return 0;
     }
 
     virtual std::string getReturnValueAsString() const
@@ -2145,6 +3076,24 @@ public:
         m_argTypes[0] = "int";
         m_argNeedsConversion[0] = std::string(m_argTypes[0]) == "std::string" ? 0 : -1;
     }
+    virtual bool isObjectActive() const { return getActiveTemplateComponent(IID_IWeaponHudCompTemplate) != 0; }
+    virtual void* executeObjectMethod()
+    {
+        if (m_argCount == 0)
+        {
+            m_hasReturnValue = true;
+            m_returnValue = reinterpret_cast<IWeaponHudCompTemplate*>(getActiveTemplateComponent(IID_IWeaponHudCompTemplate))->getEnablePostProcessingOnGuiIndex();
+            return &m_returnValue;
+        }
+        if (m_argCount == 1)
+        {
+            const int argument = *reinterpret_cast<const int*>(m_args[0]);
+            m_hasReturnValue = false;
+            reinterpret_cast<IWeaponHudCompTemplate*>(getActiveTemplateComponent(IID_IWeaponHudCompTemplate))->setEnablePostProcessingOnGuiIndex(argument);
+            return 0;
+        }
+        return 0;
+    }
 
     virtual std::string getReturnValueAsString() const
     {
@@ -2198,6 +3147,24 @@ public:
         hudCompTemplList.push_back(this);
         m_argTypes[0] = "int";
         m_argNeedsConversion[0] = std::string(m_argTypes[0]) == "std::string" ? 0 : -1;
+    }
+    virtual bool isObjectActive() const { return getActiveTemplateComponent(IID_IWarningHudCompTemplate) != 0; }
+    virtual void* executeObjectMethod()
+    {
+        if (m_argCount == 0)
+        {
+            m_hasReturnValue = true;
+            m_returnValue = reinterpret_cast<IWarningHudCompTemplate*>(getActiveTemplateComponent(IID_IWarningHudCompTemplate))->getWarningType();
+            return &m_returnValue;
+        }
+        if (m_argCount == 1)
+        {
+            const int argument = *reinterpret_cast<const int*>(m_args[0]);
+            m_hasReturnValue = false;
+            reinterpret_cast<IWarningHudCompTemplate*>(getActiveTemplateComponent(IID_IWarningHudCompTemplate))->setWarningType(argument);
+            return 0;
+        }
+        return 0;
     }
 
     virtual std::string getReturnValueAsString() const
@@ -2253,6 +3220,24 @@ public:
         m_argTypes[0] = "int";
         m_argNeedsConversion[0] = std::string(m_argTypes[0]) == "std::string" ? 0 : -1;
     }
+    virtual bool isObjectActive() const { return getActiveTemplateComponent(IID_IHelpHudCompTemplate) != 0; }
+    virtual void* executeObjectMethod()
+    {
+        if (m_argCount == 0)
+        {
+            m_hasReturnValue = true;
+            m_returnValue = reinterpret_cast<IHelpHudCompTemplate*>(getActiveTemplateComponent(IID_IHelpHudCompTemplate))->getCloseToDistance();
+            return &m_returnValue;
+        }
+        if (m_argCount == 1)
+        {
+            const int argument = *reinterpret_cast<const int*>(m_args[0]);
+            m_hasReturnValue = false;
+            reinterpret_cast<IHelpHudCompTemplate*>(getActiveTemplateComponent(IID_IHelpHudCompTemplate))->setCloseToDistance(argument);
+            return 0;
+        }
+        return 0;
+    }
 
     virtual std::string getReturnValueAsString() const
     /* RECON: different 33:43132 */ {
@@ -2307,6 +3292,24 @@ public:
         m_argTypes[0] = "int";
         m_argNeedsConversion[0] = std::string(m_argTypes[0]) == "std::string" ? 0 : -1;
     }
+    virtual bool isObjectActive() const { return getActiveTemplateComponent(IID_IStrategicObjectCompTemplate) != 0; }
+    virtual void* executeObjectMethod()
+    {
+        if (m_argCount == 0)
+        {
+            m_hasReturnValue = true;
+            m_returnValue = reinterpret_cast<IStrategicObjectCompTemplate*>(getActiveTemplateComponent(IID_IStrategicObjectCompTemplate))->getPart();
+            return &m_returnValue;
+        }
+        if (m_argCount == 1)
+        {
+            const int argument = *reinterpret_cast<const int*>(m_args[0]);
+            m_hasReturnValue = false;
+            reinterpret_cast<IStrategicObjectCompTemplate*>(getActiveTemplateComponent(IID_IStrategicObjectCompTemplate))->setPart(argument);
+            return 0;
+        }
+        return 0;
+    }
 
     virtual std::string getReturnValueAsString() const
     /* RECON: different 33:19428 */ {
@@ -2360,6 +3363,24 @@ public:
         hudCompTemplList.push_back(this);
         m_argTypes[0] = "int";
         m_argNeedsConversion[0] = std::string(m_argTypes[0]) == "std::string" ? 0 : -1;
+    }
+    virtual bool isObjectActive() const { return getActiveTemplateComponent(IID_IStrategicObjectCompTemplate) != 0; }
+    virtual void* executeObjectMethod()
+    {
+        if (m_argCount == 0)
+        {
+            m_hasReturnValue = true;
+            m_returnValue = reinterpret_cast<IStrategicObjectCompTemplate*>(getActiveTemplateComponent(IID_IStrategicObjectCompTemplate))->get3dMapIcon();
+            return &m_returnValue;
+        }
+        if (m_argCount == 1)
+        {
+            const int argument = *reinterpret_cast<const int*>(m_args[0]);
+            m_hasReturnValue = false;
+            reinterpret_cast<IStrategicObjectCompTemplate*>(getActiveTemplateComponent(IID_IStrategicObjectCompTemplate))->set3dMapIcon(argument);
+            return 0;
+        }
+        return 0;
     }
 
     virtual std::string getReturnValueAsString() const
@@ -2424,16 +3445,13 @@ bool HudCompModule::init()
 /* RECON: missing 33:10443 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass114::~ConsoleClass114 */
 /* RECON: missing 33:10457 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass160::getObjectRange */
 /* RECON: missing 33:10462 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass72::setArgFromString */
-/* RECON: missing 33:10578 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass91::isObjectActive */
 /* RECON: missing 33:10622 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass90::~ConsoleClass90 */
-/* RECON: missing 33:10640 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass94::executeObjectMethod */
 /* RECON: missing 33:10737 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass89::objectHasRange */
 /* RECON: missing 33:11048 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass69::~ConsoleClass69 */
 /* RECON: missing 33:11197 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass70::checkObjectRange */
 /* RECON: missing 33:11199 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass158::executeObjectMethod */
 /* RECON: missing 33:11246 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass104::executeObjectMethod */
 /* RECON: missing 33:11498 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass153::checkObjectRange */
-/* RECON: missing 33:11637 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass157::isObjectActive */
 /* RECON: missing 33:11664 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass170::objectHasRange */
 /* RECON: missing 33:11833 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass143::getObjectRange */
 /* RECON: missing 33:12113 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass109::executeObjectMethod */
@@ -2448,20 +3466,14 @@ bool HudCompModule::init()
 /* RECON: missing 33:13412 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass112::setArgFromString */
 /* RECON: missing 33:13471 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass110::executeObjectMethod */
 /* RECON: missing 33:13575 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass110::isObjectActive */
-/* RECON: missing 33:13665 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass91::executeObjectMethod */
-/* RECON: missing 33:13720 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass63::isObjectActive */
 /* RECON: missing 33:13928 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass89::executeObjectMethod */
 /* RECON: missing 33:14498 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass154::objectHasRange */
 /* RECON: missing 33:14519 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass104::isObjectActive */
-/* RECON: missing 33:14533 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass141::isObjectActive */
 /* RECON: missing 33:14564 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass133::setArgFromString */
 /* RECON: missing 33:14577 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass147::isObjectActive */
-/* RECON: missing 33:14720 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass100::executeObjectMethod */
 /* RECON: missing 33:14887 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass136::~ConsoleClass136 */
 /* RECON: missing 33:15025 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass151::getObjectRange */
-/* RECON: missing 33:15099 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass80::executeObjectMethod */
 /* RECON: missing 33:15122 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass155::setArgFromString */
-/* RECON: missing 33:15203 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass78::isObjectActive */
 /* RECON: missing 33:15225 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass109::~ConsoleClass109 */
 /* RECON: missing 33:15232 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass156::checkObjectRange */
 /* RECON: missing 33:15239 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass129::isObjectActive */
@@ -2469,19 +3481,17 @@ bool HudCompModule::init()
 /* RECON: missing 33:15266 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass128::setArgFromString */
 /* RECON: missing 33:15272 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass166::isObjectActive */
 /* RECON: missing 33:15302 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass167::executeObjectMethod */
-/* RECON: missing 33:15314 dice::hfe::world::ClassFactory */
+/* RECON: missing 33:15314 dice::hfe::world::ClassFactory::create */
 /* RECON: missing 33:15329 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass97::~ConsoleClass97 */
 /* RECON: missing 33:15359 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass107::getObjectRangeAsString */
 /* RECON: missing 33:15379 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass158::setArgFromString */
 /* RECON: missing 33:15582 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass68::getObjectRangeAsString */
-/* RECON: missing 33:15629 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass127::isObjectActive */
 /* RECON: missing 33:15701 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass138::~ConsoleClass138 */
 /* RECON: missing 33:15768 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass97::getObjectRange */
 /* RECON: missing 33:15899 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass137::getObjectRangeAsString */
 /* RECON: missing 33:16192 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass158::~ConsoleClass158 */
 /* RECON: missing 33:16258 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass108::checkObjectRange */
 /* RECON: missing 33:16277 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass143::checkObjectRange */
-/* RECON: missing 33:16340 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass123::isObjectActive */
 /* RECON: missing 33:16398 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass82::executeObjectMethod */
 /* RECON: missing 33:16562 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass90::objectHasRange */
 /* RECON: missing 33:16679 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass144::getReturnValueAsString */
@@ -2498,9 +3508,6 @@ bool HudCompModule::init()
 /* RECON: missing 33:17611 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass158::getReturnValueAsString */
 /* RECON: missing 33:17646 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass111::checkObjectRange */
 /* RECON: missing 33:17747 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass97::setArgFromString */
-/* RECON: missing 33:17817 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass86::isObjectActive */
-/* RECON: missing 33:17833 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass63::executeObjectMethod */
-/* RECON: missing 33:17865 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass101::isObjectActive */
 /* RECON: missing 33:17958 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass143::getReturnValueAsString */
 /* RECON: missing 33:18189 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass155::objectHasRange */
 /* RECON: missing 33:18218 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass128::getObjectRange */
@@ -2512,13 +3519,10 @@ bool HudCompModule::init()
 /* RECON: missing 33:18679 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass70::objectHasRange */
 /* RECON: missing 33:18781 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass153::executeObjectMethod */
 /* RECON: missing 33:18823 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass151::getReturnValueAsString */
-/* RECON: missing 33:18924 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass95::executeObjectMethod */
 /* RECON: missing 33:18937 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass113::isObjectActive */
 /* RECON: missing 33:19049 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass107::~ConsoleClass107 */
-/* RECON: missing 33:19107 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass127::executeObjectMethod */
 /* RECON: missing 33:19141 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass92::getObjectRangeAsString */
 /* RECON: missing 33:19149 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass109::getReturnValueAsString */
-/* RECON: missing 33:19150 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass126::isObjectActive */
 /* RECON: missing 33:19204 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass138::objectHasRange */
 /* RECON: missing 33:19277 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass142::~ConsoleClass142 */
 /* RECON: missing 33:19378 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass82::objectHasRange */
@@ -2542,29 +3546,25 @@ bool HudCompModule::init()
 /* RECON: missing 33:20585 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass133::isObjectActive */
 /* RECON: missing 33:20736 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass132::executeObjectMethod */
 /* RECON: missing 33:20871 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass152::checkObjectRange */
-/* RECON: missing 33:20894 dice::hfe::world::ClassFactory */
+/* RECON: missing 33:20894 dice::hfe::world::ClassFactory::create */
 /* RECON: missing 33:20971 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass92::isObjectActive */
 /* RECON: missing 33:21106 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass67::checkObjectRange */
 /* RECON: missing 33:21132 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass142::getObjectRangeAsString */
 /* RECON: missing 33:21214 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass68::getReturnValueAsString */
-/* RECON: missing 33:21298 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass168::executeObjectMethod */
 /* RECON: missing 33:21344 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass71::executeObjectMethod */
 /* RECON: missing 33:21364 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass97::objectHasRange */
 /* RECON: missing 33:21503 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass170::setArgFromString */
 /* RECON: missing 33:21686 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass161::getObjectRange */
 /* RECON: missing 33:21710 dice::hfe::world::HudCompModule::release */
-/* RECON: missing 33:21803 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass77::executeObjectMethod */
 /* RECON: missing 33:21967 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass129::executeObjectMethod */
 /* RECON: missing 33:22229 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass153::~ConsoleClass153 */
 /* RECON: missing 33:22486 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass167::setArgFromString */
 /* RECON: missing 33:22665 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass97::isObjectActive */
-/* RECON: missing 33:22941 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass77::isObjectActive */
 /* RECON: missing 33:22959 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass148::getObjectRange */
-/* RECON: missing 33:22972 dice::hfe::world::ClassFactory */
+/* RECON: missing 33:22972 dice::hfe::world::ClassFactory::create */
 /* RECON: missing 33:23093 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass70::executeObjectMethod */
 /* RECON: missing 33:23337 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass167::getObjectRange */
 /* RECON: missing 33:23593 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass136::~ConsoleClass136 */
-/* RECON: missing 33:23756 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass87::isObjectActive */
 /* RECON: missing 33:23801 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass68::~ConsoleClass68 */
 /* RECON: missing 33:23996 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass102::setArgFromString */
 /* RECON: missing 33:24020 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass167::checkObjectRange */
@@ -2573,13 +3573,10 @@ bool HudCompModule::init()
 /* RECON: missing 33:24328 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass152::~ConsoleClass152 */
 /* RECON: missing 33:24459 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass149::checkObjectRange */
 /* RECON: missing 33:24857 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass106::getReturnValueAsString */
-/* RECON: missing 33:24925 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass100::isObjectActive */
-/* RECON: missing 33:24941 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass120::executeObjectMethod */
 /* RECON: missing 33:25079 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass70::~ConsoleClass70 */
 /* RECON: missing 33:25107 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass96::objectHasRange */
 /* RECON: missing 33:25132 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass130::getReturnValueAsString */
 /* RECON: missing 33:25181 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass104::getObjectRangeAsString */
-/* RECON: missing 33:25184 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass86::executeObjectMethod */
 /* RECON: missing 33:25312 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass113::checkObjectRange */
 /* RECON: missing 33:25348 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass149::getObjectRangeAsString */
 /* RECON: missing 33:25350 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass148::executeObjectMethod */
@@ -2593,27 +3590,20 @@ bool HudCompModule::init()
 /* RECON: missing 33:26344 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass71::~ConsoleClass71 */
 /* RECON: missing 33:26444 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass112::~ConsoleClass112 */
 /* RECON: missing 33:26562 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass112::getObjectRange */
-/* RECON: missing 33:26709 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass169::executeObjectMethod */
-/* RECON: missing 33:26785 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass117::executeObjectMethod */
 /* RECON: missing 33:26791 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass114::getReturnValueAsString */
 /* RECON: missing 33:26894 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass137::executeObjectMethod */
 /* RECON: missing 33:26975 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass133::objectHasRange */
 /* RECON: missing 33:27057 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass132::setArgFromString */
 /* RECON: missing 33:27107 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass84::~ConsoleClass84 */
-/* RECON: missing 33:27281 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass60::executeObjectMethod */
 /* RECON: missing 33:27335 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass69::objectHasRange */
 /* RECON: missing 33:27475 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass69::~ConsoleClass69 */
 /* RECON: missing 33:27658 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass130::getObjectRange */
 /* RECON: missing 33:27710 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass155::getObjectRange */
-/* RECON: missing 33:27726 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass115::isObjectActive */
 /* RECON: missing 33:27757 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass150::isObjectActive */
 /* RECON: missing 33:27829 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass89::checkObjectRange */
 /* RECON: missing 33:27918 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass148::setArgFromString */
 /* RECON: missing 33:27948 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass109::objectHasRange */
 /* RECON: missing 33:28126 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass144::getObjectRangeAsString */
-/* RECON: missing 33:28183 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass75::executeObjectMethod */
-/* RECON: missing 33:28201 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass121::isObjectActive */
-/* RECON: missing 33:28207 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass105::isObjectActive */
 /* RECON: missing 33:28242 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass106::objectHasRange */
 /* RECON: missing 33:28552 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass150::objectHasRange */
 /* RECON: missing 33:28580 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass81::executeObjectMethod */
@@ -2624,7 +3614,6 @@ bool HudCompModule::init()
 /* RECON: missing 33:29019 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass89::~ConsoleClass89 */
 /* RECON: missing 33:29036 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass71::getObjectRangeAsString */
 /* RECON: missing 33:29501 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass161::getReturnValueAsString */
-/* RECON: missing 33:29758 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass116::isObjectActive */
 /* RECON: missing 33:29900 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass136::checkObjectRange */
 /* RECON: missing 33:29909 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass112::~ConsoleClass112 */
 /* RECON: missing 33:30098 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass111::~ConsoleClass111 */
@@ -2640,12 +3629,10 @@ bool HudCompModule::init()
 /* RECON: missing 33:30759 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass137::~ConsoleClass137 */
 /* RECON: missing 33:30782 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass170::~ConsoleClass170 */
 /* RECON: missing 33:30920 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass153::isObjectActive */
-/* RECON: missing 33:31051 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass124::executeObjectMethod */
 /* RECON: missing 33:31071 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass148::~ConsoleClass148 */
 /* RECON: missing 33:31288 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass166::executeObjectMethod */
 /* RECON: missing 33:31346 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass97::checkObjectRange */
 /* RECON: missing 33:31368 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass72::~ConsoleClass72 */
-/* RECON: missing 33:31374 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass62::isObjectActive */
 /* RECON: missing 33:31400 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass97::getReturnValueAsString */
 /* RECON: missing 33:31439 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass128::checkObjectRange */
 /* RECON: missing 33:31616 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass154::getReturnValueAsString */
@@ -2655,15 +3642,11 @@ bool HudCompModule::init()
 /* RECON: missing 33:32167 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass151::executeObjectMethod */
 /* RECON: missing 33:32169 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass138::setArgFromString */
 /* RECON: missing 33:32173 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass159::isObjectActive */
-/* RECON: missing 33:32296 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass122::isObjectActive */
 /* RECON: missing 33:32311 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass106::~ConsoleClass106 */
 /* RECON: missing 33:32331 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass161::setArgFromString */
-/* RECON: missing 33:32344 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass66::executeObjectMethod */
 /* RECON: missing 33:32349 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass161::getObjectRangeAsString */
-/* RECON: missing 33:32605 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass118::isObjectActive */
 /* RECON: missing 33:32709 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass82::isObjectActive */
 /* RECON: missing 33:32735 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass160::setArgFromString */
-/* RECON: missing 33:32797 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass75::isObjectActive */
 /* RECON: missing 33:32910 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass84::executeObjectMethod */
 /* RECON: missing 33:33035 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass166::setArgFromString */
 /* RECON: missing 33:33422 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass166::~ConsoleClass166 */
@@ -2677,16 +3660,13 @@ bool HudCompModule::init()
 /* RECON: missing 33:34048 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass136::getObjectRangeAsString */
 /* RECON: missing 33:34075 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass151::~ConsoleClass151 */
 /* RECON: missing 33:34095 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass89::setArgFromString */
-/* RECON: missing 33:34124 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass76::executeObjectMethod */
 /* RECON: missing 33:34153 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass114::~ConsoleClass114 */
 /* RECON: missing 33:34180 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass102::checkObjectRange */
-/* RECON: missing 33:34298 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass117::isObjectActive */
 /* RECON: missing 33:34305 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass89::~ConsoleClass89 */
 /* RECON: missing 33:34545 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass71::objectHasRange */
 /* RECON: missing 33:34631 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass129::objectHasRange */
 /* RECON: missing 33:34750 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass106::checkObjectRange */
 /* RECON: missing 33:34759 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass153::~ConsoleClass153 */
-/* RECON: missing 33:34943 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass101::executeObjectMethod */
 /* RECON: missing 33:34966 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass165::~ConsoleClass165 */
 /* RECON: missing 33:35006 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass70::setArgFromString */
 /* RECON: missing 33:35016 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass131::executeObjectMethod */
@@ -2699,11 +3679,9 @@ bool HudCompModule::init()
 /* RECON: missing 33:35632 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass160::objectHasRange */
 /* RECON: missing 33:35695 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass147::objectHasRange */
 /* RECON: missing 33:35827 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass107::getObjectRange */
-/* RECON: missing 33:35866 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass66::isObjectActive */
 /* RECON: missing 33:35871 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass90::getObjectRange */
 /* RECON: missing 33:35892 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass133::getObjectRangeAsString */
 /* RECON: missing 33:35909 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass142::~ConsoleClass142 */
-/* RECON: missing 33:35919 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass121::executeObjectMethod */
 /* RECON: missing 33:35988 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass154::getObjectRange */
 /* RECON: missing 33:36058 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass148::objectHasRange */
 /* RECON: missing 33:36106 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass107::~ConsoleClass107 */
@@ -2712,7 +3690,6 @@ bool HudCompModule::init()
 /* RECON: missing 33:36639 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass82::getReturnValueAsString */
 /* RECON: missing 33:36649 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass88::~ConsoleClass88 */
 /* RECON: missing 33:36684 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass67::executeObjectMethod */
-/* RECON: missing 33:36754 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass125::isObjectActive */
 /* RECON: missing 33:36797 dice::hfe::world::HudCompModule::addRef */
 /* RECON: missing 33:36965 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass156::getObjectRange */
 /* RECON: missing 33:37031 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass111::setArgFromString */
@@ -2735,9 +3712,7 @@ bool HudCompModule::init()
 /* RECON: missing 33:38389 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass142::isObjectActive */
 /* RECON: missing 33:38562 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass96::getReturnValueAsString */
 /* RECON: missing 33:38694 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass108::executeObjectMethod */
-/* RECON: missing 33:38763 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass73::isObjectActive */
 /* RECON: missing 33:38936 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass131::checkObjectRange */
-/* RECON: missing 33:38965 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass76::isObjectActive */
 /* RECON: missing 33:39186 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass70::getReturnValueAsString */
 /* RECON: missing 33:39208 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass106::isObjectActive */
 /* RECON: missing 33:39448 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass110::getObjectRangeAsString */
@@ -2765,21 +3740,17 @@ bool HudCompModule::init()
 /* RECON: missing 33:41600 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass143::executeObjectMethod */
 /* RECON: missing 33:41651 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass88::checkObjectRange */
 /* RECON: missing 33:41752 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass151::getObjectRangeAsString */
-/* RECON: missing 33:41825 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass123::executeObjectMethod */
 /* RECON: missing 33:41848 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass82::getObjectRangeAsString */
-/* RECON: missing 33:41857 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass124::isObjectActive */
 /* RECON: missing 33:41890 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass92::checkObjectRange */
 /* RECON: missing 33:42286 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass108::getObjectRangeAsString */
 /* RECON: missing 33:42291 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass85::getReturnValueAsString */
 /* RECON: missing 33:42311 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass142::objectHasRange */
 /* RECON: missing 33:42475 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass133::~ConsoleClass133 */
-/* RECON: missing 33:42501 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass93::executeObjectMethod */
 /* RECON: missing 33:42551 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass161::isObjectActive */
 /* RECON: missing 33:42611 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass159::getObjectRangeAsString */
 /* RECON: missing 33:42917 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass156::~ConsoleClass156 */
 /* RECON: missing 33:42931 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass161::~ConsoleClass161 */
 /* RECON: missing 33:43267 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass131::setArgFromString */
-/* RECON: missing 33:43337 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass126::executeObjectMethod */
 /* RECON: missing 33:43342 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass112::isObjectActive */
 /* RECON: missing 33:43372 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass138::executeObjectMethod */
 /* RECON: missing 33:43517 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass132::isObjectActive */
@@ -2789,20 +3760,17 @@ bool HudCompModule::init()
 /* RECON: missing 33:44015 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass131::getReturnValueAsString */
 /* RECON: missing 33:44160 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass161::objectHasRange */
 /* RECON: missing 33:44423 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass67::objectHasRange */
-/* RECON: missing 33:44694 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass105::executeObjectMethod */
 /* RECON: missing 33:44710 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass90::getObjectRangeAsString */
 /* RECON: missing 33:44716 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass85::executeObjectMethod */
 /* RECON: missing 33:44776 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass90::setArgFromString */
 /* RECON: missing 33:44805 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass153::getObjectRange */
 /* RECON: missing 33:44837 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass138::getObjectRange */
 /* RECON: missing 33:44913 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass159::~ConsoleClass159 */
-/* RECON: missing 33:44919 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass80::isObjectActive */
 /* RECON: missing 33:45047 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass153::getReturnValueAsString */
 /* RECON: missing 33:45120 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass170::checkObjectRange */
 /* RECON: missing 33:45271 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass160::checkObjectRange */
 /* RECON: missing 33:45384 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass170::getObjectRangeAsString */
 /* RECON: missing 33:45496 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass152::executeObjectMethod */
-/* RECON: missing 33:45517 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass83::isObjectActive */
 /* RECON: missing 33:45526 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass102::~ConsoleClass102 */
 /* RECON: missing 33:45771 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass102::getObjectRange */
 /* RECON: missing 33:45791 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass144::checkObjectRange */
@@ -2824,7 +3792,6 @@ bool HudCompModule::init()
 /* RECON: missing 33:46855 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass108::setArgFromString */
 /* RECON: missing 33:46906 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass67::isObjectActive */
 /* RECON: missing 33:46920 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass159::~ConsoleClass159 */
-/* RECON: missing 33:47078 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass119::isObjectActive */
 /* RECON: missing 33:47148 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass72::objectHasRange */
 /* RECON: missing 33:47394 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass155::~ConsoleClass155 */
 /* RECON: missing 33:47398 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass96::executeObjectMethod */
@@ -2832,12 +3799,10 @@ bool HudCompModule::init()
 /* RECON: missing 33:47470 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass138::getReturnValueAsString */
 /* RECON: missing 33:47476 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass156::getReturnValueAsString */
 /* RECON: missing 33:47796 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass69::checkObjectRange */
-/* RECON: missing 33:47889 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass78::executeObjectMethod */
 /* RECON: missing 33:47934 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass138::checkObjectRange */
 /* RECON: missing 33:47958 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass165::getObjectRangeAsString */
 /* RECON: missing 33:48033 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass130::checkObjectRange */
 /* RECON: missing 33:48101 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass108::isObjectActive */
-/* RECON: missing 33:48141 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass115::executeObjectMethod */
 /* RECON: missing 33:48218 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass170::isObjectActive */
 /* RECON: missing 33:48239 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass155::executeObjectMethod */
 /* RECON: missing 33:48245 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass114::isObjectActive */
@@ -2846,7 +3811,6 @@ bool HudCompModule::init()
 /* RECON: missing 33:48486 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass131::getObjectRange */
 /* RECON: missing 33:48492 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass110::setArgFromString */
 /* RECON: missing 33:48506 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass161::executeObjectMethod */
-/* RECON: missing 33:48582 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass103::isObjectActive */
 /* RECON: missing 33:48594 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass114::checkObjectRange */
 /* RECON: missing 33:48795 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass151::objectHasRange */
 /* RECON: missing 33:48849 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass159::objectHasRange */
@@ -2855,14 +3819,11 @@ bool HudCompModule::init()
 /* RECON: missing 33:49145 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass154::~ConsoleClass154 */
 /* RECON: missing 33:49161 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass138::isObjectActive */
 /* RECON: missing 33:49562 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass148::isObjectActive */
-/* RECON: missing 33:49577 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass74::isObjectActive */
 /* RECON: missing 33:49668 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass96::~ConsoleClass96 */
 /* RECON: missing 33:49878 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass97::executeObjectMethod */
 /* RECON: missing 33:50376 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass109::getObjectRangeAsString */
-/* RECON: missing 33:50413 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass118::executeObjectMethod */
 /* RECON: missing 33:50422 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass90::~ConsoleClass90 */
 /* RECON: missing 33:50521 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass153::setArgFromString */
-/* RECON: missing 33:50544 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass95::isObjectActive */
 /* RECON: missing 33:50550 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass111::isObjectActive */
 /* RECON: missing 33:50556 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass158::~ConsoleClass158 */
 /* RECON: missing 33:50589 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass104::getReturnValueAsString */
@@ -2871,7 +3832,6 @@ bool HudCompModule::init()
 /* RECON: missing 33:50724 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass67::~ConsoleClass67 */
 /* RECON: missing 33:50771 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass152::objectHasRange */
 /* RECON: missing 33:50806 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass108::objectHasRange */
-/* RECON: missing 33:50821 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass169::isObjectActive */
 /* RECON: missing 33:50928 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass85::~ConsoleClass85 */
 /* RECON: missing 33:50937 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass113::executeObjectMethod */
 /* RECON: missing 33:51247 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass167::objectHasRange */
@@ -2882,10 +3842,8 @@ bool HudCompModule::init()
 /* RECON: missing 33:51484 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass136::objectHasRange */
 /* RECON: missing 33:51599 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass131::objectHasRange */
 /* RECON: missing 33:51612 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass108::getReturnValueAsString */
-/* RECON: missing 33:51818 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass83::executeObjectMethod */
-/* RECON: missing 33:51950 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass79::isObjectActive */
 /* RECON: missing 33:52067 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass89::getObjectRange */
-/* RECON: missing 33:52099 dice::hfe::world::ClassFactory */
+/* RECON: missing 33:52099 dice::hfe::world::ClassFactory::create */
 /* RECON: missing 33:52147 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass106::setArgFromString */
 /* RECON: missing 33:52369 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass69::getReturnValueAsString */
 /* RECON: missing 33:52446 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass84::checkObjectRange */
@@ -2902,13 +3860,12 @@ bool HudCompModule::init()
 /* RECON: missing 33:53099 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass92::getReturnValueAsString */
 /* RECON: missing 33:53293 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass88::executeObjectMethod */
 /* RECON: missing 33:53387 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass106::getObjectRangeAsString */
-/* RECON: missing 33:53456 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass168::isObjectActive */
 /* RECON: missing 33:53467 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass160::getObjectRangeAsString */
 /* RECON: missing 33:53555 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass89::isObjectActive */
 /* RECON: missing 33:53689 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass149::executeObjectMethod */
 /* RECON: missing 33:53727 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass131::~ConsoleClass131 */
 /* RECON: missing 33:53874 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass111::objectHasRange */
-/* RECON: missing 33:53895 dice::hfe::world::ClassFactory */
+/* RECON: missing 33:53895 dice::hfe::world::ClassFactory::create */
 /* RECON: missing 33:53949 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass68::isObjectActive */
 /* RECON: missing 33:54193 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass132::checkObjectRange */
 /* RECON: missing 33:54304 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass107::checkObjectRange */
@@ -2918,8 +3875,7 @@ bool HudCompModule::init()
 /* RECON: missing 33:54796 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass114::getObjectRange */
 /* RECON: missing 33:54820 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass107::executeObjectMethod */
 /* RECON: missing 33:54842 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass156::isObjectActive */
-/* RECON: missing 33:54854 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass73::executeObjectMethod */
-/* RECON: missing 33:55053 dice::hfe::world::ClassFactory */
+/* RECON: missing 33:55053 dice::hfe::world::ClassFactory::create */
 /* RECON: missing 33:55098 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass152::getObjectRangeAsString */
 /* RECON: missing 33:55103 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass158::getObjectRangeAsString */
 /* RECON: missing 33:55151 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass144::objectHasRange */
@@ -2940,7 +3896,6 @@ bool HudCompModule::init()
 /* RECON: missing 33:56673 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass165::objectHasRange */
 /* RECON: missing 33:56713 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass142::checkObjectRange */
 /* RECON: missing 33:56719 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass137::isObjectActive */
-/* RECON: missing 33:56833 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass157::executeObjectMethod */
 /* RECON: missing 33:56958 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass150::executeObjectMethod */
 /* RECON: missing 33:57045 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass88::objectHasRange */
 /* RECON: missing 33:57234 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass128::~ConsoleClass128 */
@@ -2965,7 +3920,6 @@ bool HudCompModule::init()
 /* RECON: missing 33:58745 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass67::getObjectRange */
 /* RECON: missing 33:58780 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass68::~ConsoleClass68 */
 /* RECON: missing 33:58822 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass166::~ConsoleClass166 */
-/* RECON: missing 33:59118 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass125::executeObjectMethod */
 /* RECON: missing 33:59256 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass149::getReturnValueAsString */
 /* RECON: missing 33:59448 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass104::getObjectRange */
 /* RECON: missing 33:59498 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass82::checkObjectRange */
@@ -2975,7 +3929,6 @@ bool HudCompModule::init()
 /* RECON: missing 33:59827 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass112::getReturnValueAsString */
 /* RECON: missing 33:59852 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass144::setArgFromString */
 /* RECON: missing 33:59871 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass84::getObjectRange */
-/* RECON: missing 33:59977 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass103::executeObjectMethod */
 /* RECON: missing 33:60421 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass112::getObjectRangeAsString */
 /* RECON: missing 33:60438 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass92::objectHasRange */
 /* RECON: missing 33:60531 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass154::getObjectRangeAsString */
@@ -2995,7 +3948,6 @@ bool HudCompModule::init()
 /* RECON: missing 33:61382 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass144::getObjectRange */
 /* RECON: missing 33:61440 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass147::getReturnValueAsString */
 /* RECON: missing 33:61527 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass133::~ConsoleClass133 */
-/* RECON: missing 33:61567 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass81::isObjectActive */
 /* RECON: missing 33:61612 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass158::objectHasRange */
 /* RECON: missing 33:61718 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass158::isObjectActive */
 /* RECON: missing 33:61721 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass112::objectHasRange */
@@ -3008,8 +3960,7 @@ bool HudCompModule::init()
 /* RECON: missing 33:62303 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass72::isObjectActive */
 /* RECON: missing 33:62357 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass148::~ConsoleClass148 */
 /* RECON: missing 33:62384 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass133::getReturnValueAsString */
-/* RECON: missing 33:62480 dice::hfe::world::ClassFactory */
-/* RECON: missing 33:62528 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass93::isObjectActive */
+/* RECON: missing 33:62480 dice::hfe::world::ClassFactory::create */
 /* RECON: missing 33:62810 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass92::setArgFromString */
 /* RECON: missing 33:62815 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass160::isObjectActive */
 /* RECON: missing 33:63020 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass167::~ConsoleClass167 */
@@ -3025,52 +3976,39 @@ bool HudCompModule::init()
 /* RECON: missing 33:63944 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass70::isObjectActive */
 /* RECON: missing 33:63957 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass69::isObjectActive */
 /* RECON: missing 33:64007 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass114::getObjectRangeAsString */
-/* RECON: missing 33:64335 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass141::executeObjectMethod */
 /* RECON: missing 33:64344 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass156::executeObjectMethod */
 /* RECON: missing 33:64346 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass128::isObjectActive */
 /* RECON: missing 33:64443 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass142::setArgFromString */
 /* RECON: missing 33:64525 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass71::~ConsoleClass71 */
 /* RECON: missing 33:64565 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass67::setArgFromString */
-/* RECON: missing 33:64577 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass116::executeObjectMethod */
 /* RECON: missing 33:64614 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass151::isObjectActive */
 /* RECON: missing 33:64742 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass156::setArgFromString */
 /* RECON: missing 33:64804 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass88::getObjectRange */
 /* RECON: missing 33:64811 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass104::objectHasRange */
 /* RECON: missing 33:64815 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass108::~ConsoleClass108 */
-/* RECON: missing 33:64821 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass94::isObjectActive */
 /* RECON: missing 33:64860 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass106::executeObjectMethod */
 /* RECON: missing 33:64870 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass85::isObjectActive */
 /* RECON: missing 33:64953 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass149::~ConsoleClass149 */
 /* RECON: missing 33:64985 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass111::~ConsoleClass111 */
 /* RECON: missing 33:65097 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass132::~ConsoleClass132 */
-/* RECON: missing 33:65131 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass119::executeObjectMethod */
 /* RECON: missing 33:65200 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass84::~ConsoleClass84 */
-/* RECON: missing 33:65350 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass122::executeObjectMethod */
 /* RECON: missing 33:65455 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass137::getObjectRange */
 /* RECON: missing 33:65520 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass112::checkObjectRange */
 /* RECON: missing 33:65767 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass147::getObjectRange */
-/* RECON: missing 33:65869 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass120::isObjectActive */
 /* RECON: missing 33:65885 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass144::executeObjectMethod */
 /* RECON: missing 33:66056 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass107::setArgFromString */
 /* RECON: missing 33:66058 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass147::~ConsoleClass147 */
-/* RECON: missing 33:66305 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass61::executeObjectMethod */
 /* RECON: missing 33:66406 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass68::getObjectRange */
 /* RECON: missing 33:66539 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass109::getObjectRange */
-/* RECON: missing 33:66551 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass60::isObjectActive */
 /* RECON: missing 33:66705 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass152::getObjectRange */
 /* RECON: missing 33:66848 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass110::objectHasRange */
 /* RECON: missing 33:66917 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass129::getObjectRangeAsString */
 /* RECON: missing 33:66929 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass166::getObjectRangeAsString */
 /* RECON: missing 33:67006 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass160::getReturnValueAsString */
 /* RECON: missing 33:67189 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass160::executeObjectMethod */
-/* RECON: missing 33:67242 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass74::executeObjectMethod */
 /* RECON: missing 33:67256 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass147::checkObjectRange */
-/* RECON: missing 33:67309 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass87::executeObjectMethod */
 /* RECON: missing 33:67372 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass130::setArgFromString */
-/* RECON: missing 33:67564 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass62::executeObjectMethod */
 /* RECON: missing 33:67567 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass107::getReturnValueAsString */
-/* RECON: missing 33:67684 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass79::executeObjectMethod */
 /* RECON: missing 33:67800 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass158::getObjectRange */
 /* RECON: missing 33:68219 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass104::setArgFromString */
-/* RECON: missing 33:68346 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass61::isObjectActive */
 /* RECON: missing 33:68361 dice::hfe::world::_GLOBAL__N_Game_Objects_HudComp_ModuleHudComp.cpp3Q93ab::ConsoleClass107::isObjectActive */

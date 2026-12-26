@@ -1,4 +1,6 @@
 /* RECON: partial 33:450 */ #line 1 "Game/GameEvents/SetNightVisionEvent.cpp"
+#include <iostream>
+#line 1
 #include "SetNightVisionEvent.h"
 
 #include "../IGame.h"                             
@@ -10,10 +12,7 @@
 namespace dice {
 namespace hfe {
 
-namespace {
- 
-const int GESetNightVisionEvent = 66;
-}  
+int GESetNightVisionEvent = 66;
 
 
 SetNightVisionEvent::SetNightVisionEvent(int playerId, bool nightVision)
@@ -24,7 +23,7 @@ SetNightVisionEvent::SetNightVisionEvent(int playerId, bool nightVision)
 }
 
 int SetNightVisionEvent::getType() const
-/* RECON: different 33:47989 */ {
+{
     return GESetNightVisionEvent;
 }
 
@@ -36,7 +35,7 @@ void SetNightVisionEvent::executeClient()
  
  
 bool SetNightVisionEvent::executeServer(int connectionId)
-/* RECON: unverified 33:19508 */ {
+{
     if (!game->queryInterface(IID_IGameServer))
         return false;
 
@@ -54,18 +53,15 @@ bool SetNightVisionEvent::executeServer(int connectionId)
  
 bool SetNightVisionEvent::deSerialize(io::BitStream* stream)
 /* RECON: different 33:33426 */ {
-    int playerId = 0;
-    stream->readBits(&playerId, 8);
-    m_playerId = playerId;                                    
+    m_playerId = stream->readUnsigned(8);
+    m_nightVision = stream->readBool();
 
-    int nightVision = 0;
-    stream->readBits(&nightVision, 1);
-    m_nightVision = (nightVision == 1);
-
-    if (!stream->hasError())
-        return true;
-    stream->clearError();
-    return false;
+    if (stream->hasError())
+    {
+        stream->clearError();
+        return false;
+    }
+    return true;
 }
 
 bool SetNightVisionEvent::serialize(io::BitStream* stream)

@@ -134,8 +134,12 @@ Heightmap::Heightmap()
 
  
  
+IHeightmap::~IHeightmap()
+{
+}
+
 Heightmap::~Heightmap()
-/* RECON: different 33:15012 33:41531 33:47286 */ {
+{
     delete[] static_cast<unsigned char*>(m_heightData);
     if (m_quadTree)
     {
@@ -218,16 +222,20 @@ unsigned char Heightmap::getMaterialFromGrid(int x, int z) const
 /* RECON: different 33:21109 */ {
     if (!m_materialData)
         return 0;
-    const unsigned int gx = static_cast<unsigned int>(m_halfSizeX + x);
-    const unsigned int gz = static_cast<unsigned int>(m_halfSizeZ + z);
+    unsigned int gx = static_cast<unsigned int>(x + m_halfSizeX);
+    unsigned int gz = static_cast<unsigned int>(z + m_halfSizeZ);
     if (gx < static_cast<unsigned int>(m_sizeX) && gz < static_cast<unsigned int>(m_sizeZ))
     {
-        const unsigned char material =
-            m_materialData[m_materialScale * gz * m_materialScale * m_sizeX + m_materialScale * gx];
-        MaterialManager* const materials = static_cast<MaterialManager*>(materialManager);
-        if ((materials->getMaterialPtr(0u) && !materials->getMaterialPtr(material)) ||
-            (materials->getMaterialPtr(material) &&
-             materials->getMaterialPtr(material)->getHasWaterPhysics()))
+        char errorMessage[336];
+        gz *= m_materialScale;
+        gx *= m_materialScale;
+        const unsigned int material =
+            m_materialData[(m_sizeX * m_materialScale) * gz + gx];
+        if (static_cast<MaterialManager*>(materialManager)->getMaterialPtr(0u) &&
+            !static_cast<MaterialManager*>(materialManager)->getMaterialPtr(material))
+            abort();
+        if (static_cast<MaterialManager*>(materialManager)->getMaterialPtr(material) &&
+            static_cast<MaterialManager*>(materialManager)->getMaterialPtr(material)->getHasWaterPhysics())
             abort();
         return material;
     }
@@ -297,7 +305,7 @@ void Heightmap::setMaterialInGrid(int x, int z, unsigned char material)
  
  
 bool Heightmap::getUsingValidMaterials() const
-/* RECON: unverified 33:50511 */ {
+{
     const int count = m_sizeX * m_sizeZ;
     for (int i = 0; i < count; ++i)
         if (!static_cast<MaterialManager*>(materialManager)->getMaterialPtr(m_materialData[i]))
@@ -315,12 +323,16 @@ void Heightmap::replaceNonMappedMaterials(int material)
     for (int i = 0; i < count; ++i)
     {
         const unsigned char id = m_materialData[i];
-        if (mapped[id] < 0)
+        int value = mapped[id];
+        if (value < 0)
         {
-            if (mapped[id] == -1)
+            if (value == -1)
+            {
                 mapped[id] = static_cast<MaterialManager*>(materialManager)->getMaterialPtr(id)
                            ? static_cast<int>(id) : -2;
-            if (mapped[id] == -2)
+                value = mapped[id];
+            }
+            if (value == -2)
                 m_materialData[i] = static_cast<unsigned char>(material);
         }
     }
@@ -591,27 +603,39 @@ void Heightmap::getSquareInLocalCoords(float x, float z, Vec3* corners, bool& fl
      
      
     
-    const float gx=((float)((((m_invScale.x))*((x)))));
-    const float gz=((float)((((m_invScale.z))*((z)))));
-    const float bx=::floorf(gx),bz=::floorf(gz);
-    const int ix=((int)(bx)),iz=((int)(bz));
-    flipped=(((((1))-((((gx))-((bx))))))>((((gz))-((bz)))));
-    const float x0=((float)((((bx))*((m_scale.x)))));
-    const float h00=static_cast<float>(getHeightFromGrid(ix,iz));
-    corners[0]=Vec3(x0,((float)((((h00))*((m_scale.y))))),((float)((((bz))*((m_scale.z))))));
-    const float nextX=(((1))+((bx)));
-    const float savedNextX=((float)(nextX));
-    const float x1=((float)(((nextX)*((m_scale.x)))));
-    const float h10=static_cast<float>(getHeightFromGrid(ix+1,iz));
-    corners[1]=Vec3(x1,((float)((((h10))*((m_scale.y))))),((float)((((bz))*((m_scale.z))))));
-    const float x2=((float)((((bx))*((m_scale.x)))));
-    const float h01=static_cast<float>(getHeightFromGrid(ix,iz+1));
-    const float nextZ=(((bz))+((1)));
-    const float savedNextZ=((float)(nextZ));
-    corners[2]=Vec3(x2,((float)((((h01))*((m_scale.y))))),((float)(((nextZ)*((m_scale.z))))));
-    const float x3=((float)((((savedNextX))*((m_scale.x)))));
-    const float h11=static_cast<float>(getHeightFromGrid(ix+1,iz+1));
-    corners[3]=Vec3(x3,((float)((((h11))*((m_scale.y))))),((float)((((savedNextZ))*((m_scale.z))))));
+    const float gx = x * m_invScale.x;
+    const float gz = z * m_invScale.z;
+    const float bx = floorf(gx);
+    const float bz = floorf(gz);
+    const int ix = (int)bx;
+    const int iz = (int)bz;
+    flipped = !(gz - bz >= 1.0f - (gx - bx));
+
+    const float x0 = bx * m_scale.x;
+    const float h00 = (float)getHeightFromGrid(ix, iz);
+    corners[0].x = x0;
+    corners[0].y = h00 * m_scale.y;
+    corners[0].z = bz * m_scale.z;
+
+    const float nextX = bx + 1.0f;
+    const float x1 = nextX * m_scale.x;
+    const float h10 = (float)getHeightFromGrid(ix + 1, iz);
+    corners[1].x = x1;
+    corners[1].y = h10 * m_scale.y;
+    corners[1].z = bz * m_scale.z;
+
+    const float x2 = bx * m_scale.x;
+    const float h01 = (float)getHeightFromGrid(ix, iz + 1);
+    const float nextZ = bz + 1.0f;
+    corners[2].x = x2;
+    corners[2].y = h01 * m_scale.y;
+    corners[2].z = nextZ * m_scale.z;
+
+    const float x3 = nextX * m_scale.x;
+    const float h11 = (float)getHeightFromGrid(ix + 1, iz + 1);
+    corners[3].x = x3;
+    corners[3].y = h11 * m_scale.y;
+    corners[3].z = nextZ * m_scale.z;
 #else
     const float gx = x * m_invScale.x, gz = z * m_invScale.z;
     const float bx = floorf(gx), bz = floorf(gz);
@@ -633,7 +657,7 @@ void Heightmap::getSquareInLocalCoords(float x, float z, Vec3* corners, bool& fl
 void Heightmap::getSquareInWorldCoords(float x, float z, Vec3* corners, bool& flipped) const
 /* RECON: different 33:33517 */ {
     getSquareInLocalCoords(x - static_cast<float>(m_posX), z - static_cast<float>(m_posZ), corners, flipped);
-    for (int i = 0; i < 4; ++i)
+    for (unsigned int i = 0; i < 4; ++i)
     {
         corners[i].x += static_cast<float>(m_posX);
         corners[i].z += static_cast<float>(m_posZ);
@@ -649,27 +673,36 @@ void Heightmap::internalPhongGetNormal(int x, int z, Vec3& normal) const
      
      
     
-    const float height=static_cast<float>(getHeightFromGrid(x,z));
-    const float edgeX=m_scale.x;
-    const float heightX=static_cast<float>(getHeightFromGrid(x+1,z));
-    const float dyX=((float)((((((heightX))-((height))))*((m_scale.y)))));
-    const float heightZ=static_cast<float>(getHeightFromGrid(x,z+1));
-    const float dyZ=(((((heightZ))-((height))))*((m_scale.y)));
-    const float edgeZ=(m_scale.x),zero=(0);
-    const float nx=((((dyZ)*(zero)))-(((edgeZ)*((dyX)))));
-    const float ny=((((edgeZ)*((edgeX))))-(((zero)*(zero))));
-    const float nz=(((((dyX))*(zero)))-(((dyZ)*((edgeX)))));
-    normal=Vec3(((float)(nx)),((float)(ny)),((float)(nz)));
-     
-     
-    const float nn=((((((ny)*(ny)))+(((nx)*(nx)))))+(((nz)*(nz))));
-    const float epsilon=(FLT_EPSILON);
-    if (((epsilon)>((std::fabs(((float)(((nn)-((1)))))))))) return;
-    if (((epsilon)>(fabsf(nn)))) { normal=Vec3(0,0,0); return; }
-    float root=sqrtf(nn);
-    if (((root)!=(root))) root=(::sqrtf(((float)(nn))));
-    const float inverse=(((1))/(root));
-    normal=Vec3(((float)((((normal.x))*(inverse)))),((float)((((normal.y))*(inverse)))),((float)(((inverse)*((normal.z))))));
+    Vec3 edgeX;
+    Vec3 n;
+    const float height = (float)getHeightFromGrid(x, z);
+    edgeX.x = m_scale.x;
+    edgeX.y = ((float)getHeightFromGrid(x + 1, z) - height) * m_scale.y;
+    edgeX.z = 0.0f;
+    Vec3 edgeZ;
+    edgeZ.x = 0.0f;
+    edgeZ.y = ((float)getHeightFromGrid(x, z + 1) - height) * m_scale.y;
+    edgeZ.z = m_scale.x;
+
+    n.x = edgeZ.y * edgeX.z - edgeZ.z * edgeX.y;
+    n.y = edgeZ.z * edgeX.x - edgeZ.x * edgeX.z;
+    n.z = edgeZ.x * edgeX.y - edgeZ.y * edgeX.x;
+    normal.x = n.x;
+    normal.y = n.y;
+    normal.z = n.z;
+
+    const float lengthSq = n.x * n.x + n.y * n.y + n.z * n.z;
+    if (fabsf(lengthSq - 1.0f) < FLT_EPSILON)
+        return;
+    if (fabsf(lengthSq) < FLT_EPSILON)
+    {
+        normal.x = normal.y = normal.z = 0.0f;
+        return;
+    }
+    const float inverseLength = 1.0f / sqrtf(lengthSq);
+    normal.x *= inverseLength;
+    normal.y *= inverseLength;
+    normal.z *= inverseLength;
 #else
     const float height = static_cast<float>(getHeightFromGrid(x, z));
 #if !defined(_WIN32)
@@ -882,22 +915,27 @@ TerrainContactHeight Heightmap::getHeightAndNormalInWorldCoords(float x, float z
  
  
  
+inline Vec3 vec3Difference(const Vec3& self, const Vec3& rhs)
+/* RECON: unverified */ {
+    return Vec3(self.x - rhs.x, self.y - rhs.y, self.z - rhs.z);
+}
+
 bool Heightmap::intersectRayInWorldCoords(const Vec3& from, const Vec3& to, Vec3& hitPoint,
                                           float& hitFraction, Vec3& hitNormal,
                                           unsigned char& material, bool twoSided)
 /* RECON: different 33:39363 */ {
 #if DEDICATED && !defined(_MSC_VER)
      
-    const Vec3 offset(static_cast<float>(m_posX), 0.0f, static_cast<float>(m_posZ));
-    Vec3 localFrom(from.x - offset.x, from.y - offset.y, from.z - offset.z);
-    Vec3 localTo(to.x - offset.x, to.y - offset.y, to.z - offset.z);
-    if (!intersectRayInLocalCoords(localFrom, localTo, hitPoint, hitFraction,
-                                   hitNormal, material, twoSided))
-        return false;
-    hitPoint.x = offset.x + hitPoint.x;
-    hitPoint.y = offset.y + hitPoint.y;
-    hitPoint.z = offset.z + hitPoint.z;
-    return true;
+    Vec3 offset(static_cast<float>(m_posX), 0.0f, static_cast<float>(m_posZ));
+    if (intersectRayInLocalCoords(vec3Difference(from, offset), vec3Difference(to, offset),
+                                  hitPoint, hitFraction, hitNormal, material, twoSided))
+    {
+        hitPoint.x = hitPoint.x + offset.x;
+        hitPoint.y = hitPoint.y + offset.y;
+        hitPoint.z = hitPoint.z + offset.z;
+        return true;
+    }
+    return false;
 #else
     Vec3 localFrom;
     localFrom.x = from.x - static_cast<float>(m_posX);

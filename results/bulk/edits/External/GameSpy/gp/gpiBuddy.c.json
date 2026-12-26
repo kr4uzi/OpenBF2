@@ -1,0 +1,9 @@
+{
+  "edits": [
+    {
+      "new": "\tpeer = gpiGetConnectedPeer(connection, profileid);",
+      "old": "\tpeer = gpiGetPeerByProfile(connection, profileid);"
+    }
+  ],
+  "version": 1
+}

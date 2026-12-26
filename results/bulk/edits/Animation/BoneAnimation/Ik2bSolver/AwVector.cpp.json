@@ -1,0 +1,29 @@
+{
+  "edits": [
+    {
+      "new": "#include <iostream>\n#include \"AwVector.h\"\n",
+      "old": "\n#include \"AwVector.h\"\n"
+    },
+    {
+      "new": "    AwVector lhsNormal;\n    AwVector rhsNormal;\n    lhsNormal = AwVector(*this).normalize();\n    rhsNormal = AwVector(rhs).normalize();\n    return equivalent(fabs(lhsNormal * rhsNormal), 1.0, tolerance);\n",
+      "old": "    AwVector lhsNormal(*this);\n    AwVector rhsNormal(rhs);\n    lhsNormal.normalize();\n    rhsNormal.normalize();\n    return equivalent(fabs(lhsNormal * rhsNormal), 1.0, tolerance);\n"
+    },
+    {
+      "new": "    AwVector lhsNormal = AwVector(*this).normalize();\n    AwVector rhsNormal = AwVector(rhs).normalize();\n\n    const double cosine = lhsNormal * rhsNormal;\n",
+      "old": "    AwVector lhsNormal(*this);\n    AwVector rhsNormal(rhs);\n    lhsNormal.normalize();\n    rhsNormal.normalize();\n\n    const double cosine = lhsNormal * rhsNormal;\n"
+    },
+    {
+      "new": "        && !equivalent(squaredLength, 1.0, 2.0e-10))\n",
+      "old": "        && !equivalent(squaredLength, 1.0, 2.0 * kDoubleEpsilon))\n"
+    },
+    {
+      "new": "    lhsNormal = normal();\n    rhsNormal = rhs.normal();\n",
+      "old": "    lhsNormal = AwVector(*this).normalize();\n    rhsNormal = AwVector(rhs).normalize();\n"
+    },
+    {
+      "new": "    return cosine >= 1.0 ? 0.0 : (cosine <= -1.0 ? kPi : acos(cosine));\n",
+      "old": "    if (cosine >= 1.0)\n        return 0.0;\n    if (cosine <= -1.0)\n        return kPi;\n#if DEDICATED && !defined(_MSC_VER)\n     \n    return acos(cosine);  \n#else\n    return acos(cosine);\n#endif\n"
+    }
+  ],
+  "version": 1
+}

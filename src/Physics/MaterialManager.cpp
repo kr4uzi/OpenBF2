@@ -23,6 +23,15 @@ IMaterial::~IMaterial()
 {
 }
 
+Material::Material()
+    : m_type(1), m_friction(1.0f), m_elasticity(0.0f), m_resistance(0.01f),
+      m_projectileCollisionHardness(0.0f), m_damageLoss(-1.0f), m_minDamageLoss(0.0f),
+      m_maxDamageLoss(100000.0f), m_penetrationDeviation(0.1f),
+      m_overrideNeverPenetrate(false), m_hasWaterPhysics(false), m_isBarbwire(false),
+      m_isOneSided(false), m_isSeeThrough(false)
+{
+}
+
 MaterialManager::MaterialManager()
     : m_refCount(1)
     , m_attMaterial(10001)
@@ -41,17 +50,18 @@ MaterialManager::~MaterialManager()
 }
 
 Material* MaterialManager::createMaterial(const std::string& name)
-/* RECON: different 33:28130 */ {
+{
     Material* material = new Material();
-    unsigned int id = 0;
-    while (m_materials.find(id) != m_materials.end())
+    for (int id = 0; id < 255; ++id)
     {
-        if (++id > 254u)
-            return 0;
+        if (m_materials.find(id) == m_materials.end())
+        {
+            m_materials.insert(std::make_pair((unsigned int)id, (IMaterial*)material));
+            material->setName(name);
+            return material;
+        }
     }
-    m_materials.insert(std::make_pair(id, material));
-    material->setName(name);
-    return material;
+    return 0;
 }
 
 void MaterialManager::addRef()
@@ -103,7 +113,8 @@ void MaterialManager::removeMaterial(unsigned int id)
 /* RECON: different 33:26898 */ {
     if (!(id < 10000u))
     {
-         
+        char message[320];
+        char number[8];
 #if defined(_MSC_VER)
         __debugbreak();
 #else
@@ -135,22 +146,20 @@ void killMMCell(const IMMCell* cell)
  
  
 void MaterialManager::removeAll()
-/* RECON: different 33:43478 */ {
-    for (std::map<unsigned int, IMaterial*>::iterator i = m_materials.begin();
-         i != m_materials.end(); ++i)
-    {
-        if (i->second)                                    
-            delete i->second;                             
-    }
-    m_materials.clear();                                  
+{
+    std::map<unsigned int, IMaterial*>::iterator i;
+    for (i = m_materials.begin(); i != m_materials.end(); ++i)
+        delete i->second;
+    m_materials.clear();
 
     typedef Hash<unsigned int, IMMCell*, UIntHashFunc> CellTable;
-    for (unsigned int bucket = 0; bucket < m_cells.m_maxSize; ++bucket)
+    CellTable& cells = m_cells;
+    for (unsigned int bucket = 0; bucket < cells.m_maxSize; ++bucket)
     {
-        for (CellTable::Node* n = m_cells.m_buckets[bucket]; n != 0; n = n->next)
-            killMMCell(n->value);                         
+        for (CellTable::Node* n = cells.m_buckets[bucket]; n != 0; n = n->next)
+            killMMCell(n->value);
     }
-    m_cells.clear();                                      
+    cells.clear();
 }
 
  
@@ -364,13 +373,14 @@ IMMCell* MaterialManager::getCreateCell(unsigned int a, unsigned int b)
     if (a >= 10000u || b >= 10000u)
         return 0;
     const unsigned int key = getMaterialHashKey(a, b);
-    m_defMaterial = b;
     m_attMaterial = a;
+    m_defMaterial = b;
     IMMCell* cell;
-    if (m_cells.get(key, cell))
+    const bool found = m_cells.get(key, cell);
+    if (found)
         return cell;
     cell = new MMCell();
-    m_cells.insert(key, cell);
+    m_cells.insertUnique(key, cell);
     return cell;
 }
 
@@ -553,19 +563,19 @@ float MaterialManager::getResistanceForMaterial(unsigned int id)
 }  
 }  
 static int stub_end(int*) /* RECON: stub 33:896 */ { int a[40]; stub_end(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_end(a); } return x+y+z; }
-/* RECON: missing 33:12661 _ZNSt8_Rb_treeIjSt4pairIKjPN4dice3hfe5world15IObjectTemplateEESt10_Select1stIS7_ESt4lessIjESaIS7_EE8_M_eraseEPSt13_Rb_tree_nodeIS7_E */
+/* RECON: missing 33:12661 std::_Rb_tree::_M_erase */
 /* RECON: missing 33:15450 dice::hfe::world::MaterialManager::getSpeedDamage */
 /* RECON: missing 33:18698 dice::hfe::world::MMCell::setSoundTemplate */
-/* RECON: missing 33:22679 _ZNSt8_Rb_treeIjSt4pairIKjPN4dice3hfe5world15IObjectTemplateEESt10_Select1stIS7_ESt4lessIjESaIS7_EE4findERS1_ */
+/* RECON: missing 33:22679 std::_Rb_tree::find */
 /* RECON: missing 33:24613 dice::hfe::world::MaterialManager::getDefaultDamage */
 /* RECON: missing 33:25953 dice::hfe::world::MMCell::setDamageMod */
 /* RECON: missing 33:30091 dice::hfe::world::MMCell::getDamageMod */
-/* RECON: missing 33:30200 _ZNSt8_Rb_treeIjSt4pairIKjPN4dice3hfe5world15IObjectTemplateEESt10_Select1stIS7_ESt4lessIjESaIS7_EE9_M_insertEPSt18_Rb_tree_node_baseSF_RKS7_ */
-/* RECON: missing 33:42757 _ZNSt8_Rb_treeIjSt4pairIKjPN4dice3hfe5world15IObjectTemplateEESt10_Select1stIS7_ESt4lessIjESaIS7_EE13insert_uniqueERKS7_ */
-/* RECON: missing 33:44355 _ZNSt8_Rb_treeIjSt4pairIKjN4dice3hfe5world6MMCell9CellSoundEESt10_Select1stIS7_ESt4lessIjESaIS7_EE4findERS1_ */
-/* RECON: missing 33:47762 _ZNSt8_Rb_treeIjSt4pairIKjN4dice3hfe5world6MMCell9CellSoundEESt10_Select1stIS7_ESt4lessIjESaIS7_EE8_M_eraseEPSt13_Rb_tree_nodeIS7_E */
-/* RECON: missing 33:49359 _ZNSt8_Rb_treeIjSt4pairIKjN4dice3hfe5world6MMCell9CellSoundEESt10_Select1stIS7_ESt4lessIjESaIS7_EE9_M_insertEPSt18_Rb_tree_node_baseSF_RKS7_ */
-/* RECON: missing 33:50281 _ZNSt8_Rb_treeIjSt4pairIKjN4dice3hfe5world6MMCell9CellSoundEESt10_Select1stIS7_ESt4lessIjESaIS7_EE13insert_uniqueERKS7_ */
+/* RECON: missing 33:30200 std::_Rb_tree::_M_insert */
+/* RECON: missing 33:42757 std::_Rb_tree::insert_unique */
+/* RECON: missing 33:44355 std::_Rb_tree::find */
+/* RECON: missing 33:47762 std::_Rb_tree::_M_erase */
+/* RECON: missing 33:49359 std::_Rb_tree::_M_insert */
+/* RECON: missing 33:50281 std::_Rb_tree::insert_unique */
 /* RECON: missing 33:54563 dice::hfe::world::MMCell::setEffectTemplate */
 /* RECON: missing 33:61903 dice::hfe::world::MaterialManager::getDefMaterial */
 /* RECON: missing 33:64546 dice::hfe::world::MMCell::setDecalTemplate */

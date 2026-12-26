@@ -42,13 +42,13 @@ public:
                                  int collisionTypeOverride,
                                  CollisionFaceInfo* face1, CollisionFaceInfo* face2);
     virtual int  getDefaultCollisionType(int collisionType) const;
+    virtual bool hasCollisionEffect() const;
+    virtual bool getIsBouncing() const;
+    virtual float getHealEffect(Vec3& out) const;
     virtual void stick(IObject* host, const Mat4& transform);
     virtual void stickAbsolute(const Mat4& transform);
     virtual IObject* getHostObject() const;
     virtual const Mat4& getStickTransformation() const;
-    virtual bool hasCollisionEffect() const;
-    virtual bool getIsBouncing() const;
-    virtual float getHealEffect(Vec3& out) const;
 
 private:
      

@@ -3,6 +3,14 @@
     {
       "new": "    int refs = m_refCount2; --refs; m_refCount2 = refs;\n",
       "old": "    const int refs = --m_refCount2;\n"
+    },
+    {
+      "new": "        for (unsigned int i = 0; i < m_templateInfos.size(); ++i)\n        {\n            if (compareIgnoreCase(m_templateInfos[i]->m_templateName.c_str(),\n                                  templateName.c_str()) == 0)\n",
+      "old": "        for (unsigned int i = 0; i != m_templateInfos.size(); ++i)\n        {\n            if (compareIgnoreCase(m_templateInfos[i]->m_templateName, templateName) == 0)\n"
+    },
+    {
+      "new": "    int count;\n    stream->read(&count, 4);\n    for (int i = 0; i < count; ++i)\n    {\n        std::string name;\n",
+      "old": "    int count = 0;\n    stream->read(&count, 4);\n    for (int i = 0; i < count; ++i)\n    {\n        std::string name;\n"
     }
   ],
   "version": 1

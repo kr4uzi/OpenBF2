@@ -15,6 +15,22 @@
     {
       "new": "    if (player->getOverheadCameraTopDownView())\n    {\n        world::IObject* const cam = static_cast<world::IObject*>(\n            static_cast<ISquadManager*>(squadManager)->getCommanderCam(player->getTeam()));\n",
       "old": "    if (player->getOverheadCameraTopDownView())               \n    {\n        ISquadManager* const squads = static_cast<ISquadManager*>(squadManager);\n        world::IObject* const cam = static_cast<world::IObject*>(\n            squads->getCommanderCam(player->getTeam()));      \n"
+    },
+    {
+      "new": "    return world::CommanderToolsManager::m_instance->getSatelliteScanActive(team);",
+      "old": "    return world::commanderToolsManager->getSatelliteScanActive(team);"
+    },
+    {
+      "new": "    return world::CommanderToolsManager::m_instance->getUAVActive(team, centreOut);",
+      "old": "    return world::commanderToolsManager->getUAVActive(team, centreOut);"
+    },
+    {
+      "new": "    if (world::CommanderToolsManager::m_instance)",
+      "old": "    if (world::commanderToolsManager)"
+    },
+    {
+      "new": "#include <iostream>\n#include \"ServerConnection.h\"\n",
+      "old": "\n#include \"ServerConnection.h\"\n"
     }
   ],
   "version": 1

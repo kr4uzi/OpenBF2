@@ -1097,19 +1097,19 @@ int main(int argc, const char** argv, const char** envp)
 }
 
 #endif
-/* RECON: missing 33:14385 _ZNSs12_S_constructIPcEES0_T_S1_RKSaIcESt20forward_iterator_tag */
-/* RECON: missing 33:17278 _ZNSt15basic_stringbufIcSt11char_traitsIcESaIcEE6setbufEPci */
-/* RECON: missing 33:18184 _ZNKSt15basic_stringbufIcSt11char_traitsIcESaIcEE3strEv */
-/* RECON: missing 33:19556 _ZNSt15basic_stringbufIcSt11char_traitsIcESaIcEE9underflowEv */
-/* RECON: missing 33:28669 _ZNSt15basic_stringbufIcSt11char_traitsIcESaIcEE7seekposESt4fposI11__mbstate_tESt13_Ios_Openmode */
+/* RECON: missing 33:14385 std::basic_string::_S_construct */
+/* RECON: missing 33:17278 std::basic_stringbuf::setbuf */
+/* RECON: missing 33:18184 std::basic_stringbuf::str */
+/* RECON: missing 33:19556 std::basic_stringbuf::underflow */
+/* RECON: missing 33:28669 std::basic_stringbuf::seekpos */
 /* RECON: missing 33:30824 _ZTv0_n12_NSt19basic_ostringstreamIcSt11char_traitsIcESaIcEED1Ev */
-/* RECON: missing 33:31136 _ZNSt15basic_stringbufIcSt11char_traitsIcESaIcEED1Ev */
-/* RECON: missing 33:31603 _ZNSt15basic_stringbufIcSt11char_traitsIcESaIcEE14_M_really_syncEjj */
-/* RECON: missing 33:43696 _ZNSt19basic_ostringstreamIcSt11char_traitsIcESaIcEED0Ev */
-/* RECON: missing 33:50557 _ZNSsC1IPcEET_S1_RKSaIcE */
+/* RECON: missing 33:31136 std::basic_stringbuf::~basic_stringbuf */
+/* RECON: missing 33:31603 std::basic_stringbuf::_M_really_sync */
+/* RECON: missing 33:43696 std::basic_ostringstream::~basic_ostringstream */
+/* RECON: missing 33:50557 std::basic_string::basic_string */
 /* RECON: missing 33:51260 _ZTv0_n12_NSt19basic_ostringstreamIcSt11char_traitsIcESaIcEED0Ev */
-/* RECON: missing 33:52292 _ZNSt15basic_stringbufIcSt11char_traitsIcESaIcEE8overflowEi */
-/* RECON: missing 33:52605 _ZNSt19basic_ostringstreamIcSt11char_traitsIcESaIcEED1Ev */
-/* RECON: missing 33:52663 _ZNSt15basic_stringbufIcSt11char_traitsIcESaIcEE9pbackfailEi */
-/* RECON: missing 33:55195 _ZNSt15basic_stringbufIcSt11char_traitsIcESaIcEED0Ev */
-/* RECON: missing 33:60991 _ZNSt15basic_stringbufIcSt11char_traitsIcESaIcEE7seekoffElSt12_Ios_SeekdirSt13_Ios_Openmode */
+/* RECON: missing 33:52292 std::basic_stringbuf::overflow */
+/* RECON: missing 33:52605 std::basic_ostringstream::~basic_ostringstream */
+/* RECON: missing 33:52663 std::basic_stringbuf::pbackfail */
+/* RECON: missing 33:55195 std::basic_stringbuf::~basic_stringbuf */
+/* RECON: missing 33:60991 std::basic_stringbuf::seekoff */

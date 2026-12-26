@@ -115,7 +115,7 @@ void AutoRecorderHookThread::processFile(const std::string& file)
  
  
 void AutoRecorderHookThread::run()
-/* RECON: unverified 33:44478 */ {
+{
     m_mutex->lock();
 
     while (!m_quit)

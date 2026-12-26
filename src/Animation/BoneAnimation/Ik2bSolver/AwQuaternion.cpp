@@ -1,7 +1,7 @@
 /* RECON: partial 33:3307 */ #line 1 "Animation/BoneAnimation/Ik2bSolver/AwQuaternion.cpp"
  
  
-
+#include <iostream>
 #include "AwQuaternion.h"
 #include "../../../Platform/X87Compat.h"
 
@@ -80,75 +80,54 @@ void AwQuaternion::convertToMatrix(AwMatrix& out) const
 }
 
 AwQuaternion& AwQuaternion::setAxisAngle(const AwVector& axis, double angle)
-/* RECON: different 33:41000 */ {
+/* RECON: unverified 33:41000 */ {
     const double squaredLength = axis.norm();
     if (squaredLength <= kDoubleEpsilon)
     {
-        *this = identity;
+        w = identity.w;
+        x = identity.x;
+        y = identity.y;
+        z = identity.z;
     }
     else
     {
         angle *= 0.5;
         w = cos(angle);
-#if DEDICATED && !defined(_MSC_VER)
-        
-         
-        float factor = sin(angle);
-        if (!equivalent(squaredLength, 1.0))
-        {
-            float root = sqrtf((squaredLength));
-            if (((root)!=(root)))
-            {
-                 
-                factor = (((double)(factor)));
-                root = (sqrt(squaredLength));
-            }
-            factor = ((factor)/(root));
-        }
-        x = ((double)(((factor)*((axis.x)))));
-        y = ((double)(((factor)*((axis.y)))));
-        z = ((double)(((factor)*((axis.z)))));
-#else
         double factor = sin(angle);
         if (!equivalent(squaredLength, 1.0))
             factor /= sqrt(squaredLength);
         x = factor * axis.x;
         y = factor * axis.y;
         z = factor * axis.z;
-#endif
     }
     return *this;
 }
 
 bool AwQuaternion::getAxisAngle(AwVector& axis, double& angle) const
-/* RECON: different 33:48984 */ {
-    if (!equivalent(w, 1.0))
+{
+    bool result;
+    if (equivalent(w, 1.0))
     {
-#if DEDICATED && !defined(_MSC_VER)
-        
-         
-         
-        const float halfAngle = acos(clamp(w, -1.0, 1.0));  
-        angle = ((double)(((halfAngle)+(halfAngle))));
-        const float inverseSin = 1.0 / sin((double)halfAngle);
-        axis.x = ((double)((((x))*(inverseSin))));
-        axis.y = ((double)((((y))*(inverseSin))));
-        axis.z = ((double)(((inverseSin)*((z)))));
-#else
+        angle = 0.0;
+        if (axis.length() < kDoubleEpsilon)
+        {
+            axis.x = 0.0;
+            axis.y = 0.0;
+            axis.z = 1.0;
+        }
+        result = false;
+    }
+    else
+    {
         const double halfAngle = acos(clamp(w, -1.0, 1.0));
-        angle = halfAngle * 2.0;
+        angle = halfAngle + halfAngle;
         const double inverseSin = 1.0 / sin(halfAngle);
         axis.x = x * inverseSin;
         axis.y = y * inverseSin;
         axis.z = z * inverseSin;
-#endif
-        return true;
+        result = true;
     }
-
-    angle = 0.0;
-    if (axis.length() < kDoubleEpsilon)
-        axis = AwVector(0.0, 0.0, 1.0);
-    return false;
+    return result;
 }
 
 }  

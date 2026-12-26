@@ -3,6 +3,14 @@
     {
       "new": "    m_active = 0;\n    std::map<std::string, MgrTemplate*, NoCaseStringCompare>::iterator it(0);\n    for (it = m_byName.begin(); it != m_byName.end(); ++it)\n    {\n        if (it->second)\n        {\n",
       "old": "    m_active = 0;\n    for (std::map<std::string, MgrTemplate*, NoCaseStringCompare>::iterator it = m_byName.begin();\n         it != m_byName.end(); ++it)\n    {\n        if (it->second)\n        {\n"
+    },
+    {
+      "new": "AITemplateManager::AITemplateManager()\n{\n    char buffer[300];\n     \n    m_instance = this;\n",
+      "old": "AITemplateManager::AITemplateManager()\n{\n     \n     \n    m_instance = this;\n"
+    },
+    {
+      "new": "std::string AITemplateManager::addPlugIn(std::string name)\n{\n    char buffer[300];\n    if (!m_active)\n        return \"Error: No active template\";\n\n    AITemplatePlugIn* const plugIn = AITemplatePlugInManager::m_instance->getTemplatePlugIn(name);\n    if (plugIn)\n    {\n        m_active->m_template->addPlugIn(plugIn);\n        return \"Successfully added plugin \" + name;\n    }\n    return \"AITemplatePlugIn '\" + name + \"' doesn't exist\";\n}\n",
+      "old": "std::string AITemplateManager::addPlugIn(std::string name)\n{\n    if (m_active)\n    {\n        AITemplatePlugIn* const plugIn = AITemplatePlugInManager::m_instance->getTemplatePlugIn(name);\n        if (plugIn)\n        {\n            m_active->m_template->addPlugIn(plugIn);\n            return \"Successfully added plugin \" + name;\n        }\n        return \"AITemplatePlugIn '\" + name + \"' doesn't exist\";\n    }\n    return \"Error: No active template\";\n}\n"
     }
   ],
   "version": 1

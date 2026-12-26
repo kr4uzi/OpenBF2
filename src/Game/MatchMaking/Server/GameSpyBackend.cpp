@@ -80,37 +80,44 @@ void qr2_server_key_callback(int keyid, qr2_buffer_t outbuf, void*  )
 }
 
  
-static int playerKeyToIndex(int keyid)
-/* RECON: unverified */ {
-    switch (keyid)
-    {
-    case 21: return 0; case 22: return 3; case 23: return 4; case 24: return 1;
-    case 25: return 2; case 26: return 5; case 27: return 6; case 30: return 7;
-    default: return -1;
-    }
-}
-
 void qr2_player_team_key_callback(int keyid, int index, qr2_buffer_t outbuf, void*  )
 /* RECON: different 33:25875 */ {
+    BF_ASSERT(serverQueryCache);
     if (keyid == 28)                                          
     {
         if (gameLogic)
-            qr2_buffer_addA(outbuf, gameLogic->getTeamName(index ? 2 : 1).c_str());
+        {
+            if (index == 0)
+                qr2_buffer_addA(outbuf, gameLogic->getTeamName(1).c_str());
+            else
+                qr2_buffer_addA(outbuf, gameLogic->getTeamName(2).c_str());
+        }
         else
             qr2_buffer_addA(outbuf, "");
         return;
     }
     if (keyid == 29)
     {
-        if (static_cast<unsigned int>(index) > 1)
-            qr2_buffer_addA(outbuf, "0");
-        else
+        if (static_cast<unsigned int>(index) <= 1)
             qr2_buffer_add_int(outbuf, static_cast<world::IScoreManager*>(world::scoreManager)
                 ->getTeamScore(index + 1)->m_block[12]);  
+        else
+            qr2_buffer_addA(outbuf, "0");
         return;
     }
-    const int idx = playerKeyToIndex(keyid);
-    const char* value = (idx >= 0) ? serverQueryCache->getPlayerKey(index, static_cast<PlayerQueryKey>(idx)) : 0;
+    const char* value = 0;
+    ServerQueryCache* cache = serverQueryCache;
+    switch (keyid)
+    {
+    case 21: value = cache->getPlayerKey(index, PQK_playerName); break;
+    case 22: value = cache->getPlayerKey(index, PQK_totalScore); break;
+    case 23: value = cache->getPlayerKey(index, PQK_someScore1); break;
+    case 24: value = cache->getPlayerKey(index, PQK_ping); break;
+    case 25: value = cache->getPlayerKey(index, PQK_team); break;
+    case 26: value = cache->getPlayerKey(index, PQK_someScore2); break;
+    case 27: value = cache->getPlayerKey(index, PQK_profileId); break;
+    case 30: value = cache->getPlayerKey(index, PQK_isAIPlayer); break;
+    }
     qr2_buffer_addA(outbuf, value ? value : "");
 }
 
@@ -147,7 +154,7 @@ int qr2_count_callback(qr2_key_type keytype, void*  )
 
 void qr2_add_error_callback(qr2_error_t error, gsi_char* errmsg, void*  )
 /* RECON: different 33:34846 */ {
-     
+    BF_ASSERT(error != e_qrnoerror);
     if (error == e_qrconnerror)
     {
         Debug(DEBUGTYPE_8, "Game/MatchMaking/Server/GameSpyBackend.cpp", 196)

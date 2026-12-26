@@ -50,15 +50,6 @@ BoneAnimation::BoneAnimation()
 
  
 
-BoneAnimation::~BoneAnimation()
-/* RECON: different 33:36041 33:41788 */ {
-    if (m_loaded)
-        cleanup();
-}
-
-
- 
-
 void BoneAnimation::cleanup()
 {
     if (m_boneIdToIndex)
@@ -75,6 +66,15 @@ void BoneAnimation::cleanup()
         operator delete[](m_compressed.boneData);
 
     m_memoryUsed = 0;                      
+}
+
+
+ 
+
+BoneAnimation::~BoneAnimation()
+/* RECON: different 33:36041 33:41788 */ {
+    if (m_loaded)
+        cleanup();
 }
 
 
@@ -104,6 +104,20 @@ template <typename T> T readField()
     return v;
 }
 }  
+
+bool BoneAnimation::reload(const std::string& path)
+{
+    if (!m_loaded)
+        return false;
+
+    cleanup();
+    m_loaded = false;
+    load(path);                             
+    return true;
+}
+
+
+ 
 
 bool BoneAnimation::load(const std::string& path)
 /* RECON: different 33:43458 */ {
@@ -206,20 +220,6 @@ bool BoneAnimation::load(const std::string& path)
     }
 
     m_loaded = true;                        
-    return true;
-}
-
-
- 
-
-bool BoneAnimation::reload(const std::string& path)
-{
-    if (!m_loaded)
-        return false;
-
-    cleanup();
-    m_loaded = false;
-    load(path);                             
     return true;
 }
 
@@ -505,9 +505,9 @@ void BoneAnimation::getValue(int bone, float time, hfe::Quat& rotation, hfe::Vec
     }
 }
 
- 
+static int stub_12(int*) /* RECON: stub 33:41788 */ { int a[40]; stub_12(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_12(a); } return x+y+z; }  
 void BoneAnimation::makeScript(hfe::io::IStream* stream)
-/* RECON: different 33:49287 */ {
+{
     std::ostringstream output;
     output << "animationSystem.createAnimation " << animationManager->getName(this) << std::endl;
     if (!looping) output << "animationManager.looping 0" << std::endl;

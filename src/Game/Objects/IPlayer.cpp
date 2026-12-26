@@ -1,6 +1,6 @@
 /* RECON: partial 33:2996 */ #line 1 "Game/Objects/IPlayer.cpp"
  
-
+#include <iostream>
 #include "IPlayer.h"
 
 namespace dice {
@@ -61,4 +61,4 @@ Flag32Bits<world::IPlayer> g_playerFlagBit3(3);
 
 }  
 }  
-/* RECON: missing 33:13411 dice::hfe::Flag32Bits */
+/* RECON: missing 33:13411 dice::hfe::Flag32Bits::Flag32Bits */

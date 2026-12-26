@@ -35,6 +35,10 @@
     {
       "new": "}\n\nnamespace dice {\nnamespace anim {\n \n",
       "old": "}\n \n"
+    },
+    {
+      "new": "#include <iostream>\n#include \"BundlePlayer.h\"\n",
+      "old": "\n#include \"BundlePlayer.h\"\n"
     }
   ],
   "version": 1

@@ -84,25 +84,27 @@ CombatArea* CombatAreaManager::createCombatArea(const std::string& name)
 /* RECON: different 33:44223 */ {
     for (unsigned int i = 0; i < m_areas.size(); ++i)
     {
-        if (compareIgnoreCase(name, m_areas[i]->m_name) == 0)
+        if (compareIgnoreCase(name, std::string(m_areas[i]->m_name)) == 0)
         {
             m_activeArea = m_areas[i];                  
             return m_activeArea;
         }
     }
 
-    CombatArea* area = new CombatArea();                
-    area->m_isPolygon        = 0;
-    area->m_minX             = 0.0f;
-    area->m_minZ             = 0.0f;
-    area->m_maxX             = 0.0f;
-    area->m_maxZ             = 0.0f;
-    area->m_vehicleCategory  = 4;                       
-    area->m_team             = 0;
-    area->m_isExclusion      = false;
-    area->m_usedByPathFinding = false;
-    area->m_layer            = 1;                       
-    area->m_name             = name;
+    CombatArea* newArea = new CombatArea();                
+    newArea->m_isPolygon        = false;
+    newArea->m_minX             = 0.0f;
+    newArea->m_minZ             = 0.0f;
+    newArea->m_maxX             = 0.0f;
+    newArea->m_maxZ             = 0.0f;
+    newArea->m_vehicleCategory  = 4;                       
+    newArea->m_team             = 0;
+    newArea->m_isExclusion      = false;
+    newArea->m_usedByPathFinding = false;
+    newArea->m_layer            = 1;                       
+
+    CombatArea* area = newArea;
+    newArea->m_name             = name;
 
     m_areas.push_back(area);
     m_activeArea = area;
@@ -113,15 +115,15 @@ CombatArea* CombatAreaManager::createCombatArea(const std::string& name)
  
  
 void CombatAreaManager::deleteActiveCombatArea()
-/* RECON: different 33:15036 */ {
+{
     if (!m_activeArea)
         return;
 
-    for (unsigned int i = 0; i < m_areas.size(); ++i)
+    for (std::vector<CombatArea*>::iterator it = m_areas.begin(); it != m_areas.end(); ++it)
     {
-        if (m_areas[i] == m_activeArea)
+        if (*it == m_activeArea)
         {
-            m_areas.erase(m_areas.begin() + i);
+            m_areas.erase(it);
             delete m_activeArea;                        
             m_activeArea = 0;
             return;
@@ -133,10 +135,10 @@ void CombatAreaManager::deleteActiveCombatArea()
  
  
 CombatArea* CombatAreaManager::setActiveCombatArea(const std::string& name)
-/* RECON: different 33:44698 */ {
+{
     for (unsigned int i = 0; i < m_areas.size(); ++i)
     {
-        if (compareIgnoreCase(name, m_areas[i]->m_name) == 0)
+        if (compareIgnoreCase(name, std::string(m_areas[i]->m_name)) == 0)
         {
             m_activeArea = m_areas[i];
             return m_activeArea;
@@ -144,7 +146,6 @@ CombatArea* CombatAreaManager::setActiveCombatArea(const std::string& name)
     }
 
     m_activeArea = 0;                                   
-    return 0;
 }
 
  
@@ -255,21 +256,18 @@ float CombatAreaManager::getTimeAllowedOutside(world::IObject* object)
     if (!object)
         return m_defaultTimeAllowedOutside;
 
-    const world::IObjectTemplate* objectTemplate =
-        world::object_detail::LayoutAccess::objectTemplate(object);           
-
-     
-    world::VehicleCategory category = static_cast<world::VehicleCategory>(4);
     const world::IPlayerControlObjectTemplate* pcoTemplate =
         static_cast<const world::IPlayerControlObjectTemplate*>(
-            objectTemplate->queryInterface(world::IID_IPlayerControlObjectTemplate));    
-    if (pcoTemplate)
-        category = static_cast<world::VehicleCategory>(pcoTemplate->getVehicleCategory());  
+            world::object_detail::LayoutAccess::objectTemplate(object)->queryInterface(
+                world::IID_IPlayerControlObjectTemplate));
+    world::VehicleCategory category = pcoTemplate
+        ? static_cast<world::VehicleCategory>(pcoTemplate->getVehicleCategory())
+        : static_cast<world::VehicleCategory>(4);
 
-     
-    const std::map<world::VehicleCategory, float>::const_iterator entry = m_vehicleTimers.find(category);
+    std::map<world::VehicleCategory, float>::iterator entry = m_vehicleTimers.find(category);
 
-    if (objectTemplate->getClassID() == world::CID_LadderContainerTemplate)   
+    if (world::object_detail::LayoutAccess::objectTemplate(object)->getClassID()
+        == world::CID_LadderContainerTemplate)
         return m_defaultTimeAllowedOutside;
 
     if (entry == m_vehicleTimers.end())

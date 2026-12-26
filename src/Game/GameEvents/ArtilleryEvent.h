@@ -32,7 +32,7 @@ public:
     ArtilleryEvent(int team, Vec2 target, unsigned int unusedWord);
 #endif
 
-    virtual ~ArtilleryEvent() /* RECON: unverified */ {}
+    virtual ~ArtilleryEvent() /* RECON: different 33:43106 33:43175 */ {}
 
     virtual int  getType() const;                             
     virtual void executeClient();                             

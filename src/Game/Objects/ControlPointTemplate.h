@@ -151,7 +151,7 @@ protected:
      
      
      
-      int   m_refCount;                     
+      volatile int   m_refCount;                     
       float radius;                         
       int   startTeam;                      
       std::string controlPointName;         

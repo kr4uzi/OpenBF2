@@ -11,6 +11,7 @@
 #include <cmath>
 #include <cstdlib>
 #include <string>
+#include <iostream>
 
 #include "../../../Core/Ids.h"
 #include "../../../Core/IBase.h"
@@ -27,6 +28,14 @@
 #include "../IWindAffector.h"                                 
 #include "../ObjectLayoutAccess.h"                           
 
+namespace {
+    int*   const g_square             = dice::hfe::Vars::getInt("tank-square", 1);
+    float* const g_oldTurnMod         = dice::hfe::Vars::getFloat("old-turn-mod", 1.5f);
+    float* const g_oldTurnLinit       = dice::hfe::Vars::getFloat("old-turn-limit", 1.0f);
+    float* const g_flyingHeight       = dice::hfe::Vars::getFloat("flying_height", 110.0f);
+    float* const g_engineRunningTimer = dice::hfe::Vars::getFloat("EngineRunningTimer", 5.0f);
+}
+
 namespace dice {
 namespace hfe {
 
@@ -37,12 +46,6 @@ namespace world {
 extern IBase* heightmapCluster;                               
 
 namespace {
-     
-     
-    float* const g_oldTurnMod         = hfe::Vars::getFloat("old-turn-mod", 1.5f);        
-    float* const g_oldTurnLimit       = hfe::Vars::getFloat("old-turn-limit", 1.0f);      
-    float* const g_engineRunningTimer = hfe::Vars::getFloat("EngineRunningTimer", 5.0f);  
-
     inline float readEngineMappedInput(const io::PlayerInput& input, io::PlayerInputMap map)
     /* RECON: unverified */ {
         const int index = static_cast<int>(map);
@@ -51,7 +54,11 @@ namespace {
         return ((input.mappingFlags >> index) & 1ull) ? input.inputs[index] : 0.0f;
     }
 
-     
+    inline float clampValue(float value, float low, float high)
+    /* RECON: unverified */ {
+        return value < low ? low : (value > high ? high : value);
+    }
+
     inline void windAffectorSetActive(IObjectComponent* windAffector, bool active)
     /* RECON: unverified */ {
         static_cast<IWindAffector*>(windAffector)->setIsActive(active);
@@ -90,9 +97,9 @@ EngineBase::EngineBase(const EngineTemplate* objectTemplate)
 }
 
  
- 
+static int stub_3(int*) /* RECON: stub 33:34837 */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; a[3] = 0; a[4] = 0; a[5] = 0; a[6] = 0; a[7] = 0; stub_3(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_3(a); } return x+y+z; }  
 EngineBase::~EngineBase()
-/* RECON: different 33:41986 33:64411 */ {
+{
 }
 
 void EngineBase::init()
@@ -109,28 +116,23 @@ void EngineBase::init()
  
  
  
-void EngineBase::initSound()
-/* RECON: different 33:50023 */ {
-    IObject* root = m_template->m_engineSound.m_byte01 ? getRootParent(this) : this;
-    m_engineSound.reset(new EngineSound(m_template, this, root, &m_template->m_engineSound, &m_soundRpm));
+void EngineBase::disableCachedObject()
+/* RECON: different 33:40200 */ {
+    RotationalBundle::disableCachedObject();
+    reset();                                                                          
+    if (m_wrecked)
+        std::abort();
 }
 
  
-void EngineBase::initSoundTemplates(EngineTemplate* objectTemplate)
-{
-    EngineSound::initTemplates(objectTemplate);
+void EngineBase::enableCachedObject()
+/* RECON: different 33:67625 */ {
+    RotationalBundle::enableCachedObject();
+    if (m_windAffector)
+        windAffectorSetActive(m_windAffector, false);
+    findDriveWheels(&m_driveWheel, 0, this);
 }
 
-void EngineBase::initNetworkableComp()
-/* RECON: different 33:17419 */ {
-    if (m_template && m_template->getNetworkableInfo().compare("") != 0)
-        setNetworkableComp(this, CID_EngineNetworkable);                              
-}
-
- 
- 
- 
- 
 void EngineBase::reset()
 /* RECON: different 33:24551 */ {
     m_float1F4 = -1.0f;                                                               
@@ -157,20 +159,27 @@ void EngineBase::reset()
 }
 
  
-void EngineBase::disableCachedObject()
-/* RECON: different 33:40200 */ {
-    RotationalBundle::disableCachedObject();
-    reset();                                                                          
-    if (m_wrecked)
-        std::abort();
+ 
+ 
+ 
+void EngineBase::initSound()
+/* RECON: different 33:50023 */ {
+    const EngineSoundTemplate* soundTemplate = &m_template->m_engineSound;
+    IObject* root = soundTemplate->m_byte01 ? getRootParent(this) : this;
+    m_engineSound = std::auto_ptr<EngineSound>(
+        new EngineSound(m_template, this, root, &m_template->m_engineSound, &m_soundRpm));
 }
 
-void EngineBase::enableCachedObject()
-/* RECON: different 33:67625 */ {
-    RotationalBundle::enableCachedObject();
-    if (m_windAffector)
-        windAffectorSetActive(m_windAffector, false);
-    findDriveWheels(&m_driveWheel, 0, this);
+ 
+void EngineBase::initNetworkableComp()
+/* RECON: different 33:17419 */ {
+    if (m_template && m_template->getNetworkableInfo().compare("") != 0)
+        setNetworkableComp(this, CID_EngineNetworkable);                              
+}
+
+void EngineBase::initSoundTemplates(EngineTemplate* objectTemplate)
+{
+    EngineSound::initTemplates(objectTemplate);
 }
 
  
@@ -401,32 +410,21 @@ void EngineBase::updateEngineSound()
         m_engineSound->setVelocity(node->getPositionalSpeed());                       
     float rpm;
     if (m_template->getEngineType() & 0x20)
+        rpm = clampValue(m_currentAngle + m_currentAngle, -0.5f, 0.5f) + 0.5f;
+    else
+        rpm = clampValue(m_input, -1.0f, 1.0f);
+    m_soundRpm = rpm;                                                                 
+    float rotational;
+    if (m_engineRunning)
     {
-#if DEDICATED && !defined(_MSC_VER)
-         
-        using namespace engine_arithmetic;
-        float a=(((m_currentAngle))+((m_currentAngle)));
-        if (((a)<((-0.5f)))) a=(-0.5f);
-        else if (((a)>((0.5f)))) a=(0.5f);
-        rpm=((float)(((a)+((0.5f)))));
-#else
-        float a = m_currentAngle + m_currentAngle;
-        if (a < -0.5f) a = -0.5f; else if (a > 0.5f) a = 0.5f;
-        rpm = a + 0.5f;
-#endif
+        const bool engineOn = m_rotationInput.z != 0.0f;
+        const int material = getWheelMaterials(m_driveWheel, 0);
+        m_engineSound->update(engineOn, m_soundInput, material);
+        rotational = m_soundRpm;
     }
     else
     {
-        rpm = m_input;
-        if (rpm < -1.0f) rpm = -1.0f; else if (rpm > 1.0f) rpm = 1.0f;
-    }
-    m_soundRpm = rpm;                                                                 
-    float rotational = 0.0f;
-    if (m_engineRunning)
-    {
-        const int material = getWheelMaterials(m_driveWheel, 0);
-        m_engineSound->update(m_rotationInput.z != 0.0f, m_soundInput, material);            
-        rotational = m_soundRpm;
+        rotational = 0.0f;
     }
     RotationalBundle::updateRotationalSound(false, rotational);
 }
@@ -437,16 +435,16 @@ float EngineBase::getEngineIntensity()
 /* RECON: different 33:53386 */ {
 #if DEDICATED && !defined(_MSC_VER)
      
-    using namespace engine_arithmetic;
-    const int type=m_template->getEngineType();
+    static const float degToRad = 0.017453292f;
+    const int type = m_template->getEngineType();
     float value;
-    if (type&0x20) {
-        const float angle=m_currentAngle;
-        value=(((angle))/((((m_template->getMaxAngleOfAttack()))*((0.017453292f)))));
-    } else value=(m_input);
-    if (((value)<((-1)))) value=(-1);
-    else if (((value)>((1)))) value=(1);
-    return std::fabs(((float)(value)));
+    if (type & 0x20) {
+        const float angle = m_currentAngle;
+        value = angle / (m_template->getMaxAngleOfAttack() * degToRad);
+    } else value = m_input;
+    if (value < -1.0f) value = -1.0f;
+    else if (value > 1.0f) value = 1.0f;
+    return std::fabs(value);
 #else
     float v;
     if (m_template->getEngineType() & 0x20)
@@ -483,7 +481,7 @@ float EngineBase::getCurrentDifferentialRPM(float relativeX) const
     if (!((x)<((0))) && !((x)>((0)))) return (input);
     const float steering=(((turn))*((m_float1D4)));
     const float rpm=((((x)<((0))) ? ((steering)+((1))) : (((1))-(steering)))*((m_input)));
-    const float limit=(*g_oldTurnLimit);
+    const float limit=(*g_oldTurnLinit);
     const float low=((-limit)>(rpm)) ? -limit : rpm;
     return ((low)>(limit)) ? limit : low;
 #else
@@ -525,8 +523,8 @@ float EngineBase::getCurrentDifferentialRPM(float relativeX) const
         rpm = ((((((turn)*(m_float1D4)))+(1.0f)))*(m_input));
     }
     else return (m_input);  
-    if (rpm < -(*g_oldTurnLimit)) rpm = -(*g_oldTurnLimit);
-    if (rpm > (*g_oldTurnLimit)) return (*g_oldTurnLimit);
+    if (rpm < -(*g_oldTurnLinit)) rpm = -(*g_oldTurnLinit);
+    if (rpm > (*g_oldTurnLinit)) return (*g_oldTurnLinit);
      
     return rpm;
 #endif
@@ -534,7 +532,6 @@ float EngineBase::getCurrentDifferentialRPM(float relativeX) const
 
 
  
-float EngineBase::getCurrentTorque() const { return (m_template->m_torque); }
 int   EngineBase::getEngineType()              { return m_template->getEngineType(); }        
 float EngineBase::getGearRatio(int gear) const
 /* RECON: different 33:32201 */ {
@@ -546,6 +543,7 @@ float EngineBase::getGearRatio(int gear) const
 }
 int   EngineBase::getGearChange() const        { return 0; }
 void  EngineBase::setGearChange(int)           {}
+float EngineBase::getCurrentTorque() const { return (m_template->m_torque); }
 
 }  
 }  

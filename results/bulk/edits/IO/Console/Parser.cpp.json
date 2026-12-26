@@ -7,6 +7,18 @@
     {
       "new": "static int stub_10(int*) /* RECON: stub 33:18315 */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; a[3] = 0; a[4] = 0; a[5] = 0; a[6] = 0; stub_10(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_10(a); } return x+y+z; }  \nbool Parser::exchangeVarsAndConsts(const std::string& token, std::string& out, std::string& error)\n",
       "old": " \nbool Parser::exchangeVarsAndConsts(const std::string& token, std::string& out, std::string& error)\n"
+    },
+    {
+      "new": "bool Parser::exchangeVariable(const std::string& name, std::string& out)\n{\n    std::map<std::string, std::string, NoCaseStringCompare>::iterator entry;\n    for (int i = m_depth; i >= 0; --i)\n    {\n        entry = m_levels[i].m_variables.find(name);\n        if (entry != m_levels[i].m_variables.end())\n",
+      "old": "bool Parser::exchangeVariable(const std::string& name, std::string& out)\n{\n    for (int i = m_depth; i >= 0; --i)\n    {\n        __typeof__(m_levels[i].m_variables.find(name)) entry = m_levels[i].m_variables.find(name);\n        if (entry != m_levels[i].m_variables.end())\n"
+    },
+    {
+      "new": "    std::map<std::string, std::string, NoCaseStringCompare>::iterator entry;\n    entry = m_levels[m_depth].m_variables.find(name);\n    if (entry != m_levels[m_depth].m_variables.end())\n        return false;\n    m_levels[m_depth].m_variables.insert(\n        std::map<std::string, std::string, NoCaseStringCompare>::value_type(name, value));\n    return true;\n",
+      "old": "    __typeof__(m_levels[m_depth].m_variables) &variables = m_levels[m_depth].m_variables;\n    if (variables.find(name) != variables.end())\n        return false;\n    variables.insert(std::make_pair(name, value));\n    return true;\n"
+    },
+    {
+      "new": "    std::map<std::string, std::string, NoCaseStringCompare>::iterator entry;\n    entry = m_levels[m_depth].m_constants.find(name);\n    if (entry != m_levels[m_depth].m_constants.end())\n        return false;\n    m_levels[m_depth].m_constants.insert(\n        std::map<std::string, std::string, NoCaseStringCompare>::value_type(name, value));\n    return true;\n",
+      "old": "    __typeof__(m_levels[m_depth].m_constants) &constants = m_levels[m_depth].m_constants;\n    if (constants.find(name) != constants.end())\n        return false;\n    constants.insert(std::make_pair(name, value));\n    return true;\n"
     }
   ],
   "version": 1

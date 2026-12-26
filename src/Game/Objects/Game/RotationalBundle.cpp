@@ -11,6 +11,7 @@
 #include <cfloat>                                   
 #include <cmath>
 #include <string>
+#include <iostream>
 
 #include "../../../Core/Ids.h"
 #include "../../../Core/Debug.h"                     
@@ -24,6 +25,12 @@
 #include "../../../Sound/SoundObjectTemplate.h"       
 #include "../RotationalBundleTemplate.h"
 #include "../../../Scene/Object/ObjectTypes/Game/IPlayerControlObject.h"    
+
+namespace {
+    int*   const g_useOldRotBundle = dice::hfe::Vars::getInt("rot-use-old", 1);
+    float* const g_smoothTime      = dice::hfe::Vars::getFloat("rotationalbundle-sound-smooth-time", 0.15f);
+    float* const g_maxSpeedMod     = dice::hfe::Vars::getFloat("rotationalbundle-max-speed-mod", 30.0f);
+}
 
 namespace dice {
 namespace hfe {
@@ -83,9 +90,9 @@ RotationalBundle::RotationalBundle(const RotationalBundleTemplate* objectTemplat
     }
 }
 
- 
+static int stub_1(int*) /* RECON: stub 33:38829 */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; stub_1(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_1(a); } return x+y+z; }  
 RotationalBundle::~RotationalBundle()
-/* RECON: different 33:41412 */ {
+{
     if (m_rotationSound)
         m_rotationSound->release();
 }
@@ -97,7 +104,10 @@ void RotationalBundle::init()
     Bundle::init();
     const RotationalBundleTemplate* t = static_cast<const RotationalBundleTemplate*>(m_template);
     if (t->m_restoreRotationOnExit)                                                             
-        m_restoreRotation = getCurrentRotation();                                               
+    {
+        Vec3& restore = m_restoreRotation;
+        restore = getCurrentRotation();
+    }
     const Vec3& c = t->m_continousRotationSpeed;
     if (
 #if DEDICATED && !defined(_MSC_VER)
@@ -121,15 +131,13 @@ void RotationalBundle::disableCachedObject()
 /* RECON: different 33:45282 */ {
     if (m_rotationSound)
         m_rotationSound->stop();                                                                
-    m_currentRotation.x = m_currentRotation.y = m_currentRotation.z = 0.0f;
-    m_currentRotationalSpeed.x = m_currentRotationalSpeed.y = m_currentRotationalSpeed.z = 0.0f;
-    m_rotationInput.x = m_rotationInput.y = m_rotationInput.z = 0.0f;
-    m_excessInput.x = m_excessInput.y = m_excessInput.z = 0.0f;
-    m_forwardAxis.x = 0.0f;
+    m_currentRotation = Vec3(0.0f, 0.0f, 0.0f);
+    m_currentRotationalSpeed = Vec3(0.0f, 0.0f, 0.0f);
+    m_rotationInput = Vec3(0.0f, 0.0f, 0.0f);
+    m_excessInput = Vec3(0.0f, 0.0f, 0.0f);
+    m_forwardAxis = Vec3(0.0f, 0.0f, 1.0f);
     m_byte188 = true;
     m_byte189 = false;
-    m_forwardAxis.y = 0.0f;
-    m_forwardAxis.z = 1.0f;
     m_soundValue = 0.0f;
     m_dword190 = 0;
     m_byte194 = false;
@@ -311,11 +319,6 @@ void RotationalBundle::initNetworkableComp()
  
  
 namespace {
-     
-    int*   const g_rotUseOld               = hfe::Vars::getInt("rot-use-old", 1);                        
-    float* const g_rotationalMaxSpeedMod   = hfe::Vars::getFloat("rotationalbundle-max-speed-mod", 30.0f);  
-
-     
     inline float&       axisOf(Vec3& v, int axis)             /* RECON: unverified */ { return (&v.x)[axis]; }
     inline const float& axisOf(const Vec3& v, int axis)       /* RECON: unverified */ { return (&v.x)[axis]; }
 }
@@ -327,7 +330,7 @@ void RotationalBundle::calculateAndClipAngle(const RotationalBundleTemplate* t, 
         axisOf(t->m_continousRotationSpeed,axis),axisOf(t->m_maxSpeed,axis),axisOf(t->m_maxRotation,axis),
         axisOf(t->m_minRotation,axis),t->m_rememberExcessInput,t->m_snapToZeroOnNoInput,t->m_automaticReset,
         t->m_useDeAcceleration,t->m_capMaxSpeed};
-    rotation_axis_arithmetic::step(settings,axisOf(m_rotationInput,axis),dt,*g_rotUseOld,*g_rotationalMaxSpeedMod,
+    rotation_axis_arithmetic::step(settings,axisOf(m_rotationInput,axis),dt,*g_useOldRotBundle,*g_maxSpeedMod,
         axisOf(m_currentRotation,axis),axisOf(m_currentRotationalSpeed,axis),axisOf(m_excessInput,axis),m_byte189);
 #else
     const float accel   = axisOf(t->m_acceleration, axis);               
@@ -367,7 +370,7 @@ void RotationalBundle::calculateAndClipAngle(const RotationalBundleTemplate* t, 
     }
 
      
-    if (*g_rotUseOld == 1)
+    if (*g_useOldRotBundle == 1)
     {
         float target;
         if (t->m_automaticReset)
@@ -385,7 +388,7 @@ void RotationalBundle::calculateAndClipAngle(const RotationalBundleTemplate* t, 
 
         if (t->m_capMaxSpeed)                                                        
         {
-            const float cap = axisOf(t->m_maxSpeed, axis) * *g_rotationalMaxSpeedMod;
+            const float cap = axisOf(t->m_maxSpeed, axis) * *g_maxSpeedMod;
             if (target > cap)  target = cap;
             if (target < -cap) target = -cap;
         }
@@ -528,13 +531,6 @@ void RotationalBundle::calculateAndClipAngle(const RotationalBundleTemplate* t, 
 
  
  
-namespace {
-     
-     
-     
-    float* const g_rotationalSoundSmoothTime = hfe::Vars::getFloat("rotationalbundle-sound-smooth-time", 0.15f);
-}
-
 void RotationalBundle::updateRotationalSound(bool fromSpeed, float level)
 /* RECON: different 33:64325 */ {
     if (!m_rotationSound || m_template->getClassID() == CID_LandingGearTemplate)
@@ -597,15 +593,15 @@ void RotationalBundle::updateRotationalSound(bool fromSpeed, float level)
     {
 #if DEDICATED && !defined(_MSC_VER)
         __typeof__(smooth_in_out(m_soundValue,target,reinterpret_cast<float*>(&m_dword190),
-            *g_rotationalSoundSmoothTime,0.033333335f)) v = smooth_in_out(m_soundValue,target,reinterpret_cast<float*>(&m_dword190),
-            *g_rotationalSoundSmoothTime,0.033333335f);
+            *g_smoothTime,0.033333335f)) v = smooth_in_out(m_soundValue,target,reinterpret_cast<float*>(&m_dword190),
+            *g_smoothTime,0.033333335f);
         if ((((0))>(v))) v=(0);
         else if (((v)>((1)))) v=(1);
         m_soundValue=((float)(v));
         if ((((0.000049999999f))>=(v)))
 #else
         float v = smooth_in_out(m_soundValue, target, reinterpret_cast<float*>(&m_dword190),
-                                *g_rotationalSoundSmoothTime, 0.033333335f);
+                                *g_smoothTime, 0.033333335f);
         if (v < 0.0f) v = 0.0f; else if (v > 1.0f) v = 1.0f;
         m_soundValue = v;
         if (v <= 0.000049999999f)

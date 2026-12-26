@@ -3,6 +3,22 @@
     {
       "new": "static bool isStringCrypted(const std::string& value)\n",
       "old": "bool isStringCrypted(const std::string& value)\n"
+    },
+    {
+      "new": "static bool isStringCrypted(const std::string& value)\n{\n    return value.size() > cryptPrefix.size() &&\n        value.compare(0, cryptPrefix.size(), cryptPrefix) == 0;\n}\n\n \nstd::string cryptCDKey(const std::string&) { return \"\"; }\n",
+      "old": "std::string cryptCDKey(const std::string&) { return \"\"; }\n\n \nstatic bool isStringCrypted(const std::string& value)\n{\n    return value.size() > cryptPrefix.size() &&\n        value.compare(0, cryptPrefix.size(), cryptPrefix) == 0;\n}\n"
+    },
+    {
+      "new": "#include <iostream>\n#include \"Misc.h\"\n",
+      "old": " \n#include \"Misc.h\"\n"
+    },
+    {
+      "new": "static bool isStringCrypted(const std::string& value)\n{\n    return value.size() > cryptPrefix.size() &&\n        value.substr(0, cryptPrefix.size()) == cryptPrefix;\n}\n",
+      "old": "static bool isStringCrypted(const std::string& value)\n{\n    return value.size() > cryptPrefix.size() &&\n        value.compare(0, cryptPrefix.size(), cryptPrefix) == 0;\n}\n"
+    },
+    {
+      "new": "namespace gamespy { extern int g_XPackGameID; }\n\nint getXPackProductID(std::string modName)\n{\n    const int comparison = compareIgnoreCase(modName, std::string(\"xpack\"));\n    if (comparison == 0)\n        return gamespy::g_XPackGameID;\n    return -1;\n}\n",
+      "old": "int getXPackProductID(std::string modName)\n{\n    const int comparison = compareIgnoreCase(modName, std::string(\"xpack\"));\n    if (comparison == 0)\n        return 1256;\n    return -1;\n}\n"
     }
   ],
   "version": 1

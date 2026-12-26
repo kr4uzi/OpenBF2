@@ -159,7 +159,7 @@ struct AiPlayerVehiclePayload
  
  
 bool ServerGameLogic::init()
-/* RECON: unverified 33:21997 */ {
+{
     io::networkManager->clear();
     GameLogic::init();
     return true;
@@ -213,7 +213,7 @@ void ServerGameLogic::printCameraCoordToConsole() const
  
  
 void ServerGameLogic::toggleLocalFreeCamera()
-/* RECON: unverified 33:25249 */ {
+{
     do_toggleFreeCamera(world::playerManager->getLocalHumanPlayer());
 }
 
@@ -240,9 +240,9 @@ void ServerGameLogic::moveLocalHumanPlayerToCamera()
 }
 
  
- 
+static int stub_6(int*) /* RECON: stub 33:45991 */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; a[3] = 0; stub_6(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_6(a); } return x+y+z; }  
 void ServerGameLogic::moveLocalHumanPlayerToPoint(const Vec3& position)
-/* RECON: different 33:47999 */ {
+{
     world::IPlayer* player = world::playerManager->getLocalHumanPlayer();
     if (!player)
         return;
@@ -342,7 +342,7 @@ int ServerGameLogic::handleGameEventManagerEvent(world::IPlayer*, GameEvent*)
 }
 
 bool ServerGameLogic::unload()
-/* RECON: unverified 33:20433 */ {
+{
     if (!GameLogic::unload())
         return false;
 
@@ -375,8 +375,8 @@ void ServerGameLogic::reset()
     GameLogic::reset();
     if (world::artilleryManager)
         world::artilleryManager->reset();
-    if (world::commanderToolsManager)
-        world::commanderToolsManager->reset();
+    if (world::CommanderToolsManager::m_instance)
+        world::CommanderToolsManager::m_instance->reset();
     if (world::uavVehicleManager)
         world::uavVehicleManager->reset();
 
@@ -412,8 +412,8 @@ void ServerGameLogic::update(float deltaTime)
     GameLogic::update(deltaTime);
     if (world::artilleryManager)
         world::artilleryManager->update(deltaTime);
-    if (world::commanderToolsManager)
-        world::commanderToolsManager->update(deltaTime);
+    if (world::CommanderToolsManager::m_instance)
+        world::CommanderToolsManager::m_instance->update(deltaTime);
     if (world::uavVehicleManager)
         world::uavVehicleManager->update(deltaTime);
     world::supplyDropManager->update();
@@ -434,17 +434,21 @@ void ServerGameLogic::update(float deltaTime)
     ServerVoteManager::getInstance()->updateKickPlayers();                      
 }
 
+static inline world::IScoreManager* scoreBoard()
+/* RECON: unverified */ {
+    return static_cast<world::IScoreManager*>(world::scoreManager);
+}
+
 void ServerGameLogic::uPlayingWinner()
 /* RECON: different 33:18618 */ {
-    world::IScoreManager* const scores = static_cast<world::IScoreManager*>(world::scoreManager);
-    if ((scores->getTeamScore(1)->m_tickets > 0
-         || scores->getTeamScore(2)->m_tickets > 0)
-        && scores->getTeamScore(1)->m_tickets > 0)
+    if ((scoreBoard()->getTeamScore(1)->m_tickets > 0
+         || scoreBoard()->getTeamScore(2)->m_tickets > 0)
+        && scoreBoard()->getTeamScore(1)->m_tickets > 0)
     {
-        scores->getTeamScore(2);
+        scoreBoard()->getTeamScore(2);
     }
-    const int first = scores->getTeamScore(1)->m_tickets;
-    const int second = scores->getTeamScore(2)->m_tickets;
+    const int first = scoreBoard()->getTeamScore(1)->m_tickets;
+    const int second = scoreBoard()->getTeamScore(2)->m_tickets;
     unsigned char winner;
     if (first > second)
         winner = 1;
@@ -452,12 +456,12 @@ void ServerGameLogic::uPlayingWinner()
         winner = 2;
     else
         winner = 0;
-    scores->setWinner(winner);
+    scoreBoard()->setWinner(winner);
     setGameStatus(static_cast<GameStatus>(2), false, 0.0f);
-    if (static_cast<unsigned char>(scores->getWinner()))
-        scores->setVictoryType(3);
+    if (static_cast<unsigned char>(scoreBoard()->getWinner()))
+        scoreBoard()->setVictoryType(3);
     else
-        scores->setVictoryType(0);
+        scoreBoard()->setVictoryType(0);
 }
 
  
@@ -466,23 +470,24 @@ void ServerGameLogic::uPlayingWinner()
 void ServerGameLogic::setGameStatus(GameStatus status, bool, float delay)
 /* RECON: different 33:28652 */ {
     m_gameStatus = static_cast<int>(status);                                    
-    int payload = static_cast<int>(status);
-    PostRemoteEvent* event = new PostRemoteEvent(ECGameLogic, 1, false, &payload, 4, delay);    
+    PostRemoteEvent* event = new PostRemoteEvent(ECGameLogic, 1, false, reinterpret_cast<int*>(&status), 4, delay);
     game->sendGameEventToAllConnected(event);                                   
-    eventManager->postEvent(ECGameLogic, 1, &payload, delay);                   
+    eventManager->postEvent(ECGameLogic, 1, reinterpret_cast<int*>(&status), delay);
 }
 
  
  
 void ServerGameLogic::togglePause()
 /* RECON: different 33:60474 */ {
+    int status;
     if (m_gameStatus == 4)
-        ServerGameLogic::setGameStatus(static_cast<GameStatus>(m_statusBeforePause), true, 0.0f);
+        status = m_statusBeforePause;
     else
     {
         m_statusBeforePause = m_gameStatus;
-        ServerGameLogic::setGameStatus(static_cast<GameStatus>(4), true, 0.0f);
+        status = 4;
     }
+    setGameStatus(static_cast<GameStatus>(status), true, 0.0f);
     geom::IParticleSystemManager* const particles = geom::asParticleSystemManager(
         classManager->getSingleton(std::string("ParticleSystemManager")));
     if (particles)
@@ -742,15 +747,12 @@ world::IObject* ServerGameLogic::spawnObject(const world::IObjectTemplate* objec
 void ServerGameLogic::uFirstPreGame()
 /* RECON: different 33:58934 */ {
     m_preGame = false;                                                          
-    for (std::map<unsigned int, world::IObject*>::iterator it = m_controlPointMap.begin();
-         it != m_controlPointMap.end(); ++it)
+    std::map<unsigned int, world::IObject*>::iterator it;
+    for (it = m_controlPointMap.begin(); it != m_controlPointMap.end(); ++it)
         static_cast<world::ControlPoint*>(it->second)->reset();                 
-    for (std::map<unsigned int, world::IObject*>::iterator it = m_supplyDepotMap.begin();
-         it != m_supplyDepotMap.end(); ++it)
-         
+    for (it = m_objectSpawnerMap.begin(); it != m_objectSpawnerMap.end(); ++it)
         static_cast<world::SupplyDepot*>(it->second)->reset();                  
-    for (std::map<unsigned int, world::IObject*>::iterator it = m_objectSpawnerMap.begin();
-         it != m_objectSpawnerMap.end(); ++it)
+    for (it = m_playerControlObjectMap.begin(); it != m_playerControlObjectMap.end(); ++it)
         static_cast<world::ObjectSpawner*>(it->second)->reset();
 }
 
@@ -759,14 +761,12 @@ void ServerGameLogic::uPreGame(float)
     if (m_preGame)                                                              
         uFirstPreGame();
     setGameStatus(GameStatus_Playing, false, 0.0f);
-    const float spawnDelayTicks = 30.0f * m_startDelay;                         
     const std::list<world::IPlayer*>& players = world::playerManager->getPlayers();    
+    const int spawnDelayTicks = static_cast<int>(30.0f * m_startDelay);
     for (std::list<world::IPlayer*>::const_iterator it = players.begin(); it != players.end(); ++it)
     {
-        world::IPlayer* player = *it;
-        resetPlayerFreeCameraPosition(player);                                  
-        const int tick = WorldPref::getTickCount();
-        player->setSpawnAtTick(static_cast<unsigned int>(spawnDelayTicks + static_cast<float>(tick)));    
+        resetPlayerFreeCameraPosition(*it);                                  
+        (*it)->setSpawnAtTick(WorldPref::getTickCount() + spawnDelayTicks);
     }
 }
 
@@ -794,21 +794,17 @@ int ServerGameLogic::getTicketLimitReachedId(unsigned int teamIndex, int tickets
     if (teamIndex > 1)
         return 0;
 
-    std::map<int, int>& limits = m_ticketLimits[teamIndex];
-    std::map<int, int>::iterator negative = limits.begin();
-    std::map<int, int>::iterator positive = negative;
-    while (negative != limits.end())
+    std::map<int, int>::iterator it = m_ticketLimits[teamIndex].begin();
+    while (it != m_ticketLimits[teamIndex].end())
     {
-        const int negativeLimit = negative->second;
-        if (tickets <= negativeLimit && negativeLimit < m_previousTicketCount[teamIndex])
-            return -negative->first;
+        if (tickets <= it->second && it->second < m_previousTicketCount[teamIndex])
+            return -it->first;
 
-        const int positiveLimit = positive->second;
-        if (tickets <= positiveLimit && positiveLimit < m_previousTicketCount[teamIndex])
+        std::map<int, int>::iterator positive = it;
+        if (tickets <= positive->second && positive->second < m_previousTicketCount[teamIndex])
             return positive->first;
 
-        ++negative;
-        positive = negative;
+        ++it;
     }
     return 0;
 }
@@ -1099,7 +1095,7 @@ void ServerGameLogic::createObject(std::string name)
  
  
 int ServerGameLogic::calcNextMapIndex() const
-/* RECON: unverified 33:46621 */ {
+{
     int next = m_currentLevel + 1;
     if (m_nextLevel >= 0)
         next = m_nextLevel;
@@ -1584,7 +1580,7 @@ bool ServerGameLogic::selectKitAndUnlockLevel(world::IPlayer* player, int kit, i
  
 void ServerGameLogic::handleDrop(world::IObject* item, world::IPlayer* player,
                                  world::IObject* playerVehicle, bool  )
-/* RECON: unverified 33:63077 */ {
+{
     world::IItemContainerObject* container = 0;
     if (playerVehicle)
     {
@@ -2355,14 +2351,14 @@ void ServerGameLogic::spawnPlayer(world::IPlayer* playerArg, std::pair<Vec3, Vec
  
 ServerGameLogic::~ServerGameLogic()
 /* RECON: different 33:17457 33:41703 33:59535 */ {
-    if (world::commanderToolsManager)
-        delete world::commanderToolsManager;
+    if (world::CommanderToolsManager::m_instance)
+        delete world::CommanderToolsManager::m_instance;
     if (world::uavVehicleManager)
         delete world::uavVehicleManager;
 }
 
 void ServerGameLogic::setNumberOfTickets(unsigned int team, unsigned int tickets)
-/* RECON: unverified 33:27361 */ {
+{
     if (team - 1 <= 1)
     {
         reinterpret_cast<world::ScoreManager*>(world::scoreManager)
@@ -2373,7 +2369,7 @@ void ServerGameLogic::setNumberOfTickets(unsigned int team, unsigned int tickets
  
  
 unsigned int ServerGameLogic::getNumberOfTickets(unsigned int team) const
-/* RECON: unverified 33:30558 */ {
+{
     if (team - 1 <= 1)
     {
         return static_cast<unsigned int>(
@@ -2442,7 +2438,7 @@ static std::map<unsigned int, unsigned int> m_startTicketsPerSetup[2];
  
  
 void ServerGameLogic::setTicketChangePerSecond(unsigned int team, float rate)
-/* RECON: unverified 33:36064 */ {
+{
     if (team - 1 <= 1)
     {
         m_ticketChangePerSecond[team - 1] = rate;
@@ -2463,7 +2459,7 @@ float ServerGameLogic::getTicketChangePerSecond(unsigned int team)
  
  
 void ServerGameLogic::setTicketState(unsigned int team, int state)
-/* RECON: unverified 33:54516 */ {
+{
     if (team - 1 <= 1)
     {
         reinterpret_cast<world::ScoreManager*>(world::scoreManager)
@@ -2474,7 +2470,7 @@ void ServerGameLogic::setTicketState(unsigned int team, int state)
  
  
 int ServerGameLogic::getTicketState(unsigned int team)
-/* RECON: unverified 33:39262 */ {
+{
     if (team - 1 <= 1)
     {
         return reinterpret_cast<world::ScoreManager*>(world::scoreManager)
@@ -2520,10 +2516,11 @@ void ServerGameLogic::setDefaultNumberOfTicketsEx(unsigned int maxPlayers, unsig
 /* RECON: different 33:43467 */ {
     if (team - 1 <= 1)
     {
-        std::pair<std::map<unsigned int, unsigned int>::iterator, bool> inserted =
+        std::map<unsigned int, unsigned int>::iterator it = m_startTicketsPerSetup[team - 1].find(maxPlayers);
+        if (it != m_startTicketsPerSetup[team - 1].end())
+            it->second = tickets;
+        else
             m_startTicketsPerSetup[team - 1].insert(std::make_pair(maxPlayers, tickets));
-        if (!inserted.second)
-            inserted.first->second = tickets;
     }
 }
 
@@ -2591,7 +2588,7 @@ void setAllUnlockLevels(std::map<int, int>* unlocks, int level)
  
  
 void ServerGameLogic::setUnlockAll(bool enabled)
-/* RECON: unverified 33:39682 */ {
+{
     m_unlockAll = enabled;
     if (enabled)
     {
@@ -2763,7 +2760,7 @@ PyObject* sgl_getIsAIGame(PyObject*, PyObject*)
  
 PyObject* sgl_getControlPointsInGroup(PyObject*, PyObject* args)
 /* RECON: different 33:52755 */ {
-    int group = 0;
+    int group;
     if (py_arg<int>(args, 0, group))
         return 0;
 
@@ -2774,9 +2771,10 @@ PyObject* sgl_getControlPointsInGroup(PyObject*, PyObject* args)
     if (!result)
         return 0;
 
+    int i = 0;
     for (std::vector<world::IObject*>::const_iterator it = controlPoints.begin();
-         it != controlPoints.end(); ++it)
-        PyTuple_SET_ITEM(result, static_cast<int>(it - controlPoints.begin()), wrapObject(*it));
+         it != controlPoints.end(); ++it, ++i)
+        PyTuple_SET_ITEM(result, i, wrapObject(*it));
     return result;
 }
 
@@ -3050,12 +3048,11 @@ PyObject* sh_setEnableCommander(PyObject*, PyObject* args)
  
  
 PyObject* sgl_getSettingsBool(PyObject*, PyObject* args)
-/* RECON: different 33:25197 */ {
+{
     std::string key;
     if (py_arg<std::string>(args, 0, key))
         return 0;
-    const bool fallback = false;
-    return PyInt_FromLong(settings->boolGet(key, fallback) != 0);
+    return PyInt_FromLong(settings->boolGet(key, false) != 0);
 }
 
 }  
@@ -3151,7 +3148,7 @@ bool ServerGameLogic::killPlayer(world::IPlayer* player, bool a, bool b)
 
  
 void ServerGameLogic::triggerSpecialGameEvent(SpecialGameEventType type, void* payload)
-/* RECON: unverified 33:24291 */ {
+{
     if (type == SGE_HitIndicator && payload)
     {
         if (serverSettings->m_hitIndicator)                                    
@@ -3195,17 +3192,17 @@ world::IObject* findKitObject(const Vec3& position, float radius)
  
 bool ServerGameLogic::pickUpClosestKit(world::IPlayer* player, world::IObject* soldier, float radius)
 /* RECON: different 33:15967 */ {
+    world::IItemObject* item = 0;
     world::IObject* const kit = findKitObject(soldier->getAbsolutePosition(), radius);    
-    world::IItemObject* const item =
-        kit ? static_cast<world::IItemObject*>(kit->queryInterface(world::IID_IItemObject)) : 0;
+    if (kit)
+        item = static_cast<world::IItemObject*>(kit->queryInterface(world::IID_IItemObject));
     if (!item)
         return false;
 
     world::IItemContainerObject* const container = static_cast<world::IItemContainerObject*>(
         soldier->queryInterface(world::IID_IItemContainerObject));            
-    world::IItemObject* const kitItem =
-        static_cast<world::IItemObject*>(kit->queryInterface(world::IID_IItemObject));    
-    if (container->getItemContainerType() == kitItem->getItemType())         
+    if (container->getItemContainerType() ==
+        static_cast<world::IItemObject*>(kit->queryInterface(world::IID_IItemObject))->getItemType())
     {
         handlePickup(kit, player, soldier, true);                             
         player->setKitTimeStamp(WorldPref::getWorldTime());                   

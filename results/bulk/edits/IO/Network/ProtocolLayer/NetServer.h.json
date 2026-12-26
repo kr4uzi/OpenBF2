@@ -7,6 +7,26 @@
     {
       "new": "    virtual std::string getServerAddress() const                                  = 0;   \n};\n",
       "old": "    virtual std::string getServerAddress() const                                  = 0;   \n\nprotected:\n     \n     \n    ~INetServer() {}\n};\n"
+    },
+    {
+      "new": "    unsigned int sendPingResponse(int, unsigned int);                                    \n    unsigned int handlePingRequest(int);\n",
+      "old": "    unsigned int sendPingResponse(int, unsigned int);                                    \n    void handlePingRequest(int);\n"
+    },
+    {
+      "new": "    unsigned int handleDataPacket(int, unsigned int);\n\n    SWConnection* findConnection(int connectionId) const\n    {\n        std::map<int, SWConnection*>::const_iterator it = m_connections.find(connectionId);\n        if (it == m_connections.end())\n            return 0;\n        return it->second;\n    }\n",
+      "old": "    void handleDataPacket(int, unsigned int);\n"
+    },
+    {
+      "new": "    unsigned int sendDisconnect(unsigned int, const std::string&);\n",
+      "old": "    void sendDisconnect(unsigned int, const std::string&);\n"
+    },
+    {
+      "new": "        std::map<int, SWConnection*>::const_iterator it = m_connections.find(connectionId);\n        return (it == m_connections.end()) ? 0 : it->second;\n",
+      "old": "        std::map<int, SWConnection*>::const_iterator it = m_connections.find(connectionId);\n        if (it == m_connections.end())\n            return 0;\n        return it->second;\n"
+    },
+    {
+      "new": "        if (it != m_connections.end())\n            return it->second;\n        return 0;\n",
+      "old": "        return (it == m_connections.end()) ? 0 : it->second;\n"
     }
   ],
   "version": 1

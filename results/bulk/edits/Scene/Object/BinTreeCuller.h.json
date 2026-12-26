@@ -23,6 +23,10 @@
     {
       "new": "    int m_traversalChild[256];                   \n",
       "old": "    int m_traversalChild[257];                   \n"
+    },
+    {
+      "new": "    volatile int   m_refCount;                          \n    Node* m_root;                              \n    ObjectPredicator*      m_queryPredicator;   \n    Vec3                   m_queryOrigin;\n    Vec3 m_directionStart;\n    Vec3 m_directionEnd;\n    Vec3 m_direction;                         \n    Vec3 m_directionOverLengthSquared;        \n    float                  m_queryRadius;      \n    Frustum                m_queryFrustum;       \n    std::vector<IObject*>* m_queryOut;           \n    std::vector<IObject*>* m_queryAllVisible;    \n    std::vector<std::pair<float, IObject*> >* m_directionOut;  \n    int m_traversalChild[256];                   \n    Node* m_traversalNode[256];                 \n    bool  m_locked;                            \n};\n",
+      "old": "    volatile int   m_refCount;                          \n    Node* m_root;                              \n    bool  m_locked;                            \n\n     \n     \n    std::vector<IObject*>* m_queryOut;           \n    ObjectPredicator*      m_queryPredicator;   \n     \n    Vec3                   m_queryOrigin;\n    float                  m_queryRadius;      \n\n     \n     \n    Frustum                m_queryFrustum;       \n    std::vector<IObject*>* m_queryAllVisible;    \n     \n     \n     \n    Vec3 m_directionStart;\n     \n    Vec3 m_directionEnd;\n    Vec3 m_direction;                         \n    Vec3 m_directionOverLengthSquared;        \n     \n    std::vector<std::pair<float, IObject*> >* m_directionOut;  \n\n     \n     \n     \n    int m_traversalChild[256];                   \n    Node* m_traversalNode[256];                 \n};\n"
     }
   ],
   "version": 1

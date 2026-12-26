@@ -7,6 +7,10 @@
     {
       "new": "    m_delay = delay;\n    m_dirty = true;\n",
       "old": "    m_dirty = true;\n    m_delay = delay;\n"
+    },
+    {
+      "new": "static int stub_6(int*) /* RECON: stub 33:16939 */ { int a[40]; a[0] = 0; a[1] = 0; stub_6(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_6(a); } return x+y+z; }\nconst std::string& EndOfRoundInfo::getData() const\n",
+      "old": "\nconst std::string& EndOfRoundInfo::getData() const\n"
     }
   ],
   "version": 1

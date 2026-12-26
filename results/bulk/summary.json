@@ -1,29 +1,29 @@
 {
   "by_source": {
     "console": {
-      "bytes": 956364,
-      "functions": 9120
+      "bytes": 1042617,
+      "functions": 9561
     },
     "landed": {
-      "bytes": 103,
-      "functions": 2
+      "bytes": 175,
+      "functions": 3
     },
     "reference": {
-      "bytes": 780115,
-      "functions": 11874
+      "bytes": 1120807,
+      "functions": 13496
     }
   },
-  "code_bytes_emitted": 5710579,
-  "code_bytes_equal_unverified": 55720,
-  "code_bytes_exact": 1736582,
-  "code_bytes_near": 352847,
+  "code_bytes_emitted": 5886818,
+  "code_bytes_equal_unverified": 3281,
+  "code_bytes_exact": 2163599,
+  "code_bytes_near": 352571,
   "code_bytes_total": 8281113,
-  "functions_emitted": 30652,
-  "functions_equal_unverified": 412,
-  "functions_exact": 20996,
-  "functions_near": 1681,
+  "functions_emitted": 31981,
+  "functions_equal_unverified": 32,
+  "functions_exact": 23060,
+  "functions_near": 1438,
   "functions_total": 48726,
-  "judge_sha256": "0ac4c504404d30e7492889fb0cf4cb8e68320286b1cb54c99082808e73aa188c",
+  "judge_sha256": "47577b459929266365f10aac0df70205bc0a921e0d29eab93e7c80595f8b890f",
   "profile_sha256": "b1ce54b3ba0bc5057df67f8998f3a4cd8a227b3e00dadea2a8ab0746704f962d",
   "program": "bf2-linux-ia32",
   "program_sha256": "375142257fd35ccef948701755ec133015251664eb8bdf8b5c1ef0b95379d675",
@@ -36,8 +36,8 @@
       "ok": 1
     },
     "reference": {
-      "failed": 4,
-      "ok": 579
+      "failed": 2,
+      "ok": 586
     }
   },
   "version": 1

@@ -39,7 +39,7 @@ public:
      
      
     explicit KilledByEvent(const KilledByData& data) : GameEvent(), m_data(data) /* RECON: unverified */ {}
-    virtual ~KilledByEvent() /* RECON: unverified */ {}
+    virtual ~KilledByEvent() /* RECON: different 33:12103 33:61096 */ {}
 
     virtual int  getType() const;                             
     virtual void executeClient();

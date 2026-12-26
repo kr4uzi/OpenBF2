@@ -1,0 +1,9 @@
+{
+  "edits": [
+    {
+      "new": "#include <iostream>\n#include \"AirDraftEffectBundle.h\"\n",
+      "old": " \n#include \"AirDraftEffectBundle.h\"\n"
+    }
+  ],
+  "version": 1
+}

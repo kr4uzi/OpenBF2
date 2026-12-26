@@ -8,6 +8,7 @@
 
 #include <cmath>
 #include <string>
+#include <iostream>
 
 #include "NullSound.h"                                    
 #include "SoundObjectTemplate.h"                          
@@ -19,17 +20,17 @@
 #include "../Core/System.h"
 #include "../Math/Math.h"
 
+namespace {
+    const float g_zero = 0.0f;
+    const dice::hfe::Vec3 g_zeroVec(0.0f, 0.0f, 0.0f);
+    float* const g_smoothTime = dice::hfe::Vars::getFloat("engine-sound-smooth-time", 0.1f);
+}
+
 namespace dice {
 namespace hfe {
 
-namespace {
-     
-    const float g_zero = 0.0f;
-     
-    float* const g_engineSoundSmoothTime = Vars::getFloat("engine-sound-smooth-time", 0.1f);
-    float* const g_rpmWheel = Vars::getFloat("rpm-wheel", 0.06f);
-    float* const g_rpmK = Vars::getFloat("rpm-k", 10.0f);
-}
+float* g_wheelRotationFactor = Vars::getFloat("rpm-wheel", 0.06f);
+float* g_rpmK = Vars::getFloat("rpm-k", 10.0f);
 
 
  
@@ -136,7 +137,9 @@ void EngineSound::setIsRunning(bool running, bool forceStop, bool notLocal)
         }
         for (int i = 0; i <= 3; ++i)
         {
-            m_velocity.x = m_velocity.y = m_velocity.z = 0.0f;
+            m_velocity.x = 0.0f;
+            m_velocity.y = 0.0f;
+            m_velocity.z = 0.0f;
             if (m_sounds[i])
                 m_sounds[i]->play();                                                   
         }
@@ -174,11 +177,7 @@ float EngineSound::update(bool engineOn, float input, int material)
     float value;
     if (m_newStyleAudio)
     {
-#if DEDICATED && !defined(_MSC_VER)
-        sound_tick_arithmetic::load(m_load,m_evaluators[1].m_scale,m_evaluators[2].m_scale,engineOn,input);
-        value=sound_tick_arithmetic::audioValue(updateAudioRpm(engineOn,input,material));
-#else
-        const float target = engineOn ? input : 0.0f;
+        const float target = (engineOn ? 1.0f : 0.0f) * input;
         float delta = target - m_load;
         if (delta < -0.2f)      delta = -0.2f;
         else if (delta > 0.2f)  delta = 0.2f;
@@ -191,20 +190,15 @@ float EngineSound::update(bool engineOn, float input, int material)
         m_evaluators[2].m_scale = rpm2;                                                
         value = updateAudioRpm(engineOn, input, material) / 1.1f;
         if (value < 0.0f) value = 0.0f; else if (value > 1.0f) value = 1.0f;
-#endif
     }
     else
     {
         m_rpm = *m_rpmSource;
-#if DEDICATED && !defined(_MSC_VER)
-        value=sound_tick_arithmetic::legacyValue(m_rpm);
-#else
-        value = std::fabs(m_rpm / 1.2f);
-#endif
+        value = std::fabs(*m_rpmSource / 1.2f);
     }
     if (std::fabs(value) < 0.000099999997f)
         value = 0.0f;
-    m_values[1] = m_values[2] = m_values[0] = value;
+    m_values[0] = m_values[2] = m_values[1] = value;
 #if !DEDICATED || defined(_MSC_VER)
     return value;
 #endif
@@ -223,8 +217,8 @@ float EngineSound::updateAudioRpm(bool engineOn, float input, int material)
          
          
         const __typeof__(engine_sway_arithmetic::noiseParameters(rpm,
-            m_template->m_materialTweak, *g_rpmWheel, m_velocity)) parameters = engine_sway_arithmetic::noiseParameters(rpm,
-            m_template->m_materialTweak, *g_rpmWheel, m_velocity);
+            m_template->m_materialTweak, *g_wheelRotationFactor, m_velocity)) parameters = engine_sway_arithmetic::noiseParameters(rpm,
+            m_template->m_materialTweak, *g_wheelRotationFactor, m_velocity);
         const float noiseDraw = static_cast<float>(((Rand.getRaw() >> 7) | 1u) + 1u);
         m_noiseRpm = engine_sway_arithmetic::noise(parameters, noiseDraw);  
         const float delayDraw = static_cast<float>(((Rand.getRaw() >> 7) | 1u) + 1u);
@@ -234,7 +228,7 @@ float EngineSound::updateAudioRpm(bool engineOn, float input, int material)
             m_noiseRpm = ((float)((((0.30000001f))+((m_noiseRpm)))));  
 #else
         const float amount = (0.1f * m_template->m_materialTweak)
-                           * (6.5f / (rpm * 5.0f + 1.0f)) * *g_rpmWheel;
+                           * (6.5f / (rpm * 5.0f + 1.0f)) * *g_wheelRotationFactor;
         const float speedSquared = m_velocity.x * m_velocity.x
                                  + m_velocity.y * m_velocity.y
                                  + m_velocity.z * m_velocity.z;
@@ -268,7 +262,7 @@ float EngineSound::updateAudioRpm(bool engineOn, float input, int material)
     else
          
         m_audioRpm = ((float)(smooth_in_out(m_audioRpm, ((float)(target)), &m_audioVelocity,
-                                      *g_engineSoundSmoothTime, 0.033333335f)));
+                                      *g_smoothTime, 0.033333335f)));
 #else
     const float sway = updateSwayEffect(engineOn);
     const float target = sway + m_noiseRpm + rpm;
@@ -279,7 +273,7 @@ float EngineSound::updateAudioRpm(bool engineOn, float input, int material)
     }
     else
         m_audioRpm = static_cast<float>(smooth_in_out(m_audioRpm, target, &m_audioVelocity,
-                                  *g_engineSoundSmoothTime, 0.033333335f));
+                                  *g_smoothTime, 0.033333335f));
 #endif
     return m_audioRpm;
 }

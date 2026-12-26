@@ -11,6 +11,50 @@
     {
       "new": "    int remaining = m_refCount; --remaining; m_refCount = remaining;\n",
       "old": "    const int remaining = --m_refCount;\n"
+    },
+    {
+      "new": "static inline float vectorLength(const float* v)\n{\n    return sqrtf(v[0] * v[0] + v[1] * v[1] + v[2] * v[2]);\n}\n\nbool DefaultDetonationCompTemplate::makeScript(io::IStream* stream)\n{\n",
+      "old": "bool DefaultDetonationCompTemplate::makeScript(io::IStream* stream)\n{\n"
+    },
+    {
+      "new": "    if (!(fabsf(m_detectionRadius - 2.0f) <= FLT_EPSILON))\n",
+      "old": "    if (fabsf(m_detectionRadius - 2.0f) > FLT_EPSILON)\n"
+    },
+    {
+      "new": "    if (vectorLength(m_effectRotation) > 0.0f)\n    {\n",
+      "old": "#if DEDICATED && !defined(_MSC_VER)\n     \n     \n    const __typeof__((m_effectRotation[0])) x = (m_effectRotation[0]);\n    const __typeof__((m_effectRotation[1])) y = (m_effectRotation[1]);\n    const __typeof__((m_effectRotation[2])) z = (m_effectRotation[2]);\n    const __typeof__(((((z)*(z)))+(((((y)*(y)))+(((x)*(x))))))) length = ((((z)*(z)))+(((((y)*(y)))+(((x)*(x))))));\n    __typeof__(sqrtf(length)) root = sqrtf(length);\n    if (((root)!=(root))) root = (std::sqrt(((float)(length))));\n    if (((root)>((0))))\n#else\n    if (sqrtf(m_effectRotation[0] * m_effectRotation[0]\n            + m_effectRotation[1] * m_effectRotation[1]\n            + m_effectRotation[2] * m_effectRotation[2]) > 0.0f)\n#endif\n    {\n"
+    },
+    {
+      "new": "    if (target)\n        m_targetHandle = target->getWeakPtr();\n    else\n        m_targetHandle = WeakPtr<IObject>();\n",
+      "old": "    m_targetHandle = target ? target->getWeakPtr() : WeakPtr<IObject>();\n"
+    },
+    {
+      "new": "    m_flashbang[0] = 0.5f;\n    m_flashbang[1] = 1.0f;\n    m_flashbang[2] = 0.12f;\n    m_flashbang[3] = 2.0f;\n    m_flashbang[4] = 6.0f;\n    m_flashbang[5] = 2.0f;\n    m_flashbang[6] = 6.0f;\n    m_flashbang[7] = 0.5f;\n    m_flashbang[8] = 1.0f;\n    m_flashbang[9] = 0.02f;\n    m_flashbang[10] = 1.0f;\n    m_flashbang[11] = 5.0f;\n    m_flashbang[12] = 1.0f;\n    m_flashbang[13] = 5.0f;\n    m_flashbang[14] = 0.96f;\n    m_flashbang[15] = 1.0f;\n    m_flashbang[16] = 0.02f;\n    m_flashbang[17] = 2.0f;\n    m_flashbang[18] = 10.0f;\n    m_flashbang[19] = 2.0f;\n    m_flashbang[20] = 10.0f;\n\n    m_effectRotation[0] = 0.0f;\n    m_effectRotation[1] = 0.0f;\n    m_effectRotation[2] = 0.0f;\n}\n",
+      "old": "    m_effectRotation[0] = 0.0f;\n    m_effectRotation[1] = 0.0f;\n    m_effectRotation[2] = 0.0f;\n\n     \n     \n    static const float kFlashbangDefaults[21] = {\n        0.5f, 1.0f, 0.12f, 2.0f,  6.0f, 2.0f,  6.0f,      \n        0.5f, 1.0f, 0.02f, 1.0f,  5.0f, 1.0f,  5.0f,      \n        0.96f, 1.0f, 0.02f, 2.0f, 10.0f, 2.0f, 10.0f      \n    };\n    for (int i = 0; i < 21; ++i)\n        m_flashbang[i] = kFlashbangDefaults[i];\n}\n"
+    },
+    {
+      "new": "    , m_triggerTime(0.0f)\n{\n",
+      "old": "    , m_triggerTime(0.0f)\n    , m_allowFriendlyFireDetonation(false)\n    , m_timeUntilCanDetonate(0.0f)\n{\n"
+    },
+    {
+      "new": "    m_flashbang[20] = 10.0f;\n\n    m_allowFriendlyFireDetonation = false;\n    m_timeUntilCanDetonate = 0.0f;\n\n    float* rot = m_effectRotation;\n    rot[0] = 0.0f;\n    rot[1] = 0.0f;\n    rot[2] = 0.0f;\n}\n",
+      "old": "    m_flashbang[20] = 10.0f;\n\n    m_effectRotation[0] = 0.0f;\n    m_effectRotation[1] = 0.0f;\n    m_effectRotation[2] = 0.0f;\n}\n"
+    },
+    {
+      "new": "    int remaining = m_refCount - 1;\n    m_refCount = remaining;\n    if (remaining == 0)\n        delete this;\n    return remaining;\n",
+      "old": "    int remaining = m_refCount; --remaining; m_refCount = remaining;\n    if (remaining == 0)\n        ::operator delete(this);\n    return remaining;\n"
+    },
+    {
+      "new": "{\n    float* rot = m_effectRotation;\n\n    m_flashbang[0] = 0.5f;\n    m_flashbang[1] = 1.0f;\n",
+      "old": "{\n    m_flashbang[0] = 0.5f;\n    m_flashbang[1] = 1.0f;\n"
+    },
+    {
+      "new": "    m_timeUntilCanDetonate = 0.0f;\n\n    rot[0] = 0.0f;\n",
+      "old": "    m_timeUntilCanDetonate = 0.0f;\n\n    float* rot = m_effectRotation;\n    rot[0] = 0.0f;\n"
+    },
+    {
+      "new": "    int remaining = m_refCount;\n    --remaining;\n    m_refCount = remaining;\n    if (remaining == 0)\n",
+      "old": "    int remaining = m_refCount - 1;\n    m_refCount = remaining;\n    if (remaining == 0)\n"
     }
   ],
   "version": 1

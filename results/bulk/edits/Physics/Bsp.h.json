@@ -3,6 +3,10 @@
     {
       "new": "    static int m_totalCheckedFaces;\n    static std::vector<const BspNode::Face*>* m_argFaces;\n    static const Vec3* m_argPosition;\n    static Vec3 m_argDirection;\n    static const Vec3* m_argPositionAndDirection;\n    static float m_argRadius;\n",
       "old": "    static int m_totalCheckedFaces;               \n"
+    },
+    {
+      "new": "    const std::vector<BspNode::Face>& getFaces() const { return m_faces; }\n    const BspNode::Face* getFaceVector() const;\n",
+      "old": "    const std::vector<BspNode::Face>& getFaceVector() const { return m_faces; }\n"
     }
   ],
   "version": 1

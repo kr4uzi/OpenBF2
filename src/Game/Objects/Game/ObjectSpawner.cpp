@@ -50,34 +50,22 @@ namespace world {
  
  
 ObjectSpawner::ObjectSpawner(const ObjectSpawnerTemplate* objectTemplate)
-    : SimpleObject(objectTemplate)
+    : SimpleObject(objectTemplate),
+      m_refCount(1),
+      m_template(objectTemplate),
+      m_controlPointId(objectTemplate->m_controlPointId),
+      m_lastSpawnedId(-1),
+      m_active(objectTemplate->m_activeOnStart),
+      m_team(static_cast<int>(objectTemplate->m_team)),
+      m_teamOnStart(static_cast<int>(objectTemplate->m_team)),
+      m_nrOfObjectToSpawn(objectTemplate->m_nrOfObjectToSpawn),
+      m_useButtonPressed(false),
+      m_spawnOffset(objectTemplate->m_spawnOffset),
+      m_holdObject(objectTemplate->m_holdObject),
+      _bool1B1(false),
+      m_visibleTeam(1),
+      m_blockedSpawnCount(0)
 /* RECON: different 33:43429 33:62104 */ {
-    m_refCount = 1;                                   
-    for (int i = 0; i < 3; ++i)                       
-    {
-        m_collisionMeshes[i].mesh  = 0;
-        m_collisionMeshes[i].valid = true;
-    }
-    m_template = objectTemplate;                      
-    m_controlPointId = objectTemplate->m_controlPointId;    
-     
-    m_lastSpawnedId = -1;                             
-     
-     
-     
-    m_spawnDelay = 0.0f;
-     
-    m_active = objectTemplate->m_activeOnStart;       
-    m_team = static_cast<int>(objectTemplate->m_team);           
-    m_teamOnStart = static_cast<int>(objectTemplate->m_team);    
-     
-    m_nrOfObjectToSpawn = objectTemplate->m_nrOfObjectToSpawn;   
-    m_useButtonPressed = false;                       
-    m_spawnOffset = objectTemplate->m_spawnOffset;    
-    m_holdObject = objectTemplate->m_holdObject;      
-    _bool1B1 = false;                                 
-    m_visibleTeam = 1;                                
-    m_blockedSpawnCount = 0;                                    
 
     if (!game->queryInterface(IID_IGameServer))
         return;
@@ -85,15 +73,14 @@ ObjectSpawner::ObjectSpawner(const ObjectSpawnerTemplate* objectTemplate)
     Object::updateFlags(0x800u, 2u);
     m_effectOnSpawnTemplate =
         objectTemplateManager->getTemplate(objectTemplate->m_effectOnSpawn);    
-    const unsigned int slots = objectTemplate->m_maxNrOfObjectSpawned;          
-    m_spawnedObjectIds.resize(slots, 0);              
-    m_timeToLive.resize(slots, 0.0f);
-    for (unsigned int i = 0; i < slots; ++i)
+    m_spawnedObjectIds.resize(objectTemplate->m_maxNrOfObjectSpawned, 0);
+    m_timeToLive.resize(objectTemplate->m_maxNrOfObjectSpawned, 0.0f);
+    for (unsigned int i = 0; i < objectTemplate->m_maxNrOfObjectSpawned; ++i)
     {
         m_spawnedObjectIds[i] = -1;
-        m_timeToLive[i] = objectTemplate->m_timeToLive;                         
+        m_timeToLive[i] = objectTemplate->m_timeToLive;
     }
-    if (m_active)
+    if (m_active == true)
     {
         if (objectTemplate->m_spawnDelayAtStart)                                
             calcSpawnDelay();
@@ -116,7 +103,7 @@ ObjectSpawner::~ObjectSpawner()
 
  
 void ObjectSpawner::init()
-/* RECON: unverified 33:32455 */ {
+{
     SimpleObject::init();
     object_detail::LayoutAccess::createdOnLoad(this) = true;
     gameLogic->addObjectSpawner(this);
@@ -164,7 +151,7 @@ inline IPlayerControlObject* pcoOf(IObject* object)
  
  
 void ObjectSpawner::destroy(bool force)
-/* RECON: unverified 33:67109 */ {
+{
     gameLogic->removeObjectSpawner(this);
     for (unsigned int i = 0; i < m_spawnedObjectIds.size(); ++i)    
     {
@@ -194,7 +181,7 @@ void ObjectSpawner::destroy(bool force)
  
  
 void ObjectSpawner::setTeam(int team)
-/* RECON: unverified 33:39791 */ {
+{
     m_team = team;
     if (gameLogic->getGameStatus() == 3)              
     {
@@ -961,98 +948,5 @@ bool ObjectSpawner::makeScript(io::IStream* stream)
 }  
 }  
 }  
-/* RECON: missing 33:10485 dice::hfe::world::ObjectSpawnerTemplate::setRadius */
-/* RECON: missing 33:10899 dice::hfe::world::ObjectSpawnerTemplate::release */
-/* RECON: missing 33:11156 dice::hfe::world::ObjectSpawnerTemplate::~ObjectSpawnerTemplate */
-/* RECON: missing 33:12457 dice::hfe::world::ObjectSpawnerTemplate::getDistance */
-/* RECON: missing 33:14588 dice::hfe::world::ObjectSpawnerTemplate::getNrOfObjectToSpawn */
-/* RECON: missing 33:15323 dice::hfe::world::ObjectSpawnerTemplate::addRef */
-/* RECON: missing 33:16924 _ZThn356_N4dice3hfe5world21ObjectSpawnerTemplate13setTimeToLiveEf */
-/* RECON: missing 33:18230 _ZThn356_N4dice3hfe5world21ObjectSpawnerTemplate14setSpawnOffsetENS0_4Vec3E */
-/* RECON: missing 33:19285 _ZThn8_N4dice3hfe5world21ObjectSpawnerTemplate7releaseEv */
-/* RECON: missing 33:19557 _ZThn356_N4dice3hfe5world21ObjectSpawnerTemplate20getNrOfObjectToSpawnEv */
-/* RECON: missing 33:20215 _ZThn48_NK4dice3hfe5world21ObjectSpawnerTemplate14queryInterfaceEj */
-/* RECON: missing 33:21359 _ZThn356_NK4dice3hfe5world21ObjectSpawnerTemplate14queryInterfaceEj */
-/* RECON: missing 33:22220 dice::hfe::world::ObjectSpawnerTemplate::setDistance */
-/* RECON: missing 33:24319 _ZThn356_N4dice3hfe5world21ObjectSpawnerTemplate6addRefEv */
-/* RECON: missing 33:25378 _ZThn356_N4dice3hfe5world21ObjectSpawnerTemplate16setMinSpawnDelayEf */
-/* RECON: missing 33:25564 dice::hfe::world::ObjectSpawnerTemplate::setUseButtonRadius */
-/* RECON: missing 33:26232 _ZThn356_N4dice3hfe5world21ObjectSpawnerTemplate23setMaxNrOfObjectSpawnedEj */
-/* RECON: missing 33:26352 dice::hfe::world::ObjectSpawnerTemplate::setMaxSpawnDelay */
-/* RECON: missing 33:27382 dice::hfe::world::ObjectSpawnerTemplate::setTeamOnVehicle */
-/* RECON: missing 33:27857 dice::hfe::world::ObjectSpawnerTemplate::getSpawnDelayAtStart */
-/* RECON: missing 33:28200 _ZThn356_N4dice3hfe5world21ObjectSpawnerTemplate20getSpawnDelayAtStartEv */
-/* RECON: missing 33:28612 dice::hfe::world::ObjectSpawnerTemplate::getTeam */
-/* RECON: missing 33:28968 dice::hfe::world::ObjectSpawnerTemplate::~ObjectSpawnerTemplate */
-/* RECON: missing 33:31425 dice::hfe::world::ObjectSpawnerTemplate::setDamageWhenLost */
-/* RECON: missing 33:31544 dice::hfe::world::ObjectSpawnerTemplate::getRadius */
-/* RECON: missing 33:32812 _ZThn356_N4dice3hfe5world21ObjectSpawnerTemplate10spawnDelayEf */
-/* RECON: missing 33:32874 _ZThn356_N4dice3hfe5world21ObjectSpawnerTemplate17setDamageWhenLostEf */
-/* RECON: missing 33:33747 _ZThn48_N4dice3hfe5world21ObjectSpawnerTemplate6addRefEv */
-/* RECON: missing 33:33779 dice::hfe::world::ObjectSpawnerTemplate::getRef */
-/* RECON: missing 33:34057 _ZThn356_N4dice3hfe5world21ObjectSpawnerTemplate13setHoldObjectEb */
-/* RECON: missing 33:35310 _ZThn356_N4dice3hfe5world21ObjectSpawnerTemplate7setTeamEj */
-/* RECON: missing 33:35332 dice::hfe::world::ObjectSpawnerTemplate::getTeamOnVehicle */
-/* RECON: missing 33:37078 _ZThn356_N4dice3hfe5world21ObjectSpawnerTemplate20setNrOfObjectToSpawnEi */
-/* RECON: missing 33:37458 dice::hfe::world::ObjectSpawnerTemplate::queryInterface */
-/* RECON: missing 33:37513 _ZThn356_N4dice3hfe5world21ObjectSpawnerTemplate18getUseButtonRadiusEv */
-/* RECON: missing 33:37527 _ZThn356_N4dice3hfe5world21ObjectSpawnerTemplate20setSpawnDelayAtStartEb */
-/* RECON: missing 33:37683 dice::hfe::world::ObjectSpawnerTemplate::setMinSpawnDelay */
-/* RECON: missing 33:37763 _ZThn356_N4dice3hfe5world21ObjectSpawnerTemplate23getMaxNrOfObjectSpawnedEv */
-/* RECON: missing 33:38273 _ZThn356_N4dice3hfe5world21ObjectSpawnerTemplate13getHoldObjectEv */
-/* RECON: missing 33:39085 _ZThn8_NK4dice3hfe5world21ObjectSpawnerTemplate14queryInterfaceEj */
-/* RECON: missing 33:39355 _ZThn356_N4dice3hfe5world21ObjectSpawnerTemplate16getMaxSpawnDelayEv */
-/* RECON: missing 33:39680 dice::hfe::world::ObjectSpawnerTemplate::createObject */
-/* RECON: missing 33:39881 _ZThn356_N4dice3hfe5world21ObjectSpawnerTemplate16setMaxSpawnDelayEf */
-/* RECON: missing 33:40253 dice::hfe::world::ObjectSpawnerTemplate::setObjectTemplate */
-/* RECON: missing 33:41444 _ZThn356_N4dice3hfe5world21ObjectSpawnerTemplate17setObjectTemplateEjSs */
-/* RECON: missing 33:43205 _ZThn356_N4dice3hfe5world21ObjectSpawnerTemplate17getDamageWhenLostEv */
-/* RECON: missing 33:44938 dice::hfe::world::ObjectSpawnerTemplate::getDamageWhenLost */
-/* RECON: missing 33:45050 _ZThn356_N4dice3hfe5world21ObjectSpawnerTemplate11getDistanceEv */
-/* RECON: missing 33:45942 _ZThn48_N4dice3hfe5world21ObjectSpawnerTemplate6getRefEv */
-/* RECON: missing 33:46158 _ZThn356_N4dice3hfe5world21ObjectSpawnerTemplate7getTeamEv */
-/* RECON: missing 33:46573 _ZThn356_N4dice3hfe5world21ObjectSpawnerTemplate13setSpawnDelayEf */
-/* RECON: missing 33:46676 dice::hfe::world::ObjectSpawnerTemplate::setHoldObject */
-/* RECON: missing 33:46940 _ZThn356_NK4dice3hfe5world21ObjectSpawnerTemplate17getObjectTemplateEj */
-/* RECON: missing 33:46948 _ZThn356_N4dice3hfe5world21ObjectSpawnerTemplate16getActiveOnStartEv */
-/* RECON: missing 33:47201 _ZThn356_N4dice3hfe5world21ObjectSpawnerTemplate9getRadiusEv */
-/* RECON: missing 33:49392 _ZThn356_N4dice3hfe5world21ObjectSpawnerTemplate13getTimeToLiveEv */
-/* RECON: missing 33:49598 dice::hfe::world::ObjectSpawnerTemplate::setMaxNrOfObjectSpawned */
-/* RECON: missing 33:50359 _ZThn356_N4dice3hfe5world21ObjectSpawnerTemplate7releaseEv */
-/* RECON: missing 33:50360 _ZThn356_N4dice3hfe5world21ObjectSpawnerTemplate9setRadiusEf */
-/* RECON: missing 33:50868 dice::hfe::world::ObjectSpawnerTemplate::setSpawnOffset */
-/* RECON: missing 33:51384 _ZThn356_N4dice3hfe5world21ObjectSpawnerTemplate16getMinSpawnDelayEv */
-/* RECON: missing 33:51387 dice::hfe::world::ObjectSpawnerTemplate::getMaxNrOfObjectSpawned */
-/* RECON: missing 33:51462 dice::hfe::world::ObjectSpawnerTemplate::getMinSpawnDelay */
-/* RECON: missing 33:51963 dice::hfe::world::ObjectSpawnerTemplate::setTeam */
-/* RECON: missing 33:52412 dice::hfe::world::ObjectSpawnerTemplate::getTimeToLive */
-/* RECON: missing 33:52452 _ZThn356_N4dice3hfe5world21ObjectSpawnerTemplate17setObjectTemplateESs */
-/* RECON: missing 33:54908 _ZThn8_N4dice3hfe5world21ObjectSpawnerTemplate10makeScriptEPNS0_2io7IStreamE */
-/* RECON: missing 33:55522 dice::hfe::world::ObjectSpawnerTemplate::spawnDelay */
-/* RECON: missing 33:55759 _ZThn356_N4dice3hfe5world21ObjectSpawnerTemplate18setUseButtonRadiusEf */
-/* RECON: missing 33:55815 _ZThn356_N4dice3hfe5world21ObjectSpawnerTemplate16getTeamOnVehicleEv */
-/* RECON: missing 33:55841 dice::hfe::world::ObjectSpawnerTemplate::getEffectOnSpawn */
-/* RECON: missing 33:58044 _ZThn356_N4dice3hfe5world21ObjectSpawnerTemplate16setTeamOnVehicleEb */
-/* RECON: missing 33:59692 dice::hfe::world::ObjectSpawnerTemplate::getHoldObject */
-/* RECON: missing 33:59960 _ZThn8_N4dice3hfe5world21ObjectSpawnerTemplate6addRefEv */
-/* RECON: missing 33:60434 _ZThn356_N4dice3hfe5world21ObjectSpawnerTemplate6getRefEv */
-/* RECON: missing 33:60809 _ZThn48_N4dice3hfe5world21ObjectSpawnerTemplate7releaseEv */
-/* RECON: missing 33:61097 _ZThn356_N4dice3hfe5world21ObjectSpawnerTemplate16getEffectOnSpawnEv */
-/* RECON: missing 33:61338 _ZThn356_NK4dice3hfe5world21ObjectSpawnerTemplate17getObjectTemplateEv */
-/* RECON: missing 33:61488 dice::hfe::world::ObjectSpawnerTemplate::setEffectOnSpawn */
-/* RECON: missing 33:63014 _ZThn356_N4dice3hfe5world21ObjectSpawnerTemplate14getSpawnOffsetEv */
-/* RECON: missing 33:63163 _ZThn356_N4dice3hfe5world21ObjectSpawnerTemplate11setDistanceEf */
-/* RECON: missing 33:63249 dice::hfe::world::ObjectSpawnerTemplate::getUseButtonRadius */
-/* RECON: missing 33:63345 dice::hfe::world::ObjectSpawnerTemplate::getMaxSpawnDelay */
-/* RECON: missing 33:63500 dice::hfe::world::ObjectSpawnerTemplate::setSpawnDelay */
-/* RECON: missing 33:63723 dice::hfe::world::ObjectSpawnerTemplate::setTimeToLive */
-/* RECON: missing 33:63908 _ZThn8_N4dice3hfe5world21ObjectSpawnerTemplate6getRefEv */
-/* RECON: missing 33:64128 _ZThn356_N4dice3hfe5world21ObjectSpawnerTemplate16setEffectOnSpawnESs */
-/* RECON: missing 33:64457 dice::hfe::world::ObjectSpawnerTemplate::setNrOfObjectToSpawn */
-/* RECON: missing 33:64711 dice::hfe::world::ObjectSpawnerTemplate::getClassID */
-/* RECON: missing 33:64713 _ZThn356_N4dice3hfe5world21ObjectSpawnerTemplate16setActiveOnStartEb */
-/* RECON: missing 33:64942 dice::hfe::world::ObjectSpawnerTemplate::queryImplementation */
-/* RECON: missing 33:65440 dice::hfe::world::ObjectSpawnerTemplate::getSpawnOffset */
-/* RECON: missing 33:67106 dice::hfe::world::ObjectSpawnerTemplate::setSpawnDelayAtStart */
-/* RECON: missing 33:67122 dice::hfe::world::ObjectSpawnerTemplate::getActiveOnStart */
-/* RECON: missing 33:68363 dice::hfe::world::ObjectSpawnerTemplate::setActiveOnStart */
+
+/* RECON: second source of this file record */ #include "Game/Objects/ObjectSpawnerTemplate.cpp"

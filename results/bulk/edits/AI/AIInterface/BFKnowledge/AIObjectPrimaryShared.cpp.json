@@ -3,6 +3,26 @@
     {
       "new": "    int refCount = m_refCount; --refCount; m_refCount = refCount;\n",
       "old": "    const int refCount = --m_refCount;\n"
+    },
+    {
+      "new": "    if (!object)\n        return;\n\n    IAIObject* const aiObject = static_cast<IAIObject*>(object->getAIComponent());\n    if (aiObject)\n    {\n        if (aiObject->isPrimary())\n            return;\n        aiObject->setPrimaryObject(this);\n        registrateSecondaryPosition(aiObject);\n    }\n    traverseObject(object->getSibling());\n    traverseObject(object->getChild());\n",
+      "old": "    while (object)\n    {\n        IAIObject* const aiObject = static_cast<IAIObject*>(object->getAIComponent());\n        if (aiObject)\n        {\n            if (aiObject->isPrimary())                                               \n                return;\n            aiObject->setPrimaryObject(this);                                        \n            registrateSecondaryPosition(aiObject);                                   \n        }\n        traverseObject(object->getSibling());                                        \n        object = object->getChild();                                                 \n    }\n"
+    },
+    {
+      "new": "bool AIObjectPrimaryShared::hasSecondaryPosition() const\n{\n    return m_secondaryObjects.size() != 0;\n}\n",
+      "old": "bool AIObjectPrimaryShared::hasSecondaryPosition() const\n{\n    return !m_secondaryObjects.empty();\n}\n"
+    },
+    {
+      "new": "IAIObject* AIObjectPrimaryShared::getSecondaryObject(int& iterator)\n{\n    const int index = iterator;\n    if (index < 0 || static_cast<int>(m_secondaryObjects.size()) <= index)\n    {\n        iterator = -1;\n        return 0;\n    }\n    iterator = index + 1;\n    return m_secondaryObjects[index];\n}\n\n \nIAIObject* AIObjectPrimaryShared::getFirstSecondaryObject(int& iterator)\n{\n    if (m_secondaryObjects.size() != 0)\n",
+      "old": "IAIObject* AIObjectPrimaryShared::getSecondaryObject(int& iterator)\n{\n    const int index = iterator;\n    if (index >= 0 && static_cast<int>(m_secondaryObjects.size()) > index)\n    {\n        iterator = index + 1;\n        return m_secondaryObjects[index];\n    }\n    iterator = -1;\n    return 0;\n}\n\n \nIAIObject* AIObjectPrimaryShared::getFirstSecondaryObject(int& iterator)\n{\n    if (!m_secondaryObjects.empty())\n"
+    },
+    {
+      "new": "const IAIObject* AIObjectPrimaryShared::getSecondaryObject(int& iterator) const\n{\n    const int index = iterator;\n    if (index < 0 || static_cast<int>(m_secondaryObjects.size()) <= index)\n    {\n        iterator = -1;\n        return 0;\n    }\n    iterator = index + 1;\n    return m_secondaryObjects[index];\n}\n\nconst IAIObject* AIObjectPrimaryShared::getFirstSecondaryObject(int& iterator) const\n{\n    if (m_secondaryObjects.size() != 0)\n",
+      "old": "const IAIObject* AIObjectPrimaryShared::getSecondaryObject(int& iterator) const\n{\n    const int index = iterator;\n    if (index >= 0 && static_cast<int>(m_secondaryObjects.size()) > index)\n    {\n        iterator = index + 1;\n        return m_secondaryObjects[index];\n    }\n    iterator = -1;\n    return 0;\n}\n\nconst IAIObject* AIObjectPrimaryShared::getFirstSecondaryObject(int& iterator) const\n{\n    if (!m_secondaryObjects.empty())\n"
+    },
+    {
+      "new": "    if (m_secondaryObjects.size() == 0)\n",
+      "old": "    if (m_secondaryObjects.empty())\n"
     }
   ],
   "version": 1

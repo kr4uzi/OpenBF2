@@ -70,6 +70,14 @@ IAnimationSystemTemplateManager::IAnimationSystemTemplateManager()
 {
 }
 
+IAnimationSystemTemplateManager::~IAnimationSystemTemplateManager()
+{
+}
+
+IAnimationSystem::IAnimationSystem()
+{
+}
+
 
  
 
@@ -87,15 +95,19 @@ AnimationSystemTemplateManager::AnimationSystemTemplateManager()
 }
 
 AnimationSystemTemplateManager::~AnimationSystemTemplateManager()
-/* RECON: different 33:15451 33:19246 33:39064 */ {
-    if (m_deferLoading)
-        hfe::eventManager->unregisterEventHandler(static_cast<hfe::EventCategory>(5), this);
+/* RECON: different 33:19246 */ {
+    if (m_deferLoading
+        && !hfe::eventManager->unregisterEventHandler(hfe::ECCore, this))
+    {
+        if (false)
+            hfe::Debug(hfe::DEBUGTYPE_6, "Animation/BoneAnimation/AnimationSystem.cpp", 95)
+                << "Failed to unregister AnimationSystemTemplateManager as event handler for ECCore.";
+    }
 
     for (std::map<std::string, AnimationSystemTemplate*, hfe::NoCaseStringCompare>::iterator it =
              m_templates.begin(); it != m_templates.end(); ++it)
     {
-        if (it->second)
-            delete it->second;                 
+        delete it->second;
     }
     m_templates.clear();
 }
@@ -109,30 +121,36 @@ void AnimationSystemTemplateManager::handleEvent(hfe::EventCategory category, un
     if (category != hfe::ECCore || id != 3)       
         return;
 
+    hfe::NextLoadPart part;
+    part.steps = static_cast<int>(m_templates.size());
+    part.weight = 0.1f;
+    part.name = "AnimationSystems";
+    hfe::eventManager->postEvent(hfe::ECCore, 4, &part, 0.0f);
+    hfe::eventManager->postEvent(hfe::ECHud, 7,
+                                 const_cast<char*>("Loading AnimationSystems.."), 0.0f);
+
+    std::map<std::string, AnimationSystemTemplate*, hfe::NoCaseStringCompare>::iterator it;
+    for (it = m_templates.begin(); it != m_templates.end(); ++it)
     {
-        hfe::NextLoadPart part = { static_cast<int>(m_templates.size()), 0.1f, "AnimationSystems" };
-        hfe::eventManager->postEvent(hfe::ECCore, 4, &part, 0.0f);
-        hfe::eventManager->postEvent(hfe::ECHud, 7,
-                                const_cast<char*>("Loading AnimationSystems.."), 0.0f);
+        if (!it->second->loadScript(it->first))
+        {
+            if (false)
+                hfe::Debug(hfe::DEBUGTYPE_6, "Animation/BoneAnimation/AnimationSystem.cpp", __LINE__)
+                    << "Failed to load AnimationSystemTemplate.";
+        }
     }
 
-    for (std::map<std::string, AnimationSystemTemplate*, hfe::NoCaseStringCompare>::iterator it =
-             m_templates.begin(); it != m_templates.end(); ++it)
-    {
-        it->second->loadScript(it->first);   
-    }
-
-    {
-        hfe::NextLoadPart part = { animationManager->getNumAnimationsToLoad(), 0.5f, "Animations" };
-        hfe::eventManager->postEvent(hfe::ECCore, 4, &part, 0.0f);
-        hfe::eventManager->postEvent(hfe::ECHud, 7,
-                                const_cast<char*>("Loading Animations.."), 0.0f);
-    }
+    hfe::NextLoadPart animPart;
+    animPart.steps = animationManager->getNumAnimationsToLoad();
+    animPart.weight = 0.5f;
+    animPart.name = "Animations";
+    hfe::eventManager->postEvent(hfe::ECCore, 4, &animPart, 0.0f);
+    hfe::eventManager->postEvent(hfe::ECHud, 7,
+                                 const_cast<char*>("Loading Animations.."), 0.0f);
 
     animationManager->postLoad();
 
-    for (std::map<std::string, AnimationSystemTemplate*, hfe::NoCaseStringCompare>::iterator it =
-             m_templates.begin(); it != m_templates.end(); ++it)
+    for (it = m_templates.begin(); it != m_templates.end(); ++it)
     {
          
          
@@ -143,7 +161,7 @@ void AnimationSystemTemplateManager::handleEvent(hfe::EventCategory category, un
 
  
 void AnimationSystemTemplateManager::hide()
-/* RECON: unverified 33:35483 */ {
+{
     setActive(0);                              
     valueHolderManager->setActive(0);
      
@@ -168,27 +186,30 @@ void AnimationSystemTemplateManager::create(const std::string& path)
 }
 
 AnimationSystemTemplate* AnimationSystemTemplateManager::load(const std::string& name)
-/* RECON: different 33:33020 */ {
-    std::map<std::string, AnimationSystemTemplate*, hfe::NoCaseStringCompare>::iterator it =
-        m_templates.find(name);
+{
+    std::map<std::string, AnimationSystemTemplate*, hfe::NoCaseStringCompare>::iterator it;
+    it = m_templates.find(name);
+    AnimationSystemTemplate* templ;
     if (it != m_templates.end())
     {
-        it->second->addRef();
-        return it->second;
+        templ = it->second;
     }
-
-    AnimationSystemTemplate* templ = new AnimationSystemTemplate();    
-
-     
-    if (m_deferLoading || templ->loadScript(name))
+    else
     {
+        templ = new AnimationSystemTemplate();
+        if (!m_deferLoading && !templ->loadScript(name))
+        {
+            if (false)
+                hfe::Debug(hfe::DEBUGTYPE_6, "Animation/BoneAnimation/AnimationSystem.cpp", __LINE__)
+                    << "Failed to load AnimationSystemTemplate.";
+            delete templ;
+            return 0;
+        }
         m_templates.insert(std::make_pair(name, templ));
-        templ->addRef();
-        return templ;
     }
 
-    delete templ;                              
-    return 0;
+    templ->addRef();
+    return templ;
 }
 bool AnimationSystemTemplate::getUseCameraSpring() const /* RECON: unverified */ { return m_cameraSpring != 0; }
 
@@ -470,12 +491,14 @@ AnimationSystem::AnimationSystem(AnimationSystemTemplate& templ)
     , m_triggerMessages(0)
     , m_lastTriggerMessages(0)
     , m_triggerOnceMessages(0)
+    , m_movement(0.0f, 0.0f, 0.0f)
     , m_movementSpeed(0.0f)
+    , m_movementRate(0.0f, 0.0f, 0.0f)
+    , m_look(0.0f, 0.0f, 0.0f)
     , m_idleTime(0.0f)
     , m_postIdleTime(0.0f)
     , m_movementPhase(0.0f)
     , m_template(&templ)                   
-    , m_templateAgain(&templ)              
     , m_activeTrigger(0)
     , m_postRootTrigger(0)
     , m_inPostTrigger(false)
@@ -486,13 +509,10 @@ AnimationSystem::AnimationSystem(AnimationSystemTemplate& templ)
     , m_weight(1.0f)                       
     , m_fadeInFrom(0)
     , m_needsInit(true)                    
-    , m_forceTimeSet(false)
     , m_reenableTime(-1.0)
 /* RECON: different 33:25385 33:50432 */ {
-    m_movement.x = 0.0f;     m_movement.y = 0.0f;     m_movement.z = 0.0f;        
-    m_movementRate.x = 0.0f; m_movementRate.y = 0.0f; m_movementRate.z = 0.0f;    
-    m_look.x = 0.0f;         m_look.y = 0.0f;         m_look.z = 0.0f;            
-     
+    m_templateAgain = &templ;
+    m_forceTimeSet = false;
 }
 
 
@@ -520,7 +540,7 @@ void AnimationSystem::init()
  
 
 void AnimationSystem::disable(bool disable_)
-/* RECON: unverified 33:48867 */ {
+{
     if (disable_)
     {
         m_reenableTime = hfe::g_system->getExactTime() + 0.3;    
@@ -744,14 +764,16 @@ void AnimationSystem::syncMovementAnimations(const IAnimationSystem* other)
     const AnimationSystem* const source = static_cast<const AnimationSystem*>(other);
     float time = -1.0f;
     std::list<BundlePlayer*>::iterator mine = m_players.begin();
-    for (std::list<BundlePlayer*>::const_iterator theirs = source->m_players.begin();
-         theirs != source->m_players.end(); ++theirs)
+    std::list<BundlePlayer*>::const_iterator theirs = source->m_players.begin();
+    for (;;)
     {
-        const BundlePlayer* const player = *theirs;
-        if (!player->m_isMovement)
-            continue;
-        time = player->m_time;
-        while (mine != m_players.end())
+        while (theirs != source->m_players.end() && !(*theirs)->m_isMovement)
+            ++theirs;
+        if (theirs == source->m_players.end())
+            break;
+
+        time = (*theirs)->m_time;
+        for (; mine != m_players.end(); ++mine)
         {
             if ((*mine)->m_isMovement)
             {
@@ -759,18 +781,22 @@ void AnimationSystem::syncMovementAnimations(const IAnimationSystem* other)
                 ++mine;
                 break;
             }
-            ++mine;
         }
+        ++theirs;
     }
 
     if (time < 0.0f)
         return;
 
-    for (; mine != m_players.end(); ++mine)
+    for (;;)
     {
-        if (!(*mine)->m_isMovement)
-            continue;
+        while (mine != m_players.end() && !(*mine)->m_isMovement)
+            ++mine;
+        if (mine == m_players.end())
+            break;
+
         (*mine)->m_time = time;
+        ++mine;
     }
 }
 
@@ -782,12 +808,13 @@ void AnimationSystem::getPlayingAnimationLength(float& length, float& time, bool
     time   = -1.0f;
 
     BundlePlayer* playing = 0;
-    for (std::list<BundlePlayer*>::reverse_iterator it = m_players.rbegin();
-         it != m_players.rend(); ++it)
+    std::list<BundlePlayer*>::reverse_iterator it;
+    for (it = m_players.rbegin(); it != m_players.rend(); ++it)
     {
-        if (!movementOnly || (*it)->m_isMovement)
+        BundlePlayer* const player = *it;
+        if (!movementOnly || player->m_isMovement)
         {
-            playing = *it;
+            playing = player;
             break;
         }
     }
@@ -1000,12 +1027,13 @@ BundlePlayer* AnimationSystem::playBundle(Trigger* trigger, Bundle* bundle, int 
     for (std::list<BundlePlayer*>::iterator it = m_players.begin(); it != m_players.end(); ++it)
     {
         BundlePlayer* const candidate = *it;
+        const int candidatePrio = candidate->m_prio;
         if (bundle == candidate->m_bundle)
         {
             player = candidate;
             break;
         }
-        if (candidate->m_prio > prio)
+        if (candidatePrio > prio)
         {
             insertAt = it;
             break;
@@ -1015,7 +1043,10 @@ BundlePlayer* AnimationSystem::playBundle(Trigger* trigger, Bundle* bundle, int 
     if (!player)
     {
         player = createBundlePlayer(bundle, trigger);
-        m_players.insert(insertAt, player);
+        if (insertAt == m_players.end())
+            m_players.push_back(player);
+        else
+            m_players.insert(insertAt, player);
     }
 
     player->setParameters(parameter, speed);

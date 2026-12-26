@@ -22,7 +22,7 @@ inline double absoluteValue(double value)
 
 inline bool equivalent(double lhs, double rhs, double tolerance = kDoubleEpsilon)
 /* RECON: unverified */ {
-    return absoluteValue(lhs - rhs) <= tolerance;
+    return lhs > rhs ? lhs - rhs <= tolerance : rhs - lhs <= tolerance;
 }
 
 inline double clamp(double value, double minimum, double maximum)

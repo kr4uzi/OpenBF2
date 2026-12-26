@@ -11,6 +11,18 @@
     {
       "new": "    virtual ~PlayerStatsManager() ;\n",
       "old": "    ~PlayerStatsManager() ;\n"
+    },
+    {
+      "new": "    PlayerStatKey(const std::string& code, const std::string& name)\n        : type(0), wireCode(code), longName(name), numberValue(0) {}\n    PlayerStatKey(const std::string& code, const std::string& name, const std::string& text)\n        : type(1), wireCode(code), longName(name), textValue(text) {}\n",
+      "old": "    PlayerStatKey(const char* code, const char* name)\n        : type(0), wireCode(code), longName(name), numberValue(0) {}\n    PlayerStatKey(const char* code, const char* name, const char* text)\n        : type(1), wireCode(code), longName(name), textValue(text) {}\n"
+    },
+    {
+      "new": "    PlayerStatKey(const std::string& name, const std::string& code)\n        : type(0), wireCode(code), longName(name), numberValue(0) {}\n",
+      "old": "    PlayerStatKey(const std::string& code, const std::string& name)\n        : type(0), wireCode(code), longName(name), numberValue(0) {}\n"
+    },
+    {
+      "new": "    PlayerStatKey(const std::string& name, const std::string& code, const std::string& text)\n",
+      "old": "    PlayerStatKey(const std::string& code, const std::string& name, const std::string& text)\n"
     }
   ],
   "version": 1

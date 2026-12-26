@@ -61,23 +61,6 @@ inline float pairLength(const Plane3& p, const Plane3& q)
  
 Frustum::Frustum()
 /* RECON: different 33:48005 */ {
-    for (int i = 0; i < 6; ++i)
-    {
-        m_planes[i].normal.x = m_planes[i].normal.y = m_planes[i].normal.z = 0.0f;
-    }
-    for (int i = 0; i < 8; ++i)
-    {
-        m_corners[i].x = m_corners[i].y = m_corners[i].z = 0.0f;
-        m_prevCorners[i].x = m_prevCorners[i].y = m_prevCorners[i].z = 0.0f;
-    }
-     
-    for (int i = 0; i < 16; ++i)
-        m_transformation.m[i] = 0.0f;
-    m_transformation.m[15] = 1.0f;
-    m_transformation.m[10] = 1.0f;
-    m_transformation.m[5]  = 1.0f;
-    m_transformation.m[0]  = 1.0f;
-    m_center.x = m_center.y = m_center.z = 0.0f;
     m_cornersDirty = true;                                        
     m_type = 2;                                                   
 }
@@ -333,8 +316,8 @@ void Frustum::expandToEncapsulate(const Frustum& other)
 
  
 void Frustum::reSetup()
-/* RECON: different 33:42344 */ {
-    float scratch[84];
+{
+    float scratch[80];
     (void)scratch;
     switch (m_type)
     {
@@ -390,16 +373,26 @@ const Vec3& Frustum::getCornerForPlane(unsigned int corner, FrustumPlane plane) 
 
  
 unsigned int Frustum::getOutcode(const Vec3& p) const
-/* RECON: different 33:68233 */ {
-    unsigned int result = 0;
-    const int order[6] = {5, 4, 1, 0, 2, 3};
-    for (int i = 0; i < 6; ++i)
-    {
-        const int index = order[i];
-        const Plane3& plane = m_planes[index];
-        if (plane.normal.x * p.x + plane.normal.y * p.y + plane.normal.z * p.z + plane.d > 0.0f)
-            result |= 1u << index;
-    }
+{
+    unsigned char result = 0;
+    const Plane3& p5 = m_planes[5];
+    if (p5.normal.x * p.x + p5.normal.y * p.y + p5.normal.z * p.z + p5.d > 0.0f)
+        result |= 0x20;
+    const Plane3& p4 = m_planes[4];
+    if (p4.normal.x * p.x + p4.normal.y * p.y + p4.normal.z * p.z + p4.d > 0.0f)
+        result |= 0x10;
+    const Plane3& p1 = m_planes[1];
+    if (p1.normal.x * p.x + p1.normal.y * p.y + p1.normal.z * p.z + p1.d > 0.0f)
+        result |= 0x2;
+    const Plane3& p0 = m_planes[0];
+    if (p0.normal.x * p.x + p0.normal.y * p.y + p0.normal.z * p.z + p0.d > 0.0f)
+        result |= 0x1;
+    const Plane3& p2 = m_planes[2];
+    if (p2.normal.x * p.x + p2.normal.y * p.y + p2.normal.z * p.z + p2.d > 0.0f)
+        result |= 0x4;
+    const Plane3& p3 = m_planes[3];
+    if (p3.normal.x * p.x + p3.normal.y * p.y + p3.normal.z * p.z + p3.d > 0.0f)
+        result |= 0x8;
     return result;
 }
 
@@ -459,47 +452,47 @@ bool Frustum::inside(const Vec3& p, float radius) const
 
 bool Frustum::inside(const Vec3& p, float radius, bool& fullyInside) const
 /* RECON: different 33:10391 */ {
+    float dist[6];
+
     const Plane3& pl4 = m_planes[4];
-    const float d4 = pl4.normal.x * p.x + pl4.normal.y * p.y + pl4.normal.z * p.z + pl4.d;
-    if (d4 > radius)
+    dist[2] = pl4.normal.x * p.x + pl4.normal.y * p.y + pl4.normal.z * p.z + pl4.d;
+    if (dist[2] > radius)
         return false;
 
     const Plane3& pl5 = m_planes[5];
-    const float d5 = pl5.normal.x * p.x + pl5.normal.y * p.y + pl5.normal.z * p.z + pl5.d;
-    if (d5 > radius)
+    dist[3] = pl5.normal.x * p.x + pl5.normal.y * p.y + pl5.normal.z * p.z + pl5.d;
+    if (dist[3] > radius)
         return false;
 
     const Plane3& pl0 = m_planes[0];
-    const float d0 = pl0.normal.x * p.x + pl0.normal.y * p.y + pl0.normal.z * p.z + pl0.d;
-    if (d0 > radius)
+    dist[0] = pl0.normal.x * p.x + pl0.normal.y * p.y + pl0.normal.z * p.z + pl0.d;
+    if (dist[0] > radius)
         return false;
 
     const Plane3& pl1 = m_planes[1];
-    const float d1 = pl1.normal.x * p.x + pl1.normal.y * p.y + pl1.normal.z * p.z + pl1.d;
-    if (d1 > radius)
+    dist[1] = pl1.normal.x * p.x + pl1.normal.y * p.y + pl1.normal.z * p.z + pl1.d;
+    if (dist[1] > radius)
         return false;
 
     const Plane3& pl2 = m_planes[2];
-    const float d2 = pl2.normal.x * p.x + pl2.normal.y * p.y + pl2.normal.z * p.z + pl2.d;
-    if (d2 > radius)
+    dist[4] = pl2.normal.x * p.x + pl2.normal.y * p.y + pl2.normal.z * p.z + pl2.d;
+    if (dist[4] > radius)
         return false;
 
     const Plane3& pl3 = m_planes[3];
-    const float d3 = pl3.normal.x * p.x + pl3.normal.y * p.y + pl3.normal.z * p.z + pl3.d;
-    if (d3 > radius)
+    dist[5] = pl3.normal.x * p.x + pl3.normal.y * p.y + pl3.normal.z * p.z + pl3.d;
+    if (dist[5] > radius)
         return false;
 
-     
-    const float sums[6] = { d0 + radius, d1 + radius, d4 + radius,
-                            d5 + radius, d2 + radius, d3 + radius };
-    unsigned int all = 0xFFFFFFFFu;
-    for (int i = 0; i < 6; ++i)
-    {
-        unsigned int bits;
-        std::memcpy(&bits, &sums[i], sizeof(bits));
-        all &= bits;
-    }
-    fullyInside = (all >> 31) != 0;
+    dist[0] += radius;
+    dist[1] += radius;
+    dist[2] += radius;
+    dist[3] += radius;
+    dist[4] += radius;
+    dist[5] += radius;
+    const unsigned int* bits = reinterpret_cast<const unsigned int*>(dist);
+    const unsigned int all = bits[0] & bits[1] & bits[2] & bits[3] & bits[4] & bits[5];
+    fullyInside = (all & 0x80000000u) != 0;
     return true;
 }
 
@@ -508,14 +501,14 @@ bool Frustum::inside(const Vec3& p, float radius, bool& fullyInside) const
 void Frustum::updateSecondarySizes()
 /* RECON: different 33:65696 */ {
     recalcCorners();
-    m_boundingRadiusSq = 0.0f;                                    
+    m_boundingRadiusSq = 0.0f;
+    const Vec3 center = m_center;
     float best = 0.0f;
     for (int i = 0; i < 8; ++i)
     {
-        const float dx = m_center.x - m_corners[i].x;
-        const float dy = m_center.y - m_corners[i].y;
-        const float dz = m_center.z - m_corners[i].z;
-        const float d = dz * dz + dy * dy + dx * dx;
+        const Vec3& corner = m_corners[i];
+        const Vec3 diff(center.x - corner.x, center.y - corner.y, center.z - corner.z);
+        const float d = diff.x * diff.x + diff.y * diff.y + diff.z * diff.z;
         if (d > best)
         {
             m_boundingRadiusSq = d;
@@ -523,7 +516,7 @@ void Frustum::updateSecondarySizes()
         }
     }
     m_boundingRadius = std::sqrt(best);                           
-    for (int i = 7; i >= 0; --i)
+    for (int i = 0; i < 8; ++i)
         m_prevCorners[i] = m_corners[i];
     m_cornersDirty = false;                                       
 }

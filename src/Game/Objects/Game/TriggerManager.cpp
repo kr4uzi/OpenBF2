@@ -21,7 +21,7 @@ TriggerManager::TriggerManager()
  
  
 TriggerManager::~TriggerManager()
-/* RECON: unverified 33:49627 33:55850 */ {
+{
     if (m_instance == this)
         m_instance = 0;
     eventManager->unregisterEventHandler(ECCore, this);

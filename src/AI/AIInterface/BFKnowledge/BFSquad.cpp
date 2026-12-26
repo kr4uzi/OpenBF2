@@ -1,6 +1,6 @@
 /* RECON: partial 33:4238 */ #line 1 "AI/AIInterface/BFKnowledge/BFSquad.cpp"
  
-
+#include <iostream>
 #include "BFSquad.h"
 #include "AIPlayer.h"
 
@@ -34,12 +34,12 @@ BFSquad::~BFSquad()
 }
 
 int BFSquad::getNextEmptySquad(int team) const
-/* RECON: unverified 33:50012 */ {
+{
     return static_cast<ISquadManager*>(squadManager)->getFirstUnusedSquad(team);
 }
 
 bool BFSquad::joinSquad(int squad, IAIPlayer* player)
-/* RECON: unverified 33:57145 */ {
+{
     const int playerId = player->getId();
     const int side = player->getSide();
     return static_cast<ISquadManager*>(squadManager)->addToSquad(side, squad, playerId);
@@ -68,7 +68,7 @@ IBFSquad::IBFSquad()
  
  
 IBFSquad::~IBFSquad()
-/* RECON: unverified 33:32526 33:47675 33:67749 */ {
+{
     if (CommonSingletonServer::m_iBFSquad == this)
     {
          
@@ -78,7 +78,7 @@ IBFSquad::~IBFSquad()
 }
 
 bool BFSquad::isSquadLeader(int squad, IAIPlayer* player)
-/* RECON: unverified 33:42514 */ {
+{
      
 #if defined(_MSC_VER)
     const int side = player->getSide();
@@ -95,7 +95,7 @@ bool BFSquad::isSquadLeader(int squad, IAIPlayer* player)
  
  
 int BFSquad::assignAsSquadLeader(int squad, IAIPlayer* player)
-/* RECON: unverified 33:21445 */ {
+{
     const int playerId = player->getId();
     const int side = player->getSide();
     return static_cast<ISquadManager*>(squadManager)->setSquadLeader(side, squad, playerId, false);
@@ -104,7 +104,7 @@ int BFSquad::assignAsSquadLeader(int squad, IAIPlayer* player)
  
  
 int BFSquad::retireAsSquadLeader(int squad, IAIPlayer* player)
-/* RECON: unverified 33:15863 */ {
+{
     const int playerId = player->getId();
     if (playerId != static_cast<ISquadManager*>(squadManager)->getSquadLeader(player->getSide(), squad))
         return 1;
@@ -178,7 +178,7 @@ int BFSquad::acceptCommanderMoveOrder(int squad, IAIPlayer* player)
 }
 
 int BFSquad::acceptCommanderOrder(int squad, IAIPlayer* player, SquadOrderType orderType)
-/* RECON: unverified 33:64491 */ {
+{
     static_cast<ISquadManager*>(squadManager)->setIsAccepted(player->getSide(), squad, true, static_cast<OrderType>(1),
                       orderType, false);
     if (player->getIsAIPlayer())
@@ -212,7 +212,7 @@ int BFSquad::declineCommanderMoveOrder(int squad, IAIPlayer* player)
 
  
 int BFSquad::declineCommanderOrder(int squad, IAIPlayer* player, SquadOrderType orderType)
-/* RECON: unverified 33:28109 */ {
+{
     static_cast<ISquadManager*>(squadManager)->setIsAccepted(player->getSide(), squad, false, static_cast<OrderType>(1),
                       orderType, false);
     if (player->getIsAIPlayer())

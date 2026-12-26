@@ -18,18 +18,20 @@ namespace hfe {
 
 namespace {
 
-float planeDistance(const Plane3& plane, const Vec3& point)
+float s_rayFarDistance = FLT_MAX;
+
+inline float planeDistance(const Plane3& plane, const Vec3& point)
 /* RECON: unverified */ {
     return plane.normal.x * point.x + plane.normal.y * point.y
          + plane.normal.z * point.z + plane.d;
 }
 
-float dot(const Vec3& a, const Vec3& b)
+inline float dot(const Vec3& a, const Vec3& b)
 /* RECON: unverified */ {
     return a.x * b.x + a.y * b.y + a.z * b.z;
 }
 
-float distanceBetween(const Vec3& a, const Vec3& b)
+inline float distanceBetween(const Vec3& a, const Vec3& b)
 /* RECON: unverified */ {
     const float x = a.x - b.x;
     const float y = a.y - b.y;
@@ -193,36 +195,39 @@ bool LocalBoundingBox::intersectRay(const Ray3& ray, Vec3& position, Vec3* norma
 bool LocalBoundingBox::intersectRay(const Ray3& ray, const Mat4& transform,
                                     Vec3& position, Vec3* normal) const
 /* RECON: different 33:58154 */ {
-#if DEDICATED && !defined(_MSC_VER)
-#include "BoxRayIntersection.inl"
-#else
-    const Vec3 worldMin = transformPoint(transform, m_min);
-    const Vec3 worldMax = transformPoint(transform, m_max);
+    float distance[2] = { 0.0f, 0.0f };
+    bool behind[2] = { false, false };
+    Plane3 planes[6];
 
-    Plane3 planes[6] = {};
+    const Vec3& axisX = *reinterpret_cast<const Vec3*>(&transform.m[0]);
+    const Vec3& axisY = *reinterpret_cast<const Vec3*>(&transform.m[4]);
+    const Vec3& axisZ = *reinterpret_cast<const Vec3*>(&transform.m[8]);
 
-    planes[0].normal.x = transform.m[8];
-    planes[0].normal.y = transform.m[9];
-    planes[0].normal.z = transform.m[10];
-    planes[0].d = -dot(planes[0].normal, worldMax);
+    const Vec3 worldMin(
+        transform.m[0] * m_min.x + transform.m[4] * m_min.y + transform.m[8] * m_min.z + transform.m[12],
+        transform.m[1] * m_min.x + transform.m[5] * m_min.y + transform.m[9] * m_min.z + transform.m[13],
+        transform.m[2] * m_min.x + transform.m[6] * m_min.y + transform.m[10] * m_min.z + transform.m[14]);
+    const Vec3 worldMax(
+        transform.m[0] * m_max.x + transform.m[4] * m_max.y + transform.m[8] * m_max.z + transform.m[12],
+        transform.m[1] * m_max.x + transform.m[5] * m_max.y + transform.m[9] * m_max.z + transform.m[13],
+        transform.m[2] * m_max.x + transform.m[6] * m_max.y + transform.m[10] * m_max.z + transform.m[14]);
+
+    planes[0].normal = axisZ;
+    planes[0].d = -dot(axisZ, worldMax);
     planes[1].normal.x = -transform.m[8];
     planes[1].normal.y = -transform.m[9];
     planes[1].normal.z = -transform.m[10];
     planes[1].d = -dot(planes[1].normal, worldMin);
 
-    planes[2].normal.x = transform.m[4];
-    planes[2].normal.y = transform.m[5];
-    planes[2].normal.z = transform.m[6];
-    planes[2].d = -dot(planes[2].normal, worldMax);
+    planes[2].normal = axisY;
+    planes[2].d = -dot(axisY, worldMax);
     planes[3].normal.x = -transform.m[4];
     planes[3].normal.y = -transform.m[5];
     planes[3].normal.z = -transform.m[6];
     planes[3].d = -dot(planes[3].normal, worldMin);
 
-    planes[4].normal.x = transform.m[0];
-    planes[4].normal.y = transform.m[1];
-    planes[4].normal.z = transform.m[2];
-    planes[4].d = -dot(planes[4].normal, worldMax);
+    planes[4].normal = axisX;
+    planes[4].d = -dot(axisX, worldMax);
     planes[5].normal.x = -transform.m[0];
     planes[5].normal.y = -transform.m[1];
     planes[5].normal.z = -transform.m[2];
@@ -230,14 +235,15 @@ bool LocalBoundingBox::intersectRay(const Ray3& ray, const Mat4& transform,
 
     Vec3 entryPoint;
     Vec3 farPoint;
-    float nearestEntry = -FLT_MAX;
-    float nearestExit = FLT_MAX;
+    float nearestExit = s_rayFarDistance;
+    float nearestEntry = -nearestExit;
     int entryPlane = -1;
 
     for (int i = 0; i < 6; i += 2)
     {
-        Vec3 positivePoint;
-        Vec3 negativePoint;
+        Vec3 hits[2];
+        Vec3& positivePoint = hits[0];
+        Vec3& negativePoint = hits[1];
         if (!findIntersection(planes[i], ray, positivePoint))
         {
             if (planeDistance(planes[i], ray.origin) >= 0.0f)
@@ -247,10 +253,12 @@ bool LocalBoundingBox::intersectRay(const Ray3& ray, const Mat4& transform,
             continue;
         }
 
-        const float positiveDistance = distanceBetween(positivePoint, ray.origin);
+        float& positiveDistance = distance[0];
+        float& negativeDistance = distance[1];
+        positiveDistance = distanceBetween(positivePoint, ray.origin);
         if (!findIntersection(planes[i + 1], ray, negativePoint))
             continue;
-        const float negativeDistance = distanceBetween(negativePoint, ray.origin);
+        negativeDistance = distanceBetween(negativePoint, ray.origin);
 
         Vec3 positiveDelta;
         positiveDelta.x = positivePoint.x - ray.origin.x;
@@ -260,8 +268,10 @@ bool LocalBoundingBox::intersectRay(const Ray3& ray, const Mat4& transform,
         negativeDelta.x = negativePoint.x - ray.origin.x;
         negativeDelta.y = negativePoint.y - ray.origin.y;
         negativeDelta.z = negativePoint.z - ray.origin.z;
-        const bool positiveBehind = dot(positiveDelta, ray.direction) < 0.0f;
-        const bool negativeBehind = dot(negativeDelta, ray.direction) < 0.0f;
+        bool& positiveBehind = behind[0];
+        bool& negativeBehind = behind[1];
+        positiveBehind = dot(positiveDelta, ray.direction) < 0.0f;
+        negativeBehind = dot(negativeDelta, ray.direction) < 0.0f;
         if (positiveBehind && negativeBehind)
             return false;
 
@@ -307,8 +317,7 @@ bool LocalBoundingBox::intersectRay(const Ray3& ray, const Mat4& transform,
         }
     }
 
-    (void)farPoint;
-    if (nearestEntry <= -FLT_MAX)
+    if (nearestEntry <= -s_rayFarDistance)
         return false;
     if (nearestExit <= nearestEntry)
         return false;
@@ -317,7 +326,6 @@ bool LocalBoundingBox::intersectRay(const Ray3& ray, const Mat4& transform,
     if (normal)
         *normal = planes[entryPlane].normal;
     return true;
-#endif
 }
 
  

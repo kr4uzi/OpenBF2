@@ -11,6 +11,18 @@
     {
       "new": "    m_spotterVehicleNetId = static_cast<unsigned short>(stream->readUnsigned(16));\n    m_targetNetId = static_cast<unsigned short>(stream->readUnsigned(16));\n\n    stream->readValue(m_position.x, 32);\n    stream->readValue(m_position.y, 32);\n\n    stream->readValue(m_team, 8);\n\n    m_vehicleType = static_cast<world::VehicleType>(stream->readUnsigned(32));\n    m_hudEventId = static_cast<int>(stream->readUnsigned(32));\n",
       "old": "    int spotterVehicleNetId = 0;\n    stream->readBits(&spotterVehicleNetId, 16);\n    m_spotterVehicleNetId = static_cast<unsigned short>(spotterVehicleNetId);\n\n    int targetNetId = 0;\n    stream->readBits(&targetNetId, 16);\n    m_targetNetId = static_cast<unsigned short>(targetNetId);\n\n    stream->readBits(&m_position.x, 32);\n    stream->readBits(&m_position.y, 32);\n\n    stream->readBits(&m_team, 8);                 \n\n    int vehicleType = 0;\n    stream->readBits(&vehicleType, 32);\n    m_vehicleType = static_cast<world::VehicleType>(vehicleType);\n\n    int hudEventId = 0;\n    stream->readBits(&hudEventId, 32);\n    m_hudEventId = hudEventId;\n"
+    },
+    {
+      "new": "void SpottedEvent::executeClient()\n{\n}\n\n \nint SpottedEvent::getType() const\n{\n    return GESpotted;\n",
+      "old": "int SpottedEvent::getType() const\n{\n    return GESpotted;\n}\n\n \nvoid SpottedEvent::executeClient()\n{\n"
+    },
+    {
+      "new": "static int stub_4(int*) /* RECON: stub */ { int a[40]; stub_4(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_4(a); } return x+y+z; }  \nbool SpottedEvent::deSerialize(io::BitStream* stream)\n",
+      "old": " \nbool SpottedEvent::deSerialize(io::BitStream* stream)\n"
+    },
+    {
+      "new": "#include <iostream>\n#line 1\n#include \"SpottedEvent.h\"\n",
+      "old": "#include \"SpottedEvent.h\"\n"
     }
   ],
   "version": 1

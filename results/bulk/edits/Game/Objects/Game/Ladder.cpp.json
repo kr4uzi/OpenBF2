@@ -23,6 +23,14 @@
     {
       "new": "    if (!soldier->getOccupingPlayer() ||\n        soldier->getOccupingPlayer()->getDefaultVehicle() !=\n",
       "old": "    IPlayer* player = soldier->getOccupingPlayer();\n    if (!player)\n        return;\n\n    if (soldier->getOccupingPlayer()->getDefaultVehicle() !=\n"
+    },
+    {
+      "new": "    const float bottom = getAbsoluteBottom();\n    const float height = getLadderHeight();\n    const float one = 1.0f;\n    const float state = (y - bottom) / height;\n    if (0.0f > state) return 0.0f;\n    return state > one ? one : state;\n}\n",
+      "old": "    const float bottom = getAbsoluteBottom();\n#if DEDICATED && !defined(_MSC_VER)\n    return traversal_arithmetic::ladderState(y,bottom,getLadderHeight());\n#else\n    const float state = (y - bottom) / getLadderHeight();\n    if (state < 0.0f) return 0.0f;\n    if (state > 1.0f) return 1.0f;\n    return state;\n#endif\n}\n"
+    },
+    {
+      "new": "#include <iostream>\n#include \"Ladder.h\"\n",
+      "old": "#include \"Ladder.h\"\n"
     }
   ],
   "version": 1

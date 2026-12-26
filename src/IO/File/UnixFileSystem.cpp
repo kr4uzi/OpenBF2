@@ -162,10 +162,11 @@ int UnixFileSystem::release()
 
  
 void* UnixFileSystem::queryInterface(unsigned int iid) const
-/* RECON: different 33:12527 */ {
-    if (iid == IID_IBase || iid == IID_IFileSystem)
+{
+    if (iid == IID_IBase)
         return const_cast<UnixFileSystem*>(this);
-
+    if (iid == IID_IFileSystem)
+        return const_cast<UnixFileSystem*>(this);
     return 0;
 }
 
@@ -235,13 +236,13 @@ void UnixFileSystem::fixUnixPath(std::string& path)
  
 
  
-IStream* UnixFileSystem::open(const std::string& name, FileMode mode, FileAccess access, unsigned int)
-/* RECON: different 33:63619 */ {
+IStream* UnixFileSystem::open(const std::string& name, FileMode mode, FileAccess access, unsigned int flags)
+{
     UnixFileStream* stream = new UnixFileStream(*this);      
     if (!stream)
         return 0;
 
-    if (!stream->open(name, mode, access))
+    if (!stream->open(name, mode, access, flags))
     {
         stream->release();
         return 0;
@@ -256,10 +257,10 @@ IStream* UnixFileSystem::open(const std::string& name, FileMode mode, FileAccess
  
 bool UnixFileSystem::fileExists(const std::string& name)
 /* RECON: different 33:40360 */ {
-    struct stat st;
     std::string path(name);
     fixUnixPath(path);
 
+    struct stat st;
     int r = stat(path.c_str(), &st);
     if (r)
         logError("fileExists", path);
@@ -270,14 +271,14 @@ bool UnixFileSystem::fileExists(const std::string& name)
 
  
 bool UnixFileSystem::getFileInfo(const std::string& name, FileInfo& out)
-/* RECON: different 33:36682 */ {
+{
     std::string path(name);
     fixUnixPath(path);
 
     struct stat st;
     if (stat(path.c_str(), &st) == -1)
     {
-        logError("stat", path);
+        logError("getFileInfo/stat", name);
         return false;
     }
 
@@ -288,7 +289,9 @@ bool UnixFileSystem::getFileInfo(const std::string& name, FileInfo& out)
 
  
 bool UnixFileSystem::compareFileTime(const std::string&, const std::string&)
-/* RECON: different 33:59477 */ {
+{
+    char buffer[320];
+    (void)buffer;
     return true;
 }
 
@@ -296,17 +299,19 @@ bool UnixFileSystem::compareFileTime(const std::string&, const std::string&)
  
  
 bool UnixFileSystem::getFullFileName(std::string& path)
-/* RECON: different 33:41734 */ {
+{
     char resolved[4096];
 
-    if (!realpath(path.c_str(), resolved))
+    if (realpath(path.c_str(), resolved) == 0)
     {
-        logError("realpath", path);
+        logError("getFullFileName/realpath", path);
         return false;
     }
-
-    path.assign(resolved, strlen(resolved));
-    return true;
+    else
+    {
+        path = resolved;
+        return true;
+    }
 }
 
  
@@ -429,10 +434,14 @@ bool UnixFileSystem::createDirectory(const std::string& path)
             continue;
 #endif
 
-        std::string part(path, 0, i);
-        if (mkdir(part.c_str(), 0755) == -1 && errno != EEXIST)
+        int r;
         {
-            logError("mkdir", part + " (towards " + path + ")");
+            std::string part(path, 0, i);
+            r = mkdir(part.c_str(), 0755);
+        }
+        if (r == -1 && errno != EEXIST)
+        {
+            logError("createDirectory/mkdir", std::string(path, 0, i) + " (towards " + path + ")");
             return false;
         }
     }
@@ -446,17 +455,17 @@ bool UnixFileSystem::createDirectory(const std::string& path)
 int UnixFileSystem::findFiles_recursionHelper(const std::string& path, bool recursive,
                                               std::list<FileInfo>& out, unsigned int baseLen)
 /* RECON: different 33:23433 */ {
+    int count = 0;
     DIR* dir = opendir(path.c_str());
     if (!dir)
     {
-        logError("opendir", path);
+        logError("findFiles/opendir", path);
         return 0;
     }
 
-    int count = 0;
-    FileInfo info;                                   
     struct dirent entry;
     struct dirent* result = 0;
+    FileInfo info;                                   
 
     while (readdir_r(dir, &entry, &result) == 0 && result)
     {
@@ -470,7 +479,7 @@ int UnixFileSystem::findFiles_recursionHelper(const std::string& path, bool recu
         struct stat st;
         if (stat(filename.c_str(), &st) == -1)
         {
-            logError("stat", filename);
+            logError("findFiles/stat", filename);
             continue;                                
         }
 
@@ -509,11 +518,11 @@ const std::string& UnixFileSystem::getHomeSubstitution() const
      
     return macos::clientDataDirectory();
 #else
-    Debug(DEBUGTYPE_6, __FILE__, 435, std::string())
+    Debug(DEBUGTYPE_6, __FILE__, 435)
         << "dep: dedicated servers aren't allowed to write to @HOME@";
 
-    static const std::string home("/tmp");
-    return home;
+    static const std::string hd("/tmp");
+    return hd;
 #endif
 }
 
@@ -538,13 +547,15 @@ void UnixFileSystem::update()
 
  
 void UnixFileSystem::logError(const char*, const std::string&)
-/* RECON: different 33:51742 */ {
+{
+    char buffer[320];
+    (void)buffer;
 }
 
  
 const std::string& UnixFileSystem::getRootSubstitution() const
 /* RECON: different 33:53514 */ {
-    static const std::string cwd(".");
+    static std::string cwd(".");
     return cwd;
 }
 

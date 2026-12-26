@@ -59,7 +59,7 @@ ObjectTemplateManager::ObjectTemplateManager()
  
  
 ObjectTemplateManager::~ObjectTemplateManager()
-/* RECON: unverified 33:13702 33:15865 33:39645 */ {
+{
     eventManager->unregisterEventHandler(ECCore, this);
 }
 
@@ -259,8 +259,9 @@ void ObjectTemplateManager::getTemplateClasses(
     std::list<std::pair<unsigned int, std::string> >& out) const
 /* RECON: different 33:66548 */ {
     typedef std::map<unsigned int, std::string>::const_iterator Iter;
-    for (Iter it = m_tempClasses.begin(); it != m_tempClasses.end(); ++it)
-        out.insert(out.end(), std::make_pair(it->first, it->second));
+    Iter it;
+    for (it = m_tempClasses.begin(); it != m_tempClasses.end(); ++it)
+        out.insert(out.end(), std::pair<unsigned int, std::string>(it->first, it->second));
 }
 
 
@@ -296,13 +297,16 @@ const std::string& ObjectTemplateManager::getClassNameFromTemplateClassID(unsign
  
  
 unsigned int ObjectTemplateManager::getClassIDFromTemplateClassName(const std::string& name) const
-/* RECON: different 33:56791 */ {
+{
     typedef std::map<unsigned int, std::string>::const_iterator Iter;
-    for (Iter it = m_tempClasses.begin(); it != m_tempClasses.end(); ++it)
+    Iter it;
+    const std::string& className = name;
+    const std::string::size_type length = className.length();
+    for (it = m_tempClasses.begin(); it != m_tempClasses.end(); ++it)
     {
-        if (name.length() == it->second.length() &&
-            compareIgnoreCase(name.c_str(), it->second.c_str(),
-                              static_cast<int>(name.length())) == 0)
+        if (length == it->second.length() &&
+            compareIgnoreCase(className.c_str(), it->second.c_str(),
+                              static_cast<int>(className.length())) == 0)
         {
             return it->first;
         }
@@ -422,30 +426,28 @@ bool ObjectTemplateManager::renameTemplate(const std::string& from, const std::s
  
  
 void ObjectTemplateManager::deleteAll(bool onlyRuntimeCreated)
-/* RECON: different 33:15418 */ {
+{
     typedef std::list<IObjectTemplate*>::iterator Iter;
+    Iter it(0);
 
-    if (onlyRuntimeCreated)
+    if (!onlyRuntimeCreated)
     {
-        for (Iter it = m_globalTemplateList.begin(); it != m_globalTemplateList.end(); )
-        {
-            Iter next = it;
-            ++next;                                     
-            IObjectTemplate* t = *it;
-            if ((t->getFlags() & 0x4000) != 0)          
-                deleteTemplate(t);                      
-            it = next;
-        }
-    }
-    else
-    {
-        for (Iter it = m_globalTemplateList.begin(); it != m_globalTemplateList.end(); ++it)
+        for (it = m_globalTemplateList.begin(); it != m_globalTemplateList.end(); ++it)
             (*it)->release();                           
 
         m_objTemplateNameHashes.clear();
         m_globalTemplateList.clear();
         m_workingFolders.clear();
         m_objTemplateTree.clear();
+    }
+    else
+    {
+        for (it = m_globalTemplateList.begin(); it != m_globalTemplateList.end(); )
+        {
+            IObjectTemplate* t = *it++;
+            if ((t->getFlags() & 0x4000) != 0)          
+                deleteTemplate(t);                      
+        }
     }
 
     m_activeTemplate = 0;
@@ -485,21 +487,21 @@ bool ObjectTemplateManager::deleteTemplate(const std::string& name)
  
 bool ObjectTemplateManager::deleteTemplate(IObjectTemplate* t)
 /* RECON: different 33:36802 */ {
-    if (!t)
-        return false;                                   
+    if (t)
+    {
+        if (t == m_activeTemplate)
+            m_activeTemplate = 0;
 
-    if (t == m_activeTemplate)
-        m_activeTemplate = 0;
+        io::mainConsole->removeAutoComplArgument(t->getName());
 
-    io::mainConsole->removeAutoComplArgument(t->getName());
+        m_objTemplateNameHashes.remove(t->getName());       
 
-    m_objTemplateNameHashes.remove(t->getName());       
+        m_globalTemplateList.remove(t);
+        m_objTemplateTree.erase(t->getId());
+        m_workingFolders.erase(t->getId());
 
-    m_globalTemplateList.remove(t);
-    m_objTemplateTree.erase(t->getId());
-    m_workingFolders.erase(t->getId());
-
-    return t->release() != 0;
+        t->release();
+    }
 }
 
 
@@ -581,4 +583,4 @@ std::list<IObjectTemplate*>* ObjectTemplateManager::getGlobalTemplateList()
 }  
 }  
 }  
-/* RECON: missing 33:42127 dice::hfe::Hash */
+/* RECON: missing 33:42127 dice::hfe::Hash::exists */

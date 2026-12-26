@@ -233,6 +233,58 @@ unsigned int EventManager::postEventNextUpdate(EventCategory category, EventNode
 
  
  
+static int stub_9(int*) /* RECON: stub 33:51084 */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; stub_9(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_9(a); } return x+y+z; }  
+void EventManager::removePendingEvents()
+{
+    while (m_pendingEvents != 0)
+        popEvent();
+}
+
+ 
+
+
+ 
+ 
+ 
+ 
+bool EventManager::registerEvent(EventCategory category, unsigned int id, const std::string& name)
+/* RECON: different 33:38281 */ {
+    std::map<unsigned int, std::string>& names = m_eventNames[category];
+
+    std::map<unsigned int, std::string>::iterator it = names.find(id);
+    if (it == names.end())
+    {
+        names.insert(std::pair<unsigned int, std::string>(id, name));
+        return true;
+    }
+
+     
+     
+    Debug(DEBUGTYPE_6, "Core/EventManager.cpp", 73)
+        << "Event " << id << " in cat " << category << " already registed as " << it->second;
+    return false;
+}
+
+
+ 
+ 
+bool EventManager::unregisterEvent(EventCategory category, unsigned int id)
+/* RECON: different 33:47643 */ {
+    std::map<unsigned int, std::string>& names = m_eventNames[category];
+
+    if (names.find(id) == names.end())
+    {
+        Debug(DEBUGTYPE_6, "Core/EventManager.cpp", 90)
+            << "Trying to unregister unregistred event";
+        return false;
+    }
+
+    names.erase(id);
+    return true;
+}
+
+ 
+ 
  
 unsigned int EventManager::postEventNextUpdate(EventCategory category, unsigned int id, void* data)
 {
@@ -240,7 +292,121 @@ unsigned int EventManager::postEventNextUpdate(EventCategory category, unsigned 
     return this->postEventNextUpdate(category, node);            
 }
 
+
  
+ 
+void EventManager::dispatchEvent(EventNode* node)
+{
+    ++m_dispatchDepth;
+
+    unsigned int id;
+    void*        userData;
+    if (node->getType() == -1)
+    {
+         
+         
+        NotificationEventNode* n = static_cast<NotificationEventNode*>(node);
+        id       = n->m_id;
+        userData = n->m_data;
+    }
+    else
+    {
+        id       = static_cast<unsigned int>(node->getType());
+        userData = node;
+    }
+
+     
+     
+    Handler* h = m_handlers[node->m_category];
+    node->m_time = m_time;
+
+    while (h != 0)
+    {
+        h->m_listener->handleEvent(node->m_category, id, node, userData);
+        h = h->m_next;
+    }
+
+    --m_dispatchDepth;
+}
+
+
+ 
+ 
+ 
+bool EventManager::processEvents(float deltaTime)
+/* RECON: different 33:31623 */ {
+    EventNode* node = m_pendingEvents;
+
+    m_time += deltaTime;
+    ++m_updateCount;
+
+    if (node != 0 && m_time >= node->m_time)
+    {
+        do
+        {
+            if (node->m_updateStamp == m_updateCount)
+                break;                   
+
+            dispatchEvent(node);
+            popEvent();
+
+            node = m_pendingEvents;
+            if (node == 0)
+                break;
+        }
+        while (node->m_time <= m_time);
+    }
+
+    return true;
+}
+
+ 
+ 
+ 
+ 
+void EventManager::popEvent()
+/* RECON: different 33:38984 */ {
+    EventNode* node = m_pendingEvents;
+    if (node == 0)
+        return;
+
+    m_pendingEvents = node->m_next;
+    node->release();
+}
+
+ 
+ 
+ 
+bool EventManager::removeEvent(unsigned int eventId)
+/* RECON: different 33:19568 */ {
+    if (eventId == 0)
+        return false;
+
+    EventNode* cur = m_pendingEvents;
+    if (cur == 0)
+        return false;
+
+    EventNode* prev = 0;
+    if (eventId != cur->m_eventId)
+    {
+        do
+        {
+            prev = cur;
+            cur  = cur->m_next;
+            if (cur == 0)
+                return false;
+        }
+        while (eventId != cur->m_eventId);
+    }
+
+    if (prev != 0)
+        prev->m_next = cur->m_next;
+    else
+        m_pendingEvents = 0;             
+
+    cur->release();
+    return true;
+}
 
 
  
@@ -285,130 +451,6 @@ unsigned int EventManager::insertEvent(EventNode* node, float delay)
 
  
  
-void EventManager::popEvent()
-/* RECON: different 33:38984 */ {
-    EventNode* node = m_pendingEvents;
-    if (node == 0)
-        return;
-
-    m_pendingEvents = node->m_next;
-    node->release();
-}
-
- 
- 
- 
-bool EventManager::processEvents(float deltaTime)
-/* RECON: different 33:31623 */ {
-    EventNode* node = m_pendingEvents;
-
-    m_time += deltaTime;
-    ++m_updateCount;
-
-    if (node != 0 && m_time >= node->m_time)
-    {
-        do
-        {
-            if (node->m_updateStamp == m_updateCount)
-                break;                   
-
-            dispatchEvent(node);
-            popEvent();
-
-            node = m_pendingEvents;
-            if (node == 0)
-                break;
-        }
-        while (node->m_time <= m_time);
-    }
-
-    return true;
-}
-
-
- 
- 
-void EventManager::removePendingEvents()
-/* RECON: different 33:24527 */ {
-    while (m_pendingEvents != 0)
-        popEvent();
-}
-
-
- 
- 
- 
-bool EventManager::removeEvent(unsigned int eventId)
-/* RECON: different 33:19568 */ {
-    if (eventId == 0)
-        return false;
-
-    EventNode* cur = m_pendingEvents;
-    if (cur == 0)
-        return false;
-
-    EventNode* prev = 0;
-    if (eventId != cur->m_eventId)
-    {
-        do
-        {
-            prev = cur;
-            cur  = cur->m_next;
-            if (cur == 0)
-                return false;
-        }
-        while (eventId != cur->m_eventId);
-    }
-
-    if (prev != 0)
-        prev->m_next = cur->m_next;
-    else
-        m_pendingEvents = 0;             
-
-    cur->release();
-    return true;
-}
-
- 
- 
- 
- 
-void EventManager::dispatchEvent(EventNode* node)
-{
-    ++m_dispatchDepth;
-
-    unsigned int id;
-    void*        userData;
-    if (node->getType() == -1)
-    {
-         
-         
-        NotificationEventNode* n = static_cast<NotificationEventNode*>(node);
-        id       = n->m_id;
-        userData = n->m_data;
-    }
-    else
-    {
-        id       = static_cast<unsigned int>(node->getType());
-        userData = node;
-    }
-
-     
-     
-    Handler* h = m_handlers[node->m_category];
-    node->m_time = m_time;
-
-    while (h != 0)
-    {
-        h->m_listener->handleEvent(node->m_category, id, node, userData);
-        h = h->m_next;
-    }
-
-    --m_dispatchDepth;
-}
-
- 
- 
  
 bool EventManager::registerEventHandler(EventCategory category, IEventListener* listener, int priority)
 /* RECON: different 33:27499 */ {
@@ -447,8 +489,9 @@ bool EventManager::registerEventHandler(EventCategory category, IEventListener* 
     return true;
 }
 
-
  
+
+
  
  
  
@@ -499,49 +542,6 @@ void EventManager::unregisterAllHandlers()
             delete node;
         }
     }
-}
-
- 
-
-
- 
- 
- 
-bool EventManager::registerEvent(EventCategory category, unsigned int id, const std::string& name)
-/* RECON: different 33:38281 */ {
-    std::map<unsigned int, std::string>& names = m_eventNames[category];
-
-    std::map<unsigned int, std::string>::iterator it = names.find(id);
-    if (it == names.end())
-    {
-        names.insert(std::pair<unsigned int, std::string>(id, name));
-        return true;
-    }
-
-     
-     
-    Debug(DEBUGTYPE_6, "Core/EventManager.cpp", 73)
-        << "Event " << id << " in cat " << category << " already registed as " << it->second;
-    return false;
-}
-
-
- 
- 
- 
-bool EventManager::unregisterEvent(EventCategory category, unsigned int id)
-/* RECON: different 33:47643 */ {
-    std::map<unsigned int, std::string>& names = m_eventNames[category];
-
-    if (names.find(id) == names.end())
-    {
-        Debug(DEBUGTYPE_6, "Core/EventManager.cpp", 90)
-            << "Trying to unregister unregistred event";
-        return false;
-    }
-
-    names.erase(id);
-    return true;
 }
 
  

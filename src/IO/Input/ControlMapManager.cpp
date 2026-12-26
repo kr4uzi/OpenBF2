@@ -386,6 +386,18 @@ int ControlMapManager::mapNextInput(IControlMap* map, int id, bool alternate, bo
 }
 
  
+class ControlMapSettings : public IControlMap
+{
+public:
+    char  m_unknown[0x30];
+    bool  m_invertMouse;
+    float m_mouseSensitivity;
+    float m_keyboardSensitivity;
+    float m_axisScale[4];
+    float m_yawFactor;
+    float m_pitchFactor;
+};
+
 const int playerInputPushAndHold[] = {
     PIFire, PIUse, PIMouseLook, PIAltSprint, PISprint, PIAltFire, PILie, PICrouch,
     PIFlareFire, PIShowScoreBoard, PINone
@@ -399,24 +411,22 @@ const int gameInputPushAndHold[] = {
  
 void ControlMapManager::applyActive()
 /* RECON: different 33:45051 */ {
-    IControlMap* active = m_active;
+    ControlMapSettings* active = static_cast<ControlMapSettings*>(m_active);
 
-    IControlMapManager* self =
-        static_cast<IControlMapManager*>(static_cast<void*>(controlMapManager));   
-    IControlMap* target = self ? self->getControlMap("defaultPlayerInputControlMap")    
-                               : 0;
+    ControlMapSettings* target = static_cast<ControlMapSettings*>(
+        static_cast<IControlMapManager*>(static_cast<void*>(controlMapManager))
+            ->getControlMap("defaultPlayerInputControlMap"));
 
     if (active != 0 && target != 0)
     {
-        target->setInvertMouse(active->getInvertMouse());                        
-        target->setMouseSensitivity(active->getMouseSensitivity());              
-        target->setKeyboardSensitivity(active->getKeyboardSensitivity());        
-        target->setYawFactor(active->getYawFactor());                            
-        target->setPitchFactor(active->getPitchFactor());                        
+        target->m_invertMouse = active->m_invertMouse;
+        target->m_mouseSensitivity = active->m_mouseSensitivity;
+        target->m_keyboardSensitivity = active->m_keyboardSensitivity;
+        target->m_yawFactor = active->m_yawFactor;
+        target->m_pitchFactor = active->m_pitchFactor;
 
-        for (int i = 0; i < IDA_COUNT; ++i)                              
-            target->setAxisScale(static_cast<InputDeviceAxes>(i),
-                                 active->getAxisScale(static_cast<InputDeviceAxes>(i)));   
+        for (unsigned int i = 0; i < 4; ++i)
+            target->m_axisScale[i] = active->m_axisScale[i];
     }
 }
 

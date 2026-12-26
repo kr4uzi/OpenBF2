@@ -3,6 +3,10 @@
     {
       "new": "      volatile int  m_refCount;                   \n",
       "old": "      int  m_refCount;                   \n"
+    },
+    {
+      "new": "      bool m_newCar2UseClutchedTorque;   \n",
+      "old": "      unsigned char m_newCar2UseClutchedTorque;   \n"
     }
   ],
   "version": 1

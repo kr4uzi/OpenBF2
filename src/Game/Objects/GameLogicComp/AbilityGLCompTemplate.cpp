@@ -42,9 +42,8 @@ int  AbilityGLCompTemplate::getRef()  { return m_refCount; }
 int AbilityGLCompTemplate::release()
 /* RECON: different 33:46779 */ {
     const int remaining = m_refCount - 1;
-    const bool last = (m_refCount == 1);
     m_refCount = remaining;
-    if (last && this)
+    if (remaining == 0 && this)
         delete this;
     return remaining;
 }

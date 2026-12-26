@@ -1,0 +1,17 @@
+{
+  "edits": [
+    {
+      "new": "    void          setMaskSetting(unsigned int setting);\n",
+      "old": "    void          setMaskSetting(int setting);\n"
+    },
+    {
+      "new": "      volatile int    m_refs;                       \n",
+      "old": "      int    m_refs;                       \n"
+    },
+    {
+      "new": "      int    m_profileId;                  \n      int    m_field2DC;                   \n      float  m_field2E0;                   \n",
+      "old": "      int    m_profileId;                  \n      float  m_field2E0;                   \n"
+    }
+  ],
+  "version": 1
+}

@@ -119,12 +119,8 @@ public:
 private:
     int           m_unknown1A8[17];
     volatile int           m_refCount;                  
-    int           m_dword1F0;                  
-    int           m_dword1F4;                  
-    int           m_dword1F8;                  
-    int           m_dword1FC;                  
-    int           m_dword200;                  
-    int           m_dword204;                  
+    Vec3          m_vector1F0;
+    Vec3          m_vector1FC;
     TicketHistory m_ticketHistory;             
     unsigned int  m_pendingExitTick;           
                                                

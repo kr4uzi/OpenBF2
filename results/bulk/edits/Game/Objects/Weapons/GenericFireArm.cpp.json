@@ -139,6 +139,86 @@
     {
       "new": "static int stub_94(int*) /* RECON: stub 33:28297 */ { int a[40]; a[0] = 0; stub_94(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_94(a); } return x+y+z; }\nconst Mat4& GenericFireArm::getProjectileOrigin()\n",
       "old": "\nconst Mat4& GenericFireArm::getProjectileOrigin()\n"
+    },
+    {
+      "new": "            && m_soundComp->getNoisy() && TriggerManager::m_instance)",
+      "old": "            && m_soundComp->getNoisy() && triggerManager)"
+    },
+    {
+      "new": "            TriggerManager::m_instance->handleEvent(TriggerType_Weapon, this, -1);",
+      "old": "            triggerManager->handleEvent(TriggerType_Weapon, this, -1);"
+    },
+    {
+      "new": "    if (m_template->m_inheritHeatFromPrimary)\n    {\n        IPlayerControlObject* playerControlObject = 0;\n        IObject* parent = m_parent;\n        while (parent)\n        {\n            playerControlObject = static_cast<IPlayerControlObject*>(\n                parent->queryInterface(IID_IPlayerControlObject));\n            if (playerControlObject)\n                break;\n            parent = parent->getParent();\n        }\n\n        if (playerControlObject)\n        {\n            IObject* primary = playerControlObject->getActiveWeapon(0);\n            if (primary)\n                return static_cast<GenericFireArm*>(primary)->getHeat();\n        }\n        return 0.0f;\n    }\n    return m_heat;\n}\n",
+      "old": "    if (!m_template->m_inheritHeatFromPrimary)                \n        return m_heat;\n\n    IObject* parent = m_parent;\n    IPlayerControlObject* playerControlObject = 0;\n    while (parent)\n    {\n        playerControlObject = static_cast<IPlayerControlObject*>(\n            parent->queryInterface(IID_IPlayerControlObject));\n        if (playerControlObject)\n            break;\n        parent = parent->getParent();\n    }\n\n    if (playerControlObject)\n    {\n        IObject* primary = playerControlObject->getActiveWeapon(0);\n        if (primary)\n            return static_cast<GenericFireArm*>(primary)->getHeat();\n    }\n    return 0.0f;\n}\n"
+    },
+    {
+      "new": "    if (count > getMaxNrOfMags())\n        return;\n    const int maxMags = getMaxNrOfMags();\n",
+      "old": "    const int maxMags = getMaxNrOfMags();\n    if (count > maxMags)\n        return;\n"
+    },
+    {
+      "new": "    if (count > 0)\n    {\n        std::vector<int>* ammo = m_ammoComp->getAmmo();\n        int fill = m_ammoComp->getMagSize();\n        ammo->resize(count, fill);\n    }\n    else\n    {\n        std::vector<int>* ammo = m_ammoComp->getAmmo();\n        int fill = m_ammoComp->getMagSize();\n        ammo->resize(1, fill);\n    }\n}\n",
+      "old": "    std::vector<int>* const ammo = m_ammoComp->getAmmo();\n    const int fill = m_ammoComp->getMagSize();\n    const int size = static_cast<int>(ammo->size());\n\n    if (count <= 0)\n    {\n        if (size <= 1)\n            ammo->insert(ammo->end(), static_cast<std::size_t>(1 - size), fill);\n        else\n            ammo->erase(ammo->begin() + 1, ammo->end());\n    }\n    else\n    {\n        if (count >= size)\n            ammo->insert(ammo->end(), static_cast<std::size_t>(count - size), fill);\n        else\n            ammo->erase(ammo->begin() + count, ammo->end());\n    }\n}\n"
+    },
+    {
+      "new": "            setAlternateDisplayObject(this, static_cast<AlternateDisplayMode>(1));\n",
+      "old": "            setAlternateDisplayObject(\n                static_cast<IObject*>(queryInterface(IID_IObject)),\n                static_cast<AlternateDisplayMode>(1));\n"
+    },
+    {
+      "new": "    int count = m_refCount - 1;\n    m_refCount = count;\n    if (count == 0)\n        delete this;\n    return count;\n}\n",
+      "old": "     \n    if (--m_refCount == 0)\n    {\n        delete this;\n        return 0;\n    }\n    return m_refCount;\n}\n"
+    },
+    {
+      "new": "    if (iid == IID_IBase || iid == IID_IObject)\n        return const_cast<IObject*>(static_cast<const IObject*>(this));\n    if (iid == io::IID_IConsoleSaveable)\n        return const_cast<io::IConsoleSaveable*>(static_cast<const io::IConsoleSaveable*>(this));\n    if (iid == IID_IAnimatedBundle)\n        return const_cast<IAnimatedBundle*>(static_cast<const IAnimatedBundle*>(this));\n    if (iid == IID_IItemObject)\n        return const_cast<IItemObject*>(static_cast<const IItemObject*>(this));\n    if (iid == IID_IWeaponObject)\n        return const_cast<IWeaponObject*>(static_cast<const IWeaponObject*>(this));\n    if (iid == IID_IKitPart)\n        return const_cast<IKitPart*>(static_cast<const IKitPart*>(this));\n    return 0;\n",
+      "old": "    GenericFireArm* self = const_cast<GenericFireArm*>(this);\n    if (iid == IID_IBase || iid == IID_IObject)\n        return static_cast<IObject*>(self);                              \n    if (iid == io::IID_IConsoleSaveable)\n        return static_cast<io::IConsoleSaveable*>(self);                 \n    if (iid == IID_IAnimatedBundle)\n        return static_cast<IAnimatedBundle*>(self);                      \n    if (iid == IID_IItemObject)\n        return static_cast<IItemObject*>(self);                          \n    if (iid == IID_IWeaponObject)\n        return static_cast<IWeaponObject*>(self);                        \n    if (iid == IID_IKitPart)\n        return static_cast<IKitPart*>(self);                             \n    return 0;\n"
+    },
+    {
+      "new": "    if (!m_fireComp)\n        return false;\n    return static_cast<int>(m_fireComp->getFireState()) > 0;\n",
+      "old": "    return m_fireComp && static_cast<int>(m_fireComp->getFireState()) > 0;\n"
+    },
+    {
+      "new": "    if (!m_fireComp)\n        return false;\n    return m_fireComp->launchesProjectiles(magazine);\n",
+      "old": "    return m_fireComp && m_fireComp->launchesProjectiles(magazine);\n"
+    },
+    {
+      "new": "    if (!m_fireComp)\n        return false;\n    return m_fireComp->ownsProjectile(projectile);\n",
+      "old": "    return m_fireComp && m_fireComp->ownsProjectile(projectile);\n"
+    },
+    {
+      "new": "bool GenericFireArm::releaseProjectile(IObject* projectile)\n{\n    if (!m_fireComp)\n        return false;\n    return m_fireComp->releaseProjectile(projectile);\n}\n",
+      "old": "void GenericFireArm::releaseProjectile(IObject* projectile)\n{\n    if (m_fireComp)\n        m_fireComp->releaseProjectile(projectile);\n}\n"
+    },
+    {
+      "new": "    , m_blockInputRotBundle(0)\n    , m_alternateDisplayObject(0)\n    , m_activeDisplayObject(0)\n    , m_heat(0.0f)\n",
+      "old": "    , m_blockInputRotBundle(0)\n    , m_fireComp(0)\n    , m_dword170(0)\n    , m_zoomComp(0)\n    , m_soundComp(0)\n    , m_ammoComp(0)\n    , m_recoilComp(0)\n    , m_targetComp(0)\n    , m_deviationComp(0)\n    , m_animationComp(0)\n    , m_alternateDisplayObject(0)\n    , m_activeDisplayObject(0)\n    , m_defaultSoundComp(0)\n    , m_defaultAnimationComp(0)\n    , m_heat(0.0f)\n"
+    },
+    {
+      "new": "    const int maxMagsForBound = getMaxNrOfMags();\n    const int nrOfMags = state.currentNrOfMags;\n    if (nrOfMags > maxMagsForBound)\n        return;\n    const int maxMagsForSign = getMaxNrOfMags();\n    if (!((nrOfMags < 0 && maxMagsForSign < 0)\n          || (nrOfMags > 0 && maxMagsForSign > 0)\n          || nrOfMags == 0 || maxMagsForSign == 0))\n        return;\n\n    const int magSizeForBound = getMagSize();\n    const int ammo = state.ammoInMag;\n    if (ammo > magSizeForBound)\n        return;\n    const int magSizeForSign = getMagSize();\n    if (!((ammo < 0 && magSizeForSign < 0)\n          || (ammo > 0 && magSizeForSign > 0)\n          || ammo == 0 || magSizeForSign == 0))\n        return;\n",
+      "old": "    const int maxMagsForBound = getMaxNrOfMags();\n    if (state.currentNrOfMags > maxMagsForBound)\n        return;\n    const int maxMagsForSign = getMaxNrOfMags();\n    if (!((state.currentNrOfMags < 0 && maxMagsForSign < 0)\n          || (state.currentNrOfMags > 0 && maxMagsForSign > 0)\n          || state.currentNrOfMags == 0 || maxMagsForSign == 0))\n        return;\n\n    const int magSizeForBound = getMagSize();\n    if (state.ammoInMag > magSizeForBound)\n        return;\n    const int magSizeForSign = getMagSize();\n    if (!((state.ammoInMag < 0 && magSizeForSign < 0)\n          || (state.ammoInMag > 0 && magSizeForSign > 0)\n          || state.ammoInMag == 0 || magSizeForSign == 0))\n        return;\n"
+    },
+    {
+      "new": "    // the m_synced* members are laid out as a WeaponState\n    *reinterpret_cast<WeaponState*>(&m_syncedAmmoInMag) = state;\n    m_byte1D4 = true;\n    setHeat(m_syncedHeat);\n",
+      "old": "    m_syncedAmmoInMag = state.ammoInMag;\n    m_syncedFireRate = state.fireRate;\n    m_syncedCurrentNrOfMags = state.currentNrOfMags;\n    m_syncedCamera = state.camera;\n    m_syncedFlags = state.flags;\n    m_byte1D4 = true;\n    m_syncedHeat = state.heat;\n    setHeat(m_syncedHeat);\n"
+    },
+    {
+      "new": "    if (!signsAgree)\n        return;\n\n    int minNrOfMags = 1;\n    if (count > 0)\n    {\n",
+      "old": "    if (!signsAgree)\n        return;\n\n    if (count > 0)\n    {\n"
+    },
+    {
+      "new": "        ammo->resize(minNrOfMags, fill);\n",
+      "old": "        ammo->resize(1, fill);\n"
+    },
+    {
+      "new": "    if (!m_fireComp->preEnable())\n    {\n        const unsigned int elapsedTicks = static_cast<unsigned int>(WorldPref::getTickCount())\n                                        - static_cast<unsigned int>(m_enableTick);\n        const float elapsedSeconds = static_cast<float>(elapsedTicks) / kTicksPerSecond;\n        if (m_soundComp && elapsedSeconds > kRedeployInterval)\n        {\n            m_soundComp->disable();\n            m_soundComp->enable();\n            m_enableTick = WorldPref::getTickCount();\n        }\n        return false;\n    }\n\n    enableWeapon();\n    m_itemEnabled = true;\n    return true;\n}\n",
+      "old": "    if (m_fireComp->preEnable())\n    {\n        enableWeapon();\n         \n        m_itemEnabled = true;\n        return true;\n    }\n\n#if DEDICATED && !defined(_MSC_VER)\n     \n     \n    const unsigned int elapsedTicks = static_cast<unsigned int>(WorldPref::getTickCount())\n                                   - static_cast<unsigned int>(m_enableTick);\n    const __typeof__((((elapsedTicks))/((kTicksPerSecond)))) elapsedSeconds = (((elapsedTicks))/((kTicksPerSecond)));\n    if (m_soundComp && ((elapsedSeconds)>((kRedeployInterval))))\n#else\n    const int elapsedTicks = WorldPref::getTickCount() - m_enableTick;\n    if (m_soundComp\n        && static_cast<float>(elapsedTicks) / kTicksPerSecond > kRedeployInterval)\n#endif\n    {\n        m_soundComp->disable();\n        m_soundComp->enable();\n        m_enableTick = WorldPref::getTickCount();\n    }\n    return false;\n}\n"
+    },
+    {
+      "new": "        const unsigned int weightedPing =\n            static_cast<unsigned int>(*g_weaponDelayPingFactor) * m_player.get()->getPing();\n        pingDelay = static_cast<float>(weightedPing) / 1000.0f;\n    }\n\n    float componentDelay = 0.0f;\n    if (includeDelays)\n    {\n        if (m_ammoComp)\n            componentDelay += m_ammoComp->getAcceptDelay(true);\n        if (m_fireComp)\n            componentDelay += m_fireComp->getAcceptDelay(true);\n    }\n\n    const unsigned int previous = m_acceptStateSyncAtTick;\n    const unsigned int now = static_cast<unsigned int>(WorldPref::getTickCount());\n    int delayTicks = static_cast<int>(pingDelay * kTicksPerSecond + componentDelay * kTicksPerSecond);\n    if (*g_weaponDelayTicks >= delayTicks)\n        delayTicks = *g_weaponDelayTicks;\n\n    unsigned int next = now + static_cast<unsigned int>(delayTicks);\n    if (previous >= next)\n        next = previous;\n    m_acceptStateSyncAtTick = next;\n",
+      "old": "        const unsigned int weightedPing =\n            static_cast<unsigned int>(*g_weaponDelayPingFactor) * m_player.get()->getPing();\n#if DEDICATED && !defined(_MSC_VER)\n         \n        pingDelay = ((float)((((weightedPing))/((1000)))));\n#else\n        pingDelay = static_cast<float>(weightedPing) / 1000.0f;\n#endif\n    }\n\n    float componentDelay = 0.0f;\n    if (includeDelays)\n    {\n        if (m_ammoComp)\n            componentDelay = m_ammoComp->getAcceptDelay(true);\n        if (m_fireComp)\n            componentDelay += m_fireComp->getAcceptDelay(true);\n    }\n\n#if DEDICATED && !defined(_MSC_VER)\n     \n     \n    const float ticks = ((float)((((((pingDelay))*((kTicksPerSecond))))+((((componentDelay))*((kTicksPerSecond)))))));\n    int delayTicks = ((int)((ticks)));\n#else\n    int delayTicks = static_cast<int>((pingDelay + componentDelay) * kTicksPerSecond);\n#endif\n    if (*g_weaponDelayTicks >= delayTicks)\n        delayTicks = *g_weaponDelayTicks;\n\n    unsigned int next = static_cast<unsigned int>(WorldPref::getTickCount())\n                      + static_cast<unsigned int>(delayTicks);\n    if (m_acceptStateSyncAtTick >= next)\n        next = m_acceptStateSyncAtTick;\n    m_acceptStateSyncAtTick = next;\n"
+    },
+    {
+      "new": "bool GenericFireArm::isSelectable() const\n{\n    if (m_template->m_isSelectable\n        && (!m_fireComp || m_fireComp->isSelectable()))\n    {\n        if (!m_ammoComp || m_ammoComp->isSelectable()\n            || (m_fireComp && !m_fireComp->launchesProjectiles(-1)))\n            return true;\n    }\n    return false;\n}\n",
+      "old": "bool GenericFireArm::isSelectable() const\n{\n    if (!m_template->m_isSelectable)                          \n        return false;\n    if (m_fireComp && !m_fireComp->isSelectable())\n        return false;\n    if (!m_ammoComp)\n        return true;\n    if (m_ammoComp->isSelectable())\n        return true;\n    return m_fireComp && !m_fireComp->launchesProjectiles(-1);\n}\n"
     }
   ],
   "version": 1

@@ -3,6 +3,10 @@
     {
       "new": "IServerQueryCache::~IServerQueryCache()\n{\n}\n\nServerQueryCache::~ServerQueryCache()\n{\n}\n",
       "old": "ServerQueryCache::~ServerQueryCache()\n{\n}\n"
+    },
+    {
+      "new": "#include <iostream>\n#include <cstring>\n",
+      "old": "\n#include <cstring>\n"
     }
   ],
   "version": 1

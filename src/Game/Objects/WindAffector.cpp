@@ -123,7 +123,21 @@ WindAffector::WindAffector(const WindAffectorTemplate* objectTemplate)
 
 WindAffector::~WindAffector() /* RECON: different 33:21411 33:26719 33:45499 */ {}
 
+void WindAffector::init(IObject* object)
+{
+    m_object = object;
+    m_remainingBlowTime = m_template->getWindBlowTime();
+    if (windManager != 0)
+        static_cast<WindManager*>(windManager)->addWindAffector(this);
+}
+void WindAffector::destroy()
+{
+    if (windManager != 0)
+        static_cast<WindManager*>(windManager)->removeWindAffector(this);
+}
+
 void WindAffector::addRef() { ++m_refCount; }
+
 int WindAffector::getRef() { return m_refCount; }
 
 int WindAffector::release()
@@ -133,37 +147,22 @@ int WindAffector::release()
         delete this;
     return remaining;
 }
-
 void* WindAffector::queryInterface(unsigned int iid) const
 /* RECON: different 33:36040 */ {
-    if (iid == IID_IBase || iid == IID_IObjectComponent || iid == IID_IWindAffector)
+    if (iid == IID_IBase || iid == IID_IObjectComponent)
         return const_cast<WindAffector*>(this);
-    return 0;
+    return iid == IID_IWindAffector ? const_cast<WindAffector*>(this) : 0;
 }
 
 unsigned int WindAffector::getInterfaceID() const { return IID_IWindAffector; }
-unsigned int WindAffector::getClassID() const { return CID_WindAffector; }
-
-void WindAffector::init(IObject* object)
-/* RECON: unverified 33:37550 */ {
-    m_object = object;
-    m_remainingBlowTime = m_template->getWindBlowTime();
-    if (windManager != 0)
-        static_cast<WindManager*>(windManager)->addWindAffector(this);
-}
-
-void WindAffector::destroy()
-/* RECON: different 33:36374 */ {
-    WindManager* const manager = activeWindManager();
-    if (manager)
-        manager->removeWindAffector(this);
-}
 
 void WindAffector::setObject(IObject* object) { m_object = object; }
+
 IObject* WindAffector::getObject() const { return m_object; }
+unsigned int WindAffector::getClassID() const { return CID_WindAffector; }
 
 void WindAffector::update(float deltaTime)
-/* RECON: unverified 33:26552 */ {
+{
     if (m_active && m_remainingBlowTime > 0.0f)
     {
 #if DEDICATED && !defined(_MSC_VER)
@@ -183,19 +182,10 @@ void WindAffector::update(float deltaTime)
     }
 }
 
-bool WindAffector::getIsActive() const { return m_active; }
-void WindAffector::setIsActive(bool active) { m_active = active; }
-
 float WindAffector::getBoundingRadius() const
 {
     return m_template->getWindFalloff();
 }
-
-const Vec3& WindAffector::getAbsolutePosition() const
-{
-    return m_object->getAbsolutePosition();
-}
-
 Vec3 WindAffector::getAbsoluteWind(const Vec3& position) const
 /* RECON: different 33:49859 */ {
     Vec3 result;
@@ -214,6 +204,15 @@ Vec3 WindAffector::getAbsoluteWind(const Vec3& position) const
     result.y = direction.y * speed;
     result.z = direction.z * speed;
     return result;
+}
+
+bool WindAffector::getIsActive() const { return m_active; }
+
+void WindAffector::setIsActive(bool active) { m_active = active; }
+
+const Vec3& WindAffector::getAbsolutePosition() const
+{
+    return m_object->getAbsolutePosition();
 }
 
  
@@ -356,6 +355,48 @@ WindAffectorTemplate::WindAffectorTemplate()
  
 WindAffectorTemplate::~WindAffectorTemplate() {}
 
+IObjectComponent* WindAffectorTemplate::createComponent()
+{
+    return new WindAffector(this);
+}
+void WindAffectorTemplate::objectCreated(IObject*) {}
+
+void WindAffectorTemplate::objectDestroyed(IObject*) {}
+
+bool WindAffectorTemplate::makeScript(io::IStream* stream)
+/* RECON: different 33:36248 */ {
+    std::ostringstream script;
+    script << "ObjectTemplate.windType " << WindAffectorTypeNames[m_windTypeEnum] << std::endl;
+    script << "ObjectTemplate.windIsDynamic " << m_windIsDynamic << std::endl;
+    script << "ObjectTemplate.windDirection "
+           << m_windDirection.x << '/' << m_windDirection.y << '/' << m_windDirection.z
+           << std::endl;
+    script << "ObjectTemplate.windSpeed " << m_windSpeed << std::endl;
+    script << "ObjectTemplate.windBlowTime " << m_windBlowTime << std::endl;
+    script << "ObjectTemplate.windFalloff " << m_windFalloff << std::endl;
+    script << "ObjectTemplate.windRadialFalloff " << m_windRadialFalloff << std::endl;
+
+    const std::string text = script.str();
+    return stream->write(text.c_str(), static_cast<unsigned int>(text.length())) == text.length();
+}
+
+void WindAffectorTemplate::setWindType(const std::string& name)
+{
+    for (int type = 0; type < 4; ++type)
+    {
+        if (compareIgnoreCase(name.c_str(), WindAffectorTypeNames[type]) == 0)
+        {
+            m_windTypeEnum = type;
+            m_windType = name;              
+            return;
+        }
+    }
+}
+const std::string& WindAffectorTemplate::getWindType() const { return m_windType; }
+
+int WindAffectorTemplate::getWindTypeEnum() const { return m_windTypeEnum; }
+
+unsigned int IWindAffectorTemplate::getInterfaceID() { return IID_IWindAffectorTemplate; }
 void WindAffectorTemplate::addRef() { ++m_refCount; }
 int WindAffectorTemplate::getRef() { return m_refCount; }
 
@@ -381,38 +422,13 @@ void* WindAffectorTemplate::queryInterface(unsigned int iid) const
 }
 
 unsigned int WindAffectorTemplate::getClassID() const { return CID_WindAffectorTemplate; }
-unsigned int IWindAffectorTemplate::getInterfaceID() { return IID_IWindAffectorTemplate; }
-
-IObjectComponent* WindAffectorTemplate::createComponent()
-{
-    return new WindAffector(this);
-}
-
-void WindAffectorTemplate::objectCreated(IObject*) {}
-void WindAffectorTemplate::objectDestroyed(IObject*) {}
 void WindAffectorTemplate::setTemplate(IObjectTemplate*) {}
-
 void* WindAffectorTemplate::queryImplementation(unsigned int classId)
 {
     return classId == getClassID() ? this : 0;
 }
-
-void WindAffectorTemplate::setWindType(const std::string& name)
-/* RECON: different 33:20043 */ {
-    for (int type = 0; type < 4; ++type)
-    {
-        if (compareIgnoreCase(name.c_str(), WindAffectorTypeNames[type]) == 0)
-        {
-            m_windTypeEnum = type;
-            m_windType = name;              
-            return;
-        }
-    }
-}
-
-const std::string& WindAffectorTemplate::getWindType() const { return m_windType; }
-int WindAffectorTemplate::getWindTypeEnum() const { return m_windTypeEnum; }
 void WindAffectorTemplate::setWindIsDynamic(bool value) { m_windIsDynamic = value; }
+
 bool WindAffectorTemplate::getWindIsDynamic() const { return m_windIsDynamic; }
 
 void WindAffectorTemplate::setWindDirection(const Vec3& value)
@@ -421,7 +437,6 @@ void WindAffectorTemplate::setWindDirection(const Vec3& value)
     m_windDirection.y = value.y;
     m_windDirection.z = value.z;
 }
-
 const Vec3& WindAffectorTemplate::getWindDirection() const { return m_windDirection; }
 void WindAffectorTemplate::setWindSpeed(float value) { m_windSpeed = value; }
 float WindAffectorTemplate::getWindSpeed() const { return m_windSpeed; }
@@ -430,24 +445,8 @@ float WindAffectorTemplate::getWindFalloff() const { return m_windFalloff; }
 void WindAffectorTemplate::setWindRadialFalloff(float value) { m_windRadialFalloff = value; }
 float WindAffectorTemplate::getWindRadialFalloff() const { return m_windRadialFalloff; }
 void WindAffectorTemplate::setWindBlowTime(float value) { m_windBlowTime = value; }
+
 float WindAffectorTemplate::getWindBlowTime() const { return m_windBlowTime; }
-
-bool WindAffectorTemplate::makeScript(io::IStream* stream)
-/* RECON: different 33:36248 */ {
-    std::ostringstream script;
-    script << "ObjectTemplate.windType " << WindAffectorTypeNames[m_windTypeEnum] << std::endl;
-    script << "ObjectTemplate.windIsDynamic " << m_windIsDynamic << std::endl;
-    script << "ObjectTemplate.windDirection "
-           << m_windDirection.x << '/' << m_windDirection.y << '/' << m_windDirection.z
-           << std::endl;
-    script << "ObjectTemplate.windSpeed " << m_windSpeed << std::endl;
-    script << "ObjectTemplate.windBlowTime " << m_windBlowTime << std::endl;
-    script << "ObjectTemplate.windFalloff " << m_windFalloff << std::endl;
-    script << "ObjectTemplate.windRadialFalloff " << m_windRadialFalloff << std::endl;
-
-    const std::string text = script.str();
-    return stream->write(text.c_str(), static_cast<unsigned int>(text.length())) == text.length();
-}
 
 }  
 }  

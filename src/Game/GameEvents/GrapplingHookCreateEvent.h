@@ -20,7 +20,7 @@ public:
     GrapplingHookCreateEvent(unsigned short ropeNetId, int playerId, float field14,
                              Vec3 fieldA, Vec3 fieldB);
     GrapplingHookCreateEvent();                               
-    virtual ~GrapplingHookCreateEvent() /* RECON: unverified */ {}
+    virtual ~GrapplingHookCreateEvent() /* RECON: different 33:32153 33:37578 */ {}
 
     virtual int  getType() const;                             
     virtual void executeClient();

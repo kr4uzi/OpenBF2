@@ -17,7 +17,7 @@ public:
     SetSquadLeaderEvent(int team, int playerId, int squadId)
         : JoinSquadEvent(team, playerId, squadId) /* RECON: unverified */ {}
     SetSquadLeaderEvent() /* RECON: unverified */ {}                                  
-    virtual ~SetSquadLeaderEvent() /* RECON: unverified */ {}
+    virtual ~SetSquadLeaderEvent() /* RECON: different 33:23155 33:54916 */ {}
 
     virtual int  getType() const;                             
     virtual void executeClient();

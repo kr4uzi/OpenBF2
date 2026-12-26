@@ -27,6 +27,14 @@
     {
       "new": "    if ((flags & 0x01000000u) != 0)\n    {\n        IResponsePhysics* const physics = static_cast<IResponsePhysics*>(m_responsePhysics);\n        if (physics)\n            physics->updateEffect(deltaTime);\n    }\n",
       "old": "    if ((flags & 0x01000000u) != 0)\n    {\n        if (m_responsePhysics)\n            static_cast<IResponsePhysics*>(m_responsePhysics)->updateEffect(deltaTime);\n    }\n"
+    },
+    {
+      "new": "    if (m_aiObject)\n    {\n        if (Object::queryComponent(IID_IPortalPassing, IID_IPortalPassing))\n            reinterpret_cast<IPortalManager*>(portalManager)\n                ->unRegisterPortalPassingObject(this);\n        else if (Object::queryComponent(IID_ISector, IID_ISector))\n            reinterpret_cast<IPortalManager*>(portalManager)\n                ->unRegisterSectorObject(this);\n    }\n\n    objectTemplate->removeResponsePhysicsComponent(this);\n",
+      "old": "    if (m_aiObject)\n    {\n        if (Object::queryComponent(IID_IPortalPassing, IID_IPortalPassing))\n            reinterpret_cast<IPortalManager*>(portalManager)\n                ->unRegisterPortalPassingObject(this);\n        if (Object::queryComponent(IID_ISector, IID_ISector))\n            reinterpret_cast<IPortalManager*>(portalManager)\n                ->unRegisterSectorObject(this);\n    }\n\n    objectTemplate->removeResponsePhysicsComponent(this);\n"
+    },
+    {
+      "new": "#include <iostream>\n#include \"SimpleObject.h\"\n",
+      "old": "\n#include \"SimpleObject.h\"\n"
     }
   ],
   "version": 1

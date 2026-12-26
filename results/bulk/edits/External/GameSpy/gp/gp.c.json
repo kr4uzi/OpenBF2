@@ -1,0 +1,13 @@
+{
+  "edits": [
+    {
+      "new": "\taPeer = gpiGetConnectedPeer(connection, profile);",
+      "old": "\taPeer = gpiGetPeerByProfile(connection, profile);"
+    },
+    {
+      "new": "\tGPIConnection * iconnection;\n\tGPIProfile * pProfile;\n\tint requestCount;\n\n\t// Error check.\n\t///////////////\n\tif((connection == NULL) || (*connection == NULL))\n\t\treturn GP_PARAMETER_ERROR;\n\n\t// Check for simulation mode.\n\t/////////////////////////////\n\ticonnection = (GPIConnection*)*connection;\n\tif(iconnection->simulation)\n\t\treturn GP_NO_ERROR;\n\n\t// Check for disconnected.\n\t//////////////////////////\n\tif(iconnection->connectState == GPI_DISCONNECTED)\n\t\tError(connection, GP_PARAMETER_ERROR, \"The connection has already been disconnected.\");\n\n\t// Get the profile.\n\t///////////////////\n\tif(!gpiGetProfile(connection, profile, &pProfile))\n\t\treturn GP_NO_ERROR;\n\n\t// freeclear the sig if no more requests.\n\t////////////////////////////////////\n\trequestCount = --pProfile->requestCount;\n\tif(!iconnection->infoCaching && (requestCount <= 0))\n\t{\n",
+      "old": "\tGPIConnection * iconnection;\n\tGPIProfile * pProfile;\n\n\t// Error check.\n\t///////////////\n\tif((connection == NULL) || (*connection == NULL))\n\t\treturn GP_PARAMETER_ERROR;\n\n\t// Check for simulation mode.\n\t/////////////////////////////\n\ticonnection = (GPIConnection*)*connection;\n\tif(iconnection->simulation)\n\t\treturn GP_NO_ERROR;\n\n\t// Check for disconnected.\n\t//////////////////////////\n\tif(iconnection->connectState == GPI_DISCONNECTED)\n\t\tError(connection, GP_PARAMETER_ERROR, \"The connection has already been disconnected.\");\n\n\t// Get the profile.\n\t///////////////////\n\tif(!gpiGetProfile(connection, profile, &pProfile))\n\t\treturn GP_NO_ERROR;\n\n\t// freeclear the sig if no more requests.\n\t////////////////////////////////////\n\tpProfile->requestCount--;\n\tif(!iconnection->infoCaching && (pProfile->requestCount <= 0))\n\t{\n"
+    }
+  ],
+  "version": 1
+}

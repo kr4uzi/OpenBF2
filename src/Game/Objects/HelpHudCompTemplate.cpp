@@ -142,20 +142,20 @@ bool HelpHudComp::getIsCloseToActive(int referenceTeam, int otherTeam)
 const std::string& HelpHudComp::getCloseToHelpStringKey(int referenceTeam, int otherTeam)
 {
     if (otherTeam == 0)
-        return m_componentTemplate->m_helpHudInfo.closeToHelpStringKeyNeutral;
+        return m_componentTemplate->m_helpHudInfo.closeToHelpStringKey[0];
     if (otherTeam == referenceTeam)
-        return m_componentTemplate->m_helpHudInfo.closeToHelpStringKeyFriendly;
-    return m_componentTemplate->m_helpHudInfo.closeToHelpStringKeyEnemy;
+        return m_componentTemplate->m_helpHudInfo.closeToHelpStringKey[1];
+    return m_componentTemplate->m_helpHudInfo.closeToHelpStringKey[2];
 }
 
  
 const std::string& HelpHudComp::getCloseToHelpSoundKey(int referenceTeam, int otherTeam)
 {
     if (otherTeam == 0)
-        return m_componentTemplate->m_helpHudInfo.closeToHelpSoundKeyNeutral;
+        return m_componentTemplate->m_helpHudInfo.closeToHelpSoundKey[0];
     if (otherTeam == referenceTeam)
-        return m_componentTemplate->m_helpHudInfo.closeToHelpSoundKeyFriendly;
-    return m_componentTemplate->m_helpHudInfo.closeToHelpSoundKeyEnemy;
+        return m_componentTemplate->m_helpHudInfo.closeToHelpSoundKey[1];
+    return m_componentTemplate->m_helpHudInfo.closeToHelpSoundKey[2];
 }
 
  
@@ -166,7 +166,7 @@ const std::string& HelpHudComp::getCloseToHelpSoundKey(int referenceTeam, int ot
 HelpHudCompTemplate::HelpHudCompTemplate()
     : m_refCount(1)
     , m_firstComponentPending(true)
-/* RECON: different 33:64386 */ {
+{
     m_helpHudInfo.helpStringKey.assign("");
     m_helpHudInfo.helpSoundKey.assign("");
     m_helpHudInfo.altHelpStringKey.assign("");
@@ -175,12 +175,12 @@ HelpHudCompTemplate::HelpHudCompTemplate()
     m_helpHudInfo.lowArmorHelpSoundKey.assign("");
     m_helpHudInfo.lowAmmoHelpStringKey.assign("");
     m_helpHudInfo.lowAmmoHelpSoundKey.assign("");
-    m_helpHudInfo.closeToHelpStringKeyNeutral.assign("");
-    m_helpHudInfo.closeToHelpStringKeyFriendly.assign("");
-    m_helpHudInfo.closeToHelpStringKeyEnemy.assign("");
-    m_helpHudInfo.closeToHelpSoundKeyNeutral.assign("");
-    m_helpHudInfo.closeToHelpSoundKeyFriendly.assign("");
-    m_helpHudInfo.closeToHelpSoundKeyEnemy.assign("");
+    m_helpHudInfo.closeToHelpStringKey[0].assign("");
+    m_helpHudInfo.closeToHelpStringKey[1].assign("");
+    m_helpHudInfo.closeToHelpStringKey[2].assign("");
+    m_helpHudInfo.closeToHelpSoundKey[0].assign("");
+    m_helpHudInfo.closeToHelpSoundKey[1].assign("");
+    m_helpHudInfo.closeToHelpSoundKey[2].assign("");
 
     m_isActive = false;
     m_altIsActive = false;
@@ -192,7 +192,7 @@ HelpHudCompTemplate::HelpHudCompTemplate()
 }
 
 HelpHudCompTemplate::~HelpHudCompTemplate()
-/* RECON: different 33:24159 33:59129 33:67414 */ {
+{
 }
 
 void HelpHudCompTemplate::addRef()
@@ -366,78 +366,78 @@ std::string HelpHudCompTemplate::getLowAmmoHelpStringKey()
  
 void HelpHudCompTemplate::setCloseToHelpStringKeyNeutral(std::string key)
 {
-    m_helpHudInfo.closeToHelpStringKeyNeutral = key;
+    m_helpHudInfo.closeToHelpStringKey[0] = key;
     m_closeToNeutralIsActive = true;
 }
 
 std::string HelpHudCompTemplate::getCloseToHelpStringKeyNeutral()
 {
-    return m_helpHudInfo.closeToHelpStringKeyNeutral;
+    return m_helpHudInfo.closeToHelpStringKey[0];
 }
 
  
 void HelpHudCompTemplate::setCloseToHelpSoundKeyNeutral(std::string key)
 {
-    m_helpHudInfo.closeToHelpSoundKeyNeutral = key;
+    m_helpHudInfo.closeToHelpSoundKey[0] = key;
     m_closeToNeutralIsActive = true;
 }
 
  
 std::string HelpHudCompTemplate::getCloseToHelpSoundKeyNeutral()
 {
-    return m_helpHudInfo.closeToHelpSoundKeyNeutral;
+    return m_helpHudInfo.closeToHelpSoundKey[0];
 }
 
  
 void HelpHudCompTemplate::setCloseToHelpStringKeyFriendly(std::string key)
 {
-    m_helpHudInfo.closeToHelpStringKeyFriendly = key;
+    m_helpHudInfo.closeToHelpStringKey[1] = key;
     m_closeToFriendlyIsActive = true;
 }
 
  
 std::string HelpHudCompTemplate::getCloseToHelpStringKeyFriendly()
 {
-    return m_helpHudInfo.closeToHelpStringKeyFriendly;
+    return m_helpHudInfo.closeToHelpStringKey[1];
 }
 
  
 void HelpHudCompTemplate::setCloseToHelpSoundKeyFriendly(std::string key)
 {
-    m_helpHudInfo.closeToHelpSoundKeyFriendly = key;
+    m_helpHudInfo.closeToHelpSoundKey[1] = key;
     m_closeToFriendlyIsActive = true;
 }
 
  
 std::string HelpHudCompTemplate::getCloseToHelpSoundKeyFriendly()
 {
-    return m_helpHudInfo.closeToHelpSoundKeyFriendly;
+    return m_helpHudInfo.closeToHelpSoundKey[1];
 }
 
  
 void HelpHudCompTemplate::setCloseToHelpStringKeyEnemy(std::string key)
 {
-    m_helpHudInfo.closeToHelpStringKeyEnemy = key;
+    m_helpHudInfo.closeToHelpStringKey[2] = key;
     m_closeToEnemyIsActive = true;
 }
 
  
 std::string HelpHudCompTemplate::getCloseToHelpStringKeyEnemy()
 {
-    return m_helpHudInfo.closeToHelpStringKeyEnemy;
+    return m_helpHudInfo.closeToHelpStringKey[2];
 }
 
  
 void HelpHudCompTemplate::setCloseToHelpSoundKeyEnemy(std::string key)
 {
-    m_helpHudInfo.closeToHelpSoundKeyEnemy = key;
+    m_helpHudInfo.closeToHelpSoundKey[2] = key;
     m_closeToEnemyIsActive = true;
 }
 
  
 std::string HelpHudCompTemplate::getCloseToHelpSoundKeyEnemy()
 {
-    return m_helpHudInfo.closeToHelpSoundKeyEnemy;
+    return m_helpHudInfo.closeToHelpSoundKey[2];
 }
 
  
@@ -482,24 +482,24 @@ bool HelpHudCompTemplate::makeScript(io::IStream* stream)
     if (!m_helpHudInfo.lowAmmoHelpStringKey.empty())
         script << "ObjectTemplate.HelpHud.lowAmmoHelpStringKey \""
                << m_helpHudInfo.lowAmmoHelpStringKey << "\"" << std::endl;
-    if (!m_helpHudInfo.closeToHelpStringKeyNeutral.empty())
+    if (!m_helpHudInfo.closeToHelpStringKey[0].empty())
         script << "ObjectTemplate.HelpHud.closeToHelpStringKeyNeutral \""
-               << m_helpHudInfo.closeToHelpStringKeyNeutral << "\"" << std::endl;
-    if (!m_helpHudInfo.closeToHelpSoundKeyNeutral.empty())
+               << m_helpHudInfo.closeToHelpStringKey[0] << "\"" << std::endl;
+    if (!m_helpHudInfo.closeToHelpSoundKey[0].empty())
         script << "ObjectTemplate.HelpHud.closeToHelpSoundKeyNeutral \""
-               << m_helpHudInfo.closeToHelpSoundKeyNeutral << "\"" << std::endl;
-    if (!m_helpHudInfo.closeToHelpStringKeyFriendly.empty())
+               << m_helpHudInfo.closeToHelpSoundKey[0] << "\"" << std::endl;
+    if (!m_helpHudInfo.closeToHelpStringKey[1].empty())
         script << "ObjectTemplate.HelpHud.closeToHelpStringKeyFriendly \""
-               << m_helpHudInfo.closeToHelpStringKeyFriendly << "\"" << std::endl;
-    if (!m_helpHudInfo.closeToHelpSoundKeyFriendly.empty())
+               << m_helpHudInfo.closeToHelpStringKey[1] << "\"" << std::endl;
+    if (!m_helpHudInfo.closeToHelpSoundKey[1].empty())
         script << "ObjectTemplate.HelpHud.closeToHelpSoundKeyFriendly \""
-               << m_helpHudInfo.closeToHelpSoundKeyFriendly << "\"" << std::endl;
-    if (!m_helpHudInfo.closeToHelpStringKeyEnemy.empty())
+               << m_helpHudInfo.closeToHelpSoundKey[1] << "\"" << std::endl;
+    if (!m_helpHudInfo.closeToHelpStringKey[2].empty())
         script << "ObjectTemplate.HelpHud.closeToHelpStringKeyEnemy \""
-               << m_helpHudInfo.closeToHelpStringKeyEnemy << "\"" << std::endl;
-    if (!m_helpHudInfo.closeToHelpSoundKeyEnemy.empty())
+               << m_helpHudInfo.closeToHelpStringKey[2] << "\"" << std::endl;
+    if (!m_helpHudInfo.closeToHelpSoundKey[2].empty())
         script << "ObjectTemplate.HelpHud.closeToHelpSoundKeyEnemy \""
-               << m_helpHudInfo.closeToHelpSoundKeyEnemy << "\"" << std::endl;
+               << m_helpHudInfo.closeToHelpSoundKey[2] << "\"" << std::endl;
     if (m_closeToDistance > 0)
         script << "ObjectTemplate.HelpHud.closeToDistance "
                << m_closeToDistance << std::endl;

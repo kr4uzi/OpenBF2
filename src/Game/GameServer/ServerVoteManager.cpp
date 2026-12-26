@@ -1,5 +1,5 @@
 /* RECON: partial 33:983 */ #line 1 "Game/GameServer/ServerVoteManager.cpp"
- 
+#include <iostream>
 #include "ServerVoteManager.h"
 
 #include <cmath>                                    
@@ -68,14 +68,14 @@ void ServerVoteManager::release()
  
  
 ServerVoteManager::ServerVoteManager()
-    : m_mapChangePending(false)                     
-    , m_nextMapIndex(0)                             
 /* RECON: different 33:26318 33:50459 */ {
     m_mutinyVotes[1].m_type = Vote::VTMutiny;       
     m_mapVote.m_type        = Vote::VTMap;          
     m_kickVotes[1].m_type   = Vote::VTKickPlayer;   
     m_kickVotes[2].m_type   = Vote::VTKickPlayer;   
     m_mutinyVotes[2].m_type = Vote::VTMutiny;       
+    m_mapChangePending = false;
+    m_nextMapIndex = 0;
 }
 
  
@@ -146,13 +146,17 @@ float ServerVoteManager::getVoteMapMajority() const         { return m_mapVote.g
  
 void ServerVoteManager::setVoteKickPlayerMajority(float majority, int team)
 /* RECON: different 33:37126 */ {
-    const int index = ((unsigned int)(team - 1) >= 2u) ? 1 : team;
+    int index = team;
+    if ((unsigned int)(team - 1) >= 2u)
+        index = 1;
     m_kickVotes[index].setMajority(majority);
 }
 
 float ServerVoteManager::getVoteKickPlayerMajority(int team) const
 /* RECON: different 33:45425 */ {
-    const int index = ((unsigned int)(team - 1) >= 2u) ? 1 : team;
+    int index = team;
+    if ((unsigned int)(team - 1) >= 2u)
+        index = 1;
     return m_kickVotes[index].getMajority();
 }
 
@@ -161,13 +165,17 @@ bool ServerVoteManager::getEnableMapVote() const      { return m_mapVote.m_enabl
 
 void ServerVoteManager::setEnableKickPlayerVote(bool enable, int team)
 /* RECON: different 33:54343 */ {
-    const int index = ((unsigned int)(team - 1) >= 2u) ? 1 : team;
+    int index = team;
+    if ((unsigned int)(team - 1) >= 2u)
+        index = 1;
     m_kickVotes[index].m_enabled = enable;
 }
 
 bool ServerVoteManager::getEnableKickPlayerVote(int team) const
 /* RECON: different 33:12709 */ {
-    const int index = ((unsigned int)(team - 1) >= 2u) ? 1 : team;
+    int index = team;
+    if ((unsigned int)(team - 1) >= 2u)
+        index = 1;
     return m_kickVotes[index].m_enabled;
 }
 
@@ -240,7 +248,7 @@ void ServerVoteManager::updateKickPlayers()
 
  
 void ServerVoteManager::kickPlayer(int playerId, bool)
-/* RECON: unverified 33:11763 */ {
+{
     if (game->queryInterface(IID_IGameServer))
     {
         if (world::playerManager->getPlayerFromId(playerId))
@@ -249,7 +257,7 @@ void ServerVoteManager::kickPlayer(int playerId, bool)
 }
 
 void ServerVoteManager::changeMap(int mapIndex)
-/* RECON: unverified 33:52286 */ {
+{
     gameLogic->setNextLevel(mapIndex);              
     gameLogic->runNextLevel();                      
 }
@@ -313,7 +321,7 @@ Vote* ServerVoteManager::getVoteObjectFromType(Vote::VoteType type, int team)
  
  
 void ServerVoteManager::update(float dt)
-/* RECON: unverified 33:63565 */ {
+{
     if (!world::playerManager)
         return;
     if (m_mapChangePending
@@ -445,7 +453,7 @@ void ServerVoteManager::updateVote(Vote& vote, float dt)
 
  
 void ServerVoteManager::discardVote(int playerId, Vote::VoteType type, int item, Vote::VoteStatus status)
-/* RECON: unverified 33:42039 */ {
+{
     VoteEvent* event = new VoteEvent();
     event->m_voteStatus = status;
     event->m_voteType   = type;
@@ -599,11 +607,12 @@ bool ServerVoteManager::castVote(Vote::VoteType type, Vote::VoteStatus status, i
  
  
 void ServerVoteManager::updateVotingParticipationStatus(int playerId, Vote::VoteOption option)
-/* RECON: different 33:45420 */ {
+{
     world::IPlayer* player = world::playerManager->getPlayerFromId(playerId);
     if (!player)
         return;
-    player->setParticipateInVoting(option == 0);                            
+    const bool participate = (option == Vote::VOFor);
+    player->setParticipateInVoting(participate);
     VoteEvent* event = new VoteEvent();
     event->m_voteType   = 0;
     event->m_voteStatus = Vote::VSParticipation;
@@ -782,6 +791,6 @@ void ServerVoteManager::receiveVote(int playerId, const VoteEvent& event)
 }  
 }  
 /* RECON: missing 33:15172 dice::hfe::Vote::~Vote */
-/* RECON: missing 33:17298 _ZNSt8_Rb_treeIiSt4pairIKiiESt10_Select1stIS2_ESt4lessIiESaIS2_EE5clearEv */
-/* RECON: missing 33:25224 _ZNSt14__simple_allocISt13_Rb_tree_nodeISt4pairIKiiEESt24__default_alloc_templateILb1ELi0EEE10deallocateEPS4_j */
-/* RECON: missing 33:63416 _ZNSt6vectorIiSaIiEED1Ev */
+/* RECON: missing 33:17298 std::_Rb_tree::clear */
+/* RECON: missing 33:25224 std::__simple_alloc::deallocate */
+/* RECON: missing 33:63416 std::vector::~vector */

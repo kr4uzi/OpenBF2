@@ -15,6 +15,34 @@
     {
       "new": "    m_hasHeal = objectTemplate->m_healRate != 0.0f;\n    m_hasRepair = m_repair.size() != 0;\n",
       "old": "    m_hasRepair = m_repair.size() != 0;\n    m_hasHeal = objectTemplate->m_healRate != 0.0f;\n"
+    },
+    {
+      "new": "      m_healthRegeneration(0.25f), m_updateInterval(0.5f)\n",
+      "old": "      m_maxHealth(0.0f),\n      m_healthRegeneration(0.25f), m_updateInterval(0.5f)\n"
+    },
+    {
+      "new": "      m_healRate(0.5f), m_initialHealth(-1.0f),\n",
+      "old": "      m_healRate(0.5f), m_inverseHealRate(2.0f), m_initialHealth(-1.0f),\n"
+    },
+    {
+      "new": "      m_healthRegeneration(0.25f), m_updateInterval(0.5f)\n{\n    m_inverseHealRate = 2.0f;\n}\n",
+      "old": "      m_healthRegeneration(0.25f), m_updateInterval(0.5f)\n{}\n"
+    },
+    {
+      "new": "    m_hasRepair = m_repair.size() != 0;\n#if defined(_MSC_VER)\n     \n    m_lastUpdate = static_cast<float>(bf2crt::rand() % 30) * 0.033333335f;\n#else\n    m_lastUpdate = static_cast<float>(bf2crt::rand() % 30) / 30.0f;\n#endif\n}\n",
+      "old": "    m_hasRepair = !m_repair.empty();\n#if defined(_MSC_VER)\n     \n    m_lastUpdate = static_cast<float>(bf2crt::rand() % 30) * 0.033333335f;\n#elif DEDICATED\n    m_lastUpdate=object_tick_arithmetic::depotPhase(bf2crt::rand());\n#else\n    m_lastUpdate = static_cast<float>(bf2crt::rand() % 30) / 30.0f;\n#endif\n}\n"
+    },
+    {
+      "new": "    if (cid == CID_SupplyDepotTemplate) return this;\n    if (cid == CID_SimpleObjectTemplate) return this;\n    if (cid == CID_ObjectTemplate) return this;\n    return 0;\n",
+      "old": "    return cid == CID_SupplyDepotTemplate || cid == CID_SimpleObjectTemplate || cid == CID_ObjectTemplate ? this : 0;\n"
+    },
+    {
+      "new": "bool SupplyDepot::isRepairing() { return m_depotTemplate->m_repairRate.size() != 0; }\nbool SupplyDepot::isReloading() { return m_depotTemplate->m_ammoRate.size() != 0; }\n",
+      "old": "bool SupplyDepot::isRepairing() { return !m_depotTemplate->m_repairRate.empty(); }\nbool SupplyDepot::isReloading() { return !m_depotTemplate->m_ammoRate.empty(); }\n"
+    },
+    {
+      "new": "void SupplyDepot::debugInfo()\n{\n    char buffer[320];\n    (void)buffer;\n    for (std::size_t i = 0; i < m_ammoTime.size(); ++i) {}\n",
+      "old": "void SupplyDepot::debugInfo()\n{\n    for (std::size_t i = 0; i < m_ammoTime.size(); ++i) {}\n"
     }
   ],
   "version": 1

@@ -1,0 +1,17 @@
+{
+  "edits": [
+    {
+      "new": "enum FrustumPlane {};\n#endif\n       \n\nstruct FrustumMatrix : public Mat4\n{\n    FrustumMatrix()\n    {\n        float* row = m;\n        for (int i = 3; i != -1; --i)\n        {\n            row[0] = 0.0f;\n            row[1] = 0.0f;\n            row[2] = 0.0f;\n            row[3] = 0.0f;\n            row += 4;\n        }\n        m[15] = 1.0f;\n        m[10] = 1.0f;\n        m[5] = 1.0f;\n        m[0] = 1.0f;\n    }\n\n    FrustumMatrix& operator=(const Mat4& other)\n    {\n        Mat4::operator=(other);\n        return *this;\n    }\n};\n\nclass Frustum\n",
+      "old": "enum FrustumPlane {};\n#endif\n       \n\nclass Frustum\n"
+    },
+    {
+      "new": "      FrustumMatrix m_transformation;\n",
+      "old": "      Mat4   m_transformation;\n"
+    },
+    {
+      "new": "    const Vec3& getCenter() const { return m_center; }\n    float getBoundingRadius() const { return m_boundingRadius; }\n    float getFov() { return m_fov; }                   \n",
+      "old": "    float getFov() { return m_fov; }                   \n"
+    }
+  ],
+  "version": 1
+}

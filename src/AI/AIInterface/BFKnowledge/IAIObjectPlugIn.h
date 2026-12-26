@@ -238,7 +238,7 @@ class IAIObjectUnit : public IAIObjectPlugIn
 {
 public:
     explicit IAIObjectUnit(IAIObject* object) : m_object(object) /* RECON: unverified */ {}
-    virtual ~IAIObjectUnit() /* RECON: unverified */ {}
+    virtual ~IAIObjectUnit();
 
     virtual int getAmmo() const = 0;                                             
     virtual int getMaxAmmo() const = 0;                                          

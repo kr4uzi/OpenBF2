@@ -29,6 +29,10 @@ std::ostream& operator<<(std::ostream& stream, ContRandDist distribution)
 /* RECON: different 33:38056 */ {
     switch (distribution)
     {
+    case CRD_NONE:
+    default:
+        stream << "CRD_NONE";
+        break;
     case CRD_UNIFORM:
         stream << "CRD_UNIFORM";
         break;
@@ -37,9 +41,6 @@ std::ostream& operator<<(std::ostream& stream, ContRandDist distribution)
         break;
     case CRD_NORMAL:
         stream << "CRD_NORMAL";
-        break;
-    default:
-        stream << "CRD_NONE";
         break;
     }
     return stream;

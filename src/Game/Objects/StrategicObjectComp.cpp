@@ -1,6 +1,6 @@
 /* RECON: partial 33:2098 */ #line 1 "Game/Objects/StrategicObjectComp.cpp"
  
-
+#include <iostream>
 #include "StrategicObjectComp.h"
 
 #include "IObject.h"
@@ -30,17 +30,17 @@ int StrategicObjectComp::release()
 }
 void* StrategicObjectComp::queryInterface(unsigned int iid) const
 /* RECON: different 33:55247 */ {
-    if (iid == IID_IBase || iid == IID_IObjectComponent || iid == IID_IStrategicObjectComp)
+    if (iid == IID_IBase || iid == IID_IObjectComponent)
         return const_cast<StrategicObjectComp*>(this);
-    return 0;
+    return iid == IID_IStrategicObjectComp ? const_cast<StrategicObjectComp*>(this) : 0;
 }
 unsigned int StrategicObjectComp::getInterfaceID() const { return IID_IStrategicObjectComp; }
 void StrategicObjectComp::init(IObject* object)
-/* RECON: unverified 33:58096 */ {
+{
     m_object = object;
     gameLogic->addStrategicObject(object);  
 }
-void StrategicObjectComp::destroy() /* RECON: unverified 33:18122 */ { gameLogic->removeStrategicObject(m_object); }
+void StrategicObjectComp::destroy() { gameLogic->removeStrategicObject(m_object); }
 void StrategicObjectComp::setObject(IObject* object) { m_object = object; }
 IObject* StrategicObjectComp::getObject() const { return m_object; }
 bool StrategicObjectComp::hasUpdate() const { return false; }
@@ -60,6 +60,7 @@ int StrategicObjectComp::get3dMapIcon() const { return m_template->get3dMapIcon(
 bool StrategicObjectComp::isOnePiece() const { return m_template->getIsOnePiece(); }
 bool StrategicObjectComp::isPartOfDestroyedHolder() const
 /* RECON: different 33:18414 */ {
+    char scratch[0x148];
     return m_holder && m_holder->getNrDestroyedObjects() > 0;
 }
 const Vec3& StrategicObjectComp::getHolderPosition() const

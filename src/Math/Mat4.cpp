@@ -670,15 +670,15 @@ void setRotateZDeg(Mat4& m, float degrees)
  
 void Mat4::rotMult(const Mat4& lhs, const Mat4& rhs)
 /* RECON: different 33:23473 */ {
-#if DEDICATED && !defined(_MSC_VER)
-     
-    
-    for (int col = 0; col < 3; ++col)
-        for (int row = 0; row < 3; ++row)
-            m[row * 4 + col] = ((float)((((((((rhs.m[col + 4]))*((lhs.m[row * 4 + 1]))))+((((rhs.m[col]))*((lhs.m[row * 4]))))))+((((rhs.m[col + 8]))*((lhs.m[row * 4 + 2])))))));
-#else
-    matrixarith::affine4(m, lhs.m, rhs.m, true);
-#endif
+    m[0] = lhs.m[0] * rhs.m[0] + lhs.m[1] * rhs.m[4] + lhs.m[2] * rhs.m[8];
+    m[4] = lhs.m[4] * rhs.m[0] + lhs.m[5] * rhs.m[4] + lhs.m[6] * rhs.m[8];
+    m[8] = lhs.m[8] * rhs.m[0] + lhs.m[9] * rhs.m[4] + lhs.m[10] * rhs.m[8];
+    m[1] = lhs.m[0] * rhs.m[1] + lhs.m[1] * rhs.m[5] + lhs.m[2] * rhs.m[9];
+    m[5] = lhs.m[4] * rhs.m[1] + lhs.m[5] * rhs.m[5] + lhs.m[6] * rhs.m[9];
+    m[9] = lhs.m[8] * rhs.m[1] + lhs.m[9] * rhs.m[5] + lhs.m[10] * rhs.m[9];
+    m[2] = lhs.m[0] * rhs.m[2] + lhs.m[1] * rhs.m[6] + lhs.m[2] * rhs.m[10];
+    m[6] = lhs.m[4] * rhs.m[2] + lhs.m[5] * rhs.m[6] + lhs.m[6] * rhs.m[10];
+    m[10] = lhs.m[8] * rhs.m[2] + lhs.m[9] * rhs.m[6] + lhs.m[10] * rhs.m[10];
 }
 
  

@@ -32,7 +32,7 @@ template <typename String>
 String extractFileExt_internal(const String& path)
 /* RECON: different 33:23517 33:32871 */ {
     typedef typename String::value_type Char;
-    const int dot = static_cast<int>(path.rfind(static_cast<Char>('.')));
+    const int dot = static_cast<int>(path.find_last_of(static_cast<Char>('.')));
     if (dot == -1 || (dot > 1 && path[dot - 1] == static_cast<Char>('.')))
         return String();
     return path.substr(dot + 1);
@@ -58,8 +58,9 @@ String extractFilePath_internal(const String& path, Char delimiter)
     int last = static_cast<int>(path.rfind(static_cast<Char>('\\')));
     const int slash = static_cast<int>(path.rfind(static_cast<Char>('/')));
     if (slash > last) last = slash;
-    if (last == -1) return String();
-    return path.substr(0, last) + delimiter;
+    if (last != -1)
+        return path.substr(0, last) + delimiter;
+    return String();
 }
 
  
@@ -70,7 +71,9 @@ String extractFileNameWithoutExt_internal(const String& path)
 /* RECON: different 33:13853 33:25859 */ {
     const String name = dice::hfe::extractFileName(path);
     const int dot = static_cast<int>(name.rfind(static_cast<typename String::value_type>('.')));
-    return dot == -1 ? name : name.substr(0, dot);
+    if (dot != -1)
+        return name.substr(0, dot);
+    return name;
 }
 
  
@@ -147,28 +150,28 @@ float stringToFloat(const std::string& s)
  
 const std::string& getEmptyString()
 /* RECON: different 33:65399 */ {
-    static const std::string empty;
-    return empty;
+    static const std::string emptyString;
+    return emptyString;
 }
 
  
 std::string formatString(const char* fmt, ...)
-/* RECON: different 33:43388 */ {
+{
      
-    static char s_buffer[4096];              
+    static char STR[4096];              
 
     va_list args;
     va_start(args, fmt);
-    const int n = vsnprintf(s_buffer, 0xFFF, fmt, args);    
+    const int n = vsnprintf(STR, 0xFFF, fmt, args);    
     va_end(args);                                           
 
     if (n == -1)
-        sprintf(s_buffer, "%s",
+        sprintf(STR, "%s",
                 "WARNING: The original message was too long for formatString(). \n");
     else
-        s_buffer[n] = 0;
+        STR[n] = 0;
 
-    return std::string(s_buffer);
+    return std::string(STR);
 }
 
  
@@ -177,20 +180,20 @@ std::string formatString(const char* fmt, ...)
  
 std::wstring formatWstring(const wchar_t* fmt, ...)
 /* RECON: unverified 33:13532 */ {
-    static wchar_t buffer[4096];
+    static wchar_t STR[4096];
     va_list args;
     va_start(args, fmt);
-    const int count = vswprintf(buffer, 0xFFF, fmt, args);
+    const int count = vswprintf(STR, 0xFFF, fmt, args);
     va_end(args);
     if (count == -1)
     {
          
-        swprintf(buffer, 0x1000, L"%s",
+        swprintf(STR, 0x1000, L"%s",
             L"WARNING: The original message was too long for formatString(). \n");
     }
     else
-        buffer[count] = 0;
-    return std::wstring(buffer);
+        STR[count] = 0;
+    return std::wstring(STR);
 }
 
  
@@ -214,17 +217,13 @@ std::string makeNarrow(const std::wstring& source)
 
  
 std::wstring makeWide(const std::string& source)
-/* RECON: different 33:21728 */ {
+/* RECON: unverified 33:21728 */ {
     const std::size_t capacity = std::mbstowcs(0, source.c_str(), 0) + 1;
-    wchar_t* buffer = new wchar_t[capacity];
-    const std::size_t converted = std::mbstowcs(buffer, source.c_str(), capacity);
-
-    std::wstring result;
-    if (converted != 0)
-        result.assign(buffer, converted);
-
-    delete[] buffer;
-    return result;
+    std::vector<wchar_t> buffer(capacity, L'\0');
+    const std::size_t converted = std::mbstowcs(&buffer[0], source.c_str(), capacity);
+    if (converted == 0)
+        return L"";
+    return std::wstring(&buffer[0], converted);
 }
 
 #if !DEDICATED
@@ -430,44 +429,22 @@ std::wstring getFixPathDelimiters(const std::wstring& s, wchar_t c) { return get
  
  
 
-namespace {
-
- 
- 
-struct CasePair { unsigned char lower; unsigned char upper; };
-
-const CasePair kLatin1CasePairs[] =
-{
-    { 0xE5, 0xC5 },    
-    { 0xE4, 0xC4 },    
-    { 0xF6, 0xD6 },    
-    { 0xFC, 0xDC },    
-    { 0xE9, 0xC9 }     
-};
-
-const unsigned int kLatin1CasePairCount = sizeof(kLatin1CasePairs) / sizeof(kLatin1CasePairs[0]);
-
-}  
-
- 
 void setUpperCase(std::string& s)
-/* RECON: different 33:15588 */ {
-    for (std::string::size_type i = 0; i < s.size(); ++i)
+{
+    for (std::string::size_type i = 0; i != s.size(); ++i)
     {
-        const unsigned char c = static_cast<unsigned char>(s[i]);
-
-        unsigned int p = 0;
-        for (; p < kLatin1CasePairCount; ++p)
-        {
-            if (c == kLatin1CasePairs[p].lower)
-            {
-                s[i] = static_cast<char>(kLatin1CasePairs[p].upper);
-                break;
-            }
-        }
-
-        if (p == kLatin1CasePairCount)
-            s[i] = static_cast<char>(toupper(c));
+        if (s[i] == (char)0xE5)
+            s[i] = (char)0xC5;
+        else if (s[i] == (char)0xE4)
+            s[i] = (char)0xC4;
+        else if (s[i] == (char)0xF6)
+            s[i] = (char)0xD6;
+        else if (s[i] == (char)0xFC)
+            s[i] = (char)0xDC;
+        else if (s[i] == (char)0xE9)
+            s[i] = (char)0xC9;
+        else
+            s[i] = toupper(s[i]);
     }
 }
 
@@ -475,23 +452,21 @@ void setUpperCase(std::string& s)
  
  
 void setLowerCase(std::string& s)
-/* RECON: different 33:64568 */ {
-    for (std::string::size_type i = 0; i < s.size(); ++i)
+{
+    for (std::string::size_type i = 0; i != s.size(); ++i)
     {
-        const unsigned char c = static_cast<unsigned char>(s[i]);
-
-        unsigned int p = 0;
-        for (; p < kLatin1CasePairCount; ++p)
-        {
-            if (c == kLatin1CasePairs[p].upper)
-            {
-                s[i] = static_cast<char>(kLatin1CasePairs[p].lower);
-                break;
-            }
-        }
-
-        if (p == kLatin1CasePairCount)
-            s[i] = static_cast<char>(tolower(c));
+        if (s[i] == (char)0xC5)
+            s[i] = (char)0xE5;
+        else if (s[i] == (char)0xC4)
+            s[i] = (char)0xE4;
+        else if (s[i] == (char)0xD6)
+            s[i] = (char)0xF6;
+        else if (s[i] == (char)0xDC)
+            s[i] = (char)0xFC;
+        else if (s[i] == (char)0xC9)
+            s[i] = (char)0xE9;
+        else
+            s[i] = tolower(s[i]);
     }
 }
 
@@ -560,15 +535,12 @@ void goUpInPath_worker(std::string& path)
     if (found == std::string::npos)
         return;
 
+    const std::string::size_type end = found + 3;
     std::string::size_type start = path.rfind("/", found - 1);
     if (start == std::string::npos)
         start = 0;
 
-    std::string::size_type count = (found + 3) - start;
-    if (count > path.size() - start)
-        count = path.size() - start;
-
-    path.erase(start, count);
+    path.erase(start, end - start);
 
     goUpInPath_worker(path);
 }

@@ -74,6 +74,11 @@ private:
         std::list<ObjectHolder*>::iterator iterator;
     };
 
+    struct HorizontalVector
+    {
+        float x, y, z;
+    };
+
 
     void initNode(Node* node, const Vec3& centre, float childOffset,
                   float minimumWidth, float width);
@@ -124,8 +129,8 @@ private:
     Vec3 m_directionNormalized;               
      
      
-    Vec3 m_horizontalDirectionNormalized;
-    Vec3 m_horizontalCentre;
+    HorizontalVector m_horizontalDirectionNormalized;
+    HorizontalVector m_horizontalCentre;
     Node* m_root;
     unsigned int m_queryGeneration;
 };

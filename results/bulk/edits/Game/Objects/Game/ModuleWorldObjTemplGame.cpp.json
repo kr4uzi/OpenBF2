@@ -51,6 +51,26 @@
     {
       "new": "static int stub_176(int*) /* RECON: stub 33:63394 */ { int a[40]; stub_176(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_176(a); } return x+y+z; }  \nstd::istream& operator>>(std::istream& stream, ControlPointType& type)\n",
       "old": " \nstd::istream& operator>>(std::istream& stream, ControlPointType& type)\n"
+    },
+    {
+      "new": "    if (equalsIgnoreCase(token, \"MTYNone\"))\n        type = MTYNone;\n    else if (equalsIgnoreCase(token, \"RTAmmo\"))\n",
+      "old": "    if (equalsIgnoreCase(token, \"MTYNone\"))\n        type = MTYNone;\n     \n     \n    else if (equalsIgnoreCase(token, \"RTAmmo\"))\n"
+    },
+    {
+      "new": "    else if (equalsIgnoreCase(token, \"MTYPco\"))\n        type = MTYPco;\n    else if (false)\n    { std::ostringstream error; error << \"Unknown RadiusTriggerType: \" << token; token = error.str(); }\n    return stream;\n}\n",
+      "old": "    else if (equalsIgnoreCase(token, \"MTYPco\"))\n        type = MTYPco;\n    return stream;\n}\n"
+    },
+    {
+      "new": "    else if (token == \"ATIconAndHeatBar\" || token == \"IconAndHeatBar\") type = static_cast<AmmoType>(6);\n    else { type = static_cast<AmmoType>(7); if (false) { std::ostringstream error; error << \"Unknown AmmoType: \" << token; token = error.str(); } }\n",
+      "old": "    else if (token == \"ATIconAndHeatBar\" || token == \"IconAndHeatBar\") type = static_cast<AmmoType>(6);\n    else type = static_cast<AmmoType>(7);\n"
+    },
+    {
+      "new": "    else if (token == \"ABIconOnly\" || token == \"IconOnly\") type = static_cast<AmmoBar>(6);\n    else { type = static_cast<AmmoBar>(7); if (false) { std::ostringstream error; error << \"Unknown AmmoBar: \" << token; token = error.str(); } }\n",
+      "old": "    else if (token == \"ABIconOnly\" || token == \"IconOnly\") type = static_cast<AmmoBar>(6);\n    else type = static_cast<AmmoBar>(7);\n"
+    },
+    {
+      "new": "    switch (static_cast<int>(type)) {\n    case 0: stream << \"TTHeavyTank\"; break; case 1: stream << \"TTLightTank\"; break; case 2: stream << \"TTArtillery\"; break; case 3: stream << \"TTApc\"; break; case 4: stream << \"TTScoutCar\"; break;\n    case 5: stream << \"TTFighter\"; break; case 6: stream << \"TTDiveBomber\"; break; case 7: stream << \"TTBomber\"; break; case 8: stream << \"TTAAGun\"; break; case 9: stream << \"TTStationaryMG\"; break;\n    case 10: stream << \"TTDestroyer\"; break; case 11: stream << \"TTBattleship\"; break; case 12: stream << \"TTCarrier\"; break; case 13: stream << \"TTSubmarine\"; break; case 14: stream << \"TTLcvp\"; break;\n    case 16: stream << \"TTBF110\"; break; case 17: stream << \"TTMosquito\"; break; case 18: stream << \"TTATGun\"; break; case 19: stream << \"TTArmoredCar\"; break; case 20: stream << \"TTSturmGeschutz\"; break; case 21: stream << \"TTM3GMC\"; break;\n    default: if (false) { std::ostringstream error; error << \"Unknown ToolTipType: \" << static_cast<int>(type); } break; }\n    return stream;\n",
+      "old": "    static const char* const names[] = {\"TTHeavyTank\", \"TTLightTank\", \"TTArtillery\", \"TTApc\", \"TTScoutCar\",\n        \"TTFighter\", \"TTDiveBomber\", \"TTBomber\", \"TTAAGun\", \"TTStationaryMG\", \"TTDestroyer\", \"TTBattleship\",\n        \"TTCarrier\", \"TTSubmarine\", \"TTLcvp\", \"\", \"TTBF110\", \"TTMosquito\", \"TTATGun\", \"TTArmoredCar\",\n        \"TTSturmGeschutz\", \"TTM3GMC\"};\n    const int value = static_cast<int>(type);\n    if (value >= 0 && value < 22 && value != 15) stream << names[value];\n    return stream;\n"
     }
   ],
   "version": 1

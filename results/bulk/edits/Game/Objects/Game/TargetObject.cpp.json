@@ -7,6 +7,26 @@
     {
       "new": "    Debug(DebugTypeError, \"Game/Objects/Game/TargetObject.cpp\", 331)\n",
       "old": "    Debug(DebugTypeError, \"Game/Objects/Game/TargetObject.cpp\", 331, \"\")\n"
+    },
+    {
+      "new": "void TargetObject::destroy(bool force)\n{\n    if (m_registeredWithGameLogic)\n    {\n        m_registeredWithGameLogic = false;\n        gameLogic->removeTargetObject(this);      \n    }\n    SimpleObject::destroy(force);\n}\n\n \nvoid TargetObject::init()\n{\n    Bundle::init();\n    objectManager->postMessage(this, static_cast<TemplateMessage>(29), 0.0f);\n",
+      "old": "void TargetObject::init()\n{\n    Bundle::init();\n    objectManager->postMessage(this, static_cast<TemplateMessage>(29), 0.0f);\n}\n\n \nvoid TargetObject::destroy(bool force)\n{\n    if (m_registeredWithGameLogic)\n    {\n        m_registeredWithGameLogic = false;\n        gameLogic->removeTargetObject(this);      \n    }\n    SimpleObject::destroy(force);\n"
+    },
+    {
+      "new": "void TargetObject::initNetworkableComp()\n{\n    if (m_template && m_template->getNetworkableInfo().compare(\"\") != 0\n        && !setNetworkableComp(this, CID_TargetObjectNetworkable))\n    {\n        Debug(DEBUGTYPE_6, \"Game/Objects/Game/TargetObject.cpp\", 80, __FUNCTION__)\n            << formatString(\"Failed to create TargetObjectNetworkable\");\n    }\n}\n\n \nbool TargetObject::initTargetId()\n{\n    if (m_targetObjectId != -1)\n        return true;\n\n    if (getNetworkable())\n    {\n        m_targetObjectId = getNetworkable()->m_networkableId;\n    }\n    else\n    {\n        io::INetworkable* rootNetworkable = getRootParent(this)->getNetworkable();\n        if (rootNetworkable)\n            m_targetObjectId = rootNetworkable->m_networkableId;\n    }\n\n    if (m_targetObjectId != -1)\n        return true;\n\n    const int c = static_cast<GameLogic*>(gameLogic)->m_targetObjectIdCounter++;\n    m_targetObjectId = c - 10000;\n    return c != 9999;\n",
+      "old": "void TargetObject::handleUpdate(float, unsigned int)\n{\n    if (m_template->timeToLive != -1.0f && m_targetActive && m_template->timeToLive > 0.0f)\n    {\n        if (m_activatedTick + m_template->timeToLiveTicks <\n            static_cast<unsigned int>(WorldPref::getTickCount()))\n        {\n            setTargetActive(false, true);\n        }\n    }\n}\n\n \nvoid TargetObject::handleMessage(TemplateMessage message, IPlayer* player, bool)\n{\n    if (message == static_cast<TemplateMessage>(29))\n        initTargetId();\n    updateActiveStatus(message, player);\n}\n\n \n \n \n \n \nvoid TargetObject::initNetworkableComp()\n{\n    if (m_template && m_template->getNetworkableInfo().compare(\"\") != 0\n        && !setNetworkableComp(this, CID_TargetObjectNetworkable))\n    {\n        Debug(DEBUGTYPE_6, \"Game/Objects/Game/TargetObject.cpp\", 80, __FUNCTION__)\n            << formatString(\"Failed to create TargetObjectNetworkable\");\n    }\n"
+    },
+    {
+      "new": " \n \n \nvoid TargetObject::handleMessage(TemplateMessage message, IPlayer* player, bool)\n{\n    if (message == static_cast<TemplateMessage>(29))\n        initTargetId();\n    updateActiveStatus(message, player);\n}\n\n \n \nvoid TargetObject::handleUpdate(float, unsigned int)\n{\n    if (m_template->timeToLive != -1.0f && m_targetActive && m_template->timeToLive > 0.0f)\n    {\n        if (m_activatedTick + m_template->timeToLiveTicks <\n            static_cast<unsigned int>(WorldPref::getTickCount()))\n        {\n            setTargetActive(false, true);\n        }\n    }\n}\n\n \n \nbool TargetObject::getTargetActive()\n",
+      "old": "bool TargetObject::initTargetId()\n{\n    if (m_targetObjectId != -1)\n        return true;\n\n    if (getNetworkable())\n    {\n        m_targetObjectId = getNetworkable()->m_networkableId;\n    }\n    else\n    {\n        io::INetworkable* rootNetworkable = getRootParent(this)->getNetworkable();\n        if (rootNetworkable)\n            m_targetObjectId = rootNetworkable->m_networkableId;\n    }\n\n    if (m_targetObjectId != -1)\n        return true;\n\n    const int c = static_cast<GameLogic*>(gameLogic)->m_targetObjectIdCounter++;\n    m_targetObjectId = c - 10000;\n    return c != 9999;\n}\n\n \n \nbool TargetObject::getTargetActive()\n"
+    },
+    {
+      "new": "static int stub_16(int*) /* RECON: stub 33:58899 */ { int a[40]; a[0] = 0; stub_16(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_16(a); } return x+y+z; }  \nvoid TargetObject::removeFromNametagManager()\n",
+      "old": " \nvoid TargetObject::removeFromNametagManager()\n"
+    },
+    {
+      "new": "#include <iostream>\n#include \"TargetObject.h\"\n",
+      "old": "\n#include \"TargetObject.h\"\n"
     }
   ],
   "version": 1

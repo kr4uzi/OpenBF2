@@ -196,7 +196,7 @@ bool StickyCollisionComp::getIsBouncing() const
  
  
 int StickyCollisionComp::getDefaultCollisionType(int collisionType) const
-/* RECON: unverified 33:39704 */ {
+{
     if (!m_template->getIsBouncing())
         return 0;
 
@@ -226,28 +226,26 @@ void StickyCollisionComp::activate()
  
 void StickyCollisionComp::updateComponent(float, unsigned int)
 /* RECON: different 33:37687 */ {
-    IObject* const projectile = m_initObject;
-
     if (!m_pendingStick)
         return;
     if (!gameLogic->isServer() &&
-        !static_cast<GenericProjectile*>(projectile)->getLocalPredict())
+        !static_cast<GenericProjectile*>(m_initObject)->getLocalPredict())
         return;
-    if (projectile->getObjectInDestroyList())
+    if (m_initObject->getObjectInDestroyList())
         return;
 
     m_pendingStick = false;
 
-    IObject* const host = getHostObject();
+    IObject* const host = m_hostHandle.get();
     if (host)
         stick(host, m_stickTransform);
     else
         stickAbsolute(m_stickTransform);
 
-    if (!static_cast<GenericProjectile*>(projectile)->getLocalPredict())
+    if (!static_cast<GenericProjectile*>(m_initObject)->getLocalPredict())
     {
         StickyProjectileEvent* const event = new StickyProjectileEvent(
-            static_cast<GenericProjectile*>(projectile), host, m_stickTransform);
+            static_cast<GenericProjectile*>(m_initObject), host, m_stickTransform);
         game->sendGameEventToAllPlaying(event);
     }
 }
@@ -263,18 +261,16 @@ void StickyCollisionComp::stick(IObject* host, const Mat4& transform)
     if (!host)
         return;
 
-    IObject* const projectile = m_initObject;
-
-    IObject* const oldParent = projectile->getParent();
+    IObject* const oldParent = m_initObject->getParent();
     if (oldParent)
-        oldParent->removeChild(projectile);
+        oldParent->removeChild(m_initObject);
 
     m_hostHandle = host->getWeakPtr();
 
-    host->addChild(projectile);
-    projectile->setRelativeTransformation(transform);
+    host->addChild(m_initObject);
+    m_initObject->setRelativeTransformation(transform);
 
-    IPhysicsNode* const node = physicsNode(projectile);
+    IPhysicsNode* const node = physicsNode(m_initObject);
     if (node && !m_physicsDisabled)
     {
         node->setHasSeparatePhysicsUpdate(true);
@@ -288,20 +284,18 @@ void StickyCollisionComp::stick(IObject* host, const Mat4& transform)
  
  
 void StickyCollisionComp::stickAbsolute(const Mat4& transform)
-/* RECON: different 33:45741 */ {
-    IObject* const projectile = m_initObject;
-
-    if (!static_cast<GenericProjectile*>(projectile)->getLocalPredict())
+{
+    if (!static_cast<GenericProjectile*>(m_initObject)->getLocalPredict())
     {
-        IObject* const parent = projectile->getParent();
+        IObject* const parent = m_initObject->getParent();
         if (parent)
-            parent->removeChild(projectile);
+            parent->removeChild(m_initObject);
     }
 
-    projectile->setAbsoluteTransformation(transform);
-    projectile->updateFlags(0, 0x100);
+    m_initObject->setAbsoluteTransformation(transform);
+    m_initObject->updateFlags(0, 0x100);
 
-    IPhysicsNode* const node = physicsNode(projectile);
+    IPhysicsNode* const node = physicsNode(m_initObject);
     if (node && !m_physicsDisabled)
     {
         node->setHasSeparatePhysicsUpdate(true);

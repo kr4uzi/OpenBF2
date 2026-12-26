@@ -11,6 +11,10 @@
     {
       "new": "    m_playerId = stream->readUnsigned(8);\n    unsigned int segmentIndex = 0;\n    stream->readValue(segmentIndex, 8);\n    m_segmentIndex = segmentIndex;\n\n    stream->readValue(m_t, 32);\n    stream->readBits(&m_field18, 32);\n",
       "old": "    m_playerId = stream->readUnsigned(8);\n    m_segmentIndex = stream->readUnsigned(8);\n\n    stream->readBits(&m_t, 32);\n    stream->readBits(&m_field18, 32);\n"
+    },
+    {
+      "new": "#include <iostream>\n#line 1\n#include \"GrapplingHookContainerUpdateEvent.h\"\n",
+      "old": "#include \"GrapplingHookContainerUpdateEvent.h\"\n"
     }
   ],
   "version": 1

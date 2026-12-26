@@ -1,6 +1,6 @@
 /* RECON: partial 33:4381 */ #line 1 "AI/AIInterface/BFKnowledge/AIObjectShared.cpp"
  
-
+#include <iostream>
 #include "AIObjectShared.h"
 
 #include "AITemplate.h"
@@ -69,7 +69,7 @@ AIObjectShared::~AIObjectShared()
  
  
 void AIObjectShared::init()
-/* RECON: unverified 33:21043 */ {
+{
     IAIObjectInit();
     if (!game()->getIsPrecaching())                                                  
     {
@@ -169,7 +169,7 @@ void AIObjectShared::addPlugIn(IAIObjectPlugIn* plugIn)
 }
 
 unsigned int AIObjectShared::createInformation(int side, bool addToGrid)
-/* RECON: unverified 33:65963 */ {
+{
     return createInformation(timer()->getGameTime(), side, addToGrid);              
 }
 

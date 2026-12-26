@@ -7,6 +7,10 @@
     {
       "new": "protected:\n     \n      volatile int   m_refCount;                     \n",
       "old": "protected:\n     \n      int   m_refCount;                     \n"
+    },
+    {
+      "new": "    bool  isInArea(dice::hfe::Vec3 const& point);          \n",
+      "old": "    bool  isInArea(const Vec3& point) const;          \n"
     }
   ],
   "version": 1

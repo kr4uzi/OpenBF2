@@ -79,6 +79,114 @@
     {
       "new": "}  \n}  \nstatic int stub_end(int*) /* RECON: stub 33:856 */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; a[3] = 0; a[4] = 0; a[5] = 0; a[6] = 0; a[7] = 0; a[8] = 0; stub_end(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_end(a); } return x+y+z; }\n",
       "old": "}  \n}  \n"
+    },
+    {
+      "new": "void Player::setMaskSetting(unsigned int setting)\n",
+      "old": "void Player::setMaskSetting(int setting)\n"
+    },
+    {
+      "new": "    int refs = m_refs; --refs; m_refs = refs;\n",
+      "old": "    const int refs = --m_refs;\n"
+    },
+    {
+      "new": "static inline world::IPlayerControlObject* playerControlObjectFrom(world::IObject* object)\n{\n    for (world::IObject* walk = object; walk != 0; walk = walk->getParent())\n    {\n        world::IPlayerControlObject* pco = static_cast<world::IPlayerControlObject*>(\n            walk->queryInterface(world::IID_IPlayerControlObject));\n        if (pco)\n            return pco;\n    }\n    return 0;\n}\n\nvoid Player::updateWeaponLimits(world::IObject* object)\n{\n    if (!object)\n        return;\n\n    world::IPlayerControlObject* const pco = playerControlObjectFrom(object);\n    if (!pco)\n        return;\n\n    if (0)\n        Debug(DEBUGTYPE_6, \"Game/GameLogic/Player.cpp\", __LINE__, \"\")\n            << \"updateWeaponLimits\";\n",
+      "old": "void Player::updateWeaponLimits(world::IObject* object)\n{\n    if (!object)\n        return;\n\n    world::IPlayerControlObject* pco = 0;\n    for (world::IObject* walk = object; walk != 0; walk = walk->getParent())\n    {\n        pco = static_cast<world::IPlayerControlObject*>(\n            walk->queryInterface(world::IID_IPlayerControlObject));\n        if (pco)\n            break;\n    }\n    if (!pco)\n        return;\n"
+    },
+    {
+      "new": "    const char* message = \"Cannot change view distance on player. Set globally in BF2Render.\";\n    Debug(DEBUGTYPE_6, \"Game/GameLogic/Player.cpp\", 2394, \"\") << message;\n",
+      "old": "    Debug(DEBUGTYPE_6, \"Game/GameLogic/Player.cpp\", 2394, \"\")\n        << \"Cannot change view distance on player. Set globally in BF2Render.\";\n"
+    },
+    {
+      "new": "    if (m_field2F4 <= 0.0f && fadeTime > 0.0f && !m_byte32E\n        && this == world::playerManager->getLocalHumanPlayer())\n",
+      "old": "    if (m_field2F4 <= 0.0f && fadeTime > 0.0f && !m_byte32E\n        && world::playerManager->getLocalHumanPlayer() == this)\n"
+    },
+    {
+      "new": "        if (vehicle)\n            m_tearGasPosition = vehicle->getAbsolutePosition();\n",
+      "old": "        if (vehicle)\n        {\n            const Vec3& position = vehicle->getAbsolutePosition();\n            m_tearGasPosition = position;\n        }\n"
+    },
+    {
+      "new": "    std::list<WeakPtr<world::IObject> >::iterator it(0);\n    for (it = m_objectList.begin(); it != m_objectList.end(); it++)\n    {\n        world::IObject* object = it->get();\n",
+      "old": "    for (std::list<WeakPtr<world::IObject> >::iterator it = m_objectList.begin();\n         it != m_objectList.end(); ++it)\n    {\n        world::IObject* object = it->get();\n"
+    },
+    {
+      "new": "    if (!world::CommanderToolsManager::m_instance)",
+      "old": "    if (!world::commanderToolsManager)"
+    },
+    {
+      "new": "        world::CommanderToolsManager::m_instance->getToolStateForTeam(getTeam());",
+      "old": "        world::commanderToolsManager->getToolStateForTeam(getTeam());"
+    },
+    {
+      "new": "    if (g_system->getExactTime() - m_field31C >= 1.0)\n        m_field31C = static_cast<float>(g_system->getExactTime());\n\n    if (m_field324 <= 0.0f)\n    {\n        if (getNightVision())\n        {\n            setNightVision(false, false);\n            if (!gameLogic->isServer()\n                && this == world::playerManager->getLocalHumanPlayer())\n            {\n                game->sendGameEventToAllPlaying(new SetNightVisionEvent(getId(), false));\n            }\n        }\n        m_field324 = 0.0f;\n    }\n\n#if DEDICATED && !defined(_MSC_VER)\n    active_object_arithmetic::nightVisionTimer(m_playerNightVisionChangeTimer,deltaTime);\n",
+      "old": "#if DEDICATED && !defined(_MSC_VER)\n    if (active_object_arithmetic::refreshNightVision(g_system->getExactTime(),m_field31C))\n        m_field31C = active_object_arithmetic::nightVisionStamp(g_system->getExactTime());\n#else\n    const float exactTime = static_cast<float>(g_system->getExactTime());\n    if (exactTime - m_field31C >= 1.0f)\n        m_field31C = static_cast<float>(g_system->getExactTime());\n#endif\n\n    if (m_field324 <= 0.0f)\n    {\n        if (getNightVision())\n        {\n            setNightVision(false, false);\n            if (!gameLogic->isServer()\n                && world::playerManager->getLocalHumanPlayer() == this)\n            {\n                game->sendGameEventToAllPlaying(new SetNightVisionEvent(getId(), false));\n            }\n        }\n        m_field324 = 0.0f;\n    }\n\n#if DEDICATED && !defined(_MSC_VER)\n    active_object_arithmetic::nightVisionTimer(m_playerNightVisionChangeTimer,deltaTime);\n"
+    },
+    {
+      "new": "        std::memset(m_ammoCountWeap1, 0, sizeof(m_ammoCountWeap1));\n        return;\n    }\n\n    world::IPlayerControlObject* const pco = getWeaponVehicle();\n    if (!pco)\n        return;\n\n    for (int slot = 0; slot <= 2; ++slot)\n    {\n        const unsigned int slotBit = 1u << slot;\n        if (!(slotMask & slotBit))\n            continue;\n",
+      "old": "        std::memset(m_ammoCountWeap1, 0, sizeof(m_ammoCountWeap1));\n        return;\n    }\n\n    world::IPlayerControlObject* const pco = getWeaponVehicle();\n    if (!pco)\n        return;\n\n    for (int slot = 0; slot <= 2; ++slot)\n    {\n        if (((1u << slot) & slotMask) == 0)\n            continue;\n"
+    },
+    {
+      "new": "    if (!m_isAI)\n    {\n        if (ai)\n        {\n",
+      "old": "    if (m_isAI)\n    {\n        if (!ai)\n        {\n            m_actionBuffer = new ActionBuffer();           \n            ::operator delete(m_aiPlayerInput);            \n            m_aiPlayerInput = 0;\n        }\n    }\n    else if (ai)\n    {\n"
+    },
+    {
+      "new": "        for (unsigned int i = 0; i < 64; ++i)\n            input->inputs[i] = 0.0f;                       \n\n        m_aiPlayerInput = input;\n        }\n    }\n    else if (!ai)\n    {\n        m_actionBuffer = new ActionBuffer();           \n        ::operator delete(m_aiPlayerInput);            \n        m_aiPlayerInput = 0;\n    }\n\n    m_isAI = ai;                                           \n",
+      "old": "        for (int i = 0; i < 64; ++i)\n            input->inputs[i] = 0.0f;                       \n\n        m_aiPlayerInput = input;\n    }\n\n    m_isAI = ai;                                           \n"
+    },
+    {
+      "new": "    if (vehicle)\n    {\n        world::IObject* existing = 0;\n        if (m_defaultVehicleWeak)\n            existing = static_cast<WeakPtr<world::IObject>::Ctrl*>(m_defaultVehicleWeak)->target;\n        if (existing)\n            abort();\n    }\n\n    WeakPtr<world::IObject> handle = vehicle ? vehicle->getWeakPtr() : WeakPtr<world::IObject>();\n    if (handle.m_ctrl)\n        ++(*reinterpret_cast<int*>(handle.m_ctrl));\n\n    if (m_defaultVehicleWeak)\n    {\n        int* old = reinterpret_cast<int*>(m_defaultVehicleWeak);\n        if (--(*old) == 0)\n            ::operator delete(m_defaultVehicleWeak);\n    }\n    m_defaultVehicleWeak = handle.m_ctrl;\n",
+      "old": "    void* incoming = 0;\n\n    if (vehicle)\n    {\n         \n        world::IObject* existing = 0;\n        if (m_defaultVehicleWeak)\n            existing = static_cast<WeakPtr<world::IObject>::Ctrl*>(m_defaultVehicleWeak)->target;\n        if (existing)\n            abort();\n\n        WeakPtr<world::IObject> handle = vehicle->getWeakPtr();        \n        incoming = handle.m_ctrl;\n        handle.m_ctrl = 0;                                             \n        if (incoming)\n            ++(*reinterpret_cast<int*>(incoming));\n    }\n\n     \n     \n    if (m_defaultVehicleWeak)\n    {\n        int* old = reinterpret_cast<int*>(m_defaultVehicleWeak);\n        if ((*old)-- == 1)\n            ::operator delete(m_defaultVehicleWeak);\n    }\n    m_defaultVehicleWeak = incoming;\n    if (incoming)\n    {\n        int* n = reinterpret_cast<int*>(incoming);\n        if ((*n)-- == 1)\n            ::operator delete(incoming);\n    }\n"
+    },
+    {
+      "new": "    std::map<int, int>& unlocks = m_unlockMaps[slot - 1];\n    std::map<int, int>::iterator it = unlocks.find(creationIndex);\n    if (it == unlocks.end() || it->second < level)\n        return false;\n    if (kitTemplate->getHighestUnlockLevel() >= level)\n        return true;\n    return false;\n}\n",
+      "old": "    const std::map<int, int>& unlocks = m_unlockMaps[slot - 1];\n    const std::map<int, int>::const_iterator it = unlocks.find(creationIndex);\n    if (it == unlocks.end() || it->second < level)\n        return false;\n    return kitTemplate->getHighestUnlockLevel() >= level;\n}\n"
+    },
+    {
+      "new": "    const char* const manager =\n        reinterpret_cast<const char*>(world::CommanderToolsManager::m_instance);\n    if (!manager)\n        return;\n\n    const world::CommanderToolState* const state =\n        reinterpret_cast<const world::CommanderToolState*>(manager + 4) + (getTeam() - 1);\n    if (!state)\n",
+      "old": "    if (!world::CommanderToolsManager::m_instance)\n        return;\n\n    const world::CommanderToolState* const state =\n        world::CommanderToolsManager::m_instance->getToolStateForTeam(getTeam());\n    if (!state)\n"
+    },
+    {
+      "new": "    *reinterpret_cast<float*>(&m_fieldFC) = state->getSatelliteArmor();\n    *reinterpret_cast<float*>(&m_field100) = state->getArtilleryArmor();\n    *reinterpret_cast<float*>(&m_field104) = state->getUAVArmor();\n",
+      "old": "    const float satelliteArmor = state->getSatelliteArmor();\n    const float artilleryArmor = state->getArtilleryArmor();\n    const float uavArmor = state->getUAVArmor();\n    std::memcpy(&m_fieldFC, &satelliteArmor, sizeof(m_fieldFC));\n    std::memcpy(&m_field100, &artilleryArmor, sizeof(m_field100));\n    std::memcpy(&m_field104, &uavArmor, sizeof(m_field104));\n"
+    },
+    {
+      "new": "if (topDown == m_overheadCameraTopDownView)\n",
+      "old": "if (topDown == (m_overheadCameraTopDownView != 0))\n"
+    },
+    {
+      "new": "unsigned int clamped = 0x200;\n    if (clamped > time)\n        clamped = time;\n    m_interpolationTime = clamped;\n",
+      "old": "m_interpolationTime = time < 0x200u ? time : 0x200u;\n"
+    },
+    {
+      "new": "if (clamped > ping)\n",
+      "old": "if (ping < 1023)\n"
+    },
+    {
+      "new": "    for (int w = 0; w <= 2; ++w)\n    {\n        if (!(firedMask & (1 << w)))\n            continue;\n",
+      "old": "    for (int w = 0; w <= 2; ++w)\n    {\n        if (((1u << w) & firedMask) == 0)\n            continue;\n"
+    },
+    {
+      "new": "        weaponInterface->setAmmoInMag(0,\n            *reinterpret_cast<int*>(&m_netUpdateBuffer[m_next].buff[24 * w + 80]));\n        weaponInterface->setFireRate(static_cast<world::FireRate>(\n            *reinterpret_cast<int*>(&m_netUpdateBuffer[m_next].buff[24 * w + 84])));\n        if (weaponInterface->getUsesHeat())\n            weaponInterface->setHeat(\n                *reinterpret_cast<float*>(&m_netUpdateBuffer[m_next].buff[24 * w + 92]));\n",
+      "old": "        weaponInterface->setAmmoInMag(0, slotDword(&m_netUpdateBuffer[m_next], 24 * w + 80));\n        weaponInterface->setFireRate(\n            static_cast<world::FireRate>(slotDword(&m_netUpdateBuffer[m_next], 24 * w + 84)));\n        if (weaponInterface->getUsesHeat())\n            weaponInterface->setHeat(slotFloat(&m_netUpdateBuffer[m_next], 24 * w + 92));\n"
+    },
+    {
+      "new": "        weaponInterface->setFlags(static_cast<unsigned int>(\n            *reinterpret_cast<int*>(&m_netUpdateBuffer[m_next].buff[24 * w + 96])));\n",
+      "old": "        weaponInterface->setFlags(\n            static_cast<unsigned int>(slotDword(&m_netUpdateBuffer[m_next], 24 * w + 96)));\n"
+    },
+    {
+      "new": "        world::IObject* weapon = weaponVehicle->getActiveWeapon(i);\n        world::IWeaponObject* w = 0;\n        bool usable = false;\n        if (weapon)\n        {\n            w = static_cast<world::IWeaponObject*>(\n                weapon->queryInterface(world::IID_IWeaponObject));\n            if (w)\n                usable = !(weapon->getFlags() & 1);\n        }\n\n        if (usable && w->getMagSize() != 0)\n",
+      "old": "        world::IObject* weapon = weaponVehicle->getActiveWeapon(i);\n        world::IWeaponObject* w = weapon ? static_cast<world::IWeaponObject*>(\n            weapon->queryInterface(world::IID_IWeaponObject)) : 0;\n\n         \n         \n        if (w != 0 && (weapon->getFlags() & 1) == 0 && w->getMagSize() != 0)\n"
+    },
+    {
+      "new": "static inline void normalizeHitVector(Vec3& v)\n{\n    const float lengthSquared = v.x * v.x + v.y * v.y + v.z * v.z;\n\n    if (std::fabs(lengthSquared - 1.0f) < FLT_EPSILON)\n        return;\n\n    if (std::fabs(lengthSquared) < FLT_EPSILON)\n    {\n        v.x = 0.0f;\n        v.y = 0.0f;\n        v.z = 0.0f;\n        return;\n    }\n\n    const float inverseLength = 1.0f / std::sqrt(lengthSquared);\n    v.x *= inverseLength;\n    v.y *= inverseLength;\n    v.z *= inverseLength;\n}\n\nfloat Player::updateHitFromDirection(const Vec3& direction)\n{\n    Vec3 horizontal( direction.x, 0.0f, direction.z );\n    normalizeHitVector(horizontal);\n\n    const float angle",
+      "old": "float Player::updateHitFromDirection(const Vec3& direction)\n{\n    Vec3 horizontal( direction.x, 0.0f, direction.z );\n\n    const float lengthSquared =\n        horizontal.z * horizontal.z\n        + (horizontal.x * horizontal.x + horizontal.y * horizontal.y);\n\n    if (!(std::fabs(lengthSquared - 1.0f) < FLT_EPSILON))\n    {\n        if (std::fabs(lengthSquared) < FLT_EPSILON)\n        {\n            horizontal.x = 0.0f;\n            horizontal.y = 0.0f;\n            horizontal.z = 0.0f;\n        }\n        else\n        {\n            const float inverseLength = 1.0f / std::sqrt(lengthSquared);\n            horizontal.x *= inverseLength;\n            horizontal.y *= inverseLength;\n            horizontal.z *= inverseLength;\n        }\n    }\n\n    const float angle"
+    },
+    {
+      "new": "        world::IWeaponObject* weaponInterface = 0;\n        world::IObject* const weapon = pco->getActiveWeapon(w);\n        if (weapon)\n            weaponInterface =\n                static_cast<world::IWeaponObject*>(weapon->queryInterface(world::IID_IWeaponObject));\n        if (!weaponInterface)\n",
+      "old": "        world::IObject* const weapon = pco->getActiveWeapon(w);\n        if (!weapon)\n            continue;\n        world::IWeaponObject* const weaponInterface =\n            static_cast<world::IWeaponObject*>(weapon->queryInterface(world::IID_IWeaponObject));\n        if (!weaponInterface)\n"
+    },
+    {
+      "new": "    const float x = direction.x;\n    const float z = direction.z;\n    Vec3 horizontal(x, 0.0f, z);\n    normalizeHitVector(horizontal);\n",
+      "old": "    Vec3 horizontal( direction.x, 0.0f, direction.z );\n    normalizeHitVector(horizontal);\n"
     }
   ],
   "version": 1

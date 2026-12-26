@@ -103,6 +103,18 @@
     {
       "new": "    const std::string fixed = getFixPath(path, '/');\n    m_pathList.push_front(fixed);\n",
       "old": "    m_pathList.push_front(getFixPath(path, '/'));\n"
+    },
+    {
+      "new": "    std::string name = dir;\n    name = stripModPath(dir);\n\n    typedef std::map<std::string, std::vector<IArchive*>, NoCaseStringCompare> ArchiveMap;\n\n    ArchiveMap::iterator it(0);\n    std::vector<IArchive*>* found = 0;\n    for (it = m_archives.begin(); it != m_archives.end(); ++it)\n    {\n         \n        if (compareIgnoreCase(name, it->first, it->first.size()) == 0)\n",
+      "old": "    const std::string name = stripModPath(dir);\n\n    typedef std::map<std::string, std::vector<IArchive*>, NoCaseStringCompare> ArchiveMap;\n\n    std::vector<IArchive*>* found = 0;\n    for (ArchiveMap::iterator it = m_archives.begin(); it != m_archives.end(); ++it)\n    {\n         \n        if (compareIgnoreCase(name.c_str(), it->first.c_str(), static_cast<int>(it->first.size())) == 0)\n"
+    },
+    {
+      "new": "    m_pathOverloads.insert(std::pair<const std::string, std::string>(f, getFixPath(to, '/')));\n",
+      "old": "    m_pathOverloads.insert(std::make_pair(f, getFixPath(to, '/')));\n"
+    },
+    {
+      "new": "    std::vector<IArchiveHandler*>::const_iterator h;\n    m_archiveExtensions.assign(m_archiveExtensions.data(), 0);\n\n    for (h = m_archiveHandlers.begin(); h != m_archiveHandlers.end(); ++h)\n        m_archiveExtensions.append((*h)->getExtensions() + \" \");\n",
+      "old": "    m_archiveExtensions.clear();\n\n    for (std::vector<IArchiveHandler*>::const_iterator h = m_archiveHandlers.begin(); h != m_archiveHandlers.end(); ++h)\n        m_archiveExtensions.append((*h)->getExtensions() + \" \");\n"
     }
   ],
   "version": 1

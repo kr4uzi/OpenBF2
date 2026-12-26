@@ -7,6 +7,54 @@
     {
       "new": "        int refs = m_baseRefCount; --refs; m_baseRefCount = refs;\n",
       "old": "        const int refs = --m_baseRefCount;\n"
+    },
+    {
+      "new": "    std::string m_levelPath;           \n    VoiceMessages* m_voiceMessages;\n    std::map<unsigned int, world::IObject*> m_controlPointMap;\n    std::map<int, std::set<int> >           m_controlPointGroups;\n    std::map<unsigned int, world::IObject*> m_flagMap;\n    std::map<unsigned int, world::IObject*> m_playerControlObjectMap;\n    std::map<unsigned int, world::IObject*> m_objectSpawnerMap;\n    std::map<unsigned int, world::IObject*> m_supplyDepotMap;\n    std::map<unsigned int, world::IObject*> m_projectileMap;\n    std::map<unsigned int, world::IObject*> m_targetObjectMap;\n    std::map<unsigned int, world::IObject*> m_remoteControlledObjectMap;\n    std::map<std::string, world::StrategicObjectHolder*> m_strategicObjectMap;\n    void* m_groundDecalObject;\n    unsigned int m_startPreStoredNetID;\n    unsigned int m_endPreStoredNetID;\n",
+      "old": "    std::string m_levelPath;           \n"
+    },
+    {
+      "new": "",
+      "old": "    VoiceMessages* m_voiceMessages;             \n"
+    },
+    {
+      "new": "",
+      "old": "    std::map<unsigned int, unsigned int> m_preStoredObjects;    \n"
+    },
+    {
+      "new": "",
+      "old": "    void* m_groundDecalObject;                        \n    unsigned int m_startPreStoredNetID;     \n    unsigned int m_endPreStoredNetID;     \n"
+    },
+    {
+      "new": "",
+      "old": "    std::map<unsigned int, world::IObject*> m_controlPointMap;     \n    std::map<int, std::set<int> >           m_controlPointGroups;  \n"
+    },
+    {
+      "new": "",
+      "old": "    std::map<unsigned int, world::IObject*> m_flagMap;             \n"
+    },
+    {
+      "new": "",
+      "old": "    std::map<unsigned int, world::IObject*> m_playerControlObjectMap;    \n"
+    },
+    {
+      "new": "",
+      "old": "    std::map<unsigned int, world::IObject*> m_objectSpawnerMap;          \n"
+    },
+    {
+      "new": "",
+      "old": "    std::map<unsigned int, world::IObject*> m_supplyDepotMap;            \n    std::map<unsigned int, world::IObject*> m_projectileMap;             \n    std::map<unsigned int, world::IObject*> m_targetObjectMap;            \n"
+    },
+    {
+      "new": "",
+      "old": "    std::map<unsigned int, world::IObject*> m_remoteControlledObjectMap;    \n"
+    },
+    {
+      "new": "",
+      "old": "    std::map<std::string, world::StrategicObjectHolder*> m_strategicObjectMap;    \n"
+    },
+    {
+      "new": "    Vec3         m_beforeSpawnCameraDirection;    \n    std::map<unsigned int, unsigned int> m_preStoredObjects;\n",
+      "old": "    Vec3         m_beforeSpawnCameraDirection;    \n"
     }
   ],
   "version": 1

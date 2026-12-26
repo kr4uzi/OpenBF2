@@ -123,6 +123,50 @@
     {
       "new": "\tNUM_TYPES,\n\tTYPE_GETUDPRELAY = NUM_TYPES\n",
       "old": "\tTYPE_GETUDPRELAY,\n\tNUM_TYPES\n"
+    },
+    {
+      "new": "\tCONNECTION;\n\n#ifdef FEEDBACK_HANDLERS\n\tOutputDebugString(\"ciErrorHandler called\\n\");\n",
+      "old": "\t//CONNECTION;\n\n#ifdef FEEDBACK_HANDLERS\n\tOutputDebugString(\"ciErrorHandler called\\n\");\n"
+    },
+    {
+      "new": "\tciFilterMatch matches[4];\n\tciServerMessageFilter * filter;\n\tchar * channel;\n\tCONNECTION;\n",
+      "old": "\tciFilterMatch matches[4];\n\tciServerMessageFilter * filter;\n\tchar * channel;\n\t//CONNECTION;\n"
+    },
+    {
+      "new": "",
+      "old": "\telse if(filter->type == TYPE_GETUDPRELAY)\n\t{\n\t\tciCallbackGetUdpRelayParams params;\n\t\tparams.channel = filter->name;\n\t\tparams.udpIp = NULL;\n\t\tparams.udpKey = 0;\n\t\tparams.udpPort = 0;\n\n\t\tFINISH_FILTER;\n\t}\n"
+    },
+    {
+      "new": "#line 4110\nvoid ciRplSecureKeyHandler(CHAT chat, const ciServerMessage * message)\n",
+      "old": "void ciRplSecureKeyHandler(CHAT chat, const ciServerMessage * message)\n"
+    },
+    {
+      "new": "#line 4163\nvoid ciRplCDKeyHandler(CHAT chat, const ciServerMessage * message)\n",
+      "old": "void ciRplCDKeyHandler(CHAT chat, const ciServerMessage * message)\n"
+    },
+    {
+      "new": "void ciQuitHandler(CHAT chat, const ciServerMessage * message)\n{\n\tchar * reason;\n\tassert(chat != NULL);\n",
+      "old": "void ciQuitHandler(CHAT chat, const ciServerMessage * message)\n{\n\tchar * reason;\n\t//CONNECTION;\n"
+    },
+    {
+      "new": "void ciTopicHandler(CHAT chat, const ciServerMessage * message)\n{\n\tchar * channel;\n\tchar * topic;\n\tchatChannelCallbacks * callbacks;\n\tassert(chat != NULL);\n",
+      "old": "void ciTopicHandler(CHAT chat, const ciServerMessage * message)\n{\n\tchar * channel;\n\tchar * topic;\n\tchatChannelCallbacks * callbacks;\n\t//CONNECTION;\n"
+    },
+    {
+      "new": "\t\tcase MODE_OP:\n\t\t\tif(change->param)\n\t\t\t\tciUserChangedMode(chat, change->param, channel, CHAT_OP, change->enable);\n\t\t\tbreak;\n\n\t\tcase MODE_VOICE:\n\t\t\tif(change->param)\n\t\t\t\tciUserChangedMode(chat, change->param, channel, CHAT_VOICE, change->enable);\n\t\t\tbreak;\n\n\t\tcase MODE_OPS_OBEY_CHANNEL_LIMIT:\n",
+      "old": "\t\tcase MODE_VOICE:\n\t\t\tif(change->param)\n\t\t\t\tciUserChangedMode(chat, change->param, channel, CHAT_VOICE, change->enable);\n\t\t\tbreak;\n\n\t\tcase MODE_OP:\n\t\t\tif(change->param)\n\t\t\t\tciUserChangedMode(chat, change->param, channel, CHAT_OP, change->enable);\n\t\t\tbreak;\n\t\tcase MODE_OPS_OBEY_CHANNEL_LIMIT:\n"
+    },
+    {
+      "new": "\t\t\t\tciUserChangedMode(chat, change->param, channel, CHAT_VOICE, change->enable);\n\t\t\tbreak;\n\t\tcase MODE_OPS_OBEY_CHANNEL_LIMIT:\n\t\t\tbreak;\n\t\tdefault:\n\t\t\tassert(0);\n\t\t}\n\n\t}\n",
+      "old": "\t\t\t\tciUserChangedMode(chat, change->param, channel, CHAT_VOICE, change->enable);\n\t\t\tbreak;\n\n\t\tcase MODE_OPS_OBEY_CHANNEL_LIMIT:\n\t\t\tbreak;\n\t\tdefault:\n\t\t\tassert(0);\n\t\t}\n\t}\n"
+    },
+    {
+      "new": "#line 2287\nvoid ciErrorHandler(CHAT chat, const ciServerMessage * message)\n",
+      "old": "void ciErrorHandler(CHAT chat, const ciServerMessage * message)\n"
+    },
+    {
+      "new": "#line 2304\nvoid ciInviteHandler(CHAT chat, const ciServerMessage * message)\n",
+      "old": "void ciInviteHandler(CHAT chat, const ciServerMessage * message)\n"
     }
   ],
   "version": 1

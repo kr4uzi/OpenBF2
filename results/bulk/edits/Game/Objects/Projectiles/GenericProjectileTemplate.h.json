@@ -1,0 +1,9 @@
+{
+  "edits": [
+    {
+      "new": "    virtual void  setLocalPredictOnClient(bool) = 0;                      \n    virtual bool  getLocalPredictOnClient() const = 0;\n};\n",
+      "old": "    virtual void  setLocalPredictOnClient(bool) = 0;                      \n};\n"
+    }
+  ],
+  "version": 1
+}

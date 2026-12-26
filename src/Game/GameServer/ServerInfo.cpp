@@ -113,45 +113,10 @@ void ServerInfo::getDataBlock(const void** outData, unsigned int* outSize, bool 
     *outSize = static_cast<unsigned int>(m_dataBlock.size());
 }
 
-unsigned char ServerInfo::getRequestResponse() const /* RECON: unverified */ { return m_block.requestResponse; }
+unsigned char ServerInfo::getRequestResponse() { return m_block.requestResponse; }
 
  
 namespace {
-inline void writeBool(io::BitStream& stream, bool value)
-/* RECON: unverified */ {
-    int bit = value ? 1 : 0;
-    stream.writeBits(&bit, 1);
-}
-inline void writeU16(io::BitStream& stream, unsigned short value)
-/* RECON: unverified */ {
-    unsigned short v = value;
-    stream.writeBits(&v, 16);
-}
-inline void writeSigned(io::BitStream& stream, int value)
-/* RECON: unverified */ {
-    if (value < 0)
-    {
-        int sign = 1;
-        stream.writeBits(&sign, 1);
-        int magnitude = -value;
-        stream.writeBits(&magnitude, 31);
-    }
-    else
-    {
-        int sign = 0;
-        stream.writeBits(&sign, 1);
-        int magnitude = value;
-        stream.writeBits(&magnitude, 31);
-    }
-}
-inline void writeString(io::BitStream& stream, const std::string& text)
-/* RECON: unverified */ {
-    writeU16(stream, (unsigned short)text.size());
-    stream.writeBits(text.c_str(), 8 * (unsigned int)text.size());    
-}
-
- 
- 
 inline bool readBool(io::BitStream& stream)
 /* RECON: unverified */ {
     int bit = 0;
@@ -200,20 +165,17 @@ void ServerInfo::generateDataBlock(bool full)
     m_dataBlock.resize(895);                          
 
      
-    m_block.requestResponse = full ? 1 : 0;
-    {
-        bool enabled = m_block.voipEnabled != 0;
-        gameLogic->getVoipServerInfo(enabled, m_block.voipServerAddress, m_block.voipServerPort,
-                                     m_block.voipBFClientPort, m_block.voipQuality);    
-        m_block.voipEnabled = enabled ? 1 : 0;
-    }
+    m_block.requestResponse = full;
+    gameLogic->getVoipServerInfo(m_block.voipEnabled, m_block.voipServerAddress,
+                                 m_block.voipServerPort, m_block.voipBFClientPort,
+                                 m_block.voipQuality);
     m_block.allowFreeCam           = serverSettings->m_allowFreeCam;              
     m_block.allowExternalViews     = serverSettings->m_allowExternalViews;        
     m_block.allowNoseCam           = serverSettings->m_allowNoseCam;              
     m_block.hitIndicator           = serverSettings->m_hitIndicator;              
     m_block.tkPunishDefault        = serverSettings->m_tkPunishDefault;           
-    m_block.gameSpyPort            = (unsigned short)serverSettings->m_gameSpyPort;    
-    m_block.gameName.assign(serverSettings->m_serverName);                        
+    m_block.gameSpyPort            = serverSettings->getGameSpyPort();
+    m_block.gameName               = serverSettings->m_configFile;
     m_block.radioSpamInterval      = serverSettings->m_radioSpamInterval;         
     m_block.radioMaxSpamFlagCount  = serverSettings->m_radioMaxSpamFlagCount;     
     m_block.radioBlockedDuration   = serverSettings->m_radioBlockedDuration;      
@@ -236,49 +198,47 @@ void ServerInfo::generateDataBlock(bool full)
 
      
     io::BitStream stream(&m_dataBlock[0], (unsigned int)m_dataBlock.size());
-    writeString(stream, m_block.gameName);
+    char text[320];
+    stream.writeString(m_block.gameName);
     setWelcomeMsg(0, serverSettings->m_welcomeMessage);    
-    writeU16(stream, (unsigned short)m_block.welcomeMessages.size());
-    for (unsigned int i = 0; i < m_block.welcomeMessages.size(); ++i)
-        writeString(stream, m_block.welcomeMessages[i]);
-    writeBool(stream, m_block.requestResponse != 0);
-    writeBool(stream, m_block.voipEnabled != 0);
-    writeBool(stream, m_block.allowNoseCam != 0);
-    writeBool(stream, m_block.hitIndicator != 0);
-    writeBool(stream, m_block.tkPunishDefault != 0);
-    writeBool(stream, m_block.allowFreeCam != 0);
-    writeBool(stream, m_block.allowExternalViews != 0);
-    {
-        unsigned int address = m_block.voipServerAddress;
-        stream.writeBits(&address, 32);
-    }
-    writeU16(stream, m_block.voipServerPort);
-    writeU16(stream, m_block.voipBFClientPort);
-    writeSigned(stream, m_block.voipQuality);
-    writeU16(stream, m_block.gameSpyPort);
-    writeSigned(stream, m_block.radioSpamInterval);
-    writeSigned(stream, m_block.radioMaxSpamFlagCount);
-    writeSigned(stream, m_block.radioBlockedDuration);
-    writeBool(stream, m_block.useContentChecking != 0);
-    writeBool(stream, m_block.votingEnabled != 0);
-    writeU16(stream, m_block.numPlayersNeededToStart);
-    writeBool(stream, m_block.friendlyFireWithMines != 0);
-    writeBool(stream, m_block.teamVoteOnly != 0);
-    writeBool(stream, m_block.noVehicles != 0);
-    writeBool(stream, m_block.alwaysTrue != 0);
-    writeSigned(stream, m_block.roundsPerMap);
-    writeSigned(stream, m_block.spawnTime);
-    writeSigned(stream, m_block.timeLimit);
-    writeSigned(stream, m_block.ticketRatio);
-    writeSigned(stream, m_block.teamRatioPercent);
-    writeBool(stream, m_block.autoBalanceTeam != 0);
-    writeBool(stream, m_block.useGlobalUnlocks != 0);
-    writeSigned(stream, m_block.coopBotRatio);
-    writeSigned(stream, m_block.coopBotCount);
-    writeSigned(stream, m_block.coopBotDifficulty);
+    stream.writeUnsigned(static_cast<unsigned short>(m_block.welcomeMessages.size()), 16);
+    for (unsigned short i = 0; i < static_cast<unsigned short>(m_block.welcomeMessages.size()); ++i)
+        stream.writeString(m_block.welcomeMessages[i]);
+    stream.writeBool(m_block.requestResponse != 0);
+    stream.writeBool(m_block.voipEnabled);
+    stream.writeBool(m_block.allowNoseCam != 0);
+    stream.writeBool(m_block.hitIndicator != 0);
+    stream.writeBool(m_block.tkPunishDefault != 0);
+    stream.writeBool(m_block.allowFreeCam != 0);
+    stream.writeBool(m_block.allowExternalViews != 0);
+    stream.writeUnsigned(m_block.voipServerAddress, 32);
+    stream.writeUnsigned(m_block.voipServerPort, 16);
+    stream.writeUnsigned(m_block.voipBFClientPort, 16);
+    stream.writeSigned(m_block.voipQuality);
+    stream.writeUnsigned(m_block.gameSpyPort, 16);
+    stream.writeSigned(m_block.radioSpamInterval);
+    stream.writeSigned(m_block.radioMaxSpamFlagCount);
+    stream.writeSigned(m_block.radioBlockedDuration);
+    stream.writeBool(m_block.useContentChecking != 0);
+    stream.writeBool(m_block.votingEnabled != 0);
+    stream.writeUnsigned(m_block.numPlayersNeededToStart, 16);
+    stream.writeBool(m_block.friendlyFireWithMines != 0);
+    stream.writeBool(m_block.teamVoteOnly != 0);
+    stream.writeBool(m_block.noVehicles != 0);
+    stream.writeBool(m_block.alwaysTrue != 0);
+    stream.writeSigned(m_block.roundsPerMap);
+    stream.writeSigned(m_block.spawnTime);
+    stream.writeSigned(m_block.timeLimit);
+    stream.writeSigned(m_block.ticketRatio);
+    stream.writeSigned(m_block.teamRatioPercent);
+    stream.writeBool(m_block.autoBalanceTeam != 0);
+    stream.writeBool(m_block.useGlobalUnlocks != 0);
+    stream.writeSigned(m_block.coopBotRatio);
+    stream.writeSigned(m_block.coopBotCount);
+    stream.writeSigned(m_block.coopBotDifficulty);
 
      
-    const unsigned int bytes = (stream.getBitPosition() + 7) >> 3;    
+    const unsigned int bytes = (stream.getWriteBitPosition() + 7) >> 3;    
     m_dataBlock.resize(bytes);                         
 
      
@@ -297,45 +257,46 @@ void ServerInfo::updateFromDataBlock(const unsigned char* data, unsigned int siz
     stream.setReadMode();                             
     stream.setBitSize(8 * size);
 
-    readString(stream, m_block.gameName);
+    stream.readString(m_block.gameName);
 
-    const unsigned short count = readU16(stream);
+    unsigned short count;
+    stream.readShort(count);
     m_block.welcomeMessages.resize(count);
     for (unsigned short i = 0; i < count; ++i)
-        readString(stream, m_block.welcomeMessages[i]);
+        stream.readString(m_block.welcomeMessages[i]);
 
-    m_block.requestResponse         = readBool(stream) ? 1 : 0;
-    m_block.voipEnabled             = readBool(stream) ? 1 : 0;
-    m_block.allowNoseCam            = readBool(stream) ? 1 : 0;
-    m_block.hitIndicator            = readBool(stream) ? 1 : 0;
-    m_block.tkPunishDefault         = readBool(stream) ? 1 : 0;
-    m_block.allowFreeCam            = readBool(stream) ? 1 : 0;
-    m_block.allowExternalViews      = readBool(stream) ? 1 : 0;
-    m_block.voipServerAddress       = readU32(stream);
-    m_block.voipServerPort          = readU16(stream);
-    m_block.voipBFClientPort        = readU16(stream);
-    m_block.voipQuality             = readSigned(stream);
-    m_block.gameSpyPort             = readU16(stream);
-    m_block.radioSpamInterval       = readSigned(stream);
-    m_block.radioMaxSpamFlagCount   = readSigned(stream);
-    m_block.radioBlockedDuration    = readSigned(stream);
-    m_block.useContentChecking      = readBool(stream) ? 1 : 0;
-    m_block.votingEnabled           = readBool(stream) ? 1 : 0;
-    m_block.numPlayersNeededToStart = readU16(stream);
-    m_block.friendlyFireWithMines   = readBool(stream) ? 1 : 0;
-    m_block.teamVoteOnly            = readBool(stream) ? 1 : 0;
-    m_block.noVehicles              = readBool(stream) ? 1 : 0;
-    m_block.alwaysTrue              = readBool(stream) ? 1 : 0;
-    m_block.roundsPerMap            = readSigned(stream);
-    m_block.spawnTime               = readSigned(stream);
-    m_block.timeLimit               = readSigned(stream);
-    m_block.ticketRatio             = readSigned(stream);
-    m_block.teamRatioPercent        = readSigned(stream);
-    m_block.autoBalanceTeam         = readBool(stream) ? 1 : 0;
-    m_block.useGlobalUnlocks        = readBool(stream) ? 1 : 0;
-    m_block.coopBotRatio            = readSigned(stream);
-    m_block.coopBotCount            = readSigned(stream);
-    m_block.coopBotDifficulty       = readSigned(stream);
+    m_block.requestResponse         = stream.readBool();
+    m_block.voipEnabled             = stream.readBool();
+    m_block.allowNoseCam            = stream.readBool();
+    m_block.hitIndicator            = stream.readBool();
+    m_block.tkPunishDefault         = stream.readBool();
+    m_block.allowFreeCam            = stream.readBool();
+    m_block.allowExternalViews      = stream.readBool();
+    m_block.voipServerAddress       = stream.readUnsigned(32);
+    stream.readShort(m_block.voipServerPort);
+    stream.readShort(m_block.voipBFClientPort);
+    stream.readSigned(m_block.voipQuality);
+    stream.readShort(m_block.gameSpyPort);
+    stream.readSigned(m_block.radioSpamInterval);
+    stream.readSigned(m_block.radioMaxSpamFlagCount);
+    stream.readSigned(m_block.radioBlockedDuration);
+    m_block.useContentChecking      = stream.readBool();
+    m_block.votingEnabled           = stream.readBool();
+    stream.readShort(m_block.numPlayersNeededToStart);
+    m_block.friendlyFireWithMines   = stream.readBool();
+    m_block.teamVoteOnly            = stream.readBool();
+    m_block.noVehicles              = stream.readBool();
+    m_block.alwaysTrue              = stream.readBool();
+    stream.readSigned(m_block.roundsPerMap);
+    stream.readSigned(m_block.spawnTime);
+    stream.readSigned(m_block.timeLimit);
+    stream.readSigned(m_block.ticketRatio);
+    stream.readSigned(m_block.teamRatioPercent);
+    m_block.autoBalanceTeam         = stream.readBool();
+    m_block.useGlobalUnlocks        = stream.readBool();
+    stream.readSigned(m_block.coopBotRatio);
+    stream.readSigned(m_block.coopBotCount);
+    stream.readSigned(m_block.coopBotDifficulty);
 
     gameLogic->storeVoipServerInfo(m_block.voipEnabled != 0, m_block.voipServerAddress,
                                    m_block.voipServerPort, m_block.voipBFClientPort,

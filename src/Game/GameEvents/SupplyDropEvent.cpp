@@ -1,4 +1,6 @@
 /* RECON: partial 33:499 */ #line 1 "Game/GameEvents/SupplyDropEvent.cpp"
+#include <iostream>
+#line 1
 #include "SupplyDropEvent.h"
 
 #include "../../Core/IBase.h"

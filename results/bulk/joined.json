@@ -1,0 +1,110 @@
+{
+  "records": {
+    "33:1232": {
+      "kind": "A",
+      "sources": [
+        {
+          "address": 135722864,
+          "place": "after",
+          "source": "Game/Objects/ControlPointTemplate.cpp"
+        }
+      ]
+    },
+    "33:1241": {
+      "kind": "A",
+      "sources": [
+        {
+          "address": 135739712,
+          "place": "after",
+          "source": "Game/Objects/DestroyableObjectTemplate.cpp"
+        }
+      ]
+    },
+    "33:1325": {
+      "kind": "C",
+      "main": "Game/Objects/ItemContainer.cpp",
+      "sources": [
+        {
+          "address": 135804080,
+          "place": "after",
+          "source": "Game/Objects/ItemContainerTemplate.cpp"
+        }
+      ]
+    },
+    "33:1391": {
+      "kind": "A",
+      "sources": [
+        {
+          "address": 135859904,
+          "place": "after",
+          "source": "Game/Objects/ObjectSpawnerTemplate.cpp"
+        }
+      ]
+    },
+    "33:165": {
+      "kind": "A",
+      "sources": [
+        {
+          "address": 134654432,
+          "place": "after",
+          "source": "Game/GameEvents/ChallengeResponseEvent.cpp"
+        }
+      ]
+    },
+    "33:1869": {
+      "kind": "C",
+      "main": "Game/Objects/Fx/Decal.cpp",
+      "sources": [
+        {
+          "address": 136280448,
+          "place": "after",
+          "source": "Game/Objects/Fx/DecalTemplate.cpp"
+        }
+      ]
+    },
+    "33:1999": {
+      "kind": "A",
+      "sources": [
+        {
+          "address": 136404688,
+          "place": "after",
+          "source": "Game/Objects/Fx/WheelEffectBundleTemplate.cpp"
+        }
+      ]
+    },
+    "33:2554": {
+      "kind": "C",
+      "main": "Game/Objects/Projectiles/SoundComponents/DefaultProjSoundComp.cpp",
+      "sources": [
+        {
+          "address": 136913872,
+          "place": "after",
+          "source": "Game/Objects/Projectiles/SoundComponents/DefaultProjectileSoundComp.cpp"
+        }
+      ]
+    },
+    "33:2823": {
+      "kind": "C",
+      "main": "Game/Utility/XMLParser.cpp",
+      "sources": [
+        {
+          "address": 137058272,
+          "place": "after",
+          "source": "Game/Utility/XMLDocument.cpp"
+        }
+      ]
+    },
+    "33:3653": {
+      "kind": "C",
+      "main": "Physics/StaticResponse.cpp",
+      "sources": [
+        {
+          "address": 137875872,
+          "place": "after",
+          "source": "Physics/StaticResponsePhysics.cpp"
+        }
+      ]
+    }
+  },
+  "version": 1
+}

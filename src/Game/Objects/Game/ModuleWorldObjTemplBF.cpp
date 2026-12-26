@@ -241,6 +241,12 @@ public:
     float accelerationFactor;
     float speedFactor;
 };
+class AreaObjectTemplate
+{
+public:
+    float getTriggerRadius();
+    void setTriggerRadius(float);
+};
 class ControlPointTemplate
 {
 public:
@@ -248,6 +254,32 @@ public:
     unsigned char m_unresolved0[476];
     int m_supplyValueNeeded[2];
     int m_supplyValue[2];
+};
+class DefaultAnimationCompTemplate
+{
+public:
+    // unresolved virtual table: only the named slots are read from the original.
+    virtual void unresolvedSlot0();
+    virtual void unresolvedSlot1();
+    virtual void unresolvedSlot2();
+    virtual void unresolvedSlot3();
+    virtual void unresolvedSlot4();
+    virtual void unresolvedSlot5();
+    virtual void unresolvedSlot6();
+    virtual void unresolvedSlot7();
+    virtual void unresolvedSlot8();
+    virtual void unresolvedSlot9();
+    virtual void unresolvedSlot10();
+    virtual void unresolvedSlot11();
+    virtual void unresolvedSlot12();
+    virtual void unresolvedSlot13();
+    virtual void unresolvedSlot14();
+    virtual void unresolvedSlot15();
+    virtual void unresolvedSlot16();
+    virtual void unresolvedSlot17();
+    virtual void unresolvedSlot18();
+    virtual void setShiftDelay(float);
+    virtual float getShiftDelay() const;
 };
 class DefaultCollisionCompTemplate
 {
@@ -433,6 +465,191 @@ public:
     unsigned char m_unresolved0[400];
     int m_unlockLevel;
 };
+class ItemTemplate
+{
+public:
+    // unresolved virtual table: only the named slots are read from the original.
+    virtual void unresolvedSlot0();
+    virtual void unresolvedSlot1();
+    virtual void unresolvedSlot2();
+    virtual void unresolvedSlot3();
+    virtual void unresolvedSlot4();
+    virtual void unresolvedSlot5();
+    virtual void unresolvedSlot6();
+    virtual void unresolvedSlot7();
+    virtual void unresolvedSlot8();
+    virtual void unresolvedSlot9();
+    virtual void unresolvedSlot10();
+    virtual void unresolvedSlot11();
+    virtual void unresolvedSlot12();
+    virtual void unresolvedSlot13();
+    virtual void unresolvedSlot14();
+    virtual void unresolvedSlot15();
+    virtual void unresolvedSlot16();
+    virtual void unresolvedSlot17();
+    virtual void unresolvedSlot18();
+    virtual void unresolvedSlot19();
+    virtual void unresolvedSlot20();
+    virtual void unresolvedSlot21();
+    virtual void unresolvedSlot22();
+    virtual void unresolvedSlot23();
+    virtual void unresolvedSlot24();
+    virtual void unresolvedSlot25();
+    virtual void unresolvedSlot26();
+    virtual void unresolvedSlot27();
+    virtual void unresolvedSlot28();
+    virtual void unresolvedSlot29();
+    virtual void unresolvedSlot30();
+    virtual void unresolvedSlot31();
+    virtual void unresolvedSlot32();
+    virtual void unresolvedSlot33();
+    virtual void unresolvedSlot34();
+    virtual void unresolvedSlot35();
+    virtual void unresolvedSlot36();
+    virtual void unresolvedSlot37();
+    virtual void unresolvedSlot38();
+    virtual void unresolvedSlot39();
+    virtual void unresolvedSlot40();
+    virtual void unresolvedSlot41();
+    virtual void unresolvedSlot42();
+    virtual void unresolvedSlot43();
+    virtual void unresolvedSlot44();
+    virtual void unresolvedSlot45();
+    virtual void unresolvedSlot46();
+    virtual void unresolvedSlot47();
+    virtual void unresolvedSlot48();
+    virtual void unresolvedSlot49();
+    virtual void unresolvedSlot50();
+    virtual void unresolvedSlot51();
+    virtual void unresolvedSlot52();
+    virtual void unresolvedSlot53();
+    virtual void unresolvedSlot54();
+    virtual void unresolvedSlot55();
+    virtual void unresolvedSlot56();
+    virtual void unresolvedSlot57();
+    virtual void unresolvedSlot58();
+    virtual void unresolvedSlot59();
+    virtual void unresolvedSlot60();
+    virtual void unresolvedSlot61();
+    virtual void unresolvedSlot62();
+    virtual void unresolvedSlot63();
+    virtual void unresolvedSlot64();
+    virtual void unresolvedSlot65();
+    virtual void unresolvedSlot66();
+    virtual void unresolvedSlot67();
+    virtual void unresolvedSlot68();
+    virtual void unresolvedSlot69();
+    virtual void unresolvedSlot70();
+    virtual void unresolvedSlot71();
+    virtual void unresolvedSlot72();
+    virtual void unresolvedSlot73();
+    virtual void unresolvedSlot74();
+    virtual void unresolvedSlot75();
+    virtual void unresolvedSlot76();
+    virtual void unresolvedSlot77();
+    virtual void unresolvedSlot78();
+    virtual void unresolvedSlot79();
+    virtual void unresolvedSlot80();
+    virtual void unresolvedSlot81();
+    virtual void setItemType(int);
+    virtual int getItemType() const;
+    virtual void unresolvedSlot84();
+    virtual void unresolvedSlot85();
+    virtual void setTeam(int);
+    virtual int getTeam();
+    virtual void setTeamChange(bool);
+    virtual bool getTeamChange();
+};
+class KitPartTemplate
+{
+public:
+    // unresolved virtual table: only the named slots are read from the original.
+    virtual void unresolvedSlot0();
+    virtual void unresolvedSlot1();
+    virtual void unresolvedSlot2();
+    virtual void unresolvedSlot3();
+    virtual void unresolvedSlot4();
+    virtual void unresolvedSlot5();
+    virtual void unresolvedSlot6();
+    virtual void unresolvedSlot7();
+    virtual void unresolvedSlot8();
+    virtual void unresolvedSlot9();
+    virtual void unresolvedSlot10();
+    virtual void unresolvedSlot11();
+    virtual void unresolvedSlot12();
+    virtual void unresolvedSlot13();
+    virtual void unresolvedSlot14();
+    virtual void unresolvedSlot15();
+    virtual void unresolvedSlot16();
+    virtual void unresolvedSlot17();
+    virtual void unresolvedSlot18();
+    virtual void unresolvedSlot19();
+    virtual void unresolvedSlot20();
+    virtual void unresolvedSlot21();
+    virtual void unresolvedSlot22();
+    virtual void unresolvedSlot23();
+    virtual void unresolvedSlot24();
+    virtual void unresolvedSlot25();
+    virtual void unresolvedSlot26();
+    virtual void unresolvedSlot27();
+    virtual void unresolvedSlot28();
+    virtual void unresolvedSlot29();
+    virtual void unresolvedSlot30();
+    virtual void unresolvedSlot31();
+    virtual void unresolvedSlot32();
+    virtual void unresolvedSlot33();
+    virtual void unresolvedSlot34();
+    virtual void unresolvedSlot35();
+    virtual void unresolvedSlot36();
+    virtual void unresolvedSlot37();
+    virtual void unresolvedSlot38();
+    virtual void unresolvedSlot39();
+    virtual void unresolvedSlot40();
+    virtual void unresolvedSlot41();
+    virtual void unresolvedSlot42();
+    virtual void unresolvedSlot43();
+    virtual void unresolvedSlot44();
+    virtual void unresolvedSlot45();
+    virtual void unresolvedSlot46();
+    virtual void unresolvedSlot47();
+    virtual void unresolvedSlot48();
+    virtual void unresolvedSlot49();
+    virtual void unresolvedSlot50();
+    virtual void unresolvedSlot51();
+    virtual void unresolvedSlot52();
+    virtual void unresolvedSlot53();
+    virtual void unresolvedSlot54();
+    virtual void unresolvedSlot55();
+    virtual void unresolvedSlot56();
+    virtual void unresolvedSlot57();
+    virtual void unresolvedSlot58();
+    virtual void unresolvedSlot59();
+    virtual void unresolvedSlot60();
+    virtual void unresolvedSlot61();
+    virtual void unresolvedSlot62();
+    virtual void unresolvedSlot63();
+    virtual void unresolvedSlot64();
+    virtual void unresolvedSlot65();
+    virtual void unresolvedSlot66();
+    virtual void unresolvedSlot67();
+    virtual void unresolvedSlot68();
+    virtual void unresolvedSlot69();
+    virtual void unresolvedSlot70();
+    virtual void unresolvedSlot71();
+    virtual void unresolvedSlot72();
+    virtual void unresolvedSlot73();
+    virtual void unresolvedSlot74();
+    virtual void unresolvedSlot75();
+    virtual void unresolvedSlot76();
+    virtual void unresolvedSlot77();
+    virtual void unresolvedSlot78();
+    virtual void unresolvedSlot79();
+    virtual void unresolvedSlot80();
+    virtual void unresolvedSlot81();
+    virtual void unresolvedSlot82();
+    virtual void setCopyLinksCount(int);
+    virtual int getCopyLinksCount();
+};
 class KitTemplate
 {
 public:
@@ -535,6 +752,12 @@ public:
     float m_resurrectDamage;
     float m_restoreHP;
 };
+class SeekClosestTargetCompTemplate
+{
+public:
+    float getMaxAngleLock() const;
+    void setMaxAngleLock(float);
+};
 class SimpleTargetCompTemplate
 {
 public:
@@ -549,6 +772,16 @@ public:
 class SingleFireCompTemplate
 {
 public:
+    float getDropWeaponAfterFiringDelay();
+    float getDropWeaponAfterReloadDelay();
+    float getHideWeaponAfterFiringDelay();
+    float getHideWeaponAfterReloadDelay();
+    float getShowWeaponAfterReloadDelay();
+    void setDropWeaponAfterFiringDelay(float);
+    void setDropWeaponAfterReloadDelay(float);
+    void setHideWeaponAfterFiringDelay(float);
+    void setHideWeaponAfterReloadDelay(float);
+    void setShowWeaponAfterReloadDelay(float);
     // unresolved layout: only the named fields have matching read and write offsets.
     unsigned char m_unresolved0[132];
     bool m_busyUntilButtonRelease;
@@ -812,7 +1045,7 @@ public:
     }
     virtual bool isObjectActive() const { return true; }
     virtual void* executeObjectMethod()
-    /* RECON: unverified 33:12550 */ {
+    {
         if (m_argCount == 0)
         {
             m_hasReturnValue = true;
@@ -884,7 +1117,7 @@ public:
     }
     virtual bool isObjectActive() const { return true; }
     virtual void* executeObjectMethod()
-    /* RECON: unverified 33:48347 */ {
+    {
         if (m_argCount == 0)
         {
             m_hasReturnValue = true;
@@ -956,7 +1189,7 @@ public:
     }
     virtual bool isObjectActive() const { return true; }
     virtual void* executeObjectMethod()
-    /* RECON: unverified 33:11166 */ {
+    {
         if (m_argCount == 0)
         {
             m_hasReturnValue = true;
@@ -1841,6 +2074,23 @@ public:
         m_argNeedsConversion[0] = std::string(m_argTypes[0]) == "std::string" ? 0 : -1;
     }
     virtual bool isObjectActive() const { return getActiveTemplate(CID_ItemTemplate) != 0; }
+    virtual void* executeObjectMethod()
+    {
+        if (m_argCount == 0)
+        {
+            m_hasReturnValue = true;
+            m_returnValue = reinterpret_cast<ItemTemplate*>(getActiveTemplate(CID_ItemTemplate))->getItemType();
+            return &m_returnValue;
+        }
+        if (m_argCount == 1)
+        {
+            const int argument = *reinterpret_cast<const int*>(m_args[0]);
+            m_hasReturnValue = false;
+            reinterpret_cast<ItemTemplate*>(getActiveTemplate(CID_ItemTemplate))->setItemType(argument);
+            return 0;
+        }
+        return 0;
+    }
 
     virtual std::string getReturnValueAsString() const
     {
@@ -1951,6 +2201,23 @@ public:
         m_argNeedsConversion[0] = std::string(m_argTypes[0]) == "std::string" ? 0 : -1;
     }
     virtual bool isObjectActive() const { return getActiveTemplate(CID_ItemTemplate) != 0; }
+    virtual void* executeObjectMethod()
+    {
+        if (m_argCount == 0)
+        {
+            m_hasReturnValue = true;
+            m_returnValue = reinterpret_cast<ItemTemplate*>(getActiveTemplate(CID_ItemTemplate))->getTeam();
+            return &m_returnValue;
+        }
+        if (m_argCount == 1)
+        {
+            const int argument = *reinterpret_cast<const int*>(m_args[0]);
+            m_hasReturnValue = false;
+            reinterpret_cast<ItemTemplate*>(getActiveTemplate(CID_ItemTemplate))->setTeam(argument);
+            return 0;
+        }
+        return 0;
+    }
 
     virtual std::string getReturnValueAsString() const
     {
@@ -2006,6 +2273,23 @@ public:
         m_argNeedsConversion[0] = std::string(m_argTypes[0]) == "std::string" ? 0 : -1;
     }
     virtual bool isObjectActive() const { return getActiveTemplate(CID_ItemTemplate) != 0; }
+    virtual void* executeObjectMethod()
+    {
+        if (m_argCount == 0)
+        {
+            m_hasReturnValue = true;
+            m_returnValue = reinterpret_cast<ItemTemplate*>(getActiveTemplate(CID_ItemTemplate))->getTeamChange();
+            return &m_returnValue;
+        }
+        if (m_argCount == 1)
+        {
+            const bool argument = *reinterpret_cast<const bool*>(m_args[0]);
+            m_hasReturnValue = false;
+            reinterpret_cast<ItemTemplate*>(getActiveTemplate(CID_ItemTemplate))->setTeamChange(argument);
+            return 0;
+        }
+        return 0;
+    }
 
     virtual std::string getReturnValueAsString() const
     {
@@ -3857,6 +4141,23 @@ public:
         m_argNeedsConversion[0] = std::string(m_argTypes[0]) == "std::string" ? 0 : -1;
     }
     virtual bool isObjectActive() const { return getActiveTemplateComponent(IID_IWeaponFireCompTemplate, CID_SingleFireCompTemplate) != 0; }
+    virtual void* executeObjectMethod()
+    {
+        if (m_argCount == 0)
+        {
+            m_hasReturnValue = true;
+            m_returnValue = static_cast<SingleFireCompTemplate*>(getActiveTemplateComponent(IID_IWeaponFireCompTemplate, CID_SingleFireCompTemplate))->getHideWeaponAfterFiringDelay();
+            return &m_returnValue;
+        }
+        if (m_argCount == 1)
+        {
+            const float argument = *reinterpret_cast<const float*>(m_args[0]);
+            m_hasReturnValue = false;
+            static_cast<SingleFireCompTemplate*>(getActiveTemplateComponent(IID_IWeaponFireCompTemplate, CID_SingleFireCompTemplate))->setHideWeaponAfterFiringDelay(argument);
+            return 0;
+        }
+        return 0;
+    }
 
     virtual std::string getReturnValueAsString() const
     {
@@ -3912,6 +4213,23 @@ public:
         m_argNeedsConversion[0] = std::string(m_argTypes[0]) == "std::string" ? 0 : -1;
     }
     virtual bool isObjectActive() const { return getActiveTemplateComponent(IID_IWeaponFireCompTemplate, CID_SingleFireCompTemplate) != 0; }
+    virtual void* executeObjectMethod()
+    {
+        if (m_argCount == 0)
+        {
+            m_hasReturnValue = true;
+            m_returnValue = static_cast<SingleFireCompTemplate*>(getActiveTemplateComponent(IID_IWeaponFireCompTemplate, CID_SingleFireCompTemplate))->getDropWeaponAfterFiringDelay();
+            return &m_returnValue;
+        }
+        if (m_argCount == 1)
+        {
+            const float argument = *reinterpret_cast<const float*>(m_args[0]);
+            m_hasReturnValue = false;
+            static_cast<SingleFireCompTemplate*>(getActiveTemplateComponent(IID_IWeaponFireCompTemplate, CID_SingleFireCompTemplate))->setDropWeaponAfterFiringDelay(argument);
+            return 0;
+        }
+        return 0;
+    }
 
     virtual std::string getReturnValueAsString() const
     {
@@ -3967,6 +4285,23 @@ public:
         m_argNeedsConversion[0] = std::string(m_argTypes[0]) == "std::string" ? 0 : -1;
     }
     virtual bool isObjectActive() const { return getActiveTemplateComponent(IID_IWeaponFireCompTemplate, CID_SingleFireCompTemplate) != 0; }
+    virtual void* executeObjectMethod()
+    {
+        if (m_argCount == 0)
+        {
+            m_hasReturnValue = true;
+            m_returnValue = static_cast<SingleFireCompTemplate*>(getActiveTemplateComponent(IID_IWeaponFireCompTemplate, CID_SingleFireCompTemplate))->getShowWeaponAfterReloadDelay();
+            return &m_returnValue;
+        }
+        if (m_argCount == 1)
+        {
+            const float argument = *reinterpret_cast<const float*>(m_args[0]);
+            m_hasReturnValue = false;
+            static_cast<SingleFireCompTemplate*>(getActiveTemplateComponent(IID_IWeaponFireCompTemplate, CID_SingleFireCompTemplate))->setShowWeaponAfterReloadDelay(argument);
+            return 0;
+        }
+        return 0;
+    }
 
     virtual std::string getReturnValueAsString() const
     {
@@ -4022,6 +4357,23 @@ public:
         m_argNeedsConversion[0] = std::string(m_argTypes[0]) == "std::string" ? 0 : -1;
     }
     virtual bool isObjectActive() const { return getActiveTemplateComponent(IID_IWeaponFireCompTemplate, CID_SingleFireCompTemplate) != 0; }
+    virtual void* executeObjectMethod()
+    {
+        if (m_argCount == 0)
+        {
+            m_hasReturnValue = true;
+            m_returnValue = static_cast<SingleFireCompTemplate*>(getActiveTemplateComponent(IID_IWeaponFireCompTemplate, CID_SingleFireCompTemplate))->getDropWeaponAfterReloadDelay();
+            return &m_returnValue;
+        }
+        if (m_argCount == 1)
+        {
+            const float argument = *reinterpret_cast<const float*>(m_args[0]);
+            m_hasReturnValue = false;
+            static_cast<SingleFireCompTemplate*>(getActiveTemplateComponent(IID_IWeaponFireCompTemplate, CID_SingleFireCompTemplate))->setDropWeaponAfterReloadDelay(argument);
+            return 0;
+        }
+        return 0;
+    }
 
     virtual std::string getReturnValueAsString() const
     {
@@ -4077,6 +4429,23 @@ public:
         m_argNeedsConversion[0] = std::string(m_argTypes[0]) == "std::string" ? 0 : -1;
     }
     virtual bool isObjectActive() const { return getActiveTemplateComponent(IID_IWeaponFireCompTemplate, CID_SingleFireCompTemplate) != 0; }
+    virtual void* executeObjectMethod()
+    {
+        if (m_argCount == 0)
+        {
+            m_hasReturnValue = true;
+            m_returnValue = static_cast<SingleFireCompTemplate*>(getActiveTemplateComponent(IID_IWeaponFireCompTemplate, CID_SingleFireCompTemplate))->getHideWeaponAfterReloadDelay();
+            return &m_returnValue;
+        }
+        if (m_argCount == 1)
+        {
+            const float argument = *reinterpret_cast<const float*>(m_args[0]);
+            m_hasReturnValue = false;
+            static_cast<SingleFireCompTemplate*>(getActiveTemplateComponent(IID_IWeaponFireCompTemplate, CID_SingleFireCompTemplate))->setHideWeaponAfterReloadDelay(argument);
+            return 0;
+        }
+        return 0;
+    }
 
     virtual std::string getReturnValueAsString() const
     {
@@ -9335,6 +9704,23 @@ public:
         m_argNeedsConversion[0] = std::string(m_argTypes[0]) == "std::string" ? 0 : -1;
     }
     virtual bool isObjectActive() const { return getActiveTemplateComponent(IID_IWeaponAnimationCompTemplate, CID_DefaultAnimationCompTemplate) != 0; }
+    virtual void* executeObjectMethod()
+    {
+        if (m_argCount == 0)
+        {
+            m_hasReturnValue = true;
+            m_returnValue = static_cast<DefaultAnimationCompTemplate*>(getActiveTemplateComponent(IID_IWeaponAnimationCompTemplate, CID_DefaultAnimationCompTemplate))->getShiftDelay();
+            return &m_returnValue;
+        }
+        if (m_argCount == 1)
+        {
+            const float argument = *reinterpret_cast<const float*>(m_args[0]);
+            m_hasReturnValue = false;
+            static_cast<DefaultAnimationCompTemplate*>(getActiveTemplateComponent(IID_IWeaponAnimationCompTemplate, CID_DefaultAnimationCompTemplate))->setShiftDelay(argument);
+            return 0;
+        }
+        return 0;
+    }
 
     virtual std::string getReturnValueAsString() const
     {
@@ -17008,6 +17394,23 @@ public:
         m_argNeedsConversion[0] = std::string(m_argTypes[0]) == "std::string" ? 0 : -1;
     }
     virtual bool isObjectActive() const { return getActiveTemplateComponent(IID_IProjectileSeekCompTemplate, CID_SeekClosestTargetCompTemplate) != 0; }
+    virtual void* executeObjectMethod()
+    {
+        if (m_argCount == 0)
+        {
+            m_hasReturnValue = true;
+            m_returnValue = static_cast<SeekClosestTargetCompTemplate*>(getActiveTemplateComponent(IID_IProjectileSeekCompTemplate, CID_SeekClosestTargetCompTemplate))->getMaxAngleLock();
+            return &m_returnValue;
+        }
+        if (m_argCount == 1)
+        {
+            const float argument = *reinterpret_cast<const float*>(m_args[0]);
+            m_hasReturnValue = false;
+            static_cast<SeekClosestTargetCompTemplate*>(getActiveTemplateComponent(IID_IProjectileSeekCompTemplate, CID_SeekClosestTargetCompTemplate))->setMaxAngleLock(argument);
+            return 0;
+        }
+        return 0;
+    }
 
     virtual std::string getReturnValueAsString() const
     {
@@ -18808,6 +19211,23 @@ public:
         m_argNeedsConversion[0] = std::string(m_argTypes[0]) == "std::string" ? 0 : -1;
     }
     virtual bool isObjectActive() const { return getActiveTemplate(CID_KitPartTemplate) != 0; }
+    virtual void* executeObjectMethod()
+    {
+        if (m_argCount == 0)
+        {
+            m_hasReturnValue = true;
+            m_returnValue = reinterpret_cast<KitPartTemplate*>(getActiveTemplate(CID_KitPartTemplate))->getCopyLinksCount();
+            return &m_returnValue;
+        }
+        if (m_argCount == 1)
+        {
+            const int argument = *reinterpret_cast<const int*>(m_args[0]);
+            m_hasReturnValue = false;
+            reinterpret_cast<KitPartTemplate*>(getActiveTemplate(CID_KitPartTemplate))->setCopyLinksCount(argument);
+            return 0;
+        }
+        return 0;
+    }
 
     virtual std::string getReturnValueAsString() const
     /* RECON: different 33:19769 */ {
@@ -20942,6 +21362,23 @@ public:
         m_argNeedsConversion[0] = std::string(m_argTypes[0]) == "std::string" ? 0 : -1;
     }
     virtual bool isObjectActive() const { return getActiveTemplate(CID_AreaObjectTemplate) != 0; }
+    virtual void* executeObjectMethod()
+    {
+        if (m_argCount == 0)
+        {
+            m_hasReturnValue = true;
+            m_returnValue = reinterpret_cast<AreaObjectTemplate*>(getActiveTemplate(CID_AreaObjectTemplate))->getTriggerRadius();
+            return &m_returnValue;
+        }
+        if (m_argCount == 1)
+        {
+            const float argument = *reinterpret_cast<const float*>(m_args[0]);
+            m_hasReturnValue = false;
+            reinterpret_cast<AreaObjectTemplate*>(getActiveTemplate(CID_AreaObjectTemplate))->setTriggerRadius(argument);
+            return 0;
+        }
+        return 0;
+    }
 
     virtual std::string getReturnValueAsString() const
     /* RECON: different 33:50047 */ {
@@ -29711,7 +30148,7 @@ bool GameLogicObjTemplBFModule::close()
 /* RECON: missing 33:10935 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass450::getObjectRange */
 /* RECON: missing 33:10960 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass269::getObjectRange */
 /* RECON: missing 33:11015 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass292::getReturnValueAsString */
-/* RECON: missing 33:11043 dice::hfe::world::ClassFactory */
+/* RECON: missing 33:11043 dice::hfe::world::ClassFactory::create */
 /* RECON: missing 33:11047 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass381::executeObjectMethod */
 /* RECON: missing 33:11094 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass293::isObjectActive */
 /* RECON: missing 33:11112 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass926::getObjectRangeAsString */
@@ -29785,7 +30222,7 @@ bool GameLogicObjTemplBFModule::close()
 /* RECON: missing 33:13555 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass1039::~ConsoleClass1039 */
 /* RECON: missing 33:13573 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass563::executeObjectMethod */
 /* RECON: missing 33:13622 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass1046::~ConsoleClass1046 */
-/* RECON: missing 33:13643 dice::hfe::world::ClassFactory */
+/* RECON: missing 33:13643 dice::hfe::world::ClassFactory::create */
 /* RECON: missing 33:13654 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass395::~ConsoleClass395 */
 /* RECON: missing 33:13660 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass265::executeObjectMethod */
 /* RECON: missing 33:13683 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass1109::executeObjectMethod */
@@ -29872,7 +30309,7 @@ bool GameLogicObjTemplBFModule::close()
 /* RECON: missing 33:17541 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass715::setArgFromString */
 /* RECON: missing 33:17560 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass598::executeObjectMethod */
 /* RECON: missing 33:17570 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass1332::executeObjectMethod */
-/* RECON: missing 33:17620 dice::hfe::world::ClassFactory */
+/* RECON: missing 33:17620 dice::hfe::world::ClassFactory::create */
 /* RECON: missing 33:17670 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass602::getObjectRangeAsString */
 /* RECON: missing 33:17697 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass417::getObjectRange */
 /* RECON: missing 33:17712 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass1261::isObjectActive */
@@ -29940,7 +30377,7 @@ bool GameLogicObjTemplBFModule::close()
 /* RECON: missing 33:19804 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass265::checkObjectRange */
 /* RECON: missing 33:19817 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass1171::getObjectRangeAsString */
 /* RECON: missing 33:19839 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass292::objectHasRange */
-/* RECON: missing 33:19863 dice::hfe::world::ClassFactory */
+/* RECON: missing 33:19863 dice::hfe::world::ClassFactory::create */
 /* RECON: missing 33:19947 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass1268::checkObjectRange */
 /* RECON: missing 33:19953 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass276::executeObjectMethod */
 /* RECON: missing 33:19964 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass271::setArgFromString */
@@ -29958,7 +30395,7 @@ bool GameLogicObjTemplBFModule::close()
 /* RECON: missing 33:20551 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass1021::checkObjectRange */
 /* RECON: missing 33:20662 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass242::executeObjectMethod */
 /* RECON: missing 33:20664 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass1232::getReturnValueAsString */
-/* RECON: missing 33:20702 _ZSt24__uninitialized_copy_auxIN9__gnu_cxx17__normal_iteratorIPN4dice3hfe5world15VehicleCategoryESt6vectorIS5_SaIS5_EEEESA_ET0_T_SC_SB_12__false_type */
+/* RECON: missing 33:20702 std::__uninitialized_copy_aux */
 /* RECON: missing 33:20802 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass266::getObjectRange */
 /* RECON: missing 33:20811 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass604::executeObjectMethod */
 /* RECON: missing 33:20819 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass952::setArgFromString */
@@ -29976,7 +30413,7 @@ bool GameLogicObjTemplBFModule::close()
 /* RECON: missing 33:21325 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass1264::executeObjectMethod */
 /* RECON: missing 33:21330 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass481::executeObjectMethod */
 /* RECON: missing 33:21385 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass1213::getReturnValueAsString */
-/* RECON: missing 33:21388 dice::hfe::world::ClassFactory */
+/* RECON: missing 33:21388 dice::hfe::world::ClassFactory::create */
 /* RECON: missing 33:21424 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass1065::getObjectRangeAsString */
 /* RECON: missing 33:21499 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass621::executeObjectMethod */
 /* RECON: missing 33:21551 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass582::getObjectRangeAsString */
@@ -30007,7 +30444,7 @@ bool GameLogicObjTemplBFModule::close()
 /* RECON: missing 33:22451 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass616::executeObjectMethod */
 /* RECON: missing 33:22480 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass945::executeObjectMethod */
 /* RECON: missing 33:22502 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass1052::getReturnValueAsString */
-/* RECON: missing 33:22567 dice::hfe::world::ClassFactory */
+/* RECON: missing 33:22567 dice::hfe::world::ClassFactory::create */
 /* RECON: missing 33:22700 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass450::checkObjectRange */
 /* RECON: missing 33:22702 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass1268::objectHasRange */
 /* RECON: missing 33:22722 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass596::executeObjectMethod */
@@ -30023,7 +30460,7 @@ bool GameLogicObjTemplBFModule::close()
 /* RECON: missing 33:23314 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass315::getObjectRangeAsString */
 /* RECON: missing 33:23375 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass975::checkObjectRange */
 /* RECON: missing 33:23390 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass1236::executeObjectMethod */
-/* RECON: missing 33:23404 dice::hfe::world::ClassFactory */
+/* RECON: missing 33:23404 dice::hfe::world::ClassFactory::create */
 /* RECON: missing 33:23423 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass926::~ConsoleClass926 */
 /* RECON: missing 33:23440 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass969::~ConsoleClass969 */
 /* RECON: missing 33:23457 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass505::~ConsoleClass505 */
@@ -30046,7 +30483,7 @@ bool GameLogicObjTemplBFModule::close()
 /* RECON: missing 33:23836 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass1021::objectHasRange */
 /* RECON: missing 33:23869 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass1246::executeObjectMethod */
 /* RECON: missing 33:23917 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass1026::~ConsoleClass1026 */
-/* RECON: missing 33:23941 dice::hfe::world::ClassFactory */
+/* RECON: missing 33:23941 dice::hfe::world::ClassFactory::create */
 /* RECON: missing 33:23977 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass1232::~ConsoleClass1232 */
 /* RECON: missing 33:24056 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass934::setArgFromString */
 /* RECON: missing 33:24126 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass357::getReturnValueAsString */
@@ -30068,8 +30505,8 @@ bool GameLogicObjTemplBFModule::close()
 /* RECON: missing 33:24687 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass1173::~ConsoleClass1173 */
 /* RECON: missing 33:24758 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass1277::~ConsoleClass1277 */
 /* RECON: missing 33:24770 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass356::getReturnValueAsString */
-/* RECON: missing 33:24783 dice::hfe::world::ClassFactory */
-/* RECON: missing 33:24786 dice::hfe::world::ClassFactory */
+/* RECON: missing 33:24783 dice::hfe::world::ClassFactory::create */
+/* RECON: missing 33:24786 dice::hfe::world::ClassFactory::create */
 /* RECON: missing 33:24804 dice::hfe::world::GameLogicObjTemplBFModule::getRef */
 /* RECON: missing 33:24830 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass1055::isObjectActive */
 /* RECON: missing 33:24839 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass487::executeObjectMethod */
@@ -30080,8 +30517,8 @@ bool GameLogicObjTemplBFModule::close()
 /* RECON: missing 33:24905 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass952::getObjectRangeAsString */
 /* RECON: missing 33:24913 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass241::~ConsoleClass241 */
 /* RECON: missing 33:24985 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass1065::~ConsoleClass1065 */
-/* RECON: missing 33:25006 dice::hfe::world::ClassFactory */
-/* RECON: missing 33:25026 dice::hfe::world::ClassFactory */
+/* RECON: missing 33:25006 dice::hfe::world::ClassFactory::create */
+/* RECON: missing 33:25026 dice::hfe::world::ClassFactory::create */
 /* RECON: missing 33:25041 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass381::getObjectRangeAsString */
 /* RECON: missing 33:25045 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass1265::executeObjectMethod */
 /* RECON: missing 33:25051 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass298::checkObjectRange */
@@ -30098,7 +30535,7 @@ bool GameLogicObjTemplBFModule::close()
 /* RECON: missing 33:25315 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass1304::~ConsoleClass1304 */
 /* RECON: missing 33:25335 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass1232::~ConsoleClass1232 */
 /* RECON: missing 33:25365 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass529::getObjectRange */
-/* RECON: missing 33:25375 dice::hfe::world::ClassFactory */
+/* RECON: missing 33:25375 dice::hfe::world::ClassFactory::create */
 /* RECON: missing 33:25397 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass525::isObjectActive */
 /* RECON: missing 33:25417 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass968::objectHasRange */
 /* RECON: missing 33:25433 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass293::getReturnValueAsString */
@@ -30121,9 +30558,9 @@ bool GameLogicObjTemplBFModule::close()
 /* RECON: missing 33:25898 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass976::getObjectRange */
 /* RECON: missing 33:25931 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass239::getObjectRangeAsString */
 /* RECON: missing 33:25941 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass1293::getReturnValueAsString */
-/* RECON: missing 33:25982 dice::hfe::world::ClassFactory */
+/* RECON: missing 33:25982 dice::hfe::world::ClassFactory::create */
 /* RECON: missing 33:26107 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass1016::checkObjectRange */
-/* RECON: missing 33:26108 dice::hfe::world::ClassFactory */
+/* RECON: missing 33:26108 dice::hfe::world::ClassFactory::create */
 /* RECON: missing 33:26112 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass524::getReturnValueAsString */
 /* RECON: missing 33:26199 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass428::executeObjectMethod */
 /* RECON: missing 33:26200 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass1039::objectHasRange */
@@ -30181,7 +30618,7 @@ bool GameLogicObjTemplBFModule::close()
 /* RECON: missing 33:27980 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass1164::~ConsoleClass1164 */
 /* RECON: missing 33:27997 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass1104::executeObjectMethod */
 /* RECON: missing 33:28016 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass1263::executeObjectMethod */
-/* RECON: missing 33:28055 dice::hfe::world::ClassFactory */
+/* RECON: missing 33:28055 dice::hfe::world::ClassFactory::create */
 /* RECON: missing 33:28069 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass243::setArgFromString */
 /* RECON: missing 33:28162 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass270::executeObjectMethod */
 /* RECON: missing 33:28225 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass1307::getObjectRange */
@@ -30213,7 +30650,6 @@ bool GameLogicObjTemplBFModule::close()
 /* RECON: missing 33:28962 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass1164::getObjectRange */
 /* RECON: missing 33:28970 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass490::checkObjectRange */
 /* RECON: missing 33:28984 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass1028::executeObjectMethod */
-/* RECON: missing 33:29011 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass372::executeObjectMethod */
 /* RECON: missing 33:29077 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass657::setArgFromString */
 /* RECON: missing 33:29127 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass666::getObjectRange */
 /* RECON: missing 33:29160 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass339::~ConsoleClass339 */
@@ -30233,7 +30669,6 @@ bool GameLogicObjTemplBFModule::close()
 /* RECON: missing 33:29577 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass1099::executeObjectMethod */
 /* RECON: missing 33:29586 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass505::~ConsoleClass505 */
 /* RECON: missing 33:29629 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass1213::setArgFromString */
-/* RECON: missing 33:29652 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass308::executeObjectMethod */
 /* RECON: missing 33:29669 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass1018::getObjectRangeAsString */
 /* RECON: missing 33:29670 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass616::isObjectActive */
 /* RECON: missing 33:29725 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass354::executeObjectMethod */
@@ -30254,8 +30689,8 @@ bool GameLogicObjTemplBFModule::close()
 /* RECON: missing 33:29891 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass243::getObjectRangeAsString */
 /* RECON: missing 33:29936 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass976::getReturnValueAsString */
 /* RECON: missing 33:29939 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass1040::executeObjectMethod */
-/* RECON: missing 33:29951 dice::hfe::world::ClassFactory */
-/* RECON: missing 33:29986 dice::hfe::world::ClassFactory */
+/* RECON: missing 33:29951 dice::hfe::world::ClassFactory::create */
+/* RECON: missing 33:29986 dice::hfe::world::ClassFactory::create */
 /* RECON: missing 33:29994 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass702::~ConsoleClass702 */
 /* RECON: missing 33:29997 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass274::checkObjectRange */
 /* RECON: missing 33:30017 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass526::getReturnValueAsString */
@@ -30276,7 +30711,7 @@ bool GameLogicObjTemplBFModule::close()
 /* RECON: missing 33:30342 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass934::objectHasRange */
 /* RECON: missing 33:30366 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass525::checkObjectRange */
 /* RECON: missing 33:30476 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass998::isObjectActive */
-/* RECON: missing 33:30479 dice::hfe::world::ClassFactory */
+/* RECON: missing 33:30479 dice::hfe::world::ClassFactory::create */
 /* RECON: missing 33:30515 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass657::executeObjectMethod */
 /* RECON: missing 33:30533 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass361::setArgFromString */
 /* RECON: missing 33:30534 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass711::setArgFromString */
@@ -30296,15 +30731,15 @@ bool GameLogicObjTemplBFModule::close()
 /* RECON: missing 33:30967 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass417::~ConsoleClass417 */
 /* RECON: missing 33:30968 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass323::objectHasRange */
 /* RECON: missing 33:31009 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass357::checkObjectRange */
-/* RECON: missing 33:31036 dice::hfe::world::ClassFactory */
+/* RECON: missing 33:31036 dice::hfe::world::ClassFactory::create */
 /* RECON: missing 33:31038 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass711::isObjectActive */
 /* RECON: missing 33:31113 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass329::executeObjectMethod */
 /* RECON: missing 33:31149 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass450::objectHasRange */
-/* RECON: missing 33:31218 dice::hfe::world::ClassFactory */
+/* RECON: missing 33:31218 dice::hfe::world::ClassFactory::create */
 /* RECON: missing 33:31286 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass1250::getObjectRange */
 /* RECON: missing 33:31297 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass1213::getObjectRange */
 /* RECON: missing 33:31313 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass525::objectHasRange */
-/* RECON: missing 33:31328 dice::hfe::world::ClassFactory */
+/* RECON: missing 33:31328 dice::hfe::world::ClassFactory::create */
 /* RECON: missing 33:31348 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass1007::~ConsoleClass1007 */
 /* RECON: missing 33:31393 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass1213::checkObjectRange */
 /* RECON: missing 33:31418 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass1057::getReturnValueAsString */
@@ -30327,7 +30762,7 @@ bool GameLogicObjTemplBFModule::close()
 /* RECON: missing 33:32120 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass922::executeObjectMethod */
 /* RECON: missing 33:32146 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass380::executeObjectMethod */
 /* RECON: missing 33:32168 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass934::getObjectRange */
-/* RECON: missing 33:32172 dice::hfe::world::ClassFactory */
+/* RECON: missing 33:32172 dice::hfe::world::ClassFactory::create */
 /* RECON: missing 33:32263 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass1287::checkObjectRange */
 /* RECON: missing 33:32297 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass490::~ConsoleClass490 */
 /* RECON: missing 33:32314 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass338::executeObjectMethod */
@@ -30352,7 +30787,7 @@ bool GameLogicObjTemplBFModule::close()
 /* RECON: missing 33:33040 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass1268::isObjectActive */
 /* RECON: missing 33:33045 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass361::getReturnValueAsString */
 /* RECON: missing 33:33090 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass1250::executeObjectMethod */
-/* RECON: missing 33:33167 dice::hfe::world::ClassFactory */
+/* RECON: missing 33:33167 dice::hfe::world::ClassFactory::create */
 /* RECON: missing 33:33216 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass997::executeObjectMethod */
 /* RECON: missing 33:33223 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass934::~ConsoleClass934 */
 /* RECON: missing 33:33230 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass1307::getReturnValueAsString */
@@ -30361,7 +30796,7 @@ bool GameLogicObjTemplBFModule::close()
 /* RECON: missing 33:33298 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass436::checkObjectRange */
 /* RECON: missing 33:33374 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass969::executeObjectMethod */
 /* RECON: missing 33:33400 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass663::getObjectRangeAsString */
-/* RECON: missing 33:33439 dice::hfe::world::ClassFactory */
+/* RECON: missing 33:33439 dice::hfe::world::ClassFactory::create */
 /* RECON: missing 33:33486 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass715::getObjectRange */
 /* RECON: missing 33:33492 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass324::executeObjectMethod */
 /* RECON: missing 33:33495 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass417::executeObjectMethod */
@@ -30396,10 +30831,10 @@ bool GameLogicObjTemplBFModule::close()
 /* RECON: missing 33:34694 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass920::getReturnValueAsString */
 /* RECON: missing 33:34807 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass1021::getObjectRangeAsString */
 /* RECON: missing 33:34833 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass324::checkObjectRange */
-/* RECON: missing 33:34845 dice::hfe::world::ClassFactory */
-/* RECON: missing 33:34863 dice::hfe::world::ClassFactory */
+/* RECON: missing 33:34845 dice::hfe::world::ClassFactory::create */
+/* RECON: missing 33:34863 dice::hfe::world::ClassFactory::create */
 /* RECON: missing 33:34870 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass298::getObjectRangeAsString */
-/* RECON: missing 33:34884 dice::hfe::world::ClassFactory */
+/* RECON: missing 33:34884 dice::hfe::world::ClassFactory::create */
 /* RECON: missing 33:34912 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass266::getObjectRangeAsString */
 /* RECON: missing 33:34954 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass1287::getObjectRangeAsString */
 /* RECON: missing 33:34967 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass1060::getObjectRange */
@@ -30407,7 +30842,6 @@ bool GameLogicObjTemplBFModule::close()
 /* RECON: missing 33:35076 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass976::checkObjectRange */
 /* RECON: missing 33:35082 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass919::getObjectRange */
 /* RECON: missing 33:35142 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass595::executeObjectMethod */
-/* RECON: missing 33:35143 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass373::executeObjectMethod */
 /* RECON: missing 33:35147 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass904::objectHasRange */
 /* RECON: missing 33:35168 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass715::objectHasRange */
 /* RECON: missing 33:35245 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass1059::getReturnValueAsString */
@@ -30432,7 +30866,6 @@ bool GameLogicObjTemplBFModule::close()
 /* RECON: missing 33:35839 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass1307::~ConsoleClass1307 */
 /* RECON: missing 33:35903 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass358::~ConsoleClass358 */
 /* RECON: missing 33:35916 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass1077::getObjectRangeAsString */
-/* RECON: missing 33:35943 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass371::executeObjectMethod */
 /* RECON: missing 33:35965 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass381::getReturnValueAsString */
 /* RECON: missing 33:36000 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass909::executeObjectMethod */
 /* RECON: missing 33:36019 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass1288::checkObjectRange */
@@ -30483,7 +30916,7 @@ bool GameLogicObjTemplBFModule::close()
 /* RECON: missing 33:37657 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass945::~ConsoleClass945 */
 /* RECON: missing 33:37678 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass382::getObjectRangeAsString */
 /* RECON: missing 33:37723 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass395::getObjectRange */
-/* RECON: missing 33:37833 _ZNSt6vectorIN4dice3hfe5world15VehicleCategoryESaIS3_EE13_M_insert_auxEN9__gnu_cxx17__normal_iteratorIPS3_S5_EERKS3_ */
+/* RECON: missing 33:37833 std::vector::_M_insert_aux */
 /* RECON: missing 33:37955 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass1055::setArgFromString */
 /* RECON: missing 33:37960 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass956::setArgFromString */
 /* RECON: missing 33:37967 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass1277::checkObjectRange */
@@ -30500,7 +30933,6 @@ bool GameLogicObjTemplBFModule::close()
 /* RECON: missing 33:38367 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass1267::checkObjectRange */
 /* RECON: missing 33:38412 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass1250::getObjectRangeAsString */
 /* RECON: missing 33:38434 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass271::executeObjectMethod */
-/* RECON: missing 33:38520 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass310::executeObjectMethod */
 /* RECON: missing 33:38522 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass488::~ConsoleClass488 */
 /* RECON: missing 33:38549 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass1021::~ConsoleClass1021 */
 /* RECON: missing 33:38606 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass299::isObjectActive */
@@ -30512,7 +30944,7 @@ bool GameLogicObjTemplBFModule::close()
 /* RECON: missing 33:38938 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass1018::setArgFromString */
 /* RECON: missing 33:39072 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass977::objectHasRange */
 /* RECON: missing 33:39091 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass1046::getObjectRangeAsString */
-/* RECON: missing 33:39114 dice::hfe::world::ClassFactory */
+/* RECON: missing 33:39114 dice::hfe::world::ClassFactory::create */
 /* RECON: missing 33:39128 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass1213::~ConsoleClass1213 */
 /* RECON: missing 33:39157 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass1304::isObjectActive */
 /* RECON: missing 33:39188 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass449::~ConsoleClass449 */
@@ -30521,9 +30953,9 @@ bool GameLogicObjTemplBFModule::close()
 /* RECON: missing 33:39293 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass362::getObjectRange */
 /* RECON: missing 33:39302 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass1065::checkObjectRange */
 /* RECON: missing 33:39319 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass969::isObjectActive */
-/* RECON: missing 33:39334 dice::hfe::world::ClassFactory */
+/* RECON: missing 33:39334 dice::hfe::world::ClassFactory::create */
 /* RECON: missing 33:39383 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass1035::getObjectRange */
-/* RECON: missing 33:39386 dice::hfe::world::ClassFactory */
+/* RECON: missing 33:39386 dice::hfe::world::ClassFactory::create */
 /* RECON: missing 33:39439 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass1207::executeObjectMethod */
 /* RECON: missing 33:39472 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass239::objectHasRange */
 /* RECON: missing 33:39503 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass363::executeObjectMethod */
@@ -30561,7 +30993,7 @@ bool GameLogicObjTemplBFModule::close()
 /* RECON: missing 33:40719 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass710::isObjectActive */
 /* RECON: missing 33:40870 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass449::~ConsoleClass449 */
 /* RECON: missing 33:40873 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass265::isObjectActive */
-/* RECON: missing 33:40911 dice::hfe::world::ClassFactory */
+/* RECON: missing 33:40911 dice::hfe::world::ClassFactory::create */
 /* RECON: missing 33:40970 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass1016::setArgFromString */
 /* RECON: missing 33:40977 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass1225::executeObjectMethod */
 /* RECON: missing 33:40981 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass1052::checkObjectRange */
@@ -30570,11 +31002,11 @@ bool GameLogicObjTemplBFModule::close()
 /* RECON: missing 33:41186 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass1242::executeObjectMethod */
 /* RECON: missing 33:41202 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass657::getReturnValueAsString */
 /* RECON: missing 33:41232 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass240::getObjectRange */
-/* RECON: missing 33:41276 dice::hfe::world::ClassFactory */
+/* RECON: missing 33:41276 dice::hfe::world::ClassFactory::create */
 /* RECON: missing 33:41338 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass913::getObjectRangeAsString */
 /* RECON: missing 33:41438 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass582::setArgFromString */
 /* RECON: missing 33:41456 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass431::executeObjectMethod */
-/* RECON: missing 33:41457 dice::hfe::world::ClassFactory */
+/* RECON: missing 33:41457 dice::hfe::world::ClassFactory::create */
 /* RECON: missing 33:41530 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass903::~ConsoleClass903 */
 /* RECON: missing 33:41555 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass240::isObjectActive */
 /* RECON: missing 33:41607 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass582::executeObjectMethod */
@@ -30591,10 +31023,9 @@ bool GameLogicObjTemplBFModule::close()
 /* RECON: missing 33:42118 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass241::isObjectActive */
 /* RECON: missing 33:42136 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass380::~ConsoleClass380 */
 /* RECON: missing 33:42147 dice::hfe::world::DropVehicleTemplate::~DropVehicleTemplate */
-/* RECON: missing 33:42182 dice::hfe::world::ClassFactory */
+/* RECON: missing 33:42182 dice::hfe::world::ClassFactory::create */
 /* RECON: missing 33:42323 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass1086::executeObjectMethod */
 /* RECON: missing 33:42328 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass715::getObjectRangeAsString */
-/* RECON: missing 33:42339 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass946::executeObjectMethod */
 /* RECON: missing 33:42345 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass564::getObjectRange */
 /* RECON: missing 33:42454 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass502::executeObjectMethod */
 /* RECON: missing 33:42461 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass380::getReturnValueAsString */
@@ -30631,7 +31062,7 @@ bool GameLogicObjTemplBFModule::close()
 /* RECON: missing 33:43770 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass1052::~ConsoleClass1052 */
 /* RECON: missing 33:43806 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass936::executeObjectMethod */
 /* RECON: missing 33:43815 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass952::~ConsoleClass952 */
-/* RECON: missing 33:43827 dice::hfe::world::ClassFactory */
+/* RECON: missing 33:43827 dice::hfe::world::ClassFactory::create */
 /* RECON: missing 33:43926 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass240::getObjectRangeAsString */
 /* RECON: missing 33:43944 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass1095::getObjectRangeAsString */
 /* RECON: missing 33:43948 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass564::executeObjectMethod */
@@ -30639,7 +31070,7 @@ bool GameLogicObjTemplBFModule::close()
 /* RECON: missing 33:44012 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass1288::getObjectRangeAsString */
 /* RECON: missing 33:44031 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass973::executeObjectMethod */
 /* RECON: missing 33:44032 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass1171::isObjectActive */
-/* RECON: missing 33:44048 dice::hfe::world::ClassFactory */
+/* RECON: missing 33:44048 dice::hfe::world::ClassFactory::create */
 /* RECON: missing 33:44056 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass266::~ConsoleClass266 */
 /* RECON: missing 33:44159 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass602::setArgFromString */
 /* RECON: missing 33:44232 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass239::setArgFromString */
@@ -30649,8 +31080,8 @@ bool GameLogicObjTemplBFModule::close()
 /* RECON: missing 33:44322 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass270::setArgFromString */
 /* RECON: missing 33:44379 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass381::getObjectRange */
 /* RECON: missing 33:44397 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass540::getReturnValueAsString */
-/* RECON: missing 33:44409 dice::hfe::world::ClassFactory */
-/* RECON: missing 33:44486 dice::hfe::world::ClassFactory */
+/* RECON: missing 33:44409 dice::hfe::world::ClassFactory::create */
+/* RECON: missing 33:44486 dice::hfe::world::ClassFactory::create */
 /* RECON: missing 33:44513 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass1040::checkObjectRange */
 /* RECON: missing 33:44537 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass1053::getReturnValueAsString */
 /* RECON: missing 33:44551 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass525::setArgFromString */
@@ -30667,7 +31098,7 @@ bool GameLogicObjTemplBFModule::close()
 /* RECON: missing 33:44946 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass1267::objectHasRange */
 /* RECON: missing 33:44954 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass243::checkObjectRange */
 /* RECON: missing 33:45033 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass478::checkObjectRange */
-/* RECON: missing 33:45052 dice::hfe::world::ClassFactory */
+/* RECON: missing 33:45052 dice::hfe::world::ClassFactory::create */
 /* RECON: missing 33:45080 dice::hfe::world::DropVehicleTemplate::queryImplementation */
 /* RECON: missing 33:45083 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass266::isObjectActive */
 /* RECON: missing 33:45109 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass241::getReturnValueAsString */
@@ -30714,8 +31145,8 @@ bool GameLogicObjTemplBFModule::close()
 /* RECON: missing 33:47163 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass488::getObjectRangeAsString */
 /* RECON: missing 33:47172 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass663::~ConsoleClass663 */
 /* RECON: missing 33:47173 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass293::~ConsoleClass293 */
-/* RECON: missing 33:47178 dice::hfe::world::ClassFactory */
-/* RECON: missing 33:47256 dice::hfe::world::ClassFactory */
+/* RECON: missing 33:47178 dice::hfe::world::ClassFactory::create */
+/* RECON: missing 33:47256 dice::hfe::world::ClassFactory::create */
 /* RECON: missing 33:47272 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass909::~ConsoleClass909 */
 /* RECON: missing 33:47294 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass969::getObjectRangeAsString */
 /* RECON: missing 33:47313 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass1277::getObjectRangeAsString */
@@ -30723,7 +31154,6 @@ bool GameLogicObjTemplBFModule::close()
 /* RECON: missing 33:47377 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass382::checkObjectRange */
 /* RECON: missing 33:47390 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass474::checkObjectRange */
 /* RECON: missing 33:47413 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass710::~ConsoleClass710 */
-/* RECON: missing 33:47419 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass1008::executeObjectMethod */
 /* RECON: missing 33:47434 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass324::getObjectRangeAsString */
 /* RECON: missing 33:47559 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass501::isObjectActive */
 /* RECON: missing 33:47638 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass356::~ConsoleClass356 */
@@ -30732,7 +31162,7 @@ bool GameLogicObjTemplBFModule::close()
 /* RECON: missing 33:47955 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass293::executeObjectMethod */
 /* RECON: missing 33:47956 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass663::executeObjectMethod */
 /* RECON: missing 33:48047 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass593::executeObjectMethod */
-/* RECON: missing 33:48116 _ZSt24__uninitialized_copy_auxIN9__gnu_cxx17__normal_iteratorIPN4dice3hfe5world8FireRateESt6vectorIS5_SaIS5_EEEESA_ET0_T_SC_SB_12__false_type */
+/* RECON: missing 33:48116 std::__uninitialized_copy_aux */
 /* RECON: missing 33:48150 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass1213::~ConsoleClass1213 */
 /* RECON: missing 33:48165 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass1193::getObjectRangeAsString */
 /* RECON: missing 33:48194 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass1304::~ConsoleClass1304 */
@@ -30751,7 +31181,7 @@ bool GameLogicObjTemplBFModule::close()
 /* RECON: missing 33:48636 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass715::checkObjectRange */
 /* RECON: missing 33:48691 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass952::executeObjectMethod */
 /* RECON: missing 33:48828 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass909::~ConsoleClass909 */
-/* RECON: missing 33:48976 dice::hfe::world::ClassFactory */
+/* RECON: missing 33:48976 dice::hfe::world::ClassFactory::create */
 /* RECON: missing 33:49019 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass441::executeObjectMethod */
 /* RECON: missing 33:49108 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass1017::getObjectRangeAsString */
 /* RECON: missing 33:49112 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass529::setArgFromString */
@@ -30777,23 +31207,23 @@ bool GameLogicObjTemplBFModule::close()
 /* RECON: missing 33:49676 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass956::checkObjectRange */
 /* RECON: missing 33:49696 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass1019::setArgFromString */
 /* RECON: missing 33:49734 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass1065::setArgFromString */
-/* RECON: missing 33:49773 dice::hfe::world::ClassFactory */
+/* RECON: missing 33:49773 dice::hfe::world::ClassFactory::create */
 /* RECON: missing 33:49779 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass524::getObjectRangeAsString */
 /* RECON: missing 33:49820 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass1287::executeObjectMethod */
 /* RECON: missing 33:49832 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass919::isObjectActive */
-/* RECON: missing 33:49833 dice::hfe::world::ClassFactory */
+/* RECON: missing 33:49833 dice::hfe::world::ClassFactory::create */
 /* RECON: missing 33:49895 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass361::executeObjectMethod */
 /* RECON: missing 33:49896 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass711::executeObjectMethod */
 /* RECON: missing 33:49981 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass1164::checkObjectRange */
 /* RECON: missing 33:49986 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass952::~ConsoleClass952 */
 /* RECON: missing 33:49996 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass468::executeObjectMethod */
 /* RECON: missing 33:50155 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass1294::checkObjectRange */
-/* RECON: missing 33:50172 dice::hfe::world::ClassFactory */
-/* RECON: missing 33:50201 dice::hfe::world::ClassFactory */
+/* RECON: missing 33:50172 dice::hfe::world::ClassFactory::create */
+/* RECON: missing 33:50201 dice::hfe::world::ClassFactory::create */
 /* RECON: missing 33:50259 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass1213::objectHasRange */
 /* RECON: missing 33:50338 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass294::getReturnValueAsString */
 /* RECON: missing 33:50348 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass356::getObjectRange */
-/* RECON: missing 33:50354 dice::hfe::world::ClassFactory */
+/* RECON: missing 33:50354 dice::hfe::world::ClassFactory::create */
 /* RECON: missing 33:50464 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass1053::~ConsoleClass1053 */
 /* RECON: missing 33:50482 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass324::setArgFromString */
 /* RECON: missing 33:50504 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass1036::executeObjectMethod */
@@ -30804,7 +31234,7 @@ bool GameLogicObjTemplBFModule::close()
 /* RECON: missing 33:50636 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass919::getObjectRangeAsString */
 /* RECON: missing 33:50654 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass273::objectHasRange */
 /* RECON: missing 33:50659 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass616::objectHasRange */
-/* RECON: missing 33:50688 dice::hfe::world::ClassFactory */
+/* RECON: missing 33:50688 dice::hfe::world::ClassFactory::create */
 /* RECON: missing 33:50697 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass269::checkObjectRange */
 /* RECON: missing 33:50709 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass354::objectHasRange */
 /* RECON: missing 33:50725 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass268::~ConsoleClass268 */
@@ -30817,7 +31247,6 @@ bool GameLogicObjTemplBFModule::close()
 /* RECON: missing 33:51076 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass934::executeObjectMethod */
 /* RECON: missing 33:51167 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass956::getObjectRangeAsString */
 /* RECON: missing 33:51168 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass1304::checkObjectRange */
-/* RECON: missing 33:51172 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass519::executeObjectMethod */
 /* RECON: missing 33:51177 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass478::isObjectActive */
 /* RECON: missing 33:51272 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass530::executeObjectMethod */
 /* RECON: missing 33:51273 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass573::executeObjectMethod */
@@ -30828,11 +31257,10 @@ bool GameLogicObjTemplBFModule::close()
 /* RECON: missing 33:51383 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass525::executeObjectMethod */
 /* RECON: missing 33:51385 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass1268::getReturnValueAsString */
 /* RECON: missing 33:51418 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass1017::getReturnValueAsString */
-/* RECON: missing 33:51465 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass370::executeObjectMethod */
 /* RECON: missing 33:51485 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass909::isObjectActive */
 /* RECON: missing 33:51586 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass1039::~ConsoleClass1039 */
 /* RECON: missing 33:51627 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass394::executeObjectMethod */
-/* RECON: missing 33:51677 dice::hfe::world::ClassFactory */
+/* RECON: missing 33:51677 dice::hfe::world::ClassFactory::create */
 /* RECON: missing 33:51678 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass324::~ConsoleClass324 */
 /* RECON: missing 33:51716 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass505::isObjectActive */
 /* RECON: missing 33:51753 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass526::setArgFromString */
@@ -30845,7 +31273,7 @@ bool GameLogicObjTemplBFModule::close()
 /* RECON: missing 33:51966 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass1248::executeObjectMethod */
 /* RECON: missing 33:51977 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass267::~ConsoleClass267 */
 /* RECON: missing 33:52046 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass356::getObjectRangeAsString */
-/* RECON: missing 33:52136 dice::hfe::world::ClassFactory */
+/* RECON: missing 33:52136 dice::hfe::world::ClassFactory::create */
 /* RECON: missing 33:52172 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass236::getObjectRange */
 /* RECON: missing 33:52245 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass357::setArgFromString */
 /* RECON: missing 33:52460 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass1040::getObjectRangeAsString */
@@ -30854,7 +31282,7 @@ bool GameLogicObjTemplBFModule::close()
 /* RECON: missing 33:52535 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass977::isObjectActive */
 /* RECON: missing 33:52536 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass1046::~ConsoleClass1046 */
 /* RECON: missing 33:52551 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass1261::getReturnValueAsString */
-/* RECON: missing 33:52575 dice::hfe::world::ClassFactory */
+/* RECON: missing 33:52575 dice::hfe::world::ClassFactory::create */
 /* RECON: missing 33:52628 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass1084::executeObjectMethod */
 /* RECON: missing 33:52670 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass710::~ConsoleClass710 */
 /* RECON: missing 33:52722 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass1238::executeObjectMethod */
@@ -30918,7 +31346,7 @@ bool GameLogicObjTemplBFModule::close()
 /* RECON: missing 33:54347 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass1039::getObjectRangeAsString */
 /* RECON: missing 33:54355 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass1267::isObjectActive */
 /* RECON: missing 33:54376 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass1221::executeObjectMethod */
-/* RECON: missing 33:54382 dice::hfe::world::ClassFactory */
+/* RECON: missing 33:54382 dice::hfe::world::ClassFactory::create */
 /* RECON: missing 33:54412 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass913::checkObjectRange */
 /* RECON: missing 33:54434 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass947::~ConsoleClass947 */
 /* RECON: missing 33:54447 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass904::~ConsoleClass904 */
@@ -30952,14 +31380,14 @@ bool GameLogicObjTemplBFModule::close()
 /* RECON: missing 33:55698 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass267::getObjectRange */
 /* RECON: missing 33:55749 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass1016::objectHasRange */
 /* RECON: missing 33:55790 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass920::~ConsoleClass920 */
-/* RECON: missing 33:55800 dice::hfe::world::ClassFactory */
+/* RECON: missing 33:55800 dice::hfe::world::ClassFactory::create */
 /* RECON: missing 33:55830 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass315::getReturnValueAsString */
 /* RECON: missing 33:55840 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass1267::~ConsoleClass1267 */
 /* RECON: missing 33:55864 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass1262::setArgFromString */
 /* RECON: missing 33:55883 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass451::isObjectActive */
 /* RECON: missing 33:55913 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass1085::executeObjectMethod */
 /* RECON: missing 33:55927 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass998::getObjectRange */
-/* RECON: missing 33:55960 dice::hfe::world::ClassFactory */
+/* RECON: missing 33:55960 dice::hfe::world::ClassFactory::create */
 /* RECON: missing 33:55969 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass1056::~ConsoleClass1056 */
 /* RECON: missing 33:55976 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass368::isObjectActive */
 /* RECON: missing 33:55983 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass265::~ConsoleClass265 */
@@ -30970,7 +31398,7 @@ bool GameLogicObjTemplBFModule::close()
 /* RECON: missing 33:56029 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass977::getObjectRange */
 /* RECON: missing 33:56044 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass903::checkObjectRange */
 /* RECON: missing 33:56115 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass1261::getObjectRange */
-/* RECON: missing 33:56181 dice::hfe::world::ClassFactory */
+/* RECON: missing 33:56181 dice::hfe::world::ClassFactory::create */
 /* RECON: missing 33:56223 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass540::isObjectActive */
 /* RECON: missing 33:56231 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass501::executeObjectMethod */
 /* RECON: missing 33:56265 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass267::objectHasRange */
@@ -31005,8 +31433,6 @@ bool GameLogicObjTemplBFModule::close()
 /* RECON: missing 33:57081 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass1222::executeObjectMethod */
 /* RECON: missing 33:57232 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass934::~ConsoleClass934 */
 /* RECON: missing 33:57253 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass1018::executeObjectMethod */
-/* RECON: missing 33:57332 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass369::executeObjectMethod */
-/* RECON: missing 33:57380 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass311::executeObjectMethod */
 /* RECON: missing 33:57414 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass600::executeObjectMethod */
 /* RECON: missing 33:57474 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass266::executeObjectMethod */
 /* RECON: missing 33:57475 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass636::executeObjectMethod */
@@ -31064,7 +31490,7 @@ bool GameLogicObjTemplBFModule::close()
 /* RECON: missing 33:59250 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass1055::getObjectRange */
 /* RECON: missing 33:59274 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass298::~ConsoleClass298 */
 /* RECON: missing 33:59283 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass1039::getReturnValueAsString */
-/* RECON: missing 33:59291 dice::hfe::world::ClassFactory */
+/* RECON: missing 33:59291 dice::hfe::world::ClassFactory::create */
 /* RECON: missing 33:59301 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass450::executeObjectMethod */
 /* RECON: missing 33:59340 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass1056::getReturnValueAsString */
 /* RECON: missing 33:59341 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass1173::getReturnValueAsString */
@@ -31085,7 +31511,7 @@ bool GameLogicObjTemplBFModule::close()
 /* RECON: missing 33:59839 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass526::isObjectActive */
 /* RECON: missing 33:59841 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass958::executeObjectMethod */
 /* RECON: missing 33:59873 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass242::getObjectRangeAsString */
-/* RECON: missing 33:59878 dice::hfe::world::ClassFactory */
+/* RECON: missing 33:59878 dice::hfe::world::ClassFactory::create */
 /* RECON: missing 33:59896 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass1232::objectHasRange */
 /* RECON: missing 33:59952 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass569::executeObjectMethod */
 /* RECON: missing 33:59954 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass702::getObjectRange */
@@ -31116,13 +31542,13 @@ bool GameLogicObjTemplBFModule::close()
 /* RECON: missing 33:60602 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass449::setArgFromString */
 /* RECON: missing 33:60608 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass502::objectHasRange */
 /* RECON: missing 33:60613 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass1294::getObjectRange */
-/* RECON: missing 33:60655 dice::hfe::world::ClassFactory */
+/* RECON: missing 33:60655 dice::hfe::world::ClassFactory::create */
 /* RECON: missing 33:60715 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass918::~ConsoleClass918 */
 /* RECON: missing 33:60722 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass1019::getObjectRangeAsString */
 /* RECON: missing 33:60750 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass602::checkObjectRange */
 /* RECON: missing 33:60786 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass1026::getObjectRange */
 /* RECON: missing 33:60849 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass666::~ConsoleClass666 */
-/* RECON: missing 33:60918 dice::hfe::world::ClassFactory */
+/* RECON: missing 33:60918 dice::hfe::world::ClassFactory::create */
 /* RECON: missing 33:60926 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass1259::checkObjectRange */
 /* RECON: missing 33:60946 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass1056::getObjectRangeAsString */
 /* RECON: missing 33:60952 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass362::checkObjectRange */
@@ -31143,7 +31569,7 @@ bool GameLogicObjTemplBFModule::close()
 /* RECON: missing 33:61765 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass710::executeObjectMethod */
 /* RECON: missing 33:61766 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass1285::executeObjectMethod */
 /* RECON: missing 33:61792 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass969::getReturnValueAsString */
-/* RECON: missing 33:61841 dice::hfe::world::ClassFactory */
+/* RECON: missing 33:61841 dice::hfe::world::ClassFactory::create */
 /* RECON: missing 33:61847 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass240::~ConsoleClass240 */
 /* RECON: missing 33:61855 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass1077::getReturnValueAsString */
 /* RECON: missing 33:61864 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass274::setArgFromString */
@@ -31155,8 +31581,7 @@ bool GameLogicObjTemplBFModule::close()
 /* RECON: missing 33:62023 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass368::getObjectRange */
 /* RECON: missing 33:62049 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass417::checkObjectRange */
 /* RECON: missing 33:62100 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass356::executeObjectMethod */
-/* RECON: missing 33:62101 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass706::executeObjectMethod */
-/* RECON: missing 33:62115 dice::hfe::world::ClassFactory */
+/* RECON: missing 33:62115 dice::hfe::world::ClassFactory::create */
 /* RECON: missing 33:62166 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass1293::getObjectRange */
 /* RECON: missing 33:62177 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass541::executeObjectMethod */
 /* RECON: missing 33:62221 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass952::getReturnValueAsString */
@@ -31182,8 +31607,8 @@ bool GameLogicObjTemplBFModule::close()
 /* RECON: missing 33:62908 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass1019::objectHasRange */
 /* RECON: missing 33:62920 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass1240::executeObjectMethod */
 /* RECON: missing 33:62927 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass524::~ConsoleClass524 */
-/* RECON: missing 33:62965 dice::hfe::world::ClassFactory */
-/* RECON: missing 33:62982 dice::hfe::world::ClassFactory */
+/* RECON: missing 33:62965 dice::hfe::world::ClassFactory::create */
+/* RECON: missing 33:62982 dice::hfe::world::ClassFactory::create */
 /* RECON: missing 33:63009 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass294::~ConsoleClass294 */
 /* RECON: missing 33:63042 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass1077::isObjectActive */
 /* RECON: missing 33:63082 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass474::getObjectRange */
@@ -31200,7 +31625,7 @@ bool GameLogicObjTemplBFModule::close()
 /* RECON: missing 33:63232 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass298::objectHasRange */
 /* RECON: missing 33:63263 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass666::isObjectActive */
 /* RECON: missing 33:63291 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass910::objectHasRange */
-/* RECON: missing 33:63308 dice::hfe::world::ClassFactory */
+/* RECON: missing 33:63308 dice::hfe::world::ClassFactory::create */
 /* RECON: missing 33:63339 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass1261::~ConsoleClass1261 */
 /* RECON: missing 33:63341 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass358::executeObjectMethod */
 /* RECON: missing 33:63342 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass708::executeObjectMethod */
@@ -31229,17 +31654,17 @@ bool GameLogicObjTemplBFModule::close()
 /* RECON: missing 33:64500 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass474::objectHasRange */
 /* RECON: missing 33:64507 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass356::checkObjectRange */
 /* RECON: missing 33:64510 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass1307::checkObjectRange */
-/* RECON: missing 33:64512 dice::hfe::world::ClassFactory */
+/* RECON: missing 33:64512 dice::hfe::world::ClassFactory::create */
 /* RECON: missing 33:64514 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass449::getReturnValueAsString */
 /* RECON: missing 33:64531 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass920::setArgFromString */
 /* RECON: missing 33:64532 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass368::checkObjectRange */
-/* RECON: missing 33:64604 dice::hfe::world::ClassFactory */
+/* RECON: missing 33:64604 dice::hfe::world::ClassFactory::create */
 /* RECON: missing 33:64630 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass1095::checkObjectRange */
 /* RECON: missing 33:64682 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass266::setArgFromString */
 /* RECON: missing 33:64692 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass540::getObjectRange */
 /* RECON: missing 33:64719 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass1235::executeObjectMethod */
 /* RECON: missing 33:64721 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass1250::setArgFromString */
-/* RECON: missing 33:64739 dice::hfe::world::ClassFactory */
+/* RECON: missing 33:64739 dice::hfe::world::ClassFactory::create */
 /* RECON: missing 33:64763 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass252::getObjectRangeAsString */
 /* RECON: missing 33:64798 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass1026::setArgFromString */
 /* RECON: missing 33:64861 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass490::getObjectRangeAsString */
@@ -31264,10 +31689,10 @@ bool GameLogicObjTemplBFModule::close()
 /* RECON: missing 33:66005 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass1193::getObjectRange */
 /* RECON: missing 33:66117 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass524::setArgFromString */
 /* RECON: missing 33:66139 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass525::~ConsoleClass525 */
-/* RECON: missing 33:66163 _ZNSt6vectorIN4dice3hfe5world8FireRateESaIS3_EE13_M_insert_auxEN9__gnu_cxx17__normal_iteratorIPS3_S5_EERKS3_ */
+/* RECON: missing 33:66163 std::vector::_M_insert_aux */
 /* RECON: missing 33:66167 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass309::executeObjectMethod */
 /* RECON: missing 33:66222 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass1294::getReturnValueAsString */
-/* RECON: missing 33:66277 dice::hfe::world::ClassFactory */
+/* RECON: missing 33:66277 dice::hfe::world::ClassFactory::create */
 /* RECON: missing 33:66377 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass1057::~ConsoleClass1057 */
 /* RECON: missing 33:66378 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass1052::objectHasRange */
 /* RECON: missing 33:66421 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass501::~ConsoleClass501 */
@@ -31288,7 +31713,7 @@ bool GameLogicObjTemplBFModule::close()
 /* RECON: missing 33:66849 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass1287::~ConsoleClass1287 */
 /* RECON: missing 33:66871 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass666::checkObjectRange */
 /* RECON: missing 33:66903 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass1051::getObjectRangeAsString */
-/* RECON: missing 33:66939 dice::hfe::world::ClassFactory */
+/* RECON: missing 33:66939 dice::hfe::world::ClassFactory::create */
 /* RECON: missing 33:66974 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass919::objectHasRange */
 /* RECON: missing 33:67057 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass315::~ConsoleClass315 */
 /* RECON: missing 33:67058 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass240::getReturnValueAsString */
@@ -31304,7 +31729,7 @@ bool GameLogicObjTemplBFModule::close()
 /* RECON: missing 33:67381 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass270::~ConsoleClass270 */
 /* RECON: missing 33:67403 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass657::~ConsoleClass657 */
 /* RECON: missing 33:67427 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass715::~ConsoleClass715 */
-/* RECON: missing 33:67429 dice::hfe::world::ClassFactory */
+/* RECON: missing 33:67429 dice::hfe::world::ClassFactory::create */
 /* RECON: missing 33:67488 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass449::getObjectRangeAsString */
 /* RECON: missing 33:67540 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass998::getObjectRangeAsString */
 /* RECON: missing 33:67580 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass450::setArgFromString */
@@ -31312,8 +31737,8 @@ bool GameLogicObjTemplBFModule::close()
 /* RECON: missing 33:67663 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass1261::checkObjectRange */
 /* RECON: missing 33:67686 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass467::executeObjectMethod */
 /* RECON: missing 33:67729 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass926::setArgFromString */
-/* RECON: missing 33:67778 dice::hfe::world::ClassFactory */
-/* RECON: missing 33:67826 dice::hfe::world::ClassFactory */
+/* RECON: missing 33:67778 dice::hfe::world::ClassFactory::create */
+/* RECON: missing 33:67826 dice::hfe::world::ClassFactory::create */
 /* RECON: missing 33:67865 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass1055::~ConsoleClass1055 */
 /* RECON: missing 33:67867 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass1213::isObjectActive */
 /* RECON: missing 33:67880 dice::hfe::world::_GLOBAL__N__ZN4dice3hfe5world17addConstantHelperERKSsj::ConsoleClass1046::objectHasRange */

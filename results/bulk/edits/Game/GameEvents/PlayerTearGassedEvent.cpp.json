@@ -7,6 +7,10 @@
     {
       "new": "    stream->readBits(&m_field18, 32);\n\n    if (stream->hasError())\n    {\n        stream->clearError();\n        return false;\n    }\n    return true;\n}\n\nbool PlayerTearGassedEvent::serialize(io::BitStream* stream)\n",
       "old": "    stream->readBits(&m_field18, 32);\n\n    if (!stream->hasError())\n        return true;\n    stream->clearError();\n    return false;\n}\n\nbool PlayerTearGassedEvent::serialize(io::BitStream* stream)\n"
+    },
+    {
+      "new": "#include <iostream>\n#line 1\n#include \"PlayerTearGassedEvent.h\"\n",
+      "old": "#include \"PlayerTearGassedEvent.h\"\n"
     }
   ],
   "version": 1

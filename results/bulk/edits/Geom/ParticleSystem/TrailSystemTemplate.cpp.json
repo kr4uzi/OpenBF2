@@ -1,0 +1,9 @@
+{
+  "edits": [
+    {
+      "new": "#include <iostream>\n#line 1\n#if defined(_MSC_VER) && !defined(_M_IX86)\n",
+      "old": "#if defined(_MSC_VER) && !defined(_M_IX86)\n"
+    }
+  ],
+  "version": 1
+}

@@ -1,6 +1,6 @@
 /* RECON: partial 33:2755 */ #line 1 "Game/Objects/Game/Rotor.cpp"
  
-
+#include <iostream>
 #include "Rotor.h"
 #include "../../../Physics/MomentArithmetic.h"
 #include "../GeometryPartAccess.h"    
@@ -61,8 +61,8 @@ Rotor::Rotor(const RotorTemplate* objectTemplate)
     m_rotation.z = 0.0f;                                                              
     updateFlags(0x1802u, 0u);
 }
-
-Rotor::~Rotor() /* RECON: different 33:44983 33:64704 33:67683 */ {}                                                                    
+static int stub_6(int*) /* RECON: stub 33:55022 */ { int a[40]; stub_6(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_6(a); } return x+y+z; }
+Rotor::~Rotor() {}                                                                    
 
  
 void Rotor::disableCachedObject()
@@ -105,6 +105,19 @@ void Rotor::handleUpdate(float, unsigned int)
 
  
  
+void clipRotation(Vec3& rotation, int axis)
+{
+     
+     
+    float* const component = reinterpret_cast<float*>(&rotation) + axis;
+    if (*component > 180.0f)
+        *component -= 360.0f;
+    if (*component < -180.0f)
+        *component += 360.0f;
+}
+
+ 
+ 
 void Rotor::SetActiveLod(ObjectLodType lod)
 /* RECON: different 33:44766 */ {
     void* geometry = m_geometry;                                                      
@@ -128,19 +141,6 @@ void Rotor::SetActiveLod(ObjectLodType lod)
         }
         setGeometryGeom(geometry, 0);
     }
-}
-
- 
- 
-void clipRotation(Vec3& rotation, int axis)
-{
-     
-     
-    float* const component = reinterpret_cast<float*>(&rotation) + axis;
-    if (*component > 180.0f)
-        *component -= 360.0f;
-    if (*component < -180.0f)
-        *component += 360.0f;
 }
 
  

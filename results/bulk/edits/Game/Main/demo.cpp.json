@@ -19,6 +19,78 @@
     {
       "new": "        float t;\n        if (*g_demo_useSlomoCam > 0.0f && useSlomo)\n            t = a;\n        else\n            t = b;\n        demoRecorder->demoVisualUpdate(t, c);\n",
       "old": "        demoRecorder->demoVisualUpdate((*g_demo_useSlomoCam > 0.0f && useSlomo) ? a : b, c);\n"
+    },
+    {
+      "new": "static int stub_5(int*) /* RECON: stub 33:32847 */ { int a[40]; a[0] = 0; stub_5(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_5(a); } return x+y+z; }\nvoid Demo::stop(IGame* game_)\n",
+      "old": "\nvoid Demo::stop(IGame* game_)\n"
+    },
+    {
+      "new": "namespace {\n    float* g_demo_useSlomoCam = dice::hfe::Vars::getFloat(\"demo-slomo-cam\", 0);\n    bool g_enableTimeDemoStats = false;\n\n    struct DemoMovieDevice\n    {\n        virtual void slot00() = 0;\n        virtual void slot01() = 0;\n        virtual void slot02() = 0;\n        virtual void slot03() = 0;\n        virtual void slot04() = 0;\n        virtual void slot05() = 0;\n        virtual void slot06() = 0;\n        virtual void slot07() = 0;\n        virtual void slot08() = 0;\n        virtual void slot09() = 0;\n        virtual void slot10() = 0;\n        virtual void slot11() = 0;\n        virtual void slot12() = 0;\n        virtual void slot13() = 0;\n        virtual void slot14() = 0;\n        virtual void slot15() = 0;\n        virtual void slot16() = 0;\n        virtual void slot17() = 0;\n        virtual void slot18() = 0;\n        virtual void slot19() = 0;\n        virtual void slot20() = 0;\n        virtual void slot21() = 0;\n        virtual void slot22() = 0;\n        virtual void slot23() = 0;\n        virtual void slot24() = 0;\n        virtual void endMovie() = 0;\n    };\n\n    struct DemoRenderView\n    {\n        char             unknown[0x10];\n        DemoMovieDevice* movieDevice;\n    };\n}\n",
+      "old": "namespace {\n    float* g_demo_useSlomoCam = dice::hfe::Vars::getFloat(\"demo-slomo-cam\", 0);\n}\n"
+    },
+    {
+      "new": "Demo::Demo()\n",
+      "old": "static bool g_hudFrameSeen = false;                                      \n\n\nDemo::Demo()\n"
+    },
+    {
+      "new": "inline const DemoConfig& configOf(const DemoRecorder* recorder)\n{\n    return recorder->demoConfig;\n}\n\nbool Demo::endMainLoop(BF2Render* render, bool quit)         \n{\n    if (!demoRecorder)\n        return false;\n    if (timeDemoStats)\n    {\n        int stopFrame = configOf(demoRecorder).vtuneFrame;\n",
+      "old": "bool Demo::endMainLoop(BF2Render* render, bool quit)         \n{\n    if (!demoRecorder)\n        return false;\n    if (timeDemoStats)\n    {\n        int stopFrame = demoRecorder->demoConfig.vtuneFrame;\n"
+    },
+    {
+      "new": "            timeDemoStats->frameTimes.push_back(ft);\n        }\n        if (g_enableTimeDemoStats)\n",
+      "old": "            timeDemoStats->frameTimes.insert(timeDemoStats->frameTimes.end(), ft);\n        }\n        if (g_hudFrameSeen)                                  \n"
+    },
+    {
+      "new": "    if (demoRecorder->quit())                                \n    {\n        DemoRenderView* view = reinterpret_cast<DemoRenderView*>(render);\n        if (view && view->movieDevice)\n            view->movieDevice->endMovie();\n        quit = true;\n    }\n",
+      "old": "    if (demoRecorder->quit())                                \n    {\n         \n         \n        (void)render;\n        quit = true;\n    }\n"
+    },
+    {
+      "new": "            std::stringstream report;\n",
+      "old": "            std::ostringstream report;                       \n"
+    },
+    {
+      "new": "            report << \"Demo: \"   << configOf(demoRecorder).demoFile   << std::endl;\n            report << \"Camera: \" << configOf(demoRecorder).cameraFile << std::endl;\n            report << \"Target Frame Rate: \" << configOf(demoRecorder).renderFps << std::endl;\n            report << \"Resolution: \" << configOf(demoRecorder).renderWidth\n                   << \"x\"            << configOf(demoRecorder).renderHeight << std::endl;\n            report << \"Field of View: \" << configOf(demoRecorder).renderFieldOfView << std::endl;\n",
+      "old": "            report << \"Demo: \"   << demoRecorder->demoConfig.demoFile   << std::endl;\n            report << \"Camera: \" << demoRecorder->demoConfig.cameraFile << std::endl;\n            report << \"Target Frame Rate: \" << demoRecorder->demoConfig.renderFps << std::endl;\n            report << \"Resolution: \" << demoRecorder->demoConfig.renderWidth\n                   << \"x\"            << demoRecorder->demoConfig.renderHeight << std::endl;\n            report << \"Field of View: \" << demoRecorder->demoConfig.renderFieldOfView << std::endl;  \n"
+    },
+    {
+      "new": "                std::stringstream head;\n                head << \"frameId;frameTime;frameRate;\" << std::endl;\n                {\n                    std::string s = head.str();\n                    f->write(s.c_str(), (unsigned int)s.length());\n                }\n",
+      "old": "                {\n                    std::ostringstream head;\n                    head << \"frameId;frameTime;frameRate;\" << std::endl;     \n                    std::string s = head.str();\n                    f->write(s.c_str(), (unsigned int)s.length());\n                }\n"
+    },
+    {
+      "new": "                    std::stringstream line;\n",
+      "old": "                    std::ostringstream line;                 \n"
+    },
+    {
+      "new": "    if (category == (EventCategory)2 && id == 8)             \n        g_enableTimeDemoStats = true;\n",
+      "old": "    if (category == (EventCategory)2 && id == 8)             \n        g_hudFrameSeen = true;                               \n"
+    },
+    {
+      "new": "        const DemoConfig& config = demoRecorder->demoConfig;\n        int stopFrame = config.vtuneFrame;\n        if (stopFrame >= 0 && timeDemoStats->frameCount == stopFrame)    \n        {\n            if (config.vtuneRendering)\n                demoRecorder->byte84 = false;                \n",
+      "old": "        int stopFrame = configOf(demoRecorder).vtuneFrame;\n        if (stopFrame >= 0 && timeDemoStats->frameCount == stopFrame)    \n        {\n            if (demoRecorder->demoConfig.vtuneRendering)     \n                demoRecorder->byte84 = false;                \n"
+    },
+    {
+      "new": "        if (view)\n        {\n            DemoMovieDevice* device = view->movieDevice;\n            if (device)\n                device->endMovie();\n        }\n        quit = true;\n",
+      "old": "        if (view && view->movieDevice)\n            view->movieDevice->endMovie();\n        quit = true;\n"
+    },
+    {
+      "new": "                f->write(report.str().c_str(), report.str().length());\n                f->release();                                   \n",
+      "old": "                std::string s = report.str();\n                f->write(s.c_str(), (unsigned int)s.length());  \n                f->release();                                   \n"
+    },
+    {
+      "new": "                std::list<double>::iterator it = timeDemoStats->frameTimes.begin();\n                int frameId = 0;\n                std::stringstream head;\n                head << \"frameId;frameTime;frameRate;\" << std::endl;\n                f->write(head.str().c_str(), head.str().length());\n                for (; it != timeDemoStats->frameTimes.end(); ++it)\n                {\n                    std::stringstream line;\n                    line << frameId++ << \";\" << *it << \";\" << 1.0 / *it;\n                    line << std::endl;\n                    f->write(line.str().c_str(), line.str().length());\n                }\n",
+      "old": "                std::stringstream head;\n                head << \"frameId;frameTime;frameRate;\" << std::endl;\n                {\n                    std::string s = head.str();\n                    f->write(s.c_str(), (unsigned int)s.length());\n                }\n                int frameId = 0;\n                for (std::list<double>::iterator it = timeDemoStats->frameTimes.begin();\n                     it != timeDemoStats->frameTimes.end(); ++it)\n                {\n                    std::stringstream line;\n                    line << frameId++ << \";\" << *it << \";\" << 1.0 / *it;\n                    line << std::endl;\n                    std::string s = line.str();\n                    f->write(s.c_str(), (unsigned int)s.length());\n                }\n"
+    },
+    {
+      "new": "            io::IStream* f = openFileForWriting(\"timedemo_report.txt\");\n            if (f)\n            {\n                f->write(report.str().c_str(), report.str().length());\n                f->release();                                   \n            }\n            f = openFileForWriting(\"timedemo_frametimes.csv\");\n            if (f)\n            {\n                std::list<double>::const_iterator it = timeDemoStats->frameTimes.begin();\n                int frameId = 0;\n                std::stringstream head;\n                head << \"frameId;frameTime;frameRate;\";\n                head << std::endl;\n",
+      "old": "            if (io::IStream* f = openFileForWriting(\"timedemo_report.txt\"))\n            {\n                f->write(report.str().c_str(), report.str().length());\n                f->release();                                   \n            }\n            if (io::IStream* f = openFileForWriting(\"timedemo_frametimes.csv\"))\n            {\n                std::list<double>::iterator it = timeDemoStats->frameTimes.begin();\n                int frameId = 0;\n                std::stringstream head;\n                head << \"frameId;frameTime;frameRate;\" << std::endl;\n"
+    },
+    {
+      "new": "#include <iostream>\n#include <list>\n",
+      "old": "#include <list>\n"
+    },
+    {
+      "new": "    if (!demoRecorder)\n        return true;\n    return !demoRecorder->isRenderingSound();\n",
+      "old": "    return !demoRecorder || !demoRecorder->isRenderingSound();\n"
     }
   ],
   "version": 1

@@ -1,0 +1,9 @@
+{
+  "edits": [
+    {
+      "new": "    bool operator!() const     { return m_obj == 0; }\n    bool isValid() const       { return m_obj != 0; }\n",
+      "old": "    bool operator!() const     { return m_obj == 0; }\n"
+    }
+  ],
+  "version": 1
+}

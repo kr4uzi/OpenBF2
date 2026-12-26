@@ -1,5 +1,5 @@
 /* RECON: partial 33:4471 */ #line 1 "AI/AIInterface/Main/AIEventListener.cpp"
-
+#include <iostream>
 #include "AIEventListener.h"
 #include "../BFKnowledge/AdapterEventArithmetic.h"
 
@@ -43,7 +43,7 @@ AIEventListener::AIEventListener()
  
  
 AIEventListener::~AIEventListener()
-/* RECON: unverified 33:22889 33:45460 33:64291 */ {
+{
     for (int i = 0; i <= 23; ++i)
         eventManager->unregisterEvent(static_cast<EventCategory>(3), i);
 
@@ -57,7 +57,7 @@ AIEventListener::~AIEventListener()
  
  
 void AIEventListener::init()
-/* RECON: unverified 33:67536 */ {
+{
     m_initialised = true;
 
     eventManager->registerEventHandler(static_cast<EventCategory>(2), this, 0);
@@ -72,7 +72,7 @@ void AIEventListener::init()
  
  
 void AIEventListener::registerEvents()
-/* RECON: unverified 33:62433 */ {
+{
     for (int i = 0; i <= 23; ++i)
         eventManager->registerEvent(static_cast<EventCategory>(3), i, std::string("ECAIi"));
 }

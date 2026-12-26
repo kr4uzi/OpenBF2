@@ -35,6 +35,106 @@
     {
       "new": "}  \n}  \nstatic int stub_end(int*) /* RECON: stub 33:700 */ { int a[40]; stub_end(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_end(a); } return x+y+z; }\n",
       "old": "}  \n}  \n"
+    },
+    {
+      "new": "    ISquadManager* const squads = static_cast<ISquadManager*>(squadManager);\n    squads->sendSquadManagerState(connectionId);\n",
+      "old": "    static_cast<ISquadManager*>(squadManager)->sendSquadManagerState(connectionId);\n"
+    },
+    {
+      "new": "void GameServer::authDrm(int connectionId)\n{\n    if (connectionId == -1)\n    {\n        std::map<unsigned char, IClientConnection*>::iterator it(0);\n        for (it = m_connections.begin(); it != m_connections.end(); it++)\n        {\n        }\n    }\n",
+      "old": "void GameServer::authDrm(int connectionId)\n{\n    if (connectionId == -1)\n    {\n        for (std::map<unsigned char, IClientConnection*>::iterator it = m_connections.begin();\n             it != m_connections.end(); ++it)\n        {\n        }\n    }\n"
+    },
+    {
+      "new": "void GameServer::authXPack(int connectionId)\n{\n    if (connectionId == -1)\n    {\n        std::map<unsigned char, IClientConnection*>::iterator it(0);\n        for (it = m_connections.begin(); it != m_connections.end(); it++)\n        {\n        }\n    }\n",
+      "old": "void GameServer::authXPack(int connectionId)\n{\n    if (connectionId == -1)\n    {\n        for (std::map<unsigned char, IClientConnection*>::iterator it = m_connections.begin();\n             it != m_connections.end(); ++it)\n        {\n        }\n    }\n"
+    },
+    {
+      "new": "    IClientConnection* const connection = getClient(connectionId);\n    if (!connection)\n        return false;\n    return static_cast<ClientConnection*>(connection)->m_connectionState > 3;\n",
+      "old": "    IClientConnection* const connection = getClient(connectionId);\n    return connection && static_cast<ClientConnection*>(connection)->m_connectionState > 3;\n"
+    },
+    {
+      "new": "void GameServer::debugShowStreamManagerSizes()\n{\n    std::map<unsigned char, IClientConnection*>::iterator it(0);\n    for (it = m_connections.begin(); it != m_connections.end(); ++it)\n    {\n",
+      "old": "void GameServer::debugShowStreamManagerSizes()\n{\n    for (std::map<unsigned char, IClientConnection*>::iterator it = m_connections.begin();\n         it != m_connections.end(); ++it)\n    {\n"
+    },
+    {
+      "new": "        std::map<unsigned char, IClientConnection*>::iterator it;\n        for (it = m_connections.begin(); it != m_connections.end(); it++)\n        {\n            reinterpret_cast<ClientConnection*>(it->second)->m_connectionState = 1;\n",
+      "old": "        for (std::map<unsigned char, IClientConnection*>::iterator it = m_connections.begin();\n             it != m_connections.end(); ++it)\n        {\n            reinterpret_cast<ClientConnection*>(it->second)->m_connectionState = 1;\n"
+    },
+    {
+      "new": "    for (unsigned int i = 0; i < 64; ++i)\n        input.inputs[i] = 0.0f;\n",
+      "old": "    for (int i = 0; i <= 0x3F; ++i)\n        input.inputs[i] = 0.0f;\n"
+    },
+    {
+      "new": "            for (unsigned int j = 0; j < 64; ++j)\n                input.inputs[j] = 0.0f;\n",
+      "old": "            for (int j = 0; j <= 0x3F; ++j)\n                input.inputs[j] = 0.0f;\n"
+    },
+    {
+      "new": "                localPlayer->getAutoInput(input, false);          \n            node++;\n",
+      "old": "                localPlayer->getAutoInput(input, false);          \n            ++node;\n"
+    },
+    {
+      "new": "        RadioMessageEvent* const event = new RadioMessageEvent(\n            m_event->m_channel, m_event->m_type, m_event->m_messageId,\n            m_event->m_connectionId, m_event->m_team, m_event->m_field0F);\n",
+      "old": "        RadioMessageEvent* const event = new RadioMessageEvent();\n        event->m_messageId = m_event->m_messageId;\n        event->m_senderId  = m_event->m_connectionId;                          \n        event->m_team      = m_event->m_team;\n        event->m_field0F   = m_event->m_field0F;\n        event->m_channel   = m_event->m_channel;\n        event->m_type      = m_event->m_type;\n"
+    },
+    {
+      "new": "    virtual void sendMessage(ServerConnection*)\n    {\n        RadioMessageReceivedEvent* const event = m_event;\n        IGameServer* const serverInterface = game\n",
+      "old": "    virtual void sendMessage(ServerConnection*)\n    {\n        IGameServer* const serverInterface = game\n"
+    },
+    {
+      "new": "        server->playbackRadioMessage(static_cast<TargetChannel>(event->m_channel),\n                                     static_cast<ChannelMessageType>(event->m_type),\n                                     event->m_team, event->m_senderId,\n                                     event->m_messageId);\n",
+      "old": "        server->playbackRadioMessage(static_cast<TargetChannel>(m_event->m_channel),\n                                     static_cast<ChannelMessageType>(m_event->m_type),\n                                     m_event->m_team, m_event->m_senderId,\n                                     m_event->m_messageId);\n"
+    },
+    {
+      "new": "int GameServer::getNumberOfConnectedClients() const\n{\n    int count = 0;\n    std::map<unsigned char, IClientConnection*>::const_iterator it(0);\n    for (it = m_connections.begin(); it != m_connections.end(); ++it)\n",
+      "old": "int GameServer::getNumberOfConnectedClients() const\n{\n    int count = 0;\n    for (std::map<unsigned char, IClientConnection*>::const_iterator it = m_connections.begin();\n         it != m_connections.end(); ++it)\n"
+    },
+    {
+      "new": "int GameServer::getNumberOfConnectingClients() const\n{\n    int count = 0;\n    std::map<unsigned char, IClientConnection*>::const_iterator it(0);\n    for (it = m_connections.begin(); it != m_connections.end(); ++it)\n",
+      "old": "int GameServer::getNumberOfConnectingClients() const\n{\n    int count = 0;\n    for (std::map<unsigned char, IClientConnection*>::const_iterator it = m_connections.begin();\n         it != m_connections.end(); ++it)\n"
+    },
+    {
+      "new": "    std::list<EventNode*>::iterator it(0);\n    for (it = m_radioMessages.begin(); it != m_radioMessages.end(); ++it)\n        (*it)->release();\n",
+      "old": "    for (std::list<EventNode*>::iterator it = m_radioMessages.begin(); it != m_radioMessages.end(); ++it)\n        (*it)->release();\n"
+    },
+    {
+      "new": "bool GameServer::simulatePlayersPhysics(float dt)\n{\n    const std::list<world::IPlayer*>& players = world::playerManager->getPlayers();\n    std::list<world::IPlayer*>::const_iterator it(0);\n    for (it = players.begin(); it != players.end(); ++it)\n        simulatePlayerPhysics(*it, dt);\n    return true;\n}\n",
+      "old": "void GameServer::simulatePlayersPhysics(float dt)\n{\n    const std::list<world::IPlayer*>& players = world::playerManager->getPlayers();\n    for (std::list<world::IPlayer*>::const_iterator it = players.begin(); it != players.end(); ++it)\n        simulatePlayerPhysics(*it, dt);                          \n}\n"
+    },
+    {
+      "new": "    int total = 0;\n    std::map<unsigned char, IClientConnection*>::iterator it(0);\n    for (it = m_connections.begin(); it != m_connections.end(); ++it)\n    {\n        IClientConnection* const connection = it->second;\n        if (!connection)\n            continue;\n        total += connection->debugGetNumActiveGhosts();\n    }\n    return total;\n",
+      "old": "    int total = 0;\n    for (std::map<unsigned char, IClientConnection*>::iterator it = m_connections.begin();\n         it != m_connections.end(); ++it)\n    {\n        if (it->second)\n            total += it->second->debugGetNumActiveGhosts();\n    }\n    return total;\n"
+    },
+    {
+      "new": "bool GameServer::getPlayerConnectionIpAndPort(world::IPlayer* player, std::string& out)\n{\n    char buffer[336];\n    return player ? getConnectionIpAndPort(player->getId(), out) : false;\n",
+      "old": "bool GameServer::getPlayerConnectionIpAndPort(world::IPlayer* player, std::string& out)\n{\n    return player ? getConnectionIpAndPort(player->getId(), out) : false;\n"
+    },
+    {
+      "new": "    std::map<unsigned char, IClientConnection*>::iterator it(0);\n    char buffer[336];\n    for (it = m_connections.begin(); it != m_connections.end(); ++it)\n    {\n        if (it->second)\n            static_cast<ClientConnection*>(it->second)->outputStreamManagerStats();\n",
+      "old": "    std::map<unsigned char, IClientConnection*>::iterator it(0);\n    for (it = m_connections.begin(); it != m_connections.end(); ++it)\n    {\n        if (it->second)\n            static_cast<ClientConnection*>(it->second)->outputStreamManagerStats();\n"
+    },
+    {
+      "new": "    if (m_netServer->getConnectionIp(static_cast<ClientConnection*>(connection)->m_connectionId, out))\n        return true;\n    return false;\n",
+      "old": "    return m_netServer->getConnectionIp(static_cast<ClientConnection*>(connection)->m_connectionId, out);\n"
+    },
+    {
+      "new": "    if (!m_netServer)\n        return std::string(\"\");\n    return m_netServer->getServerAddress();\n",
+      "old": "    return m_netServer ? m_netServer->getServerAddress() : std::string(\"\");\n"
+    },
+    {
+      "new": "    ClientConnection* conn = static_cast<ClientConnection*>(getClient(connectionId));\n    if (conn)\n    {\n        ++conn->m_nbConnections;\n\n        if (!isExpansionPack() || conn->m_nbConnections > 1)\n        {\n            const void*  serverInfoData = 0;\n            unsigned int serverInfoSize = 0;\n            serverInfo->getDataBlock(&serverInfoData, &serverInfoSize, true);\n            sendDataBlock(connectionId, 0, serverInfoData, serverInfoSize, false);\n\n            unsigned int mapSize = mapList->getDataBlockSize();\n            sendDataBlock(connectionId, 5, mapList->getDataBlock(), mapSize, false);\n        }\n    }\n}\n",
+      "old": "    ClientConnection* conn = static_cast<ClientConnection*>(getClient(connectionId));\n    if (!conn)\n        return;\n\n    ++conn->m_nbConnections;                                           \n\n    if (isExpansionPack() && conn->m_nbConnections <= 1)               \n        return;\n\n    const void*  serverInfoData = 0;\n    unsigned int serverInfoSize = 0;\n    serverInfo->getDataBlock(&serverInfoData, &serverInfoSize, true);           \n    sendDataBlock(connectionId, 0, serverInfoData, serverInfoSize, false);      \n\n    const unsigned int   mapSize = mapList->getDataBlockSize();                 \n    const unsigned char* mapData = mapList->getDataBlock();\n    sendDataBlock(connectionId, 5, mapData, mapSize, false);                    \n}\n"
+    },
+    {
+      "new": "    if (conn->getPlayer())\n        updatePlayersVoipStatusOnAllClients(conn->getPlayer()->getId(),\n                                            conn->getPlayer()->getVoipEnabled());\n",
+      "old": "    if (conn->getPlayer())                                \n    {\n        const bool voip = conn->getPlayer()->getVoipEnabled();   \n        const int  pid  = conn->getPlayer()->getId();            \n        updatePlayersVoipStatusOnAllClients(pid, voip);\n    }\n"
+    },
+    {
+      "new": "    if (m_httpRequests.size() < 256)\n    {\n        m_httpRequests.insert(request);\n        return true;\n    }\n    Debug(DebugTypeError, \"Game/GameServer/GameServer.cpp\", 5533, \"\")\n        << \"jlo: Too many http connections (only \" << 256 << \" allowed).\";\n    return false;\n}\n",
+      "old": "    if (m_httpRequests.size() >= 256)\n    {\n        Debug(DebugTypeError, \"Game/GameServer/GameServer.cpp\", 5533, \"\")\n            << \"jlo: Too many http connections (only \" << 256 << \" allowed).\";\n        return false;\n    }\n    m_httpRequests.insert(request);\n    return true;\n}\n"
+    },
+    {
+      "new": "    bool senderDown = false;\n    if (!sender->getIsAlive()\n        || (sender->getIsManDown() && wrapper.getChannel() != 15 && wrapper.getChannel() != 16))\n        senderDown = true;\n    bool localDown = false;\n    if (!local->getIsAlive() || local->getIsManDown())\n        localDown = true;\n    if (senderDown && localDown != senderDown)\n",
+      "old": "    const bool senderDown = chatSenderIsDown(wrapper, sender);\n    const bool localDown  = chatReceiverIsDown(local);\n    if (senderDown && localDown != senderDown)\n"
     }
   ],
   "version": 1

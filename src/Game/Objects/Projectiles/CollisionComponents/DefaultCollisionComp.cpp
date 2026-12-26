@@ -1,6 +1,6 @@
 /* RECON: partial 33:2497 */ #line 1 "Game/Objects/Projectiles/CollisionComponents/DefaultCollisionComp.cpp"
  
-
+#include <iostream>
 #include "DefaultCollisionComp.h"
 #include "../ProjectileFrame.h"
 
@@ -62,7 +62,7 @@ bool DefaultCollisionComp::hasCollisionEffect() const
     return m_template->getHasCollisionEffect();
 }
 int DefaultCollisionComp::getDefaultCollisionType(int collisionType) const
-/* RECON: unverified 33:50015 */ {
+{
     if (!m_template->getIsBouncing())
         return 0;
 
@@ -86,11 +86,11 @@ int  DefaultCollisionComp::getRef() { return m_refCount; }
  
  
 int DefaultCollisionComp::release()
-/* RECON: different 33:54217 */ {
-    const int remaining = m_refCount - 1;
-    const bool last = (m_refCount == 1);
+{
+    int remaining = m_refCount;
+    --remaining;
     m_refCount = remaining;
-    if (last && this)
+    if (remaining == 0 && this)
         delete this;
     return remaining;
 }
@@ -100,9 +100,9 @@ void* DefaultCollisionComp::queryInterface(unsigned int iid) const
 
     if (iid == IID_IBase || iid == IID_IObjectComponent)
         return static_cast<IObjectComponent*>(self);
-    if (iid == IID_IProjectileComp || iid == IID_IProjectileCollisionComp)
+    if (iid == IID_IProjectileComp)
         return static_cast<IProjectileCollisionComp*>(self);
-    return 0;
+    return iid == IID_IProjectileCollisionComp ? static_cast<IProjectileCollisionComp*>(self) : 0;
 }
 unsigned int DefaultCollisionComp::getInterfaceID() const
 {
@@ -277,9 +277,7 @@ void* DefaultCollisionCompTemplate::queryInterface(unsigned int iid) const
     {
         return self;
     }
-    if (iid == io::IID_IConsoleSaveable)
-        return static_cast<io::IConsoleSaveable*>(self);
-    return 0;
+    return iid == io::IID_IConsoleSaveable ? static_cast<io::IConsoleSaveable*>(self) : 0;
 }
 
 unsigned int DefaultCollisionCompTemplate::getInterfaceID()

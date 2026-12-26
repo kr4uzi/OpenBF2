@@ -31,6 +31,62 @@
     {
       "new": "        switch (m_bitResolution)\n        {\n        case 8:\n            static_cast<unsigned char*>(m_heightData)[i] = static_cast<unsigned char>(height);\n            break;\n        case 16:\n            static_cast<unsigned short*>(m_heightData)[i] = static_cast<unsigned short>(height);\n            break;\n        default:\n            Debug(DEBUGTYPE_6, \"Physics/HeightmapEditable.cpp\", 90, \"\")\n                << \"Heightmap bit depth of \" << m_bitResolution << \" is not supported.\";\n            break;\n        }\n        m_editBuffer[i] = 0;\n",
       "old": "        if (m_bitResolution == 8)\n            static_cast<unsigned char*>(m_heightData)[i] = static_cast<unsigned char>(height);\n        else if (m_bitResolution == 16)\n            static_cast<unsigned short*>(m_heightData)[i] = static_cast<unsigned short>(height);\n        else\n            Debug(DEBUGTYPE_6, \"Physics/HeightmapEditable.cpp\", 90, \"\")\n                << \"Heightmap bit depth of \" << m_bitResolution << \" is not supported.\";\n        m_editBuffer[i] = 0;\n"
+    },
+    {
+      "new": "    const int sizeX = m_sizeX;\n    const int sizeZ = m_sizeZ;\n    const int scale = m_materialScale;\n    const int bytes = sizeX * sizeZ * scale;\n    const int written = stream->write(m_materialData, bytes);\n",
+      "old": "    const int bytes = m_sizeX * m_sizeZ * m_materialScale;\n    const int written = stream->write(m_materialData, bytes);\n"
+    },
+    {
+      "new": "    const unsigned int bytes = m_sizeX * m_sizeZ * m_bitResolution / 8;\n",
+      "old": "    const unsigned int bytes = m_bitResolution * m_sizeX * m_sizeZ / 8;\n"
+    },
+    {
+      "new": "    node->setAffectedArea(Vec4(static_cast<float>(1 - m_halfSizeX),\n                               static_cast<float>(1 - m_halfSizeZ),\n                               static_cast<float>(m_halfSizeX - 1),\n                               static_cast<float>(m_halfSizeZ - 1)));\n",
+      "old": "    Vec4 area;\n    area.x = static_cast<float>(1 - m_halfSizeX);\n    area.y = static_cast<float>(1 - m_halfSizeZ);\n    area.z = static_cast<float>(m_halfSizeX - 1);\n    area.w = static_cast<float>(m_halfSizeZ - 1);\n    node->setAffectedArea(area);\n"
+    },
+    {
+      "new": "    const unsigned short rounded = static_cast<unsigned short>((1 << shift) + height - 1);\n    const unsigned char value = static_cast<unsigned char>(rounded >> shift);\n",
+      "old": "    const unsigned char value =\n        static_cast<unsigned char>(((1 << shift) + height - 1) >> shift);\n"
+    },
+    {
+      "new": "        const int cellX = (m_halfSizeX + x) / span;\n        const int cellZ = (m_halfSizeZ + z) / span;\n        const int index = cellX + (1 << level) * cellZ;\n        if (value > m_quadTree[level][index])\n            m_quadTree[level][index] = value;\n",
+      "old": "        unsigned char* cell = m_quadTree[level]\n                              + (m_halfSizeX + x) / span\n                              + (1 << level) * ((m_halfSizeZ + z) / span);\n        if (value > *cell)\n            *cell = value;\n"
+    },
+    {
+      "new": "    int result = 0;\n    switch (m_bitResolution)\n    {\n    case 8:\n        result = static_cast<const unsigned char*>(m_heightData)\n            [(z + m_halfSizeZ) * m_sizeX + (x + m_halfSizeX)];\n        break;\n    case 16:\n        result = static_cast<const unsigned short*>(m_heightData)\n            [(z + m_halfSizeZ) * m_sizeX + (x + m_halfSizeX)];\n        break;\n    default:\n        Debug(DEBUGTYPE_6, \"Physics/HeightmapEditable.cpp\", 181)\n            << \"Heightmap bit depth of \" << m_bitResolution << \" is not supported.\";\n        break;\n    }\n    return result;\n}\n",
+      "old": "    const int index = m_halfSizeX + x + m_sizeX * (m_halfSizeZ + z);\n    if (m_bitResolution == 8)\n        return static_cast<const unsigned char*>(m_heightData)[index];\n    if (m_bitResolution == 16)\n        return static_cast<const unsigned short*>(m_heightData)[index];\n\n    Debug(DEBUGTYPE_6, \"Physics/HeightmapEditable.cpp\", 181, __FUNCTION__)\n        << \"Heightmap bit depth of \" << m_bitResolution << \" is not supported.\";\n    return 0;\n}\n"
+    },
+    {
+      "new": "static inline int maxValue(int a, int b)\n{\n    return a > b ? a : b;\n}\n\nstatic inline int minValue(int a, int b)\n{\n    return a > b ? b : a;\n}\n\nvoid HeightmapEditable::addHeight(int x, int z, int delta, int flags)\n{\n",
+      "old": "void HeightmapEditable::addHeight(int x, int z, int delta, int flags)\n{\n"
+    },
+    {
+      "new": "        Debug(DEBUGTYPE_6, \"Physics/HeightmapEditable.cpp\", 135)\n            << \"Heightmap bit depth of \" << m_bitResolution << \" is not supported.\";\n\n    value = maxValue(value, 0);\n    value = minValue(value, ceiling);\n    setHeight(x, z, static_cast<unsigned short>(value), flags);\n",
+      "old": "        Debug(DEBUGTYPE_6, \"Physics/HeightmapEditable.cpp\", 135, __FUNCTION__)\n            << \"Heightmap bit depth of \" << m_bitResolution << \" is not supported.\";\n\n    if (value <= 0)\n        value = 0;\n    if (value > ceiling)\n        value = ceiling;\n    setHeight(x, z, static_cast<unsigned short>(value), flags);\n"
+    },
+    {
+      "new": "    const float ceiling=static_cast<float>((1 << getBitResolution()) - 1);\n",
+      "old": "    const unsigned depth=static_cast<unsigned>(getBitResolution())&31u;\n    const uint32_t limit=(uint32_t(1)<<depth)-1u;\n    int signedLimit; std::memcpy(&signedLimit,&limit,4);\n    const float ceiling=static_cast<float>(signedLimit);\n"
+    },
+    {
+      "new": "    if (fx<.01f && fz<.01f) setHeight(ix,iz,static_cast<unsigned short>(value),flags);\n    else if (fx>.99f && fz<.01f) setHeight(ix+1,iz,static_cast<unsigned short>(value),flags);\n    else if (fx<.01f && fz>.99f) setHeight(ix,iz+1,static_cast<unsigned short>(value),flags);\n    else if (fx>.99f && fz>.99f) setHeight(ix+1,iz+1,static_cast<unsigned short>(value),flags);\n",
+      "old": "    const unsigned short sample=static_cast<unsigned short>(((int)(value)));\n    if (fx<.01f && fz<.01f) setHeight(ix,iz,sample,flags);\n    else if (fx>.99f && fz<.01f) setHeight(ix+1,iz,sample,flags);\n    else if (fx<.01f && fz>.99f) setHeight(ix,iz+1,sample,flags);\n    else if (fx>.99f && fz>.99f) setHeight(ix+1,iz+1,sample,flags);\n"
+    },
+    {
+      "new": "int HeightmapEditable::getHeightFromGrid(int x, int z) const\n{\n    BF_ASSERT(m_heightData);\n    if (x < -m_halfSizeX || x > m_halfSizeX)\n",
+      "old": "int HeightmapEditable::getHeightFromGrid(int x, int z) const\n{\n    if (x < -m_halfSizeX || x > m_halfSizeX)\n"
+    },
+    {
+      "new": "void HeightmapEditable::addHeight(int x, int z, int delta, int flags)\n{\n    BF_ASSERT(m_heightData);\n    int value = getHeightFromGrid(x, z) + delta;\n",
+      "old": "void HeightmapEditable::addHeight(int x, int z, int delta, int flags)\n{\n    int value = getHeightFromGrid(x, z) + delta;\n"
+    },
+    {
+      "new": "    BF_ASSERT(m_quadTree);\n    const int shift = m_bitResolution - 8;\n    const unsigned short rounded = static_cast<unsigned short>((1 << shift) + height - 1);\n",
+      "old": "    const int shift = m_bitResolution - 8;\n    const unsigned short rounded = static_cast<unsigned short>((1 << shift) + height - 1);\n"
+    },
+    {
+      "new": "        int cellX = x + m_halfSizeX;\n        cellX /= span;\n        int cellZ = z + m_halfSizeZ;\n        cellZ /= span;\n        unsigned char& node = m_quadTree[level][cellX + (1 << level) * cellZ];\n        if (value > node)\n            node = value;\n",
+      "old": "        const int cellX = (m_halfSizeX + x) / span;\n        const int cellZ = (m_halfSizeZ + z) / span;\n        const int index = cellX + (1 << level) * cellZ;\n        if (value > m_quadTree[level][index])\n            m_quadTree[level][index] = value;\n"
     }
   ],
   "version": 1

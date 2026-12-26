@@ -19,6 +19,74 @@
     {
       "new": "}  \n}  \n}  \nstatic int stub_end(int*) /* RECON: stub 33:1193 */ { int a[40]; a[0] = 0; stub_end(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_end(a); } return x+y+z; }\n",
       "old": "}  \n}  \n}  \n"
+    },
+    {
+      "new": "class PyAutoRef\n{\npublic:\n    explicit PyAutoRef(PyObject* o) : m_obj(o) {}\n    ~PyAutoRef()          { Py_XDECREF(m_obj); }\n    PyObject* get() const { return m_obj; }\n\nprivate:\n    PyObject* m_obj;\n};\n\ninline void clearRef(PyObject*& object)\n{\n    Py_XDECREF(object);\n    object = 0;\n}\n\nvoid PythonHost::handleEvent(ScriptEvent eventId, PyObject* args)\n{\n",
+      "old": "void PythonHost::handleEvent(ScriptEvent eventId, PyObject* args)\n{\n"
+    },
+    {
+      "new": "        PyObject* const callback = it->first.get();\n        if (it->second\n            || (gameLogic && gameLogic->getGameStatus() == GameStatus_Playing\n                && static_cast<int>(gameLogic->getBeginRoundState()) == BeginRoundState_Running))\n        {\n            PyObject* result = PyObject_CallObject(callback, args);\n            if (result)\n                Py_DECREF(result);\n            else\n                PyErr_Clear();\n        }\n    }\n",
+      "old": "        bool run = it->second;\n        if (!run && gameLogic && gameLogic->getGameStatus() == GameStatus_Playing\n            && static_cast<int>(gameLogic->getBeginRoundState()) == BeginRoundState_Running)\n            run = true;\n        if (!run)\n            continue;\n        PyObject* result = PyObject_CallObject(it->first.get(), args);\n        if (result)\n            Py_DECREF(result);\n        else\n            PyErr_Clear();\n    }\n"
+    },
+    {
+      "new": "        PyAutoRef result(PyObject_CallFunction(m_data->m_adminScriptUpdate, 0));\n\n        if (!result.get())\n        {\n",
+      "old": "        PyObject* result = PyObject_CallFunction(m_data->m_adminScriptUpdate, 0);\n\n        if (!result)\n        {\n"
+    },
+    {
+      "new": "            clearRef(m_data->m_adminScriptUpdate);\n        }\n    }\n",
+      "old": "            Py_XDECREF(m_data->m_adminScriptUpdate);\n            m_data->m_adminScriptUpdate = 0;\n        }\n\n        Py_XDECREF(result);\n    }\n"
+    },
+    {
+      "new": "    if (trigger.m_userData.isValid())\n        argc = 5;\n",
+      "old": "    if (trigger.m_userData.get())\n        argc = 5;\n"
+    },
+    {
+      "new": "    PyAutoRef args(PyTuple_New(argc));\n\n    PyTuple_SetItem(args.get(), 0, PyInt_FromLong(trigger.m_id));\n",
+      "old": "    PyObject* const args = PyTuple_New(argc);\n\n    PyTuple_SetItem(args, 0, PyInt_FromLong(trigger.m_id));                     \n"
+    },
+    {
+      "new": "    PyTuple_SetItem(args.get(), 1, wrapObject(source));\n    PyTuple_SetItem(args.get(), 2, wrapObject(object));\n    PyTuple_SetItem(args.get(), 3, PyInt_FromLong(mode == 0));\n",
+      "old": "    PyTuple_SetItem(args, 1, wrapObject(source));                              \n    PyTuple_SetItem(args, 2, wrapObject(object));                              \n    PyTuple_SetItem(args, 3, PyInt_FromLong(mode == 0));                       \n"
+    },
+    {
+      "new": "        PyTuple_SetItem(args.get(), 4, data);\n    }\n\n    PyAutoRef result(PyObject_CallObject(trigger.m_callback.get(), args.get()));\n    if (!result.get())\n",
+      "old": "        PyTuple_SetItem(args, 4, data);\n    }\n\n    PyObject* const result = PyObject_CallObject(trigger.m_callback.get(), args);\n    if (!result)\n"
+    },
+    {
+      "new": "        PyErr_Clear();\n}\n",
+      "old": "        PyErr_Clear();                        \n    Py_XDECREF(result);\n    Py_DECREF(args);\n}\n"
+    },
+    {
+      "new": "    std::string command;\n    std::string output;\n    if (py_arg<std::string>(args, 0, command))\n",
+      "old": "    std::string command;\n    if (py_arg<std::string>(args, 0, command))\n"
+    },
+    {
+      "new": "        command.append(\"\\n\");\n\n    io::mainConsole->executeLine(command, output, false, false, false, false, false);\n",
+      "old": "        command.append(\"\\n\");\n\n    std::string output;\n    io::mainConsole->executeLine(command, output, false, false, false, false, false);\n"
+    },
+    {
+      "new": "    PyObject* const tuple = PyTuple_New(players.size());\n",
+      "old": "    int count = 0;\n    for (std::list<world::IPlayer*>::const_iterator it = players.begin();\n         it != players.end(); ++it)\n        ++count;\n\n    PyObject* const tuple = PyTuple_New(count);\n"
+    },
+    {
+      "new": "         it != players.end(); ++it)\n    {\n        PyTuple_SetItem(tuple, index++, PyInt_FromLong((*it)->getId()));    \n    }\n",
+      "old": "         it != players.end(); ++it, ++index)\n    {\n        PyTuple_SetItem(tuple, index, PyInt_FromLong((*it)->getId()));    \n    }\n"
+    },
+    {
+      "new": "    int count = 0;\n    for (int i = 7; i >= 0; --i)\n    {\n        if (!arguments[i]->empty())\n        {\n            count = i + 1;\n            break;\n        }\n    }\n    PyObject* values = PyTuple_New(count);\n",
+      "old": "    int count = 8;\n    while (count > 0 && arguments[count - 1]->empty())\n        --count;\n    PyObject* values = PyTuple_New(count);\n"
+    },
+    {
+      "new": "    if (g_pyHostData->m_playerConvFunc)\n    {\n        PyTuple_SetItem(args, 0, PyInt_FromLong(player->getId()));\n        if (!PyObject_CallObject(g_pyHostData->m_playerConvFunc, args))\n        {\n            Debug(DEBUGTYPE_6, \"Game/Python/PythonHost.cpp\", 951)\n                << \"failed to update removed player: \" << pythonHost()->getExceptionText();\n        }\n    }\n\n    Py_XDECREF(args);\n",
+      "old": "    PyObject* const converter = pyHostPlayerClass();\n    if (converter)\n    {\n        PyTuple_SetItem(args, 0, PyInt_FromLong(player->getId()));\n        if (!PyObject_CallObject(converter, args))\n        {\n            Debug(DEBUGTYPE_6, \"Game/Python/PythonHost.cpp\", 951)\n                << \"failed to update removed player: \" << pythonHost()->getExceptionText();\n        }\n    }\n\n    Py_DECREF(args);\n"
+    },
+    {
+      "new": "    if (!g_pyHostData->m_gameModeDeinit)\n        return;\n\n    PyObject* result = PyObject_CallFunction(g_pyHostData->m_gameModeDeinit, 0);\n    if (result)\n    {\n        Py_XDECREF(g_pyHostData->m_gameModeDeinit);\n        g_pyHostData->m_gameModeDeinit = 0;\n    }\n",
+      "old": "    if (!m_data->m_gameModeDeinit)                            \n        return;\n\n    PyObject* result = PyObject_CallFunction(m_data->m_gameModeDeinit, 0);\n    if (result)\n    {\n        PyObject* old = m_data->m_gameModeDeinit;             \n        m_data->m_gameModeDeinit = 0;\n        Py_XDECREF(old);\n    }\n"
+    },
+    {
+      "new": "    std::string modeName;\n    std::ostringstream pathStream;\n    pathStream << \"python/game/gamemodes/\" << mode << \".py\";\n    if (!io::fileManager->fileExists(pathStream.str()))\n",
+      "old": "    std::ostringstream pathStream;\n    pathStream << \"python/game/gamemodes/\" << mode << \".py\";\n    std::string modeName;\n    if (!io::fileManager->fileExists(pathStream.str()))\n"
     }
   ],
   "version": 1

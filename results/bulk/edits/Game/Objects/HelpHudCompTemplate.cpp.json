@@ -15,6 +15,46 @@
     {
       "new": "int HelpHudCompTemplate::release()\n{\n    int remaining = m_refCount; --remaining; m_refCount = remaining;\n",
       "old": "int HelpHudCompTemplate::release()\n{\n    const int remaining = --m_refCount;\n"
+    },
+    {
+      "new": "    if (otherTeam == 0)\n        return m_componentTemplate->m_helpHudInfo.closeToHelpStringKey[0];\n    if (otherTeam == referenceTeam)\n        return m_componentTemplate->m_helpHudInfo.closeToHelpStringKey[1];\n    return m_componentTemplate->m_helpHudInfo.closeToHelpStringKey[2];\n",
+      "old": "    if (otherTeam == 0)\n        return m_componentTemplate->m_helpHudInfo.closeToHelpStringKeyNeutral;\n    if (otherTeam == referenceTeam)\n        return m_componentTemplate->m_helpHudInfo.closeToHelpStringKeyFriendly;\n    return m_componentTemplate->m_helpHudInfo.closeToHelpStringKeyEnemy;\n"
+    },
+    {
+      "new": "    if (otherTeam == 0)\n        return m_componentTemplate->m_helpHudInfo.closeToHelpSoundKey[0];\n    if (otherTeam == referenceTeam)\n        return m_componentTemplate->m_helpHudInfo.closeToHelpSoundKey[1];\n    return m_componentTemplate->m_helpHudInfo.closeToHelpSoundKey[2];\n",
+      "old": "    if (otherTeam == 0)\n        return m_componentTemplate->m_helpHudInfo.closeToHelpSoundKeyNeutral;\n    if (otherTeam == referenceTeam)\n        return m_componentTemplate->m_helpHudInfo.closeToHelpSoundKeyFriendly;\n    return m_componentTemplate->m_helpHudInfo.closeToHelpSoundKeyEnemy;\n"
+    },
+    {
+      "new": "    m_helpHudInfo.closeToHelpStringKey[0].assign(\"\");\n    m_helpHudInfo.closeToHelpStringKey[1].assign(\"\");\n    m_helpHudInfo.closeToHelpStringKey[2].assign(\"\");\n    m_helpHudInfo.closeToHelpSoundKey[0].assign(\"\");\n    m_helpHudInfo.closeToHelpSoundKey[1].assign(\"\");\n    m_helpHudInfo.closeToHelpSoundKey[2].assign(\"\");\n",
+      "old": "    m_helpHudInfo.closeToHelpStringKeyNeutral.assign(\"\");\n    m_helpHudInfo.closeToHelpStringKeyFriendly.assign(\"\");\n    m_helpHudInfo.closeToHelpStringKeyEnemy.assign(\"\");\n    m_helpHudInfo.closeToHelpSoundKeyNeutral.assign(\"\");\n    m_helpHudInfo.closeToHelpSoundKeyFriendly.assign(\"\");\n    m_helpHudInfo.closeToHelpSoundKeyEnemy.assign(\"\");\n"
+    },
+    {
+      "new": "    m_helpHudInfo.closeToHelpStringKey[0] = key;\n    m_closeToNeutralIsActive = true;\n}\n\nstd::string HelpHudCompTemplate::getCloseToHelpStringKeyNeutral()\n{\n    return m_helpHudInfo.closeToHelpStringKey[0];\n}\n",
+      "old": "    m_helpHudInfo.closeToHelpStringKeyNeutral = key;\n    m_closeToNeutralIsActive = true;\n}\n\nstd::string HelpHudCompTemplate::getCloseToHelpStringKeyNeutral()\n{\n    return m_helpHudInfo.closeToHelpStringKeyNeutral;\n}\n"
+    },
+    {
+      "new": "    m_helpHudInfo.closeToHelpSoundKey[0] = key;\n    m_closeToNeutralIsActive = true;\n}\n\n \nstd::string HelpHudCompTemplate::getCloseToHelpSoundKeyNeutral()\n{\n    return m_helpHudInfo.closeToHelpSoundKey[0];\n}\n",
+      "old": "    m_helpHudInfo.closeToHelpSoundKeyNeutral = key;\n    m_closeToNeutralIsActive = true;\n}\n\n \nstd::string HelpHudCompTemplate::getCloseToHelpSoundKeyNeutral()\n{\n    return m_helpHudInfo.closeToHelpSoundKeyNeutral;\n}\n"
+    },
+    {
+      "new": "    m_helpHudInfo.closeToHelpStringKey[1] = key;\n    m_closeToFriendlyIsActive = true;\n}\n\n \nstd::string HelpHudCompTemplate::getCloseToHelpStringKeyFriendly()\n{\n    return m_helpHudInfo.closeToHelpStringKey[1];\n}\n",
+      "old": "    m_helpHudInfo.closeToHelpStringKeyFriendly = key;\n    m_closeToFriendlyIsActive = true;\n}\n\n \nstd::string HelpHudCompTemplate::getCloseToHelpStringKeyFriendly()\n{\n    return m_helpHudInfo.closeToHelpStringKeyFriendly;\n}\n"
+    },
+    {
+      "new": "    m_helpHudInfo.closeToHelpSoundKey[1] = key;\n    m_closeToFriendlyIsActive = true;\n}\n\n \nstd::string HelpHudCompTemplate::getCloseToHelpSoundKeyFriendly()\n{\n    return m_helpHudInfo.closeToHelpSoundKey[1];\n}\n",
+      "old": "    m_helpHudInfo.closeToHelpSoundKeyFriendly = key;\n    m_closeToFriendlyIsActive = true;\n}\n\n \nstd::string HelpHudCompTemplate::getCloseToHelpSoundKeyFriendly()\n{\n    return m_helpHudInfo.closeToHelpSoundKeyFriendly;\n}\n"
+    },
+    {
+      "new": "    m_helpHudInfo.closeToHelpStringKey[2] = key;\n    m_closeToEnemyIsActive = true;\n}\n\n \nstd::string HelpHudCompTemplate::getCloseToHelpStringKeyEnemy()\n{\n    return m_helpHudInfo.closeToHelpStringKey[2];\n}\n",
+      "old": "    m_helpHudInfo.closeToHelpStringKeyEnemy = key;\n    m_closeToEnemyIsActive = true;\n}\n\n \nstd::string HelpHudCompTemplate::getCloseToHelpStringKeyEnemy()\n{\n    return m_helpHudInfo.closeToHelpStringKeyEnemy;\n}\n"
+    },
+    {
+      "new": "    m_helpHudInfo.closeToHelpSoundKey[2] = key;\n    m_closeToEnemyIsActive = true;\n}\n\n \nstd::string HelpHudCompTemplate::getCloseToHelpSoundKeyEnemy()\n{\n    return m_helpHudInfo.closeToHelpSoundKey[2];\n}\n",
+      "old": "    m_helpHudInfo.closeToHelpSoundKeyEnemy = key;\n    m_closeToEnemyIsActive = true;\n}\n\n \nstd::string HelpHudCompTemplate::getCloseToHelpSoundKeyEnemy()\n{\n    return m_helpHudInfo.closeToHelpSoundKeyEnemy;\n}\n"
+    },
+    {
+      "new": "    if (!m_helpHudInfo.closeToHelpStringKey[0].empty())\n        script << \"ObjectTemplate.HelpHud.closeToHelpStringKeyNeutral \\\"\"\n               << m_helpHudInfo.closeToHelpStringKey[0] << \"\\\"\" << std::endl;\n    if (!m_helpHudInfo.closeToHelpSoundKey[0].empty())\n        script << \"ObjectTemplate.HelpHud.closeToHelpSoundKeyNeutral \\\"\"\n               << m_helpHudInfo.closeToHelpSoundKey[0] << \"\\\"\" << std::endl;\n    if (!m_helpHudInfo.closeToHelpStringKey[1].empty())\n        script << \"ObjectTemplate.HelpHud.closeToHelpStringKeyFriendly \\\"\"\n               << m_helpHudInfo.closeToHelpStringKey[1] << \"\\\"\" << std::endl;\n    if (!m_helpHudInfo.closeToHelpSoundKey[1].empty())\n        script << \"ObjectTemplate.HelpHud.closeToHelpSoundKeyFriendly \\\"\"\n               << m_helpHudInfo.closeToHelpSoundKey[1] << \"\\\"\" << std::endl;\n    if (!m_helpHudInfo.closeToHelpStringKey[2].empty())\n        script << \"ObjectTemplate.HelpHud.closeToHelpStringKeyEnemy \\\"\"\n               << m_helpHudInfo.closeToHelpStringKey[2] << \"\\\"\" << std::endl;\n    if (!m_helpHudInfo.closeToHelpSoundKey[2].empty())\n        script << \"ObjectTemplate.HelpHud.closeToHelpSoundKeyEnemy \\\"\"\n               << m_helpHudInfo.closeToHelpSoundKey[2] << \"\\\"\" << std::endl;\n",
+      "old": "    if (!m_helpHudInfo.closeToHelpStringKeyNeutral.empty())\n        script << \"ObjectTemplate.HelpHud.closeToHelpStringKeyNeutral \\\"\"\n               << m_helpHudInfo.closeToHelpStringKeyNeutral << \"\\\"\" << std::endl;\n    if (!m_helpHudInfo.closeToHelpSoundKeyNeutral.empty())\n        script << \"ObjectTemplate.HelpHud.closeToHelpSoundKeyNeutral \\\"\"\n               << m_helpHudInfo.closeToHelpSoundKeyNeutral << \"\\\"\" << std::endl;\n    if (!m_helpHudInfo.closeToHelpStringKeyFriendly.empty())\n        script << \"ObjectTemplate.HelpHud.closeToHelpStringKeyFriendly \\\"\"\n               << m_helpHudInfo.closeToHelpStringKeyFriendly << \"\\\"\" << std::endl;\n    if (!m_helpHudInfo.closeToHelpSoundKeyFriendly.empty())\n        script << \"ObjectTemplate.HelpHud.closeToHelpSoundKeyFriendly \\\"\"\n               << m_helpHudInfo.closeToHelpSoundKeyFriendly << \"\\\"\" << std::endl;\n    if (!m_helpHudInfo.closeToHelpStringKeyEnemy.empty())\n        script << \"ObjectTemplate.HelpHud.closeToHelpStringKeyEnemy \\\"\"\n               << m_helpHudInfo.closeToHelpStringKeyEnemy << \"\\\"\" << std::endl;\n    if (!m_helpHudInfo.closeToHelpSoundKeyEnemy.empty())\n        script << \"ObjectTemplate.HelpHud.closeToHelpSoundKeyEnemy \\\"\"\n               << m_helpHudInfo.closeToHelpSoundKeyEnemy << \"\\\"\" << std::endl;\n"
     }
   ],
   "version": 1

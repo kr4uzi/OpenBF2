@@ -14,9 +14,9 @@ struct PlayerStatKey
     std::string longName;
     std::string textValue;
     int numberValue;
-    PlayerStatKey(const char* code, const char* name)
+    PlayerStatKey(const std::string& name, const std::string& code)
         : type(0), wireCode(code), longName(name), numberValue(0) /* RECON: unverified */ {}
-    PlayerStatKey(const char* code, const char* name, const char* text)
+    PlayerStatKey(const std::string& name, const std::string& code, const std::string& text)
         : type(1), wireCode(code), longName(name), textValue(text) /* RECON: unverified */ {}
     void set(const std::string&);
 };

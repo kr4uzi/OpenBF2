@@ -355,38 +355,36 @@ private:
      
       int              m_scrollPage;
       bool             m_useRelativePaths;
+      int              m_historyCursor;
       std::string      m_workingPath;
       std::string      m_workingFile;
       bool             m_allowMultipleFileLoad;
      
      
      
-      int              m_historyCursor;
       int              m_access;                    
 
      
       std::string      m_keyBindings[12];
 
      
+      void           (*m_exitCallBack)(void*);
+      void*            m_exitCallBackData;
       int              m_autoComplLength;
       int              m_unknown15C;
+      int              m_autoComplPresses;
      
      
      
      
      
       bool             m_autoComplNoDot;
-     
-     
-      int              m_autoComplPresses;
-
-     
-     
-      bool             m_pendingExtendedKey;
-      void           (*m_exitCallBack)(void*);
-      void*            m_exitCallBackData;
       bool             m_echoErrors;
       bool             m_echo;
+      bool             m_pendingExtendedKey;
+
+      std::string      m_currentScript;             
+      int              m_currentScriptLine;         
      
      
      
@@ -394,9 +392,6 @@ private:
       Level            m_levels[10];
       Level*           m_currentLevel;  
       int              m_depth;         
-     
-      std::string      m_currentScript;             
-      int              m_currentScriptLine;         
 
       bool             m_fromArchive;  
      
@@ -408,6 +403,7 @@ private:
       bool             m_outputRedirectAppend;      
                                                              
                                                              
+      int              m_unknown44C[4];
       bool           (*m_handleCommandHook)(const char*, int);
      
 };

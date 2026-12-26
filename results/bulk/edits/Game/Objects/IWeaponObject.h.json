@@ -1,0 +1,9 @@
+{
+  "edits": [
+    {
+      "new": "    virtual bool  releaseProjectile(IObject*) = 0;                    \n",
+      "old": "    virtual void  releaseProjectile(IObject*) = 0;                    \n"
+    }
+  ],
+  "version": 1
+}

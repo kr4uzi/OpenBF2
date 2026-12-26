@@ -13,6 +13,17 @@
 namespace dice {
 namespace hfe {
 
+static inline Vec2 subtractVec2(const Vec2& lhs, const Vec2& rhs)
+/* RECON: unverified */ {
+    Vec2 result(lhs.x - rhs.x, lhs.y - rhs.y);
+    return result;
+}
+
+static inline float dotVec2(const Vec2& lhs, const Vec2& rhs)
+/* RECON: unverified */ {
+    return lhs.x * rhs.x + lhs.y * rhs.y;
+}
+
  
 PlanePolygon::PlanePolygon()
 {
@@ -198,28 +209,20 @@ PlanePolygon::~PlanePolygon()
 IPlanePolygon* PlanePolygon::fromTransform(const Mat4& transformation) const
 /* RECON: different 33:27408 */ {
     std::list<Vec2> transformed;
-    Vec2 flat;
-    flat.x = 0.0f;
-    flat.y = 0.0f;
-    Vec3 point;
-    point.x = 0.0f;
-    point.y = 0.0f;
-    point.z = 0.0f;
+    Vec2 flat(0.0f, 0.0f);
+    Vec3 point(0.0f, 0.0f, 0.0f);
 
     PlanePolygon* const polygon = new PlanePolygon();
     const float* const m = transformation.m;
     for (std::list<Vec2>::const_iterator it = m_vertices.begin(); it != m_vertices.end(); ++it)
     {
         vec2ToVec3XZ(*it, point);
-        const double y = static_cast<double>(m[9]) * point.z + static_cast<double>(m[5]) * point.y +
-                         static_cast<double>(m[1]) * point.x + m[13];
-        const double z = static_cast<double>(point.z) * m[10] + static_cast<double>(point.y) * m[6] +
-                         static_cast<double>(point.x) * m[2] + m[14];
-        point.x = static_cast<float>(static_cast<double>(m[4]) * point.y +
-                                     static_cast<double>(m[0]) * point.x +
-                                     static_cast<double>(m[8]) * point.z + m[12]);
-        point.y = static_cast<float>(y);
-        point.z = static_cast<float>(z);
+        const float x = m[0] * point.x + m[4] * point.y + m[8] * point.z + m[12];
+        const float y = m[1] * point.x + m[5] * point.y + m[9] * point.z + m[13];
+        const float z = m[2] * point.x + m[6] * point.y + m[10] * point.z + m[14];
+        point.x = x;
+        point.y = y;
+        point.z = z;
         vec3ToVec2XZ(point, flat);
         transformed.push_back(flat);
     }
@@ -243,14 +246,12 @@ const std::list<Vec2>& PlanePolygon::getVertices() const
  
 void PlanePolygon::getScaledVertices(std::list<Vec2>& out, const Vec2& scale) const
 /* RECON: different 33:18503 */ {
-    Vec2 scaled;
-    scaled.x = 0.0f;
-    scaled.y = 0.0f;
+    Vec2 scaled(0.0f, 0.0f);
     out.clear();
     for (std::list<Vec2>::const_iterator it = m_vertices.begin(); it != m_vertices.end(); ++it)
     {
-        scaled.x = scale.x * it->x;
-        scaled.y = it->y * scale.y;
+        scaled.x = it->x * scale.x;
+        scaled.y = scale.y * it->y;
         out.push_back(scaled);
     }
 }
@@ -259,23 +260,27 @@ void PlanePolygon::getScaledVertices(std::list<Vec2>& out, const Vec2& scale) co
 bool PlanePolygon::intersects(const Vec2& a, const Vec2& b) const
 /* RECON: different 33:12572 */ {
     Vec2 normal( 0.0f, 0.0f );
+    Vec2 diff( 0.0f, 0.0f );
+    Vec2 other( 0.0f, 0.0f );
     getNormal(a, normal);
      
-    const Vec2& last = *m_vertices.end();
-    float previous = (last.x - b.x) * normal.x + (last.y - b.y) * normal.y;
+    diff = subtractVec2(*m_vertices.end(), b);
+    float previous = dotVec2(diff, normal);
     std::list<Vec2>::const_iterator it = m_vertices.begin();
-    float current = (it->x - b.x) * normal.x + (it->y - b.y) * normal.y;
+    diff = subtractVec2(*it, b);
+    float current = dotVec2(diff, normal);
      
     if (previous >= 0.0f ? current <= 0.0f : current >= 0.0f)
         return true;
     previous = current;
     for (++it; it != m_vertices.end(); ++it)
     {
-        current = (it->x - b.x) * normal.x + (it->y - b.y) * normal.y;
+        diff = subtractVec2(*it, b);
+        current = dotVec2(diff, normal);
         if (!(previous >= 0.0f))
         {
              
-            if (normal.x * 0.0f + normal.y * 0.0f >= 0.0f)
+            if (dotVec2(other, normal) >= 0.0f)
                 return true;
         }
         else if (current <= 0.0f)
@@ -317,4 +322,4 @@ bool PlanePolygon::isInside(const Vec2& a, const Vec2& b) const
 
 }  
 }  
-/* RECON: missing 33:27086 _ZNSt4listIN4dice3hfe4Vec2ESaIS2_EE18_M_assign_dispatchISt14_List_iteratorIS2_RKS2_PS7_EEEvT_SB_12__false_type */
+/* RECON: missing 33:27086 std::list::_M_assign_dispatch */

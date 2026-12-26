@@ -173,7 +173,7 @@ protected:
      
       float m_newCar2MinRpm;                      
       float m_newCar2MaxRpm;                      
-      unsigned char m_newCar2UseClutchedTorque;   
+      bool m_newCar2UseClutchedTorque;   
       float m_newCar2WheelInertia;
       float m_newCar2EngineFeedbackMod;           
       float m_newCar2BrakeTorque;                 

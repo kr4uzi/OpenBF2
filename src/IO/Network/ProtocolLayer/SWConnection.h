@@ -1,4 +1,4 @@
-#line 1 "IO/Network/ProtocolLayer/SWConnection.h"
+/* RECON: partial */ #line 1 "IO/Network/ProtocolLayer/SWConnection.h"
  
  
 
@@ -39,6 +39,16 @@ public:
     ~SWConnection();
 
     void reset();
+
+    bool isRecvQueueFull() const
+    /* RECON: unverified */ {
+        if (m_recvBuffer)
+        {
+            const int space = 256 - m_recvBuffer->m_count;
+            return space <= 0;
+        }
+        return true;
+    }
 
      
      

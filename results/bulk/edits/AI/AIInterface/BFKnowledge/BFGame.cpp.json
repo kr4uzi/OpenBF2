@@ -1,0 +1,33 @@
+{
+  "edits": [
+    {
+      "new": "#include <iostream>\n#include \"BFGame.h\"\n",
+      "old": "\n#include \"BFGame.h\"\n"
+    },
+    {
+      "new": "    return settings->stringGet(std::string(\"GSLevelDirectory\"), std::string(\"\")) +\n           settings->stringGet(std::string(\"GSLoadLevel\"), std::string(\"\"));\n",
+      "old": "    const std::string& level =\n        settings->stringGet(std::string(\"GSLoadLevel\"), std::string(\"\"));\n    const std::string& directory =\n        settings->stringGet(std::string(\"GSLevelDirectory\"), std::string(\"\"));\n\n    return directory + level;\n"
+    },
+    {
+      "new": "    const Vec4& values = gameLogic->getFogStartEndAndBase();\n    const Vec4 fog(values.x, values.y, values.z, values.w);\n\n    float t = 0.0f;\n",
+      "old": "    const Vec4& fog = gameLogic->getFogStartEndAndBase();\n\n    float t = 0.0f;\n"
+    },
+    {
+      "new": "    game->sendSpottedMessage(player, networkableId, Vec2(0.0f, 0.0f), static_cast<world::VehicleType>(26));\n",
+      "old": "    Vec2 zero;\n    zero.x = 0.0f;\n    zero.y = 0.0f;\n    game->sendSpottedMessage(player, networkableId, zero, static_cast<world::VehicleType>(26));   \n"
+    },
+    {
+      "new": "    const Vec4 fog(values.x, values.y, values.z, values.w);\n    const float start = fog.x;\n    const float end = fog.y;\n    const float slope = fog.z;\n    const float base = fog.w;\n\n    float t = 0.0f;\n    for (;;)\n    {\n        const float linear  = slope * t;\n        const float density = (base > linear) ? linear : (t * t * t + base);\n",
+      "old": "    const Vec4 fog(values.x, values.y, values.z, values.w);\n\n    float t = 0.0f;\n    for (;;)\n    {\n        const float linear  = fog.z * t;\n        const float density = (fog.w > linear) ? linear : (t * t * t + fog.w);\n"
+    },
+    {
+      "new": "    const float fogged = t * (end - start) + start;\n",
+      "old": "    const float fogged = t * (fog.y - fog.x) + fog.x;\n"
+    },
+    {
+      "new": "    ControlPointMap::iterator it(0);\n    ControlPointMap* const points = gameLogic->getControlPointMap();                       \n    for (it = points->begin(); it != points->end(); ++it)\n    {\n        vec3ToVec2XZ(it->second->getAbsolutePosition(), position);                         \n",
+      "old": "    ControlPointMap* const points = gameLogic->getControlPointMap();                       \n    for (ControlPointMap::iterator it = points->begin(); it != points->end(); ++it)\n    {\n        vec3ToVec2XZ(it->second->getAbsolutePosition(), position);                         \n"
+    }
+  ],
+  "version": 1
+}

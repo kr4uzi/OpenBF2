@@ -1,0 +1,9 @@
+{
+  "edits": [
+    {
+      "new": "public:\n    Object() {}\n    Object(const char* name, const char* type) : m_name(name), m_type(type) {}\n    virtual ~Object();\n",
+      "old": "public:\n    virtual ~Object();\n"
+    }
+  ],
+  "version": 1
+}

@@ -1,6 +1,6 @@
 /* RECON: partial 33:999 */ #line 1 "Game/Objects/Fx/ExplosionEffectFlashBang.cpp"
  
- 
+#include <iostream>
 #include "ExplosionEffectFlashBang.h"
 #if defined(BF2_STATIC_PLUGINS) && !defined(_MSC_VER)
  

@@ -1577,7 +1577,7 @@ void Player::toggleFreeCameraEnabled()
 void Player::setOverheadCameraTopDownView(bool topDown)
 /* RECON: different 33:46613 */ {
     setCommanderCamOverhead(topDown);                                 
-    if (topDown == (m_overheadCameraTopDownView != 0))
+    if (topDown == m_overheadCameraTopDownView)
         return;
 #if !DEDICATED
      
@@ -1892,8 +1892,8 @@ void Player::setIsGasMaskOn(bool enabled, bool force)
 
  
  
-void Player::setMaskSetting(int setting)
-/* RECON: unverified */ {
+void Player::setMaskSetting(unsigned int setting)
+/* RECON: different 33:50602 */ {
     if (setting == 0)                                    
     {
         m_playerGasMaskChangeTimer     = 0.0f;           
@@ -1930,13 +1930,13 @@ int Player::getMaskSetting() const
  
  
 void Player::toggleNightVision()
-/* RECON: different 33:59701 */ {
+{
     m_nightVision = !m_nightVision;
     setNightVision(m_nightVision, false);
 }
 
 bool Player::getNightVision() const
-/* RECON: different 33:16779 */ {
+{
     return m_nightVision;
 }
 
@@ -1963,13 +1963,13 @@ int Player::getKit() const
 
  
 float Player::getBlurValue() const
-/* RECON: different 33:37768 */ {
+{
     return m_blurValue;                                     
 }
 
  
 bool Player::getIsGasMaskOn() const
-/* RECON: different 33:54170 */ {
+{
     return m_isGasMaskOn;
 }
 
@@ -2109,7 +2109,7 @@ bool Player::getIsNearGasCloud() const
  
 #if !DEDICATED
 void Player::setGasMaskHudItem(bool enabled)
-{
+/* RECON: unverified */ {
     if (isDedicated() || world::playerManager->getLocalHumanPlayer() != this)
         return;
     if (m_byte32D == enabled)
@@ -2137,7 +2137,7 @@ float Player::getPlayerNightVisionChangeTimer() const
 #if !DEDICATED
  
 float Player::getNormalizedNightVisionPower()
-{
+/* RECON: unverified */ {
     if (g_bf2Render && postProductionFrameWork())
         return m_field324 / postGetNightVisionMaxPower(postProductionFrameWork());
     return 1.0f;
@@ -2196,7 +2196,7 @@ bool Player::hasGasCloudImmunity() const
  
  
 void Player::handleGasClouds(float deltaTime)
-{
+/* RECON: different 33:63103 */ {
     handleBlurryVision(deltaTime);
 
     if (hasGasCloudImmunity())
@@ -2279,7 +2279,7 @@ void Player::handleGasClouds(float deltaTime)
 
  
 void Player::handleBlurryVision(float deltaTime)
-{
+/* RECON: different 33:33470 */ {
     if (getIsGasMaskOn()
         && !m_isInTearGas
         && world::playerManager->getLocalHumanPlayer() == this)
@@ -2380,7 +2380,7 @@ void Player::handleBlurryVision(float deltaTime)
  
  
 void Player::handleNightVision(float deltaTime)
-{
+/* RECON: unverified */ {
      
     if (g_system->getExactTime() - m_field31C >= 1.0)
     {
@@ -2450,14 +2450,8 @@ void Player::handleNightVision(float deltaTime)
  
 void Player::handleNightVision(float deltaTime)
 {
-#if DEDICATED && !defined(_MSC_VER)
-    if (active_object_arithmetic::refreshNightVision(g_system->getExactTime(),m_field31C))
-        m_field31C = active_object_arithmetic::nightVisionStamp(g_system->getExactTime());
-#else
-    const float exactTime = static_cast<float>(g_system->getExactTime());
-    if (exactTime - m_field31C >= 1.0f)
+    if (g_system->getExactTime() - m_field31C >= 1.0)
         m_field31C = static_cast<float>(g_system->getExactTime());
-#endif
 
     if (m_field324 <= 0.0f)
     {
@@ -2465,7 +2459,7 @@ void Player::handleNightVision(float deltaTime)
         {
             setNightVision(false, false);
             if (!gameLogic->isServer()
-                && world::playerManager->getLocalHumanPlayer() == this)
+                && this == world::playerManager->getLocalHumanPlayer())
             {
                 game->sendGameEventToAllPlaying(new SetNightVisionEvent(getId(), false));
             }
@@ -2484,7 +2478,7 @@ void Player::handleNightVision(float deltaTime)
 
  
 void Player::setNightVision(bool enabled, bool force)
-{
+/* RECON: different 33:57906 */ {
 #if !DEDICATED
      
      
@@ -2504,7 +2498,7 @@ void Player::setNightVision(bool enabled, bool force)
 #if !DEDICATED
  
 void Player::rechargeNightVision()
-{
+/* RECON: unverified */ {
     if (g_bf2Render && postProductionFrameWork())
         m_field324 = postGetNightVisionMaxPower(postProductionFrameWork());
 }
@@ -2518,7 +2512,7 @@ void Player::rechargeNightVision()
  
  
 void Player::setVisualNightVision(bool enabled)
-{
+/* RECON: different 33:67052 */ {
     if (world::playerManager->getLocalHumanPlayer() == this)
     {
          
@@ -2592,7 +2586,7 @@ void Player::setVisualNightVision(bool enabled)
  
  
 void Player::setNightVisionHudItem(bool enabled)
-{
+/* RECON: unverified */ {
     if (isDedicated() || enabled == m_byte32C)
         return;
     if (enabled)
@@ -2626,7 +2620,7 @@ void Player::setNightVisionMaskOverlay(bool  )
  
  
 bool Player::playerInHelicopter()
-{
+/* RECON: different 33:28881 */ {
     if (getDefaultVehicle() == getVehicle())
         return false;
     world::IObject* engine = 0;
@@ -2648,9 +2642,9 @@ bool Player::playerInHelicopter()
  
  
 void Player::setBlurryVision(float fadeTime, float holdTime, float damage)
-{
+/* RECON: different 33:60158 */ {
     if (m_field2F4 <= 0.0f && fadeTime > 0.0f && !m_byte32E
-        && world::playerManager->getLocalHumanPlayer() == this)
+        && this == world::playerManager->getLocalHumanPlayer())
     {
         g_bfSound->playSound(std::string("S_TearGas"));
         m_byte32E = true;
@@ -2665,10 +2659,7 @@ void Player::setBlurryVision(float fadeTime, float holdTime, float damage)
             static_cast<WeakPtr<world::IObject>::Ctrl*>(m_defaultVehicleWeak);
         world::IObject* const vehicle = control ? control->target : 0;
         if (vehicle)
-        {
-            const Vec3& position = vehicle->getAbsolutePosition();
-            m_tearGasPosition = position;
-        }
+            m_tearGasPosition = vehicle->getAbsolutePosition();
     }
     m_field2E4 = damage;
     m_field2F4 = fadeTime;
@@ -2721,7 +2712,7 @@ void Player::resetOnDeath()
  
  
 void Player::disableBlurryVision()
-{
+/* RECON: different 33:19972 */ {
     m_blurValue = 0.0f;                                                   
     m_field2E4  = 0.0f;                                                   
     m_field2F4  = 0.0f;                                                   
@@ -2755,7 +2746,7 @@ void Player::disableBlurryVision()
  
  
 void Player::resetStats()
-{
+/* RECON: different 33:22634 */ {
     m_worldTime        = -99999.0f;                                       
     m_timeOutSideWorld = 0.0f;                                            
     m_field250         = 0;                                               
@@ -2793,7 +2784,7 @@ void Player::reset()
  
  
 bool Player::getIsThisASpam(bool countIt)
-{
+/* RECON: different 33:37867 */ {
     int maxFlagCount = serverInfo->m_block.radioMaxSpamFlagCount;         
     if (getIsCommander())                                                 
         maxFlagCount *= 2;
@@ -2819,7 +2810,7 @@ namespace {
  
  
 void releasePlayerWeakBlock(void* block)
-{
+/* RECON: unverified */ {
     if (!block)
         return;
     int* const count = static_cast<int*>(block);
@@ -2832,7 +2823,7 @@ void releasePlayerWeakBlock(void* block)
  
  
 Player::~Player()
-{
+/* RECON: different 33:35707 33:38983 33:44725 */ {
     if (ai::g_aiInstance)                                                 
         eventManager->postEvent(ECAI, 13, this, 0.0f);                    
 
@@ -2872,7 +2863,7 @@ namespace {
  
  
 void Player::allocateFreeCamera()
-{
+/* RECON: different 33:39423 */ {
     if (m_playerId == -1)                
         return;
 
@@ -2975,25 +2966,25 @@ const world::IObjectTemplate* Player::getPersonalDecalTemplate() const
  
  
 void Player::enableVOHelp(bool enabled)
-{
+/* RECON: unverified */ {
     if (m_voHelp)
         m_voHelp->enable(enabled);
 }
  
 void Player::enableVOHelpMessage(int id)
-{
+/* RECON: unverified */ {
     if (m_voHelp)
         m_voHelp->disableMessage(id, false);
 }
  
 void Player::disableVOHelpMessage(int id)
-{
+/* RECON: unverified */ {
     if (m_voHelp)
         m_voHelp->disableMessage(id, true);
 }
  
 bool Player::getVOHelpMessagePlayed(int id)
-{
+/* RECON: unverified */ {
     return m_voHelp && m_voHelp->messagePlayed(id);
 }
 #else
@@ -3038,7 +3029,7 @@ void Player::setFlags(const Flag32Bits<IPlayer>& flags)
 }
 
 bool Player::testFlags(const Flag32Bits<IPlayer>& flags) const
-{
+/* RECON: different 33:23464 */ {
     const unsigned int word = static_cast<unsigned int>(m_flags);
     if ((word & flags.set) != flags.set)
         return false;
@@ -3073,14 +3064,14 @@ int Player::getRef()
  
 int Player::release()
 {
-    const int refs = --m_refs;
+    int refs = m_refs; --refs; m_refs = refs;
     if (refs == 0)
         delete this;                 
     return refs;
 }
 
 void* Player::queryInterface(unsigned int iid) const
-{
+/* RECON: different 33:54813 */ {
     if (iid == IID_IBase || iid == world::IID_IPlayer)
         return const_cast<Player*>(this);
 
@@ -3160,7 +3151,10 @@ void Player::resetTickCounter()    { m_tickCount = 0; }
  
 void Player::setInterpolationTime(unsigned int time)
 {
-    m_interpolationTime = time < 0x200u ? time : 0x200u;
+    unsigned int clamped = 0x200;
+    if (clamped > time)
+        clamped = time;
+    m_interpolationTime = clamped;
 }
 
 unsigned int Player::getInterpolationTime() const
@@ -3190,7 +3184,7 @@ namespace {
 
  
 world::IPlayerControlObject* armedControlObjectFrom(world::IObject* start)
-{
+/* RECON: unverified */ {
     world::IPlayerControlObject* pco = 0;
     for (world::IObject* obj = start; obj != 0; obj = obj->getParent())
     {
@@ -3211,7 +3205,7 @@ world::IPlayerControlObject* armedControlObjectFrom(world::IObject* start)
 }  
 
 world::IPlayerControlObject* Player::getWeaponVehicle()
-{
+/* RECON: different 33:50961 */ {
     if (world::IPlayerControlObject* pco = armedControlObjectFrom(getVehicle()))
         return pco;
     return armedControlObjectFrom(getDefaultVehicle());
@@ -3221,7 +3215,7 @@ world::IPlayerControlObject* Player::getWeaponVehicle()
  
  
 void Player::forceSetRemoteClientAmmo(unsigned int firedMask)
-{
+/* RECON: different 33:58444 */ {
     if (!getVehicle())
         return;
     world::IPlayerControlObject* const pco = getWeaponVehicle();
@@ -3230,27 +3224,29 @@ void Player::forceSetRemoteClientAmmo(unsigned int firedMask)
 
     for (int w = 0; w <= 2; ++w)
     {
-        if (((1u << w) & firedMask) == 0)
+        if (!(firedMask & (1 << w)))
             continue;
+        world::IWeaponObject* weaponInterface = 0;
         world::IObject* const weapon = pco->getActiveWeapon(w);
-        if (!weapon)
-            continue;
-        world::IWeaponObject* const weaponInterface =
-            static_cast<world::IWeaponObject*>(weapon->queryInterface(world::IID_IWeaponObject));
+        if (weapon)
+            weaponInterface =
+                static_cast<world::IWeaponObject*>(weapon->queryInterface(world::IID_IWeaponObject));
         if (!weaponInterface)
             continue;
 
-        weaponInterface->setAmmoInMag(0, slotDword(&m_netUpdateBuffer[m_next], 24 * w + 80));
-        weaponInterface->setFireRate(
-            static_cast<world::FireRate>(slotDword(&m_netUpdateBuffer[m_next], 24 * w + 84)));
+        weaponInterface->setAmmoInMag(0,
+            *reinterpret_cast<int*>(&m_netUpdateBuffer[m_next].buff[24 * w + 80]));
+        weaponInterface->setFireRate(static_cast<world::FireRate>(
+            *reinterpret_cast<int*>(&m_netUpdateBuffer[m_next].buff[24 * w + 84])));
         if (weaponInterface->getUsesHeat())
-            weaponInterface->setHeat(slotFloat(&m_netUpdateBuffer[m_next], 24 * w + 92));
+            weaponInterface->setHeat(
+                *reinterpret_cast<float*>(&m_netUpdateBuffer[m_next].buff[24 * w + 92]));
         if (m_netUpdateBuffer[m_next].buff[24 * w + 88])
             weaponInterface->setCurrentNrOfMags(2);
         else
             weaponInterface->setCurrentNrOfMags(1);
-        weaponInterface->setFlags(
-            static_cast<unsigned int>(slotDword(&m_netUpdateBuffer[m_next], 24 * w + 96)));
+        weaponInterface->setFlags(static_cast<unsigned int>(
+            *reinterpret_cast<int*>(&m_netUpdateBuffer[m_next].buff[24 * w + 96])));
     }
 }
 
@@ -3258,7 +3254,7 @@ void Player::forceSetRemoteClientAmmo(unsigned int firedMask)
  
  
 void Player::updateGhostFiringState()
-{
+/* RECON: different 33:55140 */ {
     world::IPlayerControlObject* weaponVehicle = getWeaponVehicle();
     if (!weaponVehicle)
     {
@@ -3273,12 +3269,17 @@ void Player::updateGhostFiringState()
     for (int i = 0; i <= 2; ++i)
     {
         world::IObject* weapon = weaponVehicle->getActiveWeapon(i);
-        world::IWeaponObject* w = weapon ? static_cast<world::IWeaponObject*>(
-            weapon->queryInterface(world::IID_IWeaponObject)) : 0;
+        world::IWeaponObject* w = 0;
+        bool usable = false;
+        if (weapon)
+        {
+            w = static_cast<world::IWeaponObject*>(
+                weapon->queryInterface(world::IID_IWeaponObject));
+            if (w)
+                usable = !(weapon->getFlags() & 1);
+        }
 
-         
-         
-        if (w != 0 && (weapon->getFlags() & 1) == 0 && w->getMagSize() != 0)
+        if (usable && w->getMagSize() != 0)
         {
             m_ghostFire20C[i] = w->getAmmoInMag(0);
             m_ghostFire218[i] = w->getFireRate();
@@ -3299,7 +3300,7 @@ void Player::updateGhostFiringState()
 
  
 bool Player::getHitIndicator() const
-{
+/* RECON: different 33:57682 */ {
     const unsigned char value = m_hitIndicator;
     m_hitIndicator = 0;
     return value != 0;
@@ -3308,30 +3309,33 @@ bool Player::getHitIndicator() const
  
  
  
-float Player::updateHitFromDirection(const Vec3& direction)
-{
-    Vec3 horizontal( direction.x, 0.0f, direction.z );
+static inline void normalizeHitVector(Vec3& v)
+/* RECON: unverified */ {
+    const float lengthSquared = v.x * v.x + v.y * v.y + v.z * v.z;
 
-    const float lengthSquared =
-        horizontal.z * horizontal.z
-        + (horizontal.x * horizontal.x + horizontal.y * horizontal.y);
+    if (std::fabs(lengthSquared - 1.0f) < FLT_EPSILON)
+        return;
 
-    if (!(std::fabs(lengthSquared - 1.0f) < FLT_EPSILON))
+    if (std::fabs(lengthSquared) < FLT_EPSILON)
     {
-        if (std::fabs(lengthSquared) < FLT_EPSILON)
-        {
-            horizontal.x = 0.0f;
-            horizontal.y = 0.0f;
-            horizontal.z = 0.0f;
-        }
-        else
-        {
-            const float inverseLength = 1.0f / std::sqrt(lengthSquared);
-            horizontal.x *= inverseLength;
-            horizontal.y *= inverseLength;
-            horizontal.z *= inverseLength;
-        }
+        v.x = 0.0f;
+        v.y = 0.0f;
+        v.z = 0.0f;
+        return;
     }
+
+    const float inverseLength = 1.0f / std::sqrt(lengthSquared);
+    v.x *= inverseLength;
+    v.y *= inverseLength;
+    v.z *= inverseLength;
+}
+
+float Player::updateHitFromDirection(const Vec3& direction)
+/* RECON: different 33:20698 */ {
+    const float x = direction.x;
+    const float z = direction.z;
+    Vec3 horizontal(x, 0.0f, z);
+    normalizeHitVector(horizontal);
 
     const float angle = std::fmod(std::atan2(horizontal.x, horizontal.z), 6.2831855f);
     m_hitFromDirection = angle;
@@ -3377,7 +3381,8 @@ void Player::forceSetClientAmmo(unsigned int slotMask)
 
     for (int slot = 0; slot <= 2; ++slot)
     {
-        if (((1u << slot) & slotMask) == 0)
+        const unsigned int slotBit = 1u << slot;
+        if (!(slotMask & slotBit))
             continue;
 
         world::IObject* const object = pco->getActiveWeapon(slot);
@@ -3403,21 +3408,30 @@ void Player::forceSetClientAmmo(unsigned int slotMask)
  
  
  
+static inline world::IPlayerControlObject* playerControlObjectFrom(world::IObject* object)
+/* RECON: unverified */ {
+    for (world::IObject* walk = object; walk != 0; walk = walk->getParent())
+    {
+        world::IPlayerControlObject* pco = static_cast<world::IPlayerControlObject*>(
+            walk->queryInterface(world::IID_IPlayerControlObject));
+        if (pco)
+            return pco;
+    }
+    return 0;
+}
+
 void Player::updateWeaponLimits(world::IObject* object)
 {
     if (!object)
         return;
 
-    world::IPlayerControlObject* pco = 0;
-    for (world::IObject* walk = object; walk != 0; walk = walk->getParent())
-    {
-        pco = static_cast<world::IPlayerControlObject*>(
-            walk->queryInterface(world::IID_IPlayerControlObject));
-        if (pco)
-            break;
-    }
+    world::IPlayerControlObject* const pco = playerControlObjectFrom(object);
     if (!pco)
         return;
+
+    if (0)
+        Debug(DEBUGTYPE_6, "Game/GameLogic/Player.cpp", __LINE__, "")
+            << "updateWeaponLimits";
 
     for (int slot = 0; slot <= 2; ++slot)
     {
@@ -3444,7 +3458,7 @@ void Player::updateWeaponLimits(world::IObject* object)
  
  
 void Player::updateFiringState(unsigned int slotMask, world::IObject* object)
-{
+/* RECON: different 33:66094 */ {
     world::IPlayerControlObject* pco = 0;
     if (object)
     {
@@ -3535,7 +3549,7 @@ void Player::updateFiringState(unsigned int slotMask, world::IObject* object)
  
  
 bool Player::getStateSync(io::BitStream* stream, world::IObject* object)
-{
+/* RECON: different 33:38885 */ {
     typedef world::object_detail::LayoutAccess L;
     const unsigned int stateSyncStart = stream->getBitPosition();
 
@@ -3817,7 +3831,7 @@ bool Player::getStateSync(io::BitStream* stream, world::IObject* object)
  
  
 bool Player::setStateSync(io::BitStream* stream, world::IObject* object, double  )
-{
+/* RECON: different 33:11729 */ {
     typedef world::object_detail::LayoutAccess L;
 
     unsigned int value = 0;
@@ -4012,7 +4026,7 @@ bool Player::setStateSync(io::BitStream* stream, world::IObject* object, double 
 
  
 world::IObject* Player::getDefaultVehicle()
-{
+/* RECON: different 33:37502 */ {
     unsigned char* block = static_cast<unsigned char*>(m_defaultVehicleWeak);
 
     world::IObject* target = 0;
@@ -4059,7 +4073,7 @@ namespace {
 
      
     GameEvent* createVerifyPlayerTeamEvent(world::IPlayer* localPlayer, Player* player)
-    {
+    /* RECON: unverified */ {
         return new VerifyPlayerTeamEvent(localPlayer, player);
     }
 
@@ -4077,7 +4091,7 @@ void Player::setIsAlive(bool alive)
 
  
 void Player::setIsManDown(bool manDown)
-{
+/* RECON: different 33:22871 */ {
     if (manDown == m_isManDown)                            
         return;
 
@@ -4124,7 +4138,7 @@ bool Player::getIsSquadLeader() const
  
  
 static void voipKeepAliveOnRoleChange(int value, bool localOnly, const world::IPlayer* self)
-{
+/* RECON: unverified */ {
 #if !DEDICATED
     if (isDedicated() || value == 0)
         return;
@@ -4145,7 +4159,7 @@ void Player::setSquadId(unsigned int id)
 
  
 void Player::setSquadId(unsigned short id)
-{
+/* RECON: different 33:50208 */ {
     m_squadId = id;                                       
 
     if (SingletonServer::m_iNametagManager)               
@@ -4171,7 +4185,7 @@ void Player::setIsSquadLeader(bool leader)
 
  
 void Player::setIsSquadLeader(int leader)
-{
+/* RECON: different 33:13725 */ {
     m_isSquadLeader = leader != 0;                        
 
     if (gameLogic->isServer() && !m_isAI)
@@ -4191,7 +4205,7 @@ void Player::setIsCommander(bool commander)
 
  
 void Player::setIsCommander(int commander)
-{
+/* RECON: different 33:49554 */ {
     const bool wasCommander = m_isCommander;
 
     if (commander)
@@ -4239,7 +4253,7 @@ void Player::setIsRemote(bool remote)
 
  
 void Player::setProfileId(int id)
-{
+/* RECON: different 33:67806 */ {
     m_profileId = id;
 }
 
@@ -4259,7 +4273,7 @@ const std::string& Player::getPeerAddress() const
  
  
 int Player::getProfileId()
-{
+/* RECON: different 33:61296 */ {
     return m_profileId;                                   
 }
 
@@ -4313,7 +4327,7 @@ void Player::setChosenUnlockLevel(int kit, int slot, int level)
 }
 
 int Player::getUnlockLevel(int kit, int slot)
-{
+/* RECON: different 33:36436 */ {
      
     const world::KitTemplate* const kitTemplate =
         static_cast<world::KitTemplate*>(gameLogic->getKitTemplate(slot, kit));    
@@ -4326,21 +4340,23 @@ int Player::getUnlockLevel(int kit, int slot)
 }
 
 bool Player::isUnlocked(int kit, int slot, int level)
-{
+/* RECON: different 33:16123 */ {
     world::KitTemplate* const kitTemplate =
         static_cast<world::KitTemplate*>(gameLogic->getKitTemplate(slot, kit));
     const int creationIndex = kitTemplate->m_creationIndex;  
-    const std::map<int, int>& unlocks = m_unlockMaps[slot - 1];
-    const std::map<int, int>::const_iterator it = unlocks.find(creationIndex);
+    std::map<int, int>& unlocks = m_unlockMaps[slot - 1];
+    std::map<int, int>::iterator it = unlocks.find(creationIndex);
     if (it == unlocks.end() || it->second < level)
         return false;
-    return kitTemplate->getHighestUnlockLevel() >= level;
+    if (kitTemplate->getHighestUnlockLevel() >= level)
+        return true;
+    return false;
 }
 
  
  
 bool Player::makeScript(IStream* stream)
-{
+/* RECON: different 33:29363 */ {
     std::ostringstream script;
     const std::string& name = getName();
     const std::string& className = world::playerManager->getClassNameFromPlayerClassID(getClassID());
@@ -4355,9 +4371,9 @@ bool Player::makeScript(IStream* stream)
 
  
 void Player::setViewDistance(float)
-{
-    Debug(DEBUGTYPE_6, "Game/GameLogic/Player.cpp", 2394, "")
-        << "Cannot change view distance on player. Set globally in BF2Render.";
+/* RECON: different 33:12225 */ {
+    const char* message = "Cannot change view distance on player. Set globally in BF2Render.";
+    Debug(DEBUGTYPE_6, "Game/GameLogic/Player.cpp", 2394, "") << message;
 }
 
  
@@ -4368,7 +4384,7 @@ float Player::getViewDistance() const
 
  
 void Player::doAddTouchItem(world::IPlayer* other)
-{
+/* RECON: different 33:57620 */ {
     if (SingletonServer::m_iNametagManager)
         SingletonServer::m_iNametagManager->addTouchItem(other);
 }
@@ -4376,7 +4392,7 @@ void Player::doAddTouchItem(world::IPlayer* other)
  
  
 void Player::pickup(std::string templateName)
-{
+/* RECON: different 33:25771 */ {
     if (!game->queryInterface(IID_IGameServer))
         return;
     const WeakPtr<world::IObject>::Ctrl* vehicle =
@@ -4391,7 +4407,7 @@ void Player::pickup(std::string templateName)
 
  
 std::string Player::moveTo(const Vec3& position)
-{
+/* RECON: different 33:52277 */ {
     if (!gameLogic->isServer())
         return "Cannot move player from client.";
     world::IObject* const root = world::getRootParent(getVehicle());
@@ -4419,7 +4435,7 @@ bool Player::getIsUnderwater() const { return false; }
 #if !DEDICATED
  
 bool Player::isPlayerInNightMap() const
-{
+/* RECON: unverified */ {
     if (g_bf2Render && g_bf2Render->getRenderer())
         return g_bf2Render->getRenderer()->isExpansionPack();
     return false;
@@ -4430,17 +4446,17 @@ bool Player::isPlayerInNightMap() const { return false; }
 
  
  
-io::PlayerInput Player::getPlayerInput() { return m_playerInput; }
+io::PlayerInput Player::getPlayerInput() /* RECON: different 33:31143 */ { return m_playerInput; }
 
  
  
 static inline float getInputValue(const io::PlayerInput& input, io::PlayerInputMap button)
-{
+/* RECON: unverified */ {
     return (input.mappingFlags & (1ULL << button)) ? input.inputs[button] : 0.0f;
 }
 
 void Player::getAutoInput(io::PlayerInput& input, bool remote)
-{
+/* RECON: different 33:30062 */ {
     if (!remote)
     {
         const WeakPtr<world::IObject>::Ctrl* const vehicle =
@@ -4510,7 +4526,7 @@ void Player::getAutoInput(io::PlayerInput& input, bool remote)
 void Player::setPing(unsigned int ping)
 {
     unsigned int clamped = 1023;                           
-    if (ping < 1023)
+    if (clamped > ping)
         clamped = ping;
     m_ping = clamped;                                      
 }
@@ -4565,14 +4581,14 @@ void Player::setSatelliteIsReady(bool ready)
  
  
 bool Player::getUAVIsReady() const
-{
+/* RECON: different 33:57183 */ {
     if (getIsCommander())                                  
         return m_uavIsReady;                               
     return false;
 }
 
 bool Player::getSatelliteIsReady() const
-{
+/* RECON: different 33:25082 */ {
     if (getIsCommander())                                  
         return m_satelliteIsReady;                         
     return false;
@@ -4595,18 +4611,11 @@ void* Player::getAIPlayerInput() const
  
  
 void Player::setIsAIPlayer(bool ai)
-{
-    if (m_isAI)
+/* RECON: different 33:60273 */ {
+    if (!m_isAI)
     {
-        if (!ai)
+        if (ai)
         {
-            m_actionBuffer = new ActionBuffer();           
-            ::operator delete(m_aiPlayerInput);            
-            m_aiPlayerInput = 0;
-        }
-    }
-    else if (ai)
-    {
         if (m_actionBuffer)
             delete m_actionBuffer;                         
         m_actionBuffer = 0;
@@ -4619,10 +4628,17 @@ void Player::setIsAIPlayer(bool ai)
         input->dword0 = 0;
         input->dword1 = 0;
         input->flag = 0;
-        for (int i = 0; i < 64; ++i)
+        for (unsigned int i = 0; i < 64; ++i)
             input->inputs[i] = 0.0f;                       
 
         m_aiPlayerInput = input;
+        }
+    }
+    else if (!ai)
+    {
+        m_actionBuffer = new ActionBuffer();           
+        ::operator delete(m_aiPlayerInput);            
+        m_aiPlayerInput = 0;
     }
 
     m_isAI = ai;                                           
@@ -4631,7 +4647,7 @@ void Player::setIsAIPlayer(bool ai)
  
  
 void Player::updateCommanderStatus()
-{
+/* RECON: different 33:26023 */ {
     if (!gameLogic->isServer())                            
         return;
 
@@ -4642,11 +4658,13 @@ void Player::updateCommanderStatus()
         return;
     }
 
-    if (!world::commanderToolsManager)
+    const char* const manager =
+        reinterpret_cast<const char*>(world::CommanderToolsManager::m_instance);
+    if (!manager)
         return;
 
     const world::CommanderToolState* const state =
-        world::commanderToolsManager->getToolStateForTeam(getTeam());
+        reinterpret_cast<const world::CommanderToolState*>(manager + 4) + (getTeam() - 1);
     if (!state)
         return;
 
@@ -4657,19 +4675,16 @@ void Player::updateCommanderStatus()
     m_fieldFA = state->getUAVCount() > 0;
 
      
-    const float satelliteArmor = state->getSatelliteArmor();
-    const float artilleryArmor = state->getArtilleryArmor();
-    const float uavArmor = state->getUAVArmor();
-    std::memcpy(&m_fieldFC, &satelliteArmor, sizeof(m_fieldFC));
-    std::memcpy(&m_field100, &artilleryArmor, sizeof(m_field100));
-    std::memcpy(&m_field104, &uavArmor, sizeof(m_field104));
+    *reinterpret_cast<float*>(&m_fieldFC) = state->getSatelliteArmor();
+    *reinterpret_cast<float*>(&m_field100) = state->getArtilleryArmor();
+    *reinterpret_cast<float*>(&m_field104) = state->getUAVArmor();
 }
 
  
  
  
 void Player::emptyMineMap()
-{
+/* RECON: different 33:35222 */ {
     if (m_closeMines.empty())                              
         return;
 
@@ -4697,7 +4712,7 @@ void Player::emptyMineMap()
  
  
 void Player::update(float deltaTime)
-{
+/* RECON: different 33:10793 */ {
      
     world::g_pPersistentExplosionEffectManager->handleObject(this);
 
@@ -4829,7 +4844,7 @@ void Player::update(float deltaTime)
  
  
 void Player::postMineEvent(unsigned int eventId)
-{
+/* RECON: unverified */ {
     int src = getId();                                     
 
     if (!m_isAI && this == world::playerManager->getLocalHumanPlayer())    
@@ -4848,7 +4863,7 @@ void Player::postMineEvent(unsigned int eventId)
  
  
 void Player::updateIsCloseToMine(float  )
-{
+/* RECON: different 33:18582 */ {
     if (!gameLogic->isServer())                                            
         return;
 
@@ -4957,7 +4972,7 @@ void Player::updateIsCloseToMine(float  )
  
  
 void Player::updateAbility(float  )
-{
+/* RECON: different 33:23478 */ {
     typedef world::object_detail::LayoutAccess L;
 
     if (!gameLogic->isServer())                                             
@@ -5184,40 +5199,27 @@ void Player::updateAbility(float  )
  
  
 void Player::setDefaultVehicle(world::IObject* vehicle)
-{
-    void* incoming = 0;
-
+/* RECON: different 33:64286 */ {
     if (vehicle)
     {
-         
         world::IObject* existing = 0;
         if (m_defaultVehicleWeak)
             existing = static_cast<WeakPtr<world::IObject>::Ctrl*>(m_defaultVehicleWeak)->target;
         if (existing)
             abort();
-
-        WeakPtr<world::IObject> handle = vehicle->getWeakPtr();        
-        incoming = handle.m_ctrl;
-        handle.m_ctrl = 0;                                             
-        if (incoming)
-            ++(*reinterpret_cast<int*>(incoming));
     }
 
-     
-     
+    WeakPtr<world::IObject> handle = vehicle ? vehicle->getWeakPtr() : WeakPtr<world::IObject>();
+    if (handle.m_ctrl)
+        ++(*reinterpret_cast<int*>(handle.m_ctrl));
+
     if (m_defaultVehicleWeak)
     {
         int* old = reinterpret_cast<int*>(m_defaultVehicleWeak);
-        if ((*old)-- == 1)
+        if (--(*old) == 0)
             ::operator delete(m_defaultVehicleWeak);
     }
-    m_defaultVehicleWeak = incoming;
-    if (incoming)
-    {
-        int* n = reinterpret_cast<int*>(incoming);
-        if ((*n)-- == 1)
-            ::operator delete(incoming);
-    }
+    m_defaultVehicleWeak = handle.m_ctrl;
 }
 
  
@@ -5225,7 +5227,7 @@ void Player::setDefaultVehicle(world::IObject* vehicle)
  
  
 bool Player::_setVehicle(world::IObject* vehicle, int seat)
-{
+/* RECON: different 33:59232 */ {
     world::IObject* oldVehicle = 0;
     if (m_vehicleWeak)
         oldVehicle = static_cast<WeakPtr<world::IObject>::Ctrl*>(m_vehicleWeak)->target;
@@ -5319,7 +5321,7 @@ bool Player::_setVehicle(world::IObject* vehicle, int seat)
  
  
 bool Player::setVehicle(world::IObject* vehicle, int seat)
-{
+/* RECON: different 33:36049 */ {
     world::IObject* current = getVehicle();                            
 
     if (vehicle == current && seat == getInputId())                    
@@ -5367,9 +5369,9 @@ bool Player::setVehicle(world::IObject* vehicle, int seat)
  
  
 void Player::clearObjectList()
-{
-    for (std::list<WeakPtr<world::IObject> >::iterator it = m_objectList.begin();
-         it != m_objectList.end(); ++it)
+/* RECON: different 33:30721 */ {
+    std::list<WeakPtr<world::IObject> >::iterator it(0);
+    for (it = m_objectList.begin(); it != m_objectList.end(); it++)
     {
         world::IObject* object = it->get();
         if (!object)
@@ -5449,7 +5451,7 @@ void Player::setFov(float fov, float time)
 }
 
 float Player::getFov() const
-{
+/* RECON: different 33:31569 */ {
     return m_fov;                                                   
 }
 
@@ -5461,18 +5463,18 @@ float Player::getEndFov() const
 
  
 void Player::setFiringState(bool firing)
-{
+/* RECON: different 33:32799 */ {
      
     if (firing && !m_field160[0])
         ++m_firePressCount;                           
     m_field160[0] = firing;                           
 }
 
-void Player::setAltFiringState(bool firing)          { m_field160[1] = firing; }    
-void Player::setFlareFiringState(bool firing)        { m_field160[2] = firing; }    
-void Player::setSprintState(bool sprinting)          { m_field160[3] = sprinting; } 
+void Player::setAltFiringState(bool firing)          /* RECON: different 33:67612 */ { m_field160[1] = firing; }    
+void Player::setFlareFiringState(bool firing)        /* RECON: different 33:63606 */ { m_field160[2] = firing; }    
+void Player::setSprintState(bool sprinting)          /* RECON: different 33:13252 */ { m_field160[3] = sprinting; } 
 bool Player::getSprintState() const                  { return m_field160[3]; }
-void Player::setSprintStateLastTick(bool sprinting)  { m_field160[4] = sprinting; } 
+void Player::setSprintStateLastTick(bool sprinting)  /* RECON: different 33:22165 */ { m_field160[4] = sprinting; } 
 bool Player::getSprintStateLastTick() const          { return m_field160[4]; }
 
  
@@ -5523,8 +5525,8 @@ bool Player::getFiringState() const
 {
     return m_field160[0] != 0 || m_field204 != 0;             
 }
-bool Player::getAltFiringState() const                { return m_field160[1] != 0; }     
-bool Player::getFlareFiringState() const              { return m_field160[2] != 0; }     
+bool Player::getAltFiringState() const                /* RECON: different 33:19519 */ { return m_field160[1] != 0; }     
+bool Player::getFlareFiringState() const              /* RECON: different 33:12357 */ { return m_field160[2] != 0; }     
 
  
  
@@ -5566,7 +5568,7 @@ unsigned int Player::getSquadInviteMask() const       { return m_squadInviteMask
  
 void Player::setSquadInviteMask(unsigned int mask)    { m_squadInviteMask = mask; }        
 bool Player::getIsInvitedToSquad(int squad) const
-{
+/* RECON: different 33:54628 */ {
     return (m_squadInviteMask & (1u << squad)) != 0;          
 }
 
@@ -5578,12 +5580,12 @@ double Player::getStopTalkingThreshold()              { return m_stopTalkingThre
  
  
 void Player::setIsTalking(bool talking)
-{
+/* RECON: different 33:56736 */ {
     m_lastTalkTime = talking ? g_system->getExactTime() : 0.0;                 
 }
 
 bool Player::getIsTalking()
-{
+/* RECON: different 33:18985 */ {
      
     return (g_system->getExactTime() - m_lastTalkTime) <= m_stopTalkingThreshold;
 }
@@ -5629,7 +5631,7 @@ float Player::getRadioSpamFilterFlagTimer()            { return m_radioSpamFilte
  
  
 void Player::resetSpamFilter()
-{
+/* RECON: different 33:37338 */ {
     m_radioSpamFlagCount = 0;
     m_radioSpamBlockedFlagCount = 0;
     m_radioSpamFilterFlagTimer = -1.0f;
@@ -5643,7 +5645,7 @@ void Player::setReloadState()                        { m_reloadState = true; }
  
  
 void Player::handleInput(io::PlayerInput& input, float dt, unsigned int flags)
-{
+/* RECON: different 33:55540 */ {
     world::IObject* vehicle = 0;
     if (m_vehicleWeak)
         vehicle = static_cast<WeakPtr<world::IObject>::Ctrl*>(m_vehicleWeak)->target;               
@@ -5733,7 +5735,7 @@ void Player::setSpawnGroup(int group)
  
  
 void Player::setTeam(int team, bool keepVerifyPending)
-{
+/* RECON: different 33:64934 */ {
     if (m_team == team)                                               
         return;
 
@@ -5778,9 +5780,8 @@ world::IPlayer* getPlayer(world::IPlayer* player)
 }  
 static int stub_end(int*) /* RECON: stub 33:856 */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; a[3] = 0; a[4] = 0; a[5] = 0; a[6] = 0; a[7] = 0; a[8] = 0; stub_end(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_end(a); } return x+y+z; }
 /* RECON: missing 33:13634 dice::hfe::io::NetworkableBase::getBaseLine */
-/* RECON: missing 33:15373 _ZNSt8_Rb_treeIiSt4pairIKiiESt10_Select1stIS2_ESt4lessIiESaIS2_EE4findERS1_ */
 /* RECON: missing 33:27956 dice::hfe::io::INetworkable::setGhostActive */
-/* RECON: missing 33:30546 dice::hfe::io::Input */
+/* RECON: missing 33:30546 dice::hfe::io::Input::setInput */
 /* RECON: missing 33:34098 dice::hfe::io::NetworkableBase::getGhostStateMask */
 /* RECON: missing 33:34241 dice::hfe::io::NetworkableBase::makeRoomForNextUpdate */
 /* RECON: missing 33:45053 dice::hfe::io::INetworkable::addedToManager */

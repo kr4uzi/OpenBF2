@@ -1,5 +1,5 @@
 /* RECON: partial 33:4313 */ #line 1 "AI/AIInterface/BFKnowledge/AITemplateUnit.cpp"
-
+#include <iostream>
 #include "AITemplateUnit.h"
 
 #include <vector>
@@ -95,7 +95,7 @@ IAIObjectPlugIn* AITemplateUnit::createPlugIn(IAIObject* object, AITemplate*  )
 
  
 void AITemplateUnit::initFromObject(world::IObject* object)
-/* RECON: unverified 33:25827 */ {
+{
     if (m_initialized)
         return;
 
@@ -168,7 +168,7 @@ void AITemplateUnit::traverseObjects(world::IObject* object)
 
  
 const std::string& AITemplateUnit::getEquipmentTypeName()
-/* RECON: unverified 33:64135 */ {
+{
     return settings()->getVehicle(m_equipmentType);
 }
 
@@ -177,7 +177,7 @@ const std::string& AITemplateUnit::getEquipmentTypeName()
  
  
 void AITemplateUnit::setEquipmentTypeName(const std::string& name)
-/* RECON: unverified 33:66888 */ {
+{
     m_equipmentType = settings()->getVehicle(name);
 }
 

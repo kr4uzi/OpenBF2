@@ -284,7 +284,7 @@ void AIObjectPrimaryReal::removeFromGrid()
 
  
 void AIObjectPrimaryReal::reInsertInGrid()
-/* RECON: unverified 33:58538 */ {
+{
     const int count = static_cast<IAISettings*>(CommonSingletonServer::m_iaiSettings)->getNSides() + 1;
     for (int side = 0; side < count; ++side)
     {

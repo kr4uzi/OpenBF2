@@ -3,6 +3,10 @@
     {
       "new": "    if (m_weakControl)\n    {\n        m_weakControl->target = 0;\n        WeakPtr<IPlayer>::Ctrl* control = m_weakControl;\n        if (--control->refCount == 0)\n            ::operator delete(control);\n    }\n",
       "old": "    WeakPtr<IPlayer>::Ctrl* control = m_weakControl;\n    if (control)\n    {\n        control->target = 0;\n        if (control->refCount-- == 1)\n            ::operator delete(control);\n    }\n"
+    },
+    {
+      "new": "#include <iostream>\n#include \"IPlayer.h\"\n",
+      "old": "\n#include \"IPlayer.h\"\n"
     }
   ],
   "version": 1

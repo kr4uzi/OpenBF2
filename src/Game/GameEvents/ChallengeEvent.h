@@ -23,7 +23,7 @@ public:
      
     ChallengeEvent(const char* challengeString, const std::string& modName);
     ChallengeEvent();                                         
-    virtual ~ChallengeEvent() /* RECON: unverified */ {}
+    virtual ~ChallengeEvent() /* RECON: different 33:11895 33:31511 */ {}
 
     virtual int  getType() const;                             
     virtual void executeClient();
@@ -34,9 +34,9 @@ public:
     friend class GameClient;
 
 protected:
-      char          m_challengeString[CHALLENGE_SIZE];
-      unsigned char m_modNameLength;
+      char          m_challengeString[CHALLENGE_SIZE + 1];
       char          m_modName[MOD_NAME_BUFFER_SIZE];
+      unsigned char m_modNameLength;
 };
 
 }  

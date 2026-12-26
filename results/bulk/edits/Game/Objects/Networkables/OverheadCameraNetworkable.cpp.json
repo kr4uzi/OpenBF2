@@ -7,6 +7,26 @@
     {
       "new": "    *lo = index;\n    *hi = index;\n    for (unsigned int i = 1; i < static_cast<unsigned int>(m_count); ++i)\n    {\n        index = (static_cast<unsigned int>(m_tail) + i) & 3;\n        *hi = index;\n        if (m_records[index].time >= time)\n            return true;\n        *lo = index;\n    }\n    return false;\n}\n",
       "old": "    *lo = index;\n    *hi = index;\n    if (static_cast<unsigned int>(m_count) <= 1)\n        return false;\n\n    unsigned int i = 1;\n    for (;;)\n    {\n        index = (static_cast<unsigned int>(m_tail) + i) & 3;\n        *hi = index;\n        if (m_records[index].time >= time)\n            return true;\n        ++i;\n        *lo = index;\n        if (i >= static_cast<unsigned int>(m_count))\n            return false;\n    }\n}\n"
+    },
+    {
+      "new": "#include <iostream>\n#include \"Networkables.h\"\n",
+      "old": "\n#include \"Networkables.h\"\n"
+    },
+    {
+      "new": "    unsigned int cursor = baseline.m_cursor;\n    float* out = reinterpret_cast<float*>(baseline.m_data + 2 * cursor);\n    if (cursor + 12 > 0x200)\n        return false;\n\n    const Record& record = m_records[m_head];\n",
+      "old": "    const unsigned int cursor = baseline.m_cursor;\n    if (cursor + 12 > 0x200)\n        return false;\n\n    const Record& record = m_records[m_head];\n    float* out = reinterpret_cast<float*>(baseline.m_data + 2 * cursor);\n"
+    },
+    {
+      "new": "    baseline.m_cursor += 12;\n",
+      "old": "    baseline.m_cursor = static_cast<unsigned short>(cursor + 12);\n"
+    },
+    {
+      "new": "    int left = m_refCount;\n    --left;\n    m_refCount = left;\n    if (left == 0 && this != 0)\n",
+      "old": "    const bool last = (m_refCount == 1);\n    int left = m_refCount; --left; m_refCount = left;\n    if (last && this != 0)\n"
+    },
+    {
+      "new": "    return (iid == io::IID_INetworkableObject)\n        ? static_cast<io::INetworkableObject*>(self)\n        : 0;\n",
+      "old": "    if (iid == io::IID_INetworkableObject)\n        return static_cast<io::INetworkableObject*>(self);\n    return 0;\n"
     }
   ],
   "version": 1

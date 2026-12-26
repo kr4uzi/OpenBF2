@@ -32,50 +32,6 @@ Item::Item(const ItemTemplate* objectTemplate)
 }
 
  
-Item::~Item()
-/* RECON: unverified */ {
-}
-
- 
-void Item::addRef()  { ++m_itemRefCount; }
-int  Item::getRef()  { return m_itemRefCount; }
-
- 
- 
- 
-int Item::release()
-{
-    int refs = m_itemRefCount; --refs; m_itemRefCount = refs;
-    if (refs == 0)
-        delete this;
-    return refs;
-}
-
- 
- 
-void* Item::queryInterface(unsigned int iid) const
-/* RECON: different 33:60376 */ {
-    if (iid == IID_IBase || iid == IID_IObject)
-        return const_cast<Item*>(this);
-    if (iid == io::IID_IConsoleSaveable)
-        return static_cast<io::IConsoleSaveable*>(const_cast<Item*>(this));
-    if (iid == IID_IItemObject)
-        return static_cast<IItemObject*>(const_cast<Item*>(this));
-    return 0;
-}
-
- 
-void Item::initNetworkableComp()
-/* RECON: different 33:49585 */ {
-    const IObjectTemplate* const objectTemplate = getTemplate();       
-    if (!objectTemplate)
-        return;
-    if (objectTemplate->getNetworkableInfo().compare("") != 0)         
-        setNetworkableComp(this, CID_ItemNetworkable);
-}
-
- 
- 
 void Item::handlePickup(IPlayer* player, IObject* obj)
 /* RECON: different 33:29912 */ {
     const ItemTemplate* const objectTemplate = itemTemplate();
@@ -88,9 +44,8 @@ void Item::handlePickup(IPlayer* player, IObject* obj)
 }
 
  
- 
 void Item::handleDrop(IPlayer*  , IObject* obj)
-/* RECON: different 33:46474 */ {
+{
     setOwnerId(-1);
     const int index = static_cast<int>(getObjectId());                 
     IItemContainerObject* container = 0;
@@ -99,19 +54,8 @@ void Item::handleDrop(IPlayer*  , IObject* obj)
             obj->queryInterface(IID_IItemContainerObject));
     container->removeItem(index);                                      
 }
-
- 
-void Item::setOwnerId(int ownerId) { m_ownerId = ownerId; }
-int  Item::getOwnerId()            { return m_ownerId; }
-void Item::setItemType(int type)   { m_itemType = type; }
-int  Item::getItemType() const     { return m_itemType; }
-bool Item::isEnabled()             { return m_isEnabled; }
-int  Item::getTeam()               { return m_team; }
-
- 
- 
 bool Item::enableItem()
-/* RECON: different 33:33803 */ {
+{
     if (m_isEnabled)
         return false;
     m_isEnabled = true;
@@ -120,6 +64,7 @@ bool Item::enableItem()
     return true;
 }
 
+ 
  
  
 void Item::disableItem()
@@ -139,9 +84,64 @@ void Item::setTeam(int team)
 }
 
  
+void Item::initNetworkableComp()
+/* RECON: different 33:49585 */ {
+    const IObjectTemplate* const objectTemplate = getTemplate();       
+    if (!objectTemplate)
+        return;
+    if (objectTemplate->getNetworkableInfo().compare("") != 0)         
+        setNetworkableComp(this, CID_ItemNetworkable);
+}
+
+ 
  
 int Item::getItemIndex()   /* RECON: different 33:67820 */ { return itemTemplate()->m_itemIndex; }
+
+ 
+ 
 int Item::getRank() const  /* RECON: different 33:20201 */ { return itemTemplate()->m_rank; }
+
+static int stub_10(int*) /* RECON: stub 33:37996 */ { int a[40]; stub_10(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_10(a); } return x+y+z; }  
+Item::~Item()
+/* RECON: unverified */ {
+}
+void Item::addRef()  { ++m_itemRefCount; }
+int  Item::getRef()  { return m_itemRefCount; }
+int Item::release()
+{
+    int refs = m_itemRefCount; --refs; m_itemRefCount = refs;
+    if (refs == 0)
+        delete this;
+    return refs;
+}
+void* Item::queryInterface(unsigned int iid) const
+/* RECON: different 33:60376 */ {
+    if (iid == IID_IBase || iid == IID_IObject)
+        return const_cast<Item*>(this);
+    if (iid == io::IID_IConsoleSaveable)
+        return static_cast<io::IConsoleSaveable*>(const_cast<Item*>(this));
+    if (iid == IID_IItemObject)
+        return static_cast<IItemObject*>(const_cast<Item*>(this));
+    return 0;
+}
+void Item::setOwnerId(int ownerId) { m_ownerId = ownerId; }
+
+ 
+ 
+int  Item::getOwnerId()            { return m_ownerId; }
+
+ 
+ 
+void Item::setItemType(int type)   { m_itemType = type; }
+
+ 
+ 
+int  Item::getItemType() const     { return m_itemType; }
+
+ 
+ 
+bool Item::isEnabled()             { return m_isEnabled; }
+int  Item::getTeam()               { return m_team; }
 
  
 bool Item::isReadyToUse() { return true; }

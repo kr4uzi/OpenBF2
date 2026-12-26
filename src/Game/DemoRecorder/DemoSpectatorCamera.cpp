@@ -1,4 +1,6 @@
 /* RECON: partial 33:1137 */ #line 1 "Game/DemoRecorder/DemoSpectatorCamera.cpp"
+#include <iostream>
+#line 1
 #include "DemoSpectatorCamera.h"
 #include "../../Platform/X87Compat.h"
 #include "../../Core/Debug.h"
@@ -34,6 +36,8 @@ int*   g_360capture        = dice::hfe::Vars::getInt("demo-cam-360-capture", 0);
 float* g_360captureAngle   = dice::hfe::Vars::getFloat("demo-cam-360-capture-move", 0.0f);
 
 const int g_slomoRatios[9] = { 0, 100, 5, 25, 50, 75, 150, 300, 1000 };
+
+float g_maxPositionSq = 1.0e10f;
 }
 
 namespace dice {
@@ -84,20 +88,47 @@ static inline void setIdentity(Mat4& m)
     m.m[0]  = 1.0f;
 }
 
+static inline void copyRow(float* dst, const float* src)
+/* RECON: unverified */ {
+    dst[0] = src[0];
+    dst[1] = src[1];
+    dst[2] = src[2];
+    dst[3] = src[3];
+}
+
+static inline void copyMatrix(Mat4& dst, const Mat4& src)
+/* RECON: unverified */ {
+    copyRow(&dst.m[0], &src.m[0]);
+    copyRow(&dst.m[4], &src.m[4]);
+    copyRow(&dst.m[8], &src.m[8]);
+    copyRow(&dst.m[12], &src.m[12]);
+}
+
 DemoSpectatorCamera::DemoSpectatorCamera(DemoRecorder* owner)
+    : m_owner(owner),
+      m_keyLatches(new KeyLatches),
+      m_currentPlayerId(-1),
+      m_mode(Mode_FreeFlying),
+      m_playbackMode(false),
+      m_eof(false)
 /* RECON: different 33:14561 33:45215 */ {
-    m_owner           = owner;
-    m_keyLatches      = new KeyLatches;
-    m_currentPlayerId = -1;
-    m_mode            = Mode_FreeFlying;
-    m_playbackMode    = false;
-    m_eof             = false;
-    setIdentity(m_matrix);
+    for (int i = 0; i < 4; ++i)
+    {
+        float* row = &m_matrix.m[i * 4];
+        row[0] = 0.0f;
+        row[1] = 0.0f;
+        row[2] = 0.0f;
+        row[3] = 0.0f;
+    }
+    m_matrix.m[15] = 1.0f;
+    m_matrix.m[10] = 1.0f;
+    m_matrix.m[5]  = 1.0f;
+    m_matrix.m[0]  = 1.0f;
     m_yaw             = 0.0f;
     m_pitch           = 0.0f;
     m_numUpdates      = 0;
     m_maxUpdates      = 4;
-    m_updates         = new CameraUpdate[4];
+    m_updates         = new CameraUpdate[m_maxUpdates];
     m_playbackStream  = 0;
     m_recordStream    = 0;
     m_double74        = -1.0;
@@ -145,7 +176,7 @@ void DemoSpectatorCamera::setRecordStream(io::IStream* stream)
 } 
 
 world::IPlayer* DemoSpectatorCamera::getCurrentPlayer()
-/* RECON: unverified 33:21958 */ {
+{
     if (m_currentPlayerId < 0)
         return 0;
     world::IPlayer* player = world::playerManager->getPlayerFromId(m_currentPlayerId);
@@ -297,7 +328,7 @@ void DemoSpectatorCamera::updateSpectateTarget(int direction)
     };
 
     candidate_t candidate(direction, getCurrentPlayer() ? m_currentPlayerId : 0);
-    for (int i = 0; i < 256; ++i)
+    for (int i = 0; i < 256; ++i, candidate.advance())
     {
         world::IPlayer* player = world::playerManager->getPlayerFromId(candidate.id);
         if (player && player->getIsAlive() && player->getVehicle())
@@ -305,7 +336,6 @@ void DemoSpectatorCamera::updateSpectateTarget(int direction)
             m_currentPlayerId = candidate.id;
             break;
         }
-        candidate.advance();
     }
 
     if (!getCurrentPlayer())
@@ -426,12 +456,12 @@ void DemoSpectatorCamera::getPlaybackMatrixAndFOV(Mat4* matrix, float* fov, floa
 
     if (m_playbackMode)
         calcCameraFromUpdates(time);
-    else if (!getFreeCamera() || m_mode != Mode_FreeFlying)
-        updateLookAtMatrix();
+    else if (getFreeCamera() && m_mode == Mode_FreeFlying)
+        copyMatrix(m_matrix, getFreeCamera()->getTransformation(m_visualTime));
     else
-        m_matrix = getFreeCamera()->getTransformation(m_visualTime);
+        updateLookAtMatrix();
 
-    *matrix = m_matrix;
+    copyMatrix(*matrix, m_matrix);
 } 
 
 void DemoSpectatorCamera::updateLookAtMatrix()
@@ -628,13 +658,13 @@ void DemoSpectatorCamera::calcCameraFromUpdates(float time)
 
 CameraUpdate::CameraUpdate()
 /* RECON: different 33:42263 33:66069 */ {
+    rotation.w = 1.0f;
     mode       = DemoSpectatorCamera::Mode_FreeFlying;
     tick       = 0;
     playerId   = -1;
     rotation.x = 0.0f;
     rotation.y = 0.0f;
     rotation.z = 0.0f;
-    rotation.w = 1.0f;
     position.x = 0.0f;
     position.y = 0.0f;
     position.z = 0.0f;
@@ -679,7 +709,7 @@ void CameraUpdate::readFromStream(io::IStream* stream)
         stream->read(&position.x, 4);
         stream->read(&position.y, 4);
         stream->read(&position.z, 4);
-        if (position.x * position.x + position.y * position.y + position.z * position.z > 1.0e10f)
+        if (position.x * position.x + position.y * position.y + position.z * position.z > g_maxPositionSq)
         {
             position.x = 0.0f;
             position.y = 0.0f;

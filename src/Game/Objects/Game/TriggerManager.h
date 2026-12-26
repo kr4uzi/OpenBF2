@@ -31,6 +31,6 @@ private:
     std::set<Trigger*> m_activeTriggers;          
     std::list<Trigger*>::iterator m_nextTrigger;  
 };
-extern TriggerManager* triggerManager;
+
 } } }
 #endif

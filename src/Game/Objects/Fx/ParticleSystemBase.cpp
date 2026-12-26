@@ -1,5 +1,5 @@
 /* RECON: partial 33:1945 */ #line 1 "Game/Objects/Fx/ParticleSystemBase.cpp"
- 
+#include <iostream>
 #include "ParticleSystemBase.h"
 #include "ParticleSystemTemplates.h"
 #include "EffectBundle.h"

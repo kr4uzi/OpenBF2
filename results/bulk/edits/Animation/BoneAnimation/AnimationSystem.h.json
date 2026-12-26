@@ -11,6 +11,14 @@
     {
       "new": "class IAnimationSystemTemplateManager\n{\npublic:\n    IAnimationSystemTemplateManager();\n",
       "old": "class IAnimationSystemTemplateManager\n{\npublic:\n"
+    },
+    {
+      "new": "    virtual ~IAnimationSystemTemplateManager();\n",
+      "old": "    virtual ~IAnimationSystemTemplateManager() {}                               \n"
+    },
+    {
+      "new": "    IAnimationSystem();\n    virtual ~IAnimationSystem() {}                                             \n",
+      "old": "    virtual ~IAnimationSystem() {}                                             \n"
     }
   ],
   "version": 1

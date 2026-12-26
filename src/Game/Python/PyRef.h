@@ -29,6 +29,7 @@ public:
     PyObject* get() const      /* RECON: unverified */ { return m_obj; }
     operator PyObject*() const /* RECON: unverified */ { return m_obj; }
     bool operator!() const     /* RECON: unverified */ { return m_obj == 0; }
+    bool isValid() const       /* RECON: unverified */ { return m_obj != 0; }
 
 private:
     PyObject* m_obj;                             

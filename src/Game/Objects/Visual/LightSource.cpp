@@ -29,31 +29,30 @@ namespace world {
  
  
 Frustum* LightSource::getSpotlightFrustum()
-/* RECON: different 33:65357 */ {
+{
     if (m_lightDirty)
     {
         if (m_template->getLightTypeEnum() == 3)
         {
-#if !DEDICATED || defined(_WIN32)
-             
-            const LightSourceTemplate* objectTemplate = m_template;
-#endif
-            const bool transformed = m_transformDirty;
-            const Mat4& transformation = transformed ? getAbsoluteTransformation() : Mat4::getIdentity();
-#if !DEDICATED || defined(_WIN32)
-            const float farDistance = objectTemplate->getProjectorFar();
-            const float nearDistance = objectTemplate->getProjectorNear();
-            const float aspect = objectTemplate->getProjectorAspect();
-            const float fov = objectTemplate->getProjectorFov();
-#else
-            const float farDistance = m_template->getProjectorFar();
-            const float nearDistance = m_template->getProjectorNear();
-            const float aspect = m_template->getProjectorAspect();
-            const float fov = m_template->getProjectorFov();
-#endif
-            m_frustum.setPerspective(fov, aspect, nearDistance, farDistance, transformation);
-            if (transformed)
+            if (m_transformDirty)
+            {
+                const Mat4& transformation = getAbsoluteTransformation();
+                const float farDistance = m_template->getProjectorFar();
+                const float nearDistance = m_template->getProjectorNear();
+                const float aspect = m_template->getProjectorAspect();
+                const float fov = m_template->getProjectorFov();
+                m_frustum.setPerspective(fov, aspect, nearDistance, farDistance, transformation);
                 m_transformDirty = false;
+            }
+            else
+            {
+                const Mat4& transformation = Mat4::getIdentity();
+                const float farDistance = m_template->getProjectorFar();
+                const float nearDistance = m_template->getProjectorNear();
+                const float aspect = m_template->getProjectorAspect();
+                const float fov = m_template->getProjectorFov();
+                m_frustum.setPerspective(fov, aspect, nearDistance, farDistance, transformation);
+            }
         }
         else
         {
@@ -92,12 +91,6 @@ Vec4 LightSource::getProjectorMask()
 }
 
 namespace {
-inline geom::LightManager* lightManagerSingleton()
-/* RECON: unverified */ {
-    return geom::asLightManager(
-        classManager->getSingleton(std::string("LightManager")));     
-}
-
  
  
  
@@ -165,9 +158,10 @@ unsigned int LightSource::getClassID() const { return CID_LightSource; }
  
  
 void LightSource::init()
-/* RECON: different 33:42110 */ {
+{
     Object::init();
-    m_lightManager = lightManagerSingleton();                     
+    m_lightManager = geom::asLightManager(
+        classManager->getSingleton(std::string("LightManager")));
     if (m_lightManager)
     {
         m_lightManager->addLight(this);
@@ -206,29 +200,30 @@ bool LightSource::makeScript(io::IStream* stream)
  
 void LightSource::handleMessage(TemplateMessage message, IPlayer*, bool)
 /* RECON: different 33:43197 */ {
-    const int affectingType = m_template->getAffectingType();
     const int m = static_cast<int>(message);
-    if (affectingType == 1)
+    switch (m_template->getAffectingType())
     {
+    case 1:
         if (m == 0)
         {
-            setEnabled(true);                                     
-            m_frameCounter = 0;                                   
+            setEnabled(true);
+            m_frameCounter = 0;
         }
         else if (m == 1)
             setEnabled(false);
-        return;
-    }
-    if (affectingType == 2 || affectingType == 4)
-    {
+        break;
+    case 2:
+    case 4:
         if (m == 4)
             setEnabled(true);
         else if (m == 5)
             setEnabled(false);
-        return;
+        break;
+    default:
+        if (m == 18)
+            setEnabled(!getEnabled());
+        break;
     }
-    if (m == 18)
-        setEnabled(!getEnabled());                                
 }
 
  
@@ -237,16 +232,17 @@ void LightSource::handleMessage(TemplateMessage message, IPlayer*, bool)
  
  
 void LightSource::handleFrameUpdate(float)
-/* RECON: different 33:43749 */ {
-    const float flicker = m_template->getFlicker();               
+{
+    const LightSourceTemplate* tmpl = m_template;
+    const float flicker = tmpl->getFlicker();               
     if (flicker > 0.0f)
     {
          
         const float r = static_cast<float>(bf2crt::rand()) * (1.0f / bf2crt::kRandMax);
 #if DEDICATED && !defined(_MSC_VER)
          
-        const float first=m_template->getAttenuationRange1();
-        const float second=m_template->getAttenuationRange2();
+        const float first=tmpl->getAttenuationRange1();
+        const float second=tmpl->getAttenuationRange2();
         const __typeof__(object_tick_arithmetic::flickerFactor(r,flicker)) factor = object_tick_arithmetic::flickerFactor(r,flicker);
         const __typeof__((((first))*(factor))) firstRange = (((first))*(factor));
         const __typeof__((((second))*(factor))) secondRange = (((second))*(factor));
@@ -352,34 +348,38 @@ const Vec3& LightSource::getDirection() const { return m_direction; }
  
 const Vec3& LightSource::getAbsoluteDirection() const
 /* RECON: different 33:26831 */ {
-    if (!m_absoluteDirectionDirty && (m_flags & 0x280000u) == 0)
-        return m_absoluteDirection;
-    LightSource* self = const_cast<LightSource*>(this);
-    self->m_absoluteDirection = m_direction;
-    const Mat4& m = getAbsoluteTransformation();                  
-    const float x = m_absoluteDirection.x, y = m_absoluteDirection.y, z = m_absoluteDirection.z;
-    const float rx = m.m[4] * y + m.m[0] * x + m.m[8] * z;
-    const float ry = m.m[9] * z + (m.m[5] * y + m.m[1] * x);
-    const float rz = z * m.m[10] + (y * m.m[6] + x * m.m[2]);
-    self->m_absoluteDirection.x = rx;
-    self->m_absoluteDirection.y = ry;
-    self->m_absoluteDirection.z = rz;
-    const float lengthSq = ry * ry + rx * rx + rz * rz;
-    if (std::fabs(lengthSq - 1.0f) >= 1.1920929e-07f)
+    if (m_absoluteDirectionDirty || (m_flags & 0x280000u))
     {
-        if (std::fabs(lengthSq) >= 1.1920929e-07f)
+        LightSource* self = const_cast<LightSource*>(this);
+        Vec3& dir = self->m_absoluteDirection;
+        dir = m_direction;
+        const Mat4& m = getAbsoluteTransformation();
+        const float x = m_absoluteDirection.x, y = m_absoluteDirection.y, z = m_absoluteDirection.z;
+        const float nx = m.m[0] * x + m.m[4] * y + m.m[8] * z;
+        const float ny = m.m[1] * x + m.m[5] * y + m.m[9] * z;
+        const float nz = m.m[2] * x + m.m[6] * y + m.m[10] * z;
+        dir.x = nx;
+        dir.y = ny;
+        dir.z = nz;
+        const float lengthSq = nx * nx + ny * ny + nz * nz;
+        if (!(std::fabs(lengthSq - 1.0f) < 1.1920929e-07f))
         {
-            const float inv = 1.0f / std::sqrt(lengthSq);
-            self->m_absoluteDirection.x *= inv;
-            self->m_absoluteDirection.y *= inv;
-            self->m_absoluteDirection.z *= inv;
+            if (std::fabs(lengthSq) < 1.1920929e-07f)
+            {
+                dir.x = 0.0f;
+                dir.y = 0.0f;
+                dir.z = 0.0f;
+            }
+            else
+            {
+                const float inv = 1.0f / std::sqrt(lengthSq);
+                dir.x *= inv;
+                dir.y *= inv;
+                dir.z *= inv;
+            }
         }
-        else
-        {
-            self->m_absoluteDirection.x = self->m_absoluteDirection.y = self->m_absoluteDirection.z = 0.0f;
-        }
+        self->m_absoluteDirectionDirty = false;
     }
-    self->m_absoluteDirectionDirty = false;                      
     return m_absoluteDirection;
 }
 
@@ -473,11 +473,12 @@ float LightSource::getConeAngleRads2() const { return m_coneAngleRads2; }
  
 void LightSource::setEnabled(bool enabled)
 /* RECON: different 33:61871 */ {
-    if (m_enabled == enabled)
+    if (enabled == m_enabled)
         return;
     if (enabled)
     {
-        if (m_template->getAffectingType() != 0 || m_template->getFlicker() > 0.0f)
+        const LightSourceTemplate* tmpl = m_template;
+        if (tmpl->getAffectingType() != 0 || tmpl->getFlicker() > 0.0f)
             updateFlags(0x2000u, 1u);                             
         else
             updateFlags(0u, 1u);

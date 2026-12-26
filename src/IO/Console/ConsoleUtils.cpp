@@ -1,6 +1,6 @@
 /* RECON: partial 33:4533 */ #line 1 "IO/Console/ConsoleUtils.cpp"
  
-
+#include <iostream>
 #include "ConsoleUtils.h"
 
 namespace dice { namespace hfe { namespace io {

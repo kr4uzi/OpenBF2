@@ -85,7 +85,7 @@ public:
     static IDebugCounter* add(IDebugCounter* counter);
     static bool           remove(const char* name);
     static IDebugCounter* get(int index);
-    static IDebugCounter* getCounterByName(const char* name);
+    IDebugCounter* getCounterByName(const char* name);
 
      
      

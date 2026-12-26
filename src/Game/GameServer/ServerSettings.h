@@ -1,4 +1,4 @@
-#line 1 "Game/GameServer/ServerSettings.h"
+/* RECON: partial */ #line 1 "Game/GameServer/ServerSettings.h"
  
  
  
@@ -42,6 +42,7 @@ public:
      
     bool getNoVehicles();
     int  getNumPlayersNeededToStart() const;
+    int  getGameSpyPort() const /* RECON: unverified */ { return m_gameSpyPort; }
     int  getNumReservedSlots() const;                   
     const std::string& getPassword() const;
      

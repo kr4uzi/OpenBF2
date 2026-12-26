@@ -1,6 +1,6 @@
 /* RECON: partial 33:2045 */ #line 1 "Game/Objects/GameLogicComp/RadioGLComp.cpp"
  
-
+#include <iostream>
 #include "RadioGLComp.h"
 
 #include <cstring>
@@ -55,9 +55,8 @@ int  RadioGLComp::getRef()  { return m_refCount; }
 int RadioGLComp::release()
 /* RECON: different 33:26046 */ {
     const int remaining = m_refCount - 1;
-    const bool last = (m_refCount == 1);
     m_refCount = remaining;
-    if (last && this)
+    if (remaining == 0 && this)
         delete this;
     return remaining;
 }
@@ -65,9 +64,10 @@ int RadioGLComp::release()
  
 void* RadioGLComp::queryInterface(unsigned int iid) const
 /* RECON: different 33:43665 */ {
-    if (iid == IID_IBase || iid == IID_IObjectComponent || iid == IID_IRadioGLComp)
-        return const_cast<RadioGLComp*>(this);
-    return 0;
+    RadioGLComp* self = const_cast<RadioGLComp*>(this);
+    if (iid == IID_IBase || iid == IID_IObjectComponent)
+        return self;
+    return iid == IID_IRadioGLComp ? self : 0;
 }
 
 unsigned int RadioGLComp::getInterfaceID() const  { return IID_IRadioGLComp; }
@@ -180,7 +180,7 @@ void RadioGLComp::playUseMessage(bool warn)
  
  
 void RadioGLComp::playRepairedMessage()
-/* RECON: unverified 33:60030 */ {
+{
     if (m_playRepairedLatch)
     {
         game->localRadioMessage(TCCommander, m_template->getRepairedMessage());     
@@ -190,7 +190,7 @@ void RadioGLComp::playRepairedMessage()
 }
 
 void RadioGLComp::playDestroyedMessage()
-/* RECON: unverified 33:54752 */ {
+{
     if (m_playDestroyedLatch)
     {
         game->localRadioMessage(TCCommander, m_template->getDestroyedMessage());    

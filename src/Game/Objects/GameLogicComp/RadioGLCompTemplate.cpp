@@ -42,10 +42,8 @@ int  RadioGLCompTemplate::getRef()  { return m_refCount; }
 
 int RadioGLCompTemplate::release()
 /* RECON: different 33:37261 */ {
-    const int remaining = m_refCount - 1;
-    const bool last = (m_refCount == 1);
-    m_refCount = remaining;
-    if (last && this)
+    const int remaining = --m_refCount;
+    if (remaining == 0 && this)
         delete this;
     return remaining;
 }

@@ -1,6 +1,6 @@
 /* RECON: partial 33:3314 */ #line 1 "Animation/BoneAnimation/Ik2bSolver/AwVector.cpp"
  
-
+#include <iostream>
 #include "AwVector.h"
 #include "../../../Platform/X87Compat.h"
 
@@ -9,10 +9,10 @@
 namespace maya {
 
 AwVector& AwVector::normalize()
-/* RECON: different 33:50570 */ {
+{
     const double squaredLength = norm();
     if (squaredLength > kDoubleEpsilonSqr
-        && !equivalent(squaredLength, 1.0, 2.0 * kDoubleEpsilon))
+        && !equivalent(squaredLength, 1.0, 2.0e-10))
     {
         const double scale = 1.0 / sqrt(squaredLength);
         x *= scale;
@@ -35,11 +35,11 @@ AwVector AwVector::rotateBy(const AwQuaternion& q) const
 }
 
 bool AwVector::isParallel(const AwVector& rhs, double tolerance) const
-/* RECON: different 33:23170 */ {
-    AwVector lhsNormal(*this);
-    AwVector rhsNormal(rhs);
-    lhsNormal.normalize();
-    rhsNormal.normalize();
+{
+    AwVector lhsNormal;
+    AwVector rhsNormal;
+    lhsNormal = normal();
+    rhsNormal = rhs.normal();
     return equivalent(fabs(lhsNormal * rhsNormal), 1.0, tolerance);
 }
 
@@ -54,23 +54,12 @@ unsigned AwVector::dominantAxis() const
 }
 
 VectorAngleScalar AwVector::angle(const AwVector& rhs) const
-/* RECON: different 33:56741 */ {
-    AwVector lhsNormal(*this);
-    AwVector rhsNormal(rhs);
-    lhsNormal.normalize();
-    rhsNormal.normalize();
+{
+    AwVector lhsNormal = AwVector(*this).normalize();
+    AwVector rhsNormal = AwVector(rhs).normalize();
 
     const double cosine = lhsNormal * rhsNormal;
-    if (cosine >= 1.0)
-        return 0.0;
-    if (cosine <= -1.0)
-        return kPi;
-#if DEDICATED && !defined(_MSC_VER)
-     
-    return acos(cosine);  
-#else
-    return acos(cosine);
-#endif
+    return cosine >= 1.0 ? 0.0 : (cosine <= -1.0 ? kPi : acos(cosine));
 }
 
 }  

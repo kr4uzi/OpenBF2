@@ -144,7 +144,10 @@ void Trigger::removeBundleByPtr(Bundle* bundle)
 void Trigger::applyAnimations(AnimationSystem& system)
 /* RECON: different 33:28014 */ {
     for (std::vector<Bundle*>::iterator it = m_bundles.begin(); it != m_bundles.end(); ++it)
-        system.playBundle(this, *it, m_prio, -1.0f, 1.0f);
+    {
+        Bundle* bundle = *it;
+        system.playBundle(this, bundle, m_prio, -1.0f, 1.0f);
+    }
 }
 
  
@@ -272,18 +275,24 @@ bool SwitchMessageTrigger::update(AnimationSystem& system)
 /* RECON: different 33:43462 */ {
     if (!m_children.empty())
     {
+        const unsigned int count = static_cast<unsigned int>(m_children.size());
         unsigned int index = 0;
-        if ((system.m_triggerMessages & m_message) == 0)
-            index = (m_children.size() >= 2) ? 1u : 0u;
+        if ((m_message & system.m_triggerMessages) == 0)
+        {
+            if (count >= 2)
+                index = 1;
+        }
         if (!m_children[index]->update(system))
             return false;
     }
     if (!m_bundles.empty())
     {
-        const int now = system.m_triggerMessages & m_message;                 
-        if (now != (system.m_lastTriggerMessages & m_message))                
+        const int now = m_message & system.m_triggerMessages;
+        if (now != (m_message & system.m_lastTriggerMessages))
         {
-            const float speed = now ? 1.0f : -1.0f;
+            float speed = -1.0f;
+            if (now)
+                speed = 1.0f;
             system.playBundle(this, m_bundles[0], 10000, 1.0f, speed);
         }
     }
@@ -300,7 +309,7 @@ MovementTrigger::MovementTrigger()
  
 
 void MovementTrigger::activate()
-/* RECON: unverified 33:62675 */ {
+{
     if (m_valueHolder)
         valueHolderManager->setActive(m_valueHolder);    
 }
@@ -314,7 +323,7 @@ void MovementTrigger::setValueHolder(const std::string& name)
 
  
 const std::string& MovementTrigger::getValueHolder() const
-/* RECON: unverified 33:46354 */ {
+{
     return valueHolderManager->findName(m_valueHolder);
 }
 
@@ -574,7 +583,7 @@ void SideTrigger::applyAnimations(AnimationSystem& system)
         speed = system.m_movementSpeed / holder->normal;
     if (m_useDirection)
         speed = speed * system.m_movement.y;                                  
-    for (std::vector<Bundle*>::iterator it = m_bundles.begin(); it != m_bundles.end(); ++it)
+    for (std::vector<Bundle*>::iterator it = m_bundles.begin(); it != m_bundles.end(); it++)
     {
         BundlePlayer* const player = system.playBundle(this, *it, m_prio, -1.0f, speed);
         if (player->m_bundle->isLooping)
@@ -607,16 +616,14 @@ void UpTrigger::applyAnimations(AnimationSystem& system)
         speed = fabsf(system.m_movement.y / holder->normal);
     if (m_useDirection)
     {
-        float sign = 1.0f;
-        if (system.m_movement.y <= 0.0f)
-        {
-            sign = -1.0f;
-            if (system.m_movement.y >= 0.0f)
-                sign = 0.0f;
-        }
+        float sign;
+        if (system.m_movement.y > 0.0f)
+            sign = 1.0f;
+        else
+            sign = (system.m_movement.y < 0.0f) ? -1.0f : 0.0f;
         speed = speed * sign;
     }
-    for (std::vector<Bundle*>::iterator it = m_bundles.begin(); it != m_bundles.end(); ++it)
+    for (std::vector<Bundle*>::iterator it = m_bundles.begin(); it != m_bundles.end(); it++)
     {
         BundlePlayer* const player = system.playBundle(this, *it, m_prio, -1.0f, speed);
         if (player->m_bundle->isLooping)

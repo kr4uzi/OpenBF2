@@ -1,0 +1,13 @@
+{
+  "edits": [
+    {
+      "new": "#include \"../../Platform/X87Compat.h\"\n#include \"../../Math/Vec3.h\"\n",
+      "old": "#include \"../../Platform/X87Compat.h\"\n"
+    },
+    {
+      "new": "             ((epsilon)>=(fabsf((((z))-(r))))));\n}\n \ninline bool differs(const Vec3& value,const Vec3& reference)\n{\n    const float epsilon=0.00000011920929f;\n    return !(epsilon>=fabsf((float)(value.x-reference.x)) &&\n             epsilon>=fabsf(value.y-reference.y) &&\n             epsilon>=fabsf(value.z-reference.z));\n}\n",
+      "old": "             ((epsilon)>=(fabsf((((z))-(r))))));\n}\n"
+    }
+  ],
+  "version": 1
+}

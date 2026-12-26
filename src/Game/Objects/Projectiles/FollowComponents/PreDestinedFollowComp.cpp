@@ -1,6 +1,6 @@
 /* RECON: partial 33:2591 */ #line 1 "Game/Objects/Projectiles/FollowComponents/PreDestinedFollowComp.cpp"
  
-
+#include <iostream>
 #include "PreDestinedFollowComp.h"
 #include "../../../../Platform/X87Compat.h"
 

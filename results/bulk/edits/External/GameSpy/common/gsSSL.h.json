@@ -1,0 +1,9 @@
+{
+  "edits": [
+    {
+      "new": "#define GS_SSL_MAX_CONTENTLENGTH (0x4000)\n",
+      "old": "#define GS_SSL_MAX_CONTENTLENGTH ((0x4000) - (0xFF))\n"
+    }
+  ],
+  "version": 1
+}

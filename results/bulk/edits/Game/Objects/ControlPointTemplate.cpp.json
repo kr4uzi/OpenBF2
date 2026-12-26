@@ -1,0 +1,49 @@
+{
+  "edits": [
+    {
+      "new": "    std::list<int> out;\n    for (std::vector<SupplyGroup>::iterator i = m_supplyGroupsNeeded[team - 1].begin();\n         i != m_supplyGroupsNeeded[team - 1].end(); ++i)\n        out.insert(out.end(), i->group);\n    return out;\n",
+      "old": "    std::list<int> out;\n    std::vector<SupplyGroup>& v = m_supplyGroupsNeeded[team - 1];\n    for (std::vector<SupplyGroup>::iterator i = v.begin(); i != v.end(); ++i)\n        out.insert(out.end(), i->group);\n    return out;\n"
+    },
+    {
+      "new": "    for (std::vector<SupplyGroup>::iterator i = m_supplyGroupsNeeded[team - 1].begin();\n         i != m_supplyGroupsNeeded[team - 1].end(); ++i)\n        if (i->group == group)\n        {\n            Debug(DEBUGTYPE_6, \"Game/Objects/Game/ControlPoint.cpp\", 616)\n                << \"Supply group \" << group << \" already added.\";\n            return;\n        }\n\n    SupplyGroup g;\n    g.group = group;\n    g.needed = needed;\n    m_supplyGroupsNeeded[team - 1].push_back(g);\n",
+      "old": "    std::vector<SupplyGroup>& v = m_supplyGroupsNeeded[team - 1];\n    for (std::vector<SupplyGroup>::iterator i = v.begin(); i != v.end(); ++i)\n        if (i->group == group)\n        {\n            Debug(DEBUGTYPE_6, \"Game/Objects/Game/ControlPoint.cpp\", 616, __FUNCTION__)\n                << \"Supply group \" << group << \" already added.\";\n            return;\n        }\n\n    SupplyGroup g;\n    g.group = group;\n    g.needed = needed;\n    v.push_back(g);\n"
+    },
+    {
+      "new": "        std::string name = m_flagTemplateTeam[team].empty()\n                         ? gameLogic->getTeamFlag(team)\n                         : m_flagTemplateTeam[team];\n",
+      "old": "        const std::string& name = m_flagTemplateTeam[team].empty()\n                                ? gameLogic->getTeamFlag(team)        \n                                : m_flagTemplateTeam[team];\n"
+    },
+    {
+      "new": "static inline bool isNearlyEqual(const Vec3& a, const Vec3& b)\n{\n    const float eps = 1.19209290e-7f;\n    return std::fabs(a.x - b.x) <= eps && std::fabs(a.y - b.y) <= eps && std::fabs(a.z - b.z) <= eps;\n}\n\nstatic inline bool isNearlyEqual(const Vec2& a, const Vec2& b)\n{\n    const float eps = 1.19209290e-7f;\n    return std::fabs(a.x - b.x) + std::fabs(a.y - b.y) <= eps;\n}\n\nbool ControlPointTemplate::makeScript(io::IStream* stream)\n{\n",
+      "old": "bool ControlPointTemplate::makeScript(io::IStream* stream)\n{\n"
+    },
+    {
+      "new": "    if (!isNearlyEqual(radiusOffset, Vec3(0.0f, 0.0f, 0.0f)))\n        out << \"ObjectTemplate.radiusOffset \"",
+      "old": "    const float eps = 1.19209290e-7f;\n    if (!(std::fabs(radiusOffset.x) <= eps && std::fabs(radiusOffset.y) <= eps && std::fabs(radiusOffset.z) <= eps))\n        out << \"ObjectTemplate.radiusOffset \""
+    },
+    {
+      "new": "    if (!isNearlyEqual(minimapNameOffset, Vec2(0.0f, 0.0f)))\n",
+      "old": "    if (!(std::fabs(minimapNameOffset.x) + std::fabs(minimapNameOffset.y) <= eps))\n"
+    },
+    {
+      "new": "    if (loseControlWhenEnemyClose != true) out << \"ObjectTemplate.loseControlWhenEnemyClose \" << loseControlWhenEnemyClose << std::endl;\n",
+      "old": "    if (!loseControlWhenEnemyClose) out << \"ObjectTemplate.loseControlWhenEnemyClose \" << loseControlWhenEnemyClose << std::endl;\n"
+    },
+    {
+      "new": "    if (showOnMinimap != true) out << \"ObjectTemplate.showOnMinimap \" << showOnMinimap << std::endl;\n",
+      "old": "    if (!showOnMinimap) out << \"ObjectTemplate.showOnMinimap \" << showOnMinimap << std::endl;\n"
+    },
+    {
+      "new": "        for (std::vector<SupplyGroup>::iterator it = m_supplyGroupsNeeded[team].begin(); it != m_supplyGroupsNeeded[team].end(); ++it)\n            out << \"ObjectTemplate.supplyGroupNeeded \" << team + 1 << ' ' << it->group << ' ' << it->needed << std::endl;\n",
+      "old": "        for (__typeof__((m_supplyGroupsNeeded[team]).begin()) ir1_4600=(m_supplyGroupsNeeded[team]).begin(), er1_4600=(m_supplyGroupsNeeded[team]).end(); ir1_4600!=er1_4600; ++ir1_4600) if (bool fr1_4600=false) {} else for (const SupplyGroup& group=*ir1_4600; !fr1_4600; fr1_4600=true)\n            out << \"ObjectTemplate.supplyGroupNeeded \" << team + 1 << ' ' << group.group << ' ' << group.needed << std::endl;\n"
+    },
+    {
+      "new": "    if (hoistFlag != true) out << \"ObjectTemplate.hoistFlag \" << hoistFlag << std::endl;\n",
+      "old": "    if (!hoistFlag) out << \"ObjectTemplate.hoistFlag \" << hoistFlag << std::endl;\n"
+    },
+    {
+      "new": "    int r = m_refCount; --r; m_refCount = r;\n",
+      "old": "    const int r = --m_refCount;\n"
+    }
+  ],
+  "version": 1
+}

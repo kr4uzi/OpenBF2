@@ -2,6 +2,7 @@
  
  
 
+#include <iostream>
 #include "Ladder.h"
 #include "LadderCollisionArithmetic.h"
 #include "TraversalArithmetic.h"
@@ -195,14 +196,11 @@ float Ladder::getCurrentState(ISoldier* soldier)
         return 0.0f;
     const float y = root->getAbsolutePosition().y;
     const float bottom = getAbsoluteBottom();
-#if DEDICATED && !defined(_MSC_VER)
-    return traversal_arithmetic::ladderState(y,bottom,getLadderHeight());
-#else
-    const float state = (y - bottom) / getLadderHeight();
-    if (state < 0.0f) return 0.0f;
-    if (state > 1.0f) return 1.0f;
-    return state;
-#endif
+    const float height = getLadderHeight();
+    const float one = 1.0f;
+    const float state = (y - bottom) / height;
+    if (0.0f > state) return 0.0f;
+    return state > one ? one : state;
 }
 
  
@@ -816,7 +814,7 @@ bool Ladder::handleCollision(IObject* other, const Vec3& a, const Vec3& b, const
 /* RECON: missing 33:58064 dice::hfe::world::LadderContainer::getTeam */
 /* RECON: missing 33:58992 _ZThn316_NK4dice3hfe5world15LadderContainer14queryInterfaceEj */
 /* RECON: missing 33:59697 _ZThn356_N4dice3hfe5world23LadderContainerTemplate6addRefEv */
-/* RECON: missing 33:60095 _ZNSt8_Rb_treeIiSt4pairIKiPN4dice3hfe5world6LadderEESt10_Select1stIS7_ESt4lessIiESaIS7_EE4findERS1_ */
+/* RECON: missing 33:60095 std::_Rb_tree::find */
 /* RECON: missing 33:60167 dice::hfe::world::LadderContainerTemplate::queryImplementation */
 /* RECON: missing 33:60685 dice::hfe::world::LadderContainerTemplate::createObject */
 /* RECON: missing 33:62382 dice::hfe::world::LadderContainer::allowEnterOtherVehicle */

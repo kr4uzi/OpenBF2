@@ -15,6 +15,14 @@
     {
       "new": "    switch (m_binding->getType())\n    {\n    case 0:\n        return flags;\n    case 1:\n        return flags | 0x1a;\n    case 2:\n        return flags | 0x0a;\n    case 3:\n        return flags | 0x12;\n    }\n    return flags;\n",
       "old": "    const int type = m_binding->getType();\n    switch (type)\n    {\n    case 0:\n        break;\n    case 1:\n        flags |= 0x1a;\n        break;\n    case 2:\n        flags |= 0x0a;\n        break;\n    case 3:\n        flags |= 0x12;\n        break;\n    }\n    return flags;\n"
+    },
+    {
+      "new": "#include <iostream>\n#include \"ObjectWrapper.h\"\n",
+      "old": " \n#include \"ObjectWrapper.h\"\n"
+    },
+    {
+      "new": "ObjectWrapper::ObjectWrapper(ConsoleObject* binding)\n    : Object(binding->getFunctionName(), binding->getObjectName()), m_binding(binding)\n{\n}\n",
+      "old": "ObjectWrapper::ObjectWrapper(ConsoleObject* binding)\n{\n    const char* name = binding->getFunctionName();\n    const char* type = binding->getObjectName();\n    m_name = name;\n    m_binding = binding;\n    m_type = type;\n}\n"
     }
   ],
   "version": 1

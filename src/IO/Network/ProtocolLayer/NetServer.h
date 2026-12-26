@@ -1,4 +1,4 @@
-#line 1 "IO/Network/ProtocolLayer/NetServer.h"
+/* RECON: partial */ #line 1 "IO/Network/ProtocolLayer/NetServer.h"
  
  
 
@@ -178,7 +178,7 @@ public:
 
     unsigned int sendPingRequest(int);
     unsigned int sendPingResponse(int, unsigned int);                                    
-    void handlePingRequest(int);
+    unsigned int handlePingRequest(int);
     void handlePingResponse(int);
     void pingConfirmation(SWConnection*, unsigned int);
 
@@ -191,13 +191,21 @@ public:
      
     unsigned int handleConnectAcceptAck(int);
     void handleDisconnect(int);
-    void sendDisconnect(unsigned int, const std::string&);
+    unsigned int sendDisconnect(unsigned int, const std::string&);
      
     void storeConnectionEvent(int connectionId, PResult reason);
 
     void sendServerInfo();                                                               
     void handleServerInfoRequest();
-    void handleDataPacket(int, unsigned int);
+    unsigned int handleDataPacket(int, unsigned int);
+
+    SWConnection* findConnection(int connectionId) const
+    /* RECON: unverified */ {
+        std::map<int, SWConnection*>::const_iterator it = m_connections.find(connectionId);
+        if (it != m_connections.end())
+            return it->second;
+        return 0;
+    }
     void sendRawPacket(const char*, unsigned short, const char*, int);
 
     bool checkPassword(std::string);

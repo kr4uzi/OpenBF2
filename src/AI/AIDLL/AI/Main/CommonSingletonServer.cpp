@@ -103,7 +103,7 @@ void CommonSingletonServer::updateStaticMethods()
  
  
 void CommonSingletonServer::updateStaticMethodsInternal()
-/* RECON: unverified 33:44925 */ {
+{
     m_iAimerHelper                       = classManager->getSimpleSingleton("AimerHelper");
     m_iBFTimer                           = classManager->getSimpleSingleton("IBFTimer");
     m_iaiInformationCourier              = classManager->getSimpleSingleton("IAIInformationCourier");

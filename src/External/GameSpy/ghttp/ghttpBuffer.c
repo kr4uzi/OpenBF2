@@ -344,7 +344,7 @@ GHTTPBool ghiEncryptDataToBuffer
 				"ghiEncryptDataToBuffer encountered unhandled return code: %d\r\n", result);
 			return GHTTPFalse;
 		}
-	} while(pos < dataLen);
+	} while(dataLen > pos);
 
 	return GHTTPTrue;
 }

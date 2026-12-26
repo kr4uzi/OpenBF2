@@ -35,6 +35,22 @@
     {
       "new": "    if (m_instance == this)\n    {\n        eventManager->unregisterEventHandler(ECGameLogic, this);\n        m_instance = 0;\n    }\n",
       "old": "    if (commanderToolsManager == this)\n    {\n        eventManager->unregisterEventHandler(ECGameLogic, this);\n        commanderToolsManager = 0;\n    }\n"
+    },
+    {
+      "new": "    m_uavReloadTime = gameLogic->getUAVReloadTime() + activeTime;\n    float x = position.x;\n    float y = position.y;\n    float z = position.z;\n    m_uavPosition.x = x;\n    m_uavPosition.y = y;\n    m_uavPosition.z = z;\n    return true;\n",
+      "old": "    m_uavReloadTime = gameLogic->getUAVReloadTime() + activeTime;\n    m_uavPosition = position;\n    return true;\n"
+    },
+    {
+      "new": "    float x = position.x;\n    float y = position.y;\n    float z = position.z;\n    Vec3 landingPosition( x, y, z );\n    findValidLandingPositionForDropVehicle(landingPosition);\n",
+      "old": "    Vec3 landingPosition = position;\n    findValidLandingPositionForDropVehicle(landingPosition);\n"
+    },
+    {
+      "new": "    const Vec3 from( position.x, 2000.0f, position.z );\n    ObjectFlagPredicator predicator(0x100u);\n    Vec3 hitPoint( 0.0f, 0.0f, 0.0f );\n    Vec3 hitNormal( 0.0f, 0.0f, 0.0f );\n    int hitPart;\n    IObject* hitObject = 0;\n\n    float vehicleHeight = -9999.0f;\n    objectManager->setOverrideLineTestLod(1);\n    if (objectManager->intersectLine(\n            hitObject, hitPoint, hitNormal, hitPart, from,\n            Vec3(0.0f, -2500.0f, 0.0f), &predicator,\n            false, false, false, false, CID_SoldierTemplate))\n        vehicleHeight = hitPoint.y;\n\n    float decalHeight = -9999.0f;\n    objectManager->setOverrideLineTestLod(-1);\n    if (objectManager->intersectLine(\n            hitObject, hitPoint, hitNormal, hitPart, from,\n            Vec3(0.0f, -2500.0f, 0.0f), &predicator,\n            false, false, false, false, CID_SoldierTemplate))\n        decalHeight = hitPoint.y;\n    height = decalHeight;\n    return std::fabs(vehicleHeight - height) <= distance;\n",
+      "old": "    const Vec3 from( position.x, 2000.0f, position.z );\n    ObjectFlagPredicator predicator(0x100u);\n    IObject* hitObject = 0;\n    Vec3 hitPoint( 0.0f, 0.0f, 0.0f );\n    Vec3 hitNormal( 0.0f, 0.0f, 0.0f );\n    int hitPart = 0;\n\n    objectManager->setOverrideLineTestLod(1);\n    Vec3 direction( 0.0f, -9999.0f, 0.0f );\n    const bool vehicleHit = objectManager->intersectLine(\n        hitObject, hitPoint, hitNormal, hitPart, from, direction, &predicator,\n        false, false, false, false, CID_SoldierTemplate);\n    const float vehicleHeight = vehicleHit ? hitPoint.y : -9999.0f;\n\n    objectManager->setOverrideLineTestLod(-1);\n    direction.x = 0.0f;\n    direction.y = -9999.0f;\n    direction.z = 0.0f;\n    const bool decalHit = objectManager->intersectLine(\n        hitObject, hitPoint, hitNormal, hitPart, from, direction, &predicator,\n        false, false, false, false, CID_SoldierTemplate);\n    height = decalHit ? hitPoint.y : -9999.0f;\n    return std::fabs(vehicleHeight - height) <= distance;\n"
+    },
+    {
+      "new": "#include <iostream>\n#include \"CommanderToolsManager.h\"\n",
+      "old": "\n#include \"CommanderToolsManager.h\"\n"
     }
   ],
   "version": 1

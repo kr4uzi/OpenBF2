@@ -1,0 +1,13 @@
+{
+  "edits": [
+    {
+      "new": "    AwQuaternion(const AwVector& from, const AwVector& to);\n    ~AwQuaternion() {}\n",
+      "old": "    AwQuaternion(const AwVector& from, const AwVector& to);\n"
+    },
+    {
+      "new": "    ~AwQuaternion() {}\n\n    AwQuaternion& operator=(const AwQuaternion& other)\n    {\n        w = other.w;\n        x = other.x;\n        y = other.y;\n        z = other.z;\n        return *this;\n    }\n\n",
+      "old": "    ~AwQuaternion() {}\n"
+    }
+  ],
+  "version": 1
+}

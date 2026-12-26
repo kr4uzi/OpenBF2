@@ -1,6 +1,6 @@
 /* RECON: partial 33:4184 */ #line 1 "AI/AIInterface/BFKnowledge/BFGameEffector.cpp"
  
-
+#include <iostream>
 #include "BFGameEffector.h"
 
 #include "../../AIDLL/AI/Main/CommonSingletonServer.h"
@@ -37,7 +37,7 @@ IAIGameEffector::IAIGameEffector()
  
  
 IAIGameEffector::~IAIGameEffector()
-/* RECON: unverified 33:12643 33:31781 33:37406 */ {
+{
     if (CommonSingletonServer::m_iaiGameEffector == this)
         classManager->unregisterSimpleSingleton(std::string("IAIGameEffector"));
 }
@@ -57,7 +57,7 @@ BFGameEffector::~BFGameEffector()
  
  
 int BFGameEffector::enterVehicle(IAIPlayer* player, IAIObject* vehicle)
-/* RECON: unverified 33:57405 */ {
+{
     world::IObject* const object = vehicle->getObject();
     return game->enterVehicle(player->getPlayer(), object, false);
 }
@@ -65,7 +65,7 @@ int BFGameEffector::enterVehicle(IAIPlayer* player, IAIObject* vehicle)
  
  
 int BFGameEffector::exitVehicle(IAIPlayer* player)
-/* RECON: unverified 33:12089 */ {
+{
     return game->exitVehicle(player->getPlayer(), true, true);
 }
 
@@ -96,7 +96,7 @@ int BFGameEffector::terminatePlayer(IAIPlayer* player)
  
  
 int BFGameEffector::addBot(int& a, int& b, std::string& name)
-/* RECON: unverified 33:16557 */ {
+{
     if (name.empty())
     {
         const IAISettings* const settings =

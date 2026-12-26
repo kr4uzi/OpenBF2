@@ -1,0 +1,13 @@
+{
+  "edits": [
+    {
+      "new": "    hfe::Vec3 getLowestVisiblePosition() const;\n",
+      "old": "    hfe::Vec3 getLowestVisiblePosition();\n"
+    },
+    {
+      "new": "    void restoreCollidingObjects();\n",
+      "old": "    static void restoreCollidingObjects();\n"
+    }
+  ],
+  "version": 1
+}

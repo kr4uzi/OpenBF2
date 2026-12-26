@@ -3,6 +3,10 @@
     {
       "new": "      volatile int   m_refCount;                     \n",
       "old": "      int   m_refCount;                     \n"
+    },
+    {
+      "new": "    struct CollisionMeshSlot\n    {\n        CollisionMeshSlot() : mesh(0), valid(true) {}\n",
+      "old": "    struct CollisionMeshSlot\n    {\n"
     }
   ],
   "version": 1

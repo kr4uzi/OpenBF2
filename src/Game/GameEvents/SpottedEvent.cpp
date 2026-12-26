@@ -1,4 +1,6 @@
 /* RECON: partial 33:472 */ #line 1 "Game/GameEvents/SpottedEvent.cpp"
+#include <iostream>
+#line 1
 #include "SpottedEvent.h"
 
  
@@ -45,14 +47,14 @@ SpottedEvent::SpottedEvent()
     m_position.y = 0.0f;                          
 }
 
-int SpottedEvent::getType() const
-{
-    return GESpotted;
+void SpottedEvent::executeClient()
+/* RECON: different 33:26875 */ {
 }
 
  
-void SpottedEvent::executeClient()
-/* RECON: different 33:26875 */ {
+int SpottedEvent::getType() const
+{
+    return GESpotted;
 }
 
  
@@ -105,9 +107,9 @@ bool SpottedEvent::executeServer(int connectionId)
     return true;
 }
 
- 
+static int stub_4(int*) /* RECON: stub */ { int a[40]; stub_4(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_4(a); } return x+y+z; }  
 bool SpottedEvent::deSerialize(io::BitStream* stream)
-/* RECON: different 33:60325 */ {
+{
     m_spotterVehicleNetId = static_cast<unsigned short>(stream->readUnsigned(16));
     m_targetNetId = static_cast<unsigned short>(stream->readUnsigned(16));
 

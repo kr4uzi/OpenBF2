@@ -102,7 +102,7 @@ public:
 
 protected:
      
-    ~CullerObject() /* RECON: unverified */ {}
+    
     ICuller* m_culler;
 };
 

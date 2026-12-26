@@ -273,6 +273,30 @@ bool TiXmlString::operator == (const TiXmlString & compare) const
 }
 
 
+bool TiXmlString::operator < (const TiXmlString & compare) const
+{
+	if ( allocated && compare.allocated )
+	{
+		assert( cstring );
+		assert( compare.cstring );
+		return ( strcmp( cstring, compare.cstring ) > 0 );
+ 	}
+	return false;
+}
+
+
+bool TiXmlString::operator > (const TiXmlString & compare) const
+{
+	if ( allocated && compare.allocated )
+	{
+		assert( cstring );
+		assert( compare.cstring );
+		return ( strcmp( cstring, compare.cstring ) < 0 );
+ 	}
+	return false;
+}
+
+
 bool TiXmlString::operator == (const char* compare) const
 /* RECON: unverified */ {
 	if ( allocated && compare && *compare )
@@ -285,30 +309,6 @@ bool TiXmlString::operator == (const char* compare) const
 		return true;
 	}
 	return false;	
-}
-
-
-bool TiXmlString::operator < (const TiXmlString & compare) const
-/* RECON: different 33:16620 */ {
-	if ( allocated && compare.allocated )
-	{
-		assert( cstring );
-		assert( compare.cstring );
-		return ( strcmp( cstring, compare.cstring ) > 0 );
- 	}
-	return false;
-}
-
-
-bool TiXmlString::operator > (const TiXmlString & compare) const
-/* RECON: different 33:39889 */ {
-	if ( allocated && compare.allocated )
-	{
-		assert( cstring );
-		assert( compare.cstring );
-		return ( strcmp( cstring, compare.cstring ) < 0 );
- 	}
-	return false;
 }
 
 

@@ -1,0 +1,29 @@
+{
+  "edits": [
+    {
+      "new": "BF2_CONSOLE_PROPERTY(flagCapture,         float, getScoreManager(), setFlagCapture,       getFlagCapture,         kScoreSystemConsoleTag)   \n",
+      "old": "BF2_CONSOLE_PROPERTY(flagCapture,         int, getScoreManager(), setFlagCapture,         getFlagCapture,         kScoreSystemConsoleTag)   \n"
+    },
+    {
+      "new": "BF2_CONSOLE_PROPERTY(teamDamage,          float, getScoreManager(), setTeamDamage,        getTeamDamage,          kScoreSystemConsoleTag)   \n",
+      "old": "BF2_CONSOLE_PROPERTY(teamDamage,          int, getScoreManager(), setTeamDamage,          getTeamDamage,          kScoreSystemConsoleTag)   \n"
+    },
+    {
+      "new": "BF2_CONSOLE_PROPERTY(flagReturn,          float, getScoreManager(), setFlagReturn,          getFlagReturn,          kScoreSystemConsoleTag)   \n",
+      "old": "BF2_CONSOLE_PROPERTY(flagReturn,          int, getScoreManager(), setFlagReturn,          getFlagReturn,          kScoreSystemConsoleTag)   \n"
+    },
+    {
+      "new": "BF2_CONSOLE_PROPERTY(driverPassenger,     float, getScoreManager(), setDriverPassenger,   getDriverPassenger,     kScoreSystemConsoleTag)   \n",
+      "old": "BF2_CONSOLE_PROPERTY(driverPassenger,     int, getScoreManager(), setDriverPassenger,     getDriverPassenger,     kScoreSystemConsoleTag)   \n"
+    },
+    {
+      "new": "BF2_CONSOLE_PROPERTY(controlPointCapture, float, getScoreManager(), setControlPointCapture, getControlPointCapture, kScoreSystemConsoleTag)   \n",
+      "old": "BF2_CONSOLE_PROPERTY(controlPointCapture, int, getScoreManager(), setControlPointCapture, getControlPointCapture, kScoreSystemConsoleTag)   \n"
+    },
+    {
+      "new": "ScoreManager* getScoreManager()\n",
+      "old": "inline ScoreManager* getScoreManager()\n"
+    }
+  ],
+  "version": 1
+}

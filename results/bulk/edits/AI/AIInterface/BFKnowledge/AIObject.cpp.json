@@ -11,6 +11,10 @@
     {
       "new": "    int id = -1;\n    if (pco)\n    {\n        world::IPlayer* const player = pco->getOccupingPlayer();\n        if (player)\n            id = player->getId();\n    }\n    return id;\n}\n",
       "old": "    if (pco)\n    {\n        world::IPlayer* const player = pco->getOccupingPlayer();                      \n        if (player)\n            return player->getId();                                                  \n    }\n    return -1;\n}\n"
+    },
+    {
+      "new": "static int stub_51(int*) /* RECON: stub 33:22403 */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; a[3] = 0; a[4] = 0; a[5] = 0; a[6] = 0; a[7] = 0; stub_51(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_51(a); } return x+y+z; }\nint AIObject::getSide() const\n",
+      "old": "\nint AIObject::getSide() const\n"
     }
   ],
   "version": 1

@@ -7,6 +7,14 @@
     {
       "new": "            if (mapped >= 0)\n                child->setInputId(static_cast<char>(mapped));\n            else\n                child->setInputId(inputId);\n",
       "old": "            child->setInputId(static_cast<char>(mapped < 0 ? inputId : mapped));\n"
+    },
+    {
+      "new": "static int stub_5(int*) /* RECON: stub 33:19067 */ { int a[40]; a[0] = 0; a[1] = 0; stub_5(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_5(a); } return x+y+z; }\nvoid turnOffChildFloaters(IObject* object)\n",
+      "old": "\nvoid turnOffChildFloaters(IObject* object)\n"
+    },
+    {
+      "new": "void Bundle::setInputId(char inputId)\n{\n    Object::setInputId(inputId);\n    const BundleTemplate* objectTemplate = static_cast<const BundleTemplate*>(m_template);\n    for (IObject* child = getChild(); child; child = child->getSibling())\n    {\n        if (child->getChildId() >= 0 &&\n            child->getChildId() <\n                static_cast<int>(objectTemplate->m_templateInfos.size()))\n        {\n            const int mapped = objectTemplate\n                ->m_templateInfos[child->getChildId()]->m_inputId;\n            if (mapped >= 0)\n                child->setInputId(static_cast<char>(mapped));\n            else\n                child->setInputId(inputId);\n        }\n    }\n}\n\nconst Mat4* Bundle::getBundleTransformation() const { return m_bundleTransformation; }\n\nvoid Bundle::handlePlayerInput(IPlayer*, const io::PlayerInput&, float, unsigned int) {}\n",
+      "old": "void Bundle::handlePlayerInput(IPlayer*, const io::PlayerInput&, float, unsigned int) {}\n\nvoid Bundle::setInputId(char inputId)\n{\n    Object::setInputId(inputId);\n    const BundleTemplate* objectTemplate = static_cast<const BundleTemplate*>(m_template);\n    for (IObject* child = getChild(); child; child = child->getSibling())\n    {\n        if (child->getChildId() >= 0 &&\n            child->getChildId() <\n                static_cast<int>(objectTemplate->m_templateInfos.size()))\n        {\n            const int mapped = objectTemplate\n                ->m_templateInfos[child->getChildId()]->m_inputId;\n            if (mapped >= 0)\n                child->setInputId(static_cast<char>(mapped));\n            else\n                child->setInputId(inputId);\n        }\n    }\n}\n\nconst Mat4* Bundle::getBundleTransformation() const { return m_bundleTransformation; }\n"
     }
   ],
   "version": 1

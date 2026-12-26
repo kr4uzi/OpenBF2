@@ -15,6 +15,14 @@
     {
       "new": "    if (!m_targetObject.get())\n        return -1;\n    return static_cast<TargetObject*>(m_targetObject.get())->getTargetObjectId();\n",
       "old": "    TargetObject* const target = static_cast<TargetObject*>(m_targetObject.get());\n    return target ? target->getTargetObjectId() : -1;\n"
+    },
+    {
+      "new": "int SeekClosestTargetComp::release()\n{\n    const int remaining = --m_refCount;\n    if (remaining == 0 && this)\n        delete this;\n    return remaining;\n}\n",
+      "old": "int SeekClosestTargetComp::release()\n{\n    const int remaining = m_refCount - 1;\n    const bool last = (m_refCount == 1);\n    m_refCount = remaining;\n    if (last && this)\n        delete this;\n    return remaining;\n}\n"
+    },
+    {
+      "new": "    if (iid == IID_IBase || iid == IID_IObjectComponent)\n        return static_cast<IObjectComponent*>(self);\n    if (iid == IID_IProjectileComp)\n        return static_cast<IProjectileSeekComp*>(self);\n    return iid == IID_IProjectileSeekComp ? static_cast<IProjectileSeekComp*>(self) : 0;\n",
+      "old": "    if (iid == IID_IBase || iid == IID_IObjectComponent)\n        return static_cast<IObjectComponent*>(self);\n    if (iid == IID_IProjectileComp || iid == IID_IProjectileSeekComp)\n        return static_cast<IProjectileSeekComp*>(self);\n    return 0;\n"
     }
   ],
   "version": 1

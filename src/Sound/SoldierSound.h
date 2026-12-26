@@ -52,7 +52,7 @@ public:
 
      
      
-    Vec3 getSwimStrokePos(bool leftStroke) const;
+    Vec3 getSwimStrokePos(bool leftStroke);
 
 private:
 

@@ -1,6 +1,6 @@
 /* RECON: partial 33:4444 */ #line 1 "AI/AIInterface/BFKnowledge/AIPlayerFactory.cpp"
  
-
+#include <iostream>
 #include "AIPlayerFactory.h"
 #include <algorithm>
 
@@ -69,14 +69,14 @@ IAIPlayer* AIPlayerFactory::create()
 
  
 IAIPlayer* AIPlayerFactory::create(int id)
-/* RECON: unverified 33:37049 */ {
+{
     world::IPlayer* const player = world::playerManager->getPlayerFromId(id);
     return player ? create(player) : 0;
 }
 
  
 IAIPlayer* AIPlayerFactory::create(const std::string& name)
-/* RECON: unverified 33:21145 */ {
+{
     world::IPlayer* const player = world::playerManager->getPlayerFromName(name);
     return player ? create(player) : 0;
 }
@@ -85,7 +85,7 @@ IAIPlayer* AIPlayerFactory::create(const std::string& name)
  
  
 IAIPlayer* AIPlayerFactory::create(world::IPlayer* player)
-/* RECON: different 33:13948 */ {
+{
     AIPlayer* const created = checkPointer(new AIPlayer(player));
 
      
@@ -151,14 +151,14 @@ const std::vector<IAIPlayer*>& AIPlayerFactory::getAllPlayers()
  
  
 int AIPlayerFactory::getPlayerIdFromName(const std::string& name)
-/* RECON: unverified 33:52687 */ {
+{
     world::IPlayer* const player = world::playerManager->getPlayerFromName(name);
     return player ? player->getId() : -1;
 }
 
  
 IAIPlayer* AIPlayerFactory::getPlayerFromLocalHumanPlayer()
-/* RECON: unverified 33:14702 */ {
+{
     world::IPlayer* const player = world::playerManager->getLocalHumanPlayer();
     return player ? m_players[player->getId()] : 0;
 }
@@ -178,7 +178,7 @@ IAIPlayerFactory::IAIPlayerFactory()
  
  
 IAIPlayerFactory::~IAIPlayerFactory()
-/* RECON: unverified 33:30525 33:56976 33:62051 */ {
+{
     if (CommonSingletonServer::m_iaiPlayerFactory == this)
     {
          

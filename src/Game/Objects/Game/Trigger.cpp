@@ -45,24 +45,22 @@ namespace world {
  
  
 Trigger::Trigger(const TriggerTemplate* objectTemplate)
-    : Bundle(objectTemplate)
+    : Bundle(objectTemplate),
+      m_refCount(1),
+      m_template(objectTemplate),
+      m_lastTestTick(0),
+      m_lastTriggerTick(0),
+      _bool158(false),
+      m_lastRandom(0x759DC150)
 /* RECON: different 33:19767 33:64485 */ {
-    m_refCount = 1;                                   
-    m_template = objectTemplate;                      
-    m_lastTestTick = 0;                               
-    m_lastTriggerTick = 0;                            
-     
-     
-    _bool158 = false;                                 
-    m_lastRandom = 0x759DC150;                        
 }
 
  
  
 Trigger::~Trigger()
 /* RECON: different 33:10572 33:46210 33:66351 */ {
-    if (triggerManager)
-        triggerManager->removeTrigger(this);
+    if (TriggerManager::m_instance)
+        TriggerManager::m_instance->removeTrigger(this);
      
      
      
@@ -71,8 +69,8 @@ Trigger::~Trigger()
 void Trigger::init()
 /* RECON: different 33:65091 */ {
     Bundle::init();
-    if (triggerManager)
-        triggerManager->addTrigger(this);
+    if (TriggerManager::m_instance)
+        TriggerManager::m_instance->addTrigger(this);
 }
 
  
@@ -171,12 +169,13 @@ void* TriggerTemplate::queryInterface(unsigned int iid) const /* RECON: differen
 
  
  
-bool Trigger::isInArea(const Vec3& point) const
-/* RECON: unverified */ {
+bool Trigger::isInArea(dice::hfe::Vec3 const& point)
+/* RECON: different 33:11708 */ {
     const Vec3& position = getAbsolutePosition();
 #if DEDICATED && !defined(_MSC_VER)
-    const __typeof__(trigger_arithmetic::distance(position,point)) distance = trigger_arithmetic::distance(position,point);
-    return (((m_template->getRadius()))>(distance));
+    const Vec3 delta(position.x - point.x, position.y - point.y, position.z - point.z);
+    const float distance = sqrtf(delta.z * delta.z + (delta.y * delta.y + delta.x * delta.x));
+    return m_template->getRadius() > distance;
 #else
     const float dx = position.x - point.x;
     const float dy = position.y - point.y;
@@ -231,15 +230,15 @@ bool Trigger::tryRandomTrigger(float chance)
 void Trigger::findEffectors()
 /* RECON: different 33:44143 */ {
     _bool158 = false;
-    if (!triggerableManager)
+    if (!TriggerableManager::m_instance)
         Debug(static_cast<DebugType>(6), "Game/Objects/Game/Trigger.cpp", 61, "")
             << "Could not get triggerableManager" << "\n";
     if (!ambientEffectAreaManager)
         Debug(static_cast<DebugType>(6), "Game/Objects/Game/Trigger.cpp", 64, "")
             << "Could not get ambientEffectAreaManager" << "\n";
-    if (triggerableManager)
+    if (TriggerableManager::m_instance)
     {
-        triggerableManager->getTriggerablesWithTriggerId(m_template->m_triggerId, m_effectors);
+        TriggerableManager::m_instance->getTriggerablesWithTriggerId(m_template->m_triggerId, m_effectors);
         if (ambientEffectAreaManager)
             ambientEffectAreaManager->getAreasWithTriggerId(m_template->m_triggerId, m_effectors);
         for (__typeof__(m_effectors.begin()) it = m_effectors.begin(); it != m_effectors.end(); ++it)
@@ -367,7 +366,8 @@ void Trigger::updateOnTime()
              
             const float length = std::sqrt(speed.x * speed.x + speed.y * speed.y + speed.z * speed.z);
 #endif
-            if (!(length > 0.1f))  
+            static float s_minimumSpeed = 0.1f;
+            if (!(length > s_minimumSpeed))
                 continue;
         }
         else if (!events)

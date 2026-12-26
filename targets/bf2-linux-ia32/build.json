@@ -201,6 +201,13 @@
       "seed": "3346606k",
       "source": "src/Game/DemoRecorder/DemoSpectatorCamera.cpp"
     },
+    "33:1179": {
+      "kind": "source",
+      "name": "py_Triggers.cpp",
+      "option_set": "cpp",
+      "seed": "67330016",
+      "source": "src/Game/Python/py_Triggers.cpp"
+    },
     "33:1186": {
       "kind": "source",
       "name": "PythonHost.cpp",
@@ -328,6 +335,12 @@
       "option_set": "cpp",
       "source": "src/Game/Objects/Game/obstacle.cpp"
     },
+    "33:1410": {
+      "kind": "source",
+      "name": "OrderMarker.cpp",
+      "option_set": "cpp",
+      "source": "src/Game/Objects/Game/OrderMarker.cpp"
+    },
     "33:1418": {
       "kind": "source",
       "name": "Parachute.cpp",
@@ -347,6 +360,12 @@
       "option_set": "cpp",
       "source": "src/Game/GameEvents/AmbientEffectAreaEvent.cpp"
     },
+    "33:1454": {
+      "kind": "source",
+      "name": "PlayerControlObjectUtils.cpp",
+      "option_set": "cpp",
+      "source": "src/Game/Objects/Game/PlayerControlObjectUtils.cpp"
+    },
     "33:1462": {
       "kind": "source",
       "name": "RemoteControlledObject.cpp",
@@ -365,6 +384,12 @@
       "option_set": "cpp",
       "seed": "48417251",
       "source": "src/Game/Objects/Game/Soldier.cpp"
+    },
+    "33:151": {
+      "kind": "source",
+      "name": "ArtilleryEvent.cpp",
+      "option_set": "cpp",
+      "source": "src/Game/GameEvents/ArtilleryEvent.cpp"
     },
     "33:1584": {
       "kind": "source",
@@ -402,6 +427,12 @@
       "name": "SupplyObject.cpp",
       "option_set": "cpp",
       "source": "src/Game/Objects/Game/SupplyObject.cpp"
+    },
+    "33:165": {
+      "kind": "source",
+      "name": "ChallengeEvent.cpp",
+      "option_set": "cpp",
+      "source": "src/Game/GameEvents/ChallengeEvent.cpp"
     },
     "33:1652": {
       "kind": "source",
@@ -538,6 +569,12 @@
       "option_set": "cpp",
       "source": "src/Game/Objects/Base/SimpleSoundTemplate.cpp"
     },
+    "33:1861": {
+      "kind": "source",
+      "name": "AirDraftEffectBundle.cpp",
+      "option_set": "cpp",
+      "source": "src/Game/Objects/Fx/AirDraftEffectBundle.cpp"
+    },
     "33:1877": {
       "kind": "source",
       "name": "EffectBundle.cpp",
@@ -580,6 +617,12 @@
       "option_set": "cpp",
       "source": "src/Game/Objects/Fx/NonScreenAlignedParticleSystem.cpp"
     },
+    "33:193": {
+      "kind": "source",
+      "name": "CommanderEvent.cpp",
+      "option_set": "cpp",
+      "source": "src/Game/GameEvents/CommanderEvent.cpp"
+    },
     "33:1935": {
       "kind": "source",
       "name": "Particle.cpp",
@@ -616,6 +659,12 @@
       "name": "TrailSystem.cpp",
       "option_set": "cpp",
       "source": "src/Game/Objects/Fx/TrailSystem.cpp"
+    },
+    "33:1993": {
+      "kind": "source",
+      "name": "TrailSystemTemplate.cpp",
+      "option_set": "cpp",
+      "source": "src/Geom/ParticleSystem/TrailSystemTemplate.cpp"
     },
     "33:1999": {
       "kind": "source",
@@ -803,6 +852,12 @@
       "name": "SoldierNetworkable.cpp",
       "option_set": "cpp",
       "source": "src/Game/Objects/Networkables/SoldierNetworkable.cpp"
+    },
+    "33:225": {
+      "kind": "source",
+      "name": "CreatePlayerEvent.cpp",
+      "option_set": "cpp",
+      "source": "src/Game/GameEvents/CreatePlayerEvent.cpp"
     },
     "33:2251": {
       "kind": "source",
@@ -992,6 +1047,12 @@
       "option_set": "cpp",
       "source": "src/Game/Objects/Projectiles/GenericProjectile.cpp"
     },
+    "33:249": {
+      "kind": "source",
+      "name": "DestroyPlayerEvent.cpp",
+      "option_set": "cpp",
+      "source": "src/Game/GameEvents/DestroyPlayerEvent.cpp"
+    },
     "33:2495": {
       "kind": "source",
       "name": "StickyProjectileManager.cpp",
@@ -1034,6 +1095,12 @@
       "name": "ReplenishDetonationComp.cpp",
       "option_set": "cpp",
       "source": "src/Game/Objects/Projectiles/DetonationComponents/ReplenishDetonationComp.cpp"
+    },
+    "33:255": {
+      "kind": "source",
+      "name": "DropVehicleEvent.cpp",
+      "option_set": "cpp",
+      "source": "src/Game/GameEvents/DropVehicleEvent.cpp"
     },
     "33:2562": {
       "kind": "source",
@@ -1323,6 +1390,12 @@
       "option_set": "cpp",
       "source": "src/Scene/Object/PlayerManager.cpp"
     },
+    "33:295": {
+      "kind": "source",
+      "name": "GrapplingHookContainerDetachEvent.cpp",
+      "option_set": "cpp",
+      "source": "src/Game/GameEvents/GrapplingHookContainerDetachEvent.cpp"
+    },
     "33:2957": {
       "kind": "source",
       "name": "SingletonServer.cpp",
@@ -1409,6 +1482,12 @@
       "option_set": "cpp",
       "source": "src/Scene/Object/ObjectTypes/Base/ObjectTemplateManager.cpp"
     },
+    "33:309": {
+      "kind": "source",
+      "name": "GrapplingHookCreateEvent.cpp",
+      "option_set": "cpp",
+      "source": "src/Game/GameEvents/GrapplingHookCreateEvent.cpp"
+    },
     "33:3098": {
       "kind": "source",
       "name": "PortalEvent.cpp",
@@ -1458,6 +1537,12 @@
       "seed": "1666223j",
       "source": "src/Animation/BoneAnimation/AnimationSystem.cpp"
     },
+    "33:316": {
+      "kind": "source",
+      "name": "GrapplingHookUpdateEvent.cpp",
+      "option_set": "cpp",
+      "source": "src/Game/GameEvents/GrapplingHookUpdateEvent.cpp"
+    },
     "33:3169": {
       "kind": "source",
       "name": "BoneAnimation.cpp",
@@ -1483,11 +1568,24 @@
       "option_set": "cpp",
       "source": "src/Animation/BoneAnimation/CameraSpring.cpp"
     },
+    "33:3206": {
+      "kind": "source",
+      "name": "RagDoll.cpp",
+      "option_set": "cpp",
+      "seed": "879736k0",
+      "source": "src/Animation/BoneAnimation/RagDoll.cpp"
+    },
     "33:323": {
       "kind": "source",
       "name": "HandleDropEvent.cpp",
       "option_set": "cpp",
       "source": "src/Game/GameEvents/HandleDropEvent.cpp"
+    },
+    "33:3258": {
+      "kind": "source",
+      "name": "Skeleton.cpp",
+      "option_set": "cpp",
+      "source": "src/Animation/BoneAnimation/Skeleton.cpp"
     },
     "33:3264": {
       "kind": "source",
@@ -1532,17 +1630,42 @@
       "option_set": "cpp",
       "source": "src/Animation/BoneAnimation/Ik2bSolver/AwVector.cpp"
     },
+    "33:3323": {
+      "kind": "source",
+      "name": "ik2Bsolver.cpp",
+      "option_set": "cpp",
+      "source": "src/Animation/BoneAnimation/Ik2bSolver/ik2Bsolver.cpp"
+    },
+    "33:3343": {
+      "kind": "source",
+      "name": "IPhysicsNode.cpp",
+      "option_set": "cpp",
+      "source": "src/Physics/IPhysicsNode.cpp"
+    },
     "33:3346": {
       "kind": "source",
       "name": "IResponsePhysics.cpp",
       "option_set": "cpp",
       "source": "src/Physics/IResponsePhysics.cpp"
     },
+    "33:335": {
+      "kind": "source",
+      "name": "InviteEvent.cpp",
+      "option_set": "cpp",
+      "source": "src/Game/GameEvents/InviteEvent.cpp"
+    },
     "33:3350": {
       "kind": "source",
       "name": "BasicPhysicsSystem.cpp",
       "option_set": "cpp",
       "source": "src/Physics/BasicPhysicsSystem.cpp"
+    },
+    "33:3355": {
+      "kind": "source",
+      "name": "LatencyCompensation.cpp",
+      "option_set": "cpp",
+      "seed": "82008405",
+      "source": "src/Physics/LatencyCompensation.cpp"
     },
     "33:3374": {
       "kind": "source",
@@ -1577,6 +1700,12 @@
       "option_set": "cpp",
       "source": "src/Game/GameEvents/IssueSquadOrderEvent.cpp"
     },
+    "33:351": {
+      "kind": "source",
+      "name": "JoinSquadEvent.cpp",
+      "option_set": "cpp",
+      "source": "src/Game/GameEvents/JoinSquadEvent.cpp"
+    },
     "33:3573": {
       "kind": "source",
       "name": "RotationalPointPhysicsNode.cpp",
@@ -1608,6 +1737,12 @@
       "name": "StaticPhysicsNode.cpp",
       "option_set": "cpp",
       "source": "src/Physics/StaticPhysicsNode.cpp"
+    },
+    "33:365": {
+      "kind": "source",
+      "name": "KilledByEvent.cpp",
+      "option_set": "cpp",
+      "source": "src/Game/GameEvents/KilledByEvent.cpp"
     },
     "33:3662": {
       "kind": "source",
@@ -1653,6 +1788,12 @@
       "option_set": "cpp",
       "seed": "1525965k",
       "source": "src/Physics/BspV8.cpp"
+    },
+    "33:371": {
+      "kind": "source",
+      "name": "LeaveSquadEvent.cpp",
+      "option_set": "cpp",
+      "source": "src/Game/GameEvents/LeaveSquadEvent.cpp"
     },
     "33:3714": {
       "kind": "source",
@@ -1733,6 +1874,19 @@
       "name": "Plane3.cpp",
       "option_set": "cpp",
       "source": "src/Math/Plane3.cpp"
+    },
+    "33:3840": {
+      "kind": "source",
+      "name": "Quat.cpp",
+      "option_set": "cpp",
+      "source": "src/Math/Quat.cpp"
+    },
+    "33:3846": {
+      "kind": "source",
+      "name": "TriangleToAABBIntersection.cpp",
+      "option_set": "cpp",
+      "seed": "74019700",
+      "source": "src/Math/TriangleToAABBIntersection.cpp"
     },
     "33:385": {
       "kind": "source",
@@ -2387,6 +2541,12 @@
       "option_set": "cpp",
       "source": "src/IO/Network/PacketFilter.cpp"
     },
+    "33:464": {
+      "kind": "source",
+      "name": "SetSquadLeaderEvent.cpp",
+      "option_set": "cpp",
+      "source": "src/Game/GameEvents/SetSquadLeaderEvent.cpp"
+    },
     "33:4640": {
       "kind": "source",
       "name": "PacketQueue.cpp",
@@ -2489,6 +2649,12 @@
       "name": "NullInputDeviceManager.cpp",
       "option_set": "cpp",
       "source": "src/IO/Input/NullInputDeviceManager.cpp"
+    },
+    "33:4730": {
+      "kind": "source",
+      "name": "PlayerInput.cpp",
+      "option_set": "cpp",
+      "source": "src/IO/Input/PlayerInput.cpp"
     },
     "33:4732": {
       "kind": "source",
@@ -2593,6 +2759,12 @@
       "option_set": "c",
       "source": "src/External/GameSpy/ghttp/ghttpPost.c"
     },
+    "33:507": {
+      "kind": "source",
+      "name": "TargetDirectionEvent.cpp",
+      "option_set": "cpp",
+      "source": "src/Game/GameEvents/TargetDirectionEvent.cpp"
+    },
     "33:5089": {
       "kind": "source",
       "name": "ghttpProcess.c",
@@ -2611,6 +2783,12 @@
       "name": "pingerMain.c",
       "option_set": "c",
       "source": "src/External/GameSpy/pinger/pingerMain.c"
+    },
+    "33:513": {
+      "kind": "source",
+      "name": "ToggleFreeCameraEvent.cpp",
+      "option_set": "cpp",
+      "source": "src/Game/GameEvents/ToggleFreeCameraEvent.cpp"
     },
     "33:5132": {
       "kind": "source",
@@ -2635,6 +2813,12 @@
       "name": "gstats.c",
       "option_set": "c",
       "source": "src/External/GameSpy/gstats/gstats.c"
+    },
+    "33:519": {
+      "kind": "source",
+      "name": "UAVEvent.cpp",
+      "option_set": "cpp",
+      "source": "src/Game/GameEvents/UAVEvent.cpp"
     },
     "33:5224": {
       "kind": "source",
@@ -2920,6 +3104,13 @@
       "seed": "64714020",
       "source": "src/Game/GameLogic/ScoreSystem/ModuleScoreSystem.cpp"
     },
+    "33:601": {
+      "kind": "source",
+      "name": "PlayerAction.cpp",
+      "option_set": "cpp",
+      "seed": "47119754",
+      "source": "src/Game/Common/PlayerAction.cpp"
+    },
     "33:6053": {
       "kind": "source",
       "name": "ModuleMaterialSystem.cpp",
@@ -3032,6 +3223,12 @@
       "option_set": "cpp",
       "seed": "68068732",
       "source": "src/Game/Objects/Base/ModuleWorldObjTemplBase.cpp"
+    },
+    "33:748": {
+      "kind": "source",
+      "name": "DistributedLightRenderer.cpp",
+      "option_set": "cpp",
+      "source": "src/Game/DistributedLightRenderer/DistributedLightRenderer.cpp"
     },
     "33:755": {
       "kind": "source",

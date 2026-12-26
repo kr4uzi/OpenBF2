@@ -3,6 +3,10 @@
     {
       "new": "      volatile int m_refCount;\n",
       "old": "      int m_refCount;\n"
+    },
+    {
+      "new": "    virtual int  getDefaultCollisionType(int collisionType) const;\n    virtual bool hasCollisionEffect() const;\n    virtual bool getIsBouncing() const;\n    virtual float getHealEffect(Vec3& out) const;\n    virtual void stick(IObject* host, const Mat4& transform);\n    virtual void stickAbsolute(const Mat4& transform);\n    virtual IObject* getHostObject() const;\n    virtual const Mat4& getStickTransformation() const;\n",
+      "old": "    virtual int  getDefaultCollisionType(int collisionType) const;\n    virtual void stick(IObject* host, const Mat4& transform);\n    virtual void stickAbsolute(const Mat4& transform);\n    virtual IObject* getHostObject() const;\n    virtual const Mat4& getStickTransformation() const;\n    virtual bool hasCollisionEffect() const;\n    virtual bool getIsBouncing() const;\n    virtual float getHealEffect(Vec3& out) const;\n"
     }
   ],
   "version": 1

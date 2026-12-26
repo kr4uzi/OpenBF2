@@ -15,21 +15,25 @@ namespace dice { namespace hfe {
  
 std::string getErrorString(GHTTPResult result)
 /* RECON: unverified 33:2869 */ {
-    static const char* const messages[] = {
-        "<Unknown error>", "<A memory allocation failed>",
-        "<The user-supplied buffer was too small to hold the file>",
-        "<There was an error parsing the URL>", "<Failed looking up the hostname>",
-        "<Failed to create/initialize/read/write a socket>",
-        "<Failed connecting to the http server>", "<Error understanding a response from the server>",
-        "<The request has been rejected by the server>", "<Not authorized to get the file>",
-        "<The server has refused to send the file>", "<Failed to find the file on the server>",
-        "<The server has encountered an internal error>",
-        "<An error occured writing to the local file (for ghttpSaveFile[Ex])>",
-        "<There was an error reading from a local file (for posting files from disk)>",
-        "<Download started but was interrupted.  Only reported if file size is known>",
-        "<The file is to big to be downloaded (size exceeds range of interal data types)>"
-    };
-    return messages[result >= 1 && result <= 16 ? result : 0];
+    switch (result) {
+    case GHTTPOutOfMemory: return "<A memory allocation failed>";
+    case GHTTPBufferOverflow: return "<The user-supplied buffer was too small to hold the file>";
+    case GHTTPParseURLFailed: return "<There was an error parsing the URL>";
+    case GHTTPHostLookupFailed: return "<Failed looking up the hostname>";
+    case GHTTPSocketFailed: return "<Failed to create/initialize/read/write a socket>";
+    case GHTTPConnectFailed: return "<Failed connecting to the http server>";
+    case GHTTPBadResponse: return "<Error understanding a response from the server>";
+    case GHTTPRequestRejected: return "<The request has been rejected by the server>";
+    case GHTTPUnauthorized: return "<Not authorized to get the file>";
+    case GHTTPForbidden: return "<The server has refused to send the file>";
+    case GHTTPFileNotFound: return "<Failed to find the file on the server>";
+    case GHTTPServerError: return "<The server has encountered an internal error>";
+    case GHTTPFileWriteFailed: return "<An error occured writing to the local file (for ghttpSaveFile[Ex])>";
+    case GHTTPFileReadFailed: return "<There was an error reading from a local file (for posting files from disk)>";
+    case GHTTPFileIncomplete: return "<Download started but was interrupted.  Only reported if file size is known>";
+    case GHTTPFileToBig: return "<The file is to big to be downloaded (size exceeds range of interal data types)>";
+    default: return "<Unknown error>";
+    }
 }
  
  
@@ -42,8 +46,12 @@ void cbProgressCallback(GHTTPRequest, GHTTPState, const char*, GHTTPByteCount,
 GHTTPBool cbPostCallback(GHTTPRequest, GHTTPResult result, char* body, GHTTPByteCount, void* data)
 /* RECON: different 33:28306 */ {
     if (HTTPRequest* request = static_cast<HTTPRequest*>(data)) {
-        if (result != GHTTPSuccess) request->onPostFailure(getErrorString(result));
-        else request->onPostComplete(body ? std::string(body) : std::string());
+        if (result == GHTTPSuccess) {
+            std::string text("");
+            if (body) text = body;
+            request->onPostComplete(text);
+        }
+        else request->onPostFailure(getErrorString(result));
     }
     return GHTTPTrue;
 }
@@ -51,7 +59,11 @@ GHTTPBool cbGetCallback(GHTTPRequest, GHTTPResult result, char* body, GHTTPByteC
 /* RECON: unverified 33:2870 */ {
     if (HTTPRequest* request = static_cast<HTTPRequest*>(data)) {
         if (result != GHTTPSuccess) request->onGetFailure(getErrorString(result));
-        else request->onGetComplete(body ? std::string(body) : std::string());
+        else {
+            std::string text;
+            if (body) text = body;
+            request->onGetComplete(text);
+        }
     }
     return GHTTPTrue;
 }
@@ -128,6 +140,7 @@ bool HTTPRequest::get(const std::string& url, bool asynchronous)
 }
 bool HTTPRequest::getFile(const std::string& url, const std::string& file, bool asynchronous)
 /* RECON: different 33:12930 */ {
+    char buffer[320];
     if (m_getPending) return false;
     m_getPending = true;
     m_revision = 1;

@@ -121,16 +121,16 @@ public:
 
      
     volatile int             m_refCount;                                
-    unsigned char   m_isDynamic;                               
-    unsigned char   m_castsStaticShadow;                       
-    unsigned char   m_castsDynamicShadow;                      
-    unsigned char   m_selfShadows;                             
-    unsigned char   m_selfLights;                              
-    unsigned char   m_supportsPerVertex;                       
-    unsigned char   m_supportsPerPixel;                        
-    unsigned char   m_supportsGlow;                            
-    unsigned char   m_supportsEmitter;                         
-    unsigned char   m_affectLightmappedObjects;                
+    bool            m_isDynamic;                               
+    bool            m_castsStaticShadow;                       
+    bool            m_castsDynamicShadow;                      
+    bool            m_selfShadows;                             
+    bool            m_selfLights;                              
+    bool            m_supportsPerVertex;                       
+    bool            m_supportsPerPixel;                        
+    bool            m_supportsGlow;                            
+    bool            m_supportsEmitter;                         
+    bool            m_affectLightmappedObjects;                
     int             m_lightTypeEnum;                           
     std::string     m_lightType;                               
     int             m_affectingType;                           

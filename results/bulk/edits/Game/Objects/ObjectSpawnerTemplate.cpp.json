@@ -1,0 +1,13 @@
+{
+  "edits": [
+    {
+      "new": "    if (m_spawnOffset.x != 0.0f || m_spawnOffset.y != 0.0f || m_spawnOffset.z != 0.0f)\n    {\n        std::ostream& line = out << \"ObjectTemplate.spawnOffset \";\n        line << m_spawnOffset.x << '/';\n        line << m_spawnOffset.y << '/';\n        line << m_spawnOffset.z << std::endl;\n    }\n",
+      "old": "    if (m_spawnOffset.x != 0.0f || m_spawnOffset.y != 0.0f || m_spawnOffset.z != 0.0f)\n        out << \"ObjectTemplate.spawnOffset \" << m_spawnOffset.x << '/' << m_spawnOffset.y << '/' << m_spawnOffset.z << std::endl;\n"
+    },
+    {
+      "new": "    int r = m_refCount; --r; m_refCount = r;\n",
+      "old": "    const int r = --m_refCount;\n"
+    }
+  ],
+  "version": 1
+}

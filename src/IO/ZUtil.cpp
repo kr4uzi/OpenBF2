@@ -14,10 +14,13 @@ namespace dice { namespace hfe { namespace io {
  
  
 ZReader::ZReader()
-    : m_eof(false), m_byte1(false), m_inputExhausted(false), m_zstream(0), m_stream(0),
-      m_bufferSize(4096), m_buffer(0)
-/* RECON: different 33:38982 33:43863 */ {
+{
+    m_eof = false;
+    m_byte1 = false;
+    m_inputExhausted = false;
     m_zstream = static_cast<z_stream_s*>(::operator new(sizeof(z_stream)));
+    m_stream = 0;
+    m_bufferSize = 4096;
     m_buffer = new unsigned char[4096];
 }
 
@@ -64,12 +67,17 @@ void ZReader::close()
  
 bool ZReader::fill_zinput()
 /* RECON: different 33:18040 */ {
-    if (m_zstream->avail_in)
-        return false;
+    if (m_zstream->avail_in) {
+        bool failed = false;
+        return failed;
+    }
     const unsigned int got = m_stream->read(m_buffer, m_bufferSize);
     m_zstream->next_in = m_buffer;
     m_zstream->avail_in = got;
-    return got == 0;
+    bool empty = true;
+    if (got != 0)
+        empty = false;
+    return empty;
 }
 
  
@@ -104,9 +112,10 @@ bool ZReader::eof() const
 
 
 ZWriter::ZWriter()
-    : m_zstream(0), m_stream(0), m_bufferSize(4096), m_buffer(0)
-/* RECON: different 33:12890 33:25281 */ {
+{
     m_zstream = static_cast<z_stream_s*>(::operator new(sizeof(z_stream)));
+    m_stream = 0;
+    m_bufferSize = 4096;
     m_buffer = new unsigned char[4096];
 }
 

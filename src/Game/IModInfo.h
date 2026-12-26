@@ -83,6 +83,8 @@ public:
         std::string               spStartupMap;   
     };
 
+    ~IModInfo() /* RECON: unverified */ {}
+
      
 
     virtual bool             init()                                          = 0;   

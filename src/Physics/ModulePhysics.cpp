@@ -35,7 +35,7 @@ void heightmapCluster_create(const std::string& className)
 
  
 IHeightmap* getActiveHeightmap()
-/* RECON: unverified 33:45062 */ {
+{
     return heightmapCluster
         ? static_cast<IHeightmapCluster*>(heightmapCluster)->getActiveHeightmap() : 0;
 }
@@ -52,7 +52,7 @@ void collisionManager_createTemplate(const std::string& name)
 
  
 void setPhysicsNodeManager(unsigned int classId)
-/* RECON: unverified 33:39848 */ {
+{
     if (physicsNodeManager)
     {
         physicsNodeManager->release();

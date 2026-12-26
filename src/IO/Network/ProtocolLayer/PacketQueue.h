@@ -20,7 +20,7 @@ public:
     ~PacketQueue();
 
     void    clear();
-    bool    insert(const Packet& packet);
+    bool    insert(dice::hfe::io::Packet& packet);
     bool    popFront();
     Packet* getFront();
 

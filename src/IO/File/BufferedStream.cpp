@@ -23,31 +23,30 @@ unsigned int BufferedStream::read(void* destination, unsigned int size)
 /* RECON: different 33:49149 */ {
     flushWrite();
     m_read.allocate();
-    char* dest = static_cast<char*>(destination);
     unsigned int copied = 0;
     if (m_read.position < m_read.size)
     {
         copied = m_read.size - m_read.position;
         if (copied >= size)
         {
-            std::memcpy(dest, m_read.bytes + m_read.position, size);
+            std::memcpy(destination, m_read.bytes + m_read.position, size);
             m_read.position += size;
             return size;
         }
-        std::memcpy(dest, m_read.bytes + m_read.position, copied);
-        dest += copied;
+        std::memcpy(destination, m_read.bytes + m_read.position, copied);
+        destination = static_cast<char*>(destination) + copied;
         size -= copied;
     }
-    if (size < m_read.capacity)
+    if (size >= m_read.capacity)
     {
-        m_read.size = m_stream->read(m_read.bytes, m_read.capacity);
-        m_read.position = size <= m_read.size ? size : m_read.size;
-        std::memcpy(dest, m_read.bytes, m_read.position);
-        return copied + m_read.position;
+        m_read.size = 0;
+        m_read.position = 0;
+        return copied + m_stream->read(destination, size);
     }
-    m_read.size = 0;
-    m_read.position = 0;
-    return copied + m_stream->read(dest, size);
+    m_read.size = m_stream->read(m_read.bytes, m_read.capacity);
+    m_read.position = size <= m_read.size ? size : m_read.size;
+    std::memcpy(destination, m_read.bytes, m_read.position);
+    return copied + m_read.position;
 }
 unsigned int BufferedStream::write(const void* source, unsigned int size)
 /* RECON: different 33:46704 */ {
@@ -94,6 +93,7 @@ bool BufferedStream::canWrite() /* RECON: different 33:22227 */ { return m_strea
 void BufferedStream::setStream(IStream* stream)
 /* RECON: different 33:24968 */ {
     flushWrite();
+    m_stream.assignQueriedInterface<IStream>(0, 0);
     m_stream.assignQueriedInterface(stream, stream);
      
     m_nonlinear.assignQueriedInterface<INonlinearStream>(0, 0);
@@ -127,16 +127,18 @@ int BufferedStream::seek(SeekOrigin origin, int offset)
         unsigned int position = getPosition();
         const unsigned int size = getSize();
         if (!calcSeek(origin, offset, size, position)) return 0;
-        if (offset >= 0) return skip(offset);
-        const int bufferedPosition = static_cast<int>(m_read.position + offset);
-        if (bufferedPosition >= 0)
+        if (offset < 0)
         {
-            m_read.position = bufferedPosition;
-            return 1;
+            const int bufferedPosition = static_cast<int>(m_read.position + offset);
+            if (bufferedPosition >= 0)
+            {
+                m_read.position = bufferedPosition;
+                return 1;
+            }
+            m_read.size = 0;
+            return m_nonlinear->seek(SEEKORIGIN_CURRENT, bufferedPosition);
         }
-         
-        m_read.size = 0;
-        return m_nonlinear->seek(SEEKORIGIN_CURRENT, bufferedPosition);
+        return skip(offset);
     }
     if (origin == SEEKORIGIN_BEGIN)
     {

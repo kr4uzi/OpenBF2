@@ -123,6 +123,127 @@ public:
 };
 extern ConsoleObjects* mainConsoleObjects;
 namespace world {
+class IObjectTemplateComponent;
+IObjectTemplateComponent* getActiveTemplateComponent(unsigned int);
+extern const unsigned int IID_IAbilityGLCompTemplate;
+extern const unsigned int IID_IArmorGLCompTemplate;
+class IAbilityGLCompTemplate
+{
+public:
+    // unresolved virtual table: only the named slots are read from the original.
+    virtual void unresolvedSlot0();
+    virtual void unresolvedSlot1();
+    virtual void unresolvedSlot2();
+    virtual void unresolvedSlot3();
+    virtual void unresolvedSlot4();
+    virtual void unresolvedSlot5();
+    virtual void unresolvedSlot6();
+    virtual void unresolvedSlot7();
+    virtual void unresolvedSlot8();
+    virtual void unresolvedSlot9();
+    virtual void unresolvedSlot10();
+    virtual void setHasHealingAbility(bool);
+    virtual bool getHasHealingAbility();
+    virtual void setHasRepairingAbility(bool);
+    virtual bool getHasRepairingAbility();
+    virtual void setHasAmmoAbility(bool);
+    virtual bool getHasAmmoAbility();
+    virtual void setRadarRadius(int);
+    virtual int getRadarRadius();
+};
+class IArmorGLCompTemplate
+{
+public:
+    // unresolved virtual table: only the named slots are read from the original.
+    virtual void unresolvedSlot0();
+    virtual void unresolvedSlot1();
+    virtual void unresolvedSlot2();
+    virtual void unresolvedSlot3();
+    virtual void unresolvedSlot4();
+    virtual void unresolvedSlot5();
+    virtual void unresolvedSlot6();
+    virtual void unresolvedSlot7();
+    virtual void unresolvedSlot8();
+    virtual void unresolvedSlot9();
+    virtual void unresolvedSlot10();
+    virtual void setWreckHitPoints(float);
+    virtual float getWreckHitPoints();
+    virtual void setHitPoints(float);
+    virtual float getHitPoints();
+    virtual void setMaxHitPoints(float);
+    virtual float getMaxHitPoints();
+    virtual void unresolvedSlot17();
+    virtual void unresolvedSlot18();
+    virtual void setAngleMod(float);
+    virtual float getAngleMod();
+    virtual void setSpeedMod(float);
+    virtual float getSpeedMod();
+    virtual void setExplosionRadius(float);
+    virtual float getExplosionRadius();
+    virtual void setExplosionDamage(float);
+    virtual float getExplosionDamage();
+    virtual void unresolvedSlot27();
+    virtual void unresolvedSlot28();
+    virtual void setExplosionForce(float);
+    virtual float getExplosionForce();
+    virtual void setExplosionForceMax(float);
+    virtual float getExplosionForceMax();
+    virtual void unresolvedSlot33();
+    virtual void unresolvedSlot34();
+    virtual void setWreckExplosionRadius(float);
+    virtual float getWreckExplosionRadius();
+    virtual void setWreckExplosionDamage(float);
+    virtual float getWreckExplosionDamage();
+    virtual void setWreckExplosionMaterial(int);
+    virtual int getWreckExplosionMaterial();
+    virtual void setWreckExplosionForce(float);
+    virtual float getWreckExplosionForce();
+    virtual void setWreckExplosionForceMax(float);
+    virtual float getWreckExplosionForceMax();
+    virtual void setWreckExplosionForceMod(float);
+    virtual float getWreckExplosionForceMod();
+    virtual void unresolvedSlot47();
+    virtual void unresolvedSlot48();
+    virtual void setHpLostWhileUpSideDown(float);
+    virtual float getHpLostWhileUpSideDown();
+    virtual void setHpLostWhileInWater(float);
+    virtual float getHpLostWhileInWater();
+    virtual void setHpLostWhileInDeepWater(float);
+    virtual float getHpLostWhileInDeepWater();
+    virtual void setWaterDamageDelay(float);
+    virtual float getWaterDamageDelay();
+    virtual void setDeepWaterDamageDelay(float);
+    virtual float getDeepWaterDamageDelay();
+    virtual void setWaterLevel(float);
+    virtual float getWaterLevel();
+    virtual void setDeepWaterLevel(float);
+    virtual float getDeepWaterLevel();
+    virtual void setCanBeRepairedWhenWreck(bool);
+    virtual bool getCanBeRepairedWhenWreck();
+    virtual void unresolvedSlot65();
+    virtual void unresolvedSlot66();
+    virtual void setTimeToStayAsWreck(float);
+    virtual float getTimeToStayAsWreck();
+    virtual void setTimeToStayAfterDestroyed(float);
+    virtual float getTimeToStayAfterDestroyed();
+    virtual void setAlignLastEffectToHitDirection(bool);
+    virtual bool getAlignLastEffectToHitDirection();
+    virtual void unresolvedSlot73();
+    virtual void unresolvedSlot74();
+    virtual void unresolvedSlot75();
+    virtual void unresolvedSlot76();
+    virtual void unresolvedSlot77();
+    virtual void setWreckDelay(float);
+    virtual float getWreckDelay();
+    virtual void setHideChildrenOnSpectacularDeath(bool);
+    virtual bool getHideChildrenOnSpectacularDeath();
+    virtual void setDestroyOnSpectacularDeath(bool);
+    virtual bool getDestroyOnSpectacularDeath();
+    virtual void setCanBeDestroyed(bool);
+    virtual bool getCanBeDestroyed();
+    virtual void setShowDamageAsDirt(float);
+    virtual float getShowDamageAsDirt() const;
+};
 
 
 namespace {
@@ -146,6 +267,24 @@ public:
         gameLogicCompTemplList.push_back(this);
         m_argTypes[0] = "float";
         m_argNeedsConversion[0] = std::string(m_argTypes[0]) == "std::string" ? 0 : -1;
+    }
+    virtual bool isObjectActive() const { return getActiveTemplateComponent(IID_IArmorGLCompTemplate) != 0; }
+    virtual void* executeObjectMethod()
+    {
+        if (m_argCount == 0)
+        {
+            m_hasReturnValue = true;
+            m_returnValue = reinterpret_cast<IArmorGLCompTemplate*>(getActiveTemplateComponent(IID_IArmorGLCompTemplate))->getWreckHitPoints();
+            return &m_returnValue;
+        }
+        if (m_argCount == 1)
+        {
+            const float argument = *reinterpret_cast<const float*>(m_args[0]);
+            m_hasReturnValue = false;
+            reinterpret_cast<IArmorGLCompTemplate*>(getActiveTemplateComponent(IID_IArmorGLCompTemplate))->setWreckHitPoints(argument);
+            return 0;
+        }
+        return 0;
     }
 
     virtual std::string getReturnValueAsString() const
@@ -201,6 +340,24 @@ public:
         m_argTypes[0] = "float";
         m_argNeedsConversion[0] = std::string(m_argTypes[0]) == "std::string" ? 0 : -1;
     }
+    virtual bool isObjectActive() const { return getActiveTemplateComponent(IID_IArmorGLCompTemplate) != 0; }
+    virtual void* executeObjectMethod()
+    {
+        if (m_argCount == 0)
+        {
+            m_hasReturnValue = true;
+            m_returnValue = reinterpret_cast<IArmorGLCompTemplate*>(getActiveTemplateComponent(IID_IArmorGLCompTemplate))->getHitPoints();
+            return &m_returnValue;
+        }
+        if (m_argCount == 1)
+        {
+            const float argument = *reinterpret_cast<const float*>(m_args[0]);
+            m_hasReturnValue = false;
+            reinterpret_cast<IArmorGLCompTemplate*>(getActiveTemplateComponent(IID_IArmorGLCompTemplate))->setHitPoints(argument);
+            return 0;
+        }
+        return 0;
+    }
 
     virtual std::string getReturnValueAsString() const
     {
@@ -254,6 +411,24 @@ public:
         gameLogicCompTemplList.push_back(this);
         m_argTypes[0] = "float";
         m_argNeedsConversion[0] = std::string(m_argTypes[0]) == "std::string" ? 0 : -1;
+    }
+    virtual bool isObjectActive() const { return getActiveTemplateComponent(IID_IArmorGLCompTemplate) != 0; }
+    virtual void* executeObjectMethod()
+    {
+        if (m_argCount == 0)
+        {
+            m_hasReturnValue = true;
+            m_returnValue = reinterpret_cast<IArmorGLCompTemplate*>(getActiveTemplateComponent(IID_IArmorGLCompTemplate))->getMaxHitPoints();
+            return &m_returnValue;
+        }
+        if (m_argCount == 1)
+        {
+            const float argument = *reinterpret_cast<const float*>(m_args[0]);
+            m_hasReturnValue = false;
+            reinterpret_cast<IArmorGLCompTemplate*>(getActiveTemplateComponent(IID_IArmorGLCompTemplate))->setMaxHitPoints(argument);
+            return 0;
+        }
+        return 0;
     }
 
     virtual std::string getReturnValueAsString() const
@@ -309,6 +484,24 @@ public:
         m_argTypes[0] = "float";
         m_argNeedsConversion[0] = std::string(m_argTypes[0]) == "std::string" ? 0 : -1;
     }
+    virtual bool isObjectActive() const { return getActiveTemplateComponent(IID_IArmorGLCompTemplate) != 0; }
+    virtual void* executeObjectMethod()
+    {
+        if (m_argCount == 0)
+        {
+            m_hasReturnValue = true;
+            m_returnValue = reinterpret_cast<IArmorGLCompTemplate*>(getActiveTemplateComponent(IID_IArmorGLCompTemplate))->getAngleMod();
+            return &m_returnValue;
+        }
+        if (m_argCount == 1)
+        {
+            const float argument = *reinterpret_cast<const float*>(m_args[0]);
+            m_hasReturnValue = false;
+            reinterpret_cast<IArmorGLCompTemplate*>(getActiveTemplateComponent(IID_IArmorGLCompTemplate))->setAngleMod(argument);
+            return 0;
+        }
+        return 0;
+    }
 
     virtual std::string getReturnValueAsString() const
     {
@@ -362,6 +555,24 @@ public:
         gameLogicCompTemplList.push_back(this);
         m_argTypes[0] = "float";
         m_argNeedsConversion[0] = std::string(m_argTypes[0]) == "std::string" ? 0 : -1;
+    }
+    virtual bool isObjectActive() const { return getActiveTemplateComponent(IID_IArmorGLCompTemplate) != 0; }
+    virtual void* executeObjectMethod()
+    {
+        if (m_argCount == 0)
+        {
+            m_hasReturnValue = true;
+            m_returnValue = reinterpret_cast<IArmorGLCompTemplate*>(getActiveTemplateComponent(IID_IArmorGLCompTemplate))->getSpeedMod();
+            return &m_returnValue;
+        }
+        if (m_argCount == 1)
+        {
+            const float argument = *reinterpret_cast<const float*>(m_args[0]);
+            m_hasReturnValue = false;
+            reinterpret_cast<IArmorGLCompTemplate*>(getActiveTemplateComponent(IID_IArmorGLCompTemplate))->setSpeedMod(argument);
+            return 0;
+        }
+        return 0;
     }
 
     virtual std::string getReturnValueAsString() const
@@ -417,6 +628,24 @@ public:
         m_argTypes[0] = "float";
         m_argNeedsConversion[0] = std::string(m_argTypes[0]) == "std::string" ? 0 : -1;
     }
+    virtual bool isObjectActive() const { return getActiveTemplateComponent(IID_IArmorGLCompTemplate) != 0; }
+    virtual void* executeObjectMethod()
+    {
+        if (m_argCount == 0)
+        {
+            m_hasReturnValue = true;
+            m_returnValue = reinterpret_cast<IArmorGLCompTemplate*>(getActiveTemplateComponent(IID_IArmorGLCompTemplate))->getExplosionRadius();
+            return &m_returnValue;
+        }
+        if (m_argCount == 1)
+        {
+            const float argument = *reinterpret_cast<const float*>(m_args[0]);
+            m_hasReturnValue = false;
+            reinterpret_cast<IArmorGLCompTemplate*>(getActiveTemplateComponent(IID_IArmorGLCompTemplate))->setExplosionRadius(argument);
+            return 0;
+        }
+        return 0;
+    }
 
     virtual std::string getReturnValueAsString() const
     /* RECON: different 33:30247 */ {
@@ -470,6 +699,24 @@ public:
         gameLogicCompTemplList.push_back(this);
         m_argTypes[0] = "float";
         m_argNeedsConversion[0] = std::string(m_argTypes[0]) == "std::string" ? 0 : -1;
+    }
+    virtual bool isObjectActive() const { return getActiveTemplateComponent(IID_IArmorGLCompTemplate) != 0; }
+    virtual void* executeObjectMethod()
+    {
+        if (m_argCount == 0)
+        {
+            m_hasReturnValue = true;
+            m_returnValue = reinterpret_cast<IArmorGLCompTemplate*>(getActiveTemplateComponent(IID_IArmorGLCompTemplate))->getExplosionDamage();
+            return &m_returnValue;
+        }
+        if (m_argCount == 1)
+        {
+            const float argument = *reinterpret_cast<const float*>(m_args[0]);
+            m_hasReturnValue = false;
+            reinterpret_cast<IArmorGLCompTemplate*>(getActiveTemplateComponent(IID_IArmorGLCompTemplate))->setExplosionDamage(argument);
+            return 0;
+        }
+        return 0;
     }
 
     virtual std::string getReturnValueAsString() const
@@ -525,6 +772,24 @@ public:
         m_argTypes[0] = "float";
         m_argNeedsConversion[0] = std::string(m_argTypes[0]) == "std::string" ? 0 : -1;
     }
+    virtual bool isObjectActive() const { return getActiveTemplateComponent(IID_IArmorGLCompTemplate) != 0; }
+    virtual void* executeObjectMethod()
+    {
+        if (m_argCount == 0)
+        {
+            m_hasReturnValue = true;
+            m_returnValue = reinterpret_cast<IArmorGLCompTemplate*>(getActiveTemplateComponent(IID_IArmorGLCompTemplate))->getExplosionForce();
+            return &m_returnValue;
+        }
+        if (m_argCount == 1)
+        {
+            const float argument = *reinterpret_cast<const float*>(m_args[0]);
+            m_hasReturnValue = false;
+            reinterpret_cast<IArmorGLCompTemplate*>(getActiveTemplateComponent(IID_IArmorGLCompTemplate))->setExplosionForce(argument);
+            return 0;
+        }
+        return 0;
+    }
 
     virtual std::string getReturnValueAsString() const
     /* RECON: different 33:43343 */ {
@@ -578,6 +843,24 @@ public:
         gameLogicCompTemplList.push_back(this);
         m_argTypes[0] = "float";
         m_argNeedsConversion[0] = std::string(m_argTypes[0]) == "std::string" ? 0 : -1;
+    }
+    virtual bool isObjectActive() const { return getActiveTemplateComponent(IID_IArmorGLCompTemplate) != 0; }
+    virtual void* executeObjectMethod()
+    {
+        if (m_argCount == 0)
+        {
+            m_hasReturnValue = true;
+            m_returnValue = reinterpret_cast<IArmorGLCompTemplate*>(getActiveTemplateComponent(IID_IArmorGLCompTemplate))->getExplosionForceMax();
+            return &m_returnValue;
+        }
+        if (m_argCount == 1)
+        {
+            const float argument = *reinterpret_cast<const float*>(m_args[0]);
+            m_hasReturnValue = false;
+            reinterpret_cast<IArmorGLCompTemplate*>(getActiveTemplateComponent(IID_IArmorGLCompTemplate))->setExplosionForceMax(argument);
+            return 0;
+        }
+        return 0;
     }
 
     virtual std::string getReturnValueAsString() const
@@ -633,6 +916,24 @@ public:
         m_argTypes[0] = "float";
         m_argNeedsConversion[0] = std::string(m_argTypes[0]) == "std::string" ? 0 : -1;
     }
+    virtual bool isObjectActive() const { return getActiveTemplateComponent(IID_IArmorGLCompTemplate) != 0; }
+    virtual void* executeObjectMethod()
+    {
+        if (m_argCount == 0)
+        {
+            m_hasReturnValue = true;
+            m_returnValue = reinterpret_cast<IArmorGLCompTemplate*>(getActiveTemplateComponent(IID_IArmorGLCompTemplate))->getWreckExplosionRadius();
+            return &m_returnValue;
+        }
+        if (m_argCount == 1)
+        {
+            const float argument = *reinterpret_cast<const float*>(m_args[0]);
+            m_hasReturnValue = false;
+            reinterpret_cast<IArmorGLCompTemplate*>(getActiveTemplateComponent(IID_IArmorGLCompTemplate))->setWreckExplosionRadius(argument);
+            return 0;
+        }
+        return 0;
+    }
 
     virtual std::string getReturnValueAsString() const
     {
@@ -686,6 +987,24 @@ public:
         gameLogicCompTemplList.push_back(this);
         m_argTypes[0] = "float";
         m_argNeedsConversion[0] = std::string(m_argTypes[0]) == "std::string" ? 0 : -1;
+    }
+    virtual bool isObjectActive() const { return getActiveTemplateComponent(IID_IArmorGLCompTemplate) != 0; }
+    virtual void* executeObjectMethod()
+    {
+        if (m_argCount == 0)
+        {
+            m_hasReturnValue = true;
+            m_returnValue = reinterpret_cast<IArmorGLCompTemplate*>(getActiveTemplateComponent(IID_IArmorGLCompTemplate))->getWreckExplosionDamage();
+            return &m_returnValue;
+        }
+        if (m_argCount == 1)
+        {
+            const float argument = *reinterpret_cast<const float*>(m_args[0]);
+            m_hasReturnValue = false;
+            reinterpret_cast<IArmorGLCompTemplate*>(getActiveTemplateComponent(IID_IArmorGLCompTemplate))->setWreckExplosionDamage(argument);
+            return 0;
+        }
+        return 0;
     }
 
     virtual std::string getReturnValueAsString() const
@@ -741,6 +1060,24 @@ public:
         m_argTypes[0] = "int";
         m_argNeedsConversion[0] = std::string(m_argTypes[0]) == "std::string" ? 0 : -1;
     }
+    virtual bool isObjectActive() const { return getActiveTemplateComponent(IID_IArmorGLCompTemplate) != 0; }
+    virtual void* executeObjectMethod()
+    {
+        if (m_argCount == 0)
+        {
+            m_hasReturnValue = true;
+            m_returnValue = reinterpret_cast<IArmorGLCompTemplate*>(getActiveTemplateComponent(IID_IArmorGLCompTemplate))->getWreckExplosionMaterial();
+            return &m_returnValue;
+        }
+        if (m_argCount == 1)
+        {
+            const int argument = *reinterpret_cast<const int*>(m_args[0]);
+            m_hasReturnValue = false;
+            reinterpret_cast<IArmorGLCompTemplate*>(getActiveTemplateComponent(IID_IArmorGLCompTemplate))->setWreckExplosionMaterial(argument);
+            return 0;
+        }
+        return 0;
+    }
 
     virtual std::string getReturnValueAsString() const
     {
@@ -794,6 +1131,24 @@ public:
         gameLogicCompTemplList.push_back(this);
         m_argTypes[0] = "float";
         m_argNeedsConversion[0] = std::string(m_argTypes[0]) == "std::string" ? 0 : -1;
+    }
+    virtual bool isObjectActive() const { return getActiveTemplateComponent(IID_IArmorGLCompTemplate) != 0; }
+    virtual void* executeObjectMethod()
+    {
+        if (m_argCount == 0)
+        {
+            m_hasReturnValue = true;
+            m_returnValue = reinterpret_cast<IArmorGLCompTemplate*>(getActiveTemplateComponent(IID_IArmorGLCompTemplate))->getWreckExplosionForce();
+            return &m_returnValue;
+        }
+        if (m_argCount == 1)
+        {
+            const float argument = *reinterpret_cast<const float*>(m_args[0]);
+            m_hasReturnValue = false;
+            reinterpret_cast<IArmorGLCompTemplate*>(getActiveTemplateComponent(IID_IArmorGLCompTemplate))->setWreckExplosionForce(argument);
+            return 0;
+        }
+        return 0;
     }
 
     virtual std::string getReturnValueAsString() const
@@ -849,6 +1204,24 @@ public:
         m_argTypes[0] = "float";
         m_argNeedsConversion[0] = std::string(m_argTypes[0]) == "std::string" ? 0 : -1;
     }
+    virtual bool isObjectActive() const { return getActiveTemplateComponent(IID_IArmorGLCompTemplate) != 0; }
+    virtual void* executeObjectMethod()
+    {
+        if (m_argCount == 0)
+        {
+            m_hasReturnValue = true;
+            m_returnValue = reinterpret_cast<IArmorGLCompTemplate*>(getActiveTemplateComponent(IID_IArmorGLCompTemplate))->getWreckExplosionForceMax();
+            return &m_returnValue;
+        }
+        if (m_argCount == 1)
+        {
+            const float argument = *reinterpret_cast<const float*>(m_args[0]);
+            m_hasReturnValue = false;
+            reinterpret_cast<IArmorGLCompTemplate*>(getActiveTemplateComponent(IID_IArmorGLCompTemplate))->setWreckExplosionForceMax(argument);
+            return 0;
+        }
+        return 0;
+    }
 
     virtual std::string getReturnValueAsString() const
     {
@@ -902,6 +1275,24 @@ public:
         gameLogicCompTemplList.push_back(this);
         m_argTypes[0] = "float";
         m_argNeedsConversion[0] = std::string(m_argTypes[0]) == "std::string" ? 0 : -1;
+    }
+    virtual bool isObjectActive() const { return getActiveTemplateComponent(IID_IArmorGLCompTemplate) != 0; }
+    virtual void* executeObjectMethod()
+    {
+        if (m_argCount == 0)
+        {
+            m_hasReturnValue = true;
+            m_returnValue = reinterpret_cast<IArmorGLCompTemplate*>(getActiveTemplateComponent(IID_IArmorGLCompTemplate))->getWreckExplosionForceMod();
+            return &m_returnValue;
+        }
+        if (m_argCount == 1)
+        {
+            const float argument = *reinterpret_cast<const float*>(m_args[0]);
+            m_hasReturnValue = false;
+            reinterpret_cast<IArmorGLCompTemplate*>(getActiveTemplateComponent(IID_IArmorGLCompTemplate))->setWreckExplosionForceMod(argument);
+            return 0;
+        }
+        return 0;
     }
 
     virtual std::string getReturnValueAsString() const
@@ -957,6 +1348,24 @@ public:
         m_argTypes[0] = "float";
         m_argNeedsConversion[0] = std::string(m_argTypes[0]) == "std::string" ? 0 : -1;
     }
+    virtual bool isObjectActive() const { return getActiveTemplateComponent(IID_IArmorGLCompTemplate) != 0; }
+    virtual void* executeObjectMethod()
+    {
+        if (m_argCount == 0)
+        {
+            m_hasReturnValue = true;
+            m_returnValue = reinterpret_cast<IArmorGLCompTemplate*>(getActiveTemplateComponent(IID_IArmorGLCompTemplate))->getHpLostWhileUpSideDown();
+            return &m_returnValue;
+        }
+        if (m_argCount == 1)
+        {
+            const float argument = *reinterpret_cast<const float*>(m_args[0]);
+            m_hasReturnValue = false;
+            reinterpret_cast<IArmorGLCompTemplate*>(getActiveTemplateComponent(IID_IArmorGLCompTemplate))->setHpLostWhileUpSideDown(argument);
+            return 0;
+        }
+        return 0;
+    }
 
     virtual std::string getReturnValueAsString() const
     {
@@ -1010,6 +1419,24 @@ public:
         gameLogicCompTemplList.push_back(this);
         m_argTypes[0] = "float";
         m_argNeedsConversion[0] = std::string(m_argTypes[0]) == "std::string" ? 0 : -1;
+    }
+    virtual bool isObjectActive() const { return getActiveTemplateComponent(IID_IArmorGLCompTemplate) != 0; }
+    virtual void* executeObjectMethod()
+    {
+        if (m_argCount == 0)
+        {
+            m_hasReturnValue = true;
+            m_returnValue = reinterpret_cast<IArmorGLCompTemplate*>(getActiveTemplateComponent(IID_IArmorGLCompTemplate))->getHpLostWhileInWater();
+            return &m_returnValue;
+        }
+        if (m_argCount == 1)
+        {
+            const float argument = *reinterpret_cast<const float*>(m_args[0]);
+            m_hasReturnValue = false;
+            reinterpret_cast<IArmorGLCompTemplate*>(getActiveTemplateComponent(IID_IArmorGLCompTemplate))->setHpLostWhileInWater(argument);
+            return 0;
+        }
+        return 0;
     }
 
     virtual std::string getReturnValueAsString() const
@@ -1065,6 +1492,24 @@ public:
         m_argTypes[0] = "float";
         m_argNeedsConversion[0] = std::string(m_argTypes[0]) == "std::string" ? 0 : -1;
     }
+    virtual bool isObjectActive() const { return getActiveTemplateComponent(IID_IArmorGLCompTemplate) != 0; }
+    virtual void* executeObjectMethod()
+    {
+        if (m_argCount == 0)
+        {
+            m_hasReturnValue = true;
+            m_returnValue = reinterpret_cast<IArmorGLCompTemplate*>(getActiveTemplateComponent(IID_IArmorGLCompTemplate))->getHpLostWhileInDeepWater();
+            return &m_returnValue;
+        }
+        if (m_argCount == 1)
+        {
+            const float argument = *reinterpret_cast<const float*>(m_args[0]);
+            m_hasReturnValue = false;
+            reinterpret_cast<IArmorGLCompTemplate*>(getActiveTemplateComponent(IID_IArmorGLCompTemplate))->setHpLostWhileInDeepWater(argument);
+            return 0;
+        }
+        return 0;
+    }
 
     virtual std::string getReturnValueAsString() const
     {
@@ -1118,6 +1563,24 @@ public:
         gameLogicCompTemplList.push_back(this);
         m_argTypes[0] = "float";
         m_argNeedsConversion[0] = std::string(m_argTypes[0]) == "std::string" ? 0 : -1;
+    }
+    virtual bool isObjectActive() const { return getActiveTemplateComponent(IID_IArmorGLCompTemplate) != 0; }
+    virtual void* executeObjectMethod()
+    {
+        if (m_argCount == 0)
+        {
+            m_hasReturnValue = true;
+            m_returnValue = reinterpret_cast<IArmorGLCompTemplate*>(getActiveTemplateComponent(IID_IArmorGLCompTemplate))->getWaterDamageDelay();
+            return &m_returnValue;
+        }
+        if (m_argCount == 1)
+        {
+            const float argument = *reinterpret_cast<const float*>(m_args[0]);
+            m_hasReturnValue = false;
+            reinterpret_cast<IArmorGLCompTemplate*>(getActiveTemplateComponent(IID_IArmorGLCompTemplate))->setWaterDamageDelay(argument);
+            return 0;
+        }
+        return 0;
     }
 
     virtual std::string getReturnValueAsString() const
@@ -1173,6 +1636,24 @@ public:
         m_argTypes[0] = "float";
         m_argNeedsConversion[0] = std::string(m_argTypes[0]) == "std::string" ? 0 : -1;
     }
+    virtual bool isObjectActive() const { return getActiveTemplateComponent(IID_IArmorGLCompTemplate) != 0; }
+    virtual void* executeObjectMethod()
+    {
+        if (m_argCount == 0)
+        {
+            m_hasReturnValue = true;
+            m_returnValue = reinterpret_cast<IArmorGLCompTemplate*>(getActiveTemplateComponent(IID_IArmorGLCompTemplate))->getDeepWaterDamageDelay();
+            return &m_returnValue;
+        }
+        if (m_argCount == 1)
+        {
+            const float argument = *reinterpret_cast<const float*>(m_args[0]);
+            m_hasReturnValue = false;
+            reinterpret_cast<IArmorGLCompTemplate*>(getActiveTemplateComponent(IID_IArmorGLCompTemplate))->setDeepWaterDamageDelay(argument);
+            return 0;
+        }
+        return 0;
+    }
 
     virtual std::string getReturnValueAsString() const
     {
@@ -1226,6 +1707,24 @@ public:
         gameLogicCompTemplList.push_back(this);
         m_argTypes[0] = "float";
         m_argNeedsConversion[0] = std::string(m_argTypes[0]) == "std::string" ? 0 : -1;
+    }
+    virtual bool isObjectActive() const { return getActiveTemplateComponent(IID_IArmorGLCompTemplate) != 0; }
+    virtual void* executeObjectMethod()
+    {
+        if (m_argCount == 0)
+        {
+            m_hasReturnValue = true;
+            m_returnValue = reinterpret_cast<IArmorGLCompTemplate*>(getActiveTemplateComponent(IID_IArmorGLCompTemplate))->getWaterLevel();
+            return &m_returnValue;
+        }
+        if (m_argCount == 1)
+        {
+            const float argument = *reinterpret_cast<const float*>(m_args[0]);
+            m_hasReturnValue = false;
+            reinterpret_cast<IArmorGLCompTemplate*>(getActiveTemplateComponent(IID_IArmorGLCompTemplate))->setWaterLevel(argument);
+            return 0;
+        }
+        return 0;
     }
 
     virtual std::string getReturnValueAsString() const
@@ -1281,6 +1780,24 @@ public:
         m_argTypes[0] = "float";
         m_argNeedsConversion[0] = std::string(m_argTypes[0]) == "std::string" ? 0 : -1;
     }
+    virtual bool isObjectActive() const { return getActiveTemplateComponent(IID_IArmorGLCompTemplate) != 0; }
+    virtual void* executeObjectMethod()
+    {
+        if (m_argCount == 0)
+        {
+            m_hasReturnValue = true;
+            m_returnValue = reinterpret_cast<IArmorGLCompTemplate*>(getActiveTemplateComponent(IID_IArmorGLCompTemplate))->getDeepWaterLevel();
+            return &m_returnValue;
+        }
+        if (m_argCount == 1)
+        {
+            const float argument = *reinterpret_cast<const float*>(m_args[0]);
+            m_hasReturnValue = false;
+            reinterpret_cast<IArmorGLCompTemplate*>(getActiveTemplateComponent(IID_IArmorGLCompTemplate))->setDeepWaterLevel(argument);
+            return 0;
+        }
+        return 0;
+    }
 
     virtual std::string getReturnValueAsString() const
     {
@@ -1334,6 +1851,24 @@ public:
         gameLogicCompTemplList.push_back(this);
         m_argTypes[0] = "bool";
         m_argNeedsConversion[0] = std::string(m_argTypes[0]) == "std::string" ? 0 : -1;
+    }
+    virtual bool isObjectActive() const { return getActiveTemplateComponent(IID_IArmorGLCompTemplate) != 0; }
+    virtual void* executeObjectMethod()
+    {
+        if (m_argCount == 0)
+        {
+            m_hasReturnValue = true;
+            m_returnValue = reinterpret_cast<IArmorGLCompTemplate*>(getActiveTemplateComponent(IID_IArmorGLCompTemplate))->getCanBeRepairedWhenWreck();
+            return &m_returnValue;
+        }
+        if (m_argCount == 1)
+        {
+            const bool argument = *reinterpret_cast<const bool*>(m_args[0]);
+            m_hasReturnValue = false;
+            reinterpret_cast<IArmorGLCompTemplate*>(getActiveTemplateComponent(IID_IArmorGLCompTemplate))->setCanBeRepairedWhenWreck(argument);
+            return 0;
+        }
+        return 0;
     }
 
     virtual std::string getReturnValueAsString() const
@@ -1389,6 +1924,24 @@ public:
         m_argTypes[0] = "float";
         m_argNeedsConversion[0] = std::string(m_argTypes[0]) == "std::string" ? 0 : -1;
     }
+    virtual bool isObjectActive() const { return getActiveTemplateComponent(IID_IArmorGLCompTemplate) != 0; }
+    virtual void* executeObjectMethod()
+    {
+        if (m_argCount == 0)
+        {
+            m_hasReturnValue = true;
+            m_returnValue = reinterpret_cast<IArmorGLCompTemplate*>(getActiveTemplateComponent(IID_IArmorGLCompTemplate))->getTimeToStayAsWreck();
+            return &m_returnValue;
+        }
+        if (m_argCount == 1)
+        {
+            const float argument = *reinterpret_cast<const float*>(m_args[0]);
+            m_hasReturnValue = false;
+            reinterpret_cast<IArmorGLCompTemplate*>(getActiveTemplateComponent(IID_IArmorGLCompTemplate))->setTimeToStayAsWreck(argument);
+            return 0;
+        }
+        return 0;
+    }
 
     virtual std::string getReturnValueAsString() const
     {
@@ -1442,6 +1995,24 @@ public:
         gameLogicCompTemplList.push_back(this);
         m_argTypes[0] = "float";
         m_argNeedsConversion[0] = std::string(m_argTypes[0]) == "std::string" ? 0 : -1;
+    }
+    virtual bool isObjectActive() const { return getActiveTemplateComponent(IID_IArmorGLCompTemplate) != 0; }
+    virtual void* executeObjectMethod()
+    {
+        if (m_argCount == 0)
+        {
+            m_hasReturnValue = true;
+            m_returnValue = reinterpret_cast<IArmorGLCompTemplate*>(getActiveTemplateComponent(IID_IArmorGLCompTemplate))->getTimeToStayAfterDestroyed();
+            return &m_returnValue;
+        }
+        if (m_argCount == 1)
+        {
+            const float argument = *reinterpret_cast<const float*>(m_args[0]);
+            m_hasReturnValue = false;
+            reinterpret_cast<IArmorGLCompTemplate*>(getActiveTemplateComponent(IID_IArmorGLCompTemplate))->setTimeToStayAfterDestroyed(argument);
+            return 0;
+        }
+        return 0;
     }
 
     virtual std::string getReturnValueAsString() const
@@ -1497,6 +2068,24 @@ public:
         m_argTypes[0] = "bool";
         m_argNeedsConversion[0] = std::string(m_argTypes[0]) == "std::string" ? 0 : -1;
     }
+    virtual bool isObjectActive() const { return getActiveTemplateComponent(IID_IArmorGLCompTemplate) != 0; }
+    virtual void* executeObjectMethod()
+    {
+        if (m_argCount == 0)
+        {
+            m_hasReturnValue = true;
+            m_returnValue = reinterpret_cast<IArmorGLCompTemplate*>(getActiveTemplateComponent(IID_IArmorGLCompTemplate))->getAlignLastEffectToHitDirection();
+            return &m_returnValue;
+        }
+        if (m_argCount == 1)
+        {
+            const bool argument = *reinterpret_cast<const bool*>(m_args[0]);
+            m_hasReturnValue = false;
+            reinterpret_cast<IArmorGLCompTemplate*>(getActiveTemplateComponent(IID_IArmorGLCompTemplate))->setAlignLastEffectToHitDirection(argument);
+            return 0;
+        }
+        return 0;
+    }
 
     virtual std::string getReturnValueAsString() const
     {
@@ -1550,6 +2139,24 @@ public:
         gameLogicCompTemplList.push_back(this);
         m_argTypes[0] = "float";
         m_argNeedsConversion[0] = std::string(m_argTypes[0]) == "std::string" ? 0 : -1;
+    }
+    virtual bool isObjectActive() const { return getActiveTemplateComponent(IID_IArmorGLCompTemplate) != 0; }
+    virtual void* executeObjectMethod()
+    {
+        if (m_argCount == 0)
+        {
+            m_hasReturnValue = true;
+            m_returnValue = reinterpret_cast<IArmorGLCompTemplate*>(getActiveTemplateComponent(IID_IArmorGLCompTemplate))->getWreckDelay();
+            return &m_returnValue;
+        }
+        if (m_argCount == 1)
+        {
+            const float argument = *reinterpret_cast<const float*>(m_args[0]);
+            m_hasReturnValue = false;
+            reinterpret_cast<IArmorGLCompTemplate*>(getActiveTemplateComponent(IID_IArmorGLCompTemplate))->setWreckDelay(argument);
+            return 0;
+        }
+        return 0;
     }
 
     virtual std::string getReturnValueAsString() const
@@ -1605,6 +2212,24 @@ public:
         m_argTypes[0] = "bool";
         m_argNeedsConversion[0] = std::string(m_argTypes[0]) == "std::string" ? 0 : -1;
     }
+    virtual bool isObjectActive() const { return getActiveTemplateComponent(IID_IArmorGLCompTemplate) != 0; }
+    virtual void* executeObjectMethod()
+    {
+        if (m_argCount == 0)
+        {
+            m_hasReturnValue = true;
+            m_returnValue = reinterpret_cast<IArmorGLCompTemplate*>(getActiveTemplateComponent(IID_IArmorGLCompTemplate))->getHideChildrenOnSpectacularDeath();
+            return &m_returnValue;
+        }
+        if (m_argCount == 1)
+        {
+            const bool argument = *reinterpret_cast<const bool*>(m_args[0]);
+            m_hasReturnValue = false;
+            reinterpret_cast<IArmorGLCompTemplate*>(getActiveTemplateComponent(IID_IArmorGLCompTemplate))->setHideChildrenOnSpectacularDeath(argument);
+            return 0;
+        }
+        return 0;
+    }
 
     virtual std::string getReturnValueAsString() const
     {
@@ -1658,6 +2283,24 @@ public:
         gameLogicCompTemplList.push_back(this);
         m_argTypes[0] = "bool";
         m_argNeedsConversion[0] = std::string(m_argTypes[0]) == "std::string" ? 0 : -1;
+    }
+    virtual bool isObjectActive() const { return getActiveTemplateComponent(IID_IArmorGLCompTemplate) != 0; }
+    virtual void* executeObjectMethod()
+    {
+        if (m_argCount == 0)
+        {
+            m_hasReturnValue = true;
+            m_returnValue = reinterpret_cast<IArmorGLCompTemplate*>(getActiveTemplateComponent(IID_IArmorGLCompTemplate))->getDestroyOnSpectacularDeath();
+            return &m_returnValue;
+        }
+        if (m_argCount == 1)
+        {
+            const bool argument = *reinterpret_cast<const bool*>(m_args[0]);
+            m_hasReturnValue = false;
+            reinterpret_cast<IArmorGLCompTemplate*>(getActiveTemplateComponent(IID_IArmorGLCompTemplate))->setDestroyOnSpectacularDeath(argument);
+            return 0;
+        }
+        return 0;
     }
 
     virtual std::string getReturnValueAsString() const
@@ -1713,6 +2356,24 @@ public:
         m_argTypes[0] = "bool";
         m_argNeedsConversion[0] = std::string(m_argTypes[0]) == "std::string" ? 0 : -1;
     }
+    virtual bool isObjectActive() const { return getActiveTemplateComponent(IID_IArmorGLCompTemplate) != 0; }
+    virtual void* executeObjectMethod()
+    {
+        if (m_argCount == 0)
+        {
+            m_hasReturnValue = true;
+            m_returnValue = reinterpret_cast<IArmorGLCompTemplate*>(getActiveTemplateComponent(IID_IArmorGLCompTemplate))->getCanBeDestroyed();
+            return &m_returnValue;
+        }
+        if (m_argCount == 1)
+        {
+            const bool argument = *reinterpret_cast<const bool*>(m_args[0]);
+            m_hasReturnValue = false;
+            reinterpret_cast<IArmorGLCompTemplate*>(getActiveTemplateComponent(IID_IArmorGLCompTemplate))->setCanBeDestroyed(argument);
+            return 0;
+        }
+        return 0;
+    }
 
     virtual std::string getReturnValueAsString() const
     {
@@ -1766,6 +2427,24 @@ public:
         gameLogicCompTemplList.push_back(this);
         m_argTypes[0] = "float";
         m_argNeedsConversion[0] = std::string(m_argTypes[0]) == "std::string" ? 0 : -1;
+    }
+    virtual bool isObjectActive() const { return getActiveTemplateComponent(IID_IArmorGLCompTemplate) != 0; }
+    virtual void* executeObjectMethod()
+    {
+        if (m_argCount == 0)
+        {
+            m_hasReturnValue = true;
+            m_returnValue = reinterpret_cast<IArmorGLCompTemplate*>(getActiveTemplateComponent(IID_IArmorGLCompTemplate))->getShowDamageAsDirt();
+            return &m_returnValue;
+        }
+        if (m_argCount == 1)
+        {
+            const float argument = *reinterpret_cast<const float*>(m_args[0]);
+            m_hasReturnValue = false;
+            reinterpret_cast<IArmorGLCompTemplate*>(getActiveTemplateComponent(IID_IArmorGLCompTemplate))->setShowDamageAsDirt(argument);
+            return 0;
+        }
+        return 0;
     }
 
     virtual std::string getReturnValueAsString() const
@@ -1821,6 +2500,24 @@ public:
         m_argTypes[0] = "bool";
         m_argNeedsConversion[0] = std::string(m_argTypes[0]) == "std::string" ? 0 : -1;
     }
+    virtual bool isObjectActive() const { return getActiveTemplateComponent(IID_IAbilityGLCompTemplate) != 0; }
+    virtual void* executeObjectMethod()
+    {
+        if (m_argCount == 0)
+        {
+            m_hasReturnValue = true;
+            m_returnValue = reinterpret_cast<IAbilityGLCompTemplate*>(getActiveTemplateComponent(IID_IAbilityGLCompTemplate))->getHasHealingAbility();
+            return &m_returnValue;
+        }
+        if (m_argCount == 1)
+        {
+            const bool argument = *reinterpret_cast<const bool*>(m_args[0]);
+            m_hasReturnValue = false;
+            reinterpret_cast<IAbilityGLCompTemplate*>(getActiveTemplateComponent(IID_IAbilityGLCompTemplate))->setHasHealingAbility(argument);
+            return 0;
+        }
+        return 0;
+    }
 
     virtual std::string getReturnValueAsString() const
     /* RECON: different 33:55266 */ {
@@ -1874,6 +2571,24 @@ public:
         gameLogicCompTemplList.push_back(this);
         m_argTypes[0] = "bool";
         m_argNeedsConversion[0] = std::string(m_argTypes[0]) == "std::string" ? 0 : -1;
+    }
+    virtual bool isObjectActive() const { return getActiveTemplateComponent(IID_IAbilityGLCompTemplate) != 0; }
+    virtual void* executeObjectMethod()
+    {
+        if (m_argCount == 0)
+        {
+            m_hasReturnValue = true;
+            m_returnValue = reinterpret_cast<IAbilityGLCompTemplate*>(getActiveTemplateComponent(IID_IAbilityGLCompTemplate))->getHasRepairingAbility();
+            return &m_returnValue;
+        }
+        if (m_argCount == 1)
+        {
+            const bool argument = *reinterpret_cast<const bool*>(m_args[0]);
+            m_hasReturnValue = false;
+            reinterpret_cast<IAbilityGLCompTemplate*>(getActiveTemplateComponent(IID_IAbilityGLCompTemplate))->setHasRepairingAbility(argument);
+            return 0;
+        }
+        return 0;
     }
 
     virtual std::string getReturnValueAsString() const
@@ -1929,6 +2644,24 @@ public:
         m_argTypes[0] = "bool";
         m_argNeedsConversion[0] = std::string(m_argTypes[0]) == "std::string" ? 0 : -1;
     }
+    virtual bool isObjectActive() const { return getActiveTemplateComponent(IID_IAbilityGLCompTemplate) != 0; }
+    virtual void* executeObjectMethod()
+    {
+        if (m_argCount == 0)
+        {
+            m_hasReturnValue = true;
+            m_returnValue = reinterpret_cast<IAbilityGLCompTemplate*>(getActiveTemplateComponent(IID_IAbilityGLCompTemplate))->getHasAmmoAbility();
+            return &m_returnValue;
+        }
+        if (m_argCount == 1)
+        {
+            const bool argument = *reinterpret_cast<const bool*>(m_args[0]);
+            m_hasReturnValue = false;
+            reinterpret_cast<IAbilityGLCompTemplate*>(getActiveTemplateComponent(IID_IAbilityGLCompTemplate))->setHasAmmoAbility(argument);
+            return 0;
+        }
+        return 0;
+    }
 
     virtual std::string getReturnValueAsString() const
     {
@@ -1982,6 +2715,24 @@ public:
         gameLogicCompTemplList.push_back(this);
         m_argTypes[0] = "int";
         m_argNeedsConversion[0] = std::string(m_argTypes[0]) == "std::string" ? 0 : -1;
+    }
+    virtual bool isObjectActive() const { return getActiveTemplateComponent(IID_IAbilityGLCompTemplate) != 0; }
+    virtual void* executeObjectMethod()
+    {
+        if (m_argCount == 0)
+        {
+            m_hasReturnValue = true;
+            m_returnValue = reinterpret_cast<IAbilityGLCompTemplate*>(getActiveTemplateComponent(IID_IAbilityGLCompTemplate))->getRadarRadius();
+            return &m_returnValue;
+        }
+        if (m_argCount == 1)
+        {
+            const int argument = *reinterpret_cast<const int*>(m_args[0]);
+            m_hasReturnValue = false;
+            reinterpret_cast<IAbilityGLCompTemplate*>(getActiveTemplateComponent(IID_IAbilityGLCompTemplate))->setRadarRadius(argument);
+            return 0;
+        }
+        return 0;
     }
 
     virtual std::string getReturnValueAsString() const
@@ -2041,14 +2792,10 @@ bool GameLogicCompModule::init()
 }
 }
 } }
-/* RECON: missing 33:10472 dice::hfe::world::_GLOBAL__N_Game_Objects_GameLogicComp_ModuleGameLogicComp.cppzCEtrd::ConsoleClass76::executeObjectMethod */
 /* RECON: missing 33:10500 dice::hfe::world::_GLOBAL__N_Game_Objects_GameLogicComp_ModuleGameLogicComp.cppzCEtrd::ConsoleClass80::~ConsoleClass80 */
 /* RECON: missing 33:10517 dice::hfe::world::_GLOBAL__N_Game_Objects_GameLogicComp_ModuleGameLogicComp.cppzCEtrd::ConsoleClass105::getObjectRange */
-/* RECON: missing 33:10564 dice::hfe::world::_GLOBAL__N_Game_Objects_GameLogicComp_ModuleGameLogicComp.cppzCEtrd::ConsoleClass96::executeObjectMethod */
 /* RECON: missing 33:10931 dice::hfe::world::_GLOBAL__N_Game_Objects_GameLogicComp_ModuleGameLogicComp.cppzCEtrd::ConsoleClass103::isObjectActive */
 /* RECON: missing 33:11074 dice::hfe::world::_GLOBAL__N_Game_Objects_GameLogicComp_ModuleGameLogicComp.cppzCEtrd::ConsoleClass89::executeObjectMethod */
-/* RECON: missing 33:11193 dice::hfe::world::_GLOBAL__N_Game_Objects_GameLogicComp_ModuleGameLogicComp.cppzCEtrd::ConsoleClass52::executeObjectMethod */
-/* RECON: missing 33:11531 dice::hfe::world::_GLOBAL__N_Game_Objects_GameLogicComp_ModuleGameLogicComp.cppzCEtrd::ConsoleClass73::executeObjectMethod */
 /* RECON: missing 33:11643 dice::hfe::world::_GLOBAL__N_Game_Objects_GameLogicComp_ModuleGameLogicComp.cppzCEtrd::ConsoleClass92::getObjectRangeAsString */
 /* RECON: missing 33:12022 dice::hfe::world::GameLogicCompModule::getRef */
 /* RECON: missing 33:12058 dice::hfe::world::_GLOBAL__N_Game_Objects_GameLogicComp_ModuleGameLogicComp.cppzCEtrd::ConsoleClass104::getObjectRangeAsString */
@@ -2066,23 +2813,15 @@ bool GameLogicCompModule::init()
 /* RECON: missing 33:14278 dice::hfe::world::_GLOBAL__N_Game_Objects_GameLogicComp_ModuleGameLogicComp.cppzCEtrd::ConsoleClass104::~ConsoleClass104 */
 /* RECON: missing 33:14609 dice::hfe::world::_GLOBAL__N_Game_Objects_GameLogicComp_ModuleGameLogicComp.cppzCEtrd::ConsoleClass91::checkObjectRange */
 /* RECON: missing 33:14801 dice::hfe::world::_GLOBAL__N_Game_Objects_GameLogicComp_ModuleGameLogicComp.cppzCEtrd::ConsoleClass103::executeObjectMethod */
-/* RECON: missing 33:15347 dice::hfe::world::_GLOBAL__N_Game_Objects_GameLogicComp_ModuleGameLogicComp.cppzCEtrd::ConsoleClass63::isObjectActive */
 /* RECON: missing 33:15388 dice::hfe::world::_GLOBAL__N_Game_Objects_GameLogicComp_ModuleGameLogicComp.cppzCEtrd::ConsoleClass101::~ConsoleClass101 */
 /* RECON: missing 33:15591 dice::hfe::world::_GLOBAL__N_Game_Objects_GameLogicComp_ModuleGameLogicComp.cppzCEtrd::ConsoleClass89::getReturnValueAsString */
-/* RECON: missing 33:15904 dice::hfe::world::_GLOBAL__N_Game_Objects_GameLogicComp_ModuleGameLogicComp.cppzCEtrd::ConsoleClass87::executeObjectMethod */
-/* RECON: missing 33:16004 dice::hfe::world::_GLOBAL__N_Game_Objects_GameLogicComp_ModuleGameLogicComp.cppzCEtrd::ConsoleClass59::isObjectActive */
 /* RECON: missing 33:16059 dice::hfe::world::_GLOBAL__N_Game_Objects_GameLogicComp_ModuleGameLogicComp.cppzCEtrd::ConsoleClass54::executeObjectMethod */
-/* RECON: missing 33:16591 dice::hfe::world::_GLOBAL__N_Game_Objects_GameLogicComp_ModuleGameLogicComp.cppzCEtrd::ConsoleClass98::executeObjectMethod */
-/* RECON: missing 33:17505 dice::hfe::world::_GLOBAL__N_Game_Objects_GameLogicComp_ModuleGameLogicComp.cppzCEtrd::ConsoleClass86::executeObjectMethod */
 /* RECON: missing 33:17581 dice::hfe::world::_GLOBAL__N_Game_Objects_GameLogicComp_ModuleGameLogicComp.cppzCEtrd::ConsoleClass103::~ConsoleClass103 */
-/* RECON: missing 33:18015 dice::hfe::world::_GLOBAL__N_Game_Objects_GameLogicComp_ModuleGameLogicComp.cppzCEtrd::ConsoleClass86::isObjectActive */
 /* RECON: missing 33:18101 dice::hfe::world::_GLOBAL__N_Game_Objects_GameLogicComp_ModuleGameLogicComp.cppzCEtrd::ConsoleClass101::setArgFromString */
 /* RECON: missing 33:18247 dice::hfe::world::_GLOBAL__N_Game_Objects_GameLogicComp_ModuleGameLogicComp.cppzCEtrd::ConsoleClass54::checkObjectRange */
-/* RECON: missing 33:18267 dice::hfe::world::_GLOBAL__N_Game_Objects_GameLogicComp_ModuleGameLogicComp.cppzCEtrd::ConsoleClass56::isObjectActive */
 /* RECON: missing 33:18589 dice::hfe::world::_GLOBAL__N_Game_Objects_GameLogicComp_ModuleGameLogicComp.cppzCEtrd::ConsoleClass101::getObjectRange */
 /* RECON: missing 33:19091 dice::hfe::world::_GLOBAL__N_Game_Objects_GameLogicComp_ModuleGameLogicComp.cppzCEtrd::ConsoleClass105::checkObjectRange */
 /* RECON: missing 33:19494 dice::hfe::world::_GLOBAL__N_Game_Objects_GameLogicComp_ModuleGameLogicComp.cppzCEtrd::ConsoleClass91::getObjectRangeAsString */
-/* RECON: missing 33:19573 dice::hfe::world::_GLOBAL__N_Game_Objects_GameLogicComp_ModuleGameLogicComp.cppzCEtrd::ConsoleClass65::executeObjectMethod */
 /* RECON: missing 33:19716 dice::hfe::world::_GLOBAL__N_Game_Objects_GameLogicComp_ModuleGameLogicComp.cppzCEtrd::ConsoleClass101::isObjectActive */
 /* RECON: missing 33:20821 dice::hfe::world::_GLOBAL__N_Game_Objects_GameLogicComp_ModuleGameLogicComp.cppzCEtrd::ConsoleClass92::isObjectActive */
 /* RECON: missing 33:20961 dice::hfe::world::_GLOBAL__N_Game_Objects_GameLogicComp_ModuleGameLogicComp.cppzCEtrd::ConsoleClass101::~ConsoleClass101 */
@@ -2092,95 +2831,59 @@ bool GameLogicCompModule::init()
 /* RECON: missing 33:21543 dice::hfe::world::_GLOBAL__N_Game_Objects_GameLogicComp_ModuleGameLogicComp.cppzCEtrd::ConsoleClass102::~ConsoleClass102 */
 /* RECON: missing 33:22086 dice::hfe::world::_GLOBAL__N_Game_Objects_GameLogicComp_ModuleGameLogicComp.cppzCEtrd::ConsoleClass54::getObjectRangeAsString */
 /* RECON: missing 33:22142 dice::hfe::world::_GLOBAL__N_Game_Objects_GameLogicComp_ModuleGameLogicComp.cppzCEtrd::ConsoleClass89::objectHasRange */
-/* RECON: missing 33:22742 dice::hfe::world::_GLOBAL__N_Game_Objects_GameLogicComp_ModuleGameLogicComp.cppzCEtrd::ConsoleClass72::isObjectActive */
-/* RECON: missing 33:24514 dice::hfe::world::_GLOBAL__N_Game_Objects_GameLogicComp_ModuleGameLogicComp.cppzCEtrd::ConsoleClass81::executeObjectMethod */
 /* RECON: missing 33:24542 dice::hfe::world::_GLOBAL__N_Game_Objects_GameLogicComp_ModuleGameLogicComp.cppzCEtrd::ConsoleClass103::checkObjectRange */
 /* RECON: missing 33:24546 dice::hfe::world::_GLOBAL__N_Game_Objects_GameLogicComp_ModuleGameLogicComp.cppzCEtrd::ConsoleClass102::~ConsoleClass102 */
 /* RECON: missing 33:24698 dice::hfe::world::_GLOBAL__N_Game_Objects_GameLogicComp_ModuleGameLogicComp.cppzCEtrd::ConsoleClass51::getObjectRange */
-/* RECON: missing 33:24821 dice::hfe::world::_GLOBAL__N_Game_Objects_GameLogicComp_ModuleGameLogicComp.cppzCEtrd::ConsoleClass53::executeObjectMethod */
 /* RECON: missing 33:24909 dice::hfe::world::_GLOBAL__N_Game_Objects_GameLogicComp_ModuleGameLogicComp.cppzCEtrd::ConsoleClass104::~ConsoleClass104 */
 /* RECON: missing 33:24924 dice::hfe::world::_GLOBAL__N_Game_Objects_GameLogicComp_ModuleGameLogicComp.cppzCEtrd::ConsoleClass69::isObjectActive */
-/* RECON: missing 33:25105 dice::hfe::world::_GLOBAL__N_Game_Objects_GameLogicComp_ModuleGameLogicComp.cppzCEtrd::ConsoleClass70::executeObjectMethod */
 /* RECON: missing 33:25416 dice::hfe::world::_GLOBAL__N_Game_Objects_GameLogicComp_ModuleGameLogicComp.cppzCEtrd::ConsoleClass101::executeObjectMethod */
 /* RECON: missing 33:25646 dice::hfe::world::_GLOBAL__N_Game_Objects_GameLogicComp_ModuleGameLogicComp.cppzCEtrd::ConsoleClass51::~ConsoleClass51 */
 /* RECON: missing 33:26293 dice::hfe::world::_GLOBAL__N_Game_Objects_GameLogicComp_ModuleGameLogicComp.cppzCEtrd::ConsoleClass103::~ConsoleClass103 */
-/* RECON: missing 33:26628 dice::hfe::world::_GLOBAL__N_Game_Objects_GameLogicComp_ModuleGameLogicComp.cppzCEtrd::ConsoleClass59::executeObjectMethod */
 /* RECON: missing 33:26814 dice::hfe::world::_GLOBAL__N_Game_Objects_GameLogicComp_ModuleGameLogicComp.cppzCEtrd::ConsoleClass104::isObjectActive */
-/* RECON: missing 33:27672 dice::hfe::world::_GLOBAL__N_Game_Objects_GameLogicComp_ModuleGameLogicComp.cppzCEtrd::ConsoleClass95::executeObjectMethod */
-/* RECON: missing 33:27735 dice::hfe::world::_GLOBAL__N_Game_Objects_GameLogicComp_ModuleGameLogicComp.cppzCEtrd::ConsoleClass52::isObjectActive */
-/* RECON: missing 33:28256 dice::hfe::world::ClassFactory */
+/* RECON: missing 33:28256 dice::hfe::world::ClassFactory::create */
 /* RECON: missing 33:28892 dice::hfe::world::_GLOBAL__N_Game_Objects_GameLogicComp_ModuleGameLogicComp.cppzCEtrd::ConsoleClass57::objectHasRange */
 /* RECON: missing 33:29088 dice::hfe::world::_GLOBAL__N_Game_Objects_GameLogicComp_ModuleGameLogicComp.cppzCEtrd::ConsoleClass105::executeObjectMethod */
-/* RECON: missing 33:29168 dice::hfe::world::_GLOBAL__N_Game_Objects_GameLogicComp_ModuleGameLogicComp.cppzCEtrd::ConsoleClass58::isObjectActive */
 /* RECON: missing 33:29588 dice::hfe::world::_GLOBAL__N_Game_Objects_GameLogicComp_ModuleGameLogicComp.cppzCEtrd::ConsoleClass102::objectHasRange */
 /* RECON: missing 33:29854 dice::hfe::world::_GLOBAL__N_Game_Objects_GameLogicComp_ModuleGameLogicComp.cppzCEtrd::ConsoleClass90::setArgFromString */
-/* RECON: missing 33:30031 dice::hfe::world::_GLOBAL__N_Game_Objects_GameLogicComp_ModuleGameLogicComp.cppzCEtrd::ConsoleClass64::executeObjectMethod */
-/* RECON: missing 33:30153 dice::hfe::world::_GLOBAL__N_Game_Objects_GameLogicComp_ModuleGameLogicComp.cppzCEtrd::ConsoleClass66::isObjectActive */
 /* RECON: missing 33:30359 dice::hfe::world::_GLOBAL__N_Game_Objects_GameLogicComp_ModuleGameLogicComp.cppzCEtrd::ConsoleClass105::isObjectActive */
 /* RECON: missing 33:30467 dice::hfe::world::_GLOBAL__N_Game_Objects_GameLogicComp_ModuleGameLogicComp.cppzCEtrd::ConsoleClass89::getObjectRange */
-/* RECON: missing 33:30644 dice::hfe::world::ClassFactory */
-/* RECON: missing 33:31023 dice::hfe::world::_GLOBAL__N_Game_Objects_GameLogicComp_ModuleGameLogicComp.cppzCEtrd::ConsoleClass50::isObjectActive */
+/* RECON: missing 33:30644 dice::hfe::world::ClassFactory::create */
 /* RECON: missing 33:31094 dice::hfe::world::_GLOBAL__N_Game_Objects_GameLogicComp_ModuleGameLogicComp.cppzCEtrd::ConsoleClass60::getObjectRangeAsString */
-/* RECON: missing 33:31139 dice::hfe::world::_GLOBAL__N_Game_Objects_GameLogicComp_ModuleGameLogicComp.cppzCEtrd::ConsoleClass66::executeObjectMethod */
-/* RECON: missing 33:31391 dice::hfe::world::_GLOBAL__N_Game_Objects_GameLogicComp_ModuleGameLogicComp.cppzCEtrd::ConsoleClass75::isObjectActive */
-/* RECON: missing 33:31440 dice::hfe::world::_GLOBAL__N_Game_Objects_GameLogicComp_ModuleGameLogicComp.cppzCEtrd::ConsoleClass48::executeObjectMethod */
 /* RECON: missing 33:32637 dice::hfe::world::_GLOBAL__N_Game_Objects_GameLogicComp_ModuleGameLogicComp.cppzCEtrd::ConsoleClass54::~ConsoleClass54 */
 /* RECON: missing 33:32951 dice::hfe::world::_GLOBAL__N_Game_Objects_GameLogicComp_ModuleGameLogicComp.cppzCEtrd::ConsoleClass51::getObjectRangeAsString */
-/* RECON: missing 33:33083 dice::hfe::world::_GLOBAL__N_Game_Objects_GameLogicComp_ModuleGameLogicComp.cppzCEtrd::ConsoleClass95::isObjectActive */
 /* RECON: missing 33:33390 dice::hfe::world::_GLOBAL__N_Game_Objects_GameLogicComp_ModuleGameLogicComp.cppzCEtrd::ConsoleClass91::getReturnValueAsString */
-/* RECON: missing 33:33417 dice::hfe::world::_GLOBAL__N_Game_Objects_GameLogicComp_ModuleGameLogicComp.cppzCEtrd::ConsoleClass67::executeObjectMethod */
 /* RECON: missing 33:33462 dice::hfe::world::_GLOBAL__N_Game_Objects_GameLogicComp_ModuleGameLogicComp.cppzCEtrd::ConsoleClass60::objectHasRange */
 /* RECON: missing 33:33774 dice::hfe::world::_GLOBAL__N_Game_Objects_GameLogicComp_ModuleGameLogicComp.cppzCEtrd::ConsoleClass92::getObjectRange */
 /* RECON: missing 33:33991 dice::hfe::world::_GLOBAL__N_Game_Objects_GameLogicComp_ModuleGameLogicComp.cppzCEtrd::ConsoleClass102::getReturnValueAsString */
-/* RECON: missing 33:34028 dice::hfe::world::_GLOBAL__N_Game_Objects_GameLogicComp_ModuleGameLogicComp.cppzCEtrd::ConsoleClass75::executeObjectMethod */
-/* RECON: missing 33:34121 dice::hfe::world::_GLOBAL__N_Game_Objects_GameLogicComp_ModuleGameLogicComp.cppzCEtrd::ConsoleClass62::executeObjectMethod */
-/* RECON: missing 33:34314 dice::hfe::world::_GLOBAL__N_Game_Objects_GameLogicComp_ModuleGameLogicComp.cppzCEtrd::ConsoleClass83::isObjectActive */
 /* RECON: missing 33:34383 dice::hfe::world::_GLOBAL__N_Game_Objects_GameLogicComp_ModuleGameLogicComp.cppzCEtrd::ConsoleClass90::checkObjectRange */
 /* RECON: missing 33:34419 dice::hfe::world::_GLOBAL__N_Game_Objects_GameLogicComp_ModuleGameLogicComp.cppzCEtrd::ConsoleClass103::getReturnValueAsString */
-/* RECON: missing 33:34820 dice::hfe::world::_GLOBAL__N_Game_Objects_GameLogicComp_ModuleGameLogicComp.cppzCEtrd::ConsoleClass55::isObjectActive */
-/* RECON: missing 33:35488 dice::hfe::world::_GLOBAL__N_Game_Objects_GameLogicComp_ModuleGameLogicComp.cppzCEtrd::ConsoleClass79::executeObjectMethod */
 /* RECON: missing 33:35608 dice::hfe::world::_GLOBAL__N_Game_Objects_GameLogicComp_ModuleGameLogicComp.cppzCEtrd::ConsoleClass57::getObjectRangeAsString */
 /* RECON: missing 33:35878 dice::hfe::world::_GLOBAL__N_Game_Objects_GameLogicComp_ModuleGameLogicComp.cppzCEtrd::ConsoleClass89::setArgFromString */
 /* RECON: missing 33:36051 dice::hfe::world::_GLOBAL__N_Game_Objects_GameLogicComp_ModuleGameLogicComp.cppzCEtrd::ConsoleClass101::objectHasRange */
 /* RECON: missing 33:36339 dice::hfe::world::_GLOBAL__N_Game_Objects_GameLogicComp_ModuleGameLogicComp.cppzCEtrd::ConsoleClass90::~ConsoleClass90 */
 /* RECON: missing 33:37077 dice::hfe::world::_GLOBAL__N_Game_Objects_GameLogicComp_ModuleGameLogicComp.cppzCEtrd::ConsoleClass69::executeObjectMethod */
 /* RECON: missing 33:37599 dice::hfe::world::_GLOBAL__N_Game_Objects_GameLogicComp_ModuleGameLogicComp.cppzCEtrd::ConsoleClass51::getReturnValueAsString */
-/* RECON: missing 33:37889 dice::hfe::world::_GLOBAL__N_Game_Objects_GameLogicComp_ModuleGameLogicComp.cppzCEtrd::ConsoleClass72::executeObjectMethod */
 /* RECON: missing 33:38050 dice::hfe::world::_GLOBAL__N_Game_Objects_GameLogicComp_ModuleGameLogicComp.cppzCEtrd::ConsoleClass102::isObjectActive */
 /* RECON: missing 33:38322 dice::hfe::world::_GLOBAL__N_Game_Objects_GameLogicComp_ModuleGameLogicComp.cppzCEtrd::ConsoleClass69::~ConsoleClass69 */
-/* RECON: missing 33:38865 dice::hfe::world::_GLOBAL__N_Game_Objects_GameLogicComp_ModuleGameLogicComp.cppzCEtrd::ConsoleClass56::executeObjectMethod */
 /* RECON: missing 33:38866 dice::hfe::world::_GLOBAL__N_Game_Objects_GameLogicComp_ModuleGameLogicComp.cppzCEtrd::ConsoleClass91::executeObjectMethod */
 /* RECON: missing 33:39399 dice::hfe::world::_GLOBAL__N_Game_Objects_GameLogicComp_ModuleGameLogicComp.cppzCEtrd::ConsoleClass105::getObjectRangeAsString */
 /* RECON: missing 33:39436 dice::hfe::world::_GLOBAL__N_Game_Objects_GameLogicComp_ModuleGameLogicComp.cppzCEtrd::ConsoleClass80::objectHasRange */
 /* RECON: missing 33:39485 dice::hfe::world::_GLOBAL__N_Game_Objects_GameLogicComp_ModuleGameLogicComp.cppzCEtrd::ConsoleClass101::getObjectRangeAsString */
 /* RECON: missing 33:39557 dice::hfe::world::_GLOBAL__N_Game_Objects_GameLogicComp_ModuleGameLogicComp.cppzCEtrd::ConsoleClass60::~ConsoleClass60 */
-/* RECON: missing 33:40049 dice::hfe::world::_GLOBAL__N_Game_Objects_GameLogicComp_ModuleGameLogicComp.cppzCEtrd::ConsoleClass49::isObjectActive */
 /* RECON: missing 33:41913 dice::hfe::world::_GLOBAL__N_Game_Objects_GameLogicComp_ModuleGameLogicComp.cppzCEtrd::ConsoleClass54::objectHasRange */
-/* RECON: missing 33:42352 dice::hfe::world::_GLOBAL__N_Game_Objects_GameLogicComp_ModuleGameLogicComp.cppzCEtrd::ConsoleClass88::executeObjectMethod */
-/* RECON: missing 33:42400 dice::hfe::world::_GLOBAL__N_Game_Objects_GameLogicComp_ModuleGameLogicComp.cppzCEtrd::ConsoleClass97::executeObjectMethod */
 /* RECON: missing 33:42406 dice::hfe::world::_GLOBAL__N_Game_Objects_GameLogicComp_ModuleGameLogicComp.cppzCEtrd::ConsoleClass80::setArgFromString */
 /* RECON: missing 33:42505 dice::hfe::world::_GLOBAL__N_Game_Objects_GameLogicComp_ModuleGameLogicComp.cppzCEtrd::ConsoleClass92::objectHasRange */
 /* RECON: missing 33:42936 dice::hfe::world::_GLOBAL__N_Game_Objects_GameLogicComp_ModuleGameLogicComp.cppzCEtrd::ConsoleClass69::objectHasRange */
 /* RECON: missing 33:43240 dice::hfe::world::_GLOBAL__N_Game_Objects_GameLogicComp_ModuleGameLogicComp.cppzCEtrd::ConsoleClass104::setArgFromString */
 /* RECON: missing 33:43258 dice::hfe::world::_GLOBAL__N_Game_Objects_GameLogicComp_ModuleGameLogicComp.cppzCEtrd::ConsoleClass80::isObjectActive */
-/* RECON: missing 33:43369 dice::hfe::world::_GLOBAL__N_Game_Objects_GameLogicComp_ModuleGameLogicComp.cppzCEtrd::ConsoleClass85::isObjectActive */
 /* RECON: missing 33:43604 dice::hfe::world::_GLOBAL__N_Game_Objects_GameLogicComp_ModuleGameLogicComp.cppzCEtrd::ConsoleClass104::getObjectRange */
 /* RECON: missing 33:44462 dice::hfe::world::_GLOBAL__N_Game_Objects_GameLogicComp_ModuleGameLogicComp.cppzCEtrd::ConsoleClass69::~ConsoleClass69 */
 /* RECON: missing 33:44793 dice::hfe::world::_GLOBAL__N_Game_Objects_GameLogicComp_ModuleGameLogicComp.cppzCEtrd::ConsoleClass91::objectHasRange */
 /* RECON: missing 33:45524 dice::hfe::world::_GLOBAL__N_Game_Objects_GameLogicComp_ModuleGameLogicComp.cppzCEtrd::ConsoleClass91::getObjectRange */
-/* RECON: missing 33:45679 dice::hfe::world::_GLOBAL__N_Game_Objects_GameLogicComp_ModuleGameLogicComp.cppzCEtrd::ConsoleClass64::isObjectActive */
-/* RECON: missing 33:45715 dice::hfe::world::_GLOBAL__N_Game_Objects_GameLogicComp_ModuleGameLogicComp.cppzCEtrd::ConsoleClass84::isObjectActive */
-/* RECON: missing 33:45839 dice::hfe::world::_GLOBAL__N_Game_Objects_GameLogicComp_ModuleGameLogicComp.cppzCEtrd::ConsoleClass96::isObjectActive */
-/* RECON: missing 33:45845 dice::hfe::world::_GLOBAL__N_Game_Objects_GameLogicComp_ModuleGameLogicComp.cppzCEtrd::ConsoleClass77::isObjectActive */
-/* RECON: missing 33:45914 dice::hfe::world::_GLOBAL__N_Game_Objects_GameLogicComp_ModuleGameLogicComp.cppzCEtrd::ConsoleClass79::isObjectActive */
-/* RECON: missing 33:46062 dice::hfe::world::_GLOBAL__N_Game_Objects_GameLogicComp_ModuleGameLogicComp.cppzCEtrd::ConsoleClass97::isObjectActive */
 /* RECON: missing 33:46526 dice::hfe::world::_GLOBAL__N_Game_Objects_GameLogicComp_ModuleGameLogicComp.cppzCEtrd::ConsoleClass54::getObjectRange */
-/* RECON: missing 33:46583 dice::hfe::world::_GLOBAL__N_Game_Objects_GameLogicComp_ModuleGameLogicComp.cppzCEtrd::ConsoleClass65::isObjectActive */
-/* RECON: missing 33:46796 dice::hfe::world::_GLOBAL__N_Game_Objects_GameLogicComp_ModuleGameLogicComp.cppzCEtrd::ConsoleClass58::executeObjectMethod */
 /* RECON: missing 33:47097 dice::hfe::world::_GLOBAL__N_Game_Objects_GameLogicComp_ModuleGameLogicComp.cppzCEtrd::ConsoleClass57::~ConsoleClass57 */
 /* RECON: missing 33:47098 dice::hfe::world::_GLOBAL__N_Game_Objects_GameLogicComp_ModuleGameLogicComp.cppzCEtrd::ConsoleClass92::~ConsoleClass92 */
 /* RECON: missing 33:47721 dice::hfe::world::_GLOBAL__N_Game_Objects_GameLogicComp_ModuleGameLogicComp.cppzCEtrd::ConsoleClass103::getObjectRangeAsString */
-/* RECON: missing 33:47877 dice::hfe::world::_GLOBAL__N_Game_Objects_GameLogicComp_ModuleGameLogicComp.cppzCEtrd::ConsoleClass49::executeObjectMethod */
 /* RECON: missing 33:47921 dice::hfe::world::_GLOBAL__N_Game_Objects_GameLogicComp_ModuleGameLogicComp.cppzCEtrd::ConsoleClass102::checkObjectRange */
 /* RECON: missing 33:48397 dice::hfe::world::_GLOBAL__N_Game_Objects_GameLogicComp_ModuleGameLogicComp.cppzCEtrd::ConsoleClass57::executeObjectMethod */
 /* RECON: missing 33:48398 dice::hfe::world::_GLOBAL__N_Game_Objects_GameLogicComp_ModuleGameLogicComp.cppzCEtrd::ConsoleClass92::executeObjectMethod */
@@ -2194,11 +2897,8 @@ bool GameLogicCompModule::init()
 /* RECON: missing 33:50752 dice::hfe::world::_GLOBAL__N_Game_Objects_GameLogicComp_ModuleGameLogicComp.cppzCEtrd::ConsoleClass91::~ConsoleClass91 */
 /* RECON: missing 33:50789 dice::hfe::world::_GLOBAL__N_Game_Objects_GameLogicComp_ModuleGameLogicComp.cppzCEtrd::ConsoleClass60::getReturnValueAsString */
 /* RECON: missing 33:50870 dice::hfe::world::_GLOBAL__N_Game_Objects_GameLogicComp_ModuleGameLogicComp.cppzCEtrd::ConsoleClass69::setArgFromString */
-/* RECON: missing 33:51239 dice::hfe::world::_GLOBAL__N_Game_Objects_GameLogicComp_ModuleGameLogicComp.cppzCEtrd::ConsoleClass55::executeObjectMethod */
 /* RECON: missing 33:51240 dice::hfe::world::_GLOBAL__N_Game_Objects_GameLogicComp_ModuleGameLogicComp.cppzCEtrd::ConsoleClass90::executeObjectMethod */
 /* RECON: missing 33:51798 dice::hfe::world::_GLOBAL__N_Game_Objects_GameLogicComp_ModuleGameLogicComp.cppzCEtrd::ConsoleClass89::~ConsoleClass89 */
-/* RECON: missing 33:51888 dice::hfe::world::_GLOBAL__N_Game_Objects_GameLogicComp_ModuleGameLogicComp.cppzCEtrd::ConsoleClass82::isObjectActive */
-/* RECON: missing 33:52127 dice::hfe::world::_GLOBAL__N_Game_Objects_GameLogicComp_ModuleGameLogicComp.cppzCEtrd::ConsoleClass82::executeObjectMethod */
 /* RECON: missing 33:52197 dice::hfe::world::_GLOBAL__N_Game_Objects_GameLogicComp_ModuleGameLogicComp.cppzCEtrd::ConsoleClass91::setArgFromString */
 /* RECON: missing 33:52785 dice::hfe::world::_GLOBAL__N_Game_Objects_GameLogicComp_ModuleGameLogicComp.cppzCEtrd::ConsoleClass57::getObjectRange */
 /* RECON: missing 33:53072 dice::hfe::world::_GLOBAL__N_Game_Objects_GameLogicComp_ModuleGameLogicComp.cppzCEtrd::ConsoleClass57::getReturnValueAsString */
@@ -2206,41 +2906,27 @@ bool GameLogicCompModule::init()
 /* RECON: missing 33:53717 dice::hfe::world::_GLOBAL__N_Game_Objects_GameLogicComp_ModuleGameLogicComp.cppzCEtrd::ConsoleClass60::executeObjectMethod */
 /* RECON: missing 33:53729 dice::hfe::world::_GLOBAL__N_Game_Objects_GameLogicComp_ModuleGameLogicComp.cppzCEtrd::ConsoleClass105::~ConsoleClass105 */
 /* RECON: missing 33:54126 dice::hfe::world::_GLOBAL__N_Game_Objects_GameLogicComp_ModuleGameLogicComp.cppzCEtrd::ConsoleClass90::getObjectRange */
-/* RECON: missing 33:54204 dice::hfe::world::_GLOBAL__N_Game_Objects_GameLogicComp_ModuleGameLogicComp.cppzCEtrd::ConsoleClass62::isObjectActive */
-/* RECON: missing 33:54209 dice::hfe::world::_GLOBAL__N_Game_Objects_GameLogicComp_ModuleGameLogicComp.cppzCEtrd::ConsoleClass84::executeObjectMethod */
 /* RECON: missing 33:54818 dice::hfe::world::_GLOBAL__N_Game_Objects_GameLogicComp_ModuleGameLogicComp.cppzCEtrd::ConsoleClass57::checkObjectRange */
 /* RECON: missing 33:54819 dice::hfe::world::_GLOBAL__N_Game_Objects_GameLogicComp_ModuleGameLogicComp.cppzCEtrd::ConsoleClass92::checkObjectRange */
-/* RECON: missing 33:55553 dice::hfe::world::_GLOBAL__N_Game_Objects_GameLogicComp_ModuleGameLogicComp.cppzCEtrd::ConsoleClass70::isObjectActive */
 /* RECON: missing 33:55589 dice::hfe::world::_GLOBAL__N_Game_Objects_GameLogicComp_ModuleGameLogicComp.cppzCEtrd::ConsoleClass51::setArgFromString */
 /* RECON: missing 33:55645 dice::hfe::world::_GLOBAL__N_Game_Objects_GameLogicComp_ModuleGameLogicComp.cppzCEtrd::ConsoleClass89::getObjectRangeAsString */
-/* RECON: missing 33:55683 dice::hfe::world::_GLOBAL__N_Game_Objects_GameLogicComp_ModuleGameLogicComp.cppzCEtrd::ConsoleClass67::isObjectActive */
 /* RECON: missing 33:55888 dice::hfe::world::GameLogicCompModule::queryInterface */
-/* RECON: missing 33:56034 dice::hfe::world::_GLOBAL__N_Game_Objects_GameLogicComp_ModuleGameLogicComp.cppzCEtrd::ConsoleClass85::executeObjectMethod */
 /* RECON: missing 33:56411 dice::hfe::world::_GLOBAL__N_Game_Objects_GameLogicComp_ModuleGameLogicComp.cppzCEtrd::ConsoleClass103::getObjectRange */
-/* RECON: missing 33:56949 dice::hfe::world::_GLOBAL__N_Game_Objects_GameLogicComp_ModuleGameLogicComp.cppzCEtrd::ConsoleClass83::executeObjectMethod */
 /* RECON: missing 33:57149 dice::hfe::world::_GLOBAL__N_Game_Objects_GameLogicComp_ModuleGameLogicComp.cppzCEtrd::ConsoleClass54::isObjectActive */
 /* RECON: missing 33:57322 dice::hfe::world::_GLOBAL__N_Game_Objects_GameLogicComp_ModuleGameLogicComp.cppzCEtrd::ConsoleClass80::executeObjectMethod */
 /* RECON: missing 33:58308 dice::hfe::world::_GLOBAL__N_Game_Objects_GameLogicComp_ModuleGameLogicComp.cppzCEtrd::ConsoleClass60::checkObjectRange */
 /* RECON: missing 33:58516 dice::hfe::world::_GLOBAL__N_Game_Objects_GameLogicComp_ModuleGameLogicComp.cppzCEtrd::ConsoleClass60::isObjectActive */
 /* RECON: missing 33:59061 dice::hfe::world::_GLOBAL__N_Game_Objects_GameLogicComp_ModuleGameLogicComp.cppzCEtrd::ConsoleClass104::getReturnValueAsString */
-/* RECON: missing 33:59083 dice::hfe::world::_GLOBAL__N_Game_Objects_GameLogicComp_ModuleGameLogicComp.cppzCEtrd::ConsoleClass74::isObjectActive */
-/* RECON: missing 33:59279 dice::hfe::world::ClassFactory */
-/* RECON: missing 33:59319 dice::hfe::world::_GLOBAL__N_Game_Objects_GameLogicComp_ModuleGameLogicComp.cppzCEtrd::ConsoleClass48::isObjectActive */
+/* RECON: missing 33:59279 dice::hfe::world::ClassFactory::create */
 /* RECON: missing 33:59630 dice::hfe::world::_GLOBAL__N_Game_Objects_GameLogicComp_ModuleGameLogicComp.cppzCEtrd::ConsoleClass80::getObjectRange */
-/* RECON: missing 33:59761 dice::hfe::world::_GLOBAL__N_Game_Objects_GameLogicComp_ModuleGameLogicComp.cppzCEtrd::ConsoleClass76::isObjectActive */
-/* RECON: missing 33:60036 dice::hfe::world::_GLOBAL__N_Game_Objects_GameLogicComp_ModuleGameLogicComp.cppzCEtrd::ConsoleClass87::isObjectActive */
-/* RECON: missing 33:60037 dice::hfe::world::_GLOBAL__N_Game_Objects_GameLogicComp_ModuleGameLogicComp.cppzCEtrd::ConsoleClass88::isObjectActive */
 /* RECON: missing 33:60139 dice::hfe::world::_GLOBAL__N_Game_Objects_GameLogicComp_ModuleGameLogicComp.cppzCEtrd::ConsoleClass90::getObjectRangeAsString */
 /* RECON: missing 33:60146 dice::hfe::world::_GLOBAL__N_Game_Objects_GameLogicComp_ModuleGameLogicComp.cppzCEtrd::ConsoleClass89::checkObjectRange */
 /* RECON: missing 33:60498 dice::hfe::world::_GLOBAL__N_Game_Objects_GameLogicComp_ModuleGameLogicComp.cppzCEtrd::ConsoleClass91::~ConsoleClass91 */
 /* RECON: missing 33:60632 dice::hfe::world::_GLOBAL__N_Game_Objects_GameLogicComp_ModuleGameLogicComp.cppzCEtrd::ConsoleClass57::isObjectActive */
 /* RECON: missing 33:60917 dice::hfe::world::_GLOBAL__N_Game_Objects_GameLogicComp_ModuleGameLogicComp.cppzCEtrd::ConsoleClass103::setArgFromString */
-/* RECON: missing 33:61506 dice::hfe::world::_GLOBAL__N_Game_Objects_GameLogicComp_ModuleGameLogicComp.cppzCEtrd::ConsoleClass98::isObjectActive */
-/* RECON: missing 33:62487 dice::hfe::world::_GLOBAL__N_Game_Objects_GameLogicComp_ModuleGameLogicComp.cppzCEtrd::ConsoleClass63::executeObjectMethod */
 /* RECON: missing 33:62538 dice::hfe::world::GameLogicCompModule::addRef */
 /* RECON: missing 33:62898 dice::hfe::world::_GLOBAL__N_Game_Objects_GameLogicComp_ModuleGameLogicComp.cppzCEtrd::ConsoleClass80::getReturnValueAsString */
 /* RECON: missing 33:62918 dice::hfe::world::_GLOBAL__N_Game_Objects_GameLogicComp_ModuleGameLogicComp.cppzCEtrd::ConsoleClass101::getReturnValueAsString */
-/* RECON: missing 33:62986 dice::hfe::world::_GLOBAL__N_Game_Objects_GameLogicComp_ModuleGameLogicComp.cppzCEtrd::ConsoleClass77::executeObjectMethod */
 /* RECON: missing 33:63178 dice::hfe::world::_GLOBAL__N_Game_Objects_GameLogicComp_ModuleGameLogicComp.cppzCEtrd::ConsoleClass69::checkObjectRange */
 /* RECON: missing 33:63250 dice::hfe::world::_GLOBAL__N_Game_Objects_GameLogicComp_ModuleGameLogicComp.cppzCEtrd::ConsoleClass54::getReturnValueAsString */
 /* RECON: missing 33:63448 dice::hfe::world::GameLogicCompModule::release */
@@ -2248,16 +2934,12 @@ bool GameLogicCompModule::init()
 /* RECON: missing 33:63454 dice::hfe::world::_GLOBAL__N_Game_Objects_GameLogicComp_ModuleGameLogicComp.cppzCEtrd::ConsoleClass92::setArgFromString */
 /* RECON: missing 33:63585 dice::hfe::world::_GLOBAL__N_Game_Objects_GameLogicComp_ModuleGameLogicComp.cppzCEtrd::ConsoleClass105::getReturnValueAsString */
 /* RECON: missing 33:64126 dice::hfe::world::_GLOBAL__N_Game_Objects_GameLogicComp_ModuleGameLogicComp.cppzCEtrd::ConsoleClass69::getObjectRangeAsString */
-/* RECON: missing 33:64162 dice::hfe::world::_GLOBAL__N_Game_Objects_GameLogicComp_ModuleGameLogicComp.cppzCEtrd::ConsoleClass73::isObjectActive */
-/* RECON: missing 33:64330 dice::hfe::world::_GLOBAL__N_Game_Objects_GameLogicComp_ModuleGameLogicComp.cppzCEtrd::ConsoleClass81::isObjectActive */
 /* RECON: missing 33:64547 dice::hfe::world::_GLOBAL__N_Game_Objects_GameLogicComp_ModuleGameLogicComp.cppzCEtrd::ConsoleClass69::getObjectRange */
 /* RECON: missing 33:65147 dice::hfe::world::_GLOBAL__N_Game_Objects_GameLogicComp_ModuleGameLogicComp.cppzCEtrd::ConsoleClass90::objectHasRange */
-/* RECON: missing 33:65153 dice::hfe::world::_GLOBAL__N_Game_Objects_GameLogicComp_ModuleGameLogicComp.cppzCEtrd::ConsoleClass53::isObjectActive */
 /* RECON: missing 33:66264 dice::hfe::world::_GLOBAL__N_Game_Objects_GameLogicComp_ModuleGameLogicComp.cppzCEtrd::ConsoleClass54::~ConsoleClass54 */
 /* RECON: missing 33:66360 dice::hfe::world::_GLOBAL__N_Game_Objects_GameLogicComp_ModuleGameLogicComp.cppzCEtrd::ConsoleClass105::~ConsoleClass105 */
 /* RECON: missing 33:66400 dice::hfe::world::_GLOBAL__N_Game_Objects_GameLogicComp_ModuleGameLogicComp.cppzCEtrd::ConsoleClass103::objectHasRange */
 /* RECON: missing 33:66452 dice::hfe::world::_GLOBAL__N_Game_Objects_GameLogicComp_ModuleGameLogicComp.cppzCEtrd::ConsoleClass102::executeObjectMethod */
-/* RECON: missing 33:66767 dice::hfe::world::_GLOBAL__N_Game_Objects_GameLogicComp_ModuleGameLogicComp.cppzCEtrd::ConsoleClass74::executeObjectMethod */
 /* RECON: missing 33:67051 dice::hfe::world::_GLOBAL__N_Game_Objects_GameLogicComp_ModuleGameLogicComp.cppzCEtrd::ConsoleClass60::~ConsoleClass60 */
 /* RECON: missing 33:67118 dice::hfe::world::_GLOBAL__N_Game_Objects_GameLogicComp_ModuleGameLogicComp.cppzCEtrd::ConsoleClass105::objectHasRange */
 /* RECON: missing 33:67135 dice::hfe::world::_GLOBAL__N_Game_Objects_GameLogicComp_ModuleGameLogicComp.cppzCEtrd::ConsoleClass60::getObjectRange */
@@ -2265,6 +2947,5 @@ bool GameLogicCompModule::init()
 /* RECON: missing 33:67523 dice::hfe::world::_GLOBAL__N_Game_Objects_GameLogicComp_ModuleGameLogicComp.cppzCEtrd::ConsoleClass80::checkObjectRange */
 /* RECON: missing 33:67544 dice::hfe::world::_GLOBAL__N_Game_Objects_GameLogicComp_ModuleGameLogicComp.cppzCEtrd::ConsoleClass92::getReturnValueAsString */
 /* RECON: missing 33:67656 dice::hfe::world::_GLOBAL__N_Game_Objects_GameLogicComp_ModuleGameLogicComp.cppzCEtrd::ConsoleClass91::isObjectActive */
-/* RECON: missing 33:67923 dice::hfe::world::_GLOBAL__N_Game_Objects_GameLogicComp_ModuleGameLogicComp.cppzCEtrd::ConsoleClass50::executeObjectMethod */
 /* RECON: missing 33:67955 dice::hfe::world::_GLOBAL__N_Game_Objects_GameLogicComp_ModuleGameLogicComp.cppzCEtrd::ConsoleClass69::getReturnValueAsString */
 /* RECON: missing 33:68057 dice::hfe::world::_GLOBAL__N_Game_Objects_GameLogicComp_ModuleGameLogicComp.cppzCEtrd::ConsoleClass102::getObjectRange */

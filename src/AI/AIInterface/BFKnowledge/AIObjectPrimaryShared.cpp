@@ -65,12 +65,12 @@ AIObjectPrimaryShared::~AIObjectPrimaryShared()
  
  
 void AIObjectPrimaryShared::init()
-/* RECON: different 33:28154 */ {
+{
     if (isLocked())
         return;
 
     AIObjectShared::init();
-    if (m_secondaryObjects.empty())
+    if (m_secondaryObjects.size() == 0)
     {
         traverseObject(m_object->getSibling());                                      
         traverseObject(m_object->getChild());                                        
@@ -79,20 +79,20 @@ void AIObjectPrimaryShared::init()
 
  
 void AIObjectPrimaryShared::traverseObject(world::IObject* object)
-/* RECON: different 33:26582 */ {
-    while (object)
+{
+    if (!object)
+        return;
+
+    IAIObject* const aiObject = static_cast<IAIObject*>(object->getAIComponent());
+    if (aiObject)
     {
-        IAIObject* const aiObject = static_cast<IAIObject*>(object->getAIComponent());
-        if (aiObject)
-        {
-            if (aiObject->isPrimary())                                               
-                return;
-            aiObject->setPrimaryObject(this);                                        
-            registrateSecondaryPosition(aiObject);                                   
-        }
-        traverseObject(object->getSibling());                                        
-        object = object->getChild();                                                 
+        if (aiObject->isPrimary())
+            return;
+        aiObject->setPrimaryObject(this);
+        registrateSecondaryPosition(aiObject);
     }
+    traverseObject(object->getSibling());
+    traverseObject(object->getChild());
 }
 
 bool AIObjectPrimaryShared::isPrimary() const
@@ -101,8 +101,8 @@ bool AIObjectPrimaryShared::isPrimary() const
 }
 
 bool AIObjectPrimaryShared::hasSecondaryPosition() const
-/* RECON: different 33:27571 */ {
-    return !m_secondaryObjects.empty();
+{
+    return m_secondaryObjects.size() != 0;
 }
 
 void AIObjectPrimaryShared::registrateSecondaryPosition(IAIObject* secondary)
@@ -136,21 +136,21 @@ void AIObjectPrimaryShared::setSide(int side)
  
  
 IAIObject* AIObjectPrimaryShared::getSecondaryObject(int& iterator)
-/* RECON: different 33:24499 */ {
+{
     const int index = iterator;
-    if (index >= 0 && static_cast<int>(m_secondaryObjects.size()) > index)
+    if (index < 0 || static_cast<int>(m_secondaryObjects.size()) <= index)
     {
-        iterator = index + 1;
-        return m_secondaryObjects[index];
+        iterator = -1;
+        return 0;
     }
-    iterator = -1;
-    return 0;
+    iterator = index + 1;
+    return m_secondaryObjects[index];
 }
 
  
 IAIObject* AIObjectPrimaryShared::getFirstSecondaryObject(int& iterator)
-/* RECON: different 33:66873 */ {
-    if (!m_secondaryObjects.empty())
+{
+    if (m_secondaryObjects.size() != 0)
     {
         iterator = 1;
         return m_secondaryObjects[0];
@@ -160,20 +160,20 @@ IAIObject* AIObjectPrimaryShared::getFirstSecondaryObject(int& iterator)
 }
 
 const IAIObject* AIObjectPrimaryShared::getSecondaryObject(int& iterator) const
-/* RECON: different 33:51170 */ {
+{
     const int index = iterator;
-    if (index >= 0 && static_cast<int>(m_secondaryObjects.size()) > index)
+    if (index < 0 || static_cast<int>(m_secondaryObjects.size()) <= index)
     {
-        iterator = index + 1;
-        return m_secondaryObjects[index];
+        iterator = -1;
+        return 0;
     }
-    iterator = -1;
-    return 0;
+    iterator = index + 1;
+    return m_secondaryObjects[index];
 }
 
 const IAIObject* AIObjectPrimaryShared::getFirstSecondaryObject(int& iterator) const
-/* RECON: different 33:24161 */ {
-    if (!m_secondaryObjects.empty())
+{
+    if (m_secondaryObjects.size() != 0)
     {
         iterator = 1;
         return m_secondaryObjects[0];

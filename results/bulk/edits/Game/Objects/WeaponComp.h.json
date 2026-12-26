@@ -1,0 +1,9 @@
+{
+  "edits": [
+    {
+      "new": "class WeaponComp : public IObjectComponent\n{\npublic:\n    WeaponComp() : m_refCount(1) {}\n\n    virtual void  addRef();                              \n",
+      "old": "class WeaponComp : public IObjectComponent\n{\npublic:\n    virtual void  addRef();                              \n"
+    }
+  ],
+  "version": 1
+}

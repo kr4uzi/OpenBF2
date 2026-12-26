@@ -178,12 +178,12 @@ void ExplosivesFireComp::updateComponent(float, unsigned int)
 
 void ExplosivesFireComp::showDetonator(bool show)
 /* RECON: different 33:31975 */ {
-    if (m_alternateObject)
-    {
-        firearm()->setAlternateDisplayObject(
-            show ? m_alternateObject : static_cast<IObject*>(firearm()),
-            static_cast<AlternateDisplayMode>(0));
-    }
+    if (m_alternateObject && show)
+        firearm()->setAlternateDisplayObject(m_alternateObject,
+                                             static_cast<AlternateDisplayMode>(0));
+    else
+        firearm()->setAlternateDisplayObject(static_cast<IObject*>(firearm()),
+                                             static_cast<AlternateDisplayMode>(0));
 }
 
 void ExplosivesFireComp::pickup()
@@ -340,7 +340,7 @@ bool ExplosivesFireComp::launchProjectile(int index)
 
 IObject* ExplosivesFireComp::createProjectile(const IObjectTemplate* objectTemplate,
                                                const Mat4& transform)
-/* RECON: different 33:50156 */ {
+{
     IObject* projectile = 0;
     if (!ignoreNetworkedProjectileOnClient(objectTemplate))
         projectile = FireComp::createProjectile(objectTemplate, transform);
@@ -377,18 +377,18 @@ unsigned int ExplosivesFireComp::getWeaponState() const
 }
 
 void ExplosivesFireComp::toggleWeaponState(WeaponState state)
-/* RECON: different 33:18360 */ {
+{
+    ExplosivesFireCompTemplate* const tmpl = m_explosivesTemplate;
     m_pendingWeaponState = state;
     m_toggleCompleteAtTick =
-        static_cast<unsigned int>(WorldPref::getTickCount())
-        + static_cast<unsigned int>(m_explosivesTemplate->getToggleWeaponTimeInTicks());
+        WorldPref::getTickCount() + tmpl->getToggleWeaponTimeInTicks();
 }
 
  
  
  
 void ExplosivesFireComp::destroyPlantedCharges(bool trigger)
-/* RECON: different 33:51294 */ {
+{
     if (gameLogic->isServer())
     {
         m_destroyingPlantedCharges = true;
@@ -426,11 +426,11 @@ void ExplosivesFireComp::destroy()
 }
 
 void ExplosivesFireComp::triggerPlantedCharges()
-/* RECON: different 33:67270 */ {
-    m_triggerChargesPending = true;
+{
+    ExplosivesFireCompTemplate* const tmpl = m_explosivesTemplate;
     m_triggerChargesAtTick =
-        static_cast<unsigned int>(WorldPref::getTickCount())
-        + static_cast<unsigned int>(m_explosivesTemplate->getTriggerChargesTimeInTicks());
+        WorldPref::getTickCount() + tmpl->getTriggerChargesTimeInTicks();
+    m_triggerChargesPending = true;
 }
 
 void ExplosivesFireComp::reload(ReloadState)
@@ -551,22 +551,22 @@ int ExplosivesFireComp::getRef()
 int ExplosivesFireComp::release()
 /* RECON: different 33:30403 */ {
     const int remaining = m_refCount - 1;
-    const bool last = m_refCount == 1;
     m_refCount = remaining;
-    if (last && this)
+    if (remaining == 0 && this)
         delete this;
     return remaining;
 }
 
 void* ExplosivesFireComp::queryInterface(unsigned int iid) const
-/* RECON: different 33:24746 */ {
-    if (iid == IID_IBase || iid == IID_IObjectComponent)
+{
+    if (iid == IID_IBase)
         return const_cast<ExplosivesFireComp*>(this);
-    if (iid == IID_IWeaponComp || iid == IID_IWeaponFireComp)
-    {
-        return static_cast<IWeaponFireComp*>(
-            const_cast<ExplosivesFireComp*>(this));
-    }
+    if (iid == IID_IObjectComponent)
+        return const_cast<ExplosivesFireComp*>(this);
+    if (iid == IID_IWeaponComp)
+        return static_cast<IWeaponFireComp*>(const_cast<ExplosivesFireComp*>(this));
+    if (iid == IID_IWeaponFireComp)
+        return static_cast<IWeaponFireComp*>(const_cast<ExplosivesFireComp*>(this));
     return 0;
 }
 
@@ -591,21 +591,20 @@ ExplosivesFireCompTemplate::~ExplosivesFireCompTemplate()
 int ExplosivesFireCompTemplate::release()
 /* RECON: different 33:53331 */ {
     const int remaining = m_refCount - 1;
-    const bool last = m_refCount == 1;
     m_refCount = remaining;
-    if (last && this)
+    if (remaining == 0 && this)
         delete this;
     return remaining;
 }
 
 void* ExplosivesFireCompTemplate::queryInterface(unsigned int iid) const
-/* RECON: different 33:30931 */ {
-    if (iid == IID_IBase
-        || iid == IID_IObjectTemplateComponent
-        || iid == IID_IWeaponCompTemplate)
-    {
+{
+    if (iid == IID_IBase)
         return const_cast<ExplosivesFireCompTemplate*>(this);
-    }
+    if (iid == IID_IObjectTemplateComponent)
+        return const_cast<ExplosivesFireCompTemplate*>(this);
+    if (iid == IID_IWeaponCompTemplate)
+        return const_cast<ExplosivesFireCompTemplate*>(this);
     if (iid == io::IID_IConsoleSaveable)
     {
         return static_cast<io::IConsoleSaveable*>(

@@ -1,4 +1,4 @@
-#line 1 "Game/Objects/Game/Soldier.h"
+/* RECON: partial */ #line 1 "Game/Objects/Game/Soldier.h"
  
  
 
@@ -240,6 +240,7 @@ public:
      
      
     void  say(ISound* sound, int priority);
+    SoldierSound* getSoldierSound() const /* RECON: unverified */ { return m_soldierSound; }
      
      
      
@@ -269,7 +270,7 @@ enum SkeletonRayTestPoint
     void  getPlayingAnimationInfo(float&, float&);
      
      
-    IObjectTemplateComponent* findInverseKinamaticObject();
+    void  findInverseKinamaticObject();
 
 private:
      
@@ -279,6 +280,11 @@ private:
     friend class ::dice::hfe::ServerGameLogic;        
      
     void setOccupyingPlayerWeak(void* block);
+     
+    anim::IAnimationSystem* getAnimationSystem(int mode) const
+    /* RECON: unverified */ {
+        return (&m_animationSystem1P)[mode * 2];
+    }
 
       void*  m_occupyingPlayerWeak;        
       std::map<int, IPlayerControlObject*> m_playerControlObjects;    

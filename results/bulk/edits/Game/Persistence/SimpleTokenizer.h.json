@@ -1,0 +1,13 @@
+{
+  "edits": [
+    {
+      "new": "    SimpleTokenizer(const std::string& text, const std::string& delimiters);\n    ~SimpleTokenizer();\n",
+      "old": "    SimpleTokenizer(const std::string& text, const std::string& delimiters)\n        : m_delimiters(), m_position(0)\n    {\n        init(text, delimiters);\n    }\n"
+    },
+    {
+      "new": "    bool next(std::string& token);\n",
+      "old": "    bool next(std::string& token)\n    {\n        token.clear();\n        while (m_position < m_text.size() && isDelimiter(m_text[m_position]))\n            ++m_position;\n        const unsigned int start = m_position;\n        if (start >= m_text.size())\n            return false;\n        while (m_position < m_text.size() && !isDelimiter(m_text[m_position]))\n            ++m_position;\n        token = mid(m_text, start, m_position - start);\n        return true;\n    }\n"
+    }
+  ],
+  "version": 1
+}

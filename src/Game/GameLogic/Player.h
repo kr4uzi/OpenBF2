@@ -354,7 +354,7 @@ public:
     unsigned char getKitAndUnlockLevelNetworkValue() const;
     int           getMaskSetting() const;
      
-    void          setMaskSetting(int setting);
+    void          setMaskSetting(unsigned int setting);
 
      
      
@@ -414,7 +414,7 @@ protected:
      
      
      
-      int    m_refs;                       
+      volatile int    m_refs;                       
      
       double m_kitTimestamp;               
       int    m_kit;                        
@@ -586,6 +586,7 @@ protected:
       int    m_field2D0;                   
       bool   m_checkVoip;                  
       int    m_profileId;                  
+      int    m_field2DC;                   
       float  m_field2E0;                   
       float  m_field2E4;                   
      

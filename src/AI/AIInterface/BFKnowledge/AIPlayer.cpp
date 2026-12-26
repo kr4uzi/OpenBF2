@@ -1,7 +1,7 @@
 /* RECON: partial 33:4162 */ #line 1 "AI/AIInterface/BFKnowledge/AIPlayer.cpp"
  
  
-
+#include <iostream>
 #include "AIPlayer.h"
 #include "../../../Platform/X87Compat.h"
 
@@ -30,6 +30,56 @@ namespace ai {
  
 Mat4* AIPlayer::identityMatrix = 0;
 
+namespace {
+struct MatrixRow
+{
+    float v[4];
+
+    MatrixRow()
+    /* RECON: unverified */ {
+        v[0] = 0.0f;
+        v[1] = 0.0f;
+        v[2] = 0.0f;
+        v[3] = 0.0f;
+    }
+
+    void set(float x, float y, float z, float w)
+    /* RECON: unverified */ {
+        v[0] = x;
+        v[1] = y;
+        v[2] = z;
+        v[3] = w;
+    }
+};
+
+struct RowMatrix
+{
+    MatrixRow row[4];
+
+    RowMatrix()
+    /* RECON: unverified */ {
+        row[3].v[3] = 1.0f;
+        row[2].v[2] = 1.0f;
+        row[1].v[1] = 1.0f;
+        row[0].v[0] = 1.0f;
+    }
+
+    void setIdentity()
+    /* RECON: unverified */ {
+        row[0].set(1.0f, 0.0f, 0.0f, 0.0f);
+        row[1].set(0.0f, 1.0f, 0.0f, 0.0f);
+        row[2].set(0.0f, 0.0f, 1.0f, 0.0f);
+        row[3].set(0.0f, 0.0f, 0.0f, 1.0f);
+    }
+};
+
+// Trace output is compiled out; only the text buffer remains.
+inline void traceNewPlayer()
+/* RECON: unverified */ {
+    char text[80];
+}
+}
+
  
  
 IAIPlayer::~IAIPlayer()
@@ -44,17 +94,13 @@ AIPlayer::AIPlayer(world::IPlayer* player)
     , m_viewDistance(0.0f)
 /* RECON: different 33:37547 33:49360 */ {
     m_viewDistance = m_player->getViewDistance();
+    traceNewPlayer();
 
     if (!identityMatrix)
     {
-        Mat4* const matrix = new Mat4;
-        identityMatrix = checkPointer(matrix);
-
-         
-        matrix->m[0]  = 1.0f;  matrix->m[1]  = 0.0f;  matrix->m[2]  = 0.0f;  matrix->m[3]  = 0.0f;
-        matrix->m[4]  = 0.0f;  matrix->m[5]  = 1.0f;  matrix->m[6]  = 0.0f;  matrix->m[7]  = 0.0f;
-        matrix->m[8]  = 0.0f;  matrix->m[9]  = 0.0f;  matrix->m[10] = 1.0f;  matrix->m[11] = 0.0f;
-        matrix->m[12] = 0.0f;  matrix->m[13] = 0.0f;  matrix->m[14] = 0.0f;  matrix->m[15] = 1.0f;
+        RowMatrix* const matrix = checkPointer(new RowMatrix);
+        identityMatrix = reinterpret_cast<Mat4*>(matrix);
+        matrix->setIdentity();
     }
 }
 
@@ -63,15 +109,12 @@ AIPlayer::AIPlayer()
     : m_player(0)
     , m_i8(0)
     , m_viewDistance(0.0f)
-/* RECON: different 33:38448 33:66454 */ {
+/* RECON: different 33:66454 */ {
     if (!identityMatrix)
     {
-        Mat4* const matrix = new Mat4;
-        identityMatrix = checkPointer(matrix);
-        matrix->m[0]  = 1.0f;  matrix->m[1]  = 0.0f;  matrix->m[2]  = 0.0f;  matrix->m[3]  = 0.0f;
-        matrix->m[4]  = 0.0f;  matrix->m[5]  = 1.0f;  matrix->m[6]  = 0.0f;  matrix->m[7]  = 0.0f;
-        matrix->m[8]  = 0.0f;  matrix->m[9]  = 0.0f;  matrix->m[10] = 1.0f;  matrix->m[11] = 0.0f;
-        matrix->m[12] = 0.0f;  matrix->m[13] = 0.0f;  matrix->m[14] = 0.0f;  matrix->m[15] = 1.0f;
+        RowMatrix* const matrix = checkPointer(new RowMatrix);
+        identityMatrix = reinterpret_cast<Mat4*>(matrix);
+        matrix->setIdentity();
     }
 }
 
@@ -105,7 +148,7 @@ world::IPlayer* AIPlayer::getPlayer() const
  
  
 void AIPlayer::setPlayer(int playerId)
-/* RECON: unverified 33:35429 */ {
+{
     setPlayer(world::playerManager->getPlayerFromId(playerId));
 }
 

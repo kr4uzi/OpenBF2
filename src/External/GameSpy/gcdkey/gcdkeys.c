@@ -174,7 +174,7 @@ int gcd_init(int gameid)
 #ifdef QR2CDKEY_INTEGRATION
 extern struct qr2_implementation_s static_qr2_rec;
 int gcd_init_qr2(qr2_t qrec, int gameid)
-/* RECON: unverified 33:65769 */ {
+{
 	// check if the backend is available
 	if(__GSIACResult != GSIACAvailable)
 		return -1;

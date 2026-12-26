@@ -1,0 +1,33 @@
+{
+  "edits": [
+    {
+      "new": "#include <iostream>\n#line 1\n#include \"ChallengeEvent.h\"\n",
+      "old": "#include \"ChallengeEvent.h\"\n"
+    },
+    {
+      "new": "const int GEChallenge = 1;\n\ninline size_t minimum(size_t a, size_t b)\n{\n    return a < b ? a : b;\n}\n",
+      "old": "const int GEChallenge = 1;\n"
+    },
+    {
+      "new": "    : GameEvent()\n{\n    memset(m_challengeString, 0, CHALLENGE_SIZE + 1);\n\n    for",
+      "old": "    : GameEvent()\n{\n    memset(m_challengeString, 0, CHALLENGE_SIZE);\n    m_modNameLength = 0;\n\n    for"
+    },
+    {
+      "new": "    m_modNameLength = minimum(strlen(modName.c_str()), MAX_MOD_NAME_LENGTH);\n    strncpy",
+      "old": "    std::string::size_type length = strlen(modName.c_str());\n    if (length > static_cast<std::string::size_type>(MAX_MOD_NAME_LENGTH))\n        length = MAX_MOD_NAME_LENGTH;\n\n    m_modNameLength = static_cast<unsigned char>(length);\n    strncpy"
+    },
+    {
+      "new": "    : GameEvent()\n{\n    m_challengeString[CHALLENGE_SIZE] = '\\0';\n    memset(m_challengeString, 0, CHALLENGE_SIZE);\n",
+      "old": "    : GameEvent()\n    , m_modNameLength(0)\n{\n    memset(m_challengeString, 0, CHALLENGE_SIZE);\n"
+    },
+    {
+      "new": "    memset(m_challengeString, 0, CHALLENGE_SIZE + 1);\n\n    stream->readBits(m_challengeString, CHALLENGE_SIZE * 8);\n",
+      "old": "    memset(m_challengeString, 0, CHALLENGE_SIZE);\n    m_modNameLength = 0;\n\n    stream->readBits(m_challengeString, CHALLENGE_SIZE * 8);\n"
+    },
+    {
+      "new": "    m_modNameLength = length;\n    stream->readBits(m_modName, (length & 0xFF) * 8);\n    m_modName[m_modNameLength] = '\\0';\n\n    if (stream->hasError())\n    {\n        stream->clearError();\n        return false;\n    }\n    return true;\n}\n",
+      "old": "    unsigned int onTheWire = static_cast<unsigned int>(length) & 0xFFu;\n    unsigned int stored    = onTheWire;\n    if (stored > static_cast<unsigned int>(MAX_MOD_NAME_LENGTH))\n        stored = MAX_MOD_NAME_LENGTH;                         \n\n    m_modNameLength = static_cast<unsigned char>(stored);\n    stream->readBits(m_modName, stored * 8);\n    if (onTheWire > stored)\n        stream->skipBits((onTheWire - stored) * 8);           \n    m_modName[stored] = '\\0';\n\n    if (!stream->hasError())\n        return true;\n    stream->clearError();\n    return false;\n}\n"
+    }
+  ],
+  "version": 1
+}

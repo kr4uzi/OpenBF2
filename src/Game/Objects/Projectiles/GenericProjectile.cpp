@@ -388,20 +388,24 @@ void GenericProjectile::init()
 
     if (m_template->m_useProjectileCamera)                        
     {
-        for (IObject* child = const_cast<IObject*>(getChild()); child;
-             child = L::sibling(child))
+        IObject* child = const_cast<IObject*>(getChild());
+        if (child)
         {
-            if (L::objectTemplate(child)->getClassID() == CID_CameraTemplate)
+            do
             {
-                m_projectileCamera = static_cast<ICameraObject*>(
-                    child->queryInterface(world::IID_ICameraObject));
-                break;
-            }
+                if (L::objectTemplate(child)->getClassID() == CID_CameraTemplate)
+                {
+                    m_projectileCamera = static_cast<ICameraObject*>(
+                        child->queryInterface(world::IID_ICameraObject));
+                    break;
+                }
+                child = L::sibling(child);
+            } while (child);
         }
     }
 }
 void GenericProjectile::disableCachedObject()
-/* RECON: unverified 33:54022 */ {
+{
     resetProjectile(false);
     SimpleObject::disableCachedObject();
 
@@ -604,13 +608,12 @@ int   GenericProjectile::release()
  
 void* GenericProjectile::queryInterface(unsigned int iid) const
 /* RECON: different 33:24501 */ {
-    GenericProjectile* self = const_cast<GenericProjectile*>(this);
     if (iid == IID_IBase || iid == world::IID_IObject)
-        return static_cast<IObject*>(self);
+        return const_cast<IObject*>(static_cast<const IObject*>(this));
     if (iid == io::IID_IConsoleSaveable)
-        return static_cast<io::IConsoleSaveable*>(self);
+        return const_cast<io::IConsoleSaveable*>(static_cast<const io::IConsoleSaveable*>(this));
     if (iid == world::IID_IProjectileObject)
-        return static_cast<IProjectileObject*>(self);
+        return const_cast<IProjectileObject*>(static_cast<const IProjectileObject*>(this));
     return 0;
 }
 
@@ -1528,8 +1531,9 @@ void GenericProjectile::handleVisualUpdate(float deltaTime, float interpolation)
  
 void GenericProjectile::initOnLaunch()
 /* RECON: different 33:18138 */ {
-    m_startPos = getAbsolutePosition();
-    if (getPlayer() && gameLogic->isServer() && getNetworkable())
+    Vec3 pos = getAbsolutePosition();
+    m_startPos = pos;
+    if (m_player.get() && gameLogic->isServer() && getNetworkable())
     {
         sendMissileInitEvent();
         postInit();
@@ -1796,8 +1800,8 @@ IObject* GenericProjectile::getTargetObject()
 }
 
 bool GenericProjectile::getDamageMandownSoldiers() const
-/* RECON: different 33:52060 */ {
-    return m_template->m_damageMandownSoldiers != 0;
+{
+    return reinterpret_cast<const bool&>(m_template->m_damageMandownSoldiers);
 }
 
 void GenericProjectile::setUnderWater(float depth)
@@ -1867,9 +1871,11 @@ float GenericProjectile::getFlashbangBillboardMaxRampTime() const
     return m_detonationComp ? m_detonationComp->getFlashbangBillboardMaxRampTime() : 0.0f;
 }
 
+static float s_flashbangDefaultTime = 0.0f;
+
 float GenericProjectile::getFlashbangBillboardMinHoldTime() const
 /* RECON: different 33:64214 */ {
-    return m_detonationComp ? m_detonationComp->getFlashbangBillboardMinHoldTime() : 0.0f;
+    return m_detonationComp ? m_detonationComp->getFlashbangBillboardMinHoldTime() : s_flashbangDefaultTime;
 }
 
 float GenericProjectile::getFlashbangBillboardMaxHoldTime() const
@@ -1909,7 +1915,7 @@ float GenericProjectile::getFlashbangAdditiveGlowMinHoldTime() const
 
 float GenericProjectile::getFlashbangAdditiveGlowMaxHoldTime() const
 /* RECON: different 33:27126 */ {
-    return m_detonationComp ? m_detonationComp->getFlashbangAdditiveGlowMaxHoldTime() : 0.0f;
+    return m_detonationComp ? m_detonationComp->getFlashbangAdditiveGlowMaxHoldTime() : s_flashbangDefaultTime;
 }
 
 float GenericProjectile::getFlashbangAdditiveGlowMinHealTime() const
@@ -1919,7 +1925,7 @@ float GenericProjectile::getFlashbangAdditiveGlowMinHealTime() const
 
 float GenericProjectile::getFlashbangAdditiveGlowMaxHealTime() const
 /* RECON: different 33:16587 */ {
-    return m_detonationComp ? m_detonationComp->getFlashbangAdditiveGlowMaxHealTime() : 0.0f;
+    return m_detonationComp ? m_detonationComp->getFlashbangAdditiveGlowMaxHealTime() : s_flashbangDefaultTime;
 }
 
 float GenericProjectile::getFlashbangMotionBlurMinAlpha() const
@@ -1934,27 +1940,27 @@ float GenericProjectile::getFlashbangMotionBlurMaxAlpha() const
 
 float GenericProjectile::getFlashbangMotionBlurMaxRampTime() const
 /* RECON: different 33:44470 */ {
-    return m_detonationComp ? m_detonationComp->getFlashbangMotionBlurMaxRampTime() : 0.0f;
+    return m_detonationComp ? m_detonationComp->getFlashbangMotionBlurMaxRampTime() : s_flashbangDefaultTime;
 }
 
 float GenericProjectile::getFlashbangMotionBlurMinHoldTime() const
 /* RECON: different 33:51267 */ {
-    return m_detonationComp ? m_detonationComp->getFlashbangMotionBlurMinHoldTime() : 0.0f;
+    return m_detonationComp ? m_detonationComp->getFlashbangMotionBlurMinHoldTime() : s_flashbangDefaultTime;
 }
 
 float GenericProjectile::getFlashbangMotionBlurMaxHoldTime() const
 /* RECON: different 33:31085 */ {
-    return m_detonationComp ? m_detonationComp->getFlashbangMotionBlurMaxHoldTime() : 0.0f;
+    return m_detonationComp ? m_detonationComp->getFlashbangMotionBlurMaxHoldTime() : s_flashbangDefaultTime;
 }
 
 float GenericProjectile::getFlashbangMotionBlurMinHealTime() const
 /* RECON: different 33:21186 */ {
-    return m_detonationComp ? m_detonationComp->getFlashbangMotionBlurMinHealTime() : 0.0f;
+    return m_detonationComp ? m_detonationComp->getFlashbangMotionBlurMinHealTime() : s_flashbangDefaultTime;
 }
 
 float GenericProjectile::getFlashbangMotionBlurMaxHealTime() const
 /* RECON: different 33:20023 */ {
-    return m_detonationComp ? m_detonationComp->getFlashbangMotionBlurMaxHealTime() : 0.0f;
+    return m_detonationComp ? m_detonationComp->getFlashbangMotionBlurMaxHealTime() : s_flashbangDefaultTime;
 }
 
 float GenericProjectile::getExplosionSoldierLineOfSight() const
@@ -2165,7 +2171,8 @@ void GenericProjectile::setStartPos(Vec3 startPos)
 
 Vec3 GenericProjectile::getStartPos()
 /* RECON: different 33:37071 */ {
-    return m_startPos;
+    Vec3 pos = m_startPos;
+    return pos;
 }
 
  
@@ -2257,19 +2264,13 @@ float GenericProjectile::getDamage(Vec3 point)
     if (m_template->getMinDamage() >= damage)
         return m_template->getMinDamage();
 
-    if (damage > m_template->getMinDamage() && m_template->m_distToStartLoseDamage > 0.0f)
+    if (m_damage > m_template->getMinDamage() && m_template->m_distToStartLoseDamage > 0.0f)
     {
 #if DEDICATED && !defined(_MSC_VER)
-         
-         
-        const __typeof__((((m_startPos.x))-((point.x)))) dx = (((m_startPos.x))-((point.x)));
-        const __typeof__((((m_startPos.y))-((point.y)))) dy = (((m_startPos.y))-((point.y)));
-        const __typeof__((((m_startPos.z))-((point.z)))) dz = (((m_startPos.z))-((point.z)));
-        const __typeof__(((((dz)*(dz)))+(((((dy)*(dy)))+(((dx)*(dx))))))) length = ((((dz)*(dz)))+(((((dy)*(dy)))+(((dx)*(dx))))));
-        __typeof__(sqrtf(length)) root = sqrtf(length);
-        if (((root)!=(root)))
-            root = (std::sqrt(((float)(length))));
-        float distance = ((float)(root));
+        const float dx = m_startPos.x - point.x;
+        const float dy = m_startPos.y - point.y;
+        const float dz = m_startPos.z - point.z;
+        float distance = sqrtf(dz * dz + (dy * dy + dx * dx));
 #else
         const float dx = point.x - m_startPos.x;
         const float dy = point.y - m_startPos.y;
@@ -2282,14 +2283,8 @@ float GenericProjectile::getDamage(Vec3 point)
 
         if (distance > m_template->m_distToStartLoseDamage)
         {
-#if DEDICATED && !defined(_MSC_VER)
-             
-            if (!(distance > m_template->m_distToMinDamage))
-#else
-             
-             
-            if (!((distance)>(m_template->m_distToMinDamage)))
-#endif
+            if (distance > m_template->m_distToMinDamage)
+                return m_template->getMinDamage();
             {
 #if DEDICATED && !defined(_MSC_VER)
                  
@@ -2307,7 +2302,6 @@ float GenericProjectile::getDamage(Vec3 point)
                        * (distance - m_template->m_distToStartLoseDamage);
 #endif
             }
-            return m_template->getMinDamage();
         }
     }
     return damage;
@@ -2513,8 +2507,8 @@ float GenericProjectile::getProjectileDamage() const
 }
 
 bool GenericProjectile::getDetonateAfterProjectileStopped() const
-/* RECON: different 33:51251 */ {
-    return m_template->m_detonateAfterProjectileStopped != 0;
+{
+    return reinterpret_cast<const bool&>(m_template->m_detonateAfterProjectileStopped);
 }
 
  

@@ -49,30 +49,12 @@ Vec3 g_freezedPlayerDirection;
 
  
  
-IBase* HeightmapCluster::create(unsigned int iid, IBase* outer)
-/* RECON: different 33:17767 */ {
-    if (outer != 0)                                        
-        return 0;
-
-    HeightmapCluster* self = new HeightmapCluster();
-    IBase* result = static_cast<IBase*>(self->queryInterface(iid));
-    if (result == 0)
-        self->release();
-    return result;
-}
-
- 
- 
 HeightmapCluster::HeightmapCluster()
     : m_refCount(1)                                        
 {
     init();                                                
 }
 
- 
-
- 
- 
  
  
 HeightmapCluster::~HeightmapCluster()
@@ -84,18 +66,83 @@ HeightmapCluster::~HeightmapCluster()
 
  
  
+ 
+ 
+void HeightmapCluster::init()
+{
+    eventManager->registerEventHandler(ECCore, this, 0);   
+
+    m_activeHeightmap  = 0;
+    m_primaryHeightmap = 0;
+    m_clusterSize      = 0;
+    m_heightmaps       = 0;
+    m_heightmapSize    = 0.0f;                             
+}
+
+ 
+
+ 
+ 
+void HeightmapCluster::cleanup()
+{
+    for (int i = 0; i < m_clusterSize * m_clusterSize; ++i)
+    {
+        IHeightmap* heightmap = m_heightmaps[i];
+        if (heightmap)
+            heightmap->release();
+    }
+
+    if (m_heightmaps != 0)
+        delete[] m_heightmaps;
+
+    eventManager->unregisterEventHandler(ECCore, this);    
+}
+
+
+void HeightmapCluster::reset()
+{
+    cleanup();                                             
+    init();                                                
+}
+
+ 
+ 
+ 
+void HeightmapCluster::setClusterSize(int size)
+/* RECON: different 33:51819 */ {
+    m_clusterSize = size;
+    if ((m_clusterSize & 1) == 0)                          
+        m_clusterSize = size + 1;
+
+     
+     
+    const int count = m_clusterSize * m_clusterSize;
+    m_heightmaps = new IHeightmap*[count]();               
+}
+
+ 
+ 
+ 
+
+ 
+ 
+ 
 void HeightmapCluster::addRef()
 {
     ++m_refCount;
 }
 
+ 
 
+
+ 
+ 
 int HeightmapCluster::getRef()
 {
     return m_refCount;
 }
 
- 
+
  
  
 int HeightmapCluster::release()
@@ -105,10 +152,6 @@ int HeightmapCluster::release()
         delete this;                                       
     return count;
 }
-
- 
- 
- 
 
  
  
@@ -124,77 +167,35 @@ void* HeightmapCluster::queryInterface(unsigned int iid) const
 
  
 
-
  
  
-void HeightmapCluster::init()
-/* RECON: unverified 33:53746 */ {
-    eventManager->registerEventHandler(ECCore, this, 0);   
-
-    m_activeHeightmap  = 0;
-    m_primaryHeightmap = 0;
-    m_clusterSize      = 0;
-    m_heightmaps       = 0;
-    m_heightmapSize    = 0.0f;                             
-}
-
-
- 
- 
-void HeightmapCluster::cleanup()
-/* RECON: different 33:63540 */ {
-    for (int i = 0; i < m_clusterSize * m_clusterSize; ++i)
-    {
-        if (m_heightmaps[i] != 0)
-            m_heightmaps[i]->release();                    
-    }
-
-    if (m_heightmaps != 0)
-        delete[] m_heightmaps;
-
-    eventManager->unregisterEventHandler(ECCore, this);    
-}
-
- 
- 
- 
-void HeightmapCluster::reset()
-{
-    cleanup();                                             
-    init();                                                
-}
-
- 
-
- 
- 
-void HeightmapCluster::setClusterSize(int size)
-/* RECON: different 33:51819 */ {
-    m_clusterSize = size;
-    if ((m_clusterSize & 1) == 0)                          
-        m_clusterSize = size + 1;
-
-     
-     
-    const int count = m_clusterSize * m_clusterSize;
-    m_heightmaps = new IHeightmap*[count]();               
-}
-
-
 int HeightmapCluster::getClusterSize() const
 {
     return m_clusterSize;
 }
 
 
- 
- 
- 
- 
- 
 void HeightmapCluster::setHeightmapSize(int size)
 {
     m_heightmapSize = static_cast<float>(size);
+}
+
+
+ 
+ 
+ 
+ 
+static int stub_12(int*) /* RECON: stub */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; a[3] = 0; stub_12(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_12(a); } return x+y+z; }  
+IBase* HeightmapCluster::create(unsigned int iid, IBase* outer)
+{
+    if (outer != 0)                                        
+        return 0;
+
+    HeightmapCluster* self = new HeightmapCluster();
+    IBase* result = static_cast<IBase*>(self->queryInterface(iid));
+    if (result == 0)
+        self->release();
+    return result;
 }
 
 
@@ -263,25 +264,12 @@ void HeightmapCluster::addHeightmap(const std::string& name, int sectorX, int se
 }
 
 
-void HeightmapCluster::setActiveHeightmap(IHeightmap* heightmap)
-{
-    m_activeHeightmap = heightmap;
-}
-
-
-IHeightmap* HeightmapCluster::getActiveHeightmap() const
-{
-    return m_activeHeightmap;
-}
-
- 
 IHeightmap* HeightmapCluster::getPrimaryHeightmap() const
 /* RECON: different 33:42302 */ {
     return m_primaryHeightmap;
 }
 
- 
- 
+
 IHeightmap* HeightmapCluster::getHeightmapInSector(int sectorX, int sectorZ) const
 {
     if (isSectorValid(sectorX, sectorZ))
@@ -293,8 +281,6 @@ IHeightmap* HeightmapCluster::getHeightmapInSector(int sectorX, int sectorZ) con
     return 0;
 }
 
-
- 
  
 bool HeightmapCluster::getSectorOfHeightmap(const IHeightmap* heightmap,
                                             int& sectorX, int& sectorZ) const
@@ -310,6 +296,21 @@ bool HeightmapCluster::getSectorOfHeightmap(const IHeightmap* heightmap,
         }
     }
     return false;
+}
+
+ 
+ 
+void HeightmapCluster::setActiveHeightmap(IHeightmap* heightmap)
+{
+    m_activeHeightmap = heightmap;
+}
+
+
+ 
+ 
+IHeightmap* HeightmapCluster::getActiveHeightmap() const
+{
+    return m_activeHeightmap;
 }
 
 
@@ -828,20 +829,6 @@ bool HeightmapCluster::intersectRayInWorldCoords(const Vec3& from, const Vec3& t
 }
 
 
-unsigned char HeightmapCluster::getMaterialInWorldCoords(float x, float z) const
-/* RECON: different 33:30361 */ {
-    unsigned char material = 0;
-    if (isInsideHeightmapCluster(x, z) == true)
-    {
-        IHeightmap* heightmap = getHeightmapInWorldCoords(x, z);
-        if (heightmap != 0)
-            material = heightmap->getMaterialInWorldCoords(x, z);
-    }
-    return material;
-}
-
- 
- 
 float HeightmapCluster::getWaterLevelInWorldCoords(float x, float z) const
 {
     if (isInsideHeightmapCluster(x, z) != true)
@@ -852,10 +839,22 @@ float HeightmapCluster::getWaterLevelInWorldCoords(float x, float z) const
     return heightmap->getWaterLevelInWorldCoords(x, z);                   
 }
 
-
+ 
+ 
 float HeightmapCluster::getWaterLevelInWorldCoords(const Vec3& p) const
 {
     return getWaterLevelInWorldCoords(p.x, p.z);                          
+}
+
+
+unsigned char HeightmapCluster::getMaterialInWorldCoords(float x, float z) const
+/* RECON: different 33:30361 */ {
+    if (isInsideHeightmapCluster(x, z) != true)
+        return 0;
+    IHeightmap* heightmap = getHeightmapInWorldCoords(x, z);
+    if (heightmap == 0)
+        return 0;
+    return heightmap->getMaterialInWorldCoords(x, z);
 }
 
 
@@ -867,7 +866,11 @@ bool HeightmapCluster::isInsideHeightmapCluster(float x, float z) const
      
     
     const float half=(((((0.5f))*((m_heightmapSize))))*((static_cast<float>(m_clusterSize))));
-    return ((half)>=((std::fabs(x)))) && ((half)>=(fabsf((z))));
+    if (!(half >= std::fabs(x)))
+        return false;
+    if (!(half >= fabsf(z)))
+        return false;
+    return true;
 #else
     const float half = 0.5f * m_heightmapSize * std::fabs(static_cast<float>(m_clusterSize));
 
@@ -951,6 +954,19 @@ void HeightmapCluster::intersectCameraRay()
  
  
  
+void HeightmapCluster::handleEvent(EventCategory category, unsigned int id,
+                                   EventNode*  , void*  )
+{
+    if (category != ECCore)
+        return;
+    if (id != 7  )
+        return;
+
+    compileWaterMeshesIntoHeightmap();                                    
+}
+
+ 
+ 
 void HeightmapCluster::compileWaterMeshesIntoHeightmap()
 /* RECON: different 33:45222 */ {
     std::vector<IObject*> waterObjects;                                   
@@ -975,6 +991,34 @@ void HeightmapCluster::compileWaterMeshesIntoHeightmap()
     }
 }
 
+
+ 
+ 
+ 
+ 
+int HeightmapCluster::getGridIndex(int sectorX, int sectorZ) const
+/* RECON: different 33:27233 */ {
+    const int half = m_clusterSize / 2;
+    return (sectorX + half) + (sectorZ + half) * m_clusterSize;
+}
+
+ 
+ 
+
+ 
+bool HeightmapCluster::isSectorValid(int sectorX, int sectorZ) const
+/* RECON: different 33:52993 */ {
+    const int half = m_clusterSize / 2;
+    return sectorX >= -half && sectorX <= half &&
+           sectorZ >= -half && sectorZ <= half;
+}
+
+ 
+
+
+ 
+ 
+
  
  
 void HeightmapCluster::setUsePhongNormalInterpolation(bool on)
@@ -989,55 +1033,11 @@ void HeightmapCluster::setUsePhongNormalInterpolation(bool on)
     }
 }
 
-
- 
- 
  
  
 bool HeightmapCluster::getUsePhongNormalInterpolation() const
 {
     return m_usePhongNormalInterpolation;
-}
-
- 
- 
-
- 
-void HeightmapCluster::handleEvent(EventCategory category, unsigned int id,
-                                   EventNode*  , void*  )
-{
-    if (category != ECCore)
-        return;
-    if (id != 7  )
-        return;
-
-    compileWaterMeshesIntoHeightmap();                                    
-}
-
- 
-
-
- 
- 
-
- 
- 
-int HeightmapCluster::getGridIndex(int sectorX, int sectorZ) const
-/* RECON: different 33:27233 */ {
-    const int half = m_clusterSize / 2;
-    return (sectorX + half) + (sectorZ + half) * m_clusterSize;
-}
-
- 
- 
-bool HeightmapCluster::isSectorValid(int sectorX, int sectorZ) const
-/* RECON: different 33:52993 */ {
-    const int half = m_clusterSize / 2;
-    if (sectorX < -(m_clusterSize / 2)) return false;
-    if (sectorX > half)                 return false;
-    if (sectorZ < -(m_clusterSize / 2)) return false;
-    if (sectorZ > half)                 return false;
-    return true;
 }
 
  
@@ -1071,6 +1071,10 @@ float* HeightmapCluster::clipRay(const Vec3& from, Vec3& to, float plane, int ax
     out[prev] = in[prev] + (out[prev] - in[prev]) * t;
 #endif
     return &out[prev];
+}
+
+IHeightmapCluster::~IHeightmapCluster()
+{
 }
 
 }  

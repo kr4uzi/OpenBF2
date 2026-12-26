@@ -19,6 +19,22 @@
     {
       "new": "/* RECON_SIMILAR 33:43249 -> 33:42721 dice::hfe::world::VehicleHudCompTemplate::getShowOnCamMode(int) [24/24] */ bool WeaponHudCompTemplate::getShowOnCamMode(int mode)\n{\n    for (int i = 0; i < static_cast<int>(m_hudInfo.showOnCamModes.size()); ++i)\n    {\n        if (m_hudInfo.showOnCamModes[i] == mode)\n            return true;\n    }\n    return false;\n} ",
       "old": "bool WeaponHudCompTemplate::getShowOnCamMode(int mode)\n{\n    for (std::vector<int>::const_iterator it = m_hudInfo.showOnCamModes.begin();\n         it != m_hudInfo.showOnCamModes.end(); ++it)\n    {\n        if (*it == mode)\n            return true;\n    }\n    return false;\n}"
+    },
+    {
+      "new": "    explicit WeaponHudComp(WeaponHudCompTemplate* componentTemplate);\n",
+      "old": "    explicit WeaponHudComp(WeaponHudCompTemplate* componentTemplate)\n        : m_refCount(1), m_template(componentTemplate),\n          m_lockState(static_cast<WarningState>(0))\n    {\n         \n    }\n"
+    },
+    {
+      "new": "        if (iid == IID_IBase || iid == IID_IObjectComponent)\n            return const_cast<WeaponHudComp*>(this);\n        return iid == IID_IWeaponHudComp ? const_cast<WeaponHudComp*>(this) : 0;\n",
+      "old": "        if (iid == IID_IBase || iid == IID_IObjectComponent || iid == IID_IWeaponHudComp)\n            return const_cast<WeaponHudComp*>(this);\n        return 0;\n"
+    },
+    {
+      "new": "WeaponHudComp::WeaponHudComp(WeaponHudCompTemplate* componentTemplate)\n    : m_refCount(1), m_template(componentTemplate),\n      m_lockState(static_cast<WarningState>(0))\n{\n}\n\nWeaponHudCompTemplate::WeaponHudCompTemplate()\n",
+      "old": "WeaponHudCompTemplate::WeaponHudCompTemplate()\n"
+    },
+    {
+      "new": "    void* result = const_cast<WeaponHudCompTemplate*>(this);\n    if (iid == IID_IBase || iid == IID_IObjectTemplateComponent || iid == IID_IWeaponHudCompTemplate)\n        return result;\n    result = 0;\n    if (iid == io::IID_IConsoleSaveable)\n        result = static_cast<io::IConsoleSaveable*>(const_cast<WeaponHudCompTemplate*>(this));\n    return result;\n",
+      "old": "    if (iid == IID_IBase || iid == IID_IObjectTemplateComponent || iid == IID_IWeaponHudCompTemplate)\n        return const_cast<WeaponHudCompTemplate*>(this);\n    if (iid == io::IID_IConsoleSaveable)\n        return static_cast<io::IConsoleSaveable*>(const_cast<WeaponHudCompTemplate*>(this));\n    return 0;\n"
     }
   ],
   "version": 1

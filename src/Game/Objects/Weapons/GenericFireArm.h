@@ -217,7 +217,7 @@ public:
     virtual bool  isWaitingForMissileConfirm() const;
     virtual bool  ownsProjectile(IObject*) const;
     virtual IObjectTemplate* getProjectileTemplate() const;
-    virtual void  releaseProjectile(IObject*);
+    virtual bool  releaseProjectile(IObject*);
     virtual int   getNetworkSafeItemIndex() const;
     virtual void  setNetworkSafeItemIndex(int);
     virtual void  enableWeapon();

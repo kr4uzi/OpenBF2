@@ -21,6 +21,32 @@ enum FrustumPlane {};
 #endif
        
 
+struct FrustumMatrix : public Mat4
+{
+    FrustumMatrix()
+    /* RECON: unverified */ {
+        float* row = m;
+        for (int i = 3; i != -1; --i)
+        {
+            row[0] = 0.0f;
+            row[1] = 0.0f;
+            row[2] = 0.0f;
+            row[3] = 0.0f;
+            row += 4;
+        }
+        m[15] = 1.0f;
+        m[10] = 1.0f;
+        m[5] = 1.0f;
+        m[0] = 1.0f;
+    }
+
+    FrustumMatrix& operator=(const Mat4& other)
+    /* RECON: unverified */ {
+        Mat4::operator=(other);
+        return *this;
+    }
+};
+
 class Frustum
 {
 public:
@@ -37,6 +63,8 @@ public:
     void expandToEncapsulate(const Frustum& other);
     void reSetup();
     void transform(const Mat4& m);
+    const Vec3& getCenter() const /* RECON: unverified */ { return m_center; }
+    float getBoundingRadius() const /* RECON: unverified */ { return m_boundingRadius; }
     float getFov() /* RECON: unverified */ { return m_fov; }                   
     void  setFov(float fov);
     float getNearDist() const /* RECON: unverified */ { return m_nearDist; }
@@ -56,7 +84,7 @@ public:
       Vec3   m_prevCorners[8];
       LocalBoundingBox m_boundingBox;
       int    m_planeOutcodes[6];
-      Mat4   m_transformation;
+      FrustumMatrix m_transformation;
       Vec3   m_center;
       float  m_boundingRadius;
       float  m_boundingRadiusSq;

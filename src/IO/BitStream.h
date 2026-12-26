@@ -29,6 +29,12 @@ struct BSPosition
     unsigned int m_position;           
     int          m_unknown08;          
     int          m_readWriteSwitch;    
+
+    void set(unsigned int position, int readWriteSwitch)
+    /* RECON: unverified */ {
+        m_readWriteSwitch = readWriteSwitch;
+        m_position = position;
+    }
 };
 
  

@@ -7,6 +7,10 @@
     {
       "new": "    char buffer[336];\n    if (!isConnected()) return false;\n    m_game = NewGame(0);\n",
       "old": "    if (!isConnected()) return false;\n    m_game = NewGame(0);\n"
+    },
+    {
+      "new": "#include <iostream>\n#include \"StatsManager.h\"\n",
+      "old": " \n#include \"StatsManager.h\"\n"
     }
   ],
   "version": 1

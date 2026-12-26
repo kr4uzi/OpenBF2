@@ -105,7 +105,7 @@ bool HeightmapEditable::loadHeightData(const std::string& name)
  
  
 bool HeightmapEditable::saveHeightData(const std::string& name) const
-/* RECON: unverified 33:50189 */ {
+{
     if (!m_heightData)
         return false;
 
@@ -138,7 +138,10 @@ bool HeightmapEditable::saveMaterialData(const std::string& name) const
     if (!stream)
         return false;
 
-    const int bytes = m_sizeX * m_sizeZ * m_materialScale;
+    const int sizeX = m_sizeX;
+    const int sizeZ = m_sizeZ;
+    const int scale = m_materialScale;
+    const int bytes = sizeX * sizeZ * scale;
     const int written = stream->write(m_materialData, bytes);
     stream->release();
     return written == bytes;
@@ -217,18 +220,16 @@ void HeightmapEditable::setHeightData(void* data)
     if (m_heightData)
         delete[] static_cast<unsigned char*>(m_heightData);
 
-    const unsigned int bytes = m_bitResolution * m_sizeX * m_sizeZ / 8;
+    const unsigned int bytes = m_sizeX * m_sizeZ * m_bitResolution / 8;
     m_heightData = new unsigned char[bytes];
     memcpy(m_heightData, data, bytes);
     createQuadTree(m_sizeX);
 
     geom::HeightmapEventNode* node = new geom::HeightmapEventNode(100);
-    Vec4 area;
-    area.x = static_cast<float>(1 - m_halfSizeX);
-    area.y = static_cast<float>(1 - m_halfSizeZ);
-    area.z = static_cast<float>(m_halfSizeX - 1);
-    area.w = static_cast<float>(m_halfSizeZ - 1);
-    node->setAffectedArea(area);
+    node->setAffectedArea(Vec4(static_cast<float>(1 - m_halfSizeX),
+                               static_cast<float>(1 - m_halfSizeZ),
+                               static_cast<float>(m_halfSizeX - 1),
+                               static_cast<float>(m_halfSizeZ - 1)));
     eventManager->postEvent(ECEditor, node, 0.0f);
 }
 
@@ -236,20 +237,29 @@ void HeightmapEditable::setHeightData(void* data)
  
 int HeightmapEditable::getHeightFromGrid(int x, int z) const
 /* RECON: different 33:21702 */ {
+    BF_ASSERT(m_heightData);
     if (x < -m_halfSizeX || x > m_halfSizeX)
         return 0;
     if (z < -m_halfSizeZ || z > m_halfSizeZ)
         return 0;
 
-    const int index = m_halfSizeX + x + m_sizeX * (m_halfSizeZ + z);
-    if (m_bitResolution == 8)
-        return static_cast<const unsigned char*>(m_heightData)[index];
-    if (m_bitResolution == 16)
-        return static_cast<const unsigned short*>(m_heightData)[index];
-
-    Debug(DEBUGTYPE_6, "Physics/HeightmapEditable.cpp", 181, __FUNCTION__)
-        << "Heightmap bit depth of " << m_bitResolution << " is not supported.";
-    return 0;
+    int result = 0;
+    switch (m_bitResolution)
+    {
+    case 8:
+        result = static_cast<const unsigned char*>(m_heightData)
+            [(z + m_halfSizeZ) * m_sizeX + (x + m_halfSizeX)];
+        break;
+    case 16:
+        result = static_cast<const unsigned short*>(m_heightData)
+            [(z + m_halfSizeZ) * m_sizeX + (x + m_halfSizeX)];
+        break;
+    default:
+        Debug(DEBUGTYPE_6, "Physics/HeightmapEditable.cpp", 181)
+            << "Heightmap bit depth of " << m_bitResolution << " is not supported.";
+        break;
+    }
+    return result;
 }
 
  
@@ -301,8 +311,19 @@ void HeightmapEditable::setHeightRaw(int x, int z, unsigned short height)
  
  
  
+static inline int maxValue(int a, int b)
+/* RECON: unverified */ {
+    return a > b ? a : b;
+}
+
+static inline int minValue(int a, int b)
+/* RECON: unverified */ {
+    return a > b ? b : a;
+}
+
 void HeightmapEditable::addHeight(int x, int z, int delta, int flags)
 /* RECON: different 33:63727 */ {
+    BF_ASSERT(m_heightData);
     int value = getHeightFromGrid(x, z) + delta;
     int ceiling = 0;
     if (m_bitResolution == 8)
@@ -310,13 +331,11 @@ void HeightmapEditable::addHeight(int x, int z, int delta, int flags)
     else if (m_bitResolution == 16)
         ceiling = 0xFF00;
     else
-        Debug(DEBUGTYPE_6, "Physics/HeightmapEditable.cpp", 135, __FUNCTION__)
+        Debug(DEBUGTYPE_6, "Physics/HeightmapEditable.cpp", 135)
             << "Heightmap bit depth of " << m_bitResolution << " is not supported.";
 
-    if (value <= 0)
-        value = 0;
-    if (value > ceiling)
-        value = ceiling;
+    value = maxValue(value, 0);
+    value = minValue(value, ceiling);
     setHeight(x, z, static_cast<unsigned short>(value), flags);
     m_modified = true;
 }
@@ -328,17 +347,20 @@ void HeightmapEditable::addHeight(int x, int z, int delta, int flags)
  
 void HeightmapEditable::updateQuadtreeAt(int x, int z, unsigned short height)
 /* RECON: different 33:57456 */ {
+    BF_ASSERT(m_quadTree);
     const int shift = m_bitResolution - 8;
-    const unsigned char value =
-        static_cast<unsigned char>(((1 << shift) + height - 1) >> shift);
+    const unsigned short rounded = static_cast<unsigned short>((1 << shift) + height - 1);
+    const unsigned char value = static_cast<unsigned char>(rounded >> shift);
     for (int level = 0; level < m_quadTreeLevels; ++level)
     {
         const int span = 1 << (m_quadTreeLevels - level);
-        unsigned char* cell = m_quadTree[level]
-                              + (m_halfSizeX + x) / span
-                              + (1 << level) * ((m_halfSizeZ + z) / span);
-        if (value > *cell)
-            *cell = value;
+        int cellX = x + m_halfSizeX;
+        cellX /= span;
+        int cellZ = z + m_halfSizeZ;
+        cellZ /= span;
+        unsigned char& node = m_quadTree[level][cellX + (1 << level) * cellZ];
+        if (value > node)
+            node = value;
     }
 }
 
@@ -362,7 +384,7 @@ void HeightmapEditable::setWorldScaledHeightInWorldCoords(float x, float z, floa
  
  
 void HeightmapEditable::setHeightInLocalCoords(float x, float z, float height, int flags)
-/* RECON: different 33:63526 */ {
+{
 #if DEDICATED && !defined(_MSC_VER)
      
      
@@ -372,17 +394,13 @@ void HeightmapEditable::setHeightInLocalCoords(float x, float z, float height, i
     const float fx=((float)(fabsf((((gx))-((static_cast<float>(ix)))))));
     const float fz=std::fabs(((float)((((gz))-((static_cast<float>(iz)))))));
     const float rounded=((float)((((height))+((.5f)))));
-    const unsigned depth=static_cast<unsigned>(getBitResolution())&31u;
-    const uint32_t limit=(uint32_t(1)<<depth)-1u;
-    int signedLimit; std::memcpy(&signedLimit,&limit,4);
-    const float ceiling=static_cast<float>(signedLimit);
+    const float ceiling=static_cast<float>((1 << getBitResolution()) - 1);
     float value=0;
     if (!(0.0f>rounded)) value=rounded>ceiling?ceiling:rounded;
-    const unsigned short sample=static_cast<unsigned short>(((int)(value)));
-    if (fx<.01f && fz<.01f) setHeight(ix,iz,sample,flags);
-    else if (fx>.99f && fz<.01f) setHeight(ix+1,iz,sample,flags);
-    else if (fx<.01f && fz>.99f) setHeight(ix,iz+1,sample,flags);
-    else if (fx>.99f && fz>.99f) setHeight(ix+1,iz+1,sample,flags);
+    if (fx<.01f && fz<.01f) setHeight(ix,iz,static_cast<unsigned short>(value),flags);
+    else if (fx>.99f && fz<.01f) setHeight(ix+1,iz,static_cast<unsigned short>(value),flags);
+    else if (fx<.01f && fz>.99f) setHeight(ix,iz+1,static_cast<unsigned short>(value),flags);
+    else if (fx>.99f && fz>.99f) setHeight(ix+1,iz+1,static_cast<unsigned short>(value),flags);
 #else
     const float gx = x * m_invScale.x;
     const float gz = z * m_invScale.z;

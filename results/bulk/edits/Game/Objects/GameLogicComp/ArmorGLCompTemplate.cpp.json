@@ -11,6 +11,22 @@
     {
       "new": "}  \n}  \n}  \nstatic int stub_end(int*) /* RECON: stub 33:2038 */ { int a[40]; a[0] = 0; a[1] = 0; stub_end(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_end(a); } return x+y+z; }\n",
       "old": "}  \n}  \n}  \n"
+    },
+    {
+      "new": "void ArmorGLCompTemplate::objectDestroyed(IObject*)        {}\n\nstatic inline std::ostream& writeVec3(std::ostream& s, const Vec3& v)\n{\n    s << v.x << '/';\n    s << v.y << '/';\n    return s << v.z;\n}\n\nbool ArmorGLCompTemplate::makeScript(io::IStream* stream)\n",
+      "old": "void ArmorGLCompTemplate::objectDestroyed(IObject*)        {}\n\nbool ArmorGLCompTemplate::makeScript(io::IStream* stream)\n"
+    },
+    {
+      "new": "    for (int i = 0; i < (int)m_queuedEffectNames.size(); ++i)\n    {\n        if (m_queuedEffectFlags[i])\n            writeVec3(writeVec3(out << \"ObjectTemplate.armor.addArmorEffectSpectacular \" << m_queuedEffectStates[i] << \" \"\n                                    << m_queuedEffectNames[i] << \" \", m_queuedEffectPos[i]) << \" \",\n                      m_queuedEffectDir[i]) << std::endl;\n        else\n            writeVec3(writeVec3(out << \"ObjectTemplate.armor.addArmorEffect \" << m_queuedEffectStates[i] << \" \"\n                                    << m_queuedEffectNames[i] << \" \", m_queuedEffectPos[i]) << \" \",\n                      m_queuedEffectDir[i]) << std::endl;\n    }\n    for (int i = 0; i < (int)m_queuedWreckNames.size(); ++i)\n        writeVec3(writeVec3(out << \"ObjectTemplate.armor.addWreckArmorEffect \" << m_queuedWreckValues[i] << \" \"\n                                << m_queuedWreckNames[i] << \" \", m_queuedWreckVecs[i]) << \" \",\n                  m_queuedWreckDirs[i]) << std::endl;\n",
+      "old": "    for (std::size_t i = 0; i < m_queuedEffectNames.size(); ++i)\n    {\n        out << (m_queuedEffectFlags[i] ? \"ObjectTemplate.armor.addArmorEffectSpectacular \" : \"ObjectTemplate.armor.addArmorEffect \");\n        out << m_queuedEffectStates[i] << ' ' << m_queuedEffectNames[i] << ' '\n            << m_queuedEffectPos[i].x << '/' << m_queuedEffectPos[i].y << '/' << m_queuedEffectPos[i].z << ' '\n            << m_queuedEffectDir[i].x << '/' << m_queuedEffectDir[i].y << '/' << m_queuedEffectDir[i].z << std::endl;\n    }\n    for (std::size_t i = 0; i < m_queuedWreckNames.size(); ++i)\n        out << \"ObjectTemplate.armor.addWreckArmorEffect \" << m_queuedWreckValues[i] << ' ' << m_queuedWreckNames[i] << ' '\n            << m_queuedWreckVecs[i].x << '/' << m_queuedWreckVecs[i].y << '/' << m_queuedWreckVecs[i].z << ' '\n            << m_queuedWreckDirs[i].x << '/' << m_queuedWreckDirs[i].y << '/' << m_queuedWreckDirs[i].z << std::endl;\n"
+    },
+    {
+      "new": "int ArmorGLCompTemplate::release()\n{\n    int remaining = m_refCount;\n    remaining--;\n    m_refCount = remaining;\n    if (remaining == 0 && this)\n        delete this;\n    return remaining;\n}\n",
+      "old": "int ArmorGLCompTemplate::release()\n{\n    const int remaining = m_refCount - 1;\n    const bool last = (m_refCount == 1);\n    m_refCount = remaining;\n    if (last && this)\n        delete this;                              \n    return remaining;\n}\n"
+    },
+    {
+      "new": "    void* result = 0;\n    if (iid == io::IID_IConsoleSaveable)\n        result = static_cast<io::IConsoleSaveable*>(const_cast<ArmorGLCompTemplate*>(this));\n    return result;\n}\n",
+      "old": "    if (iid == io::IID_IConsoleSaveable)\n        return static_cast<io::IConsoleSaveable*>(const_cast<ArmorGLCompTemplate*>(this));\n    return 0;\n}\n"
     }
   ],
   "version": 1

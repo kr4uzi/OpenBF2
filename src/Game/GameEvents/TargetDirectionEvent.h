@@ -23,7 +23,7 @@ public:
     TargetDirectionEvent() : m_netId(0), m_weaponIndex(0)
         /* RECON: unverified */ { m_field0C.x = m_field0C.y = m_field0C.z = 0.0f;
           m_field18.x = m_field18.y = m_field18.z = 0.0f; }
-    virtual ~TargetDirectionEvent() /* RECON: unverified */ {}
+    virtual ~TargetDirectionEvent() /* RECON: different 33:31407 33:58657 */ {}
 
     virtual int  getType() const;                             
     virtual void executeClient();                             

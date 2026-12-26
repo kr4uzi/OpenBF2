@@ -1,4 +1,6 @@
 /* RECON: partial 33:442 */ #line 1 "Game/GameEvents/SetAcceptOrderEvent.cpp"
+#include <iostream>
+#line 1
 #include "SetAcceptOrderEvent.h"
 
 #include "../../Core/IBase.h"

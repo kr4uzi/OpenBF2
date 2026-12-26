@@ -24,7 +24,7 @@ class IHeightmapCluster : public IBase
 public:
      
      
-    virtual ~IHeightmapCluster() {}
+    virtual ~IHeightmapCluster();
 
      
     virtual void  init()                                            = 0;

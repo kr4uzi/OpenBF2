@@ -837,6 +837,23 @@ PythonHostData::~PythonHostData()
  
  
  
+class PyAutoRef
+{
+public:
+    explicit PyAutoRef(PyObject* o) : m_obj(o) /* RECON: unverified */ {}
+    ~PyAutoRef()          /* RECON: unverified */ { Py_XDECREF(m_obj); }
+    PyObject* get() const /* RECON: unverified */ { return m_obj; }
+
+private:
+    PyObject* m_obj;
+};
+
+inline void clearRef(PyObject*& object)
+/* RECON: unverified */ {
+    Py_XDECREF(object);
+    object = 0;
+}
+
 void PythonHost::handleEvent(ScriptEvent eventId, PyObject* args)
 /* RECON: different 33:58904 */ {
     if (!m_data->m_initialized)
@@ -846,17 +863,17 @@ void PythonHost::handleEvent(ScriptEvent eventId, PyObject* args)
     std::vector<std::pair<PyRef, bool> >& handlers = m_data->m_vector28[static_cast<int>(eventId)];
     for (std::vector<std::pair<PyRef, bool> >::iterator it = handlers.begin(); it != handlers.end(); ++it)
     {
-        bool run = it->second;
-        if (!run && gameLogic && gameLogic->getGameStatus() == GameStatus_Playing
-            && static_cast<int>(gameLogic->getBeginRoundState()) == BeginRoundState_Running)
-            run = true;
-        if (!run)
-            continue;
-        PyObject* result = PyObject_CallObject(it->first.get(), args);
-        if (result)
-            Py_DECREF(result);
-        else
-            PyErr_Clear();
+        PyObject* const callback = it->first.get();
+        if (it->second
+            || (gameLogic && gameLogic->getGameStatus() == GameStatus_Playing
+                && static_cast<int>(gameLogic->getBeginRoundState()) == BeginRoundState_Running))
+        {
+            PyObject* result = PyObject_CallObject(callback, args);
+            if (result)
+                Py_DECREF(result);
+            else
+                PyErr_Clear();
+        }
     }
 }
 
@@ -870,9 +887,15 @@ bool PythonHost::consoleSendCommand(std::string command, std::string arg1, std::
     PyObject* args = PyTuple_New(2);
     PyTuple_SetItem(args, 0, PyString_FromString(command.c_str()));
 
-    int count = 8;
-    while (count > 0 && arguments[count - 1]->empty())
-        --count;
+    int count = 0;
+    for (int i = 7; i >= 0; --i)
+    {
+        if (!arguments[i]->empty())
+        {
+            count = i + 1;
+            break;
+        }
+    }
     PyObject* values = PyTuple_New(count);
     for (int i = 0; i < count; ++i)
         PyTuple_SetItem(values, i, PyString_FromString(arguments[i]->c_str()));
@@ -891,18 +914,17 @@ void PythonHost::removePlayer(world::IPlayer* player)
     if (!args)
         return;
 
-    PyObject* const converter = pyHostPlayerClass();
-    if (converter)
+    if (g_pyHostData->m_playerConvFunc)
     {
         PyTuple_SetItem(args, 0, PyInt_FromLong(player->getId()));
-        if (!PyObject_CallObject(converter, args))
+        if (!PyObject_CallObject(g_pyHostData->m_playerConvFunc, args))
         {
             Debug(DEBUGTYPE_6, "Game/Python/PythonHost.cpp", 951)
                 << "failed to update removed player: " << pythonHost()->getExceptionText();
         }
     }
 
-    Py_DECREF(args);
+    Py_XDECREF(args);
 }
 
  
@@ -1239,7 +1261,7 @@ PyObject* unregisterGameStatusHandler(PyObject*, PyObject* args)
 
  
 PyObject* pmgr_getNumberOfPlayers(PyObject*, PyObject*)
-/* RECON: unverified 33:67386 */ {
+{
     return PyInt_FromLong(world::playerManager->getNumberOfPlayers());
 }
 
@@ -1789,7 +1811,7 @@ PyObject* pers_gamespyStatsNewGame(PyObject*, PyObject*)
  
  
 PyObject* timer_getWallTime(PyObject*, PyObject*)
-/* RECON: unverified 33:44451 */ {
+{
     return PyFloat_FromDouble(g_system->getExactTime());
 }
 
@@ -1837,8 +1859,9 @@ PyObject* timer_destroy(PyObject*, PyObject* args)
  
  
 PyObject* rcon_invoke(PyObject*, PyObject* args)
-/* RECON: different 33:53974 */ {
+{
     std::string command;
+    std::string output;
     if (py_arg<std::string>(args, 0, command))
         return 0;
     if (command.empty())
@@ -1847,7 +1870,6 @@ PyObject* rcon_invoke(PyObject*, PyObject* args)
     if (command[command.size() - 1] != '\n')
         command.append("\n");
 
-    std::string output;
     io::mainConsole->executeLine(command, output, false, false, false, false, false);
     if (output.empty() || output[output.size() - 1] != '\n')
         output.append("\n");
@@ -2039,23 +2061,18 @@ PyObject* registerHandler(PyObject*, PyObject* args)
  
  
 PyObject* pmgr_getPlayers(PyObject*, PyObject*)
-/* RECON: different 33:30404 */ {
+{
     const std::list<world::IPlayer*>& players = world::playerManager->getPlayers();    
 
-    int count = 0;
-    for (std::list<world::IPlayer*>::const_iterator it = players.begin();
-         it != players.end(); ++it)
-        ++count;
-
-    PyObject* const tuple = PyTuple_New(count);
+    PyObject* const tuple = PyTuple_New(players.size());
     if (!tuple)
         return 0;
 
     int index = 0;
     for (std::list<world::IPlayer*>::const_iterator it = players.begin();
-         it != players.end(); ++it, ++index)
+         it != players.end(); ++it)
     {
-        PyTuple_SetItem(tuple, index, PyInt_FromLong((*it)->getId()));    
+        PyTuple_SetItem(tuple, index++, PyInt_FromLong((*it)->getId()));    
     }
     return tuple;
 }
@@ -2407,9 +2424,9 @@ void PythonHost::update()
     if (m_data->m_adminScriptUpdate)
     {
          
-        PyObject* result = PyObject_CallFunction(m_data->m_adminScriptUpdate, 0);
+        PyAutoRef result(PyObject_CallFunction(m_data->m_adminScriptUpdate, 0));
 
-        if (!result)
+        if (!result.get())
         {
              
              
@@ -2418,11 +2435,8 @@ void PythonHost::update()
 
              
              
-            Py_XDECREF(m_data->m_adminScriptUpdate);
-            m_data->m_adminScriptUpdate = 0;
+            clearRef(m_data->m_adminScriptUpdate);
         }
-
-        Py_XDECREF(result);
     }
 
     if (!m_data->m_byte4C)
@@ -2570,7 +2584,7 @@ void getAllPlayers(world::IObject* obj, std::list<world::IPlayer*>& out);
 void PythonHost::fireTriggerEvent(RadiusTrigger& trigger, TriggerMode mode, world::IObject* object)
 /* RECON: different 33:46188 */ {
     int argc = 4;
-    if (trigger.m_userData.get())
+    if (trigger.m_userData.isValid())
         argc = 5;
 
     const bool allowed =
@@ -2581,28 +2595,26 @@ void PythonHost::fireTriggerEvent(RadiusTrigger& trigger, TriggerMode mode, worl
     if (!allowed)
         return;
 
-    PyObject* const args = PyTuple_New(argc);
+    PyAutoRef args(PyTuple_New(argc));
 
-    PyTuple_SetItem(args, 0, PyInt_FromLong(trigger.m_id));                     
+    PyTuple_SetItem(args.get(), 0, PyInt_FromLong(trigger.m_id));
 
     world::IObject* const source =
         trigger.m_source.m_ctrl ? trigger.m_source.m_ctrl->target : 0;
-    PyTuple_SetItem(args, 1, wrapObject(source));                              
-    PyTuple_SetItem(args, 2, wrapObject(object));                              
-    PyTuple_SetItem(args, 3, PyInt_FromLong(mode == 0));                       
+    PyTuple_SetItem(args.get(), 1, wrapObject(source));
+    PyTuple_SetItem(args.get(), 2, wrapObject(object));
+    PyTuple_SetItem(args.get(), 3, PyInt_FromLong(mode == 0));
 
     if (argc == 5)
     {
         PyObject* const data = trigger.m_userData.get();
         Py_INCREF(data);                                                       
-        PyTuple_SetItem(args, 4, data);
+        PyTuple_SetItem(args.get(), 4, data);
     }
 
-    PyObject* const result = PyObject_CallObject(trigger.m_callback.get(), args);
-    if (!result)
-        PyErr_Clear();                        
-    Py_XDECREF(result);
-    Py_DECREF(args);
+    PyAutoRef result(PyObject_CallObject(trigger.m_callback.get(), args.get()));
+    if (!result.get())
+        PyErr_Clear();
 }
 
  
@@ -2860,9 +2872,9 @@ bool PythonHost::initializeGameMode(const std::string& gameMode)
 
      
      
+    std::string modeName;
     std::ostringstream pathStream;
     pathStream << "python/game/gamemodes/" << mode << ".py";
-    std::string modeName;
     if (!io::fileManager->fileExists(pathStream.str()))
         modeName = "gpm_cq";
     else
@@ -2924,15 +2936,14 @@ bool PythonHost::initializeGameMode(const std::string& gameMode)
  
 void PythonHost::uninitializeGameMode()
 /* RECON: different 33:24988 */ {
-    if (!m_data->m_gameModeDeinit)                            
+    if (!g_pyHostData->m_gameModeDeinit)
         return;
 
-    PyObject* result = PyObject_CallFunction(m_data->m_gameModeDeinit, 0);
+    PyObject* result = PyObject_CallFunction(g_pyHostData->m_gameModeDeinit, 0);
     if (result)
     {
-        PyObject* old = m_data->m_gameModeDeinit;             
-        m_data->m_gameModeDeinit = 0;
-        Py_XDECREF(old);
+        Py_XDECREF(g_pyHostData->m_gameModeDeinit);
+        g_pyHostData->m_gameModeDeinit = 0;
     }
     else
     {

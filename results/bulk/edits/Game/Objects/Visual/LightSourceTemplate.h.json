@@ -15,6 +15,10 @@
     {
       "new": "    bool            m_objectShadows;                           \n",
       "old": "    unsigned char   m_objectShadows;                           \n"
+    },
+    {
+      "new": "    bool            m_isDynamic;                               \n    bool            m_castsStaticShadow;                       \n    bool            m_castsDynamicShadow;                      \n    bool            m_selfShadows;                             \n    bool            m_selfLights;                              \n    bool            m_supportsPerVertex;                       \n    bool            m_supportsPerPixel;                        \n    bool            m_supportsGlow;                            \n    bool            m_supportsEmitter;                         \n    bool            m_affectLightmappedObjects;                \n",
+      "old": "    unsigned char   m_isDynamic;                               \n    unsigned char   m_castsStaticShadow;                       \n    unsigned char   m_castsDynamicShadow;                      \n    unsigned char   m_selfShadows;                             \n    unsigned char   m_selfLights;                              \n    unsigned char   m_supportsPerVertex;                       \n    unsigned char   m_supportsPerPixel;                        \n    unsigned char   m_supportsGlow;                            \n    unsigned char   m_supportsEmitter;                         \n    unsigned char   m_affectLightmappedObjects;                \n"
     }
   ],
   "version": 1

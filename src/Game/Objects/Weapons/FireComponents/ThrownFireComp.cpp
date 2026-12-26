@@ -72,8 +72,8 @@ bool ThrownFireComp::preUpdate()
     if (static_cast<int>(getFireState()) == 2)
     {
         const unsigned int pullbackComplete =
-            m_pullbackStartedAtTick
-            + static_cast<unsigned int>(m_thrownTemplate->getPullbackTimeInTicks());
+            static_cast<unsigned int>(m_thrownTemplate->getPullbackTimeInTicks())
+            + m_pullbackStartedAtTick;
         if (pullbackComplete <= static_cast<unsigned int>(WorldPref::getTickCount()))
         {
             if (setThrowState(static_cast<FireState>(3), false))
@@ -86,14 +86,14 @@ bool ThrownFireComp::preUpdate()
     }
 
      
-    if (m_requestingFire)
+    if (isRequestingFire())
         return false;
     if (static_cast<int>(getFireState()) != 3)
         return false;
 
     const unsigned int launchComplete =
-        m_launchDelayStartedAtTick
-        + static_cast<unsigned int>(m_thrownTemplate->getFireLaunchDelayInTicks());
+        static_cast<unsigned int>(m_thrownTemplate->getFireLaunchDelayInTicks())
+        + m_launchDelayStartedAtTick;
     if (launchComplete <= static_cast<unsigned int>(WorldPref::getTickCount()))
     {
         if (setThrowState(static_cast<FireState>(4), false))
@@ -136,9 +136,8 @@ void ThrownFireComp::updateComponent(float, unsigned int)
     if (m_reloading)
     {
         const unsigned int showAt =
-            m_reloadStartedAtTick
-            + static_cast<unsigned int>(
-                m_thrownTemplate->getShowWeaponAfterReloadDelayInTicks());
+            m_thrownTemplate->getShowWeaponAfterReloadDelayInTicks()
+            + m_reloadStartedAtTick;
         if (showAt < static_cast<unsigned int>(WorldPref::getTickCount()))
         {
             firearm()->updateFlags(2, 0);
@@ -186,7 +185,7 @@ void ThrownFireComp::outOfAmmo(bool)
 int ThrownFireComp::fire(bool, int)
 /* RECON: different 33:57122 */ {
     m_firedProjectiles.clear();
-    bool result = false;
+    int result = 0;
 
     if (setThrowState(static_cast<FireState>(2), false))
     {
@@ -194,9 +193,9 @@ int ThrownFireComp::fire(bool, int)
         {
             m_pullbackStartedAtTick =
                 static_cast<unsigned int>(WorldPref::getTickCount());
-            return true;
+            return 1;
         }
-        result = true;
+        result = 1;
     }
 
      
@@ -479,47 +478,86 @@ bool ThrownFireComp::launchProjectile()
     return result;
 }
 
-const Mat4& ThrownFireComp::getProjectileOrigin() const
-/* RECON: different 33:10950 */ {
-    IPlayerControlObject* playerControlObject = 0;
-    for (IObject* object = firearm(); object; object = object->getParent())
+struct TransformRow
+{
+    float x, y, z, w;
+
+    TransformRow& operator=(const TransformRow& other)
+    /* RECON: unverified */ {
+        x = other.x;
+        y = other.y;
+        z = other.z;
+        w = other.w;
+        return *this;
+    }
+};
+
+static inline void copyTransform(Mat4& destination, const Mat4& source)
+/* RECON: unverified */ {
+    TransformRow* const to = reinterpret_cast<TransformRow*>(destination.m);
+    const TransformRow* const from = reinterpret_cast<const TransformRow*>(source.m);
+    to[0] = from[0];
+    to[1] = from[1];
+    to[2] = from[2];
+    to[3] = from[3];
+}
+
+static inline Vec3& matrixRow(Mat4& matrix, int row)
+/* RECON: unverified */ {
+    return *reinterpret_cast<Vec3*>(&matrix.m[row * 4]);
+}
+
+static inline Vec3 scaledAxis(const Vec3& axis, const float& scale)
+/* RECON: unverified */ {
+    return Vec3(axis.x * scale, axis.y * scale, axis.z * scale);
+}
+
+static inline void addOffset(Vec3& position, const Vec3& offset)
+/* RECON: unverified */ {
+    position.x += offset.x;
+    position.y += offset.y;
+    position.z += offset.z;
+}
+
+static inline IObject* cameraObject(IPlayerControlObject* playerControlObject)
+/* RECON: unverified */ {
+    ICameraObject* const camera = playerControlObject->getActiveCamera();
+    if (camera)
+        return static_cast<IObject*>(camera->queryInterface(IID_IObject));
+    return 0;
+}
+
+static inline IPlayerControlObject* findPlayerControlObject(IObject* object)
+/* RECON: unverified */ {
+    for (; object; object = object->getParent())
     {
-        playerControlObject = static_cast<IPlayerControlObject*>(
+        IPlayerControlObject* const playerControlObject = static_cast<IPlayerControlObject*>(
             object->queryInterface(IID_IPlayerControlObject));
         if (playerControlObject)
-            break;
+            return playerControlObject;
     }
+    return 0;
+}
 
-    IObject* originObject = firearm();
-    if (playerControlObject)
-    {
-        ICameraObject* const camera = playerControlObject->getActiveCamera();
-        originObject = 0;
-        if (camera)
-            originObject = static_cast<IObject*>(camera->queryInterface(IID_IObject));
-    }
+const Mat4& ThrownFireComp::getProjectileOrigin() const
+/* RECON: different 33:10950 */ {
+    IPlayerControlObject* const playerControlObject = findPlayerControlObject(firearm());
 
-     
-    m_thrownProjectileOrigin = originObject->getAbsoluteTransformation();
+    copyTransform(m_thrownProjectileOrigin,
+                  playerControlObject
+                      ? cameraObject(playerControlObject)->getAbsoluteTransformation()
+                      : firearm()->getAbsoluteTransformation());
 
-    const Vec3& position = m_thrownTemplate->getProjectileStartPosition();
-#if DEDICATED && !defined(_MSC_VER)
-     
-     
-    for (int row = 2; row >= 0; --row)
-        for (int lane = 0; lane < 3; ++lane)
-            m_thrownProjectileOrigin.m[12+lane] = ((float)((((((m_thrownProjectileOrigin.m[row*4+lane]))*(((&position.x)[row]))))+((m_thrownProjectileOrigin.m[12+lane])))));
-#else
-    m_thrownProjectileOrigin.m[12] += position.z * m_thrownProjectileOrigin.m[8];
-    m_thrownProjectileOrigin.m[13] += position.z * m_thrownProjectileOrigin.m[9];
-    m_thrownProjectileOrigin.m[14] += position.z * m_thrownProjectileOrigin.m[10];
-    m_thrownProjectileOrigin.m[12] += position.y * m_thrownProjectileOrigin.m[4];
-    m_thrownProjectileOrigin.m[13] += position.y * m_thrownProjectileOrigin.m[5];
-    m_thrownProjectileOrigin.m[14] += position.y * m_thrownProjectileOrigin.m[6];
-    m_thrownProjectileOrigin.m[12] += position.x * m_thrownProjectileOrigin.m[0];
-    m_thrownProjectileOrigin.m[13] += position.x * m_thrownProjectileOrigin.m[1];
-    m_thrownProjectileOrigin.m[14] += position.x * m_thrownProjectileOrigin.m[2];
-#endif
+    Vec3& translation = matrixRow(m_thrownProjectileOrigin, 3);
+    addOffset(translation,
+              scaledAxis(matrixRow(m_thrownProjectileOrigin, 2),
+                         m_thrownTemplate->getProjectileStartPosition().z));
+    addOffset(translation,
+              scaledAxis(matrixRow(m_thrownProjectileOrigin, 1),
+                         m_thrownTemplate->getProjectileStartPosition().y));
+    addOffset(translation,
+              scaledAxis(matrixRow(m_thrownProjectileOrigin, 0),
+                         m_thrownTemplate->getProjectileStartPosition().x));
     return m_thrownProjectileOrigin;
 }
 

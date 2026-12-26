@@ -780,7 +780,16 @@ std::map<unsigned int, IObject*>& ObjectManager::getAllObjectsFromGrid()
     }
     return m_objectsFromGrid;
 }
-void ObjectManager::getObjectsFromGrid(std::vector<IObject*>&, ObjectPredicator*) /* RECON: different 33:51155 */ {}
+void ObjectManager::getObjectsFromGrid(std::vector<IObject*>& out, ObjectPredicator* predicator)
+/* RECON: different 33:51155 */ {
+    std::map<unsigned int, IObject*>& objects = getAllObjectsFromGrid();
+    for (std::map<unsigned int, IObject*>::iterator it = objects.begin();
+         it != objects.end(); ++it)
+    {
+        if (!predicator || predicator->predicate(it->second))
+            out.push_back(it->second);
+    }
+}
 static int stub_51(int*) /* RECON: stub 33:62805 */ { int a[40]; a[0] = 0; a[1] = 0; stub_51(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_51(a); } return x+y+z; } void ObjectManager::getObjectsFromGrid(const Vec3& centre, float radius,
                                        std::vector<IObject*>& out,
                                        ObjectPredicator* predicator)
@@ -800,15 +809,15 @@ void ObjectManager::getObjectsFromGridByRadiusInternal(bool collisionObjects,
                                                         const Vec3& centre, float radius,
                                                         std::vector<IObject*>& out,
                                                         ObjectPredicator* predicator)
-/* RECON: different 33:58862 */ {
+{
     out.resize(0);
     if (collisionObjects)
     {
         m_gridCuller->getObjects(centre, radius, out, predicator);
-        if (latencyObjects)
-            m_latencyCompensationCuller->getObjects(centre, radius, out, predicator);
-        else
+        if (!latencyObjects)
             m_quadTreeCuller->getObjects(centre, radius, out, predicator);
+        else
+            m_latencyCompensationCuller->getObjects(centre, radius, out, predicator);
     }
     else
     {
@@ -818,7 +827,8 @@ void ObjectManager::getObjectsFromGridByRadiusInternal(bool collisionObjects,
 
     if (!predicator || (predicator->getFlags() & 0x01000000) == 0)
     {
-        for (std::size_t i = 0; i < out.size(); ++i)
+        const std::size_t count = out.size();
+        for (std::size_t i = 0; i < count; ++i)
         {
             IObject* object = out[i];
             if ((object->getFlags() & 0x00800000) != 0)
@@ -1687,11 +1697,11 @@ void ObjectManager::addChildrenRend(IObject* object,
  
  
 void _getChildren(IObject* object, unsigned int flags, std::vector<IObject*>& out)
-/* RECON: different 33:47335 */ {
+{
     IObject* sibling = object->getSibling();
     if (sibling)
     {
-        if ((flags & sibling->getFlags()) == flags)
+        if ((sibling->getFlags() & flags) == flags)
             out.push_back(sibling);
         _getChildren(sibling, flags, out);
     }
@@ -1699,7 +1709,7 @@ void _getChildren(IObject* object, unsigned int flags, std::vector<IObject*>& ou
     IObject* child = object->getChild();
     if (child)
     {
-        if ((flags & child->getFlags()) == flags)
+        if ((child->getFlags() & flags) == flags)
             out.push_back(child);
         _getChildren(child, flags, out);
     }
@@ -2357,6 +2367,18 @@ std::vector<IObject*>& ObjectManager::getObjectTempVector() /* RECON: different 
 
  
  
+static inline IPlayerControlObject* findParentPlayerControlObject(IObject* object)
+/* RECON: unverified */ {
+    for (IObject* o = object->getParent(); o; o = o->getParent())
+    {
+        IPlayerControlObject* pco =
+            static_cast<IPlayerControlObject*>(o->queryInterface(IID_IPlayerControlObject));
+        if (pco)
+            return pco;
+    }
+    return 0;
+}
+
 void ObjectManager::destroyObject(IObject* object)
 /* RECON: different 33:58907 */ {
     typedef object_detail::LayoutAccess L;
@@ -2366,13 +2388,7 @@ void ObjectManager::destroyObject(IObject* object)
 
     if (object->queryInterface(IID_ISoldier))
     {
-        IPlayerControlObject* pco = 0;
-        for (IObject* o = L::parent(object); o; o = L::parent(o))
-        {
-            pco = static_cast<IPlayerControlObject*>(o->queryInterface(IID_IPlayerControlObject));
-            if (pco)
-                break;
-        }
+        IPlayerControlObject* pco = findParentPlayerControlObject(object);
         if (pco)
             pco->removeChildVehicle(object);                                 
     }
@@ -2383,12 +2399,11 @@ void ObjectManager::destroyObject(IObject* object)
         return;
     }
 
-    IObject* parent = L::parent(object);
-    if (parent)
+    if (object->getParent())
     {
-        if (parent->getObjectCacheID() == object->getObjectCacheID())
+        if (object->getParent()->getObjectCacheID() == object->getObjectCacheID())
             return;
-        parent->removeChild(object);                                         
+        object->getParent()->removeChild(object);
     }
 
     if ((L::flags(object) & 0x20u) == 0)
@@ -2539,10 +2554,10 @@ void ObjectManager::removeObjectFromFrameUpdate(IObject* object)
     m_frameUpdateObjects.erase(object->getObjectId());
 }
 void ObjectManager::addObjectToGrid(IObject* object)
-/* RECON: different 33:30715 */ {
+{
     if ((object->getFlags() & 0x01000000) == 0)
     {
-        Debug(DEBUGTYPE_6, "Scene/Object/ObjectManager.cpp", 1285, __FUNCTION__)
+        Debug(DEBUGTYPE_6, "Scene/Object/ObjectManager.cpp", 1285, "")
             << "Tried to add a non root parent object to the grid: "
             << object->getTemplate()->getName();
     }
@@ -3091,22 +3106,22 @@ ObjectManager::~ObjectManager()
 }  
 }  
 static int stub_end(int*) /* RECON: stub 33:3031 */ { int a[40]; stub_end(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_end(a); } return x+y+z; }
-/* RECON: missing 33:15483 _ZNSt8_Rb_treeIjSt4pairIKjN4dice3hfe5world17objectManagerStat8StatInfoEESt10_Select1stIS7_ESt4lessIjESaIS7_EE9_M_insertEPSt18_Rb_tree_node_baseSF_RKS7_ */
-/* RECON: missing 33:16613 _ZSt13__adjust_heapIN9__gnu_cxx17__normal_iteratorIPSt4pairIfPN4dice3hfe5world7IObjectEESt6vectorIS8_SaIS8_EEEEiS8_NS5_24_GLOBAL__N_globalUseGrid21DistanceSortPredicateEEvT_T0_SH_T1_T2_ */
-/* RECON: missing 33:17250 _ZNSt8_Rb_treeIjSt4pairIKjPN4dice3hfe5world7IObjectEESt10_Select1stIS7_ESt4lessIjESaIS7_EEC1ERKSD_ */
-/* RECON: missing 33:17860 _ZSt16__insertion_sortIN9__gnu_cxx17__normal_iteratorIPSt4pairIfPN4dice3hfe5world7IObjectEESt6vectorIS8_SaIS8_EEEENS5_24_GLOBAL__N_globalUseGrid21DistanceSortPredicateEEvT_SG_T0_ */
-/* RECON: missing 33:18350 _ZNSt8_Rb_treeIjSt4pairIKjSt3mapIjPN4dice3hfe5world7IObjectESt4lessIjESaIS0_IS1_S7_EEEESt10_Select1stISD_ES9_SaISD_EE4findERS1_ */
-/* RECON: missing 33:21328 _ZSt25__unguarded_linear_insertIN9__gnu_cxx17__normal_iteratorIPSt4pairIfPN4dice3hfe5world7IObjectEESt6vectorIS8_SaIS8_EEEES8_NS5_24_GLOBAL__N_globalUseGrid21DistanceSortPredicateEEvT_T0_T1_ */
-/* RECON: missing 33:21340 _ZNSt6vectorIN4dice3hfe7WeakPtrINS1_5world7IObjectEEESaIS5_EE7reserveEj */
-/* RECON: missing 33:29696 _ZNSt8_Rb_treeIjSt4pairIKjN4dice3hfe5world17objectManagerStat8StatInfoEESt10_Select1stIS7_ESt4lessIjESaIS7_EE4findERS1_ */
-/* RECON: missing 33:31049 _ZNSt8_Rb_treeIjSt4pairIKjN4dice3hfe5world17objectManagerStat8StatInfoEESt10_Select1stIS7_ESt4lessIjESaIS7_EE13insert_uniqueERKS7_ */
-/* RECON: missing 33:36864 _ZSt16__introsort_loopIN9__gnu_cxx17__normal_iteratorIPSt4pairIfPN4dice3hfe5world7IObjectEESt6vectorIS8_SaIS8_EEEEiNS5_24_GLOBAL__N_globalUseGrid21DistanceSortPredicateEEvT_SG_T0_T1_ */
-/* RECON: missing 33:40241 _ZNSt8_Rb_treeIjSt4pairIKjN4dice3hfe5world17objectManagerStat8StatInfoEESt10_Select1stIS7_ESt4lessIjESaIS7_EE8_M_eraseEPSt13_Rb_tree_nodeIS7_E */
-/* RECON: missing 33:40402 _ZSt22__final_insertion_sortIN9__gnu_cxx17__normal_iteratorIPSt4pairIfPN4dice3hfe5world7IObjectEESt6vectorIS8_SaIS8_EEEENS5_24_GLOBAL__N_globalUseGrid21DistanceSortPredicateEEvT_SG_T0_ */
-/* RECON: missing 33:45087 _ZNSt8_Rb_treeIjSt4pairIKjSt3mapIjPN4dice3hfe5world7IObjectESt4lessIjESaIS0_IS1_S7_EEEESt10_Select1stISD_ES9_SaISD_EE9_M_insertEPSt18_Rb_tree_node_baseSJ_RKSD_ */
-/* RECON: missing 33:45486 _ZNSt8_Rb_treeIjSt4pairIKjSt3mapIjPN4dice3hfe5world7IObjectESt4lessIjESaIS0_IS1_S7_EEEESt10_Select1stISD_ES9_SaISD_EE13insert_uniqueERKSD_ */
-/* RECON: missing 33:54557 _ZSt21__unguarded_partitionIN9__gnu_cxx17__normal_iteratorIPSt4pairIfPN4dice3hfe5world7IObjectEESt6vectorIS8_SaIS8_EEEES8_NS5_24_GLOBAL__N_globalUseGrid21DistanceSortPredicateEET_SG_SG_T0_T1_ */
-/* RECON: missing 33:62789 _ZNSt6vectorISt4pairIfPN4dice3hfe5world7IObjectEESaIS6_EE7reserveEj */
-/* RECON: missing 33:64998 _ZSt12partial_sortIN9__gnu_cxx17__normal_iteratorIPSt4pairIfPN4dice3hfe5world7IObjectEESt6vectorIS8_SaIS8_EEEENS5_24_GLOBAL__N_globalUseGrid21DistanceSortPredicateEEvT_SG_SG_T0_ */
-/* RECON: missing 33:67227 _ZSt9sort_heapIN9__gnu_cxx17__normal_iteratorIPSt4pairIfPN4dice3hfe5world7IObjectEESt6vectorIS8_SaIS8_EEEENS5_24_GLOBAL__N_globalUseGrid21DistanceSortPredicateEEvT_SG_T0_ */
-/* RECON: missing 33:68262 _ZSt11__push_heapIN9__gnu_cxx17__normal_iteratorIPSt4pairIfPN4dice3hfe5world7IObjectEESt6vectorIS8_SaIS8_EEEEiS8_NS5_24_GLOBAL__N_globalUseGrid21DistanceSortPredicateEEvT_T0_SH_T1_T2_ */
+/* RECON: missing 33:15483 std::_Rb_tree::_M_insert */
+/* RECON: missing 33:16613 std::__adjust_heap */
+/* RECON: missing 33:17250 std::_Rb_tree::_Rb_tree */
+/* RECON: missing 33:17860 std::__insertion_sort */
+/* RECON: missing 33:18350 std::_Rb_tree::find */
+/* RECON: missing 33:21328 std::__unguarded_linear_insert */
+/* RECON: missing 33:21340 std::vector::reserve */
+/* RECON: missing 33:29696 std::_Rb_tree::find */
+/* RECON: missing 33:31049 std::_Rb_tree::insert_unique */
+/* RECON: missing 33:36864 std::__introsort_loop */
+/* RECON: missing 33:40241 std::_Rb_tree::_M_erase */
+/* RECON: missing 33:40402 std::__final_insertion_sort */
+/* RECON: missing 33:45087 std::_Rb_tree::_M_insert */
+/* RECON: missing 33:45486 std::_Rb_tree::insert_unique */
+/* RECON: missing 33:54557 std::__unguarded_partition */
+/* RECON: missing 33:62789 std::vector::reserve */
+/* RECON: missing 33:64998 std::partial_sort */
+/* RECON: missing 33:67227 std::sort_heap */
+/* RECON: missing 33:68262 std::__push_heap */

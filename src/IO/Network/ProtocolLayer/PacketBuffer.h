@@ -20,7 +20,7 @@ public:
 
     void    clear();
     Packet* getNewPacketPtr();
-    bool    pushBack(const Packet& packet);
+    bool    pushBack(dice::hfe::io::Packet& packet);
     bool    popFront();
     Packet* getFront();
 

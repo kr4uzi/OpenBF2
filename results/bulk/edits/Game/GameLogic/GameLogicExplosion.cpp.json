@@ -47,6 +47,18 @@
     {
       "new": "static bool isObjectWithinCone(IObject* object, IObject* sourceProjectile)\n",
       "old": "bool isObjectWithinCone(IObject* object, IObject* sourceProjectile)\n"
+    },
+    {
+      "new": "float* g_ownVehicleExpMod = Vars::getFloat(\"explosion-camshake-ownvehicle-mod\", 0.1f);\nfloat* g_expShakeMod = Vars::getFloat(\"explosion-camshake-mod\", 4.0f);\nfloat* g_maxForceExpShake = Vars::getFloat(\"explosion-camshake-maxforce\", 20.0f);\nfloat* g_maxDamageExpShake = Vars::getFloat(\"explosion-camshake-maxdamage\", 150.0f);\nfloat* g_insideVehicleExpMod =\n    Vars::getFloat(\"explosion-camshake-insidevehicle-mod\", 0.2f);\nfloat* g_soundTinnitusRange = Vars::getFloat(\"sound-tinnitus-range\", 0.6f);\nfloat* g_explosionHotSpot = Vars::getFloat(\"explosion-hotspot\", 0.2f);\nfloat* g_explosionHotSpotRay = Vars::getFloat(\"explosion-hotspot-ray\", 0.02f);\nfloat* g_explosionHotSpotRayMax = Vars::getFloat(\"explosion-hotspot-ray-max\", 0.5f);\nfloat* g_soldierExpForceYMod =\n    Vars::getFloat(\"explosion-soldier-expforce-ymod\", 5.0f);\nint* g_explosionLatencyComp = Vars::getInt(\"explosion-latencyComp\", 1);\n",
+      "old": "float* const g_ownVehicleExpMod = Vars::getFloat(\"explosion-camshake-ownvehicle-mod\", 0.1f);\nfloat* const g_expShakeMod = Vars::getFloat(\"explosion-camshake-mod\", 4.0f);\nfloat* const g_maxForceExpShake = Vars::getFloat(\"explosion-camshake-maxforce\", 20.0f);\nfloat* const g_maxDamageExpShake = Vars::getFloat(\"explosion-camshake-maxdamage\", 150.0f);\nfloat* const g_insideVehicleExpMod =\n    Vars::getFloat(\"explosion-camshake-insidevehicle-mod\", 0.2f);\nfloat* const g_soundTinnitusRange = Vars::getFloat(\"sound-tinnitus-range\", 0.6f);\nfloat* const g_explosionHotSpot = Vars::getFloat(\"explosion-hotspot\", 0.2f);\nfloat* const g_explosionHotSpotRay = Vars::getFloat(\"explosion-hotspot-ray\", 0.02f);\nfloat* const g_explosionHotSpotRayMax = Vars::getFloat(\"explosion-hotspot-ray-max\", 0.5f);\nfloat* const g_soldierExpForceYMod =\n    Vars::getFloat(\"explosion-soldier-expforce-ymod\", 5.0f);\nint* const g_explosionLatencyComp = Vars::getInt(\"explosion-latencyComp\", 1);\n"
+    },
+    {
+      "new": "    if (TriggerManager::m_instance)",
+      "old": "    if (triggerManager)"
+    },
+    {
+      "new": "        TriggerManager::m_instance->handleEvent(TriggerType_Object, sourceProjectile, -1);",
+      "old": "        triggerManager->handleEvent(TriggerType_Object, sourceProjectile, -1);"
     }
   ],
   "version": 1

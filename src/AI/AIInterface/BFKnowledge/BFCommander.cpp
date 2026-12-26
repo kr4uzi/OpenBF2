@@ -1,6 +1,6 @@
 /* RECON: partial 33:4230 */ #line 1 "AI/AIInterface/BFKnowledge/BFCommander.cpp"
  
-
+#include <iostream>
 #include "BFCommander.h"
 
 #include "IAIObject.h"
@@ -63,7 +63,7 @@ IBFCommander::IBFCommander()
 
  
 IBFCommander::~IBFCommander()
-/* RECON: unverified 33:17401 33:41305 33:44606 */ {
+{
     if (CommonSingletonServer::m_iBFCommander == this)
     {
          
@@ -84,7 +84,7 @@ BFCommander::~BFCommander()
  
  
 int BFCommander::applyAsCommander(IAIPlayer* player)
-/* RECON: unverified 33:67070 */ {
+{
     const int id = player->getId();
     static_cast<ISquadManager*>(squadManager)->applyForCommander(player->getSide(), id);
 }

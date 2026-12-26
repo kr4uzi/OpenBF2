@@ -1,6 +1,6 @@
 /* RECON: partial 33:934 */ #line 1 "Game/GameLogic/SquadManager/SquadManager.cpp"
  
-
+#include <iostream>
 #include "SquadManager.h"
 #include "../SpawnSystem/SpawnGroup.h"    
 #include "../SpawnSystem/SpawnManager.h"    
@@ -581,25 +581,31 @@ void SquadManager::reset()
  
  
  
+namespace {
+
+inline void reAddDynamicSpawnGroup(Squad* squad)
+/* RECON: unverified */ {
+    if (squad->m_spawnGroupId >= 0)
+    {
+        const int groupId = static_cast<SpawnManager*>(spawnManager)
+                                ->createExistingDynamicSpawnGroup(squad->m_spawnGroupId);
+        ISpawnGroup* const group = static_cast<SpawnManager*>(spawnManager)->getSpawnGroup(groupId);
+        if (group)
+        {
+            group->setSquad(squad->getSquadId());
+            group->setTeam(squad->m_team->getTeamId());
+        }
+    }
+}
+
+}
+
 void SquadManager::reAddDynamicSpawnGroups()
 /* RECON: different 33:63445 */ {
     for (int i = 0; i <= 9; ++i)
     {
-        for (int team = 1; team <= 2; ++team)
-        {
-            Squad* const squad = getSquad(team, i);
-            if (squad->m_spawnGroupId >= 0)                                    
-            {
-                const int groupId = static_cast<SpawnManager*>(spawnManager)
-                                        ->createExistingDynamicSpawnGroup(squad->m_spawnGroupId);    
-                ISpawnGroup* const group = static_cast<SpawnManager*>(spawnManager)->getSpawnGroup(groupId);    
-                if (group)
-                {
-                    group->setSquad(squad->getSquadId());                      
-                    group->setTeam(squad->m_team->getTeamId());                
-                }
-            }
-        }
+        reAddDynamicSpawnGroup(getSquad(1, i));
+        reAddDynamicSpawnGroup(getSquad(2, i));
     }
 }
 
@@ -950,7 +956,7 @@ void SquadManager::removeOrderMarker(int markerId)
  
  
 void SquadManager::updateOrderMarkers(world::IPlayer* player)
-/* RECON: unverified 33:24693 */ {
+{
     if (!player || player != world::playerManager->getLocalHumanPlayer())
         return;
 
@@ -1005,17 +1011,17 @@ bool SquadManager::findNewSquadLeader(int teamId, int squadId, int excludedPlaye
 
 }  
 }  
-/* RECON: missing 33:19692 _ZNSt8_Rb_treeIhSt4pairIKhPN4dice3hfe5SquadEESt10_Select1stIS6_ESt4lessIhESaIS6_EE13insert_uniqueERKS6_ */
-/* RECON: missing 33:21167 _ZNKSt8_Rb_treeIiiSt9_IdentityIiESt4lessIiESaIiEE4findERKi */
+/* RECON: missing 33:19692 std::_Rb_tree::insert_unique */
+/* RECON: missing 33:21167 std::_Rb_tree::find */
 /* RECON: missing 33:22792 dice::hfe::CommanderManager::CommanderManager */
-/* RECON: missing 33:24639 _ZNSt8_Rb_treeIhSt4pairIKhPN4dice3hfe5SquadEESt10_Select1stIS6_ESt4lessIhESaIS6_EE9_M_insertEPSt18_Rb_tree_node_baseSE_RKS6_ */
+/* RECON: missing 33:24639 std::_Rb_tree::_M_insert */
 /* RECON: missing 33:33656 dice::hfe::Squad::getSquadName */
-/* RECON: missing 33:37238 _ZNSt4listIPN4dice3hfe5SquadESaIS3_EE5eraseESt14_List_iteratorIS3_RS3_PS3_E */
+/* RECON: missing 33:37238 std::list::erase */
 /* RECON: missing 33:42359 dice::hfe::Squad::getIsPrivate */
 /* RECON: missing 33:43213 dice::hfe::world::findSpawnPoints */
 /* RECON: missing 33:52655 dice::hfe::Squad::getSpawnGroupId */
 /* RECON: missing 33:52703 dice::hfe::python::buildArgs */
-/* RECON: missing 33:58197 _ZNSt4listIPN4dice3hfe5world7IObjectESaIS4_EE5eraseESt14_List_iteratorIS4_RS4_PS4_E */
+/* RECON: missing 33:58197 std::list::erase */
 /* RECON: missing 33:61724 dice::hfe::python::buildArgs */
 /* RECON: missing 33:67441 dice::hfe::Squad::getSquadId */
-/* RECON: missing 33:67728 _ZNSt8_Rb_treeIhSt4pairIKhPN4dice3hfe5SquadEESt10_Select1stIS6_ESt4lessIhESaIS6_EE4findERS1_ */
+/* RECON: missing 33:67728 std::_Rb_tree::find */

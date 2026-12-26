@@ -1,0 +1,13 @@
+{
+  "edits": [
+    {
+      "new": "#include <iostream>\n#include \"Ik2bSolver.h\"\n",
+      "old": "\n#include \"Ik2bSolver.h\"\n"
+    },
+    {
+      "new": "        const double planeOffset = planeDot + 1.0;\n        if ((planeOffset < 0.0 ? -planeOffset : planeOffset) < kEpsilon)\n",
+      "old": "        if (absoluteValue(planeDot + 1.0) < kEpsilon)\n"
+    }
+  ],
+  "version": 1
+}

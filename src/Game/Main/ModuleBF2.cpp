@@ -210,9 +210,9 @@ public:
         m_argTypes[0] = "int";
         m_argNeedsConversion[0] = std::string(m_argTypes[0]) == "std::string" ? 0 : -1;
     }
-    virtual bool isObjectActive() const /* RECON: unverified 33:19372 */ { return bf2Engine != 0; }
+    virtual bool isObjectActive() const { return bf2Engine != 0; }
     virtual void* executeObjectMethod()
-    /* RECON: unverified 33:34049 */ {
+    {
         if (m_argCount == 0)
         {
             m_hasReturnValue = true;
@@ -282,7 +282,7 @@ public:
         m_argTypes[0] = "bool";
         m_argNeedsConversion[0] = std::string(m_argTypes[0]) == "std::string" ? 0 : -1;
     }
-    virtual bool isObjectActive() const /* RECON: unverified 33:17993 */ { return bf2Engine != 0; }
+    virtual bool isObjectActive() const { return bf2Engine != 0; }
 
     virtual std::string getReturnValueAsString() const
     /* RECON: different 33:65078 */ {

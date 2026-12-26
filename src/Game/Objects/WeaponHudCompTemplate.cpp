@@ -47,12 +47,7 @@ class WeaponHudComp : public IWeaponHudComp
 {
  
 public:
-    explicit WeaponHudComp(WeaponHudCompTemplate* componentTemplate)
-        : m_refCount(1), m_template(componentTemplate),
-          m_lockState(static_cast<WarningState>(0))
-    /* RECON: unverified */ {
-         
-    }
+    explicit WeaponHudComp(WeaponHudCompTemplate* componentTemplate);
 
     virtual void addRef() { ++m_refCount; }
     virtual int getRef() { return m_refCount; }
@@ -65,9 +60,9 @@ public:
     }
     virtual void* queryInterface(unsigned int iid) const
     /* RECON: different 33:68032 */ {
-        if (iid == IID_IBase || iid == IID_IObjectComponent || iid == IID_IWeaponHudComp)
+        if (iid == IID_IBase || iid == IID_IObjectComponent)
             return const_cast<WeaponHudComp*>(this);
-        return 0;
+        return iid == IID_IWeaponHudComp ? const_cast<WeaponHudComp*>(this) : 0;
     }
     virtual unsigned int getInterfaceID() const { return IID_IWeaponHudComp; }
     virtual void init(IObject* object) { m_object = object; }
@@ -161,7 +156,7 @@ public:
     }
 
     virtual void playOverheatSound()
-    /* RECON: unverified 33:29294 */ {
+    {
         g_bfSound->playSound(m_template->m_hudInfo.overheatSound);          
     }
 
@@ -196,6 +191,12 @@ private:
 };
 
  
+WeaponHudComp::WeaponHudComp(WeaponHudCompTemplate* componentTemplate)
+    : m_refCount(1), m_template(componentTemplate),
+      m_lockState(static_cast<WarningState>(0))
+{
+}
+
 WeaponHudCompTemplate::WeaponHudCompTemplate()
     : m_refCount(1), m_needsBuild(true), m_unknownString10(), m_unknownString14(),
       m_hudIcons()
@@ -245,11 +246,13 @@ int WeaponHudCompTemplate::release()
 }
 void* WeaponHudCompTemplate::queryInterface(unsigned int iid) const
 /* RECON: different 33:55661 */ {
+    void* result = const_cast<WeaponHudCompTemplate*>(this);
     if (iid == IID_IBase || iid == IID_IObjectTemplateComponent || iid == IID_IWeaponHudCompTemplate)
-        return const_cast<WeaponHudCompTemplate*>(this);
+        return result;
+    result = 0;
     if (iid == io::IID_IConsoleSaveable)
-        return static_cast<io::IConsoleSaveable*>(const_cast<WeaponHudCompTemplate*>(this));
-    return 0;
+        result = static_cast<io::IConsoleSaveable*>(const_cast<WeaponHudCompTemplate*>(this));
+    return result;
 }
  
 unsigned int WeaponHudCompTemplate::getClassID() const { return CID_WeaponHudCompTemplate; }
@@ -257,7 +260,7 @@ unsigned int WeaponHudCompTemplate::getClassID() const { return CID_WeaponHudCom
 unsigned int WeaponHudCompTemplate::getInterfaceID() { return IID_IWeaponHudCompTemplate; }
  
 IObjectComponent* WeaponHudCompTemplate::createComponent()
-/* RECON: different 33:48525 */ {
+{
     if (m_needsBuild)
         m_needsBuild = false;
     return new WeaponHudComp(this);

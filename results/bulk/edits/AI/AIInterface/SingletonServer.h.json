@@ -1,0 +1,13 @@
+{
+  "edits": [
+    {
+      "new": "    static void* m_BFDebugLineDrawer;              ",
+      "old": "    static void* m_debugLineDrawer;              "
+    },
+    {
+      "new": "    static void* m_BFDebugCircleDrawer;            ",
+      "old": "    static void* m_debugCircleDrawer;            "
+    }
+  ],
+  "version": 1
+}

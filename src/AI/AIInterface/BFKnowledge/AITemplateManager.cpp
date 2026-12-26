@@ -20,8 +20,8 @@ namespace ai {
 AITemplateManager* AITemplateManager::m_instance = 0;
 
 AITemplateManager::AITemplateManager()
-/* RECON: different 33:31323 33:65668 */ {
-     
+/* RECON: different 33:65668 */ {
+    char buffer[300];
      
     m_instance = this;
     m_active = 0;
@@ -81,17 +81,17 @@ std::string AITemplateManager::create(std::string name)
  
 std::string AITemplateManager::addPlugIn(std::string name)
 /* RECON: different 33:14155 */ {
-    if (m_active)
+    char buffer[300];
+    if (!m_active)
+        return "Error: No active template";
+
+    AITemplatePlugIn* const plugIn = AITemplatePlugInManager::m_instance->getTemplatePlugIn(name);
+    if (plugIn)
     {
-        AITemplatePlugIn* const plugIn = AITemplatePlugInManager::m_instance->getTemplatePlugIn(name);
-        if (plugIn)
-        {
-            m_active->m_template->addPlugIn(plugIn);
-            return "Successfully added plugin " + name;
-        }
-        return "AITemplatePlugIn '" + name + "' doesn't exist";
+        m_active->m_template->addPlugIn(plugIn);
+        return "Successfully added plugin " + name;
     }
-    return "Error: No active template";
+    return "AITemplatePlugIn '" + name + "' doesn't exist";
 }
 
  

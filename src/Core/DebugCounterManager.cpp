@@ -3,7 +3,7 @@
  
  
  
-
+#include <iostream>
 #include "DebugCounterManager.h"
 
 #include "ClassManager.h"        
@@ -85,6 +85,10 @@ public:
     virtual const char* getName() = 0;
     virtual void reset() = 0;
     virtual void resetAverage() = 0;
+    virtual void slot3() = 0;
+    virtual void format(char* buffer) = 0;
+    virtual float getValue(int index) = 0;
+    virtual int getCount() = 0;
 };
 
 inline IDebugCounterCalls* counterCalls(IDebugCounter* counter)
@@ -103,6 +107,16 @@ public:
     virtual void slot5() = 0;
     virtual void slot6() = 0;
     virtual void setRange(float min, float max) = 0;
+    virtual void slot8() = 0;
+    virtual void slot9() = 0;
+    virtual void slot10() = 0;
+    virtual void slot11() = 0;
+    virtual void slot12() = 0;
+    virtual void slot13() = 0;
+    virtual void slot14() = 0;
+    virtual void slot15() = 0;
+    virtual void slot16() = 0;
+    virtual void setColor(int r, int g, int b) = 0;
 };
 
 }  
@@ -147,7 +161,7 @@ DebugCounterManager::DebugCounterManager()
 
  
 DebugCounterManager::~DebugCounterManager()
-/* RECON: unverified 33:18801 33:28596 33:60879 */ {
+{
      
     eventManager->unregisterEvent(ECCore, 5);
     eventManager->unregisterEventHandler(ECCore, this);
@@ -180,12 +194,11 @@ IDebugCounter* DebugCounterManager::add(IDebugCounter* counter)
 
     for (int i = 0; i < n; ++i)
     {
-        IDebugCounter* existing = m_counterVec[i];
-        if (existing)
+        if (m_counterVec[i])
         {
              
-            const char* existingName = vslot<VFn_name>(existing, 0x00)(existing);
-            const char* addedName    = vslot<VFn_name>(counter,  0x00)(counter);
+            const char* existingName = counterCalls(m_counterVec[i])->getName();
+            const char* addedName    = counterCalls(counter)->getName();
 
             if (compareIgnoreCase(addedName, existingName) == 0)
             {
@@ -217,10 +230,9 @@ bool DebugCounterManager::remove(const char* name)
 
     for (int i = 0; i < n; ++i)
     {
-        IDebugCounter* c = m_counterVec[i];
-        if (c)
+        if (m_counterVec[i])
         {
-            const char* counterName = vslot<VFn_name>(c, 0x00)(c);
+            const char* counterName = counterCalls(m_counterVec[i])->getName();
             if (compareIgnoreCase(name, counterName))           
             {
                 ::operator delete(m_counterVec[i]);
@@ -338,15 +350,15 @@ void DebugCounterManager::draw()
  
  
 void DebugCounterManager::setColor(const Vec3& color)
-/* RECON: different 33:60740 */ {
-    m_color = (static_cast<int>(color.x) << 16)
-            + (static_cast<int>(color.y) << 8)
-            +  static_cast<int>(color.z);
+{
+    m_color = (static_cast<unsigned int>(color.x) << 16)
+            + (static_cast<unsigned int>(color.y) << 8)
+            +  static_cast<unsigned int>(color.z);
 
     if (m_graph)
     {
         const int c = m_color - 0x1000000;
-        vslot<VFn_rgb>(m_graph, 0x44)(m_graph, c, c, c);
+        static_cast<IDebugGraph*>(m_graph)->setColor(c, c, c);
     }
 }
 
@@ -481,7 +493,7 @@ IDebugCounter* DebugCounterManager::getCounterByName(const char* name)
  
  
 float DebugCounterManager::getValueFromFunction()
-/* RECON: different 33:33427 */ {
+{
     IDebugCounter* counter = getCounterByName(m_graphCounterName.c_str());
     if (!counter)
         return 0.0f;
@@ -489,22 +501,26 @@ float DebugCounterManager::getValueFromFunction()
     if (compareIgnoreCase(m_graphFunction.c_str(), "magnitude"))      
     {
         float sumOfSquares = 0.0f;
-        const int count = vslot<VFn_count>(counter, 0x18)(counter);
+        const int count = counterCalls(counter)->getCount();
         for (int i = 0; i < count; ++i)
         {
-            const float v = vslot<VFn_sample>(counter, 0x14)(counter, i);
+            const float v = counterCalls(counter)->getValue(i);
             sumOfSquares = v * v + sumOfSquares;
         }
          
-        return static_cast<float>(sqrt(static_cast<double>(sumOfSquares)));
+        return sqrtf(sumOfSquares);
     }
 
      
      
+    float value = 0.0f;
     const char c = *m_graphFunction.c_str();
-    if (static_cast<unsigned int>(c - '0') <= 9u)
-        return vslot<VFn_sample>(counter, 0x14)(counter, c - '0');
-    return 0.0f;
+    if (c >= '0' && c <= '9')
+    {
+        const int index = c - '0';
+        value += counterCalls(counter)->getValue(index);
+    }
+    return value;
 }
 
  

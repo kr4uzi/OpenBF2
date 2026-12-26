@@ -275,13 +275,5 @@ void WheelEffectBundle::setRotationMatrixPtr(const Mat4* matrix)
 }
 } } }
 static int stub_end(int*) /* RECON: stub 33:2006 */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; a[3] = 0; a[4] = 0; a[5] = 0; a[6] = 0; a[7] = 0; stub_end(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_end(a); } return x+y+z; }
-/* RECON: missing 33:17857 _ZThn8_N4dice3hfe5world25WheelEffectBundleTemplate10makeScriptEPNS0_2io7IStreamE */
-/* RECON: missing 33:30941 _ZThn356_N4dice3hfe5world25WheelEffectBundleTemplateD0Ev */
-/* RECON: missing 33:35718 _ZThn356_N4dice3hfe5world25WheelEffectBundleTemplateD1Ev */
-/* RECON: missing 33:40790 dice::hfe::world::WheelEffectBundleTemplate::getEmitDirectionZFromSpeedDof */
-/* RECON: missing 33:42098 _ZThn356_N4dice3hfe5world25WheelEffectBundleTemplate10makeScriptEPNS0_2io7IStreamE */
-/* RECON: missing 33:43957 dice::hfe::world::WheelEffectBundleTemplate::~WheelEffectBundleTemplate */
-/* RECON: missing 33:46597 dice::hfe::world::WheelEffectBundleTemplate::queryImplementation */
-/* RECON: missing 33:46864 dice::hfe::world::WheelEffectBundleTemplate::getClassID */
-/* RECON: missing 33:59976 dice::hfe::world::WheelEffectBundleTemplate::~WheelEffectBundleTemplate */
-/* RECON: missing 33:63561 dice::hfe::world::WheelEffectBundleTemplate::setEmitDirectionZFromSpeedDof */
+
+/* RECON: second source of this file record */ #include "Game/Objects/Fx/WheelEffectBundleTemplate.cpp"

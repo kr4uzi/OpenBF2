@@ -15,6 +15,94 @@
     {
       "new": "        unsigned short ghostId = stored->m_ghostId;\n        m_ghostIdPool.push_back(ghostId);\n",
       "old": "        m_ghostIdPool.push_back(stored->m_ghostId);       \n"
+    },
+    {
+      "new": "    for (std::vector<GhostObject*>::iterator it = m_activeGhostVec.begin();\n         it != m_activeGhostVec.end(); it++)\n    {\n        GhostObject* const ghost = *it;\n\n        if (!ghost->m_isStaticGhost)                      \n",
+      "old": "    for (std::vector<GhostObject*>::iterator it = m_activeGhostVec.begin();\n         it != m_activeGhostVec.end(); ++it)\n    {\n        GhostObject* const ghost = *it;\n\n        if (!ghost->m_isStaticGhost)                      \n"
+    },
+    {
+      "new": "static inline world::IPlayerControlObject* findPlayerControlObject(world::IObject* object)\n{\n    for (; object; object = object->getParent())\n    {\n        world::IPlayerControlObject* pco = static_cast<world::IPlayerControlObject*>(\n            object->queryInterface(world::IID_IPlayerControlObject));\n        if (pco)\n            return pco;\n    }\n    return 0;\n}\n\nbool GhostManager::updatePlayerControlObject(world::IPlayer* player, int frameCount)\n{\n",
+      "old": "bool GhostManager::updatePlayerControlObject(world::IPlayer* player, int frameCount)\n{\n"
+    },
+    {
+      "new": "    m_controlObjectNetworkableId =\n        player->getVehicle()->getNetworkable()->m_networkableId;           \n    m_parachuteSoldierNetId = 0;                          \n    const bool controlObjectChanged =\n",
+      "old": "    m_parachuteSoldierNetId = 0;                          \n    m_controlObjectNetworkableId =\n        player->getVehicle()->getNetworkable()->m_networkableId;           \n    const bool controlObjectChanged =\n"
+    },
+    {
+      "new": "    if (findPlayerControlObject(player->getVehicle()))\n    {\n",
+      "old": "    world::IPlayerControlObject* pco = 0;\n    for (world::IObject* o = player->getVehicle(); o; o = o->getParent())\n    {\n        pco = static_cast<world::IPlayerControlObject*>(\n                  o->queryInterface(world::IID_IPlayerControlObject));\n        if (pco)\n            break;\n    }\n\n    if (pco)\n    {\n"
+    },
+    {
+      "new": "bool io::NetworkManager::setNetUpdate(io::BitStream& stream, io::NetworkableDescriptor* descriptor,\n                                      float timeMs, bool ghostActive, int precision)\n{\n    if (!descriptor)\n        return false;\n\n    typedef std::vector<UniqueNetProperty>::iterator PropIter;\n    for (PropIter it = descriptor->properties.begin();\n         it != descriptor->properties.end(); ++it)\n    {\n        io::BSPosition mark;\n        if (stream.m_readWriteSwitch == 1)\n            mark.set(stream.m_readBitPos, 1);\n        else\n            mark.set(stream.m_bitPos, stream.m_readWriteSwitch);\n",
+      "old": "bool io::NetworkManager::setNetUpdate(io::BitStream& stream, io::NetworkableDescriptor* descriptor,\n                                      float timeMs, bool ghostActive, int precision)\n{\n    if (!descriptor)\n        return false;\n\n    typedef std::vector<UniqueNetProperty>::iterator PropIter;\n    for (PropIter it = descriptor->properties.begin();\n         it != descriptor->properties.end(); ++it)\n    {\n        io::BSPosition mark;\n        if (stream.m_readWriteSwitch == 1)\n        {\n            mark.m_readWriteSwitch = 1;\n            mark.m_position        = stream.m_readBitPos;\n        }\n        else\n        {\n            mark.m_readWriteSwitch = stream.m_readWriteSwitch;\n            mark.m_position        = stream.m_bitPos;\n        }\n"
+    },
+    {
+      "new": "    std::vector<GhostObject*>::iterator it = m_activeGhostVec.begin();\n    while (it != m_activeGhostVec.end())\n    {\n        GhostObject* const ghost = *it;\n\n        if (!ghost->m_isStaticGhost)                      \n        {\n            ghost->m_ghostableState = 3;                  \n            ghost->m_priority = 10000.0f;                 \n            ++it;\n            continue;\n        }\n\n        ghost->m_priority = 255.0f;                   \n\n        if (full)\n        {\n             \n            int* const mask = ghost->m_stateMask;\n            mask[0] = -1;\n            mask[1] = -1;\n            mask[2] = -1;\n            mask[3] = -1;\n            mask[4] = -1;\n            mask[5] = -1;\n            mask[6] = -1;\n            mask[7] = -1;\n            mask[8] = -1;\n            mask[9] = -1;\n            mask[10] = -1;\n            mask[11] = -1;\n        }\n        ++it;\n    }\n}\n",
+      "old": "    for (std::vector<GhostObject*>::iterator it = m_activeGhostVec.begin();\n         it != m_activeGhostVec.end(); it++)\n    {\n        GhostObject* const ghost = *it;\n\n        if (!ghost->m_isStaticGhost)                      \n        {\n            ghost->m_ghostableState = 3;                  \n            ghost->m_priority = 10000.0f;                 \n        }\n        else\n        {\n            ghost->m_priority = 255.0f;                   \n\n            if (full)\n            {\n                 \n                int* const mask = ghost->m_stateMask;\n                mask[0] = -1;\n                mask[1] = -1;\n                mask[2] = -1;\n                mask[3] = -1;\n                mask[4] = -1;\n                mask[5] = -1;\n                mask[6] = -1;\n                mask[7] = -1;\n                mask[8] = -1;\n                mask[9] = -1;\n                mask[10] = -1;\n                mask[11] = -1;\n            }\n        }\n    }\n}\n"
+    },
+    {
+      "new": "    while (m_resendQueue.size() > 0)\n        m_resendQueue.pop_front();\n\n    m_ghostPrioHeap.resize(m_resendQueue.size());\n",
+      "old": "    while (!m_resendQueue.empty())                        \n        m_resendQueue.pop_front();\n\n    m_ghostPrioHeap.resize(0);                            \n"
+    },
+    {
+      "new": "    world::IPlayerControlObject* pco = findPlayerControlObject(object);\n    if (!pco || !pco->getOwnCameras()->empty())\n        return 0;\n\n    if (pco->isChildSoldierActive())\n        return pco->getOccupingObject();\n    return 0;\n",
+      "old": "    world::IPlayerControlObject* pco = 0;\n    for (world::IObject* o = object; o; o = o->getParent())\n    {\n        pco = static_cast<world::IPlayerControlObject*>(\n                  o->queryInterface(world::IID_IPlayerControlObject));\n        if (pco)\n            break;\n    }\n\n    if (pco\n        && pco->getOwnCameras()->empty()                  \n        && pco->isChildSoldierActive())                   \n    {\n        return pco->getOccupingObject();                  \n    }\n    return 0;\n"
+    },
+    {
+      "new": "        if (stream.m_readWriteSwitch == 1)\n            mark.set(stream.m_readBitPos, 1);\n        else\n            mark.set(stream.m_bitPos, stream.m_readWriteSwitch);\n\n        for (std::vector<INetworkable*>::iterator n = it->networkables.begin();\n             n != it->networkables.end(); ++n)\n        {\n            stream.setPosition(mark);                     \n            (*n)->setNetUpdate(stream, timeMs, ghostActive, &baseLine, precision);    \n",
+      "old": "        if (stream.m_readWriteSwitch == 1)\n        {\n            mark.m_readWriteSwitch = 1;\n            mark.m_position        = stream.m_readBitPos;\n        }\n        else\n        {\n            mark.m_readWriteSwitch = stream.m_readWriteSwitch;\n            mark.m_position        = stream.m_bitPos;\n        }\n\n        for (std::vector<INetworkable*>::iterator n = it->networkables.begin();\n             n != it->networkables.end(); ++n)\n        {\n            stream.setPosition(mark);                     \n            (*n)->setNetUpdate(stream, timeMs, ghostActive, &baseLine, precision);    \n"
+    },
+    {
+      "new": "        std::vector<GhostSaveBufferEntry>* const buffer = new std::vector<GhostSaveBufferEntry>(entries);\n        buffer->resize(0);                                \n",
+      "old": "        std::vector<GhostSaveBufferEntry>* const buffer = new std::vector<GhostSaveBufferEntry>();\n        buffer->resize(entries);                          \n        buffer->resize(0);                                \n"
+    },
+    {
+      "new": "        std::string className(\"(unknown)\");\n        char buf[256];\n        (void)buf;\n        if (templ)\n",
+      "old": "        std::string className(\"(unknown)\");\n        if (templ)\n"
+    },
+    {
+      "new": "    world::IPlayerControlObject* pco = findPlayerControlObject(object);\n    if (pco && pco->getOwnCameras()->empty() && pco->isChildSoldierActive())\n        return pco->getOccupingObject();\n    return 0;\n",
+      "old": "    world::IPlayerControlObject* pco = findPlayerControlObject(object);\n    if (!pco || !pco->getOwnCameras()->empty())\n        return 0;\n\n    if (pco->isChildSoldierActive())\n        return pco->getOccupingObject();\n    return 0;\n"
+    },
+    {
+      "new": "    switch (static_cast<int>(op))\n    {\n    case 3:\n        m_opaque[0] &= other.m_opaque[0];\n        m_opaque[1] &= other.m_opaque[1];\n        m_opaque[2] &= other.m_opaque[2];\n        m_opaque[3] &= other.m_opaque[3];\n        m_opaque[4] &= other.m_opaque[4];\n        m_opaque[5] &= other.m_opaque[5];\n        m_opaque[6] &= other.m_opaque[6];\n        m_opaque[7] &= other.m_opaque[7];\n        m_opaque[8] &= other.m_opaque[8];\n        m_opaque[9] &= other.m_opaque[9];\n        m_opaque[10] &= other.m_opaque[10];\n        m_opaque[11] &= other.m_opaque[11];\n        break;\n    case 2:\n        m_opaque[0] &= ~other.m_opaque[0];\n        m_opaque[1] &= ~other.m_opaque[1];\n        m_opaque[2] &= ~other.m_opaque[2];\n        m_opaque[3] &= ~other.m_opaque[3];\n        m_opaque[4] &= ~other.m_opaque[4];\n        m_opaque[5] &= ~other.m_opaque[5];\n        m_opaque[6] &= ~other.m_opaque[6];\n        m_opaque[7] &= ~other.m_opaque[7];\n        m_opaque[8] &= ~other.m_opaque[8];\n        m_opaque[9] &= ~other.m_opaque[9];\n        m_opaque[10] &= ~other.m_opaque[10];\n        m_opaque[11] &= ~other.m_opaque[11];\n        break;\n    case 0:\n        m_opaque[0] = other.m_opaque[0];\n        m_opaque[1] = other.m_opaque[1];\n        m_opaque[2] = other.m_opaque[2];\n        m_opaque[3] = other.m_opaque[3];\n        m_opaque[4] = other.m_opaque[4];\n        m_opaque[5] = other.m_opaque[5];\n        m_opaque[6] = other.m_opaque[6];\n        m_opaque[7] = other.m_opaque[7];\n        m_opaque[8] = other.m_opaque[8];\n        m_opaque[9] = other.m_opaque[9];\n        m_opaque[10] = other.m_opaque[10];\n        m_opaque[11] = other.m_opaque[11];\n        break;\n    case 1:\n        m_opaque[0] |= other.m_opaque[0];\n        m_opaque[1] |= other.m_opaque[1];\n        m_opaque[2] |= other.m_opaque[2];\n        m_opaque[3] |= other.m_opaque[3];\n        m_opaque[4] |= other.m_opaque[4];\n        m_opaque[5] |= other.m_opaque[5];\n        m_opaque[6] |= other.m_opaque[6];\n        m_opaque[7] |= other.m_opaque[7];\n        m_opaque[8] |= other.m_opaque[8];\n        m_opaque[9] |= other.m_opaque[9];\n        m_opaque[10] |= other.m_opaque[10];\n        m_opaque[11] |= other.m_opaque[11];\n        break;\n    }\n}\n",
+      "old": "    const int operation = static_cast<int>(op);\n\n    if (operation == 1)                                   \n    {\n        for (int i = 0; i < 12; ++i)\n            m_opaque[i] |= other.m_opaque[i];\n        return;\n    }\n\n    if (operation > 1)\n    {\n        if (operation == 2)                               \n        {\n            for (int i = 0; i < 12; ++i)\n                m_opaque[i] &= ~other.m_opaque[i];\n            return;\n        }\n        if (operation != 3)                               \n            return;\n        for (int i = 0; i < 12; ++i)                      \n            m_opaque[i] &= other.m_opaque[i];\n        return;\n    }\n\n    if (operation == 0)                                   \n    {\n        for (int i = 0; i < 12; ++i)\n            m_opaque[i] = other.m_opaque[i];\n    }\n}\n"
+    },
+    {
+      "new": "    PrioInfo empty;\n    m_ghostPrioVec.resize(0, empty);\n\n    updateActiveGhostVec();\n\n    for (std::vector<GhostObject*>::iterator it = m_activeGhostVec.begin();\n         it != m_activeGhostVec.end(); ++it)\n    {\n        GhostObject* const ghost = *it;\n        if (!ghost->m_isStaticGhost && ghost->m_ghostableState == 1)\n        {\n",
+      "old": "    m_ghostPrioVec.resize(0);                             \n\n    updateActiveGhostVec();\n\n    for (std::vector<GhostObject*>::iterator it = m_activeGhostVec.begin();\n         it != m_activeGhostVec.end(); ++it)\n    {\n        GhostObject* const ghost = *it;\n        if (ghost->m_isStaticGhost || ghost->m_ghostableState != 1)\n            continue;                                     \n"
+    },
+    {
+      "new": "        m_ghostPrioVec.push_back(info);\n        std::push_heap(m_ghostPrioVec.begin(), m_ghostPrioVec.end(), GhostPrioLessComp());\n        }\n    }\n",
+      "old": "        m_ghostPrioVec.push_back(info);\n        std::push_heap(m_ghostPrioVec.begin(), m_ghostPrioVec.end(), GhostPrioLessComp());\n    }\n"
+    },
+    {
+      "new": "        if (!force && 0.0f < ghost->m_accumulatedPriority)\n",
+      "old": "        if (!force && ghost->m_accumulatedPriority > 0.0f)\n"
+    },
+    {
+      "new": "        int ghostId = stored->m_ghostId;\n        m_ghostIdPool.push_back(ghostId);\n        removeGhostObjectFromHash(stored->m_networkableId);   \n        m_ghostObjects[stored->m_ghostId] = 0;            \n        m_updateActiveGhostVec = true;                    \n",
+      "old": "        unsigned short ghostId = stored->m_ghostId;\n        m_ghostIdPool.push_back(ghostId);\n        removeGhostObjectFromHash(stored->m_networkableId);   \n        m_updateActiveGhostVec = true;                    \n        m_ghostObjects[stored->m_ghostId] = 0;            \n"
+    },
+    {
+      "new": "        if (!force && !(ghost->m_accumulatedPriority <= 0.0f))\n            continue;\n",
+      "old": "        if (!force && 0.0f < ghost->m_accumulatedPriority)\n            continue;\n"
+    },
+    {
+      "new": "    m_timeSeconds = static_cast<double>(tickCount) / 30.0;    \n    m_tickCount   = tickCount;                            \n\n    updateActiveGhostVec();\n\n    std::vector<GhostObject*>& heap = m_ghostPrioHeap;\n",
+      "old": "    m_tickCount   = tickCount;                            \n    m_timeSeconds = static_cast<double>(tickCount) / 30.0;    \n\n    updateActiveGhostVec();\n"
+    },
+    {
+      "new": "        if ((ghost->m_ghostableState != 1 || ghost->hasStateChanges())\n            && ghost->m_ghostablePending)\n        {\n            ghost->m_accumulatedPriority += ghost->m_priority;    \n            heap.push_back(ghost);\n            std::push_heap(heap.begin(), heap.end(), GhostLessComp());\n        }\n",
+      "old": "        const int* const m = ghost->m_stateMask;\n        const bool hasSomethingToSay =\n            ghost->m_ghostableState != 1                  \n            || (m[0] | m[1] | m[2] | m[3] | m[4] | m[5]\n              | m[6] | m[7] | m[8] | m[9] | m[10] | m[11]) != 0;\n\n        if (hasSomethingToSay && ghost->m_ghostablePending)    \n        {\n            ghost->m_accumulatedPriority += ghost->m_priority;    \n            m_ghostPrioHeap.push_back(ghost);\n            std::push_heap(m_ghostPrioHeap.begin(), m_ghostPrioHeap.end(), GhostLessComp());\n        }\n"
+    },
+    {
+      "new": "        GhostObject* const ghost = m_activeGhostVec[i];\n\n        if (ghost->m_ghostableState == 3 && (force || ghost->m_accumulatedPriority <= 0.0f))\n        {\n            GhostObject* const stored = m_ghostObjects[ghost->m_ghostId];\n            if (stored)\n            {\n                int ghostId = stored->m_ghostId;\n                m_ghostIdPool.push_back(ghostId);\n                removeGhostObjectFromHash(stored->m_networkableId);\n                m_ghostObjects[stored->m_ghostId] = 0;\n                m_updateActiveGhostVec = true;\n                delete stored;\n            }\n        }\n    }\n",
+      "old": "        GhostObject* const ghost = m_activeGhostVec[i];\n\n        if (ghost->m_ghostableState != 3)                 \n            continue;\n        if (!force && !(ghost->m_accumulatedPriority <= 0.0f))\n            continue;\n\n         \n        GhostObject* const stored = m_ghostObjects[ghost->m_ghostId];\n        if (!stored)\n            continue;\n\n        int ghostId = stored->m_ghostId;\n        m_ghostIdPool.push_back(ghostId);\n        removeGhostObjectFromHash(stored->m_networkableId);   \n        m_ghostObjects[stored->m_ghostId] = 0;            \n        m_updateActiveGhostVec = true;                    \n        delete stored;                                    \n    }\n"
+    },
+    {
+      "new": "    std::vector<GhostObject*>& heap = m_ghostPrioHeap;\n    heap.resize(0);\n\n    m_timeSeconds = static_cast<double>(tickCount) / 30.0;    \n    m_tickCount   = tickCount;                            \n\n    updateActiveGhostVec();\n",
+      "old": "    m_ghostPrioHeap.resize(0);                            \n\n    m_timeSeconds = static_cast<double>(tickCount) / 30.0;    \n    m_tickCount   = tickCount;                            \n\n    updateActiveGhostVec();\n\n    std::vector<GhostObject*>& heap = m_ghostPrioHeap;\n"
     }
   ],
   "version": 1

@@ -72,10 +72,13 @@ void InteractiveConsole::autoCompletion()
     int count = 0, position = 0;
     do
     {
-        while (token.c_str()[position] != '\0' && token.c_str()[position] != '.')
-            parts[count].append(1, token[position++]);
+        while (token[position] != '\0' && token[position] != '.')
+        {
+            parts[count] += token[position];
+            ++position;
+        }
         ++count;
-        if (token.c_str()[position] == '\0') break;
+        if (token[position] == '\0') break;
         if (count != 1) prefix.append(1, '.');
         ++position;
         prefix.append(parts[count - 1]);
@@ -97,10 +100,11 @@ void InteractiveConsole::autoCompletion()
         const int common = m_console->autoComplete(parts[1].c_str(), parts[0].c_str(), candidates);
         if (common > 0)
         {
+            char buffer[256];
             const int length = static_cast<int>(parts[0].size());
-            std::sprintf(m_currentLineBuffer, "%s.", parts[0].c_str());
-            std::strncpy(m_currentLineBuffer + length + 1, candidates.front().c_str(), common);
-            m_currentLineBuffer[common + length + 1] = '\0';
+            std::strncpy(buffer, candidates.front().c_str(), common);
+            buffer[common] = '\0';
+            std::sprintf(m_currentLineBuffer, "%s.%s", parts[0].c_str(), buffer);
             m_currentLineLength = length + 1 + common;
         }
     }

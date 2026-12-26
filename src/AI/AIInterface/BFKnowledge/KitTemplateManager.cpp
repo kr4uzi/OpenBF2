@@ -32,7 +32,7 @@ IKitTemplateManager::IKitTemplateManager()
 }
 
 IKitTemplateManager::~IKitTemplateManager()
-/* RECON: unverified 33:20709 33:34881 33:41085 */ {
+{
     if (CommonSingletonServer::m_iKitTemplateManager == this)
     {
          

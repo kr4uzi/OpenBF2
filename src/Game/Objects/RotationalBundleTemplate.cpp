@@ -146,26 +146,37 @@ IObject* RotationalBundleTemplate::createObject() const { return new RotationalB
 
  
  
+namespace {
+inline bool isSameVector(const Vec3& a, const Vec3& b)
+/* RECON: unverified */ {
+    return std::fabs(a.x - b.x) <= 1.1920929e-7f && std::fabs(a.y - b.y) <= 1.1920929e-7f && std::fabs(a.z - b.z) <= 1.1920929e-7f;
+}
+inline bool isDifferentVector(const Vec3& a, const Vec3& b)
+/* RECON: unverified */ {
+    return !isSameVector(a, b);
+}
+}
+
 bool RotationalBundleTemplate::makeScript(io::IStream* stream)
 /* RECON: different 33:63414 */ {
     if (!BundleTemplate::makeScript(stream)) return false;
     std::ostringstream out;
     const float epsilon = 1.1920929e-7f;
-    if (!(std::fabs(m_minRotation.x) <= epsilon && std::fabs(m_minRotation.y) <= epsilon && std::fabs(m_minRotation.z) <= epsilon))
+    if (isDifferentVector(m_minRotation, Vec3(0.0f, 0.0f, 0.0f)))
         out << "ObjectTemplate.setMinRotation " << m_minRotation.x << '/' << m_minRotation.y << '/' << m_minRotation.z << std::endl;
-    if (!(std::fabs(m_maxRotation.x) <= epsilon && std::fabs(m_maxRotation.y) <= epsilon && std::fabs(m_maxRotation.z) <= epsilon))
+    if (isDifferentVector(m_maxRotation, Vec3(0.0f, 0.0f, 0.0f)))
         out << "ObjectTemplate.setMaxRotation " << m_maxRotation.x << '/' << m_maxRotation.y << '/' << m_maxRotation.z << std::endl;
-    if (!(std::fabs(m_pivotPosition.x) <= epsilon && std::fabs(m_pivotPosition.y) <= epsilon && std::fabs(m_pivotPosition.z) <= epsilon))
+    if (isDifferentVector(m_pivotPosition, Vec3(0.0f, 0.0f, 0.0f)))
         out << "ObjectTemplate.setPivotPosition " << m_pivotPosition.x << '/' << m_pivotPosition.y << '/' << m_pivotPosition.z << std::endl;
-    if (!(std::fabs(m_maxSpeed.x) <= epsilon && std::fabs(m_maxSpeed.y) <= epsilon && std::fabs(m_maxSpeed.z) <= epsilon))
+    if (isDifferentVector(m_maxSpeed, Vec3(0.0f, 0.0f, 0.0f)))
         out << "ObjectTemplate.setMaxSpeed " << m_maxSpeed.x << '/' << m_maxSpeed.y << '/' << m_maxSpeed.z << std::endl;
-    if (!(std::fabs(m_maxResetSpeed.x) <= epsilon && std::fabs(m_maxResetSpeed.y) <= epsilon && std::fabs(m_maxResetSpeed.z) <= epsilon))
+    if (isDifferentVector(m_maxResetSpeed, Vec3(0.0f, 0.0f, 0.0f)))
         out << "ObjectTemplate.setMaxResetSpeed " << m_maxResetSpeed.x << '/' << m_maxResetSpeed.y << '/' << m_maxResetSpeed.z << std::endl;
-    if (!(std::fabs(m_acceleration.x) <= epsilon && std::fabs(m_acceleration.y) <= epsilon && std::fabs(m_acceleration.z) <= epsilon))
+    if (isDifferentVector(m_acceleration, Vec3(0.0f, 0.0f, 0.0f)))
         out << "ObjectTemplate.setAcceleration " << m_acceleration.x << '/' << m_acceleration.y << '/' << m_acceleration.z << std::endl;
-    if (!(std::fabs(m_deAcceleration.x) <= epsilon && std::fabs(m_deAcceleration.y) <= epsilon && std::fabs(m_deAcceleration.z) <= epsilon))
+    if (isDifferentVector(m_deAcceleration, Vec3(0.0f, 0.0f, 0.0f)))
         out << "ObjectTemplate.setDeAcceleration " << m_deAcceleration.x << '/' << m_deAcceleration.y << '/' << m_deAcceleration.z << std::endl;
-    if (!(std::fabs(m_continousRotationSpeed.x) <= epsilon && std::fabs(m_continousRotationSpeed.y) <= epsilon && std::fabs(m_continousRotationSpeed.z) <= epsilon))
+    if (isDifferentVector(m_continousRotationSpeed, Vec3(0.0f, 0.0f, 0.0f)))
         out << "ObjectTemplate.setContinousRotationSpeed " << m_continousRotationSpeed.x << '/' << m_continousRotationSpeed.y << '/' << m_continousRotationSpeed.z << std::endl;
     if (m_inputToYaw != io::PINone) out << "ObjectTemplate.setInputToYaw " << m_inputToYaw << std::endl;
     if (m_inputToPitch != io::PINone) out << "ObjectTemplate.setInputToPitch " << m_inputToPitch << std::endl;
@@ -175,35 +186,20 @@ bool RotationalBundleTemplate::makeScript(io::IStream* stream)
     if (m_useDeAcceleration) out << "ObjectTemplate.setUseDeAcceleration " << m_useDeAcceleration << std::endl;
     if (m_automaticYawStabilization) out << "ObjectTemplate.automaticYawStabilization " << m_automaticYawStabilization << std::endl;
     if (m_automaticPitchStabilization) out << "ObjectTemplate.automaticPitchStabilization " << m_automaticPitchStabilization << std::endl;
-#if DEDICATED && !defined(_MSC_VER)
-    if (rotation_serialization_arithmetic::scalar(m_lesserYawAtSpeed))
-#else
     if (std::fabs(m_lesserYawAtSpeed) > epsilon)
-#endif
         out << "ObjectTemplate.setLesserYawAtSpeed " << m_lesserYawAtSpeed << std::endl;
     if (m_rememberExcessInput) out << "ObjectTemplate.rememberExcessInput " << m_rememberExcessInput << std::endl;
     if (m_startAutoRotateOnEnter) out << "ObjectTemplate.startAutoRotateOnEnter 1" << std::endl;
-#if DEDICATED && !defined(_MSC_VER)
-    if (rotation_serialization_arithmetic::pair(m_regulateYaw.x,m_regulateYaw.y))
-#else
-    if (std::fabs(static_cast<double>(m_regulateYaw.y)) + std::fabs(static_cast<double>(m_regulateYaw.x)) > epsilon)
-#endif
+    if (std::fabs(m_regulateYaw.x) + std::fabs(m_regulateYaw.y) > epsilon)
         out << "ObjectTemplate.regulateYaw " << m_regulateYaw.x << '/' << m_regulateYaw.y << std::endl;
-#if DEDICATED && !defined(_MSC_VER)
-    if (rotation_serialization_arithmetic::pair(m_regulatePitch.x,m_regulatePitch.y))
-#else
-    if (std::fabs(static_cast<double>(m_regulatePitch.y)) + std::fabs(static_cast<double>(m_regulatePitch.x)) > epsilon)
-#endif
+    if (std::fabs(m_regulatePitch.x) + std::fabs(m_regulatePitch.y) > epsilon)
         out << "ObjectTemplate.regulatePitch " << m_regulatePitch.x << '/' << m_regulatePitch.y << std::endl;
-#if DEDICATED && !defined(_MSC_VER)
-    if (rotation_serialization_arithmetic::pair(m_regulateRoll.x,m_regulateRoll.y))
-#else
-    if (std::fabs(static_cast<double>(m_regulateRoll.y)) + std::fabs(static_cast<double>(m_regulateRoll.x)) > epsilon)
-#endif
+    if (std::fabs(m_regulateRoll.x) + std::fabs(m_regulateRoll.y) > epsilon)
         out << "ObjectTemplate.regulateRoll " << m_regulateRoll.x << '/' << m_regulateRoll.y << std::endl;
     if (m_restoreRotationOnExit) out << "ObjectTemplate.restoreRotationOnExit " << m_restoreRotationOnExit << std::endl;
     const std::string text = out.str();
-    return stream->write(text.c_str(), static_cast<unsigned int>(text.size())) == text.size();
+    stream->write(text.c_str(), text.length());
+    return true;
 }
 
  

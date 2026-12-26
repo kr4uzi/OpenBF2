@@ -1,0 +1,21 @@
+{
+  "edits": [
+    {
+      "new": "typedef double VectorAngleScalar;\n",
+      "old": "typedef float VectorAngleScalar;\n"
+    },
+    {
+      "new": "    AwVector(double xx, double yy, double zz) : x(xx), y(yy), z(zz) {}\n    AwVector(const AwVector& other) : x(other.x), y(other.y), z(other.z) {}\n",
+      "old": "    AwVector(double xx, double yy, double zz) : x(xx), y(yy), z(zz) {}\n"
+    },
+    {
+      "new": "    AwVector(const AwVector& other) : x(other.x), y(other.y), z(other.z) {}\n\n    AwVector& operator=(const AwVector& other)\n    {\n        x = other.x;\n        y = other.y;\n        z = other.z;\n        return *this;\n    }\n",
+      "old": "    AwVector(const AwVector& other) : x(other.x), y(other.y), z(other.z) {}\n"
+    },
+    {
+      "new": "    AwVector& normalize();\n    AwVector normal() const { return AwVector(*this).normalize(); }\n",
+      "old": "    AwVector& normalize();\n"
+    }
+  ],
+  "version": 1
+}

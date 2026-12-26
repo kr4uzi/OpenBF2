@@ -1,6 +1,6 @@
 /* RECON: partial 33:2007 */ #line 1 "Game/Objects/GameLogicComp/AbilityGLComp.cpp"
  
-
+#include <iostream>
 #include "AbilityGLComp.h"
 
 #include "../AbilityGLCompTemplate.h"
@@ -34,9 +34,8 @@ int  AbilityGLComp::getRef()  { return m_refCount; }
 int AbilityGLComp::release()
 /* RECON: different 33:15014 */ {
     const int remaining = m_refCount - 1;
-    const bool last = (m_refCount == 1);
     m_refCount = remaining;
-    if (last && this)
+    if (remaining == 0 && this)
         delete this;
     return remaining;
 }
@@ -45,9 +44,8 @@ int AbilityGLComp::release()
  
 void* AbilityGLComp::queryInterface(unsigned int iid) const
 /* RECON: different 33:24200 */ {
-    if (iid == IID_IBase || iid == IID_IObjectComponent || iid == IID_IAbilityGLComp)
-        return const_cast<AbilityGLComp*>(this);
-    return 0;
+    return (iid == IID_IBase || iid == IID_IObjectComponent || iid == IID_IAbilityGLComp)
+        ? const_cast<AbilityGLComp*>(this) : 0;
 }
 
 unsigned int AbilityGLComp::getInterfaceID() const  { return IID_IAbilityGLComp; }

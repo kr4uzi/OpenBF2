@@ -2,6 +2,7 @@
  
 #pragma once
 #include "../../Platform/X87Compat.h"
+#include "../../Math/Vec3.h"
 #if DEDICATED && !defined(_MSC_VER)
 namespace dice { namespace hfe { namespace world { namespace template_arithmetic {
 
@@ -20,6 +21,14 @@ inline bool differs(float x,float y,float z,float reference)
     return !(((epsilon)>=(fabsf((((float)((((x))-(r)))))))) &&
              ((epsilon)>=(fabsf((((y))-(r))))) &&
              ((epsilon)>=(fabsf((((z))-(r))))));
+}
+ 
+inline bool differs(const Vec3& value,const Vec3& reference)
+/* RECON: unverified */ {
+    const float epsilon=0.00000011920929f;
+    return !(epsilon>=fabsf((float)(value.x-reference.x)) &&
+             epsilon>=fabsf(value.y-reference.y) &&
+             epsilon>=fabsf(value.z-reference.z));
 }
  
 inline bool nonzeroOffset(float x,float y,float z)

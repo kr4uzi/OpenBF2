@@ -16,10 +16,6 @@ namespace dice {
 namespace hfe {
 namespace world {
 
-IWeaponAnimationComp::~IWeaponAnimationComp()
-/* RECON: unverified */ {
-}
-
 AnimationComp::AnimationComp(AnimationCompTemplate* objectTemplate)
     : m_activeAnimationSystem(0)
     , m_animationTemplate(objectTemplate)
@@ -29,54 +25,11 @@ AnimationComp::AnimationComp(AnimationCompTemplate* objectTemplate)
     WeaponComp::m_refCount = 1;
 }
 
- 
 AnimationComp::~AnimationComp()
 /* RECON: different 33:30700 33:40707 33:56974 */ {
 }
 
-unsigned int AnimationComp::getInterfaceID() const { return IID_IWeaponAnimationComp; }
-void AnimationComp::initComponent(WeaponInitEvent&) {}
-bool AnimationComp::preUpdate() { return false; }
-void AnimationComp::updateComponent(float, unsigned int) {}
-bool AnimationComp::isSelectable() const { return true; }
-void AnimationComp::fireStop(bool) {}
-bool AnimationComp::requestFire(bool, bool) { return true; }
-void AnimationComp::postFire(WeaponFireEvent&) {}
-void AnimationComp::fireComplete(unsigned int) {}
-
-void AnimationComp::postSwitchFireRate(FireRate)
-{
-    if (m_activeAnimationSystem)
-        m_activeAnimationSystem->setTriggerOnceMessage(8);
-}
-
-bool AnimationComp::requestReload(bool) { return true; }
-
-void AnimationComp::reload(ReloadState)
-{
-    if (m_activeAnimationSystem)
-        m_activeAnimationSystem->setTriggerOnceMessage(2);
-}
-
-void AnimationComp::postReload() {}
-void AnimationComp::outOfAmmo(bool) {}
-void AnimationComp::stoppedTracking() {}
-void AnimationComp::postChangeTarget(IObject*) {}
-void AnimationComp::projectileWasReset(IObject*) {}
-void AnimationComp::enable() {}
-
-void AnimationComp::disable()
-{
-    m_activeAnimationSystem = 0;
-}
-
-void AnimationComp::stop() {}
-bool AnimationComp::busy() { return false; }
-void AnimationComp::exit() {}
-void AnimationComp::destroy() {}
-void AnimationComp::pickup() {}
-void AnimationComp::reset() {}
-
+ 
 void AnimationComp::setActiveAnimationSystem(anim::IAnimationSystem* system)
 {
     m_activeAnimationSystem = system;
@@ -92,20 +45,72 @@ void AnimationComp::updateOnZooming(int zoom)
     else
         m_activeAnimationSystem->clearTriggerMessage(4);
 }
-
-void AnimationComp::updateOnFiring(FireState)
+void AnimationComp::reload(ReloadState)
 {
+    if (m_activeAnimationSystem)
+        m_activeAnimationSystem->setTriggerOnceMessage(2);
 }
-
- 
+void AnimationComp::postSwitchFireRate(FireRate)
+{
+    if (m_activeAnimationSystem)
+        m_activeAnimationSystem->setTriggerOnceMessage(8);
+}
+void AnimationComp::disable()
+{
+    m_activeAnimationSystem = 0;
+}
 AnimationCompTemplate::AnimationCompTemplate()
     : m_animateOnZoom(true)
 {
 }
-
-unsigned int AnimationCompTemplate::getClassID() const
+bool AnimationCompTemplate::makeScript(io::IStream* stream)
 {
-    return CID_AnimationCompTemplate;
+    std::ostringstream script;
+    if (!m_animateOnZoom)
+        script << "ObjectTemplate.animation.animateOnZoom " << m_animateOnZoom << std::endl;
+
+    const std::string text = script.str();
+    return stream->write(text.c_str(), static_cast<unsigned int>(text.length())) == text.length();
+}
+IWeaponAnimationComp::~IWeaponAnimationComp()
+/* RECON: unverified */ {
+}
+unsigned int AnimationComp::getInterfaceID() const { return IID_IWeaponAnimationComp; }
+void AnimationComp::initComponent(WeaponInitEvent&) {}
+
+bool AnimationComp::preUpdate() { return false; }
+
+void AnimationComp::updateComponent(float, unsigned int) {}
+
+bool AnimationComp::isSelectable() const { return true; }
+
+void AnimationComp::fireStop(bool) {}
+bool AnimationComp::requestFire(bool, bool) { return true; }
+void AnimationComp::postFire(WeaponFireEvent&) {}
+void AnimationComp::fireComplete(unsigned int) {}
+bool AnimationComp::requestReload(bool) { return true; }
+void AnimationComp::postReload() {}
+
+void AnimationComp::outOfAmmo(bool) {}
+
+void AnimationComp::stoppedTracking() {}
+void AnimationComp::postChangeTarget(IObject*) {}
+void AnimationComp::projectileWasReset(IObject*) {}
+void AnimationComp::enable() {}
+void AnimationComp::stop() {}
+bool AnimationComp::busy() { return false; }
+
+void AnimationComp::exit() {}
+
+void AnimationComp::destroy() {}
+
+void AnimationComp::pickup() {}
+
+ 
+void AnimationComp::reset() {}
+
+void AnimationComp::updateOnFiring(FireState)
+{
 }
 
 unsigned int AnimationCompTemplate::getInterfaceID()
@@ -122,14 +127,9 @@ void* AnimationCompTemplate::queryImplementation(unsigned int classId)
     return classId == CID_AnimationCompTemplate ? this : 0;
 }
 
-bool AnimationCompTemplate::makeScript(io::IStream* stream)
-/* RECON: different 33:27817 */ {
-    std::ostringstream script;
-    if (!m_animateOnZoom)
-        script << "ObjectTemplate.animation.animateOnZoom " << m_animateOnZoom << std::endl;
-
-    const std::string text = script.str();
-    return stream->write(text.c_str(), static_cast<unsigned int>(text.length())) == text.length();
+unsigned int AnimationCompTemplate::getClassID() const
+{
+    return CID_AnimationCompTemplate;
 }
 
 void AnimationCompTemplate::setAnimateOnZoom(bool value)

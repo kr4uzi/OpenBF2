@@ -35,6 +35,10 @@
     {
       "new": "void AITemplateUnit::setEquipmentTypeName(const std::string& name)\n{\n    m_equipmentType = settings()->getVehicle(name);\n}\n\n \nint AITemplateUnit::getId()\n{\n    return 5;\n",
       "old": "const std::string& AITemplateUnit::getEquipmentTypeName()\n{\n    return settings()->getVehicle(m_equipmentType);\n}\n\n \nvoid AITemplateUnit::setEquipmentTypeName(const std::string& name)\n{\n    m_equipmentType = settings()->getVehicle(name);\n"
+    },
+    {
+      "new": "#include <iostream>\n#include \"AITemplateUnit.h\"\n",
+      "old": "\n#include \"AITemplateUnit.h\"\n"
     }
   ],
   "version": 1

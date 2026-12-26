@@ -1,6 +1,6 @@
 /* RECON: partial 33:2224 */ #line 1 "Game/Objects/Networkables/RotationalBundleNetworkable.cpp"
  
-
+#include <iostream>
 #include "Networkables.h"
 #include "../../../Physics/RotationNetworkArithmetic.h"
 

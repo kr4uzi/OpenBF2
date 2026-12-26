@@ -7,6 +7,18 @@
     {
       "new": "        if (start < 0)\n            start = 0;\n",
       "old": "        if (start < 1)\n            start = 0;\n"
+    },
+    {
+      "new": "        while (token[position] != '\\0' && token[position] != '.')\n            parts[count].append(1, token[position++]);\n        ++count;\n        if (token[position] == '\\0') break;\n",
+      "old": "        while (token.c_str()[position] != '\\0' && token.c_str()[position] != '.')\n            parts[count].append(1, token[position++]);\n        ++count;\n        if (token.c_str()[position] == '\\0') break;\n"
+    },
+    {
+      "new": "        while (token[position] != '\\0' && token[position] != '.')\n        {\n            parts[count] += token[position];\n            ++position;\n        }\n        ++count;\n",
+      "old": "        while (token[position] != '\\0' && token[position] != '.')\n            parts[count].append(1, token[position++]);\n        ++count;\n"
+    },
+    {
+      "new": "        if (common > 0)\n        {\n            char buffer[256];\n            const int length = static_cast<int>(parts[0].size());\n            std::strncpy(buffer, candidates.front().c_str(), common);\n            buffer[common] = '\\0';\n            std::sprintf(m_currentLineBuffer, \"%s.%s\", parts[0].c_str(), buffer);\n            m_currentLineLength = length + 1 + common;\n        }\n",
+      "old": "        if (common > 0)\n        {\n            const int length = static_cast<int>(parts[0].size());\n            std::sprintf(m_currentLineBuffer, \"%s.\", parts[0].c_str());\n            std::strncpy(m_currentLineBuffer + length + 1, candidates.front().c_str(), common);\n            m_currentLineBuffer[common + length + 1] = '\\0';\n            m_currentLineLength = length + 1 + common;\n        }\n"
     }
   ],
   "version": 1

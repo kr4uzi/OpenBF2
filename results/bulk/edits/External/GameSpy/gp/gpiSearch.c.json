@@ -1,0 +1,9 @@
+{
+  "edits": [
+    {
+      "new": "\tdata = (GPISearchData *)gsimalloc(offsetof(GPISearchData, revBuddyProfileIds));\n\tif(data == NULL)\n\t\tError(connection, GP_MEMORY_ERROR, \"Out of memory.\");\n\tmemset(data, 0, offsetof(GPISearchData, revBuddyProfileIds));\n",
+      "old": "\tdata = (GPISearchData *)gsimalloc(sizeof(GPISearchData));\n\tif(data == NULL)\n\t\tError(connection, GP_MEMORY_ERROR, \"Out of memory.\");\n\tmemset(data, 0, sizeof(GPISearchData));\n"
+    }
+  ],
+  "version": 1
+}

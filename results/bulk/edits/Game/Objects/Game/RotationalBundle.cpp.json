@@ -1,0 +1,53 @@
+{
+  "edits": [
+    {
+      "new": "static int stub_1(int*) /* RECON: stub 33:38829 */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; stub_1(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_1(a); } return x+y+z; }  \nRotationalBundle::~RotationalBundle()\n",
+      "old": " \nRotationalBundle::~RotationalBundle()\n"
+    },
+    {
+      "new": "#include <cfloat>                                   \n#include <cmath>\n#include <string>\n#include <iostream>\n",
+      "old": "#include <cfloat>                                   \n#include <cmath>\n#include <string>\n"
+    },
+    {
+      "new": "#include \"../../../Scene/Object/ObjectTypes/Game/IPlayerControlObject.h\"    \n\nnamespace {\n    int*   const g_useOldRotBundle = dice::hfe::Vars::getInt(\"rot-use-old\", 1);\n    float* const g_smoothTime      = dice::hfe::Vars::getFloat(\"rotationalbundle-sound-smooth-time\", 0.15f);\n    float* const g_maxSpeedMod     = dice::hfe::Vars::getFloat(\"rotationalbundle-max-speed-mod\", 30.0f);\n}\n\nnamespace dice {\n",
+      "old": "#include \"../../../Scene/Object/ObjectTypes/Game/IPlayerControlObject.h\"    \n\nnamespace dice {\n"
+    },
+    {
+      "new": "    if (t->m_restoreRotationOnExit)                                                             \n    {\n        Vec3& restore = m_restoreRotation;\n        restore = getCurrentRotation();\n    }\n",
+      "old": "    if (t->m_restoreRotationOnExit)                                                             \n        m_restoreRotation = getCurrentRotation();                                               \n"
+    },
+    {
+      "new": "        m_rotationSound->stop();                                                                \n    m_currentRotation = Vec3(0.0f, 0.0f, 0.0f);\n    m_currentRotationalSpeed = Vec3(0.0f, 0.0f, 0.0f);\n    m_rotationInput = Vec3(0.0f, 0.0f, 0.0f);\n    m_excessInput = Vec3(0.0f, 0.0f, 0.0f);\n    m_forwardAxis = Vec3(0.0f, 0.0f, 1.0f);\n    m_byte188 = true;\n    m_byte189 = false;\n    m_soundValue = 0.0f;\n",
+      "old": "        m_rotationSound->stop();                                                                \n    m_currentRotation.x = m_currentRotation.y = m_currentRotation.z = 0.0f;\n    m_currentRotationalSpeed.x = m_currentRotationalSpeed.y = m_currentRotationalSpeed.z = 0.0f;\n    m_rotationInput.x = m_rotationInput.y = m_rotationInput.z = 0.0f;\n    m_excessInput.x = m_excessInput.y = m_excessInput.z = 0.0f;\n    m_forwardAxis.x = 0.0f;\n    m_byte188 = true;\n    m_byte189 = false;\n    m_forwardAxis.y = 0.0f;\n    m_forwardAxis.z = 1.0f;\n    m_soundValue = 0.0f;\n"
+    },
+    {
+      "new": "namespace {\n    inline float&",
+      "old": "namespace {\n     \n    int*   const g_rotUseOld               = hfe::Vars::getInt(\"rot-use-old\", 1);                        \n    float* const g_rotationalMaxSpeedMod   = hfe::Vars::getFloat(\"rotationalbundle-max-speed-mod\", 30.0f);  \n\n     \n    inline float&"
+    },
+    {
+      "new": "    rotation_axis_arithmetic::step(settings,axisOf(m_rotationInput,axis),dt,*g_useOldRotBundle,*g_maxSpeedMod,\n",
+      "old": "    rotation_axis_arithmetic::step(settings,axisOf(m_rotationInput,axis),dt,*g_rotUseOld,*g_rotationalMaxSpeedMod,\n"
+    },
+    {
+      "new": "    if (*g_useOldRotBundle == 1)\n",
+      "old": "    if (*g_rotUseOld == 1)\n"
+    },
+    {
+      "new": "            const float cap = axisOf(t->m_maxSpeed, axis) * *g_maxSpeedMod;\n",
+      "old": "            const float cap = axisOf(t->m_maxSpeed, axis) * *g_rotationalMaxSpeedMod;\n"
+    },
+    {
+      "new": "",
+      "old": "namespace {\n     \n     \n     \n    float* const g_rotationalSoundSmoothTime = hfe::Vars::getFloat(\"rotationalbundle-sound-smooth-time\", 0.15f);\n}\n\n"
+    },
+    {
+      "new": "            *g_smoothTime,0.033333335f)) v = smooth_in_out(m_soundValue,target,reinterpret_cast<float*>(&m_dword190),\n            *g_smoothTime,0.033333335f);\n",
+      "old": "            *g_rotationalSoundSmoothTime,0.033333335f)) v = smooth_in_out(m_soundValue,target,reinterpret_cast<float*>(&m_dword190),\n            *g_rotationalSoundSmoothTime,0.033333335f);\n"
+    },
+    {
+      "new": "                                *g_smoothTime, 0.033333335f);\n",
+      "old": "                                *g_rotationalSoundSmoothTime, 0.033333335f);\n"
+    }
+  ],
+  "version": 1
+}

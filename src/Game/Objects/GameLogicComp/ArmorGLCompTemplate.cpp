@@ -140,6 +140,13 @@ void ArmorGLCompTemplate::objectCreated(IObject*)          {}
  
 void ArmorGLCompTemplate::objectDestroyed(IObject*)        {}
 
+static inline std::ostream& writeVec3(std::ostream& s, const Vec3& v)
+/* RECON: unverified */ {
+    s << v.x << '/';
+    s << v.y << '/';
+    return s << v.z;
+}
+
 bool ArmorGLCompTemplate::makeScript(io::IStream* stream)
 /* RECON: different 33:13899 */ {
     std::ostringstream out;
@@ -181,17 +188,21 @@ bool ArmorGLCompTemplate::makeScript(io::IStream* stream)
     if (!m_canBeDestroyed) out << "ObjectTemplate.armor.canBeDestroyed 0" << std::endl;
     if (m_showDamageAsDirt > -1.0f) out << "ObjectTemplate.armor.showDamageAsDirt " << m_showDamageAsDirt << std::endl;
     if (!m_useMMOnDeath) out << "ObjectTemplate.armor.useMMOnDeath 0" << std::endl;
-    for (std::size_t i = 0; i < m_queuedEffectNames.size(); ++i)
+    for (int i = 0; i < (int)m_queuedEffectNames.size(); ++i)
     {
-        out << (m_queuedEffectFlags[i] ? "ObjectTemplate.armor.addArmorEffectSpectacular " : "ObjectTemplate.armor.addArmorEffect ");
-        out << m_queuedEffectStates[i] << ' ' << m_queuedEffectNames[i] << ' '
-            << m_queuedEffectPos[i].x << '/' << m_queuedEffectPos[i].y << '/' << m_queuedEffectPos[i].z << ' '
-            << m_queuedEffectDir[i].x << '/' << m_queuedEffectDir[i].y << '/' << m_queuedEffectDir[i].z << std::endl;
+        if (m_queuedEffectFlags[i])
+            writeVec3(writeVec3(out << "ObjectTemplate.armor.addArmorEffectSpectacular " << m_queuedEffectStates[i] << " "
+                                    << m_queuedEffectNames[i] << " ", m_queuedEffectPos[i]) << " ",
+                      m_queuedEffectDir[i]) << std::endl;
+        else
+            writeVec3(writeVec3(out << "ObjectTemplate.armor.addArmorEffect " << m_queuedEffectStates[i] << " "
+                                    << m_queuedEffectNames[i] << " ", m_queuedEffectPos[i]) << " ",
+                      m_queuedEffectDir[i]) << std::endl;
     }
-    for (std::size_t i = 0; i < m_queuedWreckNames.size(); ++i)
-        out << "ObjectTemplate.armor.addWreckArmorEffect " << m_queuedWreckValues[i] << ' ' << m_queuedWreckNames[i] << ' '
-            << m_queuedWreckVecs[i].x << '/' << m_queuedWreckVecs[i].y << '/' << m_queuedWreckVecs[i].z << ' '
-            << m_queuedWreckDirs[i].x << '/' << m_queuedWreckDirs[i].y << '/' << m_queuedWreckDirs[i].z << std::endl;
+    for (int i = 0; i < (int)m_queuedWreckNames.size(); ++i)
+        writeVec3(writeVec3(out << "ObjectTemplate.armor.addWreckArmorEffect " << m_queuedWreckValues[i] << " "
+                                << m_queuedWreckNames[i] << " ", m_queuedWreckVecs[i]) << " ",
+                  m_queuedWreckDirs[i]) << std::endl;
     const std::string text = out.str();
     return stream->write(text.c_str(), static_cast<unsigned int>(text.size())) == text.size();
 }
@@ -331,21 +342,22 @@ void ArmorGLCompTemplate::addRef()  { ++m_refCount; }
  
 int  ArmorGLCompTemplate::getRef()  { return m_refCount; }
 int ArmorGLCompTemplate::release()
-/* RECON: different 33:11678 */ {
-    const int remaining = m_refCount - 1;
-    const bool last = (m_refCount == 1);
+{
+    int remaining = m_refCount;
+    remaining--;
     m_refCount = remaining;
-    if (last && this)
-        delete this;                              
+    if (remaining == 0 && this)
+        delete this;
     return remaining;
 }
 void* ArmorGLCompTemplate::queryInterface(unsigned int iid) const
 /* RECON: different 33:21818 */ {
     if (iid == IID_IBase || iid == IID_IObjectTemplateComponent || iid == IID_IArmorGLCompTemplate)
         return const_cast<ArmorGLCompTemplate*>(this);
+    void* result = 0;
     if (iid == io::IID_IConsoleSaveable)
-        return static_cast<io::IConsoleSaveable*>(const_cast<ArmorGLCompTemplate*>(this));
-    return 0;
+        result = static_cast<io::IConsoleSaveable*>(const_cast<ArmorGLCompTemplate*>(this));
+    return result;
 }
 unsigned int ArmorGLCompTemplate::getClassID() const  { return CID_ArmorGLCompTemplate; }
 unsigned int ArmorGLCompTemplate::getInterfaceID()    { return IID_IArmorGLCompTemplate; }
@@ -475,10 +487,10 @@ bool  ArmorGLCompTemplate::getUseMMOnDeath()       { return m_useMMOnDeath; }
 }  
 }  
 static int stub_end(int*) /* RECON: stub 33:2038 */ { int a[40]; a[0] = 0; a[1] = 0; stub_end(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_end(a); } return x+y+z; }
-/* RECON: missing 33:12722 _ZNSt6vectorIN4dice3hfe5world11RepairPointESaIS3_EE14_M_fill_insertEN9__gnu_cxx17__normal_iteratorIPS3_S5_EEjRKS3_ */
-/* RECON: missing 33:23519 _ZSt26__uninitialized_fill_n_auxIN9__gnu_cxx17__normal_iteratorIPN4dice3hfe5world11RepairPointESt6vectorIS5_SaIS5_EEEEjS5_ET_SB_T0_RKT1_12__false_type */
-/* RECON: missing 33:25912 _ZNSt6vectorIN4dice3hfe5world11RepairPointESaIS3_EE5eraseEN9__gnu_cxx17__normal_iteratorIPS3_S5_EES9_ */
-/* RECON: missing 33:42955 _ZSt26__uninitialized_fill_n_auxIPN4dice3hfe5world11RepairPointEjS3_ET_S5_T0_RKT1_12__false_type */
-/* RECON: missing 33:56401 _ZSt24__uninitialized_copy_auxIPN4dice3hfe5world11RepairPointES4_ET0_T_S6_S5_12__false_type */
-/* RECON: missing 33:58854 _ZSt4fillIN9__gnu_cxx17__normal_iteratorIPN4dice3hfe5world11RepairPointESt6vectorIS5_SaIS5_EEEES5_EvT_SB_RKT0_ */
-/* RECON: missing 33:61349 _ZSt24__uninitialized_copy_auxIN9__gnu_cxx17__normal_iteratorIPN4dice3hfe5world11RepairPointESt6vectorIS5_SaIS5_EEEES6_ET0_T_SC_SB_12__false_type */
+/* RECON: missing 33:12722 std::vector::_M_fill_insert */
+/* RECON: missing 33:23519 std::__uninitialized_fill_n_aux */
+/* RECON: missing 33:25912 std::vector::erase */
+/* RECON: missing 33:42955 std::__uninitialized_fill_n_aux */
+/* RECON: missing 33:56401 std::__uninitialized_copy_aux */
+/* RECON: missing 33:58854 std::fill */
+/* RECON: missing 33:61349 std::__uninitialized_copy_aux */

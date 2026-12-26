@@ -91,12 +91,23 @@ MultiFireComp::MultiFireComp(MultiFireCompTemplate* objectTemplate)
     , m_barrels()
     , m_fireCompleteAtTick(0)
     , m_pendingBarrel(-1)
-    , m_barrelWaiting()
+    , m_barrelWaiting(0, false)
     , m_barrelFireAtTicks()
     , m_currentBarrel(0)
     , m_multiTemplate(objectTemplate)
-    , m_mediumProjectileOrigin(Mat4::getIdentity())
 /* RECON: different 33:52432 33:57272 */ {
+    float* m = m_mediumProjectileOrigin.m;
+    for (int row = 0; row < 4; ++row)
+    {
+        m[row * 4 + 0] = 0.0f;
+        m[row * 4 + 1] = 0.0f;
+        m[row * 4 + 2] = 0.0f;
+        m[row * 4 + 3] = 0.0f;
+    }
+    m_mediumProjectileOrigin.m[15] = 1.0f;
+    m_mediumProjectileOrigin.m[10] = 1.0f;
+    m_mediumProjectileOrigin.m[5] = 1.0f;
+    m_mediumProjectileOrigin.m[0] = 1.0f;
 }
 
 MultiFireComp::~MultiFireComp() /* RECON: different 33:24880 33:63101 33:68141 */ {}
@@ -153,16 +164,18 @@ bool MultiFireComp::preUpdate()
 
     for (std::size_t i = 0; i < m_barrels.size(); ++i)
     {
-        if (m_barrelWaiting[i]
-            && m_barrelFireAtTicks[i]
-                   + static_cast<unsigned int>(m_multiTemplate->getFireLaunchDelayInTicks())
-               < static_cast<unsigned int>(WorldPref::getTickCount()))
+        if (m_barrelWaiting[i])
         {
-            m_requestingFire = false;
-            m_barrelWaiting[i] = false;
-            m_pendingBarrel = static_cast<int>(i);
-            setFireState(static_cast<FireState>(4));
-            return true;
+            const unsigned int launchTick =
+                m_multiTemplate->getFireLaunchDelayInTicks() + m_barrelFireAtTicks[i];
+            if (launchTick < static_cast<unsigned int>(WorldPref::getTickCount()))
+            {
+                m_requestingFire = false;
+                m_barrelWaiting[i] = false;
+                m_pendingBarrel = static_cast<int>(i);
+                setFireState(static_cast<FireState>(4));
+                return true;
+            }
         }
     }
     return false;
@@ -615,39 +628,39 @@ void* MultiFireCompTemplate::queryImplementation(unsigned int classId)
     return 0;
 }
 
+bool MultiFireCompTemplate::isBarrel(const std::string& name)
+{
+    std::list<std::string>::iterator it(0);
+    for (it = m_barrelNames.begin(); it != m_barrelNames.end(); ++it)
+    {
+        if (!compareIgnoreCase(name.c_str(), it->c_str()))
+            return true;
+    }
+    return false;
+}
+
 void MultiFireCompTemplate::addBarrelName(const std::string& name)
 /* RECON: different 33:50675 */ {
-    for (std::list<std::string>::const_iterator it = m_barrelNames.begin();
-         it != m_barrelNames.end(); ++it)
+    std::list<std::string>::iterator it(0);
+    for (it = m_barrelNames.begin(); it != m_barrelNames.end(); ++it)
     {
-        if (!compareIgnoreCase(name, *it))
+        if (!compareIgnoreCase(name.c_str(), it->c_str()))
             return;
     }
     m_barrelNames.push_back(name);
 }
 
 void MultiFireCompTemplate::removeBarrelName(const std::string& name)
-/* RECON: different 33:54904 */ {
-    for (std::list<std::string>::iterator it = m_barrelNames.begin();
-         it != m_barrelNames.end(); ++it)
+{
+    std::list<std::string>::iterator it(0);
+    for (it = m_barrelNames.begin(); it != m_barrelNames.end(); ++it)
     {
-        if (!compareIgnoreCase(name, *it))
+        if (!compareIgnoreCase(name.c_str(), it->c_str()))
         {
             m_barrelNames.erase(it);
             return;
         }
     }
-}
-
-bool MultiFireCompTemplate::isBarrel(const std::string& name)
-/* RECON: different 33:34842 */ {
-    for (std::list<std::string>::const_iterator it = m_barrelNames.begin();
-         it != m_barrelNames.end(); ++it)
-    {
-        if (!compareIgnoreCase(name, *it))
-            return true;
-    }
-    return false;
 }
 
  
@@ -675,5 +688,3 @@ bool MultiFireCompTemplate::makeScript(io::IStream* stream)
 }  
 }  
 }  
-/* RECON: missing 33:24587 _ZNSt14__simple_allocImSt24__default_alloc_templateILb1ELi0EEE8allocateEj */
-/* RECON: missing 33:61060 _ZSt4fillIPmiEvT_S1_RKT0_ */

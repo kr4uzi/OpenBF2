@@ -1,5 +1,5 @@
 /* RECON: partial 33:1911 */ #line 1 "Game/Objects/Fx/MeshParticleSystem.cpp"
- 
+#include <iostream>
 #include "MeshParticleSystem.h"
 #include "ParticleSystemTemplates.h"
 #include "../../../Core/ClassManager.h"
@@ -13,7 +13,7 @@ namespace world {
  
 MeshParticleSystem::MeshParticleSystem(const MeshParticleSystemTemplate* objectTemplate)
     : ParticleSystemBase(objectTemplate)
-/* RECON: unverified 33:18417 33:27114 */ {
+{
     geom::IParticleSystemManager* manager = geom::asParticleSystemManager(
         classManager->getSingleton(std::string("ParticleSystemManager")));
     if (manager)

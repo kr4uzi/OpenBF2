@@ -23,6 +23,14 @@
     {
       "new": "        float dev = m_fireDeviation;\n        dev -= m_simpleTemplate->getFireDevSub();\n        m_fireDeviation = dev;\n        if (dev < 0.0f)\n            m_fireDeviation = 0.0f;\n",
       "old": "        const float sub = m_simpleTemplate->getFireDevSub();\n        m_fireDeviation = m_fireDeviation - sub;\n        if (m_fireDeviation < 0.0f)\n            m_fireDeviation = 0.0f;\n"
+    },
+    {
+      "new": "void* SimpleDeviationComp::queryInterface(unsigned int iid) const\n{\n    if (iid == IID_IBase || iid == IID_IObjectComponent)\n        return static_cast<IObjectComponent*>(const_cast<SimpleDeviationComp*>(this));\n    if (iid == IID_IWeaponComp)\n        return static_cast<IWeaponDeviationComp*>(const_cast<SimpleDeviationComp*>(this));\n    return iid == IID_IWeaponDeviationComp\n        ? static_cast<IWeaponDeviationComp*>(const_cast<SimpleDeviationComp*>(this)) : 0;\n}\n",
+      "old": "void* SimpleDeviationComp::queryInterface(unsigned int iid) const\n{\n    SimpleDeviationComp* const self = const_cast<SimpleDeviationComp*>(this);\n    if (iid == IID_IBase || iid == IID_IObjectComponent)\n        return static_cast<IObjectComponent*>(self);\n    if (iid == IID_IWeaponComp || iid == IID_IWeaponDeviationComp)\n        return static_cast<IWeaponDeviationComp*>(self);\n    return 0;\n}\n"
+    },
+    {
+      "new": "void* SimpleDeviationCompTemplate::queryInterface(unsigned int iid) const\n{\n    if (iid == IID_IBase || iid == IID_IObjectTemplateComponent\n        || iid == IID_IWeaponCompTemplate)\n        return static_cast<IWeaponCompTemplate*>(const_cast<SimpleDeviationCompTemplate*>(this));\n    return iid == io::IID_IConsoleSaveable\n        ? static_cast<io::IConsoleSaveable*>(const_cast<SimpleDeviationCompTemplate*>(this)) : 0;\n}\n",
+      "old": "void* SimpleDeviationCompTemplate::queryInterface(unsigned int iid) const\n{\n    SimpleDeviationCompTemplate* const self =\n        const_cast<SimpleDeviationCompTemplate*>(this);\n    if (iid == IID_IBase || iid == IID_IObjectTemplateComponent\n        || iid == IID_IWeaponCompTemplate)\n        return static_cast<IWeaponCompTemplate*>(self);\n    if (iid == io::IID_IConsoleSaveable)\n        return static_cast<io::IConsoleSaveable*>(self);\n    return 0;\n}\n"
     }
   ],
   "version": 1

@@ -11,6 +11,10 @@
     {
       "new": "    static std::vector<IDebugCounter*> m_counterVec;\n    static int m_physicsUpdates;\n\nprivate:\n",
       "old": "    static std::vector<IDebugCounter*> m_counterVec;\n\nprivate:\n"
+    },
+    {
+      "new": "    IDebugCounter* getCounterByName(const char* name);\n",
+      "old": "    static IDebugCounter* getCounterByName(const char* name);\n"
     }
   ],
   "version": 1

@@ -7,6 +7,10 @@
     {
       "new": "        << \"This should only be sent FROM the server.\" << std::endl;\n",
       "old": "        << \"This should only be sent FROM the server.\" << \"\\n\";\n"
+    },
+    {
+      "new": "#include <iostream>\n#include \"MissileInitEvent.h\"\n",
+      "old": "\n#include \"MissileInitEvent.h\"\n"
     }
   ],
   "version": 1

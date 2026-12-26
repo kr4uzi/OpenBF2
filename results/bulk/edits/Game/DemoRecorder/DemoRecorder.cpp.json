@@ -47,6 +47,22 @@
     {
       "new": "static int stub_27(int*) /* RECON: stub 33:43994 */ { int a[40]; stub_27(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_27(a); } return x+y+z; }  \nDemoRecorder::~DemoRecorder()\n",
       "old": " \nDemoRecorder::~DemoRecorder()\n"
+    },
+    {
+      "new": "    file->release();                                      \n    return z;\n}\n\ntemplate <class T>\ninline void writeValue(dice::hfe::io::IStream* stream, T value)\n{\n    stream->write(&value, sizeof(value));\n}\n",
+      "old": "    file->release();                                      \n    return z;\n}\n"
+    },
+    {
+      "new": "    zStreamFile = openCompressedDemoFile(path, false, false);\n    if (!zStreamFile)\n    {\n        if (false)\n            Debug(DEBUGTYPE_6, \"Game/DemoRecorder/DemoRecorder.cpp\", 330, \"\")\n                << \"Failed to open demo file \" << path;\n        return false;\n    }\n\n    isOpenForRecordFlag = false;\n",
+      "old": "    zStreamFile = openCompressedDemoFile(path, false, false);\n    if (!zStreamFile)\n        return false;\n\n    isOpenForRecordFlag = false;\n"
+    },
+    {
+      "new": "void DemoRecorder::writeData(int tick, io::BitStream* stream)\n{\n    if (false)\n        Debug(DEBUGTYPE_6, \"Game/DemoRecorder/DemoRecorder.cpp\", 588, \"\")\n            << \"Writing demo data for tick \" << tick;\n\n    const unsigned char* const buffer = stream->getBuffer();\n",
+      "old": "void DemoRecorder::writeData(int tick, io::BitStream* stream)\n{\n    const unsigned char* const buffer = stream->getBuffer();\n"
+    },
+    {
+      "new": "    if (!bytes)\n        return;\n\n    writeValue(zStreamFile, tick);\n    writeValue(zStreamFile, bytes);\n    zStreamFile->write(buffer, bytes);\n}\n",
+      "old": "    if (!bytes)\n        return;\n\n    zStreamFile->write(&tick, 4);\n    zStreamFile->write(&bytes, 4);\n    zStreamFile->write(buffer, bytes);\n}\n"
     }
   ],
   "version": 1

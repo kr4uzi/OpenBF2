@@ -1,6 +1,6 @@
 /* RECON: partial 33:1685 */ #line 1 "Game/Objects/Game/TurnableRemoteControlledObject.cpp"
  
-
+#include <iostream>
 #include "TurnableRemoteControlledObject.h"
 #include "../../../Platform/X87Compat.h"
 #include "TraversalArithmetic.h"
@@ -84,9 +84,8 @@ int  TurnableRemoteControlledObject::getRef()  { return m_refCount; }
 int  TurnableRemoteControlledObject::release()
 /* RECON: different 33:16881 */ {
     const int left = m_refCount - 1;
-    const bool last = (m_refCount == 1);
     m_refCount = left;
-    if (last)
+    if (left == 0)
         delete this;                                                                  
     return left;
 }

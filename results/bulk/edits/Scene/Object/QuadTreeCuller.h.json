@@ -39,6 +39,14 @@
     {
       "new": "    Vec3 m_horizontalCentre;\n    Node* m_root;\n    unsigned int m_queryGeneration;\n};\n\nstruct ObjectHolder : public CullerObject\n{\n    ObjectHolder(QuadTreeCuller* owner, const Vec3& p, float r, IObject* o);\n\n    Vec3 position;\n    IObject* object;\n    float radius;\n    unsigned int generation;\n    std::vector<QuadTreeCuller::NodeObject> nodes;\n};\n",
       "old": "    Vec3 m_horizontalCentre;\n    float m_horizontalHalfLength;             \n    std::vector<std::pair<float, IObject*> >* m_directionOut;  \n};\n"
+    },
+    {
+      "new": "    struct NodeObject\n    {\n        Node* node;\n        std::list<ObjectHolder*>::iterator iterator;\n    };\n\n    struct HorizontalVector\n    {\n        float x, y, z;\n    };\n",
+      "old": "    struct NodeObject\n    {\n        Node* node;\n        std::list<ObjectHolder*>::iterator iterator;\n    };\n"
+    },
+    {
+      "new": "    HorizontalVector m_horizontalDirectionNormalized;\n    HorizontalVector m_horizontalCentre;\n",
+      "old": "    Vec3 m_horizontalDirectionNormalized;\n    Vec3 m_horizontalCentre;\n"
     }
   ],
   "version": 1

@@ -25,7 +25,7 @@ IAIPhysics::IAIPhysics()
  
  
 IAIPhysics::~IAIPhysics()
-/* RECON: unverified 33:19784 33:21362 33:65580 */ {
+{
     if (CommonSingletonServer::m_iaiPhysics == this)
         classManager->unregisterSimpleSingleton(std::string("IAIPhysics"));
 }
@@ -44,7 +44,7 @@ BFPhysics::~BFPhysics()
  
  
 float BFPhysics::getGravity() const
-/* RECON: unverified 33:20885 */ {
+{
     return static_cast<world::IPhysicsSystem*>(world::basicPhysicsSystem)->getGravity();
 }
 

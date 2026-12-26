@@ -20,7 +20,7 @@ AnimationManager::AnimationManager()
 
  
 AnimationManager::~AnimationManager()
-/* RECON: unverified 33:19252 33:39118 33:66203 */ {
+{
     hfe::io::fileChangeManager->removeListener(this);
 
     AnimationMap::iterator it;

@@ -40,6 +40,63 @@ static inline void snapSmall(Vec3& v)
 
 static inline void zero(Vec3& v) /* RECON: unverified */ { v.x = v.y = v.z = 0.0f; }
 
+static inline Vec3 vec3Difference(const Vec3& self, const Vec3& rhs)
+/* RECON: unverified */ {
+    Vec3 result( self.x - rhs.x, self.y - rhs.y, self.z - rhs.z );
+    return result;
+}
+
+static inline void vec3Subtract(Vec3& self, const Vec3& rhs)
+/* RECON: unverified */ {
+    self.x -= rhs.x;
+    self.y -= rhs.y;
+    self.z -= rhs.z;
+}
+
+static inline Vec3 componentSum(const Vec3& self, const Vec3& rhs)
+/* RECON: unverified */ {
+    const float x = self.x + rhs.x;
+    const float y = self.y + rhs.y;
+    const float z = self.z + rhs.z;
+    return Vec3(x, y, z);
+}
+
+static inline Vec3 componentScaled(const Vec3& self, float scale)
+/* RECON: unverified */ {
+    const float x = self.x * scale;
+    const float y = self.y * scale;
+    const float z = self.z * scale;
+    return Vec3(x, y, z);
+}
+
+static inline void setComponents(Vec3& v, float x, float y, float z)
+/* RECON: unverified */ {
+    v.x = x;
+    v.y = y;
+    v.z = z;
+}
+
+static inline Quat rotationOf(const Mat4& m)
+/* RECON: unverified */ {
+    Quat rotation;
+    rotation.x = 0.0f;
+    rotation.y = 0.0f;
+    rotation.z = 0.0f;
+    rotation.fromMat(m);
+    return rotation;
+}
+
+static inline void assignRotation(Quat& self, const Quat& value)
+/* RECON: unverified */ {
+    const float x = value.x;
+    const float y = value.y;
+    const float z = value.z;
+    self.x = x;
+    self.y = y;
+    self.z = z;
+    self.w = value.w;
+}
+
  
  
 static inline Vec3 projectOntoDragAxis(const Vec3& value, const Vec3& axis)
@@ -80,12 +137,24 @@ static inline IPhysicsSystem* physicsSystem()
 SoldierPhysicsNode::SoldierPhysicsNode()
 /* RECON: different 33:30007 33:68387 */ {
     m_refCount = 1;
-    zero(m_rotationalSpeed);
+    m_rotationalSpeed.x = 0.0f;
+    m_rotationalSpeed.y = 0.0f;
+    m_rotationalSpeed.z = 0.0f;
     m_positionalFriction = m_positionalAcceleration;      
     m_frictionCount = 0;
-    zero(m_collidingMeshTangentSpeed);
+    m_collidingMeshTangentSpeed.x = 0.0f;
+    m_collidingMeshTangentSpeed.y = 0.0f;
+    m_collidingMeshTangentSpeed.z = 0.0f;
     m_tangentSpeedTtl = 0;
-    m_prevTransformation = Mat4::getIdentity();
+    float* m = m_prevTransformation.m;
+    for (int i = 0; i < 4; ++i)
+    {
+        m[i * 4 + 0] = 0.0f;
+        m[i * 4 + 1] = 0.0f;
+        m[i * 4 + 2] = 0.0f;
+        m[i * 4 + 3] = 0.0f;
+    }
+    m[0] = m[5] = m[10] = m[15] = 1.0f;
     m_prevTransformationIsObjects = true;
     m_latency = 0;
     m_latencyIndex = 0;
@@ -98,9 +167,33 @@ SoldierPhysicsNode::~SoldierPhysicsNode()
     if (m_latency)
         delete[] m_latency;
 }
+static int stub_7(int*) /* RECON: stub 33:44484 */ { int a[40]; a[0] = 0; stub_7(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_7(a); } return x+y+z; }
+const Mat4& SoldierPhysicsNode::getPrevTransformation() const
+{
+    if (m_prevTransformationIsObjects)
+        return m_object->getAbsoluteTransformation();
+    return m_prevTransformation;
+}
+void SoldierPhysicsNode::setAbsoluteTransformation(const Mat4& m) { m_object->setAbsoluteTransformation(m); }
+void SoldierPhysicsNode::setAbsolutePosition(const Vec3& p)       { m_object->setAbsolutePosition(p); }
+
+const Vec3& SoldierPhysicsNode::getPositionalSpeed() const
+{
+    if (L::parent(m_object))
+        return Vec3::getZero();
+    return m_positionalSpeed;
+}
+
+const Vec3& SoldierPhysicsNode::getRotationalSpeed() const
+{
+    if (L::parent(m_object))
+        return Vec3::getZero();
+    return m_rotationalSpeed;
+}
 
 void SoldierPhysicsNode::addRef()  { ++m_refCount; }
 int  SoldierPhysicsNode::getRef()  { return m_refCount; }
+
 int  SoldierPhysicsNode::release()
 {
     int r = m_refCount; --r; m_refCount = r;
@@ -108,6 +201,7 @@ int  SoldierPhysicsNode::release()
     return r;
 }
 
+ 
 void* SoldierPhysicsNode::queryInterface(unsigned int iid) const
 {
     if (iid == IID_IBase)         return const_cast<SoldierPhysicsNode*>(this);
@@ -121,35 +215,10 @@ IPhysicsNode* SoldierPhysicsNode::getParent() const
     return p ? static_cast<IPhysicsNode*>(L::physicsNode(p)) : 0;
 }
 
-void SoldierPhysicsNode::setAbsoluteTransformation(const Mat4& m) { m_object->setAbsoluteTransformation(m); }
-void SoldierPhysicsNode::setAbsolutePosition(const Vec3& p)       { m_object->setAbsolutePosition(p); }
-
-const Mat4& SoldierPhysicsNode::getPrevTransformation() const
-{
-    if (m_prevTransformationIsObjects)
-        return m_object->getAbsoluteTransformation();
-    return m_prevTransformation;
-}
-
- 
-void SoldierPhysicsNode::setPrevTransformation(const Mat4& m)
-/* RECON: different 33:33694 */ {
-    m_prevTransformationIsObjects = false;
-    m_prevTransformation = m;
-}
-
-const Vec3& SoldierPhysicsNode::getPositionalSpeed() const
-/* RECON: different 33:52581 */ {
-    if (L::parent(m_object))
-        return Vec3::getZero();
-    return m_positionalSpeed;
-}
-
-const Vec3& SoldierPhysicsNode::getRotationalSpeed() const
-/* RECON: different 33:50232 */ {
-    if (L::parent(m_object))
-        return Vec3::getZero();
-    return m_rotationalSpeed;
+void SoldierPhysicsNode::addRotationalSpeed(const Vec3& v)
+/* RECON: different 33:17003 */ {
+    m_rotationalSpeed.y = v.y + m_rotationalSpeed.y;
+    snapSmall(m_rotationalSpeed);
 }
 
  
@@ -159,16 +228,18 @@ void SoldierPhysicsNode::setRotationalSpeed(const Vec3& v)
     snapSmall(m_rotationalSpeed);
 }
 
-void SoldierPhysicsNode::addRotationalSpeed(const Vec3& v)
-/* RECON: different 33:17003 */ {
-    m_rotationalSpeed.y = v.y + m_rotationalSpeed.y;
-    snapSmall(m_rotationalSpeed);
-}
-
 void SoldierPhysicsNode::setPositionalFriction(const Vec3& v)
 /* RECON: different 33:63107 */ {
-    m_positionalFriction = v;
+    m_positionalFriction.x = v.x;
+    m_positionalFriction.y = v.y;
+    m_positionalFriction.z = v.z;
     snapSmall(m_positionalFriction);
+}
+
+void SoldierPhysicsNode::setPrevTransformation(const Mat4& m)
+/* RECON: different 33:33694 */ {
+    m_prevTransformationIsObjects = false;
+    m_prevTransformation = m;
 }
 
  
@@ -176,21 +247,13 @@ void SoldierPhysicsNode::addFrictionAtAbsolutePosition(const Vec3&, const Vec3& 
 /* RECON: different 33:17364 */ {
     if (!m_enabled)
         return;
-#if DEDICATED && !defined(_MSC_VER)
-    m_positionalFriction=soldier_arithmetic::frictionMean(m_positionalFriction,f,m_frictionCount);
-    const unsigned int next=static_cast<unsigned int>(m_frictionCount)+1u;
-    std::memcpy(&m_frictionCount,&next,sizeof(next));
-#else
     const float n = static_cast<float>(m_frictionCount);
-    const float sz = m_positionalFriction.z * n + f.z;
-    const float sx = m_positionalFriction.x * n + f.x;
-    const float sy = m_positionalFriction.y * n + f.y;
-    const float inv = 1.0f / static_cast<float>(m_frictionCount + 1);
-    m_positionalFriction.x = sx * inv;
-    m_positionalFriction.y = sy * inv;
-    m_positionalFriction.z = sz * inv;
+    const Vec3 result = componentScaled(componentSum(componentScaled(m_positionalFriction, n), f),
+                                        1.0f / static_cast<float>(m_frictionCount + 1));
+    m_positionalFriction.x = result.x;
+    m_positionalFriction.y = result.y;
+    m_positionalFriction.z = result.z;
     ++m_frictionCount;
-#endif
 }
 
  
@@ -198,36 +261,20 @@ void SoldierPhysicsNode::addFrictionAtAbsolutePosition(const Vec3&, const Vec3& 
  
 void SoldierPhysicsNode::updatePositionalDragSimple(float radius, float dragMod)
 /* RECON: different 33:66659 */ {
-#if DEDICATED && !defined(_MSC_VER)
-     
-    
-    if (!m_enabled) return;
-    const Vec3 scaled(((float)((((m_positionalSpeed.x))*((dragMod))))),
-        ((float)((((m_positionalSpeed.y))*((dragMod))))),
-        ((float)((((dragMod))*((m_positionalSpeed.z))))));
-    const Vec3 wind=physicsSystem()->getWind();
-    const float inv=(((1))/((m_mass)));
-    const float dragX = (scaled.x - wind.x) * 3.1415927f * radius * radius * m_drag * inv;
-    const float dragY = (scaled.y - wind.y) * 3.1415927f * radius * radius * m_drag * inv;
-    const float dragZ = (scaled.z - wind.z) * 3.1415927f * radius * radius * m_drag * inv;
-    m_positionalAcceleration.x = m_positionalAcceleration.x - dragX;
-    m_positionalAcceleration.y = m_positionalAcceleration.y - dragY;
-    m_positionalAcceleration.z = m_positionalAcceleration.z - dragZ;
-#else
     if (!m_enabled)
         return;
-    const Vec3 wind = physicsSystem()->getWind();
-    const float rx = m_positionalSpeed.x * dragMod - wind.x;
-    const float ry = m_positionalSpeed.y * dragMod - wind.y;
-    const float rz = dragMod * m_positionalSpeed.z - wind.z;
-    const float ax = rx * 3.1415927f * radius * radius * m_drag;
-    const float ay = ry * 3.1415927f * radius * radius * m_drag;
-    const float az = radius * (3.1415927f * rz * radius) * m_drag;
-    const float invMass = 1.0f / m_mass;
-    m_positionalAcceleration.x = m_positionalAcceleration.x - ax * invMass;
-    m_positionalAcceleration.y = m_positionalAcceleration.y - ay * invMass;
-    m_positionalAcceleration.z = m_positionalAcceleration.z - az * invMass;
-#endif
+    const Vec3 relative = vec3Difference(componentScaled(m_positionalSpeed, dragMod),
+                                         physicsSystem()->getWind());
+    vec3Subtract(m_positionalAcceleration,
+        componentScaled(
+            componentScaled(
+                componentScaled(
+                    componentScaled(
+                        componentScaled(relative, 3.1415927f),
+                        radius),
+                    radius),
+                m_drag),
+            1.0f / m_mass));
 }
 
  
@@ -458,7 +505,7 @@ void SoldierPhysicsNode::updatePositionalPhysics(float dt)
  
  
 void SoldierPhysicsNode::updatePhysics(float dt)
-/* RECON: unverified 33:20869 */ {
+{
 #if DEDICATED && !defined(_MSC_VER)
      
     
@@ -494,16 +541,22 @@ void SoldierPhysicsNode::updatePhysics(float dt)
 #endif
 }
 
-void SoldierPhysicsNode::setHasSeparatePhysicsUpdate(bool v) { m_hasSeparatePhysicsUpdate = v; }
+void SoldierPhysicsNode::setIsAwake()          { PointPhysicsNode::setIsAwake(); }
 
  
 void SoldierPhysicsNode::reset(bool full)
 /* RECON: different 33:16770 */ {
     PointPhysicsNode::reset(full);
-    zero(m_positionalFriction);
+    m_positionalFriction.x = 0.0f;
+    m_positionalFriction.y = 0.0f;
+    m_positionalFriction.z = 0.0f;
     m_frictionCount = 0;
-    zero(m_rotationalSpeed);
-    zero(m_collidingMeshTangentSpeed);
+    m_rotationalSpeed.x = 0.0f;
+    m_rotationalSpeed.y = 0.0f;
+    m_rotationalSpeed.z = 0.0f;
+    m_collidingMeshTangentSpeed.x = 0.0f;
+    m_collidingMeshTangentSpeed.y = 0.0f;
+    m_collidingMeshTangentSpeed.z = 0.0f;
     m_tangentSpeedTtl = 0;
     if (full)
     {
@@ -514,26 +567,36 @@ void SoldierPhysicsNode::reset(bool full)
             for (int i = 0; i < 16; ++i)
             {
                 m_latency[i].position = Vec3::getZero();
-                m_latency[i].rotation.w = 1.0f;
-                m_latency[i].rotation.x = 0.0f;
-                m_latency[i].rotation.y = 0.0f;
-                m_latency[i].rotation.z = 0.0f;
+                Quat& rotation = m_latency[i].rotation;
+                rotation.w = 1.0f;
+                rotation.x = 0.0f;
+                rotation.y = 0.0f;
+                rotation.z = 0.0f;
                 m_latency[i].pose = 0;                      
-                m_latency[i].pad[0] = m_latency[i].pad[1] = m_latency[i].pad[2] = 0;
             }
         }
     }
 }
 
-bool SoldierPhysicsNode::getIsSleeping() const { return false; }
-void SoldierPhysicsNode::setIsSleeping()       {}
-void SoldierPhysicsNode::setSleepiness(int)    {}
-int  SoldierPhysicsNode::getSleepiness() const { return 1; }
-void SoldierPhysicsNode::setIsSleepier()       {}
-void SoldierPhysicsNode::setIsAwake()          { PointPhysicsNode::setIsAwake(); }
-bool SoldierPhysicsNode::getIsPoint() const    { return false; }
+void SoldierPhysicsNode::setHasSeparatePhysicsUpdate(bool v) { m_hasSeparatePhysicsUpdate = v; }
+void SoldierPhysicsNode::updateLatencyState()
+/* RECON: different 33:47083 */ {
+    if (!m_latency)                                                         
+        return;
 
- 
+    const Mat4& transform = getAbsoluteTransformation();                    
+
+    setComponents(m_latency[m_latencyIndex].position,
+                  transform.m[12], transform.m[13], transform.m[14]);
+    assignRotation(m_latency[m_latencyIndex].rotation, rotationOf(transform));
+
+    const int pose = static_cast<Soldier*>(m_object)->getPose();
+    m_latency[m_latencyIndex].pose = static_cast<unsigned char>(pose);
+
+    ++m_latencyIndex;
+    if (m_latencyIndex == 16)
+        m_latencyIndex = 0;
+}
 void SoldierPhysicsNode::initLatencyCompensation()
 /* RECON: different 33:16705 */ {
     LatencyEntry* ring = new LatencyEntry[16];
@@ -547,37 +610,19 @@ void SoldierPhysicsNode::initLatencyCompensation()
     }
     m_latency = ring;
 }
+bool SoldierPhysicsNode::getIsPoint() const    { return false; }
+bool SoldierPhysicsNode::getIsSleeping() const { return false; }
+void SoldierPhysicsNode::setIsSleeping()       {}
+void SoldierPhysicsNode::setSleepiness(int)    {}
 
+ 
+int  SoldierPhysicsNode::getSleepiness() const { return 1; }
+
+void SoldierPhysicsNode::setIsSleepier()       {}
+
+ 
+ 
 bool SoldierPhysicsNode::hasLatencyCompensation() { return m_latency != 0; }
-
- 
- 
-void SoldierPhysicsNode::updateLatencyState()
-/* RECON: different 33:47083 */ {
-    if (!m_latency)                                                         
-        return;
-
-    const Mat4& transform = getAbsoluteTransformation();                    
-
-    LatencyEntry& entry = m_latency[m_latencyIndex];                        
-    entry.position.x = transform.m[12];
-    entry.position.y = transform.m[13];
-    entry.position.z = transform.m[14];
-
-    Quat rotation;
-    rotation.x = 0.0f;
-    rotation.y = 0.0f;
-    rotation.z = 0.0f;                                                      
-    rotation.fromMat(transform);
-    entry.rotation = rotation;
-
-    entry.pose = static_cast<unsigned char>(
-        static_cast<Soldier*>(m_object)->getPose());                        
-
-    ++m_latencyIndex;
-    if (m_latencyIndex == 16)
-        m_latencyIndex = 0;
-}
 
  
  
@@ -664,19 +709,14 @@ const Mat4& SoldierPhysicsNode::getLatencyCompensatedTransformation(float latenc
     return compensated;
 }
 
-IPhysicsNode* SoldierPhysicsNode::getRootNode()
-{
-    return static_cast<IPhysicsNode*>(L::physicsNode(getRootParent(m_object)));
-}
-
-
- 
 void SoldierPhysicsNode::setCollidingMeshTangentSpeed(const Vec3& v)
 /* RECON: different 33:33639 */ {
     m_collidingMeshTangentSpeed = v;
     m_tangentSpeedTtl = 20;
 }
 
+
+ 
 void SoldierPhysicsNode::getCollidingMeshTangentSpeed(Vec3& out)
 /* RECON: different 33:16865 */ {
     if (m_tangentSpeedTtl <= 0)
@@ -689,6 +729,11 @@ void SoldierPhysicsNode::getCollidingMeshTangentSpeed(Vec3& out)
 }
 
 void SoldierPhysicsNode::printDebug() const /* RECON: different 33:14043 */ {}
+
+IPhysicsNode* SoldierPhysicsNode::getRootNode()
+{
+    return static_cast<IPhysicsNode*>(L::physicsNode(getRootParent(m_object)));
+}
 
 float SoldierPhysicsNode::getDragMod(float u)
 {

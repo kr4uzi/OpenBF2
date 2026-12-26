@@ -37,6 +37,7 @@ public:
     virtual void  setTracerInterval(int) = 0;                             
     virtual int   getTracerInterval() const = 0;                          
     virtual void  setLocalPredictOnClient(bool) = 0;                      
+    virtual bool  getLocalPredictOnClient() const = 0;
 };
 
  

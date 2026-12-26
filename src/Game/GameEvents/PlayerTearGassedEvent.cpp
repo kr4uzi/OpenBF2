@@ -1,4 +1,6 @@
 /* RECON: partial 33:397 */ #line 1 "Game/GameEvents/PlayerTearGassedEvent.cpp"
+#include <iostream>
+#line 1
 #include "PlayerTearGassedEvent.h"
 
 #include "../IGame.h"                             

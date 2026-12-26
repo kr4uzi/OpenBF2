@@ -23,6 +23,10 @@
     {
       "new": "    m_commands.clear();\n    const ConsoleObjectRegistry& reg = consoleRegistry();\n    for (std::list<ConsoleObject*>::const_iterator it = reg.objects.begin(); it != reg.objects.end(); ++it)\n    {\n        ConsoleObject* co = *it;\n        if (compareIgnoreCase(co->getObjectName(), command.c_str()) == 0\n            && compareIgnoreCase(co->getReturnType(), \"Void\") == 0          \n",
       "old": "    m_commands.clear();\n    const std::list<ConsoleObject*>& objs = consoleObjects()->getConsoleObjects();\n    for (std::list<ConsoleObject*>::const_iterator it = objs.begin(); it != objs.end(); ++it)\n    {\n        ConsoleObject* co = *it;\n        if (compareIgnoreCase(co->getObjectName(), command.c_str()) == 0\n            && compareIgnoreCase(co->getReturnType(), \"Void\") == 0          \n"
+    },
+    {
+      "new": "#include <iostream>\n#include \"BF2Console.h\"\n",
+      "old": "\n#include \"BF2Console.h\"\n"
     }
   ],
   "version": 1

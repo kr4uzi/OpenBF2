@@ -1,6 +1,6 @@
 /* RECON: partial 33:4329 */ #line 1 "AI/AIInterface/BFKnowledge/AITemplatePhysical.cpp"
  
-
+#include <iostream>
 #include "AITemplatePhysical.h"
 
 #include "AIObjectPhysical.h"
@@ -52,25 +52,31 @@ IAIObjectPlugIn* AITemplatePhysical::createPlugIn(IAIObject* object, AITemplate*
 }
 
  
+static inline world::IArmorGLComp* findArmor(world::IObject* object)
+/* RECON: unverified */ {
+    for (; object; object = object->getParent())
+    {
+        world::IArmorGLComp* armor =
+            static_cast<world::IArmorGLComp*>(object->getArmorComponent());
+        if (armor)
+            return armor;
+    }
+    return 0;
+}
+
 void AITemplatePhysical::initFromObject(IAIObject* object)
 /* RECON: different 33:36901 */ {
     if (m_initialized ||
         static_cast<IAIGame*>(CommonSingletonServer::m_iaiGame)->getIsPrecaching())      
         return;
 
-    world::IArmorGLComp* armor = 0;
-    for (world::IObject* o = object->getObject(); o; o = o->getParent())
-    {
-        armor = static_cast<world::IArmorGLComp*>(o->getArmorComponent());           
-        if (armor)
-            break;
-    }
+    world::IArmorGLComp* armor = findArmor(object->getObject());
     if (armor)
     {
-        if (object->isOfType(ITObstacle))                                            
-            m_maxHealth = armor->getMaxWreckHitPoints();                             
+        if (!object->isOfType(ITObstacle))
+            m_maxHealth = armor->getMaxHitPoints();
         else
-            m_maxHealth = armor->getMaxHitPoints();                                  
+            m_maxHealth = armor->getMaxWreckHitPoints();
     }
     else
     {
@@ -87,10 +93,9 @@ void AITemplatePhysical::initFromObject(IAIObject* object)
         world::ICollisionMesh* const mesh = static_cast<world::ICollisionMesh*>(
             world::object_detail::LayoutAccess::collisionMesh(object->getObject()));    
         const LocalBoundingBox* const box = mesh->getBoundingBox(1);                 
-        Vec3 size;                                                                   
-        size.x = box->m_max.x - box->m_min.x;
-        size.y = box->m_max.y - box->m_min.y;
-        size.z = box->m_max.z - box->m_min.z;
+        const Vec3& min = box->m_min;
+        const Vec3& max = box->m_max;
+        const Vec3 size(max.x - min.x, max.y - min.y, max.z - min.z);
         static_cast<void>(size);
         m_volume = 1.0f;
         m_radius = mesh->getBoundingRadius(1);                                       

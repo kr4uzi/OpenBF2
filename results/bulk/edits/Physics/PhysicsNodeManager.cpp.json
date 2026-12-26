@@ -7,6 +7,10 @@
     {
       "new": "IPhysicsNodeManager::~IPhysicsNodeManager()\n{\n}\n\nPhysicsNodeManager::PhysicsNodeManager()\n",
       "old": " \n \nPhysicsNodeManager::PhysicsNodeManager()\n"
+    },
+    {
+      "new": "#include <iostream>\n#include \"PhysicsNodeManager.h\"\n",
+      "old": "\n#include \"PhysicsNodeManager.h\"\n"
     }
   ],
   "version": 1

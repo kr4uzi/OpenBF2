@@ -26,12 +26,8 @@ struct HelpHudInfo
     std::string helpSoundKey;
     std::string altHelpStringKey;
     std::string altHelpSoundKey;
-    std::string closeToHelpStringKeyNeutral;
-    std::string closeToHelpStringKeyFriendly;
-    std::string closeToHelpStringKeyEnemy;
-    std::string closeToHelpSoundKeyNeutral;
-    std::string closeToHelpSoundKeyFriendly;
-    std::string closeToHelpSoundKeyEnemy;
+    std::string closeToHelpStringKey[3];
+    std::string closeToHelpSoundKey[3];
     std::string lowArmorHelpStringKey;
     std::string lowArmorHelpSoundKey;
     std::string lowAmmoHelpStringKey;

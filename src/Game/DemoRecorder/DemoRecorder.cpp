@@ -28,7 +28,7 @@ namespace {
  
  
 dice::hfe::io::IStream* openCompressedDemoFile(const std::string& path, bool forWrite, bool secondFlag = false)
-/* RECON: unverified 33:23654 */ {
+{
     using namespace dice::hfe;
 
     io::IStream* const file = forWrite
@@ -44,6 +44,12 @@ dice::hfe::io::IStream* openCompressedDemoFile(const std::string& path, bool for
                                                           : io::ZStream::ZSTREAMMODE_READ);
     file->release();                                      
     return z;
+}
+
+template <class T>
+inline void writeValue(dice::hfe::io::IStream* stream, T value)
+/* RECON: unverified */ {
+    stream->write(&value, sizeof(value));
 }
 
 }  
@@ -256,7 +262,12 @@ bool DemoRecorder::openPlaybackStream(const std::string& path)
     }
     zStreamFile = openCompressedDemoFile(path, false, false);
     if (!zStreamFile)
+    {
+        if (false)
+            Debug(DEBUGTYPE_6, "Game/DemoRecorder/DemoRecorder.cpp", 330, "")
+                << "Failed to open demo file " << path;
         return false;
+    }
 
     isOpenForRecordFlag = false;
     if (!demoHeader->readFrom(zStreamFile))
@@ -423,6 +434,10 @@ void DemoRecorder::restartPlayback()
  
 void DemoRecorder::writeData(int tick, io::BitStream* stream)
 /* RECON: different 33:23395 */ {
+    if (false)
+        Debug(DEBUGTYPE_6, "Game/DemoRecorder/DemoRecorder.cpp", 588, "")
+            << "Writing demo data for tick " << tick;
+
     const unsigned char* const buffer = stream->getBuffer();
     const unsigned int bits = stream->m_highWaterBits;
     unsigned int bytes = bits >> 3;
@@ -431,8 +446,8 @@ void DemoRecorder::writeData(int tick, io::BitStream* stream)
     if (!bytes)
         return;
 
-    zStreamFile->write(&tick, 4);
-    zStreamFile->write(&bytes, 4);
+    writeValue(zStreamFile, tick);
+    writeValue(zStreamFile, bytes);
     zStreamFile->write(buffer, bytes);
 }
 

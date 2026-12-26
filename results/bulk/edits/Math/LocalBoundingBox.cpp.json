@@ -19,6 +19,54 @@
     {
       "new": "    for (int j=0;j<3;++j) {\n",
       "old": "    const auto product=[](float x,float y) { return (((x))*((y))); };\n    for (int j=0;j<3;++j) {\n"
+    },
+    {
+      "new": "float s_rayFarDistance = FLT_MAX;\n\ninline float planeDistance(const Plane3& plane, const Vec3& point)\n",
+      "old": "float planeDistance(const Plane3& plane, const Vec3& point)\n"
+    },
+    {
+      "new": "inline float dot(const Vec3& a, const Vec3& b)\n",
+      "old": "float dot(const Vec3& a, const Vec3& b)\n"
+    },
+    {
+      "new": "inline float distanceBetween(const Vec3& a, const Vec3& b)\n",
+      "old": "float distanceBetween(const Vec3& a, const Vec3& b)\n"
+    },
+    {
+      "new": "    float distance[2] = { 0.0f, 0.0f };\n    bool behind[2] = { false, false };\n    Plane3 planes[6];\n\n    const Vec3& axisX = *reinterpret_cast<const Vec3*>(&transform.m[0]);\n    const Vec3& axisY = *reinterpret_cast<const Vec3*>(&transform.m[4]);\n    const Vec3& axisZ = *reinterpret_cast<const Vec3*>(&transform.m[8]);\n\n    const Vec3 worldMin(\n        transform.m[0] * m_min.x + transform.m[4] * m_min.y + transform.m[8] * m_min.z + transform.m[12],\n        transform.m[1] * m_min.x + transform.m[5] * m_min.y + transform.m[9] * m_min.z + transform.m[13],\n        transform.m[2] * m_min.x + transform.m[6] * m_min.y + transform.m[10] * m_min.z + transform.m[14]);\n    const Vec3 worldMax(\n        transform.m[0] * m_max.x + transform.m[4] * m_max.y + transform.m[8] * m_max.z + transform.m[12],\n        transform.m[1] * m_max.x + transform.m[5] * m_max.y + transform.m[9] * m_max.z + transform.m[13],\n        transform.m[2] * m_max.x + transform.m[6] * m_max.y + transform.m[10] * m_max.z + transform.m[14]);\n\n    planes[0].normal = axisZ;\n    planes[0].d = -dot(axisZ, worldMax);\n",
+      "old": "#if DEDICATED && !defined(_MSC_VER)\n#include \"BoxRayIntersection.inl\"\n#else\n    const Vec3 worldMin = transformPoint(transform, m_min);\n    const Vec3 worldMax = transformPoint(transform, m_max);\n\n    Plane3 planes[6] = {};\n\n    planes[0].normal.x = transform.m[8];\n    planes[0].normal.y = transform.m[9];\n    planes[0].normal.z = transform.m[10];\n    planes[0].d = -dot(planes[0].normal, worldMax);\n"
+    },
+    {
+      "new": "    planes[2].normal = axisY;\n    planes[2].d = -dot(axisY, worldMax);\n",
+      "old": "    planes[2].normal.x = transform.m[4];\n    planes[2].normal.y = transform.m[5];\n    planes[2].normal.z = transform.m[6];\n    planes[2].d = -dot(planes[2].normal, worldMax);\n"
+    },
+    {
+      "new": "    planes[4].normal = axisX;\n    planes[4].d = -dot(axisX, worldMax);\n",
+      "old": "    planes[4].normal.x = transform.m[0];\n    planes[4].normal.y = transform.m[1];\n    planes[4].normal.z = transform.m[2];\n    planes[4].d = -dot(planes[4].normal, worldMax);\n"
+    },
+    {
+      "new": "    float nearestExit = s_rayFarDistance;\n    float nearestEntry = -nearestExit;\n    int entryPlane = -1;\n",
+      "old": "    float nearestEntry = -FLT_MAX;\n    float nearestExit = FLT_MAX;\n    int entryPlane = -1;\n"
+    },
+    {
+      "new": "        Vec3 hits[2];\n        Vec3& positivePoint = hits[0];\n        Vec3& negativePoint = hits[1];\n        if (!findIntersection(planes[i], ray, positivePoint))\n",
+      "old": "        Vec3 positivePoint;\n        Vec3 negativePoint;\n        if (!findIntersection(planes[i], ray, positivePoint))\n"
+    },
+    {
+      "new": "        float& positiveDistance = distance[0];\n        float& negativeDistance = distance[1];\n        positiveDistance = distanceBetween(positivePoint, ray.origin);\n        if (!findIntersection(planes[i + 1], ray, negativePoint))\n            continue;\n        negativeDistance = distanceBetween(negativePoint, ray.origin);\n",
+      "old": "        const float positiveDistance = distanceBetween(positivePoint, ray.origin);\n        if (!findIntersection(planes[i + 1], ray, negativePoint))\n            continue;\n        const float negativeDistance = distanceBetween(negativePoint, ray.origin);\n"
+    },
+    {
+      "new": "        bool& positiveBehind = behind[0];\n        bool& negativeBehind = behind[1];\n        positiveBehind = dot(positiveDelta, ray.direction) < 0.0f;\n        negativeBehind = dot(negativeDelta, ray.direction) < 0.0f;\n",
+      "old": "        const bool positiveBehind = dot(positiveDelta, ray.direction) < 0.0f;\n        const bool negativeBehind = dot(negativeDelta, ray.direction) < 0.0f;\n"
+    },
+    {
+      "new": "    if (nearestEntry <= -s_rayFarDistance)\n        return false;\n",
+      "old": "    (void)farPoint;\n    if (nearestEntry <= -FLT_MAX)\n        return false;\n"
+    },
+    {
+      "new": "        *normal = planes[entryPlane].normal;\n    return true;\n}\n",
+      "old": "        *normal = planes[entryPlane].normal;\n    return true;\n#endif\n}\n"
     }
   ],
   "version": 1

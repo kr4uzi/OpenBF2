@@ -1,0 +1,9 @@
+{
+  "edits": [
+    {
+      "new": "class AmmoCompTemplate : public IWeaponCompTemplate, public io::IConsoleSaveable\n{\n    friend class AmmoComp;\npublic:\n    AmmoCompTemplate();\n",
+      "old": "class AmmoCompTemplate : public IWeaponCompTemplate, public io::IConsoleSaveable\n{\npublic:\n    AmmoCompTemplate();\n"
+    }
+  ],
+  "version": 1
+}

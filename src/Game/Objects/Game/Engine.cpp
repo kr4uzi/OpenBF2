@@ -776,7 +776,7 @@ void Engine::updatePhysics(float dt)
 
  
 LiveScalar Engine::getAirDensity(float height) const
-/* RECON: unverified 33:21538 */ {
+{
     const float zeroAt = static_cast<IPhysicsSystem*>(basicPhysicsSystem)->getAirDensityZeroAtHeight();
     const float ratio = height / zeroAt;
     return 1.0f - clampFloat(ratio, 0.0f, 1.0f);

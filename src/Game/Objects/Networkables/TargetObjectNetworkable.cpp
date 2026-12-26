@@ -1,6 +1,6 @@
 /* RECON: partial 33:2258 */ #line 1 "Game/Objects/Networkables/TargetObjectNetworkable.cpp"
  
-
+#include <iostream>
 #include "Networkables.h"
 #include "../../../Physics/ObjectNetworkArithmetic.h"
 
@@ -77,9 +77,8 @@ int TargetObjectNetworkable::getRef()
 
 int TargetObjectNetworkable::release()
 /* RECON: different 33:27591 */ {
-    const bool last = (m_refCount == 1);
-    int left = m_refCount; --left; m_refCount = left;
-    if (last && this != 0)
+    int left = --m_refCount;
+    if (left == 0 && this != 0)
         delete this;
     return left;
 }
@@ -87,12 +86,11 @@ int TargetObjectNetworkable::release()
  
 void* TargetObjectNetworkable::queryInterface(unsigned int iid) const
 /* RECON: different 33:44584 */ {
-    TargetObjectNetworkable* self = const_cast<TargetObjectNetworkable*>(this);
     if (iid == IID_IBase || iid == io::IID_INetworkable)
-        return static_cast<io::INetworkable*>(self);
-    if (iid == io::IID_INetworkableObject)
-        return static_cast<io::INetworkableObject*>(self);
-    return 0;
+        return static_cast<io::INetworkable*>(const_cast<TargetObjectNetworkable*>(this));
+    return iid == io::IID_INetworkableObject
+        ? static_cast<io::INetworkableObject*>(const_cast<TargetObjectNetworkable*>(this))
+        : 0;
 }
 
  
@@ -106,27 +104,12 @@ bool TargetObjectNetworkable::init(void* object)
         queryInterface(io::IID_INetworkableObject));
     m_targetObject = target;
 
-    BaseLine* ring = new BaseLine[4];
-    for (int i = 0; i < 4; ++i)
-    {
-        ring[i].time = 0.0f;
-        ring[i].byte04 = false;
-        ring[i].position.x = 0.0f;
-        ring[i].position.y = 0.0f;
-        ring[i].position.z = 0.0f;
-         
-         
-         
-        ring[i].targetPlayerId = 0;
-    }
-    m_baselines = ring;
-    if (!ring)
+    m_baselines = new BaseLine[4];
+    if (!m_baselines)
         return false;
 
-    ring[0].position.x = 0.0f;
-    ring[0].position.y = 0.0f;
-    ring[0].position.z = 0.0f;
-    ring[0].targetActive = 0;
+    m_baselines[0].position = Vec3();
+    m_baselines[0].targetActive = 0;
     return true;
 }
 
@@ -134,37 +117,36 @@ bool TargetObjectNetworkable::init(void* object)
  
 void TargetObjectNetworkable::updateStateMask(unsigned int* stateMask)
 /* RECON: different 33:51127 */ {
-    BaseLine* const ring = m_baselines;
-
     m_prev = m_head;
     m_head = (m_head + 1) & 3;
     m_next = m_head;
 
+    Vec3& position = m_baselines[m_next].position;
     const Mat4& transform = m_object->getParent() ? m_object->getRelativeTransformation()
                                                   : m_object->getAbsoluteTransformation();
-    ring[m_next].position.x = transform.m[12];
-    ring[m_next].position.y = transform.m[13];
-    ring[m_next].position.z = transform.m[14];
+    position.x = transform.m[12];
+    position.y = transform.m[13];
+    position.z = transform.m[14];
 
-    const Vec3& next = ring[m_next].position;
-    const Vec3& prev = ring[m_prev].position;
-    const float eps  = 1.1920929e-7f;
+    const Vec3& next = m_baselines[m_next].position;
+    const Vec3& prev = m_baselines[m_prev].position;
 #if DEDICATED && !defined(_MSC_VER)
-    const bool same=object_network_arithmetic::unchanged(next,prev);
+    const bool changed = !object_network_arithmetic::unchanged(next, prev);
 #else
-    const bool same  = std::fabs(next.x - prev.x) <= eps
-                    && std::fabs(next.y - prev.y) <= eps
-                    && std::fabs(next.z - prev.z) <= eps;
+    const float eps  = 1.1920929e-7f;
+    const bool changed = !(std::fabs(next.x - prev.x) <= eps
+                        && std::fabs(next.y - prev.y) <= eps
+                        && std::fabs(next.z - prev.z) <= eps);
 #endif
-    if (!same)
+    if (changed)
         *stateMask |= 0x01;
 
-    ring[m_next].targetActive = m_targetObject->m_targetActive ? 1 : 0;
-    if (ring[m_prev].targetActive != ring[m_next].targetActive)
+    m_baselines[m_next].targetActive = m_targetObject->m_targetActive;
+    if (m_baselines[m_next].targetActive != m_baselines[m_prev].targetActive)
         *stateMask |= 0x02;
 
-    ring[m_next].targetPlayerId = static_cast<unsigned char>(m_targetObject->m_targetPlayerId);
-    if (ring[m_next].targetPlayerId != ring[m_prev].targetPlayerId)
+    m_baselines[m_next].targetPlayerId = static_cast<unsigned char>(m_targetObject->m_targetPlayerId);
+    if (m_baselines[m_next].targetPlayerId != m_baselines[m_prev].targetPlayerId)
         *stateMask |= 0x04;
 }
 
@@ -182,33 +164,30 @@ bool TargetObjectNetworkable::getNetUpdate(io::BitStream& stream,
     m_updateStartBitPos = stream.getBitPosition();
     stream.writeBits(&stateMask, 5);
 
-    const BaseLine& record = m_baselines[m_next];
     if (stateMask & 0x01)
     {
+        const Vec3& position = m_baselines[m_next].position;
         if (stream.hasCompressionVector())
         {
-            stream.writeCompressedVector(record.position, stream.getCompressionVector(),
+            stream.writeCompressedVector(position, stream.getCompressionVector(),
                                          0.00050000002f);
         }
         else
         {
             unsigned int selector = 0;
             stream.writeBits(&selector, 2);
-            stream.writeBits(&record.position.x, 32);
-            stream.writeBits(&record.position.y, 32);
-            stream.writeBits(&record.position.z, 32);
+            stream.writeBits(&position.x, 32);
+            stream.writeBits(&position.y, 32);
+            stream.writeBits(&position.z, 32);
         }
     }
 
     if (stateMask & 0x02)
-    {
-        unsigned int active = record.targetActive ? 1u : 0u;
-        stream.writeBits(&active, 1);
-    }
+        stream.writeBool(m_baselines[m_next].targetActive != 0);
 
     if (stateMask & 0x04)
     {
-        unsigned int value = record.targetPlayerId;
+        unsigned int value = m_baselines[m_next].targetPlayerId;
         stream.writeBits(&value, 8);
     }
 

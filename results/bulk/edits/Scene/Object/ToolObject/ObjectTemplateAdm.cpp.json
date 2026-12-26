@@ -83,6 +83,82 @@
     {
       "new": "static int stub_79(int*) /* RECON: stub 33:66641 */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; stub_79(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_79(a); } return x+y+z; }  \nbool ObjectTemplateAdm::saveAllSpawners()\n",
       "old": " \nbool ObjectTemplateAdm::saveAllSpawners()\n"
+    },
+    {
+      "new": "static int stub_29(int*) /* RECON: stub 33:46498 */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; a[3] = 0; a[4] = 0; a[5] = 0; a[6] = 0; a[7] = 0; stub_29(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_29(a); } return x+y+z; }  \nstd::string ObjectTemplateAdm::listTemplates(const std::string& prefix)\n",
+      "old": " \nstd::string ObjectTemplateAdm::listTemplates(const std::string& prefix)\n"
+    },
+    {
+      "new": "static int stub_46(int*) /* RECON: stub 33:21552 */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; stub_46(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_46(a); } return x+y+z; }  \nbool ObjectTemplateAdm::loadAllObjects(const std::string& file, const std::string& path)\n",
+      "old": " \nbool ObjectTemplateAdm::loadAllObjects(const std::string& file, const std::string& path)\n"
+    },
+    {
+      "new": "static int stub_67(int*) /* RECON: stub 33:12623 */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; a[3] = 0; a[4] = 0; stub_67(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_67(a); } return x+y+z; }  \nvoid ObjectTemplateAdm::saveTreeStructure(io::IStream* stream,\n",
+      "old": " \nvoid ObjectTemplateAdm::saveTreeStructure(io::IStream* stream,\n"
+    },
+    {
+      "new": "    Vec3 unused(0.0f, 0.0f, 0.0f), up(0.0f, 1.0f, 0.0f);\n    float hitInfo[84];\n    return position;\n}\n",
+      "old": "    Vec3 unused(0.0f, 0.0f, 0.0f), up(0.0f, 1.0f, 0.0f);\n    return position;\n}\n"
+    },
+    {
+      "new": "Vec3 ObjectTemplateAdm::getGroundPos(const Vec3& position)\n{\n    float hitInfo[84];\n    return position;\n}\n",
+      "old": "Vec3 ObjectTemplateAdm::getGroundPos(const Vec3& position)\n{\n    return position;\n}\n"
+    },
+    {
+      "new": "    float hitInfo[84];\n    if (!object)\n        return;\n    world::objectManager->getActiveObject();\n",
+      "old": "    if (!object)\n        return;\n    world::objectManager->getActiveObject();\n"
+    },
+    {
+      "new": "    return saveAllTemplates(templates) && saveAllObjects(objects, false, false, false);\n",
+      "old": "    bool result = false;\n    if (saveAllTemplates(templates) && saveAllObjects(objects, false, false, false))\n        result = true;\n    return result;\n"
+    },
+    {
+      "new": "    if (!object)\n        return false;\n    return object->queryInterface(IID_ISpawnPoint) != 0;\n}\n\nbool isControlPoint(world::IObject* object)\n{\n    if (!object || !object->getTemplate())\n        return false;\n    return object->getTemplate()->getClassID() == world::CID_ControlPointTemplate;\n}\n\nbool isObjectSpawner(world::IObject* object)\n{\n    if (!object || !object->getTemplate())\n        return false;\n    return object->getTemplate()->getClassID() == world::CID_ObjectSpawnerTemplate;\n}\n",
+      "old": "    return object && object->queryInterface(IID_ISpawnPoint);\n}\n\nbool isControlPoint(world::IObject* object)\n{\n    return object && object->getTemplate() && object->getTemplate()->getClassID() == world::CID_ControlPointTemplate;\n}\n\nbool isObjectSpawner(world::IObject* object)\n{\n    return object && object->getTemplate() && object->getTemplate()->getClassID() == world::CID_ObjectSpawnerTemplate;\n}\n"
+    },
+    {
+      "new": "ObjectTemplateAdm::ObjectTemplateAdm()\n    : m_flag0(0), m_flag1(0)\n{\n    const char* const& layerName = DefaultLayer;\n    m_layers[0] = Layer(layerName);\n}\n",
+      "old": "ObjectTemplateAdm::ObjectTemplateAdm()\n{\n    m_flag0 = 0;\n    m_flag1 = 0;\n    for (int i = 0; i < 128; ++i)\n        m_layers[i].hidden = false;\n    std::string defaultLayer(DefaultLayer);\n    Layer first;\n    first.name = defaultLayer;\n    first.hidden = false;\n    m_layers[0].name.assign(first.name);\n    m_layers[0].hidden = first.hidden;\n}\n"
+    },
+    {
+      "new": "    world::ObjectTemplateManager* manager = world::objectTemplateManager;\n    std::list<world::IObjectTemplate*>::iterator it;\n    for (it = manager->m_globalTemplateList.begin(); it != manager->m_globalTemplateList.end(); it++)\n    {\n        world::IObjectTemplate* objectTemplate = *it;\n        if (objectTemplate && objectTemplate->queryInterface(world::IID_IPlayerControlObjectTemplate))\n        {\n            result += objectTemplate->getName();\n            result += \"\\n\";\n        }\n    }\n    return result;\n",
+      "old": "    const __typeof__(*world::objectTemplateManager->world::ObjectTemplateManager::getGlobalTemplateList()) &templates = *world::objectTemplateManager->world::ObjectTemplateManager::getGlobalTemplateList();\n    for (__typeof__(templates.begin()) it = templates.begin(); it != templates.end(); ++it)\n        if (*it && (*it)->queryInterface(world::IID_IPlayerControlObjectTemplate))\n        {\n            result += (*it)->getName();\n            result += \"\\n\";\n        }\n    return result;\n"
+    },
+    {
+      "new": "Vec3 ObjectTemplateAdm::getGroundPos(const Vec3& position)\n{\n    float hitInfo[84];\n    Vec3 result(position);\n    return result;\n",
+      "old": "Vec3 ObjectTemplateAdm::getGroundPos(const Vec3& position)\n{\n    float hitInfo[84];\n    return position;\n"
+    },
+    {
+      "new": "    bool result = false;\n    if (saveAllTemplates(templates))\n        result = saveAllObjects(objects, false, false, false);\n    return result;\n",
+      "old": "    return saveAllTemplates(templates) && saveAllObjects(objects, false, false, false);\n"
+    },
+    {
+      "new": "    bool result = false;\n    if (objectTemplate)\n        result = objectTemplate->getClassID() == CID_SpawnPointTemplate;\n    return result;\n",
+      "old": "    return objectTemplate && objectTemplate->getClassID() == CID_SpawnPointTemplate;\n"
+    },
+    {
+      "new": "    bool result = false;\n    if (objectTemplate)\n        result = objectTemplate->getClassID() == world::CID_ControlPointTemplate;\n    return result;\n",
+      "old": "    return objectTemplate && objectTemplate->getClassID() == world::CID_ControlPointTemplate;\n"
+    },
+    {
+      "new": "    bool result = false;\n    if (objectTemplate)\n        result = objectTemplate->getClassID() == world::CID_ObjectSpawnerTemplate;\n    return result;\n",
+      "old": "    return objectTemplate && objectTemplate->getClassID() == world::CID_ObjectSpawnerTemplate;\n"
+    },
+    {
+      "new": "    bool result = false;\n    if (saveAllTemplates(templates))\n    {\n        if (saveAllObjects(objects, false, false, false))\n            result = true;\n    }\n    return result;\n",
+      "old": "    bool result = false;\n    if (saveAllTemplates(templates))\n        result = saveAllObjects(objects, false, false, false);\n    return result;\n"
+    },
+    {
+      "new": "bool isSpawnPointTemplate(const world::IObjectTemplate* objectTemplate)\n{\n    if (!objectTemplate)\n        return false;\n    return objectTemplate->getClassID() == CID_SpawnPointTemplate;\n}\n",
+      "old": "bool isSpawnPointTemplate(const world::IObjectTemplate* objectTemplate)\n{\n    bool result = false;\n    if (objectTemplate)\n        result = objectTemplate->getClassID() == CID_SpawnPointTemplate;\n    return result;\n}\n"
+    },
+    {
+      "new": "bool isControlPointTemplate(const world::IObjectTemplate* objectTemplate)\n{\n    if (!objectTemplate)\n        return false;\n    return objectTemplate->getClassID() == world::CID_ControlPointTemplate;\n}\n",
+      "old": "bool isControlPointTemplate(const world::IObjectTemplate* objectTemplate)\n{\n    bool result = false;\n    if (objectTemplate)\n        result = objectTemplate->getClassID() == world::CID_ControlPointTemplate;\n    return result;\n}\n"
+    },
+    {
+      "new": "bool isObjectSpawnerTemplate(const world::IObjectTemplate* objectTemplate)\n{\n    if (!objectTemplate)\n        return false;\n    return objectTemplate->getClassID() == world::CID_ObjectSpawnerTemplate;\n}\n",
+      "old": "bool isObjectSpawnerTemplate(const world::IObjectTemplate* objectTemplate)\n{\n    bool result = false;\n    if (objectTemplate)\n        result = objectTemplate->getClassID() == world::CID_ObjectSpawnerTemplate;\n    return result;\n}\n"
     }
   ],
   "version": 1

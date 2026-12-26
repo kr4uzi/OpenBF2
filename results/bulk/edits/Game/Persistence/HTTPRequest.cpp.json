@@ -15,6 +15,26 @@
     {
       "new": "void HTTPRequest::onPostComplete(const std::string&) { m_postData = 0; m_postPending = false; }\n \nvoid HTTPRequest::onPostFailure(const std::string&) { m_postData = 0; m_postPending = false; }\n \nvoid HTTPRequest::onGetFileComplete() { ++m_revision; m_getPending = false; }\n",
       "old": "void HTTPRequest::onGetFileComplete() { ++m_revision; m_getPending = false; }\n \nvoid HTTPRequest::onPostComplete(const std::string&) { m_postData = 0; m_postPending = false; }\n \nvoid HTTPRequest::onPostFailure(const std::string&) { m_postData = 0; m_postPending = false; }\n"
+    },
+    {
+      "new": "        if (result != GHTTPSuccess) request->onPostFailure(getErrorString(result));\n        else {\n            std::string text(\"\");\n            if (body) text = body;\n            request->onPostComplete(text);\n        }\n",
+      "old": "        if (result != GHTTPSuccess) request->onPostFailure(getErrorString(result));\n        else request->onPostComplete(body ? std::string(body) : std::string());\n"
+    },
+    {
+      "new": "        if (result != GHTTPSuccess) request->onGetFailure(getErrorString(result));\n        else {\n            std::string text;\n            if (body) text = body;\n            request->onGetComplete(text);\n        }\n",
+      "old": "        if (result != GHTTPSuccess) request->onGetFailure(getErrorString(result));\n        else request->onGetComplete(body ? std::string(body) : std::string());\n"
+    },
+    {
+      "new": "bool HTTPRequest::getFile(const std::string& url, const std::string& file, bool asynchronous)\n{\n    char buffer[320];\n    if (m_getPending) return false;\n",
+      "old": "bool HTTPRequest::getFile(const std::string& url, const std::string& file, bool asynchronous)\n{\n    if (m_getPending) return false;\n"
+    },
+    {
+      "new": "    switch (result) {\n    case GHTTPOutOfMemory: return \"<A memory allocation failed>\";\n    case GHTTPBufferOverflow: return \"<The user-supplied buffer was too small to hold the file>\";\n    case GHTTPParseURLFailed: return \"<There was an error parsing the URL>\";\n    case GHTTPHostLookupFailed: return \"<Failed looking up the hostname>\";\n    case GHTTPSocketFailed: return \"<Failed to create/initialize/read/write a socket>\";\n    case GHTTPConnectFailed: return \"<Failed connecting to the http server>\";\n    case GHTTPBadResponse: return \"<Error understanding a response from the server>\";\n    case GHTTPRequestRejected: return \"<The request has been rejected by the server>\";\n    case GHTTPUnauthorized: return \"<Not authorized to get the file>\";\n    case GHTTPForbidden: return \"<The server has refused to send the file>\";\n    case GHTTPFileNotFound: return \"<Failed to find the file on the server>\";\n    case GHTTPServerError: return \"<The server has encountered an internal error>\";\n    case GHTTPFileWriteFailed: return \"<An error occured writing to the local file (for ghttpSaveFile[Ex])>\";\n    case GHTTPFileReadFailed: return \"<There was an error reading from a local file (for posting files from disk)>\";\n    case GHTTPFileIncomplete: return \"<Download started but was interrupted.  Only reported if file size is known>\";\n    case GHTTPFileToBig: return \"<The file is to big to be downloaded (size exceeds range of interal data types)>\";\n    default: return \"<Unknown error>\";\n    }\n",
+      "old": "    static const char* const messages[] = {\n        \"<Unknown error>\", \"<A memory allocation failed>\",\n        \"<The user-supplied buffer was too small to hold the file>\",\n        \"<There was an error parsing the URL>\", \"<Failed looking up the hostname>\",\n        \"<Failed to create/initialize/read/write a socket>\",\n        \"<Failed connecting to the http server>\", \"<Error understanding a response from the server>\",\n        \"<The request has been rejected by the server>\", \"<Not authorized to get the file>\",\n        \"<The server has refused to send the file>\", \"<Failed to find the file on the server>\",\n        \"<The server has encountered an internal error>\",\n        \"<An error occured writing to the local file (for ghttpSaveFile[Ex])>\",\n        \"<There was an error reading from a local file (for posting files from disk)>\",\n        \"<Download started but was interrupted.  Only reported if file size is known>\",\n        \"<The file is to big to be downloaded (size exceeds range of interal data types)>\"\n    };\n    return messages[result >= 1 && result <= 16 ? result : 0];\n"
+    },
+    {
+      "new": "        if (result == GHTTPSuccess) {\n            std::string text(\"\");\n            if (body) text = body;\n            request->onPostComplete(text);\n        }\n        else request->onPostFailure(getErrorString(result));\n",
+      "old": "        if (result != GHTTPSuccess) request->onPostFailure(getErrorString(result));\n        else {\n            std::string text(\"\");\n            if (body) text = body;\n            request->onPostComplete(text);\n        }\n"
     }
   ],
   "version": 1

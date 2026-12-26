@@ -15,6 +15,26 @@
     {
       "new": "    return static_cast<IAICollisionHandler*>(checkPointer(CommonSingletonServer::m_iAICollisionHandler))\n        ->handleIndirectProjectileHit(team, object, a, at, b);                                  \n",
       "old": "    return checkPointer(static_cast<IAICollisionHandler*>(CommonSingletonServer::m_iAICollisionHandler))\n        ->handleIndirectProjectileHit(team, object, a, at, b);                                  \n"
+    },
+    {
+      "new": "inline void copyVec3(Vec3& dst, const Vec3& src)\n{\n    const float x = src.x;\n    const float y = src.y;\n    const float z = src.z;\n    dst.x = x;\n    dst.y = y;\n    dst.z = z;\n}\n\ninline IAIObject* aiObjectOf(world::IObject* object)\n",
+      "old": "inline IAIObject* aiObjectOf(world::IObject* object)\n"
+    },
+    {
+      "new": "    world::IPlayer* const player = projectile->getPlayer();\n    if (player)\n    {\n        const int playerId = player->getId();\n",
+      "old": "    world::IPlayer* const player = asGenericProjectile(projectile)->getPlayer();                \n    if (player)\n    {\n        const int playerId = player->getId();\n"
+    },
+    {
+      "new": "        static_cast<IAIMineManager*>(CommonSingletonServer::m_iAIMineManager)->mineRemoved(owner->getObjectId());\n}\n",
+      "old": "        static_cast<IAIMineManager*>(CommonSingletonServer::m_iAIMineManager)->mineRemoved(owner->getObjectId());\n    return 0;\n}\n"
+    },
+    {
+      "new": "    for (int id = 0; id < m_count; ++id)\n    {\n        BotProjectile* const record = m_projectiles[id];\n        if (record->m_active && !record->m_passed)\n        {\n            const Vec3& position = record->m_object->getAbsolutePosition();\n#if DEDICATED && !defined(_MSC_VER)\n            const float distance = distXZSqr(record->m_startPoint, position);\n            record->m_maxHeight = record->m_maxHeight < position.y ? position.y : record->m_maxHeight;\n            const bool shortOfTarget = record->m_passDistanceSq > distance;\n#else\n            const bool shortOfTarget =\n                botProjectileShortOfTarget(record->m_startPoint, position, record->m_passDistanceSq);\n            record->m_maxHeight = record->m_maxHeight < position.y ? position.y : record->m_maxHeight;\n#endif\n            if (shortOfTarget)\n                copyVec3(record->m_prePoint, position);\n            else\n            {\n                record->m_passed = true;\n                copyVec3(record->m_postPoint, position);\n            }\n        }\n    }\n",
+      "old": "    int count=m_count;\n    for (int id = 0; id < count; ++id)\n    {\n        BotProjectile* const record = m_projectiles[id];\n        if (!record->m_active || record->m_passed)\n            continue;\n\n        const Vec3& position = record->m_object->getAbsolutePosition();\n#if DEDICATED && !defined(_MSC_VER)\n         \n        const float distance=distXZSqr(record->m_startPoint,position);\n        record->m_maxHeight=record->m_maxHeight < position.y ? position.y : record->m_maxHeight;\n        const bool shortOfTarget=(((record->m_passDistanceSq))>(distance));\n#else\n        const bool shortOfTarget =\n            botProjectileShortOfTarget(record->m_startPoint, position, record->m_passDistanceSq);\n        record->m_maxHeight = record->m_maxHeight < position.y ? position.y : record->m_maxHeight;\n#endif\n        if (shortOfTarget)\n            record->m_prePoint = position;\n        else\n        {\n            record->m_passed = true;\n            record->m_postPoint = position;\n        }\n        count=m_count;\n    }\n"
+    },
+    {
+      "new": "    copyVec3(record->m_targetPoint, at);\n    copyVec3(record->m_startPoint, object->getAbsolutePosition());\n    copyVec3(record->m_prePoint, object->getAbsolutePosition());\n",
+      "old": "    record->m_targetPoint = at;\n    record->m_startPoint = object->getAbsolutePosition();\n    record->m_prePoint = object->getAbsolutePosition();\n"
     }
   ],
   "version": 1

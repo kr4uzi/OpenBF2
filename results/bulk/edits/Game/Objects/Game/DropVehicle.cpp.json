@@ -1,0 +1,17 @@
+{
+  "edits": [
+    {
+      "new": "#include <iostream>\n#include \"DropVehicle.h\"\n",
+      "old": "\n#include \"DropVehicle.h\"\n"
+    },
+    {
+      "new": "    if (CommanderToolsManager::m_instance)",
+      "old": "    if (commanderToolsManager)"
+    },
+    {
+      "new": "        CommanderToolsManager::m_instance->addDropVehicleToTeam(m_team);",
+      "old": "        commanderToolsManager->addDropVehicleToTeam(m_team);"
+    }
+  ],
+  "version": 1
+}

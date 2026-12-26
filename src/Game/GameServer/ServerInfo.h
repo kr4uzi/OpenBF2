@@ -22,7 +22,7 @@ struct ServerInfoBlock
       std::vector<std::string> welcomeMessages;    
       unsigned char requestResponse;        
                                                       
-      unsigned char voipEnabled;            
+      bool          voipEnabled;            
       unsigned char allowNoseCam;           
       unsigned char hitIndicator;           
       unsigned char tkPunishDefault;        
@@ -75,7 +75,7 @@ public:
     void setDirty(bool dirty);
     void internalSetDirty();                                         
     void getDataBlock(const void** outData, unsigned int* outSize, bool full);    
-    unsigned char getRequestResponse() const;
+    unsigned char getRequestResponse();
     void generateDataBlock(bool full);                               
     void updateFromDataBlock(const unsigned char* data, unsigned int size);
                                                                      

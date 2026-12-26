@@ -40,6 +40,7 @@
 
 #include <cfloat>
 #include <cmath>
+#include <algorithm>
 #include <sstream>
 #include "SimpleObject.h"
 
@@ -126,11 +127,11 @@ namespace {
 
  
  
-bool differsFromAll(float x, float y, float z, float reference)
+inline bool equals(const Vec3& value, const Vec3& reference)
 /* RECON: unverified */ {
-    return !(std::fabs(x - reference) <= FLT_EPSILON &&
-             std::fabs(y - reference) <= FLT_EPSILON &&
-             std::fabs(z - reference) <= FLT_EPSILON);
+    return FLT_EPSILON >= fabsf((float)(value.x - reference.x)) &&
+           FLT_EPSILON >= fabsf(value.y - reference.y) &&
+           FLT_EPSILON >= fabsf(value.z - reference.z);
 }
 
 }  
@@ -141,9 +142,6 @@ bool differsFromAll(float x, float y, float z, float reference)
  
 bool SimpleObjectTemplate::makeScript(io::IStream* stream)
 /* RECON: different 33:66886 */ {
-#if DEDICATED && !defined(_MSC_VER)
-    bool (* const differsFromAll)(float, float, float, float) = template_arithmetic::differs;
-#endif
 #if !DEDICATED
      
      
@@ -194,14 +192,16 @@ bool SimpleObjectTemplate::makeScript(io::IStream* stream)
 
     if (m_dragModifier.x != 1.0f || m_dragModifier.y != 1.0f || m_dragModifier.z != 1.0f)
     {
-        script << "ObjectTemplate.dragModifier " << m_dragModifier.x << '/' << m_dragModifier.y
-               << '/' << m_dragModifier.z << std::endl;
+        std::ostream& out = script << "ObjectTemplate.dragModifier ";
+        out << m_dragModifier.x << '/';
+        out << m_dragModifier.y << '/';
+        out << m_dragModifier.z << std::endl;
     }
 
     if (1.0f > m_mass || m_mass > 1.0f)
         script << "ObjectTemplate.mass " << m_mass << std::endl;
 
-    if (differsFromAll(m_inertiaModifier.x, m_inertiaModifier.y, m_inertiaModifier.z, 1.0f))
+    if (!equals(m_inertiaModifier, Vec3(1.0f, 1.0f, 1.0f)))
     {
         script << "ObjectTemplate.inertiaModifier " << m_inertiaModifier.x << '/'
                << m_inertiaModifier.y << '/' << m_inertiaModifier.z << std::endl;
@@ -243,8 +243,7 @@ bool SimpleObjectTemplate::makeScript(io::IStream* stream)
     if (m_handleCollisionSpeed != 1.0f)
         script << "ObjectTemplate.handleCollisionSpeed " << m_handleCollisionSpeed << std::endl;
 
-    if (differsFromAll(m_relativePositionOffset.x, m_relativePositionOffset.y,
-                       m_relativePositionOffset.z, 0.0f))
+    if (!equals(m_relativePositionOffset, Vec3(0.0f, 0.0f, 0.0f)))
     {
         script << "ObjectTemplate.relativePositionOffset " << m_relativePositionOffset.x << '/'
                << m_relativePositionOffset.y << '/' << m_relativePositionOffset.z << std::endl;
@@ -306,33 +305,41 @@ bool SimpleObjectTemplate::makeScript(io::IStream* stream)
     return stream->write(text.c_str(), static_cast<unsigned int>(text.length())) == text.length();
 }
 
-IObject* SimpleObjectTemplate::createObject() const
+void SimpleObjectTemplate::addRef()
 {
-    if (!_byte160)
-        const_cast<SimpleObjectTemplate*>(this)->CheckForSpecialMaterials();
-    return new SimpleObject(this);
+    ++m_refCount;
 }
 
  
-void SimpleObjectTemplate::CheckForSpecialMaterials()
-/* RECON: unverified 33:41072 */ {
-    for (std::size_t i = 0; i < m_materialVector.size(); ++i)
-    {
-        Material* material = static_cast<MaterialManager*>(materialManager)
-                                 ->getMaterialById(m_materialVector[i].second);
-        if (!material)
-            continue;
-        if (material->getIsBarbwire())
-            m_specialMaterials |= 1u;
-        if (material->getHasWaterPhysics())
-            m_specialMaterials |= 2u;
-    }
-    _byte160 = true;
+int SimpleObjectTemplate::getRef()
+{
+    return m_refCount;
 }
 
 
  
  
+int SimpleObjectTemplate::release()
+{
+    int refs = m_refCount; --refs; m_refCount = refs;
+    if (refs == 0)
+        delete this;
+    return refs;
+}
+
+void* SimpleObjectTemplate::queryInterface(unsigned int iid) const
+{
+    if (iid == IID_IBase)
+        return static_cast<IObjectTemplate*>(const_cast<SimpleObjectTemplate*>(this));
+    if (iid == IID_IObjectTemplate)
+        return static_cast<IObjectTemplate*>(const_cast<SimpleObjectTemplate*>(this));
+    if (iid == IID_ISimpleObjectTemplate)
+        return static_cast<ISimpleObjectTemplate*>(const_cast<SimpleObjectTemplate*>(this));
+    if (iid == io::IID_IConsoleSaveable)
+        return static_cast<io::IConsoleSaveable*>(const_cast<SimpleObjectTemplate*>(this));
+    return 0;
+}
+
 SimpleObjectTemplate::SimpleObjectTemplate()
     : m_refCount(1)
     , m_geometryPart(-1)
@@ -391,42 +398,89 @@ SimpleObjectTemplate::SimpleObjectTemplate()
     m_anchorOffset.x = m_anchorOffset.y = m_anchorOffset.z = 0.0f;
 }
 
+bool SimpleObjectTemplate::writeBinary(io::IStream* stream) const
+{
+    if (!ObjectTemplate::writeBinary(stream))
+        return false;
+    return true;
+}
+
+ 
+bool SimpleObjectTemplate::readBinary(io::IStream* stream)
+{
+    if (!ObjectTemplate::readBinary(stream))
+        return false;
+    return true;
+}
+
+ 
+IObject* SimpleObjectTemplate::createObject() const
+{
+    if (!_byte160)
+        const_cast<SimpleObjectTemplate*>(this)->CheckForSpecialMaterials();
+    return new SimpleObject(this);
+}
+static int stub_19(int*) /* RECON: stub 33:67318 */ { int a[40]; a[0] = 0; stub_19(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_19(a); } return x+y+z; }
+void SimpleObjectTemplate::setPhysicsComponent(IObject*) const
+{
+    Debug(DEBUGTYPE_6, "Game/Objects/Base/SimpleObjectTemplate.cpp", 413)
+        << "Should not set PhysicsComponent but PhysicsNodeComponent!";
+}
+
+void SimpleObjectTemplate::setResponsePhysicsComponent(IObject* object) const
+/* RECON: different 33:10383 */ {
+    if ((m_physicsFlags & 0x04) == 0)           
+        return;
+
+    buildResponsePhysics(object);
+}
+static int stub_21(int*) /* RECON: stub 33:10383 */ { int a[40]; a[0] = 0; stub_21(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_21(a); } return x+y+z; }
+void SimpleObjectTemplate::removePhysicsComponent(IObject*) const
+{
+    Debug(DEBUGTYPE_6, "Game/Objects/Base/SimpleObjectTemplate.cpp", 489)
+        << "Removing physicsComponent, not physicsNodeComponent!";
+}
+
+void SimpleObjectTemplate::setPhysicsNodeComponent(IObject* object) const
+/* RECON: different 33:60678 */ {
+    if ((m_physicsFlags & 0x04) == 0)           
+        return;
+
+    buildPhysicsNode(object);
+}
+
+ 
+ 
+ 
+ 
+void SimpleObjectTemplate::CheckForSpecialMaterials()
+{
+    for (std::size_t i = 0; i < m_materialVector.size(); ++i)
+    {
+        Material* material = static_cast<MaterialManager*>(materialManager)
+                                 ->getMaterialById(m_materialVector[i].second);
+        if (!material)
+            continue;
+        if (material->getIsBarbwire())
+            m_specialMaterials |= 1u;
+        if (material->getHasWaterPhysics())
+            m_specialMaterials |= 2u;
+    }
+    _byte160 = true;
+}
+
+ 
+ 
 SimpleObjectTemplate::~SimpleObjectTemplate()
 /* RECON: unverified */ {
      
 }
 
-void SimpleObjectTemplate::addRef()
-{
-    ++m_refCount;
-}
-
-int SimpleObjectTemplate::getRef()
-{
-    return m_refCount;
-}
-
  
-int SimpleObjectTemplate::release()
-{
-    int refs = m_refCount; --refs; m_refCount = refs;
-    if (refs == 0)
-        delete this;
-    return refs;
-}
-
  
-void* SimpleObjectTemplate::queryInterface(unsigned int iid) const
-/* RECON: different 33:48367 */ {
-    if (iid == IID_IBase || iid == IID_IObjectTemplate)
-        return static_cast<IObjectTemplate*>(const_cast<SimpleObjectTemplate*>(this));
-    if (iid == IID_ISimpleObjectTemplate)
-        return static_cast<ISimpleObjectTemplate*>(const_cast<SimpleObjectTemplate*>(this));
-    if (iid == io::IID_IConsoleSaveable)
-        return static_cast<io::IConsoleSaveable*>(const_cast<SimpleObjectTemplate*>(this));
-    return 0;
-}
-
+ 
+ 
+ 
 unsigned int SimpleObjectTemplate::getClassID() const
 {
     return CID_SimpleObjectTemplate;
@@ -439,59 +493,6 @@ void* SimpleObjectTemplate::queryImplementation(unsigned int classId)
     if (classId == CID_ObjectTemplate)
         return this;
     return 0;
-}
-
-bool SimpleObjectTemplate::writeBinary(io::IStream* stream) const
-{
-    if (!ObjectTemplate::writeBinary(stream))
-        return false;
-    return true;
-}
-
-bool SimpleObjectTemplate::readBinary(io::IStream* stream)
-{
-    if (!ObjectTemplate::readBinary(stream))
-        return false;
-    return true;
-}
-
- 
- 
- 
- 
-void SimpleObjectTemplate::setPhysicsComponent(IObject*) const
-/* RECON: different 33:37067 */ {
-    Debug(DEBUGTYPE_6, "Game/Objects/Base/SimpleObjectTemplate.cpp", 413)
-        << "Should not set PhysicsComponent but PhysicsNodeComponent!";
-}
-
- 
- 
-void SimpleObjectTemplate::removePhysicsComponent(IObject*) const
-/* RECON: different 33:30030 */ {
-    Debug(DEBUGTYPE_6, "Game/Objects/Base/SimpleObjectTemplate.cpp", 489)
-        << "Removing physicsComponent, not physicsNodeComponent!";
-}
-
- 
- 
- 
- 
- 
-void SimpleObjectTemplate::setPhysicsNodeComponent(IObject* object) const
-/* RECON: different 33:60678 */ {
-    if ((m_physicsFlags & 0x04) == 0)           
-        return;
-
-    buildPhysicsNode(object);
-}
-
-void SimpleObjectTemplate::setResponsePhysicsComponent(IObject* object) const
-/* RECON: different 33:10383 */ {
-    if ((m_physicsFlags & 0x04) == 0)           
-        return;
-
-    buildResponsePhysics(object);
 }
 
 extern ResponsePhysicsManager* responsePhysicsManager;    
@@ -663,38 +664,13 @@ void SimpleObjectTemplate::buildMobileResponsePhysics(IObject* object) const
 
  
  
-void SimpleObjectTemplate::createComponent(const std::string& name)
-/* RECON: different 33:39143 */ {
-    const std::string fullName = std::string("dice.hfe.world.TemplateComponent.") + name;
-    IBase* component = classManager->createInstance(fullName, IID_IObjectTemplateComponent, 0);    
-    if (component)
-    {
-         
-        const unsigned int interfaceId = static_cast<IObjectTemplateComponent*>(component)->getInterfaceID();    
-        setComponent(interfaceId, component);                                       
-        component->release();
-    }
-}
-
- 
- 
-void SimpleObjectTemplate::deleteComponent(const std::string& name)
-/* RECON: different 33:67318 */ {
-    const std::string fullName = std::string("dice.hfe.world.TemplateComponent.") + name;
-    IBase* component = classManager->createInstance(fullName, IID_IObjectTemplateComponent, 0);    
-    if (component)
-    {
-        const unsigned int interfaceId = static_cast<IObjectTemplateComponent*>(component)->getInterfaceID();    
-        setComponent(interfaceId, 0);                                               
-        component->release();                                                       
-    }
-}
-
 void SimpleObjectTemplate::setGeometry(const std::string& geometry)
 {
     m_geometry = geometry;
 }
 
+ 
+ 
 const std::string& SimpleObjectTemplate::getGeometry()
 {
     return m_geometry;
@@ -705,25 +681,14 @@ void SimpleObjectTemplate::setGeometryPart(int part)
     m_geometryPart = part;
 }
 
+const std::string& SimpleObjectTemplate::getCollisionMesh() const
+{
+    return m_collisionMesh;
+}
+
 void SimpleObjectTemplate::setCollisionPart(int part)
 {
     m_collisionPart = part;
-}
-
-void SimpleObjectTemplate::mapMaterial(
-    unsigned int index,
-    const std::string& name,
-    unsigned int material)
-/* RECON: different 33:42404 */ {
-    if (index < m_materialVector.size())
-    {
-         
-        m_materialVector[index].second = material;
-        return;
-    }
-
-    m_materialVector.resize(index + 1);
-    m_materialVector[index] = std::make_pair(name, material);
 }
 
 std::vector<std::pair<std::string, unsigned int> >*
@@ -742,26 +707,77 @@ int SimpleObjectTemplate::getMaterial() const
     return m_material;
 }
 
-void SimpleObjectTemplate::setCollisionMesh(const std::string& mesh)
-/* RECON: unverified 33:30848 */ {
-    m_collisionMesh = mesh;
-     
-    collisionManager->create(m_collisionMesh);
-}
-
-const std::string& SimpleObjectTemplate::getCollisionMesh() const
-{
-    return m_collisionMesh;
-}
-
 void SimpleObjectTemplate::setRelativePositionOffset(const Vec3& offset)
 /* RECON: different 33:40505 */ {
-    m_relativePositionOffset = offset;
+    const float x = offset.x;
+    const float y = offset.y;
+    const float z = offset.z;
+    m_relativePositionOffset.x = x;
+    m_relativePositionOffset.y = y;
+    m_relativePositionOffset.z = z;
 }
 
 Vec3 SimpleObjectTemplate::getRelativePositionOffset()
 /* RECON: different 33:35786 */ {
-    return m_relativePositionOffset;
+    Vec3 result;
+    result.y = m_relativePositionOffset.y;
+    result.x = m_relativePositionOffset.x;
+    result.z = m_relativePositionOffset.z;
+    return result;
+}
+
+void SimpleObjectTemplate::createComponent(const std::string& name)
+/* RECON: different 33:39143 */ {
+    const std::string fullName = "dice.hfe.world.TemplateComponent." + name;
+    IBase* component = classManager->createInstance(fullName, IID_IObjectTemplateComponent, 0);    
+    if (component)
+    {
+        char componentName[288];
+        (void)componentName;
+        const unsigned int interfaceId = static_cast<IObjectTemplateComponent*>(component)->getInterfaceID();    
+        setComponent(interfaceId, component);                                       
+        component->release();
+    }
+    if (0)
+        Debug(DEBUGTYPE_6, "Game/Objects/Base/SimpleObjectTemplate.cpp", 0, __FUNCTION__)
+            << "Could not create component.";
+}
+
+void SimpleObjectTemplate::deleteComponent(const std::string& name)
+{
+    const std::string fullName = "dice.hfe.world.TemplateComponent." + name;
+    IBase* component = classManager->createInstance(fullName, IID_IObjectTemplateComponent, 0);    
+    if (component)
+    {
+        char componentName[288];
+        (void)componentName;
+        const unsigned int interfaceId = static_cast<IObjectTemplateComponent*>(component)->getInterfaceID();    
+        setComponent(interfaceId, 0);                                               
+        component->release();                                                       
+    }
+    if (0)
+        Debug(DEBUGTYPE_6, "Game/Objects/Base/SimpleObjectTemplate.cpp", 0, __FUNCTION__)
+            << "Could not delete component.";
+}
+
+void SimpleObjectTemplate::mapMaterial(
+    unsigned int index,
+    const std::string& name,
+    unsigned int material)
+/* RECON: different 33:42404 */ {
+    const unsigned int size = m_materialVector.size();
+    if (index >= size)
+    {
+        unsigned int newSize = size;
+        if (newSize < index + 1)
+            newSize = index + 1;
+        m_materialVector.resize(newSize);
+        m_materialVector[index] = std::make_pair(name, material);
+    }
+    else
+    {
+        m_materialVector[index].second = material;
+    }
 }
 
 const Vec3& SimpleObjectTemplate::getAnchor() const
@@ -771,7 +787,12 @@ const Vec3& SimpleObjectTemplate::getAnchor() const
 
 void SimpleObjectTemplate::setAnchor(const Vec3& anchor)
 /* RECON: different 33:27553 */ {
-    m_anchor = anchor;
+    const float x = anchor.x;
+    const float y = anchor.y;
+    const float z = anchor.z;
+    m_anchor.x = x;
+    m_anchor.y = y;
+    m_anchor.z = z;
 }
 
 const Vec3& SimpleObjectTemplate::getAnchorOffset() const
@@ -781,7 +802,19 @@ const Vec3& SimpleObjectTemplate::getAnchorOffset() const
 
 void SimpleObjectTemplate::setAnchorOffset(const Vec3& offset)
 /* RECON: different 33:34263 */ {
-    m_anchorOffset = offset;
+    const float x = offset.x;
+    const float y = offset.y;
+    const float z = offset.z;
+    m_anchorOffset.x = x;
+    m_anchorOffset.y = y;
+    m_anchorOffset.z = z;
+}
+
+void SimpleObjectTemplate::setCollisionMesh(const std::string& mesh)
+{
+    m_collisionMesh = mesh;
+     
+    collisionManager->create(m_collisionMesh);
 }
 
 #if DEDICATED
@@ -861,26 +894,12 @@ Vec3 SimpleObjectTemplate::getAnchorPos() const
 }
 #endif
 
-void SimpleObjectTemplate::setDestroyableWindowsTemplate(const std::string&)
-{
-     
-}
-
- 
-std::string SimpleObjectTemplate::getDestroyableWindowsTemplate() const
-/* RECON: different 33:29740 */ {
-    return std::string();
-}
-
- 
 void SimpleObjectTemplate::setHasMobilePhysics(bool mobile)
 /* RECON: different 33:62274 */ {
     m_physicsFlags = static_cast<unsigned char>(
         (m_physicsFlags & 0xFD) | ((mobile ? 1 : 0) << 1));
 }
 
- 
- 
  
 bool SimpleObjectTemplate::getHasMobilePhysics() const
 {
@@ -889,15 +908,40 @@ bool SimpleObjectTemplate::getHasMobilePhysics() const
 }
 
  
+ObjectTemplate* SimpleObjectTemplate::addSoundTemplate(const std::string& name)
+{
+    ObjectTemplate* soundTemplate = static_cast<ObjectTemplate*>(
+        objectTemplateManager->createTemplate(9986001u, makeSoundTemplateName(name)));
+    soundTemplate->updateFlags(0x400, 0);
+    return soundTemplate;
+}
+
+ 
+ 
+ 
+std::string SimpleObjectTemplate::makeSoundTemplateName(const std::string& suffix) const
+{
+    std::string name = "S_";
+    name += getName();
+    name += '_';
+    name += suffix;
+    return name;
+}
+
+ 
  
 void SimpleObjectTemplate::checkPhysicsTypes()
 /* RECON: different 33:22719 */ {
     const unsigned char flags = m_physicsFlags;
 
-    if ((flags >> 3) & 1) { m_physicsType = 1; return; }
-    if ((flags >> 4) & 1) { m_physicsType = 2; return; }
-    if ((flags >> 5) & 1) { m_physicsType = 3; return; }
-    if ((flags >> 6) & 1) { m_physicsType = 4; return; }
+    const unsigned char bit3 = (flags >> 3) & 1;
+    if (bit3) { m_physicsType = 1; return; }
+    const unsigned char bit4 = (flags >> 4) & 1;
+    if (bit4) { m_physicsType = 2; return; }
+    const unsigned char bit5 = (flags >> 5) & 1;
+    if (bit5) { m_physicsType = 3; return; }
+    const unsigned char bit6 = (flags >> 6) & 1;
+    if (bit6) { m_physicsType = 4; return; }
 
      
 }
@@ -906,23 +950,16 @@ void SimpleObjectTemplate::checkPhysicsTypes()
  
 
  
-std::string SimpleObjectTemplate::makeSoundTemplateName(const std::string& suffix) const
-/* RECON: different 33:17681 */ {
-    std::string name = "S_";
-    name += getName();
-    name += "_";
-    name += suffix;
-    return name;
+void SimpleObjectTemplate::setDestroyableWindowsTemplate(const std::string&)
+{
+     
 }
 
  
  
-ObjectTemplate* SimpleObjectTemplate::addSoundTemplate(const std::string& name)
-/* RECON: different 33:13263 */ {
-    ObjectTemplate* soundTemplate = static_cast<ObjectTemplate*>(
-        objectTemplateManager->createTemplate(9986001u, makeSoundTemplateName(name)));
-    soundTemplate->updateFlags(0x400, 0);
-    return soundTemplate;
+std::string SimpleObjectTemplate::getDestroyableWindowsTemplate() const
+/* RECON: different 33:29740 */ {
+    return std::string("");
 }
 
 void* SimpleObjectTemplate::createSoundFromTemplate(const std::string& name, IObject* owner) const

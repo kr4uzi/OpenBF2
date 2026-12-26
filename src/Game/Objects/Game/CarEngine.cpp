@@ -11,6 +11,7 @@
 
 #include <cmath>
 #include <cstring>
+#include <iostream>
 #include <limits>
 
 #include "../../../Core/IBase.h"
@@ -44,10 +45,10 @@ namespace {
 
      
     float* const g_engineInertia  = hfe::Vars::getFloat("engine-inertia", 0.05f);
-    int*   const g_debugEngine    = hfe::Vars::getInt("debug-engine", 0);
+    int*   const g_debugDrawEngine = hfe::Vars::getInt("debug-engine", 0);
     float* const g_engineInertia3 = hfe::Vars::getFloat("engine-inertia3", 0.96f);
     float* const g_engineInertia2 = hfe::Vars::getFloat("engine-inertia2", 0.99f);
-    const float g_upshiftSlope = 0.174f;                     
+    const float& g_engineSlopeNoGearUpLimit = 0.174f;
 
     inline bool signedLowByteIsNegative(int value)
     /* RECON: unverified */ {
@@ -129,8 +130,8 @@ void CarEngine::revDownEngine(float targetInput, float dt)
     if (!(((((m_input))>((targetInput))) && (((m_input))>((0)))) ||
           ((((targetInput))>((m_input))) && (((m_input))<((0)))))) return;
     float inertia=*g_engineInertia2;
-    if (m_byte1DC) m_input=((float)((((m_input))*((0.9f)))));
-    if (!signedLowByteIsNegative(m_template->getEngineType()) &&
+    if (m_byte1DC == true) m_input=((float)((((m_input))*((0.9f)))));
+    if ((m_template->getEngineType() & 0x80) == 0 &&
         !(((std::numeric_limits<float>::epsilon()))>=(fabsf((((m_gearChangeRatio))-((1))))))) {
         const float input=m_input;
         const float exponent=((float)((((dt))/((m_template->m_gearChangeTime)))));
@@ -450,7 +451,7 @@ void CarEngine::handleUpdate(float dt, unsigned int flags)
             object_detail::LayoutAccess::physicsNode(getRootParent(this)));
         const Mat4& transform = getAbsoluteTransformation();
         const Vec3& forward = *reinterpret_cast<const Vec3*>(transform.m+8);
-        bool shift = forward.y < g_upshiftSlope;
+        bool shift = forward.y < g_engineSlopeNoGearUpLimit;
         if (!shift)
         {
             const float velocity = dot3(rootPhysicsNode->getPositionalSpeed(), forward);
@@ -616,35 +617,37 @@ void CarEngine::setGearChange(int change)
  
 float CarEngine::getGearRatio(int gear) const
 /* RECON: different 33:19288 */ {
-    if (!signedLowByteIsNegative(m_template->getEngineType()))                        
+    if (m_template->getEngineType() & 0x80)
     {
-        int i = 1;
-        if (gear > 0)
-            i = gear >= 6 ? 5 : gear;
-        return g_gearRatios[i];
+        if (gear != 0)
+            return m_template->getGearRatio(gear);
+        return m_template->getGearRatio(1) * 1.2f;
     }
-    if (gear != 0)
-        return (m_template->getGearRatio(gear));
-     
-    return (((m_template->getGearRatio(1)))*(1.2f));
+    int i = 1;
+    if (gear > 0)
+    {
+        i = gear;
+        if (i >= 6)
+            i = 5;
+    }
+    return g_gearRatios[i];
 }
 
  
  
 float CarEngine::getCurrentTorque() const
 /* RECON: different 33:19531 */ {
-    if (!signedLowByteIsNegative(m_template->getEngineType()))
-        return m_template->m_torque;                                                  
-     
-    float throttle = m_rotationInput.z;                                                      
-    if (m_gear <= 0)
+    if (m_template->getEngineType() & 0x80)
     {
-        if (throttle > 0.0f) throttle = 0.0f;
-    }
-    else
-    {
-        if (!(throttle > 0.0f)) throttle = 0.0f;
-    }
+        float throttle = m_rotationInput.z;
+        if (m_gear <= 0)
+        {
+            if (throttle > 0.0f) throttle = 0.0f;
+        }
+        else
+        {
+            if (!(throttle > 0.0f)) throttle = 0.0f;
+        }
 #if !DEDICATED || defined(_WIN32)
      
      
@@ -656,12 +659,12 @@ float CarEngine::getCurrentTorque() const
     }
     return (((m_template->getTorque(m_input)))*(throttle));
 #else
-     
-    float factor = throttle;
-    if (static_cast<float>(m_template->m_newCar2UseClutchedTorque) != 0.0f)                            
-        factor = ((float)(((throttle)*(m_soundInput))));                    
-    return (((m_template->getTorque(m_input)))*(factor));
+        if (static_cast<float>(m_template->m_newCar2UseClutchedTorque) != 0.0f)
+            throttle *= m_soundInput;
+        return m_template->getTorque(m_input) * throttle;
 #endif
+    }
+    return m_template->m_torque;
 }
 
 }  

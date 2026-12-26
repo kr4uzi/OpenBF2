@@ -145,8 +145,8 @@ bool FileChangeManager::removeListener(IFileChangeListener* listener, const std:
  
  
 bool FileChangeManager::removeListener(IFileChangeListener* listener)
-/* RECON: different 33:39955 */ {
-    return removeListener(listener, std::string());
+{
+    return removeListener(listener, std::string(""));
 }
 
  
@@ -179,7 +179,7 @@ float FileChangeManager::getDelayTime()
 
 
 void FileChangeManager::update()
-/* RECON: unverified 33:58367 */ {
+{
     if (!m_enable)
         return;
 
@@ -273,7 +273,7 @@ void FileChangeManager::init()
 
  
 bool FileChangeManager::addPath(const std::string& path)
-/* RECON: unverified 33:60591 */ {
+{
     for (std::vector<std::string>::iterator it = m_paths.begin(); it != m_paths.end(); ++it)
     {
         if (equalsIgnoreCase(*it, path))
@@ -301,7 +301,7 @@ bool FileChangeManager::addPath(const std::string& path)
  
  
 long long FileChangeManager::getFileTime(const std::string& name)
-/* RECON: unverified 33:49959 */ {
+{
     FileInfo info;
 
     if (fileManager->getFileInfo(name, info))
@@ -340,10 +340,9 @@ int FileChangeManager::getRef()
 int FileChangeManager::release()
 /* RECON: different 33:40574 */ {
     int count = m_refCount - 1;
-    bool last  = (m_refCount == 1);
     m_refCount = count;
 
-    if (last && this)
+    if (count == 0 && this)
         delete this;
 
     return count;

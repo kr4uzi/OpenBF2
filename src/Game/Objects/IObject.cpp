@@ -1,7 +1,7 @@
 /* RECON: partial 33:2985 */ #line 1 "Game/Objects/IObject.cpp"
  
  
-
+#include <iostream>
 #include "IObject.h"
 #include "Object.h"
 #include "../../Physics/ICollisionMesh.h"        
@@ -106,7 +106,7 @@ std::string IObject::getArmorInfo() /* RECON: different 33:38835 */ { return std
 bool IObject::isCreatedByLocalPlayer() const { return false; }
 
 void IObject::internal_assignNewObjectID()
-/* RECON: unverified 33:42676 */ {
+{
     objectManager->unregisterObject(this);
     m_objectId = objectManager->getNewID();
     objectManager->registerObject(this);

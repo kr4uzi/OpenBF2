@@ -38,6 +38,10 @@ public:
     bool save(const std::string& file, VariableSet);
 
     bool registerUserVar(const std::string&, bool, VariableSet);
+    void registerVar(const std::string& name, const int& defaultValue, bool archive, VariableSet set);
+    void registerVar(const std::string& name, const bool& defaultValue, bool archive, VariableSet set);
+    void registerVar(const std::string& name, const float& defaultValue, bool archive, VariableSet set);
+    void registerVar(const std::string& name, const std::string& defaultValue, bool archive, VariableSet set);
      
      
     bool registerDevVar(const std::string&, bool, VariableSet);

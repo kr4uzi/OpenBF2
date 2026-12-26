@@ -51,7 +51,7 @@ void ReservedSlots::setConfigFile(const std::string& configFile)
  
  
 bool ReservedSlots::load()
-/* RECON: unverified 33:49809 */ {
+{
     if (m_configFile.empty()
         || !io::fileManager->fileExists(m_configFile))     
         return false;

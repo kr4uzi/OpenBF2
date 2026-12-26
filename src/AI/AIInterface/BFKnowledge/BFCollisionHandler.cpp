@@ -47,7 +47,7 @@ IBFCollisionHandler::IBFCollisionHandler()
 }
 
 IBFCollisionHandler::~IBFCollisionHandler()
-/* RECON: unverified 33:34202 33:35801 33:50042 */ {
+{
     if (CommonSingletonServer::m_iBFCollisionHandler == this)
     {
          
@@ -169,6 +169,16 @@ inline world::GenericProjectile* asGenericProjectile(world::IProjectileObject* p
     return static_cast<world::GenericProjectile*>(projectile);
 }
 
+inline void copyVec3(Vec3& dst, const Vec3& src)
+/* RECON: unverified */ {
+    const float x = src.x;
+    const float y = src.y;
+    const float z = src.z;
+    dst.x = x;
+    dst.y = y;
+    dst.z = z;
+}
+
 inline IAIObject* aiObjectOf(world::IObject* object)
 /* RECON: unverified */ {
     return static_cast<IAIObject*>(world::object_detail::LayoutAccess::aiObject(object));    
@@ -249,7 +259,7 @@ void BFCollisionHandler::handleCollision(world::IObject* projectile, world::IObj
  
 int BFCollisionHandler::handleProjectileTimeout(world::IProjectileObject* projectile, world::IObject* owner)
 /* RECON: different 33:20109 */ {
-    world::IPlayer* const player = asGenericProjectile(projectile)->getPlayer();                
+    world::IPlayer* const player = projectile->getPlayer();
     if (player)
     {
         const int playerId = player->getId();
@@ -266,7 +276,6 @@ int BFCollisionHandler::handleProjectileTimeout(world::IProjectileObject* projec
         owner->queryComponent(world::IID_IProjectileDetonationComp, world::IID_IProjectileDetonationComp));
     if (detonation && detonation->getShowMineIndicationIcon())
         static_cast<IAIMineManager*>(CommonSingletonServer::m_iAIMineManager)->mineRemoved(owner->getObjectId());
-    return 0;
 }
 
  
@@ -277,7 +286,7 @@ int BFCollisionHandler::handleProjectileTimeout(world::IProjectileObject* projec
  
 int BFCollisionHandler::handleProjectileFire(const Vec3& from, world::IProjectileObject*  ,
                                              world::IObject* object, world::IPlayer* player)
-/* RECON: different 33:30006 */ {
+{
     world::IObject* const vehicle = player->getVehicle();                                       
     IAIObject* const shooter = vehicle ? aiObjectOf(vehicle) : 0;
     if (shooter)
@@ -438,32 +447,29 @@ void BFCollisionHandler::reset()
  
 void BFCollisionHandler::updateBotProjectiles()
 /* RECON: different 33:33598 */ {
-    int count=m_count;
-    for (int id = 0; id < count; ++id)
+    for (int id = 0; id < m_count; ++id)
     {
         BotProjectile* const record = m_projectiles[id];
-        if (!record->m_active || record->m_passed)
-            continue;
-
-        const Vec3& position = record->m_object->getAbsolutePosition();
-#if DEDICATED && !defined(_MSC_VER)
-         
-        const float distance=distXZSqr(record->m_startPoint,position);
-        record->m_maxHeight=record->m_maxHeight < position.y ? position.y : record->m_maxHeight;
-        const bool shortOfTarget=(((record->m_passDistanceSq))>(distance));
-#else
-        const bool shortOfTarget =
-            botProjectileShortOfTarget(record->m_startPoint, position, record->m_passDistanceSq);
-        record->m_maxHeight = record->m_maxHeight < position.y ? position.y : record->m_maxHeight;
-#endif
-        if (shortOfTarget)
-            record->m_prePoint = position;
-        else
+        if (record->m_active && !record->m_passed)
         {
-            record->m_passed = true;
-            record->m_postPoint = position;
+            const Vec3& position = record->m_object->getAbsolutePosition();
+#if DEDICATED && !defined(_MSC_VER)
+            const float distance = distXZSqr(record->m_startPoint, position);
+            record->m_maxHeight = record->m_maxHeight < position.y ? position.y : record->m_maxHeight;
+            const bool shortOfTarget = record->m_passDistanceSq > distance;
+#else
+            const bool shortOfTarget =
+                botProjectileShortOfTarget(record->m_startPoint, position, record->m_passDistanceSq);
+            record->m_maxHeight = record->m_maxHeight < position.y ? position.y : record->m_maxHeight;
+#endif
+            if (shortOfTarget)
+                copyVec3(record->m_prePoint, position);
+            else
+            {
+                record->m_passed = true;
+                copyVec3(record->m_postPoint, position);
+            }
         }
-        count=m_count;
     }
 }
 
@@ -472,14 +478,14 @@ void BFCollisionHandler::updateBotProjectiles()
  
  
 void BFCollisionHandler::addBotProjectile(int id, world::IObject* object, const Vec3& at)
-/* RECON: different 33:20517 */ {
+{
     BotProjectile* const record = m_projectiles[id];
     record->m_active = true;
     record->m_passed = false;
     record->m_object = object;
-    record->m_targetPoint = at;
-    record->m_startPoint = object->getAbsolutePosition();
-    record->m_prePoint = object->getAbsolutePosition();
+    copyVec3(record->m_targetPoint, at);
+    copyVec3(record->m_startPoint, object->getAbsolutePosition());
+    copyVec3(record->m_prePoint, object->getAbsolutePosition());
     record->m_passDistanceSq = distXZSqr(record->m_startPoint, record->m_targetPoint);
     record->m_maxHeight = record->m_prePoint.y;
 }

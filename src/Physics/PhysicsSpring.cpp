@@ -11,6 +11,7 @@
 #include "ResponseArithmetic.h"
 
 #include <math.h>
+#include <iostream>
 
 #include "BasicPhysicsSystem.h"                               
 #include "IResponsePhysics.h"                                 
@@ -27,20 +28,24 @@
 #include "../Math/Mat4.h"
 #include "../Platform/X87Compat.h"
 
+namespace {
+    int* const   g_forceSleeping       = dice::hfe::Vars::getInt("phy-force-sleeping", 0);
+    int* const   g_forceAwake          = dice::hfe::Vars::getInt("phy-force-awake", 0);
+    float* const g_wheelFrictionLoss   = dice::hfe::Vars::getFloat("phy-fri-wheel", 0.99f);
+    float* const g_wheelFrictionLoss2  = dice::hfe::Vars::getFloat("phy-fri-wheel2", 1.0f);
+    float* const g_wheelInertia        = dice::hfe::Vars::getFloat("wheel-inertia", 0.1f);
+    int* const   g_debugSpringOnServer = dice::hfe::Vars::getInt("phy-spring-server-debug", 1);
+    int* const   g_debugSpringOnClient = dice::hfe::Vars::getInt("phy-spring-client-debug", 0);
+    float* const g_torqueMult          = dice::hfe::Vars::getFloat("wh-torque-mult", 0.5f);
+    float* const g_torqueOffs          = dice::hfe::Vars::getFloat("wh-torque-offs", 1.0f);
+}
+
 namespace dice {
 namespace hfe {
 namespace world {
 
 extern IBase* basicPhysicsSystem;                             
 
-namespace {
-     
-    int* const   g_phyForceSleeping = hfe::Vars::getInt("phy-force-sleeping", 0);      
-    int* const   g_phyForceAwake    = hfe::Vars::getInt("phy-force-awake", 0);         
-    float* const g_phyFriWheel      = hfe::Vars::getFloat("phy-fri-wheel", 0.99f);     
-    float* const g_phyFriWheel2     = hfe::Vars::getFloat("phy-fri-wheel2", 1.0f);     
-    float* const g_wheelInertia     = hfe::Vars::getFloat("wheel-inertia", 0.1f);      
-}
 
  
  
@@ -112,7 +117,7 @@ void PhysicsSpring::reset()
  
 void PhysicsSpring::setIsSleeping()
 /* RECON: different 33:50076 */ {
-    if (*g_phyForceAwake == 1)
+    if (*g_forceAwake == 1)
     {
         m_sleepiness = m_sleepTimeout;                                                
         m_object->updateFlags(0x800u, 0u);                                            
@@ -125,13 +130,13 @@ void PhysicsSpring::setIsSleeping()
 
 void PhysicsSpring::setSleepiness(int sleepiness)
 /* RECON: different 33:29227 */ {
-    if (*g_phyForceAwake == 1)
+    if (*g_forceAwake == 1)
     {
         m_sleepiness = m_sleepTimeout;
         m_object->updateFlags(0x800u, 0u);
         return;
     }
-    if (*g_phyForceSleeping == 1)
+    if (*g_forceSleeping == 1)
     {
         m_sleepiness = 0;
         m_object->updateFlags(0u, 0x800u);
@@ -144,20 +149,13 @@ void PhysicsSpring::setSleepiness(int sleepiness)
             m_object->updateFlags(0u, 0x800u);
             const Mat4& inv = m_object->getParent()->getInvAbsoluteTransformation();   
             const float* m = inv.m;
-#if DEDICATED && !defined(_MSC_VER)
-             
-            using namespace moment_arithmetic;
-            const Vec3 rest=springRest(m,m_deflection,m_relationToParentPosition);
-#else
             Vec3 d;
             d.x = m[0] * m_deflection.x + m[4] * m_deflection.y + m[8]  * m_deflection.z;
             d.y = m[1] * m_deflection.x + m[5] * m_deflection.y + m[9]  * m_deflection.z;
             d.z = m[2] * m_deflection.x + m[6] * m_deflection.y + m[10] * m_deflection.z;
-            Vec3 rest;
-            rest.x = m_relationToParentPosition.x - d.x;
-            rest.y = m_relationToParentPosition.y - d.y;
-            rest.z = m_relationToParentPosition.z - d.z;
-#endif
+            Vec3 rest(m_relationToParentPosition.x - d.x,
+                      m_relationToParentPosition.y - d.y,
+                      m_relationToParentPosition.z - d.z);
             m_object->setRelativePosition(rest);                                      
             m_wheelAngle = 0.0f;
         }
@@ -172,7 +170,7 @@ void PhysicsSpring::setSleepiness(int sleepiness)
 
 void PhysicsSpring::setIsSleepier()
 /* RECON: different 33:53337 */ {
-    if (*g_phyForceAwake == 1)
+    if (*g_forceAwake == 1)
         return;
     if (m_sleepiness > 1)
     {
@@ -188,7 +186,7 @@ void PhysicsSpring::setIsSleepier()
 
 void PhysicsSpring::setIsAwake()
 /* RECON: different 33:10870 */ {
-    if (*g_phyForceSleeping == 1)
+    if (*g_forceSleeping == 1)
         return;
     if (m_sleepiness > 0)
     {
@@ -207,14 +205,16 @@ const Vec3& PhysicsSpring::calcDefaultPosition(const SpringTemplate* springTempl
 #if DEDICATED && !defined(_MSC_VER)
      
     
-    const float strength=springTemplate->getStrength();
-    float y=(0.15000001f);
-    if ((((strength))>((0))))
-        y=((((-(static_cast<IPhysicsSystem*>(basicPhysicsSystem)->getGravity()))/((((strength))*((4))))))*((1.5f)));
-    if (((y)>((1)))) y=(1);
-    if (((y)<((0)))) y=(0);
-    m_deflection.x=m_deflection.z=0;
-    m_deflection.y=((float)(((y)*((-1)))));
+    static const float mod = -1.0f;
+    const float strength = springTemplate->getStrength();
+    float y = 0.15000001f;
+    if (strength > 0.0f)
+        y = -static_cast<IPhysicsSystem*>(basicPhysicsSystem)->getGravity() / (strength * 4.0f) * 1.5f;
+    if (y > 1.0f) y = 1.0f;
+    if (y < 0.0f) y = 0.0f;
+    m_deflection.x = 0.0f;
+    m_deflection.z = 0.0f;
+    m_deflection.y = y * mod;
     return m_deflection;
 #else
     static const float mod = -1.0f;                                                   
@@ -408,12 +408,12 @@ void PhysicsSpring::updatePhysics(float dt)
      
     if (engine && (static_cast<unsigned int>(engine->getEngineType()) & 0x80u) != 0)  
     {
-        m_wheelSpin = *g_phyFriWheel2 * m_wheelSpin;
+        m_wheelSpin = *g_wheelFrictionLoss2 * m_wheelSpin;
         rotateWheel(m_wheelSpin, dt);
         return;
     }
 
-    m_wheelSpin = *g_phyFriWheel * m_wheelSpin;
+    m_wheelSpin = *g_wheelFrictionLoss * m_wheelSpin;
     if (grip && (grip->getPermanentGrip() & 0x88) != 0 && engine && (engine->getEngineType() & 0x40) != 0)
     {
         float spin = m_wheelSpin;

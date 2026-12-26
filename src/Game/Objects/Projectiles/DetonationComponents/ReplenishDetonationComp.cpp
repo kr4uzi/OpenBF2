@@ -1,6 +1,6 @@
 /* RECON: partial 33:2545 */ #line 1 "Game/Objects/Projectiles/DetonationComponents/ReplenishDetonationComp.cpp"
  
-
+#include <iostream>
 #include "ReplenishDetonationComp.h"
 
 #include <sstream>
@@ -164,11 +164,9 @@ int ReplenishDetonationComp::getRef() { return m_refCount; }
  
  
 int ReplenishDetonationComp::release()
-/* RECON: different 33:31550 */ {
-    const int remaining = m_refCount - 1;
-    const bool last = (m_refCount == 1);
-    m_refCount = remaining;
-    if (last && this)
+{
+    int remaining = m_refCount; --remaining; m_refCount = remaining;
+    if (remaining == 0)
         delete this;
     return remaining;
 }
@@ -179,9 +177,10 @@ void* ReplenishDetonationComp::queryInterface(unsigned int iid) const
         const_cast<ReplenishDetonationComp*>(this);
     if (iid == IID_IBase || iid == IID_IObjectComponent)
         return static_cast<IObjectComponent*>(self);
-    if (iid == IID_IProjectileComp || iid == IID_IProjectileDetonationComp)
+    if (iid == IID_IProjectileComp)
         return static_cast<IProjectileDetonationComp*>(self);
-    return 0;
+    return iid == IID_IProjectileDetonationComp
+        ? static_cast<IProjectileDetonationComp*>(self) : 0;
 }
 unsigned int ReplenishDetonationComp::getInterfaceID() const
 {
@@ -214,9 +213,8 @@ void* ReplenishDetonationCompTemplate::queryInterface(unsigned int iid) const
     {
         return self;
     }
-    if (iid == io::IID_IConsoleSaveable)
-        return static_cast<io::IConsoleSaveable*>(self);
-    return 0;
+    return iid == io::IID_IConsoleSaveable
+        ? static_cast<io::IConsoleSaveable*>(self) : 0;
 }
 
  

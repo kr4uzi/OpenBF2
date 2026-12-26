@@ -11,6 +11,38 @@
     {
       "new": "    const int item = event.m_voteItem;\n    int option = event.m_voteOption;\n    if (!event.m_voteStatus)\n        option = 0;\n",
       "old": "    const int item = event.m_voteItem;\n    const int option = event.m_voteStatus ? event.m_voteOption : 0;\n"
+    },
+    {
+      "new": "#include <iostream>\n#include \"ServerVoteManager.h\"\n",
+      "old": " \n#include \"ServerVoteManager.h\"\n"
+    },
+    {
+      "new": "ServerVoteManager::ServerVoteManager()\n{\n",
+      "old": "ServerVoteManager::ServerVoteManager()\n    : m_mapChangePending(false)                     \n    , m_nextMapIndex(0)                             \n{\n"
+    },
+    {
+      "new": "    m_mutinyVotes[2].m_type = Vote::VTMutiny;       \n    m_mapChangePending = false;\n    m_nextMapIndex = 0;\n}\n",
+      "old": "    m_mutinyVotes[2].m_type = Vote::VTMutiny;       \n}\n"
+    },
+    {
+      "new": "    const bool participate = (option == Vote::VOFor);\n    player->setParticipateInVoting(participate);\n",
+      "old": "    player->setParticipateInVoting(option == 0);                            \n"
+    },
+    {
+      "new": "void ServerVoteManager::setVoteKickPlayerMajority(float majority, int team)\n{\n    int index = team;\n    if ((unsigned int)(team - 1) >= 2u)\n        index = 1;\n",
+      "old": "void ServerVoteManager::setVoteKickPlayerMajority(float majority, int team)\n{\n    const int index = ((unsigned int)(team - 1) >= 2u) ? 1 : team;\n"
+    },
+    {
+      "new": "float ServerVoteManager::getVoteKickPlayerMajority(int team) const\n{\n    int index = team;\n    if ((unsigned int)(team - 1) >= 2u)\n        index = 1;\n",
+      "old": "float ServerVoteManager::getVoteKickPlayerMajority(int team) const\n{\n    const int index = ((unsigned int)(team - 1) >= 2u) ? 1 : team;\n"
+    },
+    {
+      "new": "void ServerVoteManager::setEnableKickPlayerVote(bool enable, int team)\n{\n    int index = team;\n    if ((unsigned int)(team - 1) >= 2u)\n        index = 1;\n",
+      "old": "void ServerVoteManager::setEnableKickPlayerVote(bool enable, int team)\n{\n    const int index = ((unsigned int)(team - 1) >= 2u) ? 1 : team;\n"
+    },
+    {
+      "new": "bool ServerVoteManager::getEnableKickPlayerVote(int team) const\n{\n    int index = team;\n    if ((unsigned int)(team - 1) >= 2u)\n        index = 1;\n",
+      "old": "bool ServerVoteManager::getEnableKickPlayerVote(int team) const\n{\n    const int index = ((unsigned int)(team - 1) >= 2u) ? 1 : team;\n"
     }
   ],
   "version": 1

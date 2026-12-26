@@ -1,7 +1,7 @@
 /* RECON: partial 33:2186 */ #line 1 "Game/Objects/Networkables/GenericProjectileNetworkable.cpp"
  
  
-
+#include <iostream>
 #include "Networkables.h"
 #include "../../../Physics/StateHistoryArithmetic.h"
 #include "../../../Physics/ObjectNetworkArithmetic.h"

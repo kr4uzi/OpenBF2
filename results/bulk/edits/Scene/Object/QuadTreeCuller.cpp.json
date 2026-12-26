@@ -83,6 +83,22 @@
     {
       "new": "static int stub_38(int*) /* RECON: stub 33:47496 */ { int a[40]; a[0] = 0; a[1] = 0; stub_38(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_38(a); } return x+y+z; }  \nvoid QuadTreeCuller::getFrustumVisibleObjects(Node* node)\n",
       "old": " \nvoid QuadTreeCuller::getFrustumVisibleObjects(Node* node)\n"
+    },
+    {
+      "new": "inline void setVector(Vec3& v, float x, float y, float z)\n{\n    v.x = x;\n    v.y = y;\n    v.z = z;\n}\n\ninline Vec3 matrixPosition(const Mat4& transform)\n",
+      "old": "inline Vec3 matrixPosition(const Mat4& transform)\n"
+    },
+    {
+      "new": "    , m_numberOfObjects(0)\n{\n    m_horizontalDirectionNormalized.x = 0.0f;\n    m_horizontalDirectionNormalized.y = 0.0f;\n    m_horizontalDirectionNormalized.z = 0.0f;\n    m_horizontalCentre.x = 0.0f;\n    m_root = 0;\n    m_queryGeneration = 0;\n}\n",
+      "old": "    , m_numberOfObjects(0)\n    , m_initialized(false)\n    , m_insertingObject(0)\n    , m_horizontalHalfLength(0.0f)\n    , m_queryOrigin(0)\n    , m_queryRadius(0.0f)\n    , m_queryOut(0)\n    , m_queryAllVisible(0)\n    , m_queryPredicator(0)\n    , m_directionOut(0)\n    , m_root(0)\n    , m_queryGeneration(0)\n{\n    m_directionStart.x = m_directionStart.y = m_directionStart.z = 0.0f;\n    m_directionEnd.x = m_directionEnd.y = m_directionEnd.z = 0.0f;\n    m_directionNormalized.x = m_directionNormalized.y = m_directionNormalized.z = 0.0f;\n    m_horizontalDirectionNormalized.x = 0.0f;\n    m_horizontalDirectionNormalized.y = 0.0f;\n    m_horizontalDirectionNormalized.z = 0.0f;\n    m_horizontalCentre.x = m_horizontalCentre.y = m_horizontalCentre.z = 0.0f;\n}\n"
+    },
+    {
+      "new": "        Node* node = it->node;\n        node->objects.erase(it->iterator);\n        for (; node; node = node->parent)\n            --node->count;\n",
+      "old": "        it->node->objects.erase(it->iterator);\n        for (Node* node = it->node; node; node = node->parent)\n            --node->count;\n"
+    },
+    {
+      "new": "    setVector(m_directionStart, minimum.x, minimum.y, minimum.z);\n    setVector(m_directionEnd, maximum.x, maximum.y, maximum.z);\n    m_queryPredicator = predicator;\n    getBoxObjects(m_root);\n",
+      "old": "    m_directionStart = minimum;\n    m_directionEnd = maximum;\n    m_queryPredicator = predicator;\n    getBoxObjects(m_root);\n"
     }
   ],
   "version": 1

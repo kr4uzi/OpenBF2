@@ -99,6 +99,14 @@
     {
       "new": "               \"EffectBundleTemplate.\"\n            << \" Area:\" << areaName;\n",
       "old": "               \"EffectBundleTemplate.\"\n            << \" Area:\" << m_template->getName();\n"
+    },
+    {
+      "new": "    for (std::set<AmbientEffectArea*>::iterator it = m_areas.begin(); it != m_areas.end(); ++it)\n    {\n        AmbientEffectArea* area = *it;\n        if (area->getTriggerId() == triggerId)\n            objects.push_back(static_cast<IObject*>(area->queryInterface(IID_IObject)));\n    }\n    return objects.size() != 0;\n",
+      "old": "    for (std::set<AmbientEffectArea*>::iterator it = m_areas.begin(); it != m_areas.end(); ++it)\n        if ((*it)->getTriggerId() == triggerId)\n            objects.push_back(static_cast<IObject*>((*it)->queryInterface(IID_IObject)));\n    return !objects.empty();\n"
+    },
+    {
+      "new": "    : Bundle(objectTemplate), m_refCount(1), m_template(objectTemplate)\n{\n    m_lastRandom = 0x759DC150;\n    m_effectContainer = 0;\n    m_effectTemplate = 0;\n    m_id = areaId++;                 \n",
+      "old": "    : Bundle(objectTemplate), m_refCount(1), m_template(objectTemplate),\n      m_lastRandom(0x759DC150), m_effectContainer(0), m_effectTemplate(0)\n{\n    m_id = areaId++;                 \n"
     }
   ],
   "version": 1

@@ -285,7 +285,7 @@ public:
     bool simulateFrame(float dt);                              
     bool simulatePlayersUpdate(float dt);                      
     bool simulatePlayerUpdate(world::IPlayer* player, float dt);       
-    void simulatePlayersPhysics(float dt);                     
+    bool simulatePlayersPhysics(float dt);                     
      
      
     bool simulatePlayerPhysics(world::IPlayer* player, float dt);      

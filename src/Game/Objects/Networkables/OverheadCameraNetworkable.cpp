@@ -3,7 +3,7 @@
  
  
  
-
+#include <iostream>
 #include "Networkables.h"
 #include "../../../Physics/CameraStateArithmetic.h"
 #include "../../../Physics/ObjectNetworkArithmetic.h"
@@ -87,10 +87,11 @@ int OverheadCameraNetworkable::getRef()
 }
 
 int OverheadCameraNetworkable::release()
-/* RECON: different 33:17217 */ {
-    const bool last = (m_refCount == 1);
-    int left = m_refCount; --left; m_refCount = left;
-    if (last && this != 0)
+{
+    int left = m_refCount;
+    --left;
+    m_refCount = left;
+    if (left == 0 && this != 0)
         delete this;
     return left;
 }
@@ -101,9 +102,9 @@ void* OverheadCameraNetworkable::queryInterface(unsigned int iid) const
     OverheadCameraNetworkable* self = const_cast<OverheadCameraNetworkable*>(this);
     if (iid == IID_IBase || iid == io::IID_INetworkable)
         return static_cast<io::INetworkable*>(self);
-    if (iid == io::IID_INetworkableObject)
-        return static_cast<io::INetworkableObject*>(self);
-    return 0;
+    return (iid == io::IID_INetworkableObject)
+        ? static_cast<io::INetworkableObject*>(self)
+        : 0;
 }
 
  
@@ -192,16 +193,16 @@ void OverheadCameraNetworkable::updateStateMask(unsigned int* stateMask)
  
 bool OverheadCameraNetworkable::getBaseLine(io::BaseLineData& baseline)
 /* RECON: different 33:38862 */ {
-    const unsigned int cursor = baseline.m_cursor;
+    unsigned int cursor = baseline.m_cursor;
+    float* out = reinterpret_cast<float*>(baseline.m_data + 2 * cursor);
     if (cursor + 12 > 0x200)
         return false;
 
     const Record& record = m_records[m_head];
-    float* out = reinterpret_cast<float*>(baseline.m_data + 2 * cursor);
     out[0] = record.position.x;
     out[1] = record.position.y;
     out[2] = record.position.z;
-    baseline.m_cursor = static_cast<unsigned short>(cursor + 12);
+    baseline.m_cursor += 12;
     return true;
 }
 

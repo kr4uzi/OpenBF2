@@ -3,6 +3,18 @@
     {
       "new": "    int r = m_refCount; --r; m_refCount = r;\n",
       "old": "    const int r = --m_refCount;\n"
+    },
+    {
+      "new": "        return static_cast<ISpawnPointTemplate*>(self);\n    if (iid == io::IID_IConsoleSaveable)\n        return static_cast<io::IConsoleSaveable*>(self);\n    return 0;\n",
+      "old": "        return static_cast<ISpawnPointTemplate*>(self);\n    return 0;\n"
+    },
+    {
+      "new": "    if (classId == CID_SpawnPointTemplate)\n        return this;\n    return classId == world::CID_ObjectTemplate ? this : 0;\n",
+      "old": "    if (classId == CID_SpawnPointTemplate || classId == world::CID_ObjectTemplate)\n        return this;\n    return 0;\n"
+    },
+    {
+      "new": "void  SpawnPointTemplate::setSpawnPositionOffset(Vec3& v)\n{\n    Vec3* dst = &m_spawnPositionOffset;\n    *dst = v;\n}\n",
+      "old": "void  SpawnPointTemplate::setSpawnPositionOffset(Vec3& v)   { m_spawnPositionOffset = v; }\n"
     }
   ],
   "version": 1

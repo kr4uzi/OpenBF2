@@ -1,6 +1,6 @@
 /* RECON: partial 33:586 */ #line 1 "Game/Common/GameEvent.cpp"
  
-
+#include <iostream>
 #include "GameEvent.h"
 
 #include "../../IO/BitStream.h"               

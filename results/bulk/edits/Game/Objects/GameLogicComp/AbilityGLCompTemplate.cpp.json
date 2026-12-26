@@ -1,0 +1,9 @@
+{
+  "edits": [
+    {
+      "new": "    const int remaining = m_refCount - 1;\n    m_refCount = remaining;\n    if (remaining == 0 && this)\n        delete this;\n    return remaining;\n",
+      "old": "    const int remaining = m_refCount - 1;\n    const bool last = (m_refCount == 1);\n    m_refCount = remaining;\n    if (last && this)\n        delete this;\n    return remaining;\n"
+    }
+  ],
+  "version": 1
+}

@@ -89,10 +89,11 @@ bool Parser::exchangeConstant(const std::string& name, std::string& out)
 
  
 bool Parser::exchangeVariable(const std::string& name, std::string& out)
-/* RECON: different 33:65792 */ {
+{
+    std::map<std::string, std::string, NoCaseStringCompare>::iterator entry;
     for (int i = m_depth; i >= 0; --i)
     {
-        __typeof__(m_levels[i].m_variables.find(name)) entry = m_levels[i].m_variables.find(name);
+        entry = m_levels[i].m_variables.find(name);
         if (entry != m_levels[i].m_variables.end())
         {
             out.assign(entry->second);
@@ -191,21 +192,25 @@ bool Parser::setVariable(const std::string& name, const std::string& value)
 
  
 bool Parser::addVariable(const std::string& name, const std::string& value)
-/* RECON: different 33:55511 */ {
-    __typeof__(m_levels[m_depth].m_variables) &variables = m_levels[m_depth].m_variables;
-    if (variables.find(name) != variables.end())
+{
+    std::map<std::string, std::string, NoCaseStringCompare>::iterator entry;
+    entry = m_levels[m_depth].m_variables.find(name);
+    if (entry != m_levels[m_depth].m_variables.end())
         return false;
-    variables.insert(std::make_pair(name, value));
+    m_levels[m_depth].m_variables.insert(
+        std::map<std::string, std::string, NoCaseStringCompare>::value_type(name, value));
     return true;
 }
 
  
 bool Parser::addConstant(const std::string& name, const std::string& value)
-/* RECON: different 33:47821 */ {
-    __typeof__(m_levels[m_depth].m_constants) &constants = m_levels[m_depth].m_constants;
-    if (constants.find(name) != constants.end())
+{
+    std::map<std::string, std::string, NoCaseStringCompare>::iterator entry;
+    entry = m_levels[m_depth].m_constants.find(name);
+    if (entry != m_levels[m_depth].m_constants.end())
         return false;
-    constants.insert(std::make_pair(name, value));
+    m_levels[m_depth].m_constants.insert(
+        std::map<std::string, std::string, NoCaseStringCompare>::value_type(name, value));
     return true;
 }
 

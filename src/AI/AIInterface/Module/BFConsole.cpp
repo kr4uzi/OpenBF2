@@ -154,21 +154,21 @@ std::istream& operator>>(std::istream& stream, CombatStrengthType& type)
  
  
 AITemplate* getActiveAITemplate()
-/* RECON: unverified 33:62725 */ {
+{
     return AITemplateManager::m_instance ? AITemplateManager::m_instance->getActiveTemplate() : 0;
 }
 
  
  
 WeaponTemplate* getActiveWeaponTemplate()
-/* RECON: unverified 33:14285 */ {
+{
     return WeaponTemplateManager::m_instance ? WeaponTemplateManager::m_instance->getActiveTemplate() : 0;
 }
 
  
  
 KitTemplate* getActiveKitTemplate()
-/* RECON: unverified 33:23785 */ {
+{
     return KitTemplateManager::m_instance ? KitTemplateManager::m_instance->getActiveTemplate() : 0;
 }
 
@@ -775,23 +775,23 @@ BFConsole::BFConsole()
     if (!m_instance)
         m_instance = this;
 
-    m_radioMessageTypes.insert(std::make_pair(std::string("req_new_order"),           static_cast<AIRadioMessageType>(14)));
-    m_radioMessageTypes.insert(std::make_pair(std::string("defend"),                  static_cast<AIRadioMessageType>(15)));
-    m_radioMessageTypes.insert(std::make_pair(std::string("attack_position"),         static_cast<AIRadioMessageType>(16)));
-    m_radioMessageTypes.insert(std::make_pair(std::string("move"),                    static_cast<AIRadioMessageType>(17)));
-    m_radioMessageTypes.insert(std::make_pair(std::string("bail_out"),                static_cast<AIRadioMessageType>(0)));
-    m_radioMessageTypes.insert(std::make_pair(std::string("get_in"),                  static_cast<AIRadioMessageType>(1)));
-    m_radioMessageTypes.insert(std::make_pair(std::string("req_pickup"),              static_cast<AIRadioMessageType>(2)));
-    m_radioMessageTypes.insert(std::make_pair(std::string("medic"),                   static_cast<AIRadioMessageType>(3)));
-    m_radioMessageTypes.insert(std::make_pair(std::string("need_repair"),             static_cast<AIRadioMessageType>(4)));
-    m_radioMessageTypes.insert(std::make_pair(std::string("roger_that"),              static_cast<AIRadioMessageType>(6)));
-    m_radioMessageTypes.insert(std::make_pair(std::string("negative"),                static_cast<AIRadioMessageType>(7)));
-    m_radioMessageTypes.insert(std::make_pair(std::string("PLAYER_CONFIRM_thankyou"), static_cast<AIRadioMessageType>(8)));
-    m_radioMessageTypes.insert(std::make_pair(std::string("PLAYER_CONFIRM_sorry"),    static_cast<AIRadioMessageType>(9)));
-    m_radioMessageTypes.insert(std::make_pair(std::string("need_ammo"),               static_cast<AIRadioMessageType>(10)));
-    m_radioMessageTypes.insert(std::make_pair(std::string("PLAYER_TACTICS_gogogo"),   static_cast<AIRadioMessageType>(11)));
-    m_radioMessageTypes.insert(std::make_pair(std::string("PLAYER_TACTICS_followme"), static_cast<AIRadioMessageType>(12)));
-    m_radioMessageTypes.insert(std::make_pair(std::string("laserpaint"),              static_cast<AIRadioMessageType>(13)));
+    m_radioMessageTypes.insert(std::make_pair("req_new_order",           static_cast<AIRadioMessageType>(14)));
+    m_radioMessageTypes.insert(std::make_pair("defend",                  static_cast<AIRadioMessageType>(15)));
+    m_radioMessageTypes.insert(std::make_pair("attack_position",         static_cast<AIRadioMessageType>(16)));
+    m_radioMessageTypes.insert(std::make_pair("move",                    static_cast<AIRadioMessageType>(17)));
+    m_radioMessageTypes.insert(std::make_pair("bail_out",                static_cast<AIRadioMessageType>(0)));
+    m_radioMessageTypes.insert(std::make_pair("get_in",                  static_cast<AIRadioMessageType>(1)));
+    m_radioMessageTypes.insert(std::make_pair("req_pickup",              static_cast<AIRadioMessageType>(2)));
+    m_radioMessageTypes.insert(std::make_pair("medic",                   static_cast<AIRadioMessageType>(3)));
+    m_radioMessageTypes.insert(std::make_pair("need_repair",             static_cast<AIRadioMessageType>(4)));
+    m_radioMessageTypes.insert(std::make_pair("roger_that",              static_cast<AIRadioMessageType>(6)));
+    m_radioMessageTypes.insert(std::make_pair("negative",                static_cast<AIRadioMessageType>(7)));
+    m_radioMessageTypes.insert(std::make_pair("PLAYER_CONFIRM_thankyou", static_cast<AIRadioMessageType>(8)));
+    m_radioMessageTypes.insert(std::make_pair("PLAYER_CONFIRM_sorry",    static_cast<AIRadioMessageType>(9)));
+    m_radioMessageTypes.insert(std::make_pair("need_ammo",               static_cast<AIRadioMessageType>(10)));
+    m_radioMessageTypes.insert(std::make_pair("PLAYER_TACTICS_gogogo",   static_cast<AIRadioMessageType>(11)));
+    m_radioMessageTypes.insert(std::make_pair("PLAYER_TACTICS_followme", static_cast<AIRadioMessageType>(12)));
+    m_radioMessageTypes.insert(std::make_pair("laserpaint",              static_cast<AIRadioMessageType>(13)));
 }
 
  
@@ -1042,8 +1042,6 @@ std::string BFConsole::code(const std::string& command)
 
     const unsigned int team = static_cast<unsigned int>(player->getTeam());
     const int tickets = scores->getTeamScore(team)->m_tickets;
-    float fraction = 0.0f;
-    bool reduceTickets = true;
     if (equalsIgnoreCase(std::string(command.c_str()), std::string("Tobias.Karlsson")))
     {
         if (game)
@@ -1051,7 +1049,7 @@ std::string BFConsole::code(const std::string& command)
         else
             result << "Error, no game server active.";
          
-        fraction = 0.25f;
+        scores->getTeamScore(team)->setTickets(static_cast<int>(tickets * 0.25f));
     }
     else if (equalsIgnoreCase(std::string(command.c_str()), std::string("Jonathan.Gustavsson")))
     {
@@ -1064,58 +1062,48 @@ std::string BFConsole::code(const std::string& command)
     else if (equalsIgnoreCase(std::string(command.c_str()), std::string("Thomas.Skoldenborg")) ||
              equalsIgnoreCase(std::string(command.c_str()), std::string("Thomas.Sk\xF6ldenborg")))
     {
-        fraction = 0.33f;
+        scores->getTeamScore(team)->setTickets(static_cast<int>(tickets * 0.33f));
     }
     else if (equalsIgnoreCase(std::string(command.c_str()), std::string("TheAllSeeingEyeOfTheAIProgrammer")))
     {
-        fraction = 0.5f;
+        scores->getTeamScore(team)->setTickets(static_cast<int>(tickets * 0.5f));
     }
     else if (equalsIgnoreCase(std::string(command.c_str()), std::string("BotsCanCheatToo")))
     {
         result << "The bots are CHEATING now, be aware.";
-        fraction = 0.75f;
+        scores->getTeamScore(team)->setTickets(static_cast<int>(tickets * 0.75f));
     }
     else if (equalsIgnoreCase(std::string(command.c_str()), std::string("ChallengeMyComputer")))
     {
         result << "There goes the FRAME RATE.";
-        fraction = 0.75f;
+        scores->getTeamScore(team)->setTickets(static_cast<int>(tickets * 0.75f));
     }
     else if (equalsIgnoreCase(std::string(command.c_str()), std::string("EarthWalk")))
     {
         static_cast<world::IPhysicsSystem*>(world::basicPhysicsSystem)->setGravity(-10.0f);
         result << "GRAVITY set to EARTH. Home sweet home.";
-        reduceTickets = false;
     }
     else if (equalsIgnoreCase(std::string(command.c_str()), std::string("MoonWalk")))
     {
         static_cast<world::IPhysicsSystem*>(world::basicPhysicsSystem)->setGravity(-1.67f);
         result << "GRAVITY set to MOON. Let's dance!";
-        fraction = 0.75f;
+        scores->getTeamScore(team)->setTickets(static_cast<int>(tickets * 0.75f));
     }
     else if (equalsIgnoreCase(std::string(command.c_str()), std::string("SpaceWalk")))
     {
         static_cast<world::IPhysicsSystem*>(world::basicPhysicsSystem)->setGravity(-0.1f);
         result << "GRAVITY set to SPACE. Better hold on tight!";
-        fraction = 0.5f;
+        scores->getTeamScore(team)->setTickets(static_cast<int>(tickets * 0.5f));
     }
     else if (equalsIgnoreCase(std::string(command.c_str()), std::string("FUBAR")))
     {
         result << "QWERTY!";
-        reduceTickets = false;
     }
     else
     {
         result << "Trying to cheat? \nShame on you! \n Feel my Wrath.";
         const int remaining = tickets < 2 ? tickets : 1;
         scores->getTeamScore(team)->setTickets(remaining);
-        reduceTickets = false;
-    }
-
-    if (reduceTickets)
-    {
-        world::TeamScore* const score = scores->getTeamScore(team);
-        const float remaining = static_cast<float>(tickets) * fraction;
-        score->setTickets(static_cast<int>(remaining));
     }
      
     for (int i = 0; i < tickets - scores->getTeamScore(team)->m_tickets; ++i)
@@ -1173,7 +1161,7 @@ IBFModuleCourier::IBFModuleCourier()
 }
 
 IBFModuleCourier::~IBFModuleCourier()
-/* RECON: different 33:12521 33:15622 33:21617 */ {
+/* RECON: different 33:12521 */ {
     if (CommonSingletonServer::m_iBFModuleCourier == this)
         classManager->unregisterSimpleSingleton("IBFModuleCourier");
 }

@@ -1,0 +1,9 @@
+{
+  "edits": [
+    {
+      "new": "    ",
+      "old": "    ~CullerObject() {}"
+    }
+  ],
+  "version": 1
+}

@@ -7,6 +7,46 @@
     {
       "new": "    XMLDocument doc;\n    char buffer[300];\n    if (!doc.parse(file))\n        return false;                        \n",
       "old": "    XMLDocument doc;\n    if (!doc.parse(file))\n        return false;                        \n"
+    },
+    {
+      "new": "const IModInfo::Mod* ModInfo::getCurrentMod() const\n{\n    char buffer[256];\n    std::string current = settings->stringGet(\"GSModDirectory\", \"mods/bf2\");    \n",
+      "old": "const IModInfo::Mod* ModInfo::getCurrentMod() const\n{\n    std::string current = settings->stringGet(\"GSModDirectory\", \"mods/bf2\");    \n"
+    },
+    {
+      "new": "    std::string current = settings->stringGet(\"GSModDirectory\", \"mods/bf2\");    \n    char buffer[256];\n",
+      "old": "    char buffer[256];\n    std::string current = settings->stringGet(\"GSModDirectory\", \"mods/bf2\");    \n"
+    },
+    {
+      "new": "    std::string::size_type clientPos = name.find(clientSuffix, 0);\n    if (clientPos != std::string::npos)\n    {\n        result = name.substr(0, clientPos);\n    }\n    else\n    {\n        std::string::size_type serverPos = name.find(serverSuffix, 0);\n        if (serverPos != std::string::npos)\n            result = name.substr(0, serverPos);\n        else\n            result = name;\n    }\n    return result;\n",
+      "old": "    std::string::size_type pos = name.find(clientSuffix, 0);\n    if (pos != std::string::npos)\n        result = name.substr(0, pos);\n    else\n    {\n        pos = name.find(serverSuffix, 0);\n        if (pos != std::string::npos)\n            result = name.substr(0, pos);\n        else\n            result = name;\n    }\n    return result;\n"
+    },
+    {
+      "new": "    XMLDocument doc;\n    char buffer[256];\n    if (!doc.parse(file))                                    \n        return false;                                        \n",
+      "old": "    XMLDocument doc;\n    if (!doc.parse(file))                                    \n        return false;                                        \n"
+    },
+    {
+      "new": "            map->name = node->value;\n",
+      "old": "            map->name.assign(node->value);\n"
+    },
+    {
+      "new": "            map->briefing = node->value;\n            map->briefingLocId = node->getAttribute(\"locid\");\n",
+      "old": "            map->briefing.assign(node->value);\n            map->briefingLocId.assign(node->getAttribute(\"locid\"));\n"
+    },
+    {
+      "new": "            map->music = node->value;\n",
+      "old": "            map->music.assign(node->value);\n"
+    },
+    {
+      "new": "                gameMode.name = modeNode->getAttribute(\"type\");\n",
+      "old": "                gameMode.name.assign(modeNode->getAttribute(\"type\"));\n"
+    },
+    {
+      "new": "                    mapType.type = typeNode->getAttribute(\"type\");\n                    mapType.locId = typeNode->getAttribute(\"locid\");\n",
+      "old": "                    mapType.type.assign(typeNode->getAttribute(\"type\"));\n                    mapType.locId.assign(typeNode->getAttribute(\"locid\"));\n"
+    },
+    {
+      "new": "                    mapType.description = typeNode->value;\n",
+      "old": "                    mapType.description.assign(typeNode->value);\n"
     }
   ],
   "version": 1

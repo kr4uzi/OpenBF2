@@ -1,5 +1,5 @@
 /* RECON: partial 33:2855 */ #line 1 "Game/Persistence/AntiHacks.cpp"
- 
+#include <iostream>
 #include "AntiHacks.h"
 
 #include <cctype>                                 

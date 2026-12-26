@@ -15,6 +15,10 @@
     {
       "new": "    if (_instance)\n    {\n        delete _instance;\n        _instance = 0;\n    }\n",
       "old": "    if (s_instance)\n    {\n        delete s_instance;\n        s_instance = 0;\n    }\n"
+    },
+    {
+      "new": "#include <iostream>\n#include \"VoipServerConnection.h\"\n",
+      "old": "\n#include \"VoipServerConnection.h\"\n"
     }
   ],
   "version": 1

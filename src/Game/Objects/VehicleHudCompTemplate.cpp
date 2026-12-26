@@ -255,7 +255,7 @@ public:
     virtual bool getShowOnCamMode(int mode) { return m_template->getShowOnCamMode(mode); }
 
     virtual void playingPantingSound(bool)
-    /* RECON: unverified 33:31145 */ {
+    {
          
         g_bfSound->playSound(m_template->m_vehicleHudInfo.pantingSound);    
     }
@@ -263,7 +263,7 @@ public:
     virtual bool getIsPlayingPantingSound() { return m_isPlayingPantingSound; }
 
     virtual void playInjurySound()
-    /* RECON: unverified 33:23240 */ {
+    {
         g_bfSound->playSound(m_template->m_vehicleHudInfo.injurySound);     
     }
 

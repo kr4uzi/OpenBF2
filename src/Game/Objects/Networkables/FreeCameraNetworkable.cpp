@@ -4,7 +4,7 @@
  
  
  
-
+#include <iostream>
 #include "FreeCameraNetworkable.h"
 #include "../../../Physics/ObjectNetworkArithmetic.h"
 #include <cmath>

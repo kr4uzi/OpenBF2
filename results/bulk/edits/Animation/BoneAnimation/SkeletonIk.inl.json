@@ -1,0 +1,13 @@
+{
+  "edits": [
+    {
+      "new": "    current=hfe::Vec3(((float)((driven.m[12]))),driven.m[13],driven.m[14]);\n",
+      "old": "    current=Vec3(((float)((driven.m[12]))),driven.m[13],driven.m[14]);\n"
+    },
+    {
+      "new": "    current=hfe::Vec3(((float)((child.m[12]))),child.m[13],child.m[14]);\n",
+      "old": "    current=Vec3(((float)((child.m[12]))),child.m[13],child.m[14]);\n"
+    }
+  ],
+  "version": 1
+}

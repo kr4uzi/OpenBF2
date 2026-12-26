@@ -87,7 +87,7 @@ gpiFinishTransferMessage(
 GPResult gpiInitTransfers(
   GPConnection * connection
 )
-/* RECON: different 33:42980 */ {
+{
 	GPIConnection * iconnection = (GPIConnection*)*connection;
 
 	iconnection->transfers = ArrayNew(sizeof(GPITransfer), 0, gpiTransferFree);
@@ -100,7 +100,7 @@ GPResult gpiInitTransfers(
 void gpiCleanupTransfers(
   GPConnection * connection
 )
-/* RECON: different 33:25919 */ {
+{
 	GPIConnection * iconnection = (GPIConnection*)*connection;
 
 	// Free the transfers.
@@ -119,7 +119,7 @@ static GPResult gpiNewTransfer
   GPProfile profile,
   GPIBool sender
 )
-/* RECON: different 33:5352 */ {
+{
 	GPIConnection * iconnection = (GPIConnection*)*connection;
 	GPITransfer transferTemp;
 
@@ -398,7 +398,7 @@ GPITransfer * gpiFindTransferByLocalID
   GPConnection * connection,
   int localID
 )
-/* RECON: different 33:68245 */ {
+{
 	GPIConnection * iconnection = (GPIConnection*)*connection;
 	int i;
 	int num;
@@ -791,6 +791,10 @@ static GPIBool gpiHandleBegin
 	return GPITrue;
 }
 
+// Handle the end of a file.
+// The sender only has work to do when confirming files.
+// The receiver checks the md5 and closes the file.
+////////////////////////////////////////////////////////
 static GPIBool gpiHandleEnd
 (
   GPConnection * connection,
@@ -1730,7 +1734,7 @@ GPResult gpiProcessTransfers
 (
   GPConnection * connection
 )
-/* RECON: different 33:37339 */ {
+{
 	GPIConnection * iconnection = (GPIConnection*)*connection;
 	int len;
 	int i;
@@ -1789,7 +1793,7 @@ void gpiTransferPeerDestroyed
   GPConnection * connection,
   GPIPeer * peer
 )
-/* RECON: different 33:58942 */ {
+{
 	GPIConnection * iconnection = (GPIConnection*)*connection;
 	GPTransferCallbackArg * arg;
 	GPITransfer * transfer;
@@ -1836,13 +1840,9 @@ void gpiTransfersHandlePong
 	int i;
 	int len;
 
-	// Go through all the transfers.
-	////////////////////////////////
 	len = ArrayLength(iconnection->transfers);
 	for(i = 0 ; i < len ; i++)
 	{
-		// Get this transfer.
-		/////////////////////
 		transfer = (GPITransfer *)ArrayNth(iconnection->transfers, i);
 		assert(transfer);
 

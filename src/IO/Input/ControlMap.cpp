@@ -172,7 +172,8 @@ bool ControlMap::addAxisMapping(AxisToAxisOptions options, int axisId, InputDevi
                                 InputDeviceAxes axis, bool invert, bool alternate)
 /* RECON: different 33:49807 */ {
     AxisRemap* remap;
-    std::map<int, AxisRemap*>::iterator it = m_axisMappings.find(axisId);
+    std::map<int, AxisRemap*>::iterator it;
+    it = m_axisMappings.find(axisId);
     if (it != m_axisMappings.end())
     {
         remap = it->second;
@@ -187,23 +188,36 @@ bool ControlMap::addAxisMapping(AxisToAxisOptions options, int axisId, InputDevi
         m_axisMappings[axisId] = remap;          
     }
 
-    AxisMapping& mapping = alternate ? remap->alternate : remap->primary;
-    mapping.type        = 1;
-    mapping.device      = device;
-    mapping.axis        = axis;
-    mapping.axisOptions = options;
-    mapping.positiveKey = 0;                     
-    mapping.negativeKey = 0;
-    mapping.invert      = invert ? 1 : 0;
+    if (!alternate)
+    {
+        remap->primary.type        = 1;
+        remap->primary.device      = device;
+        remap->primary.axis        = axis;
+        remap->primary.axisOptions = options;
+        remap->primary.positiveKey = 0;
+        remap->primary.negativeKey = 0;
+        remap->primary.invert      = invert;
+    }
+    else
+    {
+        remap->alternate.type        = 1;
+        remap->alternate.device      = device;
+        remap->alternate.axis        = axis;
+        remap->alternate.axisOptions = options;
+        remap->alternate.positiveKey = 0;
+        remap->alternate.negativeKey = 0;
+        remap->alternate.invert      = invert;
+    }
     return true;
 }
 
 
 bool ControlMap::addAxisMapping(int axisId, InputDeviceFlags device, InputDevicePOVs pov,
                                 bool horizontal, bool invert, bool alternate)
-/* RECON: different 33:55533 */ {
+{
     AxisRemap* remap;
-    std::map<int, AxisRemap*>::iterator it = m_axisMappings.find(axisId);
+    std::map<int, AxisRemap*>::iterator it;
+    it = m_axisMappings.find(axisId);
     if (it != m_axisMappings.end())
         remap = it->second;
     else
@@ -215,12 +229,22 @@ bool ControlMap::addAxisMapping(int axisId, InputDeviceFlags device, InputDevice
             return false;
         m_axisMappings[axisId] = remap;
     }
-    AxisMapping& mapping = alternate ? remap->alternate : remap->primary;
-    mapping.type = 4;
-    mapping.device = device;
-    mapping.pov = pov;
-    mapping.flag24 = horizontal;
-    mapping.invert = invert;
+    if (!alternate)
+    {
+        remap->primary.type = 4;
+        remap->primary.device = device;
+        remap->primary.pov = pov;
+        remap->primary.flag24 = horizontal;
+        remap->primary.invert = invert;
+    }
+    else
+    {
+        remap->alternate.type = 4;
+        remap->alternate.device = device;
+        remap->alternate.pov = pov;
+        remap->alternate.flag24 = horizontal;
+        remap->alternate.invert = invert;
+    }
     return true;
 }
 
@@ -319,9 +343,10 @@ bool ControlMap::_addAxisMapping(int axisId, InputDeviceFlags device, InputDevic
 bool ControlMap::addAxisMapping(int axisId, InputDeviceFlags device,
                                 InputDeviceButtons positive, InputDeviceButtons negative,
                                 bool alternate)
-/* RECON: different 33:12140 */ {
+{
     AxisRemap* remap;
-    std::map<int, AxisRemap*>::iterator it = m_axisMappings.find(axisId);
+    std::map<int, AxisRemap*>::iterator it;
+    it = m_axisMappings.find(axisId);
     if (it != m_axisMappings.end())
     {
         remap = it->second;
@@ -385,9 +410,10 @@ bool ControlMap::addAxisMapping(int axisId, InputDeviceFlags device,
  
 bool ControlMap::addTriggerMapping(int triggerId, InputDeviceFlags device,
                                    InputDeviceButtons button, float threshold, bool alternate)
-/* RECON: different 33:52464 */ {
+{
     TriggerRemap* remap;
-    std::map<int, TriggerRemap*>::iterator it = m_triggerMappings.find(triggerId);
+    std::map<int, TriggerRemap*>::iterator it;
+    it = m_triggerMappings.find(triggerId);
     if (it != m_triggerMappings.end())
     {
         remap = it->second;
@@ -402,11 +428,20 @@ bool ControlMap::addTriggerMapping(int triggerId, InputDeviceFlags device,
         m_triggerMappings[triggerId] = remap;
     }
 
-    TriggerMapping& mapping = alternate ? remap->alternate : remap->primary;
-    mapping.type      = 2;
-    mapping.device    = device;
-    mapping.button    = button;
-    mapping.threshold = threshold;
+    if (!alternate)
+    {
+        remap->primary.type      = 2;
+        remap->primary.device    = device;
+        remap->primary.button    = button;
+        remap->primary.threshold = threshold;
+    }
+    else
+    {
+        remap->alternate.type      = 2;
+        remap->alternate.device    = device;
+        remap->alternate.button    = button;
+        remap->alternate.threshold = threshold;
+    }
     return true;
 }
 
@@ -415,7 +450,8 @@ bool ControlMap::addTriggerMapping(int triggerId, InputDeviceFlags device,
  
 bool ControlMap::addTriggerMapping(int triggerId, InputDeviceFlags device, InputDeviceKeys key,
                                    float threshold, bool alternate)
-/* RECON: different 33:35969 */ {
+{
+    std::map<int, TriggerRemap*>::iterator it;
     if (triggerId == PINone)
     {
         TriggerMapping* unassigned = new TriggerMapping;
@@ -426,7 +462,7 @@ bool ControlMap::addTriggerMapping(int triggerId, InputDeviceFlags device, Input
     }
 
     TriggerRemap* remap;
-    std::map<int, TriggerRemap*>::iterator it = m_triggerMappings.find(triggerId);
+    it = m_triggerMappings.find(triggerId);
     if (it != m_triggerMappings.end())
     {
         remap = it->second;
@@ -441,11 +477,20 @@ bool ControlMap::addTriggerMapping(int triggerId, InputDeviceFlags device, Input
         m_triggerMappings[triggerId] = remap;
     }
 
-    TriggerMapping& mapping = alternate ? remap->alternate : remap->primary;
-    mapping.type      = 3;
-    mapping.device    = device;
-    mapping.key       = key;
-    mapping.threshold = threshold;
+    if (!alternate)
+    {
+        remap->primary.type      = 3;
+        remap->primary.device    = device;
+        remap->primary.key       = key;
+        remap->primary.threshold = threshold;
+    }
+    else
+    {
+        remap->alternate.type      = 3;
+        remap->alternate.device    = device;
+        remap->alternate.key       = key;
+        remap->alternate.threshold = threshold;
+    }
     return true;
 }
 
@@ -456,7 +501,8 @@ bool ControlMap::addTriggerMapping(AxisToAxisOptions options, int triggerId,
                                    float  )
 /* RECON: different 33:67755 */ {
     TriggerRemap* remap;
-    std::map<int, TriggerRemap*>::iterator it = m_triggerMappings.find(triggerId);
+    std::map<int, TriggerRemap*>::iterator it;
+    it = m_triggerMappings.find(triggerId);
     if (it != m_triggerMappings.end())
     {
         remap = it->second;
@@ -471,12 +517,22 @@ bool ControlMap::addTriggerMapping(AxisToAxisOptions options, int triggerId,
         m_triggerMappings[triggerId] = remap;
     }
 
-    TriggerMapping& mapping = alternate ? remap->alternate : remap->primary;
-    mapping.type        = 1;
-    mapping.device      = device;
-    mapping.axis        = axis;
-    mapping.threshold   = 0.0f;                  
-    mapping.axisOptions = options;
+    if (!alternate)
+    {
+        remap->primary.type        = 1;
+        remap->primary.device      = device;
+        remap->primary.axis        = axis;
+        remap->primary.threshold   = 0.0f;
+        remap->primary.axisOptions = options;
+    }
+    else
+    {
+        remap->alternate.type        = 1;
+        remap->alternate.device      = device;
+        remap->alternate.axis        = axis;
+        remap->alternate.threshold   = 0.0f;
+        remap->alternate.axisOptions = options;
+    }
     return true;
 }
 
@@ -533,10 +589,9 @@ int ControlMap::getRef()
 int ControlMap::release()
 /* RECON: different 33:10617 */ {
     const int count = m_refCount - 1;
-    const bool dead = (m_refCount == 1);
-    m_refCount = count;
+        m_refCount = count;
 
-    if (dead)
+    if (count == 0)
         delete this;                     
 
     return count;
@@ -700,17 +755,20 @@ void ControlMap::reset()
  
  
 void ControlMap::reset(int id, bool positive, bool negative, bool alternate)
-/* RECON: different 33:50759 */ {
+{
     std::map<int, TriggerRemap*>::iterator t = m_triggerMappings.find(id);
     if (t != m_triggerMappings.end())
     {
-        (alternate ? t->second->alternate : t->second->primary).reset();
+        TriggerRemap* remap = t->second;
+        TriggerMapping& mapping = alternate ? remap->alternate : remap->primary;
+        mapping.reset();
         return;
     }
     std::map<int, AxisRemap*>::iterator a = m_axisMappings.find(id);
     if (a == m_axisMappings.end())
         return;
-    AxisMapping& m = alternate ? a->second->alternate : a->second->primary;
+    AxisRemap* remap = a->second;
+    AxisMapping& m = alternate ? remap->alternate : remap->primary;
     if (positive)
     {
         if (negative)
@@ -1258,9 +1316,11 @@ float ControlMap::getAxisScale(InputDeviceAxes axis) const
 
 void ControlMap::dump(bool playerMap)
 /* RECON: different 33:23241 */ {
-    char buffer[336];
     std::ostringstream out;
     save(out, playerMap);
+    {
+        char buffer[336];
+    }
 }
 
 
@@ -1365,32 +1425,57 @@ bool ControlMap::findDuplicate(InputDeviceFlags& device, InputDeviceAxes& axis,
 
 bool ControlMap::getInputMappedToMouseButton(bool firstButton, PlayerInputMap& out)
 /* RECON: different 33:17333 */ {
+    std::map<int, AxisRemap*>::iterator axisIt;
+    std::map<int, TriggerRemap*>::iterator triggerIt;
     const int mouseButton = firstButton ? 1 : 2;
     const int falconButton = firstButton ? 1 : 8;
-    for (std::map<int, AxisRemap*>::const_iterator it = m_axisMappings.begin(); it != m_axisMappings.end(); ++it)
+    for (axisIt = m_axisMappings.begin(); axisIt != m_axisMappings.end(); axisIt++)
     {
+        AxisRemap* remap = axisIt->second;
         for (int slot = 0; slot < 2; ++slot)
         {
-            const AxisMapping& mapping = slot ? it->second->alternate : it->second->primary;
-            const int button = mapping.device == IDFMouse ? mouseButton : falconButton;
-            if ((mapping.device == IDFMouse || mapping.device == IDFFalcon)
-                && (mapping.positiveButton == button || mapping.negativeButton == button))
+            const AxisMapping& mapping = slot ? remap->alternate : remap->primary;
+            switch (mapping.device)
             {
-                out = static_cast<PlayerInputMap>(it->first);
-                return true;
+            case IDFMouse:
+                if (mapping.positiveButton == mouseButton || mapping.negativeButton == mouseButton)
+                {
+                    out = static_cast<PlayerInputMap>(axisIt->first);
+                    return true;
+                }
+                break;
+            case IDFFalcon:
+                if (mapping.positiveButton == falconButton || mapping.negativeButton == falconButton)
+                {
+                    out = static_cast<PlayerInputMap>(axisIt->first);
+                    return true;
+                }
+                break;
             }
         }
     }
-    for (std::map<int, TriggerRemap*>::const_iterator it = m_triggerMappings.begin(); it != m_triggerMappings.end(); ++it)
+    for (triggerIt = m_triggerMappings.begin(); triggerIt != m_triggerMappings.end(); triggerIt++)
     {
+        TriggerRemap* remap = triggerIt->second;
         for (int slot = 0; slot < 2; ++slot)
         {
-            const TriggerMapping& mapping = slot ? it->second->alternate : it->second->primary;
-            const int button = mapping.device == IDFMouse ? mouseButton : falconButton;
-            if ((mapping.device == IDFMouse || mapping.device == IDFFalcon) && mapping.button == button)
+            const TriggerMapping& mapping = slot ? remap->alternate : remap->primary;
+            switch (mapping.device)
             {
-                out = static_cast<PlayerInputMap>(it->first);
-                return true;
+            case IDFMouse:
+                if (mapping.button == mouseButton)
+                {
+                    out = static_cast<PlayerInputMap>(triggerIt->first);
+                    return true;
+                }
+                break;
+            case IDFFalcon:
+                if (mapping.button == falconButton)
+                {
+                    out = static_cast<PlayerInputMap>(triggerIt->first);
+                    return true;
+                }
+                break;
             }
         }
     }

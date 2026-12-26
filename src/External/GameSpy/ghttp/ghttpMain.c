@@ -224,7 +224,7 @@ void ghttpCleanup
 (
 	void
 )
-/* RECON: unverified 33:42653 */ {
+{
 	// Lockdown for cleanup.
 	////////////////////////
 	ghiLock();
@@ -1288,6 +1288,7 @@ GHTTPPost ghttpNewPost
 }
 
 #line 1287
+#line 1256
 void ghttpPostSetAutoFree
 (
 	GHTTPPost post,
@@ -1298,7 +1299,7 @@ void ghttpPostSetAutoFree
 	if(!post)
 		return;
 
-	ghiPostSetAutoFree(post, autoFree);
+	// Auto-free is not changed here.
 }
 
 void ghttpFreePost
@@ -1313,6 +1314,7 @@ void ghttpFreePost
 	ghiFreePost(post);
 }
 
+#line 1312
 GHTTPBool ghttpPostAddStringA
 (
 	GHTTPPost post,
@@ -1472,6 +1474,7 @@ GHTTPBool ghttpPostAddXml
 	return ghiPostAddXml(post, soap);
 }
 
+#line 1427
 void ghttpPostSetCallback
 (
 	GHTTPPost post,

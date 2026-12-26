@@ -82,7 +82,7 @@ bool ConnectionTypeEvent::serialize(io::BitStream* stream)
 } 
 
 bool ConnectionTypeEvent::executeServer(int connectionId)
-/* RECON: unverified 33:55874 */ {
+{
     IGameServer* server = static_cast<IGameServer*>(game->queryInterface(IID_IGameServer));
     if (!server)
         return false;

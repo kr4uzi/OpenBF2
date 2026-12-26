@@ -1,5 +1,5 @@
 /* RECON: partial 33:665 */ #line 1 "Game/Common/StringManager.cpp"
- 
+#include <iostream>
 #include "StringManager.h"
 
 #include <cstring>                               

@@ -43,7 +43,7 @@ public:
 
      
     void setPlayer(world::IPlayer* player);
-    bool add(const PlayerAction& action);
+    bool add(dice::hfe::PlayerAction& action);
     bool processRcvdPlayerActions(int count);
 
 public:

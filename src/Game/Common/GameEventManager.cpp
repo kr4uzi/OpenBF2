@@ -126,40 +126,36 @@ unsigned int GameEventManager::transmit(io::BitStream* stream, PacketStatus& sta
     const unsigned int savedLimit   = stream->m_bitLimit;           
     if (budget)
     {
-        unsigned int cap = budget + stream->m_highWaterBits;
-        if (stream->m_bitLimit <= cap)
-            cap = stream->m_bitLimit;
+        unsigned int cap = startBits + budget;
+        if (savedLimit <= cap)
+            cap = savedLimit;
         stream->m_bitLimit = cap;
     }
 
      
     io::BSPosition mark;
     if (stream->m_readWriteSwitch == 1)
-    {
-        mark.m_readWriteSwitch = 1;                                 
-        mark.m_position        = stream->m_readBitPos;
-    }
+        mark.set(stream->m_readBitPos, 1);
     else
-    {
-        mark.m_readWriteSwitch = stream->m_readWriteSwitch;
-        mark.m_position        = stream->m_bitPos;
-    }
-    stream->m_byte38        = true;
-    stream->m_positionCache = mark.m_position;
-    stream->m_rwSwitchCache = stream->m_readWriteSwitch;
+        mark.set(stream->m_bitPos, stream->m_readWriteSwitch);
+
+    stream->m_byte38 = true;
+    io::BSPosition& cache = *reinterpret_cast<io::BSPosition*>(&stream->m_dword3C);
+    cache.m_position = (stream->m_readWriteSwitch == 1) ? stream->m_readBitPos
+                                                        : stream->m_bitPos;
+    cache.m_readWriteSwitch = stream->m_readWriteSwitch;
     stream->m_lengthCache   = stream->m_highWaterBits;
 
     if (!stream->skipBits(15))                                      
     {
-        stream->setPosition(*reinterpret_cast<io::BSPosition*>(&stream->m_dword3C));
+        stream->setPosition(cache);
         stream->m_byte38        = false;
         stream->m_errorCode     = 0;
         stream->m_error         = false;
         stream->m_highWaterBits = stream->m_lengthCache;
         if (budget)
             stream->m_bitLimit = savedLimit;
-        unsigned int nothing = 0;
-        stream->writeBits(&nothing, 1);
+        stream->writeUnsigned(0, 1);
         return 1;                                                   
     }
     stream->m_byte38 = false;
@@ -239,24 +235,20 @@ unsigned int GameEventManager::transmit(io::BitStream* stream, PacketStatus& sta
         status.m_streamManagerMask |= 1u << getStreamManagerId();
 
         stream->setWritePosition(mark);                             
-        unsigned int one = 1;
-        stream->writeBits(&one, 1);
-        unsigned int count = status.m_eventCount;
-        stream->writeBits(&count, 8);
-        unsigned int block = status.m_blockIndex;
-        stream->writeBits(&block, 5);
-        unsigned int resendBit = isResend ? 1u : 0u;
-        stream->writeBits(&resendBit, 1);
+        stream->writeUnsigned(1, 1);
+        stream->writeUnsigned(status.m_eventCount, 8);
+        stream->writeUnsigned(status.m_blockIndex, 5);
+        stream->writeBool(isResend);
 
-        if (stream->m_canResetWritePosition)                        
-        {
-            stream->m_canResetWritePosition = false;
-            stream->setPosition(*reinterpret_cast<io::BSPosition*>(&stream->m_dword24));
-        }
-        else
+        if (!stream->m_canResetWritePosition)                        
         {
             Debug(DEBUGTYPE_6, "IO/BitStream.inl", 341)
                 << formatString("Call to resetWritePosition without prior call to setPosition");
+        }
+        else
+        {
+            stream->m_canResetWritePosition = false;
+            stream->setPosition(*reinterpret_cast<io::BSPosition*>(&stream->m_dword24));
         }
 
         m_sentBlocks[status.m_blockIndex] = 0;                      
@@ -265,8 +257,7 @@ unsigned int GameEventManager::transmit(io::BitStream* stream, PacketStatus& sta
     {
         stream->setPosition(mark);
         stream->setBitSize(startBits);
-        unsigned int nothing = 0;
-        stream->writeBits(&nothing, 1);
+        stream->writeUnsigned(0, 1);
     }
 
     if (budget)
@@ -316,16 +307,15 @@ void GameEventManager::handlePacketStatus(PacketStatus&  , bool& delivered)
     m_inFlightBlocks.pop_front();
 }
 
-GameEvent* GameEventManager::getNextRcvdEvent()
-/* RECON: different 33:24575 */ {
-    if (m_recvEvents.size() == 0)                         
-        return 0;
-
-    GameEvent* const event = m_recvEvents.front();
-    if (event)
-        event->addRef();                                  
-    m_recvEvents.erase(m_recvEvents.begin());
-    return event;
+SmartPtr<GameEvent> GameEventManager::getNextRcvdEvent()
+{
+    if (m_recvEvents.size() != 0)
+    {
+        SmartPtr<GameEvent> event = m_recvEvents.front();
+        m_recvEvents.erase(m_recvEvents.begin());
+        return event;
+    }
+    return SmartPtr<GameEvent>(0);
 }
 bool GameEventManager::processReceivedPacket(io::BitStream* stream)
 /* RECON: different 33:23217 */ {
@@ -570,4 +560,4 @@ bool GameEventManager::advanceLastConfirmedBlockIndex()
 }  
 }  
 static int stub_end(int*) /* RECON: stub 33:650 */ { int a[40]; stub_end(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_end(a); } return x+y+z; }
-/* RECON: missing 33:61316 _ZSt24__uninitialized_copy_auxISt15_Deque_iteratorIN4dice3hfe19EventSaveQueueEntryERKS3_PS4_ES0_IS3_RS3_PS3_EET0_T_SC_SB_12__false_type */
+/* RECON: missing 33:61316 std::__uninitialized_copy_aux */

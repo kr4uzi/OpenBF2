@@ -218,18 +218,18 @@ void DefaultZoomComp::changeZoom(int camera, bool immediate)
         return;
 
     m_changeTick = static_cast<unsigned int>(WorldPref::getTickCount());
-    const std::vector<float>& factors = m_defaultTemplate->getZoomFactors();
     if (immediate)
     {
-        player->setFov(factors[camera], 0.0f);
+        player->setFov(m_defaultTemplate->getZoomFactors()[camera], 0.0f);
     }
     else if (m_defaultTemplate->getChangeFovDelay() == -1.0f)
     {
-        player->setFov(factors[camera], m_defaultTemplate->getZoomDelay());
+        player->setFov(m_defaultTemplate->getZoomFactors()[camera],
+                       m_defaultTemplate->getZoomDelay());
     }
     else if (camera == 0)
     {
-        player->setFov(factors[0], 0.0f);
+        player->setFov(m_defaultTemplate->getZoomFactors()[0], 0.0f);
     }
     else
     {
@@ -241,10 +241,10 @@ void DefaultZoomComp::changeZoom(int camera, bool immediate)
     {
         if (camera != 0)
         {
-            if (m_defaultTemplate->getZoomDelayInTicks() == 0 || immediate)
-                setZoomLod(m_defaultTemplate->getZoomLod());
-            else
+            if (m_defaultTemplate->getZoomDelayInTicks() != 0 && !immediate)
                 m_pendingZoomLod = true;
+            else
+                setZoomLod(m_defaultTemplate->getZoomLod());
         }
         else
         {
@@ -378,12 +378,12 @@ bool DefaultZoomComp::allowEffects() const
 DefaultZoomCompTemplate::DefaultZoomCompTemplate()
     : ZoomCompTemplate()
     , m_refCount(1)
-    , m_zoomFactors(1, 0.0f)
     , m_zoomLod(0)
     , m_zoomOutAfterFire(false)
     , m_mouseSpeedMod(1.0f)
     , m_disableMuzzleWhenZoomed(false)
-/* RECON: different 33:62649 33:67727 */ {
+{
+    m_zoomFactors.push_back(0.0f);
     setZoomDelay(0.5f);
     setChangeFovDelay(-1.0f);
 }

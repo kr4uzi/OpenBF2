@@ -276,7 +276,7 @@ void System::advanceExactTime()
      
      
     unsigned long long acc =
-        g_simTimeFraction + m_simulationRate * timeDelta;    
+        g_simTimeFraction + timeDelta * m_simulationRate;    
 
     g_simTimeTicks += acc / 100;         
     g_simTimeFraction = acc % 100;       
@@ -299,7 +299,7 @@ void System::advanceExactTime(unsigned int deltaMicroSeconds)
     g_oldTime += deltaTicks;                                 
 
     unsigned long long acc =
-        g_simTimeFraction + m_simulationRate * deltaTicks;   
+        g_simTimeFraction + deltaTicks * m_simulationRate;   
 
     g_simTimeTicks += acc / 100;         
     g_simTimeFraction = acc % 100;       
@@ -333,9 +333,9 @@ bf2x87::BF2_X87_LIBRARY_RESULT System::getWallClockTimeExtended()
 
  
  
- 
+static int stub_14(int*) /* RECON: stub 33:31870 */ { int a[40]; stub_14(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_14(a); } return x+y+z; }  
 void System::sleep(int milliSeconds)
-/* RECON: different 33:45633 */ {
+{
 #if defined(_WIN32)
      
     Sleep(milliSeconds);
@@ -364,39 +364,33 @@ int System::getSimulationRate()
  
  
  
-float System::getSimulationRatio()
-{
-    return getSimulationRate() / 100.0f;
-}
-
- 
 void System::increaseFpuErrorCount() { ++m_fpuErrorCount; }
- 
+
  
 int  System::getFpuErrorCount()      { return m_fpuErrorCount; }
  
  
 void System::resetFpuErrorCount()    { m_fpuErrorCount = 0; }
-
  
  
 void System::storeAndTurnOffFPUExceptions() {}
-void System::restoreFPUExceptions()         {}
 
  
  
+void System::restoreFPUExceptions()         {}
 void System::addRef()
 {
     ++m_refCount;
 }
 
-
+ 
+ 
 int System::getRef()
 {
     return m_refCount;
 }
 
- 
+
 int System::release()
 {
     int refs = m_refCount; --refs; m_refCount = refs;
@@ -406,10 +400,16 @@ int System::release()
 }
 
  
- 
 void* System::queryInterface(unsigned int iid) const
 {
     return iid == IID_IBase ? (void*)const_cast<System*>(this) : 0;
+}
+
+ 
+ 
+float System::getSimulationRatio()
+{
+    return getSimulationRate() / 100.0f;
 }
 
  
@@ -457,20 +457,20 @@ int getWorldMapIntSizeX() { return mWorldMapIntSizeX; }
 int getWorldMapIntSizeZ() { return mWorldMapIntSizeZ; }
 
  
+double getWorldTime()
+{
+     
+     
+    return mWorldTime;
+}
 double getFrameTime() { return mFrameTime; }
+
 void advanceTime(double time)
 {
     if (time < 0.0)
         return;
     mFrameTime = time;
     mWorldTime += time;
-}
-
-double getWorldTime()
-{
-     
-     
-    return mWorldTime;
 }
 
  
@@ -487,20 +487,6 @@ double mTickTime = 1.0 / 30.0;
 
  
  
-double getTickTime()
-{
-    return mTickTime;
-}
-
- 
- 
-void incTickCount(unsigned int count)
-/* RECON: different 33:35924 */ {
-    mTickCount += count;
-    resetWorldTime(getTickTime() * static_cast<double>(mTickCount));
-}
-
- 
 void resetWorldTime(double time)
 {
     mWorldTime = time;
@@ -508,15 +494,27 @@ void resetWorldTime(double time)
 
  
  
+void incTickCount(unsigned int count)
+{
+    mTickCount += count;
+    const double ticks = static_cast<double>(mTickCount);
+    resetWorldTime(getTickTime() * ticks);
+}
+
+ 
+double getTickTime()
+{
+    return mTickTime;
+}
+
+ 
+ 
  
 void resetTickCount(unsigned int count)
-/* RECON: different 33:51910 */ {
+{
     mTickCount = count;
-#if DEDICATED && !defined(_MSC_VER)
-    resetWorldTime(event_arithmetic::tickTime(count, getTickTime()));
-#else
-    resetWorldTime(getTickTime() * static_cast<double>(count));
-#endif
+    const double ticks = static_cast<double>(mTickCount);
+    resetWorldTime(getTickTime() * ticks);
 }
 
  

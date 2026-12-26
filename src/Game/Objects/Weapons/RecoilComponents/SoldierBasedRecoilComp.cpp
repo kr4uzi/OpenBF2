@@ -96,13 +96,12 @@ SoldierBasedRecoilComp::SoldierBasedRecoilComp(
     : RecoilComp(objectTemplate)
     , m_soldierRefCount(1)
      
-    , m_recoilTicks()
     , m_currentRecoilIndex(-1)
     , m_zoomed(false)
     , m_pitchRecoil(0.0f)
     , m_yawRecoil(0.0f)
     , m_soldierTemplate(objectTemplate)
-/* RECON: different 33:16527 33:65919 */ {
+{
      
 }
 
@@ -127,9 +126,9 @@ void* SoldierBasedRecoilComp::queryInterface(unsigned int iid) const
     SoldierBasedRecoilComp* const self = const_cast<SoldierBasedRecoilComp*>(this);
     if (iid == IID_IBase || iid == IID_IObjectComponent)
         return static_cast<IObjectComponent*>(self);
-    if (iid == IID_IWeaponComp || iid == IID_IWeaponRecoilComp)
+    if (iid == IID_IWeaponComp)
         return static_cast<IWeaponRecoilComp*>(self);
-    return 0;
+    return iid == IID_IWeaponRecoilComp ? static_cast<IWeaponRecoilComp*>(self) : 0;
 }
 
  
@@ -330,8 +329,10 @@ bool SoldierBasedRecoilComp::getHasRandomRecoilForce() const
 }
 
 float SoldierBasedRecoilComp::getRecoilForceModifier() const
-/* RECON: different 33:11791 */ {
-    return m_zoomed ? m_soldierTemplate->getZoomModifier() : 1.0f;
+{
+    if (m_zoomed)
+        return m_soldierTemplate->getZoomModifier();
+    return 1.0f;
 }
 
 SoldierBasedRecoilCompTemplate::SoldierBasedRecoilCompTemplate()
@@ -375,9 +376,7 @@ void* SoldierBasedRecoilCompTemplate::queryInterface(unsigned int iid) const
     if (iid == IID_IBase || iid == IID_IObjectTemplateComponent
         || iid == IID_IWeaponCompTemplate)
         return static_cast<IWeaponCompTemplate*>(self);
-    if (iid == io::IID_IConsoleSaveable)
-        return static_cast<io::IConsoleSaveable*>(self);
-    return 0;
+    return iid == io::IID_IConsoleSaveable ? static_cast<io::IConsoleSaveable*>(self) : 0;
 }
 
 unsigned int SoldierBasedRecoilCompTemplate::getClassID() const
@@ -391,10 +390,10 @@ IObjectComponent* SoldierBasedRecoilCompTemplate::createComponent()
 }
 
 void* SoldierBasedRecoilCompTemplate::queryImplementation(unsigned int classId)
-/* RECON: different 33:26429 */ {
-    if (classId == CID_SoldierBasedRecoilCompTemplate || classId == CID_RecoilCompTemplate)
+{
+    if (classId == CID_SoldierBasedRecoilCompTemplate)
         return this;
-    return 0;
+    return classId == CID_RecoilCompTemplate ? this : 0;
 }
 
 void SoldierBasedRecoilCompTemplate::setRecoilGraphNumFrames(int value)

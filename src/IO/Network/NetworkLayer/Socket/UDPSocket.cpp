@@ -97,8 +97,8 @@ void UDPSocket::close()
  
 bool UDPSocket::setBroadcast(unsigned short port)
 /* RECON: different 33:58815 */ {
-    m_useOwnAddress = port != 0;
     int option = port != 0;
+    m_useOwnAddress = port != 0;
     if (::setsockopt(static_cast<NativeSocket>(m_socket), SOL_SOCKET, SO_BROADCAST,
                      reinterpret_cast<const char*>(&option), 1) != 0)
     {
@@ -150,9 +150,9 @@ int UDPSocket::send(const unsigned char* buffer, int size)
     return 1;                                            
 }
 
- 
+static int stub_7(int*) /* RECON: stub 33:56715 */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; stub_7(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_7(a); } return x+y+z; }  
 int UDPSocket::receiveFrom(unsigned char* buffer, int size)
-/* RECON: different 33:12293 */ {
+{
 #if defined(_WIN32)
     int addrLen = 16;
 #else
@@ -213,92 +213,41 @@ bool UDPSocket::setBlockingMode(bool blocking)
 }
 
  
-bool UDPSocket::equalAddressAndPort(const Address* a, const Address* b)
-{
-    const struct sockaddr_in* const sa = reinterpret_cast<const struct sockaddr_in*>(a->sockaddr);
-    const struct sockaddr_in* const sb = reinterpret_cast<const struct sockaddr_in*>(b->sockaddr);
+bool UDPSocket::stringToNameAndPort(const std::string& s, std::string* name, unsigned short* port)
+/* RECON: different 33:14335 */ {
+    *port = 0;                                           
 
-    if (sa->sin_addr.s_addr == sb->sin_addr.s_addr)
+    const std::string::size_type colon = s.rfind(':');   
+    if (colon != std::string::npos)
     {
-        if (sa->sin_port == sb->sin_port)
-            return true;
+        *port = (unsigned short)atoi(s.substr(colon + 1).c_str());
+        *name = s.substr(0, colon);
     }
-    return false;
+    else
+    {
+        *name = s;                                       
+    }
+    return true;
 }
 
  
-bool UDPSocket::equalAddress(const Address* a, const Address* b)
+bool UDPSocket::stringToAddress(const std::string& s, struct sockaddr_in* addr)
 {
-    const struct sockaddr_in* const sa = reinterpret_cast<const struct sockaddr_in*>(a->sockaddr);
-    const struct sockaddr_in* const sb = reinterpret_cast<const struct sockaddr_in*>(b->sockaddr);
-    return sa->sin_addr.s_addr == sb->sin_addr.s_addr;    
+    std::string name;
+    unsigned short port;
+    memset(addr, 0, 16);                                 
+
+    stringToNameAndPort(s, &name, &port);
+
+    if (name.length())
+        addr->sin_addr.s_addr = ::inet_addr(name.c_str());
+    else
+        addr->sin_addr.s_addr = 0;
+    addr->sin_family = AF_INET;                          
+    addr->sin_port   = htons(port);                      
+    return true;
 }
 
- 
- 
-bool UDPSocket::UDPaddressToString(const Address& address, std::string* out)
-/* RECON: different 33:12018 */ {
-    char s[32];
-    std::memset(s, 0, sizeof(s));
-
-    const struct sockaddr_in* const sa =
-        reinterpret_cast<const struct sockaddr_in*>(address.sockaddr);
-    const unsigned int   ip   = static_cast<unsigned int>(sa->sin_addr.s_addr);
-    const unsigned short port = sa->sin_port;
-
-    std::sprintf(s, "%d.%d.%d.%d:%d",
-                 (int)( ip        & 0xFFu),
-                 (int)((ip >>  8) & 0xFFu),
-                 (int)((ip >> 16) & 0xFFu),
-                 (int)((ip >> 24) & 0xFFu),
-                 (int)(unsigned short)((port >> 8) | (port << 8)));    
-
-    out->assign(s, std::strlen(s));
-    return true;                                         
-}
-
- 
- 
-void UDPSocket::setPeerAddress(const Address& address)
-/* RECON: different 33:54291 */ {
-    m_peerAddress.length = address.length;               
-    if (m_peerAddress.length > 16u)
-        m_peerAddress.length = 16;
-
-    const unsigned int count = m_peerAddress.length;
-    for (unsigned int i = 0; i < count; ++i)
-        m_peerAddress.sockaddr[i] = address.sockaddr[i];    
-
-    m_useOwnAddress = false;                             
-}
-
- 
- 
-const ISocket::Address& UDPSocket::getPeerAddress() const
-{
-    return m_peerAddress;
-}
-
- 
- 
-unsigned int UDPSocket::getChallengeIp(const Address& address) const
-{
-    const struct sockaddr_in* const sa =
-        reinterpret_cast<const struct sockaddr_in*>(address.sockaddr);
-    return static_cast<unsigned int>(sa->sin_addr.s_addr);
-}
-
- 
- 
-bool UDPSocket::addressToString(const Address& address, std::string* out)
-{
-    return UDPaddressToString(address, out);
-}
-
- 
- 
- 
- 
  
  
 int UDPSocket::nameToAddress(const std::string& addressAndPort, Address* out,
@@ -379,40 +328,93 @@ int UDPSocket::nameToAddress(const std::string& addressAndPort, Address* out,
 
  
  
- 
-bool UDPSocket::stringToNameAndPort(const std::string& s, std::string* name, unsigned short* port)
-/* RECON: different 33:14335 */ {
-    *port = 0;                                           
+bool UDPSocket::equalAddressAndPort(const Address* a, const Address* b)
+{
+    const struct sockaddr_in* const sa = reinterpret_cast<const struct sockaddr_in*>(a->sockaddr);
+    const struct sockaddr_in* const sb = reinterpret_cast<const struct sockaddr_in*>(b->sockaddr);
 
-    const std::string::size_type colon = s.rfind(':');   
-    if (colon != std::string::npos)
+    if (sa->sin_addr.s_addr == sb->sin_addr.s_addr)
     {
-        *port = (unsigned short)atoi(s.substr(colon + 1).c_str());
-        *name = s.substr(0, colon);
+        if (sa->sin_port == sb->sin_port)
+            return true;
     }
-    else
-    {
-        *name = s;                                       
-    }
-    return true;
+    return false;
+}
+
+ 
+ 
+bool UDPSocket::equalAddress(const Address* a, const Address* b)
+{
+    const struct sockaddr_in* const sa = reinterpret_cast<const struct sockaddr_in*>(a->sockaddr);
+    const struct sockaddr_in* const sb = reinterpret_cast<const struct sockaddr_in*>(b->sockaddr);
+    return sa->sin_addr.s_addr == sb->sin_addr.s_addr;    
+}
+
+ 
+ 
+bool UDPSocket::UDPaddressToString(const Address& address, std::string* out)
+/* RECON: different 33:12018 */ {
+    char s[32];
+    std::memset(s, 0, sizeof(s));
+
+    const struct sockaddr_in* const sa =
+        reinterpret_cast<const struct sockaddr_in*>(address.sockaddr);
+    const unsigned int   ip   = static_cast<unsigned int>(sa->sin_addr.s_addr);
+    const unsigned short port = sa->sin_port;
+
+    std::sprintf(s, "%d.%d.%d.%d:%d",
+                 (int)( ip        & 0xFFu),
+                 (int)((ip >>  8) & 0xFFu),
+                 (int)((ip >> 16) & 0xFFu),
+                 (int)((ip >> 24) & 0xFFu),
+                 (int)(unsigned short)((port >> 8) | (port << 8)));    
+
+    out->assign(s, std::strlen(s));
+    return true;                                         
+}
+
+ 
+ 
+void UDPSocket::setPeerAddress(const Address& address)
+/* RECON: different 33:54291 */ {
+    m_peerAddress.length = address.length;               
+    if (m_peerAddress.length > 16u)
+        m_peerAddress.length = 16;
+
+    const unsigned int count = m_peerAddress.length;
+    for (unsigned int i = 0; i < count; ++i)
+        m_peerAddress.sockaddr[i] = address.sockaddr[i];    
+
+    m_useOwnAddress = false;                             
 }
 
  
  
  
-bool UDPSocket::stringToAddress(const std::string& s, struct sockaddr_in* addr)
-/* RECON: different 33:61561 */ {
-    memset(addr, 0, 16);                                 
+ 
+ 
+ 
+unsigned int UDPSocket::getChallengeIp(const Address& address) const
+{
+    const struct sockaddr_in* const sa =
+        reinterpret_cast<const struct sockaddr_in*>(address.sockaddr);
+    return static_cast<unsigned int>(sa->sin_addr.s_addr);
+}
 
-    std::string name;
-    unsigned short port = 0;
-    stringToNameAndPort(s, &name, &port);
+ 
+ 
+ 
+const ISocket::Address& UDPSocket::getPeerAddress() const
+{
+    return m_peerAddress;
+}
 
-    addr->sin_addr.s_addr = name.length() ? ::inet_addr(name.c_str())
-                                          : 0;           
-    addr->sin_family = AF_INET;                          
-    addr->sin_port   = htons(port);                      
-    return true;
+ 
+ 
+ 
+bool UDPSocket::addressToString(const Address& address, std::string* out)
+{
+    return UDPaddressToString(address, out);
 }
 
  
@@ -420,9 +422,9 @@ bool UDPSocket::stringToAddress(const std::string& s, struct sockaddr_in* addr)
  
  
  
- 
+static int stub_21(int*) /* RECON: stub 33:21774 */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; a[3] = 0; a[4] = 0; a[5] = 0; a[6] = 0; a[7] = 0; a[8] = 0; stub_21(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_21(a); } return x+y+z; }  
 bool UDPSocket::listen(std::string addressAndPort, bool blocking)
-/* RECON: different 33:42064 */ {
+{
     m_socket = 0;                                        
 
     struct sockaddr_in addr;
@@ -469,11 +471,12 @@ bool UDPSocket::listen(std::string addressAndPort, bool blocking)
  
  
 bool UDPSocket::create(bool blocking)
-/* RECON: different 33:21774 */ {
+{
     struct sockaddr_in addr;
     memset(&addr, 0, sizeof(addr));
     addr.sin_family = AF_INET;
     addr.sin_port   = 0;                                 
+    addr.sin_addr.s_addr = INADDR_ANY;
 
     memcpy(m_peerAddress.sockaddr, &addr, 16);           
 
@@ -506,9 +509,9 @@ bool UDPSocket::create(bool blocking)
 
  
  
- 
+static int stub_23(int*) /* RECON: stub 33:53880 */ { int a[40]; a[0] = 0; a[1] = 0; stub_23(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_23(a); } return x+y+z; }  
 bool UDPSocket::connect(const Address& address, bool)
-/* RECON: different 33:56577 */ {
+{
     const bool result = create(false);
     std::memcpy(m_peerAddress.sockaddr, address.sockaddr, 16);
     return result;
@@ -554,7 +557,7 @@ void UDPSocket::setPacketDropRatio(float ratio)
     m_float2C = (1.0f - ratio) * 100.0f;
 #endif
 }
-
+static int stub_27(int*) /* RECON: stub 33:16695 */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; a[3] = 0; a[4] = 0; a[5] = 0; a[6] = 0; a[7] = 0; a[8] = 0; a[9] = 0; stub_27(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_27(a); } return x+y+z; }
 #if !defined(_WIN32)
 bool UDPSocket::getNonLocalInterfaceList(std::vector<Address>& addresses)
 {

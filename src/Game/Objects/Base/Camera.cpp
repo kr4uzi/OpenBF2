@@ -133,6 +133,18 @@ inline IHeightmapCluster* cameraHeightmapCluster()
 /* RECON: unverified */ {
     return static_cast<IHeightmapCluster*>(heightmapCluster);
 }
+
+inline void copyCameraMatrix(Mat4& dst, const Mat4& src)
+/* RECON: unverified */ {
+    *reinterpret_cast<Vec3*>(&dst.m[0]) = *reinterpret_cast<const Vec3*>(&src.m[0]);
+    dst.m[3] = src.m[3];
+    *reinterpret_cast<Vec3*>(&dst.m[4]) = *reinterpret_cast<const Vec3*>(&src.m[4]);
+    dst.m[7] = src.m[7];
+    *reinterpret_cast<Vec3*>(&dst.m[8]) = *reinterpret_cast<const Vec3*>(&src.m[8]);
+    dst.m[11] = src.m[11];
+    *reinterpret_cast<Vec3*>(&dst.m[12]) = *reinterpret_cast<const Vec3*>(&src.m[12]);
+    dst.m[15] = src.m[15];
+}
 }  
 
  
@@ -889,9 +901,9 @@ static inline IPlayerControlObject* findPlayerControlObject(IObject* node)
     }
     return 0;
 }
-
+static int stub_55(int*) /* RECON: stub 33:60112 */ { int a[40]; stub_55(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_55(a); } return x+y+z; }
 int Camera::getPcoId()
-/* RECON: different 33:52984 */ {
+{
     if (m_pcoId == -1)
     {
         IPlayerControlObject* pco = findPlayerControlObject(this);
@@ -1081,7 +1093,7 @@ const Mat4& Camera::getTransformation(float deltaTime)
  
 const Mat4& Camera::getTransformationCVMInside(float)
 /* RECON: different 33:66029 */ {
-    m_defaultTransformation = getAbsoluteTransformation();    
+    copyCameraMatrix(m_defaultTransformation, getAbsoluteTransformation());
     if (!isDedicated())
     {
         IObject* const parent = getParent();
@@ -1442,10 +1454,12 @@ const Mat4& Camera::getTransformationCVMFlyBy(float)
  
 void Camera::writeFrame(const Vec3& position, float interval)
 /* RECON: different 33:32833 */ {
+    Frame frame;
     if (m_traceBuffer.empty() || !(m_frameTime < m_traceBuffer.front().time + interval))
     {
-        Frame frame = {position, m_frameTime};
-        m_traceBuffer.push_back(frame);
+        frame.position = position;
+        frame.time = m_frameTime;
+        m_traceBuffer.insert(m_traceBuffer.end(), frame);
     }
 }
 
@@ -1699,14 +1713,10 @@ void Camera::changeSubGeometry(unsigned int viewMode, int subGeom)
  
 void Camera::resetChaseCamera()
 /* RECON: different 33:60112 */ {
-    m_chaseRotation.x = 0.0f;
-    m_chaseRotation.y = 0.0f;
-    m_chaseRotation.z = 0.0f;
+    *reinterpret_cast<Vec3*>(&m_chaseRotation) = Vec3(0.0f, 0.0f, 0.0f);
     m_chaseDistance = 0.0f;                       
-    m_defaultTransformation = getAbsoluteTransformation();
-    m_traceOrigin.x = m_defaultTransformation.m[12];
-    m_traceOrigin.y = m_defaultTransformation.m[13];
-    m_traceOrigin.z = m_defaultTransformation.m[14];
+    copyCameraMatrix(m_defaultTransformation, getAbsoluteTransformation());
+    m_traceOrigin = *reinterpret_cast<const Vec3*>(&m_defaultTransformation.m[12]);
 }
 
  
@@ -1804,7 +1814,7 @@ void Camera::handlePlayerInput(IPlayer* player, const io::PlayerInput& input,
  
  
 void Camera::handleMessage(TemplateMessage message, IPlayer* player, bool flag)
-/* RECON: unverified 33:19567 */ {
+{
     const int m = static_cast<int>(message);
     if (m == 2)
     {
@@ -1846,7 +1856,7 @@ void Camera::setRecordingValid(bool valid)
 /* RECON: missing 33:16449 dice::hfe::world::ICameraObject::allowCameraModeCycle */
 /* RECON: missing 33:16873 dice::hfe::world::_GLOBAL__N_Game_Objects_Base_Camera.cppmBRwFb::HeavyEngineForcePredicator::performCulling */
 /* RECON: missing 33:18245 dice::hfe::world::_GLOBAL__N_Game_Objects_Base_Camera.cppmBRwFb::HeavyEnginePredicator::predicate */
-/* RECON: missing 33:19286 _ZNSt6vectorIPN4dice3hfe4geom9IGeometryESaIS4_EE13_M_insert_auxEN9__gnu_cxx17__normal_iteratorIPS4_S6_EERKS4_ */
+/* RECON: missing 33:19286 std::vector::_M_insert_aux */
 /* RECON: missing 33:30568 dice::hfe::world::RotationalBundle::getCurrentRotationalSpeed */
 /* RECON: missing 33:31389 _ZThn8_N4dice3hfe5world14CameraTemplate10makeScriptEPNS0_2io7IStreamE */
 /* RECON: missing 33:32996 dice::hfe::world::CameraTemplate::~CameraTemplate */

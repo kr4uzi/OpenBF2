@@ -51,13 +51,7 @@ public:
 class Material : public IMaterial
 {
 public:
-    Material()
-        : m_type(1), m_friction(1.0f), m_elasticity(0.0f), m_resistance(0.01f),
-          m_projectileCollisionHardness(0.0f), m_damageLoss(-1.0f), m_minDamageLoss(0.0f),
-          m_maxDamageLoss(100000.0f), m_penetrationDeviation(0.1f),
-          m_overrideNeverPenetrate(false), m_hasWaterPhysics(false), m_isBarbwire(false),
-          m_isOneSided(false), m_isSeeThrough(false)
-    /* RECON: unverified */ {}
+    Material();
      
     virtual ~Material() {}
 

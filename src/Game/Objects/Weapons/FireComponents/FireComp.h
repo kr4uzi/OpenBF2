@@ -261,6 +261,29 @@ public:
     virtual bool isFireLaunchDelay() const { return false; }
 };
 
+struct FireCompTransform : public Mat4
+{
+    FireCompTransform()
+    /* RECON: unverified */ {
+        float* row = m;
+        for (int i = 3; i != -1; --i)
+        {
+            row[0] = 0.0f;
+            row[1] = 0.0f;
+            row[2] = 0.0f;
+            row[3] = 0.0f;
+            row += 4;
+        }
+        m[0] = m[5] = m[10] = m[15] = 1.0f;
+    }
+
+    FireCompTransform& operator=(const Mat4& source)
+    /* RECON: unverified */ {
+        Mat4::operator=(source);
+        return *this;
+    }
+};
+
 class FireComp : public WeaponComp, public IWeaponFireComp
 {
 public:
@@ -336,8 +359,8 @@ public:
 protected:
     bool launchProjectile(int);
     IObject* setupProjectile(const Mat4&, Vec3&);
-    bool getUseLocalPrediction(const IObjectTemplate*) const;
-    bool ignoreNetworkedProjectileOnClient(const IObjectTemplate*) const;
+    bool getUseLocalPrediction(dice::hfe::world::IObjectTemplate const*);
+    bool ignoreNetworkedProjectileOnClient(dice::hfe::world::IObjectTemplate const*);
     virtual IObject* createProjectile(const IObjectTemplate*, const Mat4&);
     void setProjectileParameters(IProjectileObject*, IPlayerControlObject*);
 
@@ -368,8 +391,8 @@ protected:
     std::vector<IObject*> m_firedProjectiles;
     Random m_random;
     FireCompTemplate* m_template;
-    mutable Mat4 m_projectileOrigin;
-    Mat4 m_lockedCameraTransform;
+    mutable FireCompTransform m_projectileOrigin;
+    FireCompTransform m_lockedCameraTransform;
     int m_dummyShotsFired;
     unsigned int m_fireButtonLastHeldAtTick;
     unsigned int m_altFireButtonLastHeldAtTick;

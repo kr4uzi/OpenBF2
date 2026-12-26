@@ -34,10 +34,6 @@ IAIObjectArmament::IAIObjectArmament(IAIObject* object)
     m_object = object;
 }
 
-IAIObjectArmament::~IAIObjectArmament()
-/* RECON: unverified */ {
-}
-
 AIObjectArmament::AIObjectArmament(IAIObject* object, AITemplateArmament* aiTemplate)
     : IAIObjectArmament(object), m_template(aiTemplate), m_activeWeapon(0)
 {
@@ -50,6 +46,10 @@ AIObjectArmament::AIObjectArmament(IAIObject* object, AITemplateArmament* aiTemp
  
 AIObjectArmament::~AIObjectArmament()
 /* RECON: different 33:39415 33:44422 33:49177 */ {
+}
+
+IAIObjectArmament::~IAIObjectArmament()
+/* RECON: unverified */ {
 }
 
 int AIObjectArmament::getId() const
@@ -70,7 +70,7 @@ void AIObjectArmament::createInformationPlugIn(unsigned int handle, bool real)
  
  
 void AIObjectArmament::init()
-/* RECON: different 33:39742 */ {
+{
     if (!static_cast<IAIGame*>(CommonSingletonServer::m_iaiGame)->getIsPrecaching())     
         traverseObject(m_object->getObject());
     m_template->initFromObject(m_object->getObject());
@@ -84,7 +84,8 @@ void AIObjectArmament::init()
     for (i = 0; i < settings->getNBattleStrengths(); ++i)
         unit->setBattleStrength(i, 0);
 
-    for (std::vector<IWeapon*>::iterator it = m_weapons.begin(); it != m_weapons.end(); ++it)
+    std::vector<IWeapon*>::iterator it;
+    for (it = m_weapons.begin(); it != m_weapons.end(); it++)
     {
         if (*it && (*it)->getAmmo() && !(*it)->getWeaponType())
         {

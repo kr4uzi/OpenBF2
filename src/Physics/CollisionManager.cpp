@@ -277,8 +277,8 @@ void CollisionManager::postLevelLoad()
  
 std::map<std::string, std::vector<CollisionMeshTemplate*>, NoCaseStringCompare>::iterator
 CollisionManager::erase(
-    std::map<std::string, std::vector<CollisionMeshTemplate*>, NoCaseStringCompare>::iterator it)
-/* RECON: unverified */ {
+    std::_Rb_tree_iterator<std::pair<std::basic_string<char, std::char_traits<char>, std::allocator<char> > const, std::vector<dice::hfe::world::CollisionMeshTemplate*, std::allocator<dice::hfe::world::CollisionMeshTemplate*> > >, std::pair<std::basic_string<char, std::char_traits<char>, std::allocator<char> > const, std::vector<dice::hfe::world::CollisionMeshTemplate*, std::allocator<dice::hfe::world::CollisionMeshTemplate*> > >&, std::pair<std::basic_string<char, std::char_traits<char>, std::allocator<char> > const, std::vector<dice::hfe::world::CollisionMeshTemplate*, std::allocator<dice::hfe::world::CollisionMeshTemplate*> > >*>& it)
+/* RECON: different 33:11686 */ {
     std::vector<CollisionMeshTemplate*>& parts = it->second;
     if (parts[0]->m_loadRequested)                                  
         return ++it;
@@ -909,27 +909,13 @@ void CollisionManager::drawTriangle(const Vec3& a, const Vec3& b, const Vec3& c,
  
 void CollisionManager::drawForce(const Vec3& origin, const Vec3& force, unsigned int color)
 /* RECON: different 33:14633 */ {
-    if (m_drawForces && m_drawPrimitives)
+    if (m_drawForces == true && m_drawPrimitives == true)
     {
-        Vec3 tip;
-        tip.x = origin.x + force.x;
-        tip.y = origin.y + force.y;
-        tip.z = origin.z + force.z;
+        Vec3 tip = vec3Sum(force, origin);
+        drawLine(origin, tip, color);
 
-        drawLine(origin, tip, color);                    
-
-        Vec3 neck;
-#if DEDICATED && !defined(_MSC_VER)
-         
-        using namespace response_arithmetic;
-        neck=stored(plus(times(response_arithmetic::load(force),(0.9f)),response_arithmetic::load(origin)));
-#else
-        neck.x = origin.x + force.x * 0.9f;
-        neck.y = origin.y + force.y * 0.9f;
-        neck.z = origin.z + force.z * 0.9f;
-#endif
-
-        drawLine(neck, tip, 0xFF0000FFu);                
+        Vec3 neck = vec3Sum(vec3Scaled(force, 0.9f), origin);
+        drawLine(neck, tip, 0xFF0000FFu);
     }
 }
 
@@ -938,7 +924,7 @@ void CollisionManager::drawForce(const Vec3& origin, const Vec3& force, unsigned
  
  
 void CollisionManager::rotateObjectInFocusAroundVector(const Vec3& axis, float radians)
-/* RECON: different 33:63081 */ {
+{
     IObject* object = getObjectInFocus();                
     if (object)
         rotateObjectAroundVector(object, axis, radians); 
@@ -1037,16 +1023,18 @@ void CollisionManager::identityRotateObjectInFocus()
 
  
 void CollisionManager::rotateObjectInFocusAroundAxis(unsigned int axis, float degrees)
-/* RECON: different 33:32708 */ {
+{
     IObject* object = getObjectInFocus();
     if (object)
     {
+        char message[300];
         Vec3 direction(0.0f, 0.0f, 0.0f);
+        char axisName[16];
         switch (axis)
         {
-        case 0: direction.x = 1.0f; break;
-        case 1: direction.y = 1.0f; break;
-        case 2: direction.z = 1.0f; break;
+        case 0: direction.x = 1.0f; direction.y = 0.0f; direction.z = 0.0f; break;
+        case 1: direction.x = 0.0f; direction.y = 1.0f; direction.z = 0.0f; break;
+        case 2: direction.x = 0.0f; direction.y = 0.0f; direction.z = 1.0f; break;
         }
         rotateObjectAroundVector(object, direction, degrees);
     }
@@ -1085,7 +1073,8 @@ void CollisionManager::buildDebugCollisionMeshes()
  
 void CollisionManager::destroyDebugCollisionMeshes()
 /* RECON: different 33:61862 */ {
-    for (__typeof__(m_collisionMeshTemplates.begin()) it = m_collisionMeshTemplates.begin(); it != m_collisionMeshTemplates.end(); ++it)
+    std::map<std::string, std::vector<CollisionMeshTemplate*>, NoCaseStringCompare>::iterator it = 0;
+    for (it = m_collisionMeshTemplates.begin(); it != m_collisionMeshTemplates.end(); it++)
         for (int i = 0; i < static_cast<int>(it->second.size()); ++i)
         {
             const std::vector<CollisionMeshTemplate*> templates = it->second;
@@ -1241,4 +1230,4 @@ void CollisionManager::postFrameUpdate()
  
 BF2_CONSOLE_OBJECT("collisionManager", 2, 0)
 static int stub_end(int*) /* RECON: stub 33:3731 */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; a[3] = 0; a[4] = 0; a[5] = 0; a[6] = 0; a[7] = 0; a[8] = 0; a[9] = 0; stub_end(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_end(a); } return x+y+z; }
-/* RECON: missing 33:17349 dice::hfe::WeakPtr */
+/* RECON: missing 33:17349 dice::hfe::WeakPtr::operator= */

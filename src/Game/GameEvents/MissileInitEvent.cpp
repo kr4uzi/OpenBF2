@@ -1,6 +1,6 @@
 /* RECON: partial 33:385 */ #line 1 "Game/GameEvents/MissileInitEvent.cpp"
  
-
+#include <iostream>
 #include "MissileInitEvent.h"
 
 #include "../Objects/IObject.h"                   

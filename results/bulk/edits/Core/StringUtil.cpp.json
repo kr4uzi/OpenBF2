@@ -59,6 +59,58 @@
     {
       "new": "}  \n}  \nstatic int stub_end(int*) /* RECON: stub 33:3942 */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; a[3] = 0; a[4] = 0; a[5] = 0; stub_end(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_end(a); } return x+y+z; }\n",
       "old": "}  \n}  \n"
+    },
+    {
+      "new": "    std::vector<wchar_t> buffer(capacity, L'\\0');\n    const std::size_t converted = std::mbstowcs(&buffer[0], source.c_str(), capacity);\n    if (converted == 0)\n        return L\"\";\n    return std::wstring(&buffer[0], converted);\n}\n",
+      "old": "    wchar_t* buffer = new wchar_t[capacity];\n    const std::size_t converted = std::mbstowcs(buffer, source.c_str(), capacity);\n\n    std::wstring result;\n    if (converted != 0)\n        result.assign(buffer, converted);\n\n    delete[] buffer;\n    return result;\n}\n"
+    },
+    {
+      "new": "    const std::string::size_type end = found + 3;\n    std::string::size_type start = path.rfind(\"/\", found - 1);\n    if (start == std::string::npos)\n        start = 0;\n\n    path.erase(start, end - start);\n",
+      "old": "    std::string::size_type start = path.rfind(\"/\", found - 1);\n    if (start == std::string::npos)\n        start = 0;\n\n    std::string::size_type count = (found + 3) - start;\n    if (count > path.size() - start)\n        count = path.size() - start;\n\n    path.erase(start, count);\n"
+    },
+    {
+      "new": "    static const std::string emptyString;\n    return emptyString;\n",
+      "old": "    static const std::string empty;\n    return empty;\n"
+    },
+    {
+      "new": "    static char STR[4096];              \n\n    va_list args;\n    va_start(args, fmt);\n    const int n = vsnprintf(STR, 0xFFF, fmt, args);    \n    va_end(args);                                           \n\n    if (n == -1)\n        sprintf(STR, \"%s\",\n                \"WARNING: The original message was too long for formatString(). \\n\");\n    else\n        STR[n] = 0;\n\n    return std::string(STR);\n",
+      "old": "    static char s_buffer[4096];              \n\n    va_list args;\n    va_start(args, fmt);\n    const int n = vsnprintf(s_buffer, 0xFFF, fmt, args);    \n    va_end(args);                                           \n\n    if (n == -1)\n        sprintf(s_buffer, \"%s\",\n                \"WARNING: The original message was too long for formatString(). \\n\");\n    else\n        s_buffer[n] = 0;\n\n    return std::string(s_buffer);\n"
+    },
+    {
+      "new": "    const int dot = static_cast<int>(path.find_last_of(static_cast<Char>('.')));\n    if (dot == -1 || (dot > 1 && path[dot - 1] == static_cast<Char>('.')))\n",
+      "old": "    const int dot = static_cast<int>(path.rfind(static_cast<Char>('.')));\n    if (dot == -1 || (dot > 1 && path[dot - 1] == static_cast<Char>('.')))\n"
+    },
+    {
+      "new": "    static wchar_t STR[4096];\n    va_list args;\n    va_start(args, fmt);\n    const int count = vswprintf(STR, 0xFFF, fmt, args);\n    va_end(args);\n    if (count == -1)\n    {\n         \n        swprintf(STR, 0x1000, L\"%s\",\n            L\"WARNING: The original message was too long for formatString(). \\n\");\n    }\n    else\n        STR[count] = 0;\n    return std::wstring(STR);\n}\n\n \n \n \n \n \nstd::string makeNarrow(const std::wstring& source)\n",
+      "old": "    static wchar_t buffer[4096];\n    va_list args;\n    va_start(args, fmt);\n    const int count = vswprintf(buffer, 0xFFF, fmt, args);\n    va_end(args);\n    if (count == -1)\n    {\n         \n        swprintf(buffer, 0x1000, L\"%s\",\n            L\"WARNING: The original message was too long for formatString(). \\n\");\n    }\n    else\n        buffer[count] = 0;\n    return std::wstring(buffer);\n}\n\n \n \n \n \n \nstd::string makeNarrow(const std::wstring& source)\n"
+    },
+    {
+      "new": "void setUpperCase(std::string& s)\n{\n    for (std::string::size_type i = 0; i != s.size(); ++i)\n    {\n        if (s[i] == (char)0xE5)\n            s[i] = (char)0xC5;\n        else if (s[i] == (char)0xE4)\n            s[i] = (char)0xC4;\n        else if (s[i] == (char)0xF6)\n            s[i] = (char)0xD6;\n        else if (s[i] == (char)0xFC)\n            s[i] = (char)0xDC;\n        else if (s[i] == (char)0xE9)\n            s[i] = (char)0xC9;\n        else\n            s[i] = toupper(s[i]);\n    }\n}\n",
+      "old": "void setUpperCase(std::string& s)\n{\n    for (std::string::size_type i = 0; i < s.size(); ++i)\n    {\n        const unsigned char c = static_cast<unsigned char>(s[i]);\n\n        unsigned int p = 0;\n        for (; p < kLatin1CasePairCount; ++p)\n        {\n            if (c == kLatin1CasePairs[p].lower)\n            {\n                s[i] = static_cast<char>(kLatin1CasePairs[p].upper);\n                break;\n            }\n        }\n\n        if (p == kLatin1CasePairCount)\n            s[i] = static_cast<char>(toupper(c));\n    }\n}\n"
+    },
+    {
+      "new": "    if (slash > last) last = slash;\n    if (last != -1)\n        return path.substr(0, last) + delimiter;\n    return String();\n",
+      "old": "    if (slash > last) last = slash;\n    if (last == -1) return String();\n    return path.substr(0, last) + delimiter;\n"
+    },
+    {
+      "new": "void setUpperCase(std::string& s)\n",
+      "old": "namespace {\n\n \n \nstruct CasePair { unsigned char lower; unsigned char upper; };\n\nconst CasePair kLatin1CasePairs[] =\n{\n    { 0xE5, 0xC5 },    \n    { 0xE4, 0xC4 },    \n    { 0xF6, 0xD6 },    \n    { 0xFC, 0xDC },    \n    { 0xE9, 0xC9 }     \n};\n\nconst unsigned int kLatin1CasePairCount = sizeof(kLatin1CasePairs) / sizeof(kLatin1CasePairs[0]);\n\n}  \n\n \nvoid setUpperCase(std::string& s)\n"
+    },
+    {
+      "new": "    for (std::string::size_type i = 0; i != s.size(); ++i)\n    {\n        if (s[i] == (char)0xC5)\n            s[i] = (char)0xE5;\n        else if (s[i] == (char)0xC4)\n            s[i] = (char)0xE4;\n        else if (s[i] == (char)0xD6)\n            s[i] = (char)0xF6;\n        else if (s[i] == (char)0xDC)\n            s[i] = (char)0xFC;\n        else if (s[i] == (char)0xC9)\n            s[i] = (char)0xE9;\n        else\n            s[i] = tolower(s[i]);\n    }\n",
+      "old": "    for (std::string::size_type i = 0; i < s.size(); ++i)\n    {\n        const unsigned char c = static_cast<unsigned char>(s[i]);\n\n        unsigned int p = 0;\n        for (; p < kLatin1CasePairCount; ++p)\n        {\n            if (c == kLatin1CasePairs[p].upper)\n            {\n                s[i] = static_cast<char>(kLatin1CasePairs[p].lower);\n                break;\n            }\n        }\n\n        if (p == kLatin1CasePairCount)\n            s[i] = static_cast<char>(tolower(c));\n    }\n"
+    },
+    {
+      "new": "    std::string::size_type start = path.rfind(\"/\", found - 1);\n    if (start == std::string::npos)\n        start = 0;\n\n    path.erase(start, found + 3 - start);\n",
+      "old": "    const std::string::size_type end = found + 3;\n    std::string::size_type start = path.rfind(\"/\", found - 1);\n    if (start == std::string::npos)\n        start = 0;\n\n    path.erase(start, end - start);\n"
+    },
+    {
+      "new": "    const int dot = static_cast<int>(name.rfind(static_cast<typename String::value_type>('.')));\n    if (dot != -1)\n        return name.substr(0, dot);\n    return name;\n}\n",
+      "old": "    const int dot = static_cast<int>(name.rfind(static_cast<typename String::value_type>('.')));\n    return dot == -1 ? name : name.substr(0, dot);\n}\n"
+    },
+    {
+      "new": "    const std::string::size_type end = found + 3;\n    std::string::size_type start = path.rfind(\"/\", found - 1);\n    if (start == std::string::npos)\n        start = 0;\n\n    path.erase(start, end - start);\n",
+      "old": "    std::string::size_type start = path.rfind(\"/\", found - 1);\n    if (start == std::string::npos)\n        start = 0;\n\n    path.erase(start, found + 3 - start);\n"
     }
   ],
   "version": 1

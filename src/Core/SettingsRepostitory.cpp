@@ -23,6 +23,30 @@ class ISettingsRepostitory { public: static void createSingleton(); };
  
  
  
+SettingsRepostitory::~SettingsRepostitory()
+{
+}
+
+ 
+ 
+void initSettingsRepostitory()
+{
+    eventManager->registerEvent(static_cast<EventCategory>(5),    
+                                                                  
+                               1,                                 
+                               "ECCoreCEChangedSetting");
+}
+
+
+ 
+ 
+void shutdownSettingsRepostitory()
+{
+    eventManager->unregisterEvent(static_cast<EventCategory>(5), 1);
+}
+
+ 
+ 
 void ISettingsRepostitory::createSingleton()
 /* RECON: unverified */ {
     settings = new SettingsRepostitory();                   
@@ -40,38 +64,14 @@ void ISettingsRepostitory::createSingleton()
 
  
  
-void initSettingsRepostitory()
-/* RECON: different 33:25125 */ {
-    eventManager->registerEvent(static_cast<EventCategory>(5),    
-                                                                  
-                               1,                                 
-                               "ECCoreCEChangedSetting");
-}
-
-
- 
- 
-void shutdownSettingsRepostitory()
-/* RECON: unverified 33:10560 */ {
-    eventManager->unregisterEvent(static_cast<EventCategory>(5), 1);
-}
-
- 
- 
 SettingsRepostitory::SettingsRepostitory()
     : m_refCount(1)
 /* RECON: unverified */ {
 }
 
  
- 
-SettingsRepostitory::~SettingsRepostitory()
-/* RECON: different 33:63521 */ {
-}
-
- 
 void SettingsRepostitory::addRef()
-/* RECON: different 33:18799 */ {
+{
     ++m_refCount;
 }
 
@@ -88,7 +88,7 @@ int SettingsRepostitory::release()
 {
      
      
-    const int refCount = --m_refCount;
+    int refCount = m_refCount; --refCount; m_refCount = refCount;
     if (refCount == 0 && this)
         delete this;                         
     return refCount;
@@ -113,7 +113,13 @@ void       SettingsRepostitory::intSet(const std::string& k, const int& v) /* RE
  
 bool       SettingsRepostitory::intExists(const std::string& k)            /* RECON: different 33:68044 */ { return m_int.exists(k); }
  
-void       SettingsRepostitory::intErase(const std::string& k)             /* RECON: different 33:64694 */ { m_int.erase(k); }
+void       SettingsRepostitory::intErase(const std::string& k)             { m_int.erase(k); }
+
+template <>
+void VariableStorage<std::string, int>::erase(const std::string& key)
+{
+    m_map.erase(key);
+}
 
  
  
@@ -123,7 +129,13 @@ void         SettingsRepostitory::floatSet(const std::string& k, const float& v)
  
 bool         SettingsRepostitory::floatExists(const std::string& k)              /* RECON: different 33:29479 */ { return m_float.exists(k); }
  
-void         SettingsRepostitory::floatErase(const std::string& k)               /* RECON: different 33:37553 */ { m_float.erase(k); }
+void         SettingsRepostitory::floatErase(const std::string& k)               { m_float.erase(k); }
+
+template <>
+void VariableStorage<std::string, float>::erase(const std::string& key)
+{
+    m_map.erase(key);
+}
 
  
  
@@ -133,7 +145,13 @@ void                SettingsRepostitory::U32Set(const std::string& k, const unsi
  
 bool                SettingsRepostitory::U32Exists(const std::string& k)                     /* RECON: different 33:63357 */ { return m_U32.exists(k); }
  
-void                SettingsRepostitory::U32Erase(const std::string& k)                      /* RECON: different 33:37998 */ { m_U32.erase(k); }
+void                SettingsRepostitory::U32Erase(const std::string& k)                      { m_U32.erase(k); }
+
+template <>
+void VariableStorage<std::string, unsigned int>::erase(const std::string& key)
+{
+    m_map.erase(key);
+}
 
  
  
@@ -143,7 +161,13 @@ void               SettingsRepostitory::stringSet(const std::string& k, const st
  
 bool               SettingsRepostitory::stringExists(const std::string& k)                    /* RECON: different 33:58609 */ { return m_string.exists(k); }
  
-void               SettingsRepostitory::stringErase(const std::string& k)                     /* RECON: different 33:64455 */ { m_string.erase(k); }
+void               SettingsRepostitory::stringErase(const std::string& k)                     { m_string.erase(k); }
+
+template <>
+void VariableStorage<std::string, std::string>::erase(const std::string& key)
+{
+    m_map.erase(key);
+}
 
  
  
@@ -153,7 +177,13 @@ void        SettingsRepostitory::boolSet(const std::string& k, const bool& v) /*
  
 bool        SettingsRepostitory::boolExists(const std::string& k)             /* RECON: different 33:58226 */ { return m_bool.exists(k); }
  
-void        SettingsRepostitory::boolErase(const std::string& k)              /* RECON: different 33:25808 */ { m_bool.erase(k); }
+void        SettingsRepostitory::boolErase(const std::string& k)              { m_bool.erase(k); }
+
+template <>
+void VariableStorage<std::string, bool>::erase(const std::string& key)
+{
+    m_map.erase(key);
+}
 
  
  
@@ -177,31 +207,27 @@ void        SettingsRepostitory::Vec4Erase(const std::string& k)              /*
 
 }  
 }  
-/* RECON: missing 33:11267 dice::hfe::VariableStorage */
-/* RECON: missing 33:14531 dice::hfe::VariableStorage */
-/* RECON: missing 33:15743 dice::hfe::VariableStorage */
-/* RECON: missing 33:17429 dice::hfe::VariableStorage */
-/* RECON: missing 33:17511 dice::hfe::VariableStorage */
-/* RECON: missing 33:22042 dice::hfe::VariableStorage */
-/* RECON: missing 33:22919 dice::hfe::VariableStorage */
-/* RECON: missing 33:28319 dice::hfe::VariableStorage */
-/* RECON: missing 33:31416 dice::hfe::VariableStorage */
-/* RECON: missing 33:32535 dice::hfe::VariableStorage */
-/* RECON: missing 33:33231 dice::hfe::VariableStorage */
-/* RECON: missing 33:40352 dice::hfe::VariableStorage */
-/* RECON: missing 33:41318 dice::hfe::VariableStorage */
-/* RECON: missing 33:43151 dice::hfe::VariableStorage */
-/* RECON: missing 33:45878 dice::hfe::VariableStorage */
-/* RECON: missing 33:46419 dice::hfe::VariableStorage */
-/* RECON: missing 33:46444 dice::hfe::VariableStorage */
-/* RECON: missing 33:46834 dice::hfe::VariableStorage */
-/* RECON: missing 33:47274 dice::hfe::VariableStorage */
-/* RECON: missing 33:47287 dice::hfe::VariableStorage */
-/* RECON: missing 33:50249 dice::hfe::VariableStorage */
-/* RECON: missing 33:50415 dice::hfe::VariableStorage */
-/* RECON: missing 33:54242 dice::hfe::VariableStorage */
-/* RECON: missing 33:56105 dice::hfe::VariableStorage */
-/* RECON: missing 33:57621 dice::hfe::VariableStorage */
-/* RECON: missing 33:59366 dice::hfe::VariableStorage */
-/* RECON: missing 33:61321 dice::hfe::VariableStorage */
-/* RECON: missing 33:68303 dice::hfe::VariableStorage */
+static int stub_end(int*) /* RECON: stub 33:3926 */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; stub_end(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_end(a); } return x+y+z; }
+/* RECON: missing 33:11267 dice::hfe::VariableStorage::get */
+/* RECON: missing 33:14531 dice::hfe::VariableStorage::get */
+/* RECON: missing 33:15743 dice::hfe::VariableStorage::get */
+/* RECON: missing 33:17429 dice::hfe::VariableStorage::set */
+/* RECON: missing 33:17511 dice::hfe::VariableStorage::set */
+/* RECON: missing 33:22042 dice::hfe::VariableStorage::get */
+/* RECON: missing 33:22919 dice::hfe::VariableStorage::exists */
+/* RECON: missing 33:31416 dice::hfe::VariableStorage::set */
+/* RECON: missing 33:32535 dice::hfe::VariableStorage::erase */
+/* RECON: missing 33:33231 dice::hfe::VariableStorage::get */
+/* RECON: missing 33:40352 dice::hfe::VariableStorage::erase */
+/* RECON: missing 33:43151 dice::hfe::VariableStorage::set */
+/* RECON: missing 33:45878 dice::hfe::VariableStorage::get */
+/* RECON: missing 33:46444 dice::hfe::VariableStorage::exists */
+/* RECON: missing 33:47274 dice::hfe::VariableStorage::set */
+/* RECON: missing 33:50249 dice::hfe::VariableStorage::exists */
+/* RECON: missing 33:50415 dice::hfe::VariableStorage::get */
+/* RECON: missing 33:54242 dice::hfe::VariableStorage::exists */
+/* RECON: missing 33:56105 dice::hfe::VariableStorage::exists */
+/* RECON: missing 33:57621 dice::hfe::VariableStorage::exists */
+/* RECON: missing 33:59366 dice::hfe::VariableStorage::set */
+/* RECON: missing 33:61321 dice::hfe::VariableStorage::exists */
+/* RECON: missing 33:68303 dice::hfe::VariableStorage::set */

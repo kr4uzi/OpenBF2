@@ -138,6 +138,125 @@ extern const unsigned int CID_ParticleTemplate;
 extern const unsigned int CID_SpriteParticleSystemTemplate;
 extern const unsigned int CID_TrailSystemTemplate;
 extern const unsigned int CID_WheelEffectBundleTemplate;
+class DecalTemplate
+{
+public:
+    bool getAnimationEnable() const;
+    bool getAnimationRandomizedStartFrame() const;
+    bool getIsStatic() const;
+    bool getUsedOnTransparentMaterials() const;
+    float getAnimationSpeed() const;
+    float getRandomColorIntensity() const;
+    float getRandomRotation() const;
+    float getRandomSize() const;
+    float getRotation() const;
+    float getSize();
+    unsigned int getAnimationFrameCount() const;
+    unsigned int getAnimationFrameCountX() const;
+    unsigned int getAnimationFrameHeight() const;
+    unsigned int getAnimationFrameWidth() const;
+    void setAnimationEnable(bool);
+    void setAnimationFrameCount(unsigned int);
+    void setAnimationFrameCountX(unsigned int);
+    void setAnimationFrameHeight(unsigned int);
+    void setAnimationFrameWidth(unsigned int);
+    void setAnimationRandomizedStartFrame(bool);
+    void setAnimationSpeed(float);
+    void setIsStatic(bool);
+    void setRandomColorIntensity(float);
+    void setRandomRotation(float);
+    void setRandomSize(float);
+    void setRotation(float);
+    void setSize(float);
+    void setUsedOnTransparentMaterials(bool);
+};
+class EffectBundleTemplate
+{
+public:
+    // unresolved virtual table: only the named slots are read from the original.
+    virtual void unresolvedSlot0();
+    virtual void unresolvedSlot1();
+    virtual void unresolvedSlot2();
+    virtual void unresolvedSlot3();
+    virtual void unresolvedSlot4();
+    virtual void unresolvedSlot5();
+    virtual void unresolvedSlot6();
+    virtual void unresolvedSlot7();
+    virtual void unresolvedSlot8();
+    virtual void unresolvedSlot9();
+    virtual void unresolvedSlot10();
+    virtual void unresolvedSlot11();
+    virtual void unresolvedSlot12();
+    virtual void unresolvedSlot13();
+    virtual void unresolvedSlot14();
+    virtual void unresolvedSlot15();
+    virtual void unresolvedSlot16();
+    virtual void unresolvedSlot17();
+    virtual void unresolvedSlot18();
+    virtual void unresolvedSlot19();
+    virtual void unresolvedSlot20();
+    virtual void unresolvedSlot21();
+    virtual void unresolvedSlot22();
+    virtual void unresolvedSlot23();
+    virtual void unresolvedSlot24();
+    virtual void unresolvedSlot25();
+    virtual void unresolvedSlot26();
+    virtual void unresolvedSlot27();
+    virtual void unresolvedSlot28();
+    virtual void unresolvedSlot29();
+    virtual void unresolvedSlot30();
+    virtual void unresolvedSlot31();
+    virtual void unresolvedSlot32();
+    virtual void unresolvedSlot33();
+    virtual void unresolvedSlot34();
+    virtual void unresolvedSlot35();
+    virtual void unresolvedSlot36();
+    virtual void unresolvedSlot37();
+    virtual void unresolvedSlot38();
+    virtual void unresolvedSlot39();
+    virtual void unresolvedSlot40();
+    virtual void unresolvedSlot41();
+    virtual void unresolvedSlot42();
+    virtual void unresolvedSlot43();
+    virtual void unresolvedSlot44();
+    virtual void unresolvedSlot45();
+    virtual void unresolvedSlot46();
+    virtual void unresolvedSlot47();
+    virtual void unresolvedSlot48();
+    virtual void unresolvedSlot49();
+    virtual void unresolvedSlot50();
+    virtual void unresolvedSlot51();
+    virtual void unresolvedSlot52();
+    virtual void unresolvedSlot53();
+    virtual void unresolvedSlot54();
+    virtual void unresolvedSlot55();
+    virtual void unresolvedSlot56();
+    virtual void unresolvedSlot57();
+    virtual void unresolvedSlot58();
+    virtual void unresolvedSlot59();
+    virtual void unresolvedSlot60();
+    virtual void unresolvedSlot61();
+    virtual void unresolvedSlot62();
+    virtual void unresolvedSlot63();
+    virtual void unresolvedSlot64();
+    virtual void unresolvedSlot65();
+    virtual void unresolvedSlot66();
+    virtual void unresolvedSlot67();
+    virtual void unresolvedSlot68();
+    virtual void unresolvedSlot69();
+    virtual void unresolvedSlot70();
+    virtual void unresolvedSlot71();
+    virtual void unresolvedSlot72();
+    virtual void unresolvedSlot73();
+    virtual void unresolvedSlot74();
+    virtual void unresolvedSlot75();
+    virtual void unresolvedSlot76();
+    virtual void unresolvedSlot77();
+    virtual void unresolvedSlot78();
+    virtual void unresolvedSlot79();
+    virtual void setEmitFrequencyScaleFactorLowerBound(float);
+    virtual float getEmitFrequencyScaleFactorLowerBound() const;
+};
 class EmitterTemplate
 {
 public:
@@ -161,6 +280,134 @@ public:
     unsigned char m_unresolved1149[3];
     int m_geometryPartId;
 };
+class EnvMapTemplate
+{
+public:
+    bool getIsStatic() const;
+    void setIsStatic(bool);
+};
+class MeshParticleSystemTemplate
+{
+public:
+    bool getWriteZ() const;
+    void setWriteZ(bool);
+};
+class NonScreenAlignedParticleSystemTemplate
+{
+public:
+    bool getAnimationEnable() const;
+    bool getAnimationPlayOnce() const;
+    bool getAnimationRandomizedStartFrame() const;
+    float getAnimationSpeed() const;
+    float getRandomRotation() const;
+    float getRandomRotationSpeed() const;
+    float getRotationSpeed() const;
+    float getSelfShadowIntensity() const;
+    unsigned int getAnimationFrameCount() const;
+    unsigned int getAnimationFrameCountX() const;
+    unsigned int getAnimationFrameHeight() const;
+    unsigned int getAnimationFrameWidth() const;
+    void setAnimationEnable(bool);
+    void setAnimationFrameCount(unsigned int);
+    void setAnimationFrameCountX(unsigned int);
+    void setAnimationFrameHeight(unsigned int);
+    void setAnimationFrameWidth(unsigned int);
+    void setAnimationPlayOnce(bool);
+    void setAnimationRandomizedStartFrame(bool);
+    void setAnimationSpeed(float);
+    void setRandomRotation(float);
+    void setRandomRotationSpeed(float);
+    void setRotationSpeed(float);
+    void setSelfShadowIntensity(float);
+};
+class ParticleSystemEmitterTemplate
+{
+public:
+    // unresolved virtual table: only the named slots are read from the original.
+    virtual void unresolvedSlot0();
+    virtual void unresolvedSlot1();
+    virtual void unresolvedSlot2();
+    virtual void unresolvedSlot3();
+    virtual void unresolvedSlot4();
+    virtual void unresolvedSlot5();
+    virtual void unresolvedSlot6();
+    virtual void unresolvedSlot7();
+    virtual void unresolvedSlot8();
+    virtual void unresolvedSlot9();
+    virtual void unresolvedSlot10();
+    virtual void unresolvedSlot11();
+    virtual void unresolvedSlot12();
+    virtual void unresolvedSlot13();
+    virtual void unresolvedSlot14();
+    virtual void unresolvedSlot15();
+    virtual void unresolvedSlot16();
+    virtual void unresolvedSlot17();
+    virtual void unresolvedSlot18();
+    virtual void unresolvedSlot19();
+    virtual void unresolvedSlot20();
+    virtual void unresolvedSlot21();
+    virtual void unresolvedSlot22();
+    virtual void unresolvedSlot23();
+    virtual void unresolvedSlot24();
+    virtual void unresolvedSlot25();
+    virtual void unresolvedSlot26();
+    virtual void unresolvedSlot27();
+    virtual void unresolvedSlot28();
+    virtual void unresolvedSlot29();
+    virtual void unresolvedSlot30();
+    virtual void unresolvedSlot31();
+    virtual void unresolvedSlot32();
+    virtual void unresolvedSlot33();
+    virtual void unresolvedSlot34();
+    virtual void unresolvedSlot35();
+    virtual void unresolvedSlot36();
+    virtual void unresolvedSlot37();
+    virtual void unresolvedSlot38();
+    virtual void unresolvedSlot39();
+    virtual void unresolvedSlot40();
+    virtual void unresolvedSlot41();
+    virtual void unresolvedSlot42();
+    virtual void unresolvedSlot43();
+    virtual void unresolvedSlot44();
+    virtual void unresolvedSlot45();
+    virtual void unresolvedSlot46();
+    virtual void unresolvedSlot47();
+    virtual void unresolvedSlot48();
+    virtual void unresolvedSlot49();
+    virtual void unresolvedSlot50();
+    virtual void unresolvedSlot51();
+    virtual void unresolvedSlot52();
+    virtual void unresolvedSlot53();
+    virtual void unresolvedSlot54();
+    virtual void unresolvedSlot55();
+    virtual void unresolvedSlot56();
+    virtual void unresolvedSlot57();
+    virtual void unresolvedSlot58();
+    virtual void unresolvedSlot59();
+    virtual void unresolvedSlot60();
+    virtual void unresolvedSlot61();
+    virtual void unresolvedSlot62();
+    virtual void unresolvedSlot63();
+    virtual void unresolvedSlot64();
+    virtual void unresolvedSlot65();
+    virtual void unresolvedSlot66();
+    virtual void unresolvedSlot67();
+    virtual void unresolvedSlot68();
+    virtual void unresolvedSlot69();
+    virtual void unresolvedSlot70();
+    virtual void unresolvedSlot71();
+    virtual void unresolvedSlot72();
+    virtual void unresolvedSlot73();
+    virtual void unresolvedSlot74();
+    virtual void unresolvedSlot75();
+    virtual void unresolvedSlot76();
+    virtual void unresolvedSlot77();
+    virtual void unresolvedSlot78();
+    virtual void unresolvedSlot79();
+    virtual void unresolvedSlot80();
+    virtual void setSpeedFromParticle(float);
+    virtual float getSpeedFromParticle() const;
+};
 class ParticleTemplate
 {
 public:
@@ -178,6 +425,150 @@ public:
     unsigned char m_unresolved158[2];
     float m_floaterMod;
     int m_otherCollisionLod;
+};
+class SpriteParticleSystemTemplate
+{
+public:
+    bool getAnimationEnable() const;
+    bool getAnimationPlayOnce() const;
+    bool getAnimationRandomizedStartFrame() const;
+    bool getNearCullingEnable() const;
+    float getAnimationSpeed() const;
+    float getRandomRotation() const;
+    float getRandomRotationSpeed() const;
+    float getRotationSpeed() const;
+    float getSelfShadowIntensity() const;
+    float getWindAgingFactor() const;
+    float getWindSpeedAgeDistance() const;
+    unsigned int getAnimationFrameCount() const;
+    unsigned int getAnimationFrameCountX() const;
+    unsigned int getAnimationFrameHeight() const;
+    unsigned int getAnimationFrameWidth() const;
+    void setAnimationEnable(bool);
+    void setAnimationFrameCount(unsigned int);
+    void setAnimationFrameCountX(unsigned int);
+    void setAnimationFrameHeight(unsigned int);
+    void setAnimationFrameWidth(unsigned int);
+    void setAnimationPlayOnce(bool);
+    void setAnimationRandomizedStartFrame(bool);
+    void setAnimationSpeed(float);
+    void setNearCullingEnable(bool);
+    void setRandomRotation(float);
+    void setRandomRotationSpeed(float);
+    void setRotationSpeed(float);
+    void setSelfShadowIntensity(float);
+    void setWindAgingFactor(float);
+    void setWindSpeedAgeDistance(float);
+};
+class SpriteParticleSystemTemplateBase
+{
+public:
+    float getDirectionalScale() const;
+    void setDirectionalScale(float);
+};
+class TrailSystemTemplate
+{
+public:
+    bool getAnimationEnable() const;
+    float getAnimationSpeed() const;
+    float getFadeInFactor() const;
+    float getFadeOutFactor() const;
+    float getMinTrailVelocity() const;
+    float getTextureOffsetVelocity() const;
+    float getTextureTileFactor() const;
+    unsigned int getAnimationFrameCount() const;
+    unsigned int getAnimationFrameCountX() const;
+    unsigned int getAnimationFrameHeight() const;
+    unsigned int getAnimationFrameWidth() const;
+    unsigned int getNumPlanes() const;
+    void setAnimationEnable(bool);
+    void setAnimationFrameCount(unsigned int);
+    void setAnimationFrameCountX(unsigned int);
+    void setAnimationFrameHeight(unsigned int);
+    void setAnimationFrameWidth(unsigned int);
+    void setAnimationSpeed(float);
+    void setFadeInFactor(float);
+    void setFadeOutFactor(float);
+    void setMinTrailVelocity(float);
+    void setNumPlanes(unsigned int);
+    void setTextureOffsetVelocity(float);
+    void setTextureTileFactor(float);
+};
+class WheelEffectBundleTemplate
+{
+public:
+    // unresolved virtual table: only the named slots are read from the original.
+    virtual void unresolvedSlot0();
+    virtual void unresolvedSlot1();
+    virtual void unresolvedSlot2();
+    virtual void unresolvedSlot3();
+    virtual void unresolvedSlot4();
+    virtual void unresolvedSlot5();
+    virtual void unresolvedSlot6();
+    virtual void unresolvedSlot7();
+    virtual void unresolvedSlot8();
+    virtual void unresolvedSlot9();
+    virtual void unresolvedSlot10();
+    virtual void unresolvedSlot11();
+    virtual void unresolvedSlot12();
+    virtual void unresolvedSlot13();
+    virtual void unresolvedSlot14();
+    virtual void unresolvedSlot15();
+    virtual void unresolvedSlot16();
+    virtual void unresolvedSlot17();
+    virtual void unresolvedSlot18();
+    virtual void unresolvedSlot19();
+    virtual void unresolvedSlot20();
+    virtual void unresolvedSlot21();
+    virtual void unresolvedSlot22();
+    virtual void unresolvedSlot23();
+    virtual void unresolvedSlot24();
+    virtual void unresolvedSlot25();
+    virtual void unresolvedSlot26();
+    virtual void unresolvedSlot27();
+    virtual void unresolvedSlot28();
+    virtual void unresolvedSlot29();
+    virtual void unresolvedSlot30();
+    virtual void unresolvedSlot31();
+    virtual void unresolvedSlot32();
+    virtual void unresolvedSlot33();
+    virtual void unresolvedSlot34();
+    virtual void unresolvedSlot35();
+    virtual void unresolvedSlot36();
+    virtual void unresolvedSlot37();
+    virtual void unresolvedSlot38();
+    virtual void unresolvedSlot39();
+    virtual void unresolvedSlot40();
+    virtual void unresolvedSlot41();
+    virtual void unresolvedSlot42();
+    virtual void unresolvedSlot43();
+    virtual void unresolvedSlot44();
+    virtual void unresolvedSlot45();
+    virtual void unresolvedSlot46();
+    virtual void unresolvedSlot47();
+    virtual void unresolvedSlot48();
+    virtual void unresolvedSlot49();
+    virtual void unresolvedSlot50();
+    virtual void unresolvedSlot51();
+    virtual void unresolvedSlot52();
+    virtual void unresolvedSlot53();
+    virtual void unresolvedSlot54();
+    virtual void unresolvedSlot55();
+    virtual void unresolvedSlot56();
+    virtual void unresolvedSlot57();
+    virtual void unresolvedSlot58();
+    virtual void unresolvedSlot59();
+    virtual void unresolvedSlot60();
+    virtual void unresolvedSlot61();
+    virtual void unresolvedSlot62();
+    virtual void unresolvedSlot63();
+    virtual void unresolvedSlot64();
+    virtual void unresolvedSlot65();
+    virtual void unresolvedSlot66();
+    virtual void unresolvedSlot67();
+    virtual void unresolvedSlot68();
+    virtual void setEmitDirectionZFromSpeedDof(bool);
+    virtual bool getEmitDirectionZFromSpeedDof() const;
 };
 
 
@@ -204,6 +595,23 @@ public:
         m_argNeedsConversion[0] = std::string(m_argTypes[0]) == "std::string" ? 0 : -1;
     }
     virtual bool isObjectActive() const { return getActiveTemplate(CID_EnvMapTemplate) != 0; }
+    virtual void* executeObjectMethod()
+    {
+        if (m_argCount == 0)
+        {
+            m_hasReturnValue = true;
+            m_returnValue = reinterpret_cast<EnvMapTemplate*>(getActiveTemplate(CID_EnvMapTemplate))->getIsStatic();
+            return &m_returnValue;
+        }
+        if (m_argCount == 1)
+        {
+            const bool argument = *reinterpret_cast<const bool*>(m_args[0]);
+            m_hasReturnValue = false;
+            reinterpret_cast<EnvMapTemplate*>(getActiveTemplate(CID_EnvMapTemplate))->setIsStatic(argument);
+            return 0;
+        }
+        return 0;
+    }
 
     virtual std::string getReturnValueAsString() const
     /* RECON: different 33:55885 */ {
@@ -259,6 +667,23 @@ public:
         m_argNeedsConversion[0] = std::string(m_argTypes[0]) == "std::string" ? 0 : -1;
     }
     virtual bool isObjectActive() const { return getActiveTemplate(CID_DecalTemplate) != 0; }
+    virtual void* executeObjectMethod()
+    {
+        if (m_argCount == 0)
+        {
+            m_hasReturnValue = true;
+            m_returnValue = reinterpret_cast<DecalTemplate*>(getActiveTemplate(CID_DecalTemplate))->getIsStatic();
+            return &m_returnValue;
+        }
+        if (m_argCount == 1)
+        {
+            const bool argument = *reinterpret_cast<const bool*>(m_args[0]);
+            m_hasReturnValue = false;
+            reinterpret_cast<DecalTemplate*>(getActiveTemplate(CID_DecalTemplate))->setIsStatic(argument);
+            return 0;
+        }
+        return 0;
+    }
 
     virtual std::string getReturnValueAsString() const
     /* RECON: different 33:49837 */ {
@@ -314,6 +739,23 @@ public:
         m_argNeedsConversion[0] = std::string(m_argTypes[0]) == "std::string" ? 0 : -1;
     }
     virtual bool isObjectActive() const { return getActiveTemplate(CID_DecalTemplate) != 0; }
+    virtual void* executeObjectMethod()
+    {
+        if (m_argCount == 0)
+        {
+            m_hasReturnValue = true;
+            m_returnValue = reinterpret_cast<DecalTemplate*>(getActiveTemplate(CID_DecalTemplate))->getUsedOnTransparentMaterials();
+            return &m_returnValue;
+        }
+        if (m_argCount == 1)
+        {
+            const bool argument = *reinterpret_cast<const bool*>(m_args[0]);
+            m_hasReturnValue = false;
+            reinterpret_cast<DecalTemplate*>(getActiveTemplate(CID_DecalTemplate))->setUsedOnTransparentMaterials(argument);
+            return 0;
+        }
+        return 0;
+    }
 
     virtual std::string getReturnValueAsString() const
     {
@@ -369,6 +811,23 @@ public:
         m_argNeedsConversion[0] = std::string(m_argTypes[0]) == "std::string" ? 0 : -1;
     }
     virtual bool isObjectActive() const { return getActiveTemplate(CID_DecalTemplate) != 0; }
+    virtual void* executeObjectMethod()
+    {
+        if (m_argCount == 0)
+        {
+            m_hasReturnValue = true;
+            m_returnValue = reinterpret_cast<DecalTemplate*>(getActiveTemplate(CID_DecalTemplate))->getRandomColorIntensity();
+            return &m_returnValue;
+        }
+        if (m_argCount == 1)
+        {
+            const float argument = *reinterpret_cast<const float*>(m_args[0]);
+            m_hasReturnValue = false;
+            reinterpret_cast<DecalTemplate*>(getActiveTemplate(CID_DecalTemplate))->setRandomColorIntensity(argument);
+            return 0;
+        }
+        return 0;
+    }
 
     virtual std::string getReturnValueAsString() const
     /* RECON: different 33:66236 */ {
@@ -424,6 +883,23 @@ public:
         m_argNeedsConversion[0] = std::string(m_argTypes[0]) == "std::string" ? 0 : -1;
     }
     virtual bool isObjectActive() const { return getActiveTemplate(CID_DecalTemplate) != 0; }
+    virtual void* executeObjectMethod()
+    {
+        if (m_argCount == 0)
+        {
+            m_hasReturnValue = true;
+            m_returnValue = reinterpret_cast<DecalTemplate*>(getActiveTemplate(CID_DecalTemplate))->getRandomSize();
+            return &m_returnValue;
+        }
+        if (m_argCount == 1)
+        {
+            const float argument = *reinterpret_cast<const float*>(m_args[0]);
+            m_hasReturnValue = false;
+            reinterpret_cast<DecalTemplate*>(getActiveTemplate(CID_DecalTemplate))->setRandomSize(argument);
+            return 0;
+        }
+        return 0;
+    }
 
     virtual std::string getReturnValueAsString() const
     /* RECON: different 33:67687 */ {
@@ -479,6 +955,23 @@ public:
         m_argNeedsConversion[0] = std::string(m_argTypes[0]) == "std::string" ? 0 : -1;
     }
     virtual bool isObjectActive() const { return getActiveTemplate(CID_DecalTemplate) != 0; }
+    virtual void* executeObjectMethod()
+    {
+        if (m_argCount == 0)
+        {
+            m_hasReturnValue = true;
+            m_returnValue = reinterpret_cast<DecalTemplate*>(getActiveTemplate(CID_DecalTemplate))->getSize();
+            return &m_returnValue;
+        }
+        if (m_argCount == 1)
+        {
+            const float argument = *reinterpret_cast<const float*>(m_args[0]);
+            m_hasReturnValue = false;
+            reinterpret_cast<DecalTemplate*>(getActiveTemplate(CID_DecalTemplate))->setSize(argument);
+            return 0;
+        }
+        return 0;
+    }
 
     virtual std::string getReturnValueAsString() const
     {
@@ -534,6 +1027,23 @@ public:
         m_argNeedsConversion[0] = std::string(m_argTypes[0]) == "std::string" ? 0 : -1;
     }
     virtual bool isObjectActive() const { return getActiveTemplate(CID_DecalTemplate) != 0; }
+    virtual void* executeObjectMethod()
+    {
+        if (m_argCount == 0)
+        {
+            m_hasReturnValue = true;
+            m_returnValue = reinterpret_cast<DecalTemplate*>(getActiveTemplate(CID_DecalTemplate))->getRandomRotation();
+            return &m_returnValue;
+        }
+        if (m_argCount == 1)
+        {
+            const float argument = *reinterpret_cast<const float*>(m_args[0]);
+            m_hasReturnValue = false;
+            reinterpret_cast<DecalTemplate*>(getActiveTemplate(CID_DecalTemplate))->setRandomRotation(argument);
+            return 0;
+        }
+        return 0;
+    }
 
     virtual std::string getReturnValueAsString() const
     {
@@ -589,6 +1099,23 @@ public:
         m_argNeedsConversion[0] = std::string(m_argTypes[0]) == "std::string" ? 0 : -1;
     }
     virtual bool isObjectActive() const { return getActiveTemplate(CID_DecalTemplate) != 0; }
+    virtual void* executeObjectMethod()
+    {
+        if (m_argCount == 0)
+        {
+            m_hasReturnValue = true;
+            m_returnValue = reinterpret_cast<DecalTemplate*>(getActiveTemplate(CID_DecalTemplate))->getRotation();
+            return &m_returnValue;
+        }
+        if (m_argCount == 1)
+        {
+            const float argument = *reinterpret_cast<const float*>(m_args[0]);
+            m_hasReturnValue = false;
+            reinterpret_cast<DecalTemplate*>(getActiveTemplate(CID_DecalTemplate))->setRotation(argument);
+            return 0;
+        }
+        return 0;
+    }
 
     virtual std::string getReturnValueAsString() const
     {
@@ -644,6 +1171,23 @@ public:
         m_argNeedsConversion[0] = std::string(m_argTypes[0]) == "std::string" ? 0 : -1;
     }
     virtual bool isObjectActive() const { return getActiveTemplate(CID_DecalTemplate) != 0; }
+    virtual void* executeObjectMethod()
+    {
+        if (m_argCount == 0)
+        {
+            m_hasReturnValue = true;
+            m_returnValue = reinterpret_cast<DecalTemplate*>(getActiveTemplate(CID_DecalTemplate))->getAnimationEnable();
+            return &m_returnValue;
+        }
+        if (m_argCount == 1)
+        {
+            const bool argument = *reinterpret_cast<const bool*>(m_args[0]);
+            m_hasReturnValue = false;
+            reinterpret_cast<DecalTemplate*>(getActiveTemplate(CID_DecalTemplate))->setAnimationEnable(argument);
+            return 0;
+        }
+        return 0;
+    }
 
     virtual std::string getReturnValueAsString() const
     {
@@ -699,6 +1243,23 @@ public:
         m_argNeedsConversion[0] = std::string(m_argTypes[0]) == "std::string" ? 0 : -1;
     }
     virtual bool isObjectActive() const { return getActiveTemplate(CID_DecalTemplate) != 0; }
+    virtual void* executeObjectMethod()
+    {
+        if (m_argCount == 0)
+        {
+            m_hasReturnValue = true;
+            m_returnValue = reinterpret_cast<DecalTemplate*>(getActiveTemplate(CID_DecalTemplate))->getAnimationSpeed();
+            return &m_returnValue;
+        }
+        if (m_argCount == 1)
+        {
+            const float argument = *reinterpret_cast<const float*>(m_args[0]);
+            m_hasReturnValue = false;
+            reinterpret_cast<DecalTemplate*>(getActiveTemplate(CID_DecalTemplate))->setAnimationSpeed(argument);
+            return 0;
+        }
+        return 0;
+    }
 
     virtual std::string getReturnValueAsString() const
     {
@@ -754,6 +1315,23 @@ public:
         m_argNeedsConversion[0] = std::string(m_argTypes[0]) == "std::string" ? 0 : -1;
     }
     virtual bool isObjectActive() const { return getActiveTemplate(CID_DecalTemplate) != 0; }
+    virtual void* executeObjectMethod()
+    {
+        if (m_argCount == 0)
+        {
+            m_hasReturnValue = true;
+            m_returnValue = reinterpret_cast<DecalTemplate*>(getActiveTemplate(CID_DecalTemplate))->getAnimationFrameWidth();
+            return &m_returnValue;
+        }
+        if (m_argCount == 1)
+        {
+            const int argument = *reinterpret_cast<const int*>(m_args[0]);
+            m_hasReturnValue = false;
+            reinterpret_cast<DecalTemplate*>(getActiveTemplate(CID_DecalTemplate))->setAnimationFrameWidth(argument);
+            return 0;
+        }
+        return 0;
+    }
 
     virtual std::string getReturnValueAsString() const
     {
@@ -809,6 +1387,23 @@ public:
         m_argNeedsConversion[0] = std::string(m_argTypes[0]) == "std::string" ? 0 : -1;
     }
     virtual bool isObjectActive() const { return getActiveTemplate(CID_DecalTemplate) != 0; }
+    virtual void* executeObjectMethod()
+    {
+        if (m_argCount == 0)
+        {
+            m_hasReturnValue = true;
+            m_returnValue = reinterpret_cast<DecalTemplate*>(getActiveTemplate(CID_DecalTemplate))->getAnimationFrameHeight();
+            return &m_returnValue;
+        }
+        if (m_argCount == 1)
+        {
+            const int argument = *reinterpret_cast<const int*>(m_args[0]);
+            m_hasReturnValue = false;
+            reinterpret_cast<DecalTemplate*>(getActiveTemplate(CID_DecalTemplate))->setAnimationFrameHeight(argument);
+            return 0;
+        }
+        return 0;
+    }
 
     virtual std::string getReturnValueAsString() const
     {
@@ -864,6 +1459,23 @@ public:
         m_argNeedsConversion[0] = std::string(m_argTypes[0]) == "std::string" ? 0 : -1;
     }
     virtual bool isObjectActive() const { return getActiveTemplate(CID_DecalTemplate) != 0; }
+    virtual void* executeObjectMethod()
+    {
+        if (m_argCount == 0)
+        {
+            m_hasReturnValue = true;
+            m_returnValue = reinterpret_cast<DecalTemplate*>(getActiveTemplate(CID_DecalTemplate))->getAnimationRandomizedStartFrame();
+            return &m_returnValue;
+        }
+        if (m_argCount == 1)
+        {
+            const bool argument = *reinterpret_cast<const bool*>(m_args[0]);
+            m_hasReturnValue = false;
+            reinterpret_cast<DecalTemplate*>(getActiveTemplate(CID_DecalTemplate))->setAnimationRandomizedStartFrame(argument);
+            return 0;
+        }
+        return 0;
+    }
 
     virtual std::string getReturnValueAsString() const
     /* RECON: different 33:60523 */ {
@@ -919,6 +1531,23 @@ public:
         m_argNeedsConversion[0] = std::string(m_argTypes[0]) == "std::string" ? 0 : -1;
     }
     virtual bool isObjectActive() const { return getActiveTemplate(CID_DecalTemplate) != 0; }
+    virtual void* executeObjectMethod()
+    {
+        if (m_argCount == 0)
+        {
+            m_hasReturnValue = true;
+            m_returnValue = reinterpret_cast<DecalTemplate*>(getActiveTemplate(CID_DecalTemplate))->getAnimationFrameCount();
+            return &m_returnValue;
+        }
+        if (m_argCount == 1)
+        {
+            const int argument = *reinterpret_cast<const int*>(m_args[0]);
+            m_hasReturnValue = false;
+            reinterpret_cast<DecalTemplate*>(getActiveTemplate(CID_DecalTemplate))->setAnimationFrameCount(argument);
+            return 0;
+        }
+        return 0;
+    }
 
     virtual std::string getReturnValueAsString() const
     /* RECON: different 33:43466 */ {
@@ -974,6 +1603,23 @@ public:
         m_argNeedsConversion[0] = std::string(m_argTypes[0]) == "std::string" ? 0 : -1;
     }
     virtual bool isObjectActive() const { return getActiveTemplate(CID_DecalTemplate) != 0; }
+    virtual void* executeObjectMethod()
+    {
+        if (m_argCount == 0)
+        {
+            m_hasReturnValue = true;
+            m_returnValue = reinterpret_cast<DecalTemplate*>(getActiveTemplate(CID_DecalTemplate))->getAnimationFrameCountX();
+            return &m_returnValue;
+        }
+        if (m_argCount == 1)
+        {
+            const int argument = *reinterpret_cast<const int*>(m_args[0]);
+            m_hasReturnValue = false;
+            reinterpret_cast<DecalTemplate*>(getActiveTemplate(CID_DecalTemplate))->setAnimationFrameCountX(argument);
+            return 0;
+        }
+        return 0;
+    }
 
     virtual std::string getReturnValueAsString() const
     /* RECON: different 33:62333 */ {
@@ -3310,6 +3956,23 @@ public:
         m_argNeedsConversion[0] = std::string(m_argTypes[0]) == "std::string" ? 0 : -1;
     }
     virtual bool isObjectActive() const { return getActiveTemplate(CID_SpriteParticleSystemTemplate) != 0; }
+    virtual void* executeObjectMethod()
+    {
+        if (m_argCount == 0)
+        {
+            m_hasReturnValue = true;
+            m_returnValue = reinterpret_cast<SpriteParticleSystemTemplate*>(getActiveTemplate(CID_SpriteParticleSystemTemplate))->getNearCullingEnable();
+            return &m_returnValue;
+        }
+        if (m_argCount == 1)
+        {
+            const bool argument = *reinterpret_cast<const bool*>(m_args[0]);
+            m_hasReturnValue = false;
+            reinterpret_cast<SpriteParticleSystemTemplate*>(getActiveTemplate(CID_SpriteParticleSystemTemplate))->setNearCullingEnable(argument);
+            return 0;
+        }
+        return 0;
+    }
 
     virtual std::string getReturnValueAsString() const
     {
@@ -4068,6 +4731,23 @@ public:
         m_argNeedsConversion[0] = std::string(m_argTypes[0]) == "std::string" ? 0 : -1;
     }
     virtual bool isObjectActive() const { return getActiveTemplate(CID_MeshParticleSystemTemplate) != 0; }
+    virtual void* executeObjectMethod()
+    {
+        if (m_argCount == 0)
+        {
+            m_hasReturnValue = true;
+            m_returnValue = reinterpret_cast<MeshParticleSystemTemplate*>(getActiveTemplate(CID_MeshParticleSystemTemplate))->getWriteZ();
+            return &m_returnValue;
+        }
+        if (m_argCount == 1)
+        {
+            const bool argument = *reinterpret_cast<const bool*>(m_args[0]);
+            m_hasReturnValue = false;
+            reinterpret_cast<MeshParticleSystemTemplate*>(getActiveTemplate(CID_MeshParticleSystemTemplate))->setWriteZ(argument);
+            return 0;
+        }
+        return 0;
+    }
 
     virtual std::string getReturnValueAsString() const
     /* RECON: different 33:34974 */ {
@@ -4123,6 +4803,23 @@ public:
         m_argNeedsConversion[0] = std::string(m_argTypes[0]) == "std::string" ? 0 : -1;
     }
     virtual bool isObjectActive() const { return getActiveTemplate(CID_TrailSystemTemplate) != 0; }
+    virtual void* executeObjectMethod()
+    {
+        if (m_argCount == 0)
+        {
+            m_hasReturnValue = true;
+            m_returnValue = reinterpret_cast<TrailSystemTemplate*>(getActiveTemplate(CID_TrailSystemTemplate))->getNumPlanes();
+            return &m_returnValue;
+        }
+        if (m_argCount == 1)
+        {
+            const int argument = *reinterpret_cast<const int*>(m_args[0]);
+            m_hasReturnValue = false;
+            reinterpret_cast<TrailSystemTemplate*>(getActiveTemplate(CID_TrailSystemTemplate))->setNumPlanes(argument);
+            return 0;
+        }
+        return 0;
+    }
 
     virtual std::string getReturnValueAsString() const
     /* RECON: different 33:20269 */ {
@@ -4178,6 +4875,23 @@ public:
         m_argNeedsConversion[0] = std::string(m_argTypes[0]) == "std::string" ? 0 : -1;
     }
     virtual bool isObjectActive() const { return getActiveTemplate(CID_TrailSystemTemplate) != 0; }
+    virtual void* executeObjectMethod()
+    {
+        if (m_argCount == 0)
+        {
+            m_hasReturnValue = true;
+            m_returnValue = reinterpret_cast<TrailSystemTemplate*>(getActiveTemplate(CID_TrailSystemTemplate))->getTextureTileFactor();
+            return &m_returnValue;
+        }
+        if (m_argCount == 1)
+        {
+            const float argument = *reinterpret_cast<const float*>(m_args[0]);
+            m_hasReturnValue = false;
+            reinterpret_cast<TrailSystemTemplate*>(getActiveTemplate(CID_TrailSystemTemplate))->setTextureTileFactor(argument);
+            return 0;
+        }
+        return 0;
+    }
 
     virtual std::string getReturnValueAsString() const
     /* RECON: different 33:29818 */ {
@@ -4233,6 +4947,23 @@ public:
         m_argNeedsConversion[0] = std::string(m_argTypes[0]) == "std::string" ? 0 : -1;
     }
     virtual bool isObjectActive() const { return getActiveTemplate(CID_TrailSystemTemplate) != 0; }
+    virtual void* executeObjectMethod()
+    {
+        if (m_argCount == 0)
+        {
+            m_hasReturnValue = true;
+            m_returnValue = reinterpret_cast<TrailSystemTemplate*>(getActiveTemplate(CID_TrailSystemTemplate))->getTextureOffsetVelocity();
+            return &m_returnValue;
+        }
+        if (m_argCount == 1)
+        {
+            const float argument = *reinterpret_cast<const float*>(m_args[0]);
+            m_hasReturnValue = false;
+            reinterpret_cast<TrailSystemTemplate*>(getActiveTemplate(CID_TrailSystemTemplate))->setTextureOffsetVelocity(argument);
+            return 0;
+        }
+        return 0;
+    }
 
     virtual std::string getReturnValueAsString() const
     /* RECON: different 33:57661 */ {
@@ -4289,6 +5020,23 @@ public:
         m_argNeedsConversion[0] = std::string(m_argTypes[0]) == "std::string" ? 0 : -1;
     }
     virtual bool isObjectActive() const { return getActiveTemplate(CID_SpriteParticleSystemTemplate) != 0; }
+    virtual void* executeObjectMethod()
+    {
+        if (m_argCount == 0)
+        {
+            m_hasReturnValue = true;
+            m_returnValue = reinterpret_cast<SpriteParticleSystemTemplate*>(getActiveTemplate(CID_SpriteParticleSystemTemplate))->getAnimationEnable();
+            return &m_returnValue;
+        }
+        if (m_argCount == 1)
+        {
+            const bool argument = *reinterpret_cast<const bool*>(m_args[0]);
+            m_hasReturnValue = false;
+            reinterpret_cast<SpriteParticleSystemTemplate*>(getActiveTemplate(CID_SpriteParticleSystemTemplate))->setAnimationEnable(argument);
+            return 0;
+        }
+        return 0;
+    }
 
     virtual std::string getReturnValueAsString() const
     /* RECON: different 33:43524 */ {
@@ -4344,6 +5092,23 @@ public:
         m_argNeedsConversion[0] = std::string(m_argTypes[0]) == "std::string" ? 0 : -1;
     }
     virtual bool isObjectActive() const { return getActiveTemplate(CID_SpriteParticleSystemTemplate) != 0; }
+    virtual void* executeObjectMethod()
+    {
+        if (m_argCount == 0)
+        {
+            m_hasReturnValue = true;
+            m_returnValue = reinterpret_cast<SpriteParticleSystemTemplate*>(getActiveTemplate(CID_SpriteParticleSystemTemplate))->getAnimationPlayOnce();
+            return &m_returnValue;
+        }
+        if (m_argCount == 1)
+        {
+            const bool argument = *reinterpret_cast<const bool*>(m_args[0]);
+            m_hasReturnValue = false;
+            reinterpret_cast<SpriteParticleSystemTemplate*>(getActiveTemplate(CID_SpriteParticleSystemTemplate))->setAnimationPlayOnce(argument);
+            return 0;
+        }
+        return 0;
+    }
 
     virtual std::string getReturnValueAsString() const
     {
@@ -4399,6 +5164,23 @@ public:
         m_argNeedsConversion[0] = std::string(m_argTypes[0]) == "std::string" ? 0 : -1;
     }
     virtual bool isObjectActive() const { return getActiveTemplate(CID_SpriteParticleSystemTemplate) != 0; }
+    virtual void* executeObjectMethod()
+    {
+        if (m_argCount == 0)
+        {
+            m_hasReturnValue = true;
+            m_returnValue = reinterpret_cast<SpriteParticleSystemTemplate*>(getActiveTemplate(CID_SpriteParticleSystemTemplate))->getAnimationSpeed();
+            return &m_returnValue;
+        }
+        if (m_argCount == 1)
+        {
+            const float argument = *reinterpret_cast<const float*>(m_args[0]);
+            m_hasReturnValue = false;
+            reinterpret_cast<SpriteParticleSystemTemplate*>(getActiveTemplate(CID_SpriteParticleSystemTemplate))->setAnimationSpeed(argument);
+            return 0;
+        }
+        return 0;
+    }
 
     virtual std::string getReturnValueAsString() const
     {
@@ -4454,6 +5236,23 @@ public:
         m_argNeedsConversion[0] = std::string(m_argTypes[0]) == "std::string" ? 0 : -1;
     }
     virtual bool isObjectActive() const { return getActiveTemplate(CID_SpriteParticleSystemTemplate) != 0; }
+    virtual void* executeObjectMethod()
+    {
+        if (m_argCount == 0)
+        {
+            m_hasReturnValue = true;
+            m_returnValue = reinterpret_cast<SpriteParticleSystemTemplate*>(getActiveTemplate(CID_SpriteParticleSystemTemplate))->getAnimationFrameWidth();
+            return &m_returnValue;
+        }
+        if (m_argCount == 1)
+        {
+            const int argument = *reinterpret_cast<const int*>(m_args[0]);
+            m_hasReturnValue = false;
+            reinterpret_cast<SpriteParticleSystemTemplate*>(getActiveTemplate(CID_SpriteParticleSystemTemplate))->setAnimationFrameWidth(argument);
+            return 0;
+        }
+        return 0;
+    }
 
     virtual std::string getReturnValueAsString() const
     {
@@ -4509,6 +5308,23 @@ public:
         m_argNeedsConversion[0] = std::string(m_argTypes[0]) == "std::string" ? 0 : -1;
     }
     virtual bool isObjectActive() const { return getActiveTemplate(CID_SpriteParticleSystemTemplate) != 0; }
+    virtual void* executeObjectMethod()
+    {
+        if (m_argCount == 0)
+        {
+            m_hasReturnValue = true;
+            m_returnValue = reinterpret_cast<SpriteParticleSystemTemplate*>(getActiveTemplate(CID_SpriteParticleSystemTemplate))->getAnimationFrameHeight();
+            return &m_returnValue;
+        }
+        if (m_argCount == 1)
+        {
+            const int argument = *reinterpret_cast<const int*>(m_args[0]);
+            m_hasReturnValue = false;
+            reinterpret_cast<SpriteParticleSystemTemplate*>(getActiveTemplate(CID_SpriteParticleSystemTemplate))->setAnimationFrameHeight(argument);
+            return 0;
+        }
+        return 0;
+    }
 
     virtual std::string getReturnValueAsString() const
     {
@@ -4564,6 +5380,23 @@ public:
         m_argNeedsConversion[0] = std::string(m_argTypes[0]) == "std::string" ? 0 : -1;
     }
     virtual bool isObjectActive() const { return getActiveTemplate(CID_SpriteParticleSystemTemplate) != 0; }
+    virtual void* executeObjectMethod()
+    {
+        if (m_argCount == 0)
+        {
+            m_hasReturnValue = true;
+            m_returnValue = reinterpret_cast<SpriteParticleSystemTemplate*>(getActiveTemplate(CID_SpriteParticleSystemTemplate))->getAnimationRandomizedStartFrame();
+            return &m_returnValue;
+        }
+        if (m_argCount == 1)
+        {
+            const bool argument = *reinterpret_cast<const bool*>(m_args[0]);
+            m_hasReturnValue = false;
+            reinterpret_cast<SpriteParticleSystemTemplate*>(getActiveTemplate(CID_SpriteParticleSystemTemplate))->setAnimationRandomizedStartFrame(argument);
+            return 0;
+        }
+        return 0;
+    }
 
     virtual std::string getReturnValueAsString() const
     /* RECON: different 33:62746 */ {
@@ -4619,6 +5452,23 @@ public:
         m_argNeedsConversion[0] = std::string(m_argTypes[0]) == "std::string" ? 0 : -1;
     }
     virtual bool isObjectActive() const { return getActiveTemplate(CID_SpriteParticleSystemTemplate) != 0; }
+    virtual void* executeObjectMethod()
+    {
+        if (m_argCount == 0)
+        {
+            m_hasReturnValue = true;
+            m_returnValue = reinterpret_cast<SpriteParticleSystemTemplate*>(getActiveTemplate(CID_SpriteParticleSystemTemplate))->getAnimationFrameCount();
+            return &m_returnValue;
+        }
+        if (m_argCount == 1)
+        {
+            const int argument = *reinterpret_cast<const int*>(m_args[0]);
+            m_hasReturnValue = false;
+            reinterpret_cast<SpriteParticleSystemTemplate*>(getActiveTemplate(CID_SpriteParticleSystemTemplate))->setAnimationFrameCount(argument);
+            return 0;
+        }
+        return 0;
+    }
 
     virtual std::string getReturnValueAsString() const
     /* RECON: different 33:18730 */ {
@@ -4674,6 +5524,23 @@ public:
         m_argNeedsConversion[0] = std::string(m_argTypes[0]) == "std::string" ? 0 : -1;
     }
     virtual bool isObjectActive() const { return getActiveTemplate(CID_SpriteParticleSystemTemplate) != 0; }
+    virtual void* executeObjectMethod()
+    {
+        if (m_argCount == 0)
+        {
+            m_hasReturnValue = true;
+            m_returnValue = reinterpret_cast<SpriteParticleSystemTemplate*>(getActiveTemplate(CID_SpriteParticleSystemTemplate))->getAnimationFrameCountX();
+            return &m_returnValue;
+        }
+        if (m_argCount == 1)
+        {
+            const int argument = *reinterpret_cast<const int*>(m_args[0]);
+            m_hasReturnValue = false;
+            reinterpret_cast<SpriteParticleSystemTemplate*>(getActiveTemplate(CID_SpriteParticleSystemTemplate))->setAnimationFrameCountX(argument);
+            return 0;
+        }
+        return 0;
+    }
 
     virtual std::string getReturnValueAsString() const
     /* RECON: different 33:29095 */ {
@@ -4729,6 +5596,23 @@ public:
         m_argNeedsConversion[0] = std::string(m_argTypes[0]) == "std::string" ? 0 : -1;
     }
     virtual bool isObjectActive() const { return getActiveTemplate(CID_TrailSystemTemplate) != 0; }
+    virtual void* executeObjectMethod()
+    {
+        if (m_argCount == 0)
+        {
+            m_hasReturnValue = true;
+            m_returnValue = reinterpret_cast<TrailSystemTemplate*>(getActiveTemplate(CID_TrailSystemTemplate))->getAnimationEnable();
+            return &m_returnValue;
+        }
+        if (m_argCount == 1)
+        {
+            const bool argument = *reinterpret_cast<const bool*>(m_args[0]);
+            m_hasReturnValue = false;
+            reinterpret_cast<TrailSystemTemplate*>(getActiveTemplate(CID_TrailSystemTemplate))->setAnimationEnable(argument);
+            return 0;
+        }
+        return 0;
+    }
 
     virtual std::string getReturnValueAsString() const
     /* RECON: different 33:60082 */ {
@@ -4784,6 +5668,23 @@ public:
         m_argNeedsConversion[0] = std::string(m_argTypes[0]) == "std::string" ? 0 : -1;
     }
     virtual bool isObjectActive() const { return getActiveTemplate(CID_TrailSystemTemplate) != 0; }
+    virtual void* executeObjectMethod()
+    {
+        if (m_argCount == 0)
+        {
+            m_hasReturnValue = true;
+            m_returnValue = reinterpret_cast<TrailSystemTemplate*>(getActiveTemplate(CID_TrailSystemTemplate))->getAnimationSpeed();
+            return &m_returnValue;
+        }
+        if (m_argCount == 1)
+        {
+            const float argument = *reinterpret_cast<const float*>(m_args[0]);
+            m_hasReturnValue = false;
+            reinterpret_cast<TrailSystemTemplate*>(getActiveTemplate(CID_TrailSystemTemplate))->setAnimationSpeed(argument);
+            return 0;
+        }
+        return 0;
+    }
 
     virtual std::string getReturnValueAsString() const
     /* RECON: different 33:10965 */ {
@@ -4839,6 +5740,23 @@ public:
         m_argNeedsConversion[0] = std::string(m_argTypes[0]) == "std::string" ? 0 : -1;
     }
     virtual bool isObjectActive() const { return getActiveTemplate(CID_TrailSystemTemplate) != 0; }
+    virtual void* executeObjectMethod()
+    {
+        if (m_argCount == 0)
+        {
+            m_hasReturnValue = true;
+            m_returnValue = reinterpret_cast<TrailSystemTemplate*>(getActiveTemplate(CID_TrailSystemTemplate))->getAnimationFrameWidth();
+            return &m_returnValue;
+        }
+        if (m_argCount == 1)
+        {
+            const int argument = *reinterpret_cast<const int*>(m_args[0]);
+            m_hasReturnValue = false;
+            reinterpret_cast<TrailSystemTemplate*>(getActiveTemplate(CID_TrailSystemTemplate))->setAnimationFrameWidth(argument);
+            return 0;
+        }
+        return 0;
+    }
 
     virtual std::string getReturnValueAsString() const
     {
@@ -4894,6 +5812,23 @@ public:
         m_argNeedsConversion[0] = std::string(m_argTypes[0]) == "std::string" ? 0 : -1;
     }
     virtual bool isObjectActive() const { return getActiveTemplate(CID_TrailSystemTemplate) != 0; }
+    virtual void* executeObjectMethod()
+    {
+        if (m_argCount == 0)
+        {
+            m_hasReturnValue = true;
+            m_returnValue = reinterpret_cast<TrailSystemTemplate*>(getActiveTemplate(CID_TrailSystemTemplate))->getAnimationFrameHeight();
+            return &m_returnValue;
+        }
+        if (m_argCount == 1)
+        {
+            const int argument = *reinterpret_cast<const int*>(m_args[0]);
+            m_hasReturnValue = false;
+            reinterpret_cast<TrailSystemTemplate*>(getActiveTemplate(CID_TrailSystemTemplate))->setAnimationFrameHeight(argument);
+            return 0;
+        }
+        return 0;
+    }
 
     virtual std::string getReturnValueAsString() const
     {
@@ -4949,6 +5884,23 @@ public:
         m_argNeedsConversion[0] = std::string(m_argTypes[0]) == "std::string" ? 0 : -1;
     }
     virtual bool isObjectActive() const { return getActiveTemplate(CID_TrailSystemTemplate) != 0; }
+    virtual void* executeObjectMethod()
+    {
+        if (m_argCount == 0)
+        {
+            m_hasReturnValue = true;
+            m_returnValue = reinterpret_cast<TrailSystemTemplate*>(getActiveTemplate(CID_TrailSystemTemplate))->getAnimationFrameCount();
+            return &m_returnValue;
+        }
+        if (m_argCount == 1)
+        {
+            const int argument = *reinterpret_cast<const int*>(m_args[0]);
+            m_hasReturnValue = false;
+            reinterpret_cast<TrailSystemTemplate*>(getActiveTemplate(CID_TrailSystemTemplate))->setAnimationFrameCount(argument);
+            return 0;
+        }
+        return 0;
+    }
 
     virtual std::string getReturnValueAsString() const
     /* RECON: different 33:23409 */ {
@@ -5004,6 +5956,23 @@ public:
         m_argNeedsConversion[0] = std::string(m_argTypes[0]) == "std::string" ? 0 : -1;
     }
     virtual bool isObjectActive() const { return getActiveTemplate(CID_TrailSystemTemplate) != 0; }
+    virtual void* executeObjectMethod()
+    {
+        if (m_argCount == 0)
+        {
+            m_hasReturnValue = true;
+            m_returnValue = reinterpret_cast<TrailSystemTemplate*>(getActiveTemplate(CID_TrailSystemTemplate))->getAnimationFrameCountX();
+            return &m_returnValue;
+        }
+        if (m_argCount == 1)
+        {
+            const int argument = *reinterpret_cast<const int*>(m_args[0]);
+            m_hasReturnValue = false;
+            reinterpret_cast<TrailSystemTemplate*>(getActiveTemplate(CID_TrailSystemTemplate))->setAnimationFrameCountX(argument);
+            return 0;
+        }
+        return 0;
+    }
 
     virtual std::string getReturnValueAsString() const
     /* RECON: different 33:61907 */ {
@@ -5059,6 +6028,23 @@ public:
         m_argNeedsConversion[0] = std::string(m_argTypes[0]) == "std::string" ? 0 : -1;
     }
     virtual bool isObjectActive() const { return getActiveTemplate(CID_NonScreenAlignedParticleSystemTemplate) != 0; }
+    virtual void* executeObjectMethod()
+    {
+        if (m_argCount == 0)
+        {
+            m_hasReturnValue = true;
+            m_returnValue = reinterpret_cast<NonScreenAlignedParticleSystemTemplate*>(getActiveTemplate(CID_NonScreenAlignedParticleSystemTemplate))->getAnimationEnable();
+            return &m_returnValue;
+        }
+        if (m_argCount == 1)
+        {
+            const bool argument = *reinterpret_cast<const bool*>(m_args[0]);
+            m_hasReturnValue = false;
+            reinterpret_cast<NonScreenAlignedParticleSystemTemplate*>(getActiveTemplate(CID_NonScreenAlignedParticleSystemTemplate))->setAnimationEnable(argument);
+            return 0;
+        }
+        return 0;
+    }
 
     virtual std::string getReturnValueAsString() const
     /* RECON: different 33:35463 */ {
@@ -5114,6 +6100,23 @@ public:
         m_argNeedsConversion[0] = std::string(m_argTypes[0]) == "std::string" ? 0 : -1;
     }
     virtual bool isObjectActive() const { return getActiveTemplate(CID_NonScreenAlignedParticleSystemTemplate) != 0; }
+    virtual void* executeObjectMethod()
+    {
+        if (m_argCount == 0)
+        {
+            m_hasReturnValue = true;
+            m_returnValue = reinterpret_cast<NonScreenAlignedParticleSystemTemplate*>(getActiveTemplate(CID_NonScreenAlignedParticleSystemTemplate))->getAnimationPlayOnce();
+            return &m_returnValue;
+        }
+        if (m_argCount == 1)
+        {
+            const bool argument = *reinterpret_cast<const bool*>(m_args[0]);
+            m_hasReturnValue = false;
+            reinterpret_cast<NonScreenAlignedParticleSystemTemplate*>(getActiveTemplate(CID_NonScreenAlignedParticleSystemTemplate))->setAnimationPlayOnce(argument);
+            return 0;
+        }
+        return 0;
+    }
 
     virtual std::string getReturnValueAsString() const
     {
@@ -5169,6 +6172,23 @@ public:
         m_argNeedsConversion[0] = std::string(m_argTypes[0]) == "std::string" ? 0 : -1;
     }
     virtual bool isObjectActive() const { return getActiveTemplate(CID_NonScreenAlignedParticleSystemTemplate) != 0; }
+    virtual void* executeObjectMethod()
+    {
+        if (m_argCount == 0)
+        {
+            m_hasReturnValue = true;
+            m_returnValue = reinterpret_cast<NonScreenAlignedParticleSystemTemplate*>(getActiveTemplate(CID_NonScreenAlignedParticleSystemTemplate))->getAnimationSpeed();
+            return &m_returnValue;
+        }
+        if (m_argCount == 1)
+        {
+            const float argument = *reinterpret_cast<const float*>(m_args[0]);
+            m_hasReturnValue = false;
+            reinterpret_cast<NonScreenAlignedParticleSystemTemplate*>(getActiveTemplate(CID_NonScreenAlignedParticleSystemTemplate))->setAnimationSpeed(argument);
+            return 0;
+        }
+        return 0;
+    }
 
     virtual std::string getReturnValueAsString() const
     {
@@ -5224,6 +6244,23 @@ public:
         m_argNeedsConversion[0] = std::string(m_argTypes[0]) == "std::string" ? 0 : -1;
     }
     virtual bool isObjectActive() const { return getActiveTemplate(CID_NonScreenAlignedParticleSystemTemplate) != 0; }
+    virtual void* executeObjectMethod()
+    {
+        if (m_argCount == 0)
+        {
+            m_hasReturnValue = true;
+            m_returnValue = reinterpret_cast<NonScreenAlignedParticleSystemTemplate*>(getActiveTemplate(CID_NonScreenAlignedParticleSystemTemplate))->getAnimationFrameWidth();
+            return &m_returnValue;
+        }
+        if (m_argCount == 1)
+        {
+            const int argument = *reinterpret_cast<const int*>(m_args[0]);
+            m_hasReturnValue = false;
+            reinterpret_cast<NonScreenAlignedParticleSystemTemplate*>(getActiveTemplate(CID_NonScreenAlignedParticleSystemTemplate))->setAnimationFrameWidth(argument);
+            return 0;
+        }
+        return 0;
+    }
 
     virtual std::string getReturnValueAsString() const
     {
@@ -5279,6 +6316,23 @@ public:
         m_argNeedsConversion[0] = std::string(m_argTypes[0]) == "std::string" ? 0 : -1;
     }
     virtual bool isObjectActive() const { return getActiveTemplate(CID_NonScreenAlignedParticleSystemTemplate) != 0; }
+    virtual void* executeObjectMethod()
+    {
+        if (m_argCount == 0)
+        {
+            m_hasReturnValue = true;
+            m_returnValue = reinterpret_cast<NonScreenAlignedParticleSystemTemplate*>(getActiveTemplate(CID_NonScreenAlignedParticleSystemTemplate))->getAnimationFrameHeight();
+            return &m_returnValue;
+        }
+        if (m_argCount == 1)
+        {
+            const int argument = *reinterpret_cast<const int*>(m_args[0]);
+            m_hasReturnValue = false;
+            reinterpret_cast<NonScreenAlignedParticleSystemTemplate*>(getActiveTemplate(CID_NonScreenAlignedParticleSystemTemplate))->setAnimationFrameHeight(argument);
+            return 0;
+        }
+        return 0;
+    }
 
     virtual std::string getReturnValueAsString() const
     {
@@ -5334,6 +6388,23 @@ public:
         m_argNeedsConversion[0] = std::string(m_argTypes[0]) == "std::string" ? 0 : -1;
     }
     virtual bool isObjectActive() const { return getActiveTemplate(CID_NonScreenAlignedParticleSystemTemplate) != 0; }
+    virtual void* executeObjectMethod()
+    {
+        if (m_argCount == 0)
+        {
+            m_hasReturnValue = true;
+            m_returnValue = reinterpret_cast<NonScreenAlignedParticleSystemTemplate*>(getActiveTemplate(CID_NonScreenAlignedParticleSystemTemplate))->getAnimationRandomizedStartFrame();
+            return &m_returnValue;
+        }
+        if (m_argCount == 1)
+        {
+            const bool argument = *reinterpret_cast<const bool*>(m_args[0]);
+            m_hasReturnValue = false;
+            reinterpret_cast<NonScreenAlignedParticleSystemTemplate*>(getActiveTemplate(CID_NonScreenAlignedParticleSystemTemplate))->setAnimationRandomizedStartFrame(argument);
+            return 0;
+        }
+        return 0;
+    }
 
     virtual std::string getReturnValueAsString() const
     /* RECON: different 33:48081 */ {
@@ -5389,6 +6460,23 @@ public:
         m_argNeedsConversion[0] = std::string(m_argTypes[0]) == "std::string" ? 0 : -1;
     }
     virtual bool isObjectActive() const { return getActiveTemplate(CID_NonScreenAlignedParticleSystemTemplate) != 0; }
+    virtual void* executeObjectMethod()
+    {
+        if (m_argCount == 0)
+        {
+            m_hasReturnValue = true;
+            m_returnValue = reinterpret_cast<NonScreenAlignedParticleSystemTemplate*>(getActiveTemplate(CID_NonScreenAlignedParticleSystemTemplate))->getAnimationFrameCount();
+            return &m_returnValue;
+        }
+        if (m_argCount == 1)
+        {
+            const int argument = *reinterpret_cast<const int*>(m_args[0]);
+            m_hasReturnValue = false;
+            reinterpret_cast<NonScreenAlignedParticleSystemTemplate*>(getActiveTemplate(CID_NonScreenAlignedParticleSystemTemplate))->setAnimationFrameCount(argument);
+            return 0;
+        }
+        return 0;
+    }
 
     virtual std::string getReturnValueAsString() const
     /* RECON: different 33:58914 */ {
@@ -5444,6 +6532,23 @@ public:
         m_argNeedsConversion[0] = std::string(m_argTypes[0]) == "std::string" ? 0 : -1;
     }
     virtual bool isObjectActive() const { return getActiveTemplate(CID_NonScreenAlignedParticleSystemTemplate) != 0; }
+    virtual void* executeObjectMethod()
+    {
+        if (m_argCount == 0)
+        {
+            m_hasReturnValue = true;
+            m_returnValue = reinterpret_cast<NonScreenAlignedParticleSystemTemplate*>(getActiveTemplate(CID_NonScreenAlignedParticleSystemTemplate))->getAnimationFrameCountX();
+            return &m_returnValue;
+        }
+        if (m_argCount == 1)
+        {
+            const int argument = *reinterpret_cast<const int*>(m_args[0]);
+            m_hasReturnValue = false;
+            reinterpret_cast<NonScreenAlignedParticleSystemTemplate*>(getActiveTemplate(CID_NonScreenAlignedParticleSystemTemplate))->setAnimationFrameCountX(argument);
+            return 0;
+        }
+        return 0;
+    }
 
     virtual std::string getReturnValueAsString() const
     /* RECON: different 33:19989 */ {
@@ -5662,6 +6767,23 @@ public:
         m_argNeedsConversion[0] = std::string(m_argTypes[0]) == "std::string" ? 0 : -1;
     }
     virtual bool isObjectActive() const { return getActiveTemplate(CID_TrailSystemTemplate) != 0; }
+    virtual void* executeObjectMethod()
+    {
+        if (m_argCount == 0)
+        {
+            m_hasReturnValue = true;
+            m_returnValue = reinterpret_cast<TrailSystemTemplate*>(getActiveTemplate(CID_TrailSystemTemplate))->getFadeInFactor();
+            return &m_returnValue;
+        }
+        if (m_argCount == 1)
+        {
+            const float argument = *reinterpret_cast<const float*>(m_args[0]);
+            m_hasReturnValue = false;
+            reinterpret_cast<TrailSystemTemplate*>(getActiveTemplate(CID_TrailSystemTemplate))->setFadeInFactor(argument);
+            return 0;
+        }
+        return 0;
+    }
 
     virtual std::string getReturnValueAsString() const
     /* RECON: different 33:44178 */ {
@@ -5717,6 +6839,23 @@ public:
         m_argNeedsConversion[0] = std::string(m_argTypes[0]) == "std::string" ? 0 : -1;
     }
     virtual bool isObjectActive() const { return getActiveTemplate(CID_TrailSystemTemplate) != 0; }
+    virtual void* executeObjectMethod()
+    {
+        if (m_argCount == 0)
+        {
+            m_hasReturnValue = true;
+            m_returnValue = reinterpret_cast<TrailSystemTemplate*>(getActiveTemplate(CID_TrailSystemTemplate))->getFadeOutFactor();
+            return &m_returnValue;
+        }
+        if (m_argCount == 1)
+        {
+            const float argument = *reinterpret_cast<const float*>(m_args[0]);
+            m_hasReturnValue = false;
+            reinterpret_cast<TrailSystemTemplate*>(getActiveTemplate(CID_TrailSystemTemplate))->setFadeOutFactor(argument);
+            return 0;
+        }
+        return 0;
+    }
 
     virtual std::string getReturnValueAsString() const
     {
@@ -5772,6 +6911,23 @@ public:
         m_argNeedsConversion[0] = std::string(m_argTypes[0]) == "std::string" ? 0 : -1;
     }
     virtual bool isObjectActive() const { return getActiveTemplate(CID_TrailSystemTemplate) != 0; }
+    virtual void* executeObjectMethod()
+    {
+        if (m_argCount == 0)
+        {
+            m_hasReturnValue = true;
+            m_returnValue = reinterpret_cast<TrailSystemTemplate*>(getActiveTemplate(CID_TrailSystemTemplate))->getMinTrailVelocity();
+            return &m_returnValue;
+        }
+        if (m_argCount == 1)
+        {
+            const float argument = *reinterpret_cast<const float*>(m_args[0]);
+            m_hasReturnValue = false;
+            reinterpret_cast<TrailSystemTemplate*>(getActiveTemplate(CID_TrailSystemTemplate))->setMinTrailVelocity(argument);
+            return 0;
+        }
+        return 0;
+    }
 
     virtual std::string getReturnValueAsString() const
     {
@@ -5881,6 +7037,23 @@ public:
         m_argNeedsConversion[0] = std::string(m_argTypes[0]) == "std::string" ? 0 : -1;
     }
     virtual bool isObjectActive() const { return getActiveTemplate(CID_SpriteParticleSystemTemplate) != 0; }
+    virtual void* executeObjectMethod()
+    {
+        if (m_argCount == 0)
+        {
+            m_hasReturnValue = true;
+            m_returnValue = reinterpret_cast<SpriteParticleSystemTemplate*>(getActiveTemplate(CID_SpriteParticleSystemTemplate))->getSelfShadowIntensity();
+            return &m_returnValue;
+        }
+        if (m_argCount == 1)
+        {
+            const float argument = *reinterpret_cast<const float*>(m_args[0]);
+            m_hasReturnValue = false;
+            reinterpret_cast<SpriteParticleSystemTemplate*>(getActiveTemplate(CID_SpriteParticleSystemTemplate))->setSelfShadowIntensity(argument);
+            return 0;
+        }
+        return 0;
+    }
 
     virtual std::string getReturnValueAsString() const
     {
@@ -5936,6 +7109,23 @@ public:
         m_argNeedsConversion[0] = std::string(m_argTypes[0]) == "std::string" ? 0 : -1;
     }
     virtual bool isObjectActive() const { return getActiveTemplate(CID_NonScreenAlignedParticleSystemTemplate) != 0; }
+    virtual void* executeObjectMethod()
+    {
+        if (m_argCount == 0)
+        {
+            m_hasReturnValue = true;
+            m_returnValue = reinterpret_cast<NonScreenAlignedParticleSystemTemplate*>(getActiveTemplate(CID_NonScreenAlignedParticleSystemTemplate))->getSelfShadowIntensity();
+            return &m_returnValue;
+        }
+        if (m_argCount == 1)
+        {
+            const float argument = *reinterpret_cast<const float*>(m_args[0]);
+            m_hasReturnValue = false;
+            reinterpret_cast<NonScreenAlignedParticleSystemTemplate*>(getActiveTemplate(CID_NonScreenAlignedParticleSystemTemplate))->setSelfShadowIntensity(argument);
+            return 0;
+        }
+        return 0;
+    }
 
     virtual std::string getReturnValueAsString() const
     {
@@ -6208,6 +7398,23 @@ public:
         m_argNeedsConversion[0] = std::string(m_argTypes[0]) == "std::string" ? 0 : -1;
     }
     virtual bool isObjectActive() const { return getActiveTemplate(CID_MeshParticleSystemTemplate) != 0; }
+    virtual void* executeObjectMethod()
+    {
+        if (m_argCount == 0)
+        {
+            m_hasReturnValue = true;
+            m_returnValue = reinterpret_cast<SpriteParticleSystemTemplateBase*>(getActiveTemplate(CID_MeshParticleSystemTemplate))->getDirectionalScale();
+            return &m_returnValue;
+        }
+        if (m_argCount == 1)
+        {
+            const float argument = *reinterpret_cast<const float*>(m_args[0]);
+            m_hasReturnValue = false;
+            reinterpret_cast<SpriteParticleSystemTemplateBase*>(getActiveTemplate(CID_MeshParticleSystemTemplate))->setDirectionalScale(argument);
+            return 0;
+        }
+        return 0;
+    }
 
     virtual std::string getReturnValueAsString() const
     /* RECON: different 33:22588 */ {
@@ -6317,6 +7524,23 @@ public:
         m_argNeedsConversion[0] = std::string(m_argTypes[0]) == "std::string" ? 0 : -1;
     }
     virtual bool isObjectActive() const { return getActiveTemplate(CID_SpriteParticleSystemTemplate) != 0; }
+    virtual void* executeObjectMethod()
+    {
+        if (m_argCount == 0)
+        {
+            m_hasReturnValue = true;
+            m_returnValue = reinterpret_cast<SpriteParticleSystemTemplate*>(getActiveTemplate(CID_SpriteParticleSystemTemplate))->getRandomRotationSpeed();
+            return &m_returnValue;
+        }
+        if (m_argCount == 1)
+        {
+            const float argument = *reinterpret_cast<const float*>(m_args[0]);
+            m_hasReturnValue = false;
+            reinterpret_cast<SpriteParticleSystemTemplate*>(getActiveTemplate(CID_SpriteParticleSystemTemplate))->setRandomRotationSpeed(argument);
+            return 0;
+        }
+        return 0;
+    }
 
     virtual std::string getReturnValueAsString() const
     /* RECON: different 33:34775 */ {
@@ -6372,6 +7596,23 @@ public:
         m_argNeedsConversion[0] = std::string(m_argTypes[0]) == "std::string" ? 0 : -1;
     }
     virtual bool isObjectActive() const { return getActiveTemplate(CID_SpriteParticleSystemTemplate) != 0; }
+    virtual void* executeObjectMethod()
+    {
+        if (m_argCount == 0)
+        {
+            m_hasReturnValue = true;
+            m_returnValue = reinterpret_cast<SpriteParticleSystemTemplate*>(getActiveTemplate(CID_SpriteParticleSystemTemplate))->getRotationSpeed();
+            return &m_returnValue;
+        }
+        if (m_argCount == 1)
+        {
+            const float argument = *reinterpret_cast<const float*>(m_args[0]);
+            m_hasReturnValue = false;
+            reinterpret_cast<SpriteParticleSystemTemplate*>(getActiveTemplate(CID_SpriteParticleSystemTemplate))->setRotationSpeed(argument);
+            return 0;
+        }
+        return 0;
+    }
 
     virtual std::string getReturnValueAsString() const
     {
@@ -6427,6 +7668,23 @@ public:
         m_argNeedsConversion[0] = std::string(m_argTypes[0]) == "std::string" ? 0 : -1;
     }
     virtual bool isObjectActive() const { return getActiveTemplate(CID_NonScreenAlignedParticleSystemTemplate) != 0; }
+    virtual void* executeObjectMethod()
+    {
+        if (m_argCount == 0)
+        {
+            m_hasReturnValue = true;
+            m_returnValue = reinterpret_cast<NonScreenAlignedParticleSystemTemplate*>(getActiveTemplate(CID_NonScreenAlignedParticleSystemTemplate))->getRandomRotationSpeed();
+            return &m_returnValue;
+        }
+        if (m_argCount == 1)
+        {
+            const float argument = *reinterpret_cast<const float*>(m_args[0]);
+            m_hasReturnValue = false;
+            reinterpret_cast<NonScreenAlignedParticleSystemTemplate*>(getActiveTemplate(CID_NonScreenAlignedParticleSystemTemplate))->setRandomRotationSpeed(argument);
+            return 0;
+        }
+        return 0;
+    }
 
     virtual std::string getReturnValueAsString() const
     /* RECON: different 33:19643 */ {
@@ -6482,6 +7740,23 @@ public:
         m_argNeedsConversion[0] = std::string(m_argTypes[0]) == "std::string" ? 0 : -1;
     }
     virtual bool isObjectActive() const { return getActiveTemplate(CID_NonScreenAlignedParticleSystemTemplate) != 0; }
+    virtual void* executeObjectMethod()
+    {
+        if (m_argCount == 0)
+        {
+            m_hasReturnValue = true;
+            m_returnValue = reinterpret_cast<NonScreenAlignedParticleSystemTemplate*>(getActiveTemplate(CID_NonScreenAlignedParticleSystemTemplate))->getRotationSpeed();
+            return &m_returnValue;
+        }
+        if (m_argCount == 1)
+        {
+            const float argument = *reinterpret_cast<const float*>(m_args[0]);
+            m_hasReturnValue = false;
+            reinterpret_cast<NonScreenAlignedParticleSystemTemplate*>(getActiveTemplate(CID_NonScreenAlignedParticleSystemTemplate))->setRotationSpeed(argument);
+            return 0;
+        }
+        return 0;
+    }
 
     virtual std::string getReturnValueAsString() const
     {
@@ -6537,6 +7812,23 @@ public:
         m_argNeedsConversion[0] = std::string(m_argTypes[0]) == "std::string" ? 0 : -1;
     }
     virtual bool isObjectActive() const { return getActiveTemplate(CID_SpriteParticleSystemTemplate) != 0; }
+    virtual void* executeObjectMethod()
+    {
+        if (m_argCount == 0)
+        {
+            m_hasReturnValue = true;
+            m_returnValue = reinterpret_cast<SpriteParticleSystemTemplate*>(getActiveTemplate(CID_SpriteParticleSystemTemplate))->getRandomRotation();
+            return &m_returnValue;
+        }
+        if (m_argCount == 1)
+        {
+            const float argument = *reinterpret_cast<const float*>(m_args[0]);
+            m_hasReturnValue = false;
+            reinterpret_cast<SpriteParticleSystemTemplate*>(getActiveTemplate(CID_SpriteParticleSystemTemplate))->setRandomRotation(argument);
+            return 0;
+        }
+        return 0;
+    }
 
     virtual std::string getReturnValueAsString() const
     {
@@ -6592,6 +7884,23 @@ public:
         m_argNeedsConversion[0] = std::string(m_argTypes[0]) == "std::string" ? 0 : -1;
     }
     virtual bool isObjectActive() const { return getActiveTemplate(CID_NonScreenAlignedParticleSystemTemplate) != 0; }
+    virtual void* executeObjectMethod()
+    {
+        if (m_argCount == 0)
+        {
+            m_hasReturnValue = true;
+            m_returnValue = reinterpret_cast<NonScreenAlignedParticleSystemTemplate*>(getActiveTemplate(CID_NonScreenAlignedParticleSystemTemplate))->getRandomRotation();
+            return &m_returnValue;
+        }
+        if (m_argCount == 1)
+        {
+            const float argument = *reinterpret_cast<const float*>(m_args[0]);
+            m_hasReturnValue = false;
+            reinterpret_cast<NonScreenAlignedParticleSystemTemplate*>(getActiveTemplate(CID_NonScreenAlignedParticleSystemTemplate))->setRandomRotation(argument);
+            return 0;
+        }
+        return 0;
+    }
 
     virtual std::string getReturnValueAsString() const
     /* RECON: different 33:30662 */ {
@@ -6809,6 +8118,23 @@ public:
         m_argNeedsConversion[0] = std::string(m_argTypes[0]) == "std::string" ? 0 : -1;
     }
     virtual bool isObjectActive() const { return getActiveTemplate(CID_ParticleSystemEmitterTemplate) != 0; }
+    virtual void* executeObjectMethod()
+    {
+        if (m_argCount == 0)
+        {
+            m_hasReturnValue = true;
+            m_returnValue = reinterpret_cast<ParticleSystemEmitterTemplate*>(getActiveTemplate(CID_ParticleSystemEmitterTemplate))->getSpeedFromParticle();
+            return &m_returnValue;
+        }
+        if (m_argCount == 1)
+        {
+            const float argument = *reinterpret_cast<const float*>(m_args[0]);
+            m_hasReturnValue = false;
+            reinterpret_cast<ParticleSystemEmitterTemplate*>(getActiveTemplate(CID_ParticleSystemEmitterTemplate))->setSpeedFromParticle(argument);
+            return 0;
+        }
+        return 0;
+    }
 
     virtual std::string getReturnValueAsString() const
     {
@@ -7134,6 +8460,23 @@ public:
         m_argNeedsConversion[0] = std::string(m_argTypes[0]) == "std::string" ? 0 : -1;
     }
     virtual bool isObjectActive() const { return getActiveTemplate(CID_SpriteParticleSystemTemplate) != 0; }
+    virtual void* executeObjectMethod()
+    {
+        if (m_argCount == 0)
+        {
+            m_hasReturnValue = true;
+            m_returnValue = reinterpret_cast<SpriteParticleSystemTemplate*>(getActiveTemplate(CID_SpriteParticleSystemTemplate))->getWindAgingFactor();
+            return &m_returnValue;
+        }
+        if (m_argCount == 1)
+        {
+            const float argument = *reinterpret_cast<const float*>(m_args[0]);
+            m_hasReturnValue = false;
+            reinterpret_cast<SpriteParticleSystemTemplate*>(getActiveTemplate(CID_SpriteParticleSystemTemplate))->setWindAgingFactor(argument);
+            return 0;
+        }
+        return 0;
+    }
 
     virtual std::string getReturnValueAsString() const
     {
@@ -7189,6 +8532,23 @@ public:
         m_argNeedsConversion[0] = std::string(m_argTypes[0]) == "std::string" ? 0 : -1;
     }
     virtual bool isObjectActive() const { return getActiveTemplate(CID_SpriteParticleSystemTemplate) != 0; }
+    virtual void* executeObjectMethod()
+    {
+        if (m_argCount == 0)
+        {
+            m_hasReturnValue = true;
+            m_returnValue = reinterpret_cast<SpriteParticleSystemTemplate*>(getActiveTemplate(CID_SpriteParticleSystemTemplate))->getWindSpeedAgeDistance();
+            return &m_returnValue;
+        }
+        if (m_argCount == 1)
+        {
+            const float argument = *reinterpret_cast<const float*>(m_args[0]);
+            m_hasReturnValue = false;
+            reinterpret_cast<SpriteParticleSystemTemplate*>(getActiveTemplate(CID_SpriteParticleSystemTemplate))->setWindSpeedAgeDistance(argument);
+            return 0;
+        }
+        return 0;
+    }
 
     virtual std::string getReturnValueAsString() const
     {
@@ -7740,6 +9100,23 @@ public:
         m_argNeedsConversion[0] = std::string(m_argTypes[0]) == "std::string" ? 0 : -1;
     }
     virtual bool isObjectActive() const { return getActiveTemplate(CID_WheelEffectBundleTemplate) != 0; }
+    virtual void* executeObjectMethod()
+    {
+        if (m_argCount == 0)
+        {
+            m_hasReturnValue = true;
+            m_returnValue = reinterpret_cast<WheelEffectBundleTemplate*>(getActiveTemplate(CID_WheelEffectBundleTemplate))->getEmitDirectionZFromSpeedDof();
+            return &m_returnValue;
+        }
+        if (m_argCount == 1)
+        {
+            const bool argument = *reinterpret_cast<const bool*>(m_args[0]);
+            m_hasReturnValue = false;
+            reinterpret_cast<WheelEffectBundleTemplate*>(getActiveTemplate(CID_WheelEffectBundleTemplate))->setEmitDirectionZFromSpeedDof(argument);
+            return 0;
+        }
+        return 0;
+    }
 
     virtual std::string getReturnValueAsString() const
     {
@@ -8126,6 +9503,23 @@ public:
         m_argNeedsConversion[0] = std::string(m_argTypes[0]) == "std::string" ? 0 : -1;
     }
     virtual bool isObjectActive() const { return getActiveTemplate(CID_EffectBundleTemplate) != 0; }
+    virtual void* executeObjectMethod()
+    {
+        if (m_argCount == 0)
+        {
+            m_hasReturnValue = true;
+            m_returnValue = reinterpret_cast<EffectBundleTemplate*>(getActiveTemplate(CID_EffectBundleTemplate))->getEmitFrequencyScaleFactorLowerBound();
+            return &m_returnValue;
+        }
+        if (m_argCount == 1)
+        {
+            const float argument = *reinterpret_cast<const float*>(m_args[0]);
+            m_hasReturnValue = false;
+            reinterpret_cast<EffectBundleTemplate*>(getActiveTemplate(CID_EffectBundleTemplate))->setEmitFrequencyScaleFactorLowerBound(argument);
+            return 0;
+        }
+        return 0;
+    }
 
     virtual std::string getReturnValueAsString() const
     /* RECON: different 33:33118 */ {
@@ -8637,7 +10031,6 @@ bool GameLogicObjTemplFxModule::close()
 /* RECON: missing 33:10569 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass548::setArgFromString */
 /* RECON: missing 33:10685 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass415::executeObjectMethod */
 /* RECON: missing 33:10691 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass76::isObjectActive */
-/* RECON: missing 33:10700 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass319::executeObjectMethod */
 /* RECON: missing 33:10747 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass191::isObjectActive */
 /* RECON: missing 33:10762 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass186::objectHasRange */
 /* RECON: missing 33:10790 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass518::checkObjectRange */
@@ -8653,14 +10046,12 @@ bool GameLogicObjTemplFxModule::close()
 /* RECON: missing 33:11127 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass278::~ConsoleClass278 */
 /* RECON: missing 33:11135 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass393::isObjectActive */
 /* RECON: missing 33:11222 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass175::getObjectRangeAsString */
-/* RECON: missing 33:11270 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass417::executeObjectMethod */
-/* RECON: missing 33:11295 dice::hfe::world::ClassFactory */
+/* RECON: missing 33:11295 dice::hfe::world::ClassFactory::create */
 /* RECON: missing 33:11361 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass522::checkObjectRange */
 /* RECON: missing 33:11369 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass150::getObjectRange */
 /* RECON: missing 33:11375 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass174::executeObjectMethod */
 /* RECON: missing 33:11377 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass206::~ConsoleClass206 */
 /* RECON: missing 33:11417 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass536::isObjectActive */
-/* RECON: missing 33:11456 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass320::executeObjectMethod */
 /* RECON: missing 33:11503 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass74::getReturnValueAsString */
 /* RECON: missing 33:11524 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass290::isObjectActive */
 /* RECON: missing 33:11597 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass138::getObjectRange */
@@ -8685,7 +10076,6 @@ bool GameLogicObjTemplFxModule::close()
 /* RECON: missing 33:12045 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass321::~ConsoleClass321 */
 /* RECON: missing 33:12047 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass149::checkObjectRange */
 /* RECON: missing 33:12098 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass298::isObjectActive */
-/* RECON: missing 33:12124 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass396::executeObjectMethod */
 /* RECON: missing 33:12163 dice::hfe::world::GameLogicObjTemplFxModule::release */
 /* RECON: missing 33:12173 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass136::~ConsoleClass136 */
 /* RECON: missing 33:12185 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass191::checkObjectRange */
@@ -8714,11 +10104,10 @@ bool GameLogicObjTemplFxModule::close()
 /* RECON: missing 33:13154 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass283::isObjectActive */
 /* RECON: missing 33:13211 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass492::executeObjectMethod */
 /* RECON: missing 33:13242 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass314::~ConsoleClass314 */
-/* RECON: missing 33:13279 dice::hfe::world::ClassFactory */
+/* RECON: missing 33:13279 dice::hfe::world::ClassFactory::create */
 /* RECON: missing 33:13300 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass171::~ConsoleClass171 */
 /* RECON: missing 33:13303 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass504::~ConsoleClass504 */
 /* RECON: missing 33:13313 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass505::getObjectRange */
-/* RECON: missing 33:13321 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass351::executeObjectMethod */
 /* RECON: missing 33:13348 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass343::isObjectActive */
 /* RECON: missing 33:13353 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass150::~ConsoleClass150 */
 /* RECON: missing 33:13354 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass500::~ConsoleClass500 */
@@ -8753,7 +10142,6 @@ bool GameLogicObjTemplFxModule::close()
 /* RECON: missing 33:14361 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass519::~ConsoleClass519 */
 /* RECON: missing 33:14402 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass573::getReturnValueAsString */
 /* RECON: missing 33:14409 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass312::executeObjectMethod */
-/* RECON: missing 33:14453 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass426::executeObjectMethod */
 /* RECON: missing 33:14472 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass189::objectHasRange */
 /* RECON: missing 33:14507 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass504::checkObjectRange */
 /* RECON: missing 33:14511 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass287::objectHasRange */
@@ -8770,7 +10158,7 @@ bool GameLogicObjTemplFxModule::close()
 /* RECON: missing 33:14915 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass270::executeObjectMethod */
 /* RECON: missing 33:14979 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass310::~ConsoleClass310 */
 /* RECON: missing 33:15001 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass185::~ConsoleClass185 */
-/* RECON: missing 33:15006 dice::hfe::world::ClassFactory */
+/* RECON: missing 33:15006 dice::hfe::world::ClassFactory::create */
 /* RECON: missing 33:15086 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass394::objectHasRange */
 /* RECON: missing 33:15102 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass309::~ConsoleClass309 */
 /* RECON: missing 33:15227 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass415::getObjectRange */
@@ -8869,7 +10257,7 @@ bool GameLogicObjTemplFxModule::close()
 /* RECON: missing 33:18865 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass322::getObjectRange */
 /* RECON: missing 33:18910 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass204::setArgFromString */
 /* RECON: missing 33:19020 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass201::executeObjectMethod */
-/* RECON: missing 33:19033 dice::hfe::world::ClassFactory */
+/* RECON: missing 33:19033 dice::hfe::world::ClassFactory::create */
 /* RECON: missing 33:19128 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass151::checkObjectRange */
 /* RECON: missing 33:19166 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass153::~ConsoleClass153 */
 /* RECON: missing 33:19167 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass503::~ConsoleClass503 */
@@ -8891,8 +10279,6 @@ bool GameLogicObjTemplFxModule::close()
 /* RECON: missing 33:19495 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass399::getObjectRangeAsString */
 /* RECON: missing 33:19652 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass517::objectHasRange */
 /* RECON: missing 33:19728 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass204::objectHasRange */
-/* RECON: missing 33:19734 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass274::executeObjectMethod */
-/* RECON: missing 33:19747 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass94::executeObjectMethod */
 /* RECON: missing 33:19826 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass128::getReturnValueAsString */
 /* RECON: missing 33:19828 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass151::getObjectRange */
 /* RECON: missing 33:19898 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass132::getObjectRange */
@@ -8918,7 +10304,6 @@ bool GameLogicObjTemplFxModule::close()
 /* RECON: missing 33:20506 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass289::getObjectRange */
 /* RECON: missing 33:20650 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass322::getReturnValueAsString */
 /* RECON: missing 33:20668 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass115::executeObjectMethod */
-/* RECON: missing 33:20673 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass376::executeObjectMethod */
 /* RECON: missing 33:20863 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass312::getReturnValueAsString */
 /* RECON: missing 33:20883 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass313::setArgFromString */
 /* RECON: missing 33:20897 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass272::isObjectActive */
@@ -8928,14 +10313,13 @@ bool GameLogicObjTemplFxModule::close()
 /* RECON: missing 33:21099 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass283::~ConsoleClass283 */
 /* RECON: missing 33:21227 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass322::executeObjectMethod */
 /* RECON: missing 33:21306 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass507::getReturnValueAsString */
-/* RECON: missing 33:21380 dice::hfe::world::ClassFactory */
+/* RECON: missing 33:21380 dice::hfe::world::ClassFactory::create */
 /* RECON: missing 33:21448 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass128::setArgFromString */
 /* RECON: missing 33:21484 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass102::executeObjectMethod */
 /* RECON: missing 33:21535 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass315::~ConsoleClass315 */
 /* RECON: missing 33:21641 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass492::isObjectActive */
 /* RECON: missing 33:21765 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass475::setArgFromString */
 /* RECON: missing 33:21801 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass310::~ConsoleClass310 */
-/* RECON: missing 33:21832 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass99::executeObjectMethod */
 /* RECON: missing 33:21853 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass552::getObjectRange */
 /* RECON: missing 33:21928 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass383::checkObjectRange */
 /* RECON: missing 33:21971 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass496::setArgFromString */
@@ -8943,8 +10327,6 @@ bool GameLogicObjTemplFxModule::close()
 /* RECON: missing 33:22215 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass266::getObjectRange */
 /* RECON: missing 33:22228 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass536::getObjectRangeAsString */
 /* RECON: missing 33:22248 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass541::objectHasRange */
-/* RECON: missing 33:22303 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass406::executeObjectMethod */
-/* RECON: missing 33:22324 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass105::executeObjectMethod */
 /* RECON: missing 33:22329 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass423::isObjectActive */
 /* RECON: missing 33:22341 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass475::executeObjectMethod */
 /* RECON: missing 33:22344 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass393::getObjectRange */
@@ -8975,7 +10357,6 @@ bool GameLogicObjTemplFxModule::close()
 /* RECON: missing 33:23139 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass152::isObjectActive */
 /* RECON: missing 33:23163 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass196::isObjectActive */
 /* RECON: missing 33:23212 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass548::checkObjectRange */
-/* RECON: missing 33:23223 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass401::executeObjectMethod */
 /* RECON: missing 33:23244 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass293::getReturnValueAsString */
 /* RECON: missing 33:23328 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass93::setArgFromString */
 /* RECON: missing 33:23349 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass75::~ConsoleClass75 */
@@ -9059,7 +10440,6 @@ bool GameLogicObjTemplFxModule::close()
 /* RECON: missing 33:25990 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass494::getReturnValueAsString */
 /* RECON: missing 33:26027 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass517::checkObjectRange */
 /* RECON: missing 33:26032 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass515::checkObjectRange */
-/* RECON: missing 33:26074 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass92::executeObjectMethod */
 /* RECON: missing 33:26082 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass507::~ConsoleClass507 */
 /* RECON: missing 33:26195 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass186::~ConsoleClass186 */
 /* RECON: missing 33:26196 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass536::~ConsoleClass536 */
@@ -9084,7 +10464,6 @@ bool GameLogicObjTemplFxModule::close()
 /* RECON: missing 33:26676 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass201::getObjectRange */
 /* RECON: missing 33:26677 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass503::getReturnValueAsString */
 /* RECON: missing 33:26692 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass383::getReturnValueAsString */
-/* RECON: missing 33:26704 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass404::executeObjectMethod */
 /* RECON: missing 33:26727 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass522::isObjectActive */
 /* RECON: missing 33:26774 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass174::objectHasRange */
 /* RECON: missing 33:26777 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass496::objectHasRange */
@@ -9141,7 +10520,6 @@ bool GameLogicObjTemplFxModule::close()
 /* RECON: missing 33:28237 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass552::objectHasRange */
 /* RECON: missing 33:28260 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass551::~ConsoleClass551 */
 /* RECON: missing 33:28345 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass148::~ConsoleClass148 */
-/* RECON: missing 33:28371 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass356::executeObjectMethod */
 /* RECON: missing 33:28408 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass415::setArgFromString */
 /* RECON: missing 33:28417 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass287::setArgFromString */
 /* RECON: missing 33:28494 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass538::getObjectRange */
@@ -9153,7 +10531,6 @@ bool GameLogicObjTemplFxModule::close()
 /* RECON: missing 33:28853 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass511::executeObjectMethod */
 /* RECON: missing 33:28867 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass74::setArgFromString */
 /* RECON: missing 33:28964 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass206::isObjectActive */
-/* RECON: missing 33:28966 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass354::executeObjectMethod */
 /* RECON: missing 33:29068 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass138::isObjectActive */
 /* RECON: missing 33:29091 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass322::~ConsoleClass322 */
 /* RECON: missing 33:29224 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass504::isObjectActive */
@@ -9168,23 +10545,19 @@ bool GameLogicObjTemplFxModule::close()
 /* RECON: missing 33:29400 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass148::objectHasRange */
 /* RECON: missing 33:29408 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass394::isObjectActive */
 /* RECON: missing 33:29421 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass74::objectHasRange */
-/* RECON: missing 33:29465 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass106::executeObjectMethod */
 /* RECON: missing 33:29529 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass508::~ConsoleClass508 */
 /* RECON: missing 33:29719 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass166::isObjectActive */
 /* RECON: missing 33:29722 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass490::isObjectActive */
-/* RECON: missing 33:29726 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass377::executeObjectMethod */
 /* RECON: missing 33:29739 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass526::getReturnValueAsString */
 /* RECON: missing 33:29772 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass353::executeObjectMethod */
 /* RECON: missing 33:29781 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass150::~ConsoleClass150 */
 /* RECON: missing 33:29782 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass500::~ConsoleClass500 */
 /* RECON: missing 33:29802 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass559::executeObjectMethod */
-/* RECON: missing 33:29845 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass347::executeObjectMethod */
 /* RECON: missing 33:29889 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass383::~ConsoleClass383 */
 /* RECON: missing 33:29904 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass476::getObjectRangeAsString */
 /* RECON: missing 33:29953 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass139::getReturnValueAsString */
 /* RECON: missing 33:29974 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass293::objectHasRange */
 /* RECON: missing 33:30063 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass286::objectHasRange */
-/* RECON: missing 33:30093 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass317::executeObjectMethod */
 /* RECON: missing 33:30104 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass266::checkObjectRange */
 /* RECON: missing 33:30114 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass185::checkObjectRange */
 /* RECON: missing 33:30115 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass150::executeObjectMethod */
@@ -9346,7 +10719,6 @@ bool GameLogicObjTemplFxModule::close()
 /* RECON: missing 33:35174 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass321::isObjectActive */
 /* RECON: missing 33:35214 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass166::executeObjectMethod */
 /* RECON: missing 33:35215 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass516::executeObjectMethod */
-/* RECON: missing 33:35229 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass349::executeObjectMethod */
 /* RECON: missing 33:35230 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass71::executeObjectMethod */
 /* RECON: missing 33:35322 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass369::getObjectRange */
 /* RECON: missing 33:35351 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass130::checkObjectRange */
@@ -9363,7 +10735,6 @@ bool GameLogicObjTemplFxModule::close()
 /* RECON: missing 33:36093 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass525::executeObjectMethod */
 /* RECON: missing 33:36148 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass480::executeObjectMethod */
 /* RECON: missing 33:36192 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass289::~ConsoleClass289 */
-/* RECON: missing 33:36217 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass483::executeObjectMethod */
 /* RECON: missing 33:36299 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass548::~ConsoleClass548 */
 /* RECON: missing 33:36307 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass288::objectHasRange */
 /* RECON: missing 33:36373 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass394::~ConsoleClass394 */
@@ -9371,7 +10742,6 @@ bool GameLogicObjTemplFxModule::close()
 /* RECON: missing 33:36407 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass310::objectHasRange */
 /* RECON: missing 33:36444 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass206::~ConsoleClass206 */
 /* RECON: missing 33:36463 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass75::objectHasRange */
-/* RECON: missing 33:36495 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass83::executeObjectMethod */
 /* RECON: missing 33:36497 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass475::getReturnValueAsString */
 /* RECON: missing 33:36513 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass413::checkObjectRange */
 /* RECON: missing 33:36552 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass196::getObjectRangeAsString */
@@ -9416,7 +10786,7 @@ bool GameLogicObjTemplFxModule::close()
 /* RECON: missing 33:37383 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass334::~ConsoleClass334 */
 /* RECON: missing 33:37392 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass202::checkObjectRange */
 /* RECON: missing 33:37423 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass137::setArgFromString */
-/* RECON: missing 33:37426 dice::hfe::world::ClassFactory */
+/* RECON: missing 33:37426 dice::hfe::world::ClassFactory::create */
 /* RECON: missing 33:37434 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass153::getObjectRangeAsString */
 /* RECON: missing 33:37440 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass134::~ConsoleClass134 */
 /* RECON: missing 33:37587 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass128::isObjectActive */
@@ -9436,7 +10806,7 @@ bool GameLogicObjTemplFxModule::close()
 /* RECON: missing 33:38192 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass353::getObjectRangeAsString */
 /* RECON: missing 33:38193 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass390::getObjectRangeAsString */
 /* RECON: missing 33:38212 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass489::getObjectRangeAsString */
-/* RECON: missing 33:38217 dice::hfe::world::ClassFactory */
+/* RECON: missing 33:38217 dice::hfe::world::ClassFactory::create */
 /* RECON: missing 33:38314 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass530::getObjectRange */
 /* RECON: missing 33:38369 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass420::isObjectActive */
 /* RECON: missing 33:38397 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass286::getObjectRangeAsString */
@@ -9450,7 +10820,6 @@ bool GameLogicObjTemplFxModule::close()
 /* RECON: missing 33:38633 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass316::executeObjectMethod */
 /* RECON: missing 33:38648 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass148::getObjectRange */
 /* RECON: missing 33:38750 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass143::executeObjectMethod */
-/* RECON: missing 33:38754 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass100::executeObjectMethod */
 /* RECON: missing 33:38777 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass129::~ConsoleClass129 */
 /* RECON: missing 33:38826 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass405::~ConsoleClass405 */
 /* RECON: missing 33:38854 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass103::getObjectRange */
@@ -9473,7 +10842,6 @@ bool GameLogicObjTemplFxModule::close()
 /* RECON: missing 33:39541 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass500::checkObjectRange */
 /* RECON: missing 33:39562 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass205::getObjectRangeAsString */
 /* RECON: missing 33:39628 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass93::getObjectRangeAsString */
-/* RECON: missing 33:39660 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass96::executeObjectMethod */
 /* RECON: missing 33:39686 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass316::checkObjectRange */
 /* RECON: missing 33:39709 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass489::executeObjectMethod */
 /* RECON: missing 33:39712 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass493::~ConsoleClass493 */
@@ -9542,7 +10910,6 @@ bool GameLogicObjTemplFxModule::close()
 /* RECON: missing 33:41626 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass277::~ConsoleClass277 */
 /* RECON: missing 33:41719 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass202::executeObjectMethod */
 /* RECON: missing 33:41790 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass548::isObjectActive */
-/* RECON: missing 33:41829 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass330::executeObjectMethod */
 /* RECON: missing 33:41834 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass398::isObjectActive */
 /* RECON: missing 33:41895 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass288::checkObjectRange */
 /* RECON: missing 33:42010 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass127::objectHasRange */
@@ -9551,10 +10918,8 @@ bool GameLogicObjTemplFxModule::close()
 /* RECON: missing 33:42164 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass176::checkObjectRange */
 /* RECON: missing 33:42165 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass526::checkObjectRange */
 /* RECON: missing 33:42190 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass316::setArgFromString */
-/* RECON: missing 33:42264 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass373::executeObjectMethod */
 /* RECON: missing 33:42350 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass132::getObjectRangeAsString */
 /* RECON: missing 33:42371 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass137::objectHasRange */
-/* RECON: missing 33:42425 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass335::executeObjectMethod */
 /* RECON: missing 33:42450 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass414::executeObjectMethod */
 /* RECON: missing 33:42451 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass494::executeObjectMethod */
 /* RECON: missing 33:42528 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass131::getReturnValueAsString */
@@ -9567,7 +10932,6 @@ bool GameLogicObjTemplFxModule::close()
 /* RECON: missing 33:42642 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass203::executeObjectMethod */
 /* RECON: missing 33:42650 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass443::executeObjectMethod */
 /* RECON: missing 33:42655 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass314::getObjectRangeAsString */
-/* RECON: missing 33:42735 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass104::executeObjectMethod */
 /* RECON: missing 33:42756 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass204::getObjectRange */
 /* RECON: missing 33:42781 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass151::~ConsoleClass151 */
 /* RECON: missing 33:42799 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass399::setArgFromString */
@@ -9598,7 +10962,7 @@ bool GameLogicObjTemplFxModule::close()
 /* RECON: missing 33:43379 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass136::getObjectRangeAsString */
 /* RECON: missing 33:43414 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass151::objectHasRange */
 /* RECON: missing 33:43416 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass285::executeObjectMethod */
-/* RECON: missing 33:43430 dice::hfe::world::ClassFactory */
+/* RECON: missing 33:43430 dice::hfe::world::ClassFactory::create */
 /* RECON: missing 33:43441 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass547::executeObjectMethod */
 /* RECON: missing 33:43443 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass73::getObjectRange */
 /* RECON: missing 33:43476 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass279::getObjectRangeAsString */
@@ -9657,7 +11021,7 @@ bool GameLogicObjTemplFxModule::close()
 /* RECON: missing 33:45489 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass390::executeObjectMethod */
 /* RECON: missing 33:45616 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass169::checkObjectRange */
 /* RECON: missing 33:45617 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass519::checkObjectRange */
-/* RECON: missing 33:45635 dice::hfe::world::ClassFactory */
+/* RECON: missing 33:45635 dice::hfe::world::ClassFactory::create */
 /* RECON: missing 33:45695 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass492::objectHasRange */
 /* RECON: missing 33:45705 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass103::setArgFromString */
 /* RECON: missing 33:45754 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass131::~ConsoleClass131 */
@@ -9716,7 +11080,6 @@ bool GameLogicObjTemplFxModule::close()
 /* RECON: missing 33:47620 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass314::isObjectActive */
 /* RECON: missing 33:47695 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass558::executeObjectMethod */
 /* RECON: missing 33:47696 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass186::getReturnValueAsString */
-/* RECON: missing 33:47698 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass348::executeObjectMethod */
 /* RECON: missing 33:47701 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass518::isObjectActive */
 /* RECON: missing 33:47805 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass489::~ConsoleClass489 */
 /* RECON: missing 33:47890 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass527::~ConsoleClass527 */
@@ -9735,7 +11098,7 @@ bool GameLogicObjTemplFxModule::close()
 /* RECON: missing 33:48341 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass412::executeObjectMethod */
 /* RECON: missing 33:48384 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass492::setArgFromString */
 /* RECON: missing 33:48386 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass285::getObjectRangeAsString */
-/* RECON: missing 33:48389 dice::hfe::world::ClassFactory */
+/* RECON: missing 33:48389 dice::hfe::world::ClassFactory::create */
 /* RECON: missing 33:48445 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass410::setArgFromString */
 /* RECON: missing 33:48473 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass549::isObjectActive */
 /* RECON: missing 33:48549 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass390::~ConsoleClass390 */
@@ -9779,9 +11142,7 @@ bool GameLogicObjTemplFxModule::close()
 /* RECON: missing 33:49590 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass343::setArgFromString */
 /* RECON: missing 33:49630 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass203::setArgFromString */
 /* RECON: missing 33:49652 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass195::~ConsoleClass195 */
-/* RECON: missing 33:49665 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass88::executeObjectMethod */
 /* RECON: missing 33:49673 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass90::getObjectRangeAsString */
-/* RECON: missing 33:49715 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass337::executeObjectMethod */
 /* RECON: missing 33:49739 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass127::setArgFromString */
 /* RECON: missing 33:49827 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass201::checkObjectRange */
 /* RECON: missing 33:49845 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass136::getObjectRange */
@@ -9791,8 +11152,6 @@ bool GameLogicObjTemplFxModule::close()
 /* RECON: missing 33:49955 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass538::~ConsoleClass538 */
 /* RECON: missing 33:49956 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass573::~ConsoleClass573 */
 /* RECON: missing 33:50058 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass124::setArgFromString */
-/* RECON: missing 33:50077 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass345::executeObjectMethod */
-/* RECON: missing 33:50161 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass98::executeObjectMethod */
 /* RECON: missing 33:50211 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass287::getReturnValueAsString */
 /* RECON: missing 33:50229 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass500::isObjectActive */
 /* RECON: missing 33:50276 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass135::isObjectActive */
@@ -9801,7 +11160,6 @@ bool GameLogicObjTemplFxModule::close()
 /* RECON: missing 33:50530 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass288::setArgFromString */
 /* RECON: missing 33:50532 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass205::checkObjectRange */
 /* RECON: missing 33:50579 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass179::getObjectRangeAsString */
-/* RECON: missing 33:50610 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass387::executeObjectMethod */
 /* RECON: missing 33:50765 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass201::getObjectRangeAsString */
 /* RECON: missing 33:50898 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass416::isObjectActive */
 /* RECON: missing 33:50916 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass191::objectHasRange */
@@ -9822,7 +11180,6 @@ bool GameLogicObjTemplFxModule::close()
 /* RECON: missing 33:51471 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass73::objectHasRange */
 /* RECON: missing 33:51546 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass514::getObjectRangeAsString */
 /* RECON: missing 33:51633 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass539::getObjectRangeAsString */
-/* RECON: missing 33:51708 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass332::executeObjectMethod */
 /* RECON: missing 33:51736 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass184::objectHasRange */
 /* RECON: missing 33:51796 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass74::isObjectActive */
 /* RECON: missing 33:51912 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass149::setArgFromString */
@@ -9839,10 +11196,9 @@ bool GameLogicObjTemplFxModule::close()
 /* RECON: missing 33:52181 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass124::~ConsoleClass124 */
 /* RECON: missing 33:52187 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass369::getReturnValueAsString */
 /* RECON: missing 33:52198 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass288::getObjectRange */
-/* RECON: missing 33:52229 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass400::executeObjectMethod */
 /* RECON: missing 33:52257 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass367::~ConsoleClass367 */
 /* RECON: missing 33:52357 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass549::~ConsoleClass549 */
-/* RECON: missing 33:52392 dice::hfe::world::ClassFactory */
+/* RECON: missing 33:52392 dice::hfe::world::ClassFactory::create */
 /* RECON: missing 33:52396 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass573::objectHasRange */
 /* RECON: missing 33:52437 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass368::getReturnValueAsString */
 /* RECON: missing 33:52456 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass200::executeObjectMethod */
@@ -9855,7 +11211,6 @@ bool GameLogicObjTemplFxModule::close()
 /* RECON: missing 33:52634 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass302::executeObjectMethod */
 /* RECON: missing 33:52659 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass167::executeObjectMethod */
 /* RECON: missing 33:52660 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass517::executeObjectMethod */
-/* RECON: missing 33:52683 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass331::executeObjectMethod */
 /* RECON: missing 33:52699 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass288::getObjectRangeAsString */
 /* RECON: missing 33:52764 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass493::getObjectRangeAsString */
 /* RECON: missing 33:52796 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass166::getObjectRange */
@@ -9937,17 +11292,15 @@ bool GameLogicObjTemplFxModule::close()
 /* RECON: missing 33:55811 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass127::getObjectRange */
 /* RECON: missing 33:55823 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass76::setArgFromString */
 /* RECON: missing 33:55849 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass548::getObjectRangeAsString */
-/* RECON: missing 33:55904 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass350::executeObjectMethod */
 /* RECON: missing 33:55911 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass284::getObjectRangeAsString */
-/* RECON: missing 33:55912 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass328::executeObjectMethod */
 /* RECON: missing 33:55964 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass277::isObjectActive */
 /* RECON: missing 33:56018 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass134::objectHasRange */
 /* RECON: missing 33:56040 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass366::getReturnValueAsString */
 /* RECON: missing 33:56048 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass419::executeObjectMethod */
 /* RECON: missing 33:56086 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass93::executeObjectMethod */
 /* RECON: missing 33:56103 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass190::isObjectActive */
-/* RECON: missing 33:56136 dice::hfe::world::ClassFactory */
-/* RECON: missing 33:56151 dice::hfe::world::ClassFactory */
+/* RECON: missing 33:56136 dice::hfe::world::ClassFactory::create */
+/* RECON: missing 33:56151 dice::hfe::world::ClassFactory::create */
 /* RECON: missing 33:56180 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass315::getObjectRange */
 /* RECON: missing 33:56182 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass127::executeObjectMethod */
 /* RECON: missing 33:56191 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass410::executeObjectMethod */
@@ -9956,14 +11309,11 @@ bool GameLogicObjTemplFxModule::close()
 /* RECON: missing 33:56241 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass90::isObjectActive */
 /* RECON: missing 33:56258 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass416::executeObjectMethod */
 /* RECON: missing 33:56297 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass135::getReturnValueAsString */
-/* RECON: missing 33:56298 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass397::executeObjectMethod */
-/* RECON: missing 33:56342 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass344::executeObjectMethod */
 /* RECON: missing 33:56371 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass544::setArgFromString */
 /* RECON: missing 33:56393 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass144::executeObjectMethod */
 /* RECON: missing 33:56453 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass301::executeObjectMethod */
 /* RECON: missing 33:56486 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass277::objectHasRange */
 /* RECON: missing 33:56517 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass544::getReturnValueAsString */
-/* RECON: missing 33:56532 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass101::executeObjectMethod */
 /* RECON: missing 33:56580 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass186::getObjectRange */
 /* RECON: missing 33:56584 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass205::getReturnValueAsString */
 /* RECON: missing 33:56608 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass135::objectHasRange */
@@ -9973,7 +11323,6 @@ bool GameLogicObjTemplFxModule::close()
 /* RECON: missing 33:56692 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass310::getReturnValueAsString */
 /* RECON: missing 33:56699 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass391::~ConsoleClass391 */
 /* RECON: missing 33:56701 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass560::executeObjectMethod */
-/* RECON: missing 33:56758 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass336::executeObjectMethod */
 /* RECON: missing 33:56895 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass127::~ConsoleClass127 */
 /* RECON: missing 33:56927 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass413::getReturnValueAsString */
 /* RECON: missing 33:56953 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass505::objectHasRange */
@@ -10006,7 +11355,6 @@ bool GameLogicObjTemplFxModule::close()
 /* RECON: missing 33:57820 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass393::~ConsoleClass393 */
 /* RECON: missing 33:57908 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass135::setArgFromString */
 /* RECON: missing 33:57921 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass196::checkObjectRange */
-/* RECON: missing 33:58007 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass340::executeObjectMethod */
 /* RECON: missing 33:58008 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass504::getReturnValueAsString */
 /* RECON: missing 33:58145 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass190::getObjectRangeAsString */
 /* RECON: missing 33:58156 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass393::getObjectRangeAsString */
@@ -10026,7 +11374,6 @@ bool GameLogicObjTemplFxModule::close()
 /* RECON: missing 33:58922 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass523::executeObjectMethod */
 /* RECON: missing 33:59014 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass152::~ConsoleClass152 */
 /* RECON: missing 33:59135 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass399::objectHasRange */
-/* RECON: missing 33:59150 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass338::executeObjectMethod */
 /* RECON: missing 33:59168 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass369::~ConsoleClass369 */
 /* RECON: missing 33:59235 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass151::getReturnValueAsString */
 /* RECON: missing 33:59261 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass538::~ConsoleClass538 */
@@ -10066,7 +11413,6 @@ bool GameLogicObjTemplFxModule::close()
 /* RECON: missing 33:60065 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass413::objectHasRange */
 /* RECON: missing 33:60170 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass514::getObjectRange */
 /* RECON: missing 33:60193 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass124::executeObjectMethod */
-/* RECON: missing 33:60375 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass311::executeObjectMethod */
 /* RECON: missing 33:60380 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass334::checkObjectRange */
 /* RECON: missing 33:60449 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass368::setArgFromString */
 /* RECON: missing 33:60469 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass366::~ConsoleClass366 */
@@ -10080,7 +11426,6 @@ bool GameLogicObjTemplFxModule::close()
 /* RECON: missing 33:60695 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass526::isObjectActive */
 /* RECON: missing 33:60749 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass496::getObjectRangeAsString */
 /* RECON: missing 33:60755 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass291::isObjectActive */
-/* RECON: missing 33:60833 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass341::executeObjectMethod */
 /* RECON: missing 33:60858 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass522::~ConsoleClass522 */
 /* RECON: missing 33:60869 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass478::executeObjectMethod */
 /* RECON: missing 33:60874 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass369::isObjectActive */
@@ -10128,16 +11473,13 @@ bool GameLogicObjTemplFxModule::close()
 /* RECON: missing 33:62434 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass124::getObjectRange */
 /* RECON: missing 33:62492 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass287::getObjectRange */
 /* RECON: missing 33:62508 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass178::getObjectRange */
-/* RECON: missing 33:62542 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass97::executeObjectMethod */
 /* RECON: missing 33:62545 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass407::setArgFromString */
-/* RECON: missing 33:62564 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass371::executeObjectMethod */
 /* RECON: missing 33:62583 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass184::isObjectActive */
 /* RECON: missing 33:62598 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass189::~ConsoleClass189 */
 /* RECON: missing 33:62599 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass539::~ConsoleClass539 */
 /* RECON: missing 33:62601 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass138::getReturnValueAsString */
 /* RECON: missing 33:62641 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass128::~ConsoleClass128 */
 /* RECON: missing 33:62647 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass494::checkObjectRange */
-/* RECON: missing 33:62669 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass555::executeObjectMethod */
 /* RECON: missing 33:62673 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass407::getReturnValueAsString */
 /* RECON: missing 33:62690 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass183::getObjectRangeAsString */
 /* RECON: missing 33:62703 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass174::~ConsoleClass174 */
@@ -10146,7 +11488,6 @@ bool GameLogicObjTemplFxModule::close()
 /* RECON: missing 33:62910 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass353::getObjectRange */
 /* RECON: missing 33:62911 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass390::getObjectRange */
 /* RECON: missing 33:62968 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass549::getObjectRangeAsString */
-/* RECON: missing 33:63047 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass89::executeObjectMethod */
 /* RECON: missing 33:63052 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass287::~ConsoleClass287 */
 /* RECON: missing 33:63079 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass399::~ConsoleClass399 */
 /* RECON: missing 33:63125 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass322::getObjectRangeAsString */
@@ -10181,7 +11522,6 @@ bool GameLogicObjTemplFxModule::close()
 /* RECON: missing 33:64438 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass310::executeObjectMethod */
 /* RECON: missing 33:64471 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass284::setArgFromString */
 /* RECON: missing 33:64503 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass522::setArgFromString */
-/* RECON: missing 33:64603 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass339::executeObjectMethod */
 /* RECON: missing 33:64624 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass530::checkObjectRange */
 /* RECON: missing 33:64667 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass391::executeObjectMethod */
 /* RECON: missing 33:64726 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass507::~ConsoleClass507 */
@@ -10189,20 +11529,16 @@ bool GameLogicObjTemplFxModule::close()
 /* RECON: missing 33:64784 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass186::~ConsoleClass186 */
 /* RECON: missing 33:64785 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass536::~ConsoleClass536 */
 /* RECON: missing 33:64799 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass279::getReturnValueAsString */
-/* RECON: missing 33:64808 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass372::executeObjectMethod */
 /* RECON: missing 33:64842 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass383::executeObjectMethod */
 /* RECON: missing 33:64857 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass133::~ConsoleClass133 */
 /* RECON: missing 33:64873 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass171::setArgFromString */
-/* RECON: missing 33:64896 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass427::executeObjectMethod */
 /* RECON: missing 33:64959 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass313::getObjectRangeAsString */
 /* RECON: missing 33:64982 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass545::isObjectActive */
 /* RECON: missing 33:65073 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass185::getReturnValueAsString */
 /* RECON: missing 33:65177 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass299::isObjectActive */
 /* RECON: missing 33:65226 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass551::executeObjectMethod */
-/* RECON: missing 33:65376 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass329::executeObjectMethod */
 /* RECON: missing 33:65403 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass547::~ConsoleClass547 */
 /* RECON: missing 33:65415 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass189::getReturnValueAsString */
-/* RECON: missing 33:65439 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass95::executeObjectMethod */
 /* RECON: missing 33:65605 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass500::getObjectRangeAsString */
 /* RECON: missing 33:65630 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass169::executeObjectMethod */
 /* RECON: missing 33:65631 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass519::executeObjectMethod */
@@ -10234,7 +11570,7 @@ bool GameLogicObjTemplFxModule::close()
 /* RECON: missing 33:66709 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass343::~ConsoleClass343 */
 /* RECON: missing 33:66719 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass135::~ConsoleClass135 */
 /* RECON: missing 33:66756 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass183::isObjectActive */
-/* RECON: missing 33:66760 dice::hfe::world::ClassFactory */
+/* RECON: missing 33:66760 dice::hfe::world::ClassFactory::create */
 /* RECON: missing 33:66780 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass289::setArgFromString */
 /* RECON: missing 33:66805 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass206::getObjectRangeAsString */
 /* RECON: missing 33:66815 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass530::isObjectActive */
@@ -10250,7 +11586,6 @@ bool GameLogicObjTemplFxModule::close()
 /* RECON: missing 33:67282 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass540::objectHasRange */
 /* RECON: missing 33:67310 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass550::executeObjectMethod */
 /* RECON: missing 33:67370 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass538::isObjectActive */
-/* RECON: missing 33:67376 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass355::executeObjectMethod */
 /* RECON: missing 33:67477 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass278::objectHasRange */
 /* RECON: missing 33:67518 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass130::setArgFromString */
 /* RECON: missing 33:67522 dice::hfe::world::_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppxYqcab::ConsoleClass421::isObjectActive */

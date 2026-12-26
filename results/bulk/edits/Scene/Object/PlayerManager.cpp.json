@@ -107,6 +107,26 @@
     {
       "new": "IBase* PlayerManager::create(unsigned int iid, IBase* outer)\n{\n    if (outer != 0)\n        return 0;\n\n    PlayerManager* self = new PlayerManager();           \n    void* itf = self->queryInterface(iid);               \n    if (itf == 0)\n        self->release();                                 \n    return static_cast<IBase*>(itf);\n}\n\n}  \n",
       "old": " \nIPlayer* PlayerManager::getPlayerFromProfileId(int profileId)\n{\n    for (std::list<IPlayer*>::iterator it = m_players.begin(); it != m_players.end(); ++it)\n    {\n        IPlayer* player = *it;\n        if (player->getProfileId() == profileId)                                      \n            return player;\n    }\n    return 0;\n}\n\n}  \n"
+    },
+    {
+      "new": "    std::map<int, IPlayer*>::iterator byId = m_playersById.find(id);\n    if (byId == m_playersById.end())\n        return;\n    m_playersById.erase(byId);\n",
+      "old": "    std::map<int, IPlayer*>::iterator byId;\n    byId = m_playersById.find(id);\n    if (byId == m_playersById.end())\n        return;\n    m_playersById.erase(byId);\n"
+    },
+    {
+      "new": "bool PlayerManager::deactivatePlayer(int id)\n{\n    std::list<IPlayer*>::iterator inList;\n    std::map<int, IPlayer*>::iterator byId;\n\n    IPlayer* player = getPlayerFromId(id);\n    if (!player)\n        return false;\n\n    inList = std::find(m_players.begin(), m_players.end(), player);\n    if (inList == m_players.end())\n        return false;\n\n    m_players.erase(inList);\n    byId = m_playersById.find(id);\n",
+      "old": "bool PlayerManager::deactivatePlayer(int id)\n{\n    IPlayer* player = getPlayerFromId(id);\n    if (!player)\n        return false;\n\n    std::list<IPlayer*>::iterator inList =\n        std::find(m_players.begin(), m_players.end(), player);\n    if (inList == m_players.end())\n        return false;\n\n    m_players.erase(inList);\n    std::map<int, IPlayer*>::iterator byId = m_playersById.find(id);\n"
+    },
+    {
+      "new": "    m_playerClasses[classId] = className;\n",
+      "old": "    std::map<unsigned int, std::string>::iterator it = m_playerClasses.lower_bound(classId);\n\n    if (it == m_playerClasses.end() || classId < it->first)\n        it = m_playerClasses.insert(it, std::make_pair(classId, std::string()));\n\n    it->second.assign(className);\n"
+    },
+    {
+      "new": "const std::list<IPlayer*>& PlayerManager::getPlayers(int team)\n{\n    m_playersByScore.resize(0);\n    std::list<IPlayer*>::iterator it;\n    for (it = m_players.begin(); it != m_players.end(); ++it)\n    {\n        IPlayer* player = *it;\n        if (player->getTeam() == team)\n            m_playersByScore.push_back(player);\n    }\n    return m_playersByScore;\n}\n",
+      "old": "const std::list<IPlayer*>& PlayerManager::getPlayers(int team)\n{\n    m_playersByScore.resize(0);\n    for (std::list<IPlayer*>::iterator it = m_players.begin(); it != m_players.end(); ++it)\n    {\n        if ((*it)->getTeam() == team)\n            m_playersByScore.insert(m_playersByScore.end(), *it);\n    }\n    return m_playersByScore;\n}\n"
+    },
+    {
+      "new": "        if (saveable && !saveable->makeScript(file.getStream()))\n            return false;\n",
+      "old": "        if (saveable)\n        {\n            if (!saveable->makeScript(file.getStream()))\n                return false;\n        }\n"
     }
   ],
   "version": 1

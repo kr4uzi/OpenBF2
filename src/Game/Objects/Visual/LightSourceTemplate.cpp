@@ -33,49 +33,46 @@ const char* const LightSourceTypeNames[4] = { "Directional", "Point", "Spot", "S
  
  
 LightSourceTemplate::LightSourceTemplate()
+    : m_refCount(1),
+      m_isDynamic(0),
+      m_castsStaticShadow(0),
+      m_castsDynamicShadow(0),
+      m_selfShadows(0),
+      m_selfLights(1),
+      m_supportsPerVertex(1),
+      m_supportsPerPixel(0),
+      m_supportsGlow(1),
+      m_supportsEmitter(1),
+      m_affectLightmappedObjects(1),
+      m_lightTypeEnum(1),
+      m_lightType(),
+      m_affectingType(0),
+      m_direction(0.0f, 0.0f, 1.0f),
+      m_attenuationRange1(4.0f),
+      m_attenuationRange2(5.0f),
+      m_color(1.0f, 1.0f, 1.0f),
+      m_specColor(1.0f, 1.0f, 1.0f),
+      m_scale(1.0f, 1.0f, 1.0f),
+      m_HDRIntensity(1.0f),
+      m_coneAngle1(20.0f),
+      m_coneAngle2(22.5f),
+      m_fov(8.0f),
+      m_flicker(0.0f),
+      m_enabled(1),
+      m_projectorTexture(),
+      m_projectorFov(1.0471976f),
+      m_projectorAspect(1.0f),
+      m_projectorNear(0.001f),
+      m_projectorFar(5.0f),
+      m_projectorApplyMask(0),
+      m_projectorExplicitMask(1.0f, 1.0f, 1.0f),
+      m_projectorGeometry(0),
+      m_objectShadows(1),
+      m_shadowIntensity(0.85f),
+      m_softness(0.0f),
+      m_intensity(0.7f),
+      m_geometry()
 /* RECON: different 33:13640 33:22325 */ {
-    m_refCount = 1;                                
-
-    m_isDynamic = 0;
-    m_castsStaticShadow = 0;
-    m_castsDynamicShadow = 0;
-    m_selfShadows = 0;
-    m_selfLights = 1;
-    m_supportsPerVertex = 1;
-    m_supportsPerPixel = 0;
-    m_supportsGlow = 1;
-    m_supportsEmitter = 1;
-    m_affectLightmappedObjects = 1;
-
-    m_lightTypeEnum = 1;                           
-    m_affectingType = 0;
-    m_direction.x = 0.0f; m_direction.y = 0.0f; m_direction.z = 1.0f;
-    m_attenuationRange1 = 4.0f;
-    m_attenuationRange2 = 5.0f;
-    m_color.x = 1.0f;    m_color.y = 1.0f;    m_color.z = 1.0f;
-    m_specColor.x = 1.0f; m_specColor.y = 1.0f; m_specColor.z = 1.0f;
-    m_scale.x = 1.0f;    m_scale.y = 1.0f;    m_scale.z = 1.0f;
-    m_HDRIntensity = 1.0f;
-    m_coneAngle1 = 20.0f;
-    m_coneAngle2 = 22.5f;
-    m_fov = 8.0f;
-    m_flicker = 0.0f;
-    m_enabled = 1;
-     
-    m_projectorFov = 1.0471976f;                   
-    m_projectorAspect = 1.0f;
-    m_projectorNear = 0.001f;
-    m_projectorFar = 5.0f;
-    m_projectorApplyMask = 0;
-    m_projectorExplicitMask.x = 1.0f; m_projectorExplicitMask.y = 1.0f;
-    m_projectorExplicitMask.z = 1.0f;
-    m_projectorGeometry = 0;
-    m_objectShadows = 1;
-    m_shadowIntensity = 0.85f;
-    m_softness = 0.0f;
-    m_intensity = 0.7f;
-     
-
     updateFlags(2, 0);
 }
 
@@ -96,7 +93,7 @@ IObject* LightSourceTemplate::createObject() const { return new LightSource(this
 
  
 void LightSourceTemplate::setLightType(const std::string& name)
-/* RECON: different 33:17551 */ {
+{
     for (int type = 0; type <= 3; ++type)
     {
         if (compareIgnoreCase(name.c_str(), LightSourceTypeNames[type]) == 0)
@@ -127,35 +124,38 @@ const std::string& LightSourceTemplate::getLightType() const { return m_lightTyp
  
 int  LightSourceTemplate::getLightTypeEnum() const           { return m_lightTypeEnum; }
 void LightSourceTemplate::setDirection(const Vec3& v)
-/* RECON: different 33:41780 */ {
-    m_direction = v;
-    const float lenSq = v.x * v.x + v.y * v.y + v.z * v.z;
-    float dev = lenSq - 1.0f;
-    if (dev < 0.0f) dev = -dev;                    
-    if (dev >= 0.00000011920929f)
+{
+    Vec3& dir = m_direction;
+    dir.x = v.x;
+    dir.y = v.y;
+    dir.z = v.z;
+    const float lenSq = dir.x * dir.x + dir.y * dir.y + dir.z * dir.z;
+    if (std::fabs(lenSq - 1.0f) < 0.00000011920929f)
+        return;
+    if (std::fabs(lenSq) < 0.00000011920929f)
     {
-        float alenSq = lenSq < 0.0f ? -lenSq : lenSq;
-        if (alenSq >= 0.00000011920929f)
-        {
-            const float inv = 1.0f / std::sqrt(lenSq);
-            m_direction.x *= inv;
-            m_direction.y *= inv;
-            m_direction.z *= inv;
-        }
-        else
-        {
-            m_direction.x = 0.0f;
-            m_direction.y = 0.0f;
-            m_direction.z = 0.0f;
-        }
+        dir.x = 0.0f;
+        dir.y = 0.0f;
+        dir.z = 0.0f;
+        return;
     }
+    const float inv = 1.0f / std::sqrt(lenSq);
+    dir.x *= inv;
+    dir.y *= inv;
+    dir.z *= inv;
 }
 
  
 const Vec3& LightSourceTemplate::getDirection() const { return m_direction; }
 
  
-void LightSourceTemplate::setScale(const Vec3& v)                /* RECON: different 33:51926 */ { m_scale = v; }
+void LightSourceTemplate::setScale(const Vec3& v)
+/* RECON: different 33:51926 */ {
+    Vec3& scale = m_scale;
+    scale.x = v.x;
+    scale.y = v.y;
+    scale.z = v.z;
+}
 
  
  
@@ -189,9 +189,21 @@ void LightSourceTemplate::setAttenuationRange2(float v)
     m_attenuationRange2 = v;
 }
 float LightSourceTemplate::getAttenuationRange2() const { return m_attenuationRange2; }
-void LightSourceTemplate::setColor(const Vec3& v)                /* RECON: different 33:38824 */ { m_color = v; }
+void LightSourceTemplate::setColor(const Vec3& v)
+/* RECON: different 33:38824 */ {
+    Vec3& color = m_color;
+    color.x = v.x;
+    color.y = v.y;
+    color.z = v.z;
+}
 const Vec3& LightSourceTemplate::getColor() const                { return m_color; }
-void LightSourceTemplate::setSpecColor(const Vec3& v)            /* RECON: different 33:28397 */ { m_specColor = v; }
+void LightSourceTemplate::setSpecColor(const Vec3& v)
+/* RECON: different 33:28397 */ {
+    Vec3& specColor = m_specColor;
+    specColor.x = v.x;
+    specColor.y = v.y;
+    specColor.z = v.z;
+}
 const Vec3& LightSourceTemplate::getSpecColor() const            { return m_specColor; }
 void LightSourceTemplate::setHDRIntensity(float v)               { m_HDRIntensity = v; }
 float LightSourceTemplate::getHDRIntensity() const               { return m_HDRIntensity; }
@@ -245,7 +257,13 @@ void LightSourceTemplate::setProjectorApplyMask(bool v)          { m_projectorAp
 bool LightSourceTemplate::getProjectorApplyMask() const          { return m_projectorApplyMask; }
 
  
-void LightSourceTemplate::setProjectorExplicitMask(const Vec3& v)/* RECON: different 33:63202 */ { m_projectorExplicitMask = v; }
+void LightSourceTemplate::setProjectorExplicitMask(const Vec3& v)
+/* RECON: different 33:63202 */ {
+    Vec3& mask = m_projectorExplicitMask;
+    mask.x = v.x;
+    mask.y = v.y;
+    mask.z = v.z;
+}
 const Vec3& LightSourceTemplate::getProjectorExplicitMask() const{ return m_projectorExplicitMask; }
 
 void LightSourceTemplate::setFov(float v)
@@ -290,9 +308,10 @@ void* LightSourceTemplate::queryInterface(unsigned int iid) const
     LightSourceTemplate* self = const_cast<LightSourceTemplate*>(this);
     if (iid == IID_IBase || iid == IID_IObjectTemplate)
         return static_cast<IObjectTemplate*>(self);
+    void* result = 0;
     if (iid == io::IID_IConsoleSaveable)
-        return static_cast<io::IConsoleSaveable*>(self);
-    return 0;
+        result = static_cast<io::IConsoleSaveable*>(self);
+    return result;
 }
 
  
@@ -310,7 +329,7 @@ bool LightSourceTemplate::getIsDynamic() const                /* RECON: differen
 void LightSourceTemplate::setCastsStaticShadow(bool v)        { m_castsStaticShadow = v; }
 bool LightSourceTemplate::getCastsStaticShadow() const        /* RECON: different 33:54799 */ { return m_castsStaticShadow != 0; }
 void LightSourceTemplate::setCastsDynamicShadow(bool v)       { m_castsDynamicShadow = v; }
-bool LightSourceTemplate::getCastsDynamicShadow() const       /* RECON: different 33:29930 */ { return m_castsDynamicShadow != 0; }
+bool LightSourceTemplate::getCastsDynamicShadow() const       { return m_castsDynamicShadow; }
 void LightSourceTemplate::setSelfLights(bool v)               { m_selfLights = v; }
 bool LightSourceTemplate::getSelfLights() const               /* RECON: different 33:40560 */ { return m_selfLights != 0; }
 void LightSourceTemplate::setSelfShadows(bool v)              { m_selfShadows = v; }
@@ -324,7 +343,7 @@ bool LightSourceTemplate::getSupportsGlow()                   /* RECON: differen
 void LightSourceTemplate::setSupportsEmitter(bool v)          { m_supportsEmitter = v; }
 bool LightSourceTemplate::getSupportsEmitter()                /* RECON: different 33:24659 */ { return m_supportsEmitter != 0; }
 void LightSourceTemplate::setAffectLightmappedObjects(bool v) { m_affectLightmappedObjects = v; }
-bool LightSourceTemplate::getAffectLightmappedObjects() const /* RECON: different 33:39047 */ { return m_affectLightmappedObjects != 0; }
+bool LightSourceTemplate::getAffectLightmappedObjects() const { return m_affectLightmappedObjects; }
 void LightSourceTemplate::setAffectingType(int v)             { m_affectingType = v; }
 int  LightSourceTemplate::getAffectingType() const            { return m_affectingType; }
 
@@ -350,16 +369,16 @@ bool LightSourceTemplate::makeScript(io::IStream* stream)
     if (!ObjectTemplate::makeScript(stream)) return false;
     std::ostringstream out;
     out << "ObjectTemplate.lightType " << LightSourceTypeNames[m_lightTypeEnum] << std::endl;
-    out << "ObjectTemplate.isDynamic " << (m_isDynamic != 0) << std::endl;
-    out << "ObjectTemplate.castsStaticShadow " << (m_castsStaticShadow != 0) << std::endl;
-    out << "ObjectTemplate.castsDynamicShadow " << (m_castsDynamicShadow != 0) << std::endl;
-    out << "ObjectTemplate.selfLights " << (m_selfLights != 0) << std::endl;
-    out << "ObjectTemplate.selfShadows " << (m_selfShadows != 0) << std::endl;
-    out << "ObjectTemplate.supportsPerVertex " << (m_supportsPerVertex != 0) << std::endl;
-    out << "ObjectTemplate.supportsPerPixel " << (m_supportsPerPixel != 0) << std::endl;
-    out << "ObjectTemplate.supportsGlow " << (m_supportsGlow != 0) << std::endl;
-    out << "ObjectTemplate.supportsEmitter " << (m_supportsEmitter != 0) << std::endl;
-    out << "ObjectTemplate.affectLightmappedObjects " << (m_affectLightmappedObjects != 0) << std::endl;
+    out << "ObjectTemplate.isDynamic " << m_isDynamic << std::endl;
+    out << "ObjectTemplate.castsStaticShadow " << m_castsStaticShadow << std::endl;
+    out << "ObjectTemplate.castsDynamicShadow " << m_castsDynamicShadow << std::endl;
+    out << "ObjectTemplate.selfLights " << m_selfLights << std::endl;
+    out << "ObjectTemplate.selfShadows " << m_selfShadows << std::endl;
+    out << "ObjectTemplate.supportsPerVertex " << m_supportsPerVertex << std::endl;
+    out << "ObjectTemplate.supportsPerPixel " << m_supportsPerPixel << std::endl;
+    out << "ObjectTemplate.supportsGlow " << m_supportsGlow << std::endl;
+    out << "ObjectTemplate.supportsEmitter " << m_supportsEmitter << std::endl;
+    out << "ObjectTemplate.affectLightmappedObjects " << m_affectLightmappedObjects << std::endl;
     out << "ObjectTemplate.affectingType " << m_affectingType << std::endl;
     out << "ObjectTemplate.attenuationRange1 " << m_attenuationRange1 << std::endl;
     out << "ObjectTemplate.attenuationRange2 " << m_attenuationRange2 << std::endl;
@@ -373,9 +392,9 @@ bool LightSourceTemplate::makeScript(io::IStream* stream)
     out << "ObjectTemplate.projectorAspect " << m_projectorAspect << std::endl;
     out << "ObjectTemplate.projectorNear " << m_projectorNear << std::endl;
     out << "ObjectTemplate.projectorFar " << m_projectorFar << std::endl;
-    out << "ObjectTemplate.enabled " << (m_enabled != 0) << std::endl;
+    out << "ObjectTemplate.enabled " << m_enabled << std::endl;
     out << "ObjectTemplate.fov " << m_fov << std::endl;
-    out << "ObjectTemplate.objectShadows " << (m_objectShadows != 0) << std::endl;
+    out << "ObjectTemplate.objectShadows " << m_objectShadows << std::endl;
     out << "ObjectTemplate.shadowIntensity " << m_shadowIntensity << std::endl;
     out << "ObjectTemplate.softness " << m_softness << std::endl;
     out << "ObjectTemplate.intensity " << m_intensity << std::endl;

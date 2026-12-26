@@ -1,0 +1,9 @@
+{
+  "edits": [
+    {
+      "new": "      unsigned char  m_pad52[2];\n\n      bool hasStateChanges() const\n      {\n          const int* const m = m_stateMask;\n          return (m[0] | m[1] | m[2] | m[3] | m[4] | m[5]\n                | m[6] | m[7] | m[8] | m[9] | m[10] | m[11]) != 0;\n      }\n};\n",
+      "old": "      unsigned char  m_pad52[2];\n};\n"
+    }
+  ],
+  "version": 1
+}

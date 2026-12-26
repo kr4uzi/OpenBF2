@@ -46,18 +46,22 @@ IArmorGLComp* depotArmor(IObject* object)
 
 SupplyDepotTemplate::SupplyDepotTemplate()
     : m_radius(2.0f), m_team(0), m_workOnVehicles(false), m_workOnSoldiers(true),
-      m_healRate(0.5f), m_inverseHealRate(2.0f), m_initialHealth(-1.0f),
+      m_healRate(0.5f), m_initialHealth(-1.0f),
        
        
        
-      m_maxHealth(0.0f),
       m_healthRegeneration(0.25f), m_updateInterval(0.5f)
-/* RECON: different 33:13521 33:22610 */ {}
+{
+    m_inverseHealRate = 2.0f;
+}
 SupplyDepotTemplate::~SupplyDepotTemplate() /* RECON: different 33:27614 33:33863 */ {}
 unsigned int SupplyDepotTemplate::getClassID() const { return CID_SupplyDepotTemplate; }
 void* SupplyDepotTemplate::queryImplementation(unsigned int cid)
-/* RECON: different 33:39172 */ {
-    return cid == CID_SupplyDepotTemplate || cid == CID_SimpleObjectTemplate || cid == CID_ObjectTemplate ? this : 0;
+{
+    if (cid == CID_SupplyDepotTemplate) return this;
+    if (cid == CID_SimpleObjectTemplate) return this;
+    if (cid == CID_ObjectTemplate) return this;
+    return 0;
 }
 IObject* SupplyDepotTemplate::createObject() const { return new SupplyDepot(this); }
 void SupplyDepotTemplate::addAmmoType(int type, int amount, float rate, float regeneration)
@@ -114,7 +118,7 @@ bool SupplyDepotTemplate::makeScript(io::IStream* stream)
 
 SupplyDepot::SupplyDepot(const SupplyDepotTemplate* objectTemplate)
     : SimpleObject(objectTemplate), m_depotTemplate(objectTemplate), m_team(objectTemplate->m_team)
-/* RECON: different 33:18809 33:50154 */ {
+/* RECON: different 33:18809 */ {
     m_ammo = m_depotTemplate->m_initialAmmo;
     m_ammoToGive.resize(m_ammo.size());
     m_ammoTime.resize(m_ammo.size());
@@ -139,13 +143,13 @@ SupplyDepot::SupplyDepot(const SupplyDepotTemplate* objectTemplate)
 }
 SupplyDepot::~SupplyDepot() {}
 void SupplyDepot::init()
-/* RECON: unverified 33:48904 */ {
+{
     SimpleObject::init();
     m_createdOnLoad = true;
     gameLogic->addSupplyDepot(this);
 }
 void SupplyDepot::destroy(bool force)
-/* RECON: unverified 33:52062 */ {
+{
     objectManager->removeAllMessagesTo(this);
     gameLogic->removeSupplyDepot(this);
     SimpleObject::destroy(force);
@@ -463,12 +467,10 @@ void SupplyDepot::reset()
     m_health = m_depotTemplate->m_initialHealth;
     m_repair = m_depotTemplate->m_initialRepair;
     m_hasHeal = m_depotTemplate->m_healRate != 0.0f;
-    m_hasRepair = !m_repair.empty();
+    m_hasRepair = m_repair.size() != 0;
 #if defined(_MSC_VER)
      
     m_lastUpdate = static_cast<float>(bf2crt::rand() % 30) * 0.033333335f;
-#elif DEDICATED
-    m_lastUpdate=object_tick_arithmetic::depotPhase(bf2crt::rand());
 #else
     m_lastUpdate = static_cast<float>(bf2crt::rand() % 30) / 30.0f;
 #endif
@@ -481,8 +483,8 @@ bool SupplyDepot::hasVehicleType(unsigned int id)
     return false;
 }
 bool SupplyDepot::isHealing() { return m_depotTemplate->m_healRate > 0.0f; }
-bool SupplyDepot::isRepairing() /* RECON: different 33:24192 */ { return !m_depotTemplate->m_repairRate.empty(); }
-bool SupplyDepot::isReloading() /* RECON: different 33:24447 */ { return !m_depotTemplate->m_ammoRate.empty(); }
+bool SupplyDepot::isRepairing() { return m_depotTemplate->m_repairRate.size() != 0; }
+bool SupplyDepot::isReloading() { return m_depotTemplate->m_ammoRate.size() != 0; }
 
  
 bool SupplyDepot::showRepairIconInMenu(IPlayer* player)
@@ -610,7 +612,9 @@ bool SupplyDepot::showAmmoIconInMenu(IPlayer* player)
 }
 
 void SupplyDepot::debugInfo()
-/* RECON: different 33:32286 */ {
+{
+    char buffer[320];
+    (void)buffer;
     for (std::size_t i = 0; i < m_ammoTime.size(); ++i) {}
     for (std::size_t i = 0; i < m_repair.size(); ++i) {}
 }

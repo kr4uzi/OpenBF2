@@ -19,6 +19,34 @@
     {
       "new": "    if (classId == CID_SimpleTargetCompTemplate)\n        return this;\n    return classId == CID_TargetCompTemplate ? this : 0;\n",
       "old": "    if (classId == CID_SimpleTargetCompTemplate || classId == CID_TargetCompTemplate)\n        return this;\n    return 0;\n"
+    },
+    {
+      "new": "    if (target)\n        m_targetObject = target->getWeakPtr();\n    else\n        m_targetObject = WeakPtr<IObject>();\n",
+      "old": "    m_targetObject = target ? target->getWeakPtr() : WeakPtr<IObject>();\n"
+    },
+    {
+      "new": "    if (!m_targetObject.get())\n        return -1.0f;\n\n    const Vec3& targetPosition = m_targetObject.get()->getAbsolutePosition();\n    const Vec3& weaponPosition = firearm()->getAbsolutePosition();\n    const Vec3 delta(targetPosition.x - weaponPosition.x,\n                     targetPosition.y - weaponPosition.y,\n                     targetPosition.z - weaponPosition.z);\n    const float distance = std::sqrt(delta.x * delta.x + delta.y * delta.y + delta.z * delta.z);\n    const float value = std::sqrt(distance) * m_simpleTemplate->getVelocityModifier();\n",
+      "old": "    IObject* const target = getTargetObject();\n    if (!target)\n        return -1.0f;\n\n    const Vec3& targetPosition = target->getAbsolutePosition();\n    const Vec3& weaponPosition = firearm()->getAbsolutePosition();\n#if DEDICATED && !defined(_MSC_VER)\n"
+    },
+    {
+      "new": "    const float maximum = m_simpleTemplate->getMaxVelocity();\n    if (value > maximum)\n        return maximum;\n\n    const float minimum = m_simpleTemplate->getMinVelocity();\n    return minimum > value ? minimum : value;\n}\n",
+      "old": "     \n     \n    \n    const float x = (((targetPosition.x))-((weaponPosition.x)));\n    const float y = (((targetPosition.y))-((weaponPosition.y)));\n    const float z = (((targetPosition.z))-((weaponPosition.z)));\n    const float squared = ((((((y)*(y)))+(((x)*(x)))))+(((z)*(z))));\n    float distance = sqrtf(squared);\n    if (((distance)!=(distance))) distance = (std::sqrt(((float)(squared))));\n    float root = sqrtf(distance);\n    if (((root)!=(root))) root = (std::sqrt(((float)(distance))));\n    const float value = ((root)*((m_simpleTemplate->getVelocityModifier())));\n    const float maximum = m_simpleTemplate->getMaxVelocity();\n    if (!((value)>((maximum))))\n    {\n        const float minimum = m_simpleTemplate->getMinVelocity();\n        return ((float)((((minimum))>(value)) ? (minimum) : value));\n    }\n    return maximum;\n#else\n    const float x = targetPosition.x - weaponPosition.x;\n    const float y = targetPosition.y - weaponPosition.y;\n    const float z = targetPosition.z - weaponPosition.z;\n    const float value = static_cast<float>(std::sqrt(std::sqrt(x * x + y * y + z * z)))\n        * m_simpleTemplate->getVelocityModifier();\n\n     \n     \n    const float maximum = m_simpleTemplate->getMaxVelocity();\n    if (value <= maximum)\n    {\n        const float minimum = m_simpleTemplate->getMinVelocity();\n        if (minimum <= value)\n            return value;\n        return minimum;\n    }\n    return maximum;\n#endif\n}\n"
+    },
+    {
+      "new": "int SimpleTargetCompTemplate::release()\n{\n    const int remaining = m_leafRefCount - 1;\n    m_leafRefCount = remaining;\n",
+      "old": "int SimpleTargetCompTemplate::release()\n{\n    int remaining = m_leafRefCount; --remaining; m_leafRefCount = remaining;\n"
+    },
+    {
+      "new": "void* SimpleTargetComp::queryInterface(unsigned int iid) const\n{\n    if (iid == IID_IBase || iid == IID_IObjectComponent)\n        return const_cast<SimpleTargetComp*>(this);\n    if (iid == IID_IWeaponComp)\n        return static_cast<IWeaponTargetComp*>(const_cast<SimpleTargetComp*>(this));\n    if (iid == IID_IWeaponTargetComp)\n        return static_cast<IWeaponTargetComp*>(const_cast<SimpleTargetComp*>(this));\n    return 0;\n}\n",
+      "old": "void* SimpleTargetComp::queryInterface(unsigned int iid) const\n{\n    SimpleTargetComp* const self = const_cast<SimpleTargetComp*>(this);\n    if (iid == IID_IBase || iid == IID_IObjectComponent)\n        return self;\n    if (iid == IID_IWeaponComp || iid == IID_IWeaponTargetComp)\n        return static_cast<IWeaponTargetComp*>(self);\n    return 0;\n}\n"
+    },
+    {
+      "new": "void* SimpleTargetCompTemplate::queryInterface(unsigned int iid) const\n{\n    if (iid == IID_IBase || iid == IID_IObjectTemplateComponent || iid == IID_IWeaponCompTemplate)\n        return static_cast<IObjectTemplateComponent*>(const_cast<SimpleTargetCompTemplate*>(this));\n    if (iid == io::IID_IConsoleSaveable)\n        return static_cast<io::IConsoleSaveable*>(const_cast<SimpleTargetCompTemplate*>(this));\n    return 0;\n}\n",
+      "old": "void* SimpleTargetCompTemplate::queryInterface(unsigned int iid) const\n{\n    SimpleTargetCompTemplate* const self = const_cast<SimpleTargetCompTemplate*>(this);\n    if (iid == IID_IBase || iid == IID_IObjectTemplateComponent || iid == IID_IWeaponCompTemplate)\n        return static_cast<IObjectTemplateComponent*>(self);\n    if (iid == io::IID_IConsoleSaveable)\n        return static_cast<io::IConsoleSaveable*>(self);\n    return 0;\n}\n"
+    },
+    {
+      "new": "#include <iostream>\n#include \"SimpleTargetComp.h\"\n",
+      "old": "\n#include \"SimpleTargetComp.h\"\n"
     }
   ],
   "version": 1

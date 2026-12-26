@@ -201,12 +201,10 @@ void NetworkableInfo::setHasRoll(bool has)
  
  
 NetworkableInfoManager::NetworkableInfoManager()
+    : m_refCount(1),
+      m_networkInfoIdCounter(0),
+      m_activeNetworkableInfo(0)
 /* RECON: different 33:26048 33:31605 */ {
-    m_refCount             = 1;      
-    m_networkInfoIdCounter = 0;      
-    m_activeNetworkableInfo = 0;     
-
-     
     m_infoById.clear();
     m_infoByName.clear();
 }
@@ -250,17 +248,16 @@ void* NetworkableInfoManager::queryInterface(unsigned int iid) const
  
 INetworkableInfo* NetworkableInfoManager::getInfo(const std::string& name) const
 /* RECON: different 33:49713 */ {
-    if (name.length() == 0)
+    const INetworkableInfo* info = 0;
+    if (name.empty())
         return 0;
 
-    const INetworkableInfo* info = 0;
     m_infoByName.get(name, info);
 
-    INetworkableInfo* result = const_cast<INetworkableInfo*>(info);
-    if (result != 0)
-        result->m_isUsed = true;
+    if (info != 0)
+        const_cast<INetworkableInfo*>(info)->m_isUsed = true;
 
-    return result;
+    return const_cast<INetworkableInfo*>(info);
 }
 
  
@@ -303,8 +300,9 @@ void NetworkableInfoManager::deleteInfo(const INetworkableInfo* info)
  
  
 void NetworkableInfoManager::deleteAllInfos()
-/* RECON: different 33:38971 */ {
-    for (std::map<int, INetworkableInfo*>::iterator i = m_infoById.begin(); i != m_infoById.end(); ++i)
+{
+    std::map<int, INetworkableInfo*>::iterator i(0);
+    for (i = m_infoById.begin(); i != m_infoById.end(); ++i)
     {
          
          
@@ -374,7 +372,8 @@ std::list<std::string>& NetworkableInfoManager::getNetworkableInfoList()
     m_networkableInfoList.clear();
     m_networkableInfoList.push_back("");
 
-    for (std::map<int, INetworkableInfo*>::iterator i = m_infoById.begin(); i != m_infoById.end(); ++i)
+    std::map<int, INetworkableInfo*>::iterator i(0);
+    for (i = m_infoById.begin(); i != m_infoById.end(); ++i)
         m_networkableInfoList.push_back(i->second->getName());
 
     return m_networkableInfoList;

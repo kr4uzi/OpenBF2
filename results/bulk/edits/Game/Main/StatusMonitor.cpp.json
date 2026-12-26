@@ -7,6 +7,10 @@
     {
       "new": "static std::string getTimeString(unsigned int seconds)\n",
       "old": "std::string getTimeString(unsigned int seconds)\n"
+    },
+    {
+      "new": "#include <iostream>\n#include \"StatusMonitor.h\"\n",
+      "old": "\n#include \"StatusMonitor.h\"\n"
     }
   ],
   "version": 1

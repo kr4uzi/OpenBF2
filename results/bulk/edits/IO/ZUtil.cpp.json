@@ -19,6 +19,22 @@
     {
       "new": "        m_stream->write(m_buffer, m_bufferSize - m_zstream->avail_out);\n    } while (result != Z_STREAM_END);\n    deflateEnd(m_zstream);\n}\n",
       "old": "        m_stream->write(m_buffer, m_bufferSize - m_zstream->avail_out);\n        if (result == Z_STREAM_END) {\n            deflateEnd(m_zstream);\n            return;\n        }\n    }\n}\n"
+    },
+    {
+      "new": "ZReader::ZReader()\n{\n    m_eof = false;\n    m_byte1 = false;\n    m_inputExhausted = false;\n    m_zstream = static_cast<z_stream_s*>(::operator new(sizeof(z_stream)));\n    m_stream = 0;\n    m_bufferSize = 4096;\n    m_buffer = new unsigned char[4096];\n}\n",
+      "old": "ZReader::ZReader()\n    : m_eof(false), m_byte1(false), m_inputExhausted(false), m_zstream(0), m_stream(0),\n      m_bufferSize(4096), m_buffer(0)\n{\n    m_zstream = static_cast<z_stream_s*>(::operator new(sizeof(z_stream)));\n    m_buffer = new unsigned char[4096];\n}\n"
+    },
+    {
+      "new": "ZWriter::ZWriter()\n{\n    m_zstream = static_cast<z_stream_s*>(::operator new(sizeof(z_stream)));\n    m_stream = 0;\n    m_bufferSize = 4096;\n    m_buffer = new unsigned char[4096];\n}\n",
+      "old": "ZWriter::ZWriter()\n    : m_zstream(0), m_stream(0), m_bufferSize(4096), m_buffer(0)\n{\n    m_zstream = static_cast<z_stream_s*>(::operator new(sizeof(z_stream)));\n    m_buffer = new unsigned char[4096];\n}\n"
+    },
+    {
+      "new": "    if (m_zstream->avail_in) {\n        bool failed = false;\n        return failed;\n    }\n    const unsigned int got = m_stream->read(m_buffer, m_bufferSize);\n",
+      "old": "    if (m_zstream->avail_in)\n        return false;\n    const unsigned int got = m_stream->read(m_buffer, m_bufferSize);\n"
+    },
+    {
+      "new": "    bool empty = true;\n    if (got != 0)\n        empty = false;\n    return empty;\n",
+      "old": "    return got == 0;\n"
     }
   ],
   "version": 1

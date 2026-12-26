@@ -1,0 +1,17 @@
+{
+  "edits": [
+    {
+      "new": "#include <iostream>\n#line 4\n#include \"Crc32.h\"\n",
+      "old": "#include \"Crc32.h\"\n"
+    },
+    {
+      "new": "    while (size > 0)\n    {\n        --size;\n        value = (value << 8) ^ m_crc32Table[(value >> 24) ^ *data++];\n    }\n    *checksum = ~value;\n",
+      "old": "    while (size > 0)\n    {\n        const unsigned char byte = *data;\n        --size;\n        ++data;\n        value = (value << 8) ^ m_crc32Table[byte ^ (value >> 24)];\n    }\n    *checksum = ~value;\n"
+    },
+    {
+      "new": "            value = (static_cast<int>(value) < 0) ? ((value << 1) ^ 0x04C11DB7u) : (value << 1);\n",
+      "old": "            const bool highBit = static_cast<int>(value) < 0;\n            value *= 2;\n            if (highBit)\n                value ^= 0x04C11DB7u;\n"
+    }
+  ],
+  "version": 1
+}

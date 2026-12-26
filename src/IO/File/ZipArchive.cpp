@@ -35,7 +35,8 @@ ZipArchive::ZipArchive(ZipArchiveHandler& handler)
     , m_freeHandles()            
     , m_handles()                
     , m_contentCheck(true)       
-/* RECON: different 33:50271 33:53440 */ {
+{
+    BF_ASSERT(m_handler);
     m_handler->addRef();
 }
 
@@ -167,6 +168,7 @@ bool ZipArchive::open(const std::string& file, IFileSystem*  , bool  )
     if (!handle)
         return false;
 
+    BF_ASSERT(handle->fileHandle);
     const bool ok = readEntries(handle);
     if (!ok)
         Debug(DEBUGTYPE_6, "IO/File/ZipArchive.cpp", 395) << "couldn't read entries from " << file;
@@ -585,10 +587,13 @@ int ZipReadStream::skip(unsigned int n)
         return 1;
 
     char* scratch = new char[n];
-    const unsigned int got = read(scratch, n);       
-    const bool ok = (got == n);
+    if (read(scratch, n) == n)
+    {
+        delete[] scratch;
+        return 1;
+    }
     delete[] scratch;
-    return ok ? 1 : 0;
+    return 0;
 }
 
 int ZipReadStream::getAvailableBytes()

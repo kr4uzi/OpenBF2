@@ -93,7 +93,7 @@ void ChangePlayerNameEvent::executeClient()
 } 
 
 bool ChangePlayerNameEvent::executeServer(int connectionId)
-/* RECON: unverified 33:49421 */ {
+{
     IGameServer* server = static_cast<IGameServer*>(game->queryInterface(IID_IGameServer));
     if (!server)
         return false;

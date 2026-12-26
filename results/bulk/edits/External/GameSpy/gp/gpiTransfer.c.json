@@ -43,6 +43,18 @@
     {
       "new": "\treturn transfer->localID;\n}\n#line 437\n\nvoid gpiSkipFile\n",
       "old": "\treturn transfer->localID;\n}\n\nvoid gpiSkipFile\n"
+    },
+    {
+      "new": "// Handle the end of a file.\n// The sender only has work to do when confirming files.\n// The receiver checks the md5 and closes the file.\n////////////////////////////////////////////////////////\nstatic GPIBool gpiHandleEnd\n(\n",
+      "old": "static GPIBool gpiHandleEnd\n(\n"
+    },
+    {
+      "new": "\tlen = ArrayLength(iconnection->transfers);\n",
+      "old": "\t// Go through all the transfers.\n\t////////////////////////////////\n\tlen = ArrayLength(iconnection->transfers);\n"
+    },
+    {
+      "new": "\t\ttransfer = (GPITransfer *)ArrayNth(iconnection->transfers, i);\n\t\tassert(transfer);\n\n\t\t// Is it waiting on a pong from this profile?\n",
+      "old": "\t\t// Get this transfer.\n\t\t/////////////////////\n\t\ttransfer = (GPITransfer *)ArrayNth(iconnection->transfers, i);\n\t\tassert(transfer);\n\n\t\t// Is it waiting on a pong from this profile?\n"
     }
   ],
   "version": 1

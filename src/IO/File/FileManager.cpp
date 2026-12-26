@@ -269,15 +269,17 @@ std::vector<IArchive*>* FileManager::findArchives(const std::string& dir)
     if (m_archives.empty() || dir.empty())
         return 0;
 
-    const std::string name = stripModPath(dir);
+    std::string name = dir;
+    name = stripModPath(dir);
 
     typedef std::map<std::string, std::vector<IArchive*>, NoCaseStringCompare> ArchiveMap;
 
+    ArchiveMap::iterator it(0);
     std::vector<IArchive*>* found = 0;
-    for (ArchiveMap::iterator it = m_archives.begin(); it != m_archives.end(); ++it)
+    for (it = m_archives.begin(); it != m_archives.end(); ++it)
     {
          
-        if (compareIgnoreCase(name.c_str(), it->first.c_str(), static_cast<int>(it->first.size())) == 0)
+        if (compareIgnoreCase(name, it->first, it->first.size()) == 0)
         {
             found = &it->second;
             break;
@@ -463,7 +465,7 @@ bool FileManager::addPathOverload(const std::string& from, const std::string& to
     if (f.compare("/") == 0)
         f.assign(kRootOverloadReplacement);
 
-    m_pathOverloads.insert(std::make_pair(f, getFixPath(to, '/')));
+    m_pathOverloads.insert(std::pair<const std::string, std::string>(f, getFixPath(to, '/')));
     return true;
 }
 
@@ -768,9 +770,10 @@ void FileManager::addArchiveHandler(IArchiveHandler* h)
  
 void FileManager::updateArchiveExts()
 /* RECON: different 33:66546 */ {
-    m_archiveExtensions.clear();
+    std::vector<IArchiveHandler*>::const_iterator h;
+    m_archiveExtensions.assign(m_archiveExtensions.data(), 0);
 
-    for (std::vector<IArchiveHandler*>::const_iterator h = m_archiveHandlers.begin(); h != m_archiveHandlers.end(); ++h)
+    for (h = m_archiveHandlers.begin(); h != m_archiveHandlers.end(); ++h)
         m_archiveExtensions.append((*h)->getExtensions() + " ");
 
     setUpperCase(m_archiveExtensions);
@@ -927,7 +930,7 @@ bool FileManager::copyFile(const std::string& from, const std::string& to, bool 
 
 bool FileManager::writeFile(const std::string& name, const void* buffer, unsigned int size,
                             bool append)
-/* RECON: unverified 33:37881 */ {
+{
     std::string wp;
     getWritePath(name, wp);
     loadStat->incLoadCounter(1);
@@ -1210,5 +1213,5 @@ void FileManager::setModPaths(std::vector<std::string> paths)
 }  
 }  
 }  
-/* RECON: missing 33:39738 dice::hfe::Hash */
+/* RECON: missing 33:39738 dice::hfe::Hash::exists */
 /* RECON: missing 33:64592 dice::hfe::io::IFileSystem::init */

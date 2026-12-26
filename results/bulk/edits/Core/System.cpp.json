@@ -19,6 +19,50 @@
     {
       "new": "    timespec* remaining = 0;\n    timespec requestedTime;\n    requestedTime.tv_sec  = milliSeconds / 1000;               \n    requestedTime.tv_nsec = (milliSeconds % 1000) * 1000000;\n    nanosleep(&requestedTime, remaining);\n",
       "old": "    timespec requestedTime;\n    requestedTime.tv_sec  = milliSeconds / 1000;               \n    requestedTime.tv_nsec = (milliSeconds % 1000) * 1000000;\n    nanosleep(&requestedTime, 0);\n"
+    },
+    {
+      "new": "static int stub_14(int*) /* RECON: stub 33:31870 */ { int a[40]; stub_14(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_14(a); } return x+y+z; }  \nvoid System::sleep(int milliSeconds)\n",
+      "old": " \nvoid System::sleep(int milliSeconds)\n"
+    },
+    {
+      "new": "void System::increaseFpuErrorCount() { ++m_fpuErrorCount; }\n\n \nint  System::getFpuErrorCount()      { return m_fpuErrorCount; }\n \n \nvoid System::resetFpuErrorCount()    { m_fpuErrorCount = 0; }\n \n \nvoid System::storeAndTurnOffFPUExceptions() {}\n\n \n \nvoid System::restoreFPUExceptions()         {}\nvoid System::addRef()\n{\n    ++m_refCount;\n}\n",
+      "old": "float System::getSimulationRatio()\n{\n    return getSimulationRate() / 100.0f;\n}\n\n \nvoid System::increaseFpuErrorCount() { ++m_fpuErrorCount; }\n \n \nint  System::getFpuErrorCount()      { return m_fpuErrorCount; }\n \n \nvoid System::resetFpuErrorCount()    { m_fpuErrorCount = 0; }\n\n \n \nvoid System::storeAndTurnOffFPUExceptions() {}\nvoid System::restoreFPUExceptions()         {}\n"
+    },
+    {
+      "new": "int System::getRef()\n{\n    return m_refCount;\n}\n\n\nint System::release()\n{\n    int refs = m_refCount; --refs; m_refCount = refs;\n    if (refs == 0)\n        delete this;\n    return refs;\n}\n\n \nvoid* System::queryInterface(unsigned int iid) const\n{\n    return iid == IID_IBase ? (void*)const_cast<System*>(this) : 0;\n",
+      "old": "void System::addRef()\n{\n    ++m_refCount;\n}\n\n\nint System::getRef()\n{\n    return m_refCount;\n}\n\n \nint System::release()\n{\n    int refs = m_refCount; --refs; m_refCount = refs;\n    if (refs == 0)\n        delete this;\n    return refs;\n"
+    },
+    {
+      "new": "float System::getSimulationRatio()\n{\n    return getSimulationRate() / 100.0f;\n}\n\n \nvoid System::setUseSeh(bool useSeh)\n",
+      "old": "void* System::queryInterface(unsigned int iid) const\n{\n    return iid == IID_IBase ? (void*)const_cast<System*>(this) : 0;\n}\n\n \nvoid System::setUseSeh(bool useSeh)\n"
+    },
+    {
+      "new": "double getWorldTime()\n{\n     \n     \n    return mWorldTime;\n}\ndouble getFrameTime() { return mFrameTime; }\n\nvoid advanceTime(double time)\n{\n    if (time < 0.0)\n        return;\n    mFrameTime = time;\n    mWorldTime += time;\n",
+      "old": "double getFrameTime() { return mFrameTime; }\nvoid advanceTime(double time)\n{\n    if (time < 0.0)\n        return;\n    mFrameTime = time;\n    mWorldTime += time;\n}\n\ndouble getWorldTime()\n{\n     \n     \n    return mWorldTime;\n"
+    },
+    {
+      "new": "void resetWorldTime(double time)\n{\n    mWorldTime = time;\n",
+      "old": "double getTickTime()\n{\n    return mTickTime;\n"
+    },
+    {
+      "new": "double getTickTime()\n{\n    return mTickTime;\n}\n\n \n \n \n",
+      "old": "void resetWorldTime(double time)\n{\n    mWorldTime = time;\n}\n\n \n \n \n"
+    },
+    {
+      "new": "    unsigned long long acc =\n        g_simTimeFraction + timeDelta * m_simulationRate;    \n",
+      "old": "    unsigned long long acc =\n        g_simTimeFraction + m_simulationRate * timeDelta;    \n"
+    },
+    {
+      "new": "    unsigned long long acc =\n        g_simTimeFraction + deltaTicks * m_simulationRate;   \n",
+      "old": "    unsigned long long acc =\n        g_simTimeFraction + m_simulationRate * deltaTicks;   \n"
+    },
+    {
+      "new": "void incTickCount(unsigned int count)\n{\n    mTickCount += count;\n    const double ticks = static_cast<double>(mTickCount);\n    resetWorldTime(getTickTime() * ticks);\n}\n",
+      "old": "void incTickCount(unsigned int count)\n{\n    mTickCount += count;\n    resetWorldTime(getTickTime() * static_cast<double>(mTickCount));\n}\n"
+    },
+    {
+      "new": "void resetTickCount(unsigned int count)\n{\n    mTickCount = count;\n    const double ticks = static_cast<double>(mTickCount);\n    resetWorldTime(getTickTime() * ticks);\n}\n",
+      "old": "void resetTickCount(unsigned int count)\n{\n    mTickCount = count;\n#if DEDICATED && !defined(_MSC_VER)\n    resetWorldTime(event_arithmetic::tickTime(count, getTickTime()));\n#else\n    resetWorldTime(getTickTime() * static_cast<double>(count));\n#endif\n}\n"
     }
   ],
   "version": 1

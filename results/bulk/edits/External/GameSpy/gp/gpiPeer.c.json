@@ -1,0 +1,17 @@
+{
+  "edits": [
+    {
+      "new": "GPIPeer * gpiGetConnectedPeer(const GPConnection * connection,",
+      "old": "GPIPeer * gpiGetPeerByProfile(const GPConnection * connection,"
+    },
+    {
+      "new": "\tassert(peer != NULL);\n\n\t// Check if this is the first peer.\n",
+      "old": "\tGS_ASSERT(peer != NULL);\n\tif (peer == NULL)\n\t\treturn;\n\n\tGS_ASSERT(iconnection->peerList);\n\tif (iconnection->peerList == NULL)\n\t\treturn;\n\t// Check if this is the first peer.\n"
+    },
+    {
+      "new": "\ticonnection->peerList = peer;\n\n\treturn peer;\n",
+      "old": "\ticonnection->peerList = peer;\n\tpeer->peerOpQueue.first = NULL;\n\tpeer->peerOpQueue.last = NULL;\n\tpeer->peerOpQueue.opList = NULL;\n\treturn peer;\n"
+    }
+  ],
+  "version": 1
+}

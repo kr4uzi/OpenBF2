@@ -15,6 +15,14 @@
     {
       "new": "} } }\nstatic int stub_end(int*) /* RECON: stub 33:4549 */ { int a[40]; a[0] = 0; a[1] = 0; stub_end(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_end(a); } return x+y+z; }\n",
       "old": "} } }\n"
+    },
+    {
+      "new": "#include <iostream>\n#include \"LocalConsole.h\"\n",
+      "old": " \n#include \"LocalConsole.h\"\n"
+    },
+    {
+      "new": "Console::ResultType LocalConsole::executeLine(const std::string& line)\n{\n    std::string result;\n    return static_cast<ResultType>(m_parser.handleCommand(line, result, static_cast<AccessType>(2)));\n}\n",
+      "old": "Console::ResultType LocalConsole::executeLine(const std::string& line)\n{\n    Parser* parser = &m_parser;\n    std::string result;\n    return static_cast<ResultType>(parser->handleCommand(line, result, static_cast<AccessType>(2)));\n}\n"
     }
   ],
   "version": 1

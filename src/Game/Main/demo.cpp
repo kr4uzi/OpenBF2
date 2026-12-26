@@ -18,11 +18,49 @@
 #include "../../IO/File/FileManager.h"       
 #include "../../Core/IProfilerClient.h"      
 #include <sstream>                           
+#include <iostream>
 #include <list>
 #include <string>
 
 namespace {
     float* g_demo_useSlomoCam = dice::hfe::Vars::getFloat("demo-slomo-cam", 0);
+    bool g_enableTimeDemoStats = false;
+
+    struct DemoMovieDevice
+    {
+        virtual void slot00() = 0;
+        virtual void slot01() = 0;
+        virtual void slot02() = 0;
+        virtual void slot03() = 0;
+        virtual void slot04() = 0;
+        virtual void slot05() = 0;
+        virtual void slot06() = 0;
+        virtual void slot07() = 0;
+        virtual void slot08() = 0;
+        virtual void slot09() = 0;
+        virtual void slot10() = 0;
+        virtual void slot11() = 0;
+        virtual void slot12() = 0;
+        virtual void slot13() = 0;
+        virtual void slot14() = 0;
+        virtual void slot15() = 0;
+        virtual void slot16() = 0;
+        virtual void slot17() = 0;
+        virtual void slot18() = 0;
+        virtual void slot19() = 0;
+        virtual void slot20() = 0;
+        virtual void slot21() = 0;
+        virtual void slot22() = 0;
+        virtual void slot23() = 0;
+        virtual void slot24() = 0;
+        virtual void endMovie() = 0;
+    };
+
+    struct DemoRenderView
+    {
+        char             unknown[0x10];
+        DemoMovieDevice* movieDevice;
+    };
 }
 
 namespace dice {
@@ -56,9 +94,6 @@ struct TimeDemoStats
  
  
  
-static bool g_hudFrameSeen = false;                                      
-
-
 Demo::Demo()
 {
     tickCalculator = 0;
@@ -142,9 +177,9 @@ void Demo::recordDemo(IGame* game_, const std::string& name, BF2Console* console
     game_->recordDemo(demoRecorder);                         
      
 }
-
+static int stub_5(int*) /* RECON: stub 33:32847 */ { int a[40]; a[0] = 0; stub_5(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_5(a); } return x+y+z; }
 void Demo::stop(IGame* game_)
-/* RECON: different 33:39351 */ {
+{
     if (!demoRecorder)
         return;
     if (!isPlayback)                                         
@@ -187,16 +222,22 @@ void Demo::beginMainLoop(BF2Render* render, BF2Console* console)
         profilerClient->pauseVTune(false);                   
 }
 
+inline const DemoConfig& configOf(const DemoRecorder* recorder)
+/* RECON: unverified */ {
+    return recorder->demoConfig;
+}
+
 bool Demo::endMainLoop(BF2Render* render, bool quit)         
-/* RECON: different 33:35239 */ {
+{
     if (!demoRecorder)
         return false;
     if (timeDemoStats)
     {
-        int stopFrame = demoRecorder->demoConfig.vtuneFrame;
+        const DemoConfig& config = demoRecorder->demoConfig;
+        int stopFrame = config.vtuneFrame;
         if (stopFrame >= 0 && timeDemoStats->frameCount == stopFrame)    
         {
-            if (demoRecorder->demoConfig.vtuneRendering)     
+            if (config.vtuneRendering)
                 demoRecorder->byte84 = false;                
             else
                 profilerClient->pauseVTune(false);           
@@ -215,16 +256,20 @@ bool Demo::endMainLoop(BF2Render* render, bool quit)
                 timeDemoStats->longestTime  = ft;
                 timeDemoStats->longestFrame = timeDemoStats->frameCount;
             }
-            timeDemoStats->frameTimes.insert(timeDemoStats->frameTimes.end(), ft);
+            timeDemoStats->frameTimes.push_back(ft);
         }
-        if (g_hudFrameSeen)                                  
+        if (g_enableTimeDemoStats)
             ++timeDemoStats->frameCount;
     }
     if (demoRecorder->quit())                                
     {
-         
-         
-        (void)render;
+        DemoRenderView* view = reinterpret_cast<DemoRenderView*>(render);
+        if (view)
+        {
+            DemoMovieDevice* device = view->movieDevice;
+            if (device)
+                device->endMovie();
+        }
         quit = true;
     }
     if (quit)
@@ -235,18 +280,18 @@ bool Demo::endMainLoop(BF2Render* render, bool quit)
                                                              
             double avg = timeDemoStats->totalTime / timeDemoStats->frameCount;   
 
-            std::ostringstream report;                       
+            std::stringstream report;
                                                              
             report << std::endl;                             
             report << "------------------------------------------------------------------------------" << std::endl;
             report << "T I M E D E M O - R E P O R T" << std::endl;          
             report << "------------------------------------------------------------------------------" << std::endl;
-            report << "Demo: "   << demoRecorder->demoConfig.demoFile   << std::endl;
-            report << "Camera: " << demoRecorder->demoConfig.cameraFile << std::endl;
-            report << "Target Frame Rate: " << demoRecorder->demoConfig.renderFps << std::endl;
-            report << "Resolution: " << demoRecorder->demoConfig.renderWidth
-                   << "x"            << demoRecorder->demoConfig.renderHeight << std::endl;
-            report << "Field of View: " << demoRecorder->demoConfig.renderFieldOfView << std::endl;  
+            report << "Demo: "   << configOf(demoRecorder).demoFile   << std::endl;
+            report << "Camera: " << configOf(demoRecorder).cameraFile << std::endl;
+            report << "Target Frame Rate: " << configOf(demoRecorder).renderFps << std::endl;
+            report << "Resolution: " << configOf(demoRecorder).renderWidth
+                   << "x"            << configOf(demoRecorder).renderHeight << std::endl;
+            report << "Field of View: " << configOf(demoRecorder).renderFieldOfView << std::endl;
             report << "-" << std::endl;
             report << "Total Frame Time: " << timeDemoStats->totalTime << " seconds" << std::endl;
             report << "Number of Frames: " << timeDemoStats->frameCount << std::endl;
@@ -258,29 +303,27 @@ bool Demo::endMainLoop(BF2Render* render, bool quit)
                    << " (frame #" << timeDemoStats->longestFrame << ")" << std::endl;
             report << "------------------------------------------------------------------------------" << std::endl;
 
-            if (io::IStream* f = openFileForWriting("timedemo_report.txt"))
+            io::IStream* f = openFileForWriting("timedemo_report.txt");
+            if (f)
             {
-                std::string s = report.str();
-                f->write(s.c_str(), (unsigned int)s.length());  
+                f->write(report.str().c_str(), report.str().length());
                 f->release();                                   
             }
-            if (io::IStream* f = openFileForWriting("timedemo_frametimes.csv"))
+            f = openFileForWriting("timedemo_frametimes.csv");
+            if (f)
             {
-                {
-                    std::ostringstream head;
-                    head << "frameId;frameTime;frameRate;" << std::endl;     
-                    std::string s = head.str();
-                    f->write(s.c_str(), (unsigned int)s.length());
-                }
+                std::list<double>::const_iterator it = timeDemoStats->frameTimes.begin();
                 int frameId = 0;
-                for (std::list<double>::iterator it = timeDemoStats->frameTimes.begin();
-                     it != timeDemoStats->frameTimes.end(); ++it)
+                std::stringstream head;
+                head << "frameId;frameTime;frameRate;";
+                head << std::endl;
+                f->write(head.str().c_str(), head.str().length());
+                for (; it != timeDemoStats->frameTimes.end(); ++it)
                 {
-                    std::ostringstream line;                 
+                    std::stringstream line;
                     line << frameId++ << ";" << *it << ";" << 1.0 / *it;
                     line << std::endl;
-                    std::string s = line.str();
-                    f->write(s.c_str(), (unsigned int)s.length());
+                    f->write(line.str().c_str(), line.str().length());
                 }
                 f->release();
             }
@@ -307,7 +350,7 @@ void Demo::visualUpdate(float a, float b, float c, int useSlomo)
 
 void Demo::updateTicks(float* timeStep, int* tickCount, int* playbackTicks, float* playbackStep,
                        const TickCalculator* engineCalc)
-/* RECON: unverified 33:57624 */ {
+{
     if (!demoRecorder)
         return;
     bool renderingSound = demoRecorder->isRenderingSound();  
@@ -349,7 +392,9 @@ void Demo::handlePlayerInput(int simulationRate)
 
 bool Demo::allowRendering() const
 /* RECON: different 33:41143 */ {
-    return !demoRecorder || !demoRecorder->isRenderingSound();
+    if (!demoRecorder)
+        return true;
+    return !demoRecorder->isRenderingSound();
 }
 
 bool Demo::allowLockFps() const
@@ -360,7 +405,7 @@ bool Demo::allowLockFps() const
 }
 
 double Demo::overridePreferredFrameTime(double preferred)    
-/* RECON: unverified 33:31756 */ {
+{
     if (!demoRecorder || !demoRecorder->isRenderingSound())
         return preferred;                                    
     game->setSimulationRate(100);                            
@@ -368,7 +413,7 @@ double Demo::overridePreferredFrameTime(double preferred)
 }
 
 bool Demo::overrideAdvanceTime()
-/* RECON: unverified 33:30530 */ {
+{
     if (!demoRecorder)
         return false;
     if (demoRecorder->isRenderingToFile()
@@ -401,7 +446,7 @@ void Demo::killDemoRecorder()
 }
 
 io::IStream* Demo::openFileForWriting(const char* name)
-/* RECON: unverified 33:19987 */ {
+{
      
      
     return io::fileManager->open(std::string(name),
@@ -412,7 +457,7 @@ io::IStream* Demo::openFileForWriting(const char* name)
 void Demo::handleEvent(EventCategory category, unsigned int id, EventNode*, void*)
 /* RECON: different 33:43788 */ {
     if (category == (EventCategory)2 && id == 8)             
-        g_hudFrameSeen = true;                               
+        g_enableTimeDemoStats = true;
 }
 
  

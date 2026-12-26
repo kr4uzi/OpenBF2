@@ -39,6 +39,58 @@
     {
       "new": "        m_lightSource = light;                                                        \n    if (IWindAffector* windAffector = static_cast<IWindAffector*>(m_windAffector))\n        windAffector->setIsActive(false);\n    findDriveWheels(&m_driveWheel, 0, this);\n}\n",
       "old": "        m_lightSource = light;                                                        \n    if (m_windAffector)\n        windAffectorSetActive(m_windAffector, false);\n    findDriveWheels(&m_driveWheel, 0, this);\n}\n"
+    },
+    {
+      "new": "static int stub_3(int*) /* RECON: stub 33:34837 */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; a[3] = 0; a[4] = 0; a[5] = 0; a[6] = 0; a[7] = 0; stub_3(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_3(a); } return x+y+z; }  \nEngineBase::~EngineBase()\n",
+      "old": " \nEngineBase::~EngineBase()\n"
+    },
+    {
+      "new": "void EngineBase::disableCachedObject()\n{\n    RotationalBundle::disableCachedObject();\n    reset();                                                                          \n    if (m_wrecked)\n        std::abort();\n}\n\n \nvoid EngineBase::enableCachedObject()\n{\n    RotationalBundle::enableCachedObject();\n    if (m_windAffector)\n        windAffectorSetActive(m_windAffector, false);\n    findDriveWheels(&m_driveWheel, 0, this);\n}\n\nvoid EngineBase::reset()\n{\n    m_float1F4 = -1.0f;                                                               \n    m_heat = 0.0f; m_accumulatedInput = 0.0f; m_soundRpm = 0.0f; m_float1D4 = 0.0f;\n    m_input = 0.0f; m_float1C8 = 0.0f; m_float1CC = 0.0f; m_float1D0 = 0.0f;\n    m_gear = 1;\n    m_soundInput = 0.0f;\n    m_currentAngle = 0.0f;\n    m_dword1EC = 0;\n    m_dword204 = 0;\n    m_dword1E0 = 0;\n    m_dword1F0 = 0;\n    m_lightSource = 0;\n    m_engineRunning = false;\n    m_wrecked = false;\n    m_byte1DC = false;\n    m_byte208 = false;\n    m_engineSound->setIsRunning(false, true, false);\n    updateEngineSound();\n    m_rotatesContinuously = true;                                                     \n    updateFlags(0u, 0x800u);                                                          \n    if (m_windAffector)\n        windAffectorSetActive(m_windAffector, false);                                 \n}\n\n \n \n \n \nvoid EngineBase::initSound()\n{\n    IObject* root = m_template->m_engineSound.m_byte01 ? getRootParent(this) : this;\n    m_engineSound.reset(new EngineSound(m_template, this, root, &m_template->m_engineSound, &m_soundRpm));\n}\n\n \nvoid EngineBase::initNetworkableComp()\n{\n    if (m_template && m_template->getNetworkableInfo().compare(\"\") != 0)\n        setNetworkableComp(this, CID_EngineNetworkable);                              \n}\n\nvoid EngineBase::initSoundTemplates(EngineTemplate* objectTemplate)\n{\n    EngineSound::initTemplates(objectTemplate);\n",
+      "old": "void EngineBase::initSound()\n{\n    IObject* root = m_template->m_engineSound.m_byte01 ? getRootParent(this) : this;\n    m_engineSound.reset(new EngineSound(m_template, this, root, &m_template->m_engineSound, &m_soundRpm));\n}\n\n \nvoid EngineBase::initSoundTemplates(EngineTemplate* objectTemplate)\n{\n    EngineSound::initTemplates(objectTemplate);\n}\n\nvoid EngineBase::initNetworkableComp()\n{\n    if (m_template && m_template->getNetworkableInfo().compare(\"\") != 0)\n        setNetworkableComp(this, CID_EngineNetworkable);                              \n}\n\n \n \n \n \nvoid EngineBase::reset()\n{\n    m_float1F4 = -1.0f;                                                               \n    m_heat = 0.0f; m_accumulatedInput = 0.0f; m_soundRpm = 0.0f; m_float1D4 = 0.0f;\n    m_input = 0.0f; m_float1C8 = 0.0f; m_float1CC = 0.0f; m_float1D0 = 0.0f;\n    m_gear = 1;\n    m_soundInput = 0.0f;\n    m_currentAngle = 0.0f;\n    m_dword1EC = 0;\n    m_dword204 = 0;\n    m_dword1E0 = 0;\n    m_dword1F0 = 0;\n    m_lightSource = 0;\n    m_engineRunning = false;\n    m_wrecked = false;\n    m_byte1DC = false;\n    m_byte208 = false;\n    m_engineSound->setIsRunning(false, true, false);\n    updateEngineSound();\n    m_rotatesContinuously = true;                                                     \n    updateFlags(0u, 0x800u);                                                          \n    if (m_windAffector)\n        windAffectorSetActive(m_windAffector, false);                                 \n}\n\n \nvoid EngineBase::disableCachedObject()\n{\n    RotationalBundle::disableCachedObject();\n    reset();                                                                          \n    if (m_wrecked)\n        std::abort();\n}\n\nvoid EngineBase::enableCachedObject()\n{\n    RotationalBundle::enableCachedObject();\n    if (m_windAffector)\n        windAffectorSetActive(m_windAffector, false);\n    findDriveWheels(&m_driveWheel, 0, this);\n"
+    },
+    {
+      "new": "int   EngineBase::getEngineType()              { return m_template->getEngineType(); }        \nfloat EngineBase::getGearRatio(int gear) const\n{\n    const float ratios[6] = { 0.0f, 4.0f, 2.0f, 1.5f, 1.25f, 1.0f };\n    int i = 1;\n    if (gear > 0)\n        i = gear >= 6 ? 5 : gear;\n    return ratios[i];\n}\nint   EngineBase::getGearChange() const        { return 0; }\nvoid  EngineBase::setGearChange(int)           {}\nfloat EngineBase::getCurrentTorque() const { return (m_template->m_torque); }\n",
+      "old": "float EngineBase::getCurrentTorque() const { return (m_template->m_torque); }\nint   EngineBase::getEngineType()              { return m_template->getEngineType(); }        \nfloat EngineBase::getGearRatio(int gear) const\n{\n    const float ratios[6] = { 0.0f, 4.0f, 2.0f, 1.5f, 1.25f, 1.0f };\n    int i = 1;\n    if (gear > 0)\n        i = gear >= 6 ? 5 : gear;\n    return ratios[i];\n}\nint   EngineBase::getGearChange() const        { return 0; }\nvoid  EngineBase::setGearChange(int)           {}\n"
+    },
+    {
+      "new": "#include <cmath>\n#include <cstdlib>\n#include <string>\n#include <iostream>\n",
+      "old": "#include <cmath>\n#include <cstdlib>\n#include <string>\n"
+    },
+    {
+      "new": "#include \"../ObjectLayoutAccess.h\"                           \n\nnamespace {\n    int*   const g_square             = dice::hfe::Vars::getInt(\"tank-square\", 1);\n    float* const g_oldTurnMod         = dice::hfe::Vars::getFloat(\"old-turn-mod\", 1.5f);\n    float* const g_oldTurnLinit       = dice::hfe::Vars::getFloat(\"old-turn-limit\", 1.0f);\n    float* const g_flyingHeight       = dice::hfe::Vars::getFloat(\"flying_height\", 110.0f);\n    float* const g_engineRunningTimer = dice::hfe::Vars::getFloat(\"EngineRunningTimer\", 5.0f);\n}\n\nnamespace dice {\n",
+      "old": "#include \"../ObjectLayoutAccess.h\"                           \n\nnamespace dice {\n"
+    },
+    {
+      "new": "",
+      "old": "     \n     \n    float* const g_oldTurnMod         = hfe::Vars::getFloat(\"old-turn-mod\", 1.5f);        \n    float* const g_oldTurnLimit       = hfe::Vars::getFloat(\"old-turn-limit\", 1.0f);      \n    float* const g_engineRunningTimer = hfe::Vars::getFloat(\"EngineRunningTimer\", 5.0f);  \n\n"
+    },
+    {
+      "new": "    const float limit=(*g_oldTurnLinit);\n",
+      "old": "    const float limit=(*g_oldTurnLimit);\n"
+    },
+    {
+      "new": "    if (rpm < -(*g_oldTurnLinit)) rpm = -(*g_oldTurnLinit);\n    if (rpm > (*g_oldTurnLinit)) return (*g_oldTurnLinit);\n",
+      "old": "    if (rpm < -(*g_oldTurnLimit)) rpm = -(*g_oldTurnLimit);\n    if (rpm > (*g_oldTurnLimit)) return (*g_oldTurnLimit);\n"
+    },
+    {
+      "new": "    const EngineSoundTemplate* soundTemplate = &m_template->m_engineSound;\n    IObject* root = soundTemplate->m_byte01 ? getRootParent(this) : this;\n    std::auto_ptr<EngineSound> sound(new EngineSound(m_template, this, root, &m_template->m_engineSound, &m_soundRpm));\n    m_engineSound = sound;\n",
+      "old": "    IObject* root = m_template->m_engineSound.m_byte01 ? getRootParent(this) : this;\n    m_engineSound.reset(new EngineSound(m_template, this, root, &m_template->m_engineSound, &m_soundRpm));\n"
+    },
+    {
+      "new": "    static const float degToRad = 0.017453292f;\n    const int type = m_template->getEngineType();\n    float value;\n    if (type & 0x20) {\n        const float angle = m_currentAngle;\n        value = angle / (m_template->getMaxAngleOfAttack() * degToRad);\n    } else value = m_input;\n    if (value < -1.0f) value = -1.0f;\n    else if (value > 1.0f) value = 1.0f;\n    return std::fabs(value);\n",
+      "old": "    using namespace engine_arithmetic;\n    const int type=m_template->getEngineType();\n    float value;\n    if (type&0x20) {\n        const float angle=m_currentAngle;\n        value=(((angle))/((((m_template->getMaxAngleOfAttack()))*((0.017453292f)))));\n    } else value=(m_input);\n    if (((value)<((-1)))) value=(-1);\n    else if (((value)>((1)))) value=(1);\n    return std::fabs(((float)(value)));\n"
+    },
+    {
+      "new": "    inline float clampValue(float value, float low, float high)\n    {\n        return value < low ? low : (value > high ? high : value);\n    }\n\n    inline void windAffectorSetActive(IObjectComponent* windAffector, bool active)\n",
+      "old": "     \n    inline void windAffectorSetActive(IObjectComponent* windAffector, bool active)\n"
+    },
+    {
+      "new": "    m_engineSound = std::auto_ptr<EngineSound>(\n        new EngineSound(m_template, this, root, &m_template->m_engineSound, &m_soundRpm));\n",
+      "old": "    std::auto_ptr<EngineSound> sound(new EngineSound(m_template, this, root, &m_template->m_engineSound, &m_soundRpm));\n    m_engineSound = sound;\n"
+    },
+    {
+      "new": "    if (m_template->getEngineType() & 0x20)\n        rpm = clampValue(m_currentAngle + m_currentAngle, -0.5f, 0.5f) + 0.5f;\n    else\n        rpm = clampValue(m_input, -1.0f, 1.0f);\n    m_soundRpm = rpm;                                                                 \n    float rotational;\n    if (m_engineRunning)\n    {\n        const bool engineOn = m_rotationInput.z != 0.0f;\n        const int material = getWheelMaterials(m_driveWheel, 0);\n        m_engineSound->update(engineOn, m_soundInput, material);\n        rotational = m_soundRpm;\n    }\n    else\n    {\n        rotational = 0.0f;\n    }\n    RotationalBundle::updateRotationalSound(false, rotational);\n",
+      "old": "    if (m_template->getEngineType() & 0x20)\n    {\n#if DEDICATED && !defined(_MSC_VER)\n         \n        using namespace engine_arithmetic;\n        float a=(((m_currentAngle))+((m_currentAngle)));\n        if (((a)<((-0.5f)))) a=(-0.5f);\n        else if (((a)>((0.5f)))) a=(0.5f);\n        rpm=((float)(((a)+((0.5f)))));\n#else\n        float a = m_currentAngle + m_currentAngle;\n        if (a < -0.5f) a = -0.5f; else if (a > 0.5f) a = 0.5f;\n        rpm = a + 0.5f;\n#endif\n    }\n    else\n    {\n        rpm = m_input;\n        if (rpm < -1.0f) rpm = -1.0f; else if (rpm > 1.0f) rpm = 1.0f;\n    }\n    m_soundRpm = rpm;                                                                 \n    float rotational = 0.0f;\n    if (m_engineRunning)\n    {\n        const int material = getWheelMaterials(m_driveWheel, 0);\n        m_engineSound->update(m_rotationInput.z != 0.0f, m_soundInput, material);            \n        rotational = m_soundRpm;\n    }\n    RotationalBundle::updateRotationalSound(false, rotational);\n"
     }
   ],
   "version": 1

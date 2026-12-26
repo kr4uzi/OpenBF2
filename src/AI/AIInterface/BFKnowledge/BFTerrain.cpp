@@ -40,7 +40,7 @@ inline float clampValue(float value, float low, float high)
 
  
 BFTerrain::BFTerrain()
-/* RECON: unverified 33:15767 33:39099 */ {
+{
     m_heightmapCluster = classManager->getSingleton(std::string("HeightmapCluster"));
 
     m_worldSizeX = static_cast<world::IHeightmapCluster*>(m_heightmapCluster)->getHeightmapSize();
@@ -78,7 +78,7 @@ IAITerrain::IAITerrain()
 
  
 IAITerrain::~IAITerrain()
-/* RECON: unverified 33:19660 33:34372 33:57520 */ {
+{
     if (CommonSingletonServer::m_iaiTerrain == this)
     {
          
@@ -237,7 +237,7 @@ int BFTerrain::getWorldMaxZ() const
 }
 
 bool BFTerrain::isInsideCombatArea(IAIPlayer* player) const
-/* RECON: unverified 33:13677 */ {
+{
     return CombatAreaManager::getInstance()->isPlayerInside(player->getPlayer());
 }
 

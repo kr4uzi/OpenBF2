@@ -139,9 +139,9 @@ const std::string& ValueHolderManager::findName(ValueHolder* holder)
 
 
  
-
+static int stub_10(int*) /* RECON: stub 33:33644 */ { int a[40]; stub_10(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_10(a); } return x+y+z; }
 std::string ValueHolderManager::listValueHolders() const
-/* RECON: different 33:42083 */ {
+{
     std::stringstream output;
     for (__typeof__(m_valueHolders.begin()) it = m_valueHolders.begin(); it != m_valueHolders.end(); ++it)
         output << it->first << "\n";
@@ -171,4 +171,3 @@ void ValueHolder::makeScript(hfe::io::IStream* stream)
 
 }  
 }  
-static int stub_end(int*) /* RECON: stub 33:3292 */ { int a[40]; a[0] = 0; a[1] = 0; stub_end(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_end(a); } return x+y+z; }

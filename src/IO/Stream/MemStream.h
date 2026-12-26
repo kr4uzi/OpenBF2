@@ -33,20 +33,20 @@ class DummySyncResult : public IAsyncResult
 public:
     explicit DummySyncResult(const T& value) : m_refCount(1), m_value(value) /* RECON: unverified */ {}
 
-    virtual void addRef()  /* RECON: different 33:36846 */ { ++m_refCount; }
+    virtual void addRef()  { ++m_refCount; }
     virtual int  getRef()  { return m_refCount; }
     virtual int  release()
     {
-        const int remaining = --m_refCount;
+        int remaining = m_refCount; --remaining; m_refCount = remaining;
         if (remaining == 0)
             delete this;
         return remaining;
     }
     virtual void* queryInterface(unsigned int iid) const
-    /* RECON: different 33:26095 */ {
-        if (iid == IID_IBase || iid == IID_IAsyncResult)
+    {
+        if (iid == IID_IBase)
             return const_cast<DummySyncResult*>(this);
-        return 0;
+        return (iid == IID_IAsyncResult) ? const_cast<DummySyncResult*>(this) : 0;
     }
 
     virtual bool isCompleted() { return true; }
@@ -55,7 +55,7 @@ public:
     T getValue() const /* RECON: unverified */ { return m_value; }       
 
 private:
-    int m_refCount;
+    volatile int m_refCount;
     T   m_value;
 };
 

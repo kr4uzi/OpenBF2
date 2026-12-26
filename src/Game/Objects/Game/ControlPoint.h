@@ -45,6 +45,14 @@ public:
     virtual void  initNetworkableComp();
 
      
+    virtual unsigned int getAreaValueTeam1();
+    virtual unsigned int getAreaValueTeam2();
+    virtual bool  getSupplyGroupsNeeded(int team, std::vector<SupplyGroup>& out);
+    virtual bool  getAllowCaptureByTeam(int);
+    virtual void  setAllowCaptureByTeam(int, bool);
+    virtual bool  getShowOnMinimap();
+
+     
     virtual void  setTeam(unsigned int);              
                                                       
                                                       
@@ -59,38 +67,24 @@ public:
     virtual float getTakeOverChangePerSecond() const; 
     virtual float getTimeUntilTakeOver();             
                                                       
-    virtual float getTakeOverCounter();               
-    virtual void  setCapturingState(int);             
-    virtual int   getCapturingState() const;          
     virtual void  setPlayer(int);                     
     virtual int   getPlayer();                        
 
      
     void          addFlags();
     void          removeFlags();
-    void          refreshFlags();
+    virtual void  refreshFlags();
     virtual void  setFlag(int, bool);
-    int           getFlag() const;
+    virtual int   getFlag() const;
+    virtual void  setCapturingState(int);
+    virtual int   getCapturingState() const;
+    virtual float getTakeOverCounter();
                                                       
                                                       
-    virtual void  updateFlagPosition();
+    void          updateFlagPosition();
 
      
-    virtual unsigned int getAreaValueTeam1();         
-                                                      
-    virtual unsigned int getAreaValueTeam2();         
-    virtual int   getControlerId();                   
-                                                      
-                                                      
-    virtual bool  getSupplyGroupsNeeded(int team, std::vector<SupplyGroup>& out);
-                                                      
-                                                      
-                                                      
-                                                      
-                                                      
-    virtual bool  getAllowCaptureByTeam(int);         
-    virtual void  setAllowCaptureByTeam(int, bool);   
-    virtual bool  getShowOnMinimap();                 
+    int           getControlerId();                   
     std::string   getName();                          
                                                       
 

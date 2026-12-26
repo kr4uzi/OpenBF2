@@ -7,6 +7,10 @@
     {
       "new": "",
       "old": "protected:\n     \n     \n     \n    ~IModInfo() {}\n"
+    },
+    {
+      "new": "        std::string               spStartupMap;   \n    };\n\n    ~IModInfo() {}\n\n     \n",
+      "old": "        std::string               spStartupMap;   \n    };\n\n     \n"
     }
   ],
   "version": 1

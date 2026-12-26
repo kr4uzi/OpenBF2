@@ -3,6 +3,14 @@
     {
       "new": "      volatile int m_refCount;                      \n",
       "old": "      int m_refCount;                      \n"
+    },
+    {
+      "new": "    erase(std::_Rb_tree_iterator<std::pair<std::basic_string<char, std::char_traits<char>, std::allocator<char> > const, std::vector<dice::hfe::world::CollisionMeshTemplate*, std::allocator<dice::hfe::world::CollisionMeshTemplate*> > >, std::pair<std::basic_string<char, std::char_traits<char>, std::allocator<char> > const, std::vector<dice::hfe::world::CollisionMeshTemplate*, std::allocator<dice::hfe::world::CollisionMeshTemplate*> > >&, std::pair<std::basic_string<char, std::char_traits<char>, std::allocator<char> > const, std::vector<dice::hfe::world::CollisionMeshTemplate*, std::allocator<dice::hfe::world::CollisionMeshTemplate*> > >*>& it);\n",
+      "old": "    erase(std::map<std::string, std::vector<CollisionMeshTemplate*>, NoCaseStringCompare>::iterator it);\n"
+    },
+    {
+      "new": "    IObject* getObjectInFocus();\n",
+      "old": "    static IObject* getObjectInFocus();\n"
     }
   ],
   "version": 1

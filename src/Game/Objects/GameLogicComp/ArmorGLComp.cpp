@@ -216,20 +216,6 @@ ArmorGLComp::ArmorGLComp(ArmorGLCompTemplate* objectTemplate)
 
  
  
-ArmorGLComp::~ArmorGLComp()
-/* RECON: different 33:10665 33:49063 33:63314 */ {
-    StopAllEffects();
-    for (std::map<int, std::vector<HandledCollision*>*>::iterator it = m_handledCollisions.begin();
-         it != m_handledCollisions.end(); ++it)
-    {
-        std::vector<HandledCollision*>* list = it->second;
-        if (!list)
-            continue;
-        for (unsigned int i = 0; i < list->size(); ++i)
-            delete (*list)[i];
-        delete list;
-    }
-}
 
  
  
@@ -261,7 +247,7 @@ void ArmorGLComp::init(IObject* object)
     ResetStrategicObject();
 }
 void ArmorGLComp::destroy()
-/* RECON: unverified 33:37560 */ {
+{
     if (!IObject::useForceDestroy && (!gameLogic || gameLogic->getGameStatus() == 1))
     {
         setHitPoints(-m_template->m_wreckHitPoints);            
@@ -428,7 +414,7 @@ void ArmorGLComp::handleMessage(TemplateMessage message, IPlayer*, bool)
  
  
 void ArmorGLComp::setLastHitBoneIndex(int index, bool force)
-/* RECON: unverified 33:53442 */ {
+{
     if (force || gameLogic->isServer())
         m_lastHitBoneIndex = index;
 }
@@ -909,7 +895,7 @@ void ArmorGLComp::setUseDestroyedCollision(IObject* object, bool useDestroyed)
  
  
 void ArmorGLComp::destroyOrResetObject()
-/* RECON: unverified 33:51642 */ {
+{
     if (m_object->getTemplate()->getClassID() != CID_SoldierTemplate)
     {
         game->destroyObject(m_object);
@@ -939,6 +925,20 @@ void ArmorGLComp::StopAllEffects()
         }
         if (found)
             found->destroy(true);                                         
+    }
+}
+
+ArmorGLComp::~ArmorGLComp()
+/* RECON: different 33:49063 */ {
+    StopAllEffects();
+    std::map<int, std::vector<HandledCollision*>*>::iterator it;
+    for (it = m_handledCollisions.begin(); it != m_handledCollisions.end(); ++it)
+    {
+        std::vector<HandledCollision*>* list = it->second;
+        std::vector<HandledCollision*>::iterator vi;
+        for (vi = list->begin(); vi != list->end(); ++vi)
+            delete *vi;
+        delete list;
     }
 }
 
@@ -1004,7 +1004,7 @@ void ArmorGLComp::ResetStrategicObject()
 
  
 void ArmorGLComp::setUseDestroyedLod(bool useDestroyed, bool fromInit)
-/* RECON: different 33:55343 */ {
+{
     if (m_object->getTemplate()->getClassID() == CID_SoldierTemplate)
         return;
     IObject* root = getRootParent(m_object);

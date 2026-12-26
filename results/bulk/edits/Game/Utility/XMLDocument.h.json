@@ -1,0 +1,9 @@
+{
+  "edits": [
+    {
+      "new": "class XMLAttribute\n{\npublic:\n    XMLAttribute();\n    ~XMLAttribute();\n\n    std::string name;                        \n",
+      "old": "class XMLAttribute\n{\npublic:\n    std::string name;                        \n"
+    }
+  ],
+  "version": 1
+}

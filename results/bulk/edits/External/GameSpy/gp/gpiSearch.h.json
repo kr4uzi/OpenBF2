@@ -1,0 +1,21 @@
+{
+  "edits": [
+    {
+      "new": "\tchar uniquenick[GP_UNIQUENICK_LEN];\n\tchar email[GP_EMAIL_LEN];\n",
+      "old": "\tchar uniquenick[GP_UNIQUENICK_LEN];\n\tint namespaceIDs[GP_MAX_NAMESPACEIDS];\n\tint numNamespaces;\n\tchar email[GP_EMAIL_LEN];\n"
+    },
+    {
+      "new": "\tint icquin;\n",
+      "old": "\tint partnerID;\n\tint icquin;\n"
+    },
+    {
+      "new": "\tgsi_time searchStartTime;\n\tint *revBuddyProfileIds;\n\tint numOfRevBuddyProfiles;\n\tint namespaceIDs[GP_MAX_NAMESPACEIDS];\n\tint numNamespaces;\n\tint partnerID;\n} GPISearchData;\n",
+      "old": "\tgsi_time searchStartTime;\n\tint *revBuddyProfileIds;\n\tint numOfRevBuddyProfiles;\n} GPISearchData;\n"
+    },
+    {
+      "new": "#include \"gpi.h\"\n#include <stddef.h>\n\n//TYPES\n",
+      "old": "#include \"gpi.h\"\n\n//TYPES\n"
+    }
+  ],
+  "version": 1
+}

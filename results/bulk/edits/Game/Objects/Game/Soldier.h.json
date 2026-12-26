@@ -3,6 +3,18 @@
     {
       "new": "      volatile int    m_refCount;                   \n",
       "old": "      int    m_refCount;                   \n"
+    },
+    {
+      "new": "    void  say(ISound* sound, int priority);\n    SoldierSound* getSoldierSound() const { return m_soldierSound; }\n",
+      "old": "    void  say(ISound* sound, int priority);\n"
+    },
+    {
+      "new": "    void  findInverseKinamaticObject();\n",
+      "old": "    IObjectTemplateComponent* findInverseKinamaticObject();\n"
+    },
+    {
+      "new": "    void setOccupyingPlayerWeak(void* block);\n     \n    anim::IAnimationSystem* getAnimationSystem(int mode) const\n    {\n        return (&m_animationSystem1P)[mode * 2];\n    }\n",
+      "old": "    void setOccupyingPlayerWeak(void* block);\n"
     }
   ],
   "version": 1

@@ -1,4 +1,4 @@
-#line 1 "Scene/Object/ToolObject/ObjectTemplateAdm.h"
+/* RECON: partial */ #line 1 "Scene/Object/ToolObject/ObjectTemplateAdm.h"
  
  
  
@@ -40,6 +40,9 @@ class ObjectTemplateAdm
 public:
     struct Layer
     {
+        Layer() : hidden(false) /* RECON: unverified */ {}
+        Layer(const std::string& n) : name(n), hidden(false) /* RECON: unverified */ {}
+
         std::string name;                             
         bool        hidden;                           
     };

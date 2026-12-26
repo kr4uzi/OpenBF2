@@ -1554,9 +1554,10 @@ GPResult gpDenyBuddyRequest(
   GPConnection * connection,
   GPProfile profile
 )
-/* RECON: different 33:40860 */ {
+{
 	GPIConnection * iconnection;
 	GPIProfile * pProfile;
+	int requestCount;
 
 	// Error check.
 	///////////////
@@ -1581,8 +1582,8 @@ GPResult gpDenyBuddyRequest(
 
 	// freeclear the sig if no more requests.
 	////////////////////////////////////
-	pProfile->requestCount--;
-	if(!iconnection->infoCaching && (pProfile->requestCount <= 0))
+	requestCount = --pProfile->requestCount;
+	if(!iconnection->infoCaching && (requestCount <= 0))
 	{
 		freeclear(pProfile->authSig);
 		if(gpiCanFreeProfile(pProfile))
@@ -1949,7 +1950,7 @@ int gpIsBuddyConnectionOpen(
 	if(iconnection->simulation)
 		return 0;
 
-	aPeer = gpiGetPeerByProfile(connection, profile);
+	aPeer = gpiGetConnectedPeer(connection, profile);
 
 	if (aPeer == NULL || !gpiIsPeerConnected(aPeer))
 		return 0; // not connected
@@ -4233,7 +4234,7 @@ GPResult gpGetNumTransfers(
   GPConnection * connection,
   int * num
 )
-/* RECON: different 33:56968 */ {
+{
 	GPIConnection * iconnection;
 
 	// Error check.

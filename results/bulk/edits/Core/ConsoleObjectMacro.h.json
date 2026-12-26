@@ -7,6 +7,14 @@
     {
       "new": "#define BF2_CONSOLE_FIELD_RANGED(fnName, T, objExpr, member, minValue, maxValue, listTag) \\\n    BF2_CONSOLE_PROPERTY_FN_RANGED(fnName, T, (objExpr) != 0, (objExpr)->member, (objExpr)->member =, minValue, maxValue, listTag)\n",
       "old": "#define BF2_CONSOLE_FIELD_RANGED(fnName, T, objExpr, member, minValue, maxValue, listTag) \\\n    BF2_CONSOLE_PROPERTY_FN_RANGED(fnName, T, (objExpr) != 0, (objExpr)->member, ([&](T value) { (objExpr)->member = value; }), minValue, maxValue, listTag)\n"
+    },
+    {
+      "new": "    virtual std::string getReturnValueAsString() const                                             \\\n    {                                                                                              \\\n        if (m_hasReturnValue)                                                                      \\\n        {                                                                                          \\\n            std::ostringstream out;                                                                \\\n            out << m_returnValue;                                                                  \\\n            return out.str();                                                                      \\\n        }                                                                                          \\\n        return std::string();                                                                      \\\n    }\n",
+      "old": "    virtual std::string getReturnValueAsString() const                                             \\\n    {                                                                                              \\\n        if (!m_hasReturnValue)                                                                     \\\n            return std::string();                                                                  \\\n        std::ostringstream out;                                                                    \\\n        out << m_returnValue;                                                                      \\\n        return out.str();                                                                          \\\n    }\n"
+    },
+    {
+      "new": "        { return std::pair<std::string, std::string>(std::string(), std::string()); }              \\\n",
+      "old": "        { return std::pair<std::string, std::string>(); }                                          \\\n"
     }
   ],
   "version": 1

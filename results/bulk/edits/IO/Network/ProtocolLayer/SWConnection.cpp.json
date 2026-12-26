@@ -19,6 +19,22 @@
     {
       "new": "}  \n}  \n}  \nstatic int stub_end(int*) /* RECON: stub 33:4653 */ { int a[40]; stub_end(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_end(a); } return x+y+z; }\n",
       "old": "}  \n}  \n}  \n"
+    },
+    {
+      "new": "    if (!writeBasicHeader(stream, connectionId, 8)\n        || !writeExtendedHeader(stream, m_localPacketCounter,\n                                m_remotePacketCounter, m_delayScaleFactor))\n    {\n        return 9;\n    }\n\n    if (m_localPacketCounter != -1)\n    {\n        int haveSent = 1;\n        stream->writeBits(&haveSent, 1);\n    }\n    else\n    {\n        int nothingSentYet = 0;\n        stream->writeBits(&nothingSentYet, 1);\n    }\n\n    unsigned int echo = echoTimeStamp;\n    stream->writeBits(&echo, 32);\n\n    unsigned int server = serverTimeStamp;\n    stream->writeBits(&server, 32);\n\n    if (stream->hasError())\n    {\n        stream->clearError();\n        return 9;\n    }\n    return 0;\n}\n",
+      "old": "    if (writeBasicHeader(stream, connectionId, 8)\n        && writeExtendedHeader(stream, m_localPacketCounter, m_remotePacketCounter, m_delayScaleFactor))\n    {\n        unsigned int haveSent = (m_localPacketCounter == -1) ? 0u : 1u;\n        stream->writeBits(&haveSent, 1);\n\n        unsigned int echo = echoTimeStamp;\n        stream->writeBits(&echo, 32);\n\n        unsigned int server = serverTimeStamp;\n        stream->writeBits(&server, 32);\n\n        if (!stream->hasError())\n            return 0;\n        stream->clearError();\n    }\n    return 9;\n}\n"
+    },
+    {
+      "new": "    m_dword50 = ackSequence;\n    if (!advance)\n        return true;                                  \n\n    BF_ASSERT(advance <= 0x1F);\n\n    for (int i = advance - 1; i >= 0; --i)\n    {\n        if (((1 << i) & ackBitmask) != 0)\n        {\n            m_ackWindow.push_back(true);              \n        }\n        else\n        {\n            ++m_dword74;                              \n            m_ackWindow.push_back(false);\n        }\n        ++m_dword5C;                                  \n    }\n\n    return m_dword5C <= m_dword58;                    \n",
+      "old": "    m_dword50 = ackSequence;\n    if (!advance)\n        return true;                                  \n\n    unsigned int bit = advance;\n    do\n    {\n        --bit;                                        \n        if (((1u << bit) & ackBitmask) != 0)\n        {\n            m_ackWindow.push_back(true);              \n        }\n        else\n        {\n            ++m_dword74;                              \n            m_ackWindow.push_back(false);\n        }\n        ++m_dword5C;                                  \n    }\n    while (bit != 0);\n\n    return m_dword5C <= m_dword58;                    \n"
+    },
+    {
+      "new": "        unsigned short len = *reinterpret_cast<const unsigned short*>(\n            static_cast<const unsigned char*>(front->pvoid14) + front->currBytePositionBitStream);\n\n        if (len + front->currBytePositionBitStream > front->size)\n            len = front->size - front->currBytePositionBitStream;\n",
+      "old": "        const unsigned char* const slot =\n            static_cast<const unsigned char*>(front->pvoid14) + front->currBytePositionBitStream;\n\n#if defined(_WIN32)\n        unsigned int len = *reinterpret_cast<const unsigned short*>(slot);\n#else\n         \n        unsigned short encodedLength;\n        std::memcpy(&encodedLength, slot, sizeof(encodedLength));\n        unsigned int len = encodedLength;\n#endif\n\n         \n         \n        if (len + front->currBytePositionBitStream > front->size)\n            len = front->size - front->dword8;\n"
+    },
+    {
+      "new": "        *length = len;\n        std::memcpy(dest, static_cast<const unsigned char*>(front->pvoid14)\n                              + front->currBytePositionBitStream + 2, len);\n",
+      "old": "        *length = len;\n        std::memcpy(dest, slot + 2, len);\n"
     }
   ],
   "version": 1

@@ -11,6 +11,42 @@
     {
       "new": "    gameLogic->removeControlPoint(this);              \n\n    INametagManager* nametagManager = SingletonServer::m_iNametagManager;\n    if (nametagManager)\n        nametagManager->removeItem(2, this);\n",
       "old": "    gameLogic->removeControlPoint(this);              \n\n    if (SingletonServer::m_iNametagManager)\n        SingletonServer::m_iNametagManager->removeItem(2, this);    \n"
+    },
+    {
+      "new": "    const char* templateData = reinterpret_cast<const char*>(m_template);\n    return *reinterpret_cast<const std::string*>(templateData + 0xc);\n",
+      "old": "    return std::string(m_template->getName());                                \n"
+    },
+    {
+      "new": "            if (TriggerManager::m_instance)",
+      "old": "            if (triggerManager)"
+    },
+    {
+      "new": "                TriggerManager::m_instance->handleEvent(TriggerType_ControlPoint, this, m_template->signalTriggerId);",
+      "old": "                triggerManager->handleEvent(TriggerType_ControlPoint, this, m_template->signalTriggerId);"
+    },
+    {
+      "new": "    : Bundle(objectTemplate)\n{\n",
+      "old": "    : Bundle(objectTemplate)\n     \n    , m_capturingState(0)\n{\n"
+    },
+    {
+      "new": "    m_team = objectTemplate->startTeam;\n",
+      "old": "    m_team = objectTemplate->getStartTeam();          \n"
+    },
+    {
+      "new": "    m_allowCaptureByTeam[0] = true;                   \n    m_flagPoleHeight = 3.0f;                          \n    m_player = -1;                                    \n    m_allowCaptureByTeam[1] = true;                   \n",
+      "old": "    m_allowCaptureByTeam[0] = true;                   \n    m_allowCaptureByTeam[1] = true;                   \n    m_flagPoleHeight = 3.0f;                          \n    m_player = -1;                                    \n"
+    },
+    {
+      "new": "    else if (!m_template->unableToChangeTeam)\n",
+      "old": "    else if (!objectTemplate->getUnableToChangeTeam())    \n"
+    },
+    {
+      "new": "    if (team == m_currentFlagTeam && !raise)\n        return;\n\n    INametagManager* nametagManager = SingletonServer::m_iNametagManager;\n    if (nametagManager)\n        nametagManager->addTouchItem(this);\n",
+      "old": "    if (team == m_currentFlagTeam && !raise)\n        return;\n\n    if (SingletonServer::m_iNametagManager)\n        SingletonServer::m_iNametagManager->addTouchItem(this);\n"
+    },
+    {
+      "new": "    setTeam(static_cast<unsigned int>(m_template->startTeam));\n    if (m_team != 0)\n        m_takeOverCounter = 1.0f;\n    else\n        m_takeOverCounter = 0.0f;\n",
+      "old": "    setTeam(static_cast<unsigned int>(m_template->getStartTeam()));          \n    m_takeOverCounter = (m_team != 0) ? 1.0f : 0.0f;                         \n"
     }
   ],
   "version": 1

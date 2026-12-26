@@ -1,0 +1,13 @@
+{
+  "edits": [
+    {
+      "new": "bool PlayerActionManager::add(dice::hfe::PlayerAction& action)\n",
+      "old": "bool PlayerActionManager::add(const PlayerAction& action)\n"
+    },
+    {
+      "new": "#include <iostream>\n#include \"PlayerActionManager.h\"\n",
+      "old": " \n#include \"PlayerActionManager.h\"\n"
+    }
+  ],
+  "version": 1
+}

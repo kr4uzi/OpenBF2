@@ -57,13 +57,18 @@ void saveTrigger(Trigger* trigger, hfe::io::IStream* stream)
  
 
 void TriggerManager::makeScript(hfe::io::IStream* stream)
-/* RECON: different 33:20123 */ {
+{
     const char* header = "\nrem *** Triggers ***\n";
     stream->write(header, static_cast<unsigned int>(std::strlen(header)));
-    for (__typeof__(m_triggers.begin()) it = m_triggers.begin(); it != m_triggers.end(); ++it)
+    std::map<std::string, Trigger*, hfe::NoCaseStringCompare>::iterator it = 0;
+    for (it = m_triggers.begin(); it != m_triggers.end(); ++it)
         it->second->setAlreadySaved(false);
-    for (__typeof__(m_triggers.begin()) it = m_triggers.begin(); it != m_triggers.end(); ++it)
-        if (!it->second->m_isChild) saveTrigger(it->second, stream);
+    for (it = m_triggers.begin(); it != m_triggers.end(); ++it)
+    {
+        Trigger* trigger = it->second;
+        if (!trigger->m_isChild)
+            saveTrigger(trigger, stream);
+    }
 }
 
  
@@ -127,18 +132,18 @@ Trigger* TriggerManager::createTrigger(const std::string& type, const std::strin
  
 const std::string& TriggerManager::getName(const Trigger* trigger) const
 /* RECON: different 33:43785 */ {
-    static const std::string s_notFound("no trigger found");
+    static const std::string notFound("no trigger found");
 
     if (!trigger)
-        return s_notFound;
+        return notFound;
 
-    for (std::map<std::string, Trigger*, hfe::NoCaseStringCompare>::const_iterator it =
-             m_triggers.begin(); it != m_triggers.end(); ++it)
+    std::map<std::string, Trigger*, hfe::NoCaseStringCompare>::const_iterator it = m_triggers.begin();
+    for (it = m_triggers.begin(); it != m_triggers.end(); ++it)
     {
         if (it->second == trigger)
             return it->first;
     }
-    return s_notFound;
+    return notFound;
 }
 
 
@@ -172,12 +177,12 @@ const std::string& TriggerManager::getActiveTrigger() const
  
  
 void TriggerManager::deleteTrigger(Trigger* trigger)
-/* RECON: different 33:61890 */ {
+{
     if (!trigger)
         return;
 
-    for (std::map<std::string, Trigger*, hfe::NoCaseStringCompare>::iterator it = m_triggers.begin();
-         it != m_triggers.end(); ++it)
+    std::map<std::string, Trigger*, hfe::NoCaseStringCompare>::iterator it = m_triggers.begin();
+    for (it = m_triggers.begin(); it != m_triggers.end(); ++it)
     {
         it->second->removeChildByPtr(trigger);      
     }
@@ -274,4 +279,4 @@ void TriggerManager::setPriosForTriggers()
 
 }  
 }  
-/* RECON: missing 33:58782 _ZNKSt8_Rb_treeISsSt4pairIKSsPN4dice4anim7TriggerEESt10_Select1stIS6_ENS2_3hfe19NoCaseStringCompareESaIS6_EE4findERS1_ */
+/* RECON: missing 33:58782 std::_Rb_tree::find */

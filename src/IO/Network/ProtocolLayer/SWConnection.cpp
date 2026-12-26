@@ -269,23 +269,36 @@ unsigned int SWConnection::sendPingRequest(BitStream* stream, unsigned char conn
 unsigned int SWConnection::sendPingResponse(BitStream* stream, unsigned char connectionId,
                                             unsigned int echoTimeStamp, unsigned int serverTimeStamp)
 /* RECON: different 33:13701 */ {
-    if (writeBasicHeader(stream, connectionId, 8)
-        && writeExtendedHeader(stream, m_localPacketCounter, m_remotePacketCounter, m_delayScaleFactor))
+    if (!writeBasicHeader(stream, connectionId, 8)
+        || !writeExtendedHeader(stream, m_localPacketCounter,
+                                m_remotePacketCounter, m_delayScaleFactor))
     {
-        unsigned int haveSent = (m_localPacketCounter == -1) ? 0u : 1u;
-        stream->writeBits(&haveSent, 1);
-
-        unsigned int echo = echoTimeStamp;
-        stream->writeBits(&echo, 32);
-
-        unsigned int server = serverTimeStamp;
-        stream->writeBits(&server, 32);
-
-        if (!stream->hasError())
-            return 0;
-        stream->clearError();
+        return 9;
     }
-    return 9;
+
+    if (m_localPacketCounter != -1)
+    {
+        int haveSent = 1;
+        stream->writeBits(&haveSent, 1);
+    }
+    else
+    {
+        int nothingSentYet = 0;
+        stream->writeBits(&nothingSentYet, 1);
+    }
+
+    unsigned int echo = echoTimeStamp;
+    stream->writeBits(&echo, 32);
+
+    unsigned int server = serverTimeStamp;
+    stream->writeBits(&server, 32);
+
+    if (stream->hasError())
+    {
+        stream->clearError();
+        return 9;
+    }
+    return 0;
 }
 
  
@@ -300,11 +313,11 @@ bool SWConnection::confirmPacket(unsigned int ackSequence, unsigned int ackBitma
     if (!advance)
         return true;                                  
 
-    unsigned int bit = advance;
-    do
+    BF_ASSERT(advance <= 0x1F);
+
+    for (int i = advance - 1; i >= 0; --i)
     {
-        --bit;                                        
-        if (((1u << bit) & ackBitmask) != 0)
+        if (((1 << i) & ackBitmask) != 0)
         {
             m_ackWindow.push_back(true);              
         }
@@ -315,7 +328,6 @@ bool SWConnection::confirmPacket(unsigned int ackSequence, unsigned int ackBitma
         }
         ++m_dword5C;                                  
     }
-    while (bit != 0);
 
     return m_dword5C <= m_dword58;                    
 }
@@ -330,7 +342,7 @@ bool SWConnection::getPacketDeliveryStatus(bool& delivered)
 }
 
 int SWConnection::addPacketToRecvQueue(Packet& packet)
-/* RECON: different 33:33947 */ {
+{
     return m_recvBuffer->insert(packet);                 
 }
 
@@ -378,22 +390,11 @@ int SWConnection::getPacketFromRecvQueue(unsigned char* dest, unsigned int* leng
     const int ev = front->connectionEventType;
     if (ev == 0 && front->size != 0)
     {
-        const unsigned char* const slot =
-            static_cast<const unsigned char*>(front->pvoid14) + front->currBytePositionBitStream;
+        unsigned short len = *reinterpret_cast<const unsigned short*>(
+            static_cast<const unsigned char*>(front->pvoid14) + front->currBytePositionBitStream);
 
-#if defined(_WIN32)
-        unsigned int len = *reinterpret_cast<const unsigned short*>(slot);
-#else
-         
-        unsigned short encodedLength;
-        std::memcpy(&encodedLength, slot, sizeof(encodedLength));
-        unsigned int len = encodedLength;
-#endif
-
-         
-         
         if (len + front->currBytePositionBitStream > front->size)
-            len = front->size - front->dword8;
+            len = front->size - front->currBytePositionBitStream;
 
         if (len == 0)
         {
@@ -405,7 +406,8 @@ int SWConnection::getPacketFromRecvQueue(unsigned char* dest, unsigned int* leng
         }
 
         *length = len;
-        std::memcpy(dest, slot + 2, len);
+        std::memcpy(dest, static_cast<const unsigned char*>(front->pvoid14)
+                              + front->currBytePositionBitStream + 2, len);
     }
 
     m_recvBuffer->popFront();

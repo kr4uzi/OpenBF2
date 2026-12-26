@@ -484,7 +484,7 @@ public:
                  unsigned char      byte3;
 
     void setInputIsMapped(T index, bool mapped)
-    /* RECON: unverified */ {
+    /* RECON: different 33:33799 33:38333 */ {
          
          
         const unsigned int shift = static_cast<unsigned int>(index) & 0x3Fu;

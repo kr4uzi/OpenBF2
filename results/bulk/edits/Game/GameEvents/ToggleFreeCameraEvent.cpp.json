@@ -1,0 +1,17 @@
+{
+  "edits": [
+    {
+      "new": "#include <iostream>\n#line 1\n#include \"ToggleFreeCameraEvent.h\"\n",
+      "old": "#include \"ToggleFreeCameraEvent.h\"\n"
+    },
+    {
+      "new": "}\nint GEToggleFreeCamera = 40;\nnamespace {\n",
+      "old": "const int GEToggleFreeCamera = 40;\n"
+    },
+    {
+      "new": "bool ToggleFreeCameraEvent::deSerialize(io::BitStream* stream)\n{\n    if (stream->hasError())\n    {\n        stream->clearError();\n        return false;\n    }\n    return true;\n}\n",
+      "old": "bool ToggleFreeCameraEvent::deSerialize(io::BitStream* stream)\n{\n    if (!stream->hasError())\n        return true;\n    stream->clearError();\n    return false;\n}\n"
+    }
+  ],
+  "version": 1
+}

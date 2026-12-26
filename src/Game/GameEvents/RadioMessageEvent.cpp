@@ -1,4 +1,6 @@
 /* RECON: partial 33:416 */ #line 1 "Game/GameEvents/RadioMessageEvent.cpp"
+#include <iostream>
+#line 1
 #include "RadioMessageEvent.h"
 
 #include "../IGame.h"                             

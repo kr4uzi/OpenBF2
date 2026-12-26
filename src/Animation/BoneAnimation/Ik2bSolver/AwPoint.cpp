@@ -1,7 +1,7 @@
 /* RECON: partial 33:3300 */ #line 1 "Animation/BoneAnimation/Ik2bSolver/AwPoint.cpp"
  
  
-
+#include <iostream>
 #include "AwPoint.h"
 
 #include <assert.h>

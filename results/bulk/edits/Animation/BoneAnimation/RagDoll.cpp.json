@@ -11,6 +11,158 @@
     {
       "new": "            const Vector shinDelta={(((c.m_position.x))-((b.m_position.x))),\n                (((c.m_position.y))-((b.m_position.y))),(((c.m_position.z))-((b.m_position.z)))};\n            const Vec3 shin=normalised(shinDelta,false);\n",
       "old": "            const Vec3 shin=normalised({(((c.m_position.x))-((b.m_position.x))),\n                (((c.m_position.y))-((b.m_position.y))),(((c.m_position.z))-((b.m_position.z)))},false);\n"
+    },
+    {
+      "new": "    typedef void (*SetColour)(void*, const hfe::Vec4&);\n",
+      "old": "    typedef void (__thiscall* SetColour)(void*, const hfe::Vec4&);\n"
+    },
+    {
+      "new": "        p.m_oldPosition=Vec3(((float)(((live.x)-((inherit.x))))),\n            ((float)(((live.y)-((inherit.y))))),\n            ((float)(((live.z)-((inherit.z))))));\n",
+      "old": "        p.m_oldPosition={((float)(((live.x)-((inherit.x))))),\n            ((float)(((live.y)-((inherit.y))))),\n            ((float)(((live.z)-((inherit.z)))))};\n"
+    },
+    {
+      "new": "Vec3 RagDoll::getLowestVisiblePosition() const\n",
+      "old": "Vec3 RagDoll::getLowestVisiblePosition()\n"
+    },
+    {
+      "new": "                if (p.m_netControlled)\n                {\n                    const Vec3& net = netPositions[k++];\n                    const float x = net.x;\n                    const float y = net.y;\n                    const float z = net.z;\n                    setVec(p.m_position, x, y, z);\n                    setVec(p.m_oldPosition, x, y, z);\n                }\n",
+      "old": "                if (p.m_netControlled)\n                {\n                    p.m_position = netPositions[k];\n                    p.m_oldPosition = netPositions[k];\n                    ++k;\n                }\n"
+    },
+    {
+      "new": "    m_forceApplied = true;\n    wakeUp();\n\n    Vec3 f = force;\n    Vec3 forward;\n\n    if (bone >= 0)\n    {\n        const int index = m_template->findParticleIndex(bone);\n        if (index >= 0)\n        {\n            Vec3& fo = m_particles[index].m_force;\n            fo.x = f.x + fo.x;\n            fo.y = f.y + fo.y;\n            fo.z = f.z + fo.z;\n        }\n    }\n    else\n    {\n        forward = getForward();\n        const float scale = *rd_expRotateForce;\n        Vec3 back(forward.x * scale, forward.y * scale, forward.z * scale);\n        for (size_t i = 0; i < m_particles.size(); ++i)\n        {\n            Particle& p = m_particles[i];\n            const int b = p.m_bone;\n            if (b == 4 || b == 9 || b == 2 || b == 7 || b == 1 || b == 6)\n            {\n                Vec3& fo = p.m_force;\n                fo.x -= back.x;\n                fo.y -= back.y;\n                fo.z -= back.z;\n            }\n            else\n            {\n                const float s = *rd_expRotateForce;\n                Vec3 t(f.x * s, f.y * s, f.z * s);\n                Vec3& fo = p.m_force;\n                fo.x = t.x + fo.x;\n                fo.y = t.y + fo.y;\n                fo.z = t.z + fo.z;\n            }\n        }\n    }\n}\n",
+      "old": "    m_forceApplied = true;\n    wakeUp();\n#if DEDICATED && !defined(_MSC_VER)\n     \n    const Vec3 supplied=force;\n#endif\n\n    if (bone < 0)\n    {\n        Vec3 forward = getForward();\n        const float scale = *rd_expRotateForce;\n        const float bx = forward.x * scale;\n        const float by = forward.y * scale;\n        const float bz = forward.z * scale;\n        for (size_t i = 0; i < m_particles.size(); ++i)\n        {\n            Particle& p = m_particles[i];\n            const int b = p.m_bone;\n            if (b == 4 || b == 9 || b == 2 || b == 7 || b == 1 || b == 6)\n            {\n                p.m_force.x -= bx;\n                p.m_force.y -= by;\n                p.m_force.z -= bz;\n            }\n            else\n            {\n                const float s = *rd_expRotateForce;\n#if DEDICATED && !defined(_MSC_VER)\n                 \n                \n                const float x=(((supplied.x))*((s)));\n                const float y=((float)((((supplied.y))*((s))))),z=((float)((((s))*((supplied.z)))));\n                ((float)(x));\n                p.m_force.x=((float)(((x)+((p.m_force.x)))));\n                p.m_force.y=((float)((((y))+((p.m_force.y)))));\n                p.m_force.z=((float)((((z))+((p.m_force.z)))));\n#else\n                p.m_force.x += force.x * s;\n                p.m_force.y += force.y * s;\n                p.m_force.z += force.z * s;\n#endif\n            }\n        }\n        return;\n    }\n\n    const int index = m_template->findParticleIndex(bone);\n    if (index >= 0)\n    {\n        Particle& p = m_particles[index];\n        p.m_force.x += force.x;\n        p.m_force.y += force.y;\n        p.m_force.z += force.z;\n    }\n}\n"
+    },
+    {
+      "new": "    const int ia = m_template->findParticleIndex(2);\n    const int ib = m_template->findParticleIndex(4);\n    const int ic = m_template->findParticleIndex(7);\n    const int id = m_template->findParticleIndex(9);\n    Vec3& a = m_particles[ia].m_position;\n    Vec3& b = m_particles[ib].m_position;\n    Vec3& c = m_particles[ic].m_position;\n    Vec3& d = m_particles[id].m_position;\n",
+      "old": "    RagDollTemplate* const t = m_template;\n    Particle& a = m_particles[t->findParticleIndex(2)];\n    Particle& b = m_particles[t->findParticleIndex(4)];\n    Particle& c = m_particles[t->findParticleIndex(7)];\n    Particle& d = m_particles[t->findParticleIndex(9)];\n"
+    },
+    {
+      "new": "    if (hfe::world::capsuleVsCapsuleCollision(a, b, c, d, *rd_boneSize, contact, normal, depth))\n    {\n        const float penetration = -depth;\n        Vec3 p(normal.x * 0.5f * penetration * 0.5f,\n               normal.y * 0.5f * penetration * 0.5f,\n               0.5f * (penetration * (normal.z * 0.5f)));\n        a.x = p.x + a.x; a.y = p.y + a.y; a.z = p.z + a.z;\n        b.x = p.x + b.x; b.y = p.y + b.y; b.z = p.z + b.z;\n        c.x -= p.x; c.y -= p.y; c.z -= p.z;\n        d.x -= p.x; d.y -= p.y; d.z -= p.z;\n    }\n",
+      "old": "    if (hfe::world::capsuleVsCapsuleCollision(a.m_position, b.m_position, c.m_position, d.m_position,\n                                              *rd_boneSize, contact, normal, depth))\n    {\n#if DEDICATED && !defined(_MSC_VER)\n        constraint_arithmetic::capsuleMove(a.m_position,b.m_position,c.m_position,d.m_position,normal,depth);\n#else\n        const float penetration = -depth;\n        const float px = normal.x * 0.5f * penetration * 0.5f;\n        const float py = normal.y * 0.5f * penetration * 0.5f;\n        const float pz = 0.5f * (penetration * (normal.z * 0.5f));\n        a.m_position.x += px; a.m_position.y += py; a.m_position.z += pz;\n        b.m_position.x += px; b.m_position.y += py; b.m_position.z += pz;\n        c.m_position.x -= px; c.m_position.y -= py; c.m_position.z -= pz;\n        d.m_position.x -= px; d.m_position.y -= py; d.m_position.z -= pz;\n#endif\n    }\n"
+    },
+    {
+      "new": "    const int is = m_template->findParticleIndex(31);\n    const int i1 = m_template->findParticleIndex(1);\n    const int i6 = m_template->findParticleIndex(6);\n    const Vec3 s = m_particles[is].m_position;\n    const Vec3 h1 = m_particles[i1].m_position;\n    const Vec3 h6 = m_particles[i6].m_position;\n\n    const Vec3 w(s.x - h1.x, s.y - h1.y, s.z - h1.z);\n    const Vec3 u(h6.x - s.x, h6.y - s.y, h6.z - s.z);\n\n    Vec3 forward;\n    forward.x = u.y * w.z - u.z * w.y;\n    forward.y = u.z * w.x - w.z * u.x;\n    forward.z = u.x * w.y - u.y * w.x;\n    const float len = forward.z * forward.z + (forward.y * forward.y + forward.x * forward.x);\n    if (fabsf(len - 1.0f) >= FLT_EPSILON)\n    {\n        if (fabsf(len) < FLT_EPSILON)\n        {\n            forward.x = 0.0f;\n            forward.y = 0.0f;\n            forward.z = 0.0f;\n        }\n        else\n        {\n            const float inv = 1.0f / sqrtf(len);\n            forward.x *= inv;\n            forward.y *= inv;\n            forward.z *= inv;\n        }\n    }\n    return forward;\n",
+      "old": "    const Particle& s = m_particles[m_template->findParticleIndex(31)];\n    const Particle& h1 = m_particles[m_template->findParticleIndex(1)];\n    const Particle& h6 = m_particles[m_template->findParticleIndex(6)];\n\n#if DEDICATED && !defined(_MSC_VER)\n     \n    using namespace hfe::world::response_arithmetic;\n    const Vector w=difference(s.m_position,h1.m_position),u=difference(h6.m_position,s.m_position);\n    const Vector cross={((((u.y)*(w.z)))-(((u.z)*(w.y)))),((((u.z)*(w.x)))-(((w.z)*(u.x)))),\n        ((((u.x)*(w.y)))-(((u.y)*(w.x))))};\n    Vec3 forward=stored(cross);\n    const float length=((((cross.z)*(cross.z)))+(((((cross.y)*(cross.y)))+(((cross.x)*(cross.x))))));\n    if (!(((std::fabs(((float)(((length)-((1))))))))<((FLT_EPSILON)))) {\n        if (((fabsf(length))<((FLT_EPSILON)))) forward=Vec3(0,0,0);\n        else forward=stored(times(load(forward),(((1))/(root(length)))));\n    }\n    return forward;\n#else\n    const float wx = s.m_position.x - h1.m_position.x;\n    const float wy = s.m_position.y - h1.m_position.y;\n    const float wz = s.m_position.z - h1.m_position.z;\n    const float uy = h6.m_position.y - s.m_position.y;\n    const float uz = h6.m_position.z - s.m_position.z;\n    const float ux = h6.m_position.x - s.m_position.x;\n\n    Vec3 forward;\n    forward.x = uy * wz - uz * wy;\n    forward.y = uz * wx - ux * wz;\n    forward.z = ux * wy - uy * wx;\n    normalizeShipped(forward);\n    return forward;\n#endif\n"
+    },
+    {
+      "new": "    const Vec3 f(force.x, force.y, force.z);\n    Vec3 forward;\n",
+      "old": "    Vec3 f = force;\n    Vec3 forward;\n"
+    },
+    {
+      "new": "            Vec3& fo = m_particles[index].m_force;\n            fo.x += f.x;\n            fo.y += f.y;\n            fo.z += f.z;\n",
+      "old": "            Vec3& fo = m_particles[index].m_force;\n            fo.x = f.x + fo.x;\n            fo.y = f.y + fo.y;\n            fo.z = f.z + fo.z;\n"
+    },
+    {
+      "new": "        const Vec3 back = vec3Scaled(getForward(), *rd_expRotateForce);\n",
+      "old": "        forward = getForward();\n        const float scale = *rd_expRotateForce;\n        Vec3 back(forward.x * scale, forward.y * scale, forward.z * scale);\n"
+    },
+    {
+      "new": "                const Vec3 t = vec3Scaled(f, *rd_expRotateForce);\n                Vec3& fo = p.m_force;\n                fo.x += t.x;\n                fo.y += t.y;\n                fo.z += t.z;\n",
+      "old": "                const float s = *rd_expRotateForce;\n                Vec3 t(f.x * s, f.y * s, f.z * s);\n                Vec3& fo = p.m_force;\n                fo.x = t.x + fo.x;\n                fo.y = t.y + fo.y;\n                fo.z = t.z + fo.z;\n"
+    },
+    {
+      "new": "        const Vec3 p = vec3Scaled(vec3Scaled(vec3Scaled(normal, 0.5f), -depth), 0.5f);\n        a.x += p.x; a.y += p.y; a.z += p.z;\n        b.x += p.x; b.y += p.y; b.z += p.z;\n",
+      "old": "        const float penetration = -depth;\n        Vec3 p(normal.x * 0.5f * penetration * 0.5f,\n               normal.y * 0.5f * penetration * 0.5f,\n               0.5f * (penetration * (normal.z * 0.5f)));\n        a.x = p.x + a.x; a.y = p.y + a.y; a.z = p.z + a.z;\n        b.x = p.x + b.x; b.y = p.y + b.y; b.z = p.z + b.z;\n"
+    },
+    {
+      "new": "    const Vec3& ps = m_particles[is].m_position;\n    const Vec3 s(ps.x, ps.y, ps.z);\n    const Vec3& p1 = m_particles[i1].m_position;\n    const Vec3 h1(p1.x, p1.y, p1.z);\n    const Vec3& p6 = m_particles[i6].m_position;\n    const Vec3 h6(p6.x, p6.y, p6.z);\n",
+      "old": "    const Vec3 s = m_particles[is].m_position;\n    const Vec3 h1 = m_particles[i1].m_position;\n    const Vec3 h6 = m_particles[i6].m_position;\n"
+    },
+    {
+      "new": "    if (!(fabsf(len - 1.0f) < FLT_EPSILON))\n    {\n        if (fabsf(len) < FLT_EPSILON)\n        {\n            forward.x = 0.0f;\n",
+      "old": "    if (fabsf(len - 1.0f) >= FLT_EPSILON)\n    {\n        if (fabsf(len) < FLT_EPSILON)\n        {\n            forward.x = 0.0f;\n"
+    },
+    {
+      "new": "inline void setVec(Vec3& v, float x, float y, float z) { v.x = x; v.y = y; v.z = z; }\ninline Vec3 vecTimes(const Vec3& v, float s) { return Vec3(v.x * s, v.y * s, v.z * s); }\n",
+      "old": "inline void setVec(Vec3& v, float x, float y, float z) { v.x = x; v.y = y; v.z = z; }\n"
+    },
+    {
+      "new": "        const Vec3 ahead = getForward();\n        const Vec3 back = vecTimes(ahead, *rd_expRotateForce);\n",
+      "old": "        const Vec3 back = vec3Scaled(getForward(), *rd_expRotateForce);\n"
+    },
+    {
+      "new": "                const Vec3 t = vecTimes(f, *rd_expRotateForce);\n",
+      "old": "                const Vec3 t = vec3Scaled(f, *rd_expRotateForce);\n"
+    },
+    {
+      "new": "        const Vec3 p = vecTimes(vecTimes(vecTimes(normal, 0.5f), -depth), 0.5f);\n",
+      "old": "        const Vec3 p = vec3Scaled(vec3Scaled(vec3Scaled(normal, 0.5f), -depth), 0.5f);\n"
+    },
+    {
+      "new": "    const Vec3 u(h6.x - s.x, h6.y - s.y, h6.z - s.z);\n    const Vec3 w(s.x - h1.x, s.y - h1.y, s.z - h1.z);\n",
+      "old": "    const Vec3 w(s.x - h1.x, s.y - h1.y, s.z - h1.z);\n    const Vec3 u(h6.x - s.x, h6.y - s.y, h6.z - s.z);\n"
+    },
+    {
+      "new": "inline Vec3 vecTimes(const Vec3& v, float s) { return Vec3(v.x * s, v.y * s, v.z * s); }\ninline void vecAddTo(Vec3& a, const Vec3& b) { a.x += b.x; a.y += b.y; a.z += b.z; }\n",
+      "old": "inline Vec3 vecTimes(const Vec3& v, float s) { return Vec3(v.x * s, v.y * s, v.z * s); }\n"
+    },
+    {
+      "new": "        if (index >= 0)\n            vecAddTo(m_particles[index].m_force, f);\n",
+      "old": "        if (index >= 0)\n        {\n            Vec3& fo = m_particles[index].m_force;\n            fo.x += f.x;\n            fo.y += f.y;\n            fo.z += f.z;\n        }\n"
+    },
+    {
+      "new": "            else\n            {\n                vecAddTo(p.m_force, vecTimes(f, *rd_expRotateForce));\n            }\n",
+      "old": "            else\n            {\n                const Vec3 t = vecTimes(f, *rd_expRotateForce);\n                Vec3& fo = p.m_force;\n                fo.x += t.x;\n                fo.y += t.y;\n                fo.z += t.z;\n            }\n"
+    },
+    {
+      "new": "    float gravityFraction = 1.0f;\n    if (m_gravityOverTime > 0.0f)\n        gravityFraction = m_gravityTime / m_gravityOverTime;\n\n    for (size_t i = 0; i < m_particles.size(); ++i)\n    {\n        Particle& p = m_particles[i];\n        const float invMass = 1.0f / p.m_mass;\n        vecAddTo(p.m_acceleration, vecTimes(p.m_force, invMass));\n        p.m_acceleration.y += m_template->m_gravity * gravityFraction;\n    }\n",
+      "old": "#if DEDICATED && !defined(_MSC_VER)\n    \n    const float fraction=(((m_gravityOverTime))>((0)))\n        ? (((m_gravityTime))/((m_gravityOverTime))) : (1);\n    for (__typeof__((m_particles).begin()) ir33_1027=(m_particles).begin(), er33_1027=(m_particles).end(); ir33_1027!=er33_1027; ++ir33_1027) if (bool fr33_1027=false) {} else for (__typeof__(*ir33_1027)& p=*ir33_1027; !fr33_1027; fr33_1027=true)\n        p.m_acceleration=simulation_arithmetic::acceleration(p.m_acceleration,p.m_force,p.m_mass,\n            (((m_template->m_gravity))*(fraction)));\n#else\n    float gravityFraction = 1.0f;\n    if (m_gravityOverTime > 0.0f)\n        gravityFraction = m_gravityTime / m_gravityOverTime;\n\n    for (size_t i = 0; i < m_particles.size(); ++i)\n    {\n        Particle& p = m_particles[i];\n        const float invMass = 1.0f / p.m_mass;\n        p.m_acceleration.x += p.m_force.x * invMass;\n        p.m_acceleration.y += p.m_force.y * invMass;\n        p.m_acceleration.z += p.m_force.z * invMass;\n        p.m_acceleration.y += m_template->m_gravity * gravityFraction;\n    }\n#endif\n"
+    },
+    {
+      "new": "    RagDollTemplate* const t = m_template;\n    const int i9 = t->findParticleIndex(9);\n    const Particle* const particles = &m_particles[0];\n    const Vec3* lowest = &particles[i9].m_position;\n    const Vec3* foot4 = &particles[t->findParticleIndex(4)].m_position;\n    if (lowest->y > foot4->y)\n        lowest = foot4;\n    const Vec3* head = &particles[t->findParticleIndex(47)].m_position;\n    if (lowest->y > head->y)\n        lowest = head;\n    return *lowest;\n",
+      "old": "    RagDollTemplate* const t = m_template;\n    Vec3 lowest = m_particles[t->findParticleIndex(9)].m_position;\n    const Vec3& foot4 = m_particles[t->findParticleIndex(4)].m_position;\n    if (lowest.y > foot4.y)\n        lowest = foot4;\n    const Vec3& head = m_particles[t->findParticleIndex(47)].m_position;\n#if DEDICATED && !defined(_MSC_VER)\n     \n    if (lowest.y > head.y)\n#else\n    if (!(lowest.y <= head.y))\n#endif\n        lowest = head;\n    return lowest;\n"
+    },
+    {
+      "new": "    const float len = forward.x * forward.x + forward.y * forward.y + forward.z * forward.z;\n",
+      "old": "    const float len = forward.z * forward.z + (forward.y * forward.y + forward.x * forward.x);\n"
+    },
+    {
+      "new": "                const Vec3 cur = p.m_position;\n                char text[300];\n                p.m_position = p.m_netPosition;\n                p.m_oldPosition = cur;\n                setVec(m_particles[i].m_acceleration, 0.0f, 0.0f, 0.0f);\n                setVec(m_particles[i].m_force, 0.0f, 0.0f, 0.0f);\n",
+      "old": "                const Vec3 cur = p.m_position;\n                p.m_position = p.m_netPosition;\n                p.m_oldPosition = cur;\n                setVec(p.m_acceleration, 0.0f, 0.0f, 0.0f);\n                setVec(p.m_force, 0.0f, 0.0f, 0.0f);\n"
+    },
+    {
+      "new": "    char text[320];\n    const int i9 = m_template->findParticleIndex(9);\n    const Particle* const particles = &m_particles[0];\n    const Vec3* lowest = &particles[i9].m_position;\n    const Vec3* foot4 = &particles[m_template->findParticleIndex(4)].m_position;\n    if (lowest->y > foot4->y)\n        lowest = foot4;\n    const Vec3* head = &particles[m_template->findParticleIndex(47)].m_position;\n    if (lowest->y > head->y)\n        lowest = head;\n    return Vec3(lowest->x, lowest->y, lowest->z);\n",
+      "old": "    RagDollTemplate* const t = m_template;\n    const int i9 = t->findParticleIndex(9);\n    const Particle* const particles = &m_particles[0];\n    const Vec3* lowest = &particles[i9].m_position;\n    const Vec3* foot4 = &particles[t->findParticleIndex(4)].m_position;\n    if (lowest->y > foot4->y)\n        lowest = foot4;\n    const Vec3* head = &particles[t->findParticleIndex(47)].m_position;\n    if (lowest->y > head->y)\n        lowest = head;\n    return *lowest;\n"
+    },
+    {
+      "new": "                const Vec3 cur(p.m_position.x, p.m_position.y, p.m_position.z);\n                char text[300];\n                setVec(p.m_position, p.m_netPosition.x, p.m_netPosition.y, p.m_netPosition.z);\n                setVec(p.m_oldPosition, cur.x, cur.y, cur.z);\n",
+      "old": "                const Vec3 cur = p.m_position;\n                char text[300];\n                p.m_position = p.m_netPosition;\n                p.m_oldPosition = cur;\n"
+    },
+    {
+      "new": "    if (lowest->y > head->y)\n        lowest = head;\n    const float x = lowest->x;\n    const float y = lowest->y;\n    const float z = lowest->z;\n    return Vec3(x, y, z);\n",
+      "old": "    if (lowest->y > head->y)\n        lowest = head;\n    return Vec3(lowest->x, lowest->y, lowest->z);\n"
+    },
+    {
+      "new": "inline void vecAddTo(Vec3& a, const Vec3& b) { a.x += b.x; a.y += b.y; a.z += b.z; }\ninline Vec3 vecDelta(const Vec3& a, const Vec3& b) { return Vec3(a.x - b.x, a.y - b.y, a.z - b.z); }\ninline void vecCopy(Vec3& a, const Vec3& b) { a.x = b.x; a.y = b.y; a.z = b.z; }\ninline float vecDot3(const Vec3& a, const Vec3& b) { return a.x * b.x + a.y * b.y + a.z * b.z; }\n",
+      "old": "inline void vecAddTo(Vec3& a, const Vec3& b) { a.x += b.x; a.y += b.y; a.z += b.z; }\n"
+    },
+    {
+      "new": "    static Vec3 tmp;\n    const Particle& p = m_particles[index];\n    vecCopy(tmp, vecDelta(p.m_position, p.m_oldPosition));\n    return tmp;\n",
+      "old": "    static Vec3 s_speed;\n    const Particle& p = m_particles[index];\n    s_speed.x = p.m_position.x - p.m_oldPosition.x;\n    s_speed.y = p.m_position.y - p.m_oldPosition.y;\n    s_speed.z = p.m_position.z - p.m_oldPosition.z;\n    return s_speed;\n"
+    },
+    {
+      "new": "        Vec3 acceleration = vecTimes(p.m_force, invMass);\n        vecAddTo(p.m_acceleration, acceleration);\n        p.m_acceleration.y += m_template->m_gravity * gravityFraction;\n",
+      "old": "        vecAddTo(p.m_acceleration, vecTimes(p.m_force, invMass));\n        p.m_acceleration.y += m_template->m_gravity * gravityFraction;\n"
+    },
+    {
+      "new": "    const float impact = -vecDot3(normal, particle.m_lastMove);\n    if (m_collisionTimer >= m_template->m_particleCollisionCriteria2\n        && impact >= m_template->m_particleCollisionCriteria1)\n    {\n",
+      "old": "    const RagDollTemplate* const t = m_template;\n#if DEDICATED && !defined(_MSC_VER)\n     \n     \n    \n    const float impact=-constraint_arithmetic::dot(normal,particle.m_lastMove);\n    if ((((m_collisionTimer))>=((t->m_particleCollisionCriteria2))) &&\n        ((impact)>=((t->m_particleCollisionCriteria1)))) {\n        if (!m_hasCollision) { m_hasCollision=true; m_particleCollision.m_strength=0.0f; }\n        if (((impact)>((m_particleCollision.m_strength)))) {\n            m_particleCollision.m_strength=((float)(impact));\n            m_particleCollision.m_material=material;\n        }\n    }\n#else\n    const float impact = -(normal.z * particle.m_lastMove.z\n                         + normal.y * particle.m_lastMove.y\n                         + normal.x * particle.m_lastMove.x);\n    if (m_collisionTimer >= t->m_particleCollisionCriteria2 && impact >= t->m_particleCollisionCriteria1)\n    {\n"
+    },
+    {
+      "new": "            m_particleCollision.m_strength = impact;\n            m_particleCollision.m_material = material;\n        }\n    }\n}\n",
+      "old": "            m_particleCollision.m_strength = impact;\n            m_particleCollision.m_material = material;\n        }\n    }\n#endif\n}\n"
+    },
+    {
+      "new": "        Particle& p = m_particles[i];\n        const float invMass = 1.0f / p.m_mass;\n        vecAddTo(p.m_acceleration, vecTimes(p.m_force, invMass));\n        p.m_acceleration.y += m_template->m_gravity * gravityFraction;\n",
+      "old": "        Particle& p = m_particles[i];\n        const float invMass = 1.0f / p.m_mass;\n        Vec3 acceleration = vecTimes(p.m_force, invMass);\n        vecAddTo(p.m_acceleration, acceleration);\n        p.m_acceleration.y += m_template->m_gravity * gravityFraction;\n"
+    },
+    {
+      "new": "    if (m_isClient == isClient)\n        return;\n",
+      "old": "    if (isClient == m_isClient)\n        return;\n"
+    },
+    {
+      "new": "                const Vec3 cur = p.m_position;\n                char text[300];\n                p.m_position = p.m_netPosition;\n                p.m_oldPosition = cur;\n",
+      "old": "                const Vec3 cur(p.m_position.x, p.m_position.y, p.m_position.z);\n                char text[300];\n                setVec(p.m_position, p.m_netPosition.x, p.m_netPosition.y, p.m_netPosition.z);\n                setVec(p.m_oldPosition, cur.x, cur.y, cur.z);\n"
     }
   ],
   "version": 1

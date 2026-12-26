@@ -355,7 +355,7 @@ BF2_CONSOLE_OBJECT("ObjectTemplate", 2, 0)
  
  
  
-namespace /* RECON: different 33:13567 33:16087 33:16496 and 20 more */ {
+namespace /* RECON: different 33:13567 33:16087 33:16496 and 16 more */ {
 class ConsoleClass150 : public ::dice::hfe::ConsoleObjectBaseImpl
 {
 public:

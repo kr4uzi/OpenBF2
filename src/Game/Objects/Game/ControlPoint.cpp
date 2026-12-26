@@ -36,12 +36,10 @@ namespace world {
  
 ControlPoint::ControlPoint(const ControlPointTemplate* objectTemplate)
     : Bundle(objectTemplate)
-     
-    , m_capturingState(0)
-/* RECON: different 33:28432 33:65744 */ {
+{
     m_refCount = 1;                                   
     m_template = objectTemplate;                      
-    m_team = objectTemplate->getStartTeam();          
+    m_team = objectTemplate->startTeam;
 
     m_takeOverChangePerSecond = 0.0f;                 
     m_takeOverChangeTime = 0.0f;                      
@@ -53,15 +51,15 @@ ControlPoint::ControlPoint(const ControlPointTemplate* objectTemplate)
      
     m_currentFlagTeam = 0;                            
     m_allowCaptureByTeam[0] = true;                   
-    m_allowCaptureByTeam[1] = true;                   
     m_flagPoleHeight = 3.0f;                          
     m_player = -1;                                    
+    m_allowCaptureByTeam[1] = true;                   
 
     if (game->queryInterface(IID_IGameServer))
     {
         Object::updateFlags(0x800, 0);                
     }
-    else if (!objectTemplate->getUnableToChangeTeam())    
+    else if (!m_template->unableToChangeTeam)
     {
         m_team = -1;                                  
     }
@@ -71,7 +69,7 @@ ControlPoint::ControlPoint(const ControlPointTemplate* objectTemplate)
 
  
  
-ControlPoint::~ControlPoint() /* RECON: different 33:21368 33:27117 33:42218 */ {}
+ControlPoint::~ControlPoint() {}
 
 void ControlPoint::addRef()  { ++m_refCount; }
 int  ControlPoint::getRef()  { return m_refCount; }
@@ -98,7 +96,7 @@ void* ControlPoint::queryInterface(unsigned int iid) const
 
  
 void ControlPoint::init()
-/* RECON: unverified 33:39714 */ {
+{
     typedef object_detail::LayoutAccess L;
 
     Bundle::init();
@@ -160,8 +158,9 @@ void ControlPoint::setFlag(int team, bool raise)
     if (team == m_currentFlagTeam && !raise)
         return;
 
-    if (SingletonServer::m_iNametagManager)
-        SingletonServer::m_iNametagManager->addTouchItem(this);
+    INametagManager* nametagManager = SingletonServer::m_iNametagManager;
+    if (nametagManager)
+        nametagManager->addTouchItem(this);
 
     for (int i = 0; i <= 2; ++i)
         if (m_flagObjects[i])
@@ -176,8 +175,8 @@ void ControlPoint::setFlag(int team, bool raise)
 
         if (m_template->signalTriggerId != -1)
         {
-            if (triggerManager)
-                triggerManager->handleEvent(TriggerType_ControlPoint, this, m_template->signalTriggerId);
+            if (TriggerManager::m_instance)
+                TriggerManager::m_instance->handleEvent(TriggerType_ControlPoint, this, m_template->signalTriggerId);
         }
 
         m_capturingState = team;                      
@@ -253,7 +252,7 @@ bool ControlPoint::getShowOnMinimap()
 
  
 void ControlPoint::destroy(bool force)
-/* RECON: unverified 33:17862 */ {
+{
     gameLogic->removeControlPoint(this);              
 
     INametagManager* nametagManager = SingletonServer::m_iNametagManager;
@@ -418,9 +417,12 @@ void ControlPoint::setTeam(unsigned int team)
  
  
 void ControlPoint::reset()
-/* RECON: different 33:18546 */ {
-    setTeam(static_cast<unsigned int>(m_template->getStartTeam()));          
-    m_takeOverCounter = (m_team != 0) ? 1.0f : 0.0f;                         
+{
+    setTeam(static_cast<unsigned int>(m_template->startTeam));
+    if (m_team != 0)
+        m_takeOverCounter = 1.0f;
+    else
+        m_takeOverCounter = 0.0f;
     m_takeOverChangePerSecond = 0.0f;                                         
     m_isNeutral = (m_team == 0);                                              
     setFlag(m_team, true);                                                    
@@ -504,177 +506,14 @@ bool ControlPoint::getSupplyGroupsNeeded(int team, std::vector<SupplyGroup>& out
 
  
 std::string ControlPoint::getName()
-/* RECON: different 33:15010 */ {
-    return std::string(m_template->getName());                                
+{
+    const char* templateData = reinterpret_cast<const char*>(m_template);
+    return *reinterpret_cast<const std::string*>(templateData + 0xc);
 }
 
 }  
 }  
 }  
-/* RECON: missing 33:10614 dice::hfe::world::ControlPointTemplate::setDisableIfEnemyInsideRadius */
-/* RECON: missing 33:11479 dice::hfe::world::ControlPointTemplate::addRef */
-/* RECON: missing 33:11504 dice::hfe::world::ControlPointTemplate::setHoistFlag */
-/* RECON: missing 33:11568 dice::hfe::world::ControlPointTemplate::getShowOnMinimap */
-/* RECON: missing 33:12673 _ZThn380_N4dice3hfe5world20ControlPointTemplate15getIsHemisphereEv */
-/* RECON: missing 33:12679 dice::hfe::world::ControlPointTemplate::setFlagTemplateTeam2 */
-/* RECON: missing 33:13121 _ZThn380_N4dice3hfe5world20ControlPointTemplate9setRadiusEf */
-/* RECON: missing 33:14207 _ZNSt6vectorISt4pairISsjESaIS1_EE14_M_fill_insertEN9__gnu_cxx17__normal_iteratorIPS1_S3_EEjRKS1_ */
-/* RECON: missing 33:14236 _ZThn380_N4dice3hfe5world20ControlPointTemplate20getFlagTemplateTeam0Ev */
-/* RECON: missing 33:14503 _ZThn380_N4dice3hfe5world20ControlPointTemplate19setTimeToGetControlEf */
-/* RECON: missing 33:15062 dice::hfe::world::ControlPointTemplate::setIsHemisphere */
-/* RECON: missing 33:15071 dice::hfe::world::ControlPointTemplate::getFlagTemplateTeam1 */
-/* RECON: missing 33:15218 dice::hfe::world::ControlPointTemplate::queryInterface */
-/* RECON: missing 33:15350 _ZThn380_NK4dice3hfe5world20ControlPointTemplate18getSignalTriggerIdEv */
-/* RECON: missing 33:16942 _ZThn48_N4dice3hfe5world20ControlPointTemplate6addRefEv */
-/* RECON: missing 33:17300 _ZThn380_N4dice3hfe5world20ControlPointTemplate30setEnemyTicketLossWhenCapturedEi */
-/* RECON: missing 33:17331 dice::hfe::world::ControlPointTemplate::~ControlPointTemplate */
-/* RECON: missing 33:17806 dice::hfe::world::ControlPointTemplate::setMinimapNameOffset */
-/* RECON: missing 33:17906 _ZThn380_N4dice3hfe5world20ControlPointTemplate24setHasGreyCapturingStateEb */
-/* RECON: missing 33:18175 dice::hfe::world::ControlPointTemplate::setTimeToLoseControl */
-/* RECON: missing 33:18807 dice::hfe::world::ControlPointTemplate::getSignalTriggerId */
-/* RECON: missing 33:18986 _ZThn380_N4dice3hfe5world20ControlPointTemplate7releaseEv */
-/* RECON: missing 33:19115 dice::hfe::world::ControlPointTemplate::setRadius */
-/* RECON: missing 33:19540 _ZThn380_N4dice3hfe5world20ControlPointTemplate28setIsUnstrategicControlPointEb */
-/* RECON: missing 33:20282 _ZThn380_N4dice3hfe5world20ControlPointTemplate17setAreaValueTeam2Ej */
-/* RECON: missing 33:21196 _ZThn380_N4dice3hfe5world20ControlPointTemplate16getShowOnMinimapEv */
-/* RECON: missing 33:21246 _ZThn380_N4dice3hfe5world20ControlPointTemplate19getTimeToGetControlEv */
-/* RECON: missing 33:21602 _ZThn380_N4dice3hfe5world20ControlPointTemplate23removeSupplyGroupNeededEii */
-/* RECON: missing 33:22107 dice::hfe::world::ControlPointTemplate::getSupplyValue */
-/* RECON: missing 33:22196 _ZThn380_N4dice3hfe5world20ControlPointTemplate20setFlagTemplateTeam1ESs */
-/* RECON: missing 33:23276 _ZThn380_N4dice3hfe5world20ControlPointTemplate19getControlPointNameEv */
-/* RECON: missing 33:23331 dice::hfe::world::ControlPointTemplate::setMinNrToTakeControl */
-/* RECON: missing 33:23452 dice::hfe::world::ControlPointTemplate::getGroupId */
-/* RECON: missing 33:23615 _ZNSt6vectorISt4pairISsjESaIS1_EE5eraseEN9__gnu_cxx17__normal_iteratorIPS1_S3_EES7_ */
-/* RECON: missing 33:23621 _ZThn380_N4dice3hfe5world20ControlPointTemplate17getAreaValueTeam2Ev */
-/* RECON: missing 33:23737 _ZThn380_N4dice3hfe5world20ControlPointTemplate15setIsHemisphereEb */
-/* RECON: missing 33:23783 _ZThn380_N4dice3hfe5world20ControlPointTemplate20getFlagTemplateTeam1Ev */
-/* RECON: missing 33:23860 dice::hfe::world::ControlPointTemplate::release */
-/* RECON: missing 33:24183 _ZThn380_N4dice3hfe5world20ControlPointTemplate20setFlagTemplateTeam2ESs */
-/* RECON: missing 33:24363 dice::hfe::world::ControlPointTemplate::createObject */
-/* RECON: missing 33:24615 dice::hfe::world::ControlPointTemplate::getSupplyValueNeeded */
-/* RECON: missing 33:24800 dice::hfe::world::ControlPointTemplate::setControlPointName */
-/* RECON: missing 33:24812 _ZThn380_N4dice3hfe5world20ControlPointTemplate20addSupplyGroupNeededEiib */
-/* RECON: missing 33:24945 dice::hfe::world::ControlPointTemplate::getStartTeam */
-/* RECON: missing 33:26423 _ZThn380_N4dice3hfe5world20ControlPointTemplate17getControlPointIdEv */
-/* RECON: missing 33:26587 dice::hfe::world::ControlPointTemplate::setStartTeam */
-/* RECON: missing 33:26641 dice::hfe::world::ControlPointTemplate::setGroupId */
-/* RECON: missing 33:26703 _ZThn380_NK4dice3hfe5world20ControlPointTemplate9getRadiusEv */
-/* RECON: missing 33:26855 _ZThn380_N4dice3hfe5world20ControlPointTemplate20setMinimapNameOffsetENS0_4Vec2E */
-/* RECON: missing 33:27228 dice::hfe::world::ControlPointTemplate::getControlPointId */
-/* RECON: missing 33:27675 _ZThn8_N4dice3hfe5world20ControlPointTemplate6addRefEv */
-/* RECON: missing 33:28253 dice::hfe::world::ControlPointTemplate::getTimeToLoseControl */
-/* RECON: missing 33:28329 dice::hfe::world::ControlPointTemplate::setFlagTemplateTeam0 */
-/* RECON: missing 33:28519 dice::hfe::world::ControlPointTemplate::getControlPointName */
-/* RECON: missing 33:28531 dice::hfe::world::ControlPointTemplate::getForSoldierOnly */
-/* RECON: missing 33:28648 dice::hfe::world::ControlPointTemplate::getMinimapNameOffset */
-/* RECON: missing 33:28705 dice::hfe::world::ControlPointTemplate::getEnemyTicketLossWhenCaptured */
-/* RECON: missing 33:28936 dice::hfe::world::ControlPointTemplate::setFlagTemplateTeam1 */
-/* RECON: missing 33:28989 _ZThn380_N4dice3hfe5world20ControlPointTemplate20getFlagTemplateTeam2Ev */
-/* RECON: missing 33:29099 _ZThn380_N4dice3hfe5world20ControlPointTemplate17setAreaValueTeam1Ej */
-/* RECON: missing 33:29429 _ZThn380_N4dice3hfe5world20ControlPointTemplate21setOnlyTakeableByTeamEj */
-/* RECON: missing 33:29595 dice::hfe::world::ControlPointTemplate::setUnableToChangeTeam */
-/* RECON: missing 33:30632 _ZThn8_NK4dice3hfe5world20ControlPointTemplate14queryInterfaceEj */
-/* RECON: missing 33:30805 _ZThn380_N4dice3hfe5world20ControlPointTemplate17setControlPointIdEi */
-/* RECON: missing 33:30946 _ZThn356_NK4dice3hfe5world20ControlPointTemplate14queryInterfaceEj */
-/* RECON: missing 33:31054 dice::hfe::world::ControlPointTemplate::setControlPointId */
-/* RECON: missing 33:31897 dice::hfe::world::ControlPointTemplate::setForSoldierOnly */
-/* RECON: missing 33:32056 dice::hfe::world::ControlPointTemplate::getRadius */
-/* RECON: missing 33:32092 _ZThn48_NK4dice3hfe5world20ControlPointTemplate14queryInterfaceEj */
-/* RECON: missing 33:32241 _ZThn380_NK4dice3hfe5world20ControlPointTemplate12getStartTeamEv */
-/* RECON: missing 33:32428 dice::hfe::world::ControlPointTemplate::getLoseControlWhenEnemyClose */
-/* RECON: missing 33:32530 _ZThn380_N4dice3hfe5world20ControlPointTemplate17getAreaValueTeam1Ev */
-/* RECON: missing 33:32645 _ZThn356_N4dice3hfe5world20ControlPointTemplate6getRefEv */
-/* RECON: missing 33:33106 _ZThn380_N4dice3hfe5world20ControlPointTemplate21getMinNrToTakeControlEv */
-/* RECON: missing 33:33170 _ZSt24__uninitialized_copy_auxIN9__gnu_cxx17__normal_iteratorIPSt4pairISsjESt6vectorIS3_SaIS3_EEEES8_ET0_T_SA_S9_12__false_type */
-/* RECON: missing 33:33330 _ZThn380_N4dice3hfe5world20ControlPointTemplate20setFlagTemplateTeam0ESs */
-/* RECON: missing 33:33935 _ZThn380_N4dice3hfe5world20ControlPointTemplate10getGroupIdEv */
-/* RECON: missing 33:34110 _ZThn356_N4dice3hfe5world20ControlPointTemplate6addRefEv */
-/* RECON: missing 33:34507 _ZThn8_N4dice3hfe5world20ControlPointTemplate10makeScriptEPNS0_2io7IStreamE */
-/* RECON: missing 33:35382 _ZSt26__uninitialized_fill_n_auxIPSt4pairISsjEjS1_ET_S3_T0_RKT1_12__false_type */
-/* RECON: missing 33:35540 dice::hfe::world::ControlPointTemplate::getFlagTemplateTeam2 */
+
+/* RECON: second source of this file record */ #include "Game/Objects/ControlPointTemplate.cpp"
 /* RECON: missing 33:35552 dice::hfe::python::buildArgs */
-/* RECON: missing 33:35907 dice::hfe::world::ControlPointTemplate::getHasGreyCapturingState */
-/* RECON: missing 33:35913 dice::hfe::world::ControlPointTemplate::getRef */
-/* RECON: missing 33:36704 dice::hfe::world::ControlPointTemplate::getLoseControlWhenNotClose */
-/* RECON: missing 33:36764 _ZThn380_N4dice3hfe5world20ControlPointTemplate29setDisableIfEnemyInsideRadiusEb */
-/* RECON: missing 33:36800 dice::hfe::world::ControlPointTemplate::~ControlPointTemplate */
-/* RECON: missing 33:37964 dice::hfe::world::ControlPointTemplate::setHoistMinMax */
-/* RECON: missing 33:38680 dice::hfe::world::ControlPointTemplate::setEnemyTicketLossWhenCaptured */
-/* RECON: missing 33:38844 _ZThn380_N4dice3hfe5world20ControlPointTemplate16setShowOnMinimapEb */
-/* RECON: missing 33:39547 dice::hfe::world::ControlPointTemplate::mapMaterial */
-/* RECON: missing 33:39754 _ZThn380_N4dice3hfe5world20ControlPointTemplate12setHoistFlagEb */
-/* RECON: missing 33:40014 _ZThn380_N4dice3hfe5world20ControlPointTemplate24getHasGreyCapturingStateEv */
-/* RECON: missing 33:40147 _ZThn48_N4dice3hfe5world20ControlPointTemplate11mapMaterialEjRKSsj */
-/* RECON: missing 33:40492 dice::hfe::world::ControlPointTemplate::setIsUnstrategicControlPoint */
-/* RECON: missing 33:40734 dice::hfe::world::ControlPointTemplate::setShowOnMinimap */
-/* RECON: missing 33:41081 _ZSt4fillIN9__gnu_cxx17__normal_iteratorIPSt4pairISsjESt6vectorIS3_SaIS3_EEEES3_EvT_S9_RKT0_ */
-/* RECON: missing 33:41119 _ZThn380_N4dice3hfe5world20ControlPointTemplate6getRefEv */
-/* RECON: missing 33:41208 dice::hfe::world::ControlPointTemplate::setAreaValueTeam2 */
-/* RECON: missing 33:41663 _ZThn380_N4dice3hfe5world20ControlPointTemplate10setGroupIdEi */
-/* RECON: missing 33:42443 _ZThn380_NK4dice3hfe5world20ControlPointTemplate14queryInterfaceEj */
-/* RECON: missing 33:42895 dice::hfe::world::ControlPointTemplate::setRadiusOffset */
-/* RECON: missing 33:42927 _ZThn380_N4dice3hfe5world20ControlPointTemplate20getSupplyValueNeededEi */
-/* RECON: missing 33:43188 _ZThn380_N4dice3hfe5world20ControlPointTemplate26setLoseControlWhenNotCloseEb */
-/* RECON: missing 33:43712 _ZThn380_N4dice3hfe5world20ControlPointTemplate20getTimeToLoseControlEv */
-/* RECON: missing 33:43896 _ZThn380_N4dice3hfe5world20ControlPointTemplate27getDisableWhenLosingControlEv */
-/* RECON: missing 33:43937 dice::hfe::world::ControlPointTemplate::queryImplementation */
-/* RECON: missing 33:44936 dice::hfe::world::ControlPointTemplate::getClassID */
-/* RECON: missing 33:45009 _ZThn380_N4dice3hfe5world20ControlPointTemplate30getEnemyTicketLossWhenCapturedEv */
-/* RECON: missing 33:46604 _ZThn380_N4dice3hfe5world20ControlPointTemplate18setSignalTriggerIdEi */
-/* RECON: missing 33:47383 _ZThn48_N4dice3hfe5world20ControlPointTemplate7releaseEv */
-/* RECON: missing 33:47462 _ZThn380_N4dice3hfe5world20ControlPointTemplate6addRefEv */
-/* RECON: missing 33:47816 dice::hfe::world::ControlPointTemplate::getAreaValueTeam2 */
-/* RECON: missing 33:48365 _ZThn380_N4dice3hfe5world20ControlPointTemplate21setUnableToChangeTeamEb */
-/* RECON: missing 33:48489 _ZThn380_N4dice3hfe5world20ControlPointTemplate21getOnlyTakeableByTeamEv */
-/* RECON: missing 33:49010 dice::hfe::world::ControlPointTemplate::getTimeToGetControl */
-/* RECON: missing 33:49191 _ZThn380_N4dice3hfe5world20ControlPointTemplate26getLoseControlWhenNotCloseEv */
-/* RECON: missing 33:49396 dice::hfe::world::ControlPointTemplate::getAreaValueTeam1 */
-/* RECON: missing 33:49530 dice::hfe::world::ControlPointTemplate::getDisableWhenLosingControl */
-/* RECON: missing 33:49796 dice::hfe::world::ControlPointTemplate::getFlagTemplateTeam0 */
-/* RECON: missing 33:49985 _ZNSt6vectorIN4dice3hfe5world11SupplyGroupESaIS3_EE5eraseEN9__gnu_cxx17__normal_iteratorIPS3_S5_EE */
-/* RECON: missing 33:50129 dice::hfe::world::ControlPointTemplate::getHoistMinMax */
-/* RECON: missing 33:50296 _ZThn380_N4dice3hfe5world20ControlPointTemplate20setTimeToLoseControlEf */
-/* RECON: missing 33:50528 dice::hfe::world::ControlPointTemplate::setSignalTriggerId */
-/* RECON: missing 33:50856 _ZThn380_N4dice3hfe5world20ControlPointTemplate15getRadiusOffsetEv */
-/* RECON: missing 33:51112 _ZThn380_N4dice3hfe5world20ControlPointTemplate14setHoistMinMaxENS0_4Vec2E */
-/* RECON: missing 33:51581 _ZThn380_N4dice3hfe5world20ControlPointTemplate14getSupplyValueEi */
-/* RECON: missing 33:51602 dice::hfe::world::ControlPointTemplate::getOnlyTakeableByTeam */
-/* RECON: missing 33:52184 _ZThn380_N4dice3hfe5world20ControlPointTemplate17getForSoldierOnlyEv */
-/* RECON: missing 33:52907 _ZThn48_N4dice3hfe5world20ControlPointTemplate6getRefEv */
-/* RECON: missing 33:53051 dice::hfe::world::ControlPointTemplate::setOnlyTakeableByTeam */
-/* RECON: missing 33:53162 _ZThn380_N4dice3hfe5world20ControlPointTemplate28setLoseControlWhenEnemyCloseEb */
-/* RECON: missing 33:53760 _ZThn380_N4dice3hfe5world20ControlPointTemplate15setRadiusOffsetERKNS0_4Vec3E */
-/* RECON: missing 33:54067 dice::hfe::world::ControlPointTemplate::setDisableWhenLosingControl */
-/* RECON: missing 33:54161 _ZSt24__uninitialized_copy_auxIN9__gnu_cxx17__normal_iteratorIPSt4pairISsjESt6vectorIS3_SaIS3_EEEES4_ET0_T_SA_S9_12__false_type */
-/* RECON: missing 33:54286 dice::hfe::world::ControlPointTemplate::setLoseControlWhenNotClose */
-/* RECON: missing 33:55682 _ZThn380_N4dice3hfe5world20ControlPointTemplate20getSupplyGroupNeededEi */
-/* RECON: missing 33:56110 _ZThn380_N4dice3hfe5world20ControlPointTemplate20getMinimapNameOffsetEv */
-/* RECON: missing 33:56116 _ZThn380_N4dice3hfe5world20ControlPointTemplate21setMinNrToTakeControlEj */
-/* RECON: missing 33:56216 _ZThn380_N4dice3hfe5world20ControlPointTemplate12setStartTeamEi */
-/* RECON: missing 33:56505 _ZThn8_N4dice3hfe5world20ControlPointTemplate7releaseEv */
-/* RECON: missing 33:56796 _ZSt26__uninitialized_fill_n_auxIN9__gnu_cxx17__normal_iteratorIPSt4pairISsjESt6vectorIS3_SaIS3_EEEEjS3_ET_S9_T0_RKT1_12__false_type */
-/* RECON: missing 33:56921 _ZThn380_N4dice3hfe5world20ControlPointTemplate29getDisableIfEnemyInsideRadiusEv */
-/* RECON: missing 33:57256 _ZThn380_N4dice3hfe5world20ControlPointTemplate14getHoistMinMaxEv */
-/* RECON: missing 33:57491 _ZThn380_NK4dice3hfe5world20ControlPointTemplate21getUnableToChangeTeamEv */
-/* RECON: missing 33:57629 _ZNSt6vectorIN4dice3hfe5world11SupplyGroupESaIS3_EE13_M_insert_auxEN9__gnu_cxx17__normal_iteratorIPS3_S5_EERKS3_ */
-/* RECON: missing 33:57812 _ZThn356_N4dice3hfe5world20ControlPointTemplate7releaseEv */
-/* RECON: missing 33:59151 _ZSt24__uninitialized_copy_auxIN9__gnu_cxx17__normal_iteratorIPN4dice3hfe5world11SupplyGroupESt6vectorIS5_SaIS5_EEEESA_ET0_T_SC_SB_12__false_type */
-/* RECON: missing 33:59986 _ZSt24__uninitialized_copy_auxIPSt4pairISsjES2_ET0_T_S4_S3_12__false_type */
-/* RECON: missing 33:61266 _ZThn380_N4dice3hfe5world20ControlPointTemplate27setDisableWhenLosingControlEb */
-/* RECON: missing 33:61293 dice::hfe::world::ControlPointTemplate::getHoistFlag */
-/* RECON: missing 33:61515 dice::hfe::world::ControlPointTemplate::setAreaValueTeam1 */
-/* RECON: missing 33:62036 _ZThn380_N4dice3hfe5world20ControlPointTemplate17setForSoldierOnlyEb */
-/* RECON: missing 33:62207 dice::hfe::world::ControlPointTemplate::getIsUnstrategicControlPoint */
-/* RECON: missing 33:62276 _ZThn380_N4dice3hfe5world20ControlPointTemplate28getLoseControlWhenEnemyCloseEv */
-/* RECON: missing 33:62425 _ZThn380_N4dice3hfe5world20ControlPointTemplate28getIsUnstrategicControlPointEv */
-/* RECON: missing 33:62489 dice::hfe::world::ControlPointTemplate::setHasGreyCapturingState */
-/* RECON: missing 33:62704 dice::hfe::world::ControlPointTemplate::getRadiusOffset */
-/* RECON: missing 33:64131 dice::hfe::world::ControlPointTemplate::getDisableIfEnemyInsideRadius */
-/* RECON: missing 33:64332 _ZThn380_N4dice3hfe5world20ControlPointTemplate12getHoistFlagEv */
-/* RECON: missing 33:64370 dice::hfe::world::ControlPointTemplate::getUnableToChangeTeam */
-/* RECON: missing 33:64833 dice::hfe::world::ControlPointTemplate::setTimeToGetControl */
-/* RECON: missing 33:65174 dice::hfe::world::ControlPointTemplate::getIsHemisphere */
-/* RECON: missing 33:65822 _ZThn380_N4dice3hfe5world20ControlPointTemplate19setControlPointNameESs */
-/* RECON: missing 33:66624 _ZThn8_N4dice3hfe5world20ControlPointTemplate6getRefEv */
-/* RECON: missing 33:67776 dice::hfe::world::ControlPointTemplate::setLoseControlWhenEnemyClose */
-/* RECON: missing 33:67909 dice::hfe::world::ControlPointTemplate::getMinNrToTakeControl */

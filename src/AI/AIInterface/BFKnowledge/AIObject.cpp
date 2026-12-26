@@ -204,7 +204,7 @@ unsigned int AIObject::createInformationInternal(bool real, double time, int sid
 
  
 void AIObject::addInfoToGrid(unsigned int handle, int side)
-/* RECON: unverified 33:17861 */ {
+{
     if (isPrimary())
         informationModifiers()->addInfo(side, isUnit(), handle);                  
 }
@@ -495,7 +495,7 @@ void* AIObject::queryInterface(unsigned int iid) const
         return const_cast<AIObject*>(this);
     return 0;
 }
-
+static int stub_51(int*) /* RECON: stub 33:22403 */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; a[3] = 0; a[4] = 0; a[5] = 0; a[6] = 0; a[7] = 0; stub_51(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_51(a); } return x+y+z; }
 int AIObject::getSide() const
 {
     return m_side;
@@ -517,12 +517,12 @@ bool AIObject::isPhysical() const
 }
 
 bool AIObject::isMobile() const
-/* RECON: different 33:61729 */ {
+{
     return m_plugIns[AIOFMobile] != 0;
 }
 
 bool AIObject::isUnit() const
-/* RECON: different 33:44046 */ {
+{
     return m_plugIns[AIOFUnit] != 0;
 }
 

@@ -72,19 +72,17 @@ AmmoComp::AmmoComp(AmmoCompTemplate* objectTemplate)
     , m_autoReloadPending(false)
     , m_linkedWeapon(0)
     , m_template(objectTemplate)
-/* RECON: different 33:12174 33:29086 */ {
-    m_refCount = 1;
-
+{
     const int nrOfMags = m_template->getNrOfMags();
     if (nrOfMags == -1)
     {
-        if (m_template->getMagSize() != -1)
-            m_magazines.push_back(m_template->getMagSize());
+        if (m_template->m_magSize != -1)
+            m_magazines.push_back(m_template->m_magSize);
     }
     else
     {
         for (int i = 0; i < m_template->getNrOfMags(); ++i)
-            m_magazines.push_back(m_template->getMagSize());
+            m_magazines.push_back(m_template->m_magSize);
     }
 
      
@@ -429,12 +427,7 @@ unsigned int AmmoComp::refillInternal(unsigned int amount, bool testOnly)
     {
         const unsigned int room =
             static_cast<unsigned int>(m_template->getMagSize() - m_magazines[0]);
-        if (amount < room)
-        {
-            left = 0;
-            m_magazines[0] += static_cast<int>(amount);    
-        }
-        else
+        if (amount >= room)
         {
             left = amount - room;
             if (!testOnly)
@@ -442,6 +435,11 @@ unsigned int AmmoComp::refillInternal(unsigned int amount, bool testOnly)
                 m_magazines[0] = m_template->getMagSize();
                 m_outOfAmmoNotified = false;
             }
+        }
+        else
+        {
+            m_magazines[0] += static_cast<int>(amount);
+            left = 0;
         }
     }
     else
@@ -456,7 +454,7 @@ unsigned int AmmoComp::refillInternal(unsigned int amount, bool testOnly)
         while (room > 0 && left)
         {
             if (!testOnly)
-                m_magazines.push_back(m_template->getMagSize());
+                m_magazines.push_back(m_template->m_magSize);
             --room;
             --left;
         }
@@ -619,9 +617,10 @@ bool AmmoComp::getSignalReloadComplete()
 float AmmoComp::refillPercent(float percent, bool testOnly)
 /* RECON: different 33:15289 */ {
     float carry = m_refillCarry;
+    float result = percent;
 
     if (!needsRefill())
-        return percent;
+        return result;
 
     if (m_lastRefillTick + kRefillCarryTicks <
         static_cast<unsigned int>(WorldPref::getTickCount()))
@@ -640,7 +639,6 @@ float AmmoComp::refillPercent(float percent, bool testOnly)
     float total = amount + carry;
 #endif
 
-    float result = percent;
     int whole = 0;
     if (total > 1.0f)
     {

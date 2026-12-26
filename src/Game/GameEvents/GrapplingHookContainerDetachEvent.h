@@ -18,7 +18,7 @@ public:
      
     GrapplingHookContainerDetachEvent(int playerId, const Vec3& position);
     GrapplingHookContainerDetachEvent();                      
-    virtual ~GrapplingHookContainerDetachEvent() /* RECON: unverified */ {}
+    virtual ~GrapplingHookContainerDetachEvent() /* RECON: different 33:39001 33:66554 */ {}
 
     virtual int  getType() const;                             
     virtual void executeClient();

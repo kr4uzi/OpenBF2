@@ -1,4 +1,6 @@
 /* RECON: partial 33:2704 */ #line 1 "Game/Objects/Game/ForceObject.cpp"
+#include <iostream>
+#line 1
 #if defined(_MSC_VER) && !defined(_M_IX86)
 #include "../../../Platform/NumericPolicyCheck.h"
 #endif

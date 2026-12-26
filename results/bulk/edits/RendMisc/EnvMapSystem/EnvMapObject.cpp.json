@@ -11,6 +11,10 @@
     {
       "new": "bool EditableEnvMapObject::makeScript(io::IStream* stream) { return Object::makeScript(stream) ? true : false; }\n",
       "old": "bool EditableEnvMapObject::makeScript(io::IStream* stream) { return Object::makeScript(stream); }\n"
+    },
+    {
+      "new": "#include <iostream>\n#ifdef BF2_IMAGE_RENDDX9\n",
+      "old": " \n#ifdef BF2_IMAGE_RENDDX9\n"
     }
   ],
   "version": 1

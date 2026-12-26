@@ -19,6 +19,18 @@
     {
       "new": "    lineDrawer()->drawMesh(vertices, indices, count, colours, depth);\n",
       "old": "    lineDrawer()->drawMesh(vertices, indices, count, colours, depth);\n    return 0;\n"
+    },
+    {
+      "new": "#include <iostream>\n#include \"DebugRenderer.h\"\n",
+      "old": "\n#include \"DebugRenderer.h\"\n"
+    },
+    {
+      "new": "    return static_cast<geom::IDebugLineDrawer*>(RenderSingletonServer::m_BFDebugLineDrawer);",
+      "old": "    return static_cast<geom::IDebugLineDrawer*>(RenderSingletonServer::m_debugLineDrawer);"
+    },
+    {
+      "new": "    return static_cast<geom::IDebugCircleDrawer*>(RenderSingletonServer::m_BFDebugCircleDrawer);",
+      "old": "    return static_cast<geom::IDebugCircleDrawer*>(RenderSingletonServer::m_debugCircleDrawer);"
     }
   ],
   "version": 1

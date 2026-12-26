@@ -7,6 +7,26 @@
     {
       "new": "int SoldierBasedRecoilCompTemplate::release()\n{\n    int remaining = m_soldierRefCount; --remaining; m_soldierRefCount = remaining;\n",
       "old": "int SoldierBasedRecoilCompTemplate::release()\n{\n    const int remaining = --m_soldierRefCount;\n"
+    },
+    {
+      "new": "    , m_currentRecoilIndex(-1)\n",
+      "old": "    , m_recoilTicks()\n    , m_currentRecoilIndex(-1)\n"
+    },
+    {
+      "new": "    if (iid == IID_IWeaponComp)\n        return static_cast<IWeaponRecoilComp*>(self);\n    return iid == IID_IWeaponRecoilComp ? static_cast<IWeaponRecoilComp*>(self) : 0;\n",
+      "old": "    if (iid == IID_IWeaponComp || iid == IID_IWeaponRecoilComp)\n        return static_cast<IWeaponRecoilComp*>(self);\n    return 0;\n"
+    },
+    {
+      "new": "    return iid == io::IID_IConsoleSaveable ? static_cast<io::IConsoleSaveable*>(self) : 0;\n",
+      "old": "    if (iid == io::IID_IConsoleSaveable)\n        return static_cast<io::IConsoleSaveable*>(self);\n    return 0;\n"
+    },
+    {
+      "new": "    if (classId == CID_SoldierBasedRecoilCompTemplate)\n        return this;\n    return classId == CID_RecoilCompTemplate ? this : 0;\n",
+      "old": "    if (classId == CID_SoldierBasedRecoilCompTemplate || classId == CID_RecoilCompTemplate)\n        return this;\n    return 0;\n"
+    },
+    {
+      "new": "    if (m_zoomed)\n        return m_soldierTemplate->getZoomModifier();\n    return 1.0f;\n",
+      "old": "    return m_zoomed ? m_soldierTemplate->getZoomModifier() : 1.0f;\n"
     }
   ],
   "version": 1

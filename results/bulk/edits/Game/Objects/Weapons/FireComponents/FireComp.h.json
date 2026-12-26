@@ -7,6 +7,18 @@
     {
       "new": "    virtual int getRoundsPerMinute() const;\n    virtual FireState getFireState() const;\n    virtual bool isFireLaunchDelay() const;\n\n    int getFireStartDelayInTicks();\n",
       "old": "    virtual int getRoundsPerMinute() const;\n    virtual bool isFireLaunchDelay() const;\n\n    int getFireStartDelayInTicks();\n"
+    },
+    {
+      "new": "    bool getUseLocalPrediction(dice::hfe::world::IObjectTemplate const*);\n    bool ignoreNetworkedProjectileOnClient(dice::hfe::world::IObjectTemplate const*);\n",
+      "old": "    bool getUseLocalPrediction(const IObjectTemplate*) const;\n    bool ignoreNetworkedProjectileOnClient(const IObjectTemplate*) const;\n"
+    },
+    {
+      "new": "struct FireCompTransform : public Mat4\n{\n    FireCompTransform()\n    {\n        float* row = m;\n        for (int i = 3; i != -1; --i)\n        {\n            row[0] = 0.0f;\n            row[1] = 0.0f;\n            row[2] = 0.0f;\n            row[3] = 0.0f;\n            row += 4;\n        }\n        m[0] = m[5] = m[10] = m[15] = 1.0f;\n    }\n\n    FireCompTransform& operator=(const Mat4& source)\n    {\n        Mat4::operator=(source);\n        return *this;\n    }\n};\n\nclass FireComp : public WeaponComp, public IWeaponFireComp\n{\npublic:\n",
+      "old": "class FireComp : public WeaponComp, public IWeaponFireComp\n{\npublic:\n"
+    },
+    {
+      "new": "    mutable FireCompTransform m_projectileOrigin;\n    FireCompTransform m_lockedCameraTransform;\n",
+      "old": "    mutable Mat4 m_projectileOrigin;\n    Mat4 m_lockedCameraTransform;\n"
     }
   ],
   "version": 1

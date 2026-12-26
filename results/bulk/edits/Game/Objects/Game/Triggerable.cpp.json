@@ -39,6 +39,30 @@
     {
       "new": "static int triggerId = 0;\n",
       "old": "int triggerId = 0;\n"
+    },
+    {
+      "new": "    if (TriggerableManager::m_instance) TriggerableManager::m_instance->removeTriggerable(this);",
+      "old": "    if (triggerableManager) triggerableManager->removeTriggerable(this);"
+    },
+    {
+      "new": "    TriggerableTarget* target = TriggerableManager::m_instance->getTriggerableTargetByName(",
+      "old": "    TriggerableTarget* target = triggerableManager->getTriggerableTargetByName("
+    },
+    {
+      "new": "inline float occupiedDistance(const Vec3& from, const Vec3& to)\n{\n    Vec3 delta;\n    const Vec3 start(from.x, from.y, from.z);\n    const Vec3 end(to.x, to.y, to.z);\n    delta.x = end.x - start.x;\n    delta.y = end.y - start.y;\n    delta.z = end.z - start.z;\n    return sqrtf(delta.x * delta.x + delta.y * delta.y + delta.z * delta.z);\n}\nbool usePressed(const io::PlayerInput& input)\n",
+      "old": "bool usePressed(const io::PlayerInput& input)\n"
+    },
+    {
+      "new": "    TriggerableManager* manager = TriggerableManager::m_instance;\n    if (manager) manager->removeTriggerable(this);\n",
+      "old": "    if (TriggerableManager::m_instance) TriggerableManager::m_instance->removeTriggerable(this);\n"
+    },
+    {
+      "new": "        if (occupiedDistance(position, vehiclePosition) <= m_template->m_radius) return true;\n",
+      "old": "        if (((area_distance_arithmetic::distance(position,vehiclePosition))<=((m_template->m_radius)))) return true;\n"
+    },
+    {
+      "new": "    float elapsedTime = static_cast<float>(WorldPref::getTickCount() - m_unresolved150[1]);\n    elapsedTime *= static_cast<float>(WorldPref::getTickTime());\n    if (elapsedTime < m_template->m_float198) return;\n    std::vector<IObject*> objects;\n    for (__typeof__(m_objectsInArea.begin()) it = m_objectsInArea.begin(); it != m_objectsInArea.end(); ++it)\n        handleTrigger(deltaTime);\n    m_unresolved150[0] = WorldPref::getTickCount();\n}\n",
+      "old": "    const float elapsedTicks = static_cast<float>(WorldPref::getTickCount() - m_unresolved150[1]);\n    if (m_template->m_float198 <= WorldPref::getTickTime() * elapsedTicks)\n    {\n         \n        for (__typeof__(m_objectsInArea.begin()) it = m_objectsInArea.begin(); it != m_objectsInArea.end(); ++it)\n            handleTrigger(deltaTime);\n        m_unresolved150[0] = WorldPref::getTickCount();\n    }\n}\n"
     }
   ],
   "version": 1

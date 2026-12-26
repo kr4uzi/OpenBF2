@@ -25,6 +25,8 @@ namespace world { class IPlayer; }
  
 class ISpawnManager : public IBase
 {
+public:
+    ISpawnManager();
 };
 
 class SpawnManager : public ISpawnManager
@@ -40,7 +42,7 @@ public:
     virtual ~SpawnManager();                                   
 
      
-    virtual void  addSpawnPoint(ISpawnPoint* point, int group);           
+    virtual bool  addSpawnPoint(ISpawnPoint* point, int group);           
     virtual void  remove(const ISpawnPoint* point);                       
     virtual void  removeAll();                                            
     virtual void  removeGroup(int groupId);                               

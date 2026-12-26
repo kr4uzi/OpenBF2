@@ -1,4 +1,6 @@
 /* RECON: partial 33:343 */ #line 1 "Game/GameEvents/IssueSquadOrderEvent.cpp"
+#include <iostream>
+#line 1
 #include "IssueSquadOrderEvent.h"
 
 #include "../../Core/IBase.h"

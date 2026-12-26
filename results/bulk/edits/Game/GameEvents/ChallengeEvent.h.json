@@ -1,0 +1,9 @@
+{
+  "edits": [
+    {
+      "new": "      char          m_challengeString[CHALLENGE_SIZE + 1];\n      char          m_modName[MOD_NAME_BUFFER_SIZE];\n      unsigned char m_modNameLength;\n",
+      "old": "      char          m_challengeString[CHALLENGE_SIZE];\n      unsigned char m_modNameLength;\n      char          m_modName[MOD_NAME_BUFFER_SIZE];\n"
+    }
+  ],
+  "version": 1
+}

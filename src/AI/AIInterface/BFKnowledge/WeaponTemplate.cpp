@@ -1,6 +1,6 @@
 /* RECON: partial 33:4402 */ #line 1 "AI/AIInterface/BFKnowledge/WeaponTemplate.cpp"
  
-
+#include <iostream>
 #include "WeaponTemplate.h"
 
 #include "BFGame.h"                                           
@@ -74,7 +74,7 @@ bool WeaponTemplate::init(float drag, float gravityModifier, float exitVelocity,
                           io::PlayerInputMap weaponZoom, io::PlayerInputMap altFire, int itemIndex,
                           WeaponType weaponType, float replenishRadius,
                           WeaponGuidingSystem guidingSystem)
-/* RECON: unverified 33:44763 */ {
+{
     if (m_initialized ||
         static_cast<IAIGame*>(CommonSingletonServer::m_iaiGame)->getIsPrecaching())     
         return false;

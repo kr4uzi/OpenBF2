@@ -195,12 +195,12 @@ void AreaObject::renderLines() {}
 /* RECON: missing 33:21174 dice::hfe::world::BundleTemplate::getRef */
 /* RECON: missing 33:22642 dice::hfe::LocalBoundingBox::expand */
 /* RECON: missing 33:23876 dice::hfe::world::AreaObjectTemplate::~AreaObjectTemplate */
-/* RECON: missing 33:27887 _ZSt24__uninitialized_copy_auxIN9__gnu_cxx17__normal_iteratorIPN4dice3hfe4Vec2ESt6vectorIS4_SaIS4_EEEES9_ET0_T_SB_SA_12__false_type */
+/* RECON: missing 33:27887 std::__uninitialized_copy_aux */
 /* RECON: missing 33:37038 dice::hfe::world::AreaObjectTemplate::queryImplementation */
 /* RECON: missing 33:37485 dice::hfe::world::BundleTemplate::queryInterface */
 /* RECON: missing 33:37689 dice::hfe::world::AreaObjectTemplate::~AreaObjectTemplate */
 /* RECON: missing 33:40214 _ZThn8_N4dice3hfe5world18AreaObjectTemplate10makeScriptEPNS0_2io7IStreamE */
-/* RECON: missing 33:44191 _ZNSt6vectorIN4dice3hfe4Vec2ESaIS2_EE13_M_insert_auxEN9__gnu_cxx17__normal_iteratorIPS2_S4_EERKS2_ */
+/* RECON: missing 33:44191 std::vector::_M_insert_aux */
 /* RECON: missing 33:44575 dice::hfe::world::BundleTemplate::addRef */
 /* RECON: missing 33:46360 _ZThn128_N4dice3hfe5world6Object6addRefEv */
 /* RECON: missing 33:47584 _ZThn48_NK4dice3hfe5world14BundleTemplate14queryInterfaceEj */

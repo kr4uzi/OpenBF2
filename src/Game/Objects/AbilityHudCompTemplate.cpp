@@ -144,7 +144,7 @@ AbilityHudInfo* AbilityHudComp::getHudInfo()
 
  
 void AbilityHudComp::setHealingActive(bool active)
-/* RECON: unverified 33:36975 */ {
+{
     if (active)
     {
         if (!m_isPlayingHealSound)
@@ -162,7 +162,7 @@ void AbilityHudComp::setHealingActive(bool active)
 
  
 void AbilityHudComp::setRepairingActive(bool active)
-/* RECON: unverified 33:42669 */ {
+{
     if (active)
     {
         if (!m_isPlayingRepairSound)
@@ -180,7 +180,7 @@ void AbilityHudComp::setRepairingActive(bool active)
 
  
 void AbilityHudComp::setAmmoActive(bool active)
-/* RECON: unverified 33:21468 */ {
+{
     if (active)
     {
         if (!m_isPlayingAmmoSound)
@@ -198,7 +198,7 @@ void AbilityHudComp::setAmmoActive(bool active)
 
  
 void AbilityHudComp::setGetHealActive(bool active)
-/* RECON: unverified 33:63574 */ {
+{
     if (active)
     {
         if (!m_getHealActive)
@@ -216,7 +216,7 @@ void AbilityHudComp::setGetHealActive(bool active)
 
  
 void AbilityHudComp::setGetRepairActive(bool active)
-/* RECON: unverified 33:32251 */ {
+{
     if (active)
     {
         if (!m_getRepairActive)
@@ -234,7 +234,7 @@ void AbilityHudComp::setGetRepairActive(bool active)
 
  
 void AbilityHudComp::setGetAmmoActive(bool active)
-/* RECON: unverified 33:66131 */ {
+{
     if (active)
     {
         if (!m_getAmmoActive)
@@ -269,7 +269,7 @@ bool AbilityHudComp::isPlayingAmmoSound() const
  
  
 void AbilityHudComp::forceStopAllSound()
-/* RECON: unverified 33:24503 */ {
+{
     g_bfSound->stopSound(m_template->m_repairingSound);
     m_isPlayingRepairSound = false;
 

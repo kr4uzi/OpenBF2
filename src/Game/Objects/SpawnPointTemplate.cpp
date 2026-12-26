@@ -88,6 +88,8 @@ void* SpawnPointTemplate::queryInterface(unsigned int iid) const
         return static_cast<io::IConsoleSaveable*>(self);
     if (iid == IID_ISpawnPointTemplate)           
         return static_cast<ISpawnPointTemplate*>(self);
+    if (iid == io::IID_IConsoleSaveable)
+        return static_cast<io::IConsoleSaveable*>(self);
     return 0;
 }
 
@@ -97,10 +99,10 @@ unsigned int SpawnPointTemplate::getClassID() const { return CID_SpawnPointTempl
  
  
 void* SpawnPointTemplate::queryImplementation(unsigned int classId)
-/* RECON: different 33:54640 */ {
-    if (classId == CID_SpawnPointTemplate || classId == world::CID_ObjectTemplate)
+{
+    if (classId == CID_SpawnPointTemplate)
         return this;
-    return 0;
+    return classId == world::CID_ObjectTemplate ? this : 0;
 }
 
  
@@ -111,7 +113,11 @@ world::IObject* SpawnPointTemplate::createObject() const
 }
 
  
-void  SpawnPointTemplate::setSpawnPositionOffset(Vec3& v)   /* RECON: different 33:32076 */ { m_spawnPositionOffset = v; }
+void  SpawnPointTemplate::setSpawnPositionOffset(Vec3& v)
+/* RECON: different 33:32076 */ {
+    Vec3* dst = &m_spawnPositionOffset;
+    *dst = v;
+}
 Vec3& SpawnPointTemplate::getSpawnPositionOffset()          { return m_spawnPositionOffset; }
 void  SpawnPointTemplate::setSpawnPreventionDelay(float v)  { m_spawnPreventionDelay = v; }
 float SpawnPointTemplate::getSpawnPreventionDelay()         { return m_spawnPreventionDelay; }

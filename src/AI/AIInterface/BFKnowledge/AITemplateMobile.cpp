@@ -1,6 +1,6 @@
 /* RECON: partial 33:4299 */ #line 1 "AI/AIInterface/BFKnowledge/AITemplateMobile.cpp"
  
-
+#include <iostream>
 #include "AITemplateMobile.h"
 
 #include "AIObjectMobile.h"
@@ -71,7 +71,7 @@ void AITemplateMobile::setHearingProbability(float first, float second)
 
  
 void AITemplateMobile::setPathfindingMap(const std::string& name)
-/* RECON: unverified 33:29080 */ {
+{
     m_vehicleNumber = static_cast<IAIPathfindingCourier*>(CommonSingletonServer::m_iaiPathfindingCourier)
                           ->getVehicleNumberFromName(name);
 }

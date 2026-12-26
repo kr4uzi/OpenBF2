@@ -95,9 +95,12 @@ void AmbientEffectAreaManager::removeAmbientEffectArea(AmbientEffectArea* area)
 bool AmbientEffectAreaManager::getAreasWithTriggerId(int triggerId, std::vector<IObject*>& objects)
 /* RECON: different 33:59832 */ {
     for (std::set<AmbientEffectArea*>::iterator it = m_areas.begin(); it != m_areas.end(); ++it)
-        if ((*it)->getTriggerId() == triggerId)
-            objects.push_back(static_cast<IObject*>((*it)->queryInterface(IID_IObject)));
-    return !objects.empty();
+    {
+        AmbientEffectArea* area = *it;
+        if (area->getTriggerId() == triggerId)
+            objects.push_back(static_cast<IObject*>(area->queryInterface(IID_IObject)));
+    }
+    return objects.size() != 0;
 }
 
  
@@ -233,9 +236,11 @@ double ambientLifetimeSample(const RandomDistribution& distribution)
  
  
 AmbientEffectArea::AmbientEffectArea(const AmbientEffectAreaTemplate* objectTemplate)
-    : Bundle(objectTemplate), m_refCount(1), m_template(objectTemplate),
-      m_lastRandom(0x759DC150), m_effectContainer(0), m_effectTemplate(0)
+    : Bundle(objectTemplate), m_refCount(1), m_template(objectTemplate)
 /* RECON: different 33:21692 33:67868 */ {
+    m_lastRandom = 0x759DC150;
+    m_effectContainer = 0;
+    m_effectTemplate = 0;
     m_id = areaId++;                 
 
      

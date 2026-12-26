@@ -91,6 +91,34 @@
     {
       "new": "bool ServerSettings::getNoVehicles()\n{\n    std::string mode = settings->stringGet(\"GSGameMode\", \"gpm_cq\");\n\n    if (compareIgnoreCase(mode, \"gpm_coop\") == 0)\n",
       "old": "bool ServerSettings::getNoVehicles()\n{\n    std::string mode = settings->stringGet(std::string(\"GSGameMode\"), std::string(\"gpm_cq\"));\n\n    if (compareIgnoreCase(mode, std::string(\"gpm_coop\")) == 0)\n"
+    },
+    {
+      "new": "void ServerSettings::setEndDelay(int value)\n{\n    m_endDelay = (value > 10) ? value : 10;\n}\n",
+      "old": "void ServerSettings::setEndDelay(int value)\n{\n    m_endDelay = std::max(10, value);\n}\n"
+    },
+    {
+      "new": "void ServerSettings::setAllowFreeCam(bool value)\n{\n    m_allowFreeCam = value;\n    ServerInfo* info = serverInfo;\n    info->m_block.allowFreeCam = value;\n    info->internalSetDirty();\n}\n",
+      "old": "void ServerSettings::setAllowFreeCam(bool value)\n{\n    m_allowFreeCam = value;              \n    serverInfo->m_block.allowFreeCam = value;    \n    serverInfo->internalSetDirty();\n}\n"
+    },
+    {
+      "new": "void ServerSettings::setAllowExternalViews(bool value)\n{\n    m_allowExternalViews = value;\n    ServerInfo* info = serverInfo;\n    info->m_block.allowExternalViews = value;\n    info->internalSetDirty();\n}\n",
+      "old": "void ServerSettings::setAllowExternalViews(bool value)\n{\n    m_allowExternalViews = value;              \n    serverInfo->m_block.allowExternalViews = value;    \n    serverInfo->internalSetDirty();\n}\n"
+    },
+    {
+      "new": "    ServerInfo* info = serverInfo;\n    info->m_block.allowNoseCam = value;\n    info->internalSetDirty();\n",
+      "old": "    serverInfo->m_block.allowNoseCam = value;\n    serverInfo->internalSetDirty();\n"
+    },
+    {
+      "new": "    ServerInfo* info = serverInfo;\n    info->m_block.hitIndicator = value;\n    info->internalSetDirty();\n",
+      "old": "    serverInfo->m_block.hitIndicator = value;\n    serverInfo->internalSetDirty();\n"
+    },
+    {
+      "new": "    ServerInfo* info = serverInfo;\n    info->m_block.teamVoteOnly = value;\n    info->internalSetDirty();\n",
+      "old": "    serverInfo->m_block.teamVoteOnly = value;\n    serverInfo->internalSetDirty();\n"
+    },
+    {
+      "new": "    ServerInfo* info = serverInfo;\n    info->m_block.radioSpamInterval = value;\n    info->internalSetDirty();\n",
+      "old": "    serverInfo->m_block.radioSpamInterval = value;\n    serverInfo->internalSetDirty();\n"
     }
   ],
   "version": 1

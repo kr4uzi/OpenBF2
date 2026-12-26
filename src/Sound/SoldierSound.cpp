@@ -1,6 +1,6 @@
 /* RECON: partial 33:4117 */ #line 1 "Sound/SoldierSound.cpp"
  
-
+#include <iostream>
 #include "SoldierSound.h"
 #include "SoundTickArithmetic.h"
 
@@ -187,11 +187,8 @@ void SoldierSound::playJumpSample()
  
 bool SoldierSound::allowMovementSounds() const
 /* RECON: different 33:12684 */ {
-    if (!m_soldier->getOccupingPlayer())                                 
-        return false;
-    if (!m_soldier->getParent())                                         
-        return true;
-    return m_soldier->getLadderId() != 0;                                
+    return m_soldier->getOccupingPlayer()
+        && (!m_soldier->getParent() || m_soldier->getLadderId());
 }
 
 
@@ -339,9 +336,10 @@ void SoldierSound::update(float  , int* outMaterial)
  
 void SoldierSound::dieHit(int material, float  )
 /* RECON: different 33:49728 */ {
+    int index = 4;
     ISound* const sound = static_cast<ISound*>(
         static_cast<world::MaterialManager*>(world::materialManager)
-            ->getSound(5500u, static_cast<unsigned int>(material), 4, false));
+            ->getSound(5500u, material, index, false));
     if (sound)
         sound->playAt(m_soldier->getAbsolutePosition());                 
 }
@@ -368,7 +366,7 @@ void SoldierSound::playDrowningSound()
 /* RECON: different 33:61212 */ {
     if (m_drowningPlaying)
         return;
-    g_bfSound->playSound(std::string("S_Drowning"));                     
+    g_bfSound->playSound("S_Drowning");
     m_drowningPlaying = true;
 }
 
@@ -382,7 +380,7 @@ void SoldierSound::stopDrowningSound()
 /* RECON: different 33:25958 */ {
     if (!m_drowningPlaying)
         return;
-    g_bfSound->stopSound(std::string("S_Drowning"));                     
+    g_bfSound->stopSound("S_Drowning");
     m_drowningPlaying = false;
 }
 
@@ -435,8 +433,8 @@ void SoldierSound::updateContactMaterial(int material)
  
 
  
-Vec3 SoldierSound::getSwimStrokePos(bool leftStroke) const
-/* RECON: unverified */ {
+Vec3 SoldierSound::getSwimStrokePos(bool leftStroke)
+{
     Vec3 pos;
     pos.x = leftStroke ? -0.05f : 0.05f;
     pos.y = 0.0f;

@@ -287,6 +287,7 @@ bool ClassManager::findServer(IClassServer* server)
  
 void ClassManager::removeServer(IClassServer* server)
 /* RECON: different 33:35283 */ {
+    char buffer[256];
     m_classServerTree.erase(m_classServerTree.find(server));
     server->release();                   
 }
@@ -382,11 +383,9 @@ bool ClassManager::getSingletonClass(const std::string& name, unsigned int& clas
  
 void ClassManager::unregisterSingleton(const std::string& name)
 /* RECON: different 33:58004 */ {
+    char buffer[256];
     std::map<std::string, SingletonInfo>::iterator it = m_normalSingletons.find(name);
-    if (it == m_normalSingletons.end())
-        return;
-
-    if (it->second.flags & 3)
+    if (it != m_normalSingletons.end() && (it->second.flags & 3))
     {
         IBase* obj = *it->second.instance;
         if (obj)
@@ -425,6 +424,7 @@ void* ClassManager::getSingletonAs(const std::string& name, unsigned int iid)
  
 void ClassManager::registerSimpleSingleton(const std::string& name, void* p)
 /* RECON: different 33:56987 */ {
+    char buffer[256];
     m_simpleSingletons.insert(std::make_pair(name, p));
 }
 

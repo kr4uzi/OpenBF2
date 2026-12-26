@@ -59,6 +59,26 @@
     {
       "new": "static int stub_67(int*) /* RECON: stub 33:48603 */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; stub_67(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_67(a); } return x+y+z; }\nvoid AmmoCompTemplate::setReloadTime(float seconds)\n",
       "old": "\nvoid AmmoCompTemplate::setReloadTime(float seconds)\n"
+    },
+    {
+      "new": "{\n    const int nrOfMags = m_template->getNrOfMags();\n    if (nrOfMags == -1)\n    {\n        if (m_template->m_magSize != -1)\n            m_magazines.push_back(m_template->m_magSize);\n    }\n    else\n    {\n        for (int i = 0; i < m_template->getNrOfMags(); ++i)\n            m_magazines.push_back(m_template->m_magSize);\n    }\n",
+      "old": "{\n    m_refCount = 1;\n\n    const int nrOfMags = m_template->getNrOfMags();\n    if (nrOfMags == -1)\n    {\n        if (m_template->getMagSize() != -1)\n            m_magazines.push_back(m_template->getMagSize());\n    }\n    else\n    {\n        for (int i = 0; i < m_template->getNrOfMags(); ++i)\n            m_magazines.push_back(m_template->getMagSize());\n    }\n"
+    },
+    {
+      "new": "        if (amount >= room)\n        {\n            left = amount - room;\n            if (!testOnly)\n            {\n                m_magazines[0] = m_template->getMagSize();\n                m_outOfAmmoNotified = false;\n            }\n        }\n        else\n        {\n            m_magazines[0] += static_cast<int>(amount);\n            left = 0;\n        }\n",
+      "old": "        if (amount < room)\n        {\n            left = 0;\n            m_magazines[0] += static_cast<int>(amount);    \n        }\n        else\n        {\n            left = amount - room;\n            if (!testOnly)\n            {\n                m_magazines[0] = m_template->getMagSize();\n                m_outOfAmmoNotified = false;\n            }\n        }\n"
+    },
+    {
+      "new": "            if (!testOnly)\n                m_magazines.push_back(m_template->m_magSize);\n            --room;\n",
+      "old": "            if (!testOnly)\n                m_magazines.push_back(m_template->getMagSize());\n            --room;\n"
+    },
+    {
+      "new": "    float carry = m_refillCarry;\n    float result = percent;\n\n    if (!needsRefill())\n        return result;\n",
+      "old": "    float carry = m_refillCarry;\n\n    if (!needsRefill())\n        return percent;\n"
+    },
+    {
+      "new": "    int whole = 0;\n",
+      "old": "    float result = percent;\n    int whole = 0;\n"
     }
   ],
   "version": 1

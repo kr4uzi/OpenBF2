@@ -1,4 +1,4 @@
-#line 1 "IO/Console/Object.h"
+/* RECON: partial */ #line 1 "IO/Console/Object.h"
  
 #ifndef IO_CONSOLE_OBJECT_H
 #define IO_CONSOLE_OBJECT_H
@@ -10,6 +10,8 @@ namespace dice { namespace hfe { namespace console {
 class Object
 {
 public:
+    Object() /* RECON: unverified */ {}
+    Object(const char* name, const char* type) : m_name(name), m_type(type) /* RECON: unverified */ {}
     virtual ~Object();
     virtual int executeBinary(unsigned char*, int, std::string*, void*) const;
     virtual int compile(std::string*, int, unsigned char*) const;

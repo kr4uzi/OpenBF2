@@ -27,6 +27,26 @@
     {
       "new": "    IObjectTemplate* t = getTemplate(name);\n    if (t && t->getClassID() == classId)\n        return t;\n    return 0;\n",
       "old": "    IObjectTemplate* t = getTemplate(name);\n    if (t && t->getClassID() != classId)\n        t = 0;\n    return t;\n"
+    },
+    {
+      "new": "    typedef std::list<IObjectTemplate*>::iterator Iter;\n    Iter it(0);\n\n    if (!onlyRuntimeCreated)\n    {\n        for (it = m_globalTemplateList.begin(); it != m_globalTemplateList.end(); ++it)\n            (*it)->release();                           \n",
+      "old": "    typedef std::list<IObjectTemplate*>::iterator Iter;\n\n    if (onlyRuntimeCreated)\n    {\n        for (Iter it = m_globalTemplateList.begin(); it != m_globalTemplateList.end(); )\n        {\n            Iter next = it;\n            ++next;                                     \n            IObjectTemplate* t = *it;\n            if ((t->getFlags() & 0x4000) != 0)          \n                deleteTemplate(t);                      \n            it = next;\n        }\n    }\n    else\n    {\n        for (Iter it = m_globalTemplateList.begin(); it != m_globalTemplateList.end(); ++it)\n            (*it)->release();                           \n"
+    },
+    {
+      "new": "        m_workingFolders.clear();\n        m_objTemplateTree.clear();\n    }\n    else\n    {\n        for (it = m_globalTemplateList.begin(); it != m_globalTemplateList.end(); )\n        {\n            IObjectTemplate* t = *it++;\n            if ((t->getFlags() & 0x4000) != 0)          \n                deleteTemplate(t);                      \n        }\n    }\n",
+      "old": "        m_workingFolders.clear();\n        m_objTemplateTree.clear();\n    }\n"
+    },
+    {
+      "new": "    if (t)\n    {\n        if (t == m_activeTemplate)\n            m_activeTemplate = 0;\n\n        io::mainConsole->removeAutoComplArgument(t->getName());\n\n        m_objTemplateNameHashes.remove(t->getName());       \n\n        m_globalTemplateList.remove(t);\n        m_objTemplateTree.erase(t->getId());\n        m_workingFolders.erase(t->getId());\n\n        t->release();\n    }\n}\n",
+      "old": "    if (!t)\n        return false;                                   \n\n    if (t == m_activeTemplate)\n        m_activeTemplate = 0;\n\n    io::mainConsole->removeAutoComplArgument(t->getName());\n\n    m_objTemplateNameHashes.remove(t->getName());       \n\n    m_globalTemplateList.remove(t);\n    m_objTemplateTree.erase(t->getId());\n    m_workingFolders.erase(t->getId());\n\n    return t->release() != 0;\n}\n"
+    },
+    {
+      "new": "    typedef std::map<unsigned int, std::string>::const_iterator Iter;\n    Iter it;\n    for (it = m_tempClasses.begin(); it != m_tempClasses.end(); ++it)\n        out.insert(out.end(), std::pair<unsigned int, std::string>(it->first, it->second));\n",
+      "old": "    typedef std::map<unsigned int, std::string>::const_iterator Iter;\n    for (Iter it = m_tempClasses.begin(); it != m_tempClasses.end(); ++it)\n        out.insert(out.end(), std::make_pair(it->first, it->second));\n"
+    },
+    {
+      "new": "    typedef std::map<unsigned int, std::string>::const_iterator Iter;\n    Iter it;\n    const std::string& className = name;\n    const std::string::size_type length = className.length();\n    for (it = m_tempClasses.begin(); it != m_tempClasses.end(); ++it)\n    {\n        if (length == it->second.length() &&\n            compareIgnoreCase(className.c_str(), it->second.c_str(),\n                              static_cast<int>(className.length())) == 0)\n",
+      "old": "    typedef std::map<unsigned int, std::string>::const_iterator Iter;\n    for (Iter it = m_tempClasses.begin(); it != m_tempClasses.end(); ++it)\n    {\n        if (name.length() == it->second.length() &&\n            compareIgnoreCase(name.c_str(), it->second.c_str(),\n                              static_cast<int>(name.length())) == 0)\n"
     }
   ],
   "version": 1

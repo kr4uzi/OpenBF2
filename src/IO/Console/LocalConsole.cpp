@@ -1,5 +1,5 @@
 /* RECON: partial 33:4544 */ #line 1 "IO/Console/LocalConsole.cpp"
- 
+#include <iostream>
 #include "LocalConsole.h"
 #include "Manager.h"
 #include "Object.h"
@@ -21,9 +21,8 @@ Console::ResultType LocalConsole::executeLine(const std::string& line, std::stri
 }
 Console::ResultType LocalConsole::executeLine(const std::string& line)
 /* RECON: different 33:46346 */ {
-    Parser* parser = &m_parser;
     std::string result;
-    return static_cast<ResultType>(parser->handleCommand(line, result, static_cast<AccessType>(2)));
+    return static_cast<ResultType>(m_parser.handleCommand(line, result, static_cast<AccessType>(2)));
 }
  
 bool LocalConsole::executeLines(const std::list<std::string>& lines,

@@ -13,6 +13,15 @@ namespace hfe {
 namespace io {
 
  
+PacketBuffer::PacketBuffer()
+/* RECON: unverified */ {
+     
+    PacketBuffer temp(0x40);
+    (void)temp;
+}
+
+ 
+ 
 PacketBuffer::PacketBuffer(unsigned int capacity)
     : m_count(0)                                         
     , m_tail(0)                                          
@@ -52,15 +61,6 @@ PacketBuffer::PacketBuffer(unsigned int capacity)
         m_packets[i].pvoid14 = m_payload + offset;
         offset += kPacketPayloadSize;
     }
-}
-
- 
- 
-PacketBuffer::PacketBuffer()
-/* RECON: different 33:56130 */ {
-     
-    PacketBuffer temp(0x40);
-    (void)temp;
 }
 
  
@@ -115,8 +115,8 @@ Packet* PacketBuffer::getNewPacketPtr()
 
  
  
-bool PacketBuffer::pushBack(const Packet& packet)
-/* RECON: unverified */ {
+bool PacketBuffer::pushBack(dice::hfe::io::Packet& packet)
+{
     if (packet.size > kPacketPayloadSize)                
         return false;
 

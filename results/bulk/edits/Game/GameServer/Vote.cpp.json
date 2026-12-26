@@ -7,6 +7,10 @@
     {
       "new": "    m_playerVotes.insert(std::make_pair(playerId, option));\n",
       "old": "    m_playerVotes.insert(std::pair<const int, int>(playerId, option));\n"
+    },
+    {
+      "new": "#include <iostream>\n#include \"Vote.h\"\n",
+      "old": "\n#include \"Vote.h\"\n"
     }
   ],
   "version": 1

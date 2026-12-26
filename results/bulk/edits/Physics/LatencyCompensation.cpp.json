@@ -1,0 +1,41 @@
+{
+  "edits": [
+    {
+      "new": "#include <iostream>\n#include \"LatencyCompensation.h\"\n",
+      "old": "\n#include \"LatencyCompensation.h\"\n"
+    },
+    {
+      "new": "#include \"../Game/Utility/Vars.h\"\n\nnamespace {\nint*   const g_phyLatencyCompensationUseClientWindow = dice::hfe::Vars::getInt(\"phy-latencyComp-useClientWindow\", 1);\nint*   const g_phyLatencyCompensationUseInput = dice::hfe::Vars::getInt(\"phy-latencyComp-useInput\", 1);\nint*   const g_phyLatencyCompensationUseRenderAhead = dice::hfe::Vars::getInt(\"phy-latencyComp-useRenderAhead\", 0);\nfloat* const g_phyLatencyCompensationMaxRenderAheadTime =\n    dice::hfe::Vars::getFloat(\"phy-latencyComp-maxRenderAheadTime\", 0.033333335f);\nfloat* const g_phyLatencyCompensationPingFactor = dice::hfe::Vars::getFloat(\"phy-latencyComp-pingFactor\", 0.5f);\nfloat* const g_phyLatencyCompensationDefault = dice::hfe::Vars::getFloat(\"phy-latencyComp-default\", 0.05f);\nfloat* const g_phyLatencyCompensationMax = dice::hfe::Vars::getFloat(\"phy-latencyComp-max\", 0.3f);\nfloat* const g_phyLatencyCompensationDebug = dice::hfe::Vars::getFloat(\"phy-latencyComp-debug\", -1.0f);\n}\n\nnamespace dice {\n",
+      "old": "#include \"../Game/Utility/Vars.h\"\n\nnamespace dice {\n"
+    },
+    {
+      "new": "float LatencyCompensation::getMaxLatency()\n{\n    return *g_phyLatencyCompensationMax;\n}\n",
+      "old": "namespace {\n \n \n \nint*   const g_useClientWindow = Vars::getInt(\"phy-latencyComp-useClientWindow\", 1);  \nint*   const g_useInput = Vars::getInt(\"phy-latencyComp-useInput\", 1);                \nint*   const g_useRenderAhead = Vars::getInt(\"phy-latencyComp-useRenderAhead\", 0);    \nfloat* const g_maxRenderAheadTime =\n    Vars::getFloat(\"phy-latencyComp-maxRenderAheadTime\", 0.033333335f);                \nfloat* const g_pingFactor = Vars::getFloat(\"phy-latencyComp-pingFactor\", 0.5f);        \nfloat* const g_defaultLatency = Vars::getFloat(\"phy-latencyComp-default\", 0.05f);     \nfloat* const g_maxLatency = Vars::getFloat(\"phy-latencyComp-max\", 0.3f);              \nfloat* const g_debugLatency = Vars::getFloat(\"phy-latencyComp-debug\", -1.0f);         \n}\n\n \nfloat LatencyCompensation::getMaxLatency()\n{\n    return *g_maxLatency;\n}\n"
+    },
+    {
+      "new": "    if (*g_phyLatencyCompensationUseInput)\n        latency += io::inputSampleLatency;               \n\n    if (!*g_phyLatencyCompensationUseRenderAhead)\n        return latency;\n\n    float renderAhead =\n        static_cast<float>(rendererFrameCount) * rendererInverseFrameTime;\n    if (renderAhead > *g_phyLatencyCompensationMaxRenderAheadTime)\n        renderAhead = *g_phyLatencyCompensationMaxRenderAheadTime;\n",
+      "old": "    if (*g_useInput)\n        latency += io::inputSampleLatency;               \n\n    if (!*g_useRenderAhead)\n        return latency;\n\n    float renderAhead =\n        static_cast<float>(rendererFrameCount) * rendererInverseFrameTime;\n    if (renderAhead > *g_maxRenderAheadTime)\n        renderAhead = *g_maxRenderAheadTime;\n"
+    },
+    {
+      "new": "    const __typeof__((((latency))+((*g_phyLatencyCompensationDefault)))) result = (((latency))+((*g_phyLatencyCompensationDefault)));\n    return ((result)>((*g_phyLatencyCompensationMax))) ? (*g_phyLatencyCompensationMax) : result;\n#else\n    latency += *g_phyLatencyCompensationDefault;\n    if (latency > *g_phyLatencyCompensationMax)\n        return *g_phyLatencyCompensationMax;\n    return latency;\n#endif\n}\n",
+      "old": "    const __typeof__((((latency))+((*g_defaultLatency)))) result = (((latency))+((*g_defaultLatency)));\n    return ((result)>((*g_maxLatency))) ? (*g_maxLatency) : result;\n#else\n    latency += *g_defaultLatency;\n    if (latency > *g_maxLatency)\n        return *g_maxLatency;\n    return latency;\n#endif\n}\n"
+    },
+    {
+      "new": "    float latency=(*g_phyLatencyCompensationDebug);\n    if ((((0))>=(latency))) {\n        if (!m_isEnabled || !player) return (0);\n        if (player->getIsRemote()) {\n            latency=(((((static_cast<uint32_t>(player->getPing())))*((*g_phyLatencyCompensationPingFactor))))*((0.001f)));\n            if (*g_phyLatencyCompensationUseClientWindow) {\n                const float saved=((float)(latency));\n                const uint32_t interpolation=player->getInterpolationTime();\n                latency=(((saved))+((((interpolation))*((0.001f)))));\n            } else latency=((latency)+((*g_phyLatencyCompensationDefault)));\n        } else latency=(getLocalLatency(player));\n    }\n    return ((latency)>((*g_phyLatencyCompensationMax))) ? (*g_phyLatencyCompensationMax) : latency;\n",
+      "old": "    float latency=(*g_debugLatency);\n    if ((((0))>=(latency))) {\n        if (!m_isEnabled || !player) return (0);\n        if (player->getIsRemote()) {\n            latency=(((((static_cast<uint32_t>(player->getPing())))*((*g_pingFactor))))*((0.001f)));\n            if (*g_useClientWindow) {\n                const float saved=((float)(latency));\n                const uint32_t interpolation=player->getInterpolationTime();\n                latency=(((saved))+((((interpolation))*((0.001f)))));\n            } else latency=((latency)+((*g_defaultLatency)));\n        } else latency=(getLocalLatency(player));\n    }\n    return ((latency)>((*g_maxLatency))) ? (*g_maxLatency) : latency;\n"
+    },
+    {
+      "new": "    float latency = *g_phyLatencyCompensationDebug;\n    if (latency <= 0.0f)\n",
+      "old": "    float latency = *g_debugLatency;\n    if (latency <= 0.0f)\n"
+    },
+    {
+      "new": "            latency = static_cast<float>(player->getPing()) * *g_phyLatencyCompensationPingFactor * 0.001f;\n            if (*g_phyLatencyCompensationUseClientWindow)\n                latency += static_cast<float>(player->getInterpolationTime()) * 0.001f;\n            else\n                latency += *g_phyLatencyCompensationDefault;\n",
+      "old": "            latency = static_cast<float>(player->getPing()) * *g_pingFactor * 0.001f;\n            if (*g_useClientWindow)\n                latency += static_cast<float>(player->getInterpolationTime()) * 0.001f;\n            else\n                latency += *g_defaultLatency;\n"
+    },
+    {
+      "new": "    if (latency > *g_phyLatencyCompensationMax)\n        return *g_phyLatencyCompensationMax;\n    return latency;\n#endif\n}\n\n}  \n",
+      "old": "    if (latency > *g_maxLatency)\n        return *g_maxLatency;\n    return latency;\n#endif\n}\n\n}  \n"
+    }
+  ],
+  "version": 1
+}

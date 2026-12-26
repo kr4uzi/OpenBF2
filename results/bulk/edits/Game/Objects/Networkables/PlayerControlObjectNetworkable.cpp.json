@@ -7,6 +7,14 @@
     {
       "new": "    Record* ring = new Record[4];\n    m_records = ring;\n",
       "old": "    Record* ring = new Record[4];                                                 \n    for (int i = 0; i < 4; ++i)\n    {\n        ring[i].time   = 0.0f;\n        ring[i].byte04 = false;\n         \n         \n         \n        ring[i].weaponIndex[0] = ring[i].weaponIndex[1] = ring[i].weaponIndex[2] = 0;\n        ring[i].isDucking = false;\n         \n    }\n    m_records = ring;                                                             \n"
+    },
+    {
+      "new": "static int stub_1(int*) /* RECON: stub 33:62368 */ { int a[40]; a[0] = 0; stub_1(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_1(a); } return x+y+z; }  \nint getWeaponIndex(const std::vector<world::IObject*>& weapons, world::IObject* weapon)\n",
+      "old": " \nint getWeaponIndex(const std::vector<world::IObject*>& weapons, world::IObject* weapon)\n"
+    },
+    {
+      "new": "#include <iostream>\n#include \"Networkables.h\"\n",
+      "old": "\n#include \"Networkables.h\"\n"
     }
   ],
   "version": 1

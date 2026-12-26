@@ -69,7 +69,7 @@ public:
      
      
      
-    virtual ~NullNametagManager() /* RECON: different 33:35997 */ {}
+    virtual ~NullNametagManager() {}
      
      
      
@@ -100,7 +100,7 @@ namespace hfe {
 INametagManager* SingletonServer::m_iNametagManager = 0;      
 
 void SingletonServer::init()
-/* RECON: unverified 33:40801 */ {
+{
     m_iNametagManager = static_cast<INametagManager*>(
         classManager->getSingleton("NametagManager"));
 
@@ -110,3 +110,4 @@ void SingletonServer::init()
 
 }  
 }  
+static int stub_end(int*) /* RECON: stub 33:2965 */ { int a[40]; a[0] = 0; a[1] = 0; stub_end(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_end(a); } return x+y+z; }

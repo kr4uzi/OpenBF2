@@ -28,25 +28,10 @@ KickBanEvent::KickBanEvent(int playerId, bool field10, int field14)
     , m_playerId(playerId)
     , m_field10(field10)
     , m_field14(field14)
-/* RECON: unverified 33:26151 33:45286 */ {
+{
     if (gameLogic->isServer())
         executeClient();
 }
-
-void KickBanEvent::executeClient()
-/* RECON: different 33:46749 */ {
-    if (!world::playerManager->getPlayerFromId(m_playerId))
-        return;
-
-    eventManager->postEvent(ECHud, NOTIFY_KICK_BAN, &m_playerId, 0.0f);
-} 
-/* RECON_SIMILAR 33:54740 -> 33:45452 dice::hfe::RankEvent::executeServer(int) [44/68] */
-bool KickBanEvent::executeServer(int)
-/* RECON: different 33:54740 */ {
-    Debug(DEBUGTYPE_6, "Game/GameEvents/KickBanEvent.cpp", 97, "")
-        << "Server shouldnt get KickBanEvents from outside.";
-    return true;
-} 
 
 bool KickBanEvent::deSerialize(io::BitStream* stream)
 {
@@ -95,6 +80,21 @@ bool KickBanEvent::serialize(io::BitStream* stream)
         return true;
     stream->clearError();
     return false;
+} 
+
+void KickBanEvent::executeClient()
+/* RECON: different 33:46749 */ {
+    if (!world::playerManager->getPlayerFromId(m_playerId))
+        return;
+
+    eventManager->postEvent(ECHud, NOTIFY_KICK_BAN, &m_playerId, 0.0f);
+} 
+/* RECON_SIMILAR 33:54740 -> 33:45452 dice::hfe::RankEvent::executeServer(int) [44/68] */
+static int stub_4(int*) /* RECON: stub 33:46749 */ { int a[40]; a[0] = 0; stub_4(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_4(a); } return x+y+z; } bool KickBanEvent::executeServer(int)
+{
+    Debug(DEBUGTYPE_6, "Game/GameEvents/KickBanEvent.cpp", 97, "")
+        << "Server shouldnt get KickBanEvents from outside.";
+    return true;
 } 
 }
 }

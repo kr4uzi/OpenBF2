@@ -105,7 +105,7 @@ float BasicPhysicsSystem::getAirDensityZeroAtHeight()
  
  
 std::string BasicPhysicsSystem::listProperties()
-/* RECON: unverified 33:25615 */ {
+{
     return physicsNodeManager->listProperties();     
 }
 

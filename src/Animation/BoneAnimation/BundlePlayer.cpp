@@ -2,7 +2,7 @@
 
  
 
-
+#include <iostream>
 #include "BundlePlayer.h"
 
 #include "Bundle.h"

@@ -3,6 +3,10 @@
     {
       "new": "    explicit IAIObjectArmament(IAIObject* object);\n",
       "old": "    explicit IAIObjectArmament(IAIObject* object) : m_object(object) {}\n"
+    },
+    {
+      "new": "    virtual ~IAIObjectUnit();\n",
+      "old": "    virtual ~IAIObjectUnit() {}\n"
     }
   ],
   "version": 1

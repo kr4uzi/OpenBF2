@@ -98,7 +98,7 @@ EngineTemplate::EngineTemplate()
     m_dampenSprintRotationalForceInAirMod = 1.0f; 
     m_newCar2MinRpm = 1000.0f;                    
     m_newCar2MaxRpm = 4000.0f;                    
-    m_newCar2UseClutchedTorque = 0;               
+    m_newCar2UseClutchedTorque = false;               
      
      
 #if !DEDICATED || defined(_WIN32)
@@ -306,20 +306,11 @@ float EngineTemplate::getTorque(float rpm) const
 
  
  
-#if DEDICATED && !defined(_MSC_VER)
-static inline bool differs(float value)
-/* RECON: unverified */ {
-    return !(fabsf(value) <= 1.1920929e-7f);
-}
-#endif
-
 bool EngineTemplate::makeScript(io::IStream* stream)
 /* RECON: different 33:55793 */ {
     std::ostringstream out;
     if (!RotationalBundleTemplate::makeScript(stream)) return false;
-    out << "ObjectTemplate.setEngineType ";
-    out << static_cast<EngineType>(m_engineType);
-    out << std::endl;
+    out << "ObjectTemplate.setEngineType " << static_cast<EngineType>(m_engineType) << std::endl;
     out << "ObjectTemplate.setTorque " << m_torque << std::endl;
     out << "ObjectTemplate.setDifferential " << m_differential << std::endl;
     if (m_numberOfGears != 1) out << "ObjectTemplate.setNumberOfGears " << m_numberOfGears << std::endl;
@@ -329,9 +320,9 @@ bool EngineTemplate::makeScript(io::IStream* stream)
     if (m_distributionB.m_samples[20] != 3.5f || m_distributionB.m_samples[40] != 2.2f ||
         m_distributionB.m_samples[60] != 1.5f || m_distributionB.m_samples[80] != 1.1f ||
         m_distributionB.m_samples[100] != 0.94f)
-        out << "ObjectTemplate.setGearRatios " << m_distributionB.m_samples[20] << ' '
-            << m_distributionB.m_samples[40] << ' ' << m_distributionB.m_samples[60] << ' '
-            << m_distributionB.m_samples[80] << ' ' << m_distributionB.m_samples[100] << ' ' << std::endl;
+        out << "ObjectTemplate.setGearRatios " << m_distributionB.m_samples[20] << " "
+            << m_distributionB.m_samples[40] << " " << m_distributionB.m_samples[60] << " "
+            << m_distributionB.m_samples[80] << " " << m_distributionB.m_samples[100] << " " << std::endl;
     if (m_noPropellerEffectAtSpeed != 100.0f)
     {
         out << "ObjectTemplate.noPropellerEffectAtSpeed " << m_noPropellerEffectAtSpeed << std::endl;
@@ -358,7 +349,12 @@ bool EngineTemplate::makeScript(io::IStream* stream)
         out << "ObjectTemplate.HeatIncrement " << m_heatIncrement << std::endl;
         if (m_coolingFactor != 0.0f) out << "ObjectTemplate.CoolingFactor " << m_coolingFactor << std::endl;
         if (m_heatBarType != 4)
-            out << (m_heatBarType == 5 ? "ObjectTemplate.setHeatBarType G" : "ObjectTemplate.setHeatBarType B") << std::endl;
+        {
+            if (m_heatBarType == 5)
+                out << "ObjectTemplate.setHeatBarType G" << std::endl;
+            else
+                out << "ObjectTemplate.setHeatBarType B" << std::endl;
+        }
         if (!m_inverseHeatBar) out << "ObjectTemplate.InverseHeatBar 1" << std::endl;
     }
     if (m_spinWhenNoEngineInAir != 0.0f) out << "ObjectTemplate.spinWhenNoEngineInAir " << m_spinWhenNoEngineInAir << std::endl;
@@ -370,12 +366,12 @@ bool EngineTemplate::makeScript(io::IStream* stream)
 #if DEDICATED && !defined(_MSC_VER)
      
     
-    if (differs((((float)((((m_trackTurnLowAmplitude))-((2)))))))) out << "ObjectTemplate.trackTurnLowAmplitude " << m_trackTurnLowAmplitude << std::endl;
-    if (differs((((m_trackTurnLowOffset))-((-1.5f))))) out << "ObjectTemplate.trackTurnLowOffset " << m_trackTurnLowOffset << std::endl;
-    if (differs((((m_trackTurnHighAmplitude))-((1.3f))))) out << "ObjectTemplate.trackTurnHighAmplitude " << m_trackTurnHighAmplitude << std::endl;
-    if (differs((((m_trackTurnHighOffset))-((0.45f))))) out << "ObjectTemplate.trackTurnHighOffset " << m_trackTurnHighOffset << std::endl;
-    if (differs((((m_trackTurnAcceleration))-((120))))) out << "ObjectTemplate.trackTurnAcceleration " << m_trackTurnAcceleration << std::endl;
-    if (differs((((m_trackTurnSpeed))-((1.5f))))) out << "ObjectTemplate.trackTurnSpeed " << m_trackTurnSpeed << std::endl;
+    if (!(fabsf(m_trackTurnLowAmplitude - 2.0f) <= 1.1920929e-7f)) out << "ObjectTemplate.trackTurnLowAmplitude " << m_trackTurnLowAmplitude << std::endl;
+    if (!(fabsf(m_trackTurnLowOffset - -1.5f) <= 1.1920929e-7f)) out << "ObjectTemplate.trackTurnLowOffset " << m_trackTurnLowOffset << std::endl;
+    if (!(fabsf(m_trackTurnHighAmplitude - 1.3f) <= 1.1920929e-7f)) out << "ObjectTemplate.trackTurnHighAmplitude " << m_trackTurnHighAmplitude << std::endl;
+    if (!(fabsf(m_trackTurnHighOffset - 0.45f) <= 1.1920929e-7f)) out << "ObjectTemplate.trackTurnHighOffset " << m_trackTurnHighOffset << std::endl;
+    if (!(fabsf(m_trackTurnAcceleration - 120.0f) <= 1.1920929e-7f)) out << "ObjectTemplate.trackTurnAcceleration " << m_trackTurnAcceleration << std::endl;
+    if (!(fabsf(m_trackTurnSpeed - 1.5f) <= 1.1920929e-7f)) out << "ObjectTemplate.trackTurnSpeed " << m_trackTurnSpeed << std::endl;
 #else
     if (std::fabs(static_cast<double>(m_trackTurnLowAmplitude) - 2.0f) > 1.1920929e-7f) out << "ObjectTemplate.trackTurnLowAmplitude " << m_trackTurnLowAmplitude << std::endl;
     if (std::fabs(static_cast<double>(m_trackTurnLowOffset) - -1.5f) > 1.1920929e-7f) out << "ObjectTemplate.trackTurnLowOffset " << m_trackTurnLowOffset << std::endl;
@@ -386,26 +382,26 @@ bool EngineTemplate::makeScript(io::IStream* stream)
 #endif
     if ((m_engineType & 0xC2) == 0xC2)
     {
-        out << "ObjectTemplate.newCar2.minRpm " << m_newCar2MinRpm << std::endl;
-        out << "ObjectTemplate.newCar2.maxRpm " << m_newCar2MaxRpm << std::endl;
-        out << "ObjectTemplate.newCar2.useClutchedTorque " << (m_newCar2UseClutchedTorque != 0) << std::endl;
-        out << "ObjectTemplate.newCar2.wheelInertia " << m_newCar2WheelInertia << std::endl;
-        out << "ObjectTemplate.newCar2.engineFeedbackMod " << m_newCar2EngineFeedbackMod << std::endl;
-        out << "ObjectTemplate.newCar2.brakeTorque " << m_newCar2BrakeTorque << std::endl;
-        out << "ObjectTemplate.newCar2.engineBrakeTorque " << m_newCar2EngineBrakeTorque << std::endl;
-        out << "ObjectTemplate.newCar2.frictionTorque " << m_newCar2FrictionTorque << std::endl;
-        out << "ObjectTemplate.newCar2.frictionMod " << m_newCar2FrictionMod << std::endl;
-        out << "ObjectTemplate.newCar2.slopeTorqueMod " << m_newCar2SlopeTorqueMod << std::endl;
-        out << "ObjectTemplate.newCar2.wheelLongFrictionMod " << m_newCar2WheelLongFrictionMod << std::endl;
-        out << "ObjectTemplate.newCar2.wheelLongDriveFrictionMod " << m_newCar2WheelLongDriveFrictionMod << std::endl;
-        out << "ObjectTemplate.newCar2.wheelLongPeakAt " << m_newCar2WheelLongPeakAt << std::endl;
-        out << "ObjectTemplate.newCar2.wheelLongMinDynamicFriction " << m_newCar2WheelLongMinDynamicFriction << std::endl;
-        out << "ObjectTemplate.newCar2.wheelLongScale " << m_newCar2WheelLongScale << std::endl;
-        out << "ObjectTemplate.newCar2.wheelLatFrictionMod " << m_newCar2WheelLatFrictionMod << std::endl;
-        out << "ObjectTemplate.newCar2.wheelLatDriveFrictionMod " << m_newCar2WheelLatDriveFrictionMod << std::endl;
-        out << "ObjectTemplate.newCar2.wheelLatPeakAt " << m_newCar2WheelLatPeakAt << std::endl;
-        out << "ObjectTemplate.newCar2.wheelLatMinDynamicFriction " << m_newCar2WheelLatMinDynamicFriction << std::endl;
-        out << "ObjectTemplate.newCar2.wheelLatScale " << m_newCar2WheelLatScale << std::endl;
+        out << "ObjectTemplate.newCar2." << "minRpm " << m_newCar2MinRpm << std::endl;
+        out << "ObjectTemplate.newCar2." << "maxRpm " << m_newCar2MaxRpm << std::endl;
+        out << "ObjectTemplate.newCar2." << "useClutchedTorque " << m_newCar2UseClutchedTorque << std::endl;
+        out << "ObjectTemplate.newCar2." << "wheelInertia " << m_newCar2WheelInertia << std::endl;
+        out << "ObjectTemplate.newCar2." << "engineFeedbackMod " << m_newCar2EngineFeedbackMod << std::endl;
+        out << "ObjectTemplate.newCar2." << "brakeTorque " << m_newCar2BrakeTorque << std::endl;
+        out << "ObjectTemplate.newCar2." << "engineBrakeTorque " << m_newCar2EngineBrakeTorque << std::endl;
+        out << "ObjectTemplate.newCar2." << "frictionTorque " << m_newCar2FrictionTorque << std::endl;
+        out << "ObjectTemplate.newCar2." << "frictionMod " << m_newCar2FrictionMod << std::endl;
+        out << "ObjectTemplate.newCar2." << "slopeTorqueMod " << m_newCar2SlopeTorqueMod << std::endl;
+        out << "ObjectTemplate.newCar2." << "wheelLongFrictionMod " << m_newCar2WheelLongFrictionMod << std::endl;
+        out << "ObjectTemplate.newCar2." << "wheelLongDriveFrictionMod " << m_newCar2WheelLongDriveFrictionMod << std::endl;
+        out << "ObjectTemplate.newCar2." << "wheelLongPeakAt " << m_newCar2WheelLongPeakAt << std::endl;
+        out << "ObjectTemplate.newCar2." << "wheelLongMinDynamicFriction " << m_newCar2WheelLongMinDynamicFriction << std::endl;
+        out << "ObjectTemplate.newCar2." << "wheelLongScale " << m_newCar2WheelLongScale << std::endl;
+        out << "ObjectTemplate.newCar2." << "wheelLatFrictionMod " << m_newCar2WheelLatFrictionMod << std::endl;
+        out << "ObjectTemplate.newCar2." << "wheelLatDriveFrictionMod " << m_newCar2WheelLatDriveFrictionMod << std::endl;
+        out << "ObjectTemplate.newCar2." << "wheelLatPeakAt " << m_newCar2WheelLatPeakAt << std::endl;
+        out << "ObjectTemplate.newCar2." << "wheelLatMinDynamicFriction " << m_newCar2WheelLatMinDynamicFriction << std::endl;
+        out << "ObjectTemplate.newCar2." << "wheelLatScale " << m_newCar2WheelLatScale << std::endl;
     }
      
     m_engineSound.serialize(out);

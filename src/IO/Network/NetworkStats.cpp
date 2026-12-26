@@ -58,11 +58,11 @@ BasicNetworkStats::~BasicNetworkStats()
  
 void BasicNetworkStats::sampleNetworkableWriteStats()
 /* RECON: different 33:27299 */ {
+    std::map<std::string, RegistredNetworkStats*>::iterator it(0);
     std::map<std::string, RegistredNetworkStats*>* stats =
         RegistredNetworkStats::getNetworkStatsMap();
     m_networkableWriteBits.resize(0);
-    for (std::map<std::string, RegistredNetworkStats*>::iterator it = stats->begin();
-         it != stats->end(); ++it) {
+    for (it = stats->begin(); it != stats->end(); ++it) {
         m_networkableWriteBits.push_back(static_cast<float>(it->second->m_writeBits));
         it->second->m_writeBits = 0;
     }
@@ -71,11 +71,11 @@ void BasicNetworkStats::sampleNetworkableWriteStats()
  
 void BasicNetworkStats::sampleNetworkableReadStats()
 /* RECON: different 33:43820 */ {
+    std::map<std::string, RegistredNetworkStats*>::iterator it(0);
     std::map<std::string, RegistredNetworkStats*>* stats =
         RegistredNetworkStats::getNetworkStatsMap();
     m_networkableReadBits.resize(0);
-    for (std::map<std::string, RegistredNetworkStats*>::iterator it = stats->begin();
-         it != stats->end(); ++it) {
+    for (it = stats->begin(); it != stats->end(); ++it) {
         m_networkableReadBits.push_back(static_cast<float>(it->second->m_readBits));
         it->second->m_readBits = 0;
     }
@@ -120,7 +120,7 @@ void BasicNetworkStats::sampleStreamManagerWriteStats(IClientConnection* connect
 
  
 void BasicNetworkStats::updateClientStats()
-/* RECON: unverified 33:12711 */ {
+{
     if (!game)
         return;
     IGameClient* client = static_cast<IGameClient*>(game->queryInterface(IID_IGameClient));
@@ -160,66 +160,17 @@ void BasicNetworkStats::updateServerStats()
         }
     }
 
-#if !DEDICATED || defined(_WIN32)
-     
-     
-     
-    float readTotal = m_streamManagerReadBits[0] + m_streamManagerReadBits[1];
-    readTotal = readTotal + m_streamManagerReadBits[2];
-    const NetworkStatsReal writeTotal = static_cast<NetworkStatsReal>(m_streamManagerWriteBits[0]) +
-        m_streamManagerWriteBits[1] + m_streamManagerWriteBits[2];
-#else
-#if (defined(__APPLE__) || defined(BF2_NATIVE_X87))
-     
-     
-    float readTotal = 0.0L;
-    float writeTotal = 0.0L;
+    float readTotal = 0.0f;
+    float writeTotal = 0.0f;
     for (unsigned int i = 0; i < 3; ++i) {
         readTotal += m_streamManagerReadBits[i];
         writeTotal += m_streamManagerWriteBits[i];
     }
-#else
-     
-    long double readTotal = 0.0L;
-    long double writeTotal = 0.0L;
     for (unsigned int i = 0; i < 3; ++i) {
-        readTotal += m_streamManagerReadBits[i];
-        writeTotal += m_streamManagerWriteBits[i];
-    }
-#endif
-#endif
-    for (unsigned int i = 0; i < 3; ++i) {
-        if (readTotal > 0.0f) {
-#if !DEDICATED || defined(_WIN32)
-            m_streamManagerReadPercent[i] = static_cast<float>(
-                static_cast<NetworkStatsReal>(m_streamManagerReadBits[i]) / readTotal * NetworkStatsReal(100.0f));
-#else
-#if (defined(__APPLE__) || defined(BF2_NATIVE_X87))
-     
-            m_streamManagerReadPercent[i] = static_cast<float>(
-                static_cast<float>(m_streamManagerReadBits[i]) * float(100.0f) / readTotal);
-#else
-            m_streamManagerReadPercent[i] = static_cast<float>(
-                static_cast<long double>(m_streamManagerReadBits[i]) * 100.0L / readTotal);
-#endif
-#endif
-        }
-        if (writeTotal > 0.0f) {
-#if !DEDICATED || defined(_WIN32)
-            m_streamManagerWritePercent[i] = static_cast<float>(
-                static_cast<NetworkStatsReal>(m_streamManagerWriteBits[i]) / writeTotal * NetworkStatsReal(100.0f));
-#else
-#if (defined(__APPLE__) || defined(BF2_NATIVE_X87))
-     
-            m_streamManagerWritePercent[i] = static_cast<float>(
-                static_cast<float>(m_streamManagerWriteBits[i]) * float(100.0f) / writeTotal);
-#else
-            m_streamManagerWritePercent[i] = static_cast<float>(
-                static_cast<long double>(m_streamManagerWriteBits[i]) * 100.0L / writeTotal);
-#endif
-#endif
-        }
-         
+        if (readTotal > 0.0f)
+            m_streamManagerReadPercent[i] = m_streamManagerReadBits[i] * 100.0f / readTotal;
+        if (writeTotal > 0.0f)
+            m_streamManagerWritePercent[i] = m_streamManagerWriteBits[i] * 100.0f / writeTotal;
         m_streamManagerReadBits[i] = 0.0f;
         m_streamManagerWriteBits[i] = 0.0f;
     }
@@ -387,11 +338,8 @@ void GraphicalNetworkStats::updateGraphs()
 
  
 RegistredNetworkStats::RegistredNetworkStats(const std::string& name, const Vec3& colour)
-    : m_name(name)
+    : m_name(name), m_writeBits(0), m_readBits(0), m_colour(colour)
 /* RECON: different 33:37522 33:64456 */ {
-    m_writeBits = 0;                                      
-    m_readBits  = 0;                                      
-    m_colour    = colour;                                 
     internal_getNetworkStatsMap()->insert(std::make_pair(std::string(name), this));
 }
 
@@ -415,8 +363,8 @@ std::map<std::string, RegistredNetworkStats*>* RegistredNetworkStats::getNetwork
  
 std::map<std::string, RegistredNetworkStats*>* internal_getNetworkStatsMap()
 /* RECON: different 33:28004 */ {
-    static std::map<std::string, RegistredNetworkStats*> networkStatsMap;
-    return &networkStatsMap;
+    static std::map<std::string, RegistredNetworkStats*> sMap;
+    return &sMap;
 }
 
 

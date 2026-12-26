@@ -27,7 +27,7 @@ class IHeightmap : public IBase
 {
 public:
      
-    virtual ~IHeightmap() {}                                               
+    virtual ~IHeightmap();                                               
 
      
     virtual bool  loadHeightData(const std::string& name)          = 0;    

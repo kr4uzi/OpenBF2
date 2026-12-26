@@ -11,6 +11,10 @@
     {
       "new": "    void setActiveObject(world::IObject* object);     \n",
       "old": "    bool setActiveObject(world::IObject* object);     \n"
+    },
+    {
+      "new": "    struct Layer\n    {\n        Layer() : hidden(false) {}\n        Layer(const std::string& n) : name(n), hidden(false) {}\n\n        std::string name;                             \n        bool        hidden;                           \n    };\n",
+      "old": "    struct Layer\n    {\n        std::string name;                             \n        bool        hidden;                           \n    };\n"
     }
   ],
   "version": 1

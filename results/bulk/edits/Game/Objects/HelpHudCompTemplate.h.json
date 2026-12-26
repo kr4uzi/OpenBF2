@@ -11,6 +11,10 @@
     {
       "new": "    friend struct ::dice::hfe::PlayerVOHelp;\n\n    volatile int m_refCount;\n",
       "old": "    friend struct ::dice::hfe::PlayerVOHelp;\n\n    int m_refCount;\n"
+    },
+    {
+      "new": "    std::string closeToHelpStringKey[3];\n    std::string closeToHelpSoundKey[3];\n",
+      "old": "    std::string closeToHelpStringKeyNeutral;\n    std::string closeToHelpStringKeyFriendly;\n    std::string closeToHelpStringKeyEnemy;\n    std::string closeToHelpSoundKeyNeutral;\n    std::string closeToHelpSoundKeyFriendly;\n    std::string closeToHelpSoundKeyEnemy;\n"
     }
   ],
   "version": 1

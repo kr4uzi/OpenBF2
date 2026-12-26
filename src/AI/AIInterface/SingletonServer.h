@@ -42,8 +42,8 @@ class RenderSingletonServer
 public:
     static void updateStaticMethods();
 
-    static void* m_debugLineDrawer;              
-    static void* m_debugCircleDrawer;            
+    static void* m_BFDebugLineDrawer;              
+    static void* m_BFDebugCircleDrawer;            
     static void* m_debugTextWriter;              
     static void* m_debugRenderer;                
     static void* m_iDebugRenderer;               

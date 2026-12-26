@@ -15,6 +15,38 @@
     {
       "new": "    const float xx=lerpBlend(ax,bx,scale,amount,negative);\n    const float yy=lerpBlend(ay,by,scale,amount,negative);\n    const float zz=lerpBlend(az,bz,scale,amount,negative);\n",
       "old": "    const auto blend=[&](float first,float second) {\n        const float left=((first)*(scale)),right=((second)*(amount));\n        ((float)(left)); ((float)(right));\n        return negative ? ((left)-(right)) : ((left)+(right));\n    };\n    const float xx=blend(ax,bx),yy=blend(ay,by),zz=blend(az,bz);\n"
+    },
+    {
+      "new": "#include <iostream>\n#include <cmath>           \n",
+      "old": "\n#include <cmath>           \n"
+    },
+    {
+      "new": "    const float s=2.0f/(qx*qx + qy*qy + qz*qz + qw*qw);\n",
+      "old": "    const float s=(((2))/(((((((((qy)*(qy)))+(((qx)*(qx)))))+(((qz)*(qz)))))+(((qw)*(qw))))));\n"
+    },
+    {
+      "new": "struct LerpVec\n{\n    float x, y, z;\n};\n\ninline LerpVec operator*(const LerpVec& v, float s)\n{\n    LerpVec r;\n    r.x = v.x * s;\n    r.y = v.y * s;\n    r.z = v.z * s;\n    return r;\n}\n\ninline LerpVec operator+(const LerpVec& a, const LerpVec& b)\n{\n    LerpVec r;\n    r.x = a.x + b.x;\n    r.y = a.y + b.y;\n    r.z = a.z + b.z;\n    return r;\n}\n\ninline LerpVec operator-(const LerpVec& a, const LerpVec& b)\n{\n    LerpVec r;\n    r.x = a.x - b.x;\n    r.y = a.y - b.y;\n    r.z = a.z - b.z;\n    return r;\n}\n\ninline float quatDot(const LerpVec& a, const LerpVec& b)\n{\n    return a.y * b.y + a.x * b.x + a.z * b.z;\n}\n",
+      "old": "inline float lerpBlend(float first, float second, float scale, float amount, bool negative)\n{\n    const float left=((first)*(scale)),right=((second)*(amount));\n    return negative ? ((left)-(right)) : ((left)+(right));\n}\n"
+    },
+    {
+      "new": "    const LerpVec& av = *reinterpret_cast<const LerpVec*>(&a.x);\n    const LerpVec& bv = *reinterpret_cast<const LerpVec*>(&b.x);\n    LerpVec& out = *reinterpret_cast<LerpVec*>(&x);\n    if (quatDot(av, bv) < 0.0f)\n    {\n        const float scale = 1.0f - t;\n        out = av * scale - bv * t;\n        w = a.w * scale - b.w * t;\n    }\n    else\n    {\n        const float scale = 1.0f - t;\n        out = av * scale + bv * t;\n        w = a.w * scale + b.w * t;\n    }\n",
+      "old": "    const float ax=(a.x),ay=(a.y),az=(a.z);\n    const float bx=(b.x),by=(b.y),bz=(b.z),amount=(t);\n    const float dot=((((((ay)*(by)))+(((ax)*(bx)))))+(((az)*(bz))));\n    const float scale=(((1))-(amount));\n    const bool negative=((dot)<((0)));\n    const float xx=lerpBlend(ax,bx,scale,amount,negative);\n    const float yy=lerpBlend(ay,by,scale,amount,negative);\n    const float zz=lerpBlend(az,bz,scale,amount,negative);\n    ((float)(xx)); ((float)(yy)); ((float)(zz));\n    x=((float)(xx)); y=((float)(yy)); z=((float)(zz));\n    const float aw=(((a.w))*(scale)),bw=(((b.w))*(amount));\n    w=((float)(negative ? ((aw)-(bw)) : ((aw)+(bw))));\n"
+    },
+    {
+      "new": "    return a.x * b.x + a.y * b.y + a.z * b.z;\n",
+      "old": "    return a.y * b.y + a.x * b.x + a.z * b.z;\n"
+    },
+    {
+      "new": "    if (quatDot(av, bv) < 0.0f)\n    {\n        const float scale = 1.0f - t;\n        const LerpVec r = av * scale - bv * t;\n        x = r.x;\n        y = r.y;\n        z = r.z;\n        w = a.w * scale - b.w * t;\n    }\n    else\n    {\n        const float scale = 1.0f - t;\n        const LerpVec r = av * scale + bv * t;\n        x = r.x;\n        y = r.y;\n        z = r.z;\n        w = a.w * scale + b.w * t;\n    }\n",
+      "old": "    LerpVec& out = *reinterpret_cast<LerpVec*>(&x);\n    if (quatDot(av, bv) < 0.0f)\n    {\n        const float scale = 1.0f - t;\n        out = av * scale - bv * t;\n        w = a.w * scale - b.w * t;\n    }\n    else\n    {\n        const float scale = 1.0f - t;\n        out = av * scale + bv * t;\n        w = a.w * scale + b.w * t;\n    }\n"
+    },
+    {
+      "new": "struct LerpVec\n{\n    float x, y, z;\n\n    LerpVec(float ix, float iy, float iz) : x(ix), y(iy), z(iz) {}\n};\n\ninline LerpVec operator*(const LerpVec& v, float s)\n{\n    return LerpVec(v.x * s, v.y * s, v.z * s);\n}\n\ninline LerpVec operator+(const LerpVec& a, const LerpVec& b)\n{\n    return LerpVec(a.x + b.x, a.y + b.y, a.z + b.z);\n}\n\ninline LerpVec operator-(const LerpVec& a, const LerpVec& b)\n{\n    return LerpVec(a.x - b.x, a.y - b.y, a.z - b.z);\n}\n",
+      "old": "struct LerpVec\n{\n    float x, y, z;\n};\n\ninline LerpVec operator*(const LerpVec& v, float s)\n{\n    LerpVec r;\n    r.x = v.x * s;\n    r.y = v.y * s;\n    r.z = v.z * s;\n    return r;\n}\n\ninline LerpVec operator+(const LerpVec& a, const LerpVec& b)\n{\n    LerpVec r;\n    r.x = a.x + b.x;\n    r.y = a.y + b.y;\n    r.z = a.z + b.z;\n    return r;\n}\n\ninline LerpVec operator-(const LerpVec& a, const LerpVec& b)\n{\n    LerpVec r;\n    r.x = a.x - b.x;\n    r.y = a.y - b.y;\n    r.z = a.z - b.z;\n    return r;\n}\n"
+    },
+    {
+      "new": "    const float xx=qx*xs, xy=qx*ys, yy=ys*qy, xz=qx*zs, yz=zs*qy;\n",
+      "old": "    const float xx=((xs)*(qx)),xy=((qx)*(ys)),yy=((ys)*(qy)),xz=((qx)*(zs)),yz=((zs)*(qy));\n"
     }
   ],
   "version": 1

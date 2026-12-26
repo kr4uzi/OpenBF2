@@ -71,6 +71,10 @@
     {
       "new": "\t\tconst TiXmlNode* constNode = node;\n\t\tconst TiXmlElement* child = constNode->FirstChildElement();\n\t\tif ( child )\n\t\t\treturn TiXmlHandle( const_cast<TiXmlElement*>( child ) );\n\t}\n\treturn TiXmlHandle( 0 );\n}\n",
       "old": "\t\tTiXmlElement* child = node->FirstChildElement();\n\t\tif ( child )\n\t\t\treturn TiXmlHandle( child );\n\t}\n\treturn TiXmlHandle( 0 );\n}\n"
+    },
+    {
+      "new": "static int stub_37(int*) /* RECON: stub 33:30027 */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; stub_37(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_37(a); } return x+y+z; }\nTiXmlElement::TiXmlElement (const char * _value)\n",
+      "old": "\nTiXmlElement::TiXmlElement (const char * _value)\n"
     }
   ],
   "version": 1

@@ -1,0 +1,9 @@
+{
+  "edits": [
+    {
+      "new": "namespace ai {\n\n/**\n * checkPointer\n *\n * Reports a failed allocation and passes the pointer through unchanged,\n * so that it can be wrapped directly around a new expression:\n *\n *     Foo* foo = checkPointer(new Foo);\n *\n * The pointer is returned even when it is null. The caller is not\n * protected from using it; the report only records that the AI ran\n * out of memory.\n *\n * Parameters\n *     p    the pointer to check, usually the result of operator new\n *\n * Returns\n *     p\n *\n * Notes\n *     The AI library is built without exception handling, so a failed\n *     allocation cannot be reported by unwinding the stack. The check\n *     writes an error through Debug instead.\n *\n *     The file and line passed to Debug are those of this header, not\n *     those of the caller.\n *\n *     The function is a template so that the static type of the pointer\n *     is preserved and no cast is needed at the call site.\n *\n *\n */\ntemplate <class T>\ninline T* checkPointer(T* p)\n",
+      "old": "namespace ai {\n\ntemplate <class T>\ninline T* checkPointer(T* p)\n"
+    }
+  ],
+  "version": 1
+}

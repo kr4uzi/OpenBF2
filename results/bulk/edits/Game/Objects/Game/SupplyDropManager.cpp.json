@@ -23,6 +23,30 @@
     {
       "new": "}  \n}  \n}  \nstatic int stub_end(int*) /* RECON: stub 33:1643 */ { int a[40]; a[0] = 0; stub_end(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_end(a); } return x+y+z; }\n",
       "old": "}  \n}  \n}  \n"
+    },
+    {
+      "new": "    IObject* chute = 0;\n    const IObjectTemplate* chuteTemplate = 0;\n    for (std::vector<IObject*>::const_iterator it = children.begin(); it != children.end(); ++it)\n    {\n        chute = *it;\n        if (chute)\n        {\n            chuteTemplate = chute->getTemplate();\n            if (chuteTemplate && chuteTemplate->getName() == \"supply_parachute\")\n                break;\n        }\n        chuteTemplate = 0;\n    }\n",
+      "old": "    IObject* chute = 0;\n    const IObjectTemplate* chuteTemplate = 0;\n    for (std::vector<IObject*>::const_iterator it = children.begin(); it != children.end(); ++it)\n    {\n        IObject* const candidate = *it;\n        const IObjectTemplate* const candidateTemplate =\n            candidate ? candidate->getTemplate() : 0;\n        if (candidateTemplate && candidateTemplate->getName() == \"supply_parachute\")\n        {\n            chute = candidate;\n            chuteTemplate = candidateTemplate;\n            break;\n        }\n    }\n"
+    },
+    {
+      "new": "    std::map<int, float>::iterator it = m_dropTimers.find(id);\n",
+      "old": "    std::map<int, float>::iterator it;\n    it = m_dropTimers.find(id);\n"
+    },
+    {
+      "new": "    if (m_dropTimers.empty())\n        return;\n\n    for (std::map<int, float>::iterator it = m_dropTimers.begin(); it != m_dropTimers.end();)\n    {\n        IObject* const crate =\n            objectManager->getObjectFromGrid(static_cast<unsigned int>(it->first));\n        if (!crate)\n        {\n            m_dropTimers.erase(it++);\n            continue;\n        }\n\n        const double elapsed = g_system->getExactTime() - static_cast<double>(it->second);\n        if (elapsed > static_cast<double>(gameLogic->getSupplyDropNumSecsToLive()))\n        {\n            m_dropTimers.erase(it++);\n            destroyCrate(crate);\n        }\n        else\n        {\n            ++it;\n        }\n    }\n",
+      "old": "    for (std::map<int, float>::iterator it = m_dropTimers.begin(); it != m_dropTimers.end();)\n    {\n        std::map<int, float>::iterator current = it;\n        IObject* const crate =\n            objectManager->getObjectFromGrid(static_cast<unsigned int>(current->first));\n        if (!crate)\n        {\n            ++it;\n            m_dropTimers.erase(current);\n            continue;\n        }\n\n        const double elapsed = g_system->getExactTime() - static_cast<double>(current->second);\n        if (elapsed <= static_cast<double>(gameLogic->getSupplyDropNumSecsToLive()))\n        {\n            ++it;\n            continue;\n        }\n\n        ++it;\n        m_dropTimers.erase(current);\n        destroyCrate(crate);                                  \n    }\n"
+    },
+    {
+      "new": "bool SupplyDropManager::spawnSupplyDrop(const unsigned char team, const Vec3& where)\n{\n    IObjectTemplate* const objectTemplate =\n        objectTemplateManager->getTemplate(std::string(\"supply_crate\"));\n    const Vec3 rotation( 0.0f, 0.0f, 0.0f );\n",
+      "old": "bool SupplyDropManager::spawnSupplyDrop(unsigned char team, const Vec3& where)\n{\n    const std::string templateName(\"supply_crate\");\n    IObjectTemplate* const objectTemplate = objectTemplateManager->getTemplate(templateName);\n    const Vec3 rotation( 0.0f, 0.0f, 0.0f );\n"
+    },
+    {
+      "new": "void SupplyDropManager::reportSupplyDrop(const unsigned char team, const Vec3& where)\n",
+      "old": "void SupplyDropManager::reportSupplyDrop(unsigned char team, const Vec3& where)\n"
+    },
+    {
+      "new": "    const IObjectTemplate* chuteTemplate = 0;\n    IObject* chute = 0;\n    std::vector<IObject*> children;\n    getChilds(supplyObject, children, 0, 0);\n\n    for",
+      "old": "    std::vector<IObject*> children;\n    getChilds(supplyObject, children, 0, 0);\n\n    IObject* chute = 0;\n    const IObjectTemplate* chuteTemplate = 0;\n    for"
     }
   ],
   "version": 1

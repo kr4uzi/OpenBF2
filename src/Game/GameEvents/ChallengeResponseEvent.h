@@ -21,7 +21,7 @@ public:
      
     ChallengeResponseEvent(char* response, unsigned int field58);
     ChallengeResponseEvent();                                 
-    virtual ~ChallengeResponseEvent() /* RECON: unverified */ {}
+    virtual ~ChallengeResponseEvent() /* RECON: different 33:36876 33:49206 */ {}
 
     virtual int  getType() const;                             
     virtual bool executeServer(int connectionId);

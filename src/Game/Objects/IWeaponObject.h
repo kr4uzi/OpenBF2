@@ -167,7 +167,7 @@ public:
     virtual bool  hasMissileConnection() const = 0;                   
     virtual bool  isWaitingForMissileConfirm() const = 0;             
     virtual bool  ownsProjectile(IObject*) const = 0;                 
-    virtual void  releaseProjectile(IObject*) = 0;                    
+    virtual bool  releaseProjectile(IObject*) = 0;                    
 
     virtual int   getNetworkSafeItemIndex() const = 0;                
     virtual void  setNetworkSafeItemIndex(int) = 0;                   

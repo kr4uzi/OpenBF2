@@ -1,6 +1,6 @@
 /* RECON: partial 33:1693 */ #line 1 "Game/Objects/Game/UAVVehicle.cpp"
  
-
+#include <iostream>
 #include "UAVVehicle.h"
 #include "UAVVehicleManager.h"
 #include "CommanderToolsManager.h"
@@ -44,7 +44,7 @@ UAVVehicle::~UAVVehicle() {}
 
  
 void UAVVehicle::destroy(bool force)
-/* RECON: unverified 33:35090 */ {
+{
     const std::list<IPlayer*>& players = playerManager->getPlayers(m_team);
     for (std::list<IPlayer*>::const_iterator it = players.begin(); it != players.end(); ++it)
     {
@@ -71,7 +71,7 @@ void UAVVehicle::destroy(bool force)
 
  
 void UAVVehicle::enableCachedObject()
-/* RECON: unverified 33:16762 */ {
+{
     Bundle::enableCachedObject();
     objectManager->postMessage(this, static_cast<TemplateMessage>(29), 1.0f);
 }
@@ -134,9 +134,9 @@ void UAVVehicle::update(float)
     centre.x = 0.0f;
     centre.y = 0.0f;
     centre.z = 0.0f;
-    if (!commanderToolsManager
-        || !commanderToolsManager->getUAVActive(m_team, &centre)
-        || !commanderToolsManager->getUAVArmor(m_team))
+    if (!CommanderToolsManager::m_instance
+        || !CommanderToolsManager::m_instance->getUAVActive(m_team, &centre)
+        || !CommanderToolsManager::m_instance->getUAVArmor(m_team))
     {
         destroyUAVVehicle();
         return;

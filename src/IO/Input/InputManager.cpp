@@ -139,18 +139,214 @@ InputManager::~InputManager()
  
 
  
+bool InputManager::init(unsigned int deviceMask)
+/* RECON: different 33:41989 */ {
+    deviceManager()->initDevices(&deviceMask);       
+    return deviceMask != 0;
+}
+
+
+bool InputManager::shutdown()
+{
+    if (inputDeviceManager != 0)
+        deviceManager()->release();                  
+
+    return true;
+}
+
+ 
+ 
+bool InputManager::setHasFocus(bool hasFocus, unsigned int deviceMask)
+/* RECON: different 33:24242 */ {
+    return hasFocus ? deviceManager()->activateDevices(deviceMask)
+                    : deviceManager()->deActivateDevices(deviceMask);
+}
+
+ 
+void InputManager::update(int tick, float deltaTime)
+/* RECON: different 33:51236 */ {
+    if (m_playerInputDelay > 0)
+        --m_playerInputDelay;
+
+    if (m_defaultPlayerControlMap == 0)
+        m_defaultPlayerControlMap = mapManager()->getControlMap("defaultPlayerInputControlMap");
+
+    if (m_defaultGameControlMap == 0)
+        m_defaultGameControlMap = mapManager()->getControlMap("defaultGameControlMap");
+    deviceManager()->update(-1.0f);
+
+    int writeIndex = m_writeIndex;
+    for (int pass = 0; pass < tick; ++pass)
+    {
+        deviceManager()->update(pass + 1 == tick ? 10.0f : deltaTime);
+        mapManager()->update(deltaTime);
+
+        const int ringIndex = writeIndex % m_maxEntries;
+        PlayerInput& playerInput = m_playerSamples[ringIndex];
+        clearPlayerInput(playerInput);
+
+        if (m_defaultPlayerControlMap != 0)
+            getPlayerInput(playerInput, m_defaultPlayerControlMap);
+        if (m_playerControlMap != 0)
+            getPlayerInput(playerInput, m_playerControlMap);
+
+        IControlMap* gameControlMap = m_gameControlMap;
+        if (gameControlMap == 0)
+            gameControlMap = m_defaultGameControlMap;
+        getGameInput(m_gameSamples[ringIndex], gameControlMap);
+
+        ++writeIndex;
+    }
+
+    m_writeIndex = writeIndex;
+}
+
+ 
+ 
+bool InputManager::setGameControlMap(std::string name)
+{
+    IControlMap* map = mapManager()->getControlMap(name);    
+    m_gameControlMap = map;
+    return map != 0;
+}
+
+ 
+ 
+bool InputManager::setPlayerControlMap(std::string name)
+{
+    IControlMap* map = mapManager()->getControlMap(name);    
+    m_playerControlMap = map;
+    mapManager()->setActive(map);                            
+    return m_playerControlMap != 0;                          
+}
+
+ 
+std::string InputManager::getPlayerControlMap()
+{
+    if (m_playerControlMap != 0)
+        return m_playerControlMap->getName();                
+
+    return std::string("");                                  
+}
+
+ 
+ 
+PlayerInput* InputManager::getNewPlayerInputSample()
+/* RECON: different 33:28258 */ {
+    if (m_playerSamples == 0)
+        Debug(DebugTypeError, "IO/Input/InputManager.cpp", 225, "") << "no buffer";
+
+    PlayerInput* sample = &m_playerSamples[m_nextUnread % m_maxEntries];
+    InputFilterNode* node = m_filterHead;
+    while (node != 0 && node->filter->filterPlayerInput(*sample))
+        node = node->next;
+
+    if (m_playerInputDelay > 0)
+        std::memset(sample->inputs, 0, sizeof(sample->inputs));
+
+    return sample;
+}
+
+static int stub_15(int*) /* RECON: stub 33:28258 */ { int a[40]; a[0] = 0; stub_15(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_15(a); } return x+y+z; }  
+GameInput* InputManager::getNewGameInputSample()
+{
+    if (m_gameSamples == 0)
+        Debug(DebugTypeError, "IO/Input/InputManager.cpp", 247) << "no buffer";
+
+    GameInput* sample = &m_gameSamples[m_nextUnread % m_maxEntries];
+    InputFilterNode* node = m_filterHead;
+    while (node != 0 && node->filter->filterGameInput(*sample))
+        node = node->next;
+
+    return sample;
+}
+
+ 
+ 
+bool InputManager::advanceNextUnread()
+{
+    if (m_nextUnread >= m_writeIndex)
+        return false;
+
+    ++m_nextUnread;
+    return true;
+}
+
+ 
+
+void InputManager::catchUp()
+{
+    m_nextUnread = m_writeIndex;
+}
+
+int InputManager::getNumEntries()
+{
+    return m_writeIndex - m_nextUnread;
+}
+
+ 
+bool InputManager::registerInputFilter(IInputFilter* filter)
+{
+    if (filter == 0)
+        return false;
+
+    InputFilterNode* node = new InputFilterNode;
+    node->next = 0;
+    node->filter = filter;
+
+    if (m_filterHead == 0)
+    {
+        m_filterHead = node;
+    }
+    else
+    {
+        InputFilterNode* tail = m_filterHead;
+        while (tail->next != 0)
+            tail = tail->next;
+        tail->next = node;
+    }
+
+    return true;
+}
+
+ 
+bool InputManager::unregisterInputFilter(IInputFilter* filter)
+/* RECON: different 33:19630 */ {
+    if (filter == 0 || m_filterHead == 0)
+        return false;
+
+    InputFilterNode* previous = m_filterHead;
+    InputFilterNode* node = m_filterHead;
+    while (node->filter != filter)
+    {
+        previous = node;
+        node = node->next;
+        if (node == 0)
+            return false;
+    }
+
+    if (node == m_filterHead)
+        m_filterHead = node->next;
+    else
+        previous->next = node->next;
+
+    delete node;
+    return true;
+}
+
+ 
 void InputManager::addRef()
 {
     ++m_refCount;
 }
 
-
+ 
+ 
 int InputManager::getRef()
 {
     return m_refCount;
 }
 
- 
  
 int InputManager::release()
 /* RECON: different 33:48093 */ {
@@ -164,6 +360,7 @@ int InputManager::release()
     return count;
 }
 
+
  
 void* InputManager::queryInterface(unsigned int iid) const
 {
@@ -174,32 +371,13 @@ void* InputManager::queryInterface(unsigned int iid) const
     return 0;
 }
 
+
  
- 
-bool InputManager::init(unsigned int deviceMask)
-/* RECON: different 33:41989 */ {
-    deviceManager()->initDevices(&deviceMask);       
-    return deviceMask != 0;
+void InputManager::setPlayerInputDelay(int delay)
+{
+    m_playerInputDelay = delay;
 }
 
- 
- 
-bool InputManager::shutdown()
-/* RECON: unverified 33:59169 */ {
-    if (inputDeviceManager != 0)
-        deviceManager()->release();                  
-
-    return true;
-}
-
- 
-bool InputManager::setHasFocus(bool hasFocus, unsigned int deviceMask)
-/* RECON: different 33:24242 */ {
-    return hasFocus ? deviceManager()->activateDevices(deviceMask)
-                    : deviceManager()->deActivateDevices(deviceMask);
-}
-
- 
  
 bool getPlayerInput(PlayerInput& input, IControlMap* controlMap)
 /* RECON: different 33:42822 */ {
@@ -298,184 +476,6 @@ bool getGameInput(GameInput& input, IControlMap* controlMap)
     }
 
     return true;
-}
-
- 
- 
-void InputManager::update(int tick, float deltaTime)
-/* RECON: different 33:51236 */ {
-    if (m_playerInputDelay > 0)
-        --m_playerInputDelay;
-
-    if (m_defaultPlayerControlMap == 0)
-        m_defaultPlayerControlMap = mapManager()->getControlMap("defaultPlayerInputControlMap");
-
-    if (m_defaultGameControlMap == 0)
-        m_defaultGameControlMap = mapManager()->getControlMap("defaultGameControlMap");
-    deviceManager()->update(-1.0f);
-
-    int writeIndex = m_writeIndex;
-    for (int pass = 0; pass < tick; ++pass)
-    {
-        deviceManager()->update(pass + 1 == tick ? 10.0f : deltaTime);
-        mapManager()->update(deltaTime);
-
-        const int ringIndex = writeIndex % m_maxEntries;
-        PlayerInput& playerInput = m_playerSamples[ringIndex];
-        clearPlayerInput(playerInput);
-
-        if (m_defaultPlayerControlMap != 0)
-            getPlayerInput(playerInput, m_defaultPlayerControlMap);
-        if (m_playerControlMap != 0)
-            getPlayerInput(playerInput, m_playerControlMap);
-
-        IControlMap* gameControlMap = m_gameControlMap;
-        if (gameControlMap == 0)
-            gameControlMap = m_defaultGameControlMap;
-        getGameInput(m_gameSamples[ringIndex], gameControlMap);
-
-        ++writeIndex;
-    }
-
-    m_writeIndex = writeIndex;
-}
-
- 
-
-bool InputManager::registerInputFilter(IInputFilter* filter)
-{
-    if (filter == 0)
-        return false;
-
-    InputFilterNode* node = new InputFilterNode;
-    node->next = 0;
-    node->filter = filter;
-
-    if (m_filterHead == 0)
-    {
-        m_filterHead = node;
-    }
-    else
-    {
-        InputFilterNode* tail = m_filterHead;
-        while (tail->next != 0)
-            tail = tail->next;
-        tail->next = node;
-    }
-
-    return true;
-}
-
-bool InputManager::unregisterInputFilter(IInputFilter* filter)
-/* RECON: different 33:19630 */ {
-    if (filter == 0 || m_filterHead == 0)
-        return false;
-
-    InputFilterNode* previous = m_filterHead;
-    InputFilterNode* node = m_filterHead;
-    while (node->filter != filter)
-    {
-        previous = node;
-        node = node->next;
-        if (node == 0)
-            return false;
-    }
-
-    if (node == m_filterHead)
-        m_filterHead = node->next;
-    else
-        previous->next = node->next;
-
-    delete node;
-    return true;
-}
-
- 
-bool InputManager::setGameControlMap(std::string name)
-/* RECON: unverified 33:39031 */ {
-    IControlMap* map = mapManager()->getControlMap(name);    
-    m_gameControlMap = map;
-    return map != 0;
-}
-
- 
-bool InputManager::setPlayerControlMap(std::string name)
-/* RECON: unverified 33:31148 */ {
-    IControlMap* map = mapManager()->getControlMap(name);    
-    m_playerControlMap = map;
-    mapManager()->setActive(map);                            
-    return m_playerControlMap != 0;                          
-}
-
- 
-std::string InputManager::getPlayerControlMap()
-{
-    if (m_playerControlMap != 0)
-        return m_playerControlMap->getName();                
-
-    return std::string("");                                  
-}
-
- 
- 
-PlayerInput* InputManager::getNewPlayerInputSample()
-/* RECON: different 33:28258 */ {
-    if (m_playerSamples == 0)
-        Debug(DebugTypeError, "IO/Input/InputManager.cpp", 225, "") << "no buffer";
-
-    PlayerInput* sample = &m_playerSamples[m_nextUnread % m_maxEntries];
-    InputFilterNode* node = m_filterHead;
-    while (node != 0 && node->filter->filterPlayerInput(*sample))
-        node = node->next;
-
-    if (m_playerInputDelay > 0)
-        std::memset(sample->inputs, 0, sizeof(sample->inputs));
-
-    return sample;
-}
-
- 
-GameInput* InputManager::getNewGameInputSample()
-/* RECON: different 33:67959 */ {
-    if (m_gameSamples == 0)
-        Debug(DebugTypeError, "IO/Input/InputManager.cpp", 247) << "no buffer";
-
-    GameInput* sample = &m_gameSamples[m_nextUnread % m_maxEntries];
-    InputFilterNode* node = m_filterHead;
-    while (node != 0 && node->filter->filterGameInput(*sample))
-        node = node->next;
-
-    return sample;
-}
-
-
- 
-bool InputManager::advanceNextUnread()
-{
-    if (m_nextUnread >= m_writeIndex)
-        return false;
-
-    ++m_nextUnread;
-    return true;
-}
-
-
- 
-void InputManager::catchUp()
-{
-    m_nextUnread = m_writeIndex;
-}
-
- 
-void InputManager::setPlayerInputDelay(int delay)
-{
-    m_playerInputDelay = delay;
-}
-
- 
-int InputManager::getNumEntries()
-{
-    return m_writeIndex - m_nextUnread;
 }
 
  

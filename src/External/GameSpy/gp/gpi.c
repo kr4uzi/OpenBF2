@@ -18,20 +18,6 @@ Please see the GameSpy Presence SDK documentation for more information
 #include <string.h>
 #include "gpi.h"
 
-// DEFINES
-//////////
-#define KEEPALIVE_TIMEOUT (60 * 2000)
-
-// This is so VisualAssist will know about these functions.
-///////////////////////////////////////////////////////////
-#if 0
-void MD5Init(MD5_CTX *);
-void MD5Update(MD5_CTX *, unsigned char *, unsigned int);
-void MD5Final(unsigned char [16], MD5_CTX *);
-void MD5Print(unsigned char [16], char[33]);
-void MD5Digest(unsigned char *, unsigned int, char[33]);
-#endif
-
 //FUNCTIONS
 ///////////
 GPResult
@@ -46,8 +32,6 @@ gpiInitialize(
 	int i;
 	GPResult result;
 
-	// Set the connection to NULL in case of error.
-	///////////////////////////////////////////////
 	*connection = NULL;
 
 	// Allocate the connection.
@@ -67,10 +51,6 @@ gpiInitialize(
 	iconnection->firewall = GPIFalse;
 	iconnection->productID = productID;
 	iconnection->namespaceID = namespaceID;
-
-#ifdef GSI_UNICODE
-	iconnection->errorString_W[0] = '\0';
-#endif
 
 	if(!gpiInitProfiles((GPConnection *)&iconnection))
 	{
@@ -140,13 +120,6 @@ gpiDestroy(
 	gpiDisconnect(connection, GPITrue);
 	gpiStatusInfoKeysDestroy(connection);
 
-#ifdef _PS3
-    // Destroy NP
-    /////////////
-    if (iconnection->npInitialized)
-        gpiDestroyNpBasic(connection);
-#endif
-
 #ifndef NOFILE
 	// Write the profile info to disk.
 	//     BD - Don't update if we never connected.
@@ -175,8 +148,6 @@ gpiDestroy(
 	///////////////////
 	freeclear(iconnection);
 
-	// Set the connection pointer to NULL.
-	//////////////////////////////////////
 	*connection = NULL;
 }
 
@@ -245,7 +216,6 @@ gpiReset(
 		gpiDestroy((GPConnection *)&iconnection);
 		return result;
 	}
-	//iconnection->peerSocket = INVALID_SOCKET;
 	iconnection->nextOperationID = 2;
 	while(iconnection->operationList != NULL)
 		gpiRemoveOperation(connection, iconnection->operationList);
@@ -263,14 +233,6 @@ gpiReset(
 	iconnection->lastStatusString[0] = '\0';
 	iconnection->lastLocationString[0] = '\0';
 	iconnection->kaTransmit = 0;
-
-#ifdef GSI_UNICODE
-	iconnection->nick_W[0] = '\0';
-	iconnection->uniquenick_W[0] = '\0';
-	iconnection->email_W[0] = '\0';
-	iconnection->lastStatusString_W[0] = '\0';
-	iconnection->lastLocationString_W[0] = '\0';
-#endif
 
 	return GP_NO_ERROR;
 }
@@ -321,7 +283,6 @@ gpiProcessConnectionManager(
 		////////////////////////////////////////
 		while((next = strstr(iconnection->socketBuffer.buffer, "\\final\\")) != NULL)
 		{
-			// Received command. Connection is still valid
 			//////////////////////////////////////////////
 			iconnection->kaTransmit = now;
 
@@ -408,15 +369,11 @@ gpiProcessConnectionManager(
 				}                
                 else if(strncmp(iconnection->inputBuffer, "\\bdy\\", 5) == 0)
                 {
-                    // Process the buddy list - retrieved upon login before final login response
-                    // * Note: this only gets the list of your buddies so at least you'll know who
-                    // is a buddy while the status of each is asynchronously updated.
                     //////////////////////////////////////////////////////////////////////////////
                     CHECK_RESULT(gpiProcessRecvBuddyList(connection, iconnection->inputBuffer));
                 }
                 else if(strncmp(iconnection->inputBuffer, "\\blk\\", 5) == 0)
                 {
-                    // Process the block list - retrieved upon login before final login response
                     //////////////////////////////////////////////////////////////////////////////
                     CHECK_RESULT(gpiProcessRecvBlockedList(connection, iconnection->inputBuffer));
                 }
@@ -437,28 +394,16 @@ gpiProcessConnectionManager(
 		{
 			// We've been disconnected.
 			///////////////////////////
-			// Let gpiDisconnect change the state to GPI_DISCONNECTED
-			//iconnection->connectState = GPI_DISCONNECTED;
 			gpiSetError(connection, GP_CONNECTION_CLOSED, "The server has closed the connection.");
 			gpiCallErrorCallback(connection, GP_NETWORK_ERROR, GP_FATAL);
 			return GP_NO_ERROR;
 		}
 
-		//PANTS|05.23.00 - removed sleep
-		//crt - added it back 6/13/00
-		//PANTS|07.10.00 - only sleep if looping
 		loop = gpiOperationsAreBlocking(connection);
 		if(loop)
 			msleep(10);
 	}
 	while(loop);
-
-	// No client keep-alive. This SDK revision sends "\ka\\final\" when the connection has been idle
-	// for KEEPALIVE_TIMEOUT; the GP revision in retail BF2.exe 1.50 does not: its only "\ka\" string
-	// (0x506354) is in the incoming-message table, and "\ka\\final\" does not occur in the image.
-	// Servers written against retail answer the unknown command with a fatal error - BF2Hub's gpcm
-	// replies "\error\\err\0\fatal\\errmsg\Not implemented", which logs the player out. The
-	// server's own "\ka\" is still read above. kaTransmit is kept so the bookkeeping stays as is.
 
 	return GP_NO_ERROR;
 }

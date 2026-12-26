@@ -1,4 +1,6 @@
 /* RECON: partial 33:207 */ #line 1 "Game/GameEvents/ContentCheckEvent.cpp"
+#include <iostream>
+#line 1
 #include "ContentCheckEvent.h"
 
 #include <cstring>                                
@@ -42,7 +44,7 @@ int ContentCheckEvent::getType() const
  
  
 bool ContentCheckEvent::executeServer(int connectionId)
-/* RECON: unverified 33:37499 */ {
+{
     IGameServer* server = static_cast<IGameServer*>(game->queryInterface(IID_IGameServer));
     if (!server)
         return false;

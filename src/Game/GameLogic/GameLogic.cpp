@@ -149,7 +149,7 @@ extern hud::BF2HudManager* hudManager;
  
  
 bool GameLogic::init()
-/* RECON: unverified 33:64122 */ {
+{
     world::objectTemplateManager->setEngineIsInitialized();
     return true;
 }
@@ -197,8 +197,8 @@ bool GameLogic::unload()
         CombatAreaManager::getInstance()->reset();
     if (world::ambientEffectAreaManager)
         world::ambientEffectAreaManager->removeAll();
-    if (world::triggerManager)
-        world::triggerManager->removeAll();
+    if (world::TriggerManager::m_instance)
+        world::TriggerManager::m_instance->removeAll();
     if (world::artilleryManager)
         world::artilleryManager->removeAll();
     if (world::uavVehicleManager)
@@ -215,8 +215,8 @@ bool GameLogic::unload()
 void GameLogic::destroyAllControlPoints()
 /* RECON: different 33:46634 */ {
     const std::map<unsigned int, world::IObject*> points(m_controlPointMap);
-    for (std::map<unsigned int, world::IObject*>::const_iterator it = points.begin();
-         it != points.end(); ++it)
+    for (std::map<unsigned int, world::IObject*>::const_iterator it = points.begin(),
+         end = points.end(); it != end; ++it)
     {
         game->destroyObject(it->second);
     }
@@ -454,8 +454,8 @@ bool runScriptArg1(const std::string& file, const std::string& arg1)
 bool GameLogic::load(const std::string& levelPath)
 /* RECON: different 33:31299 */ {
      
-    if (world::triggerableManager)
-        world::triggerableManager->reset();
+    if (world::TriggerableManager::m_instance)
+        world::TriggerableManager::m_instance->reset();
     ClearDropVehicles();                                    
     if (m_isLevelLoaded || m_byte1B0)
         return false;
@@ -683,8 +683,8 @@ bool GameLogic::load(const std::string& levelPath)
         (*it)->allocateFreeCamera();                             
     }
 
-    if (world::triggerManager)
-        world::triggerManager->setupTriggerLinks();
+    if (world::TriggerManager::m_instance)
+        world::TriggerManager::m_instance->setupTriggerLinks();
     if (world::artilleryManager)
         world::artilleryManager->init();
     if (world::uavVehicleManager)
@@ -834,14 +834,14 @@ void GameLogic::addControlPoint(world::IObject* cp, int group)
  
  
 std::map<unsigned int, world::IObject*>* GameLogic::getControlPointMap() const
-/* RECON: different 33:27263 */ {
+{
     return const_cast<std::map<unsigned int, world::IObject*>*>(&m_controlPointMap);
 }
 
  
  
 world::IObject* GameLogic::getControlPoint(unsigned int id)
-/* RECON: different 33:46125 */ {
+{
     std::map<unsigned int, world::IObject*>::iterator it = m_controlPointMap.find(id);
     return it == m_controlPointMap.end() ? 0 : it->second;
 }
@@ -870,7 +870,7 @@ bool GameLogic::getControlPointsInGroup(std::vector<world::IObject*>& out, int g
  
  
 int GameLogic::getNumberOfControlPointGroups()
-/* RECON: different 33:26633 */ {
+{
     return static_cast<int>(m_controlPointGroups.size());
 }
 
@@ -880,11 +880,10 @@ void GameLogic::removeControlPoint(world::IObject* cp)
 /* RECON: different 33:60649 */ {
     typedef world::object_detail::LayoutAccess L;
 
-    const unsigned int id =
-        static_cast<world::ControlPoint*>(cp)->world::ControlPoint::getControlerId();
-
-    std::map<unsigned int, world::IObject*>::iterator it = m_controlPointMap.find(id);
-    if (it == m_controlPointMap.end())
+    std::map<unsigned int, world::IObject*>::iterator it = m_controlPointMap.find(
+        static_cast<world::ControlPoint*>(cp)->world::ControlPoint::getControlerId());
+    std::map<unsigned int, world::IObject*>::iterator end = m_controlPointMap.end();
+    if (it == end)
         return;
     m_controlPointMap.erase(it);
 
@@ -893,18 +892,19 @@ void GameLogic::removeControlPoint(world::IObject* cp)
     const world::ControlPointTemplate* t =
         static_cast<const world::ControlPointTemplate*>(L::objectTemplate(cp));
     const int group = const_cast<world::ControlPointTemplate*>(t)->getGroupId();
-    m_controlPointGroups[group].erase(static_cast<int>(id));
+    m_controlPointGroups[group].erase(static_cast<int>(
+        static_cast<world::ControlPoint*>(cp)->world::ControlPoint::getControlerId()));
 }
 
  
  
 void GameLogic::addFlag(world::IObject* flag)
-/* RECON: different 33:45175 */ {
+{
     m_flagMap.insert(std::make_pair(flag->getObjectId(), flag));
 }
 
 void* GameLogic::getFlagMap() const
-/* RECON: different 33:66303 */ {
+{
     return const_cast<std::map<unsigned int, world::IObject*>*>(&m_flagMap);
 }
 
@@ -1015,19 +1015,20 @@ void GameLogic::removeStrategicObject(world::IObject* object)
     __typeof__(static_cast<world::IStrategicObjectComp*>(
         world::object_detail::LayoutAccess::strategicObjectComponent(object))) component = static_cast<world::IStrategicObjectComp*>(
         world::object_detail::LayoutAccess::strategicObjectComponent(object));
-    if (!component)
-        return;
-    SingletonServer::m_iNametagManager->removeItem(2, object);
-    const std::string name = component->getStrategicObjectName();
-    const std::string key = name + static_cast<char>(static_cast<unsigned int>(component->getIndex()) + '0');
-    const __typeof__(m_strategicObjectMap.find(key)) it = m_strategicObjectMap.find(key);
-    if (it != m_strategicObjectMap.end())
+    if (component != 0)
     {
-        it->second->removeObject(object);
-        if (it->second->m_nrObjects == 0)
+        SingletonServer::m_iNametagManager->removeItem(2, object);
+        const std::string name = component->getStrategicObjectName();
+        const std::string key = name + static_cast<char>(static_cast<unsigned int>(component->getIndex()) + '0');
+        const __typeof__(m_strategicObjectMap.find(key)) it = m_strategicObjectMap.find(key);
+        if (it != m_strategicObjectMap.end())
         {
-            delete it->second;
-            m_strategicObjectMap.erase(it);
+            it->second->removeObject(object);
+            if (it->second->m_nrObjects == 0)
+            {
+                delete it->second;
+                m_strategicObjectMap.erase(it);
+            }
         }
     }
 }
@@ -1051,14 +1052,14 @@ float GameLogic::getTimeToNextStateChange()
  
 void GameLogic::refreshTriggerables()
 /* RECON: different 33:14539 */ {
-    if (world::triggerableManager)
-        world::triggerableManager->refresh();
+    if (world::TriggerableManager::m_instance)
+        world::TriggerableManager::m_instance->refresh();
 }
 
  
- 
+static int stub_30(int*) /* RECON: stub 33:38227 */ { int a[40]; stub_30(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_30(a); } return x+y+z; }  
 bool GameLogic::remoteCommand(int command, int arg0, int arg1, int arg2, int arg3)
-/* RECON: different 33:52015 */ {
+{
     int playerId = 255;
     world::IPlayer* player = world::playerManager->getLocalHumanPlayer();
     if (player)
@@ -1184,9 +1185,9 @@ float GameLogic::getExtraUAVVehicleFlightHeight() const
 
  
  
- 
+static int stub_48(int*) /* RECON: stub 33:33254 */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; stub_48(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_48(a); } return x+y+z; }  
 float GameLogic::getMaximumLevelViewDistance() const
-/* RECON: different 33:63762 */ {
+{
     return static_cast<float>(settings->intGet(std::string("GSViewDistance"), 850));
 }
 
@@ -1258,12 +1259,12 @@ void GameLogic::setFeslEnvironment(int environment)
  
  
 world::IObject* GameLogic::getGroundDecalObject()     
-/* RECON: different 33:45058 */ {
+{
     return static_cast<world::IObject*>(m_groundDecalObject);
 }
 
 const Vec4& GameLogic::getFogStartEndAndBase() const
-/* RECON: unverified 33:45753 */ {
+{
     const Vec4 fallback( 0.0f, 0.0f, 0.0f, 0.0f );
 
     return settings->Vec4Get(std::string("GSFogStartEndAndBase"), fallback);
@@ -1273,7 +1274,7 @@ const Vec4& GameLogic::getFogStartEndAndBase() const
  
  
 void GameLogic::setFogStartEndAndBase(const Vec4& value)
-/* RECON: different 33:58304 */ {
+{
     settings->Vec4Set(std::string("GSFogStartEndAndBase"), value);
 
     IBase* const framework = classManager->getSingleton("PostProductionFrameWork");
@@ -1457,13 +1458,19 @@ void GameLogic::noVehiclesOmit(std::string name)
     omitList.insert(omitList.end(), name);
 }
 
+static inline std::list<std::string>& omitListOf(GameLogic* logic)
+/* RECON: unverified */ {
+    return *reinterpret_cast<std::list<std::string>*>(reinterpret_cast<char*>(logic) + 0xd8);
+}
+
 bool GameLogic::isOmitted(std::string name)
 /* RECON: different 33:13653 */ {
     name = getLowerCase(name);
-    for (std::list<std::string>::const_iterator it = m_noVehiclesOmitList.begin();
-         it != m_noVehiclesOmitList.end(); ++it)
+    std::list<std::string>::iterator it;
+    for (it = omitListOf(this).begin(); it != omitListOf(this).end(); it++)
     {
-        if (*it == name)
+        std::string entry = *it;
+        if (name == entry)
             return true;
     }
     return false;
@@ -1472,13 +1479,19 @@ bool GameLogic::isOmitted(std::string name)
  
  
  
+static inline std::map<unsigned int, unsigned int>& preStoredObjectsOf(GameLogic* logic)
+/* RECON: unverified */ {
+    return *reinterpret_cast<std::map<unsigned int, unsigned int>*>(
+        reinterpret_cast<char*>(logic) + 0x164);
+}
+
 void GameLogic::addPreStoredTemplate(unsigned int templateId, unsigned int count, unsigned int limit)
-/* RECON: different 33:38379 */ {
-    std::map<unsigned int, unsigned int>::iterator it = m_preStoredObjects.find(templateId);
-    if (it == m_preStoredObjects.end())
+{
+    std::map<unsigned int, unsigned int>::iterator it = preStoredObjectsOf(this).find(templateId);
+    if (it == preStoredObjectsOf(this).end())
     {
-        m_preStoredObjects.insert(std::make_pair(templateId, 0u));
-        it = m_preStoredObjects.find(templateId);
+        preStoredObjectsOf(this).insert(std::make_pair(templateId, 0u));
+        it = preStoredObjectsOf(this).find(templateId);
     }
     it->second += count;
     if (limit != 0 && it->second > limit)
@@ -1574,7 +1587,7 @@ void GameLogic::addTargetObject(world::IObject* target)
 }
 
 void* GameLogic::getTargetObjectMap() const
-/* RECON: different 33:37189 */ {
+{
     return const_cast<std::map<unsigned int, world::IObject*>*>(&m_targetObjectMap);
 }
 
@@ -1585,7 +1598,7 @@ const std::vector<world::IObject*>& GameLogic::spawnMultipleObjects(const world:
 }
 
 world::IObject* GameLogic::getTargetObject(unsigned int id) const
-/* RECON: different 33:29001 */ {
+{
     std::map<unsigned int, world::IObject*>::const_iterator it = m_targetObjectMap.find(id);
     if (it == m_targetObjectMap.end())
         return 0;
@@ -1909,17 +1922,17 @@ void GameLogic::setBeforeSpawnCamera(Vec3 position, Vec3 direction)
  
  
 void GameLogic::addProjectile(world::IObject* projectile)
-/* RECON: different 33:53879 */ {
+{
     m_projectileMap.insert(std::make_pair(projectile->getObjectId(), projectile));
 }
 
 void* GameLogic::getProjectileMap() const
-/* RECON: different 33:58965 */ {
+{
     return const_cast<std::map<unsigned int, world::IObject*>*>(&m_projectileMap);
 }
 
 void GameLogic::removeProjectile(world::IObject* projectile)
-/* RECON: different 33:37202 */ {
+{
     std::map<unsigned int, world::IObject*>::iterator it =
         m_projectileMap.find(projectile->getObjectId());
     if (it != m_projectileMap.end())
@@ -1938,7 +1951,7 @@ void GameLogic::addRemoteControlledObject(world::IObject* object)
 }
 
 void* GameLogic::getRemoteControlledObjectMap() const
-/* RECON: different 33:19387 */ {
+{
     return const_cast<std::map<unsigned int, world::IObject*>*>(&m_remoteControlledObjectMap);
 }
 
@@ -1975,12 +1988,18 @@ void* GameLogic::getSupplyDepotMap() const
     return const_cast<std::map<unsigned int, world::IObject*>*>(&m_supplyDepotMap);
 }
 
+static inline std::map<unsigned int, world::IObject*>& supplyDepotsOf(GameLogic* logic)
+/* RECON: unverified */ {
+    return *reinterpret_cast<std::map<unsigned int, world::IObject*>*>(
+        reinterpret_cast<char*>(logic) + 0x84);
+}
+
 void GameLogic::removeSupplyDepot(world::IObject* depot)
 /* RECON: different 33:16078 */ {
     std::map<unsigned int, world::IObject*>::iterator it =
-        m_supplyDepotMap.find(depot->getObjectId());
-    if (it != m_supplyDepotMap.end())
-        m_supplyDepotMap.erase(it);
+        supplyDepotsOf(this).find(depot->getObjectId());
+    if (it != supplyDepotsOf(this).end())
+        supplyDepotsOf(this).erase(it);
 }
 
  
@@ -2030,7 +2049,7 @@ void GameLogic::dropAllKits()
  
  
 bool GameLogic::setCreatedOnLoadFlag()
-/* RECON: unverified 33:26600 */ {
+{
     const std::map<unsigned int, world::IObject*>& objects = world::objectManager->getAllRegisteredObjects();    
     std::map<unsigned int, world::IObject*>::const_iterator it(0);
     for (it = objects.begin(); it != objects.end(); ++it)
@@ -2060,7 +2079,7 @@ bool GameLogic::loadUpdateComponents()
  
  
 void GameLogic::createSunTemplate()
-/* RECON: unverified 33:23587 */ {
+{
     IBase* manager = classManager->getSingleton(std::string("ObjectTemplateManager"));
     if (manager)
         static_cast<world::ObjectTemplateManager*>(manager)->createTemplate(std::string("LightSource"),
@@ -2192,8 +2211,8 @@ void GameLogic::reset()
     if (isServer())                                                             
     {
         ServerVoteManager::getInstance()->reset();
-        if (world::triggerableManager)
-            world::triggerableManager->refresh();                               
+        if (world::TriggerableManager::m_instance)
+            world::TriggerableManager::m_instance->refresh();                               
     }
 
 #if !DEDICATED
@@ -2334,8 +2353,8 @@ GameLogic::~GameLogic()
 
     if (world::ambientEffectAreaManager)
         delete world::ambientEffectAreaManager;
-    if (world::triggerManager)
-        delete world::triggerManager;
+    if (world::TriggerManager::m_instance)
+        delete world::TriggerManager::m_instance;
     if (CombatAreaManager::getInstance())
         delete CombatAreaManager::getInstance();                            
     if (world::artilleryManager)
@@ -2543,7 +2562,7 @@ int GameLogic::getTeamFromName(const std::string& name)
  
  
 void GameLogic::endLoadStats()
-/* RECON: unverified 33:25975 */ {
+{
     loadStat->unregisterLoadCallback();
     eventManager->postEvent(ECHud, 8, 0, 0.0f);                          
 }
@@ -2553,7 +2572,10 @@ void GameLogic::endLoadStats()
  
 void GameLogic::createPreStoredObjects()
 /* RECON: different 33:12878 */ {
-    if (settings->boolGet(std::string("GSUseObjectCache"), true))        
+    bool useCache = true;
+    if (!settings->boolGet(std::string("GSUseObjectCache"), true))
+        useCache = false;
+    if (useCache)
     {
         m_startPreStoredNetID = io::networkManager->regressNetworkableIds();
 
@@ -2562,8 +2584,9 @@ void GameLogic::createPreStoredObjects()
         {
             world::IObjectTemplate* tmpl =
                 world::objectTemplateManager->getTemplate(it->first);     
-            for (unsigned int n = 0; n < it->second; ++n)
-                game->createAndDestroyObject(tmpl);                       
+            unsigned int count = it->second;
+            for (unsigned int n = 0; n < count; ++n)
+                game->createAndDestroyObject(tmpl);
         }
 
         world::objectManager->destroyObjects();                           
@@ -2571,8 +2594,7 @@ void GameLogic::createPreStoredObjects()
     }
 
      
-    if (!m_preStoredObjects.empty())
-        m_preStoredObjects.clear();
+    m_preStoredObjects.clear();
 }
 
  
@@ -2580,12 +2602,12 @@ void GameLogic::createPreStoredObjects()
  
  
 unsigned int GameLogic::getStartPreStoredNetID() const
-/* RECON: different 33:66038 */ {
+{
     return m_startPreStoredNetID;                                        
 }
 
 unsigned int GameLogic::getEndPreStoredNetID() const
-/* RECON: different 33:50440 */ {
+{
     return m_endPreStoredNetID;                                          
 }
 
@@ -2594,7 +2616,7 @@ unsigned int GameLogic::getEndPreStoredNetID() const
  
  
 bool GameLogic::becomeSquadLeader(bool become)
-/* RECON: unverified 33:31344 */ {
+{
     world::IPlayer* const player = world::playerManager->getLocalHumanPlayer();
 
     if (become)
@@ -3571,7 +3593,7 @@ bool world::ProjectileVsTargetPredicator::performCulling(world::IObject*)
 }
 
 bool world::ProjectileVsTargetPredicator::predicateSurface(int surface)
-/* RECON: unverified 33:10756 */ {
+{
     world::Material* const material = static_cast<world::MaterialManager*>(world::materialManager)
         ->getMaterialPtr(static_cast<unsigned int>(surface));             
     if (material->getIsSeeThrough())
@@ -3582,4 +3604,4 @@ bool world::ProjectileVsTargetPredicator::predicateSurface(int surface)
 }  
 }  
 static int stub_end(int*) /* RECON: stub 33:796 */ { int a[40]; a[0] = 0; a[1] = 0; stub_end(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_end(a); } return x+y+z; }
-/* RECON: missing 33:53672 _ZStplIcSt11char_traitsIcESaIcEESbIT_T0_T1_EPKS3_RKS6_ */
+/* RECON: missing 33:53672 std::operator+ */

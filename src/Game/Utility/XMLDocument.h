@@ -21,6 +21,9 @@ namespace hfe {
 class XMLAttribute
 {
 public:
+    XMLAttribute();
+    ~XMLAttribute();
+
     std::string name;                        
     std::string value;                       
 };

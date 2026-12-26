@@ -17,7 +17,7 @@ class GrapplingHookUpdateEvent : public GameEvent
 {
 public:
     GrapplingHookUpdateEvent();                               
-    virtual ~GrapplingHookUpdateEvent() /* RECON: unverified */ {}
+    virtual ~GrapplingHookUpdateEvent() /* RECON: different 33:14685 33:56296 */ {}
 
     virtual int  getType() const;                             
     virtual void executeClient();

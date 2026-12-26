@@ -3,6 +3,18 @@
     {
       "new": "    int remaining = m_refCount; --remaining; m_refCount = remaining;\n",
       "old": "    const int remaining = --m_refCount;\n"
+    },
+    {
+      "new": "#include <iostream>\n#include \"StrategicObjectComp.h\"\n",
+      "old": "\n#include \"StrategicObjectComp.h\"\n"
+    },
+    {
+      "new": "bool StrategicObjectComp::isPartOfDestroyedHolder() const\n{\n    char scratch[0x148];\n    return m_holder && m_holder->getNrDestroyedObjects() > 0;\n}\n",
+      "old": "bool StrategicObjectComp::isPartOfDestroyedHolder() const\n{\n    return m_holder && m_holder->getNrDestroyedObjects() > 0;\n}\n"
+    },
+    {
+      "new": "void* StrategicObjectComp::queryInterface(unsigned int iid) const\n{\n    if (iid == IID_IBase || iid == IID_IObjectComponent)\n        return const_cast<StrategicObjectComp*>(this);\n    return iid == IID_IStrategicObjectComp ? const_cast<StrategicObjectComp*>(this) : 0;\n}\n",
+      "old": "void* StrategicObjectComp::queryInterface(unsigned int iid) const\n{\n    if (iid == IID_IBase || iid == IID_IObjectComponent || iid == IID_IStrategicObjectComp)\n        return const_cast<StrategicObjectComp*>(this);\n    return 0;\n}\n"
     }
   ],
   "version": 1

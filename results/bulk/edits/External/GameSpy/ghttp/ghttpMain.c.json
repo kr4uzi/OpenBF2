@@ -31,6 +31,22 @@
     {
       "new": "\tif(connection->state <= GHTTPPosting)\n\t\treturn NULL;\n",
       "old": "\tif(connection->state < GHTTPReceivingHeaders)\n\t\treturn NULL;\n"
+    },
+    {
+      "new": "\t// Auto-free is not changed here.\n}\n",
+      "old": "\tghiPostSetAutoFree(post, autoFree);\n}\n"
+    },
+    {
+      "new": "#line 1256\nvoid ghttpPostSetAutoFree\n",
+      "old": "void ghttpPostSetAutoFree\n"
+    },
+    {
+      "new": "#line 1312\nGHTTPBool ghttpPostAddStringA\n",
+      "old": "GHTTPBool ghttpPostAddStringA\n"
+    },
+    {
+      "new": "#line 1427\nvoid ghttpPostSetCallback\n",
+      "old": "void ghttpPostSetCallback\n"
     }
   ],
   "version": 1

@@ -46,7 +46,7 @@ extern "C"
 
 // the largest payload for a single SSL packet, RFC const
 // ----> RFC includes MAC and any padding, actual user data must be less
-#define GS_SSL_MAX_CONTENTLENGTH ((0x4000) - (0xFF))
+#define GS_SSL_MAX_CONTENTLENGTH (0x4000)
 
 #ifndef HAVE_CIPHER_SUITES
 	/* these are the ones used by IE */

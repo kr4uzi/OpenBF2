@@ -34,14 +34,14 @@ void StickyProjectileManager::removeStickyProjectile(GenericProjectile* projecti
 /* RECON: different 33:53542 */ {
     m_projectiles.erase(projectile);
 }
-
+static int stub_4(int*) /* RECON: stub 33:53542 */ { int a[40]; a[0] = 0; a[1] = 0; stub_4(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_4(a); } return x+y+z; }
 const std::set<GenericProjectile*>& StickyProjectileManager::getAllStickyProjectiles() const
 {
     return m_projectiles;
 }
 
 void StickyProjectileManager::reset()
-/* RECON: different 33:28581 */ {
+{
     m_projectiles.clear();
 }
 

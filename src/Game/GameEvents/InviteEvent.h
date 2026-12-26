@@ -18,7 +18,7 @@ public:
      
     InviteEvent(int team, int playerId, int squadId, bool invited);
     InviteEvent() : m_team(0), m_playerId(0), m_squadId(0), m_invited(false) /* RECON: unverified */ {}
-    virtual ~InviteEvent() /* RECON: unverified */ {}
+    virtual ~InviteEvent() /* RECON: different 33:10742 33:60520 */ {}
 
     virtual int  getType() const;                             
     virtual void executeClient();                             

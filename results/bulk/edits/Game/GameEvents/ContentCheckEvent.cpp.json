@@ -7,6 +7,10 @@
     {
       "new": "    stream->readBits(m_levelHash,   HASH_SIZE * 8);\n\n    if (stream->hasError())\n    {\n        stream->clearError();\n        return false;\n    }\n    return true;\n}\n",
       "old": "    stream->readBits(m_levelHash,   HASH_SIZE * 8);\n\n    if (!stream->hasError())\n        return true;\n    stream->clearError();\n    return false;\n}\n"
+    },
+    {
+      "new": "#include <iostream>\n#line 1\n#include \"ContentCheckEvent.h\"\n",
+      "old": "#include \"ContentCheckEvent.h\"\n"
     }
   ],
   "version": 1

@@ -36,7 +36,7 @@ public:
     virtual void setCurrentFlags(int);
     virtual ChannelMessageType getCurrentType();
     virtual void setCurrentType(ChannelMessageType);
-    virtual MapInfo getMapInfo() const;
+    virtual MapInfo getMapInfo() const { return m_mapInfo; }
 
     virtual bool localRadioMessage(TargetChannel, const std::string&);
     virtual bool localGameInfoMessage(TargetChannel, const std::string&);
@@ -94,7 +94,7 @@ public:
 
     void registerStaticNetworkables();
     void unregisterStaticNetworkables();
-    float getDeltaTime();
+    double getDeltaTime();
     void updateTriggerManager(float);
     void updateTriggerableManager(float);
     void updateWorldCollision(float);

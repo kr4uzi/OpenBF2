@@ -1,0 +1,9 @@
+{
+  "edits": [
+    {
+      "new": "        : name(name), capacity(capacity), next(0), count(0), samples(capacity) {}\n",
+      "old": "        : name(name), capacity(capacity), next(0), count(0), samples(capacity, T()) {}\n"
+    }
+  ],
+  "version": 1
+}

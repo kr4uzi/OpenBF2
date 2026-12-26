@@ -15,6 +15,14 @@
     {
       "new": "",
       "old": "     \n    int m_unknown24;\n\n"
+    },
+    {
+      "new": "class ISpawnManager : public IBase\n{\npublic:\n    ISpawnManager();\n};\n",
+      "old": "class ISpawnManager : public IBase\n{\n};\n"
+    },
+    {
+      "new": "    virtual bool  addSpawnPoint(ISpawnPoint* point, int group);           \n",
+      "old": "    virtual void  addSpawnPoint(ISpawnPoint* point, int group);           \n"
     }
   ],
   "version": 1

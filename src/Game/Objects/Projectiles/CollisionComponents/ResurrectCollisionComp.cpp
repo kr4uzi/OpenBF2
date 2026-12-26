@@ -2,7 +2,7 @@
  
  
  
-
+#include <iostream>
 #include "ResurrectCollisionComp.h"
 #include "../../../../Platform/X87Compat.h"
 
@@ -53,7 +53,7 @@ bool ResurrectCollisionComp::hasCollisionEffect() const
     return m_template->getHasCollisionEffect();
 }
 int ResurrectCollisionComp::getDefaultCollisionType(int collisionType) const
-/* RECON: unverified 33:22064 */ {
+{
     if (!m_template->getIsBouncing())
         return 0;
     Material* const material =

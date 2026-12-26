@@ -59,15 +59,6 @@ Spring::Spring(const SpringTemplate* objectTemplate)
 
  
  
-Spring::~Spring()
-/* RECON: different 33:44894 */ {
-}
-
- 
- 
- 
- 
- 
 void Spring::init()
 {
     Bundle::init();
@@ -84,6 +75,8 @@ void Spring::init()
     }
 }
 
+ 
+ 
  
  
  
@@ -108,10 +101,17 @@ IObject* Spring::getEngine() const
     return m_engine.get();
 }
 
+ 
+ 
+ 
 void Spring::initNetworkableComp()
 /* RECON: different 33:55890 */ {
     if (m_template && m_template->getNetworkableInfo().compare("") != 0)
         setNetworkableComp(this, CID_SpringNetworkable);                              
+}
+
+Spring::~Spring()
+/* RECON: unverified */ {
 }
 
  

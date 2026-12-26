@@ -1,5 +1,5 @@
 /* RECON: partial 33:2922 */ #line 1 "Game/Persistence/StatsManager.cpp"
- 
+#include <iostream>
 #include "StatsManager.h"
 #include "../../Core/Ids.h"
 #include "../../Core/StringUtil.h"
@@ -13,7 +13,7 @@ namespace dice { namespace hfe {
 namespace gamespy { const char* getSecretKey(); }
 StatsManager::StatsManager() : m_refCount(1), m_game(0) {}
  
-StatsManager::~StatsManager() /* RECON: different 33:20876 33:24975 33:55944 */ { disconnect(); }
+StatsManager::~StatsManager() { disconnect(); }
 IBase* StatsManager::create(unsigned int iid, IBase* outer)
 {
     if (outer) return 0;

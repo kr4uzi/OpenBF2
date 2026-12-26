@@ -35,6 +35,22 @@
     {
       "new": "        if (bundle == *it)\n        {\n            m_bundles.erase(it);\n",
       "old": "        if (*it == bundle)\n        {\n            m_bundles.erase(it);\n"
+    },
+    {
+      "new": "    if (!m_children.empty())\n    {\n        const unsigned int count = static_cast<unsigned int>(m_children.size());\n        unsigned int index = 0;\n        if ((m_message & system.m_triggerMessages) == 0)\n        {\n            if (count >= 2)\n                index = 1;\n        }\n        if (!m_children[index]->update(system))\n            return false;\n    }\n    if (!m_bundles.empty())\n    {\n        const int now = m_message & system.m_triggerMessages;\n        if (now != (m_message & system.m_lastTriggerMessages))\n        {\n            float speed = -1.0f;\n            if (now)\n                speed = 1.0f;\n            system.playBundle(this, m_bundles[0], 10000, 1.0f, speed);\n        }\n    }\n    return true;\n",
+      "old": "    if (!m_children.empty())\n    {\n        unsigned int index = 0;\n        if ((system.m_triggerMessages & m_message) == 0)\n            index = (m_children.size() >= 2) ? 1u : 0u;\n        if (!m_children[index]->update(system))\n            return false;\n    }\n    if (!m_bundles.empty())\n    {\n        const int now = system.m_triggerMessages & m_message;                 \n        if (now != (system.m_lastTriggerMessages & m_message))                \n        {\n            const float speed = now ? 1.0f : -1.0f;\n            system.playBundle(this, m_bundles[0], 10000, 1.0f, speed);\n        }\n    }\n    return true;\n"
+    },
+    {
+      "new": "    if (m_useDirection)\n        speed = speed * system.m_movement.y;                                  \n    for (std::vector<Bundle*>::iterator it = m_bundles.begin(); it != m_bundles.end(); it++)\n",
+      "old": "    if (m_useDirection)\n        speed = speed * system.m_movement.y;                                  \n    for (std::vector<Bundle*>::iterator it = m_bundles.begin(); it != m_bundles.end(); ++it)\n"
+    },
+    {
+      "new": "        float sign;\n        if (system.m_movement.y > 0.0f)\n            sign = 1.0f;\n        else\n            sign = (system.m_movement.y < 0.0f) ? -1.0f : 0.0f;\n        speed = speed * sign;\n    }\n    for (std::vector<Bundle*>::iterator it = m_bundles.begin(); it != m_bundles.end(); it++)\n",
+      "old": "        float sign = 1.0f;\n        if (system.m_movement.y <= 0.0f)\n        {\n            sign = -1.0f;\n            if (system.m_movement.y >= 0.0f)\n                sign = 0.0f;\n        }\n        speed = speed * sign;\n    }\n    for (std::vector<Bundle*>::iterator it = m_bundles.begin(); it != m_bundles.end(); ++it)\n"
+    },
+    {
+      "new": "    for (std::vector<Bundle*>::iterator it = m_bundles.begin(); it != m_bundles.end(); ++it)\n    {\n        Bundle* bundle = *it;\n        system.playBundle(this, bundle, m_prio, -1.0f, 1.0f);\n    }\n",
+      "old": "    for (std::vector<Bundle*>::iterator it = m_bundles.begin(); it != m_bundles.end(); ++it)\n        system.playBundle(this, *it, m_prio, -1.0f, 1.0f);\n"
     }
   ],
   "version": 1

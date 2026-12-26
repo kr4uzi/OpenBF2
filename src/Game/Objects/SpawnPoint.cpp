@@ -27,6 +27,20 @@
 #include "../../AI/AIDLL/AI/Main/CommonSingletonServer.h"
 #include <cfloat>
 #include <cmath>
+#include <iostream>
+
+namespace dice {
+namespace hfe {
+namespace world {
+static const Vec3 zeroVec(0.0f, 0.0f, 0.0f);
+}
+}
+}
+
+static float* g_terrainSpawnOffset = dice::hfe::Vars::getFloat("spawnpoint-terrain-offset", 1.01f);
+static float* g_scatterMinDist = dice::hfe::Vars::getFloat("spawnpoint-scatter-mindist", 3.0f);
+static float* g_scatterMaxDist = dice::hfe::Vars::getFloat("spawnpoint-scatter-maxdist", 9.0f);
+static int* g_findSpawnPosTestLod = dice::hfe::Vars::getInt("spawnpoint-scatter-testlod", 2);
 
 namespace dice {
 namespace hfe {
@@ -47,50 +61,40 @@ bool aiPathfindingMapContains(const Vec3& position)
 
  
  
-static unsigned int s_scatterRandomSeed = 1973272912u;
+struct SpawnRandomSeed
+{
+    SpawnRandomSeed(unsigned int s) : value(s) /* RECON: unverified */ {}
+    unsigned int value;
+};
 
- 
- 
-static float* s_terrainOffset = Vars::getFloat("spawnpoint-terrain-offset", 1.01f);
-static float* s_scatterMinRadius = Vars::getFloat("spawnpoint-scatter-mindist", 3.0f);
-static float* s_scatterMaxRadius = Vars::getFloat("spawnpoint-scatter-maxdist", 9.0f);
-static int* s_scatterTestLod = Vars::getInt("spawnpoint-scatter-testlod", 2);
+static SpawnRandomSeed rand(1973272912u);
 
  
 static float randomUnitFloat()
 /* RECON: unverified */ {
-    s_scatterRandomSeed =
-        (unsigned int)(((unsigned long long)24112u * s_scatterRandomSeed) % 0x7FFFFFFFu);
-    s_scatterRandomSeed =
-        (unsigned int)(((unsigned long long)26143u * s_scatterRandomSeed) % 0x7FFFFFFFu);
-    return (float)(((s_scatterRandomSeed >> 7) | 1u) + 1u) * 0.000000059604645f;
+    rand.value =
+        (unsigned int)(((unsigned long long)24112u * rand.value) % 0x7FFFFFFFu);
+    rand.value =
+        (unsigned int)(((unsigned long long)26143u * rand.value) % 0x7FFFFFFFu);
+    return (float)(((rand.value >> 7) | 1u) + 1u) * 0.000000059604645f;
 }
 
 SpawnPoint::SpawnPoint(const SpawnPointTemplate* objectTemplate)
-    : Object(objectTemplate)
+    : Object(objectTemplate),
+      m_refCount(1),
+      m_spawnTemplate(objectTemplate),
+      m_spawnPreventionDelay(objectTemplate->m_spawnPreventionDelay),
+      m_spawnGroupId(0),
+      m_lastSpawnTime(-m_spawnPreventionDelay),
+      m_active(objectTemplate->m_active)
 /* RECON: different 33:41701 33:65945 */ {
-    m_spawnTemplate = objectTemplate;                 
-    m_refCount = 1;                                   
-    m_spawnGroupId = 0;                               
-
-    m_spawnPreventionDelay = objectTemplate->m_spawnPreventionDelay;    
-     
-     
-    m_lastSpawnTime = -objectTemplate->m_spawnPreventionDelay;          
-
-    m_active = objectTemplate->m_active;              
-
-    m_lastSpawnPosition.x = 0.0f;                                
-    m_lastSpawnPosition.y = 0.0f;
-    m_lastSpawnPosition.z = 0.0f;
-
     m_overrideEnterOnSpawn = false;                   
     m_proneOnSpawn = false;                           
     m_bool156 = false;                                
 
      
      
-    s_scatterRandomSeed = (objectTemplate->getId() + 1) & 0x7FFFFFFF;
+    rand.value = (objectTemplate->getId() + 1) & 0x7FFFFFFF;
 }
 
 SpawnPoint::~SpawnPoint() /* RECON: unverified */ {}
@@ -124,7 +128,7 @@ void* SpawnPoint::queryInterface(unsigned int iid) const
  
  
 void SpawnPoint::init()
-/* RECON: unverified 33:30869 */ {
+{
     Object::init();
 
     if (m_parent)                                     
@@ -138,7 +142,7 @@ void SpawnPoint::init()
 
  
 void SpawnPoint::destroy(bool force)
-/* RECON: unverified 33:26639 */ {
+{
     if (!gameLogic->isPrecaching())
         static_cast<SpawnManager*>(spawnManager)
             ->remove(static_cast<const ISpawnPoint*>(this));
@@ -153,13 +157,13 @@ void SpawnPoint::destroy(bool force)
  
  
 void SpawnPoint::setAbsolutePosition(const Vec3& v)
-/* RECON: unverified 33:38951 */ {
+{
     Object::setAbsolutePosition(v);
     static_cast<SpawnManager*>(spawnManager)->makeAverageGroupPositionDirty(getSpawnGroupId());
 }
 
 void SpawnPoint::updateFlags(unsigned int set, unsigned int clear)
-/* RECON: unverified 33:42066 */ {
+{
     Object::updateFlags(set, clear);
     static_cast<SpawnManager*>(spawnManager)->makeAverageGroupPositionDirty(getSpawnGroupId());
 }
@@ -198,7 +202,7 @@ void SpawnPoint::setSpawnGroupId(int id)         { m_spawnGroupId = id; }
  
  
 int SpawnPoint::getSpawnGroupId()
-/* RECON: unverified 33:19504 */ {
+{
     if (m_spawnTemplate->m_controlPointId != 0xFFFFFFFFu)
         return static_cast<SpawnManager*>(spawnManager)->getMappedSpawnGroupId(
                    static_cast<int>(m_spawnTemplate->m_controlPointId),
@@ -406,8 +410,8 @@ bool SpawnPoint::getSpawnPosition(Vec3& out, bool checkAI)
     float angle = randomUnitFloat() * 140.0f - 70.0f - yDeg;
 
      
-    const float minRadius = *s_scatterMinRadius;
-    const float span      = *s_scatterMaxRadius - minRadius;
+    const float minRadius = *g_scatterMinDist;
+    const float span      = *g_scatterMaxDist - minRadius;
     const float radius    = minRadius + randomUnitFloat() * span;
 
      
@@ -486,7 +490,7 @@ bool SpawnPoint::findValidSpawnPos(const Vec3& base, Vec3& candidate)
             direction = Vec3::getZero();
     }
 
-    world::objectManager->setOverrideLineTestLod(*s_scatterTestLod);
+    world::objectManager->setOverrideLineTestLod(*g_findSpawnPosTestLod);
     for (int divisor = 1; divisor <= 2; ++divisor)
     {
         const float distanceToTry = distance / static_cast<float>(divisor);
@@ -507,7 +511,7 @@ bool SpawnPoint::findValidSpawnPos(const Vec3& base, Vec3& candidate)
         else if (candidate.y - 4.0f > ground)
             continue;
 
-        position.y = ground + *s_terrainOffset;
+        position.y = ground + *g_terrainSpawnOffset;
         world::IObject* rayHit = 0;
         const Vec3 feet(position.x, position.y - getSoldierYPosOffset(), position.z);
         if (world::checkIfRayHitAnyObjectOrGround(base, feet, 0, rayHit, true, false, true, 0))
@@ -639,8 +643,12 @@ world::IObject* SpawnPoint::getObjectToEnter(bool isAI, int team)
     world::IPlayerControlObject* entry = 0;
     if (getEnterOnSpawn() || (objectTemplate->m_aiEnterOnSpawn && isAI))
     {
-        entry = world::BFfindEntryPoint(getAbsolutePosition(), isAI ? 15.0f : 5.0f,
-                                        team, 0, false, false, true);
+        if (!isAI)
+            entry = world::BFfindEntryPoint(getAbsolutePosition(), 5.0f,
+                                            team, 0, false, false, true);
+        else
+            entry = world::BFfindEntryPoint(getAbsolutePosition(), 15.0f,
+                                            team, 0, false, false, true);
         if (!entry)
             return 0;
     }

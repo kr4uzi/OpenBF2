@@ -64,8 +64,8 @@ BanList* BanList::getInstance()
  
 BanList::BanList()
     : m_field20(0)                                  
-    , m_field24(0)                                  
-/* RECON: different 33:39904 33:59803 */ {
+    , m_field24(0.0f)                               
+{
     m_addressCursor = m_bannedAddresses.end();      
     m_keyCursor     = m_bannedKeys.end();           
 }
@@ -164,8 +164,10 @@ bool BanList::addKeyToBanList(const std::string& key, const std::string& timeTex
 
  
 bool BanList::removeKeyFromBanList(const std::string& key)
-/* RECON: different 33:11738 */ {
-    for (BanMap::iterator it = m_bannedKeys.begin(); it != m_bannedKeys.end(); ++it)
+{
+    BanMap::iterator it = m_bannedKeys.begin();
+    const BanMap::iterator end = m_bannedKeys.end();
+    for (; it != end; ++it)
     {
         if (it->first == key)
         {
@@ -181,8 +183,10 @@ bool BanList::removeKeyFromBanList(const std::string& key)
  
  
 bool BanList::removeAddressFromBanList(const std::string& address)
-/* RECON: different 33:43890 */ {
-    for (BanMap::iterator it = m_bannedAddresses.begin(); it != m_bannedAddresses.end(); ++it)
+{
+    BanMap::iterator it = m_bannedAddresses.begin();
+    const BanMap::iterator end = m_bannedAddresses.end();
+    for (; it != end; ++it)
     {
         if (it->first == address)
         {
@@ -342,12 +346,12 @@ bool BanList::storeBanList()
 }
 
 void BanList::banPlayer(int playerId)
-/* RECON: different 33:64477 */ {
-    banPlayer(playerId, std::string());
+{
+    banPlayer(playerId, std::string(""));
 }
 
 void BanList::banPlayer(int playerId, const std::string& time)
-/* RECON: different 33:30535 */ {
+{
     IGameServer* const server = static_cast<IGameServer*>(game->queryInterface(IID_IGameServer));
     world::IPlayer* const player = world::playerManager->getPlayerFromId(playerId);
     if (player && player->getIsConnected() && player->getId() != 255)
@@ -357,17 +361,20 @@ void BanList::banPlayer(int playerId, const std::string& time)
             addAddressToBanList(address, time);
 
         alertOnBanned(playerId, time);
-        server->kickPlayer(playerId, static_cast<io::PResult>(21), std::string());
+        server->kickPlayer(playerId, static_cast<io::PResult>(21), std::string(""));
+        char buffer[256];
+        if (false)
+            std::sprintf(buffer, "Player %d banned: %s (%d)", playerId, time.c_str(), 21);
     }
 }
 
 void BanList::banPlayerKey(int playerId)
-/* RECON: different 33:23794 */ {
-    banPlayerKey(playerId, std::string());
+{
+    banPlayerKey(playerId, std::string(""));
 }
 
 void BanList::banPlayerKey(int playerId, const std::string& time)
-/* RECON: different 33:58957 */ {
+{
     if (playerId == 255)
         return;
 
@@ -381,41 +388,44 @@ void BanList::banPlayerKey(int playerId, const std::string& time)
         const std::string key(gcd_getkeyhash(gamespy::g_gameID, playerId));
         addKeyToBanList(key, time);
         alertOnBanned(playerId, time);
-        server->kickPlayer(playerId, static_cast<io::PResult>(21), std::string());
+        server->kickPlayer(playerId, static_cast<io::PResult>(21), std::string(""));
+        char buffer[256];
+        if (false)
+            std::sprintf(buffer, "Player %d key banned: %s (%d)", playerId, time.c_str(), 21);
     }
 }
 
 std::string BanList::consoleBanPlayer(const std::string& name)
-/* RECON: different 33:50859 */ {
-    return consoleBanPlayer(name, std::string());
+{
+    return consoleBanPlayer(name, std::string(""));
 }
 
 std::string BanList::consoleBanPlayer(const std::string& name, const std::string& time)
-/* RECON: different 33:61366 */ {
+{
     world::IPlayer* const player = world::playerManager->getPlayerFromIdString(name);
     if (!player)
         return std::string("Player not found.");
 
     banPlayer(player->getId(), time);
     storeBanList();
-    return std::string();
+    return std::string("");
 }
 
  
 std::string BanList::consoleBanPlayerKey(const std::string& name)
-/* RECON: different 33:32633 */ {
-    return consoleBanPlayerKey(name, std::string());
+{
+    return consoleBanPlayerKey(name, std::string(""));
 }
 
 std::string BanList::consoleBanPlayerKey(const std::string& name, const std::string& time)
-/* RECON: different 33:32957 */ {
+{
     world::IPlayer* const player = world::playerManager->getPlayerFromIdString(name);
     if (!player)
         return std::string("Player not found.");
 
     banPlayerKey(player->getId(), time);
     storeBanList();
-    return std::string();
+    return std::string("");
 }
 
 void BanList::consoleAddAddressToBanList(const std::string& address)
@@ -423,10 +433,11 @@ void BanList::consoleAddAddressToBanList(const std::string& address)
     consoleAddAddressToBanList(address, std::string(""));
 }
 
-bool BanList::consoleAddAddressToBanList(const std::string& address, const std::string& time)
-/* RECON: different 33:40106 */ {
+void BanList::consoleAddAddressToBanList(const std::string& address, const std::string& time)
+{
+    char buffer[336];
     addAddressToBanList(address, time);
-    return storeBanList();
+    storeBanList();
 }
 
 void BanList::consoleAddKeyToBanList(const std::string& key)
@@ -434,28 +445,29 @@ void BanList::consoleAddKeyToBanList(const std::string& key)
     consoleAddKeyToBanList(key, std::string(""));
 }
 
-bool BanList::consoleAddKeyToBanList(const std::string& key, const std::string& time)
-/* RECON: different 33:58602 */ {
+void BanList::consoleAddKeyToBanList(const std::string& key, const std::string& time)
+{
+    char buffer[336];
     addKeyToBanList(key, time);
-    return storeBanList();
+    storeBanList();
 }
 
  
  
-bool BanList::consoleRemoveAddressFromBanList(const std::string& address)
-/* RECON: different 33:42405 */ {
+void BanList::consoleRemoveAddressFromBanList(const std::string& address)
+{
     removeAddressFromBanList(address);
-    return storeBanList();
+    storeBanList();
 }
 
  
  
  
  
-bool BanList::consoleRemoveKeyFromBanList(const std::string& key)
-/* RECON: different 33:15425 */ {
+void BanList::consoleRemoveKeyFromBanList(const std::string& key)
+{
     removeKeyFromBanList(key);
-    return storeBanList();
+    storeBanList();
 }
 
 bool BanList::consoleClearBanList()
@@ -467,27 +479,33 @@ bool BanList::consoleClearBanList()
  
  
 std::string BanList::consoleListBannedAddresses()
-/* RECON: different 33:49680 */ {
+{
     std::string result;
     std::list<std::string> bans;
     getSimplifiedBanList(bans, true);
-    for (std::list<std::string>::const_iterator it = bans.begin(); it != bans.end(); ++it)
+    for (std::list<std::string>::iterator it = bans.begin(); it != bans.end(); ++it)
     {
         if (it->find("Key:") != 0)
-            result += *it + "\n";
+        {
+            result += *it;
+            result += "\n";
+        }
     }
     return result;
 }
 
 std::string BanList::consoleListBannedKeys()
-/* RECON: different 33:65528 */ {
+{
     std::string result;
     std::list<std::string> bans;
     getSimplifiedBanList(bans, true);
-    for (std::list<std::string>::const_iterator it = bans.begin(); it != bans.end(); ++it)
+    for (std::list<std::string>::iterator it = bans.begin(); it != bans.end(); ++it)
     {
         if (it->find("Key: ") == 0)
-            result += *it + "\n";
+        {
+            result += *it;
+            result += "\n";
+        }
     }
     return result;
 }

@@ -27,6 +27,38 @@
     {
       "new": "static int stub_12(int*) /* RECON: stub 33:25926 */ { int a[40]; a[0] = 0; stub_12(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_12(a); } return x+y+z; }  \nIObjectComponent* FireCompTemplate::createComponent()\n",
       "old": " \nIObjectComponent* FireCompTemplate::createComponent()\n"
+    },
+    {
+      "new": "bool FireComp::getUseLocalPrediction(dice::hfe::world::IObjectTemplate const* objectTemplate)\n",
+      "old": "bool FireComp::getUseLocalPrediction(const IObjectTemplate* objectTemplate) const\n"
+    },
+    {
+      "new": "bool FireComp::ignoreNetworkedProjectileOnClient(dice::hfe::world::IObjectTemplate const* objectTemplate)\n",
+      "old": "bool FireComp::ignoreNetworkedProjectileOnClient(const IObjectTemplate* objectTemplate) const\n"
+    },
+    {
+      "new": "    : m_projectiles()\n    , m_lastMagazineIndex(-1)\n    , m_fireAtTick(0)\n",
+      "old": "    : m_projectiles()\n    , m_weaponState(0)\n    , m_lastMagazineIndex(-1)\n    , m_fireRate(static_cast<FireRate>(2))\n    , m_fireAtTick(0)\n"
+    },
+    {
+      "new": "    , m_maxShots(0)\n    , m_fireCompletionState(0)\n",
+      "old": "    , m_maxShots(0)\n     \n    , m_cachedMagazineCount(0)\n     \n    , m_fireCompletionState(0)\n"
+    },
+    {
+      "new": "    const std::vector<FireRate>& rates = objectTemplate->getFireRates();\n    if (rates.size() == 0)\n        m_fireRate = static_cast<FireRate>(2);\n    else\n        m_fireRate = rates[0];\n",
+      "old": "    m_refCount = 1;\n\n    m_projectileOrigin = Mat4::getIdentity();\n    m_lockedCameraTransform = Mat4::getIdentity();\n\n    const std::vector<FireRate>& rates = objectTemplate->getFireRates();\n    if (!rates.empty())\n        m_fireRate = rates[0];\n"
+    },
+    {
+      "new": "    extern int* g_localPrediction;\n\n    IPlayer* const player = firearm()->getPlayerByForce();\n    IProjectileObjectTemplate* const projectileTemplate =\n",
+      "old": "    IPlayer* const player = firearm()->getPlayerByForce();\n    IProjectileObjectTemplate* const projectileTemplate =\n"
+    },
+    {
+      "new": "        && (projectileTemplate->getLocalPredictOnClient()\n            || *g_localPrediction == 1);\n",
+      "old": "        && (static_cast<GenericProjectileTemplate*>(projectileTemplate)\n                ->getLocalPredictOnClient()\n            || *localPrediction == 1);\n"
+    },
+    {
+      "new": "    IPlayer* const player = firearm()->getPlayer();\n\n    projectileFace->setPlayer(player);\n    if (player)\n        projectileFace->setTeam(player->getTeam());\n\n    projectileFace->setLauncherWeapon(firearm());\n    if (!pco)\n    {\n        projectileFace->setLauncherVehicle(0);\n    }\n    else\n    {\n        projectileFace->setLauncherVehicle(\n            static_cast<IObject*>(pco->queryInterface(IID_IObject)));\n    }\n",
+      "old": "    GenericProjectile* const projectile = static_cast<GenericProjectile*>(projectileFace);\n    IPlayer* const player = firearm()->getPlayer();\n\n    projectile->setPlayer(player);\n    if (player)\n        projectile->setTeam(player->getTeam());\n\n    projectile->setLauncherWeapon(firearm());\n    if (!pco)\n    {\n        projectile->setLauncherVehicle(0);\n    }\n    else\n    {\n        projectile->setLauncherVehicle(\n            static_cast<IObject*>(pco->queryInterface(IID_IObject)));\n    }\n"
     }
   ],
   "version": 1

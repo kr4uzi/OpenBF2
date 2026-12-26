@@ -3,7 +3,7 @@
  
  
  
-
+#include <iostream>
 #include "BFGame.h"
 
 #include "../../../Core/Debug.h"         
@@ -61,7 +61,7 @@ IAIGame::IAIGame()
  
  
 IAIGame::~IAIGame()
-/* RECON: unverified 33:14140 33:26438 33:57319 */ {
+{
     if (CommonSingletonServer::m_iaiGame == this)
         classManager->unregisterSimpleSingleton(std::string("IAIGame"));
 }
@@ -79,7 +79,7 @@ BFGame::~BFGame()
  
  
 int BFGame::getMaxNumberOfPlayers() const
-/* RECON: unverified 33:26083 */ {
+{
     return serverSettings->getMaxPlayers();
 }
 
@@ -154,7 +154,7 @@ bool BFGame::isServer() const
  
  
 int BFGame::getTickets(int team) const
-/* RECON: unverified 33:39756 */ {
+{
     return static_cast<world::IScoreManager*>(world::scoreManager)->getTeamScore(team)->m_tickets;
 }
 
@@ -328,8 +328,9 @@ int BFGame::findControlPoint(const Vec2& a, const Vec2& b) const
     if (!gameLogic)
         return -1;
     typedef std::map<unsigned int, world::IObject*> ControlPointMap;
+    ControlPointMap::iterator it(0);
     ControlPointMap* const points = gameLogic->getControlPointMap();                       
-    for (ControlPointMap::iterator it = points->begin(); it != points->end(); ++it)
+    for (it = points->begin(); it != points->end(); ++it)
     {
         vec3ToVec2XZ(it->second->getAbsolutePosition(), position);                         
         if (insideCentreBox(position, a, b))
@@ -341,14 +342,14 @@ int BFGame::findControlPoint(const Vec2& a, const Vec2& b) const
  
  
 const std::list<int>& BFGame::getSpawnPointList(int team) const
-/* RECON: unverified 33:41594 */ {
+{
     return static_cast<SpawnManager*>(spawnManager)->getGroupsForTeam(team);
 }
 
  
  
 const Vec3& BFGame::getSpawnPointPosition(int index) const
-/* RECON: unverified 33:56620 */ {
+{
     return static_cast<SpawnManager*>(spawnManager)->getSpawnGroup(index)->getPos();
 }
 
@@ -356,7 +357,7 @@ const Vec3& BFGame::getSpawnPointPosition(int index) const
  
  
 int BFGame::getControlPointId(int index) const
-/* RECON: unverified 33:37958 */ {
+{
     return static_cast<int>(static_cast<SpawnManager*>(spawnManager)->getSpawnGroup(index)->getControlPointId());
 }
 
@@ -424,7 +425,7 @@ bool BFGame::isEligibleSpawnpoint(int team, int groupId) const
  
  
 bool BFGame::isEnterOnSpawnSpawnpoint(int index) const
-/* RECON: unverified 33:46966 */ {
+{
     if (index == 0)
         return false;
     ISpawnGroup* const group = static_cast<SpawnManager*>(spawnManager)->getSpawnGroup(index);   
@@ -439,7 +440,7 @@ bool BFGame::isEnterOnSpawnSpawnpoint(int index) const
  
  
 int BFGame::getEnterOnSpawnSpawnpointObject(int a, int b) const
-/* RECON: unverified 33:49221 */ {
+{
     if (a == 0)
         return 0;
     ISpawnGroup* const group = static_cast<SpawnManager*>(spawnManager)->getSpawnGroup(a);   
@@ -455,13 +456,9 @@ int BFGame::getEnterOnSpawnSpawnpointObject(int a, int b) const
 
  
 std::string BFGame::getLevelPath() const
-/* RECON: different 33:57650 */ {
-    const std::string& level =
-        settings->stringGet(std::string("GSLoadLevel"), std::string(""));
-    const std::string& directory =
-        settings->stringGet(std::string("GSLevelDirectory"), std::string(""));
-
-    return directory + level;
+{
+    return settings->stringGet(std::string("GSLevelDirectory"), std::string("")) +
+           settings->stringGet(std::string("GSLoadLevel"), std::string(""));
 }
 
  
@@ -479,13 +476,18 @@ int BFGame::getMaxNumberOfSquadMembers() const
  
 float BFGame::getRecomendedViewDistance() const
 /* RECON: different 33:46454 */ {
-    const Vec4& fog = gameLogic->getFogStartEndAndBase();
+    const Vec4& values = gameLogic->getFogStartEndAndBase();
+    const Vec4 fog(values.x, values.y, values.z, values.w);
+    const float start = fog.x;
+    const float end = fog.y;
+    const float slope = fog.z;
+    const float base = fog.w;
 
     float t = 0.0f;
     for (;;)
     {
-        const float linear  = fog.z * t;
-        const float density = (fog.w > linear) ? linear : (t * t * t + fog.w);
+        const float linear  = slope * t;
+        const float density = (base > linear) ? linear : (t * t * t + base);
 
         if (density >= 0.8f)
             break;
@@ -495,7 +497,7 @@ float BFGame::getRecomendedViewDistance() const
             break;
     }
 
-    const float fogged = t * (fog.y - fog.x) + fog.x;
+    const float fogged = t * (end - start) + start;
 
     float distance = gameLogic->getMaximumLevelViewDistance();
     if (distance > fogged)
@@ -508,7 +510,7 @@ float BFGame::getRecomendedViewDistance() const
 
  
 bool BFGame::isPlaying() const
-/* RECON: unverified 33:65527 */ {
+{
     return gameLogic->getGameStatus() == GameStatus_Playing;
 }
 
@@ -534,10 +536,7 @@ void BFGame::enemySpottedByAI(world::IPlayer* player, world::IObject* object) co
     unsigned short networkableId = 0;
     if (io::INetworkable* const networkable = object->getNetworkable())                   
         networkableId = networkable->m_networkableId;
-    Vec2 zero;
-    zero.x = 0.0f;
-    zero.y = 0.0f;
-    game->sendSpottedMessage(player, networkableId, zero, static_cast<world::VehicleType>(26));   
+    game->sendSpottedMessage(player, networkableId, Vec2(0.0f, 0.0f), static_cast<world::VehicleType>(26));
     const unsigned int playerId = static_cast<unsigned int>(player->getId());             
     const std::string message = game->getSpottedMessage(networkableId);                   
     game->radioMessageFromPlayer(TCTeam, message, playerId, 0, false, false);             

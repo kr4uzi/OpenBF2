@@ -35,6 +35,10 @@
     {
       "new": "bool CollisionMesh::sameInstance(int a, int b, int c, int d) const\n{\n    return this->sameInstance(a, b, c, d);        \n}\n\n}  \n",
       "old": "int CollisionMesh::getGeometryCount() const\n{\n    return static_cast<int>(m_template->m_lods.size());\n}\n\n}  \n"
+    },
+    {
+      "new": "    CollisionMeshTemplate* tmpl = m_template;\n    return tmpl->m_directory + tmpl->m_name;\n",
+      "old": "    return m_template->m_directory + m_template->m_name;\n"
     }
   ],
   "version": 1

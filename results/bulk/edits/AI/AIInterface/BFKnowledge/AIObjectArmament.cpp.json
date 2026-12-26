@@ -23,6 +23,18 @@
     {
       "new": "            for (i = 0; i < settings->getNBattleStrengths(); ++i)\n            {\n",
       "old": "            for (int i = 0; i < settings->getNBattleStrengths(); ++i)\n            {\n"
+    },
+    {
+      "new": "AIObjectArmament::AIObjectArmament(IAIObject* object, AITemplateArmament* aiTemplate)\n",
+      "old": "IAIObjectArmament::~IAIObjectArmament()\n{\n}\n\nAIObjectArmament::AIObjectArmament(IAIObject* object, AITemplateArmament* aiTemplate)\n"
+    },
+    {
+      "new": "AIObjectArmament::~AIObjectArmament()\n{\n}\n\nIAIObjectArmament::~IAIObjectArmament()\n{\n}\n",
+      "old": "AIObjectArmament::~AIObjectArmament()\n{\n}\n"
+    },
+    {
+      "new": "    std::vector<IWeapon*>::iterator it;\n    for (it = m_weapons.begin(); it != m_weapons.end(); it++)\n    {\n        if (*it && (*it)->getAmmo() && !(*it)->getWeaponType())\n",
+      "old": "    for (std::vector<IWeapon*>::iterator it = m_weapons.begin(); it != m_weapons.end(); ++it)\n    {\n        if (*it && (*it)->getAmmo() && !(*it)->getWeaponType())\n"
     }
   ],
   "version": 1

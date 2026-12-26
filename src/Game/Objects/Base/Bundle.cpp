@@ -122,7 +122,7 @@ void setChildPartCollisionMeshes(const IObjectTemplate* objectTemplate,
     setChildPartCollisionMeshes(objectTemplate, object->getChild(), collisionMesh);
     setChildPartCollisionMeshes(objectTemplate, object->m_sibling, collisionMesh);
 }
-
+static int stub_5(int*) /* RECON: stub 33:19067 */ { int a[40]; a[0] = 0; a[1] = 0; stub_5(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_5(a); } return x+y+z; }
 void turnOffChildFloaters(IObject* object)
 {
     if (!object)
@@ -142,7 +142,7 @@ void turnOffChildFloaters(IObject* object)
 Bundle::Bundle(const BundleTemplate* objectTemplate)
     : SimpleObject(objectTemplate),
       m_bundleTransformation(&Mat4::getIdentity())
-/* RECON: different 33:42206 */ {
+{
 }
 
  
@@ -285,8 +285,6 @@ void Bundle::handleMessage(TemplateMessage message, IPlayer* player, bool flag)
     SimpleObject::handleMessage(message, player, flag);
 }
 
-void Bundle::handlePlayerInput(IPlayer*, const io::PlayerInput&, float, unsigned int) {}
-
 void Bundle::setInputId(char inputId)
 {
     Object::setInputId(inputId);
@@ -308,6 +306,8 @@ void Bundle::setInputId(char inputId)
 }
 
 const Mat4* Bundle::getBundleTransformation() const { return m_bundleTransformation; }
+
+void Bundle::handlePlayerInput(IPlayer*, const io::PlayerInput&, float, unsigned int) {}
 
 }  
 }  

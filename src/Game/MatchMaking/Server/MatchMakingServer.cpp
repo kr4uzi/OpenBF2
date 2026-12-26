@@ -1,6 +1,6 @@
 /* RECON: partial 33:732 */ #line 1 "Game/MatchMaking/Server/MatchMakingServer.cpp"
  
-
+#include <iostream>
 #include "MatchMakingServer.h"
 
 #include <cstdio>
@@ -43,6 +43,9 @@ static AuthResult mapGcdResult(int authenticated, char* errmsg)
 }
 
  
+Authenticator::~Authenticator() {}
+
+ 
 void auth_cb_(int  , int localId, int authenticated, char* errmsg, void* instance)
 /* RECON: different 33:12821 */ {
     GameSpyCDKeyAuthenticator* a = static_cast<GameSpyCDKeyAuthenticator*>(instance);
@@ -50,19 +53,16 @@ void auth_cb_(int  , int localId, int authenticated, char* errmsg, void* instanc
 }
 
  
+ 
+ 
+ 
+ 
+ 
 void refresh_cb_(int  , int localId, int authenticated, char* errmsg, void* instance)
 /* RECON: different 33:41303 */ {
     GameSpyCDKeyAuthenticator* a = static_cast<GameSpyCDKeyAuthenticator*>(instance);
     a->m_statusCallback(localId, mapGcdResult(authenticated, errmsg), a->m_gameServer);
 }
-
- 
- 
- 
- 
- 
- 
-Authenticator::~Authenticator() {}
 
  
 GameSpyCDKeyAuthenticator::GameSpyCDKeyAuthenticator(bool internetServer)
@@ -78,14 +78,6 @@ GameSpyCDKeyAuthenticator::~GameSpyCDKeyAuthenticator()
 {
 }
 
-void GameSpyCDKeyAuthenticator::setStatusCallback(AuthStatusCallback callback, void* context)
-{
-    m_statusCallback = callback;
-    m_gameServer = context;
-}
-
- 
- 
 const char* GameSpyCDKeyAuthenticator::getChallengeString()
 /* RECON: different 33:60924 */ {
     static const char alphabet[] =
@@ -98,6 +90,14 @@ const char* GameSpyCDKeyAuthenticator::getChallengeString()
         challenge[8] = 0;
     }
     return challenge;
+}
+
+ 
+ 
+void GameSpyCDKeyAuthenticator::setStatusCallback(AuthStatusCallback callback, void* context)
+{
+    m_statusCallback = callback;
+    m_gameServer = context;
 }
 
  
@@ -141,6 +141,17 @@ MatchMakingServer::MatchMakingServer(GameServer* gameServer)
  
  
  
+MatchMakingServer::~MatchMakingServer()
+/* RECON: different 33:18329 33:64172 */ {
+    if (m_server)
+    {
+        shutdownServices();    
+        delete m_server;
+    }
+}
+
+ 
+ 
 bool MatchMakingServer::initializeServices(bool internetServer)
 /* RECON: different 33:28591 */ {
      
@@ -155,7 +166,15 @@ bool MatchMakingServer::initializeServices(bool internetServer)
 }
 
  
- 
+bool MatchMakingServer::shutdownServices()
+/* RECON: different 33:61672 */ {
+    for (std::list<MMBackend*>::iterator it = m_server->backends.begin();
+         it != m_server->backends.end(); ++it)
+        delete *it;
+    m_server->backends.clear();
+    return true;
+}
+
 void MatchMakingServer::update()
 {
     if (++m_server->updateCount == m_server->queryCacheUpdateCount)
@@ -168,28 +187,9 @@ void MatchMakingServer::update()
         (*it)->update();
 }
 
- 
-bool MatchMakingServer::shutdownServices()
-/* RECON: different 33:61672 */ {
-    for (std::list<MMBackend*>::iterator it = m_server->backends.begin();
-         it != m_server->backends.end(); ++it)
-        delete *it;
-    m_server->backends.clear();
-    return true;
-}
-
 GameSpyCDKeyAuthenticator* MatchMakingServer::getAuthenticator() const
 {
     return m_server->authenticator;
-}
-
-MatchMakingServer::~MatchMakingServer()
-/* RECON: different 33:18329 33:64172 */ {
-    if (m_server)
-    {
-        shutdownServices();    
-        delete m_server;
-    }
 }
 
  
@@ -209,3 +209,4 @@ void addBackend(MMBackend* backend, MatchMakingServer::Server* mmSv)
 
 }  
 }  
+static int stub_end(int*) /* RECON: stub 33:738 */ { int a[40]; a[0] = 0; a[1] = 0; stub_end(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_end(a); } return x+y+z; }

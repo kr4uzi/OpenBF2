@@ -14,19 +14,6 @@ namespace dice { namespace hfe {
 int GSServerSideNameValidation::outstandingRequests = 0;
 GSServerSideNameValidation::GSServerSideNameValidation() : m_refCount(1) {}
 GSServerSideNameValidation::~GSServerSideNameValidation() {}
-void GSServerSideNameValidation::addRef() { ++m_refCount; }
-int GSServerSideNameValidation::getRef() { return m_refCount; }
-int GSServerSideNameValidation::release()
-{
-    int remaining = m_refCount; --remaining; m_refCount = remaining;
-    if (!remaining) delete this;
-    return remaining;
-}
-void* GSServerSideNameValidation::queryInterface(unsigned int iid) const
-/* RECON: different 33:34558 */ {
-    return iid == IID_IBase || iid == IID_IGSServerSideNameValidation
-        ? const_cast<GSServerSideNameValidation*>(this) : 0;
-}
 bool GSServerSideNameValidation::validateSoldierName(const std::string& nick,
     const std::string& clanTag, int profileId, const std::string& auth,
     int connectionId, GameServer* server)
@@ -53,32 +40,6 @@ bool GSServerSideNameValidation::validateSoldierName(const std::string& nick,
     ++outstandingRequests;
     return true;
 }
-int GSServerSideNameValidation::getNumKeyMaps() { return m_parser.getNumKeyMaps(); }
-int GSServerSideNameValidation::getNumKeys()
-/* RECON: different 33:62146 */ {
-    if (!getNumKeyMaps()) return 0;
-    return getKeyMap(0)->getNumKeys();
-}
-KeyMap* GSServerSideNameValidation::getKeyMap(unsigned int index) { return m_parser.getKeyMap(index); }
-bool GSServerSideNameValidation::getKey(unsigned int mapIndex, int keyIndex,
-    std::string& key, std::string& value)
-{
-    KeyMap* map = getKeyMap(mapIndex);
-    if (!map) return false;
-    KeyMap::Key* entry = map->getKey(static_cast<unsigned int>(keyIndex));
-    if (!entry) return false;
-    key = entry->key;
-    value = entry->value;
-    return true;
-}
-std::string GSServerSideNameValidation::getKeyValue(unsigned int index, const std::string& name)
-/* RECON: different 33:66096 */ {
-    KeyMap* map = getKeyMap(index);
-    if (!map || !map->findKey(name)) return "";
-    return map->findKey(name)->value;
-}
- 
- 
 void GSServerSideNameValidation::onGetComplete(const std::string& response)
 /* RECON: different 33:60188 */ {
     HTTPRequest::onGetComplete(response);
@@ -107,6 +68,45 @@ void GSServerSideNameValidation::onGetFailure(const std::string& error)
     HTTPRequest::onGetFailure(error);
     --outstandingRequests;
     if (outstandingRequests < 0) outstandingRequests = 0;
+}
+int GSServerSideNameValidation::getNumKeyMaps() { return m_parser.getNumKeyMaps(); }
+int GSServerSideNameValidation::getNumKeys()
+{
+    if (!getNumKeyMaps()) return 0;
+    return getKeyMap(0)->getNumKeys();
+}
+KeyMap* GSServerSideNameValidation::getKeyMap(unsigned int index) { return m_parser.getKeyMap(index); }
+std::string GSServerSideNameValidation::getKeyValue(unsigned int index, const std::string& name)
+/* RECON: different 33:66096 */ {
+    KeyMap* map = getKeyMap(index);
+    if (!map || !map->findKey(name)) return "";
+    return map->findKey(name)->value;
+}
+bool GSServerSideNameValidation::getKey(unsigned int mapIndex, int keyIndex,
+    std::string& key, std::string& value)
+{
+    KeyMap* map = getKeyMap(mapIndex);
+    if (!map) return false;
+    KeyMap::Key* entry = map->getKey(static_cast<unsigned int>(keyIndex));
+    if (!entry) return false;
+    key = entry->key;
+    value = entry->value;
+    return true;
+}
+void GSServerSideNameValidation::addRef() { ++m_refCount; }
+int GSServerSideNameValidation::getRef() { return m_refCount; }
+ 
+ 
+int GSServerSideNameValidation::release()
+{
+    int remaining = m_refCount; --remaining; m_refCount = remaining;
+    if (!remaining) delete this;
+    return remaining;
+}
+void* GSServerSideNameValidation::queryInterface(unsigned int iid) const
+/* RECON: different 33:34558 */ {
+    return iid == IID_IBase || iid == IID_IGSServerSideNameValidation
+        ? const_cast<GSServerSideNameValidation*>(this) : 0;
 }
 } }
 /* RECON: missing 33:33236 dice::hfe::python::buildArgs */

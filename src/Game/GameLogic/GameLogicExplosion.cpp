@@ -65,19 +65,19 @@ std::vector<WeakPtr<IObject> > GameLogicExplosion::m_explosionVehicle[2];
 std::vector<Vec3>              GameLogicExplosion::m_explosionPos[2];
 int                            GameLogicExplosion::m_currentExplosion = 0;
 
-float* const g_ownVehicleExpMod = Vars::getFloat("explosion-camshake-ownvehicle-mod", 0.1f);
-float* const g_expShakeMod = Vars::getFloat("explosion-camshake-mod", 4.0f);
-float* const g_maxForceExpShake = Vars::getFloat("explosion-camshake-maxforce", 20.0f);
-float* const g_maxDamageExpShake = Vars::getFloat("explosion-camshake-maxdamage", 150.0f);
-float* const g_insideVehicleExpMod =
+float* g_ownVehicleExpMod = Vars::getFloat("explosion-camshake-ownvehicle-mod", 0.1f);
+float* g_expShakeMod = Vars::getFloat("explosion-camshake-mod", 4.0f);
+float* g_maxForceExpShake = Vars::getFloat("explosion-camshake-maxforce", 20.0f);
+float* g_maxDamageExpShake = Vars::getFloat("explosion-camshake-maxdamage", 150.0f);
+float* g_insideVehicleExpMod =
     Vars::getFloat("explosion-camshake-insidevehicle-mod", 0.2f);
-float* const g_soundTinnitusRange = Vars::getFloat("sound-tinnitus-range", 0.6f);
-float* const g_explosionHotSpot = Vars::getFloat("explosion-hotspot", 0.2f);
-float* const g_explosionHotSpotRay = Vars::getFloat("explosion-hotspot-ray", 0.02f);
-float* const g_explosionHotSpotRayMax = Vars::getFloat("explosion-hotspot-ray-max", 0.5f);
-float* const g_soldierExpForceYMod =
+float* g_soundTinnitusRange = Vars::getFloat("sound-tinnitus-range", 0.6f);
+float* g_explosionHotSpot = Vars::getFloat("explosion-hotspot", 0.2f);
+float* g_explosionHotSpotRay = Vars::getFloat("explosion-hotspot-ray", 0.02f);
+float* g_explosionHotSpotRayMax = Vars::getFloat("explosion-hotspot-ray-max", 0.5f);
+float* g_soldierExpForceYMod =
     Vars::getFloat("explosion-soldier-expforce-ymod", 5.0f);
-int* const g_explosionLatencyComp = Vars::getInt("explosion-latencyComp", 1);
+int* g_explosionLatencyComp = Vars::getInt("explosion-latencyComp", 1);
 
 namespace {
 
@@ -167,7 +167,7 @@ public:
     explicit FlagIgnoreWaterPredicator(unsigned int flags) : ObjectFlagPredicator(flags) /* RECON: unverified */ {}
 
     virtual bool predicateSurface(int surface)
-    /* RECON: unverified 33:48865 */ {
+    {
         if (materials()->getMaterialPtr(surface)->getHasWaterPhysics())
             return false;
         return true;
@@ -262,9 +262,9 @@ void GameLogicExplosion::handleExplosion(const Vec3& position, float radius, int
                                          IObject* sourceProjectile, IObject* affectedObject,
                                          float  , bool  , bool  )
 /* RECON: different 33:29000 */ {
-    if (triggerManager)
+    if (TriggerManager::m_instance)
          
-        triggerManager->handleEvent(TriggerType_Object, sourceProjectile, -1);
+        TriggerManager::m_instance->handleEvent(TriggerType_Object, sourceProjectile, -1);
 
     if (affectedObject)
     {
@@ -1026,31 +1026,31 @@ void GameLogicExplosion::serverUpdateExplosionDamage()
 }  
 }  
 }  
-/* RECON: missing 33:12313 _ZSt24__uninitialized_copy_auxIN9__gnu_cxx17__normal_iteratorIPN4dice3hfe7WeakPtrINS3_5world7IPlayerEEESt6vectorIS7_SaIS7_EEEES8_ET0_T_SE_SD_12__false_type */
-/* RECON: missing 33:14432 _ZSt6fill_nIN9__gnu_cxx17__normal_iteratorIPjSt6vectorIjSaIjEEEEjjET_S7_T0_RKT1_ */
-/* RECON: missing 33:14816 _ZSt4fillIN9__gnu_cxx17__normal_iteratorIPjSt6vectorIjSaIjEEEEjEvT_S7_RKT0_ */
-/* RECON: missing 33:14828 dice::hfe::WeakPtr */
-/* RECON: missing 33:18512 _ZSt24__uninitialized_copy_auxIN9__gnu_cxx17__normal_iteratorIPN4dice3hfe7WeakPtrINS3_5world7IObjectEEESt6vectorIS7_SaIS7_EEEES8_ET0_T_SE_SD_12__false_type */
-/* RECON: missing 33:18634 _ZNSt6vectorIfSaIfEE14_M_fill_insertEN9__gnu_cxx17__normal_iteratorIPfS1_EEjRKf */
-/* RECON: missing 33:19325 dice::hfe::WeakPtr */
-/* RECON: missing 33:20856 _ZSt26__uninitialized_fill_n_auxIN9__gnu_cxx17__normal_iteratorIPN4dice3hfe7WeakPtrINS3_5world7IObjectEEESt6vectorIS7_SaIS7_EEEEjS7_ET_SD_T0_RKT1_12__false_type */
-/* RECON: missing 33:24567 _ZNSt6vectorIN4dice3hfe7WeakPtrINS1_5world7IObjectEEESaIS5_EE14_M_fill_insertEN9__gnu_cxx17__normal_iteratorIPS5_S7_EEjRKS5_ */
-/* RECON: missing 33:25452 _ZSt6fill_nIN9__gnu_cxx17__normal_iteratorIPfSt6vectorIfSaIfEEEEjfET_S7_T0_RKT1_ */
-/* RECON: missing 33:30175 _ZSt24__uninitialized_copy_auxIPN4dice3hfe7WeakPtrINS1_5world7IPlayerEEES6_ET0_T_S8_S7_12__false_type */
-/* RECON: missing 33:35251 _ZSt4fillIN9__gnu_cxx17__normal_iteratorIPN4dice3hfe7WeakPtrINS3_5world7IPlayerEEESt6vectorIS7_SaIS7_EEEES7_EvT_SD_RKT0_ */
-/* RECON: missing 33:36744 _ZSt26__uninitialized_fill_n_auxIPN4dice3hfe4Vec3EjS2_ET_S4_T0_RKT1_12__false_type */
-/* RECON: missing 33:43112 _ZSt26__uninitialized_fill_n_auxIPN4dice3hfe7WeakPtrINS1_5world7IObjectEEEjS5_ET_S7_T0_RKT1_12__false_type */
-/* RECON: missing 33:43921 _ZSt26__uninitialized_fill_n_auxIN9__gnu_cxx17__normal_iteratorIPN4dice3hfe7WeakPtrINS3_5world7IPlayerEEESt6vectorIS7_SaIS7_EEEEjS7_ET_SD_T0_RKT1_12__false_type */
-/* RECON: missing 33:44526 _ZSt4fillIN9__gnu_cxx17__normal_iteratorIPfSt6vectorIfSaIfEEEEfEvT_S7_RKT0_ */
-/* RECON: missing 33:44705 _ZSt4fillIN9__gnu_cxx17__normal_iteratorIPN4dice3hfe7WeakPtrINS3_5world7IObjectEEESt6vectorIS7_SaIS7_EEEES7_EvT_SD_RKT0_ */
-/* RECON: missing 33:46846 _ZSt4fillIN9__gnu_cxx17__normal_iteratorIPN4dice3hfe4Vec3ESt6vectorIS4_SaIS4_EEEES4_EvT_SA_RKT0_ */
-/* RECON: missing 33:47866 _ZSt26__uninitialized_fill_n_auxIN9__gnu_cxx17__normal_iteratorIPN4dice3hfe4Vec3ESt6vectorIS4_SaIS4_EEEEjS4_ET_SA_T0_RKT1_12__false_type */
-/* RECON: missing 33:48106 _ZNSt6vectorIN4dice3hfe7WeakPtrINS1_5world7IPlayerEEESaIS5_EE14_M_fill_insertEN9__gnu_cxx17__normal_iteratorIPS5_S7_EEjRKS5_ */
-/* RECON: missing 33:48938 _ZSt24__uninitialized_copy_auxIPN4dice3hfe7WeakPtrINS1_5world7IObjectEEES6_ET0_T_S8_S7_12__false_type */
-/* RECON: missing 33:50475 _ZSt24__uninitialized_copy_auxIPN4dice3hfe4Vec3ES3_ET0_T_S5_S4_12__false_type */
-/* RECON: missing 33:56320 _ZSt6fill_nIPjjjET_S1_T0_RKT1_ */
-/* RECON: missing 33:57459 _ZNSt6vectorIN4dice3hfe4Vec3ESaIS2_EE14_M_fill_insertEN9__gnu_cxx17__normal_iteratorIPS2_S4_EEjRKS2_ */
-/* RECON: missing 33:63493 _ZNSt6vectorIjSaIjEE14_M_fill_insertEN9__gnu_cxx17__normal_iteratorIPjS1_EEjRKj */
-/* RECON: missing 33:65187 _ZSt24__uninitialized_copy_auxIN9__gnu_cxx17__normal_iteratorIPN4dice3hfe4Vec3ESt6vectorIS4_SaIS4_EEEES5_ET0_T_SB_SA_12__false_type */
-/* RECON: missing 33:65218 _ZSt6fill_nIPfjfET_S1_T0_RKT1_ */
-/* RECON: missing 33:68152 _ZSt26__uninitialized_fill_n_auxIPN4dice3hfe7WeakPtrINS1_5world7IPlayerEEEjS5_ET_S7_T0_RKT1_12__false_type */
+/* RECON: missing 33:12313 std::__uninitialized_copy_aux */
+/* RECON: missing 33:14432 std::fill_n */
+/* RECON: missing 33:14816 std::fill */
+/* RECON: missing 33:14828 dice::hfe::WeakPtr::operator= */
+/* RECON: missing 33:18512 std::__uninitialized_copy_aux */
+/* RECON: missing 33:18634 std::vector::_M_fill_insert */
+/* RECON: missing 33:19325 dice::hfe::WeakPtr::operator= */
+/* RECON: missing 33:20856 std::__uninitialized_fill_n_aux */
+/* RECON: missing 33:24567 std::vector::_M_fill_insert */
+/* RECON: missing 33:25452 std::fill_n */
+/* RECON: missing 33:30175 std::__uninitialized_copy_aux */
+/* RECON: missing 33:35251 std::fill */
+/* RECON: missing 33:36744 std::__uninitialized_fill_n_aux */
+/* RECON: missing 33:43112 std::__uninitialized_fill_n_aux */
+/* RECON: missing 33:43921 std::__uninitialized_fill_n_aux */
+/* RECON: missing 33:44526 std::fill */
+/* RECON: missing 33:44705 std::fill */
+/* RECON: missing 33:46846 std::fill */
+/* RECON: missing 33:47866 std::__uninitialized_fill_n_aux */
+/* RECON: missing 33:48106 std::vector::_M_fill_insert */
+/* RECON: missing 33:48938 std::__uninitialized_copy_aux */
+/* RECON: missing 33:50475 std::__uninitialized_copy_aux */
+/* RECON: missing 33:56320 std::fill_n */
+/* RECON: missing 33:57459 std::vector::_M_fill_insert */
+/* RECON: missing 33:63493 std::vector::_M_fill_insert */
+/* RECON: missing 33:65187 std::__uninitialized_copy_aux */
+/* RECON: missing 33:65218 std::fill_n */
+/* RECON: missing 33:68152 std::__uninitialized_fill_n_aux */

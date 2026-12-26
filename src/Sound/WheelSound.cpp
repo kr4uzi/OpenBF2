@@ -25,6 +25,11 @@ const Mat4& ObjectSoundNodeFixed::getTransform()
 }
 const Vec3* ObjectSoundNodeFixed::getVelocity()   { return 0; }
 
+inline float clamp(float value, float low, float high)
+/* RECON: unverified */ {
+    return value < low ? low : (value > high ? high : value);
+}
+
  
 WheelSound::WheelSound(const world::SpringTemplate* springTemplate, world::Spring* spring)
 /* RECON: different 33:22178 33:53298 */ {
@@ -32,12 +37,13 @@ WheelSound::WheelSound(const world::SpringTemplate* springTemplate, world::Sprin
     m_node = new ObjectSoundNodeFixed(spring);                                         
     m_value = 0.0f;                                                                    
     m_sound = static_cast<ISound*>(springTemplate->createSoundFromTemplate(std::string("Rotation"), spring));    
+    const float* value = &m_value;
     if (m_sound)
-    {
         m_sound->setParent(m_node);                                                    
-        m_sound->setVolumeEvaluator(0, &m_value);                                      
-        m_sound->setPitchEvaluator(0, &m_value);                                       
-    }
+    if (m_sound)
+        m_sound->setVolumeEvaluator(0, value);
+    if (m_sound)
+        m_sound->setPitchEvaluator(0, value);
 }
 
 WheelSound::~WheelSound()
@@ -49,13 +55,10 @@ WheelSound::~WheelSound()
 
  
 void WheelSound::update(float)
-/* RECON: different 33:26936 */ {
+{
     if (!m_sound)
         return;
-    float v = std::fabs(0.057295777f * m_spring->m_rotationSpeed);                     
-    if (v < 0.0f)      v = 0.0f;
-    else if (v > 1.0f) v = 1.0f;
-    m_value = v;
+    m_value = clamp(std::fabs(0.057295777f * m_spring->m_rotationSpeed), 0.0f, 1.0f);
     if (m_sound->isPlaying())                                                          
     {
         if (m_value < 0.02f)

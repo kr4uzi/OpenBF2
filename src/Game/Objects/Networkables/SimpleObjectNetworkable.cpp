@@ -1,7 +1,7 @@
 /* RECON: partial 33:2231 */ #line 1 "Game/Objects/Networkables/SimpleObjectNetworkable.cpp"
  
  
-
+#include <iostream>
 #include "Networkables.h"
 #include "../../../Physics/StateHistoryArithmetic.h"
 #include "../../../Physics/ObjectNetworkArithmetic.h"
@@ -159,10 +159,9 @@ SimpleObjectNetworkable::~SimpleObjectNetworkable()
 void  SimpleObjectNetworkable::addRef() { ++m_refCount; }
 int   SimpleObjectNetworkable::getRef() { return m_refCount; }
 int   SimpleObjectNetworkable::release()
-/* RECON: different 33:33503 */ {
-    const bool last = (m_refCount == 1);
+{
     int r = m_refCount; --r; m_refCount = r;
-    if (last)
+    if (r == 0)
         delete this;
     return r;
 }
@@ -172,9 +171,7 @@ void* SimpleObjectNetworkable::queryInterface(unsigned int iid) const
     SimpleObjectNetworkable* self = const_cast<SimpleObjectNetworkable*>(this);
     if (iid == IID_IBase || iid == io::IID_INetworkable)
         return static_cast<io::INetworkable*>(self);
-    if (iid == io::IID_INetworkableObject)
-        return static_cast<io::INetworkableObject*>(self);
-    return 0;
+    return (iid == io::IID_INetworkableObject) ? static_cast<io::INetworkableObject*>(self) : 0;
 }
 
  
@@ -1336,7 +1333,9 @@ io::UpdateInterval SimpleObjectNetworkable::getAverageUpdateDeltaTime() const
 /* RECON: different 33:25288 */ {
 #if DEDICATED && !defined(_MSC_VER)
     if (!m_count) return (0);
-    return state_history_arithmetic::interval(m_records[m_head].time,m_records[m_tail].time,static_cast<unsigned>(m_count));
+    const float oldest = m_records[m_tail].time;
+    const float newest = m_records[m_head].time;
+    return state_history_arithmetic::interval(newest, oldest, static_cast<unsigned>(m_count));
 #else
     if (!m_count)
         return 0.0f;

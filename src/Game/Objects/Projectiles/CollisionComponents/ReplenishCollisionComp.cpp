@@ -2,7 +2,7 @@
  
  
  
-
+#include <iostream>
 #include "ReplenishCollisionComp.h"
 #include "../../../../Platform/X87Compat.h"
 
@@ -57,7 +57,7 @@ bool ReplenishCollisionComp::hasCollisionEffect() const
 }
 
 int ReplenishCollisionComp::getDefaultCollisionType(int collisionType) const
-/* RECON: unverified 33:31238 */ {
+{
     if (!m_template->getIsBouncing())
         return 0;
     Material* const material =
@@ -75,11 +75,12 @@ void ReplenishCollisionComp::addRef() { ++m_refCount; }
 int ReplenishCollisionComp::getRef() { return m_refCount; }
 int ReplenishCollisionComp::release()
 /* RECON: different 33:63288 */ {
-    const int remaining = m_refCount - 1;
-    const bool last = m_refCount == 1;
-    m_refCount = remaining;
-    if (last && this)
-        delete this;
+    const int remaining = --m_refCount;
+    if (remaining == 0)
+    {
+        if (this)
+            delete this;
+    }
     return remaining;
 }
 void* ReplenishCollisionComp::queryInterface(unsigned int iid) const
@@ -87,9 +88,9 @@ void* ReplenishCollisionComp::queryInterface(unsigned int iid) const
     ReplenishCollisionComp* const self = const_cast<ReplenishCollisionComp*>(this);
     if (iid == IID_IBase || iid == IID_IObjectComponent)
         return static_cast<IObjectComponent*>(self);
-    if (iid == IID_IProjectileComp || iid == IID_IProjectileCollisionComp)
+    if (iid == IID_IProjectileComp)
         return static_cast<IProjectileCollisionComp*>(self);
-    return 0;
+    return iid == IID_IProjectileCollisionComp ? static_cast<IProjectileCollisionComp*>(self) : 0;
 }
 unsigned int ReplenishCollisionComp::getInterfaceID() const
 {
@@ -205,7 +206,7 @@ void* ReplenishCollisionCompTemplate::queryInterface(unsigned int iid) const
         iid == IID_IProjectileCompTemplate)
         return self;
     if (iid == io::IID_IConsoleSaveable)
-        return static_cast<io::IConsoleSaveable*>(self);
+        return self ? static_cast<io::IConsoleSaveable*>(self) : 0;
     return 0;
 }
 

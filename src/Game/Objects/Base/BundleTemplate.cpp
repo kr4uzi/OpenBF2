@@ -318,7 +318,7 @@ bool BundleTemplate::readBinary(io::IStream* stream)
      
     stream->read(&m_explodePartAtDestroy, 1);
 
-    int count = 0;
+    int count;
     stream->read(&count, 4);
     for (int i = 0; i < count; ++i)
     {
@@ -354,9 +354,10 @@ void BundleTemplate::addTemplate(const std::string& templateName)
 /* RECON: different 33:32734 */ {
     if (templateName.substr(0, 2) == "S_")
     {
-        for (unsigned int i = 0; i != m_templateInfos.size(); ++i)
+        for (unsigned int i = 0; i < m_templateInfos.size(); ++i)
         {
-            if (compareIgnoreCase(m_templateInfos[i]->m_templateName, templateName) == 0)
+            if (compareIgnoreCase(m_templateInfos[i]->m_templateName.c_str(),
+                                  templateName.c_str()) == 0)
             {
                 mActiveMemberId = static_cast<int>(i);
                 return;

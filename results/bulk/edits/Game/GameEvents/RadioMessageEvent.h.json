@@ -1,0 +1,9 @@
+{
+  "edits": [
+    {
+      "new": "#if !DEDICATED\n    RadioMessageEvent(int channel, int type, unsigned char messageId,\n                      unsigned char senderId, unsigned char team, unsigned char flags);\n#else\n    RadioMessageEvent(int channel, int type, unsigned char messageId,\n                      unsigned char senderId, unsigned char team, unsigned char flags)\n        : m_messageId(messageId)\n        , m_senderId(senderId)\n        , m_team(team)\n        , m_field0F(flags)\n        , m_channel(channel)\n        , m_type(type) {}\n#endif\n",
+      "old": "#if !DEDICATED\n    RadioMessageEvent(int channel, int type, unsigned char messageId,\n                      unsigned char senderId, unsigned char team, unsigned char flags);\n#endif\n"
+    }
+  ],
+  "version": 1
+}

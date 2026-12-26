@@ -1,7 +1,7 @@
 /* RECON: partial 33:1904 */ #line 1 "Game/Objects/Fx/GroundEffectBundle.cpp"
  
  
- 
+#include <iostream>
 #include "GroundEffectBundle.h"
 #include "EffectMotionArithmetic.h"
 #include "../Game/AreaDistanceArithmetic.h"

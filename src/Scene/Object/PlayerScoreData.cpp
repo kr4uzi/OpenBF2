@@ -1,6 +1,6 @@
 /* RECON: partial 33:857 */ #line 1 "Scene/Object/PlayerScoreData.cpp"
  
-
+#include <iostream>
 #include "PlayerScoreData.h"
 
 #include <utility>
@@ -63,7 +63,7 @@ void PlayerScoreData::reset()
  
  
 void PlayerScoreData::setRank(unsigned int rank, IPlayer* player)
-/* RECON: unverified 33:16064 */ {
+{
     m_rank = static_cast<int>(rank);               
 
      

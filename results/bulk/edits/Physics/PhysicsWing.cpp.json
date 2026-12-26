@@ -1,0 +1,37 @@
+{
+  "edits": [
+    {
+      "new": "namespace {\n    int* const g_forceSleeping = dice::hfe::Vars::getInt(\"phy-force-sleeping\", 0);\n    int* const g_forceAwake    = dice::hfe::Vars::getInt(\"phy-force-awake\", 0);\n}\n\nnamespace dice {\nnamespace hfe {\nnamespace world {\n\nextern IBase* basicPhysicsSystem;                             \n",
+      "old": "namespace dice {\nnamespace hfe {\nnamespace world {\n\nextern IBase* basicPhysicsSystem;                             \n"
+    },
+    {
+      "new": "",
+      "old": "    int* const g_wingForceSleeping = hfe::Vars::getInt(\"phy-force-sleeping\", 0);    \n    int* const g_wingForceAwake    = hfe::Vars::getInt(\"phy-force-awake\", 0);       \n"
+    },
+    {
+      "new": "    const int left = m_refCount - 1;\n    m_refCount = left;\n    if (left == 0)\n        delete this;\n    return left;\n",
+      "old": "    const int left = m_refCount - 1;\n    const bool last = (m_refCount == 1);\n    m_refCount = left;\n    if (last)\n        delete this;                                                                  \n    return left;\n"
+    },
+    {
+      "new": "    if (iid == IID_IBase)\n        return const_cast<PhysicsWing*>(this);\n    return iid == IID_IPhysicsNode ? const_cast<PhysicsWing*>(this) : 0;\n",
+      "old": "    if (iid == IID_IBase || iid == IID_IPhysicsNode)\n        return const_cast<PhysicsWing*>(this);\n    return 0;\n"
+    },
+    {
+      "new": "void PhysicsWing::setIsSleeping()\n{\n    if (*g_forceAwake == 1)\n",
+      "old": "void PhysicsWing::setIsSleeping()\n{\n    if (*g_wingForceAwake == 1)\n"
+    },
+    {
+      "new": "void PhysicsWing::setSleepiness(int sleepiness)\n{\n    if (*g_forceAwake == 1)\n    {\n        m_sleepiness = m_sleepTimeout;\n        m_object->updateFlags(0x800u, 0u);\n        return;\n    }\n    if (*g_forceSleeping == 1)\n",
+      "old": "void PhysicsWing::setSleepiness(int sleepiness)\n{\n    if (*g_wingForceAwake == 1)\n    {\n        m_sleepiness = m_sleepTimeout;\n        m_object->updateFlags(0x800u, 0u);\n        return;\n    }\n    if (*g_wingForceSleeping == 1)\n"
+    },
+    {
+      "new": "void PhysicsWing::setIsSleepier()\n{\n    if (*g_forceAwake == 1)\n",
+      "old": "void PhysicsWing::setIsSleepier()\n{\n    if (*g_wingForceAwake == 1)\n"
+    },
+    {
+      "new": "void PhysicsWing::setIsAwake()\n{\n    if (*g_forceSleeping == 1)\n",
+      "old": "void PhysicsWing::setIsAwake()\n{\n    if (*g_wingForceSleeping == 1)\n"
+    }
+  ],
+  "version": 1
+}

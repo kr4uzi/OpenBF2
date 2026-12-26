@@ -27,6 +27,34 @@
     {
       "new": "    if (classId == CID_MultiFireCompTemplate)\n        return this;\n    if (classId == CID_FireCompTemplate)\n        return this;\n    return 0;\n",
       "old": "    if (classId == CID_MultiFireCompTemplate)\n        return this;\n    void* result = 0;\n    if (classId == CID_FireCompTemplate)\n        result = this;\n    return result;\n"
+    },
+    {
+      "new": "    , m_barrelWaiting(0, false)\n    , m_barrelFireAtTicks()\n    , m_currentBarrel(0)\n    , m_multiTemplate(objectTemplate)\n{\n    float* m = m_mediumProjectileOrigin.m;\n    for (int row = 0; row < 4; ++row)\n    {\n        m[row * 4 + 0] = 0.0f;\n        m[row * 4 + 1] = 0.0f;\n        m[row * 4 + 2] = 0.0f;\n        m[row * 4 + 3] = 0.0f;\n    }\n    m_mediumProjectileOrigin.m[15] = 1.0f;\n    m_mediumProjectileOrigin.m[10] = 1.0f;\n    m_mediumProjectileOrigin.m[5] = 1.0f;\n    m_mediumProjectileOrigin.m[0] = 1.0f;\n}\n",
+      "old": "    , m_barrelWaiting()\n    , m_barrelFireAtTicks()\n    , m_currentBarrel(0)\n    , m_multiTemplate(objectTemplate)\n    , m_mediumProjectileOrigin(Mat4::getIdentity())\n{\n}\n"
+    },
+    {
+      "new": "        if (m_barrelWaiting[i])\n        {\n            const unsigned int launchTick =\n                static_cast<unsigned int>(m_multiTemplate->getFireLaunchDelayInTicks())\n                + m_barrelFireAtTicks[i];\n            if (launchTick < static_cast<unsigned int>(WorldPref::getTickCount()))\n            {\n                m_requestingFire = false;\n                m_barrelWaiting[i] = false;\n                m_pendingBarrel = static_cast<int>(i);\n                setFireState(static_cast<FireState>(4));\n                return true;\n            }\n        }\n",
+      "old": "        if (m_barrelWaiting[i]\n            && m_barrelFireAtTicks[i]\n                   + static_cast<unsigned int>(m_multiTemplate->getFireLaunchDelayInTicks())\n               < static_cast<unsigned int>(WorldPref::getTickCount()))\n        {\n            m_requestingFire = false;\n            m_barrelWaiting[i] = false;\n            m_pendingBarrel = static_cast<int>(i);\n            setFireState(static_cast<FireState>(4));\n            return true;\n        }\n"
+    },
+    {
+      "new": "            const unsigned int launchTick =\n                m_barrelFireAtTicks[i] + m_multiTemplate->getFireLaunchDelayInTicks();\n",
+      "old": "            const unsigned int launchTick =\n                static_cast<unsigned int>(m_multiTemplate->getFireLaunchDelayInTicks())\n                + m_barrelFireAtTicks[i];\n"
+    },
+    {
+      "new": "void MultiFireCompTemplate::addBarrelName(const std::string& name)\n{\n    std::list<std::string>::iterator it(0);\n    for (it = m_barrelNames.begin(); it != m_barrelNames.end(); ++it)\n    {\n        if (!compareIgnoreCase(name.c_str(), it->c_str()))\n            return;\n    }\n    m_barrelNames.push_back(name);\n}\n\nvoid MultiFireCompTemplate::removeBarrelName(const std::string& name)\n{\n    std::list<std::string>::iterator it(0);\n    for (it = m_barrelNames.begin(); it != m_barrelNames.end(); ++it)\n    {\n        if (!compareIgnoreCase(name.c_str(), it->c_str()))\n",
+      "old": "void MultiFireCompTemplate::addBarrelName(const std::string& name)\n{\n    for (std::list<std::string>::const_iterator it = m_barrelNames.begin();\n         it != m_barrelNames.end(); ++it)\n    {\n        if (!compareIgnoreCase(name, *it))\n            return;\n    }\n    m_barrelNames.push_back(name);\n}\n\nvoid MultiFireCompTemplate::removeBarrelName(const std::string& name)\n{\n    for (std::list<std::string>::iterator it = m_barrelNames.begin();\n         it != m_barrelNames.end(); ++it)\n    {\n        if (!compareIgnoreCase(name, *it))\n"
+    },
+    {
+      "new": "            const unsigned int launchTick =\n                m_multiTemplate->getFireLaunchDelayInTicks() + m_barrelFireAtTicks[i];\n",
+      "old": "            const unsigned int launchTick =\n                m_barrelFireAtTicks[i] + m_multiTemplate->getFireLaunchDelayInTicks();\n"
+    },
+    {
+      "new": "bool MultiFireCompTemplate::isBarrel(const std::string& name)\n{\n    std::list<std::string>::iterator it(0);\n    for (it = m_barrelNames.begin(); it != m_barrelNames.end(); ++it)\n    {\n        if (!compareIgnoreCase(name.c_str(), it->c_str()))\n            return true;\n    }\n    return false;\n}\n\nvoid MultiFireCompTemplate::addBarrelName(const std::string& name)\n{\n",
+      "old": "void MultiFireCompTemplate::addBarrelName(const std::string& name)\n{\n"
+    },
+    {
+      "new": "",
+      "old": "bool MultiFireCompTemplate::isBarrel(const std::string& name)\n{\n    for (std::list<std::string>::const_iterator it = m_barrelNames.begin();\n         it != m_barrelNames.end(); ++it)\n    {\n        if (!compareIgnoreCase(name, *it))\n            return true;\n    }\n    return false;\n}\n\n"
     }
   ],
   "version": 1

@@ -1,4 +1,6 @@
 /* RECON: partial 33:479 */ #line 1 "Game/GameEvents/StickyProjectileEvent.cpp"
+#include <iostream>
+#line 1
 #include "StickyProjectileEvent.h"
 
 #include "../IGame.h"                             
@@ -259,7 +261,7 @@ void StickyProjectileEvent::executeClient()
 
  
 bool StickyProjectileEvent::executeServer(int  )
-/* RECON: unverified 33:15554 */ {
+{
     return game->queryInterface(IID_IGameServer) != 0;
 }
 

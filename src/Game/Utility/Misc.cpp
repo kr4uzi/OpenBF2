@@ -1,5 +1,5 @@
 /* RECON: partial 33:1096 */ #line 1 "Game/Utility/Misc.cpp"
- 
+#include <iostream>
 #include "Misc.h"
 #include "../../Core/StringUtil.h"
 
@@ -13,28 +13,30 @@ static std::string cryptPrefix("x9392");
 
  
 std::string getCDKey(std::string) { return ""; }
-std::string cryptCDKey(const std::string&) /* RECON: different 33:26433 */ { return ""; }
-
- 
 static bool isStringCrypted(const std::string& value)
 /* RECON: different 33:1100 */ {
     return value.size() > cryptPrefix.size() &&
-        value.compare(0, cryptPrefix.size(), cryptPrefix) == 0;
+        value.substr(0, cryptPrefix.size()) == cryptPrefix;
 }
 
  
+std::string cryptCDKey(const std::string&) { return ""; }
+
+ 
 std::string getRegistryKeyNameFromModName(std::string modName)
-/* RECON: different 33:43731 */ {
+{
     const int comparison = compareIgnoreCase(modName, std::string("xpack"));
     if (comparison == 0)
         return "Battlefield 2 Special Forces";
     return "";
 }
+namespace gamespy { extern int g_XPackGameID; }
+
 int getXPackProductID(std::string modName)
-/* RECON: different 33:33152 */ {
+{
     const int comparison = compareIgnoreCase(modName, std::string("xpack"));
     if (comparison == 0)
-        return 1256;
+        return gamespy::g_XPackGameID;
     return -1;
 }
 

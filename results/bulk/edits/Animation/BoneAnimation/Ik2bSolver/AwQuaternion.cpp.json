@@ -15,6 +15,30 @@
     {
       "new": "        const float inverseSin = 1.0 / sin((double)halfAngle);\n",
       "old": "        const float inverseSin = (((1))/(libSin(((double)(halfAngle)))));  \n"
+    },
+    {
+      "new": "#include <iostream>\n#include \"AwQuaternion.h\"\n",
+      "old": "\n#include \"AwQuaternion.h\"\n"
+    },
+    {
+      "new": "        w = identity.w;\n        x = identity.x;\n        y = identity.y;\n        z = identity.z;\n    }\n    else\n    {\n        angle *= 0.5;\n        w = cos(angle);\n        double factor = sin(angle);\n        if (!equivalent(squaredLength, 1.0))\n            factor /= sqrt(squaredLength);\n        x = factor * axis.x;\n        y = factor * axis.y;\n        z = factor * axis.z;\n    }\n",
+      "old": "        *this = identity;\n    }\n    else\n    {\n        angle *= 0.5;\n        w = cos(angle);\n#if DEDICATED && !defined(_MSC_VER)\n        \n         \n        float factor = sin(angle);\n        if (!equivalent(squaredLength, 1.0))\n        {\n            float root = sqrtf((squaredLength));\n            if (((root)!=(root)))\n            {\n                 \n                factor = (((double)(factor)));\n                root = (sqrt(squaredLength));\n            }\n            factor = ((factor)/(root));\n        }\n        x = ((double)(((factor)*((axis.x)))));\n        y = ((double)(((factor)*((axis.y)))));\n        z = ((double)(((factor)*((axis.z)))));\n#else\n        double factor = sin(angle);\n        if (!equivalent(squaredLength, 1.0))\n            factor /= sqrt(squaredLength);\n        x = factor * axis.x;\n        y = factor * axis.y;\n        z = factor * axis.z;\n#endif\n    }\n"
+    },
+    {
+      "new": "        const double halfAngle = acos(clamp(w, -1.0, 1.0));\n        angle = halfAngle + halfAngle;\n        const double inverseSin = 1.0 / sin(halfAngle);\n        axis.x = x * inverseSin;\n        axis.y = y * inverseSin;\n        axis.z = z * inverseSin;\n        return true;\n    }\n\n    angle = 0.0;\n    if (axis.length() < kDoubleEpsilon)\n    {\n        axis.x = 0.0;\n        axis.y = 0.0;\n        axis.z = 1.0;\n    }\n    return false;\n",
+      "old": "#if DEDICATED && !defined(_MSC_VER)\n        \n         \n         \n        const float halfAngle = acos(clamp(w, -1.0, 1.0));  \n        angle = ((double)(((halfAngle)+(halfAngle))));\n        const float inverseSin = 1.0 / sin((double)halfAngle);\n        axis.x = ((double)((((x))*(inverseSin))));\n        axis.y = ((double)((((y))*(inverseSin))));\n        axis.z = ((double)(((inverseSin)*((z)))));\n#else\n        const double halfAngle = acos(clamp(w, -1.0, 1.0));\n        angle = halfAngle * 2.0;\n        const double inverseSin = 1.0 / sin(halfAngle);\n        axis.x = x * inverseSin;\n        axis.y = y * inverseSin;\n        axis.z = z * inverseSin;\n#endif\n        return true;\n    }\n\n    angle = 0.0;\n    if (axis.length() < kDoubleEpsilon)\n        axis = AwVector(0.0, 0.0, 1.0);\n    return false;\n"
+    },
+    {
+      "new": "    if (equivalent(w, 1.0))\n    {\n        angle = 0.0;\n        if (axis.length() < kDoubleEpsilon)\n        {\n            axis.x = 0.0;\n            axis.y = 0.0;\n            axis.z = 1.0;\n        }\n        return false;\n    }\n\n    const double halfAngle = acos(clamp(w, -1.0, 1.0));\n    angle = halfAngle + halfAngle;\n    const double inverseSin = 1.0 / sin(halfAngle);\n    axis.x = x * inverseSin;\n    axis.y = y * inverseSin;\n    axis.z = z * inverseSin;\n    return true;\n}\n",
+      "old": "    if (!equivalent(w, 1.0))\n    {\n        const double halfAngle = acos(clamp(w, -1.0, 1.0));\n        angle = halfAngle + halfAngle;\n        const double inverseSin = 1.0 / sin(halfAngle);\n        axis.x = x * inverseSin;\n        axis.y = y * inverseSin;\n        axis.z = z * inverseSin;\n        return true;\n    }\n\n    angle = 0.0;\n    if (axis.length() < kDoubleEpsilon)\n    {\n        axis.x = 0.0;\n        axis.y = 0.0;\n        axis.z = 1.0;\n    }\n    return false;\n}\n"
+    },
+    {
+      "new": "bool AwQuaternion::getAxisAngle(AwVector& axis, double& angle) const\n{\n    bool result;\n    if (equivalent(w, 1.0))\n",
+      "old": "bool AwQuaternion::getAxisAngle(AwVector& axis, double& angle) const\n{\n    if (equivalent(w, 1.0))\n"
+    },
+    {
+      "new": "            axis.z = 1.0;\n        }\n        result = false;\n    }\n    else\n    {\n        const double halfAngle = acos(clamp(w, -1.0, 1.0));\n        angle = halfAngle + halfAngle;\n        const double inverseSin = 1.0 / sin(halfAngle);\n        axis.x = x * inverseSin;\n        axis.y = y * inverseSin;\n        axis.z = z * inverseSin;\n        result = true;\n    }\n    return result;\n}\n",
+      "old": "            axis.z = 1.0;\n        }\n        return false;\n    }\n\n    const double halfAngle = acos(clamp(w, -1.0, 1.0));\n    angle = halfAngle + halfAngle;\n    const double inverseSin = 1.0 / sin(halfAngle);\n    axis.x = x * inverseSin;\n    axis.y = y * inverseSin;\n    axis.z = z * inverseSin;\n    return true;\n}\n"
     }
   ],
   "version": 1

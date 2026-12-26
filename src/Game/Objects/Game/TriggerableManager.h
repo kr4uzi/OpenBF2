@@ -52,6 +52,6 @@ private:
     std::list<TriggerableTarget*>::iterator m_nextTarget;           
     std::set<TriggerableTarget*> m_activeTargets;                   
 };
-extern TriggerableManager* triggerableManager;
+
 } } }
 #endif

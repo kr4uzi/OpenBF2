@@ -24,14 +24,16 @@ static std::string makeDirName(const std::string& name)
     std::string result("");
     const std::string clientSuffix("_client.zip");
     const std::string serverSuffix("_server.zip");
-    std::string::size_type pos = name.find(clientSuffix, 0);
-    if (pos != std::string::npos)
-        result = name.substr(0, pos);
+    std::string::size_type clientPos = name.find(clientSuffix, 0);
+    if (clientPos != std::string::npos)
+    {
+        result = name.substr(0, clientPos);
+    }
     else
     {
-        pos = name.find(serverSuffix, 0);
-        if (pos != std::string::npos)
-            result = name.substr(0, pos);
+        std::string::size_type serverPos = name.find(serverSuffix, 0);
+        if (serverPos != std::string::npos)
+            result = name.substr(0, serverPos);
         else
             result = name;
     }
@@ -240,6 +242,7 @@ bool ModInfo::parseMapDesc(Mod* mod, const std::string& levelsPath, Map* map)
     const std::string file = levelsPath + map->path + "/Info/" + map->path + ".desc";
 
     XMLDocument doc;
+    char buffer[256];
     if (!doc.parse(file))                                    
         return false;                                        
 
@@ -259,16 +262,16 @@ bool ModInfo::parseMapDesc(Mod* mod, const std::string& levelsPath, Map* map)
 
         if (!compareIgnoreCase(node->name.c_str(), "name"))
         {
-            map->name.assign(node->value);
+            map->name = node->value;
         }
         else if (!compareIgnoreCase(node->name.c_str(), "briefing"))
         {
-            map->briefing.assign(node->value);
-            map->briefingLocId.assign(node->getAttribute("locid"));
+            map->briefing = node->value;
+            map->briefingLocId = node->getAttribute("locid");
         }
         else if (!compareIgnoreCase(node->name.c_str(), "music"))
         {
-            map->music.assign(node->value);
+            map->music = node->value;
         }
         else if (!compareIgnoreCase(node->name.c_str(), "isnightmap"))
         {
@@ -288,7 +291,7 @@ bool ModInfo::parseMapDesc(Mod* mod, const std::string& levelsPath, Map* map)
                     continue;
 
                 GameMode gameMode;
-                gameMode.name.assign(modeNode->getAttribute("type"));
+                gameMode.name = modeNode->getAttribute("type");
 
                  
                 bool known = false;
@@ -312,8 +315,8 @@ bool ModInfo::parseMapDesc(Mod* mod, const std::string& levelsPath, Map* map)
 
                     MapType mapType;
                     mapType.players = atoi(typeNode->getAttribute("players").c_str());
-                    mapType.type.assign(typeNode->getAttribute("type"));
-                    mapType.locId.assign(typeNode->getAttribute("locid"));
+                    mapType.type = typeNode->getAttribute("type");
+                    mapType.locId = typeNode->getAttribute("locid");
 
                      
                     if (typeNode->getAttribute("ai").compare("") != 0)
@@ -321,7 +324,7 @@ bool ModInfo::parseMapDesc(Mod* mod, const std::string& levelsPath, Map* map)
                     else
                         mapType.ai = false;
 
-                    mapType.description.assign(typeNode->value);
+                    mapType.description = typeNode->value;
                     gameMode.mapTypes.push_back(mapType);
                 }
 
@@ -361,6 +364,7 @@ const IModInfo::Map* ModInfo::getMap(const std::string& map) const
 const IModInfo::Mod* ModInfo::getCurrentMod() const
 /* RECON: different 33:13606 */ {
     std::string current = settings->stringGet("GSModDirectory", "mods/bf2");    
+    char buffer[256];
 
     for (unsigned int i = 0; i < m_mods.size(); ++i)         
     {
@@ -375,7 +379,7 @@ const IModInfo::Mod* ModInfo::getCurrentMod() const
 
  
 std::string ModInfo::getCurrentModPath()
-/* RECON: unverified 33:63622 */ {
+{
     return settings->stringGet("GSModDirectory", "mods/bf2");    
 }
 

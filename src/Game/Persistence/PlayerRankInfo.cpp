@@ -56,7 +56,9 @@ bool PlayerRankInfo::clearRankNotification(int profileId)
     m_notification = true;
     std::string url = getGameSpyUrl() + "ranknotification.aspx?pid=";
     url += formatString("%d", profileId);
-    return get(url, false);
+    char buffer[256];
+    if (!get(url, false)) return false;
+    return true;
 }
 int PlayerRankInfo::getNumKeyMaps() { return m_parser.getNumKeyMaps(); }
 int PlayerRankInfo::getNumKeys()
@@ -69,8 +71,11 @@ KeyMap* PlayerRankInfo::getKeyMap(unsigned int index) { return m_parser.getKeyMa
 std::string PlayerRankInfo::getKeyValue(unsigned int index, const std::string& name)
 /* RECON: different 33:38197 */ {
     KeyMap* map = getKeyMap(index);
-    if (!map || !map->findKey(name)) return "";
-    return map->findKey(name)->value;
+    if (map)
+    {
+        if (map->findKey(name)) return map->findKey(name)->value;
+    }
+    return "";
 }
  
 bool PlayerRankInfo::getKey(unsigned int index, int keyIndex, std::string& key, std::string& value)

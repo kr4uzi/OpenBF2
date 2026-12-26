@@ -1,0 +1,29 @@
+{
+  "edits": [
+    {
+      "new": "extern BF2Engine* bf2Engine;\n\n// io::File holds only its stream pointer, at offset 0.\nstatic inline io::IStream* logStream(io::File& file)\n{\n    return *reinterpret_cast<io::IStream**>(&file);\n}\n\n",
+      "old": "extern BF2Engine* bf2Engine;\n\n"
+    },
+    {
+      "new": "    io::IStream* stream = logStream(m_log);\n    std::ostringstream text;\n",
+      "old": "    io::IStream* stream = m_log.getStream();\n    std::ostringstream text;\n"
+    },
+    {
+      "new": "extern BF2Engine* bf2Engine;\n\nnamespace io {\ninline File::~File()\n{\n    IStream* stream = getStream();\n    if (stream)\n        stream->release();\n}\n}\n",
+      "old": "extern BF2Engine* bf2Engine;\n"
+    },
+    {
+      "new": "namespace io {\nextern IFileManager* fileManager;\n\ninline File::File(const std::string& name, FileMode mode, FileAccess access, unsigned int flags)\n{\n    *reinterpret_cast<IStream**>(this) = fileManager->open(name, mode, access, flags);\n}\n\ninline File::~File()\n",
+      "old": "namespace io {\ninline File::~File()\n"
+    },
+    {
+      "new": "inline File::~File()\n{\n    // the stream pointer is the only member, at offset 0\n    IStream* stream = *reinterpret_cast<IStream**>(this);\n    if (stream)\n        stream->release();\n}\n",
+      "old": "inline File::~File()\n{\n    IStream* stream = getStream();\n    if (stream)\n        stream->release();\n}\n"
+    },
+    {
+      "new": "    if (m_log.isOpen()) {\n        std::ostringstream text;\n        text << \"# Health log generated at \" << systemInfo()->getDateTimeString() << std::endl;\n        m_log.write(text);\n    } else {\n        Debug(DebugTypeError, \"Game/Main/HealthMonitor.cpp\", 70, \"\")\n            << \"failed to create health monitor log\";\n    }\n",
+      "old": "    if (!m_log.isOpen()) {\n        Debug(DebugTypeError, \"Game/Main/HealthMonitor.cpp\", 70, \"\")\n            << \"failed to create health monitor log\";\n    } else {\n        std::ostringstream text;\n        text << \"# Health log generated at \" << systemInfo()->getDateTimeString() << std::endl;\n        if (m_log.isOpen())\n            m_log.write(text);\n    }\n"
+    }
+  ],
+  "version": 1
+}

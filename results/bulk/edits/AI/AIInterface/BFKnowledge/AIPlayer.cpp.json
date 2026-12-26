@@ -7,6 +7,54 @@
     {
       "new": "{\n    if (!identityMatrix)\n    {\n        Mat4* const matrix = new Mat4;\n",
       "old": "{\n    if (!identityMatrix)\n    {\n        Mat4* const matrix = new Mat4{{\n            1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f,\n            0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f\n        }};\n"
+    },
+    {
+      "new": "    m_viewDistance = m_player->getViewDistance();\n\n    if (!identityMatrix)\n    {\n        Mat4* const matrix = new Mat4;\n        for (int i = 0; i < 4; ++i)\n        {\n            float* const r = &matrix->m[i * 4];\n            r[0] = 0.0f;\n            r[1] = 0.0f;\n            r[2] = 0.0f;\n            r[3] = 0.0f;\n        }\n        matrix->m[0] = 1.0f;\n        matrix->m[5] = 1.0f;\n        matrix->m[10] = 1.0f;\n        matrix->m[15] = 1.0f;\n\n        identityMatrix = checkPointer(matrix);\n\n        float* row = &matrix->m[0];\n        row[0] = 1.0f; row[1] = 0.0f; row[2] = 0.0f; row[3] = 0.0f;\n        row = &matrix->m[4];\n        row[0] = 0.0f; row[1] = 1.0f; row[2] = 0.0f; row[3] = 0.0f;\n        row = &matrix->m[8];\n        row[0] = 0.0f; row[1] = 0.0f; row[2] = 1.0f; row[3] = 0.0f;\n        row = &matrix->m[12];\n        row[0] = 0.0f; row[1] = 0.0f; row[2] = 0.0f; row[3] = 1.0f;\n    }\n}\n",
+      "old": "    m_viewDistance = m_player->getViewDistance();\n\n    if (!identityMatrix)\n    {\n        Mat4* const matrix = new Mat4;\n        identityMatrix = checkPointer(matrix);\n\n         \n        matrix->m[0]  = 1.0f;  matrix->m[1]  = 0.0f;  matrix->m[2]  = 0.0f;  matrix->m[3]  = 0.0f;\n        matrix->m[4]  = 0.0f;  matrix->m[5]  = 1.0f;  matrix->m[6]  = 0.0f;  matrix->m[7]  = 0.0f;\n        matrix->m[8]  = 0.0f;  matrix->m[9]  = 0.0f;  matrix->m[10] = 1.0f;  matrix->m[11] = 0.0f;\n        matrix->m[12] = 0.0f;  matrix->m[13] = 0.0f;  matrix->m[14] = 0.0f;  matrix->m[15] = 1.0f;\n    }\n}\n"
+    },
+    {
+      "new": "    if (!identityMatrix)\n    {\n        Mat4* const matrix = new Mat4;\n        for (int i = 0; i < 4; ++i)\n        {\n            float* const r = &matrix->m[i * 4];\n            r[0] = 0.0f;\n            r[1] = 0.0f;\n            r[2] = 0.0f;\n            r[3] = 0.0f;\n        }\n        matrix->m[0] = 1.0f;\n        matrix->m[5] = 1.0f;\n        matrix->m[10] = 1.0f;\n        matrix->m[15] = 1.0f;\n\n        identityMatrix = checkPointer(matrix);\n\n        float* row = &matrix->m[0];\n        row[0] = 1.0f; row[1] = 0.0f; row[2] = 0.0f; row[3] = 0.0f;\n        row = &matrix->m[4];\n        row[0] = 0.0f; row[1] = 1.0f; row[2] = 0.0f; row[3] = 0.0f;\n        row = &matrix->m[8];\n        row[0] = 0.0f; row[1] = 0.0f; row[2] = 1.0f; row[3] = 0.0f;\n        row = &matrix->m[12];\n        row[0] = 0.0f; row[1] = 0.0f; row[2] = 0.0f; row[3] = 1.0f;\n    }\n}\n",
+      "old": "    if (!identityMatrix)\n    {\n        Mat4* const matrix = new Mat4;\n        identityMatrix = checkPointer(matrix);\n        matrix->m[0]  = 1.0f;  matrix->m[1]  = 0.0f;  matrix->m[2]  = 0.0f;  matrix->m[3]  = 0.0f;\n        matrix->m[4]  = 0.0f;  matrix->m[5]  = 1.0f;  matrix->m[6]  = 0.0f;  matrix->m[7]  = 0.0f;\n        matrix->m[8]  = 0.0f;  matrix->m[9]  = 0.0f;  matrix->m[10] = 1.0f;  matrix->m[11] = 0.0f;\n        matrix->m[12] = 0.0f;  matrix->m[13] = 0.0f;  matrix->m[14] = 0.0f;  matrix->m[15] = 1.0f;\n    }\n}\n"
+    },
+    {
+      "new": "    m_viewDistance = m_player->getViewDistance();\n\n    if (!identityMatrix)\n    {\n        Mat4* const matrix = new Mat4;\n        float* r = matrix->m;\n        int n = 4;\n        while (n--)\n        {\n            r[0] = 0.0f;\n            r[1] = 0.0f;\n            r[2] = 0.0f;\n            r[3] = 0.0f;\n            r += 4;\n        }\n        matrix->m[15] = 1.0f;\n        matrix->m[10] = 1.0f;\n        matrix->m[5] = 1.0f;\n        matrix->m[0] = 1.0f;\n",
+      "old": "    m_viewDistance = m_player->getViewDistance();\n\n    if (!identityMatrix)\n    {\n        Mat4* const matrix = new Mat4;\n        for (int i = 0; i < 4; ++i)\n        {\n            float* const r = &matrix->m[i * 4];\n            r[0] = 0.0f;\n            r[1] = 0.0f;\n            r[2] = 0.0f;\n            r[3] = 0.0f;\n        }\n        matrix->m[0] = 1.0f;\n        matrix->m[5] = 1.0f;\n        matrix->m[10] = 1.0f;\n        matrix->m[15] = 1.0f;\n"
+    },
+    {
+      "new": "    , m_viewDistance(0.0f)\n{\n    if (!identityMatrix)\n    {\n        Mat4* const matrix = new Mat4;\n        float* r = matrix->m;\n        int n = 4;\n        while (n--)\n        {\n            r[0] = 0.0f;\n            r[1] = 0.0f;\n            r[2] = 0.0f;\n            r[3] = 0.0f;\n            r += 4;\n        }\n        matrix->m[15] = 1.0f;\n        matrix->m[10] = 1.0f;\n        matrix->m[5] = 1.0f;\n        matrix->m[0] = 1.0f;\n",
+      "old": "    , m_viewDistance(0.0f)\n{\n    if (!identityMatrix)\n    {\n        Mat4* const matrix = new Mat4;\n        for (int i = 0; i < 4; ++i)\n        {\n            float* const r = &matrix->m[i * 4];\n            r[0] = 0.0f;\n            r[1] = 0.0f;\n            r[2] = 0.0f;\n            r[3] = 0.0f;\n        }\n        matrix->m[0] = 1.0f;\n        matrix->m[5] = 1.0f;\n        matrix->m[10] = 1.0f;\n        matrix->m[15] = 1.0f;\n"
+    },
+    {
+      "new": "#include <iostream>\n#include \"AIPlayer.h\"\n",
+      "old": "\n#include \"AIPlayer.h\"\n"
+    },
+    {
+      "new": "Mat4* AIPlayer::identityMatrix = 0;\n\nnamespace {\nstruct MatrixRow\n{\n    float x, y, z, w;\n\n    MatrixRow() : x(0.0f), y(0.0f), z(0.0f), w(0.0f) {}\n\n    void set(float newX, float newY, float newZ, float newW)\n    {\n        x = newX;\n        y = newY;\n        z = newZ;\n        w = newW;\n    }\n};\n\nstruct RowMatrix\n{\n    MatrixRow row[4];\n\n    RowMatrix()\n    {\n        row[3].w = 1.0f;\n        row[2].z = 1.0f;\n        row[1].y = 1.0f;\n        row[0].x = 1.0f;\n    }\n\n    void setIdentity()\n    {\n        row[0].set(1.0f, 0.0f, 0.0f, 0.0f);\n        row[1].set(0.0f, 1.0f, 0.0f, 0.0f);\n        row[2].set(0.0f, 0.0f, 1.0f, 0.0f);\n        row[3].set(0.0f, 0.0f, 0.0f, 1.0f);\n    }\n};\n}\n",
+      "old": "Mat4* AIPlayer::identityMatrix = 0;\n"
+    },
+    {
+      "new": "    m_viewDistance = m_player->getViewDistance();\n\n    if (!identityMatrix)\n    {\n        RowMatrix* const matrix = checkPointer(new RowMatrix);\n        identityMatrix = reinterpret_cast<Mat4*>(matrix);\n        matrix->setIdentity();\n    }\n}\n",
+      "old": "    m_viewDistance = m_player->getViewDistance();\n\n    if (!identityMatrix)\n    {\n        Mat4* const matrix = new Mat4;\n        float* r = matrix->m;\n        int n = 4;\n        while (n--)\n        {\n            r[0] = 0.0f;\n            r[1] = 0.0f;\n            r[2] = 0.0f;\n            r[3] = 0.0f;\n            r += 4;\n        }\n        matrix->m[15] = 1.0f;\n        matrix->m[10] = 1.0f;\n        matrix->m[5] = 1.0f;\n        matrix->m[0] = 1.0f;\n\n        identityMatrix = checkPointer(matrix);\n\n        float* row = &matrix->m[0];\n        row[0] = 1.0f; row[1] = 0.0f; row[2] = 0.0f; row[3] = 0.0f;\n        row = &matrix->m[4];\n        row[0] = 0.0f; row[1] = 1.0f; row[2] = 0.0f; row[3] = 0.0f;\n        row = &matrix->m[8];\n        row[0] = 0.0f; row[1] = 0.0f; row[2] = 1.0f; row[3] = 0.0f;\n        row = &matrix->m[12];\n        row[0] = 0.0f; row[1] = 0.0f; row[2] = 0.0f; row[3] = 1.0f;\n    }\n}\n"
+    },
+    {
+      "new": "    : m_player(0)\n    , m_i8(0)\n    , m_viewDistance(0.0f)\n{\n    if (!identityMatrix)\n    {\n        RowMatrix* const matrix = checkPointer(new RowMatrix);\n        identityMatrix = reinterpret_cast<Mat4*>(matrix);\n        matrix->setIdentity();\n    }\n}\n",
+      "old": "    : m_player(0)\n    , m_i8(0)\n    , m_viewDistance(0.0f)\n{\n    if (!identityMatrix)\n    {\n        Mat4* const matrix = new Mat4;\n        float* r = matrix->m;\n        int n = 4;\n        while (n--)\n        {\n            r[0] = 0.0f;\n            r[1] = 0.0f;\n            r[2] = 0.0f;\n            r[3] = 0.0f;\n            r += 4;\n        }\n        matrix->m[15] = 1.0f;\n        matrix->m[10] = 1.0f;\n        matrix->m[5] = 1.0f;\n        matrix->m[0] = 1.0f;\n\n        identityMatrix = checkPointer(matrix);\n\n        float* row = &matrix->m[0];\n        row[0] = 1.0f; row[1] = 0.0f; row[2] = 0.0f; row[3] = 0.0f;\n        row = &matrix->m[4];\n        row[0] = 0.0f; row[1] = 1.0f; row[2] = 0.0f; row[3] = 0.0f;\n        row = &matrix->m[8];\n        row[0] = 0.0f; row[1] = 0.0f; row[2] = 1.0f; row[3] = 0.0f;\n        row = &matrix->m[12];\n        row[0] = 0.0f; row[1] = 0.0f; row[2] = 0.0f; row[3] = 1.0f;\n    }\n}\n"
+    },
+    {
+      "new": "    float v[4];\n\n    MatrixRow()\n    {\n        v[0] = 0.0f;\n        v[1] = 0.0f;\n        v[2] = 0.0f;\n        v[3] = 0.0f;\n    }\n\n    void set(float x, float y, float z, float w)\n    {\n        v[0] = x;\n        v[1] = y;\n        v[2] = z;\n        v[3] = w;\n    }\n",
+      "old": "    float x, y, z, w;\n\n    MatrixRow() : x(0.0f), y(0.0f), z(0.0f), w(0.0f) {}\n\n    void set(float newX, float newY, float newZ, float newW)\n    {\n        x = newX;\n        y = newY;\n        z = newZ;\n        w = newW;\n    }\n"
+    },
+    {
+      "new": "        row[3].v[3] = 1.0f;\n        row[2].v[2] = 1.0f;\n        row[1].v[1] = 1.0f;\n        row[0].v[0] = 1.0f;\n",
+      "old": "        row[3].w = 1.0f;\n        row[2].z = 1.0f;\n        row[1].y = 1.0f;\n        row[0].x = 1.0f;\n"
+    },
+    {
+      "new": "        row[3].set(0.0f, 0.0f, 0.0f, 1.0f);\n    }\n};\n\n// Trace output is compiled out; only the text buffer remains.\ninline void traceNewPlayer()\n{\n    char text[80];\n}\n}\n",
+      "old": "        row[3].set(0.0f, 0.0f, 0.0f, 1.0f);\n    }\n};\n}\n"
+    },
+    {
+      "new": "    m_viewDistance = m_player->getViewDistance();\n    traceNewPlayer();\n\n    if (!identityMatrix)\n",
+      "old": "    m_viewDistance = m_player->getViewDistance();\n\n    if (!identityMatrix)\n"
     }
   ],
   "version": 1

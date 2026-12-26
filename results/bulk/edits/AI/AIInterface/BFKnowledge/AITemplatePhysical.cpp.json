@@ -1,0 +1,21 @@
+{
+  "edits": [
+    {
+      "new": "#include <iostream>\n#include \"AITemplatePhysical.h\"\n",
+      "old": "\n#include \"AITemplatePhysical.h\"\n"
+    },
+    {
+      "new": "static inline world::IArmorGLComp* findArmor(world::IObject* object)\n{\n    for (; object; object = object->getParent())\n    {\n        world::IArmorGLComp* armor =\n            static_cast<world::IArmorGLComp*>(object->getArmorComponent());\n        if (armor)\n            return armor;\n    }\n    return 0;\n}\n\nvoid AITemplatePhysical::initFromObject(IAIObject* object)\n{\n",
+      "old": "void AITemplatePhysical::initFromObject(IAIObject* object)\n{\n"
+    },
+    {
+      "new": "    world::IArmorGLComp* armor = findArmor(object->getObject());\n    if (armor)\n    {\n        if (!object->isOfType(ITObstacle))\n            m_maxHealth = armor->getMaxHitPoints();\n        else\n            m_maxHealth = armor->getMaxWreckHitPoints();\n    }\n",
+      "old": "    world::IArmorGLComp* armor = 0;\n    for (world::IObject* o = object->getObject(); o; o = o->getParent())\n    {\n        armor = static_cast<world::IArmorGLComp*>(o->getArmorComponent());           \n        if (armor)\n            break;\n    }\n    if (armor)\n    {\n        if (object->isOfType(ITObstacle))                                            \n            m_maxHealth = armor->getMaxWreckHitPoints();                             \n        else\n            m_maxHealth = armor->getMaxHitPoints();                                  \n    }\n"
+    },
+    {
+      "new": "        const Vec3& min = box->m_min;\n        const Vec3& max = box->m_max;\n        const Vec3 size(max.x - min.x, max.y - min.y, max.z - min.z);\n        static_cast<void>(size);\n",
+      "old": "        Vec3 size;                                                                   \n        size.x = box->m_max.x - box->m_min.x;\n        size.y = box->m_max.y - box->m_min.y;\n        size.z = box->m_max.z - box->m_min.z;\n        static_cast<void>(size);\n"
+    }
+  ],
+  "version": 1
+}

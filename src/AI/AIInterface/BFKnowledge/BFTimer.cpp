@@ -30,14 +30,14 @@ IBFTimer::IBFTimer()
  
  
 IBFTimer::~IBFTimer()
-/* RECON: unverified 33:43711 33:48878 33:63538 */ {
+{
     if (CommonSingletonServer::m_iBFTimer == this)
         classManager->unregisterSimpleSingleton(std::string("IBFTimer"));
 }
 
- 
+static int stub_2(int*) /* RECON: stub */ { int a[40]; stub_2(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_2(a); } return x+y+z; }  
 BFTimer::BFTimer()
-/* RECON: different 33:65784 */ {
+{
     BFTimerWallClock* const clock = new BFTimerWallClock;
 #if defined(_WIN32)
     bfTimerNow(clock);
@@ -96,13 +96,6 @@ UpdateTimeScalar BFTimer::getUpdateTime() const
 
  
  
-double BFTimer::getWallClockTime() const
-/* RECON: unverified 33:68208 */ {
-    return g_system->getWallClockTime();
-}
-
- 
- 
 void BFTimer::setPause(bool paused)
 {
     if (paused)
@@ -119,15 +112,6 @@ bool BFTimer::getPause()
 }
 
  
-void BFTimer::reset()
-/* RECON: different 33:15101 */ {
-    m_paused = false;
-    m_resetMark = 0.0;
-    bfTimerNow(m_wallClock);
-}
-
- 
- 
  
 void BFTimer::pause()
 {
@@ -138,6 +122,22 @@ void BFTimer::pause()
 void BFTimer::unpause()
 {
     m_paused = false;
+}
+
+ 
+ 
+ 
+void BFTimer::reset()
+/* RECON: different 33:15101 */ {
+    m_paused = false;
+    m_resetMark = 0.0;
+    bfTimerNow(m_wallClock);
+}
+
+ 
+double BFTimer::getWallClockTime() const
+{
+    return g_system->getWallClockTime();
 }
 }  
 }  

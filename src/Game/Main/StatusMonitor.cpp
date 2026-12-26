@@ -1,7 +1,7 @@
 /* RECON: partial 33:1083 */ #line 1 "Game/Main/StatusMonitor.cpp"
  
  
-
+#include <iostream>
 #include "StatusMonitor.h"
 #include "../PunkBuster/PbGlue.h"
 #include "StatusMonitorImpl.h"

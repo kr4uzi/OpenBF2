@@ -7,6 +7,10 @@
     {
       "new": "    typedef MapListEntry Entry;\n",
       "old": "    struct Entry\n    {\n        std::string name;                                   \n        std::string gameMode;                               \n        unsigned short mapSize;                            \n    };\n"
+    },
+    {
+      "new": "/* RECON: placeholder declaration */ public: ~MapList(); };\n\nextern MapList* mapList;       \n",
+      "old": "};\n\nextern MapList* mapList;       \n"
     }
   ],
   "version": 1

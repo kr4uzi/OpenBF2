@@ -27,6 +27,18 @@
     {
       "new": "        const float nx = yaw.m[4] * y + yaw.m[0] * x + yaw.m[8] * z;\n        const float ny = yaw.m[5] * y + yaw.m[1] * x + yaw.m[9] * z;\n        const float nz = y * yaw.m[6] + x * yaw.m[2] + z * yaw.m[10];\n        m_float330 = nx;\n        m_float334[0] = ny;\n        m_float334[1] = nz;\n",
       "old": "#if DEDICATED && !defined(_MSC_VER)\n        const auto rotated=soldier_contact_arithmetic::rotated(yaw.m,{(x),(y),(z)});\n        m_float330=((float)(rotated.x));\n        m_float334[0]=((float)(rotated.y));\n        m_float334[1]=((float)(rotated.z));\n#else\n        const float nx = yaw.m[4] * y + yaw.m[0] * x + yaw.m[8] * z;\n        const float ny = yaw.m[5] * y + yaw.m[1] * x + yaw.m[9] * z;\n        const float nz = y * yaw.m[6] + x * yaw.m[2] + z * yaw.m[10];\n        m_float330 = nx;\n        m_float334[0] = ny;\n        m_float334[1] = nz;\n#endif\n"
+    },
+    {
+      "new": "void Soldier::wakeUpRagdoll()\n{\n    if (m_ragDoll)\n        m_ragDoll->wakeUp();\n}\n\nvoid Soldier::applyExplosionForce(const Vec3& force)\n{\n    if (m_ragDoll && !m_ragDoll->m_awake)\n        return;\n    const float k = *rd_expForceMod;\n    m_explosionForce.x = force.x * k;\n    m_explosionForce.y = force.y * k;\n    m_explosionForce.z = k * force.z;\n    m_explosionForceTime = 0.5f;                                              \n",
+      "old": "void Soldier::applyExplosionForce(const Vec3& force)\n{\n    if (m_ragDoll && !m_ragDoll->m_awake)\n        return;\n    const float k = *rd_expForceMod;\n    m_explosionForce.x = force.x * k;\n    m_explosionForce.y = force.y * k;\n    m_explosionForce.z = k * force.z;\n    m_explosionForceTime = 0.5f;                                              \n}\n\nvoid Soldier::wakeUpRagdoll()\n{\n    if (m_ragDoll)\n        m_ragDoll->wakeUp();\n"
+    },
+    {
+      "new": "}  \n}  \n}  \nstatic int stub_end(int*) /* RECON: stub 33:1622 */ { int a[40]; a[0] = 0; stub_end(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_end(a); } return x+y+z; }\n",
+      "old": "}  \n}  \n}  \n"
+    },
+    {
+      "new": "    const float k = *rd_expForceMod;\n    Vec3 scaled;\n    scaled.x = force.x * k;\n    scaled.y = force.y * k;\n    scaled.z = k * force.z;\n    m_explosionForce = scaled;\n",
+      "old": "    const float k = *rd_expForceMod;\n    m_explosionForce.x = force.x * k;\n    m_explosionForce.y = force.y * k;\n    m_explosionForce.z = k * force.z;\n"
     }
   ],
   "version": 1

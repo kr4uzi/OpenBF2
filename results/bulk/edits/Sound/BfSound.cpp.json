@@ -3,6 +3,10 @@
     {
       "new": "int BfSoundNull::release()\n{\n    int r = m_refCount; --r; m_refCount = r;\n",
       "old": "int BfSoundNull::release()\n{\n    const int r = --m_refCount;\n"
+    },
+    {
+      "new": "const char* qualityToString(dice::hfe::SoundQuality quality)\n{\n    if (quality == 1) return \"Medium\";\n    if (quality <= 1) return \"High\";\n    if (quality == 2) return \"Low\";\n    return \"Unknown\";\n}\n",
+      "old": "const char* qualityToString(dice::hfe::SoundQuality quality)\n{\n    if (quality == 0) return \"High\";\n    if (quality == 1) return \"Medium\";\n    if (quality == 2) return \"Low\";\n    return \"Unknown\";\n}\n"
     }
   ],
   "version": 1

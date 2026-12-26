@@ -2,6 +2,8 @@
  
  
 #if !defined(_WIN32)
+#include <iostream>
+#line 4
 #include "Crc32.h"
 #include "File.h"
 #include "../../Core/System.h"
@@ -51,17 +53,15 @@ void Crc32::crc32(unsigned int* checksum, unsigned char* data, int size)
     unsigned int value = 0xFFFFFFFFu;
     while (size > 0)
     {
-        const unsigned char byte = *data;
         --size;
-        ++data;
-        value = (value << 8) ^ m_crc32Table[byte ^ (value >> 24)];
+        value = (value << 8) ^ m_crc32Table[(value >> 24) ^ *data++];
     }
     *checksum = ~value;
 }
 
  
 void Crc32::initCrc32()
-/* RECON: different 33:44531 */ {
+{
     if (!m_crc32Table)
         m_crc32Table = new unsigned int[256];
     for (int i = 0; i < 256; ++i)
@@ -69,10 +69,7 @@ void Crc32::initCrc32()
         unsigned int value = static_cast<unsigned int>(i) << 24;
         for (int bit = 8; bit > 0; --bit)
         {
-            const bool highBit = static_cast<int>(value) < 0;
-            value *= 2;
-            if (highBit)
-                value ^= 0x04C11DB7u;
+            value = (static_cast<int>(value) < 0) ? ((value << 1) ^ 0x04C11DB7u) : (value << 1);
         }
         m_crc32Table[i] = value;
     }

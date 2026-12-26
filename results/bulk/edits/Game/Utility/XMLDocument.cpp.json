@@ -1,0 +1,13 @@
+{
+  "edits": [
+    {
+      "new": "XMLAttribute::XMLAttribute()\n{\n}\n\nXMLAttribute::~XMLAttribute()\n{\n}\n\nXMLNode::XMLNode()\n{\n}\n",
+      "old": "XMLNode::XMLNode()\n{\n}\n"
+    },
+    {
+      "new": "    for (unsigned int i = 0; i < nodes.size(); ++i)\n        delete nodes[i];\n",
+      "old": "    for (unsigned int i = 0; i < nodes.size(); ++i)\n        if (nodes[i])\n            delete nodes[i];                                  \n"
+    }
+  ],
+  "version": 1
+}

@@ -3,6 +3,18 @@
     {
       "new": "    int remaining = m_refCount; --remaining; m_refCount = remaining;\n",
       "old": "    const int remaining = --m_refCount;\n"
+    },
+    {
+      "new": "int FixedTargetComp::release()\n{\n    int remaining = m_refCount;\n    --remaining;\n    m_refCount = remaining;\n    if (remaining == 0)\n    {\n        if (this)\n            delete this;\n    }\n    return remaining;\n}\n\nvoid* FixedTargetComp::queryInterface(unsigned int iid) const\n{\n    FixedTargetComp* const self = const_cast<FixedTargetComp*>(this);\n    if (iid == IID_IBase)\n        return static_cast<IObjectComponent*>(self);\n    if (iid == IID_IObjectComponent)\n        return static_cast<IObjectComponent*>(self);\n    if (iid == IID_IProjectileComp)\n        return static_cast<IProjectileSeekComp*>(self);\n    return iid == IID_IProjectileSeekComp ? static_cast<IProjectileSeekComp*>(self) : 0;\n}\n",
+      "old": "int FixedTargetComp::release()\n{\n    const int remaining = m_refCount - 1;\n    const bool last = (m_refCount == 1);\n    m_refCount = remaining;\n    if (last && this)\n        delete this;\n    return remaining;\n}\n\nvoid* FixedTargetComp::queryInterface(unsigned int iid) const\n{\n    FixedTargetComp* const self = const_cast<FixedTargetComp*>(this);\n    if (iid == IID_IBase || iid == IID_IObjectComponent)\n        return static_cast<IObjectComponent*>(self);\n    if (iid == IID_IProjectileComp || iid == IID_IProjectileSeekComp)\n        return static_cast<IProjectileSeekComp*>(self);\n    return 0;\n}\n"
+    },
+    {
+      "new": "void* FixedTargetCompTemplate::queryInterface(unsigned int iid) const\n{\n    FixedTargetCompTemplate* const self = const_cast<FixedTargetCompTemplate*>(this);\n    if (iid == IID_IBase)\n        return static_cast<IObjectTemplateComponent*>(self);\n    if (iid == IID_IObjectTemplateComponent)\n        return static_cast<IObjectTemplateComponent*>(self);\n    if (iid == IID_IProjectileCompTemplate)\n        return static_cast<IObjectTemplateComponent*>(self);\n    return iid == io::IID_IConsoleSaveable ? static_cast<io::IConsoleSaveable*>(self) : 0;\n}\n",
+      "old": "void* FixedTargetCompTemplate::queryInterface(unsigned int iid) const\n{\n    FixedTargetCompTemplate* const self = const_cast<FixedTargetCompTemplate*>(this);\n    if (iid == IID_IBase\n        || iid == IID_IObjectTemplateComponent\n        || iid == IID_IProjectileCompTemplate)\n    {\n        return static_cast<IObjectTemplateComponent*>(self);\n    }\n    if (iid == io::IID_IConsoleSaveable)\n        return static_cast<io::IConsoleSaveable*>(self);\n    return 0;\n}\n"
+    },
+    {
+      "new": "#include <iostream>\n#include \"FixedTargetComp.h\"\n",
+      "old": "\n#include \"FixedTargetComp.h\"\n"
     }
   ],
   "version": 1

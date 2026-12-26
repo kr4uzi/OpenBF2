@@ -11,6 +11,18 @@
     {
       "new": "    regged = true;\n",
       "old": "    s_keysRegistered = true;\n"
+    },
+    {
+      "new": "void qr2_player_team_key_callback(int keyid, int index, qr2_buffer_t outbuf, void*  )\n{\n    BF_ASSERT(serverQueryCache);\n    if (keyid == 28)                                          \n    {\n        if (gameLogic)\n        {\n            if (index == 0)\n                qr2_buffer_addA(outbuf, gameLogic->getTeamName(1).c_str());\n            else\n                qr2_buffer_addA(outbuf, gameLogic->getTeamName(2).c_str());\n        }\n        else\n",
+      "old": "static int playerKeyToIndex(int keyid)\n{\n    switch (keyid)\n    {\n    case 21: return 0; case 22: return 3; case 23: return 4; case 24: return 1;\n    case 25: return 2; case 26: return 5; case 27: return 6; case 30: return 7;\n    default: return -1;\n    }\n}\n\nvoid qr2_player_team_key_callback(int keyid, int index, qr2_buffer_t outbuf, void*  )\n{\n    if (keyid == 28)                                          \n    {\n        if (gameLogic)\n            qr2_buffer_addA(outbuf, gameLogic->getTeamName(index ? 2 : 1).c_str());\n        else\n"
+    },
+    {
+      "new": "        if (static_cast<unsigned int>(index) <= 1)\n            qr2_buffer_add_int(outbuf, static_cast<world::IScoreManager*>(world::scoreManager)\n                ->getTeamScore(index + 1)->m_block[12]);  \n        else\n            qr2_buffer_addA(outbuf, \"0\");\n        return;\n    }\n    const char* value = 0;\n    ServerQueryCache* cache = serverQueryCache;\n    switch (keyid)\n    {\n    case 21: value = cache->getPlayerKey(index, PQK_playerName); break;\n    case 22: value = cache->getPlayerKey(index, PQK_totalScore); break;\n    case 23: value = cache->getPlayerKey(index, PQK_someScore1); break;\n    case 24: value = cache->getPlayerKey(index, PQK_ping); break;\n    case 25: value = cache->getPlayerKey(index, PQK_team); break;\n    case 26: value = cache->getPlayerKey(index, PQK_someScore2); break;\n    case 27: value = cache->getPlayerKey(index, PQK_profileId); break;\n    case 30: value = cache->getPlayerKey(index, PQK_isAIPlayer); break;\n    }\n    qr2_buffer_addA(outbuf, value ? value : \"\");\n",
+      "old": "        if (static_cast<unsigned int>(index) > 1)\n            qr2_buffer_addA(outbuf, \"0\");\n        else\n            qr2_buffer_add_int(outbuf, static_cast<world::IScoreManager*>(world::scoreManager)\n                ->getTeamScore(index + 1)->m_block[12]);  \n        return;\n    }\n    const int idx = playerKeyToIndex(keyid);\n    const char* value = (idx >= 0) ? serverQueryCache->getPlayerKey(index, static_cast<PlayerQueryKey>(idx)) : 0;\n    qr2_buffer_addA(outbuf, value ? value : \"\");\n"
+    },
+    {
+      "new": "void qr2_add_error_callback(qr2_error_t error, gsi_char* errmsg, void*  )\n{\n    BF_ASSERT(error != e_qrnoerror);\n    if (error == e_qrconnerror)\n",
+      "old": "void qr2_add_error_callback(qr2_error_t error, gsi_char* errmsg, void*  )\n{\n     \n    if (error == e_qrconnerror)\n"
     }
   ],
   "version": 1

@@ -1,0 +1,9 @@
+{
+  "edits": [
+    {
+      "new": "    /* RECON: placeholder declaration */ public: ~BoneTemplate(); };\n\n    Skeleton();                                                 \n",
+      "old": "    };\n\n    Skeleton();                                                 \n"
+    }
+  ],
+  "version": 1
+}

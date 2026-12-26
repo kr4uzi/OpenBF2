@@ -1,0 +1,17 @@
+{
+  "edits": [
+    {
+      "new": "      mutable std::vector<world::IObject*> m_senseObjects;    \n",
+      "old": "      std::vector<world::IObject*> m_senseObjects;    \n"
+    },
+    {
+      "new": "    virtual void damageSeverelyDamagedVehicles() = 0;\n    virtual bool collideLineWithObjects(const Vec3& from, const Vec3& to, const std::vector<IAIObject*>& ignore, bool a, float b, bool c, bool& hit) = 0;\n",
+      "old": "    virtual void damageSeverelyDamagedVehicles() = 0;\n    virtual int collideLineWithObjects(const Vec3& from, const Vec3& to, const std::vector<IAIObject*>& ignore, bool a, float b, bool c, bool& hit) = 0;\n"
+    },
+    {
+      "new": "    virtual void damageSeverelyDamagedVehicles();\n    virtual bool collideLineWithObjects(const Vec3& from, const Vec3& to, const std::vector<IAIObject*>& ignore, bool a, float b, bool c, bool& hit);\n",
+      "old": "    virtual void damageSeverelyDamagedVehicles();\n    virtual int collideLineWithObjects(const Vec3& from, const Vec3& to, const std::vector<IAIObject*>& ignore, bool a, float b, bool c, bool& hit);\n"
+    }
+  ],
+  "version": 1
+}

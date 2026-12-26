@@ -3,6 +3,10 @@
     {
       "new": "      volatile int          m_refCount;\n",
       "old": "      int          m_refCount;\n"
+    },
+    {
+      "new": "    virtual ~IHeightmapCluster();\n",
+      "old": "    virtual ~IHeightmapCluster() {}\n"
     }
   ],
   "version": 1

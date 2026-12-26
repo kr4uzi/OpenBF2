@@ -511,6 +511,7 @@ class TargetObjectNetworkable : public io::NetworkableBase, public io::Networkab
      
     struct BaseLine
     {
+          BaseLine() : time(0.0f), byte04(false) /* RECON: unverified */ {}
           float         time;              
           bool          byte04;
           Vec3          position;          

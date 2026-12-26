@@ -1,6 +1,6 @@
 /* RECON: partial 33:2562 */ #line 1 "Game/Objects/Projectiles/SeekComponents/FixedTargetComp.cpp"
  
-
+#include <iostream>
 #include "FixedTargetComp.h"
 #include "../../TickConversion.h"
 
@@ -44,23 +44,28 @@ void FixedTargetComp::addRef() { ++m_refCount; }
 int FixedTargetComp::getRef() { return m_refCount; }
 
 int FixedTargetComp::release()
-/* RECON: different 33:25850 */ {
-    const int remaining = m_refCount - 1;
-    const bool last = (m_refCount == 1);
+{
+    int remaining = m_refCount;
+    --remaining;
     m_refCount = remaining;
-    if (last && this)
-        delete this;
+    if (remaining == 0)
+    {
+        if (this)
+            delete this;
+    }
     return remaining;
 }
 
 void* FixedTargetComp::queryInterface(unsigned int iid) const
 /* RECON: different 33:34251 */ {
     FixedTargetComp* const self = const_cast<FixedTargetComp*>(this);
-    if (iid == IID_IBase || iid == IID_IObjectComponent)
+    if (iid == IID_IBase)
         return static_cast<IObjectComponent*>(self);
-    if (iid == IID_IProjectileComp || iid == IID_IProjectileSeekComp)
+    if (iid == IID_IObjectComponent)
+        return static_cast<IObjectComponent*>(self);
+    if (iid == IID_IProjectileComp)
         return static_cast<IProjectileSeekComp*>(self);
-    return 0;
+    return iid == IID_IProjectileSeekComp ? static_cast<IProjectileSeekComp*>(self) : 0;
 }
 
 unsigned int FixedTargetComp::getInterfaceID() const
@@ -190,15 +195,13 @@ int FixedTargetCompTemplate::release()
 void* FixedTargetCompTemplate::queryInterface(unsigned int iid) const
 /* RECON: different 33:43060 */ {
     FixedTargetCompTemplate* const self = const_cast<FixedTargetCompTemplate*>(this);
-    if (iid == IID_IBase
-        || iid == IID_IObjectTemplateComponent
-        || iid == IID_IProjectileCompTemplate)
-    {
+    if (iid == IID_IBase)
         return static_cast<IObjectTemplateComponent*>(self);
-    }
-    if (iid == io::IID_IConsoleSaveable)
-        return static_cast<io::IConsoleSaveable*>(self);
-    return 0;
+    if (iid == IID_IObjectTemplateComponent)
+        return static_cast<IObjectTemplateComponent*>(self);
+    if (iid == IID_IProjectileCompTemplate)
+        return static_cast<IObjectTemplateComponent*>(self);
+    return iid == io::IID_IConsoleSaveable ? static_cast<io::IConsoleSaveable*>(self) : 0;
 }
 
 unsigned int FixedTargetCompTemplate::getClassID() const

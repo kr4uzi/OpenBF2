@@ -1,6 +1,6 @@
 /* RECON: partial 33:1462 */ #line 1 "Game/Objects/Game/RemoteControlledObject.cpp"
  
-
+#include <iostream>
 #include "RemoteControlledObject.h"
 
 #include "../../../Core/Ids.h"
@@ -19,6 +19,107 @@ namespace world {
  
  
  
+RemoteControlledObject::RemoteControlledObject(const RemoteControlledObjectTemplate* objectTemplate)
+    : Bundle(objectTemplate)
+    , m_refCount(1)                                                                   
+    , m_template(objectTemplate)                                                      
+    , m_objectId(-1)                                                                  
+    , m_owner(0)                                                                      
+    , m_weapon(0)                                                                     
+{
+}
+
+ 
+RemoteControlledObject::~RemoteControlledObject() {}                                  
+
+ 
+void RemoteControlledObject::init()
+/* RECON: different 33:42003 */ {
+    Bundle::init();
+    m_objectId = static_cast<int>(getObjectId());                                     
+    m_owner = m_parent;                                                               
+    std::list<IObject*> weapons;
+    findWeapons(m_owner, weapons);
+    if (!weapons.empty())
+        m_weapon = static_cast<IWeaponObject*>(weapons.front()->queryInterface(IID_IWeaponObject));  
+    addToGameLogic();
+}
+
+ 
+void RemoteControlledObject::destroy(bool force)
+{
+    removeFromGameLogic();
+    SimpleObject::destroy(force);                                                     
+}
+void RemoteControlledObject::enableCachedObject()
+{
+    addToGameLogic();
+    Bundle::enableCachedObject();
+}
+void RemoteControlledObject::disableCachedObject()
+{
+    removeFromGameLogic();
+    SimpleObject::disableCachedObject();                                              
+}
+
+void RemoteControlledObject::addToGameLogic()
+{
+    if (m_objectId != -1)
+        gameLogic->addRemoteControlledObject(this);                                   
+}
+
+void RemoteControlledObject::removeFromGameLogic()
+{
+    gameLogic->removeRemoteControlledObject(this);                                    
+}
+
+
+void RemoteControlledObject::setTeam(int)
+{
+    addToGameLogic();
+}
+
+int RemoteControlledObject::getTeam() const
+/* RECON: different 33:22693 */ {
+    IObject* root = getRootParent(this);
+    IPlayerControlObject* pco = static_cast<IPlayerControlObject*>(root->queryInterface(IID_IPlayerControlObject));
+    return pco ? pco->getTeam() : 0;                                                  
+}
+
+void RemoteControlledObject::handleMessage(TemplateMessage message, IPlayer* player, bool flag)
+{
+    Bundle::handleMessage(message, player, flag);
+}
+
+
+void RemoteControlledObject::addRef()  { ++m_refCount; }
+
+int  RemoteControlledObject::getRef()  { return m_refCount; }
+
+int  RemoteControlledObject::release()
+/* RECON: different 33:65259 */ {
+    const int left = --m_refCount;
+    if (left == 0)
+        delete this;                                                                  
+    return left;
+}
+
+ 
+void* RemoteControlledObject::queryInterface(unsigned int iid) const
+/* RECON: different 33:12839 */ {
+    if (iid == IID_IBase || iid == IID_IObject)
+        return const_cast<RemoteControlledObject*>(this);
+    if (iid == io::IID_IConsoleSaveable)
+        return static_cast<io::IConsoleSaveable*>(const_cast<RemoteControlledObject*>(this));    
+    return 0;
+}
+
+ 
+void RemoteControlledObject::initMission(Vec3&)      {}
+
+ 
+int  RemoteControlledObject::updateMission(float)    { return 0; }
+int  RemoteControlledObject::getStatus() const       { return 0; }
 void findWeapons(IObject* root, std::list<IObject*>& out)
 /* RECON: different 33:53799 */ {
     if (!root)
@@ -47,109 +148,6 @@ void findWeapons(IObject* root, std::list<IObject*>& out)
         }
     }
 }
-
- 
-RemoteControlledObject::RemoteControlledObject(const RemoteControlledObjectTemplate* objectTemplate)
-    : Bundle(objectTemplate)
-    , m_refCount(1)                                                                   
-    , m_template(objectTemplate)                                                      
-    , m_objectId(-1)                                                                  
-    , m_owner(0)                                                                      
-    , m_weapon(0)                                                                     
-/* RECON: different 33:43479 33:57550 */ {
-}
-
- 
-RemoteControlledObject::~RemoteControlledObject() /* RECON: different 33:11062 33:37926 33:61720 */ {}                                  
-
- 
-void RemoteControlledObject::addRef()  { ++m_refCount; }
-int  RemoteControlledObject::getRef()  { return m_refCount; }
-int  RemoteControlledObject::release()
-/* RECON: different 33:65259 */ {
-    const int left = m_refCount - 1;
-    const bool last = (m_refCount == 1);
-    m_refCount = left;
-    if (last)
-        delete this;                                                                  
-    return left;
-}
-
-void* RemoteControlledObject::queryInterface(unsigned int iid) const
-/* RECON: different 33:12839 */ {
-    if (iid == IID_IBase || iid == IID_IObject)
-        return const_cast<RemoteControlledObject*>(this);
-    if (iid == io::IID_IConsoleSaveable)
-        return static_cast<io::IConsoleSaveable*>(const_cast<RemoteControlledObject*>(this));    
-    return 0;
-}
-
-void RemoteControlledObject::init()
-/* RECON: different 33:42003 */ {
-    Bundle::init();
-    m_objectId = static_cast<int>(getObjectId());                                     
-    m_owner = m_parent;                                                               
-    std::list<IObject*> weapons;
-    findWeapons(m_owner, weapons);
-    if (!weapons.empty())
-        m_weapon = static_cast<IWeaponObject*>(weapons.front()->queryInterface(IID_IWeaponObject));  
-    addToGameLogic();
-}
-
-
-void RemoteControlledObject::destroy(bool force)
-{
-    removeFromGameLogic();
-    SimpleObject::destroy(force);                                                     
-}
-
-void RemoteControlledObject::enableCachedObject()
-{
-    addToGameLogic();
-    Bundle::enableCachedObject();
-}
-
-void RemoteControlledObject::disableCachedObject()
-{
-    removeFromGameLogic();
-    SimpleObject::disableCachedObject();                                              
-}
-
-
-void RemoteControlledObject::addToGameLogic()
-/* RECON: unverified 33:68257 */ {
-    if (m_objectId != -1)
-        gameLogic->addRemoteControlledObject(this);                                   
-}
-
-void RemoteControlledObject::removeFromGameLogic()
-/* RECON: unverified 33:28399 */ {
-    gameLogic->removeRemoteControlledObject(this);                                    
-}
-
-void RemoteControlledObject::setTeam(int)
-{
-    addToGameLogic();
-}
-
- 
-int RemoteControlledObject::getTeam() const
-/* RECON: different 33:22693 */ {
-    IObject* root = getRootParent(this);
-    IPlayerControlObject* pco = static_cast<IPlayerControlObject*>(root->queryInterface(IID_IPlayerControlObject));
-    return pco ? pco->getTeam() : 0;                                                  
-}
-
- 
-void RemoteControlledObject::handleMessage(TemplateMessage message, IPlayer* player, bool flag)
-{
-    Bundle::handleMessage(message, player, flag);
-}
-
- 
-void RemoteControlledObject::initMission(Vec3&)      {}
-int  RemoteControlledObject::updateMission(float)    { return 0; }
-int  RemoteControlledObject::getStatus() const       { return 0; }
 
 }  
 }  

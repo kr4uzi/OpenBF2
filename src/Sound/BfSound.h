@@ -127,9 +127,9 @@ public:
     virtual void  update(int, const Mat4&, const Vec3&, bool) {}
      
      
-    virtual ISound* createSound(ISoundTemplate*, world::IObject*) /* RECON: unverified 33:19190 */ { return g_nullSound; }
+    virtual ISound* createSound(ISoundTemplate*, world::IObject*) { return g_nullSound; }
     virtual void  loadSoundFiles() {}
-    virtual ISoundEngine* engine() const /* RECON: unverified 33:16008 */ { return g_nullSoundEngine; }
+    virtual ISoundEngine* engine() const { return g_nullSoundEngine; }
     virtual void  playSound(const std::string&) {}
     virtual void  stopSound(const std::string&) {}
     virtual void  playSound(int) {}

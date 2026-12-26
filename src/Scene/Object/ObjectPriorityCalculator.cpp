@@ -1,5 +1,5 @@
 /* RECON: partial 33:3032 */ #line 1 "Scene/Object/ObjectPriorityCalculator.cpp"
- 
+#include <iostream>
 #include "ObjectPriorityCalculator.h"
 #include "ObjectManager.h"
 #include "../../Core/Ids.h"

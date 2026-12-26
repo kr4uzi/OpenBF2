@@ -7,6 +7,18 @@
     {
       "new": "    int remaining = m_refCount; --remaining; m_refCount = remaining;\n",
       "old": "    const int remaining = --m_refCount;\n"
+    },
+    {
+      "new": "    if (!m_pendingStick)\n        return;\n    if (!gameLogic->isServer() &&\n        !static_cast<GenericProjectile*>(m_initObject)->getLocalPredict())\n        return;\n    if (m_initObject->getObjectInDestroyList())\n        return;\n\n    m_pendingStick = false;\n\n    IObject* const host = m_hostHandle.get();\n    if (host)\n        stick(host, m_stickTransform);\n    else\n        stickAbsolute(m_stickTransform);\n\n    if (!static_cast<GenericProjectile*>(m_initObject)->getLocalPredict())\n    {\n        StickyProjectileEvent* const event = new StickyProjectileEvent(\n            static_cast<GenericProjectile*>(m_initObject), host, m_stickTransform);\n",
+      "old": "    IObject* const projectile = m_initObject;\n\n    if (!m_pendingStick)\n        return;\n    if (!gameLogic->isServer() &&\n        !static_cast<GenericProjectile*>(projectile)->getLocalPredict())\n        return;\n    if (projectile->getObjectInDestroyList())\n        return;\n\n    m_pendingStick = false;\n\n    IObject* const host = getHostObject();\n    if (host)\n        stick(host, m_stickTransform);\n    else\n        stickAbsolute(m_stickTransform);\n\n    if (!static_cast<GenericProjectile*>(projectile)->getLocalPredict())\n    {\n        StickyProjectileEvent* const event = new StickyProjectileEvent(\n            static_cast<GenericProjectile*>(projectile), host, m_stickTransform);\n"
+    },
+    {
+      "new": "    if (!host)\n        return;\n\n    IObject* const oldParent = m_initObject->getParent();\n    if (oldParent)\n        oldParent->removeChild(m_initObject);\n\n    m_hostHandle = host->getWeakPtr();\n\n    host->addChild(m_initObject);\n    m_initObject->setRelativeTransformation(transform);\n\n    IPhysicsNode* const node = physicsNode(m_initObject);\n",
+      "old": "    if (!host)\n        return;\n\n    IObject* const projectile = m_initObject;\n\n    IObject* const oldParent = projectile->getParent();\n    if (oldParent)\n        oldParent->removeChild(projectile);\n\n    m_hostHandle = host->getWeakPtr();\n\n    host->addChild(projectile);\n    projectile->setRelativeTransformation(transform);\n\n    IPhysicsNode* const node = physicsNode(projectile);\n"
+    },
+    {
+      "new": "    if (!static_cast<GenericProjectile*>(m_initObject)->getLocalPredict())\n    {\n        IObject* const parent = m_initObject->getParent();\n        if (parent)\n            parent->removeChild(m_initObject);\n    }\n\n    m_initObject->setAbsoluteTransformation(transform);\n    m_initObject->updateFlags(0, 0x100);\n\n    IPhysicsNode* const node = physicsNode(m_initObject);\n",
+      "old": "    IObject* const projectile = m_initObject;\n\n    if (!static_cast<GenericProjectile*>(projectile)->getLocalPredict())\n    {\n        IObject* const parent = projectile->getParent();\n        if (parent)\n            parent->removeChild(projectile);\n    }\n\n    projectile->setAbsoluteTransformation(transform);\n    projectile->updateFlags(0, 0x100);\n\n    IPhysicsNode* const node = physicsNode(projectile);\n"
     }
   ],
   "version": 1

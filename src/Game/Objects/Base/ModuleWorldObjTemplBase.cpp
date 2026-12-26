@@ -5,6 +5,7 @@
 #include <iostream>
 #include <list>
 #include <vector>
+#include <cstdio>
 namespace dice { namespace hfe {
 class ConsoleObject
 {
@@ -195,6 +196,175 @@ public:
     unsigned char m_unresolved0[380];
     float respawnDelay;
 };
+class LightSourceTemplate
+{
+public:
+    // unresolved virtual table: only the named slots are read from the original.
+    virtual void unresolvedSlot0();
+    virtual void unresolvedSlot1();
+    virtual void unresolvedSlot2();
+    virtual void unresolvedSlot3();
+    virtual void unresolvedSlot4();
+    virtual void unresolvedSlot5();
+    virtual void unresolvedSlot6();
+    virtual void unresolvedSlot7();
+    virtual void unresolvedSlot8();
+    virtual void unresolvedSlot9();
+    virtual void unresolvedSlot10();
+    virtual void unresolvedSlot11();
+    virtual void unresolvedSlot12();
+    virtual void unresolvedSlot13();
+    virtual void unresolvedSlot14();
+    virtual void unresolvedSlot15();
+    virtual void unresolvedSlot16();
+    virtual void unresolvedSlot17();
+    virtual void unresolvedSlot18();
+    virtual void unresolvedSlot19();
+    virtual void unresolvedSlot20();
+    virtual void unresolvedSlot21();
+    virtual void unresolvedSlot22();
+    virtual void unresolvedSlot23();
+    virtual void unresolvedSlot24();
+    virtual void unresolvedSlot25();
+    virtual void unresolvedSlot26();
+    virtual void unresolvedSlot27();
+    virtual void unresolvedSlot28();
+    virtual void unresolvedSlot29();
+    virtual void unresolvedSlot30();
+    virtual void unresolvedSlot31();
+    virtual void unresolvedSlot32();
+    virtual void unresolvedSlot33();
+    virtual void unresolvedSlot34();
+    virtual void unresolvedSlot35();
+    virtual void unresolvedSlot36();
+    virtual void unresolvedSlot37();
+    virtual void unresolvedSlot38();
+    virtual void unresolvedSlot39();
+    virtual void unresolvedSlot40();
+    virtual void unresolvedSlot41();
+    virtual void unresolvedSlot42();
+    virtual void unresolvedSlot43();
+    virtual void unresolvedSlot44();
+    virtual void unresolvedSlot45();
+    virtual void unresolvedSlot46();
+    virtual void unresolvedSlot47();
+    virtual void unresolvedSlot48();
+    virtual void unresolvedSlot49();
+    virtual void unresolvedSlot50();
+    virtual void unresolvedSlot51();
+    virtual void unresolvedSlot52();
+    virtual void unresolvedSlot53();
+    virtual void unresolvedSlot54();
+    virtual void unresolvedSlot55();
+    virtual void unresolvedSlot56();
+    virtual void unresolvedSlot57();
+    virtual void unresolvedSlot58();
+    virtual void unresolvedSlot59();
+    virtual void unresolvedSlot60();
+    virtual void setIsDynamic(bool);
+    virtual bool getIsDynamic() const;
+    virtual void setCastsStaticShadow(bool);
+    virtual bool getCastsStaticShadow() const;
+    virtual void setCastsDynamicShadow(bool);
+    virtual bool getCastsDynamicShadow() const;
+    virtual void setSelfLights(bool);
+    virtual bool getSelfLights() const;
+    virtual void setSelfShadows(bool);
+    virtual bool getSelfShadows() const;
+    virtual void setSupportsPerVertex(bool);
+    virtual bool getSupportsPerVertex() const;
+    virtual void setSupportsPerPixel(bool);
+    virtual bool getSupportsPerPixel() const;
+    virtual void setSupportsGlow(bool);
+    virtual bool getSupportsGlow();
+    virtual void setSupportsEmitter(bool);
+    virtual bool getSupportsEmitter();
+    virtual void setAffectLightmappedObjects(bool);
+    virtual bool getAffectLightmappedObjects() const;
+    virtual void setAffectingType(int);
+    virtual int getAffectingType() const;
+    virtual void unresolvedSlot83();
+    virtual void unresolvedSlot84();
+    virtual void setAttenuationRange1(float);
+    virtual float getAttenuationRange1() const;
+    virtual void setAttenuationRange2(float);
+    virtual float getAttenuationRange2() const;
+    virtual void unresolvedSlot89();
+    virtual void unresolvedSlot90();
+    virtual void unresolvedSlot91();
+    virtual void unresolvedSlot92();
+    virtual void setHDRIntensity(float);
+    virtual float getHDRIntensity() const;
+    virtual void setConeAngle1(float);
+    virtual float getConeAngle1() const;
+    virtual void setConeAngle2(float);
+    virtual float getConeAngle2() const;
+    virtual void unresolvedSlot99();
+    virtual void unresolvedSlot100();
+    virtual void setProjectorFov(float);
+    virtual float getProjectorFov() const;
+    virtual void setProjectorAspect(float);
+    virtual float getProjectorAspect() const;
+    virtual void setProjectorNear(float);
+    virtual float getProjectorNear() const;
+    virtual void setProjectorFar(float);
+    virtual float getProjectorFar() const;
+    virtual void setProjectorApplyMask(bool);
+    virtual bool getProjectorApplyMask() const;
+    virtual void unresolvedSlot111();
+    virtual void unresolvedSlot112();
+    virtual void setFov(float);
+    virtual float getFov() const;
+    virtual void setObjectShadows(bool);
+    virtual bool getObjectShadows() const;
+    virtual void setShadowIntensity(float);
+    virtual float getShadowIntensity() const;
+    virtual void setSoftness(float);
+    virtual float getSoftness() const;
+    virtual void setIntensity(float);
+    virtual float getIntensity() const;
+    virtual void unresolvedSlot123();
+    virtual void unresolvedSlot124();
+    virtual void setFlicker(float);
+    virtual float getFlicker() const;
+    virtual void setEnabled(bool);
+    virtual bool getEnabled() const;
+};
+class ObjectTemplate
+{
+public:
+    // unresolved virtual table: only the named slots are read from the original.
+    virtual void unresolvedSlot0();
+    virtual void unresolvedSlot1();
+    virtual void unresolvedSlot2();
+    virtual void unresolvedSlot3();
+    virtual void unresolvedSlot4();
+    virtual void unresolvedSlot5();
+    virtual void unresolvedSlot6();
+    virtual void unresolvedSlot7();
+    virtual void unresolvedSlot8();
+    virtual void unresolvedSlot9();
+    virtual void unresolvedSlot10();
+    virtual void unresolvedSlot11();
+    virtual void unresolvedSlot12();
+    virtual void unresolvedSlot13();
+    virtual void unresolvedSlot14();
+    virtual void unresolvedSlot15();
+    virtual void unresolvedSlot16();
+    virtual void unresolvedSlot17();
+    virtual void unresolvedSlot18();
+    virtual void unresolvedSlot19();
+    virtual void unresolvedSlot20();
+    virtual void unresolvedSlot21();
+    virtual void unresolvedSlot22();
+    virtual void unresolvedSlot23();
+    virtual void unresolvedSlot24();
+    virtual void unresolvedSlot25();
+    virtual void unresolvedSlot26();
+    virtual void unresolvedSlot27();
+    virtual void setCullRadiusScale(float);
+    virtual float getCullRadiusScale() const;
+};
 class OverheadCameraTemplate
 {
 public:
@@ -206,6 +376,10 @@ public:
 class RotationalBundleTemplate
 {
 public:
+    bool getRememberExcessInput() const;
+    float getLesserYawAtSpeed() const;
+    void setLesserYawAtSpeed(float);
+    void setRememberExcessInput(bool);
     // unresolved layout: only the named fields have matching read and write offsets.
     unsigned char m_unresolved0[488];
     bool m_automaticReset;
@@ -223,6 +397,8 @@ public:
 class SimpleObjectTemplate
 {
 public:
+    float getTreeCollisionDiameter() const;
+    void setTreeCollisionDiameter(float);
     // unresolved layout: only the named fields have matching read and write offsets.
     unsigned char m_unresolved0[64];
     float m_drag;
@@ -276,6 +452,23 @@ public:
         m_argNeedsConversion[0] = std::string(m_argTypes[0]) == "std::string" ? 0 : -1;
     }
     virtual bool isObjectActive() const { return getActiveTemplate(CID_ObjectTemplate) != 0; }
+    virtual void* executeObjectMethod()
+    {
+        if (m_argCount == 0)
+        {
+            m_hasReturnValue = true;
+            m_returnValue = reinterpret_cast<ObjectTemplate*>(getActiveTemplate(CID_ObjectTemplate))->getCullRadiusScale();
+            return &m_returnValue;
+        }
+        if (m_argCount == 1)
+        {
+            const float argument = *reinterpret_cast<const float*>(m_args[0]);
+            m_hasReturnValue = false;
+            reinterpret_cast<ObjectTemplate*>(getActiveTemplate(CID_ObjectTemplate))->setCullRadiusScale(argument);
+            return 0;
+        }
+        return 0;
+    }
 
     virtual std::string getReturnValueAsString() const
     /* RECON: different 33:64341 */ {
@@ -288,7 +481,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    /* RECON: different 33:67296 */ {
+    {
         if (index == 1)
         {
             static float arg;
@@ -470,7 +663,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    /* RECON: different 33:33677 */ {
+    {
         if (index == 1)
         {
             static float arg;
@@ -525,7 +718,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    /* RECON: different 33:55738 */ {
+    {
         if (index == 1)
         {
             static bool arg;
@@ -581,7 +774,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    /* RECON: different 33:19485 */ {
+    {
         if (index == 1)
         {
             static bool arg;
@@ -626,7 +819,7 @@ public:
     virtual bool isObjectActive() const { return getActiveTemplate(CID_SimpleObjectTemplate) != 0; }
 
     virtual std::string getReturnValueAsString() const
-    /* RECON: different 33:39846 */ {
+    {
         if (m_hasReturnValue)
         {
             std::ostringstream out;
@@ -636,7 +829,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    /* RECON: different 33:27017 */ {
+    {
         if (index == 1)
         {
             static bool arg;
@@ -708,7 +901,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    /* RECON: different 33:11655 */ {
+    {
         if (index == 1)
         {
             static unsigned int arg;
@@ -751,6 +944,23 @@ public:
         m_argNeedsConversion[0] = std::string(m_argTypes[0]) == "std::string" ? 0 : -1;
     }
     virtual bool isObjectActive() const { return getActiveTemplate(CID_SimpleObjectTemplate) != 0; }
+    virtual void* executeObjectMethod()
+    {
+        if (m_argCount == 0)
+        {
+            m_hasReturnValue = true;
+            m_returnValue = reinterpret_cast<SimpleObjectTemplate*>(getActiveTemplate(CID_SimpleObjectTemplate))->getTreeCollisionDiameter();
+            return &m_returnValue;
+        }
+        if (m_argCount == 1)
+        {
+            const float argument = *reinterpret_cast<const float*>(m_args[0]);
+            m_hasReturnValue = false;
+            reinterpret_cast<SimpleObjectTemplate*>(getActiveTemplate(CID_SimpleObjectTemplate))->setTreeCollisionDiameter(argument);
+            return 0;
+        }
+        return 0;
+    }
 
     virtual std::string getReturnValueAsString() const
     /* RECON: different 33:27025 */ {
@@ -763,7 +973,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    /* RECON: different 33:55605 */ {
+    {
         if (index == 1)
         {
             static float arg;
@@ -907,7 +1117,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    /* RECON: different 33:30471 */ {
+    {
         if (index == 1)
         {
             static float arg;
@@ -979,7 +1189,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    /* RECON: different 33:58180 */ {
+    {
         if (index == 1)
         {
             static float arg;
@@ -1051,7 +1261,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    /* RECON: different 33:41601 */ {
+    {
         if (index == 1)
         {
             static float arg;
@@ -1096,7 +1306,7 @@ public:
     virtual bool isObjectActive() const { return getActiveTemplate(CID_SimpleObjectTemplate) != 0; }
 
     virtual std::string getReturnValueAsString() const
-    /* RECON: different 33:15844 */ {
+    {
         if (m_hasReturnValue)
         {
             std::ostringstream out;
@@ -1106,7 +1316,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    /* RECON: different 33:53420 */ {
+    {
         if (index == 1)
         {
             static bool arg;
@@ -1168,7 +1378,7 @@ public:
     }
 
     virtual std::string getReturnValueAsString() const
-    /* RECON: different 33:23525 */ {
+    {
         if (m_hasReturnValue)
         {
             std::ostringstream out;
@@ -1178,7 +1388,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    /* RECON: different 33:53352 */ {
+    {
         if (index == 1)
         {
             static float arg;
@@ -1240,7 +1450,7 @@ public:
     }
 
     virtual std::string getReturnValueAsString() const
-    /* RECON: different 33:49850 */ {
+    {
         if (m_hasReturnValue)
         {
             std::ostringstream out;
@@ -1250,7 +1460,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    /* RECON: different 33:38172 */ {
+    {
         if (index == 1)
         {
             static int arg;
@@ -1323,7 +1533,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    /* RECON: different 33:27890 */ {
+    {
         if (index == 1)
         {
             static bool arg;
@@ -1467,7 +1677,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    /* RECON: different 33:45259 */ {
+    {
         if (index == 1)
         {
             static bool arg;
@@ -1512,7 +1722,7 @@ public:
     virtual bool isObjectActive() const { return getActiveTemplate(CID_SimpleObjectTemplate) != 0; }
 
     virtual std::string getReturnValueAsString() const
-    /* RECON: different 33:13175 */ {
+    {
         if (m_hasReturnValue)
         {
             std::ostringstream out;
@@ -1522,7 +1732,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    /* RECON: different 33:42349 */ {
+    {
         if (index == 1)
         {
             static int arg;
@@ -1584,7 +1794,7 @@ public:
     }
 
     virtual std::string getReturnValueAsString() const
-    /* RECON: different 33:63669 */ {
+    {
         if (m_hasReturnValue)
         {
             std::ostringstream out;
@@ -1594,7 +1804,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    /* RECON: different 33:27423 */ {
+    {
         if (index == 1)
         {
             static int arg;
@@ -1738,7 +1948,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    /* RECON: different 33:42826 */ {
+    {
         if (index == 1)
         {
             static bool arg;
@@ -1800,7 +2010,7 @@ public:
     }
 
     virtual std::string getReturnValueAsString() const
-    /* RECON: different 33:18601 */ {
+    {
         if (m_hasReturnValue)
         {
             std::ostringstream out;
@@ -1810,7 +2020,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    /* RECON: different 33:19891 */ {
+    {
         if (index == 1)
         {
             static bool arg;
@@ -1882,7 +2092,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    /* RECON: different 33:61129 */ {
+    {
         if (index == 1)
         {
             static bool arg;
@@ -1928,7 +2138,7 @@ public:
     virtual bool isObjectActive() const { return getActiveTemplate(CID_SimpleObjectTemplate) != 0; }
 
     virtual std::string getReturnValueAsString() const
-    /* RECON: different 33:34278 */ {
+    {
         if (m_hasReturnValue)
         {
             std::ostringstream out;
@@ -1938,7 +2148,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    /* RECON: different 33:36806 */ {
+    {
         if (index == 1)
         {
             static int arg;
@@ -1984,7 +2194,7 @@ public:
     virtual bool isObjectActive() const { return getActiveTemplate(CID_SimpleObjectTemplate) != 0; }
 
     virtual std::string getReturnValueAsString() const
-    /* RECON: different 33:15164 */ {
+    {
         if (m_hasReturnValue)
         {
             std::ostringstream out;
@@ -1994,7 +2204,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    /* RECON: different 33:31722 */ {
+    {
         if (index == 1)
         {
             static bool arg;
@@ -2066,7 +2276,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    /* RECON: different 33:36488 */ {
+    {
         if (index == 1)
         {
             static bool arg;
@@ -2128,7 +2338,7 @@ public:
     }
 
     virtual std::string getReturnValueAsString() const
-    /* RECON: different 33:43721 */ {
+    {
         if (m_hasReturnValue)
         {
             std::ostringstream out;
@@ -2138,7 +2348,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    /* RECON: different 33:16604 */ {
+    {
         if (index == 1)
         {
             static float arg;
@@ -2211,7 +2421,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    /* RECON: different 33:44314 */ {
+    {
         if (index == 1)
         {
             static bool arg;
@@ -2273,7 +2483,7 @@ public:
     }
 
     virtual std::string getReturnValueAsString() const
-    /* RECON: different 33:55207 */ {
+    {
         if (m_hasReturnValue)
         {
             std::ostringstream out;
@@ -2283,7 +2493,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    /* RECON: different 33:27914 */ {
+    {
         if (index == 1)
         {
             static bool arg;
@@ -2345,7 +2555,7 @@ public:
     }
 
     virtual std::string getReturnValueAsString() const
-    /* RECON: different 33:49723 */ {
+    {
         if (m_hasReturnValue)
         {
             std::ostringstream out;
@@ -2355,7 +2565,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    /* RECON: different 33:64907 */ {
+    {
         if (index == 1)
         {
             static bool arg;
@@ -2398,9 +2608,26 @@ public:
         m_argNeedsConversion[0] = std::string(m_argTypes[0]) == "std::string" ? 0 : -1;
     }
     virtual bool isObjectActive() const { return getActiveTemplate(CID_RotationalBundleTemplate) != 0; }
+    virtual void* executeObjectMethod()
+    {
+        if (m_argCount == 0)
+        {
+            m_hasReturnValue = true;
+            m_returnValue = reinterpret_cast<RotationalBundleTemplate*>(getActiveTemplate(CID_RotationalBundleTemplate))->getRememberExcessInput();
+            return &m_returnValue;
+        }
+        if (m_argCount == 1)
+        {
+            const bool argument = *reinterpret_cast<const bool*>(m_args[0]);
+            m_hasReturnValue = false;
+            reinterpret_cast<RotationalBundleTemplate*>(getActiveTemplate(CID_RotationalBundleTemplate))->setRememberExcessInput(argument);
+            return 0;
+        }
+        return 0;
+    }
 
     virtual std::string getReturnValueAsString() const
-    /* RECON: different 33:10718 */ {
+    {
         if (m_hasReturnValue)
         {
             std::ostringstream out;
@@ -2410,7 +2637,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    /* RECON: different 33:20984 */ {
+    {
         if (index == 1)
         {
             static bool arg;
@@ -2453,9 +2680,26 @@ public:
         m_argNeedsConversion[0] = std::string(m_argTypes[0]) == "std::string" ? 0 : -1;
     }
     virtual bool isObjectActive() const { return getActiveTemplate(CID_RotationalBundleTemplate) != 0; }
+    virtual void* executeObjectMethod()
+    {
+        if (m_argCount == 0)
+        {
+            m_hasReturnValue = true;
+            m_returnValue = reinterpret_cast<RotationalBundleTemplate*>(getActiveTemplate(CID_RotationalBundleTemplate))->getLesserYawAtSpeed();
+            return &m_returnValue;
+        }
+        if (m_argCount == 1)
+        {
+            const float argument = *reinterpret_cast<const float*>(m_args[0]);
+            m_hasReturnValue = false;
+            reinterpret_cast<RotationalBundleTemplate*>(getActiveTemplate(CID_RotationalBundleTemplate))->setLesserYawAtSpeed(argument);
+            return 0;
+        }
+        return 0;
+    }
 
     virtual std::string getReturnValueAsString() const
-    /* RECON: different 33:22509 */ {
+    {
         if (m_hasReturnValue)
         {
             std::ostringstream out;
@@ -2465,7 +2709,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    /* RECON: different 33:47929 */ {
+    {
         if (index == 1)
         {
             static float arg;
@@ -2527,7 +2771,7 @@ public:
     }
 
     virtual std::string getReturnValueAsString() const
-    /* RECON: different 33:44966 */ {
+    {
         if (m_hasReturnValue)
         {
             std::ostringstream out;
@@ -2537,7 +2781,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    /* RECON: different 33:48429 */ {
+    {
         if (index == 1)
         {
             static bool arg;
@@ -2599,7 +2843,7 @@ public:
     }
 
     virtual std::string getReturnValueAsString() const
-    /* RECON: different 33:55595 */ {
+    {
         if (m_hasReturnValue)
         {
             std::ostringstream out;
@@ -2609,7 +2853,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    /* RECON: different 33:10734 */ {
+    {
         if (index == 1)
         {
             static bool arg;
@@ -2671,7 +2915,7 @@ public:
     }
 
     virtual std::string getReturnValueAsString() const
-    /* RECON: different 33:57751 */ {
+    {
         if (m_hasReturnValue)
         {
             std::ostringstream out;
@@ -2681,7 +2925,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    /* RECON: different 33:65360 */ {
+    {
         if (index == 1)
         {
             static bool arg;
@@ -2743,7 +2987,7 @@ public:
     }
 
     virtual std::string getReturnValueAsString() const
-    /* RECON: different 33:30965 */ {
+    {
         if (m_hasReturnValue)
         {
             std::ostringstream out;
@@ -2753,7 +2997,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    /* RECON: different 33:61775 */ {
+    {
         if (index == 1)
         {
             static bool arg;
@@ -2897,7 +3141,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    /* RECON: different 33:32383 */ {
+    {
         if (index == 1)
         {
             static bool arg;
@@ -3104,7 +3348,7 @@ public:
     }
 
     virtual std::string getReturnValueAsString() const
-    /* RECON: different 33:53197 */ {
+    {
         if (m_hasReturnValue)
         {
             std::ostringstream out;
@@ -3114,7 +3358,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    /* RECON: different 33:32225 */ {
+    {
         if (index == 1)
         {
             static bool arg;
@@ -3176,7 +3420,7 @@ public:
     }
 
     virtual std::string getReturnValueAsString() const
-    /* RECON: different 33:32253 */ {
+    {
         if (m_hasReturnValue)
         {
             std::ostringstream out;
@@ -3186,7 +3430,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    /* RECON: different 33:65971 */ {
+    {
         if (index == 1)
         {
             static bool arg;
@@ -3248,7 +3492,7 @@ public:
     }
 
     virtual std::string getReturnValueAsString() const
-    /* RECON: different 33:10684 */ {
+    {
         if (m_hasReturnValue)
         {
             std::ostringstream out;
@@ -3258,7 +3502,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    /* RECON: different 33:67249 */ {
+    {
         if (index == 1)
         {
             static bool arg;
@@ -3320,7 +3564,7 @@ public:
     }
 
     virtual std::string getReturnValueAsString() const
-    /* RECON: different 33:54584 */ {
+    {
         if (m_hasReturnValue)
         {
             std::ostringstream out;
@@ -3330,7 +3574,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    /* RECON: different 33:53412 */ {
+    {
         if (index == 1)
         {
             static bool arg;
@@ -3392,7 +3636,7 @@ public:
     }
 
     virtual std::string getReturnValueAsString() const
-    /* RECON: different 33:14328 */ {
+    {
         if (m_hasReturnValue)
         {
             std::ostringstream out;
@@ -3402,7 +3646,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    /* RECON: different 33:61616 */ {
+    {
         if (index == 1)
         {
             static bool arg;
@@ -3464,7 +3708,7 @@ public:
     }
 
     virtual std::string getReturnValueAsString() const
-    /* RECON: different 33:50006 */ {
+    {
         if (m_hasReturnValue)
         {
             std::ostringstream out;
@@ -3474,7 +3718,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    /* RECON: different 33:51800 */ {
+    {
         if (index == 1)
         {
             static bool arg;
@@ -3536,7 +3780,7 @@ public:
     }
 
     virtual std::string getReturnValueAsString() const
-    /* RECON: different 33:48952 */ {
+    {
         if (m_hasReturnValue)
         {
             std::ostringstream out;
@@ -3546,7 +3790,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    /* RECON: different 33:12524 */ {
+    {
         if (index == 1)
         {
             static bool arg;
@@ -3608,7 +3852,7 @@ public:
     }
 
     virtual std::string getReturnValueAsString() const
-    /* RECON: different 33:56678 */ {
+    {
         if (m_hasReturnValue)
         {
             std::ostringstream out;
@@ -3618,7 +3862,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    /* RECON: different 33:56154 */ {
+    {
         if (index == 1)
         {
             static bool arg;
@@ -3690,7 +3934,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    /* RECON: different 33:64908 */ {
+    {
         if (index == 1)
         {
             static float arg;
@@ -3752,7 +3996,7 @@ public:
     }
 
     virtual std::string getReturnValueAsString() const
-    /* RECON: different 33:54297 */ {
+    {
         if (m_hasReturnValue)
         {
             std::ostringstream out;
@@ -3762,7 +4006,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    /* RECON: different 33:20985 */ {
+    {
         if (index == 1)
         {
             static float arg;
@@ -3824,7 +4068,7 @@ public:
     }
 
     virtual std::string getReturnValueAsString() const
-    /* RECON: different 33:10914 */ {
+    {
         if (m_hasReturnValue)
         {
             std::ostringstream out;
@@ -3834,7 +4078,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    /* RECON: different 33:47930 */ {
+    {
         if (index == 1)
         {
             static float arg;
@@ -3906,7 +4150,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    /* RECON: different 33:65361 */ {
+    {
         if (index == 1)
         {
             static float arg;
@@ -3968,7 +4212,7 @@ public:
     }
 
     virtual std::string getReturnValueAsString() const
-    /* RECON: different 33:12892 */ {
+    {
         if (m_hasReturnValue)
         {
             std::ostringstream out;
@@ -3978,7 +4222,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    /* RECON: different 33:61776 */ {
+    {
         if (index == 1)
         {
             static float arg;
@@ -4023,7 +4267,7 @@ public:
     virtual bool isObjectActive() const { return getActiveTemplate(CID_CameraTemplate) != 0; }
 
     virtual std::string getReturnValueAsString() const
-    /* RECON: different 33:64310 */ {
+    {
         if (m_hasReturnValue)
         {
             std::ostringstream out;
@@ -4033,7 +4277,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    /* RECON: different 33:64200 */ {
+    {
         if (index == 1)
         {
             static float arg;
@@ -4078,7 +4322,7 @@ public:
     virtual bool isObjectActive() const { return getActiveTemplate(CID_CameraTemplate) != 0; }
 
     virtual std::string getReturnValueAsString() const
-    /* RECON: different 33:46255 */ {
+    {
         if (m_hasReturnValue)
         {
             std::ostringstream out;
@@ -4088,7 +4332,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    /* RECON: different 33:13761 */ {
+    {
         if (index == 1)
         {
             static float arg;
@@ -4133,7 +4377,7 @@ public:
     virtual bool isObjectActive() const { return getActiveTemplate(CID_CameraTemplate) != 0; }
 
     virtual std::string getReturnValueAsString() const
-    /* RECON: different 33:66306 */ {
+    {
         if (m_hasReturnValue)
         {
             std::ostringstream out;
@@ -4143,7 +4387,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    /* RECON: different 33:56257 */ {
+    {
         if (index == 1)
         {
             static float arg;
@@ -4188,7 +4432,7 @@ public:
     virtual bool isObjectActive() const { return getActiveTemplate(CID_CameraTemplate) != 0; }
 
     virtual std::string getReturnValueAsString() const
-    /* RECON: different 33:27790 */ {
+    {
         if (m_hasReturnValue)
         {
             std::ostringstream out;
@@ -4198,7 +4442,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    /* RECON: different 33:56497 */ {
+    {
         if (index == 1)
         {
             static float arg;
@@ -4260,7 +4504,7 @@ public:
     }
 
     virtual std::string getReturnValueAsString() const
-    /* RECON: different 33:18019 */ {
+    {
         if (m_hasReturnValue)
         {
             std::ostringstream out;
@@ -4270,7 +4514,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    /* RECON: different 33:41739 */ {
+    {
         if (index == 1)
         {
             static float arg;
@@ -4332,7 +4576,7 @@ public:
     }
 
     virtual std::string getReturnValueAsString() const
-    /* RECON: different 33:23707 */ {
+    {
         if (m_hasReturnValue)
         {
             std::ostringstream out;
@@ -4342,7 +4586,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    /* RECON: different 33:50872 */ {
+    {
         if (index == 1)
         {
             static float arg;
@@ -4404,7 +4648,7 @@ public:
     }
 
     virtual std::string getReturnValueAsString() const
-    /* RECON: different 33:64089 */ {
+    {
         if (m_hasReturnValue)
         {
             std::ostringstream out;
@@ -4414,7 +4658,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    /* RECON: different 33:63382 */ {
+    {
         if (index == 1)
         {
             static float arg;
@@ -4476,7 +4720,7 @@ public:
     }
 
     virtual std::string getReturnValueAsString() const
-    /* RECON: different 33:43941 */ {
+    {
         if (m_hasReturnValue)
         {
             std::ostringstream out;
@@ -4486,7 +4730,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    /* RECON: different 33:34489 */ {
+    {
         if (index == 1)
         {
             static float arg;
@@ -4548,7 +4792,7 @@ public:
     }
 
     virtual std::string getReturnValueAsString() const
-    /* RECON: different 33:26127 */ {
+    {
         if (m_hasReturnValue)
         {
             std::ostringstream out;
@@ -4558,7 +4802,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    /* RECON: different 33:17864 */ {
+    {
         if (index == 1)
         {
             static float arg;
@@ -4620,7 +4864,7 @@ public:
     }
 
     virtual std::string getReturnValueAsString() const
-    /* RECON: different 33:12967 */ {
+    {
         if (m_hasReturnValue)
         {
             std::ostringstream out;
@@ -4630,7 +4874,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    /* RECON: different 33:35953 */ {
+    {
         if (index == 1)
         {
             static float arg;
@@ -4692,7 +4936,7 @@ public:
     }
 
     virtual std::string getReturnValueAsString() const
-    /* RECON: different 33:40740 */ {
+    {
         if (m_hasReturnValue)
         {
             std::ostringstream out;
@@ -4702,7 +4946,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    /* RECON: different 33:55922 */ {
+    {
         if (index == 1)
         {
             static float arg;
@@ -4764,7 +5008,7 @@ public:
     }
 
     virtual std::string getReturnValueAsString() const
-    /* RECON: different 33:24114 */ {
+    {
         if (m_hasReturnValue)
         {
             std::ostringstream out;
@@ -4774,7 +5018,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    /* RECON: different 33:22899 */ {
+    {
         if (index == 1)
         {
             static float arg;
@@ -4836,7 +5080,7 @@ public:
     }
 
     virtual std::string getReturnValueAsString() const
-    /* RECON: different 33:45241 */ {
+    {
         if (m_hasReturnValue)
         {
             std::ostringstream out;
@@ -4846,7 +5090,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    /* RECON: different 33:61793 */ {
+    {
         if (index == 1)
         {
             static float arg;
@@ -4908,7 +5152,7 @@ public:
     }
 
     virtual std::string getReturnValueAsString() const
-    /* RECON: different 33:30862 */ {
+    {
         if (m_hasReturnValue)
         {
             std::ostringstream out;
@@ -4918,7 +5162,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    /* RECON: different 33:63736 */ {
+    {
         if (index == 1)
         {
             static float arg;
@@ -4980,7 +5224,7 @@ public:
     }
 
     virtual std::string getReturnValueAsString() const
-    /* RECON: different 33:59450 */ {
+    {
         if (m_hasReturnValue)
         {
             std::ostringstream out;
@@ -4990,7 +5234,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    /* RECON: different 33:53297 */ {
+    {
         if (index == 1)
         {
             static float arg;
@@ -5052,7 +5296,7 @@ public:
     }
 
     virtual std::string getReturnValueAsString() const
-    /* RECON: different 33:13069 */ {
+    {
         if (m_hasReturnValue)
         {
             std::ostringstream out;
@@ -5062,7 +5306,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    /* RECON: different 33:16778 */ {
+    {
         if (index == 1)
         {
             static bool arg;
@@ -5124,7 +5368,7 @@ public:
     }
 
     virtual std::string getReturnValueAsString() const
-    /* RECON: different 33:15485 */ {
+    {
         if (m_hasReturnValue)
         {
             std::ostringstream out;
@@ -5134,7 +5378,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    /* RECON: different 33:66945 */ {
+    {
         if (index == 1)
         {
             static bool arg;
@@ -5206,7 +5450,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    /* RECON: different 33:14876 */ {
+    {
         if (index == 1)
         {
             static float arg;
@@ -5268,7 +5512,7 @@ public:
     }
 
     virtual std::string getReturnValueAsString() const
-    /* RECON: different 33:19120 */ {
+    {
         if (m_hasReturnValue)
         {
             std::ostringstream out;
@@ -5278,7 +5522,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    /* RECON: different 33:57726 */ {
+    {
         if (index == 1)
         {
             static float arg;
@@ -5467,7 +5711,7 @@ public:
     virtual bool isObjectActive() const { return getActiveTemplate(CID_FreeCameraTemplate) != 0; }
 
     virtual std::string getReturnValueAsString() const
-    /* RECON: different 33:35159 */ {
+    {
         if (m_hasReturnValue)
         {
             std::ostringstream out;
@@ -5477,7 +5721,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    /* RECON: different 33:12747 */ {
+    {
         if (index == 1)
         {
             static float arg;
@@ -5522,7 +5766,7 @@ public:
     virtual bool isObjectActive() const { return getActiveTemplate(CID_FreeCameraTemplate) != 0; }
 
     virtual std::string getReturnValueAsString() const
-    /* RECON: different 33:60355 */ {
+    {
         if (m_hasReturnValue)
         {
             std::ostringstream out;
@@ -5532,7 +5776,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    /* RECON: different 33:63423 */ {
+    {
         if (index == 1)
         {
             static float arg;
@@ -5577,7 +5821,7 @@ public:
     virtual bool isObjectActive() const { return getActiveTemplate(CID_OverheadCameraTemplate) != 0; }
 
     virtual std::string getReturnValueAsString() const
-    /* RECON: different 33:62458 */ {
+    {
         if (m_hasReturnValue)
         {
             std::ostringstream out;
@@ -5587,7 +5831,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    /* RECON: different 33:33046 */ {
+    {
         if (index == 1)
         {
             static float arg;
@@ -5649,7 +5893,7 @@ public:
     }
 
     virtual std::string getReturnValueAsString() const
-    /* RECON: different 33:60919 */ {
+    {
         if (m_hasReturnValue)
         {
             std::ostringstream out;
@@ -5659,7 +5903,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    /* RECON: different 33:31921 */ {
+    {
         if (index == 1)
         {
             static float arg;
@@ -5721,7 +5965,7 @@ public:
     }
 
     virtual std::string getReturnValueAsString() const
-    /* RECON: different 33:23905 */ {
+    {
         if (m_hasReturnValue)
         {
             std::ostringstream out;
@@ -5731,7 +5975,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    /* RECON: different 33:49495 */ {
+    {
         if (index == 1)
         {
             static float arg;
@@ -5776,7 +6020,7 @@ public:
     virtual bool isObjectActive() const { return getActiveTemplate(CID_EntryPointTemplate) != 0; }
 
     virtual std::string getReturnValueAsString() const
-    /* RECON: different 33:67385 */ {
+    {
         if (m_hasReturnValue)
         {
             std::ostringstream out;
@@ -5786,7 +6030,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    /* RECON: different 33:18240 */ {
+    {
         if (index == 1)
         {
             static float arg;
@@ -5841,7 +6085,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    /* RECON: different 33:24474 */ {
+    {
         if (index == 1)
         {
             static bool arg;
@@ -5885,7 +6129,7 @@ public:
     }
 
     virtual std::string getReturnValueAsString() const
-    /* RECON: different 33:43852 */ {
+    {
         if (m_hasReturnValue)
         {
             std::ostringstream out;
@@ -5895,7 +6139,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    /* RECON: different 33:64593 */ {
+    {
         if (index == 1)
         {
             static float arg;
@@ -5939,7 +6183,7 @@ public:
     }
 
     virtual std::string getReturnValueAsString() const
-    /* RECON: different 33:20226 */ {
+    {
         if (m_hasReturnValue)
         {
             std::ostringstream out;
@@ -5949,7 +6193,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    /* RECON: different 33:47770 */ {
+    {
         if (index == 1)
         {
             static float arg;
@@ -6003,7 +6247,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    /* RECON: different 33:30322 */ {
+    {
         if (index == 1)
         {
             static float arg;
@@ -6047,7 +6291,7 @@ public:
     }
 
     virtual std::string getReturnValueAsString() const
-    /* RECON: different 33:33291 */ {
+    {
         if (m_hasReturnValue)
         {
             std::ostringstream out;
@@ -6057,7 +6301,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    /* RECON: different 33:59036 */ {
+    {
         if (index == 1)
         {
             static float arg;
@@ -6101,7 +6345,7 @@ public:
     }
 
     virtual std::string getReturnValueAsString() const
-    /* RECON: different 33:36790 */ {
+    {
         if (m_hasReturnValue)
         {
             std::ostringstream out;
@@ -6111,7 +6355,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    /* RECON: different 33:62553 */ {
+    {
         if (index == 1)
         {
             static float arg;
@@ -6155,6 +6399,23 @@ public:
         m_argNeedsConversion[0] = std::string(m_argTypes[0]) == "std::string" ? 0 : -1;
     }
     virtual bool isObjectActive() const { return getActiveTemplate(CID_LightSourceTemplate) != 0; }
+    virtual void* executeObjectMethod()
+    {
+        if (m_argCount == 0)
+        {
+            m_hasReturnValue = true;
+            m_returnValue = reinterpret_cast<LightSourceTemplate*>(getActiveTemplate(CID_LightSourceTemplate))->getAffectingType();
+            return &m_returnValue;
+        }
+        if (m_argCount == 1)
+        {
+            const int argument = *reinterpret_cast<const int*>(m_args[0]);
+            m_hasReturnValue = false;
+            reinterpret_cast<LightSourceTemplate*>(getActiveTemplate(CID_LightSourceTemplate))->setAffectingType(argument);
+            return 0;
+        }
+        return 0;
+    }
 
     virtual std::string getReturnValueAsString() const
     /* RECON: different 33:26060 */ {
@@ -6210,6 +6471,23 @@ public:
         m_argNeedsConversion[0] = std::string(m_argTypes[0]) == "std::string" ? 0 : -1;
     }
     virtual bool isObjectActive() const { return getActiveTemplate(CID_LightSourceTemplate) != 0; }
+    virtual void* executeObjectMethod()
+    {
+        if (m_argCount == 0)
+        {
+            m_hasReturnValue = true;
+            m_returnValue = reinterpret_cast<LightSourceTemplate*>(getActiveTemplate(CID_LightSourceTemplate))->getIsDynamic();
+            return &m_returnValue;
+        }
+        if (m_argCount == 1)
+        {
+            const bool argument = *reinterpret_cast<const bool*>(m_args[0]);
+            m_hasReturnValue = false;
+            reinterpret_cast<LightSourceTemplate*>(getActiveTemplate(CID_LightSourceTemplate))->setIsDynamic(argument);
+            return 0;
+        }
+        return 0;
+    }
 
     virtual std::string getReturnValueAsString() const
     /* RECON: different 33:40114 */ {
@@ -6222,7 +6500,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    /* RECON: different 33:39193 */ {
+    {
         if (index == 1)
         {
             static bool arg;
@@ -6265,9 +6543,26 @@ public:
         m_argNeedsConversion[0] = std::string(m_argTypes[0]) == "std::string" ? 0 : -1;
     }
     virtual bool isObjectActive() const { return getActiveTemplate(CID_LightSourceTemplate) != 0; }
+    virtual void* executeObjectMethod()
+    {
+        if (m_argCount == 0)
+        {
+            m_hasReturnValue = true;
+            m_returnValue = reinterpret_cast<LightSourceTemplate*>(getActiveTemplate(CID_LightSourceTemplate))->getCastsStaticShadow();
+            return &m_returnValue;
+        }
+        if (m_argCount == 1)
+        {
+            const bool argument = *reinterpret_cast<const bool*>(m_args[0]);
+            m_hasReturnValue = false;
+            reinterpret_cast<LightSourceTemplate*>(getActiveTemplate(CID_LightSourceTemplate))->setCastsStaticShadow(argument);
+            return 0;
+        }
+        return 0;
+    }
 
     virtual std::string getReturnValueAsString() const
-    /* RECON: different 33:44508 */ {
+    {
         if (m_hasReturnValue)
         {
             std::ostringstream out;
@@ -6277,7 +6572,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    /* RECON: different 33:43030 */ {
+    {
         if (index == 1)
         {
             static bool arg;
@@ -6320,9 +6615,26 @@ public:
         m_argNeedsConversion[0] = std::string(m_argTypes[0]) == "std::string" ? 0 : -1;
     }
     virtual bool isObjectActive() const { return getActiveTemplate(CID_LightSourceTemplate) != 0; }
+    virtual void* executeObjectMethod()
+    {
+        if (m_argCount == 0)
+        {
+            m_hasReturnValue = true;
+            m_returnValue = reinterpret_cast<LightSourceTemplate*>(getActiveTemplate(CID_LightSourceTemplate))->getCastsDynamicShadow();
+            return &m_returnValue;
+        }
+        if (m_argCount == 1)
+        {
+            const bool argument = *reinterpret_cast<const bool*>(m_args[0]);
+            m_hasReturnValue = false;
+            reinterpret_cast<LightSourceTemplate*>(getActiveTemplate(CID_LightSourceTemplate))->setCastsDynamicShadow(argument);
+            return 0;
+        }
+        return 0;
+    }
 
     virtual std::string getReturnValueAsString() const
-    /* RECON: different 33:59845 */ {
+    {
         if (m_hasReturnValue)
         {
             std::ostringstream out;
@@ -6332,7 +6644,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    /* RECON: different 33:34616 */ {
+    {
         if (index == 1)
         {
             static bool arg;
@@ -6375,9 +6687,26 @@ public:
         m_argNeedsConversion[0] = std::string(m_argTypes[0]) == "std::string" ? 0 : -1;
     }
     virtual bool isObjectActive() const { return getActiveTemplate(CID_LightSourceTemplate) != 0; }
+    virtual void* executeObjectMethod()
+    {
+        if (m_argCount == 0)
+        {
+            m_hasReturnValue = true;
+            m_returnValue = reinterpret_cast<LightSourceTemplate*>(getActiveTemplate(CID_LightSourceTemplate))->getSelfLights();
+            return &m_returnValue;
+        }
+        if (m_argCount == 1)
+        {
+            const bool argument = *reinterpret_cast<const bool*>(m_args[0]);
+            m_hasReturnValue = false;
+            reinterpret_cast<LightSourceTemplate*>(getActiveTemplate(CID_LightSourceTemplate))->setSelfLights(argument);
+            return 0;
+        }
+        return 0;
+    }
 
     virtual std::string getReturnValueAsString() const
-    /* RECON: different 33:13447 */ {
+    {
         if (m_hasReturnValue)
         {
             std::ostringstream out;
@@ -6387,7 +6716,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    /* RECON: different 33:10925 */ {
+    {
         if (index == 1)
         {
             static bool arg;
@@ -6430,9 +6759,26 @@ public:
         m_argNeedsConversion[0] = std::string(m_argTypes[0]) == "std::string" ? 0 : -1;
     }
     virtual bool isObjectActive() const { return getActiveTemplate(CID_LightSourceTemplate) != 0; }
+    virtual void* executeObjectMethod()
+    {
+        if (m_argCount == 0)
+        {
+            m_hasReturnValue = true;
+            m_returnValue = reinterpret_cast<LightSourceTemplate*>(getActiveTemplate(CID_LightSourceTemplate))->getSelfShadows();
+            return &m_returnValue;
+        }
+        if (m_argCount == 1)
+        {
+            const bool argument = *reinterpret_cast<const bool*>(m_args[0]);
+            m_hasReturnValue = false;
+            reinterpret_cast<LightSourceTemplate*>(getActiveTemplate(CID_LightSourceTemplate))->setSelfShadows(argument);
+            return 0;
+        }
+        return 0;
+    }
 
     virtual std::string getReturnValueAsString() const
-    /* RECON: different 33:56158 */ {
+    {
         if (m_hasReturnValue)
         {
             std::ostringstream out;
@@ -6442,7 +6788,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    /* RECON: different 33:17711 */ {
+    {
         if (index == 1)
         {
             static bool arg;
@@ -6485,9 +6831,26 @@ public:
         m_argNeedsConversion[0] = std::string(m_argTypes[0]) == "std::string" ? 0 : -1;
     }
     virtual bool isObjectActive() const { return getActiveTemplate(CID_LightSourceTemplate) != 0; }
+    virtual void* executeObjectMethod()
+    {
+        if (m_argCount == 0)
+        {
+            m_hasReturnValue = true;
+            m_returnValue = reinterpret_cast<LightSourceTemplate*>(getActiveTemplate(CID_LightSourceTemplate))->getSupportsPerVertex();
+            return &m_returnValue;
+        }
+        if (m_argCount == 1)
+        {
+            const bool argument = *reinterpret_cast<const bool*>(m_args[0]);
+            m_hasReturnValue = false;
+            reinterpret_cast<LightSourceTemplate*>(getActiveTemplate(CID_LightSourceTemplate))->setSupportsPerVertex(argument);
+            return 0;
+        }
+        return 0;
+    }
 
     virtual std::string getReturnValueAsString() const
-    /* RECON: different 33:35277 */ {
+    {
         if (m_hasReturnValue)
         {
             std::ostringstream out;
@@ -6497,7 +6860,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    /* RECON: different 33:64369 */ {
+    {
         if (index == 1)
         {
             static bool arg;
@@ -6540,9 +6903,26 @@ public:
         m_argNeedsConversion[0] = std::string(m_argTypes[0]) == "std::string" ? 0 : -1;
     }
     virtual bool isObjectActive() const { return getActiveTemplate(CID_LightSourceTemplate) != 0; }
+    virtual void* executeObjectMethod()
+    {
+        if (m_argCount == 0)
+        {
+            m_hasReturnValue = true;
+            m_returnValue = reinterpret_cast<LightSourceTemplate*>(getActiveTemplate(CID_LightSourceTemplate))->getSupportsPerPixel();
+            return &m_returnValue;
+        }
+        if (m_argCount == 1)
+        {
+            const bool argument = *reinterpret_cast<const bool*>(m_args[0]);
+            m_hasReturnValue = false;
+            reinterpret_cast<LightSourceTemplate*>(getActiveTemplate(CID_LightSourceTemplate))->setSupportsPerPixel(argument);
+            return 0;
+        }
+        return 0;
+    }
 
     virtual std::string getReturnValueAsString() const
-    /* RECON: different 33:19912 */ {
+    {
         if (m_hasReturnValue)
         {
             std::ostringstream out;
@@ -6552,7 +6932,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    /* RECON: different 33:29926 */ {
+    {
         if (index == 1)
         {
             static bool arg;
@@ -6595,9 +6975,26 @@ public:
         m_argNeedsConversion[0] = std::string(m_argTypes[0]) == "std::string" ? 0 : -1;
     }
     virtual bool isObjectActive() const { return getActiveTemplate(CID_LightSourceTemplate) != 0; }
+    virtual void* executeObjectMethod()
+    {
+        if (m_argCount == 0)
+        {
+            m_hasReturnValue = true;
+            m_returnValue = reinterpret_cast<LightSourceTemplate*>(getActiveTemplate(CID_LightSourceTemplate))->getSupportsGlow();
+            return &m_returnValue;
+        }
+        if (m_argCount == 1)
+        {
+            const bool argument = *reinterpret_cast<const bool*>(m_args[0]);
+            m_hasReturnValue = false;
+            reinterpret_cast<LightSourceTemplate*>(getActiveTemplate(CID_LightSourceTemplate))->setSupportsGlow(argument);
+            return 0;
+        }
+        return 0;
+    }
 
     virtual std::string getReturnValueAsString() const
-    /* RECON: different 33:46693 */ {
+    {
         if (m_hasReturnValue)
         {
             std::ostringstream out;
@@ -6607,7 +7004,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    /* RECON: different 33:33620 */ {
+    {
         if (index == 1)
         {
             static bool arg;
@@ -6650,9 +7047,26 @@ public:
         m_argNeedsConversion[0] = std::string(m_argTypes[0]) == "std::string" ? 0 : -1;
     }
     virtual bool isObjectActive() const { return getActiveTemplate(CID_LightSourceTemplate) != 0; }
+    virtual void* executeObjectMethod()
+    {
+        if (m_argCount == 0)
+        {
+            m_hasReturnValue = true;
+            m_returnValue = reinterpret_cast<LightSourceTemplate*>(getActiveTemplate(CID_LightSourceTemplate))->getSupportsEmitter();
+            return &m_returnValue;
+        }
+        if (m_argCount == 1)
+        {
+            const bool argument = *reinterpret_cast<const bool*>(m_args[0]);
+            m_hasReturnValue = false;
+            reinterpret_cast<LightSourceTemplate*>(getActiveTemplate(CID_LightSourceTemplate))->setSupportsEmitter(argument);
+            return 0;
+        }
+        return 0;
+    }
 
     virtual std::string getReturnValueAsString() const
-    /* RECON: different 33:59573 */ {
+    {
         if (m_hasReturnValue)
         {
             std::ostringstream out;
@@ -6662,7 +7076,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    /* RECON: different 33:30453 */ {
+    {
         if (index == 1)
         {
             static bool arg;
@@ -6705,9 +7119,26 @@ public:
         m_argNeedsConversion[0] = std::string(m_argTypes[0]) == "std::string" ? 0 : -1;
     }
     virtual bool isObjectActive() const { return getActiveTemplate(CID_LightSourceTemplate) != 0; }
+    virtual void* executeObjectMethod()
+    {
+        if (m_argCount == 0)
+        {
+            m_hasReturnValue = true;
+            m_returnValue = reinterpret_cast<LightSourceTemplate*>(getActiveTemplate(CID_LightSourceTemplate))->getAffectLightmappedObjects();
+            return &m_returnValue;
+        }
+        if (m_argCount == 1)
+        {
+            const bool argument = *reinterpret_cast<const bool*>(m_args[0]);
+            m_hasReturnValue = false;
+            reinterpret_cast<LightSourceTemplate*>(getActiveTemplate(CID_LightSourceTemplate))->setAffectLightmappedObjects(argument);
+            return 0;
+        }
+        return 0;
+    }
 
     virtual std::string getReturnValueAsString() const
-    /* RECON: different 33:43184 */ {
+    {
         if (m_hasReturnValue)
         {
             std::ostringstream out;
@@ -6717,7 +7148,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    /* RECON: different 33:29648 */ {
+    {
         if (index == 1)
         {
             static bool arg;
@@ -6760,9 +7191,26 @@ public:
         m_argNeedsConversion[0] = std::string(m_argTypes[0]) == "std::string" ? 0 : -1;
     }
     virtual bool isObjectActive() const { return getActiveTemplate(CID_LightSourceTemplate) != 0; }
+    virtual void* executeObjectMethod()
+    {
+        if (m_argCount == 0)
+        {
+            m_hasReturnValue = true;
+            m_returnValue = reinterpret_cast<LightSourceTemplate*>(getActiveTemplate(CID_LightSourceTemplate))->getAttenuationRange1();
+            return &m_returnValue;
+        }
+        if (m_argCount == 1)
+        {
+            const float argument = *reinterpret_cast<const float*>(m_args[0]);
+            m_hasReturnValue = false;
+            reinterpret_cast<LightSourceTemplate*>(getActiveTemplate(CID_LightSourceTemplate))->setAttenuationRange1(argument);
+            return 0;
+        }
+        return 0;
+    }
 
     virtual std::string getReturnValueAsString() const
-    /* RECON: different 33:16420 */ {
+    {
         if (m_hasReturnValue)
         {
             std::ostringstream out;
@@ -6772,7 +7220,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    /* RECON: different 33:22181 */ {
+    {
         if (index == 1)
         {
             static float arg;
@@ -6815,9 +7263,26 @@ public:
         m_argNeedsConversion[0] = std::string(m_argTypes[0]) == "std::string" ? 0 : -1;
     }
     virtual bool isObjectActive() const { return getActiveTemplate(CID_LightSourceTemplate) != 0; }
+    virtual void* executeObjectMethod()
+    {
+        if (m_argCount == 0)
+        {
+            m_hasReturnValue = true;
+            m_returnValue = reinterpret_cast<LightSourceTemplate*>(getActiveTemplate(CID_LightSourceTemplate))->getAttenuationRange2();
+            return &m_returnValue;
+        }
+        if (m_argCount == 1)
+        {
+            const float argument = *reinterpret_cast<const float*>(m_args[0]);
+            m_hasReturnValue = false;
+            reinterpret_cast<LightSourceTemplate*>(getActiveTemplate(CID_LightSourceTemplate))->setAttenuationRange2(argument);
+            return 0;
+        }
+        return 0;
+    }
 
     virtual std::string getReturnValueAsString() const
-    /* RECON: different 33:45075 */ {
+    {
         if (m_hasReturnValue)
         {
             std::ostringstream out;
@@ -6827,7 +7292,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    /* RECON: different 33:24744 */ {
+    {
         if (index == 1)
         {
             static float arg;
@@ -6870,6 +7335,23 @@ public:
         m_argNeedsConversion[0] = std::string(m_argTypes[0]) == "std::string" ? 0 : -1;
     }
     virtual bool isObjectActive() const { return getActiveTemplate(CID_LightSourceTemplate) != 0; }
+    virtual void* executeObjectMethod()
+    {
+        if (m_argCount == 0)
+        {
+            m_hasReturnValue = true;
+            m_returnValue = reinterpret_cast<LightSourceTemplate*>(getActiveTemplate(CID_LightSourceTemplate))->getHDRIntensity();
+            return &m_returnValue;
+        }
+        if (m_argCount == 1)
+        {
+            const float argument = *reinterpret_cast<const float*>(m_args[0]);
+            m_hasReturnValue = false;
+            reinterpret_cast<LightSourceTemplate*>(getActiveTemplate(CID_LightSourceTemplate))->setHDRIntensity(argument);
+            return 0;
+        }
+        return 0;
+    }
 
     virtual std::string getReturnValueAsString() const
     /* RECON: different 33:57037 */ {
@@ -6882,7 +7364,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    /* RECON: different 33:47939 */ {
+    {
         if (index == 1)
         {
             static float arg;
@@ -6925,9 +7407,26 @@ public:
         m_argNeedsConversion[0] = std::string(m_argTypes[0]) == "std::string" ? 0 : -1;
     }
     virtual bool isObjectActive() const { return getActiveTemplate(CID_LightSourceTemplate) != 0; }
+    virtual void* executeObjectMethod()
+    {
+        if (m_argCount == 0)
+        {
+            m_hasReturnValue = true;
+            m_returnValue = reinterpret_cast<LightSourceTemplate*>(getActiveTemplate(CID_LightSourceTemplate))->getConeAngle1();
+            return &m_returnValue;
+        }
+        if (m_argCount == 1)
+        {
+            const float argument = *reinterpret_cast<const float*>(m_args[0]);
+            m_hasReturnValue = false;
+            reinterpret_cast<LightSourceTemplate*>(getActiveTemplate(CID_LightSourceTemplate))->setConeAngle1(argument);
+            return 0;
+        }
+        return 0;
+    }
 
     virtual std::string getReturnValueAsString() const
-    /* RECON: different 33:66171 */ {
+    {
         if (m_hasReturnValue)
         {
             std::ostringstream out;
@@ -6937,7 +7436,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    /* RECON: different 33:11281 */ {
+    {
         if (index == 1)
         {
             static float arg;
@@ -6980,9 +7479,26 @@ public:
         m_argNeedsConversion[0] = std::string(m_argTypes[0]) == "std::string" ? 0 : -1;
     }
     virtual bool isObjectActive() const { return getActiveTemplate(CID_LightSourceTemplate) != 0; }
+    virtual void* executeObjectMethod()
+    {
+        if (m_argCount == 0)
+        {
+            m_hasReturnValue = true;
+            m_returnValue = reinterpret_cast<LightSourceTemplate*>(getActiveTemplate(CID_LightSourceTemplate))->getConeAngle2();
+            return &m_returnValue;
+        }
+        if (m_argCount == 1)
+        {
+            const float argument = *reinterpret_cast<const float*>(m_args[0]);
+            m_hasReturnValue = false;
+            reinterpret_cast<LightSourceTemplate*>(getActiveTemplate(CID_LightSourceTemplate))->setConeAngle2(argument);
+            return 0;
+        }
+        return 0;
+    }
 
     virtual std::string getReturnValueAsString() const
-    /* RECON: different 33:20071 */ {
+    {
         if (m_hasReturnValue)
         {
             std::ostringstream out;
@@ -6992,7 +7508,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    /* RECON: different 33:44802 */ {
+    {
         if (index == 1)
         {
             static float arg;
@@ -7035,6 +7551,23 @@ public:
         m_argNeedsConversion[0] = std::string(m_argTypes[0]) == "std::string" ? 0 : -1;
     }
     virtual bool isObjectActive() const { return getActiveTemplate(CID_LightSourceTemplate) != 0; }
+    virtual void* executeObjectMethod()
+    {
+        if (m_argCount == 0)
+        {
+            m_hasReturnValue = true;
+            m_returnValue = reinterpret_cast<LightSourceTemplate*>(getActiveTemplate(CID_LightSourceTemplate))->getProjectorFov();
+            return &m_returnValue;
+        }
+        if (m_argCount == 1)
+        {
+            const float argument = *reinterpret_cast<const float*>(m_args[0]);
+            m_hasReturnValue = false;
+            reinterpret_cast<LightSourceTemplate*>(getActiveTemplate(CID_LightSourceTemplate))->setProjectorFov(argument);
+            return 0;
+        }
+        return 0;
+    }
 
     virtual std::string getReturnValueAsString() const
     /* RECON: different 33:45242 */ {
@@ -7047,7 +7580,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    /* RECON: different 33:16446 */ {
+    {
         if (index == 1)
         {
             static float arg;
@@ -7090,9 +7623,26 @@ public:
         m_argNeedsConversion[0] = std::string(m_argTypes[0]) == "std::string" ? 0 : -1;
     }
     virtual bool isObjectActive() const { return getActiveTemplate(CID_LightSourceTemplate) != 0; }
+    virtual void* executeObjectMethod()
+    {
+        if (m_argCount == 0)
+        {
+            m_hasReturnValue = true;
+            m_returnValue = reinterpret_cast<LightSourceTemplate*>(getActiveTemplate(CID_LightSourceTemplate))->getProjectorAspect();
+            return &m_returnValue;
+        }
+        if (m_argCount == 1)
+        {
+            const float argument = *reinterpret_cast<const float*>(m_args[0]);
+            m_hasReturnValue = false;
+            reinterpret_cast<LightSourceTemplate*>(getActiveTemplate(CID_LightSourceTemplate))->setProjectorAspect(argument);
+            return 0;
+        }
+        return 0;
+    }
 
     virtual std::string getReturnValueAsString() const
-    /* RECON: different 33:63797 */ {
+    {
         if (m_hasReturnValue)
         {
             std::ostringstream out;
@@ -7102,7 +7652,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    /* RECON: different 33:62106 */ {
+    {
         if (index == 1)
         {
             static float arg;
@@ -7145,9 +7695,26 @@ public:
         m_argNeedsConversion[0] = std::string(m_argTypes[0]) == "std::string" ? 0 : -1;
     }
     virtual bool isObjectActive() const { return getActiveTemplate(CID_LightSourceTemplate) != 0; }
+    virtual void* executeObjectMethod()
+    {
+        if (m_argCount == 0)
+        {
+            m_hasReturnValue = true;
+            m_returnValue = reinterpret_cast<LightSourceTemplate*>(getActiveTemplate(CID_LightSourceTemplate))->getProjectorNear();
+            return &m_returnValue;
+        }
+        if (m_argCount == 1)
+        {
+            const float argument = *reinterpret_cast<const float*>(m_args[0]);
+            m_hasReturnValue = false;
+            reinterpret_cast<LightSourceTemplate*>(getActiveTemplate(CID_LightSourceTemplate))->setProjectorNear(argument);
+            return 0;
+        }
+        return 0;
+    }
 
     virtual std::string getReturnValueAsString() const
-    /* RECON: different 33:30863 */ {
+    {
         if (m_hasReturnValue)
         {
             std::ostringstream out;
@@ -7157,7 +7724,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    /* RECON: different 33:30293 */ {
+    {
         if (index == 1)
         {
             static float arg;
@@ -7200,9 +7767,26 @@ public:
         m_argNeedsConversion[0] = std::string(m_argTypes[0]) == "std::string" ? 0 : -1;
     }
     virtual bool isObjectActive() const { return getActiveTemplate(CID_LightSourceTemplate) != 0; }
+    virtual void* executeObjectMethod()
+    {
+        if (m_argCount == 0)
+        {
+            m_hasReturnValue = true;
+            m_returnValue = reinterpret_cast<LightSourceTemplate*>(getActiveTemplate(CID_LightSourceTemplate))->getProjectorFar();
+            return &m_returnValue;
+        }
+        if (m_argCount == 1)
+        {
+            const float argument = *reinterpret_cast<const float*>(m_args[0]);
+            m_hasReturnValue = false;
+            reinterpret_cast<LightSourceTemplate*>(getActiveTemplate(CID_LightSourceTemplate))->setProjectorFar(argument);
+            return 0;
+        }
+        return 0;
+    }
 
     virtual std::string getReturnValueAsString() const
-    /* RECON: different 33:37963 */ {
+    {
         if (m_hasReturnValue)
         {
             std::ostringstream out;
@@ -7212,7 +7796,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    /* RECON: different 33:53000 */ {
+    {
         if (index == 1)
         {
             static float arg;
@@ -7255,9 +7839,26 @@ public:
         m_argNeedsConversion[0] = std::string(m_argTypes[0]) == "std::string" ? 0 : -1;
     }
     virtual bool isObjectActive() const { return getActiveTemplate(CID_LightSourceTemplate) != 0; }
+    virtual void* executeObjectMethod()
+    {
+        if (m_argCount == 0)
+        {
+            m_hasReturnValue = true;
+            m_returnValue = reinterpret_cast<LightSourceTemplate*>(getActiveTemplate(CID_LightSourceTemplate))->getProjectorApplyMask();
+            return &m_returnValue;
+        }
+        if (m_argCount == 1)
+        {
+            const bool argument = *reinterpret_cast<const bool*>(m_args[0]);
+            m_hasReturnValue = false;
+            reinterpret_cast<LightSourceTemplate*>(getActiveTemplate(CID_LightSourceTemplate))->setProjectorApplyMask(argument);
+            return 0;
+        }
+        return 0;
+    }
 
     virtual std::string getReturnValueAsString() const
-    /* RECON: different 33:38426 */ {
+    {
         if (m_hasReturnValue)
         {
             std::ostringstream out;
@@ -7267,7 +7868,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    /* RECON: different 33:36305 */ {
+    {
         if (index == 1)
         {
             static bool arg;
@@ -7310,9 +7911,26 @@ public:
         m_argNeedsConversion[0] = std::string(m_argTypes[0]) == "std::string" ? 0 : -1;
     }
     virtual bool isObjectActive() const { return getActiveTemplate(CID_LightSourceTemplate) != 0; }
+    virtual void* executeObjectMethod()
+    {
+        if (m_argCount == 0)
+        {
+            m_hasReturnValue = true;
+            m_returnValue = reinterpret_cast<LightSourceTemplate*>(getActiveTemplate(CID_LightSourceTemplate))->getEnabled();
+            return &m_returnValue;
+        }
+        if (m_argCount == 1)
+        {
+            const bool argument = *reinterpret_cast<const bool*>(m_args[0]);
+            m_hasReturnValue = false;
+            reinterpret_cast<LightSourceTemplate*>(getActiveTemplate(CID_LightSourceTemplate))->setEnabled(argument);
+            return 0;
+        }
+        return 0;
+    }
 
     virtual std::string getReturnValueAsString() const
-    /* RECON: different 33:30092 */ {
+    {
         if (m_hasReturnValue)
         {
             std::ostringstream out;
@@ -7322,7 +7940,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    /* RECON: different 33:59513 */ {
+    {
         if (index == 1)
         {
             static bool arg;
@@ -7365,9 +7983,26 @@ public:
         m_argNeedsConversion[0] = std::string(m_argTypes[0]) == "std::string" ? 0 : -1;
     }
     virtual bool isObjectActive() const { return getActiveTemplate(CID_LightSourceTemplate) != 0; }
+    virtual void* executeObjectMethod()
+    {
+        if (m_argCount == 0)
+        {
+            m_hasReturnValue = true;
+            m_returnValue = reinterpret_cast<LightSourceTemplate*>(getActiveTemplate(CID_LightSourceTemplate))->getFov();
+            return &m_returnValue;
+        }
+        if (m_argCount == 1)
+        {
+            const float argument = *reinterpret_cast<const float*>(m_args[0]);
+            m_hasReturnValue = false;
+            reinterpret_cast<LightSourceTemplate*>(getActiveTemplate(CID_LightSourceTemplate))->setFov(argument);
+            return 0;
+        }
+        return 0;
+    }
 
     virtual std::string getReturnValueAsString() const
-    /* RECON: different 33:43742 */ {
+    {
         if (m_hasReturnValue)
         {
             std::ostringstream out;
@@ -7377,7 +8012,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    /* RECON: different 33:62005 */ {
+    {
         if (index == 1)
         {
             static float arg;
@@ -7420,9 +8055,26 @@ public:
         m_argNeedsConversion[0] = std::string(m_argTypes[0]) == "std::string" ? 0 : -1;
     }
     virtual bool isObjectActive() const { return getActiveTemplate(CID_LightSourceTemplate) != 0; }
+    virtual void* executeObjectMethod()
+    {
+        if (m_argCount == 0)
+        {
+            m_hasReturnValue = true;
+            m_returnValue = reinterpret_cast<LightSourceTemplate*>(getActiveTemplate(CID_LightSourceTemplate))->getIntensity();
+            return &m_returnValue;
+        }
+        if (m_argCount == 1)
+        {
+            const float argument = *reinterpret_cast<const float*>(m_args[0]);
+            m_hasReturnValue = false;
+            reinterpret_cast<LightSourceTemplate*>(getActiveTemplate(CID_LightSourceTemplate))->setIntensity(argument);
+            return 0;
+        }
+        return 0;
+    }
 
     virtual std::string getReturnValueAsString() const
-    /* RECON: different 33:27286 */ {
+    {
         if (m_hasReturnValue)
         {
             std::ostringstream out;
@@ -7432,7 +8084,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    /* RECON: different 33:65385 */ {
+    {
         if (index == 1)
         {
             static float arg;
@@ -7475,9 +8127,26 @@ public:
         m_argNeedsConversion[0] = std::string(m_argTypes[0]) == "std::string" ? 0 : -1;
     }
     virtual bool isObjectActive() const { return getActiveTemplate(CID_LightSourceTemplate) != 0; }
+    virtual void* executeObjectMethod()
+    {
+        if (m_argCount == 0)
+        {
+            m_hasReturnValue = true;
+            m_returnValue = reinterpret_cast<LightSourceTemplate*>(getActiveTemplate(CID_LightSourceTemplate))->getShadowIntensity();
+            return &m_returnValue;
+        }
+        if (m_argCount == 1)
+        {
+            const float argument = *reinterpret_cast<const float*>(m_args[0]);
+            m_hasReturnValue = false;
+            reinterpret_cast<LightSourceTemplate*>(getActiveTemplate(CID_LightSourceTemplate))->setShadowIntensity(argument);
+            return 0;
+        }
+        return 0;
+    }
 
     virtual std::string getReturnValueAsString() const
-    /* RECON: different 33:63266 */ {
+    {
         if (m_hasReturnValue)
         {
             std::ostringstream out;
@@ -7487,7 +8156,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    /* RECON: different 33:59352 */ {
+    {
         if (index == 1)
         {
             static float arg;
@@ -7530,9 +8199,26 @@ public:
         m_argNeedsConversion[0] = std::string(m_argTypes[0]) == "std::string" ? 0 : -1;
     }
     virtual bool isObjectActive() const { return getActiveTemplate(CID_LightSourceTemplate) != 0; }
+    virtual void* executeObjectMethod()
+    {
+        if (m_argCount == 0)
+        {
+            m_hasReturnValue = true;
+            m_returnValue = reinterpret_cast<LightSourceTemplate*>(getActiveTemplate(CID_LightSourceTemplate))->getSoftness();
+            return &m_returnValue;
+        }
+        if (m_argCount == 1)
+        {
+            const float argument = *reinterpret_cast<const float*>(m_args[0]);
+            m_hasReturnValue = false;
+            reinterpret_cast<LightSourceTemplate*>(getActiveTemplate(CID_LightSourceTemplate))->setSoftness(argument);
+            return 0;
+        }
+        return 0;
+    }
 
     virtual std::string getReturnValueAsString() const
-    /* RECON: different 33:49407 */ {
+    {
         if (m_hasReturnValue)
         {
             std::ostringstream out;
@@ -7542,7 +8228,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    /* RECON: different 33:50706 */ {
+    {
         if (index == 1)
         {
             static float arg;
@@ -7585,9 +8271,26 @@ public:
         m_argNeedsConversion[0] = std::string(m_argTypes[0]) == "std::string" ? 0 : -1;
     }
     virtual bool isObjectActive() const { return getActiveTemplate(CID_LightSourceTemplate) != 0; }
+    virtual void* executeObjectMethod()
+    {
+        if (m_argCount == 0)
+        {
+            m_hasReturnValue = true;
+            m_returnValue = reinterpret_cast<LightSourceTemplate*>(getActiveTemplate(CID_LightSourceTemplate))->getObjectShadows();
+            return &m_returnValue;
+        }
+        if (m_argCount == 1)
+        {
+            const bool argument = *reinterpret_cast<const bool*>(m_args[0]);
+            m_hasReturnValue = false;
+            reinterpret_cast<LightSourceTemplate*>(getActiveTemplate(CID_LightSourceTemplate))->setObjectShadows(argument);
+            return 0;
+        }
+        return 0;
+    }
 
     virtual std::string getReturnValueAsString() const
-    /* RECON: different 33:13614 */ {
+    {
         if (m_hasReturnValue)
         {
             std::ostringstream out;
@@ -7597,7 +8300,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    /* RECON: different 33:52870 */ {
+    {
         if (index == 1)
         {
             static bool arg;
@@ -7640,9 +8343,26 @@ public:
         m_argNeedsConversion[0] = std::string(m_argTypes[0]) == "std::string" ? 0 : -1;
     }
     virtual bool isObjectActive() const { return getActiveTemplate(CID_LightSourceTemplate) != 0; }
+    virtual void* executeObjectMethod()
+    {
+        if (m_argCount == 0)
+        {
+            m_hasReturnValue = true;
+            m_returnValue = reinterpret_cast<LightSourceTemplate*>(getActiveTemplate(CID_LightSourceTemplate))->getFlicker();
+            return &m_returnValue;
+        }
+        if (m_argCount == 1)
+        {
+            const float argument = *reinterpret_cast<const float*>(m_args[0]);
+            m_hasReturnValue = false;
+            reinterpret_cast<LightSourceTemplate*>(getActiveTemplate(CID_LightSourceTemplate))->setFlicker(argument);
+            return 0;
+        }
+        return 0;
+    }
 
     virtual std::string getReturnValueAsString() const
-    /* RECON: different 33:55507 */ {
+    {
         if (m_hasReturnValue)
         {
             std::ostringstream out;
@@ -7652,7 +8372,7 @@ public:
         return std::string();
     }
     virtual void setArgFromString(int index, const std::string& value)
-    /* RECON: different 33:57209 */ {
+    {
         if (index == 1)
         {
             static float arg;
@@ -7695,6 +8415,50 @@ bool GameLogicObjTemplBaseModule::close()
 /* RECON: different 33:45272 */ {
     mainConsoleObjects->unregisterConsoleObjects(gameLogicObjTemplBaseList);
     return true;
+}
+enum PhysicsGripFlags {
+    PGFNoGrip = 1, PGFContactGrip = 2, PGFRollGrip = 4, PGFEngineGrip = 8,
+    PGFRollGripWhenOccupied = 16, PGFDummyGrip = 32, PGFStaticFriction = 64,
+    PGFEngineDummyGrip = 128
+};
+
+std::ostream& operator<<(std::ostream& stream, PhysicsGripFlags value)
+/* RECON: different 33:34258 */ {
+    switch (value)
+    {
+    case PGFContactGrip: return stream << "PGFContactGrip";
+    case PGFRollGrip: return stream << "PGFRollGrip";
+    case PGFEngineGrip: return stream << "PGFEngineGrip";
+    case PGFRollGripWhenOccupied: return stream << "PGFRollGripWhenOccupied";
+    case PGFDummyGrip: return stream << "PGFDummyGrip";
+    case PGFStaticFriction: return stream << "PGFStaticFriction";
+    case PGFEngineDummyGrip: return stream << "PGFEngineDummyGrip";
+    default: return stream << "PGFNoGrip";
+    }
+}
+
+std::istream& operator>>(std::istream& stream, PhysicsGripFlags& value)
+/* RECON: different 33:32854 */ {
+    std::string token;
+    stream >> token;
+    std::string numericName;
+    if (token.size() <= 3)
+    {
+        int numeric = -1;
+        if (std::sscanf(token.c_str(), "%d", &numeric) == 1)
+        {
+            std::ostringstream text;
+            text << static_cast<PhysicsGripFlags>(numeric);
+            numericName = text.str();
+        }
+    }
+    static const char* const names[] = {"PGFNoGrip", "PGFContactGrip", "PGFRollGrip", "PGFEngineGrip",
+        "PGFRollGripWhenOccupied", "PGFDummyGrip", "PGFStaticFriction", "PGFEngineDummyGrip"};
+    value = PGFNoGrip;
+    for (unsigned int i = 0; i < 8; ++i)
+        if (token == names[i] || token == std::string("c_") + names[i] || numericName == names[i])
+        { value = static_cast<PhysicsGripFlags>(1u << i); break; }
+    return stream;
 }
 }
 } }
@@ -7752,7 +8516,7 @@ bool GameLogicObjTemplBaseModule::close()
 /* RECON: missing 33:14099 dice::hfe::world::_GLOBAL__N_Game_Objects_Base_ModuleWorldObjTemplBase.cppB5UIPb::ConsoleClass148::isObjectActive */
 /* RECON: missing 33:14423 dice::hfe::world::_GLOBAL__N_Game_Objects_Base_ModuleWorldObjTemplBase.cppB5UIPb::ConsoleClass313::getObjectRange */
 /* RECON: missing 33:14566 dice::hfe::world::_GLOBAL__N_Game_Objects_Base_ModuleWorldObjTemplBase.cppB5UIPb::ConsoleClass100::isObjectActive */
-/* RECON: missing 33:14615 dice::hfe::world::ClassFactory */
+/* RECON: missing 33:14615 dice::hfe::world::ClassFactory::create */
 /* RECON: missing 33:14705 dice::hfe::world::_GLOBAL__N_Game_Objects_Base_ModuleWorldObjTemplBase.cppB5UIPb::ConsoleClass150::~ConsoleClass150 */
 /* RECON: missing 33:14839 dice::hfe::world::_GLOBAL__N_Game_Objects_Base_ModuleWorldObjTemplBase.cppB5UIPb::ConsoleClass380::isObjectActive */
 /* RECON: missing 33:14910 dice::hfe::world::_GLOBAL__N_Game_Objects_Base_ModuleWorldObjTemplBase.cppB5UIPb::ConsoleClass231::getObjectRangeAsString */
@@ -7804,7 +8568,6 @@ bool GameLogicObjTemplBaseModule::close()
 /* RECON: missing 33:18552 dice::hfe::world::_GLOBAL__N_Game_Objects_Base_ModuleWorldObjTemplBase.cppB5UIPb::ConsoleClass187::getObjectRange */
 /* RECON: missing 33:18558 dice::hfe::world::_GLOBAL__N_Game_Objects_Base_ModuleWorldObjTemplBase.cppB5UIPb::ConsoleClass196::getObjectRangeAsString */
 /* RECON: missing 33:18586 dice::hfe::world::_GLOBAL__N_Game_Objects_Base_ModuleWorldObjTemplBase.cppB5UIPb::ConsoleClass355::executeObjectMethod */
-/* RECON: missing 33:18664 dice::hfe::world::_GLOBAL__N_Game_Objects_Base_ModuleWorldObjTemplBase.cppB5UIPb::ConsoleClass392::executeObjectMethod */
 /* RECON: missing 33:18770 dice::hfe::world::_GLOBAL__N_Game_Objects_Base_ModuleWorldObjTemplBase.cppB5UIPb::ConsoleClass351::executeObjectMethod */
 /* RECON: missing 33:18843 dice::hfe::world::_GLOBAL__N_Game_Objects_Base_ModuleWorldObjTemplBase.cppB5UIPb::ConsoleClass121::getObjectRange */
 /* RECON: missing 33:18892 dice::hfe::world::GameLogicObjTemplBaseModule::addRef */
@@ -7833,7 +8596,6 @@ bool GameLogicObjTemplBaseModule::close()
 /* RECON: missing 33:20348 dice::hfe::world::_GLOBAL__N_Game_Objects_Base_ModuleWorldObjTemplBase.cppB5UIPb::ConsoleClass234::objectHasRange */
 /* RECON: missing 33:20378 dice::hfe::world::_GLOBAL__N_Game_Objects_Base_ModuleWorldObjTemplBase.cppB5UIPb::ConsoleClass411::isObjectActive */
 /* RECON: missing 33:20400 dice::hfe::world::_GLOBAL__N_Game_Objects_Base_ModuleWorldObjTemplBase.cppB5UIPb::ConsoleClass231::~ConsoleClass231 */
-/* RECON: missing 33:20422 dice::hfe::world::_GLOBAL__N_Game_Objects_Base_ModuleWorldObjTemplBase.cppB5UIPb::ConsoleClass382::executeObjectMethod */
 /* RECON: missing 33:20496 dice::hfe::world::_GLOBAL__N_Game_Objects_Base_ModuleWorldObjTemplBase.cppB5UIPb::ConsoleClass224::~ConsoleClass224 */
 /* RECON: missing 33:20577 dice::hfe::world::_GLOBAL__N_Game_Objects_Base_ModuleWorldObjTemplBase.cppB5UIPb::ConsoleClass238::~ConsoleClass238 */
 /* RECON: missing 33:20581 dice::hfe::world::_GLOBAL__N_Game_Objects_Base_ModuleWorldObjTemplBase.cppB5UIPb::ConsoleClass365::getObjectRangeAsString */
@@ -7860,7 +8622,6 @@ bool GameLogicObjTemplBaseModule::close()
 /* RECON: missing 33:22252 dice::hfe::world::_GLOBAL__N_Game_Objects_Base_ModuleWorldObjTemplBase.cppB5UIPb::ConsoleClass133::~ConsoleClass133 */
 /* RECON: missing 33:22259 dice::hfe::world::_GLOBAL__N_Game_Objects_Base_ModuleWorldObjTemplBase.cppB5UIPb::ConsoleClass104::~ConsoleClass104 */
 /* RECON: missing 33:22352 dice::hfe::world::_GLOBAL__N_Game_Objects_Base_ModuleWorldObjTemplBase.cppB5UIPb::ConsoleClass190::executeObjectMethod */
-/* RECON: missing 33:22368 dice::hfe::world::_GLOBAL__N_Game_Objects_Base_ModuleWorldObjTemplBase.cppB5UIPb::ConsoleClass124::executeObjectMethod */
 /* RECON: missing 33:22487 dice::hfe::world::_GLOBAL__N_Game_Objects_Base_ModuleWorldObjTemplBase.cppB5UIPb::ConsoleClass89::getReturnValueAsString */
 /* RECON: missing 33:22510 dice::hfe::world::_GLOBAL__N_Game_Objects_Base_ModuleWorldObjTemplBase.cppB5UIPb::ConsoleClass365::getReturnValueAsString */
 /* RECON: missing 33:22521 dice::hfe::world::_GLOBAL__N_Game_Objects_Base_ModuleWorldObjTemplBase.cppB5UIPb::ConsoleClass239::getObjectRangeAsString */
@@ -7887,7 +8648,6 @@ bool GameLogicObjTemplBaseModule::close()
 /* RECON: missing 33:23875 dice::hfe::world::_GLOBAL__N_Game_Objects_Base_ModuleWorldObjTemplBase.cppB5UIPb::ConsoleClass412::executeObjectMethod */
 /* RECON: missing 33:23939 dice::hfe::world::_GLOBAL__N_Game_Objects_Base_ModuleWorldObjTemplBase.cppB5UIPb::ConsoleClass104::checkObjectRange */
 /* RECON: missing 33:23988 dice::hfe::world::_GLOBAL__N_Game_Objects_Base_ModuleWorldObjTemplBase.cppB5UIPb::ConsoleClass193::executeObjectMethod */
-/* RECON: missing 33:24109 dice::hfe::world::_GLOBAL__N_Game_Objects_Base_ModuleWorldObjTemplBase.cppB5UIPb::ConsoleClass369::executeObjectMethod */
 /* RECON: missing 33:24115 dice::hfe::world::_GLOBAL__N_Game_Objects_Base_ModuleWorldObjTemplBase.cppB5UIPb::ConsoleClass386::getReturnValueAsString */
 /* RECON: missing 33:24117 dice::hfe::world::_GLOBAL__N_Game_Objects_Base_ModuleWorldObjTemplBase.cppB5UIPb::ConsoleClass237::~ConsoleClass237 */
 /* RECON: missing 33:24127 dice::hfe::world::_GLOBAL__N_Game_Objects_Base_ModuleWorldObjTemplBase.cppB5UIPb::ConsoleClass92::~ConsoleClass92 */
@@ -7941,15 +8701,12 @@ bool GameLogicObjTemplBaseModule::close()
 /* RECON: missing 33:27393 dice::hfe::world::_GLOBAL__N_Game_Objects_Base_ModuleWorldObjTemplBase.cppB5UIPb::ConsoleClass234::~ConsoleClass234 */
 /* RECON: missing 33:27535 dice::hfe::world::_GLOBAL__N_Game_Objects_Base_ModuleWorldObjTemplBase.cppB5UIPb::ConsoleClass111::setArgFromString */
 /* RECON: missing 33:27560 dice::hfe::world::_GLOBAL__N_Game_Objects_Base_ModuleWorldObjTemplBase.cppB5UIPb::ConsoleClass93::getReturnValueAsString */
-/* RECON: missing 33:27576 dice::hfe::world::_GLOBAL__N_Game_Objects_Base_ModuleWorldObjTemplBase.cppB5UIPb::ConsoleClass391::executeObjectMethod */
 /* RECON: missing 33:27708 dice::hfe::world::_GLOBAL__N_Game_Objects_Base_ModuleWorldObjTemplBase.cppB5UIPb::ConsoleClass119::executeObjectMethod */
 /* RECON: missing 33:27765 dice::hfe::world::_GLOBAL__N_Game_Objects_Base_ModuleWorldObjTemplBase.cppB5UIPb::ConsoleClass225::objectHasRange */
 /* RECON: missing 33:27808 dice::hfe::world::_GLOBAL__N_Game_Objects_Base_ModuleWorldObjTemplBase.cppB5UIPb::ConsoleClass410::objectHasRange */
-/* RECON: missing 33:27864 dice::hfe::world::_GLOBAL__N_Game_Objects_Base_ModuleWorldObjTemplBase.cppB5UIPb::ConsoleClass394::executeObjectMethod */
 /* RECON: missing 33:27939 dice::hfe::world::_GLOBAL__N_Game_Objects_Base_ModuleWorldObjTemplBase.cppB5UIPb::ConsoleClass133::checkObjectRange */
 /* RECON: missing 33:27946 dice::hfe::world::_GLOBAL__N_Game_Objects_Base_ModuleWorldObjTemplBase.cppB5UIPb::ConsoleClass107::~ConsoleClass107 */
 /* RECON: missing 33:27995 dice::hfe::world::_GLOBAL__N_Game_Objects_Base_ModuleWorldObjTemplBase.cppB5UIPb::ConsoleClass354::executeObjectMethod */
-/* RECON: missing 33:28052 dice::hfe::world::_GLOBAL__N_Game_Objects_Base_ModuleWorldObjTemplBase.cppB5UIPb::ConsoleClass384::executeObjectMethod */
 /* RECON: missing 33:28111 dice::hfe::world::_GLOBAL__N_Game_Objects_Base_ModuleWorldObjTemplBase.cppB5UIPb::ConsoleClass386::getObjectRange */
 /* RECON: missing 33:28192 dice::hfe::world::_GLOBAL__N_Game_Objects_Base_ModuleWorldObjTemplBase.cppB5UIPb::ConsoleClass194::getObjectRangeAsString */
 /* RECON: missing 33:28220 dice::hfe::world::_GLOBAL__N_Game_Objects_Base_ModuleWorldObjTemplBase.cppB5UIPb::ConsoleClass121::getObjectRangeAsString */
@@ -7967,12 +8724,10 @@ bool GameLogicObjTemplBaseModule::close()
 /* RECON: missing 33:29107 dice::hfe::world::_GLOBAL__N_Game_Objects_Base_ModuleWorldObjTemplBase.cppB5UIPb::ConsoleClass239::isObjectActive */
 /* RECON: missing 33:29159 dice::hfe::world::_GLOBAL__N_Game_Objects_Base_ModuleWorldObjTemplBase.cppB5UIPb::ConsoleClass310::getReturnValueAsString */
 /* RECON: missing 33:29293 dice::hfe::world::_GLOBAL__N_Game_Objects_Base_ModuleWorldObjTemplBase.cppB5UIPb::ConsoleClass283::getReturnValueAsString */
-/* RECON: missing 33:29301 dice::hfe::world::_GLOBAL__N_Game_Objects_Base_ModuleWorldObjTemplBase.cppB5UIPb::ConsoleClass388::executeObjectMethod */
 /* RECON: missing 33:29327 dice::hfe::world::_GLOBAL__N_Game_Objects_Base_ModuleWorldObjTemplBase.cppB5UIPb::ConsoleClass190::getObjectRange */
 /* RECON: missing 33:29348 dice::hfe::world::_GLOBAL__N_Game_Objects_Base_ModuleWorldObjTemplBase.cppB5UIPb::ConsoleClass224::checkObjectRange */
 /* RECON: missing 33:29356 dice::hfe::world::_GLOBAL__N_Game_Objects_Base_ModuleWorldObjTemplBase.cppB5UIPb::ConsoleClass224::objectHasRange */
 /* RECON: missing 33:29419 dice::hfe::world::_GLOBAL__N_Game_Objects_Base_ModuleWorldObjTemplBase.cppB5UIPb::ConsoleClass131::checkObjectRange */
-/* RECON: missing 33:29426 dice::hfe::world::_GLOBAL__N_Game_Objects_Base_ModuleWorldObjTemplBase.cppB5UIPb::ConsoleClass375::executeObjectMethod */
 /* RECON: missing 33:29440 dice::hfe::world::_GLOBAL__N_Game_Objects_Base_ModuleWorldObjTemplBase.cppB5UIPb::ConsoleClass409::getObjectRange */
 /* RECON: missing 33:29644 dice::hfe::world::_GLOBAL__N_Game_Objects_Base_ModuleWorldObjTemplBase.cppB5UIPb::ConsoleClass118::executeObjectMethod */
 /* RECON: missing 33:29922 dice::hfe::world::_GLOBAL__N_Game_Objects_Base_ModuleWorldObjTemplBase.cppB5UIPb::ConsoleClass112::objectHasRange */
@@ -7985,8 +8740,7 @@ bool GameLogicObjTemplBaseModule::close()
 /* RECON: missing 33:30399 dice::hfe::world::_GLOBAL__N_Game_Objects_Base_ModuleWorldObjTemplBase.cppB5UIPb::ConsoleClass195::~ConsoleClass195 */
 /* RECON: missing 33:30445 dice::hfe::world::_GLOBAL__N_Game_Objects_Base_ModuleWorldObjTemplBase.cppB5UIPb::ConsoleClass351::isObjectActive */
 /* RECON: missing 33:30485 dice::hfe::world::_GLOBAL__N_Game_Objects_Base_ModuleWorldObjTemplBase.cppB5UIPb::ConsoleClass123::objectHasRange */
-/* RECON: missing 33:30541 dice::hfe::world::ClassFactory */
-/* RECON: missing 33:30544 dice::hfe::world::_GLOBAL__N_Game_Objects_Base_ModuleWorldObjTemplBase.cppB5UIPb::ConsoleClass396::executeObjectMethod */
+/* RECON: missing 33:30541 dice::hfe::world::ClassFactory::create */
 /* RECON: missing 33:30610 dice::hfe::world::_GLOBAL__N_Game_Objects_Base_ModuleWorldObjTemplBase.cppB5UIPb::ConsoleClass105::objectHasRange */
 /* RECON: missing 33:30657 dice::hfe::world::_GLOBAL__N_Game_Objects_Base_ModuleWorldObjTemplBase.cppB5UIPb::ConsoleClass353::getObjectRange */
 /* RECON: missing 33:30674 dice::hfe::world::_GLOBAL__N_Game_Objects_Base_ModuleWorldObjTemplBase.cppB5UIPb::ConsoleClass160::isObjectActive */
@@ -8042,7 +8796,7 @@ bool GameLogicObjTemplBaseModule::close()
 /* RECON: missing 33:34035 dice::hfe::world::_GLOBAL__N_Game_Objects_Base_ModuleWorldObjTemplBase.cppB5UIPb::ConsoleClass184::~ConsoleClass184 */
 /* RECON: missing 33:34054 dice::hfe::world::_GLOBAL__N_Game_Objects_Base_ModuleWorldObjTemplBase.cppB5UIPb::ConsoleClass133::executeObjectMethod */
 /* RECON: missing 33:34183 dice::hfe::world::_GLOBAL__N_Game_Objects_Base_ModuleWorldObjTemplBase.cppB5UIPb::ConsoleClass410::getReturnValueAsString */
-/* RECON: missing 33:34228 dice::hfe::world::ClassFactory */
+/* RECON: missing 33:34228 dice::hfe::world::ClassFactory::create */
 /* RECON: missing 33:34254 dice::hfe::world::_GLOBAL__N_Game_Objects_Base_ModuleWorldObjTemplBase.cppB5UIPb::ConsoleClass127::setArgFromString */
 /* RECON: missing 33:34273 dice::hfe::world::_GLOBAL__N_Game_Objects_Base_ModuleWorldObjTemplBase.cppB5UIPb::ConsoleClass127::getObjectRangeAsString */
 /* RECON: missing 33:34347 dice::hfe::world::_GLOBAL__N_Game_Objects_Base_ModuleWorldObjTemplBase.cppB5UIPb::ConsoleClass196::~ConsoleClass196 */
@@ -8062,10 +8816,8 @@ bool GameLogicObjTemplBaseModule::close()
 /* RECON: missing 33:35499 dice::hfe::world::_GLOBAL__N_Game_Objects_Base_ModuleWorldObjTemplBase.cppB5UIPb::ConsoleClass92::isObjectActive */
 /* RECON: missing 33:35602 dice::hfe::world::_GLOBAL__N_Game_Objects_Base_ModuleWorldObjTemplBase.cppB5UIPb::ConsoleClass223::getObjectRange */
 /* RECON: missing 33:35743 dice::hfe::world::_GLOBAL__N_Game_Objects_Base_ModuleWorldObjTemplBase.cppB5UIPb::ConsoleClass356::executeObjectMethod */
-/* RECON: missing 33:35770 dice::hfe::world::_GLOBAL__N_Game_Objects_Base_ModuleWorldObjTemplBase.cppB5UIPb::ConsoleClass393::executeObjectMethod */
 /* RECON: missing 33:36015 dice::hfe::world::_GLOBAL__N_Game_Objects_Base_ModuleWorldObjTemplBase.cppB5UIPb::ConsoleClass250::objectHasRange */
 /* RECON: missing 33:36109 dice::hfe::world::_GLOBAL__N_Game_Objects_Base_ModuleWorldObjTemplBase.cppB5UIPb::ConsoleClass313::setArgFromString */
-/* RECON: missing 33:36145 dice::hfe::world::_GLOBAL__N_Game_Objects_Base_ModuleWorldObjTemplBase.cppB5UIPb::ConsoleClass389::executeObjectMethod */
 /* RECON: missing 33:36167 dice::hfe::world::_GLOBAL__N_Game_Objects_Base_ModuleWorldObjTemplBase.cppB5UIPb::ConsoleClass96::setArgFromString */
 /* RECON: missing 33:36184 dice::hfe::world::_GLOBAL__N_Game_Objects_Base_ModuleWorldObjTemplBase.cppB5UIPb::ConsoleClass250::executeObjectMethod */
 /* RECON: missing 33:36194 dice::hfe::world::_GLOBAL__N_Game_Objects_Base_ModuleWorldObjTemplBase.cppB5UIPb::ConsoleClass231::executeObjectMethod */
@@ -8089,7 +8841,6 @@ bool GameLogicObjTemplBaseModule::close()
 /* RECON: missing 33:37294 dice::hfe::world::GameLogicObjTemplBaseModule::queryInterface */
 /* RECON: missing 33:37441 dice::hfe::world::_GLOBAL__N_Game_Objects_Base_ModuleWorldObjTemplBase.cppB5UIPb::ConsoleClass225::setArgFromString */
 /* RECON: missing 33:37489 dice::hfe::world::_GLOBAL__N_Game_Objects_Base_ModuleWorldObjTemplBase.cppB5UIPb::ConsoleClass308::isObjectActive */
-/* RECON: missing 33:37686 dice::hfe::world::_GLOBAL__N_Game_Objects_Base_ModuleWorldObjTemplBase.cppB5UIPb::ConsoleClass395::executeObjectMethod */
 /* RECON: missing 33:37720 dice::hfe::world::_GLOBAL__N_Game_Objects_Base_ModuleWorldObjTemplBase.cppB5UIPb::ConsoleClass96::~ConsoleClass96 */
 /* RECON: missing 33:37851 dice::hfe::world::_GLOBAL__N_Game_Objects_Base_ModuleWorldObjTemplBase.cppB5UIPb::ConsoleClass349::getObjectRangeAsString */
 /* RECON: missing 33:38028 dice::hfe::world::_GLOBAL__N_Game_Objects_Base_ModuleWorldObjTemplBase.cppB5UIPb::ConsoleClass105::checkObjectRange */
@@ -8100,7 +8851,6 @@ bool GameLogicObjTemplBaseModule::close()
 /* RECON: missing 33:38249 dice::hfe::world::_GLOBAL__N_Game_Objects_Base_ModuleWorldObjTemplBase.cppB5UIPb::ConsoleClass190::checkObjectRange */
 /* RECON: missing 33:38338 dice::hfe::world::_GLOBAL__N_Game_Objects_Base_ModuleWorldObjTemplBase.cppB5UIPb::ConsoleClass148::getObjectRange */
 /* RECON: missing 33:38362 dice::hfe::world::_GLOBAL__N_Game_Objects_Base_ModuleWorldObjTemplBase.cppB5UIPb::ConsoleClass225::~ConsoleClass225 */
-/* RECON: missing 33:38402 dice::hfe::world::_GLOBAL__N_Game_Objects_Base_ModuleWorldObjTemplBase.cppB5UIPb::ConsoleClass371::executeObjectMethod */
 /* RECON: missing 33:38421 dice::hfe::world::_GLOBAL__N_Game_Objects_Base_ModuleWorldObjTemplBase.cppB5UIPb::ConsoleClass190::getReturnValueAsString */
 /* RECON: missing 33:38529 dice::hfe::world::_GLOBAL__N_Game_Objects_Base_ModuleWorldObjTemplBase.cppB5UIPb::ConsoleClass112::getObjectRange */
 /* RECON: missing 33:38594 dice::hfe::world::_GLOBAL__N_Game_Objects_Base_ModuleWorldObjTemplBase.cppB5UIPb::ConsoleClass309::getObjectRange */
@@ -8109,13 +8859,11 @@ bool GameLogicObjTemplBaseModule::close()
 /* RECON: missing 33:38848 dice::hfe::world::_GLOBAL__N_Game_Objects_Base_ModuleWorldObjTemplBase.cppB5UIPb::ConsoleClass188::isObjectActive */
 /* RECON: missing 33:38867 dice::hfe::world::_GLOBAL__N_Game_Objects_Base_ModuleWorldObjTemplBase.cppB5UIPb::ConsoleClass194::isObjectActive */
 /* RECON: missing 33:38963 dice::hfe::world::_GLOBAL__N_Game_Objects_Base_ModuleWorldObjTemplBase.cppB5UIPb::ConsoleClass100::setArgFromString */
-/* RECON: missing 33:39068 dice::hfe::world::_GLOBAL__N_Game_Objects_Base_ModuleWorldObjTemplBase.cppB5UIPb::ConsoleClass376::executeObjectMethod */
 /* RECON: missing 33:39313 dice::hfe::world::_GLOBAL__N_Game_Objects_Base_ModuleWorldObjTemplBase.cppB5UIPb::ConsoleClass114::getReturnValueAsString */
 /* RECON: missing 33:39368 dice::hfe::world::_GLOBAL__N_Game_Objects_Base_ModuleWorldObjTemplBase.cppB5UIPb::ConsoleClass386::getObjectRangeAsString */
 /* RECON: missing 33:39437 dice::hfe::world::_GLOBAL__N_Game_Objects_Base_ModuleWorldObjTemplBase.cppB5UIPb::ConsoleClass234::executeObjectMethod */
 /* RECON: missing 33:39524 dice::hfe::world::_GLOBAL__N_Game_Objects_Base_ModuleWorldObjTemplBase.cppB5UIPb::ConsoleClass385::objectHasRange */
 /* RECON: missing 33:39584 dice::hfe::world::_GLOBAL__N_Game_Objects_Base_ModuleWorldObjTemplBase.cppB5UIPb::ConsoleClass352::isObjectActive */
-/* RECON: missing 33:39629 dice::hfe::world::_GLOBAL__N_Game_Objects_Base_ModuleWorldObjTemplBase.cppB5UIPb::ConsoleClass244::executeObjectMethod */
 /* RECON: missing 33:39650 dice::hfe::world::_GLOBAL__N_Game_Objects_Base_ModuleWorldObjTemplBase.cppB5UIPb::ConsoleClass410::getObjectRange */
 /* RECON: missing 33:39657 dice::hfe::world::_GLOBAL__N_Game_Objects_Base_ModuleWorldObjTemplBase.cppB5UIPb::ConsoleClass283::~ConsoleClass283 */
 /* RECON: missing 33:39675 dice::hfe::world::_GLOBAL__N_Game_Objects_Base_ModuleWorldObjTemplBase.cppB5UIPb::ConsoleClass104::objectHasRange */
@@ -8147,7 +8895,7 @@ bool GameLogicObjTemplBaseModule::close()
 /* RECON: missing 33:41380 dice::hfe::world::_GLOBAL__N_Game_Objects_Base_ModuleWorldObjTemplBase.cppB5UIPb::ConsoleClass111::~ConsoleClass111 */
 /* RECON: missing 33:41403 dice::hfe::world::_GLOBAL__N_Game_Objects_Base_ModuleWorldObjTemplBase.cppB5UIPb::ConsoleClass310::setArgFromString */
 /* RECON: missing 33:41493 dice::hfe::world::_GLOBAL__N_Game_Objects_Base_ModuleWorldObjTemplBase.cppB5UIPb::ConsoleClass239::executeObjectMethod */
-/* RECON: missing 33:41559 dice::hfe::world::ClassFactory */
+/* RECON: missing 33:41559 dice::hfe::world::ClassFactory::create */
 /* RECON: missing 33:41570 dice::hfe::world::_GLOBAL__N_Game_Objects_Base_ModuleWorldObjTemplBase.cppB5UIPb::ConsoleClass100::getReturnValueAsString */
 /* RECON: missing 33:41704 dice::hfe::world::_GLOBAL__N_Game_Objects_Base_ModuleWorldObjTemplBase.cppB5UIPb::ConsoleClass193::objectHasRange */
 /* RECON: missing 33:41738 dice::hfe::world::_GLOBAL__N_Game_Objects_Base_ModuleWorldObjTemplBase.cppB5UIPb::ConsoleClass385::checkObjectRange */
@@ -8161,7 +8909,6 @@ bool GameLogicObjTemplBaseModule::close()
 /* RECON: missing 33:42204 dice::hfe::world::_GLOBAL__N_Game_Objects_Base_ModuleWorldObjTemplBase.cppB5UIPb::ConsoleClass155::getObjectRange */
 /* RECON: missing 33:42208 dice::hfe::world::_GLOBAL__N_Game_Objects_Base_ModuleWorldObjTemplBase.cppB5UIPb::ConsoleClass309::getObjectRangeAsString */
 /* RECON: missing 33:42254 dice::hfe::world::_GLOBAL__N_Game_Objects_Base_ModuleWorldObjTemplBase.cppB5UIPb::ConsoleClass411::executeObjectMethod */
-/* RECON: missing 33:42348 dice::hfe::world::_GLOBAL__N_Game_Objects_Base_ModuleWorldObjTemplBase.cppB5UIPb::ConsoleClass390::executeObjectMethod */
 /* RECON: missing 33:42427 dice::hfe::world::_GLOBAL__N_Game_Objects_Base_ModuleWorldObjTemplBase.cppB5UIPb::ConsoleClass186::setArgFromString */
 /* RECON: missing 33:42444 dice::hfe::world::_GLOBAL__N_Game_Objects_Base_ModuleWorldObjTemplBase.cppB5UIPb::ConsoleClass309::isObjectActive */
 /* RECON: missing 33:42571 dice::hfe::world::_GLOBAL__N_Game_Objects_Base_ModuleWorldObjTemplBase.cppB5UIPb::ConsoleClass409::getObjectRangeAsString */
@@ -8184,7 +8931,6 @@ bool GameLogicObjTemplBaseModule::close()
 /* RECON: missing 33:43861 dice::hfe::world::_GLOBAL__N_Game_Objects_Base_ModuleWorldObjTemplBase.cppB5UIPb::ConsoleClass233::checkObjectRange */
 /* RECON: missing 33:43880 dice::hfe::world::_GLOBAL__N_Game_Objects_Base_ModuleWorldObjTemplBase.cppB5UIPb::ConsoleClass278::objectHasRange */
 /* RECON: missing 33:43918 dice::hfe::world::_GLOBAL__N_Game_Objects_Base_ModuleWorldObjTemplBase.cppB5UIPb::ConsoleClass160::~ConsoleClass160 */
-/* RECON: missing 33:43950 dice::hfe::world::_GLOBAL__N_Game_Objects_Base_ModuleWorldObjTemplBase.cppB5UIPb::ConsoleClass397::executeObjectMethod */
 /* RECON: missing 33:43982 dice::hfe::world::_GLOBAL__N_Game_Objects_Base_ModuleWorldObjTemplBase.cppB5UIPb::ConsoleClass252::getReturnValueAsString */
 /* RECON: missing 33:44079 dice::hfe::world::_GLOBAL__N_Game_Objects_Base_ModuleWorldObjTemplBase.cppB5UIPb::ConsoleClass231::~ConsoleClass231 */
 /* RECON: missing 33:44136 dice::hfe::world::_GLOBAL__N_Game_Objects_Base_ModuleWorldObjTemplBase.cppB5UIPb::ConsoleClass133::objectHasRange */
@@ -8255,8 +9001,6 @@ bool GameLogicObjTemplBaseModule::close()
 /* RECON: missing 33:48987 dice::hfe::world::_GLOBAL__N_Game_Objects_Base_ModuleWorldObjTemplBase.cppB5UIPb::ConsoleClass231::objectHasRange */
 /* RECON: missing 33:49013 dice::hfe::world::_GLOBAL__N_Game_Objects_Base_ModuleWorldObjTemplBase.cppB5UIPb::ConsoleClass174::~ConsoleClass174 */
 /* RECON: missing 33:49201 dice::hfe::world::_GLOBAL__N_Game_Objects_Base_ModuleWorldObjTemplBase.cppB5UIPb::ConsoleClass89::setArgFromString */
-/* RECON: missing 33:49252 dice::hfe::world::_GLOBAL__N_Game_Objects_Base_ModuleWorldObjTemplBase.cppB5UIPb::ConsoleClass373::executeObjectMethod */
-/* RECON: missing 33:49281 dice::hfe::world::_GLOBAL__N_Game_Objects_Base_ModuleWorldObjTemplBase.cppB5UIPb::ConsoleClass383::executeObjectMethod */
 /* RECON: missing 33:49344 dice::hfe::world::_GLOBAL__N_Game_Objects_Base_ModuleWorldObjTemplBase.cppB5UIPb::ConsoleClass96::executeObjectMethod */
 /* RECON: missing 33:49400 dice::hfe::world::_GLOBAL__N_Game_Objects_Base_ModuleWorldObjTemplBase.cppB5UIPb::ConsoleClass120::objectHasRange */
 /* RECON: missing 33:49447 dice::hfe::world::_GLOBAL__N_Game_Objects_Base_ModuleWorldObjTemplBase.cppB5UIPb::ConsoleClass223::isObjectActive */
@@ -8274,7 +9018,6 @@ bool GameLogicObjTemplBaseModule::close()
 /* RECON: missing 33:50182 dice::hfe::world::_GLOBAL__N_Game_Objects_Base_ModuleWorldObjTemplBase.cppB5UIPb::ConsoleClass411::~ConsoleClass411 */
 /* RECON: missing 33:50355 dice::hfe::world::_GLOBAL__N_Game_Objects_Base_ModuleWorldObjTemplBase.cppB5UIPb::ConsoleClass193::~ConsoleClass193 */
 /* RECON: missing 33:50379 dice::hfe::world::_GLOBAL__N_Game_Objects_Base_ModuleWorldObjTemplBase.cppB5UIPb::ConsoleClass196::checkObjectRange */
-/* RECON: missing 33:50431 dice::hfe::world::_GLOBAL__N_Game_Objects_Base_ModuleWorldObjTemplBase.cppB5UIPb::ConsoleClass387::executeObjectMethod */
 /* RECON: missing 33:50515 dice::hfe::world::_GLOBAL__N_Game_Objects_Base_ModuleWorldObjTemplBase.cppB5UIPb::ConsoleClass135::~ConsoleClass135 */
 /* RECON: missing 33:50722 dice::hfe::world::_GLOBAL__N_Game_Objects_Base_ModuleWorldObjTemplBase.cppB5UIPb::ConsoleClass149::getObjectRange */
 /* RECON: missing 33:50975 dice::hfe::world::_GLOBAL__N_Game_Objects_Base_ModuleWorldObjTemplBase.cppB5UIPb::ConsoleClass412::getReturnValueAsString */
@@ -8338,9 +9081,8 @@ bool GameLogicObjTemplBaseModule::close()
 /* RECON: missing 33:54414 dice::hfe::world::_GLOBAL__N_Game_Objects_Base_ModuleWorldObjTemplBase.cppB5UIPb::ConsoleClass309::setArgFromString */
 /* RECON: missing 33:54520 dice::hfe::world::_GLOBAL__N_Game_Objects_Base_ModuleWorldObjTemplBase.cppB5UIPb::ConsoleClass409::~ConsoleClass409 */
 /* RECON: missing 33:54564 dice::hfe::world::_GLOBAL__N_Game_Objects_Base_ModuleWorldObjTemplBase.cppB5UIPb::ConsoleClass235::~ConsoleClass235 */
-/* RECON: missing 33:54578 dice::hfe::world::ClassFactory */
+/* RECON: missing 33:54578 dice::hfe::world::ClassFactory::create */
 /* RECON: missing 33:54623 dice::hfe::world::_GLOBAL__N_Game_Objects_Base_ModuleWorldObjTemplBase.cppB5UIPb::ConsoleClass409::getReturnValueAsString */
-/* RECON: missing 33:54624 dice::hfe::world::_GLOBAL__N_Game_Objects_Base_ModuleWorldObjTemplBase.cppB5UIPb::ConsoleClass370::executeObjectMethod */
 /* RECON: missing 33:54660 dice::hfe::world::_GLOBAL__N_Game_Objects_Base_ModuleWorldObjTemplBase.cppB5UIPb::ConsoleClass194::getReturnValueAsString */
 /* RECON: missing 33:54725 dice::hfe::world::_GLOBAL__N_Game_Objects_Base_ModuleWorldObjTemplBase.cppB5UIPb::ConsoleClass130::checkObjectRange */
 /* RECON: missing 33:54795 dice::hfe::world::_GLOBAL__N_Game_Objects_Base_ModuleWorldObjTemplBase.cppB5UIPb::ConsoleClass409::isObjectActive */
@@ -8359,13 +9101,11 @@ bool GameLogicObjTemplBaseModule::close()
 /* RECON: missing 33:55586 dice::hfe::world::_GLOBAL__N_Game_Objects_Base_ModuleWorldObjTemplBase.cppB5UIPb::ConsoleClass134::getReturnValueAsString */
 /* RECON: missing 33:55653 dice::hfe::world::_GLOBAL__N_Game_Objects_Base_ModuleWorldObjTemplBase.cppB5UIPb::ConsoleClass184::checkObjectRange */
 /* RECON: missing 33:55777 dice::hfe::world::_GLOBAL__N_Game_Objects_Base_ModuleWorldObjTemplBase.cppB5UIPb::ConsoleClass290::executeObjectMethod */
-/* RECON: missing 33:55870 dice::hfe::world::_GLOBAL__N_Game_Objects_Base_ModuleWorldObjTemplBase.cppB5UIPb::ConsoleClass367::executeObjectMethod */
 /* RECON: missing 33:56153 dice::hfe::world::_GLOBAL__N_Game_Objects_Base_ModuleWorldObjTemplBase.cppB5UIPb::ConsoleClass308::getObjectRangeAsString */
 /* RECON: missing 33:56170 dice::hfe::world::_GLOBAL__N_Game_Objects_Base_ModuleWorldObjTemplBase.cppB5UIPb::ConsoleClass149::setArgFromString */
 /* RECON: missing 33:56259 dice::hfe::world::_GLOBAL__N_Game_Objects_Base_ModuleWorldObjTemplBase.cppB5UIPb::ConsoleClass104::getReturnValueAsString */
 /* RECON: missing 33:56367 dice::hfe::world::_GLOBAL__N_Game_Objects_Base_ModuleWorldObjTemplBase.cppB5UIPb::ConsoleClass238::objectHasRange */
 /* RECON: missing 33:56459 dice::hfe::world::_GLOBAL__N_Game_Objects_Base_ModuleWorldObjTemplBase.cppB5UIPb::ConsoleClass232::isObjectActive */
-/* RECON: missing 33:56467 dice::hfe::world::_GLOBAL__N_Game_Objects_Base_ModuleWorldObjTemplBase.cppB5UIPb::ConsoleClass368::executeObjectMethod */
 /* RECON: missing 33:56507 dice::hfe::world::_GLOBAL__N_Game_Objects_Base_ModuleWorldObjTemplBase.cppB5UIPb::ConsoleClass185::setArgFromString */
 /* RECON: missing 33:56530 dice::hfe::world::_GLOBAL__N_Game_Objects_Base_ModuleWorldObjTemplBase.cppB5UIPb::ConsoleClass148::checkObjectRange */
 /* RECON: missing 33:56910 dice::hfe::world::_GLOBAL__N_Game_Objects_Base_ModuleWorldObjTemplBase.cppB5UIPb::ConsoleClass223::getReturnValueAsString */
@@ -8378,7 +9118,6 @@ bool GameLogicObjTemplBaseModule::close()
 /* RECON: missing 33:57464 dice::hfe::world::_GLOBAL__N_Game_Objects_Base_ModuleWorldObjTemplBase.cppB5UIPb::ConsoleClass174::~ConsoleClass174 */
 /* RECON: missing 33:57604 dice::hfe::world::_GLOBAL__N_Game_Objects_Base_ModuleWorldObjTemplBase.cppB5UIPb::ConsoleClass104::getObjectRangeAsString */
 /* RECON: missing 33:57625 dice::hfe::world::_GLOBAL__N_Game_Objects_Base_ModuleWorldObjTemplBase.cppB5UIPb::ConsoleClass150::getReturnValueAsString */
-/* RECON: missing 33:57634 dice::hfe::world::_GLOBAL__N_Game_Objects_Base_ModuleWorldObjTemplBase.cppB5UIPb::ConsoleClass245::executeObjectMethod */
 /* RECON: missing 33:57667 dice::hfe::world::_GLOBAL__N_Game_Objects_Base_ModuleWorldObjTemplBase.cppB5UIPb::ConsoleClass252::executeObjectMethod */
 /* RECON: missing 33:57695 dice::hfe::world::_GLOBAL__N_Game_Objects_Base_ModuleWorldObjTemplBase.cppB5UIPb::ConsoleClass143::getObjectRangeAsString */
 /* RECON: missing 33:57698 dice::hfe::world::_GLOBAL__N_Game_Objects_Base_ModuleWorldObjTemplBase.cppB5UIPb::ConsoleClass195::setArgFromString */
@@ -8395,7 +9134,6 @@ bool GameLogicObjTemplBaseModule::close()
 /* RECON: missing 33:58290 dice::hfe::world::_GLOBAL__N_Game_Objects_Base_ModuleWorldObjTemplBase.cppB5UIPb::ConsoleClass278::~ConsoleClass278 */
 /* RECON: missing 33:58457 dice::hfe::world::_GLOBAL__N_Game_Objects_Base_ModuleWorldObjTemplBase.cppB5UIPb::ConsoleClass224::getObjectRangeAsString */
 /* RECON: missing 33:58469 dice::hfe::world::_GLOBAL__N_Game_Objects_Base_ModuleWorldObjTemplBase.cppB5UIPb::ConsoleClass309::getReturnValueAsString */
-/* RECON: missing 33:58472 dice::hfe::world::_GLOBAL__N_Game_Objects_Base_ModuleWorldObjTemplBase.cppB5UIPb::ConsoleClass374::executeObjectMethod */
 /* RECON: missing 33:58480 dice::hfe::world::_GLOBAL__N_Game_Objects_Base_ModuleWorldObjTemplBase.cppB5UIPb::ConsoleClass413::getObjectRange */
 /* RECON: missing 33:58570 dice::hfe::world::_GLOBAL__N_Game_Objects_Base_ModuleWorldObjTemplBase.cppB5UIPb::ConsoleClass99::~ConsoleClass99 */
 /* RECON: missing 33:58712 dice::hfe::world::_GLOBAL__N_Game_Objects_Base_ModuleWorldObjTemplBase.cppB5UIPb::ConsoleClass251::~ConsoleClass251 */
@@ -8409,17 +9147,15 @@ bool GameLogicObjTemplBaseModule::close()
 /* RECON: missing 33:59170 dice::hfe::world::_GLOBAL__N_Game_Objects_Base_ModuleWorldObjTemplBase.cppB5UIPb::ConsoleClass155::checkObjectRange */
 /* RECON: missing 33:59238 dice::hfe::world::_GLOBAL__N_Game_Objects_Base_ModuleWorldObjTemplBase.cppB5UIPb::ConsoleClass356::isObjectActive */
 /* RECON: missing 33:59310 dice::hfe::world::_GLOBAL__N_Game_Objects_Base_ModuleWorldObjTemplBase.cppB5UIPb::ConsoleClass133::isObjectActive */
-/* RECON: missing 33:59345 dice::hfe::world::ClassFactory */
-/* RECON: missing 33:59354 dice::hfe::world::ClassFactory */
+/* RECON: missing 33:59345 dice::hfe::world::ClassFactory::create */
+/* RECON: missing 33:59354 dice::hfe::world::ClassFactory::create */
 /* RECON: missing 33:59370 dice::hfe::world::_GLOBAL__N_Game_Objects_Base_ModuleWorldObjTemplBase.cppB5UIPb::ConsoleClass120::checkObjectRange */
 /* RECON: missing 33:59453 dice::hfe::world::_GLOBAL__N_Game_Objects_Base_ModuleWorldObjTemplBase.cppB5UIPb::ConsoleClass186::getReturnValueAsString */
 /* RECON: missing 33:59471 dice::hfe::world::_GLOBAL__N_Game_Objects_Base_ModuleWorldObjTemplBase.cppB5UIPb::ConsoleClass232::setArgFromString */
 /* RECON: missing 33:59496 dice::hfe::world::_GLOBAL__N_Game_Objects_Base_ModuleWorldObjTemplBase.cppB5UIPb::ConsoleClass135::checkObjectRange */
 /* RECON: missing 33:59557 dice::hfe::world::_GLOBAL__N_Game_Objects_Base_ModuleWorldObjTemplBase.cppB5UIPb::ConsoleClass411::checkObjectRange */
 /* RECON: missing 33:59561 dice::hfe::world::_GLOBAL__N_Game_Objects_Base_ModuleWorldObjTemplBase.cppB5UIPb::ConsoleClass399::objectHasRange */
-/* RECON: missing 33:59624 dice::hfe::world::_GLOBAL__N_Game_Objects_Base_ModuleWorldObjTemplBase.cppB5UIPb::ConsoleClass73::executeObjectMethod */
 /* RECON: missing 33:59632 dice::hfe::world::_GLOBAL__N_Game_Objects_Base_ModuleWorldObjTemplBase.cppB5UIPb::ConsoleClass197::checkObjectRange */
-/* RECON: missing 33:59647 dice::hfe::world::_GLOBAL__N_Game_Objects_Base_ModuleWorldObjTemplBase.cppB5UIPb::ConsoleClass377::executeObjectMethod */
 /* RECON: missing 33:59659 dice::hfe::world::_GLOBAL__N_Game_Objects_Base_ModuleWorldObjTemplBase.cppB5UIPb::ConsoleClass413::~ConsoleClass413 */
 /* RECON: missing 33:59663 dice::hfe::world::_GLOBAL__N_Game_Objects_Base_ModuleWorldObjTemplBase.cppB5UIPb::ConsoleClass107::~ConsoleClass107 */
 /* RECON: missing 33:59821 dice::hfe::world::_GLOBAL__N_Game_Objects_Base_ModuleWorldObjTemplBase.cppB5UIPb::ConsoleClass187::objectHasRange */
@@ -8430,7 +9166,7 @@ bool GameLogicObjTemplBaseModule::close()
 /* RECON: missing 33:60470 dice::hfe::world::_GLOBAL__N_Game_Objects_Base_ModuleWorldObjTemplBase.cppB5UIPb::ConsoleClass155::~ConsoleClass155 */
 /* RECON: missing 33:60477 dice::hfe::world::_GLOBAL__N_Game_Objects_Base_ModuleWorldObjTemplBase.cppB5UIPb::ConsoleClass112::~ConsoleClass112 */
 /* RECON: missing 33:60535 dice::hfe::world::_GLOBAL__N_Game_Objects_Base_ModuleWorldObjTemplBase.cppB5UIPb::ConsoleClass385::~ConsoleClass385 */
-/* RECON: missing 33:60623 dice::hfe::world::ClassFactory */
+/* RECON: missing 33:60623 dice::hfe::world::ClassFactory::create */
 /* RECON: missing 33:60690 dice::hfe::world::_GLOBAL__N_Game_Objects_Base_ModuleWorldObjTemplBase.cppB5UIPb::ConsoleClass250::getObjectRange */
 /* RECON: missing 33:60729 dice::hfe::world::_GLOBAL__N_Game_Objects_Base_ModuleWorldObjTemplBase.cppB5UIPb::ConsoleClass237::objectHasRange */
 /* RECON: missing 33:60773 dice::hfe::world::_GLOBAL__N_Game_Objects_Base_ModuleWorldObjTemplBase.cppB5UIPb::ConsoleClass232::~ConsoleClass232 */
@@ -8454,7 +9190,7 @@ bool GameLogicObjTemplBaseModule::close()
 /* RECON: missing 33:62126 dice::hfe::world::_GLOBAL__N_Game_Objects_Base_ModuleWorldObjTemplBase.cppB5UIPb::ConsoleClass353::checkObjectRange */
 /* RECON: missing 33:62196 dice::hfe::world::_GLOBAL__N_Game_Objects_Base_ModuleWorldObjTemplBase.cppB5UIPb::ConsoleClass111::isObjectActive */
 /* RECON: missing 33:62335 dice::hfe::world::_GLOBAL__N_Game_Objects_Base_ModuleWorldObjTemplBase.cppB5UIPb::ConsoleClass93::setArgFromString */
-/* RECON: missing 33:62354 dice::hfe::world::ClassFactory */
+/* RECON: missing 33:62354 dice::hfe::world::ClassFactory::create */
 /* RECON: missing 33:62423 dice::hfe::world::_GLOBAL__N_Game_Objects_Base_ModuleWorldObjTemplBase.cppB5UIPb::ConsoleClass174::getObjectRange */
 /* RECON: missing 33:62471 dice::hfe::world::_GLOBAL__N_Game_Objects_Base_ModuleWorldObjTemplBase.cppB5UIPb::ConsoleClass123::getObjectRange */
 /* RECON: missing 33:62633 dice::hfe::world::_GLOBAL__N_Game_Objects_Base_ModuleWorldObjTemplBase.cppB5UIPb::ConsoleClass148::setArgFromString */
@@ -8464,8 +9200,8 @@ bool GameLogicObjTemplBaseModule::close()
 /* RECON: missing 33:63023 dice::hfe::world::_GLOBAL__N_Game_Objects_Base_ModuleWorldObjTemplBase.cppB5UIPb::ConsoleClass188::objectHasRange */
 /* RECON: missing 33:63065 dice::hfe::world::_GLOBAL__N_Game_Objects_Base_ModuleWorldObjTemplBase.cppB5UIPb::ConsoleClass134::checkObjectRange */
 /* RECON: missing 33:63124 dice::hfe::world::_GLOBAL__N_Game_Objects_Base_ModuleWorldObjTemplBase.cppB5UIPb::ConsoleClass150::~ConsoleClass150 */
-/* RECON: missing 33:63182 dice::hfe::world::ClassFactory */
-/* RECON: missing 33:63254 dice::hfe::world::ClassFactory */
+/* RECON: missing 33:63182 dice::hfe::world::ClassFactory::create */
+/* RECON: missing 33:63254 dice::hfe::world::ClassFactory::create */
 /* RECON: missing 33:63505 dice::hfe::world::_GLOBAL__N_Game_Objects_Base_ModuleWorldObjTemplBase.cppB5UIPb::ConsoleClass399::~ConsoleClass399 */
 /* RECON: missing 33:63571 dice::hfe::world::_GLOBAL__N_Game_Objects_Base_ModuleWorldObjTemplBase.cppB5UIPb::ConsoleClass313::objectHasRange */
 /* RECON: missing 33:63580 dice::hfe::world::_GLOBAL__N_Game_Objects_Base_ModuleWorldObjTemplBase.cppB5UIPb::ConsoleClass239::objectHasRange */
@@ -8479,7 +9215,6 @@ bool GameLogicObjTemplBaseModule::close()
 /* RECON: missing 33:64513 dice::hfe::world::_GLOBAL__N_Game_Objects_Base_ModuleWorldObjTemplBase.cppB5UIPb::ConsoleClass123::isObjectActive */
 /* RECON: missing 33:64528 dice::hfe::world::_GLOBAL__N_Game_Objects_Base_ModuleWorldObjTemplBase.cppB5UIPb::ConsoleClass386::~ConsoleClass386 */
 /* RECON: missing 33:64548 dice::hfe::world::_GLOBAL__N_Game_Objects_Base_ModuleWorldObjTemplBase.cppB5UIPb::ConsoleClass233::~ConsoleClass233 */
-/* RECON: missing 33:64588 dice::hfe::world::_GLOBAL__N_Game_Objects_Base_ModuleWorldObjTemplBase.cppB5UIPb::ConsoleClass372::executeObjectMethod */
 /* RECON: missing 33:64632 dice::hfe::world::_GLOBAL__N_Game_Objects_Base_ModuleWorldObjTemplBase.cppB5UIPb::ConsoleClass99::getObjectRange */
 /* RECON: missing 33:64655 dice::hfe::world::_GLOBAL__N_Game_Objects_Base_ModuleWorldObjTemplBase.cppB5UIPb::ConsoleClass105::setArgFromString */
 /* RECON: missing 33:64714 dice::hfe::world::_GLOBAL__N_Game_Objects_Base_ModuleWorldObjTemplBase.cppB5UIPb::ConsoleClass310::objectHasRange */
@@ -8501,13 +9236,10 @@ bool GameLogicObjTemplBaseModule::close()
 /* RECON: missing 33:66294 dice::hfe::world::_GLOBAL__N_Game_Objects_Base_ModuleWorldObjTemplBase.cppB5UIPb::ConsoleClass197::getObjectRangeAsString */
 /* RECON: missing 33:66589 dice::hfe::world::_GLOBAL__N_Game_Objects_Base_ModuleWorldObjTemplBase.cppB5UIPb::ConsoleClass381::getObjectRangeAsString */
 /* RECON: missing 33:66676 dice::hfe::world::_GLOBAL__N_Game_Objects_Base_ModuleWorldObjTemplBase.cppB5UIPb::ConsoleClass233::getObjectRangeAsString */
-/* RECON: missing 33:66693 dice::hfe::world::_GLOBAL__N_Game_Objects_Base_ModuleWorldObjTemplBase.cppB5UIPb::ConsoleClass378::executeObjectMethod */
 /* RECON: missing 33:66854 dice::hfe::world::_GLOBAL__N_Game_Objects_Base_ModuleWorldObjTemplBase.cppB5UIPb::ConsoleClass251::executeObjectMethod */
 /* RECON: missing 33:66935 dice::hfe::world::_GLOBAL__N_Game_Objects_Base_ModuleWorldObjTemplBase.cppB5UIPb::ConsoleClass409::objectHasRange */
-/* RECON: missing 33:66941 dice::hfe::world::_GLOBAL__N_Game_Objects_Base_ModuleWorldObjTemplBase.cppB5UIPb::ConsoleClass379::executeObjectMethod */
 /* RECON: missing 33:67085 dice::hfe::world::_GLOBAL__N_Game_Objects_Base_ModuleWorldObjTemplBase.cppB5UIPb::ConsoleClass149::~ConsoleClass149 */
 /* RECON: missing 33:67182 dice::hfe::world::_GLOBAL__N_Game_Objects_Base_ModuleWorldObjTemplBase.cppB5UIPb::ConsoleClass349::~ConsoleClass349 */
-/* RECON: missing 33:67223 dice::hfe::world::_GLOBAL__N_Game_Objects_Base_ModuleWorldObjTemplBase.cppB5UIPb::ConsoleClass398::executeObjectMethod */
 /* RECON: missing 33:67248 dice::hfe::world::_GLOBAL__N_Game_Objects_Base_ModuleWorldObjTemplBase.cppB5UIPb::ConsoleClass237::setArgFromString */
 /* RECON: missing 33:67460 dice::hfe::world::_GLOBAL__N_Game_Objects_Base_ModuleWorldObjTemplBase.cppB5UIPb::ConsoleClass251::isObjectActive */
 /* RECON: missing 33:67511 dice::hfe::world::_GLOBAL__N_Game_Objects_Base_ModuleWorldObjTemplBase.cppB5UIPb::ConsoleClass104::getObjectRange */

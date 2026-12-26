@@ -19,6 +19,54 @@
     {
       "new": "    if (*g_phyForceSleeping == 1)\n        return;\n    if (m_sleepiness > 0)\n    {\n        m_sleepiness = m_sleepTimeout;\n        return;\n    }\n    m_object->updateFlags(0x800u, 0u);\n    m_sleepiness = m_sleepTimeout;\n",
       "old": "    if (*g_phyForceSleeping == 1)\n        return;\n    if (m_sleepiness <= 0)\n        m_object->updateFlags(0x800u, 0u);\n    m_sleepiness = m_sleepTimeout;\n"
+    },
+    {
+      "new": "#include <math.h>\n#include <iostream>\n",
+      "old": "#include <math.h>\n"
+    },
+    {
+      "new": "#include \"../Platform/X87Compat.h\"\n\nnamespace {\n    int* const   g_forceSleeping       = dice::hfe::Vars::getInt(\"phy-force-sleeping\", 0);\n    int* const   g_forceAwake          = dice::hfe::Vars::getInt(\"phy-force-awake\", 0);\n    float* const g_wheelFrictionLoss   = dice::hfe::Vars::getFloat(\"phy-fri-wheel\", 0.99f);\n    float* const g_wheelFrictionLoss2  = dice::hfe::Vars::getFloat(\"phy-fri-wheel2\", 1.0f);\n    float* const g_wheelInertia        = dice::hfe::Vars::getFloat(\"wheel-inertia\", 0.1f);\n    int* const   g_debugSpringOnServer = dice::hfe::Vars::getInt(\"phy-spring-server-debug\", 1);\n    int* const   g_debugSpringOnClient = dice::hfe::Vars::getInt(\"phy-spring-client-debug\", 0);\n    float* const g_torqueMult          = dice::hfe::Vars::getFloat(\"wh-torque-mult\", 0.5f);\n    float* const g_torqueOffs          = dice::hfe::Vars::getFloat(\"wh-torque-offs\", 1.0f);\n}\n\nnamespace dice {\n",
+      "old": "#include \"../Platform/X87Compat.h\"\n\nnamespace dice {\n"
+    },
+    {
+      "new": "",
+      "old": "namespace {\n     \n    int* const   g_phyForceSleeping = hfe::Vars::getInt(\"phy-force-sleeping\", 0);      \n    int* const   g_phyForceAwake    = hfe::Vars::getInt(\"phy-force-awake\", 0);         \n    float* const g_phyFriWheel      = hfe::Vars::getFloat(\"phy-fri-wheel\", 0.99f);     \n    float* const g_phyFriWheel2     = hfe::Vars::getFloat(\"phy-fri-wheel2\", 1.0f);     \n    float* const g_wheelInertia     = hfe::Vars::getFloat(\"wheel-inertia\", 0.1f);      \n}\n"
+    },
+    {
+      "new": "void PhysicsSpring::setIsSleeping()\n{\n    if (*g_forceAwake == 1)\n",
+      "old": "void PhysicsSpring::setIsSleeping()\n{\n    if (*g_phyForceAwake == 1)\n"
+    },
+    {
+      "new": "void PhysicsSpring::setSleepiness(int sleepiness)\n{\n    if (*g_forceAwake == 1)\n",
+      "old": "void PhysicsSpring::setSleepiness(int sleepiness)\n{\n    if (*g_phyForceAwake == 1)\n"
+    },
+    {
+      "new": "    if (*g_forceSleeping == 1)\n    {\n        m_sleepiness = 0;\n",
+      "old": "    if (*g_phyForceSleeping == 1)\n    {\n        m_sleepiness = 0;\n"
+    },
+    {
+      "new": "            Vec3 d;\n            d.x = m[0] * m_deflection.x + m[4] * m_deflection.y + m[8]  * m_deflection.z;\n            d.y = m[1] * m_deflection.x + m[5] * m_deflection.y + m[9]  * m_deflection.z;\n            d.z = m[2] * m_deflection.x + m[6] * m_deflection.y + m[10] * m_deflection.z;\n            Vec3 rest(m_relationToParentPosition.x - d.x,\n                      m_relationToParentPosition.y - d.y,\n                      m_relationToParentPosition.z - d.z);\n",
+      "old": "#if DEDICATED && !defined(_MSC_VER)\n             \n            using namespace moment_arithmetic;\n            const Vec3 rest=springRest(m,m_deflection,m_relationToParentPosition);\n#else\n            Vec3 d;\n            d.x = m[0] * m_deflection.x + m[4] * m_deflection.y + m[8]  * m_deflection.z;\n            d.y = m[1] * m_deflection.x + m[5] * m_deflection.y + m[9]  * m_deflection.z;\n            d.z = m[2] * m_deflection.x + m[6] * m_deflection.y + m[10] * m_deflection.z;\n            Vec3 rest;\n            rest.x = m_relationToParentPosition.x - d.x;\n            rest.y = m_relationToParentPosition.y - d.y;\n            rest.z = m_relationToParentPosition.z - d.z;\n#endif\n"
+    },
+    {
+      "new": "void PhysicsSpring::setIsSleepier()\n{\n    if (*g_forceAwake == 1)\n",
+      "old": "void PhysicsSpring::setIsSleepier()\n{\n    if (*g_phyForceAwake == 1)\n"
+    },
+    {
+      "new": "    if (*g_forceSleeping == 1)\n        return;\n",
+      "old": "    if (*g_phyForceSleeping == 1)\n        return;\n"
+    },
+    {
+      "new": "    static const float mod = -1.0f;\n    const float strength = springTemplate->getStrength();\n    float y = 0.15000001f;\n    if (strength > 0.0f)\n        y = -static_cast<IPhysicsSystem*>(basicPhysicsSystem)->getGravity() / (strength * 4.0f) * 1.5f;\n    if (y > 1.0f) y = 1.0f;\n    if (y < 0.0f) y = 0.0f;\n    m_deflection.x = 0.0f;\n    m_deflection.z = 0.0f;\n    m_deflection.y = y * mod;\n    return m_deflection;\n",
+      "old": "    const float strength=springTemplate->getStrength();\n    float y=(0.15000001f);\n    if ((((strength))>((0))))\n        y=((((-(static_cast<IPhysicsSystem*>(basicPhysicsSystem)->getGravity()))/((((strength))*((4))))))*((1.5f)));\n    if (((y)>((1)))) y=(1);\n    if (((y)<((0)))) y=(0);\n    m_deflection.x=m_deflection.z=0;\n    m_deflection.y=((float)(((y)*((-1)))));\n    return m_deflection;\n"
+    },
+    {
+      "new": "        m_wheelSpin = *g_wheelFrictionLoss2 * m_wheelSpin;\n",
+      "old": "        m_wheelSpin = *g_phyFriWheel2 * m_wheelSpin;\n"
+    },
+    {
+      "new": "    m_wheelSpin = *g_wheelFrictionLoss * m_wheelSpin;\n",
+      "old": "    m_wheelSpin = *g_phyFriWheel * m_wheelSpin;\n"
     }
   ],
   "version": 1

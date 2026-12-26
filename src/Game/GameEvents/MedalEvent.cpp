@@ -1,4 +1,6 @@
 /* RECON: partial 33:379 */ #line 1 "Game/GameEvents/MedalEvent.cpp"
+#include <iostream>
+#line 1
 #include "MedalEvent.h"
 
 #include "../IGame.h"                             
@@ -34,40 +36,15 @@ MedalEvent::MedalEvent(world::Medal medal, int field14, int field10)
     , m_medal(static_cast<int>(medal))                        
     , m_field10(field10)                                      
     , m_field14(field14)                                      
-/* RECON: unverified 33:28448 33:60177 */ {
+{
      
      
     if (gameLogic->isServer() && world::playerManager->getLocalHumanPlayer())    
         executeClient();
 }
 
-int MedalEvent::getType() const
-{
-    return GEMedal;
-}
-
- 
- 
-void MedalEvent::executeClient()
-/* RECON: different 33:55100 */ {
-    MedalNotification notification;
-    notification.medal   = m_medal;
-    notification.field10 = m_field10;
-    notification.field14 = m_field14;
-
-    eventManager->postEvent(ECHud, NOTIFY_MEDAL, &notification, 0.0f);    
-}
-
- 
- 
-bool MedalEvent::executeServer(int  )
-/* RECON: unverified 33:30349 */ {
-    return game->queryInterface(IID_IGameServer) != 0;
-}
-
- 
 bool MedalEvent::deSerialize(io::BitStream* stream)
-/* RECON: different 33:32807 */ {
+{
     m_medal   = stream->readUnsigned(32);
     m_field14 = stream->readUnsigned(8);
     m_field10 = stream->readUnsigned(4);
@@ -80,6 +57,7 @@ bool MedalEvent::deSerialize(io::BitStream* stream)
     return true;
 }
 
+ 
  
 bool MedalEvent::serialize(io::BitStream* stream)
 /* RECON: different 33:61851 */ {
@@ -99,6 +77,30 @@ bool MedalEvent::serialize(io::BitStream* stream)
         return true;
     stream->clearError();
     return false;
+}
+
+ 
+ 
+void MedalEvent::executeClient()
+/* RECON: different 33:55100 */ {
+    MedalNotification notification;
+    notification.medal   = m_medal;
+    notification.field10 = m_field10;
+    notification.field14 = m_field14;
+
+    eventManager->postEvent(ECHud, NOTIFY_MEDAL, &notification, 0.0f);    
+}
+
+ 
+bool MedalEvent::executeServer(int  )
+{
+    return game->queryInterface(IID_IGameServer) != 0;
+}
+
+ 
+int MedalEvent::getType() const
+{
+    return GEMedal;
 }
 
 }  

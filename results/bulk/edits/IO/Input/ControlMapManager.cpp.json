@@ -39,6 +39,14 @@
     {
       "new": "}  \n}  \n}  \nstatic int stub_end(int*) /* RECON: stub */ { int a[40]; a[0] = 0; a[1] = 0; stub_end(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_end(a); } return x+y+z; }\n",
       "old": "}  \n}  \n}  \n"
+    },
+    {
+      "new": "void ControlMapManager::applyActive()\n{\n    ControlMapSettings* active = static_cast<ControlMapSettings*>(m_active);\n\n    ControlMapSettings* target = static_cast<ControlMapSettings*>(\n        static_cast<IControlMapManager*>(static_cast<void*>(controlMapManager))\n            ->getControlMap(\"defaultPlayerInputControlMap\"));\n\n    if (active != 0 && target != 0)\n    {\n        target->m_invertMouse = active->m_invertMouse;\n        target->m_mouseSensitivity = active->m_mouseSensitivity;\n        target->m_keyboardSensitivity = active->m_keyboardSensitivity;\n        target->m_yawFactor = active->m_yawFactor;\n        target->m_pitchFactor = active->m_pitchFactor;\n\n        for (unsigned int i = 0; i < 4; ++i)\n            target->m_axisScale[i] = active->m_axisScale[i];\n    }\n}\n",
+      "old": "void ControlMapManager::applyActive()\n{\n    IControlMap* active = m_active;\n\n    IControlMapManager* self =\n        static_cast<IControlMapManager*>(static_cast<void*>(controlMapManager));   \n    IControlMap* target = self ? self->getControlMap(\"defaultPlayerInputControlMap\")    \n                               : 0;\n\n    if (active != 0 && target != 0)\n    {\n        target->setInvertMouse(active->getInvertMouse());                        \n        target->setMouseSensitivity(active->getMouseSensitivity());              \n        target->setKeyboardSensitivity(active->getKeyboardSensitivity());        \n        target->setYawFactor(active->getYawFactor());                            \n        target->setPitchFactor(active->getPitchFactor());                        \n\n        for (int i = 0; i < IDA_COUNT; ++i)                              \n            target->setAxisScale(static_cast<InputDeviceAxes>(i),\n                                 active->getAxisScale(static_cast<InputDeviceAxes>(i)));   \n    }\n}\n"
+    },
+    {
+      "new": "class ControlMapSettings : public IControlMap\n{\npublic:\n    char  m_unknown[0x30];\n    bool  m_invertMouse;\n    float m_mouseSensitivity;\n    float m_keyboardSensitivity;\n    float m_axisScale[4];\n    float m_yawFactor;\n    float m_pitchFactor;\n};\n\nconst int playerInputPushAndHold[] = {\n",
+      "old": "const int playerInputPushAndHold[] = {\n"
     }
   ],
   "version": 1

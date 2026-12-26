@@ -204,7 +204,7 @@ struct ConsoleArgumentSlot<float, true>
     virtual std::pair<const void*, const void*> getObjectRange() const                             \
         { return std::pair<const void*, const void*>(0, 0); }                                      \
     virtual std::pair<std::string, std::string> getObjectRangeAsString() const                     \
-        { return std::pair<std::string, std::string>(); }                                          \
+        { return std::pair<std::string, std::string>(std::string(), std::string()); }              \
     virtual void checkObjectRange(bool) { }
 
  
@@ -246,11 +246,13 @@ struct ConsoleArgumentSlot<float, true>
 #define BF2_CC_RETURN_AS_STRING                                                                    \
     virtual std::string getReturnValueAsString() const                                             \
     {                                                                                              \
-        if (!m_hasReturnValue)                                                                     \
-            return std::string();                                                                  \
-        std::ostringstream out;                                                                    \
-        out << m_returnValue;                                                                      \
-        return out.str();                                                                          \
+        if (m_hasReturnValue)                                                                      \
+        {                                                                                          \
+            std::ostringstream out;                                                                \
+            out << m_returnValue;                                                                  \
+            return out.str();                                                                      \
+        }                                                                                          \
+        return std::string();                                                                      \
     }
 
  

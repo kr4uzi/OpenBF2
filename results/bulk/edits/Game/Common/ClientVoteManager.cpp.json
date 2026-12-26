@@ -27,6 +27,10 @@
     {
       "new": "    event->setVoteItem(playerId);\n    event->setVoteCaster(world::playerManager->getLocalHumanPlayer()->getId());\n    if (!gameLogic->isServer()) {\n        const int localId = world::playerManager->getLocalHumanPlayer()->getId();\n        game->sendGameEvent(localId, event);\n    } else {\n        eventManager->postEventNextUpdate(ECGameLogic, 15, event);\n    }\n    m_messageDisplayed = false;\n    result = true;\n    return result;\n}\n",
       "old": "    event->setVoteItem(playerId);\n    event->setVoteCaster(world::playerManager->getLocalHumanPlayer()->getId());\n    if (gameLogic->isServer()) {\n        eventManager->postEventNextUpdate(ECGameLogic, 15, event);\n    } else {\n        const int localId = world::playerManager->getLocalHumanPlayer()->getId();\n        game->sendGameEvent(localId, event);\n    }\n    m_messageDisplayed = false;\n    return true;\n}\n"
+    },
+    {
+      "new": "#include <iostream>\n#include \"ClientVoteManager.h\"\n",
+      "old": "\n#include \"ClientVoteManager.h\"\n"
     }
   ],
   "version": 1

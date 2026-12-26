@@ -19,6 +19,14 @@
     {
       "new": "  GPICallbackData * lastCallback;\n  GPIBuffer updateproBuffer;\n  GPIBuffer updateuiBuffer;\n  GPIPeer * peerList;\n  DArray transfers;\n",
       "old": "  GPICallbackData * lastCallback;\n  GPIPeer * peerList;\n  GPIBuffer updateproBuffer;\n  GPIBuffer updateuiBuffer;\n  DArray transfers;\n"
+    },
+    {
+      "new": "  DArray transfers;\n  GPIPeer * peerList;\n",
+      "old": "  GPIPeer * peerList;\n  DArray transfers;\n"
+    },
+    {
+      "new": "  DArray transfers;\n  unsigned int nextTransferID;\n  GPIPeer * peerList;\n",
+      "old": "  DArray transfers;\n  GPIPeer * peerList;\n  unsigned int nextTransferID;\n"
     }
   ],
   "version": 1

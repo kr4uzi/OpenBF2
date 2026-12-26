@@ -374,29 +374,31 @@ float ServerSettings::getTeamRatioPercent() const
  
 void ServerSettings::setEndDelay(int value)
 /* RECON: different 33:42412 */ {
-    m_endDelay = std::max(10, value);
+    m_endDelay = (value > 10) ? value : 10;
 }
 
  
 void ServerSettings::setAllowFreeCam(bool value)
-/* RECON: different 33:49198 */ {
-    m_allowFreeCam = value;              
-    serverInfo->m_block.allowFreeCam = value;    
-    serverInfo->internalSetDirty();
+{
+    m_allowFreeCam = value;
+    ServerInfo* info = serverInfo;
+    info->m_block.allowFreeCam = value;
+    info->internalSetDirty();
 }
 
 void ServerSettings::setAllowExternalViews(bool value)
-/* RECON: different 33:60120 */ {
-    m_allowExternalViews = value;              
-    serverInfo->m_block.allowExternalViews = value;    
-    serverInfo->internalSetDirty();
+{
+    m_allowExternalViews = value;
+    ServerInfo* info = serverInfo;
+    info->m_block.allowExternalViews = value;
+    info->internalSetDirty();
 }
 
  
  
  
 void ServerSettings::setFriendlyFireWithMines(bool value)
-/* RECON: unverified 33:49071 */ {
+{
     m_friendlyFireWithMines = value;              
     serverInfo->m_block.friendlyFireWithMines = value;    
      
@@ -459,18 +461,20 @@ const std::string& ServerSettings::getPassword() const
 
  
 void ServerSettings::setAllowNoseCam(bool value)
-/* RECON: different 33:52887 */ {
+{
     m_allowNoseCam = value;                              
-    serverInfo->m_block.allowNoseCam = value;
-    serverInfo->internalSetDirty();
+    ServerInfo* info = serverInfo;
+    info->m_block.allowNoseCam = value;
+    info->internalSetDirty();
 }
 
  
 void ServerSettings::setHitIndicator(bool value)
-/* RECON: different 33:21904 */ {
+{
     m_hitIndicator = value;                              
-    serverInfo->m_block.hitIndicator = value;
-    serverInfo->internalSetDirty();
+    ServerInfo* info = serverInfo;
+    info->m_block.hitIndicator = value;
+    info->internalSetDirty();
 }
 
  
@@ -487,7 +491,7 @@ void ServerSettings::setTKPunishByDefault(bool value)
  
  
 void ServerSettings::setVotingEnabled(bool value)
-/* RECON: unverified 33:49788 */ {
+{
     m_votingEnabled = value;                             
     ServerInfo* info = serverInfo;
     info->m_block.votingEnabled = (value != 0) ? 1 : 0;
@@ -496,19 +500,21 @@ void ServerSettings::setVotingEnabled(bool value)
 
  
 void ServerSettings::setTeamVoteOnly(bool value)
-/* RECON: different 33:28908 */ {
+{
     m_teamVoteOnly = value;                              
-    serverInfo->m_block.teamVoteOnly = value;
-    serverInfo->internalSetDirty();
+    ServerInfo* info = serverInfo;
+    info->m_block.teamVoteOnly = value;
+    info->internalSetDirty();
 }
 
  
  
 void ServerSettings::setRadioSpamInterval(int value)
-/* RECON: different 33:26904 */ {
+{
     m_radioSpamInterval = value;                         
-    serverInfo->m_block.radioSpamInterval = value;
-    serverInfo->internalSetDirty();
+    ServerInfo* info = serverInfo;
+    info->m_block.radioSpamInterval = value;
+    info->internalSetDirty();
 }
 
 void ServerSettings::setRadioMaxSpamFlagCount(int value)
@@ -599,7 +605,7 @@ void ServerSettings::setCoopBotCount(int value)
  
  
 void ServerSettings::setWelcomeMessage(const std::string& value)
-/* RECON: unverified 33:24697 */ {
+{
     serverInfo->setWelcomeMsg(0, value);
     m_welcomeMessage = value;                            
 }

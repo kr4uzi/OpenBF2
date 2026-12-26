@@ -134,10 +134,10 @@ void GhostManager::reset()
 /* RECON: different 33:54075 */ {
     m_updateActiveGhostVec = true;                        
 
-    while (!m_resendQueue.empty())                        
+    while (m_resendQueue.size() > 0)
         m_resendQueue.pop_front();
 
-    m_ghostPrioHeap.resize(0);                            
+    m_ghostPrioHeap.resize(m_resendQueue.size());
 
     resetGhostStates(true);                               
     removeOldGhosts(true);                                
@@ -201,11 +201,11 @@ void GhostManager::removeGhostObjectFromHash(unsigned short netId)
  
  
 void GhostManager::resetGhostStates(bool full)
-/* RECON: different 33:34480 */ {
+{
     updateActiveGhostVec();                               
 
-    for (std::vector<GhostObject*>::iterator it = m_activeGhostVec.begin();
-         it != m_activeGhostVec.end(); ++it)
+    std::vector<GhostObject*>::iterator it = m_activeGhostVec.begin();
+    while (it != m_activeGhostVec.end())
     {
         GhostObject* const ghost = *it;
 
@@ -213,29 +213,30 @@ void GhostManager::resetGhostStates(bool full)
         {
             ghost->m_ghostableState = 3;                  
             ghost->m_priority = 10000.0f;                 
+            ++it;
+            continue;
         }
-        else
-        {
-            ghost->m_priority = 255.0f;                   
 
-            if (full)
-            {
-                 
-                int* const mask = ghost->m_stateMask;
-                mask[0] = -1;
-                mask[1] = -1;
-                mask[2] = -1;
-                mask[3] = -1;
-                mask[4] = -1;
-                mask[5] = -1;
-                mask[6] = -1;
-                mask[7] = -1;
-                mask[8] = -1;
-                mask[9] = -1;
-                mask[10] = -1;
-                mask[11] = -1;
-            }
+        ghost->m_priority = 255.0f;                   
+
+        if (full)
+        {
+             
+            int* const mask = ghost->m_stateMask;
+            mask[0] = -1;
+            mask[1] = -1;
+            mask[2] = -1;
+            mask[3] = -1;
+            mask[4] = -1;
+            mask[5] = -1;
+            mask[6] = -1;
+            mask[7] = -1;
+            mask[8] = -1;
+            mask[9] = -1;
+            mask[10] = -1;
+            mask[11] = -1;
         }
+        ++it;
     }
 }
 
@@ -243,27 +244,24 @@ void GhostManager::resetGhostStates(bool full)
  
  
 void GhostManager::removeOldGhosts(bool force)
-/* RECON: different 33:28571 */ {
+{
     for (std::vector<GhostObject*>::size_type i = 0; i < m_activeGhostVec.size(); ++i)
     {
         GhostObject* const ghost = m_activeGhostVec[i];
 
-        if (ghost->m_ghostableState != 3)                 
-            continue;
-        if (!force && ghost->m_accumulatedPriority > 0.0f)
-            continue;
-
-         
-        GhostObject* const stored = m_ghostObjects[ghost->m_ghostId];
-        if (!stored)
-            continue;
-
-        unsigned short ghostId = stored->m_ghostId;
-        m_ghostIdPool.push_back(ghostId);
-        removeGhostObjectFromHash(stored->m_networkableId);   
-        m_updateActiveGhostVec = true;                    
-        m_ghostObjects[stored->m_ghostId] = 0;            
-        delete stored;                                    
+        if (ghost->m_ghostableState == 3 && (force || ghost->m_accumulatedPriority <= 0.0f))
+        {
+            GhostObject* const stored = m_ghostObjects[ghost->m_ghostId];
+            if (stored)
+            {
+                int ghostId = stored->m_ghostId;
+                m_ghostIdPool.push_back(ghostId);
+                removeGhostObjectFromHash(stored->m_networkableId);
+                m_ghostObjects[stored->m_ghostId] = 0;
+                m_updateActiveGhostVec = true;
+                delete stored;
+            }
+        }
     }
 
     updateActiveGhostVec();                               
@@ -456,10 +454,11 @@ void GhostManager::removeGhostObject(GhostObject* ghost)
  
 void GhostManager::update(unsigned int tickCount)
 /* RECON: different 33:62460 */ {
-    m_ghostPrioHeap.resize(0);                            
+    std::vector<GhostObject*>& heap = m_ghostPrioHeap;
+    heap.resize(0);
 
-    m_tickCount   = tickCount;                            
     m_timeSeconds = static_cast<double>(tickCount) / 30.0;    
+    m_tickCount   = tickCount;                            
 
     updateActiveGhostVec();
 
@@ -468,17 +467,12 @@ void GhostManager::update(unsigned int tickCount)
     {
         GhostObject* const ghost = *it;
 
-        const int* const m = ghost->m_stateMask;
-        const bool hasSomethingToSay =
-            ghost->m_ghostableState != 1                  
-            || (m[0] | m[1] | m[2] | m[3] | m[4] | m[5]
-              | m[6] | m[7] | m[8] | m[9] | m[10] | m[11]) != 0;
-
-        if (hasSomethingToSay && ghost->m_ghostablePending)    
+        if ((ghost->m_ghostableState != 1 || ghost->hasStateChanges())
+            && ghost->m_ghostablePending)
         {
             ghost->m_accumulatedPriority += ghost->m_priority;    
-            m_ghostPrioHeap.push_back(ghost);
-            std::push_heap(m_ghostPrioHeap.begin(), m_ghostPrioHeap.end(), GhostLessComp());
+            heap.push_back(ghost);
+            std::push_heap(heap.begin(), heap.end(), GhostLessComp());
         }
     }
 }
@@ -487,6 +481,18 @@ void GhostManager::update(unsigned int tickCount)
  
  
  
+static inline world::IPlayerControlObject* findPlayerControlObject(world::IObject* object)
+/* RECON: unverified */ {
+    for (; object; object = object->getParent())
+    {
+        world::IPlayerControlObject* pco = static_cast<world::IPlayerControlObject*>(
+            object->queryInterface(world::IID_IPlayerControlObject));
+        if (pco)
+            return pco;
+    }
+    return 0;
+}
+
 bool GhostManager::updatePlayerControlObject(world::IPlayer* player, int frameCount)
 /* RECON: different 33:15152 */ {
     m_updateControlObject = true;                         
@@ -501,23 +507,14 @@ bool GhostManager::updatePlayerControlObject(world::IPlayer* player, int frameCo
         m_baseLineIndex = -1;
 
      
-    m_parachuteSoldierNetId = 0;                          
     m_controlObjectNetworkableId =
         player->getVehicle()->getNetworkable()->m_networkableId;           
+    m_parachuteSoldierNetId = 0;                          
     const bool controlObjectChanged =
         previousControlNetId != m_controlObjectNetworkableId;
 
      
-    world::IPlayerControlObject* pco = 0;
-    for (world::IObject* o = player->getVehicle(); o; o = o->getParent())
-    {
-        pco = static_cast<world::IPlayerControlObject*>(
-                  o->queryInterface(world::IID_IPlayerControlObject));
-        if (pco)
-            break;
-    }
-
-    if (pco)
+    if (findPlayerControlObject(player->getVehicle()))
     {
          
         world::IObject* const vehicle = player->getVehicle();
@@ -561,21 +558,9 @@ world::IObject* getSoldier(world::IObject* object)
             == world::CID_SoldierTemplate)
         return object;                                    
 
-    world::IPlayerControlObject* pco = 0;
-    for (world::IObject* o = object; o; o = o->getParent())
-    {
-        pco = static_cast<world::IPlayerControlObject*>(
-                  o->queryInterface(world::IID_IPlayerControlObject));
-        if (pco)
-            break;
-    }
-
-    if (pco
-        && pco->getOwnCameras()->empty()                  
-        && pco->isChildSoldierActive())                   
-    {
-        return pco->getOccupingObject();                  
-    }
+    world::IPlayerControlObject* pco = findPlayerControlObject(object);
+    if (pco && pco->getOwnCameras()->empty() && pco->isChildSoldierActive())
+        return pco->getOccupingObject();
     return 0;
 }
 
@@ -1125,7 +1110,8 @@ bool GhostManager::readControlObjectState(io::BitStream* stream)
  
 std::vector<PrioInfo>* GhostManager::getGhostPrioVec()
 /* RECON: different 33:48631 */ {
-    m_ghostPrioVec.resize(0);                             
+    PrioInfo empty;
+    m_ghostPrioVec.resize(0, empty);
 
     updateActiveGhostVec();
 
@@ -1133,8 +1119,8 @@ std::vector<PrioInfo>* GhostManager::getGhostPrioVec()
          it != m_activeGhostVec.end(); ++it)
     {
         GhostObject* const ghost = *it;
-        if (ghost->m_isStaticGhost || ghost->m_ghostableState != 1)
-            continue;                                     
+        if (!ghost->m_isStaticGhost && ghost->m_ghostableState == 1)
+        {
 
          
         int templateId = 0;
@@ -1154,6 +1140,7 @@ std::vector<PrioInfo>* GhostManager::getGhostPrioVec()
         info.m_priority   = ghost->m_priority;            
         m_ghostPrioVec.push_back(info);
         std::push_heap(m_ghostPrioVec.begin(), m_ghostPrioVec.end(), GhostPrioLessComp());
+        }
     }
 
     return &m_ghostPrioVec;
@@ -1179,6 +1166,8 @@ void GhostManager::debugShowActiveGhosts()
 
         std::string name("(invalid template id)");
         std::string className("(unknown)");
+        char buf[256];
+        (void)buf;
         if (templ)
         {
             name = templ->getName();
@@ -1220,11 +1209,10 @@ void GhostManager::removeGhostable(unsigned short netId)
  
 std::vector<GhostManager::GhostSaveBufferEntry>*
 GhostManager::allocGhostSaveBuffer(int entries)
-/* RECON: different 33:27179 */ {
+{
     if (m_saveBufferPool.empty())                         
     {
-        std::vector<GhostSaveBufferEntry>* const buffer = new std::vector<GhostSaveBufferEntry>();
-        buffer->resize(entries);                          
+        std::vector<GhostSaveBufferEntry>* const buffer = new std::vector<GhostSaveBufferEntry>(entries);
         buffer->resize(0);                                
         m_allSaveBuffers.push_back(buffer);               
         return buffer;
@@ -1236,7 +1224,7 @@ GhostManager::allocGhostSaveBuffer(int entries)
 }
 
 void GhostManager::freeGhostSaveBuffer(std::vector<GhostManager::GhostSaveBufferEntry>* buffer)
-/* RECON: different 33:54702 */ {
+{
     buffer->resize(0);                                    
     m_saveBufferPool.push_back(buffer);                   
 }
@@ -1861,35 +1849,65 @@ bool GhostManager::readData(io::BitStream& stream)
  
  
 void io::NetworkableStateMask::doOperation(const io::NetworkableStateMask& other, io::StateMaskOp op)
-/* RECON: different 33:47581 */ {
-    const int operation = static_cast<int>(op);
-
-    if (operation == 1)                                   
+{
+    switch (static_cast<int>(op))
     {
-        for (int i = 0; i < 12; ++i)
-            m_opaque[i] |= other.m_opaque[i];
-        return;
-    }
-
-    if (operation > 1)
-    {
-        if (operation == 2)                               
-        {
-            for (int i = 0; i < 12; ++i)
-                m_opaque[i] &= ~other.m_opaque[i];
-            return;
-        }
-        if (operation != 3)                               
-            return;
-        for (int i = 0; i < 12; ++i)                      
-            m_opaque[i] &= other.m_opaque[i];
-        return;
-    }
-
-    if (operation == 0)                                   
-    {
-        for (int i = 0; i < 12; ++i)
-            m_opaque[i] = other.m_opaque[i];
+    case 3:
+        m_opaque[0] &= other.m_opaque[0];
+        m_opaque[1] &= other.m_opaque[1];
+        m_opaque[2] &= other.m_opaque[2];
+        m_opaque[3] &= other.m_opaque[3];
+        m_opaque[4] &= other.m_opaque[4];
+        m_opaque[5] &= other.m_opaque[5];
+        m_opaque[6] &= other.m_opaque[6];
+        m_opaque[7] &= other.m_opaque[7];
+        m_opaque[8] &= other.m_opaque[8];
+        m_opaque[9] &= other.m_opaque[9];
+        m_opaque[10] &= other.m_opaque[10];
+        m_opaque[11] &= other.m_opaque[11];
+        break;
+    case 2:
+        m_opaque[0] &= ~other.m_opaque[0];
+        m_opaque[1] &= ~other.m_opaque[1];
+        m_opaque[2] &= ~other.m_opaque[2];
+        m_opaque[3] &= ~other.m_opaque[3];
+        m_opaque[4] &= ~other.m_opaque[4];
+        m_opaque[5] &= ~other.m_opaque[5];
+        m_opaque[6] &= ~other.m_opaque[6];
+        m_opaque[7] &= ~other.m_opaque[7];
+        m_opaque[8] &= ~other.m_opaque[8];
+        m_opaque[9] &= ~other.m_opaque[9];
+        m_opaque[10] &= ~other.m_opaque[10];
+        m_opaque[11] &= ~other.m_opaque[11];
+        break;
+    case 0:
+        m_opaque[0] = other.m_opaque[0];
+        m_opaque[1] = other.m_opaque[1];
+        m_opaque[2] = other.m_opaque[2];
+        m_opaque[3] = other.m_opaque[3];
+        m_opaque[4] = other.m_opaque[4];
+        m_opaque[5] = other.m_opaque[5];
+        m_opaque[6] = other.m_opaque[6];
+        m_opaque[7] = other.m_opaque[7];
+        m_opaque[8] = other.m_opaque[8];
+        m_opaque[9] = other.m_opaque[9];
+        m_opaque[10] = other.m_opaque[10];
+        m_opaque[11] = other.m_opaque[11];
+        break;
+    case 1:
+        m_opaque[0] |= other.m_opaque[0];
+        m_opaque[1] |= other.m_opaque[1];
+        m_opaque[2] |= other.m_opaque[2];
+        m_opaque[3] |= other.m_opaque[3];
+        m_opaque[4] |= other.m_opaque[4];
+        m_opaque[5] |= other.m_opaque[5];
+        m_opaque[6] |= other.m_opaque[6];
+        m_opaque[7] |= other.m_opaque[7];
+        m_opaque[8] |= other.m_opaque[8];
+        m_opaque[9] |= other.m_opaque[9];
+        m_opaque[10] |= other.m_opaque[10];
+        m_opaque[11] |= other.m_opaque[11];
+        break;
     }
 }
 
@@ -2067,15 +2085,9 @@ bool io::NetworkManager::setNetUpdate(io::BitStream& stream, io::NetworkableDesc
     {
         io::BSPosition mark;
         if (stream.m_readWriteSwitch == 1)
-        {
-            mark.m_readWriteSwitch = 1;
-            mark.m_position        = stream.m_readBitPos;
-        }
+            mark.set(stream.m_readBitPos, 1);
         else
-        {
-            mark.m_readWriteSwitch = stream.m_readWriteSwitch;
-            mark.m_position        = stream.m_bitPos;
-        }
+            mark.set(stream.m_bitPos, stream.m_readWriteSwitch);
 
         for (std::vector<INetworkable*>::iterator n = it->networkables.begin();
              n != it->networkables.end(); ++n)
@@ -2297,15 +2309,9 @@ bool io::NetworkManager::setNetUpdateDelta(io::BitStream& stream,
     {
         io::BSPosition mark;
         if (stream.m_readWriteSwitch == 1)
-        {
-            mark.m_readWriteSwitch = 1;
-            mark.m_position        = stream.m_readBitPos;
-        }
+            mark.set(stream.m_readBitPos, 1);
         else
-        {
-            mark.m_readWriteSwitch = stream.m_readWriteSwitch;
-            mark.m_position        = stream.m_bitPos;
-        }
+            mark.set(stream.m_bitPos, stream.m_readWriteSwitch);
 
         for (std::vector<INetworkable*>::iterator n = it->networkables.begin();
              n != it->networkables.end(); ++n)
@@ -2366,8 +2372,8 @@ void GhostManager::handleEvent(EventCategory, unsigned int, EventNode*, void*)
 
 }  
 }  
-/* RECON: missing 33:28713 _ZSt6__copyISt15_Deque_iteratorItRKtPS1_ES0_ItRtPtEET0_T_S9_S8_St26random_access_iterator_tag */
-/* RECON: missing 33:29144 dice::hfe::Hash */
-/* RECON: missing 33:44644 _ZSt6__copyISt15_Deque_iteratorIPSt6vectorIN4dice3hfe12GhostManager20GhostSaveBufferEntryESaIS5_EERKS8_PS9_ES0_IS8_RS8_PS8_EET0_T_SH_SG_St26random_access_iterator_tag */
-/* RECON: missing 33:55413 _ZSt24__uninitialized_copy_auxIN9__gnu_cxx17__normal_iteratorIPKN4dice3hfe8PrioInfoESt6vectorIS4_SaIS4_EEEEPS4_ET0_T_SD_SC_12__false_type */
-/* RECON: missing 33:67793 _ZSt24__uninitialized_copy_auxISt15_Deque_iteratorIN4dice3hfe12GhostManager16ResendQueueEntryERKS4_PS5_ES0_IS4_RS4_PS4_EET0_T_SD_SC_12__false_type */
+/* RECON: missing 33:28713 std::__copy */
+/* RECON: missing 33:29144 dice::hfe::Hash::exists */
+/* RECON: missing 33:44644 std::__copy */
+/* RECON: missing 33:55413 std::__uninitialized_copy_aux */
+/* RECON: missing 33:67793 std::__uninitialized_copy_aux */

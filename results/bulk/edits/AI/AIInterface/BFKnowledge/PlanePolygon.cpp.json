@@ -1,0 +1,25 @@
+{
+  "edits": [
+    {
+      "new": "namespace dice {\nnamespace hfe {\n\nstatic inline Vec2 subtractVec2(const Vec2& lhs, const Vec2& rhs)\n{\n    Vec2 result(lhs.x - rhs.x, lhs.y - rhs.y);\n    return result;\n}\n\nstatic inline float dotVec2(const Vec2& lhs, const Vec2& rhs)\n{\n    return lhs.x * rhs.x + lhs.y * rhs.y;\n}\n\n \nPlanePolygon::PlanePolygon()\n{\n}\n",
+      "old": "namespace dice {\nnamespace hfe {\n\n \nPlanePolygon::PlanePolygon()\n{\n}\n"
+    },
+    {
+      "new": "    std::list<Vec2> transformed;\n    Vec2 flat(0.0f, 0.0f);\n    Vec3 point(0.0f, 0.0f, 0.0f);\n",
+      "old": "    std::list<Vec2> transformed;\n    Vec2 flat;\n    flat.x = 0.0f;\n    flat.y = 0.0f;\n    Vec3 point;\n    point.x = 0.0f;\n    point.y = 0.0f;\n    point.z = 0.0f;\n"
+    },
+    {
+      "new": "        vec2ToVec3XZ(*it, point);\n        const float x = m[0] * point.x + m[4] * point.y + m[8] * point.z + m[12];\n        const float y = m[1] * point.x + m[5] * point.y + m[9] * point.z + m[13];\n        const float z = m[2] * point.x + m[6] * point.y + m[10] * point.z + m[14];\n        point.x = x;\n        point.y = y;\n        point.z = z;\n",
+      "old": "        vec2ToVec3XZ(*it, point);\n        const double y = static_cast<double>(m[9]) * point.z + static_cast<double>(m[5]) * point.y +\n                         static_cast<double>(m[1]) * point.x + m[13];\n        const double z = static_cast<double>(point.z) * m[10] + static_cast<double>(point.y) * m[6] +\n                         static_cast<double>(point.x) * m[2] + m[14];\n        point.x = static_cast<float>(static_cast<double>(m[4]) * point.y +\n                                     static_cast<double>(m[0]) * point.x +\n                                     static_cast<double>(m[8]) * point.z + m[12]);\n        point.y = static_cast<float>(y);\n        point.z = static_cast<float>(z);\n"
+    },
+    {
+      "new": "    Vec2 scaled(0.0f, 0.0f);\n    out.clear();\n    for (std::list<Vec2>::const_iterator it = m_vertices.begin(); it != m_vertices.end(); ++it)\n    {\n        scaled.x = it->x * scale.x;\n        scaled.y = scale.y * it->y;\n",
+      "old": "    Vec2 scaled;\n    scaled.x = 0.0f;\n    scaled.y = 0.0f;\n    out.clear();\n    for (std::list<Vec2>::const_iterator it = m_vertices.begin(); it != m_vertices.end(); ++it)\n    {\n        scaled.x = scale.x * it->x;\n        scaled.y = it->y * scale.y;\n"
+    },
+    {
+      "new": "    Vec2 normal( 0.0f, 0.0f );\n    Vec2 diff( 0.0f, 0.0f );\n    Vec2 other( 0.0f, 0.0f );\n    getNormal(a, normal);\n     \n    diff = subtractVec2(*m_vertices.end(), b);\n    float previous = dotVec2(diff, normal);\n    std::list<Vec2>::const_iterator it = m_vertices.begin();\n    diff = subtractVec2(*it, b);\n    float current = dotVec2(diff, normal);\n     \n    if (previous >= 0.0f ? current <= 0.0f : current >= 0.0f)\n        return true;\n    previous = current;\n    for (++it; it != m_vertices.end(); ++it)\n    {\n        diff = subtractVec2(*it, b);\n        current = dotVec2(diff, normal);\n        if (!(previous >= 0.0f))\n        {\n             \n            if (dotVec2(other, normal) >= 0.0f)\n                return true;\n        }\n",
+      "old": "    Vec2 normal( 0.0f, 0.0f );\n    getNormal(a, normal);\n     \n    const Vec2& last = *m_vertices.end();\n    float previous = (last.x - b.x) * normal.x + (last.y - b.y) * normal.y;\n    std::list<Vec2>::const_iterator it = m_vertices.begin();\n    float current = (it->x - b.x) * normal.x + (it->y - b.y) * normal.y;\n     \n    if (previous >= 0.0f ? current <= 0.0f : current >= 0.0f)\n        return true;\n    previous = current;\n    for (++it; it != m_vertices.end(); ++it)\n    {\n        current = (it->x - b.x) * normal.x + (it->y - b.y) * normal.y;\n        if (!(previous >= 0.0f))\n        {\n             \n            if (normal.x * 0.0f + normal.y * 0.0f >= 0.0f)\n                return true;\n        }\n"
+    }
+  ],
+  "version": 1
+}

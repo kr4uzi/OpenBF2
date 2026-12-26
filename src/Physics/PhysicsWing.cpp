@@ -18,6 +18,11 @@
 #include "../Game/Objects/ObjectLayoutAccess.h"               
 #include "../Game/Utility/Vars.h"
 
+namespace {
+    int* const g_forceSleeping = dice::hfe::Vars::getInt("phy-force-sleeping", 0);
+    int* const g_forceAwake    = dice::hfe::Vars::getInt("phy-force-awake", 0);
+}
+
 namespace dice {
 namespace hfe {
 namespace world {
@@ -28,8 +33,6 @@ extern IBase* heightmapCluster;
 namespace {
      
      
-    int* const g_wingForceSleeping = hfe::Vars::getInt("phy-force-sleeping", 0);    
-    int* const g_wingForceAwake    = hfe::Vars::getInt("phy-force-awake", 0);       
     float* const g_phyWingWaterMod = hfe::Vars::getFloat("phy-wing-water-mod", 10.0f);    
 }
 
@@ -55,18 +58,17 @@ int  PhysicsWing::getRef()  { return m_refCount; }
 int  PhysicsWing::release()
 /* RECON: different 33:48539 */ {
     const int left = m_refCount - 1;
-    const bool last = (m_refCount == 1);
     m_refCount = left;
-    if (last)
-        delete this;                                                                  
+    if (left == 0)
+        delete this;
     return left;
 }
 
 void* PhysicsWing::queryInterface(unsigned int iid) const
-/* RECON: different 33:46518 */ {
-    if (iid == IID_IBase || iid == IID_IPhysicsNode)
+{
+    if (iid == IID_IBase)
         return const_cast<PhysicsWing*>(this);
-    return 0;
+    return iid == IID_IPhysicsNode ? const_cast<PhysicsWing*>(this) : 0;
 }
 
 
@@ -81,7 +83,7 @@ void PhysicsWing::reset(bool full)
  
 void PhysicsWing::setIsSleeping()
 /* RECON: different 33:48453 */ {
-    if (*g_wingForceAwake == 1)
+    if (*g_forceAwake == 1)
     {
         m_sleepiness = m_sleepTimeout;                                                
         m_object->updateFlags(0x800u, 0u);                                            
@@ -93,13 +95,13 @@ void PhysicsWing::setIsSleeping()
 
 void PhysicsWing::setSleepiness(int sleepiness)
 /* RECON: different 33:60399 */ {
-    if (*g_wingForceAwake == 1)
+    if (*g_forceAwake == 1)
     {
         m_sleepiness = m_sleepTimeout;
         m_object->updateFlags(0x800u, 0u);
         return;
     }
-    if (*g_wingForceSleeping == 1)
+    if (*g_forceSleeping == 1)
     {
         m_sleepiness = 0;
         m_object->updateFlags(0u, 0x800u);
@@ -120,7 +122,7 @@ void PhysicsWing::setSleepiness(int sleepiness)
 
 void PhysicsWing::setIsSleepier()
 /* RECON: different 33:35098 */ {
-    if (*g_wingForceAwake == 1)
+    if (*g_forceAwake == 1)
         return;
     if (m_sleepiness > 1)
     {
@@ -135,7 +137,7 @@ void PhysicsWing::setIsSleepier()
 
 void PhysicsWing::setIsAwake()
 /* RECON: different 33:33440 */ {
-    if (*g_wingForceSleeping == 1)
+    if (*g_forceSleeping == 1)
         return;
     if (m_sleepiness <= 0)
         m_object->updateFlags(0x800u, 0u);

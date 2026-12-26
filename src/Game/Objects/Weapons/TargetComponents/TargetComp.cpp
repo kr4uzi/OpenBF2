@@ -69,7 +69,7 @@ bool TargetComp::preUpdate() { return false; }
  
 TargetComp::TargetComp(TargetCompTemplate* objectTemplate)
     : m_targetRefCount(1)
-    , m_targetPoint()
+    , m_targetPoint(0.0f, 0.0f, 0.0f)
     , m_onLockWeapon(0)
     , m_onLockWeaponLastTick(0)
     , m_targetObject()
@@ -82,11 +82,7 @@ TargetComp::TargetComp(TargetCompTemplate* objectTemplate)
     , m_zoomed(false)
     , m_allowTargetSeek(false)
     , m_targetTemplate(objectTemplate)
-/* RECON: different 33:24260 33:56685 */ {
-    m_refCount = 1;
-    m_targetPoint.x = 0.0f;
-    m_targetPoint.y = 0.0f;
-    m_targetPoint.z = 0.0f;
+{
 }
 
 TargetComp::~TargetComp()
@@ -141,12 +137,15 @@ int TargetComp::release()
 }
 
 void* TargetComp::queryInterface(unsigned int iid) const
-/* RECON: different 33:60181 */ {
-    TargetComp* const self = const_cast<TargetComp*>(this);
-    if (iid == IID_IBase || iid == IID_IObjectComponent)
-        return self;
-    if (iid == IID_IWeaponComp || iid == IID_IWeaponTargetComp)
-        return static_cast<IWeaponTargetComp*>(self);
+{
+    if (iid == IID_IBase)
+        return const_cast<TargetComp*>(this);
+    if (iid == IID_IObjectComponent)
+        return const_cast<TargetComp*>(this);
+    if (iid == IID_IWeaponComp)
+        return const_cast<IWeaponTargetComp*>(static_cast<const IWeaponTargetComp*>(this));
+    if (iid == IID_IWeaponTargetComp)
+        return const_cast<IWeaponTargetComp*>(static_cast<const IWeaponTargetComp*>(this));
     return 0;
 }
 
@@ -239,8 +238,8 @@ void TargetComp::setCurrentProjectile(IObject*) {}
 void TargetComp::setTargetDirection(Vec3, Vec3) {}
 
 io::PlayerInputMap TargetComp::getTargetInput() const
-/* RECON: different 33:35805 */ {
-    return m_targetTemplate->getTargetInput();
+{
+    return io::PINone;
 }
 
 IObject* TargetComp::getProjectile() const { return 0; }
@@ -387,9 +386,10 @@ bool TargetComp::hasTargetLock() const
 }
 
 int TargetComp::getTargetObjectNetworkId() const
-/* RECON: different 33:59895 */ {
-    IObject* const target = getTargetObject();
-    return target ? static_cast<TargetObject*>(target)->getTargetObjectId() : 0;
+{
+    if (m_targetObject.get())
+        return static_cast<TargetObject*>(m_targetObject.get())->getTargetObjectId();
+    return 0;
 }
 
 int TargetComp::getTargetType() const
@@ -400,19 +400,24 @@ int TargetComp::getTargetType() const
     SeekClosestTargetCompTemplate* const seek =
         static_cast<SeekClosestTargetCompTemplate*>(
             projectileTemplate->getComponentFromClassID(CID_SeekClosestTargetCompTemplate));
-    return seek ? static_cast<int>(seek->getTargetType()) : 0;
+    if (!seek)
+        return 0;
+    return static_cast<int>(seek->getTargetType());
 }
 
 float TargetComp::getMaxTargetDistance() const
 /* RECON: different 33:37480 */ {
-    const float authored = m_targetTemplate->getMaxDistance();
     IObjectTemplate* const projectileTemplate = firearm()->getProjectileTemplate();
     if (!projectileTemplate)
-        return authored;
+        return m_targetTemplate->getMaxDistance();
     SeekClosestTargetCompTemplate* const seek =
         static_cast<SeekClosestTargetCompTemplate*>(
             projectileTemplate->getComponentFromClassID(CID_SeekClosestTargetCompTemplate));
-    return seek ? std::min(authored, seek->getMaxTargetDistance()) : authored;
+    if (!seek)
+        return m_targetTemplate->getMaxDistance();
+    const float seekDistance = seek->getMaxTargetDistance();
+    const float authored = m_targetTemplate->getMaxDistance();
+    return authored > seekDistance ? seekDistance : authored;
 }
 
 int TargetComp::getTargetSystem() const
@@ -490,12 +495,15 @@ int TargetCompTemplate::release()
 }
 
 void* TargetCompTemplate::queryInterface(unsigned int iid) const
-/* RECON: different 33:57756 */ {
-    TargetCompTemplate* const self = const_cast<TargetCompTemplate*>(this);
-    if (iid == IID_IBase || iid == IID_IObjectTemplateComponent || iid == IID_IWeaponCompTemplate)
-        return static_cast<IObjectTemplateComponent*>(self);
+{
+    if (iid == IID_IBase)
+        return const_cast<TargetCompTemplate*>(this);
+    if (iid == IID_IObjectTemplateComponent)
+        return const_cast<TargetCompTemplate*>(this);
+    if (iid == IID_IWeaponCompTemplate)
+        return const_cast<TargetCompTemplate*>(this);
     if (iid == io::IID_IConsoleSaveable)
-        return static_cast<io::IConsoleSaveable*>(self);
+        return const_cast<io::IConsoleSaveable*>(static_cast<const io::IConsoleSaveable*>(this));
     return 0;
 }
 
@@ -509,16 +517,18 @@ void* TargetCompTemplate::queryImplementation(unsigned int classId)
  
 std::ostream& operator<<(std::ostream& stream, TargetSystem value)
 /* RECON: different 33:30360 */ {
+    const char* name;
     switch (value)
     {
-    case TSNone:        stream << "TSNone";        break;
-    case TSHeatSeeking: stream << "TSHeatSeeking"; break;
-    case TSLaserGuided: stream << "TSLaserGuided"; break;
-    case TSWireGuided:  stream << "TSWireGuided";  break;
-    case TSTVGuided:    stream << "TSTVGuided";    break;
-    case TSParabellic:  stream << "TSParabellic";  break;
-    default: break;
+    case TSNone:        name = "TSNone";        break;
+    case TSHeatSeeking: name = "TSHeatSeeking"; break;
+    case TSLaserGuided: name = "TSLaserGuided"; break;
+    case TSWireGuided:  name = "TSWireGuided";  break;
+    case TSTVGuided:    name = "TSTVGuided";    break;
+    case TSParabellic:  name = "TSParabellic";  break;
+    default: return stream;
     }
+    stream << name;
     return stream;
 }
 

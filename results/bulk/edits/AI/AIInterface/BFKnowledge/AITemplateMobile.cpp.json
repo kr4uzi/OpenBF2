@@ -1,0 +1,9 @@
+{
+  "edits": [
+    {
+      "new": "#include <iostream>\n#include \"AITemplateMobile.h\"\n",
+      "old": "\n#include \"AITemplateMobile.h\"\n"
+    }
+  ],
+  "version": 1
+}

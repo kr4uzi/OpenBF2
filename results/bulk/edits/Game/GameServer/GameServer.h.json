@@ -3,6 +3,10 @@
     {
       "new": "    volatile int     m_refCount;                                        \n",
       "old": "    int     m_refCount;                                        \n"
+    },
+    {
+      "new": "    bool simulatePlayersPhysics(float dt);                     \n",
+      "old": "    void simulatePlayersPhysics(float dt);                     \n"
     }
   ],
   "version": 1

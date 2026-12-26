@@ -889,7 +889,7 @@ void Emitter::playParticleCollisionSound(const Vec3& position, int material, int
 }  
 }  
 }  
-/* RECON: missing 33:15423 dice::hfe */
+/* RECON: missing 33:15423 dice::hfe::operator<< */
 /* RECON: missing 33:33187 dice::hfe::world::EmitterTemplate::queryImplementation */
 /* RECON: missing 33:39471 _ZThn8_N4dice3hfe5world15EmitterTemplate10makeScriptEPNS0_2io7IStreamE */
 /* RECON: missing 33:44362 dice::hfe::world::EmitterTemplate::getClassID */

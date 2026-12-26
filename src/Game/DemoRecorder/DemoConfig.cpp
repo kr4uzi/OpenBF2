@@ -22,34 +22,6 @@ namespace hfe {
 
 namespace {
 using namespace dice::hfe;
-static int stub_0(int*) /* RECON: stub 33:38688 */ { int a[40]; a[0] = 0; stub_0(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_0(a); } return x+y+z; }  
-std::ostream& operator<<(std::ostream& os, DemoConfig::DemoMode m)
-{
-    switch (m) {
-    case DemoConfig::PLAYBACK:    os << "playback";    break;
-    case DemoConfig::RECORD:      os << "record";      break;
-    case DemoConfig::RENDER:      os << "render";      break;
-    case DemoConfig::RENDERSOUND: os << "rendersound"; break;
-    default:
-        Debug(DEBUGTYPE_6, "Game/DemoRecorder/DemoConfig.cpp", 83)       
-            << "Invalid demoMode " << (int)m;
-    }
-    return os;
-}
-
-std::ostream& operator<<(std::ostream& os, DemoConfig::CameraMode m)
-{
-    switch (m) {
-    case DemoConfig::USER:            os << "user";     break;
-    case DemoConfig::CAMERA_RECORD:   os << "record";   break;
-    case DemoConfig::CAMERA_PLAYBACK: os << "playback"; break;
-    default:
-        Debug(DEBUGTYPE_6, "Game/DemoRecorder/DemoConfig.cpp", 120)      
-            << "Invalid cameraMode " << (int)m;
-    }
-    return os;
-}
-
  
 std::string demoGetString(std::istream& is)
 /* RECON: different 33:37551 */ {
@@ -67,14 +39,29 @@ std::string demoGetPath(std::istream& is)
     return getFixPathDelimiters(demoGetString(is), '/');
 }
 
+ 
 int   demoGetInt(std::istream& is)   { int v = 0;      is >> std::ws >> v; return v; }
-bool  demoGetBool(std::istream& is)  { bool v = false; is >> std::ws >> v; return v; }
-float demoGetFloat(std::istream& is) { float v = 0.0f; is >> std::ws >> v; return v; }
 
+bool  demoGetBool(std::istream& is)  { bool v = false; is >> std::ws >> v; return v; }
+
+float demoGetFloat(std::istream& is) { float v = 0.0f; is >> std::ws >> v; return v; }
+std::ostream& operator<<(std::ostream& os, DemoConfig::DemoMode m)
+{
+    switch (m) {
+    case DemoConfig::PLAYBACK:    os << "playback";    break;
+    case DemoConfig::RECORD:      os << "record";      break;
+    case DemoConfig::RENDER:      os << "render";      break;
+    case DemoConfig::RENDERSOUND: os << "rendersound"; break;
+    default:
+        Debug(DEBUGTYPE_6, "Game/DemoRecorder/DemoConfig.cpp", 83)       
+            << "Invalid demoMode " << (int)m;
+    }
+    return os;
+}
 DemoConfig::DemoMode demoGetDemoMode(std::istream& is)
-/* RECON: different 33:30318 */ {
+{
     std::string s = demoGetString(is);
-    for (std::string::size_type i = 0; i < s.size(); ++i) s[i] = (char)tolower((unsigned char)s[i]);
+    for (std::string::size_type i = 0; i < s.size(); ++i) s[i] = (char)tolower(s[i]);
     if (s == "playback")    return DemoConfig::PLAYBACK;
     if (s == "record")      return DemoConfig::RECORD;
     if (s == "render")      return DemoConfig::RENDER;
@@ -84,10 +71,23 @@ DemoConfig::DemoMode demoGetDemoMode(std::istream& is)
     return DemoConfig::PLAYBACK;
 }
 
+std::ostream& operator<<(std::ostream& os, DemoConfig::CameraMode m)
+{
+    switch (m) {
+    case DemoConfig::USER:            os << "user";     break;
+    case DemoConfig::CAMERA_RECORD:   os << "record";   break;
+    case DemoConfig::CAMERA_PLAYBACK: os << "playback"; break;
+    default:
+        Debug(DEBUGTYPE_6, "Game/DemoRecorder/DemoConfig.cpp", 120)      
+            << "Invalid cameraMode " << (int)m;
+    }
+    return os;
+}
+
 DemoConfig::CameraMode demoGetCameraMode(std::istream& is)
 /* RECON: different 33:44998 */ {
     std::string s = demoGetString(is);
-    for (std::string::size_type i = 0; i < s.size(); ++i) s[i] = (char)tolower((unsigned char)s[i]);
+    for (std::string::size_type i = 0; i < s.size(); ++i) s[i] = tolower(s[i]);
     if (s == "playback") return DemoConfig::CAMERA_PLAYBACK;
     if (s == "record")   return DemoConfig::CAMERA_RECORD;
     if (s == "user")     return DemoConfig::USER;
@@ -102,7 +102,7 @@ namespace dice {
 namespace hfe {
 
  
- 
+static int stub_9(int*) /* RECON: stub 33:44998 */ { int a[40]; stub_9(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_9(a); } return x+y+z; }  
 DemoConfig::DemoConfig()
     : demoMode(PLAYBACK)
     , cameraMode(USER)
@@ -131,29 +131,8 @@ DemoConfig::~DemoConfig()
 }
 
  
-float DemoConfig::getAspect() const
-{
-    return (float)renderHeight / (float)renderWidth;
-}
-
- 
-float DemoConfig::getFOV() const
-{
-    float rad = 0.017453292f * renderFieldOfView;
-    return getAspect() * rad;
-}
-
- 
-bool DemoConfig::fail(const std::string& msg) const
-/* RECON: different 33:46330 */ {
-    Debug(DEBUGTYPE_6, "Game/DemoRecorder/DemoConfig.cpp", 231)         
-        << "DemoConfig sanity check failure: " << msg;
-    return false;
-}
-
- 
 bool DemoConfig::sanityCheck() const
-/* RECON: different 33:22493 */ {
+{
     if (demoMode == RENDER || demoMode == RENDERSOUND)
     {
         if (!io::fileManager->fileExists(demoFile))
@@ -172,7 +151,28 @@ bool DemoConfig::sanityCheck() const
 }
 
  
+float DemoConfig::getFOV() const
+{
+    float rad = 0.017453292f * renderFieldOfView;
+    return getAspect() * rad;
+}
+
  
+float DemoConfig::getAspect() const
+{
+    return (float)renderHeight / (float)renderWidth;
+}
+
+ 
+bool DemoConfig::fail(const std::string& msg) const
+/* RECON: different 33:46330 */ {
+    Debug(DEBUGTYPE_6, "Game/DemoRecorder/DemoConfig.cpp", 231)         
+        << "DemoConfig sanity check failure: " << msg;
+    return false;
+}
+
+ 
+static int stub_15(int*) /* RECON: stub 33:46330 */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; a[3] = 0; a[4] = 0; a[5] = 0; a[6] = 0; a[7] = 0; stub_15(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_15(a); } return x+y+z; }  
 std::ostream& operator<<(std::ostream& os, const DemoConfig& c)
 {
     os << "demo.demomode"           << (int)c.demoMode     << std::endl;    

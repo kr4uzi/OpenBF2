@@ -1,6 +1,6 @@
 /* RECON: partial 33:4528 */ #line 1 "IO/Console/ConsoleCompiler.cpp"
  
- 
+#include <iostream>
 #include "ConsoleCompiler.h"
 #include "../File/File.h"
 #include "Console.h"
@@ -13,7 +13,7 @@ ConsoleCompiler::ConsoleCompiler(const std::string& fileName, bool writing)
                       static_cast<FileAccess>(writing ? 2 : 0), 0))
 /* RECON: different 33:50666 33:64747 */ {
 }
-
+static int stub_1(int*) /* RECON: stub 33:64747 */ { int a[40]; stub_1(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_1(a); } return x+y+z; }
 ConsoleCompiler::~ConsoleCompiler()
 {
     m_file->close();
@@ -23,7 +23,7 @@ ConsoleCompiler::~ConsoleCompiler()
  
  
 void ConsoleCompiler::setWorkingDir(const std::string& directory)
-/* RECON: different 33:17660 */ {
+{
     const unsigned int size = static_cast<unsigned int>(directory.size());
     m_file->write("W", 1);
     m_file->write(static_cast<int>(size));

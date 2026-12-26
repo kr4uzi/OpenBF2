@@ -636,13 +636,8 @@ gpiRemovePeer(
 	GPIConnection * iconnection = (GPIConnection*)*connection;
 	GPIMessage * message;
 
-	GS_ASSERT(peer != NULL);
-	if (peer == NULL)
-		return;
+	assert(peer != NULL);
 
-	GS_ASSERT(iconnection->peerList);
-	if (iconnection->peerList == NULL)
-		return;
 	// Check if this is the first peer.
 	///////////////////////////////////
 	if(iconnection->peerList == peer)
@@ -765,9 +760,9 @@ GPResult gpiProcessPeers(GPConnection *connection)
 }
 
 // NOTE: use this function when in a gp function
-GPIPeer * gpiGetPeerByProfile(const GPConnection * connection,
+GPIPeer * gpiGetConnectedPeer(const GPConnection * connection,
 							  int profileid)
-/* RECON: unverified */ {
+/* RECON: different 33:37373 */ {
 	GPIConnection * iconnection = (GPIConnection*)*connection;
 	GPIPeer * pcurr;
 
@@ -860,9 +855,7 @@ gpiAddPeer(
 	peer->pnext = iconnection->peerList;
 	peer->messages = ArrayNew(sizeof(GPIMessage), 0, gpiFreeMessage);
 	iconnection->peerList = peer;
-	peer->peerOpQueue.first = NULL;
-	peer->peerOpQueue.last = NULL;
-	peer->peerOpQueue.opList = NULL;
+
 	return peer;
 }
 

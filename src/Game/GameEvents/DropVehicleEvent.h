@@ -21,7 +21,7 @@ public:
     DropVehicleEvent(int team, Vec2 position);
     DropVehicleEvent()
         : m_positionX(0.0f), m_positionZ(0.0f), m_team(0), m_field15(false) /* RECON: unverified */ {}
-    virtual ~DropVehicleEvent() /* RECON: unverified */ {}
+    virtual ~DropVehicleEvent() /* RECON: different 33:15414 33:20791 */ {}
 
     virtual int  getType() const;                             
     virtual void executeClient();                             

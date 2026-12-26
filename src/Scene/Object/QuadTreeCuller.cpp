@@ -38,6 +38,13 @@ inline float distanceSquaredXZ(const Vec3& a, const Vec3& b)
     return x * x + z * z;
 }
 
+inline void setVector(Vec3& v, float x, float y, float z)
+/* RECON: unverified */ {
+    v.x = x;
+    v.y = y;
+    v.z = z;
+}
+
 inline Vec3 matrixPosition(const Mat4& transform)
 /* RECON: unverified */ {
     Vec3 result( transform.m[12], transform.m[13], transform.m[14] );
@@ -68,25 +75,13 @@ ObjectHolder::ObjectHolder(QuadTreeCuller* owner,
 QuadTreeCuller::QuadTreeCuller()
     : m_refCount(1)
     , m_numberOfObjects(0)
-    , m_initialized(false)
-    , m_insertingObject(0)
-    , m_horizontalHalfLength(0.0f)
-    , m_queryOrigin(0)
-    , m_queryRadius(0.0f)
-    , m_queryOut(0)
-    , m_queryAllVisible(0)
-    , m_queryPredicator(0)
-    , m_directionOut(0)
-    , m_root(0)
-    , m_queryGeneration(0)
 /* RECON: different 33:46189 33:59127 */ {
-    m_directionStart.x = m_directionStart.y = m_directionStart.z = 0.0f;
-    m_directionEnd.x = m_directionEnd.y = m_directionEnd.z = 0.0f;
-    m_directionNormalized.x = m_directionNormalized.y = m_directionNormalized.z = 0.0f;
     m_horizontalDirectionNormalized.x = 0.0f;
     m_horizontalDirectionNormalized.y = 0.0f;
     m_horizontalDirectionNormalized.z = 0.0f;
-    m_horizontalCentre.x = m_horizontalCentre.y = m_horizontalCentre.z = 0.0f;
+    m_horizontalCentre.x = 0.0f;
+    m_root = 0;
+    m_queryGeneration = 0;
 }
 
 QuadTreeCuller::~QuadTreeCuller()
@@ -241,13 +236,14 @@ CullerObject* QuadTreeCuller::createObject(const Vec3& position, float radius, I
 }
 
 void QuadTreeCuller::destroyObject(CullerObject* object)
-/* RECON: different 33:31048 */ {
+{
     ObjectHolder* holder = static_cast<ObjectHolder*>(object);
     for (std::vector<NodeObject>::iterator it = holder->nodes.begin();
          it != holder->nodes.end(); ++it)
     {
-        it->node->objects.erase(it->iterator);
-        for (Node* node = it->node; node; node = node->parent)
+        Node* node = it->node;
+        node->objects.erase(it->iterator);
+        for (; node; node = node->parent)
             --node->count;
     }
     --m_numberOfObjects;
@@ -528,8 +524,8 @@ void QuadTreeCuller::getObjects(const Vec3& minimum, const Vec3& maximum,
         return;
     ++m_queryGeneration;
     m_queryOut = &out;
-    m_directionStart = minimum;
-    m_directionEnd = maximum;
+    setVector(m_directionStart, minimum.x, minimum.y, minimum.z);
+    setVector(m_directionEnd, maximum.x, maximum.y, maximum.z);
     m_queryPredicator = predicator;
     getBoxObjects(m_root);
 }
@@ -958,5 +954,5 @@ void QuadTreeCuller::getObjects(const Frustum& frustum, std::vector<IObject*>& v
 }  
 }  
 }  
-/* RECON: missing 33:44891 _ZSt24__uninitialized_copy_auxIN9__gnu_cxx17__normal_iteratorIPN4dice3hfe5world10NodeObjectESt6vectorIS5_SaIS5_EEEESA_ET0_T_SC_SB_12__false_type */
-/* RECON: missing 33:52138 _ZNSt6vectorIN4dice3hfe5world10NodeObjectESaIS3_EE13_M_insert_auxEN9__gnu_cxx17__normal_iteratorIPS3_S5_EERKS3_ */
+/* RECON: missing 33:44891 std::__uninitialized_copy_aux */
+/* RECON: missing 33:52138 std::vector::_M_insert_aux */

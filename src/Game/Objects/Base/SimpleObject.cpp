@@ -1,7 +1,7 @@
 /* RECON: partial 33:1832 */ #line 1 "Game/Objects/Base/SimpleObject.cpp"
  
  
-
+#include <iostream>
 #include "SimpleObject.h"
 #include "../../../Platform/X87Compat.h"
 #include "../GeometryPartAccess.h"    
@@ -329,7 +329,7 @@ SimpleObject::~SimpleObject()
         if (Object::queryComponent(IID_IPortalPassing, IID_IPortalPassing))
             reinterpret_cast<IPortalManager*>(portalManager)
                 ->unRegisterPortalPassingObject(this);
-        if (Object::queryComponent(IID_ISector, IID_ISector))
+        else if (Object::queryComponent(IID_ISector, IID_ISector))
             reinterpret_cast<IPortalManager*>(portalManager)
                 ->unRegisterSectorObject(this);
     }
@@ -812,7 +812,7 @@ void SimpleObject::initNetworkableComp()
 
  
 void SimpleObject::purgePortalPassingObject()
-/* RECON: unverified 33:39661 */ {
+{
     reinterpret_cast<IPortalManager*>(portalManager)->unRegisterPortalPassingObject(this);    
 }
 

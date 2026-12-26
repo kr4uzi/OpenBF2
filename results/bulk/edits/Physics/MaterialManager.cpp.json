@@ -123,6 +123,38 @@
     {
       "new": "}  \n}  \n}  \nstatic int stub_end(int*) /* RECON: stub 33:896 */ { int a[40]; stub_end(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_end(a); } return x+y+z; }\n",
       "old": "}  \n}  \n}  \n"
+    },
+    {
+      "new": "void MaterialManager::removeMaterial(unsigned int id)\n{\n    if (!(id < 10000u))\n    {\n        char message[320];\n#if defined(_MSC_VER)\n",
+      "old": "void MaterialManager::removeMaterial(unsigned int id)\n{\n    if (!(id < 10000u))\n    {\n         \n#if defined(_MSC_VER)\n"
+    },
+    {
+      "new": "    if (m_cells.get(key, cell))\n        return cell;\n    cell = new MMCell();\n\n    typedef Hash<unsigned int, IMMCell*, UIntHashFunc> CellTable;\n    const unsigned int bucket = key % m_cells.m_maxSize;\n    for (CellTable::Node* n = m_cells.m_buckets[bucket]; n != 0; n = n->next)\n    {\n        if (n->key == key)\n            return cell;\n    }\n    CellTable::Node** buckets = m_cells.m_buckets;\n    CellTable::Node* node = new CellTable::Node;\n    node->next = m_cells.m_buckets[bucket];\n    node->key = key;\n    node->value = cell;\n    buckets[bucket] = node;\n    return cell;\n}\n",
+      "old": "    if (m_cells.get(key, cell))\n        return cell;\n    cell = new MMCell();\n    m_cells.insert(key, cell);\n    return cell;\n}\n"
+    },
+    {
+      "new": "        char message[320];\n        char number[8];\n#if defined(_MSC_VER)\n",
+      "old": "        char message[320];\n#if defined(_MSC_VER)\n"
+    },
+    {
+      "new": "    cell = new MMCell();\n    m_cells.insertUnique(key, cell);\n    return cell;\n",
+      "old": "    cell = new MMCell();\n\n    typedef Hash<unsigned int, IMMCell*, UIntHashFunc> CellTable;\n    const unsigned int bucket = key % m_cells.m_maxSize;\n    for (CellTable::Node* n = m_cells.m_buckets[bucket]; n != 0; n = n->next)\n    {\n        if (n->key == key)\n            return cell;\n    }\n    CellTable::Node** buckets = m_cells.m_buckets;\n    CellTable::Node* node = new CellTable::Node;\n    node->next = m_cells.m_buckets[bucket];\n    node->key = key;\n    node->value = cell;\n    buckets[bucket] = node;\n    return cell;\n"
+    },
+    {
+      "new": "    m_attMaterial = a;\n    m_defMaterial = b;\n    IMMCell* cell;\n    const bool found = m_cells.get(key, cell);\n    if (found)\n        return cell;\n    cell = new MMCell();\n",
+      "old": "    m_defMaterial = b;\n    m_attMaterial = a;\n    IMMCell* cell;\n    if (m_cells.get(key, cell))\n        return cell;\n    cell = new MMCell();\n"
+    },
+    {
+      "new": "IMaterial::~IMaterial()\n{\n}\n\nMaterial::Material()\n    : m_type(1), m_friction(1.0f), m_elasticity(0.0f), m_resistance(0.01f),\n      m_projectileCollisionHardness(0.0f), m_damageLoss(-1.0f), m_minDamageLoss(0.0f),\n      m_maxDamageLoss(100000.0f), m_penetrationDeviation(0.1f),\n      m_overrideNeverPenetrate(false), m_hasWaterPhysics(false), m_isBarbwire(false),\n      m_isOneSided(false), m_isSeeThrough(false)\n{\n}\n",
+      "old": "IMaterial::~IMaterial()\n{\n}\n"
+    },
+    {
+      "new": "    Material* material = new Material();\n    for (int id = 0; id < 255; ++id)\n    {\n        if (m_materials.find(id) == m_materials.end())\n        {\n            m_materials.insert(std::make_pair((unsigned int)id, (IMaterial*)material));\n            material->setName(name);\n            return material;\n        }\n    }\n    return 0;\n",
+      "old": "    Material* material = new Material();\n    unsigned int id = 0;\n    while (m_materials.find(id) != m_materials.end())\n    {\n        if (++id > 254u)\n            return 0;\n    }\n    m_materials.insert(std::make_pair(id, material));\n    material->setName(name);\n    return material;\n"
+    },
+    {
+      "new": "    std::map<unsigned int, IMaterial*>::iterator i;\n    for (i = m_materials.begin(); i != m_materials.end(); ++i)\n        delete i->second;\n    m_materials.clear();\n\n    typedef Hash<unsigned int, IMMCell*, UIntHashFunc> CellTable;\n    CellTable& cells = m_cells;\n    for (unsigned int bucket = 0; bucket < cells.m_maxSize; ++bucket)\n    {\n        for (CellTable::Node* n = cells.m_buckets[bucket]; n != 0; n = n->next)\n            killMMCell(n->value);\n    }\n    cells.clear();\n",
+      "old": "    for (std::map<unsigned int, IMaterial*>::iterator i = m_materials.begin();\n         i != m_materials.end(); ++i)\n    {\n        if (i->second)                                    \n            delete i->second;                             \n    }\n    m_materials.clear();                                  \n\n    typedef Hash<unsigned int, IMMCell*, UIntHashFunc> CellTable;\n    for (unsigned int bucket = 0; bucket < m_cells.m_maxSize; ++bucket)\n    {\n        for (CellTable::Node* n = m_cells.m_buckets[bucket]; n != 0; n = n->next)\n            killMMCell(n->value);                         \n    }\n    m_cells.clear();                                      \n"
     }
   ],
   "version": 1

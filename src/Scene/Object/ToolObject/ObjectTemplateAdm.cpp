@@ -99,22 +99,15 @@ std::string getAsString(io::IMemStream* stream)
 
 
 ObjectTemplateAdm::ObjectTemplateAdm()
+    : m_flag0(0), m_flag1(0)
 /* RECON: different 33:34488 33:65265 */ {
-    m_flag0 = 0;
-    m_flag1 = 0;
-    for (int i = 0; i < 128; ++i)
-        m_layers[i].hidden = false;
-    std::string defaultLayer(DefaultLayer);
-    Layer first;
-    first.name = defaultLayer;
-    first.hidden = false;
-    m_layers[0].name.assign(first.name);
-    m_layers[0].hidden = first.hidden;
+    const char* const& layerName = DefaultLayer;
+    m_layers[0] = Layer(layerName);
 }
 
 
 world::IObject* ObjectTemplateAdm::getObjectFromName(const std::string& name)
-/* RECON: unverified 33:55687 */ {
+{
     if (name.empty())
         return world::objectManager->getActiveObject();
     return world::objectManager->getObjectFromNameHash(name);
@@ -122,7 +115,7 @@ world::IObject* ObjectTemplateAdm::getObjectFromName(const std::string& name)
 
 
 const world::IObjectTemplate* ObjectTemplateAdm::getTemplateFromName(const std::string& name)
-/* RECON: unverified 33:67219 */ {
+{
     if (name.empty())
         return world::objectTemplateManager->getActiveObjectTemplate();
     return world::objectTemplateManager->getTemplate(name);
@@ -130,7 +123,8 @@ const world::IObjectTemplate* ObjectTemplateAdm::getTemplateFromName(const std::
 
 
 void ObjectTemplateAdm::deleteObject(world::IObject* object)
-/* RECON: different 33:51086 */ {
+{
+    float hitInfo[84];
     if (!object)
         return;
     world::objectManager->getActiveObject();
@@ -220,7 +214,7 @@ std::string ObjectTemplateAdm::printTemplateCreationScript(const world::IObjectT
 }
 
 world::IObjectTemplate* ObjectTemplateAdm::setActiveObjectTemplate(const world::IObjectTemplate* objectTemplate)
-/* RECON: unverified 33:43484 */ {
+{
     world::objectTemplateManager->setActiveObjectTemplate(objectTemplate);        
     return world::objectTemplateManager->getActiveObjectTemplate();               
 }
@@ -300,7 +294,7 @@ void ObjectTemplateAdm::setActiveObject(world::IObject* object)
 
  
 bool ObjectTemplateAdm::activateObject(world::IObject* object, bool toggle)
-/* RECON: unverified 33:64419 */ {
+{
     if (object && !object->getTemplate())
         return false;
     if (toggle && world::objectManager->getActiveObject()
@@ -443,9 +437,9 @@ std::string ObjectTemplateAdm::listObjects()
 
  
  
- 
+static int stub_29(int*) /* RECON: stub 33:46498 */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; a[3] = 0; a[4] = 0; a[5] = 0; a[6] = 0; a[7] = 0; stub_29(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_29(a); } return x+y+z; }  
 std::string ObjectTemplateAdm::listTemplates(const std::string& prefix)
-/* RECON: different 33:25278 */ {
+{
     std::stringstream out;
      
     std::list<world::IObjectTemplate*>::iterator it;
@@ -461,7 +455,7 @@ std::string ObjectTemplateAdm::listTemplates(const std::string& prefix)
  
  
 void ObjectTemplateAdm::deleteAllTemplates()
-/* RECON: unverified 33:60292 */ {
+{
     world::ObjectTemplateManager* manager = world::objectTemplateManager;
     std::list<world::IObjectTemplate*>::iterator it;
     for (it = manager->m_globalTemplateList.begin(); it != manager->m_globalTemplateList.end(); it++)
@@ -761,13 +755,17 @@ bool ObjectTemplateAdm::saveTemplateToFile(const std::string& templateName, cons
 std::string ObjectTemplateAdm::listAllVehicles()
 /* RECON: different 33:37514 */ {
     std::string result;
-    const __typeof__(*world::objectTemplateManager->world::ObjectTemplateManager::getGlobalTemplateList()) &templates = *world::objectTemplateManager->world::ObjectTemplateManager::getGlobalTemplateList();
-    for (__typeof__(templates.begin()) it = templates.begin(); it != templates.end(); ++it)
-        if (*it && (*it)->queryInterface(world::IID_IPlayerControlObjectTemplate))
+    world::ObjectTemplateManager* manager = world::objectTemplateManager;
+    std::list<world::IObjectTemplate*>::iterator it;
+    for (it = manager->m_globalTemplateList.begin(); it != manager->m_globalTemplateList.end(); it++)
+    {
+        world::IObjectTemplate* objectTemplate = *it;
+        if (objectTemplate && objectTemplate->queryInterface(world::IID_IPlayerControlObjectTemplate))
         {
-            result += (*it)->getName();
+            result += objectTemplate->getName();
             result += "\n";
         }
+    }
     return result;
 }
 
@@ -778,27 +776,33 @@ Vec3 ObjectTemplateAdm::setObjectToGround(world::IObject* object)
         return Vec3(0.0f, 0.0f, 0.0f);
     Vec3 position = object->getAbsolutePosition();
     Vec3 unused(0.0f, 0.0f, 0.0f), up(0.0f, 1.0f, 0.0f);
+    float hitInfo[84];
     return position;
 }
 
  
 Vec3 ObjectTemplateAdm::getGroundPos(const Vec3& position)
 /* RECON: different 33:13470 */ {
-    return position;
+    float hitInfo[84];
+    Vec3 result(position);
+    return result;
 }
 
  
 bool ObjectTemplateAdm::saveAllTemplatesAndObjects(const std::string& objects, const std::string& templates)
 /* RECON: different 33:21552 */ {
     bool result = false;
-    if (saveAllTemplates(templates) && saveAllObjects(objects, false, false, false))
-        result = true;
+    if (saveAllTemplates(templates))
+    {
+        if (saveAllObjects(objects, false, false, false))
+            result = true;
+    }
     return result;
 }
 
- 
+static int stub_46(int*) /* RECON: stub 33:21552 */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; stub_46(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_46(a); } return x+y+z; }  
 bool ObjectTemplateAdm::loadAllObjects(const std::string& file, const std::string& path)
-/* RECON: different 33:35935 */ {
+{
     deleteAllObjects();
     io::mainConsole->run(path + file, "", "", "", "", "", "", "", "", io::Console::ignoredString_);
     world::objectManager->setActiveObject(0);
@@ -807,7 +811,7 @@ bool ObjectTemplateAdm::loadAllObjects(const std::string& file, const std::strin
 
  
 bool ObjectTemplateAdm::loadAllTemplates(const std::string& file, const std::string& path)
-/* RECON: unverified 33:39179 */ {
+{
     deleteAllTemplates();
     io::mainConsole->run(path + file, "", "", "", "", "", "", "", "", io::Console::ignoredString_);
     world::objectTemplateManager->setActiveObjectTemplate(0);
@@ -1004,10 +1008,10 @@ void ObjectTemplateAdm::saveAllEffects()
 {
 }
 
- 
+static int stub_67(int*) /* RECON: stub 33:12623 */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; a[3] = 0; a[4] = 0; stub_67(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_67(a); } return x+y+z; }  
 void ObjectTemplateAdm::saveTreeStructure(io::IStream* stream,
     const world::IObjectTemplate* objectTemplate, int depth)
-/* RECON: different 33:44192 */ {
+{
     std::ostringstream out;
     for (int i = 0; i < depth * 4; ++i)
         out << " ";
@@ -1029,7 +1033,7 @@ void ObjectTemplateAdm::saveTreeStructure(io::IStream* stream,
  
  
 int ObjectTemplateAdm::saveTemplateTreeStructure(const std::string& templateName, const std::string& path)
-/* RECON: unverified 33:64233 */ {
+{
     const world::IObjectTemplate* objectTemplate = world::objectTemplateManager->getTemplate(templateName);
     if (!objectTemplate)
         return 0;
@@ -1098,33 +1102,45 @@ int ObjectTemplateAdm::addArchiveFiles(const std::string& folder,
 
  
 bool isSpawnPoint(world::IObject* object)
-/* RECON: different 33:56053 */ {
-    return object && object->queryInterface(IID_ISpawnPoint);
+{
+    if (!object)
+        return false;
+    return object->queryInterface(IID_ISpawnPoint) != 0;
 }
 
 bool isControlPoint(world::IObject* object)
-/* RECON: different 33:58203 */ {
-    return object && object->getTemplate() && object->getTemplate()->getClassID() == world::CID_ControlPointTemplate;
+{
+    if (!object || !object->getTemplate())
+        return false;
+    return object->getTemplate()->getClassID() == world::CID_ControlPointTemplate;
 }
 
 bool isObjectSpawner(world::IObject* object)
-/* RECON: different 33:26441 */ {
-    return object && object->getTemplate() && object->getTemplate()->getClassID() == world::CID_ObjectSpawnerTemplate;
+{
+    if (!object || !object->getTemplate())
+        return false;
+    return object->getTemplate()->getClassID() == world::CID_ObjectSpawnerTemplate;
 }
 
 bool isSpawnPointTemplate(const world::IObjectTemplate* objectTemplate)
-/* RECON: different 33:52930 */ {
-    return objectTemplate && objectTemplate->getClassID() == CID_SpawnPointTemplate;
+{
+    if (!objectTemplate)
+        return false;
+    return objectTemplate->getClassID() == CID_SpawnPointTemplate;
 }
 
 bool isControlPointTemplate(const world::IObjectTemplate* objectTemplate)
-/* RECON: different 33:21574 */ {
-    return objectTemplate && objectTemplate->getClassID() == world::CID_ControlPointTemplate;
+{
+    if (!objectTemplate)
+        return false;
+    return objectTemplate->getClassID() == world::CID_ControlPointTemplate;
 }
 
 bool isObjectSpawnerTemplate(const world::IObjectTemplate* objectTemplate)
-/* RECON: different 33:29043 */ {
-    return objectTemplate && objectTemplate->getClassID() == world::CID_ObjectSpawnerTemplate;
+{
+    if (!objectTemplate)
+        return false;
+    return objectTemplate->getClassID() == world::CID_ObjectSpawnerTemplate;
 }
 
  
@@ -1532,5 +1548,5 @@ bool ObjectTemplateAdm::setShowEntryPoints(bool show)
 }  
 }  
 }  
-/* RECON: missing 33:11958 dice::hfe::Hash */
-/* RECON: missing 33:18701 dice::hfe::SmartItf */
+/* RECON: missing 33:11958 dice::hfe::Hash::exists */
+/* RECON: missing 33:18701 dice::hfe::SmartItf::create */

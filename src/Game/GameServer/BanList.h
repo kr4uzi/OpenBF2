@@ -56,11 +56,11 @@ public:
     std::string consoleBanPlayerKey(const std::string& name);
     std::string consoleBanPlayerKey(const std::string& name, const std::string& time);
     void consoleAddAddressToBanList(const std::string& address);
-    bool consoleAddAddressToBanList(const std::string& address, const std::string& time);
+    void consoleAddAddressToBanList(const std::string& address, const std::string& time);
     void consoleAddKeyToBanList(const std::string& key);
-    bool consoleAddKeyToBanList(const std::string& key, const std::string& time);
-    bool consoleRemoveAddressFromBanList(const std::string& address);
-    bool consoleRemoveKeyFromBanList(const std::string& key);
+    void consoleAddKeyToBanList(const std::string& key, const std::string& time);
+    void consoleRemoveAddressFromBanList(const std::string& address);
+    void consoleRemoveKeyFromBanList(const std::string& key);
     bool consoleClearBanList();
     std::string consoleListBannedAddresses();
     std::string consoleListBannedKeys();
@@ -74,7 +74,7 @@ public:
     BanMap::iterator  m_keyCursor;                  
     BanMap::iterator  m_addressCursor;              
     int               m_field20;                    
-    int               m_field24;                    
+    float             m_field24;                    
 
     static BanList*   _instance;                    
 };

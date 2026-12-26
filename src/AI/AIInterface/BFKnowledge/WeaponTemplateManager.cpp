@@ -17,8 +17,8 @@ namespace ai {
 WeaponTemplateManager* WeaponTemplateManager::m_instance = 0;
 
 WeaponTemplateManager::WeaponTemplateManager(int kind)
+    : m_kind(kind)
 /* RECON: different 33:10435 33:55731 */ {
-    m_kind = kind;
      
      
     m_instance = this;
@@ -127,7 +127,10 @@ int WeaponTemplateManager::reset()
             delete it->second->m_template;
             delete it->second;
         }
-        m_byName.erase(it++);
+        std::map<std::string, MgrTemplate*, NoCaseStringCompare>::iterator next = it;
+        ++next;
+        m_byName.erase(it);
+        it = next;
     }
     m_workingFiles.clear();
     return 1;

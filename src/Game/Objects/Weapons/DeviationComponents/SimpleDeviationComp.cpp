@@ -45,12 +45,12 @@ int SimpleDeviationComp::release()
 
 void* SimpleDeviationComp::queryInterface(unsigned int iid) const
 /* RECON: different 33:41020 */ {
-    SimpleDeviationComp* const self = const_cast<SimpleDeviationComp*>(this);
     if (iid == IID_IBase || iid == IID_IObjectComponent)
-        return static_cast<IObjectComponent*>(self);
-    if (iid == IID_IWeaponComp || iid == IID_IWeaponDeviationComp)
-        return static_cast<IWeaponDeviationComp*>(self);
-    return 0;
+        return static_cast<IObjectComponent*>(const_cast<SimpleDeviationComp*>(this));
+    if (iid == IID_IWeaponComp)
+        return static_cast<IWeaponDeviationComp*>(const_cast<SimpleDeviationComp*>(this));
+    return iid == IID_IWeaponDeviationComp
+        ? static_cast<IWeaponDeviationComp*>(const_cast<SimpleDeviationComp*>(this)) : 0;
 }
 
 unsigned int SimpleDeviationComp::getInterfaceID() const
@@ -116,14 +116,11 @@ int SimpleDeviationCompTemplate::release()
 
 void* SimpleDeviationCompTemplate::queryInterface(unsigned int iid) const
 /* RECON: different 33:51427 */ {
-    SimpleDeviationCompTemplate* const self =
-        const_cast<SimpleDeviationCompTemplate*>(this);
     if (iid == IID_IBase || iid == IID_IObjectTemplateComponent
         || iid == IID_IWeaponCompTemplate)
-        return static_cast<IWeaponCompTemplate*>(self);
-    if (iid == io::IID_IConsoleSaveable)
-        return static_cast<io::IConsoleSaveable*>(self);
-    return 0;
+        return static_cast<IWeaponCompTemplate*>(const_cast<SimpleDeviationCompTemplate*>(this));
+    return iid == io::IID_IConsoleSaveable
+        ? static_cast<io::IConsoleSaveable*>(const_cast<SimpleDeviationCompTemplate*>(this)) : 0;
 }
 
 unsigned int SimpleDeviationCompTemplate::getClassID() const

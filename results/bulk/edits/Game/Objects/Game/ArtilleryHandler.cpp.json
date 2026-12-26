@@ -31,6 +31,42 @@
     {
       "new": "static int stub_18(int*) /* RECON: stub 33:41522 */ { int a[40]; stub_18(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_18(a); } return x+y+z; }\nvoid ArtilleryHandler::requestFire()\n",
       "old": "\nvoid ArtilleryHandler::requestFire()\n"
+    },
+    {
+      "new": "#include <iostream>\n#include \"ArtilleryHandler.h\"\n",
+      "old": "\n#include \"ArtilleryHandler.h\"\n"
+    },
+    {
+      "new": "#include <algorithm>\n#include <cfloat>\n#include <cmath>\n",
+      "old": "#include <cfloat>\n#include <cmath>\n"
+    },
+    {
+      "new": "        bool stillTurning = false;\n        for (std::list<ArtilleryObjectStruct>::iterator it = m_artillery.begin();\n             it != m_artillery.end(); it++)\n        {\n            ArtilleryObjectStruct& entry = *it;\n            if (entry.horizontalTurnObject)\n            {\n                const int status = entry.horizontalTurnObject->updateMission(deltaTime);\n                if (status == 1)\n                    stillTurning = true;\n                else if (status == 3)\n                    entry.missionFailed = true;\n            }\n            if (entry.verticalTurnObject)\n            {\n                const int status = entry.verticalTurnObject->updateMission(deltaTime);\n                if (status == 1)\n                    stillTurning = true;\n                else if (status == 3)\n                    entry.missionFailed = true;\n            }\n        }\n",
+      "old": "        bool stillTurning = false;\n        for (std::list<ArtilleryObjectStruct>::iterator it = m_artillery.begin();\n             it != m_artillery.end(); ++it)\n        {\n            if (it->horizontalTurnObject)\n            {\n                const int status = it->horizontalTurnObject->updateMission(deltaTime);\n                if (status == 1)\n                    stillTurning = true;\n                else if (status == 3)\n                    it->missionFailed = true;\n            }\n            if (it->verticalTurnObject)\n            {\n                const int status = it->verticalTurnObject->updateMission(deltaTime);\n                if (status == 1)\n                    stillTurning = true;\n                else if (status == 3)\n                    it->missionFailed = true;\n            }\n        }\n"
+    },
+    {
+      "new": "#if DEDICATED && !defined(_MSC_VER)\n    const float terrainHeight = ((float)(static_cast<IHeightmapCluster*>(heightmapCluster)\n        ->getHeightInWorldCoords(target.x, target.y)));\n#else\n    const float terrainHeight = static_cast<float>(static_cast<IHeightmapCluster*>(heightmapCluster)\n        ->getHeightInWorldCoords(target.x, target.y));\n#endif\n    const float waterHeight = static_cast<IHeightmapCluster*>(heightmapCluster)\n        ->getWaterLevelInWorldCoords(target.x, target.y);\n\n    Vec3 position(target.x, std::max(terrainHeight, waterHeight), target.y);\n",
+      "old": "    IHeightmapCluster* cluster = static_cast<IHeightmapCluster*>(heightmapCluster);\n#if DEDICATED && !defined(_MSC_VER)\n    const float terrainHeight = ((float)(cluster->getHeightInWorldCoords(target.x, target.y)));  \n#else\n    const float terrainHeight = static_cast<float>(cluster->getHeightInWorldCoords(target.x, target.y));\n#endif\n    const float waterHeight = cluster->getWaterLevelInWorldCoords(target.x, target.y);\n\n    Vec3 position;\n    position.x = target.x;\n    position.y = waterHeight <= terrainHeight ? terrainHeight : waterHeight;\n    position.z = target.y;\n"
+    },
+    {
+      "new": "    if (m_targetObject.get())\n        game->destroyObject(m_targetObject.get());\n}\n",
+      "old": "    IObject* target = m_targetObject.get();\n    if (target)\n        game->destroyObject(target);\n}\n"
+    },
+    {
+      "new": "            RemoteControlledObject* horizontal = entry.horizontalTurnObject;\n            if (horizontal)\n            {\n                const int status = horizontal->updateMission(deltaTime);\n                if (status == 1)\n",
+      "old": "            if (entry.horizontalTurnObject)\n            {\n                const int status = entry.horizontalTurnObject->updateMission(deltaTime);\n                if (status == 1)\n"
+    },
+    {
+      "new": "            RemoteControlledObject* vertical = entry.verticalTurnObject;\n            if (vertical)\n            {\n                const int status = vertical->updateMission(deltaTime);\n",
+      "old": "            if (entry.verticalTurnObject)\n            {\n                const int status = entry.verticalTurnObject->updateMission(deltaTime);\n"
+    },
+    {
+      "new": "    Vec3 position(target.x, waterHeight > terrainHeight ? waterHeight : terrainHeight, target.y);\n",
+      "old": "    Vec3 position(target.x, std::max(terrainHeight, waterHeight), target.y);\n"
+    },
+    {
+      "new": "    ArtilleryHudPayload(const Vec3& p, bool a) : position(p.x, p.y, p.z), accepted(a) {}\n",
+      "old": "    ArtilleryHudPayload(const Vec3& p, bool a) : position(p), accepted(a) {}\n"
     }
   ],
   "version": 1

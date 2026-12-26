@@ -1,6 +1,6 @@
 /* RECON: partial 33:2600 */ #line 1 "Game/Objects/Projectiles/RicochetComponents/DefaultRicochetComp.cpp"
  
-
+#include <iostream>
 #include "DefaultRicochetComp.h"
 #include "../../../../Platform/FloatPrecision.h"
 #include "../../../../Core/RandomSample.h"
@@ -92,11 +92,9 @@ void DefaultRicochetComp::addRef() { ++m_refCount; }
 int  DefaultRicochetComp::getRef() { return m_refCount; }
 
 int DefaultRicochetComp::release()
-/* RECON: different 33:48520 */ {
-    const int remaining = m_refCount - 1;
-    const bool last = (m_refCount == 1);
-    m_refCount = remaining;
-    if (last && this)
+{
+    int remaining = m_refCount; --remaining; m_refCount = remaining;
+    if (remaining == 0)
         delete this;
     return remaining;
 }
@@ -107,9 +105,9 @@ void* DefaultRicochetComp::queryInterface(unsigned int iid) const
 
     if (iid == IID_IBase || iid == IID_IObjectComponent)
         return static_cast<IObjectComponent*>(self);
-    if (iid == IID_IProjectileComp || iid == IID_IProjectileRicochetComp)
+    if (iid == IID_IProjectileComp)
         return static_cast<IProjectileRicochetComp*>(self);
-    return 0;
+    return iid == IID_IProjectileRicochetComp ? static_cast<IProjectileRicochetComp*>(self) : 0;
 }
 
 bool DefaultRicochetComp::hasUpdate() const { return false; }
@@ -344,9 +342,7 @@ void* DefaultRicochetCompTemplate::queryInterface(unsigned int iid) const
     {
         return self;
     }
-    if (iid == io::IID_IConsoleSaveable)
-        return static_cast<io::IConsoleSaveable*>(self);
-    return 0;
+    return iid == io::IID_IConsoleSaveable ? static_cast<io::IConsoleSaveable*>(self) : 0;
 }
 
 unsigned int DefaultRicochetCompTemplate::getInterfaceID()

@@ -1,4 +1,6 @@
 /* RECON: partial 33:302 */ #line 1 "Game/GameEvents/GrapplingHookContainerUpdateEvent.cpp"
+#include <iostream>
+#line 1
 #include "GrapplingHookContainerUpdateEvent.h"
 
 #include "../IGame.h"                             

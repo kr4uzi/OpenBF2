@@ -129,7 +129,7 @@ private:
 
 #endif
 
-extern CommanderToolsManager* commanderToolsManager;            
+            
 
 }  
 }  

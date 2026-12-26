@@ -111,8 +111,8 @@ namespace world {
  
 extern IBase* scoreManager;
 extern ResponsePhysicsManager* responsePhysicsManager;
-extern TriggerManager* triggerManager;
-extern TriggerableManager* triggerableManager;
+
+
 }
 
 extern IBase* squadManager;
@@ -160,7 +160,7 @@ Game::Game()
      
     , m_playerInputs()
     , m_lastDeltaTimeMark(g_system->getWallClockTime())
-/* RECON: different 33:23780 33:19019 */ {
+/* RECON: different 33:23780 */ {
     registerGameEvents();
     m_currentChannel = static_cast<TargetChannel>(0);
     m_currentType = static_cast<ChannelMessageType>(1);
@@ -172,6 +172,10 @@ Game::Game()
  
 Game::~Game()
 /* RECON: different 33:33546 33:38245 33:47774 */ {
+}
+
+IGame::~IGame()
+{
 }
 
 void Game::addPlayerInput(const io::PlayerInput& input)
@@ -191,7 +195,10 @@ void Game::changeSquadName(const std::string& name, bool)
     const int team = player->getTeam();
     if (!static_cast<ISquadManager*>(squadManager)->setSquadName(
             team, squadId, playerId, name, false))
+    {
+        char message[320];
         eventManager->postEvent(ECHud, 15, 0, 0.0f);
+    }
 }
 
 bool Game::localGameInfoMessage(TargetChannel channel, const std::string& message)
@@ -246,7 +253,7 @@ void Game::joinSquad(int squad)
 }
 
 void Game::leaveSquad(int squad)
-/* RECON: unverified 33:54821 */ {
+{
     world::IPlayer* player = world::playerManager->getLocalHumanPlayer();
     if (player && squadManager)
         static_cast<ISquadManager*>(squadManager)->removeFromSquad(
@@ -254,7 +261,7 @@ void Game::leaveSquad(int squad)
 }
 
 void Game::makeMeCommander()
-/* RECON: unverified 33:14591 */ {
+{
     world::IPlayer* player = world::playerManager->getLocalHumanPlayer();
     if (player && squadManager)
         static_cast<ISquadManager*>(squadManager)->setCommander(
@@ -262,17 +269,17 @@ void Game::makeMeCommander()
 }
 
 void Game::popNextCommanderApplicant(int team)
-/* RECON: unverified 33:63759 */ {
+{
     if (squadManager)
         static_cast<ISquadManager*>(squadManager)->popNextCommanderApplicant(team);
 }
 
 std::string Game::listSquads(int team)
-/* RECON: different 33:25550 */ {
+{
     std::string result;
     if (squadManager)
     {
-        for (int squadId = 0; squadId != 8; ++squadId)
+        for (int squadId = 0; squadId < 8; ++squadId)
         {
             ISquadInfo* squad =
                 static_cast<ISquadManager*>(squadManager)->getSquadInfo(team, squadId);
@@ -281,7 +288,10 @@ std::string Game::listSquads(int team)
 
             result += formatString("id:%d ", squad->getSquadId());
             result += squad->getSquadName();
-            result += squad->getIsPrivate() ? " is private." : " is public.";
+            if (squad->getIsPrivate())
+                result += std::string(" is private.");
+            else
+                result += std::string(" is public.");
             result += "\n";
         }
     }
@@ -491,7 +501,9 @@ void Game::callForSpecialist(world::IPlayer* player, HudNodeTypes hudNodeType)
 world::IObject*
 Game::getObjectFromNetworkableId(const unsigned short& networkableId) const
 /* RECON: different 33:50588 */ {
-    return io::networkManager ? io::networkManager->getObject(networkableId) : 0;
+    if (io::networkManager)
+        return io::networkManager->getObject(networkableId);
+    return 0;
 }
 
 void Game::createAndDestroyObject(const world::IObjectTemplate* objectTemplate)
@@ -514,7 +526,7 @@ void Game::createAndDestroyObject(const world::IObjectTemplate* objectTemplate)
 }
 
 bool Game::destroyObject(world::IObject* object)
-/* RECON: unverified 33:29314 */ {
+{
     if (!object)
         return false;
 
@@ -569,11 +581,6 @@ ChannelMessageType Game::getCurrentType()
 void Game::setCurrentType(ChannelMessageType type)
 {
     m_currentType = type;
-}
-
-MapInfo Game::getMapInfo() const
-/* RECON: different 33:52604 */ {
-    return m_mapInfo;
 }
 
 const std::string& Game::getCurrentMapName() const
@@ -750,26 +757,28 @@ std::ostream& operator<<(std::ostream& stream, TargetChannel channel)
 /* RECON: different 33:31512 */ {
     switch (channel)
     {
-    default: return stream << "TCGlobal";
-    case TCTeam: return stream << "TCTeam";
-    case TCCommander: return stream << "TCCommander";
-    case TCSquad: return stream << "TCSquad";
-    case TCSquadLeader: return stream << "TCSquadLeader";
-    case TCSquadId: return stream << "TCSquadId";
-    case TCLocalTeamMedic: return stream << "TCLocalTeamMedic";
-    case TCLocalGroundVehicle: return stream << "TCLocalGroundVehicle";
-    case TCLocalAirVehicle: return stream << "TCLocalAirVehicle";
-    case TCLocal: return stream << "TCLocal";
-    case TCLocalTeam: return stream << "TCLocalTeam";
-    case TCVehicle: return stream << "TCVehicle";
-    case TCServerMessage: return stream << "TCServerMessage";
-    case TCServerTeamMessage: return stream << "TCServerTeamMessage";
-    case TCPlayer: return stream << "TCPlayer";
-    case TCLocalRevive: return stream << "TCLocalRevive";
-    case TCAutoLocalRevive: return stream << "TCAutoLocalRevive";
-    case TCTeamAndLocalEnemies: return stream << "TCTeamAndLocalEnemies";
-    case TCSquadAndLocalEnemies: return stream << "TCSquadAndLocalEnemies";
+    case TCGlobal: stream << "TCGlobal"; break;
+    case TCTeam: stream << "TCTeam"; break;
+    case TCCommander: stream << "TCCommander"; break;
+    case TCSquad: stream << "TCSquad"; break;
+    case TCSquadLeader: stream << "TCSquadLeader"; break;
+    case TCSquadId: stream << "TCSquadId"; break;
+    case TCLocalTeamMedic: stream << "TCLocalTeamMedic"; break;
+    case TCLocalGroundVehicle: stream << "TCLocalGroundVehicle"; break;
+    case TCLocalAirVehicle: stream << "TCLocalAirVehicle"; break;
+    case TCLocal: stream << "TCLocal"; break;
+    case TCLocalTeam: stream << "TCLocalTeam"; break;
+    case TCVehicle: stream << "TCVehicle"; break;
+    case TCServerMessage: stream << "TCServerMessage"; break;
+    case TCServerTeamMessage: stream << "TCServerTeamMessage"; break;
+    case TCPlayer: stream << "TCPlayer"; break;
+    case TCLocalRevive: stream << "TCLocalRevive"; break;
+    case TCAutoLocalRevive: stream << "TCAutoLocalRevive"; break;
+    case TCTeamAndLocalEnemies: stream << "TCTeamAndLocalEnemies"; break;
+    case TCSquadAndLocalEnemies: stream << "TCSquadAndLocalEnemies"; break;
+    default: break;
     }
+    return stream;
 }
 
 static int stub_40(int*) /* RECON: stub 33:31512 */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; a[3] = 0; a[4] = 0; a[5] = 0; a[6] = 0; a[7] = 0; a[8] = 0; stub_40(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_40(a); } return x+y+z; }  
@@ -914,7 +923,7 @@ void Game::outputChatString(ChannelMessageType type, const std::wstring& text,
 }
 
 void Game::updateWorldCollision(float dt)
-/* RECON: unverified 33:35001 */ {
+{
     getStatsMonitor();
     world::objectManager->updateObjectsInGrid();
     world::responsePhysicsManager->reset();
@@ -922,10 +931,10 @@ void Game::updateWorldCollision(float dt)
 }
 
  
-float Game::getDeltaTime()
-/* RECON: different 33:57022 */ {
-    const double now = g_system->getWallClockTime();
-    const float elapsed = static_cast<float>(now - m_lastDeltaTimeMark);
+double Game::getDeltaTime()
+{
+    double now = g_system->getWallClockTime();
+    double elapsed = now - m_lastDeltaTimeMark;
     m_lastDeltaTimeMark = now;
     return elapsed;
 }
@@ -936,12 +945,12 @@ void Game::registerStaticNetworkables()
     io::INetworkable* networkable =
         static_cast<io::INetworkable*>(
             world::scoreManager->queryInterface(io::IID_INetworkable));
-    if (!networkable)
-        return;
-
-    networkable->init(0);
-    networkable->m_basePriority = -1.0f;
-    io::networkManager->addNetworkable(networkable, 0x0201);
+    if (networkable)
+    {
+        networkable->init(0);
+        networkable->m_basePriority = -1.0f;
+        io::networkManager->addNetworkable(networkable, 0x0201);
+    }
 }
 
 void Game::unregisterStaticNetworkables()
@@ -949,23 +958,24 @@ void Game::unregisterStaticNetworkables()
     io::INetworkable* networkable =
         static_cast<io::INetworkable*>(
             world::scoreManager->queryInterface(io::IID_INetworkable));
-    if (!networkable)
-        return;
-
-    io::networkManager->removeNetworkable(networkable->m_networkableId);
-    networkable->m_networkableId = 0;
+    if (networkable)
+    {
+        io::networkManager->removeNetworkable(networkable->m_networkableId);
+        networkable->m_networkableId = 0;
+    }
 }
 
 void Game::updateTriggerManager(float dt)
 /* RECON: different 33:47863 */ {
-    if (world::triggerManager)
-        world::triggerManager->handleUpdate(dt, 0);
+    if (!world::TriggerManager::m_instance)
+        return;
+    world::TriggerManager::m_instance->handleUpdate(dt, 0);
 }
 
 void Game::updateTriggerableManager(float dt)
 /* RECON: different 33:51224 */ {
-    if (world::triggerableManager)
-        world::triggerableManager->handleUpdate(dt, 0);
+    if (world::TriggerableManager::m_instance)
+        world::TriggerableManager::m_instance->handleUpdate(dt, 0);
 }
 
 bool Game::playerControlsLaserGuidedWeapon(world::IPlayer* player)
@@ -988,7 +998,7 @@ bool Game::playerControlsLaserGuidedWeapon(world::IPlayer* player)
 
 void Game::destroyAllPlayers()
 /* RECON: different 33:39065 */ {
-    while (!world::playerManager->getPlayers().empty())
+    while (world::playerManager->getPlayers().size() != 0)
         destroyPlayer(world::playerManager->getPlayers().front());
 
     world::objectManager->destroyObjects();
@@ -1331,4 +1341,3 @@ void setLightmapRenderingNode(bool node)
 
 }  
 }  
-/* RECON: missing 33:34071 _ZNSt14__simple_allocIhSt24__default_alloc_templateILb1ELi0EEE8allocateEj */

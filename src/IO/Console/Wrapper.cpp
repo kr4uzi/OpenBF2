@@ -1,5 +1,5 @@
 /* RECON: partial 33:4569 */ #line 1 "IO/Console/Wrapper.cpp"
- 
+#include <iostream>
 #include "Wrapper.h"
 #include "Manager.h"
 namespace dice { namespace hfe { namespace console {
@@ -36,12 +36,12 @@ int Wrapper::getType() const
 }
  
 const char* Wrapper::getReturnType() const
-/* RECON: unverified 33:28650 */ {
+{
     const char* name = manager->getNameForType(m_object->getArgTypeName(0));
     return name ? name : m_object->getArgTypeName(0);
 }
 const char* Wrapper::getArgType(int index) const
-/* RECON: unverified 33:30043 */ {
+{
     const char* name = manager->getNameForType(m_object->getArgTypeName(index + 1));
     return name ? name : m_object->getArgTypeName(index + 1);
 }
@@ -62,11 +62,11 @@ std::pair<std::string, std::string> Wrapper::getRangeAsString() const
     std::string second("");
     return std::pair<std::string, std::string>(first, second);
 }
-std::string Wrapper::getDeltaAsString() const { return std::string(); }
+static int stub_17(int*) /* RECON: stub 33:55051 */ { int a[40]; a[0] = 0; a[1] = 0; stub_17(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_17(a); } return x+y+z; } std::string Wrapper::getDeltaAsString() const { return std::string(); }
 bool Wrapper::hasReturnValue() const { return !(m_object->getFlags() & 0x20); }
  
 bool Wrapper::isDynamic() const { return false; }
 bool Wrapper::isSetGet() const { return false; }
 bool Wrapper::hasBundledType() const { return false; }
-std::string Wrapper::getTypeDescription() const /* RECON: different 33:29561 */ { return ""; }
+std::string Wrapper::getTypeDescription() const { return ""; }
 } } }

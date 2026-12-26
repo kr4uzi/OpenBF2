@@ -1,6 +1,6 @@
 /* RECON: partial 33:2217 */ #line 1 "Game/Objects/Networkables/PlayerControlObjectNetworkable.cpp"
  
-
+#include <iostream>
 #include "Networkables.h"
 
  
@@ -34,9 +34,9 @@ Vec3 pcoStatsColour()
 io::RegistredNetworkStats PlayerControlObjectNetworkable::m_stats("PlayerControlObjectNetworkable",
                                                                   pcoStatsColour());
 
- 
+static int stub_1(int*) /* RECON: stub 33:62368 */ { int a[40]; a[0] = 0; stub_1(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_1(a); } return x+y+z; }  
 int getWeaponIndex(const std::vector<world::IObject*>& weapons, world::IObject* weapon)
-/* RECON: different 33:49022 */ {
+{
     for (unsigned int i = 0; i < weapons.size(); ++i)
     {
         if (weapons[i] == weapon)

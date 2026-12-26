@@ -183,12 +183,13 @@ void CollisionMeshTemplate::addVertex(int geom, int lod, const Vec3& v)
 void CollisionMeshTemplate::addFace(int geom, int lod, unsigned int a, unsigned int b,
                                     unsigned int c, unsigned short material)
 /* RECON: different 33:26213 */ {
+    CollisionLod* l = getValidLod(geom, lod);
     CollisionFace f;
     f.v0 = static_cast<short>(a);
     f.v1 = static_cast<short>(b);
     f.v2 = static_cast<short>(c);
     f.material = material;
-    getValidLod(geom, lod)->faces.push_back(f);
+    l->faces.push_back(f);
 }
 
  
@@ -462,7 +463,7 @@ void CollisionMeshTemplate::debugInfoToLog(int) const
  
  
 void CollisionMeshTemplate::giveVerticesMaterial()
-/* RECON: different 33:28353 */ {
+{
     for (unsigned int geom = 0; geom < m_lods.size(); ++geom)
     {
         if (!isGeomValid(static_cast<int>(geom)))
@@ -477,12 +478,13 @@ void CollisionMeshTemplate::giveVerticesMaterial()
             CollisionLod* l = getValidLod(static_cast<int>(geom), static_cast<int>(lod));
             l->materials.resize(l->vertices.size());             
 
-            for (unsigned int f = 0; f < l->faces.size(); ++f)
+            const int faceCount = static_cast<int>(l->faces.size());
+            for (int f = 0; f < faceCount; ++f)
             {
-                const CollisionFace& face = l->faces[f];
-                l->materials[face.v0] = face.material;
-                l->materials[face.v1] = face.material;
-                l->materials[face.v2] = face.material;
+                const unsigned short mat = l->faces[f].material;
+                l->materials[static_cast<unsigned short>(l->faces[f].v0)] = mat;
+                l->materials[static_cast<unsigned short>(l->faces[f].v1)] = mat;
+                l->materials[static_cast<unsigned short>(l->faces[f].v2)] = mat;
             }
         }
     }
@@ -1070,32 +1072,28 @@ bool CollisionMeshTemplate::getBoundingBoxMinMax(Vec3& outMin, Vec3& outMax) con
     {
         if (!isGeomValid(static_cast<int>(geom)))
             continue;
-        for (unsigned int lod = 0; lod < m_lods[geom].lods.size(); ++lod)
+        const CollisionGeom& g = m_lods[geom];
+        for (unsigned int lod = 0; lod < g.lods.size(); ++lod)
         {
             if (!isLodValid(static_cast<int>(geom), static_cast<int>(lod)))
                 continue;
             const LocalBoundingBox& bb = getValidLod(static_cast<int>(geom), static_cast<int>(lod))->boundingBox;
-            if (first)
+            if (!first)
+            {
+                const Vec3& bmin = bb.m_min;
+                const Vec3& bmax = bb.m_max;
+                outMin.x = (outMin.x > bmin.x) ? bmin.x : outMin.x;
+                outMin.y = (outMin.y > bmin.y) ? bmin.y : outMin.y;
+                outMin.z = (outMin.z > bmin.z) ? bmin.z : outMin.z;
+                outMax.x = (outMax.x > bmax.x) ? outMax.x : bmax.x;
+                outMax.y = (outMax.y > bmax.y) ? outMax.y : bmax.y;
+                outMax.z = (outMax.z > bmax.z) ? outMax.z : bmax.z;
+            }
+            else
             {
                 outMin = bb.m_min;
                 outMax = bb.m_max;
                 first = false;
-            }
-            else
-            {
-                if (outMin.x > bb.m_min.x) outMin.x = bb.m_min.x;
-                if (outMin.y > bb.m_min.y) outMin.y = bb.m_min.y;
-                if (outMin.z > bb.m_min.z) outMin.z = bb.m_min.z;
-#if DEDICATED && !defined(_MSC_VER)
-                 
-                if (!(outMax.x > bb.m_max.x)) outMax.x = bb.m_max.x;
-                if (!(outMax.y > bb.m_max.y)) outMax.y = bb.m_max.y;
-                if (!(outMax.z > bb.m_max.z)) outMax.z = bb.m_max.z;
-#else
-                if (outMax.x <= bb.m_max.x) outMax.x = bb.m_max.x;
-                if (outMax.y <= bb.m_max.y) outMax.y = bb.m_max.y;
-                if (outMax.z <= bb.m_max.z) outMax.z = bb.m_max.z;
-#endif
             }
         }
     }
@@ -1694,12 +1692,12 @@ bool CollisionMeshTemplate::getDistanceToSphere(int geom, int lod, bool  ,
 }  
 }  
 static int stub_end(int*) /* RECON: stub 33:3773 */ { int a[40]; a[0] = 0; stub_end(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_end(a); } return x+y+z; }
-/* RECON: missing 33:22807 _ZSt4fillIN9__gnu_cxx17__normal_iteratorIPN4dice3hfe5world21CollisionMeshTemplate4GeomESt6vectorIS6_SaIS6_EEEES6_EvT_SC_RKT0_ */
-/* RECON: missing 33:28667 _ZSt26__uninitialized_fill_n_auxIN9__gnu_cxx17__normal_iteratorIPN4dice3hfe5world21CollisionMeshTemplate4GeomESt6vectorIS6_SaIS6_EEEEjS6_ET_SC_T0_RKT1_12__false_type */
-/* RECON: missing 33:29840 _ZSt24__uninitialized_copy_auxIN9__gnu_cxx17__normal_iteratorIPN4dice3hfe5world21CollisionMeshTemplate4GeomESt6vectorIS6_SaIS6_EEEESB_ET0_T_SD_SC_12__false_type */
-/* RECON: missing 33:34933 _ZSt26__uninitialized_fill_n_auxIPN4dice3hfe5world21CollisionMeshTemplate4GeomEjS4_ET_S6_T0_RKT1_12__false_type */
+/* RECON: missing 33:22807 std::fill */
+/* RECON: missing 33:28667 std::__uninitialized_fill_n_aux */
+/* RECON: missing 33:29840 std::__uninitialized_copy_aux */
+/* RECON: missing 33:34933 std::__uninitialized_fill_n_aux */
 /* RECON: missing 33:42244 dice::hfe::world::CollisionMeshTemplate::Lod::Lod */
-/* RECON: missing 33:42381 _ZSt24__uninitialized_copy_auxIPN4dice3hfe5world21CollisionMeshTemplate4GeomES5_ET0_T_S7_S6_12__false_type */
-/* RECON: missing 33:43967 _ZNSt6vectorIN4dice3hfe5world21CollisionMeshTemplate4GeomESaIS4_EE14_M_fill_insertEN9__gnu_cxx17__normal_iteratorIPS4_S6_EEjRKS4_ */
-/* RECON: missing 33:44689 _ZNSt6vectorIN4dice3hfe5world21CollisionMeshTemplate4GeomESaIS4_EE5eraseEN9__gnu_cxx17__normal_iteratorIPS4_S6_EESA_ */
-/* RECON: missing 33:65709 _ZSt24__uninitialized_copy_auxIN9__gnu_cxx17__normal_iteratorIPN4dice3hfe5world21CollisionMeshTemplate4GeomESt6vectorIS6_SaIS6_EEEES7_ET0_T_SD_SC_12__false_type */
+/* RECON: missing 33:42381 std::__uninitialized_copy_aux */
+/* RECON: missing 33:43967 std::vector::_M_fill_insert */
+/* RECON: missing 33:44689 std::vector::erase */
+/* RECON: missing 33:65709 std::__uninitialized_copy_aux */

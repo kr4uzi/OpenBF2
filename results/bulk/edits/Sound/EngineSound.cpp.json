@@ -1,0 +1,41 @@
+{
+  "edits": [
+    {
+      "new": "#include <cmath>\n#include <string>\n#include <iostream>\n",
+      "old": "#include <cmath>\n#include <string>\n"
+    },
+    {
+      "new": "namespace {\n    const float g_zero = 0.0f;\n    const dice::hfe::Vec3 g_zeroVec(0.0f, 0.0f, 0.0f);\n    float* const g_smoothTime = dice::hfe::Vars::getFloat(\"engine-sound-smooth-time\", 0.1f);\n}\n\nnamespace dice {\nnamespace hfe {\n\nfloat* g_wheelRotationFactor = Vars::getFloat(\"rpm-wheel\", 0.06f);\nfloat* g_rpmK = Vars::getFloat(\"rpm-k\", 10.0f);\n",
+      "old": "namespace dice {\nnamespace hfe {\n\nnamespace {\n     \n    const float g_zero = 0.0f;\n     \n    float* const g_engineSoundSmoothTime = Vars::getFloat(\"engine-sound-smooth-time\", 0.1f);\n    float* const g_rpmWheel = Vars::getFloat(\"rpm-wheel\", 0.06f);\n    float* const g_rpmK = Vars::getFloat(\"rpm-k\", 10.0f);\n}\n"
+    },
+    {
+      "new": "        for (int i = 0; i <= 3; ++i)\n        {\n            m_velocity.x = 0.0f;\n            m_velocity.y = 0.0f;\n            m_velocity.z = 0.0f;\n            if (m_sounds[i])\n",
+      "old": "        for (int i = 0; i <= 3; ++i)\n        {\n            m_velocity.x = m_velocity.y = m_velocity.z = 0.0f;\n            if (m_sounds[i])\n"
+    },
+    {
+      "new": "    float value;\n    if (m_newStyleAudio)\n    {\n        const float target = (engineOn ? 1.0f : 0.0f) * input;\n",
+      "old": "    float value;\n    if (m_newStyleAudio)\n    {\n#if DEDICATED && !defined(_MSC_VER)\n        sound_tick_arithmetic::load(m_load,m_evaluators[1].m_scale,m_evaluators[2].m_scale,engineOn,input);\n        value=sound_tick_arithmetic::audioValue(updateAudioRpm(engineOn,input,material));\n#else\n        const float target = engineOn ? input : 0.0f;\n"
+    },
+    {
+      "new": "        value = updateAudioRpm(engineOn, input, material) / 1.1f;\n        if (value < 0.0f) value = 0.0f; else if (value > 1.0f) value = 1.0f;\n    }\n    else\n    {\n        m_rpm = *m_rpmSource;\n        value = std::fabs(*m_rpmSource / 1.2f);\n    }\n    if (std::fabs(value) < 0.000099999997f)\n        value = 0.0f;\n    m_values[0] = m_values[2] = m_values[1] = value;\n",
+      "old": "        value = updateAudioRpm(engineOn, input, material) / 1.1f;\n        if (value < 0.0f) value = 0.0f; else if (value > 1.0f) value = 1.0f;\n#endif\n    }\n    else\n    {\n        m_rpm = *m_rpmSource;\n#if DEDICATED && !defined(_MSC_VER)\n        value=sound_tick_arithmetic::legacyValue(m_rpm);\n#else\n        value = std::fabs(m_rpm / 1.2f);\n#endif\n    }\n    if (std::fabs(value) < 0.000099999997f)\n        value = 0.0f;\n    m_values[1] = m_values[2] = m_values[0] = value;\n"
+    },
+    {
+      "new": "            m_template->m_materialTweak, *g_wheelRotationFactor, m_velocity)) parameters = engine_sway_arithmetic::noiseParameters(rpm,\n            m_template->m_materialTweak, *g_wheelRotationFactor, m_velocity);\n",
+      "old": "            m_template->m_materialTweak, *g_rpmWheel, m_velocity)) parameters = engine_sway_arithmetic::noiseParameters(rpm,\n            m_template->m_materialTweak, *g_rpmWheel, m_velocity);\n"
+    },
+    {
+      "new": "                           * (6.5f / (rpm * 5.0f + 1.0f)) * *g_wheelRotationFactor;\n",
+      "old": "                           * (6.5f / (rpm * 5.0f + 1.0f)) * *g_rpmWheel;\n"
+    },
+    {
+      "new": "                                      *g_smoothTime, 0.033333335f)));\n",
+      "old": "                                      *g_engineSoundSmoothTime, 0.033333335f)));\n"
+    },
+    {
+      "new": "                                  *g_smoothTime, 0.033333335f));\n",
+      "old": "                                  *g_engineSoundSmoothTime, 0.033333335f));\n"
+    }
+  ],
+  "version": 1
+}

@@ -1,0 +1,9 @@
+{
+  "edits": [
+    {
+      "new": "#include <iostream>\n#line 1\n#include \"SetSquadLeaderEvent.h\"\n",
+      "old": "#include \"SetSquadLeaderEvent.h\"\n"
+    }
+  ],
+  "version": 1
+}

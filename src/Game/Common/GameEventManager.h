@@ -60,7 +60,7 @@ public:
      
     virtual void  reset();                                        
     virtual bool  addEvent(GameEvent* event);                     
-    virtual GameEvent* getNextRcvdEvent();                        
+    virtual SmartPtr<GameEvent> getNextRcvdEvent();               
     virtual bool  addEventToSendQueue(GameEvent* event);          
 
      

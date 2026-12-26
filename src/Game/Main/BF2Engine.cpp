@@ -181,9 +181,9 @@ public:
     virtual void run();                              
 
 private:
+      BF2Engine* m_engine;
       int        m_lastTouchedCount;       
       bool       m_firstCheck;             
-      BF2Engine* m_engine;
 };
 
  
@@ -215,22 +215,30 @@ bool BF2Engine::isMoviePlaying() const
 
  
 CheckServerAliveThread::CheckServerAliveThread(BF2Engine* engine)
-    : m_lastTouchedCount(0)
+    : m_engine(engine)
+    , m_lastTouchedCount(0)
     , m_firstCheck(true)
-    , m_engine(engine)
-/* RECON: different 33:41884 33:67247 */ {
+{
 }
 
  
  
 void CheckServerAliveThread::run()
-/* RECON: different 33:65234 */ {
+{
+    struct ScopedLock
+    {
+        Mutex* m_mutex;
+        explicit ScopedLock(Mutex& mutex) : m_mutex(&mutex) { m_mutex->lock(); }
+        ~ScopedLock() { m_mutex->unlock(); }
+    };
+
     for (;;)
     {
-        m_engine->mutex1.lock();
-        if (m_engine->byteC4)
-            break;
-        m_engine->mutex1.unlock();
+        {
+            ScopedLock lock1(m_engine->mutex1);
+            if (m_engine->byteC4)
+                return;
+        }
 
         m_engine->mutex2.lock();
         const int touched = m_engine->getTouchedServerCount();
@@ -247,7 +255,6 @@ void CheckServerAliveThread::run()
         m_firstCheck = false;
         g_system->sleep(30000);
     }
-    m_engine->mutex1.unlock();
 }
 
  
@@ -256,7 +263,7 @@ void bf2ExitCallback(void*);
  
 void atIncLoadCallback();                        
 void atIncLoadCallback()
-/* RECON: unverified 33:27363 */ {
+{
     if (bf2Engine)
     {
 #if !DEDICATED
@@ -1107,9 +1114,60 @@ bool BF2Engine::shutdown()
 
  
  
+namespace io {
+
+inline void SettingsManagerBase::registerVar(const std::string& name, const int& defaultValue,
+                                             bool archive, VariableSet set)
+/* RECON: unverified */ {
+    if (registerUserVar(name, archive, set))
+    {
+        if (!settings->intExists(name))
+            settings->intSet(name, defaultValue);
+        m_intDefaults.insert(std::make_pair(name, defaultValue));
+        m_intUnknown.insert(name);
+    }
+}
+
+inline void SettingsManagerBase::registerVar(const std::string& name, const bool& defaultValue,
+                                             bool archive, VariableSet set)
+/* RECON: unverified */ {
+    if (registerUserVar(name, archive, set))
+    {
+        if (!settings->boolExists(name))
+            settings->boolSet(name, defaultValue);
+        m_boolDefaults.insert(std::make_pair(name, defaultValue));
+        m_boolUnknown.insert(name);
+    }
+}
+
+inline void SettingsManagerBase::registerVar(const std::string& name, const float& defaultValue,
+                                             bool archive, VariableSet set)
+/* RECON: unverified */ {
+    if (registerUserVar(name, archive, set))
+    {
+        if (!settings->floatExists(name))
+            settings->floatSet(name, defaultValue);
+        m_floatDefaults.insert(std::make_pair(name, defaultValue));
+        m_floatUnknown.insert(name);
+    }
+}
+
+inline void SettingsManagerBase::registerVar(const std::string& name, const std::string& defaultValue,
+                                             bool archive, VariableSet set)
+/* RECON: unverified */ {
+    if (registerUserVar(name, archive, set))
+    {
+        if (!settings->stringExists(name))
+            settings->stringSet(name, defaultValue);
+        m_stringDefaults.insert(std::make_pair(name, defaultValue));
+        m_stringUnknown.insert(name);
+    }
+}
+
+}
+
 void BF2Engine::initDefaultSettings()
 /* RECON: different 33:10675 */ {
-    io::SettingsManagerBase* sm = io::settingsManager;
                                                           
                                                           
     settings->boolSet("GSMenu", false);                     
@@ -1118,15 +1176,15 @@ void BF2Engine::initDefaultSettings()
     settings->stringSet("GSLevelDirectory", "Levels/");     
 
      
-    sm->registerUserVar("GSPerfLogAtPlayerCount",       true,  io::VariableSet(0));   
-    sm->registerUserVar("GSUseObjectCache",             true,  io::VariableSet(0));   
-    sm->registerUserVar("GSInterpolationTime",          true,  io::VariableSet(0));   
-    sm->registerUserVar("GSExtrapolationTime",          true,  io::VariableSet(0));   
-    sm->registerUserVar("GSDefaultLatencyCompensation", true,  io::VariableSet(0));   
-    sm->registerUserVar("GSUseLatencyCompensation",     false, io::VariableSet(0));   
-    sm->registerUserVar("GSUseClientSidePrediction",    false, io::VariableSet(0));   
-    sm->registerUserVar("GSDebugBitStream",             false, io::VariableSet(0));   
-    sm->registerUserVar("GSPlayerName",                 true,  io::VariableSet(0));   
+    io::settingsManager->registerVar("GSPerfLogAtPlayerCount",       30,    true,  io::VariableSet(0));
+    io::settingsManager->registerVar("GSUseObjectCache",             true,  true,  io::VariableSet(0));
+    io::settingsManager->registerVar("GSInterpolationTime",          100,   true,  io::VariableSet(0));
+    io::settingsManager->registerVar("GSExtrapolationTime",          1200,  true,  io::VariableSet(0));
+    io::settingsManager->registerVar("GSDefaultLatencyCompensation", 0.1f,  true,  io::VariableSet(0));
+    io::settingsManager->registerVar("GSUseLatencyCompensation",     false, false, io::VariableSet(0));
+    io::settingsManager->registerVar("GSUseClientSidePrediction",    true,  false, io::VariableSet(0));
+    io::settingsManager->registerVar("GSDebugBitStream",             false, false, io::VariableSet(0));
+    io::settingsManager->registerVar("GSPlayerName",                 std::string(""), true, io::VariableSet(0));
 
      
      
@@ -1141,17 +1199,10 @@ void BF2Engine::initDefaultSettings()
      
      
      
-    if (sm->registerUserVar("GSFullScreen",             false, io::VariableSet(0)))   
-    {
-        const bool fullScreenDefault = true;
-        if (!settings->boolExists("GSFullScreen"))
-            settings->boolSet("GSFullScreen", fullScreenDefault);
-        sm->m_boolDefaults.insert(std::make_pair(std::string("GSFullScreen"), fullScreenDefault));
-        sm->m_boolUnknown.insert("GSFullScreen");
-    }
-    sm->registerUserVar("GSExtrapolateFrame",           true,  io::VariableSet(0));   
-    sm->registerUserVar("GSShowNetGraph",               true,  io::VariableSet(0));   
-    sm->registerUserVar("GSClPunkBuster",              true,  io::VariableSet(0));   
+    io::settingsManager->registerVar("GSFullScreen",                 true,  false, io::VariableSet(0));
+    io::settingsManager->registerVar("GSExtrapolateFrame",           true,  true,  io::VariableSet(0));
+    io::settingsManager->registerVar("GSShowNetGraph",               false, true,  io::VariableSet(0));
+    io::settingsManager->registerVar("GSClPunkBuster",               true,  true,  io::VariableSet(0));
 
      
      
@@ -2108,14 +2159,20 @@ bool BF2Engine::shutdownEngine()
         ::operator delete(dwordB0);  
     dwordB0 = 0;
 
-    delete performanceLogging;       
+    if (performanceLogging)
+        delete performanceLogging;       
     performanceLogging = 0;          
 
-     
-     
-     
     byte78 = false;
-     
+    double7C = -1.0;
+    dword84 = 0;
+    dword88 = 0;
+    dword8C = 0;
+    dword90 = 0;
+    dword94 = 0;
+    dword98 = 0;
+    dword9C = 0;
+    dwordA0 = 0;
 
     deactivateMenu();                
 
@@ -2123,19 +2180,12 @@ bool BF2Engine::shutdownEngine()
         delete demo;
     demo = 0;
 
-#if !DEDICATED
-     
-     
-     
     if (window)                      
         delete window;               
-#endif
     window = 0;
 
-#if !DEDICATED
     if (bf2Render)                   
         delete bf2Render;            
-#endif
     bf2Render = 0;                   
 
     if (bf2Console)                  
@@ -2634,7 +2684,7 @@ bool BF2Engine::mainLoop()
 }
 
 int BF2Engine::getTouchedServerCount()
-/* RECON: unverified 33:68396 */ {
+{
     if (gameLogic && gameLogic->getGameStatus() != 1)
         ++touchedServerCount;                            
     return touchedServerCount;
@@ -2721,7 +2771,7 @@ void BF2Engine::recordDemo(const std::string& name)
     }
 }
 void BF2Engine::stopRecording()
-/* RECON: unverified 33:57027 */ {
+{
     if (gameLogic && gameLogic->isServer())
         demo->stop(game);
 }
@@ -2893,28 +2943,25 @@ void BF2Engine::updateInput(int renderTicks, float renderDt)
  
 void BF2Engine::updateMenuInput(int renderTicks, float renderDt)
 /* RECON: different 33:13298 */ {
-#if !DEDICATED
     if (renderTicks >= 1)
     {
-        io::IInputManager* manager = static_cast<io::IInputManager*>(io::inputManager);
-        manager->update(renderTicks, renderDt);                                  
-        for (int n = manager->getNumEntries(); n > 0; --n)                       
+        static_cast<io::IInputManager*>(io::inputManager)->update(renderTicks, renderDt);
+        int n = static_cast<io::IInputManager*>(io::inputManager)->getNumEntries();
+        for (int i = 0; i < n; ++i)
         {
-            manager->getNewGameInputSample();                                    
-            manager->getNewPlayerInputSample();                                  
-            manager->advanceNextUnread();                                        
+            static_cast<io::IInputManager*>(io::inputManager)->getNewGameInputSample();
+            io::PlayerInput input;
+            input = *static_cast<io::IInputManager*>(io::inputManager)->getNewPlayerInputSample();
+            static_cast<io::IInputManager*>(io::inputManager)->advanceNextUnread();
         }
     }
-#else
-    (void)renderTicks; (void)renderDt;
-#endif
 }
 
  
  
  
 void BF2Engine::playMovie(std::string name, int flag)
-/* RECON: unverified 33:62766 */ {
+{
     const bool skip = settings->boolGet(std::string("skipMovies"), false);  
 #if !DEDICATED
     if (!skip && !isDedicated())                             
@@ -3032,7 +3079,7 @@ bool BF2Engine::playDemo(bool fromConfigName, const std::string& name)
  
  
 bool BF2Engine::startMission(const std::string& map, const std::string&  )
-/* RECON: unverified 33:62824 */ {
+{
 #if !DEDICATED
      
      
@@ -3075,7 +3122,7 @@ bool BF2Engine::startMission(const std::string& map, const std::string&  )
 
  
 void BF2Engine::shutdownDemo()
-/* RECON: unverified 33:56795 */ {
+{
     if (game && game->isPlayingDemo())
         shutdownGame(true);
 }
@@ -3195,13 +3242,9 @@ void BF2Engine::handleEvent(EventCategory category, unsigned int id, EventNode* 
  
 bool BF2Engine::loadAI()
 /* RECON: different 33:14634 */ {
-    bool fallback = false;
-    const bool useAI = settings->boolGet(std::string("UseAI"), fallback);    
+    const bool useAI = settings->boolGet(std::string("UseAI"), false);
 
-    if (!useAI)
-        return false;
-
-    return bf2EngineSetup->initAI();
+    return useAI ? bf2EngineSetup->initAI() : false;
 }
 
 void BF2Engine::shutdownAI()
@@ -3579,12 +3622,7 @@ IBase* g_gameServerSettings = 0;
 }  
 }  
 static int stub_end(int*) /* RECON: stub 33:1040 */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; stub_end(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_end(a); } return x+y+z; }
-/* RECON: missing 33:16692 _ZNSt8_Rb_treeISsSt4pairIKSsSsESt10_Select1stIS2_ESt4lessISsESaIS2_EE9_M_insertEPSt18_Rb_tree_node_baseSA_RKS2_ */
-/* RECON: missing 33:26531 _ZNSt8_Rb_treeISsSt4pairIKSsfESt10_Select1stIS2_ESt4lessISsESaIS2_EE9_M_insertEPSt18_Rb_tree_node_baseSA_RKS2_ */
-/* RECON: missing 33:32944 _ZNSt8_Rb_treeISsSt4pairIKSsfESt10_Select1stIS2_ESt4lessISsESaIS2_EE13insert_uniqueERKS2_ */
-/* RECON: missing 33:33996 _ZNSt4pairIKSsSsED1Ev */
-/* RECON: missing 33:34825 _ZNSt8_Rb_treeISsSt4pairIKSsjESt10_Select1stIS2_ESt4lessISsESaIS2_EE13insert_uniqueERKS2_ */
+/* RECON: missing 33:34825 std::_Rb_tree::insert_unique */
 /* RECON: missing 33:35383 dice::hfe::PerformanceLogging::handleEvent */
-/* RECON: missing 33:55213 _ZNSt8_Rb_treeISsSt4pairIKSsjESt10_Select1stIS2_ESt4lessISsESaIS2_EE9_M_insertEPSt18_Rb_tree_node_baseSA_RKS2_ */
-/* RECON: missing 33:57054 _ZNSt8_Rb_treeIiSt4pairIKiSsESt10_Select1stIS2_ESt4lessIiESaIS2_EEC1ERKS6_RKS7_ */
-/* RECON: missing 33:66515 _ZNSt8_Rb_treeISsSt4pairIKSsSsESt10_Select1stIS2_ESt4lessISsESaIS2_EE13insert_uniqueERKS2_ */
+/* RECON: missing 33:55213 std::_Rb_tree::_M_insert */
+/* RECON: missing 33:57054 std::_Rb_tree::_Rb_tree */

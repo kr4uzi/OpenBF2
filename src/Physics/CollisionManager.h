@@ -160,12 +160,12 @@ public:
     void postLevelLoad();
      
     std::map<std::string, std::vector<CollisionMeshTemplate*>, NoCaseStringCompare>::iterator
-    erase(std::map<std::string, std::vector<CollisionMeshTemplate*>, NoCaseStringCompare>::iterator it);
+    erase(std::_Rb_tree_iterator<std::pair<std::basic_string<char, std::char_traits<char>, std::allocator<char> > const, std::vector<dice::hfe::world::CollisionMeshTemplate*, std::allocator<dice::hfe::world::CollisionMeshTemplate*> > >, std::pair<std::basic_string<char, std::char_traits<char>, std::allocator<char> > const, std::vector<dice::hfe::world::CollisionMeshTemplate*, std::allocator<dice::hfe::world::CollisionMeshTemplate*> > >&, std::pair<std::basic_string<char, std::char_traits<char>, std::allocator<char> > const, std::vector<dice::hfe::world::CollisionMeshTemplate*, std::allocator<dice::hfe::world::CollisionMeshTemplate*> > >*>& it);
     void load(std::vector<CollisionMeshTemplate*>& templates);
     void drawDebugPrimitives();
     void rotateObjectAroundVector(IObject* object, const Vec3& axis, float radians);
      
-    static IObject* getObjectInFocus();
+    IObject* getObjectInFocus();
 
      
     static IBase* create(unsigned int iid, IBase* outer);

@@ -123,7 +123,7 @@ void LoadStat::executeLoadCallback()
 
  
 void LoadStat::registerLoadCallback(void (*fn)())
-/* RECON: unverified 33:46716 */ {
+{
     if (!m_loadCallback)
         m_unknown1C = static_cast<float>(g_system->getWallClockTime());
     m_loadCallback = fn;
@@ -197,7 +197,7 @@ void LoadStat::setNextLoadPart(NextLoadPart* part)
  
  
 void LoadStat::unregisterLoadCallback()
-/* RECON: unverified 33:42692 */ {
+{
     m_unknown0B = true;                       
     executeLoadCallback();                    
 

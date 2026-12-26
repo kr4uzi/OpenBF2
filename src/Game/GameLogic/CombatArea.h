@@ -1,4 +1,4 @@
-#line 1 "Game/GameLogic/CombatArea.h"
+/* RECON: partial */ #line 1 "Game/GameLogic/CombatArea.h"
  
 #ifndef GAME_GAMELOGIC_COMBATAREA_H
 #define GAME_GAMELOGIC_COMBATAREA_H
@@ -30,8 +30,18 @@ public:
      
     bool isClockwise() const;
 
+    CombatArea()
+        : m_minX(0.0f)
+        , m_minZ(0.0f)
+        , m_maxX(0.0f)
+        , m_maxZ(0.0f)
+        , m_name()
+        , m_points()
+    /* RECON: unverified */ {
+    }
+
      
-      int   m_isPolygon;                  
+      bool  m_isPolygon;                  
       float m_minX;
       float m_minZ;
       float m_maxX;

@@ -1,6 +1,6 @@
 /* RECON: partial 33:4369 */ #line 1 "AI/AIInterface/BFKnowledge/AIObjectSecondaryReal.cpp"
  
-
+#include <iostream>
 #include "AIObjectSecondaryReal.h"
 
 #include "IAIObjectPlugIn.h"
@@ -94,7 +94,7 @@ void AIObjectSecondaryReal::setPrimaryObject(IAIObject* primary)
  
  
 void AIObjectSecondaryReal::createInfoPlugins(unsigned int handle, bool real, int side)
-/* RECON: unverified 33:48092 */ {
+{
     IInformationFactory* const factory =
         static_cast<IInformationFactory*>(BFSingletonServer::m_iInformationFactory);
 

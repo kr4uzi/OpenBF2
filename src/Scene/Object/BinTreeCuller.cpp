@@ -1,6 +1,6 @@
 /* RECON: partial 33:2972 */ #line 1 "Scene/Object/BinTreeCuller.cpp"
  
-
+#include <iostream>
 #include "BinTreeCuller.h"
 
 #include <cfloat>
@@ -16,6 +16,9 @@ namespace dice {
 namespace hfe {
 namespace world {
 
+const std::string versionStr = "Ver 0.7";
+const std::string endOfFileStr = "END OF FILE";
+
 namespace {
 
 inline float distanceSquared(const Vec3& a, const Vec3& b)
@@ -24,6 +27,33 @@ inline float distanceSquared(const Vec3& a, const Vec3& b)
     const float y = a.y - b.y;
     const float z = a.z - b.z;
     return x * x + y * y + z * z;
+}
+
+inline float vec3LengthSquared(const Vec3& v)
+/* RECON: unverified */ {
+    return v.x * v.x + v.y * v.y + v.z * v.z;
+}
+
+inline void vec3Set(Vec3& self, float x, float y, float z)
+/* RECON: unverified */ {
+    self.x = x;
+    self.y = y;
+    self.z = z;
+}
+
+inline void vec3Assign(Vec3& self, const Vec3& rhs)
+/* RECON: unverified */ {
+    vec3Set(self, rhs.x, rhs.y, rhs.z);
+}
+
+inline void vec3SetSum(Vec3& self, const Vec3& a, const Vec3& b)
+/* RECON: unverified */ {
+    vec3Set(self, a.x + b.x, a.y + b.y, a.z + b.z);
+}
+
+inline Vec3 vec3Copy(const Vec3& v)
+/* RECON: unverified */ {
+    return Vec3(v.x, v.y, v.z);
 }
 
 }  
@@ -282,7 +312,7 @@ void BinTreeCuller::updateNodePosAndRadius(Node* node)
 }
 
 void BinTreeCuller::clear(Node* node)
-/* RECON: different 33:38289 */ {
+{
     if (node->isInternal())
     {
         clear(node->left);
@@ -301,7 +331,7 @@ void BinTreeCuller::clear()
  
  
 void BinTreeCuller::getAllObjects(Node* node)
-/* RECON: different 33:41060 */ {
+{
     if (node->isInternal())
     {
         getAllObjects(node->left);
@@ -316,7 +346,7 @@ void BinTreeCuller::getAllObjects(Node* node)
 }
 
 void BinTreeCuller::getAllObjects(std::vector<IObject*>& out)
-/* RECON: different 33:31111 */ {
+{
     m_queryOut = &out;
     if (m_root)
         getAllObjects(m_root);
@@ -325,29 +355,28 @@ void BinTreeCuller::getAllObjects(std::vector<IObject*>& out)
  
 void BinTreeCuller::getAllObjects(Node* node, int depth)
 /* RECON: different 33:43031 */ {
-    m_traversalChild[depth + 1] = 0;
-    m_traversalNode[depth] = node;
     int current = depth;
+    m_traversalChild[current] = 0;
+    m_traversalNode[depth] = node;
     do
     {
         Node* const entry = m_traversalNode[current];
-        if (!entry || m_traversalChild[current + 1] == 2)
+        if (!entry || m_traversalChild[current] == 2)
         {
             --current;
-            ++m_traversalChild[current + 1];
+            ++m_traversalChild[current];
         }
         else if (!entry->left)
         {
             m_queryOut->push_back(entry->payload.object);
             --current;
-            ++m_traversalChild[current + 1];
+            ++m_traversalChild[current];
         }
         else
         {
-            m_traversalNode[current + 1] = m_traversalChild[current + 1] == 0
-                ? entry->left : entry->right;
+            m_traversalNode[current + 1] = (&entry->left)[m_traversalChild[current]];
             ++current;
-            m_traversalChild[current + 1] = 0;
+            m_traversalChild[current] = 0;
         }
     }
     while (current >= depth);
@@ -570,30 +599,19 @@ void BinTreeCuller::getObjects(const Vec3& from, const Vec3& direction,
         return;
 
     m_directionOut = &out;
-    m_queryOrigin.x = from.x + direction.x * 0.5f;
-    m_queryOrigin.y = from.y + direction.y * 0.5f;
-    m_queryOrigin.z = from.z + direction.z * 0.5f;
-
-    const float halfX = direction.x * 0.5f;
-    const float halfY = direction.y * 0.5f;
-    const float halfZ = direction.z * 0.5f;
-    m_queryRadius = std::sqrt(halfX * halfX + halfY * halfY + halfZ * halfZ);
-    if (!(m_queryRadius >= 0.001f))
+    const Vec3 half = vec3Scaled(direction, 0.5f);
+    vec3Assign(m_queryOrigin, vec3Sum(half, Vec3(from.x, from.y, from.z)));
+    m_queryRadius = std::sqrt(half.x * half.x + half.y * half.y + half.z * half.z);
+    if (m_queryRadius < 0.001f)
         return;
 
-    m_directionStart = from;
-    m_directionEnd.x = from.x + direction.x;
-    m_directionEnd.y = from.y + direction.y;
-    m_directionEnd.z = from.z + direction.z;
-    m_direction = direction;
+    vec3Set(m_directionStart, from.x, from.y, from.z);
+    vec3SetSum(m_directionEnd, m_directionStart, direction);
+    vec3Set(m_direction, direction.x, direction.y, direction.z);
+    const Vec3 dir = vec3Copy(m_direction);
 
-    const float lengthSquared = direction.x * direction.x
-                              + direction.y * direction.y
-                              + direction.z * direction.z;
-    const float inverseLengthSquared = 1.0f / lengthSquared;
-    m_directionOverLengthSquared.x = direction.x * inverseLengthSquared;
-    m_directionOverLengthSquared.y = direction.y * inverseLengthSquared;
-    m_directionOverLengthSquared.z = direction.z * inverseLengthSquared;
+    vec3Assign(m_directionOverLengthSquared,
+               vec3Scaled(dir, 1.0f / vec3LengthSquared(m_direction)));
     getDirectionObjects(m_root);
 }
 
@@ -610,7 +628,7 @@ void BinTreeCuller::getObjects(const Vec3& minimum, const Vec3& maximum,
 
  
 void BinTreeCuller::getObjectsInBoxByStartAndEndPos(Node* node)
-/* RECON: different 33:35175 */ {
+{
     float distance = 0.0f;
     if (m_directionStart.x > node->position.x)
     {
@@ -641,11 +659,16 @@ void BinTreeCuller::getObjectsInBoxByStartAndEndPos(Node* node)
     {
         getObjectsInBoxByStartAndEndPos(node->left);
         getObjectsInBoxByStartAndEndPos(node->right);
+        return;
     }
-    else if (!m_queryPredicator || m_queryPredicator->predicate(node->payload.object))
+    if (!m_queryPredicator)
     {
         m_queryOut->push_back(node->payload.object);
+        return;
     }
+    IObject* object = node->payload.object;
+    if (m_queryPredicator->predicate(object))
+        m_queryOut->push_back(object);
 }
 
  
@@ -664,8 +687,8 @@ void BinTreeCuller::getObjects(const Frustum& frustum, std::vector<IObject*>& vi
      
      
      
-    m_queryOrigin = m_queryFrustum.m_center;               
-    m_queryRadius = m_queryFrustum.m_boundingRadius;       
+    directionMidpoint() = m_queryFrustum.getCenter();
+    m_queryRadius = m_queryFrustum.getBoundingRadius();
 
     m_queryOut        = &visible;
     m_queryAllVisible = &allVisible;
@@ -678,57 +701,58 @@ void BinTreeCuller::getObjects(const Frustum& frustum, std::vector<IObject*>& vi
 
  
 void BinTreeCuller::getObjectsByFrustum(Node* node)
-/* RECON: different 33:50674 */ {
+{
      
      
     bool fullyInside;
     if (!m_queryFrustum.inside(node->position, node->radius, fullyInside))
         return;
 
-    if (node->isInternal())
+    if (!node->isInternal())
     {
-        if (fullyInside)
-        {
-            getAllObjects(node);
+        IObject* object = node->payload.object;
+        if (m_queryPredicator && !m_queryPredicator->predicate(object))
             return;
-        }
-        getObjectsByFrustum(node->left);
-        getObjectsByFrustum(node->right);
+
+        if (fullyInside)
+            m_queryOut->push_back(node->payload.object);
+        else
+            m_queryAllVisible->push_back(node->payload.object);
         return;
     }
 
-    if (m_queryPredicator && !m_queryPredicator->predicate(node->payload.object))
-        return;
-
     if (fullyInside)
-        m_queryOut->push_back(node->payload.object);
-    else
-        m_queryAllVisible->push_back(node->payload.object);
+    {
+        getAllObjects(node);
+        return;
+    }
+    getObjectsByFrustum(node->left);
+    getObjectsByFrustum(node->right);
 }
 
  
 void BinTreeCuller::getObjectsByFrustumNonPred(Node* node)
-/* RECON: different 33:35560 */ {
+{
     bool fullyInside;
     if (!m_queryFrustum.inside(node->position, node->radius, fullyInside))
         return;
 
-    if (node->isInternal())
+    if (!node->isInternal())
     {
         if (fullyInside)
-        {
-            getAllObjectsNonPred(node);
-            return;
-        }
-        getObjectsByFrustumNonPred(node->left);
-        getObjectsByFrustumNonPred(node->right);
+            m_queryOut->push_back(node->payload.object);
+        else
+            m_queryAllVisible->push_back(node->payload.object);
         return;
     }
 
     if (fullyInside)
-        m_queryOut->push_back(node->payload.object);
-    else
-        m_queryAllVisible->push_back(node->payload.object);
+    {
+        getAllObjectsNonPred(node);
+        return;
+    }
+    getObjectsByFrustumNonPred(node->left);
+    getObjectsByFrustumNonPred(node->right);
 }
 
  
@@ -737,7 +761,7 @@ void BinTreeCuller::getObjectsByFrustumNonPred(Node* node)
  
  
 void BinTreeCuller::getAllObjectsNonPred(Node* node)
-/* RECON: different 33:32151 */ {
+{
     if (node->isInternal())
     {
         getAllObjectsNonPred(node->left);

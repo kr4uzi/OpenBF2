@@ -7,6 +7,10 @@
     {
       "new": "    if (getSibling())\n        getSibling()->internal_assignNewObjectID();\n}\n",
       "old": "    if (m_sibling)\n        m_sibling->internal_assignNewObjectID();\n}\n"
+    },
+    {
+      "new": "#include <iostream>\n#include \"IObject.h\"\n",
+      "old": "\n#include \"IObject.h\"\n"
     }
   ],
   "version": 1

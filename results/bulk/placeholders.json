@@ -1,0 +1,23 @@
+{
+  "placeholders": [
+    {
+      "file": "Animation/BoneAnimation/Skeleton.cpp",
+      "line": "2fe0816d03c70c1fcd59d0c306ddb0850b7c3b64285a6da78cb05ba4182d1947",
+      "names": [
+        "_ZN4dice4anim8Skeleton12BoneTemplateD2Ev",
+        "_ZN4dice4anim8Skeleton12BoneTemplateD1Ev"
+      ],
+      "unit": "reference:33:3258"
+    },
+    {
+      "file": "Game/MapList.cpp",
+      "line": "37b4f528cf60a52de3b17594cf4ab6d44c7d91b11045db5bd306b18eb59ff27a",
+      "names": [
+        "_ZN4dice3hfe7MapListD2Ev",
+        "_ZN4dice3hfe7MapListD1Ev"
+      ],
+      "unit": "reference:33:125"
+    }
+  ],
+  "version": 1
+}

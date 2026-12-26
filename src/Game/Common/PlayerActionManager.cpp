@@ -1,5 +1,5 @@
 /* RECON: partial 33:659 */ #line 1 "Game/Common/PlayerActionManager.cpp"
- 
+#include <iostream>
 #include "PlayerActionManager.h"
 #include "ClientConnection.h"                  
 
@@ -102,8 +102,8 @@ void PlayerActionManager::handlePacketStatus(PacketStatus&, bool&)
  
  
  
-bool PlayerActionManager::add(const PlayerAction& action)
-/* RECON: unverified */ {
+bool PlayerActionManager::add(dice::hfe::PlayerAction& action)
+/* RECON: different 33:55858 */ {
     if (++m_sendActionCount > 3)
         m_sendActionCount = 3;
 

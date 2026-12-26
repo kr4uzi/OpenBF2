@@ -1,6 +1,6 @@
 /* RECON: partial 33:4269 */ #line 1 "AI/AIInterface/BFKnowledge/AITemplateControlInfo.cpp"
  
-
+#include <iostream>
 #include "AITemplateControlInfo.h"
 #include "AdapterEventArithmetic.h"
 #include "../../../Platform/X87Compat.h"
