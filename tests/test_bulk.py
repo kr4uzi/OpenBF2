@@ -794,6 +794,29 @@ class Steps(unittest.TestCase):
         planner.note('t', 's', 'edit does not apply', step='text', judged=False)
         self.assertIsNone(planner.step('t', 's'))
 
+    def test_replies_which_held_nothing_to_compile_have_a_limit_of_their_own(self):
+        planner = rules()
+        for outcome in [bulk_work.CUT, 'no replacement in the reply']*2+[bulk_work.CUT]:
+            planner.note('t', 's', outcome, step='text', judged=False)
+            self.assertEqual(planner.step('t', 's'), 'text')
+        # They do not use up the tries of replies which were compiled or refused for their text.
+        for _ in range(bulk_work.ATTEMPTS-1):
+            planner.note('u', 's', bulk_work.CUT, step='text', judged=False)
+            planner.note('u', 's', 'edit does not apply', step='text', judged=False)
+            self.assertEqual(planner.step('u', 's'), 'text')
+        planner.note('u', 's', 'does not compile: a.cpp:1: error', step='text', judged=False)
+        self.assertIsNone(planner.step('u', 's'))
+        planner.note('t', 's', bulk_work.CUT, step='text', judged=False)
+        self.assertEqual(sum(r['step'] == 'text' for r in planner.history['t']), bulk_work.EMPTY_ATTEMPTS)
+        self.assertIsNone(planner.step('t', 's'))
+        # The next request does not show a cut reply, and shows the reply before it.
+        planner = rules()
+        planner.note('t', 's', 'no replacement in the reply', 'prose', step='text', judged=False)
+        planner.note('t', 's', bulk_work.CUT, step='text', judged=False)
+        shown = planner._earlier('t', 's', 'text', [])
+        self.assertIn('no replacement in the reply', shown)
+        self.assertNotIn('output limit', shown)
+
     def test_a_judged_reply_leads_to_the_informed_step_and_then_to_a_session_or_the_end(self):
         planner = rules()
         planner.note('t', 's', 'f 50.0% to 50.0%.', step='text', judged=True, difference='-a\n+b')

@@ -618,7 +618,11 @@ class StoredRows(unittest.TestCase):
         self.assertIn('was rejected: no replacement in the reply',
                       found._earlier('match:_Z1fv', self.STAMP, 'text', replies))
         self.assertEqual(replies, ['reply 1'])
-        found.history['match:_Z1fv'].append(dict(found.history['match:_Z1fv'][0]))
+        # Such replies have a limit of their own, above the tries of a step.
+        rows = found.history['match:_Z1fv']
+        while len(rows) < bulk_work.EMPTY_ATTEMPTS:
+            self.assertEqual(found.step('match:_Z1fv', self.STAMP), 'text')
+            rows.append(dict(rows[0]))
         self.assertIsNone(found.step('match:_Z1fv', self.STAMP))
 
     def test_only_the_rows_of_steps_lower_the_value_of_a_function(self):

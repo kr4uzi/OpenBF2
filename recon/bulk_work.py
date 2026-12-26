@@ -70,6 +70,8 @@ EXCERPTS = ('The next file is shown in excerpts. Its labels [lines A-B], [lines 
 _ERROR = re.compile(r'^(?!In file|\s+from)(?:/checkout/(?:src/)?)?([\w./+-]+):(\d+):(?:\d+:)? (.*(?:\n   .*)*)', re.M)
 FILE_LIMIT = 40000
 ATTEMPTS = 3
+# So often a step is repeated after replies which held nothing to compile, see Planner.step.
+EMPTY_ATTEMPTS = 6
 # A pass waits for its slowest request. Replies of this size arrive well within this many seconds. A reduced-price
 # service tier answers when it has capacity, so a request of an entry which asks one keeps the time limit of its entry.
 REPLY_SECONDS = 300
@@ -318,6 +320,12 @@ _WHOLE = (1, 10**9)
 ACCEPTED = 'The reply was accepted.'
 
 
+# The verdict of a reply which ended at the output limit of its entry, and the verdicts of replies which held
+# nothing to compile. Such a reply tells nothing about its functions.
+CUT = 'the reply exceeded the output limit, send fewer and smaller blocks'
+_EMPTY = re.compile(re.escape(CUT)+'|no replacement in the reply')
+
+
 def judged(row):
     """True if the row knows the result of its own function."""
     return row['judged'] if 'judged' in row else _JUDGED.match(row['outcome']) is not None
@@ -337,7 +345,7 @@ def _guess(row):
 def _nothing(answer):
     """Why a reply holds no replacement which can be tried."""
     if not answer:
-        return 'the reply exceeded the output limit, send fewer and smaller blocks'
+        return CUT
     if line := unnamed(answer):
         return 'FILE line not understood: '+line[:200]
     return 'no replacement in the reply'
@@ -574,7 +582,9 @@ class Planner:
         """The step which the rows of a state call for, or None while the state is closed.
 
         A step is repeated while none of its replies was judged, at most ATTEMPTS times. A reply which failed
-        as a whole tells nothing about its function. A later step shows a judged try with its listing, so a
+        as a whole tells nothing about its function. One which held nothing to compile, cut at the output limit
+        or without a replacement, tells least: it does not count toward ATTEMPTS, and EMPTY_ATTEMPTS of them
+        close the step as well. A later step shows a judged try with its listing, so a
         state whose judged rows have no listing closes: a repeat with only the reply and its verdict is
         rarely exact. A session makes its own tries, so one which ended closes its step. A target has at most
         4*ATTEMPTS rows of replies which did not improve its function.
@@ -592,7 +602,8 @@ class Planner:
             tried = [r for r in state if r['step'] == name]
             if any(judged(r) for r in tried) or name == STEPS[-1] and tried:
                 continue
-            if (len(tried) >= ATTEMPTS or name == 'session' and not sessions
+            empty = sum(_EMPTY.match(r['outcome']) is not None for r in tried)
+            if (len(tried)-empty >= ATTEMPTS or empty >= EMPTY_ATTEMPTS or name == 'session' and not sessions
                     or name != 'text' and not any(judged(r) and r.get('difference') for r in state)):
                 return None
             return name
@@ -626,10 +637,11 @@ class Planner:
 
         A first request repeats after a reply which failed as a whole and shows it. Later steps show the
         judged tries with the listings they produced, and a newer reply which failed as a whole. A reply
-        without a step which held nothing that could be tried is never shown: it was a guess.
+        without a step which held nothing that could be tried is never shown: it was a guess. Nor is a reply
+        which was cut at the output limit: it has no text, and its verdict speaks of the request.
         """
         rows = [r for r in self.history.get(target, []) if r['stamp'] == stamp and not r.get('final')
-                and not _guess(r)]
+                and not _guess(r) and r['outcome'] != CUT]
         tried = [r for r in rows if judged(r)]
         shown = rows[-1:] if step == 'text' else tried[-1:] if step == 'informed' else tried
         if rows and not judged(rows[-1]) and rows[-1] not in shown:
@@ -1670,7 +1682,7 @@ def _http(config, tier, name, text):
     if result.get('tier_unavailable'):
         return None, 'response '+result['status'], True, None
     if result.get('status') == 'truncated':
-        # Paid for and unusable. It consumes an attempt like any other rejected reply.
+        # Paid for and unusable. Its functions count it as a reply which held nothing to compile, see Planner.step.
         return '', None, True, path.name
     if result.get('status') != 'completed':
         return None, 'response '+str(result.get('status')), True, path.name
@@ -2812,7 +2824,7 @@ def _receive(config):
                 return
             if reply['status'] not in ('completed', 'truncated'):
                 if reply.get('cost'):
-                    # Paid for and unusable. It consumes an attempt like any other rejected reply.
+                    # Paid for and unusable. Its functions count it as a reply which held nothing to compile, see Planner.step.
                     current.reject(original, reply['reason'], request=identity)
                 else:
                     current.unanswered(original, reply.get('reason') or reply['status'], identity)

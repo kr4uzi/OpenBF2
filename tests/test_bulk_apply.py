@@ -114,16 +114,38 @@ class Places(unittest.TestCase):
                 ('manager()->trigger(\n', 'other();\nmanager()->trigger(\n'),
                 # A cut line which begins two lines, and one without code.
                 ('    x = f(\n', 'g();\n    x = f(\n'), ('    y(1);\n\n', '    y(9);\n\n'),
-                # White space: dropped trailing blanks inside the text, other indentation.
-                ('    z(2);\n    w(3);\n', '    z(5);\n    w(3);\n'), ('    v(4);\n', 'u();\n    v(4);\n'),
+                # White space: other indentation, blanks inside a line.
+                ('    v(4);\n', 'u();\n    v(4);\n'), ('    z (2);\n', '    z(5);\n'),
                 # Two lines begin with the text.
                 ('    x = f(', 'g();\n    x = f('),
                 # The replacement ends with another line than the cut text.
                 ('    y(1);\n    z(\n', '    y(1);\n    q(\n'),
-                # The cut line goes on with blanks only, as in Game/Objects/PlayerControlObject.cpp.
-                ('    z(2);\n', 'u();\n    z(2);\n')):
+                # Without a line break no blanks before one are left out.
+                ('    z(2);  w', '    z(5);')):
             row = dict(old=old, new=new)
             self.assertIs(bulk.resolve(SimpleNamespace(text={'a.cpp': text}.get), {'a.cpp': [row]})['a.cpp'][0], row)
+
+    def test_blanks_before_a_line_break_do_not_keep_a_block_from_its_place(self):
+        text = ('struct Event\n{\n    virtual ~Event() {}      \n    int id;\t\n};\n'
+                'struct Other\n{\n    virtual ~Other() {}\n    int id;  \n};\n')
+        # The reply left the blanks out, in one line and in two, also from a piece which begins inside its line.
+        for old, new, expected in (
+                ('    virtual ~Event() {}\n', '    virtual ~Event();\n',
+                 text.replace('    virtual ~Event() {}      \n', '    virtual ~Event();\n')),
+                ('    virtual ~Event() {}\n    int id;\n', '    virtual ~Event();\n    int id;\n',
+                 text.replace('    virtual ~Event() {}      \n    int id;\t\n', '    virtual ~Event();\n    int id;\n')),
+                ('~Event() {}\n', '~Event();\n', text.replace('~Event() {}      \n', '~Event();\n'))):
+            rows = bulk.resolve(SimpleNamespace(text={'a.h': text}.get), {'a.h': [dict(old=old, new=new)]})['a.h']
+            self.assertEqual(text.count(old), 0)
+            self.assertStored(text, rows, expected)
+        # A text which the file holds twice apart from such blanks has no place, nor has one of blanks alone.
+        for old in ('    int id;\n};\n', '  \n'):
+            row = dict(old=old, new='x\n')
+            self.assertIs(bulk.resolve(SimpleNamespace(text={'a.h': text}.get), {'a.h': [row]})['a.h'][0], row)
+        # The file holds no blanks where the reply wrote some: the other direction is the same rule.
+        row = dict(old='    virtual ~Other() {}   \n', new='    virtual ~Other();\n')
+        rows = bulk.resolve(SimpleNamespace(text={'a.h': text}.get), {'a.h': [row]})['a.h']
+        self.assertStored(text, rows, text.replace('    virtual ~Other() {}\n', '    virtual ~Other();\n'))
 
     def test_blocks_apply_in_order_and_unknown_or_refused_files_stay(self):
         text = 'a();\nb();\n'

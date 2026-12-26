@@ -413,8 +413,9 @@ so that the output of `recon progress` stays JSON.
 
 A block of a reply applies where its search text occurs exactly once in its
 file, as the blocks before it in the reply leave the file. A block consists of
-whole lines, so two more rules find the place which a reply means, and nothing
-else does, no rule which ignores white space and none for a piece of a line:
+whole lines, so three more rules find the place which a reply means, and nothing
+else does, no rule which ignores indentation or blanks inside a line and none
+for a piece of a line:
 
 - A text which occurs several times applies where exactly one of its
   occurrences begins a line.
@@ -423,12 +424,15 @@ else does, no rule which ignores white space and none for a piece of a line:
   text without that line break occurs exactly once, at the start of a line
   which goes on with more than blanks. The rest of that line stays. This is
   the block whose last line the reply cut.
+- A text which still does not occur applies where it occurs exactly once if
+  blanks before the line breaks are ignored, in the text and in the file. A
+  request shows such blanks of its file, and a reply rarely repeats them.
 
 Before the rules for replies, the trial and the gate see the blocks, such a
 block becomes the replacement of the text which occurs exactly once at its
 place, grown by the lines before it, or at the start of the file by those after
 it. Accepted edits are stored in that form, so the tree never depends on these
-two rules.
+three rules.
 
 A block which applies by none of them rejects the trial with
 `edit does not apply: FILE: REASON`, the reason of the first such block of the
@@ -485,7 +489,10 @@ One state of a function, its name and percentage, passes through steps:
 
 1. `text`: the first request. While no row of the step is judged, it is
    repeated with the rejected reply and the request to take a different
-   approach, at most three times.
+   approach, at most three times. A reply which held nothing to compile, cut
+   at the output limit of its entry or without a replacement, does not count
+   toward the three: the step closes after six such replies. A cut reply is
+   not shown to the next request.
 2. `informed`: after a judged text row. The request shows the judged try of the
    function, its verdict and its listing difference in place of a new approach.
    The same repeat rule applies.

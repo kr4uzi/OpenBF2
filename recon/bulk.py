@@ -108,11 +108,13 @@ def resolve(corpus, changes):
     """The blocks of a reply in the form which apply() takes. Only the trial of a reply resolves its blocks.
 
     A block applies where its search text occurs exactly once. A block of a reply consists of whole lines, so
-    two more rules find the place which it means, and nothing else does:
+    three more rules find the place which it means, and nothing else does:
     - A text which occurs several times applies where exactly one of its occurrences begins a line.
     - A text which does not occur applies without the line break at its end, if its last line is not blank and
       also ends the replacement, and the shorter text occurs exactly once, at the start of a line, in a line
       which goes on with more than blanks. The rest of that line stays.
+    - A text which still does not occur applies where it occurs exactly once if blanks before the line breaks
+      are ignored, in the text and in the file. A request shows such blanks, and a reply rarely repeats them.
     Such a block becomes the change of the text which occurs exactly once there, grown by whole lines, so that
     no stored edit depends on these rules. A block which applies by none of them stays as it is.
     """
@@ -151,6 +153,12 @@ def _place(text, old, new):
         # A rest of blanks only would make the rule one which ignores white space.
         if len(starts) == 1 and lines and text[starts[0]+len(old)-1:].partition('\n')[0].strip():
             return starts[0], starts[0]+len(old)-1, new[:-1]
+    if '\n' in old and old.strip():
+        # Blanks before a line break are invisible in a request. Indentation and blanks inside a line count.
+        loose = '[ \\t]*\\n'.join(re.escape(line.rstrip(' \t')) for line in old.split('\n'))
+        starts = [m.start() for m in re.finditer('(?='+loose+')', text)]
+        if len(starts) == 1:
+            return starts[0], re.compile(loose).match(text, starts[0]).end(), new
     return None
 
 
