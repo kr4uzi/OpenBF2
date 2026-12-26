@@ -1,6 +1,6 @@
 /* RECON: partial 33:1247 */ #line 1 "Game/Objects/Game/DestroyableWindow.cpp"
  
- 
+#include <iostream>
 #include "DestroyableWindowsBundle.h"
 #include "WindowEffectArithmetic.h"
 #include "../TemplateLeaves.h"
@@ -127,9 +127,11 @@ bool DestroyableWindow::handleCollision(IObject* other, const Vec3& a, const Vec
 }
 
  
-DestroyableWindowTemplate::DestroyableWindowTemplate() : _dword168(0), _dword16C(1)
+DestroyableWindowTemplate::DestroyableWindowTemplate()
 /* RECON: different 33:23050 33:42024 */ {
     m_refCount = 1;
+    _dword168 = 0;
+    _dword16C = 1;
 }
 static int stub_11(int*) /* RECON: stub 33:42024 */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; a[3] = 0; a[4] = 0; a[5] = 0; a[6] = 0; a[7] = 0; a[8] = 0; a[9] = 0; stub_11(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_11(a); } return x+y+z; } bool DestroyableWindowTemplate::makeScript(io::IStream* stream)
 {

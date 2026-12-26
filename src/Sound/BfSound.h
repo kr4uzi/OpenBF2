@@ -134,7 +134,7 @@ public:
     virtual void  stopSound(const std::string&) {}
     virtual void  playSound(int) {}
     virtual void  stopSound(int) {}
-    virtual int   getSoundId(const std::string&) const /* RECON: different 33:35487 */ { return 0; }
+    virtual int   getSoundId(const std::string&) const { return -1; }
     virtual ISound* getSound(const std::string&) const { return 0; }
     virtual ISound* getSound(int) const { return 0; }
     virtual void  addSound(const std::string&) {}
@@ -145,7 +145,7 @@ public:
     virtual void  removeTrigger(SoundObjectTemplate*) {}
     virtual void* getTriggerList() { return 0; }
     virtual void  setProperty(const std::string&, float) {}
-    virtual std::string getProperty(const std::string&) const /* RECON: different 33:19724 */ { return std::string(); }
+    virtual std::string getProperty(const std::string&) const /* RECON: different 33:19724 */ { return std::string(""); }
     virtual void  setReverb(const std::string&) {}
     virtual void  tinnitusSetup(const std::string&, float, float, float, float) {}
     virtual void* getTinnitusSetup() const { return 0; }
@@ -166,7 +166,7 @@ public:
     virtual void  setVolumeForGroup(int, float) {}                            
     virtual float getVolumeForGroup(int) const { return 0.0f; }
     virtual void  setMuteState(MuteState, bool) {}
-    virtual std::string getAllSoundTemplates() const /* RECON: different 33:10463 */ { return std::string(); }
+    virtual std::string getAllSoundTemplates() const { return std::string(""); }
     virtual void  tweakTemplate(const std::string&, float, float, float,
                                 float, float, float) {}
     virtual bool  loadMusic(const std::string&) { return true; }              

@@ -32,7 +32,7 @@ const float kPressedThreshold = 0.5f;
  
  
 ActionAxisResult convertAxisToInternalResolution(float value)
-/* RECON: different 33:16026 */ {
+{
 #if DEDICATED && !defined(_MSC_VER)
     return action_arithmetic::quantize(value);
 #else

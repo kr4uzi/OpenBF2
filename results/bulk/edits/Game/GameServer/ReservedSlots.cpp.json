@@ -1,0 +1,25 @@
+{
+  "edits": [
+    {
+      "new": "#include <iostream>\n#include \"ServerSettings.h\"\n",
+      "old": "\n#include \"ServerSettings.h\"\n"
+    },
+    {
+      "new": "    static ReservedSlots obj;\n    return &obj;\n",
+      "old": "    static ReservedSlots s;\n    return &s;\n"
+    },
+    {
+      "new": "    for (std::vector<std::string>::const_iterator it = m_nicks.begin(); it != m_nicks.end(); ++it)\n        stream << \"reservedSlots.addNick \\\"\" << *it << '\"' << std::endl;\n",
+      "old": "    for (__typeof__((m_nicks).begin()) ir2_1598=(m_nicks).begin(), er2_1598=(m_nicks).end(); ir2_1598!=er2_1598; ++ir2_1598) if (bool fr2_1598=false) {} else for (const std::string& nick=*ir2_1598; !fr2_1598; fr2_1598=true)\n        stream << \"reservedSlots.addNick \\\"\" << nick << '\"' << std::endl;\n"
+    },
+    {
+      "new": "    for (std::vector<std::string>::const_iterator it = m_nicks.begin(); it != m_nicks.end(); ++it)\n    {\n        result += *it;\n",
+      "old": "    for (__typeof__((m_nicks).begin()) ir1_1816=(m_nicks).begin(), er1_1816=(m_nicks).end(); ir1_1816!=er1_1816; ++ir1_1816) if (bool fr1_1816=false) {} else for (const std::string& nick=*ir1_1816; !fr1_1816; fr1_1816=true)\n    {\n        result += nick;\n"
+    },
+    {
+      "new": "std::string ReservedSlots::list()\n{\n    std::vector<std::string>::const_iterator it = m_nicks.begin();\n    std::string result;\n    for (; it != m_nicks.end(); ++it)\n    {\n",
+      "old": "std::string ReservedSlots::list()\n{\n    std::string result;\n    for (std::vector<std::string>::const_iterator it = m_nicks.begin(); it != m_nicks.end(); ++it)\n    {\n"
+    }
+  ],
+  "version": 1
+}

@@ -3175,10 +3175,13 @@ world::IObject* findKitObject(const Vec3& position, float radius)
         if (!templ || templ->getClassID() != world::CID_KitTemplate)
             continue;
         const Vec3& p = object->getAbsolutePosition();                        
-        const float dz = p.z - position.z;
-        const float dx = p.x - position.x;
-        const float dy = p.y - position.y;
-        const float distanceSq = dz * dz + dy * dy + dx * dx;
+        Vec3 diff;
+        const Vec3 from(position.x, position.y, position.z);
+        const Vec3 to(p.x, p.y, p.z);
+        diff.x = to.x - from.x;
+        diff.y = to.y - from.y;
+        diff.z = to.z - from.z;
+        const float distanceSq = diff.x * diff.x + diff.y * diff.y + diff.z * diff.z;
         if (bestDistanceSq > distanceSq)
         {
             bestDistanceSq = distanceSq;
@@ -3196,18 +3199,21 @@ bool ServerGameLogic::pickUpClosestKit(world::IPlayer* player, world::IObject* s
     world::IObject* const kit = findKitObject(soldier->getAbsolutePosition(), radius);    
     if (kit)
         item = static_cast<world::IItemObject*>(kit->queryInterface(world::IID_IItemObject));
-    if (!item)
-        return false;
 
-    world::IItemContainerObject* const container = static_cast<world::IItemContainerObject*>(
-        soldier->queryInterface(world::IID_IItemContainerObject));            
-    if (container->getItemContainerType() ==
-        static_cast<world::IItemObject*>(kit->queryInterface(world::IID_IItemObject))->getItemType())
+    bool found = false;
+    if (item)
     {
-        handlePickup(kit, player, soldier, true);                             
-        player->setKitTimeStamp(WorldPref::getWorldTime());                   
+        world::IItemContainerObject* const container = static_cast<world::IItemContainerObject*>(
+            soldier->queryInterface(world::IID_IItemContainerObject));            
+        if (container->getItemContainerType() ==
+            static_cast<world::IItemObject*>(item->queryInterface(world::IID_IItemObject))->getItemType())
+        {
+            handlePickup(kit, player, soldier, true);                             
+            player->setKitTimeStamp(WorldPref::getWorldTime());                   
+        }
+        found = true;
     }
-    return true;
+    return found;
 }
 
 void ServerGameLogic::handleEvent(EventCategory category, unsigned int id,

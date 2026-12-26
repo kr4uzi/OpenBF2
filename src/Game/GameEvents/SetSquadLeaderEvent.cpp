@@ -11,16 +11,17 @@ namespace hfe {
 
 extern IBase* squadManager;                       
 
+int GESetSquadLeader = 28;
+
 namespace {
  
-const int GESetSquadLeader = 28;
 
  
  
 }  
 
 int SetSquadLeaderEvent::getType() const
-/* RECON: different 33:29523 */ {
+{
     return GESetSquadLeader;
 }
 

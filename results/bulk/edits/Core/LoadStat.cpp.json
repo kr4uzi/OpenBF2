@@ -39,6 +39,10 @@
     {
       "new": "void LoadStat::registerLoadCallback(void (*fn)())\n{\n    if (!m_loadCallback)\n        m_unknown1C = static_cast<float>(g_system->getWallClockTime());\n    m_loadCallback = fn;\n}\n\nstatic int stub_8(int*) /* RECON: stub 33:42692 */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; stub_8(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_8(a); } return x+y+z; }  \nstd::string LoadStat::report()\n{\n    std::ostringstream out;\n    out << \"LoadStat report\" << std::endl;\n    out << \"NumberOfNonLinearJumps:\" << m_unknown30;\n    return out.str();\n",
       "old": "std::string LoadStat::report()\n{\n    std::ostringstream out;\n    out << \"LoadStat report\" << std::endl;\n    out << \"NumberOfNonLinearJumps:\" << m_unknown30;\n    return out.str();\n}\n\n \nvoid LoadStat::registerLoadCallback(void (*fn)())\n{\n    if (!m_loadCallback)\n        m_unknown1C = static_cast<float>(g_system->getWallClockTime());\n    m_loadCallback = fn;\n"
+    },
+    {
+      "new": "#if 1\n",
+      "old": "#if !DEDICATED\n"
     }
   ],
   "version": 1

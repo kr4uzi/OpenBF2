@@ -1,4 +1,4 @@
-/* RECON: partial */ #line 1 "Game/GameEvents/GrapplingHookContainerDetachEvent.h"
+#line 1 "Game/GameEvents/GrapplingHookContainerDetachEvent.h"
  
  
  
@@ -18,7 +18,7 @@ public:
      
     GrapplingHookContainerDetachEvent(int playerId, const Vec3& position);
     GrapplingHookContainerDetachEvent();                      
-    virtual ~GrapplingHookContainerDetachEvent() /* RECON: different 33:39001 33:66554 */ {}
+    virtual ~GrapplingHookContainerDetachEvent() {}
 
     virtual int  getType() const;                             
     virtual void executeClient();

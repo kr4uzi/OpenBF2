@@ -33,12 +33,12 @@ DestroyableObjectTemplate::~DestroyableObjectTemplate()
 }
 
  
-void DestroyableObjectTemplate::addRef()  /* RECON: different 33:41263 */ { ++m_refCount; }
+void DestroyableObjectTemplate::addRef()  { ++m_refCount; }
 int  DestroyableObjectTemplate::getRef()  { return m_refCount; }
 
 int DestroyableObjectTemplate::release()
 {
-    const int r = --m_refCount;
+    int r = m_refCount; --r; m_refCount = r;
     if (r == 0)
         delete this;
     return r;

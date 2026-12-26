@@ -20,7 +20,7 @@ public:
     /* RECON: unverified */ {
     }
     VoipOnOffEvent() : m_playerId(0), m_voipEnabled(false) /* RECON: unverified */ {}
-    virtual ~VoipOnOffEvent() /* RECON: different 33:37754 33:61823 */ {}
+    virtual ~VoipOnOffEvent() {}
 
     virtual int getType() const { return GEVoipOnOff; }
     virtual void logInfo(bool, int);

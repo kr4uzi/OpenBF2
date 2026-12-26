@@ -690,6 +690,7 @@ static GHTTPBool ghiPostStateInit
 	return GHTTPTrue;
 }
 
+#line 591
 static void ghiPostStateCleanup
 (
 	GHIPostState * state
@@ -715,9 +716,6 @@ static void ghiPostStateCleanup
 	else if(type == GHIFileMemory)
 	{
 	}
-	else if(type == GHIXmlData)
-	{
-	}
 	else
 	{
 		// The type didn't match any known types.
@@ -726,6 +724,7 @@ static void ghiPostStateCleanup
 	}
 }
 
+#line 723
 GHTTPBool ghiPostInitState
 (
 	struct GHIConnection * connection

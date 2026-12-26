@@ -82,7 +82,9 @@ void* MultiFireArmTargetComp::queryInterface(unsigned int iid) const
     MultiFireArmTargetComp* const self = const_cast<MultiFireArmTargetComp*>(this);
     if (iid == IID_IBase || iid == IID_IObjectComponent)
         return self;
-    if (iid == IID_IWeaponComp || iid == IID_IWeaponTargetComp)
+    if (iid == IID_IWeaponComp)
+        return static_cast<IWeaponComp*>(static_cast<IWeaponTargetComp*>(self));
+    if (iid == IID_IWeaponTargetComp)
         return static_cast<IWeaponTargetComp*>(self);
     return 0;
 }
@@ -284,12 +286,15 @@ int MultiFireArmTargetCompTemplate::release()
 
 void* MultiFireArmTargetCompTemplate::queryInterface(unsigned int iid) const
 /* RECON: different 33:35966 */ {
-    MultiFireArmTargetCompTemplate* const self =
-        const_cast<MultiFireArmTargetCompTemplate*>(this);
-    if (iid == IID_IBase || iid == IID_IObjectTemplateComponent || iid == IID_IWeaponCompTemplate)
-        return static_cast<IObjectTemplateComponent*>(self);
+    if (iid == IID_IBase || iid == IID_IObjectTemplateComponent)
+        return static_cast<IObjectTemplateComponent*>(
+            const_cast<MultiFireArmTargetCompTemplate*>(this));
+    if (iid == IID_IWeaponCompTemplate)
+        return static_cast<IObjectTemplateComponent*>(
+            const_cast<MultiFireArmTargetCompTemplate*>(this));
     if (iid == io::IID_IConsoleSaveable)
-        return static_cast<io::IConsoleSaveable*>(self);
+        return static_cast<io::IConsoleSaveable*>(
+            const_cast<MultiFireArmTargetCompTemplate*>(this));
     return 0;
 }
 

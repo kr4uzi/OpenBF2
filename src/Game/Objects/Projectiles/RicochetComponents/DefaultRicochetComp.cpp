@@ -101,13 +101,13 @@ int DefaultRicochetComp::release()
 
 void* DefaultRicochetComp::queryInterface(unsigned int iid) const
 /* RECON: different 33:52577 */ {
-    DefaultRicochetComp* const self = const_cast<DefaultRicochetComp*>(this);
 
     if (iid == IID_IBase || iid == IID_IObjectComponent)
-        return static_cast<IObjectComponent*>(self);
+        return static_cast<IObjectComponent*>(const_cast<DefaultRicochetComp*>(this));
     if (iid == IID_IProjectileComp)
-        return static_cast<IProjectileRicochetComp*>(self);
-    return iid == IID_IProjectileRicochetComp ? static_cast<IProjectileRicochetComp*>(self) : 0;
+        return static_cast<IProjectileRicochetComp*>(const_cast<DefaultRicochetComp*>(this));
+    return iid == IID_IProjectileRicochetComp
+        ? static_cast<IProjectileRicochetComp*>(const_cast<DefaultRicochetComp*>(this)) : 0;
 }
 
 bool DefaultRicochetComp::hasUpdate() const { return false; }
@@ -334,15 +334,14 @@ int DefaultRicochetCompTemplate::release()
 
 void* DefaultRicochetCompTemplate::queryInterface(unsigned int iid) const
 /* RECON: different 33:32135 */ {
-    DefaultRicochetCompTemplate* const self =
-        const_cast<DefaultRicochetCompTemplate*>(this);
     if (iid == IID_IBase
         || iid == IID_IObjectTemplateComponent
         || iid == IID_IProjectileCompTemplate)
     {
-        return self;
+        return const_cast<DefaultRicochetCompTemplate*>(this);
     }
-    return iid == io::IID_IConsoleSaveable ? static_cast<io::IConsoleSaveable*>(self) : 0;
+    return iid == io::IID_IConsoleSaveable
+        ? static_cast<io::IConsoleSaveable*>(const_cast<DefaultRicochetCompTemplate*>(this)) : 0;
 }
 
 unsigned int DefaultRicochetCompTemplate::getInterfaceID()

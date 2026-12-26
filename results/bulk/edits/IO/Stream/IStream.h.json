@@ -7,6 +7,14 @@
     {
       "new": "",
       "old": "protected:\n    ~INonlinearStream() {}\n"
+    },
+    {
+      "new": "bool read(IStream* stream, std::string& out);\n\nnamespace unused_inline {\ninline bool readInline(IStream* stream, std::string& out)\n",
+      "old": "inline bool read(IStream* stream, std::string& out)\n"
+    },
+    {
+      "new": "    return false;\n}\n}\n",
+      "old": "    return false;\n}\n"
     }
   ],
   "version": 1

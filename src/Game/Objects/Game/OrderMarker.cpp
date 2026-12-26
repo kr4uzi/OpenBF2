@@ -147,8 +147,9 @@ OrderMarker::OrderMarker(SquadOrder& order, int markerId)
  
 OrderMarker::~OrderMarker()
 /* RECON: different 33:27776 33:31198 */ {
-    if (m_object.get())
-        game->destroyObject(m_object.get());
+    IObject* object = m_object.get();
+    if (object)
+        game->destroyObject(object);
 
     SingletonServer::m_iNametagManager->removeItem(1, m_order, m_markerId);
 }

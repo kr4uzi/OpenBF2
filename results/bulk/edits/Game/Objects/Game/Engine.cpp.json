@@ -27,6 +27,10 @@
     {
       "new": "    const float ratio = height / zeroAt;\n    return 1.0f - clampFloat(ratio, 0.0f, 1.0f);\n",
       "old": "    const float ratio = height / zeroAt;\n    if (ratio < 0.0f)\n        return 1.0f;\n    return 1.0f - (ratio <= 1.0f ? ratio : 1.0f);\n"
+    },
+    {
+      "new": "#include <iostream>\n#include \"Engine.h\"\n",
+      "old": "\n#include \"Engine.h\"\n"
     }
   ],
   "version": 1

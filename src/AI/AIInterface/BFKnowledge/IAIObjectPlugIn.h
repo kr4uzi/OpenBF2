@@ -71,8 +71,8 @@ inline IAIObjectArmament::~IAIObjectArmament() /* RECON: unverified */ {}
 class IAIObjectControlInfo : public IAIObjectPlugIn
 {
 public:
-    explicit IAIObjectControlInfo(IAIObject* object) : m_object(object) /* RECON: unverified */ {}
-    virtual ~IAIObjectControlInfo() /* RECON: unverified */ {}
+    explicit IAIObjectControlInfo(IAIObject* object);
+    virtual ~IAIObjectControlInfo();
 
     virtual unsigned long long getDriveControls() const = 0;                     
     virtual io::PlayerInputMap getDriveThrottleControl() const = 0;              
@@ -135,8 +135,8 @@ class IAIObjectCover : public IAIObjectPlugIn
 {
 public:
      
-    explicit IAIObjectCover(IAIObject* object) : m_object(object) /* RECON: unverified */ {}
-    virtual ~IAIObjectCover() /* RECON: unverified */ {}
+    explicit IAIObjectCover(IAIObject* object);
+    virtual ~IAIObjectCover();
 
      
      

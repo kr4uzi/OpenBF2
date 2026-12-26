@@ -1,7 +1,7 @@
 /* RECON: partial 33:673 */ #line 1 "Game/GameServer/AutoRecorder.cpp"
  
  
-
+#include <iostream>
 #include "AutoRecorder.h"
 
 #include "GameServer.h"

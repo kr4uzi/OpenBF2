@@ -47,6 +47,14 @@
     {
       "new": "            volatile int   m_refCount;                       \n",
       "old": "            int   m_refCount;                       \n"
+    },
+    {
+      "new": "      volatile int m_refCount;\n",
+      "old": "      int m_refCount;\n"
+    },
+    {
+      "new": "{ public: BF2_PROJECTILE_COMP_TEMPLATE(DefaultDetonationCompTemplate);\n          friend class DefaultDetonationComp;\n",
+      "old": "{ public: BF2_PROJECTILE_COMP_TEMPLATE(DefaultDetonationCompTemplate);\n"
     }
   ],
   "version": 1

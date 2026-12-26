@@ -20,7 +20,7 @@ public:
     AmbientEffectAreaEvent()
         : m_areaId(0), m_team(0), m_objectNetId(0), m_area(0)
         /* RECON: unverified */ { m_position.x = m_position.y = m_position.z = 0.0f; }
-    virtual ~AmbientEffectAreaEvent() /* RECON: different 33:25541 33:57374 */ {}
+    virtual ~AmbientEffectAreaEvent() {}
 
     virtual int getType() const { return GEAmbientEffectArea; }
     virtual void executeClient();

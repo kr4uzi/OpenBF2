@@ -79,6 +79,34 @@
     {
       "new": "    int whole = 0;\n",
       "old": "    float result = percent;\n    int whole = 0;\n"
+    },
+    {
+      "new": "        if (compareIgnoreCase(child->getTemplate()->getName().c_str(),\n                              m_template->getMagLinkWeapon().c_str()) == 0)\n",
+      "old": "        if (compareIgnoreCase(child->getTemplate()->getName(),\n                              m_template->getMagLinkWeapon()) == 0)\n"
+    },
+    {
+      "new": "    if (!m_template->getReloadAmount())\n    {\n        m_reloadState = kReloadMagazine;\n        m_magSwapped = false;\n        m_changeMagAtTick = startTick + static_cast<unsigned int>(\n            static_cast<unsigned int>(m_template->getReloadTimeTimes30()) *\n            m_template->getChangeMagAt());\n        m_reloadDoneAtTick = startTick + m_template->getReloadTimeTimes30();\n    }\n    else if (m_reloadStepsLeft == m_reloadStepsTotal)\n    {\n        m_reloadState = kReloadFirstShell;\n        m_magSwapped = false;\n        m_changeMagAtTick =\n            startTick + m_template->getExtraReloadTimeFirstTimes30() +\n            static_cast<unsigned int>(\n                static_cast<unsigned int>(m_template->getReloadTimeTimes30()) *\n                m_template->getChangeMagAt());\n        m_reloadDoneAtTick = startTick + m_template->getReloadTimeTimes30() +\n                             m_template->getExtraReloadTimeFirstTimes30();\n    }\n    else if (!m_reloadStepsLeft)\n    {\n        m_reloadState = kReloadLastShell;\n        m_magSwapped = true;\n        m_reloadDoneAtTick = startTick + m_template->getExtraReloadTimeLastTimes30();\n    }\n    else\n    {\n        m_reloadState = kReloadShell;\n        m_magSwapped = false;\n        m_changeMagAtTick = startTick + static_cast<unsigned int>(\n            static_cast<unsigned int>(m_template->getReloadTimeTimes30()) *\n            m_template->getChangeMagAt());\n        m_reloadDoneAtTick = startTick + m_template->getReloadTimeTimes30();\n    }\n",
+      "old": "    const int reloadTicks = m_template->getReloadTimeTimes30();\n#if DEDICATED && !defined(_MSC_VER)\n     \n     \n    const int swapOffset = ((int)(((long long)((((static_cast<unsigned int>(reloadTicks)))*((m_template->getChangeMagAt())))))));\n#else\n    const int swapOffset =\n        static_cast<int>(static_cast<float>(reloadTicks) * m_template->getChangeMagAt());\n#endif\n\n    if (m_template->getReloadAmount())\n    {\n        int doneOffset;\n        if (m_reloadStepsLeft == m_reloadStepsTotal)\n        {\n            m_reloadState = kReloadFirstShell;\n            m_magSwapped = false;\n            m_changeMagAtTick =\n                startTick + m_template->getExtraReloadTimeFirstTimes30() + swapOffset;\n            startTick += reloadTicks;\n            doneOffset = m_template->getExtraReloadTimeFirstTimes30();\n        }\n        else if (m_reloadStepsLeft)\n        {\n            m_reloadState = kReloadShell;\n            m_magSwapped = false;\n            m_changeMagAtTick = swapOffset + startTick;\n            doneOffset = reloadTicks;\n        }\n        else\n        {\n            m_reloadState = kReloadLastShell;\n            m_magSwapped = true;                  \n            doneOffset = m_template->getExtraReloadTimeLastTimes30();\n        }\n        m_reloadDoneAtTick = doneOffset + startTick;\n    }\n    else\n    {\n        m_reloadState = kReloadMagazine;\n        m_magSwapped = false;\n        m_changeMagAtTick = swapOffset + startTick;\n        m_reloadDoneAtTick = reloadTicks + startTick;\n    }\n"
+    },
+    {
+      "new": "    float carry = m_refillCarry;\n\n    if (!needsRefill())\n        return percent;\n",
+      "old": "    float carry = m_refillCarry;\n    float result = percent;\n\n    if (!needsRefill())\n        return result;\n"
+    },
+    {
+      "new": "            percent = static_cast<float>(refillInternal(static_cast<unsigned int>(whole), testOnly));\n",
+      "old": "            result = static_cast<float>(refillInternal(static_cast<unsigned int>(whole), testOnly));\n"
+    },
+    {
+      "new": "    if (total > m_refillCarry || (((static_cast<unsigned int>(whole)))>((percent))))\n#else\n    if (total > m_refillCarry || static_cast<float>(whole) > percent)\n#endif\n        percent = 0.0f;\n\n    if (testOnly)\n    {\n        if (amount > 0.0f)\n            return 0.0f;\n        return percent;\n    }\n",
+      "old": "    if (total > m_refillCarry || (((static_cast<unsigned int>(whole)))>((result))))\n#else\n    if (total > m_refillCarry || static_cast<float>(whole) > result)\n#endif\n        result = 0.0f;\n\n    if (testOnly)\n    {\n        if (amount > 0.0f)\n            return 0.0f;\n        return result;\n    }\n"
+    },
+    {
+      "new": "    m_refillCarry = total;\n    if (amount > 0.0f)\n        m_lastRefillTick = static_cast<unsigned int>(WorldPref::getTickCount());\n\n    return percent;\n",
+      "old": "    m_refillCarry = total;\n    if (amount > 0.0f)\n        m_lastRefillTick = static_cast<unsigned int>(WorldPref::getTickCount());\n\n    return result;\n"
+    },
+    {
+      "new": "#include <iostream>\n#include \"AmmoComp.h\"\n",
+      "old": "\n#include \"AmmoComp.h\"\n"
     }
   ],
   "version": 1

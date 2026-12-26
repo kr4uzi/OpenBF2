@@ -34,8 +34,8 @@ int SearchForPlayer::release()
     return remaining;
 }
 void* SearchForPlayer::queryInterface(unsigned int iid) const
-/* RECON: different 33:30796 */ {
-    return iid == IID_IBase || iid == IID_ISearchForPlayer ? const_cast<SearchForPlayer*>(this) : 0;
+{
+    return iid == IID_IBase ? const_cast<SearchForPlayer*>(this) : (iid == IID_ISearchForPlayer ? const_cast<SearchForPlayer*>(this) : 0);
 }
  
  

@@ -19,6 +19,10 @@
     {
       "new": "#include <iostream>\n#include \"ObjectPriorityCalculator.h\"\n",
       "old": " \n#include \"ObjectPriorityCalculator.h\"\n"
+    },
+    {
+      "new": "void* ObjectPriorityCalculator::queryInterface(unsigned int iid) const\n{\n    if (iid == IID_IBase)\n        return const_cast<ObjectPriorityCalculator*>(this);\n    return (iid == IID_IObjectPriorityCalculator) ? const_cast<ObjectPriorityCalculator*>(this) : 0;\n}\n",
+      "old": "void* ObjectPriorityCalculator::queryInterface(unsigned int iid) const\n{\n    if (iid == IID_IBase || iid == IID_IObjectPriorityCalculator)\n        return const_cast<ObjectPriorityCalculator*>(this);\n    return 0;\n}\n"
     }
   ],
   "version": 1

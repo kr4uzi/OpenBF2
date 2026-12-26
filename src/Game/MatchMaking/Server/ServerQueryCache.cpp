@@ -22,6 +22,10 @@
 #include "../../Main/BF2Engine.h"
 #include "../../Main/Game.h"
 
+namespace {
+dice::hfe::ServerQueryCache cache_instance;
+}
+
 namespace dice {
 namespace hfe {
 
@@ -61,10 +65,12 @@ int ServerQueryCache::getNumPlayers() const
 }
 
 const char* ServerQueryCache::getPlayerKey(int player, PlayerQueryKey playerQueryKey) const
-/* RECON: different 33:22418 */ {
-    if (static_cast<unsigned int>(playerQueryKey) <= 7 && static_cast<unsigned int>(player) <= 63)
-        return m_playerInfo[player].keys[playerQueryKey].c_str();
-    return 0;
+{
+    if (static_cast<unsigned int>(playerQueryKey) > 7)
+        return 0;
+    if (static_cast<unsigned int>(player) > 63)
+        return 0;
+    return m_playerInfo[player].keys[playerQueryKey].c_str();
 }
 
  

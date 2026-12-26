@@ -27,6 +27,18 @@
     {
       "new": "    void* result = 0;\n    if (iid == io::IID_IConsoleSaveable)\n        result = static_cast<io::IConsoleSaveable*>(const_cast<ArmorGLCompTemplate*>(this));\n    return result;\n}\n",
       "old": "    if (iid == io::IID_IConsoleSaveable)\n        return static_cast<io::IConsoleSaveable*>(const_cast<ArmorGLCompTemplate*>(this));\n    return 0;\n}\n"
+    },
+    {
+      "new": "void* ArmorGLCompTemplate::queryInterface(unsigned int iid) const\n{\n    void* result = const_cast<ArmorGLCompTemplate*>(this);\n    if (iid == IID_IBase || iid == IID_IObjectTemplateComponent || iid == IID_IArmorGLCompTemplate)\n        return result;\n    result = 0;\n    if (iid == io::IID_IConsoleSaveable)\n",
+      "old": "void* ArmorGLCompTemplate::queryInterface(unsigned int iid) const\n{\n    if (iid == IID_IBase || iid == IID_IObjectTemplateComponent || iid == IID_IArmorGLCompTemplate)\n        return const_cast<ArmorGLCompTemplate*>(this);\n    void* result = 0;\n    if (iid == io::IID_IConsoleSaveable)\n"
+    },
+    {
+      "new": "static int stub_7(int*) /* RECON: stub 33:64919 */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; a[3] = 0; a[4] = 0; a[5] = 0; stub_7(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_7(a); } return x+y+z; }\nbool ArmorGLCompTemplate::makeScript(io::IStream* stream)\n",
+      "old": "\nbool ArmorGLCompTemplate::makeScript(io::IStream* stream)\n"
+    },
+    {
+      "new": "#include <iostream>\n#include \"ArmorGLCompTemplate.h\"\n",
+      "old": "\n#include \"ArmorGLCompTemplate.h\"\n"
     }
   ],
   "version": 1

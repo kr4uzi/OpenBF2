@@ -21,7 +21,7 @@ public:
     /* RECON: unverified */ {
     }
     VoipPlayerMuteEvent() : m_muted(false), m_mutedPlayerId(0), m_targetPlayerId(0) /* RECON: unverified */ {}
-    virtual ~VoipPlayerMuteEvent() /* RECON: different 33:42163 33:47333 */ {}
+    virtual ~VoipPlayerMuteEvent() {}
 
     virtual int getType() const { return GEVoipPlayerMuteEvent; }
     virtual void logInfo(bool, int);

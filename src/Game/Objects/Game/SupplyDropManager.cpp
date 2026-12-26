@@ -1,6 +1,6 @@
 /* RECON: partial 33:1637 */ #line 1 "Game/Objects/Game/SupplyDropManager.cpp"
  
-
+#include <iostream>
 #include "SupplyDropManager.h"
 
 #include <list>

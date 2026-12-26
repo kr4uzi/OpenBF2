@@ -43,6 +43,14 @@
     {
       "new": "    const unsigned int bytes = (stream.getWriteBitPosition() + 7) >> 3;    \n",
       "old": "    const unsigned int bytes = (stream.getBitPosition() + 7) >> 3;    \n"
+    },
+    {
+      "new": "#include \"ServerInfo.h\"\n\n#include <iostream>\n",
+      "old": "#include \"ServerInfo.h\"\n"
+    },
+    {
+      "new": "    *outData = &m_dataBlock[0];\n",
+      "old": "    *outData = m_dataBlock.empty() ? 0 : &m_dataBlock[0];\n"
     }
   ],
   "version": 1

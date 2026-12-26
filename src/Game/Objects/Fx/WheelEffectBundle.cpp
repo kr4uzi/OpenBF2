@@ -1,6 +1,6 @@
 /* RECON: partial 33:1999 */ #line 1 "Game/Objects/Fx/WheelEffectBundle.cpp"
  
- 
+#include <iostream>
 #include "WheelEffectBundle.h"
 #include "WheelEffectBundleTemplate.h"
 #include "EffectBundle.h"
@@ -41,16 +41,16 @@ WheelEffectBundle::WheelEffectBundle(const WheelEffectBundleTemplate* objectTemp
     : SimpleObject(objectTemplate), m_material(-1), m_contactOffset(0, 0, 0),
       m_rotationMatrix(0), m_currentEffect(0), m_playing(false), m_expiryFrame(0)
 /* RECON: different 33:61877 33:66289 */ {
-    m_matrix = Mat4::getIdentity();
 }
  
  
 WheelEffectBundle::~WheelEffectBundle() {}
  
 void WheelEffectBundle::disableCachedObject()
-/* RECON: different 33:34617 */ {
+{
     m_currentEffect = 0;
-    for (std::map<int, EffectBundle*>::iterator i = m_effects.begin(); i != m_effects.end(); ++i)
+    std::map<int, EffectBundle*>::iterator i(0);
+    for (i = m_effects.begin(); i != m_effects.end(); ++i)
         i->second->destroy(true);
     m_effects.clear();
     SimpleObject::disableCachedObject();

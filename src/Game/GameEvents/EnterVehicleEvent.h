@@ -21,7 +21,7 @@ public:
     /* RECON: unverified */ {
     }
     EnterVehicleEvent() : m_playerId(0), m_netId(0), m_setAsDefaultVehicle(false) /* RECON: unverified */ {}
-    virtual ~EnterVehicleEvent() /* RECON: different 33:36609 33:67374 */ {}
+    virtual ~EnterVehicleEvent() {}
 
     virtual int getType() const { return GEEnterVehicle; }
     virtual void logInfo(bool, int);

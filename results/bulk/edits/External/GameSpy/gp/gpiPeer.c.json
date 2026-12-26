@@ -11,6 +11,10 @@
     {
       "new": "\ticonnection->peerList = peer;\n\n\treturn peer;\n",
       "old": "\ticonnection->peerList = peer;\n\tpeer->peerOpQueue.first = NULL;\n\tpeer->peerOpQueue.last = NULL;\n\tpeer->peerOpQueue.opList = NULL;\n\treturn peer;\n"
+    },
+    {
+      "new": "\t\tif(pcurr->profile == profileid && pcurr->state == GPI_PEER_CONNECTED)\n",
+      "old": "\t\tif(pcurr->profile == profileid)\n"
     }
   ],
   "version": 1

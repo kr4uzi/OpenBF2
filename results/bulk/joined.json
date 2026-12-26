@@ -31,6 +31,16 @@
         }
       ]
     },
+    "33:1384": {
+      "kind": "A",
+      "sources": [
+        {
+          "address": 135845776,
+          "place": "after",
+          "source": "Game/Objects/MaskObjectTemplate.cpp"
+        }
+      ]
+    },
     "33:1391": {
       "kind": "A",
       "sources": [
@@ -102,6 +112,47 @@
           "address": 137875872,
           "place": "after",
           "source": "Physics/StaticResponsePhysics.cpp"
+        }
+      ]
+    },
+    "33:4104": {
+      "kind": "A",
+      "sources": [
+        {
+          "address": 138355952,
+          "place": "after",
+          "source": "Sound/EngineSoundTemplate.cpp"
+        }
+      ]
+    },
+    "33:4416": {
+      "kind": "B",
+      "sources": [
+        {
+          "address": 138564672,
+          "place": "main",
+          "source": "AI/AIInterface/BFKnowledge/KitTemplate.cpp"
+        }
+      ]
+    },
+    "33:4740": {
+      "kind": "C",
+      "main": "Geom/EditorEvents.cpp",
+      "sources": [
+        {
+          "address": 139102464,
+          "place": "after",
+          "source": "Geom/HeightmapEventNode.cpp"
+        }
+      ]
+    },
+    "33:578": {
+      "kind": "A",
+      "sources": [
+        {
+          "address": 134751920,
+          "place": "before",
+          "source": "Game/Common/IClientConnection.cpp"
         }
       ]
     }

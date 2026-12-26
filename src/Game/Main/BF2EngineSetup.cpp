@@ -81,11 +81,11 @@ extern ai::AIInterfaceModule* aiInterfaceModule;
 extern ai::AIInterfaceModule* aiModule;
 
 BF2EngineSetup::BF2EngineSetup(BF2Engine* engine)
-    : m_engine(engine)
-    , m_swiffPlayerDll(0)
-    , m_unknown8(0)
-    , m_aiInitialised(false)
 /* RECON: different 33:43459 33:57386 */ {
+    m_unknown8 = 0;
+    m_aiInitialised = false;
+    m_swiffPlayerDll = 0;
+    m_engine = engine;
 }
 
 BF2EngineSetup::~BF2EngineSetup()

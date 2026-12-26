@@ -3,6 +3,8 @@
 
 #include "ServerInfo.h"
 
+#include <iostream>
+
 #include "../../Core/StringUtil.h"                     
 #include "../IGameLogic.h"                              
 #include "ServerSettings.h"                             
@@ -107,9 +109,9 @@ void ServerInfo::internalSetDirty()     { m_dirty = true; }
 
  
 void ServerInfo::getDataBlock(const void** outData, unsigned int* outSize, bool full)
-/* RECON: different 33:68275 */ {
+{
     generateDataBlock(full);
-    *outData = m_dataBlock.empty() ? 0 : &m_dataBlock[0];
+    *outData = &m_dataBlock[0];
     *outSize = static_cast<unsigned int>(m_dataBlock.size());
 }
 

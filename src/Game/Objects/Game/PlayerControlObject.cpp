@@ -1,6 +1,6 @@
 /* RECON: partial 33:1435 */ #line 1 "Game/Objects/Game/PlayerControlObject.cpp"
  
-
+#include <iostream>
 #include "PlayerControlObject.h"
 #include "../../../Platform/X87Compat.h"
 #include "../../../Physics/SoldierInputArithmetic.h"
@@ -77,13 +77,12 @@ namespace hfe {
 
  
 SprintState::SprintState()
-/* RECON: different 33:10882 33:56623 */ {
+{
     m_constant0 = 0.0f;
     m_constant1 = 0.0f;
     m_staminaDissipationFactor = 1.0f;            
     m_constant2 = 0.0f;
     m_stamina = 1.0f;                             
-    _pad17 = false;
     reset();                                      
 }
 void SprintState::handleTMSprint(bool arg)
@@ -497,7 +496,7 @@ void PlayerControlObject::disableCachedObject()
  
 void PlayerControlObject::enableCachedObject()
 /* RECON: different 33:45185 */ {
-    if (!m_spawnPoints.empty())                                   
+    if (m_spawnPoints.size() > 0)
     {
         m_spawnGroupId =
             static_cast<SpawnManager*>(spawnManager)->createDynamicSpawnGroup();       
@@ -508,7 +507,7 @@ void PlayerControlObject::enableCachedObject()
             if (group)
             {
                 group->setActive(true);                           
-                for (unsigned int i = 0; i < m_spawnPoints.size(); ++i)
+                for (int i = 0; i < static_cast<int>(m_spawnPoints.size()); ++i)
                     static_cast<SpawnManager*>(spawnManager)->addSpawnPoint(
                         getSpawnPoint(m_spawnPoints[i]), m_spawnGroupId);               
             }
@@ -581,6 +580,18 @@ void PlayerControlObject::destroy(bool force)
  
  
  
+inline IPlayerControlObject* findPlayerControlObjectUpwards(IObject* object)
+/* RECON: unverified */ {
+    for (; object; object = object->getParent())
+    {
+        IPlayerControlObject* pco = static_cast<IPlayerControlObject*>(
+            object->queryInterface(IID_IPlayerControlObject));
+        if (pco)
+            return pco;
+    }
+    return 0;
+}
+
 void PlayerControlObject::nextCamera()
 /* RECON: different 33:51943 */ {
     IObject* const firstOccupying = m_occupyingObject
@@ -589,15 +600,7 @@ void PlayerControlObject::nextCamera()
     {
         IObject* const occupying = m_occupyingObject
             ? reinterpret_cast<WeakPtr<IObject>::Ctrl*>(m_occupyingObject)->target : 0;
-        IPlayerControlObject* pco = 0;
-        for (IObject* object = occupying; object; object = object->getParent())
-        {
-            pco = static_cast<IPlayerControlObject*>(
-                object->queryInterface(IID_IPlayerControlObject));
-            if (pco)
-                break;
-        }
-        pco->nextCamera();                                                        
+        findPlayerControlObjectUpwards(occupying)->nextCamera();
         return;
     }
 
@@ -1033,12 +1036,15 @@ int SprintState::handleUpdate(bool disable, float sprintFactor, float dt)
         m_stamina=((float)(stamina));
         if (!m_sprintRequested || (((0))>=(stamina))) m_isSprinting=false;
         if (disabled) m_isSprinting=false;
-        if (!m_isSprinting) result=43;
+        result = m_isSprinting ? result : 43;
     } else {
-        if (!(((m_constant1))>((0)))) m_stamina=1;
-        else if ((((0))>=((sprintFactor)))) {
-            const float stamina=(((((dt))/((m_constant1))))+((m_stamina)));
-            m_stamina=((float)((((1))>(stamina)) ? stamina : (1)));
+        if (m_constant1 > 0.0f) {
+            if ((((0))>=((sprintFactor)))) {
+                const float stamina=(((((dt))/((m_constant1))))+((m_stamina)));
+                m_stamina=((float)((((1))>(stamina)) ? stamina : (1)));
+            }
+        } else {
+            m_stamina=1;
         }
         if (m_sprintRequested && (((m_stamina))>=((m_constant2))) && !disabled) {
             m_isSprinting=true; result=42;
@@ -1118,26 +1124,18 @@ int PlayerControlObject::calcAmmoStatus()
         const float b = static_cast<float>(weapon->getMaxNrOfMags());
         if (a == -1.0f || b == -1.0f)
             continue;
-#if DEDICATED && !defined(_MSC_VER)
-        running=soldier_input_arithmetic::ammoAverage(a,b,running,first);
-#else
         if (first)
             running = a / b;
         else
             running = (a / b + running) * 0.5f;
-#endif
         first = false;
     }
-#if DEDICATED && !defined(_MSC_VER)
-    return soldier_input_arithmetic::ammoGauge(running);
-#else
     float v = running * 15.0f;
     if (0.0f > v)
         v = 0.0f;
     else if (v > 15.0f)
         v = 15.0f;
     return static_cast<int>(std::floor(v));
-#endif
 }
 
  
@@ -1798,18 +1796,17 @@ void PlayerControlObject::enableHandleUpdate(bool enable)
 
  
 bool PlayerControlObject::isOccupied() const
-/* RECON: different 33:20246 */ {
+{
     if (!m_entered && pcoWeakTarget<IObject>(m_occupyingObject))
     {
-        IPlayerControlObject* pco = 0;
-        for (IObject* o = pcoWeakTarget<IObject>(m_occupyingObject); o; o = o->getParent())
+        IPlayerControlObject* pco =
+            findPlayerControlObjectUpwards(pcoWeakTarget<IObject>(m_occupyingObject));
+        if (pco && !pco->getOccupingPlayer())
         {
-            pco = static_cast<IPlayerControlObject*>(o->queryInterface(IID_IPlayerControlObject));
-            if (pco)
-                break;
+            if (false)
+                Debug(DEBUGTYPE_6, "Game/Objects/Game/PlayerControlObject.cpp", __LINE__, "")
+                    << "TBM: No player!";
         }
-        if (pco)
-            pco->getOccupingPlayer();
     }
     return m_entered;
 }
@@ -2277,7 +2274,7 @@ float PlayerControlObject::getTimeSpawned() const    { return m_timeSpawned; }
 void PlayerControlObject::setObjectSpawnerHolding(bool h) { m_objectSpawnerHolding = h; }
 bool PlayerControlObject::getObjectSpawnerHolding() const { return m_objectSpawnerHolding; }
 bool PlayerControlObject::getIsUnderwater() const    { return false; }
-float PlayerControlObject::getNormalizedUnderwaterTime() const /* RECON: different 33:52230 */ { return 0.0f; }
+float PlayerControlObject::getNormalizedUnderwaterTime() const { return 1.0f; }
 void PlayerControlObject::setDriverDecalObject(IObject* o) { m_driverDecalObject = o; }
 IObject* PlayerControlObject::getDriverDecalObject() const { return m_driverDecalObject; }
 bool PlayerControlObject::getIsDucking()             { return m_isDucking; }
@@ -2914,20 +2911,23 @@ int PlayerControlObject::getTeam()
 /* RECON: different 33:20097 */ {
     if (gameLogic->isServer())                                                  
         return m_team;                                                          
-    const int defaultTeam = m_defaultTeam;                                      
+    int team = m_defaultTeam;
     IPlayerControlObject* rootPco = 0;
     if (IObject* root = getRootParent(this))
         rootPco = static_cast<IPlayerControlObject*>(root->queryInterface(IID_IPlayerControlObject));
     if (rootPco)
     {
-        std::map<int, IPlayerControlObject*>* pcos = rootPco->getPcos();       
-        for (std::map<int, IPlayerControlObject*>::iterator it = pcos->begin(); it != pcos->end(); ++it)
+        for (std::map<int, IPlayerControlObject*>::iterator it = rootPco->getPcos()->begin();
+             it != rootPco->getPcos()->end(); ++it)
         {
-            if (IPlayer* occupant = it->second->getOccupingPlayer())            
-                return occupant->getTeam();                                     
+            if (IPlayer* occupant = it->second->getOccupingPlayer())
+            {
+                team = occupant->getTeam();
+                break;
+            }
         }
     }
-    return defaultTeam;
+    return team;
 }
 
  
@@ -3007,8 +3007,7 @@ void PlayerControlObject::snapWheel(IObject* object)
     ICollisionMesh* mesh = static_cast<ICollisionMesh*>(object_detail::LayoutAccess::collisionMesh(object));
     const float extent = std::fabs(static_cast<const Vec3*>(mesh->getVertexVector(1))->y);
     const Vec3& position = object->getAbsolutePosition();
-    Vec3 start(position.x, position.y, position.z);
-    start.y += extent;
+    const Vec3 start(position.x, position.y + extent, position.z);
     const Vec3 down(0.0f, extent * -2.0f, 0.0f);
     RootObjectIgnorePredicator pred(0x100u, object);
     IObject* hitObject = 0;

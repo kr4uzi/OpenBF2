@@ -31,6 +31,22 @@
     {
       "new": "}  \n}  \nstatic int stub_end(int*) /* RECON: stub 33:2250 */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; a[3] = 0; a[4] = 0; a[5] = 0; a[6] = 0; a[7] = 0; a[8] = 0; a[9] = 0; stub_end(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_end(a); } return x+y+z; }\n",
       "old": "}  \n}  \n"
+    },
+    {
+      "new": "#include <iostream>\n#include \"Networkables.h\"\n",
+      "old": "\n#include \"Networkables.h\"\n"
+    },
+    {
+      "new": "",
+      "old": "    const bool last = (m_refCount == 1);\n"
+    },
+    {
+      "new": "    if (r == 0)\n",
+      "old": "    if (last)\n"
+    },
+    {
+      "new": "    return m_updates[slot].used;\n",
+      "old": "    return m_updates[slot].used != 0;\n"
     }
   ],
   "version": 1

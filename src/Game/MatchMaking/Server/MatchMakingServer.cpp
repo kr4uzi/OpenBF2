@@ -143,9 +143,9 @@ MatchMakingServer::MatchMakingServer(GameServer* gameServer)
  
 MatchMakingServer::~MatchMakingServer()
 /* RECON: different 33:18329 33:64172 */ {
+    shutdownServices();
     if (m_server)
     {
-        shutdownServices();    
         delete m_server;
     }
 }

@@ -96,13 +96,13 @@ int DefaultCollisionComp::release()
 }
 void* DefaultCollisionComp::queryInterface(unsigned int iid) const
 /* RECON: different 33:28604 */ {
-    DefaultCollisionComp* const self = const_cast<DefaultCollisionComp*>(this);
-
     if (iid == IID_IBase || iid == IID_IObjectComponent)
-        return static_cast<IObjectComponent*>(self);
+        return static_cast<IObjectComponent*>(const_cast<DefaultCollisionComp*>(this));
     if (iid == IID_IProjectileComp)
-        return static_cast<IProjectileCollisionComp*>(self);
-    return iid == IID_IProjectileCollisionComp ? static_cast<IProjectileCollisionComp*>(self) : 0;
+        return static_cast<IProjectileCollisionComp*>(const_cast<DefaultCollisionComp*>(this));
+    return iid == IID_IProjectileCollisionComp
+        ? static_cast<IProjectileCollisionComp*>(const_cast<DefaultCollisionComp*>(this))
+        : 0;
 }
 unsigned int DefaultCollisionComp::getInterfaceID() const
 {
@@ -268,16 +268,15 @@ int DefaultCollisionCompTemplate::release()
  
 void* DefaultCollisionCompTemplate::queryInterface(unsigned int iid) const
 /* RECON: different 33:31395 */ {
-    DefaultCollisionCompTemplate* const self =
-        const_cast<DefaultCollisionCompTemplate*>(this);
-
     if (iid == IID_IBase
         || iid == IID_IObjectTemplateComponent
         || iid == IID_IProjectileCompTemplate)
     {
-        return self;
+        return const_cast<DefaultCollisionCompTemplate*>(this);
     }
-    return iid == io::IID_IConsoleSaveable ? static_cast<io::IConsoleSaveable*>(self) : 0;
+    return iid == io::IID_IConsoleSaveable
+        ? static_cast<io::IConsoleSaveable*>(const_cast<DefaultCollisionCompTemplate*>(this))
+        : 0;
 }
 
 unsigned int DefaultCollisionCompTemplate::getInterfaceID()

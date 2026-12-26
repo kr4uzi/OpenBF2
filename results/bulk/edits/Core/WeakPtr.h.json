@@ -3,6 +3,10 @@
     {
       "new": "        if (other.m_ctrl)\n            ++other.m_ctrl->refCount;\n        releaseControl(m_ctrl);\n        m_ctrl = other.m_ctrl;\n        return *this;\n",
       "old": "        Ctrl* incoming = other.m_ctrl;\n        if (incoming)\n            ++incoming->refCount;\n        releaseControl(m_ctrl);\n        m_ctrl = incoming;\n        return *this;\n"
+    },
+    {
+      "new": "    WeakPtr() : m_ctrl(0) {}\n\n    explicit WeakPtr(Ctrl* ctrl) : m_ctrl(ctrl)\n    {\n        ++m_ctrl->refCount;\n    }\n",
+      "old": "    WeakPtr() : m_ctrl(0) {}\n"
     }
   ],
   "version": 1

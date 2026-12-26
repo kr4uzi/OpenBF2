@@ -135,6 +135,10 @@
     {
       "new": "Vec3 GenericProjectile::getStartPos()\n{\n    Vec3 pos = m_startPos;\n    return pos;\n}\n",
       "old": "Vec3 GenericProjectile::getStartPos()\n{\n    return m_startPos;\n}\n"
+    },
+    {
+      "new": "#include <iostream>\n#include \"GenericProjectile.h\"\n",
+      "old": "\n#include \"GenericProjectile.h\"\n"
     }
   ],
   "version": 1

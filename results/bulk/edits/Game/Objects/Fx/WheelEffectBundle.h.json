@@ -1,0 +1,13 @@
+{
+  "edits": [
+    {
+      "new": "class EffectBundle;\n\nstruct WheelMatrixRow\n{\n    WheelMatrixRow() : x(0), y(0), z(0), w(0) {}\n    float x, y, z, w;\n};\n\nstruct WheelMatrix\n{\n    WheelMatrix() { row[0].x = row[1].y = row[2].z = row[3].w = 1.0f; }\n    WheelMatrixRow row[4];\n};\n\nclass WheelEffectBundle : public SimpleObject\n",
+      "old": "class EffectBundle;\n\nclass WheelEffectBundle : public SimpleObject\n"
+    },
+    {
+      "new": "    WheelMatrix m_matrix;                  \n",
+      "old": "    Mat4 m_matrix;                         \n"
+    }
+  ],
+  "version": 1
+}

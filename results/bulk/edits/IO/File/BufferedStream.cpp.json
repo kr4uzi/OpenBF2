@@ -43,6 +43,14 @@
     {
       "new": "        if (offset < 0)\n        {\n            const int bufferedPosition = static_cast<int>(m_read.position + offset);\n            if (bufferedPosition >= 0)\n            {\n                m_read.position = bufferedPosition;\n                return 1;\n            }\n            m_read.size = 0;\n            return m_nonlinear->seek(SEEKORIGIN_CURRENT, bufferedPosition);\n        }\n        return skip(offset);\n    }\n",
       "old": "        if (offset >= 0) return skip(offset);\n        const int bufferedPosition = static_cast<int>(m_read.position + offset);\n        if (bufferedPosition >= 0)\n        {\n            m_read.position = bufferedPosition;\n            return 1;\n        }\n         \n        m_read.size = 0;\n        return m_nonlinear->seek(SEEKORIGIN_CURRENT, bufferedPosition);\n    }\n"
+    },
+    {
+      "new": "#include <iostream>\n#include \"BufferedStream.h\"\n",
+      "old": " \n#include \"BufferedStream.h\"\n"
+    },
+    {
+      "new": "void* BufferedStream::queryInterface(unsigned int iid) const\n{\n    if (iid == IID_IBase || iid == IID_IStream || iid == IID_IBufferedStream)\n        return static_cast<IBufferedStream*>(const_cast<BufferedStream*>(this));\n    if (iid == IID_INonlinearStream) return static_cast<INonlinearStream*>(const_cast<BufferedStream*>(this));\n    if (iid == IID_IAsyncStream) return static_cast<IAsyncStream*>(const_cast<BufferedStream*>(this));\n    return 0;\n}\n",
+      "old": "void* BufferedStream::queryInterface(unsigned int iid) const\n{\n    BufferedStream* self = const_cast<BufferedStream*>(this);\n    if (iid == IID_IBase || iid == IID_IStream || iid == IID_IBufferedStream)\n        return static_cast<IBufferedStream*>(self);\n    if (iid == IID_INonlinearStream) return static_cast<INonlinearStream*>(self);\n    if (iid == IID_IAsyncStream) return static_cast<IAsyncStream*>(self);\n    return 0;\n}\n"
     }
   ],
   "version": 1

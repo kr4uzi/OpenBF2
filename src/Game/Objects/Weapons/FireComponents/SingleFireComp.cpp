@@ -1,6 +1,6 @@
 /* RECON: partial 33:2379 */ #line 1 "Game/Objects/Weapons/FireComponents/SingleFireComp.cpp"
  
-
+#include <iostream>
 #include "SingleFireComp.h"
 #include "../../TickConversion.h"
 #include "../../../../Platform/X87Compat.h"
@@ -454,10 +454,9 @@ void SingleFireComp::enableTimeEvents(WeaponTrigger trigger)
 }
 
 void SingleFireComp::disableTimeEvents()
-/* RECON: different 33:43760 */ {
-    m_enabledTimeEventActions[0] = false;
-    m_enabledTimeEventActions[1] = false;
-    m_enabledTimeEventActions[2] = false;
+{
+    for (int i = 0; i <= 2; ++i)
+        m_enabledTimeEventActions[i] = false;
 }
 static int stub_23(int*) /* RECON: stub 33:43760 */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; stub_23(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_23(a); } return x+y+z; }
 void SingleFireComp::fireComplete(unsigned int tick)
@@ -562,7 +561,7 @@ float SingleFireCompTemplate::getWeaponTimeEventValue(WeaponAction action,
                                                        WeaponTrigger trigger)
 /* RECON: different 33:30973 */ {
     for (std::vector<WEventStruct>::iterator it = m_weaponTimeEvents.begin();
-         it != m_weaponTimeEvents.end(); ++it)
+         it != m_weaponTimeEvents.end(); it++)
     {
         if (it->action == action && it->trigger == trigger)
             return it->seconds;
@@ -708,10 +707,10 @@ void* SingleFireCompTemplate::queryInterface(unsigned int iid) const
 }
 
 void* SingleFireCompTemplate::queryImplementation(unsigned int classId)
-/* RECON: different 33:66526 */ {
-    if (classId == CID_SingleFireCompTemplate || classId == CID_FireCompTemplate)
+{
+    if (classId == CID_SingleFireCompTemplate)
         return this;
-    return 0;
+    return (classId == CID_FireCompTemplate) ? this : 0;
 }
 
 unsigned int SingleFireCompTemplate::getClassID() const

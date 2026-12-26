@@ -167,6 +167,34 @@
     {
       "new": "        setComponent(interfaceId, 0);                                               \n        component->release();                                                       \n    }\n    if (0)\n        Debug(DEBUGTYPE_6, \"Game/Objects/Base/SimpleObjectTemplate.cpp\", 0, __FUNCTION__)\n            << \"Could not delete component.\";\n}\n",
       "old": "        setComponent(interfaceId, 0);                                               \n        component->release();                                                       \n    }\n}\n"
+    },
+    {
+      "new": "    return std::string(\"\", std::allocator<char>());\n",
+      "old": "    return std::string(\"\");\n"
+    },
+    {
+      "new": "    const unsigned char bit = static_cast<unsigned char>(mobile) & 1u;\n    m_physicsFlags = static_cast<unsigned char>((m_physicsFlags & 0xFDu) | (bit << 1));\n",
+      "old": "    m_physicsFlags = static_cast<unsigned char>(\n        (m_physicsFlags & 0xFD) | ((mobile ? 1 : 0) << 1));\n"
+    },
+    {
+      "new": "    const float y = m_relativePositionOffset.y;\n    const float x = m_relativePositionOffset.x;\n    const float z = m_relativePositionOffset.z;\n    Vec3 result;\n    result.y = y;\n    result.x = x;\n    result.z = z;\n    return result;\n",
+      "old": "    Vec3 result;\n    result.y = m_relativePositionOffset.y;\n    result.x = m_relativePositionOffset.x;\n    result.z = m_relativePositionOffset.z;\n    return result;\n"
+    },
+    {
+      "new": "    std::allocator<char> alloc;\n    return std::string(\"\", alloc);\n",
+      "old": "    return std::string(\"\", std::allocator<char>());\n"
+    },
+    {
+      "new": "    unsigned char flags = m_physicsFlags;\n    unsigned char bit = static_cast<unsigned char>(mobile) & 1u;\n    bit = static_cast<unsigned char>(bit << 1);\n    flags = static_cast<unsigned char>(flags & 0xFDu);\n    flags = static_cast<unsigned char>(flags | bit);\n    m_physicsFlags = flags;\n",
+      "old": "    const unsigned char bit = static_cast<unsigned char>(mobile) & 1u;\n    m_physicsFlags = static_cast<unsigned char>((m_physicsFlags & 0xFDu) | (bit << 1));\n"
+    },
+    {
+      "new": "    const unsigned int raw = static_cast<unsigned int>(mobile);\n    unsigned char bit = static_cast<unsigned char>(raw & 1u);\n",
+      "old": "    unsigned char bit = static_cast<unsigned char>(mobile) & 1u;\n"
+    },
+    {
+      "new": "#include <iostream>\n#include \"../../../Core/Ids.h\"\n",
+      "old": "\n#include \"../../../Core/Ids.h\"\n"
     }
   ],
   "version": 1

@@ -2,7 +2,7 @@
  
  
  
-
+#include <iostream>
 #include "SimpleDeviationComp.h"
 
 #include <sstream>
@@ -17,6 +17,8 @@
 namespace dice {
 namespace hfe {
 namespace world {
+
+const Vec3 zeroVec(0.0f, 0.0f, 0.0f);
 
 SimpleDeviationComp::SimpleDeviationComp(SimpleDeviationCompTemplate* objectTemplate)
     : DeviationComp(objectTemplate)

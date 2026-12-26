@@ -1,7 +1,7 @@
 /* RECON: partial 33:3689 */ #line 1 "Physics/HeightmapEditable.cpp"
  
  
-
+#include <iostream>
 #include "HeightmapEditable.h"
 #include "../Platform/X87Compat.h"
 
@@ -37,7 +37,11 @@ HeightmapEditable::HeightmapEditable()
  
  
 HeightmapEditable::~HeightmapEditable()
-/* RECON: different 33:21713 33:27837 33:32901 */ {
+{
+}
+
+IHeightmapEditable::~IHeightmapEditable()
+{
 }
 
  
@@ -57,7 +61,11 @@ IBase* HeightmapEditable::create(unsigned int iid, IBase* outer)
 
  
 
-void HeightmapEditable::addRef() /* RECON: different 33:43501 */ { m_refCount = m_refCount + 1; }
+void HeightmapEditable::addRef()
+/* RECON: different 33:43501 */ {
+    const int refs = m_refCount + 1;
+    m_refCount = refs;
+}
 int  HeightmapEditable::getRef() { return m_refCount; }
 
  
@@ -73,16 +81,15 @@ int HeightmapEditable::release()
  
  
 void* HeightmapEditable::queryInterface(unsigned int iid) const
-/* RECON: different 33:43892 */ {
-    HeightmapEditable* self = const_cast<HeightmapEditable*>(this);
+{
     if (iid == IID_IHeightmapEditable)
-        return static_cast<IHeightmapEditable*>(self);
+        return static_cast<IHeightmapEditable*>(const_cast<HeightmapEditable*>(this));
     if (iid == io::IID_IConsoleSaveable)
-        return static_cast<io::IConsoleSaveable*>(self);
+        return static_cast<io::IConsoleSaveable*>(const_cast<HeightmapEditable*>(this));
     if (iid == IID_IBase)
-        return static_cast<IHeightmap*>(self);
+        return static_cast<IHeightmap*>(const_cast<HeightmapEditable*>(this));
     if (iid == IID_IHeightmap)
-        return static_cast<IHeightmap*>(self);
+        return static_cast<IHeightmap*>(const_cast<HeightmapEditable*>(this));
     return 0;
 }
 
@@ -235,6 +242,37 @@ void HeightmapEditable::setHeightData(void* data)
 
  
  
+static inline int maxValue(int a, int b)
+/* RECON: unverified */ {
+    return a > b ? a : b;
+}
+
+static inline int minValue(int a, int b)
+/* RECON: unverified */ {
+    return a > b ? b : a;
+}
+
+void HeightmapEditable::addHeight(int x, int z, int delta, int flags)
+/* RECON: different 33:63727 */ {
+    BF_ASSERT(m_heightData);
+    int value = getHeightFromGrid(x, z) + delta;
+    int ceiling = 0;
+    if (m_bitResolution == 8)
+        ceiling = 255;
+    else if (m_bitResolution == 16)
+        ceiling = 0xFF00;
+    else
+        Debug(DEBUGTYPE_6, "Physics/HeightmapEditable.cpp", 135)
+            << "Heightmap bit depth of " << m_bitResolution << " is not supported.";
+
+    value = maxValue(value, 0);
+    value = minValue(value, ceiling);
+    setHeight(x, z, static_cast<unsigned short>(value), flags);
+    m_modified = true;
+}
+
+ 
+ 
 int HeightmapEditable::getHeightFromGrid(int x, int z) const
 /* RECON: different 33:21702 */ {
     BF_ASSERT(m_heightData);
@@ -311,35 +349,6 @@ void HeightmapEditable::setHeightRaw(int x, int z, unsigned short height)
  
  
  
-static inline int maxValue(int a, int b)
-/* RECON: unverified */ {
-    return a > b ? a : b;
-}
-
-static inline int minValue(int a, int b)
-/* RECON: unverified */ {
-    return a > b ? b : a;
-}
-
-void HeightmapEditable::addHeight(int x, int z, int delta, int flags)
-/* RECON: different 33:63727 */ {
-    BF_ASSERT(m_heightData);
-    int value = getHeightFromGrid(x, z) + delta;
-    int ceiling = 0;
-    if (m_bitResolution == 8)
-        ceiling = 255;
-    else if (m_bitResolution == 16)
-        ceiling = 0xFF00;
-    else
-        Debug(DEBUGTYPE_6, "Physics/HeightmapEditable.cpp", 135)
-            << "Heightmap bit depth of " << m_bitResolution << " is not supported.";
-
-    value = maxValue(value, 0);
-    value = minValue(value, ceiling);
-    setHeight(x, z, static_cast<unsigned short>(value), flags);
-    m_modified = true;
-}
-
  
  
  

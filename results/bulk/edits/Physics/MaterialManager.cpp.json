@@ -155,6 +155,30 @@
     {
       "new": "    std::map<unsigned int, IMaterial*>::iterator i;\n    for (i = m_materials.begin(); i != m_materials.end(); ++i)\n        delete i->second;\n    m_materials.clear();\n\n    typedef Hash<unsigned int, IMMCell*, UIntHashFunc> CellTable;\n    CellTable& cells = m_cells;\n    for (unsigned int bucket = 0; bucket < cells.m_maxSize; ++bucket)\n    {\n        for (CellTable::Node* n = cells.m_buckets[bucket]; n != 0; n = n->next)\n            killMMCell(n->value);\n    }\n    cells.clear();\n",
       "old": "    for (std::map<unsigned int, IMaterial*>::iterator i = m_materials.begin();\n         i != m_materials.end(); ++i)\n    {\n        if (i->second)                                    \n            delete i->second;                             \n    }\n    m_materials.clear();                                  \n\n    typedef Hash<unsigned int, IMMCell*, UIntHashFunc> CellTable;\n    for (unsigned int bucket = 0; bucket < m_cells.m_maxSize; ++bucket)\n    {\n        for (CellTable::Node* n = m_cells.m_buckets[bucket]; n != 0; n = n->next)\n            killMMCell(n->value);                         \n    }\n    m_cells.clear();                                      \n"
+    },
+    {
+      "new": "Material* MaterialManager::getMaterialPtr(unsigned int id)\n{\n    std::map<unsigned int, IMaterial*>::iterator it;\n    it = m_materials.find(id);\n",
+      "old": "Material* MaterialManager::getMaterialPtr(unsigned int id)\n{\n    std::map<unsigned int, IMaterial*>::iterator it = m_materials.find(id);\n"
+    },
+    {
+      "new": "void MaterialManager::setDefMaterial(unsigned int id)\n{\n    if (!(id < 10000u))\n    {\n        char message[320];\n        char number[8];\n",
+      "old": "void MaterialManager::setDefMaterial(unsigned int id)\n{\n    if (!(id < 10000u))\n    {\n"
+    },
+    {
+      "new": "    std::map<unsigned int, IMaterial*>::iterator it;\n    it = m_materials.find(id);\n    std::map<unsigned int, IMaterial*>::iterator end = m_materials.end();\n    if (it != end)\n        return static_cast<Material*>(it->second);\n",
+      "old": "    std::map<unsigned int, IMaterial*>::iterator it;\n    it = m_materials.find(id);\n    if (it != m_materials.end())\n        return static_cast<Material*>(it->second);\n"
+    },
+    {
+      "new": "void MaterialManager::setDefMaterial(unsigned int id)\n{\n    if (!(id < 10000u))\n    {\n        char message[352];\n",
+      "old": "void MaterialManager::setDefMaterial(unsigned int id)\n{\n    if (!(id < 10000u))\n    {\n        char message[320];\n"
+    },
+    {
+      "new": "void MaterialManager::setAttMaterial(unsigned int id)\n{\n    if (!(id < 10000u))\n    {\n        char message[320];\n        char number[8];\n#if defined(_MSC_VER)\n",
+      "old": "void MaterialManager::setAttMaterial(unsigned int id)\n{\n    if (!(id < 10000u))\n    {\n         \n#if defined(_MSC_VER)\n"
+    },
+    {
+      "new": "#include <iostream>\n#include \"MaterialManager.h\"\n",
+      "old": "\n#include \"MaterialManager.h\"\n"
     }
   ],
   "version": 1

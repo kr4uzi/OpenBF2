@@ -20,7 +20,11 @@ extern IBase* squadManager;
 
 namespace {
  
-const int GERequest = 50;
+}
+
+int GERequest = 50;
+
+namespace {
 
  
 const unsigned int NOTIFY_HUD_REQUEST = 25u;
@@ -75,7 +79,7 @@ RequestEvent::RequestEvent(int teamId, int squadId, RequestTypes type)
 }
 
 int RequestEvent::getType() const
-/* RECON: different 33:31412 */ {
+{
     return GERequest;
 }
 

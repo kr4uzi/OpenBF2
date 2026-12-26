@@ -11,6 +11,10 @@
     {
       "new": "int PostProcessCompTemplate::release()\n{\n    int remaining = m_refCount; --remaining; m_refCount = remaining;\n",
       "old": "int PostProcessCompTemplate::release()\n{\n    const int remaining = --m_refCount;\n"
+    },
+    {
+      "new": "#include <iostream>\n#include \"PostProcessCompTemplate.h\"\n",
+      "old": "\n#include \"PostProcessCompTemplate.h\"\n"
     }
   ],
   "version": 1

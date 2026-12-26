@@ -6,6 +6,7 @@
 #include <cmath>
 #include <cstring>
 #include <map>
+#include <iostream>
 
 #include "../../Core/Ids.h"
 #include "../../Core/IBase.h"

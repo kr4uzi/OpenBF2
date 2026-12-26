@@ -3,7 +3,7 @@
  
  
  
-
+#include <iostream>
 #include "DefaultAnimationComp.h"
 #include "../../TickConversion.h"
 

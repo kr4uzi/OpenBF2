@@ -135,6 +135,58 @@
     {
       "new": "    bool senderDown = false;\n    if (!sender->getIsAlive()\n        || (sender->getIsManDown() && wrapper.getChannel() != 15 && wrapper.getChannel() != 16))\n        senderDown = true;\n    bool localDown = false;\n    if (!local->getIsAlive() || local->getIsManDown())\n        localDown = true;\n    if (senderDown && localDown != senderDown)\n",
       "old": "    const bool senderDown = chatSenderIsDown(wrapper, sender);\n    const bool localDown  = chatReceiverIsDown(local);\n    if (senderDown && localDown != senderDown)\n"
+    },
+    {
+      "new": "    typedef std::map<unsigned char, IClientConnection*>::iterator ConnIt;\n\n    ConnIt it = 0;\n     \n    if (*g_connPacketSizeOverride)\n    {\n        for (it = m_connections.begin(); it != m_connections.end(); ++it)\n",
+      "old": "    typedef std::map<unsigned char, IClientConnection*>::iterator ConnIt;\n\n     \n    if (*g_connPacketSizeOverride)\n    {\n        for (ConnIt it = m_connections.begin(); it != m_connections.end(); ++it)\n"
+    },
+    {
+      "new": "    int demand = 0;\n    for (it = m_connections.begin(); it != m_connections.end(); ++it)\n    {\n        const ClientConnection* const conn = reinterpret_cast<const ClientConnection*>(it->second);\n        demand += conn->m_dword14 * conn->m_packetSizeOverride;\n    }\n\n    if (!m_bandwidthChoke || demand <= m_bandwidthChoke)\n        return;\n",
+      "old": "    int demand = 0;\n    for (ConnIt it = m_connections.begin(); it != m_connections.end(); ++it)\n    {\n        const ClientConnection* const conn = reinterpret_cast<const ClientConnection*>(it->second);\n        demand += conn->m_packetSizeOverride * conn->m_dword14;       \n    }\n\n    if (demand <= m_bandwidthChoke)\n        return;\n"
+    },
+    {
+      "new": "    for (it = m_connections.begin(); it != m_connections.end(); ++it)\n    {\n        ClientConnection* const conn = reinterpret_cast<ClientConnection*>(it->second);\n        const int rate = conn->m_dword14;\n        if (conn->m_packetSizeOverride * rate > share)\n",
+      "old": "    for (ConnIt it = m_connections.begin(); it != m_connections.end(); ++it)\n    {\n        ClientConnection* const conn = reinterpret_cast<ClientConnection*>(it->second);\n        const int rate = conn->m_dword14;\n        if (rate * conn->m_packetSizeOverride > share)\n"
+    },
+    {
+      "new": "    return m_pythonValid[0] && m_pythonValid[1];\n",
+      "old": "    if (m_pythonValid[0])\n        return m_pythonValid[1];\n    return false;\n"
+    },
+    {
+      "new": "    if (m_netServer)\n        return m_netServer->getName();\n    return std::string(\"\");\n",
+      "old": "    return m_netServer ? m_netServer->getName() : std::string(\"\");\n"
+    },
+    {
+      "new": "    const bool isDemo = connectionId == 129;\n    ServerConnection* const conn = new ServerConnection(\n        isDemo ? CONNECTIONDEMOMODE_1 : CONNECTIONDEMOMODE_0);\n    if (!conn)\n",
+      "old": "    ServerConnection* const conn = new ServerConnection(\n        static_cast<ConnectionDemoMode>(connectionId == 129 ? 1 : 0));        \n    if (!conn)\n"
+    },
+    {
+      "new": "    m_connections.insert(std::make_pair(connectionId, conn));\n",
+      "old": "    m_connections.insert(std::make_pair(static_cast<unsigned char>(connectionId),\n                                        static_cast<IClientConnection*>(conn)));    \n"
+    },
+    {
+      "new": "    if (!isDemo)\n    {\n        ChallengeEvent* const event =\n            new ChallengeEvent(conn->initChallengeString(0), modName);\n        conn->m_gameEventManager->addEvent(event);\n    }\n    else\n    {\n        conn->initChallengeString(\"DEMORECORD\");\n        conn->m_lastPingMs = 0;\n        authOk(connectionId);\n    }\n",
+      "old": "    if (connectionId == 129)\n    {\n        conn->initChallengeString(\"DEMORECORD\");          \n        conn->m_lastPingMs = 0;\n        authOk(129);                                      \n    }\n    else\n    {\n        const char* const challenge = conn->initChallengeString(0);\n        conn->m_gameEventManager->addEvent(new ChallengeEvent(challenge, modName));    \n    }\n"
+    },
+    {
+      "new": "            it->second->setContentValid(false);\n        }\n    }\n    else\n    {\n        const int size = empty.getNetBufferSize();\n        const void* data = empty.getNetBuffer();\n        sendDataBlock(connectionId, 2, data, static_cast<unsigned int>(size), false);\n        IClientConnection* connection = getClient(connectionId);\n        if (connection)\n            connection->setContentValid(false);\n    }\n}\n",
+      "old": "            it->second->setContentValid(false);\n        }\n        return;\n    }\n\n    const int size = empty.getNetBufferSize();\n    const void* data = empty.getNetBuffer();\n    sendDataBlock(connectionId, 2, data, static_cast<unsigned int>(size), false);\n    IClientConnection* connection = getClient(connectionId);\n    if (connection)\n        connection->setContentValid(false);\n}\n"
+    },
+    {
+      "new": "bool GameServer::isPythonValid()\n{\n    bool valid = false;\n    if (m_pythonValid[0] && m_pythonValid[1])\n        valid = true;\n    return valid;\n}\n",
+      "old": "bool GameServer::isPythonValid()\n{\n    return m_pythonValid[0] && m_pythonValid[1];\n}\n"
+    },
+    {
+      "new": "    virtual ~ServerStringMessageEW() {}\n    virtual void sendMessage(ServerConnection*)\n    {\n        StringReceivedEvent* const event = m_event;\n        const std::string text(reinterpret_cast<const char*>(event->m_message));\n        GameServer* const server = static_cast<GameServer*>(\n            game ? static_cast<IGameServer*>(game->queryInterface(IID_IGameServer)) : 0);\n        server->outputChatString(static_cast<TargetChannel>(event->m_channel),\n                                 static_cast<ChannelMessageType>(event->m_type),\n                                 event->m_senderId, event->m_targetId, text);\n    }\n",
+      "old": "    virtual ~ServerStringMessageEW() {}\n    virtual void sendMessage(ServerConnection*)\n    {\n        const std::string text(reinterpret_cast<const char*>(m_event->m_message),\n                               m_event->m_messageLength);\n        Game* const theGame = game ? static_cast<Game*>(game) : 0;          \n        theGame->outputChatString(static_cast<TargetChannel>(m_event->m_channel),\n                                  static_cast<ChannelMessageType>(m_event->m_type),\n                                  m_event->m_senderId, m_event->m_targetId, text);\n    }\n"
+    },
+    {
+      "new": "    if (senderDown && senderDown != localDown)\n        return;\n    if (filterMessage(wrapper, sender, local))\n",
+      "old": "    if (senderDown && localDown != senderDown)\n        return;\n    if (filterMessage(wrapper, sender, local))\n"
+    },
+    {
+      "new": "            std::string(\"dice.hfe.PlayerUnlockInfo\"), IID_IPlayerUnlockInfo, 0));\n        char errorMessage[288];\n        m_playerUnlockInfo->init();\n",
+      "old": "            std::string(\"dice.hfe.PlayerUnlockInfo\"), IID_IPlayerUnlockInfo, 0));\n        m_playerUnlockInfo->init();\n"
     }
   ],
   "version": 1

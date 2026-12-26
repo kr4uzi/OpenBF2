@@ -15,6 +15,10 @@
     {
       "new": "#include <iostream>\n#include \"Wrapper.h\"\n",
       "old": " \n#include \"Wrapper.h\"\n"
+    },
+    {
+      "new": "        if (property && (property->getFlags() & 1) == 0)\n            return property->getReturnObjectPtr(0);\n",
+      "old": "        if (property && !(property->getFlags() & 1))\n            return property->getReturnObjectPtr(0);\n"
     }
   ],
   "version": 1

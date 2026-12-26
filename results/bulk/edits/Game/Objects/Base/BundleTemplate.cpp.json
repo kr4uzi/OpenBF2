@@ -11,6 +11,50 @@
     {
       "new": "    int count;\n    stream->read(&count, 4);\n    for (int i = 0; i < count; ++i)\n    {\n        std::string name;\n",
       "old": "    int count = 0;\n    stream->read(&count, 4);\n    for (int i = 0; i < count; ++i)\n    {\n        std::string name;\n"
+    },
+    {
+      "new": "    char buffer[320];\n    bool explode = m_explodePartAtDestroy;\n    stream->write(&explode, 1);\n\n    int count = static_cast<int>(m_templateInfos.size());\n    stream->write(&count, 4);\n    for (std::vector<TemplateInfo*>::const_iterator it = m_templateInfos.begin();\n         it != m_templateInfos.end(); ++it)\n    {\n        const TemplateInfo* info = *it;\n        const unsigned int length = info->m_templateName.length();\n        int lengthValue = static_cast<int>(length);\n        stream->write(&lengthValue, 4);\n        stream->write(info->m_templateName.data(), length);\n        int inputId = info->m_inputId;\n        stream->write(&inputId, 4);\n        stream->write(&info->m_transformation, 64);\n    }\n",
+      "old": "    stream->write(&m_explodePartAtDestroy, 1);\n\n    const int count = static_cast<int>(m_templateInfos.size());\n    stream->write(&count, 4);\n    for (std::vector<TemplateInfo*>::const_iterator it = m_templateInfos.begin();\n         it != m_templateInfos.end(); ++it)\n    {\n        const TemplateInfo* info = *it;\n        const int length = static_cast<int>(info->m_templateName.size());\n        stream->write(&length, 4);\n        stream->write(info->m_templateName.data(), static_cast<unsigned int>(length));\n        stream->write(&info->m_inputId, 4);\n        stream->write(&info->m_transformation, 64);\n    }\n"
+    },
+    {
+      "new": "    if (templateName.substr(0, 2) == \"S_\")\n    {\n        char buffer[288];\n        for (unsigned int i = 0; i < m_templateInfos.size(); ++i)\n",
+      "old": "    if (templateName.substr(0, 2) == \"S_\")\n    {\n        for (unsigned int i = 0; i < m_templateInfos.size(); ++i)\n"
+    },
+    {
+      "new": "    std::string name;\n    for (std::vector<TemplateInfo*>::iterator it = m_templateInfos.begin();\n         it != m_templateInfos.end(); ++it)\n    {\n        TemplateInfo* info = *it;\n        if (compareIgnoreCase(info->m_templateName.c_str(), from.c_str()) == 0)\n        {\n            info->m_templateName = to;\n            info->m_template = WeakPtr<IObjectTemplate>(0);\n        }\n    }\n",
+      "old": "    for (std::vector<TemplateInfo*>::iterator it = m_templateInfos.begin();\n         it != m_templateInfos.end(); ++it)\n    {\n        TemplateInfo* info = *it;\n        if (compareIgnoreCase(info->m_templateName, from) == 0)\n        {\n            info->m_templateName = to;\n            info->m_template = WeakPtr<IObjectTemplate>();\n        }\n    }\n"
+    },
+    {
+      "new": "#include <cstdio>\n#include <sstream>\n\nnamespace dice {\n",
+      "old": "#include <sstream>\n\nnamespace dice {\n"
+    },
+    {
+      "new": "     \n    char buffer[320];\n    if (false)\n        printf(\"%s %d %d %d\\n\", \"writeBinary\", 0, 0, 0);\n    bool explode = m_explodePartAtDestroy;\n",
+      "old": "     \n    char buffer[320];\n    bool explode = m_explodePartAtDestroy;\n"
+    },
+    {
+      "new": "     \n     \n    char buffer[304];\n    if (false)\n        printf(\"%s %d %d %d\\n\", \"readBinary\", 0, 0, 0);\n    stream->read(&m_explodePartAtDestroy, 1);\n",
+      "old": "     \n     \n    stream->read(&m_explodePartAtDestroy, 1);\n"
+    },
+    {
+      "new": "        char buffer[288];\n        if (false)\n            printf(\"%s %d %d %d\\n\", \"addTemplate\", 0, 0, 0);\n        for (unsigned int i = 0; i < m_templateInfos.size(); ++i)\n",
+      "old": "        char buffer[288];\n        for (unsigned int i = 0; i < m_templateInfos.size(); ++i)\n"
+    },
+    {
+      "new": "#include <iostream>\n#include \"../../../Core/Ids.h\"\n",
+      "old": "\n#include \"../../../Core/Ids.h\"\n"
+    },
+    {
+      "new": "const unsigned int IID_ISoundObjectTemplate = 0x00985FD2u;\n\ntemplate <class T>\ninline void readValue(io::IStream* stream, T& value)\n{\n    stream->read(&value, sizeof(T));\n}\n",
+      "old": "const unsigned int IID_ISoundObjectTemplate = 0x00985FD2u;\n"
+    },
+    {
+      "new": "bool BundleTemplate::readBinary(io::IStream* stream)\n{\n    if (!SimpleObjectTemplate::readBinary(stream))\n        return false;\n\n     \n     \n    char buffer[304];\n    if (false)\n        printf(\"%s %d %d %d\\n\", \"readBinary\", 0, 0, 0);\n    readValue(stream, m_explodePartAtDestroy);\n\n    int count;\n    stream->read(&count, 4);\n    for (int i = 0; i < count; ++i)\n    {\n        std::string name;\n        io::read(stream, name);\n        addTemplate(name);\n\n        TemplateInfo* info = m_templateInfos[mActiveMemberId];\n        stream->read(&info->m_inputId, 4);\n        stream->read(&info->m_transformation, 64);\n    }\n    return true;\n}\n\nbool BundleTemplate::writeBinary(io::IStream* stream) const\n{\n    if (!SimpleObjectTemplate::writeBinary(stream))\n",
+      "old": "bool BundleTemplate::writeBinary(io::IStream* stream) const\n{\n    if (!SimpleObjectTemplate::writeBinary(stream))\n"
+    },
+    {
+      "new": "void* BundleTemplate::queryImplementation(unsigned int classId)\n",
+      "old": "bool BundleTemplate::readBinary(io::IStream* stream)\n{\n    if (!SimpleObjectTemplate::readBinary(stream))\n        return false;\n\n     \n     \n    char buffer[304];\n    if (false)\n        printf(\"%s %d %d %d\\n\", \"readBinary\", 0, 0, 0);\n    stream->read(&m_explodePartAtDestroy, 1);\n\n    int count;\n    stream->read(&count, 4);\n    for (int i = 0; i < count; ++i)\n    {\n        std::string name;\n        io::read(stream, name);\n        addTemplate(name);\n\n        TemplateInfo* info = m_templateInfos[mActiveMemberId];\n        stream->read(&info->m_inputId, 4);\n        stream->read(&info->m_transformation, 64);\n    }\n    return true;\n}\n\nvoid* BundleTemplate::queryImplementation(unsigned int classId)\n"
     }
   ],
   "version": 1

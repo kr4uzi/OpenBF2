@@ -25,13 +25,22 @@ geom::IPortalMesh* portalMesh(IAIObject* object)
 
 }  
 
+IAIObjectCover::IAIObjectCover(IAIObject* object)
+    : m_object(object)
+/* RECON: different 33:28810 33:59822 */ {
+}
+
+IAIObjectCover::~IAIObjectCover()
+{
+}
+
 AIObjectCover::AIObjectCover(IAIObject* object, AITemplateCover* aiTemplate)
     : IAIObjectCover(object), m_template(aiTemplate)
-/* RECON: different 33:25427 33:30408 */ {
+{
 }
 
 AIObjectCover::~AIObjectCover()
-/* RECON: different 33:34109 33:35847 33:59386 */ {
+{
 }
 
 int AIObjectCover::getId() const

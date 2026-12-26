@@ -1,7 +1,7 @@
 /* RECON: partial 33:1723 */ #line 1 "Game/Objects/Base/Bundle.cpp"
  
  
-
+#include <iostream>
 #include "Bundle.h"
 #include "BundleLaunchArithmetic.h"
 #include "../GeometryPartAccess.h"    
@@ -24,7 +24,36 @@ namespace dice {
 namespace hfe {
 namespace world {
 
+static Vec3 debugMeshMaterialColors[10] =
+{
+    Vec3(0.66f, 0.66f, 0.185f),
+    Vec3(0.185f, 0.66f, 0.185f),
+    Vec3(0.185f, 0.185f, 0.66f),
+    Vec3(0.185f, 0.66f, 0.66f),
+    Vec3(0.66f, 0.185f, 0.185f),
+    Vec3(0.66f, 0.66f, 0.66f),
+    Vec3(0.66f, 0.185f, 0.66f),
+    Vec3(0.185f, 0.185f, 0.185f),
+    Vec3(1.0f, 1.0f, 1.0f),
+    Vec3(0.0f, 0.0f, 0.0f)
+};
+
 namespace {
+
+class CollisionMeshRef
+{
+public:
+    explicit CollisionMeshRef(ICollisionMesh* mesh) : m_mesh(mesh) /* RECON: unverified */ {}
+    ~CollisionMeshRef()
+    /* RECON: unverified */ {
+        if (m_mesh)
+            m_mesh->release();
+    }
+    ICollisionMesh* get() const /* RECON: unverified */ { return m_mesh; }
+
+private:
+    ICollisionMesh* m_mesh;
+};
 
 #if defined(_MSC_VER)
 #  define BF2_BUNDLE_VCALL __thiscall
@@ -109,13 +138,12 @@ void setChildPartCollisionMeshes(const IObjectTemplate* objectTemplate,
             CID_SimpleObjectTemplate));
     if (childTemplate && childTemplate->m_collisionPart > 0)
     {
-        ICollisionMesh* mesh = collisionManager->getCollisionMeshPart(
-            collisionMesh, childTemplate->m_collisionPart);
-        if (mesh)
+        CollisionMeshRef mesh(collisionManager->getCollisionMeshPart(
+            collisionMesh, childTemplate->m_collisionPart));
+        if (mesh.get())
         {
-            mesh->createMaterialMapping(objectTemplate);
-            object->setComponent(IID_ICollisionMesh, mesh);
-            mesh->release();
+            mesh.get()->createMaterialMapping(objectTemplate);
+            object->setComponent(IID_ICollisionMesh, mesh.get());
         }
     }
 
@@ -182,14 +210,16 @@ void Bundle::init()
         return;
     }
 #endif
-    if (m_parent)
-    {
-        IBundleTemplate* parentTemplate = static_cast<IBundleTemplate*>(
-            const_cast<IObjectTemplate*>(m_parent->getTemplate())->queryInterface(
-                IID_IBundleTemplate));
-        if (parentTemplate)
-            m_bundleTransformation = &parentTemplate->getTransformation(getChildId());
-    }
+    if (!m_parent)
+        return;
+
+    IBundleTemplate* parentTemplate = static_cast<IBundleTemplate*>(
+        const_cast<IObjectTemplate*>(m_parent->getTemplate())->queryInterface(
+            IID_IBundleTemplate));
+    if (!parentTemplate)
+        return;
+
+    m_bundleTransformation = &parentTemplate->getTransformation(getChildId());
 }
 
 void Bundle::enableCachedObject()

@@ -22,7 +22,7 @@ public:
     /* RECON: unverified */ {
     }
     ConnectionTypeEvent() : m_connectionType(0) /* RECON: unverified */ {}
-    virtual ~ConnectionTypeEvent() /* RECON: different 33:26779 33:46720 */ {}
+    virtual ~ConnectionTypeEvent() {}
 
     virtual int getType() const { return GEConnectionType; }
     virtual void logInfo(bool, int);

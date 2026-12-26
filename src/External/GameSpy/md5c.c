@@ -161,7 +161,7 @@ void MD5Final (
   unsigned char digest[16],                                 /* message digest */
   MD5_CTX *context                                                 /* context */
   )
-/* RECON: different 33:46764 */ {
+{
   unsigned char bits[8];
   unsigned int index, padLen;
 
@@ -327,16 +327,13 @@ static void MD5_memset (POINTER output, int value, unsigned int len)
 #endif
 
 void MD5Print (unsigned char digest[16], char output[33])
-/* RECON: different 33:24715 */ {
-	static const char hex_digits[] = "0123456789abcdef";
+{
 	unsigned int i;
 
 	for (i = 0; i < 16; i++)
 	{
-		output[i*2  ] = hex_digits[digest[i] / 16];
-		output[i*2+1] = hex_digits[digest[i] % 16];
+		sprintf(output + i*2, "%02x", digest[i]);
 	}
-	output[32] = '\0';
 }
 
 void MD5Digest (unsigned char *input, unsigned int len, char output[33])

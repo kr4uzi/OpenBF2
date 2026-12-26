@@ -15,6 +15,14 @@
     {
       "new": "    if (m_linkedPlayerControlObject && m_linkedPlayerControlObject->isOccupied())\n        return false;\n    return true;\n",
       "old": "    if (!m_linkedPlayerControlObject)\n        return true;\n    return !m_linkedPlayerControlObject->isOccupied();\n"
+    },
+    {
+      "new": "#include <iostream>\n#include \"EntryPoint.h\"\n",
+      "old": "\n#include \"EntryPoint.h\"\n"
+    },
+    {
+      "new": "    int left = m_refCount;\n    --left;\n    m_refCount = left;\n    if (left == 0)\n        delete this;\n",
+      "old": "    const int left = m_refCount - 1;\n    const bool last = (m_refCount == 1);\n    m_refCount = left;\n    if (last)\n        delete this;                                              \n"
     }
   ],
   "version": 1

@@ -43,6 +43,10 @@
     {
       "new": "    Vec3& speed = m_previousSpeed;\n    speed.x = 0.0f;\n    speed.y = 0.0f;\n    speed.z = 0.0f;\n    m_firstFollow = true;\n",
       "old": "    m_previousSpeed.x = 0.0f;\n    m_previousSpeed.y = 0.0f;\n    m_previousSpeed.z = 0.0f;\n    m_firstFollow = true;\n"
+    },
+    {
+      "new": "#include <iostream>\n#include \"DefaultFollowComp.h\"\n",
+      "old": "\n#include \"DefaultFollowComp.h\"\n"
     }
   ],
   "version": 1

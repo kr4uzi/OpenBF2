@@ -308,7 +308,8 @@ void Profiler::stopTimer(unsigned int id)
  
  
 unsigned int Profiler::createNewTimerId(const char* name)
-/* RECON: different 33:61826 */ {
+{
+    char nameScratch[336];
     for (unsigned int i = 0; i < m_numTimers; ++i)
     {
         if (compareIgnoreCase(m_timerInfo[i].name, name) == 0)

@@ -48,14 +48,12 @@ int ExcelLexicon::getRef()
  
  
 int ExcelLexicon::release()
-/* RECON: different 33:49510 */ {
-    const int count = m_refCount - 1;
-    const bool dead = (m_refCount == 1);
+{
+    int count = m_refCount;
+    count--;
     m_refCount = count;
-
-    if (dead)
-        delete this;             
-
+    if (count == 0)
+        delete this;
     return count;
 }
 
@@ -153,15 +151,13 @@ std::wstring ExcelLexicon::getString(const std::string& key) const
  
 IBase* ExcelLexicon::create(unsigned int iid, IBase* outer)
 /* RECON: different 33:54337 */ {
-    if (outer == 0)
-    {
-        ExcelLexicon* self = new ExcelLexicon();
-        IBase* itf = static_cast<IBase*>(self->queryInterface(iid));
-        if (itf != 0)
-            return itf;
+    if (outer != 0)
+        return 0;
+    ExcelLexicon* self = new ExcelLexicon();
+    IBase* result = static_cast<IBase*>(self->queryInterface(iid));
+    if (result == 0)
         self->release();
-    }
-    return 0;
+    return result;
 }
 
 }  

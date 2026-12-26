@@ -16,7 +16,7 @@ public:
     HandlePickupEvent(unsigned char playerId, unsigned short kitNetId,
                       unsigned short vehicleNetId);
     HandlePickupEvent() : m_playerId(0), m_kitNetId(0), m_vehicleNetId(0) /* RECON: unverified */ {}
-    virtual ~HandlePickupEvent() /* RECON: different 33:51032 33:53468 */ {}
+    virtual ~HandlePickupEvent() {}
 
     virtual int getType() const { return GEHandlePickup; }
     virtual void logInfo(bool, int);

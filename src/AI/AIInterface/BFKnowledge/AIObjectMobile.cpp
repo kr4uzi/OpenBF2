@@ -22,6 +22,8 @@
 #include "../../../Physics/IPhysicsNode.h"
 #include "../../../Scene/Object/ObjectTypes/Game/IPlayerControlObject.h"
 
+namespace dice { namespace hfe { namespace world { Vec3 zeroVec; } } }
+
 namespace dice {
 namespace hfe {
 namespace ai {
@@ -76,17 +78,15 @@ void AIObjectMobile::createInformationPlugIn(unsigned int handle, bool real)
 
  
 IAIObject* AIObjectMobile::getSector() const
-/* RECON: different 33:44546 */ {
+{
     world::IPortalPassing* const passing = static_cast<world::IPortalPassing*>(
         m_worldObject->queryComponent(world::IID_IPortalPassing, world::IID_IPortalPassing));
-    IAIObject* result = 0;
-    if (passing)
-    {
-        world::IObject* const sector = passing->getSector();
-        if (sector)
-            result = static_cast<IAIObject*>(sector->getAIComponent());
-    }
-    return result;
+    if (!passing)
+        return 0;
+    world::IObject* const sector = passing->getSector();
+    if (!sector)
+        return 0;
+    return static_cast<IAIObject*>(sector->getAIComponent());
 }
 
  

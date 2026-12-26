@@ -1,6 +1,6 @@
 /* RECON: partial 33:4428 */ #line 1 "AI/AIInterface/BFKnowledge/AITemplatePlugInManager.cpp"
  
-
+#include <iostream>
 #include "AITemplatePlugInManager.h"
 
 #include <set>
@@ -112,10 +112,10 @@ void AITemplatePlugInManager::setActive(std::string name)
 
  
 std::string AITemplatePlugInManager::getActive() const
-/* RECON: different 33:67225 */ {
-    if (m_active)
-        return m_active->m_name;
-    return "";
+{
+    if (!m_active)
+        return "";
+    return m_active->m_name;
 }
 
  

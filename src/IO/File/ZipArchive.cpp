@@ -62,9 +62,13 @@ int ZipArchive::release()
 
  
 void* ZipArchive::queryInterface(unsigned int iid) const
-/* RECON: different 33:14682 */ {
-    if (iid == IID_IBase || iid == IID_IFileSystem || iid == IID_IArchive)
-        return const_cast<ZipArchive*>(this);
+{
+    if (iid == IID_IBase)
+        return (void*)this;
+    if (iid == IID_IFileSystem)
+        return (void*)this;
+    if (iid == IID_IArchive)
+        return (void*)this;
     return 0;
 }
 
@@ -90,6 +94,7 @@ ZipArchive::FileHandle::~FileHandle()
  
 bool ZipArchive::FileHandle::init(const std::string& archiveName)
 /* RECON: different 33:63176 */ {
+    char frame[0x160];
 #if defined(BF2_LINUX_CLIENT) && !DEDICATED
      
      
@@ -582,7 +587,8 @@ unsigned int ZipReadStream::write(const void*  , unsigned int  )
  
  
 int ZipReadStream::skip(unsigned int n)
-/* RECON: different 33:35220 */ {
+{
+    char frame[0x148];
     if (!n)
         return 1;
 

@@ -7,6 +7,10 @@
     {
       "new": "#include <iostream>\n#include \"AIObjectCover.h\"\n",
       "old": "\n#include \"AIObjectCover.h\"\n"
+    },
+    {
+      "new": "IAIObjectCover::IAIObjectCover(IAIObject* object)\n    : m_object(object)\n{\n}\n\nIAIObjectCover::~IAIObjectCover()\n{\n}\n\nAIObjectCover::AIObjectCover(IAIObject* object, AITemplateCover* aiTemplate)\n",
+      "old": "AIObjectCover::AIObjectCover(IAIObject* object, AITemplateCover* aiTemplate)\n"
     }
   ],
   "version": 1

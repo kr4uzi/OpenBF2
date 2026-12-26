@@ -30,6 +30,16 @@
 
 namespace dice {
 namespace hfe {
+namespace world {
+
+Vec3 zeroVec;
+
+}
+}
+}
+
+namespace dice {
+namespace hfe {
 namespace ai {
 
 namespace {

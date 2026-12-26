@@ -15,6 +15,10 @@
     {
       "new": "#include <iostream>\n#include \"PlayerStats.h\"\n",
       "old": "\n#include \"PlayerStats.h\"\n"
+    },
+    {
+      "new": "    if (iid == IID_IBase)\n        return const_cast<PlayerStats*>(this);\n    return iid == IID_IPlayerStats ? const_cast<PlayerStats*>(this) : 0;\n",
+      "old": "    return iid == IID_IBase || iid == IID_IPlayerStats\n        ? const_cast<PlayerStats*>(this) : 0;\n"
     }
   ],
   "version": 1

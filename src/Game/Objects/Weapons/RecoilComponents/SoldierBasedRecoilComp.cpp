@@ -2,7 +2,7 @@
  
  
  
-
+#include <iostream>
 #include "SoldierBasedRecoilComp.h"
 #include "../../../../Platform/X87Compat.h"
 

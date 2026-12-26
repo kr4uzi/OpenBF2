@@ -1,5 +1,5 @@
 /* RECON: partial 33:4550 */ #line 1 "IO/Console/Manager.cpp"
- 
+#include <iostream>
 #include "Manager.h"
 #include "Object.h"
 #include "Wrapper.h"

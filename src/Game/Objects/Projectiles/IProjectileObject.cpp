@@ -23,10 +23,11 @@ WeakPtr<IProjectileObject> IProjectileObject::getWeakPtr()
 /* RECON: different 33:25458 */ {
     if (!m_weakControl)
     {
-        m_weakControl = static_cast<WeakPtr<IProjectileObject>::Ctrl*>(
+        WeakPtr<IProjectileObject>::Ctrl* control = static_cast<WeakPtr<IProjectileObject>::Ctrl*>(
             ::operator new(sizeof(WeakPtr<IProjectileObject>::Ctrl)));
-        m_weakControl->refCount = 1;
-        m_weakControl->target = this;
+        control->refCount = 1;
+        control->target = this;
+        m_weakControl = control;
     }
     WeakPtr<IProjectileObject> result;
     result.m_ctrl = m_weakControl;

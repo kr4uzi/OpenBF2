@@ -168,10 +168,9 @@ int   SimpleObjectNetworkable::release()
 
 void* SimpleObjectNetworkable::queryInterface(unsigned int iid) const
 /* RECON: different 33:67065 */ {
-    SimpleObjectNetworkable* self = const_cast<SimpleObjectNetworkable*>(this);
     if (iid == IID_IBase || iid == io::IID_INetworkable)
-        return static_cast<io::INetworkable*>(self);
-    return (iid == io::IID_INetworkableObject) ? static_cast<io::INetworkableObject*>(self) : 0;
+        return static_cast<io::INetworkable*>(const_cast<SimpleObjectNetworkable*>(this));
+    return (iid == io::IID_INetworkableObject) ? static_cast<io::INetworkableObject*>(const_cast<SimpleObjectNetworkable*>(this)) : 0;
 }
 
  

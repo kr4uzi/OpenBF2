@@ -151,6 +151,22 @@
     {
       "new": "void ArmorGLComp::StopAllEffects()\n{\n    for (int i = 0; i < m_effectCount; ++i)\n    {\n        const unsigned int id = m_effectIds[i];\n        IObject* found = 0;\n        for (IObject* child = m_object->getChild(); child; child = child->getSibling())\n        {\n            if (child->getObjectId() == id)                                   \n            {\n                found = child;\n                break;\n            }\n        }\n        if (found)\n            found->destroy(true);                                         \n    }\n}\n\nArmorGLComp::~ArmorGLComp()\n{\n    StopAllEffects();\n    std::map<int, std::vector<HandledCollision*>*>::iterator it;\n    for (it = m_handledCollisions.begin(); it != m_handledCollisions.end(); ++it)\n    {\n        std::vector<HandledCollision*>* list = it->second;\n        std::vector<HandledCollision*>::iterator vi;\n        for (vi = list->begin(); vi != list->end(); ++vi)\n            delete *vi;\n        delete list;\n    }\n}\n",
       "old": "void ArmorGLComp::StopAllEffects()\n{\n    for (int i = 0; i < m_effectCount; ++i)\n    {\n        const unsigned int id = m_effectIds[i];\n        IObject* found = 0;\n        for (IObject* child = m_object->getChild(); child; child = child->getSibling())\n        {\n            if (child->getObjectId() == id)                                   \n            {\n                found = child;\n                break;\n            }\n        }\n        if (found)\n            found->destroy(true);                                         \n    }\n}\n"
+    },
+    {
+      "new": "    IObject* root   = getRootParent(m_object);\n    if (m_object)\n    {\n        if (m_object->getTemplate()->getClassID() == CID_GenericProjectileTemplate)\n",
+      "old": "    IObject* object = m_object;\n    IObject* root   = getRootParent(object);\n    if (object)\n    {\n        if (object->getTemplate()->getClassID() == CID_GenericProjectileTemplate)\n"
+    },
+    {
+      "new": "    int remaining = m_refCount;\n    remaining--;\n    m_refCount = remaining;\n    if (remaining == 0 && this)\n        delete this;\n    return remaining;\n",
+      "old": "    const int remaining = m_refCount - 1;\n    const bool last = (m_refCount == 1);\n    m_refCount = remaining;\n    if (last && this)\n        delete this;\n    return remaining;\n"
+    },
+    {
+      "new": "    if (iid == IID_IBase || iid == IID_IObjectComponent)\n        return const_cast<ArmorGLComp*>(this);\n    return iid == IID_IArmorGLComp ? const_cast<ArmorGLComp*>(this) : 0;\n",
+      "old": "    if (iid == IID_IBase || iid == IID_IObjectComponent || iid == IID_IArmorGLComp)\n        return const_cast<ArmorGLComp*>(this);\n    return 0;\n"
+    },
+    {
+      "new": "#include <iostream>\n#line 1\n#if defined(_MSC_VER) && !defined(_M_IX86)\n",
+      "old": "#if defined(_MSC_VER) && !defined(_M_IX86)\n"
     }
   ],
   "version": 1

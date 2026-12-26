@@ -31,8 +31,9 @@ int StatsManager::release()
     return remaining;
 }
 void* StatsManager::queryInterface(unsigned int iid) const
-/* RECON: different 33:25759 */ {
-    return iid == IID_IBase || iid == IID_IStatsManager ? const_cast<StatsManager*>(this) : 0;
+{
+    if (iid == IID_IBase) return const_cast<StatsManager*>(this);
+    return iid == IID_IStatsManager ? const_cast<StatsManager*>(this) : 0;
 }
 bool StatsManager::connect()
 /* RECON: different 33:10551 */ {
@@ -62,7 +63,8 @@ bool StatsManager::newGame()
     return true;
 }
 bool StatsManager::endGame()
-/* RECON: different 33:25604 */ {
+{
+    char buffer[336];
     if (!isConnected()) return false;
     FreeGame(m_game);
     m_game = 0;
@@ -82,11 +84,16 @@ bool StatsManager::sendSnapshot(const std::string& snapshot)
     return SendGameSnapShotA(getGame(), snapshot.c_str(), SNAP_UPDATE) == 0;
 }
 bool StatsManager::sendFinal(const std::string& snapshot)
-/* RECON: different 33:46208 */ {
+{
+    char buffer[352];
     if (!isConnected() && InitStatsConnection(serverSettings->m_gameSpyPort)) return false;
     return SendGameSnapShotA(getGame(), snapshot.c_str(), SNAP_FINAL) == 0;
 }
-bool StatsManager::authenticatePlayer(world::IPlayer*) /* RECON: different 33:19077 */ { return isConnected() != 0; }
+bool StatsManager::authenticatePlayer(world::IPlayer*)
+{
+    char buffer[336];
+    return isConnected() != 0;
+}
 std::string StatsManager::getErrorString(int error) const
 {
     switch (error) {

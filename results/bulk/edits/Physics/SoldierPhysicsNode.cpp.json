@@ -91,6 +91,50 @@
     {
       "new": "    setComponents(m_latency[m_latencyIndex].position,\n                  transform.m[12], transform.m[13], transform.m[14]);\n    assignRotation(m_latency[m_latencyIndex].rotation, rotationOf(transform));\n",
       "old": "    m_latency[m_latencyIndex].position = translationOf(transform);\n    m_latency[m_latencyIndex].rotation = rotationOf(transform);\n"
+    },
+    {
+      "new": "#include <math.h>\n#include <iostream>\n\n#include \"BasicPhysicsSystem.h\"\n",
+      "old": "#include <math.h>\n\n#include \"BasicPhysicsSystem.h\"\n"
+    },
+    {
+      "new": "namespace dice {\nnamespace hfe {\nnamespace world {\n\nconst Vec3 zeroVec(0.0f, 0.0f, 0.0f);\n\n}\n}\n}\n\nnamespace {\n\nfloat* g_globalPositionalDamping = dice::hfe::Vars::getFloat(\"p-pos-damp\", 0.99000001f);\nfloat* g_globalPositionalDampingUnderWater = dice::hfe::Vars::getFloat(\"p-pos-damp-water\", 0.89999998f);\nint*   g_printDebug = dice::hfe::Vars::getInt(\"phy-print\", -1);\nint*   g_collDrawSoldierBulletCollision = dice::hfe::Vars::getInt(\"phy-draw-soldier-bullet-collision\", 0);\nfloat* g_stopFloat = dice::hfe::Vars::getFloat(\"phy-soldier-stop-float\", 0.89999998f);\n\n}\n\nnamespace dice {\nnamespace hfe {\nnamespace world {\n",
+      "old": "namespace dice {\nnamespace hfe {\nnamespace world {\n\n \n \n \nfloat* const g_posDampVar      = Vars::getFloat(\"p-pos-damp\", 0.99000001f);         \nfloat* const g_posDampWaterVar = Vars::getFloat(\"p-pos-damp-water\", 0.89999998f);   \nint*   const g_phyPrintVar     = Vars::getInt(\"phy-print\", -1);                     \n"
+    },
+    {
+      "new": "static inline void setAxisComponents(Quat& q, float x, float y, float z)\n{\n    q.x = x;\n    q.y = y;\n    q.z = z;\n}\n\nstatic inline void assignRotation(Quat& self, const Quat& value)\n{\n    setAxisComponents(self, value.x, value.y, value.z);\n    self.w = value.w;\n}\n",
+      "old": "static inline void assignRotation(Quat& self, const Quat& value)\n{\n    const float x = value.x;\n    const float y = value.y;\n    const float z = value.z;\n    self.x = x;\n    self.y = y;\n    self.z = z;\n    self.w = value.w;\n}\n"
+    },
+    {
+      "new": "    const Vec3 result = componentScaled(\n        componentSum(componentScaled(m_positionalFriction, static_cast<float>(m_frictionCount)), f),\n        1.0f / static_cast<float>(m_frictionCount + 1));\n    setComponents(m_positionalFriction, result.x, result.y, result.z);\n    ++m_frictionCount;\n",
+      "old": "    const float n = static_cast<float>(m_frictionCount);\n    const Vec3 result = componentScaled(componentSum(componentScaled(m_positionalFriction, n), f),\n                                        1.0f / static_cast<float>(m_frictionCount + 1));\n    m_positionalFriction.x = result.x;\n    m_positionalFriction.y = result.y;\n    m_positionalFriction.z = result.z;\n    ++m_frictionCount;\n"
+    },
+    {
+      "new": "    if (squared(friction) > 62500) zero(m_positionalFriction);\n    if (*g_printDebug!=-1) printDebug();\n",
+      "old": "    if (squared(friction) > 62500) zero(m_positionalFriction);\n    if (*g_phyPrintVar!=-1) printDebug();\n"
+    },
+    {
+      "new": "    const float damping=(((((((1))-(water)))*((*g_globalPositionalDamping))))+(((water)*((*g_globalPositionalDampingUnderWater)))));\n",
+      "old": "    const float damping=(((((((1))-(water)))*((*g_posDampVar))))+(((water)*((*g_posDampWaterVar)))));\n"
+    },
+    {
+      "new": "    if (*g_printDebug != -1)\n        printDebug();\n",
+      "old": "    if (*g_phyPrintVar != -1)\n        printDebug();\n"
+    },
+    {
+      "new": "    const float damping = (1.0f - underWater) * *g_globalPositionalDamping\n                        + underWater * *g_globalPositionalDampingUnderWater;\n",
+      "old": "    const float damping = (1.0f - underWater) * *g_posDampVar + underWater * *g_posDampWaterVar;\n"
+    },
+    {
+      "new": "static inline Vec3& vec3Subtract(Vec3& self, const Vec3& rhs)\n{\n    self.x -= rhs.x;\n    self.y -= rhs.y;\n    self.z -= rhs.z;\n    return self;\n}\n",
+      "old": "static inline void vec3Subtract(Vec3& self, const Vec3& rhs)\n{\n    self.x -= rhs.x;\n    self.y -= rhs.y;\n    self.z -= rhs.z;\n}\n"
+    },
+    {
+      "new": "    m_rotationalSpeed.y += v.y;\n    if (fabsf(m_rotationalSpeed.x) < EPS) m_rotationalSpeed.x = 0.0f;\n    if (fabsf(m_rotationalSpeed.y) < EPS) m_rotationalSpeed.y = 0.0f;\n    if (fabsf(m_rotationalSpeed.z) < EPS) m_rotationalSpeed.z = 0.0f;\n}\n",
+      "old": "    m_rotationalSpeed.y = v.y + m_rotationalSpeed.y;\n    snapSmall(m_rotationalSpeed);\n}\n"
+    },
+    {
+      "new": "    m_rotationalSpeed.y = v.y;\n    if (fabsf(m_rotationalSpeed.x) < EPS) m_rotationalSpeed.x = 0.0f;\n    if (fabsf(m_rotationalSpeed.y) < EPS) m_rotationalSpeed.y = 0.0f;\n    if (fabsf(m_rotationalSpeed.z) < EPS) m_rotationalSpeed.z = 0.0f;\n}\n",
+      "old": "    m_rotationalSpeed.y = v.y;\n    snapSmall(m_rotationalSpeed);\n}\n"
     }
   ],
   "version": 1

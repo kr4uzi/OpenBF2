@@ -95,6 +95,34 @@
     {
       "new": "    io::settingsManager->registerVar(\"GSFullScreen\",                 true,  false, io::VariableSet(0));\n    io::settingsManager->registerVar(\"GSExtrapolateFrame\",           true,  true,  io::VariableSet(0));\n    io::settingsManager->registerVar(\"GSShowNetGraph\",               false, true,  io::VariableSet(0));\n    io::settingsManager->registerVar(\"GSClPunkBuster\",               true,  true,  io::VariableSet(0));\n",
       "old": "    if (sm->registerUserVar(\"GSFullScreen\",             false, io::VariableSet(0)))   \n    {\n        const bool fullScreenDefault = true;\n        if (!settings->boolExists(\"GSFullScreen\"))\n            settings->boolSet(\"GSFullScreen\", fullScreenDefault);\n        sm->m_boolDefaults.insert(std::make_pair(std::string(\"GSFullScreen\"), fullScreenDefault));\n        sm->m_boolUnknown.insert(\"GSFullScreen\");\n    }\n    sm->registerUserVar(\"GSExtrapolateFrame\",           true,  io::VariableSet(0));   \n    sm->registerUserVar(\"GSShowNetGraph\",               true,  io::VariableSet(0));   \n    sm->registerUserVar(\"GSClPunkBuster\",              true,  io::VariableSet(0));   \n"
+    },
+    {
+      "new": "bool BF2Engine::initLocalization()\n{\n",
+      "old": "bool BF2Engine::initLocalization()\n{\n#if !DEDICATED\n"
+    },
+    {
+      "new": "        }\n    }\n    return true;\n",
+      "old": "        }\n    }\n#endif\n    return true;\n"
+    },
+    {
+      "new": "bool BF2Engine::filterPlayerInput(io::PlayerInput& input)\n{\n    unsigned int* raw = reinterpret_cast<unsigned int*>(&input);\n",
+      "old": "bool BF2Engine::filterPlayerInput(io::PlayerInput& input)\n{\n"
+    },
+    {
+      "new": "",
+      "old": "        unsigned int* raw = reinterpret_cast<unsigned int*>(&input);\n"
+    },
+    {
+      "new": "bool BF2Engine::activateMod(const std::string& modPath)\n{\n#if !DEDICATED\n    if (buildRestartCommandLine(modPath, 0))\n        restartBF2();\n    return true;\n#else\n    (void)modPath;\n    return true;\n#endif\n}\n",
+      "old": "void BF2Engine::activateMod(const std::string& modPath)\n{\n#if !DEDICATED\n    if (buildRestartCommandLine(modPath, 0))\n        restartBF2();\n#else\n    (void)modPath;\n#endif\n}\n"
+    },
+    {
+      "new": "bool BF2Engine::activateModAndJoinServer(const std::string& modPath, const std::string& address)\n{\n#if !DEDICATED\n    if (buildRestartCommandLine(modPath, &address))\n        restartBF2();\n    return true;\n#else\n    (void)modPath; (void)address;\n    return true;\n#endif\n}\n",
+      "old": "void BF2Engine::activateModAndJoinServer(const std::string& modPath, const std::string& address)\n{\n#if !DEDICATED\n    if (buildRestartCommandLine(modPath, &address))\n        restartBF2();\n#else\n    (void)modPath; (void)address;\n#endif\n}\n"
+    },
+    {
+      "new": "static int stub_32(int*) /* RECON: stub 33:66153 */ { int a[40]; a[0] = 0; a[1] = 0; stub_32(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_32(a); } return x+y+z; }  \nbool BF2Engine::hostServer(const std::string& level,\n",
+      "old": " \nbool BF2Engine::hostServer(const std::string& level,\n"
     }
   ],
   "version": 1

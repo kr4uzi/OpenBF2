@@ -53,8 +53,9 @@ void RadioGLComp::addRef()  { ++m_refCount; }
 int  RadioGLComp::getRef()  { return m_refCount; }
 
 int RadioGLComp::release()
-/* RECON: different 33:26046 */ {
-    const int remaining = m_refCount - 1;
+{
+    int remaining = m_refCount;
+    --remaining;
     m_refCount = remaining;
     if (remaining == 0 && this)
         delete this;
@@ -64,10 +65,9 @@ int RadioGLComp::release()
  
 void* RadioGLComp::queryInterface(unsigned int iid) const
 /* RECON: different 33:43665 */ {
-    RadioGLComp* self = const_cast<RadioGLComp*>(this);
     if (iid == IID_IBase || iid == IID_IObjectComponent)
-        return self;
-    return iid == IID_IRadioGLComp ? self : 0;
+        return const_cast<RadioGLComp*>(this);
+    return iid == IID_IRadioGLComp ? const_cast<RadioGLComp*>(this) : 0;
 }
 
 unsigned int RadioGLComp::getInterfaceID() const  { return IID_IRadioGLComp; }

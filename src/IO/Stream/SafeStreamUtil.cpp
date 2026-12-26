@@ -34,9 +34,11 @@ bool safeRead(IStream* stream, unsigned long long& value) { return stream->read(
 
  
 bool safeWrite(IStream* stream, const std::string& value)
-/* RECON: different 33:41758 */ {
+{
     const int length = static_cast<int>(value.length());
-    return safeWrite(stream, length) && stream->write(value.data(), length) == static_cast<unsigned int>(length);
+    if (!safeWrite(stream, length))
+        return false;
+    return stream->write(value.data(), length) == static_cast<unsigned int>(length);
 }
 
  
@@ -55,11 +57,12 @@ bool safeRead(IStream* stream, std::string& value)
 
  
 bool safeWrite(IStream* stream, const std::wstring& value)
-/* RECON: different 33:41778 */ {
+{
     const int length = static_cast<int>(value.length());
-    const unsigned int bytes = static_cast<unsigned int>(length) * static_cast<unsigned int>(sizeof(wchar_t));
-    return safeWrite(stream, length) &&
-        stream->write(value.data(), bytes) == bytes;
+    if (!safeWrite(stream, length))
+        return false;
+    return stream->write(value.data(), static_cast<unsigned int>(length) * sizeof(wchar_t)) ==
+        static_cast<unsigned int>(length) * sizeof(wchar_t);
 }
 
  

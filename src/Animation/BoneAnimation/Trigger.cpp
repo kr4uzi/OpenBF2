@@ -1,6 +1,6 @@
 /* RECON: partial 33:3264 */ #line 1 "Animation/BoneAnimation/Trigger.cpp"
  
-
+#include <iostream>
 #include "Trigger.h"
 #include "../../Platform/X87Compat.h"
 #include <cstdint>

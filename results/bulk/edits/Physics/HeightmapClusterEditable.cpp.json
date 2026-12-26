@@ -19,6 +19,30 @@
     {
       "new": "    const int refs = m_refCount - 1;\n    m_refCount = refs;\n",
       "old": "    const int refs = --m_refCount;\n"
+    },
+    {
+      "new": "int HeightmapClusterEditable::release()\n{\n    int refs = m_refCount;\n    --refs;\n    m_refCount = refs;\n    if (refs == 0)\n    {\n        HeightmapCluster* cluster = static_cast<HeightmapCluster*>(this);\n        delete cluster;\n    }\n    return refs;\n}\n",
+      "old": "int HeightmapClusterEditable::release()\n{\n    const int refs = m_refCount - 1;\n    m_refCount = refs;\n    if (refs == 0)\n        delete static_cast<HeightmapCluster*>(this);\n    return refs;\n}\n"
+    },
+    {
+      "new": "    HeightmapClusterEditable* self = const_cast<HeightmapClusterEditable*>(this);\n    if (iid == IID_IHeightmapClusterEditable)\n        return static_cast<IHeightmapClusterEditable*>(self);\n    HeightmapCluster* cluster = static_cast<HeightmapCluster*>(self);\n    if (iid == IID_IBase)\n        return static_cast<IHeightmapCluster*>(cluster);\n    if (iid == IID_IHeightmapCluster)\n        return static_cast<IHeightmapCluster*>(cluster);\n    return 0;\n",
+      "old": "    HeightmapClusterEditable* self = const_cast<HeightmapClusterEditable*>(this);\n    if (iid == IID_IHeightmapClusterEditable)\n        return static_cast<IHeightmapClusterEditable*>(self);\n    if (iid == IID_IBase)\n        return static_cast<IHeightmapCluster*>(static_cast<HeightmapCluster*>(self));\n    if (iid == IID_IHeightmapCluster)\n        return static_cast<IHeightmapCluster*>(static_cast<HeightmapCluster*>(self));\n    return 0;\n"
+    },
+    {
+      "new": "int HeightmapClusterEditable::release()\n{\n    HeightmapCluster* cluster = static_cast<HeightmapCluster*>(this);\n    int refs = m_refCount;\n",
+      "old": "int HeightmapClusterEditable::release()\n{\n    int refs = m_refCount;\n"
+    },
+    {
+      "new": "        delete cluster;\n",
+      "old": "        HeightmapCluster* cluster = static_cast<HeightmapCluster*>(this);\n        delete cluster;\n"
+    },
+    {
+      "new": "    if (iid == IID_IHeightmapClusterEditable)\n        return static_cast<IHeightmapClusterEditable*>(const_cast<HeightmapClusterEditable*>(this));\n    HeightmapCluster* cluster = const_cast<HeightmapCluster*>(static_cast<const HeightmapCluster*>(this));\n",
+      "old": "    HeightmapClusterEditable* self = const_cast<HeightmapClusterEditable*>(this);\n    if (iid == IID_IHeightmapClusterEditable)\n        return static_cast<IHeightmapClusterEditable*>(self);\n    HeightmapCluster* cluster = static_cast<HeightmapCluster*>(self);\n"
+    },
+    {
+      "new": "#include <iostream>\n#include \"HeightmapClusterEditable.h\"\n",
+      "old": "\n#include \"HeightmapClusterEditable.h\"\n"
     }
   ],
   "version": 1

@@ -26,8 +26,10 @@ int PlayerRankInfo::release()
     return remaining;
 }
 void* PlayerRankInfo::queryInterface(unsigned int iid) const
-/* RECON: different 33:61794 */ {
-    return iid == IID_IBase || iid == IID_IPlayerRankInfo ? const_cast<PlayerRankInfo*>(this) : 0;
+{
+    void* result = const_cast<PlayerRankInfo*>(this);
+    if (iid == IID_IBase) return result;
+    return iid == IID_IPlayerRankInfo ? result : 0;
 }
 bool PlayerRankInfo::getRankInfo(int profileId, RankInfo& info)
 /* RECON: different 33:34146 */ {

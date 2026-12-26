@@ -31,6 +31,10 @@
     {
       "new": "#include <iostream>\n#include \"ServerConnection.h\"\n",
       "old": "\n#include \"ServerConnection.h\"\n"
+    },
+    {
+      "new": "void enableObject(world::IObject* object, bool  )\n{\n    if (object->getFlags() & 0x20u)\n        std::abort();\n    void* const pco = object->queryInterface(world::IID_IPlayerControlObject);\n    if (pco == 0 && object->getParent() == 0)\n    {\n        char scratch[0x150];\n        void* sink = scratch;\n        (void)sink;\n    }\n",
+      "old": "void enableObject(world::IObject* object, bool  )\n{\n    if (object->getFlags() & 0x20u)\n        std::abort();\n    void* const pco = object->queryInterface(world::IID_IPlayerControlObject);\n"
     }
   ],
   "version": 1

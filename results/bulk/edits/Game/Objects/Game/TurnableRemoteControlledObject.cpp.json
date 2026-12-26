@@ -11,6 +11,10 @@
     {
       "new": "    m_refCount = left;\n    if (left == 0)\n",
       "old": "    const bool last = (m_refCount == 1);\n    m_refCount = left;\n    if (last)\n"
+    },
+    {
+      "new": "    int left = m_refCount;\n    --left;\n    m_refCount = left;\n",
+      "old": "    const int left = m_refCount - 1;\n    m_refCount = left;\n"
     }
   ],
   "version": 1

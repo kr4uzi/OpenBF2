@@ -1,5 +1,5 @@
 /* RECON: partial 33:1678 */ #line 1 "Game/Objects/Game/TriggerManager.cpp"
- 
+#include <iostream>
 #include "TriggerManager.h"
 #include "../ObjectLayoutAccess.h"
 #include "../../../Core/EventManager.h"

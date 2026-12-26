@@ -11,6 +11,10 @@
     {
       "new": "    PacketFilterLock lock(m_processMutex);\n\n    AgentData* const d = m_agents[type];                 \n    if (d)\n        d->bufferPacket(data, size, name);\n}\n",
       "old": "    m_processMutex.lock();\n\n    AgentData* const d = m_agents[type];                 \n    if (d)\n        d->bufferPacket(data, size, name);\n\n    m_processMutex.unlock();\n}\n"
+    },
+    {
+      "new": "    if (size <= 6)\n        return false;\n    return std::memcmp(data, header, 7) == 0;\n",
+      "old": "    return size > 6 && std::memcmp(data, header, 7) == 0;\n"
     }
   ],
   "version": 1

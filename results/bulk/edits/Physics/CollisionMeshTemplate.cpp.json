@@ -179,6 +179,14 @@
     {
       "new": "        const CollisionGeom& g = m_lods[geom];\n        for (unsigned int lod = 0; lod < g.lods.size(); ++lod)\n        {\n            if (!isLodValid(static_cast<int>(geom), static_cast<int>(lod)))\n                continue;\n            const LocalBoundingBox& bb = getValidLod(static_cast<int>(geom), static_cast<int>(lod))->boundingBox;\n            if (!first)\n            {\n                const Vec3& bmin = bb.m_min;\n                const Vec3& bmax = bb.m_max;\n                outMin.x = (outMin.x > bmin.x) ? bmin.x : outMin.x;\n                outMin.y = (outMin.y > bmin.y) ? bmin.y : outMin.y;\n                outMin.z = (outMin.z > bmin.z) ? bmin.z : outMin.z;\n                outMax.x = (outMax.x > bmax.x) ? outMax.x : bmax.x;\n                outMax.y = (outMax.y > bmax.y) ? outMax.y : bmax.y;\n                outMax.z = (outMax.z > bmax.z) ? outMax.z : bmax.z;\n            }\n            else\n            {\n                outMin = bb.m_min;\n                outMax = bb.m_max;\n                first = false;\n            }\n        }\n",
       "old": "        for (unsigned int lod = 0; lod < m_lods[geom].lods.size(); ++lod)\n        {\n            if (!isLodValid(static_cast<int>(geom), static_cast<int>(lod)))\n                continue;\n            const LocalBoundingBox& bb = getValidLod(static_cast<int>(geom), static_cast<int>(lod))->boundingBox;\n            if (first)\n            {\n                outMin = bb.m_min;\n                outMax = bb.m_max;\n                first = false;\n            }\n            else\n            {\n                if (outMin.x > bb.m_min.x) outMin.x = bb.m_min.x;\n                if (outMin.y > bb.m_min.y) outMin.y = bb.m_min.y;\n                if (outMin.z > bb.m_min.z) outMin.z = bb.m_min.z;\n#if DEDICATED && !defined(_MSC_VER)\n                 \n                if (!(outMax.x > bb.m_max.x)) outMax.x = bb.m_max.x;\n                if (!(outMax.y > bb.m_max.y)) outMax.y = bb.m_max.y;\n                if (!(outMax.z > bb.m_max.z)) outMax.z = bb.m_max.z;\n#else\n                if (outMax.x <= bb.m_max.x) outMax.x = bb.m_max.x;\n                if (outMax.y <= bb.m_max.y) outMax.y = bb.m_max.y;\n                if (outMax.z <= bb.m_max.z) outMax.z = bb.m_max.z;\n#endif\n            }\n        }\n"
+    },
+    {
+      "new": "    if (static_cast<unsigned int>(geom) >= m_lods.size())\n        return false;\n    if (m_lods[geom].lods.empty())\n        return false;\n    return true;\n",
+      "old": "    return static_cast<unsigned int>(geom) < m_lods.size() && !m_lods[geom].lods.empty();\n"
+    },
+    {
+      "new": "    if (static_cast<unsigned int>(slot) >= g.lods.size())\n        return false;\n    if (g.lods[slot] == 0)\n        return false;\n    return true;\n",
+      "old": "    return static_cast<unsigned int>(slot) < g.lods.size() && g.lods[slot] != 0;\n"
     }
   ],
   "version": 1

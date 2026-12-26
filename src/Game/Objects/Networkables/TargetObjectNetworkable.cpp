@@ -76,8 +76,10 @@ int TargetObjectNetworkable::getRef()
 }
 
 int TargetObjectNetworkable::release()
-/* RECON: different 33:27591 */ {
-    int left = --m_refCount;
+{
+    int left = m_refCount;
+    --left;
+    m_refCount = left;
     if (left == 0 && this != 0)
         delete this;
     return left;

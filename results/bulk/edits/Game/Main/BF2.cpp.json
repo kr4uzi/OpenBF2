@@ -1,0 +1,9 @@
+{
+  "edits": [
+    {
+      "new": "BF2::BF2()\n{\n}\n",
+      "old": "BF2::BF2()\n    : m_engine(0)\n{\n}\n"
+    }
+  ],
+  "version": 1
+}

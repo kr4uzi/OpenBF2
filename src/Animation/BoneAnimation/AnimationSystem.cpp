@@ -275,19 +275,18 @@ const std::string& AnimationSystemTemplateManager::getPath(const IAnimationSyste
 
 const std::string& AnimationSystemTemplateManager::getActiveSystem() const
 /* RECON: different 33:60736 */ {
-    static const std::string s_noActiveSystem;
-
-    if (!m_active)
-        return s_noActiveSystem;
-
-    for (std::map<std::string, AnimationSystemTemplate*, hfe::NoCaseStringCompare>::const_iterator
-             it = m_templates.begin(); it != m_templates.end(); ++it)
+    if (m_active)
     {
-         
-        if (it->second == m_active)
-            return it->first;
+        std::map<std::string, AnimationSystemTemplate*, hfe::NoCaseStringCompare>::const_iterator it;
+        for (it = m_templates.begin(); it != m_templates.end(); ++it)
+        {
+            if (it->second == m_active)
+                return it->first;
+        }
     }
-    return s_noActiveSystem;
+
+    static const std::string emptyString;
+    return emptyString;
 }
 
 
@@ -329,6 +328,10 @@ void AnimationSystemTemplate::save(const std::string& path)
     file.open(path, static_cast<hfe::io::IFileSystem::FileMode>(0),
               hfe::io::IFileSystem::FILEACCESS_2, 0);
     hfe::io::IStream* stream = file.getStream();
+
+    if (false)
+        hfe::Debug(hfe::DEBUGTYPE_6, "Animation/BoneAnimation/AnimationSystem.cpp", __LINE__)
+            << "Failed to save AnimationSystemTemplate.";
 
     if (m_cameraSpring)
         m_cameraSpring->makeScript(stream);
@@ -426,10 +429,9 @@ void AnimationSystemTemplate::addRef()
 }
 
 int AnimationSystemTemplate::release()
-/* RECON: different 33:43776 */ {
-    const bool wasLast = (m_refCount == 1);
+{
     const int remaining = --m_refCount;
-    if (wasLast)
+    if (remaining == 0)
         delete this;                           
     return remaining;
 }
@@ -764,46 +766,38 @@ void AnimationSystem::syncMovementAnimations(const IAnimationSystem* other)
     const AnimationSystem* const source = static_cast<const AnimationSystem*>(other);
     float time = -1.0f;
     std::list<BundlePlayer*>::iterator mine = m_players.begin();
-    std::list<BundlePlayer*>::const_iterator theirs = source->m_players.begin();
-    for (;;)
+    for (std::list<BundlePlayer*>::const_iterator theirs = source->m_players.begin();
+         theirs != source->m_players.end(); ++theirs)
     {
-        while (theirs != source->m_players.end() && !(*theirs)->m_isMovement)
-            ++theirs;
-        if (theirs == source->m_players.end())
-            break;
-
-        time = (*theirs)->m_time;
-        for (; mine != m_players.end(); ++mine)
+        if ((*theirs)->m_isMovement)
         {
-            if ((*mine)->m_isMovement)
+            time = (*theirs)->m_time;
+            for (; mine != m_players.end(); ++mine)
             {
-                (*mine)->m_time = time;
-                ++mine;
-                break;
+                if ((*mine)->m_isMovement)
+                {
+                    (*mine)->m_time = time;
+                    ++mine;
+                    break;
+                }
             }
         }
-        ++theirs;
     }
 
     if (time < 0.0f)
         return;
 
-    for (;;)
+    for (; mine != m_players.end(); ++mine)
     {
-        while (mine != m_players.end() && !(*mine)->m_isMovement)
-            ++mine;
-        if (mine == m_players.end())
-            break;
-
-        (*mine)->m_time = time;
-        ++mine;
+        if ((*mine)->m_isMovement)
+            (*mine)->m_time = time;
     }
 }
 
  
  
 void AnimationSystem::getPlayingAnimationLength(float& length, float& time, bool movementOnly)
-/* RECON: different 33:16930 */ {
+{
     length = -1.0f;
     time   = -1.0f;
 
@@ -832,8 +826,9 @@ void AnimationSystem::getPlayingAnimationLength(float& length, float& time, bool
     {
          
          
+        const Bundle* const bundle = playing->m_bundle;
         const float scale = fabsf(speed);
-        length = playing->m_bundle->length * scale;
+        length = bundle->length * scale;
         time   = length - scale * playing->m_time;
     }
 }
@@ -1072,19 +1067,19 @@ void AnimationSystem::copyStateToSystem(IAnimationSystem* other, bool copyPose)
 
  
 
-void AnimationSystem::setTriggerMessage(unsigned int mask)     /* RECON: different 33:61481 */ { m_triggerMessages = m_triggerMessages | mask; }
+void AnimationSystem::setTriggerMessage(unsigned int mask)     /* RECON: different 33:61481 */ { const unsigned int messages = m_triggerMessages; m_triggerMessages = messages | mask; }
 
 
  
  
 
-void AnimationSystem::setTriggerOnceMessage(unsigned int mask) /* RECON: different 33:40273 */ { m_triggerOnceMessages = mask | m_triggerOnceMessages; }
+void AnimationSystem::setTriggerOnceMessage(unsigned int mask) /* RECON: different 33:40273 */ { const unsigned int messages = m_triggerOnceMessages; m_triggerOnceMessages = messages | mask; }
 
 
  
  
 
-void AnimationSystem::clearTriggerMessage(unsigned int mask)   /* RECON: different 33:18638 */ { m_triggerMessages &= ~mask; }
+void AnimationSystem::clearTriggerMessage(unsigned int mask)   /* RECON: different 33:18638 */ { const unsigned int messages = m_triggerMessages; m_triggerMessages = messages & ~mask; }
 
  
 void  AnimationSystem::setForceTime(float t) { m_forceTime = t; m_forceTimeSet = true; }

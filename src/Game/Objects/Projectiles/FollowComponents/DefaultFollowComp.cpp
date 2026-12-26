@@ -1,6 +1,6 @@
 /* RECON: partial 33:2579 */ #line 1 "Game/Objects/Projectiles/FollowComponents/DefaultFollowComp.cpp"
  
-
+#include <iostream>
 #include "DefaultFollowComp.h"
 
 #include <cfloat>

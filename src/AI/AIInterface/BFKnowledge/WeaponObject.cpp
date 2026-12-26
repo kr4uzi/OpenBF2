@@ -1,5 +1,5 @@
 /* RECON: partial 33:4395 */ #line 1 "AI/AIInterface/BFKnowledge/WeaponObject.cpp"
-
+#include <iostream>
 #include "WeaponObject.h"
 #include "AdapterEventArithmetic.h"
 

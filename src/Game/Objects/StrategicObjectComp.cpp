@@ -31,8 +31,8 @@ int StrategicObjectComp::release()
 void* StrategicObjectComp::queryInterface(unsigned int iid) const
 /* RECON: different 33:55247 */ {
     if (iid == IID_IBase || iid == IID_IObjectComponent)
-        return const_cast<StrategicObjectComp*>(this);
-    return iid == IID_IStrategicObjectComp ? const_cast<StrategicObjectComp*>(this) : 0;
+        return (void*)this;
+    return iid == IID_IStrategicObjectComp ? (void*)this : 0;
 }
 unsigned int StrategicObjectComp::getInterfaceID() const { return IID_IStrategicObjectComp; }
 void StrategicObjectComp::init(IObject* object)
@@ -59,8 +59,8 @@ bool StrategicObjectComp::has3dMapIcon() const { return m_template->has3dMapIcon
 int StrategicObjectComp::get3dMapIcon() const { return m_template->get3dMapIcon(); }
 bool StrategicObjectComp::isOnePiece() const { return m_template->getIsOnePiece(); }
 bool StrategicObjectComp::isPartOfDestroyedHolder() const
-/* RECON: different 33:18414 */ {
-    char scratch[0x148];
+{
+    char scratch[0x138];
     return m_holder && m_holder->getNrDestroyedObjects() > 0;
 }
 const Vec3& StrategicObjectComp::getHolderPosition() const

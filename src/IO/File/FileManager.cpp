@@ -282,13 +282,11 @@ std::vector<IArchive*>* FileManager::findArchives(const std::string& dir)
         if (compareIgnoreCase(name, it->first, it->first.size()) == 0)
         {
             found = &it->second;
-            break;
+            if (found && found->empty())
+                return 0;
+            return found;
         }
     }
-
-     
-    if (found && found->empty())
-        return 0;
 
     return found;
 }
@@ -462,8 +460,8 @@ bool FileManager::addPathOverload(const std::string& from, const std::string& to
 
      
      
-    if (f.compare("/") == 0)
-        f.assign(kRootOverloadReplacement);
+    if (f == "/")
+        f = kRootOverloadReplacement;
 
     m_pathOverloads.insert(std::pair<const std::string, std::string>(f, getFixPath(to, '/')));
     return true;
@@ -771,7 +769,7 @@ void FileManager::addArchiveHandler(IArchiveHandler* h)
 void FileManager::updateArchiveExts()
 /* RECON: different 33:66546 */ {
     std::vector<IArchiveHandler*>::const_iterator h;
-    m_archiveExtensions.assign(m_archiveExtensions.data(), 0);
+    m_archiveExtensions.erase();
 
     for (h = m_archiveHandlers.begin(); h != m_archiveHandlers.end(); ++h)
         m_archiveExtensions.append((*h)->getExtensions() + " ");

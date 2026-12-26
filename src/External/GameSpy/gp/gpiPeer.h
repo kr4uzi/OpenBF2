@@ -90,9 +90,9 @@ typedef struct GPIPeer_s
 	int nackCount;
 	GPIBuffer inputBuffer;
 	GPIBuffer outputBuffer;
+	struct GPIPeer_s * pnext;
 	DArray messages;
 	GPIPeerOpQueue peerOpQueue;
-	struct GPIPeer_s * pnext;
 } GPIPeer;
 
 //FUNCTIONS

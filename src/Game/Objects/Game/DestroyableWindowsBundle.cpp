@@ -1,6 +1,6 @@
 /* RECON: partial 33:1253 */ #line 1 "Game/Objects/Game/DestroyableWindowsBundle.cpp"
  
- 
+#include <iostream>
 #include "DestroyableWindowsBundle.h"
 #include "WindowEffectArithmetic.h"
 #include "../../../Core/ConsoleVectorCopy.h"
@@ -123,9 +123,10 @@ int DestroyableWindowsBundle::release()
 void* DestroyableWindowsBundle::queryInterface(unsigned int iid) const
 /* RECON: different 33:27332 */ {
     DestroyableWindowsBundle* self = const_cast<DestroyableWindowsBundle*>(this);
-    if (iid == IID_IBase || iid == IID_IObject) return static_cast<IObject*>(self);
-    if (iid == io::IID_IConsoleSaveable) return static_cast<io::IConsoleSaveable*>(self);
-    return 0;
+    void* result = static_cast<IObject*>(self);
+    if (iid == IID_IBase || iid == IID_IObject) return result;
+    result = iid == io::IID_IConsoleSaveable ? static_cast<io::IConsoleSaveable*>(self) : 0;
+    return result;
 }
 void DestroyableWindowsBundle::init()
 {
@@ -183,7 +184,7 @@ void DestroyableWindowsBundle::updateStates(unsigned int states)
 }
 void DestroyableWindowsBundle::initNetworkableComp()
 /* RECON: different 33:63657 */ {
-    if (m_template && m_template->getNetworkableInfo().compare("") != 0)
+    if (m_template && m_template->getNetworkableInfo().compare("") == 0)
         setNetworkableComp(this, CID_DestroyableWindowsBundleNetworkable);
 }
 unsigned int DestroyableWindowsBundle::getNumStates() const

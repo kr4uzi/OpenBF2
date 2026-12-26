@@ -1,7 +1,7 @@
 /* RECON: partial 33:2032 */ #line 1 "Game/Objects/GameLogicComp/ArmorGLCompTemplate.cpp"
  
  
-
+#include <iostream>
 #include "ArmorGLCompTemplate.h"
 
 #include "../../../Core/Ids.h"
@@ -146,9 +146,9 @@ static inline std::ostream& writeVec3(std::ostream& s, const Vec3& v)
     s << v.y << '/';
     return s << v.z;
 }
-
+static int stub_7(int*) /* RECON: stub 33:64919 */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; a[3] = 0; a[4] = 0; a[5] = 0; stub_7(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_7(a); } return x+y+z; }
 bool ArmorGLCompTemplate::makeScript(io::IStream* stream)
-/* RECON: different 33:13899 */ {
+{
     std::ostringstream out;
     if (m_maxHitPoints != 10.0f) out << "ObjectTemplate.armor.maxHitPoints " << m_maxHitPoints << std::endl;
     if (m_hitPoints != 10.0f) out << "ObjectTemplate.armor.hitPoints " << m_hitPoints << std::endl;
@@ -352,9 +352,10 @@ int ArmorGLCompTemplate::release()
 }
 void* ArmorGLCompTemplate::queryInterface(unsigned int iid) const
 /* RECON: different 33:21818 */ {
+    void* result = const_cast<ArmorGLCompTemplate*>(this);
     if (iid == IID_IBase || iid == IID_IObjectTemplateComponent || iid == IID_IArmorGLCompTemplate)
-        return const_cast<ArmorGLCompTemplate*>(this);
-    void* result = 0;
+        return result;
+    result = 0;
     if (iid == io::IID_IConsoleSaveable)
         result = static_cast<io::IConsoleSaveable*>(const_cast<ArmorGLCompTemplate*>(this));
     return result;

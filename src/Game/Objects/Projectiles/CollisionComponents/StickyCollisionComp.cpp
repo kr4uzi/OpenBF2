@@ -1,6 +1,6 @@
 /* RECON: partial 33:2522 */ #line 1 "Game/Objects/Projectiles/CollisionComponents/StickyCollisionComp.cpp"
  
-
+#include <iostream>
 #include "StickyCollisionComp.h"
 #include "../../../../Platform/X87Compat.h"
 

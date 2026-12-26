@@ -22,6 +22,11 @@ public:
 
     WeakPtr() : m_ctrl(0) /* RECON: unverified */ {}
 
+    explicit WeakPtr(Ctrl* ctrl) : m_ctrl(ctrl)
+    /* RECON: unverified */ {
+        ++m_ctrl->refCount;
+    }
+
     WeakPtr(const WeakPtr& other) : m_ctrl(other.m_ctrl)
     /* RECON: unverified */ {
         if (m_ctrl)

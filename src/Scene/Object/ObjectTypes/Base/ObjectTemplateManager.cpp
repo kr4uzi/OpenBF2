@@ -3,7 +3,7 @@
  
  
 
- 
+#include <iostream>
 #include "ObjectTemplateManager.h"
 #include <cstdio>     
 #include "../../../../Core/Ids.h"

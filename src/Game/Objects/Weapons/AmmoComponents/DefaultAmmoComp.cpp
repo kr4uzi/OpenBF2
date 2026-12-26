@@ -1,7 +1,7 @@
 /* RECON: partial 33:2294 */ #line 1 "Game/Objects/Weapons/AmmoComponents/DefaultAmmoComp.cpp"
  
  
-
+#include <iostream>
 #include "DefaultAmmoComp.h"
 
 #include <sstream>
@@ -36,11 +36,11 @@ int  DefaultAmmoComp::getRef() { return m_refCount; }
  
  
 int DefaultAmmoComp::release()
-/* RECON: different 33:46715 */ {
-    const int remaining = m_refCount - 1;
-    const bool last = (m_refCount == 1);
+{
+    int remaining = m_refCount;
+    --remaining;
     m_refCount = remaining;
-    if (last && this)
+    if (remaining == 0 && this)
         delete this;
     return remaining;
 }
@@ -49,14 +49,15 @@ int DefaultAmmoComp::release()
  
  
 void* DefaultAmmoComp::queryInterface(unsigned int iid) const
-/* RECON: different 33:58129 */ {
-    DefaultAmmoComp* const self = const_cast<DefaultAmmoComp*>(this);
-
-    if (iid == IID_IBase || iid == IID_IObjectComponent)
-        return static_cast<IObjectComponent*>(self);
-    if (iid == IID_IWeaponComp || iid == IID_IWeaponAmmoComp)
-        return static_cast<IWeaponAmmoComp*>(self);
-    return 0;
+{
+    if (iid == IID_IBase)
+        return const_cast<IObjectComponent*>(static_cast<const IObjectComponent*>(this));
+    if (iid == IID_IObjectComponent)
+        return const_cast<IObjectComponent*>(static_cast<const IObjectComponent*>(this));
+    if (iid == IID_IWeaponComp)
+        return const_cast<IWeaponComp*>(static_cast<const IWeaponComp*>(this));
+    const IWeaponAmmoComp* const ammo = static_cast<const IWeaponAmmoComp*>(this);
+    return (iid == IID_IWeaponAmmoComp) ? const_cast<IWeaponAmmoComp*>(ammo) : 0;
 }
 
  

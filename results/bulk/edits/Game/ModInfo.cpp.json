@@ -47,6 +47,18 @@
     {
       "new": "                    mapType.description = typeNode->value;\n",
       "old": "                    mapType.description.assign(typeNode->value);\n"
+    },
+    {
+      "new": "#include <iostream>\n#include \"ModInfo.h\"\n",
+      "old": "\n#include \"ModInfo.h\"\n"
+    },
+    {
+      "new": "std::vector<IModInfo::Mod>* ModInfo::getModList()\n{\n    char buffer[328];\n    if (m_initialised)\n",
+      "old": "std::vector<IModInfo::Mod>* ModInfo::getModList()\n{\n    if (m_initialised)\n"
+    },
+    {
+      "new": "    char buffer[312];\n    if (m_initialised)\n",
+      "old": "    char buffer[328];\n    if (m_initialised)\n"
     }
   ],
   "version": 1

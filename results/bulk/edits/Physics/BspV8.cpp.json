@@ -19,6 +19,18 @@
     {
       "new": "        const float h = (&hit.x)[axis];\n        const float split = node.split;\n        const double epsilon = 0.0001;\n",
       "old": "        const __typeof__(((&hit.x)[axis])) h = ((&hit.x)[axis]);\n        const __typeof__((node.split),epsilon=(0.0001)) split = (node.split),epsilon=(0.0001);\n"
+    },
+    {
+      "new": "#include <iostream>\n#include \"Bsp.h\"\n",
+      "old": "\n#include \"Bsp.h\"\n"
+    },
+    {
+      "new": "class Vars\n{\npublic:\n    static int getInt(const char* name, int defaultValue);\n};\n\nnamespace world {\n",
+      "old": "namespace world {\n"
+    },
+    {
+      "new": "inline void readBytes(io::IStream* s, void* dst, unsigned int n) { s->read(dst, n); }\nint g_displayStats = Vars::getInt(\"phy-bsp-stats\", 0);\n",
+      "old": "inline void readBytes(io::IStream* s, void* dst, unsigned int n) { s->read(dst, n); }\n"
     }
   ],
   "version": 1

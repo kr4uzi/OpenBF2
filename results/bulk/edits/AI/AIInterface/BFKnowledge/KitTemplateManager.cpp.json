@@ -1,0 +1,13 @@
+{
+  "edits": [
+    {
+      "new": "    if (m_active == m_byName.end())\n        return std::string(\"\");\n    return m_active->first;\n",
+      "old": "    if (m_active == m_byName.end())\n        return std::string();\n    return m_active->first;\n"
+    },
+    {
+      "new": "#include <iostream>\n#include \"KitTemplateManager.h\"\n",
+      "old": "\n#include \"KitTemplateManager.h\"\n"
+    }
+  ],
+  "version": 1
+}

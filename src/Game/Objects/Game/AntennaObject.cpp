@@ -138,8 +138,9 @@ AntennaObject::~AntennaObject()
 void AntennaObject::addRef()  { ++m_refCount; }
 int  AntennaObject::getRef()  { return m_refCount; }
 int  AntennaObject::release()
-/* RECON: different 33:21532 */ {
-    const int left = m_refCount - 1;
+{
+    int left = m_refCount;
+    --left;
     m_refCount = left;
     if (left == 0)
         delete this;
@@ -149,7 +150,7 @@ int  AntennaObject::release()
 void* AntennaObject::queryInterface(unsigned int iid) const
 /* RECON: different 33:32126 */ {
     if (iid == IID_IBase || iid == IID_IObject)
-        return const_cast<void*>(static_cast<const void*>(this));
+        return const_cast<AntennaObject*>(this);
     if (iid == io::IID_IConsoleSaveable)
         return static_cast<io::IConsoleSaveable*>(const_cast<AntennaObject*>(this));    
     return 0;

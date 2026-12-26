@@ -31,6 +31,14 @@
     {
       "new": "    const Mat4& transformation = m_object->getTransformation();\n    const Mat4& cameraBase = m_template->m_cameraBaseTransformation;\n    out.mult(cameraBase, transformation);\n",
       "old": "    out.mult(m_template->m_cameraBaseTransformation, m_object->getTransformation());\n"
+    },
+    {
+      "new": "#include <iostream>\n#include \"AIObjectControlInfo.h\"\n",
+      "old": "\n#include \"AIObjectControlInfo.h\"\n"
+    },
+    {
+      "new": "IAIObjectControlInfo::IAIObjectControlInfo(IAIObject* object)\n    : m_object(object)\n{\n}\n\nIAIObjectControlInfo::~IAIObjectControlInfo()\n{\n}\n\nAIObjectControlInfo::AIObjectControlInfo(IAIObject* object, AITemplateControlInfo* aiTemplate)\n",
+      "old": "AIObjectControlInfo::AIObjectControlInfo(IAIObject* object, AITemplateControlInfo* aiTemplate)\n"
     }
   ],
   "version": 1

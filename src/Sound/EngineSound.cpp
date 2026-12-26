@@ -389,3 +389,5 @@ void EngineSound::initTemplates(world::EngineTemplate* t)
 
 }  
 }  
+
+/* RECON: second source of this file record */ #include "Sound/EngineSoundTemplate.cpp"

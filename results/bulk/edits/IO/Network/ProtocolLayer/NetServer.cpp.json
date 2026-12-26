@@ -183,6 +183,50 @@
     {
       "new": "    c->m_delayScaleFactor = (2 * c->m_delayScaleFactor) | 1;\n    c->m_remotePacketCounter = local;\n    ++c->m_dword64;                                       \n",
       "old": "    c->m_delayScaleFactor = (2 * c->m_delayScaleFactor) | 1;\n    ++c->m_dword64;                                       \n    c->m_remotePacketCounter = local;\n"
+    },
+    {
+      "new": "    const std::string message(text, 0, 200);             \n    m_bitStreamOut->writeString(message);\n\n    if (false)\n    {\n        std::stringstream log;\n        log << \"sendDisconnect: \" << reason << \" \" << message;\n    }\n",
+      "old": "    const std::string message(text, 0, 200);             \n    m_bitStreamOut->writeString(message);\n"
+    },
+    {
+      "new": "static inline void makePeerAddress(ISocket::Address& peer, const sockaddr_in& nativeAddress)\n{\n    std::memset(&peer, 0, sizeof(peer));\n    std::memcpy(peer.sockaddr, &nativeAddress, 16);\n    peer.length = 16;\n}\n\nvoid NetServer::sendRawPacket(const char* address, unsigned short port, const char* data, int size)\n{\n",
+      "old": "void NetServer::sendRawPacket(const char* address, unsigned short port, const char* data, int size)\n{\n"
+    },
+    {
+      "new": "    ISocket::Address peer;\n    makePeerAddress(peer, nativeAddress);\n    m_listenSocket2->setPeerAddress(peer);\n",
+      "old": "    ISocket::Address peer;\n    std::memset(&peer, 0, sizeof(peer));\n    std::memcpy(peer.sockaddr, &nativeAddress, 16);\n    peer.length = 16;\n    m_listenSocket2->setPeerAddress(peer);\n"
+    },
+    {
+      "new": "    const int key = connectionId;\n    std::map<int, SWConnection*>::iterator it = m_connections.find(key);\n    if (it == m_connections.end())\n        return false;\n    if (!it->second)\n        return false;\n    return it->second->m_byte30;\n",
+      "old": "    const std::map<int, SWConnection*>::iterator it = m_connections.find(connectionId);\n    return it != m_connections.end() && it->second && it->second->m_byte30;\n"
+    },
+    {
+      "new": "int NetServer::update(int* outConnectionId)\n{\n    if (!m_bInit)\n        return 8;\n    _updateConnections(outConnectionId);\n    return _update(outConnectionId);\n}\n",
+      "old": "void NetServer::update(int* outConnectionId)\n{\n    if (!m_bInit)\n        return;\n    _updateConnections(outConnectionId);\n    _update(outConnectionId);\n}\n"
+    },
+    {
+      "new": "bool NetServer::getStatsGatheringEnabled(int connectionId)\n{\n    const int key = connectionId;\n    const std::map<int, SWConnection*>& connections = m_connections;\n    std::map<int, SWConnection*>::const_iterator it = connections.find(key);\n    if (it == connections.end())\n",
+      "old": "bool NetServer::getStatsGatheringEnabled(int connectionId)\n{\n    const int key = connectionId;\n    std::map<int, SWConnection*>::iterator it = m_connections.find(key);\n    if (it == m_connections.end())\n"
+    },
+    {
+      "new": "struct NetServerMutexLock\n{\n    Mutex& m_lockedMutex;\n    NetServerMutexLock(Mutex& m) : m_lockedMutex(m) { m_lockedMutex.lock(); }\n    ~NetServerMutexLock() { m_lockedMutex.unlock(); }\n};\n\nint NetServer::receive(int* connectionId, unsigned char* dest, unsigned int* length)\n{\n    NetServerMutexLock lock(m_mutex);\n\n    while (m_receiveCursor != m_connections.end())\n",
+      "old": "void NetServer::receive(int* connectionId, unsigned char* dest, unsigned int* length)\n{\n    m_mutex.lock();\n\n    while (m_receiveCursor != m_connections.end())\n"
+    },
+    {
+      "new": "        if (ev != 8)\n            return ev;\n\n        ++m_receiveCursor;\n    }\n\n    m_receiveCursor = m_connections.begin();\n    return 8;\n}\n",
+      "old": "        if (ev != 8)\n        {\n            m_mutex.unlock();\n             \n             \n            return;\n        }\n\n        ++m_receiveCursor;\n    }\n\n    m_receiveCursor = m_connections.begin();\n    m_mutex.unlock();\n}\n"
+    },
+    {
+      "new": "int NetServer::receive(int* connectionId, BitStream* stream)\n",
+      "old": "struct NetServerMutexLock\n{\n    Mutex& m_lockedMutex;\n    NetServerMutexLock(Mutex& m) : m_lockedMutex(m) { m_lockedMutex.lock(); }\n    ~NetServerMutexLock() { m_lockedMutex.unlock(); }\n};\n\nint NetServer::receive(int* connectionId, BitStream* stream)\n"
+    },
+    {
+      "new": "        char line[80];\n        std::stringstream log;\n        log << \"sendDisconnect: \" << reason << \" \" << message;\n        log.getline(line, sizeof(line));\n",
+      "old": "        std::stringstream log;\n        log << \"sendDisconnect: \" << reason << \" \" << message;\n"
+    },
+    {
+      "new": "unsigned int NetServer::_closeConnection(int connectionId, unsigned int reason, const std::string& text)\n{\n    SWConnection* const c = findConnection(connectionId);\n    if (!c)\n        return 9;\n\n    if (false)\n    {\n        char line[80];\n        std::stringstream log;\n        log << \"closeConnection: \" << connectionId << \" \" << reason << \" \" << text;\n        log.getline(line, sizeof(line));\n    }\n",
+      "old": "unsigned int NetServer::_closeConnection(int connectionId, unsigned int reason, const std::string& text)\n{\n    std::map<int, SWConnection*>::iterator it = m_connections.find(connectionId);\n    SWConnection* const c = (it == m_connections.end()) ? 0 : it->second;\n    if (!c)\n        return 9;\n"
     }
   ],
   "version": 1

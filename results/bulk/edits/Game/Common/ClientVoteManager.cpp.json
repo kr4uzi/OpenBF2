@@ -31,6 +31,18 @@
     {
       "new": "#include <iostream>\n#include \"ClientVoteManager.h\"\n",
       "old": "\n#include \"ClientVoteManager.h\"\n"
+    },
+    {
+      "new": "// Helper taking a player list entry and returning the player to query.\nworld::IPlayer* getPlayer(world::IPlayer* player);\n\nint ClientVoteManager::getNumNoVotesCasted()\n{\n    int count = 0;\n    if (!world::playerManager) return count;\n    const std::list<world::IPlayer*>& players = world::playerManager->getPlayers();\n    std::list<world::IPlayer*>::const_iterator it;\n    for (it = players.begin(); it != players.end(); ++it) {\n        if (static_cast<int>(getPlayer(*it)->getVotingStatus()) == 3) ++count;\n    }\n    return count;\n}\n",
+      "old": "int ClientVoteManager::getNumNoVotesCasted()\n{\n    int count = 0;\n    if (!world::playerManager) return count;\n    const __typeof__(world::playerManager->getPlayers()) &players = world::playerManager->getPlayers();\n    for (__typeof__(players.begin()) it = players.begin(); it != players.end(); ++it) {\n        if (static_cast<int>((*it)->getVotingStatus()) == 3) ++count;\n    }\n    return count;\n}\n"
+    },
+    {
+      "new": "bool ClientVoteManager::participatesInVoting()\n{\n    if (!world::playerManager)\n        return false;\n    return world::playerManager->getLocalHumanPlayer()->getParticipateInVoting();\n}\n",
+      "old": "bool ClientVoteManager::participatesInVoting()\n{\n    return world::playerManager\n        && world::playerManager->getLocalHumanPlayer()->getParticipateInVoting();\n}\n"
+    },
+    {
+      "new": "    std::list<world::IPlayer*>::const_iterator it = players.begin();\n    while (it != players.end()) {\n        count = (static_cast<int>(getPlayer(*it)->getVotingStatus()) == 3) ? count + 1 : count;\n        ++it;\n    }\n",
+      "old": "    std::list<world::IPlayer*>::const_iterator it;\n    for (it = players.begin(); it != players.end(); ++it) {\n        if (static_cast<int>(getPlayer(*it)->getVotingStatus()) == 3) ++count;\n    }\n"
     }
   ],
   "version": 1

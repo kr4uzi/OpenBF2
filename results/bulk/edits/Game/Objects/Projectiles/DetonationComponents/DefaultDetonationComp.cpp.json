@@ -55,6 +55,18 @@
     {
       "new": "    int remaining = m_refCount;\n    --remaining;\n    m_refCount = remaining;\n    if (remaining == 0)\n",
       "old": "    int remaining = m_refCount - 1;\n    m_refCount = remaining;\n    if (remaining == 0)\n"
+    },
+    {
+      "new": "#include <iostream>\n#line 1\n#if defined(_MSC_VER) && !defined(_M_IX86)\n",
+      "old": "#if defined(_MSC_VER) && !defined(_M_IX86)\n"
+    },
+    {
+      "new": "{ return m_template->m_showMineIndicationIcon; }\n",
+      "old": "{ return m_template->getShowMineIndicationIcon(); }\n"
+    },
+    {
+      "new": "{ return m_template->m_detectionRadius; }\n",
+      "old": "{ return m_template->getDetectionRadius(); }\n"
     }
   ],
   "version": 1

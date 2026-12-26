@@ -56,15 +56,10 @@ BF2Log::BF2Log()
     , m_doNotDisplayErrorWindow(false)       
     , m_exitInsteadOfErrorWindow(true)       
     , m_debugOutputOnlyToFile(false)         
-    , m_logFileName( )
+    , m_logFileName("")
     , m_logFile(0)                           
     , m_pureLogFile(0)                       
-/* RECON: different 33:34304 33:43256 */ {
-     
-     
-
-    m_debugOutputOnlyToFile    = false;
-
+/* RECON: different 33:43256 */ {
      
      
     memory::register_err_callback(&memoryDebugCallback);
@@ -110,7 +105,12 @@ bool BF2Log::initLogFiles(const std::string&  )
  
  
 bool BF2Log::getDebugCallbackDisabled() const    { return m_debugCallbackDisabled; }
-void BF2Log::setDebugCallbackDisabled(bool v)    /* RECON: different 33:35304 */ { m_debugCallbackDisabled = v; }
+void BF2Log::setDebugCallbackDisabled(bool v)
+{
+    char buffer[312];
+    (void)buffer;
+    m_debugCallbackDisabled = v;
+}
 void BF2Log::setDoNotDisplayErrorWindow(bool v)  { m_doNotDisplayErrorWindow = v; }
 bool BF2Log::getDoNotDisplayErrorWindow() const  { return m_doNotDisplayErrorWindow; }
 void BF2Log::setExitInsteadOfErrorWindow(bool)   { m_exitInsteadOfErrorWindow = false; }

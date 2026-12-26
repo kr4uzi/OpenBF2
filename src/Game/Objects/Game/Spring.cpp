@@ -1,6 +1,6 @@
 /* RECON: partial 33:2767 */ #line 1 "Game/Objects/Game/Spring.cpp"
  
-
+#include <iostream>
 #include "Spring.h"
 
 #include <string>
@@ -28,16 +28,14 @@ namespace {
 
 bool isEffectBundle(const IObjectTemplate* objectTemplate)
 /* RECON: different 33:46235 */ {
-    if (!objectTemplate)
-        return false;
-#if defined(_WIN32)
-     
-    return objectTemplate->getClassID() == CID_EffectBundleTemplate
-        || objectTemplate->getClassID() == CID_WheelEffectBundleTemplate;
-#else
-    const unsigned int cid = objectTemplate->getClassID();
-    return cid == CID_EffectBundleTemplate || cid == CID_WheelEffectBundleTemplate;
-#endif
+    int result = 0;
+    if (objectTemplate)
+    {
+        if (objectTemplate->getClassID() == CID_EffectBundleTemplate
+            || objectTemplate->getClassID() == CID_WheelEffectBundleTemplate)
+            result = true;
+    }
+    return result;
 }
 
  
@@ -106,7 +104,7 @@ IObject* Spring::getEngine() const
  
 void Spring::initNetworkableComp()
 /* RECON: different 33:55890 */ {
-    if (m_template && m_template->getNetworkableInfo().compare("") != 0)
+    if (m_template && m_template->getNetworkableInfo().compare("") == 0)
         setNetworkableComp(this, CID_SpringNetworkable);                              
 }
 

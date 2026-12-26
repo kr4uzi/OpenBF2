@@ -143,6 +143,14 @@
     {
       "new": "struct ILightSourceGeometry\n{\n    virtual void slot00() = 0; virtual void slot01() = 0; virtual void slot02() = 0;\n    virtual void slot03() = 0; virtual void slot04() = 0; virtual void slot05() = 0;\n    virtual void slot06() = 0; virtual void slot07() = 0; virtual void slot08() = 0;\n    virtual void slot09() = 0; virtual void slot10() = 0; virtual void slot11() = 0;\n    virtual void slot12() = 0; virtual void slot13() = 0; virtual void slot14() = 0;\n    virtual void slot15() = 0; virtual void slot16() = 0; virtual void slot17() = 0;\n    virtual void slot18() = 0; virtual void slot19() = 0; virtual void slot20() = 0;\n    virtual void slot21() = 0; virtual void slot22() = 0; virtual void slot23() = 0;\n    virtual void slot24() = 0; virtual void slot25() = 0; virtual void slot26() = 0;\n    virtual void slot27() = 0; virtual void slot28() = 0; virtual void slot29() = 0;\n    virtual void slot30() = 0; virtual void slot31() = 0; virtual void slot32() = 0;\n    virtual void slot33() = 0; virtual void slot34() = 0; virtual void slot35() = 0;\n    virtual void slot36() = 0; virtual void slot37() = 0; virtual void slot38() = 0;\n    virtual void slot39() = 0; virtual void slot40() = 0; virtual void slot41() = 0;\n    virtual void slot42() = 0; virtual void slot43() = 0; virtual void slot44() = 0;\n    virtual void slot45() = 0; virtual void slot46() = 0; virtual void slot47() = 0;\n    virtual void slot48() = 0; virtual void slot49() = 0; virtual void slot50() = 0;\n    virtual void slot51() = 0; virtual void slot52() = 0; virtual void slot53() = 0;\n    virtual void slot54() = 0; virtual void slot55() = 0; virtual void slot56() = 0;\n    virtual void setLightSourceMask(int mask) = 0;\n};\n\nvoid Object::setLightSourceMask(int mask)\n{\n    if (m_geometry)\n        static_cast<ILightSourceGeometry*>(m_geometry)->setLightSourceMask(mask);\n}\n",
       "old": "void Object::setLightSourceMask(int mask)\n{\n    if (!m_geometry)\n        return;\n#if defined(_MSC_VER)\n    const unsigned int slot = 0xE0;\n    typedef void (BF2_OBJECT_VCALL *SetLightSourceMaskFn)(void*, int);\n    objectRawSlot<SetLightSourceMaskFn>(m_geometry, slot)(m_geometry, mask);\n#else\n    world::geometry_part::setLightSourceMask(m_geometry, mask);                   \n#endif\n}\n"
+    },
+    {
+      "new": "void Object::setLightSourceMask(int mask)\n{\n    ILightSourceGeometry* geometry = static_cast<ILightSourceGeometry*>(m_geometry);\n    if (geometry)\n        geometry->setLightSourceMask(mask);\n}\n",
+      "old": "void Object::setLightSourceMask(int mask)\n{\n    if (m_geometry)\n        static_cast<ILightSourceGeometry*>(m_geometry)->setLightSourceMask(mask);\n}\n"
+    },
+    {
+      "new": "#include <iostream>\n#line 1\n#if defined(_MSC_VER) && !defined(_M_IX86)\n",
+      "old": "#if defined(_MSC_VER) && !defined(_M_IX86)\n"
     }
   ],
   "version": 1

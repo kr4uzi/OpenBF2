@@ -111,6 +111,22 @@
     {
       "new": "    bool pressed = false;\n    if (isInputMapped(input, index))\n        pressed = input.inputs[index] > 0.5f;\n    return pressed;\n}\n",
       "old": "    return isInputMapped(input, index) && input.inputs[index] > 0.5f;\n}\n"
+    },
+    {
+      "new": "#include <iostream>\n#include \"Console.h\"\n",
+      "old": "\n#include \"Console.h\"\n"
+    },
+    {
+      "new": "    std::map<std::string, std::string, NoCaseStringCompare>::iterator it;\n    for (int i = m_depth; i >= 0; --i)\n    {\n        it = m_levels[i].m_constants.find(name);\n        if (it != m_levels[i].m_constants.end())\n",
+      "old": "    for (int i = m_depth; i >= 0; --i)\n    {\n        std::map<std::string, std::string, NoCaseStringCompare>::const_iterator it =\n            m_levels[i].m_constants.find(name);\n        if (it != m_levels[i].m_constants.end())\n"
+    },
+    {
+      "new": "    if (it != m_levels[m_depth].m_constants.end())\n        return false;\n\n    m_levels[m_depth].m_constants.insert(\n        std::map<std::string, std::string, NoCaseStringCompare>::value_type(name, value));\n    return true;\n}\n",
+      "old": "    if (it == m_levels[m_depth].m_constants.end())\n    {\n        m_levels[m_depth].m_constants.insert(\n            std::map<std::string, std::string, NoCaseStringCompare>::value_type(name, value));\n        return true;\n    }\n    return false;\n}\n"
+    },
+    {
+      "new": "    return isInputMapped(input, index) && input.inputs[index] > 0.5f;\n",
+      "old": "    bool pressed = false;\n    if (isInputMapped(input, index))\n        pressed = input.inputs[index] > 0.5f;\n    return pressed;\n"
     }
   ],
   "version": 1

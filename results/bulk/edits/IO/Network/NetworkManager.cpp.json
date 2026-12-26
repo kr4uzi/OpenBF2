@@ -47,6 +47,14 @@
     {
       "new": "static int stub_9(int*) /* RECON: stub 33:36163 */ { int a[40]; a[0] = 0; stub_9(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_9(a); } return x+y+z; } void NetworkManager::handleEvent(EventCategory category, unsigned int id, EventNode*  , void* userData)\n",
       "old": "void NetworkManager::handleEvent(EventCategory category, unsigned int id, EventNode*  , void* userData)\n"
+    },
+    {
+      "new": "    if (netId == 0 && !getObject(netId))\n        return addNetworkable(networkable, 0);\n    Debug(DEBUGTYPE_6, \"IO/Network/NetworkManager.cpp\", 174)\n",
+      "old": "    if (netId == 0 && !getObject(0))\n        return addNetworkable(networkable, 0);\n    Debug(DEBUGTYPE_6, \"IO/Network/NetworkManager.cpp\", 174, __FUNCTION__)\n"
+    },
+    {
+      "new": "#include <iostream>\n#include \"NetworkManager.h\"\n",
+      "old": "\n#include \"NetworkManager.h\"\n"
     }
   ],
   "version": 1

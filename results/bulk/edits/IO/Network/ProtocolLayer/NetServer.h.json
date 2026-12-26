@@ -27,6 +27,26 @@
     {
       "new": "        if (it != m_connections.end())\n            return it->second;\n        return 0;\n",
       "old": "        return (it == m_connections.end()) ? 0 : it->second;\n"
+    },
+    {
+      "new": "#include <map>\n#include <sstream>\n#if !defined(_WIN32)\n",
+      "old": "#include <map>\n#if !defined(_WIN32)\n"
+    },
+    {
+      "new": "    virtual int   update(int*);\n",
+      "old": "    virtual void  update(int*);\n"
+    },
+    {
+      "new": "    virtual int   update(int*)                                                    = 0;   \n",
+      "old": "    virtual void  update(int*)                                                    = 0;   \n"
+    },
+    {
+      "new": "    virtual int   receive(int*, unsigned char*, unsigned int*)                    = 0;   \n",
+      "old": "    virtual void  receive(int*, unsigned char*, unsigned int*)                    = 0;   \n"
+    },
+    {
+      "new": "    virtual int   receive(int*, unsigned char*, unsigned int*);\n",
+      "old": "    virtual void  receive(int*, unsigned char*, unsigned int*);\n"
     }
   ],
   "version": 1

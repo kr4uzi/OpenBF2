@@ -103,6 +103,30 @@
     {
       "new": "    std::vector<GhostObject*>& heap = m_ghostPrioHeap;\n    heap.resize(0);\n\n    m_timeSeconds = static_cast<double>(tickCount) / 30.0;    \n    m_tickCount   = tickCount;                            \n\n    updateActiveGhostVec();\n",
       "old": "    m_ghostPrioHeap.resize(0);                            \n\n    m_timeSeconds = static_cast<double>(tickCount) / 30.0;    \n    m_tickCount   = tickCount;                            \n\n    updateActiveGhostVec();\n\n    std::vector<GhostObject*>& heap = m_ghostPrioHeap;\n"
+    },
+    {
+      "new": "         it != m_activeGhostVec.end(); it++)\n    {\n        GhostObject* const ghost = *it;\n\n        if ((ghost->m_ghostableState != 1 || ghost->hasStateChanges())\n",
+      "old": "         it != m_activeGhostVec.end(); ++it)\n    {\n        GhostObject* const ghost = *it;\n\n        if ((ghost->m_ghostableState != 1 || ghost->hasStateChanges())\n"
+    },
+    {
+      "new": "         it != m_activeGhostVec.end(); it++)\n    {\n        GhostObject* const ghost = *it;\n        if (!ghost->m_isStaticGhost && ghost->m_ghostableState == 1)\n",
+      "old": "         it != m_activeGhostVec.end(); ++it)\n    {\n        GhostObject* const ghost = *it;\n        if (!ghost->m_isStaticGhost && ghost->m_ghostableState == 1)\n"
+    },
+    {
+      "new": "        std::vector<PrioInfo>& prioHeap = m_ghostPrioVec;\n        std::push_heap(prioHeap.begin(), prioHeap.end(), GhostPrioLessComp());\n        }\n",
+      "old": "        std::push_heap(m_ghostPrioVec.begin(), m_ghostPrioVec.end(), GhostPrioLessComp());\n        }\n"
+    },
+    {
+      "new": "    for (std::vector<PrioInfo>::iterator it = prio->begin(); it != prio->end(); it++)\n",
+      "old": "    for (std::vector<PrioInfo>::iterator it = prio->begin(); it != prio->end(); ++it)\n"
+    },
+    {
+      "new": "        char position[16];\n        char color[16];\n        char shadowColor[16];\n        char buf[256];\n        (void)position;\n        (void)color;\n        (void)shadowColor;\n        (void)buf;\n",
+      "old": "        char buf[256];\n        (void)buf;\n"
+    },
+    {
+      "new": "static int stub_20(int*) /* RECON: stub 33:52227 */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; stub_20(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_20(a); } return x+y+z; }\nbool GhostManager::updatePlayerControlObject(world::IPlayer* player, int frameCount)\n",
+      "old": "\nbool GhostManager::updatePlayerControlObject(world::IPlayer* player, int frameCount)\n"
     }
   ],
   "version": 1

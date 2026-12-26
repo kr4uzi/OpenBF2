@@ -2,7 +2,7 @@
  
  
  
-
+#include <iostream>
 #include "ZoomComp.h"
 
 #include <sstream>
@@ -21,6 +21,8 @@ namespace dice {
 namespace hfe {
 namespace world {
 
+static const Vec3 zeroVec(0.0f, 0.0f, 0.0f);
+
 IWeaponZoomComp::~IWeaponZoomComp()
 /* RECON: unverified */ {
 }
@@ -28,10 +30,10 @@ IWeaponZoomComp::~IWeaponZoomComp()
  
 ZoomComp::ZoomComp(ZoomCompTemplate* objectTemplate)
     : m_template(objectTemplate)
-/* RECON: different 33:14732 33:56169 */ {
+{
      
      
-    m_refCount = 1;
+    // reference count is initialised by the WeaponComp base constructor
 }
 
  
@@ -100,7 +102,9 @@ bool ZoomComp::is1P() const
         return false;
     if (player != playerManager->getLocalHumanPlayer())
         return false;
-    return player->hasFirstPersonView();
+    if (player->hasFirstPersonView())
+        return true;
+    return false;
 }
 
 ZoomCompTemplate::ZoomCompTemplate()

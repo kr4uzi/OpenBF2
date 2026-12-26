@@ -7,6 +7,7 @@
 #include "SoldierArithmetic.h"
 
 #include <math.h>
+#include <iostream>
 
 #include "BasicPhysicsSystem.h"
 #include "../Core/Ids.h"
@@ -20,12 +21,25 @@ namespace dice {
 namespace hfe {
 namespace world {
 
- 
- 
- 
-float* const g_posDampVar      = Vars::getFloat("p-pos-damp", 0.99000001f);         
-float* const g_posDampWaterVar = Vars::getFloat("p-pos-damp-water", 0.89999998f);   
-int*   const g_phyPrintVar     = Vars::getInt("phy-print", -1);                     
+const Vec3 zeroVec(0.0f, 0.0f, 0.0f);
+
+}
+}
+}
+
+namespace {
+
+float* g_globalPositionalDamping = dice::hfe::Vars::getFloat("p-pos-damp", 0.99000001f);
+float* g_globalPositionalDampingUnderWater = dice::hfe::Vars::getFloat("p-pos-damp-water", 0.89999998f);
+int*   g_printDebug = dice::hfe::Vars::getInt("phy-print", -1);
+int*   g_collDrawSoldierBulletCollision = dice::hfe::Vars::getInt("phy-draw-soldier-bullet-collision", 0);
+float* g_stopFloat = dice::hfe::Vars::getFloat("phy-soldier-stop-float", 0.89999998f);
+
+}
+
+namespace dice {
+namespace hfe {
+namespace world {
 
 typedef object_detail::LayoutAccess L;
 
@@ -46,11 +60,12 @@ static inline Vec3 vec3Difference(const Vec3& self, const Vec3& rhs)
     return result;
 }
 
-static inline void vec3Subtract(Vec3& self, const Vec3& rhs)
+static inline Vec3& vec3Subtract(Vec3& self, const Vec3& rhs)
 /* RECON: unverified */ {
     self.x -= rhs.x;
     self.y -= rhs.y;
     self.z -= rhs.z;
+    return self;
 }
 
 static inline Vec3 componentSum(const Vec3& self, const Vec3& rhs)
@@ -86,14 +101,16 @@ static inline Quat rotationOf(const Mat4& m)
     return rotation;
 }
 
+static inline void setAxisComponents(Quat& q, float x, float y, float z)
+/* RECON: unverified */ {
+    q.x = x;
+    q.y = y;
+    q.z = z;
+}
+
 static inline void assignRotation(Quat& self, const Quat& value)
 /* RECON: unverified */ {
-    const float x = value.x;
-    const float y = value.y;
-    const float z = value.z;
-    self.x = x;
-    self.y = y;
-    self.z = z;
+    setAxisComponents(self, value.x, value.y, value.z);
     self.w = value.w;
 }
 
@@ -216,16 +233,20 @@ IPhysicsNode* SoldierPhysicsNode::getParent() const
 }
 
 void SoldierPhysicsNode::addRotationalSpeed(const Vec3& v)
-/* RECON: different 33:17003 */ {
-    m_rotationalSpeed.y = v.y + m_rotationalSpeed.y;
-    snapSmall(m_rotationalSpeed);
+{
+    m_rotationalSpeed.y += v.y;
+    if (fabsf(m_rotationalSpeed.x) < EPS) m_rotationalSpeed.x = 0.0f;
+    if (fabsf(m_rotationalSpeed.y) < EPS) m_rotationalSpeed.y = 0.0f;
+    if (fabsf(m_rotationalSpeed.z) < EPS) m_rotationalSpeed.z = 0.0f;
 }
 
  
 void SoldierPhysicsNode::setRotationalSpeed(const Vec3& v)
-/* RECON: different 33:53421 */ {
+{
     m_rotationalSpeed.y = v.y;
-    snapSmall(m_rotationalSpeed);
+    if (fabsf(m_rotationalSpeed.x) < EPS) m_rotationalSpeed.x = 0.0f;
+    if (fabsf(m_rotationalSpeed.y) < EPS) m_rotationalSpeed.y = 0.0f;
+    if (fabsf(m_rotationalSpeed.z) < EPS) m_rotationalSpeed.z = 0.0f;
 }
 
 void SoldierPhysicsNode::setPositionalFriction(const Vec3& v)
@@ -247,12 +268,10 @@ void SoldierPhysicsNode::addFrictionAtAbsolutePosition(const Vec3&, const Vec3& 
 /* RECON: different 33:17364 */ {
     if (!m_enabled)
         return;
-    const float n = static_cast<float>(m_frictionCount);
-    const Vec3 result = componentScaled(componentSum(componentScaled(m_positionalFriction, n), f),
-                                        1.0f / static_cast<float>(m_frictionCount + 1));
-    m_positionalFriction.x = result.x;
-    m_positionalFriction.y = result.y;
-    m_positionalFriction.z = result.z;
+    const Vec3 result = componentScaled(
+        componentSum(componentScaled(m_positionalFriction, static_cast<float>(m_frictionCount)), f),
+        1.0f / static_cast<float>(m_frictionCount + 1));
+    setComponents(m_positionalFriction, result.x, result.y, result.z);
     ++m_frictionCount;
 }
 
@@ -408,7 +427,7 @@ void SoldierPhysicsNode::updatePositionalPhysics(float dt)
     }
     const Vector friction={m_positionalFriction.x,m_positionalFriction.y,m_positionalFriction.z};
     if (squared(friction) > 62500) zero(m_positionalFriction);
-    if (*g_phyPrintVar!=-1) printDebug();
+    if (*g_printDebug!=-1) printDebug();
     addPositionalSpeed(m_localLinearSpeed);
     const Vec3 before=m_positionalSpeed;
     const Vec3 step(((float)((((((m_positionalFriction.x))+((m_positionalAcceleration.x))))*((dt))))),
@@ -418,7 +437,7 @@ void SoldierPhysicsNode::updatePositionalPhysics(float dt)
     float water=(m_underWater);
     if (!(((1))>(water))) water=(1);
     if (((water)>((0.050000001f))) && (((0.5f))>(water))) water=(0.5f);
-    const float damping=(((((((1))-(water)))*((*g_posDampVar))))+(((water)*((*g_posDampWaterVar)))));
+    const float damping=(((((((1))-(water)))*((*g_globalPositionalDamping))))+(((water)*((*g_globalPositionalDampingUnderWater)))));
     const Vector speed={(((m_positionalSpeed.x))*(damping)),(((m_positionalSpeed.y))*(damping)),
         ((damping)*((m_positionalSpeed.z)))};
     m_positionalSpeed=Vec3(((float)(speed.x)),((float)(speed.y)),((float)(speed.z)));
@@ -455,7 +474,7 @@ void SoldierPhysicsNode::updatePositionalPhysics(float dt)
         m_positionalFriction.z = 0.0f;
     }
 
-    if (*g_phyPrintVar != -1)
+    if (*g_printDebug != -1)
         printDebug();
 
     addPositionalSpeed(m_localLinearSpeed);                        
@@ -473,7 +492,8 @@ void SoldierPhysicsNode::updatePositionalPhysics(float dt)
         underWater = 1.0f;
     if (underWater > 0.050000001f && underWater < 0.5f)
         underWater = 0.5f;                                         
-    const float damping = (1.0f - underWater) * *g_posDampVar + underWater * *g_posDampWaterVar;
+    const float damping = (1.0f - underWater) * *g_globalPositionalDamping
+                        + underWater * *g_globalPositionalDampingUnderWater;
     m_positionalSpeed.x *= damping;
     m_positionalSpeed.y *= damping;
     m_positionalSpeed.z *= damping;

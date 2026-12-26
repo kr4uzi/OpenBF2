@@ -2,7 +2,7 @@
  
  
  
-
+#include <iostream>
 #include "RopeLink.h"
 
 #include "GrapplingHookRope.h"
@@ -20,6 +20,8 @@ namespace world {
 
  
  
+const Vec3 zeroVec(0.0f, 0.0f, 0.0f);
+
 RopeLink::RopeLink(const RopeLinkTemplate* objectTemplate)
     : SimpleObject(objectTemplate)
     , m_refCount(1)
@@ -187,10 +189,11 @@ int RopeLink::release()
 
  
 void* RopeLink::queryInterface(unsigned int iid) const
-/* RECON: different 33:18806 */ {
-    if (iid == IID_IBase || iid == IID_IObject)
-        return const_cast<RopeLink*>(this);
-    return 0;
+{
+    RopeLink* self = const_cast<RopeLink*>(this);
+    if (iid == IID_IBase)
+        return self;
+    return (iid == IID_IObject) ? self : 0;
 }
 
  

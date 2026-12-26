@@ -51,6 +51,22 @@
     {
       "new": "void WindAffector::destroy()\n{\n    if (windManager != 0)\n        static_cast<WindManager*>(windManager)->removeWindAffector(this);\n}\n",
       "old": "void WindAffector::destroy()\n{\n    WindManager* const manager = activeWindManager();\n    if (manager)\n        manager->removeWindAffector(this);\n}\n"
+    },
+    {
+      "new": "void* WindAffector::queryInterface(unsigned int iid) const\n{\n    if (iid == IID_IBase || iid == IID_IObjectComponent)\n        return (WindAffector*)this;\n    return iid == IID_IWindAffector ? (WindAffector*)this : 0;\n}\n",
+      "old": "void* WindAffector::queryInterface(unsigned int iid) const\n{\n    if (iid == IID_IBase || iid == IID_IObjectComponent)\n        return const_cast<WindAffector*>(this);\n    return iid == IID_IWindAffector ? const_cast<WindAffector*>(this) : 0;\n}\n"
+    },
+    {
+      "new": "void* WindAffectorTemplate::queryInterface(unsigned int iid) const\n{\n    if (iid == IID_IBase || iid == IID_IObjectTemplateComponent\n        || iid == IID_IWindAffectorTemplate)\n    {\n        return static_cast<IWindAffectorTemplate*>(const_cast<WindAffectorTemplate*>(this));\n    }\n    return iid == io::IID_IConsoleSaveable\n        ? static_cast<io::IConsoleSaveable*>(const_cast<WindAffectorTemplate*>(this))\n        : 0;\n}\n",
+      "old": "void* WindAffectorTemplate::queryInterface(unsigned int iid) const\n{\n    WindAffectorTemplate* self = const_cast<WindAffectorTemplate*>(this);\n    if (iid == IID_IBase || iid == IID_IObjectTemplateComponent\n        || iid == IID_IWindAffectorTemplate)\n    {\n        return static_cast<IWindAffectorTemplate*>(self);\n    }\n    if (iid == io::IID_IConsoleSaveable)\n        return static_cast<io::IConsoleSaveable*>(self);\n    return 0;\n}\n"
+    },
+    {
+      "new": "void WindAffectorTemplate::setWindDirection(const Vec3& value)\n{\n    Vec3& direction = m_windDirection;\n    direction.x = value.x;\n    direction.y = value.y;\n    direction.z = value.z;\n}\n",
+      "old": "void WindAffectorTemplate::setWindDirection(const Vec3& value)\n{\n    m_windDirection.x = value.x;\n    m_windDirection.y = value.y;\n    m_windDirection.z = value.z;\n}\n"
+    },
+    {
+      "new": "#include <iostream>\n#include \"WindAffector.h\"\n",
+      "old": "\n#include \"WindAffector.h\"\n"
     }
   ],
   "version": 1

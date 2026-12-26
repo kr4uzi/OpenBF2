@@ -78,6 +78,7 @@ void defaultErrorCallback(bool continuable, const char* message)
 #endif
 
 const char* s_notActive = "no active in final build";
+const char* versionString = "Memory.dll Ver:1.01 Date:2005/01/10 - Final";
 unsigned int s_maxAllocSize = 0x1000000;
 
  
@@ -259,14 +260,13 @@ store:
 
  
 int getSizeOfAllocation(void* p)
-/* RECON: different 33:51160 */ {
+{
     if (!p)
         return 0;
-    BlockHeader header;
-    header.raw = *reinterpret_cast<unsigned int*>(static_cast<char*>(p) - 4);
-    if (header.pool.pooled)
-        return static_cast<int>(header.pool.size) - static_cast<int>(kHeaderSize);
-    return static_cast<int>(header.heap.size) - static_cast<int>(kHeaderSize);
+    const BlockHeader* header = reinterpret_cast<const BlockHeader*>(static_cast<char*>(p) - 4);
+    if (header->pool.pooled)
+        return static_cast<int>(header->pool.size) - static_cast<int>(kHeaderSize);
+    return static_cast<int>(header->heap.size) - static_cast<int>(kHeaderSize);
 }
 
  
@@ -336,7 +336,7 @@ void histogramClearCurrent()
 char* getStatus(const char* unused)
 /* RECON: different 33:61566 */ {
     (void)unused;
-    return statusText();
+    return const_cast<char*>(versionString);
 }
 
  
@@ -367,32 +367,42 @@ const char* dump_active_allocations_to_file(const char* fileName)
 
  
 const char* memoryTraceReport()
-/* RECON: different 33:11172 */ {
+{
+    char scratch[16];
+    (void)&scratch;
     return "use_traceIdentifiers not enabled";
 }
 
  
 void memoryTraceReportToFile(const char* fileName)
-/* RECON: different 33:20185 */ {
+{
+    char scratch[16];
+    (void)&scratch;
     (void)fileName;
 }
 
  
 void startMemoryTrace(int& id, const char* name)
-/* RECON: different 33:45224 */ {
+{
+    char scratch[16];
+    (void)&scratch;
     (void)id;
     (void)name;
 }
 
  
 void endMemoryTrace(int id)
-/* RECON: different 33:34588 */ {
+{
+    char scratch[16];
+    (void)&scratch;
     (void)id;
 }
 
  
 void memoryTraceReset()
-/* RECON: different 33:55274 */ {
+{
+    char scratch[16];
+    (void)&scratch;
 }
 
  

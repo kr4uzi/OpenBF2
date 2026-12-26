@@ -43,6 +43,10 @@
     {
       "new": "    UPDATE_INT(t1, 0x88, 0x48, 0x00000800u);\n\n    const unsigned char* const t2 = reinterpret_cast<const unsigned char*>(&m_teamScore2);\n    UPDATE_INT(t2, 0x04, 0x54, 0x00001000u);\n",
       "old": "    UPDATE_INT(t1, 0x88, 0x48, 0x00000800u);\n\n    UPDATE_INT(t2, 0x04, 0x54, 0x00001000u);\n"
+    },
+    {
+      "new": "#include <iostream>\n#include \"ScoreManager.h\"\n",
+      "old": " \n#include \"ScoreManager.h\"\n"
     }
   ],
   "version": 1

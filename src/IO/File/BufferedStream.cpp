@@ -1,5 +1,5 @@
 /* RECON: partial 33:4659 */ #line 1 "IO/File/BufferedStream.cpp"
- 
+#include <iostream>
 #include "BufferedStream.h"
 #include "../../Core/Ids.h"
 #include "../../Core/Debug.h"
@@ -188,11 +188,10 @@ int BufferedStream::release()
 }
 void* BufferedStream::queryInterface(unsigned int iid) const
 /* RECON: different 33:20148 */ {
-    BufferedStream* self = const_cast<BufferedStream*>(this);
     if (iid == IID_IBase || iid == IID_IStream || iid == IID_IBufferedStream)
-        return static_cast<IBufferedStream*>(self);
-    if (iid == IID_INonlinearStream) return static_cast<INonlinearStream*>(self);
-    if (iid == IID_IAsyncStream) return static_cast<IAsyncStream*>(self);
+        return static_cast<IBufferedStream*>(const_cast<BufferedStream*>(this));
+    if (iid == IID_INonlinearStream) return static_cast<INonlinearStream*>(const_cast<BufferedStream*>(this));
+    if (iid == IID_IAsyncStream) return static_cast<IAsyncStream*>(const_cast<BufferedStream*>(this));
     return 0;
 }
 static int stub_28(int*) /* RECON: stub */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; a[3] = 0; stub_28(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_28(a); } return x+y+z; } IBase* BufferedStream::create(unsigned int iid, IBase* outer)

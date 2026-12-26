@@ -7,6 +7,50 @@
     {
       "new": "    int remaining = m_refCount; --remaining; m_refCount = remaining;\n",
       "old": "    const int remaining = --m_refCount;\n"
+    },
+    {
+      "new": "    if (classId == CID_ThrownAnimationCompTemplate)\n        return this;\n    void* result = 0;\n    if (classId == CID_AnimationCompTemplate)\n        result = this;\n    return result;\n",
+      "old": "    if (classId == CID_ThrownAnimationCompTemplate || classId == CID_AnimationCompTemplate)\n        return this;\n    return 0;\n"
+    },
+    {
+      "new": "    if (event.fireStrength < 0.050000001f)\n        m_activeAnimationSystem->setTriggerOnceMessage(4u);\n    else\n        m_activeAnimationSystem->setTriggerOnceMessage(1u);\n",
+      "old": "    m_activeAnimationSystem->setTriggerOnceMessage(\n        event.fireStrength < 0.050000001f ? 4u : 1u);\n"
+    },
+    {
+      "new": "    if (iid == IID_IBase || iid == IID_IObjectComponent)\n        return static_cast<IObjectComponent*>(const_cast<ThrownAnimationComp*>(this));\n    if (iid == IID_IWeaponComp || iid == IID_IWeaponAnimationComp)\n        return static_cast<IWeaponAnimationComp*>(const_cast<ThrownAnimationComp*>(this));\n",
+      "old": "    ThrownAnimationComp* const self = const_cast<ThrownAnimationComp*>(this);\n    if (iid == IID_IBase || iid == IID_IObjectComponent)\n        return static_cast<IObjectComponent*>(self);\n    if (iid == IID_IWeaponComp || iid == IID_IWeaponAnimationComp)\n        return static_cast<IWeaponAnimationComp*>(self);\n"
+    },
+    {
+      "new": "",
+      "old": "    ThrownAnimationCompTemplate* const self =\n        const_cast<ThrownAnimationCompTemplate*>(this);\n"
+    },
+    {
+      "new": "        return static_cast<IWeaponCompTemplate*>(const_cast<ThrownAnimationCompTemplate*>(this));\n",
+      "old": "        return static_cast<IWeaponCompTemplate*>(self);\n"
+    },
+    {
+      "new": "        return static_cast<io::IConsoleSaveable*>(const_cast<ThrownAnimationCompTemplate*>(this));\n",
+      "old": "        return static_cast<io::IConsoleSaveable*>(self);\n"
+    },
+    {
+      "new": "    if (classId == CID_ThrownAnimationCompTemplate)\n        return this;\n    return (classId == CID_AnimationCompTemplate) ? this : 0;\n",
+      "old": "    if (classId == CID_ThrownAnimationCompTemplate)\n        return this;\n    void* result = 0;\n    if (classId == CID_AnimationCompTemplate)\n        result = this;\n    return result;\n"
+    },
+    {
+      "new": "    if (iid == IID_IBase || iid == IID_IObjectComponent)\n        return static_cast<IObjectComponent*>(const_cast<ThrownAnimationComp*>(this));\n    if (iid == IID_IWeaponComp)\n        return static_cast<IWeaponAnimationComp*>(const_cast<ThrownAnimationComp*>(this));\n    return (iid == IID_IWeaponAnimationComp)\n        ? static_cast<IWeaponAnimationComp*>(const_cast<ThrownAnimationComp*>(this))\n        : 0;\n",
+      "old": "    if (iid == IID_IBase || iid == IID_IObjectComponent)\n        return static_cast<IObjectComponent*>(const_cast<ThrownAnimationComp*>(this));\n    if (iid == IID_IWeaponComp || iid == IID_IWeaponAnimationComp)\n        return static_cast<IWeaponAnimationComp*>(const_cast<ThrownAnimationComp*>(this));\n    return 0;\n"
+    },
+    {
+      "new": "    return (iid == io::IID_IConsoleSaveable)\n        ? static_cast<io::IConsoleSaveable*>(const_cast<ThrownAnimationCompTemplate*>(this))\n        : 0;\n",
+      "old": "    if (iid == io::IID_IConsoleSaveable)\n        return static_cast<io::IConsoleSaveable*>(const_cast<ThrownAnimationCompTemplate*>(this));\n    return 0;\n"
+    },
+    {
+      "new": "    if (iid == IID_IBase)\n        return static_cast<IObjectComponent*>(const_cast<ThrownAnimationComp*>(this));\n    if (iid == IID_IObjectComponent)\n        return static_cast<IObjectComponent*>(const_cast<ThrownAnimationComp*>(this));\n    if (iid == IID_IWeaponComp)\n",
+      "old": "    if (iid == IID_IBase || iid == IID_IObjectComponent)\n        return static_cast<IObjectComponent*>(const_cast<ThrownAnimationComp*>(this));\n    if (iid == IID_IWeaponComp)\n"
+    },
+    {
+      "new": "#include <iostream>\n#include \"ThrownAnimationComp.h\"\n",
+      "old": "\n#include \"ThrownAnimationComp.h\"\n"
     }
   ],
   "version": 1

@@ -14,7 +14,7 @@ class ToggleFreeCameraEvent : public GameEvent
 {
 public:
     ToggleFreeCameraEvent() /* RECON: unverified */ {}
-    virtual ~ToggleFreeCameraEvent() /* RECON: different 33:40074 33:41691 */ {}
+    virtual ~ToggleFreeCameraEvent() {}
 
     virtual int  getType() const;                             
     virtual void executeClient();                             

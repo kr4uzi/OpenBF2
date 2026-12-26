@@ -19,7 +19,7 @@ public:
     MissileInitEvent(unsigned short projectileNetId, int playerId, int weaponSlot,
                      bool useDefaultVehicle);
     MissileInitEvent() /* RECON: unverified */ {}                                     
-    virtual ~MissileInitEvent() /* RECON: different 33:15540 33:32161 */ {}
+    virtual ~MissileInitEvent() {}
 
     virtual int  getType() const;                             
     virtual void logInfo(bool, int);                          

@@ -1,0 +1,37 @@
+{
+  "edits": [
+    {
+      "new": "    int remaining = m_refCount; --remaining; m_refCount = remaining;\n",
+      "old": "    const int remaining = --m_refCount;\n"
+    },
+    {
+      "new": "int DefaultProjectileSoundComp::release()\n{\n    const int remaining = --m_refCount;\n    if (remaining == 0 && this)\n        delete this;\n    return remaining;\n}\n",
+      "old": "int DefaultProjectileSoundComp::release()\n{\n    const int remaining = m_refCount - 1;\n    const bool last = (m_refCount == 1);\n    m_refCount = remaining;\n    if (last && this)\n        delete this;\n    return remaining;\n}\n"
+    },
+    {
+      "new": "void* DefaultProjectileSoundComp::queryInterface(unsigned int iid) const\n{\n    if (iid == IID_IBase || iid == IID_IObjectComponent)\n        return const_cast<DefaultProjectileSoundComp*>(this);\n    if (iid == IID_IProjectileComp || iid == IID_IProjectileSoundComp)\n        return static_cast<IProjectileSoundComp*>(const_cast<DefaultProjectileSoundComp*>(this));\n    return 0;\n}\n",
+      "old": "void* DefaultProjectileSoundComp::queryInterface(unsigned int iid) const\n{\n    DefaultProjectileSoundComp* const self = const_cast<DefaultProjectileSoundComp*>(this);\n\n    if (iid == IID_IBase || iid == IID_IObjectComponent)\n        return static_cast<IObjectComponent*>(self);\n    if (iid == IID_IProjectileComp || iid == IID_IProjectileSoundComp)\n        return static_cast<IProjectileSoundComp*>(self);\n    return 0;\n}\n"
+    },
+    {
+      "new": "void* DefaultProjectileSoundCompTemplate::queryInterface(unsigned int iid) const\n{\n    if (iid == IID_IBase\n        || iid == IID_IObjectTemplateComponent\n        || iid == IID_IProjectileCompTemplate)\n    {\n        return const_cast<DefaultProjectileSoundCompTemplate*>(this);\n    }\n    if (iid == io::IID_IConsoleSaveable)\n        return static_cast<io::IConsoleSaveable*>(const_cast<DefaultProjectileSoundCompTemplate*>(this));\n    return 0;\n}\n",
+      "old": "void* DefaultProjectileSoundCompTemplate::queryInterface(unsigned int iid) const\n{\n    DefaultProjectileSoundCompTemplate* const self =\n        const_cast<DefaultProjectileSoundCompTemplate*>(this);\n    if (iid == IID_IBase\n        || iid == IID_IObjectTemplateComponent\n        || iid == IID_IProjectileCompTemplate)\n    {\n        return self;\n    }\n    if (iid == io::IID_IConsoleSaveable)\n        return static_cast<io::IConsoleSaveable*>(self);\n    return 0;\n}\n"
+    },
+    {
+      "new": "    if (iid == IID_IProjectileComp)\n        return static_cast<IProjectileSoundComp*>(const_cast<DefaultProjectileSoundComp*>(this));\n    return iid == IID_IProjectileSoundComp\n        ? static_cast<IProjectileSoundComp*>(const_cast<DefaultProjectileSoundComp*>(this))\n        : 0;\n",
+      "old": "    if (iid == IID_IProjectileComp || iid == IID_IProjectileSoundComp)\n        return static_cast<IProjectileSoundComp*>(const_cast<DefaultProjectileSoundComp*>(this));\n    return 0;\n"
+    },
+    {
+      "new": "    int remaining = m_refCount;\n    --remaining;\n    m_refCount = remaining;\n",
+      "old": "    const int remaining = --m_refCount;\n"
+    },
+    {
+      "new": "    return iid == io::IID_IConsoleSaveable\n        ? static_cast<io::IConsoleSaveable*>(const_cast<DefaultProjectileSoundCompTemplate*>(this))\n        : 0;\n",
+      "old": "    if (iid == io::IID_IConsoleSaveable)\n        return static_cast<io::IConsoleSaveable*>(const_cast<DefaultProjectileSoundCompTemplate*>(this));\n    return 0;\n"
+    },
+    {
+      "new": "void* DefaultProjectileSoundComp::queryInterface(unsigned int iid) const\n{\n    void* result = const_cast<DefaultProjectileSoundComp*>(this);\n    if (iid == IID_IBase || iid == IID_IObjectComponent)\n        return result;\n    if (iid == IID_IProjectileComp)\n        return static_cast<IProjectileSoundComp*>(const_cast<DefaultProjectileSoundComp*>(this));\n    result = iid == IID_IProjectileSoundComp\n        ? static_cast<IProjectileSoundComp*>(const_cast<DefaultProjectileSoundComp*>(this))\n        : 0;\n    return result;\n}\n",
+      "old": "void* DefaultProjectileSoundComp::queryInterface(unsigned int iid) const\n{\n    if (iid == IID_IBase || iid == IID_IObjectComponent)\n        return const_cast<DefaultProjectileSoundComp*>(this);\n    if (iid == IID_IProjectileComp)\n        return static_cast<IProjectileSoundComp*>(const_cast<DefaultProjectileSoundComp*>(this));\n    return iid == IID_IProjectileSoundComp\n        ? static_cast<IProjectileSoundComp*>(const_cast<DefaultProjectileSoundComp*>(this))\n        : 0;\n}\n"
+    }
+  ],
+  "version": 1
+}

@@ -3,7 +3,7 @@
  
  
  
-
+#include <iostream>
 #include "WindManager.h"
 
 #include "../../Core/Ids.h"      
@@ -129,9 +129,11 @@ void WindManager::setGlobalWindSpeed(float speed)
 /* RECON: different 33:51915 */ {
     m_globalWindSpeed = speed;                               
 
-    m_globalWind.x = m_globalWindDirection.x * speed;
-    m_globalWind.y = m_globalWindDirection.y * speed;
-    m_globalWind.z = m_globalWindDirection.z * speed;
+    Vec3& dir = m_globalWindDirection;
+    Vec3& wind = m_globalWind;
+    wind.x = dir.x * speed;
+    wind.y = dir.y * speed;
+    wind.z = dir.z * speed;
 }
 
  
@@ -151,13 +153,15 @@ const Vec3& WindManager::getGlobalWindDirection() const
  
 void WindManager::setGlobalWindDirection(const Vec3& direction)
 /* RECON: different 33:31072 */ {
-    m_globalWindDirection.x = direction.x;
-    m_globalWindDirection.y = direction.y;
-    m_globalWindDirection.z = direction.z;
+    Vec3& dir = m_globalWindDirection;
+    dir.x = direction.x;
+    dir.y = direction.y;
+    dir.z = direction.z;
 
-    m_globalWind.x = direction.x * m_globalWindSpeed;
-    m_globalWind.y = direction.y * m_globalWindSpeed;
-    m_globalWind.z = direction.z * m_globalWindSpeed;
+    Vec3& wind = m_globalWind;
+    wind.x = direction.x * m_globalWindSpeed;
+    wind.y = direction.y * m_globalWindSpeed;
+    wind.z = direction.z * m_globalWindSpeed;
 }
 
  
@@ -237,10 +241,27 @@ Vec3 WindManager::getWind(const Vec3& position) const
     return result;
 }
 
+namespace {
+
+inline Vec3 scaledBy(const Vec3& v, float s)
+/* RECON: unverified */ {
+    return Vec3(v.x * s, v.y * s, v.z * s);
+}
+
+inline void addTo(Vec3& v, const Vec3& other)
+/* RECON: unverified */ {
+    v.x += other.x;
+    v.y += other.y;
+    v.z += other.z;
+}
+
+}
+
 void WindManager::getWindDirectionAndSpeed(const Vec3& position,
                                            Vec3& direction,
                                            float& speed) const
 /* RECON: different 33:43787 */ {
+    std::set<IWindAffector*>::const_iterator it;
     const std::set<IWindAffector*>& affectors = getWindAffectors(position, 0.0f);
     if (affectors.empty())
     {
@@ -254,13 +275,10 @@ void WindManager::getWindDirectionAndSpeed(const Vec3& position,
     direction.z = 0.0f;
     Vec3 localDirection( 0.0f, 0.0f, 0.0f );  
     float localSpeed;                             
-    for (std::set<IWindAffector*>::const_iterator it = affectors.begin();
-         it != affectors.end(); ++it)
+    for (it = affectors.begin(); it != affectors.end(); ++it)
     {
         (*it)->getAbsoluteWindDirectionAndSpeed(position, localDirection, localSpeed);
-        direction.x += localDirection.x * localSpeed;
-        direction.y += localDirection.y * localSpeed;
-        direction.z += localDirection.z * localSpeed;
+        addTo(direction, scaledBy(localDirection, localSpeed));
     }
 
     const float localSquared = direction.x * direction.x
@@ -273,17 +291,16 @@ void WindManager::getWindDirectionAndSpeed(const Vec3& position,
         return;
     }
 
-    direction.x += m_globalWindDirection.x * m_globalWindSpeed;
-    direction.y += m_globalWindDirection.y * m_globalWindSpeed;
-    direction.z += m_globalWindDirection.z * m_globalWindSpeed;
-    speed = std::sqrt(direction.x * direction.x
-                    + direction.y * direction.y
-                    + direction.z * direction.z);
+    addTo(direction, scaledBy(m_globalWindDirection, m_globalWindSpeed));
+    const float length = std::sqrt(direction.x * direction.x
+                                 + direction.y * direction.y
+                                 + direction.z * direction.z);
+    speed = length;
 
      
-    direction.x *= speed;
-    direction.y *= speed;
-    direction.z *= speed;
+    direction.x *= length;
+    direction.y *= length;
+    direction.z *= length;
 }
 
  

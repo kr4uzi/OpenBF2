@@ -77,7 +77,7 @@ std::string g_versionString;
  
  
  
-const std::string g_separator(79, '-');
+std::string g_bfversion;
 
 }  
 
@@ -303,7 +303,8 @@ void StatusMonitor::update(bool duringLoad)
 
      
     const int separatorRow = nextRow + 1;
-    m_impl->outputString(0, separatorRow, g_separator);
+    const std::string separator(79, '-');
+    m_impl->outputString(0, separatorRow, separator);
 
     const int firstConsoleRow = separatorRow + 1;
     const int available       = height - firstConsoleRow;

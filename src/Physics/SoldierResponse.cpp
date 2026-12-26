@@ -280,9 +280,10 @@ void SoldierResponsePhysics::reset()
     m_contactCount = 0;
     m_byteFA = false;
     m_byteF9 = was;
-    m_feetContactNormal.x = 0.0f;
-    m_feetContactNormal.y = *g_feetContactNormal;
-    m_feetContactNormal.z = 0.0f;
+    Vec3& normal = m_feetContactNormal;
+    normal.x = 0.0f;
+    normal.z = 0.0f;
+    normal.y = *g_feetContactNormal;
     zero(m_positionalAdjusts3);
 }
 
@@ -684,13 +685,26 @@ unsigned int SoldierResponsePhysics::getCollisionChecked() const     { return m_
 
 bool SoldierResponsePhysics::getIsIntersectingTerrain(Vec3& out) const
 /* RECON: different 33:51527 */ {
-    out = m_intersectingTerrainPoint;
+    const float px = m_intersectingTerrainPoint.x;
+    const float py = m_intersectingTerrainPoint.y;
+    const float pz = m_intersectingTerrainPoint.z;
+    out.y = py;
+    out.z = pz;
+    out.x = px;
     return m_isIntersectingTerrain;
 }
 
 unsigned char SoldierResponsePhysics::getPermanentGrip() const       { return m_permanentGrip; }
 void SoldierResponsePhysics::setPermanentGrip(unsigned char v)       { m_permanentGrip = v; }
-void SoldierResponsePhysics::setSurfacePositionalSpeed(const Vec3& v)/* RECON: different 33:41965 */ { m_surfacePositionalSpeed = v; }
+void SoldierResponsePhysics::setSurfacePositionalSpeed(const Vec3& v)
+/* RECON: different 33:41965 */ {
+    const float x = v.x;
+    const float y = v.y;
+    const float z = v.z;
+    m_surfacePositionalSpeed.x = x;
+    m_surfacePositionalSpeed.y = y;
+    m_surfacePositionalSpeed.z = z;
+}
 const Vec3& SoldierResponsePhysics::getSurfacePositionalSpeed() const{ return m_surfacePositionalSpeed; }
 const Vec3& SoldierResponsePhysics::getPositionalAdjusts() const     { return m_positionalAdjusts1; }
 
@@ -904,10 +918,9 @@ bool SoldierResponsePhysics::soldierPoseChangeCheckVsMesh(const Vec3& start, con
  
 void SoldierResponsePhysics::hitByMovingObject(const Vec3& speed)
 /* RECON: different 33:21824 */ {
-    Vec3 scaled;
-    scaled.x = speed.x * *g_overrunImpactMod;
-    scaled.y = speed.y * *g_overrunImpactMod;
-    scaled.z = speed.z * *g_overrunImpactMod;
+    Vec3 scaled(speed.x * *g_overrunImpactMod,
+                speed.y * *g_overrunImpactMod,
+                speed.z * *g_overrunImpactMod);
     static_cast<Soldier*>(m_object)->setHitByVehicleSpeed(scaled);
 }
 

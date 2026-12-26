@@ -1,6 +1,7 @@
-/* RECON: partial 33:578 */ #line 1 "Game/Common/ClientConnection.cpp"
+/* RECON: partial 33:578 */ /* RECON: second source of this file record */ #include "Game/Common/IClientConnection.cpp"
+#line 1 "Game/Common/ClientConnection.cpp"
  
-
+#include <iostream>
 #include "ClientConnection.h"
 #include "DataBlockManager.h"
 #include "StringManager.h"

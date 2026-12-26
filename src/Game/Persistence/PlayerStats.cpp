@@ -28,9 +28,10 @@ int PlayerStats::release()
     return remaining;
 }
 void* PlayerStats::queryInterface(unsigned int iid) const
-/* RECON: different 33:28159 */ {
-    return iid == IID_IBase || iid == IID_IPlayerStats
-        ? const_cast<PlayerStats*>(this) : 0;
+{
+    if (iid == IID_IBase)
+        return const_cast<PlayerStats*>(this);
+    return iid == IID_IPlayerStats ? const_cast<PlayerStats*>(this) : 0;
 }
 static int stub_6(int*) /* RECON: stub */ { int a[40]; a[0] = 0; a[1] = 0; stub_6(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_6(a); } return x+y+z; } IBase* PlayerStats::create(unsigned int iid, IBase* outer)
 {

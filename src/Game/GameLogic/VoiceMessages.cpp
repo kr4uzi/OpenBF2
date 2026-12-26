@@ -2,7 +2,7 @@
  
  
  
-
+#include <iostream>
 #include "VoiceMessages.h"
 #include "../../Core/StringUtil.h"       
 #include "../../Sound/BfSound.h"         
@@ -13,6 +13,14 @@
 #include <cstdlib>                       
 #include <cstring>                       
 #include "../../Platform/MsvcRand.h"   
+
+namespace dice {
+namespace hfe {
+namespace world {
+Vec3 zeroVec(0.0f, 0.0f, 0.0f);
+}
+}
+}
 
 namespace {
  
@@ -76,10 +84,10 @@ VoiceMessages::~VoiceMessages()
 void VoiceMessages::setVolumes(float voVolume, float radioVolume)
 /* RECON: different 33:36146 */ {
     float vo;
-    if (voVolume < 0.0f)
+    if (0.0f > voVolume)
         vo = 0.0f;
     else
-        vo = (voVolume <= 1.0f) ? voVolume : 1.0f;
+        vo = (voVolume > 1.0f) ? 1.0f : voVolume;
     m_voVolume = vo;                                          
 
     float radio;
@@ -434,10 +442,10 @@ bool VoiceMessages::isHelpVOPlaying() const
 
  
 std::string VoiceMessages::getSpeech(int speechId)
-/* RECON: different 33:64504 */ {
-    if (speechId >= 0 && static_cast<unsigned int>(speechId) < m_speechTexts.size())
+{
+    if (speechId >= 0 && speechId < static_cast<int>(m_speechTexts.size()))
         return m_speechTexts[speechId];
-    return std::string();
+    return std::string("");
 }
 
 int VoiceMessages::messageVoiceIndex(int message, int voice)
@@ -448,21 +456,19 @@ int VoiceMessages::messageVoiceIndex(int message, int voice)
 int VoiceMessages::teamToIndex(int team)
 /* RECON: different 33:36653 */ {
     const unsigned int index = team - 1;
-    if (index < 2)
-        return index;
-    return -1;
+    return (index < 2) ? static_cast<int>(index) : -1;
 }
 
 int VoiceMessages::getSpeechId(int message, int voice)
-/* RECON: different 33:43867 */ {
+{
     const SpeechRange& cell = m_speech[messageVoiceIndex(message, voice)];
-    int result = -1;
-    if (cell.first >= 0 && cell.count > 0)
-    {
-        result = cell.first;
-        if (cell.count > 1)
-            result += bf2crt::rand() % cell.count;
-    }
+    if (cell.first < 0)
+        return -1;
+    if (cell.count <= 0)
+        return -1;
+    int result = cell.first;
+    if (cell.count > 1)
+        result += bf2crt::rand() % cell.count;
     return result;
 }
 

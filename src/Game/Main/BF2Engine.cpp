@@ -1950,10 +1950,10 @@ bool BF2Engine::startGame(bool noAutoJoin, bool startFromMenu)
 }
 
  
- 
+static int stub_32(int*) /* RECON: stub 33:66153 */ { int a[40]; a[0] = 0; a[1] = 0; stub_32(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_32(a); } return x+y+z; }  
 bool BF2Engine::hostServer(const std::string& level,
                            const std::string&  )
-/* RECON: different 33:59104 */ {
+{
     if (level.empty())
         return false;
 
@@ -2115,7 +2115,6 @@ bool BF2Engine::initEngine()
  
 bool BF2Engine::initLocalization()
 /* RECON: different 33:53947 */ {
-#if !DEDICATED
     if (!isDedicated())
     {
          
@@ -2138,7 +2137,6 @@ bool BF2Engine::initLocalization()
                     lexicon->load(directory + file.name);
         }
     }
-#endif
     return true;
 }
 
@@ -2795,13 +2793,13 @@ void BF2Engine::updateStatusMonitor(bool force)
  
 bool BF2Engine::filterPlayerInput(io::PlayerInput& input)
 /* RECON: different 33:19671 */ {
+    unsigned int* raw = reinterpret_cast<unsigned int*>(&input);
 #if !DEDICATED
     if (menuLogic)                                           
         return false;
 #endif
     if (*reinterpret_cast<const bool*>(bf2Console))          
     {
-        unsigned int* raw = reinterpret_cast<unsigned int*>(&input);
         for (unsigned int i = 0; i <= 0x3F; ++i)             
             raw[i] = 0;
         return false;                                        
@@ -3553,24 +3551,28 @@ bool BF2Engine::buildRestartCommandLine(const std::string& modPath, const std::s
 #endif
 
  
-void BF2Engine::activateMod(const std::string& modPath)
-/* RECON: different 33:55512 */ {
+bool BF2Engine::activateMod(const std::string& modPath)
+{
 #if !DEDICATED
     if (buildRestartCommandLine(modPath, 0))
         restartBF2();
+    return true;
 #else
     (void)modPath;
+    return true;
 #endif
 }
 
  
-void BF2Engine::activateModAndJoinServer(const std::string& modPath, const std::string& address)
-/* RECON: different 33:22537 */ {
+bool BF2Engine::activateModAndJoinServer(const std::string& modPath, const std::string& address)
+{
 #if !DEDICATED
     if (buildRestartCommandLine(modPath, &address))
         restartBF2();
+    return true;
 #else
     (void)modPath; (void)address;
+    return true;
 #endif
 }
 

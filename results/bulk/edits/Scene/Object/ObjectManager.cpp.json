@@ -75,6 +75,26 @@
     {
       "new": "        if ((child->getFlags() & flags) == flags)\n            out.push_back(child);\n",
       "old": "        if ((flags & child->getFlags()) == flags)\n            out.push_back(child);\n"
+    },
+    {
+      "new": "inline const Vec3& objectTranslation(IObject* object)\n{\n    return *reinterpret_cast<const Vec3*>(&object->getAbsoluteTransformation().m[12]);\n}\ninline float objectSpeed(IObject* object)\n{\n",
+      "old": "inline float objectSpeed(IObject* object)\n{\n"
+    },
+    {
+      "new": "        if (predicator)\n        {\n            if (predicator->predicate(it->second))\n                out.push_back(it->second);\n        }\n        else\n        {\n            out.push_back(it->second);\n        }\n    }\n}\n",
+      "old": "        if (!predicator || predicator->predicate(it->second))\n            out.push_back(it->second);\n    }\n}\n"
+    },
+    {
+      "new": "struct MatrixRow\n{\n    float x, y, z, w;\n\n    void set(float x_, float y_, float z_, float w_)\n    {\n        x = x_;\n        y = y_;\n        z = z_;\n        w = w_;\n    }\n};\n\ninline void copyMatrix(Mat4& destination, const Mat4& source)\n{\n    MatrixRow* to = reinterpret_cast<MatrixRow*>(destination.m);\n    const MatrixRow* from = reinterpret_cast<const MatrixRow*>(source.m);\n    to[0].set(from[0].x, from[0].y, from[0].z, from[0].w);\n    to[1].set(from[1].x, from[1].y, from[1].z, from[1].w);\n    to[2].set(from[2].x, from[2].y, from[2].z, from[2].w);\n    to[3].set(from[3].x, from[3].y, from[3].z, from[3].w);\n}\n\nvoid ObjectManager::getCameraInfo(Mat4* transform, float* farPlane, float* viewDistance)\n{\n#if DEDICATED\n    if (transform)\n        copyMatrix(*transform, Mat4::getIdentity());\n",
+      "old": "void ObjectManager::getCameraInfo(Mat4* transform, float* farPlane, float* viewDistance)\n{\n#if DEDICATED\n    if (transform)\n        *transform = Mat4::getIdentity();\n"
+    },
+    {
+      "new": "#if defined(_MSC_VER)\n        __debugbreak();  \n#else\n        char message[320];\n        std::abort();\n#endif\n    }\n\n    const float visualRadius = object->getVisualBoundingRadius();\n    cullerObject = cullerObject->updateObject(objectTranslation(object), visualRadius);\n    object->setGridCullerObject(cullerObject);\n",
+      "old": "#if defined(_MSC_VER)\n        __debugbreak();  \n#else\n        std::abort();\n#endif\n    }\n\n#if defined(_MSC_VER)\n     \n    const Mat4& transform = object->getAbsoluteTransformation();\n    const float visualRadius = object->getVisualBoundingRadius();\n    const Vec3 position( transform.m[12], transform.m[13], transform.m[14] );\n#else\n    const float visualRadius = object->getVisualBoundingRadius();\n    const Vec3 position = objectPosition(object);\n#endif\n    object->setGridCullerObject(cullerObject->updateObject(position, visualRadius));\n"
+    },
+    {
+      "new": "        latencyObject = latencyObject->updateObject(objectTranslation(object), radius);\n        object->setLatencyCullerObject(latencyObject);\n",
+      "old": "        const Vec3 latencyPosition = objectPosition(object);\n        object->setLatencyCullerObject(latencyObject->updateObject(latencyPosition, radius));\n"
     }
   ],
   "version": 1

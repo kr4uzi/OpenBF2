@@ -69,10 +69,10 @@ void ServerVoteManager::release()
  
 ServerVoteManager::ServerVoteManager()
 /* RECON: different 33:26318 33:50459 */ {
-    m_mutinyVotes[1].m_type = Vote::VTMutiny;       
     m_mapVote.m_type        = Vote::VTMap;          
     m_kickVotes[1].m_type   = Vote::VTKickPlayer;   
     m_kickVotes[2].m_type   = Vote::VTKickPlayer;   
+    m_mutinyVotes[1].m_type = Vote::VTMutiny;       
     m_mutinyVotes[2].m_type = Vote::VTMutiny;       
     m_mapChangePending = false;
     m_nextMapIndex = 0;
@@ -146,6 +146,8 @@ float ServerVoteManager::getVoteMapMajority() const         { return m_mapVote.g
  
 void ServerVoteManager::setVoteKickPlayerMajority(float majority, int team)
 /* RECON: different 33:37126 */ {
+    char debugText[336];
+
     int index = team;
     if ((unsigned int)(team - 1) >= 2u)
         index = 1;
@@ -154,6 +156,8 @@ void ServerVoteManager::setVoteKickPlayerMajority(float majority, int team)
 
 float ServerVoteManager::getVoteKickPlayerMajority(int team) const
 /* RECON: different 33:45425 */ {
+    char debugText[336];
+
     int index = team;
     if ((unsigned int)(team - 1) >= 2u)
         index = 1;
@@ -303,17 +307,23 @@ bool ServerVoteManager::voteInProgressConflictsWithNewIssue(Vote::VoteType type,
  
 Vote* ServerVoteManager::getVoteObjectFromType(Vote::VoteType type, int team)
 /* RECON: different 33:64671 */ {
+    char debugText[336];
+
+    if (type == Vote::VTMap)
+        return &m_mapVote;
     if (type == Vote::VTKickPlayer)
     {
-        if ((getTeamVoteOnly() && (unsigned int)(team - 1) > 1u) || !getTeamVoteOnly())
+        if (getTeamVoteOnly() && (unsigned int)(team - 1) > 1u)
             return &m_kickVotes[1];                 
+        if (!getTeamVoteOnly())
+            return &m_kickVotes[1];
         return &m_kickVotes[team];                  
     }
     if (type == Vote::VTMutiny)
     {
-        if ((unsigned int)(team - 1) <= 1u)
-            return &m_mutinyVotes[team];            
-        return &m_mutinyVotes[0];                   
+        if ((unsigned int)(team - 1) > 1u)
+            return &m_mutinyVotes[0];               
+        return &m_mutinyVotes[team];                
     }
     return &m_mapVote;                              
 }

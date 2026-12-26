@@ -3,6 +3,14 @@
     {
       "new": "#include <iostream>\n#line 1\n#include \"SetSquadLeaderEvent.h\"\n",
       "old": "#include \"SetSquadLeaderEvent.h\"\n"
+    },
+    {
+      "new": "",
+      "old": "const int GESetSquadLeader = 28;\n"
+    },
+    {
+      "new": "int GESetSquadLeader = 28;\n\nnamespace {\n",
+      "old": "namespace {\n"
     }
   ],
   "version": 1

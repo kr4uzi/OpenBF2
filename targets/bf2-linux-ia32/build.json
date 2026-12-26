@@ -1936,6 +1936,12 @@
       "option_set": "cpp",
       "source": "src/Core/LoadStat.cpp"
     },
+    "33:3906": {
+      "kind": "source",
+      "name": "Malloc.cpp",
+      "option_set": "cpp",
+      "source": "src/Core/Malloc.cpp"
+    },
     "33:3907": {
       "kind": "source",
       "name": "MD5String.cpp",
@@ -2306,6 +2312,12 @@
       "name": "WeaponTemplateManager.cpp",
       "option_set": "cpp",
       "source": "src/AI/AIInterface/BFKnowledge/WeaponTemplateManager.cpp"
+    },
+    "33:4416": {
+      "kind": "source",
+      "name": "KitTemplate.cpp",
+      "option_set": "cpp",
+      "source": "src/AI/AIInterface/BFKnowledge/KitTemplate.cpp"
     },
     "33:442": {
       "kind": "source",
@@ -3043,21 +3055,9 @@
       "source": "src/Game/GameEvents/VoipPlayerMuteEvent.cpp"
     },
     "33:559": {
-      "bodies": {
-        "33:15317": "slot_33_15317",
-        "33:28972": "slot_33_28972",
-        "33:41842": "slot_33_41842",
-        "33:45528": "slot_33_45528"
-      },
       "kind": "source",
       "name": "VoipSessionEvent.cpp",
-      "option_set": "streams",
-      "partial": {
-        "33:28972": "different",
-        "33:41842": "different",
-        "33:45528": "unverified"
-      },
-      "runtime": "33:34",
+      "option_set": "cpp",
       "source": "src/Game/GameEvents/VoipSessionEvent.cpp"
     },
     "33:565": {

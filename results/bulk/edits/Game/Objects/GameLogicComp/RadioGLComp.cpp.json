@@ -15,6 +15,14 @@
     {
       "new": "void* RadioGLComp::queryInterface(unsigned int iid) const\n{\n    RadioGLComp* self = const_cast<RadioGLComp*>(this);\n    if (iid == IID_IBase || iid == IID_IObjectComponent)\n        return self;\n    return iid == IID_IRadioGLComp ? self : 0;\n}\n",
       "old": "void* RadioGLComp::queryInterface(unsigned int iid) const\n{\n    if (iid == IID_IBase || iid == IID_IObjectComponent || iid == IID_IRadioGLComp)\n        return const_cast<RadioGLComp*>(this);\n    return 0;\n}\n"
+    },
+    {
+      "new": "    int remaining = m_refCount;\n    --remaining;\n    m_refCount = remaining;\n",
+      "old": "    const int remaining = m_refCount - 1;\n    m_refCount = remaining;\n"
+    },
+    {
+      "new": "    if (iid == IID_IBase || iid == IID_IObjectComponent)\n        return const_cast<RadioGLComp*>(this);\n    return iid == IID_IRadioGLComp ? const_cast<RadioGLComp*>(this) : 0;\n",
+      "old": "    RadioGLComp* self = const_cast<RadioGLComp*>(this);\n    if (iid == IID_IBase || iid == IID_IObjectComponent)\n        return self;\n    return iid == IID_IRadioGLComp ? self : 0;\n"
     }
   ],
   "version": 1

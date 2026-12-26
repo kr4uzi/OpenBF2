@@ -31,6 +31,14 @@
     {
       "new": "void PhysicsWing::setIsAwake()\n{\n    if (*g_forceSleeping == 1)\n",
       "old": "void PhysicsWing::setIsAwake()\n{\n    if (*g_wingForceSleeping == 1)\n"
+    },
+    {
+      "new": "    int left = m_refCount;\n    --left;\n    m_refCount = left;\n",
+      "old": "    const int left = m_refCount - 1;\n    m_refCount = left;\n"
+    },
+    {
+      "new": "#include <iostream>\n#include \"PhysicsWing.h\"\n",
+      "old": "\n#include \"PhysicsWing.h\"\n"
     }
   ],
   "version": 1

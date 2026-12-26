@@ -99,6 +99,10 @@
     {
       "new": "        addKeyToBanList(key, time);\n        alertOnBanned(playerId, time);\n        server->kickPlayer(playerId, static_cast<io::PResult>(21), std::string(\"\"));\n        char buffer[256];\n        if (false)\n            std::sprintf(buffer, \"Player %d key banned: %s (%d)\", playerId, time.c_str(), 21);\n",
       "old": "        addKeyToBanList(key, time);\n        alertOnBanned(playerId, time);\n        server->kickPlayer(playerId, static_cast<io::PResult>(21), std::string(\"\"));\n        char buffer[256];\n"
+    },
+    {
+      "new": "#include <iostream>\n#include \"BanList.h\"\n",
+      "old": " \n#include \"BanList.h\"\n"
     }
   ],
   "version": 1

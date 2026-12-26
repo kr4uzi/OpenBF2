@@ -1,0 +1,61 @@
+{
+  "edits": [
+    {
+      "new": "int getSizeOfAllocation(void* p)\n{\n    if (!p)\n        return 0;\n    const BlockHeader* header = reinterpret_cast<const BlockHeader*>(static_cast<char*>(p) - 4);\n    if (header->pool.pooled)\n        return static_cast<int>(header->pool.size) - static_cast<int>(kHeaderSize);\n    return static_cast<int>(header->heap.size) - static_cast<int>(kHeaderSize);\n}\n",
+      "old": "int getSizeOfAllocation(void* p)\n{\n    if (!p)\n        return 0;\n    BlockHeader header;\n    header.raw = *reinterpret_cast<unsigned int*>(static_cast<char*>(p) - 4);\n    if (header.pool.pooled)\n        return static_cast<int>(header.pool.size) - static_cast<int>(kHeaderSize);\n    return static_cast<int>(header.heap.size) - static_cast<int>(kHeaderSize);\n}\n"
+    },
+    {
+      "new": "char* getStatus(const char* unused)\n{\n    (void)unused;\n    return const_cast<char*>(\"Memory.dll Ver:1.01 Date:2005/01/10 - Final\");\n}\n",
+      "old": "char* getStatus(const char* unused)\n{\n    (void)unused;\n    return statusText();\n}\n"
+    },
+    {
+      "new": "char* getStatus(const char* unused)\n{\n    (void)unused;\n    return const_cast<char*>(versionString);\n}\n",
+      "old": "char* getStatus(const char* unused)\n{\n    (void)unused;\n    return const_cast<char*>(\"Memory.dll Ver:1.01 Date:2005/01/10 - Final\");\n}\n"
+    },
+    {
+      "new": "const char* s_notActive = \"no active in final build\";\nconst char* versionString = \"Memory.dll Ver:1.01 Date:2005/01/10 - Final\";\n",
+      "old": "const char* s_notActive = \"no active in final build\";\n"
+    },
+    {
+      "new": "const char* memoryTraceReport()\n{\n    char scratch[24];\n    (void)&scratch;\n    return \"use_traceIdentifiers not enabled\";\n}\n",
+      "old": "const char* memoryTraceReport()\n{\n    return \"use_traceIdentifiers not enabled\";\n}\n"
+    },
+    {
+      "new": "void memoryTraceReportToFile(const char* fileName)\n{\n    char scratch[24];\n    (void)&scratch;\n    (void)fileName;\n}\n",
+      "old": "void memoryTraceReportToFile(const char* fileName)\n{\n    (void)fileName;\n}\n"
+    },
+    {
+      "new": "void startMemoryTrace(int& id, const char* name)\n{\n    char scratch[24];\n    (void)&scratch;\n    (void)id;\n    (void)name;\n}\n",
+      "old": "void startMemoryTrace(int& id, const char* name)\n{\n    (void)id;\n    (void)name;\n}\n"
+    },
+    {
+      "new": "void endMemoryTrace(int id)\n{\n    char scratch[24];\n    (void)&scratch;\n    (void)id;\n}\n",
+      "old": "void endMemoryTrace(int id)\n{\n    (void)id;\n}\n"
+    },
+    {
+      "new": "void memoryTraceReset()\n{\n    char scratch[24];\n    (void)&scratch;\n}\n",
+      "old": "void memoryTraceReset()\n{\n}\n"
+    },
+    {
+      "new": "const char* memoryTraceReport()\n{\n    char scratch[16];\n",
+      "old": "const char* memoryTraceReport()\n{\n    char scratch[24];\n"
+    },
+    {
+      "new": "void memoryTraceReportToFile(const char* fileName)\n{\n    char scratch[16];\n",
+      "old": "void memoryTraceReportToFile(const char* fileName)\n{\n    char scratch[24];\n"
+    },
+    {
+      "new": "void startMemoryTrace(int& id, const char* name)\n{\n    char scratch[16];\n",
+      "old": "void startMemoryTrace(int& id, const char* name)\n{\n    char scratch[24];\n"
+    },
+    {
+      "new": "void endMemoryTrace(int id)\n{\n    char scratch[16];\n",
+      "old": "void endMemoryTrace(int id)\n{\n    char scratch[24];\n"
+    },
+    {
+      "new": "void memoryTraceReset()\n{\n    char scratch[16];\n",
+      "old": "void memoryTraceReset()\n{\n    char scratch[24];\n"
+    }
+  ],
+  "version": 1
+}

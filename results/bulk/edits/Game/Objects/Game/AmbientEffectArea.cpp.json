@@ -107,6 +107,14 @@
     {
       "new": "    : Bundle(objectTemplate), m_refCount(1), m_template(objectTemplate)\n{\n    m_lastRandom = 0x759DC150;\n    m_effectContainer = 0;\n    m_effectTemplate = 0;\n    m_id = areaId++;                 \n",
       "old": "    : Bundle(objectTemplate), m_refCount(1), m_template(objectTemplate),\n      m_lastRandom(0x759DC150), m_effectContainer(0), m_effectTemplate(0)\n{\n    m_id = areaId++;                 \n"
+    },
+    {
+      "new": "void* AmbientEffectAreaTemplate::queryInterface(unsigned int iid) const\n{\n    if (iid == IID_IBase)   return const_cast<AmbientEffectAreaTemplate*>(this);\n    if (iid == IID_IObjectTemplate) return const_cast<AmbientEffectAreaTemplate*>(this);\n    if (iid == IID_ISimpleObjectTemplate)\n        return static_cast<ISimpleObjectTemplate*>(const_cast<AmbientEffectAreaTemplate*>(this));\n    if (iid == IID_IBundleTemplate)\n        return static_cast<IBundleTemplate*>(const_cast<AmbientEffectAreaTemplate*>(this));\n    if (iid == io::IID_IConsoleSaveable)\n        return static_cast<io::IConsoleSaveable*>(const_cast<AmbientEffectAreaTemplate*>(this));\n    return 0;\n}\n",
+      "old": "void* AmbientEffectAreaTemplate::queryInterface(unsigned int iid) const { return BundleTemplate::queryInterface(iid); }\n"
+    },
+    {
+      "new": "#include <iostream>\n#include \"AmbientEffectArea.h\"\n",
+      "old": "\n#include \"AmbientEffectArea.h\"\n"
     }
   ],
   "version": 1

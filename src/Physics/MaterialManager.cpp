@@ -1,7 +1,7 @@
 /* RECON: partial 33:890 */ #line 1 "Physics/MaterialManager.cpp"
  
  
-
+#include <iostream>
 #include "MaterialManager.h"
 #include "MMCell.h"                  
 #include "Material.h"                
@@ -182,8 +182,10 @@ float        MaterialManager::getDefaultDamage() const /* RECON: unverified */ {
 
 Material* MaterialManager::getMaterialPtr(unsigned int id)
 /* RECON: different 33:43709 */ {
-    std::map<unsigned int, IMaterial*>::iterator it = m_materials.find(id);
-    if (it != m_materials.end())
+    std::map<unsigned int, IMaterial*>::iterator it;
+    it = m_materials.find(id);
+    std::map<unsigned int, IMaterial*>::iterator end = m_materials.end();
+    if (it != end)
         return static_cast<Material*>(it->second);
     if (id)
         return getMaterialPtr(0u);
@@ -330,7 +332,8 @@ void MaterialManager::setAttMaterial(unsigned int id)
 /* RECON: different 33:32977 */ {
     if (!(id < 10000u))
     {
-         
+        char message[320];
+        char number[8];
 #if defined(_MSC_VER)
         __debugbreak();
 #else
@@ -350,9 +353,11 @@ void MaterialManager::setAttMaterial(unsigned int id)
  
  
 void MaterialManager::setDefMaterial(unsigned int id)
-/* RECON: different 33:40431 */ {
+{
     if (!(id < 10000u))
     {
+        char message[352];
+        char number[8];
          
 #if defined(_MSC_VER)
         __debugbreak();

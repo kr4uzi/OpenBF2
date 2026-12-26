@@ -47,6 +47,10 @@
     {
       "new": "    const IObjectTemplate* chuteTemplate = 0;\n    IObject* chute = 0;\n    std::vector<IObject*> children;\n    getChilds(supplyObject, children, 0, 0);\n\n    for",
       "old": "    std::vector<IObject*> children;\n    getChilds(supplyObject, children, 0, 0);\n\n    IObject* chute = 0;\n    const IObjectTemplate* chuteTemplate = 0;\n    for"
+    },
+    {
+      "new": "#include <iostream>\n#include \"SupplyDropManager.h\"\n",
+      "old": "\n#include \"SupplyDropManager.h\"\n"
     }
   ],
   "version": 1

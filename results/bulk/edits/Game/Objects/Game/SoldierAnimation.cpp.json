@@ -39,6 +39,30 @@
     {
       "new": "    const float k = *rd_expForceMod;\n    Vec3 scaled;\n    scaled.x = force.x * k;\n    scaled.y = force.y * k;\n    scaled.z = k * force.z;\n    m_explosionForce = scaled;\n",
       "old": "    const float k = *rd_expForceMod;\n    m_explosionForce.x = force.x * k;\n    m_explosionForce.y = force.y * k;\n    m_explosionForce.z = k * force.z;\n"
+    },
+    {
+      "new": "    if (!m_ragDoll)\n    {\n        const Vec3& position = getAbsolutePosition();\n        result.x = position.x;\n        result.z = position.z;\n        result.y = position.y + -1.0f;\n    }\n    else\n    {\n        result = m_ragDoll->getLowestVisiblePosition();\n    }\n",
+      "old": "    if (m_ragDoll)\n    {\n        result = m_ragDoll->getLowestVisiblePosition();\n    }\n    else\n    {\n        const Vec3& position = getAbsolutePosition();\n        result.x = position.x;\n        result.z = position.z;\n        result.y = position.y + -1.0f;\n    }\n"
+    },
+    {
+      "new": "    const float k = *rd_expForceMod;\n    m_explosionForce.x = force.x * k;\n    m_explosionForce.y = force.y * k;\n    m_explosionForce.z = k * force.z;\n",
+      "old": "    const float k = *rd_expForceMod;\n    Vec3 scaled;\n    scaled.x = force.x * k;\n    scaled.y = force.y * k;\n    scaled.z = k * force.z;\n    m_explosionForce = scaled;\n"
+    },
+    {
+      "new": "        const Vec3& position = getAbsolutePosition();\n        float lowestY = position.y;\n        result.x = position.x;\n        result.z = position.z;\n        result.y = lowestY + -1.0f;\n",
+      "old": "        const Vec3& position = getAbsolutePosition();\n        result.x = position.x;\n        result.z = position.z;\n        result.y = position.y + -1.0f;\n"
+    },
+    {
+      "new": "    primary = 6;\n    secondary = -1;\n    if (bone == -1)\n        return;\n    switch (bone)\n",
+      "old": "    primary = 6;\n    secondary = -1;\n    switch (bone)\n"
+    },
+    {
+      "new": "    switch (bone)\n    {\n    case 47: primary = 47; break;\n    case 1: primary = 1; break;\n",
+      "old": "    switch (bone)\n    {\n    case 1: primary = 1; break;\n"
+    },
+    {
+      "new": "    case 31: primary = 31; break;\n    case 33: primary = 32; break;\n    }\n",
+      "old": "    case 31: primary = 31; break;\n    case 33: primary = 32; break;\n    case 47: primary = 47; break;\n    }\n"
     }
   ],
   "version": 1

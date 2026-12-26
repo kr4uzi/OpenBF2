@@ -3,6 +3,14 @@
     {
       "new": "#include <iostream>\n#line 1\n#include \"GrapplingHookUpdateEvent.h\"\n",
       "old": "#include \"GrapplingHookUpdateEvent.h\"\n"
+    },
+    {
+      "new": "}\n\nint GEGrapplingHookUpdateEvent = 64;\n\nnamespace {\n",
+      "old": "const int GEGrapplingHookUpdateEvent = 64;\n"
+    },
+    {
+      "new": "namespace world {\nVec3 zeroVec(0.0f, 0.0f, 0.0f);\n}\n\nGrapplingHookUpdateEvent::GrapplingHookUpdateEvent()\n",
+      "old": "GrapplingHookUpdateEvent::GrapplingHookUpdateEvent()\n"
     }
   ],
   "version": 1

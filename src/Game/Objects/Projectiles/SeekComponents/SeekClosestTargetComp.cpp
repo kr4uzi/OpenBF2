@@ -58,8 +58,10 @@ void SeekClosestTargetComp::addRef() { ++m_refCount; }
 int SeekClosestTargetComp::getRef() { return m_refCount; }
 
 int SeekClosestTargetComp::release()
-/* RECON: different 33:58569 */ {
-    const int remaining = --m_refCount;
+{
+    int remaining = m_refCount;
+    --remaining;
+    m_refCount = remaining;
     if (remaining == 0 && this)
         delete this;
     return remaining;
@@ -67,12 +69,13 @@ int SeekClosestTargetComp::release()
 
 void* SeekClosestTargetComp::queryInterface(unsigned int iid) const
 /* RECON: different 33:20761 */ {
-    SeekClosestTargetComp* const self = const_cast<SeekClosestTargetComp*>(this);
     if (iid == IID_IBase || iid == IID_IObjectComponent)
-        return static_cast<IObjectComponent*>(self);
+        return static_cast<IObjectComponent*>(const_cast<SeekClosestTargetComp*>(this));
     if (iid == IID_IProjectileComp)
-        return static_cast<IProjectileSeekComp*>(self);
-    return iid == IID_IProjectileSeekComp ? static_cast<IProjectileSeekComp*>(self) : 0;
+        return static_cast<IProjectileSeekComp*>(const_cast<SeekClosestTargetComp*>(this));
+    return iid == IID_IProjectileSeekComp
+        ? static_cast<IProjectileSeekComp*>(const_cast<SeekClosestTargetComp*>(this))
+        : 0;
 }
 
 unsigned int SeekClosestTargetComp::getInterfaceID() const

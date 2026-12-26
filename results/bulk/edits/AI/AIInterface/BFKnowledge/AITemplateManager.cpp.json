@@ -11,6 +11,38 @@
     {
       "new": "std::string AITemplateManager::addPlugIn(std::string name)\n{\n    char buffer[300];\n    if (!m_active)\n        return \"Error: No active template\";\n\n    AITemplatePlugIn* const plugIn = AITemplatePlugInManager::m_instance->getTemplatePlugIn(name);\n    if (plugIn)\n    {\n        m_active->m_template->addPlugIn(plugIn);\n        return \"Successfully added plugin \" + name;\n    }\n    return \"AITemplatePlugIn '\" + name + \"' doesn't exist\";\n}\n",
       "old": "std::string AITemplateManager::addPlugIn(std::string name)\n{\n    if (m_active)\n    {\n        AITemplatePlugIn* const plugIn = AITemplatePlugInManager::m_instance->getTemplatePlugIn(name);\n        if (plugIn)\n        {\n            m_active->m_template->addPlugIn(plugIn);\n            return \"Successfully added plugin \" + name;\n        }\n        return \"AITemplatePlugIn '\" + name + \"' doesn't exist\";\n    }\n    return \"Error: No active template\";\n}\n"
+    },
+    {
+      "new": "    if (!m_active)\n        return \"\";\n    return m_active->m_name;\n",
+      "old": "    if (m_active)\n        return m_active->m_name;\n    return \"\";\n"
+    },
+    {
+      "new": "void AITemplateManager::setActive(std::string name)\n{\n    char buffer[300];\n",
+      "old": "void AITemplateManager::setActive(std::string name)\n{\n"
+    },
+    {
+      "new": "std::string AITemplateManager::getWorkingFileAndPath(AITemplate* object) const\n{\n    char buffer[300];\n",
+      "old": "std::string AITemplateManager::getWorkingFileAndPath(AITemplate* object) const\n{\n"
+    },
+    {
+      "new": "void AITemplateManager::setActive(std::string name)\n{\n    std::map<std::string, MgrTemplate*, NoCaseStringCompare>::iterator it = m_byName.find(name);\n    char buffer[300];\n",
+      "old": "void AITemplateManager::setActive(std::string name)\n{\n    char buffer[300];\n    std::map<std::string, MgrTemplate*, NoCaseStringCompare>::iterator it = m_byName.find(name);\n"
+    },
+    {
+      "new": "std::string AITemplateManager::getWorkingFileAndPath(AITemplate* object) const\n{\n    std::map<AITemplate*, std::string>::const_iterator it = m_workingFiles.find(object);\n    char buffer[300];\n    return it->second;\n",
+      "old": "std::string AITemplateManager::getWorkingFileAndPath(AITemplate* object) const\n{\n    char buffer[300];\n    return m_workingFiles.find(object)->second;\n"
+    },
+    {
+      "new": "#include <iostream>\n#include \"AITemplateManager.h\"\n",
+      "old": "\n#include \"AITemplateManager.h\"\n"
+    },
+    {
+      "new": "    std::map<AITemplate*, std::string>::const_iterator it = m_workingFiles.find(object);\n    char buffer[332];\n",
+      "old": "    std::map<AITemplate*, std::string>::const_iterator it = m_workingFiles.find(object);\n    char buffer[300];\n"
+    },
+    {
+      "new": "    char buffer[332];\n    if (it == m_byName.end())\n",
+      "old": "    char buffer[300];\n    if (it == m_byName.end())\n"
     }
   ],
   "version": 1

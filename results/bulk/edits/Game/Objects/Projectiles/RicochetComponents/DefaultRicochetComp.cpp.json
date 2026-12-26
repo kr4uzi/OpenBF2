@@ -63,6 +63,30 @@
     {
       "new": "#include <iostream>\n#include \"DefaultRicochetComp.h\"\n",
       "old": "\n#include \"DefaultRicochetComp.h\"\n"
+    },
+    {
+      "new": "",
+      "old": "    DefaultRicochetComp* const self = const_cast<DefaultRicochetComp*>(this);\n"
+    },
+    {
+      "new": "        return static_cast<IObjectComponent*>(const_cast<DefaultRicochetComp*>(this));\n    if (iid == IID_IProjectileComp)\n        return static_cast<IProjectileRicochetComp*>(const_cast<DefaultRicochetComp*>(this));\n    return iid == IID_IProjectileRicochetComp\n        ? static_cast<IObjectComponent*>(const_cast<DefaultRicochetComp*>(this)) : 0;\n",
+      "old": "        return static_cast<IObjectComponent*>(self);\n    if (iid == IID_IProjectileComp)\n        return static_cast<IProjectileRicochetComp*>(self);\n    return iid == IID_IProjectileRicochetComp ? static_cast<IProjectileRicochetComp*>(self) : 0;\n"
+    },
+    {
+      "new": "",
+      "old": "    DefaultRicochetCompTemplate* const self =\n        const_cast<DefaultRicochetCompTemplate*>(this);\n"
+    },
+    {
+      "new": "        return const_cast<DefaultRicochetCompTemplate*>(this);\n",
+      "old": "        return self;\n"
+    },
+    {
+      "new": "    return iid == io::IID_IConsoleSaveable\n        ? static_cast<io::IConsoleSaveable*>(const_cast<DefaultRicochetCompTemplate*>(this)) : 0;\n",
+      "old": "    return iid == io::IID_IConsoleSaveable ? static_cast<io::IConsoleSaveable*>(self) : 0;\n"
+    },
+    {
+      "new": "        ? static_cast<IProjectileRicochetComp*>(const_cast<DefaultRicochetComp*>(this)) : 0;\n",
+      "old": "        ? static_cast<IObjectComponent*>(const_cast<DefaultRicochetComp*>(this)) : 0;\n"
     }
   ],
   "version": 1

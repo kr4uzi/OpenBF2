@@ -75,6 +75,10 @@
     {
       "new": "    , m_refCount(1)\n    , m_zoomLod(0)\n    , m_zoomOutAfterFire(false)\n    , m_mouseSpeedMod(1.0f)\n    , m_disableMuzzleWhenZoomed(false)\n{\n    m_zoomFactors.push_back(0.0f);\n    setZoomDelay(0.5f);\n",
       "old": "    , m_refCount(1)\n    , m_zoomFactors(1, 0.0f)\n    , m_zoomLod(0)\n    , m_zoomOutAfterFire(false)\n    , m_mouseSpeedMod(1.0f)\n    , m_disableMuzzleWhenZoomed(false)\n{\n    setZoomDelay(0.5f);\n"
+    },
+    {
+      "new": "#include <iostream>\n#include \"DefaultZoomComp.h\"\n",
+      "old": "\n#include \"DefaultZoomComp.h\"\n"
     }
   ],
   "version": 1

@@ -173,14 +173,12 @@ int ReplenishDetonationComp::release()
 
 void* ReplenishDetonationComp::queryInterface(unsigned int iid) const
 /* RECON: different 33:32626 */ {
-    ReplenishDetonationComp* const self =
-        const_cast<ReplenishDetonationComp*>(this);
     if (iid == IID_IBase || iid == IID_IObjectComponent)
-        return static_cast<IObjectComponent*>(self);
+        return static_cast<IObjectComponent*>(const_cast<ReplenishDetonationComp*>(this));
     if (iid == IID_IProjectileComp)
-        return static_cast<IProjectileDetonationComp*>(self);
+        return static_cast<IProjectileDetonationComp*>(const_cast<ReplenishDetonationComp*>(this));
     return iid == IID_IProjectileDetonationComp
-        ? static_cast<IProjectileDetonationComp*>(self) : 0;
+        ? static_cast<IProjectileDetonationComp*>(const_cast<ReplenishDetonationComp*>(this)) : 0;
 }
 unsigned int ReplenishDetonationComp::getInterfaceID() const
 {
@@ -205,16 +203,12 @@ int ReplenishDetonationCompTemplate::release()
 
 void* ReplenishDetonationCompTemplate::queryInterface(unsigned int iid) const
 /* RECON: different 33:20344 */ {
-    ReplenishDetonationCompTemplate* const self =
-        const_cast<ReplenishDetonationCompTemplate*>(this);
-    if (iid == IID_IBase
-        || iid == IID_IObjectTemplateComponent
-        || iid == IID_IProjectileCompTemplate)
-    {
-        return self;
-    }
+    if (iid == IID_IBase || iid == IID_IObjectTemplateComponent)
+        return const_cast<ReplenishDetonationCompTemplate*>(this);
+    if (iid == IID_IProjectileCompTemplate)
+        return const_cast<ReplenishDetonationCompTemplate*>(this);
     return iid == io::IID_IConsoleSaveable
-        ? static_cast<io::IConsoleSaveable*>(self) : 0;
+        ? static_cast<io::IConsoleSaveable*>(const_cast<ReplenishDetonationCompTemplate*>(this)) : 0;
 }
 
  

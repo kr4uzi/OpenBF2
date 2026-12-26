@@ -15,6 +15,10 @@
     {
       "new": "    if (classId == CID_DefaultAnimationCompTemplate)\n        return this;\n    return classId == CID_AnimationCompTemplate ? this : 0;\n",
       "old": "    if (classId == CID_DefaultAnimationCompTemplate || classId == CID_AnimationCompTemplate)\n        return this;\n    return 0;\n"
+    },
+    {
+      "new": "#include <iostream>\n#include \"DefaultAnimationComp.h\"\n",
+      "old": "\n#include \"DefaultAnimationComp.h\"\n"
     }
   ],
   "version": 1

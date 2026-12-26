@@ -1,4 +1,4 @@
-/* RECON: partial */ #line 1 "Game/GameEvents/ChallengeResponseEvent.h"
+#line 1 "Game/GameEvents/ChallengeResponseEvent.h"
  
  
  
@@ -21,7 +21,7 @@ public:
      
     ChallengeResponseEvent(char* response, unsigned int field58);
     ChallengeResponseEvent();                                 
-    virtual ~ChallengeResponseEvent() /* RECON: different 33:36876 33:49206 */ {}
+    virtual ~ChallengeResponseEvent() {}
 
     virtual int  getType() const;                             
     virtual bool executeServer(int connectionId);

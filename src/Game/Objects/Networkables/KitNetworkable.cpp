@@ -52,10 +52,11 @@ KitNetworkable::~KitNetworkable()
 void  KitNetworkable::addRef() { ++m_refCount; }
 int   KitNetworkable::getRef() { return m_refCount; }
 int   KitNetworkable::release()
-/* RECON: different 33:58074 */ {
-    const bool last = (m_refCount == 1);
-    int r = m_refCount; --r; m_refCount = r;
-    if (last)
+{
+    int r = m_refCount;
+    --r;
+    m_refCount = r;
+    if (r == 0)
         delete this;                                  
     return r;
 }
@@ -63,12 +64,14 @@ int   KitNetworkable::release()
  
 void* KitNetworkable::queryInterface(unsigned int iid) const
 /* RECON: different 33:38927 */ {
-    KitNetworkable* self = const_cast<KitNetworkable*>(this);
+    void* result = const_cast<KitNetworkable*>(this);
     if (iid == IID_IBase || iid == io::IID_INetworkable)
-        return static_cast<io::INetworkable*>(self);
+        return result;
     if (iid == io::IID_INetworkableObject)
-        return static_cast<io::INetworkableObject*>(self);
-    return 0;
+        result = static_cast<io::INetworkableObject*>(const_cast<KitNetworkable*>(this));
+    else
+        result = 0;
+    return result;
 }
 
  
@@ -131,14 +134,14 @@ unsigned int KitNetworkable::getMinimumBitSize() const
  
 io::UpdateInterval KitNetworkable::getAverageUpdateDeltaTime() const
 /* RECON: different 33:32601 */ {
-#if DEDICATED && !defined(_MSC_VER)
-    if (!m_count) return (0);
+#if 0
+    if (!m_count) return 0.0f;
     return state_history_arithmetic::interval(m_baselines[m_head].time,m_baselines[m_tail].time,static_cast<unsigned>(m_count));
 #else
     if (!m_count)                                     
         return 0.0f;
     return (m_baselines[m_head].time - m_baselines[m_tail].time)      
-           / static_cast<float>(m_count);
+           / static_cast<float>(static_cast<unsigned int>(m_count));
 #endif
 }
 

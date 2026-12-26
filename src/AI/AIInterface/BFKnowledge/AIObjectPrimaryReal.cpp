@@ -1,6 +1,6 @@
 /* RECON: partial 33:4349 */ #line 1 "AI/AIInterface/BFKnowledge/AIObjectPrimaryReal.cpp"
  
-
+#include <iostream>
 #include "AIObjectPrimaryReal.h"
 
 #include <algorithm>
@@ -174,9 +174,11 @@ void AIObjectPrimaryReal::unregisterSecondaryPosition(IAIObject* secondary)
  
  
 void AIObjectPrimaryReal::traverseObject(world::IObject* object)
-/* RECON: different 33:27243 */ {
-    while (object)
+{
+    for (;;)
     {
+        if (!object)
+            return;
         IAIObject* const aiObject = static_cast<IAIObject*>(object->getAIComponent());
         if (aiObject)
         {
@@ -219,8 +221,8 @@ const IAIObject* AIObjectPrimaryReal::getSecondaryObject(int& iterator) const
 
  
 IAIObject* AIObjectPrimaryReal::getFirstSecondaryObject(int& iterator)
-/* RECON: different 33:62622 */ {
-    if (!m_secondaryObjects.empty())
+{
+    if (m_secondaryObjects.size() != 0)
     {
         iterator = 1;
         return m_secondaryObjects[0];
@@ -230,8 +232,8 @@ IAIObject* AIObjectPrimaryReal::getFirstSecondaryObject(int& iterator)
 }
 
 const IAIObject* AIObjectPrimaryReal::getFirstSecondaryObject(int& iterator) const
-/* RECON: different 33:54244 */ {
-    if (!m_secondaryObjects.empty())
+{
+    if (m_secondaryObjects.size() != 0)
     {
         iterator = 1;
         return m_secondaryObjects[0];
@@ -339,11 +341,10 @@ int AIObjectPrimaryReal::release()
 
 void* AIObjectPrimaryReal::queryInterface(unsigned int iid) const
 /* RECON: different 33:45327 */ {
+    void* const self = const_cast<AIObjectPrimaryReal*>(this);
     if (iid == IID_IBase || iid == IID_IAIObject)
-        return const_cast<AIObjectPrimaryReal*>(this);
-    if (iid == world::IID_IObjectComponent)
-        return const_cast<AIObjectPrimaryReal*>(this);
-    return 0;
+        return self;
+    return iid == world::IID_IObjectComponent ? self : 0;
 }
 
 }  

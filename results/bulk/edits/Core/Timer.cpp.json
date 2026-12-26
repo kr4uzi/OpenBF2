@@ -1,0 +1,21 @@
+{
+  "edits": [
+    {
+      "new": "Timer::Timer()\n{\n",
+      "old": "Timer::Timer()\n    : m_lastCount(0)\n    , m_accumCount(0)\n    , m_deltaTime(0.0)\n    , m_time(0.0)\n    , m_secondsPerCount(0.0)\n{\n"
+    },
+    {
+      "new": "    m_accumCount = (long long)(seconds / m_secondsPerCount);\n",
+      "old": "    m_accumCount = (unsigned int)(int)(seconds / m_secondsPerCount);\n"
+    },
+    {
+      "new": "    return 1000000LL * now.tv_sec + now.tv_usec;\n",
+      "old": "    return now.tv_usec + 1000000LL * now.tv_sec;\n"
+    },
+    {
+      "new": "void Timer::update()\n{\n    long long count = getCount();\n    long long delta = count - m_lastCount;\n    m_lastCount = count;\n    long long accum = m_accumCount + delta;\n    m_accumCount = accum;\n    m_deltaTime = (double)delta * m_secondsPerCount;\n    m_time = (double)accum * m_secondsPerCount;\n}\n",
+      "old": "void Timer::update()\n{\n    long long count = getCount();\n    long long delta = count - m_lastCount;\n    double scale = m_secondsPerCount;\n    m_lastCount = count;\n    m_accumCount += delta;\n    m_deltaTime = (double)(int)delta * scale;\n    m_time = (double)(int)m_accumCount * scale;\n}\n"
+    }
+  ],
+  "version": 1
+}

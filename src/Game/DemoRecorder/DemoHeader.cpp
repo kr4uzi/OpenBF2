@@ -17,6 +17,32 @@ bool DemoHeader::readFrom(io::IStream* stream)
 
  
  
+namespace io {
+
+bool read(IStream* stream, std::string& out)
+/* RECON: different 33:35523 */ {
+    int length = 0;
+    stream->read(&length, 4);
+    if (length <= 0)
+    {
+        out.clear();
+        return true;
+    }
+
+    std::vector<char> bytes(static_cast<std::size_t>(length), 0);
+    const unsigned int count = stream->read(&bytes[0], static_cast<unsigned int>(length));
+    if (count == static_cast<unsigned int>(length))
+    {
+        out.assign(&bytes[0], count);
+        return true;
+    }
+
+    out.clear();
+    return false;
+}
+
+}
+
 void DemoHeader::writeTo(io::IStream* stream) const
 /* RECON: different 33:61827 */ {
     int value = version;
@@ -31,6 +57,5 @@ void DemoHeader::writeTo(io::IStream* stream) const
 
 } }
 /* RECON: missing 33:25411 std::fill_n */
-/* RECON: missing 33:35523 dice::hfe::io::read */
 /* RECON: missing 33:57109 std::vector::_M_fill_insert */
 /* RECON: missing 33:65558 std::fill */

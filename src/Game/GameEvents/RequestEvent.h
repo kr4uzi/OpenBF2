@@ -29,7 +29,6 @@ enum RequestTypes {};
      
     RequestEvent(int teamId, int squadId, RequestTypes type);
     RequestEvent() /* RECON: unverified */ {}                                         
-    virtual ~RequestEvent() /* RECON: different 33:40675 33:60092 */ {}
 
     virtual int  getType() const;                             
      

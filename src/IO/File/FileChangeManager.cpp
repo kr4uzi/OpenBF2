@@ -338,8 +338,9 @@ int FileChangeManager::getRef()
 
  
 int FileChangeManager::release()
-/* RECON: different 33:40574 */ {
-    int count = m_refCount - 1;
+{
+    int count = m_refCount;
+    --count;
     m_refCount = count;
 
     if (count == 0 && this)

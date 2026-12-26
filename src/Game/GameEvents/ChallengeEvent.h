@@ -1,4 +1,4 @@
-/* RECON: partial */ #line 1 "Game/GameEvents/ChallengeEvent.h"
+#line 1 "Game/GameEvents/ChallengeEvent.h"
  
  
  
@@ -23,7 +23,7 @@ public:
      
     ChallengeEvent(const char* challengeString, const std::string& modName);
     ChallengeEvent();                                         
-    virtual ~ChallengeEvent() /* RECON: different 33:11895 33:31511 */ {}
+    virtual ~ChallengeEvent() {}
 
     virtual int  getType() const;                             
     virtual void executeClient();

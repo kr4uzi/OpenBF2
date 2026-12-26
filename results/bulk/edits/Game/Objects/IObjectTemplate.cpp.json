@@ -11,6 +11,14 @@
     {
       "new": "#include <iostream>\n#include \"IObjectTemplate.h\"\n",
       "old": "\n#include \"IObjectTemplate.h\"\n"
+    },
+    {
+      "new": "    typedef WeakPtr<IObjectTemplate> TemplateWeakPtr;\n    TemplateWeakPtr::Ctrl* control = static_cast<TemplateWeakPtr::Ctrl*>(m_weakRef);\n    if (control == 0)\n    {\n        control = new TemplateWeakPtr::Ctrl;\n        control->refCount = 1;\n        control->target = this;\n        m_weakRef = control;\n    }\n",
+      "old": "    typedef WeakPtr<IObjectTemplate> TemplateWeakPtr;\n    if (m_weakRef == 0)\n    {\n        TemplateWeakPtr::Ctrl* control = new TemplateWeakPtr::Ctrl;\n        control->refCount = 1;\n        control->target = this;\n        m_weakRef = control;\n    }\n"
+    },
+    {
+      "new": "    TemplateWeakPtr result;\n    result.m_ctrl = control;\n    ++result.m_ctrl->refCount;\n",
+      "old": "    TemplateWeakPtr result;\n    result.m_ctrl = static_cast<TemplateWeakPtr::Ctrl*>(m_weakRef);\n    ++result.m_ctrl->refCount;\n"
     }
   ],
   "version": 1

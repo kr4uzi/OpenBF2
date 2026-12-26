@@ -197,8 +197,14 @@ const std::string& ControlPointTemplate::getFlagTemplateTeam1() { return m_flagT
 void ControlPointTemplate::setFlagTemplateTeam2(std::string v)  { m_flagTemplateTeam[2].assign(v); }
 const std::string& ControlPointTemplate::getFlagTemplateTeam2() { return m_flagTemplateTeam[2]; }
 
-void ControlPointTemplate::setHoistMinMax(Vec2 v)               /* RECON: different 33:37964 */ { hoistMinMax = v; }
-Vec2 ControlPointTemplate::getHoistMinMax()                     /* RECON: different 33:50129 */ { return hoistMinMax; }
+void ControlPointTemplate::setHoistMinMax(Vec2 v)
+{
+    float x = v.x;
+    float y = v.y;
+    hoistMinMax.x = x;
+    hoistMinMax.y = y;
+}
+Vec2 ControlPointTemplate::getHoistMinMax()                     { return Vec2(hoistMinMax.x, hoistMinMax.y); }
 
 void ControlPointTemplate::setIsHemisphere(bool v)              { isHemisphere = v; }
 bool ControlPointTemplate::getIsHemisphere()                    { return isHemisphere; }
@@ -207,8 +213,19 @@ bool ControlPointTemplate::getForSoldierOnly()                  { return forSold
 void ControlPointTemplate::setHasGreyCapturingState(bool v)     { hasGreyCapturingState = v; }
 bool ControlPointTemplate::getHasGreyCapturingState()           { return hasGreyCapturingState; }
 
-void ControlPointTemplate::setMinimapNameOffset(Vec2 v)         /* RECON: different 33:17806 */ { minimapNameOffset = v; }
-Vec2 ControlPointTemplate::getMinimapNameOffset()               /* RECON: different 33:28648 */ { return minimapNameOffset; }
+void ControlPointTemplate::setMinimapNameOffset(Vec2 v)
+{
+    float x = v.x;
+    float y = v.y;
+    minimapNameOffset.x = x;
+    minimapNameOffset.y = y;
+}
+Vec2 ControlPointTemplate::getMinimapNameOffset()
+{
+    float x = minimapNameOffset.x;
+    float y = minimapNameOffset.y;
+    return Vec2(x, y);
+}
 #if !DEDICATED
  
 void ControlPointTemplate::setMinimapNameOffsetValue(const Vec2& value)

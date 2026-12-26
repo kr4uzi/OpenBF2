@@ -1,6 +1,6 @@
 /* RECON: partial 33:4137 */ #line 1 "Sound/WheelSound.cpp"
  
-
+#include <iostream>
 #include "WheelSound.h"
 
 #include <cmath>
@@ -17,11 +17,10 @@ namespace dice {
 namespace hfe {
 
 const Mat4& ObjectSoundNodeFixed::getTransform()
-/* RECON: different 33:13882 */ {
-    static const Mat4 s_zero = Mat4();                                                 
+{
     if (m_object)
-        return m_object->getAbsoluteTransformation();                                  
-    return s_zero;
+        return m_object->getAbsoluteTransformation();
+    return *static_cast<const Mat4*>(0);
 }
 const Vec3* ObjectSoundNodeFixed::getVelocity()   { return 0; }
 

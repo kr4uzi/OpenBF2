@@ -1,0 +1,9 @@
+{
+  "edits": [
+    {
+      "new": "    return static_cast<float>(word) / 100.0f;\n",
+      "old": "    return (((word))/((100)));\n"
+    }
+  ],
+  "version": 1
+}

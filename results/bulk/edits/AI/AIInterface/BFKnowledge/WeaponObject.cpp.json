@@ -51,6 +51,10 @@
     {
       "new": "    if (m_weaponObject->queryInterface(world::IID_IObject))\n    {\n        world::IObject* const target = gameLogic->getTargetObject(targetId);\n        if (target)\n        {\n            static_cast<world::GenericFireArm*>(m_weaponObject)->setTargetObject(target);\n            return true;\n        }\n    }\n    return false;\n",
       "old": "    if (!m_weaponObject->queryInterface(world::IID_IObject))\n        return false;\n    world::IObject* const target = gameLogic->getTargetObject(targetId);                \n    if (!target)\n        return false;\n    static_cast<world::GenericFireArm*>(m_weaponObject)->setTargetObject(target);\n    return true;\n"
+    },
+    {
+      "new": "#include <iostream>\n#include \"WeaponObject.h\"\n",
+      "old": "\n#include \"WeaponObject.h\"\n"
     }
   ],
   "version": 1

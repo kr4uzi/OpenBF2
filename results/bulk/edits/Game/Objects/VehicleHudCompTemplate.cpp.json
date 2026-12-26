@@ -11,6 +11,42 @@
     {
       "new": "{\n    int remaining = m_refCount; --remaining; m_refCount = remaining;\n",
       "old": "{\n    const int remaining = --m_refCount;\n"
+    },
+    {
+      "new": "        if (iid == IID_IBase || iid == IID_IObjectComponent)\n            return const_cast<VehicleHudComp*>(this);\n        return iid == IID_IVehicleHudComp ? const_cast<VehicleHudComp*>(this) : 0;\n",
+      "old": "        if (iid == IID_IBase || iid == IID_IObjectComponent || iid == IID_IVehicleHudComp)\n            return const_cast<VehicleHudComp*>(this);\n        return 0;\n"
+    },
+    {
+      "new": "        intptr_t result = 0;\n        if (icon != m_template->m_vehicleHudIcons.vehicleIconPtrs.end())\n            result = *icon;\n        return result;\n",
+      "old": "        if (icon != m_template->m_vehicleHudIcons.vehicleIconPtrs.end())\n            return *icon;\n        return 0;\n"
+    },
+    {
+      "new": "        intptr_t result = 0;\n        if (icon != m_template->m_vehicleHudIcons.abilityIconPtrs.end())\n            result = *icon;\n        return result;\n",
+      "old": "        if (icon != m_template->m_vehicleHudIcons.abilityIconPtrs.end())\n            return *icon;\n        return 0;\n"
+    },
+    {
+      "new": "Vec2 VehicleHudCompTemplate::getVehicleIconPos()\n{\n    const Vec2& pos = m_vehicleHudInfo.vehicleIconPos;\n    float x = pos.x;\n    float y = pos.y;\n    return Vec2(x, y);\n}\n",
+      "old": "Vec2 VehicleHudCompTemplate::getVehicleIconPos() { return m_vehicleHudInfo.vehicleIconPos; }\n"
+    },
+    {
+      "new": "void VehicleHudCompTemplate::setVehicleIconPos(const Vec2& value)\n{\n    float x = value.x;\n    float y = value.y;\n    m_vehicleHudInfo.vehicleIconPos.x = x;\n    m_vehicleHudInfo.vehicleIconPos.y = y;\n}\n",
+      "old": "void VehicleHudCompTemplate::setVehicleIconPos(const Vec2& value) { m_vehicleHudInfo.vehicleIconPos = value; }\n"
+    },
+    {
+      "new": "        std::vector<intptr_t>::const_iterator icon =\n            m_template->m_vehicleHudIcons.vehicleIconPtrs.begin();\n        intptr_t result = 0;\n        if (index < m_template->getVehicleIconNumber())\n            icon += index;\n        if (icon != m_template->m_vehicleHudIcons.vehicleIconPtrs.end())\n",
+      "old": "        std::vector<intptr_t>::const_iterator icon =\n            m_template->m_vehicleHudIcons.vehicleIconPtrs.begin();\n        if (index < m_template->getVehicleIconNumber())\n            icon += index;\n        intptr_t result = 0;\n        if (icon != m_template->m_vehicleHudIcons.vehicleIconPtrs.end())\n"
+    },
+    {
+      "new": "        std::vector<intptr_t>::const_iterator icon =\n            m_template->m_vehicleHudIcons.abilityIconPtrs.begin();\n        intptr_t result = 0;\n        if (index < m_template->getAbilityIconNumber())\n            icon += index;\n        if (icon != m_template->m_vehicleHudIcons.abilityIconPtrs.end())\n",
+      "old": "        std::vector<intptr_t>::const_iterator icon =\n            m_template->m_vehicleHudIcons.abilityIconPtrs.begin();\n        if (index < m_template->getAbilityIconNumber())\n            icon += index;\n        intptr_t result = 0;\n        if (icon != m_template->m_vehicleHudIcons.abilityIconPtrs.end())\n"
+    },
+    {
+      "new": "    virtual void* queryInterface(unsigned int iid) const\n    {\n        VehicleHudComp* self = const_cast<VehicleHudComp*>(this);\n        if (iid == IID_IBase || iid == IID_IObjectComponent)\n            return self;\n        return iid == IID_IVehicleHudComp ? self : 0;\n    }\n",
+      "old": "    virtual void* queryInterface(unsigned int iid) const\n    {\n        if (iid == IID_IBase || iid == IID_IObjectComponent)\n            return const_cast<VehicleHudComp*>(this);\n        return iid == IID_IVehicleHudComp ? const_cast<VehicleHudComp*>(this) : 0;\n    }\n"
+    },
+    {
+      "new": "#include <iostream>\n#include \"VehicleHudCompTemplate.h\"\n",
+      "old": " \n#include \"VehicleHudCompTemplate.h\"\n"
     }
   ],
   "version": 1

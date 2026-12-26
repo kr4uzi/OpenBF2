@@ -67,11 +67,11 @@ AnimatedBundle::~AnimatedBundle()
 void AnimatedBundle::addRef()  { ++m_refCount; }
 int  AnimatedBundle::getRef()  { return m_refCount; }
 int  AnimatedBundle::release()
-/* RECON: different 33:47405 */ {
-    const int left = m_refCount - 1;
-    const bool last = (m_refCount == 1);
-    m_refCount = left;
-    if (last)
+{
+    int left = m_refCount;
+    --left;
+        m_refCount = left;
+    if (left == 0)
         delete this;                                              
     return left;
 }
@@ -82,7 +82,8 @@ void* AnimatedBundle::queryInterface(unsigned int iid) const
         return const_cast<AnimatedBundle*>(this);
     if (iid == io::IID_IConsoleSaveable)
         return static_cast<io::IConsoleSaveable*>(const_cast<AnimatedBundle*>(this));    
-    if (iid == IID_IAnimatedBundle)
+    return (iid == IID_IAnimatedBundle) ?
+        static_cast<IAnimatedBundle*>(const_cast<AnimatedBundle*>(this)) : 0;
         return static_cast<IAnimatedBundle*>(const_cast<AnimatedBundle*>(this));         
     return 0;
 }

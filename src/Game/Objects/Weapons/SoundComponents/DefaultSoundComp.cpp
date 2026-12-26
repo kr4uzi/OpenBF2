@@ -3,7 +3,7 @@
  
  
  
-
+#include <iostream>
 #include "DefaultSoundComp.h"
 
 #include <sstream>

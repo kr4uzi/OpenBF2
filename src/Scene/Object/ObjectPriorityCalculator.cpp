@@ -26,10 +26,10 @@ int ObjectPriorityCalculator::release()
 }
  
 void* ObjectPriorityCalculator::queryInterface(unsigned int iid) const
-/* RECON: different 33:60836 */ {
-    if (iid == IID_IBase || iid == IID_IObjectPriorityCalculator)
+{
+    if (iid == IID_IBase)
         return const_cast<ObjectPriorityCalculator*>(this);
-    return 0;
+    return (iid == IID_IObjectPriorityCalculator) ? const_cast<ObjectPriorityCalculator*>(this) : 0;
 }
 IBase* ObjectPriorityCalculator::create(unsigned int iid, IBase* outer)
 /* RECON: different 33:37248 */ {

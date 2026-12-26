@@ -47,6 +47,42 @@
     {
       "new": "                                *g_smoothTime, 0.033333335f);\n",
       "old": "                                *g_rotationalSoundSmoothTime, 0.033333335f);\n"
+    },
+    {
+      "new": "void RotationalBundle::initNetworkableComp()\n{\n    if (!m_template)\n        return;\n    if (m_template->getNetworkableInfo().compare(\"\") != 0)\n        return;\n    setNetworkableComp(this, CID_RotationalBundleNetworkable);\n}\n",
+      "old": "void RotationalBundle::initNetworkableComp()\n{\n    if (m_template && m_template->getNetworkableInfo().compare(\"\") != 0)\n        setNetworkableComp(this, CID_RotationalBundleNetworkable);\n}\n"
+    },
+    {
+      "new": "void RotationalBundle::setCurrentRotation(const Vec3& rotation)\n{\n    Vec3 value = rotation;\n    m_currentRotation = value;\n}\n",
+      "old": "void RotationalBundle::setCurrentRotation(const Vec3& rotation)        { m_currentRotation = rotation; }\n"
+    },
+    {
+      "new": "void RotationalBundle::setCurrentRotationalSpeed(const Vec3& speed)\n{\n    Vec3 value = speed;\n    m_currentRotationalSpeed = value;\n}\n",
+      "old": "void RotationalBundle::setCurrentRotationalSpeed(const Vec3& speed)    { m_currentRotationalSpeed = speed; }\n"
+    },
+    {
+      "new": "    Vec3& dst = m_currentRotation;\n    const float x = rotation.x;\n    const float y = rotation.y;\n    const float z = rotation.z;\n    dst.x = x;\n    dst.y = y;\n    dst.z = z;\n",
+      "old": "    Vec3 value = rotation;\n    m_currentRotation = value;\n"
+    },
+    {
+      "new": "    Vec3& dst = m_currentRotationalSpeed;\n    const float x = speed.x;\n    const float y = speed.y;\n    const float z = speed.z;\n    dst.x = x;\n    dst.y = y;\n    dst.z = z;\n",
+      "old": "    Vec3 value = speed;\n    m_currentRotationalSpeed = value;\n"
+    },
+    {
+      "new": "    float* const g_maxSpeedMod     = dice::hfe::Vars::getFloat(\"rotationalbundle-max-speed-mod\", 30.0f);\n\n    inline void setVector(dice::hfe::Vec3& v, float x, float y, float z)\n    {\n        v.x = x;\n        v.y = y;\n        v.z = z;\n    }\n\n    inline float clampUnit(float v)\n    {\n        return -1.0f > v ? -1.0f : (v > 1.0f ? 1.0f : v);\n    }\n}\n",
+      "old": "    float* const g_maxSpeedMod     = dice::hfe::Vars::getFloat(\"rotationalbundle-max-speed-mod\", 30.0f);\n}\n"
+    },
+    {
+      "new": "        Vec3& restore = m_restoreRotation;\n        const Vec3& current = getCurrentRotation();\n        const float x = current.x;\n        const float y = current.y;\n        const float z = current.z;\n        restore.x = x;\n        restore.y = y;\n        restore.z = z;\n",
+      "old": "        Vec3& restore = m_restoreRotation;\n        restore = getCurrentRotation();\n"
+    },
+    {
+      "new": "    setVector(m_currentRotation, 0.0f, 0.0f, 0.0f);\n    setVector(m_currentRotationalSpeed, 0.0f, 0.0f, 0.0f);\n    setVector(m_rotationInput, 0.0f, 0.0f, 0.0f);\n    setVector(m_excessInput, 0.0f, 0.0f, 0.0f);\n    setVector(m_forwardAxis, 0.0f, 0.0f, 1.0f);\n",
+      "old": "    m_currentRotation = Vec3(0.0f, 0.0f, 0.0f);\n    m_currentRotationalSpeed = Vec3(0.0f, 0.0f, 0.0f);\n    m_rotationInput = Vec3(0.0f, 0.0f, 0.0f);\n    m_excessInput = Vec3(0.0f, 0.0f, 0.0f);\n    m_forwardAxis = Vec3(0.0f, 0.0f, 1.0f);\n"
+    },
+    {
+      "new": "    IObject* const root=getRootParent(this);\n    float stabilization=0.0f;\n    IObject* const parent=object_detail::LayoutAccess::parent(this);\n    Vec3 rotation(m_currentRotation.x,m_currentRotation.y,m_currentRotation.z);\n    if (t->m_automaticYawStabilization) {\n        if (root && parent!=root) {\n            const float* const parentZ=parent->getAbsoluteTransformation().m+8;\n            const float* const rootZ=root->getAbsoluteTransformation().m+8;\n            float zDot=rootZ[0];\n            zDot*=parentZ[0];\n            zDot+=rootZ[1]*parentZ[1];\n            zDot+=rootZ[2]*parentZ[2];\n            const float* const parentZ2=parent->getAbsoluteTransformation().m+8;\n            const float* const rootX=root->getAbsoluteTransformation().m;\n            const float xDot=clampUnit(rotation_arithmetic::dot(rootX,parentZ2));\n            stabilization=asinf(clampUnit(xDot))*57.295776f;\n            if (0.0f>zDot) stabilization=180.0f-stabilization;\n        }\n        rotation.x-=stabilization;\n    }\n",
+      "old": "    IObject* const root=getRootParent(this);\n    IObject* const parent=object_detail::LayoutAccess::parent(this);\n    Vec3 rotation=m_currentRotation;\n    if (t->m_automaticYawStabilization) {\n        float stabilization=(0);\n        if (root && parent!=root) {\n            const Mat4& parentAbs=parent->getAbsoluteTransformation();\n            const Mat4& rootAbs=root->getAbsoluteTransformation();\n            const float zDot=rotation_arithmetic::storedDot(rootAbs.m+8,parentAbs.m+8);\n            const Mat4& parentAbs2=parent->getAbsoluteTransformation();\n            const Mat4& rootAbs2=root->getAbsoluteTransformation();\n            float xDot=rotation_arithmetic::dot(rootAbs2.m,parentAbs2.m+8);\n            if ((((-1))>(xDot))) xDot=(-1);\n            if (((xDot)>((1)))) xDot=(1);\n             \n            stabilization=(((asinf(((float)(xDot)))))*((57.295776f)));  \n            if ((((0))>((zDot)))) stabilization=(((180))-(stabilization));\n        }\n        rotation.x=((float)((((rotation.x))-(stabilization))));\n    }\n"
     }
   ],
   "version": 1

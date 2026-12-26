@@ -3,6 +3,10 @@
     {
       "new": "#include <iostream>\n#include \"OrderMarker.h\"\n",
       "old": "\n#include \"OrderMarker.h\"\n"
+    },
+    {
+      "new": "    IObject* object = m_object.get();\n    if (object)\n        game->destroyObject(object);\n",
+      "old": "    if (m_object.get())\n        game->destroyObject(m_object.get());\n"
     }
   ],
   "version": 1

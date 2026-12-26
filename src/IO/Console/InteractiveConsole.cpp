@@ -1,5 +1,5 @@
 /* RECON: partial 33:4538 */ #line 1 "IO/Console/InteractiveConsole.cpp"
- 
+#include <iostream>
 #include "InteractiveConsole.h"
 #include "BackendConsole.h"
 #include <cstdio>
@@ -278,11 +278,14 @@ void InteractiveConsole::setPrompt(const std::string& prompt)
 
  
 bool InteractiveConsole::bindKeyToConsoleScript(int key, const std::string& script)
-/* RECON: different 33:15966 */ {
-    const bool valid = static_cast<unsigned int>(key) - 1 < 12;
-    if (valid)
-        m_keyBindings[key - 1].assign(script);
-    return valid;
+{
+    if (static_cast<unsigned int>(key) - 1 < 12)
+    {
+        std::string* binding = &m_keyBindings[key - 1];
+        binding->assign(script);
+        return true;
+    }
+    return false;
 }
 
  
@@ -334,9 +337,10 @@ bool InteractiveConsole::run(const std::string& file, const std::string& a1, con
     return m_parser->run(file, a1, a2, a3, a4, a5, a6, a7, a8, result);
 }
 void InteractiveConsole::setExitCallBack(void (*fn)(void*), void* data)
-/* RECON: different 33:25510 */ {
-    m_parser->m_exitCallBack = fn;
-    m_parser->m_exitCallBackData = data;
+{
+    Parser* parser = m_parser;
+    parser->m_exitCallBack = fn;
+    parser->m_exitCallBackData = data;
 }
 bool InteractiveConsole::addVariable(const std::string& name, const std::string& value)
 {

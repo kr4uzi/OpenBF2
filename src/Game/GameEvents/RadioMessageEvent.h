@@ -29,7 +29,7 @@ public:
         , m_channel(channel)
         , m_type(type) /* RECON: unverified */ {}
 #endif
-    virtual ~RadioMessageEvent() /* RECON: different 33:40536 33:45949 */ {}
+    virtual ~RadioMessageEvent() {}
 
     virtual int  getType() const;                             
     virtual void executeClient();                             

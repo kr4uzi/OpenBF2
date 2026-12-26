@@ -87,6 +87,30 @@
     {
       "new": "    const std::string text = out.str();\n    stream->write(text.c_str(), text.length());\n    return true;\n",
       "old": "    const std::string text = out.str();\n    return stream->write(text.c_str(), static_cast<unsigned int>(text.size())) == text.size();\n"
+    },
+    {
+      "new": "void RotationalBundleTemplate::setAcceleration(const Vec3& acceleration)\n{\n    const Vec3 value(acceleration.x, acceleration.y, acceleration.z);\n    m_acceleration = value;\n}\n",
+      "old": "void RotationalBundleTemplate::setAcceleration(const Vec3& acceleration) { m_acceleration = acceleration; }\n"
+    },
+    {
+      "new": "           static_cast<unsigned int>(m_inputToRoll) - 4u <= 1u;\n",
+      "old": "           static_cast<unsigned int>(m_inputToRoll) - 4u < 2u;\n"
+    },
+    {
+      "new": "#include <iostream>\n#include \"RotationalBundleTemplate.h\"\n",
+      "old": "\n#include \"RotationalBundleTemplate.h\"\n"
+    },
+    {
+      "new": "    if (static_cast<unsigned int>(m_inputToYaw) - 1u < 2u) return true;\n    if (static_cast<unsigned int>(m_inputToPitch) - 1u < 2u) return true;\n    if (static_cast<unsigned int>(m_inputToRoll) - 1u < 2u) return true;\n    if (static_cast<unsigned int>(m_inputToYaw) - 4u < 2u) return true;\n    if (static_cast<unsigned int>(m_inputToPitch) - 4u < 2u) return true;\n    return static_cast<unsigned int>(m_inputToRoll) - 4u <= 1u;\n",
+      "old": "    return static_cast<unsigned int>(m_inputToYaw) - 1u < 2u ||\n           static_cast<unsigned int>(m_inputToPitch) - 1u < 2u ||\n           static_cast<unsigned int>(m_inputToRoll) - 1u < 2u ||\n           static_cast<unsigned int>(m_inputToYaw) - 4u < 2u ||\n           static_cast<unsigned int>(m_inputToPitch) - 4u < 2u ||\n           static_cast<unsigned int>(m_inputToRoll) - 4u <= 1u;\n"
+    },
+    {
+      "new": "void RotationalBundleTemplate::setAcceleration(const Vec3& acceleration)\n{\n    Vec3& target = m_acceleration;\n    target.x = acceleration.x;\n    target.y = acceleration.y;\n    target.z = acceleration.z;\n}\n",
+      "old": "void RotationalBundleTemplate::setAcceleration(const Vec3& acceleration)\n{\n    const Vec3 value(acceleration.x, acceleration.y, acceleration.z);\n    m_acceleration = value;\n}\n"
+    },
+    {
+      "new": "void RotationalBundleTemplate::setAcceleration(const Vec3& acceleration)\n{\n    const float x = acceleration.x;\n    const float y = acceleration.y;\n    const float z = acceleration.z;\n    Vec3& target = m_acceleration;\n    target.x = x;\n    target.y = y;\n    target.z = z;\n}\n",
+      "old": "void RotationalBundleTemplate::setAcceleration(const Vec3& acceleration)\n{\n    Vec3& target = m_acceleration;\n    target.x = acceleration.x;\n    target.y = acceleration.y;\n    target.z = acceleration.z;\n}\n"
     }
   ],
   "version": 1

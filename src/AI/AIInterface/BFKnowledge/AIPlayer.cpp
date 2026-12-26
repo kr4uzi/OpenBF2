@@ -156,12 +156,10 @@ void AIPlayer::setPlayer(int playerId)
  
  
 void AIPlayer::setPlayer(world::IPlayer* player)
-/* RECON: different 33:42882 */ {
-    IAIPlayerFactory* const factory =
-        static_cast<IAIPlayerFactory*>(CommonSingletonServer::m_iaiPlayerFactory);
-
+{
     if (m_player)
-        factory->removeIdToPlayerMapping(this);
+        static_cast<IAIPlayerFactory*>(CommonSingletonServer::m_iaiPlayerFactory)
+            ->removeIdToPlayerMapping(this);
 
     m_player = player;
 
@@ -170,8 +168,6 @@ void AIPlayer::setPlayer(world::IPlayer* player)
          
         static_cast<IAIPlayerFactory*>(CommonSingletonServer::m_iaiPlayerFactory)
             ->setIdToPlayerMapping(this);
-#else
-        factory->setIdToPlayerMapping(this);
 #endif
 
     if (m_player && m_viewDistance == 0.0f)
@@ -332,7 +328,8 @@ unsigned int AIPlayer::getPlayerControlObjectId()
  
  
 IAIObject* AIPlayer::getSoldier()
-/* RECON: different 33:65839 */ {
+{
+    char text[368];
     if (!m_player->getDefaultVehicle())
         std::abort();
     return static_cast<IAIObject*>(m_player->getDefaultVehicle()->getAIComponent());
@@ -497,7 +494,8 @@ bool AIPlayer::getIsAIPlayer()
  
  
 const void* AIPlayer::getCameraTransformation() const
-/* RECON: different 33:42211 */ {
+{
+    char text[336];
     world::ICameraObject* const camera = m_player->getCamera();
     if (!camera)
         return identityMatrix;

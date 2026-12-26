@@ -1,4 +1,4 @@
-/* RECON: partial */ #line 1 "Game/GameEvents/DataBlockEvent.h"
+#line 1 "Game/GameEvents/DataBlockEvent.h"
 #ifndef GAME_GAMEEVENTS_DATABLOCKEVENT_H
 #define GAME_GAMEEVENTS_DATABLOCKEVENT_H
 
@@ -18,7 +18,7 @@ public:
     DataBlockEvent();
 
     DataBlockEvent(unsigned int blockEventId, unsigned int blockLength);
-    virtual ~DataBlockEvent() /* RECON: different 33:44448 33:60611 */ {}
+    virtual ~DataBlockEvent() {}
 
     virtual int getType() const { return GEDataBlock; }
     virtual void executeClient();

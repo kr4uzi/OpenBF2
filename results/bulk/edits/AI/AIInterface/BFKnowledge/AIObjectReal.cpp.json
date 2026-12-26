@@ -11,6 +11,10 @@
     {
       "new": "inline IBFTimer* timer() { return static_cast<IBFTimer*>(CommonSingletonServer::m_iBFTimer); }\n",
       "old": "IBFTimer* timer() { return static_cast<IBFTimer*>(CommonSingletonServer::m_iBFTimer); }\n"
+    },
+    {
+      "new": "#include <iostream>\n#include \"AIObjectReal.h\"\n",
+      "old": "\n#include \"AIObjectReal.h\"\n"
     }
   ],
   "version": 1

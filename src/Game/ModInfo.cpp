@@ -1,7 +1,7 @@
 /* RECON: partial 33:2938 */ #line 1 "Game/ModInfo.cpp"
  
  
-
+#include <iostream>
 #include "ModInfo.h"
 
 #include <cstring>                        
@@ -338,7 +338,8 @@ bool ModInfo::parseMapDesc(Mod* mod, const std::string& levelsPath, Map* map)
  
  
 std::vector<IModInfo::Mod>* ModInfo::getModList()
-/* RECON: different 33:12255 */ {
+{
+    char buffer[312];
     if (m_initialised)
         return &m_mods;
 

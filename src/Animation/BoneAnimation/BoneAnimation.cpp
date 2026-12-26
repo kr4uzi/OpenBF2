@@ -1,6 +1,6 @@
 /* RECON: partial 33:3169 */ #line 1 "Animation/BoneAnimation/BoneAnimation.cpp"
  
-
+#include <iostream>
 #include "BoneAnimation.h"
 #include "AnimationSampleArithmetic.h"
 #include "AnimationManager.h"
@@ -39,7 +39,6 @@ BoneAnimation::BoneAnimation()
     , m_boneIdToIndex(0)
     , m_jitterChance(0)                    
     , m_jitterAmplitude(0.0f)              
-    , m_memoryUsed(0)
 /* RECON: unverified */ {
     m_compressed.frameCount    = 0;        
     m_compressed.boneCount     = 0;        

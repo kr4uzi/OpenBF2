@@ -5,7 +5,7 @@
  
  
  
-
+#include <iostream>
 #include "Emitter.h"
 #include "../../../Platform/X87Compat.h"
 #include "../../../Core/RandomSample.h"
@@ -50,10 +50,10 @@ namespace world {
 
  
 void clipParams(float& value, float& variation)
-/* RECON: different 33:54092 */ {
+{
     if (value < 0.0f)
         value = 0.0f;
-    variation = std::fabs(variation);
+    variation = ::fabs(variation);
     if (value > variation)
     {
         const float oldVariation = variation;
@@ -88,106 +88,116 @@ void EmitterTemplate::setDelay(ContRandDist distribution, float value, float var
 void EmitterTemplate::setTimeToLive(ContRandDist distribution, float value, float variation, bool)
 /* RECON: different 33:12576 */ {
     clipParams(value, variation);
-    m_timeToLive.distribution = distribution;
-    m_timeToLive.value = value;
-    m_timeToLive.relative = false;
-    m_timeToLive.variation = variation;
+    RandomDistribution& target = m_timeToLive;
+    target.distribution = distribution;
+    target.value = value;
+    target.variation = variation;
+    target.relative = false;
 }
 
  
 void EmitterTemplate::setRelativePositionInDof(ContRandDist distribution, float value,
                                             float variation, bool relative)
-/* RECON: different 33:13451 */ {
-    m_relativePosition[0].distribution = distribution;
-    m_relativePosition[0].value = value;
-    m_relativePosition[0].variation = variation;
-    m_relativePosition[0].relative = relative;
+{
+    RandomDistribution& target = m_relativePosition[0];
+    target.distribution = distribution;
+    target.value = value;
+    target.variation = variation;
+    target.relative = relative;
 }
 
  
 void EmitterTemplate::setRelativePositionInUp(ContRandDist distribution, float value,
                                             float variation, bool relative)
-/* RECON: different 33:28511 */ {
-    m_relativePosition[1].distribution = distribution;
-    m_relativePosition[1].value = value;
-    m_relativePosition[1].variation = variation;
-    m_relativePosition[1].relative = relative;
+{
+    RandomDistribution& target = m_relativePosition[1];
+    target.distribution = distribution;
+    target.value = value;
+    target.variation = variation;
+    target.relative = relative;
 }
 
  
 void EmitterTemplate::setRelativePositionInRight(ContRandDist distribution, float value,
                                             float variation, bool relative)
-/* RECON: different 33:40701 */ {
-    m_relativePosition[2].distribution = distribution;
-    m_relativePosition[2].value = value;
-    m_relativePosition[2].variation = variation;
-    m_relativePosition[2].relative = relative;
+{
+    RandomDistribution& target = m_relativePosition[2];
+    target.distribution = distribution;
+    target.value = value;
+    target.variation = variation;
+    target.relative = relative;
 }
 
  
 void EmitterTemplate::setPositionalSpeedInDof(ContRandDist distribution, float value,
                                             float variation, bool relative)
-/* RECON: different 33:61020 */ {
-    m_positionalSpeed[0].distribution = distribution;
-    m_positionalSpeed[0].value = value;
-    m_positionalSpeed[0].variation = variation;
-    m_positionalSpeed[0].relative = relative;
+{
+    RandomDistribution& target = m_positionalSpeed[0];
+    target.distribution = distribution;
+    target.value = value;
+    target.variation = variation;
+    target.relative = relative;
 }
 
  
 void EmitterTemplate::setPositionalSpeedInUp(ContRandDist distribution, float value,
                                             float variation, bool relative)
-/* RECON: different 33:19337 */ {
-    m_positionalSpeed[1].distribution = distribution;
-    m_positionalSpeed[1].value = value;
-    m_positionalSpeed[1].variation = variation;
-    m_positionalSpeed[1].relative = relative;
+{
+    RandomDistribution& target = m_positionalSpeed[1];
+    target.distribution = distribution;
+    target.value = value;
+    target.variation = variation;
+    target.relative = relative;
 }
 
  
 void EmitterTemplate::setPositionalSpeedInRight(ContRandDist distribution, float value,
                                             float variation, bool relative)
-/* RECON: different 33:55894 */ {
-    m_positionalSpeed[2].distribution = distribution;
-    m_positionalSpeed[2].value = value;
-    m_positionalSpeed[2].variation = variation;
-    m_positionalSpeed[2].relative = relative;
+{
+    RandomDistribution& target = m_positionalSpeed[2];
+    target.distribution = distribution;
+    target.value = value;
+    target.variation = variation;
+    target.relative = relative;
 }
 
  
 void EmitterTemplate::setRotationalSpeedInDof(ContRandDist distribution, float value,
                                             float variation, bool relative)
-/* RECON: different 33:39926 */ {
-    m_rotationalSpeed[0].distribution = distribution;
-    m_rotationalSpeed[0].value = value;
-    m_rotationalSpeed[0].variation = variation;
-    m_rotationalSpeed[0].relative = relative;
+{
+    RandomDistribution& target = m_rotationalSpeed[0];
+    target.distribution = distribution;
+    target.value = value;
+    target.variation = variation;
+    target.relative = relative;
 }
 
  
 void EmitterTemplate::setRotationalSpeedInUp(ContRandDist distribution, float value,
                                             float variation, bool relative)
-/* RECON: different 33:19059 */ {
-    m_rotationalSpeed[1].distribution = distribution;
-    m_rotationalSpeed[1].value = value;
-    m_rotationalSpeed[1].variation = variation;
-    m_rotationalSpeed[1].relative = relative;
+{
+    RandomDistribution& target = m_rotationalSpeed[1];
+    target.distribution = distribution;
+    target.value = value;
+    target.variation = variation;
+    target.relative = relative;
 }
 
  
 void EmitterTemplate::setRotationalSpeedInRight(ContRandDist distribution, float value,
                                             float variation, bool relative)
-/* RECON: different 33:33590 */ {
-    m_rotationalSpeed[2].distribution = distribution;
-    m_rotationalSpeed[2].value = value;
-    m_rotationalSpeed[2].variation = variation;
-    m_rotationalSpeed[2].relative = relative;
+{
+    RandomDistribution& target = m_rotationalSpeed[2];
+    target.distribution = distribution;
+    target.value = value;
+    target.variation = variation;
+    target.relative = relative;
 }
 
  
 void EmitterTemplate::setIntensityOverTime(int index, float value)
 /* RECON: different 33:14323 */ {
-    value = std::fabs(value);
+    value = static_cast<float>(::fabs(static_cast<double>(value)));
     if (static_cast<unsigned int>(index) < 102)
     {
         m_intensityOverTime.m_samples[index] = value;

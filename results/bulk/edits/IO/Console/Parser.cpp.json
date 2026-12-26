@@ -19,6 +19,14 @@
     {
       "new": "    std::map<std::string, std::string, NoCaseStringCompare>::iterator entry;\n    entry = m_levels[m_depth].m_constants.find(name);\n    if (entry != m_levels[m_depth].m_constants.end())\n        return false;\n    m_levels[m_depth].m_constants.insert(\n        std::map<std::string, std::string, NoCaseStringCompare>::value_type(name, value));\n    return true;\n",
       "old": "    __typeof__(m_levels[m_depth].m_constants) &constants = m_levels[m_depth].m_constants;\n    if (constants.find(name) != constants.end())\n        return false;\n    constants.insert(std::make_pair(name, value));\n    return true;\n"
+    },
+    {
+      "new": "#include <iostream>\n#include \"Parser.h\"\n",
+      "old": " \n#include \"Parser.h\"\n"
+    },
+    {
+      "new": "namespace dice { namespace hfe { namespace console {\n\nstd::string g_ignoredString = std::string();\n",
+      "old": "namespace dice { namespace hfe { namespace console {\n"
     }
   ],
   "version": 1

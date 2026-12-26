@@ -17,7 +17,7 @@ public:
     VerifyPlayerTeamEvent(world::IPlayer* localPlayer, world::IPlayer* player);
     VerifyPlayerTeamEvent()
         : m_playerTeamId(0), m_localPlayerTeamId(0), m_playerId(0), m_localPlayerId(0) /* RECON: unverified */ {}
-    virtual ~VerifyPlayerTeamEvent() /* RECON: different 33:47674 33:53363 */ {}
+    virtual ~VerifyPlayerTeamEvent() {}
 
     virtual int getType() const { return GEVerifyPlayerTeam; }
     virtual void logInfo(bool, int);

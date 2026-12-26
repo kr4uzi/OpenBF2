@@ -111,8 +111,7 @@ static int  bf2MessageHandler(HWND hwnd, UINT message, WPARAM wParam, LPARAM lPa
 #endif
 
 BF2::BF2()
-    : m_engine(0)
-/* RECON: different 33:41534 33:61818 */ {
+{
 }
 
  

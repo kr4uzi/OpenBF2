@@ -19,6 +19,10 @@
     {
       "new": "",
       "old": "protected:\n    ~IGameEventMaker() {}                               \n"
+    },
+    {
+      "new": "    virtual ~GameEvent();\n",
+      "old": "    virtual ~GameEvent() {}                             \n"
     }
   ],
   "version": 1

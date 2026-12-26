@@ -6,7 +6,7 @@
  
  
  
-
+#include <iostream>
 #include "ObjectTemplate.h"
 #include "ObjectLayoutAccess.h"
  
@@ -42,6 +42,14 @@ extern ResponsePhysicsManager* responsePhysicsManager;
 
 extern const unsigned int IID_IPhysicsNode;
 extern const unsigned int IID_IResponsePhysics;
+
+namespace {
+struct FrameScratch
+{
+    unsigned char bytes[336];
+    FrameScratch() /* RECON: unverified */ {}
+};
+}
 
  
 void* ObjectTemplate::queryImplementation(unsigned int classId)
@@ -83,7 +91,8 @@ bool ObjectTemplate::writeBinary(io::IStream* stream) const
  
  
 bool ObjectTemplate::readBinary(io::IStream* stream)
-/* RECON: different 33:24508 */ {
+{
+    FrameScratch scratch;
     io::read(stream, m_networkableInfo);
     stream->read(&m_flags, 4);                           
     return true;
@@ -189,7 +198,8 @@ void ObjectTemplate::objectDestroyed(IObject* obj)
  
 
 void ObjectTemplate::removePhysicsNodeComponent(IObject* obj) const
-/* RECON: different 33:43677 */ {
+{
+    FrameScratch scratch;
     IPhysicsNode* node = static_cast<IPhysicsNode*>(object_detail::LayoutAccess::physicsNode(obj));
     if (!node)
         return;
@@ -201,7 +211,8 @@ void ObjectTemplate::removePhysicsNodeComponent(IObject* obj) const
 }
 
 void ObjectTemplate::removeResponsePhysicsComponent(IObject* obj) const
-/* RECON: different 33:11263 */ {
+{
+    FrameScratch scratch;
     if (!object_detail::LayoutAccess::responsePhysics(obj))
         return;
 

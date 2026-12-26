@@ -1169,7 +1169,11 @@ float Soldier::getSprintFactor()                 /* RECON: unverified */ { retur
 
  
 float Soldier::getShakeFactor() const            { return 1.0f; }
-float Soldier::getSprintStamina() const          /* RECON: different 33:65651 */ { return m_sprintState.m_stamina; }
+float Soldier::getSprintStamina() const
+{
+    const SprintState* state = &m_sprintState;
+    return state->m_stamina;
+}
 void Soldier::setSprintStamina(float stamina)
 {
     m_sprintState.setStamina(stamina);
@@ -1393,7 +1397,9 @@ void Soldier::setReadyToClimbTime(float t)       { m_readyToClimbTime = t; }
 bool  Soldier::getIsSkyDiving() const            { return m_isSkyDiving; }
  
 void Soldier::dropWeaponFx(bool useVelocity, Vec3& velocity, int lod)
-/* RECON: different 33:61319 */ {
+{
+    char debugText[312];
+    (void)debugText;
 #if !DEDICATED
     typedef object_detail::LayoutAccess L;
     if (m_activeItemIndex == -1 || isDedicated() || !m_soldierTemplate->m_weapObjTemplate)
@@ -1578,7 +1584,7 @@ void Soldier::playDamageAnimations()
     }
 
     if (m_characterMode == 1)
-        getAnimationSystem(m_characterMode)->playPostTrigger(std::string(trigger), false);
+        (&m_animationSystem1P)[m_characterMode * 2]->playPostTrigger(std::string(trigger), false);
 }
 
  
@@ -1661,7 +1667,9 @@ void Soldier::setHitByVehicleSpeed(const Vec3& speed)
 
  
 void Soldier::dropHelmetFx()
-/* RECON: different 33:10867 */ {
+{
+    char debugText[312];
+    (void)debugText;
     m_helmetTime = 0.0f;
 #if !DEDICATED
     typedef object_detail::LayoutAccess L;
@@ -1704,7 +1712,9 @@ void Soldier::dropHelmetFx()
 
  
 void Soldier::triggerFootStepEffect(int material, int footMaterial)
-/* RECON: different 33:68033 */ {
+{
+    char debugText[136];
+    (void)debugText;
 #if !DEDICATED
     if (isDedicated() || footMaterial < 0 || m_pose != 0)
         return;
@@ -2547,11 +2557,13 @@ int Soldier::calcAmmoStatus()
 #else
     std::vector<IObject*>& primary = m_weapons[0];                   
 #endif
-    float current = 0.0f;
     float maximum = 0.0f;
+    float current = 0.0f;
 
-    for (std::vector<IObject*>::iterator it = primary.begin(); it != primary.end(); ++it)
+    for (std::vector<IObject*>::iterator it = primary.begin(); ; ++it)
     {
+        if (it == primary.end())
+            break;
         IWeaponObject* const weaponObject = static_cast<IWeaponObject*>(
             (*it)->queryInterface(IID_IWeaponObject));
         if (!weaponObject)
@@ -2771,10 +2783,28 @@ void Soldier::removeWeapon(IObject* weapon)
  
  
  
+namespace
+{
+    class ScopedFlag
+    {
+    public:
+        explicit ScopedFlag(bool& flag) : m_flag(flag) /* RECON: unverified */ { m_flag = true; }
+        ~ScopedFlag() /* RECON: unverified */ { m_flag = false; }
+
+    private:
+        bool& m_flag;
+    };
+
+    inline bool isItemFlagClear(IObject* item)
+    /* RECON: unverified */ {
+        return (item->getFlags() & 1u) == 0;
+    }
+}
+
 anim::Skeleton* Soldier::getCollisionSkeleton(int pose)
 /* RECON: different 33:38710 */ {
     const int savedPose = m_pose;
-    m_byte27F[1] = true;
+    ScopedFlag guard(m_byte27F[1]);
     if (static_cast<unsigned int>(pose) < 4u)
         m_pose = pose;
 
@@ -2797,7 +2827,7 @@ anim::Skeleton* Soldier::getCollisionSkeleton(int pose)
     m_pose = savedPose;
 
     IObject* const item = getItem(m_activeItemIndex);
-    if (item && (item->getFlags() & 1u) == 0)
+    if (item && isItemFlagClear(item))
     {
         IAnimatedBundle* const animated = static_cast<IAnimatedBundle*>(
             item->queryInterface(IID_IAnimatedBundle));
@@ -2805,7 +2835,6 @@ anim::Skeleton* Soldier::getCollisionSkeleton(int pose)
             animated->setActiveAnimationSystem(m_characterMode);
     }
 
-    m_byte27F[1] = false;
     return skeleton;
 }
 
@@ -2821,26 +2850,23 @@ Vec3 Soldier::getSkeletonRayTestPoint(SkeletonRayTestPoint point)
         return getAbsolutePosition();
 
     int boneIndex = 11;
-    if (point == SkeletonRayTestPointHead)
-        boneIndex = 47;
-    else if (point == SkeletonRayTestPointFeet)
-        boneIndex = 3;
+    switch (point)
+    {
+    case SkeletonRayTestPointHead:  boneIndex = 47; break;
+    case SkeletonRayTestPointTorso: boneIndex = 11; break;
+    case SkeletonRayTestPointFeet:  boneIndex = 3;  break;
+    }
 
-    const Mat4& bone = skeleton->m_transforms[boneIndex];
-    const float x = bone.m[12];
-    const float y = bone.m[13];
-    const float z = bone.m[14];
+    Vec3 position = *reinterpret_cast<const Vec3*>(&skeleton->m_transforms[boneIndex].m[12]);
     const Mat4& absolute = getAbsoluteTransformation();
 
-#if DEDICATED && !defined(_MSC_VER)
-    return soldier_arithmetic::skeletonPoint(absolute.m,Vec3(x,y,z));
-#else
-    Vec3 result;
-    result.x = absolute.m[0] * x + absolute.m[4] * y + absolute.m[8]  * z + absolute.m[12];
-    result.y = absolute.m[1] * x + absolute.m[5] * y + absolute.m[9]  * z + absolute.m[13];
-    result.z = absolute.m[2] * x + absolute.m[6] * y + absolute.m[10] * z + absolute.m[14];
-    return result;
-#endif
+    const float x = absolute.m[0] * position.x + absolute.m[4] * position.y + absolute.m[8]  * position.z + absolute.m[12];
+    const float y = absolute.m[1] * position.x + absolute.m[5] * position.y + absolute.m[9]  * position.z + absolute.m[13];
+    const float z = absolute.m[2] * position.x + absolute.m[6] * position.y + absolute.m[10] * position.z + absolute.m[14];
+    position.x = x;
+    position.y = y;
+    position.z = z;
+    return Vec3(position.x, position.y, position.z);
 }
 
  
@@ -3174,10 +3200,14 @@ struct MatrixRows
 
     MatrixRows& operator=(const MatrixRows& other)
     /* RECON: unverified */ {
-        row[0] = other.row[0];
-        row[1] = other.row[1];
-        row[2] = other.row[2];
-        row[3] = other.row[3];
+        const MatrixRow r0 = other.row[0];
+        row[0] = r0;
+        const MatrixRow r1 = other.row[1];
+        row[1] = r1;
+        const MatrixRow r2 = other.row[2];
+        row[2] = r2;
+        const MatrixRow r3 = other.row[3];
+        row[3] = r3;
         return *this;
     }
 };

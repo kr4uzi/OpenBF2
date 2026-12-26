@@ -1,0 +1,29 @@
+{
+  "edits": [
+    {
+      "new": "int DefaultAmmoComp::release()\n{\n    const int remaining = m_refCount - 1;\n    m_refCount = remaining;\n    if (remaining == 0 && this)\n        delete this;\n    return remaining;\n}\n",
+      "old": "int DefaultAmmoComp::release()\n{\n    const int remaining = m_refCount - 1;\n    const bool last = (m_refCount == 1);\n    m_refCount = remaining;\n    if (last && this)\n        delete this;\n    return remaining;\n}\n"
+    },
+    {
+      "new": "    if (iid == IID_IBase)\n        return static_cast<IObjectComponent*>(self);\n    if (iid == IID_IObjectComponent)\n        return static_cast<IObjectComponent*>(self);\n    if (iid == IID_IWeaponComp)\n        return static_cast<IObjectComponent*>(self);\n    if (iid == IID_IWeaponAmmoComp)\n        return static_cast<IWeaponAmmoComp*>(self);\n    return 0;\n",
+      "old": "    if (iid == IID_IBase || iid == IID_IObjectComponent)\n        return static_cast<IObjectComponent*>(self);\n    if (iid == IID_IWeaponComp || iid == IID_IWeaponAmmoComp)\n        return static_cast<IWeaponAmmoComp*>(self);\n    return 0;\n"
+    },
+    {
+      "new": "    int remaining = m_refCount;\n    --remaining;\n    m_refCount = remaining;\n    if (remaining == 0 && this)\n",
+      "old": "    const int remaining = m_refCount - 1;\n    m_refCount = remaining;\n    if (remaining == 0 && this)\n"
+    },
+    {
+      "new": "    if (iid == IID_IWeaponComp)\n        return static_cast<IWeaponComp*>(self);\n    IWeaponAmmoComp* const ammo = static_cast<IWeaponAmmoComp*>(self);\n    return (iid == IID_IWeaponAmmoComp) ? ammo : 0;\n",
+      "old": "    if (iid == IID_IWeaponComp)\n        return static_cast<IObjectComponent*>(self);\n    if (iid == IID_IWeaponAmmoComp)\n        return static_cast<IWeaponAmmoComp*>(self);\n    return 0;\n"
+    },
+    {
+      "new": "#include <iostream>\n#include \"DefaultAmmoComp.h\"\n",
+      "old": "\n#include \"DefaultAmmoComp.h\"\n"
+    },
+    {
+      "new": "    if (iid == IID_IBase)\n        return const_cast<IObjectComponent*>(static_cast<const IObjectComponent*>(this));\n    if (iid == IID_IObjectComponent)\n        return const_cast<IObjectComponent*>(static_cast<const IObjectComponent*>(this));\n    if (iid == IID_IWeaponComp)\n        return const_cast<IWeaponComp*>(static_cast<const IWeaponComp*>(this));\n    const IWeaponAmmoComp* const ammo = static_cast<const IWeaponAmmoComp*>(this);\n    return (iid == IID_IWeaponAmmoComp) ? const_cast<IWeaponAmmoComp*>(ammo) : 0;\n",
+      "old": "    DefaultAmmoComp* const self = const_cast<DefaultAmmoComp*>(this);\n\n    if (iid == IID_IBase)\n        return static_cast<IObjectComponent*>(self);\n    if (iid == IID_IObjectComponent)\n        return static_cast<IObjectComponent*>(self);\n    if (iid == IID_IWeaponComp)\n        return static_cast<IWeaponComp*>(self);\n    IWeaponAmmoComp* const ammo = static_cast<IWeaponAmmoComp*>(self);\n    return (iid == IID_IWeaponAmmoComp) ? ammo : 0;\n"
+    }
+  ],
+  "version": 1
+}

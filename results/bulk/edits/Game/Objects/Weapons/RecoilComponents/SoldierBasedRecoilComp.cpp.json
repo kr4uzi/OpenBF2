@@ -27,6 +27,10 @@
     {
       "new": "    if (m_zoomed)\n        return m_soldierTemplate->getZoomModifier();\n    return 1.0f;\n",
       "old": "    return m_zoomed ? m_soldierTemplate->getZoomModifier() : 1.0f;\n"
+    },
+    {
+      "new": "#include <iostream>\n#include \"SoldierBasedRecoilComp.h\"\n",
+      "old": "\n#include \"SoldierBasedRecoilComp.h\"\n"
     }
   ],
   "version": 1

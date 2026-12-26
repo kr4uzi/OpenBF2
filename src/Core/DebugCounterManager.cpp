@@ -434,9 +434,11 @@ void DebugCounterManager::graphPos(int x, int y)
 
     if (m_graph)
     {
-        const float rect[4] = { static_cast<float>(x), static_cast<float>(y),
-                                static_cast<float>(m_graphWidth),
-                                static_cast<float>(m_graphHeight) };
+        float rect[4];
+        rect[0] = static_cast<float>(x);
+        rect[1] = static_cast<float>(y);
+        rect[2] = static_cast<float>(m_graphWidth);
+        rect[3] = static_cast<float>(m_graphHeight);
         vslot<VFn_rect>(m_graph, 0x10)(m_graph, rect);
     }
 }
@@ -449,9 +451,11 @@ void DebugCounterManager::graphSize(int width, int height)
 
     if (m_graph)
     {
-        const float rect[4] = { static_cast<float>(m_graphPosX),
-                                static_cast<float>(m_graphPosY),
-                                static_cast<float>(width), static_cast<float>(height) };
+        float rect[4];
+        rect[0] = static_cast<float>(m_graphPosX);
+        rect[1] = static_cast<float>(m_graphPosY);
+        rect[2] = static_cast<float>(width);
+        rect[3] = static_cast<float>(height);
         vslot<VFn_rect>(m_graph, 0x10)(m_graph, rect);
     }
 }
@@ -481,7 +485,7 @@ IDebugCounter* DebugCounterManager::getCounterByName(const char* name)
         IDebugCounter* c = m_counterVec[i];
         if (c)
         {
-            const char* counterName = vslot<VFn_name>(c, 0x00)(c);
+            const char* counterName = counterCalls(c)->getName();
             if (compareIgnoreCase(name, counterName))            
                 return m_counterVec[i];
         }

@@ -47,6 +47,26 @@
     {
       "new": "class ControlMapSettings : public IControlMap\n{\npublic:\n    char  m_unknown[0x30];\n    bool  m_invertMouse;\n    float m_mouseSensitivity;\n    float m_keyboardSensitivity;\n    float m_axisScale[4];\n    float m_yawFactor;\n    float m_pitchFactor;\n};\n\nconst int playerInputPushAndHold[] = {\n",
       "old": "const int playerInputPushAndHold[] = {\n"
+    },
+    {
+      "new": "    std::map<int, IControlMap*>::iterator it;\n    for (it = m_byId.begin(); it != m_byId.end(); ++it)\n",
+      "old": "    for (std::map<int, IControlMap*>::iterator it = m_byId.begin(); it != m_byId.end(); ++it)\n"
+    },
+    {
+      "new": "",
+      "old": "    const bool dead = (m_refCount == 1);\n"
+    },
+    {
+      "new": "    if (count == 0)\n",
+      "old": "    if (dead)\n"
+    },
+    {
+      "new": "    for (std::map<int, IControlMap*>::iterator it = m_byId.begin(); it != m_byId.end(); ++it)\n        it->second->update(deltaTime);\n",
+      "old": "    std::map<int, IControlMap*>::iterator it;\n    for (it = m_byId.begin(); it != m_byId.end(); ++it)\n        it->second->update(deltaTime);           \n"
+    },
+    {
+      "new": "    int count = m_refCount;\n    --count;\n    m_refCount = count;\n\n    if (count == 0)\n",
+      "old": "    const int count = m_refCount - 1;\n    m_refCount = count;\n\n    if (count == 0)\n"
     }
   ],
   "version": 1

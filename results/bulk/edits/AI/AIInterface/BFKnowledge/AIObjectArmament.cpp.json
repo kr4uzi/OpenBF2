@@ -35,6 +35,10 @@
     {
       "new": "    std::vector<IWeapon*>::iterator it;\n    for (it = m_weapons.begin(); it != m_weapons.end(); it++)\n    {\n        if (*it && (*it)->getAmmo() && !(*it)->getWeaponType())\n",
       "old": "    for (std::vector<IWeapon*>::iterator it = m_weapons.begin(); it != m_weapons.end(); ++it)\n    {\n        if (*it && (*it)->getAmmo() && !(*it)->getWeaponType())\n"
+    },
+    {
+      "new": "#include <iostream>\n#include \"AIObjectArmament.h\"\n",
+      "old": "\n#include \"AIObjectArmament.h\"\n"
     }
   ],
   "version": 1

@@ -1,6 +1,6 @@
 /* RECON: partial 33:2051 */ #line 1 "Game/Objects/GameLogicComp/RadioGLCompTemplate.cpp"
  
-
+#include <iostream>
 #include "../RadioGLCompTemplate.h"
 
 #include "RadioGLComp.h"
@@ -41,8 +41,10 @@ void RadioGLCompTemplate::addRef()  { ++m_refCount; }
 int  RadioGLCompTemplate::getRef()  { return m_refCount; }
 
 int RadioGLCompTemplate::release()
-/* RECON: different 33:37261 */ {
-    const int remaining = --m_refCount;
+{
+    int remaining = m_refCount;
+    remaining = remaining - 1;
+    m_refCount = remaining;
     if (remaining == 0 && this)
         delete this;
     return remaining;

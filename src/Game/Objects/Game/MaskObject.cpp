@@ -106,8 +106,5 @@ Soldier* MaskObject::getSoldier() const
 }  
 }  
 }  
-/* RECON: missing 33:12168 dice::hfe::world::MaskObjectTemplate::~MaskObjectTemplate */
-/* RECON: missing 33:24699 _ZThn8_N4dice3hfe5world18MaskObjectTemplate10makeScriptEPNS0_2io7IStreamE */
-/* RECON: missing 33:31399 dice::hfe::world::MaskObjectTemplate::queryImplementation */
-/* RECON: missing 33:32739 dice::hfe::world::MaskObjectTemplate::~MaskObjectTemplate */
-/* RECON: missing 33:67690 dice::hfe::world::MaskObjectTemplate::getClassID */
+
+/* RECON: second source of this file record */ #include "Game/Objects/MaskObjectTemplate.cpp"

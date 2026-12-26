@@ -115,6 +115,18 @@
     {
       "new": "    std::vector<IArchiveHandler*>::const_iterator h;\n    m_archiveExtensions.assign(m_archiveExtensions.data(), 0);\n\n    for (h = m_archiveHandlers.begin(); h != m_archiveHandlers.end(); ++h)\n        m_archiveExtensions.append((*h)->getExtensions() + \" \");\n",
       "old": "    m_archiveExtensions.clear();\n\n    for (std::vector<IArchiveHandler*>::const_iterator h = m_archiveHandlers.begin(); h != m_archiveHandlers.end(); ++h)\n        m_archiveExtensions.append((*h)->getExtensions() + \" \");\n"
+    },
+    {
+      "new": "    m_archiveExtensions.erase();\n",
+      "old": "    m_archiveExtensions.assign(m_archiveExtensions.data(), 0);\n"
+    },
+    {
+      "new": "        if (compareIgnoreCase(name, it->first, it->first.size()) == 0)\n        {\n            found = &it->second;\n            if (found && found->empty())\n                return 0;\n            return found;\n        }\n    }\n\n    return found;\n",
+      "old": "        if (compareIgnoreCase(name, it->first, it->first.size()) == 0)\n        {\n            found = &it->second;\n            break;\n        }\n    }\n\n     \n    if (found && found->empty())\n        return 0;\n\n    return found;\n"
+    },
+    {
+      "new": "    std::string f = getFixPath(from, '/');\n\n     \n     \n    if (f == \"/\")\n        f = kRootOverloadReplacement;\n\n    m_pathOverloads.insert(",
+      "old": "    std::string f = getFixPath(from, '/');\n\n     \n     \n    if (f.compare(\"/\") == 0)\n        f.assign(kRootOverloadReplacement);\n\n    m_pathOverloads.insert("
     }
   ],
   "version": 1

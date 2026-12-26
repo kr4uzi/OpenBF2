@@ -75,6 +75,10 @@
     {
       "new": "#include <iostream>\n#include \"BF2EngineSetup.h\"\n",
       "old": "\n#include \"BF2EngineSetup.h\"\n"
+    },
+    {
+      "new": "BF2EngineSetup::BF2EngineSetup(BF2Engine* engine)\n{\n    m_unknown8 = 0;\n    m_aiInitialised = false;\n    m_swiffPlayerDll = 0;\n    m_engine = engine;\n}\n",
+      "old": "BF2EngineSetup::BF2EngineSetup(BF2Engine* engine)\n    : m_engine(engine)\n    , m_swiffPlayerDll(0)\n    , m_unknown8(0)\n    , m_aiInitialised(false)\n{\n}\n"
     }
   ],
   "version": 1

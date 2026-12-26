@@ -55,6 +55,10 @@
     {
       "new": "    Vec3         m_beforeSpawnCameraDirection;    \n    std::map<unsigned int, unsigned int> m_preStoredObjects;\n",
       "old": "    Vec3         m_beforeSpawnCameraDirection;    \n"
+    },
+    {
+      "new": "    virtual void addRef() { ++*reinterpret_cast<volatile int*>(reinterpret_cast<char*>(this) + 0x8); }\n",
+      "old": "    virtual void addRef() { ++m_baseRefCount; }\n"
     }
   ],
   "version": 1

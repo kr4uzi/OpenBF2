@@ -39,6 +39,10 @@
     {
       "new": "    for (std::string::size_type i = 0; i < s.size(); ++i) s[i] = tolower(s[i]);\n    if (s == \"playback\") return DemoConfig::CAMERA_PLAYBACK;\n",
       "old": "    for (std::string::size_type i = 0; i < s.size(); ++i) s[i] = (char)tolower((unsigned char)s[i]);\n    if (s == \"playback\") return DemoConfig::CAMERA_PLAYBACK;\n"
+    },
+    {
+      "new": "#include <iostream>\n#include \"DemoConfig.h\"\n",
+      "old": "\n#include \"DemoConfig.h\"\n"
     }
   ],
   "version": 1

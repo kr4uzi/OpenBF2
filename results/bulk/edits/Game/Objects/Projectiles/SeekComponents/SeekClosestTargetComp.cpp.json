@@ -23,6 +23,10 @@
     {
       "new": "    if (iid == IID_IBase || iid == IID_IObjectComponent)\n        return static_cast<IObjectComponent*>(self);\n    if (iid == IID_IProjectileComp)\n        return static_cast<IProjectileSeekComp*>(self);\n    return iid == IID_IProjectileSeekComp ? static_cast<IProjectileSeekComp*>(self) : 0;\n",
       "old": "    if (iid == IID_IBase || iid == IID_IObjectComponent)\n        return static_cast<IObjectComponent*>(self);\n    if (iid == IID_IProjectileComp || iid == IID_IProjectileSeekComp)\n        return static_cast<IProjectileSeekComp*>(self);\n    return 0;\n"
+    },
+    {
+      "new": "int SeekClosestTargetComp::release()\n{\n    int remaining = m_refCount;\n    --remaining;\n    m_refCount = remaining;\n    if (remaining == 0 && this)\n        delete this;\n    return remaining;\n}\n\nvoid* SeekClosestTargetComp::queryInterface(unsigned int iid) const\n{\n    if (iid == IID_IBase || iid == IID_IObjectComponent)\n        return static_cast<IObjectComponent*>(const_cast<SeekClosestTargetComp*>(this));\n    if (iid == IID_IProjectileComp)\n        return static_cast<IProjectileSeekComp*>(const_cast<SeekClosestTargetComp*>(this));\n    return iid == IID_IProjectileSeekComp\n        ? static_cast<IProjectileSeekComp*>(const_cast<SeekClosestTargetComp*>(this))\n        : 0;\n}\n",
+      "old": "int SeekClosestTargetComp::release()\n{\n    const int remaining = --m_refCount;\n    if (remaining == 0 && this)\n        delete this;\n    return remaining;\n}\n\nvoid* SeekClosestTargetComp::queryInterface(unsigned int iid) const\n{\n    SeekClosestTargetComp* const self = const_cast<SeekClosestTargetComp*>(this);\n    if (iid == IID_IBase || iid == IID_IObjectComponent)\n        return static_cast<IObjectComponent*>(self);\n    if (iid == IID_IProjectileComp)\n        return static_cast<IProjectileSeekComp*>(self);\n    return iid == IID_IProjectileSeekComp ? static_cast<IProjectileSeekComp*>(self) : 0;\n}\n"
     }
   ],
   "version": 1

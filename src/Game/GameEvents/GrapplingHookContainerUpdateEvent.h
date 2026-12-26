@@ -18,7 +18,7 @@ public:
      
     GrapplingHookContainerUpdateEvent(int playerId, int segmentIndex, float t, float field18);
     GrapplingHookContainerUpdateEvent() /* RECON: unverified */ {}                    
-    virtual ~GrapplingHookContainerUpdateEvent() /* RECON: different 33:28206 33:47850 */ {}
+    virtual ~GrapplingHookContainerUpdateEvent() {}
 
     virtual int  getType() const;                             
     virtual void executeClient();

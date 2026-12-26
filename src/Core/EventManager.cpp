@@ -4,7 +4,7 @@
  
  
  
-
+#include <iostream>
 #include "EventManager.h"
 #include <cstdio>        
 #include <cstdlib>       

@@ -1,5 +1,5 @@
 /* RECON: partial 33:3112 */ #line 1 "Scene/Object/WorldObjTemplPortal/PortalPassing.cpp"
- 
+#include <iostream>
 #include "PortalPassing.h"
 #include "PortalEvent.h"
 #include "../../../Core/Ids.h"
@@ -46,10 +46,10 @@ int PortalPassing::release()
 
  
 void* PortalPassing::queryInterface(unsigned int iid) const
-/* RECON: different 33:44807 */ {
-    if (iid == IID_IBase || iid == IID_IPortalPassing)
+{
+    if (iid == IID_IBase)
         return const_cast<PortalPassing*>(this);
-    return 0;
+    return (iid == IID_IPortalPassing) ? const_cast<PortalPassing*>(this) : 0;
 }
 
  

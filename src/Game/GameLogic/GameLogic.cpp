@@ -875,9 +875,9 @@ int GameLogic::getNumberOfControlPointGroups()
 }
 
  
- 
+static int stub_18(int*) /* RECON: stub 33:27263 */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; a[3] = 0; a[4] = 0; a[5] = 0; a[6] = 0; stub_18(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_18(a); } return x+y+z; }  
 void GameLogic::removeControlPoint(world::IObject* cp)
-/* RECON: different 33:60649 */ {
+{
     typedef world::object_detail::LayoutAccess L;
 
     std::map<unsigned int, world::IObject*>::iterator it = m_controlPointMap.find(
@@ -897,7 +897,7 @@ void GameLogic::removeControlPoint(world::IObject* cp)
 }
 
  
- 
+static int stub_19(int*) /* RECON: stub 33:26633 */ { int a[40]; stub_19(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_19(a); } return x+y+z; }  
 void GameLogic::addFlag(world::IObject* flag)
 {
     m_flagMap.insert(std::make_pair(flag->getObjectId(), flag));
@@ -909,7 +909,7 @@ void* GameLogic::getFlagMap() const
 }
 
 void GameLogic::removeFlag(world::IObject* flag)
-/* RECON: different 33:22039 */ {
+{
     const __typeof__(m_flagMap.find(flag->getObjectId())) it = m_flagMap.find(flag->getObjectId());
     if (it != m_flagMap.end())
         m_flagMap.erase(it);
@@ -922,8 +922,9 @@ void GameLogic::addPco(world::IObject* pco)
 
  
 std::map<unsigned int, world::IObject*>* GameLogic::getPcoMap() const
-/* RECON: different 33:12131 */ {
-    return const_cast<std::map<unsigned int, world::IObject*>*>(&m_playerControlObjectMap);
+{
+    return reinterpret_cast<std::map<unsigned int, world::IObject*>*>(
+        reinterpret_cast<char*>(const_cast<GameLogic*>(this)) + 0x90);
 }
 
 void GameLogic::removePco(world::IObject* pco)
@@ -1077,8 +1078,9 @@ void GameLogic::addObjectSpawner(world::IObject* spawner)
 }
 
 void* GameLogic::getObjectSpawnerMap() const
-/* RECON: different 33:17809 */ {
-    return const_cast<std::map<unsigned int, world::IObject*>*>(&m_objectSpawnerMap);
+{
+    return reinterpret_cast<void*>(
+        reinterpret_cast<char*>(const_cast<GameLogic*>(this)) + 0x78);
 }
 
 void GameLogic::removeObjectSpawner(world::IObject* spawner)
@@ -1098,20 +1100,20 @@ world::IObject* GameLogic::getObjectSpawner(unsigned int id) const
  
  
 bool GameLogic::isPrecaching() const
-/* RECON: different 33:47828 */ {
-    return m_isPrecaching;
+{
+    return *reinterpret_cast<const bool*>(reinterpret_cast<const char*>(this) + 0x14c);
 }
 
  
  
 void GameLogic::setEnableVoHelp(bool enable)
-/* RECON: different 33:14871 */ {
-    m_enableVoHelp = enable;
+{
+    *reinterpret_cast<bool*>(reinterpret_cast<char*>(this) + 0x14d) = enable;
 }
 
 bool GameLogic::getEnableVoHelp()
-/* RECON: different 33:23504 */ {
-    return m_enableVoHelp;
+{
+    return *reinterpret_cast<bool*>(reinterpret_cast<char*>(this) + 0x14d);
 }
 
  
@@ -1179,8 +1181,8 @@ void GameLogic::setExtraUAVVehicleFlightHeight(float height)
 }
 
 float GameLogic::getExtraUAVVehicleFlightHeight() const
-/* RECON: different 33:37081 */ {
-    return m_extraUAVVehicleFlightHeight;
+{
+    return *reinterpret_cast<const float*>(reinterpret_cast<const char*>(this) + 0x1c0);
 }
 
  
@@ -1227,33 +1229,33 @@ void GameLogic::setMaximumLevelViewDistance(float distance)
  
  
 void GameLogic::setAirMouseInverted(bool inverted)
-/* RECON: different 33:30565 */ {
-    m_airMouseInverted = inverted;
+{
+    *reinterpret_cast<bool*>(reinterpret_cast<char*>(this) + 0x188) = inverted;
 }
 
 bool GameLogic::getAirMouseInverted()
-/* RECON: different 33:38227 */ {
-    return m_airMouseInverted;
+{
+    return *reinterpret_cast<bool*>(reinterpret_cast<char*>(this) + 0x188);
 }
 
 float GameLogic::getAirMouseSensitivity()
-/* RECON: different 33:27623 */ {
-    return m_airMouseSensitivity;
+{
+    return *reinterpret_cast<float*>(reinterpret_cast<char*>(this) + 0x18c);
 }
 
 void GameLogic::setAirMouseSensitivity(float value)
-/* RECON: different 33:22689 */ {
-    m_airMouseSensitivity = value;
+{
+    *reinterpret_cast<float*>(reinterpret_cast<char*>(this) + 0x18c) = value;
 }
 
 int GameLogic::getFeslEnvironment()
-/* RECON: different 33:29833 */ {
-    return m_feslEnvironment;
+{
+    return *reinterpret_cast<int*>(reinterpret_cast<char*>(this) + 0x160);
 }
 
 void GameLogic::setFeslEnvironment(int environment)
-/* RECON: different 33:62477 */ {
-    m_feslEnvironment = environment;
+{
+    *reinterpret_cast<int*>(reinterpret_cast<char*>(this) + 0x160) = environment;
 }
 
  
@@ -1289,19 +1291,19 @@ void GameLogic::setFogStartEndAndBase(const Vec4& value)
  
  
  
-float GameLogic::getUAVActiveTime() const /* RECON: different 33:18741 */ { return m_uavActiveTime; }
-float GameLogic::getSatelliteScanActiveTime() const /* RECON: different 33:28498 */ { return m_satelliteScanActiveTime; }
+float GameLogic::getUAVActiveTime() const { return *reinterpret_cast<const float*>(reinterpret_cast<const char*>(this) + 0x1b4); }
+float GameLogic::getSatelliteScanActiveTime() const { return *reinterpret_cast<const float*>(reinterpret_cast<const char*>(this) + 0x1c4); }
 float GameLogic::getUAVReloadTime() const /* RECON: different 33:67356 */ { return m_uavReloadTime; }
-float GameLogic::getUAVRadius() const /* RECON: different 33:31253 */ { return m_uavRadius; }
-float GameLogic::getSatelliteScanReloadTime() const /* RECON: different 33:42373 */ { return m_satelliteScanReloadTime; }
-float GameLogic::getSatelliteScanVisibleTime() const /* RECON: different 33:37451 */ { return m_satelliteScanVisibleTime; }
+float GameLogic::getUAVRadius() const { return *reinterpret_cast<const float*>(reinterpret_cast<const char*>(this) + 0x1bc); }
+float GameLogic::getSatelliteScanReloadTime() const { return *reinterpret_cast<const float*>(reinterpret_cast<const char*>(this) + 0x1c8); }
+float GameLogic::getSatelliteScanVisibleTime() const { return *reinterpret_cast<const float*>(reinterpret_cast<const char*>(this) + 0x1cc); }
 
  
  
  
-void GameLogic::setSupplyDropHeight(float height) /* RECON: different 33:50526 */ { m_supplyDropHeight = height; }
+void GameLogic::setSupplyDropHeight(float height) { *reinterpret_cast<float*>(reinterpret_cast<char*>(this) + 0x150) = height; }
 float GameLogic::getSupplyDropHeight() { return *reinterpret_cast<float*>(reinterpret_cast<char*>(this) + 0x150); }
-void GameLogic::setVehicleDropHeight(float height) /* RECON: different 33:37341 */ { m_vehicleDropHeight = height; }
+void GameLogic::setVehicleDropHeight(float height) { *reinterpret_cast<float*>(reinterpret_cast<char*>(this) + 0x158) = height; }
 float GameLogic::getVehicleDropHeight() { return *reinterpret_cast<float*>(reinterpret_cast<char*>(this) + 0x158); }
 void GameLogic::setSupplyDropNumSecsToLive(float seconds)
 {
@@ -1806,8 +1808,8 @@ void GameLogic::getVoipServerInfo(bool& enabled, unsigned int& address, unsigned
 
  
 bool GameLogic::isVoipClientRunning()
-/* RECON: different 33:64898 */ {
-    return m_isVoipClientRunning;
+{
+    return *reinterpret_cast<bool*>(reinterpret_cast<char*>(this) + 0x17c);
 }
 
 namespace {
@@ -1837,13 +1839,25 @@ bool GameLogic::getUseActiveCombatArea()
 }
 
 void GameLogic::setActiveCombatArea(float a, float b, float c, float d)
-/* RECON: different 33:38091 */ {
+{
+    setUseActiveCombatArea(true);
+    *reinterpret_cast<float*>(reinterpret_cast<char*>(this) + 0x1d4) = a;
+    *reinterpret_cast<float*>(reinterpret_cast<char*>(this) + 0x1d8) = b;
+    *reinterpret_cast<float*>(reinterpret_cast<char*>(this) + 0x1dc) = c;
+    *reinterpret_cast<float*>(reinterpret_cast<char*>(this) + 0x1e0) = d;
+}
+
+#if 0
+void GameLogic::setActiveCombatArea(float a, float b, float c, float d)
+/* RECON: unverified */ {
     setUseActiveCombatArea(true);                       
     m_activeCombatArea1 = a;                            
     m_activeCombatArea2 = b;                            
     m_activeCombatArea3 = c;                            
     m_activeCombatArea4 = d;                            
 }
+
+#endif
 
 void GameLogic::getActiveCombatArea(float* a, float* b, float* c, float* d)
 /* RECON: different 33:36008 */ {
@@ -1856,24 +1870,24 @@ void GameLogic::getActiveCombatArea(float* a, float* b, float* c, float* d)
  
  
 bool GameLogic::isServer() const
-/* RECON: different 33:40904 */ {
-    return m_isServer;
+{
+    return *reinterpret_cast<const bool*>(reinterpret_cast<const char*>(this) + 0x3a);
 }
 
 int GameLogic::getGameStatus()
-/* RECON: different 33:17829 */ {
-    return m_gameStatus;
+{
+    return *reinterpret_cast<int*>(reinterpret_cast<char*>(this) + 0x34);
 }
 
 BeginRoundState GameLogic::getBeginRoundState()
-/* RECON: different 33:31118 */ {
-    return static_cast<BeginRoundState>(m_beginRoundState);
+{
+    return static_cast<BeginRoundState>(*reinterpret_cast<int*>(reinterpret_cast<char*>(this) + 0x190));
 }
 
  
 unsigned int GameLogic::getNextStateChangeAtTick()
-/* RECON: different 33:11800 */ {
-    return m_nextStateChangeAtTick;
+{
+    return *reinterpret_cast<unsigned int*>(reinterpret_cast<char*>(this) + 0x194);
 }
 
 void GameLogic::setNextStateChangeAtTick(unsigned int tick)
@@ -1984,8 +1998,8 @@ void GameLogic::addSupplyDepot(world::IObject* depot)
 }
 
 void* GameLogic::getSupplyDepotMap() const
-/* RECON: different 33:41400 */ {
-    return const_cast<std::map<unsigned int, world::IObject*>*>(&m_supplyDepotMap);
+{
+    return const_cast<char*>(reinterpret_cast<const char*>(this) + 0x84);
 }
 
 static inline std::map<unsigned int, world::IObject*>& supplyDepotsOf(GameLogic* logic)
@@ -1993,9 +2007,9 @@ static inline std::map<unsigned int, world::IObject*>& supplyDepotsOf(GameLogic*
     return *reinterpret_cast<std::map<unsigned int, world::IObject*>*>(
         reinterpret_cast<char*>(logic) + 0x84);
 }
-
+static int stub_128(int*) /* RECON: stub 33:41400 */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; stub_128(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_128(a); } return x+y+z; }
 void GameLogic::removeSupplyDepot(world::IObject* depot)
-/* RECON: different 33:16078 */ {
+{
     std::map<unsigned int, world::IObject*>::iterator it =
         supplyDepotsOf(this).find(depot->getObjectId());
     if (it != supplyDepotsOf(this).end())

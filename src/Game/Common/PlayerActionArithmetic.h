@@ -21,7 +21,7 @@ inline float quantize(float value)
     else if ((((-32767))>(scaled))) scaled=(-32767);
     const int integerValue=((int)((((float)(scaled)))));
     const short word=static_cast<short>(integerValue);
-    return (((word))/((100)));
+    return static_cast<float>(word) / 100.0f;
 }
  
 inline short encodeQuantized(float quotient)

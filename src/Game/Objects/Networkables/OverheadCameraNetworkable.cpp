@@ -99,11 +99,10 @@ int OverheadCameraNetworkable::release()
  
 void* OverheadCameraNetworkable::queryInterface(unsigned int iid) const
 /* RECON: different 33:11458 */ {
-    OverheadCameraNetworkable* self = const_cast<OverheadCameraNetworkable*>(this);
     if (iid == IID_IBase || iid == io::IID_INetworkable)
-        return static_cast<io::INetworkable*>(self);
+        return static_cast<io::INetworkable*>(const_cast<OverheadCameraNetworkable*>(this));
     return (iid == io::IID_INetworkableObject)
-        ? static_cast<io::INetworkableObject*>(self)
+        ? static_cast<io::INetworkableObject*>(const_cast<OverheadCameraNetworkable*>(this))
         : 0;
 }
 
@@ -193,9 +192,8 @@ void OverheadCameraNetworkable::updateStateMask(unsigned int* stateMask)
  
 bool OverheadCameraNetworkable::getBaseLine(io::BaseLineData& baseline)
 /* RECON: different 33:38862 */ {
-    unsigned int cursor = baseline.m_cursor;
-    float* out = reinterpret_cast<float*>(baseline.m_data + 2 * cursor);
-    if (cursor + 12 > 0x200)
+    float* out = reinterpret_cast<float*>(baseline.m_data + 2 * baseline.m_cursor);
+    if (baseline.m_cursor + 12 > 0x200)
         return false;
 
     const Record& record = m_records[m_head];

@@ -1,6 +1,6 @@
 /* RECON: partial 33:2723 */ #line 1 "Physics/PhysicsFloatingBundle.cpp"
  
-
+#include <iostream>
 #include "PhysicsFloatingBundle.h"
 
 #include "../Core/Ids.h"
@@ -38,11 +38,11 @@ PhysicsFloatingBundle::~PhysicsFloatingBundle() /* RECON: unverified */ {}
 void PhysicsFloatingBundle::addRef()  { ++m_refCount; }
 int  PhysicsFloatingBundle::getRef()  { return m_refCount; }
 int  PhysicsFloatingBundle::release()
-/* RECON: different 33:33144 */ {
-    const int left = m_refCount - 1;
-    const bool last = (m_refCount == 1);
+{
+    int left = m_refCount;
+    --left;
     m_refCount = left;
-    if (last)
+    if (left == 0)
         delete this;                                                                  
     return left;
 }

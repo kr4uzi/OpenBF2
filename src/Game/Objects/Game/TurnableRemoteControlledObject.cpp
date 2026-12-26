@@ -82,8 +82,9 @@ TurnableRemoteControlledObject::~TurnableRemoteControlledObject() {}
 void TurnableRemoteControlledObject::addRef()  { ++m_refCount; }
 int  TurnableRemoteControlledObject::getRef()  { return m_refCount; }
 int  TurnableRemoteControlledObject::release()
-/* RECON: different 33:16881 */ {
-    const int left = m_refCount - 1;
+{
+    int left = m_refCount;
+    --left;
     m_refCount = left;
     if (left == 0)
         delete this;                                                                  

@@ -19,6 +19,14 @@
     {
       "new": "    return iid == io::IID_INetworkableObject ? static_cast<io::INetworkableObject*>(self) : 0;\n",
       "old": "    if (iid == io::IID_INetworkableObject)\n        return static_cast<io::INetworkableObject*>(self);\n    return 0;\n"
+    },
+    {
+      "new": "    return (m_baselines[m_head].time - m_baselines[m_tail].time)\n        / static_cast<float>(static_cast<unsigned int>(m_count));\n",
+      "old": "    return (m_baselines[m_head].time - m_baselines[m_tail].time) / static_cast<float>(m_count);\n"
+    },
+    {
+      "new": "    if (iid == IID_IBase || iid == io::IID_INetworkable)\n        return const_cast<DestroyableObjectNetworkable*>(this);\n    return iid == io::IID_INetworkableObject\n        ? static_cast<io::INetworkableObject*>(const_cast<DestroyableObjectNetworkable*>(this)) : 0;\n",
+      "old": "    DestroyableObjectNetworkable* self = const_cast<DestroyableObjectNetworkable*>(this);\n    if (iid == IID_IBase || iid == io::IID_INetworkable)\n        return static_cast<io::INetworkable*>(self);\n    return iid == io::IID_INetworkableObject ? static_cast<io::INetworkableObject*>(self) : 0;\n"
     }
   ],
   "version": 1

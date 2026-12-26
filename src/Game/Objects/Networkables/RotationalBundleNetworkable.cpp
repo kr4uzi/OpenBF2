@@ -193,10 +193,11 @@ RotationalBundleNetworkable::~RotationalBundleNetworkable()
 void  RotationalBundleNetworkable::addRef() { ++m_refCount; }
 int   RotationalBundleNetworkable::getRef() { return m_refCount; }
 int   RotationalBundleNetworkable::release()
-/* RECON: different 33:65160 */ {
-    const bool last = (m_refCount == 1);
-    int r = m_refCount; --r; m_refCount = r;
-    if (last)
+{
+    int r = m_refCount;
+    --r;
+    m_refCount = r;
+    if (r == 0)
         delete this;
     return r;
 }
@@ -206,9 +207,9 @@ void* RotationalBundleNetworkable::queryInterface(unsigned int iid) const
     RotationalBundleNetworkable* self = const_cast<RotationalBundleNetworkable*>(this);
     if (iid == IID_IBase || iid == io::IID_INetworkable)
         return static_cast<io::INetworkable*>(self);
-    if (iid == io::IID_INetworkableObject)
-        return static_cast<io::INetworkableObject*>(self);
-    return 0;
+    return (iid == io::IID_INetworkableObject)
+        ? static_cast<io::INetworkableObject*>(self)
+        : 0;
 }
 
  
@@ -265,22 +266,36 @@ bool RotationalBundleNetworkable::init(void* object)
 
  
 void RotationalBundleNetworkable::reset()
-/* RECON: different 33:37446 */ {
+{
     io::NetworkableBase::reset();
 
-    const world::RotationalBundle* const bundle =
-        static_cast<const world::RotationalBundle*>(m_object);
-    Record& rec0 = m_records[0];
-    const float* const rotationSrc = &bundle->m_currentRotation.x;
-    const float* const speedSrc    = &bundle->m_currentRotationalSpeed.x;
-
-    rec0.rotation[0] = rotationSrc[0];
-    rec0.rotation[1] = rotationSrc[1];
-    rec0.rotation[2] = rotationSrc[2];
-    rec0.speed[0] = speedSrc[0];
-    rec0.speed[1] = speedSrc[1];
-    rec0.speed[2] = speedSrc[2];
-    rec0.excessInput = bundle->m_excessInput.z;
+    {
+        const world::RotationalBundle* const bundle =
+            static_cast<const world::RotationalBundle*>(m_object);
+        float* const rot = m_records[0].rotation;
+        const float rx = bundle->m_currentRotation.x;
+        const float ry = bundle->m_currentRotation.y;
+        const float rz = bundle->m_currentRotation.z;
+        rot[0] = rx;
+        rot[1] = ry;
+        rot[2] = rz;
+    }
+    {
+        const world::RotationalBundle* const bundle =
+            static_cast<const world::RotationalBundle*>(m_object);
+        float* const spd = m_records[0].speed;
+        const float sx = bundle->m_currentRotationalSpeed.x;
+        const float sy = bundle->m_currentRotationalSpeed.y;
+        const float sz = bundle->m_currentRotationalSpeed.z;
+        spd[0] = sx;
+        spd[1] = sy;
+        spd[2] = sz;
+    }
+    {
+        const world::RotationalBundle* const bundle =
+            static_cast<const world::RotationalBundle*>(m_object);
+        m_records[0].excessInput = bundle->m_excessInput.y;
+    }
 }
 
  

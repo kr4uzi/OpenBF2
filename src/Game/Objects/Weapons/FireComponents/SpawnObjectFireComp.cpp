@@ -1,6 +1,6 @@
 /* RECON: partial 33:2387 */ #line 1 "Game/Objects/Weapons/FireComponents/SpawnObjectFireComp.cpp"
  
-
+#include <iostream>
 #include "SpawnObjectFireComp.h"
 #include "../../Projectiles/ProjectileFrame.h"
 #include "../../../../Platform/X87Compat.h"
@@ -31,14 +31,23 @@ namespace world {
 
 extern IBase* heightmapCluster;
 
+static const Vec3 zeroVec(0.0f, 0.0f, 0.0f);
+static const Vec3 debugMeshMaterialColors[10] = {
+    Vec3(0.66f, 0.66f, 0.185f),
+    Vec3(0.185f, 0.66f, 0.185f),
+    Vec3(0.185f, 0.185f, 0.66f),
+    Vec3(0.185f, 0.66f, 0.66f),
+    Vec3(0.66f, 0.185f, 0.185f),
+    Vec3(0.66f, 0.66f, 0.66f),
+    Vec3(0.66f, 0.185f, 0.66f),
+    Vec3(0.185f, 0.185f, 0.185f),
+    Vec3(1.0f, 1.0f, 1.0f),
+    Vec3(0.0f, 0.0f, 0.0f)
+};
+
 namespace {
 
- 
- 
- 
- 
-int s_spawnObjectSelectionOverrideStorage = 0;
-int* const s_spawnObjectSelectionOverride = &s_spawnObjectSelectionOverrideStorage;
+const int& g_debugParachuteMode = 0;
 
 void normaliseLikeRetail(Vec3& value)
 /* RECON: unverified */ {
@@ -95,11 +104,11 @@ int SpawnObjectFireComp::getRef()
 }
 
 int SpawnObjectFireComp::release()
-/* RECON: different 33:28008 */ {
-    const int remaining = m_refCount - 1;
-    const bool last = m_refCount == 1;
+{
+    int remaining = m_refCount;
+    --remaining;
     m_refCount = remaining;
-    if (last && this)
+    if (remaining == 0 && this)
         delete this;
     return remaining;
 }
@@ -107,14 +116,13 @@ int SpawnObjectFireComp::release()
  
 void* SpawnObjectFireComp::queryInterface(unsigned int iid) const
 /* RECON: different 33:33566 */ {
+    IWeaponFireComp* const fireComp =
+        static_cast<IWeaponFireComp*>(const_cast<SpawnObjectFireComp*>(this));
     if (iid == IID_IBase || iid == IID_IObjectComponent)
         return const_cast<SpawnObjectFireComp*>(this);
-    if (iid == IID_IWeaponComp || iid == IID_IWeaponFireComp)
-    {
-        return static_cast<IWeaponFireComp*>(
-            const_cast<SpawnObjectFireComp*>(this));
-    }
-    return 0;
+    if (iid == IID_IWeaponComp)
+        return fireComp;
+    return iid == IID_IWeaponFireComp ? fireComp : 0;
 }
 
 unsigned int SpawnObjectFireComp::getInterfaceID() const
@@ -145,7 +153,7 @@ bool SpawnObjectFireComp::isSelectable() const
     (void)vehiclePosition;
 
     SpawnObjectFireComp* const self = const_cast<SpawnObjectFireComp*>(this);
-    if (*s_spawnObjectSelectionOverride <= 0 && !self->checkHeight())
+    if (g_debugParachuteMode <= 0 && !self->checkHeight())
         return false;
 
     IObject* const defaultVehicle = player->getDefaultVehicle();
@@ -174,7 +182,7 @@ bool SpawnObjectFireComp::isSelectable() const
      
     const __typeof__(((speed)*((((((direction.z))*((0))))+((((direction.y))+((((direction.x))*((0)))))))))) verticalSpeed = ((speed)*((((((direction.z))*((0))))+((((direction.y))+((((direction.x))*((0)))))))));
      
-    if (*s_spawnObjectSelectionOverride > 0 ||
+    if (g_debugParachuteMode > 0 ||
         !((verticalSpeed)>((-10))))
         return self->canSpawn();
 #elif DEDICATED
@@ -184,7 +192,7 @@ bool SpawnObjectFireComp::isSelectable() const
     const float squared=((float)(((((((input.z)*(input.z)))+(((input.y)*(input.y)))))+(((input.x)*(input.x))))));
     projectile_frame::normalisePe(direction);
     const __typeof__(((sqrtf((squared)))*((((((((direction.z))*((0))))+((((direction.x))*((0))))))+((direction.y)))))) verticalSpeed = ((sqrtf((squared)))*((((((((direction.z))*((0))))+((((direction.x))*((0))))))+((direction.y)))));
-    if (*s_spawnObjectSelectionOverride>0 || !((verticalSpeed)>((-10))))
+    if (g_debugParachuteMode>0 || !((verticalSpeed)>((-10))))
         return self->canSpawn();
 #else
     const float speed = std::sqrt(
@@ -194,7 +202,7 @@ bool SpawnObjectFireComp::isSelectable() const
 
      
     const float verticalSpeed = speed * ((direction.z * 0.0f + direction.x * 0.0f) + direction.y);
-    if (*s_spawnObjectSelectionOverride > 0 || !((verticalSpeed)>(-10.0f)))
+    if (g_debugParachuteMode > 0 || !((verticalSpeed)>(-10.0f)))
         return self->canSpawn();
 #endif
     return false;
@@ -208,15 +216,13 @@ bool SpawnObjectFireComp::checkHeight()
     IObject* const defaultVehicle = player->getDefaultVehicle();
     const Vec3 position = defaultVehicle->getAbsolutePosition();
 
-    IHeightmapCluster* const cluster =
-        static_cast<IHeightmapCluster*>(heightmapCluster);
 #if DEDICATED && !defined(_MSC_VER)
      
-    const float terrainHeight = ((float)(cluster->getHeightInWorldCoords(position.x, position.z)));
+    const float terrainHeight = ((float)(static_cast<IHeightmapCluster*>(heightmapCluster)->getHeightInWorldCoords(position.x, position.z)));
 #else
-    const float terrainHeight = cluster->getHeightInWorldCoords(position.x, position.z);
+    const float terrainHeight = static_cast<IHeightmapCluster*>(heightmapCluster)->getHeightInWorldCoords(position.x, position.z);
 #endif
-    const float waterHeight = cluster->getWaterLevelInWorldCoords(position.x, position.z);
+    const float waterHeight = static_cast<IHeightmapCluster*>(heightmapCluster)->getWaterLevelInWorldCoords(position.x, position.z);
      
      
      
@@ -294,40 +300,34 @@ bool SpawnObjectFireComp::canSpawn()
  
 const Mat4& SpawnObjectFireComp::getProjectileOrigin() const
 /* RECON: different 33:16531 */ {
-    SpawnObjectFireComp* const self = const_cast<SpawnObjectFireComp*>(this);
     IPlayer* const player = firearm()->getPlayerByForce();
-    IObject* const soldier = player->getVehicle();
-    self->m_projectileOrigin = soldier->getAbsoluteTransformation();
+    m_projectileOrigin = player->getVehicle()->getAbsoluteTransformation();
 
-    const Vec3& offset = m_spawnObjectTemplate->getProjectileStartPosition();
-#if DEDICATED && !defined(_MSC_VER)
-     
-     
-    for (int row = 2; row >= 0; --row)
-    {
-        const float scale = ((&offset.x)[row]);
-        const float x = (((self->m_projectileOrigin.m[row*4]))*(scale));
-        const float y = ((float)((((self->m_projectileOrigin.m[row*4+1]))*(scale))));
-        const float z = ((float)((((self->m_projectileOrigin.m[row*4+2]))*(scale))));
-        self->m_projectileOrigin.m[12] = ((float)(((x)+((self->m_projectileOrigin.m[12])))));
-        self->m_projectileOrigin.m[13] = ((float)((((y))+((self->m_projectileOrigin.m[13])))));
-        self->m_projectileOrigin.m[14] = ((float)((((z))+((self->m_projectileOrigin.m[14])))));
-    }
-#else
-    self->m_projectileOrigin.m[12] +=
-        self->m_projectileOrigin.m[0] * offset.x
-        + self->m_projectileOrigin.m[4] * offset.y
-        + self->m_projectileOrigin.m[8] * offset.z;
-    self->m_projectileOrigin.m[13] +=
-        self->m_projectileOrigin.m[1] * offset.x
-        + self->m_projectileOrigin.m[5] * offset.y
-        + self->m_projectileOrigin.m[9] * offset.z;
-    self->m_projectileOrigin.m[14] +=
-        self->m_projectileOrigin.m[2] * offset.x
-        + self->m_projectileOrigin.m[6] * offset.y
-        + self->m_projectileOrigin.m[10] * offset.z;
-#endif
-    return self->m_projectileOrigin;
+    const float scaleZ = m_spawnObjectTemplate->getProjectileStartPosition().z;
+    Vec3 deltaZ(m_projectileOrigin.m[8] * scaleZ,
+                m_projectileOrigin.m[9] * scaleZ,
+                m_projectileOrigin.m[10] * scaleZ);
+    m_projectileOrigin.m[12] += deltaZ.x;
+    m_projectileOrigin.m[13] += deltaZ.y;
+    m_projectileOrigin.m[14] += deltaZ.z;
+
+    const float scaleY = m_spawnObjectTemplate->getProjectileStartPosition().y;
+    Vec3 deltaY(m_projectileOrigin.m[4] * scaleY,
+                m_projectileOrigin.m[5] * scaleY,
+                m_projectileOrigin.m[6] * scaleY);
+    m_projectileOrigin.m[12] += deltaY.x;
+    m_projectileOrigin.m[13] += deltaY.y;
+    m_projectileOrigin.m[14] += deltaY.z;
+
+    const float scaleX = m_spawnObjectTemplate->getProjectileStartPosition().x;
+    Vec3 deltaX(m_projectileOrigin.m[0] * scaleX,
+                m_projectileOrigin.m[1] * scaleX,
+                m_projectileOrigin.m[2] * scaleX);
+    m_projectileOrigin.m[12] += deltaX.x;
+    m_projectileOrigin.m[13] += deltaX.y;
+    m_projectileOrigin.m[14] += deltaX.z;
+
+    return m_projectileOrigin;
 }
 
  
@@ -363,29 +363,28 @@ int SpawnObjectFireCompTemplate::getRef()
 }
 
 int SpawnObjectFireCompTemplate::release()
-/* RECON: different 33:16688 */ {
-    const int remaining = m_refCount - 1;
-    const bool last = m_refCount == 1;
+{
+    int remaining = m_refCount;
+    --remaining;
     m_refCount = remaining;
-    if (last && this)
+    if (remaining == 0 && this)
         delete this;
     return remaining;
 }
 
 void* SpawnObjectFireCompTemplate::queryInterface(unsigned int iid) const
 /* RECON: different 33:39306 */ {
+    void* const self = const_cast<SpawnObjectFireCompTemplate*>(this);
     if (iid == IID_IBase
         || iid == IID_IObjectTemplateComponent
         || iid == IID_IWeaponCompTemplate)
     {
-        return const_cast<SpawnObjectFireCompTemplate*>(this);
+        return self;
     }
-    if (iid == io::IID_IConsoleSaveable)
-    {
-        return static_cast<io::IConsoleSaveable*>(
-            const_cast<SpawnObjectFireCompTemplate*>(this));
-    }
-    return 0;
+    return iid == io::IID_IConsoleSaveable
+        ? static_cast<io::IConsoleSaveable*>(
+            const_cast<SpawnObjectFireCompTemplate*>(this))
+        : 0;
 }
 
 unsigned int SpawnObjectFireCompTemplate::getClassID() const

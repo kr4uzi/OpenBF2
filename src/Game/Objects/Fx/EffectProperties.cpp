@@ -6,7 +6,7 @@
  
  
  
-
+#include <iostream>
 #include "EffectProperties.h"
 #include "../../../IO/Stream/IStream.h"
 #include <sstream>
@@ -129,7 +129,7 @@ const char* EffectProperties::getEffectAffectorName(EffectAffector a) { return E
 
  
 void EffectProperties::setPropertyRange(EffectProperty p, Vec2 v)        /* RECON: different 33:60939 */ { m_range[p] = v; }
-Vec2 EffectProperties::getPropertyRange(EffectProperty p) const          /* RECON: different 33:32610 */ { return m_range[p]; }
+Vec2 EffectProperties::getPropertyRange(EffectProperty p) const          { return m_range[p]; }
 void EffectProperties::setPropertyUsed(EffectProperty p, bool used)      { m_used[p] = used; }
 bool EffectProperties::getPropertyUsed(EffectProperty p) const           /* RECON: different 33:46491 */ { return m_used[p] != 0; }
 void EffectProperties::setProperty(EffectProperty p, EffectAffector a, Vec2 v) /* RECON: different 33:11869 */ { m_property[p][a] = v; }
@@ -166,7 +166,7 @@ BF2_EP_WRAPPERS(SoundIntensity,  EP_SoundIntensity)
  
  
 bool EffectProperties::makeScript(io::IStream* stream)
-/* RECON: different 33:10567 33:10898 33:11997 and 82 more */ {
+/* RECON: different 33:11997 33:12843 33:14072 and 40 more */ {
     std::ostringstream out;
     bool enabled = effectPropertiesUsed();
     if (!enabled)

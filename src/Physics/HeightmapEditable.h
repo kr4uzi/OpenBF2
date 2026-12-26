@@ -24,7 +24,7 @@ namespace world {
 class IHeightmapEditable : public IBase
 {
 public:
-    virtual ~IHeightmapEditable() {}
+    virtual ~IHeightmapEditable();
 
     virtual bool  createHeightData(int height)                            = 0;
     virtual bool  createMaterialData(int material)                        = 0;

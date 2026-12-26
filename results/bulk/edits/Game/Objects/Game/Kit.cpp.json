@@ -19,6 +19,26 @@
     {
       "new": "static int stub_9(int*) /* RECON: stub */ { int a[40]; stub_9(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_9(a); } return x+y+z; }  \nKit::Kit(const KitTemplate* objectTemplate)\n",
       "old": " \nKit::Kit(const KitTemplate* objectTemplate)\n"
+    },
+    {
+      "new": "    const int previous = m_geomIndex;\n    if (index == -1)\n        m_geomIndex = m_defaultGeomIndex;\n    else\n        m_geomIndex = index;\n",
+      "old": "    const int previous = m_geomIndex;\n    m_geomIndex = (index == -1) ? m_defaultGeomIndex : index;\n"
+    },
+    {
+      "new": "#include <iostream>\n#include \"Kit.h\"\n",
+      "old": " \n#include \"Kit.h\"\n"
+    },
+    {
+      "new": "namespace world {\n\nVec3 zeroVec(0.0f, 0.0f, 0.0f);\n",
+      "old": "namespace world {\n"
+    },
+    {
+      "new": "    if (getParent())\n    {\n        std::abort();\n        Debug(DEBUGTYPE_6, \"Game/Objects/Game/kit.cpp\", 470) << \"Kit already has a parent!\";\n    }\n    if (isEnabled())                                                          \n        return false;\n",
+      "old": "    if (getParent())\n        std::abort();                                                         \n    if (isEnabled())                                                          \n        return false;\n"
+    },
+    {
+      "new": "    if (obj && obj->queryInterface(IID_IItemObject))\n    {\n        if (soldier)\n            soldier->queryInterface(IID_IItemContainerObject);\n\n        obj->getParent()->removeChild(obj);\n        IItemObject* const item =\n            static_cast<IItemObject*>(obj->queryInterface(IID_IItemObject));\n        item->handlePickup(player, soldier);\n    }\n    else\n    {\n        Debug(DEBUGTYPE_6, \"Game/Objects/Game/kit.cpp\", 529) << \"Unknown part in kit!\";\n    }\n}\n",
+      "old": "    if (!obj || !obj->queryInterface(IID_IItemObject))\n    {\n        Debug(DEBUGTYPE_6, \"Game/Objects/Game/kit.cpp\", 529) << \"Unknown part in kit!\";\n        return;\n    }\n     \n    if (soldier)\n        soldier->queryInterface(IID_IItemContainerObject);\n\n    obj->getParent()->removeChild(obj);                                       \n    IItemObject* const item =\n        static_cast<IItemObject*>(obj->queryInterface(IID_IItemObject));      \n    item->handlePickup(player, soldier);                                      \n}\n"
     }
   ],
   "version": 1

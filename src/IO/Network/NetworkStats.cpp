@@ -346,10 +346,9 @@ RegistredNetworkStats::RegistredNetworkStats(const std::string& name, const Vec3
  
  
 RegistredNetworkStats* RegistredNetworkStats::getNetWorkStats(const std::string& name)
-/* RECON: different 33:42695 */ {
-    std::map<std::string, RegistredNetworkStats*>* map = internal_getNetworkStatsMap();
-    std::map<std::string, RegistredNetworkStats*>::iterator it = map->find(name);
-    return it != map->end() ? it->second : 0;
+{
+    std::map<std::string, RegistredNetworkStats*>::iterator it = internal_getNetworkStatsMap()->find(name);
+    return it != internal_getNetworkStatsMap()->end() ? it->second : 0;
 }
 
  

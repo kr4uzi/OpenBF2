@@ -1,7 +1,7 @@
 /* RECON: partial 33:3708 */ #line 1 "Physics/BspV8.cpp"
  
  
-
+#include <iostream>
 #include "Bsp.h"
 #include "BspBuilder.h"
 
@@ -17,10 +17,17 @@
 
 namespace dice {
 namespace hfe {
+class Vars
+{
+public:
+    static int getInt(const char* name, int defaultValue);
+};
+
 namespace world {
 
 namespace {
 inline void readBytes(io::IStream* s, void* dst, unsigned int n) /* RECON: unverified */ { s->read(dst, n); }
+int g_displayStats = Vars::getInt("phy-bsp-stats", 0);
 #if DEDICATED && !defined(_MSC_VER)
 float queryRoot(float value)
 /* RECON: unverified */ {

@@ -1,6 +1,6 @@
 /* RECON: partial 33:4342 */ #line 1 "AI/AIInterface/BFKnowledge/AIObject.cpp"
  
-
+#include <iostream>
 #include "AIObject.h"
 
 #include "AITemplate.h"

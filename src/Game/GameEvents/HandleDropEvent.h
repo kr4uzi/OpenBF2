@@ -18,7 +18,7 @@ public:
                     unsigned short vehicleNetId, const Vec3& position);
     HandleDropEvent() : m_playerId(0), m_kitNetId(0), m_vehicleNetId(0)
         /* RECON: unverified */ { m_position.x = 0.0f; m_position.y = 0.0f; m_position.z = 0.0f; }
-    virtual ~HandleDropEvent() /* RECON: different 33:37380 33:41678 */ {}
+    virtual ~HandleDropEvent() {}
 
     virtual int getType() const { return GEHandleDrop; }
     virtual void logInfo(bool, int);

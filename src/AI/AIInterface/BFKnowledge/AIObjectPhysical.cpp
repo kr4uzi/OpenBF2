@@ -1,6 +1,6 @@
 /* RECON: partial 33:4321 */ #line 1 "AI/AIInterface/BFKnowledge/AIObjectPhysical.cpp"
  
-
+#include <iostream>
 #include "AIObjectPhysical.h"
 
 #include "../../AIDLL/AI/AIUtils/checkPointer.h"
@@ -28,6 +28,16 @@
 #include "../../../Physics/PhysicsUtil.h"                     
 #include "../../../Physics/SoldierResponse.h"                 
 #include "../../../Scene/Object/ObjectTypes/Game/IPlayerControlObject.h"
+
+namespace dice {
+namespace hfe {
+namespace world {
+
+const Vec3 zeroVec(0.0f, 0.0f, 0.0f);
+
+}
+}
+}
 
 namespace dice {
 namespace hfe {

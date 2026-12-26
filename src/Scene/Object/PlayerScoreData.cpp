@@ -187,7 +187,7 @@ void PlayerScoreData::addFractionalScore(float amount)
 
 bool PlayerScoreData::receiveFractionalScore()
 /* RECON: different 33:22614 */ {
-    if (m_fractionalScore <= -1.0f || m_fractionalScore >= 1.0f)
+    if (-1.0f >= m_fractionalScore || 1.0f > m_fractionalScore)
     {
         const int whole = static_cast<int>(m_fractionalScore);
         m_score += whole;

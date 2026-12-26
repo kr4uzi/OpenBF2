@@ -3,7 +3,7 @@
  
  
  
-
+#include <iostream>
 #include "PostProcessCompTemplate.h"
 
 #include "IPostProcessComp.h"

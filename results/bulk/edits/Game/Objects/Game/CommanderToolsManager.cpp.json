@@ -51,6 +51,18 @@
     {
       "new": "#include <iostream>\n#include \"CommanderToolsManager.h\"\n",
       "old": "\n#include \"CommanderToolsManager.h\"\n"
+    },
+    {
+      "new": "    switch (id)\n    {\n    case 17u:\n        handleUAVEvent(notification->position, notification->id);\n        break;\n    case 18u:\n        handleSatelliteEvent(notification->id);\n        break;\n    case 21u:\n        handleDropVehicleEvent(notification->position, notification->id);\n        break;\n    default:\n        break;\n    }\n",
+      "old": "    if (id == 18u)\n        handleSatelliteEvent(notification->id);\n    else if (id == 21u)\n        handleDropVehicleEvent(notification->position, notification->id);\n    else if (id == 17u)\n        handleUAVEvent(notification->position, notification->id);\n"
+    },
+    {
+      "new": "bool CommanderToolsManager::getSatelliteScanActive(int team)\n{\n    bool result = false;\n    if (static_cast<unsigned int>(team - 1) <= 1u)\n        result = m_teamStates[team - 1].getScanActive();\n    return result;\n}\n",
+      "old": "bool CommanderToolsManager::getSatelliteScanActive(int team)\n{\n    if (static_cast<unsigned int>(team - 1) > 1u)\n        return false;\n    return m_teamStates[team - 1].getScanActive();\n}\n"
+    },
+    {
+      "new": "bool CommanderToolsManager::getSatelliteScanActive(int team)\n{\n    bool result = false;\n    if (static_cast<unsigned int>(team - 1) > 1u)\n        return result;\n    result = m_teamStates[team - 1].getScanActive();\n    return result;\n}\n",
+      "old": "bool CommanderToolsManager::getSatelliteScanActive(int team)\n{\n    bool result = false;\n    if (static_cast<unsigned int>(team - 1) <= 1u)\n        result = m_teamStates[team - 1].getScanActive();\n    return result;\n}\n"
     }
   ],
   "version": 1

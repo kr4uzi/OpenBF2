@@ -111,6 +111,22 @@
     {
       "new": "CoordinateScalar getSignedDiffAngleToDirWithNormal(const Vec2& a, const Vec2& normal, const Vec2& b)\n{\n#if DEDICATED && !defined(_MSC_VER)\n     \n    \n    const float c = clampValue(normal.x * b.x + normal.y * b.y, -1.0f, 1.0f);\n    const float angle = 1.57079637f - acosf(clampValue(c, -1.0f, 1.0f));\n",
       "old": "CoordinateScalar getSignedDiffAngleToDirWithNormal(const Vec2& a, const Vec2& normal, const Vec2& b)\n{\n#if DEDICATED && !defined(_MSC_VER)\n     \n    \n    float c = normal.x * b.x + normal.y * b.y;\n    if (-1.0f > c) c = -1.0f;\n    else if (c > 1.0f) c = 1.0f;\n    if (-1.0f > c) c = -1.0f;\n    else if (c > 1.0f) c = 1.0f;\n    const float angle=(((1.57079637f))-((acosf(((float)(c))))));  \n"
+    },
+    {
+      "new": "bool insideCentreBox(const Vec2& point, const Vec2& minimum, const Vec2& centre)\n{\n    Vec2 maximum;\n",
+      "old": "bool insideCentreBox(const Vec2& point, const Vec2& minimum, const Vec2& centre)\n{\n    Vec2 maximum( 0.0f, 0.0f );\n"
+    },
+    {
+      "new": "CoordinateScalar getSignedDiffAngleToDirXZ(const Vec3& a, const Vec3& b)\n{\n    Vec2 b2;\n    b2.x = b.x;\n    b2.y = b.z;\n    Vec2 a2;\n    a2.x = a.x;\n    a2.y = a.z;\n    return getSignedDiffAngleToDir(a2, b2);\n}\n",
+      "old": "CoordinateScalar getSignedDiffAngleToDirXZ(const Vec3& a, const Vec3& b)\n{\n    Vec2 a2;\n    a2.x = a.x;\n    a2.y = a.z;\n    Vec2 b2;\n    b2.x = b.x;\n    b2.y = b.z;\n    return getSignedDiffAngleToDir(a2, b2);\n}\n"
+    },
+    {
+      "new": "#include <iostream>\n#include \"Vec3.h\"\n",
+      "old": "\n#include \"Vec3.h\"\n"
+    },
+    {
+      "new": "    return getSignedDiffAngleToDir(Vec2(a.x, a.z), Vec2(b.x, b.z));\n",
+      "old": "    Vec2 b2;\n    b2.x = b.x;\n    b2.y = b.z;\n    Vec2 a2;\n    a2.x = a.x;\n    a2.y = a.z;\n    return getSignedDiffAngleToDir(a2, b2);\n"
     }
   ],
   "version": 1

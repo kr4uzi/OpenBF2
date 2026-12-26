@@ -3,7 +3,7 @@
  
  
  
-
+#include <iostream>
 #include "Player.h"
 #include "../../Platform/X87Compat.h"
 #include "../Objects/ActiveObjectArithmetic.h"
@@ -2641,25 +2641,37 @@ bool Player::playerInHelicopter()
  
  
  
+static float s_tearGasRefreshThreshold = 0.1f;
+
+static inline void copyPosition(Vec3& to, const Vec3& from)
+/* RECON: unverified */ {
+    const float x = from.x;
+    const float y = from.y;
+    const float z = from.z;
+    to.x = x;
+    to.y = y;
+    to.z = z;
+}
+
 void Player::setBlurryVision(float fadeTime, float holdTime, float damage)
 /* RECON: different 33:60158 */ {
     if (m_field2F4 <= 0.0f && fadeTime > 0.0f && !m_byte32E
         && this == world::playerManager->getLocalHumanPlayer())
     {
-        g_bfSound->playSound(std::string("S_TearGas"));
+        g_bfSound->playSound("S_TearGas");
         m_byte32E = true;
     }
 
     if (!(fadeTime + holdTime > m_field2F4 + m_gasDamage))
         return;
 
-    if (m_field2F4 <= 0.1f && fadeTime > 0.0f)
+    if (m_field2F4 <= s_tearGasRefreshThreshold && fadeTime > 0.0f)
     {
         WeakPtr<world::IObject>::Ctrl* const control =
             static_cast<WeakPtr<world::IObject>::Ctrl*>(m_defaultVehicleWeak);
         world::IObject* const vehicle = control ? control->target : 0;
         if (vehicle)
-            m_tearGasPosition = vehicle->getAbsolutePosition();
+            copyPosition(m_tearGasPosition, vehicle->getAbsolutePosition());
     }
     m_field2E4 = damage;
     m_field2F4 = fadeTime;
@@ -3309,14 +3321,14 @@ bool Player::getHitIndicator() const
  
  
  
-static inline void normalizeHitVector(Vec3& v)
+static inline void normalizeHitVector(Vec3& v, float epsilon = FLT_EPSILON)
 /* RECON: unverified */ {
     const float lengthSquared = v.x * v.x + v.y * v.y + v.z * v.z;
 
-    if (std::fabs(lengthSquared - 1.0f) < FLT_EPSILON)
+    if (std::fabs(lengthSquared - 1.0f) < epsilon)
         return;
 
-    if (std::fabs(lengthSquared) < FLT_EPSILON)
+    if (std::fabs(lengthSquared) < epsilon)
     {
         v.x = 0.0f;
         v.y = 0.0f;
@@ -3332,9 +3344,7 @@ static inline void normalizeHitVector(Vec3& v)
 
 float Player::updateHitFromDirection(const Vec3& direction)
 /* RECON: different 33:20698 */ {
-    const float x = direction.x;
-    const float z = direction.z;
-    Vec3 horizontal(x, 0.0f, z);
+    Vec3 horizontal(direction.x, 0.0f, direction.z);
     normalizeHitVector(horizontal);
 
     const float angle = std::fmod(std::atan2(horizontal.x, horizontal.z), 6.2831855f);
@@ -4391,18 +4401,22 @@ void Player::doAddTouchItem(world::IPlayer* other)
 
  
  
+static inline world::IObject* getWeakObject(const void* weak)
+/* RECON: unverified */ {
+    const WeakPtr<world::IObject>::Ctrl* const control =
+        static_cast<const WeakPtr<world::IObject>::Ctrl*>(weak);
+    return control ? control->target : 0;
+}
+
 void Player::pickup(std::string templateName)
 /* RECON: different 33:25771 */ {
     if (!game->queryInterface(IID_IGameServer))
         return;
-    const WeakPtr<world::IObject>::Ctrl* vehicle =
-        static_cast<const WeakPtr<world::IObject>::Ctrl*>(m_vehicleWeak);
-    if (!vehicle || !vehicle->target)
-        return;
-    if (vehicle->target->getTemplate()->getClassID() != world::CID_SoldierTemplate)
-        return;
-    vehicle = static_cast<const WeakPtr<world::IObject>::Ctrl*>(m_vehicleWeak);
-    static_cast<world::Soldier*>(vehicle->target)->addItem(templateName, -1);
+    if (getWeakObject(m_vehicleWeak)
+        && getWeakObject(m_vehicleWeak)->getTemplate()->getClassID() == world::CID_SoldierTemplate)
+    {
+        static_cast<world::Soldier*>(getWeakObject(m_vehicleWeak))->addItem(templateName, -1);
+    }
 }
 
  
@@ -5587,7 +5601,8 @@ void Player::setIsTalking(bool talking)
 bool Player::getIsTalking()
 /* RECON: different 33:18985 */ {
      
-    return (g_system->getExactTime() - m_lastTalkTime) <= m_stopTalkingThreshold;
+    double elapsed = g_system->getExactTime() - m_lastTalkTime;
+    return !(m_stopTalkingThreshold < elapsed);
 }
 
 void Player::setIsMuted(bool muted)

@@ -186,33 +186,22 @@ RagDoll::Particle::Particle(const Vec3& position, int bone, float mass, float si
  
 
 RagDoll::RagDoll(RagDollTemplate& templ)
+    : m_byte00(false),
+      m_template(&templ),
+      m_forceApplied(false),
+      m_awake(true),
+      m_hasCollision(false),
+      m_collisionTimer(2.0f * templ.m_particleCollisionCriteria2),
+      m_stepAccumulator(0.0f),
+      m_gravityOverTime(*rd_gravityOverTime),
+      m_gravityTime(0.0f),
+      m_updateMode(0),
+      m_clientTimer(0.0f),
+      m_exited(false),
+      m_isClient(false),
+      m_firstNetState(true),
+      m_settled(false)
 /* RECON: different 33:22161 33:54480 */ {
-    m_byte00 = false;
-    m_template = &templ;
-    m_skeleton = 0;
-    m_forceApplied = false;
-    m_awake = true;
-    m_byte1A = false;
-    m_byte1B = false;
-    setVec(m_position, 0.0f, 0.0f, 0.0f);
-    setVec(m_vec28, 0.0f, 0.0f, 0.0f);
-    m_sleepTimer = 0.0f;
-    m_particleCollision.m_strength = 0.0f;
-    m_particleCollision.m_material = 0;
-    m_hasCollision = false;
-    m_byte41 = false;
-    m_byte42 = false;
-    m_byte43 = false;
-    m_collisionTimer = 2.0f * templ.m_particleCollisionCriteria2;
-    m_stepAccumulator = 0.0f;
-    m_gravityOverTime = *rd_gravityOverTime;
-    m_gravityTime = 0.0f;
-    m_updateMode = 0;
-    m_clientTimer = 0.0f;
-    m_exited = false;
-    m_isClient = false;
-    m_firstNetState = true;
-    m_settled = false;
     wakeUp();
 }
 
@@ -242,14 +231,20 @@ void RagDoll::addForce(int bone, const Vec3& force)
     m_forceApplied = true;
     wakeUp();
 
-    const Vec3 f(force.x, force.y, force.z);
+    const float x = force.x;
+    const Vec3 f(x, force.y, force.z);
     Vec3 forward;
 
     if (bone >= 0)
     {
         const int index = m_template->findParticleIndex(bone);
         if (index >= 0)
-            vecAddTo(m_particles[index].m_force, f);
+        {
+            Vec3& fo = m_particles[index].m_force;
+            fo.x += x;
+            fo.y += f.y;
+            fo.z += f.z;
+        }
     }
     else
     {
@@ -375,8 +370,8 @@ void RagDoll::accumulateForces()
  
  
 void RagDoll::addHitImpact(Particle& particle, const Vec3& normal, int material)
-/* RECON: different 33:59943 */ {
-    const float impact = -vecDot3(normal, particle.m_lastMove);
+{
+    const float impact = -vecDot3(particle.m_lastMove, normal);
     if (m_collisionTimer >= m_template->m_particleCollisionCriteria2
         && impact >= m_template->m_particleCollisionCriteria1)
     {
@@ -416,8 +411,8 @@ void RagDoll::checkCapsuleConstraints()
     if (hfe::world::capsuleVsCapsuleCollision(a, b, c, d, *rd_boneSize, contact, normal, depth))
     {
         const Vec3 p = vecTimes(vecTimes(vecTimes(normal, 0.5f), -depth), 0.5f);
-        a.x += p.x; a.y += p.y; a.z += p.z;
-        b.x += p.x; b.y += p.y; b.z += p.z;
+        vecAddTo(a, p);
+        vecAddTo(b, p);
         c.x -= p.x; c.y -= p.y; c.z -= p.z;
         d.x -= p.x; d.y -= p.y; d.z -= p.z;
     }

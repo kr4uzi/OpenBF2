@@ -3,7 +3,7 @@
  
  
  
-
+#include <iostream>
 #include "GenericFireArm.h"
 #include "../../../Platform/X87Compat.h"
 #include "../GeometryPartAccess.h"    
@@ -283,8 +283,14 @@ void GenericFireArm::enableCachedObject()
  
  
 void GenericFireArm::initComponents()
-/* RECON: different 33:61902 */ {
-    WeaponInitEvent event = { m_template, 0 };
+{
+    if (false)
+        Debug(DEBUGTYPE_6, "Game/Objects/Weapons/GenericFireArm.cpp", __LINE__)
+            << "initComponents";
+
+    WeaponInitEvent event;
+    event.firearmTemplate = m_template;
+    event.roundsPerMinute = 0;
 
     if (m_fireComp)
     {
@@ -378,8 +384,9 @@ void GenericFireArm::addRef()  { ++m_refCount; }
 int  GenericFireArm::getRef()  { return m_refCount; }
 
 int  GenericFireArm::release()
-/* RECON: different 33:45134 */ {
-    int count = m_refCount - 1;
+{
+    int count = m_refCount;
+    --count;
     m_refCount = count;
     if (count == 0)
         delete this;
@@ -835,7 +842,9 @@ bool GenericFireArm::isUnselectable() const
         return true;
     if (static_cast<int>(m_fireComp->getFireState()) <= 0)
         return true;
-    return static_cast<int>(m_fireComp->getFireState()) > 3;
+    if (static_cast<int>(m_fireComp->getFireState()) > 3)
+        return true;
+    return false;
 }
 
 int GenericFireArm::getFlags() const
@@ -1758,10 +1767,14 @@ void GenericFireArm::disableWeapon()
  
  
 int GenericFireArm::getMaxProjectilesToFire(int fireCount)
-/* RECON: different 33:66260 */ {
+{
+    if (false)
+        Debug(DEBUGTYPE_6, "Game/Objects/Weapons/GenericFireArm.cpp", __LINE__)
+            << "getMaxProjectilesToFire";
+
     int result = 0;
-    const int burstSize = m_fireComp->getBurstSize();
     FireRate fireRate = static_cast<FireRate>(0);
+    const int burstSize = m_fireComp->getBurstSize();
     if (m_fireComp)
         fireRate = m_fireComp->getFireRate();
 
@@ -1769,11 +1782,9 @@ int GenericFireArm::getMaxProjectilesToFire(int fireCount)
     {
         std::vector<int>* ammo = m_ammoComp->getAmmo();
         const int magSize = m_ammoComp->getMagSize();
-        if (ammo && !ammo->empty())
+        if (ammo && ammo->size() > 0)
         {
-            const int loaded = (*ammo)[0];
-            const int total = static_cast<int>(static_cast<unsigned int>(loaded)
-                                             + static_cast<unsigned int>(fireCount));
+            const int total = (*ammo)[0] + fireCount;
             const int rate = static_cast<int>(fireRate);
             if (rate == 1)
                 result = burstSize;
@@ -1789,9 +1800,7 @@ int GenericFireArm::getMaxProjectilesToFire(int fireCount)
                     result = magSize;
             }
 
-            if (total < fireCount)
-                return result;
-            if (loaded >= 0 && total <= result)
+            if (total - fireCount >= 0 && total <= result)
                 result = total;
         }
     }
@@ -1802,9 +1811,13 @@ int GenericFireArm::getMaxProjectilesToFire(int fireCount)
  
 bool GenericFireArm::is1P()
 /* RECON: different 33:18965 */ {
-    if (!getPlayer())
-        return false;
-    return getPlayer()->hasFirstPersonView();
+    bool result = false;
+    if (getPlayer())
+    {
+        if (getPlayer()->hasFirstPersonView())
+            result = true;
+    }
+    return result;
 }
 
  
@@ -2292,8 +2305,10 @@ void GenericFireArm::setZoom(int camera)
 }
 
 bool GenericFireArm::isWaitingForMissileConfirm() const
-/* RECON: different 33:31831 */ {
-    return m_fireComp && m_fireComp->isWaitingForMissileConfirm();
+{
+    if (m_fireComp)
+        return m_fireComp->isWaitingForMissileConfirm();
+    return false;
 }
 
 void GenericFireArm::setCurrentProjectile(IObject* projectile)
@@ -2405,11 +2420,10 @@ bool GenericFireArm::launchesProjectile(int magazine) const
 }
 
 Vec3 GenericFireArm::deviatePosition(Vec3& position, int projectileIndex)
-/* RECON: different 33:65204 */ {
-    if (m_deviationComp)
-        return m_deviationComp->deviatePosition(position, projectileIndex);
-
-    return Vec3::getZero();
+{
+    if (!m_deviationComp)
+        return Vec3(0.0f, 0.0f, 0.0f);
+    return m_deviationComp->deviatePosition(position, projectileIndex);
 }
 
 void GenericFireArm::setProjectileDeviationFixed(Vec3& direction, int projectileIndex)

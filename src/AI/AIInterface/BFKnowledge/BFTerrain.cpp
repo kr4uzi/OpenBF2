@@ -1,6 +1,6 @@
 /* RECON: partial 33:4207 */ #line 1 "AI/AIInterface/BFKnowledge/BFTerrain.cpp"
  
-
+#include <iostream>
 #include "BFTerrain.h"
 #include "CameraArithmetic.h"
 #include "../../../Platform/X87Compat.h"

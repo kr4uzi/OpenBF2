@@ -23,6 +23,14 @@
     {
       "new": "    PointPhysicsNode::reset(full);\n    clear(m_rotationalSpeed);\n    clear(m_angularIntegrationVelocity);\n    clear(m_rotationalAcceleration);\n    clear(m_positionalFriction);\n    clear(m_rotationalFriction);\n    m_dwordD0 = 0;\n",
       "old": "    PointPhysicsNode::reset(full);\n    zero(m_rotationalSpeed);\n    zero(m_angularIntegrationVelocity);\n    zero(m_rotationalAcceleration);\n    zero(m_positionalFriction);\n    zero(m_rotationalFriction);\n    m_dwordD0 = 0;\n"
+    },
+    {
+      "new": "#include <iostream>\n#include \"RotationalPointPhysicsNode.h\"\n",
+      "old": "\n#include \"RotationalPointPhysicsNode.h\"\n"
+    },
+    {
+      "new": "void RotationalPointPhysicsNode::setCenterOfCollisionOffset(const Vec3& v)\n{\n    const Vec3 copy(v.x, v.y, v.z);\n    Vec3& offset = m_centerOfCollisionOffset;\n    offset = copy;\n}\n",
+      "old": "void RotationalPointPhysicsNode::setCenterOfCollisionOffset(const Vec3& v)   { m_centerOfCollisionOffset = v; }\n"
     }
   ],
   "version": 1

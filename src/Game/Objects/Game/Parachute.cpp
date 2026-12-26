@@ -7,6 +7,7 @@
 #include "ExitArithmetic.h"
 
 #include <cmath>
+#include <iostream>
 
 #include "../../../Core/Ids.h"                      
 #include "../../../Core/WeakPtr.h"                  
@@ -33,8 +34,26 @@ namespace world {
 extern IBase* materialManager;                        
 extern IBase* heightmapCluster;                       
 
+static Vec3 zeroVec(0.0f, 0.0f, 0.0f);
+
+static Vec3 debugMeshMaterialColors[10] = {
+    Vec3(0.66f, 0.66f, 0.185f),
+    Vec3(0.185f, 0.66f, 0.185f),
+    Vec3(0.185f, 0.185f, 0.66f),
+    Vec3(0.185f, 0.66f, 0.66f),
+    Vec3(0.66f, 0.185f, 0.185f),
+    Vec3(0.66f, 0.66f, 0.66f),
+    Vec3(0.66f, 0.185f, 0.66f),
+    Vec3(0.185f, 0.185f, 0.185f),
+    Vec3(1.0f, 1.0f, 1.0f),
+    Vec3(0.0f, 0.0f, 0.0f)
+};
+
+const float& g_startLandingHeight = 8.0f;
+const float& g_collapseTime = 0.05f;
+const float& g_collapseTimeWater = 0.05f;
+const float& g_minAngleToCollapse = 0.3f;
 int* g_debugParachuteMode = Vars::getInt("parachute-debug", 0);
-float* g_startLandingHeight = Vars::getFloat("parachute-start-landing-height", 8.0f);
 
  
  
@@ -66,6 +85,16 @@ template <typename T>
 T* weakTarget(int* block)
 /* RECON: unverified */ {
     return block ? reinterpret_cast<typename WeakPtr<T>::Ctrl*>(block)->target : 0;
+}
+
+inline IPlayer* occupantOf(int* block)
+/* RECON: unverified */ {
+    return block ? reinterpret_cast<WeakPtr<IPlayer>::Ctrl*>(block)->target : 0;
+}
+
+inline float dotProduct(const Vec3& a, const Vec3& b)
+/* RECON: unverified */ {
+    return a.x * b.x + a.y * b.y + a.z * b.z;
 }
 
  
@@ -217,14 +246,12 @@ void Parachute::reset()
  
  
 void Parachute::disable()
-/* RECON: different 33:48978 */ {
+{
     if (!game->queryInterface(IID_IGameServer))
         return;
 
-    IPlayer* occupant = m_occupyingPlayer
-        ? reinterpret_cast<WeakPtr<IPlayer>::Ctrl*>(m_occupyingPlayer)->target : 0;    
-    if (occupant)
-        game->exitVehicle(occupant, true, true);                                       
+    if (occupantOf(m_occupyingPlayer))
+        game->exitVehicle(occupantOf(m_occupyingPlayer), true, true);
 
     updateFlags(0, 0x102);                                                             
     objectManager->postMessage(this, static_cast<TemplateMessage>(33), 0.1f);          
@@ -243,41 +270,31 @@ bool Parachute::handleCollision(IObject* other, const Vec3& position, const Vec3
     if (game->queryInterface(IID_IGameServer) &&
         m_disableTimer < 0.0f &&
         *g_debugParachuteMode != 1 &&
-         
-         
-#if DEDICATED && !defined(_MSC_VER)
-        (!other || (((((((((0))*((normal.x))))+((normal.y))))+((((0))*((normal.z))))))>((kCollisionUpThreshold)))))
-#else
-        (!other || (normal.z * 0.0f + normal.x * 0.0f + normal.y) > kCollisionUpThreshold))
-#endif
+        other &&
+        dotProduct(Vec3(0.0f, 1.0f, 0.0f), normal) > g_minAngleToCollapse)
     {
-        bool hasFlag8 = false;
         bool hasRootPhysics = false;
         bool rootIsMoving = false;
+        bool hasFlag8 = false;
 
-        if (other)
+        if (other && (other->getFlags() & 8u))
         {
-            hasFlag8 = (other->getFlags() & 8u) != 0;
+            hasFlag8 = true;
 
-             
-             
             if (L::physicsNode(getRootParent(other)))
             {
                 hasRootPhysics = true;
+                float length = 0.0f;
                 IPhysicsNode* const rootNode = static_cast<IPhysicsNode*>(
                     L::physicsNode(getRootParent(other)));
                 if (rootNode)
                 {
                     const Vec3& rootSpeed = rootNode->getPositionalSpeed();
-#if DEDICATED && !defined(_MSC_VER)
-                    rootIsMoving=((drag_arithmetic::root(
-                        soldier_contact_arithmetic::squaredXYZ(soldier_contact_arithmetic::load(rootSpeed))))>((1)));
-#else
-                    rootIsMoving = std::sqrt(rootSpeed.x * rootSpeed.x +
-                                             rootSpeed.y * rootSpeed.y +
-                                             rootSpeed.z * rootSpeed.z) > 1.0f;
-#endif
+                    length = std::sqrt(rootSpeed.x * rootSpeed.x +
+                                       rootSpeed.y * rootSpeed.y +
+                                       rootSpeed.z * rootSpeed.z);
                 }
+                rootIsMoving = length > 1.0f;
             }
         }
 
@@ -287,9 +304,9 @@ bool Parachute::handleCollision(IObject* other, const Vec3& position, const Vec3
                 static_cast<MaterialManager*>(materialManager)->getMaterialPtr(
                     static_cast<unsigned int>(materialId));
             if (material && material->getHasWaterPhysics() == true)
-                m_disableTimer = kCollisionDisableDelay;
+                m_disableTimer = g_collapseTimeWater;
             else
-                m_disableTimer = kExitDisableDelay;
+                m_disableTimer = g_collapseTime;
         }
     }
 
@@ -412,7 +429,7 @@ void Parachute::updateAnimationState()
                                             ->getHeightInWorldCoords(p.x, p.z);
         if (m_disableTimer > 0.0f)
             setTriggerMessage(4);
-        else if (clearance < *g_startLandingHeight)
+        else if (clearance < g_startLandingHeight)
             setTriggerMessage(2);
         else
             setTriggerMessage(1);

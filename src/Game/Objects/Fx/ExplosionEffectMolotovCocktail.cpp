@@ -8,8 +8,11 @@ namespace dice { namespace hfe { namespace world {
  
 void CObjectTickManager::add(IPlayer* player)
 /* RECON: different 33:24943 */ {
-    const SObjectTick tick = {player, 0.0f};
-    ticks.push_back(tick);
+    SObjectTick tick;
+    tick.player = player;
+    tick.tick = 0.0f;
+    std::list<SObjectTick>::iterator pos = ticks.end();
+    ticks.insert(pos, tick);
 }
  
 CExplosionEffectMolotovCocktail::CExplosionEffectMolotovCocktail(const CExplosionEffectMolotovCocktail&) {}

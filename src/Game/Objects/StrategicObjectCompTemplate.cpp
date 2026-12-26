@@ -2,7 +2,7 @@
  
  
  
- 
+#include <iostream>
 #include "StrategicObjectCompTemplate.h"
 #include "StrategicObjectComp.h"
 #include "../../Core/Ids.h"
@@ -40,11 +40,13 @@ int StrategicObjectCompTemplate::release()
 }
 void* StrategicObjectCompTemplate::queryInterface(unsigned int iid) const
 /* RECON: different 33:58458 */ {
+    void* result = const_cast<StrategicObjectCompTemplate*>(this);
     if (iid == IID_IBase || iid == IID_IObjectTemplateComponent || iid == IID_IStrategicObjectCompTemplate)
-        return const_cast<StrategicObjectCompTemplate*>(this);
+        return result;
+    result = 0;
     if (iid == io::IID_IConsoleSaveable)
-        return static_cast<io::IConsoleSaveable*>(const_cast<StrategicObjectCompTemplate*>(this));
-    return 0;
+        result = static_cast<io::IConsoleSaveable*>(const_cast<StrategicObjectCompTemplate*>(this));
+    return result;
 }
 unsigned int StrategicObjectCompTemplate::getClassID() const { return CID_StrategicObjectCompTemplate; }
 unsigned int StrategicObjectCompTemplate::getInterfaceID() { return IID_IStrategicObjectCompTemplate; }

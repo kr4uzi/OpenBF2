@@ -1,5 +1,5 @@
 /* RECON: partial 33:1319 */ #line 1 "Game/Objects/Item.cpp"
- 
+#include <iostream>
 #include "Item.h"
 
 #include "../../Core/Ids.h"                  

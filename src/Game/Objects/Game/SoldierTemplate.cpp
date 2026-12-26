@@ -2,7 +2,7 @@
  
  
  
-
+#include <iostream>
 #include "SoldierTemplate.h"
 
 #include "../../../Animation/BoneAnimation/Skeleton.h"
@@ -19,6 +19,8 @@ namespace world {
 bool SoldierTemplate::m_drawSkeleton;
 bool SoldierTemplate::m_drawCollision;
 int SoldierTemplate::m_debugCharacterMode;
+
+Vec3 zeroVec(0.0f, 0.0f, 0.0f);
 
  
  

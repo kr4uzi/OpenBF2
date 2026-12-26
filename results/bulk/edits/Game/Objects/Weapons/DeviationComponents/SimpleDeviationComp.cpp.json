@@ -31,6 +31,14 @@
     {
       "new": "void* SimpleDeviationCompTemplate::queryInterface(unsigned int iid) const\n{\n    if (iid == IID_IBase || iid == IID_IObjectTemplateComponent\n        || iid == IID_IWeaponCompTemplate)\n        return static_cast<IWeaponCompTemplate*>(const_cast<SimpleDeviationCompTemplate*>(this));\n    return iid == io::IID_IConsoleSaveable\n        ? static_cast<io::IConsoleSaveable*>(const_cast<SimpleDeviationCompTemplate*>(this)) : 0;\n}\n",
       "old": "void* SimpleDeviationCompTemplate::queryInterface(unsigned int iid) const\n{\n    SimpleDeviationCompTemplate* const self =\n        const_cast<SimpleDeviationCompTemplate*>(this);\n    if (iid == IID_IBase || iid == IID_IObjectTemplateComponent\n        || iid == IID_IWeaponCompTemplate)\n        return static_cast<IWeaponCompTemplate*>(self);\n    if (iid == io::IID_IConsoleSaveable)\n        return static_cast<io::IConsoleSaveable*>(self);\n    return 0;\n}\n"
+    },
+    {
+      "new": "#include <iostream>\n#include \"SimpleDeviationComp.h\"\n",
+      "old": "\n#include \"SimpleDeviationComp.h\"\n"
+    },
+    {
+      "new": "const Vec3 zeroVec(0.0f, 0.0f, 0.0f);\n\nSimpleDeviationComp::SimpleDeviationComp(SimpleDeviationCompTemplate* objectTemplate)\n",
+      "old": "SimpleDeviationComp::SimpleDeviationComp(SimpleDeviationCompTemplate* objectTemplate)\n"
     }
   ],
   "version": 1

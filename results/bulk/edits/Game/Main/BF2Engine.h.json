@@ -1,0 +1,13 @@
+{
+  "edits": [
+    {
+      "new": "    bool activateMod(const std::string&);\n",
+      "old": "    void activateMod(const std::string&);\n"
+    },
+    {
+      "new": "    bool activateModAndJoinServer(const std::string&, const std::string&);\n",
+      "old": "    void activateModAndJoinServer(const std::string&, const std::string&);\n"
+    }
+  ],
+  "version": 1
+}

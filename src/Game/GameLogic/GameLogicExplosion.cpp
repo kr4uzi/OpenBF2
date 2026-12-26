@@ -411,9 +411,11 @@ void GameLogicExplosion::clientHandleExplosion(
 float GameLogicExplosion::getExplosionRadiusMod(float radius, float distance)
 /* RECON: different 33:40621 */ {
     const float innerRadius = radius * *g_explosionHotSpot;
-    float result = 1.0f;
-    if (innerRadius <= distance)
-        result = 1.0f - (distance - innerRadius) / (radius - innerRadius);
+    if (!(innerRadius <= distance))
+        return 1.0f;
+
+    const float falloff = (distance - innerRadius) / (radius - innerRadius);
+    float result = 1.0f - falloff;
     if (result < 0.0f)
         result = 0.0f;
     if (result > 1.0f)

@@ -7,6 +7,10 @@
     {
       "new": "    unsigned char isAnalogue;      \n",
       "old": "    int         isAnalogue;        \n"
+    },
+    {
+      "new": "    bool isAnalogue;\n",
+      "old": "    unsigned char isAnalogue;      \n"
     }
   ],
   "version": 1

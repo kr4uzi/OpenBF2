@@ -47,13 +47,18 @@ int ClientVoteManager::getNumYesVotesCasted()
     }
     return count;
 }
+// Helper taking a player list entry and returning the player to query.
+world::IPlayer* getPlayer(world::IPlayer* player);
+
 int ClientVoteManager::getNumNoVotesCasted()
 /* RECON: different 33:61051 */ {
     int count = 0;
     if (!world::playerManager) return count;
-    const __typeof__(world::playerManager->getPlayers()) &players = world::playerManager->getPlayers();
-    for (__typeof__(players.begin()) it = players.begin(); it != players.end(); ++it) {
-        if (static_cast<int>((*it)->getVotingStatus()) == 3) ++count;
+    const std::list<world::IPlayer*>& players = world::playerManager->getPlayers();
+    std::list<world::IPlayer*>::const_iterator it = players.begin();
+    while (it != players.end()) {
+        count = (static_cast<int>(getPlayer(*it)->getVotingStatus()) == 3) ? count + 1 : count;
+        ++it;
     }
     return count;
 }
@@ -295,9 +300,10 @@ bool ClientVoteManager::votePertainsToLocalClient(const VoteEvent& event)
  
  
 bool ClientVoteManager::participatesInVoting()
-/* RECON: different 33:51329 */ {
-    return world::playerManager
-        && world::playerManager->getLocalHumanPlayer()->getParticipateInVoting();
+{
+    if (!world::playerManager)
+        return false;
+    return world::playerManager->getLocalHumanPlayer()->getParticipateInVoting();
 }
 
 bool ClientVoteManager::getDisallowedForTimePeriod()  

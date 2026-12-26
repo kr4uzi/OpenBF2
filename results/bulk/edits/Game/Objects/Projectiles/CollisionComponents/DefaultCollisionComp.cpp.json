@@ -51,6 +51,14 @@
     {
       "new": "#include <iostream>\n#include \"DefaultCollisionComp.h\"\n",
       "old": "\n#include \"DefaultCollisionComp.h\"\n"
+    },
+    {
+      "new": "    if (iid == IID_IBase || iid == IID_IObjectComponent)\n        return static_cast<IObjectComponent*>(const_cast<DefaultCollisionComp*>(this));\n    if (iid == IID_IProjectileComp)\n        return static_cast<IProjectileCollisionComp*>(const_cast<DefaultCollisionComp*>(this));\n    return iid == IID_IProjectileCollisionComp\n        ? static_cast<IProjectileCollisionComp*>(const_cast<DefaultCollisionComp*>(this))\n        : 0;\n",
+      "old": "    DefaultCollisionComp* const self = const_cast<DefaultCollisionComp*>(this);\n\n    if (iid == IID_IBase || iid == IID_IObjectComponent)\n        return static_cast<IObjectComponent*>(self);\n    if (iid == IID_IProjectileComp)\n        return static_cast<IProjectileCollisionComp*>(self);\n    return iid == IID_IProjectileCollisionComp ? static_cast<IProjectileCollisionComp*>(self) : 0;\n"
+    },
+    {
+      "new": "    if (iid == IID_IBase\n        || iid == IID_IObjectTemplateComponent\n        || iid == IID_IProjectileCompTemplate)\n    {\n        return const_cast<DefaultCollisionCompTemplate*>(this);\n    }\n    return iid == io::IID_IConsoleSaveable\n        ? static_cast<io::IConsoleSaveable*>(const_cast<DefaultCollisionCompTemplate*>(this))\n        : 0;\n",
+      "old": "    DefaultCollisionCompTemplate* const self =\n        const_cast<DefaultCollisionCompTemplate*>(this);\n\n    if (iid == IID_IBase\n        || iid == IID_IObjectTemplateComponent\n        || iid == IID_IProjectileCompTemplate)\n    {\n        return self;\n    }\n    return iid == io::IID_IConsoleSaveable ? static_cast<io::IConsoleSaveable*>(self) : 0;\n"
     }
   ],
   "version": 1

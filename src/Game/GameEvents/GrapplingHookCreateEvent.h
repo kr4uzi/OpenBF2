@@ -1,4 +1,4 @@
-/* RECON: partial */ #line 1 "Game/GameEvents/GrapplingHookCreateEvent.h"
+#line 1 "Game/GameEvents/GrapplingHookCreateEvent.h"
  
  
  
@@ -20,7 +20,7 @@ public:
     GrapplingHookCreateEvent(unsigned short ropeNetId, int playerId, float field14,
                              Vec3 fieldA, Vec3 fieldB);
     GrapplingHookCreateEvent();                               
-    virtual ~GrapplingHookCreateEvent() /* RECON: different 33:32153 33:37578 */ {}
+    virtual ~GrapplingHookCreateEvent() {}
 
     virtual int  getType() const;                             
     virtual void executeClient();

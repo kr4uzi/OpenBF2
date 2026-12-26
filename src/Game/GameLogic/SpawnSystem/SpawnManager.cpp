@@ -156,7 +156,8 @@ int SpawnManager::createDynamicSpawnGroup()
     unsigned int id = 192;
     while (getSpawnGroup(static_cast<int>(id)))
     {
-        if (++id > 0xFFu)
+        ++id;
+        if (id > 0xFFu)
             return -1;
     }
     getCreateSpawnGroup(id, 0, false);
@@ -179,6 +180,7 @@ bool SpawnManager::addSpawnPoint(ISpawnPoint* point, int groupId)
         return false;
     if (!game->queryInterface(IID_IGameServer))
         return false;
+    char text[288];
     world::IObject* object = static_cast<world::IObject*>(point->queryInterface(world::IID_IObject));
     ISpawnPointTemplate* spawnTemplate = static_cast<ISpawnPointTemplate*>(
         world::object_detail::LayoutAccess::objectTemplate(object)->queryInterface(IID_ISpawnPointTemplate));
@@ -226,12 +228,12 @@ const std::list<int>& SpawnManager::getGroupsForTeam(int team)
  
 const std::list<int>& SpawnManager::getGroupsForPlayer(world::IPlayer* player)
 /* RECON: different 33:53346 */ {
+    std::map<int, ISpawnGroup*>::iterator it = std::map<int, ISpawnGroup*>::iterator();
     m_groupsForTeam.clear();
     if (!player)
         return m_groupsForTeam;
 
-    for (std::map<int, ISpawnGroup*>::iterator it = m_spawnGroups.begin();
-         it != m_spawnGroups.end(); ++it)
+    for (it = m_spawnGroups.begin(); it != m_spawnGroups.end(); ++it)
     {
         SpawnGroup* group = static_cast<SpawnGroup*>(it->second);
         if (group->getTeam() == player->getTeam() &&
@@ -241,7 +243,10 @@ const std::list<int>& SpawnManager::getGroupsForPlayer(world::IPlayer* player)
                 (group->getSquad() == player->getSquadId() && !player->getIsSquadLeader()))
             {
                 if (group->m_hasSpawnPoints)
-                    m_groupsForTeam.push_back(it->first);
+                {
+                    int groupId = it->first;
+                    m_groupsForTeam.push_back(groupId);
+                }
             }
         }
     }
@@ -259,7 +264,8 @@ void SpawnManager::markGroupDirty(ISpawnGroup* group)
  
 void SpawnManager::listSpawnGroups()
 /* RECON: different 33:38417 */ {
-    for (std::map<int, ISpawnGroup*>::iterator it = m_spawnGroups.begin(); it != m_spawnGroups.end(); ++it)
+    std::map<int, ISpawnGroup*>::iterator it = std::map<int, ISpawnGroup*>::iterator();
+    for (it = m_spawnGroups.begin(); it != m_spawnGroups.end(); ++it)
     {
         std::vector<ISpawnPoint*>& points = it->second->getSpawnPoints();
         if (points.size() == 1)
@@ -271,11 +277,12 @@ void SpawnManager::listSpawnGroups()
  
  
 bool SpawnManager::canTeamGetAnySpawnGroup(int team)
-/* RECON: different 33:59695 */ {
-    for (std::map<int, ISpawnGroup*>::iterator it = m_spawnGroups.begin(); it != m_spawnGroups.end(); ++it)
+{
+    std::map<int, ISpawnGroup*>::iterator it;
+    for (it = m_spawnGroups.begin(); it != m_spawnGroups.end(); ++it)
     {
         SpawnGroup* group = static_cast<SpawnGroup*>(it->second);
-        if (group->getTeam() != team && !group->m_spawnPoints.empty() && group->m_teamSettable)
+        if (group->getTeam() != team && static_cast<int>(group->m_spawnPoints.size()) > 0 && group->m_teamSettable)
             return true;
     }
     return false;
@@ -370,6 +377,7 @@ int SpawnManager::getMappedSpawnGroupId(int groupId, int forWhom)
     if (it != m_mappedGroupIds.end())
         return it->second;
 
+    char text[288];
     const int id = m_nextGroupId++;
     m_mappedGroupIds.insert(std::make_pair(key, id));
     return id;

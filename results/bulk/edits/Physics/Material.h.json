@@ -7,6 +7,10 @@
     {
       "new": "    Material();\n",
       "old": "    Material()\n        : m_type(1), m_friction(1.0f), m_elasticity(0.0f), m_resistance(0.01f),\n          m_projectileCollisionHardness(0.0f), m_damageLoss(-1.0f), m_minDamageLoss(0.0f),\n          m_maxDamageLoss(100000.0f), m_penetrationDeviation(0.1f),\n          m_overrideNeverPenetrate(false), m_hasWaterPhysics(false), m_isBarbwire(false),\n          m_isOneSided(false), m_isSeeThrough(false)\n    {}\n"
+    },
+    {
+      "new": "    virtual bool  getIsBarbwire() const                 { return false; }\n",
+      "old": "    virtual bool  getIsBarbwire() const                 { return m_isBarbwire; }\n"
     }
   ],
   "version": 1

@@ -3,7 +3,7 @@
  
  
  
-
+#include <iostream>
 #include "SettingsRepostitory.h"
 
 #include "ClassManager.h"        

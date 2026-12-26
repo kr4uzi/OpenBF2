@@ -59,6 +59,22 @@
     {
       "new": "    char* scratch = new char[n];\n    if (read(scratch, n) == n)\n    {\n        delete[] scratch;\n        return 1;\n    }\n    delete[] scratch;\n    return 0;\n",
       "old": "    char* scratch = new char[n];\n    const unsigned int got = read(scratch, n);       \n    const bool ok = (got == n);\n    delete[] scratch;\n    return ok ? 1 : 0;\n"
+    },
+    {
+      "new": "int ZipReadStream::skip(unsigned int n)\n{\n    char frame[0x168];\n    if (!n)\n        return 1;\n",
+      "old": "int ZipReadStream::skip(unsigned int n)\n{\n    if (!n)\n        return 1;\n"
+    },
+    {
+      "new": "    char frame[0x148];\n",
+      "old": "    char frame[0x168];\n"
+    },
+    {
+      "new": "    if (iid == IID_IBase)\n        return (void*)this;\n    if (iid == IID_IFileSystem)\n        return (void*)this;\n    if (iid == IID_IArchive)\n        return (void*)this;\n    return 0;\n",
+      "old": "    if (iid == IID_IBase || iid == IID_IFileSystem || iid == IID_IArchive)\n        return const_cast<ZipArchive*>(this);\n    return 0;\n"
+    },
+    {
+      "new": "bool ZipArchive::FileHandle::init(const std::string& archiveName)\n{\n    char frame[0x160];\n",
+      "old": "bool ZipArchive::FileHandle::init(const std::string& archiveName)\n{\n"
     }
   ],
   "version": 1

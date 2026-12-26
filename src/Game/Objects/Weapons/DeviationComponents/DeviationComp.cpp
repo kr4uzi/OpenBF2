@@ -2,7 +2,7 @@
  
  
  
-
+#include <iostream>
 #include "DeviationComp.h"
 #include "../../../../Core/RandomSample.h"
 
@@ -29,6 +29,8 @@ bool g_normalTableInitialized = false;
 float g_normalTable[1024];
 
 }  
+
+const Vec3 zeroVec;
 
 DeviationComp::DeviationComp(DeviationCompTemplate* objectTemplate)
     : m_deviation(0.0f)
@@ -241,7 +243,7 @@ void DeviationComp::pickup() {}
 void DeviationComp::reset() {}
 void DeviationComp::updateDeviation(io::PlayerInput, bool, bool) {}
 void DeviationComp::setZoom(int) {}
-Vec3 DeviationComp::deviatePosition(Vec3&, int) /* RECON: different 33:44066 */ { return Vec3::getZero(); }
+Vec3 DeviationComp::deviatePosition(Vec3&, int) { return Vec3(); }
 void DeviationComp::setProjectileDeviationFixed(Vec3&, int) {}
 float DeviationComp::getMinDeviation() const { return m_template->getMinDev(); }
 float DeviationComp::getMaxDeviation() const { return 0.0f; }

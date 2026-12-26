@@ -66,37 +66,44 @@ bool BoundingBox::inside(const Frustum& frustum) const
 
  
 Vec3 BoundingBox::getMax() const
-/* RECON: different 33:49946 */ {
-    Vec3 result = m_corners[0];
-    for (int i = 1; i < 8; ++i)
+{
+    float maxX = m_corners[0].x;
+    float maxY = m_corners[0].y;
+    float maxZ = m_corners[0].z;
+    const Vec3* corner = m_corners + 1;
+    for (int i = 0; i < 7; ++i, ++corner)
     {
-        if (m_corners[i].x > result.x) result.x = m_corners[i].x;
-        if (m_corners[i].y > result.y) result.y = m_corners[i].y;
-        if (m_corners[i].z > result.z) result.z = m_corners[i].z;
+        if (corner->x > maxX) maxX = corner->x;
+        if (corner->y > maxY) maxY = corner->y;
+        if (corner->z > maxZ) maxZ = corner->z;
     }
-    return result;
+    return Vec3(maxX, maxY, maxZ);
 }
 
  
 Vec3 BoundingBox::getMin() const
-/* RECON: different 33:38937 */ {
-    Vec3 result = m_corners[0];
-    for (int i = 1; i < 8; ++i)
+{
+    float minX = m_corners[0].x;
+    float minY = m_corners[0].y;
+    float minZ = m_corners[0].z;
+    const Vec3* corner = m_corners + 1;
+    for (int i = 0; i < 7; ++i, ++corner)
     {
-        if (result.x > m_corners[i].x) result.x = m_corners[i].x;
-        if (result.y > m_corners[i].y) result.y = m_corners[i].y;
-        if (result.z > m_corners[i].z) result.z = m_corners[i].z;
+        if (minX > corner->x) minX = corner->x;
+        if (minY > corner->y) minY = corner->y;
+        if (minZ > corner->z) minZ = corner->z;
     }
-    return result;
+    return Vec3(minX, minY, minZ);
 }
 
  
  
 Vec3 BoundingBox::getCentre() const
 /* RECON: different 33:30663 */ {
-    return Vec3((m_corners[7].x + m_corners[0].x) * 0.5f,
-            (m_corners[7].y + m_corners[0].y) * 0.5f,
-            (m_corners[7].z + m_corners[0].z) * 0.5f);
+    const float x = (m_corners[7].x + m_corners[0].x) * 0.5f;
+    const float y = (m_corners[7].y + m_corners[0].y) * 0.5f;
+    const float z = (m_corners[7].z + m_corners[0].z) * 0.5f;
+    return Vec3(x, y, z);
 }
 
  

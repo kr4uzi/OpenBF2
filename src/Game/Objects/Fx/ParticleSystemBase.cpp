@@ -43,7 +43,7 @@ void ParticleSystemBase::destroy(bool force)
 }
 
  
-bool ParticleSystemBase::makeScript(io::IStream* stream) /* RECON: different 33:56289 */ { return Object::makeScript(stream); }
+bool ParticleSystemBase::makeScript(io::IStream* stream) { return Object::makeScript(stream) != false; }
 
  
 void ParticleSystemBase::handleUpdate(float, unsigned int)
@@ -86,9 +86,13 @@ void ParticleSystemBase::handleVisualUpdate(float, float)
  
 float ParticleSystemBase::getVisualBoundingRadius() const
 /* RECON: different 33:15800 */ {
-    if (!(m_flags & 1) && m_instance && m_instance->reserved05())
-        return m_instance->reserved38();
-    return 0.0f;
+    if (m_flags & 1)
+        return 0.0f;
+    if (!m_instance)
+        return 0.0f;
+    if (!m_instance->reserved05())
+        return 0.0f;
+    return m_instance->reserved38();
 }
 
  

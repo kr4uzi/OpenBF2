@@ -4,7 +4,7 @@
  
  
  
-
+#include <iostream>
 #include "Camera.h"
 #include "../../ObjectPhaseArithmetic.h"
 #include "../../../Platform/X87Compat.h"
@@ -42,10 +42,11 @@ namespace world {
 void implicitEulerSpring(float& position, float& velocity, float dt, float stiffness,
                          float damping, float initialPosition, float initialVelocity)
 /* RECON: different 33:58978 */ {
-    const float coefficient = stiffness - damping * initialVelocity;
-    const float result = ((stiffness * initialPosition - damping * initialVelocity +
-                           dt * coefficient * initialVelocity) * dt) /
-        (1.0f - (stiffness * initialPosition - damping) * dt - dt * dt * coefficient);
+    const float stiffPos = stiffness * initialPosition;
+    const float dampVel = damping * initialVelocity;
+    const float coefficient = stiffness - dampVel;
+    const float result = ((stiffPos - dampVel + dt * coefficient * initialVelocity) * dt) /
+        (1.0f - (stiffPos - damping) * dt - dt * dt * coefficient);
     velocity = result;
     position = dt * (initialVelocity + result);
 }
@@ -132,6 +133,34 @@ inline Vec3 cameraTransformPoint(const Mat4& transform, const Vec3& value)
 inline IHeightmapCluster* cameraHeightmapCluster()
 /* RECON: unverified */ {
     return static_cast<IHeightmapCluster*>(heightmapCluster);
+}
+
+struct CameraMatrixRow
+{
+    float x, y, z, w;
+
+    void set(float x_, float y_, float z_, float w_)
+    /* RECON: unverified */ {
+        x = x_;
+        y = y_;
+        z = z_;
+        w = w_;
+    }
+};
+
+inline void assignCameraMatrix(Mat4& dst, const Mat4& src)
+/* RECON: unverified */ {
+    reinterpret_cast<CameraMatrixRow*>(&dst.m[0])->set(src.m[0], src.m[1], src.m[2], src.m[3]);
+    reinterpret_cast<CameraMatrixRow*>(&dst.m[4])->set(src.m[4], src.m[5], src.m[6], src.m[7]);
+    reinterpret_cast<CameraMatrixRow*>(&dst.m[8])->set(src.m[8], src.m[9], src.m[10], src.m[11]);
+    reinterpret_cast<CameraMatrixRow*>(&dst.m[12])->set(src.m[12], src.m[13], src.m[14], src.m[15]);
+}
+
+inline void setCameraVector(Vec3& v, float x, float y, float z)
+/* RECON: unverified */ {
+    v.x = x;
+    v.y = y;
+    v.z = z;
 }
 
 inline void copyCameraMatrix(Mat4& dst, const Mat4& src)
@@ -531,37 +560,23 @@ void Camera::handleUpdate(float deltaTime, unsigned int flags)
  
 void Camera::updateCameraRecoil(float deltaTime)
 /* RECON: different 33:67191 */ {
-    if (!m_updateCameraRecoil)
+    if (m_updateCameraRecoil)
+    {
+        m_cameraRecoilX = deltaTime * m_recoilImpulseSpeed * g_recoilSpeed + m_cameraRecoilX;
+        if (m_cameraRecoilX > 1.0f)
+        {
+            m_updateCameraRecoil = false;
+            m_cameraRecoilX = 0.0f;
+        }
+        const float argument = kTwoPi * m_cameraRecoilX;
+        const float amplitude = m_recoilImpulseSize * g_recoilAmplitude;
+        m_cameraRecoilY = sinf(argument) * amplitude;
+    }
+    else
     {
         m_cameraRecoilX = 0.0f;
         m_cameraRecoilY = 0.0f;
-        return;
     }
-#if DEDICATED && !defined(_MSC_VER)
-    const float phase = tick_arithmetic::cameraPhase(m_cameraRecoilX, deltaTime, m_recoilImpulseSpeed, g_recoilSpeed);
-    const bool finished = ((phase)>((1)));
-    m_cameraRecoilX = ((float)(phase));
-    if (finished)
-#else
-    m_cameraRecoilX = deltaTime * m_recoilImpulseSpeed * g_recoilSpeed + m_cameraRecoilX;
-    if (m_cameraRecoilX > 1.0f)
-#endif
-    {
-        m_updateCameraRecoil = false;
-        m_cameraRecoilX = 0.0f;
-    }
-#if DEDICATED && !defined(_MSC_VER)
-     
-    const float argument = ((float)((((kTwoPi))*((m_cameraRecoilX)))));
-    const float amplitude = ((float)((((g_recoilAmplitude))*((m_recoilImpulseSize)))));
-    m_cameraRecoilY = ((float)(((sinf(argument))*((amplitude)))));  
-#elif !DEDICATED
-     
-    m_cameraRecoilY = bf2x87::sineProduct(((kTwoPi)*(m_cameraRecoilX)),
-                                         m_recoilImpulseSize, g_recoilAmplitude);
-#else
-    m_cameraRecoilY = sinf(kTwoPi * m_cameraRecoilX) * (g_recoilAmplitude * m_recoilImpulseSize);
-#endif
 }
 
  
@@ -775,9 +790,9 @@ void* Camera::queryInterface(unsigned int iid) const
     if (iid == IID_IBase || iid == IID_IObject)
         return const_cast<Camera*>(this);
     if (iid == IID_ICameraObject)
-        return static_cast<ICameraObject*>(const_cast<Camera*>(this));       
-     
-    return 0;
+        return static_cast<ICameraObject*>(const_cast<Camera*>(this));
+    return (iid == io::IID_IConsoleSaveable)
+        ? static_cast<io::IConsoleSaveable*>(const_cast<Camera*>(this)) : 0;
 }
 
  
@@ -787,11 +802,11 @@ int Camera::getRef()  { return m_refCount; }
  
  
 int Camera::release()
-/* RECON: different 33:51661 */ {
-    const int now = m_refCount - 1;
-    const bool wasLast = (m_refCount == 1);
+{
+    int now = m_refCount;
+    --now;
     m_refCount = now;
-    if (wasLast)
+    if (now == 0)
         delete this;
     return now;
 }
@@ -1453,11 +1468,11 @@ const Mat4& Camera::getTransformationCVMFlyBy(float)
  
  
 void Camera::writeFrame(const Vec3& position, float interval)
-/* RECON: different 33:32833 */ {
+{
     Frame frame;
     if (m_traceBuffer.empty() || !(m_frameTime < m_traceBuffer.front().time + interval))
     {
-        frame.position = position;
+        setCameraVector(frame.position, position.x, position.y, position.z);
         frame.time = m_frameTime;
         m_traceBuffer.insert(m_traceBuffer.end(), frame);
     }
@@ -1713,10 +1728,11 @@ void Camera::changeSubGeometry(unsigned int viewMode, int subGeom)
  
 void Camera::resetChaseCamera()
 /* RECON: different 33:60112 */ {
-    *reinterpret_cast<Vec3*>(&m_chaseRotation) = Vec3(0.0f, 0.0f, 0.0f);
+    setCameraVector(*reinterpret_cast<Vec3*>(&m_chaseRotation), 0.0f, 0.0f, 0.0f);
     m_chaseDistance = 0.0f;                       
-    copyCameraMatrix(m_defaultTransformation, getAbsoluteTransformation());
-    m_traceOrigin = *reinterpret_cast<const Vec3*>(&m_defaultTransformation.m[12]);
+    assignCameraMatrix(m_defaultTransformation, getAbsoluteTransformation());
+    setCameraVector(m_traceOrigin, m_defaultTransformation.m[12],
+                    m_defaultTransformation.m[13], m_defaultTransformation.m[14]);
 }
 
  

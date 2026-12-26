@@ -1,0 +1,9 @@
+{
+  "edits": [
+    {
+      "new": "      friend class AnimationComp;\n      bool m_animateOnZoom;\n",
+      "old": "      bool m_animateOnZoom;\n"
+    }
+  ],
+  "version": 1
+}

@@ -138,7 +138,7 @@ void EditableEnvMapObject::destroy(bool force)
 }
 
  
-bool EditableEnvMapObject::makeScript(io::IStream* stream) /* RECON: different 33:45956 */ { return Object::makeScript(stream) ? true : false; }
+bool EditableEnvMapObject::makeScript(io::IStream* stream) { return Object::makeScript(stream) != false; }
 
  
 void EditableEnvMapObject::handleUpdate(float, unsigned int)

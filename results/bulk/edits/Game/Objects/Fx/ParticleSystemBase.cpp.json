@@ -3,6 +3,14 @@
     {
       "new": "#include <iostream>\n#include \"ParticleSystemBase.h\"\n",
       "old": " \n#include \"ParticleSystemBase.h\"\n"
+    },
+    {
+      "new": "float ParticleSystemBase::getVisualBoundingRadius() const\n{\n    if (m_flags & 1)\n        return 0.0f;\n    if (!m_instance)\n        return 0.0f;\n    if (!m_instance->reserved05())\n        return 0.0f;\n    return m_instance->reserved38();\n}\n",
+      "old": "float ParticleSystemBase::getVisualBoundingRadius() const\n{\n    if (!(m_flags & 1) && m_instance && m_instance->reserved05())\n        return m_instance->reserved38();\n    return 0.0f;\n}\n"
+    },
+    {
+      "new": "bool ParticleSystemBase::makeScript(io::IStream* stream) { return Object::makeScript(stream) != false; }\n",
+      "old": "bool ParticleSystemBase::makeScript(io::IStream* stream) { return Object::makeScript(stream); }\n"
     }
   ],
   "version": 1

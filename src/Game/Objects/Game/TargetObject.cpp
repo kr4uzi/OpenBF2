@@ -138,9 +138,15 @@ void TargetObject::handleUpdate(float, unsigned int)
  
 bool TargetObject::getTargetActive()
 /* RECON: different 33:25556 */ {
-    if (!m_targetActive)
-        return false;
-    return ((getRootParent(this)->getFlags() ^ 1u) & 1u) != 0;
+    bool result = false;
+    if (m_targetActive)
+    {
+        IObject* root = getRootParent(this);
+        unsigned char flags = static_cast<unsigned char>(root->getFlags());
+        if (((flags ^ 1u) & 1u) != 0)
+            result = true;
+    }
+    return result;
 }
 
 int TargetObject::getTargetType() const { return m_template->targetType; }

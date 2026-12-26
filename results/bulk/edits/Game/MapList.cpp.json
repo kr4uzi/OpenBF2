@@ -23,6 +23,26 @@
     {
       "new": "namespace dice { namespace hfe { MapList::~MapList() /* RECON: placeholder */ { } } }\nstatic int stub_end(int*) /* RECON: stub 33:134 */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; stub_end(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_end(a); } return x+y+z; }\n",
       "old": "namespace dice { namespace hfe { MapList::~MapList() /* RECON: placeholder */ { } } }\n"
+    },
+    {
+      "new": "#include \"../IO/Stream/IStream.h\"\n#include <iostream>\n#include <sstream>\n",
+      "old": "#include \"../IO/Stream/IStream.h\"\n#include <sstream>\n"
+    },
+    {
+      "new": "bool MapList::isModifiable() const\n{\n    bool result = false;\n    if (game)\n    {\n        if (game->queryInterface(IID_IGameServer))\n            result = true;\n    }\n    else if (m_modifiableOverride)\n    {\n        result = true;\n    }\n    return result;\n}\n",
+      "old": "bool MapList::isModifiable() const\n{\n    if (game && game->queryInterface(IID_IGameServer))\n        return true;\n    return m_modifiableOverride;\n}\n"
+    },
+    {
+      "new": "    if (!validateIndex(idx))\n        return 0;\n    std::deque<Entry>::const_iterator it = m_entries.begin();\n    it += idx;\n    return &*it;\n}\n",
+      "old": "    if (!validateIndex(idx))\n        return 0;\n    return &m_entries[idx];\n}\n"
+    },
+    {
+      "new": "    const Entry* entry = getEntry(index);\n    std::deque<Entry>::iterator it = m_entries.begin();\n    it += index - 1;\n    m_entries.insert(it, *entry);\n    removeEntry(index + 1, false);\n",
+      "old": "    const Entry* entry = getEntry(index);\n    m_entries.insert(m_entries.begin() + index - 1, *entry);\n    removeEntry(index + 1, false);\n"
+    },
+    {
+      "new": "    if (!modInfo)\n        return false;\n    char levelName[288];\n    const IModInfo::Map* map = modInfo->findMapFromCurrentMod(\n        mapList->getEntry(mapList->getCurrentMap())->name);\n",
+      "old": "    if (!modInfo)\n        return false;\n    const IModInfo::Map* map = modInfo->findMapFromCurrentMod(\n        mapList->getEntry(mapList->getCurrentMap())->name);\n"
     }
   ],
   "version": 1

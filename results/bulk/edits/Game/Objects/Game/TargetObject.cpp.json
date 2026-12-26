@@ -27,6 +27,14 @@
     {
       "new": "#include <iostream>\n#include \"TargetObject.h\"\n",
       "old": "\n#include \"TargetObject.h\"\n"
+    },
+    {
+      "new": "bool TargetObject::getTargetActive()\n{\n    bool result = false;\n    if (m_targetActive)\n    {\n        IObject* root = getRootParent(this);\n        unsigned char flags = static_cast<unsigned char>(root->getFlags());\n        result = ((flags ^ 1u) & 1u) != 0;\n    }\n    return result;\n}\n",
+      "old": "bool TargetObject::getTargetActive()\n{\n    if (!m_targetActive)\n        return false;\n    return ((getRootParent(this)->getFlags() ^ 1u) & 1u) != 0;\n}\n"
+    },
+    {
+      "new": "        if (((flags ^ 1u) & 1u) != 0)\n            result = true;\n",
+      "old": "        result = ((flags ^ 1u) & 1u) != 0;\n"
     }
   ],
   "version": 1

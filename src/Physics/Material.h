@@ -1,4 +1,4 @@
-/* RECON: partial */ #line 1 "Physics/Material.h"
+#line 1 "Physics/Material.h"
  
  
  
@@ -80,7 +80,7 @@ public:
     virtual void  setHasWaterPhysics(bool b)            { m_hasWaterPhysics = b; }
     virtual bool  getHasWaterPhysics() const            { return m_hasWaterPhysics; }
     virtual void  setIsBarbwire(bool b)                 { m_isBarbwire = b; }
-    virtual bool  getIsBarbwire() const                 /* RECON: different 33:55936 */ { return m_isBarbwire; }
+    virtual bool  getIsBarbwire() const                 { return false; }
     virtual void  setIsOneSided(bool b)                 { m_isOneSided = b; }
     virtual bool  getIsOneSided() const                 { return m_isOneSided; }
     virtual void  setIsSeeThrough(bool b)               { m_isSeeThrough = b; }

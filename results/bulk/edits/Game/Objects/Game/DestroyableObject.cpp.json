@@ -3,6 +3,22 @@
     {
       "new": "    int r = m_refCount; --r; m_refCount = r;\n",
       "old": "    const int r = --m_refCount;\n"
+    },
+    {
+      "new": "static inline IArmorGLComp* findArmor(IObject* object)\n{\n    for (IObject* o = object; o; o = object_detail::LayoutAccess::parent(o))\n    {\n        if (IObjectComponent* comp = object_detail::LayoutAccess::armorComponent(o))\n            return static_cast<IArmorGLComp*>(comp);\n    }\n    return 0;\n}\n\nbool DestroyableObject::handleCollision(IObject* other, const Vec3& position, const Vec3& normal,\n",
+      "old": "bool DestroyableObject::handleCollision(IObject* other, const Vec3& position, const Vec3& normal,\n"
+    },
+    {
+      "new": "    IArmorGLComp* const armor = findArmor(this);\n    if (!armor)\n",
+      "old": "    IArmorGLComp* armor = 0;\n    for (IObject* o = this; o; o = object_detail::LayoutAccess::parent(o))\n    {\n        if (IObjectComponent* comp = object_detail::LayoutAccess::armorComponent(o))    \n        {\n            armor = static_cast<IArmorGLComp*>(comp);\n            break;\n        }\n    }\n    if (!armor)\n"
+    },
+    {
+      "new": "            return mesh ? mesh->hasWreckGeom() : false;\n        return r;\n",
+      "old": "            return mesh->hasWreckGeom();\n        return r;\n"
+    },
+    {
+      "new": "#include <iostream>\n#include \"DestroyableObject.h\"\n",
+      "old": "\n#include \"DestroyableObject.h\"\n"
     }
   ],
   "version": 1

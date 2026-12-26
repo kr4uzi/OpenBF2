@@ -3,6 +3,14 @@
     {
       "new": "    int remaining = m_refCount; --remaining; m_refCount = remaining;\n",
       "old": "    int remaining = --m_refCount;\n"
+    },
+    {
+      "new": "#include <iostream>\n#include \"PortalPassing.h\"\n",
+      "old": " \n#include \"PortalPassing.h\"\n"
+    },
+    {
+      "new": "void* PortalPassing::queryInterface(unsigned int iid) const\n{\n    if (iid == IID_IBase)\n        return const_cast<PortalPassing*>(this);\n    return (iid == IID_IPortalPassing) ? const_cast<PortalPassing*>(this) : 0;\n}\n",
+      "old": "void* PortalPassing::queryInterface(unsigned int iid) const\n{\n    if (iid == IID_IBase || iid == IID_IPortalPassing)\n        return const_cast<PortalPassing*>(this);\n    return 0;\n}\n"
     }
   ],
   "version": 1

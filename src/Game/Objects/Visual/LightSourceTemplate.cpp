@@ -4,7 +4,7 @@
  
  
  
-
+#include <iostream>
 #include "LightSourceTemplate.h"
 #include "../../../IO/Stream/IStream.h"
 #include <sstream>
@@ -150,11 +150,14 @@ const Vec3& LightSourceTemplate::getDirection() const { return m_direction; }
 
  
 void LightSourceTemplate::setScale(const Vec3& v)
-/* RECON: different 33:51926 */ {
+{
     Vec3& scale = m_scale;
-    scale.x = v.x;
-    scale.y = v.y;
-    scale.z = v.z;
+    const float x = v.x;
+    const float y = v.y;
+    const float z = v.z;
+    scale.x = x;
+    scale.y = y;
+    scale.z = z;
 }
 
  
@@ -190,19 +193,25 @@ void LightSourceTemplate::setAttenuationRange2(float v)
 }
 float LightSourceTemplate::getAttenuationRange2() const { return m_attenuationRange2; }
 void LightSourceTemplate::setColor(const Vec3& v)
-/* RECON: different 33:38824 */ {
+{
     Vec3& color = m_color;
-    color.x = v.x;
-    color.y = v.y;
-    color.z = v.z;
+    const float x = v.x;
+    const float y = v.y;
+    const float z = v.z;
+    color.x = x;
+    color.y = y;
+    color.z = z;
 }
 const Vec3& LightSourceTemplate::getColor() const                { return m_color; }
 void LightSourceTemplate::setSpecColor(const Vec3& v)
-/* RECON: different 33:28397 */ {
+{
     Vec3& specColor = m_specColor;
-    specColor.x = v.x;
-    specColor.y = v.y;
-    specColor.z = v.z;
+    const float x = v.x;
+    const float y = v.y;
+    const float z = v.z;
+    specColor.x = x;
+    specColor.y = y;
+    specColor.z = z;
 }
 const Vec3& LightSourceTemplate::getSpecColor() const            { return m_specColor; }
 void LightSourceTemplate::setHDRIntensity(float v)               { m_HDRIntensity = v; }
@@ -258,11 +267,14 @@ bool LightSourceTemplate::getProjectorApplyMask() const          { return m_proj
 
  
 void LightSourceTemplate::setProjectorExplicitMask(const Vec3& v)
-/* RECON: different 33:63202 */ {
+{
     Vec3& mask = m_projectorExplicitMask;
-    mask.x = v.x;
-    mask.y = v.y;
-    mask.z = v.z;
+    const float x = v.x;
+    const float y = v.y;
+    const float z = v.z;
+    mask.x = x;
+    mask.y = y;
+    mask.z = z;
 }
 const Vec3& LightSourceTemplate::getProjectorExplicitMask() const{ return m_projectorExplicitMask; }
 
@@ -304,14 +316,12 @@ int LightSourceTemplate::release()
     return r;
 }
 void* LightSourceTemplate::queryInterface(unsigned int iid) const
-/* RECON: different 33:50445 */ {
-    LightSourceTemplate* self = const_cast<LightSourceTemplate*>(this);
-    if (iid == IID_IBase || iid == IID_IObjectTemplate)
-        return static_cast<IObjectTemplate*>(self);
-    void* result = 0;
-    if (iid == io::IID_IConsoleSaveable)
-        result = static_cast<io::IConsoleSaveable*>(self);
-    return result;
+{
+    if (iid == IID_IBase)
+        return const_cast<LightSourceTemplate*>(this);
+    if (iid == IID_IObjectTemplate)
+        return const_cast<LightSourceTemplate*>(this);
+    return iid == io::IID_IConsoleSaveable ? static_cast<io::IConsoleSaveable*>(const_cast<LightSourceTemplate*>(this)) : 0;
 }
 
  
@@ -325,23 +335,23 @@ void* LightSourceTemplate::queryImplementation(unsigned int classId)
 }
 
 void LightSourceTemplate::setIsDynamic(bool v)                { m_isDynamic = v; }
-bool LightSourceTemplate::getIsDynamic() const                /* RECON: different 33:11146 */ { return m_isDynamic != 0; }
+bool LightSourceTemplate::getIsDynamic() const                { return m_isDynamic; }
 void LightSourceTemplate::setCastsStaticShadow(bool v)        { m_castsStaticShadow = v; }
-bool LightSourceTemplate::getCastsStaticShadow() const        /* RECON: different 33:54799 */ { return m_castsStaticShadow != 0; }
+bool LightSourceTemplate::getCastsStaticShadow() const        { return m_castsStaticShadow; }
 void LightSourceTemplate::setCastsDynamicShadow(bool v)       { m_castsDynamicShadow = v; }
 bool LightSourceTemplate::getCastsDynamicShadow() const       { return m_castsDynamicShadow; }
 void LightSourceTemplate::setSelfLights(bool v)               { m_selfLights = v; }
-bool LightSourceTemplate::getSelfLights() const               /* RECON: different 33:40560 */ { return m_selfLights != 0; }
+bool LightSourceTemplate::getSelfLights() const               { return m_selfLights; }
 void LightSourceTemplate::setSelfShadows(bool v)              { m_selfShadows = v; }
-bool LightSourceTemplate::getSelfShadows() const              /* RECON: different 33:19131 */ { return m_selfShadows != 0; }
+bool LightSourceTemplate::getSelfShadows() const              { return m_selfShadows; }
 void LightSourceTemplate::setSupportsPerVertex(bool v)        { m_supportsPerVertex = v; }
-bool LightSourceTemplate::getSupportsPerVertex() const        /* RECON: different 33:13662 */ { return m_supportsPerVertex != 0; }
+bool LightSourceTemplate::getSupportsPerVertex() const        { return m_supportsPerVertex; }
 void LightSourceTemplate::setSupportsPerPixel(bool v)         { m_supportsPerPixel = v; }
-bool LightSourceTemplate::getSupportsPerPixel() const         /* RECON: different 33:29996 */ { return m_supportsPerPixel != 0; }
+bool LightSourceTemplate::getSupportsPerPixel() const         { return m_supportsPerPixel; }
 void LightSourceTemplate::setSupportsGlow(bool v)             { m_supportsGlow = v; }
-bool LightSourceTemplate::getSupportsGlow()                   /* RECON: different 33:46776 */ { return m_supportsGlow != 0; }
+bool LightSourceTemplate::getSupportsGlow()                   { return m_supportsGlow; }
 void LightSourceTemplate::setSupportsEmitter(bool v)          { m_supportsEmitter = v; }
-bool LightSourceTemplate::getSupportsEmitter()                /* RECON: different 33:24659 */ { return m_supportsEmitter != 0; }
+bool LightSourceTemplate::getSupportsEmitter()                { return m_supportsEmitter; }
 void LightSourceTemplate::setAffectLightmappedObjects(bool v) { m_affectLightmappedObjects = v; }
 bool LightSourceTemplate::getAffectLightmappedObjects() const { return m_affectLightmappedObjects; }
 void LightSourceTemplate::setAffectingType(int v)             { m_affectingType = v; }
@@ -356,9 +366,9 @@ void LightSourceTemplate::setFlicker(float v)
     r = (r >= 0.0f) ? r : 0.0f;                    
 #else
     float r = v;
-    if (v < 0.0f)                                  
+    if (0.0f > v)
         r = 0.0f;
-    else if (v > 1.0f)                             
+    if (1.0f < r)
         r = 1.0f;
 #endif
     m_flicker = r;                                 

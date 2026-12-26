@@ -31,6 +31,14 @@
     {
       "new": "#include <iostream>\n#line 1\n#include \"AIObjectMobile.h\"\n",
       "old": "#include \"AIObjectMobile.h\"\n"
+    },
+    {
+      "new": "namespace dice { namespace hfe { namespace world { Vec3 zeroVec; } } }\n\nnamespace dice {\nnamespace hfe {\nnamespace ai {\n\nnamespace {\n",
+      "old": "namespace dice {\nnamespace hfe {\nnamespace ai {\n\nnamespace {\n"
+    },
+    {
+      "new": "    if (!passing)\n        return 0;\n    world::IObject* const sector = passing->getSector();\n    if (!sector)\n        return 0;\n    return static_cast<IAIObject*>(sector->getAIComponent());\n",
+      "old": "    IAIObject* result = 0;\n    if (passing)\n    {\n        world::IObject* const sector = passing->getSector();\n        if (sector)\n            result = static_cast<IAIObject*>(sector->getAIComponent());\n    }\n    return result;\n"
     }
   ],
   "version": 1

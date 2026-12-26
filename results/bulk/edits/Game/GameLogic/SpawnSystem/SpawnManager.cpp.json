@@ -31,6 +31,46 @@
     {
       "new": "#include <iostream>\n#include \"SpawnManager.h\"\n",
       "old": "\n#include \"SpawnManager.h\"\n"
+    },
+    {
+      "new": "bool SpawnManager::canTeamGetAnySpawnGroup(int team)\n{\n    std::map<int, ISpawnGroup*>::iterator it;\n    for (it = m_spawnGroups.begin(); it != m_spawnGroups.end(); ++it)\n",
+      "old": "bool SpawnManager::canTeamGetAnySpawnGroup(int team)\n{\n    for (std::map<int, ISpawnGroup*>::iterator it = m_spawnGroups.begin(); it != m_spawnGroups.end(); ++it)\n"
+    },
+    {
+      "new": "        if (group->getTeam() != team && group->m_spawnPoints.size() > 0 && group->m_teamSettable)\n",
+      "old": "        if (group->getTeam() != team && !group->m_spawnPoints.empty() && group->m_teamSettable)\n"
+    },
+    {
+      "new": "void SpawnManager::listSpawnGroups()\n{\n    std::map<int, ISpawnGroup*>::iterator it;\n    for (it = m_spawnGroups.begin(); it != m_spawnGroups.end(); ++it)\n",
+      "old": "void SpawnManager::listSpawnGroups()\n{\n    for (std::map<int, ISpawnGroup*>::iterator it = m_spawnGroups.begin(); it != m_spawnGroups.end(); ++it)\n"
+    },
+    {
+      "new": "    while (getSpawnGroup(static_cast<int>(id)))\n    {\n        ++id;\n        if (id > 0xFFu)\n            return -1;\n    }\n",
+      "old": "    while (getSpawnGroup(static_cast<int>(id)))\n    {\n        if (++id > 0xFFu)\n            return -1;\n    }\n"
+    },
+    {
+      "new": "        if (group->getTeam() != team && static_cast<int>(group->m_spawnPoints.size()) > 0 && group->m_teamSettable)\n",
+      "old": "        if (group->getTeam() != team && group->m_spawnPoints.size() > 0 && group->m_teamSettable)\n"
+    },
+    {
+      "new": "void SpawnManager::listSpawnGroups()\n{\n    std::map<int, ISpawnGroup*>::iterator it = std::map<int, ISpawnGroup*>::iterator();\n",
+      "old": "void SpawnManager::listSpawnGroups()\n{\n    std::map<int, ISpawnGroup*>::iterator it;\n"
+    },
+    {
+      "new": "    if (!game->queryInterface(IID_IGameServer))\n        return false;\n    char text[288];\n    world::IObject* object = static_cast<world::IObject*>(point->queryInterface(world::IID_IObject));\n",
+      "old": "    if (!game->queryInterface(IID_IGameServer))\n        return false;\n    world::IObject* object = static_cast<world::IObject*>(point->queryInterface(world::IID_IObject));\n"
+    },
+    {
+      "new": "        return it->second;\n\n    char text[288];\n    const int id = m_nextGroupId++;\n",
+      "old": "        return it->second;\n\n    const int id = m_nextGroupId++;\n"
+    },
+    {
+      "new": "const std::list<int>& SpawnManager::getGroupsForPlayer(world::IPlayer* player)\n{\n    std::map<int, ISpawnGroup*>::iterator it = std::map<int, ISpawnGroup*>::iterator();\n    m_groupsForTeam.clear();\n    if (!player)\n        return m_groupsForTeam;\n\n    for (it = m_spawnGroups.begin(); it != m_spawnGroups.end(); ++it)\n    {\n",
+      "old": "const std::list<int>& SpawnManager::getGroupsForPlayer(world::IPlayer* player)\n{\n    m_groupsForTeam.clear();\n    if (!player)\n        return m_groupsForTeam;\n\n    for (std::map<int, ISpawnGroup*>::iterator it = m_spawnGroups.begin();\n         it != m_spawnGroups.end(); ++it)\n    {\n"
+    },
+    {
+      "new": "                if (group->m_hasSpawnPoints)\n                {\n                    int groupId = it->first;\n                    m_groupsForTeam.push_back(groupId);\n                }\n",
+      "old": "                if (group->m_hasSpawnPoints)\n                    m_groupsForTeam.push_back(it->first);\n"
     }
   ],
   "version": 1

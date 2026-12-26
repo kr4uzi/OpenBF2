@@ -35,6 +35,18 @@
     {
       "new": "            key.key = token;\n",
       "old": "            key.key = token.c_str();\n"
+    },
+    {
+      "new": "    init(text, delimiters);\n}\nvoid SimpleTokenizer::init(const std::string& text, const std::string& delimiters)\n{\n    m_position = 0;\n    m_text = text;\n    for (unsigned int i = 0; i < delimiters.size(); ++i)\n    {\n        const unsigned char c = static_cast<unsigned char>(delimiters[i]);\n        m_delimiters[c >> 5] |= uint32_t(1) << (c & 31);\n    }\n}\nSimpleTokenizer::~SimpleTokenizer() {}\n",
+      "old": "    init(text, delimiters);\n}\nSimpleTokenizer::~SimpleTokenizer() {}\n"
+    },
+    {
+      "new": "    char buffer[320];\n",
+      "old": "    char buffer[336];\n"
+    },
+    {
+      "new": "KeyMap::Key* KeyMap::getKey(unsigned int index)\n{\n    char buffer[320];\n    return index < m_keys.size() ? &m_keys[index] : 0;\n}\n",
+      "old": "KeyMap::Key* KeyMap::getKey(unsigned int index)\n{\n    return index < m_keys.size() ? &m_keys[index] : 0;\n}\n"
     }
   ],
   "version": 1

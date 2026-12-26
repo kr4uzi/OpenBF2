@@ -42,9 +42,13 @@ bool Vote::voteComplete()
     std::vector<int>& counts = getVoteCount();
     if (counts[1] + counts[0] >= m_potentialVoters)
         return true;
+    bool complete = false;
     if (m_inProgress)
-        return !voteInProgress();
-    return false;
+    {
+        if (!voteInProgress())
+            complete = true;
+    }
+    return complete;
 }
 
  
@@ -67,7 +71,7 @@ bool Vote::layVote(int playerId, int option)
  
  
 int Vote::getPlayerVote(int playerId)
-/* RECON: unverified */ {
+/* RECON: different 33:45432 */ {
     if (!m_inProgress)
         return -1;
     if (m_playerVotes.find(playerId) == m_playerVotes.end())

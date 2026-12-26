@@ -15,7 +15,7 @@ class SetNightVisionEvent : public GameEvent
 public:
     SetNightVisionEvent(int playerId, bool nightVision);
     SetNightVisionEvent() : m_playerId(0), m_nightVision(false) /* RECON: unverified */ {}    
-    virtual ~SetNightVisionEvent() /* RECON: different 33:26990 33:36753 */ {}
+    virtual ~SetNightVisionEvent() {}
 
     virtual int  getType() const;                             
     virtual void executeClient();                             

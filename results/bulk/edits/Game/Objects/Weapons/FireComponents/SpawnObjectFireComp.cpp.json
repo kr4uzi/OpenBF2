@@ -3,6 +3,70 @@
     {
       "new": "    if (classId == CID_SpawnObjectFireCompTemplate)\n        return this;\n    return classId == CID_FireCompTemplate ? static_cast<void*>(this) : 0;\n",
       "old": "    if (classId == CID_SpawnObjectFireCompTemplate || classId == CID_FireCompTemplate)\n        return this;\n    return 0;\n"
+    },
+    {
+      "new": "int SpawnObjectFireComp::release()\n{\n    const int remaining = m_refCount - 1;\n    m_refCount = remaining;\n    if (remaining == 0 && this)\n        delete this;\n    return remaining;\n}\n",
+      "old": "int SpawnObjectFireComp::release()\n{\n    const int remaining = m_refCount - 1;\n    const bool last = m_refCount == 1;\n    m_refCount = remaining;\n    if (last && this)\n        delete this;\n    return remaining;\n}\n"
+    },
+    {
+      "new": "int SpawnObjectFireCompTemplate::release()\n{\n    const int remaining = m_refCount - 1;\n    m_refCount = remaining;\n    if (remaining == 0 && this)\n        delete this;\n    return remaining;\n}\n",
+      "old": "int SpawnObjectFireCompTemplate::release()\n{\n    const int remaining = m_refCount - 1;\n    const bool last = m_refCount == 1;\n    m_refCount = remaining;\n    if (last && this)\n        delete this;\n    return remaining;\n}\n"
+    },
+    {
+      "new": "void* SpawnObjectFireComp::queryInterface(unsigned int iid) const\n{\n    void* const self = const_cast<SpawnObjectFireComp*>(this);\n    if (iid == IID_IBase || iid == IID_IObjectComponent)\n        return self;\n    void* const weapon = static_cast<IWeaponFireComp*>(\n        const_cast<SpawnObjectFireComp*>(this));\n    if (iid == IID_IWeaponComp)\n        return weapon;\n    return iid == IID_IWeaponFireComp ? weapon : 0;\n}\n",
+      "old": "void* SpawnObjectFireComp::queryInterface(unsigned int iid) const\n{\n    if (iid == IID_IBase || iid == IID_IObjectComponent)\n        return const_cast<SpawnObjectFireComp*>(this);\n    if (iid == IID_IWeaponComp || iid == IID_IWeaponFireComp)\n    {\n        return static_cast<IWeaponFireComp*>(\n            const_cast<SpawnObjectFireComp*>(this));\n    }\n    return 0;\n}\n"
+    },
+    {
+      "new": "void* SpawnObjectFireCompTemplate::queryInterface(unsigned int iid) const\n{\n    void* const self = const_cast<SpawnObjectFireCompTemplate*>(this);\n    if (iid == IID_IBase\n        || iid == IID_IObjectTemplateComponent\n        || iid == IID_IWeaponCompTemplate)\n    {\n        return self;\n    }\n    return iid == io::IID_IConsoleSaveable\n        ? static_cast<io::IConsoleSaveable*>(\n            const_cast<SpawnObjectFireCompTemplate*>(this))\n        : 0;\n}\n",
+      "old": "void* SpawnObjectFireCompTemplate::queryInterface(unsigned int iid) const\n{\n    if (iid == IID_IBase\n        || iid == IID_IObjectTemplateComponent\n        || iid == IID_IWeaponCompTemplate)\n    {\n        return const_cast<SpawnObjectFireCompTemplate*>(this);\n    }\n    if (iid == io::IID_IConsoleSaveable)\n    {\n        return static_cast<io::IConsoleSaveable*>(\n            const_cast<SpawnObjectFireCompTemplate*>(this));\n    }\n    return 0;\n}\n"
+    },
+    {
+      "new": "int SpawnObjectFireComp::release()\n{\n    int remaining = m_refCount;\n    --remaining;\n    m_refCount = remaining;\n",
+      "old": "int SpawnObjectFireComp::release()\n{\n    const int remaining = m_refCount - 1;\n    m_refCount = remaining;\n"
+    },
+    {
+      "new": "int SpawnObjectFireCompTemplate::release()\n{\n    int remaining = m_refCount;\n    --remaining;\n    m_refCount = remaining;\n",
+      "old": "int SpawnObjectFireCompTemplate::release()\n{\n    const int remaining = m_refCount - 1;\n    m_refCount = remaining;\n"
+    },
+    {
+      "new": "void* SpawnObjectFireComp::queryInterface(unsigned int iid) const\n{\n    if (iid == IID_IBase || iid == IID_IObjectComponent)\n        return const_cast<SpawnObjectFireComp*>(this);\n    if (iid == IID_IWeaponComp)\n        return static_cast<IWeaponFireComp*>(const_cast<SpawnObjectFireComp*>(this));\n    return iid == IID_IWeaponFireComp\n        ? static_cast<IWeaponFireComp*>(const_cast<SpawnObjectFireComp*>(this))\n        : 0;\n}\n",
+      "old": "void* SpawnObjectFireComp::queryInterface(unsigned int iid) const\n{\n    void* const self = const_cast<SpawnObjectFireComp*>(this);\n    if (iid == IID_IBase || iid == IID_IObjectComponent)\n        return self;\n    void* const weapon = static_cast<IWeaponFireComp*>(\n        const_cast<SpawnObjectFireComp*>(this));\n    if (iid == IID_IWeaponComp)\n        return weapon;\n    return iid == IID_IWeaponFireComp ? weapon : 0;\n}\n"
+    },
+    {
+      "new": "#include <iostream>\n#include \"SpawnObjectFireComp.h\"\n",
+      "old": "\n#include \"SpawnObjectFireComp.h\"\n"
+    },
+    {
+      "new": "    IWeaponFireComp* const fireComp =\n        static_cast<IWeaponFireComp*>(const_cast<SpawnObjectFireComp*>(this));\n    if (iid == IID_IBase || iid == IID_IObjectComponent)\n        return const_cast<SpawnObjectFireComp*>(this);\n    if (iid == IID_IWeaponComp)\n        return fireComp;\n    return iid == IID_IWeaponFireComp ? fireComp : 0;\n}\n",
+      "old": "    if (iid == IID_IBase || iid == IID_IObjectComponent)\n        return const_cast<SpawnObjectFireComp*>(this);\n    if (iid == IID_IWeaponComp)\n        return static_cast<IWeaponFireComp*>(const_cast<SpawnObjectFireComp*>(this));\n    return iid == IID_IWeaponFireComp\n        ? static_cast<IWeaponFireComp*>(const_cast<SpawnObjectFireComp*>(this))\n        : 0;\n}\n"
+    },
+    {
+      "new": "extern IBase* heightmapCluster;\n\nstatic const Vec3 zeroVec(0.0f, 0.0f, 0.0f);\nstatic const Vec3 debugMeshMaterialColors[10] = {\n    Vec3(0.66f, 0.66f, 0.185f),\n    Vec3(0.185f, 0.66f, 0.185f),\n    Vec3(0.185f, 0.185f, 0.66f),\n    Vec3(0.185f, 0.66f, 0.66f),\n    Vec3(0.66f, 0.185f, 0.185f),\n    Vec3(0.66f, 0.66f, 0.66f),\n    Vec3(0.66f, 0.185f, 0.66f),\n    Vec3(0.185f, 0.185f, 0.185f),\n    Vec3(1.0f, 1.0f, 1.0f),\n    Vec3(0.0f, 0.0f, 0.0f)\n};\n\nnamespace {\n\nconst int& g_debugParachuteMode = 0;\n",
+      "old": "extern IBase* heightmapCluster;\n\nnamespace {\n\n \n \n \n \nint s_spawnObjectSelectionOverrideStorage = 0;\nint* const s_spawnObjectSelectionOverride = &s_spawnObjectSelectionOverrideStorage;\n"
+    },
+    {
+      "new": "    if (g_debugParachuteMode <= 0 && !self->checkHeight())\n",
+      "old": "    if (*s_spawnObjectSelectionOverride <= 0 && !self->checkHeight())\n"
+    },
+    {
+      "new": "    if (g_debugParachuteMode > 0 ||\n        !((verticalSpeed)>((-10))))\n",
+      "old": "    if (*s_spawnObjectSelectionOverride > 0 ||\n        !((verticalSpeed)>((-10))))\n"
+    },
+    {
+      "new": "    if (g_debugParachuteMode>0 || !((verticalSpeed)>((-10))))\n",
+      "old": "    if (*s_spawnObjectSelectionOverride>0 || !((verticalSpeed)>((-10))))\n"
+    },
+    {
+      "new": "    if (g_debugParachuteMode > 0 || !((verticalSpeed)>(-10.0f)))\n",
+      "old": "    if (*s_spawnObjectSelectionOverride > 0 || !((verticalSpeed)>(-10.0f)))\n"
+    },
+    {
+      "new": "#if DEDICATED && !defined(_MSC_VER)\n     \n    const float terrainHeight = ((float)(static_cast<IHeightmapCluster*>(heightmapCluster)->getHeightInWorldCoords(position.x, position.z)));\n#else\n    const float terrainHeight = static_cast<IHeightmapCluster*>(heightmapCluster)->getHeightInWorldCoords(position.x, position.z);\n#endif\n    const float waterHeight = static_cast<IHeightmapCluster*>(heightmapCluster)->getWaterLevelInWorldCoords(position.x, position.z);\n",
+      "old": "    IHeightmapCluster* const cluster =\n        static_cast<IHeightmapCluster*>(heightmapCluster);\n#if DEDICATED && !defined(_MSC_VER)\n     \n    const float terrainHeight = ((float)(cluster->getHeightInWorldCoords(position.x, position.z)));\n#else\n    const float terrainHeight = cluster->getHeightInWorldCoords(position.x, position.z);\n#endif\n    const float waterHeight = cluster->getWaterLevelInWorldCoords(position.x, position.z);\n"
+    },
+    {
+      "new": "    IPlayer* const player = firearm()->getPlayerByForce();\n    m_projectileOrigin = player->getVehicle()->getAbsoluteTransformation();\n\n    const float scaleZ = m_spawnObjectTemplate->getProjectileStartPosition().z;\n    Vec3 deltaZ(m_projectileOrigin.m[8] * scaleZ,\n                m_projectileOrigin.m[9] * scaleZ,\n                m_projectileOrigin.m[10] * scaleZ);\n    m_projectileOrigin.m[12] += deltaZ.x;\n    m_projectileOrigin.m[13] += deltaZ.y;\n    m_projectileOrigin.m[14] += deltaZ.z;\n\n    const float scaleY = m_spawnObjectTemplate->getProjectileStartPosition().y;\n    Vec3 deltaY(m_projectileOrigin.m[4] * scaleY,\n                m_projectileOrigin.m[5] * scaleY,\n                m_projectileOrigin.m[6] * scaleY);\n    m_projectileOrigin.m[12] += deltaY.x;\n    m_projectileOrigin.m[13] += deltaY.y;\n    m_projectileOrigin.m[14] += deltaY.z;\n\n    const float scaleX = m_spawnObjectTemplate->getProjectileStartPosition().x;\n    Vec3 deltaX(m_projectileOrigin.m[0] * scaleX,\n                m_projectileOrigin.m[1] * scaleX,\n                m_projectileOrigin.m[2] * scaleX);\n    m_projectileOrigin.m[12] += deltaX.x;\n    m_projectileOrigin.m[13] += deltaX.y;\n    m_projectileOrigin.m[14] += deltaX.z;\n\n    return m_projectileOrigin;\n",
+      "old": "    SpawnObjectFireComp* const self = const_cast<SpawnObjectFireComp*>(this);\n    IPlayer* const player = firearm()->getPlayerByForce();\n    IObject* const soldier = player->getVehicle();\n    self->m_projectileOrigin = soldier->getAbsoluteTransformation();\n\n    const Vec3& offset = m_spawnObjectTemplate->getProjectileStartPosition();\n#if DEDICATED && !defined(_MSC_VER)\n     \n     \n    for (int row = 2; row >= 0; --row)\n    {\n        const float scale = ((&offset.x)[row]);\n        const float x = (((self->m_projectileOrigin.m[row*4]))*(scale));\n        const float y = ((float)((((self->m_projectileOrigin.m[row*4+1]))*(scale))));\n        const float z = ((float)((((self->m_projectileOrigin.m[row*4+2]))*(scale))));\n        self->m_projectileOrigin.m[12] = ((float)(((x)+((self->m_projectileOrigin.m[12])))));\n        self->m_projectileOrigin.m[13] = ((float)((((y))+((self->m_projectileOrigin.m[13])))));\n        self->m_projectileOrigin.m[14] = ((float)((((z))+((self->m_projectileOrigin.m[14])))));\n    }\n#else\n    self->m_projectileOrigin.m[12] +=\n        self->m_projectileOrigin.m[0] * offset.x\n        + self->m_projectileOrigin.m[4] * offset.y\n        + self->m_projectileOrigin.m[8] * offset.z;\n    self->m_projectileOrigin.m[13] +=\n        self->m_projectileOrigin.m[1] * offset.x\n        + self->m_projectileOrigin.m[5] * offset.y\n        + self->m_projectileOrigin.m[9] * offset.z;\n    self->m_projectileOrigin.m[14] +=\n        self->m_projectileOrigin.m[2] * offset.x\n        + self->m_projectileOrigin.m[6] * offset.y\n        + self->m_projectileOrigin.m[10] * offset.z;\n#endif\n    return self->m_projectileOrigin;\n"
     }
   ],
   "version": 1

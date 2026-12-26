@@ -19,6 +19,26 @@
     {
       "new": "        if (common > 0)\n        {\n            char buffer[256];\n            const int length = static_cast<int>(parts[0].size());\n            std::strncpy(buffer, candidates.front().c_str(), common);\n            buffer[common] = '\\0';\n            std::sprintf(m_currentLineBuffer, \"%s.%s\", parts[0].c_str(), buffer);\n            m_currentLineLength = length + 1 + common;\n        }\n",
       "old": "        if (common > 0)\n        {\n            const int length = static_cast<int>(parts[0].size());\n            std::sprintf(m_currentLineBuffer, \"%s.\", parts[0].c_str());\n            std::strncpy(m_currentLineBuffer + length + 1, candidates.front().c_str(), common);\n            m_currentLineBuffer[common + length + 1] = '\\0';\n            m_currentLineLength = length + 1 + common;\n        }\n"
+    },
+    {
+      "new": "    bool result = false;\n    if (static_cast<unsigned int>(key) - 1 < 12)\n    {\n        m_keyBindings[key - 1].assign(script);\n        result = true;\n    }\n    return result;\n",
+      "old": "    const bool valid = static_cast<unsigned int>(key) - 1 < 12;\n    if (valid)\n        m_keyBindings[key - 1].assign(script);\n    return valid;\n"
+    },
+    {
+      "new": "    Parser* parser = m_parser;\n    parser->m_exitCallBack = fn;\n    parser->m_exitCallBackData = data;\n",
+      "old": "    m_parser->m_exitCallBack = fn;\n    m_parser->m_exitCallBackData = data;\n"
+    },
+    {
+      "new": "bool InteractiveConsole::bindKeyToConsoleScript(int key, const std::string& script)\n{\n    if (static_cast<unsigned int>(key) - 1 < 12)\n    {\n        m_keyBindings[key - 1].assign(script);\n        return true;\n    }\n    return false;\n}\n",
+      "old": "bool InteractiveConsole::bindKeyToConsoleScript(int key, const std::string& script)\n{\n    bool result = false;\n    if (static_cast<unsigned int>(key) - 1 < 12)\n    {\n        m_keyBindings[key - 1].assign(script);\n        result = true;\n    }\n    return result;\n}\n"
+    },
+    {
+      "new": "#include <iostream>\n#include \"InteractiveConsole.h\"\n",
+      "old": " \n#include \"InteractiveConsole.h\"\n"
+    },
+    {
+      "new": "    if (static_cast<unsigned int>(key) - 1 < 12)\n    {\n        std::string* binding = &m_keyBindings[key - 1];\n        binding->assign(script);\n        return true;\n    }\n",
+      "old": "    if (static_cast<unsigned int>(key) - 1 < 12)\n    {\n        m_keyBindings[key - 1].assign(script);\n        return true;\n    }\n"
     }
   ],
   "version": 1

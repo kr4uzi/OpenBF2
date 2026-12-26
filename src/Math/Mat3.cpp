@@ -75,13 +75,14 @@ Mat3& Mat3::fullMult(const Mat3& lhs, const Mat3& rhs)
  
  
 Mat3& Mat3::rotMult(const Mat3& lhs, const Mat3& rhs)
-/* RECON: different 33:67821 */ {
+{
 #if DEDICATED && !defined(_MSC_VER)
      
     
-    for (int column=0;column<2;++column)
-        for (int row=0;row<2;++row)
-            m[row*3+column]=((float)((((((rhs.m[3+column]))*((lhs.m[row*3+1]))))+((((rhs.m[column]))*((lhs.m[row*3])))))));
+    m[0] = lhs.m[0] * rhs.m[0] + lhs.m[1] * rhs.m[3];
+    m[3] = lhs.m[3] * rhs.m[0] + lhs.m[4] * rhs.m[3];
+    m[1] = lhs.m[0] * rhs.m[1] + lhs.m[1] * rhs.m[4];
+    m[4] = lhs.m[3] * rhs.m[1] + lhs.m[4] * rhs.m[4];
 #else
     m[0] = rhs.m[0] * lhs.m[0] + rhs.m[3] * lhs.m[1];
     m[3] = rhs.m[0] * lhs.m[3] + rhs.m[3] * lhs.m[4];

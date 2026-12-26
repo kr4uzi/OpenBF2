@@ -7,6 +7,14 @@
     {
       "new": "void* AntennaObject::queryInterface(unsigned int iid) const\n{\n    if (iid == IID_IBase || iid == IID_IObject)\n        return const_cast<void*>(static_cast<const void*>(this));\n",
       "old": "void* AntennaObject::queryInterface(unsigned int iid) const\n{\n    if (iid == IID_IBase || iid == IID_IObject)\n        return const_cast<AntennaObject*>(this);\n"
+    },
+    {
+      "new": "    int left = m_refCount;\n    --left;\n    m_refCount = left;\n    if (left == 0)\n",
+      "old": "    const int left = m_refCount - 1;\n    m_refCount = left;\n    if (left == 0)\n"
+    },
+    {
+      "new": "        return const_cast<AntennaObject*>(this);\n",
+      "old": "        return const_cast<void*>(static_cast<const void*>(this));\n"
     }
   ],
   "version": 1

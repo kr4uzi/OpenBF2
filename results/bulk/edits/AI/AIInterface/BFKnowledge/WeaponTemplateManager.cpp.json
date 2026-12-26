@@ -19,6 +19,14 @@
     {
       "new": "            delete it->second;\n        }\n        std::map<std::string, MgrTemplate*, NoCaseStringCompare>::iterator next = it;\n        ++next;\n        m_byName.erase(it);\n        it = next;\n    }\n",
       "old": "            delete it->second;\n        }\n        m_byName.erase(it++);\n    }\n"
+    },
+    {
+      "new": "std::string WeaponTemplateManager::getActive() const\n{\n    if (!m_active)\n        return \"\";\n    return m_active->m_name;\n}\n",
+      "old": "std::string WeaponTemplateManager::getActive() const\n{\n    if (m_active)\n        return m_active->m_name;\n    return \"\";\n}\n"
+    },
+    {
+      "new": "#include <iostream>\n#include \"WeaponTemplateManager.h\"\n",
+      "old": "\n#include \"WeaponTemplateManager.h\"\n"
     }
   ],
   "version": 1

@@ -1,6 +1,6 @@
 /* RECON: partial 33:2347 */ #line 1 "Game/Objects/Weapons/FireComponents/ExplosivesFireComp.cpp"
  
-
+#include <iostream>
 #include "ExplosivesFireComp.h"
 #include "../../TickConversion.h"
 
@@ -178,12 +178,17 @@ void ExplosivesFireComp::updateComponent(float, unsigned int)
 
 void ExplosivesFireComp::showDetonator(bool show)
 /* RECON: different 33:31975 */ {
-    if (m_alternateObject && show)
-        firearm()->setAlternateDisplayObject(m_alternateObject,
-                                             static_cast<AlternateDisplayMode>(0));
-    else
-        firearm()->setAlternateDisplayObject(static_cast<IObject*>(firearm()),
-                                             static_cast<AlternateDisplayMode>(0));
+    if (m_alternateObject)
+    {
+        if (show)
+        {
+            firearm()->setAlternateDisplayObject(m_alternateObject,
+                                                 static_cast<AlternateDisplayMode>(0));
+            return;
+        }
+    }
+    firearm()->setAlternateDisplayObject(static_cast<IObject*>(firearm()),
+                                         static_cast<AlternateDisplayMode>(0));
 }
 
 void ExplosivesFireComp::pickup()
@@ -549,8 +554,9 @@ int ExplosivesFireComp::getRef()
 }
 
 int ExplosivesFireComp::release()
-/* RECON: different 33:30403 */ {
-    const int remaining = m_refCount - 1;
+{
+    int remaining = m_refCount;
+    --remaining;
     m_refCount = remaining;
     if (remaining == 0 && this)
         delete this;
@@ -589,8 +595,9 @@ ExplosivesFireCompTemplate::~ExplosivesFireCompTemplate()
 }
 
 int ExplosivesFireCompTemplate::release()
-/* RECON: different 33:53331 */ {
-    const int remaining = m_refCount - 1;
+{
+    int remaining = m_refCount;
+    --remaining;
     m_refCount = remaining;
     if (remaining == 0 && this)
         delete this;

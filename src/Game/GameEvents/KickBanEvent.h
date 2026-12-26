@@ -15,7 +15,7 @@ public:
 
     KickBanEvent(int playerId, bool field10, int field14);
     KickBanEvent() : m_playerId(0), m_field10(false), m_field14(0) /* RECON: unverified */ {}
-    virtual ~KickBanEvent() /* RECON: different 33:15509 33:38390 */ {}
+    virtual ~KickBanEvent() {}
 
     virtual int getType() const { return GEKickBan; }
     virtual void executeClient();

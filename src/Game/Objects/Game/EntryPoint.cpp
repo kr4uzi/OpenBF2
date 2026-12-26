@@ -1,6 +1,6 @@
 /* RECON: partial 33:1789 */ #line 1 "Game/Objects/Game/EntryPoint.cpp"
  
-
+#include <iostream>
 #include "EntryPoint.h"
 
 #include "../../../Core/Ids.h"
@@ -31,12 +31,12 @@ EntryPoint::~EntryPoint()
 void EntryPoint::addRef()  { ++m_refCount; }
 int  EntryPoint::getRef()  { return m_refCount; }
 int  EntryPoint::release()
-/* RECON: different 33:62951 */ {
-    const int left = m_refCount - 1;
-    const bool last = (m_refCount == 1);
+{
+    int left = m_refCount;
+    --left;
     m_refCount = left;
-    if (last)
-        delete this;                                              
+    if (left == 0)
+        delete this;
     return left;
 }
 

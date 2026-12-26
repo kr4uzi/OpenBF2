@@ -2,7 +2,7 @@
  
  
  
-
+#include <iostream>
 #include "SettingsManager.h"
 #include "File/File.h"                 
 

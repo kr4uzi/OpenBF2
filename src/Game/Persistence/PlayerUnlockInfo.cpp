@@ -15,8 +15,8 @@ int PlayerUnlockInfo::release()
     return remaining;
 }
 void* PlayerUnlockInfo::queryInterface(unsigned int iid) const
-/* RECON: different 33:34911 */ {
-    return iid == IID_IBase || iid == IID_IPlayerUnlockInfo ? const_cast<PlayerUnlockInfo*>(this) : 0;
+{
+    return iid == IID_IBase ? const_cast<PlayerUnlockInfo*>(this) : (iid == IID_IPlayerUnlockInfo ? const_cast<PlayerUnlockInfo*>(this) : 0);
 }
 IBase* PlayerUnlockInfo::create(unsigned int iid, IBase* outer)
 {

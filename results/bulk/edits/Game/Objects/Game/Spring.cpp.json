@@ -11,6 +11,26 @@
     {
       "new": "void Spring::init()\n{\n    Bundle::init();\n    if (IBase* component = queryComponent(IID_IPhysicsNode, IID_IPhysicsNode))      \n        static_cast<PhysicsSpring*>(static_cast<IPhysicsNode*>(component))->setRelationToParentPosition(getRelativePosition());    \n    for (IObject* child = getChild(); child; child = L::sibling(child))               \n    {\n        const IObjectTemplate* t = L::objectTemplate(child);                          \n        if (!isEffectBundle(t))\n            continue;\n        child->handleMessage(static_cast<TemplateMessage>(1), 0, false);             \n        if (m_parent && t->getClassID() == CID_WheelEffectBundleTemplate)\n            static_cast<WheelEffectBundle*>(child)->setRotationMatrixPtr(&m_parent->getAbsoluteTransformation());\n    }\n}\n\n \n \n \n \n \nIObject* Spring::getEngine() const\n{\n    IObject* engine = m_engine.get();                                                 \n    if (engine)\n        return engine;\n    if (L::responsePhysics(const_cast<Spring*>(this)))                                \n    {\n        IObject* walk = m_parent;                                                     \n        while (walk)\n        {\n            if (L::objectTemplate(walk)->getClassID() == CID_EngineTemplate)\n            {\n                m_engine = walk->getWeakPtr();\n                break;\n            }\n            walk = walk->getParent();\n        }\n    }\n    return m_engine.get();\n}\n\n \n \n \nvoid Spring::initNetworkableComp()\n{\n    if (m_template && m_template->getNetworkableInfo().compare(\"\") != 0)\n        setNetworkableComp(this, CID_SpringNetworkable);                              \n}\n\nSpring::~Spring()\n{\n",
       "old": "Spring::~Spring()\n{\n}\n\n \n \n \n \n \nvoid Spring::init()\n{\n    Bundle::init();\n    if (IBase* component = queryComponent(IID_IPhysicsNode, IID_IPhysicsNode))      \n        static_cast<PhysicsSpring*>(static_cast<IPhysicsNode*>(component))->setRelationToParentPosition(getRelativePosition());    \n    for (IObject* child = getChild(); child; child = L::sibling(child))               \n    {\n        const IObjectTemplate* t = L::objectTemplate(child);                          \n        if (!isEffectBundle(t))\n            continue;\n        child->handleMessage(static_cast<TemplateMessage>(1), 0, false);             \n        if (m_parent && t->getClassID() == CID_WheelEffectBundleTemplate)\n            static_cast<WheelEffectBundle*>(child)->setRotationMatrixPtr(&m_parent->getAbsoluteTransformation());\n    }\n}\n\n \n \n \nIObject* Spring::getEngine() const\n{\n    IObject* engine = m_engine.get();                                                 \n    if (engine)\n        return engine;\n    if (L::responsePhysics(const_cast<Spring*>(this)))                                \n    {\n        IObject* walk = m_parent;                                                     \n        while (walk)\n        {\n            if (L::objectTemplate(walk)->getClassID() == CID_EngineTemplate)\n            {\n                m_engine = walk->getWeakPtr();\n                break;\n            }\n            walk = walk->getParent();\n        }\n    }\n    return m_engine.get();\n}\n\nvoid Spring::initNetworkableComp()\n{\n    if (m_template && m_template->getNetworkableInfo().compare(\"\") != 0)\n        setNetworkableComp(this, CID_SpringNetworkable);                              \n"
+    },
+    {
+      "new": "    return objectTemplate->getClassID() == CID_EffectBundleTemplate\n        || objectTemplate->getClassID() == CID_WheelEffectBundleTemplate;\n",
+      "old": "    const unsigned int cid = objectTemplate->getClassID();\n    return cid == CID_EffectBundleTemplate || cid == CID_WheelEffectBundleTemplate;\n"
+    },
+    {
+      "new": "    if (m_template && m_template->getNetworkableInfo().compare(\"\") == 0)\n",
+      "old": "    if (m_template && m_template->getNetworkableInfo().compare(\"\") != 0)\n"
+    },
+    {
+      "new": "#include <iostream>\n#include \"Spring.h\"\n",
+      "old": "\n#include \"Spring.h\"\n"
+    },
+    {
+      "new": "bool isEffectBundle(const IObjectTemplate* objectTemplate)\n{\n    bool result = false;\n    if (objectTemplate)\n    {\n        if (objectTemplate->getClassID() == CID_EffectBundleTemplate\n            || objectTemplate->getClassID() == CID_WheelEffectBundleTemplate)\n            result = true;\n    }\n    return result;\n}\n",
+      "old": "bool isEffectBundle(const IObjectTemplate* objectTemplate)\n{\n    if (!objectTemplate)\n        return false;\n#if defined(_WIN32)\n     \n    return objectTemplate->getClassID() == CID_EffectBundleTemplate\n        || objectTemplate->getClassID() == CID_WheelEffectBundleTemplate;\n#else\n    return objectTemplate->getClassID() == CID_EffectBundleTemplate\n        || objectTemplate->getClassID() == CID_WheelEffectBundleTemplate;\n#endif\n}\n"
+    },
+    {
+      "new": "    int result = 0;\n    if (objectTemplate)\n",
+      "old": "    bool result = false;\n    if (objectTemplate)\n"
     }
   ],
   "version": 1

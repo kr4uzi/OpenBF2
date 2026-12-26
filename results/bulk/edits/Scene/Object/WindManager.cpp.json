@@ -11,6 +11,38 @@
     {
       "new": "    WindManager* self = new WindManager();               \n    outer = static_cast<IBase*>(self->queryInterface(iid));\n    if (outer == 0)\n        self->release();                                 \n    return outer;\n",
       "old": "    WindManager* self = new WindManager();               \n    void* itf = self->queryInterface(iid);               \n    if (itf == 0)\n        self->release();                                 \n    return static_cast<IBase*>(itf);\n"
+    },
+    {
+      "new": "#include <iostream>\n#include \"WindManager.h\"\n",
+      "old": "\n#include \"WindManager.h\"\n"
+    },
+    {
+      "new": "    Vec3& dir = m_globalWindDirection;\n    Vec3& wind = m_globalWind;\n    wind.x = dir.x * speed;\n    wind.y = dir.y * speed;\n    wind.z = dir.z * speed;\n",
+      "old": "    m_globalWind.x = m_globalWindDirection.x * speed;\n    m_globalWind.y = m_globalWindDirection.y * speed;\n    m_globalWind.z = m_globalWindDirection.z * speed;\n"
+    },
+    {
+      "new": "    Vec3& dir = m_globalWindDirection;\n    dir.x = direction.x;\n    dir.y = direction.y;\n    dir.z = direction.z;\n",
+      "old": "    m_globalWindDirection.x = direction.x;\n    m_globalWindDirection.y = direction.y;\n    m_globalWindDirection.z = direction.z;\n"
+    },
+    {
+      "new": "    Vec3& wind = m_globalWind;\n    wind.x = direction.x * m_globalWindSpeed;\n    wind.y = direction.y * m_globalWindSpeed;\n    wind.z = direction.z * m_globalWindSpeed;\n",
+      "old": "    m_globalWind.x = direction.x * m_globalWindSpeed;\n    m_globalWind.y = direction.y * m_globalWindSpeed;\n    m_globalWind.z = direction.z * m_globalWindSpeed;\n"
+    },
+    {
+      "new": "namespace {\n\ninline Vec3 scaledBy(const Vec3& v, float s)\n{\n    return Vec3(v.x * s, v.y * s, v.z * s);\n}\n\ninline void addTo(Vec3& v, const Vec3& other)\n{\n    v.x += other.x;\n    v.y += other.y;\n    v.z += other.z;\n}\n\n}\n\nvoid WindManager::getWindDirectionAndSpeed(const Vec3& position,\n                                           Vec3& direction,\n                                           float& speed) const\n{\n    std::set<IWindAffector*>::const_iterator it;\n    const std::set<IWindAffector*>& affectors = getWindAffectors(position, 0.0f);\n",
+      "old": "void WindManager::getWindDirectionAndSpeed(const Vec3& position,\n                                           Vec3& direction,\n                                           float& speed) const\n{\n    const std::set<IWindAffector*>& affectors = getWindAffectors(position, 0.0f);\n"
+    },
+    {
+      "new": "    for (it = affectors.begin(); it != affectors.end(); ++it)\n    {\n        (*it)->getAbsoluteWindDirectionAndSpeed(position, localDirection, localSpeed);\n        addTo(direction, scaledBy(localDirection, localSpeed));\n    }\n",
+      "old": "    for (std::set<IWindAffector*>::const_iterator it = affectors.begin();\n         it != affectors.end(); ++it)\n    {\n        (*it)->getAbsoluteWindDirectionAndSpeed(position, localDirection, localSpeed);\n        direction.x += localDirection.x * localSpeed;\n        direction.y += localDirection.y * localSpeed;\n        direction.z += localDirection.z * localSpeed;\n    }\n"
+    },
+    {
+      "new": "    addTo(direction, scaledBy(m_globalWindDirection, m_globalWindSpeed));\n    const float length = std::sqrt(direction.x * direction.x\n                                 + direction.y * direction.y\n                                 + direction.z * direction.z);\n    speed = length;\n",
+      "old": "    direction.x += m_globalWindDirection.x * m_globalWindSpeed;\n    direction.y += m_globalWindDirection.y * m_globalWindSpeed;\n    direction.z += m_globalWindDirection.z * m_globalWindSpeed;\n    speed = std::sqrt(direction.x * direction.x\n                    + direction.y * direction.y\n                    + direction.z * direction.z);\n"
+    },
+    {
+      "new": "    direction.x *= length;\n    direction.y *= length;\n    direction.z *= length;\n",
+      "old": "    direction.x *= speed;\n    direction.y *= speed;\n    direction.z *= speed;\n"
     }
   ],
   "version": 1

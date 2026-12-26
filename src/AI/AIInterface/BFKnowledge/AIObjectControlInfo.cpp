@@ -2,7 +2,7 @@
  
  
  
-
+#include <iostream>
 #include "AIObjectControlInfo.h"
 #include "CameraArithmetic.h"
 #include "../../../Platform/X87Compat.h"
@@ -116,13 +116,22 @@ void dofRotation(Mat4& rotation, float dofOffset)
 
 }  
 
+IAIObjectControlInfo::IAIObjectControlInfo(IAIObject* object)
+    : m_object(object)
+/* RECON: different 33:39560 33:62344 */ {
+}
+
+IAIObjectControlInfo::~IAIObjectControlInfo()
+{
+}
+
 AIObjectControlInfo::AIObjectControlInfo(IAIObject* object, AITemplateControlInfo* aiTemplate)
     : IAIObjectControlInfo(object), m_template(aiTemplate)
-/* RECON: different 33:10869 33:61594 */ {
+{
 }
 
 AIObjectControlInfo::~AIObjectControlInfo()
-/* RECON: different 33:20456 33:37170 33:40337 */ {
+{
 }
 
  

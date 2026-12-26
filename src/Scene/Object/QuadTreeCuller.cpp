@@ -1,6 +1,6 @@
 /* RECON: partial 33:3044 */ #line 1 "Scene/Object/QuadTreeCuller.cpp"
  
-
+#include <iostream>
 #include "QuadTreeCuller.h"
 
 #include <algorithm>
@@ -285,11 +285,12 @@ void QuadTreeCuller::freeNode(Node* node)
 
 void QuadTreeCuller::clear()
 /* RECON: different 33:27177 */ {
-    if (m_root)
+    Node* root = m_root;
+    if (root)
     {
-        for (unsigned int i = 0; i != 4; ++i)
-            freeNode(m_root->children[i]);
-        delete m_root;
+        for (int i = 0; i <= 3; ++i)
+            freeNode(root->children[i]);
+        delete root;
     }
     m_root = 0;
 }

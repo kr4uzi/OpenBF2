@@ -1,6 +1,6 @@
 /* RECON: partial 33:3573 */ #line 1 "Physics/RotationalPointPhysicsNode.cpp"
  
-
+#include <iostream>
 #include "RotationalPointPhysicsNode.h"
 #include "../Platform/X87Compat.h"
 
@@ -144,7 +144,12 @@ void RotationalPointPhysicsNode::updatePhysics(float dt)
 #endif
 }
 
-void RotationalPointPhysicsNode::setCenterOfCollisionOffset(const Vec3& v)   /* RECON: different 33:40305 */ { m_centerOfCollisionOffset = v; }
+void RotationalPointPhysicsNode::setCenterOfCollisionOffset(const Vec3& v)
+/* RECON: different 33:40305 */ {
+    const Vec3 copy(v.x, v.y, v.z);
+    Vec3& offset = m_centerOfCollisionOffset;
+    offset = copy;
+}
 const Vec3& RotationalPointPhysicsNode::getCenterOfCollisionOffset() const   { return m_centerOfCollisionOffset; }
 
  

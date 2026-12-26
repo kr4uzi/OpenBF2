@@ -1,4 +1,4 @@
-/* RECON: partial */ #line 1 "Game/GameEvents/StringBlockEvent.h"
+#line 1 "Game/GameEvents/StringBlockEvent.h"
 #ifndef GAME_GAMEEVENTS_STRINGBLOCKEVENT_H
 #define GAME_GAMEEVENTS_STRINGBLOCKEVENT_H
 
@@ -18,7 +18,7 @@ public:
     StringBlockEvent();
 
     explicit StringBlockEvent(unsigned char stringSize);
-    virtual ~StringBlockEvent() /* RECON: different 33:39145 33:66299 */ {}
+    virtual ~StringBlockEvent() {}
 
     virtual int getType() const { return GEStringBlock; }
     virtual void executeClient();

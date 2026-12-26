@@ -1,6 +1,6 @@
 /* RECON: partial 33:4170 */ #line 1 "AI/AIInterface/BFKnowledge/BFCollisionHandler.cpp"
  
-
+#include <iostream>
 #include "BFCollisionHandler.h"
 
 #include "../../../Game/Objects/IObject.h"        
@@ -308,7 +308,19 @@ int BFCollisionHandler::handleProjectileFire(const Vec3& from, world::IProjectil
  
  
 void BFCollisionHandler::handleProjectileFire(world::IProjectileObject* projectile, world::IObject* object)
-/* RECON: different 33:35301 */ {
+{
+    if (!projectile)
+        return;
+    world::IPlayer* const player = projectile->getPlayer();
+    if (!player)
+        return;
+    const Vec3 from = projectile->getStartPos();
+    handleProjectileFire(from, projectile, object, player);
+}
+
+#if 0
+void BFCollisionHandler::handleProjectileFire(world::IProjectileObject* projectile, world::IObject* object)
+/* RECON: unverified */ {
     if (!projectile)
         return;
     world::IPlayer* const player = asGenericProjectile(projectile)->getPlayer();                
@@ -327,6 +339,8 @@ void BFCollisionHandler::handleProjectileFire(world::IProjectileObject* projecti
  
  
  
+#endif
+
 void BFCollisionHandler::handleProjectileDamage(world::IObject* target, float  , int type,
                                                 unsigned int id, Vec3  )
 /* RECON: different 33:29585 */ {

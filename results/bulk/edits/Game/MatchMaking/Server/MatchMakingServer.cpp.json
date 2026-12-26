@@ -19,6 +19,10 @@
     {
       "new": "#include <iostream>\n#include \"MatchMakingServer.h\"\n",
       "old": "\n#include \"MatchMakingServer.h\"\n"
+    },
+    {
+      "new": "MatchMakingServer::~MatchMakingServer()\n{\n    shutdownServices();\n    if (m_server)\n    {\n        delete m_server;\n    }\n}\n",
+      "old": "MatchMakingServer::~MatchMakingServer()\n{\n    if (m_server)\n    {\n        shutdownServices();    \n        delete m_server;\n    }\n}\n"
     }
   ],
   "version": 1

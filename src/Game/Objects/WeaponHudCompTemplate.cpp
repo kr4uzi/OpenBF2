@@ -1,7 +1,7 @@
 /* RECON: partial 33:2144 */ #line 1 "Game/Objects/WeaponHudCompTemplate.cpp"
  
  
- 
+#include <iostream>
 #include "WeaponHudCompTemplate.h"
 
 #include "ICameraObject.h"

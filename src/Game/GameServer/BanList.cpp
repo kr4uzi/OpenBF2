@@ -1,5 +1,5 @@
 /* RECON: partial 33:679 */ #line 1 "Game/GameServer/BanList.cpp"
- 
+#include <iostream>
 #include "BanList.h"
 #include "../IGameServer.h"                        
 #include "../GameEvents/KickBanEvent.h"            

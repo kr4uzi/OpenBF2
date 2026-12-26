@@ -3,6 +3,10 @@
     {
       "new": "#include <iostream>\n#include \"AIObjectUnit.h\"\n",
       "old": "\n#include \"AIObjectUnit.h\"\n"
+    },
+    {
+      "new": "namespace dice {\nnamespace hfe {\nnamespace world {\n\nVec3 zeroVec;\n\n}\n}\n}\n\nnamespace dice {\nnamespace hfe {\nnamespace ai {\n",
+      "old": "namespace dice {\nnamespace hfe {\nnamespace ai {\n"
     }
   ],
   "version": 1

@@ -55,6 +55,18 @@
     {
       "new": "    if (!m_helpHudInfo.closeToHelpStringKey[0].empty())\n        script << \"ObjectTemplate.HelpHud.closeToHelpStringKeyNeutral \\\"\"\n               << m_helpHudInfo.closeToHelpStringKey[0] << \"\\\"\" << std::endl;\n    if (!m_helpHudInfo.closeToHelpSoundKey[0].empty())\n        script << \"ObjectTemplate.HelpHud.closeToHelpSoundKeyNeutral \\\"\"\n               << m_helpHudInfo.closeToHelpSoundKey[0] << \"\\\"\" << std::endl;\n    if (!m_helpHudInfo.closeToHelpStringKey[1].empty())\n        script << \"ObjectTemplate.HelpHud.closeToHelpStringKeyFriendly \\\"\"\n               << m_helpHudInfo.closeToHelpStringKey[1] << \"\\\"\" << std::endl;\n    if (!m_helpHudInfo.closeToHelpSoundKey[1].empty())\n        script << \"ObjectTemplate.HelpHud.closeToHelpSoundKeyFriendly \\\"\"\n               << m_helpHudInfo.closeToHelpSoundKey[1] << \"\\\"\" << std::endl;\n    if (!m_helpHudInfo.closeToHelpStringKey[2].empty())\n        script << \"ObjectTemplate.HelpHud.closeToHelpStringKeyEnemy \\\"\"\n               << m_helpHudInfo.closeToHelpStringKey[2] << \"\\\"\" << std::endl;\n    if (!m_helpHudInfo.closeToHelpSoundKey[2].empty())\n        script << \"ObjectTemplate.HelpHud.closeToHelpSoundKeyEnemy \\\"\"\n               << m_helpHudInfo.closeToHelpSoundKey[2] << \"\\\"\" << std::endl;\n",
       "old": "    if (!m_helpHudInfo.closeToHelpStringKeyNeutral.empty())\n        script << \"ObjectTemplate.HelpHud.closeToHelpStringKeyNeutral \\\"\"\n               << m_helpHudInfo.closeToHelpStringKeyNeutral << \"\\\"\" << std::endl;\n    if (!m_helpHudInfo.closeToHelpSoundKeyNeutral.empty())\n        script << \"ObjectTemplate.HelpHud.closeToHelpSoundKeyNeutral \\\"\"\n               << m_helpHudInfo.closeToHelpSoundKeyNeutral << \"\\\"\" << std::endl;\n    if (!m_helpHudInfo.closeToHelpStringKeyFriendly.empty())\n        script << \"ObjectTemplate.HelpHud.closeToHelpStringKeyFriendly \\\"\"\n               << m_helpHudInfo.closeToHelpStringKeyFriendly << \"\\\"\" << std::endl;\n    if (!m_helpHudInfo.closeToHelpSoundKeyFriendly.empty())\n        script << \"ObjectTemplate.HelpHud.closeToHelpSoundKeyFriendly \\\"\"\n               << m_helpHudInfo.closeToHelpSoundKeyFriendly << \"\\\"\" << std::endl;\n    if (!m_helpHudInfo.closeToHelpStringKeyEnemy.empty())\n        script << \"ObjectTemplate.HelpHud.closeToHelpStringKeyEnemy \\\"\"\n               << m_helpHudInfo.closeToHelpStringKeyEnemy << \"\\\"\" << std::endl;\n    if (!m_helpHudInfo.closeToHelpSoundKeyEnemy.empty())\n        script << \"ObjectTemplate.HelpHud.closeToHelpSoundKeyEnemy \\\"\"\n               << m_helpHudInfo.closeToHelpSoundKeyEnemy << \"\\\"\" << std::endl;\n"
+    },
+    {
+      "new": "void* HelpHudComp::queryInterface(unsigned int iid) const\n{\n    HelpHudComp* self = const_cast<HelpHudComp*>(this);\n    if (iid == IID_IBase || iid == IID_IObjectComponent)\n        return self;\n    return iid == IID_IHelpHudComp ? self : 0;\n}\n",
+      "old": "void* HelpHudComp::queryInterface(unsigned int iid) const\n{\n    if (iid == IID_IBase || iid == IID_IObjectComponent || iid == IID_IHelpHudComp)\n        return const_cast<HelpHudComp*>(this);\n    return 0;\n}\n"
+    },
+    {
+      "new": "    if (iid == io::IID_IConsoleSaveable)\n        return static_cast<io::IConsoleSaveable*>(const_cast<HelpHudCompTemplate*>(this));\n",
+      "old": "    if (iid == io::IID_IConsoleSaveable)\n        return static_cast<io::IConsoleSaveable*>(self);\n"
+    },
+    {
+      "new": "#include <iostream>\n#include \"HelpHudCompTemplate.h\"\n",
+      "old": "\n#include \"HelpHudCompTemplate.h\"\n"
     }
   ],
   "version": 1

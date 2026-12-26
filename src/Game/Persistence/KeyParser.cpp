@@ -10,8 +10,18 @@ namespace dice { namespace hfe {
 
 SimpleTokenizer::SimpleTokenizer(const std::string& text, const std::string& delimiters)
     : m_delimiters(), m_position(0)
-/* RECON: different 33:22647 33:34100 */ {
+{
     init(text, delimiters);
+}
+void SimpleTokenizer::init(const std::string& text, const std::string& delimiters)
+/* RECON: different 33:57703 */ {
+    m_position = 0;
+    m_text = text;
+    for (unsigned int i = 0; i < delimiters.size(); ++i)
+    {
+        const unsigned char c = static_cast<unsigned char>(delimiters[i]);
+        m_delimiters[c >> 5] |= uint32_t(1) << (c & 31);
+    }
 }
 SimpleTokenizer::~SimpleTokenizer() {}
 bool SimpleTokenizer::next(std::string& token)
@@ -32,14 +42,15 @@ KeyMap::KeyMap() {}
 KeyMap::~KeyMap() {}
 KeyMap::Key* KeyMap::findKey(const std::string& name)
 /* RECON: different 33:15791 */ {
-    char buffer[336];
+    char buffer[320];
     for (unsigned int i = 0; i < m_keys.size(); ++i)
         if (compareIgnoreCase(m_keys[i].key, name) == 0)
             return &m_keys[i];
     return 0;
 }
 KeyMap::Key* KeyMap::getKey(unsigned int index)
-/* RECON: different 33:16798 */ {
+{
+    char buffer[320];
     return index < m_keys.size() ? &m_keys[index] : 0;
 }
 void KeyMap::addKey(const Key& key) { m_keys.push_back(key); }

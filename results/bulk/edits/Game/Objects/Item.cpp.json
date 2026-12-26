@@ -15,6 +15,10 @@
     {
       "new": "void Item::setItemType(int type)   { m_itemType = type; }\n\n \n \nint  Item::getItemType() const     { return m_itemType; }\n\n \n \nbool Item::isEnabled()             { return m_isEnabled; }\nint  Item::getTeam()               { return m_team; }\n",
       "old": "void Item::setTeam(int team)\n{\n    if (itemTemplate()->m_teamChange)\n        m_team = team;\n}\n\n \n \nint Item::getItemIndex()   { return itemTemplate()->m_itemIndex; }\nint Item::getRank() const  { return itemTemplate()->m_rank; }\n"
+    },
+    {
+      "new": "#include <iostream>\n#include \"Item.h\"\n",
+      "old": " \n#include \"Item.h\"\n"
     }
   ],
   "version": 1

@@ -7,6 +7,10 @@
     {
       "new": "int WarningHudCompTemplate::release()\n{\n    int remaining = m_refCount; --remaining; m_refCount = remaining;\n",
       "old": "int WarningHudCompTemplate::release()\n{\n    const int remaining = --m_refCount;\n"
+    },
+    {
+      "new": "#include <iostream>\n#include \"WarningHudCompTemplate.h\"\n",
+      "old": "\n#include \"WarningHudCompTemplate.h\"\n"
     }
   ],
   "version": 1

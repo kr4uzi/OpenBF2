@@ -1142,8 +1142,8 @@ void TiXmlAttribute::SetIntValue( int _value )
 }
 
 void TiXmlAttribute::SetDoubleValue( double _value )
-/* RECON: different 33:15011 */ {
-	char buf [256];
+{
+	char buf [64];
 	sprintf (buf, "%lf", _value);
 	SetValue (buf);
 }

@@ -43,6 +43,26 @@
     {
       "new": "        dir = m_direction;\n        const Mat4& m = getAbsoluteTransformation();\n        const float x = m_absoluteDirection.x, y = m_absoluteDirection.y, z = m_absoluteDirection.z;\n",
       "old": "        const float sx = m_direction.x, sy = m_direction.y, sz = m_direction.z;\n        dir.x = sx;\n        dir.y = sy;\n        dir.z = sz;\n        const Mat4& m = getAbsoluteTransformation();\n        const float x = dir.x, y = dir.y, z = dir.z;\n"
+    },
+    {
+      "new": "{\n    Vec3& dst = m_color;\n    const float x = color.x;\n    const float y = color.y;\n    const float z = color.z;\n    dst.x = x;\n    dst.y = y;\n    dst.z = z;\n}\n",
+      "old": "{ m_color = color; }\n"
+    },
+    {
+      "new": "{\n    Vec3& dst = m_specColor;\n    const float x = color.x;\n    const float y = color.y;\n    const float z = color.z;\n    dst.x = x;\n    dst.y = y;\n    dst.z = z;\n}\n",
+      "old": "{ m_specColor = color; }\n"
+    },
+    {
+      "new": "    if (0.0f > intensity)      intensity = 0.0f;\n",
+      "old": "    if (intensity < 0.0f)      intensity = 0.0f;\n"
+    },
+    {
+      "new": "    else if (1.0f < intensity) intensity = 1.0f;\n",
+      "old": "    else if (intensity > 1.0f) intensity = 1.0f;\n"
+    },
+    {
+      "new": "#include <iostream>\n#include \"LightSource.h\"\n",
+      "old": "\n#include \"LightSource.h\"\n"
     }
   ],
   "version": 1

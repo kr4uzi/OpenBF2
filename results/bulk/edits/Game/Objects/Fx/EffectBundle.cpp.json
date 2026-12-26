@@ -31,6 +31,10 @@
     {
       "new": "const Mat4& EffectBundle::getTransform()\n{\n    typedef const Mat4& (*Function)(EffectBundle*);\n    return (*reinterpret_cast<Function**>(this))[0x90 / sizeof(Function)](this);\n}\n",
       "old": "const Mat4& EffectBundle::getTransform() { return getAbsoluteTransformation(); }\n"
+    },
+    {
+      "new": "#include <iostream>\n#include \"EffectBundle.h\"\n",
+      "old": "\n#include \"EffectBundle.h\"\n"
     }
   ],
   "version": 1

@@ -39,7 +39,7 @@ public:
     virtual int   getRef();                             
     virtual int   release();                            
     virtual void* queryInterface(unsigned int) const;   
-    virtual ~GameEvent() {}                             
+    virtual ~GameEvent();
                                                         
     virtual int  getType() const = 0;                   
     virtual void logInfo(bool, int);                    

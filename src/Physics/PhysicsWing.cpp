@@ -1,6 +1,6 @@
 /* RECON: partial 33:2746 */ #line 1 "Physics/PhysicsWing.cpp"
  
-
+#include <iostream>
 #include "PhysicsWing.h"
 #include "WingArithmetic.h"
 
@@ -56,8 +56,9 @@ PhysicsWing::~PhysicsWing() /* RECON: unverified */ {}
 void PhysicsWing::addRef()  { ++m_refCount; }
 int  PhysicsWing::getRef()  { return m_refCount; }
 int  PhysicsWing::release()
-/* RECON: different 33:48539 */ {
-    const int left = m_refCount - 1;
+{
+    int left = m_refCount;
+    --left;
     m_refCount = left;
     if (left == 0)
         delete this;

@@ -1,7 +1,7 @@
 /* RECON: partial 33:1877 */ #line 1 "Game/Objects/Fx/EffectBundle.cpp"
  
  
-
+#include <iostream>
 #include "EffectBundle.h"
 #include "EffectMotionArithmetic.h"
 #include "../../../Platform/X87Compat.h"

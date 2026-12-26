@@ -3,6 +3,10 @@
     {
       "new": "\tSBEngineCleanup(&sb->engine);\n\tgsifree(sb);\n",
       "old": "\tSBEngineCleanup(&sb->engine);\n    NNFreeNegotiateList();\n\tgsifree(sb);\n"
+    },
+    {
+      "new": "SBError ServerBrowserThink(ServerBrowser sb)\n{\n\tSBQueryEngineThink(&sb->engine);\n",
+      "old": "SBError ServerBrowserThink(ServerBrowser sb)\n{\n\tNNThink();\n\tSBQueryEngineThink(&sb->engine);\n"
     }
   ],
   "version": 1

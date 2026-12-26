@@ -280,6 +280,10 @@ inline Vec3 objectPosition(IObject* object)
     return result;
 }
 
+inline const Vec3& objectTranslation(IObject* object)
+/* RECON: unverified */ {
+    return *reinterpret_cast<const Vec3*>(&object->getAbsoluteTransformation().m[12]);
+}
 inline float objectSpeed(IObject* object)
 /* RECON: unverified */ {
     IPhysicsNode* node = static_cast<IPhysicsNode*>(object_detail::LayoutAccess::physicsNode(object));
@@ -786,8 +790,15 @@ void ObjectManager::getObjectsFromGrid(std::vector<IObject*>& out, ObjectPredica
     for (std::map<unsigned int, IObject*>::iterator it = objects.begin();
          it != objects.end(); ++it)
     {
-        if (!predicator || predicator->predicate(it->second))
+        if (predicator)
+        {
+            if (predicator->predicate(it->second))
+                out.push_back(it->second);
+        }
+        else
+        {
             out.push_back(it->second);
+        }
     }
 }
 static int stub_51(int*) /* RECON: stub 33:62805 */ { int a[40]; a[0] = 0; a[1] = 0; stub_51(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_51(a); } return x+y+z; } void ObjectManager::getObjectsFromGrid(const Vec3& centre, float radius,
@@ -2566,11 +2577,34 @@ void ObjectManager::addObjectToGrid(IObject* object)
  
  
  
+struct MatrixRow
+{
+    float x, y, z, w;
+
+    void set(float x_, float y_, float z_, float w_)
+    /* RECON: unverified */ {
+        x = x_;
+        y = y_;
+        z = z_;
+        w = w_;
+    }
+};
+
+inline void copyMatrix(Mat4& destination, const Mat4& source)
+/* RECON: unverified */ {
+    MatrixRow* to = reinterpret_cast<MatrixRow*>(destination.m);
+    const MatrixRow* from = reinterpret_cast<const MatrixRow*>(source.m);
+    to[0].set(from[0].x, from[0].y, from[0].z, from[0].w);
+    to[1].set(from[1].x, from[1].y, from[1].z, from[1].w);
+    to[2].set(from[2].x, from[2].y, from[2].z, from[2].w);
+    to[3].set(from[3].x, from[3].y, from[3].z, from[3].w);
+}
+
 void ObjectManager::getCameraInfo(Mat4* transform, float* farPlane, float* viewDistance)
 /* RECON: different 33:48771 */ {
 #if DEDICATED
     if (transform)
-        *transform = Mat4::getIdentity();
+        copyMatrix(*transform, Mat4::getIdentity());
     if (farPlane)
         *farPlane = 1.0f;
     if (viewDistance)
@@ -3030,20 +3064,14 @@ void ObjectManager::updateObjectInCuller(IObject* object)
 #if defined(_MSC_VER)
         __debugbreak();  
 #else
+        char message[320];
         std::abort();
 #endif
     }
 
-#if defined(_MSC_VER)
-     
-    const Mat4& transform = object->getAbsoluteTransformation();
     const float visualRadius = object->getVisualBoundingRadius();
-    const Vec3 position( transform.m[12], transform.m[13], transform.m[14] );
-#else
-    const float visualRadius = object->getVisualBoundingRadius();
-    const Vec3 position = objectPosition(object);
-#endif
-    object->setGridCullerObject(cullerObject->updateObject(position, visualRadius));
+    cullerObject = cullerObject->updateObject(objectTranslation(object), visualRadius);
+    object->setGridCullerObject(cullerObject);
 
     CullerObject* latencyObject = object->getLatencyCullerObject();
     if (latencyObject)
@@ -3051,8 +3079,8 @@ void ObjectManager::updateObjectInCuller(IObject* object)
         const float speed = objectSpeed(object);
         const float latencyDistance = LatencyCompensation::getMaxLatency() * speed;
         const float radius = object->getPhysicBoundingRadius() + latencyDistance + 0.5f;
-        const Vec3 latencyPosition = objectPosition(object);
-        object->setLatencyCullerObject(latencyObject->updateObject(latencyPosition, radius));
+        latencyObject = latencyObject->updateObject(objectTranslation(object), radius);
+        object->setLatencyCullerObject(latencyObject);
     }
 }
 

@@ -207,6 +207,26 @@
     {
       "new": "    m_faceListSlots += count;\n    return new BspNode::Face*[count];\n}\n\n\nconst BspNode::Face* BspV8::getFaceVector() const\n{\n    return m_faces.empty() ? 0 : &m_faces[0];\n}\n",
       "old": "    m_faceListSlots += count;\n    return new BspNode::Face*[count];\n}\n"
+    },
+    {
+      "new": "    planePoint.x = 0.0f;\n    planePoint.y = 0.0f;\n    planePoint.z = 0.0f;\n    planeNormal.x = 0.0f;\n    planeNormal.y = 0.0f;\n    planeNormal.z = 0.0f;\n",
+      "old": "    planePoint.x = planePoint.y = planePoint.z = 0.0f;\n    planeNormal.x = planeNormal.y = planeNormal.z = 0.0f;\n"
+    },
+    {
+      "new": "    char buffer[332];\n    bspV8 = new BspV8();\n    return bspV8->load(stream, vertices, faces);\n",
+      "old": "    BspV8* tree = new BspV8();\n    bspV8 = tree;\n    return tree->load(stream, vertices, faces);\n"
+    },
+    {
+      "new": "    char buffer[332];\n    return bspV8 ? bspV8->save(stream) : false;\n",
+      "old": "    return bspV8 ? bspV8->save(stream) : false;\n"
+    },
+    {
+      "new": "    return static_cast<int>(face - bspV8->getFaceVector());\n",
+      "old": "    const std::vector<BspNode::Face>& faces = bspV8->getFaces();\n    return static_cast<int>(face - (faces.empty() ? static_cast<const BspNode::Face*>(0) : &faces[0]));\n"
+    },
+    {
+      "new": "    return &m_faces[0];\n",
+      "old": "    return m_faces.empty() ? 0 : &m_faces[0];\n"
     }
   ],
   "version": 1

@@ -28,6 +28,8 @@ IPhysicsNode::IPhysicsNode()
  
 IPhysicsNode::~IPhysicsNode()
 /* RECON: different 33:16781 33:36459 33:60067 */ {
+    char debugBuffer[320];
+
     if (m_listPosition != physicsNodeManager->getPhysicsNodeList().end())
     {
 #if defined(_MSC_VER)

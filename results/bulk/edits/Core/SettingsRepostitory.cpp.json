@@ -35,6 +35,10 @@
     {
       "new": "{ m_bool.erase(k); }\n\ntemplate <>\nvoid VariableStorage<std::string, bool>::erase(const std::string& key)\n{\n    m_map.erase(key);\n}\n",
       "old": "{ m_bool.erase(k); }\n"
+    },
+    {
+      "new": "#include <iostream>\n#include \"SettingsRepostitory.h\"\n",
+      "old": "\n#include \"SettingsRepostitory.h\"\n"
     }
   ],
   "version": 1

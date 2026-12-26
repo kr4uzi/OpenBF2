@@ -7,6 +7,14 @@
     {
       "new": "    for (unsigned int i = 0; i < nodes.size(); ++i)\n        delete nodes[i];\n",
       "old": "    for (unsigned int i = 0; i < nodes.size(); ++i)\n        if (nodes[i])\n            delete nodes[i];                                  \n"
+    },
+    {
+      "new": "bool XMLNode::addNode(XMLNode* node)\n{\n    char scratch[336];\n    if (!node)\n",
+      "old": "bool XMLNode::addNode(XMLNode* node)\n{\n    if (!node)\n"
+    },
+    {
+      "new": "bool XMLNode::addAttribute(XMLAttribute* attribute)\n{\n    char scratch[336];\n    if (!attribute)\n",
+      "old": "bool XMLNode::addAttribute(XMLAttribute* attribute)\n{\n    if (!attribute)\n"
     }
   ],
   "version": 1

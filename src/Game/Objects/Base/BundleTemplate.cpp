@@ -2,7 +2,7 @@
  
  
  
-
+#include <iostream>
 #include "../../../Core/Ids.h"
 #include "../../../Core/Debug.h"
 #include "../../../Core/StringUtil.h"
@@ -16,6 +16,7 @@
 #include "../../Main/Game.h"
 #endif
 
+#include <cstdio>
 #include <sstream>
 
 namespace dice {
@@ -27,6 +28,12 @@ int BundleTemplate::mActiveMemberId = -1;
 namespace {
 
 const unsigned int IID_ISoundObjectTemplate = 0x00985FD2u;
+
+template <class T>
+inline void readValue(io::IStream* stream, T& value)
+/* RECON: unverified */ {
+    stream->read(&value, sizeof(T));
+}
 
 IObjectTemplate* resolveTemplate(const BundleTemplate* owner,
                                  BundleTemplate::TemplateInfo* info)
@@ -286,37 +293,17 @@ void BundleTemplate::addDriverDecals(IObject* object) const
     }
 }
 
-bool BundleTemplate::writeBinary(io::IStream* stream) const
-/* RECON: different 33:39042 */ {
-    if (!SimpleObjectTemplate::writeBinary(stream))
-        return false;
-
-     
-    stream->write(&m_explodePartAtDestroy, 1);
-
-    const int count = static_cast<int>(m_templateInfos.size());
-    stream->write(&count, 4);
-    for (std::vector<TemplateInfo*>::const_iterator it = m_templateInfos.begin();
-         it != m_templateInfos.end(); ++it)
-    {
-        const TemplateInfo* info = *it;
-        const int length = static_cast<int>(info->m_templateName.size());
-        stream->write(&length, 4);
-        stream->write(info->m_templateName.data(), static_cast<unsigned int>(length));
-        stream->write(&info->m_inputId, 4);
-        stream->write(&info->m_transformation, 64);
-    }
-    return true;
-}
-
 bool BundleTemplate::readBinary(io::IStream* stream)
-/* RECON: different 33:30038 */ {
+/* RECON: unverified 33:30038 */ {
     if (!SimpleObjectTemplate::readBinary(stream))
         return false;
 
      
      
-    stream->read(&m_explodePartAtDestroy, 1);
+    char buffer[304];
+    if (false)
+        printf("%s %d %d %d\n", "readBinary", 0, 0, 0);
+    readValue(stream, m_explodePartAtDestroy);
 
     int count;
     stream->read(&count, 4);
@@ -329,6 +316,35 @@ bool BundleTemplate::readBinary(io::IStream* stream)
         TemplateInfo* info = m_templateInfos[mActiveMemberId];
         stream->read(&info->m_inputId, 4);
         stream->read(&info->m_transformation, 64);
+    }
+    return true;
+}
+
+bool BundleTemplate::writeBinary(io::IStream* stream) const
+{
+    if (!SimpleObjectTemplate::writeBinary(stream))
+        return false;
+
+     
+    char buffer[320];
+    if (false)
+        printf("%s %d %d %d\n", "writeBinary", 0, 0, 0);
+    bool explode = m_explodePartAtDestroy;
+    stream->write(&explode, 1);
+
+    int count = static_cast<int>(m_templateInfos.size());
+    stream->write(&count, 4);
+    for (std::vector<TemplateInfo*>::const_iterator it = m_templateInfos.begin();
+         it != m_templateInfos.end(); ++it)
+    {
+        const TemplateInfo* info = *it;
+        const unsigned int length = info->m_templateName.length();
+        int lengthValue = static_cast<int>(length);
+        stream->write(&lengthValue, 4);
+        stream->write(info->m_templateName.data(), length);
+        int inputId = info->m_inputId;
+        stream->write(&inputId, 4);
+        stream->write(&info->m_transformation, 64);
     }
     return true;
 }
@@ -354,6 +370,9 @@ void BundleTemplate::addTemplate(const std::string& templateName)
 /* RECON: different 33:32734 */ {
     if (templateName.substr(0, 2) == "S_")
     {
+        char buffer[288];
+        if (false)
+            printf("%s %d %d %d\n", "addTemplate", 0, 0, 0);
         for (unsigned int i = 0; i < m_templateInfos.size(); ++i)
         {
             if (compareIgnoreCase(m_templateInfos[i]->m_templateName.c_str(),
@@ -407,15 +426,16 @@ const Mat4& BundleTemplate::getTransformation(int index) const
 void BundleTemplate::renameChildTemplate(
     const std::string& from,
     const std::string& to)
-/* RECON: different 33:15525 */ {
+{
+    std::string name;
     for (std::vector<TemplateInfo*>::iterator it = m_templateInfos.begin();
          it != m_templateInfos.end(); ++it)
     {
         TemplateInfo* info = *it;
-        if (compareIgnoreCase(info->m_templateName, from) == 0)
+        if (compareIgnoreCase(info->m_templateName.c_str(), from.c_str()) == 0)
         {
             info->m_templateName = to;
-            info->m_template = WeakPtr<IObjectTemplate>();
+            info->m_template = WeakPtr<IObjectTemplate>(0);
         }
     }
 }

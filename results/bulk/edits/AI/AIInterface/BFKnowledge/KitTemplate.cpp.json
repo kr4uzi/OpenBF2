@@ -1,0 +1,17 @@
+{
+  "edits": [
+    {
+      "new": "#include <iostream>\n#include \"KitTemplate.h\"\n",
+      "old": " \n#include \"KitTemplate.h\"\n"
+    },
+    {
+      "new": "void KitTemplate::initFromObject(IAIObject* object)\n{\n    int scratch[88];\n",
+      "old": "void KitTemplate::initFromObject(IAIObject* object)\n{\n"
+    },
+    {
+      "new": "    int scratch[84];\n",
+      "old": "    int scratch[88];\n"
+    }
+  ],
+  "version": 1
+}

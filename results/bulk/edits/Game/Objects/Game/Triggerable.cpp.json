@@ -63,6 +63,14 @@
     {
       "new": "    float elapsedTime = static_cast<float>(WorldPref::getTickCount() - m_unresolved150[1]);\n    elapsedTime *= static_cast<float>(WorldPref::getTickTime());\n    if (elapsedTime < m_template->m_float198) return;\n    std::vector<IObject*> objects;\n    for (__typeof__(m_objectsInArea.begin()) it = m_objectsInArea.begin(); it != m_objectsInArea.end(); ++it)\n        handleTrigger(deltaTime);\n    m_unresolved150[0] = WorldPref::getTickCount();\n}\n",
       "old": "    const float elapsedTicks = static_cast<float>(WorldPref::getTickCount() - m_unresolved150[1]);\n    if (m_template->m_float198 <= WorldPref::getTickTime() * elapsedTicks)\n    {\n         \n        for (__typeof__(m_objectsInArea.begin()) it = m_objectsInArea.begin(); it != m_objectsInArea.end(); ++it)\n            handleTrigger(deltaTime);\n        m_unresolved150[0] = WorldPref::getTickCount();\n    }\n}\n"
+    },
+    {
+      "new": "#include <iostream>\n#include \"Triggerable.h\"\n",
+      "old": " \n#include \"Triggerable.h\"\n"
+    },
+    {
+      "new": "    if (iid == IID_IBase || iid == IID_IObject)\n        return static_cast<IObject*>(const_cast<Triggerable*>(this));\n    return iid == io::IID_IConsoleSaveable\n        ? static_cast<io::IConsoleSaveable*>(const_cast<Triggerable*>(this)) : 0;\n",
+      "old": "    Triggerable* self = const_cast<Triggerable*>(this);\n    if (iid == IID_IBase || iid == IID_IObject) return static_cast<IObject*>(self);\n    if (iid == io::IID_IConsoleSaveable) return static_cast<io::IConsoleSaveable*>(self);\n    return 0;\n"
     }
   ],
   "version": 1

@@ -99,6 +99,42 @@
     {
       "new": "    Vec3 edgeX;\n    Vec3 n;\n    const float height = (float)getHeightFromGrid(x, z);\n    edgeX.x = m_scale.x;\n    edgeX.y = ((float)getHeightFromGrid(x + 1, z) - height) * m_scale.y;\n    edgeX.z = 0.0f;\n    Vec3 edgeZ;\n    edgeZ.x = 0.0f;\n    edgeZ.y = ((float)getHeightFromGrid(x, z + 1) - height) * m_scale.y;\n    edgeZ.z = m_scale.x;\n\n    n.x = edgeZ.y * edgeX.z - edgeZ.z * edgeX.y;\n    n.y = edgeZ.z * edgeX.x - edgeZ.x * edgeX.z;\n    n.z = edgeZ.x * edgeX.y - edgeZ.y * edgeX.x;\n    normal.x = n.x;\n    normal.y = n.y;\n    normal.z = n.z;\n\n    const float lengthSq = n.x * n.x + n.y * n.y + n.z * n.z;\n    if (fabsf(lengthSq - 1.0f) < FLT_EPSILON)\n        return;\n    if (fabsf(lengthSq) < FLT_EPSILON)\n    {\n        normal.x = normal.y = normal.z = 0.0f;\n        return;\n    }\n    const float inverseLength = 1.0f / sqrtf(lengthSq);\n    normal.x *= inverseLength;\n    normal.y *= inverseLength;\n    normal.z *= inverseLength;\n#else\n",
       "old": "    const float height=static_cast<float>(getHeightFromGrid(x,z));\n    const float edgeX=m_scale.x;\n    const float heightX=static_cast<float>(getHeightFromGrid(x+1,z));\n    const float dyX=((float)((((((heightX))-((height))))*((m_scale.y)))));\n    const float heightZ=static_cast<float>(getHeightFromGrid(x,z+1));\n    const float dyZ=(((((heightZ))-((height))))*((m_scale.y)));\n    const float edgeZ=(m_scale.x),zero=(0);\n    const float nx=((((dyZ)*(zero)))-(((edgeZ)*((dyX)))));\n    const float ny=((((edgeZ)*((edgeX))))-(((zero)*(zero))));\n    const float nz=(((((dyX))*(zero)))-(((dyZ)*((edgeX)))));\n    normal=Vec3(((float)(nx)),((float)(ny)),((float)(nz)));\n     \n     \n    const float nn=((((((ny)*(ny)))+(((nx)*(nx)))))+(((nz)*(nz))));\n    const float epsilon=(FLT_EPSILON);\n    if (((epsilon)>((std::fabs(((float)(((nn)-((1)))))))))) return;\n    if (((epsilon)>(fabsf(nn)))) { normal=Vec3(0,0,0); return; }\n    float root=sqrtf(nn);\n    if (((root)!=(root))) root=(::sqrtf(((float)(nn))));\n    const float inverse=(((1))/(root));\n    normal=Vec3(((float)((((normal.x))*(inverse)))),((float)((((normal.y))*(inverse)))),((float)(((inverse)*((normal.z))))));\n#else\n"
+    },
+    {
+      "new": "inline void setHeightmapVec3(Vec3& v, float x, float y, float z)\n{\n    v.x = x;\n    v.y = y;\n    v.z = z;\n}\n\nvoid Heightmap::getSquareInLocalCoords(float x, float z, Vec3* corners, bool& flipped) const\n{\n",
+      "old": "void Heightmap::getSquareInLocalCoords(float x, float z, Vec3* corners, bool& flipped) const\n{\n"
+    },
+    {
+      "new": "    if (1.0f - (gx - bx) <= gz - bz)\n        flipped = false;\n    else\n        flipped = true;\n\n    setHeightmapVec3(corners[0], bx * m_scale.x,\n                     (float)getHeightFromGrid(ix, iz) * m_scale.y,\n                     bz * m_scale.z);\n    setHeightmapVec3(corners[1], (bx + 1.0f) * m_scale.x,\n                     (float)getHeightFromGrid(ix + 1, iz) * m_scale.y,\n                     bz * m_scale.z);\n    setHeightmapVec3(corners[2], bx * m_scale.x,\n                     (float)getHeightFromGrid(ix, iz + 1) * m_scale.y,\n                     (bz + 1.0f) * m_scale.z);\n    setHeightmapVec3(corners[3], (bx + 1.0f) * m_scale.x,\n                     (float)getHeightFromGrid(ix + 1, iz + 1) * m_scale.y,\n                     (bz + 1.0f) * m_scale.z);\n",
+      "old": "    flipped = !(gz - bz >= 1.0f - (gx - bx));\n\n    const float x0 = bx * m_scale.x;\n    const float h00 = (float)getHeightFromGrid(ix, iz);\n    corners[0].x = x0;\n    corners[0].y = h00 * m_scale.y;\n    corners[0].z = bz * m_scale.z;\n\n    const float nextX = bx + 1.0f;\n    const float x1 = nextX * m_scale.x;\n    const float h10 = (float)getHeightFromGrid(ix + 1, iz);\n    corners[1].x = x1;\n    corners[1].y = h10 * m_scale.y;\n    corners[1].z = bz * m_scale.z;\n\n    const float x2 = bx * m_scale.x;\n    const float h01 = (float)getHeightFromGrid(ix, iz + 1);\n    const float nextZ = bz + 1.0f;\n    corners[2].x = x2;\n    corners[2].y = h01 * m_scale.y;\n    corners[2].z = nextZ * m_scale.z;\n\n    const float x3 = nextX * m_scale.x;\n    const float h11 = (float)getHeightFromGrid(ix + 1, iz + 1);\n    corners[3].x = x3;\n    corners[3].y = h11 * m_scale.y;\n    corners[3].z = nextZ * m_scale.z;\n"
+    },
+    {
+      "new": "    Vec3 edgeX;\n    Vec3 edgeZ;\n    const float height = (float)getHeightFromGrid(x, z);\n    setHeightmapVec3(edgeX, m_scale.x,\n                     ((float)getHeightFromGrid(x + 1, z) - height) * m_scale.y,\n                     0.0f);\n    setHeightmapVec3(edgeZ, 0.0f,\n                     ((float)getHeightFromGrid(x, z + 1) - height) * m_scale.y,\n                     m_scale.x);\n\n    normal.x = edgeZ.y * edgeX.z - edgeZ.z * edgeX.y;\n    normal.y = edgeZ.z * edgeX.x - edgeZ.x * edgeX.z;\n    normal.z = edgeZ.x * edgeX.y - edgeZ.y * edgeX.x;\n\n    const float lengthSq = normal.x * normal.x + normal.y * normal.y + normal.z * normal.z;\n    if (fabsf(lengthSq - 1.0f) < FLT_EPSILON)\n        return;\n    if (fabsf(lengthSq) < FLT_EPSILON)\n    {\n        setHeightmapVec3(normal, 0.0f, 0.0f, 0.0f);\n        return;\n    }\n",
+      "old": "    Vec3 edgeX;\n    Vec3 n;\n    const float height = (float)getHeightFromGrid(x, z);\n    edgeX.x = m_scale.x;\n    edgeX.y = ((float)getHeightFromGrid(x + 1, z) - height) * m_scale.y;\n    edgeX.z = 0.0f;\n    Vec3 edgeZ;\n    edgeZ.x = 0.0f;\n    edgeZ.y = ((float)getHeightFromGrid(x, z + 1) - height) * m_scale.y;\n    edgeZ.z = m_scale.x;\n\n    n.x = edgeZ.y * edgeX.z - edgeZ.z * edgeX.y;\n    n.y = edgeZ.z * edgeX.x - edgeZ.x * edgeX.z;\n    n.z = edgeZ.x * edgeX.y - edgeZ.y * edgeX.x;\n    normal.x = n.x;\n    normal.y = n.y;\n    normal.z = n.z;\n\n    const float lengthSq = n.x * n.x + n.y * n.y + n.z * n.z;\n    if (fabsf(lengthSq - 1.0f) < FLT_EPSILON)\n        return;\n    if (fabsf(lengthSq) < FLT_EPSILON)\n    {\n        normal.x = normal.y = normal.z = 0.0f;\n        return;\n    }\n"
+    },
+    {
+      "new": "    int height = 0;\n    if (m_bitResolution == 8)\n        height = ((const unsigned char*)m_heightData)[(z + m_halfSizeZ) * m_sizeX + (x + m_halfSizeX)];\n    else if (m_bitResolution == 16)\n        height = ((const unsigned short*)m_heightData)[(z + m_halfSizeZ) * m_sizeX + (x + m_halfSizeX)];\n    else\n        Debug(DEBUGTYPE_6, \"Physics/Heightmap.cpp\", 462)\n            << \"Heightmap bit depth of \" << m_bitResolution << \" is not supported.\";\n    return height;\n",
+      "old": "    const int index = m_halfSizeX + x + (m_halfSizeZ + z) * m_sizeX;\n    if (m_bitResolution == 8)\n        return static_cast<const unsigned char*>(m_heightData)[index];\n    if (m_bitResolution == 16)\n        return static_cast<const unsigned short*>(m_heightData)[index];\n\n    Debug(DEBUGTYPE_6, \"Physics/Heightmap.cpp\", 462, __FUNCTION__)\n        << \"Heightmap bit depth of \" << m_bitResolution << \" is not supported.\";\n    return 0;\n"
+    },
+    {
+      "new": "#include <iostream>\n#include \"Heightmap.h\"\n",
+      "old": "\n#include \"Heightmap.h\"\n"
+    },
+    {
+      "new": "void Heightmap::addRef()\n{\n    Heightmap* self = this;\n    int count = self->m_refCount;\n    count = count + 1;\n    self->m_refCount = count;\n}\n",
+      "old": "void Heightmap::addRef()  { ++m_refCount; }\n"
+    },
+    {
+      "new": "static inline void touchScratchBuffer(const void*) {}\n\nvoid Heightmap::setMaterialScale(int scale)\n{\n    unsigned char scratch[0x148];\n    touchScratchBuffer(scratch);\n    m_materialScale = scale;\n}\n",
+      "old": "void Heightmap::setMaterialScale(int scale) { m_materialScale = scale; }\n"
+    },
+    {
+      "new": "    if (1.0f - (gx - bx) > gz - bz)\n        flipped = true;\n    else\n        flipped = false;\n",
+      "old": "    if (1.0f - (gx - bx) <= gz - bz)\n        flipped = false;\n    else\n        flipped = true;\n"
+    },
+    {
+      "new": "    unsigned char scratch[0x138];\n",
+      "old": "    unsigned char scratch[0x148];\n"
     }
   ],
   "version": 1

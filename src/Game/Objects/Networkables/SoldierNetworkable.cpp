@@ -4,7 +4,7 @@
  
  
  
-
+#include <iostream>
 #include "Networkables.h"
 #include "../../../Physics/StateHistoryArithmetic.h"
 #include "../../../Physics/SoldierNetworkArithmetic.h"
@@ -218,10 +218,9 @@ int   SoldierNetworkable::getRef() { return m_refCount; }
 
  
 int   SoldierNetworkable::release()
-/* RECON: different 33:38498 */ {
-    const bool last = (m_refCount == 1);
+{
     int r = m_refCount; --r; m_refCount = r;
-    if (last)
+    if (r == 0)
         delete this;
     return r;
 }
@@ -293,7 +292,7 @@ SoldierNetworkable::UPDATE* SoldierNetworkable::getUpdateAndMarkUsed(unsigned in
  
 bool SoldierNetworkable::getIsUpdateValid(unsigned int slot)
 /* RECON: different 33:68334 */ {
-    return m_updates[slot].used != 0;
+    return m_updates[slot].used;
 }
 
  

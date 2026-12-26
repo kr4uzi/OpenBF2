@@ -1,0 +1,13 @@
+{
+  "edits": [
+    {
+      "new": "bool safeWrite(IStream* stream, const std::string& value)\n{\n    const int length = static_cast<int>(value.length());\n    if (!safeWrite(stream, length))\n        return false;\n    return stream->write(value.data(), length) == static_cast<unsigned int>(length);\n}\n",
+      "old": "bool safeWrite(IStream* stream, const std::string& value)\n{\n    const int length = static_cast<int>(value.length());\n    return safeWrite(stream, length) && stream->write(value.data(), length) == static_cast<unsigned int>(length);\n}\n"
+    },
+    {
+      "new": "    if (!safeWrite(stream, length))\n        return false;\n    return stream->write(value.data(), static_cast<unsigned int>(length) * sizeof(wchar_t)) ==\n        static_cast<unsigned int>(length) * sizeof(wchar_t);\n",
+      "old": "    const unsigned int bytes = static_cast<unsigned int>(length) * static_cast<unsigned int>(sizeof(wchar_t));\n    return safeWrite(stream, length) &&\n        stream->write(value.data(), bytes) == bytes;\n"
+    }
+  ],
+  "version": 1
+}

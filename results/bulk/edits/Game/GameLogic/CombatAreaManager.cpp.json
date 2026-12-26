@@ -47,6 +47,10 @@
     {
       "new": "        if (compareIgnoreCase(name, std::string(m_areas[i]->m_name)) == 0)\n        {\n            m_activeArea = m_areas[i];\n            return m_activeArea;\n        }\n    }\n\n    m_activeArea = 0;                                   \n}\n",
       "old": "        if (compareIgnoreCase(name, m_areas[i]->m_name) == 0)\n        {\n            m_activeArea = m_areas[i];\n            return m_activeArea;\n        }\n    }\n\n    m_activeArea = 0;                                   \n    return 0;\n}\n"
+    },
+    {
+      "new": "#include <iostream>\n#include \"CombatAreaManager.h\"\n",
+      "old": " \n#include \"CombatAreaManager.h\"\n"
     }
   ],
   "version": 1

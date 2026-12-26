@@ -187,6 +187,46 @@
     {
       "new": "    const float x = direction.x;\n    const float z = direction.z;\n    Vec3 horizontal(x, 0.0f, z);\n    normalizeHitVector(horizontal);\n",
       "old": "    Vec3 horizontal( direction.x, 0.0f, direction.z );\n    normalizeHitVector(horizontal);\n"
+    },
+    {
+      "new": "static float s_tearGasRefreshThreshold = 0.1f;\n\nstatic inline void copyPosition(Vec3& to, const Vec3& from)\n{\n    const float x = from.x;\n    const float y = from.y;\n    const float z = from.z;\n    to.x = x;\n    to.y = y;\n    to.z = z;\n}\n\nvoid Player::setBlurryVision(float fadeTime, float holdTime, float damage)\n{\n",
+      "old": "void Player::setBlurryVision(float fadeTime, float holdTime, float damage)\n{\n"
+    },
+    {
+      "new": "    if (m_field2F4 <= s_tearGasRefreshThreshold && fadeTime > 0.0f)\n",
+      "old": "    if (m_field2F4 <= 0.1f && fadeTime > 0.0f)\n"
+    },
+    {
+      "new": "            copyPosition(m_tearGasPosition, vehicle->getAbsolutePosition());\n",
+      "old": "            m_tearGasPosition = vehicle->getAbsolutePosition();\n"
+    },
+    {
+      "new": "    double elapsed = g_system->getExactTime() - m_lastTalkTime;\n    return !(m_stopTalkingThreshold < elapsed);\n",
+      "old": "    return (g_system->getExactTime() - m_lastTalkTime) <= m_stopTalkingThreshold;\n"
+    },
+    {
+      "new": "#include <iostream>\n#include \"Player.h\"\n",
+      "old": "\n#include \"Player.h\"\n"
+    },
+    {
+      "new": "    {\n        g_bfSound->playSound(\"S_TearGas\");\n",
+      "old": "    {\n        g_bfSound->playSound(std::string(\"S_TearGas\"));\n"
+    },
+    {
+      "new": "static inline void normalizeHitVector(Vec3& v, float epsilon = FLT_EPSILON)\n{\n",
+      "old": "static inline void normalizeHitVector(Vec3& v)\n{\n"
+    },
+    {
+      "new": "    if (std::fabs(lengthSquared - 1.0f) < epsilon)\n        return;\n\n    if (std::fabs(lengthSquared) < epsilon)\n",
+      "old": "    if (std::fabs(lengthSquared - 1.0f) < FLT_EPSILON)\n        return;\n\n    if (std::fabs(lengthSquared) < FLT_EPSILON)\n"
+    },
+    {
+      "new": "    Vec3 horizontal(direction.x, 0.0f, direction.z);\n    normalizeHitVector(horizontal);\n",
+      "old": "    const float x = direction.x;\n    const float z = direction.z;\n    Vec3 horizontal(x, 0.0f, z);\n    normalizeHitVector(horizontal);\n"
+    },
+    {
+      "new": "static inline world::IObject* getWeakObject(const void* weak)\n{\n    const WeakPtr<world::IObject>::Ctrl* const control =\n        static_cast<const WeakPtr<world::IObject>::Ctrl*>(weak);\n    return control ? control->target : 0;\n}\n\nvoid Player::pickup(std::string templateName)\n{\n    if (!game->queryInterface(IID_IGameServer))\n        return;\n    if (getWeakObject(m_vehicleWeak)\n        && getWeakObject(m_vehicleWeak)->getTemplate()->getClassID() == world::CID_SoldierTemplate)\n    {\n        static_cast<world::Soldier*>(getWeakObject(m_vehicleWeak))->addItem(templateName, -1);\n    }\n}\n",
+      "old": "void Player::pickup(std::string templateName)\n{\n    if (!game->queryInterface(IID_IGameServer))\n        return;\n    const WeakPtr<world::IObject>::Ctrl* vehicle =\n        static_cast<const WeakPtr<world::IObject>::Ctrl*>(m_vehicleWeak);\n    if (!vehicle || !vehicle->target)\n        return;\n    if (vehicle->target->getTemplate()->getClassID() != world::CID_SoldierTemplate)\n        return;\n    vehicle = static_cast<const WeakPtr<world::IObject>::Ctrl*>(m_vehicleWeak);\n    static_cast<world::Soldier*>(vehicle->target)->addItem(templateName, -1);\n}\n"
     }
   ],
   "version": 1

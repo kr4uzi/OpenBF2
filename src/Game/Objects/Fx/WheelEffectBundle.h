@@ -1,4 +1,4 @@
-#line 1 "Game/Objects/Fx/WheelEffectBundle.h"
+/* RECON: partial */ #line 1 "Game/Objects/Fx/WheelEffectBundle.h"
  
  
  
@@ -11,6 +11,18 @@
 namespace dice { namespace hfe { namespace world {
 class WheelEffectBundleTemplate;
 class EffectBundle;
+
+struct WheelMatrixRow
+{
+    WheelMatrixRow() : x(0), y(0), z(0), w(0) /* RECON: unverified */ {}
+    float x, y, z, w;
+};
+
+struct WheelMatrix
+{
+    WheelMatrix() /* RECON: unverified */ { row[0].x = row[1].y = row[2].z = row[3].w = 1.0f; }
+    WheelMatrixRow row[4];
+};
 
 class WheelEffectBundle : public SimpleObject
 {
@@ -44,7 +56,7 @@ protected:
     int m_material;                        
     unsigned int m_unknown;                
     Vec3 m_contactOffset;                  
-    Mat4 m_matrix;                         
+    WheelMatrix m_matrix;                  
     const Mat4* m_rotationMatrix;          
     EffectBundle* m_currentEffect;         
     bool m_playing;                        

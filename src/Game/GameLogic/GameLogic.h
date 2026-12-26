@@ -31,7 +31,7 @@ class GameLogic : public IGameLogic, public IEventListener
 {
 public:
      
-    virtual void addRef() /* RECON: different 33:30800 */ { ++m_baseRefCount; }
+    virtual void addRef() { ++*reinterpret_cast<volatile int*>(reinterpret_cast<char*>(this) + 0x8); }
     virtual int getRef() /* RECON: different 33:28771 */ { return m_baseRefCount; }
     virtual int release()
     /* RECON: different 33:19577 */ {

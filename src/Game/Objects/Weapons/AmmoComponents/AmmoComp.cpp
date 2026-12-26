@@ -1,6 +1,6 @@
 /* RECON: partial 33:2286 */ #line 1 "Game/Objects/Weapons/AmmoComponents/AmmoComp.cpp"
  
-
+#include <iostream>
 #include "AmmoComp.h"
 #include "../../TickConversion.h"
 #include "../../../../Platform/X87Compat.h"
@@ -91,7 +91,7 @@ AmmoComp::AmmoComp(AmmoCompTemplate* objectTemplate)
 }
 AmmoComp::~AmmoComp() /* RECON: different 33:29059 33:36587 33:60062 */ {}
 void AmmoComp::initComponent(WeaponInitEvent&)
-/* RECON: different 33:44424 */ {
+{
     if (m_template->getMagLinkWeapon().empty())
         return;
 
@@ -101,8 +101,8 @@ void AmmoComp::initComponent(WeaponInitEvent&)
 
     for (IObject* child = soldier->getChild(); child; child = child->getSibling())
     {
-        if (compareIgnoreCase(child->getTemplate()->getName(),
-                              m_template->getMagLinkWeapon()) == 0)
+        if (compareIgnoreCase(child->getTemplate()->getName().c_str(),
+                              m_template->getMagLinkWeapon().c_str()) == 0)
         {
             m_linkedWeapon = static_cast<IWeaponObject*>(
                 child->queryInterface(IID_IWeaponObject));
@@ -354,50 +354,42 @@ void AmmoComp::reset() {}
  
  
 void AmmoComp::doReload(unsigned int startTick)
-/* RECON: different 33:42119 */ {
-    const int reloadTicks = m_template->getReloadTimeTimes30();
-#if DEDICATED && !defined(_MSC_VER)
-     
-     
-    const int swapOffset = ((int)(((long long)((((static_cast<unsigned int>(reloadTicks)))*((m_template->getChangeMagAt())))))));
-#else
-    const int swapOffset =
-        static_cast<int>(static_cast<float>(reloadTicks) * m_template->getChangeMagAt());
-#endif
-
-    if (m_template->getReloadAmount())
-    {
-        int doneOffset;
-        if (m_reloadStepsLeft == m_reloadStepsTotal)
-        {
-            m_reloadState = kReloadFirstShell;
-            m_magSwapped = false;
-            m_changeMagAtTick =
-                startTick + m_template->getExtraReloadTimeFirstTimes30() + swapOffset;
-            startTick += reloadTicks;
-            doneOffset = m_template->getExtraReloadTimeFirstTimes30();
-        }
-        else if (m_reloadStepsLeft)
-        {
-            m_reloadState = kReloadShell;
-            m_magSwapped = false;
-            m_changeMagAtTick = swapOffset + startTick;
-            doneOffset = reloadTicks;
-        }
-        else
-        {
-            m_reloadState = kReloadLastShell;
-            m_magSwapped = true;                  
-            doneOffset = m_template->getExtraReloadTimeLastTimes30();
-        }
-        m_reloadDoneAtTick = doneOffset + startTick;
-    }
-    else
+{
+    if (!m_template->getReloadAmount())
     {
         m_reloadState = kReloadMagazine;
         m_magSwapped = false;
-        m_changeMagAtTick = swapOffset + startTick;
-        m_reloadDoneAtTick = reloadTicks + startTick;
+        m_changeMagAtTick = startTick + static_cast<unsigned int>(
+            static_cast<unsigned int>(m_template->getReloadTimeTimes30()) *
+            m_template->getChangeMagAt());
+        m_reloadDoneAtTick = startTick + m_template->getReloadTimeTimes30();
+    }
+    else if (m_reloadStepsLeft == m_reloadStepsTotal)
+    {
+        m_reloadState = kReloadFirstShell;
+        m_magSwapped = false;
+        m_changeMagAtTick =
+            startTick + m_template->getExtraReloadTimeFirstTimes30() +
+            static_cast<unsigned int>(
+                static_cast<unsigned int>(m_template->getReloadTimeTimes30()) *
+                m_template->getChangeMagAt());
+        m_reloadDoneAtTick = startTick + m_template->getReloadTimeTimes30() +
+                             m_template->getExtraReloadTimeFirstTimes30();
+    }
+    else if (!m_reloadStepsLeft)
+    {
+        m_reloadState = kReloadLastShell;
+        m_magSwapped = true;
+        m_reloadDoneAtTick = startTick + m_template->getExtraReloadTimeLastTimes30();
+    }
+    else
+    {
+        m_reloadState = kReloadShell;
+        m_magSwapped = false;
+        m_changeMagAtTick = startTick + static_cast<unsigned int>(
+            static_cast<unsigned int>(m_template->getReloadTimeTimes30()) *
+            m_template->getChangeMagAt());
+        m_reloadDoneAtTick = startTick + m_template->getReloadTimeTimes30();
     }
 
     --m_reloadStepsLeft;
@@ -617,10 +609,9 @@ bool AmmoComp::getSignalReloadComplete()
 float AmmoComp::refillPercent(float percent, bool testOnly)
 /* RECON: different 33:15289 */ {
     float carry = m_refillCarry;
-    float result = percent;
 
     if (!needsRefill())
-        return result;
+        return percent;
 
     if (m_lastRefillTick + kRefillCarryTicks <
         static_cast<unsigned int>(WorldPref::getTickCount()))
@@ -650,22 +641,22 @@ float AmmoComp::refillPercent(float percent, bool testOnly)
 #endif
         total -= static_cast<float>(whole);
         if (whole)
-            result = static_cast<float>(refillInternal(static_cast<unsigned int>(whole), testOnly));
+            percent = static_cast<float>(refillInternal(static_cast<unsigned int>(whole), testOnly));
     }
 
 #if DEDICATED && !defined(_MSC_VER)
      
-    if (total > m_refillCarry || (((static_cast<unsigned int>(whole)))>((result))))
+    if (total > m_refillCarry || (((static_cast<unsigned int>(whole)))>((percent))))
 #else
-    if (total > m_refillCarry || static_cast<float>(whole) > result)
+    if (total > m_refillCarry || static_cast<float>(whole) > percent)
 #endif
-        result = 0.0f;
+        percent = 0.0f;
 
     if (testOnly)
     {
         if (amount > 0.0f)
             return 0.0f;
-        return result;
+        return percent;
     }
 
      
@@ -684,7 +675,7 @@ float AmmoComp::refillPercent(float percent, bool testOnly)
     if (amount > 0.0f)
         m_lastRefillTick = static_cast<unsigned int>(WorldPref::getTickCount());
 
-    return result;
+    return percent;
 }
 
  

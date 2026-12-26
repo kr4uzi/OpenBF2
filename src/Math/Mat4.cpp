@@ -245,10 +245,23 @@ Mat4& Mat4::rotScale(const Vec3& factors)
  
  
 Mat4& Mat4::setTranspose(const Mat4& source)
-/* RECON: different 33:57990 */ {
-    for (int row = 0; row < 4; ++row)
-        for (int column = 0; column < 4; ++column)
-            m[row * 4 + column] = source.m[column * 4 + row];
+{
+    m[0] = source.m[0];
+    m[1] = source.m[4];
+    m[2] = source.m[8];
+    m[3] = source.m[12];
+    m[4] = source.m[1];
+    m[5] = source.m[5];
+    m[6] = source.m[9];
+    m[7] = source.m[13];
+    m[8] = source.m[2];
+    m[9] = source.m[6];
+    m[10] = source.m[10];
+    m[11] = source.m[14];
+    m[12] = source.m[3];
+    m[13] = source.m[7];
+    m[14] = source.m[11];
+    m[15] = source.m[15];
     return *this;
 }
 

@@ -1,6 +1,6 @@
 /* RECON: partial 33:1844 */ #line 1 "Game/Objects/Base/SimpleObjectTemplate.cpp"
  
-
+#include <iostream>
 #include "../../../Core/Ids.h"
 #include "../TemplateArithmetic.h"
 #include "../../../Core/Debug.h"
@@ -719,10 +719,13 @@ void SimpleObjectTemplate::setRelativePositionOffset(const Vec3& offset)
 
 Vec3 SimpleObjectTemplate::getRelativePositionOffset()
 /* RECON: different 33:35786 */ {
+    const float y = m_relativePositionOffset.y;
+    const float x = m_relativePositionOffset.x;
+    const float z = m_relativePositionOffset.z;
     Vec3 result;
-    result.y = m_relativePositionOffset.y;
-    result.x = m_relativePositionOffset.x;
-    result.z = m_relativePositionOffset.z;
+    result.y = y;
+    result.x = x;
+    result.z = z;
     return result;
 }
 
@@ -895,9 +898,14 @@ Vec3 SimpleObjectTemplate::getAnchorPos() const
 #endif
 
 void SimpleObjectTemplate::setHasMobilePhysics(bool mobile)
-/* RECON: different 33:62274 */ {
-    m_physicsFlags = static_cast<unsigned char>(
-        (m_physicsFlags & 0xFD) | ((mobile ? 1 : 0) << 1));
+{
+    unsigned char flags = m_physicsFlags;
+    const unsigned int raw = static_cast<unsigned int>(mobile);
+    unsigned char bit = static_cast<unsigned char>(raw & 1u);
+    bit = static_cast<unsigned char>(bit << 1);
+    flags = static_cast<unsigned char>(flags & 0xFDu);
+    flags = static_cast<unsigned char>(flags | bit);
+    m_physicsFlags = flags;
 }
 
  
@@ -959,7 +967,8 @@ void SimpleObjectTemplate::setDestroyableWindowsTemplate(const std::string&)
  
 std::string SimpleObjectTemplate::getDestroyableWindowsTemplate() const
 /* RECON: different 33:29740 */ {
-    return std::string("");
+    std::allocator<char> alloc;
+    return std::string("", alloc);
 }
 
 void* SimpleObjectTemplate::createSoundFromTemplate(const std::string& name, IObject* owner) const

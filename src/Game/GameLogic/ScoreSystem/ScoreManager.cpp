@@ -1,5 +1,5 @@
 /* RECON: partial 33:883 */ #line 1 "Game/GameLogic/ScoreSystem/ScoreManager.cpp"
- 
+#include <iostream>
 #include "ScoreManager.h"
 #include "../../../Core/Debug.h"    
 #include "../../../IO/BitStream.h"

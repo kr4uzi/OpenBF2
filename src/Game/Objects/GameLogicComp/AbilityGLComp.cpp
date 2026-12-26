@@ -33,8 +33,7 @@ int  AbilityGLComp::getRef()  { return m_refCount; }
 
 int AbilityGLComp::release()
 /* RECON: different 33:15014 */ {
-    const int remaining = m_refCount - 1;
-    m_refCount = remaining;
+    const int remaining = --m_refCount;
     if (remaining == 0 && this)
         delete this;
     return remaining;
@@ -43,9 +42,13 @@ int AbilityGLComp::release()
  
  
 void* AbilityGLComp::queryInterface(unsigned int iid) const
-/* RECON: different 33:24200 */ {
-    return (iid == IID_IBase || iid == IID_IObjectComponent || iid == IID_IAbilityGLComp)
-        ? const_cast<AbilityGLComp*>(this) : 0;
+{
+    AbilityGLComp* self = const_cast<AbilityGLComp*>(this);
+    if (iid == IID_IBase)
+        return self;
+    if (iid == IID_IObjectComponent)
+        return self;
+    return (iid == IID_IAbilityGLComp) ? self : 0;
 }
 
 unsigned int AbilityGLComp::getInterfaceID() const  { return IID_IAbilityGLComp; }

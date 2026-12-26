@@ -47,6 +47,10 @@
     {
       "new": "    if (!trigger)\n        return;\n\n    std::map<std::string, Trigger*, hfe::NoCaseStringCompare>::iterator it = m_triggers.begin();\n    for (it = m_triggers.begin(); it != m_triggers.end(); ++it)\n    {\n        it->second->removeChildByPtr(trigger);      \n    }\n",
       "old": "    if (!trigger)\n        return;\n\n    for (std::map<std::string, Trigger*, hfe::NoCaseStringCompare>::iterator it = m_triggers.begin();\n         it != m_triggers.end(); ++it)\n    {\n        it->second->removeChildByPtr(trigger);      \n    }\n"
+    },
+    {
+      "new": "#include <iostream>\n#include \"TriggerManager.h\"\n",
+      "old": "\n#include \"TriggerManager.h\"\n"
     }
   ],
   "version": 1

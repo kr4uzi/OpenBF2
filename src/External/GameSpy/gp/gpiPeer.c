@@ -772,7 +772,7 @@ GPIPeer * gpiGetConnectedPeer(const GPConnection * connection,
 	{
 		// Check for a match.
 		/////////////////////
-		if(pcurr->profile == profileid)
+		if(pcurr->profile == profileid && pcurr->state == GPI_PEER_CONNECTED)
 		{
 			// Got it.
 			//////////

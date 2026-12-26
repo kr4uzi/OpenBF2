@@ -3,7 +3,7 @@
  
  
  
-
+#include <iostream>
 #include "LPFireComp.h"
 #include "../../TickConversion.h"
 #include "../../../../Platform/X87Compat.h"

@@ -7,6 +7,10 @@
     {
       "new": "#include <iostream>\n#include \"ExplosionEffectFlashBang.h\"\n",
       "old": " \n#include \"ExplosionEffectFlashBang.h\"\n"
+    },
+    {
+      "new": "Vec3 zeroVec(0.0f, 0.0f, 0.0f);\n\nCExplosionEffectFlashBang::CExplosionEffectFlashBang(\n        const Vec3& position, const IProjectileObject*)\n{\n    m_position = position;\n}\n",
+      "old": "CExplosionEffectFlashBang::CExplosionEffectFlashBang(\n        const Vec3& position, const IProjectileObject*) : m_position(0.0f, 0.0f, 0.0f)\n{\n    m_position = position;\n}\n"
     }
   ],
   "version": 1

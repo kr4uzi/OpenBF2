@@ -1,6 +1,6 @@
 /* RECON: partial 33:2013 */ #line 1 "Game/Objects/GameLogicComp/AbilityGLCompTemplate.cpp"
  
-
+#include <iostream>
 #include "../AbilityGLCompTemplate.h"
 
 #include "AbilityGLComp.h"
@@ -40,8 +40,9 @@ void AbilityGLCompTemplate::addRef()  { ++m_refCount; }
 int  AbilityGLCompTemplate::getRef()  { return m_refCount; }
 
 int AbilityGLCompTemplate::release()
-/* RECON: different 33:46779 */ {
-    const int remaining = m_refCount - 1;
+{
+    int remaining = m_refCount;
+    remaining--;
     m_refCount = remaining;
     if (remaining == 0 && this)
         delete this;
@@ -52,11 +53,13 @@ int AbilityGLCompTemplate::release()
  
 void* AbilityGLCompTemplate::queryInterface(unsigned int iid) const
 /* RECON: different 33:27889 */ {
+    void* result = const_cast<AbilityGLCompTemplate*>(this);
     if (iid == IID_IBase || iid == IID_IObjectTemplateComponent || iid == IID_IAbilityGLCompTemplate)
-        return const_cast<AbilityGLCompTemplate*>(this);
+        return result;
+    result = 0;
     if (iid == io::IID_IConsoleSaveable)
-        return static_cast<io::IConsoleSaveable*>(const_cast<AbilityGLCompTemplate*>(this));
-    return 0;
+        result = static_cast<io::IConsoleSaveable*>(const_cast<AbilityGLCompTemplate*>(this));
+    return result;
 }
 
 unsigned int AbilityGLCompTemplate::getClassID() const  { return CID_AbilityGLCompTemplate; }    

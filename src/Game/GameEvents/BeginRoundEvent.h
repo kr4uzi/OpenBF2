@@ -22,7 +22,7 @@ public:
 
      
     BeginRoundEvent() /* RECON: unverified */ {}
-    virtual ~BeginRoundEvent() /* RECON: different 33:30641 33:35882 */ {}
+    virtual ~BeginRoundEvent() {}
 
     virtual int  getType() const;                            
     virtual void executeClient();

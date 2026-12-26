@@ -155,6 +155,14 @@
     {
       "new": "    m_localLinearSpeed.x += impulse.x;\n    m_localLinearSpeed.y += impulse.y;\n    m_localLinearSpeed.z += impulse.z;\n    snapSmall(m_localLinearSpeed);\n\n    Vec3 moment;\n    moment.x = relativePosition.y * impulse.z - relativePosition.z * impulse.y;\n    moment.y = relativePosition.z * impulse.x - relativePosition.x * impulse.z;\n    moment.z = relativePosition.x * impulse.y - relativePosition.y * impulse.x;\n\n    m_localAngularSpeed.x += moment.x;\n    m_localAngularSpeed.y += moment.y;\n    m_localAngularSpeed.z += moment.z;\n    snapSmall(m_localAngularSpeed);\n",
       "old": "    accumulateVec3(m_localLinearSpeed, impulse);\n    snapSmall(m_localLinearSpeed);\n    accumulateVec3(m_localAngularSpeed, momentOf(relativePosition, impulse));\n    snapSmall(m_localAngularSpeed);\n"
+    },
+    {
+      "new": "void PhysicsNode::setDragOffset(const Vec3& v)             { Vec3 tmp = v; m_dragOffset = tmp; }\n",
+      "old": "void PhysicsNode::setDragOffset(const Vec3& v)             { m_dragOffset = v; }\n"
+    },
+    {
+      "new": "#include <iostream>\n#include \"PhysicsNode.h\"\n",
+      "old": "\n#include \"PhysicsNode.h\"\n"
     }
   ],
   "version": 1

@@ -43,6 +43,18 @@
     {
       "new": "            Debug(DEBUGTYPE_6, \"IO/BitStream.inl\", 341)\n                << formatString(\"Call to resetWritePosition without prior call to setPosition\");\n",
       "old": "            std::string msg = formatString(\"Call to resetWritePosition without prior call to setPosition\");\n            Debug(DEBUGTYPE_6, \"IO/BitStream.inl\", 341) << msg;\n"
+    },
+    {
+      "new": "    const int count = m_refCount - 1;\n    m_refCount = count;\n    if (count == 0)\n    {\n        delete this;\n    }\n    return count;\n",
+      "old": "    if (--m_refCount == 0)\n    {\n        delete this;\n        return 0;\n    }\n    return m_refCount;\n"
+    },
+    {
+      "new": "int GameEventManager::release()\n{\n    int count = m_refCount;\n    --count;\n    m_refCount = count;\n",
+      "old": "int GameEventManager::release()\n{\n    const int count = m_refCount - 1;\n    m_refCount = count;\n"
+    },
+    {
+      "new": "#include <iostream>\n#include \"GameEventManager.h\"\n",
+      "old": "\n#include \"GameEventManager.h\"\n"
     }
   ],
   "version": 1

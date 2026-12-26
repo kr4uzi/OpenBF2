@@ -20,7 +20,7 @@ public:
     ChangeSquadNameEvent(int team, int squadId, int playerId, const std::string& name);
     ChangeSquadNameEvent() : m_nameLength(0), m_team(0), m_squadId(0), m_playerId(0)
         /* RECON: unverified */ { m_name[0] = '\0'; }
-    virtual ~ChangeSquadNameEvent() /* RECON: different 33:37389 33:47347 */ {}
+    virtual ~ChangeSquadNameEvent() {}
 
     virtual int getType() const { return GEChangeSquadName; }
     virtual void logInfo(bool, int);

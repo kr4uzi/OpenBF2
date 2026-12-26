@@ -1,6 +1,6 @@
 /* RECON: partial 33:4648 */ #line 1 "IO/Network/ProtocolLayer/SWConnection.cpp"
  
-
+#include <iostream>
 #include "SWConnection.h"
 
 #include "../../BitStream.h"
@@ -22,7 +22,13 @@ namespace hfe {
 namespace io {
 
  
-void SWConnection::outputStats() const /* RECON: different 33:24048 */ {}
+static inline void touchStatsBuffer(const char*) /* RECON: unverified */ {}
+
+void SWConnection::outputStats() const
+/* RECON: different 33:24048 */ {
+    char scratch[0x158];
+    touchStatsBuffer(scratch);
+}
 
 #if !defined(_WIN32)
  
@@ -215,12 +221,13 @@ const ISocket::Address& SWConnection::getPeerAddress() const
 
 void SWConnection::setPeerAddress(const ISocket::Address& address)
 /* RECON: different 33:32139 */ {
+    ISocket::Address* dst = &m_address;
     m_address.length = address.length;                   
     if (m_address.length > 16u)                          
-        m_address.length = 16;
+        dst->length = 16;
 
-    const unsigned int count = m_address.length;
-    for (unsigned int i = 0; i < count; ++i)
+    const int count = dst->length;
+    for (int i = 0; i < count; ++i)
         m_address.sockaddr[i] = address.sockaddr[i];     
 }
 
@@ -359,12 +366,10 @@ int SWConnection::getPacketPtrFromRecvQueue(unsigned char** buff, unsigned int* 
             static_cast<const unsigned char*>(front->pvoid14) + front->currBytePositionBitStream;
 
 #if defined(_WIN32)
-        const unsigned int len = *reinterpret_cast<const unsigned short*>(slot);
+        const unsigned short len = *reinterpret_cast<const unsigned short*>(slot);
 #else
          
-        unsigned short encodedLength;
-        std::memcpy(&encodedLength, slot, sizeof(encodedLength));
-        const unsigned int len = encodedLength;
+        const unsigned short len = *reinterpret_cast<const unsigned short*>(slot);
 #endif
         if (len == 0)
         {

@@ -552,7 +552,8 @@ void VoipServerConnection::FullRoutingUpdate(float dt)
  
  
 int VoipServerConnection::ExtractPacketId(unsigned char* buffer, int& length, unsigned char& packetId)
-/* RECON: different 33:34835 */ {
+{
+    unsigned char scratch[312];
     if (length > 0)
     {
         packetId = buffer[length - 1];

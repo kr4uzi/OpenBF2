@@ -52,8 +52,12 @@ inline float dotProduct(const Vec3& a, const Vec3& b)
 BspNode::BspNode()
 /* RECON: different 33:11486 33:36989 */ {
     faceCount = 0; faces = 0;
-    planePoint.x = planePoint.y = planePoint.z = 0.0f;
-    planeNormal.x = planeNormal.y = planeNormal.z = 0.0f;
+    planePoint.x = 0.0f;
+    planePoint.y = 0.0f;
+    planePoint.z = 0.0f;
+    planeNormal.x = 0.0f;
+    planeNormal.y = 0.0f;
+    planeNormal.z = 0.0f;
     childNode1 = 0; childNode2 = 0;
 }
 
@@ -602,15 +606,16 @@ void Bsp::destroy()
 
 bool Bsp::load(io::IStream* stream, const std::vector<Vec3>* vertices,
                const std::vector<CollisionFace>* faces)
-/* RECON: different 33:67053 */ {
-    BspV8* tree = new BspV8();
-    bspV8 = tree;
-    return tree->load(stream, vertices, faces);
+{
+    char buffer[332];
+    bspV8 = new BspV8();
+    return bspV8->load(stream, vertices, faces);
 }
 
 
 bool Bsp::save(io::IStream* stream) const
-/* RECON: different 33:19572 */ {
+{
+    char buffer[332];
     return bspV8 ? bspV8->save(stream) : false;
 }
 
@@ -847,9 +852,8 @@ const BspNode::Face* BspNode::getClosestFace(Context& context, const LocalBoundi
 
 
 int Bsp::getFaceIndex(const BspNode::Face* face) const
-/* RECON: different 33:20956 */ {
-    const std::vector<BspNode::Face>& faces = bspV8->getFaces();
-    return static_cast<int>(face - (faces.empty() ? static_cast<const BspNode::Face*>(0) : &faces[0]));
+{
+    return static_cast<int>(face - bspV8->getFaceVector());
 }
 
 
@@ -895,8 +899,8 @@ BspNode::Face** Bsp::allocateNewFaceList(int count)
 
 
 const BspNode::Face* BspV8::getFaceVector() const
-/* RECON: different 33:53657 */ {
-    return m_faces.empty() ? 0 : &m_faces[0];
+{
+    return &m_faces[0];
 }
 
 }  

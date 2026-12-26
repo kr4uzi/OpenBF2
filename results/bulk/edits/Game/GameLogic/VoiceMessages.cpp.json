@@ -39,6 +39,30 @@
     {
       "new": "    const Vec3 delta(listener.x - position.x, listener.y - position.y,\n                     listener.z - position.z);\n    const float distanceSq = delta.x * delta.x + delta.y * delta.y + delta.z * delta.z;\n    if (!(farthest > distanceSq))\n",
       "old": "    const float dx = listener.x - position.x;\n    const float dy = listener.y - position.y;\n    const float dz = listener.z - position.z;\n    const float distanceSq = dz * dz + (dy * dy + dx * dx);\n    if (!(farthest > distanceSq))\n"
+    },
+    {
+      "new": "    if (0.0f > voVolume)\n        vo = 0.0f;\n    else\n        vo = (voVolume > 1.0f) ? 1.0f : voVolume;\n",
+      "old": "    if (voVolume < 0.0f)\n        vo = 0.0f;\n    else\n        vo = (voVolume <= 1.0f) ? voVolume : 1.0f;\n"
+    },
+    {
+      "new": "    if (speechId >= 0 && speechId < static_cast<int>(m_speechTexts.size()))\n        return m_speechTexts[speechId];\n    return std::string(\"\");\n",
+      "old": "    if (speechId >= 0 && static_cast<unsigned int>(speechId) < m_speechTexts.size())\n        return m_speechTexts[speechId];\n    return std::string();\n"
+    },
+    {
+      "new": "    const unsigned int index = team - 1;\n    return (index < 2) ? static_cast<int>(index) : -1;\n",
+      "old": "    const unsigned int index = team - 1;\n    if (index < 2)\n        return index;\n    return -1;\n"
+    },
+    {
+      "new": "    const SpeechRange& cell = m_speech[messageVoiceIndex(message, voice)];\n    if (cell.first < 0)\n        return -1;\n    if (cell.count <= 0)\n        return -1;\n    int result = cell.first;\n    if (cell.count > 1)\n        result += bf2crt::rand() % cell.count;\n    return result;\n",
+      "old": "    const SpeechRange& cell = m_speech[messageVoiceIndex(message, voice)];\n    int result = -1;\n    if (cell.first >= 0 && cell.count > 0)\n    {\n        result = cell.first;\n        if (cell.count > 1)\n            result += bf2crt::rand() % cell.count;\n    }\n    return result;\n"
+    },
+    {
+      "new": "#include <iostream>\n#include \"VoiceMessages.h\"\n",
+      "old": "\n#include \"VoiceMessages.h\"\n"
+    },
+    {
+      "new": "namespace dice {\nnamespace hfe {\nnamespace world {\nVec3 zeroVec(0.0f, 0.0f, 0.0f);\n}\n}\n}\n\nnamespace {\n",
+      "old": "namespace {\n"
     }
   ],
   "version": 1

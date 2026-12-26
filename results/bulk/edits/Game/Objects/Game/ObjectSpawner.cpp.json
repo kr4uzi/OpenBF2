@@ -59,6 +59,14 @@
     {
       "new": "    m_spawnedObjectIds.resize(objectTemplate->m_maxNrOfObjectSpawned, 0);\n    m_timeToLive.resize(objectTemplate->m_maxNrOfObjectSpawned, 0.0f);\n    for (unsigned int i = 0; i < objectTemplate->m_maxNrOfObjectSpawned; ++i)\n    {\n        m_spawnedObjectIds[i] = -1;\n        m_timeToLive[i] = objectTemplate->m_timeToLive;\n    }\n    if (m_active == true)\n    {\n",
       "old": "    const unsigned int slots = objectTemplate->m_maxNrOfObjectSpawned;          \n    m_spawnedObjectIds.resize(slots, 0);              \n    m_timeToLive.resize(slots, 0.0f);\n    for (unsigned int i = 0; i < slots; ++i)\n    {\n        m_spawnedObjectIds[i] = -1;\n        m_timeToLive[i] = objectTemplate->m_timeToLive;                         \n    }\n    if (m_active)\n    {\n"
+    },
+    {
+      "new": "bool  ObjectSpawner::getHasUseButton()    { return static_cast<const ObjectSpawnerTemplate*>(getTemplate())->m_useButtonRadius > 0.0f; }\n",
+      "old": "bool  ObjectSpawner::getHasUseButton()    { return m_template->m_useButtonRadius > 0.0f; }\n"
+    },
+    {
+      "new": "#include <iostream>\n#include \"ObjectSpawner.h\"\n",
+      "old": "\n#include \"ObjectSpawner.h\"\n"
     }
   ],
   "version": 1

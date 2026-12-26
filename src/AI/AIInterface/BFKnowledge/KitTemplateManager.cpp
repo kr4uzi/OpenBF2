@@ -1,6 +1,6 @@
 /* RECON: partial 33:4436 */ #line 1 "AI/AIInterface/BFKnowledge/KitTemplateManager.cpp"
  
-
+#include <iostream>
 #include "KitTemplateManager.h"
 
 #include "KitTemplate.h"
@@ -99,7 +99,7 @@ void KitTemplateManager::setActive(std::string name)
 std::string KitTemplateManager::getActive()
 /* RECON: different 33:25715 */ {
     if (m_active == m_byName.end())
-        return std::string();
+        return std::string("");
     return m_active->first;
 }
 

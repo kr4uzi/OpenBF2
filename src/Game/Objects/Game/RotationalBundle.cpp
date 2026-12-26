@@ -30,6 +30,18 @@ namespace {
     int*   const g_useOldRotBundle = dice::hfe::Vars::getInt("rot-use-old", 1);
     float* const g_smoothTime      = dice::hfe::Vars::getFloat("rotationalbundle-sound-smooth-time", 0.15f);
     float* const g_maxSpeedMod     = dice::hfe::Vars::getFloat("rotationalbundle-max-speed-mod", 30.0f);
+
+    inline void setVector(dice::hfe::Vec3& v, float x, float y, float z)
+    /* RECON: unverified */ {
+        v.x = x;
+        v.y = y;
+        v.z = z;
+    }
+
+    inline float clampUnit(float v)
+    /* RECON: unverified */ {
+        return -1.0f > v ? -1.0f : (v > 1.0f ? 1.0f : v);
+    }
 }
 
 namespace dice {
@@ -100,13 +112,19 @@ RotationalBundle::~RotationalBundle()
  
  
 void RotationalBundle::init()
-/* RECON: different 33:34159 */ {
+{
     Bundle::init();
     const RotationalBundleTemplate* t = static_cast<const RotationalBundleTemplate*>(m_template);
     if (t->m_restoreRotationOnExit)                                                             
     {
         Vec3& restore = m_restoreRotation;
-        restore = getCurrentRotation();
+        const Vec3& current = getCurrentRotation();
+        const float x = current.x;
+        const float y = current.y;
+        const float z = current.z;
+        restore.x = x;
+        restore.y = y;
+        restore.z = z;
     }
     const Vec3& c = t->m_continousRotationSpeed;
     if (
@@ -131,11 +149,11 @@ void RotationalBundle::disableCachedObject()
 /* RECON: different 33:45282 */ {
     if (m_rotationSound)
         m_rotationSound->stop();                                                                
-    m_currentRotation = Vec3(0.0f, 0.0f, 0.0f);
-    m_currentRotationalSpeed = Vec3(0.0f, 0.0f, 0.0f);
-    m_rotationInput = Vec3(0.0f, 0.0f, 0.0f);
-    m_excessInput = Vec3(0.0f, 0.0f, 0.0f);
-    m_forwardAxis = Vec3(0.0f, 0.0f, 1.0f);
+    setVector(m_currentRotation, 0.0f, 0.0f, 0.0f);
+    setVector(m_currentRotationalSpeed, 0.0f, 0.0f, 0.0f);
+    setVector(m_rotationInput, 0.0f, 0.0f, 0.0f);
+    setVector(m_excessInput, 0.0f, 0.0f, 0.0f);
+    setVector(m_forwardAxis, 0.0f, 0.0f, 1.0f);
     m_byte188 = true;
     m_byte189 = false;
     m_soundValue = 0.0f;
@@ -200,24 +218,24 @@ void RotationalBundle::applyStabilizedRotation()
     
     const RotationalBundleTemplate* t=static_cast<const RotationalBundleTemplate*>(m_template);
     IObject* const root=getRootParent(this);
+    float stabilization=0.0f;
     IObject* const parent=object_detail::LayoutAccess::parent(this);
-    Vec3 rotation=m_currentRotation;
+    Vec3 rotation(m_currentRotation.x,m_currentRotation.y,m_currentRotation.z);
     if (t->m_automaticYawStabilization) {
-        float stabilization=(0);
         if (root && parent!=root) {
-            const Mat4& parentAbs=parent->getAbsoluteTransformation();
-            const Mat4& rootAbs=root->getAbsoluteTransformation();
-            const float zDot=rotation_arithmetic::storedDot(rootAbs.m+8,parentAbs.m+8);
-            const Mat4& parentAbs2=parent->getAbsoluteTransformation();
-            const Mat4& rootAbs2=root->getAbsoluteTransformation();
-            float xDot=rotation_arithmetic::dot(rootAbs2.m,parentAbs2.m+8);
-            if ((((-1))>(xDot))) xDot=(-1);
-            if (((xDot)>((1)))) xDot=(1);
-             
-            stabilization=(((asinf(((float)(xDot)))))*((57.295776f)));  
-            if ((((0))>((zDot)))) stabilization=(((180))-(stabilization));
+            const float* const parentZ=parent->getAbsoluteTransformation().m+8;
+            const float* const rootZ=root->getAbsoluteTransformation().m+8;
+            float zDot=rootZ[0];
+            zDot*=parentZ[0];
+            zDot+=rootZ[1]*parentZ[1];
+            zDot+=rootZ[2]*parentZ[2];
+            const float* const parentZ2=parent->getAbsoluteTransformation().m+8;
+            const float* const rootX=root->getAbsoluteTransformation().m;
+            const float xDot=clampUnit(rotation_arithmetic::dot(rootX,parentZ2));
+            stabilization=asinf(clampUnit(xDot))*57.295776f;
+            if (0.0f>zDot) stabilization=180.0f-stabilization;
         }
-        rotation.x=((float)((((rotation.x))-(stabilization))));
+        rotation.x-=stabilization;
     }
     applyRotation(rotation);
 #else
@@ -312,8 +330,11 @@ void RotationalBundle::handleMessage(TemplateMessage message, IPlayer* player, b
  
 void RotationalBundle::initNetworkableComp()
 /* RECON: different 33:20969 */ {
-    if (m_template && m_template->getNetworkableInfo().compare("") != 0)
-        setNetworkableComp(this, CID_RotationalBundleNetworkable);
+    if (!m_template)
+        return;
+    if (m_template->getNetworkableInfo().compare("") != 0)
+        return;
+    setNetworkableComp(this, CID_RotationalBundleNetworkable);
 }
 
  
@@ -616,9 +637,27 @@ void RotationalBundle::updateRotationalSound(bool fromSpeed, float level)
 }
 
  
-void RotationalBundle::setCurrentRotation(const Vec3& rotation)        /* RECON: different 33:67672 */ { m_currentRotation = rotation; }
+void RotationalBundle::setCurrentRotation(const Vec3& rotation)
+{
+    Vec3& dst = m_currentRotation;
+    const float x = rotation.x;
+    const float y = rotation.y;
+    const float z = rotation.z;
+    dst.x = x;
+    dst.y = y;
+    dst.z = z;
+}
 const Vec3& RotationalBundle::getCurrentRotation() const               { return m_currentRotation; }
-void RotationalBundle::setCurrentRotationalSpeed(const Vec3& speed)    /* RECON: different 33:52381 */ { m_currentRotationalSpeed = speed; }
+void RotationalBundle::setCurrentRotationalSpeed(const Vec3& speed)
+{
+    Vec3& dst = m_currentRotationalSpeed;
+    const float x = speed.x;
+    const float y = speed.y;
+    const float z = speed.z;
+    dst.x = x;
+    dst.y = y;
+    dst.z = z;
+}
 const Vec3& RotationalBundle::getCurrentRotationalSpeed() const        { return m_currentRotationalSpeed; }
 const Mat4& RotationalBundle::getTransform()                           { return getAbsoluteTransformation(); }    
 const Vec3* RotationalBundle::getVelocity()                      { return 0; }

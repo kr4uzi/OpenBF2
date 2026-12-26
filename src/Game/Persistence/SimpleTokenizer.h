@@ -18,16 +18,7 @@ public:
     }
     SimpleTokenizer(const std::string& text, const std::string& delimiters);
     ~SimpleTokenizer();
-    void init(const std::string& text, const std::string& delimiters)
-    /* RECON: unverified */ {
-        m_position = 0;
-        m_text = text;
-        for (unsigned int i = 0; i < delimiters.size(); ++i)
-        {
-            const unsigned char c = static_cast<unsigned char>(delimiters[i]);
-            m_delimiters[c >> 5] |= uint32_t(1) << (c & 31);
-        }
-    }
+    void init(const std::string& text, const std::string& delimiters);
     bool next(std::string& token);
      
     std::string mid(const std::string& text, unsigned long start, unsigned long count) const

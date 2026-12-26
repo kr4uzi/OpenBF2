@@ -7,6 +7,22 @@
     {
       "new": "    if (cid == CID_ResponsePhysics || cid == CID_StaticResponsePhysics)\n        return soldierPoseChangeCheckVsMesh(a, b, f, other, g);\n    return true;\n",
       "old": "    if (cid == CID_ResponsePhysics)\n        return soldierPoseChangeCheckVsMesh(a, b, f, other, g);\n    if (cid == CID_StaticResponsePhysics)\n        return soldierPoseChangeCheckVsMesh(a, b, f, other, g);\n    return true;\n"
+    },
+    {
+      "new": "    Vec3& normal = m_feetContactNormal;\n    normal.x = 0.0f;\n    normal.z = 0.0f;\n    normal.y = *g_feetContactNormal;\n",
+      "old": "    m_feetContactNormal.x = 0.0f;\n    m_feetContactNormal.y = *g_feetContactNormal;\n    m_feetContactNormal.z = 0.0f;\n"
+    },
+    {
+      "new": "    const float px = m_intersectingTerrainPoint.x;\n    const float py = m_intersectingTerrainPoint.y;\n    const float pz = m_intersectingTerrainPoint.z;\n    out.y = py;\n    out.z = pz;\n    out.x = px;\n    return m_isIntersectingTerrain;\n",
+      "old": "    out = m_intersectingTerrainPoint;\n    return m_isIntersectingTerrain;\n"
+    },
+    {
+      "new": "void SoldierResponsePhysics::setSurfacePositionalSpeed(const Vec3& v)\n{\n    const float x = v.x;\n    const float y = v.y;\n    const float z = v.z;\n    m_surfacePositionalSpeed.x = x;\n    m_surfacePositionalSpeed.y = y;\n    m_surfacePositionalSpeed.z = z;\n}\n",
+      "old": "void SoldierResponsePhysics::setSurfacePositionalSpeed(const Vec3& v){ m_surfacePositionalSpeed = v; }\n"
+    },
+    {
+      "new": "    Vec3 scaled(speed.x * *g_overrunImpactMod,\n                speed.y * *g_overrunImpactMod,\n                speed.z * *g_overrunImpactMod);\n",
+      "old": "    Vec3 scaled;\n    scaled.x = speed.x * *g_overrunImpactMod;\n    scaled.y = speed.y * *g_overrunImpactMod;\n    scaled.z = speed.z * *g_overrunImpactMod;\n"
     }
   ],
   "version": 1

@@ -126,6 +126,12 @@ void enableObject(world::IObject* object, bool  )
     if (object->getFlags() & 0x20u)
         std::abort();
     void* const pco = object->queryInterface(world::IID_IPlayerControlObject);
+    if (pco == 0 && object->getParent() == 0)
+    {
+        char scratch[0x150];
+        void* sink = scratch;
+        (void)sink;
+    }
     if (!object->getParent() || pco)
     {
         object->updateFlags(0, 1);

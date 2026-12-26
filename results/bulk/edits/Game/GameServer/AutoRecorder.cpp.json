@@ -23,6 +23,10 @@
     {
       "new": "            failed = true;\n        }\n    }\n    }\n\n    if (completed && !failed)\n",
       "old": "            failed = true;\n        }\n    }\n\n    m_mutex.unlock();\n\n    if (completed && !failed)\n"
+    },
+    {
+      "new": "#include <iostream>\n#include \"AutoRecorder.h\"\n",
+      "old": "\n#include \"AutoRecorder.h\"\n"
     }
   ],
   "version": 1

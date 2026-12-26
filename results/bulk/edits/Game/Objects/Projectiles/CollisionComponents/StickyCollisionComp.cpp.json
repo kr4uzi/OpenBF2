@@ -19,6 +19,10 @@
     {
       "new": "    if (!static_cast<GenericProjectile*>(m_initObject)->getLocalPredict())\n    {\n        IObject* const parent = m_initObject->getParent();\n        if (parent)\n            parent->removeChild(m_initObject);\n    }\n\n    m_initObject->setAbsoluteTransformation(transform);\n    m_initObject->updateFlags(0, 0x100);\n\n    IPhysicsNode* const node = physicsNode(m_initObject);\n",
       "old": "    IObject* const projectile = m_initObject;\n\n    if (!static_cast<GenericProjectile*>(projectile)->getLocalPredict())\n    {\n        IObject* const parent = projectile->getParent();\n        if (parent)\n            parent->removeChild(projectile);\n    }\n\n    projectile->setAbsoluteTransformation(transform);\n    projectile->updateFlags(0, 0x100);\n\n    IPhysicsNode* const node = physicsNode(projectile);\n"
+    },
+    {
+      "new": "#include <iostream>\n#include \"StickyCollisionComp.h\"\n",
+      "old": "\n#include \"StickyCollisionComp.h\"\n"
     }
   ],
   "version": 1

@@ -147,8 +147,10 @@ void normalise(Vec3& v)
 }  
 
  
+Vec3 zeroVec(0.0f, 0.0f, 0.0f);
+
 CExplosionEffectFlashBang::CExplosionEffectFlashBang(
-        const Vec3& position, const IProjectileObject*) : m_position(0.0f, 0.0f, 0.0f)
+        const Vec3& position, const IProjectileObject*)
 /* RECON: different 33:40250 33:47552 */ {
     m_position = position;
 }

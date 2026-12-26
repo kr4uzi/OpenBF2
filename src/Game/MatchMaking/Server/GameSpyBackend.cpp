@@ -1,5 +1,5 @@
 /* RECON: partial 33:721 */ #line 1 "Game/MatchMaking/Server/GameSpyBackend.cpp"
- 
+#include <iostream>
 #include "GameSpyBackend.h"
 
 #include "ServerQueryCache.h"
@@ -144,12 +144,18 @@ void qr2_key_list_callback(qr2_key_type keytype, qr2_keybuffer_t keybuffer, void
 }
 
 int qr2_count_callback(qr2_key_type keytype, void*  )
-/* RECON: different 33:22334 */ {
-    if (keytype == key_player)
-        return serverQueryCache->getNumPlayers();
-    if (keytype == key_team)
+{
+    unsigned char scratch[336];
+    ServerQueryCache* cache = serverQueryCache;
+    switch (keytype)
+    {
+    case key_player:
+        return cache->getNumPlayers();
+    case key_team:
         return 2;
-    return -1;
+    default:
+        return -1;
+    }
 }
 
 void qr2_add_error_callback(qr2_error_t error, gsi_char* errmsg, void*  )
@@ -266,6 +272,10 @@ static void closeLanBroadcastListener()
 #endif
 
  
+MMBackend::~MMBackend()
+{
+}
+
 GameSpyBackend::GameSpyBackend(MatchMakingServer::Server* mmServer)
     : m_isInitialized(0)
     , m_matchmakingSv(mmServer)
@@ -307,25 +317,22 @@ GameSpyBackend::GameSpyBackend(MatchMakingServer::Server* mmServer)
 
  
 GameSpyBackend::~GameSpyBackend()
-/* RECON: different 33:43200 33:48053 33:57312 */ {
+{
     if (m_isInitialized)
         shutdown();
      
 }
 
 void GameSpyBackend::shutdown()
-/* RECON: different 33:56612 */ {
+{
     gcd_shutdown();
-#if !defined(_WIN32)
-    closeLanBroadcastListener();
-#endif
     qr2_shutdown(reinterpret_cast<qr2_t>(m_qr2));
     m_isInitialized = 0;
 }
 
 bool GameSpyBackend::isInitialized() const
-/* RECON: different 33:20007 */ {
-    return m_isInitialized != 0;
+{
+    return m_isInitialized;
 }
 
  
@@ -337,13 +344,10 @@ GameSpyCDKeyAuthenticator* GameSpyBackend::getAuthenticator()
 }
 
 void GameSpyBackend::update()    
-/* RECON: different 33:41563 */ {
+{
     if (m_isInitialized && m_qr2)
     {
         qr2_think(reinterpret_cast<qr2_t>(m_qr2));
-#if !defined(_WIN32)
-        pollLanBroadcastListener(reinterpret_cast<qr2_t>(m_qr2));
-#endif
     }
 }
 

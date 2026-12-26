@@ -71,22 +71,25 @@ void ResurrectCollisionComp::addRef() { ++m_refCount; }
 int ResurrectCollisionComp::getRef() { return m_refCount; }
 
 int ResurrectCollisionComp::release()
-/* RECON: different 33:34013 */ {
-    const int remaining = m_refCount - 1;
-    const bool last = m_refCount == 1;
+{
+    int remaining = m_refCount;
+    --remaining;
     m_refCount = remaining;
-    if (last && this)
+    if (remaining == 0 && this)
         delete this;
     return remaining;
 }
 void* ResurrectCollisionComp::queryInterface(unsigned int iid) const
 /* RECON: different 33:63447 */ {
-    ResurrectCollisionComp* const self = const_cast<ResurrectCollisionComp*>(this);
+    void* result = static_cast<IObjectComponent*>(const_cast<ResurrectCollisionComp*>(this));
     if (iid == IID_IBase || iid == IID_IObjectComponent)
-        return static_cast<IObjectComponent*>(self);
-    if (iid == IID_IProjectileComp || iid == IID_IProjectileCollisionComp)
-        return static_cast<IProjectileCollisionComp*>(self);
-    return 0;
+        return result;
+    if (iid == IID_IProjectileComp)
+        return static_cast<IProjectileCollisionComp*>(const_cast<ResurrectCollisionComp*>(this));
+    result = (iid == IID_IProjectileCollisionComp)
+        ? static_cast<IProjectileCollisionComp*>(const_cast<ResurrectCollisionComp*>(this))
+        : 0;
+    return result;
 }
 unsigned int ResurrectCollisionComp::getInterfaceID() const
 {
@@ -190,14 +193,14 @@ int ResurrectCollisionCompTemplate::release()
 
 void* ResurrectCollisionCompTemplate::queryInterface(unsigned int iid) const
 /* RECON: different 33:45097 */ {
-    ResurrectCollisionCompTemplate* const self =
-        const_cast<ResurrectCollisionCompTemplate*>(this);
+    void* result = const_cast<ResurrectCollisionCompTemplate*>(this);
     if (iid == IID_IBase || iid == IID_IObjectTemplateComponent ||
         iid == IID_IProjectileCompTemplate)
-        return self;
-    if (iid == io::IID_IConsoleSaveable)
-        return static_cast<io::IConsoleSaveable*>(self);
-    return 0;
+        return result;
+    result = (iid == io::IID_IConsoleSaveable)
+        ? static_cast<io::IConsoleSaveable*>(const_cast<ResurrectCollisionCompTemplate*>(this))
+        : 0;
+    return result;
 }
 
 unsigned int ResurrectCollisionCompTemplate::getInterfaceID()

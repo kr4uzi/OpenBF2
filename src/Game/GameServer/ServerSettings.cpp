@@ -1,6 +1,6 @@
 /* RECON: partial 33:711 */ #line 1 "Game/GameServer/ServerSettings.cpp"
  
-
+#include <iostream>
 #include "ServerSettings.h"
 #include "ServerInfo.h"                      
 
@@ -288,9 +288,15 @@ std::string ServerSettings::setMaxPlayers(int value)
  
  
 int ServerSettings::getMaxPlayers() const
-/* RECON: different 33:58903 */ {
+{
     if (m_ranked)                        
-        return std::max(16, m_maxPlayers);
+    {
+        const int current = m_maxPlayers;
+        int result = 16;
+        if (result < current)
+            result = current;
+        return result;
+    }
     return m_maxPlayers;                 
 }
 
@@ -373,8 +379,11 @@ float ServerSettings::getTeamRatioPercent() const
 
  
 void ServerSettings::setEndDelay(int value)
-/* RECON: different 33:42412 */ {
-    m_endDelay = (value > 10) ? value : 10;
+{
+    int clamped = 10;
+    if (clamped < value)
+        clamped = value;
+    m_endDelay = clamped;
 }
 
  
@@ -454,6 +463,7 @@ bool ServerSettings::getSvPunkBuster() const
  
 const std::string& ServerSettings::getPassword() const
 /* RECON: different 33:22375 */ {
+    const std::string* result = &m_password;
     if (m_ranked)                                        
         return getEmptyString();
     return m_password;                                   
@@ -481,10 +491,11 @@ void ServerSettings::setHitIndicator(bool value)
  
  
 void ServerSettings::setTKPunishByDefault(bool value)
-/* RECON: different 33:56819 */ {
+{
     m_tkPunishDefault = value;                           
-    serverInfo->m_block.tkPunishDefault = value;
-    serverInfo->internalSetDirty();
+    ServerInfo* info = serverInfo;
+    info->m_block.tkPunishDefault = value;
+    info->internalSetDirty();
 }
 
  
@@ -518,17 +529,19 @@ void ServerSettings::setRadioSpamInterval(int value)
 }
 
 void ServerSettings::setRadioMaxSpamFlagCount(int value)
-/* RECON: different 33:60463 */ {
+{
     m_radioMaxSpamFlagCount = value;                     
-    serverInfo->m_block.radioMaxSpamFlagCount = value;
-    serverInfo->internalSetDirty();
+    ServerInfo* info = serverInfo;
+    info->m_block.radioMaxSpamFlagCount = value;
+    info->internalSetDirty();
 }
 
 void ServerSettings::setRadioBlockedDurationTime(int value)
-/* RECON: different 33:64435 */ {
+{
     m_radioBlockedDuration = value;                      
-    serverInfo->m_block.radioBlockedDuration = value;
-    serverInfo->internalSetDirty();
+    ServerInfo* info = serverInfo;
+    info->m_block.radioBlockedDuration = value;
+    info->internalSetDirty();
 }
 
  

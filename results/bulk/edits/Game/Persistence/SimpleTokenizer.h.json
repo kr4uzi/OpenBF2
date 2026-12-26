@@ -7,6 +7,10 @@
     {
       "new": "    bool next(std::string& token);\n",
       "old": "    bool next(std::string& token)\n    {\n        token.clear();\n        while (m_position < m_text.size() && isDelimiter(m_text[m_position]))\n            ++m_position;\n        const unsigned int start = m_position;\n        if (start >= m_text.size())\n            return false;\n        while (m_position < m_text.size() && !isDelimiter(m_text[m_position]))\n            ++m_position;\n        token = mid(m_text, start, m_position - start);\n        return true;\n    }\n"
+    },
+    {
+      "new": "    void init(const std::string& text, const std::string& delimiters);\n",
+      "old": "    void init(const std::string& text, const std::string& delimiters)\n    {\n        m_position = 0;\n        m_text = text;\n        for (unsigned int i = 0; i < delimiters.size(); ++i)\n        {\n            const unsigned char c = static_cast<unsigned char>(delimiters[i]);\n            m_delimiters[c >> 5] |= uint32_t(1) << (c & 31);\n        }\n    }\n"
     }
   ],
   "version": 1

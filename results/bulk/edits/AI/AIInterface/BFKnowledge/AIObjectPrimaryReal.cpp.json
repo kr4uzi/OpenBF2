@@ -31,6 +31,30 @@
     {
       "new": "            const bool unit = m_plugIns[AIOFUnit] != 0;\n            modifiers->destroyRemoveInfo(side, unit, m_handles[side]);\n",
       "old": "            modifiers->destroyRemoveInfo(side, m_plugIns[AIOFUnit] != 0, m_handles[side]);\n"
+    },
+    {
+      "new": "IAIObject* AIObjectPrimaryReal::getFirstSecondaryObject(int& iterator)\n{\n    if (m_secondaryObjects.size() != 0)\n",
+      "old": "IAIObject* AIObjectPrimaryReal::getFirstSecondaryObject(int& iterator)\n{\n    if (!m_secondaryObjects.empty())\n"
+    },
+    {
+      "new": "const IAIObject* AIObjectPrimaryReal::getFirstSecondaryObject(int& iterator) const\n{\n    if (m_secondaryObjects.size() != 0)\n",
+      "old": "const IAIObject* AIObjectPrimaryReal::getFirstSecondaryObject(int& iterator) const\n{\n    if (!m_secondaryObjects.empty())\n"
+    },
+    {
+      "new": "void* AIObjectPrimaryReal::queryInterface(unsigned int iid) const\n{\n    if (iid == IID_IBase || iid == IID_IAIObject)\n        return const_cast<AIObjectPrimaryReal*>(this);\n    return iid == world::IID_IObjectComponent ? const_cast<AIObjectPrimaryReal*>(this) : 0;\n}\n",
+      "old": "void* AIObjectPrimaryReal::queryInterface(unsigned int iid) const\n{\n    if (iid == IID_IBase || iid == IID_IAIObject)\n        return const_cast<AIObjectPrimaryReal*>(this);\n    if (iid == world::IID_IObjectComponent)\n        return const_cast<AIObjectPrimaryReal*>(this);\n    return 0;\n}\n"
+    },
+    {
+      "new": "#include <iostream>\n#include \"AIObjectPrimaryReal.h\"\n",
+      "old": "\n#include \"AIObjectPrimaryReal.h\"\n"
+    },
+    {
+      "new": "void AIObjectPrimaryReal::traverseObject(world::IObject* object)\n{\n    for (;;)\n    {\n        if (!object)\n            return;\n",
+      "old": "void AIObjectPrimaryReal::traverseObject(world::IObject* object)\n{\n    while (object)\n    {\n"
+    },
+    {
+      "new": "    void* const self = const_cast<AIObjectPrimaryReal*>(this);\n    if (iid == IID_IBase || iid == IID_IAIObject)\n        return self;\n    return iid == world::IID_IObjectComponent ? self : 0;\n",
+      "old": "    if (iid == IID_IBase || iid == IID_IAIObject)\n        return const_cast<AIObjectPrimaryReal*>(this);\n    return iid == world::IID_IObjectComponent ? const_cast<AIObjectPrimaryReal*>(this) : 0;\n"
     }
   ],
   "version": 1

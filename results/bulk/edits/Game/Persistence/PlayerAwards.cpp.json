@@ -27,6 +27,18 @@
     {
       "new": "} }\nstatic int stub_end(int*) /* RECON: stub 33:2887 */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; a[3] = 0; a[4] = 0; a[5] = 0; a[6] = 0; a[7] = 0; a[8] = 0; stub_end(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_end(a); } return x+y+z; }\n",
       "old": "} }\n"
+    },
+    {
+      "new": "    if (award.type == 1)\n        return static_cast<uint32_t>(award.id)\n            | (static_cast<uint64_t>(static_cast<uint32_t>(award.level)) << 32);\n    return static_cast<uint32_t>(award.id);\n",
+      "old": "    const uint64_t id = static_cast<uint32_t>(award.id);\n    return award.type == 1\n        ? id | (static_cast<uint64_t>(static_cast<uint32_t>(award.level)) << 32)\n        : id;\n"
+    },
+    {
+      "new": "    if (iid == IID_IBase) return const_cast<PlayerAwards*>(this);\n    return iid == IID_IPlayerAwards ? const_cast<PlayerAwards*>(this) : 0;\n",
+      "old": "    return iid == IID_IBase || iid == IID_IPlayerAwards\n        ? const_cast<PlayerAwards*>(this) : 0;\n"
+    },
+    {
+      "new": "#include <iostream>\n#include \"PlayerAwards.h\"\n",
+      "old": "\n#include \"PlayerAwards.h\"\n"
     }
   ],
   "version": 1

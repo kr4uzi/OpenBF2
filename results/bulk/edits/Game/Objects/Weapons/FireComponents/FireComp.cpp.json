@@ -59,6 +59,14 @@
     {
       "new": "    IPlayer* const player = firearm()->getPlayer();\n\n    projectileFace->setPlayer(player);\n    if (player)\n        projectileFace->setTeam(player->getTeam());\n\n    projectileFace->setLauncherWeapon(firearm());\n    if (!pco)\n    {\n        projectileFace->setLauncherVehicle(0);\n    }\n    else\n    {\n        projectileFace->setLauncherVehicle(\n            static_cast<IObject*>(pco->queryInterface(IID_IObject)));\n    }\n",
       "old": "    GenericProjectile* const projectile = static_cast<GenericProjectile*>(projectileFace);\n    IPlayer* const player = firearm()->getPlayer();\n\n    projectile->setPlayer(player);\n    if (player)\n        projectile->setTeam(player->getTeam());\n\n    projectile->setLauncherWeapon(firearm());\n    if (!pco)\n    {\n        projectile->setLauncherVehicle(0);\n    }\n    else\n    {\n        projectile->setLauncherVehicle(\n            static_cast<IObject*>(pco->queryInterface(IID_IObject)));\n    }\n"
+    },
+    {
+      "new": "    if (m_template->getIgnoreFireButton() != io::PINone\n        && m_template->getIgnoreFireButton() == player->getCurrentFiringButton())\n",
+      "old": "    const io::PlayerInputMap ignored = m_template->getIgnoreFireButton();\n    if (ignored != io::PINone && player && ignored == player->getCurrentFiringButton())\n"
+    },
+    {
+      "new": "#include <iostream>\n#include \"../../FireCompTemplate.h\"\n",
+      "old": "\n#include \"../../FireCompTemplate.h\"\n"
     }
   ],
   "version": 1

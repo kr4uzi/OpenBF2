@@ -1,6 +1,6 @@
 /* RECON: partial 33:4356 */ #line 1 "AI/AIInterface/BFKnowledge/AIObjectPrimaryShared.cpp"
  
-
+#include <iostream>
 #include "AIObjectPrimaryShared.h"
 
 #include <algorithm>

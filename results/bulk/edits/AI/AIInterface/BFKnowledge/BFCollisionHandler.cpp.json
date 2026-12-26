@@ -35,6 +35,18 @@
     {
       "new": "    copyVec3(record->m_targetPoint, at);\n    copyVec3(record->m_startPoint, object->getAbsolutePosition());\n    copyVec3(record->m_prePoint, object->getAbsolutePosition());\n",
       "old": "    record->m_targetPoint = at;\n    record->m_startPoint = object->getAbsolutePosition();\n    record->m_prePoint = object->getAbsolutePosition();\n"
+    },
+    {
+      "new": "#include <iostream>\n#include \"BFCollisionHandler.h\"\n",
+      "old": "\n#include \"BFCollisionHandler.h\"\n"
+    },
+    {
+      "new": "void BFCollisionHandler::handleProjectileFire(world::IProjectileObject* projectile, world::IObject* object)\n{\n    if (!projectile)\n        return;\n    world::IPlayer* const player = projectile->getPlayer();\n    if (!player)\n        return;\n    const Vec3 from = projectile->getStartPos();\n    handleProjectileFire(from, projectile, object, player);\n}\n\n#if 0\nvoid BFCollisionHandler::handleProjectileFire(world::IProjectileObject* projectile, world::IObject* object)\n",
+      "old": "void BFCollisionHandler::handleProjectileFire(world::IProjectileObject* projectile, world::IObject* object)\n"
+    },
+    {
+      "new": "#endif\n\nvoid BFCollisionHandler::handleProjectileDamage(world::IObject* target, float",
+      "old": "void BFCollisionHandler::handleProjectileDamage(world::IObject* target, float"
     }
   ],
   "version": 1

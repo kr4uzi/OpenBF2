@@ -19,6 +19,22 @@
     {
       "new": "static int stub_15(int*) /* RECON: stub 33:18279 */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; a[3] = 0; stub_15(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_15(a); } return x+y+z; }  \nbool BF2Log::initDebugCallback()\n",
       "old": " \nbool BF2Log::initDebugCallback()\n"
+    },
+    {
+      "new": "void BF2Log::setDebugCallbackDisabled(bool v)\n{\n    char buffer[328];\n    (void)buffer;\n    m_debugCallbackDisabled = v;\n}\n",
+      "old": "void BF2Log::setDebugCallbackDisabled(bool v)    { m_debugCallbackDisabled = v; }\n"
+    },
+    {
+      "new": "    char buffer[312];\n",
+      "old": "    char buffer[328];\n"
+    },
+    {
+      "new": "    , m_logFileName(\"\")\n",
+      "old": "    , m_logFileName( )\n"
+    },
+    {
+      "new": "     \n     \n    memory::register_err_callback(&memoryDebugCallback);\n",
+      "old": "     \n     \n\n    m_debugOutputOnlyToFile    = false;\n\n     \n     \n    memory::register_err_callback(&memoryDebugCallback);\n"
     }
   ],
   "version": 1

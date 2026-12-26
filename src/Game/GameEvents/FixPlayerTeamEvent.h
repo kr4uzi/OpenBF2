@@ -20,7 +20,7 @@ public:
     FixPlayerTeamEvent(world::IPlayer* localPlayer, world::IPlayer* player);
      
     FixPlayerTeamEvent() /* RECON: unverified */ {}
-    virtual ~FixPlayerTeamEvent() /* RECON: different 33:11256 33:16794 */ {}
+    virtual ~FixPlayerTeamEvent() {}
 
     virtual int  getType() const;                             
     virtual void logInfo(bool, int);                          

@@ -114,10 +114,10 @@ int   DestroyableObjectNetworkable::release()
 
 void* DestroyableObjectNetworkable::queryInterface(unsigned int iid) const
 /* RECON: different 33:24030 */ {
-    DestroyableObjectNetworkable* self = const_cast<DestroyableObjectNetworkable*>(this);
     if (iid == IID_IBase || iid == io::IID_INetworkable)
-        return static_cast<io::INetworkable*>(self);
-    return iid == io::IID_INetworkableObject ? static_cast<io::INetworkableObject*>(self) : 0;
+        return const_cast<DestroyableObjectNetworkable*>(this);
+    return iid == io::IID_INetworkableObject
+        ? static_cast<io::INetworkableObject*>(const_cast<DestroyableObjectNetworkable*>(this)) : 0;
 }
 
  
@@ -319,10 +319,11 @@ void DestroyableObjectNetworkable::predict(float)
 
  
 io::UpdateInterval DestroyableObjectNetworkable::getAverageUpdateDeltaTime() const
-/* RECON: different 33:24406 */ {
+{
     if (m_count == 0)
         return 0.0f;
-    return (m_baselines[m_head].time - m_baselines[m_tail].time) / static_cast<float>(m_count);
+    return (m_baselines[m_head].time - m_baselines[m_tail].time)
+        / static_cast<float>(static_cast<unsigned int>(m_count));
 }
 
  

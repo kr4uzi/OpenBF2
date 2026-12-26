@@ -20,7 +20,7 @@ public:
     explicit ChangePlayerNameEvent(world::IPlayer* player);
     ChangePlayerNameEvent(int playerId, const std::string& name);
     ChangePlayerNameEvent() : m_playerId(0) /* RECON: unverified */ { m_name[0] = '\0'; }
-    virtual ~ChangePlayerNameEvent() /* RECON: different 33:35762 33:45220 */ {}
+    virtual ~ChangePlayerNameEvent() {}
 
     virtual int getType() const { return GEChangePlayerName; }
     virtual void logInfo(bool, int);

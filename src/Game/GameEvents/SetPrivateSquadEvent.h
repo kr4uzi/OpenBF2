@@ -14,7 +14,7 @@ class SetPrivateSquadEvent : public GameEvent
 public:
     SetPrivateSquadEvent(int team, int squadId, bool isPrivate);
     SetPrivateSquadEvent() : m_team(0), m_squadId(0), m_isPrivate(false) /* RECON: unverified */ {}
-    virtual ~SetPrivateSquadEvent() /* RECON: different 33:40122 33:54090 */ {}
+    virtual ~SetPrivateSquadEvent() {}
 
     virtual int getType() const { return GESetPrivateSquad; }
     virtual void logInfo(bool, int);

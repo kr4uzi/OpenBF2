@@ -1,6 +1,6 @@
 /* RECON: partial 33:1340 */ #line 1 "Game/Objects/Game/KitPart.cpp"
  
- 
+#include <iostream>
 #include "KitPart.h"
 #include "../../../Animation/BoneAnimation/BoneManager.h"
 #include "../../../Core/Ids.h"
@@ -53,10 +53,10 @@ int KitPart::release()
 void* KitPart::queryInterface(unsigned int iid) const
 /* RECON: different 33:24027 */ {
     KitPart* self = const_cast<KitPart*>(this);
-    if (iid == IID_IBase || iid == IID_IObject) return static_cast<IObject*>(self);
+    if (iid == IID_IBase) return static_cast<IObject*>(self);
     if (iid == IID_IKitPart) return static_cast<IKitPart*>(self);
-    if (iid == io::IID_IConsoleSaveable) return static_cast<io::IConsoleSaveable*>(self);
-    return 0;
+    if (iid == IID_IObject) return static_cast<IObject*>(self);
+    return iid == io::IID_IConsoleSaveable ? static_cast<io::IConsoleSaveable*>(self) : 0;
 }
 KitPartTemplate::~KitPartTemplate() /* RECON: different 33:57631 */ {}
 unsigned int KitPartTemplate::getClassID() const { return CID_KitPartTemplate; }

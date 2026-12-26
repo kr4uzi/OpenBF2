@@ -1,7 +1,7 @@
 /* RECON: partial 33:2119 */ #line 1 "Game/Objects/VehicleHudCompTemplate.cpp"
  
  
- 
+#include <iostream>
 #include "VehicleHudCompTemplate.h"
 
 #include "ICameraObject.h"
@@ -97,9 +97,10 @@ public:
     }
     virtual void* queryInterface(unsigned int iid) const
     /* RECON: different 33:56305 */ {
-        if (iid == IID_IBase || iid == IID_IObjectComponent || iid == IID_IVehicleHudComp)
-            return const_cast<VehicleHudComp*>(this);
-        return 0;
+        VehicleHudComp* self = const_cast<VehicleHudComp*>(this);
+        if (iid == IID_IBase || iid == IID_IObjectComponent)
+            return self;
+        return iid == IID_IVehicleHudComp ? self : 0;
     }
  
     virtual unsigned int getInterfaceID() const { return IID_IVehicleHudComp; }
@@ -219,14 +220,15 @@ public:
     }
 
     virtual intptr_t getVehicleIconPtr(int index)
-    /* RECON: different 33:65132 */ {
+    {
         std::vector<intptr_t>::const_iterator icon =
             m_template->m_vehicleHudIcons.vehicleIconPtrs.begin();
+        intptr_t result = 0;
         if (index < m_template->getVehicleIconNumber())
             icon += index;
         if (icon != m_template->m_vehicleHudIcons.vehicleIconPtrs.end())
-            return *icon;
-        return 0;
+            result = *icon;
+        return result;
     }
 
     virtual std::string getAbilityIcon(int index)
@@ -241,14 +243,15 @@ public:
     }
 
     virtual intptr_t getAbilityIconPtr(int index)
-    /* RECON: different 33:20189 */ {
+    {
         std::vector<intptr_t>::const_iterator icon =
             m_template->m_vehicleHudIcons.abilityIconPtrs.begin();
+        intptr_t result = 0;
         if (index < m_template->getAbilityIconNumber())
             icon += index;
         if (icon != m_template->m_vehicleHudIcons.abilityIconPtrs.end())
-            return *icon;
-        return 0;
+            result = *icon;
+        return result;
     }
 
  
@@ -458,10 +461,22 @@ void VehicleHudCompTemplate::setStandardHelpEnabled(bool value) { m_vehicleHudIn
  
 bool VehicleHudCompTemplate::getStandardHelpEnabled() { return m_vehicleHudInfo.standardHelpEnabled; }
  
-void VehicleHudCompTemplate::setVehicleIconPos(const Vec2& value) /* RECON: different 33:64600 */ { m_vehicleHudInfo.vehicleIconPos = value; }
+void VehicleHudCompTemplate::setVehicleIconPos(const Vec2& value)
+{
+    float x = value.x;
+    float y = value.y;
+    m_vehicleHudInfo.vehicleIconPos.x = x;
+    m_vehicleHudInfo.vehicleIconPos.y = y;
+}
  
  
-Vec2 VehicleHudCompTemplate::getVehicleIconPos() /* RECON: different 33:56652 */ { return m_vehicleHudInfo.vehicleIconPos; }
+Vec2 VehicleHudCompTemplate::getVehicleIconPos()
+{
+    const Vec2& pos = m_vehicleHudInfo.vehicleIconPos;
+    float x = pos.x;
+    float y = pos.y;
+    return Vec2(x, y);
+}
  
 void VehicleHudCompTemplate::setHasTurretIcon(bool value) { m_vehicleHudInfo.hasTurretIcon = value; }
  

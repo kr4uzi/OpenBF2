@@ -194,7 +194,7 @@ void GhostManager::updateActiveGhostVec()
 
  
 void GhostManager::removeGhostObjectFromHash(unsigned short netId)
-/* RECON: different 33:66130 */ {
+{
     m_ghostHash.remove(netId);                            
 }
 
@@ -463,7 +463,7 @@ void GhostManager::update(unsigned int tickCount)
     updateActiveGhostVec();
 
     for (std::vector<GhostObject*>::iterator it = m_activeGhostVec.begin();
-         it != m_activeGhostVec.end(); ++it)
+         it != m_activeGhostVec.end(); it++)
     {
         GhostObject* const ghost = *it;
 
@@ -492,9 +492,9 @@ static inline world::IPlayerControlObject* findPlayerControlObject(world::IObjec
     }
     return 0;
 }
-
+static int stub_20(int*) /* RECON: stub 33:52227 */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; stub_20(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_20(a); } return x+y+z; }
 bool GhostManager::updatePlayerControlObject(world::IPlayer* player, int frameCount)
-/* RECON: different 33:15152 */ {
+{
     m_updateControlObject = true;                         
     m_frameCount          = frameCount;                   
     m_actionBufferEntries = player->getActionBuffer()->m_currentInputIndex;    
@@ -550,7 +550,7 @@ int GhostManager::m_numDeltasPerBaseLine = 5;
  
  
 world::IObject* getSoldier(world::IObject* object)
-/* RECON: different 33:24163 */ {
+{
     if (!object)
         return 0;
 
@@ -1116,7 +1116,7 @@ std::vector<PrioInfo>* GhostManager::getGhostPrioVec()
     updateActiveGhostVec();
 
     for (std::vector<GhostObject*>::iterator it = m_activeGhostVec.begin();
-         it != m_activeGhostVec.end(); ++it)
+         it != m_activeGhostVec.end(); it++)
     {
         GhostObject* const ghost = *it;
         if (!ghost->m_isStaticGhost && ghost->m_ghostableState == 1)
@@ -1139,7 +1139,8 @@ std::vector<PrioInfo>* GhostManager::getGhostPrioVec()
         info.m_templateId = templateId;
         info.m_priority   = ghost->m_priority;            
         m_ghostPrioVec.push_back(info);
-        std::push_heap(m_ghostPrioVec.begin(), m_ghostPrioVec.end(), GhostPrioLessComp());
+        std::vector<PrioInfo>& prioHeap = m_ghostPrioVec;
+        std::push_heap(prioHeap.begin(), prioHeap.end(), GhostPrioLessComp());
         }
     }
 
@@ -1158,7 +1159,7 @@ void GhostManager::debugShowActiveGhosts()
 /* RECON: different 33:64052 */ {
     std::vector<PrioInfo>* const prio = getGhostPrioVec();
 
-    for (std::vector<PrioInfo>::iterator it = prio->begin(); it != prio->end(); ++it)
+    for (std::vector<PrioInfo>::iterator it = prio->begin(); it != prio->end(); it++)
     {
         world::IObjectTemplate* const templ =
             world::objectTemplateManager->getTemplate(
@@ -1166,7 +1167,13 @@ void GhostManager::debugShowActiveGhosts()
 
         std::string name("(invalid template id)");
         std::string className("(unknown)");
+        char position[16];
+        char color[16];
+        char shadowColor[16];
         char buf[256];
+        (void)position;
+        (void)color;
+        (void)shadowColor;
         (void)buf;
         if (templ)
         {
@@ -1199,7 +1206,7 @@ void GhostManager::addGhostable(unsigned short netId)
 }
 
 void GhostManager::removeGhostable(unsigned short netId)
-/* RECON: different 33:36004 */ {
+{
     m_ghostables.remove(netId);           
      
     m_updateActiveGhostVec = true;        

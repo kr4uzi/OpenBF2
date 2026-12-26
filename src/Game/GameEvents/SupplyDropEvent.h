@@ -19,7 +19,7 @@ public:
      
     SupplyDropEvent(float positionX, float positionZ, int team);
     SupplyDropEvent() : m_team(0) /* RECON: unverified */ { m_position.x = 0.0f; m_position.y = 0.0f; }
-    virtual ~SupplyDropEvent() /* RECON: different 33:16086 33:58353 */ {}
+    virtual ~SupplyDropEvent() {}
 
     virtual int  getType() const;                             
     virtual bool executeServer(int connectionId);

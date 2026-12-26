@@ -3,6 +3,10 @@
     {
       "new": "",
       "old": "LandingGear::~LandingGear() {}\n\n"
+    },
+    {
+      "new": "#include <iostream>\n#include \"LandingGear.h\"\n",
+      "old": "\n#include \"LandingGear.h\"\n"
     }
   ],
   "version": 1

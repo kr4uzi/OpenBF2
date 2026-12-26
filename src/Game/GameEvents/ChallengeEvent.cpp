@@ -14,9 +14,10 @@
 namespace dice {
 namespace hfe {
 
+int GEChallenge = 1;
+
 namespace {
  
-const int GEChallenge = 1;
 
 inline size_t minimum(size_t a, size_t b)
 /* RECON: unverified */ {
@@ -57,7 +58,7 @@ ChallengeEvent::ChallengeEvent()
 }
 
 int ChallengeEvent::getType() const
-/* RECON: different 33:23747 */ {
+{
     return GEChallenge;
 }
 

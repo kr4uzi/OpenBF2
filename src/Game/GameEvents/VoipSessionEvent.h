@@ -18,7 +18,7 @@ public:
 
      
     VoipSessionEvent() /* RECON: unverified */ {}
-    virtual ~VoipSessionEvent() /* RECON: unverified */ {}
+    virtual ~VoipSessionEvent() {}
 
     virtual int  getType() const;                            
 

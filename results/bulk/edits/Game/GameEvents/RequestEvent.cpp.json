@@ -3,6 +3,10 @@
     {
       "new": "#include <iostream>\n#line 1\n#include \"RequestEvent.h\"\n",
       "old": "#include \"RequestEvent.h\"\n"
+    },
+    {
+      "new": "}\n\nint GERequest = 50;\n\nnamespace {\n",
+      "old": "const int GERequest = 50;\n"
     }
   ],
   "version": 1

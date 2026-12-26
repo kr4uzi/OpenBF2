@@ -1,0 +1,17 @@
+{
+  "edits": [
+    {
+      "new": "#include <iostream>\n#include \"DeviationComp.h\"\n",
+      "old": "\n#include \"DeviationComp.h\"\n"
+    },
+    {
+      "new": "const Vec3 zeroVec;\n\nDeviationComp::DeviationComp(DeviationCompTemplate* objectTemplate)\n",
+      "old": "DeviationComp::DeviationComp(DeviationCompTemplate* objectTemplate)\n"
+    },
+    {
+      "new": "Vec3 DeviationComp::deviatePosition(Vec3&, int) { return Vec3(); }\n",
+      "old": "Vec3 DeviationComp::deviatePosition(Vec3&, int) { return Vec3::getZero(); }\n"
+    }
+  ],
+  "version": 1
+}

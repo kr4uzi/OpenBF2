@@ -4,6 +4,7 @@
 #include "ZStream.h"
 #include "../ZUtil.h"
 #include "../../Core/Ids.h"
+#include <algorithm>
 #include <new>
 
 namespace dice { namespace hfe { namespace io {
@@ -59,10 +60,10 @@ int ZStream::release()
 
  
 void* ZStream::queryInterface(unsigned int iid) const
-/* RECON: different 33:36635 */ {
-    if (iid == IID_IBase || iid == IID_IStream)
+{
+    if (iid == IID_IBase)
         return const_cast<ZStream*>(this);
-    return 0;
+    return (iid == IID_IStream) ? const_cast<ZStream*>(this) : 0;
 }
 
 unsigned int ZStream::read(void* buffer, unsigned int size)
@@ -86,15 +87,15 @@ int ZStream::skip(unsigned int count)
     unsigned int remaining = count;
     if (!remaining)
         return 1;
-    for (;;) {
-        const unsigned int chunk = remaining < 512 ? remaining : 512;
+    do {
+        unsigned int pending = remaining;
+        const unsigned int chunk = std::min(pending, 512u);
         const unsigned int got = read(skipBuf, chunk);
         if (!got)
             return 0;
         remaining -= got;
-        if (!remaining)
-            return 1;
-    }
+    } while (remaining);
+    return 1;
 }
 
  
@@ -105,7 +106,11 @@ int ZStream::getAvailableBytes()
     return m_reader->eof() ? 0 : 1;
 }
 
-IStream* ZStream::clone() /* RECON: different 33:18811 */ { return 0; }
+IStream* ZStream::clone()
+{
+    unsigned char scratch[312];
+    return 0;
+}
 bool ZStream::canRead() { return m_reader != 0; }
 bool ZStream::canWrite() { return m_writer != 0; }
 

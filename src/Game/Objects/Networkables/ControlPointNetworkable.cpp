@@ -64,23 +64,23 @@ ControlPointNetworkable::~ControlPointNetworkable()
 void ControlPointNetworkable::addRef() { ++m_refCount; }
 int  ControlPointNetworkable::getRef() { return m_refCount; }
 int  ControlPointNetworkable::release()
-/* RECON: different 33:22148 */ {
-    const bool last = (m_refCount == 1);
-    int r = m_refCount; --r; m_refCount = r;
-    if (last)
-        delete this;                                  
+{
+    int r = m_refCount;
+    --r;
+    m_refCount = r;
+    if (r == 0)
+        delete this;
     return r;
 }
 
  
 void* ControlPointNetworkable::queryInterface(unsigned int iid) const
 /* RECON: different 33:24411 */ {
-    ControlPointNetworkable* self = const_cast<ControlPointNetworkable*>(this);
     if (iid == IID_IBase || iid == io::IID_INetworkable)
-        return static_cast<io::INetworkable*>(self);
-    if (iid == io::IID_INetworkableObject)
-        return static_cast<io::INetworkableObject*>(self);
-    return 0;
+        return static_cast<io::INetworkable*>(const_cast<ControlPointNetworkable*>(this));
+    return iid == io::IID_INetworkableObject
+        ? static_cast<io::INetworkableObject*>(const_cast<ControlPointNetworkable*>(this))
+        : 0;
 }
 
  
@@ -283,8 +283,9 @@ unsigned int ControlPointNetworkable::getMinimumBitSize() const { return 6; }
 io::UpdateInterval ControlPointNetworkable::getAverageUpdateDeltaTime() const
 /* RECON: different 33:42276 */ {
 #if DEDICATED && !defined(_MSC_VER)
-    if (!m_count) return (0);
-    return state_history_arithmetic::interval(m_baselines[m_head].time,m_baselines[m_tail].time,static_cast<unsigned>(m_count));
+    const int count = m_count;
+    if (!count) return (0);
+    return state_history_arithmetic::interval(m_baselines[m_head].time,m_baselines[m_tail].time,static_cast<unsigned>(count));
 #else
     if (m_count == 0)
         return 0.0f;

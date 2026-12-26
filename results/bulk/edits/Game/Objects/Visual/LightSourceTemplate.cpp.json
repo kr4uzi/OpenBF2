@@ -83,6 +83,106 @@
     {
       "new": "bool LightSourceTemplate::getCastsDynamicShadow() const       { return m_castsDynamicShadow; }\n",
       "old": "bool LightSourceTemplate::getCastsDynamicShadow() const       { return m_castsDynamicShadow != 0; }\n"
+    },
+    {
+      "new": "void LightSourceTemplate::setScale(const Vec3& v)\n{\n    const float x = v.x;\n    const float y = v.y;\n    const float z = v.z;\n    Vec3& scale = m_scale;\n    scale.x = x;\n    scale.y = y;\n    scale.z = z;\n}\n",
+      "old": "void LightSourceTemplate::setScale(const Vec3& v)\n{\n    Vec3& scale = m_scale;\n    scale.x = v.x;\n    scale.y = v.y;\n    scale.z = v.z;\n}\n"
+    },
+    {
+      "new": "    const float x = v.x;\n    const float y = v.y;\n    const float z = v.z;\n    Vec3& color = m_color;\n    color.x = x;\n    color.y = y;\n    color.z = z;\n",
+      "old": "    Vec3& color = m_color;\n    color.x = v.x;\n    color.y = v.y;\n    color.z = v.z;\n"
+    },
+    {
+      "new": "    const float x = v.x;\n    const float y = v.y;\n    const float z = v.z;\n    Vec3& specColor = m_specColor;\n    specColor.x = x;\n    specColor.y = y;\n    specColor.z = z;\n",
+      "old": "    Vec3& specColor = m_specColor;\n    specColor.x = v.x;\n    specColor.y = v.y;\n    specColor.z = v.z;\n"
+    },
+    {
+      "new": "    if (iid == IID_IBase || iid == IID_IObjectTemplate)\n        return static_cast<IObjectTemplate*>(const_cast<LightSourceTemplate*>(this));\n    void* result = 0;\n    if (iid == io::IID_IConsoleSaveable)\n        result = static_cast<io::IConsoleSaveable*>(const_cast<LightSourceTemplate*>(this));\n",
+      "old": "    LightSourceTemplate* self = const_cast<LightSourceTemplate*>(this);\n    if (iid == IID_IBase || iid == IID_IObjectTemplate)\n        return static_cast<IObjectTemplate*>(self);\n    void* result = 0;\n    if (iid == io::IID_IConsoleSaveable)\n        result = static_cast<io::IConsoleSaveable*>(self);\n"
+    },
+    {
+      "new": "bool LightSourceTemplate::getIsDynamic() const                { return m_isDynamic; }\n",
+      "old": "bool LightSourceTemplate::getIsDynamic() const                { return m_isDynamic != 0; }\n"
+    },
+    {
+      "new": "bool LightSourceTemplate::getSelfLights() const               { return m_selfLights; }\n",
+      "old": "bool LightSourceTemplate::getSelfLights() const               { return m_selfLights != 0; }\n"
+    },
+    {
+      "new": "bool LightSourceTemplate::getSelfShadows() const              { return m_selfShadows; }\n",
+      "old": "bool LightSourceTemplate::getSelfShadows() const              { return m_selfShadows != 0; }\n"
+    },
+    {
+      "new": "    float r = (v < 0.0f) ? 0.0f : v;\n    r = (r > 1.0f) ? 1.0f : r;\n",
+      "old": "    float r = v;\n    if (v < 0.0f)                                  \n        r = 0.0f;\n    else if (v > 1.0f)                             \n        r = 1.0f;\n"
+    },
+    {
+      "new": "void* LightSourceTemplate::queryInterface(unsigned int iid) const\n{\n    void* result = const_cast<LightSourceTemplate*>(this);\n    if (iid == IID_IBase || iid == IID_IObjectTemplate)\n        return result;\n    result = 0;\n",
+      "old": "void* LightSourceTemplate::queryInterface(unsigned int iid) const\n{\n    if (iid == IID_IBase || iid == IID_IObjectTemplate)\n        return static_cast<IObjectTemplate*>(const_cast<LightSourceTemplate*>(this));\n    void* result = 0;\n"
+    },
+    {
+      "new": "void LightSourceTemplate::setScale(const Vec3& v)\n{\n    Vec3& scale = m_scale;\n    const float x = v.x;\n    const float y = v.y;\n    const float z = v.z;\n    scale.x = x;\n",
+      "old": "void LightSourceTemplate::setScale(const Vec3& v)\n{\n    const float x = v.x;\n    const float y = v.y;\n    const float z = v.z;\n    Vec3& scale = m_scale;\n    scale.x = x;\n"
+    },
+    {
+      "new": "void LightSourceTemplate::setColor(const Vec3& v)\n{\n    Vec3& color = m_color;\n    const float x = v.x;\n    const float y = v.y;\n    const float z = v.z;\n",
+      "old": "void LightSourceTemplate::setColor(const Vec3& v)\n{\n    const float x = v.x;\n    const float y = v.y;\n    const float z = v.z;\n    Vec3& color = m_color;\n"
+    },
+    {
+      "new": "void LightSourceTemplate::setSpecColor(const Vec3& v)\n{\n    Vec3& specColor = m_specColor;\n    const float x = v.x;\n    const float y = v.y;\n    const float z = v.z;\n",
+      "old": "void LightSourceTemplate::setSpecColor(const Vec3& v)\n{\n    const float x = v.x;\n    const float y = v.y;\n    const float z = v.z;\n    Vec3& specColor = m_specColor;\n"
+    },
+    {
+      "new": "#else\n    float r = v;\n    if (r < 0.0f) r = 0.0f;\n    if (r > 1.0f) r = 1.0f;\n#endif\n",
+      "old": "#else\n    float r = (v < 0.0f) ? 0.0f : v;\n    r = (r > 1.0f) ? 1.0f : r;\n#endif\n"
+    },
+    {
+      "new": "bool LightSourceTemplate::getSupportsGlow()                   { return m_supportsGlow; }\n",
+      "old": "bool LightSourceTemplate::getSupportsGlow()                   { return m_supportsGlow != 0; }\n"
+    },
+    {
+      "new": "bool LightSourceTemplate::getSupportsEmitter()                { return m_supportsEmitter; }\n",
+      "old": "bool LightSourceTemplate::getSupportsEmitter()                { return m_supportsEmitter != 0; }\n"
+    },
+    {
+      "new": "bool LightSourceTemplate::getSupportsPerVertex() const        { return m_supportsPerVertex; }\n",
+      "old": "bool LightSourceTemplate::getSupportsPerVertex() const        { return m_supportsPerVertex != 0; }\n"
+    },
+    {
+      "new": "void* LightSourceTemplate::queryInterface(unsigned int iid) const\n{\n    if (iid == IID_IBase || iid == IID_IObjectTemplate)\n        return const_cast<LightSourceTemplate*>(this);\n    return iid == io::IID_IConsoleSaveable ? static_cast<io::IConsoleSaveable*>(const_cast<LightSourceTemplate*>(this)) : 0;\n}\n",
+      "old": "void* LightSourceTemplate::queryInterface(unsigned int iid) const\n{\n    void* result = const_cast<LightSourceTemplate*>(this);\n    if (iid == IID_IBase || iid == IID_IObjectTemplate)\n        return result;\n    result = 0;\n    if (iid == io::IID_IConsoleSaveable)\n        result = static_cast<io::IConsoleSaveable*>(const_cast<LightSourceTemplate*>(this));\n    return result;\n}\n"
+    },
+    {
+      "new": "bool LightSourceTemplate::getCastsStaticShadow() const        { return m_castsStaticShadow; }\n",
+      "old": "bool LightSourceTemplate::getCastsStaticShadow() const        { return m_castsStaticShadow != 0; }\n"
+    },
+    {
+      "new": "bool LightSourceTemplate::getSupportsPerPixel() const         { return m_supportsPerPixel; }\n",
+      "old": "bool LightSourceTemplate::getSupportsPerPixel() const         { return m_supportsPerPixel != 0; }\n"
+    },
+    {
+      "new": "void LightSourceTemplate::setProjectorExplicitMask(const Vec3& v)\n{\n    const Vec3 tmp(v.x, v.y, v.z);\n    m_projectorExplicitMask = tmp;\n}\n",
+      "old": "void LightSourceTemplate::setProjectorExplicitMask(const Vec3& v)\n{\n    Vec3& mask = m_projectorExplicitMask;\n    mask.x = v.x;\n    mask.y = v.y;\n    mask.z = v.z;\n}\n"
+    },
+    {
+      "new": "    if (iid == IID_IBase)\n        return const_cast<LightSourceTemplate*>(this);\n    if (iid == IID_IObjectTemplate)\n        return const_cast<LightSourceTemplate*>(this);\n    return iid == io::IID_IConsoleSaveable",
+      "old": "    if (iid == IID_IBase || iid == IID_IObjectTemplate)\n        return const_cast<LightSourceTemplate*>(this);\n    return iid == io::IID_IConsoleSaveable"
+    },
+    {
+      "new": "    float r = (0.0f > v) ? 0.0f : v;\n    r = (1.0f < v) ? 1.0f : r;\n",
+      "old": "    float r = v;\n    if (r < 0.0f) r = 0.0f;\n    if (r > 1.0f) r = 1.0f;\n"
+    },
+    {
+      "new": "void LightSourceTemplate::setProjectorExplicitMask(const Vec3& v)\n{\n    Vec3& mask = m_projectorExplicitMask;\n    const float x = v.x;\n    const float y = v.y;\n    const float z = v.z;\n    mask.x = x;\n    mask.y = y;\n    mask.z = z;\n}\n",
+      "old": "void LightSourceTemplate::setProjectorExplicitMask(const Vec3& v)\n{\n    const Vec3 tmp(v.x, v.y, v.z);\n    m_projectorExplicitMask = tmp;\n}\n"
+    },
+    {
+      "new": "    float r = v;\n    if (0.0f > v)\n        r = 0.0f;\n    if (1.0f < r)\n        r = 1.0f;\n#endif\n",
+      "old": "    float r = (0.0f > v) ? 0.0f : v;\n    r = (1.0f < v) ? 1.0f : r;\n#endif\n"
+    },
+    {
+      "new": "#include <iostream>\n#include \"LightSourceTemplate.h\"\n",
+      "old": "\n#include \"LightSourceTemplate.h\"\n"
     }
   ],
   "version": 1

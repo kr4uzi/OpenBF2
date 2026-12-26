@@ -127,6 +127,10 @@
     {
       "new": "        if (saveable && !saveable->makeScript(file.getStream()))\n            return false;\n",
       "old": "        if (saveable)\n        {\n            if (!saveable->makeScript(file.getStream()))\n                return false;\n        }\n"
+    },
+    {
+      "new": "    std::list<IPlayer*>::iterator it;\n    for (it = m_players.begin(); it != m_players.end(); ++it) {\n        if ((*it)->getTeam() == team)\n",
+      "old": "    for (std::list<IPlayer*>::iterator it = m_players.begin(); it != m_players.end(); ++it) {\n        if ((*it)->getTeam() == team)\n"
     }
   ],
   "version": 1

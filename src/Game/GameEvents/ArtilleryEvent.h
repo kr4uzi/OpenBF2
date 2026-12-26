@@ -1,4 +1,4 @@
-/* RECON: partial */ #line 1 "Game/GameEvents/ArtilleryEvent.h"
+#line 1 "Game/GameEvents/ArtilleryEvent.h"
  
  
  
@@ -32,7 +32,7 @@ public:
     ArtilleryEvent(int team, Vec2 target, unsigned int unusedWord);
 #endif
 
-    virtual ~ArtilleryEvent() /* RECON: different 33:43106 33:43175 */ {}
+    virtual ~ArtilleryEvent() {}
 
     virtual int  getType() const;                             
     virtual void executeClient();                             

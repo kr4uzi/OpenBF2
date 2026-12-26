@@ -1,4 +1,6 @@
 /* RECON: partial 33:3099 */ #line 1 "Scene/Object/WorldObjTemplPortal/PortalManager.cpp"
+#include <iostream>
+#line 1
 #if defined(_MSC_VER) && !defined(_M_IX86)
 #include "../../../Platform/NumericPolicyCheck.h"
 #endif

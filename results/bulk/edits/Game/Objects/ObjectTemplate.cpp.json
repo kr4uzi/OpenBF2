@@ -39,6 +39,26 @@
     {
       "new": "}  \n}  \n}  \nstatic int stub_end(int*) /* RECON: stub 33:3072 */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; a[3] = 0; a[4] = 0; a[5] = 0; a[6] = 0; a[7] = 0; a[8] = 0; stub_end(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_end(a); } return x+y+z; }\n",
       "old": "}  \n}  \n}  \n"
+    },
+    {
+      "new": "extern const unsigned int IID_IResponsePhysics;\n\nnamespace {\nstruct FrameScratch\n{\n    unsigned char bytes[336];\n    FrameScratch() {}\n};\n}\n",
+      "old": "extern const unsigned int IID_IResponsePhysics;\n"
+    },
+    {
+      "new": "void ObjectTemplate::removePhysicsNodeComponent(IObject* obj) const\n{\n    FrameScratch scratch;\n",
+      "old": "void ObjectTemplate::removePhysicsNodeComponent(IObject* obj) const\n{\n"
+    },
+    {
+      "new": "void ObjectTemplate::removeResponsePhysicsComponent(IObject* obj) const\n{\n    FrameScratch scratch;\n",
+      "old": "void ObjectTemplate::removeResponsePhysicsComponent(IObject* obj) const\n{\n"
+    },
+    {
+      "new": "{\n    FrameScratch scratch;\n    io::read(stream, m_networkableInfo);\n",
+      "old": "{\n    io::read(stream, m_networkableInfo);\n"
+    },
+    {
+      "new": "#include <iostream>\n#include \"ObjectTemplate.h\"\n",
+      "old": "\n#include \"ObjectTemplate.h\"\n"
     }
   ],
   "version": 1

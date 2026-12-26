@@ -70,7 +70,10 @@ public:
 bool calcSeek(SeekOrigin origin, int offset, unsigned int size, unsigned int& pos);
 
  
-inline bool read(IStream* stream, std::string& out)
+bool read(IStream* stream, std::string& out);
+
+namespace unused_inline {
+inline bool readInline(IStream* stream, std::string& out)
 /* RECON: unverified */ {
     int length = 0;
     stream->read(&length, 4);  
@@ -93,6 +96,7 @@ inline bool read(IStream* stream, std::string& out)
 
     out.clear();
     return false;
+}
 }
 
 }  

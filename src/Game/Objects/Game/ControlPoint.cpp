@@ -1,6 +1,6 @@
 /* RECON: partial 33:1232 */ #line 1 "Game/Objects/Game/ControlPoint.cpp"
  
-
+#include <iostream>
 #include "ControlPoint.h"
 #include "../ObjectTickArithmetic.h"
 #include "TriggerManager.h"

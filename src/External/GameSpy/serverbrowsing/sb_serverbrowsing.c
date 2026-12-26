@@ -444,8 +444,7 @@ void ServerBrowserRemoveServer(ServerBrowser sb, SBServer server)
 }
 
 SBError ServerBrowserThink(ServerBrowser sb)
-/* RECON: different 33:31862 */ {
-	NNThink();
+{
 	SBQueryEngineThink(&sb->engine);
 	return SBListThink(&sb->list);
 }

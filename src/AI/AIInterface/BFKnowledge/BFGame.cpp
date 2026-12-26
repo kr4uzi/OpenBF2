@@ -530,7 +530,7 @@ bool BFGame::getIsPrecaching() const
  
  
 void BFGame::enemySpottedByAI(world::IPlayer* player, world::IObject* object) const
-/* RECON: different 33:60662 */ {
+{
     if (!game)
         return;
     unsigned short networkableId = 0;

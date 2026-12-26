@@ -43,6 +43,22 @@
     {
       "new": "    int r = m_refCount; --r; m_refCount = r;\n",
       "old": "    const int r = --m_refCount;\n"
+    },
+    {
+      "new": "{ return Vec2(hoistMinMax.x, hoistMinMax.y); }\n",
+      "old": "{ return hoistMinMax; }\n"
+    },
+    {
+      "new": "void ControlPointTemplate::setHoistMinMax(Vec2 v)\n{\n    float x = v.x;\n    float y = v.y;\n    hoistMinMax.x = x;\n    hoistMinMax.y = y;\n}\n",
+      "old": "void ControlPointTemplate::setHoistMinMax(Vec2 v)               { hoistMinMax = v; }\n"
+    },
+    {
+      "new": "void ControlPointTemplate::setMinimapNameOffset(Vec2 v)\n{\n    float x = v.x;\n    float y = v.y;\n    minimapNameOffset.x = x;\n    minimapNameOffset.y = y;\n}\n",
+      "old": "void ControlPointTemplate::setMinimapNameOffset(Vec2 v)         { minimapNameOffset = v; }\n"
+    },
+    {
+      "new": "Vec2 ControlPointTemplate::getMinimapNameOffset()\n{\n    float x = minimapNameOffset.x;\n    float y = minimapNameOffset.y;\n    return Vec2(x, y);\n}\n",
+      "old": "Vec2 ControlPointTemplate::getMinimapNameOffset()               { return minimapNameOffset; }\n"
     }
   ],
   "version": 1

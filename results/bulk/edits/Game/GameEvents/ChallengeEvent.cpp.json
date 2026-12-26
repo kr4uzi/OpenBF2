@@ -27,6 +27,14 @@
     {
       "new": "    m_modNameLength = length;\n    stream->readBits(m_modName, (length & 0xFF) * 8);\n    m_modName[m_modNameLength] = '\\0';\n\n    if (stream->hasError())\n    {\n        stream->clearError();\n        return false;\n    }\n    return true;\n}\n",
       "old": "    unsigned int onTheWire = static_cast<unsigned int>(length) & 0xFFu;\n    unsigned int stored    = onTheWire;\n    if (stored > static_cast<unsigned int>(MAX_MOD_NAME_LENGTH))\n        stored = MAX_MOD_NAME_LENGTH;                         \n\n    m_modNameLength = static_cast<unsigned char>(stored);\n    stream->readBits(m_modName, stored * 8);\n    if (onTheWire > stored)\n        stream->skipBits((onTheWire - stored) * 8);           \n    m_modName[stored] = '\\0';\n\n    if (!stream->hasError())\n        return true;\n    stream->clearError();\n    return false;\n}\n"
+    },
+    {
+      "new": "",
+      "old": "const int GEChallenge = 1;\n"
+    },
+    {
+      "new": "namespace hfe {\n\nint GEChallenge = 1;\n",
+      "old": "namespace hfe {\n"
     }
   ],
   "version": 1

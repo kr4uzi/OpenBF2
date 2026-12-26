@@ -87,6 +87,30 @@
     {
       "new": "        int cellX = x + m_halfSizeX;\n        cellX /= span;\n        int cellZ = z + m_halfSizeZ;\n        cellZ /= span;\n        unsigned char& node = m_quadTree[level][cellX + (1 << level) * cellZ];\n        if (value > node)\n            node = value;\n",
       "old": "        const int cellX = (m_halfSizeX + x) / span;\n        const int cellZ = (m_halfSizeZ + z) / span;\n        const int index = cellX + (1 << level) * cellZ;\n        if (value > m_quadTree[level][index])\n            m_quadTree[level][index] = value;\n"
+    },
+    {
+      "new": "HeightmapEditable::~HeightmapEditable()\n{\n}\n\nIHeightmapEditable::~IHeightmapEditable()\n{\n}\n",
+      "old": "HeightmapEditable::~HeightmapEditable()\n{\n}\n"
+    },
+    {
+      "new": "void HeightmapEditable::addRef()\n{\n    const int refs = m_refCount + 1;\n    m_refCount = refs;\n}\n",
+      "old": "void HeightmapEditable::addRef() { m_refCount = m_refCount + 1; }\n"
+    },
+    {
+      "new": "    if (iid == IID_IHeightmapEditable)\n        return static_cast<IHeightmapEditable*>(const_cast<HeightmapEditable*>(this));\n    if (iid == io::IID_IConsoleSaveable)\n        return static_cast<io::IConsoleSaveable*>(const_cast<HeightmapEditable*>(this));\n    if (iid == IID_IBase)\n        return static_cast<IHeightmap*>(const_cast<HeightmapEditable*>(this));\n    if (iid == IID_IHeightmap)\n        return static_cast<IHeightmap*>(const_cast<HeightmapEditable*>(this));\n",
+      "old": "    HeightmapEditable* self = const_cast<HeightmapEditable*>(this);\n    if (iid == IID_IHeightmapEditable)\n        return static_cast<IHeightmapEditable*>(self);\n    if (iid == io::IID_IConsoleSaveable)\n        return static_cast<io::IConsoleSaveable*>(self);\n    if (iid == IID_IBase)\n        return static_cast<IHeightmap*>(self);\n    if (iid == IID_IHeightmap)\n        return static_cast<IHeightmap*>(self);\n"
+    },
+    {
+      "new": "#include <iostream>\n#include \"HeightmapEditable.h\"\n",
+      "old": "\n#include \"HeightmapEditable.h\"\n"
+    },
+    {
+      "new": "",
+      "old": "static inline int maxValue(int a, int b)\n{\n    return a > b ? a : b;\n}\n\nstatic inline int minValue(int a, int b)\n{\n    return a > b ? b : a;\n}\n\nvoid HeightmapEditable::addHeight(int x, int z, int delta, int flags)\n{\n    BF_ASSERT(m_heightData);\n    int value = getHeightFromGrid(x, z) + delta;\n    int ceiling = 0;\n    if (m_bitResolution == 8)\n        ceiling = 255;\n    else if (m_bitResolution == 16)\n        ceiling = 0xFF00;\n    else\n        Debug(DEBUGTYPE_6, \"Physics/HeightmapEditable.cpp\", 135)\n            << \"Heightmap bit depth of \" << m_bitResolution << \" is not supported.\";\n\n    value = maxValue(value, 0);\n    value = minValue(value, ceiling);\n    setHeight(x, z, static_cast<unsigned short>(value), flags);\n    m_modified = true;\n}\n\n"
+    },
+    {
+      "new": "static inline int maxValue(int a, int b)\n{\n    return a > b ? a : b;\n}\n\nstatic inline int minValue(int a, int b)\n{\n    return a > b ? b : a;\n}\n\nvoid HeightmapEditable::addHeight(int x, int z, int delta, int flags)\n{\n    BF_ASSERT(m_heightData);\n    int value = getHeightFromGrid(x, z) + delta;\n    int ceiling = 0;\n    if (m_bitResolution == 8)\n        ceiling = 255;\n    else if (m_bitResolution == 16)\n        ceiling = 0xFF00;\n    else\n        Debug(DEBUGTYPE_6, \"Physics/HeightmapEditable.cpp\", 135)\n            << \"Heightmap bit depth of \" << m_bitResolution << \" is not supported.\";\n\n    value = maxValue(value, 0);\n    value = minValue(value, ceiling);\n    setHeight(x, z, static_cast<unsigned short>(value), flags);\n    m_modified = true;\n}\n\n \n \nint HeightmapEditable::getHeightFromGrid(int x, int z) const\n{\n    BF_ASSERT(m_heightData);\n",
+      "old": "int HeightmapEditable::getHeightFromGrid(int x, int z) const\n{\n    BF_ASSERT(m_heightData);\n"
     }
   ],
   "version": 1

@@ -13,7 +13,7 @@ class VoteEvent : public GameEvent
 {
 public:
     VoteEvent() /* RECON: unverified */ {}
-    virtual ~VoteEvent() /* RECON: different 33:15156 33:64095 */ {}
+    virtual ~VoteEvent() {}
 
     virtual int getType() const { return GEVote; }
     virtual void executeClient();

@@ -1,7 +1,7 @@
 /* RECON: partial 33:1969 */ #line 1 "Game/Objects/Fx/SpriteParticle.cpp"
  
  
- 
+#include <iostream>
 #include "SpriteParticle.h"
 #include "../../../Core/Ids.h"
 #include "../../../IO/Stream/IStream.h"
@@ -11,9 +11,9 @@ namespace dice { namespace hfe { namespace world {
 
 SpriteParticle::SpriteParticle(const SpriteParticleTemplate* objectTemplate)
     : Object(objectTemplate), m_visualBoundingRadius(1.0f)
-/* RECON: different 33:30990 */ {
-    m_particleSystem = 0;
+{
     m_removeParticleSystem = false;
+    m_particleSystem = 0;
     updateFlags(8, 0);
 }
  
@@ -50,14 +50,10 @@ int SpriteParticleTemplate::release()
  
 void* SpriteParticleTemplate::queryInterface(unsigned int iid) const
 /* RECON: different 33:64316 */ {
-    void* result = const_cast<SpriteParticleTemplate*>(this);
-    if (iid != IID_IBase && iid != IID_IObjectTemplate)
-    {
-        result = 0;
-        if (iid == io::IID_IConsoleSaveable)
-            result = static_cast<io::IConsoleSaveable*>(const_cast<SpriteParticleTemplate*>(this));
-    }
-    return result;
+    if (iid == IID_IBase || iid == IID_IObjectTemplate)
+        return const_cast<SpriteParticleTemplate*>(this);
+    io::IConsoleSaveable* saveable = static_cast<io::IConsoleSaveable*>(const_cast<SpriteParticleTemplate*>(this));
+    return (iid == io::IID_IConsoleSaveable) ? saveable : 0;
 }
 unsigned int SpriteParticleTemplate::getClassID() const { return CID_SpriteParticleTemplate; }
 IObject* SpriteParticleTemplate::createObject() const { return new SpriteParticle(this); }

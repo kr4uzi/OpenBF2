@@ -15,6 +15,10 @@
     {
       "new": "bool EditableDecal::makeScript(io::IStream* stream)\n{\n    return Object::makeScript(stream) ? true : false;\n}\n",
       "old": "bool EditableDecal::makeScript(io::IStream* stream) { return Object::makeScript(stream); }\n"
+    },
+    {
+      "new": "bool EditableDecal::makeScript(io::IStream* stream)\n{\n    const bool result = Object::makeScript(stream) != false;\n    return result;\n}\n",
+      "old": "bool EditableDecal::makeScript(io::IStream* stream)\n{\n    return Object::makeScript(stream) ? true : false;\n}\n"
     }
   ],
   "version": 1

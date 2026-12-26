@@ -19,6 +19,18 @@
     {
       "new": "#include <iostream>\n#line 1\n#include \"StringManagerEvent.h\"\n",
       "old": "#include \"StringManagerEvent.h\"\n"
+    },
+    {
+      "new": "StringManagerEvent::StringManagerEvent() : GameEvent() {}\n\nstatic inline unsigned int minLength(unsigned int a, unsigned int b)\n{\n    return a > b ? b : a;\n}\n",
+      "old": "StringManagerEvent::StringManagerEvent() : GameEvent() {}\n"
+    },
+    {
+      "new": "    m_length = minLength(63, std::strlen(text.c_str()));\n",
+      "old": "    unsigned int len = std::strlen(text.c_str());\n    if (len > 63)\n        len = 63;\n    m_length = len;\n"
+    },
+    {
+      "new": "    switch (target) {\n    case 1:\n        m_target = SayTargetTeam;\n        break;\n    default:\n        m_target = SayTargetAll;\n        break;\n    }\n",
+      "old": "    if (target == 1)\n        m_target = SayTargetTeam;\n    else\n        m_target = SayTargetAll;\n"
     }
   ],
   "version": 1

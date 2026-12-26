@@ -1,5 +1,5 @@
 /* RECON: partial 33:97 */ #line 1 "Game/EndOfRoundInfo.cpp"
- 
+#include <iostream>
 #include "EndOfRoundInfo.h"
 
 #include "../Core/Debug.h"

@@ -2,7 +2,7 @@
  
  
  
-
+#include <iostream>
 #include "TargetComp.h"
 #include "../../../../Platform/X87Compat.h"
 #include "../../GeometryPartAccess.h"    
@@ -153,33 +153,15 @@ unsigned int TargetComp::getInterfaceID() const { return IID_IWeaponTargetComp; 
 
 void TargetComp::updateComponent(float, unsigned int)
 /* RECON: different 33:40130 */ {
-    IObject* const target = getTargetObject();
+    IObject* const target = m_targetObject.get();
     if (target)
     {
         const Vec3& targetPosition = target->getAbsolutePosition();
         const Vec3& weaponPosition = firearm()->getAbsolutePosition();
-#if DEDICATED && !defined(_MSC_VER)
-         
-         
-        
-        const float x = (((targetPosition.x))-((weaponPosition.x)));
-        const float y = (((targetPosition.y))-((weaponPosition.y)));
-        const float z = (((targetPosition.z))-((weaponPosition.z)));
-        const float squared = ((((((y)*(y)))+(((x)*(x)))))+(((z)*(z))));
-        float root = sqrtf(squared);
-        if (((root)!=(root))) root = (std::sqrt(((float)(squared))));
-        if (m_targetLock)
-        {
-            const float distance = ((float)(root));
-            if (!static_cast<TargetObject*>(target)->getTargetActive()
-                || (((distance))>((m_targetTemplate->getMaxDistance()))))
-                setTargetObject(getTargetObject(),false,0);
-        }
-#else
-        const float x = targetPosition.x - weaponPosition.x;
-        const float y = targetPosition.y - weaponPosition.y;
-        const float z = targetPosition.z - weaponPosition.z;
-        const float distance = static_cast<float>(std::sqrt(x * x + y * y + z * z));
+        const Vec3 delta(targetPosition.x - weaponPosition.x,
+                         targetPosition.y - weaponPosition.y,
+                         targetPosition.z - weaponPosition.z);
+        const float distance = std::sqrt(delta.x * delta.x + delta.y * delta.y + delta.z * delta.z);
 
         if (m_targetLock
             && (!static_cast<TargetObject*>(target)->getTargetActive()
@@ -187,7 +169,6 @@ void TargetComp::updateComponent(float, unsigned int)
         {
             setTargetObject(getTargetObject(), false, 0);
         }
-#endif
     }
 
     if (m_connectionEffect)
@@ -265,17 +246,23 @@ void TargetComp::postFire(WeaponFireEvent&) {}
 
 void TargetComp::setTargetObject(IObject* target, bool locked, IObject* vehicle)
 /* RECON: different 33:47107 */ {
-    const bool lockChanged = m_targetLock != locked && (target || !locked);
-    const bool targetChanged = target != getTargetObject() || vehicle != m_lockVehicle.get();
+    const bool lockChanged = m_targetLock != locked && (target || locked != 1);
+    const bool targetChanged = target != m_targetObject.get() || vehicle != m_lockVehicle.get();
 
     if (!m_targetTemplate->getOnLockChangeToWeaponName().empty() && !m_onLockWeapon)
     {
-        WeaponInitEvent event = { 0, 0 };
+        WeaponInitEvent event;
+        event.firearmTemplate = 0;
         initComponent(event);
     }
 
     if (targetChanged)
-        m_targetObject = target ? target->getWeakPtr() : WeakPtr<IObject>();
+    {
+        if (target)
+            m_targetObject = target->getWeakPtr();
+        else
+            m_targetObject = WeakPtr<IObject>();
+    }
 
     if (m_targetTemplate->getTargetSystem() == TSWireGuided && !gameLogic->isServer())
         return;
@@ -395,14 +382,15 @@ int TargetComp::getTargetObjectNetworkId() const
 int TargetComp::getTargetType() const
 /* RECON: different 33:67822 */ {
     IObjectTemplate* const projectileTemplate = firearm()->getProjectileTemplate();
-    if (!projectileTemplate)
-        return 0;
-    SeekClosestTargetCompTemplate* const seek =
-        static_cast<SeekClosestTargetCompTemplate*>(
-            projectileTemplate->getComponentFromClassID(CID_SeekClosestTargetCompTemplate));
-    if (!seek)
-        return 0;
-    return static_cast<int>(seek->getTargetType());
+    if (projectileTemplate)
+    {
+        SeekClosestTargetCompTemplate* const seek =
+            static_cast<SeekClosestTargetCompTemplate*>(
+                projectileTemplate->getComponentFromClassID(CID_SeekClosestTargetCompTemplate));
+        if (seek)
+            return static_cast<int>(seek->getTargetType());
+    }
+    return 0;
 }
 
 float TargetComp::getMaxTargetDistance() const
@@ -488,8 +476,10 @@ void TargetCompTemplate::addRef() { ++m_refCount; }
 int TargetCompTemplate::getRef() { return m_refCount; }
 int TargetCompTemplate::release()
 /* RECON: different 33:22272 */ {
-    int remaining = m_refCount; --remaining; m_refCount = remaining;
-    if (remaining == 0 && this)
+    int remaining = m_refCount;
+    --remaining;
+    m_refCount = remaining;
+    if (remaining == 0)
         delete this;
     return remaining;
 }

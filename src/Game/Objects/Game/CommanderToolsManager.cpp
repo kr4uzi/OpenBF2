@@ -442,18 +442,26 @@ CommanderToolsManager::~CommanderToolsManager()
 
 void CommanderToolsManager::handleEvent(EventCategory category, unsigned int id,
                                         EventNode*, void* userData)
-/* RECON: different 33:30481 */ {
+{
     if (category != ECGameLogic)
         return;
 
     const CommanderToolNotification* const notification =
         static_cast<const CommanderToolNotification*>(userData);
-    if (id == 18u)
-        handleSatelliteEvent(notification->id);
-    else if (id == 21u)
-        handleDropVehicleEvent(notification->position, notification->id);
-    else if (id == 17u)
+    switch (id)
+    {
+    case 17u:
         handleUAVEvent(notification->position, notification->id);
+        break;
+    case 18u:
+        handleSatelliteEvent(notification->id);
+        break;
+    case 21u:
+        handleDropVehicleEvent(notification->position, notification->id);
+        break;
+    default:
+        break;
+    }
 }
 
 void CommanderToolsManager::update(float deltaTime)
@@ -588,9 +596,11 @@ bool CommanderToolsManager::getUAVArmor(int team)
 
 bool CommanderToolsManager::getSatelliteScanActive(int team)
 /* RECON: different 33:51255 */ {
+    bool result = false;
     if (static_cast<unsigned int>(team - 1) > 1u)
-        return false;
-    return m_teamStates[team - 1].getScanActive();
+        return result;
+    result = m_teamStates[team - 1].getScanActive();
+    return result;
 }
 
 float CommanderToolsManager::getPercentOfDropVehicles(int team)

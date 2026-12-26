@@ -27,6 +27,38 @@
     {
       "new": "        const Vec3& position = getAbsolutePosition();\n        const Vec3 p(position.x, position.y, position.z);\n",
       "old": "        const Vec3 p = getAbsolutePosition();\n"
+    },
+    {
+      "new": "#include <cmath>\n#include <iostream>\n",
+      "old": "#include <cmath>\n"
+    },
+    {
+      "new": "static Vec3 zeroVec(0.0f, 0.0f, 0.0f);\n\nstatic Vec3 debugMeshMaterialColors[10] = {\n    Vec3(0.66f, 0.66f, 0.185f),\n    Vec3(0.185f, 0.66f, 0.185f),\n    Vec3(0.185f, 0.185f, 0.66f),\n    Vec3(0.185f, 0.66f, 0.66f),\n    Vec3(0.66f, 0.185f, 0.185f),\n    Vec3(0.66f, 0.66f, 0.66f),\n    Vec3(0.66f, 0.185f, 0.66f),\n    Vec3(0.185f, 0.185f, 0.185f),\n    Vec3(1.0f, 1.0f, 1.0f),\n    Vec3(0.0f, 0.0f, 0.0f)\n};\n\nconst float& g_startLandingHeight = 8.0f;\nconst float& g_collapseTime = 0.05f;\nconst float& g_collapseTimeWater = 0.05f;\nconst float& g_minAngleToCollapse = 0.3f;\nint* g_debugParachuteMode = Vars::getInt(\"parachute-debug\", 0);\n",
+      "old": "int* g_debugParachuteMode = Vars::getInt(\"parachute-debug\", 0);\nfloat* g_startLandingHeight = Vars::getFloat(\"parachute-start-landing-height\", 8.0f);\n"
+    },
+    {
+      "new": "template <typename T>\nT* weakTarget(int* block)\n{\n    return block ? reinterpret_cast<typename WeakPtr<T>::Ctrl*>(block)->target : 0;\n}\n\ninline IPlayer* occupantOf(int* block)\n{\n    return block ? reinterpret_cast<WeakPtr<IPlayer>::Ctrl*>(block)->target : 0;\n}\n\ninline float dotProduct(const Vec3& a, const Vec3& b)\n{\n    return a.x * b.x + a.y * b.y + a.z * b.z;\n}\n",
+      "old": "template <typename T>\nT* weakTarget(int* block)\n{\n    return block ? reinterpret_cast<typename WeakPtr<T>::Ctrl*>(block)->target : 0;\n}\n"
+    },
+    {
+      "new": "    if (occupantOf(m_occupyingPlayer))\n        game->exitVehicle(occupantOf(m_occupyingPlayer), true, true);\n",
+      "old": "    IPlayer* occupant = m_occupyingPlayer\n        ? reinterpret_cast<WeakPtr<IPlayer>::Ctrl*>(m_occupyingPlayer)->target : 0;    \n    if (occupant)\n        game->exitVehicle(occupant, true, true);                                       \n"
+    },
+    {
+      "new": "        *g_debugParachuteMode != 1 &&\n        other &&\n        dotProduct(Vec3(0.0f, 1.0f, 0.0f), normal) > g_minAngleToCollapse)\n    {\n        bool hasRootPhysics = false;\n        bool rootIsMoving = false;\n        bool hasFlag8 = false;\n\n        if (other && (other->getFlags() & 8u))\n        {\n            hasFlag8 = true;\n\n            if (L::physicsNode(getRootParent(other)))\n",
+      "old": "        *g_debugParachuteMode != 1 &&\n         \n         \n#if DEDICATED && !defined(_MSC_VER)\n        (!other || (((((((((0))*((normal.x))))+((normal.y))))+((((0))*((normal.z))))))>((kCollisionUpThreshold)))))\n#else\n        (!other || (normal.z * 0.0f + normal.x * 0.0f + normal.y) > kCollisionUpThreshold))\n#endif\n    {\n        bool hasFlag8 = false;\n        bool hasRootPhysics = false;\n        bool rootIsMoving = false;\n\n        if (other)\n        {\n            hasFlag8 = (other->getFlags() & 8u) != 0;\n\n             \n             \n            if (L::physicsNode(getRootParent(other)))\n"
+    },
+    {
+      "new": "                float length = 0.0f;\n                IPhysicsNode* const rootNode = static_cast<IPhysicsNode*>(\n                    L::physicsNode(getRootParent(other)));\n                if (rootNode)\n                {\n                    const Vec3& rootSpeed = rootNode->getPositionalSpeed();\n                    length = std::sqrt(rootSpeed.x * rootSpeed.x +\n                                       rootSpeed.y * rootSpeed.y +\n                                       rootSpeed.z * rootSpeed.z);\n                }\n                rootIsMoving = length > 1.0f;\n            }\n",
+      "old": "                IPhysicsNode* const rootNode = static_cast<IPhysicsNode*>(\n                    L::physicsNode(getRootParent(other)));\n                if (rootNode)\n                {\n                    const Vec3& rootSpeed = rootNode->getPositionalSpeed();\n#if DEDICATED && !defined(_MSC_VER)\n                    rootIsMoving=((drag_arithmetic::root(\n                        soldier_contact_arithmetic::squaredXYZ(soldier_contact_arithmetic::load(rootSpeed))))>((1)));\n#else\n                    rootIsMoving = std::sqrt(rootSpeed.x * rootSpeed.x +\n                                             rootSpeed.y * rootSpeed.y +\n                                             rootSpeed.z * rootSpeed.z) > 1.0f;\n#endif\n                }\n            }\n"
+    },
+    {
+      "new": "                m_disableTimer = g_collapseTimeWater;\n            else\n                m_disableTimer = g_collapseTime;\n",
+      "old": "                m_disableTimer = kCollisionDisableDelay;\n            else\n                m_disableTimer = kExitDisableDelay;\n"
+    },
+    {
+      "new": "        else if (clearance < g_startLandingHeight)\n",
+      "old": "        else if (clearance < *g_startLandingHeight)\n"
     }
   ],
   "version": 1

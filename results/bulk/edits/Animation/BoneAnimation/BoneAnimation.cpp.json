@@ -11,6 +11,14 @@
     {
       "new": "static int stub_12(int*) /* RECON: stub 33:41788 */ { int a[40]; stub_12(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_12(a); } return x+y+z; }  \nvoid BoneAnimation::makeScript(hfe::io::IStream* stream)\n",
       "old": " \nvoid BoneAnimation::makeScript(hfe::io::IStream* stream)\n"
+    },
+    {
+      "new": "",
+      "old": "    , m_memoryUsed(0)\n"
+    },
+    {
+      "new": "#include <iostream>\n#include \"BoneAnimation.h\"\n",
+      "old": "\n#include \"BoneAnimation.h\"\n"
     }
   ],
   "version": 1

@@ -1,5 +1,5 @@
 /* RECON: partial 33:4562 */ #line 1 "IO/Console/Parser.cpp"
- 
+#include <iostream>
 #include "Parser.h"
 #include "Console.h"
 #include "Manager.h"
@@ -11,6 +11,8 @@
 #include <cstdlib>
 
 namespace dice { namespace hfe { namespace console {
+
+std::string g_ignoredString = std::string();
 
  
 Parser::Level::Level()

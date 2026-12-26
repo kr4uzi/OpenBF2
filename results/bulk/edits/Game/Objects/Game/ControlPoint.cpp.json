@@ -47,6 +47,10 @@
     {
       "new": "    setTeam(static_cast<unsigned int>(m_template->startTeam));\n    if (m_team != 0)\n        m_takeOverCounter = 1.0f;\n    else\n        m_takeOverCounter = 0.0f;\n",
       "old": "    setTeam(static_cast<unsigned int>(m_template->getStartTeam()));          \n    m_takeOverCounter = (m_team != 0) ? 1.0f : 0.0f;                         \n"
+    },
+    {
+      "new": "#include <iostream>\n#include \"ControlPoint.h\"\n",
+      "old": "\n#include \"ControlPoint.h\"\n"
     }
   ],
   "version": 1

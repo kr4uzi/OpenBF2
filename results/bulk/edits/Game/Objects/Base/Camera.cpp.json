@@ -51,6 +51,54 @@
     {
       "new": "    *reinterpret_cast<Vec3*>(&m_chaseRotation) = Vec3(0.0f, 0.0f, 0.0f);\n    m_chaseDistance = 0.0f;                       \n    copyCameraMatrix(m_defaultTransformation, getAbsoluteTransformation());\n    m_traceOrigin = *reinterpret_cast<const Vec3*>(&m_defaultTransformation.m[12]);\n",
       "old": "    m_chaseRotation.x = 0.0f;\n    m_chaseRotation.y = 0.0f;\n    m_chaseRotation.z = 0.0f;\n    m_chaseDistance = 0.0f;                       \n    m_defaultTransformation = getAbsoluteTransformation();\n    m_traceOrigin.x = m_defaultTransformation.m[12];\n    m_traceOrigin.y = m_defaultTransformation.m[13];\n    m_traceOrigin.z = m_defaultTransformation.m[14];\n"
+    },
+    {
+      "new": "    const float stiffPos = stiffness * initialPosition;\n    const float dampVel = damping * initialVelocity;\n    const float coefficient = stiffness - dampVel;\n    const float result = ((stiffPos - dampVel + dt * coefficient * initialVelocity) * dt) /\n        (1.0f - (stiffPos - damping) * dt - dt * dt * coefficient);\n",
+      "old": "    const float coefficient = stiffness - damping * initialVelocity;\n    const float result = ((stiffness * initialPosition - damping * initialVelocity +\n                           dt * coefficient * initialVelocity) * dt) /\n        (1.0f - (stiffness * initialPosition - damping) * dt - dt * dt * coefficient);\n"
+    },
+    {
+      "new": "    if (iid == IID_ICameraObject)\n        return static_cast<ICameraObject*>(const_cast<Camera*>(this));\n    if (iid == io::IID_IConsoleSaveable)\n        return static_cast<io::IConsoleSaveable*>(const_cast<Camera*>(this));\n    return 0;\n",
+      "old": "    if (iid == IID_ICameraObject)\n        return static_cast<ICameraObject*>(const_cast<Camera*>(this));       \n     \n    return 0;\n"
+    },
+    {
+      "new": "    const int now = m_refCount - 1;\n    m_refCount = now;\n    if (now == 0)\n        delete this;\n",
+      "old": "    const int now = m_refCount - 1;\n    const bool wasLast = (m_refCount == 1);\n    m_refCount = now;\n    if (wasLast)\n        delete this;\n"
+    },
+    {
+      "new": "void* Camera::queryInterface(unsigned int iid) const\n{\n    Camera* self = const_cast<Camera*>(this);\n    if (iid == IID_IBase || iid == IID_IObject)\n        return self;\n    if (iid == IID_ICameraObject)\n        return static_cast<ICameraObject*>(self);\n    return (iid == io::IID_IConsoleSaveable) ? static_cast<io::IConsoleSaveable*>(self) : 0;\n}\n",
+      "old": "void* Camera::queryInterface(unsigned int iid) const\n{\n    if (iid == IID_IBase || iid == IID_IObject)\n        return const_cast<Camera*>(this);\n    if (iid == IID_ICameraObject)\n        return static_cast<ICameraObject*>(const_cast<Camera*>(this));\n    if (iid == io::IID_IConsoleSaveable)\n        return static_cast<io::IConsoleSaveable*>(const_cast<Camera*>(this));\n    return 0;\n}\n"
+    },
+    {
+      "new": "    int now = m_refCount;\n    --now;\n    m_refCount = now;\n    if (now == 0)\n",
+      "old": "    const int now = m_refCount - 1;\n    m_refCount = now;\n    if (now == 0)\n"
+    },
+    {
+      "new": "    if (iid == IID_IBase || iid == IID_IObject)\n        return const_cast<Camera*>(this);\n    if (iid == IID_ICameraObject)\n        return static_cast<ICameraObject*>(const_cast<Camera*>(this));\n    return (iid == io::IID_IConsoleSaveable)\n        ? static_cast<io::IConsoleSaveable*>(const_cast<Camera*>(this)) : 0;\n",
+      "old": "    Camera* self = const_cast<Camera*>(this);\n    if (iid == IID_IBase || iid == IID_IObject)\n        return self;\n    if (iid == IID_ICameraObject)\n        return static_cast<ICameraObject*>(self);\n    return (iid == io::IID_IConsoleSaveable) ? static_cast<io::IConsoleSaveable*>(self) : 0;\n"
+    },
+    {
+      "new": "struct CameraMatrixRow\n{\n    float x, y, z, w;\n\n    void set(float x_, float y_, float z_, float w_)\n    {\n        x = x_;\n        y = y_;\n        z = z_;\n        w = w_;\n    }\n};\n\ninline void assignCameraMatrix(Mat4& dst, const Mat4& src)\n{\n    reinterpret_cast<CameraMatrixRow*>(&dst.m[0])->set(src.m[0], src.m[1], src.m[2], src.m[3]);\n    reinterpret_cast<CameraMatrixRow*>(&dst.m[4])->set(src.m[4], src.m[5], src.m[6], src.m[7]);\n    reinterpret_cast<CameraMatrixRow*>(&dst.m[8])->set(src.m[8], src.m[9], src.m[10], src.m[11]);\n    reinterpret_cast<CameraMatrixRow*>(&dst.m[12])->set(src.m[12], src.m[13], src.m[14], src.m[15]);\n}\n\ninline void setCameraVector(Vec3& v, float x, float y, float z)\n{\n    v.x = x;\n    v.y = y;\n    v.z = z;\n}\n\ninline void copyCameraMatrix(Mat4& dst, const Mat4& src)\n{\n",
+      "old": "inline void copyCameraMatrix(Mat4& dst, const Mat4& src)\n{\n"
+    },
+    {
+      "new": "    setCameraVector(*reinterpret_cast<Vec3*>(&m_chaseRotation), 0.0f, 0.0f, 0.0f);\n    m_chaseDistance = 0.0f;                       \n    assignCameraMatrix(m_defaultTransformation, getAbsoluteTransformation());\n",
+      "old": "    *reinterpret_cast<Vec3*>(&m_chaseRotation) = Vec3(0.0f, 0.0f, 0.0f);\n    m_chaseDistance = 0.0f;                       \n    copyCameraMatrix(m_defaultTransformation, getAbsoluteTransformation());\n"
+    },
+    {
+      "new": "    if (m_updateCameraRecoil)\n    {\n        m_cameraRecoilX = deltaTime * m_recoilImpulseSpeed * g_recoilSpeed + m_cameraRecoilX;\n        if (m_cameraRecoilX > 1.0f)\n        {\n            m_updateCameraRecoil = false;\n            m_cameraRecoilX = 0.0f;\n        }\n        const float argument = kTwoPi * m_cameraRecoilX;\n        const float amplitude = m_recoilImpulseSize * g_recoilAmplitude;\n        m_cameraRecoilY = sinf(argument) * amplitude;\n    }\n    else\n    {\n        m_cameraRecoilX = 0.0f;\n        m_cameraRecoilY = 0.0f;\n    }\n}\n",
+      "old": "    if (!m_updateCameraRecoil)\n    {\n        m_cameraRecoilX = 0.0f;\n        m_cameraRecoilY = 0.0f;\n        return;\n    }\n#if DEDICATED && !defined(_MSC_VER)\n    const float phase = tick_arithmetic::cameraPhase(m_cameraRecoilX, deltaTime, m_recoilImpulseSpeed, g_recoilSpeed);\n    const bool finished = ((phase)>((1)));\n    m_cameraRecoilX = ((float)(phase));\n    if (finished)\n#else\n    m_cameraRecoilX = deltaTime * m_recoilImpulseSpeed * g_recoilSpeed + m_cameraRecoilX;\n    if (m_cameraRecoilX > 1.0f)\n#endif\n    {\n        m_updateCameraRecoil = false;\n        m_cameraRecoilX = 0.0f;\n    }\n#if DEDICATED && !defined(_MSC_VER)\n     \n    const float argument = ((float)((((kTwoPi))*((m_cameraRecoilX)))));\n    const float amplitude = ((float)((((g_recoilAmplitude))*((m_recoilImpulseSize)))));\n    m_cameraRecoilY = ((float)(((sinf(argument))*((amplitude)))));  \n#elif !DEDICATED\n     \n    m_cameraRecoilY = bf2x87::sineProduct(((kTwoPi)*(m_cameraRecoilX)),\n                                         m_recoilImpulseSize, g_recoilAmplitude);\n#else\n    m_cameraRecoilY = sinf(kTwoPi * m_cameraRecoilX) * (g_recoilAmplitude * m_recoilImpulseSize);\n#endif\n}\n"
+    },
+    {
+      "new": "        setCameraVector(frame.position, position.x, position.y, position.z);\n        frame.time = m_frameTime;\n",
+      "old": "        frame.position = position;\n        frame.time = m_frameTime;\n"
+    },
+    {
+      "new": "    setCameraVector(m_traceOrigin, m_defaultTransformation.m[12],\n                    m_defaultTransformation.m[13], m_defaultTransformation.m[14]);\n",
+      "old": "    m_traceOrigin = *reinterpret_cast<const Vec3*>(&m_defaultTransformation.m[12]);\n"
+    },
+    {
+      "new": "#include <iostream>\n#include \"Camera.h\"\n",
+      "old": "\n#include \"Camera.h\"\n"
     }
   ],
   "version": 1

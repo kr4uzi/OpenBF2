@@ -83,11 +83,23 @@ void INetworkable::reset()
 
  
 std::ostream& operator<<(std::ostream& out, PredictionMode mode)
-/* RECON: different 33:24510 */ {
-    if (mode == PMLinear)           out << "PMLinear";
-    else if (mode == PMCubic)       out << "PMCubic";
-    else if (mode == PMUsePhysics)  out << "PMUsePhysics";
-    else                            out << "PMNone";
+{
+    switch (mode)
+    {
+    case PMLinear:
+        out << "PMLinear";
+        break;
+    case PMCubic:
+        out << "PMCubic";
+        break;
+    case PMUsePhysics:
+        out << "PMUsePhysics";
+        break;
+    case PMNone:
+    default:
+        out << "PMNone";
+        break;
+    }
     return out;
 }
 

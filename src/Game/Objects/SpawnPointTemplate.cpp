@@ -1,6 +1,6 @@
 /* RECON: partial 33:920 */ #line 1 "Game/Objects/SpawnPointTemplate.cpp"
  
-
+#include <iostream>
 #include "SpawnPointTemplate.h"
 #include "../../IO/Stream/IStream.h"
 #include <cmath>
@@ -81,16 +81,11 @@ int SpawnPointTemplate::release()
  
 void* SpawnPointTemplate::queryInterface(unsigned int iid) const
 /* RECON: different 33:33657 */ {
-    SpawnPointTemplate* self = const_cast<SpawnPointTemplate*>(this);
     if (iid == IID_IBase || iid == world::IID_IObjectTemplate)
-        return static_cast<world::IObjectTemplate*>(self);
-    if (iid == io::IID_IConsoleSaveable)
-        return static_cast<io::IConsoleSaveable*>(self);
-    if (iid == IID_ISpawnPointTemplate)           
-        return static_cast<ISpawnPointTemplate*>(self);
-    if (iid == io::IID_IConsoleSaveable)
-        return static_cast<io::IConsoleSaveable*>(self);
-    return 0;
+        return static_cast<world::IObjectTemplate*>(const_cast<SpawnPointTemplate*>(this));
+    if (iid == IID_ISpawnPointTemplate)
+        return static_cast<ISpawnPointTemplate*>(const_cast<SpawnPointTemplate*>(this));
+    return iid == io::IID_IConsoleSaveable ? static_cast<io::IConsoleSaveable*>(const_cast<SpawnPointTemplate*>(this)) : 0;
 }
 
 unsigned int SpawnPointTemplate::getClassID() const { return CID_SpawnPointTemplate; }
@@ -115,8 +110,13 @@ world::IObject* SpawnPointTemplate::createObject() const
  
 void  SpawnPointTemplate::setSpawnPositionOffset(Vec3& v)
 /* RECON: different 33:32076 */ {
+    float x = v.x;
+    float y = v.y;
+    float z = v.z;
     Vec3* dst = &m_spawnPositionOffset;
-    *dst = v;
+    dst->x = x;
+    dst->y = y;
+    dst->z = z;
 }
 Vec3& SpawnPointTemplate::getSpawnPositionOffset()          { return m_spawnPositionOffset; }
 void  SpawnPointTemplate::setSpawnPreventionDelay(float v)  { m_spawnPreventionDelay = v; }

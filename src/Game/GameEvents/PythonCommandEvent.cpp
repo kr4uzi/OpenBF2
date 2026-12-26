@@ -18,7 +18,11 @@ namespace hfe {
 
 namespace {
  
-const int GEPythonCommand = 49;
+}
+
+int GEPythonCommand = 49;
+
+namespace {
 
  
  
@@ -67,7 +71,7 @@ PythonCommandEvent::PythonCommandEvent(int commandId, int playerId, bool execute
 }
 
 int PythonCommandEvent::getType() const
-/* RECON: different 33:36295 */ {
+{
     return GEPythonCommand;
 }
 

@@ -139,6 +139,38 @@
     {
       "new": "        BundlePlayer* const candidate = *it;\n        const int candidatePrio = candidate->m_prio;\n        if (bundle == candidate->m_bundle)\n        {\n            player = candidate;\n            break;\n        }\n        if (candidatePrio > prio)\n",
       "old": "        BundlePlayer* const candidate = *it;\n        if (bundle == candidate->m_bundle)\n        {\n            player = candidate;\n            break;\n        }\n        if (candidate->m_prio > prio)\n"
+    },
+    {
+      "new": "{ const unsigned int messages = m_triggerMessages; m_triggerMessages = messages | mask; }\n",
+      "old": "{ m_triggerMessages = m_triggerMessages | mask; }\n"
+    },
+    {
+      "new": "{ const unsigned int messages = m_triggerOnceMessages; m_triggerOnceMessages = messages | mask; }\n",
+      "old": "{ m_triggerOnceMessages = mask | m_triggerOnceMessages; }\n"
+    },
+    {
+      "new": "{ const unsigned int messages = m_triggerMessages; m_triggerMessages = messages & ~mask; }\n",
+      "old": "{ m_triggerMessages &= ~mask; }\n"
+    },
+    {
+      "new": "    const int remaining = --m_refCount;\n    if (remaining == 0)\n",
+      "old": "    const bool wasLast = (m_refCount == 1);\n    const int remaining = --m_refCount;\n    if (wasLast)\n"
+    },
+    {
+      "new": "    for (std::list<BundlePlayer*>::const_iterator theirs = source->m_players.begin();\n         theirs != source->m_players.end(); ++theirs)\n    {\n        if ((*theirs)->m_isMovement)\n        {\n            time = (*theirs)->m_time;\n            for (; mine != m_players.end(); ++mine)\n            {\n                if ((*mine)->m_isMovement)\n                {\n                    (*mine)->m_time = time;\n                    ++mine;\n                    break;\n                }\n            }\n        }\n    }\n\n    if (time < 0.0f)\n        return;\n\n    for (; mine != m_players.end(); ++mine)\n    {\n        if ((*mine)->m_isMovement)\n            (*mine)->m_time = time;\n    }\n}\n",
+      "old": "    std::list<BundlePlayer*>::const_iterator theirs = source->m_players.begin();\n    for (;;)\n    {\n        while (theirs != source->m_players.end() && !(*theirs)->m_isMovement)\n            ++theirs;\n        if (theirs == source->m_players.end())\n            break;\n\n        time = (*theirs)->m_time;\n        for (; mine != m_players.end(); ++mine)\n        {\n            if ((*mine)->m_isMovement)\n            {\n                (*mine)->m_time = time;\n                ++mine;\n                break;\n            }\n        }\n        ++theirs;\n    }\n\n    if (time < 0.0f)\n        return;\n\n    for (;;)\n    {\n        while (mine != m_players.end() && !(*mine)->m_isMovement)\n            ++mine;\n        if (mine == m_players.end())\n            break;\n\n        (*mine)->m_time = time;\n        ++mine;\n    }\n}\n"
+    },
+    {
+      "new": "        const Bundle* const bundle = playing->m_bundle;\n        const float scale = fabsf(speed);\n        length = bundle->length * scale;\n",
+      "old": "        const float scale = fabsf(speed);\n        length = playing->m_bundle->length * scale;\n"
+    },
+    {
+      "new": "    if (m_active)\n    {\n        std::map<std::string, AnimationSystemTemplate*, hfe::NoCaseStringCompare>::const_iterator it;\n        for (it = m_templates.begin(); it != m_templates.end(); ++it)\n        {\n            if (it->second == m_active)\n                return it->first;\n        }\n    }\n\n    static const std::string emptyString;\n    return emptyString;\n}\n",
+      "old": "    static const std::string s_noActiveSystem;\n\n    if (!m_active)\n        return s_noActiveSystem;\n\n    for (std::map<std::string, AnimationSystemTemplate*, hfe::NoCaseStringCompare>::const_iterator\n             it = m_templates.begin(); it != m_templates.end(); ++it)\n    {\n         \n        if (it->second == m_active)\n            return it->first;\n    }\n    return s_noActiveSystem;\n}\n"
+    },
+    {
+      "new": "    hfe::io::IStream* stream = file.getStream();\n\n    if (false)\n        hfe::Debug(hfe::DEBUGTYPE_6, \"Animation/BoneAnimation/AnimationSystem.cpp\", __LINE__)\n            << \"Failed to save AnimationSystemTemplate.\";\n\n    if (m_cameraSpring)\n",
+      "old": "    hfe::io::IStream* stream = file.getStream();\n\n    if (m_cameraSpring)\n"
     }
   ],
   "version": 1

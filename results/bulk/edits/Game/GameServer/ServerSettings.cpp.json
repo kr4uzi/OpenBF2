@@ -119,6 +119,50 @@
     {
       "new": "    ServerInfo* info = serverInfo;\n    info->m_block.radioSpamInterval = value;\n    info->internalSetDirty();\n",
       "old": "    serverInfo->m_block.radioSpamInterval = value;\n    serverInfo->internalSetDirty();\n"
+    },
+    {
+      "new": "    m_endDelay = std::max(10, value);\n",
+      "old": "    m_endDelay = (value > 10) ? value : 10;\n"
+    },
+    {
+      "new": "    {\n        const int current = m_maxPlayers;\n        return (current > 16) ? current : 16;\n    }\n",
+      "old": "        return std::max(16, m_maxPlayers);\n"
+    },
+    {
+      "new": "    ServerInfo* info = serverInfo;\n    info->m_block.radioBlockedDuration = value;\n    info->internalSetDirty();\n",
+      "old": "    serverInfo->m_block.radioBlockedDuration = value;\n    serverInfo->internalSetDirty();\n"
+    },
+    {
+      "new": "    ServerInfo* info = serverInfo;\n    info->m_block.radioMaxSpamFlagCount = value;\n    info->internalSetDirty();\n",
+      "old": "    serverInfo->m_block.radioMaxSpamFlagCount = value;\n    serverInfo->internalSetDirty();\n"
+    },
+    {
+      "new": "        return std::max(16, current);\n",
+      "old": "        return (current > 16) ? current : 16;\n"
+    },
+    {
+      "new": "    ServerInfo* info = serverInfo;\n    info->m_block.tkPunishDefault = value;\n    info->internalSetDirty();\n",
+      "old": "    serverInfo->m_block.tkPunishDefault = value;\n    serverInfo->internalSetDirty();\n"
+    },
+    {
+      "new": "#include <iostream>\n#include \"ServerSettings.h\"\n",
+      "old": "\n#include \"ServerSettings.h\"\n"
+    },
+    {
+      "new": "        const int current = m_maxPlayers;\n        return (16 < current) ? current : 16;\n",
+      "old": "        const int current = m_maxPlayers;\n        return std::max(16, current);\n"
+    },
+    {
+      "new": "const std::string& ServerSettings::getPassword() const\n{\n    const std::string* result = &m_password;\n",
+      "old": "const std::string& ServerSettings::getPassword() const\n{\n"
+    },
+    {
+      "new": "        int result = 16;\n        if (result < current)\n            result = current;\n        return result;\n",
+      "old": "        return (16 < current) ? current : 16;\n"
+    },
+    {
+      "new": "    int clamped = 10;\n    if (clamped < value)\n        clamped = value;\n    m_endDelay = clamped;\n",
+      "old": "    m_endDelay = std::max(10, value);\n"
     }
   ],
   "version": 1

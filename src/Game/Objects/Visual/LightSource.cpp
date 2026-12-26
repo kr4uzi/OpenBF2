@@ -1,6 +1,6 @@
 /* RECON: partial 33:2793 */ #line 1 "Game/Objects/Visual/LightSource.cpp"
  
-
+#include <iostream>
 #include "LightSource.h"
 #include "LightDirectionArithmetic.h"
 #include "../ObjectTickArithmetic.h"
@@ -410,9 +410,25 @@ void LightSource::setAttenuationRange2(float range)
 float LightSource::getAttenuationRange1() const { return m_attenuationRange1; }
 float LightSource::getAttenuationRange2() const { return m_attenuationRange2; }
 
-void LightSource::setColor(const Vec3& color)         /* RECON: different 33:13105 */ { m_color = color; }
+void LightSource::setColor(const Vec3& color)         {
+    Vec3& dst = m_color;
+    const float x = color.x;
+    const float y = color.y;
+    const float z = color.z;
+    dst.x = x;
+    dst.y = y;
+    dst.z = z;
+}
 const Vec3& LightSource::getColor() const             { return m_color; }
-void LightSource::setSpecColor(const Vec3& color)     /* RECON: different 33:25421 */ { m_specColor = color; }
+void LightSource::setSpecColor(const Vec3& color)     {
+    Vec3& dst = m_specColor;
+    const float x = color.x;
+    const float y = color.y;
+    const float z = color.z;
+    dst.x = x;
+    dst.y = y;
+    dst.z = z;
+}
 const Vec3& LightSource::getSpecColor() const         { return m_specColor; }
 void LightSource::setHDRIntensity(float intensity)    { m_hdrIntensity = intensity; }
 float LightSource::getHDRIntensity() const            { return m_hdrIntensity; }
@@ -526,8 +542,8 @@ void LightSource::setAsSkyLight()
 
 void LightSource::setAttenuationIntensity(float intensity)
 /* RECON: different 33:31922 */ {
-    if (intensity < 0.0f)      intensity = 0.0f;
-    else if (intensity > 1.0f) intensity = 1.0f;
+    if (0.0f > intensity)      intensity = 0.0f;
+    else if (1.0f < intensity) intensity = 1.0f;
     m_attenuationIntensity = intensity;                           
     m_lightDirty = true;                                          
 }

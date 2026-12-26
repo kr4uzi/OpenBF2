@@ -183,6 +183,22 @@
     {
       "new": "    Vec3 hitPoint;\n    Vec3 terrainNormal;\n    unsigned char material;\n",
       "old": "    Vec3 hitPoint;\n    Vec3 terrainNormal;\n    hitPoint.x = 0.0f;\n    hitPoint.y = 0.0f;\n    hitPoint.z = 0.0f;\n    terrainNormal.x = 0.0f;\n    terrainNormal.y = 0.0f;\n    terrainNormal.z = 0.0f;\n    unsigned char material;\n"
+    },
+    {
+      "new": "    position.x = transform.m[12];\n    position.y = transform.m[13];\n    position.z = transform.m[14];\n",
+      "old": "    position = Vec3(transform.m[12], transform.m[13], transform.m[14]);\n"
+    },
+    {
+      "new": "    if (!vehicle)\n        return 0;\n    return static_cast<IAIObject*>(vehicle->getAIComponent());\n",
+      "old": "    return vehicle ? static_cast<IAIObject*>(vehicle->getAIComponent()) : 0;\n"
+    },
+    {
+      "new": "        if (!objectTemplate)\n            return false;\n        if (objectTemplate->getClassID() != world::CID_DestroyableObjectTemplate)\n            return false;\n        return static_cast<world::DestroyableObjectTemplate*>(objectTemplate)->usedByAi;\n",
+      "old": "        return objectTemplate && objectTemplate->getClassID() == world::CID_DestroyableObjectTemplate\n            && static_cast<world::DestroyableObjectTemplate*>(objectTemplate)->usedByAi;\n"
+    },
+    {
+      "new": "#include <iostream>\n#include \"BFObjectEnvironment.h\"\n",
+      "old": "\n#include \"BFObjectEnvironment.h\"\n"
     }
   ],
   "version": 1

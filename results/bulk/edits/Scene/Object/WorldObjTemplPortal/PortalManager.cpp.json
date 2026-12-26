@@ -43,6 +43,10 @@
     {
       "new": "    it->second->portalPassing->release();\n    delete it->second;\n    m_passingObjects.erase(it);\n",
       "old": "    PassingObjectData* data = it->second;\n    data->portalPassing->release();\n    ::operator delete(data);\n    m_passingObjects.erase(it);\n"
+    },
+    {
+      "new": "#include <iostream>\n#line 1\n#if defined(_MSC_VER) && !defined(_M_IX86)\n",
+      "old": "#if defined(_MSC_VER) && !defined(_M_IX86)\n"
     }
   ],
   "version": 1

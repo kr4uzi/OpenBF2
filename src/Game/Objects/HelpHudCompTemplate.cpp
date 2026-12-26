@@ -2,7 +2,7 @@
  
  
  
-
+#include <iostream>
 #include "HelpHudCompTemplate.h"
 
 #include "../../Core/Ids.h"
@@ -50,9 +50,10 @@ int HelpHudComp::release()
 
 void* HelpHudComp::queryInterface(unsigned int iid) const
 /* RECON: different 33:60345 */ {
-    if (iid == IID_IBase || iid == IID_IObjectComponent || iid == IID_IHelpHudComp)
-        return const_cast<HelpHudComp*>(this);
-    return 0;
+    HelpHudComp* self = const_cast<HelpHudComp*>(this);
+    if (iid == IID_IBase || iid == IID_IObjectComponent)
+        return self;
+    return iid == IID_IHelpHudComp ? self : 0;
 }
 
  
@@ -222,7 +223,7 @@ void* HelpHudCompTemplate::queryInterface(unsigned int iid) const
         return self;
     }
     if (iid == io::IID_IConsoleSaveable)
-        return static_cast<io::IConsoleSaveable*>(self);
+        return static_cast<io::IConsoleSaveable*>(const_cast<HelpHudCompTemplate*>(this));
     return 0;
 }
 

@@ -7,6 +7,26 @@
     {
       "new": "        b[i] = Vec3((corner.x - other.m_corners[0].x) * 0.5f,\n                    (corner.y - other.m_corners[0].y) * 0.5f,\n                    (corner.z - other.m_corners[0].z) * 0.5f);\n",
       "old": "        b[i] = {(corner.x - other.m_corners[0].x) * 0.5f,\n                (corner.y - other.m_corners[0].y) * 0.5f,\n                (corner.z - other.m_corners[0].z) * 0.5f};\n"
+    },
+    {
+      "new": "Vec3 BoundingBox::getMax() const\n{\n    float maxX = m_corners[0].x;\n    float maxY = m_corners[0].y;\n    float maxZ = m_corners[0].z;\n    for (int i = 1; i < 8; ++i)\n    {\n        if (m_corners[i].x > maxX) maxX = m_corners[i].x;\n        if (m_corners[i].y > maxY) maxY = m_corners[i].y;\n        if (m_corners[i].z > maxZ) maxZ = m_corners[i].z;\n    }\n    return Vec3(maxX, maxY, maxZ);\n}\n",
+      "old": "Vec3 BoundingBox::getMax() const\n{\n    Vec3 result = m_corners[0];\n    for (int i = 1; i < 8; ++i)\n    {\n        if (m_corners[i].x > result.x) result.x = m_corners[i].x;\n        if (m_corners[i].y > result.y) result.y = m_corners[i].y;\n        if (m_corners[i].z > result.z) result.z = m_corners[i].z;\n    }\n    return result;\n}\n"
+    },
+    {
+      "new": "Vec3 BoundingBox::getMin() const\n{\n    float minX = m_corners[0].x;\n    float minY = m_corners[0].y;\n    float minZ = m_corners[0].z;\n    for (int i = 1; i < 8; ++i)\n    {\n        if (minX > m_corners[i].x) minX = m_corners[i].x;\n        if (minY > m_corners[i].y) minY = m_corners[i].y;\n        if (minZ > m_corners[i].z) minZ = m_corners[i].z;\n    }\n    return Vec3(minX, minY, minZ);\n}\n",
+      "old": "Vec3 BoundingBox::getMin() const\n{\n    Vec3 result = m_corners[0];\n    for (int i = 1; i < 8; ++i)\n    {\n        if (result.x > m_corners[i].x) result.x = m_corners[i].x;\n        if (result.y > m_corners[i].y) result.y = m_corners[i].y;\n        if (result.z > m_corners[i].z) result.z = m_corners[i].z;\n    }\n    return result;\n}\n"
+    },
+    {
+      "new": "Vec3 BoundingBox::getCentre() const\n{\n    const float x = (m_corners[7].x + m_corners[0].x) * 0.5f;\n    const float y = (m_corners[7].y + m_corners[0].y) * 0.5f;\n    const float z = (m_corners[7].z + m_corners[0].z) * 0.5f;\n    return Vec3(x, y, z);\n}\n",
+      "old": "Vec3 BoundingBox::getCentre() const\n{\n    return Vec3((m_corners[7].x + m_corners[0].x) * 0.5f,\n            (m_corners[7].y + m_corners[0].y) * 0.5f,\n            (m_corners[7].z + m_corners[0].z) * 0.5f);\n}\n"
+    },
+    {
+      "new": "    float maxX = m_corners[0].x;\n    float maxY = m_corners[0].y;\n    float maxZ = m_corners[0].z;\n    const Vec3* corner = m_corners + 1;\n    for (int i = 0; i < 7; ++i, ++corner)\n    {\n        if (corner->x > maxX) maxX = corner->x;\n        if (corner->y > maxY) maxY = corner->y;\n        if (corner->z > maxZ) maxZ = corner->z;\n    }\n",
+      "old": "    float maxX = m_corners[0].x;\n    float maxY = m_corners[0].y;\n    float maxZ = m_corners[0].z;\n    for (int i = 1; i < 8; ++i)\n    {\n        if (m_corners[i].x > maxX) maxX = m_corners[i].x;\n        if (m_corners[i].y > maxY) maxY = m_corners[i].y;\n        if (m_corners[i].z > maxZ) maxZ = m_corners[i].z;\n    }\n"
+    },
+    {
+      "new": "    float minX = m_corners[0].x;\n    float minY = m_corners[0].y;\n    float minZ = m_corners[0].z;\n    const Vec3* corner = m_corners + 1;\n    for (int i = 0; i < 7; ++i, ++corner)\n    {\n        if (minX > corner->x) minX = corner->x;\n        if (minY > corner->y) minY = corner->y;\n        if (minZ > corner->z) minZ = corner->z;\n    }\n",
+      "old": "    float minX = m_corners[0].x;\n    float minY = m_corners[0].y;\n    float minZ = m_corners[0].z;\n    for (int i = 1; i < 8; ++i)\n    {\n        if (minX > m_corners[i].x) minX = m_corners[i].x;\n        if (minY > m_corners[i].y) minY = m_corners[i].y;\n        if (minZ > m_corners[i].z) minZ = m_corners[i].z;\n    }\n"
     }
   ],
   "version": 1

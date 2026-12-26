@@ -60,11 +60,14 @@ namespace world {
 
  
 void getRagDollBoneIndex(int bone, int& primary, int& secondary)
-/* RECON: different 33:64663 */ {
+{
     primary = 6;
     secondary = -1;
+    if (bone == -1)
+        return;
     switch (bone)
     {
+    case 47: primary = 47; break;
     case 1: primary = 1; break;
     case 2: case 3: primary = 2; break;
     case 6: primary = 6; break;
@@ -74,7 +77,6 @@ void getRagDollBoneIndex(int bone, int& primary, int& secondary)
     case 17: primary = 16; break;
     case 31: primary = 31; break;
     case 33: primary = 32; break;
-    case 47: primary = 47; break;
     }
 }
 
@@ -1439,11 +1441,9 @@ void Soldier::applyExplosionForce(const Vec3& force)
     if (m_ragDoll && !m_ragDoll->m_awake)
         return;
     const float k = *rd_expForceMod;
-    Vec3 scaled;
-    scaled.x = force.x * k;
-    scaled.y = force.y * k;
-    scaled.z = k * force.z;
-    m_explosionForce = scaled;
+    m_explosionForce.x = force.x * k;
+    m_explosionForce.y = force.y * k;
+    m_explosionForce.z = k * force.z;
     m_explosionForceTime = 0.5f;                                              
 }
 
@@ -1758,21 +1758,22 @@ void Soldier::reviveAnimations()
 
  
 Vec3 Soldier::getLowestVisiblePosition() const
-/* RECON: different 33:18338 */ {
+{
     Vec3 result;
     result.x = 0.0f;
     result.y = 0.0f;
     result.z = 0.0f;
-    if (m_ragDoll)
+    if (!m_ragDoll)
     {
-        result = m_ragDoll->getLowestVisiblePosition();
+        const Vec3& position = getAbsolutePosition();
+        float lowestY = position.y;
+        result.x = position.x;
+        result.z = position.z;
+        result.y = lowestY + -1.0f;
     }
     else
     {
-        const Vec3& position = getAbsolutePosition();
-        result.x = position.x;
-        result.z = position.z;
-        result.y = position.y + -1.0f;
+        result = m_ragDoll->getLowestVisiblePosition();
     }
     return result;
 }

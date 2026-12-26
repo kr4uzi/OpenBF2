@@ -134,8 +134,8 @@ public:
     void playSound(const std::string&);
     void browseModHomepage(const std::string&);
     void restartBF2();
-    void activateMod(const std::string&);
-    void activateModAndJoinServer(const std::string&, const std::string&);
+    bool activateMod(const std::string&);
+    bool activateModAndJoinServer(const std::string&, const std::string&);
 #if !DEDICATED
      
     bool buildRestartCommandLine(const std::string& modPath, const std::string* joinAddress);

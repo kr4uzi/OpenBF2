@@ -19,6 +19,22 @@
     {
       "new": "    const float elevation = acosf(z);\n",
       "old": "    const float elevation =\n#if DEDICATED && !defined(_MSC_VER)\nbf2x87::libAcosfStored  \n#else\nacosf\n#endif\n(z);\n"
+    },
+    {
+      "new": "    m_buffer    = buf;\n    m_sizeBytes = sizeBytes;\n    m_bitLimit  = 0;\n",
+      "old": "    m_buffer    = buf;           \n    m_bitLimit  = 0;             \n    m_sizeBytes = sizeBytes;     \n"
+    },
+    {
+      "new": "BitStream::BitStream(unsigned char* buf, unsigned int sizeBytes)\n{\n    float* cv = m_compressionVector;\n    cv[0] = 0.0f;\n    cv[1] = 0.0f;\n    cv[2] = 0.0f;\n    m_ownsBuffer = false;\n",
+      "old": "BitStream::BitStream(unsigned char* buf, unsigned int sizeBytes)\n{\n    m_compressionVector[0] = 0.0f;       \n    m_compressionVector[1] = 0.0f;\n    m_compressionVector[2] = 0.0f;\n    m_ownsBuffer = false;                \n"
+    },
+    {
+      "new": "void BitStream::resetCompressionVector()\n{\n    float* cv = m_compressionVector;\n    cv[0] = 0.0f;\n    cv[1] = 0.0f;\n    cv[2] = 0.0f;\n    m_hasCompressionVector = false;\n}\n",
+      "old": "void BitStream::resetCompressionVector()\n{\n    m_compressionVector[0] = 0.0f;\n    m_compressionVector[1] = 0.0f;\n    m_compressionVector[2] = 0.0f;\n    m_hasCompressionVector = false;\n}\n"
+    },
+    {
+      "new": "#include <iostream>\n#line 1\n#if defined(_MSC_VER) && !defined(_M_IX86)\n",
+      "old": "#if defined(_MSC_VER) && !defined(_M_IX86)\n"
     }
   ],
   "version": 1

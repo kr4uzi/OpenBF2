@@ -47,6 +47,10 @@
     {
       "new": "    typedef std::map<unsigned int, std::string>::const_iterator Iter;\n    Iter it;\n    const std::string& className = name;\n    const std::string::size_type length = className.length();\n    for (it = m_tempClasses.begin(); it != m_tempClasses.end(); ++it)\n    {\n        if (length == it->second.length() &&\n            compareIgnoreCase(className.c_str(), it->second.c_str(),\n                              static_cast<int>(className.length())) == 0)\n",
       "old": "    typedef std::map<unsigned int, std::string>::const_iterator Iter;\n    for (Iter it = m_tempClasses.begin(); it != m_tempClasses.end(); ++it)\n    {\n        if (name.length() == it->second.length() &&\n            compareIgnoreCase(name.c_str(), it->second.c_str(),\n                              static_cast<int>(name.length())) == 0)\n"
+    },
+    {
+      "new": "#include <iostream>\n#include \"ObjectTemplateManager.h\"\n",
+      "old": " \n#include \"ObjectTemplateManager.h\"\n"
     }
   ],
   "version": 1

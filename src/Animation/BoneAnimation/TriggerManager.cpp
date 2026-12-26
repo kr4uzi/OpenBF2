@@ -1,6 +1,6 @@
 /* RECON: partial 33:3273 */ #line 1 "Animation/BoneAnimation/TriggerManager.cpp"
  
-
+#include <iostream>
 #include "TriggerManager.h"
 
 #include "Trigger.h"

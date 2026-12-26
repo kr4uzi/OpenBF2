@@ -39,6 +39,10 @@
     {
       "new": "    CollisionMeshTemplate* tmpl = m_template;\n    return tmpl->m_directory + tmpl->m_name;\n",
       "old": "    return m_template->m_directory + m_template->m_name;\n"
+    },
+    {
+      "new": "#include <iostream>\n#include \"CollisionMesh.h\"\n",
+      "old": "\n#include \"CollisionMesh.h\"\n"
     }
   ],
   "version": 1

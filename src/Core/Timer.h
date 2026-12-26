@@ -26,6 +26,9 @@ public:
      
  
     long long getCount();
+
+private:
+    int m_reserved;
 };
 
  

@@ -3,6 +3,10 @@
     {
       "new": "#include <iostream>\n#include \"ExplosionEffectMolotovCocktail.h\"\n",
       "old": " \n#include \"ExplosionEffectMolotovCocktail.h\"\n"
+    },
+    {
+      "new": "    SObjectTick tick;\n    tick.player = player;\n    tick.tick = 0.0f;\n    std::list<SObjectTick>::iterator pos = ticks.end();\n    ticks.insert(pos, tick);\n",
+      "old": "    const SObjectTick tick = {player, 0.0f};\n    ticks.push_back(tick);\n"
     }
   ],
   "version": 1

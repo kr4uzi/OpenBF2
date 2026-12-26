@@ -59,6 +59,10 @@
     {
       "new": "        TriggerManager::m_instance->handleEvent(TriggerType_Object, sourceProjectile, -1);",
       "old": "        triggerManager->handleEvent(TriggerType_Object, sourceProjectile, -1);"
+    },
+    {
+      "new": " \n \nfloat GameLogicExplosion::getExplosionRadiusMod(float radius, float distance)\n{\n    const float innerRadius = radius * *g_explosionHotSpot;\n    if (!(innerRadius <= distance))\n        return 1.0f;\n\n    const float falloff = (distance - innerRadius) / (radius - innerRadius);\n    float result = 1.0f - falloff;\n    if (result < 0.0f)\n        result = 0.0f;\n    if (result > 1.0f)\n        result = 1.0f;\n    return result;\n}\n",
+      "old": " \n \nfloat GameLogicExplosion::getExplosionRadiusMod(float radius, float distance)\n{\n    const float innerRadius = radius * *g_explosionHotSpot;\n    float result = 1.0f;\n    if (innerRadius <= distance)\n        result = 1.0f - (distance - innerRadius) / (radius - innerRadius);\n    if (result < 0.0f)\n        result = 0.0f;\n    if (result > 1.0f)\n        result = 1.0f;\n    return result;\n}\n"
     }
   ],
   "version": 1

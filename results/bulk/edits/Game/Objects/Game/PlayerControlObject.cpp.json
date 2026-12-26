@@ -219,6 +219,66 @@
     {
       "new": "        IPlayerControlObject* pco = pcoFindParentPco(pcoWeakTarget<IObject>(m_occupyingObject));\n        pco->setActiveCamera(cameraId);                           \n",
       "old": "        IPlayerControlObject* pco = 0;\n        for (IObject* node = pcoWeakTarget<IObject>(m_occupyingObject); node; node = node->getParent())\n        {\n            pco = static_cast<IPlayerControlObject*>(\n                      node->queryInterface(IID_IPlayerControlObject));\n            if (pco)\n                break;\n        }\n        pco->setActiveCamera(cameraId);                           \n"
+    },
+    {
+      "new": "",
+      "old": "    _pad17 = false;\n"
+    },
+    {
+      "new": "getNormalizedUnderwaterTime() const { return 1.0f; }\n",
+      "old": "getNormalizedUnderwaterTime() const { return 0.0f; }\n"
+    },
+    {
+      "new": "    int team = m_defaultTeam;\n    IPlayerControlObject* rootPco = 0;\n",
+      "old": "    const int defaultTeam = m_defaultTeam;                                      \n    IPlayerControlObject* rootPco = 0;\n"
+    },
+    {
+      "new": "        for (std::map<int, IPlayerControlObject*>::iterator it = rootPco->getPcos()->begin();\n             it != rootPco->getPcos()->end(); ++it)\n        {\n            if (IPlayer* occupant = it->second->getOccupingPlayer())\n            {\n                team = occupant->getTeam();\n                break;\n            }\n        }\n    }\n    return team;\n",
+      "old": "        std::map<int, IPlayerControlObject*>* pcos = rootPco->getPcos();       \n        for (std::map<int, IPlayerControlObject*>::iterator it = pcos->begin(); it != pcos->end(); ++it)\n        {\n            if (IPlayer* occupant = it->second->getOccupingPlayer())            \n                return occupant->getTeam();                                     \n        }\n    }\n    return defaultTeam;\n"
+    },
+    {
+      "new": "        if (m_constant1 > 0.0f) {\n            if ((((0))>=((sprintFactor)))) {\n                const float stamina=(((((dt))/((m_constant1))))+((m_stamina)));\n                m_stamina=((float)((((1))>(stamina)) ? stamina : (1)));\n            }\n        } else {\n            m_stamina=1;\n        }\n",
+      "old": "        if (!(((m_constant1))>((0)))) m_stamina=1;\n        else if ((((0))>=((sprintFactor)))) {\n            const float stamina=(((((dt))/((m_constant1))))+((m_stamina)));\n            m_stamina=((float)((((1))>(stamina)) ? stamina : (1)));\n        }\n"
+    },
+    {
+      "new": "    const Vec3 start(position.x, position.y + extent, position.z);\n    const Vec3 down(0.0f, extent * -2.0f, 0.0f);\n",
+      "old": "    Vec3 start(position.x, position.y, position.z);\n    start.y += extent;\n    const Vec3 down(0.0f, extent * -2.0f, 0.0f);\n"
+    },
+    {
+      "new": "void PlayerControlObject::enableCachedObject()\n{\n    if (m_spawnPoints.size() > 0)\n    {\n",
+      "old": "void PlayerControlObject::enableCachedObject()\n{\n    if (!m_spawnPoints.empty())                                   \n    {\n"
+    },
+    {
+      "new": "                group->setActive(true);                           \n                for (int i = 0; i < static_cast<int>(m_spawnPoints.size()); ++i)\n                    static_cast<SpawnManager*>(spawnManager)->addSpawnPoint(\n                        getSpawnPoint(m_spawnPoints[i]), m_spawnGroupId);               \n",
+      "old": "                group->setActive(true);                           \n                for (unsigned int i = 0; i < m_spawnPoints.size(); ++i)\n                    static_cast<SpawnManager*>(spawnManager)->addSpawnPoint(\n                        getSpawnPoint(m_spawnPoints[i]), m_spawnGroupId);               \n"
+    },
+    {
+      "new": "        if (first)\n            running = a / b;\n        else\n            running = (a / b + running) * 0.5f;\n        first = false;\n    }\n    float v = running * 15.0f;\n",
+      "old": "#if DEDICATED && !defined(_MSC_VER)\n        running=soldier_input_arithmetic::ammoAverage(a,b,running,first);\n#else\n        if (first)\n            running = a / b;\n        else\n            running = (a / b + running) * 0.5f;\n#endif\n        first = false;\n    }\n#if DEDICATED && !defined(_MSC_VER)\n    return soldier_input_arithmetic::ammoGauge(running);\n#else\n    float v = running * 15.0f;\n"
+    },
+    {
+      "new": "        v = 15.0f;\n    return static_cast<int>(std::floor(v));\n}\n",
+      "old": "        v = 15.0f;\n    return static_cast<int>(std::floor(v));\n#endif\n}\n"
+    },
+    {
+      "new": "inline IPlayerControlObject* findPlayerControlObjectUpwards(IObject* object)\n{\n    for (; object; object = object->getParent())\n    {\n        IPlayerControlObject* pco = static_cast<IPlayerControlObject*>(\n            object->queryInterface(IID_IPlayerControlObject));\n        if (pco)\n            return pco;\n    }\n    return 0;\n}\n\nvoid PlayerControlObject::nextCamera()\n{\n",
+      "old": "void PlayerControlObject::nextCamera()\n{\n"
+    },
+    {
+      "new": "        findPlayerControlObjectUpwards(occupying)->nextCamera();\n",
+      "old": "        IPlayerControlObject* pco = 0;\n        for (IObject* object = occupying; object; object = object->getParent())\n        {\n            pco = static_cast<IPlayerControlObject*>(\n                object->queryInterface(IID_IPlayerControlObject));\n            if (pco)\n                break;\n        }\n        pco->nextCamera();                                                        \n"
+    },
+    {
+      "new": "        IPlayerControlObject* pco =\n            findPlayerControlObjectUpwards(pcoWeakTarget<IObject>(m_occupyingObject));\n        if (pco && !pco->getOccupingPlayer())\n        {\n            if (false)\n                Debug(DEBUGTYPE_6, \"Game/Objects/Game/PlayerControlObject.cpp\", __LINE__, \"\")\n                    << \"TBM: No player!\";\n        }\n",
+      "old": "        IPlayerControlObject* pco = 0;\n        for (IObject* o = pcoWeakTarget<IObject>(m_occupyingObject); o; o = o->getParent())\n        {\n            pco = static_cast<IPlayerControlObject*>(o->queryInterface(IID_IPlayerControlObject));\n            if (pco)\n                break;\n        }\n        if (pco)\n            pco->getOccupingPlayer();\n"
+    },
+    {
+      "new": "        result = m_isSprinting ? result : 43;\n",
+      "old": "        if (!m_isSprinting) result=43;\n"
+    },
+    {
+      "new": "#include <iostream>\n#include \"PlayerControlObject.h\"\n",
+      "old": "\n#include \"PlayerControlObject.h\"\n"
     }
   ],
   "version": 1

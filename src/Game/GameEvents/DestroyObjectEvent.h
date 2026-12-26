@@ -18,7 +18,7 @@ public:
     /* RECON: unverified */ {
     }
     DestroyObjectEvent() : m_netId(0) /* RECON: unverified */ {}
-    virtual ~DestroyObjectEvent() /* RECON: different 33:15620 33:25295 */ {}
+    virtual ~DestroyObjectEvent() {}
 
     virtual int getType() const { return GEDestroyObject; }
     virtual void logInfo(bool, int);

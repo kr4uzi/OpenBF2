@@ -101,7 +101,9 @@ bool PunkBusterFilterAgent::match(const unsigned char* data, unsigned int size)
      
     static const unsigned char header[7] = { 0xFF, 0xFF, 0xFF, 0xFF, 'P', 'B', '_' };
 
-    return size > 6 && std::memcmp(data, header, 7) == 0;
+    if (size <= 6)
+        return false;
+    return std::memcmp(data, header, 7) == 0;
 }
 
 bool PacketFilter::processPacket(const unsigned char* data, unsigned int size)

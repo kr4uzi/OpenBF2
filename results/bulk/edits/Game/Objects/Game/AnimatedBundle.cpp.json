@@ -1,0 +1,21 @@
+{
+  "edits": [
+    {
+      "new": "int left = m_refCount;\n    --left;\n",
+      "old": "const int left = m_refCount - 1;\n"
+    },
+    {
+      "new": "",
+      "old": "const bool last = (m_refCount == 1);\n"
+    },
+    {
+      "new": "if (left == 0)\n",
+      "old": "if (last)\n"
+    },
+    {
+      "new": "return (iid == IID_IAnimatedBundle) ?\n        static_cast<IAnimatedBundle*>(const_cast<AnimatedBundle*>(this)) : 0;\n",
+      "old": "if (iid == IID_IAnimatedBundle)\n"
+    }
+  ],
+  "version": 1
+}

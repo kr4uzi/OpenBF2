@@ -51,7 +51,12 @@ AsyncMultiStream::AsyncMultiStream(IAsyncStream* stream)
 /* RECON: different 33:29550 33:52718 */ {
 }
 AsyncMultiStream::~AsyncMultiStream() {}
-bool AsyncMultiStream::isCompleted() /* RECON: different 33:17174 */ { return m_started && m_current == -1; }
+bool AsyncMultiStream::isCompleted()
+/* RECON: different 33:17174 */ {
+    if (m_started)
+        return m_current == -1;
+    return false;
+}
 
  
 bool AsyncMultiStream::wait(int) { return false; }
@@ -182,10 +187,9 @@ int AsyncMultiStreamer::getRef()
 int AsyncMultiStreamer::release()
 /* RECON: different 33:41059 */ {
     const int count = m_refCount - 1;
-    const bool dead = (m_refCount == 1);
     m_refCount = count;
 
-    if (dead)
+    if (count == 0)
         delete this;             
 
     return count;
@@ -220,10 +224,12 @@ int AsyncMultiStream::release()
 
  
 void* AsyncMultiStream::queryInterface(unsigned int iid) const
-/* RECON: different 33:66429 */ {
-    if (iid == IID_IBase || iid == IID_IAsyncResult || iid == IID_IAsyncMultiStream)
+{
+    if (iid == IID_IBase)
         return const_cast<AsyncMultiStream*>(this);
-    return 0;
+    if (iid == IID_IAsyncResult)
+        return const_cast<AsyncMultiStream*>(this);
+    return (iid == IID_IAsyncMultiStream) ? const_cast<AsyncMultiStream*>(this) : 0;
 }
 
  

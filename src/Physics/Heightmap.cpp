@@ -1,7 +1,7 @@
 /* RECON: partial 33:3662 */ #line 1 "Physics/Heightmap.cpp"
  
  
-
+#include <iostream>
 #include "Heightmap.h"
 #include "HeightmapRayArithmetic.h"
 #include "../Platform/X87Compat.h"
@@ -242,7 +242,13 @@ unsigned char Heightmap::getMaterialFromGrid(int x, int z) const
     return 0;
 }
 
-void Heightmap::addRef()  /* RECON: different 33:19472 */ { ++m_refCount; }
+void Heightmap::addRef()
+/* RECON: different 33:19472 */ {
+    Heightmap* self = this;
+    int count = self->m_refCount;
+    count = count + 1;
+    self->m_refCount = count;
+}
 
  
  
@@ -597,8 +603,15 @@ void Heightmap::getTriangleAndNormalAndMaterialInWorldCoords(
 
  
  
+inline void setHeightmapVec3(Vec3& v, float x, float y, float z)
+/* RECON: unverified */ {
+    v.x = x;
+    v.y = y;
+    v.z = z;
+}
+
 void Heightmap::getSquareInLocalCoords(float x, float z, Vec3* corners, bool& flipped) const
-/* RECON: different 33:68065 */ {
+{
 #if DEDICATED && !defined(_MSC_VER)
      
      
@@ -609,33 +622,23 @@ void Heightmap::getSquareInLocalCoords(float x, float z, Vec3* corners, bool& fl
     const float bz = floorf(gz);
     const int ix = (int)bx;
     const int iz = (int)bz;
-    flipped = !(gz - bz >= 1.0f - (gx - bx));
+    if (1.0f - (gx - bx) > gz - bz)
+        flipped = true;
+    else
+        flipped = false;
 
-    const float x0 = bx * m_scale.x;
-    const float h00 = (float)getHeightFromGrid(ix, iz);
-    corners[0].x = x0;
-    corners[0].y = h00 * m_scale.y;
-    corners[0].z = bz * m_scale.z;
-
-    const float nextX = bx + 1.0f;
-    const float x1 = nextX * m_scale.x;
-    const float h10 = (float)getHeightFromGrid(ix + 1, iz);
-    corners[1].x = x1;
-    corners[1].y = h10 * m_scale.y;
-    corners[1].z = bz * m_scale.z;
-
-    const float x2 = bx * m_scale.x;
-    const float h01 = (float)getHeightFromGrid(ix, iz + 1);
-    const float nextZ = bz + 1.0f;
-    corners[2].x = x2;
-    corners[2].y = h01 * m_scale.y;
-    corners[2].z = nextZ * m_scale.z;
-
-    const float x3 = nextX * m_scale.x;
-    const float h11 = (float)getHeightFromGrid(ix + 1, iz + 1);
-    corners[3].x = x3;
-    corners[3].y = h11 * m_scale.y;
-    corners[3].z = nextZ * m_scale.z;
+    setHeightmapVec3(corners[0], bx * m_scale.x,
+                     (float)getHeightFromGrid(ix, iz) * m_scale.y,
+                     bz * m_scale.z);
+    setHeightmapVec3(corners[1], (bx + 1.0f) * m_scale.x,
+                     (float)getHeightFromGrid(ix + 1, iz) * m_scale.y,
+                     bz * m_scale.z);
+    setHeightmapVec3(corners[2], bx * m_scale.x,
+                     (float)getHeightFromGrid(ix, iz + 1) * m_scale.y,
+                     (bz + 1.0f) * m_scale.z);
+    setHeightmapVec3(corners[3], (bx + 1.0f) * m_scale.x,
+                     (float)getHeightFromGrid(ix + 1, iz + 1) * m_scale.y,
+                     (bz + 1.0f) * m_scale.z);
 #else
     const float gx = x * m_invScale.x, gz = z * m_invScale.z;
     const float bx = floorf(gx), bz = floorf(gz);
@@ -674,29 +677,25 @@ void Heightmap::internalPhongGetNormal(int x, int z, Vec3& normal) const
      
     
     Vec3 edgeX;
-    Vec3 n;
-    const float height = (float)getHeightFromGrid(x, z);
-    edgeX.x = m_scale.x;
-    edgeX.y = ((float)getHeightFromGrid(x + 1, z) - height) * m_scale.y;
-    edgeX.z = 0.0f;
     Vec3 edgeZ;
-    edgeZ.x = 0.0f;
-    edgeZ.y = ((float)getHeightFromGrid(x, z + 1) - height) * m_scale.y;
-    edgeZ.z = m_scale.x;
+    const float height = (float)getHeightFromGrid(x, z);
+    setHeightmapVec3(edgeX, m_scale.x,
+                     ((float)getHeightFromGrid(x + 1, z) - height) * m_scale.y,
+                     0.0f);
+    setHeightmapVec3(edgeZ, 0.0f,
+                     ((float)getHeightFromGrid(x, z + 1) - height) * m_scale.y,
+                     m_scale.x);
 
-    n.x = edgeZ.y * edgeX.z - edgeZ.z * edgeX.y;
-    n.y = edgeZ.z * edgeX.x - edgeZ.x * edgeX.z;
-    n.z = edgeZ.x * edgeX.y - edgeZ.y * edgeX.x;
-    normal.x = n.x;
-    normal.y = n.y;
-    normal.z = n.z;
+    normal.x = edgeZ.y * edgeX.z - edgeZ.z * edgeX.y;
+    normal.y = edgeZ.z * edgeX.x - edgeZ.x * edgeX.z;
+    normal.z = edgeZ.x * edgeX.y - edgeZ.y * edgeX.x;
 
-    const float lengthSq = n.x * n.x + n.y * n.y + n.z * n.z;
+    const float lengthSq = normal.x * normal.x + normal.y * normal.y + normal.z * normal.z;
     if (fabsf(lengthSq - 1.0f) < FLT_EPSILON)
         return;
     if (fabsf(lengthSq) < FLT_EPSILON)
     {
-        normal.x = normal.y = normal.z = 0.0f;
+        setHeightmapVec3(normal, 0.0f, 0.0f, 0.0f);
         return;
     }
     const float inverseLength = 1.0f / sqrtf(lengthSq);
@@ -2067,7 +2066,14 @@ void Heightmap::setSeaWaterLevel(float level) { m_seaWaterLevel = level; }
 float Heightmap::getSeaWaterLevel() { return m_seaWaterLevel; }
 
 int  Heightmap::getMaterialScale() const  { return m_materialScale; }
-void Heightmap::setMaterialScale(int scale) /* RECON: different 33:23879 */ { m_materialScale = scale; }
+static inline void touchScratchBuffer(const void*) /* RECON: unverified */ {}
+
+void Heightmap::setMaterialScale(int scale)
+{
+    unsigned char scratch[0x138];
+    touchScratchBuffer(scratch);
+    m_materialScale = scale;
+}
 
  
  
@@ -2091,15 +2097,15 @@ bool Heightmap::saveMaterialData(const std::string&) const { return false; }
  
 int Heightmap::getHeightFromGrid(int x, int z) const
 /* RECON: different 33:57412 */ {
-    const int index = m_halfSizeX + x + (m_halfSizeZ + z) * m_sizeX;
+    int height = 0;
     if (m_bitResolution == 8)
-        return static_cast<const unsigned char*>(m_heightData)[index];
-    if (m_bitResolution == 16)
-        return static_cast<const unsigned short*>(m_heightData)[index];
-
-    Debug(DEBUGTYPE_6, "Physics/Heightmap.cpp", 462, __FUNCTION__)
-        << "Heightmap bit depth of " << m_bitResolution << " is not supported.";
-    return 0;
+        height = ((const unsigned char*)m_heightData)[(z + m_halfSizeZ) * m_sizeX + (x + m_halfSizeX)];
+    else if (m_bitResolution == 16)
+        height = ((const unsigned short*)m_heightData)[(z + m_halfSizeZ) * m_sizeX + (x + m_halfSizeX)];
+    else
+        Debug(DEBUGTYPE_6, "Physics/Heightmap.cpp", 462)
+            << "Heightmap bit depth of " << m_bitResolution << " is not supported.";
+    return height;
 }
 
  

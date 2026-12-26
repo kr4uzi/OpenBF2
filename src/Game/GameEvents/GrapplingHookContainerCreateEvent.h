@@ -19,7 +19,7 @@ public:
      
     GrapplingHookContainerCreateEvent(int playerId, int ropeNetId, int field14, float field18);
     GrapplingHookContainerCreateEvent() /* RECON: unverified */ {}                    
-    virtual ~GrapplingHookContainerCreateEvent() /* RECON: different 33:16205 33:22210 */ {}
+    virtual ~GrapplingHookContainerCreateEvent() {}
 
     virtual int  getType() const;                             
     virtual void executeClient();

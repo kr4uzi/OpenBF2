@@ -3,6 +3,50 @@
     {
       "new": "    int references = m_refCount; --references; m_refCount = references;\n",
       "old": "    const int references = --m_refCount;\n"
+    },
+    {
+      "new": "#include <algorithm>\n#include <new>\n",
+      "old": "#include <new>\n"
+    },
+    {
+      "new": "        const unsigned int chunk = std::min(remaining, static_cast<unsigned int>(512));\n",
+      "old": "        const unsigned int chunk = remaining < 512 ? remaining : 512;\n"
+    },
+    {
+      "new": "    if (m_reader->eof())\n        return 0;\n    return 1;\n",
+      "old": "    return m_reader->eof() ? 0 : 1;\n"
+    },
+    {
+      "new": "    if (iid == IID_IBase)\n        return const_cast<ZStream*>(this);\n    return (iid == IID_IStream) ? const_cast<ZStream*>(this) : 0;\n",
+      "old": "    if (iid == IID_IBase || iid == IID_IStream)\n        return const_cast<ZStream*>(this);\n    return 0;\n"
+    },
+    {
+      "new": "    unsigned int remaining = count;\n    const unsigned int maxChunk = 512;\n    if (!remaining)\n",
+      "old": "    unsigned int remaining = count;\n    if (!remaining)\n"
+    },
+    {
+      "new": "        const unsigned int chunk = std::min(remaining, maxChunk);\n",
+      "old": "        const unsigned int chunk = std::min(remaining, static_cast<unsigned int>(512));\n"
+    },
+    {
+      "new": "    return m_reader->eof() ? 0 : 1;\n",
+      "old": "    if (m_reader->eof())\n        return 0;\n    return 1;\n"
+    },
+    {
+      "new": "    do {\n        unsigned int pending = remaining;\n        const unsigned int chunk = std::min(pending, maxChunk);\n        const unsigned int got = read(skipBuf, chunk);\n        if (!got)\n            return 0;\n        remaining -= got;\n    } while (remaining);\n    return 1;\n",
+      "old": "    for (;;) {\n        const unsigned int chunk = std::min(remaining, maxChunk);\n        const unsigned int got = read(skipBuf, chunk);\n        if (!got)\n            return 0;\n        remaining -= got;\n        if (!remaining)\n            return 1;\n    }\n"
+    },
+    {
+      "new": "IStream* ZStream::clone()\n{\n    unsigned char scratch[328];\n    return 0;\n}\n",
+      "old": "IStream* ZStream::clone() { return 0; }\n"
+    },
+    {
+      "new": "    unsigned int remaining = count;\n    if (!remaining)\n        return 1;\n    do {\n        unsigned int pending = remaining;\n        const unsigned int chunk = std::min(pending, 512u);\n",
+      "old": "    unsigned int remaining = count;\n    const unsigned int maxChunk = 512;\n    if (!remaining)\n        return 1;\n    do {\n        unsigned int pending = remaining;\n        const unsigned int chunk = std::min(pending, maxChunk);\n"
+    },
+    {
+      "new": "    unsigned char scratch[312];\n",
+      "old": "    unsigned char scratch[328];\n"
     }
   ],
   "version": 1

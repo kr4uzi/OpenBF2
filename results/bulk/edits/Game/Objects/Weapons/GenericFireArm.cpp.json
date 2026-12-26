@@ -219,6 +219,50 @@
     {
       "new": "bool GenericFireArm::isSelectable() const\n{\n    if (m_template->m_isSelectable\n        && (!m_fireComp || m_fireComp->isSelectable()))\n    {\n        if (!m_ammoComp || m_ammoComp->isSelectable()\n            || (m_fireComp && !m_fireComp->launchesProjectiles(-1)))\n            return true;\n    }\n    return false;\n}\n",
       "old": "bool GenericFireArm::isSelectable() const\n{\n    if (!m_template->m_isSelectable)                          \n        return false;\n    if (m_fireComp && !m_fireComp->isSelectable())\n        return false;\n    if (!m_ammoComp)\n        return true;\n    if (m_ammoComp->isSelectable())\n        return true;\n    return m_fireComp && !m_fireComp->launchesProjectiles(-1);\n}\n"
+    },
+    {
+      "new": "int  GenericFireArm::release()\n{\n    int count = m_refCount;\n    --count;\n",
+      "old": "int  GenericFireArm::release()\n{\n    int count = m_refCount - 1;\n"
+    },
+    {
+      "new": "    if (!m_deviationComp)\n        return Vec3(0.0f, 0.0f, 0.0f);\n    return m_deviationComp->deviatePosition(position, projectileIndex);\n",
+      "old": "    if (m_deviationComp)\n        return m_deviationComp->deviatePosition(position, projectileIndex);\n\n    return Vec3::getZero();\n"
+    },
+    {
+      "new": "bool GenericFireArm::is1P()\n{\n    bool result = false;\n    if (getPlayer())\n        result = getPlayer()->hasFirstPersonView();\n    return result;\n}\n",
+      "old": "bool GenericFireArm::is1P()\n{\n    if (!getPlayer())\n        return false;\n    return getPlayer()->hasFirstPersonView();\n}\n"
+    },
+    {
+      "new": "    if (static_cast<int>(m_fireComp->getFireState()) <= 0)\n        return true;\n    if (static_cast<int>(m_fireComp->getFireState()) > 3)\n        return true;\n    return false;\n",
+      "old": "    if (static_cast<int>(m_fireComp->getFireState()) <= 0)\n        return true;\n    return static_cast<int>(m_fireComp->getFireState()) > 3;\n"
+    },
+    {
+      "new": "    if (m_fireComp)\n        return m_fireComp->isWaitingForMissileConfirm();\n    return false;\n",
+      "old": "    return m_fireComp && m_fireComp->isWaitingForMissileConfirm();\n"
+    },
+    {
+      "new": "    if (getPlayer())\n    {\n        if (getPlayer()->hasFirstPersonView())\n            result = true;\n    }\n",
+      "old": "    if (getPlayer())\n        result = getPlayer()->hasFirstPersonView();\n"
+    },
+    {
+      "new": "#include <iostream>\n#include \"GenericFireArm.h\"\n",
+      "old": "\n#include \"GenericFireArm.h\"\n"
+    },
+    {
+      "new": "void GenericFireArm::initComponents()\n{\n    if (false)\n        Debug(DEBUGTYPE_6, \"Game/Objects/Weapons/GenericFireArm.cpp\", __LINE__)\n            << \"initComponents\";\n\n    WeaponInitEvent event;\n    event.firearmTemplate = m_template;\n    event.roundsPerMinute = 0;\n",
+      "old": "void GenericFireArm::initComponents()\n{\n    WeaponInitEvent event = { m_template, 0 };\n"
+    },
+    {
+      "new": "    if (false)\n        Debug(DEBUGTYPE_6, \"Game/Objects/Weapons/GenericFireArm.cpp\", __LINE__)\n            << \"getMaxProjectilesToFire\";\n\n    int result = 0;\n    FireRate fireRate = static_cast<FireRate>(0);\n    const int burstSize = m_fireComp->getBurstSize();\n    if (m_fireComp)\n",
+      "old": "    int result = 0;\n    const int burstSize = m_fireComp->getBurstSize();\n    FireRate fireRate = static_cast<FireRate>(0);\n    if (m_fireComp)\n"
+    },
+    {
+      "new": "        if (ammo && ammo->size() > 0)\n        {\n            const int total = (*ammo)[0] + fireCount;\n",
+      "old": "        if (ammo && !ammo->empty())\n        {\n            const int loaded = (*ammo)[0];\n            const int total = static_cast<int>(static_cast<unsigned int>(loaded)\n                                             + static_cast<unsigned int>(fireCount));\n"
+    },
+    {
+      "new": "            if (total - fireCount >= 0 && total <= result)\n                result = total;\n",
+      "old": "            if (total < fireCount)\n                return result;\n            if (loaded >= 0 && total <= result)\n                result = total;\n"
     }
   ],
   "version": 1

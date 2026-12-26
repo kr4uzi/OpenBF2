@@ -3,6 +3,10 @@
     {
       "new": "#include <iostream>\n#include \"DemoHeader.h\"\n",
       "old": " \n#include \"DemoHeader.h\"\n"
+    },
+    {
+      "new": "namespace io {\n\nbool read(IStream* stream, std::string& out)\n{\n    int length = 0;\n    stream->read(&length, 4);\n    if (length <= 0)\n    {\n        out.clear();\n        return true;\n    }\n\n    std::vector<char> bytes(static_cast<std::size_t>(length), 0);\n    const unsigned int count = stream->read(&bytes[0], static_cast<unsigned int>(length));\n    if (count == static_cast<unsigned int>(length))\n    {\n        out.assign(&bytes[0], count);\n        return true;\n    }\n\n    out.clear();\n    return false;\n}\n\n}\n\nvoid DemoHeader::writeTo(io::IStream* stream) const\n",
+      "old": "void DemoHeader::writeTo(io::IStream* stream) const\n"
     }
   ],
   "version": 1

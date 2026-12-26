@@ -19,6 +19,10 @@
     {
       "new": "                char message[336];\n",
       "old": "                char message[352];\n"
+    },
+    {
+      "new": "#include <iostream>\n#include \"DefaultSoundComp.h\"\n",
+      "old": "\n#include \"DefaultSoundComp.h\"\n"
     }
   ],
   "version": 1

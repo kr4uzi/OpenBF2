@@ -1,6 +1,6 @@
 /* RECON: partial 33:4518 */ #line 1 "IO/Console/Console.cpp"
  
-
+#include <iostream>
 #include "Console.h"
 #include "ConsoleCompiler.h"                  
 #include "../Input/GameInput.h"
@@ -208,11 +208,11 @@ void OldConsole::output(const std::string& text)
  
  
 bool OldConsole::exchangeConstant(const std::string& name, std::string& out)
-/* RECON: different 33:17316 */ {
+{
+    std::map<std::string, std::string, NoCaseStringCompare>::iterator it;
     for (int i = m_depth; i >= 0; --i)
     {
-        std::map<std::string, std::string, NoCaseStringCompare>::const_iterator it =
-            m_levels[i].m_constants.find(name);
+        it = m_levels[i].m_constants.find(name);
         if (it != m_levels[i].m_constants.end())
         {
             out.assign(it->second);
@@ -1338,17 +1338,16 @@ bool OldConsole::addVariable(const std::string& name, const std::string& value)
  
  
 bool OldConsole::addConstant(const std::string& name, const std::string& value)
-/* RECON: different 33:25620 */ {
+{
     std::map<std::string, std::string, NoCaseStringCompare>::iterator it;
     it = m_levels[m_depth].m_constants.find(name);
 
-    if (it == m_levels[m_depth].m_constants.end())
-    {
-        m_levels[m_depth].m_constants.insert(
-            std::map<std::string, std::string, NoCaseStringCompare>::value_type(name, value));
-        return true;
-    }
-    return false;
+    if (it != m_levels[m_depth].m_constants.end())
+        return false;
+
+    m_levels[m_depth].m_constants.insert(
+        std::map<std::string, std::string, NoCaseStringCompare>::value_type(name, value));
+    return true;
 }
 
  
@@ -1669,10 +1668,7 @@ static inline bool isInputMapped(const GameInput& input, GameInputMap index)
 
 static inline bool isInputPressed(const GameInput& input, GameInputMap index)
 /* RECON: unverified */ {
-    bool pressed = false;
-    if (isInputMapped(input, index))
-        pressed = input.inputs[index] > 0.5f;
-    return pressed;
+    return isInputMapped(input, index) && input.inputs[index] > 0.5f;
 }
 
 void OldConsole::updateGameInput(const GameInput& input)

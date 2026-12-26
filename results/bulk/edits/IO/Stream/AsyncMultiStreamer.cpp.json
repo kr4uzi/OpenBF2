@@ -35,6 +35,22 @@
     {
       "new": "bool AsyncMultiStream::start(int index)\n{\n    char debugBuf[336];\n    (void)debugBuf;\n    Entry& entry = m_entries[index];\n",
       "old": "bool AsyncMultiStream::start(int index)\n{\n    Entry& entry = m_entries[index];\n"
+    },
+    {
+      "new": "bool AsyncMultiStream::isCompleted()\n{\n    if (m_started)\n        return m_current == -1;\n    return false;\n}\n",
+      "old": "bool AsyncMultiStream::isCompleted() { return m_started && m_current == -1; }\n"
+    },
+    {
+      "new": "    const int count = m_refCount - 1;\n    m_refCount = count;\n",
+      "old": "    const int count = m_refCount - 1;\n    const bool dead = (m_refCount == 1);\n    m_refCount = count;\n"
+    },
+    {
+      "new": "    if (count == 0)\n",
+      "old": "    if (dead)\n"
+    },
+    {
+      "new": "    if (iid == IID_IBase)\n        return const_cast<AsyncMultiStream*>(this);\n    if (iid == IID_IAsyncResult)\n        return const_cast<AsyncMultiStream*>(this);\n    return (iid == IID_IAsyncMultiStream) ? const_cast<AsyncMultiStream*>(this) : 0;\n",
+      "old": "    if (iid == IID_IBase || iid == IID_IAsyncResult || iid == IID_IAsyncMultiStream)\n        return const_cast<AsyncMultiStream*>(this);\n    return 0;\n"
     }
   ],
   "version": 1

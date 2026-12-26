@@ -19,6 +19,14 @@
     {
       "new": "    m_value = clamp(std::fabs(0.057295777f * m_spring->m_rotationSpeed), 0.0f, 1.0f);\n",
       "old": "    float v = std::fabs(0.057295777f * m_spring->m_rotationSpeed);                     \n    m_value = v < 0.0f ? 0.0f : (v > 1.0f ? 1.0f : v);\n"
+    },
+    {
+      "new": "    if (m_object)\n        return m_object->getAbsoluteTransformation();\n    return *static_cast<const Mat4*>(0);\n",
+      "old": "    static const Mat4 s_zero = Mat4();                                                 \n    if (m_object)\n        return m_object->getAbsoluteTransformation();                                  \n    return s_zero;\n"
+    },
+    {
+      "new": "#include <iostream>\n#include \"WheelSound.h\"\n",
+      "old": "\n#include \"WheelSound.h\"\n"
     }
   ],
   "version": 1

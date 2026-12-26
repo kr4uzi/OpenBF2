@@ -33,14 +33,14 @@ std::ostream& operator<<(std::ostream& stream, ContRandDist distribution)
     default:
         stream << "CRD_NONE";
         break;
-    case CRD_UNIFORM:
-        stream << "CRD_UNIFORM";
+    case CRD_NORMAL:
+        stream << "CRD_NORMAL";
         break;
     case CRD_EXPONENTIAL:
         stream << "CRD_EXPONENTIAL";
         break;
-    case CRD_NORMAL:
-        stream << "CRD_NORMAL";
+    case CRD_UNIFORM:
+        stream << "CRD_UNIFORM";
         break;
     }
     return stream;

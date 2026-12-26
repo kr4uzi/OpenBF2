@@ -10,9 +10,9 @@ IBase* LeaderBoard::create(unsigned int iid, IBase* outer)
 /* RECON: different 33:60821 */ {
     if (outer) return 0;
     LeaderBoard* object = new LeaderBoard();
-    outer = static_cast<IBase*>(object->queryInterface(iid));
-    if (!outer) object->release();
-    return outer;
+    IBase* result = static_cast<IBase*>(object->queryInterface(iid));
+    if (!result) object->release();
+    return result;
 }
 void LeaderBoard::addRef() { ++m_refCount; }
 int LeaderBoard::getRef() { return m_refCount; }
@@ -23,8 +23,9 @@ int LeaderBoard::release()
     return remaining;
 }
 void* LeaderBoard::queryInterface(unsigned int iid) const
-/* RECON: different 33:48889 */ {
-    return iid == IID_IBase || iid == IID_ILeaderBoard ? const_cast<LeaderBoard*>(this) : 0;
+{
+    if (iid == IID_IBase) return const_cast<LeaderBoard*>(this);
+    return iid == IID_ILeaderBoard ? const_cast<LeaderBoard*>(this) : 0;
 }
 bool LeaderBoard::getLeaderBoard(const std::string& query, bool asynchronous)
 /* RECON: different 33:64661 */ {

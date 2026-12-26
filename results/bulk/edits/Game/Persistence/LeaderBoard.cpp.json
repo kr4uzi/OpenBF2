@@ -11,6 +11,14 @@
     {
       "new": "    int metadata[2];\n    metadata[1] = 0;\n    metadata[0] = 0;\n",
       "old": "    int metadata[2] = {};\n"
+    },
+    {
+      "new": "void* LeaderBoard::queryInterface(unsigned int iid) const\n{\n    if (iid == IID_IBase) return const_cast<LeaderBoard*>(this);\n    return iid == IID_ILeaderBoard ? const_cast<LeaderBoard*>(this) : 0;\n}\n",
+      "old": "void* LeaderBoard::queryInterface(unsigned int iid) const\n{\n    return iid == IID_IBase || iid == IID_ILeaderBoard ? const_cast<LeaderBoard*>(this) : 0;\n}\n"
+    },
+    {
+      "new": "    LeaderBoard* object = new LeaderBoard();\n    IBase* result = static_cast<IBase*>(object->queryInterface(iid));\n    if (!result) object->release();\n    return result;\n",
+      "old": "    LeaderBoard* object = new LeaderBoard();\n    outer = static_cast<IBase*>(object->queryInterface(iid));\n    if (!outer) object->release();\n    return outer;\n"
     }
   ],
   "version": 1

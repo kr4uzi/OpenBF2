@@ -1,0 +1,9 @@
+{
+  "edits": [
+    {
+      "new": "        Node* n = m_buckets[bucket];\n        Node* prev = 0;\n        for (; n != 0; n = n->next)\n        {\n            if (HashFunc::equals(n->key, key))\n            {\n                if (prev != 0)\n",
+      "old": "        Node* prev = 0;\n        for (Node* n = m_buckets[bucket]; n != 0; n = n->next)\n        {\n            if (HashFunc::equals(n->key, key))\n            {\n                if (prev != 0)\n"
+    }
+  ],
+  "version": 1
+}

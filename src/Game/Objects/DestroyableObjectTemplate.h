@@ -29,7 +29,7 @@ public:
     friend struct GameTemplateConsoleAccess;      
 
 protected:
-      int   m_refCount;                 
+      volatile int   m_refCount;                 
 
      
 public:

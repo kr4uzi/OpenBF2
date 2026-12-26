@@ -1,7 +1,7 @@
 /* RECON: partial 33:3683 */ #line 1 "Physics/HeightmapClusterEditable.cpp"
  
  
-
+#include <iostream>
 #include "HeightmapClusterEditable.h"
 #include "../Platform/X87Compat.h"
 
@@ -150,25 +150,29 @@ int  HeightmapClusterEditable::getRef() { return m_refCount; }
  
  
 int HeightmapClusterEditable::release()
-/* RECON: different 33:15638 */ {
-    const int refs = m_refCount - 1;
+{
+    HeightmapCluster* cluster = static_cast<HeightmapCluster*>(this);
+    int refs = m_refCount;
+    --refs;
     m_refCount = refs;
     if (refs == 0)
-        delete static_cast<HeightmapCluster*>(this);
+    {
+        delete cluster;
+    }
     return refs;
 }
 
  
  
 void* HeightmapClusterEditable::queryInterface(unsigned int iid) const
-/* RECON: different 33:27510 */ {
-    HeightmapClusterEditable* self = const_cast<HeightmapClusterEditable*>(this);
+{
     if (iid == IID_IHeightmapClusterEditable)
-        return static_cast<IHeightmapClusterEditable*>(self);
+        return static_cast<IHeightmapClusterEditable*>(const_cast<HeightmapClusterEditable*>(this));
+    HeightmapCluster* cluster = const_cast<HeightmapCluster*>(static_cast<const HeightmapCluster*>(this));
     if (iid == IID_IBase)
-        return static_cast<IHeightmapCluster*>(static_cast<HeightmapCluster*>(self));
+        return static_cast<IHeightmapCluster*>(cluster);
     if (iid == IID_IHeightmapCluster)
-        return static_cast<IHeightmapCluster*>(static_cast<HeightmapCluster*>(self));
+        return static_cast<IHeightmapCluster*>(cluster);
     return 0;
 }
 

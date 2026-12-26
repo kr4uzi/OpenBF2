@@ -3,6 +3,18 @@
     {
       "new": "    const int remaining = m_refCount - 1;\n    m_refCount = remaining;\n    if (remaining == 0 && this)\n        delete this;\n    return remaining;\n",
       "old": "    const int remaining = m_refCount - 1;\n    const bool last = (m_refCount == 1);\n    m_refCount = remaining;\n    if (last && this)\n        delete this;\n    return remaining;\n"
+    },
+    {
+      "new": "    int remaining = m_refCount;\n    remaining--;\n    m_refCount = remaining;\n",
+      "old": "    const int remaining = m_refCount - 1;\n    m_refCount = remaining;\n"
+    },
+    {
+      "new": "#include <iostream>\n#include \"../AbilityGLCompTemplate.h\"\n",
+      "old": "\n#include \"../AbilityGLCompTemplate.h\"\n"
+    },
+    {
+      "new": "void* AbilityGLCompTemplate::queryInterface(unsigned int iid) const\n{\n    void* result = const_cast<AbilityGLCompTemplate*>(this);\n    if (iid == IID_IBase || iid == IID_IObjectTemplateComponent || iid == IID_IAbilityGLCompTemplate)\n        return result;\n    result = 0;\n    if (iid == io::IID_IConsoleSaveable)\n        result = static_cast<io::IConsoleSaveable*>(const_cast<AbilityGLCompTemplate*>(this));\n    return result;\n}\n",
+      "old": "void* AbilityGLCompTemplate::queryInterface(unsigned int iid) const\n{\n    if (iid == IID_IBase || iid == IID_IObjectTemplateComponent || iid == IID_IAbilityGLCompTemplate)\n        return const_cast<AbilityGLCompTemplate*>(this);\n    if (iid == io::IID_IConsoleSaveable)\n        return static_cast<io::IConsoleSaveable*>(const_cast<AbilityGLCompTemplate*>(this));\n    return 0;\n}\n"
     }
   ],
   "version": 1

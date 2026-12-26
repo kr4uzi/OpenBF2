@@ -23,6 +23,10 @@
     {
       "new": "    if (m_secondaryObjects.size() == 0)\n",
       "old": "    if (m_secondaryObjects.empty())\n"
+    },
+    {
+      "new": "#include <iostream>\n#include \"AIObjectPrimaryShared.h\"\n",
+      "old": "\n#include \"AIObjectPrimaryShared.h\"\n"
     }
   ],
   "version": 1

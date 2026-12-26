@@ -11,6 +11,22 @@
     {
       "new": "#include <iostream>\n#include \"StatsManager.h\"\n",
       "old": " \n#include \"StatsManager.h\"\n"
+    },
+    {
+      "new": "bool StatsManager::endGame()\n{\n    char buffer[336];\n    if (!isConnected()) return false;\n",
+      "old": "bool StatsManager::endGame()\n{\n    if (!isConnected()) return false;\n"
+    },
+    {
+      "new": "bool StatsManager::sendFinal(const std::string& snapshot)\n{\n    char buffer[352];\n",
+      "old": "bool StatsManager::sendFinal(const std::string& snapshot)\n{\n"
+    },
+    {
+      "new": "    if (iid == IID_IBase) return const_cast<StatsManager*>(this);\n    return iid == IID_IStatsManager ? const_cast<StatsManager*>(this) : 0;\n",
+      "old": "    return iid == IID_IBase || iid == IID_IStatsManager ? const_cast<StatsManager*>(this) : 0;\n"
+    },
+    {
+      "new": "bool StatsManager::authenticatePlayer(world::IPlayer*)\n{\n    char buffer[336];\n    return isConnected() != 0;\n}\n",
+      "old": "bool StatsManager::authenticatePlayer(world::IPlayer*) { return isConnected() != 0; }\n"
     }
   ],
   "version": 1

@@ -1,6 +1,6 @@
 /* RECON: partial 33:2685 */ #line 1 "Game/Objects/EngineTemplate.cpp"
  
-
+#include <iostream>
 #include "EngineTemplate.h"
 #include "../../Physics/EngineArithmetic.h"
 #include "../../IO/Stream/IStream.h"
@@ -156,77 +156,16 @@ EngineTemplate::~EngineTemplate()
 }
 
  
-void EngineTemplate::addRef()  { ++m_refCount; }
-int  EngineTemplate::getRef()  { return m_refCount; }
-
-int EngineTemplate::release()
-{
-    int r = m_refCount; --r; m_refCount = r;
-    if (r == 0)
-        delete this;
-    return r;
-}
-
- 
-void* EngineTemplate::queryInterface(unsigned int iid) const
-/* RECON: different 33:33730 */ {
-     
-    if (iid == 0x8C230)
-        return static_cast<IEngineTemplate*>(const_cast<EngineTemplate*>(this));
-    return RotationalBundleTemplate::queryInterface(iid);
-}
-
-unsigned int EngineTemplate::getClassID() const { return CID_EngineTemplate; }
-
- 
- 
-void EngineTemplate::setName(const std::string& name)
-{
-    ObjectTemplate::setName(name);
-}
-
- 
 void EngineTemplate::templateInitialize()
 {
     RotationalBundleTemplate::templateInitialize();
     EngineBase::initSoundTemplates(this);
 }
-
- 
-void* EngineTemplate::queryImplementation(unsigned int classId)
+void EngineTemplate::setName(const std::string& name)
 {
-    if (classId == CID_EngineTemplate)
-        return this;
-    return RotationalBundleTemplate::queryImplementation(classId);
+    ObjectTemplate::setName(name);
 }
 
- 
-void EngineTemplate::setEngineType(int v)                
-/* RECON: different 33:34969 */ {
-     
-     
-    if (static_cast<unsigned int>(v) <= 0xC3u)
-        m_engineType = v;
-}
-int  EngineTemplate::getEngineType() const              { return m_engineType; }
- 
-void EngineTemplate::setPropRotAxis(int v)              { m_propRotAxis = v; }
-int  EngineTemplate::getPropRotAxis() const             { return m_propRotAxis; }
- 
-void EngineTemplate::setMaxAngleOfAttack(float v)       { m_maxAngleOfAttack = v; }
-float EngineTemplate::getMaxAngleOfAttack() const       { return m_maxAngleOfAttack; }
- 
-void EngineTemplate::setDefaultAngleOfAttack(float v)   { m_defaultAngleOfAttack = v; }
-float EngineTemplate::getDefaultAngleOfAttack() const   { return m_defaultAngleOfAttack; }
-void EngineTemplate::setAccumulate(float v)             { m_accumulate = (v != 0.0f); }
-float EngineTemplate::getAccumulate() const             /* RECON: different 33:64805 */ { return m_accumulate ? 1.0f : 0.0f; }
-void EngineTemplate::setPureRotational(bool v)          { m_pureRotational = v; }
-bool EngineTemplate::getPureRotational() const          { return m_pureRotational; }
- 
-void EngineTemplate::setHorizontalSpeedMagnifier(float v){ m_horizontalSpeedMagnifier = v; }
-float EngineTemplate::getHorizontalSpeedMagnifier() const{ return m_horizontalSpeedMagnifier; }
-
- 
 IObject* EngineTemplate::createObject() const
 {
     if (m_engineType & 0x40)
@@ -234,9 +173,6 @@ IObject* EngineTemplate::createObject() const
     return new Engine(this);
 }
 
- 
- 
- 
  
 void EngineTemplate::setGearRatios(float a, float b, float c, float d, float e)
 {
@@ -251,6 +187,78 @@ void EngineTemplate::setGearRatios(float a, float b, float c, float d, float e)
     m_distributionB.setKey(100, e);
     m_distributionB.generateDistribution();
 }
+
+void EngineTemplate::setEngineType(int v)                
+{
+     
+     
+    char buffer[336];
+    (void)buffer;
+    if (static_cast<unsigned int>(v) <= 0xC3u)
+        m_engineType = v;
+}
+
+ 
+ 
+int  EngineTemplate::getEngineType() const              { return m_engineType; }
+
+ 
+void EngineTemplate::addRef()  { ++m_refCount; }
+
+ 
+int  EngineTemplate::getRef()  { return m_refCount; }
+
+ 
+int EngineTemplate::release()
+{
+    int r = m_refCount; --r; m_refCount = r;
+    if (r == 0)
+        delete this;
+    return r;
+}
+void* EngineTemplate::queryInterface(unsigned int iid) const
+{
+     
+    if (iid == IID_IBase)
+        return const_cast<EngineTemplate*>(this);
+    if (iid == IID_IObjectTemplate)
+        return const_cast<EngineTemplate*>(this);
+    if (iid == IID_IBundleTemplate)
+        return static_cast<IBundleTemplate*>(const_cast<EngineTemplate*>(this));
+    if (iid == io::IID_IConsoleSaveable)
+        return static_cast<io::IConsoleSaveable*>(const_cast<EngineTemplate*>(this));
+    return (iid == 0x8C230) ? static_cast<IEngineTemplate*>(const_cast<EngineTemplate*>(this)) : 0;
+}
+ 
+unsigned int EngineTemplate::getClassID() const { return CID_EngineTemplate; }
+void* EngineTemplate::queryImplementation(unsigned int classId)
+{
+    if (classId == CID_EngineTemplate)
+        return this;
+    return RotationalBundleTemplate::queryImplementation(classId);
+}
+ 
+void EngineTemplate::setPropRotAxis(int v)              { m_propRotAxis = v; }
+int  EngineTemplate::getPropRotAxis() const             { return m_propRotAxis; }
+ 
+void EngineTemplate::setMaxAngleOfAttack(float v)       { m_maxAngleOfAttack = v; }
+float EngineTemplate::getMaxAngleOfAttack() const       { return m_maxAngleOfAttack; }
+void EngineTemplate::setDefaultAngleOfAttack(float v)   { m_defaultAngleOfAttack = v; }
+float EngineTemplate::getDefaultAngleOfAttack() const   { return m_defaultAngleOfAttack; }
+void EngineTemplate::setAccumulate(float v)             { m_accumulate = (v != 0.0f); }
+float EngineTemplate::getAccumulate() const             { return m_accumulate; }
+ 
+void EngineTemplate::setPureRotational(bool v)          { m_pureRotational = v; }
+bool EngineTemplate::getPureRotational() const          { return m_pureRotational; }
+
+ 
+void EngineTemplate::setHorizontalSpeedMagnifier(float v){ m_horizontalSpeedMagnifier = v; }
+
+ 
+ 
+ 
+ 
+float EngineTemplate::getHorizontalSpeedMagnifier() const{ return m_horizontalSpeedMagnifier; }
 
  
 float EngineTemplate::getGearRatio(int gear) const
@@ -305,9 +313,9 @@ float EngineTemplate::getTorque(float rpm) const
 }
 
  
- 
+static int stub_29(int*) /* RECON: stub 33:20888 */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; a[3] = 0; a[4] = 0; a[5] = 0; a[6] = 0; a[7] = 0; stub_29(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_29(a); } return x+y+z; }  
 bool EngineTemplate::makeScript(io::IStream* stream)
-/* RECON: different 33:55793 */ {
+{
     std::ostringstream out;
     if (!RotationalBundleTemplate::makeScript(stream)) return false;
     out << "ObjectTemplate.setEngineType " << static_cast<EngineType>(m_engineType) << std::endl;

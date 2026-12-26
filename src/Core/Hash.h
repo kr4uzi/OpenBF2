@@ -174,8 +174,9 @@ public:
     /* RECON: different 33:15784 */ {
         const unsigned int bucket = bucketOf(key);
 
+        Node* n = m_buckets[bucket];
         Node* prev = 0;
-        for (Node* n = m_buckets[bucket]; n != 0; n = n->next)
+        for (; n != 0; n = n->next)
         {
             if (HashFunc::equals(n->key, key))
             {

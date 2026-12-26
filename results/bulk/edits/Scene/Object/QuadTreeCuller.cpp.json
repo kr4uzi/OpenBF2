@@ -99,6 +99,18 @@
     {
       "new": "    setVector(m_directionStart, minimum.x, minimum.y, minimum.z);\n    setVector(m_directionEnd, maximum.x, maximum.y, maximum.z);\n    m_queryPredicator = predicator;\n    getBoxObjects(m_root);\n",
       "old": "    m_directionStart = minimum;\n    m_directionEnd = maximum;\n    m_queryPredicator = predicator;\n    getBoxObjects(m_root);\n"
+    },
+    {
+      "new": "void QuadTreeCuller::clear()\n{\n    Node* root = m_root;\n    if (root)\n    {\n        for (unsigned int i = 0; i <= 3; ++i)\n            freeNode(root->children[i]);\n        delete root;\n    }\n    m_root = 0;\n}\n",
+      "old": "void QuadTreeCuller::clear()\n{\n    if (m_root)\n    {\n        for (unsigned int i = 0; i != 4; ++i)\n            freeNode(m_root->children[i]);\n        delete m_root;\n    }\n    m_root = 0;\n}\n"
+    },
+    {
+      "new": "    Node* root = m_root;\n    if (root)\n    {\n        for (int i = 0; i <= 3; ++i)\n            freeNode(root->children[i]);\n",
+      "old": "    Node* root = m_root;\n    if (root)\n    {\n        for (unsigned int i = 0; i <= 3; ++i)\n            freeNode(root->children[i]);\n"
+    },
+    {
+      "new": "#include <iostream>\n#include \"QuadTreeCuller.h\"\n",
+      "old": "\n#include \"QuadTreeCuller.h\"\n"
     }
   ],
   "version": 1

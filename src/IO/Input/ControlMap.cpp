@@ -1,6 +1,6 @@
 /* RECON: partial 33:4697 */ #line 1 "IO/Input/ControlMap.cpp"
  
-
+#include <iostream>
 #include "ControlMap.h"
 #include "../../Platform/X87Compat.h"
 #include "../../Core/Ids.h"                 
@@ -587,9 +587,10 @@ int ControlMap::getRef()
 
  
 int ControlMap::release()
-/* RECON: different 33:10617 */ {
-    const int count = m_refCount - 1;
-        m_refCount = count;
+{
+    int count = m_refCount;
+    --count;
+    m_refCount = count;
 
     if (count == 0)
         delete this;                     
@@ -867,7 +868,7 @@ float ControlMap::getAxisValue(int axisId) const
  
  
 bool ControlMap::isAxisValueAnalogue(int axisId) const
-/* RECON: different 33:43842 */ {
+{
     std::map<int, AxisRemap*>::const_iterator it = m_axisMappings.find(axisId);
     if (it != m_axisMappings.end())
         return it->second->isAnalogue;

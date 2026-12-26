@@ -87,6 +87,34 @@
     {
       "new": "    std::string modeName;\n    std::ostringstream pathStream;\n    pathStream << \"python/game/gamemodes/\" << mode << \".py\";\n    if (!io::fileManager->fileExists(pathStream.str()))\n",
       "old": "    std::ostringstream pathStream;\n    pathStream << \"python/game/gamemodes/\" << mode << \".py\";\n    std::string modeName;\n    if (!io::fileManager->fileExists(pathStream.str()))\n"
+    },
+    {
+      "new": "}\n}\n}\n\nnamespace {\ndice::hfe::python::PythonHostData* hostData = 0;\n}\n\n#define g_pyHostData hostData\n\nnamespace dice {\nnamespace hfe {\nnamespace python {\n",
+      "old": "static PythonHostData* g_pyHostData = 0;\n"
+    },
+    {
+      "new": "class PyObjectHolder\n{\npublic:\n    explicit PyObjectHolder(PyObject* object) : m_object(object) {}\n    ~PyObjectHolder() { Py_XDECREF(m_object); }\n\n    PyObject* get() const { return m_object; }\n\nprivate:\n    PyObject* m_object;\n};\n\nvoid PythonHost::handleEvent(ScriptEvent eventId, PyObject* args)\n{\n",
+      "old": "void PythonHost::handleEvent(ScriptEvent eventId, PyObject* args)\n{\n"
+    },
+    {
+      "new": "    PyObjectHolder args(PyTuple_New(2));\n    PyTuple_SetItem(args.get(), 0, PyString_FromString(command.c_str()));\n",
+      "old": "    PyObject* args = PyTuple_New(2);\n    PyTuple_SetItem(args, 0, PyString_FromString(command.c_str()));\n"
+    },
+    {
+      "new": "    PyTuple_SetItem(args.get(), 1, values);\n    handleEvent(static_cast<ScriptEvent>(33), args.get());\n    return true;\n",
+      "old": "    PyTuple_SetItem(args, 1, values);\n    handleEvent(static_cast<ScriptEvent>(33), args);\n    Py_XDECREF(args);\n    return true;\n"
+    },
+    {
+      "new": "    PyObjectHolder result(PyObject_CallFunction(g_pyHostData->m_gameModeDeinit, 0));\n    if (result.get())\n    {\n        PyObject*& deinit = g_pyHostData->m_gameModeDeinit;\n        Py_XDECREF(deinit);\n        deinit = 0;\n    }\n",
+      "old": "    PyObject* result = PyObject_CallFunction(g_pyHostData->m_gameModeDeinit, 0);\n    if (result)\n    {\n        Py_XDECREF(g_pyHostData->m_gameModeDeinit);\n        g_pyHostData->m_gameModeDeinit = 0;\n    }\n"
+    },
+    {
+      "new": "            << \"python game mode failed to deinitialize: \" << getExceptionText();\n    }\n}\n",
+      "old": "            << \"python game mode failed to deinitialize: \" << getExceptionText();\n    }\n    Py_XDECREF(result);\n}\n"
+    },
+    {
+      "new": "#include <iostream>\n#include \"PyRef.h\"\n",
+      "old": "\n#include \"PyRef.h\"\n"
     }
   ],
   "version": 1

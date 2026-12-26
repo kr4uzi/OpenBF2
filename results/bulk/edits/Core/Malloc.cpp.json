@@ -1,0 +1,17 @@
+{
+  "edits": [
+    {
+      "new": "namespace dice { namespace hfe { namespace memory {\nvoid* bf_malloc(unsigned int size, int flags);\nvoid bf_free(void* pointer);\n} } }\n\nnamespace dice { namespace hfe {\n",
+      "old": "#include <cstdlib>\n\nnamespace dice { namespace hfe {\n"
+    },
+    {
+      "new": "    return memory::bf_malloc(size, 0);\n",
+      "old": "    return std::malloc(size);\n"
+    },
+    {
+      "new": "    memory::bf_free(pointer);\n",
+      "old": "    std::free(pointer);\n"
+    }
+  ],
+  "version": 1
+}

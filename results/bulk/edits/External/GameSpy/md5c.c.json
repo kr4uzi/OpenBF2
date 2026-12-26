@@ -1,0 +1,9 @@
+{
+  "edits": [
+    {
+      "new": "\tunsigned int i;\n\n\tfor (i = 0; i < 16; i++)\n\t{\n\t\tsprintf(output + i*2, \"%02x\", digest[i]);\n\t}\n",
+      "old": "\tstatic const char hex_digits[] = \"0123456789abcdef\";\n\tunsigned int i;\n\n\tfor (i = 0; i < 16; i++)\n\t{\n\t\toutput[i*2  ] = hex_digits[digest[i] / 16];\n\t\toutput[i*2+1] = hex_digits[digest[i] % 16];\n\t}\n\toutput[32] = '\\0';\n"
+    }
+  ],
+  "version": 1
+}

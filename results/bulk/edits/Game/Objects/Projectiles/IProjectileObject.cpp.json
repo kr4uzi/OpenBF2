@@ -3,6 +3,10 @@
     {
       "new": "    if (m_weakControl)\n    {\n        m_weakControl->target = 0;\n        WeakPtr<IProjectileObject>::Ctrl* control = m_weakControl;\n        if (--control->refCount == 0)\n            ::operator delete(control);\n    }\n",
       "old": "    WeakPtr<IProjectileObject>::Ctrl* control = m_weakControl;\n    if (control)\n    {\n        control->target = 0;\n        if (--control->refCount == 0)\n            ::operator delete(control);\n    }\n"
+    },
+    {
+      "new": "        WeakPtr<IProjectileObject>::Ctrl* control = static_cast<WeakPtr<IProjectileObject>::Ctrl*>(\n            ::operator new(sizeof(WeakPtr<IProjectileObject>::Ctrl)));\n        control->refCount = 1;\n        control->target = this;\n        m_weakControl = control;\n",
+      "old": "        m_weakControl = static_cast<WeakPtr<IProjectileObject>::Ctrl*>(\n            ::operator new(sizeof(WeakPtr<IProjectileObject>::Ctrl)));\n        m_weakControl->refCount = 1;\n        m_weakControl->target = this;\n"
     }
   ],
   "version": 1

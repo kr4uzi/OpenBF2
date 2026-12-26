@@ -29,18 +29,16 @@ IPlayer::~IPlayer()
 
  
 WeakPtr<IPlayer> IPlayer::getWeakPtr()
-/* RECON: different 33:14111 */ {
+{
     if (!m_weakControl)
     {
-        m_weakControl = static_cast<WeakPtr<IPlayer>::Ctrl*>(
+        WeakPtr<IPlayer>::Ctrl* control = static_cast<WeakPtr<IPlayer>::Ctrl*>(
             ::operator new(sizeof(WeakPtr<IPlayer>::Ctrl)));
-        m_weakControl->refCount = 1;
-        m_weakControl->target = this;
+        control->refCount = 1;
+        control->target = this;
+        m_weakControl = control;
     }
-    WeakPtr<IPlayer> result;
-    result.m_ctrl = m_weakControl;
-    ++m_weakControl->refCount;
-    return result;
+    return WeakPtr<IPlayer>(m_weakControl);
 }
 
  

@@ -2,7 +2,7 @@
  
  
  
-
+#include <iostream>
 #include "ServerSettings.h"
 #include "../../IO/Console/Console.h"     
 #include "../../IO/File/FileManager.h"    
@@ -27,8 +27,8 @@ ReservedSlots::~ReservedSlots()
  
 ReservedSlots* ReservedSlots::instance()
 /* RECON: different 33:19749 */ {
-    static ReservedSlots s;
-    return &s;
+    static ReservedSlots obj;
+    return &obj;
 }
 
  
@@ -85,9 +85,9 @@ bool ReservedSlots::save()
 
  
 void ReservedSlots::save(std::ostream& stream)
-/* RECON: different 33:26235 */ {
-    for (__typeof__((m_nicks).begin()) ir2_1598=(m_nicks).begin(), er2_1598=(m_nicks).end(); ir2_1598!=er2_1598; ++ir2_1598) if (bool fr2_1598=false) {} else for (const std::string& nick=*ir2_1598; !fr2_1598; fr2_1598=true)
-        stream << "reservedSlots.addNick \"" << nick << '"' << std::endl;
+{
+    for (std::vector<std::string>::const_iterator it = m_nicks.begin(); it != m_nicks.end(); ++it)
+        stream << "reservedSlots.addNick \"" << *it << '"' << std::endl;
 }
 
  
@@ -98,11 +98,12 @@ void ReservedSlots::clear()
 
  
 std::string ReservedSlots::list()
-/* RECON: different 33:27488 */ {
+{
+    std::vector<std::string>::const_iterator it = m_nicks.begin();
     std::string result;
-    for (__typeof__((m_nicks).begin()) ir1_1816=(m_nicks).begin(), er1_1816=(m_nicks).end(); ir1_1816!=er1_1816; ++ir1_1816) if (bool fr1_1816=false) {} else for (const std::string& nick=*ir1_1816; !fr1_1816; fr1_1816=true)
+    for (; it != m_nicks.end(); ++it)
     {
-        result += nick;
+        result += *it;
         result += "\n";
     }
     return result;

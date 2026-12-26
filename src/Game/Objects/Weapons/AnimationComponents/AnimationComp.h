@@ -40,6 +40,7 @@ public:
     virtual bool getAnimateOnZoom();
 
 private:
+      friend class AnimationComp;
       bool m_animateOnZoom;
 };
 

@@ -22,16 +22,18 @@ namespace dice { namespace hfe {
  
 StringManagerEvent::StringManagerEvent() : GameEvent() {}
 
+static inline unsigned int minLength(unsigned int a, unsigned int b)
+/* RECON: unverified */ {
+    return a > b ? b : a;
+}
+
  
 StringManagerEvent::StringManagerEvent(const std::string& text, SayTarget target,
                                      int recipient, bool flag5C, bool flag5D)
     : GameEvent(), m_target(target), m_recipient(recipient)
 /* RECON: different 33:19915 33:65101 */ {
     char buffer[320];
-    unsigned int len = std::strlen(text.c_str());
-    if (len > 63)
-        len = 63;
-    m_length = len;
+    m_length = minLength(63, std::strlen(text.c_str()));
     std::strncpy(m_text, text.c_str(), m_length);
     m_text[m_length] = 0;
     m_flag5C = flag5C;
@@ -43,10 +45,14 @@ bool StringManagerEvent::deSerialize(io::BitStream* stream)
 /* RECON: different 33:47448 */ {
     int target = 0;
     stream->readBits(&target, 1);
-    if (target == 1)
+    switch (target) {
+    case 1:
         m_target = SayTargetTeam;
-    else
+        break;
+    default:
         m_target = SayTargetAll;
+        break;
+    }
     unsigned int length = 0;
     stream->readBits(&length, 6);
     m_length = length;
@@ -147,7 +153,7 @@ bool StringManagerEvent::executeServer(int connectionId)
 void StringManagerEvent::executeClient() /* RECON: different 33:13917 */ {}
 
  
-StringManagerEvent::~StringManagerEvent() /* RECON: different 33:37424 33:44174 */ {}
+StringManagerEvent::~StringManagerEvent() /* RECON: unverified */ {}
 
  
 int StringManagerEvent::getType() const { return 0; }

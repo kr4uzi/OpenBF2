@@ -1,6 +1,6 @@
 /* RECON: partial 33:1630 */ #line 1 "Game/Objects/Game/supplydepot.cpp"
  
- 
+#include <iostream>
 #include "SupplyDepot.h"
 #include "AreaDistanceArithmetic.h"
 #include "../ObjectTickArithmetic.h"

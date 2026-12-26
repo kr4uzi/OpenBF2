@@ -11,6 +11,18 @@
     {
       "new": "void WheelEffectBundle::stopEffect()\n{\n    if (m_currentEffect) m_currentEffect->handleMessage(static_cast<TemplateMessage>(1), 0, false);\n    m_playing = false;\n}\n \nint WheelEffectBundle::getMaterial() const\n{\n    return L::objectTemplate(this)->getMaterial();\n}\n \nvoid WheelEffectBundle::setRotationMatrixPtr(const Mat4* matrix)\n{\n    m_rotationMatrix = matrix;\n}\n} } }\nstatic int stub_end(int*) /* RECON: stub 33:2006 */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; a[3] = 0; a[4] = 0; a[5] = 0; a[6] = 0; a[7] = 0; stub_end(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_end(a); } return x+y+z; }\n",
       "old": "void WheelEffectBundle::setRotationMatrixPtr(const Mat4* matrix)\n{\n    m_rotationMatrix = matrix;\n}\n \nvoid WheelEffectBundle::stopEffect()\n{\n    if (m_currentEffect) m_currentEffect->handleMessage(static_cast<TemplateMessage>(1), 0, false);\n    m_playing = false;\n}\n \nint WheelEffectBundle::getMaterial() const\n{\n    return L::objectTemplate(this)->getMaterial();\n}\n} } }\n"
+    },
+    {
+      "new": "      m_rotationMatrix(0), m_currentEffect(0), m_playing(false), m_expiryFrame(0)\n{\n}\n",
+      "old": "      m_rotationMatrix(0), m_currentEffect(0), m_playing(false), m_expiryFrame(0)\n{\n    m_matrix = Mat4::getIdentity();\n}\n"
+    },
+    {
+      "new": "void WheelEffectBundle::disableCachedObject()\n{\n    m_currentEffect = 0;\n    std::map<int, EffectBundle*>::iterator i(0);\n    for (i = m_effects.begin(); i != m_effects.end(); ++i)\n        i->second->destroy(true);\n",
+      "old": "void WheelEffectBundle::disableCachedObject()\n{\n    m_currentEffect = 0;\n    for (std::map<int, EffectBundle*>::iterator i = m_effects.begin(); i != m_effects.end(); ++i)\n        i->second->destroy(true);\n"
+    },
+    {
+      "new": "#include <iostream>\n#include \"WheelEffectBundle.h\"\n",
+      "old": " \n#include \"WheelEffectBundle.h\"\n"
     }
   ],
   "version": 1

@@ -1,6 +1,6 @@
 /* RECON: partial 33:644 */ #line 1 "Game/Common/GameEventManager.cpp"
  
-
+#include <iostream>
 #include "GameEventManager.h"
 
 #include "GameEvent.h"
@@ -480,13 +480,15 @@ void GameEventManager::addRef() { ++m_refCount; }
 int  GameEventManager::getRef() { return m_refCount; }
 
 int GameEventManager::release()
-/* RECON: different 33:15828 */ {
-    if (--m_refCount == 0)
+{
+    int count = m_refCount;
+    --count;
+    m_refCount = count;
+    if (count == 0)
     {
         delete this;
-        return 0;
     }
-    return m_refCount;
+    return count;
 }
 
  

@@ -48,7 +48,7 @@ ControlMapManager::~ControlMapManager()
 void ControlMapManager::update(float deltaTime)
 /* RECON: different 33:31961 */ {
     for (std::map<int, IControlMap*>::iterator it = m_byId.begin(); it != m_byId.end(); ++it)
-        it->second->update(deltaTime);           
+        it->second->update(deltaTime);
 }
 
 
@@ -165,12 +165,12 @@ int ControlMapManager::getRef()
 
  
 int ControlMapManager::release()
-/* RECON: different 33:15161 */ {
-    const int count = m_refCount - 1;
-    const bool dead = (m_refCount == 1);
+{
+    int count = m_refCount;
+    --count;
     m_refCount = count;
 
-    if (dead)
+    if (count == 0)
         delete this;                     
 
     return count;

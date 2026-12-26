@@ -2,7 +2,7 @@
  
  
  
-
+#include <iostream>
 #include "ThrownAnimationComp.h"
 
 #include <sstream>
@@ -41,13 +41,16 @@ int ThrownAnimationComp::release()
 }
 
 void* ThrownAnimationComp::queryInterface(unsigned int iid) const
-/* RECON: different 33:34621 */ {
-    ThrownAnimationComp* const self = const_cast<ThrownAnimationComp*>(this);
-    if (iid == IID_IBase || iid == IID_IObjectComponent)
-        return static_cast<IObjectComponent*>(self);
-    if (iid == IID_IWeaponComp || iid == IID_IWeaponAnimationComp)
-        return static_cast<IWeaponAnimationComp*>(self);
-    return 0;
+{
+    if (iid == IID_IBase)
+        return static_cast<IObjectComponent*>(const_cast<ThrownAnimationComp*>(this));
+    if (iid == IID_IObjectComponent)
+        return static_cast<IObjectComponent*>(const_cast<ThrownAnimationComp*>(this));
+    if (iid == IID_IWeaponComp)
+        return static_cast<IWeaponAnimationComp*>(const_cast<ThrownAnimationComp*>(this));
+    return (iid == IID_IWeaponAnimationComp)
+        ? static_cast<IWeaponAnimationComp*>(const_cast<ThrownAnimationComp*>(this))
+        : 0;
 }
 
 unsigned int ThrownAnimationComp::getInterfaceID() const
@@ -74,14 +77,16 @@ void ThrownAnimationComp::updateOnFiring(FireState state)
 }
 
 void ThrownAnimationComp::postFire(WeaponFireEvent& event)
-/* RECON: different 33:59812 */ {
+{
     if (!m_activeAnimationSystem)
         return;
 
      
      
-    m_activeAnimationSystem->setTriggerOnceMessage(
-        event.fireStrength < 0.050000001f ? 4u : 1u);
+    if (event.fireStrength < 0.050000001f)
+        m_activeAnimationSystem->setTriggerOnceMessage(4u);
+    else
+        m_activeAnimationSystem->setTriggerOnceMessage(1u);
 }
 
 void ThrownAnimationComp::reload(ReloadState state)
@@ -138,13 +143,11 @@ int ThrownAnimationCompTemplate::release()
 
 void* ThrownAnimationCompTemplate::queryInterface(unsigned int iid) const
 /* RECON: different 33:11767 */ {
-    ThrownAnimationCompTemplate* const self =
-        const_cast<ThrownAnimationCompTemplate*>(this);
     if (iid == IID_IBase || iid == IID_IObjectTemplateComponent || iid == IID_IWeaponCompTemplate)
-        return static_cast<IWeaponCompTemplate*>(self);
-    if (iid == io::IID_IConsoleSaveable)
-        return static_cast<io::IConsoleSaveable*>(self);
-    return 0;
+        return static_cast<IWeaponCompTemplate*>(const_cast<ThrownAnimationCompTemplate*>(this));
+    return (iid == io::IID_IConsoleSaveable)
+        ? static_cast<io::IConsoleSaveable*>(const_cast<ThrownAnimationCompTemplate*>(this))
+        : 0;
 }
 
 unsigned int ThrownAnimationCompTemplate::getClassID() const
@@ -158,10 +161,10 @@ IObjectComponent* ThrownAnimationCompTemplate::createComponent()
 }
 
 void* ThrownAnimationCompTemplate::queryImplementation(unsigned int classId)
-/* RECON: different 33:66229 */ {
-    if (classId == CID_ThrownAnimationCompTemplate || classId == CID_AnimationCompTemplate)
+{
+    if (classId == CID_ThrownAnimationCompTemplate)
         return this;
-    return 0;
+    return (classId == CID_AnimationCompTemplate) ? this : 0;
 }
 
 bool ThrownAnimationCompTemplate::makeScript(io::IStream* stream)

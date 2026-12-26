@@ -19,6 +19,18 @@
     {
       "new": "    if (cid == CID_SpriteParticleTemplate)\n        return this;\n    if (cid == CID_ObjectTemplate)\n        return this;\n    return 0;\n",
       "old": "    return cid == CID_SpriteParticleTemplate || cid == CID_ObjectTemplate ? this : 0;\n"
+    },
+    {
+      "new": "    m_removeParticleSystem = false;\n    m_particleSystem = 0;\n    updateFlags(8, 0);\n",
+      "old": "    m_particleSystem = 0;\n    m_removeParticleSystem = false;\n    updateFlags(8, 0);\n"
+    },
+    {
+      "new": "    if (iid == IID_IBase || iid == IID_IObjectTemplate)\n        return const_cast<SpriteParticleTemplate*>(this);\n    io::IConsoleSaveable* saveable = static_cast<io::IConsoleSaveable*>(const_cast<SpriteParticleTemplate*>(this));\n    return (iid == io::IID_IConsoleSaveable) ? saveable : 0;\n",
+      "old": "    void* result = const_cast<SpriteParticleTemplate*>(this);\n    if (iid != IID_IBase && iid != IID_IObjectTemplate)\n    {\n        result = 0;\n        if (iid == io::IID_IConsoleSaveable)\n            result = static_cast<io::IConsoleSaveable*>(const_cast<SpriteParticleTemplate*>(this));\n    }\n    return result;\n"
+    },
+    {
+      "new": "#include <iostream>\n#include \"SpriteParticle.h\"\n",
+      "old": " \n#include \"SpriteParticle.h\"\n"
     }
   ],
   "version": 1

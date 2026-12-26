@@ -1,4 +1,6 @@
 /* RECON: partial 33:2531 */ #line 1 "Game/Objects/Projectiles/DetonationComponents/DefaultDetonationComp.cpp"
+#include <iostream>
+#line 1
 #if defined(_MSC_VER) && !defined(_M_IX86)
 #include "../../../../Platform/NumericPolicyCheck.h"
 #endif
@@ -290,8 +292,8 @@ float DefaultDetonationComp::getExplosionConeAngle() const              { return
 float DefaultDetonationComp::getExplosionYMod() const                   { return m_template->getExplosionYMod(); }
 float DefaultDetonationComp::getExplosionForce() const                  { return m_template->getExplosionForce(); }
 float DefaultDetonationComp::getExplosionDamage() const                 { return m_template->getExplosionDamage(); }
-float DefaultDetonationComp::getDetectionRadius() const                 /* RECON: different 33:12414 */ { return m_template->getDetectionRadius(); }
-bool  DefaultDetonationComp::getShowMineIndicationIcon() const          /* RECON: different 33:46051 */ { return m_template->getShowMineIndicationIcon(); }
+float DefaultDetonationComp::getDetectionRadius() const                 { return m_template->m_detectionRadius; }
+bool  DefaultDetonationComp::getShowMineIndicationIcon() const          { return m_template->m_showMineIndicationIcon; }
 int   DefaultDetonationComp::getRadiusTriggerType() const               { return m_template->getRadiusTriggerType(); }
 IObjectTemplate* DefaultDetonationComp::getEndEffect() const            { return m_template->getEndEffect(); }
 

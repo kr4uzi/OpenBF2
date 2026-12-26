@@ -43,7 +43,7 @@ public:
 protected:
      
      
-      int   m_refCount3;
+      volatile int   m_refCount3;
       int   m_index;
       int   m_itemIndex;
       int   m_itemType;

@@ -2,7 +2,7 @@
  
  
  
-
+#include <iostream>
 #include "AnimationComp.h"
 
 #include <sstream>
@@ -17,12 +17,12 @@ namespace hfe {
 namespace world {
 
 AnimationComp::AnimationComp(AnimationCompTemplate* objectTemplate)
-    : m_activeAnimationSystem(0)
+    : WeaponComp()
+    , m_activeAnimationSystem(0)
     , m_animationTemplate(objectTemplate)
-/* RECON: different 33:29888 33:31450 */ {
+{
      
      
-    WeaponComp::m_refCount = 1;
 }
 
 AnimationComp::~AnimationComp()
@@ -36,8 +36,8 @@ void AnimationComp::setActiveAnimationSystem(anim::IAnimationSystem* system)
 }
 
 void AnimationComp::updateOnZooming(int zoom)
-/* RECON: different 33:37318 */ {
-    if (!m_animationTemplate->getAnimateOnZoom() || !m_activeAnimationSystem)
+{
+    if (!m_animationTemplate->m_animateOnZoom || !m_activeAnimationSystem)
         return;
 
     if (zoom)

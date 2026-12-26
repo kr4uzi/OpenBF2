@@ -1,4 +1,4 @@
-/* RECON: partial */ #line 1 "Game/GameEvents/SpottedEvent.h"
+#line 1 "Game/GameEvents/SpottedEvent.h"
  
  
  
@@ -22,7 +22,7 @@ public:
      
     SpottedEvent();
 
-    virtual ~SpottedEvent() /* RECON: different 33:10433 33:59806 */ {}
+    virtual ~SpottedEvent() {}
 
     virtual int  getType() const;                             
     virtual void executeClient();                             

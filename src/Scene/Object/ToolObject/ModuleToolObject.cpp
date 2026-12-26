@@ -310,8 +310,8 @@ public:                                                                         
         }                                                                                          \
         else if (m_argCount == 1)                                                                  \
         {                                                                                          \
-            m_hasReturnValue = false;                                                              \
-            objectTemplateAdm.admTarget(BF2_CC_ARG(world::IObject_ptrproxy, 0).ptr);               \
+            world::IObject* object = BF2_CC_ARG(world::IObject_ptrproxy, 0).ptr;                   \
+            m_hasReturnValue = false; objectTemplateAdm.admTarget(object);                         \
         }                                                                                          \
     }                                                                                              \
     virtual void setArgFromString(int index, const std::string& value)                             \
@@ -385,8 +385,8 @@ public:
         }
         else if (m_argCount == 1)
         {
-            m_hasReturnValue = false;
-            objectTemplateAdm.setActiveObjectTemplate(BF2_CC_ARG(world::IObjectTemplate_ptrproxy, 0).ptr);
+            const world::IObjectTemplate* objectTemplate = BF2_CC_ARG(world::IObjectTemplate_ptrproxy, 0).ptr;
+            m_hasReturnValue = false; objectTemplateAdm.setActiveObjectTemplate(objectTemplate);
         }
     }
     virtual void setArgFromString(int index, const std::string& value)

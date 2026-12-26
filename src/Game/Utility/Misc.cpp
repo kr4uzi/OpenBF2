@@ -16,7 +16,7 @@ std::string getCDKey(std::string) { return ""; }
 static bool isStringCrypted(const std::string& value)
 /* RECON: different 33:1100 */ {
     return value.size() > cryptPrefix.size() &&
-        value.substr(0, cryptPrefix.size()) == cryptPrefix;
+        value.compare(0, cryptPrefix.size(), cryptPrefix) == 0;
 }
 
  

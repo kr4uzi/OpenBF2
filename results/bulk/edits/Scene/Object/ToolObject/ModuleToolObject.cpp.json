@@ -11,6 +11,14 @@
     {
       "new": "    virtual std::string getReturnValueAsString() const\n    {\n        if (m_hasReturnValue)\n        {\n            std::ostringstream out;\n            out << m_returnValue;\n            return out.str();\n        }\n        return std::string();\n    }\n    BF2_CC_COMMON_HOOKS\nprivate:\n    world::IObjectTemplate_ptrproxy m_returnValue;        \n",
       "old": "    BF2_CC_RETURN_AS_STRING\n    BF2_CC_COMMON_HOOKS\nprivate:\n    world::IObjectTemplate_ptrproxy m_returnValue;        \n"
+    },
+    {
+      "new": "            const world::IObjectTemplate* objectTemplate = BF2_CC_ARG(world::IObjectTemplate_ptrproxy, 0).ptr;\n            m_hasReturnValue = false; objectTemplateAdm.setActiveObjectTemplate(objectTemplate);\n",
+      "old": "            m_hasReturnValue = false;\n            objectTemplateAdm.setActiveObjectTemplate(BF2_CC_ARG(world::IObjectTemplate_ptrproxy, 0).ptr);\n"
+    },
+    {
+      "new": "            world::IObject* object = BF2_CC_ARG(world::IObject_ptrproxy, 0).ptr;                   \\\n            m_hasReturnValue = false; objectTemplateAdm.admTarget(object);                         \\\n",
+      "old": "            m_hasReturnValue = false;                                                              \\\n            objectTemplateAdm.admTarget(BF2_CC_ARG(world::IObject_ptrproxy, 0).ptr);               \\\n"
     }
   ],
   "version": 1

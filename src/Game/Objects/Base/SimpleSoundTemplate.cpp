@@ -1,5 +1,5 @@
 /* RECON: partial 33:1854 */ #line 1 "Game/Objects/Base/SimpleSoundTemplate.cpp"
- 
+#include <iostream>
 #include "SimpleSoundTemplate.h"
 #include "../../../IO/Stream/IStream.h"
 #include "../../../Scene/Object/ObjectTypes/Base/ObjectTemplateManager.h"

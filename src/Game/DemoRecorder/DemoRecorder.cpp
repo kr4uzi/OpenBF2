@@ -3,7 +3,7 @@
  
  
 
-
+#include <iostream>
 #include "DemoRecorder.h"
 
 #include "DemoHeader.h"
@@ -471,11 +471,8 @@ void DemoRecorder::writeFakePacketData(io::BitStream* stream, int tick)
  
 void DemoRecorder::writeSpecialPacket(DemoRecorderSpecialPacket packet)
 /* RECON: different 33:42639 */ {
-    const int marker = -2;
-    zStreamFile->write(&marker, 4);
-
-    const int id = static_cast<int>(packet);
-    zStreamFile->write(&id, 4);
+    writeValue(zStreamFile, -2);
+    writeValue(zStreamFile, static_cast<int>(packet));
 }
 
  
@@ -486,10 +483,8 @@ void DemoRecorder::writeEndOfStream(int tick)
     if (!zStreamFile)
         return;
 
-    zStreamFile->write(&tick, 4);
-
-    const int zero = 0;
-    zStreamFile->write(&zero, 4);
+    writeValue(zStreamFile, tick);
+    writeValue(zStreamFile, 0);
 }
 
  
@@ -528,8 +523,8 @@ void DemoRecorder::setHeader(const DemoHeader& header)
 }
 
 void DemoRecorder::stopCameraRecording()
-/* RECON: different 33:52673 */ {
-    byte56 = true;
+{
+    close();
 }
 
 

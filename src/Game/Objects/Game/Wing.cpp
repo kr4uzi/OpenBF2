@@ -1,6 +1,6 @@
 /* RECON: partial 33:2780 */ #line 1 "Game/Objects/Game/Wing.cpp"
  
-
+#include <iostream>
 #include "Wing.h"
 
 #include "../../../Math/Mat4.h"                          

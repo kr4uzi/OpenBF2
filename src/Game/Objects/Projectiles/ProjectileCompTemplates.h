@@ -201,6 +201,7 @@ class StickyCollisionCompTemplate : public IProjectileCompTemplate, public io::I
  
 class DefaultDetonationCompTemplate : public IProjectileCompTemplate, public io::IConsoleSaveable   
 { public: BF2_PROJECTILE_COMP_TEMPLATE(DefaultDetonationCompTemplate);
+          friend class DefaultDetonationComp;
           DefaultDetonationCompTemplate();
 
            
@@ -500,7 +501,7 @@ public:
     void initTemplates(SimpleObjectTemplate*, unsigned int);
 
 protected:
-      int m_refCount;
+      volatile int m_refCount;
 };
 
 class DefaultRicochetCompTemplate : public IProjectileCompTemplate, public io::IConsoleSaveable       

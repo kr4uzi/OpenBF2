@@ -23,6 +23,10 @@
     {
       "new": "    return cosine >= 1.0 ? 0.0 : (cosine <= -1.0 ? kPi : acos(cosine));\n",
       "old": "    if (cosine >= 1.0)\n        return 0.0;\n    if (cosine <= -1.0)\n        return kPi;\n#if DEDICATED && !defined(_MSC_VER)\n     \n    return acos(cosine);  \n#else\n    return acos(cosine);\n#endif\n"
+    },
+    {
+      "new": "unsigned AwVector::dominantAxis() const\n{\n    const double absX = fabs(x);\n    const double absY = fabs(y);\n    if (absX > absY)\n    {\n        const double absZ = fabs(z);\n        return absX > absZ ? 0u : 2u;\n    }\n    const double absZ = fabs(z);\n    return absY > absZ ? 1u : 2u;\n}\n",
+      "old": "unsigned AwVector::dominantAxis() const\n{\n    const double absX = fabs(x);\n    const double absY = fabs(y);\n    const double absZ = fabs(z);\n    if (absX > absY)\n        return absX > absZ ? 0u : 2u;\n    return absY > absZ ? 1u : 2u;\n}\n"
     }
   ],
   "version": 1

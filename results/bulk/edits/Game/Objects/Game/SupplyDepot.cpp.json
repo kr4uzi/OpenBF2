@@ -43,6 +43,10 @@
     {
       "new": "void SupplyDepot::debugInfo()\n{\n    char buffer[320];\n    (void)buffer;\n    for (std::size_t i = 0; i < m_ammoTime.size(); ++i) {}\n",
       "old": "void SupplyDepot::debugInfo()\n{\n    for (std::size_t i = 0; i < m_ammoTime.size(); ++i) {}\n"
+    },
+    {
+      "new": "#include <iostream>\n#include \"SupplyDepot.h\"\n",
+      "old": " \n#include \"SupplyDepot.h\"\n"
     }
   ],
   "version": 1

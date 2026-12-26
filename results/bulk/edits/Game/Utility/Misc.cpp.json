@@ -19,6 +19,10 @@
     {
       "new": "namespace gamespy { extern int g_XPackGameID; }\n\nint getXPackProductID(std::string modName)\n{\n    const int comparison = compareIgnoreCase(modName, std::string(\"xpack\"));\n    if (comparison == 0)\n        return gamespy::g_XPackGameID;\n    return -1;\n}\n",
       "old": "int getXPackProductID(std::string modName)\n{\n    const int comparison = compareIgnoreCase(modName, std::string(\"xpack\"));\n    if (comparison == 0)\n        return 1256;\n    return -1;\n}\n"
+    },
+    {
+      "new": "    return value.size() > cryptPrefix.size() &&\n        value.compare(0, cryptPrefix.size(), cryptPrefix) == 0;\n",
+      "old": "    return value.size() > cryptPrefix.size() &&\n        value.substr(0, cryptPrefix.size()) == cryptPrefix;\n"
     }
   ],
   "version": 1

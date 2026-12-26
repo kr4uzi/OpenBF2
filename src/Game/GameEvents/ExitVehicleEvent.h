@@ -20,7 +20,7 @@ public:
     /* RECON: unverified */ {
     }
     ExitVehicleEvent() : m_playerId(0), m_field0D(false) /* RECON: unverified */ {}
-    virtual ~ExitVehicleEvent() /* RECON: different 33:30595 33:50542 */ {}
+    virtual ~ExitVehicleEvent() {}
 
     virtual int getType() const { return GEExitVehicle; }
     virtual void logInfo(bool, int);

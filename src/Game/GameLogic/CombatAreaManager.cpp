@@ -1,5 +1,5 @@
 /* RECON: partial 33:958 */ #line 1 "Game/GameLogic/CombatAreaManager.cpp"
- 
+#include <iostream>
 #include "CombatAreaManager.h"
 #include "CombatArea.h"
 #include "../Objects/IPlayer.h"

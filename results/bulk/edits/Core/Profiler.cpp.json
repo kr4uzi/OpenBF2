@@ -67,6 +67,14 @@
     {
       "new": "static int stub_45(int*) /* RECON: stub 33:38089 */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; a[3] = 0; a[4] = 0; a[5] = 0; a[6] = 0; a[7] = 0; stub_45(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_45(a); } return x+y+z; }\n",
       "old": "static int stub_45(int*) /* RECON: stub 33:38089 */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; a[3] = 0; a[4] = 0; a[5] = 0; a[6] = 0; a[7] = 0; a[8] = 0; a[9] = 0; stub_45(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_45(a); } return x+y+z; }\n"
+    },
+    {
+      "new": "unsigned int Profiler::createNewTimerId(const char* name)\n{\n    char nameScratch[352];\n",
+      "old": "unsigned int Profiler::createNewTimerId(const char* name)\n{\n"
+    },
+    {
+      "new": "    char nameScratch[336];\n",
+      "old": "    char nameScratch[352];\n"
     }
   ],
   "version": 1

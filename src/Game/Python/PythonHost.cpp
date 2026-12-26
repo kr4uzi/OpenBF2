@@ -2,7 +2,7 @@
  
  
  
-
+#include <iostream>
 #include "PyRef.h"
 #include "py/PyArg.h"                      
 #include "PythonComp.h"
@@ -749,7 +749,19 @@ PyObject* PythonComp::getPythonObject() const
 
  
  
-static PythonHostData* g_pyHostData = 0;
+}
+}
+}
+
+namespace {
+dice::hfe::python::PythonHostData* hostData = 0;
+}
+
+#define g_pyHostData hostData
+
+namespace dice {
+namespace hfe {
+namespace python {
 
  
  
@@ -854,6 +866,18 @@ inline void clearRef(PyObject*& object)
     object = 0;
 }
 
+class PyObjectHolder
+{
+public:
+    explicit PyObjectHolder(PyObject* object) : m_object(object) /* RECON: unverified */ {}
+    ~PyObjectHolder() /* RECON: unverified */ { Py_XDECREF(m_object); }
+
+    PyObject* get() const /* RECON: unverified */ { return m_object; }
+
+private:
+    PyObject* m_object;
+};
+
 void PythonHost::handleEvent(ScriptEvent eventId, PyObject* args)
 /* RECON: different 33:58904 */ {
     if (!m_data->m_initialized)
@@ -884,8 +908,8 @@ bool PythonHost::consoleSendCommand(std::string command, std::string arg1, std::
                                     std::string arg6, std::string arg7, std::string arg8)
 /* RECON: different 33:41568 */ {
     const std::string* arguments[] = { &arg1, &arg2, &arg3, &arg4, &arg5, &arg6, &arg7, &arg8 };
-    PyObject* args = PyTuple_New(2);
-    PyTuple_SetItem(args, 0, PyString_FromString(command.c_str()));
+    PyObjectHolder args(PyTuple_New(2));
+    PyTuple_SetItem(args.get(), 0, PyString_FromString(command.c_str()));
 
     int count = 0;
     for (int i = 7; i >= 0; --i)
@@ -899,9 +923,8 @@ bool PythonHost::consoleSendCommand(std::string command, std::string arg1, std::
     PyObject* values = PyTuple_New(count);
     for (int i = 0; i < count; ++i)
         PyTuple_SetItem(values, i, PyString_FromString(arguments[i]->c_str()));
-    PyTuple_SetItem(args, 1, values);
-    handleEvent(static_cast<ScriptEvent>(33), args);
-    Py_XDECREF(args);
+    PyTuple_SetItem(args.get(), 1, values);
+    handleEvent(static_cast<ScriptEvent>(33), args.get());
     return true;
 }
 
@@ -2939,18 +2962,18 @@ void PythonHost::uninitializeGameMode()
     if (!g_pyHostData->m_gameModeDeinit)
         return;
 
-    PyObject* result = PyObject_CallFunction(g_pyHostData->m_gameModeDeinit, 0);
-    if (result)
+    PyObjectHolder result(PyObject_CallFunction(g_pyHostData->m_gameModeDeinit, 0));
+    if (result.get())
     {
-        Py_XDECREF(g_pyHostData->m_gameModeDeinit);
-        g_pyHostData->m_gameModeDeinit = 0;
+        PyObject*& deinit = g_pyHostData->m_gameModeDeinit;
+        Py_XDECREF(deinit);
+        deinit = 0;
     }
     else
     {
         Debug(DEBUGTYPE_8, "Game/Python/PythonHost.cpp", 399)
             << "python game mode failed to deinitialize: " << getExceptionText();
     }
-    Py_XDECREF(result);
 }
 
  

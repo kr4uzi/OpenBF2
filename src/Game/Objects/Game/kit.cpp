@@ -1,5 +1,5 @@
 /* RECON: partial 33:1332 */ #line 1 "Game/Objects/Game/kit.cpp"
- 
+#include <iostream>
 #include "Kit.h"
 
 #include <cstdio>
@@ -30,6 +30,8 @@
 namespace dice {
 namespace hfe {
 namespace world {
+
+Vec3 zeroVec(0.0f, 0.0f, 0.0f);
 
 namespace {
 
@@ -461,7 +463,10 @@ void Kit::handleDrop(IPlayer*  , IObject* obj)
 bool Kit::enableItem()
 /* RECON: different 33:17815 */ {
     if (getParent())
-        std::abort();                                                         
+    {
+        std::abort();
+        Debug(DEBUGTYPE_6, "Game/Objects/Game/kit.cpp", 470) << "Kit already has a parent!";
+    }
     if (isEnabled())                                                          
         return false;
 
@@ -513,19 +518,20 @@ void Kit::giveSoldierKitItems(IObject* soldier, IPlayer* player)
 
 void Kit::addObjectToSoldier(IObject* soldier, IPlayer* player, IObject* obj)
 /* RECON: different 33:49488 */ {
-    if (!obj || !obj->queryInterface(IID_IItemObject))
+    if (obj && obj->queryInterface(IID_IItemObject))
+    {
+        if (soldier)
+            soldier->queryInterface(IID_IItemContainerObject);
+
+        obj->getParent()->removeChild(obj);
+        IItemObject* const item =
+            static_cast<IItemObject*>(obj->queryInterface(IID_IItemObject));
+        item->handlePickup(player, soldier);
+    }
+    else
     {
         Debug(DEBUGTYPE_6, "Game/Objects/Game/kit.cpp", 529) << "Unknown part in kit!";
-        return;
     }
-     
-    if (soldier)
-        soldier->queryInterface(IID_IItemContainerObject);
-
-    obj->getParent()->removeChild(obj);                                       
-    IItemObject* const item =
-        static_cast<IItemObject*>(obj->queryInterface(IID_IItemObject));      
-    item->handlePickup(player, soldier);                                      
 }
 
  
@@ -597,9 +603,12 @@ void Kit::updateGeometry(bool pickedUp)
  
  
 void Kit::setGeomIndex(int index)
-/* RECON: different 33:23256 */ {
+{
     const int previous = m_geomIndex;
-    m_geomIndex = (index == -1) ? m_defaultGeomIndex : index;
+    if (index == -1)
+        m_geomIndex = m_defaultGeomIndex;
+    else
+        m_geomIndex = index;
     if (previous != m_geomIndex)
         updateGeometry(getParent() != 0);
 }

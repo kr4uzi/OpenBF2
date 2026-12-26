@@ -103,6 +103,18 @@
     {
       "new": "#line 478\nstatic int ghiPostGetNoFilesContentLength\n",
       "old": "static int ghiPostGetNoFilesContentLength\n"
+    },
+    {
+      "new": "\telse\n\t{\n\t\t// The type didn't match any known types.\n\t\t/////////////////////////////////////////\n\t\tassert(0);\n\t}\n}\n\nGHTTPBool ghiPostInitState\n",
+      "old": "\telse if(type == GHIXmlData)\n\t{\n\t}\n\telse\n\t{\n\t\t// The type didn't match any known types.\n\t\t/////////////////////////////////////////\n\t\tassert(0);\n\t}\n}\n\nGHTTPBool ghiPostInitState\n"
+    },
+    {
+      "new": "#line 591\nstatic void ghiPostStateCleanup\n",
+      "old": "static void ghiPostStateCleanup\n"
+    },
+    {
+      "new": "#line 723\nGHTTPBool ghiPostInitState\n",
+      "old": "GHTTPBool ghiPostInitState\n"
     }
   ],
   "version": 1

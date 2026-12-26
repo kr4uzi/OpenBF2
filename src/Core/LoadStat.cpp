@@ -144,8 +144,8 @@ std::string LoadStat::report()
  
  
 void LoadStat::setCurrentFile(const std::string& file)
-/* RECON: different 33:47982 */ {
-#if !DEDICATED
+{
+#if 1
      
      
      

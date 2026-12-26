@@ -2,7 +2,7 @@
  
  
  
-
+#include <iostream>
 #include "ToggleCameraComp.h"
 
 #include <cstddef>

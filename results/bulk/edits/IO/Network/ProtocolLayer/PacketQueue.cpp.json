@@ -7,6 +7,10 @@
     {
       "new": "bool PacketQueue::insert(dice::hfe::io::Packet& packet)\n",
       "old": "bool PacketQueue::insert(const Packet& packet)\n"
+    },
+    {
+      "new": "Packet* PacketQueue::getFront()\n{\n    if (!m_count)\n        return 0;\n    return &m_packets[m_head];\n}\n",
+      "old": "Packet* PacketQueue::getFront()\n{\n    return m_count ? &m_packets[m_head] : 0;\n}\n"
     }
   ],
   "version": 1

@@ -1,6 +1,6 @@
 /* RECON: partial 33:4422 */ #line 1 "AI/AIInterface/BFKnowledge/AITemplateManager.cpp"
  
-
+#include <iostream>
 #include "AITemplateManager.h"
 
 #include <set>
@@ -99,6 +99,7 @@ std::string AITemplateManager::addPlugIn(std::string name)
 void AITemplateManager::setActive(std::string name)
 /* RECON: different 33:11233 */ {
     std::map<std::string, MgrTemplate*, NoCaseStringCompare>::iterator it = m_byName.find(name);
+    char buffer[332];
     if (it == m_byName.end())
         m_active = 0;
     else
@@ -109,9 +110,9 @@ void AITemplateManager::setActive(std::string name)
  
 std::string AITemplateManager::getActive() const
 /* RECON: different 33:13607 */ {
-    if (m_active)
-        return m_active->m_name;
-    return "";
+    if (!m_active)
+        return "";
+    return m_active->m_name;
 }
 
  
@@ -154,8 +155,10 @@ void AITemplateManager::getAllUsedTemplates(std::list<AITemplate*>& out) const
 
  
 std::string AITemplateManager::getWorkingFileAndPath(AITemplate* object) const
-/* RECON: different 33:61634 */ {
-    return m_workingFiles.find(object)->second;
+{
+    std::map<AITemplate*, std::string>::const_iterator it = m_workingFiles.find(object);
+    char buffer[332];
+    return it->second;
 }
 
  

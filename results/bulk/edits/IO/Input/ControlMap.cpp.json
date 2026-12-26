@@ -147,6 +147,14 @@
     {
       "new": "if (count == 0)\n",
       "old": "if (dead)\n"
+    },
+    {
+      "new": "    int count = m_refCount;\n    --count;\n    m_refCount = count;\n",
+      "old": "    const int count = m_refCount - 1;\n        m_refCount = count;\n"
+    },
+    {
+      "new": "#include <iostream>\n#include \"ControlMap.h\"\n",
+      "old": "\n#include \"ControlMap.h\"\n"
     }
   ],
   "version": 1

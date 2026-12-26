@@ -13,7 +13,7 @@ class GameSpyCDKeyAuthenticator;
 class MMBackend
 {
 public:
-    virtual ~MMBackend() {}
+    virtual ~MMBackend();
      
      
     virtual bool isInitialized() const = 0;                     

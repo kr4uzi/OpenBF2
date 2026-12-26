@@ -7,6 +7,18 @@
     {
       "new": "    virtual ~IAIObjectUnit();\n",
       "old": "    virtual ~IAIObjectUnit() {}\n"
+    },
+    {
+      "new": "    explicit IAIObjectControlInfo(IAIObject* object);\n    virtual ~IAIObjectControlInfo();\n",
+      "old": "    explicit IAIObjectControlInfo(IAIObject* object) : m_object(object) {}\n    virtual ~IAIObjectControlInfo() {}\n"
+    },
+    {
+      "new": "    explicit IAIObjectCover(IAIObject* object);\n",
+      "old": "    explicit IAIObjectCover(IAIObject* object) : m_object(object) {}\n"
+    },
+    {
+      "new": "    virtual ~IAIObjectCover();\n",
+      "old": "    virtual ~IAIObjectCover() {}\n"
     }
   ],
   "version": 1

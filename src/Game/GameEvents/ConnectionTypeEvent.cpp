@@ -48,6 +48,8 @@ void writeRangedBits(io::BitStream* stream, unsigned int value,
 
 void ConnectionTypeEvent::logInfo(bool, int) {} 
 
+GameEvent::~GameEvent() {}
+
 bool ConnectionTypeEvent::deSerialize(io::BitStream* stream)
 {
     unsigned int maxValue = CONNECTION_TYPE_COUNT;

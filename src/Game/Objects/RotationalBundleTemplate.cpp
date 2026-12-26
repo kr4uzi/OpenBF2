@@ -1,6 +1,6 @@
 /* RECON: partial 33:1826 */ #line 1 "Game/Objects/RotationalBundleTemplate.cpp"
  
-
+#include <iostream>
 #include "RotationalBundleTemplate.h"
 #include "../../Physics/RotationSerializationArithmetic.h"
 #include "../../IO/Stream/IStream.h"
@@ -209,17 +209,26 @@ void RotationalBundleTemplate::setInputToPitch(io::PlayerInputMap input) { m_inp
  
 void RotationalBundleTemplate::setInputToRoll(io::PlayerInputMap input) { m_inputToRoll = input; }
  
-void RotationalBundleTemplate::setAcceleration(const Vec3& acceleration) /* RECON: different 33:38018 */ { m_acceleration = acceleration; }
+void RotationalBundleTemplate::setAcceleration(const Vec3& acceleration)
+/* RECON: different 33:38018 */ {
+    const float x = acceleration.x;
+    const float y = acceleration.y;
+    const float z = acceleration.z;
+    Vec3& target = m_acceleration;
+    target.x = x;
+    target.y = y;
+    target.z = z;
+}
 
  
 bool RotationalBundleTemplate::getPotentiallyMouseControlled()
-/* RECON: different 33:49325 */ {
-    return static_cast<unsigned int>(m_inputToYaw) - 1u < 2u ||
-           static_cast<unsigned int>(m_inputToPitch) - 1u < 2u ||
-           static_cast<unsigned int>(m_inputToRoll) - 1u < 2u ||
-           static_cast<unsigned int>(m_inputToYaw) - 4u < 2u ||
-           static_cast<unsigned int>(m_inputToPitch) - 4u < 2u ||
-           static_cast<unsigned int>(m_inputToRoll) - 4u < 2u;
+{
+    if (static_cast<unsigned int>(m_inputToYaw) - 1u < 2u) return true;
+    if (static_cast<unsigned int>(m_inputToPitch) - 1u < 2u) return true;
+    if (static_cast<unsigned int>(m_inputToRoll) - 1u < 2u) return true;
+    if (static_cast<unsigned int>(m_inputToYaw) - 4u < 2u) return true;
+    if (static_cast<unsigned int>(m_inputToPitch) - 4u < 2u) return true;
+    return static_cast<unsigned int>(m_inputToRoll) - 4u <= 1u;
 }
 
 }  

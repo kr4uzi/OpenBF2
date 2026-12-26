@@ -3,7 +3,7 @@
  
  
  
-
+#include <iostream>
 #include "MultiFireComp.h"
 #include "../../Projectiles/ProjectileFrame.h"
 #include "../../../../Platform/X87Compat.h"
@@ -111,39 +111,14 @@ MultiFireComp::MultiFireComp(MultiFireCompTemplate* objectTemplate)
 }
 
 MultiFireComp::~MultiFireComp() /* RECON: different 33:24880 33:63101 33:68141 */ {}
-
-void MultiFireComp::addRef() { ++m_refCount; }
-int MultiFireComp::getRef() { return m_refCount; }
-
-int MultiFireComp::release()
-/* RECON: different 33:25944 */ {
-    const int remaining = m_refCount - 1;
-    const bool last = m_refCount == 1;
-    m_refCount = remaining;
-    if (last && this)
-        delete this;
-    return remaining;
-}
-
-void* MultiFireComp::queryInterface(unsigned int iid) const
-/* RECON: different 33:48102 */ {
-    MultiFireComp* const self = const_cast<MultiFireComp*>(this);
-    if (iid == IID_IBase || iid == IID_IObjectComponent)
-        return static_cast<IObjectComponent*>(self);
-    if (iid == IID_IWeaponComp || iid == IID_IWeaponFireComp)
-        return static_cast<IWeaponFireComp*>(self);
-    return 0;
-}
-
+static int stub_5(int*) /* RECON: stub 33:24880 */ { int a[40]; a[0] = 0; a[1] = 0; stub_5(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_5(a); } return x+y+z; }
 void MultiFireComp::initComponent(WeaponInitEvent& event)
-/* RECON: different 33:36523 */ {
+{
     FireComp::initComponent(event);
     createAllBarrels();
     m_barrelFireAtTicks.resize(m_barrels.size(), 0u);
     m_barrelWaiting.resize(m_barrels.size(), false);
 }
-
- 
 void MultiFireComp::createAllBarrels()
 /* RECON: different 33:30212 */ {
     for (IObject* child = firearm()->getChild(); child; child = child->getSibling())
@@ -205,14 +180,12 @@ bool MultiFireComp::requestFire(bool released, bool)
     return true;
 }
 
+ 
 void MultiFireComp::outOfAmmo(bool alternate)
 {
     FireComp::outOfAmmo(alternate);
 }
 
- 
- 
- 
 int MultiFireComp::fire(bool, int)
 /* RECON: different 33:31147 */ {
     m_signalFire = false;
@@ -276,7 +249,7 @@ int MultiFireComp::fire(bool, int)
         return m_multiTemplate->getUseSequentialBarrels() ? 1 : barrelCount;
     return result;
 }
-static int stub_16(int*) /* RECON: stub 33:31147 */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; a[3] = 0; stub_16(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_16(a); } return x+y+z; }
+static int stub_12(int*) /* RECON: stub 33:31147 */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; a[3] = 0; stub_12(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_12(a); } return x+y+z; }
 void MultiFireComp::enable()
 {
     if (m_fireCompleteAtTick != 0)
@@ -310,6 +283,9 @@ void MultiFireComp::fireComplete(unsigned int tick)
     fireCompleteUpdateStates();
 }
 
+ 
+ 
+ 
 void MultiFireComp::dummyLaunchProjectile(int index)
 /* RECON: different 33:11283 */ {
     const int barrelCount = static_cast<int>(m_barrels.size());
@@ -318,6 +294,30 @@ void MultiFireComp::dummyLaunchProjectile(int index)
         IObject* const barrel = index == -1 ? m_barrels[0] : m_barrels[index];
         barrel->updateFlags(0, 2);
     }
+}
+
+void MultiFireComp::addRef() { ++m_refCount; }
+
+int MultiFireComp::getRef() { return m_refCount; }
+
+int MultiFireComp::release()
+/* RECON: different 33:25944 */ {
+    const int remaining = m_refCount - 1;
+    const bool last = m_refCount == 1;
+    m_refCount = remaining;
+    if (last && this)
+        delete this;
+    return remaining;
+}
+
+void* MultiFireComp::queryInterface(unsigned int iid) const
+/* RECON: different 33:48102 */ {
+    MultiFireComp* const self = const_cast<MultiFireComp*>(this);
+    if (iid == IID_IBase || iid == IID_IObjectComponent)
+        return static_cast<IObjectComponent*>(self);
+    if (iid == IID_IWeaponComp || iid == IID_IWeaponFireComp)
+        return static_cast<IWeaponFireComp*>(self);
+    return 0;
 }
 
  
@@ -569,11 +569,7 @@ const Mat4& MultiFireComp::getProjectileOriginFromCamera() const
         cameraObject = static_cast<IObject*>(camera->queryInterface(IID_IObject));
     return cameraObject->getAbsoluteTransformation();
 }
-
-bool MultiFireComp::launchesProjectiles(int) const { return true; }
-
- 
-static int stub_28(int*) /* RECON: stub 33:47275 */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; a[3] = 0; stub_28(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_28(a); } return x+y+z; }
+static int stub_27(int*) /* RECON: stub 33:47275 */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; a[3] = 0; stub_27(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_27(a); } return x+y+z; }
 MultiFireCompTemplate::MultiFireCompTemplate()
     : FireCompTemplate()
     , m_refCount(1)
@@ -584,63 +580,15 @@ MultiFireCompTemplate::MultiFireCompTemplate()
 }
 
  
-MultiFireCompTemplate::~MultiFireCompTemplate() /* RECON: different 33:23087 33:57591 */ {}
-
-void MultiFireCompTemplate::addRef() { ++m_refCount; }
-int MultiFireCompTemplate::getRef() { return m_refCount; }
-
-int MultiFireCompTemplate::release()
-/* RECON: different 33:17076 */ {
-    const int remaining = m_refCount - 1;
-    const bool last = m_refCount == 1;
-    m_refCount = remaining;
-    if (last && this)
-        delete this;
-    return remaining;
-}
-
-void* MultiFireCompTemplate::queryInterface(unsigned int iid) const
-/* RECON: different 33:48174 */ {
-    MultiFireCompTemplate* const self = const_cast<MultiFireCompTemplate*>(this);
-    if (iid == IID_IBase || iid == IID_IObjectTemplateComponent || iid == IID_IWeaponCompTemplate)
-        return static_cast<IWeaponCompTemplate*>(self);
-    if (iid == io::IID_IConsoleSaveable)
-        return static_cast<io::IConsoleSaveable*>(self);
-    return 0;
-}
-
-unsigned int MultiFireCompTemplate::getClassID() const
-{
-    return CID_MultiFireCompTemplate;
-}
 
 IObjectComponent* MultiFireCompTemplate::createComponent()
 {
     return new MultiFireComp(this);
 }
 
-void* MultiFireCompTemplate::queryImplementation(unsigned int classId)
-{
-    if (classId == CID_MultiFireCompTemplate)
-        return this;
-    if (classId == CID_FireCompTemplate)
-        return this;
-    return 0;
-}
-
-bool MultiFireCompTemplate::isBarrel(const std::string& name)
-{
-    std::list<std::string>::iterator it(0);
-    for (it = m_barrelNames.begin(); it != m_barrelNames.end(); ++it)
-    {
-        if (!compareIgnoreCase(name.c_str(), it->c_str()))
-            return true;
-    }
-    return false;
-}
-
+ 
 void MultiFireCompTemplate::addBarrelName(const std::string& name)
-/* RECON: different 33:50675 */ {
+{
     std::list<std::string>::iterator it(0);
     for (it = m_barrelNames.begin(); it != m_barrelNames.end(); ++it)
     {
@@ -662,9 +610,17 @@ void MultiFireCompTemplate::removeBarrelName(const std::string& name)
         }
     }
 }
+bool MultiFireCompTemplate::isBarrel(const std::string& name)
+{
+    std::list<std::string>::iterator it(0);
+    for (it = m_barrelNames.begin(); it != m_barrelNames.end(); ++it)
+    {
+        if (!compareIgnoreCase(name.c_str(), it->c_str()))
+            return true;
+    }
+    return false;
+}
 
- 
- 
 bool MultiFireCompTemplate::makeScript(io::IStream* stream)
 /* RECON: different 33:48257 */ {
     std::ostringstream script;
@@ -683,6 +639,50 @@ bool MultiFireCompTemplate::makeScript(io::IStream* stream)
 
     const std::string text = script.str();
     return stream->write(text.c_str(), static_cast<unsigned int>(text.length())) == text.length();
+}
+
+bool MultiFireComp::launchesProjectiles(int) const { return true; }
+
+void MultiFireCompTemplate::addRef() { ++m_refCount; }
+
+int MultiFireCompTemplate::getRef() { return m_refCount; }
+
+MultiFireCompTemplate::~MultiFireCompTemplate() /* RECON: different 33:23087 33:57591 */ {}
+
+int MultiFireCompTemplate::release()
+/* RECON: different 33:17076 */ {
+    const int remaining = m_refCount - 1;
+    const bool last = m_refCount == 1;
+    m_refCount = remaining;
+    if (last && this)
+        delete this;
+    return remaining;
+}
+
+void* MultiFireCompTemplate::queryInterface(unsigned int iid) const
+/* RECON: different 33:48174 */ {
+    MultiFireCompTemplate* const self = const_cast<MultiFireCompTemplate*>(this);
+    if (iid == IID_IBase || iid == IID_IObjectTemplateComponent || iid == IID_IWeaponCompTemplate)
+        return static_cast<IWeaponCompTemplate*>(self);
+    if (iid == io::IID_IConsoleSaveable)
+        return static_cast<io::IConsoleSaveable*>(self);
+    return 0;
+}
+
+void* MultiFireCompTemplate::queryImplementation(unsigned int classId)
+{
+    if (classId == CID_MultiFireCompTemplate)
+        return this;
+    if (classId == CID_FireCompTemplate)
+        return this;
+    return 0;
+}
+
+ 
+ 
+unsigned int MultiFireCompTemplate::getClassID() const
+{
+    return CID_MultiFireCompTemplate;
 }
 
 }  

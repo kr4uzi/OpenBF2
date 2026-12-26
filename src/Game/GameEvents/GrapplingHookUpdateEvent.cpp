@@ -19,7 +19,11 @@ namespace io { extern NetworkManager* networkManager; }
 
 namespace {
  
-const int GEGrapplingHookUpdateEvent = 64;
+}
+
+int GEGrapplingHookUpdateEvent = 64;
+
+namespace {
 
  
  
@@ -32,6 +36,10 @@ const float ROPE_VECTOR_SCALE = 1000.0f;
 
  
  
+namespace world {
+Vec3 zeroVec(0.0f, 0.0f, 0.0f);
+}
+
 GrapplingHookUpdateEvent::GrapplingHookUpdateEvent()
     : GameEvent()
     , m_ropeNetId(0)
@@ -43,7 +51,7 @@ GrapplingHookUpdateEvent::GrapplingHookUpdateEvent()
 }
 
 int GrapplingHookUpdateEvent::getType() const
-/* RECON: different 33:56862 */ {
+{
     return GEGrapplingHookUpdateEvent;
 }
 

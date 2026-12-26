@@ -44,12 +44,15 @@ bool AwVector::isParallel(const AwVector& rhs, double tolerance) const
 }
 
 unsigned AwVector::dominantAxis() const
-/* RECON: different 33:16199 */ {
+{
     const double absX = fabs(x);
     const double absY = fabs(y);
-    const double absZ = fabs(z);
     if (absX > absY)
+    {
+        const double absZ = fabs(z);
         return absX > absZ ? 0u : 2u;
+    }
+    const double absZ = fabs(z);
     return absY > absZ ? 1u : 2u;
 }
 

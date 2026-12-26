@@ -11,6 +11,10 @@
     {
       "new": "int AbilityHudCompTemplate::release()\n{\n    int remaining = m_refCount; --remaining; m_refCount = remaining;\n",
       "old": "int AbilityHudCompTemplate::release()\n{\n    const int remaining = --m_refCount;\n"
+    },
+    {
+      "new": "#include <iostream>\n#include \"AbilityHudCompTemplate.h\"\n",
+      "old": "\n#include \"AbilityHudCompTemplate.h\"\n"
     }
   ],
   "version": 1

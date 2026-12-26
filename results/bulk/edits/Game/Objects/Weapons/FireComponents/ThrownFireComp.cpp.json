@@ -71,6 +71,10 @@
     {
       "new": "static inline IPlayerControlObject* findPlayerControlObject(IObject* object)\n{\n    for (; object; object = object->getParent())\n    {\n        IPlayerControlObject* const playerControlObject = static_cast<IPlayerControlObject*>(\n            object->queryInterface(IID_IPlayerControlObject));\n        if (playerControlObject)\n            return playerControlObject;\n    }\n    return 0;\n}\n\nconst Mat4& ThrownFireComp::getProjectileOrigin() const\n{\n    IPlayerControlObject* const playerControlObject = findPlayerControlObject(firearm());\n\n    copyTransform(m_thrownProjectileOrigin,\n",
       "old": "const Mat4& ThrownFireComp::getProjectileOrigin() const\n{\n    IPlayerControlObject* playerControlObject = 0;\n    for (IObject* object = firearm(); object; object = object->getParent())\n    {\n        playerControlObject = static_cast<IPlayerControlObject*>(\n            object->queryInterface(IID_IPlayerControlObject));\n        if (playerControlObject)\n            break;\n    }\n\n    copyTransform(m_thrownProjectileOrigin,\n"
+    },
+    {
+      "new": "#include <iostream>\n#include \"ThrownFireComp.h\"\n",
+      "old": "\n#include \"ThrownFireComp.h\"\n"
     }
   ],
   "version": 1

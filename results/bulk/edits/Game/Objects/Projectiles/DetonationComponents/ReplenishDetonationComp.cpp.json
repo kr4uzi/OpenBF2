@@ -59,6 +59,18 @@
     {
       "new": "#include <iostream>\n#include \"ReplenishDetonationComp.h\"\n",
       "old": "\n#include \"ReplenishDetonationComp.h\"\n"
+    },
+    {
+      "new": "void* ReplenishDetonationComp::queryInterface(unsigned int iid) const\n{\n    if (iid == IID_IBase || iid == IID_IObjectComponent)\n        return static_cast<IObjectComponent*>(const_cast<ReplenishDetonationComp*>(this));\n    if (iid == IID_IProjectileComp)\n        return static_cast<IProjectileDetonationComp*>(const_cast<ReplenishDetonationComp*>(this));\n    return iid == IID_IProjectileDetonationComp\n        ? static_cast<IProjectileDetonationComp*>(const_cast<ReplenishDetonationComp*>(this)) : 0;\n}\n",
+      "old": "void* ReplenishDetonationComp::queryInterface(unsigned int iid) const\n{\n    ReplenishDetonationComp* const self =\n        const_cast<ReplenishDetonationComp*>(this);\n    if (iid == IID_IBase || iid == IID_IObjectComponent)\n        return static_cast<IObjectComponent*>(self);\n    if (iid == IID_IProjectileComp)\n        return static_cast<IProjectileDetonationComp*>(self);\n    return iid == IID_IProjectileDetonationComp\n        ? static_cast<IProjectileDetonationComp*>(self) : 0;\n}\n"
+    },
+    {
+      "new": "void* ReplenishDetonationCompTemplate::queryInterface(unsigned int iid) const\n{\n    if (iid == IID_IBase\n        || iid == IID_IObjectTemplateComponent\n        || iid == IID_IProjectileCompTemplate)\n    {\n        return const_cast<ReplenishDetonationCompTemplate*>(this);\n    }\n    return iid == io::IID_IConsoleSaveable\n        ? static_cast<io::IConsoleSaveable*>(const_cast<ReplenishDetonationCompTemplate*>(this)) : 0;\n}\n",
+      "old": "void* ReplenishDetonationCompTemplate::queryInterface(unsigned int iid) const\n{\n    ReplenishDetonationCompTemplate* const self =\n        const_cast<ReplenishDetonationCompTemplate*>(this);\n    if (iid == IID_IBase\n        || iid == IID_IObjectTemplateComponent\n        || iid == IID_IProjectileCompTemplate)\n    {\n        return self;\n    }\n    return iid == io::IID_IConsoleSaveable\n        ? static_cast<io::IConsoleSaveable*>(self) : 0;\n}\n"
+    },
+    {
+      "new": "    if (iid == IID_IBase || iid == IID_IObjectTemplateComponent)\n        return const_cast<ReplenishDetonationCompTemplate*>(this);\n    if (iid == IID_IProjectileCompTemplate)\n        return const_cast<ReplenishDetonationCompTemplate*>(this);\n    return iid == io::IID_IConsoleSaveable\n",
+      "old": "    if (iid == IID_IBase\n        || iid == IID_IObjectTemplateComponent\n        || iid == IID_IProjectileCompTemplate)\n    {\n        return const_cast<ReplenishDetonationCompTemplate*>(this);\n    }\n    return iid == io::IID_IConsoleSaveable\n"
     }
   ],
   "version": 1

@@ -11,6 +11,10 @@
     {
       "new": "#define GPI_PEER_TIMEOUT               (5 * 60)\n",
       "old": "#define GPI_PEER_TIMEOUT               (10 * 1000)\n"
+    },
+    {
+      "new": "\tstruct GPIPeer_s * pnext;\n\tDArray messages;\n\tGPIPeerOpQueue peerOpQueue;\n} GPIPeer;\n",
+      "old": "\tDArray messages;\n\tGPIPeerOpQueue peerOpQueue;\n\tstruct GPIPeer_s * pnext;\n} GPIPeer;\n"
     }
   ],
   "version": 1

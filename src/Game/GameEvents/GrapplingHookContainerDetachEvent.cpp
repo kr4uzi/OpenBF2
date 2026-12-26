@@ -17,9 +17,16 @@
 namespace dice {
 namespace hfe {
 
+int GEGrapplingHookContainerDetachEvent = 62;
+
+namespace world {
+// Static zero vector; its constructor zeroes the fields, so it is initialised
+// in this file's static initialisation block next to the iostream init.
+Vec3 zeroVec;
+}
+
 namespace {
  
-const int GEGrapplingHookContainerDetachEvent = 62;
 
  
  
@@ -50,9 +57,9 @@ world::GrapplingHookRopeContainer* riddenRopeContainer(world::IPlayer* player)
 GrapplingHookContainerDetachEvent::GrapplingHookContainerDetachEvent(int playerId,
                                                                     const Vec3& position)
     : GameEvent()
-    , m_playerId(playerId)                                    
-    , m_position(position)                                    
 /* RECON: different 33:41491 33:64182 */ {
+    m_playerId = playerId;
+    m_position = position;
 }
 
  
@@ -65,7 +72,7 @@ GrapplingHookContainerDetachEvent::GrapplingHookContainerDetachEvent()
 }
 
 int GrapplingHookContainerDetachEvent::getType() const
-/* RECON: different 33:61930 */ {
+{
     return GEGrapplingHookContainerDetachEvent;
 }
 

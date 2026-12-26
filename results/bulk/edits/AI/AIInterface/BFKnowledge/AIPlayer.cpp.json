@@ -55,6 +55,30 @@
     {
       "new": "    m_viewDistance = m_player->getViewDistance();\n    traceNewPlayer();\n\n    if (!identityMatrix)\n",
       "old": "    m_viewDistance = m_player->getViewDistance();\n\n    if (!identityMatrix)\n"
+    },
+    {
+      "new": "    if (m_player)\n        static_cast<IAIPlayerFactory*>(CommonSingletonServer::m_iaiPlayerFactory)\n            ->removeIdToPlayerMapping(this);\n",
+      "old": "    IAIPlayerFactory* const factory =\n        static_cast<IAIPlayerFactory*>(CommonSingletonServer::m_iaiPlayerFactory);\n\n    if (m_player)\n        factory->removeIdToPlayerMapping(this);\n"
+    },
+    {
+      "new": "#endif\n",
+      "old": "#else\n        factory->setIdToPlayerMapping(this);\n#endif\n"
+    },
+    {
+      "new": "IAIObject* AIPlayer::getSoldier()\n{\n    char text[384];\n    if (!m_player->getDefaultVehicle())\n",
+      "old": "IAIObject* AIPlayer::getSoldier()\n{\n    if (!m_player->getDefaultVehicle())\n"
+    },
+    {
+      "new": "const void* AIPlayer::getCameraTransformation() const\n{\n    char text[352];\n    world::ICameraObject* const camera = m_player->getCamera();\n",
+      "old": "const void* AIPlayer::getCameraTransformation() const\n{\n    world::ICameraObject* const camera = m_player->getCamera();\n"
+    },
+    {
+      "new": "    char text[368];\n",
+      "old": "    char text[384];\n"
+    },
+    {
+      "new": "    char text[336];\n",
+      "old": "    char text[352];\n"
     }
   ],
   "version": 1

@@ -1,6 +1,6 @@
 /* RECON: partial 33:2355 */ #line 1 "Game/Objects/Weapons/FireComponents/FireComp.cpp"
  
-
+#include <iostream>
 #include "../../FireCompTemplate.h"
 #include "../../../../Platform/X87Compat.h"
 #include "../../TickConversion.h"
@@ -474,8 +474,8 @@ void FireComp::setFirebuttonLastHeldAtTick(io::PlayerInputMap input, unsigned in
 bool FireComp::requestFire(bool released, bool)
 /* RECON: different 33:14375 */ {
     IPlayer* const player = firearm()->getPlayer();
-    const io::PlayerInputMap ignored = m_template->getIgnoreFireButton();
-    if (ignored != io::PINone && player && ignored == player->getCurrentFiringButton())
+    if (m_template->getIgnoreFireButton() != io::PINone
+        && m_template->getIgnoreFireButton() == player->getCurrentFiringButton())
         return false;
 
     if (m_fireRate == static_cast<FireRate>(2))

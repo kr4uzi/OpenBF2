@@ -707,7 +707,8 @@ IPlayer* PlayerManager::getNextPlayerFromId(int id)
 int PlayerManager::getNrOfPlayerInTeam(int team)
 /* RECON: different 33:59007 */ {
     int count = 0;
-    for (std::list<IPlayer*>::iterator it = m_players.begin(); it != m_players.end(); ++it) {
+    std::list<IPlayer*>::iterator it;
+    for (it = m_players.begin(); it != m_players.end(); ++it) {
         if ((*it)->getTeam() == team)
             ++count;
     }

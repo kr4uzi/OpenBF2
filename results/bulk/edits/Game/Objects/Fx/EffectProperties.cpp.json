@@ -19,6 +19,10 @@
     {
       "new": "        return clampRange((v - low) / (high - low), 0.0f, 1.0f);\n    }\n    if (v >= low)\n        return 0.0f;\n    if (high > v)\n        return 1.0f;\n    return 1.0f - clampRange((v - high) / (low - high), 0.0f, 1.0f);\n",
       "old": "        return clampUnit((v - low) / (high - low));\n    }\n    if (v >= low)\n        return 0.0f;\n    if (high > v)\n        return 1.0f;\n    return 1.0f - clampUnit((v - high) / (low - high));\n"
+    },
+    {
+      "new": "#include <iostream>\n#include \"EffectProperties.h\"\n",
+      "old": "\n#include \"EffectProperties.h\"\n"
     }
   ],
   "version": 1

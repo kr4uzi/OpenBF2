@@ -1,6 +1,6 @@
 /* RECON: partial 33:4408 */ #line 1 "AI/AIInterface/BFKnowledge/WeaponTemplateManager.cpp"
  
-
+#include <iostream>
 #include "WeaponTemplateManager.h"
 
 #include <set>
@@ -68,10 +68,10 @@ void WeaponTemplateManager::setActive(std::string name)
 
  
 std::string WeaponTemplateManager::getActive() const
-/* RECON: different 33:60681 */ {
-    if (m_active)
-        return m_active->m_name;
-    return "";
+{
+    if (!m_active)
+        return "";
+    return m_active->m_name;
 }
 
  

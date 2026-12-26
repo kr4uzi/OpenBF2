@@ -1,4 +1,6 @@
 /* RECON: partial 33:3002 */ #line 1 "Scene/Object/Object.cpp"
+#include <iostream>
+#line 1
 #if defined(_MSC_VER) && !defined(_M_IX86)
 #include "../../Platform/NumericPolicyCheck.h"
 #endif
@@ -1803,9 +1805,10 @@ struct ILightSourceGeometry
 };
 
 void Object::setLightSourceMask(int mask)
-/* RECON: different 33:38437 */ {
-    if (m_geometry)
-        static_cast<ILightSourceGeometry*>(m_geometry)->setLightSourceMask(mask);
+{
+    ILightSourceGeometry* geometry = static_cast<ILightSourceGeometry*>(m_geometry);
+    if (geometry)
+        geometry->setLightSourceMask(mask);
 }
 
 int Object::getLightSourceMask() const

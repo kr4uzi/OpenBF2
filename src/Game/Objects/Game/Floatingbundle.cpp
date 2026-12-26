@@ -1,6 +1,6 @@
 /* RECON: partial 33:2691 */ #line 1 "Game/Objects/Game/Floatingbundle.cpp"
  
-
+#include <iostream>
 #include "FloatingBundle.h"
 
 #include "../../../Core/Debug.h"

@@ -1,0 +1,9 @@
+{
+  "edits": [
+    {
+      "new": "    long long getCount();\n\nprivate:\n    int m_reserved;\n",
+      "old": "    long long getCount();\n"
+    }
+  ],
+  "version": 1
+}

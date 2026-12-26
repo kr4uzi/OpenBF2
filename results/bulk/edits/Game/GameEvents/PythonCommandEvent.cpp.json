@@ -3,6 +3,10 @@
     {
       "new": "#include <iostream>\n#line 1\n#include \"PythonCommandEvent.h\"\n",
       "old": "#include \"PythonCommandEvent.h\"\n"
+    },
+    {
+      "new": "}\n\nint GEPythonCommand = 49;\n\nnamespace {\n",
+      "old": "const int GEPythonCommand = 49;\n"
     }
   ],
   "version": 1

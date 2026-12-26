@@ -43,6 +43,22 @@
     {
       "new": "bool ServerVoteManager::getEnableKickPlayerVote(int team) const\n{\n    int index = team;\n    if ((unsigned int)(team - 1) >= 2u)\n        index = 1;\n",
       "old": "bool ServerVoteManager::getEnableKickPlayerVote(int team) const\n{\n    const int index = ((unsigned int)(team - 1) >= 2u) ? 1 : team;\n"
+    },
+    {
+      "new": "    m_mapVote.m_type        = Vote::VTMap;          \n    m_kickVotes[1].m_type   = Vote::VTKickPlayer;   \n    m_kickVotes[2].m_type   = Vote::VTKickPlayer;   \n    m_mutinyVotes[1].m_type = Vote::VTMutiny;       \n    m_mutinyVotes[2].m_type = Vote::VTMutiny;       \n",
+      "old": "    m_mutinyVotes[1].m_type = Vote::VTMutiny;       \n    m_mapVote.m_type        = Vote::VTMap;          \n    m_kickVotes[1].m_type   = Vote::VTKickPlayer;   \n    m_kickVotes[2].m_type   = Vote::VTKickPlayer;   \n    m_mutinyVotes[2].m_type = Vote::VTMutiny;       \n"
+    },
+    {
+      "new": "Vote* ServerVoteManager::getVoteObjectFromType(Vote::VoteType type, int team)\n{\n    char debugText[336];\n\n    if (type == Vote::VTMap)\n        return &m_mapVote;\n    if (type == Vote::VTKickPlayer)\n    {\n        if (getTeamVoteOnly() && (unsigned int)(team - 1) > 1u)\n            return &m_kickVotes[1];                 \n        if (!getTeamVoteOnly())\n            return &m_kickVotes[1];\n        return &m_kickVotes[team];                  \n    }\n    if (type == Vote::VTMutiny)\n    {\n        if ((unsigned int)(team - 1) > 1u)\n            return &m_mutinyVotes[0];               \n        return &m_mutinyVotes[team];                \n    }\n    return &m_mapVote;                              \n}\n",
+      "old": "Vote* ServerVoteManager::getVoteObjectFromType(Vote::VoteType type, int team)\n{\n    if (type == Vote::VTKickPlayer)\n    {\n        if ((getTeamVoteOnly() && (unsigned int)(team - 1) > 1u) || !getTeamVoteOnly())\n            return &m_kickVotes[1];                 \n        return &m_kickVotes[team];                  \n    }\n    if (type == Vote::VTMutiny)\n    {\n        if ((unsigned int)(team - 1) <= 1u)\n            return &m_mutinyVotes[team];            \n        return &m_mutinyVotes[0];                   \n    }\n    return &m_mapVote;                              \n}\n"
+    },
+    {
+      "new": "void ServerVoteManager::setVoteKickPlayerMajority(float majority, int team)\n{\n    char debugText[336];\n\n    int index = team;\n",
+      "old": "void ServerVoteManager::setVoteKickPlayerMajority(float majority, int team)\n{\n    int index = team;\n"
+    },
+    {
+      "new": "float ServerVoteManager::getVoteKickPlayerMajority(int team) const\n{\n    char debugText[336];\n\n    int index = team;\n",
+      "old": "float ServerVoteManager::getVoteKickPlayerMajority(int team) const\n{\n    int index = team;\n"
     }
   ],
   "version": 1

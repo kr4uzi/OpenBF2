@@ -1,6 +1,6 @@
 /* RECON: partial 33:1241 */ #line 1 "Game/Objects/Game/DestroyableObject.cpp"
  
-
+#include <iostream>
 #include "DestroyableObject.h"
 
 
@@ -94,21 +94,23 @@ void DestroyableObject::initNetworkableComp()
 
  
  
+static inline IArmorGLComp* findArmor(IObject* object)
+/* RECON: unverified */ {
+    for (IObject* o = object; o; o = object_detail::LayoutAccess::parent(o))
+    {
+        if (IObjectComponent* comp = object_detail::LayoutAccess::armorComponent(o))
+            return static_cast<IArmorGLComp*>(comp);
+    }
+    return 0;
+}
+
 bool DestroyableObject::handleCollision(IObject* other, const Vec3& position, const Vec3& normal,
                                         const Vec3& velocity, int material, int otherMaterial,
                                         CollisionFaceInfo* faceA, CollisionFaceInfo* faceB)
 /* RECON: different 33:62112 */ {
     const bool r = Bundle::handleCollision(other, position, normal, velocity, material, otherMaterial,
                                            faceA, faceB);
-    IArmorGLComp* armor = 0;
-    for (IObject* o = this; o; o = object_detail::LayoutAccess::parent(o))
-    {
-        if (IObjectComponent* comp = object_detail::LayoutAccess::armorComponent(o))    
-        {
-            armor = static_cast<IArmorGLComp*>(comp);
-            break;
-        }
-    }
+    IArmorGLComp* const armor = findArmor(this);
     if (!armor)
         return r;
     ICollisionMesh* const mesh =
@@ -118,7 +120,7 @@ bool DestroyableObject::handleCollision(IObject* other, const Vec3& position, co
     if (gameLogic->isServer() || mesh->hasWreckGeom())                   
     {
         if (armor->isDestroyed() == true)                                
-            return mesh->hasWreckGeom();
+            return mesh ? mesh->hasWreckGeom() : false;
         return r;
     }
     return false;

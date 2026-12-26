@@ -4,7 +4,7 @@
  
  
  
-
+#include <iostream>
 #include "WindAffector.h"
 #include "WindAffectorTemplate.h"
 #include "WindArithmetic.h"
@@ -150,8 +150,8 @@ int WindAffector::release()
 void* WindAffector::queryInterface(unsigned int iid) const
 /* RECON: different 33:36040 */ {
     if (iid == IID_IBase || iid == IID_IObjectComponent)
-        return const_cast<WindAffector*>(this);
-    return iid == IID_IWindAffector ? const_cast<WindAffector*>(this) : 0;
+        return (WindAffector*)this;
+    return iid == IID_IWindAffector ? (WindAffector*)this : 0;
 }
 
 unsigned int WindAffector::getInterfaceID() const { return IID_IWindAffector; }
@@ -410,15 +410,14 @@ int WindAffectorTemplate::release()
 
 void* WindAffectorTemplate::queryInterface(unsigned int iid) const
 /* RECON: different 33:51414 */ {
-    WindAffectorTemplate* self = const_cast<WindAffectorTemplate*>(this);
     if (iid == IID_IBase || iid == IID_IObjectTemplateComponent
         || iid == IID_IWindAffectorTemplate)
     {
-        return static_cast<IWindAffectorTemplate*>(self);
+        return static_cast<IWindAffectorTemplate*>(const_cast<WindAffectorTemplate*>(this));
     }
-    if (iid == io::IID_IConsoleSaveable)
-        return static_cast<io::IConsoleSaveable*>(self);
-    return 0;
+    return iid == io::IID_IConsoleSaveable
+        ? static_cast<io::IConsoleSaveable*>(const_cast<WindAffectorTemplate*>(this))
+        : 0;
 }
 
 unsigned int WindAffectorTemplate::getClassID() const { return CID_WindAffectorTemplate; }
@@ -433,9 +432,10 @@ bool WindAffectorTemplate::getWindIsDynamic() const { return m_windIsDynamic; }
 
 void WindAffectorTemplate::setWindDirection(const Vec3& value)
 /* RECON: different 33:46142 */ {
-    m_windDirection.x = value.x;
-    m_windDirection.y = value.y;
-    m_windDirection.z = value.z;
+    Vec3& direction = m_windDirection;
+    direction.x = value.x;
+    direction.y = value.y;
+    direction.z = value.z;
 }
 const Vec3& WindAffectorTemplate::getWindDirection() const { return m_windDirection; }
 void WindAffectorTemplate::setWindSpeed(float value) { m_windSpeed = value; }

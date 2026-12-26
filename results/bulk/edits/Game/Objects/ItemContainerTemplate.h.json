@@ -1,0 +1,9 @@
+{
+  "edits": [
+    {
+      "new": "      volatile int   m_refCount3;\n",
+      "old": "      int   m_refCount3;\n"
+    }
+  ],
+  "version": 1
+}

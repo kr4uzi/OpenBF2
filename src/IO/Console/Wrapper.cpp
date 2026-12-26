@@ -11,7 +11,7 @@ void* Wrapper::getActiveObject() const
     if (m_object->getFlags() & 1)
     {
         Object* property = manager->getObjectProperty(m_object->m_type);
-        if (property && !(property->getFlags() & 1))
+        if (property && (property->getFlags() & 1) == 0)
             return property->getReturnObjectPtr(0);
     }
     return 0;

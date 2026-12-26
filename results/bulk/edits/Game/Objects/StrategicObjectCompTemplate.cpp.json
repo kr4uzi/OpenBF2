@@ -3,6 +3,14 @@
     {
       "new": "    int remaining = m_refCount; --remaining; m_refCount = remaining;\n",
       "old": "    const int remaining = --m_refCount;\n"
+    },
+    {
+      "new": "    void* result = const_cast<StrategicObjectCompTemplate*>(this);\n    if (iid == IID_IBase || iid == IID_IObjectTemplateComponent || iid == IID_IStrategicObjectCompTemplate)\n        return result;\n    result = 0;\n    if (iid == io::IID_IConsoleSaveable)\n        result = static_cast<io::IConsoleSaveable*>(const_cast<StrategicObjectCompTemplate*>(this));\n    return result;\n",
+      "old": "    if (iid == IID_IBase || iid == IID_IObjectTemplateComponent || iid == IID_IStrategicObjectCompTemplate)\n        return const_cast<StrategicObjectCompTemplate*>(this);\n    if (iid == io::IID_IConsoleSaveable)\n        return static_cast<io::IConsoleSaveable*>(const_cast<StrategicObjectCompTemplate*>(this));\n    return 0;\n"
+    },
+    {
+      "new": "#include <iostream>\n#include \"StrategicObjectCompTemplate.h\"\n",
+      "old": " \n#include \"StrategicObjectCompTemplate.h\"\n"
     }
   ],
   "version": 1

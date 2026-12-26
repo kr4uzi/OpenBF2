@@ -39,6 +39,10 @@
     {
       "new": "    if (classId == CID_WeaponBasedRecoilCompTemplate)\n        return this;\n    return classId == CID_RecoilCompTemplate ? this : 0;\n",
       "old": "    if (classId == CID_WeaponBasedRecoilCompTemplate || classId == CID_RecoilCompTemplate)\n        return this;\n    return 0;\n"
+    },
+    {
+      "new": "#include <iostream>\n#include \"WeaponBasedRecoilComp.h\"\n",
+      "old": "\n#include \"WeaponBasedRecoilComp.h\"\n"
     }
   ],
   "version": 1

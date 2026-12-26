@@ -1,6 +1,6 @@
 /* RECON: partial 33:2397 */ #line 1 "Game/Objects/Weapons/FireComponents/ThrownFireComp.cpp"
  
-
+#include <iostream>
 #include "ThrownFireComp.h"
 #include "../../TickConversion.h"
 #include "../../Projectiles/ProjectileFrame.h"

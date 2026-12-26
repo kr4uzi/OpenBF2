@@ -35,6 +35,38 @@
     {
       "new": "        *length = len;\n        std::memcpy(dest, static_cast<const unsigned char*>(front->pvoid14)\n                              + front->currBytePositionBitStream + 2, len);\n",
       "old": "        *length = len;\n        std::memcpy(dest, slot + 2, len);\n"
+    },
+    {
+      "new": "#include <iostream>\n#include \"SWConnection.h\"\n",
+      "old": "\n#include \"SWConnection.h\"\n"
+    },
+    {
+      "new": "static inline void touchStatsBuffer(const char*) {}\n\nvoid SWConnection::outputStats() const\n{\n    char scratch[0x158];\n    touchStatsBuffer(scratch);\n}\n",
+      "old": "void SWConnection::outputStats() const {}\n"
+    },
+    {
+      "new": "    const int count = m_address.length;\n    for (int i = 0; i < count; ++i)\n",
+      "old": "    const unsigned int count = m_address.length;\n    for (unsigned int i = 0; i < count; ++i)\n"
+    },
+    {
+      "new": "#if defined(_WIN32)\n        const unsigned short len = *reinterpret_cast<const unsigned short*>(slot);\n",
+      "old": "#if defined(_WIN32)\n        const unsigned int len = *reinterpret_cast<const unsigned short*>(slot);\n"
+    },
+    {
+      "new": "        const unsigned short len = *reinterpret_cast<const unsigned short*>(slot);\n",
+      "old": "        unsigned short encodedLength;\n        std::memcpy(&encodedLength, slot, sizeof(encodedLength));\n        const unsigned int len = encodedLength;\n"
+    },
+    {
+      "new": "void SWConnection::setPeerAddress(const ISocket::Address& address)\n{\n    ISocket::Address* dst = &m_address;\n",
+      "old": "void SWConnection::setPeerAddress(const ISocket::Address& address)\n{\n"
+    },
+    {
+      "new": "dst->length = 16;\n",
+      "old": "m_address.length = 16;\n"
+    },
+    {
+      "new": "const int count = dst->length;\n",
+      "old": "const int count = m_address.length;\n"
     }
   ],
   "version": 1

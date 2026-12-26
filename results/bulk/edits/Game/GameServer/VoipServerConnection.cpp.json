@@ -19,6 +19,14 @@
     {
       "new": "#include <iostream>\n#include \"VoipServerConnection.h\"\n",
       "old": "\n#include \"VoipServerConnection.h\"\n"
+    },
+    {
+      "new": "int VoipServerConnection::ExtractPacketId(unsigned char* buffer, int& length, unsigned char& packetId)\n{\n    unsigned char scratch[328];\n    if (length > 0)\n",
+      "old": "int VoipServerConnection::ExtractPacketId(unsigned char* buffer, int& length, unsigned char& packetId)\n{\n    if (length > 0)\n"
+    },
+    {
+      "new": "int VoipServerConnection::ExtractPacketId(unsigned char* buffer, int& length, unsigned char& packetId)\n{\n    unsigned char scratch[312];\n",
+      "old": "int VoipServerConnection::ExtractPacketId(unsigned char* buffer, int& length, unsigned char& packetId)\n{\n    unsigned char scratch[328];\n"
     }
   ],
   "version": 1

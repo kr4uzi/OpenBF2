@@ -9,6 +9,7 @@
 #include <deque>
 #include <list>
 #include <map>
+#include <sstream>
 #if !defined(_WIN32)
 #include <atomic>
 #endif
@@ -64,8 +65,8 @@ public:
     virtual int   bufferPacket(int, BitStream*, unsigned int)                     = 0;   
     virtual void  send()                                                          = 0;   
     virtual void  send(int)                                                       = 0;   
-    virtual void  receive(int*, unsigned char*, unsigned int*)                    = 0;   
-    virtual void  update(int*)                                                    = 0;   
+    virtual int   receive(int*, unsigned char*, unsigned int*)                    = 0;   
+    virtual int   update(int*)                                                    = 0;   
 
      
     virtual void         setConnectionTimeOut(unsigned int)                       = 0;   
@@ -130,8 +131,8 @@ public:
     virtual int   bufferPacket(int, BitStream*, unsigned int);
     virtual void  send();
     virtual void  send(int);
-    virtual void  receive(int*, unsigned char*, unsigned int*);
-    virtual void  update(int*);
+    virtual int   receive(int*, unsigned char*, unsigned int*);
+    virtual int   update(int*);
     virtual void         setConnectionTimeOut(unsigned int);
     virtual unsigned int getConnectionTimeOut() const;
     virtual void         setVersion(unsigned int);

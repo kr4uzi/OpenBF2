@@ -163,6 +163,34 @@
     {
       "new": "                const Vec3 cur = p.m_position;\n                char text[300];\n                p.m_position = p.m_netPosition;\n                p.m_oldPosition = cur;\n",
       "old": "                const Vec3 cur(p.m_position.x, p.m_position.y, p.m_position.z);\n                char text[300];\n                setVec(p.m_position, p.m_netPosition.x, p.m_netPosition.y, p.m_netPosition.z);\n                setVec(p.m_oldPosition, cur.x, cur.y, cur.z);\n"
+    },
+    {
+      "new": "        vecAddTo(a, p);\n        vecAddTo(b, p);\n",
+      "old": "        a.x += p.x; a.y += p.y; a.z += p.z;\n        b.x += p.x; b.y += p.y; b.z += p.z;\n"
+    },
+    {
+      "new": "    const float x = force.x;\n    const Vec3 f(x, force.y, force.z);\n    Vec3 forward;\n",
+      "old": "    const Vec3 f(force.x, force.y, force.z);\n    Vec3 forward;\n"
+    },
+    {
+      "new": "        if (index >= 0)\n        {\n            Vec3& fo = m_particles[index].m_force;\n            fo.x += x;\n            fo.y += f.y;\n            fo.z += f.z;\n        }\n",
+      "old": "        if (index >= 0)\n            vecAddTo(m_particles[index].m_force, f);\n"
+    },
+    {
+      "new": "                vecAddTo(p.m_force, vec3Scaled(f, *rd_expRotateForce));\n",
+      "old": "                vecAddTo(p.m_force, vecTimes(f, *rd_expRotateForce));\n"
+    },
+    {
+      "new": "RagDoll::RagDoll(RagDollTemplate& templ)\n    : m_byte00(false),\n      m_template(&templ),\n      m_forceApplied(false),\n      m_awake(true),\n      m_hasCollision(false),\n      m_collisionTimer(2.0f * templ.m_particleCollisionCriteria2),\n      m_stepAccumulator(0.0f),\n      m_gravityOverTime(*rd_gravityOverTime),\n      m_gravityTime(0.0f),\n      m_updateMode(0),\n      m_clientTimer(0.0f),\n      m_exited(false),\n      m_isClient(false),\n      m_firstNetState(true),\n      m_settled(false)\n{\n    wakeUp();\n}\n",
+      "old": "RagDoll::RagDoll(RagDollTemplate& templ)\n{\n    m_byte00 = false;\n    m_template = &templ;\n    m_skeleton = 0;\n    m_forceApplied = false;\n    m_awake = true;\n    m_byte1A = false;\n    m_byte1B = false;\n    setVec(m_position, 0.0f, 0.0f, 0.0f);\n    setVec(m_vec28, 0.0f, 0.0f, 0.0f);\n    m_sleepTimer = 0.0f;\n    m_particleCollision.m_strength = 0.0f;\n    m_particleCollision.m_material = 0;\n    m_hasCollision = false;\n    m_byte41 = false;\n    m_byte42 = false;\n    m_byte43 = false;\n    m_collisionTimer = 2.0f * templ.m_particleCollisionCriteria2;\n    m_stepAccumulator = 0.0f;\n    m_gravityOverTime = *rd_gravityOverTime;\n    m_gravityTime = 0.0f;\n    m_updateMode = 0;\n    m_clientTimer = 0.0f;\n    m_exited = false;\n    m_isClient = false;\n    m_firstNetState = true;\n    m_settled = false;\n    wakeUp();\n}\n"
+    },
+    {
+      "new": "                vecAddTo(p.m_force, vecTimes(f, *rd_expRotateForce));\n",
+      "old": "                vecAddTo(p.m_force, vec3Scaled(f, *rd_expRotateForce));\n"
+    },
+    {
+      "new": "    const float impact = -vecDot3(particle.m_lastMove, normal);\n",
+      "old": "    const float impact = -vecDot3(normal, particle.m_lastMove);\n"
     }
   ],
   "version": 1

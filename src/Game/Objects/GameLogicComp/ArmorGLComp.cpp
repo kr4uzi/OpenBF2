@@ -1,4 +1,6 @@
 /* RECON: partial 33:2019 */ #line 1 "Game/Objects/GameLogicComp/ArmorGLComp.cpp"
+#include <iostream>
+#line 1
 #if defined(_MSC_VER) && !defined(_M_IX86)
 #include "../../../Platform/NumericPolicyCheck.h"
 #endif
@@ -472,11 +474,10 @@ float ArmorGLComp::getExplosionForceMax()  { return m_destroyed != true ? m_temp
 int   ArmorGLComp::getDefaultMaterial() const { return m_template->m_defaultMaterial; }
 bool ArmorGLComp::isInvunerable()
 /* RECON: different 33:36289 */ {
-    IObject* object = m_object;
-    IObject* root   = getRootParent(object);
-    if (object)
+    IObject* root   = getRootParent(m_object);
+    if (m_object)
     {
-        if (object->getTemplate()->getClassID() == CID_GenericProjectileTemplate)
+        if (m_object->getTemplate()->getClassID() == CID_GenericProjectileTemplate)
             return true;
     }
     else if (root)
@@ -491,19 +492,19 @@ void ArmorGLComp::addRef()  { ++m_refCount; }
  
 int  ArmorGLComp::getRef()  { return m_refCount; }              
 int ArmorGLComp::release()
-/* RECON: different 33:32647 */ {
-    const int remaining = m_refCount - 1;
-    const bool last = (m_refCount == 1);
+{
+    int remaining = m_refCount;
+    remaining--;
     m_refCount = remaining;
-    if (last && this)
+    if (remaining == 0 && this)
         delete this;
     return remaining;
 }
 void* ArmorGLComp::queryInterface(unsigned int iid) const
 /* RECON: different 33:19836 */ {
-    if (iid == IID_IBase || iid == IID_IObjectComponent || iid == IID_IArmorGLComp)
+    if (iid == IID_IBase || iid == IID_IObjectComponent)
         return const_cast<ArmorGLComp*>(this);
-    return 0;
+    return iid == IID_IArmorGLComp ? const_cast<ArmorGLComp*>(this) : 0;
 }
 unsigned int ArmorGLComp::getInterfaceID() const  { return IID_IArmorGLComp; }
 void      ArmorGLComp::setObject(IObject* object) { m_object = object; }

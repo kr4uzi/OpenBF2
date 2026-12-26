@@ -305,7 +305,30 @@ int UCS2ToUTF8String(const UCS2String theUCS2String, UTF8String theUTF8String)
 //		UTF8String will be NULL terminated
 int UTF8ToUCS2String(const UTF8String theUTF8String, UCS2String theUCS2String)
 /* RECON: different 33:57271 */ {
-	return UTF8ToUCS2StringLen(theUTF8String, theUCS2String, (gsi_i32)strlen(theUTF8String));
+	int aNumCharsWritten = 0;
+	const UTF8String aReadPos = theUTF8String;
+	UCS2String aWritePos = theUCS2String;
+	int aNumBytesRead = 0;
+
+	// Allow for NULL or empty input
+	if (theUTF8String == NULL || *theUTF8String == '\0')
+	{
+		*theUCS2String = 0x0000;
+		return 1;
+	}
+
+	// Convert one character at a time until the NULL terminator
+	while (*aReadPos != '\0')
+	{
+		aNumBytesRead = _ReadUCS2CharFromUTF8String(aReadPos, aWritePos, 2);
+		aReadPos += aNumBytesRead;
+		aWritePos++;
+		aNumCharsWritten++;
+	}
+
+	// NULL terminate the UCS2String and count the terminator
+	*aWritePos = 0x0000;
+	return aNumCharsWritten + 1;
 }
 
 

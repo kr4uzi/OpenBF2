@@ -3,7 +3,7 @@
  
  
  
-
+#include <iostream>
 #include "DefaultZoomComp.h"
 #include "../../TickConversion.h"
 #if defined(BF2_STATIC_PLUGINS) && !defined(_MSC_VER)

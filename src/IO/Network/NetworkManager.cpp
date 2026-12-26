@@ -1,6 +1,6 @@
 /* RECON: partial 33:4608 */ #line 1 "IO/Network/NetworkManager.cpp"
  
-
+#include <iostream>
 #include "NetworkManager.h"
 
 #include <cstring>                                 
@@ -168,9 +168,9 @@ world::IPlayerControlObject* pcoInterfaceOf(world::IObject* object)
 unsigned short NetworkManager::addNetworkable(INetworkable* networkable)
 /* RECON: different 33:44669 */ {
     const unsigned short netId = networkable->m_networkableId;
-    if (netId == 0 && !getObject(0))
+    if (netId == 0 && !getObject(netId))
         return addNetworkable(networkable, 0);
-    Debug(DEBUGTYPE_6, "IO/Network/NetworkManager.cpp", 174, __FUNCTION__)
+    Debug(DEBUGTYPE_6, "IO/Network/NetworkManager.cpp", 174)
         << "Networkable already added to network manager, netId=" << netId;
     return netId;
 }
@@ -377,7 +377,7 @@ void NetworkManager::removeDescriptors(world::IObject* object)
  
  
 void NetworkManager::deleteDescriptorForId(unsigned short netId)
-/* RECON: different 33:62278 */ {
+{
     NetworkableDescriptor* descriptor = getDescriptor(netId);
     m_networkableObjects.erase(netId);
     m_descriptors.erase(netId);

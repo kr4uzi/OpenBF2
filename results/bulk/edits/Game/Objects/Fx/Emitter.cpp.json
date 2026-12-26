@@ -27,6 +27,62 @@
     {
       "new": "        child->updateGeometry();\n#if DEDICATED\n    (void)distance;\n    m_visibleFrame = 0;\n#else\n    m_visibleFrame = getCurrentFrame();\n    if (distance > m_lodDistance)\n        m_visibleFrame = 0;\n#endif\n}\n",
       "old": "        child->updateGeometry();\n    m_visibleFrame = getCurrentFrame();\n    if (distance > m_lodDistance)\n        m_visibleFrame = 0;\n}\n"
+    },
+    {
+      "new": "#include <iostream>\n#include \"Emitter.h\"\n",
+      "old": "\n#include \"Emitter.h\"\n"
+    },
+    {
+      "new": "    RandomDistribution& target = m_relativePosition[1];\n    target.distribution = distribution;\n    target.value = value;\n    target.variation = variation;\n    target.relative = relative;\n",
+      "old": "    m_relativePosition[1].distribution = distribution;\n    m_relativePosition[1].value = value;\n    m_relativePosition[1].variation = variation;\n    m_relativePosition[1].relative = relative;\n"
+    },
+    {
+      "new": "    RandomDistribution& target = m_positionalSpeed[0];\n    target.distribution = distribution;\n    target.value = value;\n    target.variation = variation;\n    target.relative = relative;\n",
+      "old": "    m_positionalSpeed[0].distribution = distribution;\n    m_positionalSpeed[0].value = value;\n    m_positionalSpeed[0].variation = variation;\n    m_positionalSpeed[0].relative = relative;\n"
+    },
+    {
+      "new": "    RandomDistribution& target = m_rotationalSpeed[1];\n    target.distribution = distribution;\n    target.value = value;\n    target.variation = variation;\n    target.relative = relative;\n",
+      "old": "    m_rotationalSpeed[1].distribution = distribution;\n    m_rotationalSpeed[1].value = value;\n    m_rotationalSpeed[1].variation = variation;\n    m_rotationalSpeed[1].relative = relative;\n"
+    },
+    {
+      "new": "    RandomDistribution& target = m_positionalSpeed[1];\n    target.distribution = distribution;\n    target.value = value;\n    target.variation = variation;\n    target.relative = relative;\n",
+      "old": "    m_positionalSpeed[1].distribution = distribution;\n    m_positionalSpeed[1].value = value;\n    m_positionalSpeed[1].variation = variation;\n    m_positionalSpeed[1].relative = relative;\n"
+    },
+    {
+      "new": "    RandomDistribution& target = m_timeToLive;\n    target.distribution = distribution;\n    target.value = value;\n    target.relative = false;\n    target.variation = variation;\n",
+      "old": "    m_timeToLive.distribution = distribution;\n    m_timeToLive.value = value;\n    m_timeToLive.relative = false;\n    m_timeToLive.variation = variation;\n"
+    },
+    {
+      "new": "    variation = ::fabs(variation);\n",
+      "old": "    variation = std::fabs(variation);\n"
+    },
+    {
+      "new": "    target.distribution = distribution;\n    target.value = value;\n    target.variation = variation;\n    target.relative = false;\n",
+      "old": "    target.distribution = distribution;\n    target.value = value;\n    target.relative = false;\n    target.variation = variation;\n"
+    },
+    {
+      "new": "    RandomDistribution& target = m_relativePosition[0];\n    target.distribution = distribution;\n    target.value = value;\n    target.variation = variation;\n    target.relative = relative;\n",
+      "old": "    m_relativePosition[0].distribution = distribution;\n    m_relativePosition[0].value = value;\n    m_relativePosition[0].variation = variation;\n    m_relativePosition[0].relative = relative;\n"
+    },
+    {
+      "new": "    RandomDistribution& target = m_relativePosition[2];\n    target.distribution = distribution;\n    target.value = value;\n    target.variation = variation;\n    target.relative = relative;\n",
+      "old": "    m_relativePosition[2].distribution = distribution;\n    m_relativePosition[2].value = value;\n    m_relativePosition[2].variation = variation;\n    m_relativePosition[2].relative = relative;\n"
+    },
+    {
+      "new": "    RandomDistribution& target = m_positionalSpeed[2];\n    target.distribution = distribution;\n    target.value = value;\n    target.variation = variation;\n    target.relative = relative;\n",
+      "old": "    m_positionalSpeed[2].distribution = distribution;\n    m_positionalSpeed[2].value = value;\n    m_positionalSpeed[2].variation = variation;\n    m_positionalSpeed[2].relative = relative;\n"
+    },
+    {
+      "new": "    RandomDistribution& target = m_rotationalSpeed[0];\n    target.distribution = distribution;\n    target.value = value;\n    target.variation = variation;\n    target.relative = relative;\n",
+      "old": "    m_rotationalSpeed[0].distribution = distribution;\n    m_rotationalSpeed[0].value = value;\n    m_rotationalSpeed[0].variation = variation;\n    m_rotationalSpeed[0].relative = relative;\n"
+    },
+    {
+      "new": "    RandomDistribution& target = m_rotationalSpeed[2];\n    target.distribution = distribution;\n    target.value = value;\n    target.variation = variation;\n    target.relative = relative;\n",
+      "old": "    m_rotationalSpeed[2].distribution = distribution;\n    m_rotationalSpeed[2].value = value;\n    m_rotationalSpeed[2].variation = variation;\n    m_rotationalSpeed[2].relative = relative;\n"
+    },
+    {
+      "new": "    value = static_cast<float>(::fabs(static_cast<double>(value)));\n",
+      "old": "    value = std::fabs(value);\n"
     }
   ],
   "version": 1

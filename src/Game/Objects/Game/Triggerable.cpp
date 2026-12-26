@@ -1,6 +1,6 @@
 /* RECON: partial 33:1670 */ #line 1 "Game/Objects/Game/Triggerable.cpp"
  
- 
+#include <iostream>
 #include "Triggerable.h"
 #include "AreaDistanceArithmetic.h"
 #include "TriggerableManager.h"
@@ -71,10 +71,10 @@ int Triggerable::release()
 }
 void* Triggerable::queryInterface(unsigned int iid) const
 /* RECON: different 33:64467 */ {
-    Triggerable* self = const_cast<Triggerable*>(this);
-    if (iid == IID_IBase || iid == IID_IObject) return static_cast<IObject*>(self);
-    if (iid == io::IID_IConsoleSaveable) return static_cast<io::IConsoleSaveable*>(self);
-    return 0;
+    if (iid == IID_IBase || iid == IID_IObject)
+        return static_cast<IObject*>(const_cast<Triggerable*>(this));
+    return iid == io::IID_IConsoleSaveable
+        ? static_cast<io::IConsoleSaveable*>(const_cast<Triggerable*>(this)) : 0;
 }
 void Triggerable::init()
 {

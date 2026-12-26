@@ -1,6 +1,6 @@
 /* RECON: partial 33:2862 */ #line 1 "Game/Persistence/GSServerSideNameValidation.cpp"
  
- 
+#include <iostream>
 #include "GSServerSideNameValidation.h"
 #include "../../Core/Ids.h"
 #include "../../Core/System.h"
@@ -104,8 +104,9 @@ int GSServerSideNameValidation::release()
     return remaining;
 }
 void* GSServerSideNameValidation::queryInterface(unsigned int iid) const
-/* RECON: different 33:34558 */ {
-    return iid == IID_IBase || iid == IID_IGSServerSideNameValidation
+{
+    if (iid == IID_IBase) return const_cast<GSServerSideNameValidation*>(this);
+    return iid == IID_IGSServerSideNameValidation
         ? const_cast<GSServerSideNameValidation*>(this) : 0;
 }
 } }

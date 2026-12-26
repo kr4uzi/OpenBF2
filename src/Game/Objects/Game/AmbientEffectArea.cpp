@@ -1,6 +1,6 @@
 /* RECON: partial 33:1194 */ #line 1 "Game/Objects/Game/AmbientEffectArea.cpp"
  
-
+#include <iostream>
 #include "AmbientEffectArea.h"
 #include "../../../Platform/X87Compat.h"
 #include "../../../Core/RandomSample.h"
@@ -151,7 +151,18 @@ int  AmbientEffectAreaTemplate::release()
     if (r == 0) delete this;
     return r;
 }
-void* AmbientEffectAreaTemplate::queryInterface(unsigned int iid) const /* RECON: different 33:52315 */ { return BundleTemplate::queryInterface(iid); }
+void* AmbientEffectAreaTemplate::queryInterface(unsigned int iid) const
+{
+    if (iid == IID_IBase)   return const_cast<AmbientEffectAreaTemplate*>(this);
+    if (iid == IID_IObjectTemplate) return const_cast<AmbientEffectAreaTemplate*>(this);
+    if (iid == IID_ISimpleObjectTemplate)
+        return static_cast<ISimpleObjectTemplate*>(const_cast<AmbientEffectAreaTemplate*>(this));
+    if (iid == IID_IBundleTemplate)
+        return static_cast<IBundleTemplate*>(const_cast<AmbientEffectAreaTemplate*>(this));
+    if (iid == io::IID_IConsoleSaveable)
+        return static_cast<io::IConsoleSaveable*>(const_cast<AmbientEffectAreaTemplate*>(this));
+    return 0;
+}
 
  
 

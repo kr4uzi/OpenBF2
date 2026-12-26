@@ -17,7 +17,7 @@ public:
     /* RECON: unverified */ {
     }
     CommanderCamEvent() /* RECON: unverified */ { m_position.x = 0.0f; m_position.y = 0.0f; m_position.z = 0.0f; }
-    virtual ~CommanderCamEvent() /* RECON: different 33:28781 33:49227 */ {}
+    virtual ~CommanderCamEvent() {}
 
     virtual int  getType() const { return GECommanderCam; }
     virtual void executeClient();

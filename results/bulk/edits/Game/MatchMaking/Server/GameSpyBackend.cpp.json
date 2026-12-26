@@ -23,6 +23,42 @@
     {
       "new": "void qr2_add_error_callback(qr2_error_t error, gsi_char* errmsg, void*  )\n{\n    BF_ASSERT(error != e_qrnoerror);\n    if (error == e_qrconnerror)\n",
       "old": "void qr2_add_error_callback(qr2_error_t error, gsi_char* errmsg, void*  )\n{\n     \n    if (error == e_qrconnerror)\n"
+    },
+    {
+      "new": "#include <iostream>\n#include \"GameSpyBackend.h\"\n",
+      "old": " \n#include \"GameSpyBackend.h\"\n"
+    },
+    {
+      "new": "    ServerQueryCache* cache = serverQueryCache;\n    if (keytype == key_player)\n        return cache->getNumPlayers();\n",
+      "old": "    if (keytype == key_player)\n        return serverQueryCache->getNumPlayers();\n"
+    },
+    {
+      "new": "MMBackend::~MMBackend()\n{\n}\n\nGameSpyBackend::GameSpyBackend(MatchMakingServer::Server* mmServer)\n",
+      "old": "GameSpyBackend::GameSpyBackend(MatchMakingServer::Server* mmServer)\n"
+    },
+    {
+      "new": "    gcd_shutdown();\n",
+      "old": "    gcd_shutdown();\n#if !defined(_WIN32)\n    closeLanBroadcastListener();\n#endif\n"
+    },
+    {
+      "new": "        qr2_think(reinterpret_cast<qr2_t>(m_qr2));\n",
+      "old": "        qr2_think(reinterpret_cast<qr2_t>(m_qr2));\n#if !defined(_WIN32)\n        pollLanBroadcastListener(reinterpret_cast<qr2_t>(m_qr2));\n#endif\n"
+    },
+    {
+      "new": "    return m_isInitialized;\n",
+      "old": "    return m_isInitialized != 0;\n"
+    },
+    {
+      "new": "int qr2_count_callback(qr2_key_type keytype, void*  )\n{\n    ServerQueryCache* cache = serverQueryCache;\n    switch (keytype)\n    {\n    case key_player:\n        return cache->getNumPlayers();\n    case key_team:\n        return 2;\n    default:\n        return -1;\n    }\n}\n",
+      "old": "int qr2_count_callback(qr2_key_type keytype, void*  )\n{\n    ServerQueryCache* cache = serverQueryCache;\n    if (keytype == key_player)\n        return cache->getNumPlayers();\n    if (keytype == key_team)\n        return 2;\n    return -1;\n}\n"
+    },
+    {
+      "new": "int qr2_count_callback(qr2_key_type keytype, void*  )\n{\n    unsigned char scratch[352];\n    ServerQueryCache* cache = serverQueryCache;\n    switch (keytype)\n    {\n    case key_player:\n        return cache->getNumPlayers();\n",
+      "old": "int qr2_count_callback(qr2_key_type keytype, void*  )\n{\n    ServerQueryCache* cache = serverQueryCache;\n    switch (keytype)\n    {\n    case key_player:\n        return cache->getNumPlayers();\n"
+    },
+    {
+      "new": "    unsigned char scratch[336];\n",
+      "old": "    unsigned char scratch[352];\n"
     }
   ],
   "version": 1

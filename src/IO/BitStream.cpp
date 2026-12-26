@@ -1,4 +1,6 @@
 /* RECON: partial 33:4481 */ #line 1 "IO/BitStream.cpp"
+#include <iostream>
+#line 1
 #if defined(_MSC_VER) && !defined(_M_IX86)
 #include "../Platform/NumericPolicyCheck.h"
 #endif
@@ -100,21 +102,22 @@ float decodePEComponent(BitStream& stream, int bits, bool snap)
  
  
 void BitStream::init(unsigned char* buf, unsigned int sizeBytes)
-/* RECON: different 33:35372 */ {
-    m_buffer    = buf;           
-    m_bitLimit  = 0;             
-    m_sizeBytes = sizeBytes;     
+{
+    m_buffer    = buf;
+    m_sizeBytes = sizeBytes;
+    m_bitLimit  = 0;
 
     clear();
 }
 
  
 BitStream::BitStream(unsigned char* buf, unsigned int sizeBytes)
-/* RECON: different 33:55459 33:60346 */ {
-    m_compressionVector[0] = 0.0f;       
-    m_compressionVector[1] = 0.0f;
-    m_compressionVector[2] = 0.0f;
-    m_ownsBuffer = false;                
+{
+    float* cv = m_compressionVector;
+    cv[0] = 0.0f;
+    cv[1] = 0.0f;
+    cv[2] = 0.0f;
+    m_ownsBuffer = false;
     init(buf, sizeBytes);
 }
 
@@ -244,10 +247,11 @@ void BitStream::setCompressionVector(const Vec3& v)
  
  
 void BitStream::resetCompressionVector()
-/* RECON: different 33:32882 */ {
-    m_compressionVector[0] = 0.0f;
-    m_compressionVector[1] = 0.0f;
-    m_compressionVector[2] = 0.0f;
+{
+    float* cv = m_compressionVector;
+    cv[0] = 0.0f;
+    cv[1] = 0.0f;
+    cv[2] = 0.0f;
     m_hasCompressionVector = false;
 }
 

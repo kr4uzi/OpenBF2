@@ -3,6 +3,22 @@
     {
       "new": "#include <iostream>\n#line 1\n#include \"GrapplingHookContainerDetachEvent.h\"\n",
       "old": "#include \"GrapplingHookContainerDetachEvent.h\"\n"
+    },
+    {
+      "new": "namespace dice {\nnamespace hfe {\n\nnamespace world {\n// Static zero vector; its constructor zeroes the fields, so it is initialised\n// in this file's static initialisation block next to the iostream init.\nVec3 zeroVec;\n}\n\nnamespace {\n",
+      "old": "namespace dice {\nnamespace hfe {\n\nnamespace {\n"
+    },
+    {
+      "new": "int GEGrapplingHookContainerDetachEvent = 62;\n\nnamespace world {\n",
+      "old": "namespace world {\n"
+    },
+    {
+      "new": "",
+      "old": "const int GEGrapplingHookContainerDetachEvent = 62;\n"
+    },
+    {
+      "new": "    : GameEvent()\n{\n    m_playerId = playerId;\n    m_position = position;\n}\n",
+      "old": "    : GameEvent()\n    , m_playerId(playerId)                                    \n    , m_position(position)                                    \n{\n}\n"
     }
   ],
   "version": 1

@@ -170,8 +170,14 @@ void NetServer::setStatsGatheringEnabled(int connectionId, bool enabled)
  
 bool NetServer::getStatsGatheringEnabled(int connectionId)
 /* RECON: different 33:49514 */ {
-    const std::map<int, SWConnection*>::iterator it = m_connections.find(connectionId);
-    return it != m_connections.end() && it->second && it->second->m_byte30;
+    const int key = connectionId;
+    const std::map<int, SWConnection*>& connections = m_connections;
+    std::map<int, SWConnection*>::const_iterator it = connections.find(key);
+    if (it == connections.end())
+        return false;
+    if (!it->second)
+        return false;
+    return it->second->m_byte30;
 }
 
  
@@ -781,6 +787,14 @@ unsigned int NetServer::sendDisconnect(unsigned int reason, const std::string& t
     const std::string message(text, 0, 200);             
     m_bitStreamOut->writeString(message);
 
+    if (false)
+    {
+        char line[80];
+        std::stringstream log;
+        log << "sendDisconnect: " << reason << " " << message;
+        log.getline(line, sizeof(line));
+    }
+
     BitStream* const s = m_bitStreamOut;
     if (!s->hasError())
     {
@@ -1168,9 +1182,16 @@ void NetServer::shutDown()
 }
 
  
-void NetServer::receive(int* connectionId, unsigned char* dest, unsigned int* length)
+struct NetServerMutexLock
+{
+    Mutex& m_lockedMutex;
+    NetServerMutexLock(Mutex& m) : m_lockedMutex(m) /* RECON: unverified */ { m_lockedMutex.lock(); }
+    ~NetServerMutexLock() /* RECON: unverified */ { m_lockedMutex.unlock(); }
+};
+
+int NetServer::receive(int* connectionId, unsigned char* dest, unsigned int* length)
 /* RECON: different 33:19241 */ {
-    m_mutex.lock();
+    NetServerMutexLock lock(m_mutex);
 
     while (m_receiveCursor != m_connections.end())
     {
@@ -1179,28 +1200,16 @@ void NetServer::receive(int* connectionId, unsigned char* dest, unsigned int* le
 
         const int ev = c->getPacketFromRecvQueue(dest, length);
         if (ev != 8)
-        {
-            m_mutex.unlock();
-             
-             
-            return;
-        }
+            return ev;
 
         ++m_receiveCursor;
     }
 
     m_receiveCursor = m_connections.begin();
-    m_mutex.unlock();
+    return 8;
 }
 
  
-struct NetServerMutexLock
-{
-    Mutex& m_lockedMutex;
-    NetServerMutexLock(Mutex& m) : m_lockedMutex(m) /* RECON: unverified */ { m_lockedMutex.lock(); }
-    ~NetServerMutexLock() /* RECON: unverified */ { m_lockedMutex.unlock(); }
-};
-
 int NetServer::receive(int* connectionId, BitStream* stream)
 /* RECON: different 33:52145 */ {
     NetServerMutexLock lock(m_mutex);
@@ -1282,12 +1291,12 @@ std::string NetServer::getServerAddress() const
 
  
  
-void NetServer::update(int* outConnectionId)
-/* RECON: different 33:63297 */ {
+int NetServer::update(int* outConnectionId)
+{
     if (!m_bInit)
-        return;
+        return 8;
     _updateConnections(outConnectionId);
-    _update(outConnectionId);
+    return _update(outConnectionId);
 }
 
  
@@ -1339,10 +1348,17 @@ unsigned int NetServer::closeConnection(int connectionId, unsigned int reason, c
  
 unsigned int NetServer::_closeConnection(int connectionId, unsigned int reason, const std::string& text)
 /* RECON: different 33:39324 */ {
-    std::map<int, SWConnection*>::iterator it = m_connections.find(connectionId);
-    SWConnection* const c = (it == m_connections.end()) ? 0 : it->second;
+    SWConnection* const c = findConnection(connectionId);
     if (!c)
         return 9;
+
+    if (false)
+    {
+        char line[80];
+        std::stringstream log;
+        log << "closeConnection: " << connectionId << " " << reason << " " << text;
+        log.getline(line, sizeof(line));
+    }
 
     for (unsigned int i = 0; i < m_pendingRemovalCount; ++i)    
         if (m_pendingRemovals[i] == connectionId)
@@ -1661,17 +1677,22 @@ void NetServer::endReceiveThread()
  
  
  
+static inline void makePeerAddress(ISocket::Address& peer, const sockaddr_in& nativeAddress)
+/* RECON: unverified */ {
+    std::memset(&peer, 0, sizeof(peer));
+    std::memcpy(peer.sockaddr, &nativeAddress, 16);
+    peer.length = 16;
+}
+
 void NetServer::sendRawPacket(const char* address, unsigned short port, const char* data, int size)
-/* RECON: different 33:36796 */ {
+{
     NetServerMutexLock lock(m_mutex);
     sockaddr_in nativeAddress = {};
     nativeAddress.sin_addr.s_addr = ::inet_addr(address);
     nativeAddress.sin_family = AF_INET;
     nativeAddress.sin_port = htons(port);    
     ISocket::Address peer;
-    std::memset(&peer, 0, sizeof(peer));
-    std::memcpy(peer.sockaddr, &nativeAddress, 16);
-    peer.length = 16;
+    makePeerAddress(peer, nativeAddress);
     m_listenSocket2->setPeerAddress(peer);
     m_listenSocket2->send(reinterpret_cast<const unsigned char*>(data), size);
 }

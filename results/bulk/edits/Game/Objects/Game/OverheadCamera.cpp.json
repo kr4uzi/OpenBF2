@@ -15,6 +15,10 @@
     {
       "new": "void OverheadCamera::addRef()  { ++m_refCount; }\n",
       "old": "OverheadCamera::~OverheadCamera() {}\n\nvoid OverheadCamera::addRef()  { ++m_refCount; }\n"
+    },
+    {
+      "new": "#include \"OverheadCamera.h\"\n\n#include <iostream>\n",
+      "old": "#include \"OverheadCamera.h\"\n"
     }
   ],
   "version": 1

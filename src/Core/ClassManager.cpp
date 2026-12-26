@@ -98,6 +98,7 @@ void ClassManager::registerServer(IClassServer* server)
  
 void ClassManager::initSingletons()
 /* RECON: different 33:60633 */ {
+    char buffer[256];
     for (std::map<std::string, SingletonInfo>::iterator it = m_normalSingletons.begin();
          it != m_normalSingletons.end(); ++it)
     {
@@ -230,7 +231,9 @@ bool ClassManager::getDefaultClass(unsigned int iid, unsigned int& cid)
  
 void ClassManager::addRef()
 /* RECON: different 33:17957 */ {
-    m_refCount++;
+    int count = m_refCount;
+    count++;
+    m_refCount = count;
 }
 
  
@@ -402,6 +405,7 @@ void ClassManager::unregisterSingleton(const std::string& name)
  
 IBase* ClassManager::getSingleton(const std::string& name)
 /* RECON: different 33:58995 */ {
+    char buffer[256];
     std::map<std::string, SingletonInfo>::iterator it = m_normalSingletons.find(name);
     if (it == m_normalSingletons.end())
         return 0;
@@ -412,6 +416,7 @@ IBase* ClassManager::getSingleton(const std::string& name)
  
 void* ClassManager::getSingletonAs(const std::string& name, unsigned int iid)
 /* RECON: different 33:32794 */ {
+    char buffer[256];
     std::map<std::string, SingletonInfo>::iterator it = m_normalSingletons.find(name);
     if (it == m_normalSingletons.end())
         return 0;

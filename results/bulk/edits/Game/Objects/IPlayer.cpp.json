@@ -7,6 +7,14 @@
     {
       "new": "#include <iostream>\n#include \"IPlayer.h\"\n",
       "old": "\n#include \"IPlayer.h\"\n"
+    },
+    {
+      "new": "    return WeakPtr<IPlayer>(m_weakControl);\n",
+      "old": "    WeakPtr<IPlayer> result;\n    result.m_ctrl = m_weakControl;\n    ++m_weakControl->refCount;\n    return result;\n"
+    },
+    {
+      "new": "        WeakPtr<IPlayer>::Ctrl* control = static_cast<WeakPtr<IPlayer>::Ctrl*>(\n            ::operator new(sizeof(WeakPtr<IPlayer>::Ctrl)));\n        control->refCount = 1;\n        control->target = this;\n        m_weakControl = control;\n",
+      "old": "        m_weakControl = static_cast<WeakPtr<IPlayer>::Ctrl*>(\n            ::operator new(sizeof(WeakPtr<IPlayer>::Ctrl)));\n        m_weakControl->refCount = 1;\n        m_weakControl->target = this;\n"
     }
   ],
   "version": 1

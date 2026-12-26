@@ -71,6 +71,38 @@
     {
       "new": "int TargetComp::getTargetType() const\n{\n    IObjectTemplate* const projectileTemplate = firearm()->getProjectileTemplate();\n    if (!projectileTemplate)\n        return 0;\n    SeekClosestTargetCompTemplate* const seek =\n        static_cast<SeekClosestTargetCompTemplate*>(\n            projectileTemplate->getComponentFromClassID(CID_SeekClosestTargetCompTemplate));\n    if (!seek)\n        return 0;\n    return static_cast<int>(seek->getTargetType());\n}\n",
       "old": "int TargetComp::getTargetType() const\n{\n    IObjectTemplate* const projectileTemplate = firearm()->getProjectileTemplate();\n    if (projectileTemplate)\n    {\n        SeekClosestTargetCompTemplate* const seek =\n            static_cast<SeekClosestTargetCompTemplate*>(\n                projectileTemplate->getComponentFromClassID(CID_SeekClosestTargetCompTemplate));\n        if (seek)\n            return static_cast<int>(seek->getTargetType());\n    }\n    return 0;\n}\n"
+    },
+    {
+      "new": "#include <iostream>\n#include \"TargetComp.h\"\n",
+      "old": "\n#include \"TargetComp.h\"\n"
+    },
+    {
+      "new": "int TargetComp::getTargetType() const\n{\n    IObjectTemplate* const projectileTemplate = firearm()->getProjectileTemplate();\n    if (projectileTemplate)\n    {\n        SeekClosestTargetCompTemplate* const seek =\n            static_cast<SeekClosestTargetCompTemplate*>(\n                projectileTemplate->getComponentFromClassID(CID_SeekClosestTargetCompTemplate));\n        if (seek)\n            return static_cast<int>(seek->getTargetType());\n    }\n    return 0;\n}\n",
+      "old": "int TargetComp::getTargetType() const\n{\n    IObjectTemplate* const projectileTemplate = firearm()->getProjectileTemplate();\n    if (!projectileTemplate)\n        return 0;\n    SeekClosestTargetCompTemplate* const seek =\n        static_cast<SeekClosestTargetCompTemplate*>(\n            projectileTemplate->getComponentFromClassID(CID_SeekClosestTargetCompTemplate));\n    if (!seek)\n        return 0;\n    return static_cast<int>(seek->getTargetType());\n}\n"
+    },
+    {
+      "new": "    IObject* const target = m_targetObject.get();\n    if (target)\n    {\n",
+      "old": "    IObject* const target = getTargetObject();\n    if (target)\n    {\n"
+    },
+    {
+      "new": "        const Vec3 delta(targetPosition.x - weaponPosition.x,\n                         targetPosition.y - weaponPosition.y,\n                         targetPosition.z - weaponPosition.z);\n        const float distance = std::sqrt(delta.x * delta.x + delta.y * delta.y + delta.z * delta.z);\n",
+      "old": "#if DEDICATED && !defined(_MSC_VER)\n         \n         \n        \n        const float x = (((targetPosition.x))-((weaponPosition.x)));\n        const float y = (((targetPosition.y))-((weaponPosition.y)));\n        const float z = (((targetPosition.z))-((weaponPosition.z)));\n        const float squared = ((((((y)*(y)))+(((x)*(x)))))+(((z)*(z))));\n        float root = sqrtf(squared);\n        if (((root)!=(root))) root = (std::sqrt(((float)(squared))));\n        if (m_targetLock)\n        {\n            const float distance = ((float)(root));\n            if (!static_cast<TargetObject*>(target)->getTargetActive()\n                || (((distance))>((m_targetTemplate->getMaxDistance()))))\n                setTargetObject(getTargetObject(),false,0);\n        }\n#else\n        const float x = targetPosition.x - weaponPosition.x;\n        const float y = targetPosition.y - weaponPosition.y;\n        const float z = targetPosition.z - weaponPosition.z;\n        const float distance = static_cast<float>(std::sqrt(x * x + y * y + z * z));\n"
+    },
+    {
+      "new": "            setTargetObject(getTargetObject(), false, 0);\n        }\n    }\n",
+      "old": "            setTargetObject(getTargetObject(), false, 0);\n        }\n#endif\n    }\n"
+    },
+    {
+      "new": "    const bool lockChanged = m_targetLock != locked && (target || locked != 1);\n    const bool targetChanged = target != m_targetObject.get() || vehicle != m_lockVehicle.get();\n",
+      "old": "    const bool lockChanged = m_targetLock != locked && (target || !locked);\n    const bool targetChanged = target != getTargetObject() || vehicle != m_lockVehicle.get();\n"
+    },
+    {
+      "new": "        WeaponInitEvent event;\n        event.firearmTemplate = 0;\n        initComponent(event);\n    }\n\n    if (targetChanged)\n    {\n        if (target)\n            m_targetObject = target->getWeakPtr();\n        else\n            m_targetObject = WeakPtr<IObject>();\n    }\n",
+      "old": "        WeaponInitEvent event = { 0, 0 };\n        initComponent(event);\n    }\n\n    if (targetChanged)\n        m_targetObject = target ? target->getWeakPtr() : WeakPtr<IObject>();\n"
+    },
+    {
+      "new": "int TargetCompTemplate::release()\n{\n    int remaining = m_refCount;\n    --remaining;\n    m_refCount = remaining;\n    if (remaining == 0)\n",
+      "old": "int TargetCompTemplate::release()\n{\n    int remaining = m_refCount; --remaining; m_refCount = remaining;\n    if (remaining == 0 && this)\n"
     }
   ],
   "version": 1

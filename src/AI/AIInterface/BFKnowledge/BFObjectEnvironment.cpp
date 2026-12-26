@@ -1,7 +1,7 @@
 /* RECON: partial 33:4190 */ #line 1 "AI/AIInterface/BFKnowledge/BFObjectEnvironment.cpp"
  
  
-
+#include <iostream>
 #include "BFObjectEnvironment.h"
 
 
@@ -104,8 +104,11 @@ public:
     /* RECON: different 33:55931 */ {
         world::IObjectTemplate* const objectTemplate = static_cast<world::IObjectTemplate*>(
             object->getTemplate()->queryInterface(world::IID_IObjectTemplate));
-        return objectTemplate && objectTemplate->getClassID() == world::CID_DestroyableObjectTemplate
-            && static_cast<world::DestroyableObjectTemplate*>(objectTemplate)->usedByAi;
+        if (!objectTemplate)
+            return false;
+        if (objectTemplate->getClassID() != world::CID_DestroyableObjectTemplate)
+            return false;
+        return static_cast<world::DestroyableObjectTemplate*>(objectTemplate)->usedByAi;
     }
     virtual unsigned int getFlags() const { return 0x1000000; }
     virtual bool performCulling(world::IObject*) { return true; }
@@ -898,7 +901,9 @@ IAIObject* BFObjectEnvironment::getLocalPlayerObject() const
     if (!player)
         return 0;
     world::IObject* const vehicle = player->getVehicle();                                 
-    return vehicle ? static_cast<IAIObject*>(vehicle->getAIComponent()) : 0;
+    if (!vehicle)
+        return 0;
+    return static_cast<IAIObject*>(vehicle->getAIComponent());
 }
 
  
@@ -916,7 +921,9 @@ bool BFObjectEnvironment::getLocalPlayerPosition(Vec3& position) const
         return false;
     world::IObject* const object = static_cast<world::IObject*>(camera->queryInterface(world::IID_IObject));
     const Mat4& transform = object->getAbsoluteTransformation();
-    position = Vec3(transform.m[12], transform.m[13], transform.m[14]);
+    position.x = transform.m[12];
+    position.y = transform.m[13];
+    position.z = transform.m[14];
     return true;
 }
 

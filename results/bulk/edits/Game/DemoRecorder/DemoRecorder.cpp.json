@@ -63,6 +63,22 @@
     {
       "new": "    if (!bytes)\n        return;\n\n    writeValue(zStreamFile, tick);\n    writeValue(zStreamFile, bytes);\n    zStreamFile->write(buffer, bytes);\n}\n",
       "old": "    if (!bytes)\n        return;\n\n    zStreamFile->write(&tick, 4);\n    zStreamFile->write(&bytes, 4);\n    zStreamFile->write(buffer, bytes);\n}\n"
+    },
+    {
+      "new": "#include <iostream>\n#include \"DemoRecorder.h\"\n",
+      "old": "\n#include \"DemoRecorder.h\"\n"
+    },
+    {
+      "new": "    writeValue(zStreamFile, tick);\n    writeValue(zStreamFile, 0);\n",
+      "old": "    zStreamFile->write(&tick, 4);\n\n    const int zero = 0;\n    zStreamFile->write(&zero, 4);\n"
+    },
+    {
+      "new": "    writeValue(zStreamFile, -2);\n    writeValue(zStreamFile, static_cast<int>(packet));\n",
+      "old": "    const int marker = -2;\n    zStreamFile->write(&marker, 4);\n\n    const int id = static_cast<int>(packet);\n    zStreamFile->write(&id, 4);\n"
+    },
+    {
+      "new": "void DemoRecorder::stopCameraRecording()\n{\n    close();\n}\n",
+      "old": "void DemoRecorder::stopCameraRecording()\n{\n    byte56 = true;\n}\n"
     }
   ],
   "version": 1

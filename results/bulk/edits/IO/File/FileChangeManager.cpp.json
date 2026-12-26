@@ -31,6 +31,10 @@
     {
       "new": "    int count = m_refCount - 1;\n    m_refCount = count;\n\n    if (count == 0 && this)\n        delete this;\n",
       "old": "    int count = m_refCount - 1;\n    bool last  = (m_refCount == 1);\n    m_refCount = count;\n\n    if (last && this)\n        delete this;\n"
+    },
+    {
+      "new": "    int count = m_refCount;\n    --count;\n    m_refCount = count;\n\n    if (count == 0 && this)\n",
+      "old": "    int count = m_refCount - 1;\n    m_refCount = count;\n\n    if (count == 0 && this)\n"
     }
   ],
   "version": 1

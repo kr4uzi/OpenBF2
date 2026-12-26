@@ -35,6 +35,10 @@
     {
       "new": "    void* result = const_cast<WeaponHudCompTemplate*>(this);\n    if (iid == IID_IBase || iid == IID_IObjectTemplateComponent || iid == IID_IWeaponHudCompTemplate)\n        return result;\n    result = 0;\n    if (iid == io::IID_IConsoleSaveable)\n        result = static_cast<io::IConsoleSaveable*>(const_cast<WeaponHudCompTemplate*>(this));\n    return result;\n",
       "old": "    if (iid == IID_IBase || iid == IID_IObjectTemplateComponent || iid == IID_IWeaponHudCompTemplate)\n        return const_cast<WeaponHudCompTemplate*>(this);\n    if (iid == io::IID_IConsoleSaveable)\n        return static_cast<io::IConsoleSaveable*>(const_cast<WeaponHudCompTemplate*>(this));\n    return 0;\n"
+    },
+    {
+      "new": "#include <iostream>\n#include \"WeaponHudCompTemplate.h\"\n",
+      "old": " \n#include \"WeaponHudCompTemplate.h\"\n"
     }
   ],
   "version": 1

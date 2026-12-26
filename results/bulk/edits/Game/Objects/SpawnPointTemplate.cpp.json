@@ -15,6 +15,22 @@
     {
       "new": "void  SpawnPointTemplate::setSpawnPositionOffset(Vec3& v)\n{\n    Vec3* dst = &m_spawnPositionOffset;\n    *dst = v;\n}\n",
       "old": "void  SpawnPointTemplate::setSpawnPositionOffset(Vec3& v)   { m_spawnPositionOffset = v; }\n"
+    },
+    {
+      "new": "    float x = v.x;\n    float y = v.y;\n    float z = v.z;\n    Vec3* dst = &m_spawnPositionOffset;\n    dst->x = x;\n    dst->y = y;\n    dst->z = z;\n",
+      "old": "    Vec3* dst = &m_spawnPositionOffset;\n    *dst = v;\n"
+    },
+    {
+      "new": "        return static_cast<world::IObjectTemplate*>(self);\n",
+      "old": "        return static_cast<world::IObjectTemplate*>(self);\n    if (iid == io::IID_IConsoleSaveable)\n        return static_cast<io::IConsoleSaveable*>(self);\n"
+    },
+    {
+      "new": "#include <iostream>\n#include \"SpawnPointTemplate.h\"\n",
+      "old": "\n#include \"SpawnPointTemplate.h\"\n"
+    },
+    {
+      "new": "    if (iid == IID_IBase || iid == world::IID_IObjectTemplate)\n        return static_cast<world::IObjectTemplate*>(const_cast<SpawnPointTemplate*>(this));\n    if (iid == IID_ISpawnPointTemplate)\n        return static_cast<ISpawnPointTemplate*>(const_cast<SpawnPointTemplate*>(this));\n    return iid == io::IID_IConsoleSaveable ? static_cast<io::IConsoleSaveable*>(const_cast<SpawnPointTemplate*>(this)) : 0;\n",
+      "old": "    SpawnPointTemplate* self = const_cast<SpawnPointTemplate*>(this);\n    if (iid == IID_IBase || iid == world::IID_IObjectTemplate)\n        return static_cast<world::IObjectTemplate*>(self);\n    if (iid == IID_ISpawnPointTemplate)           \n        return static_cast<ISpawnPointTemplate*>(self);\n    if (iid == io::IID_IConsoleSaveable)\n        return static_cast<io::IConsoleSaveable*>(self);\n    return 0;\n"
     }
   ],
   "version": 1

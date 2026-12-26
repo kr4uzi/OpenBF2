@@ -239,6 +239,118 @@
     {
       "new": "        static_cast<world::ControlPoint*>(cp)->world::ControlPoint::getControlerId());\n    std::map<unsigned int, world::IObject*>::iterator end = m_controlPointMap.end();\n    if (it == end)\n        return;\n    m_controlPointMap.erase(it);\n",
       "old": "        static_cast<world::ControlPoint*>(cp)->world::ControlPoint::getControlerId());\n    if (it == m_controlPointMap.end())\n        return;\n    m_controlPointMap.erase(it);\n"
+    },
+    {
+      "new": "void GameLogic::setEnableVoHelp(bool enable)\n{\n    *reinterpret_cast<bool*>(reinterpret_cast<char*>(this) + 0x14d) = enable;\n}\n",
+      "old": "void GameLogic::setEnableVoHelp(bool enable)\n{\n    m_enableVoHelp = enable;\n}\n"
+    },
+    {
+      "new": "void GameLogic::setAirMouseInverted(bool inverted)\n{\n    *reinterpret_cast<bool*>(reinterpret_cast<char*>(this) + 0x188) = inverted;\n}\n\nbool GameLogic::getAirMouseInverted()\n{\n    return *reinterpret_cast<bool*>(reinterpret_cast<char*>(this) + 0x188);\n}\n",
+      "old": "void GameLogic::setAirMouseInverted(bool inverted)\n{\n    m_airMouseInverted = inverted;\n}\n\nbool GameLogic::getAirMouseInverted()\n{\n    return m_airMouseInverted;\n}\n"
+    },
+    {
+      "new": "void GameLogic::setAirMouseSensitivity(float value)\n{\n    *reinterpret_cast<float*>(reinterpret_cast<char*>(this) + 0x18c) = value;\n}\n",
+      "old": "void GameLogic::setAirMouseSensitivity(float value)\n{\n    m_airMouseSensitivity = value;\n}\n"
+    },
+    {
+      "new": "void GameLogic::setFeslEnvironment(int environment)\n{\n    *reinterpret_cast<int*>(reinterpret_cast<char*>(this) + 0x160) = environment;\n}\n",
+      "old": "void GameLogic::setFeslEnvironment(int environment)\n{\n    m_feslEnvironment = environment;\n}\n"
+    },
+    {
+      "new": "void GameLogic::setSupplyDropHeight(float height) { *reinterpret_cast<float*>(reinterpret_cast<char*>(this) + 0x150) = height; }\n",
+      "old": "void GameLogic::setSupplyDropHeight(float height) { m_supplyDropHeight = height; }\n"
+    },
+    {
+      "new": "void GameLogic::setVehicleDropHeight(float height) { *reinterpret_cast<float*>(reinterpret_cast<char*>(this) + 0x158) = height; }\n",
+      "old": "void GameLogic::setVehicleDropHeight(float height) { m_vehicleDropHeight = height; }\n"
+    },
+    {
+      "new": "void GameLogic::setActiveCombatArea(float a, float b, float c, float d)\n{\n    setUseActiveCombatArea(true);\n    *reinterpret_cast<float*>(reinterpret_cast<char*>(this) + 0x1d4) = a;\n    *reinterpret_cast<float*>(reinterpret_cast<char*>(this) + 0x1d8) = b;\n    *reinterpret_cast<float*>(reinterpret_cast<char*>(this) + 0x1dc) = c;\n    *reinterpret_cast<float*>(reinterpret_cast<char*>(this) + 0x1e0) = d;\n}\n\n#if 0\nvoid GameLogic::setActiveCombatArea(float a, float b, float c, float d)\n",
+      "old": "void GameLogic::setActiveCombatArea(float a, float b, float c, float d)\n"
+    },
+    {
+      "new": "#endif\n\nvoid GameLogic::getActiveCombatArea(float* a, float* b, float* c, float* d)\n",
+      "old": "void GameLogic::getActiveCombatArea(float* a, float* b, float* c, float* d)\n"
+    },
+    {
+      "new": "return reinterpret_cast<std::map<unsigned int, world::IObject*>*>(\n        reinterpret_cast<char*>(const_cast<GameLogic*>(this)) + 0x90);\n",
+      "old": "return const_cast<std::map<unsigned int, world::IObject*>*>(&m_playerControlObjectMap);\n"
+    },
+    {
+      "new": "return reinterpret_cast<void*>(\n        reinterpret_cast<char*>(const_cast<GameLogic*>(this)) + 0x78);\n",
+      "old": "return const_cast<std::map<unsigned int, world::IObject*>*>(&m_objectSpawnerMap);\n"
+    },
+    {
+      "new": "return *reinterpret_cast<const bool*>(reinterpret_cast<const char*>(this) + 0x14c);\n",
+      "old": "return m_isPrecaching;\n"
+    },
+    {
+      "new": "return *reinterpret_cast<bool*>(reinterpret_cast<char*>(this) + 0x17c);\n",
+      "old": "return m_isVoipClientRunning;\n"
+    },
+    {
+      "new": "return *reinterpret_cast<bool*>(reinterpret_cast<char*>(this) + 0x14d);\n",
+      "old": "return m_enableVoHelp;\n"
+    },
+    {
+      "new": "return *reinterpret_cast<const bool*>(reinterpret_cast<const char*>(this) + 0x3a);\n",
+      "old": "return m_isServer;\n"
+    },
+    {
+      "new": "return *reinterpret_cast<int*>(reinterpret_cast<char*>(this) + 0x34);\n",
+      "old": "return m_gameStatus;\n"
+    },
+    {
+      "new": "    return *reinterpret_cast<const float*>(reinterpret_cast<const char*>(this) + 0x1c0);\n",
+      "old": "    return m_extraUAVVehicleFlightHeight;\n"
+    },
+    {
+      "new": "float GameLogic::getSatelliteScanActiveTime() const { return *reinterpret_cast<const float*>(reinterpret_cast<const char*>(this) + 0x1c4); }\n",
+      "old": "float GameLogic::getSatelliteScanActiveTime() const { return m_satelliteScanActiveTime; }\n"
+    },
+    {
+      "new": "float GameLogic::getSatelliteScanReloadTime() const { return *reinterpret_cast<const float*>(reinterpret_cast<const char*>(this) + 0x1c8); }\nfloat GameLogic::getSatelliteScanVisibleTime() const { return *reinterpret_cast<const float*>(reinterpret_cast<const char*>(this) + 0x1cc); }\n",
+      "old": "float GameLogic::getSatelliteScanReloadTime() const { return m_satelliteScanReloadTime; }\nfloat GameLogic::getSatelliteScanVisibleTime() const { return m_satelliteScanVisibleTime; }\n"
+    },
+    {
+      "new": "static int stub_18(int*) /* RECON: stub 33:27263 */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; a[3] = 0; a[4] = 0; a[5] = 0; a[6] = 0; stub_18(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_18(a); } return x+y+z; }  \nvoid GameLogic::removeControlPoint(world::IObject* cp)\n",
+      "old": " \nvoid GameLogic::removeControlPoint(world::IObject* cp)\n"
+    },
+    {
+      "new": "static int stub_19(int*) /* RECON: stub 33:26633 */ { int a[40]; stub_19(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_19(a); } return x+y+z; }  \nvoid GameLogic::addFlag(world::IObject* flag)\n",
+      "old": " \nvoid GameLogic::addFlag(world::IObject* flag)\n"
+    },
+    {
+      "new": "static int stub_128(int*) /* RECON: stub 33:41400 */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; stub_128(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_128(a); } return x+y+z; }\nvoid GameLogic::removeSupplyDepot(world::IObject* depot)\n",
+      "old": "\nvoid GameLogic::removeSupplyDepot(world::IObject* depot)\n"
+    },
+    {
+      "new": "float GameLogic::getUAVActiveTime() const { return *reinterpret_cast<const float*>(reinterpret_cast<const char*>(this) + 0x1b4); }\n",
+      "old": "float GameLogic::getUAVActiveTime() const { return m_uavActiveTime; }\n"
+    },
+    {
+      "new": "float GameLogic::getUAVRadius() const { return *reinterpret_cast<const float*>(reinterpret_cast<const char*>(this) + 0x1bc); }\n",
+      "old": "float GameLogic::getUAVRadius() const { return m_uavRadius; }\n"
+    },
+    {
+      "new": "    return *reinterpret_cast<float*>(reinterpret_cast<char*>(this) + 0x18c);\n",
+      "old": "    return m_airMouseSensitivity;\n"
+    },
+    {
+      "new": "    return *reinterpret_cast<int*>(reinterpret_cast<char*>(this) + 0x160);\n",
+      "old": "    return m_feslEnvironment;\n"
+    },
+    {
+      "new": "    return static_cast<BeginRoundState>(*reinterpret_cast<int*>(reinterpret_cast<char*>(this) + 0x190));\n",
+      "old": "    return static_cast<BeginRoundState>(m_beginRoundState);\n"
+    },
+    {
+      "new": "    return *reinterpret_cast<unsigned int*>(reinterpret_cast<char*>(this) + 0x194);\n",
+      "old": "    return m_nextStateChangeAtTick;\n"
+    },
+    {
+      "new": "    return const_cast<char*>(reinterpret_cast<const char*>(this) + 0x84);\n",
+      "old": "    return const_cast<std::map<unsigned int, world::IObject*>*>(&m_supplyDepotMap);\n"
     }
   ],
   "version": 1

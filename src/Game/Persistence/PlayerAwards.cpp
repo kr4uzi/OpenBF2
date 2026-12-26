@@ -1,6 +1,6 @@
 /* RECON: partial 33:2880 */ #line 1 "Game/Persistence/PlayerAwards.cpp"
  
-
+#include <iostream>
 #include "PlayerAwards.h"
 #include "../../Core/Ids.h"
 #include "../../Core/StringUtil.h"
@@ -52,9 +52,9 @@ int PlayerAwards::release()
     return remaining;
 }
 void* PlayerAwards::queryInterface(unsigned int iid) const
-/* RECON: different 33:66134 */ {
-    return iid == IID_IBase || iid == IID_IPlayerAwards
-        ? const_cast<PlayerAwards*>(this) : 0;
+{
+    if (iid == IID_IBase) return const_cast<PlayerAwards*>(this);
+    return iid == IID_IPlayerAwards ? const_cast<PlayerAwards*>(this) : 0;
 }
  
 bool PlayerAwards::getAwards(int profileId, AwardList* output, bool asynchronous, bool notifyPython)
@@ -142,10 +142,10 @@ void PlayerAwards::onPostFailure(const std::string& error) { HTTPRequest::onPost
  
 static uint64_t getId(const IPlayerAwards::Award& award)
 /* RECON: different 33:2884 */ {
-    const uint64_t id = static_cast<uint32_t>(award.id);
-    return award.type == 1
-        ? id | (static_cast<uint64_t>(static_cast<uint32_t>(award.level)) << 32)
-        : id;
+    if (award.type == 1)
+        return static_cast<uint32_t>(award.id)
+            | (static_cast<uint64_t>(static_cast<uint32_t>(award.level)) << 32);
+    return static_cast<uint32_t>(award.id);
 }
 void PlayerAwards::getAwardInfoEx(Award& award)
 /* RECON: different 33:34190 */ {

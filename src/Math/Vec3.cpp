@@ -1,6 +1,6 @@
 /* RECON: partial 33:3851 */ #line 1 "Math/Vec3.cpp"
  
-
+#include <iostream>
 #include "Vec3.h"
 #include "../Platform/X87Compat.h"
 #include <cstdint>
@@ -815,7 +815,7 @@ Vec2& getBoxMaxCorner(const Vec2& minimum, const Vec2& centre, Vec2& output)
  
 bool insideCentreBox(const Vec2& point, const Vec2& minimum, const Vec2& centre)
 /* RECON: different 33:55267 */ {
-    Vec2 maximum( 0.0f, 0.0f );
+    Vec2 maximum;
     if (minimum.x > point.x || minimum.y > point.y)
         return false;
     getBoxMaxCorner(minimum, centre, maximum);
@@ -1115,19 +1115,13 @@ CoordinateScalar getSignedDiffAngleToDirWithNormal(const Vec2& a, const Vec2& no
 
  
 CoordinateScalar getSignedDiffAngleToDirXZ(const Vec3& a, const Vec3& b)
-/* RECON: different 33:27115 */ {
-    Vec2 a2;
-    a2.x = a.x;
-    a2.y = a.z;
-    Vec2 b2;
-    b2.x = b.x;
-    b2.y = b.z;
-    return getSignedDiffAngleToDir(a2, b2);
+{
+    return getSignedDiffAngleToDir(Vec2(a.x, a.z), Vec2(b.x, b.z));
 }
 
  
 CoordinateScalar getSignedDiffAngleToDirYZ(const Vec3& a, const Vec3& b)
-/* RECON: different 33:50262 */ {
+{
     return getSignedDiffAngleToDir(Vec2(a.y, a.z), Vec2(b.y, b.z));
 }
 

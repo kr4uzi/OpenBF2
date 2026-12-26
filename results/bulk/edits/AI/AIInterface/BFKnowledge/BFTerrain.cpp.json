@@ -55,6 +55,10 @@
     {
       "new": "int BFTerrain::getWorldSizeZ() const\n{\n    return m_worldSizeZ;\n}\n\nint BFTerrain::getWorldMinX() const\n{\n    return m_worldMinX;\n}\n\nint BFTerrain::getWorldMinZ() const\n{\n    return m_worldMinZ;\n}\n\nint BFTerrain::getWorldMaxX() const\n{\n    return m_worldMaxX;\n}\n\nint BFTerrain::getWorldMaxZ() const\n{\n    return m_worldMaxZ;\n}\n\nbool BFTerrain::isInsideCombatArea(IAIPlayer* player) const\n{\n    return CombatAreaManager::getInstance()->isPlayerInside(player->getPlayer());\n",
       "old": "int BFTerrain::getWorldSizeX() const\n{\n    return m_worldSizeX;\n}\n\nint BFTerrain::getWorldSizeZ() const\n{\n    return m_worldSizeZ;\n}\n\nint BFTerrain::getWorldMinX() const\n{\n    return m_worldMinX;\n}\n\nint BFTerrain::getWorldMinZ() const\n{\n    return m_worldMinZ;\n}\n\nint BFTerrain::getWorldMaxX() const\n{\n    return m_worldMaxX;\n}\n\nint BFTerrain::getWorldMaxZ() const\n{\n    return m_worldMaxZ;\n"
+    },
+    {
+      "new": "#include <iostream>\n#include \"BFTerrain.h\"\n",
+      "old": "\n#include \"BFTerrain.h\"\n"
     }
   ],
   "version": 1

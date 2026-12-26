@@ -15,6 +15,18 @@
     {
       "new": "    const float* sizes = &windowSizeVector.x;\n    const bool isDefault = std::fabs(DWB_DEFAULT_EFFECT_SIZES[0] - sizes[0]) <= 1.1920929e-7f &&\n                           std::fabs(DWB_DEFAULT_EFFECT_SIZES[1] - sizes[1]) <= 1.1920929e-7f &&\n                           std::fabs(DWB_DEFAULT_EFFECT_SIZES[2] - sizes[2]) <= 1.1920929e-7f;\n    if (!isDefault)\n",
       "old": "    if (!(std::fabs(windowSizeVector.x - 0.2f) <= 1.1920929e-7f &&\n          std::fabs(windowSizeVector.y - 1.0f) <= 1.1920929e-7f &&\n          std::fabs(windowSizeVector.z - 1.8f) <= 1.1920929e-7f))\n"
+    },
+    {
+      "new": "#include <iostream>\n#include \"DestroyableWindowsBundle.h\"\n",
+      "old": " \n#include \"DestroyableWindowsBundle.h\"\n"
+    },
+    {
+      "new": "void DestroyableWindowsBundle::initNetworkableComp()\n{\n    if (m_template && m_template->getNetworkableInfo().compare(\"\") == 0)\n        setNetworkableComp(this, CID_DestroyableWindowsBundleNetworkable);\n}\n",
+      "old": "void DestroyableWindowsBundle::initNetworkableComp()\n{\n    if (m_template && m_template->getNetworkableInfo().compare(\"\") != 0)\n        setNetworkableComp(this, CID_DestroyableWindowsBundleNetworkable);\n}\n"
+    },
+    {
+      "new": "    void* result = static_cast<IObject*>(self);\n    if (iid == IID_IBase || iid == IID_IObject) return result;\n    result = iid == io::IID_IConsoleSaveable ? static_cast<io::IConsoleSaveable*>(self) : 0;\n    return result;\n",
+      "old": "    if (iid == IID_IBase || iid == IID_IObject) return static_cast<IObject*>(self);\n    if (iid == io::IID_IConsoleSaveable) return static_cast<io::IConsoleSaveable*>(self);\n    return 0;\n"
     }
   ],
   "version": 1

@@ -1,6 +1,6 @@
 /* RECON: partial 33:1391 */ #line 1 "Game/Objects/Game/ObjectSpawner.cpp"
  
-
+#include <iostream>
 #include "ObjectSpawner.h"
 #include "SpawnerDisplacementArithmetic.h"
 #include "../../ObjectPhaseArithmetic.h"
@@ -294,7 +294,7 @@ ICollisionMesh* ObjectSpawner::getCollisionMesh(int  )
 }
 
  
-bool  ObjectSpawner::getHasUseButton()    /* RECON: different 33:19702 */ { return m_template->m_useButtonRadius > 0.0f; }
+bool  ObjectSpawner::getHasUseButton()    { return static_cast<const ObjectSpawnerTemplate*>(getTemplate())->m_useButtonRadius > 0.0f; }
 float ObjectSpawner::getUseButtonRadius()
 {
     return static_cast<const ObjectSpawnerTemplate*>(getTemplate())->m_useButtonRadius;

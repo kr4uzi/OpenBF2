@@ -1,6 +1,6 @@
 /* RECON: partial 33:2132 */ #line 1 "Game/Objects/WarningHudCompTemplate.cpp"
  
-
+#include <iostream>
 #include "WarningHudCompTemplate.h"
 
 #include "../../Core/Ids.h"

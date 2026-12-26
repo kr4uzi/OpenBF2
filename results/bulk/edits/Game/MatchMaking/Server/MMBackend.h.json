@@ -1,0 +1,9 @@
+{
+  "edits": [
+    {
+      "new": "    virtual ~MMBackend();\n",
+      "old": "    virtual ~MMBackend() {}\n"
+    }
+  ],
+  "version": 1
+}

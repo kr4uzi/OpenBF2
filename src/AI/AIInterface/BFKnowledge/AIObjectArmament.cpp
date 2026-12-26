@@ -1,5 +1,5 @@
 /* RECON: partial 33:4248 */ #line 1 "AI/AIInterface/BFKnowledge/AIObjectArmament.cpp"
-
+#include <iostream>
 #include "AIObjectArmament.h"
 
 #include <algorithm>

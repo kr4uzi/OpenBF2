@@ -32,16 +32,17 @@ IObjectTemplate::~IObjectTemplate()
 WeakPtr<IObjectTemplate> IObjectTemplate::getWeakPtr()
 /* RECON: different 33:57588 */ {
     typedef WeakPtr<IObjectTemplate> TemplateWeakPtr;
-    if (m_weakRef == 0)
+    TemplateWeakPtr::Ctrl* control = static_cast<TemplateWeakPtr::Ctrl*>(m_weakRef);
+    if (control == 0)
     {
-        TemplateWeakPtr::Ctrl* control = new TemplateWeakPtr::Ctrl;
+        control = new TemplateWeakPtr::Ctrl;
         control->refCount = 1;
         control->target = this;
         m_weakRef = control;
     }
 
     TemplateWeakPtr result;
-    result.m_ctrl = static_cast<TemplateWeakPtr::Ctrl*>(m_weakRef);
+    result.m_ctrl = control;
     ++result.m_ctrl->refCount;
     return result;
 }

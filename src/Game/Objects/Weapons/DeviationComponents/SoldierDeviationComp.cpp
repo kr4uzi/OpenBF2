@@ -3,7 +3,7 @@
  
  
  
-
+#include <iostream>
 #include "SoldierDeviationComp.h"
 #include "../../../../Platform/X87Compat.h"
 
@@ -125,12 +125,12 @@ int SoldierDeviationComp::release()
 
 void* SoldierDeviationComp::queryInterface(unsigned int iid) const
 /* RECON: different 33:62044 */ {
-    SoldierDeviationComp* const self = const_cast<SoldierDeviationComp*>(this);
     if (iid == IID_IBase || iid == IID_IObjectComponent)
-        return static_cast<IObjectComponent*>(self);
-    if (iid == IID_IWeaponComp || iid == IID_IWeaponDeviationComp)
-        return static_cast<IWeaponDeviationComp*>(self);
-    return 0;
+        return static_cast<IObjectComponent*>(const_cast<SoldierDeviationComp*>(this));
+    if (iid == IID_IWeaponComp)
+        return static_cast<IWeaponDeviationComp*>(const_cast<SoldierDeviationComp*>(this));
+    return (iid == IID_IWeaponDeviationComp)
+        ? static_cast<IWeaponDeviationComp*>(const_cast<SoldierDeviationComp*>(this)) : 0;
 }
 
 unsigned int SoldierDeviationComp::getInterfaceID() const
@@ -421,14 +421,11 @@ int SoldierDeviationCompTemplate::release()
 
 void* SoldierDeviationCompTemplate::queryInterface(unsigned int iid) const
 /* RECON: different 33:39371 */ {
-    SoldierDeviationCompTemplate* const self =
-        const_cast<SoldierDeviationCompTemplate*>(this);
     if (iid == IID_IBase || iid == IID_IObjectTemplateComponent
         || iid == IID_IWeaponCompTemplate)
-        return static_cast<IWeaponCompTemplate*>(self);
-    if (iid == io::IID_IConsoleSaveable)
-        return static_cast<io::IConsoleSaveable*>(self);
-    return 0;
+        return static_cast<IWeaponCompTemplate*>(const_cast<SoldierDeviationCompTemplate*>(this));
+    return (iid == io::IID_IConsoleSaveable)
+        ? static_cast<io::IConsoleSaveable*>(const_cast<SoldierDeviationCompTemplate*>(this)) : 0;
 }
 
 unsigned int SoldierDeviationCompTemplate::getInterfaceID()

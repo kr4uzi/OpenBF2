@@ -141,7 +141,11 @@ CollisionLod* CollisionMeshTemplate::getValidLod(int geom, int lod)
 }
 bool CollisionMeshTemplate::isGeomValid(int geom) const
 /* RECON: different 33:29680 */ {
-    return static_cast<unsigned int>(geom) < m_lods.size() && !m_lods[geom].lods.empty();
+    if (static_cast<unsigned int>(geom) >= m_lods.size())
+        return false;
+    if (m_lods[geom].lods.empty())
+        return false;
+    return true;
 }
 
  
@@ -149,7 +153,11 @@ bool CollisionMeshTemplate::isLodValid(int geom, int lod) const
 /* RECON: different 33:56914 */ {
     const CollisionGeom& g = m_lods[geom];
     const int slot = g.colRemap[lod];
-    return static_cast<unsigned int>(slot) < g.lods.size() && g.lods[slot] != 0;
+    if (static_cast<unsigned int>(slot) >= g.lods.size())
+        return false;
+    if (g.lods[slot] == 0)
+        return false;
+    return true;
 }
 
  

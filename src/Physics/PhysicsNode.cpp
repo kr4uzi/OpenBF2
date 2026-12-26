@@ -1,6 +1,6 @@
 /* RECON: partial 33:3374 */ #line 1 "Physics/PhysicsNode.cpp"
  
-
+#include <iostream>
 #include "PhysicsNode.h"
 #include "../Platform/X87Compat.h"
 #include "DragArithmetic.h"
@@ -692,7 +692,7 @@ const Vec3& PhysicsNode::getInertiaModifier() const        { return m_inertiaMod
 const Vec3& PhysicsNode::getRotationalAcceleration() const { return m_rotationalAcceleration; }
 const Vec3& PhysicsNode::getPositionalFriction() const     { return m_positionalFriction; }
 const Vec3& PhysicsNode::getRotationalFriction() const     { return m_rotationalFriction; }
-void PhysicsNode::setDragOffset(const Vec3& v)             /* RECON: different 33:32744 */ { m_dragOffset = v; }
+void PhysicsNode::setDragOffset(const Vec3& v)             /* RECON: different 33:32744 */ { Vec3 tmp = v; m_dragOffset = tmp; }
 const Vec3& PhysicsNode::getDragOffset() const             { return m_dragOffset; }
 void PhysicsNode::setDragModifier(const Vec3& v)           /* RECON: different 33:17634 */ { Vec3 tmp = v; m_dragModifier = tmp; }
 const Vec3& PhysicsNode::getDragModifier() const           { return m_dragModifier; }

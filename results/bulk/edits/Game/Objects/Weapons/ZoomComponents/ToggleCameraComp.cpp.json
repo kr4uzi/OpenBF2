@@ -19,6 +19,10 @@
     {
       "new": "    const int remaining = m_leafRefCount - 1;\n    m_leafRefCount = remaining;\n    if (remaining == 0 && this)\n",
       "old": "    const int remaining = --m_leafRefCount;\n    if (remaining == 0 && this)\n"
+    },
+    {
+      "new": "#include <iostream>\n#include \"ToggleCameraComp.h\"\n",
+      "old": "\n#include \"ToggleCameraComp.h\"\n"
     }
   ],
   "version": 1

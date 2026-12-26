@@ -11,6 +11,14 @@
     {
       "new": "#include <iostream>\n#include \"StatusMonitor.h\"\n",
       "old": "\n#include \"StatusMonitor.h\"\n"
+    },
+    {
+      "new": "std::string g_bfversion;\n",
+      "old": "const std::string g_separator(79, '-');\n"
+    },
+    {
+      "new": "    const std::string separator(79, '-');\n    m_impl->outputString(0, separatorRow, separator);\n",
+      "old": "    m_impl->outputString(0, separatorRow, g_separator);\n"
     }
   ],
   "version": 1

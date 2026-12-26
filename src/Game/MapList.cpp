@@ -12,6 +12,7 @@
 #include "../IO/Console/Console.h"       
 #include "../IO/File/FileManager.h"       
 #include "../IO/Stream/IStream.h"
+#include <iostream>
 #include <sstream>
 
 #include <string.h>                     
@@ -222,9 +223,17 @@ bool MapList::validateIndex(int idx) const
  
 bool MapList::isModifiable() const
 /* RECON: different 33:35285 */ {
-    if (game && game->queryInterface(IID_IGameServer))
-        return true;
-    return m_modifiableOverride;
+    bool result = false;
+    if (game)
+    {
+        if (game->queryInterface(IID_IGameServer))
+            result = true;
+    }
+    else if (m_modifiableOverride)
+    {
+        result = true;
+    }
+    return result;
 }
 
  
@@ -246,10 +255,12 @@ void MapList::setCurrentMap(int idx, bool modifiableOverride)
 
  
 const MapList::Entry* MapList::getEntry(int idx) const
-/* RECON: different 33:26379 */ {
+{
     if (!validateIndex(idx))
         return 0;
-    return &m_entries[idx];
+    std::deque<Entry>::const_iterator it = m_entries.begin();
+    it += idx;
+    return &*it;
 }
 
  
@@ -273,7 +284,9 @@ bool MapList::moveUp(int index)
     if (!validateIndex(index) || index <= 0)
         return false;
     const Entry* entry = getEntry(index);
-    m_entries.insert(m_entries.begin() + index - 1, *entry);
+    std::deque<Entry>::iterator it = m_entries.begin();
+    it += index - 1;
+    m_entries.insert(it, *entry);
     removeEntry(index + 1, false);
     return true;
 }
@@ -287,6 +300,7 @@ bool MapList::isCurrentEntryPlasma() const
     IModInfo* modInfo = static_cast<IModInfo*>(classManager->getSingleton("ModInfo"));
     if (!modInfo)
         return false;
+    char levelName[288];
     const IModInfo::Map* map = modInfo->findMapFromCurrentMod(
         mapList->getEntry(mapList->getCurrentMap())->name);
     return map ? map->plasma : false;
